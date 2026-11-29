@@ -23,3 +23,7 @@ export function configuracaoSupabase() {
   if (!url || !chave || (previewDoInicio && !usaBancoDaHomologacao(url))) return null;
   return { url, chave };
 }
+
+export const laboratorioDeLombadas =
+  process.env.NEXT_PUBLIC_VERCEL_ENV === "preview" &&
+  process.env.NEXT_PUBLIC_VERCEL_GIT_COMMIT_REF === "homologação";

@@ -7,6 +7,7 @@ import { AvisoRemovido } from "@/components/AvisoRemovido";
 import { useHidratado } from "@/components/PerfilHidratacao";
 import { CapaDoLivro, ICONE_MAIS, Icone, MenuDeAcoes, PrateleiraMadeira, type AcaoDoMenu } from "@/components/estantes/Biblioteca";
 import { Janela } from "@/components/estantes/AcoesDoLivro";
+import { laboratorioDeLombadas } from "@/lib/homologacao";
 import { livrosDaEstante, todasAsEstantes, type EstanteInfo } from "@/lib/estantes";
 import { usePerfil, type LivroSalvo } from "@/lib/perfil-store";
 
@@ -178,6 +179,12 @@ export default function EstantesPage() {
             </Link>
           </div>
         </header>
+
+        {laboratorioDeLombadas ? (
+          <Link className="mt-2 inline-flex min-h-11 items-center text-sm text-bordo underline underline-offset-4" href="/estantes/lombadas">
+            Comparar lombadas experimentais
+          </Link>
+        ) : null}
 
         {livros.length === 0 ? (
           <div className="border-b border-linha py-14 text-center lg:border-fio">
