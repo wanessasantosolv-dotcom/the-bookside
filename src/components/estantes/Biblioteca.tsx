@@ -194,9 +194,9 @@ export function medidasDaLombada(livro: LivroSalvo, altura: number) {
 }
 
 /** a lombada: um detalhe ampliado da capa sob um véu da cor principal, com o título inteiro */
-export function Lombada({ livro, altura, dimensoes }: { livro: LivroSalvo; altura: number; dimensoes?: { h: number; w: number } }) {
+export function Lombada({ livro, altura }: { livro: LivroSalvo; altura: number }) {
   // títulos longos ganham uma lombada um pouco mais larga (ver medidasDaLombada)
-  const { semente, h, w, len } = { ...medidasDaLombada(livro, altura), ...dimensoes };
+  const { semente, h, w, len } = medidasDaLombada(livro, altura);
   // o título inteiro: até 3 linhas verticais, com a letra diminuindo conforme o tamanho
   const linhas = w >= 40 ? 3 : w >= 28 ? 2 : 1;
   const tamanhoLetra = Math.max(7, Math.min(13, (h * 0.62 * linhas) / (len * 0.82)));
