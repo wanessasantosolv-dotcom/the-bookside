@@ -22,7 +22,7 @@ const titulo = "font-revista text-[22px] leading-none text-ameixa";
 
 const TROCA = "bookside-entre-palavras";
 
-export function EntrePalavras() {
+export function EntrePalavras({ proposta = false }: { proposta?: boolean } = {}) {
   const eu = useMeuId();
   // seletores estáveis: derivar listas fora do seletor (senão a tela re-renderiza sem parar)
   const livros = usePerfil((s) => s.livros);
@@ -76,7 +76,7 @@ export function EntrePalavras() {
           “
         </span>
         <div className="min-w-0 flex-1">
-          <p className="mb-1 font-revista text-[15px] leading-none text-bordo italic">quotes</p>
+          <p className="mb-1 font-revista text-[15px] leading-none text-bordo italic">{proposta ? "Citação do dia" : "quotes"}</p>
           <blockquote className="font-revista text-[17px] leading-[1.4] text-ameixa italic lg:text-[19px]">
             {c.texto.split(" / ").map((v, i, a) => (
               <span key={i}>
@@ -195,7 +195,7 @@ function progressoDe(d: Desafio, livros: ReturnType<typeof usePerfil.getState>["
   return ["livros", "paginas", "minutos", "dias"].includes(d.tipo) ? calcularProgresso(d, livros).progresso : salvo;
 }
 
-export function DesafiosHome() {
+export function DesafiosHome({ proposta = false }: { proposta?: boolean } = {}) {
   const eu = useMeuId();
   const livros = usePerfil((s) => s.livros);
   const consulta = useConsulta(() => meusDesafios().catch(() => null), [eu]);
@@ -210,7 +210,7 @@ export function DesafiosHome() {
     <section aria-labelledby="t-desafios">
       <div className="mb-3 flex items-baseline justify-between gap-3 border-b border-linha pb-2">
         <h2 id="t-desafios" className={titulo}>
-          desafios literários.
+          {proposta ? "Desafios de leitura" : "desafios literários."}
         </h2>
         <Link href="/perfil?aba=jornada#desafios" className="text-[12px] font-semibold text-bordo hover:underline">
           {ativos.length ? "todos" : "ver desafios"}
@@ -268,7 +268,7 @@ export function DesafiosHome() {
         </div>
       ) : (
         <div>
-          <p className="text-[13px] text-tinta-suave">Experiências para variar o ritmo, explorar e manter a constância.</p>
+          <p className="text-[13px] text-tinta-suave">{proposta ? "Nenhum desafio ativo" : "Experiências para variar o ritmo, explorar e manter a constância."}</p>
           <ul className="mt-3 flex gap-4 overflow-x-auto pb-1 [scrollbar-width:none]">
             {modelos.slice(0, 3).map((m) => (
               <li key={m.id} className="w-[150px] flex-none">
@@ -291,7 +291,7 @@ export function DesafiosHome() {
 
 /* ───────── nas entrelinhas ───────── */
 
-export function EntrelinhasHome() {
+export function EntrelinhasHome({ proposta = false }: { proposta?: boolean } = {}) {
   const resultado = useEntrelinhas((s) => s.resultado);
   const andamento = useEntrelinhas((s) => s.execucao);
   if (resultado) {
@@ -314,9 +314,13 @@ export function EntrelinhasHome() {
         <VersoCarta largura={44} className="rotate-[-7deg]" />
       </span>
       <span className="relative min-w-0 flex-1">
-        <span className="block font-revista text-[22px] leading-tight text-bordo italic">nas entrelinhas.</span>
-        <span className="block text-[12px] font-semibold text-ameixa">O oráculo dos leitores.</span>
-        <span className="mt-0.5 block font-revista text-[13px] text-tinta-suave italic">Nem toda história está escrita nas páginas.</span>
+        <span className="block font-revista text-[22px] leading-tight text-bordo italic">{proposta ? "Nas entrelinhas" : "nas entrelinhas."}</span>
+        {proposta ? <span className="block text-[12px] font-semibold text-ameixa">Teste de perfil literário</span> : (
+          <>
+            <span className="block text-[12px] font-semibold text-ameixa">O oráculo dos leitores.</span>
+            <span className="mt-0.5 block font-revista text-[13px] text-tinta-suave italic">Nem toda história está escrita nas páginas.</span>
+          </>
+        )}
         <span className="mt-2.5 inline-flex h-9 items-center rounded-[6px] bg-bordo px-3 text-[12px] font-semibold text-creme group-hover:bg-bordo-suave">
           {andamento ? "Continuar" : "Descobrir minha carta"}
         </span>

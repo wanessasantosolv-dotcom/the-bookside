@@ -1,6 +1,7 @@
 "use client";
 
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { previewDoInicio, usaBancoDaHomologacao } from "@/lib/homologacao";
 
 /**
  * Cliente do Supabase. Só existe quando as variáveis estão configuradas
@@ -12,7 +13,9 @@ const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const chave = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 
 export const supabase: SupabaseClient | null =
-  url && chave ? createClient(url, chave, { auth: { persistSession: true, autoRefreshToken: true } }) : null;
+  url && chave && (!previewDoInicio || usaBancoDaHomologacao(url))
+    ? createClient(url, chave, { auth: { persistSession: true, autoRefreshToken: true } })
+    : null;
 
 export const nuvemAtiva = supabase !== null;
 

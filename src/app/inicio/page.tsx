@@ -17,6 +17,7 @@ import { SeloNovidades } from "@/components/social/AvisoNovidades";
 import { ComConta } from "@/components/social/Estados";
 import { Avatar } from "@/components/social/Pessoas";
 import { usePerfil } from "@/lib/perfil-store";
+import { previewDoInicio } from "@/lib/homologacao";
 
 const iconeLink =
   "flex min-h-11 items-center gap-2 rounded-pill px-3 text-[13px] font-semibold text-bordo hover:bg-rosa-fundo";
@@ -117,6 +118,11 @@ export default function InicioPage() {
       <div className="flex flex-1 flex-col pb-8 lg:bg-jornal lg:px-12 lg:py-8">
         <div className="mx-auto w-full max-w-[1240px]">
           <Topo nome={nome} />
+          {previewDoInicio ? (
+            <Link href="/inicio/propostas" className="mx-5 my-2 inline-flex min-h-11 items-center text-sm font-semibold text-bordo underline lg:mx-0">
+              Comparar propostas do Início
+            </Link>
+          ) : null}
 
           {/* ───── computador: a citação numa faixa compacta e duas colunas (60/40) ───── */}
           <div className="hidden lg:block">
