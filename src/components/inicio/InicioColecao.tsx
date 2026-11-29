@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { MenuConta } from "@/components/MenuConta";
@@ -26,7 +25,7 @@ import { JournalTemporario, clubesComEncontro, dataDoEncontro, registrarProgress
 /*
  * Início em blocos: cada tipo de informação tem um tom suave e um lugar fixos.
  * azul = leitura atual · manteiga = desafios (selos) · rosa = nas entrelinhas
- * verde = caderno · superfícies neutras = meta (lombadas), clubes e amigos.
+ * superfícies neutras = meta (lombadas), clubes e amigos.
  * Bordô fica para as ações principais. Tudo em tokens (claro e escuro).
  */
 
@@ -48,9 +47,7 @@ const ICONES = {
   bussola: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM15.5 8.5l-2 5-5 2 2-5z",
   trofeu: "M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4",
   juntos: "M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM3 21v-1a6 6 0 0 1 12 0v1M16 3.1a4 4 0 0 1 0 7.8M21 21v-1a6 6 0 0 0-4-5.6",
-  caderno: "M6 3h12a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6zM9 3v18M12 8h4M12 12h4",
   mais: "M12 5v14M5 12h14",
-  seta: "M5 12h14M13 6l6 6-6 6",
 };
 
 function TituloSecao({ children, acao }: { children: ReactNode; acao?: { href: string; rotulo: string } }) {
@@ -497,21 +494,6 @@ function Amigos() {
   );
 }
 
-// ───────── caderno ─────────
-
-function CadernoCartao() {
-  return (
-    <Link href="/caderno" className="group flex items-center gap-3 overflow-hidden rounded-[18px] bg-meta-suave p-3 pr-4 text-ameixa">
-      <Image src="/nas-entrelinhas/perguntas/objeto-caderno.png" alt="" width={56} height={57} className="flex-none transition-transform group-hover:-rotate-3" />
-      <span className="min-w-0 flex-1">
-        <span className="block text-[14px] font-semibold">Caderno de leitura</span>
-        <span className="block text-[12px] text-meta-tinta">Registro, resenhas e favoritos do ano</span>
-      </span>
-      <Icone d={ICONES.seta} tamanho={16} />
-    </Link>
-  );
-}
-
 // ───────── composição ─────────
 
 export function InicioColecao() {
@@ -563,9 +545,6 @@ export function InicioColecao() {
                 <Entrelinhas />
               </div>
             ) : null}
-            <div className="order-6 col-span-2 lg:order-none">
-              <CadernoCartao />
-            </div>
             <div className="order-8 col-span-2 empty:hidden lg:order-none">
               <JournalTemporario />
             </div>
