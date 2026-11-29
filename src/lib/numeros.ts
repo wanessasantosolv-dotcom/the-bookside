@@ -19,7 +19,7 @@ const MESES = [
 ];
 
 export function generoDoLivro(l: LivroSalvo) {
-  return l.genero ?? sugestoesDeLivros.find((c) => c.id === l.id)?.genero;
+  return l.classificacao?.genero ?? l.genero ?? sugestoesDeLivros.find((c) => c.id === l.id)?.genero;
 }
 
 export function paginasDoLivro(l: LivroSalvo) {

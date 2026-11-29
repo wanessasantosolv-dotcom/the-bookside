@@ -5,6 +5,7 @@ import { ComSpoiler } from "@/components/marginalia/ComSpoiler";
 import { Voltar } from "@/components/Voltar";
 import Link from "next/link";
 import { traduzirGenero } from "@/lib/generos";
+import { ClassificacaoDoLivro } from "@/components/marginalia/ClassificacaoDoLivro";
 import { celebrar } from "@/lib/celebrar";
 import { notFound, useParams, useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
@@ -447,7 +448,7 @@ export default function LivroPage() {
     if (!livro!.amei) celebrar({ tipo: "amei", titulo: livro!.titulo });
   }
 
-  const editorial = [traduzirGenero(livro.genero), livro.ano].filter(Boolean).join(" · ");
+  const editorial = [traduzirGenero(livro.classificacao?.genero ?? livro.genero), livro.ano].filter(Boolean).join(" · ");
   const biblio = [
     livro.paginas ? `${livro.paginas} páginas` : null,
     livro.idioma ? (idiomas[livro.idioma] ?? livro.idioma) : null,
@@ -559,13 +560,14 @@ export default function LivroPage() {
                 {biblio.length ? (
                   <p className="mt-2.5 text-[13px] text-tinta-suave">{biblio.join(" · ")}</p>
                 ) : null}
-                {livro.genero ? (
+                {!salvo && livro.genero ? (
                   <ul className="mt-3 flex flex-wrap gap-1.5">
                     <li className="rounded-pill bg-rosa-fundo px-3 py-1 text-[12px] text-ameixa">
                       {traduzirGenero(livro.genero)}
                     </li>
                   </ul>
                 ) : null}
+                {salvo ? <ClassificacaoDoLivro key={livro.id} livro={livro} /> : null}
                 <div className="mt-5 hidden lg:block">{acoes}</div>
               </div>
             </div>
