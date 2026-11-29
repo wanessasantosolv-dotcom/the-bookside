@@ -32,18 +32,28 @@ jobs:
           python3 - <<'PY'
           import os
           import subprocess
-          from urllib.parse import parse_qs, unquote, urlsplit
+          from urllib.parse import parse_qs, quote, unquote, urlsplit
 
           uri = os.environ.get("SUPABASE_DB_URL", "")
           if not uri:
               raise SystemExit("Secret SUPABASE_DB_URL ausente ou indisponível neste ambiente.")
 
           projeto = os.environ["SUPABASE_PROJECT_REF"]
-          destino = urlsplit(uri)
-          host = destino.hostname or ""
-          usuario = unquote(destino.username or "")
-          if destino.scheme not in {"postgres", "postgresql"} or not destino.password:
+          esquema, separador, resto = uri.partition("://")
+          credencial, arroba, servidor = resto.rpartition("@")
+          usuario_uri, dois_pontos, senha_uri = credencial.partition(":")
+          senha = unquote(senha_uri)
+          if esquema not in {"postgres", "postgresql"} or not (separador and arroba and dois_pontos and senha):
               raise SystemExit("O secret precisa ser uma URI PostgreSQL com credencial.")
+          if senha.upper() in {"[YOUR-PASSWORD]", "YOUR-PASSWORD"}:
+              raise SystemExit("Substitua [YOUR-PASSWORD] pela senha do banco no secret.")
+          try:
+              destino = urlsplit(f"{esquema}://{servidor}")
+              host = destino.hostname or ""
+          except ValueError:
+              raise SystemExit("O endereço PostgreSQL do secret está inválido.") from None
+          usuario = unquote(usuario_uri)
+          uri = f"{esquema}://{quote(usuario, safe='')}:{quote(senha, safe='')}@{servidor}"
           direto = host == f"db.{projeto}.supabase.co"
           pooler = host.endswith(".pooler.supabase.com") and usuario.endswith(f".{projeto}")
           if not (direto or pooler):
@@ -52,11 +62,14 @@ jobs:
           if "sslmode" in opcoes and opcoes["sslmode"] not in (["require"], ["verify-ca"], ["verify-full"]):
               raise SystemExit("Use uma conexão PostgreSQL com TLS obrigatório.")
 
-          resultado = subprocess.run(
-              ["psql", "-X", "-w", "-v", "ON_ERROR_STOP=1", "-qAt", "--dbname", uri,
-               "-c", "BEGIN READ ONLY; SELECT 1; ROLLBACK;"],
-              check=False, capture_output=True, text=True, timeout=25,
-          )
+          try:
+              resultado = subprocess.run(
+                  ["psql", "-X", "-w", "-v", "ON_ERROR_STOP=1", "-qAt", "--dbname", uri,
+                   "-c", "BEGIN READ ONLY; SELECT 1; ROLLBACK;"],
+                  check=False, capture_output=True, text=True, timeout=25,
+              )
+          except subprocess.TimeoutExpired:
+              raise SystemExit("A conexão excedeu o tempo limite. Confira a URI do Session pooler.") from None
           if resultado.returncode or resultado.stdout.strip() != "1":
               erro = resultado.stderr.lower()
               if "password authentication failed" in erro:
