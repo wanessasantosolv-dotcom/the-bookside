@@ -7,7 +7,7 @@ import { AlternarAparencia } from "@/components/Aparencia";
 import { CapaAuto } from "@/components/CapaAuto";
 import { CapaLivro } from "@/components/CapaLivro";
 import { Selo } from "@/components/desafios/Selo";
-import { ArteCarta, VersoCarta } from "@/components/entrelinhas/Carta";
+import { VersoCarta } from "@/components/entrelinhas/Carta";
 import { SeloNovidades } from "@/components/social/AvisoNovidades";
 import { ComConta } from "@/components/social/Estados";
 import { Avatar } from "@/components/social/Pessoas";
@@ -15,7 +15,6 @@ import { lembrarLivros } from "@/lib/catalogo";
 import { andamento } from "@/lib/clubes";
 import { corDoLivro } from "@/lib/cores";
 import { diasRestantes, meusDesafios, modelos, unidade } from "@/lib/desafios";
-import { CATALOGO } from "@/lib/entrelinhas";
 import { useEntrelinhas } from "@/lib/entrelinhas-store";
 import { minhasLeiturasJuntas } from "@/lib/lerjunto";
 import { concluidasNoAno } from "@/lib/leituras";
@@ -379,21 +378,10 @@ function DesafiosSelos() {
   );
 }
 
-// ───────── nas entrelinhas (rosa em arco enquanto não fez; depois, pequeno) ─────────
+// ───────── nas entrelinhas (só enquanto o teste não foi feito; a carta fica no perfil) ─────────
 
 function Entrelinhas() {
-  const resultado = useEntrelinhas((s) => s.resultado);
   const execucao = useEntrelinhas((s) => s.execucao);
-  if (resultado)
-    return (
-      <Link href="/nas-entrelinhas?ver=carta" className="flex h-full items-center gap-3 rounded-[18px] bg-diario-suave p-3 text-diario-tinta">
-        <ArteCarta carta={resultado.carta} largura={40} />
-        <span className="min-w-0">
-          <span className="block text-[12px]">Sua carta</span>
-          <span className="block font-revista text-[16px] leading-tight">{CATALOGO[resultado.carta].nome}</span>
-        </span>
-      </Link>
-    );
   return (
     <Link href="/nas-entrelinhas" className="flex h-full flex-col items-center rounded-[50%_50%_18px_18px/34%_34%_18px_18px] px-3 pt-4 pb-3 text-center lg:flex-row lg:gap-4 lg:rounded-[64px_18px_18px_64px] lg:py-3 lg:pr-4 lg:pl-5 lg:text-left bg-diario-suave text-diario-tinta">
       <VersoCarta largura={36} className="flex-none rotate-[-5deg]" />
@@ -550,6 +538,7 @@ function CadernoCartao() {
 // ───────── composição ─────────
 
 export function InicioColecao() {
+  const fezTeste = useEntrelinhas((s) => !!s.resultado);
   return (
     <div className="flex flex-1 flex-col bg-creme pb-10 lg:px-10 lg:py-8">
       <div className="mx-auto w-full max-w-[1180px] px-5 pt-3 lg:px-0 lg:pt-0">
@@ -560,7 +549,7 @@ export function InicioColecao() {
           viram "contents" e os blocos seguem a ordem de prioridade (order-*).
         */}
         <div className="mt-4 lg:mt-6">
-          <EntrePalavras />
+          <EntrePalavras proposta />
         </div>
 
         {/*
@@ -572,7 +561,7 @@ export function InicioColecao() {
             <div className="order-1 col-span-2 lg:order-none">
               <LeituraAtual />
             </div>
-            <div className="order-3 lg:order-none">
+            <div className={`order-3 lg:order-none ${fezTeste ? "col-span-2" : ""}`}>
               <ComConta>
                 <DesafiosSelos />
               </ComConta>
@@ -592,9 +581,11 @@ export function InicioColecao() {
                 <Clubes />
               </ComConta>
             </div>
-            <div className="order-4 lg:order-none">
-              <Entrelinhas />
-            </div>
+            {!fezTeste ? (
+              <div className="order-4 lg:order-none">
+                <Entrelinhas />
+              </div>
+            ) : null}
             <div className="order-6 col-span-2 lg:order-none">
               <CadernoCartao />
             </div>
