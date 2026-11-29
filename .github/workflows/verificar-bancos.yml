@@ -1,0 +1,68 @@
+name: Verificar conexão dos bancos Supabase
+
+on:
+  push:
+    branches: [ops/verificar-bancos]
+    paths: [.github/workflows/verificar-bancos.yml]
+
+permissions: {}
+
+jobs:
+  verificar:
+    name: Conexão de ${{ matrix.ambiente }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - ambiente: homologação
+            projeto: pjvujkqdgomqtbvbxmlc
+          - ambiente: produção
+            projeto: jkkstqmrcsrahlkdybmj
+    environment: ${{ matrix.ambiente }}
+    steps:
+      - name: Confirmar destino e executar uma consulta de leitura
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          SUPABASE_PROJECT_REF: ${{ matrix.projeto }}
+          PGCONNECT_TIMEOUT: "10"
+          PGSSLMODE: require
+        run: |
+          python3 - <<'PY'
+          import os
+          import subprocess
+          from urllib.parse import parse_qs, unquote, urlsplit
+
+          uri = os.environ.get("SUPABASE_DB_URL", "")
+          if not uri:
+              raise SystemExit("Secret SUPABASE_DB_URL ausente ou indisponível neste ambiente.")
+
+          projeto = os.environ["SUPABASE_PROJECT_REF"]
+          destino = urlsplit(uri)
+          host = destino.hostname or ""
+          usuario = unquote(destino.username or "")
+          if destino.scheme not in {"postgres", "postgresql"} or not destino.password:
+              raise SystemExit("O secret precisa ser uma URI PostgreSQL com credencial.")
+          direto = host == f"db.{projeto}.supabase.co"
+          pooler = host.endswith(".pooler.supabase.com") and usuario.endswith(f".{projeto}")
+          if not (direto or pooler):
+              raise SystemExit("O destino do secret não corresponde ao projeto esperado.")
+          opcoes = parse_qs(destino.query.lower(), keep_blank_values=True)
+          if "sslmode" in opcoes and opcoes["sslmode"] not in (["require"], ["verify-ca"], ["verify-full"]):
+              raise SystemExit("Use uma conexão PostgreSQL com TLS obrigatório.")
+
+          resultado = subprocess.run(
+              ["psql", "-X", "-w", "-v", "ON_ERROR_STOP=1", "-qAt", "--dbname", uri,
+               "-c", "BEGIN READ ONLY; SELECT 1; ROLLBACK;"],
+              check=False, capture_output=True, text=True, timeout=25,
+          )
+          if resultado.returncode or resultado.stdout.strip() != "1":
+              erro = resultado.stderr.lower()
+              if "password authentication failed" in erro:
+                  raise SystemExit("O PostgreSQL recusou a senha do banco.")
+              if "network is unreachable" in erro or "timeout" in erro:
+                  raise SystemExit("Falha de rede. Confira a URI do Session pooler.")
+              raise SystemExit("A conexão ou a consulta falhou. Confira a URI do Session pooler.")
+          print("Projeto correto. Conexão e consulta de leitura aprovadas.")
+          PY
