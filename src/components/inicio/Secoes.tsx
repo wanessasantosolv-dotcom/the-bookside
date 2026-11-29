@@ -74,12 +74,12 @@ export function saudacao(hora = new Date().getHours()) {
 
 // ───────── lendo agora ─────────
 
-function CartaoLeitura({ l, junto, grande }: { l: LivroSalvo; junto?: { nomes: string; id: string }; grande?: boolean }) {
+function CartaoLeitura({ l, junto, grande, proposta }: { l: LivroSalvo; junto?: { nomes: string; id: string }; grande?: boolean; proposta?: boolean }) {
   const p = pct(l);
   return (
     <article className="flex gap-4">
-      <Link href={`/livro/${l.id}`} className={`flex-none ${grande ? "w-[96px]" : "w-[68px]"}`}>
-        <CapaLivro titulo={l.titulo} capa={l.capa} cor={corDoLivro(l.id)} className="w-full [&>span:last-child]:hidden" />
+      <Link href={`/livro/${l.id}`} aria-label={proposta ? `Abrir ${l.titulo}` : undefined} className={`flex-none ${grande ? "w-[96px]" : "w-[68px]"}`}>
+        <CapaLivro titulo={l.titulo} capa={l.capa} cor={corDoLivro(l.id)} className={proposta ? "w-full" : "w-full [&>span:last-child]:hidden"} />
       </Link>
       <div className="flex min-w-0 flex-1 flex-col">
         <Link href={`/livro/${l.id}`} className="line-clamp-2 font-revista text-[18px] leading-[1.15] text-ameixa hover:text-bordo">
@@ -105,28 +105,39 @@ function CartaoLeitura({ l, junto, grande }: { l: LivroSalvo; junto?: { nomes: s
           ) : (
             <span className="text-[11px] text-cinza">sem progresso registrado</span>
           )}
-          <RegistrarAqui l={l} />
+          <RegistrarAqui l={l} proposta={proposta} />
         </div>
       </div>
     </article>
   );
 }
 
+/** grava a página (ou o término) e avisa os co-reads; usado pelos cartões do início */
+export function registrarProgresso(
+  editarLivro: ReturnType<typeof usePerfil.getState>["editarLivro"],
+  l: LivroSalvo,
+  pagina: number,
+  total: number,
+  terminou: boolean,
+) {
+  const p = terminou ? total || pagina : pagina;
+  const agora = new Date().toISOString();
+  editarLivro(
+    { id: l.id, titulo: l.titulo, autor: l.autor, capa: l.capa, genero: l.genero },
+    { status: terminou ? "lido" : "lendo", paginaAtual: p, paginas: total || undefined, ...(terminou ? { lidoEm: agora } : {}) },
+  );
+  void sincronizarProgressoNosCoreads({ id: l.id, titulo: l.titulo, paginas: total || undefined }, p, terminou).catch(() => null);
+}
+
 /** registrar a página ali mesmo, sem sair do início (estante, co-reads e clubes acompanham pela sincronização de sempre) */
-function RegistrarAqui({ l }: { l: LivroSalvo }) {
+function RegistrarAqui({ l, proposta }: { l: LivroSalvo; proposta?: boolean }) {
   const editarLivro = usePerfil((s) => s.editarLivro);
   const [aberto, setAberto] = useState(false);
   const [pagina, setPagina] = useState(l.paginaAtual ?? 0);
   const [total, setTotal] = useState(l.paginas ?? 0);
   const [feito, setFeito] = useState(false);
   function salvar(terminou: boolean) {
-    const p = terminou ? total || pagina : pagina;
-    const agora = new Date().toISOString();
-    editarLivro(
-      { id: l.id, titulo: l.titulo, autor: l.autor, capa: l.capa, genero: l.genero },
-      { status: terminou ? "lido" : "lendo", paginaAtual: p, paginas: total || undefined, ...(terminou ? { lidoEm: agora } : {}) },
-    );
-    void sincronizarProgressoNosCoreads({ id: l.id, titulo: l.titulo, paginas: total || undefined }, p, terminou).catch(() => null);
+    registrarProgresso(editarLivro, l, pagina, total, terminou);
     setAberto(false);
     setFeito(true);
     setTimeout(() => setFeito(false), 2200);
@@ -138,7 +149,7 @@ function RegistrarAqui({ l }: { l: LivroSalvo }) {
           <svg aria-hidden width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
             <path d="M12 5v14M5 12h14" />
           </svg>
-          registrar leitura
+          {proposta ? "Atualizar progresso" : "registrar leitura"}
         </button>
         {feito ? <span role="status" className="text-[11px] text-progresso-tinta">salvo ✓</span> : null}
       </span>
@@ -171,7 +182,7 @@ function RegistrarAqui({ l }: { l: LivroSalvo }) {
   );
 }
 
-export function LendoAgoraHome() {
+export function LendoAgoraHome({ proposta = false }: { proposta?: boolean } = {}) {
   const livros = usePerfil((s) => s.livros);
   const eu = useMeuId();
   const juntas = useConsulta(() => minhasLeiturasJuntas().catch(() => []), []);
@@ -194,6 +205,39 @@ export function LendoAgoraHome() {
     el.addEventListener("scroll", medir, { passive: true });
     return () => el.removeEventListener("scroll", medir);
   }, [lendo.length]);
+
+  if (proposta) {
+    const principal = lendo[0];
+    return (
+      <section aria-labelledby="titulo-lendo" data-tour="lendo">
+        <Cabecalho id="titulo-lendo" titulo="Lendo agora" acao={lendo.length ? { href: "/estantes/lendo", rotulo: "Ver estante" } : undefined} />
+        {principal ? (
+          <>
+            <CartaoLeitura key={principal.id} l={principal} junto={junto.get(principal.id)} grande proposta />
+            {lendo.length > 1 ? (
+              <ul className="mt-4 grid gap-2 border-t border-linha pt-3 sm:grid-cols-2">
+                {lendo.slice(1, 3).map((l) => (
+                  <li key={l.id} className="min-w-0">
+                    <Link href={`/livro/${l.id}/progresso`} className="flex min-h-11 min-w-0 items-center justify-between gap-2 text-[13px] font-semibold text-bordo hover:underline">
+                      <span className="truncate">{l.titulo}</span>
+                      <span aria-hidden>↗</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </>
+        ) : (
+          <div className="rounded-[8px] border border-linha p-4">
+            <p className="text-sm text-tinta-suave">Nenhuma leitura em andamento</p>
+            <Link href="/buscar" className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-bordo hover:underline">
+              Buscar um livro <span aria-hidden className="ml-1">→</span>
+            </Link>
+          </div>
+        )}
+      </section>
+    );
+  }
 
   return (
     <section aria-labelledby="titulo-lendo" data-tour="lendo">
@@ -241,7 +285,7 @@ export function LendoAgoraHome() {
 
 // ───────── meta de leitura ─────────
 
-export function MetaDeLeitura({ faixa }: { faixa?: boolean }) {
+export function MetaDeLeitura({ faixa, proposta }: { faixa?: boolean; proposta?: boolean }) {
   const livros = usePerfil((s) => s.livros);
   const meta = usePerfil((s) => s.meta);
   const ano = new Date().getFullYear();
@@ -291,7 +335,7 @@ export function MetaDeLeitura({ faixa }: { faixa?: boolean }) {
   }
   return (
     <section aria-labelledby="titulo-meta">
-      <Cabecalho id="titulo-meta" titulo="meta de leitura" acao={{ href: "/perfil?aba=jornada", rotulo: "jornada" }} />
+      <Cabecalho id="titulo-meta" titulo={proposta ? "Meta anual" : "meta de leitura"} acao={{ href: "/perfil?aba=jornada", rotulo: proposta ? "Ver Jornada" : "jornada" }} />
       <p className="flex items-baseline gap-2">
         <span className="font-revista text-[34px] leading-none text-bordo tabular-nums">
           {lidos}/{meta}
@@ -357,7 +401,7 @@ function Atividade1({ a, pessoa, eu, comCapa }: { a: Atividade; pessoa: PessoaRe
   );
 }
 
-export function EntreLeitores() {
+export function EntreLeitores({ proposta = false }: { proposta?: boolean } = {}) {
   const eu = useMeuId();
   const feed = useConsulta(async () => {
     const atividades = (await feedDeAmigas()).slice(0, 5);
@@ -368,7 +412,7 @@ export function EntreLeitores() {
   const lista = feed.dados?.atividades ?? [];
   return (
     <section aria-labelledby="titulo-leitores">
-      <Cabecalho id="titulo-leitores" titulo="entre leitores" acao={{ href: "/atividade", rotulo: "ver atividades" }} />
+      <Cabecalho id="titulo-leitores" titulo={proposta ? "Atividade dos amigos" : "entre leitores"} acao={{ href: "/atividade", rotulo: proposta ? "Ver atividades" : "ver atividades" }} />
       {feed.carregando && !feed.dados ? (
         <div aria-busy className="space-y-3">
           {[0, 1, 2].map((i) => (
@@ -407,27 +451,29 @@ export function EntreLeitores() {
 
 // ───────── seus clubes ─────────
 
-type ClubeComEncontro = ResumoClube & { proximo: Encontro | null };
+export type ClubeComEncontro = ResumoClube & { proximo: Encontro | null };
 
-function dataDoEncontro(iso: string) {
+/** seus clubes (até 4) com o próximo encontro; o encontro mais próximo primeiro */
+export async function clubesComEncontro(): Promise<ClubeComEncontro[]> {
+  const clubes = await meusClubes();
+  const comEncontro = await Promise.all(
+    clubes.slice(0, 4).map(async (c) => {
+      const encontros = await encontrosDe(c.id).catch(() => []);
+      const futuros = encontros.filter((e) => new Date(e.quando).getTime() > Date.now()).sort((a, b) => a.quando.localeCompare(b.quando));
+      return { ...c, proximo: futuros[0] ?? null };
+    }),
+  );
+  return comEncontro.sort((a, b) => (a.proximo?.quando ?? "9999").localeCompare(b.proximo?.quando ?? "9999"));
+}
+
+export function dataDoEncontro(iso: string) {
   return new Date(iso)
     .toLocaleDateString("pt-BR", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })
     .replace(/\./g, "");
 }
 
-export function SeusClubes({ limite }: { limite: number }) {
-  const consulta = useConsulta(async (): Promise<ClubeComEncontro[]> => {
-    const clubes = await meusClubes();
-    const comEncontro = await Promise.all(
-      clubes.slice(0, 4).map(async (c) => {
-        const encontros = await encontrosDe(c.id).catch(() => []);
-        const futuros = encontros.filter((e) => new Date(e.quando).getTime() > Date.now()).sort((a, b) => a.quando.localeCompare(b.quando));
-        return { ...c, proximo: futuros[0] ?? null };
-      }),
-    );
-    // o encontro mais próximo primeiro
-    return comEncontro.sort((a, b) => (a.proximo?.quando ?? "9999").localeCompare(b.proximo?.quando ?? "9999"));
-  }, []);
+export function SeusClubes({ limite, proposta }: { limite: number; proposta?: boolean }) {
+  const consulta = useConsulta(clubesComEncontro, []);
   const clubes = consulta.dados ?? [];
   if (consulta.carregando && !consulta.dados) return null;
   if (consulta.erro || !clubes.length) {
@@ -440,7 +486,7 @@ export function SeusClubes({ limite }: { limite: number }) {
   }
   return (
     <section aria-labelledby="titulo-clubes">
-      <Cabecalho id="titulo-clubes" titulo="seus clubes" acao={{ href: "/clubes", rotulo: clubes.length > limite ? `todos (${clubes.length})` : "clubes" }} />
+      <Cabecalho id="titulo-clubes" titulo={proposta ? "Seus clubes" : "seus clubes"} acao={{ href: "/clubes", rotulo: clubes.length > limite ? `Todos (${clubes.length})` : "Clubes" }} />
       <ul className="space-y-4">
         {clubes.slice(0, limite).map((c) => {
           const prazo = c.lendo ? andamento(c.lendo) : null;
