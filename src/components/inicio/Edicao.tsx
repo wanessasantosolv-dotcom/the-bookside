@@ -459,17 +459,17 @@ export function PalavrasGuardadas() {
   const guardadas = guardadasBruto ?? [];
   if (!guardadas.length) return null;
   return (
-    <section aria-labelledby="t-palavras" className="border-t border-linha pt-6">
-      <h2 id="t-palavras" className={`${titulo} mb-3`}>
-        palavras guardadas.
+    <section aria-labelledby="t-palavras" className="rounded-[24px] bg-citacao-suave p-5 sm:p-6">
+      <h2 id="t-palavras" className="mb-4 font-revista text-2xl font-semibold text-citacao-tinta">
+        Quotes salvos
       </h2>
-      <ul className="divide-y divide-linha">
-        {guardadas.slice(0, 12).map((g) => (
-          <li key={g.id} className="py-3">
-            <p className="font-revista text-[16px] leading-snug text-ameixa italic">{g.texto.replace(/ \/ /g, " / ")}</p>
-            <p className="mt-1 text-[12px] text-cinza">
-              {g.autor} · <i>{g.obra}</i> · descoberta no início
-            </p>
+      <ul className="grid gap-3 sm:grid-cols-2">
+        {guardadas.map((g) => (
+          <li key={g.id} className="rounded-2xl border border-linha bg-creme-quente px-4 py-4">
+            <figure className="border-l-2 border-citacao pl-3">
+              <blockquote className="font-revista text-lg leading-snug text-ameixa italic">“{g.texto}”</blockquote>
+              <figcaption className="mt-2 text-sm text-tinta-suave">{g.autor} · <cite>{g.obra}</cite></figcaption>
+            </figure>
           </li>
         ))}
       </ul>

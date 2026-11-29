@@ -3,7 +3,9 @@
 import { DesafiosNaJornada, PalavrasGuardadas } from "@/components/inicio/Edicao";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { QuadroMeta } from "@/components/inicio/QuadroMeta";
+import { LombadasDaMeta } from "@/components/inicio/QuadroMeta";
+import { CalendarioDeLeitura } from "@/components/perfil/CalendarioDeLeitura";
+import { leiturasConcluidas } from "@/lib/leituras";
 import { CapaLivro } from "@/components/CapaLivro";
 import { MapaPaises } from "@/components/numeros/MapaPaises";
 import { linkDaAutoria } from "@/lib/autores";
@@ -19,7 +21,6 @@ import {
   diasDeLeituraNoAno,
   type CategoriaAutoria,
   type GeneroDoAno,
-  diasDoMes,
   formatosComParte,
   horasEstimadas,
   mesesDoAno,
@@ -139,13 +140,12 @@ function AnoEmNumeros({ n, atual, dias, alheia }: { n: Numeros; atual: boolean; 
   const meta = atual ? n.meta : null;
   const lidosPorData = [...n.lidos].sort((a, b) => (a.lidoEm ?? "").localeCompare(b.lidoEm ?? ""));
   const capas = n.lidos.filter((l) => l.capa).slice(0, 4);
-  const melhor = n.lidos.reduce<LivroSalvo | undefined>(
-    (anterior, livro) => (livro.nota ?? 0) > (anterior?.nota ?? 0) ? livro : anterior,
-    undefined,
-  );
+  const melhorNota = n.lidos.reduce((maior, livro) => Math.max(maior, livro.nota ?? 0), 0);
+  const destaques = melhorNota ? [...new Map(n.lidos.filter((livro) => livro.nota === melhorNota).map((livro) => [livro.id, livro])).values()] : [];
   return (
     <div className="space-y-3">
-      <div className="flex min-w-0 flex-wrap items-end justify-between gap-4 rounded-[24px_54px_24px_24px] bg-descoberta-suave p-5 sm:p-6">
+      <div className="min-w-0 rounded-[24px_54px_24px_24px] bg-descoberta-suave p-5 sm:p-6">
+        <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-sm font-medium text-descoberta-tinta">{atual ? "Seu ano até agora" : `Seu ano em ${n.ano}`}</p>
           <p className="my-1 font-revista text-[40px] leading-none text-ameixa">{plural(n.total, "livro", "livros")}</p>
@@ -155,24 +155,37 @@ function AnoEmNumeros({ n, atual, dias, alheia }: { n: Numeros; atual: boolean; 
         {capas.length ? <div className="flex -space-x-2 pr-1">
           {capas.map((l, i) => <CapaLivro key={`${l.id}-${i}`} capa={l.capa} titulo={l.titulo} cor={corDoLivro(l.id)} className="w-10 shadow-sm odd:-rotate-6 even:rotate-6 sm:w-14" />)}
         </div> : null}
+        </div>
+        {meta || (atual && !alheia) ? (
+          <div className="mt-4 border-t border-descoberta/40 pt-3">
+            <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-sm text-descoberta-tinta">
+              {meta ? <span>Meta de {n.ano} · {n.total} de {meta} · {n.faltam ? `faltam ${n.faltam}` : "meta alcançada"}</span> : null}
+              {atual && !alheia ? <Link href="/perfil/editar" className="font-semibold text-bordo underline">{meta ? "Editar meta" : "Definir meta"}</Link> : null}
+            </div>
+            {meta ? <LombadasDaMeta lidos={lidosPorData} meta={meta} /> : null}
+          </div>
+        ) : null}
       </div>
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        <QuadroMeta ano={n.ano} lidos={lidosPorData} meta={meta}
-          href={atual && !alheia ? "/perfil/editar" : undefined}
-          rotulo={meta ? `Meta de ${n.ano}: ${n.total} de ${meta} livros. Editar meta` : `Definir meta de leitura de ${n.ano}`} />
         <div className="min-w-0 rounded-[22px] bg-citacao-suave p-3 text-citacao-tinta sm:p-4">
           <p className="text-sm">Mês mais forte</p>
           <p className="break-words font-revista text-[24px] leading-tight">{n.maisForte ? maiuscula(n.maisForte.mes) : "—"}</p>
           {n.maisForte ? <p className="text-sm">{plural(n.maisForte.livros, "livro", "livros")}</p> : null}
         </div>
-      </div>
-      {melhor ? <Link href={`/livro/${melhor.id}`} className="flex items-center gap-3 rounded-[22px] border border-linha bg-creme-quente p-3 sm:p-4">
-        {melhor.capa ? <CapaLivro capa={melhor.capa} titulo={melhor.titulo} cor={corDoLivro(melhor.id)} className="w-11 flex-none" /> : null}
-        <div className="min-w-0">
-          <p className="text-sm text-tinta-suave">Melhor avaliação do ano</p>
-          <p className="break-words font-semibold text-ameixa">{melhor.titulo} · {nota1(melhor.nota!)} de 5</p>
-        </div>
-      </Link> : null}
+      {destaques.length ? (
+        <section className="rounded-[22px] border border-linha bg-creme-quente p-4">
+          <h3 className="font-semibold text-ameixa">Melhor avaliação do ano <span className="text-sm text-bordo">· {nota1(melhorNota)} de 5</span></h3>
+          <ul className="mt-3 grid gap-3 sm:grid-cols-2">
+            {destaques.map((livro) => (
+              <li key={livro.id} className="min-w-0">
+                <Link href={`/livro/${livro.id}`} className="flex items-center gap-3 hover:underline">
+                  {livro.capa ? <CapaLivro titulo={livro.titulo} capa={livro.capa} cor={corDoLivro(livro.id)} className="w-10 flex-none" /> : null}
+                  <span className="min-w-0 break-words text-sm font-semibold text-ameixa">{livro.titulo}<span className="block text-xs font-normal text-tinta-suave">{livro.autor}</span></span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
       <p className="text-xs text-tinta-suave">Nota média {n.media === null ? "—" : nota1(n.media)} · {n.paginasPorLivro ? numero(n.paginasPorLivro) : "—"} páginas por livro</p>
     </div>
   );
@@ -297,74 +310,6 @@ function MesEmRevista({ ano }: { livros?: LivroSalvo[]; ano: number }) {
 }
 
 // ───────── dias entre páginas ─────────
-
-function DiasEntrePaginas({ livros }: { livros: LivroSalvo[] }) {
-  const hoje = new Date();
-  const dias = useMemo(() => diasDoMes(livros), [livros]);
-  const faixa = useRef<HTMLUListElement>(null);
-  // começa mostrando os dias mais recentes
-  useEffect(() => {
-    const el = faixa.current;
-    if (el) el.scrollLeft = el.scrollWidth;
-  }, [dias.length]);
-  const comLeitura = dias.filter((d) => d.livros.length).length;
-  const mes = MESES[hoje.getMonth()];
-  return (
-    <Secao
-      titulo="dias entre páginas"
-      acao={
-        <Link href="/numeros/calendario" className={linkAcao}>
-          ver calendário ›
-        </Link>
-      }
-    >
-      <ul
-        ref={faixa}
-        className="-mx-4 flex snap-x gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] lg:mx-0 lg:gap-3 lg:px-0"
-        aria-label={`dias de leitura em ${mes}`}
-      >
-        {dias.map((d) => {
-          const l = d.livros[0];
-          const mais = d.livros.length - 1;
-          const eHoje = d.data.getDate() === hoje.getDate();
-          return (
-            <li key={d.chave} className="w-[64px] flex-none snap-end lg:w-[104px]">
-              {l ? (
-                <Link
-                  href={`/livro/${l.id}`}
-                  className="relative block"
-                  aria-label={`dia ${d.data.getDate()}: ${d.livros.map((x) => x.titulo).join(", ")}`}
-                >
-                  {capaDe(l, "w-full !rounded-[8px] [&>span:last-child]:hidden")}
-                  {mais > 0 ? (
-                    <span className="absolute top-1.5 right-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-ameixa/85 px-1 text-[9px] font-bold text-creme">
-                      +{mais}
-                    </span>
-                  ) : null}
-                </Link>
-              ) : (
-                <span
-                  aria-label={`dia ${d.data.getDate()}: sem leitura`}
-                  className="block aspect-[2/3] rounded-[8px] bg-linha/45"
-                />
-              )}
-              <span
-                className={`mt-1.5 block text-center text-[11px] tabular-nums ${eHoje ? "font-semibold text-bordo" : "text-cinza"}`}
-              >
-                {d.data.getDate()}
-              </span>
-            </li>
-          );
-        })}
-      </ul>
-      <p className="mt-2 text-[12px] text-cinza">
-        {comLeitura
-          ? `${plural(comLeitura, "dia", "dias")} com livro aberto em ${mes}.`
-          : `nenhum dia de leitura marcado em ${mes} ainda.`}
-      </p>
-    </Secao>
-  );
-}
 
 // ───────── o ritmo ─────────
 
@@ -1388,7 +1333,17 @@ export function JornadaNoPerfil({ de }: { de?: { livros: LivroSalvo[]; meta: num
   const [ano, setAno] = useState(anoAtual);
   const n = useMemo(() => calcularNumeros(livros, meta, ano), [livros, meta, ano]);
   const atual = ano === anoAtual;
-  const semData = livros.filter((l) => l.status === "lido" && !l.lidoEm).length;
+  const historico = useMemo(() => {
+    const concluidas = leiturasConcluidas(livros);
+    const totais = new Map<number, number>();
+    let semData = 0;
+    for (const leitura of concluidas) {
+      const ano = leitura.lidoEm?.match(/^(\d{4})-/)?.[1];
+      if (ano) totais.set(Number(ano), (totais.get(Number(ano)) ?? 0) + 1);
+      else semData++;
+    }
+    return { total: concluidas.length, semData, porAno: [...totais].sort(([a], [b]) => b - a) };
+  }, [livros]);
   const diasNoAno = useMemo(() => diasDeLeituraNoAno(livros, ano), [livros, ano]);
 
   const abas = ["Resumo", "Ritmo", "Leituras", "Perfil"] as const;
@@ -1413,13 +1368,26 @@ export function JornadaNoPerfil({ de }: { de?: { livros: LivroSalvo[]; meta: num
             <WrappedClassico livros={livros} ano={ano} />
             <EntradaCaderno ano={ano} />
           </> : null}
-          {semData > 0 && !alheia ? <p className="text-xs text-cinza">
-            {plural(semData, "livro lido está", "livros lidos estão")} sem data.{" "}
-            <Link href="/estantes/lidos" className="font-semibold text-bordo underline">Colocar datas</Link>
-          </p> : null}
+          <section className="rounded-[22px] bg-diario-suave p-4 text-diario-tinta">
+            <h3 className="font-semibold">Todos os anos</h3>
+            <p className="mt-1 font-revista text-[30px] leading-tight">{plural(historico.total, "leitura concluída", "leituras concluídas")}</p>
+            {historico.porAno.length ? <ul className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
+              {historico.porAno.map(([anoHistorico, total]) => (
+                <li key={anoHistorico}>
+                  <button type="button" aria-pressed={anoHistorico === ano} onClick={() => setAno(anoHistorico)} className="flex min-h-11 w-full flex-wrap items-center justify-between gap-x-2 rounded-xl bg-creme-quente px-3 py-1 text-sm text-ameixa aria-pressed:font-semibold hover:underline">
+                    <span>{anoHistorico}</span><span>{plural(total, "leitura", "leituras")}</span>
+                  </button>
+                </li>
+              ))}
+            </ul> : null}
+            {historico.semData > 0 ? <p className="mt-2 text-xs">
+              {plural(historico.semData, "leitura sem data", "leituras sem data")}.{" "}
+              {!alheia ? <Link href="/estantes/lidos" className="font-semibold underline">Colocar datas</Link> : null}
+            </p> : null}
+          </section>
         </> : null}
         {aba === "Ritmo" ? <>
-          {atual && !alheia ? <DiasEntrePaginas livros={livros} /> : null}
+          {!alheia ? <CalendarioDeLeitura key={ano} livros={livros} anoSelecionado={ano} compacto /> : null}
           {n.total ? <Ritmo n={n} /> : null}
           {n.total ? <details className="rounded-2xl border border-linha p-4"><summary className="cursor-pointer font-semibold text-ameixa">Leituras por mês</summary><div className="mt-4"><EntreOsMeses lidos={n.lidos} /></div></details> : null}
         </> : null}

@@ -13,11 +13,6 @@ type Props = {
 
 export function QuadroMeta({ ano, lidos, meta, href, rotulo }: Props) {
   const n = lidos.length;
-  // cabe até ~36 lombadas; acima disso cada lombada representa mais de um livro
-  const alvo = Math.max(meta ?? 0, n);
-  const vagas = Math.min(36, meta ? Math.max(alvo, 1) : Math.max(n, 12));
-  const cheias = !meta ? Math.min(n, vagas) : alvo ? Math.round((n / alvo) * vagas) : 0;
-  const altura = (l?: LivroSalvo) => (l?.paginas ? Math.round(26 + Math.min(1, l.paginas / 600) * 16) : 34);
   const faltam = meta ? Math.max(0, meta - n) : 0;
 
   const conteudo = (
@@ -30,14 +25,7 @@ export function QuadroMeta({ ano, lidos, meta, href, rotulo }: Props) {
         {n}
         {meta ? <span className="text-[16px] text-cinza"> / {meta}</span> : null}
       </p>
-      <span aria-hidden className="mt-3 flex h-[44px] items-end gap-[3px] overflow-hidden">
-        {Array.from({ length: vagas }, (_, i) => {
-          const livro = n <= vagas ? lidos[i] : lidos[Math.floor((i / vagas) * n)];
-          if (i < cheias)
-            return <span key={i} className="flex-1 rounded-[2px]" style={{ maxWidth: 10, minWidth: 0, height: altura(livro), background: LOMBADAS[(livro ? livro.id.length + i : i) % LOMBADAS.length] }} />;
-          return <span key={i} className="flex-1 rounded-[2px] border border-dashed border-bege" style={{ maxWidth: 10, minWidth: 0, height: 34 }} />;
-        })}
-      </span>
+      <LombadasDaMeta lidos={lidos} meta={meta} />
     </>
   );
 
@@ -50,3 +38,22 @@ export function QuadroMeta({ ano, lidos, meta, href, rotulo }: Props) {
   );
 }
 
+
+export function LombadasDaMeta({ lidos, meta }: Pick<Props, "lidos" | "meta">) {
+  const n = lidos.length;
+  // cabe até ~36 lombadas; acima disso cada lombada representa mais de um livro
+  const alvo = Math.max(meta ?? 0, n);
+  const vagas = Math.min(36, meta ? Math.max(alvo, 1) : Math.max(n, 12));
+  const cheias = !meta ? Math.min(n, vagas) : alvo ? Math.round((n / alvo) * vagas) : 0;
+  const altura = (l?: LivroSalvo) => (l?.paginas ? Math.round(26 + Math.min(1, l.paginas / 600) * 16) : 34);
+  return (
+    <span aria-hidden className="mt-3 flex h-[44px] items-end gap-[3px] overflow-hidden">
+      {Array.from({ length: vagas }, (_, i) => {
+        const livro = n <= vagas ? lidos[i] : lidos[Math.floor((i / vagas) * n)];
+        if (i < cheias)
+          return <span key={i} className="flex-1 rounded-[2px]" style={{ maxWidth: 10, minWidth: 0, height: altura(livro), background: LOMBADAS[(livro ? livro.id.length + i : i) % LOMBADAS.length] }} />;
+        return <span key={i} className="flex-1 rounded-[2px] border border-dashed border-bege" style={{ maxWidth: 10, minWidth: 0, height: 34 }} />;
+      })}
+    </span>
+  );
+}
