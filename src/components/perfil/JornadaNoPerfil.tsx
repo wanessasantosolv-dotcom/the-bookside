@@ -35,9 +35,9 @@ import {
 } from "@/lib/nacionalidade";
 import { calcularNumeros, generoDoLivro, mesDoReview, type Numeros } from "@/lib/numeros";
 import { useGenerosRefinados } from "@/lib/generos";
-import { CapaJournal, linhaDaCapa } from "@/components/journal/Revista";
+import { linhaDaCapa } from "@/components/journal/Revista";
 import { useEdicao } from "@/components/journal/useEdicao";
-import { edicaoEmDestaque, paletaDoMes } from "@/lib/journal";
+import { edicaoEmDestaque } from "@/lib/journal";
 import { usePerfil, type LivroSalvo } from "@/lib/perfil-store";
 
 /*
@@ -101,24 +101,16 @@ function Cabecalho({
 }) {
   return (
     <header className="flex items-start justify-between gap-4">
-      <div>
-        <p className="text-[10px] font-semibold tracking-[.16em] text-cinza uppercase">
-          jornada de leitura
-        </p>
-        <h2 className="mt-1 font-display text-[30px] leading-[1.05] font-semibold text-bordo lg:font-revista lg:text-[40px] lg:font-normal lg:text-tinta">
-          Um ano entre páginas.
-        </h2>
-        <p className="mt-1 font-accent text-[14px] italic text-cinza">
-          {dela ? `a trajetória, os hábitos e as descobertas de ${dela}.` : "sua trajetória, hábitos e descobertas literárias em um só lugar."}
-        </p>
-      </div>
+      <h2 className="min-w-0 text-[25px] font-semibold leading-tight text-ameixa">
+        {dela ? `Jornada de ${dela}` : "Jornada"}
+      </h2>
       <label className="relative flex-none">
         <span className="sr-only">ano da jornada</span>
         <select
           value={ano}
           onChange={(e) => onAno(Number(e.target.value))}
           disabled={anos.length < 2}
-          className="h-11 appearance-none rounded-[10px] border border-linha bg-creme-quente pr-9 pl-3.5 font-maquina text-[13px] text-ameixa outline-none focus:border-bordo disabled:opacity-100 lg:border-fio"
+          className="h-11 appearance-none rounded-full border border-linha bg-creme-quente pr-9 pl-3.5 text-[13px] text-ameixa outline-none focus:border-bordo disabled:opacity-100 lg:border-fio"
         >
           {anos.map((a) => (
             <option key={a} value={a}>
@@ -144,107 +136,49 @@ function Cabecalho({
 function AnoEmNumeros({ n, atual, dias, alheia }: { n: Numeros; atual: boolean; dias: number; alheia?: boolean }) {
   // a meta é do ano corrente; nos anos passados, só o total
   const meta = atual ? n.meta : null;
-  const pct = meta ? Math.min(100, (n.total / meta) * 100) : 0;
-  const indicadores: { valor: string; rotulo: string; nota?: string }[] = [
-    {
-      valor: n.paginasConhecidas ? numero(n.paginas) : "—",
-      rotulo: "páginas lidas",
-      nota:
-        n.paginasConhecidas && n.paginasConhecidas < n.total
-          ? `de ${plural(n.paginasConhecidas, "livro", "livros")} com páginas`
-          : undefined,
-    },
-    {
-      valor: n.media !== null ? nota1(n.media) : "—",
-      rotulo: "nota média",
-      nota: n.media === null && n.total ? "sem notas ainda" : undefined,
-    },
-    {
-      valor: n.paginasPorLivro ? numero(n.paginasPorLivro) : "—",
-      rotulo: "páginas por livro",
-    },
-    {
-      valor: dias ? numero(dias) : "—",
-      rotulo: "dias de leitura",
-      nota: !dias && n.total ? "marque quando começou cada livro" : undefined,
-    },
-  ];
+  const pct = meta ? Math.min(100, n.total / meta * 100) : 0;
+  const capas = n.lidos.filter((l) => l.capa).slice(0, 4);
+  const melhor = n.lidos.reduce<LivroSalvo | undefined>(
+    (anterior, livro) => (livro.nota ?? 0) > (anterior?.nota ?? 0) ? livro : anterior,
+    undefined,
+  );
   return (
-    <div className="grid gap-3 lg:grid-cols-[1.45fr_1fr] lg:gap-4">
-      {/* a meta: o bloco de maior peso da página */}
-      <div className="inverso flex flex-col justify-between rounded-[14px] bg-bordo px-5 py-5 text-creme lg:rounded-[10px] lg:px-6">
-        <div className="flex items-center justify-between gap-3">
-          <p className="text-[10px] font-semibold tracking-[.18em] text-rosa-claro uppercase">
-            {meta ? "meta de leitura" : `lidos em ${n.ano}`}
-          </p>
-          {atual && !alheia ? (
-            <Link
-              href="/perfil/editar"
-              className="text-[11px] font-semibold text-rosa-claro/90 underline-offset-4 hover:underline"
-            >
-              {meta ? "editar meta" : "definir uma meta"}
-            </Link>
-          ) : null}
+    <div className="space-y-3">
+      <div className="flex min-w-0 flex-wrap items-end justify-between gap-4 rounded-[24px_54px_24px_24px] bg-descoberta-suave p-5 sm:p-6">
+        <div>
+          <p className="text-sm font-medium text-descoberta-tinta">{atual ? "Seu ano até agora" : `Seu ano em ${n.ano}`}</p>
+          <p className="my-1 font-revista text-[40px] leading-none text-ameixa">{plural(n.total, "livro", "livros")}</p>
+          <p className="text-sm text-descoberta-tinta">{n.paginasConhecidas ? plural(n.paginas, "página", "páginas") : "Páginas sem registro"} · {plural(dias, "dia de leitura", "dias de leitura")}</p>
+          {n.paginasConhecidas > 0 && n.paginasConhecidas < n.total ? <p className="mt-1 text-xs text-descoberta-tinta">Páginas registradas em {plural(n.paginasConhecidas, "livro", "livros")}</p> : null}
         </div>
-        <div className="mt-3 flex items-baseline justify-between gap-3">
-          <p className="flex items-baseline gap-1.5">
-            <b className="font-display text-[44px] leading-none font-semibold tabular-nums lg:font-revista lg:text-[52px] lg:font-normal">
-              {n.total}
-            </b>
-            <span className="text-[14px] text-rosa-claro">
-              {meta ? `/ ${meta} livros` : n.total === 1 ? "livro" : "livros"}
-            </span>
-          </p>
-          {meta ? (
-            <span className="font-display text-[22px] font-semibold tabular-nums lg:font-revista lg:font-normal">
-              {pct.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%
-            </span>
-          ) : null}
-        </div>
-        {meta ? (
-          <>
-            <div
-              className="mt-3 h-[5px] overflow-hidden rounded-full bg-creme/25"
-              role="progressbar"
-              aria-valuemin={0}
-              aria-valuemax={meta}
-              aria-valuenow={n.total}
-              aria-label="progresso da meta"
-            >
-              <span className="block h-full rounded-full bg-rosa-claro" style={{ width: `${pct}%` }} />
-            </div>
-            <p className="mt-3 text-[12px] text-rosa-claro">
-              {n.faltam
-                ? `mais ${plural(n.faltam, "livro", "livros")} para a sua meta · cerca de ${n.porSemana.toLocaleString("pt-BR")} por semana.`
-                : "meta batida! tudo agora é bônus."}
-            </p>
-          </>
-        ) : (
-          <p className="mt-3 text-[12px] text-rosa-claro">
-            {atual
-              ? "sem meta este ano. defina um número e acompanhe o ritmo por aqui."
-              : `terminados entre janeiro e dezembro de ${n.ano}.`}
-          </p>
-        )}
+        {capas.length ? <div className="flex -space-x-2 pr-1">
+          {capas.map((l, i) => <CapaLivro key={`${l.id}-${i}`} capa={l.capa} titulo={l.titulo} cor={corDoLivro(l.id)} className="w-10 shadow-sm odd:-rotate-6 even:rotate-6 sm:w-14" />)}
+        </div> : null}
       </div>
-
-      {/* os indicadores: uma lista fina, número à esquerda e nome à direita */}
-      <dl className="rounded-[14px] border border-linha px-4 lg:rounded-[10px] lg:border-fio">
-        {indicadores.map((x, i) => (
-          <div
-            key={x.rotulo}
-            className={`flex items-center justify-between gap-3 py-3.5 ${i ? "border-t border-linha lg:border-fio" : ""}`}
-          >
-            <dd className="font-display text-[22px] leading-none font-semibold text-ameixa tabular-nums lg:font-revista lg:text-[24px] lg:font-normal">
-              {x.valor}
-            </dd>
-            <dt className="text-right text-[12px] text-cinza">
-              {x.rotulo}
-              {x.nota ? <span className="block text-[10px]">{x.nota}</span> : null}
-            </dt>
-          </div>
-        ))}
-      </dl>
+      <div className="grid grid-cols-2 gap-3">
+        <div className="min-w-0 rounded-[22px] border border-linha bg-creme-quente p-3 sm:p-4">
+          <p className="text-sm text-tinta-suave">Meta</p>
+          <p className="font-revista text-[26px] leading-tight text-ameixa">{meta ? `${n.total}/${meta}` : "—"}</p>
+          {meta ? <>
+            <progress aria-label="Progresso da meta" max={100} value={pct} className="my-1 block h-2 w-full overflow-hidden rounded-full accent-progresso" />
+            <p className="text-xs text-tinta-suave">{n.faltam ? `Faltam ${plural(n.faltam, "livro", "livros")} · ${n.porSemana.toLocaleString("pt-BR")} por semana` : "Meta alcançada"}</p>
+          </> : null}
+          {atual && !alheia ? <Link href="/perfil/editar" className="mt-1 inline-block text-xs font-semibold text-bordo underline">{meta ? "Editar meta" : "Definir meta"}</Link> : null}
+        </div>
+        <div className="min-w-0 rounded-[22px] bg-citacao-suave p-3 text-citacao-tinta sm:p-4">
+          <p className="text-sm">Mês mais forte</p>
+          <p className="break-words font-revista text-[24px] leading-tight">{n.maisForte ? maiuscula(n.maisForte.mes) : "—"}</p>
+          {n.maisForte ? <p className="text-sm">{plural(n.maisForte.livros, "livro", "livros")}</p> : null}
+        </div>
+      </div>
+      {melhor ? <Link href={`/livro/${melhor.id}`} className="flex items-center gap-3 rounded-[22px] border border-linha bg-creme-quente p-3 sm:p-4">
+        {melhor.capa ? <CapaLivro capa={melhor.capa} titulo={melhor.titulo} cor={corDoLivro(melhor.id)} className="w-11 flex-none" /> : null}
+        <div className="min-w-0">
+          <p className="text-sm text-tinta-suave">Melhor avaliação do ano</p>
+          <p className="break-words font-semibold text-ameixa">{melhor.titulo} · {nota1(melhor.nota!)} de 5</p>
+        </div>
+      </Link> : null}
+      <p className="text-xs text-tinta-suave">Nota média {n.media === null ? "—" : nota1(n.media)} · {n.paginasPorLivro ? numero(n.paginasPorLivro) : "—"} páginas por livro</p>
     </div>
   );
 }
@@ -252,43 +186,18 @@ function AnoEmNumeros({ n, atual, dias, alheia }: { n: Numeros; atual: boolean; 
 // ───────── mês em revista ─────────
 
 function JournalDoMes({ chave }: { chave: string }) {
-  const { edicao, textos, estado } = useEdicao(chave);
-  const paleta = paletaDoMes(edicao.mes);
+  const { edicao, estado } = useEdicao(chave);
   return (
-    <article
-      className="inverso relative overflow-hidden rounded-[14px] lg:rounded-[10px]"
-      style={{ background: paleta.fundo, color: paleta.texto }}
-    >
-      <div className="flex items-center gap-5 px-5 py-5 lg:gap-8 lg:px-7 lg:py-6">
-        <Link href={`/journal/${chave}`} className="w-[96px] flex-none transition-transform hover:-rotate-1 lg:w-[132px]" aria-label={`abrir a edição de ${edicao.nome}`}>
-          <div className="shadow-[0_18px_30px_-16px_rgba(0,0,0,.6)]">
-            <CapaJournal ed={edicao} textos={textos} paleta={paleta} tamanho="mini" previa={estado === "previa"} />
-          </div>
-        </Link>
-        <div className="min-w-0 flex-1">
-          <p className="text-[10px] font-semibold tracking-[.18em] uppercase">diário literário</p>
-          <p className="mt-0.5 font-maquina text-[10px] tracking-[.1em] uppercase" style={{ color: paleta.destaque }}>
-            vol. {String(edicao.vol).padStart(2, "0")} / {edicao.ano}
-            {estado === "previa" ? " · prévia" : ""}
-          </p>
-          <h3 className="mt-2 font-display text-[26px] leading-[1.02] font-semibold lg:font-revista lg:text-[36px] lg:font-normal">
-            {maiuscula(edicao.nome)} em revista.
-          </h3>
-          <p className="mt-1.5 text-[13px] leading-snug opacity-90">{linhaDaCapa(edicao)}</p>
-          <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1">
-            <Link
-              href={`/journal/${chave}`}
-              className="inline-flex min-h-10 items-center text-[11px] font-bold tracking-[.14em] uppercase hover:underline"
-            >
-              abrir edição →
-            </Link>
-            <Link href="/journal" className="text-[12px] opacity-80 hover:underline" style={{ color: paleta.destaque }}>
-              suas edições
-            </Link>
-          </div>
-        </div>
+    <div className="flex flex-wrap items-center justify-between gap-2 rounded-[22px] bg-diario-suave px-4 py-3 text-diario-tinta">
+      <div className="min-w-0">
+        <h3 className="font-semibold">{maiuscula(edicao.nome)} em revista{estado === "previa" ? " · prévia" : ""}</h3>
+        <p className="text-sm">{linhaDaCapa(edicao)}</p>
       </div>
-    </article>
+      <div className="flex flex-wrap items-center gap-x-3 text-sm">
+        <Link href="/journal" className="inline-flex min-h-10 items-center hover:underline">Edições</Link>
+        <Link href={`/journal/${chave}`} className="inline-flex min-h-10 items-center font-semibold hover:underline">Abrir →</Link>
+      </div>
+    </div>
   );
 }
 
@@ -382,20 +291,12 @@ function MesEmRevista({ ano }: { livros?: LivroSalvo[]; ano: number }) {
   const faltam = Math.max(0, Math.ceil((+abre - +new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate())) / 864e5));
   const mes = hoje.toLocaleDateString("pt-BR", { month: "long" });
   return (
-    <Link href="/journal" className="grao group relative flex items-center gap-5 overflow-hidden rounded-[6px] bg-rosa-editorial px-5 py-5 lg:px-7">
-      <span aria-hidden className="absolute -right-10 -bottom-12 size-40 rounded-full bg-rosa-antigo/40" />
-      {/* a miniatura de uma edição: o diário é uma revista do mês */}
-      <span aria-hidden className="relative flex h-[92px] w-[68px] flex-none -rotate-3 flex-col justify-between rounded-[3px] bg-bordo p-2 text-creme shadow-[0_12px_22px_-12px_rgba(43,20,32,.6)] transition-transform group-hover:rotate-0">
-        <span className="font-revista text-[13px] leading-none italic">diário.</span>
-        <span className="block h-px bg-creme/40" />
-        <span className="font-revista text-[22px] leading-none">{String(hoje.getMonth() + 1).padStart(2, "0")}</span>
+    <Link href="/journal" className="flex flex-wrap items-center justify-between gap-2 rounded-[22px] bg-diario-suave px-4 py-3 text-diario-tinta">
+      <span>
+        <span className="block font-semibold">Revista mensal</span>
+        <span className="block text-sm">{faltam ? `A edição de ${mes} abre em ${faltam} ${faltam === 1 ? "dia" : "dias"}` : `A edição de ${mes} abre hoje`}</span>
       </span>
-      <span className="relative min-w-0 flex-1">
-        <span className="block font-revista text-[24px] leading-tight text-bordo italic lg:text-[28px]">diário literário.</span>
-        <span className="mt-0.5 block text-[13px] text-ameixa">Suas edições mensais, com capas, números e trechos.</span>
-        <span className="mt-1 block text-[12px] text-tinta-suave">{faltam ? `A edição de ${mes} abre em ${faltam} ${faltam === 1 ? "dia" : "dias"}.` : `A edição de ${mes} abre hoje.`}</span>
-      </span>
-      <span className="relative flex-none text-[13px] font-semibold text-bordo group-hover:underline">ver edições →</span>
+      <span className="text-sm font-semibold">Ver edições →</span>
     </Link>
   );
 }
@@ -1495,60 +1396,46 @@ export function JornadaNoPerfil({ de }: { de?: { livros: LivroSalvo[]; meta: num
   const semData = livros.filter((l) => l.status === "lido" && !l.lidoEm).length;
   const diasNoAno = useMemo(() => diasDeLeituraNoAno(livros, ano), [livros, ano]);
 
+  const abas = ["Resumo", "Ritmo", "Leituras", "Perfil"] as const;
+  const [aba, setAba] = useState<(typeof abas)[number]>("Resumo");
+
   return (
-    <div className="space-y-6 pb-6 lg:space-y-8">
+    <div className="space-y-5 pb-6">
       <Cabecalho anos={anos} ano={ano} onAno={setAno} dela={de?.nome} />
-
-      {alheia ? null : <EntradaCaderno ano={ano} />}
-
-      <div className="space-y-3 lg:space-y-4">
-        <AnoEmNumeros n={n} atual={atual} dias={diasNoAno} alheia={alheia} />
-        {alheia ? null : <MesEmRevista livros={livros} ano={ano} />}
-        {alheia ? null : <WrappedClassico livros={livros} ano={ano} />}
+      <nav aria-label="Seções da Jornada" className="flex flex-wrap gap-2">
+        {abas.map((item) => (
+          <button type="button" key={item} aria-pressed={aba === item} onClick={() => setAba(item)}
+            className={`min-h-10 rounded-full px-3.5 text-sm font-semibold sm:px-5 ${aba === item ? "bg-bordo text-creme" : "bg-creme-quente text-ameixa hover:bg-diario-suave"}`}>
+            {item}
+          </button>
+        ))}
+      </nav>
+      <div className="space-y-4">
+        {aba === "Resumo" ? <>
+          <AnoEmNumeros n={n} atual={atual} dias={diasNoAno} alheia={alheia} />
+          {!alheia ? <>
+            <MesEmRevista ano={ano} />
+            <WrappedClassico livros={livros} ano={ano} />
+            <EntradaCaderno ano={ano} />
+          </> : null}
+          {semData > 0 && !alheia ? <p className="text-xs text-cinza">
+            {plural(semData, "livro lido está", "livros lidos estão")} sem data.{" "}
+            <Link href="/estantes/lidos" className="font-semibold text-bordo underline">Colocar datas</Link>
+          </p> : null}
+        </> : null}
+        {aba === "Ritmo" ? <>
+          {atual && !alheia ? <DiasEntrePaginas livros={livros} /> : null}
+          {n.total ? <Ritmo n={n} /> : null}
+          {n.total ? <details className="rounded-2xl border border-linha p-4"><summary className="cursor-pointer font-semibold text-ameixa">Leituras por mês</summary><div className="mt-4"><EntreOsMeses lidos={n.lidos} /></div></details> : null}
+        </> : null}
+        {aba === "Leituras" ? <>
+          {atual && !alheia ? <DesafiosNaJornada /> : null}
+          {n.total ? <Marcaram lidos={n.lidos} /> : null}
+          {atual && !alheia ? <PalavrasGuardadas /> : null}
+        </> : null}
+        {aba === "Perfil" && n.total ? <RetratoLiterario n={n} /> : null}
+        {aba !== "Resumo" && !n.total ? <p className="rounded-2xl border border-linha p-4 text-sm text-tinta-suave">Nenhum livro concluído em {ano}.</p> : null}
       </div>
-
-      {atual && !alheia ? <DiasEntrePaginas livros={livros} /> : null}
-
-      {atual && !alheia ? <DesafiosNaJornada /> : null}
-
-      {n.total ? (
-        <>
-          <Ritmo n={n} />
-          <Marcaram lidos={n.lidos} />
-          <EntreOsMeses lidos={n.lidos} />
-          <RetratoLiterario n={n} />
-        </>
-      ) : (
-        <div className="border-t border-linha pt-8 text-center lg:border-fio">
-          <p className="font-display text-[22px] font-semibold italic text-ameixa lg:font-revista lg:font-normal">
-            {alheia ? `${de!.nome} ainda não terminou nenhum livro em ${ano}` : atual ? "a jornada deste ano começa no primeiro livro" : `nenhum livro terminado em ${ano}`}
-          </p>
-          <p className="mx-auto mt-2 max-w-[420px] text-[13px] text-cinza">
-            quando você marca um livro como lido, com a data, ele entra aqui: ritmo,
-            destaques, formatos e de onde vêm as autoras.
-          </p>
-          {atual && !alheia ? (
-            <Link
-              href="/buscar"
-              className="mt-5 inline-flex h-11 items-center rounded-pill bg-bordo px-6 text-[13px] font-semibold text-creme"
-            >
-              adicionar um livro
-            </Link>
-          ) : null}
-        </div>
-      )}
-
-      {atual && !alheia ? <PalavrasGuardadas /> : null}
-
-      {semData && !alheia ? (
-        <p className="border-t border-linha pt-4 text-[11px] text-cinza lg:border-fio">
-          {plural(semData, "livro lido está", "livros lidos estão")} sem data e
-          não entra{semData === 1 ? "" : "m"} nos números por ano.{" "}
-          <Link href="/estantes/lidos" className="font-semibold text-bordo underline underline-offset-2">
-            colocar datas
-          </Link>
-        </p>
-      ) : null}
     </div>
   );
 }

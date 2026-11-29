@@ -162,7 +162,7 @@ function FichaNoLivro({
           href={`/livro/${livro.id}/avaliar`}
           className="flex min-h-10 items-center text-[12px] font-semibold text-bordo hover:underline"
         >
-          editar ficha ✎
+          Editar avaliação
         </Link>
         <button
           type="button"
@@ -354,6 +354,7 @@ export default function LivroPage() {
     livro.personagem ||
     livro.citacao ||
     livro.resenha ||
+    livro.sensacoes?.length ||
     (livro.notas && Object.values(livro.notas).some(Boolean))
   );
   const voltar =
@@ -586,6 +587,12 @@ export default function LivroPage() {
               <SobreAObra livro={livro} />
             </div>
             <div className="lg:pl-10">
+              {salvo ? (
+                <div className="mb-4 flex flex-wrap gap-3">
+                  {status === "lido" && !temFicha ? <Link href={`/livro/${livro.id}/avaliar`} className="inline-flex min-h-11 items-center rounded-full bg-bordo px-4 text-sm font-semibold text-creme">Avaliar leitura</Link> : null}
+                  <Link href={`/livro/${livro.id}/marginalia`} className="inline-flex min-h-11 items-center rounded-full border border-linha px-4 text-sm font-semibold text-bordo">Abrir Marginalia</Link>
+                </div>
+              ) : null}
               <Margens
                 key={livro.id}
                 livro={livro}
