@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { AlternarAparencia } from "@/components/Aparencia";
+import { MenuConta } from "@/components/MenuConta";
 import { CapaAuto } from "@/components/CapaAuto";
 import { CapaLivro } from "@/components/CapaLivro";
 import { Selo } from "@/components/desafios/Selo";
@@ -45,7 +45,6 @@ function Icone({ d, tamanho = 18 }: { d: string; tamanho?: number }) {
 const ICONES = {
   busca: "M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-3.5-3.5",
   sino: "M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0",
-  pessoas: "M9 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21c1-4 3.8-6 7-6s6 2 7 6M19 8v6M16 11h6",
   bussola: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM15.5 8.5l-2 5-5 2 2-5z",
   trofeu: "M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4",
   juntos: "M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM3 21v-1a6 6 0 0 1 12 0v1M16 3.1a4 4 0 0 1 0 7.8M21 21v-1a6 6 0 0 0-4-5.6",
@@ -71,50 +70,28 @@ function TituloSecao({ children, acao }: { children: ReactNode; acao?: { href: s
 
 function Topo() {
   const nome = usePerfil((s) => s.nome);
-  const foto = usePerfil((s) => s.foto);
-  const usuario = usePerfil((s) => s.usuario);
   const primeiro = nome?.trim().split(/\s+/)[0];
   const data = new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "short" }).replace(".", "");
-  const botao = "relative grid size-11 place-items-center rounded-full text-ameixa hover:bg-papel";
   return (
-    <header className="flex flex-col gap-3 lg:flex-row lg:items-center lg:gap-6">
-      <div className="flex items-center justify-between gap-3 lg:flex-1">
-        <div className="min-w-0">
-          <p className="text-[13px] text-cinza first-letter:uppercase">{data}</p>
-          <h1 className="truncate font-revista text-[24px] leading-tight text-ameixa lg:text-[28px]">
-            {saudacao().replace(/^./, (c) => c.toUpperCase())}
-            {primeiro ? `, ${primeiro}` : ""}
-          </h1>
-        </div>
-        <nav aria-label="Conta e novidades" className="-mr-2 flex flex-none items-center lg:hidden">
-          <Link href="/novidades" aria-label="Novidades" data-tour="novidades" className={botao}>
-            <SeloNovidades className="top-2 right-2" />
-            <Icone d={ICONES.sino} />
-          </Link>
-          <Link href="/perfil" aria-label="Seu perfil" className="grid size-11 place-items-center">
-            <Avatar pessoa={{ id: "eu", usuario, nome, foto }} tamanho={34} className="border border-linha" />
-          </Link>
-        </nav>
+    <header className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-3 lg:grid-cols-[minmax(0,1fr)_auto_auto] lg:gap-x-4">
+      <div className="min-w-0">
+        <p className="text-[13px] text-cinza first-letter:uppercase">{data}</p>
+        <h1 className="truncate font-revista text-[24px] leading-tight text-ameixa lg:text-[28px]">
+          {saudacao().replace(/^./, (c) => c.toUpperCase())}
+          {primeiro ? `, ${primeiro}` : ""}
+        </h1>
       </div>
-      <div className="flex items-center gap-2">
-        <Link href="/buscar" data-tour="buscar" className="flex h-12 flex-1 items-center gap-2.5 rounded-[14px] bg-creme-quente px-4 text-[14px] text-cinza shadow-[0_0_0_1px_var(--color-linha)] hover:text-ameixa lg:w-[340px] lg:flex-none">
-          <Icone d={ICONES.busca} />
-          Buscar livro, autor ou ISBN
+      <nav aria-label="Conta e novidades" className="-mr-2 flex items-center lg:order-3">
+        <Link href="/novidades" aria-label="Novidades" data-tour="novidades" className="relative grid size-11 place-items-center rounded-full text-ameixa hover:bg-papel">
+          <SeloNovidades className="top-2 right-2" />
+          <Icone d={ICONES.sino} />
         </Link>
-        <nav aria-label="Atalhos da conta" className="hidden items-center lg:flex">
-          <Link href="/pessoas" aria-label="Encontrar pessoas" data-tour="pessoas" className={botao}>
-            <Icone d={ICONES.pessoas} />
-          </Link>
-          <Link href="/novidades" aria-label="Novidades" data-tour="novidades" className={botao}>
-            <SeloNovidades className="top-2 right-2" />
-            <Icone d={ICONES.sino} />
-          </Link>
-          <AlternarAparencia />
-          <Link href="/perfil" aria-label="Seu perfil" className="ml-1 grid size-11 place-items-center">
-            <Avatar pessoa={{ id: "eu", usuario, nome, foto }} tamanho={36} className="border border-linha" />
-          </Link>
-        </nav>
-      </div>
+        <MenuConta />
+      </nav>
+      <Link href="/buscar" data-tour="buscar" className="col-span-2 flex h-12 items-center gap-2.5 rounded-[14px] bg-creme-quente px-4 text-[14px] text-cinza shadow-[0_0_0_1px_var(--color-linha)] hover:text-ameixa lg:order-2 lg:col-span-1 lg:w-[340px]">
+        <Icone d={ICONES.busca} />
+        Buscar livro, autor ou ISBN
+      </Link>
     </header>
   );
 }

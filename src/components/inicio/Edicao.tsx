@@ -68,34 +68,15 @@ export function EntrePalavras({ proposta = false }: { proposta?: boolean } = {})
 
   const botao = "grid size-9 place-items-center rounded-full text-bordo/70 hover:bg-creme/60 hover:text-bordo";
   if (proposta) {
-    // versão do início em blocos: superfície neutra, como os outros cartões, e ações em linha
-    const acao = "grid size-9 place-items-center rounded-full text-cinza hover:bg-papel hover:text-bordo";
+    // versão do início em blocos: página de abertura, neutra, com o texto em destaque
+    const acao = "grid size-10 place-items-center rounded-full text-cinza hover:bg-papel hover:text-bordo";
     return (
-      <figure className="rounded-[18px] bg-creme-quente px-4 pt-3.5 pb-2 shadow-[0_0_0_1px_var(--color-linha)] lg:px-5">
-        <div className="flex items-center justify-between gap-3">
-          <p className="flex items-center gap-1.5 text-[12px] text-cinza">
-            <span aria-hidden className="font-revista text-[22px] leading-[0] text-bordo">“</span>
-            quotes
-          </p>
-          <div className="-mr-2 flex items-center">
-            <button type="button" onClick={guardar} aria-pressed={guardada} aria-label={guardada ? "Tirar das citações guardadas" : "Guardar citação"} className={`${acao} ${guardada ? "text-bordo" : ""}`}>
-              <svg aria-hidden width="16" height="16" viewBox="0 0 24 24" fill={guardada ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round">
-                <path d="M6 3h12v18l-6-4.5L6 21z" />
-              </svg>
-            </button>
-            <button type="button" onClick={() => compartilharCitacao(c, setAviso)} aria-label="Compartilhar citação" className={acao}>
-              <svg aria-hidden width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v14" />
-              </svg>
-            </button>
-            <button type="button" onClick={trocar} aria-label="Ler outra citação" className={acao}>
-              <svg aria-hidden width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5" />
-              </svg>
-            </button>
-          </div>
-        </div>
-        <blockquote className="mt-1 font-revista text-[17px] leading-[1.4] text-ameixa lg:text-[18px]">
+      <figure className="rounded-[18px] bg-creme-quente px-5 pt-5 pb-2 text-center shadow-[0_0_0_1px_var(--color-linha)] lg:px-10">
+        <p className="sr-only">quotes</p>
+        <span aria-hidden className="block font-revista text-[44px] leading-[.5] text-bordo">
+          “
+        </span>
+        <blockquote className="mx-auto mt-3 max-w-[560px] font-revista text-[19px] leading-[1.4] text-ameixa lg:text-[21px]">
           {c.texto.split(" / ").map((v, i, a) => (
             <span key={i}>
               {v}
@@ -103,12 +84,30 @@ export function EntrePalavras({ proposta = false }: { proposta?: boolean } = {})
             </span>
           ))}
         </blockquote>
-        <figcaption className="mt-1.5 text-[12px] text-cinza">
+        <span aria-hidden className="mx-auto mt-3 block h-px w-7 bg-bordo" />
+        <figcaption className="mt-2 text-[12px] text-cinza">
           {c.autor} ·{" "}
           <Link href={`/buscar?q=${encodeURIComponent(`${c.obra} ${c.autor.replace(/\s*\(.*\)/, "")}`)}`} className="italic hover:text-bordo hover:underline">
             {c.obra}
           </Link>
         </figcaption>
+        <div className="mt-1 flex justify-center">
+          <button type="button" onClick={guardar} aria-pressed={guardada} aria-label={guardada ? "Tirar das citações guardadas" : "Guardar citação"} className={`${acao} ${guardada ? "text-bordo" : ""}`}>
+            <svg aria-hidden width="16" height="16" viewBox="0 0 24 24" fill={guardada ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round">
+              <path d="M6 3h12v18l-6-4.5L6 21z" />
+            </svg>
+          </button>
+          <button type="button" onClick={() => compartilharCitacao(c, setAviso)} aria-label="Compartilhar citação" className={acao}>
+            <svg aria-hidden width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v14" />
+            </svg>
+          </button>
+          <button type="button" onClick={trocar} aria-label="Ler outra citação" className={acao}>
+            <svg aria-hidden width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5" />
+            </svg>
+          </button>
+        </div>
         <span role="status" className="block min-h-[14px] text-[11px] text-tinta-suave">
           {aviso}
         </span>
