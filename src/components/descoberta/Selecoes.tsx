@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { CapaLivro } from "@/components/CapaLivro";
 import { AdicionarALista } from "@/components/descoberta/AdicionarALista";
-import { chaveTitulo, lembrarLivros } from "@/lib/catalogo";
+import { chaveTitulo, lembrarLivros, useCapaDoLivro } from "@/lib/catalogo";
 import { corDoLivro } from "@/lib/cores";
 import { CURADORIAS } from "@/lib/curadorias";
 import { buscarDescoberta, type Resultado } from "@/lib/descoberta";
@@ -45,7 +45,7 @@ export function SelecaoDoMomento({ explorar }: { explorar: (q: string) => void }
   const meus = new Set(livros.map((l) => chaveTitulo(l.titulo)));
 
   return (
-    <section aria-labelledby="d-momento" className="grao relative mx-6 overflow-hidden rounded-[4px] bg-descoberta-suave px-5 pt-6 pb-5 lg:mx-0 lg:px-7">
+    <section aria-labelledby="d-momento" className="grao relative overflow-hidden rounded-[4px] bg-descoberta-suave px-5 pt-6 pb-5 lg:mx-0 lg:px-7">
       {/* borda de papel recortado no topo: só decoração */}
       <span aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-2 bg-creme [clip-path:polygon(0_0,100%_0,100%_40%,96%_100%,92%_30%,87%_90%,82%_20%,76%_100%,70%_35%,64%_95%,58%_25%,52%_100%,46%_30%,40%_90%,34%_20%,28%_100%,22%_35%,16%_90%,10%_25%,5%_100%,0_40%)]" />
       <p className="text-[11px] font-semibold tracking-[.16em] text-descoberta-tinta uppercase">Seleção do momento</p>
@@ -111,40 +111,38 @@ export function SelecaoDoMomento({ explorar }: { explorar: (q: string) => void }
   );
 }
 
-const CORES_NUMERO = ["text-bordo", "text-descoberta-tinta", "text-progresso", "text-diario-tinta", "text-citacao-tinta", "text-bordo"];
+const coresSelecoes = ["bg-citacao-suave", "bg-diario-suave", "bg-descoberta-suave", "bg-creme-quente"];
 
-/** seleções editoriais: lista tipográfica numerada, cada uma abre resultados reais */
+function CapaDaSelecao({ titulo, autor }: { titulo: string; autor: string }) {
+  const [quebrada, setQuebrada] = useState<string>();
+  const capa = useCapaDoLivro({ id: `curadoria:${titulo}:${autor}`, titulo, autor }, quebrada);
+  return capa ? <img src={capa} alt="" loading="lazy" onError={() => setQuebrada(capa)} className="h-14 w-9 rounded-sm object-cover shadow-sm" /> : null;
+}
+
 export function SelecoesEditoriais({ explorar }: { explorar: (q: string) => void }) {
   const momento = daSemana().id;
   const [todas, setTodas] = useState(false);
   const lista = CURADORIAS.filter((c) => c.id !== momento);
   return (
-    <section aria-labelledby="d-selecoes">
-      <h2 id="d-selecoes" className="font-revista text-[22px] leading-none text-ameixa italic">
-        Seleções editoriais
-      </h2>
-      <p className="mt-1 text-[12px] text-cinza">Histórias reunidas por aquilo que têm em comum.</p>
-      <ol className="mt-3">
+    <section aria-labelledby="d-selecoes" className="min-w-0">
+      <div className="flex items-center justify-between gap-3">
+        <h2 id="d-selecoes" className="text-lg font-semibold text-ameixa">Seleções</h2>
+        <button type="button" aria-expanded={todas} aria-controls="lista-selecoes" onClick={() => setTodas(!todas)} className="min-h-11 text-sm font-semibold text-tinta-suave hover:text-bordo">
+          {todas ? "Ver menos" : "Ver todas"}
+        </button>
+      </div>
+      <ul id="lista-selecoes" className={todas ? "grid grid-cols-2 gap-2 sm:grid-cols-3" : "flex snap-x gap-2 overflow-x-auto pb-2"}>
         {(todas ? lista : lista.slice(0, 6)).map((c, i) => (
-          <li key={c.id} className="border-b border-linha last:border-b-0">
-            <button type="button" onClick={() => explorar(c.consulta)} className="group flex w-full items-start gap-3.5 py-3 text-left">
-              <span className={`w-8 flex-none font-revista text-[22px] leading-none tabular-nums ${CORES_NUMERO[i % CORES_NUMERO.length]}`}>{String(i + 1).padStart(2, "0")}</span>
-              <span className="min-w-0 flex-1">
-                <span className="block font-revista text-[17px] leading-tight text-ameixa group-hover:text-bordo">{c.nome}</span>
-                <span className="mt-0.5 block text-[12px] leading-snug text-tinta-suave">{c.descricao}</span>
+          <li key={c.id} className={todas ? "min-w-0" : "w-[142px] shrink-0 snap-start sm:w-[168px]"}>
+            <button type="button" onClick={() => explorar(c.consulta)} className={`flex h-full min-h-[126px] w-full flex-col items-start justify-end gap-2 rounded-[20px] p-3 text-left text-ameixa hover:underline ${coresSelecoes[i % coresSelecoes.length]}`}>
+              <span aria-hidden="true" className="flex min-h-14 flex-wrap gap-1">
+                {c.sementes.slice(0, 3).map((livro) => <CapaDaSelecao key={livro.titulo} {...livro} />)}
               </span>
-              <span aria-hidden className="pt-1 text-[13px] text-cinza transition-transform group-hover:translate-x-0.5 group-hover:text-bordo">
-                →
-              </span>
+              <span className="break-words text-sm font-semibold leading-tight">{c.nome}</span>
             </button>
           </li>
         ))}
-      </ol>
-      {!todas && lista.length > 6 ? (
-        <button type="button" onClick={() => setTodas(true)} className="mt-1 min-h-10 text-[13px] font-semibold text-bordo">
-          Mais seleções
-        </button>
-      ) : null}
+      </ul>
     </section>
   );
 }

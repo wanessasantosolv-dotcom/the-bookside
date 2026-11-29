@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { MenuConta } from "@/components/MenuConta";
 import { CapaAuto } from "@/components/CapaAuto";
+import { QuadroMeta } from "./QuadroMeta";
 import { CapaLivro } from "@/components/CapaLivro";
 import { Selo } from "@/components/desafios/Selo";
 import { VersoCarta } from "@/components/entrelinhas/Carta";
@@ -28,9 +29,6 @@ import { JournalTemporario, clubesComEncontro, dataDoEncontro, registrarProgress
  * superfícies neutras = meta (lombadas), clubes e amigos.
  * Bordô fica para as ações principais. Tudo em tokens (claro e escuro).
  */
-
-// as lombadas da meta usam as cores da identidade (como capas, iguais nos dois modos)
-const LOMBADAS = ["#ECAABB", "#D5DD76", "#8297D1", "#F1DFA0", "#692536"];
 
 const pct = (l: LivroSalvo) => (l.paginas && l.paginaAtual ? Math.min(100, Math.round((l.paginaAtual / l.paginas) * 100)) : null);
 
@@ -265,38 +263,7 @@ function MetaLombadas() {
   const meta = usePerfil((s) => s.meta);
   const ano = new Date().getFullYear();
   const lidos = useMemo(() => concluidasNoAno(livros, ano).sort((a, b) => (a.lidoEm ?? "").localeCompare(b.lidoEm ?? "")), [livros, ano]);
-  const n = lidos.length;
-  // cabe até ~36 lombadas; acima disso cada lombada representa mais de um livro
-  const alvo = Math.max(meta ?? 0, n);
-  const vagas = Math.min(36, meta ? Math.max(alvo, 1) : Math.max(n, 12));
-  const cheias = !meta ? Math.min(n, vagas) : alvo ? Math.round((n / alvo) * vagas) : 0;
-  const altura = (l?: LivroSalvo) => (l?.paginas ? Math.round(26 + Math.min(1, l.paginas / 600) * 16) : 34);
-  const faltam = meta ? Math.max(0, meta - n) : 0;
-
-  return (
-    <Link
-      href={meta ? "/perfil?aba=jornada" : "/perfil/editar"}
-      className="block rounded-[18px] bg-creme-quente p-4 text-ameixa shadow-[0_0_0_1px_var(--color-linha)] transition-transform hover:-translate-y-px"
-      aria-label={meta ? `Meta de ${ano}: ${n} de ${meta} livros. Abrir jornada` : `Definir meta de leitura de ${ano}`}
-    >
-      <p className="flex items-baseline justify-between gap-3 text-[13px]">
-        <span>Meta de {ano}</span>
-        <span className="text-cinza">{meta ? (faltam ? `${n} de ${meta} · faltam ${faltam}` : `${n} de ${meta} · meta alcançada`) : "Definir meta"}</span>
-      </p>
-      <p className="mt-1 font-revista text-[30px] leading-none text-bordo tabular-nums">
-        {n}
-        {meta ? <span className="text-[16px] text-cinza"> / {meta}</span> : null}
-      </p>
-      <span aria-hidden className="mt-3 flex h-[44px] items-end gap-[3px] overflow-hidden">
-        {Array.from({ length: vagas }, (_, i) => {
-          const livro = n <= vagas ? lidos[i] : lidos[Math.floor((i / vagas) * n)];
-          if (i < cheias)
-            return <span key={i} className="flex-1 rounded-[2px]" style={{ maxWidth: 10, minWidth: 4, height: altura(livro), background: LOMBADAS[(livro ? livro.id.length + i : i) % LOMBADAS.length] }} />;
-          return <span key={i} className="flex-1 rounded-[2px] border border-dashed border-bege" style={{ maxWidth: 10, minWidth: 4, height: 34 }} />;
-        })}
-      </span>
-    </Link>
-  );
+  return <QuadroMeta ano={ano} lidos={lidos} meta={meta} href={meta ? "/perfil?aba=jornada" : "/perfil/editar"} rotulo={meta ? `Meta de ${ano}: ${lidos.length} de ${meta} livros. Abrir jornada` : `Definir meta de leitura de ${ano}`} />;
 }
 
 // ───────── desafios (manteiga, selos oficiais) ─────────

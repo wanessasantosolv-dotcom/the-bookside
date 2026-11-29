@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AppShell } from "@/components/AppShell";
-import { CapaLivro } from "@/components/CapaLivro";
+import { CapaAuto } from "@/components/CapaAuto";
 import { EntreLeitores } from "@/components/descobrir/Secoes";
 import { AdicionarALista } from "@/components/descoberta/AdicionarALista";
 import { AlemDosFavoritos } from "@/components/descoberta/AlemDosFavoritos";
@@ -76,16 +76,14 @@ export default function DescobrirPage() {
                   ) : (
                     <Voltar padrao="/" rotulo="início" className="-ml-2 mb-1 flex min-h-11 items-center px-2 text-[13px] font-semibold text-bordo lg:hidden" />
                   )}
-                  <h1 className="font-revista text-[36px] leading-none text-bordo italic lg:text-[56px]">descobrir.</h1>
-                  <p className="mt-1.5 text-[13px] text-cinza lg:text-[14px]">Sempre há outra história.</p>
+                  <h1 className="text-[27px] font-semibold leading-tight text-ameixa lg:text-[36px]">Descobrir</h1>
                 </header>
                 <div className="mt-5 px-6 lg:px-0">
                   <Busca
                     modo={{ tipo: "descobrir" }}
                     chaveSessao="bookside-busca-descobrir"
-                    placeholder="Livros, autores, temas ou sensações"
-                    sugestoes={sugestoes}
-                    sugestoesEmLinks
+                    placeholder="Livros, autores, temas"
+                    sugestoes={[]}
                     onAtiva={setBuscando}
                     controle={definirControle}
                   />
@@ -94,8 +92,18 @@ export default function DescobrirPage() {
                 {!buscando ? (
                   <>
                     <UmaPorVez />
-                    <div className="mt-8">
-                      <SelecaoDoMomento explorar={explorar} />
+                    <div className="mt-6 min-w-0 space-y-6 px-6 lg:px-0">
+                      <SelecoesEditoriais explorar={explorar} />
+                      <section aria-labelledby="sugestoes-descobrir">
+                        <h2 id="sugestoes-descobrir" className="text-lg font-semibold text-ameixa">Por onde começar</h2>
+                        <div className="mt-2 flex flex-wrap gap-2">
+                          {sugestoes.map((sugestao) => (
+                            <button key={sugestao} type="button" onClick={() => explorar(sugestao)} className="min-h-10 rounded-full border border-linha bg-creme-quente px-3.5 text-sm text-ameixa hover:text-bordo">
+                              {sugestao}
+                            </button>
+                          ))}
+                        </div>
+                      </section>
                     </div>
                   </>
                 ) : null}
@@ -104,7 +112,7 @@ export default function DescobrirPage() {
               {/* coluna complementar (no celular, vem depois, na mesma ordem) */}
               {!buscando ? (
                 <aside className="mt-10 min-w-0 space-y-10 px-6 lg:mt-[118px] lg:px-0">
-                  <SelecoesEditoriais explorar={explorar} />
+                  <SelecaoDoMomento explorar={explorar} />
                   <AlemDosFavoritos explorar={explorar} />
                   <EntreLeitores />
                   <ChamadaEntrelinhas />
@@ -290,10 +298,7 @@ function UmaPorVez() {
     indicacoes.maisUmaRodada();
   }
 
-  const botao =
-    "flex flex-col items-center gap-2 text-[9px] font-semibold tracking-[.14em] text-cinza uppercase";
-  const selo =
-    "flex size-14 items-center justify-center rounded-full border border-linha bg-creme transition-transform active:scale-95 lg:size-[60px]";
+  const botao = "grid size-11 shrink-0 place-items-center rounded-full border border-descoberta text-descoberta-tinta hover:bg-creme";
   const icone = (d: string, cor = "currentColor") => (
     <svg
       width="22"
@@ -311,62 +316,57 @@ function UmaPorVez() {
   );
 
   return (
-    <section className="grao relative mx-6 mt-8 overflow-hidden rounded-[4px] bg-citacao-suave p-5 lg:mx-0 lg:p-7">
-      {/* um recorte de papel no canto: só decoração, longe dos controles */}
-      <span aria-hidden className="pointer-events-none absolute -top-3 -right-6 h-16 w-28 rotate-[8deg] bg-rosa-editorial/80 [clip-path:polygon(0_12%,8%_0,20%_10%,34%_2%,48%_12%,62%_0,76%_9%,90%_1%,100%_10%,100%_100%,0_100%)]" />
-      <div className="flex items-baseline justify-between gap-3">
-        <h2 className="relative font-revista text-[20px] text-ameixa italic lg:text-[24px]">
-          Uma escolha para você
-        </h2>
-        {queroLer ? (
-          <Link
-            href="/estantes"
-            className="text-[11px] font-semibold text-cinza underline underline-offset-4"
-          >
-            {queroLer} na sua lista de quero ler
-          </Link>
-        ) : null}
+    <section className="mx-6 mt-5 rounded-[24px_54px_24px_24px] bg-descoberta-suave p-4 lg:mx-0 lg:p-6">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+        <h2 className="text-sm font-semibold text-descoberta-tinta">Para você</h2>
+        {queroLer ? <Link href="/estantes" className="text-xs font-semibold text-descoberta-tinta underline">{queroLer} na lista Quero ler</Link> : null}
       </div>
 
       {fila === null ? (
-        <div className="mt-4 flex animate-pulse flex-col items-center gap-5 sm:flex-row sm:items-start lg:gap-10">
-          <span className="block aspect-[2/3] w-[160px] rounded-[4px] bg-linha lg:w-[260px]" />
+        <div className="mt-3 flex animate-pulse items-start gap-3 sm:gap-5">
+          <span className="block aspect-[2/3] w-[66px] shrink-0 rounded-md bg-linha sm:w-[100px]" />
           <span className="w-full flex-1 space-y-3 pt-2">
-            <span className="block h-3 w-40 rounded bg-linha" />
-            <span className="block h-7 w-64 rounded bg-linha" />
-            <span className="block h-3 w-48 rounded bg-linha" />
+            <span className="block h-3 w-2/3 rounded bg-linha" />
+            <span className="block h-7 w-full rounded bg-linha" />
+            <span className="block h-3 w-3/4 rounded bg-linha" />
             <span className="block h-16 w-full rounded bg-linha/70" />
           </span>
         </div>
       ) : livro ? (
         <div
           key={livro.id}
-          className="mt-4 flex animate-subir flex-col items-center gap-5 sm:flex-row sm:items-start lg:gap-10"
+          className="mt-3 flex animate-subir items-start gap-3 sm:gap-5"
         >
           <Link href={`/livro/${livro.id}`} className="flex-none">
-            <CapaLivro
-              titulo={livro.titulo}
-              capa={livro.capa}
-              cor={livro.cor}
-              className="w-[120px] rotate-[1.5deg] shadow-[0_16px_28px_-12px_rgba(43,20,32,.5)] lg:w-[180px] [&>span:last-child]:text-sm"
-            />
+            <CapaAuto livro={livro} cor={livro.cor} className="w-[62px] sm:w-[96px] lg:w-[112px]" />
           </Link>
-          <div className="flex min-w-0 flex-1 flex-col text-center sm:text-left">
-            <p className="text-[10px] font-semibold tracking-[.14em] text-bordo uppercase">
+          <div className="flex min-w-0 flex-1 flex-col">
+            <p className="text-xs font-medium text-descoberta-tinta">
               {livro.motivo}
             </p>
-            <p className="mt-1.5 font-revista text-[22px] leading-[1.15] text-ameixa lg:text-[26px]">
+            <p className="mt-1 break-words font-revista text-[21px] leading-tight text-ameixa sm:text-[26px]">
               {livro.titulo}
             </p>
-            <p className="mt-1 text-[11px] font-semibold tracking-[.1em] text-cinza uppercase">
+            <p className="mt-1 text-sm text-tinta-suave">
               <Link href={`/autor/${encodeURIComponent(livro.autor)}`} className="underline-offset-4 hover:text-bordo hover:underline">
                 {livro.autor}
               </Link>
               {livro.ano ? ` · ${livro.ano}` : ""}
               {livro.paginas ? ` · ${livro.paginas} páginas` : ""}
             </p>
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              <button type="button" onClick={() => responder("quero")} className="min-h-11 rounded-full bg-bordo px-3.5 text-sm font-semibold text-creme hover:bg-bordo-suave">Quero ler</button>
+              <button type="button" aria-label="Dispensar recomendação" title="Dispensar recomendação" className={botao} onClick={() => responder(null)}>
+                {icone("M6 6l12 12M18 6L6 18")}
+              </button>
+              <button type="button" aria-label="Registrar como lido" title="Registrar como lido" className={botao} onClick={() => responder("lido")}>
+                {icone("M5 12.5l4.5 4.5L19 7.5")}
+              </button>
+            </div>
+            <details className="mt-2 text-tinta-suave">
+              <summary className="inline-flex min-h-9 cursor-pointer items-center text-xs font-semibold text-descoberta-tinta hover:underline">Sobre o livro</summary>
             {leram.length ? (
-              <p className="mt-2 flex items-center justify-center gap-1.5 text-[11px] text-tinta-suave sm:justify-start">
+              <p className="mt-2 flex items-center justify-start gap-1.5 text-[11px] text-tinta-suave sm:justify-start">
                 <span className="flex -space-x-1.5">
                   {leram.slice(0, 3).map((p) =>
                     p.foto ? (
@@ -393,45 +393,21 @@ function UmaPorVez() {
                 ) : null}
               </>
             ) : null}
-            <div className="mt-1 flex items-center justify-center gap-3 sm:justify-start">
+            <div className="mt-2 flex flex-wrap items-center gap-3">
               <Link href={`/livro/${livro.id}`} className="text-[12px] font-semibold text-cinza underline underline-offset-4">
                 ver a página do livro
               </Link>
               <AdicionarALista livro={livro} />
             </div>
-            <div className="mt-5 flex items-center justify-center gap-6 sm:justify-start">
-              <button
-                type="button"
-                className={botao}
-                onClick={() => responder(null)}
-              >
-                <span className={selo}>{icone("M6 6l12 12M18 6L6 18")}</span>
-                passar
-              </button>
-              {/* quero ler é a ação principal */}
-              <button type="button" onClick={() => responder("quero")} className="inline-flex h-11 items-center gap-2 self-center rounded-[6px] bg-bordo px-5 text-[14px] font-semibold text-creme hover:bg-bordo-suave">
-                <svg aria-hidden width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z" />
-                </svg>
-                Quero ler
-              </button>
-              <button
-                type="button"
-                className={botao}
-                onClick={() => responder("lido")}
-              >
-                <span className={selo}>{icone("M5 12.5l4.5 4.5L19 7.5")}</span>
-                já li
-              </button>
-            </div>
+            </details>
           </div>
         </div>
       ) : pedindo.current || indicacoes.carregando ? (
-        <div className="mt-4 flex animate-pulse flex-col items-center gap-5 sm:flex-row sm:items-start lg:gap-10">
-          <span className="block aspect-[2/3] w-[160px] rounded-[4px] bg-linha lg:w-[260px]" />
+        <div className="mt-3 flex animate-pulse items-start gap-3 sm:gap-5">
+          <span className="block aspect-[2/3] w-[66px] shrink-0 rounded-md bg-linha sm:w-[100px]" />
           <span className="w-full flex-1 space-y-3 pt-2">
-            <span className="block h-3 w-40 rounded bg-linha" />
-            <span className="block h-7 w-64 rounded bg-linha" />
+            <span className="block h-3 w-2/3 rounded bg-linha" />
+            <span className="block h-7 w-full rounded bg-linha" />
           </span>
         </div>
       ) : (
