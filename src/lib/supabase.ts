@@ -1,21 +1,18 @@
 "use client";
 
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import { previewDoInicio, usaBancoDaHomologacao } from "@/lib/homologacao";
+import { configuracaoSupabase } from "@/lib/homologacao";
 
 /**
  * Cliente do Supabase. Só existe quando as variáveis estão configuradas
  * (na Vercel ou no .env.local). Sem elas o app funciona no "modo local",
  * guardando tudo só no navegador.
  */
-const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-// aceita os dois nomes que o Supabase usa para a chave pública
-const chave = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+const config = configuracaoSupabase();
 
-export const supabase: SupabaseClient | null =
-  url && chave && (!previewDoInicio || usaBancoDaHomologacao(url))
-    ? createClient(url, chave, { auth: { persistSession: true, autoRefreshToken: true } })
-    : null;
+export const supabase: SupabaseClient | null = config
+  ? createClient(config.url, config.chave, { auth: { persistSession: true, autoRefreshToken: true } })
+  : null;
 
 export const nuvemAtiva = supabase !== null;
 

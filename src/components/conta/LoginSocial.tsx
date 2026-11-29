@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { configuracaoSupabase } from "@/lib/homologacao";
 import { supabase } from "@/lib/supabase";
 
 type Provedor = "google" | "apple";
@@ -16,9 +17,9 @@ export function LoginSocial({ texto = "continuar" }: { texto?: string }) {
   const [erro, setErro] = useState<string | null>(null);
 
   useEffect(() => {
-    const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-    const chave = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-    if (!supabase || !url || !chave) return;
+    const config = configuracaoSupabase();
+    if (!supabase || !config) return;
+    const { url, chave } = config;
     fetch(`${url}/auth/v1/settings`, { headers: { apikey: chave } })
       .then((r) => r.json())
       .then((s: { external?: Record<string, boolean> }) =>

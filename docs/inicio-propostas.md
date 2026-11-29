@@ -1,6 +1,6 @@
 # Propostas para o Início do The Bookside
 
-Base do experimento: `eed90c1`, com a estabilização e o Caderno de leitura integrados. O comparador usa o projeto **the-bookside-homolog**, `pjvujkqdgomqtbvbxmlc`, e fica restrito ao Preview da branch `feat/inicio-direcoes-visuais`.
+Base do experimento: `eed90c1`, com a estabilização e o Caderno de leitura integrados. O comparador usa o projeto **the-bookside-homolog**, `pjvujkqdgomqtbvbxmlc`, e fica restrito ao Preview das branches `homologação` e `feat/inicio-direcoes-visuais`.
 
 ## Diagnóstico
 
@@ -44,6 +44,6 @@ A análise usa as descrições do briefing. As imagens originais das referência
 
 Com as variáveis do Supabase de homologação configuradas para esta branch, entre com a conta de teste de homologação e abra **Início → Comparar propostas do Início** ou `/inicio/propostas`. O seletor usa três URLs na mesma rota, com `proposta=editorial`, `proposta=cromatico` e `proposta=expressivo`.
 
-Na Vercel, use apenas o escopo **Preview · feat/inicio-direcoes-visuais** para `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` do projeto **the-bookside-homolog**. O comparador exige o Preview dessa branch e bloqueia o carregamento da nuvem quando o domínio do Supabase é diferente do projeto esperado.
+Na Vercel, use apenas o escopo **Preview · homologação** para `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` do projeto **the-bookside-homolog**. O comparador exige um Preview autorizado e bloqueia o carregamento da nuvem quando o domínio do Supabase é diferente do projeto esperado.
 
 O teste local do comparador usa Chromium com `playwright-core` e respostas de autenticação e dados fictícios interceptadas no navegador. O script é `scripts/testar-propostas-inicio.cjs`. Build e servidor de teste precisam usar as mesmas variáveis públicas da branch, com chave fictícia.

@@ -1,3 +1,4 @@
+import { configuracaoSupabase } from "@/lib/homologacao";
 /**
  * "Despertador" do Supabase: o plano grátis pausa o projeto depois de 7 dias
  * sem nenhum acesso. A Vercel chama esta rota todo dia (vercel.json → crons),
@@ -12,16 +13,14 @@ export async function GET(req: Request) {
   if (segredo && req.headers.get("authorization") !== `Bearer ${segredo}`)
     return Response.json({ ok: false }, { status: 401 });
 
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const chave =
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
-    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-  if (!url || !chave)
+  const config = configuracaoSupabase();
+  if (!config)
     return Response.json({ ok: false, motivo: "supabase não configurado" });
+  const { url, chave } = config;
   try {
     // consulta mínima: sem login, as regras de acesso devolvem lista vazia, mas o banco é acionado
     const r = await fetch(`${url}/rest/v1/clubes?select=id&limit=1`, {
-      headers: { apikey: chave, Authorization: `Bearer ${chave}` },
+      headers: { apikey: chave },
       cache: "no-store",
       signal: AbortSignal.timeout(15000),
     });

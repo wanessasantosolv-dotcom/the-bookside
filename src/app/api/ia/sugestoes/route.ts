@@ -1,3 +1,4 @@
+import { configuracaoSupabase } from "@/lib/homologacao";
 import { groqJson } from "@/lib/ia-groq";
 /**
  * Indicações por IA (Google Gemini, plano grátis) no "descobrir".
@@ -11,12 +12,10 @@ const pedidos = new Map<string, number[]>();
 const cache = new Map<string, { em: number; valor: unknown }>();
 
 async function contaValida(req: Request) {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const chave =
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
-    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+  const config = configuracaoSupabase();
   const token = req.headers.get("authorization")?.replace(/^Bearer\s+/i, "");
-  if (!url || !chave || !token) return false;
+  if (!config || !token) return false;
+  const { url, chave } = config;
   const r = await fetch(`${url}/auth/v1/user`, {
     headers: { apikey: chave, Authorization: `Bearer ${token}` },
   }).catch(() => null);
