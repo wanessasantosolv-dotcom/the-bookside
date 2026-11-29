@@ -1,0 +1,21 @@
+name: Teste de planejamento no Supabase de homologação
+on:
+  push:
+    branches: [ops/teste-migracoes-homolog]
+permissions:
+  contents: read
+jobs:
+  consultar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: homologação
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Planejar sem executar SQL da migração
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          printf '%s\n' 'select 1;' > supabase/migrations/20991231235959_teste_planejamento.sql
+          python3 scripts/migrar-supabase.py homologação planejar
