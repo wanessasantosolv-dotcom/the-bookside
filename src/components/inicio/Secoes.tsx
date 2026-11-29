@@ -112,6 +112,23 @@ function CartaoLeitura({ l, junto, grande, proposta }: { l: LivroSalvo; junto?: 
   );
 }
 
+/** grava a página (ou o término) e avisa os co-reads; usado pelos cartões do início */
+export function registrarProgresso(
+  editarLivro: ReturnType<typeof usePerfil.getState>["editarLivro"],
+  l: LivroSalvo,
+  pagina: number,
+  total: number,
+  terminou: boolean,
+) {
+  const p = terminou ? total || pagina : pagina;
+  const agora = new Date().toISOString();
+  editarLivro(
+    { id: l.id, titulo: l.titulo, autor: l.autor, capa: l.capa, genero: l.genero },
+    { status: terminou ? "lido" : "lendo", paginaAtual: p, paginas: total || undefined, ...(terminou ? { lidoEm: agora } : {}) },
+  );
+  void sincronizarProgressoNosCoreads({ id: l.id, titulo: l.titulo, paginas: total || undefined }, p, terminou).catch(() => null);
+}
+
 /** registrar a página ali mesmo, sem sair do início (estante, co-reads e clubes acompanham pela sincronização de sempre) */
 function RegistrarAqui({ l, proposta }: { l: LivroSalvo; proposta?: boolean }) {
   const editarLivro = usePerfil((s) => s.editarLivro);
@@ -120,13 +137,7 @@ function RegistrarAqui({ l, proposta }: { l: LivroSalvo; proposta?: boolean }) {
   const [total, setTotal] = useState(l.paginas ?? 0);
   const [feito, setFeito] = useState(false);
   function salvar(terminou: boolean) {
-    const p = terminou ? total || pagina : pagina;
-    const agora = new Date().toISOString();
-    editarLivro(
-      { id: l.id, titulo: l.titulo, autor: l.autor, capa: l.capa, genero: l.genero },
-      { status: terminou ? "lido" : "lendo", paginaAtual: p, paginas: total || undefined, ...(terminou ? { lidoEm: agora } : {}) },
-    );
-    void sincronizarProgressoNosCoreads({ id: l.id, titulo: l.titulo, paginas: total || undefined }, p, terminou).catch(() => null);
+    registrarProgresso(editarLivro, l, pagina, total, terminou);
     setAberto(false);
     setFeito(true);
     setTimeout(() => setFeito(false), 2200);
@@ -440,27 +451,29 @@ export function EntreLeitores({ proposta = false }: { proposta?: boolean } = {})
 
 // ───────── seus clubes ─────────
 
-type ClubeComEncontro = ResumoClube & { proximo: Encontro | null };
+export type ClubeComEncontro = ResumoClube & { proximo: Encontro | null };
 
-function dataDoEncontro(iso: string) {
+/** seus clubes (até 4) com o próximo encontro; o encontro mais próximo primeiro */
+export async function clubesComEncontro(): Promise<ClubeComEncontro[]> {
+  const clubes = await meusClubes();
+  const comEncontro = await Promise.all(
+    clubes.slice(0, 4).map(async (c) => {
+      const encontros = await encontrosDe(c.id).catch(() => []);
+      const futuros = encontros.filter((e) => new Date(e.quando).getTime() > Date.now()).sort((a, b) => a.quando.localeCompare(b.quando));
+      return { ...c, proximo: futuros[0] ?? null };
+    }),
+  );
+  return comEncontro.sort((a, b) => (a.proximo?.quando ?? "9999").localeCompare(b.proximo?.quando ?? "9999"));
+}
+
+export function dataDoEncontro(iso: string) {
   return new Date(iso)
     .toLocaleDateString("pt-BR", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })
     .replace(/\./g, "");
 }
 
 export function SeusClubes({ limite, proposta }: { limite: number; proposta?: boolean }) {
-  const consulta = useConsulta(async (): Promise<ClubeComEncontro[]> => {
-    const clubes = await meusClubes();
-    const comEncontro = await Promise.all(
-      clubes.slice(0, 4).map(async (c) => {
-        const encontros = await encontrosDe(c.id).catch(() => []);
-        const futuros = encontros.filter((e) => new Date(e.quando).getTime() > Date.now()).sort((a, b) => a.quando.localeCompare(b.quando));
-        return { ...c, proximo: futuros[0] ?? null };
-      }),
-    );
-    // o encontro mais próximo primeiro
-    return comEncontro.sort((a, b) => (a.proximo?.quando ?? "9999").localeCompare(b.proximo?.quando ?? "9999"));
-  }, []);
+  const consulta = useConsulta(clubesComEncontro, []);
   const clubes = consulta.dados ?? [];
   if (consulta.carregando && !consulta.dados) return null;
   if (consulta.erro || !clubes.length) {

@@ -190,7 +190,7 @@ async function compartilharCitacao(c: Citacao, avisar: (s: string) => void) {
 
 /* ───────── desafios literários ───────── */
 
-function progressoDe(d: Desafio, livros: ReturnType<typeof usePerfil.getState>["livros"], salvo: number) {
+export function progressoDe(d: Desafio, livros: ReturnType<typeof usePerfil.getState>["livros"], salvo: number) {
   // tipos que o app calcula pelos registros; pilha e bingo usam o progresso guardado
   return ["livros", "paginas", "minutos", "dias"].includes(d.tipo) ? calcularProgresso(d, livros).progresso : salvo;
 }
