@@ -9,6 +9,7 @@
  *    bem mais detalhados, escolhendo o gênero mais específico.
  * O resultado fica guardado no aparelho (por livro).
  */
+import { categoriasDoCaminho, nomesDaTaxonomia } from "@/lib/taxonomia";
 import { useEffect, useState } from "react";
 import { formasDoTitulo, livroLembrado, sinopseDaObra, traducoesDoTitulo } from "@/lib/catalogo";
 import { supabase } from "@/lib/supabase";
@@ -180,6 +181,7 @@ function editorial(livro: LivroSalvo) {
 }
 
 export const generosParaClassificar = [...new Set([
+  ...nomesDaTaxonomia,
   ...PELA_DESCRICAO.map(([, nome]) => nome),
   ...PELOS_ASSUNTOS.map(([, genero]) => genero),
   ...Object.values(TRADUCAO).filter((genero) => !generoGenerico(genero)),
@@ -219,6 +221,7 @@ export function generosDasCategorias(categorias: string[] = [], genero?: string)
   });
   const principal = generoDeCatalogo(genero);
   const generos = [...new Set([
+    ...[...categorias, ...(genero ? [genero] : [])].flatMap(categoriasDoCaminho),
     ...normalizadas.flatMap((item) => TRADUCAO[sem(item)] && !generoGenerico(TRADUCAO[sem(item)]) ? [TRADUCAO[sem(item)]] : []),
     ...generosDosAssuntos(normalizadas.filter((item) => sem(item) !== "romance")),
     ...(principal ? [principal] : []),
@@ -239,6 +242,8 @@ function combinarCategorias(lista: string[]) {
 function generoDeCatalogo(g?: string) {
   if (!g) return undefined;
   const genero = traduzirGenero(g);
+  const canonicos = categoriasDoCaminho(g);
+  if (canonicos.length) return canonicos[canonicos.length - 1];
   const especifico = generoDosAssuntos(g.split(/\s*\/\s*/));
   if (especifico && !generoGenerico(especifico)) return especifico;
   if (!generoGenerico(genero)) return genero;
@@ -246,7 +251,7 @@ function generoDeCatalogo(g?: string) {
 }
 
 type DoCatalogo = { generos: string[]; tags: string[]; expiraEm: number };
-const CACHE = "bookside-classificacao-v6";
+const CACHE = "bookside-classificacao-v7";
 function lerCache(): Record<string, DoCatalogo> {
   try {
     return JSON.parse(localStorage.getItem(CACHE) ?? "{}");
@@ -319,7 +324,7 @@ async function buscarClassificacao(livro: LivroSalvo): Promise<DoCatalogo> {
       ]);
       const assuntos = google?.categorias.flatMap((categoria) => categoria.split(/\s*\/\s*/)) ?? [];
       const doGoogle = generosDasCategorias(google?.categorias ?? []).filter((nome) => nome !== "ficção geral");
-      const daOpen = generosDosAssuntos((open ?? []).filter((assunto) => sem(assunto) !== "romance"));
+      const daOpen = [...(open ?? []).flatMap(categoriasDoCaminho), ...generosDosAssuntos((open ?? []).filter((assunto) => sem(assunto) !== "romance"))];
       return { generos: [...new Set([...doGoogle, ...daOpen])], assuntos: [...assuntos, ...(open ?? [])], sinopse: google?.sinopse, completa: google !== null && open !== null };
     };
     const local = await consultar(livro);

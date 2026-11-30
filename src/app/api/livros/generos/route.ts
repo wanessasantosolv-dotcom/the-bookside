@@ -1,9 +1,11 @@
+import { nomesDaTaxonomia } from "@/lib/taxonomia";
 import { createHash } from "node:crypto";
 import { contaDaDescoberta, iaJson, texto, SEMANA } from "@/lib/descoberta-servidor";
 
 export const maxDuration = 30;
 
 const permitidos = new Set([
+  ...nomesDaTaxonomia,
   "ação e aventura", "aventura", "biografia", "ciência", "clássicos", "contos", "crime", "crimes reais",
   "crônica", "drama", "drama familiar", "ensaios", "fantasia", "fantasia épica", "fantasia sombria",
   "fantasia urbana", "ficção brasileira", "ficção científica", "ficção contemporânea", "ficção de guerra",
