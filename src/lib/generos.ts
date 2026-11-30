@@ -10,7 +10,8 @@
  * O resultado fica guardado no aparelho (por livro).
  */
 import { useEffect, useState } from "react";
-import { formasDoTitulo, livroLembrado, traducoesDoTitulo } from "@/lib/catalogo";
+import { formasDoTitulo, livroLembrado, sinopseDaObra, traducoesDoTitulo } from "@/lib/catalogo";
+import { supabase } from "@/lib/supabase";
 import type { LivroSalvo } from "@/lib/perfil-store";
 
 const sem = (t: string) =>
@@ -126,6 +127,13 @@ const FACETAS: [RegExp, string][] = [
 ];
 
 const obrasEditoriais: Record<string, string[]> = {
+  "jacqueline harpman|eu que nunca conheci os homens": ["ficção científica", "ficção distópica"],
+  "jacqueline harpman|eu que nao conheci os homens": ["ficção científica", "ficção distópica"],
+  "jacqueline harpman|i who have never known men": ["ficção científica", "ficção distópica"],
+  "riley sager|o massacre da familia hope": ["crime", "mistério", "suspense"],
+  "riley sager|the only one left": ["crime", "mistério", "suspense"],
+  "rachid benzine|o livreiro de gaza": ["ficção literária", "drama", "ficção de guerra"],
+  "rachid benzine|l homme qui lisait des livres": ["ficção literária", "drama", "ficção de guerra"],
   "matt haig|a biblioteca da meia noite": ["fantasia", "ficção literária"],
   "matt haig|the midnight library": ["fantasia", "ficção literária"],
   "socorro acioli|a cabeca do santo": ["realismo mágico", "ficção brasileira"],
@@ -201,7 +209,7 @@ function generoDeCatalogo(g?: string) {
 }
 
 type DoCatalogo = { generos: string[]; tags: string[]; expiraEm: number };
-const CACHE = "bookside-classificacao-v4";
+const CACHE = "bookside-classificacao-v5";
 function lerCache(): Record<string, DoCatalogo> {
   try {
     return JSON.parse(localStorage.getItem(CACHE) ?? "{}");
@@ -218,18 +226,22 @@ function mesmaObra(livro: LivroSalvo, titulo?: string, autorias?: string[]) {
   return formasDoTitulo(titulo).some((forma) => formas.has(forma));
 }
 
-async function categoriasNoGoogle(livro: LivroSalvo): Promise<string[]> {
+async function metadadosNoGoogle(livro: LivroSalvo) {
   const q = new URLSearchParams({
     q: `intitle:"${livro.titulo}" inauthor:"${livro.autor}"`,
     maxResults: "5",
-    fields: "items(volumeInfo(title,authors,categories))",
+    fields: "items(volumeInfo(title,authors,categories,description))",
   });
   const r = await fetch(`https://www.googleapis.com/books/v1/volumes?${q}`);
   if (!r.ok) throw new Error("Catálogo indisponível");
-  const dados = (await r.json()) as { items?: { volumeInfo?: { title?: string; authors?: string[]; categories?: string[] } }[] };
-  return (dados.items ?? []).flatMap(({ volumeInfo }) =>
-    mesmaObra(livro, volumeInfo?.title, volumeInfo?.authors) ? (volumeInfo?.categories ?? []) : [],
+  const dados = (await r.json()) as { items?: { volumeInfo?: { title?: string; authors?: string[]; categories?: string[]; description?: string } }[] };
+  const correspondentes = (dados.items ?? []).flatMap(({ volumeInfo }) =>
+    volumeInfo && mesmaObra(livro, volumeInfo.title, volumeInfo.authors) ? [volumeInfo] : [],
   );
+  return {
+    categorias: correspondentes.flatMap((edicao) => edicao.categories ?? []),
+    sinopse: correspondentes.find((edicao) => (edicao.description?.length ?? 0) >= 90)?.description,
+  };
 }
 
 async function assuntosNaOpenLibrary(livro: LivroSalvo): Promise<string[]> {
@@ -238,6 +250,20 @@ async function assuntosNaOpenLibrary(livro: LivroSalvo): Promise<string[]> {
   if (!r.ok) throw new Error("Catálogo indisponível");
   const dados = (await r.json()) as { docs?: { title?: string; author_name?: string[]; subject?: string[] }[] };
   return (dados.docs ?? []).flatMap((d) => mesmaObra(livro, d.title, d.author_name) ? (d.subject ?? []).slice(0, 80) : []);
+}
+
+async function generosPelaSinopse(sinopse: string) {
+  const sessao = (await supabase?.auth.getSession())?.data.session;
+  if (!sessao) return null;
+  const resposta = await fetch("/api/livros/generos", {
+    method: "POST",
+    headers: { "content-type": "application/json", authorization: `Bearer ${sessao.access_token}` },
+    body: JSON.stringify({ sinopse: sinopse.slice(0, 5000) }),
+    signal: AbortSignal.timeout(22000),
+  });
+  if (!resposta.ok) return null;
+  const dados = (await resposta.json()) as { generos: string[] };
+  return dados.generos;
 }
 
 const emAndamento = new Map<string, Promise<DoCatalogo>>();
@@ -251,16 +277,16 @@ async function buscarClassificacao(livro: LivroSalvo): Promise<DoCatalogo> {
   const busca = (async () => {
     const consultar = async (obra: LivroSalvo) => {
       const [google, open] = await Promise.all([
-        categoriasNoGoogle(obra).catch(() => null),
+        metadadosNoGoogle(obra).catch(() => null),
         assuntosNaOpenLibrary(obra).catch(() => null),
       ]);
-      const assuntos = google?.flatMap((categoria) => categoria.split(/\s*\/\s*/)) ?? [];
-      const doGoogle = generosDasCategorias(google ?? []).filter((nome) => nome !== "ficção geral");
+      const assuntos = google?.categorias.flatMap((categoria) => categoria.split(/\s*\/\s*/)) ?? [];
+      const doGoogle = generosDasCategorias(google?.categorias ?? []).filter((nome) => nome !== "ficção geral");
       const daOpen = generosDosAssuntos((open ?? []).filter((assunto) => sem(assunto) !== "romance"));
-      return { generos: [...new Set([...doGoogle, ...daOpen])], assuntos: [...assuntos, ...(open ?? [])], completa: google !== null && open !== null };
+      return { generos: [...new Set([...doGoogle, ...daOpen])], assuntos: [...assuntos, ...(open ?? [])], sinopse: google?.sinopse, completa: google !== null && open !== null };
     };
     const local = await consultar(livro);
-    let { generos, assuntos, completa } = local;
+    let { generos, assuntos, completa, sinopse } = local;
     if (!generos.length && livro.autor) {
       const alternativas = await traducoesDoTitulo(livro.titulo, AbortSignal.timeout(4500)).catch(() => null);
       const original = alternativas?.find((item) => item.autor && sem(item.autor) === sem(livro.autor)
@@ -269,9 +295,18 @@ async function buscarClassificacao(livro: LivroSalvo): Promise<DoCatalogo> {
         const outraEdicao = await consultar({ ...livro, titulo: original.titulo });
         generos = outraEdicao.generos;
         assuntos = [...assuntos, ...outraEdicao.assuntos];
+        sinopse ??= outraEdicao.sinopse;
         completa &&= outraEdicao.completa;
       }
       completa &&= alternativas !== null;
+    }
+    if (generos.every(generoGenerico)) {
+      sinopse ??= await sinopseDaObra(livro.id, AbortSignal.timeout(4500)).catch(() => undefined);
+      if (sinopse && sinopse.length >= 90) {
+        const inferidos = await generosPelaSinopse(sinopse).catch(() => null);
+        if (inferidos) generos = [...new Set([...generos, ...inferidos])];
+        else completa = false;
+      }
     }
     const tags = FACETAS.filter(([regra]) => assuntos.some((termo) => regra.test(sem(termo)))).map(([, tag]) => tag);
     // Quando uma fonte falha, permitir nova tentativa mais cedo.

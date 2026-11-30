@@ -301,7 +301,7 @@ export async function modelosDoGroq(chave: string, prazo = AbortSignal.timeout(8
 }
 
 /** pede JSON a uma IA: Groq primeiro (gratuito), depois Gemini (se houver cota) */
-async function iaJson(sistema: string, pergunta: string, prazo: AbortSignal): Promise<{ json: { livros?: Record<string, unknown>[] }; modelo: string } | null> {
+export async function iaJson<T = { livros?: Record<string, unknown>[] }>(sistema: string, pergunta: string, prazo: AbortSignal): Promise<{ json: T; modelo: string } | null> {
   const groq = process.env.GROQ_API_KEY;
   if (groq) {
     for (const modelo of [process.env.GROQ_MODEL, ...(await modelosDoGroq(groq, AbortSignal.any([prazo, AbortSignal.timeout(5000)])))].filter((m, i, a): m is string => !!m && a.indexOf(m) === i)) {
