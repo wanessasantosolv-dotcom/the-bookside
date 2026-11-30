@@ -16,6 +16,7 @@ import { ErroOuFalta, Vazio } from "@/components/social/Estados";
 import {
   fichasDe,
   livroDoClube,
+  livroPessoalDoClube,
   salvarFicha,
   apagarFicha,
   type Ficha,
@@ -52,6 +53,7 @@ function Formulario({ l, minha }: { l: LivroDoClube; minha: Ficha | null }) {
     }),
   );
   const mudar = (d: Partial<ValoresFicha>) => setFicha((f) => ({ ...f, ...d }));
+  const pessoal = usePerfil((s) => livroPessoalDoClube(s.livros, l.livro));
   const [naEstante, setNaEstante] = useState(!minha);
   const [dia, setDia] = useState(diaDaData(l.encerrado_em ?? undefined) ?? diaLocal());
   const [enviando, setEnviando] = useState(false);
@@ -77,18 +79,19 @@ function Formulario({ l, minha }: { l: LivroDoClube; minha: Ficha | null }) {
       );
       if (naEstante) {
         // a mesma ficha vai para a estante: nota, critérios, personagem, trecho e resenha
+        const existente = livroPessoalDoClube(usePerfil.getState().livros, l.livro);
         editarLivro(
-          { id: l.livro.id, titulo: l.livro.titulo, autor: l.livro.autor, capa: l.livro.capa },
+          { id: existente?.id ?? l.livro.id, titulo: l.livro.titulo, autor: l.livro.autor, capa: l.livro.capa },
           {
             status: "lido",
-            lidoEm: dataDoDia(dia),
-            nota: nota || undefined,
+            ...(existente?.status === "lido" ? {} : { lidoEm: dataDoDia(dia) }),
+            nota: nota || existente?.nota,
             notas: notasCompletas(ficha.notas),
             personagem: ficha.personagem.trim() || undefined,
             citacao: ficha.citacao.trim() || undefined,
             resenha: ficha.texto.trim() || undefined,
             resenhaSpoiler: ficha.spoiler || undefined,
-            paginas: l.livro.paginas,
+            paginas: existente?.paginas ?? l.livro.paginas,
           },
         );
       }
@@ -237,7 +240,7 @@ function Formulario({ l, minha }: { l: LivroDoClube; minha: Ficha | null }) {
                 <input type="checkbox" checked={naEstante} onChange={(e) => setNaEstante(e.target.checked)} className="size-5 accent-bordo" />
                 marcar como lido na minha estante, com esta ficha
               </label>
-              {naEstante ? (
+              {naEstante && pessoal?.status !== "lido" ? (
                 <label className="mt-2 block max-w-[260px]">
                   <span className={rotuloM}>Data de conclusão</span>
                   <input type="date" value={dia} max={diaLocal()} onChange={(e) => e.target.value && setDia(e.target.value)} className={`${campoM} appearance-none`} />

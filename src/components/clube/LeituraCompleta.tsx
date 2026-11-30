@@ -19,6 +19,7 @@ import {
   fichasComAntigas,
   fichasDe,
   livrosDoClube,
+  livroPessoalDoClube,
   marcarMarca,
   marcarProgresso,
   progressoDe,
@@ -172,7 +173,7 @@ function Leitura({
   const statusDe = (u: string): StatusLeitura => progresso.find((p) => p.usuario_id === u)?.status ?? (fichas.some((f) => f.autor === u) ? "terminei" : "nao_comecei");
   const meuStatus = statusDe(eu ?? "");
   const concluiram = membros.filter((m) => statusDe(m.usuario_id) === "terminei");
-  const pessoal = meusLivros.find((l) => l.id === lendo.livro.id || l.titulo.toLowerCase() === lendo.livro.titulo.toLowerCase());
+  const pessoal = livroPessoalDoClube(meusLivros, lendo.livro);
   const agora = Date.now();
   const fase: Fase =
     and && agora < and.inicio.getTime() ? "antes" : membros.length && concluiram.length === membros.length ? "todos" : meuStatus === "terminei" ? "conclui" : "durante";
@@ -391,10 +392,22 @@ function MinhaLeitura({
     { v: "terminei", r: "concluí" },
   ];
 
+  function concluirNaEstante() {
+    const existente = livroPessoalDoClube(usePerfil.getState().livros, lendo.livro);
+    if (existente?.status === "lido") return;
+    editarLivro({ ...lendo.livro, id: existente?.id ?? lendo.livro.id }, {
+      status: "lido", lidoEm: new Date().toISOString(),
+      ...(total ? { paginas: total, paginaAtual: total } : {}),
+    });
+  }
+
   async function mudarEstado(v: StatusLeitura) {
     setEstado(v);
     await marcarProgresso(lendo.id, v);
-    if (v === "terminei" && total) setPagina(total);
+    if (v === "terminei") {
+      concluirNaEstante();
+      if (total) setPagina(total);
+    }
     recarregar();
   }
 
@@ -405,8 +418,9 @@ function MinhaLeitura({
     try {
       await marcarMarca(lendo.id, "pagina", p);
       // a estante pessoal acompanha
-      editarLivro(
-        { id: pessoal?.id ?? lendo.livro.id, titulo: lendo.livro.titulo, autor: lendo.livro.autor, capa: lendo.livro.capa },
+      const existente = livroPessoalDoClube(usePerfil.getState().livros, lendo.livro);
+      if (existente?.status !== "lido") editarLivro(
+        { id: existente?.id ?? pessoal?.id ?? lendo.livro.id, titulo: lendo.livro.titulo, autor: lendo.livro.autor, capa: lendo.livro.capa },
         { paginaAtual: p, paginas: total, ...(estado === "nao_comecei" && p > 0 ? { status: "lendo" as const } : {}) },
       );
       if (estado === "nao_comecei" && p > 0) {
@@ -416,6 +430,7 @@ function MinhaLeitura({
       if (total && p >= total && estado !== "terminei") {
         setEstado("terminei");
         await marcarProgresso(lendo.id, "terminei");
+        concluirNaEstante();
       }
       setSalvando("salvo");
       recarregar();

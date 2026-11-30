@@ -568,6 +568,18 @@ export default function LivroPage() {
               onPausar={() => marcar("pausado")}
               onAbandonar={() => marcar("abandonado")}
               onReler={reler}
+              onCorrigirDuplicata={(indice, manterAnterior) => {
+                const salvo = usePerfil.getState().livros.find((item) => item.id === livro.id);
+                const anteriores = salvo?.releituras;
+                const anterior = anteriores?.[indice];
+                if (!anterior || anterior !== livro.releituras?.[indice] || salvo?.status !== "lido") return;
+                if (!confirm("Unir estes dois registros em uma leitura? A data e a nota da conclusão escolhida serão mantidas.")) return;
+                editarLivro(base, {
+                  ...(manterAnterior ? { lidoEm: anterior.lidoEm, lidoSoAno: anterior.lidoSoAno, lidoSoMes: anterior.lidoSoMes, nota: anterior.nota, formato: anterior.formato ?? salvo.formato } : {}),
+                  iniciadoEm: (manterAnterior ? anterior.iniciadoEm : salvo.iniciadoEm) ?? (manterAnterior ? salvo.iniciadoEm : anterior.iniciadoEm),
+                  releituras: anteriores!.filter((_, i) => i !== indice),
+                });
+              }}
             />
           </div>
 

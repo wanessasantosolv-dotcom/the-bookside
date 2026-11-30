@@ -48,7 +48,7 @@ export function PerguntaTermino({
   titulo,
   autor,
   capa,
-  inicial,
+  inicial: dataInicial,
   notaInicial,
   formatoInicial,
   anterior,
@@ -70,15 +70,16 @@ export function PerguntaTermino({
   const hoje = diaLocal();
   const anoHoje = Number(hoje.slice(0, 4));
   const jaLido = anterior?.status === "lido";
-  const [precisao, setPrecisao] = useState<Precisao>(inicial ? (anterior?.lidoSoAno ? "ano" : anterior?.lidoSoMes ? "mes" : "dia") : "hoje");
+  const inicial = jaLido ? anterior.lidoEm : dataInicial;
+  const [precisao, setPrecisao] = useState<Precisao>(inicial ? (anterior?.lidoSoAno ? "ano" : anterior?.lidoSoMes ? "mes" : "dia") : jaLido ? "nenhuma" : "hoje");
   const [dia, setDia] = useState(diaDaData(inicial) ?? hoje);
   const [mes, setMes] = useState(() => Number((diaDaData(inicial) ?? hoje).slice(5, 7)));
   const [ano, setAno] = useState(() => Number((diaDaData(inicial) ?? hoje).slice(0, 4)));
-  const [nota, setNota] = useState(jaLido ? 0 : (notaInicial ?? 0));
+  const [nota, setNota] = useState(anterior?.nota ?? notaInicial ?? 0);
   const [formato, setFormato] = useState<FormatoLivro | undefined>(formatoInicial ?? anterior?.formato);
   const [detalhes, setDetalhes] = useState(false);
   const [inicio, setInicio] = useState(diaDaData(anterior?.status === "lendo" ? anterior.iniciadoEm : undefined) ?? "");
-  const [releitura, setReleitura] = useState(jaLido);
+  const [releitura, setReleitura] = useState(false);
   const [erro, setErro] = useState("");
   const [enviando, setEnviando] = useState(false);
   const caixa = useRef<HTMLDivElement>(null);
@@ -251,7 +252,13 @@ export function PerguntaTermino({
                 </label>
                 {jaLido ? (
                   <label className="flex items-start gap-2.5 text-[13px] text-ameixa">
-                    <input type="checkbox" checked={releitura} onChange={(e) => setReleitura(e.target.checked)} className="mt-0.5 size-4 accent-[var(--color-bordo)]" />
+                    <input type="checkbox" checked={releitura} onChange={(e) => {
+                      const nova = e.target.checked;
+                      setReleitura(nova);
+                      setPrecisao(nova ? "hoje" : inicial ? anterior?.lidoSoAno ? "ano" : anterior?.lidoSoMes ? "mes" : "dia" : "nenhuma");
+                      setNota(nova ? 0 : anterior?.nota ?? 0);
+                      setInicio("");
+                    }} className="mt-0.5 size-4 accent-[var(--color-bordo)]" />
                     <span>
                       É uma releitura
                       <span className="block text-[12px] text-cinza">a leitura anterior{anterior?.lidoEm ? ` (${new Date(anterior.lidoEm).getFullYear()})` : ""} fica guardada no histórico, com nota e datas.</span>
@@ -269,7 +276,7 @@ export function PerguntaTermino({
         </div>
         <div className="border-t border-[#DCCDC8] px-5 pt-3 pb-[max(14px,env(safe-area-inset-bottom))] sm:px-6">
           <button type="button" data-foco onClick={confirmar} disabled={enviando} className="flex h-12 w-full items-center justify-center rounded-[6px] bg-bordo text-[15px] font-semibold text-creme hover:bg-bordo-suave disabled:opacity-60">
-            {enviando ? "Registrando…" : "Registrar leitura"}
+            {enviando ? "Registrando…" : jaLido && !releitura ? "Atualizar leitura" : "Registrar leitura"}
           </button>
           <button type="button" onClick={onCancelar} className="mt-1 min-h-10 w-full text-[13px] text-cinza hover:text-bordo">
             cancelar

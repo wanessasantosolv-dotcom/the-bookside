@@ -944,6 +944,17 @@ const chaveLivro = (t: string) =>
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, " ")
     .trim();
+/** Resolve a mesma edição primeiro. Um vínculo por obra exige título e autoria e um único candidato. */
+export function livroPessoalDoClube<T extends { id: string; titulo: string; autor?: string }>(
+  livros: T[], obra: { id: string; titulo: string; autor?: string },
+): T | undefined {
+  const exato = livros.find((livro) => livro.id === obra.id);
+  if (exato || !obra.autor) return exato;
+  const candidatos = livros.filter((livro) => chaveLivro(livro.titulo) === chaveLivro(obra.titulo)
+    && chaveLivro(livro.autor ?? "") === chaveLivro(obra.autor!));
+  return candidatos.length === 1 ? candidatos[0] : undefined;
+}
+
 let ultimaSincronizacao = 0;
 
 /**
@@ -1001,11 +1012,7 @@ export async function sincronizarEstanteComClubes(
     if (feitos.includes(chave)) continue;
     // só leva o "lido" de quem escreveu ficha (não dá para saber se as outras terminaram)
     if (l.estado === "lido" && !ficha) continue;
-    const meu = estante.livros.find(
-      (x) =>
-        x.id === l.livro.id ||
-        chaveLivro(x.titulo) === chaveLivro(l.livro.titulo),
-    );
+    const meu = livroPessoalDoClube(estante.livros, l.livro);
     const base = {
       id: meu?.id ?? l.livro.id,
       titulo: meu?.titulo ?? l.livro.titulo,
@@ -1043,10 +1050,9 @@ export async function sincronizarEstanteComClubes(
 
 /** Sincroniza a estante com os clubes usando o perfil local (sem publicar no feed: o clube já avisou). */
 export function sincronizarMinhaEstante(forcar = false) {
-  const estado = usePerfil.getState();
   return sincronizarEstanteComClubes(
     {
-      livros: estado.livros,
+      get livros() { return usePerfil.getState().livros; },
       editar: (base, dados) =>
         semPublicar(() => usePerfil.getState().editarLivro(base, dados)),
     },

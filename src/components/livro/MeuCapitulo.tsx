@@ -100,6 +100,7 @@ export function MeuCapitulo({
   onPausar,
   onAbandonar,
   onReler,
+  onCorrigirDuplicata,
 }: {
   livro: LivroSalvo & { paginas?: number };
   status: StatusLivro | null;
@@ -108,6 +109,7 @@ export function MeuCapitulo({
   onPausar: () => void;
   onAbandonar: () => void;
   onReler: () => void;
+  onCorrigirDuplicata: (indice: number, manterAnterior: boolean) => void;
 }) {
   const [historico, setHistorico] = useState(false);
   const progresso =
@@ -316,11 +318,19 @@ export function MeuCapitulo({
       {historico && releituras.length ? (
         <ol className="mt-4 space-y-2 border-t border-creme/20 pt-3 text-[12px]">
           {releituras.map((r, i) => (
-            <li key={i} className="flex justify-between gap-3">
+            <li key={i} className="flex flex-wrap justify-between gap-2">
               <span>
                 {i + 1}ª leitura · {data(r.iniciadoEm) ?? "?"} → {dataParcial(r) ?? data(r.lidoEm) ?? "sem data"}
               </span>
               <span className="text-rosa-claro">{r.nota ? `${nota1(r.nota)} ★` : ""}</span>
+              {status === "lido" && <details className="basis-full">
+                <summary className="w-fit cursor-pointer underline">Corrigir registro duplicado</summary>
+                <p className="mt-2">Qual conclusão quer manter para esta leitura?</p>
+                <div className="flex flex-wrap gap-3">
+                  <button type="button" className={linkPequeno + " min-h-10"} onClick={() => onCorrigirDuplicata(i, true)}>Manter anterior · {dataParcial(r) ?? data(r.lidoEm) ?? "sem data"}</button>
+                  <button type="button" className={linkPequeno + " min-h-10"} onClick={() => onCorrigirDuplicata(i, false)}>Manter atual · {dataParcial(livro) ?? data(livro.lidoEm) ?? "sem data"}</button>
+                </div>
+              </details>}
             </li>
           ))}
         </ol>
