@@ -14,9 +14,11 @@ export function ClassificacaoDoLivro({ livro }: { livro: LivroSalvo }) {
   const [aberto, setAberto] = useState(false);
   const [genero, setGenero] = useState("");
   const [tags, setTags] = useState("");
+  const [secundarios, setSecundarios] = useState("");
 
   function abrir() {
     setGenero(classificacao.genero ?? "");
+    setSecundarios(classificacao.secundarios.join(", "));
     setTags(classificacao.tags.join(", "));
     setAberto(true);
   }
@@ -32,14 +34,29 @@ export function ClassificacaoDoLivro({ livro }: { livro: LivroSalvo }) {
       if (limpa && chave(limpa) !== chave(principal)) complementares.set(chave(limpa), limpa);
     }
     const canonico = generosParaClassificar.find((item) => chave(item) === chave(principal)) ?? principal.toLocaleLowerCase("pt-BR");
-    editarLivro(livro, { classificacao: { genero: canonico, tags: [...complementares.values()].slice(0, 8) } });
+    const outros = new Map<string, string>();
+    for (const item of secundarios.split(/[,\n]+/)) {
+      const limpo = item.trim().slice(0, 48);
+      if (!limpo || chave(limpo) === chave(canonico)) continue;
+      outros.set(chave(limpo), generosParaClassificar.find((opcao) => chave(opcao) === chave(limpo)) ?? limpo.toLocaleLowerCase("pt-BR"));
+    }
+    editarLivro(livro, { classificacao: { genero: canonico, secundarios: [...outros.values()].slice(0, 8), tags: [...complementares.values()].slice(0, 8) } });
     setAberto(false);
   }
 
   return (
     <section aria-label="Classificação do livro" className="mt-3">
       <div className="flex flex-wrap items-center gap-1.5">
-        {classificacao.genero ? <span className="rounded-full bg-descoberta-suave px-2.5 py-1 text-xs font-semibold capitalize text-descoberta-tinta">{classificacao.genero}</span> : null}
+        <span className="text-xs font-semibold text-tinta-suave">Principal</span>
+        <span className="rounded-full bg-descoberta-suave px-2.5 py-1 text-xs font-semibold capitalize text-descoberta-tinta">{classificacao.genero ?? "A definir"}</span>
+      </div>
+      <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+        <span className="text-xs font-semibold text-tinta-suave">Secundários</span>
+        {classificacao.secundarios.length ? classificacao.secundarios.map((item) => (
+          <span key={item} className="rounded-full bg-diario-suave px-2.5 py-1 text-xs font-semibold capitalize text-diario-tinta">{item}</span>
+        )) : <span className="text-xs text-tinta-suave">A definir</span>}
+      </div>
+      <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
         {classificacao.tags.map((tag) => <span key={tag} className="rounded-full border border-linha px-2.5 py-1 text-xs text-tinta-suave">{tag}</span>)}
         {!aberto ? <button type="button" onClick={abrir} className={`${botao} text-bordo hover:underline`}>Editar classificação</button> : null}
       </div>
@@ -51,6 +68,10 @@ export function ClassificacaoDoLivro({ livro }: { livro: LivroSalvo }) {
             <datalist id="generos-classificacao">
               {generosParaClassificar.map((item) => <option key={item} value={item} />)}
             </datalist>
+          </label>
+          <label className="block text-xs font-semibold text-ameixa">
+            Gêneros secundários separados por vírgula
+            <input maxLength={400} value={secundarios} onChange={(e) => setSecundarios(e.target.value)} className={campo} placeholder="Fantasia, romance histórico" />
           </label>
           <label className="block text-xs font-semibold text-ameixa">
             Tags separadas por vírgula

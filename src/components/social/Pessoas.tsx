@@ -163,10 +163,12 @@ export function CartaoAtividade({
   a,
   pessoa,
   linkComentarios = true,
+  editorial = false,
 }: {
   a: Atividade;
   pessoa: PessoaResumo | null;
   linkComentarios?: boolean;
+  editorial?: boolean;
 }) {
   const eu = useMeuId();
   const [curtiu, setCurtiu] = useState(a.curtidas.some((c) => c.autor === eu));
@@ -197,7 +199,7 @@ export function CartaoAtividade({
     : 0;
 
   return (
-    <article className="rounded-xl border border-linha bg-creme-quente p-4 lg:rounded-[4px] lg:border-fio lg:bg-transparent lg:p-5">
+    <article className={editorial ? "rounded-[22px] border border-linha bg-creme-quente p-4 sm:p-5" : "rounded-xl border border-linha bg-creme-quente p-4 lg:rounded-[4px] lg:border-fio lg:bg-transparent lg:p-5"}>
       {/* quem fez: a fotinha da pessoa, no celular e no computador */}
       <div className="flex items-center gap-2.5">
         <Link href={perfil}>

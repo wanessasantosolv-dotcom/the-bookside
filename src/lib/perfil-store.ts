@@ -39,7 +39,7 @@ export type LivroSalvo = {
   capaEscolhida?: boolean;
   genero?: string;
   /** classificação escolhida pela leitora, separada dos dados de catálogo */
-  classificacao?: { genero: string; tags: string[] };
+  classificacao?: { genero: string; secundarios?: string[]; tags: string[] };
   /** quando entrou na estante (ISO) */
   adicionadoEm?: string;
   paginas?: number;

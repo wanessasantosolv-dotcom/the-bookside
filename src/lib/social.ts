@@ -239,7 +239,7 @@ const CAMPOS_ATIVIDADE =
   "id,autor,tipo,livro,nota,texto,clube_id,criado_em,clube:clubes(id,nome),curtidas(autor),comentarios(count)";
 
 /** O feed: o que as amigas e você mesma andam lendo. */
-export async function feedDeAmigas(): Promise<Atividade[]> {
+export async function feedDeAmigas(autor?: string): Promise<Atividade[]> {
   const eu = meuId();
   const [sigoIds, meusClubes] = await Promise.all([
     idsQueSigo(),
@@ -252,6 +252,7 @@ export async function feedDeAmigas(): Promise<Atividade[]> {
       : Promise.resolve([] as string[]),
   ]);
   const sigo = [...sigoIds, ...(eu ? [eu] : [])];
+  if (autor && !sigo.includes(autor)) return [];
   if (!sigo.length && !meusClubes.length) return [];
   // quem eu sigo (fora dos clubes) + tudo o que acontece nos meus clubes
   const filtros = [
@@ -260,15 +261,16 @@ export async function feedDeAmigas(): Promise<Atividade[]> {
       : []),
     ...(meusClubes.length ? [`clube_id.in.(${meusClubes.join(",")})`] : []),
   ];
-  const { data, error } = await db()
+  const consulta = db()
     .from("atividades")
     .select(CAMPOS_ATIVIDADE)
-    .or(filtros.join(","))
-    .order("criado_em", { ascending: false })
+    .or(filtros.join(","));
+  if (autor) consulta.eq("autor", autor);
+  const { data, error } = await consulta.order("criado_em", { ascending: false })
     .limit(60);
   if (error) throw error;
   const lista = (data ?? []) as unknown as Atividade[];
-  return semLivrosTirados(await comConversaRecente(lista));
+  return semLivrosTirados(await comConversaRecente(lista, !autor || autor === eu));
 }
 
 /**
@@ -276,7 +278,7 @@ export async function feedDeAmigas(): Promise<Atividade[]> {
  * inclui as minhas publicações mais antigas que alguém comentou nos últimos
  * 14 dias e ordena tudo pelo último movimento (publicação ou comentário).
  */
-async function comConversaRecente(lista: Atividade[]): Promise<Atividade[]> {
+async function comConversaRecente(lista: Atividade[], incluirMinhas = true): Promise<Atividade[]> {
   const eu = meuId();
   if (!eu) return lista;
   const desde = new Date(Date.now() - 14 * 86_400_000).toISOString();
@@ -290,13 +292,13 @@ async function comConversaRecente(lista: Atividade[]): Promise<Atividade[]> {
             .in("atividade_id", ids)
             .gt("criado_em", desde)
         : Promise.resolve({ data: [], error: null }),
-      db()
+      incluirMinhas ? db()
         .from("comentarios")
         .select("atividade_id,criado_em,atividade:atividades!inner(autor)")
         .eq("atividade.autor", eu)
         .gt("criado_em", desde)
         .order("criado_em", { ascending: false })
-        .limit(40),
+        .limit(40) : Promise.resolve({ data: [], error: null }),
     ]);
     const ultimo = new Map<string, string>();
     for (const c of [...(doFeed.data ?? []), ...(nasMinhas.data ?? [])]) {

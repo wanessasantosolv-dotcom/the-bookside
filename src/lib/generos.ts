@@ -138,9 +138,13 @@ export function generoGenerico(g?: string) {
   return GENERICOS.has(sem(g)) || GENERICOS.has(sem(traduzirGenero(g) ?? ""));
 }
 
-export function generoDosAssuntos(assuntos: string[]) {
+function generosDosAssuntos(assuntos: string[]) {
   const normalizados = assuntos.map(sem);
-  return PELOS_ASSUNTOS.find(([regra]) => normalizados.some((termo) => regra.test(termo)))?.[1];
+  return [...new Set(PELOS_ASSUNTOS.filter(([regra]) => normalizados.some((termo) => regra.test(termo))).map(([, genero]) => genero))];
+}
+
+export function generoDosAssuntos(assuntos: string[]) {
+  return generosDosAssuntos(assuntos)[0];
 }
 
 function generoDeCatalogo(g?: string) {
@@ -152,8 +156,8 @@ function generoDeCatalogo(g?: string) {
   return /ficcao|fiction|^romance$/.test(sem(g)) ? "ficção geral" : undefined;
 }
 
-type DoCatalogo = { genero?: string; tags: string[]; expiraEm: number };
-const CACHE = "bookside-classificacao-v2";
+type DoCatalogo = { generos: string[]; tags: string[]; expiraEm: number };
+const CACHE = "bookside-classificacao-v3";
 function lerCache(): Record<string, DoCatalogo> {
   try {
     return JSON.parse(localStorage.getItem(CACHE) ?? "{}");
@@ -200,17 +204,20 @@ async function buscarClassificacao(livro: LivroSalvo): Promise<DoCatalogo> {
   const pendente = emAndamento.get(chave);
   if (pendente) return pendente;
   const busca = (async () => {
-    const google = await categoriasNoGoogle(livro).catch(() => null);
+    const [google, open] = await Promise.all([
+      categoriasNoGoogle(livro).catch(() => null),
+      assuntosNaOpenLibrary(livro).catch(() => null),
+    ]);
     const assuntos = google?.flatMap((categoria) => categoria.split(/\s*\/\s*/)) ?? [];
     const romanceExplicito = google?.some((categoria) => /^(?:fiction|young adult fiction|juvenile fiction)\s*\/\s*romance(?:\s*\/|$)/.test(sem(categoria)));
-    const doGoogle = generoDosAssuntos(assuntos.filter((assunto) => !generoGenerico(assunto) || (romanceExplicito && sem(assunto) === "romance")));
-    const open = doGoogle ? [] : await assuntosNaOpenLibrary(livro).catch(() => null);
+    const doGoogle = generosDosAssuntos(assuntos.filter((assunto) => !generoGenerico(assunto) || (romanceExplicito && sem(assunto) === "romance")));
     const todos = [...assuntos, ...(open ?? [])];
-    const genero = doGoogle ?? generoDosAssuntos((open ?? []).filter((assunto) => sem(assunto) !== "romance"));
+    const daOpen = generosDosAssuntos((open ?? []).filter((assunto) => sem(assunto) !== "romance"));
+    const generos = [...new Set([...doGoogle, ...daOpen])];
     const tags = FACETAS.filter(([regra]) => todos.some((termo) => regra.test(sem(termo)))).map(([, tag]) => tag);
     // Quando uma fonte falha, permitir nova tentativa mais cedo.
-    const dias = google && open ? (genero ? 90 : 7) : 1 / 24;
-    const classificacao = { genero, tags, expiraEm: Date.now() + dias * 86400000 };
+    const dias = google && open ? (generos.length ? 90 : 7) : 1 / 24;
+    const classificacao = { generos, tags, expiraEm: Date.now() + dias * 86400000 };
     try {
       localStorage.setItem(CACHE, JSON.stringify({ ...lerCache(), [chave]: classificacao }));
     } catch {
@@ -227,15 +234,15 @@ async function buscarClassificacao(livro: LivroSalvo): Promise<DoCatalogo> {
 }
 
 export function useClassificacoes(livros: LivroSalvo[], generoBase: (l: LivroSalvo) => string | undefined) {
-  const chave = livros.map((livro) => `${chaveDoLivro(livro)}:${livro.classificacao?.genero ?? ""}:${generoBase(livro) ?? ""}`).sort().join("|");
+  const chave = livros.map((livro) => `${chaveDoLivro(livro)}:${livro.classificacao?.genero ?? ""}:${livro.classificacao?.secundarios?.join(",") ?? "-"}:${generoBase(livro) ?? ""}`).sort().join("|");
   const [catalogo, setCatalogo] = useState<Record<string, DoCatalogo>>({});
   useEffect(() => {
     let ativo = true;
     const cache = lerCache();
     setCatalogo(cache);
     const unicos = [...new Map(livros.map((livro) => [chaveDoLivro(livro), livro])).values()];
-    const faltam = unicos.filter((livro) => !livro.classificacao && !editorial(livro)
-      && generoGenerico(generoBase(livro)) && !(cache[chaveDoLivro(livro)]?.expiraEm > Date.now()));
+    const faltam = unicos.filter((livro) => livro.classificacao?.secundarios === undefined
+      && !(cache[chaveDoLivro(livro)]?.expiraEm > Date.now()));
     void (async () => {
       for (let i = 0; ativo && i < faltam.length; i += 4) {
         const lote = faltam.slice(i, i + 4);
@@ -250,10 +257,14 @@ export function useClassificacoes(livros: LivroSalvo[], generoBase: (l: LivroSal
 
   return (livro: LivroSalvo) => {
     const remoto = catalogo[chaveDoLivro(livro)];
-    return {
-      genero: livro.classificacao?.genero ?? editorial(livro)?.genero ?? (generoGenerico(generoBase(livro)) ? remoto?.genero : undefined) ?? generoDeCatalogo(generoBase(livro)),
-      tags: tagsDaClassificacao(livro, remoto?.tags),
-    };
+    const bruto = livro.genero ?? generoBase(livro);
+    const base = generoDeCatalogo(bruto);
+    const genero = livro.classificacao?.genero ?? editorial(livro)?.genero
+      ?? (generoGenerico(bruto) ? remoto?.generos[0] : base) ?? base;
+    const daEstante = bruto?.split(/\s*\/\s*/) ?? [];
+    const candidatos = livro.classificacao?.secundarios ?? [...generosDosAssuntos(daEstante), ...(remoto?.generos ?? [])];
+    const secundarios = [...new Set(candidatos)].filter((item) => sem(item) !== sem(genero ?? "")).slice(0, 8);
+    return { genero, secundarios, tags: tagsDaClassificacao(livro, remoto?.tags) };
   };
 }
 
@@ -263,5 +274,5 @@ export function useGenerosRefinados(livros: LivroSalvo[], generoBase: (l: LivroS
 }
 
 export async function generoRefinadoDe(livro: LivroSalvo): Promise<string | null> {
-  return livro.classificacao?.genero ?? editorial(livro)?.genero ?? (await buscarClassificacao(livro)).genero ?? null;
+  return livro.classificacao?.genero ?? editorial(livro)?.genero ?? (await buscarClassificacao(livro)).generos[0] ?? null;
 }
