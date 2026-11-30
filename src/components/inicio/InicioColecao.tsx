@@ -20,7 +20,7 @@ import { minhasLeiturasJuntas } from "@/lib/lerjunto";
 import { concluidasNoAno } from "@/lib/leituras";
 import { usePerfil, type LivroSalvo } from "@/lib/perfil-store";
 import { feedDeAmigas, nomeDe, pessoasPorId, quandoFoi, useConsulta, useMeuId, verbo } from "@/lib/social";
-import { EntrePalavras, progressoDe } from "./Edicao";
+import { progressoDe } from "./Edicao";
 import { JournalTemporario, clubesComEncontro, dataDoEncontro, registrarProgresso } from "./Secoes";
 
 /*
@@ -464,14 +464,6 @@ export function InicioColecao() {
     <div className="flex flex-1 flex-col bg-creme pb-10 lg:px-10 lg:py-8">
       <div className="mx-auto w-full max-w-[1180px] px-5 pt-3 lg:px-0 lg:pt-0">
         <Topo />
-
-        {/*
-          Cada bloco aparece uma vez só. No celular, as duas colunas do computador
-          viram "contents" e os blocos seguem a ordem de prioridade (order-*).
-        */}
-        <div className="mt-4 lg:mt-6">
-          <EntrePalavras proposta />
-        </div>
 
         {/*
           Cada bloco aparece uma vez só. No celular, as duas colunas do computador

@@ -1,5 +1,6 @@
 "use client";
 
+import { EntrePalavras } from "@/components/inicio/Edicao";
 import { Voltar } from "@/components/Voltar";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -88,7 +89,12 @@ export default function DescobrirPage() {
                     controle={definirControle}
                   />
                 </div>
-                {!buscando ? <UmaPorVez /> : null}
+                {!buscando && <>
+                  <div className="mt-4 px-6 lg:px-0">
+                    <EntrePalavras proposta />
+                  </div>
+                  <UmaPorVez />
+                </>}
               </div>
 
               {!buscando ? (

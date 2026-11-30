@@ -60,7 +60,7 @@ export function EntrePalavras({ proposta = false }: { proposta?: boolean } = {})
     atualizar({
       palavrasGuardadas: guardada
         ? guardadas.filter((g) => g.id !== c.id)
-        : [{ id: c.id, texto: c.texto, autor: c.autor, obra: c.obra, em: new Date().toISOString(), origem: "inicio" as const }, ...guardadas].slice(0, 200),
+        : [{ id: c.id, texto: c.texto, autor: c.autor, obra: c.obra, em: new Date().toISOString(), origem: "descobrir" as const }, ...guardadas].slice(0, 200),
     });
     setAviso(guardada ? "citação removida das guardadas" : "citação guardada");
     setTimeout(() => setAviso(""), 2000);
