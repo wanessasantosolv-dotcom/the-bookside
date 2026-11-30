@@ -126,6 +126,36 @@ const FACETAS: [RegExp, string][] = [
   [/\b(?:classics|classico|classicos)\b/, "Clássicos"],
 ];
 
+// Sinais explícitos da descrição; também funcionam offline com a sinopse da estante.
+const PELA_DESCRICAO: [RegExp, string][] = [
+  [/\b(realismo magico|magical realism)\b/, "realismo mágico"],
+  [/\b(ficcao cientifica|science fiction|viagem no tempo|time travel)\b/, "ficção científica"],
+  [/\b(distopia|distopico|distopica|dystopian)\b/, "ficção distópica"],
+  [/\b(romance historico|ficcao historica|historical novel|historical fiction|movimento (?:da|de) independencia)\b/, "ficção histórica"],
+  [/\b(historia (?:epica )?de amor|love story|romantic comedy|comedia romantica)\b/, "romance"],
+  [/\b(thriller|suspense psicologico|psychological suspense)\b/, "suspense"],
+  [/\b(investiga(?:r|cao)? (?:um |o )?(?:assassinato|desaparecimento)|desvendar? (?:um |o )?misterio|murder mystery|unsolved murder)\b/, "mistério"],
+  [/\b(drag(?:ao|oes)|reino magico|epic fantasy|fantasia epica)\b/, "fantasia"],
+  [/\b(romance de terror|horror novel|historia de terror)\b/, "terror"],
+  [/\b(saga familiar|family saga|drama familiar)\b/, "drama familiar"],
+  [/\b(coming.of.age|romance de formacao)\b/, "formação"],
+  [/\b(segunda guerra mundial|primeira guerra mundial|historia (?:epica )?de amor,? guerra|world war (?:i|ii|one|two))\b/, "guerra"],
+  [/\b(segredos? (?:de familia|familiares?)|family secrets?)\b/, "segredos de família"],
+  [/\b(amigos de infancia|amizade entre|amigos inseparaveis|childhood friends|lifelong friendship)\b/, "amizade"],
+  [/\b(processo de luto|lidar com (?:o luto|a perda)|coping with grief)\b/, "luto"],
+  [/\b(luta pela independencia|movimento (?:da|de) independencia|independence movement)\b/, "independência política"],
+  [/\b(autobiografia|autobiography)\b/, "autobiografia"],
+  [/\b(coletanea de contos|short story collection)\b/, "contos"],
+];
+
+function categoriasDaDescricao(descricao?: string) {
+  if (!descricao) return [];
+  const texto = sem(descricao.replace(/<[^>]+>/g, " ")).split(/[.!?\n]+/).filter((frase) =>
+    !/\b(finalista|indicado ao|vencedor do|best.?seller|premio de|award.winning)\b/.test(frase)
+  ).join(" ");
+  return PELA_DESCRICAO.filter(([regra]) => regra.test(texto)).map(([, nome]) => nome);
+}
+
 const obrasEditoriais: Record<string, string[]> = {
   "jacqueline harpman|eu que nunca conheci os homens": ["ficção científica", "ficção distópica"],
   "jacqueline harpman|eu que nao conheci os homens": ["ficção científica", "ficção distópica"],
@@ -150,6 +180,7 @@ function editorial(livro: LivroSalvo) {
 }
 
 export const generosParaClassificar = [...new Set([
+  ...PELA_DESCRICAO.map(([, nome]) => nome),
   ...PELOS_ASSUNTOS.map(([, genero]) => genero),
   ...Object.values(TRADUCAO).filter((genero) => !generoGenerico(genero)),
   ...Object.values(obrasEditoriais).flat(),
@@ -188,6 +219,7 @@ export function generosDasCategorias(categorias: string[] = [], genero?: string)
   });
   const principal = generoDeCatalogo(genero);
   const generos = [...new Set([
+    ...normalizadas.flatMap((item) => TRADUCAO[sem(item)] && !generoGenerico(TRADUCAO[sem(item)]) ? [TRADUCAO[sem(item)]] : []),
     ...generosDosAssuntos(normalizadas.filter((item) => sem(item) !== "romance")),
     ...(principal ? [principal] : []),
   ])];
@@ -196,7 +228,12 @@ export function generosDasCategorias(categorias: string[] = [], genero?: string)
 }
 
 export function generosDoCatalogo(livro: LivroSalvo) {
-  return editorial(livro) ?? generosDasCategorias(livro.categorias, livro.genero);
+  return combinarCategorias([...(editorial(livro) ?? []), ...generosDasCategorias(livro.categorias, livro.genero), ...categoriasDaDescricao(livro.sinopse)]);
+}
+
+function combinarCategorias(lista: string[]) {
+  const unicas = [...new Set(lista)];
+  return unicas.length > 1 ? unicas.filter((nome) => sem(nome) !== "ficcao geral") : unicas;
 }
 
 function generoDeCatalogo(g?: string) {
@@ -209,7 +246,7 @@ function generoDeCatalogo(g?: string) {
 }
 
 type DoCatalogo = { generos: string[]; tags: string[]; expiraEm: number };
-const CACHE = "bookside-classificacao-v5";
+const CACHE = "bookside-classificacao-v6";
 function lerCache(): Record<string, DoCatalogo> {
   try {
     return JSON.parse(localStorage.getItem(CACHE) ?? "{}");
@@ -232,7 +269,7 @@ async function metadadosNoGoogle(livro: LivroSalvo) {
     maxResults: "5",
     fields: "items(volumeInfo(title,authors,categories,description))",
   });
-  const r = await fetch(`https://www.googleapis.com/books/v1/volumes?${q}`);
+  const r = await fetch(`https://www.googleapis.com/books/v1/volumes?${q}`, { signal: AbortSignal.timeout(5000) });
   if (!r.ok) throw new Error("Catálogo indisponível");
   const dados = (await r.json()) as { items?: { volumeInfo?: { title?: string; authors?: string[]; categories?: string[]; description?: string } }[] };
   const correspondentes = (dados.items ?? []).flatMap(({ volumeInfo }) =>
@@ -246,7 +283,7 @@ async function metadadosNoGoogle(livro: LivroSalvo) {
 
 async function assuntosNaOpenLibrary(livro: LivroSalvo): Promise<string[]> {
   const q = new URLSearchParams({ title: livro.titulo, author: livro.autor, fields: "title,author_name,subject", limit: "5" });
-  const r = await fetch(`https://openlibrary.org/search.json?${q}`);
+  const r = await fetch(`https://openlibrary.org/search.json?${q}`, { signal: AbortSignal.timeout(5000) });
   if (!r.ok) throw new Error("Catálogo indisponível");
   const dados = (await r.json()) as { docs?: { title?: string; author_name?: string[]; subject?: string[] }[] };
   return (dados.docs ?? []).flatMap((d) => mesmaObra(livro, d.title, d.author_name) ? (d.subject ?? []).slice(0, 80) : []);
@@ -287,22 +324,23 @@ async function buscarClassificacao(livro: LivroSalvo): Promise<DoCatalogo> {
     };
     const local = await consultar(livro);
     let { generos, assuntos, completa, sinopse } = local;
-    if (!generos.length && livro.autor) {
+    if (generos.filter((nome) => !generoGenerico(nome)).length < 2 && livro.autor) {
       const alternativas = await traducoesDoTitulo(livro.titulo, AbortSignal.timeout(4500)).catch(() => null);
       const original = alternativas?.find((item) => item.autor && sem(item.autor) === sem(livro.autor)
         && !mesmaObra(livro, item.titulo, [item.autor]));
       if (original) {
         const outraEdicao = await consultar({ ...livro, titulo: original.titulo });
-        generos = outraEdicao.generos;
+        generos = combinarCategorias([...generos, ...outraEdicao.generos]);
         assuntos = [...assuntos, ...outraEdicao.assuntos];
         sinopse ??= outraEdicao.sinopse;
         completa &&= outraEdicao.completa;
       }
       completa &&= alternativas !== null;
     }
-    if (generos.every(generoGenerico)) {
+    if (generos.filter((nome) => !generoGenerico(nome)).length < 3) {
       sinopse ??= await sinopseDaObra(livro.id, AbortSignal.timeout(4500)).catch(() => undefined);
       if (sinopse && sinopse.length >= 90) {
+        generos = combinarCategorias([...generos, ...categoriasDaDescricao(sinopse)]);
         const inferidos = await generosPelaSinopse(sinopse).catch(() => null);
         if (inferidos) generos = [...new Set([...generos, ...inferidos])];
         else completa = false;
@@ -335,7 +373,7 @@ export function useClassificacoes(livros: LivroSalvo[], generoBase: (l: LivroSal
     const cache = lerCache();
     setCatalogo(cache);
     const unicos = [...new Map(livros.map((livro) => [chaveDoLivro(livro), livro])).values()];
-    const faltam = unicos.filter((livro) => livro.classificacao?.secundarios === undefined && !editorial(livro)
+    const faltam = unicos.filter((livro) => livro.classificacao?.secundarios === undefined 
       && !(cache[chaveDoLivro(livro)]?.expiraEm > Date.now()));
     void (async () => {
       for (let i = 0; ativo && i < faltam.length; i += 4) {
@@ -354,7 +392,7 @@ export function useClassificacoes(livros: LivroSalvo[], generoBase: (l: LivroSal
     const bruto = livro.genero ?? generoBase(livro);
     const anotadas = livro.categorias ?? livroLembrado(livro.id)?.categorias;
     const base = generosDasCategorias(anotadas, bruto);
-    const automaticos = editorial(livro) ?? [...base, ...(remoto?.generos ?? [])];
+    const automaticos = combinarCategorias([...(editorial(livro) ?? []), ...base, ...categoriasDaDescricao(livro.sinopse ?? livroLembrado(livro.id)?.sinopse), ...(remoto?.generos ?? [])]);
     const lista = livro.classificacao?.genero
       ? [livro.classificacao.genero, ...(livro.classificacao.secundarios ?? automaticos)]
       : automaticos;
