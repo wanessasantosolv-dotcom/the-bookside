@@ -21,7 +21,7 @@ import { concluidasNoAno } from "@/lib/leituras";
 import { usePerfil, type LivroSalvo } from "@/lib/perfil-store";
 import { feedDeAmigas, nomeDe, pessoasPorId, quandoFoi, useConsulta, useMeuId, verbo } from "@/lib/social";
 import { EntrePalavras, progressoDe } from "./Edicao";
-import { JournalTemporario, clubesComEncontro, dataDoEncontro, registrarProgresso, saudacao } from "./Secoes";
+import { JournalTemporario, clubesComEncontro, dataDoEncontro, registrarProgresso } from "./Secoes";
 
 /*
  * Início em blocos: cada tipo de informação tem um tom suave e um lugar fixos.
@@ -64,17 +64,12 @@ function TituloSecao({ children, acao }: { children: ReactNode; acao?: { href: s
 // ───────── topo ─────────
 
 function Topo() {
-  const nome = usePerfil((s) => s.nome);
-  const primeiro = nome?.trim().split(/\s+/)[0];
   const data = new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "short" }).replace(".", "");
   return (
     <header className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-3 lg:grid-cols-[minmax(0,1fr)_auto_auto] lg:gap-x-4">
       <div className="min-w-0">
         <p className="text-[13px] text-cinza first-letter:uppercase">{data}</p>
-        <h1 className="truncate font-revista text-[24px] leading-tight text-ameixa lg:text-[28px]">
-          {saudacao().replace(/^./, (c) => c.toUpperCase())}
-          {primeiro ? `, ${primeiro}` : ""}
-        </h1>
+        <h1 className="sr-only">Início</h1>
       </div>
       <nav aria-label="Conta e novidades" className="-mr-2 flex items-center lg:order-3">
         <Link href="/novidades" aria-label="Novidades" data-tour="novidades" className="relative grid size-11 place-items-center rounded-full text-ameixa hover:bg-papel">
