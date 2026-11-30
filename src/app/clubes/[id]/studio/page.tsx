@@ -1,5 +1,6 @@
 "use client";
 
+import { identidadeComModelo } from "@/lib/modelos-ficha-clube";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
@@ -300,7 +301,7 @@ export default function ClubStudioPage() {
     setSalvando(true);
     setMsg(null);
     try {
-      await editarClube(clube.id, { identidade: ident, ...(mudouFotos ? { foto, capa } : {}) });
+      await editarClube(clube.id, { identidade: identidadeComModelo(ident, clube.identidade), ...(mudouFotos ? { foto, capa } : {}) });
       guardarIdentidadeEmCache(clube.id, ident);
       recarregar();
       setMsg({ tipo: "ok", texto: "identidade salva. todos os membros já veem o clube assim." });
@@ -321,7 +322,7 @@ export default function ClubStudioPage() {
     if (!confirm("voltar ao visual antigo do clube? a identidade do ateliê sai e o clube volta a usar só a cor de destaque.")) return;
     setSalvando(true);
     try {
-      await editarClube(clube.id, { identidade: null });
+      await editarClube(clube.id, { identidade: identidadeComModelo(null, clube.identidade) });
       guardarIdentidadeEmCache(clube.id, null);
       recarregar();
       router.push(`/clubes/${clube.id}`);

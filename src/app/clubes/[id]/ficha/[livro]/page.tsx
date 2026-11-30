@@ -1,5 +1,6 @@
 "use client";
 
+import { modeloDaFicha } from "@/lib/modelos-ficha-clube";
 import { Animacao } from "@/components/Animacao";
 import { useParams, useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
@@ -29,8 +30,8 @@ import { useConsulta, useMeuId } from "@/lib/social";
 
 const rotuloM = "mb-1.5 block text-[12px] font-semibold text-tinta-suave";
 const campoM =
-  "h-11 w-full min-w-0 rounded-[6px] border border-bege bg-creme-quente px-3 text-[15px] text-ameixa outline-none focus:border-bordo focus:ring-1 focus:ring-bordo";
-const tituloM = "font-revista text-[21px] leading-tight text-ameixa lg:text-[23px]";
+  "h-11 w-full min-w-0 rounded-xl border border-bege bg-creme-quente px-3 text-[15px] text-ameixa outline-none focus:border-bordo focus:ring-1 focus:ring-bordo";
+const tituloM = "font-revista text-2xl leading-tight text-ameixa";
 
 /**
  * A ficha do clube no formato marginalia: os mesmos dados de sempre (nota,
@@ -52,6 +53,7 @@ function indiceDaLeitura(livro: LivroSalvo | undefined, rodada: LivroDoClube) {
 
 function Formulario({ l, minha }: { l: LivroDoClube; minha: Ficha | null }) {
   const { clube } = useClube();
+  const modelo = modeloDaFicha(clube.identidade);
   const router = useRouter();
   const editarLivro = usePerfil((s) => s.editarLivro);
   const pessoal = usePerfil((s) => livroPessoalDoClube(s.livros, l.livro));
@@ -144,38 +146,20 @@ function Formulario({ l, minha }: { l: LivroDoClube; minha: Ficha | null }) {
   }
 
   return (
-    <form onSubmit={publicar} className="px-4 pt-3 pb-28 lg:px-0 lg:pt-6">
+    <form onSubmit={publicar} className="mx-auto w-full max-w-5xl px-4 py-5 sm:px-7 lg:py-8">
       {enviando ? <Animacao tipo="carimbo" titulo="salvando sua ficha" sub="ela aparece nas fichas de leitura do livro" tela /> : null}
-      <header className="flex items-end justify-between gap-3 border-b border-linha pb-3">
-        <div>
-          <p className="flex items-baseline gap-2 font-revista text-[28px] leading-none text-ameixa lg:text-[34px]">
-            marginalia.
-            <svg aria-hidden width="13" height="18" viewBox="0 0 14 20" className="text-bordo">
-              <path d="M2 1h10v18l-5-4-5 4z" fill="currentColor" opacity=".85" />
-            </svg>
-          </p>
-          <p className="mt-1 text-[12px] text-cinza">
-            leitura do clube · {clube.nome}
-            {l.rodada ? ` · VOL. ${String(l.rodada).padStart(2, "0")}` : ""}
-          </p>
+      <header className="flex items-center gap-4 rounded-[24px_48px_24px_24px] border border-linha bg-papel p-4 sm:gap-6 sm:p-6" style={{ backgroundColor: "var(--club-surface-accent)" }}>
+        <CapaAuto livro={l.livro} className="w-16 flex-none rounded shadow-sm sm:w-20 [&>span:last-child]:hidden" />
+        <div className="min-w-0">
+          <p className="text-xs font-semibold text-bordo">{clube.nome}{l.rodada ? ` · Vol. ${l.rodada}` : ""}</p>
+          <h1 className="mt-1 break-words font-revista text-2xl leading-tight text-ameixa sm:text-4xl">{l.livro.titulo}</h1>
+          <p className="mt-1 text-sm text-tinta-suave">{l.livro.autor}{l.livro.paginas ? ` · ${l.livro.paginas} páginas` : ""}</p>
         </div>
-        <p className="text-right text-[12px] text-cinza">{minha ? "ficha publicada" : "nova ficha"}</p>
       </header>
-
-      <div className="mt-5 lg:grid lg:grid-cols-[minmax(0,28%)_minmax(0,1fr)] lg:gap-10">
-        <aside className="lg:sticky lg:top-24 lg:self-start">
-          <div className="flex gap-4 lg:block lg:rounded-[6px] lg:border lg:border-linha lg:bg-papel lg:p-5">
-            <CapaAuto livro={l.livro} className="w-[72px] flex-none lg:mx-auto lg:w-[150px] [&>span:last-child]:hidden" />
-            <div className="min-w-0 lg:mt-4">
-              <h1 className="font-revista text-[19px] leading-tight text-ameixa lg:text-[21px]">{l.livro.titulo}</h1>
-              <p className="mt-0.5 text-[13px] text-tinta-suave">{l.livro.autor}</p>
-              {l.livro.paginas ? <p className="mt-1 text-[12px] text-cinza">{l.livro.paginas} páginas</p> : null}
-            </div>
-          </div>
-        </aside>
-
-        <div className="mt-6 min-w-0 max-w-[680px] divide-y divide-linha lg:mt-0 [&>section]:py-6 [&>section:first-child]:pt-0">
-          <section aria-labelledby="c-avaliacao">
+      <h2 className="mt-6 font-revista text-2xl italic text-bordo">{minha ? "Editar minha ficha" : "Minha ficha de leitura"}</h2>
+      <div className="mt-3 grid items-start gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+        <div className="min-w-0 space-y-4">
+          <section aria-labelledby="c-avaliacao" className="rounded-3xl border border-linha bg-creme-quente p-4 sm:p-6">
             <h2 id="c-avaliacao" className={tituloM}>
               Avaliação geral
             </h2>
@@ -202,7 +186,7 @@ function Formulario({ l, minha }: { l: LivroDoClube; minha: Ficha | null }) {
             </div>
           </section>
 
-          <section aria-labelledby="c-aspectos">
+          {modelo !== "essencial" && <section aria-labelledby="c-aspectos" className="rounded-3xl border border-linha bg-creme-quente p-4 sm:p-6">
             <h2 id="c-aspectos" className={tituloM}>
               Aspectos da obra
             </h2>
@@ -221,21 +205,23 @@ function Formulario({ l, minha }: { l: LivroDoClube; minha: Ficha | null }) {
                 </li>
               ))}
             </ul>
-          </section>
+          </section>}
+        </div>
+        <div className="min-w-0 space-y-4">
 
-          <section aria-labelledby="c-impressoes">
+          <section aria-labelledby="c-impressoes" className="rounded-3xl border border-linha bg-creme-quente p-4 sm:p-6">
             <h2 id="c-impressoes" className={tituloM}>
               Impressões pessoais
             </h2>
-            <div className="mt-3 rounded-[6px] border border-linha bg-creme-quente focus-within:border-bordo">
+            <div className="mt-3 rounded-2xl border border-linha bg-creme-quente focus-within:border-bordo">
               <textarea
                 value={ficha.texto}
                 onChange={(e) => mudar({ texto: e.target.value })}
                 maxLength={4000}
-                rows={8}
+                rows={5}
                 placeholder="Escreva suas impressões sobre a obra..."
                 aria-label="impressões pessoais"
-                className="block min-h-[200px] w-full resize-y bg-transparent px-4 py-3.5 font-accent text-[16px] leading-[1.7] text-ameixa outline-none placeholder:text-cinza"
+                className="block min-h-[140px] w-full resize-y bg-transparent px-4 py-3.5 font-accent text-[16px] leading-[1.7] text-ameixa outline-none placeholder:text-cinza"
               />
               <div className="flex items-center justify-between gap-2 border-t border-linha px-3 py-1.5 text-[12px]">
                 <label className="flex min-h-9 cursor-pointer items-center gap-2 text-tinta-suave">
@@ -245,24 +231,24 @@ function Formulario({ l, minha }: { l: LivroDoClube; minha: Ficha | null }) {
                 <span className="tabular-nums text-cinza">{ficha.texto.length} / 4.000</span>
               </div>
             </div>
-            <label className="mt-4 block max-w-[360px]">
+            {modelo === "caderno" && <label className="mt-4 block max-w-[360px]">
               <span className={rotuloM}>Personagem favorita</span>
               <input value={ficha.personagem} onChange={(e) => mudar({ personagem: e.target.value })} maxLength={80} className={campoM} />
-            </label>
+            </label>}
           </section>
 
-          <section aria-labelledby="c-paginas">
+          {modelo === "caderno" && <section aria-labelledby="c-paginas" className="rounded-3xl border border-linha bg-papel p-4 sm:p-6">
             <h2 id="c-paginas" className={tituloM}>
-              Entre as páginas
+              Citação do livro
             </h2>
             <div className="mt-3 flex gap-2 rounded-[6px] border-l-2 border-bordo bg-papel px-3 py-3">
               <span aria-hidden className="font-revista text-[28px] leading-none text-bordo">“</span>
               <textarea value={ficha.citacao} onChange={(e) => mudar({ citacao: e.target.value })} maxLength={400} rows={2} placeholder="uma passagem que você quer guardar" aria-label="passagem" className="min-h-[56px] w-full resize-y bg-transparent font-accent text-[15px] leading-[1.55] text-ameixa italic outline-none placeholder:text-cinza" />
             </div>
-          </section>
+          </section>}
 
           {!minha ? (
-            <section aria-labelledby="c-estante">
+            <section aria-labelledby="c-estante" className="rounded-3xl border border-linha bg-creme-quente p-4 sm:p-6">
               <h2 id="c-estante" className={tituloM}>
                 Na sua estante
               </h2>
@@ -292,12 +278,12 @@ function Formulario({ l, minha }: { l: LivroDoClube; minha: Ficha | null }) {
         </div>
       </div>
 
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-linha bg-creme/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-sm">
-        <div className="mx-auto flex max-w-[1120px] items-center justify-end gap-2 px-4 py-2.5 lg:px-10">
-          <button type="button" onClick={() => router.back()} className="h-10 rounded-[6px] border border-bege px-4 text-[13px] font-semibold text-ameixa">
+      <div className="mt-5 border-t border-linha pt-4">
+        <div className="flex items-center justify-end gap-2">
+          <button type="button" onClick={() => router.back()} className="min-h-11 rounded-full border border-bege px-4 text-[13px] font-semibold text-ameixa">
             cancelar
           </button>
-          <button type="submit" disabled={enviando} className="h-10 rounded-[6px] bg-bordo px-5 text-[14px] font-semibold text-creme hover:bg-bordo-suave disabled:opacity-50">
+          <button type="submit" disabled={enviando} className="min-h-11 rounded-full bg-bordo px-5 text-[14px] font-semibold text-creme hover:bg-bordo-suave disabled:opacity-50">
             {enviando ? "salvando…" : minha ? "Salvar alterações" : "Publicar ficha"}
           </button>
         </div>
