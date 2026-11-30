@@ -23,3 +23,5 @@ export function configuracaoSupabase() {
   if (!url || !chave || (previewDoInicio && !usaBancoDaHomologacao(url))) return null;
   return { url, chave };
 }
+
+export const previewDosClubes = previewDoInicio && process.env.NEXT_PUBLIC_VERCEL_GIT_COMMIT_REF === "homologação";

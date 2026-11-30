@@ -1,0 +1,67 @@
+.edicao {
+  --papel:var(--club-surface,var(--color-creme-quente));
+  --tinta:var(--club-text,var(--color-ameixa));
+  --acento:var(--club-primary,var(--color-bordo));
+  --fio:var(--club-divider,var(--color-linha));
+  color:var(--tinta); padding:1.25rem; display:grid; gap:1.6rem; min-width:0;
+}
+.edicao h2 {font:italic 1.55rem/1.12 var(--font-fraunces,Georgia),Georgia,serif;margin:0 0 .7rem}
+.edicao small,.legenda {font-size:.78rem;color:var(--color-tinta-suave)}
+.edicao a:hover,.link:hover {text-decoration:underline}
+.folha,.livroComMarcadores {background:var(--papel);border:1px solid var(--fio);border-radius:5px;padding:clamp(1rem,3vw,2.4rem);min-width:0}
+.livro {display:flex;align-items:center;gap:clamp(.85rem,2vw,2rem);padding-bottom:1.25rem;border-bottom:1px solid var(--fio)}
+.livro>a {width:clamp(4.7rem,10vw,8rem);flex:none}
+.livro>div {min-width:0;overflow-wrap:anywhere}
+.livro h2 {font-style:normal;font-size:clamp(1.55rem,3vw,2.65rem);margin:.35rem 0}
+.livro small {display:block;margin-top:.4rem}
+.legenda {letter-spacing:.08em;color:var(--acento)}
+.participantes {min-width:0;padding-top:1.25rem}
+.participantes h2 small {font:normal .8rem system-ui;margin-left:.25rem}
+.cartoes,.marcadores,.registro {list-style:none;padding:0;margin:1rem 0 0}
+.cartoes,.marcadores {display:grid;gap:.85rem;grid-template-columns:repeat(auto-fill,minmax(min(100%,12rem),1fr))}
+.cartoes li {position:relative;display:flex;align-items:center;gap:.7rem;padding:1.1rem .75rem .9rem;border:1px solid var(--fio);border-radius:3px 13px 3px 3px;background:linear-gradient(110deg,color-mix(in srgb,var(--acento) 8%,var(--papel)),var(--papel))}
+.cartoes li::before {content:"";position:absolute;top:.38rem;left:.65rem;right:.65rem;border-top:1px dashed color-mix(in srgb,var(--acento) 48%,transparent)}
+.inscricao {display:flex;flex-flow:column;min-width:0;gap:.22rem;align-items:flex-start}
+.inscricao strong {font:500 1.1rem/1.2 var(--font-fraunces),Georgia,serif;overflow-wrap:anywhere}
+.inscricao span,.inscricao a {font-size:.76rem;line-height:1.45}
+.inscricao a,.link,.rodape a,.vazio a {text-decoration:underline;text-underline-offset:.2em;color:var(--acento)}
+.selo {color:var(--acento);border:1px solid currentColor;border-radius:3px;padding:0 .35rem}
+.marcadores {grid-template-columns:repeat(auto-fill,minmax(min(100%,7.2rem),1fr));align-items:start;padding:.3rem}
+.marcadores li {position:relative;min-height:10rem;display:flex;align-items:center;flex-direction:column;gap:.55rem;text-align:center;padding:1.25rem .5rem 1.6rem;background:color-mix(in srgb,var(--acento) 12%,var(--papel));clip-path:polygon(0 0,100% 0,100% 100%,50% calc(100% - .65rem),0 100%);border-top:3px solid var(--acento)}
+.marcadores li:nth-child(3n+1) {transform:rotate(-1deg)}
+.marcadores li:nth-child(3n+2) {background:color-mix(in srgb,var(--club-chart-2,var(--acento)) 18%,var(--papel));transform:rotate(1deg)}
+.marcadores .inscricao {align-items:center}
+.registro {border-top:2px solid var(--acento)}
+.registro li {display:flex;align-items:center;gap:1rem;border-bottom:1px solid var(--fio);padding:.7rem .2rem}
+.registro .inscricao {flex:1;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:1rem}
+.registro .inscricao a {grid-column:1/-1}
+.link,.vazio a {min-height:2.75rem;display:inline-flex;align-items:center}
+.pessoal,.rodape,.vazio {border-top:1px solid var(--fio);padding-top:1rem}
+.pessoal,.acoes {display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1rem}
+.pessoal {justify-content:space-between}
+.pessoal h2 {margin:0 0 .3rem}
+.pessoal p,.rodape p {font-size:.875rem}
+.acoes button,.acoes>a,.pessoal form button {display:inline-flex;align-items:center;border-radius:2rem;border:1px solid var(--fio);padding:.4rem .9rem;min-height:2.75rem;font-size:.85rem}
+.acoes>:first-child:not(details) {background:var(--acento);color:var(--club-on-primary,var(--color-creme))}
+.acoes summary {cursor:pointer;font-size:.8rem;text-decoration:underline;padding:.75rem 0}
+.acoes details div,.pessoal form {display:flex;flex-wrap:wrap;align-items:center;gap:.45rem}
+.pessoal form {width:100%}
+.pessoal input,.edicao select {background:var(--papel);border:1px solid var(--fio);border-radius:.5rem;padding:.5rem}
+.pessoal input {width:6rem}
+.rodape {display:grid;gap:1.4rem}
+.rodape li {border-bottom:1px dotted var(--fio);padding:.35rem 0}
+.rodape a {display:inline-block;margin:.45rem 0}
+@media(min-width:800px){
+  .edicao {padding:1.5rem 0 2rem}
+  .livroComMarcadores {display:grid;grid-template-columns:minmax(13rem,1fr) minmax(0,2.5fr);gap:2rem}
+  .livroComMarcadores .livro {align-self:start;flex-direction:column;align-items:start;border:0}
+  .livroComMarcadores .participantes {border-left:1px solid var(--fio);padding:0 0 0 1.5rem}
+  .rodape {grid-template-columns:repeat(auto-fit,minmax(16rem,1fr))}
+}
+.pessoal {border-top:0;border-bottom:1px solid var(--fio);padding:.85rem 0}
+@media(min-width:800px){
+  .livroComMarcadores {grid-template-areas:"livro pessoas" "acoes pessoas";grid-template-rows:min-content 1fr}
+  .livroComMarcadores .livro {grid-area:livro}
+  .livroComMarcadores .participantes {grid-area:pessoas}
+  .livroComMarcadores .pessoal {grid-area:acoes;align-self:start}
+}
