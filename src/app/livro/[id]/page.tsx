@@ -346,6 +346,7 @@ export default function LivroPage() {
     autor: livro.autor,
     capa: livro.capa,
     genero: livro.genero,
+    categorias: livro.categorias,
   };
   const estantesProprias = todasAsEstantes(proprias ?? []).filter((e) => e.propria);
   const temFicha = !!(

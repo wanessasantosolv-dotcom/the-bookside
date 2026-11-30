@@ -12,7 +12,7 @@ import { AlemDosFavoritos } from "@/components/descoberta/AlemDosFavoritos";
 import { Busca, type BuscaControle } from "@/components/descoberta/Busca";
 import { SelecaoDoMomento, SelecoesEditoriais } from "@/components/descoberta/Selecoes";
 import { SUGESTOES_INICIAIS } from "@/lib/descoberta";
-import { traduzirGenero } from "@/lib/generos";
+import { useClassificacoes } from "@/lib/generos";
 import { useHidratado } from "@/components/PerfilHidratacao";
 import {
   dadosDoTermino,
@@ -132,13 +132,6 @@ function limparSinopse(texto?: string) {
     const frases = Array.from(new Intl.Segmenter("pt-BR", { granularity: "sentence" }).segment(paragrafo));
     return frases.map(({ segment }) => segment.trim()).filter((frase) => !trechosPromocionais.test(frase) && !/^[“"«].+[”"»]\s*[—–-]\s*\S/u.test(frase)).join(" ");
   }).filter(Boolean).join("\n\n");
-}
-
-function tiposDoLivro(livro?: Indicacao) {
-  const valores = [...(livro?.categorias ?? []), livro?.genero ?? ""];
-  return [...new Set(valores.flatMap((valor) => valor.split(/\s*\/\s*/))
-    .map((valor) => traduzirGenero(valor.trim()))
-    .filter((valor): valor is string => !!valor && valor.length <= 38 && !/^\d/.test(valor)))].slice(0, 4);
 }
 
 /**
@@ -268,7 +261,8 @@ function UmaPorVez() {
     ) ??
       naFila);
   const sinopse = useSinopse(livro);
-  const tipos = tiposDoLivro(livro);
+  const classificacaoDe = useClassificacoes(livro ? [livro] : [], (l) => l.genero);
+  const tipos = livro ? classificacaoDe(livro).generos : [];
   const amigas = useAmigasQueLeram();
   const leram = livro ? (amigas.get(chaveTitulo(livro.titulo)) ?? []) : [];
   const [sinopseAberta, setSinopseAberta] = useState(false);
@@ -303,6 +297,8 @@ function UmaPorVez() {
         titulo: livro.titulo,
         autor: livro.autor,
         capa: livro.capa,
+        genero: livro.genero,
+        categorias: livro.categorias,
         status,
         ...(termino ? dadosDoTermino(termino) : {}),
       });

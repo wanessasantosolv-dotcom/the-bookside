@@ -10,7 +10,7 @@
  * O resultado fica guardado no aparelho (por livro).
  */
 import { useEffect, useState } from "react";
-import { formasDoTitulo, traducoesDoTitulo } from "@/lib/catalogo";
+import { formasDoTitulo, livroLembrado, traducoesDoTitulo } from "@/lib/catalogo";
 import type { LivroSalvo } from "@/lib/perfil-store";
 
 const sem = (t: string) =>
@@ -86,6 +86,11 @@ const PELOS_ASSUNTOS: [RegExp, string][] = [
   [/self-help|autoajuda|personal growth/, "autoajuda"],
   [/essays|ensaios/, "ensaios"],
   [/contemporary fiction|ficcao contemporanea/, "ficção contemporânea"],
+  [/brazilian (?:fiction|literature)|ficcao brasileira|literatura brasileira/, "ficção brasileira"],
+  [/classic fiction|classic literature|literatura classica|^classics$|^classicos$/, "clássicos"],
+  [/^drama$|^dramas$/, "drama"],
+  [/^literary fiction$|^ficcao literaria$/, "ficção literária"],
+  [/^history$|^historia$/, "história"],
 ];
 
 /** gêneros que não dizem muito: valem uma busca por algo melhor */
@@ -163,6 +168,29 @@ export function generoDosAssuntos(assuntos: string[]) {
   return generosDosAssuntos(assuntos)[0];
 }
 
+/** Normaliza as categorias de edição usadas pelos cartões e pelo perfil. */
+export function generosDasCategorias(categorias: string[] = [], genero?: string) {
+  const normalizadas = categorias.flatMap((categoria) => {
+    const partes = categoria.split(/\s*\/\s*/);
+    const caminho = sem(categoria);
+    if (/^fiction\s*\/\s*historical(?:\s*\/|$)/.test(caminho)) partes.push("historical fiction");
+    if (/^(?:fiction|young adult fiction|juvenile fiction)\s*\/\s*romance(?:\s*\/|$)/.test(caminho)) partes.push("love stories");
+    if (/^fiction\s*\/\s*literary(?:\s*\/|$)/.test(caminho)) partes.push("literary fiction");
+    return partes;
+  });
+  const principal = generoDeCatalogo(genero);
+  const generos = [...new Set([
+    ...generosDosAssuntos(normalizadas.filter((item) => sem(item) !== "romance")),
+    ...(principal ? [principal] : []),
+  ])];
+  if (!generos.length && normalizadas.some((item) => /^(?:fiction|ficcao|fiction general|ficcao geral)$/.test(sem(item)))) return ["ficção geral"];
+  return generos.length > 1 ? generos.filter((nome) => sem(nome) !== "ficcao geral") : generos;
+}
+
+export function generosDoCatalogo(livro: LivroSalvo) {
+  return editorial(livro) ?? generosDasCategorias(livro.categorias, livro.genero);
+}
+
 function generoDeCatalogo(g?: string) {
   if (!g) return undefined;
   const genero = traduzirGenero(g);
@@ -227,8 +255,7 @@ async function buscarClassificacao(livro: LivroSalvo): Promise<DoCatalogo> {
         assuntosNaOpenLibrary(obra).catch(() => null),
       ]);
       const assuntos = google?.flatMap((categoria) => categoria.split(/\s*\/\s*/)) ?? [];
-      const romanceExplicito = google?.some((categoria) => /^(?:fiction|young adult fiction|juvenile fiction)\s*\/\s*romance(?:\s*\/|$)/.test(sem(categoria)));
-      const doGoogle = generosDosAssuntos(assuntos.filter((assunto) => !generoGenerico(assunto) || (romanceExplicito && sem(assunto) === "romance")));
+      const doGoogle = generosDasCategorias(google ?? []).filter((nome) => nome !== "ficção geral");
       const daOpen = generosDosAssuntos((open ?? []).filter((assunto) => sem(assunto) !== "romance"));
       return { generos: [...new Set([...doGoogle, ...daOpen])], assuntos: [...assuntos, ...(open ?? [])], completa: google !== null && open !== null };
     };
@@ -290,10 +317,9 @@ export function useClassificacoes(livros: LivroSalvo[], generoBase: (l: LivroSal
   return (livro: LivroSalvo) => {
     const remoto = catalogo[chaveDoLivro(livro)];
     const bruto = livro.genero ?? generoBase(livro);
-    const base = generoDeCatalogo(bruto);
-    const curadoria = editorial(livro);
-    const evidencias = [...generosDosAssuntos(bruto?.split(/\s*\/\s*/) ?? []), ...(remoto?.generos ?? [])];
-    const automaticos = curadoria ?? [base, ...evidencias].filter((item): item is string => !!item);
+    const anotadas = livro.categorias ?? livroLembrado(livro.id)?.categorias;
+    const base = generosDasCategorias(anotadas, bruto);
+    const automaticos = editorial(livro) ?? [...base, ...(remoto?.generos ?? [])];
     const lista = livro.classificacao?.genero
       ? [livro.classificacao.genero, ...(livro.classificacao.secundarios ?? automaticos)]
       : automaticos;

@@ -80,7 +80,7 @@ export function SelecaoDoMomento({ explorar }: { explorar: (q: string) => void }
                     <button
                       type="button"
                       onClick={() => {
-                        guardarLivro({ id: l.id, titulo: l.titulo, autor: l.autor, capa: l.capa, paginas: l.paginas, genero: l.genero, status: "quero" });
+                        guardarLivro({ id: l.id, titulo: l.titulo, autor: l.autor, capa: l.capa, paginas: l.paginas, genero: l.genero, categorias: l.categorias, status: "quero" });
                         setAviso("Livro adicionado ao seu quero ler.");
                       }}
                       className="min-h-10 text-xs font-semibold text-bordo hover:underline"

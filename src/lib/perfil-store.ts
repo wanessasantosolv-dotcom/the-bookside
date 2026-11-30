@@ -38,6 +38,8 @@ export type LivroSalvo = {
   /** a pessoa escolheu ou enviou esta capa: o app não troca sozinho */
   capaEscolhida?: boolean;
   genero?: string;
+  /** categorias recebidas do catálogo, mantidas junto da edição salva */
+  categorias?: string[];
   /** classificação escolhida pela leitora, separada dos dados de catálogo */
   classificacao?: { genero: string; secundarios?: string[]; tags: string[] };
   /** quando entrou na estante (ISO) */
