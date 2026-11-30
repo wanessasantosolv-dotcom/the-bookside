@@ -16,6 +16,7 @@ import { ErroOuFalta, Vazio } from "@/components/social/Estados";
 import {
   fichasDe,
   livroDoClube,
+  livroPessoalDoClube,
   salvarFicha,
   apagarFicha,
   type Ficha,
@@ -23,7 +24,7 @@ import {
 } from "@/lib/clubes";
 import { dataDoDia, diaDaData, diaLocal } from "@/lib/datas";
 import { notasCompletas } from "@/lib/estantes";
-import { usePerfil } from "@/lib/perfil-store";
+import { usePerfil, type LivroSalvo } from "@/lib/perfil-store";
 import { useConsulta, useMeuId } from "@/lib/social";
 
 const rotuloM = "mb-1.5 block text-[12px] font-semibold text-tinta-suave";
@@ -36,11 +37,28 @@ const tituloM = "font-revista text-[21px] leading-tight text-ameixa lg:text-[23p
  * critérios, personagem, trecho, impressões e spoiler), com a identidade do
  * clube. A nota aceita meia estrela, como o banco guarda.
  */
+function indiceDaLeitura(livro: LivroSalvo | undefined, rodada: LivroDoClube) {
+  if (!livro) return undefined;
+  const dentro = (data?: string) => !!data &&
+    (!rodada.iniciado_em || data.slice(0, 10) >= rodada.iniciado_em.slice(0, 10)) &&
+    (!rodada.encerrado_em || data.slice(0, 10) <= rodada.encerrado_em.slice(0, 10));
+  if (livro.status === "lido" && dentro(livro.lidoEm)) return -1;
+  const anteriores = livro.releituras ?? [];
+  const candidatas = anteriores.map((r, i) => dentro(r.lidoEm) ? i : -1).filter((i) => i >= 0);
+  if (candidatas.length === 1) return candidatas[0];
+  if (!anteriores.length && livro.status === "lido" && (!livro.lidoEm || rodada.estado === "lendo")) return -1;
+  return undefined;
+}
+
 function Formulario({ l, minha }: { l: LivroDoClube; minha: Ficha | null }) {
   const { clube } = useClube();
   const router = useRouter();
   const editarLivro = usePerfil((s) => s.editarLivro);
-  const [ficha, setFicha] = useState<ValoresFicha>(
+  const pessoal = usePerfil((s) => livroPessoalDoClube(s.livros, l.livro));
+  const indice = indiceDaLeitura(pessoal, l);
+  const leitura = indice === -1 ? pessoal : indice !== undefined ? pessoal?.releituras?.[indice] : undefined;
+  const [notaEscolhida, setNotaEscolhida] = useState<number>();
+  const [rascunho, setFicha] = useState<ValoresFicha>(
     fichaEmBranco({
       notas: minha?.notas ?? {},
       // a nota vem como está salva (inclusive meia estrela)
@@ -51,7 +69,15 @@ function Formulario({ l, minha }: { l: LivroDoClube; minha: Ficha | null }) {
       spoiler: minha?.spoiler ?? false,
     }),
   );
-  const mudar = (d: Partial<ValoresFicha>) => setFicha((f) => ({ ...f, ...d }));
+  const ficha = { ...rascunho, nota: notaEscolhida ?? (minha?.nota != null ? Number(minha.nota) : leitura?.nota ?? 0) };
+  const mudar = (d: Partial<ValoresFicha>) => {
+    if (d.nota !== undefined) setNotaEscolhida(d.nota);
+    setFicha((f) => ({ ...f, ...d }));
+  };
+  const alternativas = [...new Set([leitura?.nota, ...(pessoal?.releituras ?? [])
+    .filter((r) => r.lidoEm && l.iniciado_em && r.lidoEm.slice(0, 10) >= l.iniciado_em.slice(0, 10)
+      && (!l.encerrado_em || r.lidoEm.slice(0, 10) <= l.encerrado_em.slice(0, 10)))
+    .map((r) => r.nota)])].filter((valor): valor is number => !!valor && valor !== ficha.nota);
   const [naEstante, setNaEstante] = useState(!minha);
   const [dia, setDia] = useState(diaDaData(l.encerrado_em ?? undefined) ?? diaLocal());
   const [enviando, setEnviando] = useState(false);
@@ -75,20 +101,25 @@ function Formulario({ l, minha }: { l: LivroDoClube; minha: Ficha | null }) {
         },
         !!minha,
       );
-      if (naEstante) {
+      const existente = livroPessoalDoClube(usePerfil.getState().livros, l.livro);
+      const alvo = indiceDaLeitura(existente, l);
+      if ((naEstante || minha) && existente && alvo !== undefined && alvo >= 0) {
+        editarLivro(existente, { releituras: existente.releituras?.map((r, i) => i === alvo ? { ...r, nota: nota || undefined } : r) });
+      } else if (minha && alvo === -1 && existente) {
+        editarLivro(existente, { nota: nota || undefined });
+      } else if (naEstante && (!existente || existente.status !== "lido" || alvo === -1)) {
         // a mesma ficha vai para a estante: nota, critérios, personagem, trecho e resenha
         editarLivro(
-          { id: l.livro.id, titulo: l.livro.titulo, autor: l.livro.autor, capa: l.livro.capa },
+          { id: existente?.id ?? l.livro.id, titulo: l.livro.titulo, autor: l.livro.autor, capa: l.livro.capa },
           {
             status: "lido",
-            lidoEm: dataDoDia(dia),
+            ...(existente?.status === "lido" ? {} : { lidoEm: dataDoDia(dia) }),
             nota: nota || undefined,
-            notas: notasCompletas(ficha.notas),
-            personagem: ficha.personagem.trim() || undefined,
-            citacao: ficha.citacao.trim() || undefined,
-            resenha: ficha.texto.trim() || undefined,
-            resenhaSpoiler: ficha.spoiler || undefined,
-            paginas: l.livro.paginas,
+            ...(Object.keys(ficha.notas).length ? { notas: notasCompletas(ficha.notas) } : {}),
+            ...(ficha.personagem.trim() ? { personagem: ficha.personagem.trim() } : {}),
+            ...(ficha.citacao.trim() ? { citacao: ficha.citacao.trim() } : {}),
+            ...(ficha.texto.trim() ? { resenha: ficha.texto.trim(), resenhaSpoiler: ficha.spoiler } : {}),
+            paginas: existente?.paginas ?? l.livro.paginas,
           },
         );
       }
@@ -148,6 +179,8 @@ function Formulario({ l, minha }: { l: LivroDoClube; minha: Ficha | null }) {
             <h2 id="c-avaliacao" className={tituloM}>
               Avaliação geral
             </h2>
+            {!minha && leitura?.nota && notaEscolhida === undefined ? <p className="mt-2 text-sm text-tinta-suave">Nota trazida da sua leitura na estante.</p> : null}
+            {alternativas.map((valor) => <button key={valor} type="button" onClick={() => mudar({ nota: valor })} className="mr-2 mt-2 min-h-10 rounded-full border border-linha px-3 text-sm text-bordo">Usar nota da estante · {notaTexto(valor)}</button>)}
             <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1">
               <EstrelasEscolha valor={ficha.nota} onMudar={(n) => mudar({ nota: n })} rotulo="avaliação geral" />
               <p className="font-revista text-[21px] text-ameixa tabular-nums">
@@ -194,6 +227,7 @@ function Formulario({ l, minha }: { l: LivroDoClube; minha: Ficha | null }) {
             <h2 id="c-impressoes" className={tituloM}>
               Impressões pessoais
             </h2>
+            {!minha && pessoal?.resenha && indice === -1 && !ficha.texto && <button type="button" onClick={() => mudar({ texto: pessoal.resenha!.slice(0, 4000), spoiler: !!pessoal.resenhaSpoiler })} className="mt-2 min-h-10 text-sm font-semibold text-bordo underline">Usar minha resenha da estante</button>}
             <div className="mt-3 rounded-[6px] border border-linha bg-creme-quente focus-within:border-bordo">
               <textarea
                 value={ficha.texto}
@@ -237,7 +271,7 @@ function Formulario({ l, minha }: { l: LivroDoClube; minha: Ficha | null }) {
                 <input type="checkbox" checked={naEstante} onChange={(e) => setNaEstante(e.target.checked)} className="size-5 accent-bordo" />
                 marcar como lido na minha estante, com esta ficha
               </label>
-              {naEstante ? (
+              {naEstante && pessoal?.status !== "lido" ? (
                 <label className="mt-2 block max-w-[260px]">
                   <span className={rotuloM}>Data de conclusão</span>
                   <input type="date" value={dia} max={diaLocal()} onChange={(e) => e.target.value && setDia(e.target.value)} className={`${campoM} appearance-none`} />

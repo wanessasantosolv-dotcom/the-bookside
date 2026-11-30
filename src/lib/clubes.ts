@@ -944,6 +944,17 @@ const chaveLivro = (t: string) =>
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, " ")
     .trim();
+/** Resolve a mesma edição primeiro. Um vínculo por obra exige título e autoria e um único candidato. */
+export function livroPessoalDoClube<T extends { id: string; titulo: string; autor?: string }>(
+  livros: T[], obra: { id: string; titulo: string; autor?: string },
+): T | undefined {
+  const exato = livros.find((livro) => livro.id === obra.id);
+  if (exato || !obra.autor) return exato;
+  const candidatos = livros.filter((livro) => chaveLivro(livro.titulo) === chaveLivro(obra.titulo)
+    && chaveLivro(livro.autor ?? "") === chaveLivro(obra.autor!));
+  return candidatos.length === 1 ? candidatos[0] : undefined;
+}
+
 let ultimaSincronizacao = 0;
 
 /**
