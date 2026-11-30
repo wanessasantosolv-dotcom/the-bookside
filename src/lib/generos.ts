@@ -23,6 +23,8 @@ const sem = (t: string) =>
 const TRADUCAO: Record<string, string> = {
   fiction: "ficção",
   "literary fiction": "ficção literária",
+  distopia: "ficção distópica",
+  dystopian: "ficção distópica",
   "juvenile fiction": "infantojuvenil",
   "juvenile nonfiction": "infantojuvenil",
   "young adult fiction": "jovem adulto",
@@ -57,14 +59,18 @@ const TRADUCAO: Record<string, string> = {
 /** do mais específico ao mais geral: o primeiro que bater nos assuntos vence */
 const PELOS_ASSUNTOS: [RegExp, string][] = [
   [/magic(?:al)? realism|realismo magic[oa]/, "realismo mágico"],
-  [/dystopi|distopi/, "distopia"],
+  [/dystopi|distopi/, "ficção distópica"],
   [/science fiction|ficcao cientifica|space opera|cyberpunk/, "ficção científica"],
   [/\b(?:fantasy|fantasia|dragons|fairies|faerie)\b/, "fantasia"],
   [/horror|terror|ghost stories|haunted/, "terror"],
   [/thriller|suspense|psychological fiction/, "suspense"],
   [/\b(?:true crime|crimes reais)\b/, "crimes reais"],
   [/\b(?:mystery|detective|crime fiction|policial)\b/, "policial"],
-  [/historical fiction|romance historico|world war/, "romance histórico"],
+  [/romance historico|historical romance/, "romance histórico"],
+  [/historical fiction|ficcao historica/, "ficção histórica"],
+  [/action (?:and|&) adventure|acao e aventura/, "ação e aventura"],
+  [/young adult fiction|ficcao jovem adulto/, "ficção jovem adulto"],
+  [/juvenile fiction|ficcao juvenil/, "ficção juvenil"],
   [/^romance(?: contemporaneo| de epoca)?$|love stories|romantic fiction|romance novels|historias de amor/, "romance"],
   [/poetry|poesia|poems/, "poesia"],
   [/\b(?:memoirs?|memorias)\b/, "memórias"],
@@ -112,25 +118,32 @@ const FACETAS: [RegExp, string][] = [
   [/\b(?:classics|classico|classicos)\b/, "Clássicos"],
 ];
 
-const obrasEditoriais: Record<string, { genero: string; tags: string[] }> = {
-  "a cabeca do santo": { genero: "realismo mágico", tags: ["Literatura brasileira"] },
-  "oracao para desaparecer": { genero: "realismo mágico", tags: ["Literatura brasileira"] },
+const obrasEditoriais: Record<string, string[]> = {
+  "socorro acioli|a cabeca do santo": ["realismo mágico", "ficção brasileira"],
+  "socorro acioli|oracao para desaparecer": ["ficção brasileira", "ficção contemporânea", "realismo mágico"],
+  "suzanne collins|amanhecer na colheita": ["ficção distópica", "ação e aventura", "ficção jovem adulto"],
+  "valerie perrin|agua fresca para as flores": ["drama", "ficção"],
+  "victoria aveyard|a rainha vermelha": ["ficção juvenil"],
+  "conceicao evaristo|cancao para ninar menino grande": ["ficção brasileira", "ficção contemporânea"],
+  "taylor jenkins reid|daisy jones and the six": ["ficção histórica", "drama", "romance"],
 };
 
 function editorial(livro: LivroSalvo) {
-  return sem(livro.autor) === "socorro acioli" ? obrasEditoriais[sem(livro.titulo)] : undefined;
+  const titulo = sem(livro.titulo).replace(/&/g, "and").replace(/\s+/g, " ");
+  return obrasEditoriais[`${sem(livro.autor)}|${titulo}`];
 }
 
 export const generosParaClassificar = [...new Set([
   ...PELOS_ASSUNTOS.map(([, genero]) => genero),
   ...Object.values(TRADUCAO).filter((genero) => !generoGenerico(genero)),
+  ...Object.values(obrasEditoriais).flat(),
   "ficção geral", "não ficção", "memórias", "crônica",
 ])].sort((a, b) => a.localeCompare(b, "pt-BR"));
 
 export function tagsDaClassificacao(livro: LivroSalvo, automaticas: string[] = []) {
   if (livro.classificacao) return livro.classificacao.tags;
   const base = sem(livro.genero ?? "");
-  return [...new Set([...(editorial(livro)?.tags ?? []), ...FACETAS.filter(([regra]) => regra.test(base)).map(([, tag]) => tag), ...automaticas])];
+  return [...new Set([...FACETAS.filter(([regra]) => regra.test(base)).map(([, tag]) => tag), ...automaticas])];
 }
 
 export function generoGenerico(g?: string) {
@@ -241,7 +254,7 @@ export function useClassificacoes(livros: LivroSalvo[], generoBase: (l: LivroSal
     const cache = lerCache();
     setCatalogo(cache);
     const unicos = [...new Map(livros.map((livro) => [chaveDoLivro(livro), livro])).values()];
-    const faltam = unicos.filter((livro) => livro.classificacao?.secundarios === undefined
+    const faltam = unicos.filter((livro) => livro.classificacao?.secundarios === undefined && !editorial(livro)
       && !(cache[chaveDoLivro(livro)]?.expiraEm > Date.now()));
     void (async () => {
       for (let i = 0; ativo && i < faltam.length; i += 4) {
@@ -259,12 +272,20 @@ export function useClassificacoes(livros: LivroSalvo[], generoBase: (l: LivroSal
     const remoto = catalogo[chaveDoLivro(livro)];
     const bruto = livro.genero ?? generoBase(livro);
     const base = generoDeCatalogo(bruto);
-    const genero = livro.classificacao?.genero ?? editorial(livro)?.genero
-      ?? (generoGenerico(bruto) ? remoto?.generos[0] : base) ?? base;
-    const daEstante = bruto?.split(/\s*\/\s*/) ?? [];
-    const candidatos = livro.classificacao?.secundarios ?? [...generosDosAssuntos(daEstante), ...(remoto?.generos ?? [])];
-    const secundarios = [...new Set(candidatos)].filter((item) => sem(item) !== sem(genero ?? "")).slice(0, 8);
-    return { genero, secundarios, tags: tagsDaClassificacao(livro, remoto?.tags) };
+    const curadoria = editorial(livro);
+    const evidencias = [...generosDosAssuntos(bruto?.split(/\s*\/\s*/) ?? []), ...(remoto?.generos ?? [])];
+    const automaticos = curadoria ?? [base, ...evidencias].filter((item): item is string => !!item);
+    const lista = livro.classificacao?.genero
+      ? [livro.classificacao.genero, ...(livro.classificacao.secundarios ?? automaticos)]
+      : automaticos;
+    const unicos = new Map<string, string>();
+    for (const item of lista) {
+      const nome = traduzirGenero(item);
+      if (nome && !unicos.has(sem(nome))) unicos.set(sem(nome), nome);
+    }
+    const generos = [...unicos.values()];
+    const visiveis = generos.length > 1 ? generos.filter((item) => sem(item) !== "ficcao geral") : generos;
+    return { genero: visiveis[0], generos: visiveis, tags: tagsDaClassificacao(livro, remoto?.tags) };
   };
 }
 
@@ -274,5 +295,5 @@ export function useGenerosRefinados(livros: LivroSalvo[], generoBase: (l: LivroS
 }
 
 export async function generoRefinadoDe(livro: LivroSalvo): Promise<string | null> {
-  return livro.classificacao?.genero ?? editorial(livro)?.genero ?? (await buscarClassificacao(livro)).generos[0] ?? null;
+  return livro.classificacao?.genero || editorial(livro)?.[0] || (await buscarClassificacao(livro)).generos[0] || null;
 }

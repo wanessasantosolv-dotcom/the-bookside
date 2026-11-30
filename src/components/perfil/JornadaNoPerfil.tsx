@@ -697,21 +697,21 @@ function LivrosDoPais({
 
 // ───────── o que você mais leu (gêneros) ─────────
 
-function LinhaGenero({ g, tagsDe }: { g: GeneroDoAno; tagsDe: (livro: LivroSalvo) => string[] }) {
-  const percentual = Math.round(g.parte * 100);
+function LinhaGenero({ g, maior }: { g: GeneroDoAno; maior: number }) {
+  const percentual = g.qtd / maior * 100;
   return (
     <li>
       <details className="rounded-xl bg-creme-quente px-3 py-2">
         <summary className="cursor-pointer list-none rounded-lg text-ameixa [&::-webkit-details-marker]:hidden">
           <span className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
             <span className="min-w-0 break-words text-sm font-semibold">{maiuscula(g.nome)}</span>
-            <span className="text-xs tabular-nums text-tinta-suave">{plural(g.qtd, "livro", "livros")} · {percentual}%</span>
+            <span className="text-xs tabular-nums text-tinta-suave">{plural(g.qtd, "livro", "livros")}</span>
           </span>
           <span aria-hidden="true" className="mt-2 block h-1.5 rounded-full bg-linha"><span className="block h-full rounded-full bg-bordo" style={{ width: `${percentual}%` }} /></span>
         </summary>
         <ul className="mt-2 space-y-1 border-t border-linha pt-2">
           {g.livros.map((l, i) => (
-            <li key={`${l.id}-${i}`}><LivroEmLinha livro={l} tags={tagsDe(l)} detalhe={l.nota ? `${nota1(l.nota)} ★` : undefined} /></li>
+            <li key={`${l.id}-${i}`}><LivroEmLinha livro={l} detalhe={l.nota ? `${nota1(l.nota)} ★` : undefined} /></li>
           ))}
         </ul>
       </details>
@@ -719,42 +719,28 @@ function LinhaGenero({ g, tagsDe }: { g: GeneroDoAno; tagsDe: (livro: LivroSalvo
   );
 }
 
-function OQueMaisLeu({
-  lidos,
-  generoDe,
-  tagsDe,
-}: {
+function OQueMaisLeu({ lidos, generoDe }: {
   lidos: LivroSalvo[];
   generoDe: (l: LivroSalvo) => string[];
-  tagsDe: (l: LivroSalvo) => string[];
 }) {
-  const [tag, setTag] = useState<string>();
   const [todos, setTodos] = useState(false);
-  const tags = [...new Set(lidos.flatMap(tagsDe))].sort((a, b) => a.localeCompare(b, "pt-BR"));
-  const tagAtiva = tag && tags.includes(tag) ? tag : undefined;
-  const selecao = tagAtiva ? lidos.filter((livro) => tagsDe(livro).includes(tagAtiva)) : lidos;
-  const { lista, semGenero, comGenero } = generosDoAno(selecao, generoDe);
+  const { lista, semGenero, comGenero } = generosDoAno(lidos, generoDe);
+  const maior = lista[0]?.qtd ?? 1;
   return (
     <div className="rounded-[24px] bg-descoberta-suave p-4 sm:p-5">
       <h4 className="font-revista text-2xl text-ameixa">
-        Gêneros secundários
+        Gêneros mais lidos
       </h4>
-      <p className="mt-0.5 text-[12px] text-cinza">Toque em um gênero para ver os livros. Uma leitura pode aparecer em vários gêneros, por isso os percentuais podem passar de 100%.</p>
-      {tags.length ? <div aria-label="Filtrar por tag" role="group" className="mt-3 flex flex-wrap gap-1.5">
-        <button type="button" aria-pressed={!tagAtiva} onClick={() => setTag(undefined)} className="min-h-9 rounded-full border border-descoberta/40 bg-creme-quente px-3 text-xs text-ameixa aria-pressed:bg-bordo aria-pressed:text-creme">Todos</button>
-        {tags.map((termo) => (
-          <button type="button" key={termo} aria-pressed={tagAtiva === termo} onClick={() => setTag(tagAtiva === termo ? undefined : termo)} className="min-h-9 rounded-full border border-descoberta/40 bg-creme-quente px-3 text-xs text-ameixa aria-pressed:bg-bordo aria-pressed:text-creme">{termo}</button>
-        ))}
-      </div> : null}
+      <p className="mt-0.5 text-[12px] text-cinza">Toque em um gênero para ver os livros.</p>
       {!comGenero ? (
         <p className="mt-4 font-accent text-sm italic text-cinza">
-          As leituras selecionadas ainda não têm gêneros secundários.
+          As leituras deste ano ainda não têm gêneros cadastrados.
         </p>
       ) : (
         <>
           <ul className="mt-3 space-y-2">
             {(todos ? lista : lista.slice(0, 4)).map((g) => (
-              <LinhaGenero key={g.nome} g={g} tagsDe={tagsDe} />
+              <LinhaGenero key={g.nome} g={g} maior={maior} />
             ))}
           </ul>
           {lista.length > 4 ? (
@@ -769,7 +755,7 @@ function OQueMaisLeu({
           ) : null}
           {semGenero ? (
             <p className="mt-2 text-[11px] text-cinza">
-              {plural(semGenero, "livro está", "livros estão")} sem gênero secundário e não entra
+              {plural(semGenero, "livro está", "livros estão")} sem gênero e não entra
               {semGenero === 1 ? "" : "m"} na conta.
             </p>
           ) : null}
@@ -843,7 +829,7 @@ function Retrato({
   const indicadores = [
     { v: feminina && conhecidas ? `${Math.round(feminina.parte * 100)}%` : "—", r: "autoria feminina" },
     { v: nPaises === null ? "…" : nPaises ? String(nPaises) : "—", r: nPaises === 1 ? "país" : "países" },
-    { v: principal ? maiuscula(principal.nome) : "—", r: "gênero secundário mais lido" },
+    { v: principal ? maiuscula(principal.nome) : "—", r: "gênero mais lido" },
     { v: formatoPrincipal ? maiuscula(formatoPrincipal.curto) : "—", r: "formato principal" },
   ];
   return (
@@ -1064,14 +1050,14 @@ function NomesQueVoltam({
 function RetratoLiterario({ n }: { n: Numeros }) {
   const { paises, generos } = useAutorias(n.lidos);
   const classificacaoDe = useClassificacoes(n.lidos, generoDoLivro);
-  const generoDe = (livro: LivroSalvo) => classificacaoDe(livro).secundarios;
+  const generoDe = (livro: LivroSalvo) => classificacaoDe(livro).generos;
   return (
     <>
       <Retrato n={n} paises={paises} generos={generos} generoDe={generoDe} />
       <Secao titulo="Perfil de leitura">
         <div className="space-y-8 lg:space-y-10">
           <div className="grid gap-8 lg:grid-cols-2 lg:gap-10">
-            <OQueMaisLeu lidos={n.lidos} generoDe={generoDe} tagsDe={(livro) => classificacaoDe(livro).tags} />
+            <OQueMaisLeu lidos={n.lidos} generoDe={generoDe} />
             <QuemEscreveu lidos={n.lidos} generos={generos} />
           </div>
           <div className="space-y-8 border-t border-linha pt-6 lg:border-fio">

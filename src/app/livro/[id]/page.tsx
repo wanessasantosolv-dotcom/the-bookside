@@ -4,7 +4,6 @@ import { ComSpoiler } from "@/components/marginalia/ComSpoiler";
 
 import { Voltar } from "@/components/Voltar";
 import Link from "next/link";
-import { traduzirGenero } from "@/lib/generos";
 import { ClassificacaoDoLivro } from "@/components/marginalia/ClassificacaoDoLivro";
 import { celebrar } from "@/lib/celebrar";
 import { notFound, useParams, useRouter } from "next/navigation";
@@ -448,7 +447,6 @@ export default function LivroPage() {
     if (!livro!.amei) celebrar({ tipo: "amei", titulo: livro!.titulo });
   }
 
-  const editorial = [traduzirGenero(livro.classificacao?.genero ?? livro.genero), livro.ano].filter(Boolean).join(" · ");
   const biblio = [
     livro.paginas ? `${livro.paginas} páginas` : null,
     livro.idioma ? (idiomas[livro.idioma] ?? livro.idioma) : null,
@@ -527,11 +525,6 @@ export default function LivroPage() {
                 ) : null}
               </div>
               <div className="min-w-0 flex-1 lg:pt-1">
-                {editorial ? (
-                  <p className="text-[10px] font-semibold tracking-[.14em] text-bordo uppercase lg:text-[11px]">
-                    {editorial}
-                  </p>
-                ) : null}
                 <h1
                   className={`mt-1 font-display leading-[1.05] font-semibold text-bordo lg:font-revista lg:font-normal lg:text-tinta ${
                     livro.titulo.length > 50 ? "text-[22px] lg:text-[34px]" : "text-[28px] lg:text-[44px]"
@@ -548,6 +541,7 @@ export default function LivroPage() {
                     livro.autor
                   )}
                 </p>
+                {livro.ano ? <p className="mt-1 text-xs text-tinta-suave">{livro.ano}</p> : null}
                 {mediaApp !== null ? (
                   <p className="mt-3 flex items-baseline gap-1.5">
                     <span className="text-[18px] text-ouro">★</span>
@@ -560,14 +554,7 @@ export default function LivroPage() {
                 {biblio.length ? (
                   <p className="mt-2.5 text-[13px] text-tinta-suave">{biblio.join(" · ")}</p>
                 ) : null}
-                {!salvo && livro.genero ? (
-                  <ul className="mt-3 flex flex-wrap gap-1.5">
-                    <li className="rounded-pill bg-rosa-fundo px-3 py-1 text-[12px] text-ameixa">
-                      {traduzirGenero(livro.genero)}
-                    </li>
-                  </ul>
-                ) : null}
-                {salvo ? <ClassificacaoDoLivro key={livro.id} livro={livro} /> : null}
+                <ClassificacaoDoLivro key={livro.id} livro={livro} editavel={salvo} />
                 <div className="mt-5 hidden lg:block">{acoes}</div>
               </div>
             </div>

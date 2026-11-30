@@ -5,85 +5,67 @@ import { generosParaClassificar, useClassificacoes } from "@/lib/generos";
 import { generoDoLivro } from "@/lib/numeros";
 import { usePerfil, type LivroSalvo } from "@/lib/perfil-store";
 
-const campo = "mt-1 block min-h-10 w-full rounded-lg border border-linha bg-creme px-2.5 py-1 text-sm text-ameixa";
-const botao = "inline-flex min-h-10 items-center rounded-full px-3 text-xs font-semibold";
+const chave = (texto: string) => texto.normalize("NFD").replace(/\p{M}/gu, "").toLocaleLowerCase("pt-BR");
+const estilos = ["bg-descoberta-suave text-descoberta-tinta", "bg-diario-suave text-diario-tinta", "bg-citacao-suave text-citacao-tinta"];
 
-export function ClassificacaoDoLivro({ livro }: { livro: LivroSalvo }) {
+export function ClassificacaoDoLivro({ livro, editavel = true }: { livro: LivroSalvo; editavel?: boolean }) {
   const editarLivro = usePerfil((s) => s.editarLivro);
   const classificacao = useClassificacoes([livro], generoDoLivro)(livro);
   const [aberto, setAberto] = useState(false);
-  const [genero, setGenero] = useState("");
-  const [tags, setTags] = useState("");
-  const [secundarios, setSecundarios] = useState("");
+  const [selecionados, setSelecionados] = useState<string[]>([]);
+  const [entrada, setEntrada] = useState("");
 
-  function abrir() {
-    setGenero(classificacao.genero ?? "");
-    setSecundarios(classificacao.secundarios.join(", "));
-    setTags(classificacao.tags.join(", "));
-    setAberto(true);
+  function adicionar() {
+    const termo = entrada.trim();
+    if (!termo || selecionados.length >= 9) return;
+    const nome = generosParaClassificar.find((item) => chave(item) === chave(termo)) ?? termo.toLocaleLowerCase("pt-BR");
+    if (!selecionados.some((item) => chave(item) === chave(nome))) setSelecionados([...selecionados, nome]);
+    setEntrada("");
   }
 
   function salvar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault();
-    const principal = genero.trim();
-    if (!principal) return;
-    const complementares = new Map<string, string>();
-    const chave = (texto: string) => texto.normalize("NFD").replace(/\p{M}/gu, "").toLocaleLowerCase("pt-BR");
-    for (const tag of tags.split(/[,\n]+/)) {
-      const limpa = tag.trim().slice(0, 40);
-      if (limpa && chave(limpa) !== chave(principal)) complementares.set(chave(limpa), limpa);
+    if (entrada.trim()) {
+      adicionar();
+      return;
     }
-    const canonico = generosParaClassificar.find((item) => chave(item) === chave(principal)) ?? principal.toLocaleLowerCase("pt-BR");
-    const outros = new Map<string, string>();
-    for (const item of secundarios.split(/[,\n]+/)) {
-      const limpo = item.trim().slice(0, 48);
-      if (!limpo || chave(limpo) === chave(canonico)) continue;
-      outros.set(chave(limpo), generosParaClassificar.find((opcao) => chave(opcao) === chave(limpo)) ?? limpo.toLocaleLowerCase("pt-BR"));
-    }
-    editarLivro(livro, { classificacao: { genero: canonico, secundarios: [...outros.values()].slice(0, 8), tags: [...complementares.values()].slice(0, 8) } });
+    const [genero, ...secundarios] = selecionados;
+    if (!genero) return;
+    editarLivro(livro, { classificacao: { genero, secundarios, tags: livro.classificacao?.tags ?? [] } });
     setAberto(false);
   }
 
   return (
-    <section aria-label="Classificação do livro" className="mt-3">
-      <div className="flex flex-wrap items-center gap-1.5">
-        <span className="text-xs font-semibold text-tinta-suave">Principal</span>
-        <span className="rounded-full bg-descoberta-suave px-2.5 py-1 text-xs font-semibold capitalize text-descoberta-tinta">{classificacao.genero ?? "A definir"}</span>
-      </div>
-      <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-        <span className="text-xs font-semibold text-tinta-suave">Secundários</span>
-        {classificacao.secundarios.length ? classificacao.secundarios.map((item) => (
-          <span key={item} className="rounded-full bg-diario-suave px-2.5 py-1 text-xs font-semibold capitalize text-diario-tinta">{item}</span>
-        )) : <span className="text-xs text-tinta-suave">A definir</span>}
-      </div>
-      <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-        {classificacao.tags.map((tag) => <span key={tag} className="rounded-full border border-linha px-2.5 py-1 text-xs text-tinta-suave">{tag}</span>)}
-        {!aberto ? <button type="button" onClick={abrir} className={`${botao} text-bordo hover:underline`}>Editar classificação</button> : null}
-      </div>
-      {aberto ? (
-        <form onSubmit={salvar} className="mt-2 space-y-2 rounded-2xl border border-linha bg-creme-quente p-3">
+    <section aria-label="Gêneros" className="mt-3">
+      {classificacao.generos.length ? <ul className="flex flex-wrap gap-1.5">
+        {classificacao.generos.map((item, i) => <li key={item} className={`rounded-full px-2.5 py-1 text-xs font-semibold first-letter:uppercase ${estilos[i % estilos.length]}`}>{item}</li>)}
+      </ul> : null}
+      {editavel && !aberto ? <button type="button" className="mt-1 min-h-9 text-xs font-semibold text-bordo hover:underline" onClick={() => {
+        setSelecionados(classificacao.generos);
+        setEntrada("");
+        setAberto(true);
+      }}>Editar gêneros</button> : null}
+      {editavel && aberto ? (
+        <form onSubmit={salvar} className="mt-2 space-y-3 rounded-2xl border border-linha bg-creme-quente p-3">
+          <div className="flex flex-wrap gap-1.5">
+            {selecionados.map((item) => <button type="button" key={item} aria-label={`Remover ${item}`} onClick={() => setSelecionados(selecionados.filter((i) => i !== item))} className="min-h-9 rounded-full bg-descoberta-suave px-2.5 text-xs text-descoberta-tinta">{item} ×</button>)}
+          </div>
           <label className="block text-xs font-semibold text-ameixa">
-            Gênero principal
-            <input autoFocus required maxLength={48} list="generos-classificacao" value={genero} onChange={(e) => setGenero(e.target.value)} className={campo} />
+            Adicionar gênero
+            <input autoFocus maxLength={48} list="generos-classificacao" value={entrada} onChange={(e) => setEntrada(e.target.value)} className="mt-1 block min-h-10 w-full rounded-lg border border-linha bg-creme px-2.5 text-sm" />
             <datalist id="generos-classificacao">
               {generosParaClassificar.map((item) => <option key={item} value={item} />)}
             </datalist>
           </label>
-          <label className="block text-xs font-semibold text-ameixa">
-            Gêneros secundários separados por vírgula
-            <input maxLength={400} value={secundarios} onChange={(e) => setSecundarios(e.target.value)} className={campo} placeholder="Fantasia, romance histórico" />
-          </label>
-          <label className="block text-xs font-semibold text-ameixa">
-            Tags separadas por vírgula
-            <input maxLength={340} value={tags} onChange={(e) => setTags(e.target.value)} className={campo} placeholder="Literatura brasileira, folclore" />
-          </label>
-          <div className="flex flex-wrap gap-1">
-            <button type="submit" className={`${botao} bg-bordo text-creme`}>Salvar classificação</button>
-            <button type="button" className={`${botao} text-bordo`} onClick={() => setAberto(false)}>Cancelar</button>
-            {livro.classificacao ? <button type="button" className={`${botao} text-tinta-suave hover:underline`} onClick={() => {
-              editarLivro(livro, { classificacao: undefined });
+          <div className="flex flex-wrap gap-2 text-xs font-semibold">
+            {entrada.trim() ? <button type="button" onClick={adicionar} disabled={selecionados.length >= 9} className="min-h-10 rounded-full border border-linha px-3 text-bordo disabled:opacity-50">Adicionar</button> : null}
+            <button type="submit" disabled={!selecionados.length || !!entrada.trim()} className="min-h-10 rounded-full bg-bordo px-3 text-creme disabled:opacity-50">Salvar gêneros</button>
+            <button type="button" className="min-h-10 px-2 text-bordo" onClick={() => setAberto(false)}>Cancelar</button>
+            {livro.classificacao?.genero ? <button type="button" className="min-h-10 px-2 text-tinta-suave hover:underline" onClick={() => {
+              const tags = livro.classificacao?.tags ?? [];
+              editarLivro(livro, { classificacao: tags.length ? { genero: "", tags } : undefined });
               setAberto(false);
-            }}>Usar classificação automática</button> : null}
+            }}>Usar gêneros do catálogo</button> : null}
           </div>
         </form>
       ) : null}
