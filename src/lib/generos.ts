@@ -10,6 +10,7 @@
  * O resultado fica guardado no aparelho (por livro).
  */
 import { useEffect, useState } from "react";
+import { formasDoTitulo, traducoesDoTitulo } from "@/lib/catalogo";
 import type { LivroSalvo } from "@/lib/perfil-store";
 
 const sem = (t: string) =>
@@ -120,6 +121,8 @@ const FACETAS: [RegExp, string][] = [
 ];
 
 const obrasEditoriais: Record<string, string[]> = {
+  "matt haig|a biblioteca da meia noite": ["fantasia", "ficção literária"],
+  "matt haig|the midnight library": ["fantasia", "ficção literária"],
   "socorro acioli|a cabeca do santo": ["realismo mágico", "ficção brasileira"],
   "socorro acioli|oracao para desaparecer": ["ficção brasileira", "ficção contemporânea", "realismo mágico"],
   "suzanne collins|amanhecer na colheita": ["ficção distópica", "ação e aventura", "ficção jovem adulto"],
@@ -130,8 +133,7 @@ const obrasEditoriais: Record<string, string[]> = {
 };
 
 function editorial(livro: LivroSalvo) {
-  const titulo = sem(livro.titulo).replace(/&/g, "and").replace(/\s+/g, " ");
-  return obrasEditoriais[`${sem(livro.autor)}|${titulo}`];
+  return formasDoTitulo(livro.titulo.replace(/&/g, " and ")).map((titulo) => obrasEditoriais[`${sem(livro.autor)}|${titulo}`]).find(Boolean);
 }
 
 export const generosParaClassificar = [...new Set([
@@ -171,7 +173,7 @@ function generoDeCatalogo(g?: string) {
 }
 
 type DoCatalogo = { generos: string[]; tags: string[]; expiraEm: number };
-const CACHE = "bookside-classificacao-v3";
+const CACHE = "bookside-classificacao-v4";
 function lerCache(): Record<string, DoCatalogo> {
   try {
     return JSON.parse(localStorage.getItem(CACHE) ?? "{}");
@@ -183,8 +185,9 @@ function lerCache(): Record<string, DoCatalogo> {
 const chaveDoLivro = (livro: LivroSalvo) => `${livro.id}:${sem(livro.titulo)}:${sem(livro.autor)}`;
 
 function mesmaObra(livro: LivroSalvo, titulo?: string, autorias?: string[]) {
-  return !!titulo && sem(titulo) === sem(livro.titulo)
-    && !!autorias?.some((nome) => sem(nome) === sem(livro.autor));
+  if (!titulo || !autorias?.some((nome) => sem(nome) === sem(livro.autor))) return false;
+  const formas = new Set(formasDoTitulo(livro.titulo));
+  return formasDoTitulo(titulo).some((forma) => formas.has(forma));
 }
 
 async function categoriasNoGoogle(livro: LivroSalvo): Promise<string[]> {
@@ -218,19 +221,34 @@ async function buscarClassificacao(livro: LivroSalvo): Promise<DoCatalogo> {
   const pendente = emAndamento.get(chave);
   if (pendente) return pendente;
   const busca = (async () => {
-    const [google, open] = await Promise.all([
-      categoriasNoGoogle(livro).catch(() => null),
-      assuntosNaOpenLibrary(livro).catch(() => null),
-    ]);
-    const assuntos = google?.flatMap((categoria) => categoria.split(/\s*\/\s*/)) ?? [];
-    const romanceExplicito = google?.some((categoria) => /^(?:fiction|young adult fiction|juvenile fiction)\s*\/\s*romance(?:\s*\/|$)/.test(sem(categoria)));
-    const doGoogle = generosDosAssuntos(assuntos.filter((assunto) => !generoGenerico(assunto) || (romanceExplicito && sem(assunto) === "romance")));
-    const todos = [...assuntos, ...(open ?? [])];
-    const daOpen = generosDosAssuntos((open ?? []).filter((assunto) => sem(assunto) !== "romance"));
-    const generos = [...new Set([...doGoogle, ...daOpen])];
-    const tags = FACETAS.filter(([regra]) => todos.some((termo) => regra.test(sem(termo)))).map(([, tag]) => tag);
+    const consultar = async (obra: LivroSalvo) => {
+      const [google, open] = await Promise.all([
+        categoriasNoGoogle(obra).catch(() => null),
+        assuntosNaOpenLibrary(obra).catch(() => null),
+      ]);
+      const assuntos = google?.flatMap((categoria) => categoria.split(/\s*\/\s*/)) ?? [];
+      const romanceExplicito = google?.some((categoria) => /^(?:fiction|young adult fiction|juvenile fiction)\s*\/\s*romance(?:\s*\/|$)/.test(sem(categoria)));
+      const doGoogle = generosDosAssuntos(assuntos.filter((assunto) => !generoGenerico(assunto) || (romanceExplicito && sem(assunto) === "romance")));
+      const daOpen = generosDosAssuntos((open ?? []).filter((assunto) => sem(assunto) !== "romance"));
+      return { generos: [...new Set([...doGoogle, ...daOpen])], assuntos: [...assuntos, ...(open ?? [])], completa: google !== null && open !== null };
+    };
+    const local = await consultar(livro);
+    let { generos, assuntos, completa } = local;
+    if (!generos.length && livro.autor) {
+      const alternativas = await traducoesDoTitulo(livro.titulo, AbortSignal.timeout(4500)).catch(() => null);
+      const original = alternativas?.find((item) => item.autor && sem(item.autor) === sem(livro.autor)
+        && !mesmaObra(livro, item.titulo, [item.autor]));
+      if (original) {
+        const outraEdicao = await consultar({ ...livro, titulo: original.titulo });
+        generos = outraEdicao.generos;
+        assuntos = [...assuntos, ...outraEdicao.assuntos];
+        completa &&= outraEdicao.completa;
+      }
+      completa &&= alternativas !== null;
+    }
+    const tags = FACETAS.filter(([regra]) => assuntos.some((termo) => regra.test(sem(termo)))).map(([, tag]) => tag);
     // Quando uma fonte falha, permitir nova tentativa mais cedo.
-    const dias = google && open ? (generos.length ? 90 : 7) : 1 / 24;
+    const dias = completa ? (generos.length ? 90 : 7) : 1 / 24;
     const classificacao = { generos, tags, expiraEm: Date.now() + dias * 86400000 };
     try {
       localStorage.setItem(CACHE, JSON.stringify({ ...lerCache(), [chave]: classificacao }));
