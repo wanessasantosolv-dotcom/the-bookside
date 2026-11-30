@@ -34,7 +34,7 @@ import {
   type GeneroAutoria,
   type Pais,
 } from "@/lib/nacionalidade";
-import { calcularNumeros, generoDoLivro, mesDoReview, type Numeros } from "@/lib/numeros";
+import { paginasDoLivro, calcularNumeros, generoDoLivro, mesDoReview, type Numeros } from "@/lib/numeros";
 import { useClassificacoes } from "@/lib/generos";
 import { linhaDaCapa } from "@/components/journal/Revista";
 import { useEdicao } from "@/components/journal/useEdicao";
@@ -134,6 +134,8 @@ function AnoEmNumeros({ n, atual, dias, alheia }: { n: Numeros; atual: boolean; 
   // a meta é do ano corrente; nos anos passados, só o total
   const meta = atual ? n.meta : null;
   const lidosPorData = [...n.lidos].sort((a, b) => (a.lidoEm ?? "").localeCompare(b.lidoEm ?? ""));
+  const livrosDistintos = new Set(n.lidos.map((livro) => livro.id)).size;
+  const repetidas = n.total - livrosDistintos;
   const capas = n.lidos.filter((l) => l.capa).slice(0, 4);
   const melhorNota = n.lidos.reduce((maior, livro) => Math.max(maior, livro.nota ?? 0), 0);
   const destaques = melhorNota ? [...new Map(n.lidos.filter((livro) => livro.nota === melhorNota).map((livro) => [livro.id, livro])).values()] : [];
@@ -143,18 +145,29 @@ function AnoEmNumeros({ n, atual, dias, alheia }: { n: Numeros; atual: boolean; 
         <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-sm font-medium text-descoberta-tinta">{atual ? "Seu ano até agora" : `Seu ano em ${n.ano}`}</p>
-          <p className="my-1 font-revista text-[40px] leading-none text-ameixa">{plural(n.total, "livro", "livros")}</p>
+          <p className="my-1 font-revista text-[40px] leading-none text-ameixa">{plural(livrosDistintos, "livro", "livros")}</p>
+          {repetidas > 0 && <p className="text-sm text-descoberta-tinta">{plural(n.total, "leitura concluída", "leituras concluídas")} · {plural(repetidas, "leitura repetida no ano", "leituras repetidas no ano")}</p>}
           <p className="text-sm text-descoberta-tinta">{n.paginasConhecidas ? plural(n.paginas, "página", "páginas") : "Páginas sem registro"} · {plural(dias, "dia de leitura", "dias de leitura")}</p>
-          {n.paginasConhecidas > 0 && n.paginasConhecidas < n.total ? <p className="mt-1 text-xs text-descoberta-tinta">Páginas registradas em {plural(n.paginasConhecidas, "livro", "livros")}</p> : null}
+          {n.paginasConhecidas > 0 && n.paginasConhecidas < n.total ? <p className="mt-1 text-xs text-descoberta-tinta">{plural(n.total - n.paginasConhecidas, "leitura sem número de páginas", "leituras sem número de páginas")}</p> : null}
         </div>
         {capas.length ? <div className="flex -space-x-2 pr-1">
           {capas.map((l, i) => <CapaLivro key={`${l.id}-${i}`} capa={l.capa} titulo={l.titulo} cor={corDoLivro(l.id)} className="w-10 shadow-sm odd:-rotate-6 even:rotate-6 sm:w-14" />)}
         </div> : null}
         </div>
+        {!alheia && lidosPorData.length > 0 && <details className="mt-3 text-sm text-descoberta-tinta">
+          <summary className="w-fit cursor-pointer font-semibold">Conferir leituras de {n.ano}</summary>
+          <ol className="mt-2 max-h-64 list-decimal space-y-1 overflow-y-auto pl-7">
+            {lidosPorData.map((livro, i) => <li key={`${livro.id}-${i}`}>
+              <Link href={`/livro/${encodeURIComponent(livro.id)}`} className="underline">{livro.titulo}</Link>
+              {livro.lidoEm && <> · {livro.lidoSoAno ? livro.lidoEm.slice(0, 4) : livro.lidoSoMes ? livro.lidoEm.slice(0, 7).split("-").reverse().join("/") : livro.lidoEm.slice(0, 10).split("-").reverse().join("/")}</>}
+              {!paginasDoLivro(livro) && " · sem número de páginas"}
+            </li>)}
+          </ol>
+        </details>}
         {meta || (atual && !alheia) ? (
           <div className="mt-4 border-t border-descoberta/40 pt-3">
             <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-sm text-descoberta-tinta">
-              {meta ? <span>Meta de {n.ano} · {n.total} de {meta} · {n.faltam ? `faltam ${n.faltam}` : "meta alcançada"}</span> : null}
+              {meta ? <span>Meta de {n.ano} · {n.total} de {meta} leituras · {n.faltam ? `faltam ${n.faltam}` : "meta alcançada"}</span> : null}
               {atual && !alheia ? <Link href="/perfil/editar" className="font-semibold text-bordo underline">{meta ? "Editar meta" : "Definir meta"}</Link> : null}
             </div>
             {meta ? <LombadasDaMeta lidos={lidosPorData} meta={meta} /> : null}

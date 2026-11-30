@@ -101,7 +101,7 @@ export default function EstanteAbertaPage() {
         .filter((a): a is string => !!a && /^\d{4}$/.test(a)),
     ),
   ].sort((a, b) => b.localeCompare(a));
-  if (!anos.length) anos.push(String(new Date().getFullYear()));
+  if (!ehLidos && !anos.length) anos.push(String(new Date().getFullYear()));
   const temSemData = todos.some((l) => !dataDoLivro(l));
   const termo = busca
     .normalize("NFD")
@@ -209,9 +209,10 @@ export default function EstanteAbertaPage() {
             </p>
           ) : null}
           <BarraCompacta
+            filtrosVisiveis={ehLidos}
             filtros={[
               { id: "todos", nome: `Todos · ${todos.length}` },
-              ...anos.map((a) => ({ id: String(a), nome: String(a) })),
+              ...anos.map((a) => ({ id: String(a), nome: ehLidos ? `${a} · ${todos.filter((livro) => dataDoLivro(livro)?.startsWith(a)).length}` : String(a) })),
               ...(temSemData && estante.status === "lido" ? [{ id: "sem-data", nome: "Sem data" }] : []),
               ...(estante.status === "lido" ? [{ id: "4mais", nome: "Nota 4 ou mais" }] : []),
               ...(todos.some((l) => l.amei) ? [{ id: "amei", nome: "Amei" }] : []),
