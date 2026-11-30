@@ -25,6 +25,7 @@ export type LivroDescoberto = {
   ano?: number;
   paginas?: number;
   genero?: string;
+  categorias?: string[];
   sinopse?: string;
   capa?: string;
   capaGrande?: string;
@@ -36,7 +37,7 @@ export type LivroDescoberto = {
 export type ItemDescoberto = { livro: LivroDescoberto; porque?: string; caracteristicas: string[]; fontes: Fonte[]; pesquisaExterna: boolean };
 export type RespostaDescobrir = { versao: string; resultados: ItemDescoberto[]; pesquisaExterna: boolean; avisos: string[]; medidas: Medidas; diagnostico?: Diagnostico | null };
 /** versão do motor: muda a chave do cache e descarta resultados de regras antigas */
-export const VERSAO_DESCOBERTA = "v8";
+export const VERSAO_DESCOBERTA = "v9";
 type Medidas = { candidatos: number; semEdicaoPt: number; naoLiterarios: number; duplicados: number; comFontes: number; semEvidencia: number; metadadosFracos: number; ms: number };
 
 export const SEMANA = 7 * 864e5;
@@ -140,6 +141,7 @@ function paraLivro(v: VolumeGB): LivroDescoberto | null {
     ano: Number.isFinite(ano) && ano > 0 ? ano : undefined,
     paginas: i.pageCount || undefined,
     genero: i.categories?.[0]?.toLowerCase(),
+    categorias: i.categories,
     sinopse: limpo(i.description),
     capa,
     capaGrande: capa?.replace("zoom=1", "zoom=2"),
