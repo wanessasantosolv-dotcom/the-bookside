@@ -62,15 +62,18 @@ const PELOS_ASSUNTOS: [RegExp, string][] = [
   [/\b(?:fantasy|fantasia|dragons|fairies|faerie)\b/, "fantasia"],
   [/horror|terror|ghost stories|haunted/, "terror"],
   [/thriller|suspense|psychological fiction/, "suspense"],
-  [/mystery|detective|crime|murder|policial/, "policial"],
+  [/\b(?:true crime|crimes reais)\b/, "crimes reais"],
+  [/\b(?:mystery|detective|crime fiction|policial)\b/, "policial"],
   [/historical fiction|romance historico|world war/, "romance histórico"],
-  [/\bromance\b|love stories|romantic fiction/, "romance"],
+  [/^romance(?: contemporaneo| de epoca)?$|love stories|romantic fiction|romance novels|historias de amor/, "romance"],
   [/poetry|poesia|poems/, "poesia"],
-  [/biograph|memoir|autobiograph/, "biografia"],
+  [/\b(?:memoirs?|memorias)\b/, "memórias"],
+  [/biograph|autobiograph/, "biografia"],
   [/humor|comedy|humorous/, "humor"],
   [/family saga|family life|saga familiar|drama familiar/, "drama familiar"],
   [/coming of age|bildungsroman/, "formação"],
-  [/short stories|contos/, "contos"],
+  [/short stories|\bcontos\b/, "contos"],
+  [/\bcronicas?\b/, "crônica"],
   [/\bwar\b|\bwars\b|guerra|military/, "ficção de guerra"],
   [/self-help|autoajuda|personal growth/, "autoajuda"],
   [/essays|ensaios/, "ensaios"],
@@ -150,7 +153,7 @@ function generoDeCatalogo(g?: string) {
 }
 
 type DoCatalogo = { genero?: string; tags: string[]; expiraEm: number };
-const CACHE = "bookside-classificacao-v1";
+const CACHE = "bookside-classificacao-v2";
 function lerCache(): Record<string, DoCatalogo> {
   try {
     return JSON.parse(localStorage.getItem(CACHE) ?? "{}");
@@ -199,10 +202,11 @@ async function buscarClassificacao(livro: LivroSalvo): Promise<DoCatalogo> {
   const busca = (async () => {
     const google = await categoriasNoGoogle(livro).catch(() => null);
     const assuntos = google?.flatMap((categoria) => categoria.split(/\s*\/\s*/)) ?? [];
-    const doGoogle = generoDosAssuntos(assuntos.filter((assunto) => !generoGenerico(assunto)));
+    const romanceExplicito = google?.some((categoria) => /^(?:fiction|young adult fiction|juvenile fiction)\s*\/\s*romance(?:\s*\/|$)/.test(sem(categoria)));
+    const doGoogle = generoDosAssuntos(assuntos.filter((assunto) => !generoGenerico(assunto) || (romanceExplicito && sem(assunto) === "romance")));
     const open = doGoogle ? [] : await assuntosNaOpenLibrary(livro).catch(() => null);
     const todos = [...assuntos, ...(open ?? [])];
-    const genero = doGoogle ?? generoDosAssuntos(open ?? []);
+    const genero = doGoogle ?? generoDosAssuntos((open ?? []).filter((assunto) => sem(assunto) !== "romance"));
     const tags = FACETAS.filter(([regra]) => todos.some((termo) => regra.test(sem(termo)))).map(([, tag]) => tag);
     // Quando uma fonte falha, permitir nova tentativa mais cedo.
     const dias = google && open ? (genero ? 90 : 7) : 1 / 24;
