@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { PainelContextual } from "@/components/PainelContextual";
 import { MenuConta } from "@/components/MenuConta";
 import { CapaAuto } from "@/components/CapaAuto";
-import { QuadroMeta } from "./QuadroMeta";
+import { QuadroMeta, LombadasDaMeta } from "./QuadroMeta";
 import { CapaLivro } from "@/components/CapaLivro";
 import { Selo } from "@/components/desafios/Selo";
 import { VersoCarta } from "@/components/entrelinhas/Carta";
@@ -14,7 +14,7 @@ import { ComConta } from "@/components/social/Estados";
 import { Avatar } from "@/components/social/Pessoas";
 import { FeedCompleto } from "@/components/feed/FeedCompleto";
 import { Publicar } from "@/components/feed/Publicar";
-import { lembrarLivros, chaveTitulo } from "@/lib/catalogo";
+import { lembrarLivros } from "@/lib/catalogo";
 import { andamento, membrosDe, progressoDe as progressoClube, fichasDe, andamentoDasMembros } from "@/lib/clubes";
 import { corDoLivro } from "@/lib/cores";
 import { diasRestantes, meusDesafios, modelos, unidade } from "@/lib/desafios";
@@ -22,7 +22,7 @@ import { useEntrelinhas } from "@/lib/entrelinhas-store";
 import { minhasLeiturasJuntas } from "@/lib/lerjunto";
 import { concluidasNoAno } from "@/lib/leituras";
 import { usePerfil, type LivroSalvo } from "@/lib/perfil-store";
-import { feedDeAmigas, lendoEntreAmigas, estantesDasAmigas, nomeDe, pessoasPorId, quandoFoi, useConsulta, useMeuId, verbo } from "@/lib/social";
+import { feedDeAmigas, lendoEntreAmigas, nomeDe, pessoasPorId, quandoFoi, useConsulta, useMeuId, verbo } from "@/lib/social";
 import estilos from "./EditorialContemporaneo.module.css";
 import type { DirecaoInicio } from "./DirecaoInicio";
 import { progressoDe, EntrePalavras } from "./Edicao";
@@ -593,7 +593,7 @@ function FeedInicial() {
 function useInicioDesktop() {
   const [desktop,setDesktop] = useState(false);
   useEffect(() => {
-    const media = window.matchMedia("(min-width: 1280px)");
+    const media = window.matchMedia("(min-width: 1024px)");
     const atualizar = () => setDesktop(media.matches);
     atualizar();
     media.addEventListener("change",atualizar);
@@ -619,47 +619,28 @@ function AmigosLendoInicio({ abrirFeed }: { abrirFeed: () => void }) {
   </section>;
 }
 
-function JornadaInicioDesktop() {
+function MetaInicioDesktop() {
   const livros = usePerfil(s=>s.livros);
-  const lidos = concluidasNoAno(livros,new Date().getFullYear());
-  const notas = lidos.filter(l=>typeof l.nota==="number");
-  const media = notas.length ? (notas.reduce((s,l)=>s+(l.nota??0),0)/notas.length).toLocaleString("pt-BR",{maximumFractionDigits:1,minimumFractionDigits:1}) : "—";
-  return <section className={estilos.jornadaInicioCard}><TituloSecao>Minha jornada</TituloSecao><dl><div><dd>{lidos.length}</dd><dt>Livros no ano</dt></div><div><dd>{media}</dd><dt>Média de avaliações</dt></div></dl><Link href="/perfil?aba=jornada" className="text-xs font-semibold text-bordo">Ver jornada ↗</Link></section>;
+  const meta = usePerfil(s=>s.meta);
+  const ano = new Date().getFullYear();
+  const lidos = concluidasNoAno(livros,ano);
+  const faltam = meta ? Math.max(0,meta-lidos.length) : 0;
+  return <section className={estilos.metaEditorialDesktop}>
+    <h2>Minha jornada</h2>
+    <Link href={meta?"/perfil?aba=jornada":"/perfil/editar"} className={estilos.metaEditorialLink}>
+      <strong>{lidos.length}{meta? <span>/{meta}</span>:null}</strong>
+      <p>{meta?"Livros da meta anual":"Livros lidos no ano"}</p>
+      <LombadasDaMeta lidos={lidos} meta={meta} vitrine />
+      <p>{meta?(faltam? `Faltam ${faltam} ${faltam===1?"livro":"livros"}`:"Meta alcançada"):"Definir meta de leitura"} <span aria-hidden>↗</span></p>
+    </Link>
+  </section>;
 }
 
 function RevistaInicioDesktop() {
-  const livros = usePerfil(s=>s.livros);
   const hoje = new Date();
   const fim = new Date(hoje.getFullYear(),hoje.getMonth()+1,0).getDate();
   if(hoje.getDate()>5 && hoje.getDate()<fim-1) return null;
-  const mes = new Date(hoje.getFullYear(),hoje.getMonth()-(hoje.getDate()<=5?1:0),1);
-  const prefixo = `${mes.getFullYear()}-${String(mes.getMonth()+1).padStart(2,"0")}`;
-  const lidos = concluidasNoAno(livros,mes.getFullYear()).filter(l=>!l.lidoSoAno && l.lidoEm?.startsWith(prefixo));
-  return <Link href="/perfil?aba=jornada" className={estilos.revistaInicioCard+" block"}><span className="text-xs font-semibold">Seu mês em revista ↗</span><strong className="capitalize">{mes.toLocaleDateString("pt-BR",{month:"long"})}</strong><div className="flex gap-2">{lidos.slice(0,4).map((l,i)=><CapaLivro key={l.id+i} titulo={l.titulo} capa={l.capa} cor={corDoLivro(l.id)} className="w-[19%] [&>span:last-child]:hidden"/>)}</div><p className="mt-2 text-xs">{lidos.length} {lidos.length===1?"livro concluído":"livros concluídos"} no mês</p></Link>;
-}
-
-function PopularInicioDesktop({ descobrir }: { descobrir: () => void }) {
-  const eu = useMeuId();
-  const consulta = useConsulta(async () => {
-    const estantes = await estantesDasAmigas();
-    const conta = new Map<string,{livro:LivroSalvo,n:number}>();
-    for(const {livros} of estantes) {
-      const vistos = new Set<string>();
-      for(const livro of livros) {
-        if(livro.status!=="lendo" && livro.status!=="lido") continue;
-        const k = chaveTitulo(livro.titulo);
-        if(vistos.has(k)) continue;
-        vistos.add(k);
-        const item=conta.get(k);
-        conta.set(k,{livro:item?.livro??livro,n:(item?.n??0)+1});
-      }
-    }
-    const lista=[...conta.values()].filter(x=>x.n>=2).sort((a,b)=>b.n-a.n).slice(0,4);
-    lembrarLivros(lista.map(x=>x.livro));
-    return lista;
-  },[eu]);
-  if(!consulta.dados?.length) return null;
-  return <section className={estilos.popularInicioCard}><TituloSecao>Em alta entre amigos</TituloSecao><ul>{consulta.dados.map(({livro,n})=><li key={livro.id}><Link href={`/livro/${livro.id}`}><CapaLivro titulo={livro.titulo} capa={livro.capa} cor={corDoLivro(livro.id)} className="w-full [&>span:last-child]:hidden"/><p className="mt-1 truncate text-xs">{livro.titulo}</p><small className="text-cinza">{n} leitores</small></Link></li>)}</ul><button type="button" onClick={descobrir} className="mt-3 text-xs font-semibold text-bordo">Descobrir livros ↗</button></section>;
+  return <Link href="/perfil?aba=jornada" className={estilos.revistaEditorialDesktop}><Icone d="M12 7Q7 3 3 5v14q4-2 9 2 5-4 9-2V5q-4-2-9 2v14"/><span>Seu mês em revista</span><span aria-hidden>↗</span></Link>;
 }
 
 export function InicioColecao({ direcao = "atual" }: { direcao?: DirecaoInicio }) {
@@ -684,16 +665,13 @@ export function InicioColecao({ direcao = "atual" }: { direcao?: DirecaoInicio }
             <div className={estilos.vivoRotulo}><span>Minha leitura atual</span><Link href="/estantes">Ver estantes ↗</Link></div>
             <LeituraAtual novo />
           </div>
-          <div className={estilos.clubesDiarios}><ComConta><Clubes novo somenteLeitura /></ComConta></div>
           <ListaDesejos />
+          <div className={estilos.clubesDiarios}><ComConta><Clubes novo somenteLeitura /></ComConta></div>
+          {desktop ? <div className={estilos.amigosEditorialDesktop}><ComConta><AmigosLendoInicio abrirFeed={()=>setAbaInicio("feed")} /></ComConta></div> : null}
           </div>
           <div className={estilos.colunaInicioAcompanha}>
-          <div className={estilos.metaInicio}><MetaLombadas vitrine /></div>
+          <div className={estilos.metaInicio}>{desktop ? <MetaInicioDesktop /> : <MetaLombadas vitrine />}</div>
           <div className={estilos.calendarioInicio}><CalendarioDeLeitura livros={livros} compacto /></div>
-          {desktop ? <div className={estilos.extraInicioDesktop}><RevistaInicioDesktop /></div> : null}
-          </div>
-          <div className={estilos.colunaInicioSocial}>
-          {desktop ? <div className={estilos.extraInicioDesktop}><ComConta><AmigosLendoInicio abrirFeed={()=>setAbaInicio("feed")} /></ComConta></div> : null}
           <nav className={estilos.atalhosDiarios} aria-label="Atalhos de leitura">
             <Link href="/desafios" className={estilos.atalhoDesafios}>
               <span className={estilos.arteAtalho} aria-hidden>
@@ -716,7 +694,7 @@ export function InicioColecao({ direcao = "atual" }: { direcao?: DirecaoInicio }
               <strong>Nas entrelinhas</strong><span>Fazer teste <span aria-hidden>↗</span></span>
             </Link> : null}
           </nav>
-          {desktop ? <><div className={estilos.extraInicioDesktop}><JornadaInicioDesktop /></div><div className={estilos.extraInicioDesktop}><ComConta><PopularInicioDesktop descobrir={()=>setAbaInicio("descobrir")} /></ComConta></div></> : null}
+          {desktop ? <RevistaInicioDesktop /> : null}
           </div>
         </div> : abaInicio === "feed" ? <div className={estilos.painelFeed}><ComConta><FeedInicial /></ComConta></div> : <Suspense fallback={<p role="status">Carregando recomendações</p>}><ConteudoDescobrir integrado /></Suspense>}
       </div>
