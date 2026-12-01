@@ -176,6 +176,20 @@ async function edicaoPt(titulo: string, autor: string, original: string | undefi
   return { livro: null, motivo: viuNaoLiterario ? "nao-literario" : "sem-pt" };
 }
 
+/** Resolve somente obras da curadoria fixa, sem chamar o motor de IA. */
+export async function resolverPrateleira(obras: readonly { titulo: string; autor: string }[], sinal: AbortSignal) {
+  const capas: LivroDescoberto[] = [];
+  for (let indice = 0; indice < obras.length && !sinal.aborted; indice += 3) {
+    const lote = await Promise.all(obras.slice(indice, indice + 3).map(({ titulo, autor }) =>
+      edicaoPt(titulo, autor, undefined, sinal).then(({ livro }) => livro).catch(() => null)
+    ));
+    for (const livro of lote) {
+      if (livro?.capa && !capas.some((outro) => outro.id === livro.id)) capas.push(livro);
+    }
+  }
+  return capas;
+}
+
 /* ───────── pesquisa contextual (Gemini + busca do Google) ───────── */
 
 /*

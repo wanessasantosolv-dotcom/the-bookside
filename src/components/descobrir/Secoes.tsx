@@ -24,7 +24,7 @@ function useNaEstante() {
 }
 
 /** uma fileira horizontal de capas, com título e autor curtos */
-function Fileira({ itens }: { itens: Item[] }) {
+export function Fileira({ itens }: { itens: Item[] }) {
   return (
     <ul className="-mx-6 flex snap-x gap-3.5 overflow-x-auto px-6 pb-2 [scrollbar-width:none] lg:mx-0 lg:px-0">
       {itens.map((l) => (
