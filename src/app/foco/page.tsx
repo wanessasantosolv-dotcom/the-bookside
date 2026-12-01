@@ -83,7 +83,6 @@ function useRuido(ligado: boolean) {
 /** Os seis quadros são da ilustração original aprovada; nenhum desenho é recriado em SVG. */
 function MascoteFoco({ lendo, concluido, pausado }: { lendo: boolean; concluido: boolean; pausado: boolean }) {
   const [quadro,setQuadro] = useState(0);
-  const [luz,setLuz] = useState(true);
   const [toque,setToque] = useState(0);
   useEffect(() => {
     const reduzido = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -105,12 +104,11 @@ function MascoteFoco({ lendo, concluido, pausado }: { lendo: boolean; concluido:
     return () => { tempos.forEach(clearTimeout); if (intervalo) clearInterval(intervalo); };
   }, [lendo,concluido,pausado,toque]);
   return (
-    <div className="relative mt-6 overflow-hidden rounded-xl border border-linha" style={{background:luz?"#faf5ee":"#2b2830"}}>
-      <button type="button" aria-label="Interagir com o mascote" onClick={()=>setToque(t=>t+1)} className="mx-auto block w-[min(100%,160px)] cursor-pointer rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-bordo">
-        <span role="img" aria-label="Mascote Bookside, gato bordô com livro verde" className="block aspect-square w-full" style={{backgroundImage:"url('/brand/foco-mascote-web.webp')",backgroundSize:"300% 200%",backgroundPosition:`${(quadro%3)*50}% ${Math.floor(quadro/3)*100}%`,backgroundRepeat:"no-repeat",filter:luz?"none":"brightness(.72) saturate(.9)",borderRadius:"12px"}}/>
+    <div className="relative mt-6 overflow-hidden rounded-xl border border-linha" style={{background:"#faf5ee"}}>
+      <button type="button" aria-label="Interagir com o mascote" onClick={()=>setToque(t=>t+1)} className="mx-auto block w-[min(100%,144px)] cursor-pointer rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-bordo">
+        <span role="img" aria-label="Mascote Bookside, gato bordô com livro verde" className="block aspect-square w-full" style={{backgroundImage:"url('/brand/foco-mascote-web.webp')",backgroundSize:"300% 200%",backgroundPosition:`${(quadro%3)*50}% ${Math.floor(quadro/3)*100}%`,backgroundRepeat:"no-repeat",borderRadius:"12px"}}/>
       </button>
-      <button type="button" aria-label={luz?"Apagar luz":"Acender luz"} aria-pressed={luz} onClick={()=>setLuz(v=>!v)} className="absolute right-3 top-3 rounded-full border px-3 py-1.5 text-xs font-medium" style={{color:luz?"#75132c":"#f4efe6",borderColor:luz?"#cfc8bd":"#736b76"}}>{luz?"☼ Luz":"☾ Luz"}</button>
-      <p className="pb-3 text-center text-xs" style={{color:luz?"#64665f":"#f4efe6"}}>{concluido?"Meta alcançada":lendo?"Lendo com você":pausado?"Pausa na leitura":"Toque no gato"}</p>
+      <p className="pb-3 text-center text-xs" style={{color:"#64665f"}}>{concluido?"Meta alcançada":lendo?"Lendo com você":pausado?"Pausa na leitura":"Toque no gato"}</p>
     </div>
   );
 }
