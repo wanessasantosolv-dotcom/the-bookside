@@ -12,6 +12,8 @@ import { VersoCarta } from "@/components/entrelinhas/Carta";
 import { SeloNovidades } from "@/components/social/AvisoNovidades";
 import { ComConta } from "@/components/social/Estados";
 import { Avatar } from "@/components/social/Pessoas";
+import { FeedCompleto } from "@/components/feed/FeedCompleto";
+import { Publicar } from "@/components/feed/Publicar";
 import { lembrarLivros } from "@/lib/catalogo";
 import { andamento } from "@/lib/clubes";
 import { corDoLivro } from "@/lib/cores";
@@ -118,7 +120,7 @@ function Progresso({ l, contextual }: { l: LivroSalvo; contextual: boolean }) {
         setPagina(l.paginaAtual ?? 0);
         setTotal(l.paginas ?? 0);
         setAberto(true);
-      }}>Atualizar progresso</button>
+      }}>Atualizar leitura ↗</button>
       <button ref={opcoes} type="button" aria-label={`Concluir leitura de ${l.titulo}`} onClick={() => {
         setPagina(l.paginaAtual ?? 0);
         setTotal(l.paginas ?? 0);
@@ -186,6 +188,10 @@ function Progresso({ l, contextual }: { l: LivroSalvo; contextual: boolean }) {
 
 function CartaoLeitura({ l, junto, novo }: { l: LivroSalvo; junto: { id: string; nomes: string } | null; novo: boolean }) {
   const p = pct(l);
+  const editarLivro = usePerfil((s) => s.editarLivro);
+  const [editar, setEditar] = useState(false);
+  const [titulo, setTitulo] = useState(l.titulo);
+  const [autor, setAutor] = useState(l.autor ?? "");
   const faltam = l.paginas && l.paginaAtual ? Math.max(0, l.paginas - l.paginaAtual) : null;
   return (
     <div className={novo ? estilos.cartaoLeitura : "flex h-full gap-4 rounded-md bg-creme-quente border border-linha p-4 text-ameixa sm:gap-5 sm:p-5"}>
@@ -197,10 +203,11 @@ function CartaoLeitura({ l, junto, novo }: { l: LivroSalvo; junto: { id: string;
         {!novo ? <span aria-hidden className="absolute -top-1 right-3 h-8 w-[10px] bg-bordo" style={{ clipPath: "polygon(0 0,100% 0,100% 100%,50% 80%,0 100%)" }} /> : null}
       </Link>
       <div className="flex min-w-0 flex-1 flex-col">
-        <p className="text-[12px] text-descoberta-tinta">Lendo agora{p !== null ? ` · ${p}%` : ""}</p>
+        <p className="text-[12px] text-descoberta-tinta">Lendo agora{!novo && p !== null ? ` · ${p}%` : ""}</p>
         <Link href={`/livro/${l.id}`} className="mt-0.5 line-clamp-2 font-revista text-[20px] leading-[1.15] hover:text-bordo sm:text-[22px]">
           {l.titulo}
         </Link>
+        {novo ? <button type="button" className={estilos.editarLeitura} onClick={() => { setTitulo(l.titulo); setAutor(l.autor ?? ""); setEditar(true); }} aria-label="Editar informações do livro" title="Editar informações"><Icone d="M12 20h9M16 4l4 4-11 11-5 1 1-5z" tamanho={15}/></button> : null}
         <p className="truncate text-[13px] text-cinza">{l.autor}</p>
         {junto ? (
           <Link href={`/co-read/${junto.id}`} className="mt-1 truncate text-[12px] font-semibold text-descoberta-tinta hover:underline">
@@ -211,10 +218,8 @@ function CartaoLeitura({ l, junto, novo }: { l: LivroSalvo; junto: { id: string;
           {p !== null ? (
             <>
               <p className="flex justify-between text-[12px] text-tinta-suave tabular-nums">
-                <span>
-                  Página {l.paginaAtual} de {l.paginas}
-                </span>
-                {faltam ? <span>Faltam {faltam}</span> : null}
+                <span>{l.paginaAtual} de {l.paginas} páginas</span>
+                {novo ? <span>{p}%</span> : faltam ? <span>Faltam {faltam}</span> : null}
               </p>
               <span className="mt-1.5 mb-3 block h-[5px] rounded-sm bg-linha" role="progressbar" aria-valuenow={p} aria-valuemin={0} aria-valuemax={100} aria-label="Progresso da leitura">
                 <span className="block h-full rounded-full bg-descoberta" style={{ width: `${Math.max(3, p)}%` }} />
@@ -226,6 +231,7 @@ function CartaoLeitura({ l, junto, novo }: { l: LivroSalvo; junto: { id: string;
           <Progresso l={l} contextual={novo} />
         </div>
       </div>
+      {editar ? <PainelContextual titulo="Editar informações do livro" aoFechar={() => setEditar(false)}><div className="grid gap-3"><label className="grid gap-1 text-sm">Título<input className="rounded-md border border-linha bg-creme p-3 text-sm" value={titulo} onChange={(e) => setTitulo(e.target.value)} maxLength={300}/></label><label className="grid gap-1 text-sm">Autor<input className="rounded-md border border-linha bg-creme p-3 text-sm" value={autor} onChange={(e) => setAutor(e.target.value)} maxLength={200}/></label><p className="text-xs text-cinza">As alterações ficam na sua estante pessoal.</p></div><footer><button type="button" onClick={() => setEditar(false)}>Cancelar</button><button type="button" disabled={!titulo.trim()} onClick={() => { editarLivro(l, { titulo: titulo.trim(), autor: autor.trim() }); setEditar(false); }}>Salvar</button></footer></PainelContextual> : null}
     </div>
   );
 }
@@ -532,6 +538,15 @@ function Amigos({ vitrine = false }: { vitrine?: boolean }) {
   );
 }
 
+function FeedInicial() {
+  const [versao, setVersao] = useState(0);
+  return <section aria-label="Atividades da comunidade" className={estilos.feedRede}>
+    <div className="flex items-center justify-between gap-2"><h2 className="text-[15px] font-semibold">Atividades</h2><Link href="/atividade" className="text-xs text-bordo">Ver todas ↗</Link></div>
+    <Publicar onPublicado={() => setVersao((v) => v + 1)} />
+    <FeedCompleto versao={versao} compacto />
+  </section>;
+}
+
 // ───────── composição ─────────
 
 export function InicioColecao({ direcao = "atual" }: { direcao?: DirecaoInicio }) {
@@ -547,7 +562,7 @@ export function InicioColecao({ direcao = "atual" }: { direcao?: DirecaoInicio }
             <div className={estilos.vivoRotulo}><span>Minha leitura atual</span><Link href="/estantes">Ver estantes ↗</Link></div>
             <LeituraAtual novo />
           </div>
-          <div className={estilos.feedDiario}><ComConta><Amigos vitrine /></ComConta></div>
+          <div className={estilos.feedDiario}><ComConta><FeedInicial /></ComConta></div>
           </div>
           <div className={estilos.diarioLateral}>
           <div className={estilos.atalhosGrupo}><h2 className={estilos.diarioTitulo}>Minha leitura</h2>
