@@ -3,7 +3,7 @@
 import { DesafiosNaJornada, PalavrasGuardadas } from "@/components/inicio/Edicao";
 import Link from "next/link";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { LombadasDaMeta } from "@/components/inicio/QuadroMeta";
+import { QuadroMeta } from "@/components/inicio/QuadroMeta";
 import { CalendarioDeLeitura } from "@/components/perfil/CalendarioDeLeitura";
 import { leiturasConcluidas } from "@/lib/leituras";
 import { CapaLivro } from "@/components/CapaLivro";
@@ -164,16 +164,15 @@ function AnoEmNumeros({ n, atual, dias, alheia }: { n: Numeros; atual: boolean; 
             </li>)}
           </ol>
         </details>}
-        {meta || (atual && !alheia) ? (
-          <div className="mt-4 border-t border-descoberta/40 pt-3">
-            <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-sm text-descoberta-tinta">
-              {meta ? <span>Meta de {n.ano} · {n.total} de {meta} leituras · {n.faltam ? `faltam ${n.faltam}` : "meta alcançada"}</span> : null}
-              {atual && !alheia ? <Link href="/perfil/editar" className="font-semibold text-bordo underline">{meta ? "Editar meta" : "Definir meta"}</Link> : null}
-            </div>
-            {meta ? <LombadasDaMeta lidos={lidosPorData} meta={meta} /> : null}
-          </div>
-        ) : null}
       </div>
+      {meta || (atual && !alheia) ? (
+        <section className="min-w-0 rounded-xl border border-linha bg-creme-quente p-3 sm:p-4">
+          <div className="mx-auto max-w-[440px]">
+            <QuadroMeta ano={n.ano} lidos={lidosPorData} meta={meta} vitrine />
+          </div>
+          {atual && !alheia ? <Link href="/perfil/editar" className="mt-2 block text-right text-xs font-semibold text-bordo underline">{meta ? "Editar meta" : "Definir meta"}</Link> : null}
+        </section>
+      ) : null}
         <div className="min-w-0 rounded-[22px] bg-citacao-suave p-3 text-citacao-tinta sm:p-4">
           <p className="text-sm">Mês mais forte</p>
           <p className="break-words font-revista text-[24px] leading-tight">{n.maisForte ? maiuscula(n.maisForte.mes) : "—"}</p>
