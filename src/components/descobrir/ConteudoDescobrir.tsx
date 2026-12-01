@@ -17,7 +17,7 @@ import {
   PerguntaTermino,
   type Termino,
 } from "@/components/PerguntaTermino";
-import { chaveTitulo } from "@/lib/catalogo";
+import { chaveTitulo, livrosDoGoogle } from "@/lib/catalogo";
 
 import { estrelas } from "@/lib/estantes";
 import {
@@ -145,6 +145,35 @@ function useAmigasQueLeram() {
     };
   }, []);
   return mapa;
+}
+
+function SinopseIndicacao({ livro }: { livro: Indicacao }) {
+  const [expandida, setExpandida] = useState(false);
+  const [extra, setExtra] = useState<string | null>(null);
+  const original = livro.sinopse?.trim();
+  useEffect(() => {
+    if (original) return;
+    let ativo = true;
+    const titulo = livro.titulo.replace(/"/g, "");
+    const autor = livro.autor.split(" ").pop()?.replace(/"/g, "") ?? "";
+    livrosDoGoogle(`intitle:"${titulo}" inauthor:"${autor}"`, "pt")
+      .then((lista) => {
+        const encontrado = lista.find((l) => chaveTitulo(l.titulo) === chaveTitulo(livro.titulo) && l.sinopse?.trim() && l.idioma === "pt");
+        if (ativo) setExtra(encontrado?.sinopse?.trim() || "");
+      })
+      .catch(() => { if (ativo) setExtra(""); });
+    return () => { ativo = false; };
+  }, [original, livro.titulo, livro.autor]);
+  const sinopse = (original || extra || "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+  return (
+    <div className="mt-3 border-t border-descoberta/30 pt-3">
+      <h3 className="mb-1 text-xs font-semibold">Sinopse</h3>
+      {sinopse ? <>
+        <p className={`text-[13px] leading-relaxed ${expandida ? "" : "line-clamp-4 lg:line-clamp-5"}`}>{sinopse}</p>
+        {sinopse.length > 180 ? <button type="button" aria-expanded={expandida} onClick={() => setExpandida((v) => !v)} className="mt-1 min-h-9 text-xs font-semibold text-bordo hover:underline">{expandida ? "Ler menos" : "Ler mais"}</button> : null}
+      </> : <p role="status" className="text-xs text-tinta-suave">{extra === null ? "Buscando sinopse…" : "Sinopse indisponível no catálogo."}</p>}
+    </div>
+  );
 }
 
 function UmaPorVez() {
@@ -284,6 +313,7 @@ function UmaPorVez() {
               <CapaAuto livro={livro} cor={livro.cor} className="w-full max-w-[116px] shadow-sm [&>span:last-child]:hidden" />
             </Link>
           </div>
+          <SinopseIndicacao key={livro.id} livro={livro} />
           <div className="mt-3 flex min-w-0 items-center gap-2">
             <button type="button" onClick={() => responder("quero")} className="min-h-10 flex-1 rounded-full bg-bordo px-3 text-sm font-semibold text-creme">+ Quero ler</button>
             <button type="button" aria-label="Dispensar recomendação" className={botao} onClick={() => responder(null)}>{icone("M6 6l12 12M18 6L6 18")}</button>
