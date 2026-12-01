@@ -508,3 +508,10 @@
  .inicioDiario .atalhosDiarios { order:3; }
  .inicioDiario .calendarioInicio { order:4; }
 }
+
+/* Ações de leitura e arte do teste */
+.cascaVivo .vivoHero .acoes { flex-wrap:wrap; gap:8px 12px; }
+.cascaVivo .vivoHero .acoes .iniciarFoco { display:inline-flex; align-items:center; justify-content:center; flex-basis:100%; min-height:36px; border-radius:7px; background:var(--color-bordo); color:var(--color-creme); font-size:13px; font-weight:600; }
+.cascaVivo .vivoHero .acoes button { background:transparent; color:var(--color-bordo); }
+.atalhosDiarios .cartasAtalho { transform:scale(.65); transform-origin:center; }
+.atalhosDiarios .arteAtalho { overflow:hidden; }
