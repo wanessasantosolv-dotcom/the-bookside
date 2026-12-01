@@ -22,7 +22,7 @@ const base = `http://127.0.0.1:${process.env.BOOKSIDE_TEST_PORT ?? 4397}`;
     await page.getByPlaceholder("seu@email.com").fill("teste@example.invalid");
     await page.getByPlaceholder("mínimo 8 caracteres").fill("senha-ficticia");
     await page.getByPlaceholder("repita a senha").fill("senha-ficticia");
-    await page.getByRole("checkbox", { name: /li e aceito/ }).check();
+    await page.getByRole("checkbox", { name: /li e aceito/ }).press("Space");
     await page.getByRole("button", { name: "criar conta", exact: true }).click();
     await page.waitForURL("**/criar-perfil/nome");
     await page.getByPlaceholder("como você quer ser chamada").fill("Leitora de Teste");

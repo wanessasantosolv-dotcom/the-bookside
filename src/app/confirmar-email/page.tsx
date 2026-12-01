@@ -101,7 +101,7 @@ export default function ConfirmarEmailPage() {
       </p>
       <Botao
         className="mt-3"
-        disabled={!completo}
+        disabled={!completo || !email}
         onClick={async () => {
           if (supabase && email) {
             const { data, error } = await supabase.auth.verifyOtp({ email, token: codigo.join(""), type: "email" });

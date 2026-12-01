@@ -55,6 +55,7 @@ export function Passo({
         eyebrow={eyebrow}
         frase={frase ?? (typeof titulo === "string" ? titulo : eyebrow)}
         passo={passo}
+        totalPassos={totalPassos}
       />
       <Tela
         style={estilo}

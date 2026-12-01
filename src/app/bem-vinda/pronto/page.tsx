@@ -4,10 +4,10 @@ import { useRouter } from "next/navigation";
 import { useHidratado } from "@/components/PerfilHidratacao";
 import { Voltar } from "@/components/Voltar";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { PainelLateral, telaAoLado } from "@/components/ui/PainelLateral";
 import { Tela } from "@/components/ui/Tela";
-import { Botao, BotaoLink } from "@/components/ui/Botao";
+import { BotaoLink } from "@/components/ui/Botao";
 import { temas } from "@/lib/dados";
 import { temaApp } from "@/lib/temas";
 import { arquetipos, type ArquetipoId } from "@/lib/teste";
@@ -18,7 +18,6 @@ export default function ProntoPage() {
     usePerfil();
   const hidratado = useHidratado();
   const router = useRouter();
-  const [aberto, setAberto] = useState(true);
   const selo = bookside
     ? arquetipos[bookside.principal as ArquetipoId]?.nome.replace(/^a /, "")
     : (temaApp(tema)?.nome ?? temas.find((t) => t.id === tema)?.nome);
@@ -43,11 +42,11 @@ export default function ProntoPage() {
         className={`papel-pontilhado items-center px-6 pb-[max(24px,env(safe-area-inset-bottom))] ${telaAoLado}`}
       >
         <div
-          data-aberto={aberto}
+          data-aberto="true"
           className="relative flex w-full flex-1 flex-col items-center lg:max-w-[460px] lg:flex-none"
         >
           <Voltar
-            padrao="/bem-vinda/primeiro-livro"
+            padrao="/criar-perfil/gostos"
             rotulo="voltar"
             className="absolute top-2 -left-2 flex min-h-11 items-center px-2 text-[13px] font-semibold text-bordo"
           />
@@ -56,7 +55,7 @@ export default function ProntoPage() {
           </p>
 
           <div
-            className={`mt-2 text-center transition-opacity duration-500 ${aberto ? "opacity-0" : ""}`}
+            className="mt-2 text-center"
           >
             <h1 className="font-display text-[31px] leading-[1.08] font-bold italic text-bordo">
               seu perfil está pronto
@@ -95,7 +94,7 @@ export default function ProntoPage() {
 
           {/* o livro */}
           <div
-            data-aberto={aberto}
+            data-aberto="true"
             className="livro3d relative mt-8 h-[318px] w-[212px]"
           >
             <div className="absolute inset-0 z-[1] flex flex-col items-center justify-center rounded-[4px_10px_10px_4px] bg-creme-quente px-6 text-center shadow-[inset_0_0_0_1px_#DCCDC8,inset_-8px_0_10px_-8px_rgba(43,20,32,.25)]">
@@ -227,27 +226,11 @@ export default function ProntoPage() {
           </dl>
 
           <div className="mt-auto w-full pt-8">
-            {aberto ? (
-              <div className="animate-subir [animation-delay:2.2s]">
-                <BotaoLink href="/inicio">ir para o início</BotaoLink>
-                {!livros.length ? <Link href="/buscar?estante=lendo" className="mt-3 block text-center text-sm font-semibold text-bordo underline">Adicionar meu primeiro livro</Link> : null}
-                <p className="mt-3 text-center">
-                  <Link
-                    href="/perfil"
-                    className="inline-block py-2 text-xs font-semibold text-cinza underline underline-offset-4"
-                  >
-                    ver meu perfil
-                  </Link>
-                </p>
-              </div>
-            ) : (
-              <>
-                <p className="mb-4 text-center font-accent text-[15px] leading-[1.35] italic text-cinza">
-                  toque para abrir o seu livro ✧
-                </p>
-                <Botao onClick={() => setAberto(true)}>abrir o livro</Botao>
-              </>
-            )}
+            <BotaoLink href="/inicio">ir para o início</BotaoLink>
+            {!livros.length ? <Link href="/buscar?estante=lendo" className="mt-3 block text-center text-sm font-semibold text-bordo underline">Adicionar meu primeiro livro</Link> : null}
+            <p className="mt-3 text-center">
+              <Link href="/perfil" className="inline-block py-2 text-xs font-semibold text-cinza underline underline-offset-4">ver meu perfil</Link>
+            </p>
           </div>
         </div>
       </Tela>
