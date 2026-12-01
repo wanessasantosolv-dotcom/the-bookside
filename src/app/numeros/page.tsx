@@ -8,7 +8,7 @@ import { useHidratado } from "@/components/PerfilHidratacao";
 import { MapaPaises } from "@/components/numeros/MapaPaises";
 import { usePerfil, type LivroSalvo } from "@/lib/perfil-store";
 import { leiturasConcluidas } from "@/lib/leituras";
-import { calcularNumeros, mediaTexto, numero, paginasDoLivro, textoDias, mesDoReview, anoDaRetrospectiva, type Numeros } from "@/lib/numeros";
+import { calcularNumeros, numero, paginasDoLivro, textoDias, mesDoReview, anoDaRetrospectiva, type Numeros } from "@/lib/numeros";
 import { bandeira, paisesDasAutoras, type Pais } from "@/lib/nacionalidade";
 import { linkDaAutoria } from "@/lib/autores";
 import { corDoLivro } from "@/lib/cores";
