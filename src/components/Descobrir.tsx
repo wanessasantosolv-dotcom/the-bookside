@@ -18,6 +18,7 @@ import {
   useIndicacoes,
   type Indicacao,
 } from "@/lib/indicacoes";
+import { useSinopseEmPortugues } from "@/lib/sinopse";
 import { usePerfil, type StatusLivro } from "@/lib/perfil-store";
 
 /** "guardei esta pra você": um livro por vez — passar, quero ler ou já li. */
@@ -51,6 +52,8 @@ export function Descobrir({
   const [perguntarTermino, setPerguntarTermino] = useState(false);
   const livro = fila?.[indice];
   const queroLer = livros.filter((l) => l.status === "quero").length;
+
+  const { texto: sinopse } = useSinopseEmPortugues(livro);
 
   function responder(status: StatusLivro | null, termino?: Termino) {
     // "já li" pergunta quando a pessoa terminou
@@ -161,9 +164,9 @@ export function Descobrir({
                 {livro.ano ? ` · ${livro.ano}` : ""}
                 {livro.paginas ? ` · ${livro.paginas} páginas` : ""}
               </p>
-              {livro.sinopse ? (
+              {sinopse ? (
                 <p className="mt-3 line-clamp-6 text-[13px] leading-normal text-cinza lg:mt-5 lg:line-clamp-[10] lg:text-[15px] lg:leading-[1.6]">
-                  {livro.sinopse}
+                  {sinopse}
                 </p>
               ) : null}
             </div>

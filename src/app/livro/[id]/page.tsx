@@ -33,7 +33,8 @@ import {
   ClubesDoLivro,
   useClubesDoLivro,
 } from "@/components/livro/ClubesEAlem";
-import { chaveTitulo, livroLembrado, sinopseDaObra } from "@/lib/catalogo";
+import { chaveTitulo, livroLembrado } from "@/lib/catalogo";
+import { useSinopseEmPortugues } from "@/lib/sinopse";
 import { corDoLivro } from "@/lib/cores";
 import {
   estrelas,
@@ -209,7 +210,7 @@ function usePaisDoAutor(autor: string) {
 function SobreAObra({
   livro,
 }: {
-  livro: { titulo: string; autor: string; sinopse?: string; ano?: number; isbn?: string; idioma?: string; paginas?: number };
+  livro: { titulo: string; autor: string; sinopse?: string; buscandoSinopse?: boolean; ano?: number; isbn?: string; idioma?: string; paginas?: number };
 }) {
   const [aberta, setAberta] = useState(false);
   const [mais, setMais] = useState(false);
@@ -252,7 +253,7 @@ function SobreAObra({
         </>
       ) : (
         <p className="mt-3 font-accent text-sm italic text-cinza">
-          ainda não temos a sinopse deste livro.
+          {livro.buscandoSinopse ? "Buscando sinopse em português…" : "Ainda não encontramos uma sinopse em português."}
         </p>
       )}
       <div className="mt-4">
@@ -305,21 +306,13 @@ export default function LivroPage() {
   const removerLivro = usePerfil((s) => s.removerLivro);
   const favoritos = usePerfil((s) => s.favoritos);
   const router = useRouter();
-  const [sinopseOL, setSinopseOL] = useState<string>();
   const [trocandoCapa, setTrocandoCapa] = useState(false);
   // saindo da página depois de tirar o livro: não mostra "não encontrado" no meio do caminho
   const [saindo, setSaindo] = useState(false);
   const [perguntarTermino, setPerguntarTermino] = useState(false);
 
-  useEffect(() => {
-    const c = new AbortController();
-    sinopseDaObra(id, c.signal)
-      .then(setSinopseOL)
-      .catch(() => {});
-    return () => c.abort();
-  }, [id]);
-
   const encontrado = hidratado ? infoDoLivro(id, livros, livroLembrado(id)) : null;
+  const sinopsePt = useSinopseEmPortugues(encontrado);
   const ref = encontrado
     ? { id: encontrado.id, titulo: encontrado.titulo, autor: encontrado.autor }
     : { id, titulo: "", autor: "" };
@@ -336,7 +329,8 @@ export default function LivroPage() {
     ...encontrado,
     idioma: daBusca.idioma,
     isbn: daBusca.isbn,
-    sinopse: encontrado.sinopse ?? sinopseOL,
+    sinopse: sinopsePt.texto,
+    buscandoSinopse: sinopsePt.buscando,
   };
   const salvo = livros.some((l) => l.id === id);
   const status: StatusLivro | null = salvo ? (livro.status ?? "lendo") : null;
