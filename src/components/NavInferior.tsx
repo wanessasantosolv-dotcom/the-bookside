@@ -71,7 +71,7 @@ export function NavInferior({ ativa }: { ativa: Aba }) {
   return (
     <nav
       aria-label="Principal"
-      className="fixed inset-x-0 bottom-0 z-30 mx-auto flex w-full max-w-[430px] items-center justify-around border-t border-linha bg-creme-quente/95 px-2.5 pt-2 pb-[max(10px,env(safe-area-inset-bottom))] backdrop-blur-md select-none"
+      className="fixed inset-x-0 bottom-0 z-30 mx-auto flex w-full max-w-[430px] items-center justify-around border-t border-linha bg-creme-quente px-2.5 pt-2 pb-[max(10px,env(safe-area-inset-bottom))] select-none"
     >
       {abas.map((a) => {
         const on = a.id === ativa;
@@ -81,8 +81,8 @@ export function NavInferior({ ativa }: { ativa: Aba }) {
             href={a.href}
             data-tour={`aba-${a.id}`}
             aria-current={on ? "page" : undefined}
-            className={`relative flex min-h-11 min-w-[52px] flex-col items-center justify-center gap-[5px] text-[10px] leading-none ${
-              on ? "font-bold text-bordo" : "font-medium text-cinza"
+            className={`relative flex min-h-11 min-w-[52px] flex-col items-center justify-center gap-1 rounded-sm px-1 text-[10px] leading-none capitalize ${
+              on ? "bg-rosa-fundo/50 font-semibold text-bordo" : "font-medium text-cinza"
             }`}
           >
             <svg
@@ -91,7 +91,7 @@ export function NavInferior({ ativa }: { ativa: Aba }) {
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
-              strokeWidth="1.7"
+              strokeWidth={on ? 1.9 : 1.6}
               strokeLinecap="round"
               strokeLinejoin="round"
               aria-hidden
