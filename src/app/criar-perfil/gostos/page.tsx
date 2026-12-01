@@ -5,24 +5,23 @@ import { BotaoLink } from "@/components/ui/Botao";
 import { pilhasDeGostos } from "@/lib/dados";
 import { usePerfil } from "@/lib/perfil-store";
 
-const MINIMO = 3;
-
 export default function GostosPage() {
+  const concluido = usePerfil((s) => s.onboardingConcluido);
   const gostos = usePerfil((s) => s.gostos);
   const alternarGosto = usePerfil((s) => s.alternarGosto);
-  const total = gostos.length;
 
   return (
     <Passo
-      voltar={{ href: "/criar-perfil/estante", rotulo: "estante" }}
-      passo={8}
+      voltar={concluido ? { href: "/perfil/editar", rotulo: "editar perfil" } : { href: "/criar-perfil/nome", rotulo: "nome" }}
+      passo={concluido ? undefined : 2}
+      totalPassos={2}
       eyebrow="o que você lê"
-      frase="escolha pelo menos três gêneros"
+      frase="escolha seus gêneros favoritos"
       titulo="do que você gosta?"
-      descricao="escolha pelo menos três. isso ajuda a sugerir leituras, dá para mudar depois."
+      descricao="escolha o que você gosta de ler para receber sugestões. você pode escolher depois."
       rodape={
-        <BotaoLink href="/bem-vinda/clube" desabilitado={total < MINIMO}>
-          continuar
+        <BotaoLink href={concluido ? "/perfil/editar" : "/bem-vinda/pronto"}>
+          {concluido ? "voltar ao perfil" : gostos.length ? "concluir perfil" : "pular e concluir"}
         </BotaoLink>
       }
     >
@@ -54,7 +53,7 @@ export default function GostosPage() {
       </fieldset>
 
       <p className="mt-6 text-center font-accent text-[15px] leading-[1.3] italic text-cinza" aria-live="polite">
-        {total} {total === 1 ? "escolhido" : "escolhidos"} · mínimo {MINIMO}
+        {gostos.length} {gostos.length === 1 ? "escolhido" : "escolhidos"}
       </p>
     </Passo>
   );

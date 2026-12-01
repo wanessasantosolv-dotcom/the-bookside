@@ -1,6 +1,7 @@
 "use client";
 
 import { useEntrelinhas } from "@/lib/entrelinhas-store";
+import { dadosDoTermino, PerguntaTermino, type Termino } from "@/components/PerguntaTermino";
 import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { CapaAuto } from "@/components/CapaAuto";
@@ -118,13 +119,13 @@ export function registrarProgresso(
   l: LivroSalvo,
   pagina: number,
   total: number,
-  terminou: boolean,
+  termino?: Termino,
 ) {
+  const terminou = !!termino;
   const p = terminou ? total || pagina : pagina;
-  const agora = new Date().toISOString();
   editarLivro(
     { id: l.id, titulo: l.titulo, autor: l.autor, capa: l.capa, genero: l.genero },
-    { status: terminou ? "lido" : "lendo", paginaAtual: p, paginas: total || undefined, ...(terminou ? { lidoEm: agora } : {}) },
+    { status: terminou ? "lido" : "lendo", paginaAtual: p, paginas: total || undefined, ...(termino ? dadosDoTermino(termino) : {}) },
   );
   void sincronizarProgressoNosCoreads({ id: l.id, titulo: l.titulo, paginas: total || undefined }, p, terminou).catch(() => null);
 }
@@ -136,8 +137,10 @@ function RegistrarAqui({ l, proposta }: { l: LivroSalvo; proposta?: boolean }) {
   const [pagina, setPagina] = useState(l.paginaAtual ?? 0);
   const [total, setTotal] = useState(l.paginas ?? 0);
   const [feito, setFeito] = useState(false);
-  function salvar(terminou: boolean) {
-    registrarProgresso(editarLivro, l, pagina, total, terminou);
+  const [concluindo, setConcluindo] = useState(false);
+  function salvar(termino?: Termino) {
+    registrarProgresso(editarLivro, l, pagina, total, termino);
+    setConcluindo(false);
     setAberto(false);
     setFeito(true);
     setTimeout(() => setFeito(false), 2200);
@@ -168,16 +171,18 @@ function RegistrarAqui({ l, proposta }: { l: LivroSalvo; proposta?: boolean }) {
       </label>
       {total ? <input type="range" min={0} max={total} value={pagina} onChange={(e) => setPagina(Number(e.target.value))} aria-label="página atual" className="mt-2 w-full accent-[var(--color-bordo)]" /> : null}
       <div className="mt-2 flex flex-wrap gap-2">
-        <button type="button" onClick={() => salvar(false)} className="h-9 rounded-[6px] bg-bordo px-3 text-[12px] font-semibold text-creme">
+        <button type="button" onClick={() => salvar()} className="h-9 rounded-[6px] bg-bordo px-3 text-[12px] font-semibold text-creme">
           Salvar
         </button>
-        <button type="button" onClick={() => salvar(true)} className="h-9 rounded-[6px] border border-bege px-3 text-[12px] font-semibold text-ameixa">
+        <button type="button" onClick={() => setConcluindo(true)} className="h-9 rounded-[6px] border border-bege px-3 text-[12px] font-semibold text-ameixa">
           Terminei
         </button>
         <button type="button" onClick={() => setAberto(false)} className="h-9 px-2 text-[12px] text-cinza">
           cancelar
         </button>
       </div>
+      {concluindo ? <PerguntaTermino titulo={l.titulo} autor={l.autor} capa={l.capa} anterior={l}
+        onCancelar={() => setConcluindo(false)} onConfirmar={salvar} /> : null}
     </div>
   );
 }

@@ -16,7 +16,7 @@ export default function CriarContaPage() {
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
   const [confirmar, setConfirmar] = useState("");
-  const [aceito, setAceito] = useState(true);
+  const [aceito, setAceito] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
 
   const [enviando, setEnviando] = useState(false);
@@ -109,8 +109,8 @@ export default function CriarContaPage() {
             ✓
           </span>
           <span className="text-[13px] leading-[1.4]">
-            li e aceito os <span className="font-semibold text-bordo">termos de uso</span> e a{" "}
-            <span className="font-semibold text-bordo">política de privacidade</span>
+            li e aceito os <Link href="/termos" target="_blank" className="font-semibold text-bordo underline">termos de uso</Link> e a{" "}
+            <Link href="/privacidade" target="_blank" className="font-semibold text-bordo underline">política de privacidade</Link>
           </span>
         </label>
 
@@ -121,7 +121,7 @@ export default function CriarContaPage() {
           {enviando ? "criando…" : "criar conta"}
         </Botao>
       </form>
-      <LoginSocial texto="criar conta" />
+      <LoginSocial texto="criar conta" permitido={aceito} />
       <p className="mt-4 text-center text-[13px] font-medium">
         já tem conta?{" "}
         <Link href="/entrar" className="inline-block py-2 font-bold text-bordo">

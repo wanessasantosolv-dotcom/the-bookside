@@ -377,7 +377,14 @@ export function DesafiosNaJornada() {
   const livros = usePerfil((s) => s.livros);
   const consulta = useConsulta(() => meusDesafios().catch(() => null), [eu]);
   const dados = consulta.dados;
-  if (!dados) return null;
+  useEffect(() => {
+    if (window.location.hash === "#desafios") document.getElementById("desafios")?.scrollIntoView();
+  }, []);
+  if (!dados) return (
+    <section id="desafios" aria-label="Desafios literários" className="scroll-mt-24">
+      <Link href="/desafios" className="inline-flex min-h-11 items-center font-semibold text-bordo underline">Abrir desafios de leitura</Link>
+    </section>
+  );
   const hoje = new Date().toISOString().slice(0, 10);
   const meu = (d: Desafio) => dados.participantes.find((p) => p.desafio_id === d.id && p.usuario_id === eu);
   const meus = dados.desafios.filter((d) => dados.participo.has(d.id));

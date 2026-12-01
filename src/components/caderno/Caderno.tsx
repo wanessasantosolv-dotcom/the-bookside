@@ -72,6 +72,15 @@ export function Caderno() {
 
   const anos = useMemo(() => anosDoCaderno(livros), [livros]);
   const [ano, setAno] = useState(String(new Date().getFullYear()));
+  const abriuAno = useRef(false);
+  useEffect(() => {
+    if (abriuAno.current) return;
+    const pedido = new URL(window.location.href).searchParams.get("ano");
+    if (pedido && anos.some((disponivel) => String(disponivel) === pedido)) {
+      abriuAno.current = true;
+      setAno(pedido);
+    }
+  }, [anos]);
   const leituras = useMemo(() => leiturasDoAno(livros, ano), [livros, ano]);
   const notas = useMemo(() => notasDoAno(livros, leituras), [livros, leituras]);
   const proximas = useMemo(() => {

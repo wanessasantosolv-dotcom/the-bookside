@@ -119,7 +119,7 @@ function Avaliacao({ livro }: { livro: LivroSalvo }) {
                 <input type="checkbox" checked={spoiler} onChange={(e) => setSpoiler(e.target.checked)} className="size-4 accent-bordo" />
                 Contém spoilers
               </label>
-              <p className="text-xs text-tinta-suave">A resenha aparece no seu perfil e na página do livro. A atividade no feed segue suas <Link href="/perfil/editar?aba=privacidade" className="font-semibold text-bordo underline">configurações de privacidade</Link>.</p>
+              <p className="text-xs text-tinta-suave">A resenha aparece no seu perfil e na página do livro. A atividade no feed segue suas <Link href="/configuracoes#publicacoes" className="font-semibold text-bordo underline">configurações de privacidade</Link>.</p>
             </div>
           )}
 

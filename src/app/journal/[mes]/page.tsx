@@ -164,7 +164,7 @@ function Leitura({ chave }: { chave: string }) {
           </div>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
             <Link href={`/story?tipo=mes&mes=${chave}`} className="font-semibold text-cinza hover:text-bordo">
-              wrapped clássico do mês
+              Criar story do mês
             </Link>
             <button
               type="button"

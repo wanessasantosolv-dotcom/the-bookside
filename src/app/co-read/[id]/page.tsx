@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { livroNaEstante } from "@/lib/identidade-livro";
+import { dadosDoTermino, PerguntaTermino, type Termino } from "@/components/PerguntaTermino";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AppShell } from "@/components/AppShell";
@@ -438,10 +440,15 @@ function MeuProgresso({ l, eu, recarregar, edicao }: { l: Coread; eu: string | n
   const [pagina, setPagina] = useState("");
   const [paginasTotal, setPaginasTotal] = useState("");
   const [salvando, setSalvando] = useState(false);
+  const [concluindo, setConcluindo] = useState(false);
+  const [erro, setErro] = useState("");
+  const anterior = usePerfil((perfil) => livroNaEstante(perfil.livros, l.livro));
   const pct = pctDe(minha, total);
   if (encerrada(l) && !minha.terminou) return null;
 
-  async function salvar(terminou = false) {
+  async function salvar(termino?: Termino) {
+    const terminou = !!termino;
+    setErro("");
     setSalvando(true);
     let t = total;
     if (!t && Number(paginasTotal) > 0) {
@@ -456,13 +463,15 @@ function MeuProgresso({ l, eu, recarregar, edicao }: { l: Coread; eu: string | n
       editarLivro(
         { id: l.livro.id, titulo: l.livro.titulo, autor: l.livro.autor, capa: l.livro.capa },
         terminou
-          ? { status: "lido", lidoEm: new Date().toISOString(), paginaAtual: edicao || t || undefined, paginas: edicao || t || undefined }
+          ? { status: "lido", ...(anterior?.status === "lido" && !termino?.releituras ? {} : dadosDoTermino(termino!)), paginaAtual: edicao || t || undefined, paginas: edicao || t || undefined }
           : { status: "lendo", paginaAtual: naMinha, paginas: edicao || t || undefined },
       );
       if (terminou)
         celebrar({ tipo: "livro", titulo: l.livro.titulo, capa: l.livro.capa ?? "", texto: "você terminou a leitura compartilhada. as outras pessoas continuam no ritmo delas.", livroId: l.livro.id });
       setPagina("");
       recarregar();
+    } catch {
+      setErro("Não foi possível salvar o progresso. Tente novamente.");
     } finally {
       setSalvando(false);
     }
@@ -512,11 +521,15 @@ function MeuProgresso({ l, eu, recarregar, edicao }: { l: Coread; eu: string | n
           <button type="button" disabled={!pagina || salvando} onClick={() => salvar()} className={botaoPrincipal}>
             registrar leitura
           </button>
-          <button type="button" disabled={salvando} onClick={() => salvar(true)} className={botaoSecundario}>
+          <button type="button" disabled={salvando} onClick={() => setConcluindo(true)} className={botaoSecundario}>
             terminei
           </button>
         </div>
       ) : null}
+      {erro ? <p role="alert" className="text-sm text-bordo">{erro}</p> : null}
+      {concluindo ? <PerguntaTermino titulo={l.livro.titulo} autor={l.livro.autor} capa={l.livro.capa}
+        anterior={anterior} onCancelar={() => setConcluindo(false)}
+        onConfirmar={(termino) => { setConcluindo(false); void salvar(termino); }} /> : null}
     </section>
   );
 }

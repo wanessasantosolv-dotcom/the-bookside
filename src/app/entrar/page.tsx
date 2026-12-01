@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { destinoDoPerfil } from "@/lib/onboarding";
 import { PainelLateral } from "@/components/ui/PainelLateral";
 import { LoginSocial } from "@/components/conta/LoginSocial";
 import { useRouter } from "next/navigation";
@@ -76,12 +77,11 @@ export default function EntrarPage() {
         return setErro(mensagemDeErro(error));
       }
       const perfil = await carregarPerfil(data.user);
-      return router.push(perfil.onboardingConcluido ? "/inicio" : "/criar-perfil/nome");
+      return router.push(destinoDoPerfil(perfil));
     }
     // modo local (sem Supabase configurado)
     atualizar({ email: texto });
-    const concluido = usePerfil.getState().onboardingConcluido;
-    router.push(concluido ? "/inicio" : "/criar-perfil/nome");
+    router.push(destinoDoPerfil(usePerfil.getState()));
   }
 
   return (

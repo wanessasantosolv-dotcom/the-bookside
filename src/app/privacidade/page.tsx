@@ -1,0 +1,13 @@
+import Link from "next/link";
+
+export default function PrivacidadePage() {
+  return (
+    <main className="mx-auto max-w-2xl space-y-4 px-6 py-12 text-ameixa">
+      <h1 className="font-revista text-3xl text-bordo">Política de privacidade do Bookside</h1>
+      <p>O e-mail é usado para acesso à conta e recuperação de senha. O Bookside salva os dados de perfil, estante e leitura que você preenche. Com uma conta conectada, esses registros são sincronizados entre aparelhos.</p>
+      <p>Nome, usuário e informações que você escolhe exibir podem aparecer no perfil. Confira as estantes visíveis nas configurações. O controle de publicações no feed é separado da visibilidade de uma resenha no perfil e na ficha do livro.</p>
+      <p>Ao usar busca, recomendações ou recursos de inteligência artificial, a consulta e o contexto necessário para responder podem ser processados por serviços externos. Os catálogos também podem fornecer imagens e informações sobre os livros.</p>
+      <p>Em <Link href="/configuracoes/dados" className="font-semibold text-bordo underline">Seus dados</Link>, você pode baixar uma cópia dos registros disponíveis no app.</p>
+    </main>
+  );
+}

@@ -94,7 +94,7 @@ export function infoDoLivro(
   /** livro visto na busca (Open Library), quando não está no catálogo local */
   daBusca?: LivroCatalogo,
 ): (Partial<LivroCatalogo> & LivroSalvo) | null {
-  const salvo = livros.find((l) => l.id === id);
+  const salvo = livros.find((l) => l.id === id || l.idsAlternativos?.includes(id));
   const catalogo = sugestoesDeLivros.find((l) => l.id === id) ?? daBusca ?? livroDeCuradoria(id);
   if (!salvo && !catalogo) return null;
   return {
