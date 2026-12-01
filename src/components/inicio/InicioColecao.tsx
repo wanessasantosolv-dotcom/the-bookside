@@ -396,11 +396,12 @@ function Entrelinhas() {
 
 // ───────── clubes ─────────
 
-function Clubes({ novo = false }: { novo?: boolean }) {
+function Clubes({ novo = false, somenteLeitura = false }: { novo?: boolean; somenteLeitura?: boolean }) {
   const consulta = useConsulta(clubesComEncontro, []);
-  const clubes = consulta.dados ?? [];
+  const clubes = (consulta.dados ?? []).filter((c) => !somenteLeitura || !!c.lendo);
   if (consulta.carregando && !consulta.dados) return novo ? <p className={estilos.estado} role="status">Carregando seus clubes</p> : null;
   if (novo && consulta.erro && !clubes.length) return <p className={estilos.estado}>Não foi possível carregar os clubes. <button type="button" onClick={consulta.recarregar}>Tentar novamente</button></p>;
+  if (somenteLeitura && !clubes.length) return null;
   if (consulta.erro || !clubes.length)
     return (
       <Link href="/clubes" className="flex min-h-12 items-center justify-between gap-3 rounded-md bg-creme-quente px-4 text-[13px] shadow-[0_0_0_1px_var(--color-linha)]">
@@ -426,14 +427,14 @@ function Clubes({ novo = false }: { novo?: boolean }) {
       </span>
       <span className="min-w-0">
         <span className="block truncate text-[14px] font-semibold text-ameixa group-hover:text-bordo">{c.nome}</span>
-        <span className="mt-0.5 line-clamp-2 block text-[12px] text-cinza">{info(c)}</span>
+        <span className="mt-0.5 line-clamp-2 block text-[12px] text-cinza">{somenteLeitura && c.lendo ? c.lendo.livro.titulo : info(c)}</span>
       </span>
     </Link>
   );
   return (
     <section aria-labelledby="t-clubes">
       <TituloSecao acao={{ href: "/clubes", rotulo: clubes.length > 2 ? `Todos (${clubes.length})` : "Clubes" }}>
-        <span id="t-clubes">Seus clubes</span>
+        <span id="t-clubes">{somenteLeitura ? "Leituras dos clubes" : "Seus clubes"}</span>
       </TituloSecao>
       <ul className="-mx-5 flex snap-x scroll-px-5 gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] lg:mx-0 lg:block lg:space-y-2 lg:overflow-visible lg:px-0 [&::-webkit-scrollbar]:hidden">
         {clubes.map((c, i) => (
@@ -540,33 +541,18 @@ export function InicioColecao({ direcao = "atual" }: { direcao?: DirecaoInicio }
     return (
       <div className={estilos.experimento} data-visual="vivo">
         <Topo novo />
-        <nav className={estilos.abasVivo} aria-label="Seções do Início">
-          {([{ id: "leituras", nome: "Minha leitura" }, { id: "comunidade", nome: "Feed" }] as const).map((a) => (
-            <button key={a.id} type="button" aria-pressed={grupo === a.id} onClick={() => setGrupo(a.id)}>{a.nome}</button>
-          ))}
-        </nav>
-        <div className={estilos.vivoPainel} hidden={grupo !== "leituras"}>
-          <div className={estilos.vivoPrincipal}>
-            <div className={estilos.vivoHero}>
-              <div className={estilos.vivoRotulo}><span>Minha leitura atual</span><Link href="/estantes">Ver estantes ↗</Link></div>
-              <LeituraAtual novo />
-            </div>
-            <section className={estilos.vivoRevista}><JournalTemporario vitrine /></section>
-            <div className={estilos.vivoAtalhosPessoais}>
-              <Link href="/caderno" className={estilos.cadernoVitrine}><span className={estilos.cadernoCapa} aria-hidden><span>✦</span><span>Caderno<br/>de leitura</span></span><span className={estilos.cadernoTexto}><strong>Meu caderno</strong><small>Registros e anotações</small><span>Abrir caderno ↗</span></span></Link>
-              <Link href="/descobrir" className={estilos.vivoLinkLocal}><Icone d={ICONES.bussola} /><span>Descobrir livros</span><span aria-hidden>↗</span></Link>
-            </div>
+        <div className={estilos.inicioDiario}>
+          <div className={estilos.vivoHero}>
+            <div className={estilos.vivoRotulo}><span>Minha leitura atual</span><Link href="/estantes">Ver estantes ↗</Link></div>
+            <LeituraAtual novo />
           </div>
-          <div className={estilos.vivoSecundario}>
-            <div className={estilos.vivoRotulo}><span>Meu progresso</span><Link href="/perfil?aba=jornada">Minha jornada ↗</Link></div>
-            <section className={estilos.vivoMeta}><MetaLombadas vitrine /></section>
-            <section className={estilos.vivoDesafios}><ComConta><DesafiosSelos novo vitrine /></ComConta></section>
-            {!fezTeste ? <section className={estilos.vivoCarta}><Entrelinhas /></section> : null}
-          </div>
-        </div>
-        <div className={estilos.vivoPainel} data-painel="feed" hidden={grupo !== "comunidade"}>
-          <div className={estilos.vivoSocial}><ComConta><Amigos vitrine /></ComConta></div>
-          <div className={estilos.vivoClubes}><ComConta><Clubes novo /></ComConta></div>
+          <nav className={estilos.atalhosDiarios} aria-label="Atalhos de leitura">
+            <Link href="/desafios"><Icone d={ICONES.trofeu} tamanho={23}/><strong>Desafios</strong><span>Explorar ↗</span></Link>
+            <Link href="/perfil?aba=jornada"><Icone d={ICONES.bussola} tamanho={23}/><strong>Jornada</strong><span>Meu progresso ↗</span></Link>
+            {!fezTeste ? <Link href="/nas-entrelinhas"><VersoCarta largura={25} /><strong>Nas entrelinhas</strong><span>Fazer teste ↗</span></Link> : null}
+          </nav>
+          <div className={estilos.clubesDiarios}><ComConta><Clubes novo somenteLeitura /></ComConta></div>
+          <div className={estilos.feedDiario}><ComConta><Amigos vitrine /></ComConta></div>
         </div>
       </div>
     );
