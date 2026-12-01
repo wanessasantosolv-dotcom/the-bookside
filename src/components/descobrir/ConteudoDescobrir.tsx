@@ -166,10 +166,10 @@ function SinopseIndicacao({ livro }: { livro: Indicacao }) {
   }, [original, livro.titulo, livro.autor]);
   const sinopse = (original || extra || "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
   return (
-    <div className="mt-3 border-t border-descoberta/30 pt-3">
-      <h3 className="mb-1 text-xs font-semibold">Sinopse</h3>
+    <div className="min-w-0">
+      <h3 className="mb-1 text-xs font-semibold text-ameixa">Sinopse</h3>
       {sinopse ? <>
-        <p className={`text-[13px] leading-relaxed ${expandida ? "" : "line-clamp-4 lg:line-clamp-5"}`}>{sinopse}</p>
+        <p className={`text-[13px] leading-[1.65] text-tinta-suave ${expandida ? "" : "line-clamp-4 lg:line-clamp-3"}`}>{sinopse}</p>
         {sinopse.length > 180 ? <button type="button" aria-expanded={expandida} onClick={() => setExpandida((v) => !v)} className="mt-1 min-h-9 text-xs font-semibold text-bordo hover:underline">{expandida ? "Ler menos" : "Ler mais"}</button> : null}
       </> : <p role="status" className="text-xs text-tinta-suave">{extra === null ? "Buscando sinopse…" : "Sinopse indisponível no catálogo."}</p>}
     </div>
@@ -263,7 +263,7 @@ function UmaPorVez() {
     if (!indicacoes.carregando) indicacoes.maisUmaRodada();
   }
 
-  const botao = "grid size-10 shrink-0 place-items-center rounded-full border border-descoberta/40 text-descoberta-tinta hover:bg-creme/60";
+  const botao = "grid size-10 shrink-0 place-items-center rounded-full border border-linha text-bordo hover:bg-creme-quente";
   const icone = (d: string, cor = "currentColor") => (
     <svg
       width="22"
@@ -300,28 +300,28 @@ function UmaPorVez() {
       ) : livro ? (
         <div
           key={livro.id}
-          className="mt-2 animate-subir overflow-hidden rounded-xl bg-descoberta-suave p-3.5 text-descoberta-tinta sm:p-5"
+          className="mt-2 animate-subir rounded-xl border border-linha bg-creme p-3.5 text-ameixa sm:p-5"
         >
-          <div className="grid grid-cols-[minmax(80px,26%)_minmax(0,1fr)] items-center gap-4 sm:gap-5">
-            <div className="col-start-2 row-start-1 min-w-0">
-              <p className="text-[11px] font-medium text-descoberta-tinta">{tipos[0] ?? "Seleção literária"}</p>
-              <Link href={`/livro/${livro.id}`} className="mt-1 block break-words font-revista text-[21px] leading-[1.15] sm:text-[27px]">{livro.titulo}</Link>
-              <Link href={`/autor/${encodeURIComponent(livro.autor)}`} className="mt-2 block text-[13px] text-descoberta-tinta">{livro.autor}</Link>
-              {livro.paginas ? <p className="mt-2 text-xs text-descoberta-tinta">{livro.paginas} páginas</p> : null}
+          <div className="grid grid-cols-[80px_minmax(0,1fr)] items-start gap-x-4 gap-y-3 sm:grid-cols-[104px_minmax(0,1fr)] lg:grid-cols-[124px_minmax(0,1fr)] lg:gap-x-5">
+            <div className="col-start-2 row-start-1 min-w-0 self-center lg:self-start">
+              <p className="text-[11px] font-medium text-cinza">{tipos[0] ?? "Seleção literária"}</p>
+              <Link href={`/livro/${livro.id}`} className="mt-1 block break-words font-revista text-[20px] leading-[1.2] text-bordo sm:text-[25px]">{livro.titulo}</Link>
+              <Link href={`/autor/${encodeURIComponent(livro.autor)}`} className="mt-1 block text-[13px] text-tinta-suave">{livro.autor}</Link>
+              {livro.paginas ? <p className="mt-1 text-xs text-cinza">{livro.paginas} páginas</p> : null}
             </div>
-            <Link href={`/livro/${livro.id}`} className="col-start-1 row-start-1 flex min-w-0 items-center justify-center self-start">
-              <CapaAuto livro={livro} cor={livro.cor} className="w-full max-w-[116px] shadow-sm [&>span:last-child]:hidden" />
+            <Link href={`/livro/${livro.id}`} className="col-start-1 row-start-1 flex min-w-0 items-start justify-start self-start lg:row-span-3">
+              <CapaAuto livro={livro} cor={livro.cor} className="w-full max-w-[124px] shadow-sm [&>span:last-child]:hidden" />
             </Link>
-          </div>
-          <SinopseIndicacao key={livro.id} livro={livro} />
-          <div className="mt-3 flex min-w-0 items-center gap-2">
-            <button type="button" onClick={() => responder("quero")} className="min-h-10 flex-1 rounded-full bg-bordo px-3 text-sm font-semibold text-creme">+ Quero ler</button>
+          <div className="col-span-2 lg:col-span-1 lg:col-start-2"><SinopseIndicacao key={livro.id} livro={livro} /></div>
+          <div className="col-span-2 flex min-w-0 flex-wrap items-center gap-2 lg:col-span-1 lg:col-start-2">
+            <button type="button" onClick={() => responder("quero")} className="min-h-10 rounded-full bg-bordo px-5 text-[13px] font-semibold text-creme">+ Quero ler</button>
             <button type="button" aria-label="Dispensar recomendação" className={botao} onClick={() => responder(null)}>{icone("M6 6l12 12M18 6L6 18")}</button>
             <button type="button" aria-label="Registrar como lido" className={botao} onClick={() => responder("lido")}>{icone("M5 12.5l4.5 4.5L19 7.5")}</button>
           </div>
-          <div className="mt-2">
-            <details className="rounded-md bg-creme/60 px-3 text-tinta-suave">
-              <summary className="inline-flex min-h-9 cursor-pointer items-center text-xs font-semibold text-bordo hover:underline">Avaliações e opções</summary>
+          </div>
+          <div className="mt-2 lg:ml-[144px]">
+            <details className="text-tinta-suave">
+              <summary className="min-h-9 cursor-pointer text-xs font-medium text-cinza hover:text-bordo">Avaliações e opções</summary>
             {leram.length ? (
               <p className="mt-2 flex items-center justify-start gap-1.5 text-[11px] text-tinta-suave sm:justify-start">
                 <span className="flex -space-x-1.5">
