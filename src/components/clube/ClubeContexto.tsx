@@ -52,7 +52,8 @@ const largura = "lg:mx-auto lg:w-full lg:max-w-[1320px] lg:px-12";
 
 // quatro áreas: a leitura atual e a agenda vivem na visão geral
 const abas = [
-  { id: "", r: "Visão geral" },
+  { id: "", r: "Início" },
+  { id: "leitura", r: "Leitura" },
   { id: "biblioteca", r: "Estante" },
   { id: "jornada", r: "Jornada" },
   { id: "membros", r: "Membros" },
@@ -105,24 +106,22 @@ function Menu({ c, papel }: { c: Clube; papel: Papel | null }) {
           {papel === "moderadora" ? (
             <>
               <Link href={`/clubes/${c.id}/editar`} className={item}>
-                editar clube
+                Configurações do clube
               </Link>
               <Link href={`/clubes/${c.id}/studio`} className={item}>
-                ateliê do clube
+                Personalizar identidade
               </Link>
             </>
           ) : null}
           <Link href={`/clubes/${c.id}/convidar`} className={item}>
-            convidar membros
+            Convidar membros
           </Link>
-          <Link href={`/clubes/${c.id}/sugestoes`} className={item}>
-            {modoDe(c) === "votacao" ? "livros sugeridos e votação" : "próximas leituras"}
-          </Link>
+          <Link href={`/clubes/${c.id}/membros`} className={item}>Membros e ranking</Link>
           <Link href={`/clubes/${c.id}/retrospectiva`} className={item}>
-            ver retrospectiva
+            Retrospectiva
           </Link>
           <button type="button" onClick={sair} className={`${item} text-bordo`}>
-            sair do clube
+            Sair do clube
           </button>
         </div>
       ) : null}
@@ -143,12 +142,13 @@ function Abas({ base }: { base: string }) {
     }
   }
   return (
-    <nav aria-label="áreas do clube" className="grid grid-cols-4">
+    <nav aria-label="áreas do clube" className="grid grid-cols-5">
       {abas.map((a) => {
         const href = a.id ? `${base}/${a.id}` : base;
         const on =
           pathname === href ||
-          (a.id === "" && [`${base}/feed`, `${base}/leitura`, `${base}/agenda`].includes(pathname)) ||
+          (a.id === "" && pathname === `${base}/feed`) ||
+          (a.id === "leitura" && [`${base}/agenda`, `${base}/sugestoes`, `${base}/escolher`, `${base}/sugerir`].includes(pathname)) ||
           (a.id === "biblioteca" && pathname.startsWith(`${base}/livro/`)) ||
           (a.id === "membros" && pathname.startsWith(`${base}/membros/`));
         return (
@@ -158,7 +158,7 @@ function Abas({ base }: { base: string }) {
             scroll={false}
             onClick={guardar}
             aria-current={on ? "page" : undefined}
-            className={`flex min-h-11 items-center justify-center border-b-2 px-1 text-center text-[13.5px] whitespace-nowrap transition-colors lg:min-h-11 lg:text-[14px] ${
+            className={`flex min-h-11 items-center justify-center border-b-2 px-1 text-center text-[12px] whitespace-nowrap sm:text-[13.5px] transition-colors lg:min-h-11 lg:text-[14px] ${
               on ? "border-bordo font-semibold text-bordo" : "border-transparent text-cinza hover:text-ameixa"
             }`}
           >
@@ -366,7 +366,7 @@ export function ClubeProvedor({
   // membro também mantêm a barra do clube — sem isso, a navegação some
   // assim que a pessoa entra mais fundo e ela precisa ficar voltando
   const comAbas =
-    [base, `${base}/feed`, `${base}/biblioteca`, `${base}/jornada`, `${base}/leitura`, `${base}/agenda`, `${base}/membros`].includes(
+    [base, `${base}/feed`, `${base}/biblioteca`, `${base}/jornada`, `${base}/leitura`, `${base}/agenda`, `${base}/sugestoes`, `${base}/membros`].includes(
       pathname,
     ) ||
     pathname.startsWith(`${base}/livro/`) ||

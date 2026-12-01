@@ -115,6 +115,8 @@ function Escolher() {
     id ? (membros.find((m) => m.usuario_id === id)?.pessoa ?? null) : null;
 
   async function comecar(e: Escolha | null = escolha) {
+    if (ocupado) return;
+    if (!inicio || !prazo || prazo < inicio) return setErro("Informe um prazo igual ou posterior ao início.");
     if (!e) return setErro("selecione um livro primeiro.");
     if (
       atual &&
@@ -174,14 +176,14 @@ function Escolher() {
       <TopoForm
         voltar={{ href: `/clubes/${clube.id}/leitura`, r: "leitura" }}
         rotulo={clube.nome}
-        titulo={depoisDeEncerrar ? "qual será a próxima leitura?" : "definir próxima leitura"}
+        titulo={depoisDeEncerrar ? "Escolher o próximo livro" : "Definir próxima leitura"}
         frase={
           depoisDeEncerrar
             ? "leitura encerrada. escolha o próximo livro do clube."
             : "escolha entre os livros sugeridos ou busque outro livro."
         }
       />
-      <div className="mt-6 space-y-6 px-6 lg:max-w-[720px] lg:px-0">
+      <div className="mt-5 space-y-5 px-5 lg:max-w-[780px] lg:px-0">
         {atual ? (
           <p className="rounded-md border border-linha px-4 py-3 text-[13px] text-cinza lg:border-fio">
             o clube está lendo <i>{atual.livro.titulo}</i>. começar outro livro
@@ -200,7 +202,7 @@ function Escolher() {
             onClick={() => setAba("sugestoes")}
             className={pilula(abaAtiva === "sugestoes")}
           >
-            das sugestões · {sugestoes.length}
+            Sugestões · {sugestoes.length}
           </button>
           <button
             type="button"
@@ -208,7 +210,7 @@ function Escolher() {
             onClick={() => setAba("busca")}
             className={pilula(abaAtiva === "busca")}
           >
-            buscar outro livro
+            Buscar outro livro
           </button>
         </div>
 
@@ -243,7 +245,7 @@ function Escolher() {
                           className="w-9 [&>span:last-child]:hidden"
                         />
                         <span className="min-w-0 flex-1">
-                          <span className="block truncate font-display text-[15px] font-semibold italic lg:font-revista lg:font-normal">
+                          <span className="block truncate font-revista text-[16px] leading-tight text-ameixa">
                             {s.livro.titulo}
                           </span>
                           <span className="block truncate text-xs text-cinza">
@@ -268,7 +270,7 @@ function Escolher() {
                 onClick={sortear}
                 className="mt-3 min-h-9 text-xs font-semibold text-bordo underline underline-offset-4"
               >
-                sortear entre os sugeridos
+                Sortear entre os sugeridos
                 {votacao ? " (com peso pelos votos)" : ""}
               </button>
             </div>
@@ -387,7 +389,7 @@ function Escolher() {
         ) : null}
 
         <fieldset>
-          <legend className={rotuloCampo}>prazo da leitura</legend>
+          <legend className={rotuloCampo}>Prazo da leitura</legend>
           <div className="mt-2 flex flex-wrap gap-1.5">
             {prazos.map((p) => (
               <button

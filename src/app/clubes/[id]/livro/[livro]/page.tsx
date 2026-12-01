@@ -109,113 +109,16 @@ function CartaoFicha({
   nomeClube: string;
 }) {
   const [revelar, setRevelar] = useState(!f.spoiler || f.autor === eu);
-  return (
-    <li className="relative overflow-hidden rounded-[6px] border border-linha bg-creme-quente shadow-[0_14px_30px_-20px_rgba(43,20,32,.35)]">
-      {/* marquinhas de "furo", tipo bilhete de biblioteca */}
-      <span
-        aria-hidden
-        className="absolute top-[46px] -left-[9px] size-[18px] rounded-full bg-mesa"
-      />
-      <span
-        aria-hidden
-        className="absolute top-[46px] -right-[9px] size-[18px] rounded-full bg-mesa"
-      />
+  const temCriterios=criterios.some(c=>!!f.notas[c]);
+  return <li className="min-w-0 rounded-xl border border-linha bg-creme-quente p-4">
+    <div className="flex items-center justify-between gap-3">
+      <Link href={pessoa?.usuario?`/u/${pessoa.usuario}`:"#"} className="flex min-w-0 items-center gap-2.5"><Avatar pessoa={pessoa} tamanho={36}/><div className="min-w-0"><p className="truncate text-sm font-semibold text-ameixa">{f.autor===eu?"Você":nomeDe(pessoa)}</p><p className="text-[11px] text-cinza">{f.autor.startsWith("antiga:")?"Ficha histórica · ":""}{new Date(f.criado_em).toLocaleDateString("pt-BR")}</p></div></Link>
+      {f.nota?<span className="shrink-0 font-revista text-xl text-bordo">{virgula(Number(f.nota))} <span className="text-sm">★</span></span>:<span className="text-xs text-cinza">Sem nota</span>}
+    </div>
+    {temCriterios?<div className="mt-3 grid grid-cols-2 gap-2 border-t border-linha pt-3">{criterios.filter(c=>!!f.notas[c]).map(c=><div key={c}><p className="text-xs capitalize text-cinza">{c}</p><p className="text-sm text-bordo">{estrelas(f.notas[c])}</p></div>)}</div>:null}
+    {revelar?<div className="mt-3 space-y-3">{f.personagem?<p className="text-sm text-ameixa"><span className="text-xs text-cinza">Personagem favorita: </span>{f.personagem}</p>:null}{f.citacao?<blockquote className="border-l-2 border-bordo pl-3 font-revista text-[15px] leading-relaxed text-ameixa">“{f.citacao}”</blockquote>:null}{f.texto?<p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-ameixa">{f.texto}</p>:null}{f.spoiler&&f.autor!==eu?<button type="button" onClick={()=>setRevelar(false)} className="text-xs font-semibold text-bordo">Ocultar spoiler</button>:null}</div>:<button type="button" onClick={()=>setRevelar(true)} className="mt-4 min-h-11 w-full rounded-lg border border-dashed border-linha text-xs font-semibold text-bordo">Contém spoiler · Revelar ficha</button>}
+  </li>;
 
-      <div className="inverso relative flex items-center justify-between gap-3 bg-gradient-to-br from-bordo to-bordo-escuro px-4 pt-3 pb-3">
-        <span className="font-maquina absolute top-1.5 left-4 text-[8px] tracking-[.06em] text-creme/55">
-          ficha nº {f.id.slice(0, 4)}
-        </span>
-        <Link
-          href={
-            pessoa?.usuario
-              ? `/u/${pessoa.usuario}`
-              : "#"
-          }
-          className="mt-2.5 flex min-w-0 items-center gap-2"
-        >
-          <Avatar
-            pessoa={pessoa}
-            tamanho={24}
-            className="border border-creme/40"
-          />
-          <span className="truncate font-display text-lg italic text-creme lg:font-revista">
-            {f.autor === eu ? "você" : nomeDe(pessoa)}
-            {f.autor.startsWith("antiga:") ? (
-              <span className="ml-1.5 font-sans text-[9px] font-semibold tracking-[.1em] not-italic uppercase opacity-80">
-                · da revista
-              </span>
-            ) : null}
-          </span>
-        </Link>
-        <span className="text-creme">
-          <SeloFicha nota={Number(f.nota)} nomeClube={nomeClube} />
-        </span>
-      </div>
-
-      <div className="space-y-3 p-4">
-        <div className="grid grid-cols-2 gap-2.5 border-b border-dashed border-bege pb-3.5">
-          {criterios.map((c) => (
-            <div key={c}>
-              <span className="font-maquina inline-flex items-center rounded-pill bg-rosa-fundo px-2.5 py-0.5 text-[9px] text-rosa-antigo uppercase">
-                {c}
-              </span>
-              <p className="mt-1 text-sm text-bordo">{estrelas(f.notas[c])}</p>
-            </div>
-          ))}
-        </div>
-
-        {f.personagem ? (
-          <p className={campoFicha}>
-            <span className={rotuloFicha}>personagem favorito: </span>
-            <span className="text-sm">{f.personagem} ♡</span>
-          </p>
-        ) : null}
-
-        {revelar ? (
-          <>
-            {f.citacao ? (
-              <blockquote className="relative border-t border-dashed border-bege px-1 pt-3.5 pb-0.5">
-                <span
-                  aria-hidden
-                  className="absolute top-2 -left-0.5 font-display text-3xl text-rosa-claro"
-                >
-                  “
-                </span>
-                <p className="pl-3 font-display text-[16px] leading-[1.35] font-semibold italic text-bordo-escuro lg:font-revista lg:font-normal">
-                  {f.citacao}
-                </p>
-              </blockquote>
-            ) : null}
-            {f.texto ? (
-              <div className="rounded-md bg-rosa-fundo px-3 py-2.5">
-                <p className={rotuloFicha}>comentários:</p>
-                <p className="mt-1 text-sm leading-[1.5] whitespace-pre-line text-tinta-suave">
-                  {f.texto}
-                </p>
-              </div>
-            ) : null}
-          </>
-        ) : (
-          <button
-            type="button"
-            onClick={() => setRevelar(true)}
-            className="flex min-h-11 w-full items-center justify-center rounded-md border border-dashed border-bege text-xs font-semibold text-cinza"
-          >
-            contém spoiler · toque para ler
-          </button>
-        )}
-
-        <p className="font-maquina text-right text-[10px] tracking-[.06em] text-cinza">
-          registrada em{" "}
-          {new Date(f.criado_em).toLocaleDateString("pt-BR", {
-            day: "2-digit",
-            month: "2-digit",
-            year: "numeric",
-          })}
-        </p>
-      </div>
-    </li>
-  );
 }
 
 export default function FichasDoLivroPage() {
@@ -282,9 +185,9 @@ export default function FichasDoLivroPage() {
         rotulo={clube.nome}
         titulo=""
       />
-      <div className="px-6 lg:grid lg:max-w-[1000px] lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-10 lg:px-0">
+      <div className="px-6 lg:grid lg:max-w-[1120px] lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-10 lg:px-0">
         <div>
-          <div className="mt-4 flex gap-4 rounded-xl border border-linha bg-creme-quente p-4 lg:rounded-[4px] lg:border-fio lg:bg-transparent">
+          <div className="mt-4 flex gap-4 rounded-xl border border-linha bg-creme-quente p-4 lg:border-fio">
             <div className="flex w-[84px] flex-none flex-col items-center gap-1">
               <CapaAuto livro={l.livro} className="w-[84px] [&>span:last-child]:hidden" />
               {organiza(papel) || l.sugerido_por === eu ? (
@@ -302,7 +205,7 @@ export default function FichasDoLivroPage() {
                     ? "leitura atual"
                     : "sugestão"}
               </p>
-              <h1 className="mt-1 font-display text-2xl leading-tight font-semibold italic text-bordo lg:font-revista lg:font-normal lg:text-tinta">
+              <h1 className="mt-1 font-revista text-[24px] leading-tight text-ameixa">
                 {l.livro.titulo}
               </h1>
               <p className="mt-1 text-[13px] text-cinza">
@@ -326,13 +229,11 @@ export default function FichasDoLivroPage() {
               href={`/clubes/${clube.id}/concluido/${l.id}`}
               className="mt-3 inline-flex min-h-11 items-center text-[13px] font-semibold text-bordo underline underline-offset-4"
             >
-              compartilhar no story
+              Compartilhar leitura
             </Link>
           ) : null}
 
-          <h2 className="mt-7 text-[10px] font-semibold tracking-[.16em] text-bordo uppercase">
-            fichas de leitura
-          </h2>
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-3"><h2 className="font-revista text-xl text-ameixa">Fichas de leitura</h2>{l.estado!=="sugerido"?<Link href={`/clubes/${clube.id}/ficha/${l.id}`} className="rounded-full bg-bordo px-4 py-2.5 text-xs font-semibold text-creme">{minha?"Editar minha ficha":"Preencher minha ficha"}</Link>:null}</div>
           {fichas.length ? (
             <ul className="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-2">
               {fichas.map((f) => (
@@ -349,20 +250,20 @@ export default function FichasDoLivroPage() {
           ) : (
             <Vazio
               className="mt-3"
-              titulo="e então, o que vocês acharam?"
+              titulo="Nenhuma ficha publicada"
               texto="nenhuma ficha de leitura publicada ainda."
             />
           )}
         </div>
 
-        {fichas.length ? (
+        {criterios.some(c=>fichas.some(f=>!!f.notas[c])) ? (
           <aside className="mt-6 lg:mt-0">
             <div className="rounded-xl border border-linha p-4 lg:rounded-[4px] lg:border-fio lg:p-5">
               <p className="text-[10px] font-semibold tracking-[.16em] text-cinza uppercase">
                 média por critério
               </p>
               <dl className="mt-3 grid grid-cols-2 gap-x-5 gap-y-3">
-                {criterios.map((c) => {
+                {criterios.filter(c=>fichas.some(f=>!!f.notas[c])).map((c) => {
                   const v = media(fichas.map((f) => f.notas[c]));
                   return (
                     <div key={c}>
@@ -383,16 +284,6 @@ export default function FichasDoLivroPage() {
           </aside>
         ) : null}
       </div>
-      {l.estado !== "sugerido" ? (
-        <Rodape>
-          <Link
-            href={`/clubes/${clube.id}/ficha/${l.id}`}
-            className={`${botaoContorno} flex-1 lg:max-w-[560px]`}
-          >
-            {minha ? "editar minha ficha" : "preencher minha ficha"}
-          </Link>
-        </Rodape>
-      ) : null}
     </div>
   );
 }

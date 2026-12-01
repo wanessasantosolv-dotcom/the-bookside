@@ -31,7 +31,7 @@ type Evento = {
 function NovoEncontro({ aoMarcar }: { aoMarcar: () => void }) {
   const { clube } = useClube();
   const [aberto, setAberto] = useState(false);
-  const [titulo, setTitulo] = useState("encontro do clube");
+  const [titulo, setTitulo] = useState("Encontro do clube");
   const [quando, setQuando] = useState("");
   const [local, setLocal] = useState("");
   const [erro, setErro] = useState<string | null>(null);
@@ -165,7 +165,7 @@ export default function AgendaPage() {
         detalhe: `${l.livro.autor}${l.rodada ? ` · rodada ${l.rodada}` : ""}`,
         href:
           l.estado === "lendo"
-            ? `/clubes/${clube.id}/leitura`
+            ? `/clubes/${clube.id}/leitura?livro=${encodeURIComponent(l.id)}`
             : `/clubes/${clube.id}/livro/${l.id}`,
       })),
     ...livros
@@ -175,7 +175,7 @@ export default function AgendaPage() {
         quando: new Date(`${l.prazo}T23:00`),
         rotulo: "prazo da leitura",
         titulo: l.livro.titulo,
-        detalhe: "fichas de leitura até 23h",
+        detalhe: "Prazo definido pelo clube",
         href: `/clubes/${clube.id}/ficha/${l.id}`,
       })),
   ];
@@ -193,7 +193,8 @@ export default function AgendaPage() {
     );
 
   return (
-    <div className="px-6 pt-5 lg:px-0">
+    <div className="px-4 pt-5 sm:px-5 lg:px-0">
+      <header className="mb-4 flex items-center justify-between gap-3"><h1 className="font-revista text-[26px] text-ameixa">Agenda</h1><Link href={`/clubes/${clube.id}/leitura`} className="text-xs font-semibold text-bordo">Voltar à leitura</Link></header>
       <div className="flex items-center justify-between gap-3">
         <div role="group" aria-label="período" className="flex gap-1.5">
           {[
@@ -212,57 +213,7 @@ export default function AgendaPage() {
           ))}
         </div>
       </div>
-      {/* quem escolhe a próxima e a fila (os mesmos dados da estante) */}
-      {(() => {
-        const modo = modoDe(clube);
-        const vez = modo === "rodizio" ? vezDe(livros, membros) : null;
-        const fila = livros.filter((l) => l.estado === "sugerido").slice(0, 4);
-        if (!vez && !fila.length) return null;
-        return (
-          <section aria-label="próximas escolhas" className="mt-6 grid gap-6 border-y border-linha py-5 sm:grid-cols-2 lg:border-fio">
-            {vez ? (
-              <div>
-                <p className="text-[12px] text-cinza">ordem de escolha</p>
-                <p className="mt-2 flex items-center gap-3">
-                  <Avatar pessoa={vez.pessoa} tamanho={36} />
-                  <span className="font-revista text-[20px] text-bordo italic">
-                    {vez.usuario_id === eu ? "você escolhe a próxima" : `${nomeDe(vez.pessoa)} escolhe a próxima`}
-                  </span>
-                </p>
-                {vez.usuario_id === eu ? (
-                  <Link href={`/clubes/${clube.id}/escolher`} className="mt-2 inline-flex min-h-10 items-center text-[13px] font-semibold text-bordo hover:underline">
-                    definir próxima leitura →
-                  </Link>
-                ) : null}
-              </div>
-            ) : null}
-            {fila.length ? (
-              <div>
-                <p className="text-[12px] text-cinza">{modo === "votacao" ? "em votação" : "próximas leituras"}</p>
-                <ol className="mt-2 space-y-2">
-                  {fila.map((l, i) => (
-                    <li key={l.id}>
-                      <Link href={`/clubes/${clube.id}/livro/${l.id}`} className="flex items-center gap-3">
-                        <span className="w-4 text-right font-revista text-[16px] text-bordo tabular-nums">{i + 1}</span>
-                        <span className="w-[30px] flex-none">
-                          <CapaAuto livro={l.livro} className="w-full [&>span:last-child]:hidden" />
-                        </span>
-                        <span className="min-w-0">
-                          <span className="block truncate text-[14px] text-ameixa">{l.livro.titulo}</span>
-                          <span className="block truncate text-[11px] text-cinza">{quemTrouxe(l, membros, eu) ?? ""}</span>
-                        </span>
-                      </Link>
-                    </li>
-                  ))}
-                </ol>
-                <Link href={`/clubes/${clube.id}/sugestoes`} className="mt-2 inline-flex min-h-10 items-center text-[13px] font-semibold text-bordo hover:underline">
-                  {modo === "votacao" ? "votar →" : "organizar fila →"}
-                </Link>
-              </div>
-            ) : null}
-          </section>
-        );
-      })()}
+      <div className="mt-3"><Link href={`/clubes/${clube.id}/sugestoes`} className="text-xs font-semibold text-bordo">Próximas leituras ↗</Link></div>
       <div className="mt-4">
         <NovoEncontro aoMarcar={consulta.recarregar} />
       </div>

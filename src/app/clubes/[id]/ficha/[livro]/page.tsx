@@ -31,7 +31,7 @@ import { useConsulta, useMeuId } from "@/lib/social";
 const rotuloM = "mb-1.5 block text-[12px] font-semibold text-tinta-suave";
 const campoM =
   "h-11 w-full min-w-0 rounded-xl border border-bege bg-creme-quente px-3 text-[15px] text-ameixa outline-none focus:border-bordo focus:ring-1 focus:ring-bordo";
-const tituloM = "font-revista text-2xl leading-tight text-ameixa";
+const tituloM = "font-revista text-[20px] leading-tight text-ameixa";
 
 /**
  * A ficha do clube no formato marginalia: os mesmos dados de sempre (nota,
@@ -88,6 +88,7 @@ function Formulario({ l, minha }: { l: LivroDoClube; minha: Ficha | null }) {
 
   async function publicar(e: FormEvent) {
     e.preventDefault();
+    if(enviando)return;
     setEnviando(true);
     setErro(null);
     try {
@@ -148,21 +149,23 @@ function Formulario({ l, minha }: { l: LivroDoClube; minha: Ficha | null }) {
   return (
     <form onSubmit={publicar} className="mx-auto w-full max-w-5xl px-4 py-5 sm:px-7 lg:py-8">
       {enviando ? <Animacao tipo="carimbo" titulo="salvando sua ficha" sub="ela aparece nas fichas de leitura do livro" tela /> : null}
-      <header className="flex items-center gap-4 rounded-[24px_48px_24px_24px] border border-linha bg-papel p-4 sm:gap-6 sm:p-6" style={{ backgroundColor: "var(--club-surface-accent)" }}>
+      <button type="button" onClick={()=>router.push(`/clubes/${clube.id}/livro/${l.id}`)} className="mb-3 min-h-10 text-sm font-semibold text-bordo">‹ Fichas do livro</button>
+      <header className="flex items-center gap-4 rounded-xl bg-creme-quente p-4 sm:gap-5 sm:p-5" style={{ backgroundColor: "var(--club-surface-accent)" }}>
         <CapaAuto livro={l.livro} className="w-16 flex-none rounded shadow-sm sm:w-20 [&>span:last-child]:hidden" />
         <div className="min-w-0">
           <p className="text-xs font-semibold text-bordo">{clube.nome}{l.rodada ? ` · Vol. ${l.rodada}` : ""}</p>
-          <h1 className="mt-1 break-words font-revista text-2xl leading-tight text-ameixa sm:text-4xl">{l.livro.titulo}</h1>
+          <h1 className="mt-1 break-words font-revista text-[24px] leading-tight text-ameixa sm:text-[29px]">{l.livro.titulo}</h1>
           <p className="mt-1 text-sm text-tinta-suave">{l.livro.autor}{l.livro.paginas ? ` · ${l.livro.paginas} páginas` : ""}</p>
         </div>
       </header>
-      <h2 className="mt-6 font-revista text-2xl italic text-bordo">{minha ? "Editar minha ficha" : "Minha ficha de leitura"}</h2>
-      <div className="mt-3 grid items-start gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+      <h2 className="mt-6 font-revista text-[24px] text-bordo">{minha ? "Editar minha ficha" : "Minha ficha de leitura"}</h2>
+      <div className="mt-4 grid items-start gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-8">
         <div className="min-w-0 space-y-4">
-          <section aria-labelledby="c-avaliacao" className="rounded-3xl border border-linha bg-creme-quente p-4 sm:p-6">
+          <section aria-labelledby="c-avaliacao" className="border-b border-linha pb-5">
             <h2 id="c-avaliacao" className={tituloM}>
               Avaliação geral
             </h2>
+            <p className="mt-1 text-xs text-cinza">Escolha a nota em estrelas inteiras ou meias estrelas.</p>
             {!minha && leitura?.nota && notaEscolhida === undefined ? <p className="mt-2 text-sm text-tinta-suave">Nota trazida da sua leitura na estante.</p> : null}
             {alternativas.map((valor) => <button key={valor} type="button" onClick={() => mudar({ nota: valor })} className="mr-2 mt-2 min-h-10 rounded-full border border-linha px-3 text-sm text-bordo">Usar nota da estante · {notaTexto(valor)}</button>)}
             <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1">
@@ -186,7 +189,7 @@ function Formulario({ l, minha }: { l: LivroDoClube; minha: Ficha | null }) {
             </div>
           </section>
 
-          {modelo !== "essencial" && <section aria-labelledby="c-aspectos" className="rounded-3xl border border-linha bg-creme-quente p-4 sm:p-6">
+          {(modelo !== "essencial" || Object.values(ficha.notas).some(Boolean)) && <section aria-labelledby="c-aspectos" className="border-b border-linha pb-5">
             <h2 id="c-aspectos" className={tituloM}>
               Aspectos da obra
             </h2>
@@ -209,7 +212,7 @@ function Formulario({ l, minha }: { l: LivroDoClube; minha: Ficha | null }) {
         </div>
         <div className="min-w-0 space-y-4">
 
-          <section aria-labelledby="c-impressoes" className="rounded-3xl border border-linha bg-creme-quente p-4 sm:p-6">
+          <section aria-labelledby="c-impressoes" className="border-b border-linha pb-5">
             <h2 id="c-impressoes" className={tituloM}>
               Impressões pessoais
             </h2>
@@ -232,13 +235,13 @@ function Formulario({ l, minha }: { l: LivroDoClube; minha: Ficha | null }) {
                 <span className="tabular-nums text-cinza">{ficha.texto.length} / 4.000</span>
               </div>
             </div>
-            {modelo === "caderno" && <label className="mt-4 block max-w-[360px]">
+            {(modelo === "caderno" || !!ficha.personagem) && <label className="mt-4 block max-w-[360px]">
               <span className={rotuloM}>Personagem favorita</span>
               <input value={ficha.personagem} onChange={(e) => mudar({ personagem: e.target.value })} maxLength={80} className={campoM} />
             </label>}
           </section>
 
-          {modelo === "caderno" && <section aria-labelledby="c-paginas" className="rounded-3xl border border-linha bg-papel p-4 sm:p-6">
+          {(modelo === "caderno" || !!ficha.citacao) && <section aria-labelledby="c-paginas" className="border-b border-linha pb-5">
             <h2 id="c-paginas" className={tituloM}>
               Citação do livro
             </h2>
@@ -249,13 +252,13 @@ function Formulario({ l, minha }: { l: LivroDoClube; minha: Ficha | null }) {
           </section>}
 
           {!minha ? (
-            <section aria-labelledby="c-estante" className="rounded-3xl border border-linha bg-creme-quente p-4 sm:p-6">
+            <section aria-labelledby="c-estante" className="border-b border-linha pb-5">
               <h2 id="c-estante" className={tituloM}>
                 Na sua estante
               </h2>
               <label className="mt-3 flex min-h-11 cursor-pointer items-center gap-3 text-[14px]">
                 <input type="checkbox" checked={naEstante} onChange={(e) => setNaEstante(e.target.checked)} className="size-5 accent-bordo" />
-                marcar como lido na minha estante, com esta ficha
+                Registrar esta leitura e a avaliação na minha estante
               </label>
               {naEstante && pessoal?.status !== "lido" ? (
                 <label className="mt-2 block max-w-[260px]">
@@ -267,7 +270,7 @@ function Formulario({ l, minha }: { l: LivroDoClube; minha: Ficha | null }) {
           ) : (
             <section>
               <button type="button" onClick={excluir} disabled={enviando} className="min-h-11 text-[12px] font-semibold text-cinza underline underline-offset-4 hover:text-bordo">
-                excluir minha ficha
+                Excluir minha ficha
               </button>
             </section>
           )}
@@ -279,10 +282,10 @@ function Formulario({ l, minha }: { l: LivroDoClube; minha: Ficha | null }) {
         </div>
       </div>
 
-      <div className="mt-5 border-t border-linha pt-4">
+      <div className="sticky bottom-[var(--altura-menu)] z-10 mt-5 border-t border-linha bg-creme py-3 lg:static">
         <div className="flex items-center justify-end gap-2">
-          <button type="button" onClick={() => router.back()} className="min-h-11 rounded-full border border-bege px-4 text-[13px] font-semibold text-ameixa">
-            cancelar
+          <button type="button" onClick={() => router.push(`/clubes/${clube.id}/livro/${l.id}`)} className="min-h-11 rounded-full border border-bege px-4 text-[13px] font-semibold text-ameixa">
+            Cancelar
           </button>
           <button type="submit" disabled={enviando} className="min-h-11 rounded-full bg-bordo px-5 text-[14px] font-semibold text-creme hover:bg-bordo-suave disabled:opacity-50">
             {enviando ? "salvando…" : minha ? "Salvar alterações" : "Publicar ficha"}
@@ -308,7 +311,7 @@ export default function FichaPage() {
       <Animacao
         tipo="escrevendo"
         titulo="carregando sua ficha"
-        frase="e então, o que você achou?"
+        
         sub="só um instante"
       />
     );

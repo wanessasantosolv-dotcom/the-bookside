@@ -53,7 +53,7 @@ const CORES_LEITORES = [
   "color-mix(in srgb, var(--club-chart-3) 60%, var(--club-text))",
 ];
 
-const tituloEditorial = "font-revista text-[22px] leading-none text-bordo italic lg:text-[24px]";
+const tituloEditorial = "font-revista text-[20px] leading-tight text-ameixa lg:text-[22px]";
 const linhaTitulo = "mb-4 flex items-baseline justify-between gap-3 border-b border-linha pb-2 lg:border-fio";
 const cartao = "cartao-clube p-5";
 const raio = { borderRadius: "var(--club-card-radius)" };
@@ -92,18 +92,19 @@ function Barra({ pct, cor = "var(--club-progress-fill)", alta = 5 }: { pct: numb
 type Fase = "antes" | "durante" | "conclui" | "todos";
 
 /** a leitura atual inteira; embutida = dentro da visão geral (sem repetir capa, turma e encontro) */
-export function LeituraCompleta({ embutida = false }: { embutida?: boolean }) {
+export function LeituraCompleta({ embutida = false, livroId }: { embutida?: boolean; livroId?: string | null }) {
   const { clube, membros, papel } = useClube();
   const eu = useMeuId();
   const consulta = useConsulta(async () => {
     const livros = await livrosDoClube(clube.id);
-    const lendo = livros.find((l) => l.estado === "lendo") ?? null;
+    const ativos = livros.filter(l=>l.estado==="lendo");
+    const lendo = ativos.find(l=>l.id===livroId) ?? ativos[0] ?? null;
     const [fichas, progresso, encontros] = lendo
       ? await Promise.all([fichasDe(lendo.id), progressoDe(lendo.id), encontrosDe(clube.id).catch(() => [] as Encontro[])])
       : [[] as Ficha[], [] as Progresso[], [] as Encontro[]];
     const turma = lendo ? await andamentoDasMembros(lendo, membros, fichas).catch(() => new Map<string, AndamentoMembro>()) : new Map<string, AndamentoMembro>();
     return { livros, lendo, fichas, progresso, encontros, turma };
-  }, [clube.id, membros.length]);
+  }, [clube.id, membros.length, livroId]);
 
   if (consulta.carregando && !consulta.dados) return embutida ? null : <Animacao tipo="marcador" titulo="carregando a leitura atual" sub="o progresso de cada leitor" />;
   if (embutida && consulta.erro) return null;
@@ -116,7 +117,7 @@ export function LeituraCompleta({ embutida = false }: { embutida?: boolean }) {
     const sugestoes = livros.filter((l) => l.estado === "sugerido");
     return (
       <div className="px-5 pt-6 lg:max-w-[640px] lg:px-0">
-        <h2 className="font-revista text-[28px] text-bordo italic">qual será o próximo capítulo?</h2>
+        <h2 className="font-revista text-[28px] text-bordo italic">Próxima leitura</h2>
         {moderadora ? (
           <Vazio
             className="mt-5"
@@ -136,7 +137,7 @@ export function LeituraCompleta({ embutida = false }: { embutida?: boolean }) {
     );
   }
 
-  return <Leitura embutida={embutida} lendo={lendo} fichasReais={fichas} progresso={progresso} encontros={encontros} turma={turma} membros={membros} eu={eu} moderadora={moderadora} clubeId={clube.id} recarregar={consulta.recarregar} />;
+  return <>{!embutida && livros.filter(l=>l.estado==="lendo").length>1?<nav aria-label="Leituras em andamento" className="flex flex-wrap gap-2 px-5 pt-5 lg:px-0">{livros.filter(l=>l.estado==="lendo").map(l=><Link key={l.id} href={`/clubes/${clube.id}/leitura?livro=${encodeURIComponent(l.id)}`} aria-current={l.id===lendo.id?"page":undefined} className={`rounded-full px-3 py-2 text-xs ${l.id===lendo.id?"bg-bordo text-creme":"border border-linha text-ameixa"}`}>{l.livro.titulo}</Link>)}</nav>:null}<Leitura key={lendo.id} embutida={embutida} lendo={lendo} fichasReais={fichas} progresso={progresso} encontros={encontros} turma={turma} membros={membros} eu={eu} moderadora={moderadora} clubeId={clube.id} recarregar={consulta.recarregar} /></>;
 }
 
 function Leitura({
@@ -165,6 +166,7 @@ function Leitura({
   recarregar: () => void;
 }) {
   const router = useRouter();
+  const [aba,setAba]=useState<"progresso"|"fichas">("progresso");
   const meusLivros = usePerfil((s) => s.livros);
   const and = andamento(lendo);
   const fichas = fichasComAntigas(lendo, fichasReais, membros);
@@ -233,36 +235,13 @@ function Leitura({
     );
 
   return (
-    <div className="px-5 pt-6 pb-4 lg:grid lg:grid-cols-[minmax(0,65fr)_minmax(0,35fr)] lg:gap-12 lg:px-0">
-      <div className="min-w-0 space-y-10">
-        <CurrentRead lendo={lendo} membros={membros} eu={eu} and={and} fase={fase} minha={!!minha} status={meuStatus} clubeId={clubeId} pessoalId={pessoal?.id} moderadora={moderadora} />
-        {ordem.map((k) => partes[k])}
+    <div className="px-4 pt-5 pb-6 sm:px-5 lg:px-0">
+      <div className="rounded-xl bg-creme-quente p-4 sm:p-5"><CurrentRead lendo={lendo} membros={membros} eu={eu} and={and} fase={fase} minha={!!minha} status={meuStatus} clubeId={clubeId} pessoalId={pessoal?.id} moderadora={moderadora}/></div>
+      <nav aria-label="Seções da leitura" className="mx-auto my-5 flex w-fit gap-1 rounded-full bg-creme-quente p-1">{(["progresso","fichas"] as const).map(k=><button key={k} type="button" aria-pressed={aba===k} onClick={()=>setAba(k)} className={`min-h-10 rounded-full px-5 text-sm ${aba===k?"bg-creme text-bordo font-semibold shadow-sm":"text-cinza"}`}>{k==="progresso"?"Progresso":"Fichas e opiniões"}</button>)}</nav>
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(260px,1fr)] lg:gap-8">
+        <div className="min-w-0 space-y-6">{aba==="progresso"?<>{partes.minha}<CadaUm membros={membros} eu={eu} statusDe={statusDe} turma={turma} progresso={progresso} corDe={corDe}/></>:<>{partes.notas}{partes.veredito}{partes.opinioes}</>}</div>
+        <aside className="min-w-0 space-y-6 lg:border-l lg:border-linha lg:pl-6"><BookDate encontro={proximo} clubeId={clubeId}/><Pendentes membros={membros} fichas={fichas} eu={eu} statusDe={statusDe} clubeId={clubeId} lendoId={lendo.id}/><div className="divide-y divide-linha border-y border-linha"><Link href={`/clubes/${clubeId}/agenda`} className="flex min-h-11 items-center justify-between text-sm">Agenda <span className="text-bordo">›</span></Link><Link href={`/clubes/${clubeId}/sugestoes`} className="flex min-h-11 items-center justify-between text-sm">Próximas leituras <span className="text-bordo">›</span></Link></div>{organizar}</aside>
       </div>
-
-      <aside className="mt-10 min-w-0 space-y-10 lg:mt-0">
-        <CadaUm membros={membros} eu={eu} statusDe={statusDe} turma={turma} progresso={progresso} corDe={corDe} />
-        <BookDate encontro={proximo} clubeId={clubeId} />
-        <Pendentes membros={membros} fichas={fichas} eu={eu} statusDe={statusDe} clubeId={clubeId} lendoId={lendo.id} />
-        {moderadora ? (
-          <section aria-label="organizar a leitura" className="space-y-1 border-t border-linha pt-5 text-[13px] lg:border-fio">
-            <p className="mb-2 font-mono text-[10px] tracking-[.14em] text-cinza uppercase">para quem organiza</p>
-            <Link href={`/clubes/${clubeId}/escolher`} className="flex min-h-10 items-center font-semibold text-bordo hover:underline">
-              trocar a leitura atual
-            </Link>
-            <button
-              type="button"
-              onClick={async () => {
-                if (!confirm(`encerrar a leitura de ${lendo.livro.titulo}? o livro vai para os livros lidos do clube.`)) return;
-                await encerrarLeitura(lendo.id);
-                router.push(`/clubes/${clubeId}/concluido/${lendo.id}`);
-              }}
-              className="flex min-h-10 items-center text-cinza hover:text-bordo"
-            >
-              encerrar leitura
-            </button>
-          </section>
-        ) : null}
-      </aside>
     </div>
   );
 }
@@ -300,7 +279,7 @@ function CurrentRead({
         ? { href: `/clubes/${clubeId}/livro/${lendo.id}`, rotulo: "ver fichas de leitura" }
         : { href: `/livro/${pessoalId ?? lendo.livro.id}/progresso`, rotulo: "registrar leitura" };
   return (
-    <section aria-labelledby="t-current" className="grid grid-cols-[112px_minmax(0,1fr)] gap-5 sm:grid-cols-[150px_minmax(0,1fr)] lg:grid-cols-[190px_minmax(0,1fr)] lg:gap-8">
+    <section aria-labelledby="t-current" className="grid grid-cols-[82px_minmax(0,1fr)] gap-4 sm:grid-cols-[108px_minmax(0,1fr)] lg:gap-6">
       <Link href={`/livro/${pessoalId ?? lendo.livro.id}`} className="block">
         <CapaAuto livro={lendo.livro} className="w-full shadow-[0_20px_34px_-20px_rgba(0,0,0,.55)] [&>span:last-child]:text-sm" />
       </Link>
@@ -311,7 +290,7 @@ function CurrentRead({
           </span>
           {vol(lendo.rodada) ? <span className="font-mono text-[11px] tracking-[.16em] text-tinta-suave">{vol(lendo.rodada)}</span> : null}
         </p>
-        <h2 className="mt-2 font-revista text-[26px] leading-[1.06] text-ameixa sm:text-[32px] lg:text-[40px]">{lendo.livro.titulo}</h2>
+        <h2 className="mt-2 font-revista text-[23px] leading-tight text-ameixa sm:text-[28px] lg:text-[30px]">{lendo.livro.titulo}</h2>
         <p className="mt-1 text-[14px] text-tinta-suave">
           {lendo.livro.autor}
           {lendo.livro.paginas ? ` · ${lendo.livro.paginas} páginas` : ""}
@@ -566,7 +545,7 @@ function MinhaLeitura({
   );
 }
 
-/* ───────── cada um no seu capítulo ───────── */
+/* ───────── Progresso dos membros ───────── */
 function CadaUm({
   membros,
   eu,
@@ -666,7 +645,7 @@ function ReadingNotes({
     <section aria-labelledby="t-notas">
       <div className={linhaTitulo}>
         <h2 id="t-notas" className={tituloEditorial}>
-          impressões sobre a leitura.
+          Fichas de leitura
         </h2>
         <Ornamento className="mr-auto" />
         {fichas.length ? (
@@ -887,7 +866,7 @@ function DifferentOpinions({ fichas, membros, eu, corDe }: { fichas: Ficha[]; me
     <section aria-labelledby="t-opinioes">
       <div className={linhaTitulo}>
         <h2 id="t-opinioes" className={tituloEditorial}>
-          o mesmo livro, opiniões diferentes.
+          Opiniões dos membros
         </h2>
         <Ornamento className="mr-auto" />
       </div>
@@ -937,7 +916,7 @@ function BookDate({ encontro, clubeId }: { encontro: Encontro | null; clubeId: s
     return (
       <section aria-labelledby="t-date" className="border border-dashed border-linha p-5 lg:border-fio" style={raio}>
         <h2 id="t-date" className="font-revista text-[20px] text-bordo italic">
-          é hora do encontro.
+          Encontros
         </h2>
         <p className="mt-1 text-[13px] text-tinta-suave">ainda não temos um encontro marcado. escolham uma data para conversar sobre a leitura.</p>
         <Link href={`/clubes/${clubeId}/agenda`} className={`${botaoSecundario} mt-4`}>
@@ -956,7 +935,7 @@ function BookDate({ encontro, clubeId }: { encontro: Encontro | null; clubeId: s
         </span>
         <span className="min-w-0">
           <span id="t-date" className="block font-revista text-[17px] text-bordo italic">
-            próximo encontro.
+            Próximo encontro
           </span>
           <span className="mt-1 block text-[14px] font-semibold text-ameixa">{encontro.titulo}</span>
           <span className="mt-0.5 block text-[12px] text-tinta-suave">

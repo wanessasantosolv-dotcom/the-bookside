@@ -99,7 +99,7 @@ function Convite() {
       <TopoForm
         voltar={{ href: `/clubes/${clube.id}`, r: clube.nome }}
         rotulo="convidar"
-        titulo={novo ? "clube criado." : "convidar membros"}
+        titulo={novo ? "Clube criado" : "Convites e membros"}
         frase={
           novo
             ? "agora convide os membros pelo link ou pelo código."
@@ -185,7 +185,7 @@ function Convite() {
           ) : null}
         </div>
 
-        <section>
+        <section id="gerenciar-membros" className="scroll-mt-28">
           <p className="text-[10px] font-semibold tracking-[.16em] text-bordo uppercase">
             membros · {membros.length}
           </p>
@@ -297,10 +297,10 @@ function Convite() {
           </>
         ) : (
           <Link
-            href="/clubes/entrar"
+            href={`/clubes/${clube.id}/membros`}
             className={`${botaoContorno} flex-1 lg:max-w-[640px]`}
           >
-            entrar por convite
+            Voltar aos membros
           </Link>
         )}
       </Rodape>

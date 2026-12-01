@@ -85,9 +85,9 @@ export default function SugestoesPage() {
   return (
     <div className="flex min-h-[70dvh] flex-col">
       <TopoForm
-        voltar={{ href: `/clubes/${clube.id}/biblioteca`, r: "livros" }}
+        voltar={{ href: `/clubes/${clube.id}/leitura`, r: "leitura" }}
         rotulo={clube.nome}
-        titulo={votacao ? "livros sugeridos" : "próximas leituras"}
+        titulo={votacao ? "Sugestões e votação" : "Próximas leituras"}
         frase={
           consulta.dados
             ? `${lista.length} ${lista.length === 1 ? "livro sugerido" : "livros sugeridos"}${votacao ? " · votação aberta" : ""}${vez ? ` · ${vez.usuario_id === eu ? "você escolhe" : `${nomeDe(vez.pessoa)} escolhe`} a próxima` : ""}`
@@ -107,7 +107,7 @@ export default function SugestoesPage() {
               return (
                 <li
                   key={l.id}
-                  className="flex gap-3.5 rounded-xl border border-linha bg-creme-quente p-3.5 lg:rounded-[4px] lg:border-fio lg:bg-transparent"
+                  className="flex gap-3.5 rounded-xl border border-linha bg-creme-quente p-3.5 lg:border-fio"
                 >
                   <CapaAuto
                     livro={l.livro}
@@ -118,7 +118,7 @@ export default function SugestoesPage() {
                       sugerido por{" "}
                       {l.sugerido_por === eu ? "você" : nomeDe(quem)}
                     </p>
-                    <h2 className="mt-1 font-display text-lg leading-tight font-semibold italic text-ameixa lg:font-revista lg:font-normal">
+                    <h2 className="mt-1 font-revista text-[18px] leading-tight text-ameixa">
                       {l.livro.titulo}
                     </h2>
                     <p className="text-xs text-cinza">{l.livro.autor}</p>

@@ -53,7 +53,7 @@ function Formulario() {
 
   return (
     <form onSubmit={criar} className="flex flex-1 flex-col">
-      <div className="mt-7 space-y-6 px-6 lg:max-w-[560px] lg:px-0">
+      <div className="mt-5 space-y-5 px-5 lg:max-w-[680px] lg:px-0">
         <label className="block">
           <span className={rotuloCampo}>nome do clube</span>
           <input
@@ -72,13 +72,13 @@ function Formulario() {
             onChange={(e) => setDescricao(e.target.value)}
             maxLength={280}
             rows={2}
-            placeholder="a gente lê com calma e se conta tudo depois ♡"
+            placeholder="Sobre o clube (opcional)"
             className={`${campo} resize-none font-accent italic`}
           />
         </label>
         <CampoCapa valor={capa} onMudar={setCapa} />
         <fieldset>
-          <legend className="text-[10px] font-semibold tracking-[.16em] text-bordo uppercase">
+          <legend className="text-sm font-semibold text-ameixa">
             como vocês escolhem os livros?
           </legend>
           <div className="mt-2 space-y-2">
@@ -111,8 +111,8 @@ function Formulario() {
             dá para mudar depois em “informações do clube”.
           </p>
         </fieldset>
-        <fieldset>
-          <legend className="font-revista text-xl text-ameixa">Ficha de leitura do clube</legend>
+        <fieldset className="border-t border-linha pt-4">
+          <legend className="font-revista text-xl text-ameixa">Modelo da ficha de leitura</legend>
           <div className="mt-3 grid gap-2">
             {modelosFicha.map((modelo) => <label key={modelo.id} className={`flex cursor-pointer items-center gap-3 rounded-2xl border px-4 py-3 ${modeloFicha === modelo.id ? "border-bordo bg-rosa-fundo/50" : "border-linha bg-creme-quente"}`}>
               <input type="radio" name="modeloFicha" value={modelo.id} checked={modeloFicha === modelo.id} onChange={() => setModeloFicha(modelo.id)} className="size-4 shrink-0 accent-bordo" />
@@ -146,8 +146,8 @@ export default function NovoClubePage() {
         <TopoForm
           voltar={{ href: "/clubes", r: "clubes" }}
           rotulo="novo clube"
-          titulo="criar um clube"
-          frase="ele começa com você ✦"
+          titulo="Criar clube"
+          frase="Escolha um nome, defina como serão as leituras e convide os membros."
         />
         <ComConta>
           <Formulario />

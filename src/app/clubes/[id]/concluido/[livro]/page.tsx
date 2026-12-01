@@ -50,7 +50,7 @@ export default function ConcluidoPage() {
     return (
       <Animacao
         tipo="carimbo"
-        titulo="preparando o selo do clube"
+        titulo="Preparando o resumo da leitura"
         sub="reunindo as fichas de leitura"
       />
     );
@@ -139,7 +139,7 @@ export default function ConcluidoPage() {
         rotulo="mais uma história compartilhada."
         titulo=""
       />
-      <h1 className="mt-1 font-display text-[28px] leading-[1.1] font-semibold italic text-bordo lg:font-revista lg:text-[38px] lg:font-normal lg:text-tinta">
+      <h1 className="mt-1 font-revista text-[26px] leading-tight text-ameixa lg:text-[32px]">
         {l.livro.titulo}, concluído
       </h1>
       <p className="mt-1.5 font-accent text-sm italic text-cinza">

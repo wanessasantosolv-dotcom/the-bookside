@@ -86,10 +86,10 @@ export default function SugerirPage() {
       <TopoForm
         voltar={{ href: `/clubes/${clube.id}/sugestoes`, r: "sugestões" }}
         rotulo="livros sugeridos"
-        titulo="sugerir livro"
-        frase="compartilhe uma sugestão com o clube."
+        titulo="Sugerir livro"
+        frase="Escolha um livro para adicionar às próximas leituras."
       />
-      <div className="mt-6 space-y-6 px-6 lg:max-w-[640px] lg:px-0">
+      <div className="mt-5 space-y-5 px-5 lg:max-w-[680px] lg:px-0">
         <div>
           <p className={rotuloCampo}>o livro</p>
           {livro ? (
@@ -212,7 +212,7 @@ export default function SugerirPage() {
         </label>
 
         <fieldset>
-          <legend className={rotuloCampo}>clima do livro</legend>
+          <legend className={rotuloCampo}>Clima do livro (opcional)</legend>
           <div className="mt-2 flex flex-wrap gap-2">
             {climas.map((c) => {
               const on = clima.includes(c);

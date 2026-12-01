@@ -76,12 +76,12 @@ function LeituraAtual({
   const coletivo = membros.length ? Math.round(membros.reduce((t, m) => t + pctDe(turma.get(m.usuario_id)), 0) / membros.length) : null;
   return (
     <article className="flex gap-4 rounded-xl bg-creme-quente p-4 sm:p-5 lg:gap-5">
-      <Link href={`/clubes/${clubeId}/leitura`} className="w-[88px] flex-none lg:w-[108px]">
+      <Link href={`/clubes/${clubeId}/leitura?livro=${encodeURIComponent(lendo.id)}`} className="w-[88px] flex-none lg:w-[108px]">
         <CapaAuto livro={lendo.livro} className="w-full shadow-[0_18px_30px_-18px_rgba(43,20,32,.55)] [&>span:last-child]:text-xs" />
       </Link>
       <div className="min-w-0 flex-1">
         <p className="text-[12px] text-cinza">
-          leitura atual{lendo.rodada ? ` · nº ${lendo.rodada}` : ""}
+          Leitura atual{lendo.rodada ? ` · Rodada ${lendo.rodada}` : ""}
           {quemTrouxe(lendo, membros, eu) ? ` · ${quemTrouxe(lendo, membros, eu)}` : ""}
         </p>
         <Link href={`/clubes/${clubeId}/leitura`} className="mt-1 block font-revista text-[22px] leading-tight text-ameixa hover:text-bordo lg:text-[27px]">
@@ -97,7 +97,7 @@ function LeituraAtual({
         <div className="mt-3 grid gap-3 sm:grid-cols-2 sm:gap-5">
           <div>
             <p className="flex items-baseline justify-between text-[12px]">
-              <span className="font-semibold text-ameixa">minha leitura</span>
+              <span className="font-semibold text-ameixa">Minha leitura</span>
               <span className="text-bordo tabular-nums">{meuPct !== null ? `${meuPct}%` : "—"}</span>
             </p>
             <div className="mt-1.5">
@@ -107,7 +107,7 @@ function LeituraAtual({
           {coletivo !== null ? (
             <div>
               <p className="flex items-baseline justify-between text-[12px]">
-                <span className="text-tinta-suave">média dos leitores</span>
+                <span className="text-tinta-suave">Progresso médio</span>
                 <span className="text-tinta-suave tabular-nums">{coletivo}%</span>
               </p>
               <div className="mt-1.5">
@@ -185,7 +185,7 @@ function ProximoEncontro({ encontro, clubeId }: { encontro: Encontro; clubeId: s
         </h2>
         
         <Link href={`/clubes/${clubeId}/agenda`} className={linkSecao}>
-          calendário do clube
+          Agenda
         </Link>
       </div>
       <div className="flex gap-4">
@@ -311,7 +311,7 @@ function VisaoAtual() {
     <section aria-labelledby="t-quem">
       <div className={secao}>
         <h2 id="t-quem" className={titulo}>
-          membros do clube
+          Membros do clube
         </h2>
         
         <Link href={`/clubes/${clube.id}/membros`} className={linkSecao}>

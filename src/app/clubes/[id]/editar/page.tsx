@@ -111,9 +111,9 @@ export default function EditarClubePage() {
       <TopoForm
         voltar={{ href: `/clubes/${clube.id}`, r: "cancelar" }}
         rotulo="editar clube"
-        titulo="informações do clube"
+        titulo="Configurações do clube"
       />
-      <div className="mt-6 space-y-6 px-6 lg:max-w-[560px] lg:px-0">
+      <div className="mt-5 space-y-6 px-5 lg:max-w-[680px] lg:px-0">
         <label className="block">
           <span className={rotuloCampo}>nome</span>
           <input
@@ -153,7 +153,7 @@ export default function EditarClubePage() {
           </Link>
         </section>
         <fieldset className="space-y-4">
-          <legend className={rotuloCampo}>regras do clube</legend>
+          <legend className={rotuloCampo}>Regras de participação e leitura</legend>
           <label className="flex items-center justify-between gap-4 text-sm">
             sugestões por membro, por mês
             <select

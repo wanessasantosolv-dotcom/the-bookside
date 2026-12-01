@@ -174,7 +174,7 @@ export default function BibliotecaPage() {
     consulta.recarregar();
   }
 
-  const hrefDe = (l: LivroDoClube) => (l.estado === "lendo" ? `${base}/leitura` : `${base}/livro/${l.id}`);
+  const hrefDe = (l: LivroDoClube) => (l.estado === "lendo" ? `${base}/leitura?livro=${encodeURIComponent(l.id)}` : l.estado==="sugerido" ? `${base}/sugestoes` : `${base}/livro/${l.id}`);
   const itens = (ls: LivroDoClube[]): ItemVitrine[] =>
     ls.map((l) => ({
       id: l.id,
@@ -215,7 +215,7 @@ export default function BibliotecaPage() {
       {/* título, contagem e adicionar */}
       <div className="flex items-center justify-between gap-3">
         <div className="flex min-w-0 items-baseline gap-2.5">
-          <h2 className="truncate font-revista text-[25px] leading-none text-ameixa lg:text-[30px]">{tituloDe(identidade, "estante")}</h2>
+          <h2 className="truncate font-revista text-[24px] leading-tight text-ameixa lg:text-[28px]">{tituloDe(identidade, "estante")}</h2>
           <span className="flex-none text-[13px] text-cinza">
             {todos.length} {todos.length === 1 ? "livro" : "livros"}
           </span>
@@ -226,10 +226,10 @@ export default function BibliotecaPage() {
               concluir
             </button>
           ) : null}
-          <Link href={`${base}/sugerir`} aria-label="adicionar livro" className="flex h-9 items-center gap-1 rounded-[6px] bg-bordo px-3 text-[13px] font-semibold text-creme hover:bg-bordo-suave">
+          <Link href={`${base}/sugerir`} aria-label="sugerir livro" className="flex h-9 items-center gap-1 rounded-[6px] bg-bordo px-3 text-[13px] font-semibold text-creme hover:bg-bordo-suave">
             <span aria-hidden className="text-[16px] leading-none">+</span>
             <span className="sm:hidden">livro</span>
-            <span className="hidden sm:inline">adicionar livro</span>
+            <span className="hidden sm:inline">Sugerir livro</span>
           </Link>
           <div className="relative">
             <button type="button" aria-label="mais ações da estante" aria-expanded={painel === "menu"} onClick={() => setPainel(painel === "menu" ? null : "menu")} className="grid size-11 place-items-center rounded-[6px] text-tinta-suave hover:text-ameixa sm:size-9">
@@ -243,11 +243,11 @@ export default function BibliotecaPage() {
               <>
                 <div aria-hidden className="fixed inset-0 z-20" onClick={() => setPainel(null)} />
                 <div role="menu" className="absolute top-11 right-0 z-30 w-60 overflow-hidden rounded-[6px] border border-linha bg-papel py-1 shadow-[0_14px_30px_-16px_rgba(0,0,0,.45)]">
-                  <ItemMenu href={`${base}/sugestoes`}>{votacao ? "votar nas sugestões" : "ver a fila na agenda"}</ItemMenu>
+                  <ItemMenu href={`${base}/sugestoes`}>{votacao ? "votar nas sugestões" : "Próximas leituras"}</ItemMenu>
                   {moderadora ? (
                     <>
                       <ItemMenu href={`${base}/adicionar-lido`}>adicionar leitura anterior</ItemMenu>
-                      <button role="menuitem" type="button" onClick={() => (setEditando(true), setPainel(null))} className="block w-full px-4 py-2.5 text-left text-[13px] text-ameixa hover:bg-rosa-fundo">
+                      <button role="menuitem" type="button" onClick={() => (setVis("estante"), setFace("capas"), setEditando(true), setPainel(null))} className="block w-full px-4 py-2.5 text-left text-[13px] text-ameixa hover:bg-rosa-fundo">
                         editar estante
                       </button>
                       <ItemMenu href={`${base}/studio`}>personalizar estante</ItemMenu>
@@ -285,7 +285,7 @@ export default function BibliotecaPage() {
       {/* o acervo */}
       <div ref={areaRef} className="mt-5 w-full min-w-0">
         {!todos.length ? (
-          <Vazio titulo="uma estante por preencher." texto="adicione o primeiro livro do clube." acao={{ href: `${base}/sugerir`, rotulo: "adicionar livro" }} />
+          <Vazio titulo="Estante vazia" texto="adicione o primeiro livro do clube." acao={{ href: `${base}/sugerir`, rotulo: "adicionar livro" }} />
         ) : !ordenados.length ? (
           <div className="py-8 text-[14px] text-cinza">
             nenhum livro encontrado.{" "}

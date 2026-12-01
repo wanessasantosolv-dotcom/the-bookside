@@ -15,7 +15,7 @@ import { dadosDaLiga, nomeDe, useConsulta, useMeuId } from "@/lib/social";
 
 /*
  * Membros do clube numa página só:
- *  quem lê com a gente · liga dos leitores · pequenas glórias · na mesma página.
+ *  quem lê com a gente · liga dos leitores · pequenas glórias · Afinidades literárias
  * Os cálculos ficam todos em lib/liga.ts (os mesmos da jornada e do resumo).
  */
 
@@ -57,7 +57,7 @@ export function QuemLeComAGente({ cartas, acoes }: { cartas: Map<string, string 
     <section aria-labelledby="t-quem">
       <div className={linhaTitulo}>
         <h2 id="t-quem" className={titulo}>
-          quem lê com a gente.
+          Participantes
         </h2>
         <span className="text-[12px] text-cinza">
           {membros.length} {membros.length === 1 ? "pessoa" : "pessoas"}
@@ -149,13 +149,12 @@ export function LigaDosLeitores({ d, selecao }: { d: Dados; selecao: ReturnType<
     <section aria-labelledby="t-liga">
       <div className={linhaTitulo}>
         <h2 id="t-liga" className={`${titulo} flex items-center gap-2`}>
-          liga dos leitores.
+          Ranking de leitura
           <span className="text-bordo">
             <EmblemaLiga tamanho={18} />
           </span>
         </h2>
       </div>
-      <p className="-mt-1 mb-3 font-revista text-[14px] text-tinta-suave italic">Diferentes ritmos, uma paixão em comum.</p>
       <div className="flex gap-2">
         <label className="relative min-w-0 flex-[3]">
           <span className="sr-only">Categoria</span>
@@ -196,57 +195,7 @@ export function LigaDosLeitores({ d, selecao }: { d: Dados; selecao: ReturnType<
 
       {comValor.length ? (
         <>
-          {/* pódio editorial: alturas marcam a posição, não o tamanho do número */}
-          <ol aria-label="pódio" className="mt-6 flex items-end justify-center gap-2 sm:gap-3">
-            {ordem.map((l) => {
-              const cor = CORES_PODIO[Math.min(2, l.posicao - 1)];
-              const lider = l.posicao === 1;
-              return (
-                <li key={l.m.usuario_id} className="flex w-[31%] max-w-[150px] min-w-0 flex-col items-center">
-                  {lider ? (
-                    <span aria-hidden className="mb-1 text-bordo">
-                      <EmblemaLiga tamanho={22} />
-                    </span>
-                  ) : null}
-                  <Link href={perfil(l.m)} className="flex flex-col items-center">
-                    <Avatar pessoa={l.m.pessoa} tamanho={lider ? 64 : 52} className={lider ? "ring-2 ring-bordo ring-offset-2 ring-offset-creme" : ""} />
-                    <span className="mt-1.5 max-w-full truncate text-[13px] font-semibold text-ameixa">{nome(l.m)}</span>
-                  </Link>
-                  <span className="text-[12px] text-tinta-suave tabular-nums">
-                    {valor(l)} <span className="text-cinza">{info.unidade(l.valor!)}</span>
-                  </span>
-                  <span className={`mt-2 flex w-full items-start justify-center rounded-t-[4px] pt-2 font-revista text-[22px] ${cor.fundo} ${cor.texto} ${cor.altura}`}>
-                    {l.posicao}º{empate.has(l.posicao) ? <span className="ml-1 self-center font-sans text-[10px] font-semibold">empate</span> : null}
-                  </span>
-                </li>
-              );
-            })}
-          </ol>
-          <span aria-hidden className="block h-px bg-linha" />
-
-          {resto.length ? (
-            <ol className="mt-1">
-              {resto.map((l) => (
-                <li key={l.m.usuario_id} className="grid grid-cols-[30px_32px_minmax(0,1fr)_auto] items-center gap-x-3 border-b border-linha py-2.5">
-                  <span className="text-center text-[13px] text-tinta-suave tabular-nums">{l.posicao}º</span>
-                  <Link href={perfil(l.m)}>
-                    <Avatar pessoa={l.m.pessoa} tamanho={32} />
-                  </Link>
-                  <span className="min-w-0">
-                    <Link href={perfil(l.m)} className="flex items-center gap-1.5">
-                      <span className="truncate text-[14px] font-semibold text-ameixa hover:text-bordo">{nome(l.m)}</span>
-                      {l.m.usuario_id === eu ? <span aria-label="você" className="size-1.5 flex-none rounded-full bg-bordo" /> : null}
-                      {l.provisorio ? <span className="flex-none rounded-[3px] border border-linha px-1 text-[10px] text-cinza">provisório</span> : null}
-                    </Link>
-                    {l.detalhe ? <span className="block truncate text-[11px] text-cinza">{l.detalhe}</span> : null}
-                  </span>
-                  <span className="text-right text-[14px] font-semibold text-ameixa tabular-nums">
-                    {valor(l)} <span className="block text-[11px] font-normal text-cinza">{info.unidade(l.valor!)}</span>
-                  </span>
-                </li>
-              ))}
-            </ol>
-          ) : null}
+          <ol className="mt-4 divide-y divide-linha border-y border-linha">{comValor.map(l=><li key={l.m.usuario_id} className="grid grid-cols-[28px_36px_minmax(0,1fr)_auto] items-center gap-3 py-3"><span className="font-revista text-lg tabular-nums text-bordo">{l.posicao}º</span><Link href={perfil(l.m)}><Avatar pessoa={l.m.pessoa} tamanho={36}/></Link><div className="min-w-0"><Link href={perfil(l.m)} className="block truncate text-sm font-semibold text-ameixa">{nome(l.m)}</Link>{l.detalhe?<p className="truncate text-xs text-cinza">{l.detalhe}</p>:null}{empate.has(l.posicao)||l.provisorio?<p className="text-[10px] text-cinza">{empate.has(l.posicao)?"Empate":""}{l.provisorio?" · Provisório":""}</p>:null}</div><span className="text-right text-sm font-semibold tabular-nums text-ameixa">{valor(l)}<span className="block text-xs font-normal text-cinza">{info.unidade(l.valor!)}</span></span></li>)}</ol>
           {linhas.some((l) => l.valor === null) ? (
             <p className="mt-2 text-[11px] text-cinza">
               Sem dados nesta categoria: {linhas.filter((l) => l.valor === null).map((l) => nome(l.m)).join(", ")}.
@@ -276,7 +225,7 @@ export function PequenasGlorias({ d, periodo }: { d: Dados; periodo: Periodo }) 
     <section aria-labelledby="t-glorias">
       <div className={linhaTitulo}>
         <h2 id="t-glorias" className={titulo}>
-          pequenas glórias.
+          Conquistas
         </h2>
         <span className="text-[12px] text-cinza">{periodo.id === "geral" ? "todo o período" : periodo.nome}</span>
       </div>

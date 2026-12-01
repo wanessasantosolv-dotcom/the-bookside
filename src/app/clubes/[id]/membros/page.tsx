@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect,useState } from "react";
 import { useRouter } from "next/navigation";
 import { useClube } from "@/components/clube/ClubeContexto";
 import { LigaDosLeitores, NaMesmaPagina, PequenasGlorias, QuemLeComAGente, useConsolidar, useDadosDaLiga, useSelecaoDaLiga } from "@/components/liga/Liga";
@@ -20,6 +21,8 @@ export default function MembrosPage() {
   const router = useRouter();
   const consulta = useDadosDaLiga();
   const selecao = useSelecaoDaLiga();
+  const [aba,setAba]=useState<"membros"|"ranking">("membros");
+  useEffect(()=>{if(window.location.hash==="#t-liga"||new URLSearchParams(window.location.search).get("aba")==="ranking")setAba("ranking")},[]);
   useConsolidar(consulta.dados?.d, consulta.dados?.datas);
 
   async function sair() {
@@ -50,33 +53,10 @@ export default function MembrosPage() {
   const comLiga = !identidade?.semRanking;
   const temRegistro = d.livros.some((l) => l.estado !== "sugerido") || [...(d.pessoais?.values() ?? [])].some((ls) => ls?.some((l) => l.status === "lido"));
 
-  return (
-    <div className="grid gap-10 px-5 pt-6 pb-10 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-x-14 lg:px-0 lg:pt-8">
-      <div className="min-w-0 lg:col-start-1">
-        <QuemLeComAGente cartas={cartas} acoes={acoes} />
-      </div>
-      {comLiga ? (
-        <div className="min-w-0 lg:col-start-2 lg:row-span-4 lg:row-start-1">
-          <div className="lg:sticky lg:top-[120px]">
-            {temRegistro ? (
-              <LigaDosLeitores d={d} selecao={selecao} />
-            ) : (
-              <section>
-                <h2 className="font-revista text-[22px] text-ameixa">Toda jornada tem um começo.</h2>
-                <p className="mt-1 text-[13px] text-tinta-suave">Os destaques literários aparecerão conforme as leituras forem registradas.</p>
-              </section>
-            )}
-          </div>
-        </div>
-      ) : null}
-      {comLiga && temRegistro ? (
-        <div className="min-w-0 lg:col-start-1">
-          <PequenasGlorias d={d} periodo={selecao.periodo} />
-        </div>
-      ) : null}
-      <div className="min-w-0 lg:col-start-1">
-        <NaMesmaPagina d={d} />
-      </div>
-    </div>
-  );
+  return <div className="space-y-6 px-4 pt-5 pb-8 sm:px-5 lg:px-0">
+    <header className="flex items-center justify-between gap-3"><h1 className="font-revista text-[26px] text-ameixa">Membros</h1><Link href={`/clubes/${clube.id}/convidar`} className="rounded-full bg-bordo px-4 py-2 text-sm font-semibold text-creme">+ Convidar</Link></header>
+    {comLiga?<nav aria-label="Seções dos membros" className="mx-auto flex w-fit gap-1 rounded-full bg-creme-quente p-1">{(["membros","ranking"] as const).map(a=><button key={a} type="button" aria-pressed={aba===a} onClick={()=>{setAba(a);const u=new URL(window.location.href);if(a==="ranking")u.searchParams.set("aba","ranking");else u.searchParams.delete("aba");u.hash="";window.history.replaceState(null,"",u)}} className={`min-h-10 rounded-full px-5 text-sm ${aba===a?"bg-creme font-semibold text-bordo shadow-sm":"text-cinza"}`}>{a==="membros"?"Participantes":"Ranking"}</button>)}</nav>:null}
+    {aba==="ranking"&&comLiga?<div className="grid gap-6 lg:grid-cols-2 lg:gap-8">{temRegistro?<><LigaDosLeitores d={d} selecao={selecao}/><PequenasGlorias d={d} periodo={selecao.periodo}/></>:<p className="text-sm text-cinza">Nenhum registro de leitura para o ranking.</p>}</div>:<div className="grid gap-6 lg:grid-cols-2 lg:gap-8"><QuemLeComAGente cartas={cartas} acoes={papel==="moderadora"?<Link href={`/clubes/${clube.id}/convidar#gerenciar-membros`} className="text-sm font-semibold text-bordo">Gerenciar membros</Link>:null}/><NaMesmaPagina d={d}/></div>}
+  </div>;
+
 }

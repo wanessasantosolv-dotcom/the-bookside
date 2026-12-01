@@ -64,8 +64,8 @@ const desvioPadrao = (xs: number[]) => {
   return m === null ? null : Math.sqrt(xs.reduce((t, x) => t + (x - m) ** 2, 0) / xs.length);
 };
 
-const titulo = "font-revista text-[26px] leading-none text-bordo italic lg:text-[30px]";
-const etiqueta = "font-mono text-[10px] tracking-[.16em] text-tinta-suave uppercase";
+const titulo = "font-revista text-[21px] leading-tight text-ameixa lg:text-[24px]";
+const etiqueta = "text-xs font-medium text-tinta-suave";
 
 function Secao({ id, nome, extra, children, className = "" }: { id: string; nome: string; extra?: ReactNode; children: ReactNode; className?: string }) {
   return (
@@ -153,6 +153,7 @@ function Jornada({
     return [...s].sort((a, b) => b - a);
   }, [todas, anoAtual]);
   const [periodo, setPeriodo] = useState<Periodo>(anoAtual);
+  const [aba,setAba]=useState<"ano"|"destaques">("ano");
   const doPeriodo = periodo === "tudo" ? todas : todas.filter((x) => x.fim?.getFullYear() === periodo);
   const semData = periodo === "tudo" ? todas.filter((x) => !x.fim).length : 0;
 
@@ -161,7 +162,7 @@ function Jornada({
       <div className="px-5 pt-8 lg:px-0">
         <Cabecalho periodo={periodo} anos={anos} setPeriodo={setPeriodo} clubeId={clube.id} />
         <div className="mt-8 border-y border-linha py-12 text-center lg:border-fio">
-          <p className="font-revista text-[28px] text-bordo italic">o primeiro capítulo.</p>
+          <p className="font-revista text-[28px] text-bordo italic">Nenhuma leitura concluída</p>
           <p className="mt-1.5 text-[14px] text-tinta-suave">a trajetória do clube começa com a primeira leitura concluída.</p>
         </div>
         <Meta clube={clube} ano={anoAtual} concluidos={0} podeEditar={podeEditar} recarregar={recarregar} />
@@ -169,17 +170,21 @@ function Jornada({
     );
 
   return (
-    <div className="space-y-14 px-5 pt-6 pb-6 lg:px-0 lg:pt-8">
+    <div className="space-y-6 px-4 pt-5 pb-6 sm:px-5 lg:px-0 lg:pt-6">
       <Cabecalho periodo={periodo} anos={anos} setPeriodo={setPeriodo} clubeId={clube.id} />
-      {periodo !== "tudo" ? <Meta clube={clube} ano={periodo} concluidos={doPeriodo.length} podeEditar={podeEditar} recarregar={recarregar} /> : null}
+      <nav aria-label="Seções da jornada do clube" className="mx-auto flex w-fit gap-1 rounded-full bg-creme-quente p-1">{(["ano","destaques"] as const).map(a=><button key={a} type="button" aria-pressed={aba===a} onClick={()=>setAba(a)} className={`min-h-10 rounded-full px-6 text-sm ${aba===a?"bg-creme text-bordo font-semibold shadow-sm":"text-cinza"}`}>{a==="ano"?"O ano":"Destaques"}</button>)}</nav>
+      {periodo !== "tudo" ? <Meta key={periodo} clube={clube} ano={periodo} concluidos={doPeriodo.length} podeEditar={podeEditar} recarregar={recarregar} /> : null}
       <Numeros leituras={doPeriodo} encontros={encontros} periodo={periodo} semData={semData} clube={clube} />
+      {aba==="ano"?<>
       <AnoEmLivros leituras={doPeriodo} todas={todas} periodo={periodo} anos={anos} />
+      </>:<>
       <Destaques leituras={doPeriodo} membros={membros} eu={eu} clubeId={clube.id} />
       <Gosto leituras={doPeriodo} />
       <Mundo leituras={doPeriodo} />
       <Turma leituras={doPeriodo} todas={todas} livros={livros} membros={membros} eu={eu} periodo={periodo} />
       <HistoricoDasGlorias clubeId={clube.id} membros={membros} eu={eu} periodo={periodo} />
-      <Secao id="t-yearbook" nome="o anuário do clube.">
+      </>}
+      <Secao id="t-yearbook" nome="Retrospectivas">
         <p className="text-[14px] text-tinta-suave">um ano de livros, encontros e diferentes perspectivas.</p>
         <div className="mt-4 flex flex-wrap gap-2">
           {anos.map((a) => (
@@ -199,8 +204,7 @@ function Cabecalho({ periodo, anos, setPeriodo, clubeId }: { periodo: Periodo; a
   return (
     <header className="flex flex-wrap items-end justify-between gap-4">
       <div>
-        <h1 className="font-revista text-[34px] leading-none text-bordo italic lg:text-[46px]">nossa jornada literária.</h1>
-        <p className="mt-2 font-revista text-[16px] text-tinta-suave italic">um pouco mais que livros.</p>
+        <h1 className="font-revista text-[28px] leading-tight text-ameixa lg:text-[32px]">Jornada do clube</h1>
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <div className="flex gap-1 overflow-x-auto rounded-pill border border-linha p-1 [scrollbar-width:none]" role="group" aria-label="período">
@@ -218,7 +222,7 @@ function Cabecalho({ periodo, anos, setPeriodo, clubeId }: { periodo: Periodo; a
   );
 }
 
-/* ───────── our reading goal. ───────── */
+/* ───────── Meta de leitura ───────── */
 function Meta({ clube, ano, concluidos, podeEditar, recarregar }: { clube: ReturnType<typeof useClube>["clube"]; ano: number; concluidos: number; podeEditar: boolean; recarregar: () => void }) {
   const metas = (clube.metas && typeof clube.metas === "object" ? clube.metas : {}) as Record<string, number>;
   const meta = typeof metas[String(ano)] === "number" && metas[String(ano)] > 0 ? metas[String(ano)] : null;
@@ -271,9 +275,9 @@ function Meta({ clube, ano, concluidos, podeEditar, recarregar }: { clube: Retur
   if (!meta)
     return (
       <section aria-labelledby="t-meta" className="cartao-clube p-6">
-        <p className={etiqueta}>our reading goal. · {ano}</p>
+        <p className={etiqueta}>Meta de leitura · {ano}</p>
         <h2 id="t-meta" className="mt-2 font-revista text-[24px] text-ameixa italic">
-          what&apos;s our reading goal?
+          Definir meta anual
         </h2>
         <p className="mt-1 text-[14px] text-tinta-suave">
           {podeEditar ? "definam quantos livros querem ler juntos neste ano." : "quem organiza o clube pode definir quantos livros vocês querem ler juntos neste ano."}
@@ -305,9 +309,9 @@ function Meta({ clube, ano, concluidos, podeEditar, recarregar }: { clube: Retur
         </span>
       </div>
       <div>
-        <p className={etiqueta}>our reading goal. · {ano}</p>
+        <p className={etiqueta}>Meta de leitura · {ano}</p>
         <h2 id="t-meta" className="mt-2 font-revista text-[26px] leading-tight text-ameixa italic">
-          {alcancou ? "goal unlocked." : `${concluidos} de ${plural(meta, "livro", "livros")}`}
+          {alcancou ? "Meta atingida" : `${concluidos} de ${plural(meta, "livro", "livros")}`}
         </h2>
         <p className="mt-1 text-[14px] text-tinta-suave">
           {alcancou
@@ -353,7 +357,7 @@ function Numeros({ leituras, encontros, periodo, semData, clube }: { leituras: L
     periodo === "tudo" ? (dias >= 365 ? `${plural(Math.floor(dias / 365), "ano", "anos")} de clube` : plural(dias, "dia", "dias") + " de clube") : null,
   ].filter(Boolean);
   return (
-    <Secao id="t-numeros" nome="o clube em números.">
+    <Secao id="t-numeros" nome="O clube em números">
       <dl className="grid grid-cols-2 gap-x-6 gap-y-6 lg:grid-cols-4">
         {principais.map((p, i) => (
           <div key={p.r} className={i === 0 ? "" : ""}>
@@ -394,7 +398,7 @@ function AnoEmLivros({ leituras, todas, periodo, anos }: { leituras: Leitura[]; 
   return (
     <Secao
       id="t-ano"
-      nome="um ano em livros."
+      nome="Ritmo de leitura"
       extra={
         <div className="flex rounded-pill border border-linha p-0.5" role="group" aria-label="medida">
           {(["livros", "paginas"] as const).map((m) => (
@@ -502,7 +506,7 @@ function Destaques({ leituras, membros, eu, clubeId }: { leituras: Leitura[]; me
 
   if (!cards.length && !divisivo)
     return (
-      <Secao id="t-destaques" nome="the highs & lows.">
+      <Secao id="t-destaques" nome="Destaques de leitura">
         <p className="font-revista text-[19px] text-ameixa italic">o veredito ainda não saiu.</p>
         <p className="mt-1 text-[13px] text-tinta-suave">ainda não há leituras e avaliações suficientes para comparar.</p>
       </Secao>
@@ -511,7 +515,7 @@ function Destaques({ leituras, membros, eu, clubeId }: { leituras: Leitura[]; me
   return (
     <div className="space-y-12">
       {cards.length ? (
-        <Secao id="t-destaques" nome="the highs & lows.">
+        <Secao id="t-destaques" nome="Destaques de leitura">
           <ul className="grid grid-cols-2 gap-x-5 gap-y-7 sm:grid-cols-3">
             {cards.map((c, i) => (
               <li key={c.rotulo} className={`flex gap-3 ${i % 3 === 1 ? "sm:translate-y-3" : ""}`}>
@@ -533,7 +537,7 @@ function Destaques({ leituras, membros, eu, clubeId }: { leituras: Leitura[]; me
 
       <div className="grid gap-12 lg:grid-cols-2 lg:gap-10">
         {divisivo ? (
-          <Secao id="t-divisivo" nome="o que mais dividiu.">
+          <Secao id="t-divisivo" nome="Livro mais divisivo">
             <div className="flex gap-4">
               <Link href={`/clubes/${clubeId}/livro/${divisivo.l.id}`} className="w-[86px] flex-none">
                 <CapaAuto livro={divisivo.l.livro} className="w-full [&>span:last-child]:hidden" />
@@ -559,7 +563,7 @@ function Destaques({ leituras, membros, eu, clubeId }: { leituras: Leitura[]; me
           </Secao>
         ) : null}
         {unanime ? (
-          <Secao id="t-unanime" nome="o favorito unânime.">
+          <Secao id="t-unanime" nome="Favorito unânime">
             <div className="flex gap-4">
               <Link href={`/clubes/${clubeId}/livro/${unanime.l.id}`} className="w-[86px] flex-none">
                 <CapaAuto livro={unanime.l.livro} className="w-full [&>span:last-child]:hidden" />
@@ -602,7 +606,7 @@ function Gosto({ leituras }: { leituras: Leitura[] }) {
   if (!leituras.length) return null;
   return (
     <div className="grid gap-12 lg:grid-cols-2 lg:gap-10">
-      <Secao id="t-gosto" nome="nosso gosto literário.">
+      <Secao id="t-gosto" nome="Gêneros mais lidos">
         {generos.length ? (
           <>
             <ul className="space-y-3.5">
@@ -643,7 +647,7 @@ function Gosto({ leituras }: { leituras: Leitura[] }) {
           <p className="text-[13px] text-tinta-suave">identificando os gêneros dos livros…</p>
         )}
       </Secao>
-      <Secao id="t-autores" nome="as autorias.">
+      <Secao id="t-autores" nome="Autores mais lidos">
         <ul className="space-y-3">
           {(todosAutores ? autores : autores.slice(0, 3)).map(([a, ls]) => {
             const m = media(ls.map((x) => x.media).filter((v): v is number => v !== null));
@@ -679,7 +683,7 @@ function Gosto({ leituras }: { leituras: Leitura[] }) {
   );
 }
 
-/* ───────── around the world. ───────── */
+/* ───────── Nacionalidades ───────── */
 function Mundo({ leituras }: { leituras: Leitura[] }) {
   const autores = useMemo(() => [...new Set(leituras.flatMap((x) => autoresDoLivro(x.l.livro.autor)))], [leituras]);
   const [paises, setPaises] = useState<Record<string, Pais | null> | null>(null);
@@ -710,7 +714,7 @@ function Mundo({ leituras }: { leituras: Leitura[] }) {
   const lista = [...porPais.values()].sort((a, b) => b.livros.length - a.livros.length);
   const escolhido = sel ? porPais.get(sel) : null;
   return (
-    <Secao id="t-mundo" nome="around the world." extra={lista.length ? <span className="text-[12px] text-tinta-suave">{plural(lista.length, "país", "países")}</span> : null}>
+    <Secao id="t-mundo" nome="Nacionalidades" extra={lista.length ? <span className="text-[12px] text-tinta-suave">{plural(lista.length, "país", "países")}</span> : null}>
       {!paises ? (
         <p className="text-[13px] text-tinta-suave">procurando a nacionalidade dos autores…</p>
       ) : lista.length ? (
@@ -776,7 +780,7 @@ function Turma({
   });
   void livros;
   return (
-    <Secao id="t-turma" nome="quem lê com a gente.">
+    <Secao id="t-turma" nome="Participação dos membros">
       <ul className="grid gap-x-10 gap-y-5 sm:grid-cols-2">
         {linhas.map((x) => (
           <li key={x.m.usuario_id} className="flex items-center gap-3">
@@ -811,7 +815,7 @@ function HistoricoDasGlorias({ clubeId, membros, eu, periodo }: { clubeId: strin
   const nome = (id: string) => (id === eu ? "você" : nomeDe(membros.find((m) => m.usuario_id === id)?.pessoa));
   const cor = (id: string) => DISTINCOES.find((x) => x.id === id)?.cor ?? "meta";
   return (
-    <Secao id="t-glorias-hist" nome="pequenas glórias de cada mês.">
+    <Secao id="t-glorias-hist" nome="Conquistas por mês">
       <ol className="divide-y divide-linha">
         {meses.map((m) => (
           <li key={m.periodo} className="grid gap-3 py-4 sm:grid-cols-[150px_minmax(0,1fr)]">
