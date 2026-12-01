@@ -547,9 +547,26 @@ export function InicioColecao({ direcao = "atual" }: { direcao?: DirecaoInicio }
             <LeituraAtual novo />
           </div>
           <nav className={estilos.atalhosDiarios} aria-label="Atalhos de leitura">
-            <Link href="/desafios"><Icone d={ICONES.trofeu} tamanho={23}/><strong>Desafios</strong><span>Explorar ↗</span></Link>
-            <Link href="/perfil?aba=jornada"><Icone d={ICONES.bussola} tamanho={23}/><strong>Jornada</strong><span>Meu progresso ↗</span></Link>
-            {!fezTeste ? <Link href="/nas-entrelinhas"><VersoCarta largura={25} /><strong>Nas entrelinhas</strong><span>Fazer teste ↗</span></Link> : null}
+            <Link href="/desafios" className={estilos.atalhoDesafios}>
+              <span className={estilos.arteAtalho} aria-hidden>
+                <svg viewBox="0 0 120 72" fill="none">
+                  <g transform="translate(19 9) rotate(-13 28 28)"><circle cx="28" cy="28" r="26" fill="#35466c"/><circle cx="28" cy="28" r="21" stroke="#bfc9e2"/><path d="M16 23Q22 19 28 24Q34 19 40 23V37Q34 33 28 39Q22 33 16 37Z M28 24V39" stroke="#f5f3e9" strokeWidth="1.5"/></g>
+                  <g transform="translate(54 4) rotate(12 30 30)"><path d="M30 1L38 7L48 6L52 16L59 23L56 33L58 43L48 48L42 57L31 55L21 59L14 51L4 47L6 36L1 27L8 19L11 9L22 9Z" fill="#52664e"/><circle cx="30" cy="30" r="21" stroke="#d9df8b"/><path d="M30 13L34 25L47 30L34 34L30 47L26 34L13 30L26 25Z" fill="#d9df8b"/></g>
+                </svg>
+              </span><strong>Desafios</strong><span>Explorar <span aria-hidden>↗</span></span>
+            </Link>
+            <Link href="/perfil?aba=jornada" className={estilos.atalhoJornada}>
+              <span className={estilos.arteAtalho} aria-hidden>
+                <svg viewBox="0 0 120 72" fill="none">
+                  <rect x="13" y="26" width="15" height="34" rx="1.5" fill="#52664e"/><rect x="31" y="13" width="17" height="47" rx="1.5" fill="#35466c"/><rect x="51" y="22" width="12" height="38" rx="1.5" fill="#8196ce"/><rect x="66" y="7" width="19" height="53" rx="1.5" fill="#75132c"/><rect x="88" y="17" width="15" height="43" rx="1.5" stroke="#35466c" strokeDasharray="2 2"/>
+                  <path d="M16 32H25M34 19H45M54 28H60M70 14H81" stroke="#fff" strokeOpacity=".7"/><rect x="8" y="43" width="104" height="23" rx="5" fill="#f6f5ee" fillOpacity=".9" stroke="#fff"/><path d="M20 55H39L48 50L57 55L69 47L79 50L97 47" stroke="#35466c" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                </svg>
+              </span><strong>Jornada</strong><span>Meu progresso <span aria-hidden>↗</span></span>
+            </Link>
+            {!fezTeste ? <Link href="/nas-entrelinhas" className={estilos.atalhoTeste}>
+              <span className={estilos.arteAtalho} aria-hidden><span className={estilos.cartasAtalho}><VersoCarta largura={39}/><VersoCarta largura={42}/></span></span>
+              <strong>Nas entrelinhas</strong><span>Fazer teste <span aria-hidden>↗</span></span>
+            </Link> : null}
           </nav>
           <div className={estilos.clubesDiarios}><ComConta><Clubes novo somenteLeitura /></ComConta></div>
           <div className={estilos.feedDiario}><ComConta><Amigos vitrine /></ComConta></div>
