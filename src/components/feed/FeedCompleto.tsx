@@ -202,6 +202,7 @@ function Destaques({
 export function FeedCompleto({ versao = 0, compacto = false }: { versao?: number; compacto?: boolean }) {
   const eu = useMeuId();
   const trilho = useRef<HTMLUListElement>(null);
+  const [filtro,setFiltro] = useState<"tudo"|"seguindo"|"clubes"|"meus">("tudo");
   const [escolha, setEscolha] = useState<{ conta: string | null; pessoa: string }>();
   const autor = escolha?.conta === eu ? escolha?.pessoa || undefined : undefined;
   const seguidos = useConsulta(async () => ({ eu, pessoas: eu ? await listaDeSeguidores(eu, "seguindo") : [] }), [eu]);
@@ -225,7 +226,7 @@ export function FeedCompleto({ versao = 0, compacto = false }: { versao?: number
   }, [eu, autor, versao]);
 
   const dados = feed.dados?.eu === eu && feed.dados?.autor === autor ? feed.dados : undefined;
-  const visiveis = (dados?.atividades ?? []).slice(0, compacto ? 15 : 60);
+  const visiveis = (dados?.atividades ?? []).filter(a => filtro === "tudo" || (filtro === "seguindo" && amigos.some(p => p.id === a.autor)) || (filtro === "clubes" && !!a.clube_id) || (filtro === "meus" && a.autor === eu));
   const lendo = (dados?.lendo ?? []).filter(({ pessoa }) => !autor || pessoa.id === autor);
   const mesmos = (dados?.mesmos ?? []).filter(({ pessoa }) => !autor || pessoa.id === autor);
 
@@ -277,6 +278,7 @@ export function FeedCompleto({ versao = 0, compacto = false }: { versao?: number
         <>
           {!compacto ? <Destaques mesmos={mesmos} mostrarLembranca={!autor || autor === eu} /> : null}
           {amigasLendo}
+          <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filtrar publicações">{([["tudo","Tudo"],["seguindo","Seguindo"],["clubes","Clubes"],["meus","Minhas"]] as const).map(([id,label]) => <button key={id} type="button" aria-pressed={filtro===id} onClick={()=>setFiltro(id)} className={`rounded-full px-3 py-2 text-xs font-medium ${filtro===id ? "bg-bordo text-creme-quente" : "border border-linha text-cinza hover:text-bordo"}`}>{label}</button>)}<label className="ml-auto flex items-center gap-1 text-xs text-cinza"><span className="sr-only">Pessoa</span><select className="max-w-[140px] rounded-md border border-linha bg-creme-quente p-2" value={autor ?? ""} onChange={e=>setEscolha({conta:eu,pessoa:e.target.value})}><option value="">Todas as pessoas</option>{amigos.map(p=><option key={p.id} value={p.id}>{nomeDe(p)}</option>)}</select></label></div>
           <section aria-label="Atividades" className="space-y-3">
             {!visiveis.length ? (
               <Vazio
