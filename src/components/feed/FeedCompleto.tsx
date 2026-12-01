@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { CapaAuto } from "@/components/CapaAuto";
 import { CapaLivro } from "@/components/CapaLivro";
 import { Carregando, ErroOuFalta, Vazio } from "@/components/social/Estados";
@@ -201,7 +201,7 @@ function Destaques({
 
 export function FeedCompleto({ versao = 0, compacto = false }: { versao?: number; compacto?: boolean }) {
   const eu = useMeuId();
-  const [abaSocial, setAbaSocial] = useState<"amigos" | "leituras">("amigos");
+  const trilho = useRef<HTMLUListElement>(null);
   const [escolha, setEscolha] = useState<{ conta: string | null; pessoa: string }>();
   const autor = escolha?.conta === eu ? escolha?.pessoa || undefined : undefined;
   const seguidos = useConsulta(async () => ({ eu, pessoas: eu ? await listaDeSeguidores(eu, "seguindo") : [] }), [eu]);
@@ -230,35 +230,34 @@ export function FeedCompleto({ versao = 0, compacto = false }: { versao?: number
   const mesmos = (dados?.mesmos ?? []).filter(({ pessoa }) => !autor || pessoa.id === autor);
 
   const amigasLendo = lendo.length ? (
-    <ul className="flex gap-4 overflow-x-auto pb-1">
-      {lendo.map(({ pessoa, livro }) => (
-        <li key={pessoa.id} className="w-[58px] flex-none text-center">
-          <Link
-            href={`/livro/${livro.id}`}
-            aria-label={`${nomeDe(pessoa)} está lendo ${livro.titulo}`}
-          >
-            <CapaAuto
-              livro={livro}
-              className="w-full [&>span:last-child]:hidden"
-            />
-          </Link>
-          <Link
-            href={pessoa.usuario ? `/u/${pessoa.usuario}` : "#"}
-            className="mt-1.5 flex items-center justify-center gap-1"
-          >
-            <Avatar pessoa={pessoa} tamanho={14} className="!text-[7px]" />
-            <span className="truncate font-accent text-xs italic">
-              {pessoa.nome || pessoa.usuario}
-            </span>
-          </Link>
-        </li>
-      ))}
-    </ul>
+    <section aria-label="Lendo agora" className="min-w-0">
+      <div className="mb-3 flex items-center justify-between gap-2">
+        <h2 className="font-texto text-[15px] font-semibold text-ameixa">Lendo agora</h2>
+        <div className="flex items-center gap-1">
+          <button type="button" aria-label="Leituras anteriores" onClick={() => trilho.current?.scrollBy({left:-240,behavior:"auto"})} className="grid size-8 place-items-center rounded-full border border-linha text-cinza hover:text-bordo">‹</button>
+          <button type="button" aria-label="Próximas leituras" onClick={() => trilho.current?.scrollBy({left:240,behavior:"auto"})} className="grid size-8 place-items-center rounded-full border border-linha text-cinza hover:text-bordo">›</button>
+        </div>
+      </div>
+      <ul ref={trilho} className="flex snap-x gap-3 overflow-x-auto pb-2 [scrollbar-width:thin]">
+        {lendo.map(({ pessoa, livro }, i) => {
+          const percentual = livro.paginas && livro.paginaAtual != null ? Math.min(100, Math.max(0, Math.round(livro.paginaAtual / livro.paginas * 100))) : null;
+          return <li key={pessoa.id} className="w-[84px] flex-none snap-start sm:w-[94px]">
+            <Link href={`/livro/${livro.id}`} aria-label={`${nomeDe(pessoa)} está lendo ${livro.titulo}`} title={livro.titulo} className="relative block rounded-[12px] border p-[3px]" style={{borderColor:["#52664e","#75132c","#8196ce"][i%3]}}>
+              <span className="block overflow-hidden rounded-[8px]"><CapaAuto livro={livro} className="w-full [&>span:last-child]:hidden"/></span>
+            </Link>
+            <Link href={pessoa.usuario ? `/u/${pessoa.usuario}` : "/pessoas"} className="mt-1.5 flex items-center gap-1.5">
+              <Avatar pessoa={pessoa} tamanho={20}/>
+              <span className="min-w-0 truncate text-[11px] font-medium text-ameixa">{nomeDe(pessoa)}</span>
+            </Link>
+            {percentual !== null ? <span className="mt-1 block pl-[26px] text-[10px] tabular-nums text-cinza">{percentual}% lido</span> : <span className="mt-1 block pl-[26px] text-[10px] text-cinza">Lendo</span>}
+          </li>;
+        })}
+      </ul>
+    </section>
   ) : null;
 
   return (
     <div className="space-y-4">
-      {compacto ? <div className="flex gap-5 border-b border-linha text-sm" role="group" aria-label="Exibição das atividades"><button type="button" aria-pressed={abaSocial === "amigos"} onClick={() => setAbaSocial("amigos")} className={`min-h-10 border-b-2 ${abaSocial === "amigos" ? "border-bordo font-semibold text-bordo" : "border-transparent text-cinza"}`}>Seguindo</button><button type="button" aria-pressed={abaSocial === "leituras"} onClick={() => setAbaSocial("leituras")} className={`min-h-10 border-b-2 ${abaSocial === "leituras" ? "border-bordo font-semibold text-bordo" : "border-transparent text-cinza"}`}>Lendo agora</button></div> : null}
       {!compacto ? <section aria-label="Filtros de atividades" className="rounded-[22px] bg-creme-quente p-3.5 ring-1 ring-linha sm:p-4">
         <div className="flex flex-wrap items-end justify-between gap-2">
           <label className="min-w-0 flex-1 text-sm font-semibold text-ameixa">
@@ -277,13 +276,8 @@ export function FeedCompleto({ versao = 0, compacto = false }: { versao?: number
       {feed.erro ? <ErroOuFalta erro={feed.erro} onTentar={feed.recarregar} /> : !dados ? <Carregando /> : (
         <>
           {!compacto ? <Destaques mesmos={mesmos} mostrarLembranca={!autor || autor === eu} /> : null}
-          {!compacto && amigasLendo ? (
-            <section className="rounded-[22px] bg-descoberta-suave p-4 lg:hidden">
-              <h2 className="text-sm font-semibold text-descoberta-tinta">Lendo agora</h2>
-              <div className="mt-2">{amigasLendo}</div>
-            </section>
-          ) : null}
-          {compacto && abaSocial === "leituras" ? <section aria-label="Leituras em andamento" className="space-y-3">{lendo.length ? lendo.map(({ pessoa, livro }) => <article key={pessoa.id} className="flex items-center gap-3 border-b border-linha py-3"><Link href={`/livro/${livro.id}`} className="w-12 flex-none"><CapaAuto livro={livro} className="w-full [&>span:last-child]:hidden"/></Link><div className="min-w-0 flex-1"><Link href={pessoa.usuario ? `/u/${pessoa.usuario}` : "/pessoas"} className="flex items-center gap-2 text-xs text-cinza"><Avatar pessoa={pessoa} tamanho={20}/>{nomeDe(pessoa)}</Link><Link href={`/livro/${livro.id}`} className="mt-1 block text-sm font-semibold text-ameixa">{livro.titulo}</Link><p className="text-xs text-cinza">{livro.autor}</p></div></article>) : <Vazio titulo="Nenhuma leitura em andamento" texto="Siga leitores para acompanhar os livros que estão lendo." acao={{href:"/pessoas",rotulo:"Encontrar leitores"}}/>}<Link href="/pessoas" className="inline-flex min-h-10 items-center text-xs font-semibold text-bordo">Encontrar mais leitores ↗</Link></section> : <section aria-label="Atividades" className="space-y-3">
+          {amigasLendo}
+          <section aria-label="Atividades" className="space-y-3">
             {!visiveis.length ? (
               <Vazio
                 titulo={autor ? "Nenhuma atividade para este filtro" : "Ainda não há atividades por aqui"}
@@ -295,7 +289,7 @@ export function FeedCompleto({ versao = 0, compacto = false }: { versao?: number
             ) : (
               <CartaoAtividade key={item.a.id} a={item.a} pessoa={dados.pessoas.get(item.a.autor) ?? null} editorial />
             ))}
-          </section>}
+          </section>
         </>
       )}
     </div>
