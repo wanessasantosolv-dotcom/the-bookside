@@ -659,3 +659,48 @@
  .cascaVivo .clubeVitrine { grid-template-columns:minmax(0,24%) minmax(0,1fr); padding:10px; gap:8px; }
  .cascaVivo .clubeCapa { max-width:80px; }
 }
+
+/* Revista pessoal: área de leitura ampla, acompanhamento integrado à página. */
+@media(max-width:1023px) {
+ .cascaVivo .inicioDiario { grid-template-columns:minmax(0,1fr); grid-template-areas:none; }
+ .cascaVivo .inicioDiario > .citacaoInicio { grid-area:auto; }
+ .cascaVivo .inicioDiario > .colunaInicioLeitura,.cascaVivo .inicioDiario > .colunaInicioAcompanha { display:contents; }
+ .cascaVivo .inicioDiario .colunaInicioAcompanha > .atalhosDiarios { order:5; }
+}
+@media(min-width:1024px) {
+ .cascaVivo .experimento[data-visual="vivo"] { width:100%; max-width:1600px; padding-inline:clamp(24px,3vw,48px); }
+ .cascaVivo .inicioDiario { grid-template-columns:minmax(0,7fr) minmax(250px,3fr); grid-template-areas:"quote quote" "principal acompanhamento"; column-gap:clamp(24px,3vw,48px); row-gap:24px; align-items:start; }
+ .cascaVivo .inicioDiario > .colunaInicioLeitura { gap:28px; }
+ .cascaVivo .inicioDiario > .colunaInicioAcompanha { gap:20px; padding-inline-start:clamp(20px,2.5vw,36px); border-inline-start:1px solid var(--color-linha); }
+ .cascaVivo .citacaoInicio figure { background:transparent; border:0; border-radius:0; box-shadow:none; padding:4px 0 12px; }
+ .cascaVivo .citacaoInicio blockquote { font-size:clamp(20px,1.7vw,27px); line-height:1.35; }
+ .cascaVivo .vivoHero { padding:0; }
+ .cascaVivo .vivoHero::before { content:none; }
+ .cascaVivo .vivoHero .cartaoLeitura { grid-template-columns:minmax(110px,27%) minmax(0,1fr); padding:clamp(18px,2vw,28px); gap:clamp(18px,2.5vw,36px); height:auto; min-height:0; }
+ .cascaVivo .vivoHero .cartaoLeitura > a { max-width:174px; }
+ .cascaVivo .vivoHero .cartaoLeitura > div > a { font-size:clamp(24px,2vw,34px); -webkit-line-clamp:unset; }
+ .cascaVivo .vivoHero .acoes { display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-start; gap:8px 16px; }
+ .cascaVivo .vivoHero .acoes .iniciarFoco { flex-basis:auto; padding-inline:20px; min-width:150px; }
+ .cascaVivo .colunaInicioLeitura .listaDesejos li { flex-basis:clamp(90px,calc((100% - 48px)/5),150px); }
+ .cascaVivo .colunaInicioLeitura > .clubesDiarios,.cascaVivo .colunaInicioLeitura > .amigosEditorialDesktop { border-top:1px solid var(--color-linha); padding-top:24px; }
+ .cascaVivo .clubeVitrine { grid-template-columns:minmax(70px,18%) minmax(0,1fr); gap:16px; padding:16px; }
+ .cascaVivo .clubeCapa { max-width:100px; }
+ .cascaVivo .socialInicioCard { border:0; border-radius:0; background:transparent; padding:0; }
+ .cascaVivo .socialInicioCard ul { grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px 20px; }
+ .cascaVivo .socialInicioCard li + li { border:0; padding:0; }
+ .cascaVivo .socialInicioCard li > a:first-child { flex-basis:48px; }
+ .metaEditorialDesktop h2 { font-size:16px; font-weight:650; margin-bottom:14px; }
+ .metaEditorialLink { display:block; }
+ .metaEditorialLink > strong { display:block; font:500 clamp(32px,3vw,48px)/1.1 var(--font-fraunces),Georgia,serif; color:var(--color-bordo); }
+ .metaEditorialLink > p { font-size:12px; color:var(--color-cinza); margin-top:5px; }
+ .metaEditorialLink > p:last-child { margin-top:10px; display:flex; justify-content:space-between; }
+ .cascaVivo .colunaInicioAcompanha > .calendarioInicio { border-top:1px solid var(--color-linha); padding-top:20px; }
+ .cascaVivo .calendarioInicio > * { background:transparent; border:0; box-shadow:none; padding-inline:0; }
+ .cascaVivo .colunaInicioAcompanha > .atalhosDiarios { display:flex; flex-direction:column; align-self:stretch; gap:0; border-top:1px solid var(--color-linha); }
+ .cascaVivo .colunaInicioAcompanha > .atalhosDiarios > a { display:grid; grid-template-columns:28px minmax(0,1fr) auto; align-items:center; gap:10px; padding:12px 0; border:0; border-bottom:1px solid var(--color-linha); border-radius:0; background:transparent; color:var(--color-ameixa); }
+ .cascaVivo .colunaInicioAcompanha .arteAtalho { width:28px; height:28px; }
+ .cascaVivo .colunaInicioAcompanha .atalhosDiarios > a > span:last-child { width:auto; font-size:0; }
+ .cascaVivo .colunaInicioAcompanha .atalhosDiarios > a > span:last-child > span { font-size:14px; color:var(--color-bordo); }
+ .revistaEditorialDesktop { display:grid; grid-template-columns:28px minmax(0,1fr) auto; align-items:center; gap:10px; font-size:14px; font-weight:600; padding-bottom:14px; border-bottom:1px solid var(--color-linha); }
+ .revistaEditorialDesktop > svg,.revistaEditorialDesktop > span:last-child { color:var(--color-bordo); }
+}
