@@ -593,3 +593,52 @@
 .cascaVivo .inicioDiario > .atalhosDiarios { order:5; }
 .cascaVivo .inicioDiario > .calendarioInicio { order:6; }
 .cascaVivo .vivoHero .cartaoLeitura > div > .editarLeitura { color:#f1c7d5; }
+
+/* Desktop editorial: colunas independentes, sem linhas compartilhadas. */
+.colunaInicioLeitura,.colunaInicioAcompanha { display:contents; }
+.colunaInicioSocial,.extraInicioDesktop { display:none; }
+.cascaVivo .inicioDiario .colunaInicioLeitura > .vivoHero { order:1; }
+.cascaVivo .inicioDiario .colunaInicioLeitura > .clubesDiarios { order:2; }
+.cascaVivo .inicioDiario .colunaInicioLeitura > .listaDesejos { order:3; }
+.cascaVivo .inicioDiario .colunaInicioAcompanha > .metaInicio { order:4; }
+.cascaVivo .inicioDiario .colunaInicioSocial > .atalhosDiarios { order:5; }
+.cascaVivo .inicioDiario .colunaInicioAcompanha > .calendarioInicio { order:6; }
+@media(max-width:899px) {
+ .cascaVivo .inicioDiario > .colunaInicioSocial { display:contents; }
+}
+@media(min-width:900px) {
+ .cascaVivo .experimento { width:100%; max-width:1600px; padding-inline:clamp(22px,2.5vw,40px); }
+ .cascaVivo .inicioDiario { grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); grid-template-areas:"quote quote" "principal acompanhamento" "social social"; gap:24px; align-items:start; }
+ .cascaVivo .inicioDiario > .citacaoInicio { grid-area:quote; }
+ .cascaVivo .inicioDiario > .colunaInicioLeitura { grid-area:principal; }
+ .cascaVivo .inicioDiario > .colunaInicioAcompanha { grid-area:acompanhamento; }
+ .cascaVivo .inicioDiario > .colunaInicioSocial { grid-area:social; }
+ .cascaVivo .inicioDiario > .colunaInicioLeitura,.cascaVivo .inicioDiario > .colunaInicioAcompanha,.cascaVivo .inicioDiario > .colunaInicioSocial { display:flex; flex-direction:column; gap:24px; min-width:0; align-self:start; }
+ .cascaVivo .inicioDiario .colunaInicioLeitura > *, .cascaVivo .inicioDiario .colunaInicioAcompanha > *, .cascaVivo .inicioDiario .colunaInicioSocial > * { order:initial; min-width:0; }
+ .cascaVivo .citacaoInicio figure { background:var(--inicio-papel); padding:16px 22px; border-radius:10px; }
+ .cascaVivo .citacaoInicio blockquote { font-size:clamp(20px,1.6vw,26px); }
+ .cascaVivo .vivoHero .cartaoLeitura > a { max-width:180px; }
+ .cascaVivo .colunaInicioLeitura .listaDesejos li { flex-basis:calc((100% - 36px)/4); }
+ .cascaVivo .colunaInicioSocial .atalhosDiarios { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+}
+@media(min-width:1280px) {
+ .cascaVivo .inicioDiario { grid-template-columns:minmax(0,42fr) minmax(0,33fr) minmax(0,25fr); grid-template-areas:"quote quote quote" "principal acompanhamento social"; }
+ .extraInicioDesktop { display:block; }
+ .cascaVivo .colunaInicioSocial .atalhosDiarios > a { padding:10px; }
+ .cascaVivo .colunaInicioSocial .arteAtalho { height:62px; }
+}
+.socialInicioCard,.jornadaInicioCard,.popularInicioCard { background:var(--color-creme-quente); border:1px solid var(--color-linha); border-radius:12px; padding:14px; min-width:0; }
+.socialInicioCard ul { display:grid; gap:12px; margin-top:12px; }
+.socialInicioCard li { display:flex; align-items:center; gap:10px; min-width:0; }
+.socialInicioCard li > a:first-child { flex:0 0 44px; }
+.socialInicioCard li > div { min-width:0; flex:1; }
+.socialInicioCard li + li { border-top:1px solid var(--color-linha); padding-top:12px; }
+.socialInicioCard .barraAmiga { height:4px; background:var(--color-linha); border-radius:8px; overflow:hidden; margin-top:5px; }
+.barraAmiga span { display:block; height:100%; background:var(--color-bordo); }
+.jornadaInicioCard dl { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:12px 0; }
+.jornadaInicioCard dd { font:500 28px/1.1 var(--font-fraunces),Georgia,serif; color:var(--color-bordo); }
+.jornadaInicioCard dt { font-size:11px; color:var(--color-cinza); }
+.revistaInicioCard { background:#edd0d9; color:#75132c; border-radius:12px; padding:16px; }
+.revistaInicioCard strong { display:block; font:500 26px/1.2 var(--font-fraunces),Georgia,serif; margin:8px 0; }
+.popularInicioCard ul { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin-top:12px; }
+.popularInicioCard li { min-width:0; }
