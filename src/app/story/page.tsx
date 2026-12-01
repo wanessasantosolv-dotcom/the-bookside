@@ -3,7 +3,7 @@
 import { fotografarPng } from "@/lib/fotografar";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useMemo, useRef, useState } from "react";
-import { CHAMADAS, FORMATOS, MODELOS, Peca, type Conteudo, type Formato, type Modelo } from "@/components/story/Pecas";
+import { CHAMADAS, FORMATOS, MODELOS, MODELOS_LEITURA, Peca, type Conteudo, type Formato, type Modelo } from "@/components/story/Pecas";
 import { diasDeLeitura } from "@/lib/numeros";
 import { AppShell } from "@/components/AppShell";
 import { useHidratado } from "@/components/PerfilHidratacao";
@@ -74,9 +74,14 @@ function Conteudo() {
   const livro = opcoesLivro.find((l) => l.id === livroId) ?? opcoesLivro[0];
 
   const [modelo, setModelo] = useState<Modelo>("editorial");
-  const infoModelo = MODELOS.find((m) => m.id === modelo)!;
+  const modelos = tipo === "lendo" ? MODELOS_LEITURA : MODELOS;
+  const infoModelo = modelos.find((m) => m.id === modelo)!;
   const [paletaId, setPaletaId] = useState(infoModelo.paletas[0].id);
   const paleta = infoModelo.paletas.find((p) => p.id === paletaId) ?? infoModelo.paletas[0];
+  const [foto, setFoto] = useState<string>();
+  const adesivo = tipo === "lendo" && modelo === "contracapa";
+  const fotografico = tipo === "lendo" && modelo === "exlibris";
+  const editorialLeitura = tipo === "lendo" && modelo === "memorias";
   const [formato, setFormato] = useState<Formato>("story");
   const [chamada, setChamada] = useState<string | null>(null);
   const [propria, setPropria] = useState("");
@@ -105,11 +110,13 @@ function Conteudo() {
   const temNota = tipo === "terminei" && !!livro?.nota;
   const temCitacao = !!livro?.citacao?.trim();
   const temResenha = !!livro?.resenha?.trim();
-  const temProgresso = tipo === "lendo" && !!livro?.paginas && !!livro?.paginaAtual;
+  const temProgresso = tipo === "lendo" && !!livro?.paginas && livro?.paginaAtual !== undefined;
 
   const frase = propria.trim() || chamada || CHAMADAS[tipo][0];
   const conteudo: Conteudo = {
     chamada: frase,
+    tipo,
+    foto,
     livro: tipo === "mes" ? undefined : livro,
     livros: tipo === "mes" ? doMes : undefined,
     contexto: tipo === "mes" ? `${MESES[mesNum - 1]} de ${anoMes}` : undefined,
@@ -135,7 +142,7 @@ function Conteudo() {
       await document.fonts.ready;
       const png = await fotografarPng(quadro.current, { pixelRatio: 3, includeQueryParams: true });
       const blob = await (await fetch(png)).blob();
-      const nome = `the-bookside-${tipo}-${formato}.png`;
+      const nome = `the-bookside-${tipo}-${adesivo ? "adesivo" : formato}.png`;
       const arquivo = new File([blob], nome, { type: "image/png" });
       if (acao === "compartilhar" && navigator.canShare?.({ files: [arquivo] })) {
         await navigator.share({ files: [arquivo], title: "the bookside" });
@@ -154,8 +161,8 @@ function Conteudo() {
   }
 
   const vazio = (tipo !== "mes" && !livro) || (tipo === "mes" && !doMes.length);
-  const alto = FORMATOS.find((f) => f.id === formato)!.alto;
-  const escala = formato === "story" ? 0.86 : 1;
+  const alto = adesivo ? 140 : FORMATOS.find((f) => f.id === formato)!.alto;
+  const escala = 0.86;
   const rotulo = "mb-2 block text-[12px] font-semibold text-tinta-suave";
   const chip = (ativo: boolean) => `flex min-h-10 items-center rounded-[6px] border px-3 text-[13px] ${ativo ? "border-bordo bg-rosa-fundo font-semibold text-bordo" : "border-linha text-ameixa hover:border-bege"}`;
   const select = "h-11 w-full appearance-none rounded-[6px] border border-linha bg-transparent px-3 text-[14px] text-ameixa outline-none focus:border-bordo";
@@ -183,28 +190,28 @@ function Conteudo() {
                 {tipo === "lendo" ? "nenhum livro em lendo agora." : tipo === "terminei" ? "nenhum livro lido com data ainda." : `nenhum livro terminado em ${MESES[mesNum - 1]} de ${anoMes}.`}
               </div>
             ) : (
-              <div style={{ width: 360 * escala, height: alto * escala }} className="shadow-[0_24px_50px_-24px_rgba(43,20,32,.55)]">
+              <div style={{ width: 360 * escala, height: alto * escala }} className={adesivo ? "" : "shadow-[0_24px_50px_-24px_rgba(43,20,32,.55)]"}>
                 <div style={{ transform: `scale(${escala})`, transformOrigin: "top left" }}>
                   <Peca ref={quadro} modelo={modelo} c={conteudo} formato={formato} paleta={paleta} />
                 </div>
               </div>
             )}
           </div>
-          <div role="radiogroup" aria-label="formato" className="mt-3 flex justify-center gap-2 px-5">
+          {!adesivo ? <div role="radiogroup" aria-label="formato" className="mt-3 flex justify-center gap-2 px-5">
             {FORMATOS.map((f) => (
               <button key={f.id} type="button" role="radio" aria-checked={formato === f.id} onClick={() => setFormato(f.id)} className={chip(formato === f.id)}>
                 {f.nome}
                 <span className="ml-1.5 hidden text-[11px] font-normal text-cinza sm:inline">{f.px}</span>
               </button>
             ))}
-          </div>
+          </div> : <p className="mt-3 text-center text-xs text-cinza">PNG transparente · 1080 × 420</p>}
         </div>
 
         {/* controles */}
         <div className="mt-6 space-y-6 px-5 lg:mt-0 lg:px-0">
           <div role="radiogroup" aria-label="o que compartilhar" className="flex justify-center gap-1 rounded-full bg-creme-quente p-1">
             {([["terminei", "Terminei"], ["lendo", "Lendo"], ["mes", "Meu mês"]] as const).map(([id, r]) => (
-              <button key={id} type="button" role="radio" aria-checked={tipo === id} onClick={() => (setTipo(id), setChamada(null))} className={`min-h-10 flex-1 rounded-full px-2 text-[13px] ${tipo === id ? "bg-creme font-semibold text-bordo shadow-sm" : "text-cinza"}`}>
+              <button key={id} type="button" role="radio" aria-checked={tipo === id} onClick={() => { setTipo(id); setChamada(null); setPropria(""); setModelo("editorial"); setPaletaId((id === "lendo" ? MODELOS_LEITURA : MODELOS)[0].paletas[0].id); }} className={`min-h-10 flex-1 rounded-full px-2 text-[13px] ${tipo === id ? "bg-creme font-semibold text-bordo shadow-sm" : "text-cinza"}`}>
                 {r}
               </button>
             ))}
@@ -238,12 +245,12 @@ function Conteudo() {
           <div>
             <span className={rotulo}>Modelo</span>
             <div className="grid grid-cols-4 gap-2">
-              {MODELOS.map((m) => {
+              {modelos.map((m) => {
                 const p = m.id === modelo ? paleta : m.paletas[0];
                 return (
                   <button key={m.id} type="button" aria-pressed={modelo === m.id} onClick={() => (setModelo(m.id), setPaletaId(m.paletas[0].id))} className={`min-w-0 rounded-lg border p-1.5 text-center ${modelo === m.id ? "border-bordo bg-rosa-fundo" : "border-linha hover:border-bege"}`}>
-                    <div aria-hidden="true" className="relative mx-auto h-[96px] w-[54px] max-w-full overflow-hidden rounded-sm" style={{ background: p.fundo }}>
-                      {!vazio ? <div className="pointer-events-none absolute left-0 top-0 h-full w-full" ><div style={{ transform: "scale(0.15)", transformOrigin: "top left", width: 360 }}><Peca modelo={m.id} c={conteudo} formato="story" paleta={p} /></div></div> : null}
+                    <div aria-hidden="true" className="relative mx-auto h-[96px] w-[54px] max-w-full overflow-hidden rounded-sm" style={{ background: tipo === "lendo" && m.id === "contracapa" ? "#E9E4DE" : p.fundo }}>
+                      {!vazio ? <div className="pointer-events-none absolute left-0 top-0 h-full w-full" ><div style={{ transform: "scale(0.15)", transformOrigin: "top left", width: 360, marginTop: tipo === "lendo" && m.id === "contracapa" ? 37 : 0 }}><Peca modelo={m.id} c={conteudo} formato="story" paleta={p} /></div></div> : null}
                     </div>
                     <span className="mt-1.5 block truncate text-[10px] font-semibold text-ameixa sm:text-xs">{m.nome}</span>
                   </button>
@@ -252,6 +259,19 @@ function Conteudo() {
             </div>
           </div>
 
+          {fotografico ? <div>
+            <label className={rotulo} htmlFor="foto-story">Foto de fundo</label>
+            <input id="foto-story" type="file" accept="image/*" className="block w-full text-xs text-ameixa" onChange={(ev) => {
+              const arquivo = ev.target.files?.[0];
+              if (!arquivo) return;
+              if (arquivo.size > 15 * 1024 * 1024) { setAviso("Escolha uma foto de até 15 MB."); return; }
+              const leitor = new FileReader();
+              leitor.onload = () => { setFoto(String(leitor.result)); setAviso(null); };
+              leitor.onerror = () => setAviso("Não foi possível abrir a foto.");
+              leitor.readAsDataURL(arquivo);
+            }} />
+            {foto ? <button type="button" className="mt-2 text-xs font-semibold text-bordo" onClick={() => setFoto(undefined)}>Remover foto</button> : <p className="mt-2 text-xs text-cinza">Escolha uma foto sua ou use o fundo liso.</p>}
+          </div> : null}
           <div>
             <span className={rotulo}>Paleta</span>
             <div className="flex flex-wrap gap-2">
@@ -283,12 +303,12 @@ function Conteudo() {
           <div>
             <span className={rotulo}>O que aparece</span>
             <div className="flex flex-wrap gap-2">
-              {tipo !== "mes" ? [interruptor("capa", "capa"), interruptor("titulo", "título"), interruptor("autor", "autoria")] : interruptor("capa", "capas")}
+              {tipo !== "mes" ? [...(fotografico ? [] : [interruptor("capa", "capa")]), interruptor("titulo", "título"), interruptor("autor", "autoria")] : interruptor("capa", "capas")}
               {temNota ? interruptor("nota", "avaliação") : null}
               {temProgresso ? interruptor("progresso", "progresso") : null}
-              {comValor.map((d) => interruptor(d.id, d.rotulo))}
-              {temCitacao ? interruptor("citacao", "citação favorita") : null}
-              {temResenha && !(temCitacao && on("citacao")) ? interruptor("resenha", "trecho da resenha") : null}
+              {comValor.filter((d) => tipo !== "lendo" || editorialLeitura || (!adesivo && d.id === "paginas")).map((d) => interruptor(d.id, d.rotulo))}
+              {tipo !== "lendo" && temCitacao ? interruptor("citacao", "citação favorita") : null}
+              {tipo !== "lendo" && temResenha && !(temCitacao && on("citacao")) ? interruptor("resenha", "trecho da resenha") : null}
               {usuario ? (
                 <button type="button" aria-pressed={!!mostrar.leitor} onClick={() => setMostrar((m) => ({ ...m, leitor: !m.leitor }))} className={chip(!!mostrar.leitor)}>
                   {mostrar.leitor ? "✓ " : ""}@{usuario}
