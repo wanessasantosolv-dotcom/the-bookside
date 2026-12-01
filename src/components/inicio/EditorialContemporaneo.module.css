@@ -159,3 +159,53 @@
 @media (prefers-reduced-motion: reduce) {
   .experimento *, .painel * { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+/* Novo Início: uma composição de produto, com capas e uma cor forte por aba. */
+.abasVivo { display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; margin:24px 0 22px; padding:4px; border-radius:12px; background:var(--color-papel); width:max-content; max-width:100%; }
+.abasVivo button { flex:none; min-height:44px; padding:0 18px; border-radius:8px; font-size:13px; font-weight:600; color:var(--color-ameixa); white-space:nowrap; }
+.abasVivo button[aria-pressed="true"] { background:var(--color-bordo); color:var(--color-creme); }
+.vivoPainel { display:grid; gap:22px; min-width:0; }
+.vivoPainel[hidden] { display:none; }
+.vivoHero { background:#30463b; color:#fff8eb; border-radius:18px; padding:18px; min-width:0; --inicio-superficie:transparent; --inicio-hero:#fff8eb; --inicio-progresso:#d5dd76; --inicio-acao:#d5dd76; --inicio-sobre-acao:#26362d; }
+.vivoRotulo { display:flex; align-items:center; justify-content:space-between; font-size:12px; font-weight:600; gap:10px; margin-bottom:18px; color:#e0e8d6; }
+.vivoRotulo a { color:#d5dd76; padding-block:6px; }
+.vivoHero .cartaoLeitura,.vivoHero .leituraVazia { border:0; background:transparent; color:#fff8eb; padding:0; align-items:center; }
+.vivoHero .cartaoLeitura > a { width:clamp(94px,25vw,160px); }
+.vivoHero .cartaoLeitura > a > span { box-shadow:0 8px 18px #17291e66; }
+.vivoHero .cartaoLeitura > div > a { font-size:clamp(22px,4vw,36px); color:#fff8eb; }
+.vivoHero .cartaoLeitura :global(.text-descoberta-tinta),.vivoHero .leituraVazia :global(.text-descoberta-tinta) { color:#d5dd76; }
+.vivoHero .acoes > button:first-child { background:#d5dd76;color:#26362d; }
+.vivoHero .acoes > button:nth-child(2) { color:#fff8eb; border-color:#ffffff66; }
+.vivoHero .leituraVazia > a { background:#d5dd76;color:#26362d; }
+.vivoSecundario { display:grid; gap:16px; min-width:0; }
+.vivoMeta > a { background:transparent; box-shadow:none; border:0; padding:12px 0; }
+.vivoDesafios > a { display:flex; flex-direction:row; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; min-height:90px; background:#e3a84d; color:#38252c; border:0; border-radius:12px; padding:16px; }
+.vivoDesafios > a > span { margin:0; padding:0; color:#38252c; }
+.vivoDesafios > a > span:nth-child(2) { order:-1; }
+.vivoAtalhos { border-block:1px solid var(--color-linha); }
+.vivoAtalhos a { display:flex; align-items:center; gap:12px; min-height:52px; font-size:14px; font-weight:550; color:var(--color-ameixa); }
+.vivoAtalhos a + a { border-top:1px solid var(--color-linha); }
+.vivoAtalhos a span:last-child { margin-left:auto; color:var(--color-bordo); }
+.vivoSocial section > div { background:transparent; box-shadow:none; padding-inline:0; }
+.vivoClubes { border-top:1px solid var(--color-linha); padding-top:14px; }
+.vivoRevista { min-width:0; }
+.vivoRevista h2 { font-size:16px; font-weight:650; margin-bottom:12px; }
+.vivoCarta { border-radius:12px; padding:12px; background:var(--color-papel); }
+.vivoCarta a { box-shadow:none; border:0; background:transparent; }
+@media(min-width:760px) {
+ .vivoPainel { grid-template-columns:minmax(0,1.6fr) minmax(0,1fr); gap:26px; align-items:start; }
+ .vivoHero { padding:26px; }
+ .vivoSecundario { gap:18px; }
+ .vivoAtalhos { grid-column:1/-1; display:grid; grid-template-columns:1fr 1fr; gap:24px; }
+ .vivoAtalhos a + a { border-top:0; }
+ .vivoClubes { border-top:0; padding-top:0; }
+}
+@media(max-width:420px) {
+ .abasVivo { width:100%; gap:2px; }
+ .abasVivo button { flex:1; padding-inline:7px; font-size:12px; }
+ .vivoHero { padding:14px; }
+ .vivoHero .cartaoLeitura { gap:12px; align-items:flex-start; }
+ .vivoHero .cartaoLeitura > a { width:86px; }
+ .vivoHero .cartaoLeitura > div > a { font-size:21px; }
+ .vivoHero .acoes > button { font-size:12px; padding-inline:9px; }
+}
