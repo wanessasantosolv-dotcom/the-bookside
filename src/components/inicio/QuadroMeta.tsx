@@ -3,7 +3,7 @@ import type { LivroSalvo } from "@/lib/perfil-store";
 
 const LOMBADAS = ["#ECAABB", "#D5DD76", "#8297D1", "#F1DFA0", "#692536"];
 
-const LOMBADAS_VITRINE = ["#692536", "#A86F7F", "#59634F", "#35466C", "#C5A36A"];
+const LOMBADAS_VITRINE = ["#75132C", "#8196CE", "#52664E", "#D9DF8B", "#B65C3B"];
 
 type Props = {
   ano: number;
@@ -25,25 +25,25 @@ export function QuadroMeta({ ano, lidos, meta, href, rotulo, editorial, vitrine 
   const conteudo = vitrine ? (
     <>
       <p className="flex items-center justify-between gap-2 text-[14px] font-semibold"><span>Meta de leitura</span><span aria-hidden className="text-bordo">↗</span></p>
-      <div className="relative isolate mt-3 overflow-hidden rounded-md" style={{aspectRatio:"320 / 145"}}>
-        <svg viewBox="0 0 320 145" className="absolute inset-0 h-full w-full" aria-hidden="true">
+      <div className="relative isolate mt-3 overflow-hidden rounded-md" style={{aspectRatio:"320 / 164"}}>
+        <svg viewBox="0 0 320 164" className="absolute inset-0 h-full w-full" aria-hidden="true">
           {Array.from({ length: vagasVitrine }, (_, i) => {
             const passo = 284 / vagasVitrine;
             const largura = Math.max(2, passo - 2);
             const livro = lidos[Math.floor(i * n / Math.max(1, cheiasVitrine))];
-            const altura = livro?.paginas ? 64 + Math.min(1, livro.paginas / 650) * 38 : 62 + (i * 13 % 39);
+            const altura = livro?.paginas ? 78 + Math.min(1, livro.paginas / 650) * 39 : 76 + (i * 13 % 42);
             const x = 18 + i * passo;
-            const y = 108 - altura;
+            const y = 126 - altura;
             const cheia = i < cheiasVitrine;
             const cor = LOMBADAS_VITRINE[Math.floor(i / 3) % LOMBADAS_VITRINE.length];
             return <g key={i}>
-              <rect x={x} y={y} width={largura} height={altura} rx="1.5" fill={cheia ? cor : "#F6F0E5"} stroke={cheia ? "#38252C" : "#BCA99A"} strokeOpacity={cheia ? .25 : .8} strokeWidth=".7" strokeDasharray={cheia ? undefined : "2 2"} />
+              <rect x={x} y={y} width={largura} height={altura} rx="1.5" fill={cheia ? cor : "var(--color-papel)"} stroke={cheia ? "#38252C" : "#BCA99A"} strokeOpacity={cheia ? .25 : .8} strokeWidth=".7" strokeDasharray={cheia ? undefined : "2 2"} />
               {cheia ? <><path d={`M${x+2} ${y+7}h${Math.max(0,largura-4)}`} stroke="#fff" strokeOpacity=".65" strokeWidth=".8"/><path d={`M${x+1.5} ${y+2}v${altura-4}`} stroke="#fff" strokeOpacity=".18"/></> : null}
             </g>;
           })}
         </svg>
-        <div className="absolute inset-x-[2%] bottom-[7%] flex min-h-[44%] items-center justify-between gap-2 rounded-xl px-3 py-2 text-[#F6F0E5] sm:px-4" style={{background:"rgba(105,37,54,.89)",backdropFilter:"blur(3px)",border:"1px solid rgba(255,255,255,.18)"}}>
-          <span className="min-w-0 font-revista text-[clamp(22px,2.5vw,36px)] leading-none tabular-nums">{n}{meta ? <span className="text-[.75em]"> / {meta}</span> : null}</span>
+        <div className="absolute inset-x-[2%] bottom-[7%] flex min-h-[44%] items-center justify-between gap-2 rounded-xl px-3 py-2 text-ameixa sm:px-4" style={{background:"color-mix(in srgb, var(--color-creme-quente) 90%, transparent)",backdropFilter:"blur(5px)",border:"1px solid var(--color-linha)"}}>
+          <span className="min-w-0 font-display text-[clamp(25px,3vw,40px)] leading-none tracking-tight tabular-nums">{n}{meta ? <span>/{meta}</span> : null}</span>
           <span className="shrink-0 text-right text-[11px] leading-tight sm:text-xs">{meta ? (faltam ? <>Faltam<br/><strong>{faltam} {faltam === 1 ? "livro" : "livros"}</strong></> : <strong>Meta alcançada</strong>) : "Definir meta"}</span>
         </div>
       </div>
