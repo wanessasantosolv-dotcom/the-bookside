@@ -565,7 +565,7 @@
 .cascaVivo .arteAtalho { height:76px; }
 .painelFeed { max-width:760px; margin-inline:auto; display:grid; gap:18px; }
 @media(min-width:900px) {
- .cascaVivo .inicioDiario { grid-template-columns:minmax(0,1.5fr) minmax(0,1fr); grid-template-areas:"hero quote" "hero meta" "clubs calendar" "lista calendar" "lista atalhos"; align-items:start; gap:22px; }
+ .cascaVivo .inicioDiario { grid-template-columns:minmax(0,1.5fr) minmax(0,1fr); grid-template-areas:"quote quote" "hero meta" "clubs calendar" "lista calendar" "lista atalhos"; align-items:start; gap:22px; }
  .cascaVivo .inicioDiario > .vivoHero { grid-area:hero; }
  .cascaVivo .inicioDiario > .citacaoInicio { grid-area:quote; }
  .cascaVivo .inicioDiario > .metaInicio { grid-area:meta; }
@@ -585,8 +585,8 @@
 .cascaVivo .vivoHero .acoes .iniciarFoco { background:#f6ecdd; color:#75132c; min-height:42px; }
 .cascaVivo .vivoHero .cartaoLeitura > div > p:first-child { display:block; }
 .cascaVivo .vivoHero .cartaoLeitura > div > a { padding-right:0; }
-.cascaVivo .inicioDiario > .vivoHero { order:0; }
-.cascaVivo .inicioDiario > .citacaoInicio { order:1; }
+.cascaVivo .inicioDiario > .vivoHero { order:1; }
+.cascaVivo .inicioDiario > .citacaoInicio { order:0; }
 .cascaVivo .inicioDiario > .clubesDiarios { order:2; }
 .cascaVivo .inicioDiario > .listaDesejos { order:3; }
 .cascaVivo .inicioDiario > .metaInicio { order:4; }
