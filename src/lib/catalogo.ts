@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import { usePerfil, type LivroSalvo } from "@/lib/perfil-store";
+import { chaveTitulo } from "@/lib/chave-titulo";
 import { corDoLivro } from "@/lib/cores";
 import { sugestoesDeLivros, type LivroCatalogo } from "@/lib/dados";
 
@@ -117,6 +118,8 @@ export function livroLembrado(id: string): LivroBusca | undefined {
     return undefined;
   }
 }
+
+export { chaveTitulo };
 
 type VolumeGB = {
   id: string;
@@ -890,14 +893,6 @@ async function sugestoesPorGosto(
   }
   return livros;
 }
-
-export const chaveTitulo = (t: string) =>
-  t
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, " ")
-    .trim();
 
 /** as formas de um título: inteiro, cada parte ("Anxious People | Gente ansiosa") e sem subtítulo */
 export function formasDoTitulo(t: string): string[] {

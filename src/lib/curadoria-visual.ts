@@ -1,0 +1,47 @@
+import capas from "@/data/capas-curadorias.json";
+import { chaveTitulo } from "@/lib/chave-titulo";
+import { corDoLivro } from "@/lib/cores";
+import { CURADORIAS, type Curadoria } from "@/lib/curadorias";
+import type { LivroCatalogo } from "@/lib/dados";
+import { sementesPrateleiras } from "@/lib/sementes-prateleiras";
+
+type Obra = Curadoria["sementes"][number];
+
+const LIMITE = 10;
+const edicoes: Record<string, { id: string; capa: string }> = capas;
+
+function livroDaObra(obra: Obra): LivroCatalogo {
+  const chave = `${chaveTitulo(obra.titulo)}|${chaveTitulo(obra.autor)}`;
+  const edicao = edicoes[chave];
+  const id = edicao?.id ?? `curadoria-${chave.replaceAll(" ", "-").replace("|", "--")}`;
+  return { ...obra, ...edicao, id, cor: corDoLivro(id) };
+}
+
+const tematicos = new Map<string, LivroCatalogo>();
+for (const obras of [...CURADORIAS.map((curadoria) => curadoria.sementes), ...Object.values(sementesPrateleiras)]) {
+  for (const obra of obras) {
+    const livro = livroDaObra(obra);
+    if (!tematicos.has(livro.id)) tematicos.set(livro.id, livro);
+  }
+}
+
+export function livroDeCuradoria(id: string) {
+  return tematicos.get(id);
+}
+
+export function livrosDaCuradoria(obras: readonly Obra[], excluidos: ReadonlySet<string> = new Set()) {
+  const titulos = new Set(excluidos);
+  const ids = new Set<string>();
+  const livros: LivroCatalogo[] = [];
+  for (const obra of obras) {
+    const titulo = chaveTitulo(obra.titulo);
+    if (titulos.has(titulo)) continue;
+    const livro = livroDaObra(obra);
+    if (ids.has(livro.id)) continue;
+    titulos.add(titulo);
+    ids.add(livro.id);
+    livros.push(livro);
+    if (livros.length === LIMITE) break;
+  }
+  return livros;
+}
