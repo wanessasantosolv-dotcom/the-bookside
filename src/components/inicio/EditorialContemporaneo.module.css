@@ -1,0 +1,160 @@
+.seletor, .experimento, .carregando {
+  width: min(100%, 1260px);
+  margin-inline: auto;
+  padding-inline: clamp(16px, 3vw, 44px);
+}
+.seletor {
+  display: flex;
+  gap: 4px 18px;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--color-linha);
+  scrollbar-width: thin;
+}
+.seletor a {
+  flex: none;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  border-bottom: 2px solid transparent;
+  color: var(--color-tinta-suave);
+  font-size: 13px;
+}
+.seletor [aria-current="page"] { border-color: var(--color-bordo); color: var(--color-bordo); font-weight: 650; }
+.experimento {
+  --inicio-superficie: var(--color-papel);
+  --inicio-acao: var(--color-bordo);
+  --inicio-sobre-acao: var(--color-creme);
+  --inicio-progresso: var(--color-bordo);
+  --inicio-hero: var(--color-ameixa);
+  padding-block: 25px 42px;
+}
+.experimento :is(a, button, summary):focus-visible,
+.seletor a:focus-visible, .painel :is(button,input):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+.carregando { min-height: 190px; padding-block: 38px; font-size: 14px; color: var(--color-tinta-suave); }
+.topo { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px 16px; }
+.topo h1 { font-size: clamp(26px, 3vw, 39px); letter-spacing: -.025em; }
+.topo > a { height: 44px; border-radius: 8px; }
+.grade { display: grid; gap: 22px; margin-top: 24px; align-items: start; }
+.grade > * { min-width: 0; }
+.grade [hidden] { display: none; }
+.leitura { grid-area: leitura; }
+.amigos { grid-area: amigos; }
+.clubes { grid-area: clubes; }
+.meta { grid-area: meta; }
+.desafios { grid-area: desafios; }
+.revista { grid-area: revista; }
+.especial { grid-area: especial; }
+.contexto { grid-area: contexto; }
+.leitura > h2, .meta > h2 { margin-bottom: 8px; font-size: 14px; font-weight: 650; }
+.cartaoLeitura, .leituraVazia {
+  background: var(--inicio-superficie);
+  border: 1px solid var(--color-linha);
+  border-radius: 8px;
+  padding: clamp(12px, 2.5vw, 28px);
+}
+.cartaoLeitura { display: flex; height: 100%; gap: clamp(12px, 2.5vw, 27px); color: var(--inicio-hero); }
+.cartaoLeitura > a { width: clamp(63px, 18vw, 118px); }
+.cartaoLeitura > a > span { box-shadow: none; }
+.cartaoLeitura > div > a { font-size: clamp(19px, 3.5vw, 30px); }
+.cartaoLeitura > div > p, .cartaoLeitura > div > div > p, .cartaoLeitura [role="progressbar"] + p { color: inherit; opacity: .9; }
+.cartaoLeitura [role="progressbar"] { height: 3px; background: color-mix(in srgb, currentColor 20%, transparent); }
+.cartaoLeitura [role="progressbar"] > span { background: var(--inicio-progresso); }
+.acoes { position: relative; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.acoes > button, .painel footer button:last-child {
+  min-height: 44px; padding: 0 12px; border-radius: 6px; background: var(--inicio-acao, var(--color-bordo));
+  color: var(--inicio-sobre-acao, var(--color-creme)); font-weight: 650; font-size: 13px;
+}
+.acoes > button:nth-child(2) { min-width: 44px; padding-inline: 8px; border: 1px solid color-mix(in srgb, currentColor 28%, transparent); background: transparent; color: inherit; }
+.estado { min-height: 48px; border-top: 1px solid var(--color-linha); padding-block: 12px; font-size: 13px; color: var(--color-tinta-suave); }
+.estado button { min-height: 44px; margin-inline-start: 4px; text-decoration: underline; text-underline-offset: 3px; color: var(--color-bordo); }
+.aviso { font-size: 12px; font-weight: 600; }
+.aviso:empty { display: none; }
+.meta > :is(a, div), .amigos section > div {
+  background: transparent; border: 0; box-shadow: none; padding-inline: 0; border-radius: 0;
+}
+.clubes ul { display: grid; gap: 0; margin: 0; padding: 0; overflow: visible; }
+.clubes ul > li { width: auto; max-width: none; border-bottom: 1px solid var(--color-linha); }
+.clubes a, .desafios > a, .especial a { border-radius: 8px; box-shadow: none; }
+.clubes li > a, .clubes > a { background: transparent; padding-inline: 0; }
+.desafios > a, .especial a {
+  align-items: center; display: flex; flex-direction: row; gap: 12px; background: transparent;
+  text-align: start; color: var(--color-ameixa); border-top: 1px solid var(--color-linha); padding: 9px 0;
+}
+.desafios > a > span { margin: 0; padding: 0; }
+.desafios > a > span:nth-child(2) { order: -1; }
+.desafios > a > span:nth-child(2) svg { width: 30px; height: 30px; }
+.revista:empty { display: none; }
+.contexto { display: flex; gap: 20px; border-bottom: 1px solid var(--color-linha); }
+.contexto button { min-height: 44px; font-size: 14px; color: var(--color-tinta-suave); border-bottom: 2px solid transparent; }
+.contexto button[aria-pressed="true"] { color: var(--color-bordo); font-weight: 650; border-bottom-color: var(--color-bordo); }
+
+.experimento[data-visual="essencial"] .grade { grid-template-areas: "leitura" "amigos" "clubes" "meta" "desafios" "revista" "especial"; }
+.experimento[data-visual="essencial"] :is(.cartaoLeitura, .leituraVazia) { border: 0; border-block: 1px solid var(--color-linha); background: transparent; padding-inline: 0; }
+.experimento[data-visual="cromatico"] { --inicio-superficie: #243e37; --inicio-hero: #fff8ed; --inicio-progresso: #c4d8bd; --inicio-acao: #f0e5d6; --inicio-sobre-acao: #283e36; }
+.experimento[data-visual="cromatico"] .grade { grid-template-areas: "leitura" "meta" "amigos" "clubes" "desafios" "revista" "especial"; }
+.experimento[data-visual="cromatico"] :is(.cartaoLeitura, .leituraVazia) { color: var(--inicio-hero); min-height: 168px; }
+.experimento[data-visual="cromatico"] :is(.cartaoLeitura, .leituraVazia) :global(.text-descoberta-tinta) { color: #d7e7d4; }
+.experimento[data-visual="cromatico"] .cartaoLeitura > div > a:hover { color: inherit; text-decoration: underline; }
+.experimento[data-visual="cromatico"] .leituraVazia > a { color: #fff; background: #692536; }
+.experimento[data-visual="cromatico"] .meta { padding: 14px 16px; border-inline-start: 3px solid var(--color-bordo); background: var(--color-papel); }
+.experimento[data-visual="premium"] .grade { grid-template-areas: "leitura" "contexto" "amigos" "clubes" "meta" "desafios" "revista" "especial"; gap: 14px; }
+.experimento[data-visual="premium"] .cartaoLeitura { padding: 12px; }
+.experimento[data-visual="premium"] .cartaoLeitura > a { width: clamp(55px, 13vw, 78px); }
+.experimento[data-visual="premium"] .cartaoLeitura > div > a { font-size: 21px; }
+
+.painel {
+  position: fixed; inset: auto 0 0; width: min(100%, 560px); max-width: none;
+  max-height: min(82dvh, 560px); overflow: auto; overscroll-behavior: contain;
+  margin: 0 auto; padding: 18px 20px max(24px, env(safe-area-inset-bottom));
+  border: 1px solid var(--color-linha); border-radius: 14px 14px 0 0;
+  background: var(--color-papel); color: var(--color-ameixa); font-size: 14px;
+}
+.painel::backdrop { background: rgb(17 13 17 / 52%); }
+.painel header, .painel footer { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.painel header > button, .painel footer button { min-height: 44px; padding-inline: 12px; }
+.painel header h2 { font: 400 27px/1.15 var(--font-revista), Georgia, serif; }
+.painel footer { justify-content: end; margin-top: 22px; }
+.painel footer button:disabled { opacity: .55; }
+.livroPainel { font-weight: 650; margin-block: 8px; overflow-wrap: anywhere; }
+.campos { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: end; }
+.campos label { display: grid; gap: 4px; }
+.campos input { width: 120px; min-height: 44px; padding-inline: 10px; border: 1px solid var(--color-linha); border-radius: 6px; }
+
+@media (max-width: 759px) {
+  .seletor { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 12px; overflow: visible; }
+  .grade { display: flex; flex-direction: column; align-items: stretch; }
+}
+@media (min-width: 760px) {
+  .topo { grid-template-columns: minmax(0, 1fr) auto auto; }
+  .topo > nav { order: 3; }
+  .topo > a { grid-column: auto; width: min(30vw, 330px); order: 2; }
+  .grade { column-gap: clamp(24px, 4vw, 56px); }
+  .experimento[data-visual="essencial"] .grade {
+    grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr);
+    grid-template-areas: "leitura meta" "amigos clubes" "revista desafios" "revista especial";
+  }
+  .experimento[data-visual="cromatico"] .grade {
+    grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 25px 14px;
+    grid-template-areas: "leitura leitura leitura leitura leitura leitura leitura leitura leitura meta meta meta"
+                         "amigos amigos amigos amigos amigos amigos clubes clubes clubes clubes clubes clubes"
+                         "revista revista revista revista revista revista desafios desafios desafios especial especial especial";
+  }
+  .experimento[data-visual="premium"] .grade {
+    grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 28px;
+  }
+  .experimento[data-visual="premium"] .grade:has(.meta[hidden]) {
+    grid-template-areas: "leitura leitura" "contexto contexto" "amigos clubes";
+  }
+  .experimento[data-visual="premium"] .grade:has(.amigos[hidden]) {
+    grid-template-areas: "leitura leitura" "contexto contexto" "meta desafios" "revista especial";
+  }
+}
+@media (min-width: 1024px) {
+  .painel { inset: 0 0 0 auto; margin: 0; width: min(456px, 42vw); height: 100dvh; max-height: none; border-radius: 0; padding: 28px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .experimento *, .painel * { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}

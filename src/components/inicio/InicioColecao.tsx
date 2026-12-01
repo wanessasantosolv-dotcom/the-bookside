@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { PainelContextual } from "@/components/PainelContextual";
 import { MenuConta } from "@/components/MenuConta";
 import { CapaAuto } from "@/components/CapaAuto";
 import { QuadroMeta } from "./QuadroMeta";
@@ -20,6 +21,8 @@ import { minhasLeiturasJuntas } from "@/lib/lerjunto";
 import { concluidasNoAno } from "@/lib/leituras";
 import { usePerfil, type LivroSalvo } from "@/lib/perfil-store";
 import { feedDeAmigas, nomeDe, pessoasPorId, quandoFoi, useConsulta, useMeuId, verbo } from "@/lib/social";
+import estilos from "./EditorialContemporaneo.module.css";
+import type { DirecaoInicio } from "./DirecaoInicio";
 import { progressoDe } from "./Edicao";
 import { JournalTemporario, clubesComEncontro, dataDoEncontro, registrarProgresso } from "./Secoes";
 
@@ -63,13 +66,13 @@ function TituloSecao({ children, acao }: { children: ReactNode; acao?: { href: s
 
 // ───────── topo ─────────
 
-function Topo() {
+function Topo({ novo = false }: { novo?: boolean }) {
   const data = new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "short" }).replace(".", "");
   return (
-    <header className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-3 lg:grid-cols-[minmax(0,1fr)_auto_auto] lg:gap-x-4">
+    <header className={novo ? estilos.topo : "grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-3 lg:grid-cols-[minmax(0,1fr)_auto_auto] lg:gap-x-4"}>
       <div className="min-w-0">
         <p className="text-[13px] text-cinza first-letter:uppercase">{data}</p>
-        <h1 className="sr-only">Início</h1>
+        <h1 className={novo ? "font-revista leading-tight text-ameixa" : "sr-only"}>Início</h1>
       </div>
       <nav aria-label="Conta e novidades" className="-mr-2 flex items-center lg:order-3">
         <Link href="/novidades" aria-label="Novidades" data-tour="novidades" className="relative grid size-11 place-items-center rounded-full text-ameixa hover:bg-papel">
@@ -88,18 +91,59 @@ function Topo() {
 
 // ───────── leitura atual (bloco azul, capa como objeto) ─────────
 
-function Progresso({ l }: { l: LivroSalvo }) {
+function Progresso({ l, contextual }: { l: LivroSalvo; contextual: boolean }) {
   const editarLivro = usePerfil((s) => s.editarLivro);
   const [aberto, setAberto] = useState(false);
   const [pagina, setPagina] = useState(l.paginaAtual ?? 0);
   const [total, setTotal] = useState(l.paginas ?? 0);
   const [aviso, setAviso] = useState("");
+  const [concluir, setConcluir] = useState(false);
+  const gatilho = useRef<HTMLButtonElement>(null);
+  const opcoes = useRef<HTMLButtonElement>(null);
+  const fechar = () => {
+    setAberto(false);
+    setConcluir(false);
+    requestAnimationFrame(() => (concluir ? opcoes : gatilho).current?.focus());
+  };
   const salvar = (terminou: boolean) => {
     registrarProgresso(editarLivro, l, pagina, total, terminou);
-    setAberto(false);
+    if (contextual) fechar();
+    else setAberto(false);
     setAviso(terminou ? "" : "Progresso salvo");
     setTimeout(() => setAviso(""), 2200);
   };
+  if (contextual) return (
+    <div className={estilos.acoes}>
+      <button ref={gatilho} type="button" onClick={() => {
+        setPagina(l.paginaAtual ?? 0);
+        setTotal(l.paginas ?? 0);
+        setAberto(true);
+      }}>Atualizar progresso</button>
+      <button ref={opcoes} type="button" aria-label={`Concluir leitura de ${l.titulo}`} onClick={() => {
+        setPagina(l.paginaAtual ?? 0);
+        setTotal(l.paginas ?? 0);
+        setConcluir(true);
+      }}>Concluir</button>
+      <span role="status" className={estilos.aviso}>{aviso}</span>
+      {aberto || concluir ? (
+        <PainelContextual titulo={concluir ? "Concluir leitura" : "Atualizar progresso"} aoFechar={fechar}>
+          <p className={estilos.livroPainel}>{l.titulo}</p>
+          {concluir ? <p>Marcar este livro como lido?</p> : (
+            <div className={estilos.campos}>
+              <label>Página atual<input autoFocus type="number" inputMode="numeric" min={0} max={total || 99999} value={pagina} onChange={(e) => setPagina(Math.max(0, Math.min(total || 99999, Number(e.target.value) || 0)))} /></label>
+              {l.paginas ? <p>{l.paginas} páginas no total</p> : (
+                <label>Total de páginas<input type="number" inputMode="numeric" min={1} max={99999} value={total || ""} onChange={(e) => setTotal(Math.min(99999, Math.max(0, Number(e.target.value) || 0)))} /></label>
+              )}
+            </div>
+          )}
+          <footer>
+            <button type="button" onClick={fechar}>Cancelar</button>
+            <button type="button" disabled={!concluir && total > 0 && pagina > total} onClick={() => salvar(concluir)}>{concluir ? "Concluir" : "Salvar progresso"}</button>
+          </footer>
+        </PainelContextual>
+      ) : null}
+    </div>
+  );
   if (!aberto)
     return (
       <div className="flex flex-wrap items-center gap-2">
@@ -140,17 +184,17 @@ function Progresso({ l }: { l: LivroSalvo }) {
   );
 }
 
-function CartaoLeitura({ l, junto }: { l: LivroSalvo; junto: { id: string; nomes: string } | null }) {
+function CartaoLeitura({ l, junto, novo }: { l: LivroSalvo; junto: { id: string; nomes: string } | null; novo: boolean }) {
   const p = pct(l);
   const faltam = l.paginas && l.paginaAtual ? Math.max(0, l.paginas - l.paginaAtual) : null;
   return (
-    <div className="flex h-full gap-4 rounded-[20px_48px_20px_20px] bg-descoberta-suave p-4 text-ameixa sm:gap-5 sm:p-5">
+    <div className={novo ? estilos.cartaoLeitura : "flex h-full gap-4 rounded-[20px_48px_20px_20px] bg-descoberta-suave p-4 text-ameixa sm:gap-5 sm:p-5"}>
       {/* a capa como objeto: sombra curta e marcador de página */}
       <Link href={`/livro/${l.id}`} aria-label={`Abrir ${l.titulo}`} className="relative w-[84px] flex-none self-start sm:w-[100px]">
         <span className="block overflow-hidden rounded-[2px_6px_6px_2px] shadow-[5px_6px_0_-2px_rgba(69,87,140,.18)]">
           <CapaLivro titulo={l.titulo} capa={l.capa} cor={corDoLivro(l.id)} className="w-full [&>span:last-child]:hidden" />
         </span>
-        <span aria-hidden className="absolute -top-1 right-3 h-8 w-[10px] bg-bordo" style={{ clipPath: "polygon(0 0,100% 0,100% 100%,50% 80%,0 100%)" }} />
+        {!novo ? <span aria-hidden className="absolute -top-1 right-3 h-8 w-[10px] bg-bordo" style={{ clipPath: "polygon(0 0,100% 0,100% 100%,50% 80%,0 100%)" }} /> : null}
       </Link>
       <div className="flex min-w-0 flex-1 flex-col">
         <p className="text-[12px] text-descoberta-tinta">Lendo agora{p !== null ? ` · ${p}%` : ""}</p>
@@ -179,14 +223,14 @@ function CartaoLeitura({ l, junto }: { l: LivroSalvo; junto: { id: string; nomes
           ) : (
             <p className="mb-3 text-[12px] text-cinza">Sem progresso registrado</p>
           )}
-          <Progresso l={l} />
+          <Progresso l={l} contextual={novo} />
         </div>
       </div>
     </div>
   );
 }
 
-function LeituraAtual() {
+function LeituraAtual({ novo = false }: { novo?: boolean }) {
   const livros = usePerfil((s) => s.livros);
   const eu = useMeuId();
   const juntas = useConsulta(() => minhasLeiturasJuntas().catch(() => []), []);
@@ -220,7 +264,7 @@ function LeituraAtual() {
 
   if (!lendo.length)
     return (
-      <section aria-label="Lendo agora" data-tour="lendo" className="rounded-[20px_48px_20px_20px] bg-descoberta-suave p-5 text-ameixa">
+      <section aria-label="Lendo agora" data-tour="lendo" className={novo ? estilos.leituraVazia : "rounded-[20px_48px_20px_20px] bg-descoberta-suave p-5 text-ameixa"}>
         <p className="text-[12px] text-descoberta-tinta">Lendo agora</p>
         <p className="mt-1 font-revista text-[20px] leading-tight">Nenhuma leitura em andamento</p>
         <Link href="/buscar" className="mt-4 inline-flex h-10 items-center rounded-full bg-bordo px-4 text-[13px] font-semibold text-creme">
@@ -234,7 +278,7 @@ function LeituraAtual() {
       <ul ref={trilho} className="flex snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {lendo.map((l, i) => (
           <li key={l.id} className="w-full flex-none snap-start" aria-label={`${i + 1} de ${lendo.length}`}>
-            <CartaoLeitura l={l} junto={junto.get(l.id) ?? null} />
+            <CartaoLeitura l={l} junto={junto.get(l.id) ?? null} novo={novo} />
           </li>
         ))}
       </ul>
@@ -253,27 +297,28 @@ function LeituraAtual() {
 
 // ───────── meta anual (bordô, uma lombada por livro lido) ─────────
 
-function MetaLombadas() {
+function MetaLombadas({ editorial = false }: { editorial?: boolean }) {
   const livros = usePerfil((s) => s.livros);
   const meta = usePerfil((s) => s.meta);
   const ano = new Date().getFullYear();
   const lidos = useMemo(() => concluidasNoAno(livros, ano).sort((a, b) => (a.lidoEm ?? "").localeCompare(b.lidoEm ?? "")), [livros, ano]);
-  return <QuadroMeta ano={ano} lidos={lidos} meta={meta} href={meta ? "/perfil?aba=jornada" : "/perfil/editar"} rotulo={meta ? `Meta de ${ano}: ${lidos.length} de ${meta} livros. Abrir jornada` : `Definir meta de leitura de ${ano}`} />;
+  return <QuadroMeta editorial={editorial} ano={ano} lidos={lidos} meta={meta} href={meta ? "/perfil?aba=jornada" : "/perfil/editar"} rotulo={meta ? `Meta de ${ano}: ${lidos.length} de ${meta} livros. Abrir jornada` : `Definir meta de leitura de ${ano}`} />;
 }
 
 // ───────── desafios (manteiga, selos oficiais) ─────────
 
-function DesafiosSelos() {
+function DesafiosSelos({ novo = false }: { novo?: boolean }) {
   const eu = useMeuId();
   const livros = usePerfil((s) => s.livros);
-  const consulta = useConsulta(() => meusDesafios().catch(() => null), [eu]);
+  const consulta = useConsulta(meusDesafios, [eu]);
   const dados = consulta.dados;
   const hoje = new Date().toISOString().slice(0, 10);
   const ativos = (dados?.desafios ?? []).filter(
     (d) => dados?.participo.has(d.id) && d.fim >= hoje && !dados.participantes.find((p) => p.desafio_id === d.id && p.usuario_id === eu)?.concluido_em,
   );
   const fundo = "bg-citacao-suave text-ameixa";
-  if (consulta.carregando && !dados) return <div aria-busy className="h-[132px] animate-pulse rounded-[18px] bg-citacao-suave" />;
+  if (consulta.carregando && !dados) return novo ? <p className={estilos.estado} role="status">Carregando desafios</p> : <div aria-busy className="h-[132px] animate-pulse rounded-[18px] bg-citacao-suave" />;
+  if (novo && consulta.erro && !dados) return <p className={estilos.estado}>Não foi possível carregar os desafios. <button type="button" onClick={consulta.recarregar}>Tentar novamente</button></p>;
 
   if (!ativos.length)
     return (
@@ -331,10 +376,11 @@ function Entrelinhas() {
 
 // ───────── clubes ─────────
 
-function Clubes() {
+function Clubes({ novo = false }: { novo?: boolean }) {
   const consulta = useConsulta(clubesComEncontro, []);
   const clubes = consulta.dados ?? [];
-  if (consulta.carregando && !consulta.dados) return null;
+  if (consulta.carregando && !consulta.dados) return novo ? <p className={estilos.estado} role="status">Carregando seus clubes</p> : null;
+  if (novo && consulta.erro && !clubes.length) return <p className={estilos.estado}>Não foi possível carregar os clubes. <button type="button" onClick={consulta.recarregar}>Tentar novamente</button></p>;
   if (consulta.erro || !clubes.length)
     return (
       <Link href="/clubes" className="flex min-h-12 items-center justify-between gap-3 rounded-[16px] bg-creme-quente px-4 text-[13px] shadow-[0_0_0_1px_var(--color-linha)]">
@@ -458,8 +504,39 @@ function Amigos() {
 
 // ───────── composição ─────────
 
-export function InicioColecao() {
+export function InicioColecao({ direcao = "atual" }: { direcao?: DirecaoInicio }) {
   const fezTeste = useEntrelinhas((s) => !!s.resultado);
+  const [grupo, setGrupo] = useState<"leituras" | "comunidade">("leituras");
+  if (direcao !== "atual") {
+    const premium = direcao === "premium";
+    const mostrarLeituras = !premium || grupo === "leituras";
+    const mostrarComunidade = !premium || grupo === "comunidade";
+    const meta = <div className={estilos.meta} hidden={!mostrarLeituras}><MetaLombadas editorial /></div>;
+    return (
+      <div className={estilos.experimento} data-visual={direcao}>
+        <Topo novo />
+        <div className={estilos.grade}>
+          <section aria-labelledby="continuar-leitura" className={estilos.leitura}>
+            <h2 id="continuar-leitura">Continuar leitura</h2>
+            <LeituraAtual novo />
+          </section>
+          {premium ? (
+            <div className={estilos.contexto} role="group" aria-label="Seções do Início">
+              <button type="button" aria-pressed={grupo === "leituras"} onClick={() => setGrupo("leituras")}>Minha leitura</button>
+              <button type="button" aria-pressed={grupo === "comunidade"} onClick={() => setGrupo("comunidade")}>Comunidade</button>
+            </div>
+          ) : null}
+          {direcao === "cromatico" ? meta : null}
+          <div className={estilos.amigos} hidden={!mostrarComunidade}><ComConta><Amigos /></ComConta></div>
+          <div className={estilos.clubes} hidden={!mostrarComunidade}><ComConta><Clubes novo /></ComConta></div>
+          {direcao !== "cromatico" ? meta : null}
+          <div className={estilos.desafios} hidden={!mostrarLeituras}><ComConta><DesafiosSelos novo /></ComConta></div>
+          <div className={estilos.revista} hidden={!mostrarLeituras}><JournalTemporario /></div>
+          {!fezTeste ? <div className={estilos.especial} hidden={!mostrarLeituras}><Entrelinhas /></div> : null}
+        </div>
+      </div>
+    );
+  }
   return (
     <div className="flex flex-1 flex-col bg-creme pb-10 lg:px-10 lg:py-8">
       <div className="mx-auto w-full max-w-[1180px] px-5 pt-3 lg:px-0 lg:pt-0">

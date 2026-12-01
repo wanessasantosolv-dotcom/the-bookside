@@ -9,9 +9,10 @@ type Props = {
   meta: number | null;
   href?: string;
   rotulo?: string;
+  editorial?: boolean;
 };
 
-export function QuadroMeta({ ano, lidos, meta, href, rotulo }: Props) {
+export function QuadroMeta({ ano, lidos, meta, href, rotulo, editorial }: Props) {
   const n = lidos.length;
   const faltam = meta ? Math.max(0, meta - n) : 0;
 
@@ -25,7 +26,7 @@ export function QuadroMeta({ ano, lidos, meta, href, rotulo }: Props) {
         {n}
         {meta ? <span className="text-[16px] text-cinza"> / {meta}</span> : null}
       </p>
-      <LombadasDaMeta lidos={lidos} meta={meta} />
+      <LombadasDaMeta lidos={lidos} meta={meta} editorial={editorial} />
     </>
   );
 
@@ -39,7 +40,7 @@ export function QuadroMeta({ ano, lidos, meta, href, rotulo }: Props) {
 }
 
 
-export function LombadasDaMeta({ lidos, meta }: Pick<Props, "lidos" | "meta">) {
+export function LombadasDaMeta({ lidos, meta, editorial }: Pick<Props, "lidos" | "meta" | "editorial">) {
   const n = lidos.length;
   // cabe até ~36 lombadas; acima disso cada lombada representa mais de um livro
   const alvo = Math.max(meta ?? 0, n);
@@ -51,7 +52,7 @@ export function LombadasDaMeta({ lidos, meta }: Pick<Props, "lidos" | "meta">) {
       {Array.from({ length: vagas }, (_, i) => {
         const livro = n <= vagas ? lidos[i] : lidos[Math.floor((i / vagas) * n)];
         if (i < cheias)
-          return <span key={i} className="flex-1 rounded-[2px]" style={{ maxWidth: 10, minWidth: 0, height: altura(livro), background: LOMBADAS[(livro ? livro.id.length + i : i) % LOMBADAS.length] }} />;
+          return <span key={i} className="flex-1 rounded-[2px]" style={{ maxWidth: 10, minWidth: 0, height: altura(livro), background: editorial ? "var(--color-bordo)" : LOMBADAS[(livro ? livro.id.length + i : i) % LOMBADAS.length] }} />;
         return <span key={i} className="flex-1 rounded-[2px] border border-dashed border-bege" style={{ maxWidth: 10, minWidth: 0, height: 34 }} />;
       })}
     </span>
