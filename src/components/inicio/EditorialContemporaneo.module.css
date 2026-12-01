@@ -623,7 +623,7 @@
 }
 @media(min-width:1280px) {
  .cascaVivo .inicioDiario { grid-template-columns:minmax(0,42fr) minmax(0,33fr) minmax(0,25fr); grid-template-areas:"quote quote quote" "principal acompanhamento social"; }
- .extraInicioDesktop { display:block; }
+ .extraInicioDesktop { display:contents; }
  .cascaVivo .colunaInicioSocial .atalhosDiarios > a { padding:10px; }
  .cascaVivo .colunaInicioSocial .arteAtalho { height:62px; }
 }
