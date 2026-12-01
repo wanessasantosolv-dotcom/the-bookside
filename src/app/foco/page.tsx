@@ -81,36 +81,10 @@ function useRuido(ligado: boolean) {
 }
 
 /** Os seis quadros são da ilustração original aprovada; nenhum desenho é recriado em SVG. */
-function MascoteFoco({ lendo, concluido, pausado }: { lendo: boolean; concluido: boolean; pausado: boolean }) {
-  const [quadro,setQuadro] = useState(0);
-  const [toque,setToque] = useState(0);
-  useEffect(() => {
-    const reduzido = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let intervalo: ReturnType<typeof setInterval> | undefined;
-    const tempos: ReturnType<typeof setTimeout>[] = [];
-    const depois = (q: number, ms: number) => tempos.push(setTimeout(() => setQuadro(q), ms));
-    if (concluido) {
-      setQuadro(5);
-    } else if (lendo || (toque > 0 && !pausado)) {
-      if (reduzido) setQuadro(4);
-      else {
-        setQuadro(1); depois(2,400); depois(3,800); depois(4,1250);
-        if (lendo) intervalo = setInterval(() => { setQuadro(3); depois(4,650); }, 11000);
-      }
-    } else {
-      setQuadro(0);
-      if (toque > 0 && pausado && !reduzido) { setQuadro(1); depois(0,1000); }
-    }
-    return () => { tempos.forEach(clearTimeout); if (intervalo) clearInterval(intervalo); };
-  }, [lendo,concluido,pausado,toque]);
-  return (
-    <div className="relative mt-6 overflow-hidden rounded-xl border border-linha" style={{background:"#faf5ee"}}>
-      <button type="button" aria-label="Interagir com o mascote" onClick={()=>setToque(t=>t+1)} className="mx-auto block w-[min(100%,144px)] cursor-pointer rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-bordo">
-        <span role="img" aria-label="Mascote Bookside, gato bordô com livro verde" className="block aspect-square w-full" style={{backgroundImage:"url('/brand/foco-mascote-web.webp')",backgroundSize:"300% 200%",backgroundPosition:`${(quadro%3)*50}% ${Math.floor(quadro/3)*100}%`,backgroundRepeat:"no-repeat",borderRadius:"12px"}}/>
-      </button>
-      <p className="pb-3 text-center text-xs" style={{color:"#64665f"}}>{concluido?"Meta alcançada":lendo?"Lendo com você":pausado?"Pausa na leitura":"Toque no gato"}</p>
-    </div>
-  );
+function MascoteFoco(_: { lendo: boolean; concluido: boolean; pausado: boolean }) {
+  return <div className="mt-5 flex justify-center">
+    <img src="/brand/foco-mascote.png" alt="Gato bordô com uma caneca e um livro verde" className="h-auto w-[min(65%,220px)] object-contain" />
+  </div>;
 }
 
 function Foco() {
