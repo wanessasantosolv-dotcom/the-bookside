@@ -85,12 +85,29 @@ export const MODELOS_FINALIZADA: typeof MODELOS = [
   { id: "memorias", nome: "Resenha editorial", descricao: "Capa, avaliação e resenha", paletas: paletasLeitura },
 ];
 
+export const MODELOS_MES: typeof MODELOS = [
+  { id: "editorial", nome: "Grade de capas", descricao: "Capas e avaliações", paletas: paletasLeitura },
+  { id: "exlibris", nome: "Estante do mês", descricao: "Capas, títulos e autores", paletas: paletasLeitura },
+  { id: "contracapa", nome: "Calendário", descricao: "Dias de leitura registrados", paletas: paletasLeitura },
+];
+
+export function capacidadeMes(modelo: Modelo, formato: Formato) {
+  if (modelo === "contracapa") return 1;
+  return modelo === "exlibris" ? (formato === "story" ? 6 : formato === "vertical" ? 4 : 3) : (formato === "story" ? 9 : formato === "vertical" ? 6 : 4);
+}
+
+export type EventoCalendario = { livro: LivroSalvo; tipo: "inicio" | "leitura" | "fim" };
+
 /** o conteúdo de uma peça, igual para todos os modelos */
 export type Conteudo = {
   /** frase editorial do evento (ex.: "mais uma última página.") */
   chamada: string;
   tipo?: "lendo" | "mes" | "terminei";
   foto?: string;
+  mes?: { ano: number; numero: number; nome: string };
+  calendario?: Record<number, EventoCalendario[]>;
+  paginaMes?: number;
+  mostrarNotasMes?: boolean;
   livro?: LivroSalvo;
   /** para o mês: as capas */
   livros?: LivroSalvo[];
@@ -468,7 +485,90 @@ const LeituraFinalizada = forwardRef<HTMLDivElement, Props & { modelo: Modelo }>
   </Base>;
 });
 
+/* Retrospectivas: fundos lisos, dados reais e a marca oficial. */
+function NotaMensal({ nota, cor, tamanho = 11 }: { nota?: number; cor: string; tamanho?: number }) {
+  if (!nota || nota < 0 || nota > 5) return null;
+  return <div aria-label={`${nota} de 5 estrelas`} style={{ display: "flex", justifyContent: "center", gap: 1, lineHeight: 1, color: cor, fontSize: tamanho }}>
+    {Array.from({ length: 5 }, (_, i) => <span key={i} style={{ position: "relative", display: "inline-block" }}>☆<span style={{ position: "absolute", top: 0, left: 0, width: `${Math.max(0, Math.min(1, nota - i)) * 100}%`, overflow: "hidden" }}>★</span></span>)}
+  </div>;
+}
+
+const RetrospectivaMensal = forwardRef<HTMLDivElement, Props & { modelo: Modelo }>(function RetrospectivaMensal({ c, formato, paleta: p, modelo }, ref) {
+  const story = formato === "story", quadrado = formato === "quadrado";
+  const calendario = modelo === "contracapa";
+  const estante = modelo === "exlibris";
+  const escuro = ehEscura(p.fundo);
+  const livros = c.livros ?? [];
+  const max = capacidadeMes(modelo, formato);
+  const paginas = calendario ? 1 : Math.max(1, Math.ceil(livros.length / max));
+  const pagina = Math.min(paginas - 1, Math.max(0, c.paginaMes ?? 0));
+  const itens = livros.slice(pagina * max, (pagina + 1) * max);
+  const colunas = Math.min(estante && !quadrado ? 2 : quadrado && !estante ? 2 : 3, Math.max(1, itens.length));
+  const linhas = Math.max(1, Math.ceil(itens.length / colunas));
+  const alto = FORMATOS.find(f => f.id === formato)!.alto;
+  const reserva = (story ? 150 : 112) + (c.dados.length ? 45 : 0);
+  const alturaItem = Math.floor((alto - reserva - (linhas - 1) * 12) / linhas);
+  const largura = Math.max(34, Math.min(Math.floor((308 - (colunas - 1) * 12) / colunas) - 5, Math.floor((alturaItem - (estante ? 50 : 17)) / 1.5), story ? 120 : 102));
+  const primeiro = c.mes ? (new Date(c.mes.ano, c.mes.numero - 1, 1).getDay() + 6) % 7 : 0;
+  const dias = c.mes ? new Date(c.mes.ano, c.mes.numero, 0).getDate() : 0;
+  const semanas = Math.ceil((primeiro + dias) / 7);
+  const alturaDia = Math.min(story ? 66 : 44, Math.floor((alto - reserva - 42) / Math.max(1, semanas)));
+  const corEvento = { inicio: escuro ? "#C6AFEC" : "#8967B2", leitura: escuro ? "#E8CE8E" : "#AD8B48", fim: escuro ? "#A8D8BC" : "#57876E" };
+  return <Base ref={ref} formato={formato} fundo={p.fundo} estilo={{ paddingTop: story ? 43 : 18, paddingBottom: story ? 40 : 16, textAlign: "center" }}>
+    <div style={{ color: p.texto }}>
+      <p style={{ fontFamily: sans, fontWeight: 500, fontSize: story ? 12 : 10, color: p.suave, ...clamp(1) }}>{c.chamada}</p>
+      <p style={{ fontFamily: serif, fontWeight: 500, fontSize: story ? 34 : 25, lineHeight: 1.08, marginTop: 5 }}>{c.mes?.nome ?? c.contexto}</p>
+      {c.mes ? <p style={{ fontFamily: sans, fontSize: 11, color: p.suave, marginTop: 3 }}>{c.mes.ano}</p> : null}
+    </div>
+    {c.dados.length ? <div style={{ display: "flex", justifyContent: "center", alignItems: "flex-start", gap: 16, marginTop: story ? 19 : 9 }}>
+      {c.dados.map(d => <div key={d.rotulo} style={{ minWidth: 0, flex: 1, maxWidth: 100 }}>
+        <p style={{ fontFamily: serif, fontWeight: 500, fontSize: story ? 23 : 18, lineHeight: 1.1, color: p.texto }}>{d.valor}</p>
+        <p style={{ fontFamily: sans, fontSize: 8.5, color: p.suave, marginTop: 4 }}>{d.rotulo}</p>
+      </div>)}
+    </div> : null}
+    {calendario ? <div style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column", justifyContent: "center", gap: 8 }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(7,minmax(0,1fr))", gap: 3 }}>
+        {["seg", "ter", "qua", "qui", "sex", "sáb", "dom"].map(d => <span key={d} style={{ fontSize: 8, color: p.suave, paddingBottom: 3 }}>{d}</span>)}
+        {Array.from({ length: semanas * 7 }, (_, i) => {
+          const dia = i - primeiro + 1;
+          const eventos = c.calendario?.[dia] ?? [];
+          const tipos = [...new Set(eventos.map(e => e.tipo))];
+          const capas = [...new Map(eventos.map(e => [e.livro.id, e.livro])).values()];
+          return dia < 1 || dia > dias ? <div key={i} /> : <div key={i} style={{ height: alturaDia, border: `1px solid ${p.bloco}`, borderRadius: 4, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "space-between", padding: 3, color: p.texto }}>
+            <span style={{ fontSize: 8, lineHeight: 1 }}>{dia}</span>
+            {c.mostrarCapa && capas.length && alturaDia >= 36 ? <div style={{ display: "flex", alignItems: "center", justifyContent: "center" }}>
+              {capas.slice(0, 2).map((l,j) => <div key={l.id} style={{ marginLeft: j ? -7 : 0 }}><Capa l={l} largura={Math.min(22, Math.floor((alturaDia - 18) / 1.5))} sombra={false} /></div>)}
+            </div> : null}
+            {tipos.length ? <div style={{ display: "flex", gap: 2, width: "100%", justifyContent: "center", alignItems: "center" }}>
+              {tipos.map(t => <span key={t} style={{ width: 7, height: 3, borderRadius: 2, background: corEvento[t] }} />)}
+              {capas.length > 2 ? <span style={{ fontSize: 6 }}>+{capas.length - 2}</span> : null}
+            </div> : <span />}
+          </div>;
+        })}
+      </div>
+      <div style={{ display: "flex", gap: 12, justifyContent: "center", color: p.suave, fontSize: 8 }}>
+        {([["inicio","Começou"],["leitura","Leu"],["fim","Concluiu"]] as const).map(([t,n]) => <span key={t} style={{ display: "flex", alignItems: "center", gap: 4 }}><span style={{ width: 8, height: 3, borderRadius: 2, background: corEvento[t] }} />{n}</span>)}
+      </div>
+    </div> : <div style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column", justifyContent: "center", gap: 12, paddingTop: 8 }}>
+      {Array.from({ length: linhas }, (_, linha) => <div key={linha} style={{ display: "flex", justifyContent: "center", gap: 12 }}>
+        {itens.slice(linha * colunas, (linha + 1) * colunas).map((l, j) => <div key={`${l.id}-${linha}-${j}`} style={{ width: Math.floor((308 - (colunas - 1) * 12) / colunas), minWidth: 0, display: "flex", flexDirection: "column", alignItems: "center", gap: 4 }}>
+          {c.mostrarCapa ? <Capa l={l} largura={largura} sombra={false} /> : null}
+          {c.mostrarNotasMes !== false ? <NotaMensal nota={l.nota} cor={p.destaque} tamanho={11} /> : null}
+          {c.mostrarTitulo ? <p style={{ fontFamily: serif, fontWeight: 500, fontSize: 11, lineHeight: 1.15, color: p.texto, ...clamp(2) }}>{l.titulo}</p> : null}
+          {c.mostrarAutor ? <p style={{ fontFamily: sans, fontSize: 8, lineHeight: 1.2, color: p.suave, ...clamp(1) }}>{l.autor}</p> : null}
+        </div>)}
+      </div>)}
+    </div>}
+    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 8, color: p.suave, fontSize: 8 }}>
+      <span style={{ flex: 1, textAlign: "left" }}>{c.leitor ? `@${c.leitor}` : ""}</span>
+      <Assinatura cor={p.texto} claro={escuro} />
+      <span style={{ flex: 1, textAlign: "right" }}>{paginas > 1 ? `${pagina + 1}/${paginas}` : ""}</span>
+    </div>
+  </Base>;
+});
+
 export const Peca = forwardRef<HTMLDivElement, Props & { modelo: Modelo }>(function Peca({ modelo, ...props }, ref) {
+  if (props.c.tipo === "mes") return <RetrospectivaMensal ref={ref} modelo={modelo} {...props} />;
   if (props.c.tipo === "terminei") return <LeituraFinalizada ref={ref} modelo={modelo} {...props} />;
   if (props.c.tipo === "lendo") return <LeituraAtual ref={ref} modelo={modelo} {...props} />;
   if (modelo === "exlibris") return <ExLibris ref={ref} {...props} />;
@@ -481,5 +581,5 @@ export const Peca = forwardRef<HTMLDivElement, Props & { modelo: Modelo }>(funct
 export const CHAMADAS: Record<"terminei" | "lendo" | "mes", string[]> = {
   terminei: ["Leitura finalizada", "Terminei de ler", "Leitura concluída"],
   lendo: ["Leitura atual", "Lendo agora", "Minha leitura atual"],
-  mes: ["Meu mês de leitura", "O mês em livros", "Leituras do mês"],
+  mes: ["Leituras do mês", "Meu mês de leitura", "O mês em livros"],
 };
