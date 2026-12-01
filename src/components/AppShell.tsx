@@ -37,13 +37,13 @@ export function AppShell({
       <TourApp />
       <VigiaNovidades />
       <VigiaGeneros />
-      {/* menu lateral global: bordô da marca em todas as páginas (fixo, não muda com temas) */}
-      <aside className="hidden lg:sticky lg:top-0 lg:block lg:h-dvh lg:w-[236px] lg:flex-none lg:bg-[#692536] lg:px-7 lg:py-8">
-        <Link href="/inicio" aria-label="the bookside · início" className="mb-10 block">
+      {/* menu lateral institucional integrado, independente dos temas pessoais */}
+      <aside className="hidden lg:sticky lg:top-0 lg:block lg:h-dvh lg:w-[218px] lg:flex-none lg:border-r lg:border-linha lg:bg-creme lg:px-5 lg:py-8">
+        <Link href="/inicio" aria-label="the bookside · início" className="mb-10 block px-3">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/brand/wordmark-creme.png" alt="" width={150} height={34} className="h-auto w-[150px]" />
+          <img src="/brand/wordmark-bordo.png" alt="" width={150} height={34} className="h-auto w-[150px]" />
         </Link>
-        <nav aria-label="Principal" className="flex flex-col">
+        <nav aria-label="Principal" className="flex flex-col gap-1">
           {abas.map((a) => {
             const on = a.id === aba;
             return (
@@ -52,10 +52,11 @@ export function AppShell({
                 href={a.href}
                 data-tour={`aba-${a.id}`}
                 aria-current={on ? "page" : undefined}
-                className={`relative flex min-h-11 items-center gap-2.5 font-texto text-[14px] ${on ? "font-semibold text-[#FCFAF6]" : "text-[#E8D2D8]/75 hover:text-[#FCFAF6]"}`}
+                className={`relative flex min-h-11 items-center gap-3 rounded-md px-3 font-texto text-[14px] capitalize transition-colors ${on ? "bg-rosa-fundo/50 font-semibold text-bordo" : "text-cinza hover:bg-papel hover:text-ameixa"}`}
               >
                 {/* indicador discreto da página ativa */}
-                <span aria-hidden className={`h-[14px] w-[2px] rounded-full ${on ? "bg-[#ECAABB]" : "bg-transparent"}`} />
+                <span aria-hidden className={`absolute left-0 h-[18px] w-[2px] rounded-full ${on ? "bg-bordo" : "bg-transparent"}`} />
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>{a.icone}</svg>
                 <span className="relative">
                   {a.rotulo}
                   {a.id === "inicio" ? <PontoNovidades className="-top-0.5 -right-3" /> : null}
