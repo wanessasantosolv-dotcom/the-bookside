@@ -57,8 +57,8 @@ function Rodada({ obra, visual }: { obra: LivroDoClube; visual: Variante }) {
   const [pagina, setPagina] = useState("");
   const [ocupado, setOcupado] = useState(false);
   const [erro, setErro] = useState("");
-  if (consulta.erro) return <ErroOuFalta erro={consulta.erro} onTentar={consulta.recarregar} />;
   const [concluindo, setConcluindo] = useState(false);
+  if (consulta.erro) return <ErroOuFalta erro={consulta.erro} onTentar={consulta.recarregar} />;
   if (!consulta.dados) return <Carregando texto="Abrindo a leitura" linhas={2} />;
   const { progresso, fichas } = consulta.dados;
   const compartilhadas = fichasComAntigas(obra, fichas, membros);
