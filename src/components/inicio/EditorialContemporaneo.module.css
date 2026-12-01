@@ -726,3 +726,44 @@
  .cascaVivo .citacaoInicio > figure > figcaption { margin:0; font-size:11px; line-height:1.25; }
  .cascaVivo .citacaoInicio > figure > div > button { width:30px; height:30px; }
 }
+
+
+/* Navegação central em cápsula, compartilhada entre desktop e celular. */
+.cascaVivo .abasInicioNovas {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:max-content;
+  max-width:100%;
+  gap:4px;
+  padding:4px;
+  margin:14px auto 18px;
+  border:0;
+  border-radius:999px;
+  background:var(--color-creme-quente);
+}
+.cascaVivo .abasInicioNovas > button {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  min-height:38px;
+  padding:0 clamp(10px,1.5vw,20px);
+  border:0;
+  border-radius:999px;
+  white-space:nowrap;
+  color:var(--color-cinza);
+  font:500 13px/1.2 var(--font-texto);
+}
+.cascaVivo .abasInicioNovas > button[aria-pressed="true"] {
+  background:var(--color-creme);
+  color:var(--color-bordo);
+  box-shadow:0 1px 4px rgb(0 0 0 / .08);
+  font-weight:650;
+}
+.cascaVivo .abasInicioNovas > button:hover { color:var(--color-bordo); }
+.cascaVivo .abasInicioNovas > button:focus-visible { outline:2px solid var(--color-bordo); outline-offset:2px; }
+@media(max-width:420px) {
+  .cascaVivo .abasInicioNovas { gap:2px; margin:12px auto 16px; }
+  .cascaVivo .abasInicioNovas > button { padding-inline:9px; gap:5px; min-height:40px; font-size:12px; }
+}
