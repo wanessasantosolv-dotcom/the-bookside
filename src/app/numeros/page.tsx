@@ -1,189 +1,139 @@
 "use client";
 
 import Link from "next/link";
-import { ExtremosDoAno } from "@/components/numeros/Extremos";
-import { FormatosDoAno } from "@/components/numeros/Formatos";
-import { MesAMes } from "@/components/numeros/MesAMes";
-import { Nacionalidades } from "@/components/numeros/Nacionalidades";
-import { MesEmRevista } from "@/components/numeros/MesEmRevista";
-import {
-  bloco,
-  NumerosShell,
-  SemLeituras,
-} from "@/components/numeros/NumerosShell";
-import { GraficoMeses } from "@/components/numeros/NumerosWeb";
-import {
-  mediaTexto,
-  numero,
-  type Numeros,
-  wrappedLiberado,
-} from "@/lib/numeros";
+import { useEffect, useMemo, useState } from "react";
+import { AppShell } from "@/components/AppShell";
+import { CapaLivro } from "@/components/CapaLivro";
+import { useHidratado } from "@/components/PerfilHidratacao";
+import { MapaPaises } from "@/components/numeros/MapaPaises";
+import { usePerfil, type LivroSalvo } from "@/lib/perfil-store";
+import { leiturasConcluidas } from "@/lib/leituras";
+import { calcularNumeros, mediaTexto, numero, paginasDoLivro, textoDias, mesDoReview, anoDaRetrospectiva, type Numeros } from "@/lib/numeros";
+import { bandeira, paisesDasAutoras, type Pais } from "@/lib/nacionalidade";
+import { linkDaAutoria } from "@/lib/autores";
+import { corDoLivro } from "@/lib/cores";
 
-function subtitulo(n: Numeros) {
-  if (!n.meta)
-    return `${n.total} ${n.total === 1 ? "livro" : "livros"} até agora · sem meta, só leitura ✦`;
-  if (n.ritmo === "meta batida")
-    return `${n.total} de ${n.meta} livros · meta batida! ✦`;
-  return `${n.total} de ${n.meta} livros · ${n.ritmo === "no ritmo" ? "você está no ritmo ✦" : "dá tempo de alcançar ✧"}`;
+const MESES=["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
+const CORES=["#721426","#8297D1","#D5A0B2","#7D8B70","#C6A65D","#A57860"];
+const seco="font-revista text-[21px] text-ameixa";
+const num="font-revista tabular-nums font-medium tracking-tight";
+const contar=(n:number)=>`${numero(n)} ${n===1?"livro":"livros"}`;
+const nota=(n:number|null|undefined)=>n==null?"—":n.toLocaleString("pt-BR",{maximumFractionDigits:1});
+type Aba="ano"|"destaques";
+type Destaque={rotulo:string;livro:LivroSalvo;valor:string};
+const mesDe=(l:LivroSalvo)=>!l.lidoSoAno&&l.lidoEm?Number(l.lidoEm.slice(5,7))-1:-1;
+const anoDe=(l:LivroSalvo)=>Number(l.lidoEm?.slice(0,4));
+function Capa({livro,classe}:{livro:LivroSalvo;classe:string}){
+  return <CapaLivro titulo={livro.titulo} capa={livro.capa} cor={corDoLivro(livro.id)} className={`${classe} [&>span:last-child]:hidden`}/>;
 }
-
-export default function NumerosAnoPage() {
-  return (
-    <NumerosShell aba="ano" titulo="este ano" subtitulo={subtitulo}>
-      {(n) => (
-        <>
-          <div className="relative animate-subir overflow-hidden rounded-[6px] border border-bordo/25 bg-[linear-gradient(160deg,var(--color-rosa-fundo),var(--color-creme-quente)_65%)] px-[18px] pt-4 pb-5 shadow-[0_18px_34px_-24px_rgba(43,20,32,.45)]">
-            <span
-              aria-hidden
-              className="absolute -top-4 -right-4 text-[72px] text-bordo/[.07]"
-            >
-              ✦
-            </span>
-            <div className="relative flex items-center justify-between border-b border-bordo/15 pb-2.5">
-              <span className="font-maquina text-[9.5px] tracking-[.14em] text-bordo uppercase">
-                registro de leitura · {n.ano}
-              </span>
-              <span className="font-maquina text-[9px] tracking-[.1em] text-rosa-antigo uppercase">
-                {n.meta ? `${n.total} / ${n.meta}` : `${n.total} livros`}
-              </span>
-            </div>
-            <div className="relative mt-4 flex items-center gap-4">
-              <span
-                aria-hidden
-                className="flex size-[76px] flex-none -rotate-6 items-center justify-center rounded-full border-[2px] border-dashed border-bordo bg-creme text-center shadow-[0_8px_16px_-10px_rgba(43,20,32,.35)]"
-              >
-                <span className="font-display text-[22px] leading-none font-bold text-bordo italic">
-                  {n.meta
-                    ? `${Math.round(Math.min(1, n.total / n.meta) * 100)}%`
-                    : "✦"}
-                </span>
-              </span>
-              <div className="min-w-0">
-                <p className="eyebrow text-bordo">meta de leitura</p>
-                {n.meta ? (
-                  n.faltam ? (
-                    <>
-                      <p className="mt-2 font-display text-[20px] leading-[1.25] font-semibold italic text-ameixa">
-                        faltam {n.faltam} {n.faltam === 1 ? "livro" : "livros"}
-                        <br />
-                        para fechar o ano
-                      </p>
-                      <p className="mt-2 text-[13px] text-cinza">
-                        cerca de {n.porSemana.toLocaleString("pt-BR")} por semana
-                        ✧
-                      </p>
-                    </>
-                  ) : (
-                    <p className="mt-2 font-display text-[20px] leading-[1.25] font-semibold italic text-ameixa">
-                      meta batida! tudo agora é bônus ✦
-                    </p>
-                  )
-                ) : (
-                  <>
-                    <p className="mt-2 font-display text-[20px] leading-[1.25] font-semibold italic text-ameixa">
-                      sem meta este ano
-                    </p>
-                    <Link
-                      href="/perfil/editar"
-                      className="mt-1 inline-flex min-h-11 items-center text-[13px] font-semibold text-bordo"
-                    >
-                      definir uma meta →
-                    </Link>
-                  </>
-                )}
-              </div>
-            </div>
-          </div>
-
-          {n.total ? (
-            <>
-              <div className={`${bloco} pt-3.5`}>
-                <div className="grid grid-cols-3 gap-2.5">
-                  {[
-                    {
-                      v: n.paginasConhecidas ? numero(n.paginas) : "—",
-                      r: "páginas",
-                    },
-                    { v: mediaTexto(n.media), r: "média" },
-                    {
-                      v: n.paginasPorLivro ? numero(n.paginasPorLivro) : "—",
-                      r: "págs/livro",
-                    },
-                  ].map((c) => (
-                    <div
-                      key={c.r}
-                      className="border-t border-dashed border-linha pt-2 text-center"
-                    >
-                      <span className="block font-display text-[24px] leading-none font-bold italic text-bordo">
-                        {c.v}
-                      </span>
-                      <span className="font-maquina mt-[7px] block text-[8.5px] leading-[1.2] tracking-[.06em] text-cinza uppercase">
-                        {c.r}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <div className={`${bloco} pt-3.5`}>
-                <p className="font-maquina mb-3 block text-[9.5px] tracking-[.12em] text-rosa-antigo uppercase">
-                  livros por mês
-                </p>
-                <GraficoMeses n={n} />
-                {n.maisForte ? (
-                  <p className="mt-3 border-t border-dashed border-linha pt-2.5 font-accent text-[13px] italic text-cinza">
-                    {n.maisForte.mes} foi seu mês mais forte, com{" "}
-                    {n.maisForte.livros}{" "}
-                    {n.maisForte.livros === 1 ? "livro" : "livros"} ✦
-                  </p>
-                ) : null}
-              </div>
-
-              <MesEmRevista />
-              <Link
-                href="/desafios"
-                className={`${bloco} mb-4 flex items-center justify-between gap-3 hover:border-bordo`}
-              >
-                <span className="min-w-0">
-                  <span className="font-maquina block text-[9px] tracking-[.12em] text-rosa-antigo uppercase">
-                    na sua jornada também
-                  </span>
-                  <span className="mt-1 block font-display text-[19px] leading-tight font-semibold italic text-ameixa">
-                    desafios de leitura
-                  </span>
-                  <span className="mt-0.5 block text-xs text-cinza">
-                    sozinha, com amigos ou com o clube
-                  </span>
-                </span>
-                <span
-                  aria-hidden
-                  className="font-maquina flex size-9 flex-none rotate-[6deg] items-center justify-center rounded-full border border-dashed border-ouro text-center text-[7px] leading-tight text-ouro"
-                >
-                  ver
-                  <br />
-                  mais
-                </span>
-              </Link>
-              <ExtremosDoAno n={n} />
-              <FormatosDoAno n={n} />
-              <Nacionalidades />
-              <MesAMes n={n} />
-
-              {wrappedLiberado() ? (
-                <Link
-                  href="/numeros/retrospectiva"
-                  className="inverso mt-auto flex h-[50px] items-center justify-between rounded-md bg-ameixa px-[18px] text-sm font-semibold text-creme hover:bg-bordo-escuro"
-                >
-                  <span>ver sua retrospectiva de {n.ano}</span>
-                  <span aria-hidden>→</span>
-                </Link>
-              ) : null}
-            </>
-          ) : (
-            <SemLeituras ano={n.ano} />
-          )}
-        </>
-      )}
-    </NumerosShell>
-  );
+function Meta({n,atual}:{n:Numeros;atual:boolean}){
+  const pct=n.meta?Math.round(n.total/n.meta*100):0;
+  return <section className="rounded-xl bg-[#721426] p-4 text-[#FFF5EA] sm:p-5">
+    <div className="flex items-center justify-between gap-3"><h2 className="text-sm font-semibold text-[#F4DCE3]">{atual?"Meta de leitura":"Leituras do ano"}</h2>{atual?<Link href="/perfil/editar" className="text-xs font-medium text-[#F4DCE3] underline-offset-2 hover:underline">{n.meta?"Editar":"Definir meta"}</Link>:null}</div>
+    <div className="mt-3 flex items-baseline gap-2"><span className={`${num} text-[46px] leading-none`}>{numero(n.total)}</span><span className="text-sm text-[#F4DCE3]">{n.meta?`/ ${numero(n.meta)} livros`:n.total===1?"livro":"livros"}</span>{n.meta?<span className={`${num} ml-auto text-2xl`}>{pct}%</span>:null}</div>
+    {n.meta?<><div role="progressbar" aria-label="Meta anual de leitura" aria-valuenow={Math.min(pct,100)} aria-valuemin={0} aria-valuemax={100} className="mt-4 h-1.5 overflow-hidden rounded-full bg-white/25"><div className="h-full rounded-full bg-[#F2C8D8]" style={{width:`${Math.min(100,pct)}%`}}/></div>
+      <div className="mt-3 flex flex-wrap justify-between gap-2 text-xs text-[#F4DCE3]">{n.faltam?<><span>Faltam {contar(n.faltam)}</span><span>Cerca de {n.porSemana.toLocaleString("pt-BR")} por semana</span></>:<span>Meta batida!</span>}</div></>:<p className="mt-3 text-xs text-[#F4DCE3]">{atual?"Sem meta definida":`Total de leituras registradas em ${n.ano}`}</p>}
+  </section>;
+}
+function Indicadores({n}:{n:Numeros}){
+  const incompleto=n.paginasConhecidas<n.total;
+  return <section aria-label="Estatísticas de leitura" className="flex flex-col justify-center py-3">
+    <dl className="grid grid-cols-3 divide-x divide-linha text-center">
+      {[{v:n.paginasConhecidas?`${incompleto?"≥ ":""}${numero(n.paginas)}`:"—",r:"Páginas"},{v:nota(n.media),r:"Nota média"},{v:n.paginasPorLivro!=null?numero(n.paginasPorLivro):"—",r:"Páginas por livro"}].map(c=><div key={c.r} className="min-w-0 px-2"><dd className={`${num} text-[clamp(20px,3vw,35px)] leading-tight text-bordo`}>{c.v}</dd><dt className="mt-1 text-[11px] leading-snug text-cinza sm:text-xs">{c.r}</dt></div>)}
+    </dl>
+    {incompleto&&n.paginasConhecidas>0?<p className="mt-3 text-center text-[11px] text-cinza">Páginas conhecidas de {n.paginasConhecidas} de {n.total} leituras.</p>:null}
+  </section>;
+}
+function Ritmo({n}:{n:Numeros}){
+  const meses=MESES.map((mes,i)=>({mes,total:n.lidos.filter(l=>mesDe(l)===i).length, futuro:n.ano===new Date().getFullYear()&&i>new Date().getMonth()}));
+  const max=Math.max(1,...meses.map(m=>m.total)), pico=meses.filter(m=>m.total===max&&m.total>0);
+  const semMes=n.lidos.filter(l=>mesDe(l)<0).length;
+  return <section className="min-w-0">
+    <div className="mb-4 flex flex-wrap items-center justify-between gap-2"><h2 className={seco}>Ritmo de leitura</h2><Link href="/numeros/calendario" className="text-xs font-semibold text-bordo">Calendário ↗</Link></div>
+    <figure role="img" aria-label={meses.map(m=>`${m.mes}: ${m.futuro?"mês futuro":contar(m.total)}`).join(", ")}>
+      <div className="relative h-[142px] border-b border-linha sm:h-[162px]">
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 bottom-0 flex flex-col justify-between">{[0,1,2,3].map(v=><span key={v} className="border-t border-linha/70"/>)}</div>
+        <div className="relative grid h-full grid-cols-12 items-end gap-1 px-1 sm:gap-2">{meses.map(m=><div key={m.mes} className="flex h-full min-w-0 flex-col items-center justify-end" title={`${m.mes}: ${contar(m.total)}`}><span className="mb-1 text-[10px] tabular-nums text-cinza">{m.total||""}</span><span className={`block w-full max-w-[29px] rounded-t-[3px] ${m.futuro?"bg-linha/40":m.total===max?"bg-bordo":"bg-[#D3A3B4]"}`} style={{height:m.total?`${m.total/max*82}%`:"2px"}}/></div>)}</div>
+      </div>
+      <div className="mt-2 grid grid-cols-12 gap-1 text-center text-[9px] text-cinza sm:text-[10px]">{meses.map(m=><span key={m.mes}>{m.mes.slice(0,3)}</span>)}</div>
+      <figcaption className="mt-3 text-xs leading-relaxed text-cinza">{pico.length===1?`${pico[0].mes} foi seu mês mais ativo, com ${contar(max)}.`:pico.length>1?`${pico.map(m=>m.mes).join(", ")}: ${contar(max)} em cada mês.`:"Ainda não há leituras registradas por mês."}{semMes?` ${contar(semMes)} sem mês definido.`:""}</figcaption>
+    </figure>
+  </section>;
+}
+function Revista({livros}:{livros:LivroSalvo[]}){
+  const aberto=mesDoReview();
+  if(!aberto)return null;
+  const chave=`${aberto.ano}-${String(aberto.mes+1).padStart(2,"0")}`;
+  const doMes=livros.filter(l=>!l.lidoSoAno&&l.lidoEm?.startsWith(chave));
+  const paginas=doMes.map(paginasDoLivro).filter((p):p is number=>!!p), soma=paginas.reduce((a,b)=>a+b,0);
+  return <Link href={`/story?tipo=mes&mes=${chave}`} className="block rounded-xl bg-[#E2E7F1] p-4 text-[#394561] hover:bg-[#D8E0ED] sm:p-5">
+    <div className="flex items-center justify-between gap-2"><h2 className="font-revista text-[21px] leading-tight">Seu mês em revista</h2><span className="text-xs">{MESES[aberto.mes]}</span></div>
+    <div className="mt-4 flex min-w-0 items-center gap-3">
+      {doMes.length?<div className="flex shrink-0 gap-1.5">{doMes.slice(0,3).map((l,i)=><Capa key={`${l.id}-${i}`} livro={l} classe="w-9 sm:w-11"/>)}</div>:null}
+      <div className="min-w-0"><p className="text-sm font-semibold">{contar(doMes.length)} concluídos</p>{paginas.length?<p className="mt-1 text-xs">{paginas.length<doMes.length?"≥ ":""}{numero(soma)} páginas</p>:null}</div>
+    </div><span className="mt-4 block text-xs font-semibold">Criar retrospectiva ↗</span>
+  </Link>;
+}
+function Destaques({n}:{n:Numeros}){
+  const recente=[...n.lidos].filter(l=>!l.lidoSoAno&&!l.lidoSoMes&&l.lidoEm).sort((a,b)=>b.lidoEm!.localeCompare(a.lidoEm!))[0];
+  const livros:Destaque[]=[
+    n.livroDoAno?{rotulo:"Mais bem avaliado",livro:n.livroDoAno,valor:`${nota(n.livroDoAno.nota)} ★`}:null,
+    n.maisLongo?{rotulo:"Mais longo",livro:n.maisLongo,valor:`${numero(n.maisLongoPaginas??0)} páginas`}:null,
+    n.maisRapido?{rotulo:"Leitura mais rápida",livro:n.maisRapido.l,valor:textoDias(n.maisRapido.dias)}:null,
+    n.maisDemorado?{rotulo:"Leitura mais demorada",livro:n.maisDemorado.l,valor:textoDias(n.maisDemorado.dias)}:null,
+    n.menosAmados[0]?{rotulo:"Menor avaliação",livro:n.menosAmados[0],valor:`${nota(n.menosAmados[0].nota)} ★`}:null,
+    recente?{rotulo:"Mais recente",livro:recente,valor:recente.lidoEm!.slice(0,10).split("-").reverse().join("/")}:null,
+  ].filter((d):d is Destaque=>!!d);
+  const generos=n.generos.filter(g=>g.nome!=="sem gênero");
+  const semGenero=n.generos.find(g=>g.nome==="sem gênero")?.qtd??0;
+  const formatos=n.porFormato.filter(f=>f.qtd);
+  const totalFormatos=formatos.reduce((v,f)=>v+f.qtd,0);
+  const melhores=MESES.map((mes,i)=>{const lista=n.lidos.filter(l=>mesDe(l)===i&&l.nota!=null&&l.nota>0).sort((a,b)=>(b.nota??0)-(a.nota??0));return {mes,melhor:lista[0],pior:lista.length>1&&(lista[lista.length-1].nota??0)<(lista[0].nota??0)?lista[lista.length-1]:undefined,total:n.lidos.filter(l=>mesDe(l)===i).length}}).filter(m=>m.melhor);
+  return <div className="space-y-7">
+    {livros.length?<section><h2 className={seco}>Livros que marcaram o ano</h2><div className="mt-4 grid grid-cols-3 gap-x-3 gap-y-5 sm:grid-cols-6 sm:gap-4">{livros.map(d=><Link key={d.rotulo} href={`/livro/${d.livro.id}`} className="min-w-0"><Capa livro={d.livro} classe="mx-auto w-full max-w-[92px] sm:max-w-[110px]"/><p className="mt-2 text-[11px] font-semibold text-bordo">{d.rotulo}</p><p className="mt-1 line-clamp-2 text-xs text-ameixa">{d.livro.titulo}</p><p className="mt-1 text-[11px] text-cinza">{d.valor}</p></Link>)}</div></section>:null}
+    <div className="grid gap-6 border-t border-linha pt-6 lg:grid-cols-2 lg:gap-10">
+      <section className="min-w-0"><h2 className={seco}>Seus gêneros</h2><div className="mt-4 space-y-3">{generos.map((g,i)=><div key={g.nome}><div className="mb-1 flex items-center justify-between gap-2 text-xs"><span className="text-ameixa">{g.nome}</span><span className="shrink-0 text-cinza">{contar(g.qtd)}</span></div><div className="h-1.5 overflow-hidden rounded-full bg-linha/70"><div className="h-full rounded-full" style={{width:`${g.qtd/Math.max(1,n.total)*100}%`,background:CORES[i%CORES.length]}}/></div></div>)}</div>{!generos.length?<p className="mt-3 text-xs text-cinza">Nenhum gênero registrado.</p>:null}{semGenero?<p className="mt-3 text-xs text-cinza">{contar(semGenero)} sem gênero registrado.</p>:null}</section>
+      <section><h2 className={seco}>Autores mais lidos</h2><ol className="mt-3 divide-y divide-linha">{n.autores.filter(a=>a.nome).map((a,i)=><li key={a.nome} className="flex items-center gap-3 py-3"><span className={`${num} text-xl text-bordo`}>{String(i+1).padStart(2,"0")}</span><Link href={linkDaAutoria(a.nome)} className="min-w-0 flex-1 text-sm font-medium text-ameixa hover:text-bordo">{a.nome}</Link><span className="shrink-0 text-xs text-cinza">{contar(a.qtd)}{a.media!=null?` · ${nota(a.media)} ★`:""}</span></li>)}</ol></section>
+    </div>
+    <div className="grid gap-6 border-t border-linha pt-6 lg:grid-cols-2 lg:gap-10">
+      <section><h2 className={seco}>Formatos de leitura</h2>{totalFormatos?<><div className="mt-4 flex h-2.5 overflow-hidden rounded-full bg-linha">{formatos.map(f=><span key={f.id} style={{width:`${f.qtd/totalFormatos*100}%`,background:CORES[["fisico","ebook","audio"].indexOf(f.id)]}}/>)}</div><div className="mt-3 flex flex-wrap gap-x-3 gap-y-2">{formatos.map(f=><div key={f.id} className="flex items-center gap-1.5 text-xs text-cinza"><span className="size-2 rounded-full" style={{background:CORES[["fisico","ebook","audio"].indexOf(f.id)]}}/>{f.curto} {Math.round(f.qtd/totalFormatos*100)}% · {contar(f.qtd)}</div>)}</div>{n.semFormato?<p className="mt-3 text-xs text-cinza">{contar(n.semFormato)} sem formato registrado.</p>:null}</>:<p className="mt-3 text-xs text-cinza">Nenhum formato registrado.</p>}</section>
+      <Paises livros={n.lidos}/>
+    </div>
+    {melhores.length?<section className="border-t border-linha pt-6"><h2 className={seco}>Mês a mês</h2><div className="mt-3 grid gap-x-7 lg:grid-cols-2">{melhores.map(m=><div key={m.mes} className="flex items-center gap-3 border-b border-linha py-3"><div className="w-[70px] shrink-0"><p className="text-xs font-semibold text-ameixa">{m.mes}</p><p className="text-[10px] text-cinza">{contar(m.total)}</p></div><Link href={`/livro/${m.melhor.id}`} className="flex min-w-0 flex-1 items-center gap-2"><Capa livro={m.melhor} classe="w-8 shrink-0"/><div className="min-w-0"><p className="truncate text-xs font-medium text-ameixa">{m.melhor.titulo}</p><p className="text-[10px] text-bordo">{nota(m.melhor.nota)} ★</p>{m.pior?<p className="truncate text-[10px] text-cinza">Menor nota: {m.pior.titulo}</p>:null}</div></Link></div>)}</div></section>:null}
+    {n.maisAmados.length>1||n.menosAmados.length>1?<details className="border-t border-linha pt-4"><summary className="cursor-pointer text-sm font-semibold text-bordo">Mais avaliações do ano</summary><div className="mt-3 grid gap-5 sm:grid-cols-2">{([{titulo:"Notas mais altas",lista:n.maisAmados},{titulo:"Notas mais baixas",lista:n.menosAmados}]).filter(x=>x.lista.length).map(x=><section key={x.titulo}><h3 className="mb-2 text-sm font-medium text-ameixa">{x.titulo}</h3>{x.lista.map((l,i)=><Link key={`${l.id}-${i}`} href={`/livro/${l.id}`} className="flex justify-between gap-2 border-b border-linha py-2 text-xs"><span>{l.titulo}</span><span className="shrink-0 text-bordo">{nota(l.nota)} ★</span></Link>)}</section>)}</div></details>:null}
+  </div>;
+}
+function Paises({livros}:{livros:LivroSalvo[]}){
+  const chave=[...new Set(livros.map(l=>l.autor).filter(Boolean))].sort().join("|");
+  const [resultado,setResultado]=useState<{chave:string;dados:Record<string,Pais|null>}|null>(null);
+  useEffect(()=>{let ativo=true; if(chave)paisesDasAutoras(chave.split("|")).then(d=>{if(ativo)setResultado({chave,dados:d})}).catch(()=>{if(ativo)setResultado({chave,dados:{}})});return()=>{ativo=false}},[chave]);
+  const dados=resultado?.chave===chave?resultado.dados:null;
+  const contagem=new Map<string,{pais:Pais;qtd:number}>();
+  for(const l of livros){const p=dados?.[l.autor?.toLowerCase()];if(p){const anterior=contagem.get(p.nome);contagem.set(p.nome,{pais:p,qtd:(anterior?.qtd??0)+1})}}
+  const lista=[...contagem.values()].sort((a,b)=>b.qtd-a.qtd);
+  return <section className="min-w-0"><h2 className={seco}>Nacionalidades</h2>{!chave?<p className="mt-3 text-xs text-cinza">Sem autoria registrada.</p>:!dados?<p role="status" className="mt-3 text-xs text-cinza">Consultando nacionalidades…</p>:lista.length?<><div className="mt-3"><MapaPaises lista={lista} semMoldura/></div><div className="mt-2 flex flex-wrap gap-x-3 gap-y-2">{lista.slice(0,10).map(p=><span key={p.pais.nome} className="text-xs text-cinza">{bandeira(p.pais.codigo)} {p.pais.nome} · {p.qtd}</span>)}</div><p className="mt-3 text-[10px] text-cinza">Nacionalidades identificadas via Wikidata.</p></>:<p className="mt-3 text-xs text-cinza">Nenhuma nacionalidade identificada.</p>}</section>;
+}
+export default function JornadaPage(){
+  const hidratado=useHidratado();
+  const livros=usePerfil(s=>s.livros),meta=usePerfil(s=>s.meta);
+  const atual=new Date().getFullYear();
+  const [ano,setAno]=useState(atual),[aba,setAba]=useState<Aba>("ano");
+  const concluidas=useMemo(()=>leiturasConcluidas(livros),[livros]);
+  const anos=useMemo(()=>[...new Set([atual,...concluidas.map(anoDe).filter(a=>Number.isInteger(a)&&a>=1900&&a<=atual)])].sort((a,b)=>b-a),[concluidas,atual]);
+  const visivel=anos.includes(ano)?ano:atual;
+  const n=useMemo(()=>calcularNumeros(livros,visivel===atual?meta:null,visivel),[livros,meta,visivel,atual]);
+  useEffect(()=>{const ler=()=>{const q=new URLSearchParams(window.location.search);setAba(q.get("aba")==="destaques"?"destaques":"ano");const y=Number(q.get("ano"));setAno(y>=1900&&y<=atual?y:atual)};ler();window.addEventListener("popstate",ler);return()=>window.removeEventListener("popstate",ler)},[atual]);
+  function trocar(a:Aba,y:number){setAba(a);setAno(y);const u=new URL(window.location.href);if(a==="ano")u.searchParams.delete("aba");else u.searchParams.set("aba",a);if(y===atual)u.searchParams.delete("ano");else u.searchParams.set("ano",String(y));window.history.replaceState(null,"",u)}
+  return <AppShell aba="perfil">{hidratado?<div className="flex flex-1 flex-col px-4 pb-10 pt-5 sm:px-6 lg:px-10 lg:pt-8"><div className="mx-auto w-full max-w-[1120px]">
+    <header className="flex items-center justify-between gap-3"><h1 className="font-revista text-[30px] leading-tight text-bordo">Jornada</h1><select aria-label="Ano da jornada" className="h-10 rounded-full border border-linha bg-creme px-4 text-sm font-semibold text-bordo" value={visivel} onChange={e=>trocar(aba,Number(e.target.value))}>{anos.map(y=><option key={y} value={y}>{y}</option>)}</select></header>
+    <nav aria-label="Seções da jornada" className="mx-auto my-5 flex w-fit gap-1 rounded-full bg-creme-quente p-1">{([{id:"ano",nome:"O ano"},{id:"destaques",nome:"Destaques"}] as const).map(a=><button key={a.id} type="button" aria-pressed={aba===a.id} onClick={()=>trocar(a.id,visivel)} className={`min-h-10 rounded-full px-6 text-sm ${aba===a.id?"bg-creme font-semibold text-bordo shadow-sm":"text-cinza"}`}>{a.nome}</button>)}</nav>
+    <div className="grid items-center gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-8"><Meta n={n} atual={visivel===atual}/><Indicadores n={n}/></div>
+    <div className="mt-5 border-t border-linha pt-5">
+    {aba==="ano"?<div className="space-y-6">
+      <div className={`grid items-start gap-6 ${visivel===atual&&mesDoReview()?"lg:grid-cols-[minmax(0,1.5fr)_minmax(270px,1fr)] lg:gap-8":""}`}><Ritmo n={n}/>{visivel===atual?<Revista livros={concluidas}/>:null}</div>
+      {!n.total?<p className="text-sm text-cinza">Nenhuma leitura concluída neste ano. <Link href="/estantes" className="font-semibold text-bordo">Ir para as estantes</Link></p>:null}
+      <div className="grid gap-x-7 border-t border-linha sm:grid-cols-2"><Link href="/numeros/calendario" className="flex items-center justify-between gap-3 border-b border-linha py-4 text-sm font-medium text-ameixa">Calendário de leitura <span className="text-bordo">›</span></Link><Link href="/desafios" className="flex items-center justify-between gap-3 border-b border-linha py-4 text-sm font-medium text-ameixa">Desafios de leitura <span className="text-bordo">›</span></Link>{anoDaRetrospectiva()===visivel?<Link href="/numeros/retrospectiva" className="flex items-center justify-between gap-3 border-b border-linha py-4 text-sm font-medium text-bordo">Retrospectiva de {visivel} <span>›</span></Link>:null}</div>
+    </div>:n.total?<Destaques n={n}/>:<p className="py-6 text-sm text-cinza">Os destaques aparecem quando houver leituras concluídas neste ano.</p>}
+    </div>
+  </div></div>:null}</AppShell>;
 }
