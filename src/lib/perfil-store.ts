@@ -46,6 +46,8 @@ export type LivroSalvo = {
   adicionadoEm?: string;
   paginas?: number;
   paginaAtual?: number;
+  /** Dias locais com avanço de páginas registrado no app (AAAA-MM-DD). */
+  diasLeitura?: string[];
   iniciadoEm?: string;
   lidoEm?: string;
   /** a pessoa sabe só o ano em que leu (lidoEm fica em 1º de janeiro, sem valer como dia nem mês) */
@@ -353,6 +355,11 @@ export const usePerfil = create<Perfil & Acoes>()(
             ...dados,
             atualizadoEm: new Date().toISOString(),
           };
+          if (typeof dados.paginaAtual === "number" && Number.isFinite(dados.paginaAtual) && dados.paginaAtual > (antigo?.paginaAtual ?? 0) && (novo.status === "lendo" || novo.status === "lido")) {
+            const d = new Date();
+            const dia = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+            novo.diasLeitura = [...new Set([...(antigo?.diasLeitura ?? []), ...(novo.diasLeitura ?? []), dia])].sort();
+          }
           avisarTermino(antigo, novo, get);
           return {
             livros: antigo
