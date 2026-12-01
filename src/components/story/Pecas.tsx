@@ -506,13 +506,14 @@ const RetrospectivaMensal = forwardRef<HTMLDivElement, Props & { modelo: Modelo 
   const colunas = Math.min(estante && !quadrado ? 2 : quadrado && !estante ? 2 : 3, Math.max(1, itens.length));
   const linhas = Math.max(1, Math.ceil(itens.length / colunas));
   const alto = FORMATOS.find(f => f.id === formato)!.alto;
-  const reserva = (story ? 150 : 112) + (c.dados.length ? 45 : 0);
+  const reserva = (story ? 177 : 115) + (c.dados.length ? (story ? 50 : 39) : 0);
+  const alturaTexto = 5 + (c.mostrarNotasMes !== false ? 15 : 0) + (c.mostrarTitulo ? 30 : 0) + (c.mostrarAutor ? 14 : 0);
   const alturaItem = Math.floor((alto - reserva - (linhas - 1) * 12) / linhas);
-  const largura = Math.max(34, Math.min(Math.floor((308 - (colunas - 1) * 12) / colunas) - 5, Math.floor((alturaItem - (estante ? 50 : 17)) / 1.5), story ? 120 : 102));
+  const largura = Math.max(34, Math.min(Math.floor((308 - (colunas - 1) * 12) / colunas) - 5, Math.floor((alturaItem - alturaTexto) / 1.5), story ? 120 : 102));
   const primeiro = c.mes ? (new Date(c.mes.ano, c.mes.numero - 1, 1).getDay() + 6) % 7 : 0;
   const dias = c.mes ? new Date(c.mes.ano, c.mes.numero, 0).getDate() : 0;
   const semanas = Math.ceil((primeiro + dias) / 7);
-  const alturaDia = Math.min(story ? 66 : 44, Math.floor((alto - reserva - 42) / Math.max(1, semanas)));
+  const alturaDia = Math.max(20, Math.min(story ? 66 : 44, Math.floor((alto - reserva - 42) / Math.max(1, semanas))));
   const corEvento = { inicio: escuro ? "#C6AFEC" : "#8967B2", leitura: escuro ? "#E8CE8E" : "#AD8B48", fim: escuro ? "#A8D8BC" : "#57876E" };
   return <Base ref={ref} formato={formato} fundo={p.fundo} estilo={{ paddingTop: story ? 43 : 18, paddingBottom: story ? 40 : 16, textAlign: "center" }}>
     <div style={{ color: p.texto }}>
