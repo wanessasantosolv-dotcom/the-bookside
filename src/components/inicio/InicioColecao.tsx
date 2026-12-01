@@ -604,18 +604,31 @@ function useInicioDesktop() {
 
 function AmigosLendoInicio({ abrirFeed }: { abrirFeed: () => void }) {
   const eu = useMeuId();
+  const trilho = useRef<HTMLUListElement>(null);
   const consulta = useConsulta(async () => {
     const dados = await lendoEntreAmigas();
     lembrarLivros(dados.map(x => x.livro));
     return dados;
   },[eu]);
-  return <section className={estilos.socialInicioCard}>
-    <TituloSecao>Amigos lendo</TituloSecao>
-    {consulta.carregando ? <p role="status" className="text-xs text-cinza">Carregando leituras</p> : consulta.erro ? <button type="button" className="text-xs text-bordo" onClick={consulta.recarregar}>Tentar novamente</button> : !consulta.dados?.length ? <p className="text-xs text-cinza">Nenhuma leitura pública em andamento. <Link href="/pessoas" className="text-bordo">Encontrar pessoas</Link></p> : <ul>{consulta.dados.slice(0,4).map(({pessoa,livro}) => {
+  const mover = (direcao: number) => trilho.current?.scrollBy({left:direcao*240,behavior:"smooth"});
+  return <section className={estilos.amigosCarrossel} aria-label="Amigos lendo">
+    <div className="mb-2 flex items-center justify-between gap-2">
+      <h2 className="font-texto text-[15px] font-semibold text-ameixa">Amigos lendo</h2>
+      <div className="flex items-center gap-2">
+        <button type="button" className="text-xs font-semibold text-bordo" onClick={abrirFeed}>Ver atualizações ↗</button>
+        {!!consulta.dados?.length && <><button type="button" aria-label="Leituras anteriores" onClick={()=>mover(-1)} className="grid size-8 place-items-center rounded-full border border-linha text-cinza hover:text-bordo">‹</button><button type="button" aria-label="Próximas leituras" onClick={()=>mover(1)} className="grid size-8 place-items-center rounded-full border border-linha text-cinza hover:text-bordo">›</button></>}
+      </div>
+    </div>
+    {consulta.carregando ? <p role="status" className="text-xs text-cinza">Carregando leituras</p> : consulta.erro ? <button type="button" className="text-xs text-bordo" onClick={consulta.recarregar}>Tentar novamente</button> : !consulta.dados?.length ? <p className="text-xs text-cinza">Nenhuma leitura pública em andamento. <Link href="/pessoas" className="text-bordo">Encontrar pessoas</Link></p> : <ul ref={trilho} className="flex snap-x gap-3 overflow-x-auto pb-2 [scrollbar-width:thin]">{consulta.dados.map(({pessoa,livro},i) => {
       const p = livro.paginas && livro.paginaAtual != null ? Math.max(0,Math.min(100,Math.round(livro.paginaAtual/livro.paginas*100))) : null;
-      return <li key={pessoa.id}><Link href={`/livro/${livro.id}`}><CapaLivro titulo={livro.titulo} capa={livro.capa} cor={corDoLivro(livro.id)} className="w-full [&>span:last-child]:hidden"/></Link><div><Link href={pessoa.usuario?`/u/${pessoa.usuario}`:"/pessoas"} className="flex items-center gap-1.5 text-xs font-semibold"><Avatar pessoa={pessoa} tamanho={20}/><span className="truncate">{nomeDe(pessoa)}</span></Link><Link href={`/livro/${livro.id}`} className="mt-1 block text-sm leading-tight">{livro.titulo}</Link>{p!==null?<><div className={estilos.barraAmiga}><span style={{width:p+"%"}}/></div><small className="text-cinza">{p}% lido</small></>:<small className="text-cinza">Lendo agora</small>}</div></li>;
+      return <li key={pessoa.id+"-"+livro.id} className="w-[84px] flex-none snap-start sm:w-[94px]">
+        <Link href={`/livro/${livro.id}`} aria-label={`${nomeDe(pessoa)} está lendo ${livro.titulo}`} title={livro.titulo} className="relative block rounded-[12px] border p-[3px]" style={{borderColor:["#52664e","#75132c","#8196ce"][i%3]}}>
+          <span className="block overflow-hidden rounded-[8px]"><CapaAuto livro={livro} className="w-full [&>span:last-child]:hidden"/></span>
+        </Link>
+        <Link href={pessoa.usuario?`/u/${pessoa.usuario}`:"/pessoas"} className="mt-1.5 flex items-center gap-1.5"><Avatar pessoa={pessoa} tamanho={20}/><span className="min-w-0 truncate text-[11px] font-medium text-ameixa">{nomeDe(pessoa)}</span></Link>
+        <span className="mt-1 block pl-[26px] text-[10px] tabular-nums text-cinza">{p!==null?`${p}% lido`:"Lendo"}</span>
+      </li>;
     })}</ul>}
-    <button type="button" className="mt-3 text-xs font-semibold text-bordo" onClick={abrirFeed}>Ver atualizações ↗</button>
   </section>;
 }
 
