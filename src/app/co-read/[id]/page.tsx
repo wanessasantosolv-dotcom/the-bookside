@@ -73,12 +73,11 @@ import {
 import { usePerfil } from "@/lib/perfil-store";
 import { nomeDe, pessoasPorId, quandoFoi, useConsulta, useMeuId, type PessoaResumo } from "@/lib/social";
 
-type Aba = "leitura" | "conversa" | "scrapbook" | "avaliacoes";
+type Aba = "leitura" | "conversa" | "scrapbook";
 const ABAS: { id: Aba; nome: string }[] = [
-  { id: "leitura", nome: "nossa leitura" },
-  { id: "conversa", nome: "conversa" },
-  { id: "scrapbook", nome: "scrapbook" },
-  { id: "avaliacoes", nome: "avaliações" },
+  { id: "leitura", nome: "Leitura" },
+  { id: "conversa", nome: "Conversa" },
+  { id: "scrapbook", nome: "Memórias" },
 ];
 
 const tituloSecao = "font-revista text-[21px] leading-tight text-bordo italic";
@@ -123,11 +122,13 @@ function Leitura() {
   const editarLivro = usePerfil((s) => s.editarLivro);
   const meusLivros = usePerfil((s) => s.livros);
   const [aba, setAba] = useState<Aba>("leitura");
+  const [criada,setCriada] = useState(false);
+  useEffect(()=>{setCriada(new URLSearchParams(window.location.search).get("criada")==="1")},[]);
 
   useEffect(() => {
     const ler = () => {
       const a = new URLSearchParams(window.location.search).get("aba");
-      setAba(a === "conversa" || a === "scrapbook" || a === "avaliacoes" ? a : "leitura");
+      setAba(a === "avaliacoes" ? "scrapbook" : a === "conversa" || a === "scrapbook" ? a : "leitura");
     };
     ler();
     window.addEventListener("popstate", ler);
@@ -202,38 +203,46 @@ function Leitura() {
     return <ConvitePendente l={l} deQuem={consulta.dados.convidante} onAceitou={consulta.recarregar} onRecusou={() => router.push("/co-read?aba=convites")} />;
 
   const { recados, reacoes, guardados } = consulta.dados;
-  return (
-    <>
-      <Cabecalho l={l} eu={eu} recarregar={consulta.recarregar} />
-      <MeuProgresso l={l} eu={eu} recarregar={consulta.recarregar} edicao={daEstante?.paginas} />
-      <div role="tablist" aria-label="seções da leitura" className="sticky top-0 z-20 -mx-5 mt-7 flex gap-5 overflow-x-auto border-b border-linha bg-creme/95 px-5 backdrop-blur [scrollbar-width:none] lg:static lg:mx-0 lg:gap-7 lg:border-fio lg:bg-transparent lg:px-0 lg:backdrop-blur-none">
-        {ABAS.map((a) => (
-          <button
-            key={a.id}
-            role="tab"
-            type="button"
-            aria-selected={aba === a.id}
-            onClick={() => irPara(a.id)}
-            className={`-mb-px min-h-11 flex-none border-b-2 text-[14px] font-semibold ${aba === a.id ? "border-bordo text-bordo" : "border-transparent text-cinza hover:text-ameixa"}`}
-          >
-            {a.nome}
-            {a.id === "conversa" && guardados.length ? <span className="ml-1 text-[11px] font-normal text-cinza">· {guardados.reduce((s, g) => s + g.quantas, 0)} guardadas</span> : null}
-          </button>
-        ))}
+  return <>
+    {criada?<ConviteCriado l={l} fechar={()=>{setCriada(false);const u=new URL(window.location.href);u.searchParams.delete("criada");window.history.replaceState(null,"",u)}}/>:null}
+    <div className="grid min-w-0 gap-6 lg:grid-cols-[minmax(280px,360px)_minmax(0,1fr)] lg:items-start lg:gap-8">
+      <div className="min-w-0 space-y-5 lg:sticky lg:top-4">
+        <Cabecalho l={l} eu={eu} recarregar={consulta.recarregar}/>
+        <section className="rounded-xl border border-linha bg-creme-quente p-4">
+          <h2 className="mb-4 font-revista text-[20px] text-ameixa">Nosso progresso</h2>
+          <MeuProgresso l={l} eu={eu} recarregar={consulta.recarregar} edicao={daEstante?.paginas}/>
+          <CompanhiaProgresso l={l} eu={eu} recarregar={consulta.recarregar}/>
+        </section>
       </div>
-      <div className="mt-7">
-        {aba === "leitura" ? (
-          <NossaLeitura l={l} eu={eu} recados={recados} reacoes={reacoes} guardados={guardados} irPara={irPara} recarregar={consulta.recarregar} />
-        ) : aba === "conversa" ? (
-          <Conversa l={l} eu={eu} recados={recados} reacoes={reacoes} guardados={guardados} recarregar={consulta.recarregar} />
-        ) : aba === "scrapbook" ? (
-          <Scrapbook l={l} eu={eu} reacoes={reacoes} />
-        ) : (
-          <Avaliacoes l={l} eu={eu} />
-        )}
+      <div className="min-w-0">
+        <div role="tablist" aria-label="Seções da leitura" className="flex w-full gap-1 rounded-full bg-creme-quente p-1">
+          {ABAS.map(a=><button key={a.id} role="tab" type="button" aria-selected={aba===a.id} onClick={()=>irPara(a.id)} className={`min-h-10 flex-1 rounded-full px-2 text-[13px] font-semibold ${aba===a.id?"bg-creme text-bordo shadow-sm":"text-cinza"}`}>{a.nome}{a.id==="conversa"&&guardados.length?<span className="ml-1 text-[10px]">({guardados.reduce((v,g)=>v+g.quantas,0)})</span>:null}</button>)}
+        </div>
+        <div className="mt-5">
+          {aba==="leitura"?<NossaLeitura l={l} eu={eu} recados={recados} reacoes={reacoes} guardados={guardados} irPara={irPara} recarregar={consulta.recarregar}/>:aba==="conversa"?<Conversa l={l} eu={eu} recados={recados} reacoes={reacoes} guardados={guardados} recarregar={consulta.recarregar}/>:<div className="space-y-6"><Scrapbook l={l} eu={eu} reacoes={reacoes}/><section className="border-t border-linha pt-5"><h2 className="mb-3 font-revista text-xl text-bordo">Avaliações</h2><Avaliacoes l={l} eu={eu}/></section></div>}
+        </div>
       </div>
-    </>
-  );
+    </div>
+  </>;
+}
+
+function ConviteCriado({l,fechar}:{l:Coread;fechar:()=>void}) {
+  const convite=useCompartilharConvite(l);
+  return <section className="mb-5 rounded-xl border border-linha bg-creme-quente p-4" aria-label="Leitura criada">
+    <div className="flex items-start justify-between gap-3"><div><h2 className="font-revista text-xl text-bordo">Leitura criada</h2><p className="mt-1 text-sm text-cinza">Compartilhe o convite para {l.livro.titulo}.</p></div><button type="button" onClick={fechar} className="text-sm text-bordo" aria-label="Fechar aviso">×</button></div>
+    {l.codigo?<div className="mt-3 flex flex-wrap gap-2"><button type="button" className={botaoPrincipal} onClick={convite.compartilhar}>{convite.copiado==="convite"?"Convite copiado":"Compartilhar convite"}</button><button type="button" className={botaoSecundario} onClick={convite.copiarLink}>{convite.copiado==="link"?"Link copiado":"Copiar link"}</button></div>:null}
+  </section>;
+}
+
+function CompanhiaProgresso({l,eu,recarregar}:{l:Coread;eu:string|null;recarregar:()=>void}) {
+  const cores=coresDasLeitoras(l.pessoas), total=totalDe(l);
+  const outras=ordemDasLeitoras(l.pessoas).filter(p=>p.usuario_id!==eu);
+  const convite=useCompartilharConvite(l);
+  return <div className="space-y-3 border-t border-linha pt-4">
+    {outras.map(p=><div key={p.usuario_id} className="flex items-center gap-2.5"><Avatar pessoa={p.pessoa} tamanho={28}/><div className="min-w-0 flex-1"><div className="flex items-center justify-between gap-2 text-xs"><span className="truncate font-medium text-ameixa">{nomeDe(p.pessoa)}</span><span className="shrink-0 text-cinza">{estadoDe(p)==="lendo"?(total?`Pág. ${p.pagina} · ${pctDe(p,total)}%`:`Pág. ${p.pagina}`):ROTULO_ESTADO[estadoDe(p)]}</span></div>{p.estado!=="convidada"?<div className="mt-1.5"><Barrinha pct={pctDe(p,total)} cor={cores.get(p.usuario_id)!}/></div>:l.criado_por===eu?<button type="button" className="mt-1 text-[11px] text-bordo" onClick={async()=>{await desfazerConvite(l.id,p.usuario_id).catch(()=>{});recarregar()}}>Desfazer convite</button>:null}</div></div>)}
+    {!encerrada(l)&&l.codigo?<button type="button" onClick={convite.compartilhar} className="text-xs font-semibold text-bordo">{convite.copiado?"Convite copiado":"+ Convidar alguém"}</button>:null}
+  </div>;
+
 }
 
 /* ───────── convite ainda não aceito ───────── */
@@ -297,18 +306,10 @@ function Cabecalho({ l, eu, recarregar }: { l: Coread; eu: string | null; recarr
   const item = "block w-full px-3.5 py-2.5 text-left text-[13px] text-ameixa hover:bg-linha/50";
   return (
     // sem overflow-hidden no cabeçalho: o menu de opções não pode ser cortado (a decoração é que fica recortada)
-    <header className="relative rounded-[4px] p-5 sm:p-6 lg:p-8" style={{ background: e.fundo }}>
-      <span aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden rounded-[4px]">
-        <Marcadores
-          tamanho={150}
-          cores={[e.tinta, e.destaque]}
-          className="absolute -right-6 -bottom-8 hidden opacity-25 sm:block lg:right-28 lg:bottom-auto lg:-top-2 lg:opacity-40"
-        />
-      </span>
-      <div className="relative grid grid-cols-[88px_minmax(0,1fr)] gap-4 sm:grid-cols-[120px_minmax(0,1fr)] sm:gap-6 lg:grid-cols-[150px_minmax(0,1fr)] lg:gap-8">
+    <header className="relative rounded-xl border border-linha bg-creme-quente p-4">
+      <div className="relative grid grid-cols-[76px_minmax(0,1fr)] gap-3">
         <Link href={`/livro/${l.livro.id}`} className="relative block">
-          <CapaLivro titulo={l.livro.titulo} capa={l.livro.capa} cor={corDoLivro(l.livro.id)} className="w-full -rotate-[1.5deg] [&>span:last-child]:hidden" />
-          <Fita cor={e.destaque} className="-top-2 left-1/2 -translate-x-1/2 rotate-2" />
+          <CapaLivro titulo={l.livro.titulo} capa={l.livro.capa} cor={corDoLivro(l.livro.id)} className="w-full [&>span:last-child]:hidden" />
         </Link>
         <div className="min-w-0">
           <div className="flex items-start justify-between gap-3">
@@ -396,12 +397,12 @@ function Cabecalho({ l, eu, recarregar }: { l: Coread; eu: string | null; recarr
               ) : null}
             </div>
           </div>
-          {l.nome ? <p className="mt-2 font-mono text-[11px] tracking-[.1em] uppercase" style={{ color: e.tinta, opacity: 0.8 }}>{l.nome}</p> : null}
-          <h1 className="mt-2 font-revista text-[26px] leading-[1.05] italic sm:text-[34px] lg:text-[44px]" style={{ color: e.tinta }}>
+          {l.nome ? <p className="mt-1 text-[11px] text-cinza">{l.nome}</p> : null}
+          <h1 className="mt-1 font-revista text-[23px] leading-tight text-bordo">
             {l.livro.titulo}
           </h1>
           <p className="mt-1 text-[13px] text-tinta-suave">{l.livro.autor}</p>
-          <ul className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2" aria-label="quem está lendo">
+          <ul className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1" aria-label="quem está lendo">
             {gente.map((p) => (
               <li key={p.usuario_id} className="flex items-center gap-1.5 text-[12px] text-ameixa">
                 <span className="relative">
@@ -412,7 +413,7 @@ function Cabecalho({ l, eu, recarregar }: { l: Coread; eu: string | null; recarr
               </li>
             ))}
           </ul>
-          <p className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-[12px] text-tinta-suave">
+          <p className="mt-2 flex flex-wrap gap-x-2 gap-y-1 text-[11px] text-tinta-suave">
             <span>desde {dataLonga(l.inicio ?? l.criado_em)}</span>
             {l.prazo ? (
               <span>
@@ -426,7 +427,6 @@ function Cabecalho({ l, eu, recarregar }: { l: Coread; eu: string | null; recarr
           </p>
         </div>
       </div>
-      {juntas ? <Carimbo texto="lemos juntas" sub="juntas" tamanho={92} className="absolute right-4 bottom-3 rotate-[-12deg]" /> : null}
     </header>
   );
 }
@@ -478,7 +478,7 @@ function MeuProgresso({ l, eu, recarregar, edicao }: { l: Coread; eu: string | n
   }
 
   return (
-    <section aria-labelledby="t-meu" className="mt-5 grid gap-4 border-b border-linha pb-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end lg:gap-10 lg:border-fio">
+    <section aria-labelledby="t-meu" className="mb-4 grid gap-3">
       <div>
         <div className="flex items-baseline justify-between gap-3">
           <h2 id="t-meu" className="flex items-center gap-2 text-[14px] font-semibold text-ameixa">
@@ -516,13 +516,13 @@ function MeuProgresso({ l, eu, recarregar, edicao }: { l: Coread; eu: string | n
             onChange={(e) => setPagina(e.target.value.replace(/\D/g, "").replace(/^0+(?=\d)/, "").slice(0, 5))}
             placeholder={minha.pagina ? `estou na pág. ${minha.pagina}` : "em que página você está?"}
             aria-label="página atual"
-            className="h-11 w-[190px] rounded-pill border border-linha bg-transparent px-4 text-[14px] outline-none focus:border-bordo"
+            className="h-10 min-w-0 w-full rounded-pill border border-linha bg-transparent px-4 text-[14px] outline-none focus:border-bordo"
           />
           <button type="button" disabled={!pagina || salvando} onClick={() => salvar()} className={botaoPrincipal}>
-            registrar leitura
+            Registrar progresso
           </button>
           <button type="button" disabled={salvando} onClick={() => setConcluindo(true)} className={botaoSecundario}>
-            terminei
+            Terminei
           </button>
         </div>
       ) : null}
@@ -576,217 +576,14 @@ function NossaLeitura({
     .slice(0, 6);
   const nome = (u: string) => (u === eu ? "você" : nomeDe(l.pessoas.find((p) => p.usuario_id === u)?.pessoa));
 
-  return (
-    <div className="lg:grid lg:grid-cols-[minmax(0,65fr)_minmax(0,35fr)] lg:gap-12">
-      <div className="space-y-10">
-        <section aria-labelledby="t-companhia">
-          <div className={linhaSecao}>
-            <h2 id="t-companhia" className={tituloSecao}>
-              progresso da companhia
-            </h2>
-            {sou && l.codigo && !encerrada(l) ? (
-              <button type="button" onClick={convite.compartilhar} className="text-[13px] font-semibold text-bordo hover:underline">
-                {convite.copiado ? "convite copiado" : "convidar"}
-              </button>
-            ) : null}
-          </div>
-          <ul className="space-y-4">
-            {pessoas.map((p) => {
-              const est = estadoDe(p);
-              const pct = pctDe(p, total);
-              const cor = cores.get(p.usuario_id)!;
-              return (
-                <li key={p.usuario_id} className="flex items-center gap-3">
-                  <span className="relative flex-none">
-                    <Avatar pessoa={p.pessoa} tamanho={34} />
-                    <MarcadorLeitora cor={cor} tamanho={12} className="absolute -right-1 -bottom-1" />
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="flex items-baseline justify-between gap-2 text-[13px]">
-                      <span className="truncate text-ameixa">{p.usuario_id === eu ? "você" : nomeDe(p.pessoa)}</span>
-                      <span className="flex-none text-[12px] tabular-nums text-tinta-suave">
-                        {est === "lendo" ? (total ? `pág. ${p.pagina} · ${pct}%` : `pág. ${p.pagina}`) : ROTULO_ESTADO[est]}
-                        {est === "pausou" && p.pagina ? ` · pág. ${p.pagina}` : ""}
-                      </span>
-                    </span>
-                    {est !== "convidada" ? (
-                      <span className="mt-1.5 block">
-                        <Barrinha pct={pct} cor={cor} />
-                      </span>
-                    ) : sou ? (
-                      <button
-                        type="button"
-                        onClick={async () => {
-                          await desfazerConvite(l.id, p.usuario_id).catch(() => {});
-                          recarregar();
-                        }}
-                        className="mt-0.5 text-[11px] text-cinza underline-offset-2 hover:underline"
-                      >
-                        desfazer convite
-                      </button>
-                    ) : null}
-                  </span>
-                </li>
-              );
-            })}
-          </ul>
-          {!total ? <p className="mt-3 text-[12px] text-cinza">sem o total de páginas, o progresso aparece só pela página. preencha acima, em minha leitura.</p> : null}
-        </section>
-
-        {comum && naLeitura(l).length > 1 ? (
-          <section aria-labelledby="t-comum" className="relative border-y border-dashed py-5" style={{ borderColor: `${COR.vinho}55` }}>
-            <h2 id="t-comum" className="font-mono text-[10px] tracking-[.16em] text-bordo uppercase">
-              até onde chegamos juntas
-            </h2>
-            <p className="mt-2 font-revista text-[22px] leading-snug text-ameixa italic sm:text-[26px]">
-              {comum.pct >= 100 ? "vocês terminaram a história juntas." : comum.pct ? `vocês chegaram juntas até ${comum.pct}% da história.` : "ainda não há um trecho em comum."}
-            </p>
-            <p className="mt-1.5 text-[13px] text-tinta-suave">
-              {comum.pct && comum.pct < 100
-                ? `tudo o que foi escrito até a pág. ${comum.pagina} já está aberto para todo mundo. o resto chega para cada uma quando ela passar da página.`
-                : comum.pct >= 100
-                  ? "a conversa inteira está aberta para todas."
-                  : "as mensagens chegam para cada uma conforme ela avança; ninguém fica esperando a outra."}
-            </p>
-          </section>
-        ) : null}
-
-        <section aria-labelledby="t-linha">
-          <div className={linhaSecao}>
-            <h2 id="t-linha" className={tituloSecao}>
-              linha do tempo
-            </h2>
-            <span className="text-[11px] text-cinza">por trechos do livro</span>
-          </div>
-          <LinhaDoTempo l={l} recados={recados} reacoes={reacoes} guardados={guardados} meuTrecho={meuTrecho} />
-        </section>
-
-        <section aria-labelledby="t-atividade">
-          <div className={linhaSecao}>
-            <h2 id="t-atividade" className={tituloSecao}>
-              atividade recente
-            </h2>
-          </div>
-          {atividade.length ? (
-            <ul>
-              {atividade.map((a, i) => (
-                <li key={i} className="flex items-center gap-2.5 border-b border-linha py-2.5 text-[13px] last:border-0 lg:border-fio">
-                  <MarcadorLeitora cor={cores.get(a.quem) ?? COR.vinho} tamanho={13} />
-                  <span className="min-w-0 flex-1 text-ameixa">
-                    <b className="font-semibold">{nome(a.quem)}</b> {a.texto}
-                    {a.pagina !== null && a.pagina !== undefined ? <span className="text-tinta-suave"> · pág. {a.pagina}</span> : null}
-                  </span>
-                  <span className="flex-none text-[11px] text-cinza">{quandoFoi(a.quando)}</span>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="font-accent text-sm text-cinza italic">nada por aqui ainda. que tal deixar a primeira reação?</p>
-          )}
-        </section>
-      </div>
-
-      <aside className="mt-10 space-y-8 lg:mt-0">
-        {totalGuardadas ? (
-          <button type="button" onClick={() => irPara("conversa")} className="flex w-full items-center gap-3 rounded-[4px] border border-dashed p-4 text-left" style={{ borderColor: `${COR.vinho}66`, background: `${COR.rosa}22` }}>
-            <Envelope tamanho={46} fundo={COR.creme} />
-            <span>
-              <span className="block font-revista text-[17px] text-bordo italic">
-                {totalGuardadas === 1 ? "uma mensagem está esperando por você." : `${totalGuardadas} mensagens estão esperando por você.`}
-              </span>
-              <span className="mt-0.5 block text-[12px] text-tinta-suave">a próxima abre quando você passar da pág. {proxima}.</span>
-            </span>
-          </button>
-        ) : null}
-
-        {!encerrada(l) ? (
-          <section aria-labelledby="t-atalhos">
-            <h2 id="t-atalhos" className="mb-3 font-mono text-[10px] tracking-[.16em] text-bordo uppercase">
-              atalhos
-            </h2>
-            <div className="relative flex flex-wrap gap-2">
-              <button type="button" onClick={() => setReagindo((r) => !r)} aria-expanded={reagindo} className="inline-flex h-10 items-center gap-2 rounded-pill border border-linha px-3.5 text-[13px] font-semibold text-ameixa hover:border-bordo">
-                <IconeReacao tipo="amei" tamanho={17} /> reagir à leitura
-              </button>
-              <button type="button" onClick={() => irPara("conversa")} className="inline-flex h-10 items-center gap-2 rounded-pill border border-linha px-3.5 text-[13px] font-semibold text-ameixa hover:border-bordo">
-                <IconeReacao tipo="conversar" tamanho={17} cor={COR.vinho} /> escrever na conversa
-              </button>
-              {reagindo ? (
-                <div className="absolute top-10 left-0">
-                  <SeletorReacao
-                    fechar={() => setReagindo(false)}
-                    onEscolher={async (t) => {
-                      await reagir(l.id, t, minha.terminou ? total || minha.pagina : minha.pagina).catch(() => alert("o banco ainda não tem as reações: rode o arquivo supabase/atualizacao-2026-11-coread.sql."));
-                      recarregar();
-                    }}
-                  />
-                </div>
-              ) : null}
-            </div>
-            <p className="mt-2 text-[11px] text-cinza">a reação fica presa à sua página atual e só aparece para quem já chegou nela.</p>
-          </section>
-        ) : null}
-
-        {l.prazo || total ? (
-          <section aria-labelledby="t-marcos" className="space-y-3 text-[13px]">
-            <h2 id="t-marcos" className="font-mono text-[10px] tracking-[.16em] text-bordo uppercase">
-              marcos
-            </h2>
-            {l.prazo ? (
-              <p className="flex justify-between gap-3 border-b border-linha pb-2 lg:border-fio">
-                <span className="text-tinta-suave">prazo</span>
-                <span className="text-ameixa">{dataLonga(l.prazo)}</span>
-              </p>
-            ) : null}
-            {total && !minha.terminou && meuTrecho < TRECHOS.length - 1 ? (
-              <p className="flex justify-between gap-3 border-b border-linha pb-2 lg:border-fio">
-                <span className="text-tinta-suave">próximo trecho</span>
-                <span className="text-ameixa">
-                  {TRECHOS[meuTrecho + 1].nome} · pág. {paginasDoTrecho(meuTrecho + 1, total)?.[0]}
-                </span>
-              </p>
-            ) : null}
-            {minhaPag !== Infinity && total ? (
-              <p className="flex justify-between gap-3">
-                <span className="text-tinta-suave">faltam para você</span>
-                <span className="text-ameixa">
-                  {Math.max(0, total - minha.pagina)} {total - minha.pagina === 1 ? "página" : "páginas"}
-                </span>
-              </p>
-            ) : null}
-          </section>
-        ) : null}
-
-        {reacoes.filter((r) => !r.recado_id).length ? (
-          <section aria-labelledby="t-reacoes">
-            <h2 id="t-reacoes" className="mb-3 font-mono text-[10px] tracking-[.16em] text-bordo uppercase">
-              reações recentes
-            </h2>
-            <ul className="space-y-2">
-              {reacoes
-                .filter((r) => !r.recado_id)
-                .slice(-5)
-                .reverse()
-                .map((r) => (
-                  <li key={r.id} className="flex items-center gap-2 text-[13px] text-ameixa">
-                    <IconeReacao tipo={r.tipo} tamanho={18} />
-                    <span className="min-w-0 flex-1 truncate">
-                      {nome(r.autor)} · {nomeDaReacao(r.tipo)}
-                    </span>
-                    {r.pagina !== null ? <span className="text-[11px] text-cinza">pág. {r.pagina}</span> : null}
-                    {r.autor === eu ? (
-                      <button type="button" onClick={async () => (await desfazerReacao(r.id), recarregar())} aria-label="desfazer reação" className="text-[11px] text-cinza hover:text-bordo">
-                        desfazer
-                      </button>
-                    ) : null}
-                  </li>
-                ))}
-            </ul>
-          </section>
-        ) : null}
-      </aside>
-    </div>
-  );
+  return <div className="space-y-5">
+    {totalGuardadas?<button type="button" onClick={()=>irPara("conversa")} className="flex w-full items-center gap-3 rounded-xl bg-rosa-fundo p-3 text-left"><Envelope tamanho={32}/><span><span className="block text-sm font-semibold text-bordo">{totalGuardadas} {totalGuardadas===1?"mensagem protegida":"mensagens protegidas"}</span><span className="mt-1 block text-xs text-tinta-suave">A próxima abre quando você chegar à página {proxima}.</span></span></button>:null}
+    {!encerrada(l)?<div className="relative flex flex-wrap gap-2"><button type="button" onClick={()=>irPara("conversa")} className={botaoPrincipal}>Escrever comentário</button><button type="button" onClick={()=>setReagindo(v=>!v)} aria-expanded={reagindo} className={botaoSecundario}><IconeReacao tipo="amei" tamanho={17}/> <span className="ml-1">Reagir à leitura</span></button>{reagindo?<div className="absolute left-0 top-10"><SeletorReacao fechar={()=>setReagindo(false)} onEscolher={async t=>{await reagir(l.id,t,minha.terminou?total||minha.pagina:minha.pagina).catch(()=>alert("Não foi possível registrar a reação."));recarregar()}}/></div>:null}</div>:null}
+    <section><div className="mb-3 flex items-center justify-between"><h2 className="font-revista text-xl text-ameixa">Últimas interações</h2><button type="button" onClick={()=>irPara("conversa")} className="text-xs font-semibold text-bordo">Ver conversa</button></div>
+      {atividade.length?<ul className="divide-y divide-linha">{atividade.map((a,i)=><li key={i} className="flex items-center gap-3 py-3"><Avatar pessoa={l.pessoas.find(p=>p.usuario_id===a.quem)?.pessoa??null} tamanho={30}/><div className="min-w-0 flex-1"><p className="text-sm text-ameixa"><strong>{nome(a.quem)}</strong> {a.texto}</p><p className="mt-1 text-xs text-cinza">{a.pagina!==null&&a.pagina!==undefined?`Página ${a.pagina} · `:""}{quandoFoi(a.quando)}</p></div></li>)}</ul>:<p className="rounded-xl border border-linha p-5 text-sm text-cinza">Ainda não há interações nesta leitura.</p>}
+    </section>
+    {comum&&naLeitura(l).length>1?<p className="border-t border-linha pt-3 text-xs text-cinza">Progresso em comum: {comum.pct}%{total?` · Página ${comum.pagina}`:""}</p>:null}
+  </div>;
 }
 
 /* a linha do tempo: trechos alcançados, em leitura e ainda não alcançados */
@@ -941,9 +738,9 @@ function Conversa({
   const nome = (u: string) => (u === eu ? "você" : nomeDe(l.pessoas.find((p) => p.usuario_id === u)?.pessoa));
 
   return (
-    <div className="lg:grid lg:grid-cols-[170px_minmax(0,1fr)_220px] lg:gap-10">
+    <div className="min-w-0">
       {/* trechos */}
-      <nav aria-label="trechos" className="-mx-5 mb-5 flex gap-2 overflow-x-auto px-5 [scrollbar-width:none] lg:mx-0 lg:mb-0 lg:block lg:space-y-1 lg:px-0">
+      <nav aria-label="trechos" className="mb-4 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]">
         {[{ i: null as number | null, nome: "tudo" }, ...TRECHOS.map((t, i) => ({ i: i as number | null, nome: t.nome }))].map((t) => {
           const on = trecho === t.i;
           const n = t.i === null ? recados.length : recados.filter((r) => r.pagina !== null && trechoDaPagina(r.pagina, total) === t.i).length;
@@ -954,7 +751,7 @@ function Conversa({
               aria-pressed={on}
               onClick={() => setTrecho(t.i)}
               disabled={!total && t.i !== null}
-              className={`flex h-9 flex-none items-center justify-between gap-2 rounded-pill border px-3.5 text-[13px] lg:w-full lg:rounded-[4px] lg:border-0 lg:px-2.5 ${on ? "border-bordo bg-bordo/[.06] font-semibold text-bordo" : "border-linha text-ameixa hover:text-bordo"} disabled:opacity-40`}
+              className={`flex h-9 flex-none items-center justify-between gap-2 rounded-pill border px-3.5 text-[13px] ${on ? "border-bordo bg-bordo/[.06] font-semibold text-bordo" : "border-linha text-ameixa hover:text-bordo"} disabled:opacity-40`}
             >
               {t.nome}
               {n ? <span className="text-[11px] font-normal text-cinza">{n}</span> : null}
@@ -993,10 +790,10 @@ function Conversa({
                     const rs = reacoesDe(r.id);
                     const tipos = [...new Set(rs.map((x) => x.tipo))];
                     return (
-                      <li key={r.id} className="flex gap-3">
+                      <li key={r.id} className={`flex gap-2 ${r.autor===eu?"flex-row-reverse":""}`}>
                         <Avatar pessoa={autor} tamanho={32} />
-                        <div className="min-w-0 flex-1">
-                          <p className="flex flex-wrap items-baseline gap-x-2 text-[12px]">
+                        <div className="min-w-0 max-w-[85%]">
+                          <p className={`flex flex-wrap items-baseline gap-x-2 text-[12px] ${r.autor===eu?"justify-end":""}`}>
                             <b className="font-semibold" style={{ color: cor }}>
                               {nome(r.autor)}
                             </b>
@@ -1008,8 +805,8 @@ function Conversa({
                             ) : null}
                             <span className="text-cinza">{new Date(r.criado_em).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}</span>
                           </p>
-                          <div className="mt-1 border-l-2 py-1 pl-3" style={{ borderColor: cor }}>
-                            <p className="text-[15px] leading-relaxed whitespace-pre-wrap text-ameixa">{r.texto}</p>
+                          <div className="mt-1 rounded-xl px-3 py-2" style={{ background: `${cor}18` }}>
+                            <p className="text-[14px] leading-relaxed whitespace-pre-wrap break-words text-ameixa">{r.texto}</p>
                           </div>
                           <div className="relative mt-1.5 flex flex-wrap items-center gap-1.5">
                             {tipos.map((t) => {
@@ -1065,7 +862,7 @@ function Conversa({
         ) : (
           <div className="py-10 text-center">
             <Marcadores tamanho={70} className="mx-auto" />
-            <p className="mt-3 font-revista text-[20px] text-bordo italic">{trecho === null ? "same book, different minds." : "nada neste trecho ainda."}</p>
+            <p className="mt-3 font-revista text-[20px] text-bordo italic">{trecho === null ? "Comece a conversa" : "Nenhuma mensagem neste trecho"}</p>
             <p className="mt-1 text-[13px] text-tinta-suave">{trecho === null ? "comece a conversa sobre o que você já leu." : "as mensagens aparecem aqui conforme vocês avançam."}</p>
           </div>
         )}
@@ -1115,7 +912,7 @@ function Conversa({
       </div>
 
       {/* painel de contexto */}
-      <aside className="hidden lg:block">
+      <aside className="hidden">
         <h2 className="mb-3 font-mono text-[10px] tracking-[.16em] text-bordo uppercase">onde cada uma está</h2>
         <ul className="space-y-3">
           {ordemDasLeitoras(naLeitura(l)).map((p) => (
@@ -1152,22 +949,21 @@ function Scrapbook({ l, eu, reacoes }: { l: Coread; eu: string | null; reacoes: 
     return (
       <div className="flex flex-col items-center border-y border-linha px-6 py-12 text-center lg:border-fio">
         <Envelope tamanho={70} />
-        <p className="mt-4 font-revista text-[24px] text-bordo italic">nossa história começa aqui.</p>
+        <p className="mt-4 font-revista text-[24px] text-bordo italic">Memórias da leitura</p>
         <p className="mt-1.5 max-w-[420px] text-[14px] text-tinta-suave">
-          as reações que vocês deixam pela leitura ficam guardadas aqui, trecho por trecho. citações, cartinhas e teorias entram nas próximas etapas do co-read.
+          As reações registradas durante a leitura ficam guardadas aqui.
         </p>
       </div>
     );
   const porTrecho = TRECHOS.map((t, i) => ({ t, itens: soltas.filter((r) => trechoDaPagina(r.pagina, total) === i) })).filter((x) => x.itens.length);
   return (
-    <div className="columns-1 gap-6 sm:columns-2 lg:columns-3">
+    <div className="grid gap-3 sm:grid-cols-2">
       {porTrecho.map(({ t, itens }, k) => (
         <article
           key={t.nome}
-          className={`relative mb-6 break-inside-avoid border px-5 pt-6 pb-5 ${k % 2 ? "rotate-[.6deg]" : "-rotate-[.5deg]"}`}
+          className="relative rounded-xl border border-linha p-4"
           style={{ background: k % 3 === 1 ? e.fundo : COR.creme, borderColor: `${COR.vinho}22` }}
         >
-          <Fita cor={k % 2 ? COR.chartreuse : e.destaque} className="-top-2 left-6 -rotate-2" />
           <p className="font-mono text-[10px] tracking-[.16em] text-bordo uppercase">{t.nome}</p>
           <ul className="mt-3 space-y-2.5">
             {itens.map((r) => (
@@ -1202,7 +998,7 @@ function Avaliacoes({ l, eu }: { l: Coread; eu: string | null }) {
         {prontas === gente.length ? "todo mundo terminou." : `${prontas} de ${gente.length} ${gente.length === 1 ? "pessoa terminou" : "pessoas terminaram"}.`}
       </p>
       <p className="mt-1.5 text-[14px] text-tinta-suave">
-        a revelação das notas, em que cada uma avalia sem ver a nota da outra e todas aparecem juntas, chega na próxima etapa do co-read. por enquanto, cada uma avalia o livro na própria página dele.
+        Cada participante pode avaliar o livro na própria página dele.
       </p>
       <ul className="mt-6 grid gap-4 sm:grid-cols-2">
         {gente.map((p) => (
@@ -1231,10 +1027,9 @@ export default function CoreadLeituraPage() {
   return (
     <AppShell aba="clubes">
       <div className="flex flex-1 flex-col px-5 pt-2 pb-10 lg:bg-jornal lg:px-12 lg:pt-6">
-        <div className="w-full max-w-[1180px]">
+        <div className="mx-auto w-full max-w-[1180px]">
           <div className="mb-3 flex items-center justify-between">
             <Voltar padrao="/co-read" rotulo="leituras compartilhadas" className="-ml-2 flex min-h-11 w-fit items-center px-2 text-[13px] font-semibold text-bordo" />
-            <Wordmark tamanho={22} assinatura={false} />
           </div>
           <ComConta>
             <Leitura />
