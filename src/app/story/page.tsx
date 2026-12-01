@@ -127,7 +127,16 @@ function Conteudo() {
   const setFoto = (valor: string | undefined) => setFotos(v => ({ ...v, [tipo]: valor }));
   const entradaFoto = useRef<HTMLInputElement>(null);
   const adesivo = tipo !== "mes" && modelo === "contracapa";
-  const fotografico = tipo === "mes" ? modelo === "memorias" : modelo === "exlibris";
+  const fotografico = tipo !== "mes" && modelo === "exlibris";
+  const completo = tipo !== "mes" && modelo === "memorias";
+  const podeFoto = fotografico || adesivo;
+  const adesivoSolto = adesivo && !foto;
+  const [fotoZoom, setFotoZoom] = useState(1);
+  const [fotoX, setFotoX] = useState(50);
+  const [fotoY, setFotoY] = useState(50);
+  const [posicaoArte, setPosicaoArte] = useState(6);
+  const [tamanhoAdesivo, setTamanhoAdesivo] = useState(.76);
+  const [textoFoto, setTextoFoto] = useState<"claro" | "escuro">("claro");
   const [formato, setFormato] = useState<Formato>("story");
   const [paginaMes, setPaginaMes] = useState(0);
   const totalPaginasMes = tipo === "mes" && modelo === "editorial" ? Math.max(1, Math.ceil(doMes.length / capacidadeMes(modelo, formato))) : 1;
@@ -135,7 +144,7 @@ function Conteudo() {
   const [chamada, setChamada] = useState<string | null>(null);
   const [propria, setPropria] = useState("");
   const [mostrar, setMostrar] = useState<Record<string, boolean>>({ leitor: false });
-  const on = (k: string) => mostrar[k] ?? (fotografico && tipo === "terminei" && ["resenha","citacao","inicio","fim","paginas","duracao","ano"].includes(k) ? false : !k.startsWith("mesExtra") || (k === "mesExtraDias" && modelo === "contracapa"));
+  const on = (k: string) => mostrar[`${tipo}:${modelo}:${k}`] ?? (k === "leitor" ? false : tipo !== "mes" && k === "titulo" ? completo || fotografico || adesivo : k.startsWith("mesExtra") ? k === "mesExtraDias" && modelo === "contracapa" : true);
 
   // as informações possíveis vêm só do que existe nos dados
   const dias = livro ? diasDeLeitura(livro) : null;
@@ -170,7 +179,9 @@ function Conteudo() {
   const conteudo: Conteudo = {
     chamada: frase,
     tipo,
-    foto,
+    foto: podeFoto ? foto : undefined,
+    fotoZoom, fotoX, fotoY, posicaoArte, tamanhoAdesivo, textoFoto,
+    mostrarChamada: on("chamada"), mostrarLogo: on("logo"),
     mes: tipo === "mes" ? { ano: anoMes, numero: mesNum, nome: MESES[mesNum - 1] } : undefined,
     calendario: tipo === "mes" ? calendario : undefined,
     paginaMes: paginaVisivel,
@@ -184,10 +195,10 @@ function Conteudo() {
     mostrarTitulo: tipo === "mes" ? (mostrar.mesTitulo ?? modelo === "exlibris") : on("titulo"),
     mostrarAutor: tipo === "mes" ? (mostrar.mesAutor ?? modelo === "exlibris") : on("autor"),
     nota: temNota && on("nota") ? livro!.nota : undefined,
-    dados: comValor.filter((d) => on(d.id)).map((d) => ({ rotulo: d.rotulo, valor: d.valor! })),
-    trecho: tipo === "terminei" && temResenha && on("resenha") ? { tipo: "resenha", texto: livro!.resenha!.trim().slice(0, 260) } : temCitacao && on("citacao") ? { tipo: "citação", texto: livro!.citacao!.trim().slice(0, 180) } : temResenha && on("resenha") ? { tipo: "resenha", texto: livro!.resenha!.trim().slice(0, 160) } : undefined,
+    dados: comValor.filter((d) => on(d.id) && (tipo === "mes" || completo)).map((d) => ({ rotulo: d.rotulo, valor: d.valor! })),
+    trecho: completo && tipo === "terminei" && temResenha && on("resenha") ? { tipo: "resenha", texto: livro!.resenha!.trim().slice(0, 260) } : completo && temCitacao && on("citacao") ? { tipo: "citação", texto: livro!.citacao!.trim().slice(0, 180) } : completo && temResenha && on("resenha") ? { tipo: "resenha", texto: livro!.resenha!.trim().slice(0, 160) } : undefined,
     progresso: temProgresso && on("progresso") ? Math.min(100, Math.round((livro!.paginaAtual! / livro!.paginas!) * 100)) : undefined,
-    leitor: mostrar.leitor && usuario ? usuario : undefined,
+    leitor: on("leitor") && usuario ? usuario : undefined,
   };
 
   const quadro = useRef<HTMLDivElement>(null);
@@ -221,7 +232,7 @@ function Conteudo() {
   }
 
   const vazio = (tipo !== "mes" && !livro) || (tipo === "mes" && (modelo === "editorial" ? !doMes.length : !Object.keys(calendario).length && !doMes.length));
-  const alto = adesivo ? 140 : FORMATOS.find((f) => f.id === formato)!.alto;
+  const alto = adesivoSolto ? 140 : FORMATOS.find((f) => f.id === formato)!.alto;
   const areaPrevia = useRef<HTMLDivElement>(null);
   const [medidasPrevia, setMedidasPrevia] = useState({ largura: 320, altura: 720 });
   useEffect(() => {
@@ -234,13 +245,13 @@ function Conteudo() {
     window.addEventListener("resize", medir);
     return () => { observer.disconnect(); window.removeEventListener("resize", medir); };
   }, []);
-  const escala = Math.max(.15, Math.min((medidasPrevia.largura - 36) / 360, adesivo ? .88 : Math.min(.95, Math.max(230, medidasPrevia.altura * .59) / alto)));
+  const escala = Math.max(.15, Math.min((medidasPrevia.largura - 36) / 360, adesivoSolto ? .88 : Math.min(.95, Math.max(230, medidasPrevia.altura * .59) / alto)));
   const rotulo = "mb-2 block text-[12px] font-semibold text-tinta-suave";
   const chip = (ativo: boolean) => `flex min-h-10 items-center rounded-full border px-3 text-[12px] ${ativo ? "border-bordo bg-rosa-fundo font-semibold text-bordo" : "border-linha text-ameixa hover:border-bege"}`;
   const select = "h-10 w-full rounded-lg border border-linha bg-creme px-3 text-[13px] text-ameixa outline-none focus:border-bordo";
 
   const interruptor = (id: string, nome: string) => (
-    <button key={id} type="button" aria-pressed={on(id)} onClick={() => setMostrar((m) => ({ ...m, [id]: !on(id) }))} className={chip(on(id))}>
+    <button key={id} type="button" aria-pressed={on(id)} onClick={() => setMostrar((m) => ({ ...m, [`${tipo}:${modelo}:${id}`]: !on(id) }))} className={chip(on(id))}>
       {on(id) ? "✓ " : ""}
       {nome}
     </button>
@@ -267,18 +278,18 @@ function Conteudo() {
           <div className="overflow-hidden rounded-2xl border border-linha bg-creme-quente">
             <div className="flex items-center justify-between gap-2 border-b border-linha px-4 py-2.5">
               <span className="text-xs font-medium text-tinta-suave">Prévia</span>
-              <span className="text-[11px] text-cinza">{adesivo ? "PNG transparente" : FORMATOS.find(f => f.id === formato)?.px}</span>
+              <span className="text-[11px] text-cinza">{adesivoSolto ? "PNG transparente" : FORMATOS.find(f => f.id === formato)?.px}</span>
             </div>
-            <div ref={areaPrevia} className="flex min-w-0 items-center justify-center overflow-hidden px-4 py-4 lg:py-5" style={{ minHeight: adesivo ? 160 : undefined, backgroundImage: adesivo ? "conic-gradient(#D9D2C8 25%, #EEE8DF 0 50%, #D9D2C8 0 75%, #EEE8DF 0)" : undefined, backgroundSize: adesivo ? "18px 18px" : undefined }}>
+            <div ref={areaPrevia} className="flex min-w-0 items-center justify-center overflow-hidden px-4 py-4 lg:py-5" style={{ minHeight: adesivoSolto ? 160 : undefined, backgroundImage: adesivoSolto ? "conic-gradient(#D9D2C8 25%, #EEE8DF 0 50%, #D9D2C8 0 75%, #EEE8DF 0)" : undefined, backgroundSize: adesivoSolto ? "18px 18px" : undefined }}>
               {vazio ? <div className="flex min-h-48 max-w-[260px] items-center justify-center text-center text-[13px] text-cinza">
                 {tipo === "lendo" ? "Você não tem uma leitura em andamento." : tipo === "terminei" ? "Nenhum livro concluído com data." : "Não há registros para este modelo no mês selecionado."}
-              </div> : <div style={{ width: 360 * escala, height: alto * escala }} className={adesivo ? "" : "shrink-0 shadow-[0_12px_24px_-10px_rgba(43,20,32,.32)]"}>
+              </div> : <div style={{ width: 360 * escala, height: alto * escala }} className={adesivoSolto ? "" : "shrink-0 shadow-[0_12px_24px_-10px_rgba(43,20,32,.32)]"}>
                 <div style={{ width: 360, height: alto, transform: `scale(${escala})`, transformOrigin: "top left" }}>
                   <Peca ref={quadro} modelo={modelo} c={conteudo} formato={formato} paleta={paleta} />
                 </div>
               </div>}
             </div>
-            <div className="border-t border-linha bg-creme px-3 py-2">{!adesivo ? <div role="radiogroup" aria-label="formato" className="flex flex-wrap justify-center gap-1.5">
+            <div className="border-t border-linha bg-creme px-3 py-2">{!adesivoSolto ? <div role="radiogroup" aria-label="formato" className="flex flex-wrap justify-center gap-1.5">
             {FORMATOS.map((f) => (
               <button key={f.id} type="button" role="radio" aria-checked={formato === f.id} onClick={() => (setFormato(f.id), setPaginaMes(0))} className={`min-h-8 rounded-full px-3 text-[11px] font-medium ${formato === f.id ? "bg-creme text-bordo shadow-sm" : "text-cinza"}`}>
                 {f.nome}
@@ -331,13 +342,13 @@ function Conteudo() {
           ) : null}</div>
           <div>
             <div className="mb-3 flex items-center justify-between"><h2 className="text-[14px] font-semibold text-ameixa">Modelo</h2><span className="text-[11px] text-cinza">{modelos.length} opções</span></div>
-            <div className={`grid gap-2 sm:gap-3 ${tipo === "mes" ? "grid-cols-2" : "grid-cols-3"}`}>
+            <div className={`grid gap-2 sm:gap-3 ${tipo === "mes" ? "grid-cols-3" : "grid-cols-2"}`}>
               {modelos.map((m) => {
                 const p = m.paletas.find(c => c.id === paleta.id) ?? m.paletas[0];
                 return (
                   <button key={m.id} type="button" aria-pressed={modelo === m.id} onClick={() => { setModelo(m.id); setPaletaId(paleta.id); setPaginaMes(0); if (tipo === "mes") setMostrar(v => ({ ...v, mesTitulo: m.id === "exlibris", mesAutor: m.id === "exlibris" })); }} className={`min-w-0 rounded-xl border p-1.5 pb-2 text-center transition-colors ${modelo === m.id ? "border-bordo bg-creme-quente" : "border-linha bg-creme hover:border-bege"}`}>
                     <div aria-hidden="true" className="relative mx-auto h-[112px] w-[63px] max-w-full overflow-hidden rounded-[3px]" style={{ background: tipo !== "mes" && m.id === "contracapa" ? "#E9E4DE" : p.fundo }}>
-                      {(tipo === "mes" ? m.id !== "editorial" ? Object.keys(calendario).length > 0 || doMes.length > 0 : doMes.length > 0 : !vazio) ? <div className="pointer-events-none absolute left-0 top-0 h-full w-full" ><div style={{ transform: "scale(0.175)", transformOrigin: "top left", width: 360, marginTop: tipo !== "mes" && m.id === "contracapa" ? 44 : 0 }}><Peca modelo={m.id} c={tipo === "mes" ? { ...conteudo, paginaMes: 0, mostrarTitulo: m.id === modelo ? conteudo.mostrarTitulo : m.id === "exlibris", mostrarAutor: m.id === modelo ? conteudo.mostrarAutor : m.id === "exlibris" } : conteudo} formato="story" paleta={p} /></div></div> : null}
+                      {(tipo === "mes" ? m.id !== "editorial" ? Object.keys(calendario).length > 0 || doMes.length > 0 : doMes.length > 0 : !vazio) ? <div className="pointer-events-none absolute left-0 top-0 h-full w-full" ><div style={{ transform: "scale(0.175)", transformOrigin: "top left", width: 360, marginTop: tipo !== "mes" && m.id === "contracapa" && !foto ? 44 : 0 }}><Peca modelo={m.id} c={tipo === "mes" ? { ...conteudo, paginaMes: 0, mostrarTitulo: m.id === modelo ? conteudo.mostrarTitulo : m.id === "exlibris", mostrarAutor: m.id === modelo ? conteudo.mostrarAutor : m.id === "exlibris" } : { ...conteudo, foto: m.id === "exlibris" || m.id === "contracapa" ? foto : undefined, mostrarTitulo: m.id === modelo ? conteudo.mostrarTitulo : m.id !== "editorial", dados: m.id === "memorias" ? comValor.map(d=>({rotulo:d.rotulo,valor:d.valor!})) : [], trecho: m.id === "memorias" ? conteudo.trecho : undefined }} formato="story" paleta={p} /></div></div> : null}
                     </div>
                     <span className="mt-2 block min-h-[28px] text-[10px] font-medium leading-tight text-ameixa sm:text-[11px]">{m.nome}</span>
                   </button>
@@ -345,7 +356,7 @@ function Conteudo() {
               })}
             </div>
           </div>
-          {fotografico ? <div className="rounded-xl border border-linha p-3">
+          {podeFoto ? <div className="rounded-xl border border-linha p-3">
             <p className={rotulo}>Foto de fundo</p>
             <input ref={entradaFoto} id="foto-story" type="file" accept="image/*" className="sr-only" tabIndex={-1} onChange={(ev) => {
               const arquivo = ev.target.files?.[0];
@@ -365,7 +376,7 @@ function Conteudo() {
                   ctx.fillStyle = "#F8F2EB";
                   ctx.fillRect(0, 0, canvas.width, canvas.height);
                   ctx.drawImage(imagem, 0, 0, canvas.width, canvas.height);
-                  setFoto(canvas.toDataURL("image/jpeg", .91)); setAviso(null);
+                  setFoto(canvas.toDataURL("image/jpeg", .91)); setFotoZoom(1); setFotoX(50); setFotoY(50); setAviso(null);
                 };
                 imagem.onerror = () => setAviso("Não foi possível abrir essa foto. Tente uma imagem JPG ou PNG.");
                 imagem.src = String(leitor.result);
@@ -382,8 +393,20 @@ function Conteudo() {
               {foto ? <button type="button" aria-label="Remover foto" onClick={() => setFoto(undefined)} className="grid size-9 shrink-0 place-items-center rounded-full text-cinza hover:bg-creme-quente">×</button> : null}
             </div>
           </div> : null}
+          {podeFoto && foto ? <div className="space-y-3 rounded-xl border border-linha p-3">
+            <p className={rotulo}>Enquadramento da foto</p>
+            {([{nome:"Zoom",valor:fotoZoom,min:1,max:3,step:.05,set:setFotoZoom},{nome:"Horizontal",valor:fotoX,min:0,max:100,step:1,set:setFotoX},{nome:"Vertical",valor:fotoY,min:0,max:100,step:1,set:setFotoY}] as const).map(a=><label key={a.nome} className="block text-xs text-cinza"><span className="flex justify-between"><span>{a.nome}</span><span>{Math.round(a.nome==="Zoom"?a.valor*100:a.valor)}%</span></span><input type="range" min={a.min} max={a.max} step={a.step} value={a.valor} onChange={ev=>a.set(Number(ev.target.value))} className="mt-1 w-full accent-bordo"/></label>)}
+            {adesivo?<label className="block text-xs text-cinza">Tamanho do adesivo<input type="range" min={.45} max={1} step={.05} value={tamanhoAdesivo} onChange={ev=>setTamanhoAdesivo(Number(ev.target.value))} className="mt-1 w-full accent-bordo"/></label>:null}
+          </div>:null}
+          {(fotografico || adesivo && foto)?<div className="space-y-2">
+            <p className={rotulo}>{adesivo?"Posição do adesivo":"Posição do texto"}</p>
+            <div className="grid w-[126px] grid-cols-3 gap-1 rounded-lg border border-linha p-1" role="group" aria-label="Posição na arte">
+              {["Superior esquerdo","Superior central","Superior direito","Centro esquerdo","Centro","Centro direito","Inferior esquerdo","Inferior central","Inferior direito"].map((n,i)=><button key={n} type="button" aria-label={n} title={n} aria-pressed={posicaoArte===i} onClick={()=>setPosicaoArte(i)} className={`grid h-9 place-items-center rounded-md ${posicaoArte===i?"bg-bordo text-creme":"bg-creme-quente text-cinza"}`}><span className="size-2 rounded-full bg-current"/></button>)}
+            </div>
+            {fotografico&&foto?<div className="flex gap-2"><button type="button" className={chip(textoFoto==="claro")} onClick={()=>setTextoFoto("claro")}>Texto claro</button><button type="button" className={chip(textoFoto==="escuro")} onClick={()=>setTextoFoto("escuro")}>Texto escuro</button></div>:null}
+          </div>:null}
           <div>
-            <span className={rotulo}>{fotografico && foto ? "Cor do cartão" : "Cor do fundo"}</span>
+            <span className={rotulo}>{adesivo ? "Cor do adesivo" : "Cor do fundo"}</span>
             <div className="flex flex-wrap gap-2">
               {infoModelo.paletas.map((p) => (
                 <button key={p.id} type="button" aria-pressed={paleta.id === p.id} aria-label={p.nome} title={p.nome} onClick={() => setPaletaId(p.id)} className={`flex min-h-10 items-center gap-2 rounded-full border px-3 py-1.5 text-[12px] ${paleta.id === p.id ? "border-bordo text-bordo" : "border-linha text-ameixa"}`}>
@@ -423,6 +446,8 @@ function Conteudo() {
             <div className="border-t border-linha p-3"><div>
             <span className={rotulo}>Informações visíveis</span>
             <div className="flex flex-wrap gap-2">
+              {tipo !== "mes" ? interruptor("chamada","Título da arte") : null}
+              {interruptor("logo","Logo")}
               {tipo !== "mes" ? [...(fotografico && foto ? [] : [interruptor("capa", "capa")]), interruptor("titulo", "título"), interruptor("autor", "autoria")] : fotografico && foto ? null : interruptor("capa", "capas")}
               {tipo === "mes" && modelo !== "contracapa" && !fotografico ? [
                 <button key="mesTitulo" type="button" aria-pressed={conteudo.mostrarTitulo} onClick={() => setMostrar(v => ({ ...v, mesTitulo: !conteudo.mostrarTitulo }))} className={chip(conteudo.mostrarTitulo)}>{conteudo.mostrarTitulo ? "✓ " : ""}Títulos</button>,
@@ -432,12 +457,12 @@ function Conteudo() {
               {tipo === "mes" && modelo === "exlibris" && destaqueDoMes ? interruptor("mesFavorito", "Destaque do mês") : null}
               {temNota ? interruptor("nota", "avaliação") : null}
               {temProgresso ? interruptor("progresso", "progresso") : null}
-              {comValor.filter((d) => !adesivo && (tipo !== "lendo" || d.id === "paginas")).map((d) => interruptor(d.id, d.rotulo))}
-              {!adesivo && tipo === "terminei" && temCitacao && !(tipo === "terminei" && temResenha && on("resenha")) ? interruptor("citacao", "citação favorita") : null}
-              {!adesivo && tipo === "terminei" && temResenha && (tipo === "terminei" || !(temCitacao && on("citacao"))) ? interruptor("resenha", "trecho da resenha") : null}
+              {comValor.filter((d) => tipo === "mes" || completo).map((d) => interruptor(d.id, d.rotulo))}
+              {completo && temCitacao && !(tipo === "terminei" && temResenha && on("resenha")) ? interruptor("citacao", "citação favorita") : null}
+              {completo && tipo === "terminei" && temResenha && (tipo === "terminei" || !(temCitacao && on("citacao"))) ? interruptor("resenha", "trecho da resenha") : null}
               {usuario ? (
-                <button type="button" aria-pressed={!!mostrar.leitor} onClick={() => setMostrar((m) => ({ ...m, leitor: !m.leitor }))} className={chip(!!mostrar.leitor)}>
-                  {mostrar.leitor ? "✓ " : ""}@{usuario}
+                <button type="button" aria-pressed={on("leitor")} onClick={() => setMostrar((m) => ({ ...m, [`${tipo}:${modelo}:leitor`]: !on("leitor") }))} className={chip(on("leitor"))}>
+                  {on("leitor") ? "✓ " : ""}@{usuario}
                 </button>
               ) : null}
             </div>
