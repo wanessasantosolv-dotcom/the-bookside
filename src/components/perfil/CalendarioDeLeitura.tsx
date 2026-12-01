@@ -38,22 +38,9 @@ export function CalendarioDeLeitura({ livros, anoSelecionado, compacto = false }
     () => new Date(anoSelecionado ?? hoje.getFullYear(), anoSelecionado && anoSelecionado !== hoje.getFullYear() ? 0 : hoje.getMonth(), 1),
   );
 
-  // para cada livro: o intervalo de dias em que esteve sendo lido
-  const intervalos = useMemo(
-    () =>
-      [...leiturasConcluidas(livros).filter((l) => !l.lidoSoAno && !l.lidoSoMes), ...registrosUnicos(livros).filter((l) => l.status === "lendo")]
-        .map((l) => {
-          const fim = l.status === "lido" ? diaDe(l.lidoEm) : dia(new Date());
-          const inicio = diaDe(l.iniciadoEm) ?? fim;
-          return { l, inicio, fim };
-        })
-        .filter(
-          (x): x is { l: LivroSalvo; inicio: string; fim: string } =>
-            !!x.inicio && !!x.fim,
-        ),
-    [livros],
-  );
-
+  // Apenas datas registradas; o intervalo entre início e fim não prova leitura diária.
+  const concluidas = useMemo(() => leiturasConcluidas(livros).filter(l => !l.lidoSoAno && !l.lidoSoMes && !!l.lidoEm), [livros]);
+  const registros = useMemo(() => registrosUnicos(livros), [livros]);
   const ano = ref.getFullYear();
   const mes = ref.getMonth();
   const diasNoMes = new Date(ano, mes + 1, 0).getDate();
@@ -66,23 +53,14 @@ export function CalendarioDeLeitura({ livros, anoSelecionado, compacto = false }
 
   const doDia = (d: number) => {
     const chave = dia(new Date(ano, mes, d));
-    const terminou = intervalos.filter(
-      (x) => x.l.status === "lido" && x.fim === chave,
-    );
-    const lendo = intervalos.filter(
-      (x) => x.inicio <= chave && x.fim >= chave && !terminou.includes(x),
-    );
-    return {
-      chave,
-      terminou: terminou.map((x) => x.l),
-      lendo: lendo.map((x) => x.l),
-    };
+    const terminou = concluidas.filter(l => diaDe(l.lidoEm) === chave);
+    const ids = new Set(terminou.map(l=>l.id));
+    const lendo = registros.filter(l => !ids.has(l.id) && l.diasLeitura?.includes(chave));
+    return { chave, terminou, lendo };
   };
 
   const prefixo = `${ano}-${String(mes + 1).padStart(2, "0")}`;
-  const terminadosNoMes = intervalos.filter(
-    (x) => x.l.status === "lido" && x.fim.startsWith(prefixo),
-  ).length;
+  const terminadosNoMes = concluidas.filter(l => diaDe(l.lidoEm)?.startsWith(prefixo)).length;
   const diasLendo = celulas.filter(
     (d) => d && (doDia(d).lendo.length || doDia(d).terminou.length),
   ).length;
@@ -103,14 +81,14 @@ export function CalendarioDeLeitura({ livros, anoSelecionado, compacto = false }
         <p className="text-[10px] font-semibold tracking-[.2em] text-bordo uppercase lg:text-grafite">
           calendário de leitura
         </p>
-        <Titulo className="mt-1 font-display text-[34px] leading-none font-semibold italic text-bordo lg:font-revista lg:text-[44px] lg:font-normal lg:text-tinta">
+        <Titulo className="mt-1 font-texto text-xl leading-tight font-semibold capitalize text-ameixa">
           {MESES[mes]} <span className="text-cinza">{ano}</span>
         </Titulo>
-        <p className="mt-2 font-accent text-sm italic text-cinza">
+        <p className="mt-2 text-sm text-cinza">
           {terminadosNoMes
-            ? `${terminadosNoMes} ${terminadosNoMes === 1 ? "livro terminado" : "livros terminados"} · ${diasLendo} ${diasLendo === 1 ? "dia" : "dias"} com livro aberto`
+            ? `${terminadosNoMes} ${terminadosNoMes === 1 ? "livro terminado" : "livros terminados"} · ${diasLendo} ${diasLendo === 1 ? "dia" : "dias"} com leitura registrada`
             : diasLendo
-              ? `${diasLendo} ${diasLendo === 1 ? "dia" : "dias"} com livro aberto`
+              ? `${diasLendo} ${diasLendo === 1 ? "dia" : "dias"} com leitura registrada`
               : "nenhuma leitura marcada neste mês"}
         </p>
       </div>
@@ -187,7 +165,7 @@ export function CalendarioDeLeitura({ livros, anoSelecionado, compacto = false }
         dia em que terminou
       </span>
       <span>
-        Capas dos livros em leitura naquele dia
+        Capas dos livros com progresso registrado naquele dia
       </span>
     </p>
     </section>
