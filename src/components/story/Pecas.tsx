@@ -77,6 +77,7 @@ const paletasCompartilhar = [
 ];
 const modelosLivro: typeof MODELOS = [
   { id: "editorial", nome: "Minimalista", descricao: "Capa em destaque", paletas: paletasCompartilhar },
+  { id: "memorias", nome: "Completo", descricao: "Detalhes da leitura", paletas: paletasCompartilhar },
   { id: "exlibris", nome: "Fotográfico", descricao: "Sua foto e informações discretas", paletas: paletasCompartilhar },
   { id: "contracapa", nome: "Adesivo", descricao: "Cartão compacto", paletas: paletasCompartilhar },
 ];
@@ -86,7 +87,6 @@ export const MODELOS_MES: typeof MODELOS = [
   { id: "editorial", nome: "Edição mensal", descricao: "Grade de capas e avaliações", paletas: paletasCompartilhar },
   { id: "contracapa", nome: "Calendário literário", descricao: "Agenda de leitura", paletas: paletasCompartilhar },
   { id: "exlibris", nome: "Balanço literário", descricao: "Números e destaque do mês", paletas: paletasCompartilhar },
-  { id: "memorias", nome: "Fotográfico", descricao: "Sua foto e resumo do mês", paletas: paletasCompartilhar },
 ];
 
 export function capacidadeMes(modelo: Modelo, formato: Formato) {
@@ -102,6 +102,14 @@ export type Conteudo = {
   chamada: string;
   tipo?: "lendo" | "mes" | "terminei";
   foto?: string;
+  fotoZoom?: number;
+  fotoX?: number;
+  fotoY?: number;
+  posicaoArte?: number;
+  tamanhoAdesivo?: number;
+  textoFoto?: "claro" | "escuro";
+  mostrarChamada?: boolean;
+  mostrarLogo?: boolean;
   mes?: { ano: number; numero: number; nome: string };
   calendario?: Record<number, EventoCalendario[]>;
   paginaMes?: number;
@@ -372,96 +380,109 @@ const Memorias = forwardRef<HTMLDivElement, Props>(function Memorias({ c, format
 
 /* Modelos de leitura atual, independentes das retrospectivas e resenhas. */
 /* A mesma linguagem gráfica em todas as peças de compartilhamento. */
-const tituloArte = (p: Paleta, tamanho: number): CSSProperties => ({fontFamily:serif,fontWeight:500,fontSize:tamanho,lineHeight:1.15,color:p.texto,letterSpacing:"-.015em"});
-const textoArte = (p: Paleta, tamanho = 10): CSSProperties => ({fontFamily:sans,fontWeight:400,fontSize:tamanho,lineHeight:1.4,color:p.suave});
+const tituloArte = (p: Paleta, tamanho: number): CSSProperties => ({fontFamily:serif,fontWeight:500,fontSize:tamanho,lineHeight:1.12,color:p.texto,letterSpacing:"-.025em",margin:0});
+const textoArte = (p: Paleta, tamanho = 11): CSSProperties => ({fontFamily:sans,fontWeight:400,fontSize:tamanho,lineHeight:1.3,color:p.suave,margin:0});
 function CabecalhoArte({c,p,formato}: {c:Conteudo;p:Paleta;formato:Formato}) {
-  return <div style={{display:"flex",justifyContent:"space-between",alignItems:"baseline",gap:8,borderBottom:`1px solid ${p.bloco}`,paddingBottom:7,flexShrink:0}}>
-    <p style={{...textoArte(p,formato==="story"?11:10),fontWeight:500,...clamp(1)}}>{c.chamada}</p>
-    {c.mes ? <span style={textoArte(p,10)}>{c.mes.ano}</span> : null}
+  if(c.mostrarChamada===false)return null;
+  return <div style={{display:"flex",flexDirection:"column",alignItems:"center",gap:8,flexShrink:0,textAlign:"center"}}>
+    <p style={{...tituloArte(p,formato==="story"?21:17),...clamp(2)}}>{c.chamada}</p>
+    <span style={{width:22,height:1,background:p.destaque}}/>
   </div>;
 }
-function RodapeArte({c,p,pagina}: {c:Conteudo;p:Paleta;pagina?:string}) {
-  return <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:8,marginTop:8,flexShrink:0}}>
-    <Assinatura cor={p.texto} claro={ehEscura(p.fundo)} />
-    {pagina ? <span style={textoArte(p,8)}>{pagina}</span> : null}
-    {c.leitor ? <span style={textoArte(p,8)}>@{c.leitor}</span> : null}
+function RodapeArte({c,p,pagina,central=false}: {c:Conteudo;p:Paleta;pagina?:string;central?:boolean}) {
+  return <div style={{display:"flex",justifyContent:central?"center":"space-between",alignItems:"center",gap:8,marginTop:8,flexShrink:0}}>
+    {c.mostrarLogo!==false?<Assinatura cor={p.texto} claro={ehEscura(p.fundo)} />:null}
+    {pagina ? <span style={textoArte(p,9)}>{pagina}</span> : null}
+    {c.leitor ? <span style={textoArte(p,9)}>@{c.leitor}</span> : null}
   </div>;
 }
 function BarraLeitura({c,p,compacta=false}: {c:Conteudo;p:Paleta;compacta?:boolean}) {
-  if(c.progresso === undefined) return null;
+  if(c.progresso===undefined)return null;
   const valor=Math.max(0,Math.min(100,c.progresso));
-  const paginas=c.dados.some(d=>d.rotulo==="páginas") && c.livro?.paginas;
+  const paginas=c.dados.some(d=>d.rotulo==="páginas")&&c.livro?.paginas;
   return <div style={{width:"100%",display:"flex",flexDirection:"column",gap:4}}>
     <div style={{height:3,borderRadius:3,background:p.bloco,overflow:"hidden"}}><div style={{height:"100%",width:`${valor}%`,background:p.destaque}}/></div>
-    <p style={textoArte(p,compacta?8:9)}>{valor}% lido{!compacta && paginas && c.livro?.paginaAtual !== undefined ? ` · ${c.livro.paginaAtual} de ${paginas} páginas` : ""}</p>
+    <p style={textoArte(p,compacta?9:10)}>{valor}% lido{!compacta&&paginas&&c.livro?.paginaAtual!==undefined?` · ${c.livro.paginaAtual}/${paginas} páginas`:""}</p>
   </div>;
 }
 function NomeLivro({c,p,tamanho,linhas=3}: {c:Conteudo;p:Paleta;tamanho:number;linhas?:number}) {
   const titulo=c.livro?.titulo??"";
-  return <div style={{display:"flex",flexDirection:"column",gap:3,minWidth:0}}>
-    {c.mostrarTitulo && titulo ? <p style={{...tituloArte(p,tamTitulo(titulo,tamanho)),...clamp(linhas)}}>{titulo}</p>:null}
-    {c.mostrarAutor && c.livro?.autor ? <p style={{...textoArte(p,10),...clamp(1)}}>{c.livro.autor}</p>:null}
+  return <div style={{display:"flex",flexDirection:"column",gap:4,minWidth:0}}>
+    {c.mostrarTitulo&&titulo?<p style={{...tituloArte(p,tamTitulo(titulo,tamanho)),...clamp(linhas)}}>{titulo}</p>:null}
+    {c.mostrarAutor&&c.livro?.autor?<p style={{...textoArte(p,10),...clamp(1)}}>{c.livro.autor}</p>:null}
   </div>;
 }
 function ResenhaArte({c,p,linhas}: {c:Conteudo;p:Paleta;linhas:number}) {
-  return c.trecho ? <div style={{borderTop:`1px solid ${p.bloco}`,paddingTop:7,textAlign:"left"}}>
+  return c.trecho?<div style={{borderTop:`1px solid ${p.bloco}`,paddingTop:7,textAlign:"left"}}>
     <p style={{...textoArte(p,9),fontWeight:600,marginBottom:3}}>{c.trecho.tipo==="resenha"?"Minha resenha":"Trecho favorito"}</p>
     <p style={{...textoArte(p,11),color:p.texto,...clamp(linhas)}}>{c.trecho.texto}</p>
   </div>:null;
 }
 function EstatisticasArte({dados,p,compacto=false}: {dados:Conteudo["dados"];p:Paleta;compacto?:boolean}) {
-  return dados.length ? <div style={{display:"grid",gridTemplateColumns:`repeat(${Math.min(3,dados.length)},minmax(0,1fr))`,gap:compacto?"5px 8px":"8px 12px"}}>
+  return dados.length?<div style={{display:"grid",gridTemplateColumns:`repeat(${Math.min(3,dados.length)},minmax(0,1fr))`,gap:compacto?"5px 8px":"9px 12px",flexShrink:0}}>
     {dados.map(d=><div key={d.rotulo} style={{minWidth:0}}>
-      <p style={{...tituloArte(p,d.valor.length>12?11:compacto?16:20),...clamp(2)}}>{d.valor}</p>
-      <p style={textoArte(p,8)}>{d.rotulo}</p>
+      <p style={{...tituloArte(p,d.valor.length>12?12:compacto?17:22),...clamp(1)}}>{d.valor}</p>
+      <p style={{...textoArte(p,9),...clamp(2)}}>{d.rotulo}</p>
     </div>)}
   </div>:null;
 }
+function FotoFundo({c}: {c:Conteudo}) {
+  return c.foto?<img src={c.foto} alt="" style={{position:"absolute",inset:0,width:"100%",height:"100%",objectFit:"cover",objectPosition:`${c.fotoX??50}% ${c.fotoY??50}%`,transform:`scale(${c.fotoZoom??1})`,transformOrigin:`${c.fotoX??50}% ${c.fotoY??50}%`}}/>:null;
+}
+function posicao(c:Conteudo):CSSProperties {
+  const i=Math.max(0,Math.min(8,c.posicaoArte??6)), x=i%3,y=Math.floor(i/3);
+  return {position:"absolute",left:x===0?22:x===1?"50%":undefined,right:x===2?22:undefined,top:y===0?36:y===1?"50%":undefined,bottom:y===2?42:undefined,transform:`translate(${x===1?"-50%":"0"},${y===1?"-50%":"0"})`,textAlign:x===1?"center":x===2?"right":"left",alignItems:x===1?"center":x===2?"flex-end":"flex-start"};
+}
 const FotoArte = forwardRef<HTMLDivElement,Props>(function FotoArte({c,formato,paleta:p},ref) {
-  const story=formato==="story";
-  const mensal=c.tipo==="mes";
-  const dados=c.tipo==="lendo"?[]:c.dados;
+  const story=formato==="story",claro=c.textoFoto!=="escuro";
+  const q=c.foto?{...p,fundo:claro?"#282625":"#F8F2EB",texto:claro?"#FFFFFF":"#282625",suave:claro?"#FFFFFF":"#282625",destaque:claro?"#FFFFFF":"#282625",bloco:claro?"#FFFFFF66":"#28262566"}:p;
   return <Base ref={ref} formato={formato} fundo={p.fundo} estilo={{padding:0}}>
-    {c.foto ? <img src={c.foto} alt="" style={{position:"absolute",inset:0,width:"100%",height:"100%",objectFit:"cover"}}/>:null}
-    {!c.foto && !mensal && c.mostrarCapa && c.livro ? <div style={{flex:1,display:"flex",alignItems:"center",justifyContent:"center",minHeight:0,paddingTop:20}}><Capa l={c.livro} largura={story?150:90} sombra={false}/></div>:null}
-    {!c.foto && mensal && c.mostrarCapa && c.livros?.length ? <div style={{flex:1,display:"flex",alignItems:"center",justifyContent:"center",gap:8,minHeight:0}}>
-      {c.livros.slice(0,3).map((l,i)=><Capa key={`${l.id}-${i}`} l={l} largura={story?76:48} sombra={false}/>)}
-    </div>:null}
-    <div style={{position:"relative",marginTop:"auto",marginLeft:story?20:14,marginRight:story?20:14,marginBottom:story?48:14,padding:story?14:10,background:p.fundo,borderRadius:7,display:"flex",flexDirection:"column",gap:7}}>
-      <CabecalhoArte c={c} p={p} formato={formato}/>
-      {mensal ? <p style={tituloArte(p,story?25:20)}>{c.mes?.nome??c.contexto}</p>:<NomeLivro c={c} p={p} tamanho={story?21:17} linhas={2}/>}
-      {c.tipo==="lendo"?<BarraLeitura c={c} p={p}/>:c.tipo==="terminei"?<div style={{alignSelf:"flex-start"}}><NotaMensal nota={c.nota} cor={p.destaque} tamanho={14}/></div>:null}
-      {!mensal && c.tipo==="terminei" ? <ResenhaArte c={c} p={p} linhas={2}/>:null}
-      <EstatisticasArte dados={dados} p={p} compacto/>
-      <RodapeArte c={c} p={p}/>
+    <FotoFundo c={c}/>
+    {!c.foto&&c.mostrarCapa&&c.livro?<div style={{position:"absolute",inset:0,display:"flex",alignItems:"center",justifyContent:"center"}}><Capa l={c.livro} largura={story?140:90} sombra={false}/></div>:null}
+    <div style={{...posicao(c),width:200,display:"flex",flexDirection:"column",gap:5,textShadow:c.foto?(claro?"0 1px 5px #0009":"0 1px 5px #fff9"):undefined}}>
+      {c.mostrarChamada!==false?<p style={{...tituloArte(q,story?15:13),...clamp(2)}}>{c.chamada}</p>:null}
+      <NomeLivro c={c} p={q} tamanho={story?17:15} linhas={2}/>
+      {c.tipo==="lendo"&&c.progresso!==undefined?<p style={textoArte(q,10)}>{c.progresso}% lido{c.dados.some(d=>d.rotulo==="páginas")&&c.livro?.paginaAtual!==undefined&&c.livro.paginas?` · ${c.livro.paginaAtual}/${c.livro.paginas}`:""}</p>:c.tipo==="terminei"?<NotaMensal nota={c.nota} cor={q.destaque} tamanho={14}/>:null}
+      {c.mostrarLogo!==false?<Assinatura cor={q.texto} claro={ehEscura(q.fundo)}/>:null}
+      {c.leitor?<p style={textoArte(q,8)}>@{c.leitor}</p>:null}
     </div>
   </Base>;
 });
-const LeituraIndividual = forwardRef<HTMLDivElement,Props & {modelo:Modelo}>(function LeituraIndividual({c,formato,paleta:p,modelo},ref) {
-  const story=formato==="story",quadrado=formato==="quadrado",lendo=c.tipo==="lendo";
-  if(modelo==="exlibris")return <FotoArte ref={ref} c={c} formato={formato} paleta={p}/>;
-  if(modelo==="contracapa")return <div ref={ref} style={{width:360,height:140,background:"transparent",padding:8,boxSizing:"border-box",fontFamily:sans}}>
-    <div style={{height:"100%",background:p.fundo,borderRadius:12,padding:12,display:"flex",alignItems:"center",gap:12,overflow:"hidden"}}>
-      {c.mostrarCapa && c.livro ? <Capa l={c.livro} largura={60} sombra={false}/>:null}
-      <div style={{flex:1,minWidth:0,display:"flex",flexDirection:"column",gap:4}}>
-        <p style={{...textoArte(p,9),fontWeight:500,...clamp(1)}}>{c.chamada}</p>
-        <NomeLivro c={c} p={p} tamanho={16} linhas={2}/>
-        {lendo?<BarraLeitura c={c} p={p} compacta/>:<div style={{alignSelf:"flex-start"}}><NotaMensal nota={c.nota} cor={p.destaque} tamanho={13}/></div>}
-        <RodapeArte c={c} p={p}/>
-      </div>
+function CartaoAdesivo({c,p}: {c:Conteudo;p:Paleta}) {
+  return <div style={{width:336,height:124,background:p.fundo,borderRadius:12,padding:12,display:"flex",alignItems:"center",gap:12,overflow:"hidden",boxSizing:"border-box",fontFamily:sans}}>
+    {c.mostrarCapa&&c.livro?<Capa l={c.livro} largura={60} sombra={false}/>:null}
+    <div style={{flex:1,minWidth:0,display:"flex",flexDirection:"column",gap:4}}>
+      {c.mostrarChamada!==false?<p style={{...tituloArte(p,13),...clamp(1)}}>{c.chamada}</p>:null}
+      <NomeLivro c={c} p={p} tamanho={16} linhas={2}/>
+      {c.tipo==="lendo"?<BarraLeitura c={c} p={p} compacta/>:<div style={{alignSelf:"flex-start"}}><NotaMensal nota={c.nota} cor={p.destaque} tamanho={13}/></div>}
+      <RodapeArte c={c} p={p}/>
     </div>
   </div>;
-  return <Base ref={ref} formato={formato} fundo={p.fundo} estilo={{paddingTop:story?43:18,paddingBottom:story?40:16}}>
+}
+const LeituraIndividual = forwardRef<HTMLDivElement,Props & {modelo:Modelo}>(function LeituraIndividual({c,formato,paleta:p,modelo},ref) {
+  const story=formato==="story",quadrado=formato==="quadrado",lendo=c.tipo==="lendo",completo=modelo==="memorias";
+  if(modelo==="exlibris")return <FotoArte ref={ref} c={c} formato={formato} paleta={p}/>;
+  if(modelo==="contracapa"){
+    if(!c.foto)return <div ref={ref} style={{width:360,height:140,background:"transparent",padding:"8px 12px",boxSizing:"border-box"}}><CartaoAdesivo c={c} p={p}/></div>;
+    const escala=c.tamanhoAdesivo??.76, i=c.posicaoArte??6, x=i%3,y=Math.floor(i/3);
+    return <Base ref={ref} formato={formato} fundo={p.fundo} estilo={{padding:0}}>
+      <FotoFundo c={c}/>
+      <div style={{...posicao(c),left:x===0?12:x===1?"50%":undefined,right:x===2?12:undefined,width:336*escala,height:124*escala,top:y===0?24:y===1?"50%":undefined,bottom:y===2?32:undefined}}>
+        <div style={{width:336,height:124,transform:`scale(${escala})`,transformOrigin:"top left"}}><CartaoAdesivo c={c} p={p}/></div>
+      </div>
+    </Base>;
+  }
+  return <Base ref={ref} formato={formato} fundo={p.fundo} estilo={{paddingTop:story?38:18,paddingBottom:story?38:16,textAlign:"center",boxSizing:"border-box"}}>
     <CabecalhoArte c={c} p={p} formato={formato}/>
-    <div style={{flex:1,minHeight:0,display:"flex",flexDirection:story?"column":"row",alignItems:"center",justifyContent:"center",gap:story?16:13,textAlign:story?"center":"left"}}>
-      {c.mostrarCapa && c.livro ? <Capa l={c.livro} largura={story?(c.trecho&&!lendo?144:170):quadrado?82:110} sombra={false}/>:null}
-      <div style={{display:"flex",flexDirection:"column",gap:8,minWidth:0,maxWidth:story?280:undefined,flex:story?undefined:1,width:story?"100%":undefined}}>
-        <NomeLivro c={c} p={p} tamanho={story?25:20}/>
-        {lendo?<div style={{width:story?"82%":"100%",alignSelf:"center"}}><BarraLeitura c={c} p={p}/></div>:<div style={{alignSelf:story?"center":"flex-start"}}><NotaMensal nota={c.nota} cor={p.destaque} tamanho={16}/></div>}
+    <div style={{flex:1,minHeight:0,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",gap:story?12:7}}>
+      {c.mostrarCapa&&c.livro?<Capa l={c.livro} largura={story?(completo?145:175):quadrado?(completo?72:110):(completo?94:135)} sombra={false}/>:null}
+      <div style={{display:"flex",flexDirection:"column",alignItems:"center",gap:7,minWidth:0,width:"100%"}}>
+        <NomeLivro c={c} p={p} tamanho={story?24:18}/>
+        {lendo?<div style={{width:155}}><BarraLeitura c={c} p={p}/></div>:<NotaMensal nota={c.nota} cor={p.destaque} tamanho={story?17:14}/>}
       </div>
     </div>
-    {!lendo ? <div style={{display:"flex",flexDirection:"column",gap:8}}><ResenhaArte c={c} p={p} linhas={story?5:2}/><EstatisticasArte dados={c.dados} p={p} compacto={!story}/></div>:null}
-    <RodapeArte c={c} p={p}/>
+    {completo?<div style={{display:"flex",flexDirection:"column",gap:8,textAlign:"left",flexShrink:0}}><ResenhaArte c={c} p={p} linhas={story?3:1}/><EstatisticasArte dados={c.dados} p={p} compacto={!story}/></div>:null}
+    <RodapeArte c={c} p={p} central={!completo}/>
   </Base>;
 });
 
@@ -472,93 +493,74 @@ function NotaMensal({ nota, cor, tamanho = 11 }: { nota?: number; cor: string; t
   </div>;
 }
 
-const RetrospectivaMensal = forwardRef<HTMLDivElement, Props & { modelo: Modelo }>(function RetrospectivaMensal({ c, formato, paleta: p, modelo }, ref) {
-  const story = formato === "story", quadrado = formato === "quadrado";
-  const calendario = modelo === "contracapa", balanco = modelo === "exlibris";
-  const escuro = ehEscura(p.fundo);
-  const livros = c.livros ?? [];
-  const max = capacidadeMes(modelo, formato);
-  const paginas = modelo === "editorial" ? Math.max(1, Math.ceil(livros.length / max)) : 1;
-  const pagina = Math.min(paginas - 1, Math.max(0, c.paginaMes ?? 0));
-  const itens = livros.slice(pagina * max, (pagina + 1) * max);
-  const colunas = Math.min(quadrado ? 2 : 3, Math.max(1, itens.length));
-  const linhas = Math.max(1, Math.ceil(itens.length / colunas));
-  const alto = FORMATOS.find(f => f.id === formato)!.alto;
-  const reserva = (story ? 158 : 100) + Math.ceil(c.dados.length / 3) * (story ? 35 : 27);
-  const alturaTexto = 5 + (c.mostrarNotasMes !== false ? 15 : 0) + (c.mostrarTitulo ? 28 : 0) + (c.mostrarAutor ? 13 : 0);
-  const alturaItem = Math.floor((alto - reserva - (linhas - 1) * 10) / linhas);
-  const largura = Math.max(24, Math.min(Math.floor((308 - (colunas - 1) * 12) / colunas) - 5, Math.floor((alturaItem - alturaTexto) / 1.5), story ? 135 : 105));
-  const primeiro = c.mes ? (new Date(c.mes.ano, c.mes.numero - 1, 1).getDay() + 6) % 7 : 0;
-  const dias = c.mes ? new Date(c.mes.ano, c.mes.numero, 0).getDate() : 0;
-  const semanas = Math.ceil((primeiro + dias) / 7);
-  const alturaDia = Math.max(17, Math.min(story ? 65 : 44, Math.floor((alto - reserva - 32) / Math.max(1, semanas))));
-  const corEvento = { inicio: escuro ? "#C6AFEC" : "#8967B2", leitura: escuro ? "#E8CE8E" : "#AD8B48", fim: escuro ? "#A8D8BC" : "#57876E" };
-  const f = c.favoritoMes;
-  const stats = c.dados.length ? <div style={{marginTop:story?13:7}}><EstatisticasArte dados={c.dados} p={p} compacto={!story}/></div> : null;
-  return <Base ref={ref} formato={formato} fundo={p.fundo} estilo={{ paddingTop: story ? 43 : 18, paddingBottom: story ? 40 : 16, textAlign: "left" }}>
-    <CabecalhoArte c={c} p={p} formato={formato}/>
-    <p style={{...tituloArte(p,story?37:26),marginTop:story?10:5}}>{c.mes?.nome??c.contexto}</p>
-    {!balanco && !calendario ? stats : null}
-    {calendario ? <div style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column", justifyContent: "center", gap: 7 }}>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(7,minmax(0,1fr))", columnGap: 2, textAlign: "center" }}>
-        {["seg","ter","qua","qui","sex","sáb","dom"].map(d => <span key={d} style={{ fontSize: 8, color: p.suave, paddingBottom: 5 }}>{d}</span>)}
-        {Array.from({length: semanas * 7}, (_, i) => {
-          const dia = i-primeiro+1;
-          const eventos = c.calendario?.[dia] ?? [];
-          const tipos = [...new Set(eventos.map(e=>e.tipo))];
-          const capas = [...new Map(eventos.map(e=>[e.livro.id,e.livro])).values()];
-          return <div key={i} style={{ height: alturaDia, borderTop: `1px solid ${p.bloco}`, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "space-between", padding: "3px 0", color: p.texto }}>
-            {dia >= 1 && dia <= dias ? <>
-              <span style={{fontSize:8,lineHeight:1}}>{dia}</span>
-              {c.mostrarCapa && capas.length > 0 && alturaDia >= 34 ? <div style={{display:"flex",justifyContent:"center",alignItems:"center"}}>
-                {capas.slice(0,2).map((l,j)=><div key={l.id} style={{marginLeft:j ? -7 : 0}}><Capa l={l} largura={Math.min(23,Math.floor((alturaDia-17)/1.5))} sombra={false}/></div>)}
-              </div> : null}
-              <div style={{display:"flex",gap:2,justifyContent:"center",alignItems:"center",minHeight:3}}>
-                {tipos.map(t=><span key={t} style={{width:6,height:3,borderRadius:1,background:corEvento[t]}}/>)}
-                {capas.length > 2 ? <span style={{fontSize:6}}>+{capas.length-2}</span> : null}
-              </div>
-            </> : null}
+const RetrospectivaMensal = forwardRef<HTMLDivElement, Props & { modelo: Modelo }>(function RetrospectivaMensal({c,formato,paleta:p,modelo},ref) {
+  const story=formato==="story", quadrado=formato==="quadrado", calendario=modelo==="contracapa",balanco=modelo==="exlibris";
+  const livros=c.livros??[],max=capacidadeMes(modelo,formato);
+  const paginas=modelo==="editorial"?Math.max(1,Math.ceil(livros.length/max)):1;
+  const pagina=Math.min(paginas-1,Math.max(0,c.paginaMes??0)),itens=livros.slice(pagina*max,(pagina+1)*max);
+  const colunas=Math.min(quadrado?2:3,Math.max(1,itens.length)),linhas=Math.max(1,Math.ceil(itens.length/colunas));
+  const alto=FORMATOS.find(f=>f.id===formato)!.alto;
+  const pad=story?34:18;
+  const headerH=story?76:57,footerH=24;
+  const dados=c.dados, statsH=dados.length?Math.ceil(dados.length/3)*(story?42:34)+12:0;
+  const meioH=alto-pad*2-headerH-footerH-statsH-16;
+  const alturaTexto=(c.mostrarNotasMes!==false?16:0)+(c.mostrarTitulo?25:0)+(c.mostrarAutor?13:0)+5;
+  const largura=Math.max(18,Math.min((308-(colunas-1)*12)/colunas-6,((meioH-(linhas-1)*8)/linhas-alturaTexto)/1.5,story?132:95));
+  const primeiro=c.mes?(new Date(c.mes.ano,c.mes.numero-1,1).getDay()+6)%7:0;
+  const dias=c.mes?new Date(c.mes.ano,c.mes.numero,0).getDate():0;
+  const semanas=Math.max(1,Math.ceil((primeiro+dias)/7));
+  const alturaDia=Math.max(16,Math.floor((meioH-37)/semanas));
+  const escuro=ehEscura(p.fundo);
+  const cores={inicio:escuro?"#F4D8E7":"#A65479",leitura:escuro?"#DDD99D":"#8C842D",fim:escuro?"#B9D4C3":"#457A62"};
+  const f=c.favoritoMes;
+  return <Base ref={ref} formato={formato} fundo={p.fundo} estilo={{paddingTop:pad,paddingBottom:pad,boxSizing:"border-box",display:"grid",gridTemplateRows:`${headerH}px minmax(0,1fr) ${statsH}px ${footerH}px`,rowGap:4,textAlign:"center"}}>
+    <div style={{display:"flex",flexDirection:"column",justifyContent:"center",alignItems:"center",gap:4,overflow:"hidden"}}>
+      <p style={{...textoArte(p,10),fontWeight:600,letterSpacing:".06em"}}>{calendario?"Calendário de leitura":balanco?"Balanço literário":c.chamada}</p>
+      <p style={tituloArte(p,story?30:24)}>{c.mes?.nome??c.contexto}</p>
+      <p style={textoArte(p,11)}>{c.mes?.ano}</p>
+    </div>
+    {calendario?<div style={{minHeight:0,display:"flex",flexDirection:"column",justifyContent:"center",gap:7,overflow:"hidden"}}>
+      <div style={{display:"grid",gridTemplateColumns:"repeat(7,minmax(0,1fr))",gridTemplateRows:`13px repeat(${semanas},${alturaDia}px)`,alignItems:"stretch",flexShrink:0}}>
+        {["seg","ter","qua","qui","sex","sáb","dom"].map(d=><span key={d} style={{...textoArte(p,9),fontWeight:600}}>{d}</span>)}
+        {Array.from({length:semanas*7},(_,i)=>{
+          const dia=i-primeiro+1, eventos=c.calendario?.[dia]??[],tipos=[...new Set(eventos.map(e=>e.tipo))],capas=[...new Map(eventos.map(e=>[e.livro.id,e.livro])).values()];
+          return <div key={i} style={{borderTop:`1px solid ${p.bloco}`,minWidth:0,minHeight:0,overflow:"hidden",display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"flex-start",gap:2,paddingTop:3,boxSizing:"border-box"}}>
+            {dia>=1&&dia<=dias?<><span style={{...textoArte(p,9),color:p.texto,lineHeight:1}}>{dia}</span>
+              {c.mostrarCapa&&capas.length>0&&alturaDia>=35?<Capa l={capas[0]} largura={Math.min(24,Math.floor((alturaDia-21)/1.5))} sombra={false}/>:null}
+              {tipos.length>0?<div style={{display:"flex",alignItems:"center",gap:2,flexShrink:0}}>{tipos.map(t=><span key={t} style={{width:4,height:4,borderRadius:4,background:cores[t]}}/>)}{capas.length>1?<span style={textoArte(p,7)}>+{capas.length-1}</span>:null}</div>:null}
+            </>:null}
           </div>;
         })}
       </div>
-      <div style={{display:"flex",justifyContent:"center",gap:12,fontSize:8,color:p.suave}}>
-        {([["inicio","Início"],["leitura","Leitura"],["fim","Fim"]] as const).map(([t,n])=><span key={t} style={{display:"flex",alignItems:"center",gap:4}}><span style={{width:5,height:5,borderRadius:5,background:corEvento[t]}}/>{n}</span>)}
-      </div>
-    </div> : balanco ? <div style={{flex:1,minHeight:0,display:"flex",flexDirection:"column",justifyContent:"center",gap:story?16:8}}>
-      {c.dados.length ? <div style={{display:"grid",gridTemplateColumns:c.dados.length > (story ? 4 : 3) ? "repeat(2,minmax(0,1fr))" : "1fr",gap:story?12:6}}>
-        {c.dados.map(d=><div key={d.rotulo} style={{display:"flex",alignItems:"baseline",gap:8,minWidth:0}}>
-          <p style={{fontFamily:serif,fontWeight:500,fontSize:d.valor.length>12?12:story?28:18,lineHeight:1.1,color:p.texto,...clamp(2)}}>{d.valor}</p>
-          <span style={{fontSize:story?10:8,color:p.suave}}>{d.rotulo}</span>
-        </div>)}
-      </div>:null}
-      {f ? <div style={{borderTop:`1px solid ${p.bloco}`,paddingTop:story?14:7}}>
-        <p style={{fontSize:10,fontWeight:500,color:p.suave,marginBottom:story?9:5}}>{c.destaqueMes ?? "Favorito do mês"}</p>
-        <div style={{display:"flex",gap:13,alignItems:"center"}}>
-          {c.mostrarCapa ? <Capa l={f} largura={story?85:quadrado?50:65} sombra={false}/>:null}
-          <div style={{minWidth:0,display:"flex",flexDirection:"column",gap:5,alignItems:"flex-start"}}>
-            {c.mostrarTitulo ? <p style={{fontFamily:serif,fontWeight:500,fontSize:story?21:15,lineHeight:1.15,color:p.texto,...clamp(3)}}>{f.titulo}</p>:null}
-            {c.mostrarAutor ? <p style={{fontSize:10,color:p.suave,...clamp(1)}}>{f.autor}</p>:null}
-            {c.mostrarNotasMes !== false ? <NotaMensal nota={f.nota} cor={p.destaque} tamanho={13}/>:null}
+      <div style={{display:"flex",justifyContent:"center",gap:14,flexShrink:0}}>{([["inicio","Início"],["leitura","Leitura"],["fim","Conclusão"]] as const).map(([t,n])=><span key={t} style={{...textoArte(p,9),display:"flex",alignItems:"center",gap:4}}><span style={{width:5,height:5,borderRadius:5,background:cores[t]}}/>{n}</span>)}</div>
+    </div>:balanco?<div style={{minHeight:0,display:"flex",flexDirection:"column",justifyContent:"center",gap:10,overflow:"hidden"}}>
+      {f?<><p style={{...textoArte(p,10),fontWeight:600}}>{c.destaqueMes??"Favorito do mês"}</p>
+        <div style={{display:"flex",justifyContent:"center",alignItems:"center",gap:15,textAlign:"left"}}>
+          {c.mostrarCapa?<Capa l={f} largura={Math.max(34,Math.min(story?120:80,(meioH-42)/1.5))} sombra={false}/>:null}
+          <div style={{maxWidth:150,display:"flex",flexDirection:"column",alignItems:"flex-start",gap:5}}>
+            {c.mostrarTitulo?<p style={{...tituloArte(p,story?23:17),...clamp(3)}}>{f.titulo}</p>:null}
+            {c.mostrarAutor?<p style={textoArte(p,10)}>{f.autor}</p>:null}
+            {c.mostrarNotasMes!==false?<NotaMensal nota={f.nota} cor={p.destaque} tamanho={15}/>:null}
           </div>
         </div>
-      </div>:null}
-    </div> : <div style={{flex:1,minHeight:0,display:"flex",flexDirection:"column",justifyContent:"center",gap:10,paddingTop:8,textAlign:"center"}}>
-      {Array.from({length:linhas},(_,linha)=><div key={linha} style={{display:"flex",justifyContent:"center",gap:12}}>
-        {itens.slice(linha*colunas,(linha+1)*colunas).map((l,j)=><div key={`${l.id}-${linha}-${j}`} style={{width:Math.floor((308-(colunas-1)*12)/colunas),minWidth:0,display:"flex",flexDirection:"column",alignItems:"center",gap:3}}>
-          {c.mostrarCapa ? <Capa l={l} largura={largura} sombra={false}/>:null}
-          {c.mostrarNotasMes !== false ? <NotaMensal nota={l.nota} cor={p.destaque}/>:null}
-          {c.mostrarTitulo ? <p style={{fontFamily:serif,fontWeight:500,fontSize:10,lineHeight:1.15,color:p.texto,...clamp(2)}}>{l.titulo}</p>:null}
-          {c.mostrarAutor ? <p style={{fontSize:8,color:p.suave,...clamp(1)}}>{l.autor}</p>:null}
+      </>:<div style={{...tituloArte(p,story?44:30)}}>{livros.length}<p style={textoArte(p,12)}>livros concluídos</p></div>}
+    </div>:<div style={{minHeight:0,display:"flex",flexDirection:"column",justifyContent:"center",gap:8,overflow:"hidden"}}>
+      {Array.from({length:linhas},(_,i)=><div key={i} style={{display:"flex",justifyContent:"center",gap:12,flexShrink:0}}>
+        {itens.slice(i*colunas,(i+1)*colunas).map((l,j)=><div key={`${l.id}-${i}-${j}`} style={{width:(308-(colunas-1)*12)/colunas,minWidth:0,display:"flex",flexDirection:"column",alignItems:"center",gap:3}}>
+          {c.mostrarCapa?<Capa l={l} largura={largura} sombra={false}/>:null}
+          {c.mostrarNotasMes!==false?<NotaMensal nota={l.nota} cor={p.destaque} tamanho={12}/>:null}
+          {c.mostrarTitulo?<p style={{...tituloArte(p,10),...clamp(2)}}>{l.titulo}</p>:null}
+          {c.mostrarAutor?<p style={{...textoArte(p,9),...clamp(1)}}>{l.autor}</p>:null}
         </div>)}
       </div>)}
     </div>}
-    {calendario ? stats : null}
-    <RodapeArte c={c} p={p} pagina={paginas>1?`${pagina+1}/${paginas}`:undefined}/>
+    <div style={{minHeight:0,overflow:"hidden",paddingTop:dados.length?7:0,borderTop:dados.length?`1px solid ${p.bloco}`:undefined,textAlign:"center"}}><EstatisticasArte dados={dados} p={p} compacto={!story}/></div>
+    <RodapeArte c={c} p={p} central={!c.leitor&&paginas===1} pagina={paginas>1?`${pagina+1}/${paginas}`:undefined}/>
   </Base>;
 });
 
 export const Peca = forwardRef<HTMLDivElement, Props & { modelo: Modelo }>(function Peca({ modelo, ...props }, ref) {
-  if (props.c.tipo === "mes") return modelo === "memorias" ? <FotoArte ref={ref} {...props} /> : <RetrospectivaMensal ref={ref} modelo={modelo} {...props} />;
+  if (props.c.tipo === "mes") return <RetrospectivaMensal ref={ref} modelo={modelo} {...props} />;
   if (props.c.tipo === "terminei" || props.c.tipo === "lendo") return <LeituraIndividual ref={ref} modelo={modelo} {...props} />;
   if (modelo === "exlibris") return <ExLibris ref={ref} {...props} />;
   if (modelo === "contracapa") return <Contracapa ref={ref} {...props} />;
