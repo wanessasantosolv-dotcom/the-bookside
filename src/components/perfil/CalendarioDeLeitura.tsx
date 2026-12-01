@@ -155,84 +155,21 @@ export function CalendarioDeLeitura({ livros, anoSelecionado, compacto = false }
       {celulas.map((d, i) => {
         if (!d) return <span key={`v${i}`} />;
         const { terminou, lendo } = doDia(d);
-        const principal = terminou[0];
+        const exibidos = [...terminou, ...lendo];
         return (
-          <div
-            key={d}
-            className={`relative ${compacto ? "aspect-square max-h-20" : "aspect-[2/3]"} overflow-hidden rounded-[6px] border ${
-              ehHoje(d)
-                ? "border-bordo ring-1 ring-bordo"
-                : "border-linha"
-            } ${futuro(d) ? "opacity-40" : ""} ${principal ? "" : "bg-creme-quente"}`}
-          >
-            {principal ? (
-              <Link
-                href={`/livro/${principal.id}`}
-                title={`terminou ${principal.titulo}`}
-                className="absolute inset-0"
-              >
-                <CapaLivro
-                  titulo={principal.titulo}
-                  capa={principal.capa}
-                  cor={corDoLivro(principal.id)}
-                  className="h-full w-full !rounded-none !shadow-none [&>span:last-child]:text-[7px]"
-                />
-                <span className="absolute right-0.5 bottom-0.5 flex size-4 items-center justify-center rounded-full bg-bordo text-[9px] font-bold text-creme sm:size-5 sm:text-[10px]">
-                  ✓
-                </span>
-                {terminou.length > 1 ? (
-                  <span className="absolute bottom-0.5 left-0.5 rounded-pill bg-creme/90 px-1 text-[9px] font-bold text-bordo">
-                    +{terminou.length - 1}
-                  </span>
-                ) : null}
-              </Link>
-            ) : lendo.length === 1 ? (
-              <Link
-                href={`/livro/${lendo[0].id}`}
-                title={`lendo ${lendo[0].titulo}`}
-                className="absolute inset-0"
-              >
-                <CapaLivro
-                  titulo={lendo[0].titulo}
-                  capa={lendo[0].capa}
-                  cor={corDoLivro(lendo[0].id)}
-                  className="h-full w-full !rounded-none !shadow-none [&>span:last-child]:text-[7px]"
-                />
-                <span className="absolute right-0.5 bottom-0.5 flex size-4 items-center justify-center rounded-full border border-creme/80 bg-tinta/40 text-[9px] text-creme sm:size-5 sm:text-[10px]">
-                  📖
-                </span>
-              </Link>
-            ) : lendo.length ? (
-              <div className="absolute inset-x-1 bottom-1 flex justify-center -space-x-2.5">
-                {lendo.slice(0, 2).map((l, i) => (
-                  <Link
-                    key={l.id}
-                    href={`/livro/${l.id}`}
-                    title={`lendo ${l.titulo}`}
-                    className="w-[46%] max-w-[38px]"
-                    style={{ zIndex: lendo.length - i }}
-                  >
-                    <CapaLivro
-                      titulo={l.titulo}
-                      capa={l.capa}
-                      cor={corDoLivro(l.id)}
-                      className="w-full !shadow-[1px_0_0_rgba(249,245,238,.9),2px_4px_8px_-3px_rgba(43,20,32,.4)] [&>span:last-child]:hidden"
-                    />
-                  </Link>
-                ))}
-              </div>
-            ) : null}
-            <span
-              className={`absolute top-0.5 left-1 text-[10px] font-semibold sm:top-1 sm:left-1.5 sm:text-xs ${
-                principal || lendo.length === 1
-                  ? "rounded bg-creme/85 px-1 text-bordo"
-                  : ehHoje(d)
-                    ? "text-bordo"
-                    : "text-cinza"
-              }`}
-            >
-              {d}
-            </span>
+          <div key={d} className={`relative flex min-w-0 flex-col items-center rounded-md border bg-creme-quente px-1 pb-1.5 pt-1 ${compacto ? "min-h-[72px]" : "min-h-[90px]"} ${ehHoje(d) ? "border-bordo" : "border-linha"} ${futuro(d) ? "opacity-40" : ""}`}>
+            <div className="flex w-full items-center justify-between gap-0.5 px-0.5">
+              <span className={`text-[10px] font-medium tabular-nums ${ehHoje(d) ? "text-bordo" : "text-cinza"}`}>{d}</span>
+              {terminou.length ? <span aria-label="Leitura concluída" className="text-[10px] font-semibold text-bordo">✓</span> : null}
+            </div>
+            <div className="flex w-full flex-1 items-center justify-center gap-0.5 py-1">
+              {exibidos.slice(0,2).map((l,i) => (
+                <Link key={`${l.id}-${i}`} href={`/livro/${l.id}`} title={`${i < terminou.length ? "Concluiu" : "Lendo"}: ${l.titulo}`} className={`min-w-0 ${exibidos.length > 1 ? "w-[48%] max-w-[40px]" : "w-[72%] max-w-[48px]"}`}>
+                  <CapaLivro titulo={l.titulo} capa={l.capa} cor={corDoLivro(l.id)} className="!aspect-[2/3] w-full !rounded-[2px] [&_img]:!object-contain [&>span:last-child]:hidden"/>
+                </Link>
+              ))}
+            </div>
+            {exibidos.length > 2 ? <span className="text-[9px] text-cinza">+{exibidos.length-2}</span> : null}
           </div>
         );
       })}
@@ -246,7 +183,7 @@ export function CalendarioDeLeitura({ livros, anoSelecionado, compacto = false }
         dia em que terminou
       </span>
       <span>
-        capinhas pequenas: livros que estavam abertos naquele dia
+        Capas dos livros em leitura naquele dia
       </span>
     </p>
     </section>
