@@ -297,17 +297,17 @@ function LeituraAtual({ novo = false }: { novo?: boolean }) {
 
 // ───────── meta anual (bordô, uma lombada por livro lido) ─────────
 
-function MetaLombadas({ editorial = false }: { editorial?: boolean }) {
+function MetaLombadas({ editorial = false, vitrine = false }: { editorial?: boolean; vitrine?: boolean }) {
   const livros = usePerfil((s) => s.livros);
   const meta = usePerfil((s) => s.meta);
   const ano = new Date().getFullYear();
   const lidos = useMemo(() => concluidasNoAno(livros, ano).sort((a, b) => (a.lidoEm ?? "").localeCompare(b.lidoEm ?? "")), [livros, ano]);
-  return <QuadroMeta editorial={editorial} ano={ano} lidos={lidos} meta={meta} href={meta ? "/perfil?aba=jornada" : "/perfil/editar"} rotulo={meta ? `Meta de ${ano}: ${lidos.length} de ${meta} livros. Abrir jornada` : `Definir meta de leitura de ${ano}`} />;
+  return <QuadroMeta editorial={editorial} vitrine={vitrine} ano={ano} lidos={lidos} meta={meta} href={meta ? "/perfil?aba=jornada" : "/perfil/editar"} rotulo={meta ? `Meta de ${ano}: ${lidos.length} de ${meta} livros. Abrir jornada` : `Definir meta de leitura de ${ano}`} />;
 }
 
 // ───────── desafios (manteiga, selos oficiais) ─────────
 
-function DesafiosSelos({ novo = false }: { novo?: boolean }) {
+function DesafiosSelos({ novo = false, vitrine = false }: { novo?: boolean; vitrine?: boolean }) {
   const eu = useMeuId();
   const livros = usePerfil((s) => s.livros);
   const consulta = useConsulta(meusDesafios, [eu]);
@@ -319,6 +319,26 @@ function DesafiosSelos({ novo = false }: { novo?: boolean }) {
   const fundo = "border border-linha border-t-2 border-t-citacao bg-creme-quente text-ameixa";
   if (consulta.carregando && !dados) return novo ? <p className={estilos.estado} role="status">Carregando desafios</p> : <div aria-busy className="h-[132px] animate-pulse rounded-md bg-creme-quente" />;
   if (novo && consulta.erro && !dados) return <p className={estilos.estado}>Não foi possível carregar os desafios. <button type="button" onClick={consulta.recarregar}>Tentar novamente</button></p>;
+
+  if (vitrine) {
+    const d = ativos[0];
+    const salvo = d ? dados?.participantes.find((p) => p.desafio_id === d.id && p.usuario_id === eu)?.progresso ?? 0 : 0;
+    const progresso = d ? progressoDe(d, livros, salvo) : 0;
+    return (
+      <Link href={d ? (ativos.length > 1 ? "/perfil?aba=jornada#desafios" : `/desafios/${d.id}`) : "/desafios"} className={estilos.desafioVitrine}>
+        <span className={estilos.desafioCabecalho}><span>Desafios{ativos.length > 1 ? ` · ${ativos.length} ativos` : ""}</span><span aria-hidden>↗</span></span>
+        <span className={estilos.desafioComposicao}>
+          <span className={estilos.desafioTexto}>
+            <span>{d ? d.titulo : "Encontrar um desafio"}</span>
+            <small>{d ? `${progresso.toLocaleString("pt-BR")} de ${d.meta.toLocaleString("pt-BR")} ${unidade[d.tipo][d.meta === 1 ? 0 : 1]}` : "Explore os desafios de leitura"}</small>
+          </span>
+          <span aria-hidden className={estilos.desafioCartas}>
+            {d ? ativos.slice(0, 2).map((x, i) => <Selo key={x.id} tipo={x.tipo} numero={x.tipo === "livros" ? x.meta : undefined} cor={modelos.find((m) => m.id === x.modelo)?.cor} tamanho={64} girar={i ? 9 : -8} />) : modelos.slice(0, 2).map((m, i) => <Selo key={m.id} tipo={m.tipo} numero={m.tipo === "livros" ? m.meta : undefined} cor={m.cor} tamanho={64} girar={i ? 9 : -8} />)}
+          </span>
+        </span>
+      </Link>
+    );
+  }
 
   if (!ativos.length)
     return (
@@ -522,8 +542,8 @@ export function InicioColecao({ direcao = "atual" }: { direcao?: DirecaoInicio }
             <LeituraAtual novo />
           </div>
           <div className={estilos.vivoSecundario}>
-            <section className={estilos.vivoMeta}><MetaLombadas editorial /></section>
-            <section className={estilos.vivoDesafios}><ComConta><DesafiosSelos novo /></ComConta></section>
+            <section className={estilos.vivoMeta}><MetaLombadas vitrine /></section>
+            <section className={estilos.vivoDesafios}><ComConta><DesafiosSelos novo vitrine /></ComConta></section>
           </div>
           <section className={estilos.vivoAtalhos} aria-label="Explorar livros">
             <Link href="/descobrir"><Icone d={ICONES.bussola} /><span>Descobrir livros</span><span aria-hidden>↗</span></Link>
