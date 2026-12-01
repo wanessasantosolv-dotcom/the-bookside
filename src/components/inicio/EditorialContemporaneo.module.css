@@ -415,3 +415,42 @@
  .cascaVivo .atalhosDiarios strong { font-size:12px; }
  .cascaVivo .feedLivro > span:nth-child(2) { font-size:15px; }
 }
+
+/* Web: colunas autônomas, sem espaços impostos pela altura do vizinho. */
+.diarioPrincipal,.diarioLateral,.atalhosGrupo { display:contents; }
+.diarioTitulo { display:none; }
+.inicioDiario .vivoHero { order:1; }
+.inicioDiario .atalhosDiarios { order:2; }
+.inicioDiario .clubesDiarios { order:3; }
+.inicioDiario .feedDiario { order:4; }
+@media(min-width:900px) {
+ .cascaVivo .experimento { width:min(100%,1060px); margin-inline:auto; padding:26px clamp(24px,3vw,40px) 40px; }
+ .cascaVivo .topo { gap:16px; }
+ .cascaVivo .topo > a { width:clamp(220px,25vw,310px); height:42px; }
+ .inicioDiario { grid-template-columns:minmax(0,1.75fr) minmax(0,1fr); grid-template-areas:none; align-items:start; column-gap:24px; margin-top:24px; }
+ .diarioPrincipal,.diarioLateral { display:flex; flex-direction:column; gap:22px; min-width:0; }
+ .diarioPrincipal { grid-column:1; grid-row:1; }
+ .diarioLateral { grid-column:2; grid-row:1; }
+ .atalhosGrupo { display:grid; gap:12px; min-width:0; }
+ .diarioTitulo { display:flex; align-items:center; min-height:26px; font:600 14px/1.3 var(--font-texto); color:var(--color-ameixa); }
+ .inicioDiario .atalhosDiarios,.inicioDiario .clubesDiarios,.inicioDiario .feedDiario,.inicioDiario .vivoHero { grid-area:auto; order:initial; align-self:stretch; }
+ .cascaVivo .vivoHero .cartaoLeitura { grid-template-columns:minmax(0,1fr) 96px; gap:18px; padding:18px; align-items:center; border-radius:10px; }
+ .cascaVivo .vivoHero .cartaoLeitura > a { max-width:96px; align-self:center; }
+ .cascaVivo .vivoHero .cartaoLeitura > div > a { font-family:var(--font-texto); font-size:20px; font-weight:600; line-height:1.3; letter-spacing:-.025em; }
+ .cascaVivo .vivoHero .acoes > button { min-height:36px; font-size:12px; }
+ .cascaVivo .atalhosDiarios { flex-wrap:wrap; gap:8px; }
+ .cascaVivo .atalhosDiarios > a { flex:1 1 44%; min-width:0; padding:10px 12px; }
+ .cascaVivo .arteAtalho { height:52px; }
+ .cascaVivo .atalhosDiarios strong { font-size:13px; }
+ .cascaVivo .feedDiario { border-top:0; padding-top:0; }
+ .cascaVivo .feedDiario .feedPublicacao { padding-block:12px; }
+ .cascaVivo .feedDiario .feedLivro > span:first-child { width:40px; }
+ .cascaVivo .feedDiario .feedLivro { gap:10px; }
+ .cascaVivo .feedDiario .feedLivro > span:nth-child(2) { font-size:14px; }
+ .cascaVivo .clubesDiarios ul { margin:0; padding:0; display:grid; gap:8px; overflow:visible; }
+ .cascaVivo .clubesDiarios li { width:100%; max-width:none; }
+}
+@media(min-width:900px) and (max-width:1100px) {
+ .inicioDiario { column-gap:16px; grid-template-columns:minmax(0,1.5fr) minmax(0,1fr); }
+ .cascaVivo .vivoHero .cartaoLeitura { grid-template-columns:minmax(0,1fr) 80px; gap:12px; padding:14px; }
+}
