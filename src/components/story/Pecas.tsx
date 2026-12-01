@@ -78,6 +78,12 @@ export const MODELOS_LEITURA: typeof MODELOS = [
   { id: "memorias", nome: "Editorial", descricao: "Página de revista", paletas: paletasLeitura },
 ];
 
+export const MODELOS_FINALIZADA: typeof MODELOS = [
+  { id: "editorial", nome: "Minimalista", descricao: "Capa e avaliação", paletas: paletasLeitura },
+  { id: "exlibris", nome: "Fotográfico", descricao: "Sua foto e resenha", paletas: [paletasLeitura[1], paletasLeitura[0]] },
+  { id: "memorias", nome: "Resenha editorial", descricao: "Capa, avaliação e resenha", paletas: paletasLeitura },
+];
+
 /** o conteúdo de uma peça, igual para todos os modelos */
 export type Conteudo = {
   /** frase editorial do evento (ex.: "mais uma última página.") */
@@ -408,7 +414,54 @@ const LeituraAtual = forwardRef<HTMLDivElement, Props & { modelo: Modelo }>(func
   </Base>;
 });
 
+/* Leituras concluídas: três composições, com a avaliação e a resenha reais. */
+const LeituraFinalizada = forwardRef<HTMLDivElement, Props & { modelo: Modelo }>(function LeituraFinalizada({ c, formato, paleta: p, modelo }, ref) {
+  const story = formato === "story", quadrado = formato === "quadrado";
+  const foto = modelo === "exlibris";
+  const editorial = modelo === "memorias";
+  const q = foto && c.foto ? { ...p, texto: "#FFF3E5", suave: "#F3DDD5", destaque: "#FFF3E5", bloco: "#FFFFFF55" } : p;
+  const titulo = c.livro?.titulo ?? "";
+  const marca = <Assinatura cor={q.texto} claro={!!(foto && c.foto) || ehEscura(p.fundo)} />;
+  const nota = typeof c.nota === "number" && c.nota > 0 ? Math.min(5, c.nota) : undefined;
+  const avaliacao = nota !== undefined ? <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 7, color: q.destaque }}>
+    <div aria-label={`${nota} de 5 estrelas`} style={{ display: "flex", gap: 3, fontSize: story ? 20 : 15, lineHeight: 1 }}>
+      {Array.from({ length: 5 }, (_, i) => <span key={i} style={{ position: "relative", display: "inline-block" }}>☆<span style={{ position: "absolute", left: 0, top: 0, width: `${Math.max(0, Math.min(1, nota - i)) * 100}%`, overflow: "hidden" }}>★</span></span>)}
+    </div><span style={{ fontSize: 10, fontWeight: 600 }}>{nota.toLocaleString("pt-BR")}/5</span>
+  </div> : null;
+  const resenha = c.trecho ? <div style={{ borderTop: `1px solid ${q.bloco}`, paddingTop: 8, width: "100%", textAlign: editorial ? "left" : "center" }}>
+    <p style={{ fontSize: 8, textTransform: "uppercase", letterSpacing: ".15em", color: q.suave, marginBottom: 4 }}>{c.trecho.tipo === "resenha" ? "Minha resenha" : "Trecho favorito"}</p>
+    <p style={{ fontFamily: serif, fontSize: story ? 13 : 11, lineHeight: 1.4, color: q.texto, ...clamp(story ? 5 : quadrado ? 2 : 3) }}>{c.trecho.texto}</p>
+  </div> : null;
+  const nome = <div style={{ display: "flex", flexDirection: "column", gap: 5, minWidth: 0 }}>
+    {c.mostrarTitulo && titulo ? <p style={{ fontFamily: serif, fontSize: tamTitulo(titulo, story ? 27 : 20), lineHeight: 1.12, color: q.texto, ...clamp(3) }}>{titulo}</p> : null}
+    {c.mostrarAutor && c.livro ? <p style={{ fontSize: 9, textTransform: "uppercase", letterSpacing: ".13em", color: q.suave, ...clamp(2) }}>{c.livro.autor}</p> : null}
+  </div>;
+  return <Base ref={ref} formato={formato} fundo={p.fundo} estilo={{ paddingTop: story ? 45 : 20, paddingBottom: story ? 43 : 18, textAlign: "center" }}>
+    {foto && c.foto ? <><img src={c.foto} alt="" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} /><div style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg,rgba(0,0,0,.5),rgba(0,0,0,.12) 32%,rgba(0,0,0,.78) 85%)" }} /></> : null}
+    <div style={{ position: "relative", flex: 1, minHeight: 0, display: "flex", flexDirection: "column", gap: story ? 12 : 7 }}>
+      {foto ? <div style={{ display: "flex", justifyContent: "center" }}>{marca}</div> : null}
+      <p style={{ fontFamily: editorial ? sans : serif, fontStyle: editorial ? "normal" : "italic", fontSize: editorial ? 10 : story ? 26 : 20, letterSpacing: editorial ? ".2em" : 0, textTransform: editorial ? "uppercase" : "none", color: q.texto, ...clamp(2) }}>{c.chamada}</p>
+      {!foto ? <span style={{ width: 28, height: 1, background: q.destaque, alignSelf: "center" }} /> : null}
+      <div style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: story ? "column" : "row", justifyContent: "center", alignItems: "center", gap: story ? 12 : 10 }}>
+        {c.mostrarCapa && c.livro && (!foto || !c.foto) ? <div style={{ position: "relative", padding: editorial ? "10px 14px 0" : 0, flexShrink: 0 }}>
+          {editorial ? <div style={{ position: "absolute", inset: "0 0 18px", background: q.bloco, borderRadius: "100px 100px 0 0" }} /> : null}
+          <div style={{ position: "relative" }}><Capa l={c.livro} largura={story ? (c.trecho ? 132 : 162) : quadrado ? 76 : 100} sombra={!ehEscura(p.fundo)} /></div>
+        </div> : null}
+        {!(foto && c.foto) ? <div style={{ minWidth: 0, display: "flex", flexDirection: "column", gap: 8, alignItems: "center" }}>{nome}{avaliacao}</div> : null}
+      </div>
+      {foto && c.foto ? <>{nome}{avaliacao}</> : null}
+      {resenha}
+      <Dados c={{ ...c, nota: undefined }} cor={q.texto} suave={q.suave} fio={q.bloco} centro />
+      <div style={{ display: "flex", justifyContent: c.leitor ? "space-between" : "center", alignItems: "center", marginTop: 4 }}>
+        {c.leitor ? <span style={{ fontSize: 8, color: q.suave }}>@{c.leitor}</span> : null}
+        {!foto ? marca : null}
+      </div>
+    </div>
+  </Base>;
+});
+
 export const Peca = forwardRef<HTMLDivElement, Props & { modelo: Modelo }>(function Peca({ modelo, ...props }, ref) {
+  if (props.c.tipo === "terminei") return <LeituraFinalizada ref={ref} modelo={modelo} {...props} />;
   if (props.c.tipo === "lendo") return <LeituraAtual ref={ref} modelo={modelo} {...props} />;
   if (modelo === "exlibris") return <ExLibris ref={ref} {...props} />;
   if (modelo === "contracapa") return <Contracapa ref={ref} {...props} />;
@@ -418,7 +471,7 @@ export const Peca = forwardRef<HTMLDivElement, Props & { modelo: Modelo }>(funct
 
 /** frases editoriais por evento (a pessoa pode trocar por uma direta ou escrever a sua) */
 export const CHAMADAS: Record<"terminei" | "lendo" | "mes", string[]> = {
-  terminei: ["Terminei de ler", "Última página", "Leitura concluída"],
+  terminei: ["Leitura finalizada", "Terminei de ler", "Leitura concluída"],
   lendo: ["Leitura atual", "Lendo agora", "Minha leitura atual"],
   mes: ["Meu mês de leitura", "O mês em livros", "Leituras do mês"],
 };
