@@ -578,9 +578,15 @@ export function ParaVoce() {
 
 // ───────── the bookside journal (temporário) ─────────
 
-function JournalCartao({ chave }: { chave: string }) {
+function JournalCartao({ chave, vitrine = false }: { chave: string; vitrine?: boolean }) {
   const { edicao, textos, estado } = useEdicao(chave);
   const paleta = paletaDoMes(edicao.mes);
+  if (vitrine) return (
+    <Link href={`/journal/${chave}`} className="group flex items-center gap-5 overflow-hidden rounded-xl bg-[#35466c] p-5 text-[#f6f0e5]">
+      <span className="w-[86px] flex-none -rotate-3 shadow-lg transition-transform group-hover:rotate-0 sm:w-[106px]"><CapaJournal ed={edicao} textos={textos} paleta={paleta} tamanho="mini" previa={estado === "previa"} /></span>
+      <span className="min-w-0 flex-1"><span className="block text-xs text-[#d9df8b]">{edicao.nome} {edicao.ano}{estado === "previa" ? " · prévia" : ""}</span><span className="mt-2 block font-display text-2xl leading-tight">Seu mês em revista</span><span className="mt-3 inline-block rounded-full bg-[#f6f0e5] px-3 py-2 text-xs font-semibold text-[#35466c]">Abrir edição ↗</span></span>
+    </Link>
+  );
   return (
     // card neutro: a cor do mês fica só na capinha da edição
     <Link href={`/journal/${chave}`} className="group flex items-center gap-4 rounded-[10px] border border-linha bg-creme-quente px-4 py-4 text-ameixa hover:border-rosa-antigo">
@@ -599,11 +605,11 @@ function JournalCartao({ chave }: { chave: string }) {
   );
 }
 
-export function JournalTemporario() {
+export function JournalTemporario({ vitrine = false }: { vitrine?: boolean } = {}) {
   // só do penúltimo dia do mês até o dia 5 do seguinte
   const chave = edicaoEmDestaque();
   if (!chave) return null;
-  return <JournalCartao chave={chave} />;
+  return <JournalCartao chave={chave} vitrine={vitrine} />;
 }
 
 /** os atalhos que antes eram banners: discretos, no fim */
