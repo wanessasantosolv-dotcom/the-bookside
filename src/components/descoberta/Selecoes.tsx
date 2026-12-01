@@ -2,12 +2,13 @@
 
 /* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CapaLivro } from "@/components/CapaLivro";
 import { AdicionarALista } from "@/components/descoberta/AdicionarALista";
-import { chaveTitulo, lembrarLivros, useCapaDoLivro } from "@/lib/catalogo";
+import { chaveTitulo, lembrarLivros } from "@/lib/catalogo";
 import { corDoLivro } from "@/lib/cores";
-import { CURADORIAS } from "@/lib/curadorias";
+import { Fileira } from "@/components/descobrir/Secoes";
+import { CURADORIAS, type Curadoria } from "@/lib/curadorias";
 import { buscarDescoberta, type Resultado } from "@/lib/descoberta";
 import { usePerfil } from "@/lib/perfil-store";
 
@@ -113,38 +114,63 @@ export function SelecaoDoMomento({ explorar }: { explorar: (q: string) => void }
   );
 }
 
-const coresSelecoes = ["bg-citacao-suave", "bg-diario-suave", "bg-descoberta-suave", "bg-creme-quente"];
-
-function CapaDaSelecao({ titulo, autor }: { titulo: string; autor: string }) {
-  const [quebrada, setQuebrada] = useState<string>();
-  const capa = useCapaDoLivro({ id: `curadoria:${titulo}:${autor}`, titulo, autor }, quebrada);
-  return capa ? <img src={capa} alt="" loading="lazy" onError={() => setQuebrada(capa)} className="aspect-[2/3] w-[34px] rounded-sm object-contain shadow-md" /> : null;
+function EstanteTematica({ c, explorar }: { c: Curadoria; explorar: (q: string) => void }) {
+  const secao = useRef<HTMLElement>(null);
+  const [visivel, setVisivel] = useState(false);
+  const [itens, setItens] = useState<Resultado[] | null>(null);
+  useEffect(() => {
+    const el = secao.current;
+    if (!el || visivel) return;
+    const observer = new IntersectionObserver((entradas) => {
+      if (entradas.some((entrada) => entrada.isIntersecting)) setVisivel(true);
+    }, { rootMargin: "180px" });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [visivel]);
+  useEffect(() => {
+    if (!visivel) return;
+    const ctrl = new AbortController();
+    const lidos = usePerfil.getState().livros.filter((l) => l.status === "lido").map((l) => l.titulo);
+    buscarDescoberta({ consulta: `${c.consulta} (critérios: ${c.criterios.join(", ")})`, excluir: lidos, sementes: c.sementes }, ctrl.signal)
+      .then((r) => {
+        if (ctrl.signal.aborted) return;
+        const vistos = new Set<string>();
+        const livros = r.resultados.filter(({ livro }) => {
+          const chave = chaveTitulo(livro.titulo);
+          if (!livro.capa || vistos.has(chave)) return false;
+          vistos.add(chave);
+          return true;
+        }).slice(0, 10);
+        lembrarLivros(livros.map((x) => x.livro));
+        setItens(livros);
+      })
+      .catch(() => { if (!ctrl.signal.aborted) setItens([]); });
+    return () => ctrl.abort();
+  }, [c, visivel]);
+  return (
+    <section ref={secao} aria-labelledby={`tema-${c.id}`} className="min-w-0 border-t border-linha pt-3">
+      <div className="mb-2 flex items-center justify-between gap-3">
+        <h3 id={`tema-${c.id}`} className="font-revista text-lg text-ameixa">{c.nome}</h3>
+        <button type="button" onClick={() => explorar(c.consulta)} className="min-h-10 shrink-0 text-xs font-semibold text-bordo hover:underline">Ver mais</button>
+      </div>
+      {itens === null ? <div role="status" aria-label="Carregando livros" className="flex gap-3.5 overflow-hidden">
+        {[0, 1, 2, 3, 4, 5].map((n) => <span key={n} className="aspect-[2/3] w-[92px] flex-none animate-pulse rounded-sm bg-linha sm:w-[108px] lg:w-[118px]" />)}
+      </div> : itens.length ? <Fileira itens={itens.map((x) => x.livro)} /> : <p className="text-sm text-cinza">Veja os livros desta seleção pela busca.</p>}
+    </section>
+  );
 }
 
 export function SelecoesEditoriais({ explorar }: { explorar: (q: string) => void }) {
-  const momento = daSemana().id;
+  const [momento] = useState(() => daSemana().id);
   const [todas, setTodas] = useState(false);
   const lista = CURADORIAS.filter((c) => c.id !== momento);
   return (
     <section aria-labelledby="d-selecoes" className="min-w-0">
-      <div className="flex items-center justify-between gap-3">
-        <h2 id="d-selecoes" className="text-[15px] font-semibold text-ameixa">Explorar por tema</h2>
-        <button type="button" aria-expanded={todas} aria-controls="lista-selecoes" onClick={() => setTodas(!todas)} className="min-h-11 text-sm font-semibold text-tinta-suave hover:text-bordo">
-          {todas ? "Ver menos" : "Ver todas"}
-        </button>
+      <h2 id="d-selecoes" className="mb-3 text-[16px] font-semibold text-ameixa">Explorar por tema</h2>
+      <div id="lista-selecoes" className="space-y-5">
+        {(todas ? lista : lista.slice(0, 4)).map((c) => <EstanteTematica key={c.id} c={c} explorar={explorar} />)}
       </div>
-      <ul id="lista-selecoes" className={todas ? "grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-2" : "flex snap-x gap-2 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:grid lg:grid-cols-2"}>
-        {(todas ? lista : lista.slice(0, 6)).map((c, i) => (
-          <li key={c.id} className={todas ? "min-w-0" : "w-[136px] shrink-0 snap-start sm:w-[150px] lg:w-auto lg:min-w-0"}>
-            <button type="button" onClick={() => explorar(c.consulta)} className={`flex h-full min-h-[108px] w-full flex-col items-start justify-end gap-1.5 rounded-md p-2.5 text-left text-ameixa hover:underline ${coresSelecoes[i % coresSelecoes.length]}`}>
-              <span aria-hidden="true" className="flex min-h-[55px] items-end -space-x-2 [&>img:nth-child(1)]:-rotate-12 [&>img:nth-child(3)]:rotate-12">
-                {c.sementes.slice(0, 3).map((livro) => <CapaDaSelecao key={livro.titulo} {...livro} />)}
-              </span>
-              <span className="break-words text-[12px] font-semibold leading-tight">{c.nome}</span>
-            </button>
-          </li>
-        ))}
-      </ul>
+      <button type="button" aria-expanded={todas} aria-controls="lista-selecoes" onClick={() => setTodas(!todas)} className="mt-4 min-h-11 rounded-full border border-linha px-5 text-sm font-semibold text-bordo hover:bg-creme-quente">{todas ? "Ver menos temas" : "Ver mais temas"}</button>
     </section>
   );
 }
