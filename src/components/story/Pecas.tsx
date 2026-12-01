@@ -501,33 +501,34 @@ const RetrospectivaMensal = forwardRef<HTMLDivElement, Props & { modelo: Modelo 
   const colunas=Math.min(quadrado?2:3,Math.max(1,itens.length)),linhas=Math.max(1,Math.ceil(itens.length/colunas));
   const alto=FORMATOS.find(f=>f.id===formato)!.alto;
   const pad=story?34:18;
-  const headerH=story?76:57,footerH=24;
-  const dados=c.dados, statsH=dados.length?Math.ceil(dados.length/3)*(story?42:34)+12:0;
+  const headerH=story?76:60,footerH=24;
+  const dados=c.dados, colsStats=Math.min(story?3:4,Math.max(1,dados.length)), statsH=dados.length?Math.ceil(dados.length/colsStats)*(story?43:36)+10:0;
   const meioH=alto-pad*2-headerH-footerH-statsH-16;
   const alturaTexto=(c.mostrarNotasMes!==false?16:0)+(c.mostrarTitulo?25:0)+(c.mostrarAutor?13:0)+5;
   const largura=Math.max(18,Math.min((308-(colunas-1)*12)/colunas-6,((meioH-(linhas-1)*8)/linhas-alturaTexto)/1.5,story?132:95));
   const primeiro=c.mes?(new Date(c.mes.ano,c.mes.numero-1,1).getDay()+6)%7:0;
   const dias=c.mes?new Date(c.mes.ano,c.mes.numero,0).getDate():0;
   const semanas=Math.max(1,Math.ceil((primeiro+dias)/7));
-  const alturaDia=Math.max(16,Math.floor((meioH-37)/semanas));
+  const alturaDia=Math.max(12,Math.floor((meioH-31)/semanas));
+  const compactoDia=alturaDia<35;
   const escuro=ehEscura(p.fundo);
   const cores={inicio:escuro?"#F4D8E7":"#A65479",leitura:escuro?"#DDD99D":"#8C842D",fim:escuro?"#B9D4C3":"#457A62"};
   const f=c.favoritoMes;
   return <Base ref={ref} formato={formato} fundo={p.fundo} estilo={{paddingTop:pad,paddingBottom:pad,boxSizing:"border-box",display:"grid",gridTemplateRows:`${headerH}px minmax(0,1fr) ${statsH}px ${footerH}px`,rowGap:4,textAlign:"center"}}>
-    <div style={{display:"flex",flexDirection:"column",justifyContent:"center",alignItems:"center",gap:4,overflow:"hidden"}}>
+    <div style={{display:"flex",flexDirection:"column",justifyContent:"center",alignItems:"center",gap:story?4:2,overflow:"hidden"}}>
       <p style={{...textoArte(p,10),fontWeight:600,letterSpacing:".06em"}}>{calendario?"Calendário de leitura":balanco?"Balanço literário":c.chamada}</p>
-      <p style={tituloArte(p,story?30:24)}>{c.mes?.nome??c.contexto}</p>
+      <p style={tituloArte(p,story?30:23)}>{c.mes?.nome??c.contexto}</p>
       <p style={textoArte(p,11)}>{c.mes?.ano}</p>
     </div>
-    {calendario?<div style={{minHeight:0,display:"flex",flexDirection:"column",justifyContent:"center",gap:7,overflow:"hidden"}}>
-      <div style={{display:"grid",gridTemplateColumns:"repeat(7,minmax(0,1fr))",gridTemplateRows:`13px repeat(${semanas},${alturaDia}px)`,alignItems:"stretch",flexShrink:0}}>
+    {calendario?<div style={{minHeight:0,display:"flex",flexDirection:"column",justifyContent:"center",gap:5,overflow:"hidden"}}>
+      <div style={{display:"grid",gridTemplateColumns:"repeat(7,minmax(0,1fr))",gridTemplateRows:`12px repeat(${semanas},${alturaDia}px)`,alignItems:"stretch",flexShrink:0}}>
         {["seg","ter","qua","qui","sex","sáb","dom"].map(d=><span key={d} style={{...textoArte(p,9),fontWeight:600}}>{d}</span>)}
         {Array.from({length:semanas*7},(_,i)=>{
           const dia=i-primeiro+1, eventos=c.calendario?.[dia]??[],tipos=[...new Set(eventos.map(e=>e.tipo))],capas=[...new Map(eventos.map(e=>[e.livro.id,e.livro])).values()];
-          return <div key={i} style={{borderTop:`1px solid ${p.bloco}`,minWidth:0,minHeight:0,overflow:"hidden",display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"flex-start",gap:2,paddingTop:3,boxSizing:"border-box"}}>
-            {dia>=1&&dia<=dias?<><span style={{...textoArte(p,9),color:p.texto,lineHeight:1}}>{dia}</span>
-              {c.mostrarCapa&&capas.length>0&&alturaDia>=35?<Capa l={capas[0]} largura={Math.min(24,Math.floor((alturaDia-21)/1.5))} sombra={false}/>:null}
-              {tipos.length>0?<div style={{display:"flex",alignItems:"center",gap:2,flexShrink:0}}>{tipos.map(t=><span key={t} style={{width:4,height:4,borderRadius:4,background:cores[t]}}/>)}{capas.length>1?<span style={textoArte(p,7)}>+{capas.length-1}</span>:null}</div>:null}
+          return <div key={i} style={{borderTop:`1px solid ${p.bloco}`,minWidth:0,minHeight:0,overflow:"hidden",display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"flex-start",gap:compactoDia?1:2,paddingTop:compactoDia?1:3,position:"relative",boxSizing:"border-box"}}>
+            {dia>=1&&dia<=dias?<><span style={{...textoArte(p,compactoDia?8:9),color:p.texto,lineHeight:1,...(compactoDia?{position:"absolute",left:3,top:2}: {})}}>{dia}</span>
+              {c.mostrarCapa&&capas.length>0&&alturaDia>=18?<div style={compactoDia?{position:"absolute",right:3,top:2}:undefined}><Capa l={capas[0]} largura={Math.min(24,Math.floor((alturaDia-(compactoDia?5:21))/1.5))} sombra={false}/></div>:null}
+              {tipos.length>0?<div style={{display:"flex",alignItems:"center",gap:2,flexShrink:0,...(compactoDia?{position:"absolute",left:3,bottom:2}:{})}}>{tipos.map(t=><span key={t} style={{width:4,height:4,borderRadius:4,background:cores[t]}}/>)}{capas.length>1?<span style={textoArte(p,7)}>+{capas.length-1}</span>:null}</div>:null}
             </>:null}
           </div>;
         })}
@@ -554,7 +555,7 @@ const RetrospectivaMensal = forwardRef<HTMLDivElement, Props & { modelo: Modelo 
         </div>)}
       </div>)}
     </div>}
-    <div style={{minHeight:0,overflow:"hidden",paddingTop:dados.length?7:0,borderTop:dados.length?`1px solid ${p.bloco}`:undefined,textAlign:"center"}}><EstatisticasArte dados={dados} p={p} compacto={!story}/></div>
+    <div style={{minHeight:0,overflow:"hidden",paddingTop:dados.length?7:0,borderTop:dados.length?`1px solid ${p.bloco}`:undefined,textAlign:"center"}}><div style={{display:"grid",gridTemplateColumns:`repeat(${colsStats},minmax(0,1fr))`,gap:story?"6px 10px":"4px 5px"}}>{dados.map(d=><div key={d.rotulo} style={{minWidth:0}}><p style={{...tituloArte(p,d.valor.length>12?10:story?20:14),...clamp(1)}}>{d.valor}</p><p style={{...textoArte(p,story?9:8),...clamp(2)}}>{d.rotulo}</p></div>)}</div></div>
     <RodapeArte c={c} p={p} central={!c.leitor&&paginas===1} pagina={paginas>1?`${pagina+1}/${paginas}`:undefined}/>
   </Base>;
 });
