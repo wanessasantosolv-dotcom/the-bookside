@@ -454,3 +454,25 @@
  .inicioDiario { column-gap:16px; grid-template-columns:minmax(0,1.5fr) minmax(0,1fr); }
  .cascaVivo .vivoHero .cartaoLeitura { grid-template-columns:minmax(0,1fr) 80px; gap:12px; padding:14px; }
 }
+
+/* Leitura horizontal: capa à esquerda, ações leves, sem caixa pesada. */
+.cascaVivo .vivoHero .cartaoLeitura { position:relative; grid-template-columns: minmax(64px,88px) minmax(0,1fr); gap:16px; padding:10px 0 16px; border:0; border-radius:0; background:transparent; align-items:center; }
+.cascaVivo .vivoHero .cartaoLeitura > a { grid-column:1; grid-row:1; width:100%; max-width:88px; justify-self:start; align-self:center; }
+.cascaVivo .vivoHero .cartaoLeitura > div { grid-column:2; grid-row:1; position:relative; padding-right:0; }
+.cascaVivo .vivoHero .cartaoLeitura > div > a { font:550 17px/1.35 var(--font-texto); letter-spacing:-.02em; padding-right:26px; }
+.cascaVivo .vivoHero .cartaoLeitura > div > p { font-size:12px; }
+.cascaVivo .vivoHero .cartaoLeitura > div > p:first-child { display:none; }
+.editarLeitura { position:absolute; right:0; top:0; display:grid; place-items:center; width:28px; height:28px; color:var(--color-cinza); border-radius:6px; }
+.editarLeitura:hover { color:var(--color-bordo); background:var(--color-papel); }
+.cascaVivo .vivoHero .acoes { display:flex; gap:12px; align-items:center; }
+.cascaVivo .vivoHero .acoes > button:first-child,.cascaVivo .vivoHero .acoes > button:nth-child(2) { background:transparent; border:0; padding:0; min-height:36px; height:auto; border-radius:0; font-size:12px; font-weight:600; color:var(--color-bordo); }
+.cascaVivo .vivoHero .acoes > button:nth-child(2) { color:var(--color-cinza); margin-left:auto; }
+.cascaVivo .vivoHero .cartaoLeitura > div [role="progressbar"] { height:3px; margin-bottom:2px; }
+.cascaVivo .vivoHero .cartaoLeitura > a > span { box-shadow:2px 4px 8px #20251c20; }
+.feedRede { display:grid; gap:12px; min-width:0; }
+.feedRede article { border-radius:10px; }
+.feedRede article h3 { font-family:var(--font-texto); font-weight:550; font-size:15px; font-style:normal; }
+@media(max-width:420px) {
+ .cascaVivo .vivoHero .cartaoLeitura { grid-template-columns:72px minmax(0,1fr); gap:12px; }
+ .cascaVivo .vivoHero .cartaoLeitura > div > a { font-size:15px; }
+}
