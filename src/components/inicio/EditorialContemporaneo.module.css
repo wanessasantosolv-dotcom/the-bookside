@@ -270,3 +270,25 @@
 .desafioCartas > * + * { margin-left:-16px; }
 @media(hover:hover) { .cascaVivo .vivoMeta > a:hover,.cascaVivo .vivoDesafios .desafioVitrine:hover { transform:translateY(-2px); } }
 @media(prefers-reduced-motion:reduce) { .cascaVivo .vivoMeta > a,.cascaVivo .vivoDesafios .desafioVitrine { transition:none; } }
+
+/* Composição desktop: leitura e progresso compartilham a mesma linha de início. */
+.cascaVivo .vivoHero .cartaoLeitura > a::before { content:none; }
+.vivoPrincipal { display:grid; gap:12px; min-width:0; align-content:start; }
+.vivoLinkLocal { display:flex; align-items:center; gap:10px; min-height:44px; padding:0 4px; font-size:13px; color:var(--color-bordo); }
+.vivoLinkLocal > span:last-child { margin-left:auto; }
+.cascaVivo .vivoSecundario > .vivoRotulo { margin:0; min-height:26px; }
+.cascaVivo .vivoDesafios > .estado { min-height:0; background:var(--inicio-papel); border:1px solid var(--color-linha); border-radius:14px; padding:12px 16px; }
+@media(min-width:1024px) {
+ .cascaVivo .experimento { width:min(100%,1160px); padding-block:22px 36px; padding-inline:clamp(24px,3vw,42px); }
+ .cascaVivo .topo h1 { font-size:32px; }
+ .cascaVivo .abasVivo { margin:16px 0 20px; }
+ .cascaVivo .vivoPainel { grid-template-columns:minmax(0,1.4fr) minmax(0,1fr); gap:22px; }
+ .cascaVivo .vivoHero { padding:0; }
+ .cascaVivo .vivoHero::before { content:none; }
+ .cascaVivo .vivoHero .cartaoLeitura,.cascaVivo .vivoHero .leituraVazia { background:var(--inicio-papel); border:1px solid var(--color-linha); border-radius:14px; padding:20px; gap:20px; }
+ .cascaVivo .vivoHero .cartaoLeitura > a { width:clamp(88px,10vw,116px); }
+ .cascaVivo .vivoHero .cartaoLeitura > div > a { font-size:clamp(22px,2.3vw,29px); }
+ .cascaVivo .vivoHero .vivoRotulo { min-height:26px; margin:0 0 12px; }
+ .cascaVivo .vivoSecundario { gap:12px; }
+ .cascaVivo .vivoLinkLocal { border-bottom:1px solid var(--color-linha); }
+}
