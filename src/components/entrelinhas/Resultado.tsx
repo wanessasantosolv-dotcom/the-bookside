@@ -82,7 +82,7 @@ export function ResultadoCarta({ carta, afinidade, execucaoId, animar, refazer, 
     atualizar({ cartaLiteraria: { carta, em: new Date().toISOString() } });
     if (execucaoId) void marcarVisibilidade(execucaoId, true);
     setConfirmar(false);
-    setAviso("Sua carta está no seu perfil.");
+    setAviso(null);
   }
 
   async function compartilhar() {
@@ -98,22 +98,22 @@ export function ResultadoCarta({ carta, afinidade, execucaoId, animar, refazer, 
   }
 
   return (
-    <main className="min-h-dvh bg-creme text-ameixa">
-      <header className="flex items-center justify-between px-4 pt-[max(8px,env(safe-area-inset-top))] lg:px-10 lg:pt-6">
+    <main className="min-h-dvh overflow-x-clip bg-creme text-ameixa">
+      <header className="sticky top-0 z-20 flex items-center justify-between gap-2 bg-creme px-4 pt-[max(12px,env(safe-area-inset-top))] lg:px-10 lg:pt-6">
         <Link href="/descobrir" className="-ml-2 flex min-h-11 items-center px-2 text-[13px] font-semibold text-bordo">
           Voltar ao The Bookside
         </Link>
         <span className="font-revista text-[15px] text-bordo italic">nas entrelinhas.</span>
       </header>
 
-      <div className="mx-auto w-full max-w-[980px] px-5 pt-2 pb-16 lg:px-10 lg:pt-6">
+      <div className="mx-auto w-full max-w-[980px] px-5 pt-2 pb-[max(32px,env(safe-area-inset-bottom))] lg:px-10 lg:pt-6">
         <div className="flex flex-col items-center lg:grid lg:grid-cols-[300px_minmax(0,1fr)] lg:items-start lg:gap-14">
           <div className="lg:sticky lg:top-8">
             <p className="mb-3 text-center text-[11px] font-semibold tracking-[.18em] text-cinza uppercase lg:text-left">{consulta ? "Carta literária" : "Sua carta literária"}</p>
-            <CartaRevelada carta={carta} largura={largo ? 280 : 210} animar={animar} />
+            <CartaRevelada carta={carta} largura={largo ? 280 : 180} animar={animar} />
           </div>
 
-          <section aria-live="polite" className={`mt-7 w-full max-w-[560px] text-center lg:mt-9 lg:text-left ${atraso}`}>
+          <section aria-live="polite" className={`mt-5 min-w-0 w-full max-w-[560px] text-center lg:mt-9 lg:text-left ${atraso}`}>
             <p className="text-[11px] font-semibold tracking-[.18em] text-bordo uppercase">Carta {c.numero}</p>
             <h1 className="mt-1 font-revista text-[32px] leading-tight text-ameixa lg:text-[40px]">{c.nome}</h1>
             <p className="mt-2 font-revista text-[18px] leading-snug text-bordo italic">{c.assinatura}</p>
@@ -140,7 +140,7 @@ export function ResultadoCarta({ carta, afinidade, execucaoId, animar, refazer, 
                 </Link>
               </div>
             ) : (
-            <div className="mt-7 flex flex-col gap-2 text-left">
+            <div className="mt-5 flex flex-col gap-2 text-left">
               {confirmar ? (
                 <div className="rounded-[8px] border border-linha bg-creme-quente p-4">
                   <p className="text-[14px] text-ameixa">
@@ -155,6 +155,8 @@ export function ResultadoCarta({ carta, afinidade, execucaoId, animar, refazer, 
                     </button>
                   </div>
                 </div>
+              ) : jaGuardada ? (
+                <Link href="/perfil" className="py-2 text-center text-[13px] text-oliva">✓ Carta no seu perfil · Ver perfil</Link>
               ) : (
                 <button
                   type="button"
@@ -165,7 +167,7 @@ export function ResultadoCarta({ carta, afinidade, execucaoId, animar, refazer, 
                   {jaGuardada ? "Guardada no seu perfil" : "Guardar no meu perfil"}
                 </button>
               )}
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
                 <label className="relative">
                   <span className="sr-only">Formato da imagem</span>
                   <select value={formato} onChange={(e) => setFormato(e.target.value as FormatoPeca)} className="h-12 appearance-none rounded-[6px] border border-bege bg-transparent pr-8 pl-3 text-[13px] text-ameixa">
@@ -175,7 +177,7 @@ export function ResultadoCarta({ carta, afinidade, execucaoId, animar, refazer, 
                   </select>
                   <span aria-hidden className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-[10px] text-cinza">▾</span>
                 </label>
-                <button type="button" onClick={compartilhar} disabled={gerando} className="h-12 flex-1 rounded-[6px] border border-bege text-[14px] font-semibold text-ameixa hover:border-bordo disabled:opacity-50">
+                <button type="button" onClick={compartilhar} disabled={gerando} className="min-h-11 min-w-[150px] flex-1 rounded-[6px] border border-bege px-2 text-[13px] font-semibold text-ameixa hover:border-bordo disabled:opacity-50">
                   {gerando ? "Preparando a carta…" : "Compartilhar minha carta"}
                 </button>
               </div>
