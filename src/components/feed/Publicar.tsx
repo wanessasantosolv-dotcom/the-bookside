@@ -12,49 +12,25 @@ type Tipo = "post" | "trecho";
 /** "publicar": um comentário ou um trecho sobre um livro, direto no feed. */
 export function Publicar({ onPublicado }: { onPublicado: () => void }) {
   const [aberto, setAberto] = useState(false);
+  const foto = usePerfil((s) => s.foto);
   return (
     <>
-      <button
-        type="button"
-        onClick={() => setAberto(true)}
-        className="flex w-full items-center gap-3 rounded-xl border border-linha bg-creme-quente px-4 py-3 text-left hover:border-bordo lg:rounded-[4px] lg:border-fio lg:bg-transparent lg:hover:bg-papel"
-      >
-        <span
-          aria-hidden
-          className="flex size-9 flex-none items-center justify-center rounded-full bg-bordo text-creme"
-        >
-          <svg
-            width="16"
-            height="16"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <path d="M12 20h9" />
-            <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
-          </svg>
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className="block font-accent text-[15px] italic text-cinza lg:font-revista">
-            o que você está achando da leitura?
+      <button type="button" onClick={() => setAberto(true)}
+        className="flex w-full items-center gap-2.5 rounded-xl border border-linha bg-creme-quente p-3 text-left transition-colors hover:border-bordo sm:gap-3">
+        {foto ? (
+          /* eslint-disable-next-line @next/next/no-img-element */
+          <img src={foto} alt="" className="size-8 flex-none rounded-full object-cover"/>
+        ) : (
+          <span aria-hidden className="grid size-8 flex-none place-items-center rounded-full bg-papel text-cinza">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>
           </span>
-        </span>
-        <span className="flex-none rounded-pill bg-bordo px-4 py-2 text-xs font-semibold text-creme">
-          publicar
+        )}
+        <span className="min-w-0 flex-1 font-texto text-[12px] font-normal leading-snug text-cinza sm:text-[13px]">Compartilhe sua leitura...</span>
+        <span className="flex min-h-8 flex-none items-center gap-1.5 rounded-md bg-bordo px-3 text-[11px] font-semibold text-creme sm:text-xs">
+          Publicar <svg aria-hidden width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M7 17 17 7M7 7h10v10"/></svg>
         </span>
       </button>
-      {aberto ? (
-        <Janela
-          onFechar={() => setAberto(false)}
-          onPublicado={() => {
-            setAberto(false);
-            onPublicado();
-          }}
-        />
-      ) : null}
+      {aberto ? <Janela onFechar={() => setAberto(false)} onPublicado={() => { setAberto(false); onPublicado(); }}/> : null}
     </>
   );
 }
