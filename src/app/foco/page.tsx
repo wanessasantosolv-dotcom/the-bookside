@@ -80,6 +80,41 @@ function useRuido(ligado: boolean) {
   }, [ligado]);
 }
 
+/** Os seis quadros são da ilustração original aprovada; nenhum desenho é recriado em SVG. */
+function MascoteFoco({ lendo, concluido, pausado }: { lendo: boolean; concluido: boolean; pausado: boolean }) {
+  const [quadro,setQuadro] = useState(0);
+  const [luz,setLuz] = useState(true);
+  const [toque,setToque] = useState(0);
+  useEffect(() => {
+    const reduzido = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let intervalo: ReturnType<typeof setInterval> | undefined;
+    const tempos: ReturnType<typeof setTimeout>[] = [];
+    const depois = (q: number, ms: number) => tempos.push(setTimeout(() => setQuadro(q), ms));
+    if (concluido) {
+      setQuadro(5);
+    } else if (lendo || (toque > 0 && !pausado)) {
+      if (reduzido) setQuadro(4);
+      else {
+        setQuadro(1); depois(2,400); depois(3,800); depois(4,1250);
+        if (lendo) intervalo = setInterval(() => { setQuadro(3); depois(4,650); }, 11000);
+      }
+    } else {
+      setQuadro(0);
+      if (toque > 0 && pausado && !reduzido) { setQuadro(1); depois(0,1000); }
+    }
+    return () => { tempos.forEach(clearTimeout); if (intervalo) clearInterval(intervalo); };
+  }, [lendo,concluido,pausado,toque]);
+  return (
+    <div className="relative mt-6 overflow-hidden rounded-xl border border-linha" style={{background:luz?"#faf5ee":"#2b2830"}}>
+      <button type="button" aria-label="Interagir com o mascote" onClick={()=>setToque(t=>t+1)} className="mx-auto block w-[min(100%,160px)] cursor-pointer rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-bordo">
+        <span role="img" aria-label="Mascote Bookside, gato bordô com livro verde" className="block aspect-square w-full" style={{backgroundImage:"url('/brand/foco-mascote-web.webp')",backgroundSize:"300% 200%",backgroundPosition:`${(quadro%3)*50}% ${Math.floor(quadro/3)*100}%`,backgroundRepeat:"no-repeat",filter:luz?"none":"brightness(.72) saturate(.9)",borderRadius:"12px"}}/>
+      </button>
+      <button type="button" aria-label={luz?"Apagar luz":"Acender luz"} aria-pressed={luz} onClick={()=>setLuz(v=>!v)} className="absolute right-3 top-3 rounded-full border px-3 py-1.5 text-xs font-medium" style={{color:luz?"#75132c":"#f4efe6",borderColor:luz?"#cfc8bd":"#736b76"}}>{luz?"☼ Luz":"☾ Luz"}</button>
+      <p className="pb-3 text-center text-xs" style={{color:luz?"#64665f":"#f4efe6"}}>{concluido?"Meta alcançada":lendo?"Lendo com você":pausado?"Pausa na leitura":"Toque no gato"}</p>
+    </div>
+  );
+}
+
 function Foco() {
   const router = useRouter();
   const params = useSearchParams();
@@ -247,20 +282,7 @@ function Foco() {
               </div>
             </div>
 
-            <div className="mt-6 rounded-xl bg-[#e5e8d4] px-5 pt-4">
-              <svg viewBox="0 0 340 170" className="mx-auto h-[150px] w-full" aria-hidden>
-                <path d="M55 140 74 52 126 78 165 10 190 84 253 49 242 140Z" fill="#a6afe2"/>
-                <path d="M254 10 263 28 285 22 276 42 297 54 274 59 271 81 257 65 236 75 242 54 222 43 244 36Z" fill="#eac54e"/>
-                <path d="M124 132C35 146 22 65 65 44C90 32 104 62 79 74C56 88 83 116 125 101" fill="#75132c"/>
-                <ellipse cx="145" cy="119" rx="70" ry="35" fill="#75132c"/>
-                <path d="M167 98Q145 74 154 52L151 23Q177 28 189 47Q204 43 217 49L240 25 241 63Q257 83 237 102Q203 123 167 98Z" fill="#75132c"/>
-                <path d="M168 78Q179 67 190 77M207 77Q218 66 230 76" fill="none" stroke="#f4f3ee" strokeWidth="3" strokeLinecap="round"/>
-                <path d="M193 83 201 83 197 88Z" fill="#f4f3ee"/>
-                <path d="M150 111Q179 97 199 119Q222 98 249 109L242 150Q218 143 199 157Q180 143 156 150Z" fill="#52664e" stroke="#f4f3ee" strokeWidth="2"/>
-                <path d="M199 119V157" stroke="#f4f3ee" strokeWidth="1.5"/>
-                <ellipse cx="155" cy="139" rx="12" ry="7" fill="#75132c"/><ellipse cx="243" cy="139" rx="12" ry="7" fill="#75132c"/>
-              </svg>
-            </div>
+            <MascoteFoco lendo={!!sessao?.desde} concluido={chegou} pausado={!!sessao && !sessao.desde} />
             {/* o relógio */}
             <div className="relative mx-auto mt-2 flex h-[110px] w-full items-center justify-center">
               <div className="text-center">
