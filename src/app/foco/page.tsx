@@ -185,8 +185,11 @@ function Foco() {
 
   function concluir() {
     if (!sessao || !livro) return;
-    const minutos = Math.max(1, Math.round(decorrido(sessao) / 60000));
+    const duracao = decorrido(sessao);
+    if (duracao < 60000) return;
+    const minutos = Math.floor(duracao / 60000);
     const p = Number(pagina);
+    if (pagina.trim() && (!Number.isInteger(p) || p < (livro.paginaAtual ?? 0) || (livro.paginas && p > livro.paginas))) return;
     const paginas =
       p && sessao.paginaInicial !== undefined
         ? Math.max(0, p - sessao.paginaInicial)
@@ -209,6 +212,14 @@ function Foco() {
     setPagina("");
     router.push(`/livro/${livro.id}`);
   }
+
+  function descartar() {
+    mudar(null);
+    setTerminando(false);
+    setPagina("");
+  }
+  const curta = !!sessao && decorrido(sessao) < 60000;
+  const paginaInvalida = !!pagina.trim() && (!Number.isInteger(Number(pagina)) || Number(pagina) < (livro?.paginaAtual ?? 0) || (!!livro?.paginas && Number(pagina) > livro.paginas));
 
   const sessoes = livros.flatMap(l => l.sessoes ?? []);
   const dias = new Set(sessoes.map(s => new Date(s.em).toLocaleDateString("pt-BR")));
@@ -380,44 +391,16 @@ function Foco() {
       {terminando && sessao ? (
         <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 sm:items-center">
           <div className="w-full max-w-[420px] animate-subir rounded-t-[20px] bg-creme px-6 pt-6 pb-[max(24px,env(safe-area-inset-bottom))] text-ameixa sm:rounded-[20px]">
-            <p className="text-[10px] font-semibold tracking-[.16em] text-bordo uppercase">
-              sessão de {Math.max(1, Math.round(decorrido(sessao) / 60000))} min
-              ✦
-            </p>
-            <h2 className="mt-1 font-display text-[26px] leading-[1.1] font-semibold italic text-bordo">
-              em que página você parou?
-            </h2>
-            <input
-              type="number"
-              inputMode="numeric"
-              min={0}
-              value={pagina}
-              onChange={(e) => setPagina(e.target.value)}
-              placeholder={
-                livro?.paginaAtual ? String(livro.paginaAtual) : "página"
-              }
-              autoFocus
-              className="mt-4 h-12 w-full rounded-[12px] border border-bege bg-creme-quente px-4 text-lg outline-none focus:border-bordo"
-            />
-            <div className="mt-5 flex gap-2.5">
-              <button
-                type="button"
-                onClick={concluir}
-                className="h-12 flex-1 rounded-pill bg-bordo text-sm font-semibold text-creme"
-              >
-                guardar sessão
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setTerminando(false);
-                  continuar();
-                }}
-                className="h-12 rounded-pill border border-bege px-5 text-sm font-semibold text-ameixa"
-              >
-                voltar a ler
-              </button>
-            </div>
+            <p className="text-xs font-medium text-cinza">Sessão de {relogio(decorrido(sessao))}</p>
+            <h2 className="mt-2 text-xl font-semibold text-ameixa">{curta ? "Sessão muito curta" : "Finalizar leitura"}</h2>
+            {curta ? <p className="mt-3 text-sm text-cinza">Sessões com menos de 1 minuto não entram no histórico. Você pode descartar ou continuar lendo.</p> : <>
+              <p className="mt-3 text-sm text-cinza">Registre a página em que parou, se desejar.</p>
+              <input aria-label="Página atual" type="number" inputMode="numeric" min={livro?.paginaAtual ?? 0} max={livro?.paginas || undefined} step={1} value={pagina} onChange={e=>setPagina(e.target.value)} placeholder={String(livro?.paginaAtual ?? "Página atual")} className="mt-3 h-11 w-full rounded-md border border-linha bg-creme-quente px-3 text-sm outline-none focus:border-bordo"/>
+              {paginaInvalida ? <p role="alert" className="mt-2 text-xs text-bordo">Informe uma página válida, entre a página atual e o total do livro.</p> : null}
+              <button type="button" onClick={concluir} disabled={paginaInvalida} className="mt-4 h-11 w-full rounded-md bg-bordo text-sm font-semibold text-creme-quente disabled:opacity-40">Salvar sessão</button>
+            </>}
+            <button type="button" onClick={()=>{setTerminando(false); continuar();}} className="mt-2 h-11 w-full rounded-md border border-linha text-sm font-medium">Continuar lendo</button>
+            <button type="button" onClick={()=>{if(curta || window.confirm("Descartar esta sessão? O tempo e o progresso não serão registrados.")) descartar();}} className="mt-2 h-10 w-full text-sm font-medium text-bordo">Descartar sessão</button>
           </div>
         </div>
       ) : null}
