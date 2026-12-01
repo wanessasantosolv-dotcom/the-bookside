@@ -1,3 +1,4 @@
+import { livroDeCuradoria } from "@/lib/curadoria-visual";
 import { concluidasNoAno } from "@/lib/leituras";
 import { sugestoesDeLivros, type LivroCatalogo } from "@/lib/dados";
 import type {
@@ -94,7 +95,7 @@ export function infoDoLivro(
   daBusca?: LivroCatalogo,
 ): (Partial<LivroCatalogo> & LivroSalvo) | null {
   const salvo = livros.find((l) => l.id === id);
-  const catalogo = sugestoesDeLivros.find((l) => l.id === id) ?? daBusca;
+  const catalogo = sugestoesDeLivros.find((l) => l.id === id) ?? daBusca ?? livroDeCuradoria(id);
   if (!salvo && !catalogo) return null;
   return {
     ...catalogo,

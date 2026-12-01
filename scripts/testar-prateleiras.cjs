@@ -12,7 +12,7 @@ const base = `http://127.0.0.1:${process.env.BOOKSIDE_TEST_PORT ?? 4385}`;
   try {
     for (const [width, tema, livros] of [
       [390, "Ficção científica", []],
-      [1440, "Realismo mágico", [{ id: "estante", titulo: "Livro 1", autor: "Pessoa", status: "lido", nota: 5, classificacao: { genero: "realismo mágico" } }]],
+      [1440, "Realismo mágico", [{ id: "estante", titulo: "Cem anos de solidão", autor: "Gabriel García Márquez", status: "lido", nota: 5, classificacao: { genero: "realismo mágico" } }]],
     ]) {
       const page = await browser.newPage({ viewport: { width, height: 850 } });
       await page.addInitScript((livros) => {
@@ -20,36 +20,37 @@ const base = `http://127.0.0.1:${process.env.BOOKSIDE_TEST_PORT ?? 4385}`;
           nome: "Leitora de teste", usuario: "teste", onboardingConcluido: true, tourVisto: true, gostos: ["ficção científica"], livros,
         } }));
       }, livros);
+      const consultasTematicas = [];
       await page.route("**/*", async (rota) => {
         const url = new URL(rota.request().url());
         if (url.origin !== base) return rota.abort();
-        if (url.pathname.startsWith("/api/descobrir/prateleira/")) {
-          return rota.fulfill({ json: { livros: Array.from({ length: 6 }, (_, indice) => ({
-            id: `teste-${indice + 1}`, titulo: `Livro ${indice + 1}`, autor: "Autoria de teste", capa: `${base}/capa-de-teste.svg`,
-          })) } });
-        }
-        if (url.pathname === "/capa-de-teste.svg") return rota.fulfill({
-          body: '<svg xmlns="http://www.w3.org/2000/svg" width="100" height="150"><rect width="100" height="150" fill="teal"/></svg>',
-          contentType: "image/svg+xml",
-        });
+        if (url.pathname.startsWith("/api/descobrir")) consultasTematicas.push(url.pathname);
         if (url.pathname.startsWith("/api/")) return rota.fulfill({ json: {} });
         return rota.continue();
       });
       await page.goto(base + "/descobrir", { waitUntil: "domcontentloaded" });
       const comeco = page.getByRole("region", { name: "Por onde começar" });
       const prateleira = comeco.getByRole("region", { name: tema, exact: true });
-      await prateleira.scrollIntoViewIfNeeded();
-      await prateleira.getByRole("listitem").nth(4).waitFor();
-      assert.equal(await prateleira.getByRole("listitem").count(), 5);
-      assert.equal(await prateleira.locator("img").count(), 5);
-      if (livros.length) assert.equal(await prateleira.getByRole("link", { name: /^Livro 1(?:\s|$)/ }).count(), 0);
-      await page.getByRole("region", { name: "Além dos favoritos" }).waitFor();
+      await prateleira.getByRole("listitem").nth(9).waitFor();
+      assert.equal(await prateleira.getByRole("listitem").count(), 10);
+      if (livros.length) assert.equal(await prateleira.getByRole("link", { name: /^Cem anos de solidão/ }).count(), 0);
+      const personalizadas = page.getByRole("region", { name: "Além dos favoritos" });
+      assert.equal(await personalizadas.getByRole("listitem").count(), 10);
+      await page.getByRole("button", { name: "Ver mais temas" }).click();
+      const editoriais = page.locator("#lista-selecoes > section");
+      assert.equal(await editoriais.count(), 9);
+      for (const editorial of await editoriais.all()) {
+        const links = await editorial.getByRole("link").evaluateAll((elementos) => elementos.map((link) => link.href));
+        assert.equal(new Set(links).size, 10);
+      }
+      assert.equal(await page.locator("#d-momento").locator("..").getByRole("listitem").count(), 10);
+      assert.deepEqual(consultasTematicas, []);
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
       await prateleira.getByRole("button", { name: `Ver mais em ${tema}` }).click();
       assert.equal(await page.getByRole("searchbox").inputValue(), tema);
       await page.close();
     }
-    console.log("Prateleiras priorizam gostos ou histórico, mostram cinco capas, excluem livros da estante e abrem a busca");
+    console.log("Prateleiras priorizam gostos ou histórico, mostram dez livros por seleção sem esperar a busca temática, excluem livros da estante e abrem a busca");
   } finally {
     await browser.close();
   }

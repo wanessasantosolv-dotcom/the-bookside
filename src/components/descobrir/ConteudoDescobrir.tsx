@@ -3,7 +3,7 @@
 import { Voltar } from "@/components/Voltar";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CapaAuto } from "@/components/CapaAuto";
 import { EntreLeitores } from "@/components/descobrir/Secoes";
 import { AdicionarALista } from "@/components/descoberta/AdicionarALista";
@@ -49,6 +49,13 @@ export function ConteudoDescobrir({ integrado = false }: { integrado?: boolean }
 
   const controle = useRef<BuscaControle | null>(null);
   const [buscando, setBuscando] = useState(false);
+  const [estantes, setEstantes] = useState<Awaited<ReturnType<typeof estantesDasAmigas>>>([]);
+  useEffect(() => {
+    if (!hidratado) return;
+    let ativo = true;
+    estantesDasAmigas().then((lista) => { if (ativo) setEstantes(lista); }).catch(() => {});
+    return () => { ativo = false; };
+  }, [hidratado]);
   const definirControle = useCallback((c: BuscaControle) => {
     controle.current = c;
   }, []);
@@ -73,9 +80,9 @@ export function ConteudoDescobrir({ integrado = false }: { integrado?: boolean }
         {hidratado && !buscando ? (
           <div className="mt-5 grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_clamp(290px,27vw,400px)] lg:items-start lg:gap-7">
             <div className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-7">
-              <div className="order-1 min-w-0 lg:order-none"><UmaPorVez /></div>
+              <div className="order-1 min-w-0 lg:order-none"><UmaPorVez estantes={estantes} /></div>
               <div className="order-4 min-w-0 lg:order-none lg:border-t lg:border-linha lg:pt-5"><PrateleirasPersonalizadas explorar={explorar} /></div>
-              <div className="order-5 min-w-0 lg:order-none"><EntreLeitores /></div>
+              <div className="order-5 min-w-0 lg:order-none"><EntreLeitores estantes={estantes} /></div>
             </div>
             <aside className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-6 lg:border-l lg:border-linha lg:pl-5">
               <div className="order-2 min-w-0 lg:order-none"><SelecaoDoMomento explorar={explorar} /></div>
@@ -124,27 +131,20 @@ function OQueAcharam({ livro }: { livro: Indicacao }) {
 /* ───────── uma por vez ───────── */
 
 /** quem eu sigo e já leu cada livro (pelo título), carregado uma vez */
-function useAmigasQueLeram() {
-  const [mapa, setMapa] = useState<Map<string, PessoaResumo[]>>(new Map());
-  useEffect(() => {
-    let vivo = true;
-    estantesDasAmigas()
-      .then((lista) => {
-        const m = new Map<string, PessoaResumo[]>();
-        for (const { pessoa, livros } of lista)
-          for (const l of livros)
-            if (l.status === "lido") {
-              const k = chaveTitulo(l.titulo);
-              m.set(k, [...(m.get(k) ?? []), pessoa]);
-            }
-        if (vivo) setMapa(m);
-      })
-      .catch(() => {});
-    return () => {
-      vivo = false;
-    };
-  }, []);
-  return mapa;
+function useAmigasQueLeram(estantes: Awaited<ReturnType<typeof estantesDasAmigas>>) {
+  return useMemo(() => {
+    const mapa = new Map<string, PessoaResumo[]>();
+    for (const { pessoa, livros } of estantes) {
+      for (const livro of livros) {
+        if (livro.status !== "lido") continue;
+        const chave = chaveTitulo(livro.titulo);
+        const pessoas = mapa.get(chave);
+        if (pessoas) pessoas.push(pessoa);
+        else mapa.set(chave, [pessoa]);
+      }
+    }
+    return mapa;
+  }, [estantes]);
 }
 
 function SinopseIndicacao({ livro }: { livro: Indicacao }) {
@@ -176,7 +176,7 @@ function SinopseIndicacao({ livro }: { livro: Indicacao }) {
   );
 }
 
-function UmaPorVez() {
+function UmaPorVez({ estantes }: { estantes: Awaited<ReturnType<typeof estantesDasAmigas>> }) {
   const guardarLivro = usePerfil((s) => s.guardarLivro);
   const queroLer = usePerfil(
     (s) => s.livros.filter((l) => l.status === "quero").length,
@@ -214,7 +214,7 @@ function UmaPorVez() {
 
   const classificacaoDe = useClassificacoes(livro ? [livro] : [], (l) => l.genero);
   const tipos = livro ? classificacaoDe(livro).generos : [];
-  const amigas = useAmigasQueLeram();
+  const amigas = useAmigasQueLeram(estantes);
   const leram = livro ? (amigas.get(chaveTitulo(livro.titulo)) ?? []) : [];
 
 
