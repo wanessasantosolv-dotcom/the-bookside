@@ -82,9 +82,10 @@ export function NavInferior({ ativa }: { ativa: Aba }) {
             data-tour={`aba-${a.id}`}
             aria-current={on ? "page" : undefined}
             className={`relative flex min-h-11 min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-sm px-1 text-[11px] leading-none capitalize ${
-              on ? "font-bold text-bordo after:absolute after:-top-1 after:h-[3px] after:w-5 after:bg-bordo" : "font-medium text-cinza"
+              on ? "font-semibold text-bordo" : "font-medium text-cinza"
             }`}
           >
+            <span className={`grid h-7 min-w-[40px] place-items-center rounded-full px-2 transition-colors ${on ? "bg-bordo text-creme-quente" : ""}`}>
             <svg
               width="21"
               height="21"
@@ -98,6 +99,7 @@ export function NavInferior({ ativa }: { ativa: Aba }) {
             >
               {a.icone}
             </svg>
+            </span>
             {a.rotulo}
             {a.id === "inicio" ? (
               <PontoNovidades className="top-1 right-3" />
