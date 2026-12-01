@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { PainelContextual } from "@/components/PainelContextual";
 import { MenuConta } from "@/components/MenuConta";
 import { CapaAuto } from "@/components/CapaAuto";
@@ -16,6 +16,7 @@ import { lembrarLivros } from "@/lib/catalogo";
 import { andamento, membrosDe, progressoDe as progressoClube, fichasDe, andamentoDasMembros } from "@/lib/clubes";
 import { FeedCompleto } from "@/components/feed/FeedCompleto";
 import { Publicar } from "@/components/feed/Publicar";
+import { ConteudoDescobrir } from "@/components/descobrir/ConteudoDescobrir";
 import { CalendarioDeLeitura } from "@/components/perfil/CalendarioDeLeitura";
 import { corDoLivro } from "@/lib/cores";
 import { diasRestantes, meusDesafios, modelos, unidade } from "@/lib/desafios";
@@ -590,13 +591,13 @@ export function InicioColecao({ direcao = "atual" }: { direcao?: DirecaoInicio }
   const cartaSalva = usePerfil(s => s.cartaLiteraria);
   const fezTeste = resultadoTeste || !!cartaSalva;
   const livros = usePerfil(s => s.livros);
-  const [abaInicio,setAbaInicio] = useState<"inicio"|"feed">("inicio");
+  const [abaInicio,setAbaInicio] = useState<"inicio"|"feed"|"descobrir">("inicio");
   const [grupo, setGrupo] = useState<"leituras" | "comunidade">("leituras");
   if (direcao === "vivo") {
     return (
       <div className={estilos.experimento} data-visual="vivo">
         <Topo novo />
-        <nav className={estilos.abasInicioNovas} aria-label="Seções do Início"><button aria-pressed={abaInicio==="inicio"} onClick={()=>setAbaInicio("inicio")}>Início</button><button aria-pressed={abaInicio==="feed"} onClick={()=>setAbaInicio("feed")}>Feed</button><Link href="/descobrir">Descobrir</Link></nav>
+        <nav className={estilos.abasInicioNovas} aria-label="Seções do Início"><button aria-pressed={abaInicio==="inicio"} onClick={()=>setAbaInicio("inicio")}>Início</button><button aria-pressed={abaInicio==="feed"} onClick={()=>setAbaInicio("feed")}>Feed</button><button aria-pressed={abaInicio==="descobrir"} onClick={()=>setAbaInicio("descobrir")}>Descobrir</button></nav>
         {abaInicio === "inicio" ? <div className={estilos.inicioDiario}>
           <div className={estilos.vivoHero}>
             <div className={estilos.vivoRotulo}><span>Minha leitura atual</span><Link href="/estantes">Ver estantes ↗</Link></div>
@@ -629,7 +630,7 @@ export function InicioColecao({ direcao = "atual" }: { direcao?: DirecaoInicio }
               <strong>Nas entrelinhas</strong><span>Fazer teste <span aria-hidden>↗</span></span>
             </Link> : null}
           </nav>
-        </div> : <div className={estilos.painelFeed}><ComConta><FeedInicioNovo /></ComConta></div>}
+        </div> : abaInicio === "feed" ? <div className={estilos.painelFeed}><ComConta><FeedInicioNovo /></ComConta></div> : <Suspense fallback={<p role="status">Carregando recomendações</p>}><ConteudoDescobrir integrado /></Suspense>}
       </div>
     );
   }
