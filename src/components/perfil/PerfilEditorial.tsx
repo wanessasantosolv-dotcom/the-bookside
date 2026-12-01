@@ -666,23 +666,15 @@ export function PerfilEditorial({
               <p className="mt-1 text-[12px] font-semibold text-[var(--acc)]">@{p.usuario}</p>
               <Seguidores numeros={numeros} base={base} />
               </div>
-              {/* à direita: a cartinha do arquétipo (quando publicada) e as ações compactas */}
-              <div className="flex flex-none items-end gap-4">
-                {ehCarta(p.cartaLiteraria?.carta) ? (
-                  <Link
-                    href={proprio ? "/nas-entrelinhas?ver=carta" : `/nas-entrelinhas?carta=${p.cartaLiteraria!.carta}`}
-                    title={CATALOGO[p.cartaLiteraria!.carta as CartaId].nome}
-                    className="group order-last flex items-end gap-2 lg:order-first"
-                  >
-                    <span className="block rotate-[-4deg] transition-transform group-hover:rotate-0">
-                      <ArteCarta carta={p.cartaLiteraria!.carta as CartaId} largura={42} />
-                    </span>
-                    <span className="max-w-[110px] pb-0.5 font-revista text-[12.5px] leading-tight text-[var(--acc)] italic group-hover:underline">{CATALOGO[p.cartaLiteraria!.carta as CartaId].nome}</span>
-                  </Link>
-                ) : null}
-                <div className="flex-none">{acoes}</div>
-              </div>
+              <div className="min-w-0 lg:flex-none">{acoes}</div>
             </div>
+            {ehCarta(p.cartaLiteraria?.carta) ? (
+              <Link href={proprio ? "/nas-entrelinhas?ver=carta" : `/nas-entrelinhas?carta=${p.cartaLiteraria!.carta}`} className="mx-5 mt-4 flex min-w-0 items-center gap-3 border-y border-[var(--linha)] py-3 lg:ml-[220px] lg:mr-5">
+                <ArteCarta carta={p.cartaLiteraria!.carta as CartaId} largura={36} />
+                <span className="min-w-0 flex-1"><span className="block text-[11px] text-[var(--suave)]">Arquétipo literário</span><span className="block break-words text-[14px] font-medium text-[var(--acc)]">{CATALOGO[p.cartaLiteraria!.carta as CartaId].nome}</span></span>
+                <span aria-hidden className="shrink-0 text-[var(--acc)]">↗</span>
+              </Link>
+            ) : null}
             <div className="mt-5 px-5 text-center lg:mt-6">
               {p.frase ? (
                 <p className="mx-auto max-w-[60ch] font-revista text-[18px] leading-[1.4] text-[var(--acc)] italic lg:text-[21px]">“{p.frase}”</p>
