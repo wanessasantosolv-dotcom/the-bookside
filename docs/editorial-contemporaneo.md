@@ -1,6 +1,6 @@
 # Editorial Contemporâneo
 
-A homologação apresenta cinco estados em `/inicio`. Use a faixa **Comparar versões do Início** ou abra `?visual=essencial`, `?visual=cromatico` `?visual=premium` e `?visual=mescla`. Sem parâmetro, o Início atual continua sendo a referência, já sincronizada com a versão publicada, que moveu a citação diária para Descobrir.
+A homologação apresenta cinco estados em `/inicio`. Abra `?visual=atual` para exibir o comparador, ou abra `?visual=essencial`, `?visual=cromatico` `?visual=premium` e `?visual=mescla`. Sem parâmetro, o Início mantém a estrutura da versão atual e aplica superfícies neutras e cantos menores, com a citação diária em Descobrir.
 
 ## Diagnóstico e critérios
 

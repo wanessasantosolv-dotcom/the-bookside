@@ -14,7 +14,7 @@ export function InicioComparador({ direcao, comparar }: { direcao: DirecaoInicio
       {comparar ? (
         <nav className={estilos.seletor} aria-label="Comparar versões do Início">
           {direcoesInicio.map(({ id, nome }) => (
-            <Link scroll={false} key={id} href={id === "atual" ? "/inicio" : `/inicio?visual=${id}`} aria-current={id === direcao ? "page" : undefined}>
+            <Link scroll={false} key={id} href={`/inicio?visual=${id}`} aria-current={id === direcao ? "page" : undefined}>
               {nome}
             </Link>
           ))}

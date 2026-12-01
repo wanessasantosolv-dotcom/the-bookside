@@ -55,9 +55,12 @@ async function executar() {
     await simularSessao(page, structuredClone(dados));
     const seletor = page.getByRole("navigation", { name: "Comparar versões do Início" });
     const nomes = ["Versão atual", "Editorial essencial", "Editorial cromático", "Aplicativo premium", "Premium cromático"];
+    await page.goto(base + "/inicio");
+    await page.getByText("A Seleção", { exact: true }).filter({ visible: true }).first().waitFor();
+    assert.equal(await seletor.count(), 0);
     for (const largura of [360, 390, 430, 768, 1024, 1440, 1920]) {
       await page.setViewportSize({ width: largura, height: 900 });
-      await page.goto(base + "/inicio");
+      await page.goto(base + "/inicio?visual=atual");
       for (const nome of nomes) {
         const opcao = seletor.getByRole("link", { name: nome });
         await opcao.click();

@@ -420,7 +420,7 @@ function Resultados({
                   {dados ? ` · ${dados}` : ""}
                 </p>
                 {generos.length ? <ul aria-label="Gêneros" className="mt-1.5 flex flex-wrap gap-1.5">
-                  {generos.map((genero) => <li key={genero} className="rounded-full bg-descoberta-suave px-2 py-0.5 text-[11px] font-semibold first-letter:uppercase text-descoberta-tinta">{genero}</li>)}
+                  {generos.map((genero) => <li key={genero} className="rounded-sm border border-linha bg-creme-quente px-2 py-0.5 text-[11px] font-semibold first-letter:uppercase text-ameixa">{genero}</li>)}
                 </ul> : null}
                 {r.caracteristicas.length ? <p className="mt-1 text-[11px] text-tinta-suave">{r.caracteristicas.slice(0, 3).map((c) => c.nome).join(" · ")}</p> : null}
                 {r.porque ? <p className="mt-1 text-[13px] leading-snug text-tinta-suave italic">{r.porque}</p> : null}

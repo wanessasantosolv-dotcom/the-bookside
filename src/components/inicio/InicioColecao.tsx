@@ -81,7 +81,7 @@ function Topo({ novo = false }: { novo?: boolean }) {
         </Link>
         <MenuConta />
       </nav>
-      <Link href="/buscar" data-tour="buscar" className="col-span-2 flex h-12 items-center gap-2.5 rounded-[14px] bg-creme-quente px-4 text-[14px] text-cinza shadow-[0_0_0_1px_var(--color-linha)] hover:text-ameixa lg:order-2 lg:col-span-1 lg:w-[340px]">
+      <Link href="/buscar" data-tour="buscar" className="col-span-2 flex h-12 items-center gap-2.5 rounded-md bg-creme-quente px-4 text-[14px] text-cinza shadow-[0_0_0_1px_var(--color-linha)] hover:text-ameixa lg:order-2 lg:col-span-1 lg:w-[340px]">
         <Icone d={ICONES.busca} />
         Buscar livro, autor ou ISBN
       </Link>
@@ -147,12 +147,12 @@ function Progresso({ l, contextual }: { l: LivroSalvo; contextual: boolean }) {
   if (!aberto)
     return (
       <div className="flex flex-wrap items-center gap-2">
-        <button type="button" onClick={() => setAberto(true)} className="inline-flex h-10 items-center gap-1.5 rounded-full bg-bordo px-4 text-[13px] font-semibold text-creme hover:bg-bordo-suave">
+        <button type="button" onClick={() => setAberto(true)} className="inline-flex h-10 items-center gap-1.5 rounded-md bg-bordo px-4 text-[13px] font-semibold text-creme hover:bg-bordo-suave">
           <Icone d={ICONES.mais} tamanho={14} />
           <span className="sm:hidden">Progresso</span>
           <span className="hidden sm:inline">Atualizar progresso</span>
         </button>
-        <button type="button" onClick={() => salvar(true)} className="inline-flex h-10 items-center rounded-full border border-bege px-4 text-[13px] font-semibold text-ameixa hover:border-bordo">
+        <button type="button" onClick={() => salvar(true)} className="inline-flex h-10 items-center rounded-md border border-bege px-4 text-[13px] font-semibold text-ameixa hover:border-bordo">
           Terminei
         </button>
         {aviso ? (
@@ -173,7 +173,7 @@ function Progresso({ l, contextual }: { l: LivroSalvo; contextual: boolean }) {
       </label>
       {total ? <input type="range" min={0} max={total} value={pagina} onChange={(e) => setPagina(Number(e.target.value))} aria-label="Página atual" className="mt-2 w-full accent-[var(--color-bordo)]" /> : null}
       <div className="mt-2 flex flex-wrap gap-2">
-        <button type="button" onClick={() => salvar(false)} className="h-10 rounded-full bg-bordo px-4 text-[13px] font-semibold text-creme">
+        <button type="button" onClick={() => salvar(false)} className="h-10 rounded-md bg-bordo px-4 text-[13px] font-semibold text-creme">
           Salvar
         </button>
         <button type="button" onClick={() => setAberto(false)} className="h-10 px-3 text-[13px] text-cinza">
@@ -188,10 +188,10 @@ function CartaoLeitura({ l, junto, novo }: { l: LivroSalvo; junto: { id: string;
   const p = pct(l);
   const faltam = l.paginas && l.paginaAtual ? Math.max(0, l.paginas - l.paginaAtual) : null;
   return (
-    <div className={novo ? estilos.cartaoLeitura : "flex h-full gap-4 rounded-[20px_48px_20px_20px] bg-descoberta-suave p-4 text-ameixa sm:gap-5 sm:p-5"}>
+    <div className={novo ? estilos.cartaoLeitura : "flex h-full gap-4 rounded-md bg-creme-quente border border-linha p-4 text-ameixa sm:gap-5 sm:p-5"}>
       {/* a capa como objeto: sombra curta e marcador de página */}
       <Link href={`/livro/${l.id}`} aria-label={`Abrir ${l.titulo}`} className="relative w-[84px] flex-none self-start sm:w-[100px]">
-        <span className="block overflow-hidden rounded-[2px_6px_6px_2px] shadow-[5px_6px_0_-2px_rgba(69,87,140,.18)]">
+        <span className="block overflow-hidden rounded-sm shadow-sm">
           <CapaLivro titulo={l.titulo} capa={l.capa} cor={corDoLivro(l.id)} className="w-full [&>span:last-child]:hidden" />
         </span>
         {!novo ? <span aria-hidden className="absolute -top-1 right-3 h-8 w-[10px] bg-bordo" style={{ clipPath: "polygon(0 0,100% 0,100% 100%,50% 80%,0 100%)" }} /> : null}
@@ -216,8 +216,8 @@ function CartaoLeitura({ l, junto, novo }: { l: LivroSalvo; junto: { id: string;
                 </span>
                 {faltam ? <span>Faltam {faltam}</span> : null}
               </p>
-              <span className="mt-1.5 mb-3 block h-[5px] rounded-full bg-creme-quente" role="progressbar" aria-valuenow={p} aria-valuemin={0} aria-valuemax={100} aria-label="Progresso da leitura">
-                <span className="block h-full rounded-full bg-descoberta-tinta" style={{ width: `${Math.max(3, p)}%` }} />
+              <span className="mt-1.5 mb-3 block h-[5px] rounded-sm bg-linha" role="progressbar" aria-valuenow={p} aria-valuemin={0} aria-valuemax={100} aria-label="Progresso da leitura">
+                <span className="block h-full rounded-full bg-bordo" style={{ width: `${Math.max(3, p)}%` }} />
               </span>
             </>
           ) : (
@@ -264,7 +264,7 @@ function LeituraAtual({ novo = false }: { novo?: boolean }) {
 
   if (!lendo.length)
     return (
-      <section aria-label="Lendo agora" data-tour="lendo" className={novo ? estilos.leituraVazia : "rounded-[20px_48px_20px_20px] bg-descoberta-suave p-5 text-ameixa"}>
+      <section aria-label="Lendo agora" data-tour="lendo" className={novo ? estilos.leituraVazia : "rounded-md bg-creme-quente border border-linha p-5 text-ameixa"}>
         <p className="text-[12px] text-descoberta-tinta">Lendo agora</p>
         <p className="mt-1 font-revista text-[20px] leading-tight">Nenhuma leitura em andamento</p>
         <Link href="/buscar" className="mt-4 inline-flex h-10 items-center rounded-full bg-bordo px-4 text-[13px] font-semibold text-creme">
@@ -316,14 +316,14 @@ function DesafiosSelos({ novo = false }: { novo?: boolean }) {
   const ativos = (dados?.desafios ?? []).filter(
     (d) => dados?.participo.has(d.id) && d.fim >= hoje && !dados.participantes.find((p) => p.desafio_id === d.id && p.usuario_id === eu)?.concluido_em,
   );
-  const fundo = "bg-citacao-suave text-ameixa";
-  if (consulta.carregando && !dados) return novo ? <p className={estilos.estado} role="status">Carregando desafios</p> : <div aria-busy className="h-[132px] animate-pulse rounded-[18px] bg-citacao-suave" />;
+  const fundo = "border border-linha bg-creme-quente text-ameixa";
+  if (consulta.carregando && !dados) return novo ? <p className={estilos.estado} role="status">Carregando desafios</p> : <div aria-busy className="h-[132px] animate-pulse rounded-md bg-creme-quente" />;
   if (novo && consulta.erro && !dados) return <p className={estilos.estado}>Não foi possível carregar os desafios. <button type="button" onClick={consulta.recarregar}>Tentar novamente</button></p>;
 
   if (!ativos.length)
     return (
-      <Link href="/desafios" className={`flex h-full flex-col rounded-[18px] p-4 ${fundo}`}>
-        <span className="text-[13px] text-citacao-tinta">Desafios</span>
+      <Link href="/desafios" className={`flex h-full flex-col rounded-md p-4 ${fundo}`}>
+        <span className="text-[13px] text-bordo">Desafios</span>
         <span className="mt-2 flex gap-1.5">
           {modelos.slice(0, 2).map((m, i) => (
             <Selo key={m.id} tipo={m.tipo} numero={m.tipo === "livros" ? m.meta : undefined} cor={m.cor} tamanho={44} girar={i ? 6 : -6} />
@@ -339,8 +339,8 @@ function DesafiosSelos({ novo = false }: { novo?: boolean }) {
   const restam = diasRestantes(d.fim);
   const cor = (id: string | null) => modelos.find((m) => m.id === id)?.cor;
   return (
-    <Link href={ativos.length > 1 ? "/perfil?aba=jornada#desafios" : `/desafios/${d.id}`} className={`grid h-full grid-rows-[auto_auto_1fr] rounded-[18px] p-4 lg:grid-cols-[auto_1fr] lg:grid-rows-[auto_1fr] lg:gap-x-5 ${fundo}`}>
-      <span className="flex items-baseline justify-between gap-2 text-[13px] text-citacao-tinta lg:col-start-2">
+    <Link href={ativos.length > 1 ? "/perfil?aba=jornada#desafios" : `/desafios/${d.id}`} className={`grid h-full grid-rows-[auto_auto_1fr] rounded-md p-4 lg:grid-cols-[auto_1fr] lg:grid-rows-[auto_1fr] lg:gap-x-5 ${fundo}`}>
+      <span className="flex items-baseline justify-between gap-2 text-[13px] text-bordo lg:col-start-2">
         <span>{ativos.length > 1 ? `${ativos.length} desafios ativos` : "Desafio ativo"}</span>
         <span className="hidden sm:inline">{restam > 0 ? `${restam} ${restam === 1 ? "dia" : "dias"}` : "Último dia"}</span>
       </span>
@@ -351,7 +351,7 @@ function DesafiosSelos({ novo = false }: { novo?: boolean }) {
       </span>
       <span className="self-end pt-2 lg:col-start-2 lg:self-center lg:pt-1">
         <span className="line-clamp-1 block text-[14px] font-semibold lg:text-[16px]">{d.titulo}</span>
-        <span className="block text-[12px] text-citacao-tinta tabular-nums">
+        <span className="block text-[12px] text-bordo tabular-nums">
           {prog.toLocaleString("pt-BR")} de {d.meta.toLocaleString("pt-BR")} {unidade[d.tipo][d.meta === 1 ? 0 : 1]}
         </span>
       </span>
@@ -364,7 +364,7 @@ function DesafiosSelos({ novo = false }: { novo?: boolean }) {
 function Entrelinhas() {
   const execucao = useEntrelinhas((s) => s.execucao);
   return (
-    <Link href="/nas-entrelinhas" className="flex h-full flex-col items-center rounded-[50%_50%_18px_18px/34%_34%_18px_18px] px-3 pt-4 pb-3 text-center lg:flex-row lg:gap-4 lg:rounded-[64px_18px_18px_64px] lg:py-3 lg:pr-4 lg:pl-5 lg:text-left bg-diario-suave text-diario-tinta">
+    <Link href="/nas-entrelinhas" className="flex h-full flex-col items-center rounded-md border border-linha px-3 pt-4 pb-3 text-center lg:flex-row lg:gap-4 lg:py-3 lg:pr-4 lg:pl-5 lg:text-left bg-creme-quente text-bordo">
       <VersoCarta largura={36} className="flex-none rotate-[-5deg]" />
       <span className="min-w-0">
         <span className="mt-2 block text-[13px] font-semibold lg:mt-0 lg:text-[14px]">Nas entrelinhas</span>
@@ -383,7 +383,7 @@ function Clubes({ novo = false }: { novo?: boolean }) {
   if (novo && consulta.erro && !clubes.length) return <p className={estilos.estado}>Não foi possível carregar os clubes. <button type="button" onClick={consulta.recarregar}>Tentar novamente</button></p>;
   if (consulta.erro || !clubes.length)
     return (
-      <Link href="/clubes" className="flex min-h-12 items-center justify-between gap-3 rounded-[16px] bg-creme-quente px-4 text-[13px] shadow-[0_0_0_1px_var(--color-linha)]">
+      <Link href="/clubes" className="flex min-h-12 items-center justify-between gap-3 rounded-md bg-creme-quente px-4 text-[13px] shadow-[0_0_0_1px_var(--color-linha)]">
         <span className="text-tinta-suave">Clubes de leitura</span>
         <span className="font-semibold text-bordo">Criar ou entrar</span>
       </Link>
@@ -396,7 +396,7 @@ function Clubes({ novo = false }: { novo?: boolean }) {
     return c.lendo ? c.lendo.livro.titulo : "Sem leitura da vez";
   };
   const item = (c: (typeof clubes)[number]) => (
-    <Link href={`/clubes/${c.id}`} className="group flex h-full gap-3 rounded-[16px] bg-creme-quente p-3 shadow-[0_0_0_1px_var(--color-linha)]">
+    <Link href={`/clubes/${c.id}`} className="group flex h-full gap-3 rounded-md bg-creme-quente p-3 shadow-[0_0_0_1px_var(--color-linha)]">
       <span className="w-[34px] flex-none">
         {c.lendo ? (
           <CapaAuto livro={c.lendo.livro} className="w-full [&>span:last-child]:hidden" />
@@ -442,7 +442,7 @@ function Amigos() {
       <TituloSecao acao={{ href: "/atividade", rotulo: "Ver atividades" }}>
         <span id="t-amigos">Amigos</span>
       </TituloSecao>
-      <div className="rounded-[16px] bg-creme-quente px-4 shadow-[0_0_0_1px_var(--color-linha)]">
+      <div className="rounded-md bg-creme-quente px-4 shadow-[0_0_0_1px_var(--color-linha)]">
         {feed.carregando && !feed.dados ? (
           <div aria-busy className="space-y-2 py-3">
             {[0, 1].map((i) => (
@@ -564,7 +564,7 @@ export function InicioColecao({ direcao = "atual" }: { direcao?: DirecaoInicio }
           </div>
           <aside className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-4">
             <div className="order-2 col-span-2 lg:order-none">
-              <MetaLombadas />
+              <MetaLombadas editorial />
             </div>
             <div className="order-5 col-span-2 lg:order-none">
               <ComConta>

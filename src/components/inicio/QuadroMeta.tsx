@@ -31,11 +31,11 @@ export function QuadroMeta({ ano, lidos, meta, href, rotulo, editorial }: Props)
   );
 
   return href ? (
-    <Link href={href} aria-label={rotulo} className="block min-w-0 rounded-[18px] bg-creme-quente p-4 text-ameixa shadow-[0_0_0_1px_var(--color-linha)] transition-transform hover:-translate-y-px">
+    <Link href={href} aria-label={rotulo} className="block min-w-0 rounded-md bg-creme-quente p-4 text-ameixa shadow-[0_0_0_1px_var(--color-linha)] transition-transform hover:-translate-y-px">
       {conteudo}
     </Link>
   ) : (
-    <div className="block min-w-0 rounded-[18px] bg-creme-quente p-4 text-ameixa shadow-[0_0_0_1px_var(--color-linha)]">{conteudo}</div>
+    <div className="block min-w-0 rounded-md bg-creme-quente p-4 text-ameixa shadow-[0_0_0_1px_var(--color-linha)]">{conteudo}</div>
   );
 }
 

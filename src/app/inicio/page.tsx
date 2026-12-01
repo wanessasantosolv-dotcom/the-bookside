@@ -3,8 +3,8 @@ import { direcoesInicio } from "@/components/inicio/DirecaoInicio";
 import { previewDoInicio } from "@/lib/homologacao";
 
 export default async function InicioPage({ searchParams }: { searchParams: Promise<{ visual?: string }> }) {
-  const comparar = previewDoInicio && process.env.NEXT_PUBLIC_VERCEL_GIT_COMMIT_REF === "homologação";
-  const visual = comparar ? (await searchParams).visual : undefined;
-  const direcao = direcoesInicio.find(({ id }) => id === visual)?.id ?? "atual";
-  return <InicioComparador direcao={direcao} comparar={comparar} />;
+  const homologacao = previewDoInicio && process.env.NEXT_PUBLIC_VERCEL_GIT_COMMIT_REF === "homologação";
+  const visual = homologacao ? (await searchParams).visual : undefined;
+  const proposta = direcoesInicio.find(({ id }) => id === visual);
+  return <InicioComparador direcao={proposta?.id ?? "atual"} comparar={!!proposta} />;
 }
