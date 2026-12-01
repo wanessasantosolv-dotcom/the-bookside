@@ -43,7 +43,15 @@ const base = `http://127.0.0.1:${process.env.BOOKSIDE_TEST_PORT ?? 4385}`;
         const links = await editorial.getByRole("link").evaluateAll((elementos) => elementos.map((link) => link.href));
         assert.equal(new Set(links).size, 10);
       }
-      assert.equal(await page.locator("#d-momento").locator("..").getByRole("listitem").count(), 10);
+      const selecaoSemanal = page.locator("#d-momento").locator("..");
+      assert.equal(await selecaoSemanal.getByText("Seleção da semana", { exact: true }).count(), 1);
+      assert.equal(await selecaoSemanal.getByRole("listitem").count(), 10);
+      assert.equal(await selecaoSemanal.locator('img[src^="/capas-semana/"]').count(), 10);
+      await selecaoSemanal.locator('img[loading="eager"]').first().waitFor();
+      await page.waitForFunction(() => {
+        const capas = document.querySelectorAll('#d-momento + ul img[loading="eager"]');
+        return capas.length === 3 && [...capas].every((img) => img.complete && img.naturalWidth > 0);
+      });
       assert.deepEqual(consultasTematicas, []);
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
       await prateleira.getByRole("button", { name: `Ver mais em ${tema}` }).click();
