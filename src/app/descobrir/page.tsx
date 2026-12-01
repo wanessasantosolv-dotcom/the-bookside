@@ -90,9 +90,6 @@ export default function DescobrirPage() {
                   />
                 </div>
                 {!buscando && <>
-                  <div className="mt-4 px-6 lg:px-0">
-                    <EntrePalavras proposta />
-                  </div>
                   <UmaPorVez />
                 </>}
               </div>
@@ -104,6 +101,7 @@ export default function DescobrirPage() {
                   </div>
                   <div className="min-w-0 space-y-6 px-6 lg:col-span-2 lg:px-0">
                     <SelecoesEditoriais explorar={explorar} />
+                    <EntrePalavras proposta />
                 <section aria-labelledby="sugestoes-descobrir">
                   <h2 id="sugestoes-descobrir" className="text-lg font-semibold text-ameixa">Por onde começar</h2>
                   <div className="mt-2 flex flex-wrap gap-2">
@@ -317,7 +315,7 @@ function UmaPorVez() {
     indicacoes.maisUmaRodada();
   }
 
-  const botao = "grid size-11 shrink-0 place-items-center rounded-full border border-descoberta text-descoberta-tinta hover:bg-creme";
+  const botao = "grid size-11 shrink-0 place-items-center rounded-md border border-bordo/30 text-bordo hover:bg-creme";
   const icone = (d: string, cor = "currentColor") => (
     <svg
       width="22"
@@ -335,10 +333,10 @@ function UmaPorVez() {
   );
 
   return (
-    <section className="mx-6 mt-5 rounded-[24px_54px_24px_24px] bg-descoberta-suave p-4 lg:mx-0 lg:p-6">
+    <section className="mx-6 mt-5 rounded-md border border-bordo/15 bg-rosa-fundo/60 p-4 lg:mx-0 lg:p-6">
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-        <h2 className="text-sm font-semibold text-descoberta-tinta">Para você</h2>
-        {queroLer ? <Link href="/estantes" className="text-xs font-semibold text-descoberta-tinta underline">{queroLer} na lista Quero ler</Link> : null}
+        <h2 className="text-sm font-semibold text-bordo">Para você</h2>
+        {queroLer ? <Link href="/estantes" className="text-xs font-semibold text-bordo underline">{queroLer} na lista Quero ler</Link> : null}
       </div>
 
       {fila === null ? (
@@ -360,7 +358,7 @@ function UmaPorVez() {
             <CapaAuto livro={livro} cor={livro.cor} className="w-[62px] sm:w-[96px] lg:w-[112px]" />
           </Link>
           <div className="flex min-w-0 flex-1 flex-col">
-            {!/^pra\s/i.test(livro.motivo) ? <p className="text-xs font-medium text-descoberta-tinta">{livro.motivo}</p> : null}
+            {!/^pra\s/i.test(livro.motivo) ? <p className="text-xs font-medium text-bordo">{livro.motivo}</p> : null}
             <p className="mt-1 break-words font-revista text-[21px] leading-tight text-ameixa sm:text-[26px]">
               {livro.titulo}
             </p>
@@ -373,11 +371,11 @@ function UmaPorVez() {
             </p>
             {tipos.length ? (
               <ul aria-label="Tipos de livro" className="mt-3 flex flex-wrap gap-1.5">
-                {tipos.map((tipo) => <li key={tipo} className="rounded-full border border-descoberta/40 bg-creme-quente px-2.5 py-1 text-xs font-medium capitalize text-descoberta-tinta">{tipo}</li>)}
+                {tipos.map((tipo) => <li key={tipo} className="rounded-sm border border-bordo/20 bg-creme-quente px-2.5 py-1 text-xs font-medium capitalize text-bordo">{tipo}</li>)}
               </ul>
             ) : null}
             <div className="mt-3 flex flex-wrap items-center gap-2">
-              <button type="button" onClick={() => responder("quero")} className="min-h-11 rounded-full bg-bordo px-3.5 text-sm font-semibold text-creme hover:bg-bordo-suave">Quero ler</button>
+              <button type="button" onClick={() => responder("quero")} className="min-h-11 rounded-md bg-bordo px-3.5 text-sm font-semibold text-creme hover:bg-bordo-suave">Quero ler</button>
               <button type="button" aria-label="Dispensar recomendação" title="Dispensar recomendação" className={botao} onClick={() => responder(null)}>
                 {icone("M6 6l12 12M18 6L6 18")}
               </button>
@@ -386,7 +384,7 @@ function UmaPorVez() {
               </button>
             </div>
             <details className="mt-2 text-tinta-suave">
-              <summary className="inline-flex min-h-9 cursor-pointer items-center text-xs font-semibold text-descoberta-tinta hover:underline">Avaliações e opções</summary>
+              <summary className="inline-flex min-h-9 cursor-pointer items-center text-xs font-semibold text-bordo hover:underline">Avaliações e opções</summary>
             {leram.length ? (
               <p className="mt-2 flex items-center justify-start gap-1.5 text-[11px] text-tinta-suave sm:justify-start">
                 <span className="flex -space-x-1.5">
