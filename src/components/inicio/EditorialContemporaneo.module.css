@@ -707,7 +707,8 @@
 
 /* Faixa social compacta e citação editorial sem altura desperdiçada. */
 .amigosCarrossel { min-width:0; }
-.amigosCarrossel ul { scrollbar-width:thin; }
+.amigosCarrossel ul { scrollbar-width:none; }
+.amigosCarrossel ul::-webkit-scrollbar { display:none; }
 @media(min-width:1024px) {
  .cascaVivo .inicioDiario { grid-template-columns:minmax(0,1fr) clamp(290px,24vw,400px); grid-template-areas:"quote quote" "principal acompanhamento"; column-gap:28px; row-gap:18px; width:100%; }
  .cascaVivo .inicioDiario > .colunaInicioLeitura { grid-column:1; grid-row:2; width:100%; }
@@ -718,7 +719,10 @@
  .cascaVivo .inicioDiario .colunaInicioLeitura > .listaDesejos { order:3; }
  .cascaVivo .citacaoInicio > figure { background:transparent; border:0; border-radius:0; box-shadow:none; padding:2px 0 8px; gap:2px 12px; grid-template-rows:auto auto auto; align-items:center; }
  .cascaVivo .citacaoInicio > figure::before { font-size:11px; line-height:1.2; }
- .cascaVivo .citacaoInicio > figure > blockquote { font-size:clamp(18px,1.25vw,22px); line-height:1.25; margin:0; }
+ .cascaVivo .citacaoInicio > figure > blockquote { font-size:18px; line-height:1.25; margin:0; grid-column:1; grid-row:2; }
+ .cascaVivo .citacaoInicio > figure > div { grid-column:2; grid-row:2 / 4; align-self:center; }
+ .cascaVivo .citacaoInicio > figure > figcaption { grid-column:1; grid-row:3; }
+
  .cascaVivo .citacaoInicio > figure > figcaption { margin:0; font-size:11px; line-height:1.25; }
  .cascaVivo .citacaoInicio > figure > div > button { width:30px; height:30px; }
 }
