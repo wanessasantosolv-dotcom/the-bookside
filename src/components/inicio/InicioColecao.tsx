@@ -538,7 +538,7 @@ function Amigos({ vitrine = false }: { vitrine?: boolean }) {
 function FeedInicial() {
   const [versao, setVersao] = useState(0);
   return <section aria-label="Atividades da comunidade" className={estilos.feedRede}>
-    <div className="flex items-center justify-between gap-2"><h2 className="text-[15px] font-semibold">Atividades</h2><Link href="/atividade" className="text-xs text-bordo">Ver todas ↗</Link></div>
+    <div className="flex items-center justify-between gap-2"><h2 className="text-[15px] font-semibold">Atividades</h2></div>
     <Publicar onPublicado={() => setVersao((v) => v + 1)} />
     <FeedCompleto versao={versao} compacto />
   </section>;
