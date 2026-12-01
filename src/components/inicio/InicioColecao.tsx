@@ -560,11 +560,11 @@ export function InicioColecao({ direcao = "atual" }: { direcao?: DirecaoInicio }
         </nav>
         {abaInicio === "inicio" ? <div className={estilos.inicioDiario}>
           <div className={estilos.diarioPrincipal}>
+          <div className={estilos.citacaoInicio}><EntrePalavras proposta /></div>
           <div className={estilos.vivoHero}>
             <div className={estilos.vivoRotulo}><span>Minha leitura atual</span><Link href="/estantes">Ver estantes ↗</Link></div>
             <LeituraAtual novo />
           </div>
-          <div className={estilos.citacaoInicio}><EntrePalavras proposta /></div>
           <div className={estilos.calendarioInicio}><CalendarioDeLeitura livros={livros} compacto /></div>
           </div>
           <div className={estilos.diarioLateral}>
