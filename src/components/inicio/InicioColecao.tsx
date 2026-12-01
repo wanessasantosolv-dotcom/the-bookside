@@ -542,10 +542,15 @@ export function InicioColecao({ direcao = "atual" }: { direcao?: DirecaoInicio }
       <div className={estilos.experimento} data-visual="vivo">
         <Topo novo />
         <div className={estilos.inicioDiario}>
+          <div className={estilos.diarioPrincipal}>
           <div className={estilos.vivoHero}>
             <div className={estilos.vivoRotulo}><span>Minha leitura atual</span><Link href="/estantes">Ver estantes ↗</Link></div>
             <LeituraAtual novo />
           </div>
+          <div className={estilos.feedDiario}><ComConta><Amigos vitrine /></ComConta></div>
+          </div>
+          <div className={estilos.diarioLateral}>
+          <div className={estilos.atalhosGrupo}><h2 className={estilos.diarioTitulo}>Minha leitura</h2>
           <nav className={estilos.atalhosDiarios} aria-label="Atalhos de leitura">
             <Link href="/desafios" className={estilos.atalhoDesafios}>
               <span className={estilos.arteAtalho} aria-hidden>
@@ -567,9 +572,9 @@ export function InicioColecao({ direcao = "atual" }: { direcao?: DirecaoInicio }
               <span className={estilos.arteAtalho} aria-hidden><span className={estilos.cartasAtalho}><VersoCarta largura={39}/><VersoCarta largura={42}/></span></span>
               <strong>Nas entrelinhas</strong><span>Fazer teste <span aria-hidden>↗</span></span>
             </Link> : null}
-          </nav>
+          </nav></div>
           <div className={estilos.clubesDiarios}><ComConta><Clubes novo somenteLeitura /></ComConta></div>
-          <div className={estilos.feedDiario}><ComConta><Amigos vitrine /></ComConta></div>
+          </div>
         </div>
       </div>
     );
