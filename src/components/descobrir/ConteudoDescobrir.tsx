@@ -18,7 +18,7 @@ import {
   type Termino,
 } from "@/components/PerguntaTermino";
 import { chaveTitulo } from "@/lib/catalogo";
-import { useSinopseEmPortugues } from "@/lib/sinopse";
+
 import { estrelas } from "@/lib/estantes";
 import {
   lembrarPassado,
@@ -73,7 +73,7 @@ export function ConteudoDescobrir({ integrado = false }: { integrado?: boolean }
                   )}
                   <h1 className="text-[27px] font-semibold leading-tight text-ameixa lg:text-[36px]">Descobrir</h1>
                 </header>
-                <div className="mt-5 px-6 lg:px-0">
+                <div className="mt-2 lg:px-0">
                   <Busca
                     modo={{ tipo: "descobrir" }}
                     chaveSessao="bookside-busca-descobrir"
@@ -88,10 +88,10 @@ export function ConteudoDescobrir({ integrado = false }: { integrado?: boolean }
 
               {hidratado && !buscando ? (
                 <>
-                  <div className="min-w-0 px-6 lg:mt-[60px] lg:px-0">
+                  <div className="min-w-0 lg:mt-2">
                     <SelecaoDoMomento explorar={explorar} />
                   </div>
-                  <div className="min-w-0 space-y-6 px-6 lg:col-span-2 lg:px-0">
+                  <div className="min-w-0 space-y-8 lg:col-span-2">
                     <SelecoesEditoriais explorar={explorar} />
                     <PrateleirasPersonalizadas explorar={explorar} />
                     <EntreLeitores />
@@ -102,16 +102,6 @@ export function ConteudoDescobrir({ integrado = false }: { integrado?: boolean }
         </div>
       </div>
   );
-}
-
-const trechosPromocionais = /^(?:(?:[✦★*]\s*)?(?:(?:o |a |um |uma )?(?:best[- ]seller|vencedor[ae]?|finalista|premiad[oa]|indicad[oa]|ganhador[ae]?)\b|(?:foi|foram)\s+(?:indicad[oa]s?|premiad[oa]s?)\b|(?:do|da) autor(?:a)?\s+(?:de|premiad[oa]|vencedor[ae]?)\b|(?:livro|romance|obra)\s+(?:vencedor[ae]?|finalista|premiad[oa]|indicad[oa])\b|(?:ganhou|recebeu|venceu)\s+(?:o|a|um|uma)\s+(?:prêmio|prémio|medalha)\b))/iu;
-
-function limparSinopse(texto?: string) {
-  if (!texto) return "";
-  return texto.split(/\n+/).map((paragrafo) => {
-    const frases = Array.from(new Intl.Segmenter("pt-BR", { granularity: "sentence" }).segment(paragrafo));
-    return frases.map(({ segment }) => segment.trim()).filter((frase) => !trechosPromocionais.test(frase) && !/^[“"«].+[”"»]\s*[—–-]\s*\S/u.test(frase)).join(" ");
-  }).filter(Boolean).join("\n\n");
 }
 
 /** a nota de quem leu no the bookside (e um pedacinho de resenha) */
@@ -208,13 +198,12 @@ function UmaPorVez() {
       (l) => chaveTitulo(l.titulo) === chaveTitulo(naFila.titulo),
     ) ??
       naFila);
-  const sinopse = limparSinopse(useSinopseEmPortugues(livro).texto);
+
   const classificacaoDe = useClassificacoes(livro ? [livro] : [], (l) => l.genero);
   const tipos = livro ? classificacaoDe(livro).generos : [];
   const amigas = useAmigasQueLeram();
   const leram = livro ? (amigas.get(chaveTitulo(livro.titulo)) ?? []) : [];
-  const [sinopseAberta, setSinopseAberta] = useState(false);
-  useEffect(() => setSinopseAberta(false), [livro?.id]);
+
 
   // infinita: perto do fim da fila já busca outra leva e junta no fim (sem repetir)
   const pedindo = useRef(false);
@@ -261,7 +250,7 @@ function UmaPorVez() {
     if (!indicacoes.carregando) indicacoes.maisUmaRodada();
   }
 
-  const botao = "grid size-11 shrink-0 place-items-center rounded-md border border-bordo/30 text-bordo hover:bg-creme";
+  const botao = "grid size-11 shrink-0 place-items-center rounded-full border border-white/40 text-[#f4efdf] hover:bg-white/10";
   const icone = (d: string, cor = "currentColor") => (
     <svg
       width="22"
@@ -279,10 +268,10 @@ function UmaPorVez() {
   );
 
   return (
-    <section className="mx-6 mt-5 rounded-md border border-bordo/15 bg-rosa-fundo/60 p-4 lg:mx-0 lg:p-6">
+    <section className="mt-5 min-w-0">
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-        <h2 className="text-sm font-semibold text-bordo">Para você</h2>
-        {queroLer ? <Link href="/estantes" className="text-xs font-semibold text-bordo underline">{queroLer} na lista Quero ler</Link> : null}
+        <h2 className="text-[16px] font-semibold text-ameixa">Para você</h2>
+        {queroLer ? <Link href="/estantes" className="text-xs font-medium text-cinza">{queroLer} na lista Quero ler</Link> : null}
       </div>
 
       {fila === null ? (
@@ -298,38 +287,27 @@ function UmaPorVez() {
       ) : livro ? (
         <div
           key={livro.id}
-          className="mt-3 grid animate-subir grid-cols-[auto_minmax(0,1fr)] items-start gap-3 sm:gap-5"
+          className="mt-3 animate-subir overflow-hidden rounded-[18px] bg-[#35466a] p-4 text-[#f4efdf] sm:p-6"
         >
-          <Link href={`/livro/${livro.id}`} className="flex-none">
-            <CapaAuto livro={livro} cor={livro.cor} className="w-[62px] sm:w-[96px] lg:w-[112px]" />
-          </Link>
-          <div className="flex min-w-0 flex-1 flex-col">
-            {!/^pra\s/i.test(livro.motivo) ? <p className="text-xs font-medium text-bordo">{livro.motivo}</p> : null}
-            <p className="mt-1 break-words font-revista text-[21px] leading-tight text-ameixa sm:text-[26px]">
-              {livro.titulo}
-            </p>
-            <p className="mt-1 text-sm text-tinta-suave">
-              <Link href={`/autor/${encodeURIComponent(livro.autor)}`} className="underline-offset-4 hover:text-bordo hover:underline">
-                {livro.autor}
-              </Link>
-              {livro.ano ? ` · ${livro.ano}` : ""}
-              {livro.paginas ? ` · ${livro.paginas} páginas` : ""}
-            </p>
-            {tipos.length ? (
-              <ul aria-label="Tipos de livro" className="mt-3 flex flex-wrap gap-1.5">
-                {tipos.map((tipo) => <li key={tipo} className="rounded-sm border border-bordo/20 bg-creme-quente px-2.5 py-1 text-xs font-medium capitalize text-bordo">{tipo}</li>)}
-              </ul>
-            ) : null}
-            <div className="mt-3 flex flex-wrap items-center gap-2">
-              <button type="button" onClick={() => responder("quero")} className="min-h-11 rounded-md bg-bordo px-3.5 text-sm font-semibold text-creme hover:bg-bordo-suave">Quero ler</button>
-              <button type="button" aria-label="Dispensar recomendação" title="Dispensar recomendação" className={botao} onClick={() => responder(null)}>
-                {icone("M6 6l12 12M18 6L6 18")}
-              </button>
-              <button type="button" aria-label="Registrar como lido" title="Registrar como lido" className={botao} onClick={() => responder("lido")}>
-                {icone("M5 12.5l4.5 4.5L19 7.5")}
-              </button>
+          <div className="grid grid-cols-[minmax(0,1fr)_minmax(96px,42%)] items-center gap-3">
+            <div className="min-w-0">
+              <p className="text-[11px] font-medium uppercase tracking-[.12em] text-[#d5dced]">{tipos[0] ?? "Seleção literária"}</p>
+              <Link href={`/livro/${livro.id}`} className="mt-2 block break-words font-revista text-[24px] leading-[1.12] sm:text-[30px]">{livro.titulo}</Link>
+              <Link href={`/autor/${encodeURIComponent(livro.autor)}`} className="mt-2 block text-[13px] text-[#d5dced]">{livro.autor}</Link>
+              {livro.paginas ? <p className="mt-2 text-xs text-[#d5dced]">{livro.paginas} páginas</p> : null}
             </div>
-            <details className="mt-2 text-tinta-suave">
+            <Link href={`/livro/${livro.id}`} className="relative flex min-w-0 items-center justify-center overflow-hidden rounded-t-[90px] rounded-b-md bg-[#8594ba] px-3 pb-3 pt-8">
+              <span aria-hidden className="absolute right-3 top-2 text-xl text-[#f1d67d]">✦</span>
+              <CapaAuto livro={livro} cor={livro.cor} className="relative w-full max-w-[150px] shadow-lg" />
+            </Link>
+          </div>
+          <div className="mt-5 flex min-w-0 items-center gap-2">
+            <button type="button" onClick={() => responder("quero")} className="min-h-11 flex-1 rounded-full bg-[#f4efdf] px-3 text-sm font-semibold text-[#35466a]">+ Quero ler</button>
+            <button type="button" aria-label="Dispensar recomendação" className={botao} onClick={() => responder(null)}>{icone("M6 6l12 12M18 6L6 18")}</button>
+            <button type="button" aria-label="Registrar como lido" className={botao} onClick={() => responder("lido")}>{icone("M5 12.5l4.5 4.5L19 7.5")}</button>
+          </div>
+          <div className="mt-2">
+            <details className="mt-2 rounded-md bg-creme-quente px-3 text-tinta-suave">
               <summary className="inline-flex min-h-9 cursor-pointer items-center text-xs font-semibold text-bordo hover:underline">Avaliações e opções</summary>
             {leram.length ? (
               <p className="mt-2 flex items-center justify-start gap-1.5 text-[11px] text-tinta-suave sm:justify-start">
@@ -355,17 +333,6 @@ function UmaPorVez() {
             </div>
             </details>
           </div>
-        {sinopse ? (
-          <div className="col-span-2 mt-1 border-t border-descoberta/30 pt-3">
-            <p className="font-semibold text-ameixa">Sinopse</p>
-            <p className={`mt-1 whitespace-pre-line text-sm leading-relaxed text-tinta-suave ${sinopseAberta ? "" : "line-clamp-4"}`}>{sinopse}</p>
-            {sinopse.length > 150 ? (
-              <button type="button" aria-expanded={sinopseAberta} onClick={() => setSinopseAberta((v) => !v)} className="mt-1 min-h-10 text-xs font-semibold text-bordo hover:underline">
-                {sinopseAberta ? "Ler menos" : "Ler sinopse completa"}
-              </button>
-            ) : null}
-          </div>
-        ) : null}
         </div>
       ) : pedindo.current || indicacoes.carregando ? (
         <div className="mt-3 flex animate-pulse items-start gap-3 sm:gap-5">
