@@ -83,7 +83,14 @@ function useRuido(ligado: boolean) {
 /** Os seis quadros são da ilustração original aprovada; nenhum desenho é recriado em SVG. */
 function MascoteFoco(_: { lendo: boolean; concluido: boolean; pausado: boolean }) {
   return <div className="mt-5 flex justify-center">
-    <img src="/brand/foco-mascote.png" alt="Gato bordô com uma caneca e um livro verde" className="h-auto w-[min(65%,220px)] object-contain" />
+    <svg viewBox="0 0 1344 1136" role="img" aria-label="Gato bordô com uma caneca e um livro verde" className="h-auto w-[min(65%,220px)]">
+      <defs>
+        <filter id="foco-fundo-transparente" colorInterpolationFilters="sRGB">
+          <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 -12 0 11.4" />
+        </filter>
+      </defs>
+      <image href="/brand/bd914096-8c43-4e04-92ba-49c2989a14e9.jpeg" width="1344" height="1136" filter="url(#foco-fundo-transparente)" />
+    </svg>
   </div>;
 }
 
