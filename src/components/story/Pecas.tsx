@@ -67,10 +67,23 @@ export const MODELOS: { id: Modelo; nome: string; descricao: string; paletas: Pa
   },
 ];
 
+const paletasLeitura = [
+  P("claro", "creme", "#F8F2EB", "#721426", "#75555A", "#721426", "#E5D6CA", "#F8F2EB"),
+  P("escuro", "bordô escuro", "#390913", "#FFF3E5", "#E6C7C5", "#FFF3E5", "#75424B", "#390913"),
+];
+export const MODELOS_LEITURA: typeof MODELOS = [
+  { id: "editorial", nome: "Minimalista", descricao: "Capa em destaque", paletas: paletasLeitura },
+  { id: "exlibris", nome: "Fotográfico", descricao: "Sua foto de fundo", paletas: [paletasLeitura[1], paletasLeitura[0]] },
+  { id: "contracapa", nome: "Adesivo", descricao: "Cartão compacto", paletas: paletasLeitura },
+  { id: "memorias", nome: "Editorial", descricao: "Página de revista", paletas: paletasLeitura },
+];
+
 /** o conteúdo de uma peça, igual para todos os modelos */
 export type Conteudo = {
   /** frase editorial do evento (ex.: "mais uma última página.") */
   chamada: string;
+  tipo?: "lendo" | "mes" | "terminei";
+  foto?: string;
   livro?: LivroSalvo;
   /** para o mês: as capas */
   livros?: LivroSalvo[];
@@ -333,7 +346,70 @@ const Memorias = forwardRef<HTMLDivElement, Props>(function Memorias({ c, format
   );
 });
 
+/* Modelos de leitura atual, independentes das retrospectivas e resenhas. */
+function BarraLeitura({ c, p, lateral = false }: { c: Conteudo; p: Paleta; lateral?: boolean }) {
+  if (c.progresso === undefined) return null;
+  const valor = Math.max(0, Math.min(100, c.progresso));
+  const paginas = c.dados.some(d => d.rotulo === "páginas") && c.livro?.paginas;
+  return <div style={{ width: "100%", display: "flex", flexDirection: lateral ? "row" : "column", alignItems: "center", gap: 7 }}>
+    <div style={{ height: 5, borderRadius: 5, background: p.bloco, width: "100%", overflow: "hidden" }}><div style={{ height: "100%", width: `${valor}%`, borderRadius: 5, background: p.destaque }} /></div>
+    <span style={{ fontSize: 8, flexShrink: 0, letterSpacing: lateral ? 0 : ".12em", color: p.texto, textTransform: "uppercase" }}>{valor}%{lateral ? "" : " lido"}{!lateral && paginas && c.livro?.paginaAtual !== undefined ? ` · ${c.livro.paginaAtual} de ${paginas} páginas` : ""}</span>
+  </div>;
+}
+const LeituraAtual = forwardRef<HTMLDivElement, Props & { modelo: Modelo }>(function LeituraAtual({ c, formato, paleta: p, modelo }, ref) {
+  const story = formato === "story", quadrado = formato === "quadrado";
+  const titulo = c.livro?.titulo ?? "";
+  const escuro = ehEscura(p.fundo);
+  const marca = <Assinatura cor={p.texto} claro={escuro} />;
+  const nome = (base: number, cor = p.texto) => c.mostrarTitulo && titulo ? <p style={{ fontFamily: serif, fontSize: tamTitulo(titulo, base), lineHeight: 1.13, color: cor, ...clamp(3) }}>{titulo}</p> : null;
+  const autor = (cor = p.suave) => c.mostrarAutor && c.livro ? <p style={{ fontSize: 9, letterSpacing: ".12em", textTransform: "uppercase", color: cor, ...clamp(2) }}>{c.livro.autor}</p> : null;
+  const leitor = c.leitor ? <span style={{ fontSize: 8, color: p.suave }}>@{c.leitor}</span> : null;
+  if (modelo === "contracapa") return <div ref={ref} style={{ width: 360, height: 140, background: "transparent", padding: 8, boxSizing: "border-box", fontFamily: sans }}>
+    <div style={{ height: "100%", background: p.fundo, borderRadius: 16, padding: 12, display: "flex", alignItems: "center", gap: 13, color: p.texto }}>
+      {c.mostrarCapa && c.livro ? <Capa l={c.livro} largura={60} sombra={false} /> : null}
+      <div style={{ flex: 1, minWidth: 0, borderLeft: `1px solid ${p.bloco}`, paddingLeft: 12, display: "flex", flexDirection: "column", gap: 5 }}>
+        <span style={{ fontSize: 8, letterSpacing: ".16em", textTransform: "uppercase", ...clamp(1) }}>{c.chamada}</span>
+        {nome(15)}{autor()}<BarraLeitura c={c} p={p} />
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>{leitor}<span style={{ marginLeft: "auto" }}>{marca}</span></div>
+      </div>
+    </div>
+  </div>;
+  if (modelo === "exlibris") {
+    const fotoP = c.foto ? { ...p, texto: "#FFF3E5", suave: "#FFF3E5", destaque: "#FFF3E5", bloco: "#FFFFFF55" } : p;
+    return <Base ref={ref} formato={formato} fundo={p.fundo} estilo={{ paddingTop: story ? 48 : 25, paddingBottom: story ? 68 : 26 }}>
+      {c.foto ? <><img src={c.foto} alt="" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} /><div style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg,rgba(0,0,0,.28),transparent 35%,rgba(0,0,0,.65))" }} /></> : null}
+      <div style={{ position: "relative", display: "flex", justifyContent: "center" }}><Assinatura cor={fotoP.texto} claro={!!c.foto || escuro} /></div>
+      <div style={{ position: "relative", marginTop: "auto", display: "flex", flexDirection: "column", gap: 10, width: "90%" }}>
+        <span style={{ fontSize: 8, letterSpacing: ".18em", textTransform: "uppercase", color: fotoP.texto }}>{c.chamada}</span>
+        <div style={{ borderLeft: `1px solid ${fotoP.suave}`, paddingLeft: 12, display: "flex", flexDirection: "column", gap: 5 }}>{nome(story ? 29 : 23, fotoP.texto)}{autor(fotoP.suave)}</div>
+        <BarraLeitura c={c} p={fotoP} />{c.leitor ? <span style={{ fontSize: 8, color: fotoP.suave }}>@{c.leitor}</span> : null}
+      </div>
+    </Base>;
+  }
+  if (modelo === "memorias") return <Base ref={ref} formato={formato} fundo={p.fundo} estilo={{ paddingTop: story ? 45 : 20, paddingBottom: story ? 55 : 20 }}>
+    <div style={{ borderTop: `1px solid ${p.bloco}`, paddingTop: 10 }}><p style={{ fontFamily: serif, fontStyle: "italic", fontSize: story ? 27 : 21, color: p.texto, ...clamp(2) }}>{c.chamada}</p></div>
+    <div style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column", justifyContent: "center", alignItems: "center", gap: story ? 12 : 6, textAlign: "center" }}>
+      {c.mostrarCapa ? <Capas c={c} largura={story ? 145 : quadrado ? 75 : 108} sombra={false} /> : null}
+      {nome(story ? 24 : 19)}{autor()}
+      <BarraLeitura c={c} p={p} lateral />
+    </div>
+    <Dados c={c} cor={p.texto} suave={p.suave} fio={p.bloco} />
+    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 8 }}>{leitor}<span style={{ marginLeft: "auto" }}>{marca}</span></div>
+  </Base>;
+  return <Base ref={ref} formato={formato} fundo={p.fundo} estilo={{ paddingTop: story ? 64 : 22, paddingBottom: story ? 40 : 18, alignItems: "center", textAlign: "center" }}>
+    <p style={{ fontSize: story ? 12 : 9, letterSpacing: ".25em", textTransform: "uppercase", fontWeight: 600, color: p.texto, ...clamp(2) }}>{c.chamada}</p>
+    <span style={{ width: 30, height: 1, background: p.destaque, marginTop: story ? 22 : 8 }} />
+    <div style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: story ? 18 : 7, width: "100%" }}>
+      {c.mostrarCapa ? <Capas c={c} largura={story ? 164 : quadrado ? 88 : 126} sombra={!escuro} /> : null}
+      <div style={{ display: "flex", flexDirection: "column", gap: 6, maxWidth: 290 }}>{nome(story ? 29 : 21)}{autor()}</div>
+      <div style={{ width: "85%", marginTop: story ? 8 : 0 }}><BarraLeitura c={c} p={p} /></div>
+    </div>
+    {leitor}<div style={{ marginTop: 6 }}>{marca}</div>
+  </Base>;
+});
+
 export const Peca = forwardRef<HTMLDivElement, Props & { modelo: Modelo }>(function Peca({ modelo, ...props }, ref) {
+  if (props.c.tipo === "lendo") return <LeituraAtual ref={ref} modelo={modelo} {...props} />;
   if (modelo === "exlibris") return <ExLibris ref={ref} {...props} />;
   if (modelo === "contracapa") return <Contracapa ref={ref} {...props} />;
   if (modelo === "memorias") return <Memorias ref={ref} {...props} />;
@@ -343,6 +419,6 @@ export const Peca = forwardRef<HTMLDivElement, Props & { modelo: Modelo }>(funct
 /** frases editoriais por evento (a pessoa pode trocar por uma direta ou escrever a sua) */
 export const CHAMADAS: Record<"terminei" | "lendo" | "mes", string[]> = {
   terminei: ["Terminei de ler", "Última página", "Leitura concluída"],
-  lendo: ["Minha leitura atual", "Lendo agora", "Diário de leitura"],
+  lendo: ["Leitura atual", "Lendo agora", "Minha leitura atual"],
   mes: ["Meu mês de leitura", "O mês em livros", "Leituras do mês"],
 };
