@@ -689,7 +689,7 @@ export function InicioColecao({ direcao = "atual" }: { direcao?: DirecaoInicio }
       <div className={estilos.experimento} data-visual="vivo">
         <Topo novo />
         <nav className={estilos.abasInicioNovas} aria-label="Seções do Início">
-          {(["inicio","feed","descobrir"] as const).map((aba) => <button key={aba} type="button" aria-pressed={abaInicio === aba} onClick={() => setAbaInicio(aba)}>{aba === "inicio" ? "Início" : aba === "feed" ? "Feed" : "Descobrir"}</button>)}
+          {(["inicio","feed","descobrir"] as const).map((aba) => <button key={aba} type="button" aria-pressed={abaInicio === aba} onClick={() => setAbaInicio(aba)}><Icone tamanho={16} d={aba === "inicio" ? "M3 10l9-7 9 7v10h-6v-6H9v6H3z" : aba === "feed" ? ICONES.juntos : ICONES.bussola} /><span>{aba === "inicio" ? "Início" : aba === "feed" ? "Feed" : "Descobrir"}</span></button>)}
         </nav>
         {abaInicio === "inicio" ? <div className={estilos.inicioDiario}>
           <div className={estilos.citacaoInicio}><EntrePalavras proposta /></div>
