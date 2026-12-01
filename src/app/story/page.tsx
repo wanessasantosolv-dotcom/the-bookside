@@ -2,7 +2,7 @@
 
 import { fotografarPng } from "@/lib/fotografar";
 import { useSearchParams } from "next/navigation";
-import { Suspense, useMemo, useRef, useState } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { CHAMADAS, FORMATOS, MODELOS_LEITURA, MODELOS_FINALIZADA, MODELOS_MES, capacidadeMes, Peca, type EventoCalendario, type Conteudo, type Formato, type Modelo } from "@/components/story/Pecas";
 import { diasDeLeitura, paginasDoLivro } from "@/lib/numeros";
 import { leiturasConcluidas, registrosUnicos } from "@/lib/leituras";
@@ -194,10 +194,22 @@ function Conteudo() {
 
   const vazio = (tipo !== "mes" && !livro) || (tipo === "mes" && (modelo === "contracapa" ? !Object.keys(calendario).length && !doMes.length : !doMes.length));
   const alto = adesivo ? 140 : FORMATOS.find((f) => f.id === formato)!.alto;
-  const escala = 0.86;
+  const areaPrevia = useRef<HTMLDivElement>(null);
+  const [medidasPrevia, setMedidasPrevia] = useState({ largura: 320, altura: 720 });
+  useEffect(() => {
+    const el = areaPrevia.current;
+    if (!el) return;
+    const medir = () => setMedidasPrevia({ largura: el.clientWidth, altura: window.innerHeight });
+    medir();
+    const observer = new ResizeObserver(medir);
+    observer.observe(el);
+    window.addEventListener("resize", medir);
+    return () => { observer.disconnect(); window.removeEventListener("resize", medir); };
+  }, []);
+  const escala = Math.max(.15, Math.min((medidasPrevia.largura - 36) / 360, adesivo ? .88 : Math.min(.95, Math.max(230, medidasPrevia.altura * .59) / alto)));
   const rotulo = "mb-2 block text-[12px] font-semibold text-tinta-suave";
-  const chip = (ativo: boolean) => `flex min-h-10 items-center rounded-[6px] border px-3 text-[13px] ${ativo ? "border-bordo bg-rosa-fundo font-semibold text-bordo" : "border-linha text-ameixa hover:border-bege"}`;
-  const select = "h-11 w-full appearance-none rounded-[6px] border border-linha bg-transparent px-3 text-[14px] text-ameixa outline-none focus:border-bordo";
+  const chip = (ativo: boolean) => `flex min-h-10 items-center rounded-full border px-3 text-[12px] ${ativo ? "border-bordo bg-rosa-fundo font-semibold text-bordo" : "border-linha text-ameixa hover:border-bege"}`;
+  const select = "h-10 w-full rounded-lg border border-linha bg-creme px-3 text-[13px] text-ameixa outline-none focus:border-bordo";
 
   const interruptor = (id: string, nome: string) => (
     <button key={id} type="button" aria-pressed={on(id)} onClick={() => setMostrar((m) => ({ ...m, [id]: !on(id) }))} className={chip(on(id))}>
@@ -207,55 +219,66 @@ function Conteudo() {
   );
 
   return (
-    <div className="flex flex-1 flex-col pb-10 lg:bg-jornal lg:px-10 lg:pt-6">
-      <div className="flex items-center justify-between px-5 pt-2 lg:px-0 lg:pt-0">
-        <Voltar padrao="/numeros" className="-ml-2 flex min-h-11 w-fit items-center px-2 text-[13px] font-semibold text-bordo" />
-        <h1 className="font-revista text-[20px] text-bordo italic lg:text-[24px]">Compartilhar</h1>
-      </div>
-
-      <div className="mt-2 lg:grid lg:grid-cols-[minmax(0,3fr)_minmax(340px,2fr)] lg:items-start lg:gap-10">
-        {/* pré-visualização: a arte em si, sobre fundo neutro */}
-        <div className="lg:sticky lg:top-6">
-          <div className="flex justify-center bg-[#E9E4DE] px-4 py-6 lg:rounded-[8px] lg:py-10">
-            {vazio ? (
-              <div className="flex h-[400px] w-[300px] items-center justify-center rounded-[6px] border border-dashed border-bege p-8 text-center text-[14px] text-cinza italic">
-                {tipo === "lendo" ? "nenhum livro em lendo agora." : tipo === "terminei" ? "nenhum livro lido com data ainda." : `nenhum livro terminado em ${MESES[mesNum - 1]} de ${anoMes}.`}
-              </div>
-            ) : (
-              <div style={{ width: 360 * escala, height: alto * escala }} className={adesivo ? "" : "shadow-[0_24px_50px_-24px_rgba(43,20,32,.55)]"}>
-                <div style={{ transform: `scale(${escala})`, transformOrigin: "top left" }}>
-                  <Peca ref={quadro} modelo={modelo} c={conteudo} formato={formato} paleta={paleta} />
-                </div>
-              </div>
-            )}
-          </div>
-          {!adesivo ? <div role="radiogroup" aria-label="formato" className="mt-3 flex justify-center gap-2 px-5">
-            {FORMATOS.map((f) => (
-              <button key={f.id} type="button" role="radio" aria-checked={formato === f.id} onClick={() => (setFormato(f.id), setPaginaMes(0))} className={chip(formato === f.id)}>
-                {f.nome}
-                <span className="ml-1.5 hidden text-[11px] font-normal text-cinza sm:inline">{f.px}</span>
-              </button>
-            ))}
-          </div> : <p className="mt-3 text-center text-xs text-cinza">PNG transparente · 1080 × 420</p>}
-          {totalPaginasMes > 1 ? <div className="mt-3 flex items-center justify-center gap-3">
-            <button type="button" aria-label="Página anterior" disabled={paginaVisivel === 0} onClick={() => setPaginaMes(paginaVisivel - 1)} className="grid size-9 place-items-center rounded-full border border-linha text-bordo disabled:opacity-30">‹</button>
-            <span className="text-xs text-cinza">Página {paginaVisivel + 1} de {totalPaginasMes}</span>
-            <button type="button" aria-label="Próxima página" disabled={paginaVisivel + 1 >= totalPaginasMes} onClick={() => setPaginaMes(paginaVisivel + 1)} className="grid size-9 place-items-center rounded-full border border-linha text-bordo disabled:opacity-30">›</button>
-          </div> : null}
+    <div className="mx-auto flex w-full max-w-[1320px] min-w-0 flex-1 flex-col px-4 pb-8 pt-3 sm:px-6 lg:px-8 lg:pt-5">
+      <header className="mb-4 flex items-center justify-between gap-3 lg:mb-5">
+        <div className="flex min-w-0 items-center gap-3">
+          <Voltar padrao="/numeros" className="flex min-h-10 shrink-0 items-center text-[13px] font-semibold text-bordo" />
+          <h1 className="truncate text-[20px] font-semibold tracking-tight text-ameixa lg:text-[24px]">Compartilhar</h1>
         </div>
-
-        {/* controles */}
-        <div className="mt-6 space-y-6 px-5 lg:mt-0 lg:px-0">
-          <div role="radiogroup" aria-label="o que compartilhar" className="flex justify-center gap-1 rounded-full bg-creme-quente p-1">
-            {([["terminei", "Terminei"], ["lendo", "Lendo"], ["mes", "Meu mês"]] as const).map(([id, r]) => (
-              <button key={id} type="button" role="radio" aria-checked={tipo === id} onClick={() => { setTipo(id); setChamada(null); setPropria(""); setPaginaMes(0); setModelo("editorial"); setPaletaId((id === "lendo" ? MODELOS_LEITURA : id === "terminei" ? MODELOS_FINALIZADA : MODELOS_MES)[0].paletas[0].id); }} className={`min-h-10 flex-1 rounded-full px-2 text-[13px] ${tipo === id ? "bg-creme font-semibold text-bordo shadow-sm" : "text-cinza"}`}>
+        <span className="hidden text-xs text-cinza lg:block">Sua leitura, do seu jeito</span>
+      </header>
+      <div className="mb-4 lg:mb-6"><div role="radiogroup" aria-label="o que compartilhar" className="mx-auto flex w-full max-w-[370px] items-center justify-center gap-1 rounded-full bg-creme-quente p-1">
+            {([["lendo", "Lendo"], ["terminei", "Terminei"], ["mes", "Meu mês"]] as const).map(([id, r]) => (
+              <button key={id} type="button" role="radio" aria-checked={tipo === id} onClick={() => { setTipo(id); setChamada(null); setPropria(""); setPaginaMes(0); setModelo("editorial"); setPaletaId((id === "lendo" ? MODELOS_LEITURA : id === "terminei" ? MODELOS_FINALIZADA : MODELOS_MES)[0].paletas[0].id); }} className={`min-h-9 flex-1 whitespace-nowrap rounded-full px-3 text-[12px] sm:text-[13px] ${tipo === id ? "bg-creme font-semibold text-bordo shadow-sm" : "text-cinza"}`}>
                 {r}
               </button>
             ))}
+          </div></div>
+      <div className="grid min-w-0 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(320px,390px)] lg:items-start lg:gap-6">
+        <section className="min-w-0 lg:sticky lg:top-5" aria-label="Prévia da arte">
+          <div className="overflow-hidden rounded-2xl border border-linha bg-creme-quente">
+            <div className="flex items-center justify-between gap-2 border-b border-linha px-4 py-2.5">
+              <span className="text-xs font-medium text-tinta-suave">Prévia</span>
+              <span className="text-[11px] text-cinza">{adesivo ? "PNG transparente" : FORMATOS.find(f => f.id === formato)?.px}</span>
+            </div>
+            <div ref={areaPrevia} className="flex min-w-0 items-center justify-center overflow-hidden px-4 py-4 lg:py-5" style={{ minHeight: adesivo ? 160 : undefined, backgroundImage: adesivo ? "conic-gradient(#D9D2C8 25%, #EEE8DF 0 50%, #D9D2C8 0 75%, #EEE8DF 0)" : undefined, backgroundSize: adesivo ? "18px 18px" : undefined }}>
+              {vazio ? <div className="flex min-h-48 max-w-[260px] items-center justify-center text-center text-[13px] text-cinza">
+                {tipo === "lendo" ? "Você não tem uma leitura em andamento." : tipo === "terminei" ? "Nenhum livro concluído com data." : "Não há registros para este modelo no mês selecionado."}
+              </div> : <div style={{ width: 360 * escala, height: alto * escala }} className={adesivo ? "" : "shrink-0 shadow-[0_12px_24px_-10px_rgba(43,20,32,.32)]"}>
+                <div style={{ width: 360, height: alto, transform: `scale(${escala})`, transformOrigin: "top left" }}>
+                  <Peca ref={quadro} modelo={modelo} c={conteudo} formato={formato} paleta={paleta} />
+                </div>
+              </div>}
+            </div>
+            <div className="border-t border-linha bg-creme px-3 py-2">{!adesivo ? <div role="radiogroup" aria-label="formato" className="flex flex-wrap justify-center gap-1.5">
+            {FORMATOS.map((f) => (
+              <button key={f.id} type="button" role="radio" aria-checked={formato === f.id} onClick={() => (setFormato(f.id), setPaginaMes(0))} className={`min-h-8 rounded-full px-3 text-[11px] font-medium ${formato === f.id ? "bg-creme text-bordo shadow-sm" : "text-cinza"}`}>
+                {f.nome}
+                <span className="hidden">{f.px}</span>
+              </button>
+            ))}
+          </div> : <p className="text-center text-xs text-cinza">PNG transparente · 1080 × 420</p>}
+          {totalPaginasMes > 1 ? <div className="mt-1 flex items-center justify-center gap-3">
+            <button type="button" aria-label="Página anterior" disabled={paginaVisivel === 0} onClick={() => setPaginaMes(paginaVisivel - 1)} className="grid size-9 place-items-center rounded-full border border-linha text-bordo disabled:opacity-30">‹</button>
+            <span className="text-xs text-cinza">Página {paginaVisivel + 1} de {totalPaginasMes}</span>
+            <button type="button" aria-label="Próxima página" disabled={paginaVisivel + 1 >= totalPaginasMes} onClick={() => setPaginaMes(paginaVisivel + 1)} className="grid size-9 place-items-center rounded-full border border-linha text-bordo disabled:opacity-30">›</button>
+          </div> : null}</div>
           </div>
-
-          {tipo !== "mes" && opcoesLivro.length ? (
-            <label className="block">
+          <div className="mt-3"><div className="flex gap-2">
+            {podeCompartilhar ? (
+              <button type="button" onClick={() => gerar("compartilhar")} disabled={gerando || vazio} className="flex h-11 flex-1 items-center justify-center rounded-full bg-bordo text-[14px] font-semibold text-creme disabled:opacity-45">
+                {gerando ? "gerando…" : "Compartilhar"}
+              </button>
+            ) : null}
+            <button type="button" onClick={() => gerar("salvar")} disabled={gerando || vazio} className={`flex h-11 flex-1 items-center justify-center rounded-full text-[14px] font-semibold disabled:opacity-45 ${podeCompartilhar ? "border border-bege text-ameixa" : "bg-bordo text-creme"}`}>
+              {gerando && !podeCompartilhar ? "gerando…" : "Salvar imagem"}
+            </button>
+          </div>
+          {aviso ? <p className="text-[13px] text-cinza">{aviso}</p> : null}</div>
+        </section>
+        <section className="min-w-0 space-y-4 rounded-2xl border border-linha bg-creme p-4 lg:p-5" aria-label="Personalizar arte">
+          <div className="border-b border-linha pb-4">{tipo !== "mes" && opcoesLivro.length ? (
+            <label className="block min-w-0">
               <span className={rotulo}>Livro</span>
               <select value={livro?.id ?? ""} onChange={(ev) => setLivroId(ev.target.value)} className={select}>
                 {opcoesLivro.map((l) => (
@@ -267,7 +290,7 @@ function Conteudo() {
             </label>
           ) : null}
           {tipo === "mes" ? (
-            <label className="block">
+            <label className="block min-w-0">
               <span className={rotulo}>Mês</span>
               <select value={mesSel} onChange={(ev) => (setMesSel(ev.target.value), setPaginaMes(0))} className={select}>
                 {[...new Set([mesSel, ...meses])].sort().reverse().map((m) => (
@@ -277,28 +300,26 @@ function Conteudo() {
                 ))}
               </select>
             </label>
-          ) : null}
-
+          ) : null}</div>
           <div>
-            <span className={rotulo}>Modelo</span>
-            <div className={`grid gap-2 ${tipo === "mes" ? "grid-cols-3" : "grid-cols-4"}`}>
+            <div className="mb-3 flex items-center justify-between"><h2 className="text-[14px] font-semibold text-ameixa">Modelo</h2><span className="text-[11px] text-cinza">{modelos.length} opções</span></div>
+            <div className={`grid gap-2 sm:gap-3 ${tipo === "mes" ? "grid-cols-3" : "grid-cols-4"}`}>
               {modelos.map((m) => {
                 const p = m.id === modelo ? paleta : m.paletas[0];
                 return (
-                  <button key={m.id} type="button" aria-pressed={modelo === m.id} onClick={() => { setModelo(m.id); setPaletaId(m.paletas[0].id); setPaginaMes(0); if (tipo === "mes") setMostrar(v => ({ ...v, mesTitulo: m.id === "exlibris", mesAutor: m.id === "exlibris" })); }} className={`min-w-0 rounded-lg border p-1.5 text-center ${modelo === m.id ? "border-bordo bg-rosa-fundo" : "border-linha hover:border-bege"}`}>
-                    <div aria-hidden="true" className="relative mx-auto h-[96px] w-[54px] max-w-full overflow-hidden rounded-sm" style={{ background: tipo !== "mes" && m.id === "contracapa" ? "#E9E4DE" : p.fundo }}>
-                      {(tipo === "mes" ? m.id === "contracapa" ? Object.keys(calendario).length > 0 || doMes.length > 0 : doMes.length > 0 : !vazio) ? <div className="pointer-events-none absolute left-0 top-0 h-full w-full" ><div style={{ transform: "scale(0.15)", transformOrigin: "top left", width: 360, marginTop: tipo !== "mes" && m.id === "contracapa" ? 37 : 0 }}><Peca modelo={m.id} c={tipo === "mes" ? { ...conteudo, paginaMes: 0, mostrarTitulo: m.id === modelo ? conteudo.mostrarTitulo : m.id === "exlibris", mostrarAutor: m.id === modelo ? conteudo.mostrarAutor : m.id === "exlibris" } : conteudo} formato="story" paleta={p} /></div></div> : null}
+                  <button key={m.id} type="button" aria-pressed={modelo === m.id} onClick={() => { setModelo(m.id); setPaletaId(m.paletas[0].id); setPaginaMes(0); if (tipo === "mes") setMostrar(v => ({ ...v, mesTitulo: m.id === "exlibris", mesAutor: m.id === "exlibris" })); }} className={`min-w-0 rounded-xl border p-1.5 pb-2 text-center transition-colors ${modelo === m.id ? "border-bordo bg-creme-quente" : "border-linha bg-creme hover:border-bege"}`}>
+                    <div aria-hidden="true" className="relative mx-auto h-[112px] w-[63px] max-w-full overflow-hidden rounded-[3px]" style={{ background: tipo !== "mes" && m.id === "contracapa" ? "#E9E4DE" : p.fundo }}>
+                      {(tipo === "mes" ? m.id === "contracapa" ? Object.keys(calendario).length > 0 || doMes.length > 0 : doMes.length > 0 : !vazio) ? <div className="pointer-events-none absolute left-0 top-0 h-full w-full" ><div style={{ transform: "scale(0.175)", transformOrigin: "top left", width: 360, marginTop: tipo !== "mes" && m.id === "contracapa" ? 44 : 0 }}><Peca modelo={m.id} c={tipo === "mes" ? { ...conteudo, paginaMes: 0, mostrarTitulo: m.id === modelo ? conteudo.mostrarTitulo : m.id === "exlibris", mostrarAutor: m.id === modelo ? conteudo.mostrarAutor : m.id === "exlibris" } : conteudo} formato="story" paleta={p} /></div></div> : null}
                     </div>
-                    <span className="mt-1.5 block truncate text-[10px] font-semibold text-ameixa sm:text-xs">{m.nome}</span>
+                    <span className="mt-2 block min-h-[28px] text-[10px] font-medium leading-tight text-ameixa sm:text-[11px]">{m.nome}</span>
                   </button>
                 );
               })}
             </div>
           </div>
-
-          {fotografico ? <div>
+          {fotografico ? <div className="rounded-xl border border-linha p-3">
             <label className={rotulo} htmlFor="foto-story">Foto de fundo</label>
-            <input id="foto-story" type="file" accept="image/*" className="block w-full text-xs text-ameixa" onChange={(ev) => {
+            <input id="foto-story" type="file" accept="image/*" className="block w-full text-xs text-ameixa file:mr-2 file:rounded-full file:border-0 file:bg-creme-quente file:px-3 file:py-2 file:text-xs file:font-medium file:text-bordo" onChange={(ev) => {
               const arquivo = ev.target.files?.[0];
               if (!arquivo) return;
               if (arquivo.size > 15 * 1024 * 1024) { setAviso("Escolha uma foto de até 15 MB."); return; }
@@ -310,12 +331,12 @@ function Conteudo() {
             {foto ? <button type="button" className="mt-2 text-xs font-semibold text-bordo" onClick={() => setFoto(undefined)}>Remover foto</button> : <p className="mt-2 text-xs text-cinza">Escolha uma foto sua ou use o fundo liso.</p>}
           </div> : null}
           <div>
-            <span className={rotulo}>Paleta</span>
+            <span className={rotulo}>Cor do fundo</span>
             <div className="flex flex-wrap gap-2">
               {infoModelo.paletas.map((p) => (
-                <button key={p.id} type="button" aria-pressed={paleta.id === p.id} aria-label={p.nome} title={p.nome} onClick={() => setPaletaId(p.id)} className={`flex items-center gap-2 rounded-[6px] border px-2.5 py-1.5 text-[12px] ${paleta.id === p.id ? "border-bordo text-bordo" : "border-linha text-ameixa"}`}>
+                <button key={p.id} type="button" aria-pressed={paleta.id === p.id} aria-label={p.nome} title={p.nome} onClick={() => setPaletaId(p.id)} className={`flex min-h-10 items-center gap-2 rounded-full border px-3 py-1.5 text-[12px] ${paleta.id === p.id ? "border-bordo text-bordo" : "border-linha text-ameixa"}`}>
                   <span aria-hidden className="flex overflow-hidden rounded-full border border-black/10">
-                    {[p.fundo, p.destaque, p.bloco].map((c, i) => (
+                    {[p.fundo, p.destaque].map((c, i) => (
                       <span key={i} className="block size-4" style={{ background: c }} />
                     ))}
                   </span>
@@ -324,9 +345,10 @@ function Conteudo() {
               ))}
             </div>
           </div>
-
-          <div>
-            <span className={rotulo}>Frase</span>
+          <details className="rounded-xl border border-linha">
+            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between px-3 text-[13px] font-semibold text-ameixa [&::-webkit-details-marker]:hidden">Personalizar texto <span aria-hidden className="text-cinza">⌄</span></summary>
+            <div className="border-t border-linha p-3"><div>
+            <span className={rotulo}>Título da arte</span>
             <div className="flex flex-wrap gap-2">
               {CHAMADAS[tipo].map((f) => (
                 <button key={f} type="button" aria-pressed={!propria && frase === f} onClick={() => (setChamada(f), setPropria(""))} className={chip(!propria && frase === f)}>
@@ -334,11 +356,13 @@ function Conteudo() {
                 </button>
               ))}
             </div>
-            <input value={propria} onChange={(ev) => setPropria(ev.target.value.slice(0, 48))} placeholder="ou escreva a sua (até 48 letras)" className={`${select} mt-2`} />
-          </div>
-
-          <div>
-            <span className={rotulo}>O que aparece</span>
+            <input value={propria} onChange={(ev) => setPropria(ev.target.value.slice(0, 48))} placeholder="Escreva um título personalizado" className={`${select} mt-2`} />
+          </div></div>
+          </details>
+          <details className="rounded-xl border border-linha">
+            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between px-3 text-[13px] font-semibold text-ameixa [&::-webkit-details-marker]:hidden">Informações da leitura <span aria-hidden className="text-cinza">⌄</span></summary>
+            <div className="border-t border-linha p-3"><div>
+            <span className={rotulo}>Informações visíveis</span>
             <div className="flex flex-wrap gap-2">
               {tipo !== "mes" ? [...(fotografico && (tipo === "lendo" || foto) ? [] : [interruptor("capa", "capa")]), interruptor("titulo", "título"), interruptor("autor", "autoria")] : interruptor("capa", "capas")}
               {tipo === "mes" && modelo !== "contracapa" ? [
@@ -358,20 +382,9 @@ function Conteudo() {
               ) : null}
             </div>
             <p className="mt-2 text-[11px] text-cinza">Só aparecem informações que existem no seu registro. Seu @ fica de fora, a menos que você ligue.</p>
-          </div>
-
-          <div className="sticky bottom-[calc(76px+env(safe-area-inset-bottom))] z-10 flex gap-2 bg-creme py-2 lg:static lg:bg-transparent">
-            {podeCompartilhar ? (
-              <button type="button" onClick={() => gerar("compartilhar")} disabled={gerando || vazio} className="flex h-12 flex-1 items-center justify-center rounded-[6px] bg-bordo text-[14px] font-semibold text-creme disabled:opacity-45">
-                {gerando ? "gerando…" : "Compartilhar"}
-              </button>
-            ) : null}
-            <button type="button" onClick={() => gerar("salvar")} disabled={gerando || vazio} className={`flex h-12 flex-1 items-center justify-center rounded-[6px] text-[14px] font-semibold disabled:opacity-45 ${podeCompartilhar ? "border border-bege text-ameixa" : "bg-bordo text-creme"}`}>
-              {gerando && !podeCompartilhar ? "gerando…" : "Salvar imagem"}
-            </button>
-          </div>
-          {aviso ? <p className="text-[13px] text-cinza">{aviso}</p> : null}
-        </div>
+          </div></div>
+          </details>
+        </section>
       </div>
     </div>
   );
