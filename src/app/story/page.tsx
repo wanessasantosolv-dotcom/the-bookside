@@ -79,7 +79,7 @@ function Conteudo() {
   const [paletaId, setPaletaId] = useState(infoModelo.paletas[0].id);
   const paleta = infoModelo.paletas.find((p) => p.id === paletaId) ?? infoModelo.paletas[0];
   const [foto, setFoto] = useState<string>();
-  const adesivo = tipo === "lendo" && modelo === "contracapa";
+  const adesivo = tipo !== "mes" && modelo === "contracapa";
   const fotografico = tipo !== "mes" && modelo === "exlibris";
   const editorialLeitura = tipo === "lendo" && modelo === "memorias";
   const [formato, setFormato] = useState<Formato>("story");
@@ -244,13 +244,13 @@ function Conteudo() {
 
           <div>
             <span className={rotulo}>Modelo</span>
-            <div className={`grid gap-2 ${tipo === "terminei" ? "grid-cols-3" : "grid-cols-4"}`}>
+            <div className="grid grid-cols-4 gap-2">
               {modelos.map((m) => {
                 const p = m.id === modelo ? paleta : m.paletas[0];
                 return (
                   <button key={m.id} type="button" aria-pressed={modelo === m.id} onClick={() => (setModelo(m.id), setPaletaId(m.paletas[0].id))} className={`min-w-0 rounded-lg border p-1.5 text-center ${modelo === m.id ? "border-bordo bg-rosa-fundo" : "border-linha hover:border-bege"}`}>
-                    <div aria-hidden="true" className="relative mx-auto h-[96px] w-[54px] max-w-full overflow-hidden rounded-sm" style={{ background: tipo === "lendo" && m.id === "contracapa" ? "#E9E4DE" : p.fundo }}>
-                      {!vazio ? <div className="pointer-events-none absolute left-0 top-0 h-full w-full" ><div style={{ transform: "scale(0.15)", transformOrigin: "top left", width: 360, marginTop: tipo === "lendo" && m.id === "contracapa" ? 37 : 0 }}><Peca modelo={m.id} c={conteudo} formato="story" paleta={p} /></div></div> : null}
+                    <div aria-hidden="true" className="relative mx-auto h-[96px] w-[54px] max-w-full overflow-hidden rounded-sm" style={{ background: tipo !== "mes" && m.id === "contracapa" ? "#E9E4DE" : p.fundo }}>
+                      {!vazio ? <div className="pointer-events-none absolute left-0 top-0 h-full w-full" ><div style={{ transform: "scale(0.15)", transformOrigin: "top left", width: 360, marginTop: tipo !== "mes" && m.id === "contracapa" ? 37 : 0 }}><Peca modelo={m.id} c={conteudo} formato="story" paleta={p} /></div></div> : null}
                     </div>
                     <span className="mt-1.5 block truncate text-[10px] font-semibold text-ameixa sm:text-xs">{m.nome}</span>
                   </button>
@@ -306,9 +306,9 @@ function Conteudo() {
               {tipo !== "mes" ? [...(fotografico && (tipo === "lendo" || foto) ? [] : [interruptor("capa", "capa")]), interruptor("titulo", "título"), interruptor("autor", "autoria")] : interruptor("capa", "capas")}
               {temNota ? interruptor("nota", "avaliação") : null}
               {temProgresso ? interruptor("progresso", "progresso") : null}
-              {comValor.filter((d) => tipo !== "lendo" || editorialLeitura || (!adesivo && d.id === "paginas")).map((d) => interruptor(d.id, d.rotulo))}
-              {tipo !== "lendo" && temCitacao && !(tipo === "terminei" && temResenha && on("resenha")) ? interruptor("citacao", "citação favorita") : null}
-              {tipo !== "lendo" && temResenha && (tipo === "terminei" || !(temCitacao && on("citacao"))) ? interruptor("resenha", "trecho da resenha") : null}
+              {comValor.filter((d) => !adesivo && (tipo !== "lendo" || editorialLeitura || d.id === "paginas")).map((d) => interruptor(d.id, d.rotulo))}
+              {!adesivo && tipo !== "lendo" && temCitacao && !(tipo === "terminei" && temResenha && on("resenha")) ? interruptor("citacao", "citação favorita") : null}
+              {!adesivo && tipo !== "lendo" && temResenha && (tipo === "terminei" || !(temCitacao && on("citacao"))) ? interruptor("resenha", "trecho da resenha") : null}
               {usuario ? (
                 <button type="button" aria-pressed={!!mostrar.leitor} onClick={() => setMostrar((m) => ({ ...m, leitor: !m.leitor }))} className={chip(!!mostrar.leitor)}>
                   {mostrar.leitor ? "✓ " : ""}@{usuario}
