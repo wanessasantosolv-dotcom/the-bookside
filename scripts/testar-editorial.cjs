@@ -54,7 +54,7 @@ async function executar() {
     page.on("pageerror", (e) => erros.push(e.message));
     await simularSessao(page, structuredClone(dados));
     const seletor = page.getByRole("navigation", { name: "Comparar versões do Início" });
-    const nomes = ["Versão atual", "Editorial essencial", "Editorial cromático", "Aplicativo premium"];
+    const nomes = ["Versão atual", "Editorial essencial", "Editorial cromático", "Aplicativo premium", "Premium cromático"];
     for (const largura of [360, 390, 430, 768, 1024, 1440, 1920]) {
       await page.setViewportSize({ width: largura, height: 900 });
       await page.goto(base + "/inicio");
@@ -95,9 +95,9 @@ async function executar() {
     await page.getByRole("radio", { name: "Escuro", exact: true }).click();
     await page.locator('html[data-modo="escuro"]').waitFor();
     await page.keyboard.press("Escape");
-    await page.goto(base + "/inicio?visual=cromatico");
+    await page.goto(base + "/inicio?visual=mescla");
     await page.locator('html[data-modo="escuro"]').waitFor();
-    if (process.env.BOOKSIDE_TEST_CAPTURES) await page.screenshot({ path: `${process.env.BOOKSIDE_TEST_CAPTURES}/cromatico-escuro.png`, fullPage: true });
+    if (process.env.BOOKSIDE_TEST_CAPTURES) await page.screenshot({ path: `${process.env.BOOKSIDE_TEST_CAPTURES}/mescla-escuro.png`, fullPage: true });
 
     for (const rota of ["/estantes", "/descobrir", "/comunidade", "/perfil?aba=jornada", "/livro/selecao-local", "/caderno"]) {
       for (const width of [390, 1440]) {
@@ -120,7 +120,7 @@ async function executar() {
     await vazia.getByText("Nenhuma leitura em andamento").waitFor();
     await vazia.getByText(/Não foi possível carregar os desafios/).waitFor();
     assert.deepEqual(erros, []);
-    console.log("OK: quatro versões em sete larguras, edição e foco, modo escuro, navegação, manifesto, sessão sintética, biblioteca vazia e falha de API");
+    console.log("OK: cinco versões em sete larguras, edição e foco, modo escuro, navegação, manifesto, sessão sintética, biblioteca vazia e falha de API");
   } finally {
     await browser.close();
   }

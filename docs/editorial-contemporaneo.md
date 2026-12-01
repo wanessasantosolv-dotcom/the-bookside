@@ -1,6 +1,6 @@
 # Editorial Contemporâneo
 
-A homologação apresenta quatro estados em `/inicio`. Use a faixa **Comparar versões do Início** ou abra `?visual=essencial`, `?visual=cromatico` e `?visual=premium`. Sem parâmetro, o Início atual continua sendo a referência, já sincronizada com a versão publicada, que moveu a citação diária para Descobrir.
+A homologação apresenta cinco estados em `/inicio`. Use a faixa **Comparar versões do Início** ou abra `?visual=essencial`, `?visual=cromatico` `?visual=premium` e `?visual=mescla`. Sem parâmetro, o Início atual continua sendo a referência, já sincronizada com a versão publicada, que moveu a citação diária para Descobrir.
 
 ## Diagnóstico e critérios
 
@@ -22,7 +22,9 @@ A homologação apresenta quatro estados em `/inicio`. Use a faixa **Comparar ve
 - **Editorial cromático.** Um único campo verde profundo sustenta a leitura, com papel nas áreas adjacentes. Meta adjacente em desktop e imediatamente abaixo no mobile. Amigos e clubes voltam a superfícies neutras.
 - **Aplicativo premium.** Leitura compacta sempre disponível. O controle contextual mostra Minha leitura ou Comunidade. Meta, desafios e experiências ficam juntos, e amigos e clubes compõem o segundo recorte.
 
-As três propostas se conectam à biblioteca, ao feed, aos desafios e aos clubes já existentes. O controle de comparação não salva registros. O progresso e a conclusão conservam a sincronização e o cálculo existentes. O acesso à revista continua condicionado à janela editorial existente.
+- **Premium cromático.** A leitura compacta e as seções Minha leitura e Comunidade recebem a superfície verde-floresta e a ação clara do Editorial cromático. A cor se concentra na leitura.
+
+As propostas se conectam à biblioteca, ao feed, aos desafios e aos clubes já existentes. O controle de comparação não salva registros. O progresso e a conclusão conservam a sincronização e o cálculo existentes. O acesso à revista continua condicionado à janela editorial existente.
 
 ## Sistema visual
 
@@ -36,6 +38,6 @@ As três propostas se conectam à biblioteca, ao feed, aos desafios e aos clubes
 
 ## Verificação
 
-Os testes existentes de descoberta, Entrelinhas e estabilização são executados com Node. `scripts/testar-editorial.cjs` compara as quatro versões em 360, 390, 430, 768, 1024, 1440 e 1920 px com Chromium e sessão sintética. Para reproduzir, rode um build com Vercel Preview, ref homologação, URL do Supabase de homologação e chave fictícia. A suíte intercepta todas as chamadas externas durante o teste e não acessa bancos reais. Use Playwright Core via `NODE_PATH` e informe o caminho do Chromium em `CHROMIUM_PATH` se necessário. `BOOKSIDE_TEST_CAPTURES` permite salvar comparações em uma pasta local.
+Os testes existentes de descoberta, Entrelinhas e estabilização são executados com Node. `scripts/testar-editorial.cjs` compara as cinco versões em 360, 390, 430, 768, 1024, 1440 e 1920 px com Chromium e sessão sintética. Para reproduzir, rode um build com Vercel Preview, ref homologação, URL do Supabase de homologação e chave fictícia. A suíte intercepta todas as chamadas externas durante o teste e não acessa bancos reais. Use Playwright Core via `NODE_PATH` e informe o caminho do Chromium em `CHROMIUM_PATH` se necessário. `BOOKSIDE_TEST_CAPTURES` permite salvar comparações em uma pasta local.
 
 A validação em navegador local não comprova email de autenticação, sincronização entre dispositivos nem comportamento físico do PWA. A escolha de uma proposta e a aplicação estrutural às demais páginas acontecem após a avaliação na homologação.

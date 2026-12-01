@@ -93,17 +93,18 @@
 
 .experimento[data-visual="essencial"] .grade { grid-template-areas: "leitura" "amigos" "clubes" "meta" "desafios" "revista" "especial"; }
 .experimento[data-visual="essencial"] :is(.cartaoLeitura, .leituraVazia) { border: 0; border-block: 1px solid var(--color-linha); background: transparent; padding-inline: 0; }
-.experimento[data-visual="cromatico"] { --inicio-superficie: #243e37; --inicio-hero: #fff8ed; --inicio-progresso: #c4d8bd; --inicio-acao: #f0e5d6; --inicio-sobre-acao: #283e36; }
+.experimento:is([data-visual="cromatico"], [data-visual="mescla"]) { --inicio-superficie: #243e37; --inicio-hero: #fff8ed; --inicio-progresso: #c4d8bd; --inicio-acao: #f0e5d6; --inicio-sobre-acao: #283e36; }
 .experimento[data-visual="cromatico"] .grade { grid-template-areas: "leitura" "meta" "amigos" "clubes" "desafios" "revista" "especial"; }
-.experimento[data-visual="cromatico"] :is(.cartaoLeitura, .leituraVazia) { color: var(--inicio-hero); min-height: 168px; }
-.experimento[data-visual="cromatico"] :is(.cartaoLeitura, .leituraVazia) :global(.text-descoberta-tinta) { color: #d7e7d4; }
-.experimento[data-visual="cromatico"] .cartaoLeitura > div > a:hover { color: inherit; text-decoration: underline; }
-.experimento[data-visual="cromatico"] .leituraVazia > a { color: #fff; background: #692536; }
+.experimento[data-visual="cromatico"] :is(.cartaoLeitura, .leituraVazia) { min-height: 168px; }
+.experimento:is([data-visual="cromatico"], [data-visual="mescla"]) .leituraVazia { color: var(--inicio-hero); }
+.experimento:is([data-visual="cromatico"], [data-visual="mescla"]) :is(.cartaoLeitura, .leituraVazia) :global(.text-descoberta-tinta) { color: #d7e7d4; }
+.experimento:is([data-visual="cromatico"], [data-visual="mescla"]) .cartaoLeitura > div > a:hover { color: inherit; text-decoration: underline; }
+.experimento:is([data-visual="cromatico"], [data-visual="mescla"]) .leituraVazia > a { color: #fff; background: #692536; }
 .experimento[data-visual="cromatico"] .meta { padding: 14px 16px; border-inline-start: 3px solid var(--color-bordo); background: var(--color-papel); }
-.experimento[data-visual="premium"] .grade { grid-template-areas: "leitura" "contexto" "amigos" "clubes" "meta" "desafios" "revista" "especial"; gap: 14px; }
-.experimento[data-visual="premium"] .cartaoLeitura { padding: 12px; }
-.experimento[data-visual="premium"] .cartaoLeitura > a { width: clamp(55px, 13vw, 78px); }
-.experimento[data-visual="premium"] .cartaoLeitura > div > a { font-size: 21px; }
+.experimento:is([data-visual="premium"], [data-visual="mescla"]) .grade { grid-template-areas: "leitura" "contexto" "amigos" "clubes" "meta" "desafios" "revista" "especial"; gap: 14px; }
+.experimento:is([data-visual="premium"], [data-visual="mescla"]) .cartaoLeitura { padding: 12px; }
+.experimento:is([data-visual="premium"], [data-visual="mescla"]) .cartaoLeitura > a { width: clamp(55px, 13vw, 78px); }
+.experimento:is([data-visual="premium"], [data-visual="mescla"]) .cartaoLeitura > div > a { font-size: 21px; }
 
 .painel {
   position: fixed; inset: auto 0 0; width: min(100%, 560px); max-width: none;
@@ -142,13 +143,13 @@
                          "amigos amigos amigos amigos amigos amigos clubes clubes clubes clubes clubes clubes"
                          "revista revista revista revista revista revista desafios desafios desafios especial especial especial";
   }
-  .experimento[data-visual="premium"] .grade {
+  .experimento:is([data-visual="premium"], [data-visual="mescla"]) .grade {
     grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 28px;
   }
-  .experimento[data-visual="premium"] .grade:has(.meta[hidden]) {
+  .experimento:is([data-visual="premium"], [data-visual="mescla"]) .grade:has(.meta[hidden]) {
     grid-template-areas: "leitura leitura" "contexto contexto" "amigos clubes";
   }
-  .experimento[data-visual="premium"] .grade:has(.amigos[hidden]) {
+  .experimento:is([data-visual="premium"], [data-visual="mescla"]) .grade:has(.amigos[hidden]) {
     grid-template-areas: "leitura leitura" "contexto contexto" "meta desafios" "revista especial";
   }
 }

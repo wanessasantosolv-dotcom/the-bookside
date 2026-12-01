@@ -508,9 +508,9 @@ export function InicioColecao({ direcao = "atual" }: { direcao?: DirecaoInicio }
   const fezTeste = useEntrelinhas((s) => !!s.resultado);
   const [grupo, setGrupo] = useState<"leituras" | "comunidade">("leituras");
   if (direcao !== "atual") {
-    const premium = direcao === "premium";
-    const mostrarLeituras = !premium || grupo === "leituras";
-    const mostrarComunidade = !premium || grupo === "comunidade";
+    const comNavegacaoContextual = direcao === "premium" || direcao === "mescla";
+    const mostrarLeituras = !comNavegacaoContextual || grupo === "leituras";
+    const mostrarComunidade = !comNavegacaoContextual || grupo === "comunidade";
     const meta = <div className={estilos.meta} hidden={!mostrarLeituras}><MetaLombadas editorial /></div>;
     return (
       <div className={estilos.experimento} data-visual={direcao}>
@@ -520,7 +520,7 @@ export function InicioColecao({ direcao = "atual" }: { direcao?: DirecaoInicio }
             <h2 id="continuar-leitura">Continuar leitura</h2>
             <LeituraAtual novo />
           </section>
-          {premium ? (
+          {comNavegacaoContextual ? (
             <div className={estilos.contexto} role="group" aria-label="Seções do Início">
               <button type="button" aria-pressed={grupo === "leituras"} onClick={() => setGrupo("leituras")}>Minha leitura</button>
               <button type="button" aria-pressed={grupo === "comunidade"} onClick={() => setGrupo("comunidade")}>Comunidade</button>
