@@ -60,7 +60,7 @@ export function EntrePalavras({ proposta = false }: { proposta?: boolean } = {})
     atualizar({
       palavrasGuardadas: guardada
         ? guardadas.filter((g) => g.id !== c.id)
-        : [{ id: c.id, texto: c.texto, autor: c.autor, obra: c.obra, em: new Date().toISOString(), origem: "inicio" as const }, ...guardadas].slice(0, 200),
+        : [{ id: c.id, texto: c.texto, autor: c.autor, obra: c.obra, em: new Date().toISOString(), origem: "descobrir" as const }, ...guardadas].slice(0, 200),
     });
     setAviso(guardada ? "citação removida das guardadas" : "citação guardada");
     setTimeout(() => setAviso(""), 2000);
@@ -68,15 +68,10 @@ export function EntrePalavras({ proposta = false }: { proposta?: boolean } = {})
 
   const botao = "grid size-9 place-items-center rounded-full text-bordo/70 hover:bg-creme/60 hover:text-bordo";
   if (proposta) {
-    // versão do início em blocos: página de abertura, neutra, com o texto em destaque
     const acao = "grid size-10 place-items-center rounded-full text-cinza hover:bg-papel hover:text-bordo";
     return (
-      <figure className="rounded-[18px] bg-creme-quente px-5 pt-5 pb-2 text-center shadow-[0_0_0_1px_var(--color-linha)] lg:px-10">
-        <p className="sr-only">quotes</p>
-        <span aria-hidden className="block font-revista text-[44px] leading-[.5] text-bordo">
-          “
-        </span>
-        <blockquote className="mx-auto mt-3 max-w-[560px] font-revista text-[19px] leading-[1.4] text-ameixa lg:text-[21px]">
+      <figure className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-2 border-y border-linha py-3">
+        <blockquote className="col-span-2 font-revista text-base italic leading-snug text-ameixa">
           {c.texto.split(" / ").map((v, i, a) => (
             <span key={i}>
               {v}
@@ -84,14 +79,7 @@ export function EntrePalavras({ proposta = false }: { proposta?: boolean } = {})
             </span>
           ))}
         </blockquote>
-        <span aria-hidden className="mx-auto mt-3 block h-px w-7 bg-bordo" />
-        <figcaption className="mt-2 text-[12px] text-cinza">
-          {c.autor} ·{" "}
-          <Link href={`/buscar?q=${encodeURIComponent(`${c.obra} ${c.autor.replace(/\s*\(.*\)/, "")}`)}`} className="italic hover:text-bordo hover:underline">
-            {c.obra}
-          </Link>
-        </figcaption>
-        <div className="mt-1 flex justify-center">
+        <div className="col-start-2 row-start-2 flex shrink-0">
           <button type="button" onClick={guardar} aria-pressed={guardada} aria-label={guardada ? "Tirar das citações guardadas" : "Guardar citação"} className={`${acao} ${guardada ? "text-bordo" : ""}`}>
             <svg aria-hidden width="16" height="16" viewBox="0 0 24 24" fill={guardada ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round">
               <path d="M6 3h12v18l-6-4.5L6 21z" />
@@ -108,9 +96,15 @@ export function EntrePalavras({ proposta = false }: { proposta?: boolean } = {})
             </svg>
           </button>
         </div>
-        <span role="status" className="block min-h-[14px] text-[11px] text-tinta-suave">
+        <span role="status" className={aviso ? "col-span-2 row-start-3 block pl-3 text-[11px] text-tinta-suave" : "sr-only"}>
           {aviso}
         </span>
+        <figcaption className="col-start-1 row-start-2 min-w-0 self-center text-[12px] text-cinza">
+          {c.autor} ·{" "}
+          <Link href={`/buscar?q=${encodeURIComponent(`${c.obra} ${c.autor.replace(/\s*\(.*\)/, "")}`)}`} className="italic hover:text-bordo hover:underline">
+            {c.obra}
+          </Link>
+        </figcaption>
       </figure>
     );
   }
@@ -459,17 +453,17 @@ export function PalavrasGuardadas() {
   const guardadas = guardadasBruto ?? [];
   if (!guardadas.length) return null;
   return (
-    <section aria-labelledby="t-palavras" className="border-t border-linha pt-6">
-      <h2 id="t-palavras" className={`${titulo} mb-3`}>
-        palavras guardadas.
+    <section aria-labelledby="t-palavras" className="rounded-[24px] bg-citacao-suave p-5 sm:p-6">
+      <h2 id="t-palavras" className="mb-4 font-revista text-2xl font-semibold text-citacao-tinta">
+        Quotes salvos
       </h2>
-      <ul className="divide-y divide-linha">
-        {guardadas.slice(0, 12).map((g) => (
-          <li key={g.id} className="py-3">
-            <p className="font-revista text-[16px] leading-snug text-ameixa italic">{g.texto.replace(/ \/ /g, " / ")}</p>
-            <p className="mt-1 text-[12px] text-cinza">
-              {g.autor} · <i>{g.obra}</i> · descoberta no início
-            </p>
+      <ul className="grid gap-3 sm:grid-cols-2">
+        {guardadas.map((g) => (
+          <li key={g.id} className="rounded-2xl border border-linha bg-creme-quente px-4 py-4">
+            <figure className="border-l-2 border-citacao pl-3">
+              <blockquote className="font-revista text-lg leading-snug text-ameixa italic">“{g.texto}”</blockquote>
+              <figcaption className="mt-2 text-sm text-tinta-suave">{g.autor} · <cite>{g.obra}</cite></figcaption>
+            </figure>
           </li>
         ))}
       </ul>

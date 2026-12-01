@@ -1,5 +1,6 @@
 "use client";
 
+import { modelosFicha, type ModeloFicha } from "@/lib/modelos-ficha-clube";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { AppShell } from "@/components/AppShell";
@@ -25,6 +26,8 @@ function Formulario() {
   const [descricao, setDescricao] = useState("");
   const [capa, setCapa] = useState<string | null>(null);
   const [escolha, setEscolha] = useState<ModoEscolha>("fila");
+  const [modeloFicha, setModeloFicha] = useState<ModeloFicha>("essencial");
+  const [criado, setCriado] = useState<string>();
   const [enviando, setEnviando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
 
@@ -34,16 +37,15 @@ function Formulario() {
     setEnviando(true);
     setErro(null);
     try {
-      const id = await criarClube(nome, descricao, capa);
-      // como o clube escolhe os livros (se o banco ainda não tiver o campo, o clube é criado mesmo assim)
-      if (escolha !== "fila")
-        await editarClube(id, { escolha }).catch(() => {});
+      const id = criado ?? await criarClube(nome, descricao, capa);
+      setCriado(id);
+      await editarClube(id, { escolha, identidade: { modeloFicha } });
       router.push(`/clubes/${id}/convidar?novo=1`);
     } catch (x) {
       setErro(
         faltaTabela(x)
           ? "falta criar as tabelas de clubes no Supabase (supabase/social.sql)."
-          : "não deu para criar agora. tente de novo.",
+          : "Não foi possível concluir a configuração. Tente novamente.",
       );
       setEnviando(false);
     }
@@ -108,6 +110,15 @@ function Formulario() {
           <p className="mt-1.5 text-xs text-cinza">
             dá para mudar depois em “informações do clube”.
           </p>
+        </fieldset>
+        <fieldset>
+          <legend className="font-revista text-xl text-ameixa">Ficha de leitura do clube</legend>
+          <div className="mt-3 grid gap-2">
+            {modelosFicha.map((modelo) => <label key={modelo.id} className={`flex cursor-pointer items-center gap-3 rounded-2xl border px-4 py-3 ${modeloFicha === modelo.id ? "border-bordo bg-rosa-fundo/50" : "border-linha bg-creme-quente"}`}>
+              <input type="radio" name="modeloFicha" value={modelo.id} checked={modeloFicha === modelo.id} onChange={() => setModeloFicha(modelo.id)} className="size-4 shrink-0 accent-bordo" />
+              <span><span className="block font-semibold text-ameixa">{modelo.nome}</span><span className="block text-sm text-cinza">{modelo.descricao}</span></span>
+            </label>)}
+          </div>
         </fieldset>
         {erro ? (
           <p role="alert" className="text-[13px] text-bordo">

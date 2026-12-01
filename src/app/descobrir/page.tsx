@@ -1,5 +1,6 @@
 "use client";
 
+import { EntrePalavras } from "@/components/inicio/Edicao";
 import { Voltar } from "@/components/Voltar";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -12,7 +13,7 @@ import { AlemDosFavoritos } from "@/components/descoberta/AlemDosFavoritos";
 import { Busca, type BuscaControle } from "@/components/descoberta/Busca";
 import { SelecaoDoMomento, SelecoesEditoriais } from "@/components/descoberta/Selecoes";
 import { SUGESTOES_INICIAIS } from "@/lib/descoberta";
-import { ChamadaEntrelinhas } from "@/components/entrelinhas/Chamada";
+import { useClassificacoes } from "@/lib/generos";
 import { useHidratado } from "@/components/PerfilHidratacao";
 import {
   dadosDoTermino,
@@ -65,7 +66,7 @@ export default function DescobrirPage() {
       <div className="flex flex-1 flex-col pb-10 lg:px-12 lg:py-10">
         <div className="mx-auto w-full max-w-[1140px]">
           {hidratado ? (
-            <div className="lg:grid lg:grid-cols-[minmax(0,3fr)_minmax(280px,2fr)] lg:gap-14">
+            <div className={`grid gap-y-6 lg:gap-x-8 ${buscando ? "" : "lg:grid-cols-[minmax(0,3fr)_minmax(300px,2fr)]"}`}>
               {/* coluna principal */}
               <div className="min-w-0">
                 <header className="px-6 pt-3 lg:px-0 lg:pt-0">
@@ -88,35 +89,36 @@ export default function DescobrirPage() {
                     controle={definirControle}
                   />
                 </div>
-                {/* com uma pesquisa ativa, os resultados tomam o lugar da composição editorial */}
-                {!buscando ? (
-                  <>
-                    <UmaPorVez />
-                    <div className="mt-6 min-w-0 space-y-6 px-6 lg:px-0">
-                      <SelecoesEditoriais explorar={explorar} />
-                      <section aria-labelledby="sugestoes-descobrir">
-                        <h2 id="sugestoes-descobrir" className="text-lg font-semibold text-ameixa">Por onde começar</h2>
-                        <div className="mt-2 flex flex-wrap gap-2">
-                          {sugestoes.map((sugestao) => (
-                            <button key={sugestao} type="button" onClick={() => explorar(sugestao)} className="min-h-10 rounded-full border border-linha bg-creme-quente px-3.5 text-sm text-ameixa hover:text-bordo">
-                              {sugestao}
-                            </button>
-                          ))}
-                        </div>
-                      </section>
-                    </div>
-                  </>
-                ) : null}
+                {!buscando && <>
+                  <UmaPorVez />
+                </>}
               </div>
 
-              {/* coluna complementar (no celular, vem depois, na mesma ordem) */}
               {!buscando ? (
-                <aside className="mt-10 min-w-0 space-y-10 px-6 lg:mt-[118px] lg:px-0">
-                  <SelecaoDoMomento explorar={explorar} />
-                  <AlemDosFavoritos explorar={explorar} />
-                  <EntreLeitores />
-                  <ChamadaEntrelinhas />
-                </aside>
+                <>
+                  <div className="min-w-0 px-6 lg:mt-[118px] lg:px-0">
+                    <SelecaoDoMomento explorar={explorar} />
+                  </div>
+                  <div className="min-w-0 space-y-6 px-6 lg:col-span-2 lg:px-0">
+                    <SelecoesEditoriais explorar={explorar} />
+                    <EntrePalavras proposta />
+                <section aria-labelledby="sugestoes-descobrir">
+                  <h2 id="sugestoes-descobrir" className="text-lg font-semibold text-ameixa">Por onde começar</h2>
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    {sugestoes.map((sugestao) => (
+                      <button key={sugestao} type="button" onClick={() => explorar(sugestao)} className="min-h-10 rounded-full border border-linha bg-creme-quente px-3.5 text-sm text-ameixa hover:text-bordo">
+                        {sugestao}
+                      </button>
+                    ))}
+                  </div>
+                </section>
+
+                    <div className="grid gap-6 lg:grid-cols-2 lg:gap-8">
+                      <AlemDosFavoritos explorar={explorar} />
+                      <EntreLeitores />
+                    </div>
+                  </div>
+                </>
               ) : null}
             </div>
           ) : null}
@@ -124,6 +126,16 @@ export default function DescobrirPage() {
       </div>
     </AppShell>
   );
+}
+
+const trechosPromocionais = /^(?:(?:[✦★*]\s*)?(?:(?:o |a |um |uma )?(?:best[- ]seller|vencedor[ae]?|finalista|premiad[oa]|indicad[oa]|ganhador[ae]?)\b|(?:foi|foram)\s+(?:indicad[oa]s?|premiad[oa]s?)\b|(?:do|da) autor(?:a)?\s+(?:de|premiad[oa]|vencedor[ae]?)\b|(?:livro|romance|obra)\s+(?:vencedor[ae]?|finalista|premiad[oa]|indicad[oa])\b|(?:ganhou|recebeu|venceu)\s+(?:o|a|um|uma)\s+(?:prêmio|prémio|medalha)\b))/iu;
+
+function limparSinopse(texto?: string) {
+  if (!texto) return "";
+  return texto.split(/\n+/).map((paragrafo) => {
+    const frases = Array.from(new Intl.Segmenter("pt-BR", { granularity: "sentence" }).segment(paragrafo));
+    return frases.map(({ segment }) => segment.trim()).filter((frase) => !trechosPromocionais.test(frase) && !/^[“"«].+[”"»]\s*[—–-]\s*\S/u.test(frase)).join(" ");
+  }).filter(Boolean).join("\n\n");
 }
 
 /**
@@ -135,27 +147,28 @@ function useSinopse(livro: Indicacao | undefined) {
   const id = livro?.id;
   const titulo = livro?.titulo ?? "";
   const autor = livro?.autor ?? "";
-  const precisa = !!livro && !livro.sinopse && !(livro.id in buscadas);
+  const original = limparSinopse(livro?.sinopse);
+  const precisa = !!livro && !original && !(livro.id in buscadas);
   useEffect(() => {
     if (!precisa || !id) return;
     const ctrl = new AbortController();
     (async () => {
       // pelo código do catálogo; se não for de lá, pelo título e autoria
       const daObra = await sinopseDaObra(id, ctrl.signal).catch(() => undefined);
-      if (daObra) return daObra;
+      const limpa = limparSinopse(daObra);
+      if (limpa) return limpa;
       const achados = await buscarLivros(`${titulo} ${autor}`.trim()).catch(
         () => [],
       );
-      return achados.find(
-        (l) => l.sinopse && chaveTitulo(l.titulo) === chaveTitulo(titulo),
-      )?.sinopse;
+      return achados.filter((l) => chaveTitulo(l.titulo) === chaveTitulo(titulo))
+        .map((l) => limparSinopse(l.sinopse)).find(Boolean);
     })()
       .then((s) => !ctrl.signal.aborted && setBuscadas((b) => ({ ...b, [id]: s ?? null })))
       .catch(() => setBuscadas((b) => ({ ...b, [id]: null })));
     return () => ctrl.abort();
   }, [precisa, id, titulo, autor]);
   if (!livro) return undefined;
-  return livro.sinopse ?? buscadas[livro.id] ?? undefined;
+  return original || buscadas[livro.id] || undefined;
 }
 
 /** a nota de quem leu no the bookside (e um pedacinho de resenha) */
@@ -252,6 +265,8 @@ function UmaPorVez() {
     ) ??
       naFila);
   const sinopse = useSinopse(livro);
+  const classificacaoDe = useClassificacoes(livro ? [livro] : [], (l) => l.genero);
+  const tipos = livro ? classificacaoDe(livro).generos : [];
   const amigas = useAmigasQueLeram();
   const leram = livro ? (amigas.get(chaveTitulo(livro.titulo)) ?? []) : [];
   const [sinopseAberta, setSinopseAberta] = useState(false);
@@ -286,6 +301,8 @@ function UmaPorVez() {
         titulo: livro.titulo,
         autor: livro.autor,
         capa: livro.capa,
+        genero: livro.genero,
+        categorias: livro.categorias,
         status,
         ...(termino ? dadosDoTermino(termino) : {}),
       });
@@ -298,7 +315,7 @@ function UmaPorVez() {
     indicacoes.maisUmaRodada();
   }
 
-  const botao = "grid size-11 shrink-0 place-items-center rounded-full border border-descoberta text-descoberta-tinta hover:bg-creme";
+  const botao = "grid size-11 shrink-0 place-items-center rounded-md border border-bordo/30 text-bordo hover:bg-creme";
   const icone = (d: string, cor = "currentColor") => (
     <svg
       width="22"
@@ -316,10 +333,10 @@ function UmaPorVez() {
   );
 
   return (
-    <section className="mx-6 mt-5 rounded-[24px_54px_24px_24px] bg-descoberta-suave p-4 lg:mx-0 lg:p-6">
+    <section className="mx-6 mt-5 rounded-md border border-bordo/15 bg-rosa-fundo/60 p-4 lg:mx-0 lg:p-6">
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-        <h2 className="text-sm font-semibold text-descoberta-tinta">Para você</h2>
-        {queroLer ? <Link href="/estantes" className="text-xs font-semibold text-descoberta-tinta underline">{queroLer} na lista Quero ler</Link> : null}
+        <h2 className="text-sm font-semibold text-bordo">Para você</h2>
+        {queroLer ? <Link href="/estantes" className="text-xs font-semibold text-bordo underline">{queroLer} na lista Quero ler</Link> : null}
       </div>
 
       {fila === null ? (
@@ -335,15 +352,13 @@ function UmaPorVez() {
       ) : livro ? (
         <div
           key={livro.id}
-          className="mt-3 flex animate-subir items-start gap-3 sm:gap-5"
+          className="mt-3 grid animate-subir grid-cols-[auto_minmax(0,1fr)] items-start gap-3 sm:gap-5"
         >
           <Link href={`/livro/${livro.id}`} className="flex-none">
             <CapaAuto livro={livro} cor={livro.cor} className="w-[62px] sm:w-[96px] lg:w-[112px]" />
           </Link>
           <div className="flex min-w-0 flex-1 flex-col">
-            <p className="text-xs font-medium text-descoberta-tinta">
-              {livro.motivo}
-            </p>
+            {!/^pra\s/i.test(livro.motivo) ? <p className="text-xs font-medium text-bordo">{livro.motivo}</p> : null}
             <p className="mt-1 break-words font-revista text-[21px] leading-tight text-ameixa sm:text-[26px]">
               {livro.titulo}
             </p>
@@ -354,8 +369,13 @@ function UmaPorVez() {
               {livro.ano ? ` · ${livro.ano}` : ""}
               {livro.paginas ? ` · ${livro.paginas} páginas` : ""}
             </p>
+            {tipos.length ? (
+              <ul aria-label="Tipos de livro" className="mt-3 flex flex-wrap gap-1.5">
+                {tipos.map((tipo) => <li key={tipo} className="rounded-sm border border-bordo/20 bg-creme-quente px-2.5 py-1 text-xs font-medium capitalize text-bordo">{tipo}</li>)}
+              </ul>
+            ) : null}
             <div className="mt-3 flex flex-wrap items-center gap-2">
-              <button type="button" onClick={() => responder("quero")} className="min-h-11 rounded-full bg-bordo px-3.5 text-sm font-semibold text-creme hover:bg-bordo-suave">Quero ler</button>
+              <button type="button" onClick={() => responder("quero")} className="min-h-11 rounded-md bg-bordo px-3.5 text-sm font-semibold text-creme hover:bg-bordo-suave">Quero ler</button>
               <button type="button" aria-label="Dispensar recomendação" title="Dispensar recomendação" className={botao} onClick={() => responder(null)}>
                 {icone("M6 6l12 12M18 6L6 18")}
               </button>
@@ -364,7 +384,7 @@ function UmaPorVez() {
               </button>
             </div>
             <details className="mt-2 text-tinta-suave">
-              <summary className="inline-flex min-h-9 cursor-pointer items-center text-xs font-semibold text-descoberta-tinta hover:underline">Sobre o livro</summary>
+              <summary className="inline-flex min-h-9 cursor-pointer items-center text-xs font-semibold text-bordo hover:underline">Avaliações e opções</summary>
             {leram.length ? (
               <p className="mt-2 flex items-center justify-start gap-1.5 text-[11px] text-tinta-suave sm:justify-start">
                 <span className="flex -space-x-1.5">
@@ -381,18 +401,6 @@ function UmaPorVez() {
               </p>
             ) : null}
             <OQueAcharam livro={livro} />
-            {sinopse ? (
-              <>
-                <p className={`mt-3 text-[13px] leading-normal text-tinta-suave lg:text-[15px] lg:leading-[1.6] ${sinopseAberta ? "" : "line-clamp-4 lg:line-clamp-6"}`}>
-                  {sinopse}
-                </p>
-                {sinopse.length > 280 ? (
-                  <button type="button" onClick={() => setSinopseAberta((v) => !v)} className="mt-1 min-h-9 self-center text-[12px] font-semibold text-bordo sm:self-start">
-                    {sinopseAberta ? "ver menos" : "ver mais"}
-                  </button>
-                ) : null}
-              </>
-            ) : null}
             <div className="mt-2 flex flex-wrap items-center gap-3">
               <Link href={`/livro/${livro.id}`} className="text-[12px] font-semibold text-cinza underline underline-offset-4">
                 ver a página do livro
@@ -401,6 +409,17 @@ function UmaPorVez() {
             </div>
             </details>
           </div>
+        {sinopse ? (
+          <div className="col-span-2 mt-1 border-t border-descoberta/30 pt-3">
+            <p className="font-semibold text-ameixa">Sinopse</p>
+            <p className={`mt-1 whitespace-pre-line text-sm leading-relaxed text-tinta-suave ${sinopseAberta ? "" : "line-clamp-4"}`}>{sinopse}</p>
+            {sinopse.length > 150 ? (
+              <button type="button" aria-expanded={sinopseAberta} onClick={() => setSinopseAberta((v) => !v)} className="mt-1 min-h-10 text-xs font-semibold text-bordo hover:underline">
+                {sinopseAberta ? "Ler menos" : "Ler sinopse completa"}
+              </button>
+            ) : null}
+          </div>
+        ) : null}
         </div>
       ) : pedindo.current || indicacoes.carregando ? (
         <div className="mt-3 flex animate-pulse items-start gap-3 sm:gap-5">

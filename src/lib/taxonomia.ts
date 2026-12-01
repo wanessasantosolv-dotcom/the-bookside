@@ -239,3 +239,5 @@ const PISTAS_DE_DESCOBERTA = /\b(livros?|literatura|romances?|contos?|poesias?|p
 export const ehBuscaDireta = (i: Interpretacao, consulta = "") =>
   !!i.isbn ||
   (!i.criterios.length && !i.sem.length && !i.parecidoCom && !i.avisos.length && !PISTAS_DE_DESCOBERTA.test(norm(consulta)));
+
+export { familias, nomesDaTaxonomia, categoriasDoCaminho } from "./categorias-literarias";

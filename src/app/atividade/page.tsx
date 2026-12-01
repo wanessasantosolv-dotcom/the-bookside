@@ -16,17 +16,19 @@ export default function AtividadesPage() {
   }, []);
   return (
     <AppShell aba="inicio">
-      <div className="mx-auto flex w-full max-w-[760px] flex-1 flex-col pb-10 lg:px-12 lg:py-8">
-        <header className="flex items-center justify-between px-5 pt-2 lg:px-0 lg:pt-0">
-          <Voltar padrao="/inicio" rotulo="início" className="-ml-2 flex min-h-11 items-center px-2 text-[13px] font-semibold text-bordo" />
+      <div className="mx-auto flex w-full max-w-[850px] flex-1 flex-col px-4 pb-10 sm:px-6 lg:px-10 lg:py-8">
+        <header className="flex items-center justify-between pt-2 lg:pt-0">
+          <Voltar padrao="/inicio" rotulo="Início" className="-ml-2 flex min-h-11 items-center px-2 text-[13px] font-semibold text-bordo" />
         </header>
-        <h1 className="mt-2 px-5 font-revista text-[30px] leading-none text-bordo italic lg:px-0 lg:text-[38px]">entre leitores</h1>
-        <p className="mt-2 mb-6 px-5 text-[14px] text-tinta-suave lg:px-0">o que as pessoas que você segue andam lendo.</p>
+        <div className="mt-2 mb-4 rounded-[24px_50px_24px_24px] bg-descoberta-suave p-5 sm:p-6">
+          <h1 className="font-revista text-[34px] leading-none text-ameixa sm:text-[40px]">Entre leitores</h1>
+          <p className="mt-2 text-sm text-descoberta-tinta">Veja o que as pessoas que você segue estão lendo e avaliando.</p>
+        </div>
         <ComConta>
-          <div id="publicar" className="mx-5 mb-5 lg:mx-0">
+          <div id="publicar" className="mb-4 rounded-[22px] bg-diario-suave p-2">
             <Publicar onPublicado={() => setVersao((v) => v + 1)} />
           </div>
-          <FeedCompleto key={versao} />
+          <FeedCompleto versao={versao} />
         </ComConta>
       </div>
     </AppShell>

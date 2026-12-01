@@ -299,6 +299,7 @@ function Linha({
           formatoInicial={l.formato}
           onConfirmar={(t) => {
             setPerguntarTermino(false);
+            if (!t.releituras && usePerfil.getState().livros.find((livro) => livro.id === l.id)?.status === "lido") return;
             editarLivro(l, {
               status: "lido",
               ...dadosDoTermino(t),

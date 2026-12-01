@@ -239,7 +239,7 @@ function Cabecalho({ c, papel, membros, ident }: { c: Clube; papel: Papel | null
   const banner = layout === "compact" ? null : (
     <div className="relative">
       <div
-        className={`h-[110px] w-full bg-cover bg-center sm:h-[150px] lg:h-[190px] ${c.capa || tema || c.identidade ? "" : "pat-estrelas"}`}
+        className={`h-[110px] w-full bg-cover bg-center sm:h-[150px] lg:h-[190px] ${c.capa || tema || ident ? "" : "pat-estrelas"}`}
         style={
           c.capa
             ? { backgroundImage: `url("${c.capa}")` }

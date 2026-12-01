@@ -55,7 +55,7 @@ function guardar(chave: string, resposta: Resposta) {
   cache.set(chave, { resposta, ate: Date.now() + 30 * 60_000 });
 }
 /** versão do motor de descoberta (muda a chave do cache local junto com a do servidor) */
-const VERSAO = "v8";
+const VERSAO = "v9";
 
 /** filtros objetivos: só passam livros cujo dado confirma o critério */
 function confirma(l: LivroBusca, criterios: Caracteristica[]) {

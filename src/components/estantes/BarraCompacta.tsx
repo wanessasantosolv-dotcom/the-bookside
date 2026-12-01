@@ -21,6 +21,7 @@ const BUSCA = "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14z M20 20l-3.5-3.5";
 
 export function BarraCompacta({
   filtros,
+  filtrosVisiveis = false,
   filtro,
   onFiltro,
   busca,
@@ -32,6 +33,7 @@ export function BarraCompacta({
   extra,
 }: {
   filtros: OpcaoFiltro[];
+  filtrosVisiveis?: boolean;
   filtro: string;
   onFiltro: (id: string) => void;
   busca?: string;
@@ -53,8 +55,14 @@ export function BarraCompacta({
   const icone = (on: boolean) => `relative grid size-11 flex-none place-items-center rounded-[6px] border sm:size-10 ${on ? "border-bordo bg-rosa-fundo text-bordo" : "border-linha text-tinta-suave hover:text-ameixa"}`;
   return (
     <div>
+      {filtrosVisiveis && <div role="group" aria-label="Filtrar livros lidos" className="mb-3 flex flex-wrap gap-2">
+        {filtros.map((opcao) => <button type="button" key={opcao.id} aria-pressed={filtro === opcao.id} onClick={() => onFiltro(opcao.id)}
+          className={`min-h-11 rounded-full border px-3 text-sm font-medium ${filtro === opcao.id ? "border-bordo bg-bordo text-creme" : "border-linha bg-papel text-ameixa hover:border-bordo"}`}>
+          {opcao.nome}
+        </button>)}
+      </div>}
       <div className="flex items-center gap-2">
-        <label className="relative min-w-0 flex-1 sm:flex-none">
+        {!filtrosVisiveis && <label className="relative min-w-0 flex-1 sm:flex-none">
           <span className="sr-only">mostrar</span>
           <select value={filtro} onChange={(e) => onFiltro(e.target.value)} className="h-11 w-full appearance-none rounded-[6px] border border-linha bg-transparent pr-8 pl-3 text-[14px] font-semibold text-ameixa outline-none focus:border-bordo sm:h-10 sm:w-auto">
             {filtros.map((f) => (
@@ -66,7 +74,7 @@ export function BarraCompacta({
           <span aria-hidden className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-[11px] text-cinza">
             ▾
           </span>
-        </label>
+        </label>}
         {onBusca ? (
           <label className="hidden h-10 min-w-0 flex-1 items-center gap-2 rounded-[6px] border border-linha px-3 focus-within:border-bordo sm:flex lg:max-w-[340px]">
             <span className="text-cinza">

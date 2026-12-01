@@ -5,11 +5,14 @@
  *
  * 1. Os gêneros que vêm em inglês do catálogo são traduzidos.
  * 2. Quando o gênero é genérico ("ficção", "literatura"…) ou falta, o app
- *    procura o livro na Open Library e lê os assuntos (subjects), que são
+ *    procura a obra nos catálogos e lê seus assuntos, que são
  *    bem mais detalhados, escolhendo o gênero mais específico.
  * O resultado fica guardado no aparelho (por livro).
  */
+import { categoriasDoCaminho, nomesDaTaxonomia } from "@/lib/taxonomia";
 import { useEffect, useState } from "react";
+import { formasDoTitulo, livroLembrado, sinopseDaObra, traducoesDoTitulo } from "@/lib/catalogo";
+import { supabase } from "@/lib/supabase";
 import type { LivroSalvo } from "@/lib/perfil-store";
 
 const sem = (t: string) =>
@@ -23,6 +26,8 @@ const sem = (t: string) =>
 const TRADUCAO: Record<string, string> = {
   fiction: "ficção",
   "literary fiction": "ficção literária",
+  distopia: "ficção distópica",
+  dystopian: "ficção distópica",
   "juvenile fiction": "infantojuvenil",
   "juvenile nonfiction": "infantojuvenil",
   "young adult fiction": "jovem adulto",
@@ -41,7 +46,8 @@ const TRADUCAO: Record<string, string> = {
   "true crime": "crimes reais",
   religion: "religião",
   "comics & graphic novels": "quadrinhos",
-  drama: "teatro",
+  drama: "drama",
+  plays: "teatro",
   "body, mind & spirit": "espiritualidade",
   "business & economics": "negócios",
   science: "ciência",
@@ -56,29 +62,37 @@ const TRADUCAO: Record<string, string> = {
 
 /** do mais específico ao mais geral: o primeiro que bater nos assuntos vence */
 const PELOS_ASSUNTOS: [RegExp, string][] = [
-  [/dystopi|distopi/, "distopia"],
+  [/magic(?:al)? realism|realismo magic[oa]/, "realismo mágico"],
+  [/dystopi|distopi/, "ficção distópica"],
   [/science fiction|ficcao cientifica|space opera|cyberpunk/, "ficção científica"],
-  [/fantasy|fantasia|magic|dragons|fairies|faerie/, "fantasia"],
+  [/\b(?:fantasy|fantasia|dragons|fairies|faerie)\b/, "fantasia"],
   [/horror|terror|ghost stories|haunted/, "terror"],
   [/thriller|suspense|psychological fiction/, "suspense"],
-  [/mystery|detective|crime|murder|policial/, "policial"],
-  [/historical fiction|romance historico|world war/, "romance histórico"],
-  [/romance|love stories|romantic/, "romance"],
-  [/young adult|jovem adulto|teen/, "jovem adulto"],
-  [/juvenile|children|infantil|infantojuvenil/, "infantojuvenil"],
+  [/\b(?:true crime|crimes reais)\b/, "crimes reais"],
+  [/\b(?:mystery|detective|crime fiction|policial)\b/, "policial"],
+  [/romance historico|historical romance/, "romance histórico"],
+  [/historical fiction|ficcao historica/, "ficção histórica"],
+  [/action (?:and|&) adventure|acao e aventura/, "ação e aventura"],
+  [/young adult fiction|ficcao jovem adulto/, "ficção jovem adulto"],
+  [/juvenile fiction|ficcao juvenil/, "ficção juvenil"],
+  [/^romance(?: contemporaneo| de epoca)?$|love stories|romantic fiction|romance novels|historias de amor/, "romance"],
   [/poetry|poesia|poems/, "poesia"],
-  [/biograph|memoir|autobiograph/, "biografia"],
-  [/brazilian (literature|fiction)|literatura brasileira|brazil.*fiction/, "literatura brasileira"],
-  [/classic|classico/, "clássicos"],
+  [/\b(?:memoirs?|memorias)\b/, "memórias"],
+  [/biograph|autobiograph/, "biografia"],
   [/humor|comedy|humorous/, "humor"],
-  [/family|famil/, "drama familiar"],
+  [/family saga|family life|saga familiar|drama familiar/, "drama familiar"],
   [/coming of age|bildungsroman/, "formação"],
-  [/short stories|contos/, "contos"],
-  [/magic(al)? realism|realismo magico/, "realismo mágico"],
+  [/short stories|\bcontos\b/, "contos"],
+  [/\bcronicas?\b/, "crônica"],
   [/\bwar\b|\bwars\b|guerra|military/, "ficção de guerra"],
   [/self-help|autoajuda|personal growth/, "autoajuda"],
   [/essays|ensaios/, "ensaios"],
-  [/contemporary|contemporanea|women|domestic|literary/, "ficção contemporânea"],
+  [/contemporary fiction|ficcao contemporanea/, "ficção contemporânea"],
+  [/brazilian (?:fiction|literature)|ficcao brasileira|literatura brasileira/, "ficção brasileira"],
+  [/classic fiction|classic literature|literatura classica|^classics$|^classicos$/, "clássicos"],
+  [/^drama$|^dramas$/, "drama"],
+  [/^literary fiction$|^ficcao literaria$/, "ficção literária"],
+  [/^history$|^historia$/, "história"],
 ];
 
 /** gêneros que não dizem muito: valem uma busca por algo melhor */
@@ -91,7 +105,12 @@ const GENERICOS = new Set([
   "literature",
   "general",
   "fiction general",
+  "ficcao geral",
   "romance",
+  "infantojuvenil",
+  "jovem adulto",
+  "literatura brasileira",
+  "classicos",
 ]);
 
 /** o gênero do catálogo em português (sem mudar os que já estão em português) */
@@ -101,117 +120,303 @@ export function traduzirGenero(g?: string) {
   return TRADUCAO[k] ?? g.toLowerCase();
 }
 
-function generoDosAssuntos(assuntos: string[]): string | undefined {
-  const texto = assuntos.map(sem).join(" | ");
-  return PELOS_ASSUNTOS.find(([re]) => re.test(texto))?.[1];
+const FACETAS: [RegExp, string][] = [
+  [/\b(?:brazilian(?: literature| fiction)?|literatura brasileira|ficcao brasileira)\b/, "Literatura brasileira"],
+  [/\b(?:young adult|jovem adulto)\b/, "Jovem adulto"],
+  [/\b(?:juvenile|children's fiction|infantil|infantojuvenil)\b/, "Infantojuvenil"],
+  [/\b(?:classics|classico|classicos)\b/, "Clássicos"],
+];
+
+// Sinais explícitos da descrição; também funcionam offline com a sinopse da estante.
+const PELA_DESCRICAO: [RegExp, string][] = [
+  [/\b(realismo magico|magical realism)\b/, "realismo mágico"],
+  [/\b(ficcao cientifica|science fiction|viagem no tempo|time travel)\b/, "ficção científica"],
+  [/\b(distopia|distopico|distopica|dystopian)\b/, "ficção distópica"],
+  [/\b(romance historico|ficcao historica|historical novel|historical fiction|movimento (?:da|de) independencia)\b/, "ficção histórica"],
+  [/\b(historia (?:epica )?de amor|love story|romantic comedy|comedia romantica)\b/, "romance"],
+  [/\b(thriller|suspense psicologico|psychological suspense)\b/, "suspense"],
+  [/\b(investiga(?:r|cao)? (?:um |o )?(?:assassinato|desaparecimento)|desvendar? (?:um |o )?misterio|murder mystery|unsolved murder)\b/, "mistério"],
+  [/\b(drag(?:ao|oes)|reino magico|epic fantasy|fantasia epica)\b/, "fantasia"],
+  [/\b(romance de terror|horror novel|historia de terror)\b/, "terror"],
+  [/\b(saga familiar|family saga|drama familiar)\b/, "drama familiar"],
+  [/\b(coming.of.age|romance de formacao)\b/, "formação"],
+  [/\b(segunda guerra mundial|primeira guerra mundial|historia (?:epica )?de amor,? guerra|world war (?:i|ii|one|two))\b/, "guerra"],
+  [/\b(segredos? (?:de familia|familiares?)|family secrets?)\b/, "segredos de família"],
+  [/\b(amigos de infancia|amizade entre|amigos inseparaveis|childhood friends|lifelong friendship)\b/, "amizade"],
+  [/\b(processo de luto|lidar com (?:o luto|a perda)|coping with grief)\b/, "luto"],
+  [/\b(luta pela independencia|movimento (?:da|de) independencia|independence movement)\b/, "independência política"],
+  [/\b(autobiografia|autobiography)\b/, "autobiografia"],
+  [/\b(coletanea de contos|short story collection)\b/, "contos"],
+];
+
+function categoriasDaDescricao(descricao?: string) {
+  if (!descricao) return [];
+  const texto = sem(descricao.replace(/<[^>]+>/g, " ")).split(/[.!?\n]+/).filter((frase) =>
+    !/\b(finalista|indicado ao|vencedor do|best.?seller|premio de|award.winning)\b/.test(frase)
+  ).join(" ");
+  return PELA_DESCRICAO.filter(([regra]) => regra.test(texto)).map(([, nome]) => nome);
 }
 
-const CACHE = "bookside-generos-v2";
-function lerCache(): Record<string, string | null> {
+const obrasEditoriais: Record<string, string[]> = {
+  "jacqueline harpman|eu que nunca conheci os homens": ["ficção científica", "ficção distópica"],
+  "jacqueline harpman|eu que nao conheci os homens": ["ficção científica", "ficção distópica"],
+  "jacqueline harpman|i who have never known men": ["ficção científica", "ficção distópica"],
+  "riley sager|o massacre da familia hope": ["crime", "mistério", "suspense"],
+  "riley sager|the only one left": ["crime", "mistério", "suspense"],
+  "rachid benzine|o livreiro de gaza": ["ficção literária", "drama", "ficção de guerra"],
+  "rachid benzine|l homme qui lisait des livres": ["ficção literária", "drama", "ficção de guerra"],
+  "matt haig|a biblioteca da meia noite": ["fantasia", "ficção literária"],
+  "matt haig|the midnight library": ["fantasia", "ficção literária"],
+  "socorro acioli|a cabeca do santo": ["realismo mágico", "ficção brasileira"],
+  "socorro acioli|oracao para desaparecer": ["ficção brasileira", "ficção contemporânea", "realismo mágico"],
+  "suzanne collins|amanhecer na colheita": ["ficção distópica", "ação e aventura", "ficção jovem adulto"],
+  "valerie perrin|agua fresca para as flores": ["drama", "ficção"],
+  "victoria aveyard|a rainha vermelha": ["ficção juvenil"],
+  "conceicao evaristo|cancao para ninar menino grande": ["ficção brasileira", "ficção contemporânea"],
+  "taylor jenkins reid|daisy jones and the six": ["ficção histórica", "drama", "romance"],
+};
+
+function editorial(livro: LivroSalvo) {
+  return formasDoTitulo(livro.titulo.replace(/&/g, " and ")).map((titulo) => obrasEditoriais[`${sem(livro.autor)}|${titulo}`]).find(Boolean);
+}
+
+export const generosParaClassificar = [...new Set([
+  ...nomesDaTaxonomia,
+  ...PELA_DESCRICAO.map(([, nome]) => nome),
+  ...PELOS_ASSUNTOS.map(([, genero]) => genero),
+  ...Object.values(TRADUCAO).filter((genero) => !generoGenerico(genero)),
+  ...Object.values(obrasEditoriais).flat(),
+  "ficção geral", "não ficção", "memórias", "crônica",
+])].sort((a, b) => a.localeCompare(b, "pt-BR"));
+
+export function tagsDaClassificacao(livro: LivroSalvo, automaticas: string[] = []) {
+  if (livro.classificacao) return livro.classificacao.tags;
+  const base = sem(livro.genero ?? "");
+  return [...new Set([...FACETAS.filter(([regra]) => regra.test(base)).map(([, tag]) => tag), ...automaticas])];
+}
+
+export function generoGenerico(g?: string) {
+  if (!g) return true;
+  return GENERICOS.has(sem(g)) || GENERICOS.has(sem(traduzirGenero(g) ?? ""));
+}
+
+function generosDosAssuntos(assuntos: string[]) {
+  const normalizados = assuntos.map(sem);
+  return [...new Set(PELOS_ASSUNTOS.filter(([regra]) => normalizados.some((termo) => regra.test(termo))).map(([, genero]) => genero))];
+}
+
+export function generoDosAssuntos(assuntos: string[]) {
+  return generosDosAssuntos(assuntos)[0];
+}
+
+/** Normaliza as categorias de edição usadas pelos cartões e pelo perfil. */
+export function generosDasCategorias(categorias: string[] = [], genero?: string) {
+  const normalizadas = categorias.flatMap((categoria) => {
+    const partes = categoria.split(/\s*\/\s*/);
+    const caminho = sem(categoria);
+    if (/^fiction\s*\/\s*historical(?:\s*\/|$)/.test(caminho)) partes.push("historical fiction");
+    if (/^(?:fiction|young adult fiction|juvenile fiction)\s*\/\s*romance(?:\s*\/|$)/.test(caminho)) partes.push("love stories");
+    if (/^fiction\s*\/\s*literary(?:\s*\/|$)/.test(caminho)) partes.push("literary fiction");
+    return partes;
+  });
+  const principal = generoDeCatalogo(genero);
+  const generos = [...new Set([
+    ...[...categorias, ...(genero ? [genero] : [])].flatMap(categoriasDoCaminho),
+    ...normalizadas.flatMap((item) => TRADUCAO[sem(item)] && !generoGenerico(TRADUCAO[sem(item)]) ? [TRADUCAO[sem(item)]] : []),
+    ...generosDosAssuntos(normalizadas.filter((item) => sem(item) !== "romance")),
+    ...(principal ? [principal] : []),
+  ])];
+  if (!generos.length && normalizadas.some((item) => /^(?:fiction|ficcao|fiction general|ficcao geral)$/.test(sem(item)))) return ["ficção geral"];
+  return generos.length > 1 ? generos.filter((nome) => sem(nome) !== "ficcao geral") : generos;
+}
+
+export function generosDoCatalogo(livro: LivroSalvo) {
+  return combinarCategorias([...(editorial(livro) ?? []), ...generosDasCategorias(livro.categorias, livro.genero), ...categoriasDaDescricao(livro.sinopse)]);
+}
+
+function combinarCategorias(lista: string[]) {
+  const unicas = [...new Set(lista)];
+  return unicas.length > 1 ? unicas.filter((nome) => sem(nome) !== "ficcao geral") : unicas;
+}
+
+function generoDeCatalogo(g?: string) {
+  if (!g) return undefined;
+  const genero = traduzirGenero(g);
+  const canonicos = categoriasDoCaminho(g);
+  if (canonicos.length) return canonicos[canonicos.length - 1];
+  const especifico = generoDosAssuntos(g.split(/\s*\/\s*/));
+  if (especifico && !generoGenerico(especifico)) return especifico;
+  if (!generoGenerico(genero)) return genero;
+  return /ficcao|fiction|^romance$/.test(sem(g)) ? "ficção geral" : undefined;
+}
+
+type DoCatalogo = { generos: string[]; tags: string[]; expiraEm: number };
+const CACHE = "bookside-classificacao-v7";
+function lerCache(): Record<string, DoCatalogo> {
   try {
     return JSON.parse(localStorage.getItem(CACHE) ?? "{}");
   } catch {
     return {};
   }
 }
-function gravarCache(c: Record<string, string | null>) {
+
+const chaveDoLivro = (livro: LivroSalvo) => `${livro.id}:${sem(livro.titulo)}:${sem(livro.autor)}`;
+
+function mesmaObra(livro: LivroSalvo, titulo?: string, autorias?: string[]) {
+  if (!titulo || !autorias?.some((nome) => sem(nome) === sem(livro.autor))) return false;
+  const formas = new Set(formasDoTitulo(livro.titulo));
+  return formasDoTitulo(titulo).some((forma) => formas.has(forma));
+}
+
+async function metadadosNoGoogle(livro: LivroSalvo) {
+  const q = new URLSearchParams({
+    q: `intitle:"${livro.titulo}" inauthor:"${livro.autor}"`,
+    maxResults: "5",
+    fields: "items(volumeInfo(title,authors,categories,description))",
+  });
+  const r = await fetch(`https://www.googleapis.com/books/v1/volumes?${q}`, { signal: AbortSignal.timeout(5000) });
+  if (!r.ok) throw new Error("Catálogo indisponível");
+  const dados = (await r.json()) as { items?: { volumeInfo?: { title?: string; authors?: string[]; categories?: string[]; description?: string } }[] };
+  const correspondentes = (dados.items ?? []).flatMap(({ volumeInfo }) =>
+    volumeInfo && mesmaObra(livro, volumeInfo.title, volumeInfo.authors) ? [volumeInfo] : [],
+  );
+  return {
+    categorias: correspondentes.flatMap((edicao) => edicao.categories ?? []),
+    sinopse: correspondentes.find((edicao) => (edicao.description?.length ?? 0) >= 90)?.description,
+  };
+}
+
+async function assuntosNaOpenLibrary(livro: LivroSalvo): Promise<string[]> {
+  const q = new URLSearchParams({ title: livro.titulo, author: livro.autor, fields: "title,author_name,subject", limit: "5" });
+  const r = await fetch(`https://openlibrary.org/search.json?${q}`, { signal: AbortSignal.timeout(5000) });
+  if (!r.ok) throw new Error("Catálogo indisponível");
+  const dados = (await r.json()) as { docs?: { title?: string; author_name?: string[]; subject?: string[] }[] };
+  return (dados.docs ?? []).flatMap((d) => mesmaObra(livro, d.title, d.author_name) ? (d.subject ?? []).slice(0, 80) : []);
+}
+
+async function generosPelaSinopse(sinopse: string) {
+  const sessao = (await supabase?.auth.getSession())?.data.session;
+  if (!sessao) return null;
+  const resposta = await fetch("/api/livros/generos", {
+    method: "POST",
+    headers: { "content-type": "application/json", authorization: `Bearer ${sessao.access_token}` },
+    body: JSON.stringify({ sinopse: sinopse.slice(0, 5000) }),
+    signal: AbortSignal.timeout(22000),
+  });
+  if (!resposta.ok) return null;
+  const dados = (await resposta.json()) as { generos: string[] };
+  return dados.generos;
+}
+
+const emAndamento = new Map<string, Promise<DoCatalogo>>();
+
+async function buscarClassificacao(livro: LivroSalvo): Promise<DoCatalogo> {
+  const chave = chaveDoLivro(livro);
+  const salvo = lerCache()[chave];
+  if (salvo && salvo.expiraEm > Date.now()) return salvo;
+  const pendente = emAndamento.get(chave);
+  if (pendente) return pendente;
+  const busca = (async () => {
+    const consultar = async (obra: LivroSalvo) => {
+      const [google, open] = await Promise.all([
+        metadadosNoGoogle(obra).catch(() => null),
+        assuntosNaOpenLibrary(obra).catch(() => null),
+      ]);
+      const assuntos = google?.categorias.flatMap((categoria) => categoria.split(/\s*\/\s*/)) ?? [];
+      const doGoogle = generosDasCategorias(google?.categorias ?? []).filter((nome) => nome !== "ficção geral");
+      const daOpen = [...(open ?? []).flatMap(categoriasDoCaminho), ...generosDosAssuntos((open ?? []).filter((assunto) => sem(assunto) !== "romance"))];
+      return { generos: [...new Set([...doGoogle, ...daOpen])], assuntos: [...assuntos, ...(open ?? [])], sinopse: google?.sinopse, completa: google !== null && open !== null };
+    };
+    const local = await consultar(livro);
+    let { generos, assuntos, completa, sinopse } = local;
+    if (generos.filter((nome) => !generoGenerico(nome)).length < 2 && livro.autor) {
+      const alternativas = await traducoesDoTitulo(livro.titulo, AbortSignal.timeout(4500)).catch(() => null);
+      const original = alternativas?.find((item) => item.autor && sem(item.autor) === sem(livro.autor)
+        && !mesmaObra(livro, item.titulo, [item.autor]));
+      if (original) {
+        const outraEdicao = await consultar({ ...livro, titulo: original.titulo });
+        generos = combinarCategorias([...generos, ...outraEdicao.generos]);
+        assuntos = [...assuntos, ...outraEdicao.assuntos];
+        sinopse ??= outraEdicao.sinopse;
+        completa &&= outraEdicao.completa;
+      }
+      completa &&= alternativas !== null;
+    }
+    if (generos.filter((nome) => !generoGenerico(nome)).length < 3) {
+      sinopse ??= await sinopseDaObra(livro.id, AbortSignal.timeout(4500)).catch(() => undefined);
+      if (sinopse && sinopse.length >= 90) {
+        generos = combinarCategorias([...generos, ...categoriasDaDescricao(sinopse)]);
+        const inferidos = await generosPelaSinopse(sinopse).catch(() => null);
+        if (inferidos) generos = [...new Set([...generos, ...inferidos])];
+        else completa = false;
+      }
+    }
+    const tags = FACETAS.filter(([regra]) => assuntos.some((termo) => regra.test(sem(termo)))).map(([, tag]) => tag);
+    // Quando uma fonte falha, permitir nova tentativa mais cedo.
+    const dias = completa ? (generos.length ? 90 : 7) : 1 / 24;
+    const classificacao = { generos, tags, expiraEm: Date.now() + dias * 86400000 };
+    try {
+      localStorage.setItem(CACHE, JSON.stringify({ ...lerCache(), [chave]: classificacao }));
+    } catch {
+      /* sem armazenamento */
+    }
+    return classificacao;
+  })();
+  emAndamento.set(chave, busca);
   try {
-    localStorage.setItem(CACHE, JSON.stringify(c));
-  } catch {
-    /* sem armazenamento */
+    return await busca;
+  } finally {
+    emAndamento.delete(chave);
   }
 }
 
-/** a categoria detalhada da ficha do Google Books (ex.: "Fiction / Thrillers / Suspense") */
-async function categoriasNoGoogle(l: LivroSalvo): Promise<string[]> {
-  const autor = l.autor && !/^autoria/i.test(l.autor) ? `+inauthor:"${l.autor}"` : "";
-  const busca = await fetch(
-    `https://www.googleapis.com/books/v1/volumes?q=intitle:"${encodeURIComponent(l.titulo)}"${encodeURIComponent(autor)}&maxResults=3&fields=items(id)`,
-  );
-  if (!busca.ok) return [];
-  const ids = ((await busca.json()) as { items?: { id: string }[] }).items?.map((x) => x.id) ?? [];
-  const fichas = await Promise.all(
-    ids.slice(0, 2).map((id) =>
-      fetch(`https://www.googleapis.com/books/v1/volumes/${id}?fields=volumeInfo/categories`)
-        .then((r) => (r.ok ? r.json() : {}))
-        .then((d: { volumeInfo?: { categories?: string[] } }) => d.volumeInfo?.categories ?? [])
-        .catch(() => [] as string[]),
-    ),
-  );
-  return fichas.flat();
-}
-
-async function assuntosNaOpenLibrary(l: LivroSalvo): Promise<string[]> {
-  const q = new URLSearchParams({ title: l.titulo, fields: "subject", limit: "3" });
-  if (l.autor && !/^autoria/i.test(l.autor)) q.set("author", l.autor);
-  const r = await fetch(`https://openlibrary.org/search.json?${q}`);
-  if (!r.ok) return [];
-  const d = (await r.json()) as { docs?: { subject?: string[] }[] };
-  return (d.docs ?? []).flatMap((x) => x.subject ?? []).slice(0, 80);
-}
-
-/**
- * O gênero de cada livro, refinado: devolve id → gênero em português.
- * Enquanto busca, usa o gênero do catálogo traduzido.
- */
-export function useGenerosRefinados(livros: LivroSalvo[], generoBase: (l: LivroSalvo) => string | undefined) {
-  const chave = livros.map((l) => l.id).sort().join("|");
-  const [refinados, setRefinados] = useState<Record<string, string | null>>(() =>
-    typeof window === "undefined" ? {} : lerCache(),
-  );
+export function useClassificacoes(livros: LivroSalvo[], generoBase: (l: LivroSalvo) => string | undefined) {
+  const chave = livros.map((livro) => `${chaveDoLivro(livro)}:${livro.classificacao?.genero ?? ""}:${livro.classificacao?.secundarios?.join(",") ?? "-"}:${generoBase(livro) ?? ""}`).sort().join("|");
+  const [catalogo, setCatalogo] = useState<Record<string, DoCatalogo>>({});
   useEffect(() => {
-    let vivo = true;
+    let ativo = true;
     const cache = lerCache();
-    const faltam = livros.filter((l) => {
-      if (l.id in cache) return false;
-      const base = generoBase(l);
-      return !base || GENERICOS.has(sem(traduzirGenero(base) ?? "")) || GENERICOS.has(sem(base));
-    });
-    if (!faltam.length) {
-      setRefinados(cache);
-      return;
-    }
-    (async () => {
-      for (let i = 0; i < faltam.length; i += 4) {
+    setCatalogo(cache);
+    const unicos = [...new Map(livros.map((livro) => [chaveDoLivro(livro), livro])).values()];
+    const faltam = unicos.filter((livro) => livro.classificacao?.secundarios === undefined
+      && !(cache[chaveDoLivro(livro)]?.expiraEm > Date.now()));
+    void (async () => {
+      for (let i = 0; ativo && i < faltam.length; i += 4) {
         const lote = faltam.slice(i, i + 4);
-        const r = await Promise.all(
-          lote.map((l) => generoRefinadoDe(l).then((g) => g ?? undefined).catch(() => undefined)),
-        );
-        lote.forEach((l, k) => {
-          cache[l.id] = r[k] ?? null;
-        });
-        gravarCache(cache);
-        if (vivo) setRefinados({ ...cache });
+        const dados = await Promise.all(lote.map(async (livro) => [chaveDoLivro(livro), await buscarClassificacao(livro)] as const));
+        if (ativo) setCatalogo((anterior) => ({ ...anterior, ...Object.fromEntries(dados) }));
       }
     })();
-    return () => {
-      vivo = false;
-    };
-    // a lista de ids é o que importa
+    return () => { ativo = false; };
+    // Os campos que determinam a consulta estão incluídos em chave.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [chave]);
-  return (l: LivroSalvo) => refinados[l.id] ?? traduzirGenero(generoBase(l));
+
+  return (livro: LivroSalvo) => {
+    const remoto = catalogo[chaveDoLivro(livro)];
+    const bruto = livro.genero ?? generoBase(livro);
+    const anotadas = livro.categorias ?? livroLembrado(livro.id)?.categorias;
+    const base = generosDasCategorias(anotadas, bruto);
+    const automaticos = combinarCategorias([...(editorial(livro) ?? []), ...base, ...categoriasDaDescricao(livro.sinopse ?? livroLembrado(livro.id)?.sinopse), ...(remoto?.generos ?? [])]);
+    const lista = livro.classificacao?.genero
+      ? [livro.classificacao.genero, ...(livro.classificacao.secundarios ?? automaticos)]
+      : automaticos;
+    const unicos = new Map<string, string>();
+    for (const item of lista) {
+      const nome = traduzirGenero(item);
+      if (nome && !unicos.has(sem(nome))) unicos.set(sem(nome), nome);
+    }
+    const generos = [...unicos.values()];
+    const visiveis = generos.length > 1 ? generos.filter((item) => sem(item) !== "ficcao geral") : generos;
+    return { genero: visiveis[0], generos: visiveis, tags: tagsDaClassificacao(livro, remoto?.tags) };
+  };
 }
 
-/** o gênero do livro é genérico (ou falta)? */
-export function generoGenerico(g?: string) {
-  if (!g) return true;
-  return GENERICOS.has(sem(g)) || GENERICOS.has(sem(traduzirGenero(g) ?? ""));
+export function useGenerosRefinados(livros: LivroSalvo[], generoBase: (l: LivroSalvo) => string | undefined) {
+  const classificacaoDe = useClassificacoes(livros, generoBase);
+  return (livro: LivroSalvo) => classificacaoDe(livro).genero;
 }
 
-/** o gênero mais fino de um livro (do aparelho, se já buscou; senão, pelos assuntos da Open Library) */
-export async function generoRefinadoDe(l: LivroSalvo): Promise<string | null> {
-  const cache = lerCache();
-  if (l.id in cache) return cache[l.id];
-  // primeiro a categoria detalhada do Google; se não disser nada, os assuntos da Open Library
-  const g =
-    (await categoriasNoGoogle(l)
-      .then(generoDosAssuntos)
-      .catch(() => undefined)) ??
-    (await assuntosNaOpenLibrary(l)
-      .then(generoDosAssuntos)
-      .catch(() => undefined));
-  cache[l.id] = g ?? null;
-  gravarCache(cache);
-  return g ?? null;
+export async function generoRefinadoDe(livro: LivroSalvo): Promise<string | null> {
+  return livro.classificacao?.genero || editorial(livro)?.[0] || (await buscarClassificacao(livro)).generos[0] || null;
 }

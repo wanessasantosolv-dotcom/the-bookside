@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 import { CapaAuto } from "@/components/CapaAuto";
 import { CapaLivro } from "@/components/CapaLivro";
 import { Carregando, ErroOuFalta, Vazio } from "@/components/social/Estados";
@@ -10,6 +11,7 @@ import { corDoLivro } from "@/lib/cores";
 import { usePerfil, type LivroSalvo } from "@/lib/perfil-store";
 import {
   feedDeAmigas,
+  listaDeSeguidores,
   lendoEntreAmigas,
   lendoOMesmo,
   nomeDe,
@@ -76,7 +78,7 @@ function CartaoGrupo({
   const a = itens[0];
   const perfil = pessoa?.usuario ? `/u/${pessoa.usuario}` : "#";
   return (
-    <article className="rounded-xl border border-linha bg-creme-quente p-4 lg:rounded-[4px] lg:border-fio lg:bg-transparent lg:p-5">
+    <article className="rounded-[22px] border border-linha bg-creme-quente p-4 sm:p-5">
       <div className="flex items-center gap-2.5">
         <Link href={perfil}>
           <Avatar pessoa={pessoa} tamanho={30} />
@@ -117,7 +119,9 @@ function CartaoGrupo({
 /** Destaques do topo do feed: lembrança e amigas lendo o mesmo livro. */
 function Destaques({
   mesmos,
+  mostrarLembranca,
 }: {
+  mostrarLembranca: boolean;
   mesmos: { pessoa: PessoaResumo; livro: LivroSalvo }[];
 }) {
   const livros = usePerfil((s) => s.livros);
@@ -136,12 +140,12 @@ function Destaques({
     .sort((x, y) => y.d.getTime() - x.d.getTime())[0];
 
   const cartao =
-    "flex w-[220px] flex-none items-center gap-3.5 rounded-xl border border-linha bg-creme-quente p-3.5 hover:border-bordo lg:w-auto lg:rounded-[4px] lg:border-fio lg:bg-transparent lg:p-4 lg:hover:bg-papel";
+    "flex min-w-0 items-center gap-3 rounded-2xl bg-diario-suave p-3.5 text-ameixa hover:underline";
   const rotulo =
     "block text-[10px] font-semibold tracking-[.16em] text-bordo uppercase";
 
   const itens = [];
-  if (lembranca) {
+  if (mostrarLembranca && lembranca) {
     const anos = ano - lembranca.d.getFullYear();
     itens.push(
       <Link
@@ -189,21 +193,25 @@ function Destaques({
     );
   if (!itens.length) return null;
   return (
-    <div className="mt-5 flex gap-2.5 overflow-x-auto px-6 pb-1 lg:mt-0 lg:mb-6 lg:grid lg:grid-cols-2 lg:overflow-visible lg:px-0 lg:pb-0">
+    <div className="grid gap-2.5 sm:grid-cols-2">
       {itens}
     </div>
   );
 }
 
-export function FeedCompleto() {
+export function FeedCompleto({ versao = 0 }: { versao?: number }) {
   const eu = useMeuId();
+  const [escolha, setEscolha] = useState<{ conta: string | null; pessoa: string }>();
+  const autor = escolha?.conta === eu ? escolha?.pessoa || undefined : undefined;
+  const seguidos = useConsulta(async () => ({ eu, pessoas: eu ? await listaDeSeguidores(eu, "seguindo") : [] }), [eu]);
+  const amigos = seguidos.dados?.eu === eu ? (seguidos.dados?.pessoas ?? []).filter((pessoa) => pessoa && pessoa.id !== eu).sort((a, b) => nomeDe(a).localeCompare(nomeDe(b), "pt-BR")) : [];
   const feed = useConsulta(async () => {
     const meusLendo = usePerfil
       .getState()
       .livros.filter((l) => l.status === "lendo")
       .map((l) => ({ id: l.id, titulo: l.titulo }));
     const [atividades, lendo, mesmos] = await Promise.all([
-      feedDeAmigas(),
+      feedDeAmigas(autor),
       lendoEntreAmigas(),
       lendoOMesmo(meusLendo).catch(() => []),
     ]);
@@ -212,14 +220,13 @@ export function FeedCompleto() {
       ...atividades.map((a) => a.livro),
       ...lendo.map((l) => l.livro),
     ]);
-    return { atividades, lendo, pessoas, mesmos };
-  }, []);
+    return { atividades, lendo, pessoas, mesmos, eu, autor };
+  }, [eu, autor, versao]);
 
-  if (feed.carregando && !feed.dados) return <Carregando />;
-  if (feed.erro)
-    return <ErroOuFalta erro={feed.erro} onTentar={feed.recarregar} />;
-  const { atividades, lendo, pessoas, mesmos } = feed.dados!;
-  const visiveis = atividades;
+  const dados = feed.dados?.eu === eu && feed.dados?.autor === autor ? feed.dados : undefined;
+  const visiveis = dados?.atividades ?? [];
+  const lendo = (dados?.lendo ?? []).filter(({ pessoa }) => !autor || pessoa.id === autor);
+  const mesmos = (dados?.mesmos ?? []).filter(({ pessoa }) => !autor || pessoa.id === autor);
 
   const amigasLendo = lendo.length ? (
     <ul className="flex gap-4 overflow-x-auto pb-1">
@@ -249,50 +256,46 @@ export function FeedCompleto() {
   ) : null;
 
   return (
-    <>
-      {amigasLendo ? (
-        <section className="mt-6 px-6 lg:hidden">
-          <p className="eyebrow !text-[10px] text-bordo">
-            lendo agora entre amigos
-          </p>
-          <div className="mt-3">{amigasLendo}</div>
-        </section>
-      ) : null}
+    <div className="space-y-4">
+      <section aria-label="Filtros de atividades" className="rounded-[22px] bg-creme-quente p-3.5 ring-1 ring-linha sm:p-4">
+        <div className="flex flex-wrap items-end justify-between gap-2">
+          <label className="min-w-0 flex-1 text-sm font-semibold text-ameixa">
+            Filtrar por pessoa
+            <select value={autor ?? ""} onChange={(e) => setEscolha({ conta: eu, pessoa: e.target.value })} className="mt-1 block min-h-11 w-full rounded-xl border border-linha bg-creme px-3 text-sm font-normal text-ameixa sm:max-w-[340px]">
+              <option value="">Todas as atividades</option>
+              {eu ? <option value={eu}>Minhas atividades</option> : null}
+              {amigos.map((amigo) => <option key={amigo.id} value={amigo.id}>{nomeDe(amigo)}{amigo.usuario ? ` · @${amigo.usuario}` : ""}</option>)}
+            </select>
+          </label>
+          {seguidos.erro ? <button type="button" onClick={seguidos.recarregar} className="min-h-11 text-xs font-semibold text-bordo underline">Recarregar pessoas</button> : null}
+          {!seguidos.carregando && !seguidos.erro && !amigos.length ? <Link href="/pessoas" className="inline-flex min-h-11 items-center text-xs font-semibold text-bordo underline">Buscar pessoas</Link> : null}
+        </div>
+      </section>
 
-      <Destaques mesmos={mesmos} />
-
-      <div className="mt-6 space-y-3 px-6 lg:mt-5 lg:px-0">
-        {!atividades.length ? (
-          <Vazio
-            titulo="suas leituras e as dos amigos aparecem aqui"
-            texto="marque o que está lendo ou avalie um livro, e siga quem você conhece para ver o que estão lendo."
-            acao={{ href: "/pessoas", rotulo: "buscar pessoas" }}
-          />
-        ) : (
-          agrupar(visiveis).map((item) =>
-            item.tipo === "grupo" ? (
-              <CartaoGrupo
-                key={item.itens[0].id}
-                itens={item.itens}
-                pessoa={pessoas.get(item.itens[0].autor) ?? null}
-                eu={eu}
+      {feed.erro ? <ErroOuFalta erro={feed.erro} onTentar={feed.recarregar} /> : !dados ? <Carregando /> : (
+        <>
+          <Destaques mesmos={mesmos} mostrarLembranca={!autor || autor === eu} />
+          {amigasLendo ? (
+            <section className="rounded-[22px] bg-descoberta-suave p-4 lg:hidden">
+              <h2 className="text-sm font-semibold text-descoberta-tinta">Lendo agora</h2>
+              <div className="mt-2">{amigasLendo}</div>
+            </section>
+          ) : null}
+          <section aria-label="Atividades" className="space-y-3">
+            {!visiveis.length ? (
+              <Vazio
+                titulo={autor ? "Nenhuma atividade para este filtro" : "Ainda não há atividades por aqui"}
+                texto={autor ? "Escolha outra pessoa ou volte para todas as atividades." : "Siga pessoas ou registre uma leitura para ver as novidades aqui."}
+                acao={!autor ? { href: "/pessoas", rotulo: "Buscar pessoas" } : undefined}
               />
+            ) : agrupar(visiveis).map((item) => item.tipo === "grupo" ? (
+              <CartaoGrupo key={item.itens[0].id} itens={item.itens} pessoa={dados.pessoas.get(item.itens[0].autor) ?? null} eu={eu} />
             ) : (
-              <CartaoAtividade
-                key={item.a.id}
-                a={item.a}
-                pessoa={pessoas.get(item.a.autor) ?? null}
-              />
-            ),
-          )
-        )}
-      </div>
-      {visiveis.length ? (
-        <p className="py-8 text-center font-accent text-[13px] italic text-cinza">
-          você está em dia ✦
-        </p>
-      ) : null}
-    </>
+              <CartaoAtividade key={item.a.id} a={item.a} pessoa={dados.pessoas.get(item.a.autor) ?? null} editorial />
+            ))}
+          </section>
+        </>
+      )}
+    </div>
   );
 }
-

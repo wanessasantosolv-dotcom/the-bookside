@@ -62,6 +62,7 @@ function paraLivro(d: DocOL, i: number): LivroBusca {
     ano: d.first_publish_year,
     paginas: d.number_of_pages_median,
     genero: d.subject?.[0]?.toLowerCase(),
+    categorias: d.subject?.slice(0, 80),
     cor: paleta[i % paleta.length],
     capa: d.cover_i
       ? `https://covers.openlibrary.org/b/id/${d.cover_i}-M.jpg`
