@@ -41,7 +41,7 @@ export function AppShell({
       <aside className="hidden lg:sticky lg:top-0 lg:block lg:h-dvh lg:w-[194px] lg:flex-none lg:border-r lg:border-linha lg:bg-creme lg:px-4 lg:py-8">
         <Link href="/inicio" aria-label="the bookside · início" className="mb-8 block px-3">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/brand/wordmark-bordo.png" alt="" width={150} height={34} className="h-auto w-[150px]" />
+          <img src="/brand/bookside-logo.svg" alt="" width={150} height={83} className="h-auto w-[150px] rounded-md" />
         </Link>
         <nav aria-label="Principal" className="flex flex-col gap-1">
           {abas.map((a) => {
