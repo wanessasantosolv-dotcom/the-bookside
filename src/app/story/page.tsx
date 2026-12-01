@@ -3,20 +3,12 @@
 import { fotografarPng } from "@/lib/fotografar";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useMemo, useRef, useState } from "react";
-import { CHAMADAS, FORMATOS, MODELOS, MODELOS_LEITURA, MODELOS_FINALIZADA, Peca, type Conteudo, type Formato, type Modelo } from "@/components/story/Pecas";
-import { diasDeLeitura } from "@/lib/numeros";
+import { CHAMADAS, FORMATOS, MODELOS_LEITURA, MODELOS_FINALIZADA, MODELOS_MES, capacidadeMes, Peca, type EventoCalendario, type Conteudo, type Formato, type Modelo } from "@/components/story/Pecas";
+import { diasDeLeitura, paginasDoLivro } from "@/lib/numeros";
+import { leiturasConcluidas, registrosUnicos } from "@/lib/leituras";
 import { AppShell } from "@/components/AppShell";
 import { useHidratado } from "@/components/PerfilHidratacao";
-import {
-  estiloDoTema,
-  type EstiloStory,
-  type Mostrar,
-  StoryLendo,
-  StoryMes,
-  StoryTerminei,
-} from "@/components/story/Stories";
 import { Voltar } from "@/components/Voltar";
-import { temas } from "@/lib/dados";
 import { mesDoReview } from "@/lib/numeros";
 import { usePerfil } from "@/lib/perfil-store";
 
@@ -65,16 +57,48 @@ function Conteudo() {
     const anterior = new Date(hoje.getFullYear(), hoje.getMonth() - 1, 1);
     return chaveMes(anterior.getFullYear(), anterior.getMonth());
   });
-  const meses = useMemo(() => [...new Set(lidos.map((l) => l.lidoEm!.slice(0, 7)))].filter((m) => m < mesAtual || m === mesReview).sort().reverse(), [lidos, mesAtual, mesReview]);
+  const concluidas = useMemo(() => leiturasConcluidas(livros).filter(l => l.lidoEm && !l.lidoSoAno), [livros]);
+  const eventos = useMemo(() => {
+    const lista: { dia: string; evento: EventoCalendario }[] = [];
+    const local = (iso: string) => {
+      if (/^\d{4}-\d{2}-\d{2}$/.test(iso)) return iso;
+      const d = new Date(iso);
+      return Number.isNaN(d.getTime()) ? "" : `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+    };
+    const incluir = (dia: string | undefined, livro: EventoCalendario["livro"], tipo: EventoCalendario["tipo"]) => {
+      if (dia && /^\d{4}-\d{2}-\d{2}$/.test(dia)) lista.push({ dia, evento: { livro, tipo } });
+    };
+    for (const l of registrosUnicos(livros)) {
+      incluir(l.iniciadoEm?.slice(0,10), l, "inicio");
+      if (l.status === "lido" && !l.lidoSoAno && !l.lidoSoMes) incluir(l.lidoEm?.slice(0,10), l, "fim");
+      for (const dia of l.diasLeitura ?? []) incluir(dia, l, "leitura");
+      for (const sessao of l.sessoes ?? []) incluir(local(sessao.em), l, "leitura");
+      for (const anterior of l.releituras ?? []) {
+        incluir(anterior.iniciadoEm?.slice(0,10), l, "inicio");
+        if (!anterior.lidoSoAno && !anterior.lidoSoMes) incluir(anterior.lidoEm?.slice(0,10), l, "fim");
+      }
+    }
+    return lista;
+  }, [livros]);
+  const meses = [...new Set([...concluidas.map(l => l.lidoEm!.slice(0,7)), ...eventos.map(e => e.dia.slice(0,7))])].filter(m => liberado(m)).sort().reverse();
   const [anoMes, mesNum] = [Number(mesSel.slice(0, 4)), Number(mesSel.slice(5, 7))];
-  const doMes = lidos.filter((l) => l.lidoEm!.startsWith(mesSel)).sort((a, b) => a.lidoEm!.localeCompare(b.lidoEm!));
+  const doMes = concluidas.filter(l => l.lidoEm!.startsWith(mesSel)).sort((a,b) => a.lidoEm!.localeCompare(b.lidoEm!));
+  const calendario: Record<number, EventoCalendario[]> = {};
+  for (const { dia, evento } of eventos) {
+    if (!dia.startsWith(mesSel + "-")) continue;
+    const n = Number(dia.slice(8,10));
+    const lista = calendario[n] ?? (calendario[n] = []);
+    if (!lista.some(e => e.tipo === evento.tipo && e.livro.id === evento.livro.id)) lista.push(evento);
+  }
+  const notasMes = doMes.map(l => l.nota).filter((n): n is number => typeof n === "number" && n > 0 && n <= 5);
+  const paginasMes = doMes.map(paginasDoLivro).filter((n): n is number => typeof n === "number" && n > 0);
 
   // o livro da peça
   const opcoesLivro = tipo === "terminei" ? lidos : tipo === "lendo" ? lendo : [];
   const livro = opcoesLivro.find((l) => l.id === livroId) ?? opcoesLivro[0];
 
   const [modelo, setModelo] = useState<Modelo>("editorial");
-  const modelos = tipo === "lendo" ? MODELOS_LEITURA : tipo === "terminei" ? MODELOS_FINALIZADA : MODELOS;
+  const modelos = tipo === "lendo" ? MODELOS_LEITURA : tipo === "terminei" ? MODELOS_FINALIZADA : MODELOS_MES;
   const infoModelo = modelos.find((m) => m.id === modelo)!;
   const [paletaId, setPaletaId] = useState(infoModelo.paletas[0].id);
   const paleta = infoModelo.paletas.find((p) => p.id === paletaId) ?? infoModelo.paletas[0];
@@ -83,6 +107,9 @@ function Conteudo() {
   const fotografico = tipo !== "mes" && modelo === "exlibris";
   const editorialLeitura = tipo === "lendo" && modelo === "memorias";
   const [formato, setFormato] = useState<Formato>("story");
+  const [paginaMes, setPaginaMes] = useState(0);
+  const totalPaginasMes = tipo === "mes" && modelo !== "contracapa" ? Math.max(1, Math.ceil(doMes.length / capacidadeMes(modelo, formato))) : 1;
+  const paginaVisivel = Math.min(paginaMes, totalPaginasMes - 1);
   const [chamada, setChamada] = useState<string | null>(null);
   const [propria, setPropria] = useState("");
   const [mostrar, setMostrar] = useState<Record<string, boolean>>({ leitor: false });
@@ -95,7 +122,8 @@ function Conteudo() {
     tipo === "mes"
       ? [
           { id: "qtd", rotulo: "livros no mês", valor: String(doMes.length) },
-          { id: "paginas", rotulo: "páginas", valor: doMes.reduce((t, l) => t + (l.paginas ?? 0), 0) ? doMes.reduce((t, l) => t + (l.paginas ?? 0), 0).toLocaleString("pt-BR") : undefined },
+          { id: "paginas", rotulo: "páginas dos livros", valor: paginasMes.length ? `${paginasMes.length < doMes.length ? "≥ " : ""}${paginasMes.reduce((a,b) => a+b,0).toLocaleString("pt-BR")}` : undefined },
+          { id: "media", rotulo: "nota média", valor: notasMes.length ? (notasMes.reduce((a,b) => a+b,0)/notasMes.length).toLocaleString("pt-BR",{minimumFractionDigits:1,maximumFractionDigits:1}) : undefined },
         ]
       : livro
         ? [
@@ -117,12 +145,16 @@ function Conteudo() {
     chamada: frase,
     tipo,
     foto,
+    mes: tipo === "mes" ? { ano: anoMes, numero: mesNum, nome: MESES[mesNum - 1] } : undefined,
+    calendario: tipo === "mes" ? calendario : undefined,
+    paginaMes: paginaVisivel,
+    mostrarNotasMes: on("mesNotas"),
     livro: tipo === "mes" ? undefined : livro,
     livros: tipo === "mes" ? doMes : undefined,
     contexto: tipo === "mes" ? `${MESES[mesNum - 1]} de ${anoMes}` : undefined,
     mostrarCapa: on("capa"),
-    mostrarTitulo: on("titulo"),
-    mostrarAutor: on("autor"),
+    mostrarTitulo: tipo === "mes" ? (mostrar.mesTitulo ?? modelo === "exlibris") : on("titulo"),
+    mostrarAutor: tipo === "mes" ? (mostrar.mesAutor ?? modelo === "exlibris") : on("autor"),
     nota: temNota && on("nota") ? livro!.nota : undefined,
     dados: comValor.filter((d) => on(d.id)).map((d) => ({ rotulo: d.rotulo, valor: d.valor! })),
     trecho: tipo === "terminei" && temResenha && on("resenha") ? { tipo: "resenha", texto: livro!.resenha!.trim().slice(0, 260) } : temCitacao && on("citacao") ? { tipo: "citação", texto: livro!.citacao!.trim().slice(0, 180) } : temResenha && on("resenha") ? { tipo: "resenha", texto: livro!.resenha!.trim().slice(0, 160) } : undefined,
@@ -142,7 +174,7 @@ function Conteudo() {
       await document.fonts.ready;
       const png = await fotografarPng(quadro.current, { pixelRatio: 3, includeQueryParams: true });
       const blob = await (await fetch(png)).blob();
-      const nome = `the-bookside-${tipo}-${adesivo ? "adesivo" : formato}.png`;
+      const nome = `the-bookside-${tipo}-${tipo === "mes" ? `${mesSel}-${modelo}-${paginaVisivel+1}-` : ""}${adesivo ? "adesivo" : formato}.png`;
       const arquivo = new File([blob], nome, { type: "image/png" });
       if (acao === "compartilhar" && navigator.canShare?.({ files: [arquivo] })) {
         await navigator.share({ files: [arquivo], title: "the bookside" });
@@ -160,7 +192,7 @@ function Conteudo() {
     }
   }
 
-  const vazio = (tipo !== "mes" && !livro) || (tipo === "mes" && !doMes.length);
+  const vazio = (tipo !== "mes" && !livro) || (tipo === "mes" && (modelo === "contracapa" ? !Object.keys(calendario).length && !doMes.length : !doMes.length));
   const alto = adesivo ? 140 : FORMATOS.find((f) => f.id === formato)!.alto;
   const escala = 0.86;
   const rotulo = "mb-2 block text-[12px] font-semibold text-tinta-suave";
@@ -199,19 +231,24 @@ function Conteudo() {
           </div>
           {!adesivo ? <div role="radiogroup" aria-label="formato" className="mt-3 flex justify-center gap-2 px-5">
             {FORMATOS.map((f) => (
-              <button key={f.id} type="button" role="radio" aria-checked={formato === f.id} onClick={() => setFormato(f.id)} className={chip(formato === f.id)}>
+              <button key={f.id} type="button" role="radio" aria-checked={formato === f.id} onClick={() => (setFormato(f.id), setPaginaMes(0))} className={chip(formato === f.id)}>
                 {f.nome}
                 <span className="ml-1.5 hidden text-[11px] font-normal text-cinza sm:inline">{f.px}</span>
               </button>
             ))}
           </div> : <p className="mt-3 text-center text-xs text-cinza">PNG transparente · 1080 × 420</p>}
+          {totalPaginasMes > 1 ? <div className="mt-3 flex items-center justify-center gap-3">
+            <button type="button" aria-label="Página anterior" disabled={paginaVisivel === 0} onClick={() => setPaginaMes(paginaVisivel - 1)} className="grid size-9 place-items-center rounded-full border border-linha text-bordo disabled:opacity-30">‹</button>
+            <span className="text-xs text-cinza">Página {paginaVisivel + 1} de {totalPaginasMes}</span>
+            <button type="button" aria-label="Próxima página" disabled={paginaVisivel + 1 >= totalPaginasMes} onClick={() => setPaginaMes(paginaVisivel + 1)} className="grid size-9 place-items-center rounded-full border border-linha text-bordo disabled:opacity-30">›</button>
+          </div> : null}
         </div>
 
         {/* controles */}
         <div className="mt-6 space-y-6 px-5 lg:mt-0 lg:px-0">
           <div role="radiogroup" aria-label="o que compartilhar" className="flex justify-center gap-1 rounded-full bg-creme-quente p-1">
             {([["terminei", "Terminei"], ["lendo", "Lendo"], ["mes", "Meu mês"]] as const).map(([id, r]) => (
-              <button key={id} type="button" role="radio" aria-checked={tipo === id} onClick={() => { setTipo(id); setChamada(null); setPropria(""); setModelo("editorial"); setPaletaId((id === "lendo" ? MODELOS_LEITURA : id === "terminei" ? MODELOS_FINALIZADA : MODELOS)[0].paletas[0].id); }} className={`min-h-10 flex-1 rounded-full px-2 text-[13px] ${tipo === id ? "bg-creme font-semibold text-bordo shadow-sm" : "text-cinza"}`}>
+              <button key={id} type="button" role="radio" aria-checked={tipo === id} onClick={() => { setTipo(id); setChamada(null); setPropria(""); setPaginaMes(0); setModelo("editorial"); setPaletaId((id === "lendo" ? MODELOS_LEITURA : id === "terminei" ? MODELOS_FINALIZADA : MODELOS_MES)[0].paletas[0].id); }} className={`min-h-10 flex-1 rounded-full px-2 text-[13px] ${tipo === id ? "bg-creme font-semibold text-bordo shadow-sm" : "text-cinza"}`}>
                 {r}
               </button>
             ))}
@@ -232,7 +269,7 @@ function Conteudo() {
           {tipo === "mes" ? (
             <label className="block">
               <span className={rotulo}>Mês</span>
-              <select value={mesSel} onChange={(ev) => setMesSel(ev.target.value)} className={select}>
+              <select value={mesSel} onChange={(ev) => (setMesSel(ev.target.value), setPaginaMes(0))} className={select}>
                 {[...new Set([mesSel, ...meses])].sort().reverse().map((m) => (
                   <option key={m} value={m}>
                     {MESES[Number(m.slice(5, 7)) - 1]} de {m.slice(0, 4)}
@@ -244,13 +281,13 @@ function Conteudo() {
 
           <div>
             <span className={rotulo}>Modelo</span>
-            <div className="grid grid-cols-4 gap-2">
+            <div className={`grid gap-2 ${tipo === "mes" ? "grid-cols-3" : "grid-cols-4"}`}>
               {modelos.map((m) => {
                 const p = m.id === modelo ? paleta : m.paletas[0];
                 return (
-                  <button key={m.id} type="button" aria-pressed={modelo === m.id} onClick={() => (setModelo(m.id), setPaletaId(m.paletas[0].id))} className={`min-w-0 rounded-lg border p-1.5 text-center ${modelo === m.id ? "border-bordo bg-rosa-fundo" : "border-linha hover:border-bege"}`}>
+                  <button key={m.id} type="button" aria-pressed={modelo === m.id} onClick={() => { setModelo(m.id); setPaletaId(m.paletas[0].id); setPaginaMes(0); if (tipo === "mes") setMostrar(v => ({ ...v, mesTitulo: m.id === "exlibris", mesAutor: m.id === "exlibris" })); }} className={`min-w-0 rounded-lg border p-1.5 text-center ${modelo === m.id ? "border-bordo bg-rosa-fundo" : "border-linha hover:border-bege"}`}>
                     <div aria-hidden="true" className="relative mx-auto h-[96px] w-[54px] max-w-full overflow-hidden rounded-sm" style={{ background: tipo !== "mes" && m.id === "contracapa" ? "#E9E4DE" : p.fundo }}>
-                      {!vazio ? <div className="pointer-events-none absolute left-0 top-0 h-full w-full" ><div style={{ transform: "scale(0.15)", transformOrigin: "top left", width: 360, marginTop: tipo !== "mes" && m.id === "contracapa" ? 37 : 0 }}><Peca modelo={m.id} c={conteudo} formato="story" paleta={p} /></div></div> : null}
+                      {(tipo === "mes" ? m.id === "contracapa" ? Object.keys(calendario).length > 0 || doMes.length > 0 : doMes.length > 0 : !vazio) ? <div className="pointer-events-none absolute left-0 top-0 h-full w-full" ><div style={{ transform: "scale(0.15)", transformOrigin: "top left", width: 360, marginTop: tipo !== "mes" && m.id === "contracapa" ? 37 : 0 }}><Peca modelo={m.id} c={tipo === "mes" ? { ...conteudo, paginaMes: 0, mostrarTitulo: m.id === modelo ? conteudo.mostrarTitulo : m.id === "exlibris", mostrarAutor: m.id === modelo ? conteudo.mostrarAutor : m.id === "exlibris" } : conteudo} formato="story" paleta={p} /></div></div> : null}
                     </div>
                     <span className="mt-1.5 block truncate text-[10px] font-semibold text-ameixa sm:text-xs">{m.nome}</span>
                   </button>
@@ -304,6 +341,11 @@ function Conteudo() {
             <span className={rotulo}>O que aparece</span>
             <div className="flex flex-wrap gap-2">
               {tipo !== "mes" ? [...(fotografico && (tipo === "lendo" || foto) ? [] : [interruptor("capa", "capa")]), interruptor("titulo", "título"), interruptor("autor", "autoria")] : interruptor("capa", "capas")}
+              {tipo === "mes" && modelo !== "contracapa" ? [
+                <button key="mesTitulo" type="button" aria-pressed={conteudo.mostrarTitulo} onClick={() => setMostrar(v => ({ ...v, mesTitulo: !conteudo.mostrarTitulo }))} className={chip(conteudo.mostrarTitulo)}>{conteudo.mostrarTitulo ? "✓ " : ""}Títulos</button>,
+                <button key="mesAutor" type="button" aria-pressed={conteudo.mostrarAutor} onClick={() => setMostrar(v => ({ ...v, mesAutor: !conteudo.mostrarAutor }))} className={chip(conteudo.mostrarAutor)}>{conteudo.mostrarAutor ? "✓ " : ""}Autores</button>,
+                interruptor("mesNotas", "Avaliações")
+              ] : null}
               {temNota ? interruptor("nota", "avaliação") : null}
               {temProgresso ? interruptor("progresso", "progresso") : null}
               {comValor.filter((d) => !adesivo && (tipo !== "lendo" || editorialLeitura || d.id === "paginas")).map((d) => interruptor(d.id, d.rotulo))}
