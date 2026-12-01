@@ -188,10 +188,6 @@ function Progresso({ l, contextual }: { l: LivroSalvo; contextual: boolean }) {
 
 function CartaoLeitura({ l, junto, novo }: { l: LivroSalvo; junto: { id: string; nomes: string } | null; novo: boolean }) {
   const p = pct(l);
-  const editarLivro = usePerfil((s) => s.editarLivro);
-  const [editar, setEditar] = useState(false);
-  const [titulo, setTitulo] = useState(l.titulo);
-  const [autor, setAutor] = useState(l.autor ?? "");
   const faltam = l.paginas && l.paginaAtual ? Math.max(0, l.paginas - l.paginaAtual) : null;
   return (
     <div className={novo ? estilos.cartaoLeitura : "flex h-full gap-4 rounded-md bg-creme-quente border border-linha p-4 text-ameixa sm:gap-5 sm:p-5"}>
@@ -207,7 +203,6 @@ function CartaoLeitura({ l, junto, novo }: { l: LivroSalvo; junto: { id: string;
         <Link href={`/livro/${l.id}`} className="mt-0.5 line-clamp-2 font-revista text-[20px] leading-[1.15] hover:text-bordo sm:text-[22px]">
           {l.titulo}
         </Link>
-        {novo ? <button type="button" className={estilos.editarLeitura} onClick={() => { setTitulo(l.titulo); setAutor(l.autor ?? ""); setEditar(true); }} aria-label="Editar informações do livro" title="Editar informações"><Icone d="M12 20h9M16 4l4 4-11 11-5 1 1-5z" tamanho={15}/></button> : null}
         <p className="truncate text-[13px] text-cinza">{l.autor}</p>
         {junto ? (
           <Link href={`/co-read/${junto.id}`} className="mt-1 truncate text-[12px] font-semibold text-descoberta-tinta hover:underline">
@@ -231,7 +226,6 @@ function CartaoLeitura({ l, junto, novo }: { l: LivroSalvo; junto: { id: string;
           <Progresso l={l} contextual={novo} />
         </div>
       </div>
-      {editar ? <PainelContextual titulo="Editar informações do livro" aoFechar={() => setEditar(false)}><div className="grid gap-3"><label className="grid gap-1 text-sm">Título<input className="rounded-md border border-linha bg-creme p-3 text-sm" value={titulo} onChange={(e) => setTitulo(e.target.value)} maxLength={300}/></label><label className="grid gap-1 text-sm">Autor<input className="rounded-md border border-linha bg-creme p-3 text-sm" value={autor} onChange={(e) => setAutor(e.target.value)} maxLength={200}/></label><p className="text-xs text-cinza">As alterações ficam na sua estante pessoal.</p></div><footer><button type="button" onClick={() => setEditar(false)}>Cancelar</button><button type="button" disabled={!titulo.trim()} onClick={() => { editarLivro(l, { titulo: titulo.trim(), autor: autor.trim() }); setEditar(false); }}>Salvar</button></footer></PainelContextual> : null}
     </div>
   );
 }
