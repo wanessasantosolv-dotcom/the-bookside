@@ -105,7 +105,6 @@ function Conteudo() {
   const [foto, setFoto] = useState<string>();
   const adesivo = tipo !== "mes" && modelo === "contracapa";
   const fotografico = tipo !== "mes" && modelo === "exlibris";
-  const editorialLeitura = tipo === "lendo" && modelo === "memorias";
   const [formato, setFormato] = useState<Formato>("story");
   const [paginaMes, setPaginaMes] = useState(0);
   const totalPaginasMes = tipo === "mes" && modelo !== "contracapa" ? Math.max(1, Math.ceil(doMes.length / capacidadeMes(modelo, formato))) : 1;
@@ -303,7 +302,7 @@ function Conteudo() {
           ) : null}</div>
           <div>
             <div className="mb-3 flex items-center justify-between"><h2 className="text-[14px] font-semibold text-ameixa">Modelo</h2><span className="text-[11px] text-cinza">{modelos.length} opções</span></div>
-            <div className={`grid gap-2 sm:gap-3 ${tipo === "mes" ? "grid-cols-3" : "grid-cols-4"}`}>
+            <div className="grid grid-cols-3 gap-2 sm:gap-3">
               {modelos.map((m) => {
                 const p = m.id === modelo ? paleta : m.paletas[0];
                 return (
@@ -372,7 +371,7 @@ function Conteudo() {
               ] : null}
               {temNota ? interruptor("nota", "avaliação") : null}
               {temProgresso ? interruptor("progresso", "progresso") : null}
-              {comValor.filter((d) => !adesivo && (tipo !== "lendo" || editorialLeitura || d.id === "paginas")).map((d) => interruptor(d.id, d.rotulo))}
+              {comValor.filter((d) => !adesivo && (tipo !== "lendo" || d.id === "paginas")).map((d) => interruptor(d.id, d.rotulo))}
               {!adesivo && tipo !== "lendo" && temCitacao && !(tipo === "terminei" && temResenha && on("resenha")) ? interruptor("citacao", "citação favorita") : null}
               {!adesivo && tipo !== "lendo" && temResenha && (tipo === "terminei" || !(temCitacao && on("citacao"))) ? interruptor("resenha", "trecho da resenha") : null}
               {usuario ? (
