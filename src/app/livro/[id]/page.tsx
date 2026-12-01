@@ -325,7 +325,11 @@ export default function LivroPage() {
   const pais = usePaisDoAutor(ref.autor);
   const tenho = useMemo(() => new Set(livros.map((l) => chaveTitulo(l.titulo))), [livros]);
 
-  if (!hidratado || saindo) return <AppShell aba="estantes">{null}</AppShell>;
+  useEffect(() => {
+    if (encontrado && encontrado.id !== id) router.replace(`/livro/${encontrado.id}`);
+  }, [encontrado, id, router]);
+
+  if (!hidratado || saindo || (encontrado && encontrado.id !== id)) return <AppShell aba="estantes">{null}</AppShell>;
   if (!encontrado) notFound();
   // o que veio da busca pode trazer idioma e ISBN da edição
   const daBusca = encontrado as typeof encontrado & { idioma?: string; isbn?: string };

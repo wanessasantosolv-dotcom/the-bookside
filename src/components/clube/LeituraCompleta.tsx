@@ -1,5 +1,6 @@
 "use client";
 
+import { dadosDoTermino, PerguntaTermino, type Termino } from "@/components/PerguntaTermino";
 import { CapaAuto } from "@/components/CapaAuto";
 import { Animacao } from "@/components/Animacao";
 import Link from "next/link";
@@ -392,23 +393,26 @@ function MinhaLeitura({
     { v: "terminei", r: "concluí" },
   ];
 
-  function concluirNaEstante() {
+  const [concluindo, setConcluindo] = useState(false);
+  const [erroEstado, setErroEstado] = useState("");
+  async function mudarEstado(v: StatusLeitura, termino?: Termino) {
     const existente = livroPessoalDoClube(usePerfil.getState().livros, lendo.livro);
-    if (existente?.status === "lido") return;
-    editarLivro({ ...lendo.livro, id: existente?.id ?? lendo.livro.id }, {
-      status: "lido", lidoEm: new Date().toISOString(),
-      ...(total ? { paginas: total, paginaAtual: total } : {}),
-    });
-  }
-
-  async function mudarEstado(v: StatusLeitura) {
-    setEstado(v);
-    await marcarProgresso(lendo.id, v);
-    if (v === "terminei") {
-      concluirNaEstante();
-      if (total) setPagina(total);
+    if (v === "terminei" && !termino && existente?.status !== "lido") return setConcluindo(true);
+    setErroEstado("");
+    try {
+      await marcarProgresso(lendo.id, v);
+      setEstado(v);
+      if (v === "terminei") {
+        if (termino) editarLivro({ ...lendo.livro, id: existente?.id ?? lendo.livro.id }, {
+          status: "lido", ...dadosDoTermino(termino),
+          ...(total ? { paginas: total, paginaAtual: total } : {}),
+        });
+        if (total) setPagina(total);
+      }
+      recarregar();
+    } catch {
+      setErroEstado("Não foi possível salvar o progresso. Tente novamente.");
     }
-    recarregar();
   }
 
   async function salvarPagina(n: number) {
@@ -427,11 +431,7 @@ function MinhaLeitura({
         setEstado("lendo");
         await marcarProgresso(lendo.id, "lendo");
       }
-      if (total && p >= total && estado !== "terminei") {
-        setEstado("terminei");
-        await marcarProgresso(lendo.id, "terminei");
-        concluirNaEstante();
-      }
+      if (total && p >= total && estado !== "terminei") await mudarEstado("terminei");
       setSalvando("salvo");
       recarregar();
     } catch {
@@ -542,6 +542,12 @@ function MinhaLeitura({
             </button>
           ))}
         </div>
+        {erroEstado ? <p role="alert" className="text-sm text-bordo">{erroEstado}</p> : null}
+        {concluindo ? <PerguntaTermino titulo={lendo.livro.titulo} autor={lendo.livro.autor} capa={lendo.livro.capa}
+          anterior={livroPessoalDoClube(usePerfil.getState().livros, lendo.livro)}
+          onCancelar={() => setConcluindo(false)}
+          onConfirmar={(termino) => { setConcluindo(false); void mudarEstado("terminei", termino); }} /> : null}
+
         <span className="text-[11px] text-cinza">
           {progresso?.atualizado_em ? `último registro ${new Date(progresso.atualizado_em).toLocaleDateString("pt-BR", { day: "numeric", month: "short" }).replace(".", "")}` : ""}
           {and && and.faltam > 0 && estado !== "terminei" ? `${progresso?.atualizado_em ? " · " : ""}${and.faltam} ${and.faltam === 1 ? "dia restante" : "dias restantes"}` : ""}

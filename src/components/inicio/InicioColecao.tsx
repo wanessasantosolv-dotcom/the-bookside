@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { PerguntaTermino, type Termino } from "@/components/PerguntaTermino";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { PainelContextual } from "@/components/PainelContextual";
 import { MenuConta } from "@/components/MenuConta";
@@ -111,31 +112,37 @@ function Progresso({ l, contextual }: { l: LivroSalvo; contextual: boolean }) {
     setConcluir(false);
     requestAnimationFrame(() => (concluir ? opcoes : gatilho).current?.focus());
   };
-  const salvar = (terminou: boolean) => {
-    registrarProgresso(editarLivro, l, pagina, total, terminou);
+  const salvar = (termino?: Termino) => {
+    registrarProgresso(editarLivro, l, pagina, total, termino);
+    setConcluir(false);
     if (contextual) fechar();
     else setAberto(false);
-    setAviso(terminou ? "" : "Progresso salvo");
+    setAviso(termino ? "" : "Progresso salvo");
     setTimeout(() => setAviso(""), 2200);
   };
+  const fichaTermino = concluir ? (
+    <PerguntaTermino titulo={l.titulo} autor={l.autor} capa={l.capa} anterior={l}
+      onCancelar={fechar} onConfirmar={salvar} />
+  ) : null;
   if (contextual) return (
     <div className={estilos.acoes}>
-      <Link href={`/foco?livro=${encodeURIComponent(l.id)}`} className={estilos.iniciarFoco}>▷ Iniciar leitura</Link>
+      <Link href={`/foco?livro=${encodeURIComponent(l.id)}`} className={estilos.iniciarFoco}>▷ Iniciar sessão</Link>
       <button ref={gatilho} type="button" onClick={() => {
         setPagina(l.paginaAtual ?? 0);
         setTotal(l.paginas ?? 0);
         setAberto(true);
-      }}>Atualizar leitura ↗</button>
+      }}>Registrar progresso ↗</button>
       <button ref={opcoes} type="button" aria-label={`Concluir leitura de ${l.titulo}`} onClick={() => {
         setPagina(l.paginaAtual ?? 0);
         setTotal(l.paginas ?? 0);
         setConcluir(true);
-      }}>Concluir</button>
+      }}>Concluir livro</button>
       <span role="status" className={estilos.aviso}>{aviso}</span>
-      {aberto || concluir ? (
-        <PainelContextual titulo={concluir ? "Concluir leitura" : "Atualizar progresso"} aoFechar={fechar}>
+      {fichaTermino}
+      {aberto ? (
+        <PainelContextual titulo="Registrar progresso" aoFechar={fechar}>
           <p className={estilos.livroPainel}>{l.titulo}</p>
-          {concluir ? <p>Marcar este livro como lido?</p> : (
+          {(
             <div className={estilos.campos}>
               <label>Página atual<input autoFocus type="number" inputMode="numeric" min={0} max={total || 99999} value={pagina} onChange={(e) => setPagina(Math.max(0, Math.min(total || 99999, Number(e.target.value) || 0)))} /></label>
               {l.paginas ? <p>{l.paginas} páginas no total</p> : (
@@ -145,7 +152,7 @@ function Progresso({ l, contextual }: { l: LivroSalvo; contextual: boolean }) {
           )}
           <footer>
             <button type="button" onClick={fechar}>Cancelar</button>
-            <button type="button" disabled={!concluir && total > 0 && pagina > total} onClick={() => salvar(concluir)}>{concluir ? "Concluir" : "Salvar progresso"}</button>
+            <button type="button" disabled={total > 0 && pagina > total} onClick={() => salvar()}>Salvar progresso</button>
           </footer>
         </PainelContextual>
       ) : null}
@@ -157,11 +164,12 @@ function Progresso({ l, contextual }: { l: LivroSalvo; contextual: boolean }) {
         <button type="button" onClick={() => setAberto(true)} className="inline-flex h-10 items-center gap-1.5 rounded-md bg-bordo px-4 text-[13px] font-semibold text-creme hover:bg-bordo-suave">
           <Icone d={ICONES.mais} tamanho={14} />
           <span className="sm:hidden">Progresso</span>
-          <span className="hidden sm:inline">Atualizar progresso</span>
+          <span className="hidden sm:inline">Registrar progresso</span>
         </button>
-        <button type="button" onClick={() => salvar(true)} className="inline-flex h-10 items-center rounded-md border border-bege px-4 text-[13px] font-semibold text-ameixa hover:border-bordo">
-          Terminei
+        <button type="button" onClick={() => setConcluir(true)} className="inline-flex h-10 items-center rounded-md border border-bege px-4 text-[13px] font-semibold text-ameixa hover:border-bordo">
+          Concluir livro
         </button>
+        {fichaTermino}
         {aviso ? (
           <span role="status" className="text-[12px] font-semibold text-progresso-tinta">
             {aviso}
@@ -180,7 +188,7 @@ function Progresso({ l, contextual }: { l: LivroSalvo; contextual: boolean }) {
       </label>
       {total ? <input type="range" min={0} max={total} value={pagina} onChange={(e) => setPagina(Number(e.target.value))} aria-label="Página atual" className="mt-2 w-full accent-[var(--color-bordo)]" /> : null}
       <div className="mt-2 flex flex-wrap gap-2">
-        <button type="button" onClick={() => salvar(false)} className="h-10 rounded-md bg-bordo px-4 text-[13px] font-semibold text-creme">
+        <button type="button" onClick={() => salvar()} className="h-10 rounded-md bg-bordo px-4 text-[13px] font-semibold text-creme">
           Salvar
         </button>
         <button type="button" onClick={() => setAberto(false)} className="h-10 px-3 text-[13px] text-cinza">
@@ -330,7 +338,7 @@ function DesafiosSelos({ novo = false, vitrine = false }: { novo?: boolean; vitr
     const salvo = d ? dados?.participantes.find((p) => p.desafio_id === d.id && p.usuario_id === eu)?.progresso ?? 0 : 0;
     const progresso = d ? progressoDe(d, livros, salvo) : 0;
     return (
-      <Link href={d ? (ativos.length > 1 ? "/perfil?aba=jornada#desafios" : `/desafios/${d.id}`) : "/desafios"} className={estilos.desafioVitrine}>
+      <Link href={d ? (ativos.length > 1 ? "/perfil?aba=jornada&secao=leituras#desafios" : `/desafios/${d.id}`) : "/desafios"} className={estilos.desafioVitrine}>
         <span className={estilos.desafioCabecalho}><span>Desafios{ativos.length > 1 ? ` · ${ativos.length} ativos` : ""}</span><span aria-hidden>↗</span></span>
         <span className={estilos.desafioComposicao}>
           <span className={estilos.desafioTexto}>
@@ -364,7 +372,7 @@ function DesafiosSelos({ novo = false, vitrine = false }: { novo?: boolean; vitr
   const restam = diasRestantes(d.fim);
   const cor = (id: string | null) => modelos.find((m) => m.id === id)?.cor;
   return (
-    <Link href={ativos.length > 1 ? "/perfil?aba=jornada#desafios" : `/desafios/${d.id}`} className={`grid h-full grid-rows-[auto_auto_1fr] rounded-md p-4 lg:grid-cols-[auto_1fr] lg:grid-rows-[auto_1fr] lg:gap-x-5 ${fundo}`}>
+    <Link href={ativos.length > 1 ? "/perfil?aba=jornada&secao=leituras#desafios" : `/desafios/${d.id}`} className={`grid h-full grid-rows-[auto_auto_1fr] rounded-md p-4 lg:grid-cols-[auto_1fr] lg:grid-rows-[auto_1fr] lg:gap-x-5 ${fundo}`}>
       <span className="flex items-baseline justify-between gap-2 text-[13px] text-bordo lg:col-start-2">
         <span>{ativos.length > 1 ? `${ativos.length} desafios ativos` : "Desafio ativo"}</span>
         <span className="hidden sm:inline">{restam > 0 ? `${restam} ${restam === 1 ? "dia" : "dias"}` : "Último dia"}</span>
@@ -682,6 +690,23 @@ export function InicioColecao({ direcao = "atual" }: { direcao?: DirecaoInicio }
   const fezTeste = resultadoTeste || !!cartaSalva;
   const livros = usePerfil((s) => s.livros);
   const [abaInicio, setAbaInicio] = useState<"inicio" | "feed" | "descobrir">("inicio");
+  useEffect(() => {
+    function lerAba() {
+      const aba = new URL(window.location.href).searchParams.get("aba");
+      setAbaInicio(aba === "feed" || aba === "descobrir" ? aba : "inicio");
+    }
+    lerAba();
+    window.addEventListener("popstate", lerAba);
+    return () => window.removeEventListener("popstate", lerAba);
+  }, []);
+  function abrirAba(aba: typeof abaInicio) {
+    if (aba === abaInicio) return;
+    const url = new URL(window.location.href);
+    if (aba === "inicio") url.searchParams.delete("aba");
+    else url.searchParams.set("aba", aba);
+    window.history.pushState(null, "", url);
+    setAbaInicio(aba);
+  }
   const desktop = useInicioDesktop();
   const [grupo, setGrupo] = useState<"leituras" | "comunidade">("leituras");
   if (direcao === "vivo") {
@@ -689,7 +714,7 @@ export function InicioColecao({ direcao = "atual" }: { direcao?: DirecaoInicio }
       <div className={estilos.experimento} data-visual="vivo">
         <Topo novo />
         <nav className={estilos.abasInicioNovas} aria-label="Seções do Início">
-          {(["inicio","feed","descobrir"] as const).map((aba) => <button key={aba} type="button" aria-pressed={abaInicio === aba} onClick={() => setAbaInicio(aba)}><Icone tamanho={16} d={aba === "inicio" ? "M3 10l9-7 9 7v10h-6v-6H9v6H3z" : aba === "feed" ? ICONES.juntos : ICONES.bussola} /><span>{aba === "inicio" ? "Início" : aba === "feed" ? "Feed" : "Descobrir"}</span></button>)}
+          {(["inicio","feed","descobrir"] as const).map((aba) => <button key={aba} type="button" aria-pressed={abaInicio === aba} onClick={() => abrirAba(aba)}><Icone tamanho={16} d={aba === "inicio" ? "M3 10l9-7 9 7v10h-6v-6H9v6H3z" : aba === "feed" ? ICONES.juntos : ICONES.bussola} /><span>{aba === "inicio" ? "Início" : aba === "feed" ? "Feed" : "Descobrir"}</span></button>)}
         </nav>
         {abaInicio === "inicio" ? <div className={estilos.inicioDiario}>
           <div className={estilos.citacaoInicio}><EntrePalavras proposta /></div>
@@ -700,7 +725,7 @@ export function InicioColecao({ direcao = "atual" }: { direcao?: DirecaoInicio }
           </div>
           <ListaDesejos />
           <div className={estilos.clubesDiarios}><ComConta><Clubes novo somenteLeitura /></ComConta></div>
-          {desktop ? <div className={estilos.amigosEditorialDesktop}><ComConta><AmigosLendoInicio abrirFeed={()=>setAbaInicio("feed")} /></ComConta></div> : null}
+          {desktop ? <div className={estilos.amigosEditorialDesktop}><ComConta><AmigosLendoInicio abrirFeed={()=>abrirAba("feed")} /></ComConta></div> : null}
           </div>
           <div className={estilos.colunaInicioAcompanha}>
           <div className={estilos.metaInicio}>{desktop ? <MetaInicioDesktop /> : <MetaLombadas vitrine />}</div>

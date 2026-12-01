@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { destinoDoPerfil } from "@/lib/onboarding";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Animacao } from "@/components/Animacao";
@@ -25,7 +26,7 @@ export default function RetornoPage() {
     if (erro) return;
     if (estado === "sem-conta") setErro("o login não foi concluído.");
     if (usuario && (estado === "salvo" || estado === "salvando" || estado === "erro")) {
-      router.replace(usePerfil.getState().onboardingConcluido ? "/inicio" : "/criar-perfil/nome");
+      router.replace(destinoDoPerfil(usePerfil.getState()));
     }
   }, [estado, usuario, erro, router]);
 

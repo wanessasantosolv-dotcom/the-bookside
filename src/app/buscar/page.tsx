@@ -1,5 +1,7 @@
 "use client";
 
+import { dadosDoTermino, PerguntaTermino, type Termino } from "@/components/PerguntaTermino";
+import { livroNaEstante } from "@/lib/identidade-livro";
 import { Voltar } from "@/components/Voltar";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -26,15 +28,19 @@ function Busca() {
     ) ?? todasAsEstantes([])[2];
   const { estado, resultados } = useBuscaLivros(busca);
 
-  function estaNaEstante(id: string) {
-    const l = livros.find((x) => x.id === id);
+  const [concluir, setConcluir] = useState<LivroBusca | null>(null);
+
+  function estaNaEstante(obra: LivroBusca) {
+    const l = livroNaEstante(livros, obra);
     if (!l) return false;
+    if (!params.get("estante")) return true;
     return estante.status
       ? (l.status ?? "lendo") === estante.status
       : !!l.estantes?.includes(estante.id);
   }
 
-  function adicionar(l: LivroBusca) {
+  function adicionar(l: LivroBusca, termino?: Termino) {
+    if (estante.status === "lido" && !termino) return setConcluir(l);
     const base = {
       id: l.id,
       titulo: l.titulo,
@@ -42,23 +48,21 @@ function Busca() {
       capa: l.capa,
       genero: l.genero,
     };
-    const atual = livros.find((x) => x.id === l.id);
+    const atual = livroNaEstante(livros, l);
     if (estante.status) {
       const agora = new Date().toISOString();
       editarLivro(base, {
         status: estante.status,
-        paginas: l.paginas,
+        paginas: atual?.paginas ?? l.paginas,
         ...(estante.status === "lendo"
           ? { iniciadoEm: atual?.iniciadoEm ?? agora }
           : {}),
-        ...(estante.status === "lido"
-          ? { lidoEm: atual?.lidoEm ?? agora }
-          : {}),
+        ...(termino ? dadosDoTermino(termino) : {}),
       });
     } else {
       editarLivro(base, {
         status: atual?.status ?? "quero",
-        paginas: l.paginas,
+        paginas: atual?.paginas ?? l.paginas,
         estantes: [...new Set([...(atual?.estantes ?? []), estante.id])],
       });
     }
@@ -126,14 +130,14 @@ function Busca() {
       />
       <ul>
         {(estado === "carregando" || estado === "sugestoes" ? [] : resultados).map((l) => {
-          const ok = hidratado && estaNaEstante(l.id);
+          const ok = hidratado && estaNaEstante(l);
           return (
             <li
               key={l.id}
               className="flex items-center gap-3.5 border-t border-linha py-[13px]"
             >
               <Link
-                href={`/livro/${l.id}`}
+                href={`/livro/${livroNaEstante(livros, l)?.id ?? l.id}`}
                 className="flex min-w-0 flex-1 items-center gap-3.5"
               >
                 <CapaLivro
@@ -174,6 +178,14 @@ function Busca() {
       ) : null}
       {estado === "sugestoes" ? (
         <LinkCadastrar termo="" volta="/buscar" />
+      ) : null}
+      {concluir ? (
+        <PerguntaTermino
+          titulo={concluir.titulo} autor={concluir.autor} capa={concluir.capa}
+          anterior={livroNaEstante(livros, concluir)}
+          onCancelar={() => setConcluir(null)}
+          onConfirmar={(termino) => { adicionar(concluir, termino); setConcluir(null); }}
+        />
       ) : null}
       <p className="mt-6 text-center text-[11px] text-cinza">
         busca e capas: Google Books e Open Library

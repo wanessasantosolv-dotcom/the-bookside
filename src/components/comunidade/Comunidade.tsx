@@ -1,6 +1,8 @@
 "use client";
 
 /* eslint-disable @next/next/no-img-element */
+import { livroNaEstante } from "@/lib/identidade-livro";
+import { dadosDoTermino, PerguntaTermino, type Termino } from "@/components/PerguntaTermino";
 import Link from "next/link";
 import { useState } from "react";
 import { AppShell } from "@/components/AppShell";
@@ -71,8 +73,11 @@ const pctDe = (pagina: number | null | undefined, total: number | null | undefin
 function Conteudo() {
   const eu = useMeuId();
   const meusLivros = usePerfil((s) => s.livros);
-  const consulta = useConsulta(async (): Promise<Dados> => {
-    const [clubes, leituras] = await Promise.all([meusClubes(), minhasLeiturasJuntas().catch(() => [] as LeituraComPessoas[])]);
+  const leiturasConsulta = useConsulta(minhasLeiturasJuntas, [eu]);
+  const listaClubes = useConsulta(meusClubes, [eu]);
+  const clubes = listaClubes.dados;
+  const detalhes = useConsulta(async () => {
+    if (!clubes) return null;
     const [pessoas, todos, progresso] = await Promise.all([
       pessoasPorId(clubes.flatMap((c) => c.membros)),
       Promise.all(clubes.map((c) => encontrosDe(c.id).catch(() => [] as Encontro[]))),
@@ -82,16 +87,23 @@ function Conteudo() {
     const encontros = clubes
       .flatMap((c, i) => todos[i].filter((e) => e.quando >= agora).map((e) => ({ ...e, clube: c })))
       .sort((a, b) => a.quando.localeCompare(b.quando));
-    return { clubes, pessoas, encontros, progresso, leituras };
-  }, [eu]);
+    return { pessoas, encontros, progresso };
+  }, [clubes]);
 
-  const d = consulta.dados;
-  const convites = (d?.leituras ?? []).filter((l) => !l.encerrada_em && l.pessoas.some((p) => p.usuario_id === eu && p.estado === "convidada"));
+  const d: Dados | undefined = clubes || leiturasConsulta.dados ? {
+    clubes: clubes ?? [],
+    pessoas: detalhes.dados?.pessoas ?? new Map(),
+    encontros: detalhes.dados?.encontros ?? [],
+    progresso: detalhes.dados?.progresso ?? [],
+    leituras: leiturasConsulta.dados ?? [],
+  } : undefined;
+  const recarregar = () => { listaClubes.recarregar(); detalhes.recarregar(); leiturasConsulta.recarregar(); };
+  const convites = (leiturasConsulta.dados ?? []).filter((l) => !l.encerrada_em && l.pessoas.some((p) => p.usuario_id === eu && p.estado === "convidada"));
   const leiturasAtivas = (d?.leituras ?? []).filter((l) => !l.encerrada_em && !convites.includes(l));
   const semana = semanaAtual();
 
   // o que estou lendo com outras pessoas: clubes com leitura + leituras a dois
-  const meuDe = (livro: LivroDaLeitura) => meusLivros.find((l) => l.id === livro.id || l.titulo.toLowerCase() === livro.titulo.toLowerCase());
+  const meuDe = (livro: LivroDaLeitura) => livroNaEstante(meusLivros, livro);
   const lendoJunto: LendoJunto[] = d
     ? [
         ...d.clubes
@@ -192,7 +204,7 @@ function Conteudo() {
       <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
         <div className="min-w-0">
           <p className="text-[12px] font-semibold tracking-[.08em] text-cinza uppercase">{semana.rotulo}</p>
-          <h1 className="mt-1 font-revista text-[30px] leading-none text-bordo italic lg:text-[40px]">entre leitores.</h1>
+          <h1 className="mt-1 font-revista text-[30px] leading-none text-bordo italic lg:text-[40px]">Comunidade</h1>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Link href="/co-read/novo" className="inline-flex h-10 items-center rounded-[6px] bg-bordo px-4 text-[13px] font-semibold text-creme hover:bg-bordo-suave">
@@ -207,17 +219,19 @@ function Conteudo() {
         </div>
       </header>
 
-      {convites.length ? <Convites convites={convites} depois={consulta.recarregar} /> : null}
+      {d && listaClubes.erro ? <ErroOuFalta erro={listaClubes.erro} onTentar={listaClubes.recarregar} /> : null}
+      {leiturasConsulta.erro ? <ErroOuFalta erro={leiturasConsulta.erro} onTentar={leiturasConsulta.recarregar} /> : null}
+      {convites.length ? <Convites convites={convites} depois={recarregar} /> : null}
 
-      {consulta.carregando && !d ? (
+      {listaClubes.carregando && !d ? (
         <div className="mt-8 flex gap-4 overflow-hidden">
           {[0, 1, 2].map((i) => (
             <div key={i} className="h-[230px] w-[260px] flex-none animate-pulse rounded-[8px] bg-papel" />
           ))}
         </div>
-      ) : consulta.erro ? (
+      ) : listaClubes.erro && !d ? (
         <div className="mt-6">
-          <ErroOuFalta erro={consulta.erro} onTentar={consulta.recarregar} />
+          <ErroOuFalta erro={listaClubes.erro} onTentar={listaClubes.recarregar} />
         </div>
       ) : d ? (
         <>
@@ -229,7 +243,7 @@ function Conteudo() {
             {lendoJunto.length ? (
               <ul className="-mx-5 flex snap-x gap-3 overflow-x-auto px-5 pb-2 lg:mx-0 lg:grid lg:grid-cols-2 lg:overflow-visible lg:px-0 xl:grid-cols-3">
                 {lendoJunto.map((x) => (
-                  <CartaoLendo key={x.chave} x={x} depois={consulta.recarregar} />
+                  <CartaoLendo key={x.chave} x={x} depois={recarregar} />
                 ))}
               </ul>
             ) : (
@@ -531,19 +545,22 @@ function ResumoLeituras({ total, ativas }: { total: number; ativas: number }) {
 function AtualizarLeitura({ livro, clubeLivroId, depois }: { livro: LivroDaLeitura; clubeLivroId?: string; depois: () => void }) {
   const livros = usePerfil((s) => s.livros);
   const editarLivro = usePerfil((s) => s.editarLivro);
-  const meu = livros.find((l) => l.id === livro.id || l.titulo.toLowerCase() === livro.titulo.toLowerCase());
+  const meu = livroNaEstante(livros, livro);
   const total = meu?.paginas ?? livro.paginas ?? 0;
   const [pagina, setPagina] = useState<number>(meu?.paginaAtual ?? 0);
   const [salvando, setSalvando] = useState(false);
   const [erro, setErro] = useState(false);
-  async function salvar(terminou: boolean) {
+  const [concluindo, setConcluindo] = useState(false);
+  async function salvar(termino?: Termino) {
+    if (salvando) return;
+    const terminou = !!termino;
     setSalvando(true);
     setErro(false);
     const p = terminou ? total || pagina : pagina;
     const agora = new Date().toISOString();
     editarLivro(
       { id: meu?.id ?? livro.id, titulo: meu?.titulo ?? livro.titulo, autor: meu?.autor ?? livro.autor, capa: meu?.capa ?? livro.capa, genero: meu?.genero },
-      { status: terminou ? "lido" : "lendo", paginaAtual: p, paginas: total || undefined, iniciadoEm: meu?.iniciadoEm ?? agora, ...(terminou ? { lidoEm: agora } : {}) },
+      { status: terminou ? "lido" : "lendo", paginaAtual: p, paginas: total || undefined, iniciadoEm: meu?.iniciadoEm ?? agora, ...(termino ? dadosDoTermino(termino) : {}) },
     );
     try {
       if (clubeLivroId) await (terminou ? marcarProgresso(clubeLivroId, "terminei") : marcarMarca(clubeLivroId, "pagina", p));
@@ -574,13 +591,16 @@ function AtualizarLeitura({ livro, clubeLivroId, depois }: { livro: LivroDaLeitu
       </label>
       {total ? <input type="range" min={0} max={total} value={pagina} onChange={(e) => setPagina(Number(e.target.value))} aria-label="Página atual" className="mt-2 w-full accent-[var(--color-bordo)]" /> : null}
       <div className="mt-2 flex flex-wrap gap-2">
-        <button type="button" disabled={salvando} onClick={() => salvar(false)} className="h-9 rounded-[6px] bg-bordo px-3 text-[13px] font-semibold text-creme disabled:opacity-50">
+        <button type="button" disabled={salvando} onClick={() => salvar()} className="h-9 rounded-[6px] bg-bordo px-3 text-[13px] font-semibold text-creme disabled:opacity-50">
           {salvando ? "Salvando…" : "Salvar progresso"}
         </button>
-        <button type="button" disabled={salvando} onClick={() => salvar(true)} className="h-9 rounded-[6px] border border-bege px-3 text-[13px] font-semibold text-ameixa disabled:opacity-50">
+        <button type="button" disabled={salvando} onClick={() => setConcluindo(true)} className="h-9 rounded-[6px] border border-bege px-3 text-[13px] font-semibold text-ameixa disabled:opacity-50">
           Concluí o livro
         </button>
       </div>
+      {concluindo ? <PerguntaTermino titulo={livro.titulo} autor={livro.autor} capa={livro.capa} anterior={meu}
+        onCancelar={() => setConcluindo(false)}
+        onConfirmar={(termino) => { setConcluindo(false); void salvar(termino); }} /> : null}
       {erro ? <p className="mt-2 text-[12px] text-erro">Não foi possível salvar. Verifique sua conexão e tente novamente.</p> : null}
     </div>
   );

@@ -275,10 +275,10 @@ export function AcoesDoLivro({
             {status === "lendo" ? (
               <>
                 <Link href={`/livro/${id}/progresso`} onClick={fechar} className={itemMenu}>
-                  atualizar progresso
+                  registrar progresso
                 </Link>
                 <Link href={`/foco?livro=${id}`} onClick={fechar} className={itemMenu}>
-                  modo foco (cronômetro)
+                  iniciar sessão (cronômetro)
                 </Link>
               </>
             ) : null}
@@ -293,7 +293,7 @@ export function AcoesDoLivro({
                 onClick={fechar}
                 className={itemMenu}
               >
-                criar story
+                compartilhar leitura
               </Link>
             ) : null}
             {salvo ? (

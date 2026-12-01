@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { dadosDoTermino, PerguntaTermino, type Termino } from "@/components/PerguntaTermino";
 import { useState } from "react";
 import { CapaAuto } from "@/components/CapaAuto";
 import { useClube } from "@/components/clube/ClubeContexto";
@@ -57,6 +58,7 @@ function Rodada({ obra, visual }: { obra: LivroDoClube; visual: Variante }) {
   const [ocupado, setOcupado] = useState(false);
   const [erro, setErro] = useState("");
   if (consulta.erro) return <ErroOuFalta erro={consulta.erro} onTentar={consulta.recarregar} />;
+  const [concluindo, setConcluindo] = useState(false);
   if (!consulta.dados) return <Carregando texto="Abrindo a leitura" linhas={2} />;
   const { progresso, fichas } = consulta.dados;
   const compartilhadas = fichasComAntigas(obra, fichas, membros);
@@ -71,8 +73,9 @@ function Rodada({ obra, visual }: { obra: LivroDoClube; visual: Variante }) {
   const livro = base + "/livro/" + obra.id;
   const dias = obra.prazo ? Math.ceil((Date.parse(obra.prazo.slice(0, 10) + "T00:00:00") - new Date().setHours(0, 0, 0, 0)) / 86400000) : null;
 
-  async function salvar(status: StatusLeitura, numero?: number) {
+  async function salvar(status: StatusLeitura, numero?: number, termino?: Termino) {
     if (!eu || ocupado) return;
+    if (status === "terminei" && !termino && obra.estado === "lendo" && pessoal?.status !== "lido") return setConcluindo(true);
     setOcupado(true);
     setErro("");
     try {
@@ -83,7 +86,7 @@ function Rodada({ obra, visual }: { obra: LivroDoClube; visual: Variante }) {
       if (obra.estado === "lendo" && salvo?.status !== "lido" && status !== "nao_comecei") {
         const agora = new Date().toISOString();
         perfil.editarLivro({ ...obra.livro, id: salvo?.id ?? obra.livro.id }, status === "terminei"
-          ? { status: "lido", lidoEm: agora, ...(total ? { paginaAtual: total } : {}) }
+          ? { status: "lido", ...(termino ? dadosDoTermino(termino) : {}), ...(total ? { paginaAtual: total } : {}) }
           : { status: "lendo", iniciadoEm: salvo?.iniciadoEm ?? agora, ...(numero !== undefined ? { paginaAtual: numero } : {}) });
       }
       const marca: Progresso = { clube_livro_id: obra.id, usuario_id: eu, status, unidade: numero !== undefined ? "pagina" : meu?.unidade ?? null, numero: numero ?? meu?.numero ?? null, atualizado_em: new Date().toISOString() };
@@ -112,6 +115,9 @@ function Rodada({ obra, visual }: { obra: LivroDoClube; visual: Variante }) {
         <button disabled={ocupado}>Salvar progresso</button>
       </form>}
       {erro && <p role="alert">{erro}</p>}
+      {concluindo ? <PerguntaTermino titulo={obra.livro.titulo} autor={obra.livro.autor} capa={obra.livro.capa}
+        anterior={pessoal} onCancelar={() => setConcluindo(false)}
+        onConfirmar={(termino) => { setConcluindo(false); void salvar("terminei", undefined, termino); }} /> : null}
     </section>
   );
   return <>

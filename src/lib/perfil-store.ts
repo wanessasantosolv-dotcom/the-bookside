@@ -1,5 +1,7 @@
 "use client";
 
+import { unirFichas } from "@/lib/duplicatas-livros";
+import { livroNaEstante } from "@/lib/identidade-livro";
 import { celebrarTermino } from "@/lib/celebrar";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
@@ -25,6 +27,7 @@ export type NotasDetalhe = {
 };
 
 export type LivroSalvo = {
+  idsAlternativos?: string[];
   id: string;
   titulo: string;
   autor: string;
@@ -241,6 +244,7 @@ type Acoes = {
     dados: Partial<LivroSalvo>,
   ) => void;
   removerLivro: (id: string) => void;
+  unirLivros: (primario: string, duplicado: string) => void;
   /** tira todos os livros da estante (e dos favoritos); o resto do perfil fica */
   esvaziarEstante: () => void;
   criarEstante: (e: Omit<EstantePropria, "id" | "criadaEm">) => string;
@@ -330,7 +334,8 @@ export const usePerfil = create<Perfil & Acoes>()(
         })),
       guardarLivro: (livro) =>
         set((s) => {
-          const antigo = s.livros.find((l) => l.id === livro.id);
+          const antigo = livroNaEstante(s.livros, livro);
+          if (antigo && antigo.id !== livro.id) return s;
           avisarTermino(antigo, { ...antigo, ...livro } as LivroSalvo, get);
           return {
             livros: [
@@ -347,12 +352,14 @@ export const usePerfil = create<Perfil & Acoes>()(
         }),
       editarLivro: (base, dados) =>
         set((s) => {
-          const antigo = s.livros.find((l) => l.id === base.id);
+          const antigo = livroNaEstante(s.livros, base);
+          const id = antigo?.id ?? base.id;
           const novo: LivroSalvo = {
             adicionadoEm: new Date().toISOString(),
             ...base,
             ...antigo,
             ...dados,
+            id,
             atualizadoEm: new Date().toISOString(),
           };
           if (typeof dados.paginaAtual === "number" && Number.isFinite(dados.paginaAtual) && dados.paginaAtual > (antigo?.paginaAtual ?? 0) && (novo.status === "lendo" || novo.status === "lido")) {
@@ -363,11 +370,35 @@ export const usePerfil = create<Perfil & Acoes>()(
           avisarTermino(antigo, novo, get);
           return {
             livros: antigo
-              ? s.livros.map((l) => (l.id === base.id ? novo : l))
+              ? s.livros.map((l) => (l.id === id ? novo : l))
               : [...s.livros, novo],
-            removidos: (s.removidos ?? []).filter((r) => r.id !== base.id),
+            removidos: (s.removidos ?? []).filter((r) => r.id !== id),
           };
         }),
+      unirLivros: (primario, duplicado) => set((s) => {
+        const a = s.livros.find((livro) => livro.id === primario);
+        const b = s.livros.find((livro) => livro.id === duplicado);
+        const unido = a && b && unirFichas(a, b);
+        if (!unido) return s;
+        const substituir = (id: string) => id === duplicado ? primario : id;
+        const lista = (ids: string[]) => [...new Set(ids.map(substituir))];
+        return {
+          livros: s.livros.filter((livro) => livro.id !== duplicado).map((livro) => livro.id === primario ? unido : livro),
+          removidos: tirarDaLista(s.removidos, duplicado),
+          favoritos: lista(s.favoritos),
+          estantesProprias: s.estantesProprias.map((estante) => ({
+            ...estante,
+            livros: estante.livros && [...new Map(estante.livros.map((livro) => [substituir(livro.id), { ...livro, id: substituir(livro.id) }])).values()],
+          })),
+          resenhaFixada: s.resenhaFixada ? substituir(s.resenhaFixada) : s.resenhaFixada,
+          citacaoPerfil: s.citacaoPerfil?.livroId ? { ...s.citacaoPerfil, livroId: substituir(s.citacaoPerfil.livroId) } : s.citacaoPerfil,
+          caderno: {
+            ...s.caderno,
+            prioridades: s.caderno?.prioridades && lista(s.caderno.prioridades),
+            favoritos: s.caderno?.favoritos && Object.fromEntries(Object.entries(s.caderno.favoritos).map(([mes, id]) => [mes, substituir(id)])),
+          },
+        };
+      }),
       removerLivro: (id) =>
         set((s) => ({
           livros: s.livros.filter((l) => l.id !== id),

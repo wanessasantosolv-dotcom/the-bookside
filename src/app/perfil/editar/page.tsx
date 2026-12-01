@@ -394,6 +394,10 @@ function MeuPerfil({
         </p>
       </section>
 
+      <Link href="/criar-perfil/gostos" className="inline-flex min-h-11 items-center font-semibold text-bordo underline">
+        Editar meus gêneros favoritos
+      </Link>
+
       {/* meta */}
       <fieldset>
         <legend className={tituloSecao}>meta de {new Date().getFullYear()}</legend>

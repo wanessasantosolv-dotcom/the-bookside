@@ -1,5 +1,7 @@
 "use client";
 
+import { useRouter } from "next/navigation";
+import { useHidratado } from "@/components/PerfilHidratacao";
 import { Voltar } from "@/components/Voltar";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -14,15 +16,22 @@ import { usePerfil } from "@/lib/perfil-store";
 export default function ProntoPage() {
   const { nome, usuario, livros, gostos, tema, bookside, atualizar } =
     usePerfil();
-  const [aberto, setAberto] = useState(false);
+  const hidratado = useHidratado();
+  const router = useRouter();
+  const [aberto, setAberto] = useState(true);
   const selo = bookside
     ? arquetipos[bookside.principal as ArquetipoId]?.nome.replace(/^a /, "")
     : (temaApp(tema)?.nome ?? temas.find((t) => t.id === tema)?.nome);
   const nomeTema = selo ?? "nova leitora";
 
   useEffect(() => {
+    if (!hidratado) return;
+    if (!nome.trim() || !usuario.trim()) {
+      router.replace("/criar-perfil/nome");
+      return;
+    }
     atualizar({ onboardingConcluido: true });
-  }, [atualizar]);
+  }, [atualizar, hidratado, nome, router, usuario]);
 
   return (
     <div className="lg:flex lg:min-h-dvh lg:bg-jornal">
@@ -221,6 +230,7 @@ export default function ProntoPage() {
             {aberto ? (
               <div className="animate-subir [animation-delay:2.2s]">
                 <BotaoLink href="/inicio">ir para o início</BotaoLink>
+                {!livros.length ? <Link href="/buscar?estante=lendo" className="mt-3 block text-center text-sm font-semibold text-bordo underline">Adicionar meu primeiro livro</Link> : null}
                 <p className="mt-3 text-center">
                   <Link
                     href="/perfil"

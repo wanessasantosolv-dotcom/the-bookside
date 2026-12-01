@@ -626,7 +626,7 @@ function Marginalia({ livro }: { livro: LivroSalvo & { paginas?: number } }) {
               </h2>
               <p className="mt-2 text-[13px] text-tinta-suave">
                 Quem poderá visualizar esta ficha: ela aparece no seu perfil e na página do livro. a atividade no feed segue a sua escolha em{" "}
-                <Link href="/perfil/editar?aba=privacidade" className="font-semibold text-bordo underline-offset-4 hover:underline">
+                <Link href="/configuracoes#publicacoes" className="font-semibold text-bordo underline-offset-4 hover:underline">
                   privacidade
                 </Link>
                 . o rascunho fica só neste aparelho até você salvar.

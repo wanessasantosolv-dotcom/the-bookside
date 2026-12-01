@@ -8,6 +8,7 @@ import { useHidratado } from "@/components/PerfilHidratacao";
 import { CapaDoLivro, ICONE_MAIS, Icone, MenuDeAcoes, PrateleiraMadeira, type AcaoDoMenu } from "@/components/estantes/Biblioteca";
 import { Janela } from "@/components/estantes/AcoesDoLivro";
 import { livrosDaEstante, todasAsEstantes, type EstanteInfo } from "@/lib/estantes";
+import { livrosDuplicados, unirFichas } from "@/lib/duplicatas-livros";
 import { usePerfil, type LivroSalvo } from "@/lib/perfil-store";
 
 const plural = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um : varios}`;
@@ -179,6 +180,7 @@ export default function EstantesPage() {
           </div>
         </header>
 
+        <RevisarDuplicatas livros={livros} />
         {livros.length === 0 ? (
           <div className="border-b border-linha py-14 text-center lg:border-fio">
             <h2 className="font-revista text-[28px] text-bordo italic">sua biblioteca ainda está em branco.</h2>
@@ -233,5 +235,36 @@ export default function EstantesPage() {
         </Janela>
       ) : null}
     </AppShell>
+  );
+}
+
+
+function RevisarDuplicatas({ livros }: { livros: LivroSalvo[] }) {
+  const unirLivros = usePerfil((s) => s.unirLivros);
+  const grupos = livrosDuplicados(livros);
+  if (!grupos.length) return null;
+  return (
+    <details className="mt-4 rounded-md border border-linha px-4 py-3 text-sm">
+      <summary className="cursor-pointer font-semibold text-bordo">Revisar possíveis duplicatas ({grupos.length})</summary>
+      <ul className="mt-2 divide-y divide-linha">
+        {grupos.map(([primeiro, ...outros]) => (
+          <li key={primeiro.id} className="py-3">
+            <strong>{primeiro.titulo}</strong>
+            {" · "}{primeiro.autor}
+            <ul className="mt-1 space-y-1">
+              {outros.map((outro) => (
+                <li key={outro.id} className="flex flex-wrap items-center gap-x-3">
+                  <Link href={`/livro/${primeiro.id}`} className="underline">Primeira ficha</Link>
+                  <Link href={`/livro/${outro.id}`} className="underline">Outra ficha</Link>
+                  {unirFichas(primeiro, outro) ? (
+                    <button type="button" className="min-h-11 font-semibold text-bordo underline" onClick={() => unirLivros(primeiro.id, outro.id)}>Unir fichas</button>
+                  ) : <span>As fichas têm registros diferentes. Confira as duas antes de alterar.</span>}
+                </li>
+              ))}
+            </ul>
+          </li>
+        ))}
+      </ul>
+    </details>
   );
 }
