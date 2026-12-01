@@ -58,49 +58,33 @@ export function ConteudoDescobrir({ integrado = false }: { integrado?: boolean }
   }, []);
 
   return (
-      <div className={integrado ? "flex min-w-0 flex-1 flex-col pb-6" : "flex flex-1 flex-col pb-10 lg:px-12 lg:py-10"}>
-        <div className="mx-auto w-full max-w-[1140px]">
-          <div className={`grid gap-y-6 lg:gap-x-8 ${buscando ? "" : "lg:grid-cols-[minmax(0,3fr)_minmax(300px,2fr)]"}`}>
-              {/* coluna principal */}
-              <div className="min-w-0">
-                <header className={integrado && !buscando ? "hidden" : "px-6 pt-3 lg:px-0 lg:pt-0"}>
-                  {buscando ? (
-                    <button type="button" onClick={() => controle.current?.limpar()} className="-ml-2 mb-1 flex min-h-11 items-center gap-1 px-2 text-[13px] font-semibold text-bordo">
-                      ← voltar ao descobrir
-                    </button>
-                  ) : (
-                    <Voltar padrao="/" rotulo="início" className="-ml-2 mb-1 flex min-h-11 items-center px-2 text-[13px] font-semibold text-bordo lg:hidden" />
-                  )}
-                  <h1 className="text-[27px] font-semibold leading-tight text-ameixa lg:text-[36px]">Descobrir</h1>
-                </header>
-                <div className="mt-2 lg:px-0">
-                  <Busca
-                    modo={{ tipo: "descobrir" }}
-                    chaveSessao="bookside-busca-descobrir"
-                    placeholder="Livros, autores, temas"
-                    sugestoes={[]}
-                    onAtiva={setBuscando}
-                    controle={definirControle}
-                  />
-                </div>
-                {hidratado && !buscando ? <UmaPorVez /> : null}
-              </div>
-
-              {hidratado && !buscando ? (
-                <>
-                  <div className="min-w-0 lg:mt-2">
-                    <SelecaoDoMomento explorar={explorar} />
-                  </div>
-                  <div className="min-w-0 space-y-8 lg:col-span-2">
-                    <SelecoesEditoriais explorar={explorar} />
-                    <PrateleirasPersonalizadas explorar={explorar} />
-                    <EntreLeitores />
-                  </div>
-                </>
-              ) : null}
-          </div>
+    <div className={integrado ? "flex min-w-0 flex-1 flex-col pb-6" : "flex min-w-0 flex-1 flex-col px-5 pb-10 pt-4 lg:px-10 lg:py-8"}>
+      <div className="mx-auto w-full min-w-0 max-w-[1600px]">
+        {!integrado ? (
+          <header className="mb-4">
+            <Voltar padrao="/" rotulo="início" className="mb-1 flex min-h-10 items-center text-[13px] font-semibold text-bordo lg:hidden" />
+            <h1 className="font-revista text-[27px] leading-tight text-ameixa">Descobrir</h1>
+          </header>
+        ) : null}
+        {buscando ? <button type="button" onClick={() => controle.current?.limpar()} className="mb-2 flex min-h-10 items-center text-[13px] font-semibold text-bordo">← Voltar a Descobrir</button> : null}
+        <div className={buscando ? "mx-auto w-full max-w-[960px]" : "w-full"}>
+          <Busca modo={{ tipo: "descobrir" }} chaveSessao="bookside-busca-descobrir" placeholder="Buscar livros, autores, temas" sugestoes={[]} onAtiva={setBuscando} controle={definirControle} />
         </div>
+        {hidratado && !buscando ? (
+          <div className="mt-5 grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_clamp(290px,27vw,400px)] lg:items-start lg:gap-7">
+            <div className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-7">
+              <div className="order-1 min-w-0 lg:order-none"><UmaPorVez /></div>
+              <div className="order-4 min-w-0 lg:order-none lg:border-t lg:border-linha lg:pt-5"><PrateleirasPersonalizadas explorar={explorar} /></div>
+              <div className="order-5 min-w-0 lg:order-none"><EntreLeitores /></div>
+            </div>
+            <aside className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-6 lg:border-l lg:border-linha lg:pl-5">
+              <div className="order-2 min-w-0 lg:order-none"><SelecaoDoMomento explorar={explorar} /></div>
+              <div className="order-3 min-w-0 lg:order-none"><SelecoesEditoriais explorar={explorar} /></div>
+            </aside>
+          </div>
+        ) : null}
       </div>
+    </div>
   );
 }
 
@@ -250,7 +234,7 @@ function UmaPorVez() {
     if (!indicacoes.carregando) indicacoes.maisUmaRodada();
   }
 
-  const botao = "grid size-11 shrink-0 place-items-center rounded-full border border-white/40 text-[#f4efdf] hover:bg-white/10";
+  const botao = "grid size-10 shrink-0 place-items-center rounded-full border border-descoberta/40 text-descoberta-tinta hover:bg-creme/60";
   const icone = (d: string, cor = "currentColor") => (
     <svg
       width="22"
@@ -268,7 +252,7 @@ function UmaPorVez() {
   );
 
   return (
-    <section className="mt-5 min-w-0">
+    <section className="min-w-0">
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
         <h2 className="text-[16px] font-semibold text-ameixa">Para você</h2>
         {queroLer ? <Link href="/estantes" className="text-xs font-medium text-cinza">{queroLer} na lista Quero ler</Link> : null}
@@ -287,27 +271,26 @@ function UmaPorVez() {
       ) : livro ? (
         <div
           key={livro.id}
-          className="mt-3 animate-subir overflow-hidden rounded-[18px] bg-[#35466a] p-4 text-[#f4efdf] sm:p-6"
+          className="mt-2 animate-subir overflow-hidden rounded-xl bg-descoberta-suave p-3.5 text-descoberta-tinta sm:p-5"
         >
-          <div className="grid grid-cols-[minmax(0,1fr)_minmax(96px,42%)] items-center gap-3">
-            <div className="min-w-0">
-              <p className="text-[11px] font-medium uppercase tracking-[.12em] text-[#d5dced]">{tipos[0] ?? "Seleção literária"}</p>
-              <Link href={`/livro/${livro.id}`} className="mt-2 block break-words font-revista text-[24px] leading-[1.12] sm:text-[30px]">{livro.titulo}</Link>
-              <Link href={`/autor/${encodeURIComponent(livro.autor)}`} className="mt-2 block text-[13px] text-[#d5dced]">{livro.autor}</Link>
-              {livro.paginas ? <p className="mt-2 text-xs text-[#d5dced]">{livro.paginas} páginas</p> : null}
+          <div className="grid grid-cols-[minmax(80px,26%)_minmax(0,1fr)] items-center gap-4 sm:gap-5">
+            <div className="col-start-2 row-start-1 min-w-0">
+              <p className="text-[11px] font-medium text-descoberta-tinta">{tipos[0] ?? "Seleção literária"}</p>
+              <Link href={`/livro/${livro.id}`} className="mt-1 block break-words font-revista text-[21px] leading-[1.15] sm:text-[27px]">{livro.titulo}</Link>
+              <Link href={`/autor/${encodeURIComponent(livro.autor)}`} className="mt-2 block text-[13px] text-descoberta-tinta">{livro.autor}</Link>
+              {livro.paginas ? <p className="mt-2 text-xs text-descoberta-tinta">{livro.paginas} páginas</p> : null}
             </div>
-            <Link href={`/livro/${livro.id}`} className="relative flex min-w-0 items-center justify-center overflow-hidden rounded-t-[90px] rounded-b-md bg-[#8594ba] px-3 pb-3 pt-8">
-              <span aria-hidden className="absolute right-3 top-2 text-xl text-[#f1d67d]">✦</span>
-              <CapaAuto livro={livro} cor={livro.cor} className="relative w-full max-w-[150px] shadow-lg" />
+            <Link href={`/livro/${livro.id}`} className="col-start-1 row-start-1 flex min-w-0 items-center justify-center self-start">
+              <CapaAuto livro={livro} cor={livro.cor} className="w-full max-w-[116px] shadow-sm [&>span:last-child]:hidden" />
             </Link>
           </div>
-          <div className="mt-5 flex min-w-0 items-center gap-2">
-            <button type="button" onClick={() => responder("quero")} className="min-h-11 flex-1 rounded-full bg-[#f4efdf] px-3 text-sm font-semibold text-[#35466a]">+ Quero ler</button>
+          <div className="mt-3 flex min-w-0 items-center gap-2">
+            <button type="button" onClick={() => responder("quero")} className="min-h-10 flex-1 rounded-full bg-bordo px-3 text-sm font-semibold text-creme">+ Quero ler</button>
             <button type="button" aria-label="Dispensar recomendação" className={botao} onClick={() => responder(null)}>{icone("M6 6l12 12M18 6L6 18")}</button>
             <button type="button" aria-label="Registrar como lido" className={botao} onClick={() => responder("lido")}>{icone("M5 12.5l4.5 4.5L19 7.5")}</button>
           </div>
           <div className="mt-2">
-            <details className="mt-2 rounded-md bg-creme-quente px-3 text-tinta-suave">
+            <details className="rounded-md bg-creme/60 px-3 text-tinta-suave">
               <summary className="inline-flex min-h-9 cursor-pointer items-center text-xs font-semibold text-bordo hover:underline">Avaliações e opções</summary>
             {leram.length ? (
               <p className="mt-2 flex items-center justify-start gap-1.5 text-[11px] text-tinta-suave sm:justify-start">
