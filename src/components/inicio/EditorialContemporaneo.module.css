@@ -209,3 +209,43 @@
  .vivoHero .cartaoLeitura > div > a { font-size:21px; }
  .vivoHero .acoes > button { font-size:12px; padding-inline:9px; }
 }
+
+/* Vitrine contemporânea: branco é a interface, creme é um material. */
+.cascaVivo { --inicio-fundo:#fff; --inicio-papel:#f5efe3; background:var(--inicio-fundo); }
+.cascaVivo > main,.cascaVivo > aside { background:var(--inicio-fundo); }
+.cascaVivo > aside { border-color:var(--color-linha); }
+.cascaVivo main nav[aria-label="Principal"] { background:var(--inicio-fundo); }
+:global(html[data-modo="escuro"]) .cascaVivo { --inicio-fundo:#21191d; --inicio-papel:#392a32; }
+.cascaVivo .topo > a { background:var(--inicio-fundo); border-radius:24px; box-shadow:0 0 0 1px var(--color-linha); }
+.cascaVivo .abasVivo { background:transparent; padding:0; gap:18px; border-radius:0; width:100%; border-bottom:1px solid var(--color-linha); }
+.cascaVivo .abasVivo button { border-radius:0; padding:0 2px; background:transparent; border-bottom:3px solid transparent; color:var(--color-cinza); font-size:14px; transition:color .18s,border-color .18s; }
+.cascaVivo .abasVivo button[aria-pressed="true"] { color:var(--color-bordo); border-color:var(--color-bordo); }
+.cascaVivo .vivoPainel:not([hidden]) { animation:vivoEntrada .24s ease-out both; }
+@keyframes vivoEntrada { from { opacity:0; transform:translateY(5px); } to { opacity:1; transform:translateY(0); } }
+.cascaVivo .vivoHero { position:relative; isolation:isolate; background:transparent; color:var(--color-ameixa); padding:0 0 16px; border-radius:0; --inicio-hero:var(--color-ameixa); --inicio-progresso:var(--color-bordo); --inicio-acao:#692536; --inicio-sobre-acao:#fff; }
+.cascaVivo .vivoHero::before { content:""; position:absolute; z-index:-1; inset:46px 0 0; background:var(--inicio-papel); border-radius:48px 12px 24px 12px; }
+.cascaVivo .vivoRotulo { color:var(--color-ameixa); margin:0 0 12px; font-size:14px; }
+.cascaVivo .vivoRotulo a { color:var(--color-bordo); font-size:12px; }
+.cascaVivo .vivoHero .cartaoLeitura,.cascaVivo .vivoHero .leituraVazia { color:var(--color-ameixa); padding:8px 16px 8px; gap:18px; }
+.cascaVivo .vivoHero .cartaoLeitura > a { position:relative; isolation:isolate; width:clamp(86px,25vw,154px); }
+.cascaVivo .vivoHero .cartaoLeitura > a::before { content:""; position:absolute; inset:13% -8px -8px 8px; z-index:-1; background:#4057a1; border-radius:5px 16px 5px 5px; transform:rotate(5deg); }
+.cascaVivo .vivoHero .cartaoLeitura > a > span { box-shadow:0 9px 20px #241b2333; }
+.cascaVivo .vivoHero .cartaoLeitura > div > a { color:var(--color-ameixa); }
+.cascaVivo .vivoHero .cartaoLeitura :global(.text-descoberta-tinta),.cascaVivo .vivoHero .leituraVazia :global(.text-descoberta-tinta) { color:var(--color-bordo); }
+.cascaVivo .vivoHero .acoes > button:first-child,.cascaVivo .vivoHero .leituraVazia > a { background:#692536; color:#fff; border-radius:24px; }
+.cascaVivo .vivoHero .acoes > button:nth-child(2) { color:var(--color-ameixa); border-color:var(--color-bege); border-radius:24px; }
+.cascaVivo .vivoMeta > a { background:var(--inicio-papel); padding:16px; border-radius:12px; }
+.cascaVivo .vivoDesafios > a { background:#4057a1; color:#fff; border-radius:12px 32px 12px 12px; }
+.cascaVivo .vivoDesafios > a > span { color:#fff; }
+.cascaVivo .vivoAtalhos { border:0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+.cascaVivo .vivoAtalhos a { border:0; background:var(--inicio-papel); border-radius:12px; padding:10px 12px; min-height:64px; gap:8px; font-size:13px; }
+.cascaVivo .vivoAtalhos a + a { border:0; }
+.cascaVivo .vivoCarta { background:var(--inicio-papel); }
+@media(max-width:420px) {
+ .cascaVivo .abasVivo { gap:8px; }
+ .cascaVivo .abasVivo button { font-size:12px; }
+ .cascaVivo .vivoHero .cartaoLeitura { padding-inline:12px; gap:14px; }
+ .cascaVivo .vivoHero .cartaoLeitura > a { width:90px; }
+ .cascaVivo .vivoAtalhos a { flex-wrap:wrap; }
+}
+@media(prefers-reduced-motion:reduce) { .cascaVivo .vivoPainel:not([hidden]) { animation:none; } }
