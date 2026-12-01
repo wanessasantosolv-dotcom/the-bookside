@@ -217,7 +217,7 @@ function CartaoLeitura({ l, junto, novo }: { l: LivroSalvo; junto: { id: string;
                 {faltam ? <span>Faltam {faltam}</span> : null}
               </p>
               <span className="mt-1.5 mb-3 block h-[5px] rounded-sm bg-linha" role="progressbar" aria-valuenow={p} aria-valuemin={0} aria-valuemax={100} aria-label="Progresso da leitura">
-                <span className="block h-full rounded-full bg-bordo" style={{ width: `${Math.max(3, p)}%` }} />
+                <span className="block h-full rounded-full bg-descoberta" style={{ width: `${Math.max(3, p)}%` }} />
               </span>
             </>
           ) : (
@@ -316,7 +316,7 @@ function DesafiosSelos({ novo = false }: { novo?: boolean }) {
   const ativos = (dados?.desafios ?? []).filter(
     (d) => dados?.participo.has(d.id) && d.fim >= hoje && !dados.participantes.find((p) => p.desafio_id === d.id && p.usuario_id === eu)?.concluido_em,
   );
-  const fundo = "border border-linha bg-creme-quente text-ameixa";
+  const fundo = "border border-linha border-t-2 border-t-citacao bg-creme-quente text-ameixa";
   if (consulta.carregando && !dados) return novo ? <p className={estilos.estado} role="status">Carregando desafios</p> : <div aria-busy className="h-[132px] animate-pulse rounded-md bg-creme-quente" />;
   if (novo && consulta.erro && !dados) return <p className={estilos.estado}>Não foi possível carregar os desafios. <button type="button" onClick={consulta.recarregar}>Tentar novamente</button></p>;
 

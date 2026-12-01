@@ -30,7 +30,7 @@ As propostas se conectam à biblioteca, ao feed, aos desafios e aos clubes já e
 
 - **Institucional** usa o bordô, o creme, a ameixa e o wordmark que já estão no repositório. Rosa, azul, chartreuse, manteiga e oliva permanecem disponíveis para os contextos oficiais.
 - **Funcional** usa papel, divisórias, tipos sans e alvos de 44 px nos novos controles. Bordas finas definem grupos. Ações principais têm preenchimento, ações secundárias ficam em linha ou no painel. Texto claro e onde necessário o próprio rótulo dá significado aos estados.
-- **Editorial** usa serifa na entrada e nos títulos dos livros, com texto funcional nas ações e nos dados. Verde floresta é reservado ao campo de leitura cromático. Capas, contraste e proporção comandam a composição.
+- **Editorial** usa serifa na entrada e nos títulos dos livros, com texto funcional nas ações e nos dados. A versão principal concentra vinho nas ações, azul vivo na descoberta e no progresso, e amarelo dourado nos destaques dos desafios. Os fundos principais continuam neutros. Verde floresta é reservado ao campo de leitura da proposta cromática. Capas, contraste e proporção comandam a composição.
 - **Experiências especiais** mantêm revista, selos e cartas no contexto em que têm função. Nenhuma ilustração nova substitui os assets oficiais.
 - **Movimento** respeita a preferência por movimento reduzido e evita efeitos em listas funcionais. A folha inferior e o painel lateral usam o mesmo diálogo nativo e as cores do modo ativo.
 - **Acessibilidade** cobre rótulos, estados selecionados, navegação por teclado, controle de foco, idioma, zoom e áreas de toque. Uma auditoria completa WCAG 2.2 AA com tecnologias assistivas continua pendente.

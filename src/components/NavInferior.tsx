@@ -82,7 +82,7 @@ export function NavInferior({ ativa }: { ativa: Aba }) {
             data-tour={`aba-${a.id}`}
             aria-current={on ? "page" : undefined}
             className={`relative flex min-h-11 min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-sm px-1 text-[11px] leading-none capitalize ${
-              on ? "font-bold text-bordo after:absolute after:-top-1 after:h-[2px] after:w-5 after:bg-bordo" : "font-medium text-cinza"
+              on ? "font-bold text-bordo after:absolute after:-top-1 after:h-[3px] after:w-5 after:bg-bordo" : "font-medium text-cinza"
             }`}
           >
             <svg

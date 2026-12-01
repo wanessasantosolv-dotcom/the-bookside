@@ -11,9 +11,9 @@
    * verde cítrico #D5DD76 · amarelo manteiga #F1DFA0 · verde oliva #59634F · marrom vinho #38252C
    * Os nomes dos tokens continuam os mesmos (todo o app já usa); só os valores mudaram.
    */
-  --color-bordo: #842d4b; /* primary: ações principais, identidade, nas entrelinhas */
+  --color-bordo: #851b35; /* primary: ações principais, identidade, nas entrelinhas */
   --color-bordo-escuro: #54202f; /* primary-hover */
-  --color-bordo-suave: #6f2440; /* hover dos botões preenchidos */
+  --color-bordo-suave: #681429; /* hover dos botões preenchidos */
   --color-rosa-antigo: #d8a8b6; /* acento decorativo (não usar em texto pequeno) */
   --color-rosa-claro: #ecaabb; /* rosa da marca: texto sobre bordô, diário literário, destaques afetivos */
   --color-rosa-fundo: #eae1d8; /* selected */
@@ -61,12 +61,12 @@
   --color-diario: #ecaabb; /* diário literário e destaques afetivos */
   --color-diario-suave: #eee6dd;
   --color-diario-tinta: #8e4459;
-  --color-descoberta: #8297d1; /* curadorias e descobertas */
+  --color-descoberta: #3156c7; /* curadorias e descobertas */
   --color-descoberta-suave: #ede8df;
-  --color-descoberta-tinta: #45578c;
-  --color-citacao: #f1dfa0; /* citações, avaliações e recomendações */
+  --color-descoberta-tinta: #2446ac;
+  --color-citacao: #f4c429; /* citações, avaliações e recomendações */
   --color-citacao-suave: #ede8df;
-  --color-citacao-tinta: #73601a;
+  --color-citacao-tinta: #6e500b;
   /* gráficos: paleta categórica (a mesma categoria, a mesma cor, em todo o app) */
   --color-grafico-1: #692536;
   --color-grafico-2: #8297d1;
@@ -162,10 +162,10 @@ html[data-modo="escuro"] {
   --color-diario: #ecaabb;
   --color-diario-suave: #45293a;
   --color-diario-tinta: #ecaabb;
-  --color-descoberta: #a3b3e0;
+  --color-descoberta: #86a2ff;
   --color-descoberta-suave: #2f3045;
-  --color-descoberta-tinta: #a3b3e0;
-  --color-citacao: #f1dfa0;
+  --color-descoberta-tinta: #a7bbff;
+  --color-citacao: #f4c429;
   --color-citacao-suave: #3f3428;
   --color-citacao-tinta: #f1dfa0;
   --color-grafico-1: #ecaabb;
@@ -582,7 +582,7 @@ html[data-modo="escuro"] .grao::before { mix-blend-mode: screen; opacity: .08; }
 
 /* volta às cores institucionais dentro de um clube (ex.: a estante, igual à de todo o app) */
 .tokens-app {
-  --color-bordo: #842d4b; --color-bordo-escuro: #54202f; --color-bordo-suave: #6f2440; --color-vinho: #692536;
+  --color-bordo: #851b35; --color-bordo-escuro: #54202f; --color-bordo-suave: #681429; --color-vinho: #692536;
   --color-creme: #f8f4ee; --color-creme-quente: #fcfaf6; --color-papel: #ede1d9; --color-jornal: #f8f4ee;
   --color-ameixa: #38252c; --color-tinta: #38252c; --color-tinta-suave: #56444b; --color-cinza: #715f65;
   --color-linha: #e7ddd6; --color-fio: #e7ddd6; --color-bege: #cdbab3; --color-rosa-fundo: #edd3dc;
