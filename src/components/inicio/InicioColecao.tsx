@@ -25,7 +25,10 @@ import { usePerfil, type LivroSalvo } from "@/lib/perfil-store";
 import { feedDeAmigas, nomeDe, pessoasPorId, quandoFoi, useConsulta, useMeuId, verbo } from "@/lib/social";
 import estilos from "./EditorialContemporaneo.module.css";
 import type { DirecaoInicio } from "./DirecaoInicio";
-import { progressoDe } from "./Edicao";
+import { progressoDe, EntrePalavras } from "./Edicao";
+import { CalendarioDeLeitura } from "@/components/perfil/CalendarioDeLeitura";
+import { ConteudoDescobrir } from "@/components/descobrir/ConteudoDescobrir";
+import { Suspense } from "react";
 import { JournalTemporario, clubesComEncontro, dataDoEncontro, registrarProgresso } from "./Secoes";
 
 /*
@@ -545,18 +548,24 @@ function FeedInicial() {
 
 export function InicioColecao({ direcao = "atual" }: { direcao?: DirecaoInicio }) {
   const fezTeste = useEntrelinhas((s) => !!s.resultado);
+  const livros = usePerfil((s) => s.livros);
+  const [abaInicio, setAbaInicio] = useState<"inicio" | "feed" | "descobrir">("inicio");
   const [grupo, setGrupo] = useState<"leituras" | "comunidade">("leituras");
   if (direcao === "vivo") {
     return (
       <div className={estilos.experimento} data-visual="vivo">
         <Topo novo />
-        <div className={estilos.inicioDiario}>
+        <nav className={estilos.abasInicioNovas} aria-label="Seções do Início">
+          {(["inicio","feed","descobrir"] as const).map((aba) => <button key={aba} type="button" aria-pressed={abaInicio === aba} onClick={() => setAbaInicio(aba)}>{aba === "inicio" ? "Início" : aba === "feed" ? "Feed" : "Descobrir"}</button>)}
+        </nav>
+        {abaInicio === "inicio" ? <div className={estilos.inicioDiario}>
           <div className={estilos.diarioPrincipal}>
           <div className={estilos.vivoHero}>
             <div className={estilos.vivoRotulo}><span>Minha leitura atual</span><Link href="/estantes">Ver estantes ↗</Link></div>
             <LeituraAtual novo />
           </div>
-          <div className={estilos.feedDiario}><ComConta><FeedInicial /></ComConta></div>
+          <div className={estilos.citacaoInicio}><EntrePalavras proposta /></div>
+          <div className={estilos.calendarioInicio}><CalendarioDeLeitura livros={livros} compacto /></div>
           </div>
           <div className={estilos.diarioLateral}>
           <div className={estilos.atalhosGrupo}><h2 className={estilos.diarioTitulo}>Minha leitura</h2>
@@ -584,7 +593,7 @@ export function InicioColecao({ direcao = "atual" }: { direcao?: DirecaoInicio }
           </nav></div>
           <div className={estilos.clubesDiarios}><ComConta><Clubes novo somenteLeitura /></ComConta></div>
           </div>
-        </div>
+        </div> : abaInicio === "feed" ? <div className={estilos.painelFeed}><ComConta><FeedInicial /></ComConta></div> : <Suspense fallback={<p role="status">Carregando recomendações</p>}><ConteudoDescobrir integrado /></Suspense>}
       </div>
     );
   }
