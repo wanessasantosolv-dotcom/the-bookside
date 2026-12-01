@@ -41,12 +41,12 @@ export function SelecaoDoMomento({ explorar }: { explorar: (q: string) => void }
       .catch(() => !ctrl.signal.aborted && setItens([]));
     return () => ctrl.abort();
   }, [c]);
-  if (itens && itens.length < 3) return null;
+  
   const meus = new Set(livros.map((l) => chaveTitulo(l.titulo)));
 
   return (
-    <section aria-labelledby="d-momento" className="rounded-[24px] bg-descoberta-suave p-4 sm:p-5">
-      <p className="text-[11px] font-semibold tracking-[.16em] text-descoberta-tinta uppercase">Seleção do momento</p>
+    <section aria-labelledby="d-momento" className="rounded-md border border-citacao-tinta/15 bg-citacao-suave p-4 sm:p-5">
+      <p className="text-[11px] font-semibold tracking-[.16em] text-citacao-tinta uppercase">Seleção do momento</p>
       <h2 id="d-momento" className="mt-1 font-revista text-[26px] leading-tight text-ameixa italic lg:text-[30px]">
         {c.nome}
       </h2>
@@ -57,8 +57,10 @@ export function SelecaoDoMomento({ explorar }: { explorar: (q: string) => void }
             <span key={i} className="block aspect-[2/3] w-[96px] animate-pulse rounded-[3px] bg-creme/70" />
           ))}
         </div>
+      ) : itens.length === 0 ? (
+        <p className="mt-4 text-sm text-tinta-suave">Explore os livros desta seleção pela busca.</p>
       ) : (
-        <ul className="mt-4 divide-y divide-descoberta/30">
+        <ul className="mt-4 divide-y divide-citacao-tinta/20">
           {itens.map((r) => {
             const l = r.livro;
             const ja = meus.has(chaveTitulo(l.titulo));
@@ -103,7 +105,7 @@ export function SelecaoDoMomento({ explorar }: { explorar: (q: string) => void }
         ) : (
           <span />
         )}
-        <button type="button" onClick={() => explorar(c.consulta)} className="min-h-10 text-[13px] font-semibold text-descoberta-tinta hover:underline">
+        <button type="button" onClick={() => explorar(c.consulta)} className="min-h-10 text-[13px] font-semibold text-citacao-tinta hover:underline">
           Ver a seleção completa →
         </button>
       </div>
@@ -134,7 +136,7 @@ export function SelecoesEditoriais({ explorar }: { explorar: (q: string) => void
       <ul id="lista-selecoes" className={todas ? "grid grid-cols-2 gap-2 sm:grid-cols-3" : "flex snap-x gap-2 overflow-x-auto pb-2"}>
         {(todas ? lista : lista.slice(0, 6)).map((c, i) => (
           <li key={c.id} className={todas ? "min-w-0" : "w-[142px] shrink-0 snap-start sm:w-[168px]"}>
-            <button type="button" onClick={() => explorar(c.consulta)} className={`flex h-full min-h-[126px] w-full flex-col items-start justify-end gap-2 rounded-[20px] p-3 text-left text-ameixa hover:underline ${coresSelecoes[i % coresSelecoes.length]}`}>
+            <button type="button" onClick={() => explorar(c.consulta)} className={`flex h-full min-h-[126px] w-full flex-col items-start justify-end gap-2 rounded-md p-3 text-left text-ameixa hover:underline ${coresSelecoes[i % coresSelecoes.length]}`}>
               <span aria-hidden="true" className="flex min-h-14 flex-wrap gap-1">
                 {c.sementes.slice(0, 3).map((livro) => <CapaDaSelecao key={livro.titulo} {...livro} />)}
               </span>
