@@ -506,7 +506,42 @@ function Amigos() {
 
 export function InicioColecao({ direcao = "atual" }: { direcao?: DirecaoInicio }) {
   const fezTeste = useEntrelinhas((s) => !!s.resultado);
-  const [grupo, setGrupo] = useState<"leituras" | "comunidade">("leituras");
+  const [grupo, setGrupo] = useState<"leituras" | "comunidade" | "colecoes">("leituras");
+  if (direcao === "vivo") {
+    return (
+      <div className={estilos.experimento} data-visual="vivo">
+        <Topo novo />
+        <nav className={estilos.abasVivo} aria-label="Seções do Início">
+          {([{ id: "leituras", nome: "Minha leitura" }, { id: "comunidade", nome: "Amigos e clubes" }, { id: "colecoes", nome: "Meu universo" }] as const).map((a) => (
+            <button key={a.id} type="button" aria-pressed={grupo === a.id} onClick={() => setGrupo(a.id)}>{a.nome}</button>
+          ))}
+        </nav>
+        <div className={estilos.vivoPainel} hidden={grupo !== "leituras"}>
+          <div className={estilos.vivoHero}>
+            <div className={estilos.vivoRotulo}><span>Na sua estante</span><Link href="/estantes">Ver livros ↗</Link></div>
+            <LeituraAtual novo />
+          </div>
+          <div className={estilos.vivoSecundario}>
+            <section className={estilos.vivoMeta}><MetaLombadas editorial /></section>
+            <section className={estilos.vivoDesafios}><ComConta><DesafiosSelos novo /></ComConta></section>
+          </div>
+          <section className={estilos.vivoAtalhos} aria-label="Explorar livros">
+            <Link href="/descobrir"><Icone d={ICONES.bussola} /><span>Descobrir livros</span><span aria-hidden>↗</span></Link>
+            <Link href="/perfil?aba=jornada"><Icone d={ICONES.trofeu} /><span>Minha jornada</span><span aria-hidden>↗</span></Link>
+          </section>
+        </div>
+        <div className={estilos.vivoPainel} hidden={grupo !== "comunidade"}>
+          <div className={estilos.vivoSocial}><ComConta><Amigos /></ComConta></div>
+          <div className={estilos.vivoClubes}><ComConta><Clubes novo /></ComConta></div>
+        </div>
+        <div className={estilos.vivoPainel} hidden={grupo !== "colecoes"}>
+          <section className={estilos.vivoRevista}><h2>Revista mensal</h2><JournalTemporario /></section>
+          {!fezTeste ? <section className={estilos.vivoCarta}><Entrelinhas /></section> : <section className={estilos.vivoCarta}><Link href="/perfil">Meu perfil literário ↗</Link></section>}
+          <section className={estilos.vivoAtalhos}><Link href="/desafios"><Icone d={ICONES.trofeu} /><span>Desafios</span><span aria-hidden>↗</span></Link><Link href="/caderno"><Icone d={ICONES.mais} /><span>Caderno de leitura</span><span aria-hidden>↗</span></Link></section>
+        </div>
+      </div>
+    );
+  }
   if (direcao !== "atual") {
     const comNavegacaoContextual = direcao === "premium" || direcao === "mescla";
     const mostrarLeituras = !comNavegacaoContextual || grupo === "leituras";
