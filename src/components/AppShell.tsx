@@ -9,7 +9,7 @@ import { PontoNovidades, VigiaNovidades } from "@/components/social/AvisoNovidad
 
 /**
  * Casca das telas principais do app.
- * - celular: coluna de 390px com o menu inferior;
+ * - celular e tablet: altura da viewport com menu inferior;
  * - computador (lg+): menu fixo na lateral e o conteúdo ocupando o resto da tela.
  */
 export function AppShell({
@@ -38,8 +38,8 @@ export function AppShell({
       <VigiaNovidades />
       <VigiaGeneros />
       {/* menu lateral institucional integrado, independente dos temas pessoais */}
-      <aside className="hidden lg:sticky lg:top-0 lg:block lg:h-dvh lg:w-[218px] lg:flex-none lg:border-r lg:border-linha lg:bg-creme lg:px-5 lg:py-8">
-        <Link href="/inicio" aria-label="the bookside · início" className="mb-10 block px-3">
+      <aside className="hidden lg:sticky lg:top-0 lg:block lg:h-dvh lg:w-[194px] lg:flex-none lg:border-r lg:border-linha lg:bg-creme lg:px-4 lg:py-8">
+        <Link href="/inicio" aria-label="the bookside · início" className="mb-8 block px-3">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/brand/wordmark-bordo.png" alt="" width={150} height={34} className="h-auto w-[150px]" />
         </Link>
@@ -52,7 +52,7 @@ export function AppShell({
                 href={a.href}
                 data-tour={`aba-${a.id}`}
                 aria-current={on ? "page" : undefined}
-                className={`relative flex min-h-11 items-center gap-3 rounded-md px-3 font-texto text-[14px] capitalize transition-colors ${on ? "bg-rosa-fundo/50 font-semibold text-bordo" : "text-cinza hover:bg-papel hover:text-ameixa"}`}
+                className={`relative flex min-h-11 items-center gap-3 rounded-md px-3 font-texto text-[14px] capitalize transition-colors ${on ? "bg-creme-quente font-semibold text-bordo" : "text-cinza hover:bg-papel hover:text-ameixa"}`}
               >
                 {/* indicador discreto da página ativa */}
                 <span aria-hidden className={`absolute left-0 h-[18px] w-[2px] rounded-full ${on ? "bg-bordo" : "bg-transparent"}`} />
@@ -67,7 +67,7 @@ export function AppShell({
         </nav>
       </aside>
 
-      <main className="relative mx-auto flex min-h-dvh w-full max-w-[430px] flex-col bg-creme text-ameixa sm:shadow-[0_0_60px_-30px_rgba(43,20,32,.35)] lg:mx-0 lg:max-w-none lg:min-w-0 lg:flex-1 lg:shadow-none">
+      <main className="relative mx-auto flex min-h-dvh w-full max-w-[720px] flex-col bg-creme text-ameixa sm:border-x sm:border-linha lg:mx-0 lg:max-w-none lg:min-w-0 lg:flex-1 lg:border-x-0">
         <div className="flex flex-1 flex-col">{children}</div>
         {menuCelular ? (
           <>

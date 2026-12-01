@@ -230,6 +230,8 @@ export function generosDasCategorias(categorias: string[] = [], genero?: string)
   return generos.length > 1 ? generos.filter((nome) => sem(nome) !== "ficcao geral") : generos;
 }
 
+export const LIMITE_DE_GENEROS_EXIBIDOS = 4;
+
 export function generosDoCatalogo(livro: LivroSalvo) {
   return combinarCategorias([...(editorial(livro) ?? []), ...generosDasCategorias(livro.categorias, livro.genero), ...categoriasDaDescricao(livro.sinopse)]);
 }
@@ -378,7 +380,7 @@ export function useClassificacoes(livros: LivroSalvo[], generoBase: (l: LivroSal
     const cache = lerCache();
     setCatalogo(cache);
     const unicos = [...new Map(livros.map((livro) => [chaveDoLivro(livro), livro])).values()];
-    const faltam = unicos.filter((livro) => livro.classificacao?.secundarios === undefined 
+    const faltam = unicos.filter((livro) => livro.classificacao?.secundarios === undefined
       && !(cache[chaveDoLivro(livro)]?.expiraEm > Date.now()));
     void (async () => {
       for (let i = 0; ativo && i < faltam.length; i += 4) {

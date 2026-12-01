@@ -41,7 +41,7 @@ export function SelecaoDoMomento({ explorar }: { explorar: (q: string) => void }
       .catch(() => !ctrl.signal.aborted && setItens([]));
     return () => ctrl.abort();
   }, [c]);
-  
+
   const meus = new Set(livros.map((l) => chaveTitulo(l.titulo)));
 
   return (

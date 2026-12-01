@@ -1,3 +1,4 @@
+import { configuracaoSupabase } from "@/lib/homologacao";
 /**
  * Descoberta literária no servidor. Etapas:
  *  1. recebe a pesquisa já interpretada pelo app (características, "sem", "parecido com");
@@ -57,14 +58,8 @@ export const norm = (s: string) =>
     .replace(/\s+/g, " ")
     .trim();
 
-function supa() {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const chave = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-  return url && chave ? { url, chave } : null;
-}
-
 export async function contaDaDescoberta(token: string | undefined): Promise<string | null> {
-  const s = supa();
+  const s = configuracaoSupabase();
   if (!s || !token) return null;
   const r = await fetch(`${s.url}/auth/v1/user`, {
     headers: { apikey: s.chave, Authorization: `Bearer ${token}` },

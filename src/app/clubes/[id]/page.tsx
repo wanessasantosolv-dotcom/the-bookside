@@ -1,6 +1,8 @@
 "use client";
 
 import { LeituraCompleta } from "@/components/clube/LeituraCompleta";
+import { previewDosClubes } from "@/lib/homologacao";
+import { VisaoExperimental, visuais, type Visual } from "@/components/clube/VisaoExperimental";
 import { FeedDoClube } from "@/components/clube/FeedDoClube";
 import { CapaAuto } from "@/components/CapaAuto";
 import { PrateleiraMadeira } from "@/components/estantes/Biblioteca";
@@ -212,6 +214,20 @@ function ProximoEncontro({ encontro, clubeId }: { encontro: Encontro; clubeId: s
 }
 
 export default function ClubeInicioPage() {
+  const [visual, setVisual] = useState<Visual>("atual");
+  if (!previewDosClubes) return <VisaoAtual />;
+  return <>
+    <label className="mx-5 mt-4 flex flex-wrap items-center gap-2 text-xs text-tinta-suave lg:mx-0">
+      Visual da visão geral
+      <select className="min-h-10 rounded-full border border-linha bg-creme px-3 text-ameixa" value={visual} onChange={(e) => setVisual(e.target.value as Visual)}>
+        {Object.entries(visuais).map(([id, nome]) => <option value={id} key={id}>{nome}</option>)}
+      </select>
+    </label>
+    {visual === "atual" ? <VisaoAtual /> : <VisaoExperimental visual={visual} />}
+  </>;
+}
+
+function VisaoAtual() {
   const { clube, membros, papel, identidade } = useClube();
   const eu = useMeuId();
   const [qual, setQual] = useState(0);

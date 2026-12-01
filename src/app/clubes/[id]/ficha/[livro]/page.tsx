@@ -213,6 +213,7 @@ function Formulario({ l, minha }: { l: LivroDoClube; minha: Ficha | null }) {
             <h2 id="c-impressoes" className={tituloM}>
               Impressões pessoais
             </h2>
+            {!minha && pessoal?.resenha && indice === -1 && !ficha.texto && <button type="button" onClick={() => mudar({ texto: pessoal.resenha!.slice(0, 4000), spoiler: !!pessoal.resenhaSpoiler })} className="mt-2 min-h-10 text-sm font-semibold text-bordo underline">Usar minha resenha da estante</button>}
             <div className="mt-3 rounded-2xl border border-linha bg-creme-quente focus-within:border-bordo">
               <textarea
                 value={ficha.texto}

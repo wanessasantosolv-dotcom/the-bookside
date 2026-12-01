@@ -1,13 +1,12 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { generosParaClassificar, useClassificacoes } from "@/lib/generos";
+import { generosParaClassificar, LIMITE_DE_GENEROS_EXIBIDOS, useClassificacoes } from "@/lib/generos";
 import { familias } from "@/lib/taxonomia";
 import { generoDoLivro } from "@/lib/numeros";
 import { usePerfil, type LivroSalvo } from "@/lib/perfil-store";
 
 const chave = (texto: string) => texto.normalize("NFD").replace(/\p{M}/gu, "").toLocaleLowerCase("pt-BR");
-const estilos = ["bg-descoberta-suave text-descoberta-tinta", "bg-diario-suave text-diario-tinta", "bg-citacao-suave text-citacao-tinta"];
 
 export function ClassificacaoDoLivro({ livro, editavel = true }: { livro: LivroSalvo; editavel?: boolean }) {
   const editarLivro = usePerfil((s) => s.editarLivro);
@@ -47,7 +46,7 @@ export function ClassificacaoDoLivro({ livro, editavel = true }: { livro: LivroS
   return (
     <section aria-label="Gêneros" className="mt-3">
       {classificacao.generos.length ? <ul className="flex flex-wrap gap-1.5">
-        {classificacao.generos.map((item, i) => <li key={item} className={`rounded-full px-2.5 py-1 text-xs font-semibold first-letter:uppercase ${estilos[i % estilos.length]}`}>{item}</li>)}
+        {classificacao.generos.slice(0, LIMITE_DE_GENEROS_EXIBIDOS).map((item) => <li key={item} className="rounded-sm border border-linha bg-creme-quente px-2.5 py-1 text-xs font-semibold text-ameixa first-letter:uppercase">{item}</li>)}
       </ul> : null}
       {editavel && !aberto ? <button type="button" className="mt-1 min-h-9 text-xs font-semibold text-bordo hover:underline" onClick={() => {
         setSelecionados(classificacao.generos);

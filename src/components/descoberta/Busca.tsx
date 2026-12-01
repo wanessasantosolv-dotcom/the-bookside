@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { generosDoCatalogo } from "@/lib/generos";
+import { generosDoCatalogo, LIMITE_DE_GENEROS_EXIBIDOS } from "@/lib/generos";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CapaLivro } from "@/components/CapaLivro";
 import { AdicionarALista } from "@/components/descoberta/AdicionarALista";
@@ -404,7 +404,7 @@ function Resultados({
           const k = chaveTitulo(l.titulo);
           const selecionado = modo.tipo === "lista" && modo.selecionados.has(k);
           const naLista = modo.tipo === "lista" && modo.naLista.has(k);
-          const generos = generosDoCatalogo(l);
+          const generos = generosDoCatalogo(l).slice(0, LIMITE_DE_GENEROS_EXIBIDOS);
           const dados = [l.ano, l.paginas ? `${l.paginas.toLocaleString("pt-BR")} páginas` : null].filter(Boolean).join(" · ");
           return (
             <li key={l.id} className={`flex gap-3.5 py-3.5 ${selecionado ? "bg-rosa-fundo/50" : ""}`}>
@@ -420,7 +420,7 @@ function Resultados({
                   {dados ? ` · ${dados}` : ""}
                 </p>
                 {generos.length ? <ul aria-label="Gêneros" className="mt-1.5 flex flex-wrap gap-1.5">
-                  {generos.map((genero) => <li key={genero} className="rounded-full bg-descoberta-suave px-2 py-0.5 text-[11px] font-semibold first-letter:uppercase text-descoberta-tinta">{genero}</li>)}
+                  {generos.map((genero) => <li key={genero} className="rounded-sm border border-linha bg-creme-quente px-2 py-0.5 text-[11px] font-semibold first-letter:uppercase text-ameixa">{genero}</li>)}
                 </ul> : null}
                 {r.caracteristicas.length ? <p className="mt-1 text-[11px] text-tinta-suave">{r.caracteristicas.slice(0, 3).map((c) => c.nome).join(" · ")}</p> : null}
                 {r.porque ? <p className="mt-1 text-[13px] leading-snug text-tinta-suave italic">{r.porque}</p> : null}
