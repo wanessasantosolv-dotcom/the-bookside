@@ -526,13 +526,13 @@ function Amigos() {
 
 export function InicioColecao({ direcao = "atual" }: { direcao?: DirecaoInicio }) {
   const fezTeste = useEntrelinhas((s) => !!s.resultado);
-  const [grupo, setGrupo] = useState<"leituras" | "comunidade" | "colecoes">("leituras");
+  const [grupo, setGrupo] = useState<"leituras" | "comunidade">("leituras");
   if (direcao === "vivo") {
     return (
       <div className={estilos.experimento} data-visual="vivo">
         <Topo novo />
         <nav className={estilos.abasVivo} aria-label="Seções do Início">
-          {([{ id: "leituras", nome: "Minha leitura" }, { id: "comunidade", nome: "Amigos e clubes" }, { id: "colecoes", nome: "Meu universo" }] as const).map((a) => (
+          {([{ id: "leituras", nome: "Minha leitura" }, { id: "comunidade", nome: "Feed" }] as const).map((a) => (
             <button key={a.id} type="button" aria-pressed={grupo === a.id} onClick={() => setGrupo(a.id)}>{a.nome}</button>
           ))}
         </nav>
@@ -542,22 +542,22 @@ export function InicioColecao({ direcao = "atual" }: { direcao?: DirecaoInicio }
               <div className={estilos.vivoRotulo}><span>Minha leitura atual</span><Link href="/estantes">Ver estantes ↗</Link></div>
               <LeituraAtual novo />
             </div>
-            <Link href="/descobrir" className={estilos.vivoLinkLocal}><Icone d={ICONES.bussola} /><span>Descobrir livros</span><span aria-hidden>↗</span></Link>
+            <section className={estilos.vivoRevista}><div className={estilos.vivoRotulo}><span>Revista mensal</span></div><JournalTemporario /></section>
+            <div className={estilos.vivoAtalhosPessoais}>
+              <Link href="/caderno" className={estilos.vivoLinkLocal}><Icone d={ICONES.mais} /><span>Caderno de leitura</span><span aria-hidden>↗</span></Link>
+              <Link href="/descobrir" className={estilos.vivoLinkLocal}><Icone d={ICONES.bussola} /><span>Descobrir livros</span><span aria-hidden>↗</span></Link>
+            </div>
           </div>
           <div className={estilos.vivoSecundario}>
             <div className={estilos.vivoRotulo}><span>Meu progresso</span><Link href="/perfil?aba=jornada">Minha jornada ↗</Link></div>
             <section className={estilos.vivoMeta}><MetaLombadas vitrine /></section>
             <section className={estilos.vivoDesafios}><ComConta><DesafiosSelos novo vitrine /></ComConta></section>
+            {!fezTeste ? <section className={estilos.vivoCarta}><Entrelinhas /></section> : null}
           </div>
         </div>
-        <div className={estilos.vivoPainel} hidden={grupo !== "comunidade"}>
+        <div className={estilos.vivoPainel} data-painel="feed" hidden={grupo !== "comunidade"}>
           <div className={estilos.vivoSocial}><ComConta><Amigos /></ComConta></div>
           <div className={estilos.vivoClubes}><ComConta><Clubes novo /></ComConta></div>
-        </div>
-        <div className={estilos.vivoPainel} hidden={grupo !== "colecoes"}>
-          <section className={estilos.vivoRevista}><h2>Revista mensal</h2><JournalTemporario /></section>
-          {!fezTeste ? <section className={estilos.vivoCarta}><Entrelinhas /></section> : <section className={estilos.vivoCarta}><Link href="/perfil">Meu perfil literário ↗</Link></section>}
-          <section className={estilos.vivoAtalhos}><Link href="/desafios"><Icone d={ICONES.trofeu} /><span>Desafios</span><span aria-hidden>↗</span></Link><Link href="/caderno"><Icone d={ICONES.mais} /><span>Caderno de leitura</span><span aria-hidden>↗</span></Link></section>
         </div>
       </div>
     );
