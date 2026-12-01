@@ -39,6 +39,7 @@ export const MODELOS: { id: Modelo; nome: string; descricao: string; paletas: Pa
     nome: "Ex-líbris",
     descricao: "moldura, selo e tipografia clássica",
     paletas: [
+      P("vinho-rosa", "bordô e rosa", "#721426", "#F6A5C7", "#F6A5C7", "#F6A5C7", "#721426", "#721426"),
       P("manteiga", "manteiga", "#F1DFA0", "#38252C", "#6B5530", "#692536", "#F8F4EE", "#F7EBC0"),
       P("rosa", "rosa", "#E8D2D8", "#38252C", "#6E5C62", "#692536", "#F8F4EE", "#F3E5E9"),
       P("noite", "marrom vinho", "#38252C", "#F8F4EE", "#D8A8B6", "#F1DFA0", "#4A3139", "#43303A"),
@@ -49,7 +50,7 @@ export const MODELOS: { id: Modelo; nome: string; descricao: string; paletas: Pa
     nome: "Contracapa",
     descricao: "blocos de cor e formas dos anos 70",
     paletas: [
-      P("citrico", "cítrico e bordô", "#F8F4EE", "#38252C", "#5A4A50", "#692536", "#D5DD76", "#ECAABB"),
+      P("citrico", "cítrico e bordô", "#E8E9AF", "#721426", "#654D3F", "#721426", "#721426", "#F6A5C7"),
       P("azul-rosa", "azul e rosa", "#8297D1", "#1F1B33", "#2F2A4A", "#F8F4EE", "#ECAABB", "#F1DFA0"),
       P("bordo-manteiga", "bordô e manteiga", "#F1DFA0", "#38252C", "#5E4A2C", "#692536", "#692536", "#8297D1"),
     ],
@@ -60,7 +61,7 @@ export const MODELOS: { id: Modelo; nome: string; descricao: string; paletas: Pa
     descricao: "foto instantânea e anotação à mão",
     paletas: [
       P("papel", "papel", "#EFE7DD", "#38252C", "#6E5C62", "#692536", "#FFFFFF", "#D5DD76"),
-      P("rosa", "rosa antigo", "#E8D2D8", "#38252C", "#6E5C62", "#692536", "#FFFFFF", "#8297D1"),
+      P("rosa", "rosa antigo", "#EAD8D9", "#38252C", "#6E5C62", "#692536", "#FFFFFF", "#8297D1"),
       P("azul", "azul suave", "#DCE3F0", "#2B2440", "#5A5772", "#692536", "#FFFFFF", "#ECAABB"),
     ],
   },
@@ -108,7 +109,7 @@ const ehEscura = (hex: string) => {
 
 /** capas do mês: uma grade arrumada que ocupa a largura toda (com "+N" quando sobram) */
 function CapasDoMes({ livros, largura, formato, cor }: { livros: LivroSalvo[]; largura: number; formato: Formato; cor: string }) {
-  const max = formato === "story" ? 6 : formato === "vertical" ? 4 : 3;
+  const max = formato === "story" ? 6 : 3;
   const mostrar = livros.slice(0, livros.length > max ? max - 1 : max);
   const resto = livros.length - mostrar.length;
   const colunas = mostrar.length + (resto ? 1 : 0) <= 4 && formato !== "story" ? Math.max(2, mostrar.length + (resto ? 1 : 0)) : 3;
@@ -198,24 +199,19 @@ const Editorial = forwardRef<HTMLDivElement, Props>(function Editorial({ c, form
         <span>{c.contexto ?? "edição pessoal"}</span>
         <span>nº {new Date().getFullYear()}</span>
       </div>
-      <p style={{ fontFamily: serif, fontStyle: "italic", fontSize: curto ? 26 : 34, lineHeight: 1, color: p.destaque, marginTop: curto ? 12 : 22, ...clamp(2) }}>{c.chamada}</p>
+      <p style={{ fontFamily: serif, fontStyle: "italic", fontSize: curto ? 24 : 30, lineHeight: 1.08, color: p.destaque, marginTop: curto ? 12 : 22, ...clamp(2) }}>{c.chamada}</p>
       {c.livros?.length ? (
         <div style={{ flex: 1, minHeight: 0, display: "flex", alignItems: "center", justifyContent: "center", marginTop: curto ? 10 : 18 }}>
           {c.mostrarCapa ? <Capas c={c} largura={0} formato={formato} cor={p.destaque} /> : null}
         </div>
       ) : (
-      <div style={{ display: "flex", gap: 16, marginTop: curto ? 14 : 24, flex: 1, minHeight: 0, alignItems: formato === "story" ? "flex-start" : "center" }}>
-        {c.mostrarCapa ? (
-          <div style={{ flex: "none" }}>
-            <Capas c={c} largura={formato === "story" ? 150 : curto ? 100 : 118} />
-          </div>
-        ) : null}
-        <div style={{ minWidth: 0, flex: 1, display: "flex", flexDirection: "column", gap: 8 }}>
-          {c.mostrarTitulo && c.livro ? <p style={{ fontFamily: serif, fontSize: tamTitulo(titulo, curto ? 20 : 24), lineHeight: 1.08, color: p.texto, ...clamp(4) }}>{titulo}</p> : null}
-          {c.mostrarAutor && c.livro ? <p style={{ fontSize: 9, letterSpacing: ".18em", textTransform: "uppercase", color: p.suave, fontWeight: 600 }}>{c.livro.autor}</p> : null}
-          <span style={{ width: 28, height: 2, background: p.bloco }} />
+      <div style={{ display: "flex", flexDirection: formato === "story" ? "column" : "row", gap: curto ? 12 : 16, marginTop: curto ? 10 : 18, flex: 1, minHeight: 0, alignItems: "center", justifyContent: "center" }}>
+        {c.mostrarCapa ? <div style={{ flex: "none" }}><Capas c={c} largura={formato === "story" ? 142 : curto ? 98 : 120} sombra={false} /></div> : null}
+        <div style={{ minWidth: 0, flex: formato === "story" ? "none" : 1, width: formato === "story" ? "100%" : undefined, display: "flex", flexDirection: "column", gap: 6, textAlign: formato === "story" ? "center" : "left" }}>
+          {c.mostrarTitulo && c.livro ? <p style={{ fontFamily: serif, fontSize: tamTitulo(titulo, curto ? 20 : 25), lineHeight: 1.1, color: p.texto, ...clamp(3) }}>{titulo}</p> : null}
+          {c.mostrarAutor && c.livro ? <p style={{ fontSize: 10, color: p.suave, fontWeight: 500, ...clamp(2) }}>{c.livro.autor}</p> : null}
           <Progresso c={c} cor={p.destaque} fundo={fio} />
-          {formato !== "quadrado" ? <Trecho c={c} cor={p.texto} suave={p.suave} linhas={formato === "story" ? 6 : 3} /> : null}
+          {formato !== "quadrado" ? <Trecho c={c} cor={p.texto} suave={p.suave} linhas={formato === "story" ? 2 : 3} centro={formato === "story"} /> : null}
         </div>
       </div>
       )}
@@ -235,7 +231,7 @@ const ExLibris = forwardRef<HTMLDivElement, Props>(function ExLibris({ c, format
   const titulo = c.livro?.titulo ?? c.contexto ?? "";
   return (
     <Base ref={ref} formato={formato} fundo={p.fundo}>
-      <div style={{ position: "relative", flex: 1, border: `1.5px solid ${p.destaque}`, outline: `1px solid ${p.destaque}`, outlineOffset: 4, borderRadius: "48% 48% 6px 6px / 22% 22% 6px 6px", display: "flex", flexDirection: "column", alignItems: "center", padding: curto ? "18px 18px 12px" : "30px 22px 18px", textAlign: "center", background: p.papel }}>
+      <div style={{ position: "relative", flex: 1, border: `1.5px solid ${p.destaque}`, outline: `1px solid ${p.destaque}`, outlineOffset: 4, borderRadius: "100px 100px 8px 8px / 55px 55px 8px 8px", display: "flex", flexDirection: "column", alignItems: "center", padding: curto ? "18px 18px 12px" : "30px 22px 18px", textAlign: "center", background: p.papel }}>
         <p style={{ fontFamily: serif, fontSize: 9, letterSpacing: ".4em", color: p.suave, textTransform: "uppercase" }}>ex · libris</p>
         <p style={{ fontFamily: serif, fontStyle: "italic", fontSize: curto ? 18 : 22, color: p.destaque, marginTop: 4, ...clamp(2) }}>{c.chamada}</p>
         <span style={{ color: p.destaque, fontSize: 10, letterSpacing: 6, margin: "6px 0" }}>✦ ✦ ✦</span>
@@ -274,7 +270,7 @@ const Contracapa = forwardRef<HTMLDivElement, Props>(function Contracapa({ c, fo
       <span aria-hidden style={{ position: "absolute", right: -50, top: alto * 0.2, width: 190, height: 190, borderRadius: "50%", background: p.papel }} />
       <span aria-hidden style={{ position: "absolute", left: 26, bottom: alto * 0.42 - 6, width: 120, height: 12, background: p.destaque }} />
       <div style={{ position: "relative", display: "flex", flexDirection: "column", flex: 1, minHeight: 0 }}>
-        <p style={{ fontFamily: sans, fontWeight: 800, fontSize: curto ? 26 : 34, lineHeight: 0.92, letterSpacing: "-.02em", color: p.destaque, textTransform: "lowercase", maxWidth: 230, ...clamp(3) }}>{c.chamada}</p>
+        <p style={{ fontFamily: sans, fontWeight: 800, fontSize: curto ? 24 : 30, lineHeight: 1.02, letterSpacing: "-.02em", color: p.destaque, textTransform: "lowercase", maxWidth: 230, ...clamp(3) }}>{c.chamada}</p>
         <div style={{ display: "flex", alignItems: "flex-end", gap: 14, marginTop: "auto" }}>
           {c.mostrarCapa ? c.livros?.length ? <div style={{ width: 308 }}><CapasDoMes livros={c.livros} largura={308} formato={formato} cor={p.destaque} /></div> : <Capas c={c} largura={formato === "story" ? 160 : curto ? 98 : 120} girar={-4} /> : null}
           <div style={{ minWidth: 0, flex: 1, paddingBottom: 4 }}>
@@ -285,7 +281,7 @@ const Contracapa = forwardRef<HTMLDivElement, Props>(function Contracapa({ c, fo
         <div style={{ marginTop: 12, color: ehEscura(p.bloco) ? "#F8F4EE" : p.texto }}>
           {formato === "story" ? <Trecho c={c} cor={ehEscura(p.bloco) ? "#F8F4EE" : p.texto} suave={ehEscura(p.bloco) ? "#F1DFA0" : p.suave} linhas={3} /> : null}
           <div style={{ marginTop: 8 }}>
-            <Progresso c={c} cor={p.destaque} fundo="rgba(255,255,255,.5)" />
+            <Progresso c={c} cor={ehEscura(p.bloco) ? "#F6A5C7" : p.destaque} fundo="rgba(255,255,255,.5)" />
           </div>
           <Dados c={c} cor={ehEscura(p.bloco) ? "#F8F4EE" : p.texto} suave={ehEscura(p.bloco) ? "#F1DFA0" : p.suave} fio="rgba(56,37,44,.25)" />
         </div>
@@ -346,7 +342,7 @@ export const Peca = forwardRef<HTMLDivElement, Props & { modelo: Modelo }>(funct
 
 /** frases editoriais por evento (a pessoa pode trocar por uma direta ou escrever a sua) */
 export const CHAMADAS: Record<"terminei" | "lendo" | "mes", string[]> = {
-  terminei: ["mais uma última página.", "depois da última página.", "uma história que fica.", "terminei."],
-  lendo: ["um novo capítulo.", "lendo agora.", "entre páginas."],
-  mes: ["um mês entre páginas.", "o mês em livros.", "meu mês de leitura."],
+  terminei: ["Terminei de ler", "Última página", "Leitura concluída"],
+  lendo: ["Minha leitura atual", "Lendo agora", "Diário de leitura"],
+  mes: ["Meu mês de leitura", "O mês em livros", "Leituras do mês"],
 };
