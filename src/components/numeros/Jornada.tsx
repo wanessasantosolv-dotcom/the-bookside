@@ -16,7 +16,7 @@ import { linkDaAutoria } from "@/lib/autores";
 import { corDoLivro } from "@/lib/cores";
 
 const MESES=["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
-const CORES=["#721426","#8297D1","#D5A0B2","#7D8B70","#C6A65D","#A57860"];
+const CORES=["var(--color-bordo)","var(--tema-acento,var(--color-rosa-antigo))","var(--color-oliva)","var(--color-ouro)","color-mix(in srgb,var(--color-bordo) 60%,var(--color-creme))","color-mix(in srgb,var(--color-oliva) 55%,var(--color-bordo))"];
 const seco="font-revista text-[21px] text-ameixa";
 const num="font-revista tabular-nums font-medium tracking-tight";
 const contar=(n:number)=>`${numero(n)} ${n===1?"livro":"livros"}`;
@@ -30,11 +30,11 @@ function Capa({livro,classe}:{livro:LivroSalvo;classe:string}){
 }
 function Meta({n,atual}:{n:Numeros;atual:boolean}){
   const pct=n.meta?Math.round(n.total/n.meta*100):0;
-  return <section className="rounded-xl bg-[#721426] p-4 text-[#FFF5EA] sm:p-5">
-    <div className="flex items-center justify-between gap-3"><h2 className="text-sm font-semibold text-[#F4DCE3]">{atual?"Meta de leitura":"Leituras do ano"}</h2>{atual?<Link href="/perfil/editar" className="text-xs font-medium text-[#F4DCE3] underline-offset-2 hover:underline">{n.meta?"Editar":"Definir meta"}</Link>:null}</div>
-    <div className="mt-3 flex items-baseline gap-2"><span className={`${num} text-[46px] leading-none`}>{numero(n.total)}</span><span className="text-sm text-[#F4DCE3]">{n.meta?`/ ${numero(n.meta)} livros`:n.total===1?"livro":"livros"}</span>{n.meta?<span className={`${num} ml-auto text-2xl`}>{pct}%</span>:null}</div>
-    {n.meta?<><div role="progressbar" aria-label="Meta anual de leitura" aria-valuenow={Math.min(pct,100)} aria-valuemin={0} aria-valuemax={100} className="mt-4 h-1.5 overflow-hidden rounded-full bg-white/25"><div className="h-full rounded-full bg-[#F2C8D8]" style={{width:`${Math.min(100,pct)}%`}}/></div>
-      <div className="mt-3 flex flex-wrap justify-between gap-2 text-xs text-[#F4DCE3]">{n.faltam?<><span>Faltam {contar(n.faltam)}</span><span>Cerca de {n.porSemana.toLocaleString("pt-BR")} por semana</span></>:<span>Meta batida!</span>}</div></>:<p className="mt-3 text-xs text-[#F4DCE3]">{atual?"Sem meta definida":`Total de leituras registradas em ${n.ano}`}</p>}
+  return <section className="rounded-xl bg-[var(--inverso-bordo,var(--color-bordo))] p-4 text-[var(--inverso-texto,var(--color-creme))] sm:p-5">
+    <div className="flex items-center justify-between gap-3"><h2 className="text-sm font-semibold text-[var(--inverso-texto,var(--color-creme))]/85">{atual?"Meta de leitura":"Leituras do ano"}</h2>{atual?<Link href="/perfil/editar" className="text-xs font-medium text-[var(--inverso-texto,var(--color-creme))]/85 underline-offset-2 hover:underline">{n.meta?"Editar":"Definir meta"}</Link>:null}</div>
+    <div className="mt-3 flex items-baseline gap-2"><span className={`${num} text-[46px] leading-none`}>{numero(n.total)}</span><span className="text-sm text-[var(--inverso-texto,var(--color-creme))]/85">{n.meta?`/ ${numero(n.meta)} livros`:n.total===1?"livro":"livros"}</span>{n.meta?<span className={`${num} ml-auto text-2xl`}>{pct}%</span>:null}</div>
+    {n.meta?<><div role="progressbar" aria-label="Meta anual de leitura" aria-valuenow={Math.min(pct,100)} aria-valuemin={0} aria-valuemax={100} className="mt-4 h-1.5 overflow-hidden rounded-full bg-[var(--inverso-texto,var(--color-creme))]/25"><div className="h-full rounded-full bg-[var(--inverso-rosa-claro,var(--color-rosa-claro))]" style={{width:`${Math.min(100,pct)}%`}}/></div>
+      <div className="mt-3 flex flex-wrap justify-between gap-2 text-xs text-[var(--inverso-texto,var(--color-creme))]/85">{n.faltam?<><span>Faltam {contar(n.faltam)}</span><span>Cerca de {n.porSemana.toLocaleString("pt-BR")} por semana</span></>:<span>Meta batida!</span>}</div></>:<p className="mt-3 text-xs text-[var(--inverso-texto,var(--color-creme))]/85">{atual?"Sem meta definida":`Total de leituras registradas em ${n.ano}`}</p>}
   </section>;
 }
 function Indicadores({n}:{n:Numeros}){
@@ -55,7 +55,7 @@ function Ritmo({n}:{n:Numeros}){
     <figure role="img" aria-label={meses.map(m=>`${m.mes}: ${m.futuro?"mês futuro":contar(m.total)}`).join(", ")}>
       <div className="relative h-[142px] border-b border-linha sm:h-[162px]">
         <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 bottom-0 flex flex-col justify-between">{[0,1,2,3].map(v=><span key={v} className="border-t border-linha/70"/>)}</div>
-        <div className="relative grid h-full grid-cols-12 items-end gap-1 px-1 sm:gap-2">{meses.map(m=><div key={m.mes} className="flex h-full min-w-0 flex-col items-center justify-end" title={`${m.mes}: ${contar(m.total)}`}><span className="mb-1 text-[10px] tabular-nums text-cinza">{m.total||""}</span><span className={`block w-full max-w-[29px] rounded-t-[3px] ${m.futuro?"bg-linha/40":m.total===max?"bg-bordo":"bg-[#D3A3B4]"}`} style={{height:m.total?`${m.total/max*82}%`:"2px"}}/></div>)}</div>
+        <div className="relative grid h-full grid-cols-12 items-end gap-1 px-1 sm:gap-2">{meses.map(m=><div key={m.mes} className="flex h-full min-w-0 flex-col items-center justify-end" title={`${m.mes}: ${contar(m.total)}`}><span className="mb-1 text-[10px] tabular-nums text-cinza">{m.total||""}</span><span className={`block w-full max-w-[29px] rounded-t-[3px] ${m.futuro?"bg-linha/40":m.total===max?"bg-bordo":"bg-[var(--tema-acento,var(--color-rosa-antigo))]"}`} style={{height:m.total?`${m.total/max*82}%`:"2px"}}/></div>)}</div>
       </div>
       <div className="mt-2 grid grid-cols-12 gap-1 text-center text-[9px] text-cinza sm:text-[10px]">{meses.map(m=><span key={m.mes}>{m.mes.slice(0,3)}</span>)}</div>
       <figcaption className="mt-3 text-xs leading-relaxed text-cinza">{pico.length===1?`${pico[0].mes} foi seu mês mais ativo, com ${contar(max)}.`:pico.length>1?`${pico.map(m=>m.mes).join(", ")}: ${contar(max)} em cada mês.`:"Ainda não há leituras registradas por mês."}{semMes?` ${contar(semMes)} sem mês definido.`:""}</figcaption>
@@ -68,7 +68,7 @@ function Revista({livros}:{livros:LivroSalvo[]}){
   const chave=`${aberto.ano}-${String(aberto.mes+1).padStart(2,"0")}`;
   const doMes=livros.filter(l=>!l.lidoSoAno&&l.lidoEm?.startsWith(chave));
   const paginas=doMes.map(paginasDoLivro).filter((p):p is number=>!!p), soma=paginas.reduce((a,b)=>a+b,0);
-  return <Link href={`/story?tipo=mes&mes=${chave}`} className="block rounded-xl bg-[#E2E7F1] p-4 text-[#394561] hover:bg-[#D8E0ED] sm:p-5">
+  return <Link href={`/story?tipo=mes&mes=${chave}`} className="block rounded-xl bg-[color-mix(in_srgb,var(--tema-acento,var(--color-rosa-antigo))_25%,var(--color-creme))] p-4 text-ameixa hover:bg-creme-quente sm:p-5">
     <div className="flex items-center justify-between gap-2"><h2 className="font-revista text-[21px] leading-tight">Seu mês em revista</h2><span className="text-xs">{MESES[aberto.mes]}</span></div>
     <div className="mt-4 flex min-w-0 items-center gap-3">
       {doMes.length?<div className="flex shrink-0 gap-1.5">{doMes.slice(0,3).map((l,i)=><Capa key={`${l.id}-${i}`} livro={l} classe="w-9 sm:w-11"/>)}</div>:null}
@@ -118,7 +118,7 @@ function Paises({livros}:{livros:LivroSalvo[]}){
 export function JornadaConteudo({embutida=false,extras}:{embutida?:boolean;extras?:(n:Numeros)=>ReactNode}){
   const hidratado=useHidratado();
   const modoEscuro=useModoEscuro();
-  const livros=usePerfil(s=>s.livros),meta=usePerfil(s=>s.meta);
+  const livros=usePerfil(s=>s.livros),meta=usePerfil(s=>s.meta),tema=usePerfil(s=>s.tema);
   const atual=new Date().getFullYear();
   const [ano,setAno]=useState(atual),[aba,setAba]=useState<Aba>("ano");
   const concluidas=useMemo(()=>leiturasConcluidas(livros),[livros]);
@@ -127,7 +127,7 @@ export function JornadaConteudo({embutida=false,extras}:{embutida?:boolean;extra
   const n=useMemo(()=>calcularNumeros(livros,visivel===atual?meta:null,visivel),[livros,meta,visivel,atual]);
   useEffect(()=>{const ler=()=>{const q=new URLSearchParams(window.location.search);const secao=q.get(embutida?"secao":"aba");setAba(secao==="destaques"||secao==="leituras"||secao==="perfil"?"destaques":"ano");const y=Number(q.get("ano"));setAno(y>=1900&&y<=atual?y:atual)};ler();window.addEventListener("popstate",ler);return()=>window.removeEventListener("popstate",ler)},[atual,embutida]);
   function trocar(a:Aba,y:number){setAba(a);setAno(y);const u=new URL(window.location.href);const chave=embutida?"secao":"aba";if(a==="ano")u.searchParams.delete(chave);else u.searchParams.set(chave,a);if(y===atual)u.searchParams.delete("ano");else u.searchParams.set("ano",String(y));window.history.replaceState(null,"",u)}
-  return hidratado?<div style={estiloDoPerfil("the-original",modoEscuro)} className={`min-w-0 bg-creme text-ameixa ${embutida?"pb-6":"flex flex-1 flex-col px-4 pb-10 pt-5 sm:px-6 lg:px-10 lg:pt-8"}`}><div className="mx-auto w-full max-w-[1120px]">
+  return hidratado?<div style={estiloDoPerfil(tema,modoEscuro)} className={`min-w-0 bg-creme text-ameixa ${embutida?"pb-6":"flex flex-1 flex-col px-4 pb-10 pt-5 sm:px-6 lg:px-10 lg:pt-8"}`}><div className="mx-auto w-full max-w-[1120px]">
     <header className="flex items-center justify-between gap-3"><h1 className="font-revista text-[30px] leading-tight text-bordo">Jornada</h1><select aria-label="Ano da jornada" className="h-10 rounded-full border border-linha bg-creme px-4 text-sm font-semibold text-bordo" value={visivel} onChange={e=>trocar(aba,Number(e.target.value))}>{anos.map(y=><option key={y} value={y}>{y}</option>)}</select></header>
     <nav aria-label="Seções da jornada" className="mx-auto my-5 flex w-fit gap-1 rounded-full bg-creme-quente p-1">{([{id:"ano",nome:"O ano"},{id:"destaques",nome:"Destaques"}] as const).map(a=><button key={a.id} type="button" aria-pressed={aba===a.id} onClick={()=>trocar(a.id,visivel)} className={`min-h-10 rounded-full px-6 text-sm ${aba===a.id?"bg-creme font-semibold text-bordo shadow-sm":"text-cinza"}`}>{a.nome}</button>)}</nav>
     <div className="grid items-center gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-8"><Meta n={n} atual={visivel===atual}/><Indicadores n={n}/></div>
