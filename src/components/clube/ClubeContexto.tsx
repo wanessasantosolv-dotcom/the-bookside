@@ -158,7 +158,7 @@ function Abas({ base }: { base: string }) {
             scroll={false}
             onClick={guardar}
             aria-current={on ? "page" : undefined}
-            className={`flex min-h-11 items-center justify-center border-b-2 px-1 text-center text-[13.5px] whitespace-nowrap transition-colors lg:min-h-12 lg:text-[15px] ${
+            className={`flex min-h-11 items-center justify-center border-b-2 px-1 text-center text-[13.5px] whitespace-nowrap transition-colors lg:min-h-11 lg:text-[14px] ${
               on ? "border-bordo font-semibold text-bordo" : "border-transparent text-cinza hover:text-ameixa"
             }`}
           >
@@ -171,10 +171,10 @@ function Abas({ base }: { base: string }) {
 }
 
 function SeloDoClube({ c, tamanho, ident }: { c: Clube; tamanho: "mini" | "pequeno" | "grande"; ident: Identidade | null }) {
-  const cls = tamanho === "grande" ? "size-20 lg:size-24 border-4 border-creme lg:border-jornal" : tamanho === "mini" ? "size-8" : "size-10";
+  const cls = tamanho === "grande" ? "size-16 lg:size-[76px] border-4 border-creme lg:border-jornal" : tamanho === "mini" ? "size-8" : "size-10";
   // emblema do club studio: no lugar da foto (se pedido) ou quando não há foto
   if (ident && (ident.emblema?.noAvatar || !c.foto))
-    return <Emblema e={emblemaDe(ident, c.nome)} paleta={paletaDe(ident)} tamanho={tamanho === "grande" ? 96 : tamanho === "mini" ? 32 : 42} className="block flex-none drop-shadow-[0_6px_10px_rgba(0,0,0,.12)]" />;
+    return <Emblema e={emblemaDe(ident, c.nome)} paleta={paletaDe(ident)} tamanho={tamanho === "grande" ? 76 : tamanho === "mini" ? 32 : 42} className="block flex-none drop-shadow-[0_6px_10px_rgba(0,0,0,.12)]" />;
   return c.foto ? (
     // eslint-disable-next-line @next/next/no-img-element
     <img src={c.foto} alt="" className={`block flex-none rounded-full object-cover ${cls}`} />
@@ -239,7 +239,7 @@ function Cabecalho({ c, papel, membros, ident }: { c: Clube; papel: Papel | null
   const banner = layout === "compact" ? null : (
     <div className="relative">
       <div
-        className={`h-[110px] w-full bg-cover bg-center sm:h-[150px] lg:h-[190px] ${c.capa || tema || ident ? "" : "pat-estrelas"}`}
+        className={`h-[80px] w-full bg-cover bg-center sm:h-[105px] lg:h-[120px] ${c.capa || tema || ident ? "" : "pat-estrelas"}`}
         style={
           c.capa
             ? { backgroundImage: `url("${c.capa}")` }
@@ -280,11 +280,11 @@ function Cabecalho({ c, papel, membros, ident }: { c: Clube; papel: Papel | null
             {banner}
             <div className={`relative px-5 ${largura} ${layout === "centered" ? "flex flex-col items-center text-center" : ""}`}>
               <div className={layout === "centered" ? "flex flex-col items-center" : "flex items-end gap-4"}>
-                <span className="relative z-10 -mt-9 lg:-mt-11">
+                <span className="relative z-10 -mt-6 lg:-mt-8">
                   <SeloDoClube c={c} tamanho="grande" ident={ident} />
                 </span>
                 <div className="min-w-0 flex-1 pt-2">
-                  <h1 className="font-revista text-[26px] leading-[1.05] text-bordo italic lg:text-[36px]">{c.nome}</h1>
+                  <h1 className="font-revista text-[24px] leading-tight text-bordo lg:text-[30px]">{c.nome}</h1>
                   <p className="mt-0.5 text-[12px] text-tinta-suave">
                     {membros} {membros === 1 ? "membro" : "membros"}
                   </p>

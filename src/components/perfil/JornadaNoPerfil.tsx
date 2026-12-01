@@ -1,5 +1,6 @@
 "use client";
 
+import { JornadaConteudo } from "@/components/numeros/Jornada";
 import { DesafiosNaJornada, PalavrasGuardadas } from "@/components/inicio/Edicao";
 import Link from "next/link";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
@@ -1094,7 +1095,7 @@ function RetratoLiterario({ n }: { n: Numeros }) {
  * A jornada do ano. Sem props, a sua; com `de`, a de outra pessoa (só o que a
  * estante pública dela mostra: nada de diário, desafios, calendário ou citações guardadas).
  */
-export function JornadaNoPerfil({ de }: { de?: { livros: LivroSalvo[]; meta: number | null; nome: string } } = {}) {
+function JornadaLegada({ de }: { de?: { livros: LivroSalvo[]; meta: number | null; nome: string } } = {}) {
   const meus = usePerfil((s) => s.livros);
   const minhaMeta = usePerfil((s) => s.meta);
   const livros = de ? de.livros : meus;
@@ -1198,3 +1199,6 @@ function EntradaCaderno({ ano }: { ano: number }) {
     </Link>
   );
 }
+
+function DetalhesDaAutoria({n}:{n:Numeros}){const {paises,generos}=useAutorias(n.lidos);const classificacao=useClassificacoes(n.lidos,generoDoLivro);return <details className="mt-5 border-t border-linha pt-4"><summary className="cursor-pointer text-sm font-semibold text-bordo">Mais detalhes de leitura e autoria</summary><div className="mt-4 space-y-5"><QuemEscreveu lidos={n.lidos} generos={generos}/><NomesQueVoltam lidos={n.lidos} paises={paises} generos={generos}/><OQueMaisLeu lidos={n.lidos} generoDe={l=>classificacao(l).generos}/></div></details>}
+export function JornadaNoPerfil({de,embutida=true}:{de?:{livros:LivroSalvo[];meta:number|null;nome:string};embutida?:boolean}={}){return de?<JornadaLegada de={de}/>:<JornadaConteudo embutida={embutida} extras={n=><><DetalhesDaAutoria key={n.ano} n={n}/><details className="mt-5 border-t border-linha pt-4"><summary className="cursor-pointer text-sm font-semibold text-bordo">Citações salvas</summary><PalavrasGuardadas/></details></>}/>;}

@@ -35,7 +35,7 @@ import {
 import { usePerfil } from "@/lib/perfil-store";
 import { nomeDe, useConsulta, useMeuId } from "@/lib/social";
 
-const titulo = "font-revista text-[22px] leading-none text-bordo italic lg:text-[24px]";
+const titulo = "font-revista text-[20px] leading-tight text-ameixa lg:text-[22px]";
 const secao = "mb-4 flex items-baseline justify-between gap-3 border-b border-linha pb-2 lg:border-fio";
 const linkSecao = "flex min-h-9 items-center text-[12px] font-semibold text-bordo hover:underline";
 const dataLonga = (iso: string) => new Date(iso.length === 10 ? `${iso}T12:00` : iso).toLocaleDateString("pt-BR", { day: "numeric", month: "long" });
@@ -43,7 +43,7 @@ const dataLonga = (iso: string) => new Date(iso.length === 10 ? `${iso}T12:00` :
 function Barra({ valor, suave }: { valor: number; suave?: boolean }) {
   return (
     <span className="block h-[5px] rounded-full bg-linha" aria-hidden>
-      <span className={`block h-full rounded-full ${suave ? "bg-rosa-antigo" : "bg-bordo"}`} style={{ width: `${Math.max(2, Math.min(100, valor))}%` }} />
+      <span className={`block h-full rounded-full ${suave ? "bg-rosa-antigo" : "bg-bordo"}`} style={{ width: `${Math.max(0, Math.min(100, valor))}%` }} />
     </span>
   );
 }
@@ -75,8 +75,8 @@ function LeituraAtual({
     meu?.status === "lido" ? 100 : meu?.paginas && meu.paginaAtual ? Math.min(100, Math.round((meu.paginaAtual / meu.paginas) * 100)) : null;
   const coletivo = membros.length ? Math.round(membros.reduce((t, m) => t + pctDe(turma.get(m.usuario_id)), 0) / membros.length) : null;
   return (
-    <article className="flex gap-5 lg:gap-8">
-      <Link href={`/clubes/${clubeId}/leitura`} className="w-[108px] flex-none lg:w-[150px]">
+    <article className="flex gap-4 rounded-xl bg-creme-quente p-4 sm:p-5 lg:gap-5">
+      <Link href={`/clubes/${clubeId}/leitura`} className="w-[88px] flex-none lg:w-[108px]">
         <CapaAuto livro={lendo.livro} className="w-full shadow-[0_18px_30px_-18px_rgba(43,20,32,.55)] [&>span:last-child]:text-xs" />
       </Link>
       <div className="min-w-0 flex-1">
@@ -84,7 +84,7 @@ function LeituraAtual({
           leitura atual{lendo.rodada ? ` · nº ${lendo.rodada}` : ""}
           {quemTrouxe(lendo, membros, eu) ? ` · ${quemTrouxe(lendo, membros, eu)}` : ""}
         </p>
-        <Link href={`/clubes/${clubeId}/leitura`} className="mt-1 block font-revista text-[24px] leading-[1.1] text-ameixa hover:text-bordo lg:text-[32px]">
+        <Link href={`/clubes/${clubeId}/leitura`} className="mt-1 block font-revista text-[22px] leading-tight text-ameixa hover:text-bordo lg:text-[27px]">
           {lendo.livro.titulo}
         </Link>
         <p className="mt-1 text-[14px] text-tinta-suave">{lendo.livro.autor}</p>
@@ -94,7 +94,7 @@ function LeituraAtual({
             <b className="font-semibold text-bordo">{and.faltam ? `${and.faltam} ${and.faltam === 1 ? "dia restante" : "dias restantes"}` : "prazo de leitura hoje"}</b>
           </p>
         ) : null}
-        <div className="mt-4 grid gap-3 sm:grid-cols-2 sm:gap-6">
+        <div className="mt-3 grid gap-3 sm:grid-cols-2 sm:gap-5">
           <div>
             <p className="flex items-baseline justify-between text-[12px]">
               <span className="font-semibold text-ameixa">minha leitura</span>
@@ -136,19 +136,19 @@ function Turma({ membros, turma, eu, clubeId }: { membros: Membro[]; turma: Map<
         <h2 id="t-turma" className={titulo}>
           <TituloEditavel k="progresso" />
         </h2>
-        <Ornamento className="mr-auto" />
+        
         <span className="text-[12px] text-cinza">
           {terminaram} de {membros.length} {terminaram === 1 ? "concluiu" : "concluíram"}
         </span>
       </div>
       {/* discreto: avatar pequeno, nome e um fio fino de progresso, sem bordas entre as pessoas */}
-      <ul className="grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-3 lg:grid-cols-4">
+      <ul className="grid grid-cols-2 gap-x-4 gap-y-4 sm:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3">
         {visiveis.map((m) => {
           const a = turma.get(m.usuario_id);
           return (
             <li key={m.usuario_id} className="flex min-w-0 items-center gap-2">
               <Link href={m.pessoa.usuario ? `/u/${m.pessoa.usuario}` : "#"} className="flex-none">
-                <Avatar pessoa={m.pessoa} tamanho={22} />
+                <Avatar pessoa={m.pessoa} tamanho={32} />
               </Link>
               <span className="min-w-0 flex-1">
                 <span className="flex items-baseline justify-between gap-1.5 text-[12px] leading-tight">
@@ -157,8 +157,8 @@ function Turma({ membros, turma, eu, clubeId }: { membros: Membro[]; turma: Map<
                     {!a || a.estado === "nao" ? "—" : rotuloAndamento(a)}
                   </span>
                 </span>
-                <span className="mt-1 block h-px bg-linha" aria-hidden>
-                  <span className="block h-full bg-rosa-antigo" style={{ width: `${pctDe(a)}%` }} />
+                <span className="mt-1.5 block h-1 rounded-full bg-linha" aria-hidden>
+                  <span className="block h-full rounded-full bg-bordo" style={{ width: `${pctDe(a)}%` }} />
                 </span>
               </span>
             </li>
@@ -183,7 +183,7 @@ function ProximoEncontro({ encontro, clubeId }: { encontro: Encontro; clubeId: s
         <h2 id="t-encontro" className={titulo}>
           <TituloEditavel k="encontro" />
         </h2>
-        <Ornamento className="mr-auto" />
+        
         <Link href={`/clubes/${clubeId}/agenda`} className={linkSecao}>
           calendário do clube
         </Link>
@@ -283,16 +283,14 @@ function VisaoAtual() {
         </div>
       ) : null}
       <LeituraAtual lendo={lendo} membros={membros} turma={turma} eu={eu} clubeId={clube.id} />
-      {/* atualizar minha leitura, impressões, fichas e pendências aqui mesmo (sem aba de leitura) */}
-      {i === 0 ? (
-        <div className="mt-8">
-          <LeituraCompleta embutida />
-        </div>
-      ) : null}
+      <div className="mt-3 flex flex-wrap gap-2">
+        <Link href={`/clubes/${clube.id}/leitura?livro=${encodeURIComponent(lendo.id)}`} className="inline-flex min-h-10 items-center rounded-full bg-bordo px-4 text-[13px] font-semibold text-creme">Acompanhar leitura</Link>
+        <Link href={`/clubes/${clube.id}/livro/${lendo.id}`} className="inline-flex min-h-10 items-center rounded-full border border-linha px-4 text-[13px] font-semibold text-bordo">Fichas e avaliações</Link>
+      </div>
     </section>
   ) : (
     <section aria-label="leitura atual" className="rounded-[10px] bg-rosa-fundo px-5 py-6">
-      <p className="font-revista text-[22px] text-ameixa italic">qual será a próxima leitura?</p>
+      <p className="font-revista text-[22px] text-ameixa italic">Próxima leitura</p>
       <p className="mt-1 text-[14px] text-tinta-suave">
         {sugestoes.length
           ? `${sugestoes.length} ${sugestoes.length === 1 ? "livro sugerido" : "livros sugeridos"} ${modoDe(clube) === "votacao" ? "em votação" : "na fila"}.`
@@ -315,7 +313,7 @@ function VisaoAtual() {
         <h2 id="t-quem" className={titulo}>
           membros do clube
         </h2>
-        <Ornamento className="mr-auto" />
+        
         <Link href={`/clubes/${clube.id}/membros`} className={linkSecao}>
           ver todos
         </Link>
@@ -358,7 +356,7 @@ function VisaoAtual() {
         <h2 id="t-amou" className={titulo}>
           <TituloEditavel k="favoritos" />
         </h2>
-        <Ornamento className="mr-auto" />
+        
         <Link href={organiza(papel) ? `/clubes/${clube.id}/favoritos` : `/clubes/${clube.id}/biblioteca`} className={linkSecao}>
           {organiza(papel) ? "editar destaques" : "nossa estante"}
         </Link>
@@ -400,9 +398,10 @@ function VisaoAtual() {
           <h2 id="t-rolando" className={titulo}>
             <TituloEditavel k="atividade" />
           </h2>
-          <Ornamento className="mr-auto" />
+          
         </div>
-        <FeedDoClube limite={5} />
+        <FeedDoClube limite={3} />
+        <Link href={`/clubes/${clube.id}/feed`} className={linkSecao}>Ver atividade do clube ↗</Link>
       </section>
     ),
     encontro: proximo ? <ProximoEncontro encontro={proximo} clubeId={clube.id} /> : null,
@@ -410,31 +409,30 @@ function VisaoAtual() {
     liga: <ResumoLiga />,
     proximas: <SugerirRapido clubeId={clube.id} votacao={modoDe(clube) === "votacao"} fila={sugestoes} membros={membros} eu={eu} />,
   };
-  const principais: Modulo[] = ["progresso", "favoritos", "atividade"];
+  const principais: Modulo[] = ["progresso", "atividade", "favoritos"];
   const ordemPrincipal = config.ordem.filter((m) => principais.includes(m) && visivel(m));
   const ordemLateral = config.ordem.filter((m) => !principais.includes(m) && visivel(m));
 
   return (
-    <div className="grid gap-10 px-5 pt-6 lg:grid-cols-[minmax(0,1.85fr)_minmax(300px,1fr)] lg:gap-14 lg:px-0 lg:pt-8">
-      <div className="min-w-0 space-y-10">
+    <div className="grid gap-6 px-4 pt-5 sm:px-5 lg:grid-cols-[minmax(0,1.65fr)_minmax(260px,1fr)] lg:gap-8 lg:px-0 lg:pt-6">
+      <div className="min-w-0 space-y-6">
         {leitura}
-        {ordemPrincipal.map((m, k) => (
-          <Fragment key={m}>
-            {blocos[m]}
-            {/* no celular, o encontro vem logo depois do primeiro módulo */}
-            {k === 0 && visivel("encontro") && proximo ? <div className="lg:hidden">{blocos.encontro}</div> : null}
-          </Fragment>
-        ))}
+        {ordemPrincipal.includes("progresso") ? blocos.progresso : null}
+        {visivel("encontro") && proximo ? <div className="lg:hidden">{blocos.encontro}</div> : null}
+        {ordemPrincipal.filter(m=>m!=="progresso").map(m=><div key={m}>{blocos[m]}</div>)}
       </div>
-      <aside className="min-w-0 space-y-10">
-        {ordemLateral.map((m) => (
-          <div key={m} className={m === "encontro" ? "hidden lg:block" : ""}>
-            {blocos[m]}
-          </div>
-        ))}
+      <aside className="min-w-0 space-y-6 lg:border-l lg:border-linha lg:pl-7">
+        {ordemLateral.includes("encontro")&&proximo?<div className="hidden lg:block">{blocos.encontro}</div>:null}
+        <nav aria-label="Atalhos do clube" className="divide-y divide-linha border-y border-linha">
+          <Link href={`/clubes/${clube.id}/agenda`} className="flex min-h-11 items-center justify-between text-sm text-ameixa">Agenda <span className="text-bordo">›</span></Link>
+          <Link href={`/clubes/${clube.id}/sugestoes`} className="flex min-h-11 items-center justify-between text-sm text-ameixa">Próximas leituras <span className="text-bordo">›</span></Link>
+          <Link href={`/clubes/${clube.id}/biblioteca`} className="flex min-h-11 items-center justify-between text-sm text-ameixa">Estante do clube <span className="text-bordo">›</span></Link>
+        </nav>
+        {ordemLateral.filter(m=>m!=="encontro").map(m=><div key={m}>{blocos[m]}</div>)}
       </aside>
     </div>
   );
+
 }
 
 /** título editorial que o clube pode trocar no club studio */

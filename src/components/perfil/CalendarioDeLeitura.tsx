@@ -138,13 +138,13 @@ export function CalendarioDeLeitura({ livros, anoSelecionado, compacto = false }
           <div key={d} className={`relative aspect-[2/3] min-w-0 overflow-hidden rounded-md border bg-creme-quente ${ehHoje(d) ? "border-bordo ring-1 ring-bordo" : "border-linha"} ${futuro(d) ? "opacity-40" : ""}`}>
             {exibidos.length === 1 ? (
               <Link href={`/livro/${exibidos[0].id}`} title={exibidos[0].titulo} className="absolute inset-0">
-                <CapaLivro titulo={exibidos[0].titulo} capa={exibidos[0].capa} cor={corDoLivro(exibidos[0].id)} className="!h-full !w-full !rounded-none !shadow-none [&_img]:!object-contain"/>
+                <CapaLivro titulo={exibidos[0].titulo} capa={exibidos[0].capa} cor={corDoLivro(exibidos[0].id)} className="!h-full !w-full !rounded-none !shadow-none [&_img]:!object-cover"/>
               </Link>
             ) : exibidos.length > 1 ? (
-              <div className="absolute inset-0 flex items-center justify-center gap-0.5 px-0.5">
+              <div className="absolute inset-0 grid grid-cols-2 gap-px">
                 {exibidos.slice(0,2).map((l,i) => (
-                  <Link key={`${l.id}-${i}`} href={`/livro/${l.id}`} title={l.titulo} className="min-w-0 w-1/2">
-                    <CapaLivro titulo={l.titulo} capa={l.capa} cor={corDoLivro(l.id)} className="w-full !shadow-none [&_img]:!object-contain"/>
+                  <Link key={`${l.id}-${i}`} href={`/livro/${l.id}`} title={l.titulo} className="h-full min-w-0 overflow-hidden">
+                    <CapaLivro titulo={l.titulo} capa={l.capa} cor={corDoLivro(l.id)} className="!h-full !w-full !rounded-none !shadow-none [&_img]:!object-cover"/>
                   </Link>
                 ))}
               </div>

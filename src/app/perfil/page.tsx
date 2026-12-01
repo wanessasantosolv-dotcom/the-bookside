@@ -46,7 +46,7 @@ export default function PerfilPage() {
     <AppShell aba="perfil" className="[&_main]:!bg-[var(--papel,var(--color-creme))]">
       {/* o tema do perfil vale só aqui dentro (a navegação continua institucional) */}
       <div
-        style={{ ...estiloDoPerfil(p.tema, modoEscuro), ...estanteDoPerfil(p.estiloEstante, p.tema, modoEscuro).estilo }}
+        style={{ ...estiloDoPerfil(aba === "jornada" ? "the-original" : p.tema, modoEscuro), ...estanteDoPerfil(p.estiloEstante, p.tema, modoEscuro).estilo }}
         data-previa-estante={estanteDoPerfil(p.estiloEstante, p.tema, modoEscuro).atributo}
         className="acc-tema flex flex-1 flex-col bg-[var(--papel)] text-[var(--tinta)]"
       >
