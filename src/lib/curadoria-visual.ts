@@ -8,7 +8,7 @@ import { sementesPrateleiras } from "@/lib/sementes-prateleiras";
 type Obra = Curadoria["sementes"][number];
 
 const LIMITE = 10;
-const edicoes: Record<string, { id: string; capa: string }> = capas;
+const edicoes: Record<string, { id?: string; capa: string }> = capas;
 
 function livroDaObra(obra: Obra): LivroCatalogo {
   const chave = `${chaveTitulo(obra.titulo)}|${chaveTitulo(obra.autor)}`;
