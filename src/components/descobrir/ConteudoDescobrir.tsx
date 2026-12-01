@@ -19,7 +19,8 @@ import {
   PerguntaTermino,
   type Termino,
 } from "@/components/PerguntaTermino";
-import { buscarLivros, chaveTitulo, sinopseDaObra } from "@/lib/catalogo";
+import { chaveTitulo } from "@/lib/catalogo";
+import { useSinopseEmPortugues } from "@/lib/sinopse";
 import { estrelas } from "@/lib/estantes";
 import {
   lembrarPassado,
@@ -63,8 +64,7 @@ export function ConteudoDescobrir({ integrado = false }: { integrado?: boolean }
   return (
       <div className={integrado ? "flex min-w-0 flex-1 flex-col pb-6" : "flex flex-1 flex-col pb-10 lg:px-12 lg:py-10"}>
         <div className="mx-auto w-full max-w-[1140px]">
-          {hidratado ? (
-            <div className={`grid gap-y-6 lg:gap-x-8 ${buscando ? "" : "lg:grid-cols-[minmax(0,3fr)_minmax(300px,2fr)]"}`}>
+          <div className={`grid gap-y-6 lg:gap-x-8 ${buscando ? "" : "lg:grid-cols-[minmax(0,3fr)_minmax(300px,2fr)]"}`}>
               {/* coluna principal */}
               <div className="min-w-0">
                 <header className={integrado && !buscando ? "hidden" : "px-6 pt-3 lg:px-0 lg:pt-0"}>
@@ -87,12 +87,10 @@ export function ConteudoDescobrir({ integrado = false }: { integrado?: boolean }
                     controle={definirControle}
                   />
                 </div>
-                {!buscando && <>
-                  <UmaPorVez />
-                </>}
+                {hidratado && !buscando ? <UmaPorVez /> : null}
               </div>
 
-              {!buscando ? (
+              {hidratado && !buscando ? (
                 <>
                   <div className="min-w-0 px-6 lg:mt-[60px] lg:px-0">
                     <SelecaoDoMomento explorar={explorar} />
@@ -118,8 +116,7 @@ export function ConteudoDescobrir({ integrado = false }: { integrado?: boolean }
                   </div>
                 </>
               ) : null}
-            </div>
-          ) : null}
+          </div>
         </div>
       </div>
   );
@@ -133,39 +130,6 @@ function limparSinopse(texto?: string) {
     const frases = Array.from(new Intl.Segmenter("pt-BR", { granularity: "sentence" }).segment(paragrafo));
     return frases.map(({ segment }) => segment.trim()).filter((frase) => !trechosPromocionais.test(frase) && !/^[“"«].+[”"»]\s*[—–-]\s*\S/u.test(frase)).join(" ");
   }).filter(Boolean).join("\n\n");
-}
-
-/**
- * A sinopse da indicação: a que veio junto ou, se não veio (como nos livros
- * em alta no the bookside), a do catálogo, buscada na hora.
- */
-function useSinopse(livro: Indicacao | undefined) {
-  const [buscadas, setBuscadas] = useState<Record<string, string | null>>({});
-  const id = livro?.id;
-  const titulo = livro?.titulo ?? "";
-  const autor = livro?.autor ?? "";
-  const original = limparSinopse(livro?.sinopse);
-  const precisa = !!livro && !original && !(livro.id in buscadas);
-  useEffect(() => {
-    if (!precisa || !id) return;
-    const ctrl = new AbortController();
-    (async () => {
-      // pelo código do catálogo; se não for de lá, pelo título e autoria
-      const daObra = await sinopseDaObra(id, ctrl.signal).catch(() => undefined);
-      const limpa = limparSinopse(daObra);
-      if (limpa) return limpa;
-      const achados = await buscarLivros(`${titulo} ${autor}`.trim()).catch(
-        () => [],
-      );
-      return achados.filter((l) => chaveTitulo(l.titulo) === chaveTitulo(titulo))
-        .map((l) => limparSinopse(l.sinopse)).find(Boolean);
-    })()
-      .then((s) => !ctrl.signal.aborted && setBuscadas((b) => ({ ...b, [id]: s ?? null })))
-      .catch(() => setBuscadas((b) => ({ ...b, [id]: null })));
-    return () => ctrl.abort();
-  }, [precisa, id, titulo, autor]);
-  if (!livro) return undefined;
-  return original || buscadas[livro.id] || undefined;
 }
 
 /** a nota de quem leu no the bookside (e um pedacinho de resenha) */
@@ -232,7 +196,7 @@ function UmaPorVez() {
   const queroLer = usePerfil(
     (s) => s.livros.filter((l) => l.status === "quero").length,
   );
-  const indicacoes = useIndicacoes();
+  const indicacoes = useIndicacoes({ mostrarReserva: true });
   // livro pedido de fora (ex.: a recomendação do início) — essa é a leitura
   // que a pessoa clicou, então ela tem que ser a primeira da fila
   const pedido = useSearchParams().get("livro");
@@ -241,7 +205,8 @@ function UmaPorVez() {
   const [indice, setIndice] = useState(0);
   const [perguntarTermino, setPerguntarTermino] = useState(false);
   useEffect(() => {
-    if (fila === null && !indicacoes.carregando) {
+    const pedidoDisponivel = pedido && indicacoes.lista.some((livro) => livro.id === pedido);
+    if (fila === null && (!indicacoes.carregando || (indicacoes.lista.length && (!pedido || pedidoDisponivel)))) {
       const ordenada = [...indicacoes.lista].sort(
         (a, b) => Number(!!b.sinopse) - Number(!!a.sinopse),
       );
@@ -261,7 +226,7 @@ function UmaPorVez() {
       (l) => chaveTitulo(l.titulo) === chaveTitulo(naFila.titulo),
     ) ??
       naFila);
-  const sinopse = useSinopse(livro);
+  const sinopse = limparSinopse(useSinopseEmPortugues(livro).texto);
   const classificacaoDe = useClassificacoes(livro ? [livro] : [], (l) => l.genero);
   const tipos = livro ? classificacaoDe(livro).generos : [];
   const amigas = useAmigasQueLeram();
@@ -271,16 +236,18 @@ function UmaPorVez() {
 
   // infinita: perto do fim da fila já busca outra leva e junta no fim (sem repetir)
   const pedindo = useRef(false);
+  const atualizouFila = useRef(false);
   const levasVazias = useRef(0);
   useEffect(() => {
-    if (!fila || pedindo.current || indicacoes.carregando) return;
+    if (!fila || !atualizouFila.current || pedindo.current || indicacoes.carregando) return;
     if (indice >= fila.length - 2 && levasVazias.current < 3) {
       pedindo.current = true;
       indicacoes.maisUmaRodada();
     }
   }, [indice, fila, indicacoes]);
   useEffect(() => {
-    if (!pedindo.current || indicacoes.carregando || !fila) return;
+    if (indicacoes.carregando || !fila || (atualizouFila.current && !pedindo.current)) return;
+    atualizouFila.current = true;
     pedindo.current = false;
     const vistos = new Set(fila.map((l) => chaveTitulo(l.titulo)));
     const novos = indicacoes.lista.filter((l) => !vistos.has(chaveTitulo(l.titulo)));
@@ -309,7 +276,7 @@ function UmaPorVez() {
   function maisUmaRodada() {
     levasVazias.current = 0;
     pedindo.current = true;
-    indicacoes.maisUmaRodada();
+    if (!indicacoes.carregando) indicacoes.maisUmaRodada();
   }
 
   const botao = "grid size-11 shrink-0 place-items-center rounded-md border border-bordo/30 text-bordo hover:bg-creme";

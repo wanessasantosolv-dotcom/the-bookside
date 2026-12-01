@@ -437,13 +437,12 @@ let emAndamento: { assinatura: string; promessa: Promise<Indicacao[]> } | null =
 
 /** As indicações da visita (guardadas na sessão para não buscar a cada tela). */
 /** a "chave" das indicações: muda quando mudam os gostos, os favoritos ou o tipo de leitora */
-function assinaturaAtual(rodada = 0) {
-  const e = usePerfil.getState();
+function assinaturaDasIndicacoes(e: Pick<ReturnType<typeof usePerfil.getState>, "favoritos" | "gostos" | "bookside">, carta: string, rodada = 0) {
   return [
     (e.favoritos ?? []).join(","),
     (e.gostos ?? []).join(","),
     e.bookside?.principal ?? "",
-    cartaDaPessoa().join(""),
+    carta,
     rodada,
   ].join("|");
 }
@@ -503,25 +502,29 @@ function obterIndicacoes(assinatura: string): Promise<Indicacao[]> {
     }
     return lista;
   });
-  emAndamento = { assinatura, promessa };
+  const pedido = { assinatura, promessa };
+  emAndamento = pedido;
+  const liberar = () => { if (emAndamento === pedido) emAndamento = null; };
+  void promessa.then(liberar, liberar);
   return promessa;
 }
 
 /** prepara as indicações em segundo plano, para o "descobrir" abrir já com o livro na tela */
 export function preaquecerIndicacoes() {
-  void obterIndicacoes(assinaturaAtual()).catch(() => {});
+  void obterIndicacoes(assinaturaDasIndicacoes(usePerfil.getState(), cartaDaPessoa().join(""))).catch(() => {});
 }
 
 /** As indicações (guardadas por 12 horas neste aparelho para abrir na hora). */
-export function useIndicacoes() {
+export function useIndicacoes({ mostrarReserva = false } = {}) {
   const livros = usePerfil((s) => s.livros);
   const favoritos = usePerfil((s) => s.favoritos);
   const gostos = usePerfil((s) => s.gostos);
-  const tipo = usePerfil((s) => s.bookside?.principal ?? "");
+  const bookside = usePerfil((s) => s.bookside);
+  const cartaDoPerfil = usePerfil((s) => s.cartaLiteraria?.carta);
+  const cartaDoTeste = useEntrelinhas((s) => s.resultado?.carta);
+  const carta = cartaDoPerfil ?? cartaDoTeste;
   const [rodada, setRodada] = useState(0);
-  const assinatura = [favoritos.join(","), gostos.join(","), tipo, rodada].join(
-    "|",
-  );
+  const assinatura = assinaturaDasIndicacoes({ favoritos, gostos, bookside }, ehCarta(carta) ? carta : "", rodada);
   const [lista, setLista] = useState<Indicacao[] | null>(() =>
     typeof window === "undefined" ? null : guardadas(assinatura),
   );
@@ -539,7 +542,7 @@ export function useIndicacoes() {
   const tenho = useMemo(() => naEstante(livros), [livros]);
   const [trocas, setTrocas] = useState<Record<string, Indicacao>>({});
   const final = useMemo(() => {
-    if (lista === null) return [];
+    if (lista === null && !mostrarReserva) return [];
     const fora = passados();
     const vistos = new Set<string>();
     const serve = (l: Indicacao) => {
@@ -548,7 +551,7 @@ export function useIndicacoes() {
       vistos.add(k);
       return true;
     };
-    const daVez = lista.filter(serve);
+    const daVez = (lista ?? []).filter(serve);
     if (daVez.length >= 8) return daVez;
     // a busca veio fraca (sem internet, limite do Google…): completa com o que
     // já veio antes e com a reserva — o descobrir nunca fica vazio
@@ -558,10 +561,11 @@ export function useIndicacoes() {
     const antigas = sortear(lerJson<Indicacao[]>(POOL, [])).filter(serve);
     return [...daVez, ...antigas.slice(0, 15), ...reserva].slice(0, 30);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [lista, tenho, trocas, rodada]);
+  }, [lista, tenho, trocas, rodada, mostrarReserva]);
 
   // os livros da reserva ganham capa e sinopse quando o catálogo responde
   useEffect(() => {
+    if (lista === null) return;
     const sem = final
       .filter((l) => l.id.startsWith("reserva-") && !trocas[l.id])
       .slice(0, 6);
@@ -579,7 +583,7 @@ export function useIndicacoes() {
     return () => {
       vivo = false;
     };
-  }, [final, trocas]);
+  }, [final, trocas, lista]);
 
   return {
     carregando: lista === null,

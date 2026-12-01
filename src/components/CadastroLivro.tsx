@@ -73,7 +73,6 @@ export function comoLivroBusca(
 type EstadoBusca = {
   estado: "procurando" | "pronto" | "nada" | "erro";
   fonte?: string;
-  emIngles?: boolean;
   passos?: string[];
 };
 
@@ -102,7 +101,7 @@ export function CamposDoLivro({
       const r = await infoNaInternet(dados.titulo.trim(), dados.autor.trim());
       if (!r) return setBusca({ estado: "nada" });
       setAchado(r);
-      setBusca({ estado: "pronto", fonte: r.fonte, emIngles: r.emIngles, passos: r.passos });
+      setBusca({ estado: "pronto", fonte: r.fonte, passos: r.passos });
     } catch {
       setBusca({ estado: "erro" });
     }
@@ -235,7 +234,7 @@ export function CamposDoLivro({
             : busca?.estado === "pronto"
             ? `pronto! confira os dados antes de salvar.${
                 busca.fonte
-                  ? ` (sinopse: ${busca.fonte}${busca.emIngles ? ", só achei em inglês" : ""})`
+                  ? ` (sinopse: ${busca.fonte})`
                   : " não achei sinopse."
               }`
             : busca?.estado === "nada"
