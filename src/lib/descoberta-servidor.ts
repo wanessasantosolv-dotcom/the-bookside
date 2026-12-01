@@ -148,7 +148,7 @@ function paraLivro(v: VolumeGB): LivroDescoberto | null {
 }
 
 /** a edição brasileira (ou portuguesa) de uma obra, conferida por título e sobrenome do autor */
-async function edicaoPt(titulo: string, autor: string, original: string | undefined, prazo: AbortSignal): Promise<{ livro: LivroDescoberto; motivo?: never } | { livro: null; motivo: "sem-pt" | "nao-literario" }> {
+async function edicaoPt(titulo: string, autor: string, original: string | undefined, prazo: AbortSignal, comCapa = false): Promise<{ livro: LivroDescoberto; motivo?: never } | { livro: null; motivo: "sem-pt" | "nao-literario" }> {
   const sobrenome = norm(autor).split(" ").pop() ?? "";
   // título: a maioria das palavras do título procurado está no título do registro; autoria: sobrenome
   const confere = (v: VolumeGB, alvo: string) => {
@@ -161,8 +161,9 @@ async function edicaoPt(titulo: string, autor: string, original: string | undefi
   let viuNaoLiterario = false;
   for (const alvo of [titulo, original].filter((x): x is string => !!x)) {
     let lista = await volumes(`intitle:"${alvo}" inauthor:"${sobrenome}"`, "pt", prazo);
-    if (!lista.some((v) => confere(v, alvo))) lista = [...lista, ...(await volumes(`${alvo} ${sobrenome}`, "pt", prazo))];
-    const certos = lista.filter((v) => confere(v, alvo) && ehEdicaoPt({ idioma: v.volumeInfo?.language }));
+    const elegivel = (v: VolumeGB) => confere(v, alvo) && (!comCapa || !!v.volumeInfo?.imageLinks?.thumbnail);
+    if (!lista.some(elegivel)) lista = [...lista, ...(await volumes(`${alvo} ${sobrenome}`, "pt", prazo))];
+    const certos = lista.filter((v) => elegivel(v) && ehEdicaoPt({ idioma: v.volumeInfo?.language }));
     for (const v of [...certos.filter((x) => x.volumeInfo?.imageLinks?.thumbnail), ...certos.filter((x) => !x.volumeInfo?.imageLinks?.thumbnail)]) {
       const l = paraLivro(v);
       if (!l) continue;
@@ -174,6 +175,20 @@ async function edicaoPt(titulo: string, autor: string, original: string | undefi
     }
   }
   return { livro: null, motivo: viuNaoLiterario ? "nao-literario" : "sem-pt" };
+}
+
+/** Resolve somente obras da curadoria fixa, sem chamar o motor de IA. */
+export async function resolverPrateleira(obras: readonly { titulo: string; autor: string }[], sinal: AbortSignal) {
+  const capas: LivroDescoberto[] = [];
+  for (let indice = 0; indice < obras.length && !sinal.aborted; indice += 3) {
+    const lote = await Promise.all(obras.slice(indice, indice + 3).map(({ titulo, autor }) =>
+      edicaoPt(titulo, autor, undefined, sinal, true).then(({ livro }) => livro).catch(() => null)
+    ));
+    for (const livro of lote) {
+      if (livro?.capa && !capas.some((outro) => outro.id === livro.id)) capas.push(livro);
+    }
+  }
+  return capas;
 }
 
 /* ───────── pesquisa contextual (Gemini + busca do Google) ───────── */

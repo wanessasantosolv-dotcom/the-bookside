@@ -1,6 +1,5 @@
 "use client";
 
-import { EntrePalavras } from "@/components/inicio/Edicao";
 import { Voltar } from "@/components/Voltar";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -8,10 +7,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { CapaAuto } from "@/components/CapaAuto";
 import { EntreLeitores } from "@/components/descobrir/Secoes";
 import { AdicionarALista } from "@/components/descoberta/AdicionarALista";
-import { AlemDosFavoritos } from "@/components/descoberta/AlemDosFavoritos";
+import { PrateleirasPersonalizadas } from "@/components/descoberta/PrateleirasPersonalizadas";
 import { Busca, type BuscaControle } from "@/components/descoberta/Busca";
 import { SelecaoDoMomento, SelecoesEditoriais } from "@/components/descoberta/Selecoes";
-import { SUGESTOES_INICIAIS } from "@/lib/descoberta";
 import { useClassificacoes } from "@/lib/generos";
 import { useHidratado } from "@/components/PerfilHidratacao";
 import {
@@ -58,8 +56,6 @@ export function ConteudoDescobrir({ integrado = false }: { integrado?: boolean }
     controle.current?.pesquisar(q);
     window.scrollTo({ top: 0, behavior: "smooth" });
   }, []);
-  // quatro a seis sugestões por visita, variando (sempre com "me surpreenda")
-  const [sugestoes] = useState(() => [...SUGESTOES_INICIAIS].sort(() => Math.random() - 0.5).slice(0, 3).concat("Me surpreenda"));
 
   return (
       <div className={integrado ? "flex min-w-0 flex-1 flex-col pb-6" : "flex flex-1 flex-col pb-10 lg:px-12 lg:py-10"}>
@@ -97,22 +93,8 @@ export function ConteudoDescobrir({ integrado = false }: { integrado?: boolean }
                   </div>
                   <div className="min-w-0 space-y-6 px-6 lg:col-span-2 lg:px-0">
                     <SelecoesEditoriais explorar={explorar} />
-                    {!integrado ? <EntrePalavras proposta /> : null}
-                <section aria-labelledby="sugestoes-descobrir">
-                  <h2 id="sugestoes-descobrir" className="text-lg font-semibold text-ameixa">Por onde começar</h2>
-                  <div className="mt-2 flex flex-wrap gap-2">
-                    {sugestoes.map((sugestao) => (
-                      <button key={sugestao} type="button" onClick={() => explorar(sugestao)} className="min-h-10 rounded-full border border-linha bg-creme-quente px-3.5 text-sm text-ameixa hover:text-bordo">
-                        {sugestao}
-                      </button>
-                    ))}
-                  </div>
-                </section>
-
-                    <div className="grid gap-6 lg:grid-cols-2 lg:gap-8">
-                      <AlemDosFavoritos explorar={explorar} />
-                      <EntreLeitores />
-                    </div>
+                    <PrateleirasPersonalizadas explorar={explorar} />
+                    <EntreLeitores />
                   </div>
                 </>
               ) : null}
