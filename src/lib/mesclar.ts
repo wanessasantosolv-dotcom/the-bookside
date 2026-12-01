@@ -33,7 +33,9 @@ export function mesclarPerfis(
   for (const l of remoto.livros ?? []) livros.set(l.id, l);
   for (const l of local.livros ?? []) {
     const r = livros.get(l.id);
-    if (!r || quando(l) > quando(r) || (quando(l) === quando(r) && preferirLocal)) livros.set(l.id, l);
+    const vencedor = !r || quando(l) > quando(r) || (quando(l) === quando(r) && preferirLocal) ? l : r;
+    const diasLeitura = [...new Set([...(r?.diasLeitura ?? []), ...(l.diasLeitura ?? [])])].sort();
+    livros.set(l.id, diasLeitura.length ? { ...vencedor, diasLeitura } : vencedor);
   }
   saida.livros = [...livros.values()].filter((l) => {
     const tirado = removidos.get(l.id);
