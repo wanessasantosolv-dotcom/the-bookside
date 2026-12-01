@@ -75,14 +75,12 @@ export const MODELOS_LEITURA: typeof MODELOS = [
   { id: "editorial", nome: "Minimalista", descricao: "Capa em destaque", paletas: paletasLeitura },
   { id: "exlibris", nome: "Fotográfico", descricao: "Sua foto de fundo", paletas: [paletasLeitura[1], paletasLeitura[0]] },
   { id: "contracapa", nome: "Adesivo", descricao: "Cartão compacto", paletas: paletasLeitura },
-  { id: "memorias", nome: "Editorial", descricao: "Página de revista", paletas: paletasLeitura },
 ];
 
 export const MODELOS_FINALIZADA: typeof MODELOS = [
   { id: "editorial", nome: "Minimalista", descricao: "Capa e avaliação", paletas: paletasLeitura },
   { id: "exlibris", nome: "Fotográfico", descricao: "Sua foto e resenha", paletas: [paletasLeitura[1], paletasLeitura[0]] },
   { id: "contracapa", nome: "Adesivo", descricao: "Avaliação compacta", paletas: paletasLeitura },
-  { id: "memorias", nome: "Resenha editorial", descricao: "Capa, avaliação e resenha", paletas: paletasLeitura },
 ];
 
 export const MODELOS_MES: typeof MODELOS = [
