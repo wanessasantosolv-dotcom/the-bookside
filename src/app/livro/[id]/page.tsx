@@ -11,6 +11,7 @@ import { useEffect, useMemo, useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { CapaLivro } from "@/components/CapaLivro";
 import { TrocarCapa } from "@/components/TrocarCapa";
+import { PainelContextual } from "@/components/PainelContextual";
 import { lembrarRemovido } from "@/components/AvisoRemovido";
 import {
   dadosDoTermino,
@@ -307,6 +308,9 @@ export default function LivroPage() {
   const router = useRouter();
   const [sinopseOL, setSinopseOL] = useState<string>();
   const [trocandoCapa, setTrocandoCapa] = useState(false);
+  const [editandoInfo, setEditandoInfo] = useState(false);
+  const [tituloEditado, setTituloEditado] = useState("");
+  const [autorEditado, setAutorEditado] = useState("");
   // saindo da página depois de tirar o livro: não mostra "não encontrado" no meio do caminho
   const [saindo, setSaindo] = useState(false);
   const [perguntarTermino, setPerguntarTermino] = useState(false);
@@ -542,6 +546,7 @@ export default function LivroPage() {
                     livro.autor
                   )}
                 </p>
+                {salvo ? <button type="button" onClick={() => { setTituloEditado(livro.titulo); setAutorEditado(livro.autor ?? ""); setEditandoInfo(true); }} className="mt-2 inline-flex min-h-9 items-center gap-1.5 text-xs font-medium text-bordo hover:underline"><svg aria-hidden width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20h9M16 4l4 4-11 11-5 1 1-5z"/></svg>Editar informações</button> : null}
                 {livro.ano ? <p className="mt-1 text-xs text-tinta-suave">{livro.ano}</p> : null}
                 {mediaApp !== null ? (
                   <p className="mt-3 flex items-baseline gap-1.5">
@@ -647,6 +652,16 @@ export default function LivroPage() {
           </div>
         </div>
       </div>
+      {editandoInfo && salvo ? (
+        <PainelContextual titulo="Editar informações do livro" aoFechar={() => setEditandoInfo(false)}>
+          <div className="grid gap-4">
+            <label className="grid gap-1.5 text-sm">Título<input autoFocus className="min-h-11 w-full rounded-md border border-linha bg-creme px-3 text-sm" value={tituloEditado} onChange={(e) => setTituloEditado(e.target.value)} maxLength={300}/></label>
+            <label className="grid gap-1.5 text-sm">Autor<input className="min-h-11 w-full rounded-md border border-linha bg-creme px-3 text-sm" value={autorEditado} onChange={(e) => setAutorEditado(e.target.value)} maxLength={200}/></label>
+            <p className="text-xs text-cinza">As alterações ficam na sua estante pessoal.</p>
+          </div>
+          <footer><button type="button" onClick={() => setEditandoInfo(false)}>Cancelar</button><button type="button" disabled={!tituloEditado.trim()} onClick={() => { editarLivro(base, { titulo: tituloEditado.trim(), autor: autorEditado.trim() }); setEditandoInfo(false); }}>Salvar alterações</button></footer>
+        </PainelContextual>
+      ) : null}
       {trocandoCapa ? (
         <TrocarCapa
           titulo={livro.titulo}
