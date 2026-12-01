@@ -537,18 +537,18 @@ export function InicioColecao({ direcao = "atual" }: { direcao?: DirecaoInicio }
           ))}
         </nav>
         <div className={estilos.vivoPainel} hidden={grupo !== "leituras"}>
-          <div className={estilos.vivoHero}>
-            <div className={estilos.vivoRotulo}><span>Na sua estante</span><Link href="/estantes">Ver livros ↗</Link></div>
-            <LeituraAtual novo />
+          <div className={estilos.vivoPrincipal}>
+            <div className={estilos.vivoHero}>
+              <div className={estilos.vivoRotulo}><span>Minha leitura atual</span><Link href="/estantes">Ver estantes ↗</Link></div>
+              <LeituraAtual novo />
+            </div>
+            <Link href="/descobrir" className={estilos.vivoLinkLocal}><Icone d={ICONES.bussola} /><span>Descobrir livros</span><span aria-hidden>↗</span></Link>
           </div>
           <div className={estilos.vivoSecundario}>
+            <div className={estilos.vivoRotulo}><span>Meu progresso</span><Link href="/perfil?aba=jornada">Minha jornada ↗</Link></div>
             <section className={estilos.vivoMeta}><MetaLombadas vitrine /></section>
             <section className={estilos.vivoDesafios}><ComConta><DesafiosSelos novo vitrine /></ComConta></section>
           </div>
-          <section className={estilos.vivoAtalhos} aria-label="Explorar livros">
-            <Link href="/descobrir"><Icone d={ICONES.bussola} /><span>Descobrir livros</span><span aria-hidden>↗</span></Link>
-            <Link href="/perfil?aba=jornada"><Icone d={ICONES.trofeu} /><span>Minha jornada</span><span aria-hidden>↗</span></Link>
-          </section>
         </div>
         <div className={estilos.vivoPainel} hidden={grupo !== "comunidade"}>
           <div className={estilos.vivoSocial}><ComConta><Amigos /></ComConta></div>
