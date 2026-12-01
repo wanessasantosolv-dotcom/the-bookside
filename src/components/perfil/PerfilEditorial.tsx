@@ -639,7 +639,7 @@ export function PerfilEditorial({
           <header>
             {/* a disposição de antes: capa alta, ações sobre a capa, foto saindo da capa */}
             <div
-              className={`relative h-[150px] bg-cover bg-center sm:h-[220px] lg:h-[280px] lg:!bg-transparent lg:!bg-none ${p.capaImagem ? "" : `pat-${p.capa}`}`}
+              className={`relative h-[120px] bg-cover bg-center sm:h-[220px] lg:h-[280px] lg:!bg-transparent lg:!bg-none ${p.capaImagem ? "" : `pat-${p.capa}`}`}
               style={p.capaImagem ? { backgroundImage: `url("${p.capaImagem}")`, backgroundPosition: `center ${p.capaPosY ?? 50}%` } : undefined}
             >
               {/* configurações: um acesso independente, no canto da capa */}
@@ -650,7 +650,7 @@ export function PerfilEditorial({
               ) : null}
               <div className="absolute bottom-0 left-5 translate-y-1/2 lg:left-14">
                 <span className="lg:hidden">
-                  <Foto p={p} tamanho={96} />
+                  <Foto p={p} tamanho={80} />
                 </span>
                 <span className="hidden lg:block">
                   <Foto p={p} tamanho={136} />
@@ -658,26 +658,25 @@ export function PerfilEditorial({
               </div>
             </div>
             {/* o nome fica fora da capa, ao lado da foto: sempre fácil de ler */}
-            <div className="flex flex-col gap-3 pt-2 pr-5 pl-[132px] lg:flex-row lg:items-end lg:justify-between lg:gap-6 lg:pt-4 lg:pl-[220px]">
+            <div className="flex flex-col gap-1.5 pt-2 pr-5 pl-[116px] lg:flex-row lg:items-end lg:justify-between lg:gap-6 lg:pt-4 lg:pl-[220px]">
               <div className="min-w-0 lg:flex-1">
-              <h1 className="font-display text-[26px] leading-[1.05] font-semibold text-[var(--acc)] italic lg:font-revista lg:text-[40px] lg:font-normal lg:text-[var(--tinta)]">
+              <h1 className="text-[23px] leading-[1.15] font-semibold text-[var(--acc)] lg:font-revista lg:text-[40px] lg:font-normal lg:text-[var(--tinta)]">
                 {nome}
               </h1>
               <p className="mt-1 text-[12px] font-semibold text-[var(--acc)]">@{p.usuario}</p>
               <Seguidores numeros={numeros} base={base} />
+              {ehCarta(p.cartaLiteraria?.carta) ? (
+                <Link href={proprio ? "/nas-entrelinhas?ver=carta" : `/nas-entrelinhas?carta=${p.cartaLiteraria!.carta}`} className="mt-1 inline-flex min-h-11 max-w-full items-center gap-2 text-[12px] text-[var(--acc)] hover:underline" aria-label="Ver arquétipo literário">
+                  <span className="shrink-0"><ArteCarta carta={p.cartaLiteraria!.carta as CartaId} largura={24} /></span>
+                  <span className="min-w-0 break-words">{CATALOGO[p.cartaLiteraria!.carta as CartaId].nome}</span><span aria-hidden>↗</span>
+                </Link>
+              ) : null}
               </div>
               <div className="min-w-0 lg:flex-none">{acoes}</div>
             </div>
-            {ehCarta(p.cartaLiteraria?.carta) ? (
-              <Link href={proprio ? "/nas-entrelinhas?ver=carta" : `/nas-entrelinhas?carta=${p.cartaLiteraria!.carta}`} className="mx-5 mt-4 flex min-w-0 items-center gap-3 border-y border-[var(--linha)] py-3 lg:ml-[220px] lg:mr-5">
-                <ArteCarta carta={p.cartaLiteraria!.carta as CartaId} largura={36} />
-                <span className="min-w-0 flex-1"><span className="block text-[11px] text-[var(--suave)]">Arquétipo literário</span><span className="block break-words text-[14px] font-medium text-[var(--acc)]">{CATALOGO[p.cartaLiteraria!.carta as CartaId].nome}</span></span>
-                <span aria-hidden className="shrink-0 text-[var(--acc)]">↗</span>
-              </Link>
-            ) : null}
-            <div className="mt-5 px-5 text-center lg:mt-6">
+            <div className="mt-3 px-5 text-center lg:mt-6">
               {p.frase ? (
-                <p className="mx-auto max-w-[60ch] font-revista text-[18px] leading-[1.4] text-[var(--acc)] italic lg:text-[21px]">“{p.frase}”</p>
+                <p className="mx-auto max-w-[60ch] font-revista text-[16px] leading-[1.4] text-[var(--acc)] italic lg:text-[21px]">“{p.frase}”</p>
               ) : proprio ? (
                 <Convite href="/perfil/editar" texto="escreva um pouco sobre você" />
               ) : null}
@@ -696,7 +695,7 @@ export function PerfilEditorial({
         )}
 
         {/* abas: linha discreta embaixo da selecionada; presas no topo ao rolar */}
-        <div className="sticky top-0 z-20 mt-5 bg-[var(--papel)] px-5 lg:px-2">
+        <div className="sticky top-0 z-20 mt-3 bg-[var(--papel)] px-5 lg:px-2">
           <nav role="tablist" aria-label="seções do perfil" className={`grid border-y border-[var(--linha)] ${proprio ? "grid-cols-3" : "grid-cols-4"}`}>
             {/* no seu perfil as estantes já moram em "estantes" do app; a aba só aparece no perfil dos outros */}
             {ABAS.filter((a) => !(proprio && a.id === "estantes")).map((a) => (
@@ -706,7 +705,7 @@ export function PerfilEditorial({
                 type="button"
                 aria-selected={aba === a.id}
                 onClick={() => onAba(a.id)}
-                className={`-mb-px flex min-h-[54px] items-center justify-center gap-2 border-b-2 px-1 text-[13px] whitespace-nowrap sm:text-[15px] ${
+                className={`-mb-px flex min-h-[44px] items-center justify-center gap-2 border-b-2 px-1 text-[13px] whitespace-nowrap sm:text-[15px] ${
                   aba === a.id ? "border-[var(--acc)] text-[var(--acc)]" : "border-transparent text-[var(--suave)] hover:text-[var(--tinta)]"
                 }`}
               >
@@ -720,7 +719,7 @@ export function PerfilEditorial({
         </div>
 
         {geral ? (
-          <div className="grid gap-9 px-5 pt-7 lg:grid-cols-[minmax(0,1.85fr)_minmax(280px,1fr)] lg:gap-14 lg:px-2 lg:pt-9">
+          <div className="grid gap-7 px-5 pt-4 lg:grid-cols-[minmax(0,1.85fr)_minmax(280px,1fr)] lg:gap-14 lg:px-2 lg:pt-9">
             <div className="min-w-0 space-y-9 lg:space-y-11">
               <LivrosFavoritos favoritos={favoritos} proprio={proprio} />
               {/* no celular, afinidade e citação vêm logo depois dos favoritos */}
