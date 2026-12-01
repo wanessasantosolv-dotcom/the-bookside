@@ -27,13 +27,13 @@ export const abas = [
     ),
   },
   {
-    id: "descobrir",
-    href: "/descobrir",
-    rotulo: "descobrir",
+    id: "foco",
+    href: "/foco",
+    rotulo: "foco",
     icone: (
       <>
-        <circle cx="12" cy="12" r="9" />
-        <path d="m15.5 8.5-2 5-5 2 2-5z" />
+        <circle cx="12" cy="13" r="8" />
+        <path d="M12 9v4l3 2M9 2h6M12 2v3M18 6l2-2" />
       </>
     ),
   },
@@ -64,7 +64,7 @@ export const abas = [
   },
 ] as const;
 
-export type Aba = (typeof abas)[number]["id"];
+export type Aba = (typeof abas)[number]["id"] | "descobrir";
 
 /** Menu inferior do app: início · estantes · descobrir · comunidade · perfil (a jornada fica no perfil). */
 export function NavInferior({ ativa }: { ativa: Aba }) {
