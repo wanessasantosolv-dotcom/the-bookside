@@ -121,7 +121,6 @@ function Foco() {
   const ms = sessao ? decorrido(sessao) : 0;
   const alvo = (sessao?.meta ?? meta) * 60000;
   const chegou = !!alvo && ms >= alvo;
-  const pct = alvo ? Math.min(1, ms / alvo) : (ms % 3600000) / 3600000;
 
   // avisa (vibra) quando chega na meta
   const avisou = useRef(false);
@@ -178,27 +177,32 @@ function Foco() {
     router.push(`/livro/${livro.id}`);
   }
 
-  const raio = 120;
-  const volta = 2 * Math.PI * raio;
+  const sessoes = livros.flatMap(l => l.sessoes ?? []);
+  const dias = new Set(sessoes.map(s => new Date(s.em).toLocaleDateString("pt-BR")));
+  const hoje = new Date().toLocaleDateString("pt-BR");
+  const minutosHoje = sessoes.filter(s => new Date(s.em).toLocaleDateString("pt-BR") === hoje).reduce((n,s)=>n+s.minutos,0);
+  const ultimos = Array.from({length:7},(_,i)=>{ const d=new Date(); d.setDate(d.getDate()-6+i); return { dia:d.toLocaleDateString("pt-BR",{weekday:"short"}), minutos:sessoes.filter(s=>new Date(s.em).toLocaleDateString("pt-BR")===d.toLocaleDateString("pt-BR")).reduce((n,s)=>n+s.minutos,0) }; });
+  const semana = ultimos.reduce((n,d)=>n+d.minutos,0);
+  const diasSemana = ultimos.filter(d=>d.minutos>0).length;
   const minutosTotais = Math.round(
     (livro?.sessoes ?? []).reduce((t, x) => t + x.minutos, 0),
   );
 
   return (
-    <div className="inverso flex min-h-dvh flex-1 flex-col bg-[#1c1418] px-6 pt-3 pb-10 text-creme lg:px-12 lg:pt-8">
-      <div className="mx-auto flex w-full max-w-[520px] flex-1 flex-col">
+    <div className="flex min-h-dvh flex-1 flex-col bg-creme px-5 pt-4 pb-10 text-ameixa lg:px-12 lg:pt-8">
+      <div className="mx-auto flex w-full max-w-[480px] flex-col">
         <div className="flex items-center justify-between">
           <Voltar
             padrao="/inicio"
-            className="-ml-2 flex min-h-11 items-center px-2 text-[13px] font-semibold text-rosa-claro"
+            className="-ml-2 flex min-h-11 items-center px-2 text-[13px] font-medium text-bordo"
           />
-          <span className="text-[10px] font-semibold tracking-[.22em] text-rosa-claro/80 uppercase">
-            modo foco
+          <span className="text-sm font-semibold text-ameixa">
+            Modo foco
           </span>
         </div>
 
         {!lendo.length && !livro ? (
-          <p className="mt-16 text-center font-accent text-lg italic text-rosa-claro">
+          <p className="mt-16 text-center text-sm text-cinza">
             marque um livro como “lendo” para usar o modo foco.
           </p>
         ) : (
@@ -215,7 +219,7 @@ function Foco() {
               ) : null}
               <div className="min-w-0 flex-1">
                 {sessao ? (
-                  <p className="truncate font-revista text-xl italic">
+                  <p className="truncate text-sm font-medium">
                     {livro?.titulo}
                   </p>
                 ) : (
@@ -223,7 +227,7 @@ function Foco() {
                     value={livroId}
                     onChange={(e) => setLivroId(e.target.value)}
                     aria-label="qual livro"
-                    className="h-11 w-full rounded-pill border border-creme/25 bg-transparent px-4 font-revista text-lg italic text-creme outline-none"
+                    className="h-11 w-full rounded-md border border-linha bg-creme-quente px-3 text-sm text-ameixa outline-none"
                   >
                     {lendo.map((l) => (
                       <option key={l.id} value={l.id} className="text-ameixa">
@@ -232,7 +236,7 @@ function Foco() {
                     ))}
                   </select>
                 )}
-                <p className="mt-1 text-xs text-rosa-claro/80">
+                <p className="mt-1 text-xs text-cinza">
                   {livro?.paginaAtual && livro.paginas
                     ? `página ${livro.paginaAtual} de ${livro.paginas}`
                     : livro?.autor}
@@ -243,42 +247,30 @@ function Foco() {
               </div>
             </div>
 
-            {/* o relógio */}
-            <div className="relative mx-auto mt-10 flex aspect-square w-full max-w-[280px] items-center justify-center">
-              <svg
-                viewBox="0 0 280 280"
-                className="absolute inset-0 -rotate-90"
-                aria-hidden
-              >
-                <circle
-                  cx="140"
-                  cy="140"
-                  r={raio}
-                  fill="none"
-                  stroke="rgba(249,245,238,.12)"
-                  strokeWidth="6"
-                />
-                <circle
-                  cx="140"
-                  cy="140"
-                  r={raio}
-                  fill="none"
-                  stroke={chegou ? "#C9A46A" : "#ECAABB"}
-                  strokeWidth="6"
-                  strokeLinecap="round"
-                  strokeDasharray={volta}
-                  strokeDashoffset={volta * (1 - pct)}
-                  style={{ transition: "stroke-dashoffset 1s linear" }}
-                />
+            <div className="mt-6 rounded-xl bg-[#e5e8d4] px-5 pt-4">
+              <svg viewBox="0 0 340 170" className="mx-auto h-[150px] w-full" aria-hidden>
+                <path d="M55 140 74 52 126 78 165 10 190 84 253 49 242 140Z" fill="#a6afe2"/>
+                <path d="M254 10 263 28 285 22 276 42 297 54 274 59 271 81 257 65 236 75 242 54 222 43 244 36Z" fill="#eac54e"/>
+                <path d="M124 132C35 146 22 65 65 44C90 32 104 62 79 74C56 88 83 116 125 101" fill="#75132c"/>
+                <ellipse cx="145" cy="119" rx="70" ry="35" fill="#75132c"/>
+                <path d="M167 98Q145 74 154 52L151 23Q177 28 189 47Q204 43 217 49L240 25 241 63Q257 83 237 102Q203 123 167 98Z" fill="#75132c"/>
+                <path d="M168 78Q179 67 190 77M207 77Q218 66 230 76" fill="none" stroke="#f4f3ee" strokeWidth="3" strokeLinecap="round"/>
+                <path d="M193 83 201 83 197 88Z" fill="#f4f3ee"/>
+                <path d="M150 111Q179 97 199 119Q222 98 249 109L242 150Q218 143 199 157Q180 143 156 150Z" fill="#52664e" stroke="#f4f3ee" strokeWidth="2"/>
+                <path d="M199 119V157" stroke="#f4f3ee" strokeWidth="1.5"/>
+                <ellipse cx="155" cy="139" rx="12" ry="7" fill="#75132c"/><ellipse cx="243" cy="139" rx="12" ry="7" fill="#75132c"/>
               </svg>
+            </div>
+            {/* o relógio */}
+            <div className="relative mx-auto mt-2 flex h-[110px] w-full items-center justify-center">
               <div className="text-center">
                 <p
-                  className="font-revista text-[56px] leading-none tabular-nums"
+                  className="font-texto text-[56px] font-medium tracking-[-.06em] leading-none tabular-nums text-bordo"
                   aria-live="off"
                 >
-                  {sessao ? relogio(ms) : meta ? `${meta}:00` : "0:00"}
+                  {sessao ? relogio(alvo ? Math.max(0, alvo-ms) : ms) : meta ? `${meta}:00` : "0:00"}
                 </p>
-                <p className="mt-2 text-[11px] tracking-[.16em] text-rosa-claro/80 uppercase">
+                <p className="mt-2 text-[11px] tracking-[.16em] text-cinza uppercase">
                   {!sessao
                     ? meta
                       ? `meta de ${meta} min`
@@ -294,7 +286,7 @@ function Foco() {
 
             {!sessao ? (
               <div className="mt-8 flex flex-wrap justify-center gap-2">
-                {[0, 15, 25, 45].map((m) => (
+                {[15, 25, 45, 60, 0].map((m) => (
                   <button
                     key={m}
                     type="button"
@@ -302,8 +294,8 @@ function Foco() {
                     onClick={() => setMeta(m)}
                     className={`flex h-10 items-center rounded-pill border px-4 text-[13px] font-semibold ${
                       meta === m
-                        ? "border-rosa-claro bg-rosa-claro text-[#1c1418]"
-                        : "border-creme/25 text-creme"
+                        ? "border-bordo bg-bordo text-creme-quente"
+                        : "border-linha text-cinza"
                     }`}
                   >
                     {m ? `${m} min` : "livre"}
@@ -312,32 +304,32 @@ function Foco() {
               </div>
             ) : null}
 
-            <label className="mx-auto mt-6 flex items-center gap-2 text-xs text-rosa-claro/90">
+            <label className="mx-auto mt-6 flex items-center gap-2 text-xs text-cinza">
               <input
                 type="checkbox"
                 checked={som}
                 onChange={(e) => setSom(e.target.checked)}
-                className="size-4 accent-[#ECAABB]"
+                className="size-4 accent-[var(--color-bordo)]"
               />
               som de fundo suave (ruído marrom)
             </label>
 
-            <div className="mt-auto flex flex-col gap-2.5 pt-10">
+            <div className="mt-6 flex flex-col gap-2.5">
               {!sessao ? (
                 <button
                   type="button"
                   onClick={comecar}
                   disabled={!livro}
-                  className="h-14 rounded-pill bg-creme text-[15px] font-semibold text-[#1c1418] disabled:opacity-40"
+                  className="h-11 rounded-md bg-bordo text-sm font-semibold text-creme-quente disabled:opacity-40"
                 >
-                  começar a ler
+                  Começar leitura
                 </button>
               ) : (
                 <>
                   <button
                     type="button"
                     onClick={sessao.desde ? pausar : continuar}
-                    className="h-14 rounded-pill bg-creme text-[15px] font-semibold text-[#1c1418]"
+                    className="h-11 rounded-md bg-bordo text-sm font-semibold text-creme-quente"
                   >
                     {sessao.desde ? "pausar" : "continuar"}
                   </button>
@@ -347,9 +339,9 @@ function Foco() {
                       pausar();
                       setTerminando(true);
                     }}
-                    className="h-12 rounded-pill border border-creme/30 text-sm font-semibold text-creme"
+                    className="h-11 rounded-md border border-linha text-sm font-medium text-ameixa"
                   >
-                    terminar sessão
+                    Finalizar sessão
                   </button>
                 </>
               )}
@@ -358,6 +350,13 @@ function Foco() {
         )}
       </div>
 
+      <section className="mx-auto mt-8 w-full max-w-[480px] space-y-4">
+        <h2 className="text-base font-semibold">Seu ritmo de leitura</h2>
+        <div className="grid grid-cols-3 gap-2">{[[minutosHoje+" min","Hoje"],[semana+" min","Últimos 7 dias"],[dias.size+" dias","Dias registrados"]].map(([v,t])=><div key={t} className="rounded-lg border border-linha bg-creme-quente p-3"><p className="text-lg font-medium tabular-nums">{v}</p><p className="text-xs text-cinza">{t}</p></div>)}</div>
+        <div className="flex h-24 items-end gap-2 rounded-lg bg-creme-quente p-3">{ultimos.map((d,i)=><div key={i} className="flex h-full flex-1 flex-col items-center justify-end gap-1"><span title={d.minutos+" min"} className="w-full max-w-8 rounded-sm bg-progresso" style={{height:Math.max(3, d.minutos/Math.max(1,...ultimos.map(x=>x.minutos))*48)}}/><span className="text-[10px] text-cinza">{d.dia}</span></div>)}</div>
+        <h2 className="text-base font-semibold">Desafios de foco</h2>
+        {[[diasSemana,7,"Sete dias de leitura"],[semana,60,"Uma hora de leitura"]].map(([v,m,t])=><div key={t} className="rounded-lg border border-linha bg-creme-quente p-3"><div className="flex items-center gap-3"><span className="grid size-10 place-items-center rounded-full bg-[#e5e8d4] text-[#52664e]">✦</span><div className="flex-1"><p className="text-sm font-medium">{t}</p><p className="text-xs text-cinza">{Math.min(Number(v),Number(m))} de {m} {Number(m)===7?"dias":"min"}</p><div className="mt-2 h-1 rounded-full bg-linha"><div className="h-full rounded-full bg-progresso" style={{width:Math.min(100,Number(v)/Number(m)*100)+"%"}}/></div></div></div></div>)}
+      </section>
       {terminando && sessao ? (
         <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 sm:items-center">
           <div className="w-full max-w-[420px] animate-subir rounded-t-[20px] bg-creme px-6 pt-6 pb-[max(24px,env(safe-area-inset-bottom))] text-ameixa sm:rounded-[20px]">
@@ -409,7 +408,7 @@ function Foco() {
 export default function FocoPage() {
   const hidratado = useHidratado();
   return (
-    <AppShell aba="inicio" menuCelular={false}>
+    <AppShell aba="foco">
       {hidratado ? (
         <Suspense fallback={null}>
           <Foco />
