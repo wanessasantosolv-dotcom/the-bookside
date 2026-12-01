@@ -292,3 +292,57 @@
  .cascaVivo .vivoSecundario { gap:12px; }
  .cascaVivo .vivoLinkLocal { border-bottom:1px solid var(--color-linha); }
 }
+
+/* Essência: contraste editorial sem excesso de vinho/rosa. */
+.cascaVivo { --inicio-papel:#f1f0ea; }
+:global(html[data-modo="escuro"]) .cascaVivo { --inicio-fundo:#242622; --inicio-papel:#373c35; }
+.cascaVivo .vivoHero::before { content:none; }
+.cascaVivo .vivoHero { padding:0; --inicio-progresso:var(--color-progresso); }
+.cascaVivo .vivoHero .cartaoLeitura,.cascaVivo .vivoHero .leituraVazia { background:var(--inicio-papel); border:1px solid var(--color-linha); border-radius:12px; padding:20px; }
+.cascaVivo .vivoHero .cartaoLeitura { display:grid; grid-template-columns:minmax(0,1fr) minmax(80px,29%); align-items:start; gap:16px; }
+.cascaVivo .vivoHero .cartaoLeitura > a { grid-column:2; grid-row:1; width:100%; max-width:142px; justify-self:end; }
+.cascaVivo .vivoHero .cartaoLeitura > div { grid-column:1; grid-row:1; min-width:0; }
+.cascaVivo .vivoHero .cartaoLeitura > div > a { font-size:clamp(23px,2.5vw,34px); }
+.cascaVivo .vivoHero .acoes { flex-wrap:wrap; }
+.cascaVivo .vivoHero .acoes > button:first-child,.cascaVivo .vivoHero .leituraVazia > a { background:#272725;color:#fff;border-radius:8px; }
+.cascaVivo .vivoHero .acoes > button:nth-child(2) { border-radius:8px; }
+:global(html[data-modo="escuro"]) .cascaVivo .vivoHero .acoes > button:first-child { background:#d9df8b;color:#272725; }
+.cascaVivo .vivoHero .cartaoLeitura :global(.bg-descoberta) { background:var(--color-progresso); }
+.cascaVivo .vivoHero .cartaoLeitura > a > span { box-shadow:3px 5px 12px #20251c26; }
+.cascaVivo .vivoMeta > a { background:var(--inicio-fundo); border-radius:12px; }
+.cascaVivo .vivoDesafios .desafioVitrine { background:#e3e8cd; border:0; color:#272725; border-radius:12px; }
+.cascaVivo .desafioVitrine > span { color:#272725; }
+.cascaVivo .desafioComposicao { display:flex; flex-direction:column-reverse; align-items:stretch; gap:8px; }
+.cascaVivo .desafioCartas { min-height:100px; padding:8px 2px 12px; }
+.cascaVivo .desafioCartas > * + * { margin-left:-20px; }
+.cascaVivo .desafioTexto { padding:12px; border-radius:8px; background:#f7f7f0; }
+.cascaVivo .desafioTexto small { color:#51534d; }
+.vivoRevista:empty { display:none; }
+.vivoAtalhosPessoais { display:grid; gap:10px; }
+.cadernoVitrine { display:flex; align-items:center; gap:20px; padding:18px; border-radius:12px; background:var(--inicio-papel); color:var(--color-ameixa); }
+.cadernoCapa { display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; gap:10px; width:76px; aspect-ratio:3/4; flex:none; background:#52664e; color:#f2efe7; border-left:6px solid #384a38; border-radius:3px 5px 5px 3px; transform:rotate(-5deg); box-shadow:3px 4px 0 #c4c5b8, 3px 7px 10px #20251c20; font:400 12px/1.2 var(--font-display); transition:transform .2s; }
+.cadernoCapa > span:first-child { font-size:22px; }
+.cadernoTexto { display:grid; gap:6px; }
+.cadernoTexto strong { font:400 24px/1.1 var(--font-display); }
+.cadernoTexto small { color:var(--color-cinza); font-size:12px; }
+.cadernoTexto > span { color:var(--color-bordo); font-size:12px; font-weight:650; }
+.cadernoVitrine:hover .cadernoCapa { transform:rotate(0); }
+.feedLista { display:grid; gap:0; }
+.feedPublicacao { display:grid; gap:12px; padding:18px 0; border-bottom:1px solid var(--color-linha); }
+.feedAutor { display:flex; align-items:center; gap:10px; font-size:14px; }
+.feedLivro { display:flex; align-items:center; gap:16px; background:var(--inicio-papel); color:var(--color-ameixa); padding:16px; border-radius:10px; }
+.feedLivro > span:last-child { color:var(--color-bordo); }
+.feedPublicacao:nth-child(3n+2) .feedLivro { background:#e4e8f2; color:#35466c; }
+.feedPublicacao:nth-child(3n+2) .feedLivro > span:last-child { color:#35466c; }
+:global(html[data-modo="escuro"]) .feedPublicacao:nth-child(3n+2) .feedLivro { background:#353e50; color:#f2efe7; }
+:global(html[data-modo="escuro"]) .feedPublicacao:nth-child(3n+2) .feedLivro > span:last-child { color:#f2efe7; }
+@media(min-width:760px) {
+ .cascaVivo .vivoPrincipal,.cascaVivo .vivoSecundario { gap:18px; align-content:start; }
+ .cascaVivo .vivoPainel[data-painel="feed"] { grid-template-columns:minmax(0,1.7fr) minmax(0,1fr); }
+}
+@media(max-width:420px) {
+ .cascaVivo .vivoHero .cartaoLeitura { padding:14px; gap:10px; }
+ .cascaVivo .vivoHero .cartaoLeitura > div > a { font-size:24px; }
+ .cascaVivo .vivoHero .cartaoLeitura > div p { flex-wrap:wrap; gap:2px; }
+}
+@media(prefers-reduced-motion:reduce) { .cadernoCapa { transition:none; } }
