@@ -45,12 +45,12 @@ export function SelecaoDoMomento({ explorar }: { explorar: (q: string) => void }
   const meus = new Set(livros.map((l) => chaveTitulo(l.titulo)));
 
   return (
-    <section aria-labelledby="d-momento" className="rounded-md border border-citacao-tinta/15 bg-citacao-suave p-4 sm:p-5">
-      <p className="text-[11px] font-semibold tracking-[.16em] text-citacao-tinta uppercase">Seleção do momento</p>
-      <h2 id="d-momento" className="mt-1 font-revista text-[26px] leading-tight text-ameixa italic lg:text-[30px]">
+    <section aria-labelledby="d-momento" className="overflow-hidden rounded-[18px] bg-[#dfe4d2] p-4 text-[#354331] sm:p-5">
+      <p className="text-[11px] font-semibold tracking-[.16em] text-[#46543d] uppercase">Seleção do momento</p>
+      <h2 id="d-momento" className="mt-1 font-revista text-[24px] leading-tight text-[#354331] lg:text-[28px]">
         {c.nome}
       </h2>
-      <p className="mt-1 text-[13px] text-tinta-suave">{c.descricao}</p>
+      
       {itens === null ? (
         <div className="mt-5 flex gap-4">
           {[0, 1, 2, 3].map((i) => (
@@ -60,24 +60,24 @@ export function SelecaoDoMomento({ explorar }: { explorar: (q: string) => void }
       ) : itens.length === 0 ? (
         <p className="mt-4 text-sm text-tinta-suave">Explore os livros desta seleção pela busca.</p>
       ) : (
-        <ul className="mt-4 divide-y divide-citacao-tinta/20">
+        <ul className="mt-4 flex snap-x gap-3 overflow-x-auto pb-2">
           {itens.map((r) => {
             const l = r.livro;
             const ja = meus.has(chaveTitulo(l.titulo));
             return (
-              <li key={l.id} className="grid min-w-0 grid-cols-[3rem_minmax(0,1fr)] items-start gap-x-3 py-2.5 sm:grid-cols-[3.5rem_minmax(0,1fr)]">
-                <Link href={`/livro/${l.id}`} aria-label={l.titulo} className="group row-span-2 block">
+              <li key={l.id} className="flex w-[100px] shrink-0 snap-start flex-col gap-2 sm:w-[116px]">
+                <Link href={`/livro/${l.id}`} aria-label={l.titulo} className="group block">
                   <span className="block aspect-[2/3] overflow-hidden rounded-[3px] shadow-[0_8px_16px_-10px_rgba(56,37,44,.5)] transition-transform group-hover:-translate-y-0.5 motion-reduce:transition-none">
                     <CapaLivro titulo={l.titulo} capa={l.capa} cor={l.cor ?? corDoLivro(l.id)} className="!h-full !w-full [&>span:last-child]:hidden" />
                   </span>
                 </Link>
                 <div className="min-w-0">
-                  <Link href={`/livro/${l.id}`} className="block break-words text-sm font-semibold leading-snug text-ameixa hover:underline">{l.titulo}</Link>
-                  <p className="break-words text-xs text-tinta-suave">{l.autor}</p>
+                  <Link href={`/livro/${l.id}`} className="line-clamp-2 text-[12px] font-medium leading-snug text-[#354331] hover:underline">{l.titulo}</Link>
+                  <p className="line-clamp-1 text-[11px] text-[#46543d]">{l.autor}</p>
                 </div>
-                <div className="col-start-2 flex flex-wrap items-center gap-x-3">
+                <div className="flex flex-wrap items-center gap-x-2">
                   {ja ? (
-                    <span className="text-[11px] text-cinza">na estante</span>
+                    <span className="text-[11px] text-[#46543d]">na estante</span>
                   ) : (
                     <button
                       type="button"
@@ -85,7 +85,7 @@ export function SelecaoDoMomento({ explorar }: { explorar: (q: string) => void }
                         guardarLivro({ id: l.id, titulo: l.titulo, autor: l.autor, capa: l.capa, paginas: l.paginas, genero: l.genero, categorias: l.categorias, status: "quero" });
                         setAviso("Livro adicionado ao seu quero ler.");
                       }}
-                      className="min-h-10 text-xs font-semibold text-bordo hover:underline"
+                      className="min-h-10 text-xs font-semibold text-[#354331] hover:underline"
                     >
                       Quero ler
                     </button>
@@ -105,7 +105,7 @@ export function SelecaoDoMomento({ explorar }: { explorar: (q: string) => void }
         ) : (
           <span />
         )}
-        <button type="button" onClick={() => explorar(c.consulta)} className="min-h-10 text-[13px] font-semibold text-citacao-tinta hover:underline">
+        <button type="button" onClick={() => explorar(c.consulta)} className="min-h-10 text-[13px] font-semibold text-[#354331] hover:underline">
           Ver a seleção completa →
         </button>
       </div>
@@ -118,7 +118,7 @@ const coresSelecoes = ["bg-citacao-suave", "bg-diario-suave", "bg-descoberta-sua
 function CapaDaSelecao({ titulo, autor }: { titulo: string; autor: string }) {
   const [quebrada, setQuebrada] = useState<string>();
   const capa = useCapaDoLivro({ id: `curadoria:${titulo}:${autor}`, titulo, autor }, quebrada);
-  return capa ? <img src={capa} alt="" loading="lazy" onError={() => setQuebrada(capa)} className="h-14 w-9 rounded-sm object-cover shadow-sm" /> : null;
+  return capa ? <img src={capa} alt="" loading="lazy" onError={() => setQuebrada(capa)} className="aspect-[2/3] w-[46px] rounded-sm object-contain shadow-md" /> : null;
 }
 
 export function SelecoesEditoriais({ explorar }: { explorar: (q: string) => void }) {
@@ -135,9 +135,9 @@ export function SelecoesEditoriais({ explorar }: { explorar: (q: string) => void
       </div>
       <ul id="lista-selecoes" className={todas ? "grid grid-cols-2 gap-2 sm:grid-cols-3" : "flex snap-x gap-2 overflow-x-auto pb-2"}>
         {(todas ? lista : lista.slice(0, 6)).map((c, i) => (
-          <li key={c.id} className={todas ? "min-w-0" : "w-[142px] shrink-0 snap-start sm:w-[168px]"}>
-            <button type="button" onClick={() => explorar(c.consulta)} className={`flex h-full min-h-[126px] w-full flex-col items-start justify-end gap-2 rounded-md p-3 text-left text-ameixa hover:underline ${coresSelecoes[i % coresSelecoes.length]}`}>
-              <span aria-hidden="true" className="flex min-h-14 flex-wrap gap-1">
+          <li key={c.id} className={todas ? "min-w-0" : "w-[158px] shrink-0 snap-start sm:w-[168px]"}>
+            <button type="button" onClick={() => explorar(c.consulta)} className={`flex h-full min-h-[154px] w-full flex-col items-start justify-end gap-2 rounded-md p-3 text-left text-ameixa hover:underline ${coresSelecoes[i % coresSelecoes.length]}`}>
+              <span aria-hidden="true" className="flex min-h-[78px] items-end -space-x-2 [&>img:nth-child(1)]:-rotate-12 [&>img:nth-child(3)]:rotate-12">
                 {c.sementes.slice(0, 3).map((livro) => <CapaDaSelecao key={livro.titulo} {...livro} />)}
               </span>
               <span className="break-words text-sm font-semibold leading-tight">{c.nome}</span>
