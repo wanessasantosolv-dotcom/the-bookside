@@ -1,5 +1,7 @@
 "use client";
 
+import { extrairSinopseEmPortugues } from "@/lib/sinopse-idioma";
+
 /**
  * Informações de livros em fontes gratuitas da internet (sem IA):
  * - sinopse, páginas e capa: Google Books (edições em português primeiro),
@@ -11,7 +13,6 @@ import {
   opcoesDeCapa,
   pareceCapa,
   sinopseDaObra,
-  traducoesDoTitulo,
   type LivroBusca,
 } from "@/lib/catalogo";
 import { acharLivro, normalizar } from "@/lib/importar";
@@ -26,7 +27,6 @@ export type InfoDoLivro = {
   /** de onde veio a sinopse */
   fonte?: string;
   /** a sinopse só foi achada em inglês */
-  emIngles?: boolean;
   /** capas possíveis (edição brasileira primeiro), já conferidas */
   capas: string[];
   /** onde procurou e o que cada fonte respondeu (para conferir quando não acha) */
@@ -183,8 +183,7 @@ async function conferirCapas(
 /**
  * Procura o livro e junta título (como saiu no Brasil), sinopse, páginas e capas.
  * Ordem: edição brasileira (Google Books em português ou pelo ISBN brasileiro,
- * BrasilAPI, Open Library), depois qualquer edição, Wikipédia em português e,
- * por último, sinopse em inglês (Wikipédia em inglês pelo título original).
+ * BrasilAPI, Open Library), depois outras edições e Wikipédia em português.
  */
 export async function infoNaInternet(
   titulo: string,
@@ -233,11 +232,17 @@ export async function infoNaInternet(
 
   // sinopses na ordem de preferência; para na primeira em português
   const achadas: Sinopse[] = [];
-  const emPt = () => achadas.find((x) => !pareceIngles(x.texto));
+  const emPt = () => achadas[0];
+  const guardar = async (texto: string | undefined, fonte: string) => {
+    if (!emPt()) {
+      const emPortugues = await extrairSinopseEmPortugues(texto);
+      if (emPortugues) achadas.push({ texto: emPortugues, fonte });
+    }
+  };
   const fonteDe = (x: LivroBusca) =>
     x.id.startsWith("gb-") ? "Google Books" : "Open Library";
   for (const x of candidatos.slice(0, 6))
-    if (x.sinopse) achadas.push({ texto: x.sinopse, fonte: fonteDe(x) });
+    await guardar(x.sinopse, fonteDe(x));
 
   const titulosBR: string[] = edicoesBR.map((x) => x.titulo);
   let paginas = edicoesBR.find((x) => x.paginas)?.paginas ?? l?.paginas;
@@ -281,8 +286,7 @@ export async function infoNaInternet(
     const t = tituloBonito(b.titulo);
     if (t && mesmoTitulo(t, titulo) && br.isbns.includes(isbn))
       titulosBR.push(t);
-    if (b.sinopse)
-      achadas.push({ texto: b.sinopse, fonte: "BrasilAPI (ISBN)" });
+    await guardar(b.sinopse, "BrasilAPI (ISBN)");
   }
   // Open Library pela edição brasileira (ISBN)
   if (!emPt())
@@ -291,7 +295,7 @@ export async function infoNaInternet(
       passos.push(
         `Open Library (ISBN ${isbn}): ${t ? "sinopse" : "sem sinopse"}`,
       );
-      if (t) achadas.push({ texto: t, fonte: "Open Library" });
+      await guardar(t, "Open Library");
       if (emPt()) break;
     }
   // outras edições
@@ -299,7 +303,7 @@ export async function infoNaInternet(
     for (const x of candidatos.slice(0, 3)) {
       if (x.sinopse) continue;
       const t = await sinopseDaObra(x.id, comTempo()).catch(() => undefined);
-      if (t) achadas.push({ texto: t, fonte: fonteDe(x) });
+      await guardar(t, fonteDe(x));
       if (emPt()) break;
     }
   if (!emPt()) {
@@ -309,22 +313,8 @@ export async function infoNaInternet(
       "pt",
     );
     passos.push(`Wikipédia: ${w ? "achou" : "não achou artigo do livro"}`);
-    if (w) achadas.push({ texto: w, fonte: "Wikipédia" });
+    await guardar(w, "Wikipédia");
   }
-  // último caso: em inglês, pelo título original
-  if (!achadas.length) {
-    const [original] = await traducoesDoTitulo(titulo, comTempo()).catch(
-      () => [],
-    );
-    const w = await resumoDaWikipedia(
-      original?.titulo ?? titulo,
-      original?.autor ?? autor,
-      "en",
-    );
-    passos.push(`Wikipédia em inglês: ${w ? "achou" : "não achou"}`);
-    if (w) achadas.push({ texto: w, fonte: "Wikipédia em inglês" });
-  }
-
   titulosBR.push(...br.titulos);
   for (const x of candidatos) if (x.capa) capasPossiveis.push(x.capa);
   const capas = await conferirCapas(
@@ -341,7 +331,7 @@ export async function infoNaInternet(
         "⚠ a chave do Google Books (GOOGLE_BOOKS_API_KEY) não está na Vercel — sem ela o Google Books não responde",
       );
   }
-  const escolhida = emPt() ?? achadas[0];
+  const escolhida = emPt();
   if (!l && !escolhida && !capas.length && !paginas) return null;
 
   // título como saiu no Brasil: o da edição brasileira mais bem escrito (com acentos)
@@ -358,7 +348,6 @@ export async function infoNaInternet(
     capa: capas[0],
     capas,
     fonte: escolhida?.fonte,
-    emIngles: escolhida ? pareceIngles(escolhida.texto) : undefined,
     passos,
   };
 }
