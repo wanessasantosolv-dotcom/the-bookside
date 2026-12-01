@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { generosDoCatalogo } from "@/lib/generos";
+import { generosDoCatalogo, LIMITE_DE_GENEROS_EXIBIDOS } from "@/lib/generos";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CapaLivro } from "@/components/CapaLivro";
 import { AdicionarALista } from "@/components/descoberta/AdicionarALista";
@@ -404,7 +404,7 @@ function Resultados({
           const k = chaveTitulo(l.titulo);
           const selecionado = modo.tipo === "lista" && modo.selecionados.has(k);
           const naLista = modo.tipo === "lista" && modo.naLista.has(k);
-          const generos = generosDoCatalogo(l);
+          const generos = generosDoCatalogo(l).slice(0, LIMITE_DE_GENEROS_EXIBIDOS);
           const dados = [l.ano, l.paginas ? `${l.paginas.toLocaleString("pt-BR")} páginas` : null].filter(Boolean).join(" · ");
           return (
             <li key={l.id} className={`flex gap-3.5 py-3.5 ${selecionado ? "bg-rosa-fundo/50" : ""}`}>

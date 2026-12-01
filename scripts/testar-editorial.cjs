@@ -10,7 +10,7 @@ const sessao = { user: usuario, expires_at: expira, access_token: `${jwt({ alg: 
 const dados = {
   nome: "Helena", usuario: "helena", onboardingConcluido: true, tourVisto: true, meta: 20,
   livros: [
-    { id: "selecao-local", titulo: "A Seleção", autor: "Kiera Cass", status: "lendo", paginaAtual: 55, paginas: 368, capa: `${base}/ensaio/capa.jpg` },
+    { id: "selecao-local", titulo: "A Seleção", autor: "Kiera Cass", status: "lendo", paginaAtual: 55, paginas: 368, classificacao: { genero: "Fantasia", secundarios: ["Suspense", "Mistério", "Aventura", "Romance", "Drama"], tags: [] }, capa: `${base}/ensaio/capa.jpg` },
     { id: "caraval-local", titulo: "Caraval", autor: "Stephanie Garber", status: "lendo", paginaAtual: 37, paginas: 352 },
   ],
 };
@@ -108,6 +108,13 @@ async function executar() {
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${rota}, ${width}px`);
       }
     }
+    await page.goto(base + "/livro/selecao-local");
+    const generos = page.getByRole("region", { name: "Gêneros" });
+    await generos.getByRole("button", { name: "Editar gêneros" }).waitFor();
+    assert.equal(await generos.getByRole("listitem").count(), 4);
+    assert.match(await generos.getByRole("listitem").first().textContent(), /fantasia/i);
+    await generos.getByRole("button", { name: "Editar gêneros" }).click();
+    assert.equal(await generos.getByRole("button", { name: /^Remover / }).count(), 6);
     const manifest = await (await page.request.get(base + "/manifest.webmanifest")).json();
     assert.equal(manifest.display, "standalone");
     assert.equal(manifest.start_url, "/inicio");

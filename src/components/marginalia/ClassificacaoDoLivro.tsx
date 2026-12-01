@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { generosParaClassificar, useClassificacoes } from "@/lib/generos";
+import { generosParaClassificar, LIMITE_DE_GENEROS_EXIBIDOS, useClassificacoes } from "@/lib/generos";
 import { familias } from "@/lib/taxonomia";
 import { generoDoLivro } from "@/lib/numeros";
 import { usePerfil, type LivroSalvo } from "@/lib/perfil-store";
@@ -47,7 +47,7 @@ export function ClassificacaoDoLivro({ livro, editavel = true }: { livro: LivroS
   return (
     <section aria-label="Gêneros" className="mt-3">
       {classificacao.generos.length ? <ul className="flex flex-wrap gap-1.5">
-        {classificacao.generos.map((item, i) => <li key={item} className={`rounded-full px-2.5 py-1 text-xs font-semibold first-letter:uppercase ${estilos[i % estilos.length]}`}>{item}</li>)}
+        {classificacao.generos.slice(0, LIMITE_DE_GENEROS_EXIBIDOS).map((item, i) => <li key={item} className={`rounded-full px-2.5 py-1 text-xs font-semibold first-letter:uppercase ${estilos[i % estilos.length]}`}>{item}</li>)}
       </ul> : null}
       {editavel && !aberto ? <button type="button" className="mt-1 min-h-9 text-xs font-semibold text-bordo hover:underline" onClick={() => {
         setSelecionados(classificacao.generos);
