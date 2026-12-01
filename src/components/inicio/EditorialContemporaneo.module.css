@@ -397,3 +397,21 @@
 .cascaVivo .feedDiario { border-top:1px solid var(--color-linha); padding-top:16px; }
 .cascaVivo .feedDiario .feedLivro { background:transparent; }
 :global(html[data-modo="escuro"]) .cascaVivo { --inicio-fundo:#242622; --inicio-papel:#30342e; }
+
+/* Hierarquia tipográfica: a marca é expressiva, a interface é funcional. */
+.cascaVivo .topo h1 { font:600 26px/1.2 var(--font-texto); letter-spacing:-.035em; }
+.cascaVivo .vivoHero .cartaoLeitura > div > a { font:500 clamp(20px,1.65vw,25px)/1.22 var(--font-fraunces),Georgia,serif; letter-spacing:-.025em; }
+.cascaVivo .vivoHero .cartaoLeitura > div > p { font-size:12px; }
+.cascaVivo .vivoHero .acoes > button { font-size:13px; font-weight:550; min-height:40px; }
+.cascaVivo .vivoRotulo { font-size:15px; font-weight:550; }
+.cascaVivo .atalhosDiarios strong { font:600 14px/1.25 var(--font-texto); letter-spacing:-.02em; }
+.cascaVivo .feedLivro > span:nth-child(2) { font:550 16px/1.35 var(--font-texto); letter-spacing:-.015em; }
+.cascaVivo .feedAutor { font-size:13px; }
+.cascaVivo .feedAutor p:first-child { font-weight:550; }
+.cascaVivo .feedPublicacao { gap:9px; }
+@media(max-width:420px) {
+ .cascaVivo .topo h1 { font-size:24px; }
+ .cascaVivo .vivoHero .cartaoLeitura > div > a { font-size:20px; }
+ .cascaVivo .atalhosDiarios strong { font-size:12px; }
+ .cascaVivo .feedLivro > span:nth-child(2) { font-size:15px; }
+}
