@@ -610,16 +610,36 @@ function AmigosLendoInicio({ abrirFeed }: { abrirFeed: () => void }) {
     lembrarLivros(dados.map(x => x.livro));
     return dados;
   },[eu]);
-  const mover = (direcao: number) => trilho.current?.scrollBy({left:direcao*240,behavior:"smooth"});
+  const [limites, setLimites] = useState({ anterior: false, proxima: false });
+  useEffect(() => {
+    const el = trilho.current;
+    if (!el) return;
+    const medir = () => setLimites({
+      anterior: el.scrollLeft > 2,
+      proxima: el.scrollLeft + el.clientWidth < el.scrollWidth - 2,
+    });
+    medir();
+    el.addEventListener("scroll", medir, { passive: true });
+    const observer = new ResizeObserver(medir);
+    observer.observe(el);
+    return () => { el.removeEventListener("scroll", medir); observer.disconnect(); };
+  }, [consulta.dados, consulta.carregando, consulta.erro]);
+  const mover = (direcao: number) => {
+    const el = trilho.current;
+    if (!el) return;
+    const passo = (el.firstElementChild?.getBoundingClientRect().width ?? 94) + 12;
+    const quantidade = Math.max(1, Math.floor(el.clientWidth / passo));
+    el.scrollBy({ left: direcao * passo * quantidade, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  };
   return <section className={estilos.amigosCarrossel} aria-label="Amigos lendo">
     <div className="mb-2 flex items-center justify-between gap-2">
       <h2 className="font-texto text-[15px] font-semibold text-ameixa">Amigos lendo</h2>
       <div className="flex items-center gap-2">
         <button type="button" className="text-xs font-semibold text-bordo" onClick={abrirFeed}>Ver atualizações ↗</button>
-        {!!consulta.dados?.length && <><button type="button" aria-label="Leituras anteriores" onClick={()=>mover(-1)} className="grid size-8 place-items-center rounded-full border border-linha text-cinza hover:text-bordo">‹</button><button type="button" aria-label="Próximas leituras" onClick={()=>mover(1)} className="grid size-8 place-items-center rounded-full border border-linha text-cinza hover:text-bordo">›</button></>}
+        {!!consulta.dados?.length && <><button type="button" aria-label="Leituras anteriores" disabled={!limites.anterior} onClick={()=>mover(-1)} className="grid size-8 place-items-center rounded-full border border-linha text-cinza hover:text-bordo disabled:opacity-30">‹</button><button type="button" aria-label="Próximas leituras" disabled={!limites.proxima} onClick={()=>mover(1)} className="grid size-8 place-items-center rounded-full border border-linha text-cinza hover:text-bordo disabled:opacity-30">›</button></>}
       </div>
     </div>
-    {consulta.carregando ? <p role="status" className="text-xs text-cinza">Carregando leituras</p> : consulta.erro ? <button type="button" className="text-xs text-bordo" onClick={consulta.recarregar}>Tentar novamente</button> : !consulta.dados?.length ? <p className="text-xs text-cinza">Nenhuma leitura pública em andamento. <Link href="/pessoas" className="text-bordo">Encontrar pessoas</Link></p> : <ul ref={trilho} className="flex snap-x gap-3 overflow-x-auto pb-2 [scrollbar-width:thin]">{consulta.dados.map(({pessoa,livro},i) => {
+    {consulta.carregando ? <p role="status" className="text-xs text-cinza">Carregando leituras</p> : consulta.erro ? <button type="button" className="text-xs text-bordo" onClick={consulta.recarregar}>Tentar novamente</button> : !consulta.dados?.length ? <p className="text-xs text-cinza">Nenhuma leitura pública em andamento. <Link href="/pessoas" className="text-bordo">Encontrar pessoas</Link></p> : <ul ref={trilho} className="flex snap-x gap-3 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">{consulta.dados.map(({pessoa,livro},i) => {
       const p = livro.paginas && livro.paginaAtual != null ? Math.max(0,Math.min(100,Math.round(livro.paginaAtual/livro.paginas*100))) : null;
       return <li key={pessoa.id+"-"+livro.id} className="w-[84px] flex-none snap-start sm:w-[94px]">
         <Link href={`/livro/${livro.id}`} aria-label={`${nomeDe(pessoa)} está lendo ${livro.titulo}`} title={livro.titulo} className="relative block rounded-[12px] border p-[3px]" style={{borderColor:["#52664e","#75132c","#8196ce"][i%3]}}>
