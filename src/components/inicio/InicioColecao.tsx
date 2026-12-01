@@ -605,11 +605,11 @@ export function InicioColecao({ direcao = "atual" }: { direcao?: DirecaoInicio }
           {(["inicio","feed","descobrir"] as const).map((aba) => <button key={aba} type="button" aria-pressed={abaInicio === aba} onClick={() => setAbaInicio(aba)}>{aba === "inicio" ? "Início" : aba === "feed" ? "Feed" : "Descobrir"}</button>)}
         </nav>
         {abaInicio === "inicio" ? <div className={estilos.inicioDiario}>
+          <div className={estilos.citacaoInicio}><EntrePalavras proposta /></div>
           <div className={estilos.vivoHero}>
             <div className={estilos.vivoRotulo}><span>Minha leitura atual</span><Link href="/estantes">Ver estantes ↗</Link></div>
             <LeituraAtual novo />
           </div>
-          <div className={estilos.citacaoInicio}><EntrePalavras proposta /></div>
           <div className={estilos.clubesDiarios}><ComConta><Clubes novo somenteLeitura /></ComConta></div>
           <ListaDesejos />
           <div className={estilos.metaInicio}><MetaLombadas vitrine /></div>
