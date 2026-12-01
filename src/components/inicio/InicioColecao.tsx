@@ -13,7 +13,10 @@ import { SeloNovidades } from "@/components/social/AvisoNovidades";
 import { ComConta } from "@/components/social/Estados";
 import { Avatar } from "@/components/social/Pessoas";
 import { lembrarLivros } from "@/lib/catalogo";
-import { andamento } from "@/lib/clubes";
+import { andamento, membrosDe, progressoDe as progressoClube, fichasDe, andamentoDasMembros } from "@/lib/clubes";
+import { FeedCompleto } from "@/components/feed/FeedCompleto";
+import { Publicar } from "@/components/feed/Publicar";
+import { CalendarioDeLeitura } from "@/components/perfil/CalendarioDeLeitura";
 import { corDoLivro } from "@/lib/cores";
 import { diasRestantes, meusDesafios, modelos, unidade } from "@/lib/desafios";
 import { useEntrelinhas } from "@/lib/entrelinhas-store";
@@ -23,7 +26,7 @@ import { usePerfil, type LivroSalvo } from "@/lib/perfil-store";
 import { feedDeAmigas, nomeDe, pessoasPorId, quandoFoi, useConsulta, useMeuId, verbo } from "@/lib/social";
 import estilos from "./EditorialContemporaneo.module.css";
 import type { DirecaoInicio } from "./DirecaoInicio";
-import { progressoDe } from "./Edicao";
+import { progressoDe, EntrePalavras } from "./Edicao";
 import { JournalTemporario, clubesComEncontro, dataDoEncontro, registrarProgresso } from "./Secoes";
 
 /*
@@ -223,6 +226,7 @@ function CartaoLeitura({ l, junto, novo }: { l: LivroSalvo; junto: { id: string;
           ) : (
             <p className="mb-3 text-[12px] text-cinza">Sem progresso registrado</p>
           )}
+          {novo ? <Link className={estilos.iniciarFoco} href={`/foco?livro=${encodeURIComponent(l.id)}`}>▷ Iniciar leitura</Link> : null}
           <Progresso l={l} contextual={novo} />
         </div>
       </div>
@@ -396,6 +400,52 @@ function Entrelinhas() {
 
 // ───────── clubes ─────────
 
+function ListaDesejos() {
+  const livros = usePerfil(s => s.livros);
+  const lista = livros.filter(l => l.status === "quero").slice().sort((a,b) => (b.adicionadoEm ?? "").localeCompare(a.adicionadoEm ?? "")).slice(0,16);
+  if (!lista.length) return null;
+  return <section className={estilos.listaDesejos}><TituloSecao acao={{href:"/estantes/quero-ler",rotulo:"Ver estante ↗"}}>Na sua lista</TituloSecao><ul>{lista.map(l => <li key={l.id}><Link href={`/livro/${l.id}`}><CapaLivro titulo={l.titulo} capa={l.capa} cor={corDoLivro(l.id)} className="w-full [&>span:last-child]:hidden"/><strong>{l.titulo}</strong><small>{l.autor}</small></Link></li>)}</ul></section>;
+}
+
+function ClubeVitrine({c}: {c: Awaited<ReturnType<typeof clubesComEncontro>>[number]}) {
+  const eu = useMeuId();
+  const l = c.lendo!;
+  const [selecionado,setSelecionado] = useState<string | null>(null);
+  const consulta = useConsulta(async () => {
+    const [membros, marcas, fichas] = await Promise.all([membrosDe(c.id),progressoClube(l.id),fichasDe(l.id)]);
+    const estados = await andamentoDasMembros(l,membros,fichas);
+    return membros.map(m => {
+      const marca = marcas.find(x => x.usuario_id === m.usuario_id);
+      const estado = estados.get(m.usuario_id);
+      const terminou = marca?.status === "terminei" || estado?.estado === "terminou";
+      const pagina = marca?.unidade === "pagina" ? marca.numero : null;
+      const p = terminou ? 100 : pagina != null && l.livro.paginas ? Math.max(0,Math.min(100,Math.round(pagina/l.livro.paginas*100))) : estado?.pct ?? (marca?.status === "lendo" || estado?.estado === "lendo" ? null : 0);
+      return {m,p,pagina,terminou};
+    });
+  },[c.id,l.id,eu]);
+  const dados = consulta.dados;
+  const meu = dados?.find(x => x.m.usuario_id === eu);
+  const pessoa = dados?.find(x => x.m.usuario_id === selecionado);
+  const dias = c.proximo ? Math.max(0,Math.ceil((new Date(c.proximo.quando).getTime()-Date.now())/86400000)) : null;
+  return <article className={estilos.clubeVitrine}>
+    <Link href={`/clubes/${c.id}`} className={estilos.clubeCapa} aria-label={`Abrir ${c.nome}`}><CapaAuto livro={l.livro} className="w-full [&>span:last-child]:hidden"/></Link>
+    <div className={estilos.clubeDados}>
+      <Link href={`/clubes/${c.id}`} className={estilos.clubeNome}>{c.nome}<span aria-hidden>↗</span></Link>
+      <Link href={`/clubes/${c.id}`} className={estilos.clubeTitulo}>{l.livro.titulo}</Link><small>{l.livro.autor}</small>
+      <div className={estilos.aneis}>{dados?.map(({m,p,terminou}) => <button key={m.usuario_id} type="button" aria-pressed={selecionado===m.usuario_id} aria-label={`${nomeDe(m.pessoa)}: ${terminou?"concluiu":p===null?"sem percentual":p+"%"}`} onClick={()=>setSelecionado(selecionado===m.usuario_id?null:m.usuario_id)} style={{background:`conic-gradient(#dce59d ${p??0}%, #687b9e 0)`}}><Avatar pessoa={m.pessoa} tamanho={25}/></button>)}</div>
+      {pessoa ? <small role="status">{nomeDe(pessoa.m.pessoa)} · {pessoa.terminou?"Concluiu":pessoa.p===null?"Sem percentual":pessoa.p+"%"}{pessoa.pagina!=null?` · pág. ${pessoa.pagina}`:""}</small> : null}
+      <div className={estilos.clubeProgresso}><span>Seu progresso</span><span>{meu?.p!=null?`${meu.p}%`:"—"}</span></div>
+      <div className={estilos.clubeBarra}><span style={{width:`${meu?.p??0}%`}}/></div>
+    </div>
+    <Link href={`/clubes/${c.id}`} className={estilos.clubeRodape}><span>{dados?`${dados.filter(x=>x.terminou).length} de ${dados.length} concluíram`:consulta.erro?"Progresso indisponível":`${c.membros.length} leitores`}</span><span>{dias===null?"Sem encontro marcado":dias===0?"Encontro hoje":`Encontro em ${dias} ${dias===1?"dia":"dias"}`}</span></Link>
+  </article>;
+}
+
+function FeedInicioNovo() {
+  const [versao,setVersao] = useState(0);
+  return <><Publicar onPublicado={()=>setVersao(v=>v+1)}/><FeedCompleto versao={versao}/></>;
+}
+
 function Clubes({ novo = false, somenteLeitura = false }: { novo?: boolean; somenteLeitura?: boolean }) {
   const consulta = useConsulta(clubesComEncontro, []);
   const clubes = (consulta.dados ?? []).filter((c) => !somenteLeitura || !!c.lendo);
@@ -409,6 +459,7 @@ function Clubes({ novo = false, somenteLeitura = false }: { novo?: boolean; some
         <span className="font-semibold text-bordo">Criar ou entrar</span>
       </Link>
     );
+  if (somenteLeitura) return <section><TituloSecao acao={{href:"/clubes",rotulo:"Ver clubes ↗"}}>Leituras dos clubes</TituloSecao><div className={estilos.clubeTrilho}>{clubes.map(c=><ClubeVitrine key={c.id} c={c}/>)}</div></section>;
   const info = (c: (typeof clubes)[number]) => {
     const prazo = c.lendo ? andamento(c.lendo) : null;
     if (c.proximo) return `Encontro ${dataDoEncontro(c.proximo.quando)}`;
@@ -535,17 +586,27 @@ function Amigos({ vitrine = false }: { vitrine?: boolean }) {
 // ───────── composição ─────────
 
 export function InicioColecao({ direcao = "atual" }: { direcao?: DirecaoInicio }) {
-  const fezTeste = useEntrelinhas((s) => !!s.resultado);
+  const resultadoTeste = useEntrelinhas((s) => !!s.resultado);
+  const cartaSalva = usePerfil(s => s.cartaLiteraria);
+  const fezTeste = resultadoTeste || !!cartaSalva;
+  const livros = usePerfil(s => s.livros);
+  const [abaInicio,setAbaInicio] = useState<"inicio"|"feed">("inicio");
   const [grupo, setGrupo] = useState<"leituras" | "comunidade">("leituras");
   if (direcao === "vivo") {
     return (
       <div className={estilos.experimento} data-visual="vivo">
         <Topo novo />
-        <div className={estilos.inicioDiario}>
+        <nav className={estilos.abasInicioNovas} aria-label="Seções do Início"><button aria-pressed={abaInicio==="inicio"} onClick={()=>setAbaInicio("inicio")}>Início</button><button aria-pressed={abaInicio==="feed"} onClick={()=>setAbaInicio("feed")}>Feed</button><Link href="/descobrir">Descobrir</Link></nav>
+        {abaInicio === "inicio" ? <div className={estilos.inicioDiario}>
           <div className={estilos.vivoHero}>
             <div className={estilos.vivoRotulo}><span>Minha leitura atual</span><Link href="/estantes">Ver estantes ↗</Link></div>
             <LeituraAtual novo />
           </div>
+          <div className={estilos.citacaoInicio}><EntrePalavras proposta /></div>
+          <div className={estilos.clubesDiarios}><ComConta><Clubes novo somenteLeitura /></ComConta></div>
+          <ListaDesejos />
+          <div className={estilos.metaInicio}><MetaLombadas vitrine /></div>
+          <div className={estilos.calendarioInicio}><CalendarioDeLeitura livros={livros} compacto /></div>
           <nav className={estilos.atalhosDiarios} aria-label="Atalhos de leitura">
             <Link href="/desafios" className={estilos.atalhoDesafios}>
               <span className={estilos.arteAtalho} aria-hidden>
@@ -568,9 +629,7 @@ export function InicioColecao({ direcao = "atual" }: { direcao?: DirecaoInicio }
               <strong>Nas entrelinhas</strong><span>Fazer teste <span aria-hidden>↗</span></span>
             </Link> : null}
           </nav>
-          <div className={estilos.clubesDiarios}><ComConta><Clubes novo somenteLeitura /></ComConta></div>
-          <div className={estilos.feedDiario}><ComConta><Amigos vitrine /></ComConta></div>
-        </div>
+        </div> : <div className={estilos.painelFeed}><ComConta><FeedInicioNovo /></ComConta></div>}
       </div>
     );
   }
