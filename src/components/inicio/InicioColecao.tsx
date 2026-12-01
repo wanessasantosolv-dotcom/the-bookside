@@ -80,13 +80,14 @@ function Topo({ novo = false }: { novo?: boolean }) {
         <h1 className={novo ? "font-revista leading-tight text-ameixa" : "sr-only"}>Início</h1>
       </div>
       <nav aria-label="Conta e novidades" className="-mr-2 flex items-center lg:order-3">
+        <Link href="/buscar" aria-label="Buscar livro, autor ou ISBN" className="grid size-10 place-items-center rounded-full text-ameixa hover:bg-papel lg:hidden"><Icone d={ICONES.busca} /></Link>
         <Link href="/novidades" aria-label="Novidades" data-tour="novidades" className="relative grid size-11 place-items-center rounded-full text-ameixa hover:bg-papel">
           <SeloNovidades className="top-2 right-2" />
           <Icone d={ICONES.sino} />
         </Link>
         <MenuConta />
       </nav>
-      <Link href="/buscar" data-tour="buscar" className="col-span-2 flex h-12 items-center gap-2.5 rounded-md bg-creme-quente px-4 text-[14px] text-cinza shadow-[0_0_0_1px_var(--color-linha)] hover:text-ameixa lg:order-2 lg:col-span-1 lg:w-[340px]">
+      <Link href="/buscar" data-tour="buscar" className="col-span-2 hidden lg:flex h-12 items-center gap-2.5 rounded-md bg-creme-quente px-4 text-[14px] text-cinza shadow-[0_0_0_1px_var(--color-linha)] hover:text-ameixa lg:order-2 lg:col-span-1 lg:w-[340px]">
         <Icone d={ICONES.busca} />
         Buscar livro, autor ou ISBN
       </Link>
