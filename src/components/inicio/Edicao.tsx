@@ -70,8 +70,8 @@ export function EntrePalavras({ proposta = false }: { proposta?: boolean } = {})
   if (proposta) {
     const acao = "grid size-10 place-items-center rounded-full text-cinza hover:bg-papel hover:text-bordo";
     return (
-      <figure className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-2 rounded-[18px] bg-creme-quente px-4 py-2.5 shadow-[0_0_0_1px_var(--color-linha)] sm:px-5">
-        <blockquote className="col-span-2 border-l-2 border-bordo/30 pl-3 font-revista text-base leading-snug text-ameixa">
+      <figure className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-2 border-y border-linha py-3">
+        <blockquote className="col-span-2 font-revista text-base italic leading-snug text-ameixa">
           {c.texto.split(" / ").map((v, i, a) => (
             <span key={i}>
               {v}
@@ -99,7 +99,7 @@ export function EntrePalavras({ proposta = false }: { proposta?: boolean } = {})
         <span role="status" className={aviso ? "col-span-2 row-start-3 block pl-3 text-[11px] text-tinta-suave" : "sr-only"}>
           {aviso}
         </span>
-        <figcaption className="col-start-1 row-start-2 min-w-0 self-center pl-3 text-[12px] text-cinza">
+        <figcaption className="col-start-1 row-start-2 min-w-0 self-center text-[12px] text-cinza">
           {c.autor} ·{" "}
           <Link href={`/buscar?q=${encodeURIComponent(`${c.obra} ${c.autor.replace(/\s*\(.*\)/, "")}`)}`} className="italic hover:text-bordo hover:underline">
             {c.obra}
