@@ -4,7 +4,7 @@ import { fotografarPng } from "@/lib/fotografar";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { CHAMADAS, FORMATOS, MODELOS_LEITURA, MODELOS_FINALIZADA, MODELOS_MES, capacidadeMes, Peca, type EventoCalendario, type Conteudo, type Formato, type Modelo } from "@/components/story/Pecas";
-import { diasDeLeitura, paginasDoLivro } from "@/lib/numeros";
+import { diasDeLeitura, paginasDoLivro, generoDoLivro } from "@/lib/numeros";
 import { leiturasConcluidas, registrosUnicos } from "@/lib/leituras";
 import { AppShell } from "@/components/AppShell";
 import { useHidratado } from "@/components/PerfilHidratacao";
@@ -38,6 +38,8 @@ function Conteudo() {
   const params = useSearchParams();
   const livros = usePerfil((s) => s.livros);
   const usuario = usePerfil((s) => s.usuario);
+  const meta = usePerfil((s) => s.meta);
+  const caderno = usePerfil((s) => s.caderno);
   const tipoInicial = (params.get("tipo") as Tipo) || "mes";
   const [tipo, setTipo] = useState<Tipo>(["terminei", "lendo", "mes"].includes(tipoInicial) ? tipoInicial : "mes");
   const lidos = livros.filter((l) => l.status === "lido" && l.lidoEm).sort((a, b) => b.lidoEm!.localeCompare(a.lidoEm!));
@@ -92,6 +94,24 @@ function Conteudo() {
   }
   const notasMes = doMes.map(l => l.nota).filter((n): n is number => typeof n === "number" && n > 0 && n <= 5);
   const paginasMes = doMes.map(paginasDoLivro).filter((n): n is number => typeof n === "number" && n > 0);
+  const diasMes = Object.keys(calendario).length;
+  const minutosMes = registrosUnicos(livros).reduce((total, l) => total + (l.sessoes ?? []).reduce((t, sessao) => {
+    const d = new Date(sessao.em);
+    return !Number.isNaN(d.getTime()) && chaveMes(d.getFullYear(), d.getMonth()) === mesSel && Number.isFinite(sessao.minutos) && sessao.minutos > 0 ? t + sessao.minutos : t;
+  }, 0), 0);
+  const generosMes = new Map<string, number>();
+  for (const l of doMes) {
+    const g = generoDoLivro(l);
+    if (g) generosMes.set(g, (generosMes.get(g) ?? 0) + 1);
+  }
+  const rankingGeneros = [...generosMes.entries()].sort((a,b) => b[1]-a[1]);
+  const generoMes = rankingGeneros.length && (rankingGeneros.length === 1 || rankingGeneros[0][1] > rankingGeneros[1][1]) ? rankingGeneros[0][0] : undefined;
+  const metaMes = meta && anoMes === hoje.getFullYear() ? concluidas.filter(l => l.lidoEm!.startsWith(String(anoMes)+"-") && l.lidoEm!.slice(0,7) <= mesSel).length : undefined;
+  const [favoritosArte, setFavoritosArte] = useState<Record<string,string>>({});
+  const favoritoEscolhido = favoritosArte[mesSel] ?? caderno?.favoritos?.[mesSel];
+  const favoritoDoMes = doMes.find(l => l.id === favoritoEscolhido);
+  const maisBemAvaliado = [...doMes].filter(l => typeof l.nota === "number" && l.nota > 0 && l.nota <= 5).sort((a,b) => (b.nota ?? 0)-(a.nota ?? 0))[0];
+  const destaqueDoMes = favoritoDoMes ?? maisBemAvaliado;
 
   // o livro da peça
   const opcoesLivro = tipo === "terminei" ? lidos : tipo === "lendo" ? lendo : [];
@@ -107,12 +127,12 @@ function Conteudo() {
   const fotografico = tipo !== "mes" && modelo === "exlibris";
   const [formato, setFormato] = useState<Formato>("story");
   const [paginaMes, setPaginaMes] = useState(0);
-  const totalPaginasMes = tipo === "mes" && modelo !== "contracapa" ? Math.max(1, Math.ceil(doMes.length / capacidadeMes(modelo, formato))) : 1;
+  const totalPaginasMes = tipo === "mes" && modelo === "editorial" ? Math.max(1, Math.ceil(doMes.length / capacidadeMes(modelo, formato))) : 1;
   const paginaVisivel = Math.min(paginaMes, totalPaginasMes - 1);
   const [chamada, setChamada] = useState<string | null>(null);
   const [propria, setPropria] = useState("");
   const [mostrar, setMostrar] = useState<Record<string, boolean>>({ leitor: false });
-  const on = (k: string) => mostrar[k] !== false;
+  const on = (k: string) => mostrar[k] ?? (!k.startsWith("mesExtra") || (k === "mesExtraDias" && modelo === "contracapa"));
 
   // as informações possíveis vêm só do que existe nos dados
   const dias = livro ? diasDeLeitura(livro) : null;
@@ -123,6 +143,10 @@ function Conteudo() {
           { id: "qtd", rotulo: "livros no mês", valor: String(doMes.length) },
           { id: "paginas", rotulo: "páginas dos livros", valor: paginasMes.length ? `${paginasMes.length < doMes.length ? "≥ " : ""}${paginasMes.reduce((a,b) => a+b,0).toLocaleString("pt-BR")}` : undefined },
           { id: "media", rotulo: "nota média", valor: notasMes.length ? (notasMes.reduce((a,b) => a+b,0)/notasMes.length).toLocaleString("pt-BR",{minimumFractionDigits:1,maximumFractionDigits:1}) : undefined },
+          { id: "mesExtraDias", rotulo: "dias com registro", valor: diasMes ? String(diasMes) : undefined },
+          { id: "mesExtraTempo", rotulo: "tempo registrado", valor: minutosMes ? `${Math.floor(minutosMes / 60)}h ${Math.round(minutosMes % 60)}min` : undefined },
+          { id: "mesExtraGenero", rotulo: "gênero mais lido", valor: generoMes },
+          { id: "mesExtraMeta", rotulo: "meta anual", valor: metaMes !== undefined ? `${metaMes}/${meta}` : undefined },
         ]
       : livro
         ? [
@@ -148,6 +172,8 @@ function Conteudo() {
     calendario: tipo === "mes" ? calendario : undefined,
     paginaMes: paginaVisivel,
     mostrarNotasMes: on("mesNotas"),
+    favoritoMes: tipo === "mes" && on("mesFavorito") ? destaqueDoMes : undefined,
+    destaqueMes: favoritoDoMes ? "Favorito do mês" : "Mais bem avaliado",
     livro: tipo === "mes" ? undefined : livro,
     livros: tipo === "mes" ? doMes : undefined,
     contexto: tipo === "mes" ? `${MESES[mesNum - 1]} de ${anoMes}` : undefined,
@@ -191,7 +217,7 @@ function Conteudo() {
     }
   }
 
-  const vazio = (tipo !== "mes" && !livro) || (tipo === "mes" && (modelo === "contracapa" ? !Object.keys(calendario).length && !doMes.length : !doMes.length));
+  const vazio = (tipo !== "mes" && !livro) || (tipo === "mes" && (modelo === "editorial" ? !doMes.length : !Object.keys(calendario).length && !doMes.length));
   const alto = adesivo ? 140 : FORMATOS.find((f) => f.id === formato)!.alto;
   const areaPrevia = useRef<HTMLDivElement>(null);
   const [medidasPrevia, setMedidasPrevia] = useState({ largura: 320, altura: 720 });
@@ -306,9 +332,9 @@ function Conteudo() {
               {modelos.map((m) => {
                 const p = m.id === modelo ? paleta : m.paletas[0];
                 return (
-                  <button key={m.id} type="button" aria-pressed={modelo === m.id} onClick={() => { setModelo(m.id); setPaletaId(m.paletas[0].id); setPaginaMes(0); if (tipo === "mes") setMostrar(v => ({ ...v, mesTitulo: m.id === "exlibris", mesAutor: m.id === "exlibris" })); }} className={`min-w-0 rounded-xl border p-1.5 pb-2 text-center transition-colors ${modelo === m.id ? "border-bordo bg-creme-quente" : "border-linha bg-creme hover:border-bege"}`}>
+                  <button key={m.id} type="button" aria-pressed={modelo === m.id} onClick={() => { setModelo(m.id); setPaletaId(tipo === "mes" ? paleta.id : m.paletas[0].id); setPaginaMes(0); if (tipo === "mes") setMostrar(v => ({ ...v, mesTitulo: m.id === "exlibris", mesAutor: m.id === "exlibris" })); }} className={`min-w-0 rounded-xl border p-1.5 pb-2 text-center transition-colors ${modelo === m.id ? "border-bordo bg-creme-quente" : "border-linha bg-creme hover:border-bege"}`}>
                     <div aria-hidden="true" className="relative mx-auto h-[112px] w-[63px] max-w-full overflow-hidden rounded-[3px]" style={{ background: tipo !== "mes" && m.id === "contracapa" ? "#E9E4DE" : p.fundo }}>
-                      {(tipo === "mes" ? m.id === "contracapa" ? Object.keys(calendario).length > 0 || doMes.length > 0 : doMes.length > 0 : !vazio) ? <div className="pointer-events-none absolute left-0 top-0 h-full w-full" ><div style={{ transform: "scale(0.175)", transformOrigin: "top left", width: 360, marginTop: tipo !== "mes" && m.id === "contracapa" ? 44 : 0 }}><Peca modelo={m.id} c={tipo === "mes" ? { ...conteudo, paginaMes: 0, mostrarTitulo: m.id === modelo ? conteudo.mostrarTitulo : m.id === "exlibris", mostrarAutor: m.id === modelo ? conteudo.mostrarAutor : m.id === "exlibris" } : conteudo} formato="story" paleta={p} /></div></div> : null}
+                      {(tipo === "mes" ? m.id !== "editorial" ? Object.keys(calendario).length > 0 || doMes.length > 0 : doMes.length > 0 : !vazio) ? <div className="pointer-events-none absolute left-0 top-0 h-full w-full" ><div style={{ transform: "scale(0.175)", transformOrigin: "top left", width: 360, marginTop: tipo !== "mes" && m.id === "contracapa" ? 44 : 0 }}><Peca modelo={m.id} c={tipo === "mes" ? { ...conteudo, paginaMes: 0, mostrarTitulo: m.id === modelo ? conteudo.mostrarTitulo : m.id === "exlibris", mostrarAutor: m.id === modelo ? conteudo.mostrarAutor : m.id === "exlibris" } : conteudo} formato="story" paleta={p} /></div></div> : null}
                     </div>
                     <span className="mt-2 block min-h-[28px] text-[10px] font-medium leading-tight text-ameixa sm:text-[11px]">{m.nome}</span>
                   </button>
@@ -344,6 +370,13 @@ function Conteudo() {
               ))}
             </div>
           </div>
+          {tipo === "mes" && modelo === "exlibris" && doMes.length ? <label className="block">
+            <span className={rotulo}>Destaque do mês</span>
+            <select value={favoritoDoMes?.id ?? ""} onChange={ev => setFavoritosArte(v => ({ ...v, [mesSel]: ev.target.value }))} className={select}>
+              <option value="">Mais bem avaliado (automático)</option>
+              {[...new Map(doMes.map(l => [l.id,l])).values()].map(l => <option key={l.id} value={l.id}>{l.titulo}</option>)}
+            </select>
+          </label> : null}
           <details className="rounded-xl border border-linha">
             <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between px-3 text-[13px] font-semibold text-ameixa [&::-webkit-details-marker]:hidden">Personalizar texto <span aria-hidden className="text-cinza">⌄</span></summary>
             <div className="border-t border-linha p-3"><div>
@@ -369,6 +402,7 @@ function Conteudo() {
                 <button key="mesAutor" type="button" aria-pressed={conteudo.mostrarAutor} onClick={() => setMostrar(v => ({ ...v, mesAutor: !conteudo.mostrarAutor }))} className={chip(conteudo.mostrarAutor)}>{conteudo.mostrarAutor ? "✓ " : ""}Autores</button>,
                 interruptor("mesNotas", "Avaliações")
               ] : null}
+              {tipo === "mes" && modelo === "exlibris" && destaqueDoMes ? interruptor("mesFavorito", "Destaque do mês") : null}
               {temNota ? interruptor("nota", "avaliação") : null}
               {temProgresso ? interruptor("progresso", "progresso") : null}
               {comValor.filter((d) => !adesivo && (tipo !== "lendo" || d.id === "paginas")).map((d) => interruptor(d.id, d.rotulo))}
