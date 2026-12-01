@@ -120,6 +120,7 @@ function Progresso({ l, contextual }: { l: LivroSalvo; contextual: boolean }) {
   };
   if (contextual) return (
     <div className={estilos.acoes}>
+      <Link href={`/foco?livro=${encodeURIComponent(l.id)}`} className={estilos.iniciarFoco}>▷ Iniciar leitura</Link>
       <button ref={gatilho} type="button" onClick={() => {
         setPagina(l.paginaAtual ?? 0);
         setTotal(l.paginas ?? 0);
@@ -548,7 +549,9 @@ function FeedInicial() {
 // ───────── composição ─────────
 
 export function InicioColecao({ direcao = "atual" }: { direcao?: DirecaoInicio }) {
-  const fezTeste = useEntrelinhas((s) => !!s.resultado);
+  const resultadoTeste = useEntrelinhas((s) => !!s.resultado);
+  const cartaSalva = usePerfil((s) => s.cartaLiteraria);
+  const fezTeste = resultadoTeste || !!cartaSalva;
   const livros = usePerfil((s) => s.livros);
   const [abaInicio, setAbaInicio] = useState<"inicio" | "feed" | "descobrir">("inicio");
   const [grupo, setGrupo] = useState<"leituras" | "comunidade">("leituras");
