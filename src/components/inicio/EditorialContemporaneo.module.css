@@ -494,3 +494,17 @@
  .inicioDiario .citacaoInicio,.inicioDiario .calendarioInicio,.inicioDiario .clubesDiarios { order:initial; }
  .diarioPrincipal,.diarioLateral { gap:20px; }
 }
+
+/* Citação editorial e sequência mobile: leitura, clubes, atalhos e calendário. */
+.cascaVivo .citacaoInicio > figure { background:var(--color-creme-quente); border:0; border-left:3px solid var(--color-bordo); border-radius:8px; padding:15px 16px 10px; gap:6px; }
+.cascaVivo .citacaoInicio > figure::before { content:"Citação do dia"; grid-column:1/-1; font:600 11px/1.4 var(--font-texto); color:var(--color-bordo); }
+.cascaVivo .citacaoInicio blockquote { font:400 19px/1.38 var(--font-fraunces),Georgia,serif; grid-row:2; letter-spacing:-.015em; }
+.cascaVivo .citacaoInicio figcaption,.cascaVivo .citacaoInicio figure > div { grid-row:3; }
+.cascaVivo .citacaoInicio figure > span[role="status"] { grid-row:4; }
+@media(max-width:899px) {
+ .inicioDiario .citacaoInicio { order:0; }
+ .inicioDiario .vivoHero { order:1; }
+ .inicioDiario .clubesDiarios { order:2; }
+ .inicioDiario .atalhosDiarios { order:3; }
+ .inicioDiario .calendarioInicio { order:4; }
+}
