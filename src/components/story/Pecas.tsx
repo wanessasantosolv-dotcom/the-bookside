@@ -81,6 +81,7 @@ export const MODELOS_LEITURA: typeof MODELOS = [
 export const MODELOS_FINALIZADA: typeof MODELOS = [
   { id: "editorial", nome: "Minimalista", descricao: "Capa e avaliação", paletas: paletasLeitura },
   { id: "exlibris", nome: "Fotográfico", descricao: "Sua foto e resenha", paletas: [paletasLeitura[1], paletasLeitura[0]] },
+  { id: "contracapa", nome: "Adesivo", descricao: "Avaliação compacta", paletas: paletasLeitura },
   { id: "memorias", nome: "Resenha editorial", descricao: "Capa, avaliação e resenha", paletas: paletasLeitura },
 ];
 
@@ -420,43 +421,50 @@ const LeituraFinalizada = forwardRef<HTMLDivElement, Props & { modelo: Modelo }>
   const foto = modelo === "exlibris";
   const editorial = modelo === "memorias";
   const q = foto && c.foto ? { ...p, texto: "#FFF3E5", suave: "#F3DDD5", destaque: "#FFF3E5", bloco: "#FFFFFF55" } : p;
-  const titulo = c.livro?.titulo ?? "";
-  const marca = <Assinatura cor={q.texto} claro={!!(foto && c.foto) || ehEscura(p.fundo)} />;
+  const escuro = ehEscura(p.fundo);
+  const marca = <Assinatura cor={q.texto} claro={!!(foto && c.foto) || escuro} />;
   const nota = typeof c.nota === "number" && c.nota > 0 ? Math.min(5, c.nota) : undefined;
-  const avaliacao = nota !== undefined ? <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 7, color: q.destaque }}>
-    <div aria-label={`${nota} de 5 estrelas`} style={{ display: "flex", gap: 3, fontSize: story ? 20 : 15, lineHeight: 1 }}>
-      {Array.from({ length: 5 }, (_, i) => <span key={i} style={{ position: "relative", display: "inline-block" }}>☆<span style={{ position: "absolute", left: 0, top: 0, width: `${Math.max(0, Math.min(1, nota - i)) * 100}%`, overflow: "hidden" }}>★</span></span>)}
-    </div><span style={{ fontSize: 10, fontWeight: 600 }}>{nota.toLocaleString("pt-BR")}/5</span>
+  const avaliacao = (tamanho = 16) => nota !== undefined ? <div aria-label={`${nota} de 5 estrelas`} style={{ display: "flex", alignItems: "center", gap: 3, fontSize: tamanho, lineHeight: 1, color: q.destaque }}>
+    {Array.from({ length: 5 }, (_, i) => <span key={i} style={{ position: "relative", display: "inline-block" }}>☆<span style={{ position: "absolute", left: 0, top: 0, width: `${Math.max(0, Math.min(1, nota - i)) * 100}%`, overflow: "hidden" }}>★</span></span>)}
   </div> : null;
-  const resenha = c.trecho ? <div style={{ borderTop: `1px solid ${q.bloco}`, paddingTop: 8, width: "100%", textAlign: editorial ? "left" : "center" }}>
-    <p style={{ fontSize: 8, textTransform: "uppercase", letterSpacing: ".15em", color: q.suave, marginBottom: 4 }}>{c.trecho.tipo === "resenha" ? "Minha resenha" : "Trecho favorito"}</p>
-    <p style={{ fontFamily: serif, fontSize: story ? 13 : 11, lineHeight: 1.4, color: q.texto, ...clamp(story ? 5 : quadrado ? 2 : 3) }}>{c.trecho.texto}</p>
-  </div> : null;
-  const nome = <div style={{ display: "flex", flexDirection: "column", gap: 5, minWidth: 0 }}>
-    {c.mostrarTitulo && titulo ? <p style={{ fontFamily: serif, fontSize: tamTitulo(titulo, story ? 27 : 20), lineHeight: 1.12, color: q.texto, ...clamp(3) }}>{titulo}</p> : null}
-    {c.mostrarAutor && c.livro ? <p style={{ fontSize: 9, textTransform: "uppercase", letterSpacing: ".13em", color: q.suave, ...clamp(2) }}>{c.livro.autor}</p> : null}
+  const titulo = c.livro?.titulo ?? "";
+  const nome = (base: number) => <div style={{ display: "flex", flexDirection: "column", gap: 4, minWidth: 0 }}>
+    {c.mostrarTitulo && titulo ? <p style={{ fontFamily: serif, fontWeight: 500, fontSize: tamTitulo(titulo, base), lineHeight: 1.18, color: q.texto, ...clamp(3) }}>{titulo}</p> : null}
+    {c.mostrarAutor && c.livro ? <p style={{ fontFamily: sans, fontSize: 10, fontWeight: 400, color: q.suave, ...clamp(2) }}>{c.livro.autor}</p> : null}
   </div>;
-  return <Base ref={ref} formato={formato} fundo={p.fundo} estilo={{ paddingTop: story ? 45 : 20, paddingBottom: story ? 43 : 18, textAlign: "center" }}>
-    {foto && c.foto ? <><img src={c.foto} alt="" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} /><div style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg,rgba(0,0,0,.5),rgba(0,0,0,.12) 32%,rgba(0,0,0,.78) 85%)" }} /></> : null}
-    <div style={{ position: "relative", flex: 1, minHeight: 0, display: "flex", flexDirection: "column", gap: story ? 12 : 7 }}>
-      {foto ? <div style={{ display: "flex", justifyContent: "center" }}>{marca}</div> : null}
-      <p style={{ fontFamily: editorial ? sans : serif, fontStyle: editorial ? "normal" : "italic", fontSize: editorial ? 10 : story ? 26 : 20, letterSpacing: editorial ? ".2em" : 0, textTransform: editorial ? "uppercase" : "none", color: q.texto, ...clamp(2) }}>{c.chamada}</p>
-      {!foto ? <span style={{ width: 28, height: 1, background: q.destaque, alignSelf: "center" }} /> : null}
-      <div style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: story ? "column" : "row", justifyContent: "center", alignItems: "center", gap: story ? 12 : 10 }}>
-        {c.mostrarCapa && c.livro && (!foto || !c.foto) ? <div style={{ position: "relative", padding: editorial ? "10px 14px 0" : 0, flexShrink: 0 }}>
-          {editorial ? <div style={{ position: "absolute", inset: "0 0 18px", background: q.bloco, borderRadius: "100px 100px 0 0" }} /> : null}
-          <div style={{ position: "relative" }}><Capa l={c.livro} largura={story ? (c.trecho ? 132 : 162) : quadrado ? 76 : 100} sombra={!ehEscura(p.fundo)} /></div>
-        </div> : null}
-        {!(foto && c.foto) ? <div style={{ minWidth: 0, display: "flex", flexDirection: "column", gap: 8, alignItems: "center" }}>{nome}{avaliacao}</div> : null}
-      </div>
-      {foto && c.foto ? <>{nome}{avaliacao}</> : null}
-      {resenha}
-      <Dados c={{ ...c, nota: undefined }} cor={q.texto} suave={q.suave} fio={q.bloco} centro />
-      <div style={{ display: "flex", justifyContent: c.leitor ? "space-between" : "center", alignItems: "center", marginTop: 4 }}>
-        {c.leitor ? <span style={{ fontSize: 8, color: q.suave }}>@{c.leitor}</span> : null}
-        {!foto ? marca : null}
+  const resenha = c.trecho ? <div style={{ width: "100%", textAlign: "left", color: q.texto }}>
+    <p style={{ fontFamily: sans, fontWeight: 600, fontSize: 9, color: q.suave, marginBottom: 4 }}>{c.trecho.tipo === "resenha" ? "Minha resenha" : "Trecho favorito"}</p>
+    <p style={{ fontFamily: sans, fontSize: story ? 12 : 10, lineHeight: 1.5, ...clamp(story ? 5 : 2) }}>{c.trecho.texto}</p>
+  </div> : null;
+  const dados = <Dados c={{ ...c, nota: undefined }} cor={q.texto} suave={q.suave} fio={q.bloco} centro={!foto && !editorial} />;
+  const leitor = c.leitor ? <span style={{ fontFamily: sans, fontSize: 8, color: q.suave }}>@{c.leitor}</span> : null;
+  const chamada = <p style={{ fontFamily: sans, fontSize: story ? 16 : 13, fontWeight: 600, color: q.texto, ...clamp(2) }}>{c.chamada}</p>;
+  if (modelo === "contracapa") return <div ref={ref} style={{ width: 360, height: 140, background: "transparent", padding: 8, boxSizing: "border-box", fontFamily: sans }}>
+    <div style={{ height: "100%", background: p.fundo, borderRadius: 14, padding: 12, display: "flex", alignItems: "center", gap: 12, color: p.texto }}>
+      {c.mostrarCapa && c.livro ? <Capa l={c.livro} largura={60} sombra={false} /> : null}
+      <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 5 }}>
+        <p style={{ fontSize: 10, fontWeight: 600, color: p.suave, ...clamp(1) }}>{c.chamada}</p>
+        {nome(16)}{avaliacao(13)}
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>{leitor}<span style={{ marginLeft: "auto" }}>{marca}</span></div>
       </div>
     </div>
+  </div>;
+  if (foto) return <Base ref={ref} formato={formato} fundo={p.fundo} estilo={{ paddingTop: story ? 48 : 24, paddingBottom: story ? 66 : 24 }}>
+    {c.foto ? <><img src={c.foto} alt="" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} /><div style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg,rgba(0,0,0,.32),transparent 35%,rgba(0,0,0,.70))" }} /></> : null}
+    <div style={{ position: "relative", display: "flex" }}>{marca}</div>
+    {!c.foto && c.mostrarCapa && c.livro ? <div style={{ position: "relative", flex: 1, minHeight: 0, display: "flex", alignItems: "center", justifyContent: "center" }}><Capa l={c.livro} largura={story ? 145 : 92} sombra={false} /></div> : null}
+    <div style={{ position: "relative", marginTop: "auto", width: "86%", display: "flex", flexDirection: "column", gap: 9 }}>
+      {chamada}{nome(22)}{avaliacao(15)}{resenha}{dados}{leitor}
+    </div>
+  </Base>;
+  return <Base ref={ref} formato={formato} fundo={p.fundo} estilo={{ paddingTop: story ? 48 : 24, paddingBottom: story ? 45 : 22, textAlign: editorial ? "left" : "center" }}>
+    <div style={{ display: "flex", alignItems: "center", justifyContent: editorial ? "flex-start" : "center" }}>{chamada}</div>
+    <div style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: editorial || !story ? "row" : "column", justifyContent: "center", alignItems: "center", gap: story ? 16 : 10 }}>
+      {c.mostrarCapa && c.livro ? <Capa l={c.livro} largura={story ? (editorial ? 122 : c.trecho ? 150 : 172) : quadrado ? 84 : 108} sombra={false} /> : null}
+      <div style={{ minWidth: 0, display: "flex", flexDirection: "column", alignItems: editorial ? "flex-start" : "center", gap: 9 }}>{nome(story ? 23 : 19)}{avaliacao(story ? 17 : 14)}</div>
+    </div>
+    <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>{resenha}{dados}</div>
+    <div style={{ display: "flex", justifyContent: c.leitor ? "space-between" : "center", alignItems: "center", marginTop: story ? 18 : 10 }}>{leitor}{marca}</div>
   </Base>;
 });
 
