@@ -171,7 +171,7 @@ function Conteudo() {
     <div className="flex flex-1 flex-col pb-10 lg:bg-jornal lg:px-10 lg:pt-6">
       <div className="flex items-center justify-between px-5 pt-2 lg:px-0 lg:pt-0">
         <Voltar padrao="/numeros" className="-ml-2 flex min-h-11 w-fit items-center px-2 text-[13px] font-semibold text-bordo" />
-        <h1 className="font-revista text-[20px] text-bordo italic lg:text-[24px]">compartilhar.</h1>
+        <h1 className="font-revista text-[20px] text-bordo italic lg:text-[24px]">Compartilhar</h1>
       </div>
 
       <div className="mt-2 lg:grid lg:grid-cols-[minmax(0,3fr)_minmax(340px,2fr)] lg:items-start lg:gap-10">
@@ -202,9 +202,9 @@ function Conteudo() {
 
         {/* controles */}
         <div className="mt-6 space-y-6 px-5 lg:mt-0 lg:px-0">
-          <div role="radiogroup" aria-label="o que compartilhar" className="flex gap-5 border-b border-linha">
+          <div role="radiogroup" aria-label="o que compartilhar" className="flex justify-center gap-1 rounded-full bg-creme-quente p-1">
             {([["terminei", "Terminei"], ["lendo", "Lendo"], ["mes", "Meu mês"]] as const).map(([id, r]) => (
-              <button key={id} type="button" role="radio" aria-checked={tipo === id} onClick={() => (setTipo(id), setChamada(null))} className={`-mb-px min-h-11 border-b-2 text-[14px] ${tipo === id ? "border-bordo font-semibold text-bordo" : "border-transparent text-cinza"}`}>
+              <button key={id} type="button" role="radio" aria-checked={tipo === id} onClick={() => (setTipo(id), setChamada(null))} className={`min-h-10 flex-1 rounded-full px-2 text-[13px] ${tipo === id ? "bg-creme font-semibold text-bordo shadow-sm" : "text-cinza"}`}>
                 {r}
               </button>
             ))}
@@ -237,13 +237,18 @@ function Conteudo() {
 
           <div>
             <span className={rotulo}>Modelo</span>
-            <div className="grid grid-cols-2 gap-2">
-              {MODELOS.map((m) => (
-                <button key={m.id} type="button" aria-pressed={modelo === m.id} onClick={() => (setModelo(m.id), setPaletaId(m.paletas[0].id))} className={`rounded-[6px] border px-3 py-2.5 text-left ${modelo === m.id ? "border-bordo bg-rosa-fundo" : "border-linha hover:border-bege"}`}>
-                  <span className="block font-revista text-[16px] text-ameixa">{m.nome}</span>
-                  <span className="block text-[11px] text-cinza">{m.descricao}</span>
-                </button>
-              ))}
+            <div className="grid grid-cols-4 gap-2">
+              {MODELOS.map((m) => {
+                const p = m.id === modelo ? paleta : m.paletas[0];
+                return (
+                  <button key={m.id} type="button" aria-pressed={modelo === m.id} onClick={() => (setModelo(m.id), setPaletaId(m.paletas[0].id))} className={`min-w-0 rounded-lg border p-1.5 text-center ${modelo === m.id ? "border-bordo bg-rosa-fundo" : "border-linha hover:border-bege"}`}>
+                    <div aria-hidden="true" className="relative mx-auto h-[96px] w-[54px] max-w-full overflow-hidden rounded-sm" style={{ background: p.fundo }}>
+                      {!vazio ? <div className="pointer-events-none absolute left-0 top-0 h-full w-full" ><div style={{ transform: "scale(0.15)", transformOrigin: "top left", width: 360 }}><Peca modelo={m.id} c={conteudo} formato="story" paleta={p} /></div></div> : null}
+                    </div>
+                    <span className="mt-1.5 block truncate text-[10px] font-semibold text-ameixa sm:text-xs">{m.nome}</span>
+                  </button>
+                );
+              })}
             </div>
           </div>
 
