@@ -157,19 +157,23 @@ export function CalendarioDeLeitura({ livros, anoSelecionado, compacto = false }
         const { terminou, lendo } = doDia(d);
         const exibidos = [...terminou, ...lendo];
         return (
-          <div key={d} className={`relative flex min-w-0 flex-col items-center rounded-md border bg-creme-quente px-1 pb-1.5 pt-1 ${compacto ? "min-h-[72px]" : "min-h-[90px]"} ${ehHoje(d) ? "border-bordo" : "border-linha"} ${futuro(d) ? "opacity-40" : ""}`}>
-            <div className="flex w-full items-center justify-between gap-0.5 px-0.5">
-              <span className={`text-[10px] font-medium tabular-nums ${ehHoje(d) ? "text-bordo" : "text-cinza"}`}>{d}</span>
-              {terminou.length ? <span aria-label="Leitura concluída" className="text-[10px] font-semibold text-bordo">✓</span> : null}
-            </div>
-            <div className="flex w-full flex-1 items-center justify-center gap-0.5 py-1">
-              {exibidos.slice(0,2).map((l,i) => (
-                <Link key={`${l.id}-${i}`} href={`/livro/${l.id}`} title={`${i < terminou.length ? "Concluiu" : "Lendo"}: ${l.titulo}`} className={`min-w-0 ${exibidos.length > 1 ? "w-[48%] max-w-[40px]" : "w-[72%] max-w-[48px]"}`}>
-                  <CapaLivro titulo={l.titulo} capa={l.capa} cor={corDoLivro(l.id)} className="!aspect-[2/3] w-full !rounded-[2px] [&_img]:!object-contain [&>span:last-child]:hidden"/>
-                </Link>
-              ))}
-            </div>
-            {exibidos.length > 2 ? <span className="text-[9px] text-cinza">+{exibidos.length-2}</span> : null}
+          <div key={d} className={`relative aspect-[2/3] min-w-0 overflow-hidden rounded-md border bg-creme-quente ${ehHoje(d) ? "border-bordo ring-1 ring-bordo" : "border-linha"} ${futuro(d) ? "opacity-40" : ""}`}>
+            {exibidos.length === 1 ? (
+              <Link href={`/livro/${exibidos[0].id}`} title={exibidos[0].titulo} className="absolute inset-0">
+                <CapaLivro titulo={exibidos[0].titulo} capa={exibidos[0].capa} cor={corDoLivro(exibidos[0].id)} className="!h-full !w-full !rounded-none !shadow-none [&_img]:!object-contain"/>
+              </Link>
+            ) : exibidos.length > 1 ? (
+              <div className="absolute inset-0 flex items-center justify-center gap-0.5 px-0.5">
+                {exibidos.slice(0,2).map((l,i) => (
+                  <Link key={`${l.id}-${i}`} href={`/livro/${l.id}`} title={l.titulo} className="min-w-0 w-1/2">
+                    <CapaLivro titulo={l.titulo} capa={l.capa} cor={corDoLivro(l.id)} className="w-full !shadow-none [&_img]:!object-contain"/>
+                  </Link>
+                ))}
+              </div>
+            ) : null}
+            <span className={`pointer-events-none absolute left-0.5 top-0.5 rounded px-1 text-[10px] font-medium tabular-nums ${exibidos.length ? "bg-creme/90 text-ameixa" : "text-cinza"}`}>{d}</span>
+            {terminou.length ? <span aria-label="Leitura concluída" className="pointer-events-none absolute bottom-0.5 right-0.5 grid size-4 place-items-center rounded-full bg-bordo text-[9px] text-creme">✓</span> : null}
+            {exibidos.length > 2 ? <span className="pointer-events-none absolute bottom-0.5 left-0.5 rounded bg-creme/90 px-1 text-[9px] text-cinza">+{exibidos.length-2}</span> : null}
           </div>
         );
       })}
