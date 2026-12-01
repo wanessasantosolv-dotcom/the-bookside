@@ -79,8 +79,8 @@ export function ConteudoDescobrir({ integrado = false }: { integrado?: boolean }
             </div>
             <aside className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-6 lg:border-l lg:border-linha lg:pl-5">
               <div className="order-2 min-w-0 lg:order-none"><SelecaoDoMomento explorar={explorar} /></div>
-              <div className="order-3 min-w-0 lg:order-none"><SelecoesEditoriais explorar={explorar} /></div>
             </aside>
+            <div className="order-3 min-w-0 lg:order-none lg:col-span-2"><SelecoesEditoriais explorar={explorar} /></div>
           </div>
         ) : null}
       </div>
