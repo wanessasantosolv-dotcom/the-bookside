@@ -1,6 +1,5 @@
 "use client";
 
-import { EntrePalavras } from "@/components/inicio/Edicao";
 import { Voltar } from "@/components/Voltar";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -99,7 +98,6 @@ export default function DescobrirPage() {
                   </div>
                   <div className="min-w-0 space-y-6 px-6 lg:col-span-2 lg:px-0">
                     <SelecoesEditoriais explorar={explorar} />
-                    <EntrePalavras proposta />
                 <section aria-labelledby="sugestoes-descobrir">
                   <h2 id="sugestoes-descobrir" className="text-lg font-semibold text-ameixa">Por onde começar</h2>
                   <div className="mt-2 flex flex-wrap gap-2">
