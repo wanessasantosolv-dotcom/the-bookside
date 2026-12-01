@@ -49,7 +49,7 @@ function Prateleira({ prateleira, naEstante, explorar }: {
 
   const itens = (resposta ?? []).filter((livro) => !naEstante.has(chaveTitulo(livro.titulo))).slice(0, 5);
   return (
-    <section ref={secao} aria-labelledby={id}>
+    <section ref={secao} aria-labelledby={id} className="min-w-0">
       <div className="mb-2 flex items-center justify-between gap-3">
         <h3 id={id} className="font-revista text-lg text-ameixa">{prateleira.nome}</h3>
         <button type="button" onClick={() => explorar(prateleira.nome)} aria-label={`Ver mais em ${prateleira.nome}`} className="min-h-11 shrink-0 text-xs font-semibold text-bordo hover:underline">Ver mais</button>
@@ -87,7 +87,7 @@ export function PrateleirasPersonalizadas({ explorar }: { explorar: (consulta: s
           <h2 id="sugestoes-descobrir" className="text-lg font-semibold text-ameixa">Por onde começar</h2>
           <button type="button" onClick={() => explorar("Me surpreenda")} className="min-h-11 text-xs font-semibold text-bordo hover:underline">Me surpreenda</button>
         </div>
-        <div className="mt-2 grid min-w-0 gap-5">
+        <div className="mt-2 grid min-w-0 grid-cols-1 gap-5">
           {paraVoce.map((prateleira) => <Prateleira key={prateleira.id} prateleira={prateleira} naEstante={naEstante} explorar={explorar} />)}
         </div>
       </section>
