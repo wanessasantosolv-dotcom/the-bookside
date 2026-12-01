@@ -19,12 +19,35 @@ export function QuadroMeta({ ano, lidos, meta, href, rotulo, editorial, vitrine 
   const n = lidos.length;
   const faltam = meta ? Math.max(0, meta - n) : 0;
 
+  const total = Math.max(meta ?? 0, n);
+  const vagasVitrine = Math.min(24, meta ? Math.max(1, total) : Math.max(12, n));
+  const cheiasVitrine = !meta ? Math.min(n, vagasVitrine) : total ? Math.min(vagasVitrine, Math.floor(n / total * vagasVitrine)) : 0;
   const conteudo = vitrine ? (
     <>
-      <p className="flex items-center justify-between gap-2 text-[13px] font-semibold"><span>Meta de {ano}</span><span aria-hidden>↗</span></p>
-      <p className="mt-2 flex items-baseline gap-1 font-revista text-[38px] leading-none text-bordo tabular-nums">{n}{meta ? <span className="text-[20px] text-cinza">/ {meta}</span> : null}</p>
-      <p className="mt-1 text-xs text-cinza">{meta ? (faltam ? `Faltam ${faltam} ${faltam === 1 ? "livro" : "livros"}` : "Meta alcançada") : "Definir meta"}</p>
-      <LombadasDaMeta lidos={lidos} meta={meta} vitrine />
+      <p className="flex items-center justify-between gap-2 text-[14px] font-semibold"><span>Meta de leitura</span><span aria-hidden className="text-bordo">↗</span></p>
+      <div className="relative isolate mt-3 overflow-hidden rounded-md" style={{aspectRatio:"320 / 145"}}>
+        <svg viewBox="0 0 320 145" className="absolute inset-0 h-full w-full" aria-hidden="true">
+          {Array.from({ length: vagasVitrine }, (_, i) => {
+            const passo = 284 / vagasVitrine;
+            const largura = Math.max(2, passo - 2);
+            const livro = lidos[Math.floor(i * n / Math.max(1, cheiasVitrine))];
+            const altura = livro?.paginas ? 64 + Math.min(1, livro.paginas / 650) * 38 : 62 + (i * 13 % 39);
+            const x = 18 + i * passo;
+            const y = 108 - altura;
+            const cheia = i < cheiasVitrine;
+            const cor = LOMBADAS_VITRINE[Math.floor(i / 3) % LOMBADAS_VITRINE.length];
+            return <g key={i}>
+              <rect x={x} y={y} width={largura} height={altura} rx="1.5" fill={cheia ? cor : "#F6F0E5"} stroke={cheia ? "#38252C" : "#BCA99A"} strokeOpacity={cheia ? .25 : .8} strokeWidth=".7" strokeDasharray={cheia ? undefined : "2 2"} />
+              {cheia ? <><path d={`M${x+2} ${y+7}h${Math.max(0,largura-4)}`} stroke="#fff" strokeOpacity=".65" strokeWidth=".8"/><path d={`M${x+1.5} ${y+2}v${altura-4}`} stroke="#fff" strokeOpacity=".18"/></> : null}
+            </g>;
+          })}
+        </svg>
+        <div className="absolute inset-x-[2%] bottom-[7%] flex min-h-[44%] items-center justify-between gap-2 rounded-xl px-3 py-2 text-[#F6F0E5] sm:px-4" style={{background:"rgba(105,37,54,.89)",backdropFilter:"blur(3px)",border:"1px solid rgba(255,255,255,.18)"}}>
+          <span className="min-w-0 font-revista text-[clamp(22px,2.5vw,36px)] leading-none tabular-nums">{n}{meta ? <span className="text-[.75em]"> / {meta}</span> : null}</span>
+          <span className="shrink-0 text-right text-[11px] leading-tight sm:text-xs">{meta ? (faltam ? <>Faltam<br/><strong>{faltam} {faltam === 1 ? "livro" : "livros"}</strong></> : <strong>Meta alcançada</strong>) : "Definir meta"}</span>
+        </div>
+      </div>
+      <p className="mt-1 text-center text-xs text-cinza">Sua meta de {ano}{meta ? ` · ${Math.round(n / meta * 100)}% concluído` : ""}</p>
     </>
   ) : (
     <>
