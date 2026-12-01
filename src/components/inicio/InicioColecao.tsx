@@ -333,7 +333,7 @@ function DesafiosSelos({ novo = false, vitrine = false }: { novo?: boolean; vitr
             <small>{d ? `${progresso.toLocaleString("pt-BR")} de ${d.meta.toLocaleString("pt-BR")} ${unidade[d.tipo][d.meta === 1 ? 0 : 1]}` : "Explore os desafios de leitura"}</small>
           </span>
           <span aria-hidden className={estilos.desafioCartas}>
-            {d ? ativos.slice(0, 2).map((x, i) => <Selo key={x.id} tipo={x.tipo} numero={x.tipo === "livros" ? x.meta : undefined} cor={modelos.find((m) => m.id === x.modelo)?.cor} tamanho={64} girar={i ? 9 : -8} />) : modelos.slice(0, 2).map((m, i) => <Selo key={m.id} tipo={m.tipo} numero={m.tipo === "livros" ? m.meta : undefined} cor={m.cor} tamanho={64} girar={i ? 9 : -8} />)}
+            {d ? ativos.slice(0, 3).map((x, i) => <Selo key={x.id} tipo={x.tipo} numero={x.tipo === "livros" ? x.meta : undefined} cor={modelos.find((m) => m.id === x.modelo)?.cor} tamanho={86} girar={i ? 9 : -8} />) : modelos.slice(0, 3).map((m, i) => <Selo key={m.id} tipo={m.tipo} numero={m.tipo === "livros" ? m.meta : undefined} cor={m.cor} tamanho={64} girar={i ? 9 : -8} />)}
           </span>
         </span>
       </Link>
@@ -448,19 +448,19 @@ function Clubes({ novo = false }: { novo?: boolean }) {
 
 // ───────── amigos ─────────
 
-function Amigos() {
+function Amigos({ vitrine = false }: { vitrine?: boolean }) {
   const eu = useMeuId();
   const feed = useConsulta(async () => {
-    const atividades = (await feedDeAmigas()).slice(0, 5);
+    const atividades = (await feedDeAmigas()).slice(0, vitrine ? 15 : 5);
     const pessoas = await pessoasPorId(atividades.map((a) => a.autor));
     lembrarLivros(atividades.map((a) => a.livro));
     return { atividades, pessoas };
-  }, []);
+  }, [vitrine]);
   const lista = feed.dados?.atividades ?? [];
   return (
     <section aria-labelledby="t-amigos">
       <TituloSecao acao={{ href: "/atividade", rotulo: "Ver atividades" }}>
-        <span id="t-amigos">Amigos</span>
+        <span id="t-amigos">{vitrine ? "Atividades dos amigos" : "Amigos"}</span>
       </TituloSecao>
       <div className="rounded-md bg-creme-quente px-4 shadow-[0_0_0_1px_var(--color-linha)]">
         {feed.carregando && !feed.dados ? (
@@ -484,11 +484,20 @@ function Amigos() {
             </Link>
           </p>
         ) : (
-          <ul className="divide-y divide-linha">
+          <ul className={vitrine ? estilos.feedLista : "divide-y divide-linha"}>
             {lista.map((a, i) => {
               const pessoa = feed.dados!.pessoas.get(a.autor) ?? null;
               const encontro = a.livro.id.startsWith("encontro-");
               const href = a.tipo === "clube" && a.clube ? `/clubes/${a.clube.id}` : `/livro/${a.livro.id}`;
+              if (vitrine) return (
+                <li key={a.id} className={estilos.feedPublicacao}>
+                  <div className={estilos.feedAutor}>
+                    <Link href={pessoa?.usuario ? `/u/${pessoa.usuario}` : "/pessoas"} aria-label={`Perfil de ${nomeDe(pessoa)}`}><Avatar pessoa={pessoa} tamanho={36} /></Link>
+                    <div><p className="font-semibold text-ameixa">{a.autor === eu ? "Você" : nomeDe(pessoa)}</p><p className="text-xs text-cinza">{a.tipo === "clube" && a.clube ? a.clube.nome : verbo[a.tipo]} · {quandoFoi(a.criado_em)}</p></div>
+                  </div>
+                  {!encontro ? <Link href={href} className={estilos.feedLivro}><span className="w-[64px] flex-none sm:w-[82px]"><CapaAuto livro={a.livro} className="w-full [&>span:last-child]:hidden" /></span><span className="min-w-0 flex-1 font-display text-xl leading-tight">{a.livro.titulo}</span><span aria-hidden>↗</span></Link> : <Link href={href} className="text-sm text-bordo">Ver atividade ↗</Link>}
+                </li>
+              );
               return (
                 <li key={a.id} className={`items-center gap-3 py-2.5 ${i >= 3 ? "hidden lg:flex" : "flex"}`}>
                   <Link href={pessoa?.usuario ? `/u/${pessoa.usuario}` : "#"} aria-label={`Perfil de ${nomeDe(pessoa)}`} className="flex-none">
@@ -542,9 +551,9 @@ export function InicioColecao({ direcao = "atual" }: { direcao?: DirecaoInicio }
               <div className={estilos.vivoRotulo}><span>Minha leitura atual</span><Link href="/estantes">Ver estantes ↗</Link></div>
               <LeituraAtual novo />
             </div>
-            <section className={estilos.vivoRevista}><div className={estilos.vivoRotulo}><span>Revista mensal</span></div><JournalTemporario /></section>
+            <section className={estilos.vivoRevista}><JournalTemporario vitrine /></section>
             <div className={estilos.vivoAtalhosPessoais}>
-              <Link href="/caderno" className={estilos.vivoLinkLocal}><Icone d={ICONES.mais} /><span>Caderno de leitura</span><span aria-hidden>↗</span></Link>
+              <Link href="/caderno" className={estilos.cadernoVitrine}><span className={estilos.cadernoCapa} aria-hidden><span>✦</span><span>Caderno<br/>de leitura</span></span><span className={estilos.cadernoTexto}><strong>Meu caderno</strong><small>Registros e anotações</small><span>Abrir caderno ↗</span></span></Link>
               <Link href="/descobrir" className={estilos.vivoLinkLocal}><Icone d={ICONES.bussola} /><span>Descobrir livros</span><span aria-hidden>↗</span></Link>
             </div>
           </div>
@@ -556,7 +565,7 @@ export function InicioColecao({ direcao = "atual" }: { direcao?: DirecaoInicio }
           </div>
         </div>
         <div className={estilos.vivoPainel} data-painel="feed" hidden={grupo !== "comunidade"}>
-          <div className={estilos.vivoSocial}><ComConta><Amigos /></ComConta></div>
+          <div className={estilos.vivoSocial}><ComConta><Amigos vitrine /></ComConta></div>
           <div className={estilos.vivoClubes}><ComConta><Clubes novo /></ComConta></div>
         </div>
       </div>
