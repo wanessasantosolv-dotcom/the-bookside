@@ -389,3 +389,11 @@
 @media(hover:hover) { .atalhosDiarios > a:hover { transform:translateY(-2px); } .atalhosDiarios > a:hover .arteAtalho > svg { transform:translateY(-3px); } }
 @media(max-width:380px) { .atalhosDiarios > a { padding:7px 8px 9px; } .arteAtalho { height:54px; } }
 @media(prefers-reduced-motion:reduce) { .atalhosDiarios > a,.arteAtalho > svg { transition:none; } .atalhosDiarios > a:hover,.atalhosDiarios > a:hover .arteAtalho > svg { transform:none; } }
+
+/* Papel editorial neutro no Início, com superfícies claras para leitura. */
+.cascaVivo { --inicio-fundo:#f4f3ee; --inicio-papel:#fffefa; }
+.cascaVivo .topo > a { background:var(--inicio-papel); }
+.cascaVivo .vivoHero .cartaoLeitura,.cascaVivo .vivoHero .leituraVazia { border-color:var(--color-linha); }
+.cascaVivo .feedDiario { border-top:1px solid var(--color-linha); padding-top:16px; }
+.cascaVivo .feedDiario .feedLivro { background:transparent; }
+:global(html[data-modo="escuro"]) .cascaVivo { --inicio-fundo:#242622; --inicio-papel:#30342e; }
