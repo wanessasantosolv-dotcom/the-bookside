@@ -127,9 +127,10 @@ export async function salvarPerfil(id: string) {
   try {
     useNuvem.setState({ estado: "salvando" });
     const marcado = pendente()?.em;
+    // primeiro só a versão (poucos bytes); os dados inteiros só descem se outro aparelho mudou algo
     const { data: atual, error: erroLeitura } = await supabase
       .from("perfis")
-      .select("dados,atualizado_em")
+      .select("atualizado_em")
       .eq("id", id)
       .maybeSingle();
     if (!contaAtual(id)) return;
@@ -137,12 +138,11 @@ export async function salvarPerfil(id: string) {
       useNuvem.setState({ estado: "erro", erro: "não conseguimos conferir a versão na nuvem." });
       return;
     }
-    if (
-      atual?.dados &&
-      Object.keys(atual.dados).length &&
-      atual.atualizado_em !== ultimaVersao
-    )
-      juntarCom(atual.dados as Partial<Perfil>);
+    if (atual && atual.atualizado_em !== ultimaVersao) {
+      const { data: outro } = await supabase.from("perfis").select("dados").eq("id", id).maybeSingle();
+      if (!contaAtual(id)) return;
+      if (outro?.dados && Object.keys(outro.dados).length) juntarCom(outro.dados as Partial<Perfil>);
+    }
     const s = usePerfil.getState();
     const agora = new Date().toISOString();
     const perfil = {
@@ -185,15 +185,18 @@ export async function salvarPerfil(id: string) {
 export async function buscarDaNuvem() {
   const usuario = useNuvem.getState().usuario;
   if (!supabase || !carregado || !usuario || salvando) return;
-  const { data } = await supabase
+  // conferir é barato (só a versão); o perfil inteiro, com as imagens, só desce quando mudou
+  const { data: versao } = await supabase
     .from("perfis")
-    .select("dados,atualizado_em")
+    .select("atualizado_em")
     .eq("id", usuario.id)
     .maybeSingle();
   if (!contaAtual(usuario.id) || salvando) return;
   const local = pendente();
   if (local && (local.usuario === usuario.id || local.usuario === null)) return salvarPerfil(usuario.id);
-  if (!data?.dados || data.atualizado_em === ultimaVersao) return;
+  if (!versao || versao.atualizado_em === ultimaVersao) return;
+  const { data } = await supabase.from("perfis").select("dados,atualizado_em").eq("id", usuario.id).maybeSingle();
+  if (!contaAtual(usuario.id) || salvando || !data?.dados) return;
   aplicar(mesclarPerfis(data.dados as Partial<Perfil>, dadosDoStore(), new Set(), CAMPOS));
   ultimaVersao = data.atualizado_em;
 }
