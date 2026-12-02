@@ -1,5 +1,6 @@
 "use client";
 
+import { CartaoProximas } from "@/components/clube/Proximas";
 import { LeituraCompleta } from "@/components/clube/LeituraCompleta";
 import { previewDosClubes } from "@/lib/homologacao";
 import { VisaoExperimental, visuais, type Visual } from "@/components/clube/VisaoExperimental";
@@ -403,8 +404,10 @@ function VisaoAtual() {
           </h2>
           
         </div>
-        <FeedDoClube limite={6} />
-        
+        <FeedDoClube limite={3} />
+        <Link href={`/clubes/${clube.id}/conversa`} className={`${linkSecao} mt-2`}>
+          Ver toda a conversa
+        </Link>
       </section>
     ),
     encontro: proximo ? <ProximoEncontro encontro={proximo} clubeId={clube.id} /> : null,
@@ -412,7 +415,8 @@ function VisaoAtual() {
     liga: <ResumoLiga />,
     proximas: <SugerirRapido clubeId={clube.id} votacao={modoDe(clube) === "votacao"} fila={sugestoes} membros={membros} eu={eu} />,
   };
-  const principais: Modulo[] = ["progresso", "atividade", "favoritos"];
+  // favoritos agora ficam em Livros → Favoritos; o início mostra o que está acontecendo
+  const principais: Modulo[] = ["progresso", "atividade"];
   const ordemPrincipal = config.ordem.filter((m) => principais.includes(m) && visivel(m));
   const ordemLateral = config.ordem.filter((m) => !principais.includes(m) && visivel(m));
 
@@ -421,17 +425,19 @@ function VisaoAtual() {
       <div className="min-w-0 space-y-6">
         {leitura}
         {ordemPrincipal.includes("progresso") ? blocos.progresso : null}
+        {/* no celular, o próximo passo do clube (votar, vez, sorteio) logo abaixo da leitura */}
+        <div className="empty:hidden lg:hidden">
+          <CartaoProximas />
+        </div>
         {visivel("encontro") && proximo ? <div className="lg:hidden">{blocos.encontro}</div> : null}
         {ordemPrincipal.filter(m=>m!=="progresso").map(m=><div key={m}>{blocos[m]}</div>)}
       </div>
       <aside className="min-w-0 space-y-6 lg:border-l lg:border-linha lg:pl-7">
         {ordemLateral.includes("encontro")&&proximo?<div className="hidden lg:block">{blocos.encontro}</div>:null}
-        <nav aria-label="Atalhos do clube" className="divide-y divide-linha border-y border-linha">
-          <Link href={`/clubes/${clube.id}/agenda`} className="flex min-h-11 items-center justify-between text-sm text-ameixa">Agenda <span className="text-bordo">›</span></Link>
-          <Link href={`/clubes/${clube.id}/sugestoes`} className="flex min-h-11 items-center justify-between text-sm text-ameixa">Próximas leituras <span className="text-bordo">›</span></Link>
-          
-        </nav>
-        {ordemLateral.filter(m=>!["encontro","membros","liga","proximas"].includes(m)).map(m=><div key={m}>{blocos[m]}</div>)}
+        <div className="hidden empty:hidden lg:block">
+          <CartaoProximas />
+        </div>
+        {ordemLateral.filter(m=>!["encontro","membros","liga","proximas","favoritos"].includes(m)).map(m=><div key={m}>{blocos[m]}</div>)}
       </aside>
     </div>
   );

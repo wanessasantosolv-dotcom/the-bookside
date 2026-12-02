@@ -1,5 +1,6 @@
 "use client";
 
+import { Roleta } from "@/components/clube/Proximas";
 import { usePainelClube } from "@/components/clube/PaineisDoClube";
 import { CapaAuto } from "@/components/CapaAuto";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -267,14 +268,20 @@ function Escolher() {
                   );
                 })}
               </ul>
-              <button
-                type="button"
-                onClick={sortear}
-                className="mt-3 min-h-9 text-xs font-semibold text-bordo underline underline-offset-4"
-              >
-                Sortear entre os sugeridos
-                {votacao ? " (com peso pelos votos)" : ""}
-              </button>
+              {modo === "sorteio" ? (
+                <div className="mt-4">
+                  <Roleta livros={sugestoes} aoSortear={(l) => setEscolha({ tipo: "sugestao", l })} />
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={sortear}
+                  className="mt-3 min-h-9 text-xs font-semibold text-bordo underline underline-offset-4"
+                >
+                  Sortear entre os sugeridos
+                  {votacao ? " (com peso pelos votos)" : ""}
+                </button>
+              )}
             </div>
           ) : (
             <p className="font-accent text-sm italic text-cinza">

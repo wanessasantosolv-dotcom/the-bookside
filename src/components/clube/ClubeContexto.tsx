@@ -51,12 +51,12 @@ export function useClube() {
 /** largura do clube no computador: centralizada como o perfil (a capa continua de ponta a ponta) */
 const largura = "lg:mx-auto lg:w-full lg:max-w-[1320px] lg:px-12";
 
-// quatro áreas: a leitura atual e a agenda vivem na visão geral
+// quatro áreas: o que está acontecendo, os livros, a conversa e as pessoas
 const abas = [
-  { id: "", r: "Clube" },
-  { id: "biblioteca", r: "Estante" },
-  { id: "jornada", r: "Jornada" },
-  { id: "membros", r: "Membros" },
+  { id: "", r: "Agora" },
+  { id: "livros", r: "Livros" },
+  { id: "conversa", r: "Conversa" },
+  { id: "membros", r: "Pessoas" },
 ];
 const POSICOES = "bookside-clube-rolagem";
 
@@ -103,20 +103,12 @@ function Menu({ c, papel }: { c: Clube; papel: Papel | null }) {
       </button>
       {aberto ? (
         <div className="absolute top-12 right-0 z-30 w-56 overflow-hidden rounded-xl border border-linha bg-creme-quente py-1 shadow-[0_14px_30px_-16px_rgba(43,20,32,.45)]">
-          {papel === "moderadora" ? (
-            <>
-              <Link href={`/clubes/${c.id}/editar`} className={item}>
-                Configurações do clube
-              </Link>
-              <Link href={`/clubes/${c.id}/studio`} className={item}>
-                Personalizar identidade
-              </Link>
-            </>
-          ) : null}
+          <Link href={`/clubes/${c.id}/configurar`} className={item}>
+            Configurar clube
+          </Link>
           <Link href={`/clubes/${c.id}/convidar`} className={item}>
             Convidar membros
           </Link>
-          {papel === "moderadora" ? <Link href={`/clubes/${c.id}/importar`} className={item}>Importar histórico</Link> : null}
           <button type="button" onClick={sair} className={`${item} text-bordo`}>
             Sair do clube
           </button>
@@ -142,12 +134,13 @@ function Abas({ base }: { base: string }) {
     <nav aria-label="áreas do clube" className="grid grid-cols-4">
       {abas.map((a) => {
         const href = a.id ? `${base}/${a.id}` : base;
+        const em = (...ps: string[]) => ps.some((p) => pathname === `${base}/${p}` || pathname.startsWith(`${base}/${p}/`));
         const on =
           pathname === href ||
-          (a.id === "" && ["feed","leitura","agenda","sugestoes","escolher","sugerir"].some(p=>pathname===`${base}/${p}`)) ||
-          (a.id === "biblioteca" && (pathname.startsWith(`${base}/livro/`)||pathname.startsWith(`${base}/ficha/`)||pathname.startsWith(`${base}/concluido/`)||pathname===`${base}/favoritos`)) ||
-          (a.id === "jornada" && pathname===`${base}/retrospectiva`) ||
-          (a.id === "membros" && (pathname.startsWith(`${base}/membros/`)||pathname.startsWith(`${base}/membro/`)||pathname===`${base}/convidar`));
+          (a.id === "" && em("leitura", "agenda")) ||
+          (a.id === "livros" && em("biblioteca", "livro", "ficha", "concluido", "jornada", "retrospectiva", "sugestoes", "escolher", "sugerir", "favoritos", "adicionar-lido", "importar")) ||
+          (a.id === "conversa" && em("feed")) ||
+          (a.id === "membros" && em("membros", "membro", "convidar"));
         return (
           <Link
             key={a.id}
@@ -363,7 +356,7 @@ export function ClubeProvedor({
   // membro também mantêm a barra do clube — sem isso, a navegação some
   // assim que a pessoa entra mais fundo e ela precisa ficar voltando
   const comAbas =
-    [base, `${base}/feed`, `${base}/biblioteca`, `${base}/jornada`, `${base}/leitura`, `${base}/agenda`, `${base}/sugestoes`, `${base}/membros`].includes(
+    [base, `${base}/feed`, `${base}/livros`, `${base}/conversa`, `${base}/configurar`, `${base}/biblioteca`, `${base}/jornada`, `${base}/leitura`, `${base}/agenda`, `${base}/sugestoes`, `${base}/membros`].includes(
       pathname,
     ) ||
     pathname.startsWith(`${base}/livro/`) ||
