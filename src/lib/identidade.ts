@@ -63,9 +63,12 @@ export type TemaClube = {
 
 function paletaDoPerfil(t: TemaApp, escuro: boolean): Paleta {
   const v = escuro ? t.escuro : t.claro;
-  return { fundo: v.fundo, fundo2: misturar(v.fundo, v.texto, .92), superficie: v.superficie,
+  // Esta função também roda na inicialização do catálogo, antes dos helpers de cor.
+  const mistura = (a: string, b: string, peso: number) => "#" + [1, 3, 5].map(i =>
+    Math.round(parseInt(a.slice(i, i + 2), 16) * peso + parseInt(b.slice(i, i + 2), 16) * (1 - peso)).toString(16).padStart(2, "0")).join("").toUpperCase();
+  return { fundo: v.fundo, fundo2: mistura(v.fundo, v.texto, .92), superficie: v.superficie,
     primaria: v.primaria, complementar: v.secundaria, destaque: v.acento,
-    texto: v.texto, textoSuave: misturar(v.texto, v.fundo, .78), borda: v.borda,
+    texto: v.texto, textoSuave: mistura(v.texto, v.fundo, .78), borda: v.borda,
     estante: v.estante === "clara" ? "#8F7457" : v.estante };
 }
 
