@@ -49,10 +49,13 @@ export type LivroSalvo = {
   adicionadoEm?: string;
   paginas?: number;
   paginaAtual?: number;
-  unidadeProgresso?: "pagina" | "capitulo" | "percentual";
+  unidadeProgresso?: "pagina" | "capitulo" | "tempo" | "percentual";
   capituloAtual?: number;
   totalCapitulos?: number;
-  percentualAtual?: number;
+  /** Registros de audiolivro em minutos absolutos, não em páginas. */
+  minutosOuvidos?: number;
+  duracaoAudio?: number;
+  percentualAtual?: number; // compatibilidade com registros anteriores
   /** Dias locais com avanço de páginas registrado no app (AAAA-MM-DD). */
   diasLeitura?: string[];
   iniciadoEm?: string;
@@ -366,11 +369,12 @@ export const usePerfil = create<Perfil & Acoes>()(
             id,
             atualizadoEm: new Date().toISOString(),
           };
-          if (((typeof dados.paginaAtual === "number" && Number.isFinite(dados.paginaAtual) && dados.paginaAtual > (antigo?.paginaAtual ?? 0)) || (typeof dados.capituloAtual==="number" && dados.capituloAtual>(antigo?.capituloAtual??0)) || (typeof dados.percentualAtual==="number" && dados.percentualAtual>(antigo?.percentualAtual??0))) && (novo.status === "lendo" || novo.status === "lido")) {
+          if (((typeof dados.paginaAtual === "number" && Number.isFinite(dados.paginaAtual) && dados.paginaAtual > (antigo?.paginaAtual ?? 0)) || (typeof dados.capituloAtual==="number" && dados.capituloAtual>(antigo?.capituloAtual??0)) || (typeof dados.minutosOuvidos==="number" && dados.minutosOuvidos>(antigo?.minutosOuvidos??0)) || (typeof dados.percentualAtual==="number" && dados.percentualAtual>(antigo?.percentualAtual??0))) && (novo.status === "lendo" || novo.status === "lido")) {
             const d = new Date();
             const dia = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
             novo.diasLeitura = [...new Set([...(antigo?.diasLeitura ?? []), ...(novo.diasLeitura ?? []), dia])].sort();
           }
+          if(dados.paginaAtual!==undefined && dados.unidadeProgresso===undefined && novo.status==="lendo" && dados.paginaAtual!==(antigo?.paginaAtual??0)) novo.unidadeProgresso="pagina";
           avisarTermino(antigo, novo, get);
           return {
             livros: antigo

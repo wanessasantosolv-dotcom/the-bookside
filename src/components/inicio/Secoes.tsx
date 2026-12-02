@@ -166,7 +166,7 @@ function RegistrarAqui({ l, proposta }: { l: LivroSalvo; proposta?: boolean }) {
         </button>
       </div>
       {concluindo ? <PerguntaTermino titulo={l.titulo} autor={l.autor} capa={l.capa} anterior={l}
-        onCancelar={() => setConcluindo(false)} onConfirmar={salvar} /> : null}
+        formatoInicial={registro.unidade==="tempo"?"audio":l.formato} onCancelar={() => setConcluindo(false)} onConfirmar={salvar} /> : null}
     </div>
   );
 }

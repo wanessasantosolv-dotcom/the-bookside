@@ -809,3 +809,12 @@
  .cascaVivo .citacaoInicio > figure > div { grid-column:2; grid-row:1 / 4; }
  .cascaVivo .citacaoInicio > figure > span[role="status"]:not([class*="sr-only"]) { grid-column:1/-1; grid-row:4; }
 }
+
+/* Registro de leitura: superfície própria, sem herdar as cores do card verde da Home. */
+.painel { --inicio-acao: var(--color-bordo); --inicio-sobre-acao: var(--color-creme); background: var(--color-creme-quente); color: var(--color-ameixa); font-family: var(--font-manrope), sans-serif; max-height: 92dvh; }
+.painel header h2 { color: var(--color-ameixa); font: 500 25px/1.2 var(--font-fraunces), Georgia, serif; }
+.painel header > button { color: var(--color-ameixa); border-radius: 50%; background: var(--color-creme); }
+.painel footer { margin-top: 12px; border-top: 1px solid var(--color-linha); padding-top: 14px; }
+.painel footer button:first-child { color: var(--color-cinza); }
+.painel footer button:last-child { background: var(--color-bordo); color: var(--color-creme); border-radius: 999px; min-height: 46px; padding-inline: 20px; }
+@media(min-width:760px) { .painel { inset: 0; margin: auto; width: min(480px, calc(100vw - 48px)); height: auto; max-height: 90dvh; border-radius: 20px; padding: 24px; } }

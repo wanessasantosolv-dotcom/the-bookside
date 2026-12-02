@@ -123,7 +123,7 @@ function Progresso({ l, contextual }: { l: LivroSalvo; contextual: boolean }) {
   };
   const fichaTermino = concluir ? (
     <PerguntaTermino titulo={l.titulo} autor={l.autor} capa={l.capa} anterior={l}
-      onCancelar={fechar} onConfirmar={salvar} />
+      formatoInicial={registro.unidade==="tempo"?"audio":l.formato} onCancelar={fechar} onConfirmar={salvar} />
   ) : null;
   if (contextual) return (
     <div className={estilos.acoes}>
@@ -140,7 +140,7 @@ function Progresso({ l, contextual }: { l: LivroSalvo; contextual: boolean }) {
       {fichaTermino}
       {aberto ? (
         <PainelContextual titulo="Registrar progresso" aoFechar={fechar}>
-          <p className={estilos.livroPainel}>{l.titulo}</p>
+          <div className="mb-3 mt-3 flex items-center gap-3 rounded-xl border border-linha bg-creme p-3"><CapaLivro titulo={l.titulo} capa={l.capa} cor={corDoLivro(l.id)} className="w-12 shrink-0 [&>span:last-child]:hidden"/><div className="min-w-0"><p className="font-revista text-lg leading-tight text-ameixa">{l.titulo}</p><p className="mt-1 text-xs text-cinza">{l.autor}</p></div></div>
           <CamposProgresso livro={l} registro={registro} onChange={setRegistro}/>
           <footer>
             <button type="button" onClick={fechar}>Cancelar</button>
@@ -158,7 +158,7 @@ function Progresso({ l, contextual }: { l: LivroSalvo; contextual: boolean }) {
           <span className="sm:hidden">Progresso</span>
           <span className="hidden sm:inline">Registrar progresso</span>
         </button>
-        <button type="button" onClick={() => setConcluir(true)} className="inline-flex h-10 items-center rounded-md border border-bege px-4 text-[13px] font-semibold text-ameixa hover:border-bordo">
+        <button type="button" onClick={() => {setRegistro(registroDoLivro(l));setConcluir(true)}} className="inline-flex h-10 items-center rounded-md border border-bege px-4 text-[13px] font-semibold text-ameixa hover:border-bordo">
           Concluir livro
         </button>
         {fichaTermino}

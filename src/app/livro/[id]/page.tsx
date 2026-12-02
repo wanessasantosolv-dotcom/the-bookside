@@ -433,6 +433,10 @@ export default function LivroPage() {
       lidoSoMes: undefined,
       nota: undefined,
       paginaAtual: 0,
+      capituloAtual: 0,
+      minutosOuvidos: 0,
+      percentualAtual: undefined,
+      unidadeProgresso: livro!.unidadeProgresso==="percentual"?undefined:livro!.unidadeProgresso,
       paginas: livro!.paginas,
     });
   }
