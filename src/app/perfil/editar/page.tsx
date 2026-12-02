@@ -17,6 +17,7 @@ import { TemaSimbolo } from "@/components/TemaSimbolo";
 import { MiniaturaTema, PreviaTema } from "@/components/perfil/PreviaTema";
 import { TEMAS_APP, corDaEstanteApp, ehTemaLegado, temaApp, type Decoracao, type EstiloEstante } from "@/lib/temas";
 import { usePerfil, type Perfil } from "@/lib/perfil-store";
+import { estiloDoPerfil } from "@/lib/tema";
 
 const LIMITE_FRASE = 120;
 const rotulo = "mb-1.5 block text-[11px] leading-[14px] font-semibold tracking-[.12em] text-bordo uppercase";
@@ -165,6 +166,7 @@ function Formulario({ inicial }: { inicial: Rascunho }) {
                 mudar={mudar}
                 usuarioAntigo={usuarioAntigo}
                 onSituacao={setSituacaoUsuario}
+                escuro={escuroDoApp}
                 imagemOcupada={imagemOcupada}
                 erroImagem={erroImagem}
                 abrirFoto={() => {setErroImagem(null);fotoRef.current?.click()}}
@@ -285,6 +287,7 @@ function MeuPerfil({
   ajustarCapa,
   imagemOcupada,
   erroImagem,
+  escuro,
 }: {
   r: Rascunho;
   mudar: (d: Partial<Rascunho>) => void;
@@ -296,6 +299,7 @@ function MeuPerfil({
   ajustarCapa: () => void;
   imagemOcupada: "foto"|"capa"|null;
   erroImagem: string|null;
+  escuro: boolean;
 }) {
   const meta = typeof r.meta === "number" ? r.meta : null;
   const [textoMeta, setTextoMeta] = useState(() => (meta !== null && !metas.some((m) => m.valor === meta) ? String(meta) : ""));
@@ -309,7 +313,7 @@ function MeuPerfil({
           <span className="text-xs text-cinza">Prévia do perfil</span>
         </div>
         <div className="mt-3 overflow-hidden rounded-xl border border-linha bg-creme">
-          <div className={`relative aspect-[2/1] max-h-[180px] w-full bg-cover bg-center ${r.capaImagem?"":`pat-${r.capa??"tema"}`}`} style={r.capaImagem?{backgroundImage:`url("${r.capaImagem}")`,backgroundPosition:`center ${r.capaPosY??50}%`}:undefined}>
+          <div className={`relative aspect-[2/1] max-h-[180px] w-full bg-cover bg-center ${r.capaImagem?"":`pat-${r.capa??"tema"}`}`} style={{...estiloDoPerfil(r.tema,escuro),...(r.capaImagem?{backgroundImage:`url("${r.capaImagem}")`,backgroundPosition:`center ${r.capaPosY??50}%`}:{})}}>
             <button type="button" onClick={abrirCapa} disabled={!!imagemOcupada} className="absolute top-3 right-3 inline-flex min-h-11 items-center gap-2 rounded-full bg-creme px-3.5 text-[13px] font-semibold text-ameixa shadow-sm disabled:opacity-60"><IconeImagem tipo="capa"/>{imagemOcupada==="capa"?"Abrindo…":r.capaImagem?"Trocar capa":"Adicionar capa"}</button>
           </div>
           <div className="relative flex min-w-0 items-end gap-3 px-3 pb-4 sm:px-5">
@@ -341,7 +345,12 @@ function MeuPerfil({
             </div>
           </div>
         </div>
-        {!r.capaImagem?<p className="mt-1 text-xs leading-relaxed text-cinza">A capa padrão acompanha o tema do perfil. Você pode adicionar uma imagem da galeria a qualquer momento.</p>:null}
+        <details className="mt-2 rounded-lg border border-linha px-3 py-2">
+          <summary className="cursor-pointer py-2 text-[13px] font-semibold text-bordo">Escolher uma capa do aplicativo</summary>
+          <div className="grid grid-cols-3 gap-2 pb-2" style={estiloDoPerfil(r.tema,escuro)}>
+            {([["tema","Meu tema"],["solida","Lisa"],["linhas","Listras"],["bolinhas","Bolinhas"],["ondas","Ondas"],["estrelas","Estrelas"]] as const).map(([id,nome])=><button key={id} type="button" disabled={!!imagemOcupada} aria-pressed={!r.capaImagem&&r.capa===id} onClick={()=>mudar({capa:id,capaImagem:null,capaPosY:50})} className={`min-w-0 rounded-lg border bg-creme p-1.5 text-xs font-medium text-ameixa ${!r.capaImagem&&r.capa===id?"border-bordo ring-1 ring-bordo":"border-linha"}`}><span aria-hidden className={`mb-1 block h-10 rounded-md pat-${id}`}/>{nome}</button>)}
+          </div>
+        </details>
         {imagemOcupada?<p role="status" className="mt-2 text-xs text-cinza">Preparando imagem…</p>:null}
         {erroImagem?<p role="alert" className="mt-2 text-sm text-bordo">{erroImagem}</p>:null}
         <p className="mt-2 text-xs text-cinza">As mudanças ficam visíveis após salvar o perfil.</p>

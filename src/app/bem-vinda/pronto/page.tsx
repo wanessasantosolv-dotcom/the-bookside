@@ -229,7 +229,8 @@ export default function ProntoPage() {
             <BotaoLink href="/inicio">ir para o início</BotaoLink>
             {!livros.length ? <Link href="/buscar?estante=lendo" className="mt-3 block text-center text-sm font-semibold text-bordo underline">Adicionar meu primeiro livro</Link> : null}
             <p className="mt-3 text-center">
-              <Link href="/perfil" className="inline-block py-2 text-xs font-semibold text-cinza underline underline-offset-4">ver meu perfil</Link>
+              <Link href="/perfil/editar" className="inline-flex min-h-11 w-full items-center justify-center rounded-full border border-linha px-4 text-sm font-semibold text-bordo">Adicionar foto e capa</Link>
+              <span className="mt-2 block text-xs text-cinza">Opcional — personalize agora ou depois.</span>
             </p>
           </div>
         </div>
