@@ -40,3 +40,47 @@
  .chamada{font-size:13px}
 }
 @media(prefers-reduced-motion:reduce){.chamada{transform:none}}
+
+/* Diálogo de jogo: uma única paleta editorial, sem botões de cores aleatórias. */
+.controle{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:44px;min-height:44px;color:var(--color-bordo);font-size:12px;font-weight:600}
+.assinatura{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#8c3547}
+.assinatura>span{letter-spacing:.035em}
+.escolhas{margin:0 0 6px;font-size:11px;color:var(--color-cinza)}
+.escolhas summary{cursor:pointer;padding:4px 0}
+.opcoes{display:grid;gap:6px;margin-top:9px}
+.opcao{background:#f4e5d2;border:1px solid #ddc1aa;color:#542638;font-weight:500;min-height:44px;line-height:1.3;transition:background .15s,border-color .15s}
+.opcao:hover,.opcao:focus-visible{background:#e9c8be;border-color:#a5616a;filter:none}
+.opcao>span:last-child{color:#8c3547;flex:none}
+.conversaTopo{border:0;min-height:34px}
+.conversaConteudo{padding-top:0}
+.fechar{min-height:44px;min-width:44px;font-size:21px}
+@media(max-width:849px){
+ .pagina{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;max-width:none;width:100%;height:100dvh;margin:0;padding:0;overflow:hidden;background:#72263b;color:#fff4e5;isolation:isolate}
+ .topo{position:absolute;top:0;left:0;right:0;z-index:9;display:grid;grid-template-columns:44px 1fr 44px;align-items:center;margin:0;padding:calc(max(env(safe-area-inset-top),8px) + 4px) 12px 6px;background:linear-gradient(180deg,#3d152775,transparent);pointer-events:none}
+ .topo h1{font-family:var(--font-fraunces),Georgia,serif;font-size:18px;line-height:1.2;color:#fff5e7;text-shadow:0 1px 6px #3a142a;letter-spacing:.01em}
+ .controle{pointer-events:auto;border:1px solid #fff4e75c;border-radius:50%;background:#542338bd;color:#fff6e7;backdrop-filter:blur(6px)}
+ .rotuloControle{display:none}
+ .layout{flex:1;min-height:0;width:100%;max-width:none;margin:0;border-radius:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#702a40;overflow:hidden}
+ .layout::before{content:"";position:absolute;inset:-20px;z-index:-1;background:linear-gradient(180deg,#6f283b35,#4b1d31a0),var(--cena-fundo) center / cover no-repeat;filter:blur(18px)}
+ .cenario{flex:none;width:min(100%,calc(100dvh * .75));max-width:none;aspect-ratio:3/4;margin:0;align-self:center;overflow:visible;border-radius:0;box-shadow:0 0 44px #552c3c22}
+ .arte,.primeiroPlano,.provisorio{object-fit:fill}
+ .layout[data-conversa="aberta"]{justify-content:flex-start;padding-top:calc(max(env(safe-area-inset-top),8px) + 49px)}
+ .layout[data-conversa="aberta"] .cenario{width:min(100%,calc(max(230px,100dvh - 300px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * .75));margin:0 auto;flex:none}
+ .chamada{background:#fff2d9;color:#72263b;border-color:#b77b65;border-radius:12px 12px 12px 3px;font-size:12px;box-shadow:0 2px 8px #3b132c35}
+ .conversa{position:relative;inset:auto;flex:1;width:100%;max-width:none;max-height:none;min-height:0;margin-top:auto;padding:0 12px max(10px,env(safe-area-inset-bottom));border:0;border-radius:20px 20px 0 0;background:linear-gradient(180deg,#fff4df,#f6e8d5);box-shadow:0 -6px 30px #42142838;z-index:7;overflow:hidden}
+ .conversaTopo{padding:0 2px;min-height:40px}
+ .conversaTopo button{min-height:44px}
+ .conversaConteudo{padding:0 2px 5px}
+ .fala{font-size:clamp(18px,4.7vw,22px);line-height:1.22;margin:0 0 8px;font-weight:500}
+ .opcoes{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:6px}
+ .opcao{font-size:12px;min-height:48px;padding:7px 9px;border-radius:8px;gap:5px}
+ .opcao>span:first-child{min-width:0;overflow-wrap:break-word}
+ .conversa[data-tipo="livro"] .conversaConteudo{padding-bottom:10px}
+ .busca{bottom:2%;font-size:11px}
+}
+@media(max-width:849px) and (max-height:620px){
+ .layout[data-conversa="aberta"] .cenario{width:min(100%,calc(max(150px,100dvh - 275px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * .75))}
+ .conversaTopo{min-height:32px}
+ .fala{font-size:17px}
+}
+@media(prefers-reduced-motion:reduce){.opcao{transition:none}}
