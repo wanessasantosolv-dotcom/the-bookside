@@ -108,15 +108,16 @@ function CartaoFicha({
   clubeId: string;
   nomeClube: string;
 }) {
-  const [revelar, setRevelar] = useState(!f.spoiler || f.autor === eu);
+  const [revelar, setRevelar] = useState(false);
+  const visivel=!f.spoiler||f.autor===eu||revelar;
   const temCriterios=criterios.some(c=>!!f.notas[c]);
   return <li className="min-w-0 rounded-xl border border-linha bg-creme-quente p-4">
     <div className="flex items-center justify-between gap-3">
       <Link href={pessoa?.usuario?`/u/${pessoa.usuario}`:"#"} className="flex min-w-0 items-center gap-2.5"><Avatar pessoa={pessoa} tamanho={36}/><div className="min-w-0"><p className="truncate text-sm font-semibold text-ameixa">{f.autor===eu?"Você":nomeDe(pessoa)}</p><p className="text-[11px] text-cinza">{f.autor.startsWith("antiga:")?"Ficha histórica · ":""}{new Date(f.criado_em).toLocaleDateString("pt-BR")}</p></div></Link>
       {f.nota?<span className="shrink-0 font-revista text-xl text-bordo">{virgula(Number(f.nota))} <span className="text-sm">★</span></span>:<span className="text-xs text-cinza">Sem nota</span>}
     </div>
-    {temCriterios?<div className="mt-3 grid grid-cols-2 gap-2 border-t border-linha pt-3">{criterios.filter(c=>!!f.notas[c]).map(c=><div key={c}><p className="text-xs capitalize text-cinza">{c}</p><p className="text-sm text-bordo">{estrelas(f.notas[c])}</p></div>)}</div>:null}
-    {revelar?<div className="mt-3 space-y-3">{f.personagem?<p className="text-sm text-ameixa"><span className="text-xs text-cinza">Personagem favorita: </span>{f.personagem}</p>:null}{f.citacao?<blockquote className="border-l-2 border-bordo pl-3 font-revista text-[15px] leading-relaxed text-ameixa">“{f.citacao}”</blockquote>:null}{f.texto?<p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-ameixa">{f.texto}</p>:null}{f.spoiler&&f.autor!==eu?<button type="button" onClick={()=>setRevelar(false)} className="text-xs font-semibold text-bordo">Ocultar spoiler</button>:null}</div>:<button type="button" onClick={()=>setRevelar(true)} className="mt-4 min-h-11 w-full rounded-lg border border-dashed border-linha text-xs font-semibold text-bordo">Contém spoiler · Revelar ficha</button>}
+    {temCriterios?<details className="mt-3 border-t border-linha pt-2"><summary className="cursor-pointer text-xs font-semibold text-bordo">Notas por aspecto</summary><div className="mt-2 grid grid-cols-2 gap-2">{criterios.filter(c=>!!f.notas[c]).map(c=><div key={c}><p className="text-xs capitalize text-cinza">{c}</p><p className="text-sm text-bordo">{estrelas(f.notas[c])}</p></div>)}</div></details>:null}
+    {visivel?<div className="mt-3 space-y-3">{f.personagem?<p className="text-sm text-ameixa"><span className="text-xs text-cinza">Personagem favorita: </span>{f.personagem}</p>:null}{f.citacao?<blockquote className="border-l-2 border-bordo pl-3 font-revista text-[15px] leading-relaxed text-ameixa">“{f.citacao}”</blockquote>:null}{f.texto?<p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-ameixa">{f.texto}</p>:null}{f.spoiler&&f.autor!==eu?<button type="button" onClick={()=>setRevelar(false)} className="text-xs font-semibold text-bordo">Ocultar spoiler</button>:null}</div>:<button type="button" onClick={()=>setRevelar(true)} className="mt-4 min-h-11 w-full rounded-lg border border-dashed border-linha text-xs font-semibold text-bordo">Contém spoiler · Revelar ficha</button>}
   </li>;
 
 }
@@ -125,14 +126,15 @@ export default function FichasDoLivroPage() {
   const { livro } = useParams<{ livro: string }>();
   const { clube, membros, papel } = useClube();
   const [trocandoCapa, setTrocandoCapa] = useState(false);
+  const [ordem,setOrdem]=useState<"recentes"|"nota">("recentes");
   const eu = useMeuId();
   const consulta = useConsulta(async () => {
     const [l, fichas] = await Promise.all([
       livroDoClube(livro),
       fichasDe(livro),
     ]);
-    return l ? { l, fichas } : null;
-  }, [livro]);
+    return l&&l.clube_id===clube.id ? { l, fichas } : null;
+  }, [livro,clube.id]);
 
   if (consulta.carregando && !consulta.dados)
     return (
@@ -161,6 +163,9 @@ export default function FichasDoLivroPage() {
   const m = media(fichas.map((f) => f.nota));
   const minha = fichas.find((f) => f.autor === eu);
   const pessoa = (id: string) => pessoaDaFicha(id, membros);
+  const notas=fichas.filter(f=>typeof f.nota==="number"&&f.nota>0);
+  const distribuicao=[5,4,3,2,1].map(n=>({n,total:notas.filter(f=>Math.ceil(f.nota!)===n).length}));
+  const ordenadas=[...fichas].sort((a,b)=>(a.autor===eu?-1:b.autor===eu?1:0)||(ordem==="nota"?(b.nota??0)-(a.nota??0):0)||b.criado_em.localeCompare(a.criado_em));
 
   return (
     <div className="flex min-h-[70dvh] flex-col">
@@ -181,7 +186,7 @@ export default function FichasDoLivroPage() {
         />
       ) : null}
       <TopoForm
-        voltar={{ href: `/clubes/${clube.id}/biblioteca`, r: "livros" }}
+        voltar={{ href: `/clubes/${clube.id}/livros?ver=${l.estado==="lido"?"lidos":"proximas"}`, r: "Estante" }}
         rotulo={clube.nome}
         titulo=""
       />
@@ -217,8 +222,7 @@ export default function FichasDoLivroPage() {
                   {virgula(m)}
                 </b>
                 <span className="text-[9px] font-semibold tracking-[.14em] text-cinza uppercase">
-                  média de {fichas.length}{" "}
-                  {fichas.length === 1 ? "ficha" : "fichas"}
+                  {notas.length ? `Média de ${notas.length} ${notas.length===1?"nota":"notas"}`:"Ainda sem notas"}
                 </span>
               </p>
             </div>
@@ -234,9 +238,9 @@ export default function FichasDoLivroPage() {
           ) : null}
 
           <div className="mt-6 flex flex-wrap items-center justify-between gap-3"><h2 className="font-revista text-xl text-ameixa">Fichas de leitura</h2>{l.estado!=="sugerido"?<Link href={`/clubes/${clube.id}/ficha/${l.id}`} className="rounded-full bg-bordo px-4 py-2.5 text-xs font-semibold text-creme">{minha?"Editar minha ficha":"Preencher minha ficha"}</Link>:null}</div>
-          {fichas.length ? (
-            <ul className="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-2">
-              {fichas.map((f) => (
+          {fichas.length ? (<><div className="mt-3 flex flex-wrap items-center justify-between gap-2"><p className="text-xs text-cinza">{fichas.length} {fichas.length===1?"ficha publicada":"fichas publicadas"} · Spoilers ocultos</p><label className="flex items-center gap-2 text-xs text-cinza">Ordenar<select value={ordem} onChange={e=>setOrdem(e.target.value as "recentes"|"nota")} className="min-h-9 rounded-lg border border-linha bg-creme px-2 text-ameixa"><option value="recentes">Recentes</option><option value="nota">Maior nota</option></select></label></div>
+            <ul className="mt-3 grid grid-cols-1 gap-3">
+              {ordenadas.map((f) => (
                 <CartaoFicha
                   key={f.id}
                   f={f}
@@ -246,7 +250,7 @@ export default function FichasDoLivroPage() {
                   nomeClube={clube.nome}
                 />
               ))}
-            </ul>
+            </ul></>
           ) : (
             <Vazio
               className="mt-3"
@@ -256,9 +260,11 @@ export default function FichasDoLivroPage() {
           )}
         </div>
 
-        {criterios.some(c=>fichas.some(f=>!!f.notas[c])) ? (
-          <aside className="mt-6 lg:mt-0">
-            <div className="rounded-xl border border-linha p-4 lg:rounded-[4px] lg:border-fio lg:p-5">
+        {notas.length||criterios.some(c=>fichas.some(f=>!!f.notas[c])) ? (
+          <aside className="mt-6 space-y-4 lg:mt-4">
+            {notas.length?<section className="rounded-xl bg-creme-quente p-4"><h2 className="font-revista text-xl text-ameixa">Como o clube avaliou</h2><p className="mt-1 text-xs text-cinza">{notas.length} notas registradas · média {virgula(m)} ★</p><dl className="mt-4 space-y-2">{distribuicao.map(({n,total})=><div key={n} className="flex items-center gap-2"><dt className="w-16 shrink-0 text-xs text-cinza">{n===1?"0,5–1":`${n-0.5}–${n}`} ★</dt><dd className="flex-1 h-2 rounded-full bg-linha overflow-hidden"><span className="block h-full bg-bordo rounded-full" style={{width:total/notas.length*100+"%"}}/></dd><span className="w-5 text-right text-xs tabular-nums text-cinza">{total}</span></div>)}</dl></section>:null}
+            {criterios.some(c=>fichas.some(f=>!!f.notas[c]))?<details className="rounded-xl border border-linha p-4"><summary className="cursor-pointer text-sm font-semibold text-ameixa">Médias por aspecto</summary>
+            <div className="mt-3">
               <p className="text-[10px] font-semibold tracking-[.16em] text-cinza uppercase">
                 média por critério
               </p>
@@ -280,7 +286,7 @@ export default function FichasDoLivroPage() {
                   );
                 })}
               </dl>
-            </div>
+            </div></details>:null}
           </aside>
         ) : null}
       </div>

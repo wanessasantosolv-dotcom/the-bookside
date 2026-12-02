@@ -81,7 +81,7 @@ function Formulario({ l, minha }: { l: LivroDoClube; minha: Ficha | null }) {
       && (!l.encerrado_em || r.lidoEm.slice(0, 10) <= l.encerrado_em.slice(0, 10)))
     .map((r) => r.nota)])].filter((valor): valor is number => !!valor && valor !== ficha.nota);
   const [naEstante, setNaEstante] = useState(!minha);
-  const [dia, setDia] = useState(diaDaData(l.encerrado_em ?? undefined) ?? diaLocal());
+  const [dia, setDia] = useState(() => {const fim=diaDaData(l.encerrado_em ?? undefined);return fim&&fim<=diaLocal()?fim:diaLocal()});
   const [enviando, setEnviando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
   const nota = notaDaFicha(ficha);
@@ -89,6 +89,7 @@ function Formulario({ l, minha }: { l: LivroDoClube; minha: Ficha | null }) {
   async function publicar(e: FormEvent) {
     e.preventDefault();
     if(enviando)return;
+    if(!nota&&!ficha.texto.trim()&&!ficha.personagem.trim()&&!ficha.citacao.trim()){setErro("Adicione uma nota ou uma impressão sobre a leitura antes de publicar.");return}
     setEnviando(true);
     setErro(null);
     try {
@@ -147,7 +148,7 @@ function Formulario({ l, minha }: { l: LivroDoClube; minha: Ficha | null }) {
   }
 
   return (
-    <form onSubmit={publicar} className="mx-auto w-full max-w-5xl px-4 py-5 sm:px-7 lg:py-8">
+    <form onSubmit={publicar} className="mx-auto w-full max-w-[760px] px-4 py-5 sm:px-7 lg:py-8">
       {enviando ? <Animacao tipo="carimbo" titulo="salvando sua ficha" sub="ela aparece nas fichas de leitura do livro" tela /> : null}
       <button type="button" onClick={()=>router.push(`/clubes/${clube.id}/livro/${l.id}`)} className="mb-3 min-h-10 text-sm font-semibold text-bordo">‹ Fichas do livro</button>
       <header className="flex items-center gap-4 rounded-xl bg-creme-quente p-4 sm:gap-5 sm:p-5" style={{ backgroundColor: "var(--club-surface-accent)" }}>
@@ -158,10 +159,10 @@ function Formulario({ l, minha }: { l: LivroDoClube; minha: Ficha | null }) {
           <p className="mt-1 text-sm text-tinta-suave">{l.livro.autor}{l.livro.paginas ? ` · ${l.livro.paginas} páginas` : ""}</p>
         </div>
       </header>
-      <h2 className="mt-6 font-revista text-[24px] text-bordo">{minha ? "Editar minha ficha" : "Minha ficha de leitura"}</h2>
-      <div className="mt-4 grid items-start gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-8">
+      <h2 className="mt-6 font-revista text-[26px] text-bordo">{minha ? "Editar minha avaliação" : "O que você achou da leitura?"}</h2><p className="mt-1 text-sm text-cinza">Sua ficha fica disponível para os membros do clube. Escreva o quanto quiser.</p>
+      <div className="mt-4 space-y-4">
         <div className="min-w-0 space-y-4">
-          <section aria-labelledby="c-avaliacao" className="border-b border-linha pb-5">
+          <section aria-labelledby="c-avaliacao" className="rounded-xl bg-creme-quente p-4 sm:p-5">
             <h2 id="c-avaliacao" className={tituloM}>
               Avaliação geral
             </h2>
@@ -189,32 +190,12 @@ function Formulario({ l, minha }: { l: LivroDoClube; minha: Ficha | null }) {
             </div>
           </section>
 
-          {(modelo !== "essencial" || Object.values(ficha.notas).some(Boolean)) && <section aria-labelledby="c-aspectos" className="border-b border-linha pb-5">
-            <h2 id="c-aspectos" className={tituloM}>
-              Aspectos da obra
-            </h2>
-            <ul className="mt-3 border-t border-linha">
-              {CRITERIOS.map((c) => (
-                <li key={c.id} className="flex flex-wrap items-center justify-between gap-x-3 border-b border-linha py-1">
-                  <span className="text-[14px] text-ameixa">{c.nome}</span>
-                  <span className="flex items-center gap-2">
-                    <EstrelasEscolha tamanho={20} valor={ficha.notas[c.id] ?? 0} onMudar={(n) => mudar({ notas: { ...ficha.notas, [c.id]: n } })} rotulo={`nota para ${c.nome}`} />
-                    {ficha.notas[c.id] ? (
-                      <button type="button" aria-label={`limpar ${c.nome}`} onClick={() => mudar({ notas: { ...ficha.notas, [c.id]: undefined } })} className="grid size-9 place-items-center text-cinza hover:text-bordo">
-                        ×
-                      </button>
-                    ) : null}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </section>}
         </div>
         <div className="min-w-0 space-y-4">
 
-          <section aria-labelledby="c-impressoes" className="border-b border-linha pb-5">
+          <section aria-labelledby="c-impressoes" className="rounded-xl bg-creme-quente p-4 sm:p-5">
             <h2 id="c-impressoes" className={tituloM}>
-              Impressões pessoais
+              Sua resenha
             </h2>
             {!minha && pessoal?.resenha && indice === -1 && !ficha.texto && <button type="button" onClick={() => mudar({ texto: pessoal.resenha!.slice(0, 4000), spoiler: !!pessoal.resenhaSpoiler })} className="mt-2 min-h-10 text-sm font-semibold text-bordo underline">Usar minha resenha da estante</button>}
             <div className="mt-3 rounded-2xl border border-linha bg-creme-quente focus-within:border-bordo">
@@ -235,13 +216,31 @@ function Formulario({ l, minha }: { l: LivroDoClube; minha: Ficha | null }) {
                 <span className="tabular-nums text-cinza">{ficha.texto.length} / 4.000</span>
               </div>
             </div>
-            {(modelo === "caderno" || !!ficha.personagem) && <label className="mt-4 block max-w-[360px]">
+          </section>
+
+          {(modelo !== "essencial" || Object.values(ficha.notas).some(Boolean)) && <details className="rounded-xl border border-linha p-4">
+            <summary className="cursor-pointer text-sm font-semibold text-ameixa">Avaliar aspectos da obra <span className="font-normal text-cinza">· opcional</span></summary>
+            <ul className="mt-3 border-t border-linha">
+              {CRITERIOS.map((c) => (
+                <li key={c.id} className="flex flex-wrap items-center justify-between gap-x-3 border-b border-linha py-1">
+                  <span className="text-[14px] text-ameixa">{c.nome}</span>
+                  <span className="flex items-center gap-2">
+                    <EstrelasEscolha tamanho={20} valor={ficha.notas[c.id] ?? 0} onMudar={(n) => mudar({ notas: { ...ficha.notas, [c.id]: n } })} rotulo={`nota para ${c.nome}`} />
+                    {ficha.notas[c.id] ? (
+                      <button type="button" aria-label={`limpar ${c.nome}`} onClick={() => mudar({ notas: { ...ficha.notas, [c.id]: undefined } })} className="grid size-9 place-items-center text-cinza hover:text-bordo">
+                        ×
+                      </button>
+                    ) : null}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </details>}
+          {(modelo==="caderno"||!!ficha.personagem||!!ficha.citacao)?<details className="rounded-xl border border-linha p-4"><summary className="cursor-pointer text-sm font-semibold text-ameixa">Personagem e citação <span className="font-normal text-cinza">· opcional</span></summary>            {(modelo === "caderno" || !!ficha.personagem) && <label className="mt-4 block max-w-[360px]">
               <span className={rotuloM}>Personagem favorita</span>
               <input value={ficha.personagem} onChange={(e) => mudar({ personagem: e.target.value })} maxLength={80} className={campoM} />
             </label>}
-          </section>
-
-          {(modelo === "caderno" || !!ficha.citacao) && <section aria-labelledby="c-paginas" className="border-b border-linha pb-5">
+          {(modelo === "caderno" || !!ficha.citacao) && <section aria-labelledby="c-paginas" className="mt-4">
             <h2 id="c-paginas" className={tituloM}>
               Citação do livro
             </h2>
@@ -251,8 +250,10 @@ function Formulario({ l, minha }: { l: LivroDoClube; minha: Ficha | null }) {
             </div>
           </section>}
 
+</details>:null}
+
           {!minha ? (
-            <section aria-labelledby="c-estante" className="border-b border-linha pb-5">
+            <section aria-labelledby="c-estante" className="rounded-xl bg-papel p-4">
               <h2 id="c-estante" className={tituloM}>
                 Na sua estante
               </h2>
@@ -288,7 +289,7 @@ function Formulario({ l, minha }: { l: LivroDoClube; minha: Ficha | null }) {
             Cancelar
           </button>
           <button type="submit" disabled={enviando} className="min-h-11 rounded-full bg-bordo px-5 text-[14px] font-semibold text-creme hover:bg-bordo-suave disabled:opacity-50">
-            {enviando ? "salvando…" : minha ? "Salvar alterações" : "Publicar ficha"}
+            {enviando ? "Salvando…" : minha ? "Salvar alterações" : "Publicar avaliação"}
           </button>
         </div>
       </div>
@@ -298,14 +299,15 @@ function Formulario({ l, minha }: { l: LivroDoClube; minha: Ficha | null }) {
 
 export default function FichaPage() {
   const { livro } = useParams<{ livro: string }>();
+  const {clube}=useClube();
   const eu = useMeuId();
   const consulta = useConsulta(async () => {
     const [l, fichas] = await Promise.all([
       livroDoClube(livro),
       fichasDe(livro),
     ]);
-    return l ? { l, minha: fichas.find((f) => f.autor === eu) ?? null } : null;
-  }, [livro, eu]);
+    return l&&l.clube_id===clube.id&&l.estado!=="sugerido" ? { l, minha: fichas.find((f) => f.autor === eu) ?? null } : null;
+  }, [livro, eu,clube.id]);
   if (consulta.carregando && !consulta.dados)
     return (
       <Animacao

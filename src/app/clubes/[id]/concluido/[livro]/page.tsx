@@ -15,7 +15,7 @@ import {
   StoryClubeMural,
   type AvaliacaoClube,
 } from "@/components/story/StoriesClube";
-import { fichasDe, livroDoClube } from "@/lib/clubes";
+import { fichasDe, livroDoClube, fichasComAntigas, pessoaDaFicha, organiza } from "@/lib/clubes";
 import { nomeDe, useConsulta } from "@/lib/social";
 
 type Modelo = "ficha" | "carimbo" | "mural";
@@ -31,7 +31,7 @@ const MODELOS: { id: Modelo; r: string }[] = [
  * verdade (fichas, notas e quem leu).
  */
 export default function ConcluidoPage() {
-  const { clube, membros } = useClube();
+  const { clube, membros, papel } = useClube();
   const params = useParams<{ livro: string }>();
   const [modelo, setModelo] = useState<Modelo>("ficha");
   const quadro = useRef<HTMLDivElement>(null);
@@ -57,20 +57,20 @@ export default function ConcluidoPage() {
   if (consulta.erro)
     return <ErroOuFalta erro={consulta.erro} onTentar={consulta.recarregar} />;
   const { l, fichas } = consulta.dados!;
-  if (!l)
+  if (!l || l.clube_id!==clube.id || l.estado!=="lido")
     return (
       <div className="px-6 pt-6 lg:max-w-[640px] lg:px-0">
         <Vazio titulo="leitura não encontrada" texto="ela pode ter sido removida." />
       </div>
     );
 
-  const avaliacoes: AvaliacaoClube[] = fichas.map((f) => {
-    const m = membros.find((mm) => mm.usuario_id === f.autor);
+  const avaliacoes: AvaliacaoClube[] = fichasComAntigas(l,fichas,membros).map((f) => {
+    const p = pessoaDaFicha(f.autor,membros);
     return {
-      nome: m ? nomeDe(m.pessoa) : "alguém do clube",
-      foto: m?.pessoa.foto,
+      nome: p ? nomeDe(p) : "Membro do clube",
+      foto: p?.foto,
       nota: f.nota,
-      citacao: f.citacao,
+      citacao: f.spoiler?null:f.citacao,
     };
   });
   const comNota = avaliacoes.filter((a) => a.nota != null);
@@ -135,8 +135,8 @@ export default function ConcluidoPage() {
   return (
     <div className="flex min-h-[70dvh] flex-col px-6 pt-2 pb-10 lg:px-0 lg:pt-6">
       <TopoForm
-        voltar={{ href: `/clubes/${clube.id}`, r: clube.nome }}
-        rotulo="mais uma história compartilhada."
+        voltar={{ href: `/clubes/${clube.id}/livro/${l.id}`, r: "Avaliações" }}
+        rotulo="Leitura concluída"
         titulo=""
       />
       <h1 className="mt-1 font-revista text-[26px] leading-tight text-ameixa lg:text-[32px]">
@@ -172,11 +172,12 @@ export default function ConcluidoPage() {
             {aviso ? <p className="mt-2 text-[13px] text-cinza">{aviso}</p> : null}
           </div>
 
+          <Link href={`/clubes/${clube.id}/livro/${l.id}`} className="block min-h-10 content-center text-sm font-semibold text-bordo">Ver avaliações do clube ›</Link>
           <Link
-            href={`/clubes/${clube.id}/escolher?depois=encerrar`}
+            href={`/clubes/${clube.id}/${organiza(papel)?"escolher?depois=encerrar":"livros?ver=proximas"}`}
             className="inline-flex min-h-11 items-center text-[13px] font-semibold text-bordo underline underline-offset-4"
           >
-            escolher o próximo livro →
+            {organiza(papel)?"Escolher próxima leitura":"Ver próximas leituras"} →
           </Link>
         </div>
 

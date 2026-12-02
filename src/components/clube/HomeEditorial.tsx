@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import {useState} from "react";
+import {mesLocal,revistaDoMes} from "@/lib/revista-clube";
 import {CapaAuto} from "@/components/CapaAuto";
 import {PrateleiraMadeira} from "@/components/estantes/Biblioteca";
 import {chamadaDoModo} from "@/components/clube/Proximas";
@@ -17,16 +18,10 @@ export function ProximasNaHome({clube,livros,membros,eu}:{clube:Clube;livros:Liv
  const base="/clubes/"+clube.id;
  return <section aria-label="Próximas leituras" className="rounded-xl bg-creme-quente p-4 sm:p-5"><div className="flex items-center justify-between gap-2"><h2 className="font-revista text-xl text-ameixa">Próximas leituras</h2><Link href={base+"/livros?ver=proximas"} className="min-h-9 content-center text-xs font-semibold text-bordo">Ver todas ›</Link></div>{chamada?<Link href={base+"/livros?ver=proximas"} className={`mb-4 mt-2 block rounded-lg p-3 ${chamada.cls}`}><span className="block text-sm font-semibold">{chamada.titulo}</span><span className="mt-1 block text-xs">{chamada.texto}</span></Link>:null}{sugeridos.length?<EstanteColetiva livros={sugeridos.slice(0,4)} clubeId={clube.id} compacta/>:<p className="mt-2 text-sm text-cinza">A próxima leitura começa com uma sugestão.</p>}<div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1"><Link href={base+"/sugerir"} className="min-h-10 content-center text-sm font-semibold text-bordo">+ Sugerir livro</Link>{modo==="votacao"&&sugeridos.length?<Link href={base+"/livros?ver=proximas"} className="min-h-10 content-center text-sm text-bordo">Votar nos livros ›</Link>:null}</div></section>
 }
-export function destaquesDoMes(livros:LivroDoClube[],fichas:Ficha[],encontros:Encontro[],agora:Date){
- const mes=agora.getMonth(),ano=agora.getFullYear();
- const noMes=(s:string|null|undefined)=>{if(!s)return false;const d=new Date(s.length===10?s+"T12:00:00":s);return d.getMonth()===mes&&d.getFullYear()===ano&&d<=agora};
- const lidos=livros.filter(l=>l.estado==="lido"&&noMes(l.encerrado_em));
- const notas=fichas.filter(f=>lidos.some(l=>l.id===f.clube_livro_id)&&typeof f.nota==="number"&&f.nota>0).map(f=>f.nota);
- return {lidos:lidos.length,avaliacoes:notas.length,nota:media(notas),encontros:encontros.filter(e=>{const d=new Date(e.quando);return d.getMonth()===mes&&d.getFullYear()===ano}).length};
-}
+export function destaquesDoMes(livros:LivroDoClube[],fichas:Ficha[],encontros:Encontro[],agora:Date){const r=revistaDoMes(livros,fichas,encontros,mesLocal(agora),agora);return {lidos:r.lidos.length,avaliacoes:r.notas.length,nota:r.media,encontros:r.encontros.length}}
 export function DestaquesClube({clubeId,livros,fichas,encontros}:{clubeId:string;livros:LivroDoClube[];fichas:Ficha[];encontros:Encontro[]}){
  const agora=new Date(),d=destaquesDoMes(livros,fichas,encontros,agora);
- return <section aria-label="Destaques do mês"><div className="mb-3 flex items-baseline justify-between gap-2"><h2 className="font-revista text-xl text-ameixa">O mês em destaque</h2><Link href={`/clubes/${clubeId}/jornada`} className="text-xs font-semibold text-bordo">Jornada ›</Link></div><p className="mb-2 text-xs capitalize text-cinza">{agora.toLocaleDateString("pt-BR",{month:"long",year:"numeric"})}</p><div className="grid grid-cols-2 gap-2"><div className="rounded-xl bg-meta-suave p-3 text-meta-tinta"><span className="block font-revista text-3xl tabular-nums">{d.lidos}</span><span className="text-xs">Leituras concluídas</span></div><div className="rounded-xl bg-diario-suave p-3 text-diario-tinta"><span className="block font-revista text-3xl tabular-nums">{d.nota===null?"—":d.nota.toLocaleString("pt-BR",{maximumFractionDigits:1})+" ★"}</span><span className="text-xs">{d.avaliacoes?("Nota média · "+d.avaliacoes+" notas"):"Sem avaliações das leituras do mês"}</span></div></div>{d.encontros>0?<p className="mt-2 text-xs text-cinza">{d.encontros} {d.encontros===1?"encontro agendado no mês":"encontros agendados no mês"}</p>:null}</section>
+ return <section aria-label="Destaques do mês"><div className="mb-3 flex items-baseline justify-between gap-2"><h2 className="font-revista text-xl text-ameixa">O mês em destaque</h2><Link href={`/clubes/${clubeId}/revista`} className="text-xs font-semibold text-bordo">Ver revista ›</Link></div><p className="mb-2 text-xs capitalize text-cinza">{agora.toLocaleDateString("pt-BR",{month:"long",year:"numeric"})}</p><div className="grid grid-cols-2 gap-2"><div className="rounded-xl bg-meta-suave p-3 text-meta-tinta"><span className="block font-revista text-3xl tabular-nums">{d.lidos}</span><span className="text-xs">Leituras concluídas</span></div><div className="rounded-xl bg-diario-suave p-3 text-diario-tinta"><span className="block font-revista text-3xl tabular-nums">{d.nota===null?"—":d.nota.toLocaleString("pt-BR",{maximumFractionDigits:1})+" ★"}</span><span className="text-xs">{d.avaliacoes?("Nota média · "+d.avaliacoes+" notas"):"Sem avaliações das leituras do mês"}</span></div></div>{d.encontros>0?<p className="mt-2 text-xs text-cinza">{d.encontros} {d.encontros===1?"encontro agendado no mês":"encontros agendados no mês"}</p>:null}</section>
 }
 const CARTAS=[
  "O que mais mudou sua percepção da história ao longo da leitura?",

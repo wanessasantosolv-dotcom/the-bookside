@@ -139,7 +139,7 @@ function Abas({ base }: { base: string }) {
         const on =
           pathname === href ||
           (a.id === "" && em("leitura", "agenda")) ||
-          (a.id === "livros" && em("biblioteca", "livro", "ficha", "concluido", "jornada", "retrospectiva", "sugestoes", "escolher", "sugerir", "favoritos", "adicionar-lido", "importar")) ||
+          (a.id === "livros" && em("biblioteca", "livro", "ficha", "concluido", "jornada", "retrospectiva", "revista", "sugestoes", "escolher", "sugerir", "favoritos", "adicionar-lido", "importar")) ||
           (a.id === "conversa" && em("feed")) ||
           (a.id === "membros" && em("membros", "membro", "convidar"));
         return (
@@ -364,7 +364,7 @@ export function ClubeProvedor({
   // membro também mantêm a barra do clube — sem isso, a navegação some
   // assim que a pessoa entra mais fundo e ela precisa ficar voltando
   const comAbas =
-    [base, `${base}/feed`, `${base}/livros`, `${base}/conversa`, `${base}/configurar`, `${base}/biblioteca`, `${base}/jornada`, `${base}/leitura`, `${base}/agenda`, `${base}/sugestoes`, `${base}/membros`].includes(
+    [base, `${base}/feed`, `${base}/livros`, `${base}/conversa`, `${base}/configurar`, `${base}/biblioteca`, `${base}/jornada`, `${base}/revista`, `${base}/leitura`, `${base}/agenda`, `${base}/sugestoes`, `${base}/membros`].includes(
       pathname,
     ) ||
     pathname.startsWith(`${base}/livro/`) ||

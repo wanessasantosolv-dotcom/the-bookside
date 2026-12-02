@@ -719,7 +719,7 @@ export async function salvarFicha(
         tipo: "ficha",
         livro: l.livro,
         nota: f.nota,
-        texto: f.citacao || f.texto,
+        texto: f.spoiler ? "Publicou uma avaliação com spoilers. Abra a ficha para ler." : f.citacao || f.texto,
         clube_id: l.clube_id,
       });
     } catch {
