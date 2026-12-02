@@ -15,3 +15,15 @@ export function rotuloDoProgresso(l:LivroSalvo){if(l.unidadeProgresso==="percent
 export function atualizarValor(r:RegistroProgresso,n:number):RegistroProgresso{return {...r,valor:inteiro(n,r.total||99999)}}
 export function atualizarTotal(r:RegistroProgresso,n:number):RegistroProgresso{const total=inteiro(n);return {...r,total,valor:inteiro(r.valor,total||99999)}}
 export function dadosDoRegistro(l:LivroSalvo,r:RegistroProgresso,terminou=false):Partial<LivroSalvo>{const total=inteiro(r.total),valor=inteiro(r.valor,total||99999),final=terminou?total||valor:valor;const dados:Partial<LivroSalvo>={status:terminou?"lido":"lendo",unidadeProgresso:r.unidade};if(r.unidade==="pagina"){dados.paginas=total||undefined;dados.paginaAtual=final}else if(r.unidade==="capitulo"){dados.capituloAtual=final;dados.totalCapitulos=total||undefined}else{dados.minutosOuvidos=final;dados.duracaoAudio=total||undefined;dados.formato="audio"}if(terminou&&l.paginas&&r.unidade!=="pagina")dados.paginaAtual=l.paginas;return dados}
+
+/** Aceita horas:minutos, 3h20, 3h, 45min, ou minutos inteiros. Não arredonda entradas inválidas. */
+export function lerTempo(texto:string):number|null {
+  const s=texto.trim().toLowerCase().replace(/\s+/g,"");
+  if(!s)return 0;
+  let n:number;
+  const hm=s.match(/^(\d{1,4})(?::|h)(\d{0,2})(?:min|m)?$/);
+  if(hm){const m=Number(hm[2]||0);if(m>59)return null;n=Number(hm[1])*60+m;}
+  else {const min=s.match(/^(\d{1,5})(?:min|m)?$/);if(!min)return null;n=Number(min[1]);}
+  return n<=99999?n:null;
+}
+export function tempoCurto(n:number){return `${Math.floor(inteiro(n)/60)}h${String(inteiro(n)%60).padStart(2,"0")}`}

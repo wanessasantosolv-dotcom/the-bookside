@@ -818,3 +818,8 @@
 .painel footer button:first-child { color: var(--color-cinza); }
 .painel footer button:last-child { background: var(--color-bordo); color: var(--color-creme); border-radius: 999px; min-height: 46px; padding-inline: 20px; }
 @media(min-width:760px) { .painel { inset: 0; margin: auto; width: min(480px, calc(100vw - 48px)); height: auto; max-height: 90dvh; border-radius: 20px; padding: 24px; } }
+
+/* Formulário de registro: dimensões compactas em telas grandes e pequenas. */
+.painel footer { margin-top:8px; padding-top:12px; }
+.painel footer button:last-child { min-height:44px; font-size:13px; }
+@media(min-width:760px) { .painel { width:min(416px,calc(100vw - 32px)); padding:20px; } }

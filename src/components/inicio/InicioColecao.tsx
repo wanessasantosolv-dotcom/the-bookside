@@ -140,7 +140,7 @@ function Progresso({ l, contextual }: { l: LivroSalvo; contextual: boolean }) {
       {fichaTermino}
       {aberto ? (
         <PainelContextual titulo="Registrar progresso" aoFechar={fechar}>
-          <div className="mb-3 mt-3 flex items-center gap-3 rounded-xl border border-linha bg-creme p-3"><CapaLivro titulo={l.titulo} capa={l.capa} cor={corDoLivro(l.id)} className="w-12 shrink-0 [&>span:last-child]:hidden"/><div className="min-w-0"><p className="font-revista text-lg leading-tight text-ameixa">{l.titulo}</p><p className="mt-1 text-xs text-cinza">{l.autor}</p></div></div>
+          <div className="mb-1 mt-2 flex items-center gap-3 border-b border-linha pb-3"><CapaLivro titulo={l.titulo} capa={l.capa} cor={corDoLivro(l.id)} className="w-9 shrink-0 [&>span:last-child]:hidden"/><div className="min-w-0"><p className="font-revista text-base leading-tight text-ameixa">{l.titulo}</p><p className="mt-1 text-xs text-cinza">{l.autor}</p></div></div>
           <CamposProgresso livro={l} registro={registro} onChange={setRegistro}/>
           <footer>
             <button type="button" onClick={fechar}>Cancelar</button>
