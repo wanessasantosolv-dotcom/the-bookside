@@ -217,6 +217,8 @@ const colunas: Record<string, string[]> = {
   formato: ["formato", "como li", "format", "binding", "midia"],
   estante: ["exclusive shelf", "estante", "status", "situacao", "read status", "shelf", "reading status"],
   isbn13: ["isbn13", "isbn 13", "isbn-13", "ean"],
+  /** StoryGraph: "2026/03/01-2026/03/14" (o começo vira a data de início) */
+  periodo: ["dates read", "datas de leitura", "periodo de leitura"],
   isbn: ["isbn", "isbn10", "isbn 10", "isbn-10"],
 };
 
@@ -382,6 +384,9 @@ export function planilhaParaItens(linhas: string[][], opcoes: { todasEstantes?: 
     const estante = lerEstante(de(l, "estante"));
     if (!opcoes.todasEstantes && (estante === "quero" || estante === "lendo")) continue;
     const paginas = Number(de(l, "paginas")?.replace(/\D/g, ""));
+    // período "início-fim" (StoryGraph): sem coluna de início, o começo da última leitura é a data de início
+    const periodo = (de(l, "periodo") ?? de(l, "lidoEm") ?? "").match(/\d{4}[-/.]\d{1,2}[-/.]\d{1,2}/g);
+    const inicioDoPeriodo = periodo && periodo.length > 1 ? lerDataSolta(periodo[periodo.length - 2], ordemLido) : undefined;
     itens.push({
       titulo: titulo.replace(/\s*\(([^)]*#\d+[^)]*)\)\s*$/, "").slice(0, 200),
       autor: de(l, "autor")?.slice(0, 200),
@@ -389,7 +394,7 @@ export function planilhaParaItens(linhas: string[][], opcoes: { todasEstantes?: 
       estante,
       lidoEm: lerDataSolta(de(l, "lidoEm"), ordemLido),
       lidoAno: lerDataSolta(de(l, "lidoEm"), ordemLido) ? undefined : lerAnoSolto(de(l, "lidoEm")),
-      iniciadoEm: lerDataSolta(de(l, "iniciadoEm"), ordemInicio),
+      iniciadoEm: lerDataSolta(de(l, "iniciadoEm"), ordemInicio) ?? inicioDoPeriodo,
       paginas: paginas > 0 && paginas < 20000 ? paginas : undefined,
       nota: lerNotaSolta(de(l, "nota"), escala),
       resenha: de(l, "resenha")?.replace(/<br\s*\/?>/gi, "\n").slice(0, 4000),

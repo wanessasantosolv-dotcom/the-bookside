@@ -280,11 +280,21 @@ function Revisar({ x }: { x: ItemFila }) {
   const estante = { lido: "Lido", quero: "Quero ler", lendo: "Lendo", abandonado: "Abandonado" }[estanteDe(x.item)];
   return (
     <li className={`p-4 ${cartao}`}>
-      <p className="text-[15px] font-semibold text-ameixa">{x.item.titulo}</p>
-      <p className="text-[13px] text-cinza">
-        {[x.item.autor, estante].filter(Boolean).join(" · ")}
-        {x.estado === "nao-achado" && !buscou ? " · não encontrado" : opcoes.length > 1 ? " · escolha a edição" : ""}
-      </p>
+      <div className="flex gap-3">
+        {/* a capa da sugestão mais provável; sem nenhuma, uma capa com o título do arquivo */}
+        <span className="w-[52px] flex-none">
+          <CapaLivro titulo={x.item.titulo} capa={opcoes[0]?.capa} cor={corDoLivro(normalizar(x.item.titulo))} className="w-full" />
+        </span>
+        <span className="min-w-0">
+          <span className="block text-[15px] font-semibold text-ameixa">{x.item.titulo}</span>
+          <span className="block text-[13px] text-cinza">{[x.item.autor, estante].filter(Boolean).join(" · ")}</span>
+          <span className="mt-1 block text-[12px] text-tinta-suave">
+            {x.estado === "nao-achado" && !buscou ? "Não encontrado no catálogo" : opcoes.length > 1 ? "Escolha a edição abaixo" : opcoes.length ? "Confirme se é este" : ""}
+            {x.item.nota ? ` · nota ${String(x.item.nota).replace(".", ",")}` : ""}
+            {x.item.lidoEm ? ` · lido em ${x.item.lidoEm.split("-").reverse().join("/")}` : ""}
+          </span>
+        </span>
+      </div>
       {opcoes.length ? (
         <ul className="-mx-4 mt-3 flex gap-3 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {opcoes.map((o) => (
