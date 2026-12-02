@@ -336,7 +336,7 @@ export function ClubeProvedor({
 
   if (consulta.carregando && !consulta.dados)
     return (
-      <div style={emCache ? estiloDaIdentidade(emCache) : undefined} className={`clube-tokens flex flex-1 flex-col ${emCache ? "clube-identidade bg-creme" : ""}`}>
+      <div style={emCache ? estiloDaIdentidade(emCache, modoEscuro) : undefined} className={`clube-tokens flex flex-1 flex-col ${emCache ? "clube-identidade bg-creme" : ""}`}>
         <Animacao
           tipo="livro"
           titulo="abrindo o clube"
@@ -377,7 +377,7 @@ export function ClubeProvedor({
     >
       {/* o tema do clube vale para todas as telas dele, como o tema do perfil */}
       <div
-        style={publicada ? estiloDaIdentidade(publicada) : coresDoTema(c.tema, modoEscuro)}
+        style={publicada ? estiloDaIdentidade(publicada, modoEscuro) : coresDoTema(c.tema, modoEscuro)}
         data-estante={publicada?.estante?.estilo}
         data-decoracao={publicada ? decoracaoDe(publicada) : undefined}
         data-titulo={publicada && !TIPOGRAFIAS.find((t) => t.id === (publicada.tipografia ?? temaDoId(publicada.tema).tipografia))?.italico ? "reto" : undefined}
