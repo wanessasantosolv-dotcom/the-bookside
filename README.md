@@ -81,3 +81,27 @@ A busca usa a [Open Library](https://openlibrary.org/dev/docs/api/search) direto
 1. Supabase Storage para foto e capa (hoje vão dentro do perfil, como imagem reduzida).
 2. Revisar os textos dos arquétipos marcados como rascunho em `src/lib/teste.ts`.
 3. Feed e clubes.
+
+### Migrações do Supabase pelo GitHub Actions
+
+Salve os novos SQLs em `supabase/migrations/AAAAmmddHHMMSS_nome.sql`, com um
+horário UTC único e um nome em minúsculas. Os SQLs históricos na raiz de
+`supabase/` continuam disponíveis para referência e ficam fora dessa
+automação. Não altere o conteúdo de uma migração já aplicada. Crie outro
+arquivo para corrigir ou complementar uma migração anterior.
+
+O workflow **Migrações do Supabase** fica na aba **Actions → Run workflow**.
+Escolha a referência, o ambiente e a operação:
+
+- **planejar** (padrão) lista as migrações aplicadas e pendentes dessa referência em uma transação de leitura.
+- **aplicar** executa as pendentes em uma transação única e registra nome e checksum no histórico privado do banco. Uma falha desfaz o lote. Use SQL transacional, sem `BEGIN`, `COMMIT` ou `CREATE INDEX CONCURRENTLY` dentro dos arquivos.
+
+Use os environments `homologação` e `produção`, cada um com
+`SUPABASE_DB_URL` do seu projeto. Teste a branch da funcionalidade em
+homologação antes de publicar. O destino `produção` exige a `main`.
+Em **Settings → Environments → produção**, restrinja as branches de
+deploy à `main` para proteger o secret também contra outros workflows.
+
+A Vercel publica a `main` automaticamente. Combine a ordem do deploy e
+da migração antes do merge. O workflow de SQL é manual e separado do
+deploy da aplicação.
