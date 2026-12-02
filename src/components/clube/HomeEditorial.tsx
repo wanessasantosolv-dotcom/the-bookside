@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import {useState} from "react";
+import {baralho,sortearCarta} from "@/lib/cartas-clube";
 import {mesLocal,revistaDoMes} from "@/lib/revista-clube";
 import {CapaAuto} from "@/components/CapaAuto";
 import {PrateleiraMadeira} from "@/components/estantes/Biblioteca";
@@ -23,20 +24,9 @@ export function DestaquesClube({clubeId,livros,fichas,encontros}:{clubeId:string
  const agora=new Date(),d=destaquesDoMes(livros,fichas,encontros,agora);
  return <section aria-label="Destaques do mês"><div className="mb-3 flex items-baseline justify-between gap-2"><h2 className="font-revista text-xl text-ameixa">O mês em destaque</h2><Link href={`/clubes/${clubeId}/revista`} className="text-xs font-semibold text-bordo">Ver revista ›</Link></div><p className="mb-2 text-xs capitalize text-cinza">{agora.toLocaleDateString("pt-BR",{month:"long",year:"numeric"})}</p><div className="grid grid-cols-2 gap-2"><div className="rounded-xl bg-meta-suave p-3 text-meta-tinta"><span className="block font-revista text-3xl tabular-nums">{d.lidos}</span><span className="text-xs">Leituras concluídas</span></div><div className="rounded-xl bg-diario-suave p-3 text-diario-tinta"><span className="block font-revista text-3xl tabular-nums">{d.nota===null?"—":d.nota.toLocaleString("pt-BR",{maximumFractionDigits:1})+" ★"}</span><span className="text-xs">{d.avaliacoes?("Nota média · "+d.avaliacoes+" notas"):"Sem avaliações das leituras do mês"}</span></div></div>{d.encontros>0?<p className="mt-2 text-xs text-cinza">{d.encontros} {d.encontros===1?"encontro agendado no mês":"encontros agendados no mês"}</p>:null}</section>
 }
-const CARTAS=[
- "O que mais mudou sua percepção da história ao longo da leitura?",
- "Qual personagem você gostaria de entrevistar? O que perguntaria?",
- "Que cena ficou na sua memória e por quê?",
- "O título do livro ganhou outro significado depois da leitura?",
- "Que escolha de um personagem você faria de outro jeito?",
- "Qual tema do livro merece uma conversa mais longa?",
- "O que a escrita da autora ou do autor fez você sentir?",
- "Que outro livro você colocaria em diálogo com este?",
- "Se você pudesse escrever uma carta para um personagem, o que diria?",
- "Qual trecho você escolheria para apresentar a obra a alguém?"
-];
 export function ParaOEncontro({clube,papel}:{clube:Clube;papel:Papel|null}){
- const [indice,setIndice]=useState<number|null>(null);
- const sortear=()=>setIndice(i=>i===null?Math.floor(Math.random()*CARTAS.length):(i+1+Math.floor(Math.random()*(CARTAS.length-1)))%CARTAS.length);
- return <section className="rounded-xl bg-creme-quente p-4"><h2 className="font-revista text-xl text-ameixa">Para o próximo encontro</h2><div className="mt-3 flex items-center gap-3"><svg aria-hidden width="64" height="72" viewBox="0 0 64 72" className="shrink-0"><rect x="6" y="9" width="38" height="54" rx="4" fill="#E4B4C8" transform="rotate(-12 25 36)"/><rect x="20" y="8" width="38" height="54" rx="4" fill="#692536" transform="rotate(8 39 35)"/><path d="m38 18 3 12 11 5-11 4-3 12-4-12-10-4 10-5Z" fill="#F3D58C"/><circle cx="48" cy="20" r="2" fill="#F3D58C"/></svg><div><p className="text-sm font-semibold text-ameixa">Cartas de discussão</p><p className="mt-1 text-xs text-cinza">Uma pergunta para começar a conversa sobre o livro.</p><button type="button" onClick={sortear} className="mt-1 min-h-10 text-sm font-semibold text-bordo">{indice===null?"Sortear uma carta":"Sortear outra"}</button></div></div>{indice!==null?<div aria-live="polite" className="mt-3 rounded-lg bg-citacao-suave p-4 text-citacao-tinta"><p className="font-revista text-lg leading-snug">{CARTAS[indice]}</p><p className="mt-2 text-xs">Conversem sem spoilers se alguém ainda estiver lendo.</p></div>:null}<Link href={`/clubes/${clube.id}/conversa`} className="mt-2 flex min-h-10 items-center justify-between text-sm text-bordo">Compartilhar uma citação <span>›</span></Link>{organiza(papel)?<Link href={`/clubes/${clube.id}/agenda`} className="flex min-h-10 items-center justify-between text-sm text-bordo">Organizar encontro <span>›</span></Link>:null}</section>
+ const [usadas,setUsadas]=useState<number[]>([]);
+ const indice=usadas.at(-1),carta=indice===undefined?null:baralho[indice],fim=usadas.length===baralho.length;
+ const sortear=()=>setUsadas(xs=>{const n=sortearCarta(xs);return n===null?xs:[...xs,n]});
+ return <section className="rounded-xl bg-creme-quente p-4"><h2 className="font-revista text-xl text-ameixa">Para o próximo encontro</h2><div className="mt-3 flex items-center gap-3"><svg aria-hidden width="64" height="72" viewBox="0 0 64 72" className="shrink-0"><rect x="6" y="9" width="38" height="54" rx="4" fill="#E4B4C8" transform="rotate(-12 25 36)"/><rect x="20" y="8" width="38" height="54" rx="4" fill="#692536" transform="rotate(8 39 35)"/><path d="m38 18 3 12 11 5-11 4-3 12-4-12-10-4 10-5Z" fill="#F3D58C"/><circle cx="48" cy="20" r="2" fill="#F3D58C"/></svg><div><p className="text-sm font-semibold text-ameixa">Cartas de discussão</p><p className="mt-1 text-xs text-cinza">{usadas.length} de {baralho.length} cartas abertas nesta rodada</p></div></div>{carta?<div aria-live="polite" className="mt-3 rounded-lg bg-citacao-suave p-4 text-citacao-tinta"><p className="text-[10px] font-semibold uppercase tracking-wider">{carta.tipo}</p><p className="mt-2 font-revista text-lg leading-snug">{carta.texto}</p></div>:null}<button type="button" onClick={fim?()=>setUsadas([]):sortear} className="mt-3 min-h-11 w-full rounded-full bg-bordo px-3 text-sm font-semibold text-creme">{fim?"Começar nova rodada":carta?"Sortear outra carta":"Sortear uma carta"}</button><p className="mt-2 text-xs text-cinza">Evitem spoilers se alguém ainda estiver lendo.</p><Link href={`/clubes/${clube.id}/conversa?ver=memorias`} className="mt-2 flex min-h-10 items-center justify-between text-sm text-bordo">Guardar memória do encontro <span>›</span></Link>{organiza(papel)?<Link href={`/clubes/${clube.id}/agenda`} className="flex min-h-10 items-center justify-between text-sm text-bordo">Organizar encontro <span>›</span></Link>:null}</section>
 }

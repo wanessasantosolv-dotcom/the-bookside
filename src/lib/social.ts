@@ -410,6 +410,8 @@ export async function atividadesDoClube(clube: string): Promise<Atividade[]> {
   return (r.data ?? []) as unknown as Atividade[];
 }
 
+export async function memoriasDoClube(clubeId:string):Promise<Atividade[]>{const {data,error}=await db().from("atividades").select(CAMPOS_ATIVIDADE).eq("clube_id",clubeId).eq("tipo","clube").eq("livro->>id","memoria-"+clubeId).order("criado_em",{ascending:false}).limit(100);if(error)throw error;return (data??[]) as unknown as Atividade[];}
+
 export async function atividade(id: string): Promise<Atividade | null> {
   const { data, error } = await db()
     .from("atividades")

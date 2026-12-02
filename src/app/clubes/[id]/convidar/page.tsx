@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import {CartaoConviteClube} from "@/components/clube/CartaoConviteClube";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { useClube } from "@/components/clube/ClubeContexto";
@@ -35,12 +36,15 @@ function Convite() {
     ? Math.max(0, clube.max_membros - membros.length)
     : null;
 
+  const disponivel=!vencido&&vagas!==0&&!!clube.codigo;
+  const [erroConvite,setErroConvite]=useState("");
   async function gerar() {
-    setGerando(true);
+    if(gerando||(!vencido&&!confirm("Gerar um novo código? Os convites anteriores deixam de funcionar.")))return;
+    setErroConvite("");setGerando(true);
     try {
       await novoCodigo(clube.id);
       recarregar();
-    } finally {
+    } catch {setErroConvite("Não foi possível renovar o convite.")} finally {
       setGerando(false);
     }
   }
@@ -57,6 +61,7 @@ function Convite() {
   }
 
   async function enviar() {
+    if(!disponivel||!link)return;
     const texto = `você foi convidado para o clube ${clube.nome} no the bookside. código: ${clube.codigo}`;
     try {
       if (navigator.share)
@@ -103,11 +108,11 @@ function Convite() {
         frase={
           novo
             ? "Compartilhe o convite agora ou deixe para depois."
-            : "quem abre o link entra direto no clube."
+            : "Compartilhe um convite válido para que novos membros possam entrar."
         }
       />
-      <div className="mt-6 space-y-6 px-6 lg:max-w-[640px] lg:px-0">
-        <div className="rounded-xl border border-linha bg-creme-quente p-4 lg:rounded-[4px] lg:border-fio lg:bg-transparent lg:p-5">
+      <div className="mt-6 space-y-6 px-6 lg:max-w-[960px] lg:px-0">
+        <div className="grid items-start gap-6 lg:grid-cols-2"><CartaoConviteClube link={link} disponivel={disponivel}/><div className="rounded-xl border border-linha bg-creme-quente p-4 lg:rounded-[4px] lg:border-fio lg:bg-transparent lg:p-5">
           <p className="text-[10px] font-semibold tracking-[.16em] text-cinza uppercase">
             link de convite
           </p>
@@ -117,14 +122,14 @@ function Convite() {
           <div className="mt-3 flex gap-2.5">
             <button
               type="button"
-              onClick={() => copiar(link, "link")}
+              disabled={!disponivel||!link} onClick={() => copiar(link, "link")}
               className={`${botao} bg-bordo text-creme`}
             >
               {copiado === "link" ? "link copiado" : "copiar link"}
             </button>
             <button
               type="button"
-              onClick={enviar}
+              disabled={!disponivel||!link} onClick={enviar}
               className={`${botao} border border-bordo text-bordo`}
             >
               enviar
@@ -135,7 +140,7 @@ function Convite() {
           </p>
           <button
             type="button"
-            onClick={() => copiar(clube.codigo, "codigo")}
+            disabled={!disponivel} onClick={() => copiar(clube.codigo, "codigo")}
             aria-label={`código ${clube.codigo.split("").join(" ")}, tocar para copiar`}
             className="mt-2 flex gap-1.5"
           >
@@ -185,6 +190,7 @@ function Convite() {
           ) : null}
         </div>
 
+        </div>{erroConvite?<p role="alert" className="text-sm text-bordo">{erroConvite}</p>:null}
         {!novo?<section id="gerenciar-membros" className="scroll-mt-28">
           <p className="text-[10px] font-semibold tracking-[.16em] text-bordo uppercase">
             membros · {membros.length}

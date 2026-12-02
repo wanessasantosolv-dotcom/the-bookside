@@ -1,4 +1,5 @@
 "use client";
+import {DesafiosDoClube,MarcosDoClube} from "@/components/clube/AtividadesClube";
 import {ProximasNaHome,DestaquesClube,ParaOEncontro} from "@/components/clube/HomeEditorial";
 import {PrimeirosPassosClube} from "@/components/clube/PrimeirosPassosClube";
 
@@ -412,7 +413,7 @@ function VisaoAtual() {
     <aside className="min-w-0 space-y-5">
       <div className="hidden lg:block">{encontro}</div>
       <DestaquesClube clubeId={clube.id} livros={livros} fichas={fichas} encontros={encontros}/>
-      <ParaOEncontro clube={clube} papel={papel}/>
+      <ParaOEncontro clube={clube} papel={papel}/><DesafiosDoClube/><MarcosDoClube livros={livros} fichas={fichas}/>
       {visivel("favoritos")&&amados.length?amamos:null}
       {visivel("membros")?quemEsta:null}
     </aside>
