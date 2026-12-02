@@ -1,3 +1,4 @@
+import {identidadeComRegras} from "@/lib/regras-clube";
 export const modelosFicha = [
   { id: "essencial", nome: "Essencial", descricao: "Nota geral e resenha com aviso de spoiler." },
   { id: "comentada", nome: "Comentada", descricao: "Nota, resenha e estrelas para cada aspecto da obra." },
@@ -13,5 +14,5 @@ export function modeloDaFicha(config: unknown): ModeloFicha {
 
 export function identidadeComModelo(visual: object | null, anterior: unknown) {
   const modeloFicha = modeloDaFicha(anterior);
-  return modeloFicha === "caderno" ? visual : { ...visual, modeloFicha };
+  return identidadeComRegras(modeloFicha === "caderno" ? visual : { ...visual, modeloFicha }, anterior);
 }

@@ -98,11 +98,11 @@ function Convite() {
     <div className="flex min-h-[70dvh] flex-col">
       <TopoForm
         voltar={{ href: `/clubes/${clube.id}`, r: clube.nome }}
-        rotulo="convidar"
-        titulo={novo ? "Clube criado" : "Convites e membros"}
+        rotulo={novo ? "Etapa 4 de 4" : "Convidar"}
+        titulo={novo ? "Quem vai ler com você?" : "Convites e membros"}
         frase={
           novo
-            ? "agora convide os membros pelo link ou pelo código."
+            ? "Compartilhe o convite agora ou deixe para depois."
             : "quem abre o link entra direto no clube."
         }
       />
@@ -185,7 +185,7 @@ function Convite() {
           ) : null}
         </div>
 
-        <section id="gerenciar-membros" className="scroll-mt-28">
+        {!novo?<section id="gerenciar-membros" className="scroll-mt-28">
           <p className="text-[10px] font-semibold tracking-[.16em] text-bordo uppercase">
             membros · {membros.length}
           </p>
@@ -280,19 +280,19 @@ function Convite() {
               {erroCargo}
             </p>
           ) : null}
-        </section>
+        </section>:null}
       </div>
       <Rodape>
         {novo && organiza(papel) ? (
           <>
             <Link
-              href={`/clubes/${clube.id}/escolher`}
+              href={`/clubes/${clube.id}`}
               className={`${botaoPrincipal} lg:max-w-[360px]`}
             >
-              definir a primeira leitura →
+              Entrar no meu clube →
             </Link>
             <Link href={`/clubes/${clube.id}`} className={botaoContorno}>
-              depois
+              Convidar depois
             </Link>
           </>
         ) : (

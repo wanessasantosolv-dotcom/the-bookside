@@ -54,10 +54,10 @@ const largura = "lg:mx-auto lg:w-full lg:max-w-[1320px] lg:px-12";
 
 // quatro áreas: o que está acontecendo, os livros, a conversa e as pessoas
 const abas = [
-  { id: "", r: "Agora" },
-  { id: "livros", r: "Livros" },
+  { id: "", r: "Início" },
+  { id: "livros", r: "Estante" },
   { id: "conversa", r: "Conversa" },
-  { id: "membros", r: "Pessoas" },
+  { id: "membros", r: "Membros" },
 ];
 const POSICOES = "bookside-clube-rolagem";
 

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import {RegrasDoClube} from "@/components/clube/RegrasDoClube";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useClube } from "@/components/clube/ClubeContexto";
@@ -101,11 +102,12 @@ export default function ConfigurarClubePage() {
         </section>
       ) : null}
 
+      <RegrasDoClube/>
       <nav aria-label="Ajustes do clube" className="mt-6 border-b border-linha">
         {modera ? (
           <>
             <Link href={`${base}/studio`} className={linha}>
-              Personalizar identidade <span className={valor}>Cores, padrão e emblema ›</span>
+              Aparência do clube <span className={valor}>Tema e imagens ›</span>
             </Link>
             <Link href={`${base}/editar`} className={linha}>
               Nome, descrição, foto e capa <span className={valor}>›</span>

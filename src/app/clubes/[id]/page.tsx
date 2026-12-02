@@ -1,4 +1,5 @@
 "use client";
+import {PrimeirosPassosClube} from "@/components/clube/PrimeirosPassosClube";
 
 import { CartaoProximas } from "@/components/clube/Proximas";
 import { LeituraCompleta } from "@/components/clube/LeituraCompleta";
@@ -260,6 +261,8 @@ function VisaoAtual() {
   const turma = turmas[i] ?? new Map<string, AndamentoMembro>();
   const sugestoes = livros.filter((l) => l.estado === "sugerido");
   const proximo = encontros.filter((e) => new Date(e.quando).getTime() > Date.now()).sort((a, b) => a.quando.localeCompare(b.quando))[0];
+
+  if(!livros.some(l=>l.estado!=="sugerido"))return <div className="mx-auto w-full max-w-[900px] px-4 pt-5 pb-6 lg:px-0"><PrimeirosPassosClube clube={clube} membros={membros} papel={papel} livros={livros} encontros={encontros}/>{sugestoes.length?<div className="mt-6"><CartaoProximas/></div>:null}</div>;
 
   // "o que a gente amou": os escolhidos (se houver) ou os de nota mais alta
   const comNota = livros
