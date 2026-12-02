@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { TEMAS_APP, temaApp, bannerDoTema, tokensDoTema, type TemaApp } from "@/lib/temas";
 
 /**
  * club studio — a identidade visual de um clube.
@@ -47,7 +48,7 @@ export const TIPOGRAFIAS: { id: TipografiaId; nome: string; familia: string; ita
   { id: "indie", nome: "indie editorial", familia: "var(--font-special-elite), 'Courier New', monospace", italico: false, peso: 400 },
 ];
 
-export type TemaClubeId = "botanical" | "dark-academia" | "cherry-club" | "paperback" | "after-hours" | "the-editor";
+export type TemaClubeId = "botanical" | "dark-academia" | "cherry-club" | "paperback" | "after-hours" | "the-editor" | "the-original" | "plot-twist" | "fine-print" | "moon-chapter" | "paperback-72" | "between-the-leaves" | "daydream" | "red-prose";
 export type TemaClube = {
   id: TemaClubeId;
   nome: string;
@@ -60,7 +61,21 @@ export type TemaClube = {
   banner: string;
 };
 
+function paletaDoPerfil(t: TemaApp, escuro: boolean): Paleta {
+  const v = escuro ? t.escuro : t.claro;
+  return { fundo: v.fundo, fundo2: misturar(v.fundo, v.texto, .92), superficie: v.superficie,
+    primaria: v.primaria, complementar: v.secundaria, destaque: v.acento,
+    texto: v.texto, textoSuave: misturar(v.texto, v.fundo, .78), borda: v.borda,
+    estante: v.estante === "clara" ? "#8F7457" : v.estante };
+}
+
+const modoEscuroAtual = () => typeof document !== "undefined" && document.documentElement.dataset.modo === "escuro";
+
 export const TEMAS_CLUBE: TemaClube[] = [
+  ...TEMAS_APP.map((t): TemaClube => ({
+    id: t.id as TemaClubeId, nome: t.nome, descricao: t.descricao, escuro: false,
+    tipografia: "editorial", raio: 6, paleta: paletaDoPerfil(t, false), banner: bannerDoTema(t, t.claro),
+  })),
   {
     id: "botanical",
     nome: "herbário.",
@@ -211,6 +226,14 @@ export const PADRAO_DO_TEMA: Record<TemaClubeId, { familia: Familia; padrao: Pad
   paperback: { familia: "paper", padrao: "geometrico", cartoes: "minimal", formato: "circulo", simbolo: "livro" },
   "after-hours": { familia: "retro", padrao: "ondas", cartoes: "vintage", formato: "arco", simbolo: "sol" },
   "the-editor": { familia: "minimal", padrao: "nenhum", cartoes: "minimal", formato: "circulo", simbolo: "aspas" },
+  "the-original": { familia: "paper", padrao: "nenhum", cartoes: "editorial", formato: "circulo", simbolo: "livro" },
+  "plot-twist": { familia: "retro", padrao: "xadrez", cartoes: "editorial", formato: "postal", simbolo: "estrela" },
+  "fine-print": { familia: "minimal", padrao: "geometrico", cartoes: "editorial", formato: "circulo", simbolo: "aspas" },
+  "moon-chapter": { familia: "vintage", padrao: "nenhum", cartoes: "editorial", formato: "oval", simbolo: "estrela" },
+  "paperback-72": { familia: "retro", padrao: "ondas", cartoes: "editorial", formato: "arco", simbolo: "sol" },
+  "between-the-leaves": { familia: "botanical", padrao: "floral", cartoes: "editorial", formato: "oval", simbolo: "flor" },
+  daydream: { familia: "paper", padrao: "nenhum", cartoes: "editorial", formato: "oval", simbolo: "estrela" },
+  "red-prose": { familia: "vintage", padrao: "nenhum", cartoes: "editorial", formato: "exlibris", simbolo: "flor" },
 };
 
 /* ───────── cor ───────── */
@@ -434,9 +457,10 @@ export function paletaSimples(principal: string, complementar: string, escuro: b
   };
 }
 
-export function paletaDe(id: Identidade): Paleta {
+export function paletaDe(id: Identidade, escuro = modoEscuroAtual()): Paleta {
   const t = temaDoId(id.tema);
-  const base = id.modo === "simples" && id.simples ? paletaSimples(id.simples.principal, id.simples.complementar, id.simples.escuro) : t.paleta;
+  const perfil = temaApp(id.tema);
+  const base = id.modo === "simples" && id.simples ? paletaSimples(id.simples.principal, id.simples.complementar, id.simples.escuro) : perfil ? paletaDoPerfil(perfil, escuro) : t.paleta;
   return id.modo === "avancado" ? { ...base, ...(id.cores ?? {}) } : base;
 }
 export const ehEscura = (p: Paleta) => luminancia(p.fundo) < 0.2;
@@ -457,8 +481,9 @@ export function verificarContraste(p: Paleta): Alerta[] {
 }
 
 /* ───────── tokens ───────── */
-export function estiloDaIdentidade(id: Identidade): CSSProperties {
-  const p = paletaDe(id);
+export function estiloDaIdentidade(id: Identidade, modoEscuro = modoEscuroAtual()): CSSProperties {
+  const p = paletaDe(id, modoEscuro);
+  const perfil = temaApp(id.tema);
   const t = temaDoId(id.tema);
   const tipo = TIPOGRAFIAS.find((x) => x.id === (id.tipografia ?? t.tipografia)) ?? TIPOGRAFIAS[0];
   const escura = ehEscura(p);
@@ -494,7 +519,7 @@ export function estiloDaIdentidade(id: Identidade): CSSProperties {
     "--club-heading-weight": String(tipo.peso),
     "--club-heading-style": tipo.italico ? "italic" : "normal",
     "--club-card-radius": `${t.raio}px`,
-    "--club-banner": bannerDe(id, p),
+    "--club-banner": bannerDe(id, p, modoEscuro),
     "--club-pattern": padraoCss(padraoDe(id).tipo, corDoPapel(p, padraoDe(id).cor), padraoDe(id).escala, padraoDe(id).intensidade) ?? "none",
     "--club-shelf-height": id.estante?.espessura === "fina" ? "18px" : id.estante?.espessura === "grossa" ? "34px" : "27px",
     ...estiloDosCartoes(cartoesDe(id), p),
@@ -524,6 +549,7 @@ export function estiloDaIdentidade(id: Identidade): CSSProperties {
     "--font-display": tipo.familia,
     colorScheme: escura ? "dark" : "light",
     color: p.texto,
+    ...(perfil && id.modo === "tema" ? tokensDoTema(perfil, modoEscuro) : {}),
   } as CSSProperties;
 }
 
@@ -535,10 +561,10 @@ export function corDaEstante(id: Identidade, p: Paleta) {
 }
 
 /** o banner sem foto: o do tema, com o pattern por cima quando escolhido para o banner */
-function bannerDe(id: Identidade, p: Paleta) {
+function bannerDe(id: Identidade, p: Paleta, escuro = modoEscuroAtual()) {
   const t = temaDoId(id.tema);
   const pd = padraoDe(id);
-  if (!id.padrao || !pd.onde.includes("banner")) return t.banner;
+  if (!id.padrao || !pd.onde.includes("banner")) { const perfil = temaApp(id.tema); return perfil ? bannerDoTema(perfil, escuro ? perfil.escuro : perfil.claro) : t.banner; }
   const camada = padraoCss(pd.tipo, corDoPapel(p, pd.cor), pd.escala, Math.min(0.6, pd.intensidade + 0.15));
   return camada ? `${camada}, ${misturar(p.complementar, p.fundo, 0.35)}` : misturar(p.complementar, p.fundo, 0.35);
 }
