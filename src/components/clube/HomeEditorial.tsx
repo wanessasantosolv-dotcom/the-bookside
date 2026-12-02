@@ -3,6 +3,7 @@ import {ArteClube} from "@/components/clube/ArteClube";
 
 import Link from "next/link";
 import {useState} from "react";
+import estilos from "./CartasDiscussao.module.css";
 import {baralho,sortearCarta} from "@/lib/cartas-clube";
 import {mesLocal,revistaDoMes} from "@/lib/revista-clube";
 import {CapaAuto} from "@/components/CapaAuto";
@@ -30,5 +31,27 @@ export function ParaOEncontro({clube,papel}:{clube:Clube;papel:Papel|null}){
  const [usadas,setUsadas]=useState<number[]>([]);
  const indice=usadas.at(-1),carta=indice===undefined?null:baralho[indice],fim=usadas.length===baralho.length;
  const sortear=()=>setUsadas(xs=>{const n=sortearCarta(xs);return n===null?xs:[...xs,n]});
- return <section className="rounded-xl bg-creme-quente p-4"><h2 className="font-revista text-xl text-ameixa">Para o próximo encontro</h2><div className="mt-3 flex items-center gap-3"><ArteClube tipo="cartas" className="h-28 w-28 shrink-0"/><div><p className="text-sm font-semibold text-ameixa">Cartas de discussão</p><p className="mt-1 text-xs text-cinza">{usadas.length} de {baralho.length} cartas abertas nesta rodada</p></div></div>{carta?<div aria-live="polite" className="mt-3 rounded-lg bg-citacao-suave p-4 text-citacao-tinta"><p className="text-[10px] font-semibold uppercase tracking-wider">{carta.tipo}</p><div className="mt-2 flex items-center gap-3"><p className="flex-1 font-revista text-lg leading-snug">{carta.texto}</p><ArteClube tipo={carta.tipo==="Personagens"?"convite":carta.tipo==="Escrita"?"livro":carta.tipo==="Temas"?"voto":carta.tipo==="Conexões"?"estante":"cartas"} className="h-16 w-16 shrink-0"/></div></div>:null}<button type="button" onClick={fim?()=>setUsadas([]):sortear} className="mt-3 min-h-11 w-full rounded-full bg-bordo px-3 text-sm font-semibold text-creme">{fim?"Começar nova rodada":carta?"Sortear outra carta":"Sortear uma carta"}</button><p className="mt-2 text-xs text-cinza">Evitem spoilers se alguém ainda estiver lendo.</p><Link href={`/clubes/${clube.id}/conversa?ver=memorias`} className="mt-2 flex min-h-10 items-center justify-between text-sm text-bordo">Guardar memória do encontro <span>›</span></Link>{organiza(papel)?<Link href={`/clubes/${clube.id}/agenda`} className="flex min-h-10 items-center justify-between text-sm text-bordo">Organizar encontro <span>›</span></Link>:null}</section>
+ const arte=carta?.tipo==="Personagens"?"convite":carta?.tipo==="Escrita"?"livro":carta?.tipo==="Temas"?"voto":carta?.tipo==="Conexões"?"estante":"cartas";
+ return <section className="rounded-xl bg-creme-quente p-4 sm:p-5" aria-label="Cartas de discussão">
+  <div className="flex items-baseline justify-between gap-2"><h2 className="font-revista text-xl text-ameixa">Cartas de discussão</h2><span className="text-xs tabular-nums text-cinza">{usadas.length}/{baralho.length}</span></div>
+  <p className="mt-1 text-xs text-cinza">Perguntas para conversar sobre a leitura</p>
+  <div className="mt-3 rounded-xl bg-papel p-3">
+   <div aria-live="polite" aria-atomic="true">
+   {carta?<div key={indice} className={`relative flex min-h-[224px] flex-col items-center justify-center gap-2 rounded-lg border border-bordo/30 bg-citacao-suave px-5 py-4 text-center text-citacao-tinta ${estilos.revelar}`}>
+    <span className="absolute left-3 top-3 text-[10px] tabular-nums opacity-75">{String(usadas.length).padStart(2,"0")}</span><span aria-hidden className="absolute right-3 top-2 text-lg">✧</span>
+    <ArteClube tipo={arte} className="h-[72px] w-[82px]"/>
+    <p className="text-[10px] font-semibold uppercase tracking-[.18em]">{carta.tipo}</p>
+    <p className="max-w-[30ch] break-words font-revista text-[20px] leading-snug">{carta.texto}</p>
+    <span aria-hidden className="mt-1 text-xs">✦</span>
+   </div>:<button type="button" onClick={sortear} aria-label="Virar a primeira carta" className={`relative flex min-h-[224px] w-full flex-col items-center justify-center rounded-lg border border-bordo/30 bg-rosa-fundo px-3 py-4 text-bordo focus-visible:outline-2 focus-visible:outline-bordo ${estilos.botao}`}>
+    <span className="text-[10px] font-semibold uppercase tracking-[.18em]">The Bookside</span><ArteClube tipo="cartas" className={`h-36 w-40 ${estilos.baralho}`}/><span className="font-revista text-lg">Vire uma carta</span><span className="mt-1 text-xs">Toque para revelar uma pergunta</span>
+   </button>}
+   </div>
+   <div className="mt-3 h-1 overflow-hidden rounded-full bg-linha" role="progressbar" aria-label="Cartas reveladas na rodada" aria-valuemin={0} aria-valuemax={baralho.length} aria-valuenow={usadas.length}><div className="h-full rounded-full bg-bordo motion-safe:transition-[width]" style={{width:usadas.length/baralho.length*100+"%"}}/></div>
+   {carta?<button type="button" onClick={fim?()=>setUsadas([]):sortear} className="mt-3 min-h-11 w-full rounded-full bg-bordo px-3 text-sm font-semibold text-creme focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bordo">{fim?"Começar nova rodada":"Virar outra carta"}</button>:null}
+  </div>
+  <p className="mt-2 text-xs text-cinza">{fim?"Todas as cartas desta rodada foram reveladas.":"Evitem spoilers se alguém ainda estiver lendo."}</p>
+  <Link href={`/clubes/${clube.id}/conversa?ver=memorias`} className="mt-2 flex min-h-10 items-center justify-between text-sm text-bordo">Guardar memória do encontro <span aria-hidden>›</span></Link>
+  {organiza(papel)?<Link href={`/clubes/${clube.id}/agenda`} className="flex min-h-10 items-center justify-between text-sm text-bordo">Organizar encontro <span aria-hidden>›</span></Link>:null}
+ </section>
 }

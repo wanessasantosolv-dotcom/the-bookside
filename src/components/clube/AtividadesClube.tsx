@@ -19,5 +19,15 @@ export function marcosDoClube(livros:LivroDoClube[],fichas:Ficha[]){
 }
 export function MarcosDoClube({livros,fichas}:{livros:LivroDoClube[];fichas:Ficha[]}){
  const marcos=marcosDoClube(livros,fichas),feitos=marcos.filter(m=>m.valor>=m.meta);
- return <section className="rounded-xl bg-creme-quente p-4"><div className="flex items-center justify-between gap-2"><h2 className="font-revista text-xl text-ameixa">Conquistas do clube</h2><span className="text-xs text-cinza">{feitos.length}/{marcos.length}</span></div><div className="mt-3 grid grid-cols-2 gap-3">{marcos.map(m=>{const on=m.valor>=m.meta;return <div key={m.id} className="flex flex-col items-center rounded-lg bg-papel p-2 text-center"><span className={on?"":"opacity-50 grayscale"}><ArteClube tipo={m.id==="primeiro"?"primeiro":m.id==="cinco"?"cinco":m.id==="dez"?"dez":"opinioes"} className="h-24 w-24"/></span><p className="mt-1 text-xs font-semibold text-ameixa">{m.titulo}</p><p className="text-[11px] text-cinza">{on?"Conquistado":Math.min(m.valor,m.meta)+"/"+m.meta}</p></div>})}</div></section>
+ return <section className="rounded-xl bg-creme-quente p-4 sm:p-5" aria-label="Álbum de conquistas">
+ <div className="flex items-baseline justify-between gap-2"><h2 className="font-revista text-xl text-ameixa">Álbum de conquistas</h2><span className="text-xs font-semibold tabular-nums text-bordo">{feitos.length}/{marcos.length}</span></div>
+ <p className="mt-1 text-xs text-cinza">Selos que o clube coleciona a cada marco</p>
+ <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-linha" role="progressbar" aria-label="Conquistas obtidas" aria-valuenow={feitos.length} aria-valuemin={0} aria-valuemax={marcos.length}><div className="h-full rounded-full bg-bordo motion-safe:transition-[width]" style={{width:feitos.length/marcos.length*100+"%"}}/></div>
+ <ul className="mt-4 grid grid-cols-2 gap-2 rounded-lg bg-papel p-2 sm:gap-3 sm:p-3">{marcos.map((m,i)=>{const on=m.valor>=m.meta,valor=Math.min(m.valor,m.meta);return <li key={m.id} className={`relative flex min-w-0 flex-col items-center rounded-md border p-2 text-center ${on?"border-bordo/35 bg-rosa-fundo":"border-dashed border-linha"}`}>
+  <span className="absolute left-2 top-2 text-[10px] tabular-nums text-cinza">{String(i+1).padStart(2,"0")}</span>
+  <span className={on?"":"opacity-40 grayscale"}><ArteClube tipo={m.id==="primeiro"?"primeiro":m.id==="cinco"?"cinco":m.id==="dez"?"dez":"opinioes"} className="h-24 w-24 max-w-full"/></span>
+  <p className="mt-1 font-revista text-[15px] leading-tight text-ameixa">{m.titulo}</p><p className="mt-1 text-[11px] text-cinza">{on?"✓ Conquistado":valor+" de "+m.meta}</p>
+  {!on?<div className="mt-2 h-1 w-full max-w-[88px] overflow-hidden rounded-full bg-linha" aria-hidden="true"><div className="h-full rounded-full bg-bordo" style={{width:valor/m.meta*100+"%"}}/></div>:null}
+ </li>})}</ul>
+ </section>
 }

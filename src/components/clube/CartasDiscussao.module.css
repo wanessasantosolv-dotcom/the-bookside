@@ -1,0 +1,15 @@
+.revelar {
+  animation: revelar 360ms cubic-bezier(.2,.75,.3,1) both;
+  transform-origin: center;
+}
+@keyframes revelar {
+  0% { opacity: .2; transform: perspective(700px) rotateY(-80deg) translateY(5px); }
+  100% { opacity: 1; transform: perspective(700px) rotateY(0) translateY(0); }
+}
+.baralho { transition: transform 220ms ease; }
+.botao:hover .baralho, .botao:focus-visible .baralho { transform: rotate(-5deg) translateY(-4px); }
+@media (prefers-reduced-motion: reduce) {
+  .revelar { animation: none; }
+  .baralho { transition: none; }
+  .botao:hover .baralho, .botao:focus-visible .baralho { transform: none; }
+}
