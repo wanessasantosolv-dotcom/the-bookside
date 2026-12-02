@@ -407,7 +407,7 @@ function VisaoAtual() {
   const encontro=visivel("encontro")?(proximo?<ProximoEncontro encontro={proximo} clubeId={clube.id}/>:organiza(papel)?<Link href={base+"/agenda"} className="block rounded-xl bg-rosa-fundo p-4"><h2 className="font-revista text-xl text-ameixa">Próximo encontro</h2><p className="mt-2 text-xs text-cinza">Ainda sem data marcada.</p><span className="mt-2 block text-sm font-semibold text-bordo">Marcar encontro ›</span></Link>:null):null;
   return <div className="flex min-w-0 flex-col gap-5 px-4 pb-8 pt-5 sm:px-5 lg:grid lg:grid-cols-[minmax(0,1.5fr)_minmax(270px,1fr)] lg:gap-x-7 lg:px-0">
     <div className="contents lg:block lg:min-w-0 lg:space-y-5">
-      <div className="order-1 space-y-3">{leitura}<DepoisDaPrimeiraEscolha clube={clube} membros={membros} papel={papel} livros={livros} encontros={encontros}/></div>
+      <div className="order-1 space-y-3">{leitura}<DepoisDaPrimeiraEscolha clube={clube} membros={membros} papel={papel} livros={livros} encontros={encontros} mostrarEncontro={!visivel("encontro")}/></div>
       {faltaFicha?<Link href={base+"/ficha/"+ultima.id} className="order-2 flex items-center justify-between gap-3 rounded-xl bg-diario-suave p-4 text-diario-tinta"><ArteClube tipo="opinioes" className="h-16 w-16 shrink-0"/><div className="min-w-0 flex-1"><p className="text-sm font-semibold">Avalie a última leitura</p><p className="mt-1 text-xs">{ultima.livro.titulo}</p></div><span aria-hidden>›</span></Link>:null}
       {lendo&&visivel("progresso")?<div className="order-3"><Turma membros={membros} turma={turma} eu={eu} clubeId={clube.id}/></div>:null}
       {visivel("proximas")?<div className="order-5"><ProximasNaHome clube={clube} livros={livros} membros={membros} eu={eu}/></div>:null}
@@ -418,15 +418,16 @@ function VisaoAtual() {
       <div className="order-6"><DestaquesClube clubeId={clube.id} livros={livros} fichas={fichas} encontros={encontros}/></div>
       <AtividadesRecolhidas clube={clube} papel={papel} livros={livros} fichas={fichas}/>
       {visivel("favoritos")&&amados.length?<div className="order-9">{amamos}</div>:null}
-      {visivel("membros")?<details className="order-10 rounded-xl border border-linha p-3"><summary className="cursor-pointer text-sm font-semibold text-ameixa">Membros · {membros.length}</summary><div className="mt-4">{quemEsta}</div></details>:null}
+      {visivel("membros")?<div className="order-10 rounded-xl bg-creme-quente p-4">{quemEsta}</div>:null}
     </aside>
   </div>;
 
 }
 
 function AtividadesRecolhidas({clube,papel,livros,fichas}:{clube:Clube;papel:Papel|null;livros:LivroDoClube[];fichas:Ficha[]}){
- const [aberto,setAberto]=useState(false);
- return <details className="order-8 rounded-xl bg-creme-quente p-4" onToggle={e=>setAberto(e.currentTarget.open)}><summary className="cursor-pointer"><span className="font-revista text-xl text-ameixa">Atividades do clube</span><span className="mt-1 block text-xs text-cinza">Cartas de discussão, desafios e conquistas</span></summary>{aberto?<div className="mt-3 space-y-3"><ParaOEncontro clube={clube} papel={papel}/><DesafiosDoClube/><MarcosDoClube livros={livros} fichas={fichas}/></div>:null}</details>
+ const [aberto,setAberto]=useState<"cartas"|"desafios"|"conquistas"|null>(null);
+ const itens=[{id:"cartas",titulo:"Cartas de discussão",arte:"cartas"},{id:"desafios",titulo:"Desafios",arte:"desafio"},{id:"conquistas",titulo:"Conquistas do clube",arte:"primeiro"}] as const;
+ return <section className="order-8 rounded-xl bg-creme-quente p-4"><h2 className="font-revista text-xl text-ameixa">Atividades do clube</h2><div className="mt-3 grid grid-cols-3 gap-2">{itens.map(item=><button key={item.id} type="button" aria-expanded={aberto===item.id} aria-controls={aberto===item.id?"atividade-clube-painel":undefined} onClick={()=>setAberto(v=>v===item.id?null:item.id)} className={`flex min-w-0 flex-col items-center justify-center rounded-lg border px-1 py-2 text-center ${aberto===item.id?"border-bordo bg-rosa-fundo":"border-transparent bg-papel"}`}><ArteClube tipo={item.arte} className="h-14 w-full max-w-[64px]"/><span className="mt-1 text-[11px] font-semibold leading-tight text-ameixa">{item.titulo}</span></button>)}</div><div id="atividade-clube-painel">{aberto==="cartas"?<div className="mt-3"><ParaOEncontro clube={clube} papel={papel}/></div>:aberto==="desafios"?<div className="mt-3"><DesafiosDoClube/></div>:aberto==="conquistas"?<div className="mt-3"><MarcosDoClube livros={livros} fichas={fichas}/></div>:null}</div></section>
 }
 
 /** título editorial que o clube pode trocar no club studio */

@@ -10,9 +10,9 @@ export function PrimeirosPassosClube({clube,membros,papel,livros,encontros}:{clu
 }
 
 /** Lembretes pequenos: a leitura atual continua sendo o foco da página. */
-export function DepoisDaPrimeiraEscolha({clube,membros,papel,livros,encontros}:{clube:Clube;membros:Membro[];papel:Papel|null;livros:LivroDoClube[];encontros:Encontro[]}){
+export function DepoisDaPrimeiraEscolha({clube,membros,papel,livros,encontros,mostrarEncontro=true}:{clube:Clube;membros:Membro[];papel:Papel|null;livros:LivroDoClube[];encontros:Encontro[];mostrarEncontro?:boolean}){
  if(!organiza(papel)||!livros.some(l=>l.estado==="lendo")||livros.some(l=>l.estado==="lido"))return null;
- const base="/clubes/"+clube.id,convidar=membros.length<=1,marcar=!encontros.some(e=>new Date(e.quando).getTime()>Date.now());
+ const base="/clubes/"+clube.id,convidar=membros.length<=1,marcar=mostrarEncontro&&!encontros.some(e=>new Date(e.quando).getTime()>Date.now());
  if(!convidar&&!marcar)return null;
  return <section className="rounded-xl bg-papel p-3 sm:p-4"><h2 className="font-revista text-lg text-ameixa">Preparem a primeira leitura</h2><div className="mt-2 flex flex-col gap-2 sm:flex-row">
  {convidar?<Link href={base+"/convidar"} className="flex min-w-0 flex-1 items-center gap-2 rounded-lg bg-rosa-fundo p-2 text-sm font-semibold text-ameixa"><ArteClube tipo="convite" className="h-12 w-14 shrink-0"/><span className="flex-1">Convidar leitores</span><span aria-hidden>›</span></Link>:null}

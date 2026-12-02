@@ -64,16 +64,16 @@ export function QuemLeComAGente({ cartas, acoes }: { cartas: Map<string, string 
         </span>
       </div>
       {/* retrato coletivo: avatares em grade, só o essencial embaixo */}
-      <ul className="grid grid-cols-3 gap-x-3 gap-y-5 sm:grid-cols-4 xl:grid-cols-5">
+      <ul className="grid grid-cols-2 gap-2 min-[380px]:grid-cols-3 sm:gap-3 xl:grid-cols-4">
         {membros.map((m) => {
           const carta = cartas.get(m.usuario_id);
           return (
-            <li key={m.usuario_id} className="min-w-0 text-center">
+            <li key={m.usuario_id} className="min-w-0 rounded-lg bg-papel px-2 py-4 text-center">
               <Link href={perfil(m)} className="group block">
                 <Avatar pessoa={m.pessoa} tamanho={64} className="mx-auto ring-2 ring-transparent transition group-hover:ring-rosa-antigo" />
                 <span className="mt-2 block truncate text-[13px] font-semibold text-ameixa group-hover:text-bordo">{m.usuario_id === eu ? "você" : nomeDe(m.pessoa)}</span>
               </Link>
-              {m.papel !== "membro" ? <span className="block text-[11px] text-bordo">{nomeCargo(m.papel)}</span> : null}
+              <span className="mt-1 block text-[11px] text-cinza">{nomeCargo(m.papel)}</span>
               {carta && ehCarta(carta) ? <span className="block truncate font-revista text-[12px] text-tinta-suave italic">✧ {CATALOGO[carta].nome}</span> : null}
             </li>
           );
@@ -159,20 +159,7 @@ export function LigaDosLeitores({ d, selecao }: { d: Dados; selecao: ReturnType<
         <label className="relative min-w-0 flex-[3]">
           <span className="sr-only">Categoria</span>
           <select value={cat} onChange={(e) => setCat(e.target.value as Categoria)} className={`${select} font-semibold`}>
-            <optgroup label="Leituras de cada pessoa">
-              {CATEGORIAS.filter((c) => c.escopo === "individual").map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.nome}
-                </option>
-              ))}
-            </optgroup>
-            <optgroup label="Neste clube">
-              {CATEGORIAS.filter((c) => c.escopo === "clube").map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.nome}
-                </option>
-              ))}
-            </optgroup>
+            {CATEGORIAS.map(c=><option key={c.id} value={c.id}>{c.nome}</option>)}
           </select>
           {seta}
         </label>
@@ -267,7 +254,7 @@ export function NaMesmaPagina({ d }: { d: Dados }) {
     <section aria-labelledby="t-mesma">
       <div className={linhaTitulo}>
         <h2 id="t-mesma" className={titulo}>
-          na mesma página.
+          Leituras em comum
         </h2>
       </div>
       {a.lidos.length ? (
