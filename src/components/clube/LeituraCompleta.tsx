@@ -227,7 +227,7 @@ function Leitura({
 
   if (embutida) return <div className="mt-3 space-y-3">
     {partes.minha}
-    <details className="rounded-xl border border-linha bg-creme-quente p-3"><summary className="cursor-pointer min-h-9 font-semibold text-sm text-ameixa">Fichas e opiniões <span className="text-cinza font-normal">· {fichas.length}</span></summary><div className="mt-3 space-y-5">{partes.notas}{partes.veredito}{partes.opinioes}<Pendentes membros={membros} fichas={fichas} eu={eu} statusDe={statusDe} clubeId={clubeId} lendoId={lendo.id}/></div></details>
+    <details className="rounded-xl bg-creme-quente p-3"><summary className="cursor-pointer min-h-9 font-semibold text-sm text-ameixa">Fichas e opiniões <span className="text-cinza font-normal">· {fichas.length}</span></summary><div className="mt-3 space-y-5">{partes.notas}{partes.veredito}{partes.opinioes}<Pendentes membros={membros} fichas={fichas} eu={eu} statusDe={statusDe} clubeId={clubeId} lendoId={lendo.id}/></div></details>
     {moderadora?<details className="rounded-xl border border-linha p-3"><summary className="cursor-pointer text-sm font-semibold text-ameixa">Gerenciar leitura</summary>{organizar}</details>:null}
   </div>;
 

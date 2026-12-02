@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useMemo } from "react";
 import { CapaAuto } from "@/components/CapaAuto";
+import { EstanteColetiva } from "@/components/clube/HomeEditorial";
+import { useState } from "react";
 import { useClube } from "@/components/clube/ClubeContexto";
 import { ProximasDoClube, useLivrosDoClube } from "@/components/clube/Proximas";
 import { fichasComAntigas, fichasDoClube, livrosDoClube, media, organiza, type LivroDoClube } from "@/lib/clubes";
@@ -24,7 +26,8 @@ type Secao = (typeof SECOES)[number]["id"];
 const linkLinha = "flex min-h-12 items-center justify-between gap-3 border-t border-linha text-[14px] text-ameixa hover:text-bordo";
 
 function Grade({ livros, clubeId }: { livros: LivroDoClube[]; clubeId: string }) {
-  return (
+  const [vista,setVista]=useState<"estante"|"grade">("estante");
+  return <><div className="mb-3 flex justify-end gap-1" role="group" aria-label="Visualização dos livros">{(["estante","grade"] as const).map(v=><button key={v} type="button" aria-pressed={vista===v} onClick={()=>setVista(v)} className={`min-h-9 rounded-full px-3 text-xs capitalize ${vista===v?"bg-bordo text-creme":"bg-papel text-cinza"}`}>{v}</button>)}</div>{vista==="estante"?<EstanteColetiva livros={livros} clubeId={clubeId} mostrarTitulos/>:(
     <ul className="grid grid-cols-4 gap-3 sm:grid-cols-5 lg:grid-cols-6">
       {livros.map((l) => (
         <li key={l.id}>
@@ -35,7 +38,7 @@ function Grade({ livros, clubeId }: { livros: LivroDoClube[]; clubeId: string })
         </li>
       ))}
     </ul>
-  );
+  )}</>;
 }
 
 function Lidos() {
@@ -116,7 +119,8 @@ function Conteudo() {
   const params = useSearchParams();
   const ver = (SECOES.some((s) => s.id === params.get("ver")) ? params.get("ver") : "proximas") as Secao;
   return (
-    <div className="mx-auto w-full max-w-[720px] px-4 pt-5 pb-10 sm:px-5 lg:px-0 lg:pt-6">
+    <div className="mx-auto w-full max-w-[940px] px-4 pt-5 pb-10 sm:px-5 lg:px-0 lg:pt-6">
+      <header className="mb-4 flex flex-wrap items-center justify-between gap-2"><h1 className="font-revista text-[26px] text-ameixa">Estante do clube</h1><Link href={`/clubes/${clube.id}/biblioteca`} className="min-h-10 content-center text-xs font-semibold text-bordo">Todos os livros e filtros ›</Link></header>
       <div role="tablist" aria-label="Livros do clube" className="flex gap-2">
         {SECOES.map((s) => (
           <button

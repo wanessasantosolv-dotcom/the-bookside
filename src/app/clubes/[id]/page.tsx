@@ -1,4 +1,5 @@
 "use client";
+import {ProximasNaHome,DestaquesClube,ParaOEncontro} from "@/components/clube/HomeEditorial";
 import {PrimeirosPassosClube} from "@/components/clube/PrimeirosPassosClube";
 
 import { CartaoProximas } from "@/components/clube/Proximas";
@@ -183,7 +184,7 @@ function ProximoEncontro({ encontro, clubeId }: { encontro: Encontro; clubeId: s
   const d = new Date(encontro.quando);
   const link = encontro.local && /^https?:\/\//.test(encontro.local) ? encontro.local : null;
   return (
-    <section aria-labelledby="t-encontro">
+    <section aria-labelledby="t-encontro" className="rounded-xl bg-creme-quente p-4 sm:p-5">
       <div className={secao}>
         <h2 id="t-encontro" className={titulo}>
           <TituloEditavel k="encontro" />
@@ -393,57 +394,29 @@ function VisaoAtual() {
     </section>
   );
 
-  // a ordem e a visibilidade dos módulos vêm do club studio (a leitura atual fica sempre no topo)
   const config = modulosDe(identidade);
   const visivel = (m: Modulo) => !config.ocultos.includes(m);
-  const blocos: Record<Modulo, ReactNode> = {
-    progresso: lendo ? <Turma membros={membros} turma={turma} eu={eu} clubeId={clube.id} /> : null,
-    favoritos: amamos,
-    atividade: (
-      <section id="novidades" aria-labelledby="t-rolando" className="scroll-mt-24">
-        <div className={secao}>
-          <h2 id="t-rolando" className={titulo}>
-            <TituloEditavel k="atividade" />
-          </h2>
-          
-        </div>
-        <FeedDoClube limite={3} />
-        <Link href={`/clubes/${clube.id}/conversa`} className={`${linkSecao} mt-2`}>
-          Ver toda a conversa
-        </Link>
-      </section>
-    ),
-    encontro: proximo ? <ProximoEncontro encontro={proximo} clubeId={clube.id} /> : null,
-    membros: quemEsta,
-    liga: <ResumoLiga />,
-    proximas: <SugerirRapido clubeId={clube.id} votacao={modoDe(clube) === "votacao"} fila={sugestoes} membros={membros} eu={eu} />,
-  };
-  // favoritos agora ficam em Livros → Favoritos; o início mostra o que está acontecendo
-  const principais: Modulo[] = ["progresso", "atividade"];
-  const ordemPrincipal = config.ordem.filter((m) => principais.includes(m) && visivel(m));
-  const ordemLateral = config.ordem.filter((m) => !principais.includes(m) && visivel(m));
-
-  return (
-    <div className="grid gap-6 px-4 pt-5 sm:px-5 lg:grid-cols-[minmax(0,1.65fr)_minmax(260px,1fr)] lg:gap-8 lg:px-0 lg:pt-6">
-      <div className="min-w-0 space-y-6">
-        {leitura}
-        {ordemPrincipal.includes("progresso") ? blocos.progresso : null}
-        {/* no celular, o próximo passo do clube (votar, vez, sorteio) logo abaixo da leitura */}
-        <div className="empty:hidden lg:hidden">
-          <CartaoProximas />
-        </div>
-        {visivel("encontro") && proximo ? <div className="lg:hidden">{blocos.encontro}</div> : null}
-        {ordemPrincipal.filter(m=>m!=="progresso").map(m=><div key={m}>{blocos[m]}</div>)}
-      </div>
-      <aside className="min-w-0 space-y-6 lg:border-l lg:border-linha lg:pl-7">
-        {ordemLateral.includes("encontro")&&proximo?<div className="hidden lg:block">{blocos.encontro}</div>:null}
-        <div className="hidden empty:hidden lg:block">
-          <CartaoProximas />
-        </div>
-        {ordemLateral.filter(m=>!["encontro","membros","liga","proximas","favoritos"].includes(m)).map(m=><div key={m}>{blocos[m]}</div>)}
-      </aside>
+  const base="/clubes/"+clube.id;
+  const ultima=[...livros].filter(l=>l.estado==="lido").sort((a,b)=>(b.encerrado_em??b.criado_em).localeCompare(a.encerrado_em??a.criado_em))[0];
+  const faltaFicha=ultima&&eu&&!fichas.some(f=>f.clube_livro_id===ultima.id&&f.autor===eu);
+  const encontro=visivel("encontro")?(proximo?<ProximoEncontro encontro={proximo} clubeId={clube.id}/>:organiza(papel)?<Link href={base+"/agenda"} className="block rounded-xl bg-rosa-fundo p-4"><h2 className="font-revista text-xl text-ameixa">Próximo encontro</h2><p className="mt-2 text-xs text-cinza">Ainda sem data marcada.</p><span className="mt-2 block text-sm font-semibold text-bordo">Marcar encontro ›</span></Link>:null):null;
+  return <div className="grid min-w-0 gap-5 px-4 pb-8 pt-5 sm:px-5 lg:grid-cols-[minmax(0,1.5fr)_minmax(270px,1fr)] lg:gap-x-7 lg:px-0">
+    <div className="min-w-0 space-y-5">
+      {leitura}
+      {faltaFicha?<Link href={base+"/ficha/"+ultima.id} className="flex items-center justify-between gap-3 rounded-xl bg-diario-suave p-4 text-diario-tinta"><div><p className="text-sm font-semibold">Avalie a última leitura</p><p className="mt-1 text-xs">{ultima.livro.titulo}</p></div><span aria-hidden>›</span></Link>:null}
+      {lendo&&visivel("progresso")?<Turma membros={membros} turma={turma} eu={eu} clubeId={clube.id}/>:null}
+      <div className="lg:hidden">{encontro}</div>
+      {visivel("proximas")?<ProximasNaHome clube={clube} livros={livros} membros={membros} eu={eu}/>:null}
+      {visivel("atividade")?<section aria-label="Atividade recente"><div className={secao}><h2 className={titulo}>Últimas conversas</h2><Link href={base+"/conversa"} className={linkSecao}>Ver conversa ›</Link></div><FeedDoClube limite={2}/></section>:null}
     </div>
-  );
+    <aside className="min-w-0 space-y-5">
+      <div className="hidden lg:block">{encontro}</div>
+      <DestaquesClube clubeId={clube.id} livros={livros} fichas={fichas} encontros={encontros}/>
+      <ParaOEncontro clube={clube} papel={papel}/>
+      {visivel("favoritos")&&amados.length?amamos:null}
+      {visivel("membros")?quemEsta:null}
+    </aside>
+  </div>;
 
 }
 
