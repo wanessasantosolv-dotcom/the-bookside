@@ -30,7 +30,9 @@ import { progressoDe, EntrePalavras } from "./Edicao";
 import { CalendarioDeLeitura } from "@/components/perfil/CalendarioDeLeitura";
 import { ConteudoDescobrir } from "@/components/descobrir/ConteudoDescobrir";
 import { Suspense } from "react";
-import { JournalTemporario, clubesComEncontro, dataDoEncontro, registrarProgresso } from "./Secoes";
+import { JournalTemporario, clubesComEncontro, dataDoEncontro } from "./Secoes";
+import { CamposProgresso } from "@/components/CamposProgresso";
+import { registroDoLivro, salvarRegistro, percentualDoLivro, rotuloDoProgresso } from "@/lib/progresso-pessoal";
 
 /*
  * Início em blocos: cada tipo de informação tem um tom suave e um lugar fixos.
@@ -39,7 +41,7 @@ import { JournalTemporario, clubesComEncontro, dataDoEncontro, registrarProgress
  * Bordô fica para as ações principais. Tudo em tokens (claro e escuro).
  */
 
-const pct = (l: LivroSalvo) => (l.paginas && l.paginaAtual ? Math.min(100, Math.round((l.paginaAtual / l.paginas) * 100)) : null);
+const pct = percentualDoLivro;
 
 function Icone({ d, tamanho = 18 }: { d: string; tamanho?: number }) {
   return (
@@ -101,8 +103,7 @@ function Topo({ novo = false }: { novo?: boolean }) {
 function Progresso({ l, contextual }: { l: LivroSalvo; contextual: boolean }) {
   const editarLivro = usePerfil((s) => s.editarLivro);
   const [aberto, setAberto] = useState(false);
-  const [pagina, setPagina] = useState(l.paginaAtual ?? 0);
-  const [total, setTotal] = useState(l.paginas ?? 0);
+  const [registro,setRegistro]=useState(()=>registroDoLivro(l));
   const [aviso, setAviso] = useState("");
   const [concluir, setConcluir] = useState(false);
   const gatilho = useRef<HTMLButtonElement>(null);
@@ -113,7 +114,7 @@ function Progresso({ l, contextual }: { l: LivroSalvo; contextual: boolean }) {
     requestAnimationFrame(() => (concluir ? opcoes : gatilho).current?.focus());
   };
   const salvar = (termino?: Termino) => {
-    registrarProgresso(editarLivro, l, pagina, total, termino);
+    salvarRegistro(editarLivro,l,registro,termino);
     setConcluir(false);
     if (contextual) fechar();
     else setAberto(false);
@@ -128,13 +129,11 @@ function Progresso({ l, contextual }: { l: LivroSalvo; contextual: boolean }) {
     <div className={estilos.acoes}>
       <Link href={`/foco?livro=${encodeURIComponent(l.id)}`} className={estilos.iniciarFoco}>▷ Iniciar sessão</Link>
       <button ref={gatilho} type="button" onClick={() => {
-        setPagina(l.paginaAtual ?? 0);
-        setTotal(l.paginas ?? 0);
+        setRegistro(registroDoLivro(l));
         setAberto(true);
       }}>Registrar progresso ↗</button>
       <button ref={opcoes} type="button" aria-label={`Concluir leitura de ${l.titulo}`} onClick={() => {
-        setPagina(l.paginaAtual ?? 0);
-        setTotal(l.paginas ?? 0);
+        setRegistro(registroDoLivro(l));
         setConcluir(true);
       }}>Concluir livro</button>
       <span role="status" className={estilos.aviso}>{aviso}</span>
@@ -142,17 +141,10 @@ function Progresso({ l, contextual }: { l: LivroSalvo; contextual: boolean }) {
       {aberto ? (
         <PainelContextual titulo="Registrar progresso" aoFechar={fechar}>
           <p className={estilos.livroPainel}>{l.titulo}</p>
-          {(
-            <div className={estilos.campos}>
-              <label>Página atual<input autoFocus type="number" inputMode="numeric" min={0} max={total || 99999} value={pagina} onChange={(e) => setPagina(Math.max(0, Math.min(total || 99999, Number(e.target.value) || 0)))} /></label>
-              {l.paginas ? <p>{l.paginas} páginas no total</p> : (
-                <label>Total de páginas<input type="number" inputMode="numeric" min={1} max={99999} value={total || ""} onChange={(e) => setTotal(Math.min(99999, Math.max(0, Number(e.target.value) || 0)))} /></label>
-              )}
-            </div>
-          )}
+          <CamposProgresso livro={l} registro={registro} onChange={setRegistro}/>
           <footer>
             <button type="button" onClick={fechar}>Cancelar</button>
-            <button type="button" disabled={total > 0 && pagina > total} onClick={() => salvar()}>Salvar progresso</button>
+            <button type="button" disabled={registro.total > 0 && registro.valor > registro.total} onClick={() => salvar()}>Salvar progresso</button>
           </footer>
         </PainelContextual>
       ) : null}
@@ -161,7 +153,7 @@ function Progresso({ l, contextual }: { l: LivroSalvo; contextual: boolean }) {
   if (!aberto)
     return (
       <div className="flex flex-wrap items-center gap-2">
-        <button type="button" onClick={() => setAberto(true)} className="inline-flex h-10 items-center gap-1.5 rounded-md bg-bordo px-4 text-[13px] font-semibold text-creme hover:bg-bordo-suave">
+        <button type="button" onClick={() => {setRegistro(registroDoLivro(l));setAberto(true)}} className="inline-flex h-10 items-center gap-1.5 rounded-md bg-bordo px-4 text-[13px] font-semibold text-creme hover:bg-bordo-suave">
           <Icone d={ICONES.mais} tamanho={14} />
           <span className="sm:hidden">Progresso</span>
           <span className="hidden sm:inline">Registrar progresso</span>
@@ -177,16 +169,9 @@ function Progresso({ l, contextual }: { l: LivroSalvo; contextual: boolean }) {
         ) : null}
       </div>
     );
-  const campo = "h-10 w-20 rounded-[8px] border border-bege bg-creme px-2 text-[15px] text-ameixa outline-none focus:border-bordo";
   return (
     <div className="rounded-[12px] bg-creme-quente p-3 text-ameixa">
-      <label className="flex flex-wrap items-center gap-2 text-[13px]">
-        Página
-        <input type="number" inputMode="numeric" min={0} max={total || undefined} value={pagina || ""} onChange={(e) => setPagina(Math.max(0, Math.min(total || 99999, Number(e.target.value) || 0)))} className={campo} autoFocus />
-        de
-        {l.paginas ? <b className="font-semibold">{l.paginas}</b> : <input type="number" inputMode="numeric" min={1} placeholder="total" value={total || ""} onChange={(e) => setTotal(Math.max(0, Number(e.target.value) || 0))} className={campo} />}
-      </label>
-      {total ? <input type="range" min={0} max={total} value={pagina} onChange={(e) => setPagina(Number(e.target.value))} aria-label="Página atual" className="mt-2 w-full accent-[var(--color-bordo)]" /> : null}
+      <CamposProgresso livro={l} registro={registro} onChange={setRegistro}/>
       <div className="mt-2 flex flex-wrap gap-2">
         <button type="button" onClick={() => salvar()} className="h-10 rounded-md bg-bordo px-4 text-[13px] font-semibold text-creme">
           Salvar
@@ -201,7 +186,7 @@ function Progresso({ l, contextual }: { l: LivroSalvo; contextual: boolean }) {
 
 function CartaoLeitura({ l, junto, novo }: { l: LivroSalvo; junto: { id: string; nomes: string } | null; novo: boolean }) {
   const p = pct(l);
-  const faltam = l.paginas && l.paginaAtual ? Math.max(0, l.paginas - l.paginaAtual) : null;
+  const faltam = (l.unidadeProgresso??"pagina")==="pagina" && l.paginas && l.paginaAtual ? Math.max(0, l.paginas - l.paginaAtual) : null;
   return (
     <div className={novo ? estilos.cartaoLeitura : "flex h-full gap-4 rounded-md bg-creme-quente border border-linha p-4 text-ameixa sm:gap-5 sm:p-5"}>
       {/* a capa como objeto: sombra curta e marcador de página */}
@@ -226,15 +211,15 @@ function CartaoLeitura({ l, junto, novo }: { l: LivroSalvo; junto: { id: string;
           {p !== null ? (
             <>
               <p className="flex justify-between text-[12px] text-tinta-suave tabular-nums">
-                <span>{l.paginaAtual} de {l.paginas} páginas</span>
-                {novo ? <span>{p}%</span> : faltam ? <span>Faltam {faltam}</span> : null}
+                <span>{rotuloDoProgresso(l)}</span>
+                {novo && l.unidadeProgresso!=="percentual" ? <span>{p}%</span> : faltam ? <span>Faltam {faltam}</span> : null}
               </p>
               <span className="mt-1.5 mb-3 block h-[5px] rounded-sm bg-linha" role="progressbar" aria-valuenow={p} aria-valuemin={0} aria-valuemax={100} aria-label="Progresso da leitura">
                 <span className="block h-full rounded-full bg-descoberta" style={{ width: `${Math.max(3, p)}%` }} />
               </span>
             </>
           ) : (
-            <p className="mb-3 text-[12px] text-cinza">Sem progresso registrado</p>
+            <p className="mb-3 text-[12px] text-cinza">{rotuloDoProgresso(l)}</p>
           )}
           <Progresso l={l} contextual={novo} />
         </div>

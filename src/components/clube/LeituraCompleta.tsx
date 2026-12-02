@@ -102,7 +102,7 @@ export function LeituraCompleta({ embutida = false, livroId }: { embutida?: bool
     const [fichas, progresso, encontros] = lendo
       ? await Promise.all([fichasDe(lendo.id), progressoDe(lendo.id), encontrosDe(clube.id).catch(() => [] as Encontro[])])
       : [[] as Ficha[], [] as Progresso[], [] as Encontro[]];
-    const turma = lendo ? await andamentoDasMembros(lendo, membros, fichas).catch(() => new Map<string, AndamentoMembro>()) : new Map<string, AndamentoMembro>();
+    const turma = lendo ? await andamentoDasMembros(lendo, membros, fichas, progresso).catch(() => new Map<string, AndamentoMembro>()) : new Map<string, AndamentoMembro>();
     return { livros, lendo, fichas, progresso, encontros, turma };
   }, [clube.id, membros.length, livroId]);
 
@@ -358,7 +358,7 @@ function MinhaLeitura({
 }) {
   const editarLivro = usePerfil((s) => s.editarLivro);
   const total = pessoal?.paginas ?? lendo.livro.paginas;
-  const paginaSalva = pessoal?.paginaAtual ?? (progresso?.unidade === "pagina" ? (progresso.numero ?? undefined) : undefined);
+  const paginaSalva = progresso?.unidade === "pagina" ? progresso.numero ?? undefined : pessoal?.paginaAtual;
   // tudo responde na hora (otimista) e salva por trás
   const [estado, setEstado] = useState<StatusLeitura>(status);
   const [pagina, setPagina] = useState<number>(paginaSalva ?? 0);
@@ -404,7 +404,7 @@ function MinhaLeitura({
       const existente = livroPessoalDoClube(usePerfil.getState().livros, lendo.livro);
       if (existente?.status !== "lido") editarLivro(
         { id: existente?.id ?? pessoal?.id ?? lendo.livro.id, titulo: lendo.livro.titulo, autor: lendo.livro.autor, capa: lendo.livro.capa },
-        { paginaAtual: p, paginas: total, ...(estado === "nao_comecei" && p > 0 ? { status: "lendo" as const } : {}) },
+        { paginaAtual: p, paginas: total, unidadeProgresso:"pagina", ...(estado === "nao_comecei" && p > 0 ? { status: "lendo" as const } : {}) },
       );
       if (estado === "nao_comecei" && p > 0) {
         setEstado("lendo");
@@ -420,11 +420,10 @@ function MinhaLeitura({
 
   async function salvarCapitulo() {
     const n = Number(capitulo);
-    if (!capitulo || Number.isNaN(n)) return;
+    if (!capitulo || !Number.isFinite(n) || n<1 || n>99999) return;
     setSalvando("salvando");
-    await marcarMarca(lendo.id, "capitulo", Math.round(n));
-    setSalvando("salvo");
-    recarregar();
+    setErroEstado("");
+    try {await marcarMarca(lendo.id,"capitulo",Math.round(n));const existente=livroPessoalDoClube(usePerfil.getState().livros,lendo.livro);if(existente?.status!=="lido")editarLivro({...lendo.livro,id:existente?.id??lendo.livro.id},{status:"lendo",unidadeProgresso:"capitulo",capituloAtual:Math.round(n)});setEstado("lendo");setSalvando("salvo");recarregar()} catch {setSalvando("");setErroEstado("Não foi possível salvar o capítulo.")}
   }
 
   const passo = "grid h-10 min-w-11 place-items-center rounded-[6px] border border-linha px-2 text-[13px] font-semibold text-ameixa hover:border-bordo active:scale-95";
@@ -440,7 +439,7 @@ function MinhaLeitura({
         </span>
       </div>
 
-      {/* a barra é o controle: arraste até a página em que parou */}
+      <div className="mb-4 flex gap-1 rounded-xl bg-creme-quente p-1" role="group" aria-label="Unidade de progresso"><button type="button" aria-pressed={!porCapitulo} onClick={()=>setPorCapitulo(false)} disabled={!total} className={`min-h-10 flex-1 rounded-lg text-sm font-semibold ${!porCapitulo?"bg-bordo text-creme":"text-cinza"} disabled:opacity-50`}>Página</button><button type="button" aria-pressed={porCapitulo} onClick={()=>setPorCapitulo(true)} className={`min-h-10 flex-1 rounded-lg text-sm font-semibold ${porCapitulo?"bg-bordo text-creme":"text-cinza"}`}>Capítulo</button></div>
       {total && !porCapitulo ? (
         <div className="mt-1">
           <div className="relative h-6">
@@ -589,7 +588,7 @@ function CadaUm({
             s === "terminei"
               ? "concluiu"
               : s === "lendo" || a?.estado === "lendo"
-                ? a?.pct !== undefined
+                ? marca?.unidade==="capitulo" && marca.numero!=null ? `Cap. ${marca.numero}` : a?.pct !== undefined
                   ? `lendo · ${a.pct}%`
                   : marca?.numero != null
                     ? `lendo · ${marca.unidade === "capitulo" ? "cap." : "pág."} ${marca.numero}`
@@ -604,7 +603,7 @@ function CadaUm({
                   <span className={`flex-none text-[11px] ${s === "terminei" ? "font-semibold text-bordo" : "text-tinta-suave"}`}>{rotulo}</span>
                 </span>
                 <span className="mt-1.5 block">
-                  <Barra pct={pct} cor={corDe.get(m.usuario_id)} alta={4} />
+                  {s==="terminei"||a?.pct!==undefined?<Barra pct={pct} cor={corDe.get(m.usuario_id)} alta={4}/>:null}
                 </span>
               </span>
             </li>

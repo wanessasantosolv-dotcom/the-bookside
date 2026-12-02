@@ -657,15 +657,14 @@ export async function marcarMarca(livroId: string, unidade: UnidadeMarca, numero
  * O progresso é um só: quando a pessoa atualiza a página (ou termina) um livro
  * na estante dela, a leitura do mesmo livro nos clubes acompanha.
  */
-export async function sincronizarProgressoNosClubes(livro: { id: string; titulo: string }, pagina: number, terminou: boolean) {
+export async function sincronizarProgressoNosClubes(livro: { id: string; titulo: string }, pagina: number, terminou: boolean, unidade: UnidadeMarca="pagina") {
   try {
     const clubes = await meusClubes();
     const chave = chaveLivro(livro.titulo);
     await Promise.all(
-      clubes
-        .map((c) => c.lendo)
-        .filter((l): l is LivroDoClube => !!l && (l.livro.id === livro.id || chaveLivro(l.livro.titulo) === chave))
-        .map((l) => (terminou ? marcarProgresso(l.id, "terminei") : pagina > 0 ? marcarMarca(l.id, "pagina", pagina) : null)),
+      (await Promise.all(clubes.map(c=>livrosDoClube(c.id)))).flat()
+        .filter(l=>l.estado==="lendo" && (l.livro.id===livro.id || chaveLivro(l.livro.titulo)===chave))
+        .map(l=>terminou?marcarProgresso(l.id,"terminei"):pagina>0?marcarMarca(l.id,unidade,pagina):null),
     );
   } catch {
     /* sem conta ou sem rede: fica só na estante pessoal */
@@ -841,6 +840,8 @@ export type AndamentoMembro = {
   estado: "terminou" | "lendo" | "nao";
   /** 0–100, quando a pessoa marcou a página */
   pct?: number;
+  unidade?: UnidadeMarca;
+  numero?: number;
 };
 
 /**
@@ -851,8 +852,10 @@ export async function andamentoDasMembros(
   l: LivroDoClube,
   membros: Membro[],
   fichas: Ficha[],
+  registros?: Progresso[],
 ): Promise<Map<string, AndamentoMembro>> {
   const res = new Map<string, AndamentoMembro>();
+  const marcas=registros??await progressoDe(l.id).catch(()=>[] as Progresso[]);
   const { data } = membros.length
     ? await db()
         .from("perfis_publicos")
@@ -882,6 +885,8 @@ export async function andamentoDasMembros(
     const meu = (p?.livros ?? []).find(
       (x) => x.id === l.livro.id || chaveLivro(x.titulo ?? "") === chave,
     );
+    const marca=marcas.find(p=>p.usuario_id===m.usuario_id);
+    if(marca){if(marca.status==="terminei")res.set(m.usuario_id,{estado:"terminou",pct:100});else if(marca.status==="nao_comecei")res.set(m.usuario_id,{estado:"nao",pct:0});else{const total=meu?.paginas??l.livro.paginas;res.set(m.usuario_id,{estado:"lendo",unidade:marca.unidade??undefined,numero:marca.numero??undefined,pct:marca.unidade==="pagina"&&marca.numero!=null&&total?Math.min(100,Math.round(marca.numero/total*100)):undefined})}continue}
     if (meu?.status === "lido") res.set(m.usuario_id, { estado: "terminou" });
     else if (meu?.status === "lendo" || meu?.paginaAtual) {
       const total = meu.paginas ?? l.livro.paginas;

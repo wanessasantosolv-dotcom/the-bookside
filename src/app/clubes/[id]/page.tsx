@@ -49,7 +49,7 @@ function Barra({ valor, suave }: { valor: number; suave?: boolean }) {
 }
 
 const rotuloAndamento = (a?: AndamentoMembro) =>
-  !a || a.estado === "nao" ? "ainda não começou" : a.estado === "terminou" ? "concluiu" : a.pct !== undefined ? `${a.pct}%` : "lendo";
+  !a || a.estado === "nao" ? "ainda não começou" : a.estado === "terminou" ? "concluiu" : a.unidade==="capitulo"&&a.numero!=null?`Cap. ${a.numero}`:a.pct !== undefined ? `${a.pct}%` : a.numero!=null?`Pág. ${a.numero}`:"lendo";
 
 const pctDe = (a?: AndamentoMembro) => (!a || a.estado === "nao" ? 0 : a.estado === "terminou" ? 100 : (a.pct ?? 0));
 
@@ -73,7 +73,9 @@ function LeituraAtual({
   const meu = meusLivros.find((l) => l.id === lendo.livro.id || l.titulo.toLowerCase() === lendo.livro.titulo.toLowerCase());
   const meuPct =
     meu?.status === "lido" ? 100 : meu?.paginas && meu.paginaAtual ? Math.min(100, Math.round((meu.paginaAtual / meu.paginas) * 100)) : null;
-  const coletivo = membros.length ? Math.round(membros.reduce((t, m) => t + pctDe(turma.get(m.usuario_id)), 0) / membros.length) : null;
+  const quantificados=membros.filter(m=>turma.get(m.usuario_id)?.pct!==undefined||turma.get(m.usuario_id)?.estado==="terminou");
+  const coletivo=quantificados.length?Math.round(quantificados.reduce((t,m)=>t+pctDe(turma.get(m.usuario_id)),0)/quantificados.length):null;
+  const marca=turma.get(eu??"");
   return (
     <article className="flex gap-4 rounded-xl bg-creme-quente p-4 sm:p-5 lg:gap-5">
       <Link href={`/clubes/${clubeId}/leitura?livro=${encodeURIComponent(lendo.id)}`} className="w-[88px] flex-none lg:w-[108px]">
@@ -98,10 +100,10 @@ function LeituraAtual({
           <div>
             <p className="flex items-baseline justify-between text-[12px]">
               <span className="font-semibold text-ameixa">Minha leitura</span>
-              <span className="text-bordo tabular-nums">{meuPct !== null ? `${meuPct}%` : "—"}</span>
+              <span className="text-bordo tabular-nums">{marca?.unidade==="capitulo"?rotuloAndamento(marca):meuPct!==null?`${meuPct}%`:rotuloAndamento(marca)}</span>
             </p>
             <div className="mt-1.5">
-              <Barra valor={meuPct ?? 0} />
+              {marca?.unidade!=="capitulo"?<Barra valor={meuPct??0}/>:null}
             </div>
           </div>
           {coletivo !== null ? (
@@ -157,9 +159,9 @@ function Turma({ membros, turma, eu, clubeId }: { membros: Membro[]; turma: Map<
                     {!a || a.estado === "nao" ? "—" : rotuloAndamento(a)}
                   </span>
                 </span>
-                <span className="mt-1.5 block h-1 rounded-full bg-linha" aria-hidden>
+                {a?.unidade!=="capitulo"?<span className="mt-1.5 block h-1 rounded-full bg-linha" aria-hidden>
                   <span className="block h-full rounded-full bg-bordo" style={{ width: `${pctDe(a)}%` }} />
-                </span>
+                </span>:null}
               </span>
             </li>
           );
