@@ -1,10 +1,10 @@
 # A biblioteca do Bookside
 
-Acesso: /descobrir/biblioteca. Diálogo ramificado, até 4 respostas, prateleiras com até 6 capas clicáveis, edição em português confirmada no Google Books e filtro de tamanho (não apresenta tamanho desconhecido quando definido). Livros já na estante são excluídos; rejeição vale na sessão.
+Acesso: /descobrir/biblioteca. Diálogo ramificado, até 4 respostas, prateleiras com até 6 capas clicáveis, edição em português confirmada no Google Books e preferência de tamanho (alternativas com tamanho diferente/desconhecido são sinalizadas). Livros já na estante são excluídos; rejeição vale na sessão.
 
 ## Configuração
 - Reutiliza GOOGLE_BOOKS_API_KEY, GEMINI_API_KEY e GROQ_API_KEY do projeto.
-- Pesquisa web pelo mesmo motor de Descobrir: Gemini com Google Search; alternativa Tavily + Groq/Gemini. Usa as chaves existentes. Sem evidência externa, apresenta catálogo identificado como alternativa. Nenhuma chave Brave é necessária. A busca envia apenas critérios escolhidos, sem dados da conta.
+- Pesquisa web pelo mesmo motor de Descobrir: Gemini com Google Search; alternativa Tavily + Groq/Gemini. Usa as chaves existentes. Sem evidência externa ou com poucos resultados, usa a curadoria editorial já cadastrada e depois consultas ao catálogo. A origem é identificada por livro. O critério principal orienta a reserva; tamanho e demais preferências orientam a ordenação. Nenhuma chave Brave é necessária. A busca envia apenas critérios escolhidos, sem dados da conta.
 - Reaproveita a confirmação de edições em português no servidor, sem repetir consultas no cliente. Cache de resultados com fontes em memória por 6h; limite por conta e instância de 8 pesquisas por hora.
 - Adicionar as artes aprovadas em public/biblioteca/lendo.webp, ouvindo.webp e buscando.webp. Cenário provisório CSS se arquivos não estiverem disponíveis. As artes devem ter proporção 3:4, com as duas primeiras prateleiras vazias no mesmo lugar. Coordenadas do overlay são proporcionais ao cenário.
 - Conversa livre, animações detalhadas e histórico persistente ficam para outra rodada.

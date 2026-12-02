@@ -24,11 +24,11 @@ export async function POST(req:Request){
  // Apenas critérios anônimos, sem dados da conta ou histórico.
  try{
  const r=await executarDescoberta({consulta:c.consulta,criterios:c.termos,contexto:"Selecionar obras literárias com edição em português; considerar o tamanho solicitado quando informado."},req.signal);
- const livros:Livro[]=r.resultados.filter(x=>x.pesquisaExterna&&x.fontes.length>0&&x.livro.capa&&(c.min===undefined||!!x.livro.paginas&&x.livro.paginas>=c.min)&&(c.max===undefined||!!x.livro.paginas&&x.livro.paginas<=c.max)).map(x=>({...x.livro,motivo:x.porque,fonte:{titulo:x.fontes[0].titulo,url:x.fontes[0].url}})).slice(0,12);
+ const livros:Livro[]=r.resultados.filter(x=>x.pesquisaExterna&&x.fontes.length>0&&x.livro.capa).map(x=>({...x.livro,motivo:x.porque,fonte:{titulo:x.fontes[0].titulo,url:x.fontes[0].url}})).slice(0,12);
  if(livros.length&&!req.signal.aborted){
   if(cache.size>=200)cache.delete(cache.keys().next().value!);
   cache.set(chave,{em:Date.now(),livros});
  }
- return Response.json({livros,modo:livros.length?"web":"catalogo"});
- }catch{return Response.json({livros:[],modo:"catalogo"});}
+ return Response.json({livros,modo:livros.length?"web":"catalogo",diagnostico:r.diagnostico?.etapa??null,candidatos:r.medidas.candidatos,semEdicaoPt:r.medidas.semEdicaoPt});
+ }catch{return Response.json({livros:[],modo:"catalogo",diagnostico:"pesquisa-falhou"});}
 }

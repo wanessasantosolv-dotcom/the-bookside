@@ -9,15 +9,16 @@ import {usePerfil} from "@/lib/perfil-store";
 import {supabase} from "@/lib/supabase";
 import {corDoLivro} from "@/lib/cores";
 import type {LivroDescoberto} from "@/lib/descoberta-servidor";
+import {reservaBiblioteca,ordenarBiblioteca,tamanhoDaBiblioteca,type LivroBiblioteca} from "@/lib/biblioteca-reserva";
 import {proxima,criterios,type Resposta} from "@/lib/biblioteca-dialogo";
 import styles from "./biblioteca.module.css";
 
-type Livro=LivroBusca & {motivo?:string;fonte?:{titulo:string;url:string}};
+type Livro=LivroBiblioteca;
 type Pose="lendo"|"ouvindo"|"buscando";
 const cores=["#f0c4d1","#d9dcf6","#e4e8b9","#f8df91","#e8c9a9"];
 export function BibliotecaDoGato(){
  const hidratado=useHidratado(),livros=usePerfil(s=>s.livros),editar=usePerfil(s=>s.editarLivro);
- const [respostas,setRespostas]=useState<Resposta[]>([]),[variante,setVariante]=useState(0),[pose,setPose]=useState<Pose>("lendo"),[lista,setLista]=useState<Livro[]>([]),[vitrine,setVitrine]=useState<Livro[]>([]),[selecionado,setSelecionado]=useState<Livro|null>(null),[rejeitados,setRejeitados]=useState<string[]>([]),[buscando,setBuscando]=useState(false),[erro,setErro]=useState(""),[modo,setModo]=useState("catalogo"),[arte,setArte]=useState(false);
+ const [respostas,setRespostas]=useState<Resposta[]>([]),[variante,setVariante]=useState(0),[pose,setPose]=useState<Pose>("lendo"),[lista,setLista]=useState<Livro[]>([]),[vitrine,setVitrine]=useState<Livro[]>([]),[selecionado,setSelecionado]=useState<Livro|null>(null),[rejeitados,setRejeitados]=useState<string[]>([]),[buscando,setBuscando]=useState(false),[erro,setErro]=useState(""),[aviso,setAviso]=useState(""),[arte,setArte]=useState(false);
  const pedido=useRef<AbortController|null>(null);
  const pergunta=proxima(respostas,variante);
  useEffect(()=>{setVariante(Math.floor(Math.random()*2));let ativo=true;Promise.all(["lendo","ouvindo","buscando"].map(p=>new Promise<boolean>(resolve=>{const img=new Image();img.onload=()=>resolve(true);img.onerror=()=>resolve(false);img.src="/biblioteca/"+p+".webp"}))).then(ok=>{if(ativo)setArte(ok.every(Boolean))});return ()=>{ativo=false;pedido.current?.abort()}},[]);
@@ -26,38 +27,49 @@ export function BibliotecaDoGato(){
  const disponiveis=(ls:Livro[])=>ls.filter(l=>!livros.some(x=>x.id===l.id||chaveTitulo(x.titulo)===chaveTitulo(l.titulo))&&!rejeitados.includes(chaveTitulo(l.titulo)));
  const exibidos=disponiveis(pergunta?vitrine:lista).slice(0,6);
  const destaque=buscando?null:selecionado??(!pergunta?exibidos[0]??null:null);
- const reset=()=>{pedido.current?.abort();setRespostas([]);setVariante(v=>1-v);setPose("lendo");setLista([]);setSelecionado(null);setBuscando(false);setErro("");setModo("catalogo")};
- const voltar=()=>{pedido.current?.abort();setBuscando(false);setRespostas(r=>r.slice(0,-1));setLista([]);setSelecionado(null);setErro("");setPose("ouvindo")};
+ const reset=()=>{pedido.current?.abort();setRespostas([]);setVariante(v=>1-v);setPose("lendo");setLista([]);setSelecionado(null);setBuscando(false);setErro("");setAviso("")};
+ const voltar=()=>{pedido.current?.abort();setBuscando(false);setRespostas(r=>r.slice(0,-1));setLista([]);setSelecionado(null);setErro("");setAviso("");setPose("ouvindo")};
  async function procurar(rs:Resposta[]){
  pedido.current?.abort();const ctrl=new AbortController();pedido.current=ctrl;
- setBuscando(true);setPose("buscando");setErro("");setSelecionado(null);setLista([]);
+ setBuscando(true);setPose("buscando");setErro("");setAviso("");setSelecionado(null);setLista([]);
  const c=criterios(rs);
- let resultado:Livro[]=[],origem="catalogo";
+ const excluidos=new Set([...usePerfil.getState().livros.map(l=>chaveTitulo(l.titulo)),...rejeitados]);
+ const vistos=new Set(excluidos);
+ const resultado:Livro[]=[];
+ const juntar=(ls:Livro[])=>{for(const l of ls){const k=chaveTitulo(l.titulo);if(!k||vistos.has(k)||tenho(l))continue;vistos.add(k);resultado.push(l)}};
+ let problema="";
  try{
- const session=await supabase?.auth.getSession();const token=session?.data.session?.access_token;
- if(token){
- const r=await fetch("/api/biblioteca",{method:"POST",signal:ctrl.signal,headers:{"content-type":"application/json",authorization:"Bearer "+token},body:JSON.stringify({respostas:rs})}).catch(()=>null);
- if(r?.ok){const d=await r.json() as {livros?:(LivroDescoberto & {motivo?:string;fonte?:{titulo:string;url:string}})[];modo?:string};
- origem=d.modo==="web"?"web":"catalogo";
- resultado=(d.livros??[]).filter(l=>ehEdicaoPt(l)&&l.capa&&!naoLiterario(l)).map(l=>({...l,cor:corDoLivro(l.id)}));}
- }
- const noTamanho=(l:Livro)=> (c.min===undefined||!!l.paginas&&l.paginas>=c.min)&&(c.max===undefined||!!l.paginas&&l.paginas<=c.max);
- const vistos=new Set<string>();
- const limpar=(ls:Livro[])=>ls.filter(l=>{const k=chaveTitulo(l.titulo);if(vistos.has(k)||tenho(l)||rejeitados.includes(k)||!noTamanho(l))return false;vistos.add(k);return true});
- resultado=limpar(resultado);
- if(!resultado.length&&!ctrl.signal.aborted){
- origem="catalogo";
- const termos=c.termos.filter(t=>!t.startsWith("livros "));
- const q='subject:"'+c.assunto+'"'+(termos.length?" "+termos[0]:"");
- let ls=await livrosDoGoogle(q,"pt",ctrl.signal).catch(()=>[] as LivroBusca[]);
- if(!ls.length)ls=await livrosDoGoogle('subject:"'+c.assunto+'"',"pt",ctrl.signal).catch(()=>[] as LivroBusca[]);
- resultado=limpar(ls.filter(l=>ehEdicaoPt(l)&&l.capa&&!naoLiterario(l)));
- }
+ const session=await supabase?.auth.getSession().catch(()=>null);const token=session?.data.session?.access_token;
+ if(token&&!ctrl.signal.aborted){
+ const r=await fetch("/api/biblioteca",{method:"POST",signal:AbortSignal.any([ctrl.signal,AbortSignal.timeout(55000)]),headers:{"content-type":"application/json",authorization:"Bearer "+token},body:JSON.stringify({respostas:rs})}).catch(()=>null);
+ if(r?.ok){
+ const d=await r.json().catch(()=>null) as {livros?:(LivroDescoberto & {motivo?:string;fonte?:{titulo:string;url:string}})[];diagnostico?:string}|null;
+ juntar((d?.livros??[]).filter(l=>ehEdicaoPt(l)&&l.capa&&!naoLiterario(l)).map(l=>({...l,cor:corDoLivro(l.id),origem:"web" as const})));
+ if(d?.diagnostico==="pesquisa-falhou"||!d)problema="A pesquisa na internet não respondeu agora.";
+ }else problema=r?.status===429?"A pesquisa na internet atingiu o limite temporário.":r?.status===401?"Não foi possível validar sua sessão para pesquisar na internet.":"A pesquisa na internet está indisponível agora.";
+ }else if(!token)problema="Entre na sua conta para pesquisar na internet.";
  if(ctrl.signal.aborted)return;
- lembrarLivros(resultado);setLista(resultado.slice(0,12));setModo(origem);setPose("ouvindo");
- if(!resultado.length)setErro("Não encontrei uma edição que combine com todos os filtros. Quer mudar uma resposta?");
- }catch{if(!ctrl.signal.aborted)setErro("Não consegui consultar o catálogo agora. Vamos tentar de novo?")}
- finally{if(!ctrl.signal.aborted){setBuscando(false);setPose("ouvindo")}}
+ // Se a busca não preencher a estante, completa com a curadoria já cadastrada.
+ if(resultado.length<6)juntar(reservaBiblioteca(rs,vistos));
+ // Catálogo como última alternativa, com consultas progressivas e sem descartar
+ // livros só porque a API não informou o número de páginas.
+ if(resultado.length<6){
+ const termos=c.termos.filter(t=>!t.startsWith("livros "));
+ const assunto=c.assunto.replace(/"/g,"");
+ const queries=[termos[0], 'subject:"'+assunto+'"'].filter((q):q is string=>!!q);
+ for(const q of [...new Set(queries)]){
+ if(ctrl.signal.aborted||resultado.length>=6)break;
+ const ls=await livrosDoGoogle(q,"pt",AbortSignal.any([ctrl.signal,AbortSignal.timeout(6000)])).catch(()=>[] as LivroBusca[]);
+ juntar(ls.filter(l=>ehEdicaoPt(l)&&!naoLiterario(l)).map(l=>({...l,origem:"catalogo" as const})));
+ }
+ }
+ }catch{problema="A consulta externa não respondeu agora.";}
+ if(ctrl.signal.aborted)return;
+ if(!resultado.length)juntar(reservaBiblioteca(rs,vistos));
+ const ordenados=ordenarBiblioteca(resultado,c).slice(0,12);
+ lembrarLivros(ordenados);setLista(ordenados);setPose("ouvindo");setBuscando(false);
+ if(!ordenados.length)setErro(problema||"Não encontrei novos livros nesta seleção. Vamos explorar outra prateleira?");
+ else if(problema)setAviso(problema+" Também separei alternativas da nossa estante.");
  }
  function responder(id:string){if(!pergunta||buscando)return;const rs=[...respostas,{pergunta:pergunta.id,opcao:id}];setRespostas(rs);setSelecionado(null);setPose("ouvindo");if(!proxima(rs,variante))void procurar(rs)}
  function abrir(l:Livro){lembrarLivros([l]);setSelecionado(l);setPose("ouvindo")}
@@ -75,7 +87,7 @@ export function BibliotecaDoGato(){
  <section className={styles.conversa} aria-label="Conversa com o mascote">
  <div className="flex items-center justify-between gap-2"><span className="text-xs font-semibold uppercase tracking-wider text-bordo">Curadoria literária</span>{respostas.length?<button type="button" className="min-h-10 text-xs text-bordo" onClick={voltar}>‹ Voltar</button>:null}</div>
  {respostas.length>0?<details className="mb-3 text-xs text-ameixa"><summary className="cursor-pointer py-1">Suas escolhas · {respostas.length}</summary><div className="mt-2 space-y-1">{respostas.map((r,i)=>{const p=proxima(respostas.slice(0,i),variante);return <p key={r.pergunta}>{p?.opcoes.find(o=>o.id===r.opcao)?.rotulo}</p>})}</div></details>:null}
- {destaque?<article className="space-y-3"><p className="font-revista text-xl text-ameixa">{pergunta?"Vamos conhecer esse livro?":"Separei esta leitura para você"}</p><div className="flex gap-4"><CapaLivro titulo={destaque.titulo} capa={destaque.capa} cor={destaque.cor} className="w-[92px]"/><div className="min-w-0 flex-1"><h2 className="font-revista text-xl text-ameixa">{destaque.titulo}</h2><p className="text-sm text-cinza">{destaque.autor}</p>{destaque.paginas?<p className="mt-1 text-xs text-cinza">{destaque.paginas} páginas</p>:null}{destaque.motivo?<p className="mt-2 text-sm text-ameixa">{destaque.motivo}</p>:null}</div></div>{destaque.sinopse?<p className="line-clamp-5 text-sm leading-relaxed text-ameixa">{destaque.sinopse.replace(/<[^>]*>/g," ")}</p>:null}{destaque.fonte?<a href={destaque.fonte.url} target="_blank" rel="noopener noreferrer" className="block text-xs font-semibold text-bordo">Fonte: {destaque.fonte.titulo} ↗</a>:null}<button type="button" onClick={()=>guardar(destaque)} className={styles.primario} disabled={tenho(destaque)}>{tenho(destaque)?"Já está na sua estante":"Adicionar a Quero ler"}</button><div className="flex flex-wrap gap-3"><button className="min-h-10 text-sm font-semibold text-bordo" onClick={()=>passar(destaque)}>Outra indicação</button><Link href={"/livro/"+encodeURIComponent(destaque.id)} className="flex min-h-10 items-center text-sm text-bordo">Ver livro ↗</Link>{pergunta?<button className="min-h-10 text-sm text-bordo" onClick={()=>setSelecionado(null)}>Continuar conversa</button>:<button className="min-h-10 text-sm text-bordo" onClick={voltar}>Mudar respostas</button>}</div></article>:pergunta?<><p className={styles.fala}>{pergunta.texto}</p><div className="mt-3 flex flex-col gap-2">{pergunta.opcoes.map((o,i)=><button key={o.id} type="button" onClick={()=>responder(o.id)} className={styles.opcao} style={{background:cores[i%cores.length]}}>{o.rotulo}<span aria-hidden>›</span></button>)}</div></>:buscando?<p role="status" className={styles.fala}>Vou procurar alguns livros que combinem com o que você me contou.</p>:<><p role="status" className={styles.fala}>{erro||"Você chegou ao fim destas indicações. Vamos procurar de outro jeito?"}</p><button type="button" className={styles.primario} onClick={voltar}>Mudar respostas</button>{erro?<button type="button" onClick={()=>void procurar(respostas)} className="mt-3 min-h-10 text-sm text-bordo">Tentar novamente</button>:null}</>}
- {!pergunta&&!buscando&&lista.length>0?<p className="mt-4 text-xs text-cinza">{modo==="web"?"Pesquisa na web e edições confirmadas no catálogo.":"Sugestões do catálogo; compatibilidade com o clima não confirmada."}</p>:null}
+ {destaque?<article className="space-y-3"><p className="font-revista text-xl text-ameixa">{pergunta?"Vamos conhecer esse livro?":destaque.origem==="web"?"Encontrei esta leitura na pesquisa":destaque.origem==="editorial"?"Separei uma opção da nossa curadoria":"Encontrei esta opção no catálogo"}</p><div className="flex gap-4"><CapaLivro titulo={destaque.titulo} capa={destaque.capa} cor={destaque.cor} className="w-[92px]"/><div className="min-w-0 flex-1"><h2 className="font-revista text-xl text-ameixa">{destaque.titulo}</h2><p className="text-sm text-cinza">{destaque.autor}</p>{destaque.paginas?<p className="mt-1 text-xs text-cinza">{destaque.paginas} páginas</p>:null}{destaque.motivo?<p className="mt-2 text-sm text-ameixa">{destaque.motivo}</p>:null}{!pergunta&&tamanhoDaBiblioteca(destaque,criterios(respostas))!=="exato"?<p className="mt-2 text-xs text-cinza">{tamanhoDaBiblioteca(destaque,criterios(respostas))==="desconhecido"?"Número de páginas não confirmado.":"O tamanho é diferente do solicitado."}</p>:null}</div></div>{destaque.sinopse?<p className="line-clamp-5 text-sm leading-relaxed text-ameixa">{destaque.sinopse.replace(/<[^>]*>/g," ")}</p>:null}{destaque.fonte?<a href={destaque.fonte.url} target="_blank" rel="noopener noreferrer" className="block text-xs font-semibold text-bordo">Fonte: {destaque.fonte.titulo} ↗</a>:null}<button type="button" onClick={()=>guardar(destaque)} className={styles.primario} disabled={tenho(destaque)}>{tenho(destaque)?"Já está na sua estante":"Adicionar a Quero ler"}</button><div className="flex flex-wrap gap-3"><button className="min-h-10 text-sm font-semibold text-bordo" onClick={()=>passar(destaque)}>Outra indicação</button><Link href={"/livro/"+encodeURIComponent(destaque.id)} className="flex min-h-10 items-center text-sm text-bordo">Ver livro ↗</Link>{pergunta?<button className="min-h-10 text-sm text-bordo" onClick={()=>setSelecionado(null)}>Continuar conversa</button>:<button className="min-h-10 text-sm text-bordo" onClick={voltar}>Mudar respostas</button>}</div></article>:pergunta?<><p className={styles.fala}>{pergunta.texto}</p><div className="mt-3 flex flex-col gap-2">{pergunta.opcoes.map((o,i)=><button key={o.id} type="button" onClick={()=>responder(o.id)} className={styles.opcao} style={{background:cores[i%cores.length]}}>{o.rotulo}<span aria-hidden>›</span></button>)}</div></>:buscando?<p role="status" className={styles.fala}>Vou procurar alguns livros que combinem com o que você me contou.</p>:<><p role="status" className={styles.fala}>{erro||"Você chegou ao fim destas indicações. Vamos procurar de outro jeito?"}</p><button type="button" className={styles.primario} onClick={voltar}>Mudar respostas</button>{erro?<button type="button" onClick={()=>void procurar(respostas)} className="mt-3 min-h-10 text-sm text-bordo">Tentar novamente</button>:null}</>}
+ {!pergunta&&!buscando&&lista.length>0?<div className="mt-4 space-y-1 text-xs text-cinza">{aviso?<p>{aviso}</p>:null}<p>{destaque?.origem==="web"?"Pesquisa na internet e edição confirmada no catálogo.":destaque?.origem==="editorial"?"Curadoria do Bookside: aproximação das suas escolhas.":destaque?.origem==="catalogo"?"Sugestão do catálogo: compatibilidade com o clima não confirmada.":null}</p></div>:null}
  </section></div></main>
 }
