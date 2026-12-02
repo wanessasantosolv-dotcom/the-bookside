@@ -6,6 +6,10 @@ import { useState } from "react";
 import { useClube } from "@/components/clube/ClubeContexto";
 import { editarClube, modoDe, modosDeEscolha, organiza, tirarMembro } from "@/lib/clubes";
 import { temas } from "@/lib/dados";
+import { SeletorDeTemas } from "@/components/perfil/SeletorDeTemas";
+import { useModoEscuro } from "@/components/Aparencia";
+import { TEMAS_APP, temaApp, bannerDoTema } from "@/lib/temas";
+import { lerIdentidade } from "@/lib/identidade";
 import { useMeuId } from "@/lib/social";
 
 /**
@@ -21,15 +25,26 @@ export default function ConfigurarClubePage() {
   const modera = papel === "moderadora";
   const cuida = organiza(papel);
   const base = `/clubes/${clube.id}`;
-  const tema = temas.find((t) => t.id === clube.tema) ?? temas[0];
+  const modoEscuro = useModoEscuro();
+  const [previaEscura, setPreviaEscura] = useState<boolean | null>(null);
+  const escuro = previaEscura ?? modoEscuro;
+  const ident = lerIdentidade(clube.identidade);
+  const atual = ident ? temaApp(ident.tema) : temaApp(clube.tema ?? "the-original");
+  const selecionado = temaApp(salvando) ?? atual;
+  const tema = selecionado ?? TEMAS_APP[0];
+  const v = escuro ? tema.escuro : tema.claro;
+  const legado = !atual ? (ident ? "identidade do ateliê" : temas.find((t) => t.id === clube.tema)?.nome) : null;
   const ano = String(new Date().getFullYear());
   const meta = Number((clube.metas as Record<string, number> | null | undefined)?.[ano]) || null;
 
   async function trocarTema(id: string) {
+    if (salvando || !temaApp(id)) return;
+    if (ident && ident.modo !== "tema" && !confirm("Aplicar as cores deste tema no lugar das cores personalizadas? A foto, capa, emblema e demais ajustes serão mantidos.")) return;
     setSalvando(id);
     setErro(null);
     try {
-      await editarClube(clube.id, { tema: id });
+      const anterior = clube.identidade && typeof clube.identidade === "object" ? clube.identidade : {};
+      await editarClube(clube.id, { tema: id, identidade: { ...anterior, v: 1, tema: id, modo: "tema", simples: undefined, cores: undefined } });
       recarregar();
     } catch {
       setErro("Não foi possível salvar a aparência. Tente de novo.");
@@ -56,37 +71,28 @@ export default function ConfigurarClubePage() {
           <h2 id="t-aparencia" className="text-[15px] font-semibold text-ameixa">
             Aparência
           </h2>
-          {/* prévia */}
-          <div className="mt-2 flex h-24 items-end gap-3 overflow-hidden rounded-[16px] p-3" style={{ background: tema.fundo, color: tema.texto }}>
-            {clube.foto ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={clube.foto} alt="" className="size-12 rounded-full border-2 object-cover" style={{ borderColor: tema.papel }} />
-            ) : (
-              <span className="grid size-12 place-items-center rounded-full font-revista text-[22px] italic" style={{ background: tema.papel, color: tema.destaque }}>
-                {clube.nome.charAt(0).toLowerCase()}
-              </span>
-            )}
-            <span className="pb-1 font-revista text-[19px] leading-tight">{clube.nome}</span>
-          </div>
-          <div role="radiogroup" aria-label="Tema do clube" className="mt-3 flex flex-wrap gap-2.5">
-            {temas.map((t) => (
-              <button
-                key={t.id}
-                type="button"
-                role="radio"
-                aria-checked={tema.id === t.id}
-                aria-label={t.nome}
-                title={t.nome}
-                disabled={!!salvando}
-                onClick={() => trocarTema(t.id)}
-                className={`relative size-10 rounded-full ${tema.id === t.id ? "outline-2 outline-offset-2 outline-ameixa" : ""}`}
-                style={{ background: `linear-gradient(135deg, ${t.fundo} 55%, ${t.destaque} 55%)` }}
-              >
-                {salvando === t.id ? <span className="absolute inset-0 animate-pulse rounded-full bg-creme/50" /> : null}
-              </button>
+          <div role="group" aria-label="Modo da prévia" className="mt-3 flex max-w-[260px] gap-1 rounded-lg bg-papel p-1">
+            {([[false, "Prévia clara"], [true, "Prévia escura"]] as const).map(([modo, nome]) => (
+              <button key={nome} type="button" aria-pressed={escuro === modo} onClick={() => setPreviaEscura(modo)} className={`flex-1 rounded-md px-2 py-2 text-xs font-semibold ${escuro === modo ? "bg-creme-quente text-bordo shadow-sm" : "text-cinza"}`}>{nome}</button>
             ))}
           </div>
-          <p className="mt-2 text-[12px] text-cinza">Tema: {tema.nome}. A identidade completa (cores próprias, padrões, emblema e textos) fica em Personalizar identidade.</p>
+          <div className="mt-3 overflow-hidden rounded-xl border" style={{ background: v.fundo, color: v.texto, borderColor: v.borda }}>
+            <div className="h-20 bg-cover bg-center" style={{ background: clube.capa ? `center / cover no-repeat url("${clube.capa}")` : bannerDoTema(tema, v) }} />
+            <div className="flex items-start gap-3 px-3 pt-2 pb-4">
+              {clube.foto ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={clube.foto} alt="" className="relative -mt-7 size-12 shrink-0 rounded-full border-2 object-cover" style={{ borderColor: v.fundo }} />
+              ) : (
+                <span className="relative -mt-7 grid size-12 shrink-0 place-items-center rounded-full border-2 font-revista text-xl" style={{ borderColor: v.fundo, background: v.superficie, color: v.primaria }}>{clube.nome.charAt(0).toLowerCase()}</span>
+              )}
+              <div className="min-w-0 flex-1"><p className="truncate font-revista text-lg leading-tight" style={{ color: v.primaria }}>{clube.nome}</p><p className="mt-1 text-xs" style={{ color: v.texto }}>Prévia do tema {tema.nome.replace(/\.$/, "")}</p></div>
+            </div>
+          </div>
+          <fieldset disabled={!!salvando} className="mt-3 min-w-0 disabled:opacity-70">
+            <legend className="sr-only">Temas do clube</legend>
+            <SeletorDeTemas valor={selecionado?.id} onChange={trocarTema} escuro={escuro} rotulo="Tema do clube" />
+          </fieldset>
+          <p aria-live="polite" className="mt-2 text-xs text-cinza">{salvando ? "Salvando tema…" : legado ? `Tema atual: ${legado}. Escolha um tema da coleção para atualizar.` : "O tema é aplicado somente a este clube. As imagens e os demais ajustes são mantidos."}</p>
           {erro ? (
             <p role="alert" className="mt-2 text-[13px] font-semibold text-erro">
               {erro}
