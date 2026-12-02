@@ -1,0 +1,28 @@
+/*
+ * Conversa do clube: mensagens marcadas com a página do livro e o registro do sorteio.
+ * A marcação vai no começo do texto da atividade ("[p:85] …", "[sorteio:a,b,c|b] …"),
+ * assim funciona sem mudar o banco; quem lê sem entender a marca vê só o texto limpo.
+ */
+
+const MARCA = /^\[(p|sorteio):([^\]]*)\]\s*/;
+
+export type Marca = { tipo: "pagina"; pagina: number } | { tipo: "sorteio"; ids: string[]; escolhido: string };
+
+export const comPagina = (texto: string, pagina?: number | null) => (pagina && pagina > 0 ? `[p:${Math.round(pagina)}] ${texto.trim()}` : texto.trim());
+
+export const doSorteio = (ids: string[], escolhido: string) => `[sorteio:${ids.join(",")}|${escolhido}] sorteou a próxima leitura`;
+
+export function lerMarca(texto: string | null | undefined): { marca: Marca | null; texto: string } {
+  const m = (texto ?? "").match(MARCA);
+  if (!m) return { marca: null, texto: texto ?? "" };
+  const resto = (texto ?? "").slice(m[0].length);
+  if (m[1] === "p") {
+    const pagina = Number(m[2]);
+    return { marca: pagina > 0 ? { tipo: "pagina", pagina } : null, texto: resto };
+  }
+  const [lista, escolhido] = m[2].split("|");
+  return { marca: { tipo: "sorteio", ids: (lista ?? "").split(",").filter(Boolean), escolhido: escolhido ?? "" }, texto: resto };
+}
+
+/** o texto sem a marcação, para qualquer lugar que mostre a atividade */
+export const semMarca = (texto: string | null | undefined) => lerMarca(texto).texto;

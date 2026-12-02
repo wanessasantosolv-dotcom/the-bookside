@@ -330,13 +330,16 @@ function CartaoClube({ c, dados, eu }: { c: ResumoClube; dados: Dados; eu: strin
   const acao = encontroPerto
     ? { rotulo: "Ver encontro", href: `${base}/agenda` }
     : votacao
-      ? { rotulo: "Votar", href: `${base}/escolher` }
+      ? { rotulo: "Votar", href: `${base}/livros` }
       : lendo && terminei
         ? { rotulo: "Registrar impressões", href: `${base}/ficha/${lendo.id}` }
         : { rotulo: "Abrir clube", href: base };
   const banner = c.capa ? `center / cover no-repeat url("${c.capa}")` : ident ? (estiloDaIdentidade(ident) as Record<string, string>)["--club-banner"] : tema?.fundo;
-  return <li className="min-w-0 rounded-xl border border-linha bg-creme-quente p-4">
-    <Link href={base} className="flex items-center gap-3">
+  return <li className="min-w-0 overflow-hidden rounded-[16px] border border-linha bg-creme-quente">
+    {/* a cor e o padrão do clube, como uma capa */}
+    <Link href={base} aria-hidden tabIndex={-1} className="block h-14" style={{ background: banner ?? "var(--color-papel)" }} />
+    <div className="p-4 pt-0">
+    <Link href={base} className="-mt-6 flex items-end gap-3">
       {usaEmblema?<Emblema e={emblemaDe(ident!,c.nome)} paleta={paletaDe(ident!)} tamanho={48}/>:c.foto?<img src={c.foto} alt="" className="size-12 rounded-lg object-cover"/>:<span className="grid size-12 shrink-0 place-items-center rounded-lg bg-rosa-fundo font-revista text-xl text-bordo">{c.nome.charAt(0)}</span>}
       <div className="min-w-0 flex-1"><h3 className="truncate font-revista text-[19px] text-ameixa">{c.nome}</h3><p className="mt-1 flex items-center gap-2 text-xs text-cinza"><Avatares pessoas={pessoas.slice(0,4)} tamanho={18}/>{c.membros.length} membros</p></div>
       <span aria-hidden className="text-lg text-bordo">›</span>
@@ -345,7 +348,8 @@ function CartaoClube({ c, dados, eu }: { c: ResumoClube; dados: Dados; eu: strin
       <CapaAuto livro={lendo.livro} className="w-[46px] flex-none [&>span:last-child]:hidden"/>
       <div className="min-w-0 flex-1"><p className="text-[11px] text-cinza">Leitura do clube</p><p className="line-clamp-2 text-sm font-semibold text-ameixa">{lendo.livro.titulo}</p><p className="mt-1 text-xs text-cinza">{concluiram} de {c.membros.length} concluíram</p><span className="mt-2 block h-1 rounded-full bg-linha"><span className="block h-full rounded-full bg-bordo" style={{width:`${Math.min(100,100*concluiram/Math.max(1,c.membros.length))}%`}}/></span></div>
     </Link>:<p className="mt-3 border-t border-linha pt-3 text-xs text-cinza">{votacao?"Votação aberta":"Sem leitura atual"}</p>}
-    {votacao?<Link href={`${base}/escolher`} className="mt-2 inline-block text-xs font-semibold text-bordo">Votar na próxima leitura</Link>:null}
+    {votacao?<Link href={`${base}/livros`} className="mt-2 inline-block text-xs font-semibold text-bordo">Votar na próxima leitura</Link>:null}
+    </div>
   </li>;
 
 }

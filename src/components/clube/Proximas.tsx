@@ -288,26 +288,47 @@ export function ProximasDoClube() {
  * marcador de página como ponteiro. O sorteio acontece uma vez; o livro
  * sorteado segue para a confirmação (prazo e início) da tela de escolha.
  */
-export function Roleta({ livros, aoSortear }: { livros: LivroDoClube[]; aoSortear: (l: LivroDoClube) => void }) {
+export function Roleta({
+  livros,
+  aoSortear,
+  resultado,
+  autoGirar = false,
+  rotulo = "Girar a roleta",
+}: {
+  livros: LivroDoClube[];
+  aoSortear?: (l: LivroDoClube) => void;
+  /** replay: o livro que já foi sorteado (a roleta para nele) */
+  resultado?: string;
+  autoGirar?: boolean;
+  rotulo?: string;
+}) {
   const n = livros.length;
   const passo = 360 / Math.max(1, n);
   const [rot, setRot] = useState(0);
   const [girando, setGirando] = useState(false);
+  const [parou, setParou] = useState<number | null>(null);
   const fim = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => void (fim.current && clearTimeout(fim.current)), []);
+  useEffect(() => {
+    if (autoGirar) girar();
+    // só na montagem: o replay gira uma vez sozinho
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const reduzido = typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
   const fatias = livros.map((_, i) => `${LOMBADAS[i % LOMBADAS.length]} ${i * passo}deg ${(i + 1) * passo}deg`).join(", ");
   const comCapa = n <= 12;
 
   function girar() {
     if (girando || !n) return;
-    const alvo = Math.floor(Math.random() * n);
+    const fixo = resultado ? livros.findIndex((l) => l.id === resultado) : -1;
+    const alvo = fixo >= 0 ? fixo : Math.floor(Math.random() * n);
     const ang = 360 - (alvo * passo + passo / 2);
     setRot((r) => r + 360 * 5 + (((ang - (r % 360)) % 360) + 360) % 360);
     setGirando(true);
     fim.current = setTimeout(() => {
       setGirando(false);
-      aoSortear(livros[alvo]);
+      setParou(alvo);
+      aoSortear?.(livros[alvo]);
     }, reduzido ? 50 : 4500);
   }
 
@@ -345,8 +366,13 @@ export function Roleta({ livros, aoSortear }: { livros: LivroDoClube[]; aoSortea
           b
         </span>
       </div>
+      {resultado && parou !== null ? (
+        <p aria-live="polite" className="mt-5 text-[13px] text-cinza">
+          A roleta escolheu <span className="font-revista text-[17px] text-ameixa">{livros[parou]?.livro.titulo}</span>
+        </p>
+      ) : null}
       <button type="button" onClick={girar} disabled={girando || !n} className={`mt-6 ${botao} disabled:opacity-60`}>
-        {girando ? "Girando…" : "Girar a roleta"}
+        {girando ? "Girando…" : rotulo}
       </button>
     </div>
   );

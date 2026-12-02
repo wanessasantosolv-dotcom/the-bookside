@@ -1,5 +1,7 @@
 "use client";
 
+import { doSorteio } from "@/lib/conversa";
+import { publicarAtividade } from "@/lib/social";
 import { Roleta } from "@/components/clube/Proximas";
 import { usePainelClube } from "@/components/clube/PaineisDoClube";
 import { CapaAuto } from "@/components/CapaAuto";
@@ -57,6 +59,8 @@ function Escolher() {
   const [termo, setTermo] = useState("");
   const busca = useBuscaLivros(termo);
   const [escolha, setEscolha] = useState<Escolha | null>(null);
+  // a roleta escolheu: ao começar a leitura, o sorteio vai para a conversa (com replay)
+  const [sorteio, setSorteio] = useState<{ ids: string[]; escolhido: string } | null>(null);
   const [inicio, setInicio] = useState(hoje());
   const [duracao, setDuracao] = useState<number | null>(21);
   const [prazo, setPrazo] = useState(diasDepois(hoje(), 21));
@@ -129,8 +133,11 @@ function Escolher() {
     setOcupado(true);
     setErro(null);
     try {
-      if (e.tipo === "sugestao")
+      if (e.tipo === "sugestao") {
         await comecarLeitura(clube.id, e.l.id, prazo, inicio);
+        if (sorteio && sorteio.escolhido === e.l.id)
+          await publicarAtividade({ tipo: "clube", livro: e.l.livro, texto: doSorteio(sorteio.ids, sorteio.escolhido), clube_id: clube.id, explicito: true }).catch(() => null);
+      }
       else
         await escolherLivroDaVez(
           clube.id,
@@ -270,7 +277,13 @@ function Escolher() {
               </ul>
               {modo === "sorteio" ? (
                 <div className="mt-4">
-                  <Roleta livros={sugestoes} aoSortear={(l) => setEscolha({ tipo: "sugestao", l })} />
+                  <Roleta
+                    livros={sugestoes}
+                    aoSortear={(l) => {
+                      setEscolha({ tipo: "sugestao", l });
+                      setSorteio({ ids: sugestoes.map((x) => x.id), escolhido: l.id });
+                    }}
+                  />
                 </div>
               ) : (
                 <button

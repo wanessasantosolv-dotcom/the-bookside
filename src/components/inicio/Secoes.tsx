@@ -1,5 +1,6 @@
 "use client";
 
+import { semMarca } from "@/lib/conversa";
 import { useEntrelinhas } from "@/lib/entrelinhas-store";
 import { dadosDoTermino, PerguntaTermino, type Termino } from "@/components/PerguntaTermino";
 import Link from "next/link";
@@ -366,7 +367,7 @@ function Atividade1({ a, pessoa, eu, comCapa }: { a: Atividade; pessoa: PessoaRe
           ) : null}
         </p>
         {mostraTexto ? (
-          <p className={`mt-1 line-clamp-2 text-[13px] leading-snug text-cinza ${a.tipo === "trecho" ? "font-accent italic" : ""}`}>{a.texto}</p>
+          <p className={`mt-1 line-clamp-2 text-[13px] leading-snug text-cinza ${a.tipo === "trecho" ? "font-accent italic" : ""}`}>{semMarca(a.texto)}</p>
         ) : null}
         <p className="mt-1 flex flex-wrap items-center gap-x-2.5 text-[11px] text-cinza">
           <span>{quandoFoi(a.criado_em)}</span>
