@@ -26,3 +26,10 @@ export function lerMarca(texto: string | null | undefined): { marca: Marca | nul
 
 /** o texto sem a marcação, para qualquer lugar que mostre a atividade */
 export const semMarca = (texto: string | null | undefined) => lerMarca(texto).texto;
+
+/** a marca de uma atividade: primeiro as colunas próprias, depois a marcação antiga no texto */
+export function marcaDe(a: { texto: string | null; pagina?: number | null; sorteio?: { ids: string[]; escolhido: string } | null }): { marca: Marca | null; texto: string } {
+  if (a.sorteio?.escolhido) return { marca: { tipo: "sorteio", ids: a.sorteio.ids ?? [], escolhido: a.sorteio.escolhido }, texto: semMarca(a.texto) };
+  if (a.pagina && a.pagina > 0) return { marca: { tipo: "pagina", pagina: a.pagina }, texto: semMarca(a.texto) };
+  return lerMarca(a.texto);
+}

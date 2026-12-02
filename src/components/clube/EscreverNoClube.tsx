@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import { useClube } from "@/components/clube/ClubeContexto";
 import { livrosDoClube, progressoDe, type LivroDoClube } from "@/lib/clubes";
-import { comPagina } from "@/lib/conversa";
 import { publicarAtividade, useMeuId } from "@/lib/social";
 
 /**
@@ -43,7 +42,7 @@ export function EscreverNoClube({ aoPublicar }: { aoPublicar: () => void }) {
     setErro(null);
     try {
       const livro = lendo?.livro ?? { id: `conversa-${clube.id}`, titulo: clube.nome, autor: "" };
-      const r = await publicarAtividade({ tipo: "clube", livro, texto: comPagina(texto, lendo ? Number(pagina) || null : null), clube_id: clube.id, explicito: true });
+      const r = await publicarAtividade({ tipo: "clube", livro, texto: texto.trim(), pagina: lendo ? Number(pagina) || null : null, clube_id: clube.id, explicito: true });
       if (r === null) throw new Error("sem conta");
       setTexto("");
       aoPublicar();

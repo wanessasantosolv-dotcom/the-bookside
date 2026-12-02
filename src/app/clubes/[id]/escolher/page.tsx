@@ -1,6 +1,5 @@
 "use client";
 
-import { doSorteio } from "@/lib/conversa";
 import { publicarAtividade } from "@/lib/social";
 import { Roleta } from "@/components/clube/Proximas";
 import { usePainelClube } from "@/components/clube/PaineisDoClube";
@@ -136,7 +135,7 @@ function Escolher() {
       if (e.tipo === "sugestao") {
         await comecarLeitura(clube.id, e.l.id, prazo, inicio);
         if (sorteio && sorteio.escolhido === e.l.id)
-          await publicarAtividade({ tipo: "clube", livro: e.l.livro, texto: doSorteio(sorteio.ids, sorteio.escolhido), clube_id: clube.id, explicito: true }).catch(() => null);
+          await publicarAtividade({ tipo: "clube", livro: e.l.livro, texto: "sorteou a próxima leitura", sorteio, clube_id: clube.id, explicito: true }).catch(() => null);
       }
       else
         await escolherLivroDaVez(

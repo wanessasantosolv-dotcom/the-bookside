@@ -7,7 +7,7 @@ import { useClube } from "@/components/clube/ClubeContexto";
 import { Carregando, ErroOuFalta, Vazio } from "@/components/social/Estados";
 import { Avatar, CartaoAtividade } from "@/components/social/Pessoas";
 import { encontrosDe, livrosDoClube, progressoDe, type LivroDoClube, type Progresso } from "@/lib/clubes";
-import { lerMarca } from "@/lib/conversa";
+import { marcaDe } from "@/lib/conversa";
 import { Roleta } from "@/components/clube/Proximas";
 import {
   atividadesDoClube,
@@ -104,7 +104,7 @@ export function FeedDoClube({ limite }: { limite?: number } = {}) {
           visiveis.map((i) =>
             i.tipo === "atividade" ? (
               (() => {
-                const { marca, texto } = lerMarca(i.a.texto);
+                const { marca, texto } = marcaDe(i.a);
                 if (i.a.tipo === "clube" && marca?.tipo === "pagina")
                   return <Mensagem key={i.a.id} pessoa={pessoa(i.a.autor)} texto={texto} pagina={marca.pagina} quando={i.a.criado_em} spoiler={!!lendo && i.a.livro.id === lendo.livro.id && i.a.autor !== eu && marca.pagina > minhaPagina} />;
                 if (i.a.tipo === "clube" && marca?.tipo === "sorteio")
