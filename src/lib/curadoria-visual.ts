@@ -45,3 +45,19 @@ export function livrosDaCuradoria(obras: readonly Obra[], excluidos: ReadonlySet
   }
   return livros;
 }
+
+/** Vitrine local: embaralha a curadoria já cadastrada, sem consumir APIs. */
+export function vitrineDaCuradoria(excluidos: ReadonlySet<string>, limite = 36): LivroCatalogo[] {
+  const pool = [...tematicos.values()].filter(l => !!l.capa && !excluidos.has(chaveTitulo(l.titulo)));
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+  const vistos = new Set(excluidos);
+  return pool.filter(l => {
+    const chave = chaveTitulo(l.titulo);
+    if (vistos.has(chave)) return false;
+    vistos.add(chave);
+    return true;
+  }).slice(0, limite);
+}

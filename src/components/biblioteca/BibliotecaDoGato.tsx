@@ -11,6 +11,7 @@ import {corDoLivro} from "@/lib/cores";
 import type {LivroDescoberto} from "@/lib/descoberta-servidor";
 import {reservaBiblioteca,ordenarBiblioteca,tamanhoDaBiblioteca,type LivroBiblioteca} from "@/lib/biblioteca-reserva";
 import {proxima,criterios,type Resposta} from "@/lib/biblioteca-dialogo";
+import {vitrineDaCuradoria} from "@/lib/curadoria-visual";
 import styles from "./biblioteca.module.css";
 
 type Livro=LivroBiblioteca;
@@ -19,15 +20,22 @@ const cores=["#f0c4d1","#d9dcf6","#e4e8b9","#f8df91","#e8c9a9"];
 export function BibliotecaDoGato(){
  const hidratado=useHidratado(),livros=usePerfil(s=>s.livros),editar=usePerfil(s=>s.editarLivro);
  const [respostas,setRespostas]=useState<Resposta[]>([]),[variante,setVariante]=useState(0),[pose,setPose]=useState<Pose>("lendo"),[lista,setLista]=useState<Livro[]>([]),[vitrine,setVitrine]=useState<Livro[]>([]),[selecionado,setSelecionado]=useState<Livro|null>(null),[rejeitados,setRejeitados]=useState<string[]>([]),[buscando,setBuscando]=useState(false),[erro,setErro]=useState(""),[aviso,setAviso]=useState(""),[arte,setArte]=useState(false);
+ const [conversaAberta,setConversaAberta]=useState(false);
  const pedido=useRef<AbortController|null>(null);
+ const gatoRef=useRef<HTMLButtonElement>(null),conversaRef=useRef<HTMLElement>(null);
+ const voltarFoco=useRef(false);
+ useEffect(()=>{if(conversaAberta)conversaRef.current?.focus();else if(voltarFoco.current){gatoRef.current?.focus();voltarFoco.current=false}},[conversaAberta]);
+ function fecharConversa(){voltarFoco.current=true;setConversaAberta(false);if(!buscando)setPose("lendo")}
+ function conversar(){if(conversaAberta){fecharConversa();return}setSelecionado(null);setConversaAberta(true);if(!buscando)setPose("ouvindo")}
+
  const pergunta=proxima(respostas,variante);
  useEffect(()=>{setVariante(Math.floor(Math.random()*2));let ativo=true;Promise.all(["lendo","ouvindo","buscando"].map(p=>new Promise<boolean>(resolve=>{const img=new Image();img.onload=()=>resolve(true);img.onerror=()=>resolve(false);img.src="/biblioteca/"+p+".webp"}))).then(ok=>{if(ativo)setArte(ok.every(Boolean))});return ()=>{ativo=false;pedido.current?.abort()}},[]);
- useEffect(()=>{if(!hidratado)return;const ctrl=new AbortController();livrosDoGoogle("subject:fiction","pt",ctrl.signal).then(ls=>{if(!ctrl.signal.aborted)setVitrine(ls.filter(l=>ehEdicaoPt(l)&&l.capa&&!naoLiterario(l)).slice(0,16))}).catch(()=>{});return ()=>ctrl.abort()},[hidratado]);
+ useEffect(()=>{if(!hidratado)return;setVitrine(vitrineDaCuradoria(new Set(usePerfil.getState().livros.map(l=>chaveTitulo(l.titulo)))).map(l=>({...l,origem:"editorial" as const})))},[hidratado]);
  const tenho=(l:Livro)=>usePerfil.getState().livros.some(x=>x.id===l.id||chaveTitulo(x.titulo)===chaveTitulo(l.titulo));
  const disponiveis=(ls:Livro[])=>ls.filter(l=>!livros.some(x=>x.id===l.id||chaveTitulo(x.titulo)===chaveTitulo(l.titulo))&&!rejeitados.includes(chaveTitulo(l.titulo)));
- const exibidos=disponiveis(pergunta?vitrine:lista).slice(0,6);
+ const exibidos=disponiveis(pergunta||buscando?vitrine:lista).slice(0,pergunta||buscando?9:6);
  const destaque=buscando?null:selecionado??(!pergunta?exibidos[0]??null:null);
- const reset=()=>{pedido.current?.abort();setRespostas([]);setVariante(v=>1-v);setPose("lendo");setLista([]);setSelecionado(null);setBuscando(false);setErro("");setAviso("")};
+ const reset=()=>{pedido.current?.abort();setRespostas([]);setVariante(v=>1-v);setConversaAberta(false);setPose("lendo");setLista([]);setSelecionado(null);setBuscando(false);setErro("");setAviso("")};
  const voltar=()=>{pedido.current?.abort();setBuscando(false);setRespostas(r=>r.slice(0,-1));setLista([]);setSelecionado(null);setErro("");setAviso("");setPose("ouvindo")};
  async function procurar(rs:Resposta[]){
  pedido.current?.abort();const ctrl=new AbortController();pedido.current=ctrl;
@@ -72,22 +80,27 @@ export function BibliotecaDoGato(){
  else if(problema)setAviso(problema+" Também separei alternativas da nossa estante.");
  }
  function responder(id:string){if(!pergunta||buscando)return;const rs=[...respostas,{pergunta:pergunta.id,opcao:id}];setRespostas(rs);setSelecionado(null);setPose("ouvindo");if(!proxima(rs,variante))void procurar(rs)}
- function abrir(l:Livro){lembrarLivros([l]);setSelecionado(l);setPose("ouvindo")}
+ function abrir(l:Livro){if(buscando)return;lembrarLivros([l]);setSelecionado(l);setConversaAberta(true);setPose("ouvindo")}
  function guardar(l:Livro){if(!tenho(l))editar(l,{status:"quero",paginas:l.paginas,sinopse:l.sinopse,categorias:l.categorias});setSelecionado(null)}
  function passar(l:Livro){setRejeitados(xs=>[...new Set([...xs,chaveTitulo(l.titulo)])]);setSelecionado(null)}
- return <main className={styles.pagina}>
+ return <div className={styles.pagina}>
  <header className={styles.topo}><Link href="/descobrir" className="text-sm font-semibold text-bordo">‹ Descobrir</Link><h1 className="font-revista text-2xl text-ameixa">A biblioteca</h1><button type="button" onClick={reset} className="min-h-10 text-xs font-semibold text-bordo">Recomeçar</button></header>
  <div className={styles.layout}>
- <div className={styles.cenario}>
+ <div className={styles.ambienteExtra} aria-hidden><div className={styles.arcoExtra}><span>✦</span><span>✧</span><span>✦</span></div><div className={styles.rodapeExtra}/><div className={styles.tapeteExtra}/></div>
+ <div className={styles.cenario} data-pose={pose} data-arte={arte?"sim":"nao"}>
  {arte?<img src={"/biblioteca/"+pose+".webp"} alt="Recanto literário do mascote do Bookside" className={styles.arte} onError={()=>setArte(false)}/>:<div aria-hidden className={styles.provisorio}><div className={styles.janela}>☾<span>✦</span></div><div className={styles.estante}><div/><div/><div/></div><div className={styles.poltrona}/><img src="/brand/foco-mascote-web.webp" alt="" className={styles.gato}/><div className={styles.tapete}/></div>}
- {exibidos.map((l,i)=><button key={l.id} type="button" className={styles.livro} style={{left:(44.3+(i%3)*20.7)+"%",top:(34.1+Math.floor(i/3)*14.0)+"%"}} onClick={()=>abrir(l)} title={l.titulo} aria-label={"Ver "+l.titulo}><CapaLivro titulo={l.titulo} capa={l.capa} cor={l.cor} className="w-full"/></button>)}
- <button type="button" className={styles.gatoBotao} disabled={buscando} onClick={()=>{setPose("ouvindo");setSelecionado(null)}} aria-label="Conversar com o mascote"/>
+ {exibidos.map((l,i)=><button key={l.id} type="button" disabled={buscando} className={styles.livro} style={{left:(44.3+(i%3)*20.7)+"%",top:([34.1,48.0,62.5][Math.floor(i/3)])+"%"}} onClick={()=>abrir(l)} title={l.titulo} aria-label={"Ver "+l.titulo}><CapaLivro titulo={l.titulo} capa={l.capa} cor={l.cor} className="w-full"/></button>)}
+ {arte?<img src={"/biblioteca/"+pose+".webp"} alt="" aria-hidden className={styles.primeiroPlano}/>:null}
+ <button ref={gatoRef} type="button" className={styles.gatoBotao} onClick={conversar} aria-label={conversaAberta?"Fechar conversa":"Conversar com o mascote"} aria-expanded={conversaAberta} aria-controls={conversaAberta?"conversa-biblioteca":undefined}>
+ {!conversaAberta&&!buscando?<span className={styles.chamada}>{respostas.length?"Continuar conversa":"Converse comigo"} <span aria-hidden>✦</span></span>:null}
+ </button>
  {buscando?<span role="status" className={styles.busca}>Procurando na estante…</span>:null}
  </div>
- <section className={styles.conversa} aria-label="Conversa com o mascote">
- <div className="flex items-center justify-between gap-2"><span className="text-xs font-semibold uppercase tracking-wider text-bordo">Curadoria literária</span>{respostas.length?<button type="button" className="min-h-10 text-xs text-bordo" onClick={voltar}>‹ Voltar</button>:null}</div>
+ {conversaAberta?<section id="conversa-biblioteca" ref={conversaRef} tabIndex={-1} className={styles.conversa} aria-label="Conversa com o mascote" onKeyDown={e=>{if(e.key==="Escape"){e.stopPropagation();fecharConversa()}}}>
+ <div className={styles.conversaTopo}><span className="text-xs font-semibold text-bordo">Seu livreiro <span aria-hidden>✦</span></span><div className="flex items-center gap-2">{respostas.length?<button type="button" className="min-h-10 text-xs text-bordo" onClick={voltar}>‹ Voltar</button>:null}<button type="button" aria-label="Fechar conversa" onClick={fecharConversa} className={styles.fechar}>×</button></div></div>
+ <div className={styles.conversaConteudo}>
  {respostas.length>0?<details className="mb-3 text-xs text-ameixa"><summary className="cursor-pointer py-1">Suas escolhas · {respostas.length}</summary><div className="mt-2 space-y-1">{respostas.map((r,i)=>{const p=proxima(respostas.slice(0,i),variante);return <p key={r.pergunta}>{p?.opcoes.find(o=>o.id===r.opcao)?.rotulo}</p>})}</div></details>:null}
  {destaque?<article className="space-y-3"><p className="font-revista text-xl text-ameixa">{pergunta?"Vamos conhecer esse livro?":destaque.origem==="web"?"Encontrei esta leitura na pesquisa":destaque.origem==="editorial"?"Separei uma opção da nossa curadoria":"Encontrei esta opção no catálogo"}</p><div className="flex gap-4"><CapaLivro titulo={destaque.titulo} capa={destaque.capa} cor={destaque.cor} className="w-[92px]"/><div className="min-w-0 flex-1"><h2 className="font-revista text-xl text-ameixa">{destaque.titulo}</h2><p className="text-sm text-cinza">{destaque.autor}</p>{destaque.paginas?<p className="mt-1 text-xs text-cinza">{destaque.paginas} páginas</p>:null}{destaque.motivo?<p className="mt-2 text-sm text-ameixa">{destaque.motivo}</p>:null}{!pergunta&&tamanhoDaBiblioteca(destaque,criterios(respostas))!=="exato"?<p className="mt-2 text-xs text-cinza">{tamanhoDaBiblioteca(destaque,criterios(respostas))==="desconhecido"?"Número de páginas não confirmado.":"O tamanho é diferente do solicitado."}</p>:null}</div></div>{destaque.sinopse?<p className="line-clamp-5 text-sm leading-relaxed text-ameixa">{destaque.sinopse.replace(/<[^>]*>/g," ")}</p>:null}{destaque.fonte?<a href={destaque.fonte.url} target="_blank" rel="noopener noreferrer" className="block text-xs font-semibold text-bordo">Fonte: {destaque.fonte.titulo} ↗</a>:null}<button type="button" onClick={()=>guardar(destaque)} className={styles.primario} disabled={tenho(destaque)}>{tenho(destaque)?"Já está na sua estante":"Adicionar a Quero ler"}</button><div className="flex flex-wrap gap-3"><button className="min-h-10 text-sm font-semibold text-bordo" onClick={()=>passar(destaque)}>Outra indicação</button><Link href={"/livro/"+encodeURIComponent(destaque.id)} className="flex min-h-10 items-center text-sm text-bordo">Ver livro ↗</Link>{pergunta?<button className="min-h-10 text-sm text-bordo" onClick={()=>setSelecionado(null)}>Continuar conversa</button>:<button className="min-h-10 text-sm text-bordo" onClick={voltar}>Mudar respostas</button>}</div></article>:pergunta?<><p className={styles.fala}>{pergunta.texto}</p><div className="mt-3 flex flex-col gap-2">{pergunta.opcoes.map((o,i)=><button key={o.id} type="button" onClick={()=>responder(o.id)} className={styles.opcao} style={{background:cores[i%cores.length]}}>{o.rotulo}<span aria-hidden>›</span></button>)}</div></>:buscando?<p role="status" className={styles.fala}>Vou procurar alguns livros que combinem com o que você me contou.</p>:<><p role="status" className={styles.fala}>{erro||"Você chegou ao fim destas indicações. Vamos procurar de outro jeito?"}</p><button type="button" className={styles.primario} onClick={voltar}>Mudar respostas</button>{erro?<button type="button" onClick={()=>void procurar(respostas)} className="mt-3 min-h-10 text-sm text-bordo">Tentar novamente</button>:null}</>}
  {!pergunta&&!buscando&&lista.length>0?<div className="mt-4 space-y-1 text-xs text-cinza">{aviso?<p>{aviso}</p>:null}<p>{destaque?.origem==="web"?"Pesquisa na internet e edição confirmada no catálogo.":destaque?.origem==="editorial"?"Curadoria do Bookside: aproximação das suas escolhas.":destaque?.origem==="catalogo"?"Sugestão do catálogo: compatibilidade com o clima não confirmada.":null}</p></div>:null}
- </section></div></main>
+ </div></section>:null}</div></div>
 }
