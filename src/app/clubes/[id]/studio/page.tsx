@@ -1,5 +1,7 @@
 "use client";
 
+import { temaApp } from "@/lib/temas";
+
 import { identidadeComModelo } from "@/lib/modelos-ficha-clube";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -366,7 +368,7 @@ export default function ClubStudioPage() {
           </h2>
           <p className="mt-1 text-[13px] text-[#5A4A50]">cada tema muda fundo, superfícies, títulos, estantes e banner. as funcionalidades continuam as mesmas.</p>
           <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3">
-            {TEMAS_CLUBE.map((t) => {
+            {TEMAS_CLUBE.filter((t) => !!temaApp(t.id) || t.id === publicada?.tema || t.id === ident.tema).map((t) => {
               const on = ident.tema === t.id;
               const fam = TIPOGRAFIAS.find((x) => x.id === t.tipografia)!;
               return (
