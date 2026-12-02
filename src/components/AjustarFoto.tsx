@@ -177,8 +177,8 @@ export function AjustarFoto({ src, formato = "foto", posY = 50, onCancelar, onPr
           {textoTitulo[0].toUpperCase()+textoTitulo.slice(1)}
         </h2>
         <p className="mt-1 text-[13px] text-cinza">
-          arraste para cima, para baixo e para os lados, e use o zoom para aproximar.
-          {guia ? " no celular aparece o quadro todo; no computador, só a faixa marcada, que sobe e desce junto quando você arrasta." : ""}
+          Arraste a imagem para posicionar e ajuste a aproximação.
+          {guia ? " A faixa tracejada indica a área visível em telas largas." : ""}
         </p>
 
         <div
@@ -229,7 +229,8 @@ export function AjustarFoto({ src, formato = "foto", posY = 50, onCancelar, onPr
           ) : null}
         </div>
 
-        <label className="mt-6 flex items-center gap-3">
+        <div className="mt-5 flex items-center justify-between gap-2"><span className="text-[13px] font-semibold text-ameixa">Zoom</span><button type="button" onClick={()=>{setZoom(1);setPos({x:0,y:0});setFaixa(0.5)}} className="min-h-10 text-xs font-semibold text-bordo">Centralizar imagem</button></div>
+        <label className="flex items-center gap-3">
           <span aria-hidden className="text-sm text-cinza">
             −
           </span>
@@ -248,9 +249,10 @@ export function AjustarFoto({ src, formato = "foto", posY = 50, onCancelar, onPr
           </span>
         </label>
 
+        {guia ? <div className="mt-2 rounded-xl border border-linha bg-creme-quente p-3"><div className="flex items-center justify-between gap-3"><label htmlFor="ajuste-desktop" className="text-[13px] font-semibold text-ameixa">Enquadramento no computador</label><span className="text-xs text-ameixa/70">{Math.round(((faixa-guia/2)/(1-guia))*100)}%</span></div><input id="ajuste-desktop" type="range" min={0} max={100} step={1} value={Math.round(((faixa-guia/2)/(1-guia))*100)} onChange={e=>setFaixa(guia/2+Number(e.target.value)/100*(1-guia))} className="h-10 w-full accent-bordo"/><div className="flex justify-between text-[11px] text-ameixa/70"><span>Topo</span><span>Base</span></div></div>:null}
         <div className="mt-4 flex gap-2.5">
           <Botao variante="contorno" className="flex-1" onClick={onCancelar}>
-            cancelar
+            Cancelar
           </Botao>
           <Botao className="flex-1" onClick={pronto} disabled={!img}>
             {formato==="capa"||formato==="clube"?"Usar capa":"Usar foto"}

@@ -104,7 +104,7 @@ function Formulario({ inicial }: { inicial: Rascunho }) {
   }, [mudou]);
 
   function salvar() {
-    if (!valido) return;
+    if (!valido || imagemOcupada || fotoParaAjustar || capaParaAjustar) return;
     atualizar({ ...r, nome: r.nome.trim(), frase: r.frase.trim() });
     router.push("/perfil");
   }
@@ -139,12 +139,12 @@ function Formulario({ inicial }: { inicial: Rascunho }) {
       <div className="mx-auto w-full max-w-[1160px] px-4 pt-2 pb-28 sm:px-6 lg:px-10 lg:pt-8 lg:pb-12">
         <header className="flex items-center justify-between gap-3">
           <Voltar padrao="/perfil" rotulo="perfil" className="-ml-2 flex min-h-11 items-center px-2 text-[13px] font-semibold text-bordo" />
-          <h1 className="font-revista text-[18px] text-ameixa lg:hidden">editar perfil</h1>
-          <button type="button" onClick={salvar} disabled={!valido || !!imagemOcupada} className="-mr-2 min-h-11 px-2 text-[13px] font-semibold text-bordo disabled:opacity-40 lg:hidden">
+          <h1 className="font-revista text-[18px] text-ameixa lg:hidden">Editar perfil</h1>
+          <button type="button" onClick={salvar} disabled={!valido || !!imagemOcupada || !!fotoParaAjustar || !!capaParaAjustar} className="-mr-2 min-h-11 px-2 text-[13px] font-semibold text-bordo disabled:opacity-40 lg:hidden">
             salvar
           </button>
         </header>
-        <h1 className="mt-2 hidden font-revista text-[32px] leading-none text-ameixa lg:block">editar perfil</h1>
+        <h1 className="mt-2 hidden font-revista text-[30px] leading-tight text-ameixa lg:block">Editar perfil</h1>
 
         <div className="mt-5 lg:mt-8 lg:grid lg:grid-cols-[150px_minmax(0,1fr)] lg:gap-10 xl:grid-cols-[150px_minmax(0,1fr)_330px]">
           <nav aria-label="seções" className="hidden lg:block">
@@ -184,7 +184,7 @@ function Formulario({ inicial }: { inicial: Rascunho }) {
               <button
                 type="button"
                 onClick={salvar}
-                disabled={!valido || !!imagemOcupada}
+                disabled={!valido || !!imagemOcupada || !!fotoParaAjustar || !!capaParaAjustar}
                 className="h-10 flex-1 rounded-[6px] bg-bordo px-5 text-[14px] font-semibold text-creme hover:bg-bordo-suave disabled:opacity-45 lg:flex-none"
               >
                 salvar alterações
@@ -308,52 +308,46 @@ function MeuPerfil({
   return (
     <div className="space-y-8">
       <section aria-labelledby="t-visual" className="scroll-mt-6">
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 id="t-visual" className={tituloSecao}>Foto e capa</h2>
-          <span className="text-xs text-cinza">Prévia do perfil</span>
-        </div>
-        <div className="mt-3 overflow-hidden rounded-xl border border-linha bg-creme">
-          <div className={`relative aspect-[2/1] max-h-[180px] w-full bg-cover bg-center ${r.capaImagem?"":`pat-${r.capa??"tema"}`}`} style={{...estiloDoPerfil(r.tema,escuro),...(r.capaImagem?{backgroundImage:`url("${r.capaImagem}")`,backgroundPosition:`center ${r.capaPosY??50}%`}:{})}}>
-            <button type="button" onClick={abrirCapa} disabled={!!imagemOcupada} className="absolute top-3 right-3 inline-flex min-h-11 items-center gap-2 rounded-full bg-creme px-3.5 text-[13px] font-semibold text-ameixa shadow-sm disabled:opacity-60"><IconeImagem tipo="capa"/>{imagemOcupada==="capa"?"Abrindo…":r.capaImagem?"Trocar capa":"Adicionar capa"}</button>
-          </div>
-          <div className="relative flex min-w-0 items-end gap-3 px-3 pb-4 sm:px-5">
-            <button type="button" onClick={abrirFoto} disabled={!!imagemOcupada} aria-label={r.foto?"Trocar foto de perfil":"Adicionar foto de perfil"} className="relative -mt-9 size-[80px] shrink-0 rounded-full bg-creme p-[3px] focus-visible:outline-2 focus-visible:outline-bordo disabled:opacity-60 sm:size-[88px]">
-              <span className="grid size-full place-items-center overflow-hidden rounded-full bg-creme-quente text-cinza">
-                {r.foto?<img src={r.foto} alt="" className="size-full object-cover"/>:<IconeImagem tipo="pessoa"/>}
-              </span>
-              <span className="absolute right-0 bottom-0 grid size-8 place-items-center rounded-full border-2 border-creme bg-bordo text-creme"><IconeImagem tipo="foto"/></span>
+        <h2 id="t-visual" className={tituloSecao}>Foto e capa</h2>
+        <p className="mt-1 text-[13px] text-ameixa/75">Personalize as imagens do seu perfil</p>
+        <div className="mt-4 overflow-hidden rounded-xl border border-linha bg-creme-quente">
+          <div className="relative">
+            <button type="button" onClick={abrirCapa} disabled={!!imagemOcupada} aria-label={r.capaImagem?"Trocar capa do perfil":"Adicionar capa do perfil"} className="group relative block h-[132px] w-full overflow-hidden text-left sm:h-[164px] disabled:opacity-60">
+              <span aria-hidden className={`absolute inset-0 bg-cover bg-center ${r.capaImagem?"":`pat-${r.capa??"tema"}`}`} style={{...estiloDoPerfil(r.tema,escuro),...(r.capaImagem?{backgroundImage:`url("${r.capaImagem}")`,backgroundPosition:`center ${r.capaPosY??50}%`}:{})}}/>
+              <span className="absolute top-3 right-3 inline-flex min-h-10 items-center gap-1.5 rounded-full bg-[#fffdf8] px-3 text-xs font-semibold text-[#38252c] shadow-sm"><IconeImagem tipo="capa"/>{imagemOcupada==="capa"?"Abrindo…":r.capaImagem?"Trocar capa":"Adicionar capa"}</span>
             </button>
-            <div className="min-w-0 flex-1 pt-3">
-              <p className="truncate font-revista text-lg leading-tight text-ameixa">{r.nome||"Seu nome"}</p>
-              <p className="mt-1 truncate text-xs text-cinza">@{r.usuario||"usuario"}</p>
+            <div className="relative flex min-w-0 items-end gap-3 px-4 pb-4">
+              <button type="button" onClick={abrirFoto} disabled={!!imagemOcupada} aria-label={r.foto?"Trocar foto de perfil":"Adicionar foto de perfil"} className="relative -mt-10 size-[82px] shrink-0 rounded-full bg-creme-quente p-1 focus-visible:outline-2 focus-visible:outline-bordo disabled:opacity-60 sm:size-[92px]">
+                <span className="grid size-full place-items-center overflow-hidden rounded-full bg-papel text-ameixa">
+                  {r.foto?<img src={r.foto} alt="" className="size-full object-cover"/>:<IconeImagem tipo="pessoa"/>}
+                </span>
+                <span className="absolute right-0 bottom-0 grid size-8 place-items-center rounded-full border-2 border-creme-quente bg-bordo text-creme"><IconeImagem tipo="foto"/></span>
+              </button>
+              <div className="min-w-0 flex-1 pt-3"><p className="truncate font-revista text-lg leading-tight text-ameixa">{r.nome||"Seu nome"}</p><p className="mt-1 truncate text-xs text-ameixa/70">@{r.usuario||"usuario"}</p></div>
+            </div>
+          </div>
+          <div className="grid gap-0 border-t border-linha sm:grid-cols-2 sm:divide-x sm:divide-linha">
+            <div className="min-w-0 p-4">
+              <p className="flex items-center gap-2 text-[13px] font-semibold text-ameixa"><IconeImagem tipo="foto"/>Foto de perfil</p>
+              <button type="button" onClick={abrirFoto} disabled={!!imagemOcupada} className="mt-3 flex min-h-11 w-full items-center justify-center rounded-full border border-bordo px-3 text-[13px] font-semibold text-bordo disabled:opacity-50">{imagemOcupada==="foto"?"Abrindo…":r.foto?"Trocar foto":"Adicionar foto"}</button>
+              {r.foto?<div className="mt-1 flex flex-wrap items-center justify-center gap-x-4"><button type="button" onClick={ajustarFoto} disabled={!!imagemOcupada} className="min-h-10 text-xs font-semibold text-ameixa">Ajustar foto</button><button type="button" onClick={()=>mudar({foto:null})} disabled={!!imagemOcupada} className="min-h-10 text-xs text-ameixa/75">Remover</button></div>:<p className="mt-2 text-xs text-ameixa/70">Escolha uma imagem da sua galeria.</p>}
+            </div>
+            <div className="min-w-0 border-t border-linha p-4 sm:border-t-0">
+              <p className="flex items-center gap-2 text-[13px] font-semibold text-ameixa"><IconeImagem tipo="capa"/>Capa do perfil</p>
+              <button type="button" onClick={abrirCapa} disabled={!!imagemOcupada} className="mt-3 flex min-h-11 w-full items-center justify-center rounded-full bg-bordo px-3 text-[13px] font-semibold text-creme disabled:opacity-50">{imagemOcupada==="capa"?"Abrindo…":r.capaImagem?"Trocar capa":"Adicionar capa"}</button>
+              {r.capaImagem?<div className="mt-1 flex flex-wrap items-center justify-center gap-x-4"><button type="button" onClick={ajustarCapa} disabled={!!imagemOcupada} className="min-h-10 text-xs font-semibold text-ameixa">Ajustar capa</button><button type="button" onClick={()=>mudar({capaImagem:null,capa:"tema",capaPosY:50})} disabled={!!imagemOcupada} className="min-h-10 text-xs text-ameixa/75">Remover</button></div>:<p className="mt-2 text-xs text-ameixa/70">Envie uma imagem ou escolha um padrão abaixo.</p>}
             </div>
           </div>
         </div>
-        <div className="mt-3 divide-y divide-linha">
-          <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 py-2">
-            <div className="flex min-w-0 items-center gap-2 text-sm font-semibold text-ameixa"><IconeImagem tipo="foto"/>Foto de perfil</div>
-            <div className="flex flex-wrap items-center gap-x-3">
-              <button type="button" onClick={abrirFoto} disabled={!!imagemOcupada} className="min-h-10 text-[13px] font-semibold text-bordo disabled:opacity-50">{r.foto?"Trocar":"Adicionar foto"}</button>
-              {r.foto?<><button type="button" onClick={ajustarFoto} disabled={!!imagemOcupada} className="min-h-10 text-[13px] text-bordo">Ajustar</button><button type="button" onClick={()=>mudar({foto:null})} disabled={!!imagemOcupada} className="min-h-10 text-[13px] text-tinta-suave">Remover</button></>:null}
-            </div>
-          </div>
-          <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 py-2">
-            <div className="flex min-w-0 items-center gap-2 text-sm font-semibold text-ameixa"><IconeImagem tipo="capa"/>Capa do perfil</div>
-            <div className="flex flex-wrap items-center gap-x-3">
-              <button type="button" onClick={abrirCapa} disabled={!!imagemOcupada} className="min-h-10 text-[13px] font-semibold text-bordo disabled:opacity-50">{r.capaImagem?"Trocar":"Adicionar capa"}</button>
-              {r.capaImagem?<><button type="button" onClick={ajustarCapa} disabled={!!imagemOcupada} className="min-h-10 text-[13px] text-bordo">Ajustar</button><button type="button" onClick={()=>mudar({capaImagem:null,capa:"tema",capaPosY:50})} disabled={!!imagemOcupada} className="min-h-10 text-[13px] text-tinta-suave">Remover</button></>:null}
-            </div>
-          </div>
-        </div>
-        <details className="mt-2 rounded-lg border border-linha px-3 py-2">
-          <summary className="cursor-pointer py-2 text-[13px] font-semibold text-bordo">Escolher uma capa do aplicativo</summary>
-          <div className="grid grid-cols-3 gap-2 pb-2" style={estiloDoPerfil(r.tema,escuro)}>
-            {([["tema","Meu tema"],["solida","Lisa"],["linhas","Listras"],["bolinhas","Bolinhas"],["ondas","Ondas"],["estrelas","Estrelas"]] as const).map(([id,nome])=><button key={id} type="button" disabled={!!imagemOcupada} aria-pressed={!r.capaImagem&&r.capa===id} onClick={()=>mudar({capa:id,capaImagem:null,capaPosY:50})} className={`min-w-0 rounded-lg border bg-creme p-1.5 text-xs font-medium text-ameixa ${!r.capaImagem&&r.capa===id?"border-bordo ring-1 ring-bordo":"border-linha"}`}><span aria-hidden className={`mb-1 block h-10 rounded-md pat-${id}`}/>{nome}</button>)}
+        <details className="mt-3 rounded-xl border border-linha bg-creme-quente px-4 py-2" open={!r.capaImagem}>
+          <summary className="cursor-pointer py-2 text-[13px] font-semibold text-ameixa">Capas do Bookside</summary>
+          <div className="grid grid-cols-3 gap-2.5 pb-2 sm:grid-cols-6">
+            {([["tema","Meu tema"],["solida","Lisa"],["linhas","Listras"],["bolinhas","Bolinhas"],["ondas","Ondas"],["estrelas","Estrelas"]] as const).map(([id,nome])=><button key={id} type="button" disabled={!!imagemOcupada} aria-pressed={!r.capaImagem&&r.capa===id} onClick={()=>mudar({capa:id,capaImagem:null,capaPosY:50})} className={`min-w-0 rounded-lg border bg-creme p-1.5 text-[11px] font-medium text-ameixa ${!r.capaImagem&&r.capa===id?"border-bordo ring-1 ring-bordo":"border-linha"}`}><span aria-hidden className={`mb-1.5 block h-10 rounded-md pat-${id}`} style={estiloDoPerfil(r.tema,escuro)}/>{nome}</button>)}
           </div>
         </details>
-        {imagemOcupada?<p role="status" className="mt-2 text-xs text-cinza">Preparando imagem…</p>:null}
+        {imagemOcupada?<p role="status" className="mt-2 text-xs text-ameixa">Preparando imagem…</p>:null}
         {erroImagem?<p role="alert" className="mt-2 text-sm text-bordo">{erroImagem}</p>:null}
-        <p className="mt-2 text-xs text-cinza">As mudanças ficam visíveis após salvar o perfil.</p>
+        <p className="mt-3 text-xs text-ameixa/70">As imagens são atualizadas quando você salva o perfil.</p>
       </section>
 
       {/* informações */}

@@ -13,6 +13,9 @@ const padroes: PadraoCapa[] = ["linhas", "bolinhas", "ondas", "estrelas"];
 export default function CapaPage() {
   const capa = usePerfil((s) => s.capa);
   const capaImagem = usePerfil((s) => s.capaImagem);
+  const capaPosY=usePerfil(s=>s.capaPosY);
+  const [erro,setErro]=useState<string|null>(null);
+  const [ocupado,setOcupado]=useState(false);
   const atualizar = usePerfil((s) => s.atualizar);
   const galeria = useRef<HTMLInputElement>(null);
   const [paraAjustar, setParaAjustar] = useState<string | null>(null);
@@ -62,7 +65,7 @@ export default function CapaPage() {
         onChange={async (e) => {
           const arquivo = e.target.files?.[0];
           e.target.value = "";
-          if (arquivo) setParaAjustar(await reduzirImagem(arquivo, 2000, 0.9));
+          if(arquivo){setOcupado(true);setErro(null);try{setParaAjustar(await reduzirImagem(arquivo,2000,0.9))}catch{setErro("Não foi possível abrir a imagem. Escolha outro arquivo.")}finally{setOcupado(false)}}
         }}
       />
       {paraAjustar ? (
@@ -70,8 +73,9 @@ export default function CapaPage() {
           src={paraAjustar}
           formato="capa"
           onCancelar={() => setParaAjustar(null)}
-          onPronto={(dataUrl) => {
-            atualizar({ capaImagem: dataUrl });
+          posY={paraAjustar===capaImagem?capaPosY:50}
+          onPronto={(dataUrl,posY) => {
+            atualizar({ capaImagem: dataUrl,capaPosY:posY??50 });
             setParaAjustar(null);
           }}
         />
@@ -81,8 +85,9 @@ export default function CapaPage() {
           ajustar capa
         </Botao>
       ) : null}
-      <Botao variante="contorno" className={`${capaImagem ? "mt-3" : "mt-5"} !h-12`} onClick={() => galeria.current?.click()}>
-        {capaImagem ? "trocar imagem da galeria" : "+ escolher da galeria"}
+      {erro?<p role="alert" className="mt-2 text-sm text-bordo">{erro}</p>:null}
+      <Botao variante="contorno" disabled={ocupado} className={`${capaImagem ? "mt-3" : "mt-5"} !h-12`} onClick={() => galeria.current?.click()}>
+        {ocupado?"Preparando imagem…":capaImagem ? "Trocar imagem da galeria" : "Adicionar capa da galeria"}
       </Botao>
     </Passo>
   );
