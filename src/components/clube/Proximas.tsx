@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import {VazioEditorialClube} from "@/components/clube/VazioEditorialClube";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { CapaAuto } from "@/components/CapaAuto";
 import { useClube } from "@/components/clube/ClubeContexto";
@@ -268,7 +269,7 @@ export function ProximasDoClube() {
             ))}
           </ul>
         ) : modo !== "rodizio" ? (
-          <p className="rounded-[14px] bg-papel p-4 text-[14px] text-tinta-suave">{modo === "sorteio" ? "Ninguém colocou livros na roleta ainda." : "Nenhuma sugestão ainda."}</p>
+          <VazioEditorialClube arte={modo==="sorteio"?"cartas":"estante"} titulo={modo==="sorteio"?"Preparem o sorteio":"O que vamos ler?"} descricao={modo==="sorteio"?"Adicionem sugestões para que os livros entrem na roleta.":"As sugestões do grupo ficam nesta estante até a escolha da próxima leitura."}/>
         ) : null}
       </div>
 

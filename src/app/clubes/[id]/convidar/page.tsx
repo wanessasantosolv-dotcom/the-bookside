@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import {CartaoConviteClube} from "@/components/clube/CartaoConviteClube";
+import {ArteClube} from "@/components/clube/ArteClube";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { useClube } from "@/components/clube/ClubeContexto";
@@ -110,7 +111,7 @@ function Convite() {
             : "Compartilhe um convite válido para que novos membros possam entrar."
         }
       />
-      <div className="mt-6 space-y-6 px-6 lg:max-w-[960px] lg:px-0">
+      <div className="mt-6 space-y-6 px-6 lg:max-w-[960px] lg:px-0">{novo?<div className="flex items-center gap-4 rounded-xl bg-meta-suave p-3 sm:p-4"><ArteClube tipo="convite" className="h-20 w-24 shrink-0"/><div className="min-w-0"><p className="font-revista text-xl text-ameixa">Seu clube está criado</p><p className="mt-1 text-sm leading-relaxed text-cinza">Compartilhe o convite com quem vai ler com você ou entre agora para conhecer os primeiros passos.</p></div></div>:null}
         <div className="grid items-start gap-6 lg:grid-cols-2"><CartaoConviteClube link={link} disponivel={disponivel}/><div className="rounded-xl border border-linha bg-creme-quente p-4 lg:rounded-[4px] lg:border-fio lg:bg-transparent lg:p-5">
           <p className="text-[10px] font-semibold tracking-[.16em] text-cinza uppercase">
             link de convite

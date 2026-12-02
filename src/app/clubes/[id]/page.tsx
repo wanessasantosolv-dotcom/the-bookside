@@ -1,7 +1,8 @@
 "use client";
 import {DesafiosDoClube,MarcosDoClube} from "@/components/clube/AtividadesClube";
 import {ProximasNaHome,DestaquesClube,ParaOEncontro} from "@/components/clube/HomeEditorial";
-import {PrimeirosPassosClube} from "@/components/clube/PrimeirosPassosClube";
+import {PrimeirosPassosClube,DepoisDaPrimeiraEscolha} from "@/components/clube/PrimeirosPassosClube";
+import {ArteClube} from "@/components/clube/ArteClube";
 
 import { CartaoProximas } from "@/components/clube/Proximas";
 import { LeituraCompleta } from "@/components/clube/LeituraCompleta";
@@ -406,8 +407,8 @@ function VisaoAtual() {
   const encontro=visivel("encontro")?(proximo?<ProximoEncontro encontro={proximo} clubeId={clube.id}/>:organiza(papel)?<Link href={base+"/agenda"} className="block rounded-xl bg-rosa-fundo p-4"><h2 className="font-revista text-xl text-ameixa">Próximo encontro</h2><p className="mt-2 text-xs text-cinza">Ainda sem data marcada.</p><span className="mt-2 block text-sm font-semibold text-bordo">Marcar encontro ›</span></Link>:null):null;
   return <div className="flex min-w-0 flex-col gap-5 px-4 pb-8 pt-5 sm:px-5 lg:grid lg:grid-cols-[minmax(0,1.5fr)_minmax(270px,1fr)] lg:gap-x-7 lg:px-0">
     <div className="contents lg:block lg:min-w-0 lg:space-y-5">
-      <div className="order-1">{leitura}</div>
-      {faltaFicha?<Link href={base+"/ficha/"+ultima.id} className="order-2 flex items-center justify-between gap-3 rounded-xl bg-diario-suave p-4 text-diario-tinta"><div><p className="text-sm font-semibold">Avalie a última leitura</p><p className="mt-1 text-xs">{ultima.livro.titulo}</p></div><span aria-hidden>›</span></Link>:null}
+      <div className="order-1 space-y-3">{leitura}<DepoisDaPrimeiraEscolha clube={clube} membros={membros} papel={papel} livros={livros} encontros={encontros}/></div>
+      {faltaFicha?<Link href={base+"/ficha/"+ultima.id} className="order-2 flex items-center justify-between gap-3 rounded-xl bg-diario-suave p-4 text-diario-tinta"><ArteClube tipo="opinioes" className="h-16 w-16 shrink-0"/><div className="min-w-0 flex-1"><p className="text-sm font-semibold">Avalie a última leitura</p><p className="mt-1 text-xs">{ultima.livro.titulo}</p></div><span aria-hidden>›</span></Link>:null}
       {lendo&&visivel("progresso")?<div className="order-3"><Turma membros={membros} turma={turma} eu={eu} clubeId={clube.id}/></div>:null}
       {visivel("proximas")?<div className="order-5"><ProximasNaHome clube={clube} livros={livros} membros={membros} eu={eu}/></div>:null}
       {visivel("atividade")?<section aria-label="Atividade recente" className="order-7"><div className={secao}><h2 className={titulo}>Últimas conversas</h2><Link href={base+"/conversa"} className={linkSecao}>Ver conversa ›</Link></div><FeedDoClube limite={2}/></section>:null}

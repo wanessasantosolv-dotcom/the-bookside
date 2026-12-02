@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useMemo } from "react";
 import { CapaAuto } from "@/components/CapaAuto";
 import { EstanteColetiva } from "@/components/clube/HomeEditorial";
+import {VazioEditorialClube} from "@/components/clube/VazioEditorialClube";
 import { useState } from "react";
 import { useClube } from "@/components/clube/ClubeContexto";
 import {ErroOuFalta} from "@/components/social/Estados";
@@ -64,7 +65,7 @@ function Lidos() {
           <span className="block h-full rounded-full bg-bordo" style={{ width: `${Math.min(100, (noAno / meta) * 100)}%` }} />
         </span>
       ) : null}
-      <div className="mt-4">{lidos.length ? <Grade livros={lidos} clubeId={clube.id} /> : <p className="rounded-[14px] bg-papel p-4 text-[14px] text-tinta-suave">O clube ainda não terminou nenhuma leitura.</p>}</div>
+      <div className="mt-4">{lidos.length ? <Grade livros={lidos} clubeId={clube.id} /> : <VazioEditorialClube arte="estante" titulo="A estante de leituras concluídas" descricao="Os livros aparecem aqui assim que o clube concluir uma leitura." acao={organiza(papel)?{href:`/clubes/${clube.id}/adicionar-lido`,texto:"Adicionar uma leitura anterior"}:undefined}/>}</div>
       <details className="mt-6 rounded-xl border border-linha p-3"><summary className="cursor-pointer text-sm font-semibold text-bordo">Histórico e opções da estante</summary><nav aria-label="Mais sobre os livros do clube" className="mt-3 border-b border-linha">
         <Link href={`/clubes/${clube.id}/biblioteca`} className={linkLinha}>
           Estante completa, com filtros <span aria-hidden>›</span>
@@ -106,7 +107,7 @@ function Favoritos() {
   return (
     <div>
       <p className="text-[13px] text-cinza">{d?.manual ? "Escolhidos pelo clube" : "Os livros com nota 4 ou mais nas fichas do clube"}</p>
-      <div className="mt-4">{d?.livros.length ? <Grade livros={d.livros} clubeId={clube.id} /> : <p className="rounded-[14px] bg-papel p-4 text-[14px] text-tinta-suave">Os favoritos aparecem quando o clube terminar leituras e preencher as fichas.</p>}</div>
+      <div className="mt-4">{d?.livros.length ? <Grade livros={d.livros} clubeId={clube.id} /> : <VazioEditorialClube arte="primeiro" titulo="Os favoritos do clube" descricao="As leituras mais bem avaliadas aparecem aqui depois que os membros preencherem as fichas."/>}</div>
       {organiza(papel) ? (
         <Link href={`/clubes/${clube.id}/favoritos`} className={`mt-6 ${linkLinha} border-b`}>
           Escolher os favoritos à mão <span aria-hidden>›</span>
