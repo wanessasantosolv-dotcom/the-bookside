@@ -77,6 +77,7 @@ export function ConteudoDescobrir({ integrado = false }: { integrado?: boolean }
         <div className={buscando ? "mx-auto w-full max-w-[960px]" : "w-full"}>
           <Busca modo={{ tipo: "descobrir" }} chaveSessao="bookside-busca-descobrir" placeholder="Buscar livros, autores, temas" sugestoes={[]} onAtiva={setBuscando} controle={definirControle} />
         </div>
+        {!buscando?<Link href="/descobrir/biblioteca" className="mt-4 flex min-h-[86px] items-center gap-4 rounded-xl bg-[#e7e1f2] p-4 text-[#38252c]"><img src="/brand/foco-mascote-web.webp" alt="" className="size-[60px] shrink-0 object-contain"/><div className="min-w-0 flex-1"><p className="font-revista text-xl leading-tight">A biblioteca</p><p className="mt-1 text-xs">Converse com nosso livreiro e descubra sua próxima leitura.</p></div><span aria-hidden className="text-xl">↗</span></Link>:null}
         {hidratado && !buscando ? (
           <div className="mt-5 grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_clamp(290px,27vw,400px)] lg:items-start lg:gap-7">
             <div className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-7">
