@@ -4,8 +4,8 @@ Acesso: /descobrir/biblioteca. Diálogo ramificado, até 4 respostas, prateleira
 
 ## Configuração
 - Reutiliza GOOGLE_BOOKS_API_KEY, GEMINI_API_KEY e GROQ_API_KEY do projeto.
-- Para pesquisa web real, adicionar BRAVE_SEARCH_API_KEY na Vercel (server-side) e fazer redeploy. Sem essa chave usa IA sem afirmar pesquisa; sem IA usa catálogo. A busca externa recebe apenas critérios escolhidos, sem nome, email ou histórico.
-- A busca por livros de uma resposta usa até 10 candidatos, em lotes de 3. Cache de sugestões em memória por 6h, não persistente no Supabase; limite por conta e instância de 8 pesquisas por hora.
+- Pesquisa web pelo mesmo motor de Descobrir: Gemini com Google Search; alternativa Tavily + Groq/Gemini. Usa as chaves existentes. Sem evidência externa, apresenta catálogo identificado como alternativa. Nenhuma chave Brave é necessária. A busca envia apenas critérios escolhidos, sem dados da conta.
+- Reaproveita a confirmação de edições em português no servidor, sem repetir consultas no cliente. Cache de resultados com fontes em memória por 6h; limite por conta e instância de 8 pesquisas por hora.
 - Adicionar as artes aprovadas em public/biblioteca/lendo.webp, ouvindo.webp e buscando.webp. Cenário provisório CSS se arquivos não estiverem disponíveis. As artes devem ter proporção 3:4, com as duas primeiras prateleiras vazias no mesmo lugar. Coordenadas do overlay são proporcionais ao cenário.
 - Conversa livre, animações detalhadas e histórico persistente ficam para outra rodada.
 
@@ -15,5 +15,5 @@ Acesso: /descobrir/biblioteca. Diálogo ramificado, até 4 respostas, prateleira
 3. Testar voltar e recomeçar durante a busca; resultado anterior não deve reaparecer.
 4. Confirmar título/autoria/capa de cada edição, fonte quando presente e idioma português.
 5. Salvar em Quero ler e confirmar que a obra não é sugerida novamente.
-6. Testar API sem chave Brave, sem chaves IA, timeout e ausência de resultados; nenhum resultado inventado.
+6. Testar API sem as chaves de pesquisa, sem chaves IA, timeout e ausência de resultados; nenhum resultado inventado.
 7. Testar mobile e desktop após colocar as três artes, foco de teclado e leitor de tela.

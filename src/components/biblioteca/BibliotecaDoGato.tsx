@@ -7,14 +7,13 @@ import {chaveTitulo,livrosDoGoogle,lembrarLivros,type LivroBusca} from "@/lib/ca
 import {ehEdicaoPt,naoLiterario} from "@/lib/descoberta-qualidade";
 import {usePerfil} from "@/lib/perfil-store";
 import {supabase} from "@/lib/supabase";
+import {corDoLivro} from "@/lib/cores";
+import type {LivroDescoberto} from "@/lib/descoberta-servidor";
 import {proxima,criterios,type Resposta} from "@/lib/biblioteca-dialogo";
 import styles from "./biblioteca.module.css";
 
 type Livro=LivroBusca & {motivo?:string;fonte?:{titulo:string;url:string}};
 type Pose="lendo"|"ouvindo"|"buscando";
-type Sugestao={titulo:string;autor:string;motivo?:string;fonte?:{titulo:string;url:string}};
-const norm=(s:string)=>s.normalize("NFD").replace(/\p{M}/gu,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
-const corresponde=(l:LivroBusca,s:Sugestao)=>chaveTitulo(l.titulo.split(":")[0])===chaveTitulo(s.titulo.split(":")[0])&&norm(l.autor).includes(norm(s.autor).split(" ").pop()||"__");
 const cores=["#f0c4d1","#d9dcf6","#e4e8b9","#f8df91","#e8c9a9"];
 export function BibliotecaDoGato(){
  const hidratado=useHidratado(),livros=usePerfil(s=>s.livros),editar=usePerfil(s=>s.editarLivro);
@@ -38,18 +37,9 @@ export function BibliotecaDoGato(){
  const session=await supabase?.auth.getSession();const token=session?.data.session?.access_token;
  if(token){
  const r=await fetch("/api/biblioteca",{method:"POST",signal:ctrl.signal,headers:{"content-type":"application/json",authorization:"Bearer "+token},body:JSON.stringify({respostas:rs})}).catch(()=>null);
- if(r?.ok){const d=await r.json() as {livros?:Sugestao[];modo?:string};origem=d.modo??"catalogo";
- const sugestoes=(d.livros??[]).slice(0,10);
- // Em lotes pequenos para respeitar a cota do catálogo.
- for(let i=0;i<sugestoes.length&&!ctrl.signal.aborted;i+=3){
- const parte=await Promise.all(sugestoes.slice(i,i+3).map(async s=>{try{
- const titulo=s.titulo.replace(/"/g,""),autor=s.autor.replace(/"/g,"").split(" ").pop();
- const achados=await livrosDoGoogle('intitle:"'+titulo+'" inauthor:"'+autor+'"',"pt",ctrl.signal);
- const l=achados.find(x=>ehEdicaoPt(x)&&x.capa&&corresponde(x,s)&&!naoLiterario(x));
- return l?{...l,motivo:s.motivo,fonte:s.fonte}:null;
- }catch{return null}}));
- resultado.push(...parte.filter((x):x is NonNullable<typeof x>=>!!x));}
- }
+ if(r?.ok){const d=await r.json() as {livros?:(LivroDescoberto & {motivo?:string;fonte?:{titulo:string;url:string}})[];modo?:string};
+ origem=d.modo==="web"?"web":"catalogo";
+ resultado=(d.livros??[]).filter(l=>ehEdicaoPt(l)&&l.capa&&!naoLiterario(l)).map(l=>({...l,cor:corDoLivro(l.id)}));}
  }
  const noTamanho=(l:Livro)=> (c.min===undefined||!!l.paginas&&l.paginas>=c.min)&&(c.max===undefined||!!l.paginas&&l.paginas<=c.max);
  const vistos=new Set<string>();
@@ -86,6 +76,6 @@ export function BibliotecaDoGato(){
  <div className="flex items-center justify-between gap-2"><span className="text-xs font-semibold uppercase tracking-wider text-bordo">Curadoria literária</span>{respostas.length?<button type="button" className="min-h-10 text-xs text-bordo" onClick={voltar}>‹ Voltar</button>:null}</div>
  {respostas.length>0?<details className="mb-3 text-xs text-ameixa"><summary className="cursor-pointer py-1">Suas escolhas · {respostas.length}</summary><div className="mt-2 space-y-1">{respostas.map((r,i)=>{const p=proxima(respostas.slice(0,i),variante);return <p key={r.pergunta}>{p?.opcoes.find(o=>o.id===r.opcao)?.rotulo}</p>})}</div></details>:null}
  {destaque?<article className="space-y-3"><p className="font-revista text-xl text-ameixa">{pergunta?"Vamos conhecer esse livro?":"Separei esta leitura para você"}</p><div className="flex gap-4"><CapaLivro titulo={destaque.titulo} capa={destaque.capa} cor={destaque.cor} className="w-[92px]"/><div className="min-w-0 flex-1"><h2 className="font-revista text-xl text-ameixa">{destaque.titulo}</h2><p className="text-sm text-cinza">{destaque.autor}</p>{destaque.paginas?<p className="mt-1 text-xs text-cinza">{destaque.paginas} páginas</p>:null}{destaque.motivo?<p className="mt-2 text-sm text-ameixa">{destaque.motivo}</p>:null}</div></div>{destaque.sinopse?<p className="line-clamp-5 text-sm leading-relaxed text-ameixa">{destaque.sinopse.replace(/<[^>]*>/g," ")}</p>:null}{destaque.fonte?<a href={destaque.fonte.url} target="_blank" rel="noopener noreferrer" className="block text-xs font-semibold text-bordo">Fonte: {destaque.fonte.titulo} ↗</a>:null}<button type="button" onClick={()=>guardar(destaque)} className={styles.primario} disabled={tenho(destaque)}>{tenho(destaque)?"Já está na sua estante":"Adicionar a Quero ler"}</button><div className="flex flex-wrap gap-3"><button className="min-h-10 text-sm font-semibold text-bordo" onClick={()=>passar(destaque)}>Outra indicação</button><Link href={"/livro/"+encodeURIComponent(destaque.id)} className="flex min-h-10 items-center text-sm text-bordo">Ver livro ↗</Link>{pergunta?<button className="min-h-10 text-sm text-bordo" onClick={()=>setSelecionado(null)}>Continuar conversa</button>:<button className="min-h-10 text-sm text-bordo" onClick={voltar}>Mudar respostas</button>}</div></article>:pergunta?<><p className={styles.fala}>{pergunta.texto}</p><div className="mt-3 flex flex-col gap-2">{pergunta.opcoes.map((o,i)=><button key={o.id} type="button" onClick={()=>responder(o.id)} className={styles.opcao} style={{background:cores[i%cores.length]}}>{o.rotulo}<span aria-hidden>›</span></button>)}</div></>:buscando?<p role="status" className={styles.fala}>Vou procurar alguns livros que combinem com o que você me contou.</p>:<><p role="status" className={styles.fala}>{erro||"Você chegou ao fim destas indicações. Vamos procurar de outro jeito?"}</p><button type="button" className={styles.primario} onClick={voltar}>Mudar respostas</button>{erro?<button type="button" onClick={()=>void procurar(respostas)} className="mt-3 min-h-10 text-sm text-bordo">Tentar novamente</button>:null}</>}
- {!pergunta&&!buscando&&lista.length>0?<p className="mt-4 text-xs text-cinza">{modo==="web"?"Pesquisa na web e edições confirmadas no catálogo.":modo==="ia"?"Sugestões assistidas por IA, edições confirmadas no catálogo.":"Sugestões do catálogo; compatibilidade com o clima não confirmada."}</p>:null}
+ {!pergunta&&!buscando&&lista.length>0?<p className="mt-4 text-xs text-cinza">{modo==="web"?"Pesquisa na web e edições confirmadas no catálogo.":"Sugestões do catálogo; compatibilidade com o clima não confirmada."}</p>:null}
  </section></div></main>
 }
