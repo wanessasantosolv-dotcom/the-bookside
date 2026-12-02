@@ -1,5 +1,6 @@
 "use client";
 
+import { semEmbutidas, temEmbutida } from "@/lib/armazenamento";
 import type { User } from "@supabase/supabase-js";
 import { create } from "zustand";
 import { perfilInicial, usePerfil, type Perfil } from "@/lib/perfil-store";
@@ -115,6 +116,23 @@ function juntarCom(remoto: Partial<Perfil>) {
   aplicar(mesclarPerfis(remoto, dadosDoStore(), mudados, CAMPOS));
 }
 
+/**
+ * Imagens embutidas (foto, capa, capas de livros enviadas, cópias na revista) sobem para o
+ * Storage e o perfil passa a guardar só os links. Se o envio falhar, fica como estava.
+ */
+async function tirarImagensDoPerfil() {
+  const s = usePerfil.getState() as unknown as Record<string, unknown>;
+  const mudou: Record<string, unknown> = {};
+  for (const k of CAMPOS) {
+    const v = s[k as string];
+    if (!temEmbutida(v)) continue;
+    const novo = await semEmbutidas(v);
+    if (novo !== v) mudou[k as string] = novo;
+  }
+  // grava no aparelho sem disparar outro salvamento pelo meio (este já está em andamento)
+  if (Object.keys(mudou).length) usePerfil.setState(mudou as Partial<Perfil>);
+}
+
 /** Copia o perfil local para a nuvem (juntando antes, se outro aparelho mudou algo). */
 let salvando: Promise<void> | null = null;
 export async function salvarPerfil(id: string) {
@@ -126,6 +144,8 @@ export async function salvarPerfil(id: string) {
   salvando = new Promise((ok) => (fim = ok));
   try {
     useNuvem.setState({ estado: "salvando" });
+    await tirarImagensDoPerfil();
+    if (!contaAtual(id)) return;
     const marcado = pendente()?.em;
     // primeiro só a versão (poucos bytes); os dados inteiros só descem se outro aparelho mudou algo
     const { data: atual, error: erroLeitura } = await supabase
@@ -272,6 +292,8 @@ export async function carregarPerfil(user: User): Promise<Perfil> {
     await salvarPerfil(user.id);
   }
   if (contaAtual(user.id) && revisao === revisaoCarga) carregado = true;
+  // perfil antigo com imagens dentro dos dados: leva para o Storage já na entrada
+  if (carregado && CAMPOS.some((k) => temEmbutida((usePerfil.getState() as unknown as Record<string, unknown>)[k as string]))) void salvarPerfil(user.id);
   return usePerfil.getState();
 }
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { tirarImagensDoClube } from "@/lib/clubes";
 import { PaineisDoClube } from "@/components/clube/PaineisDoClube";
 import { Voltar } from "@/components/Voltar";
 import { Animacao } from "@/components/Animacao";
@@ -318,6 +319,13 @@ export function ClubeProvedor({
     const [c, membros] = await Promise.all([clube(id), membrosDe(id)]);
     return c ? { c, membros } : null;
   }, [id]);
+  // clube antigo com imagens dentro dos dados: quem modera leva para o Storage (uma vez)
+  const dadosClube = consulta.dados;
+  useEffect(() => {
+    if (!dadosClube || !eu) return;
+    const souModeradora = dadosClube.membros.some((m) => m.usuario_id === eu && m.papel === "moderadora");
+    if (souModeradora) void tirarImagensDoClube(dadosClube.c).then((ok) => ok && consulta.recarregar());
+  }, [dadosClube?.c.id, eu]); // eslint-disable-line react-hooks/exhaustive-deps
   // a identidade do club studio (ou a última vista, enquanto carrega: sem piscar a cor errada)
   const [emCache, setEmCache] = useState<Identidade | null>(null);
   useEffect(() => setEmCache(identidadeEmCache(id)), [id]);

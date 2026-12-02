@@ -1,5 +1,6 @@
 "use client";
 
+import { semEmbutidas, subirImagem, temEmbutida } from "@/lib/armazenamento";
 import { nuvemPronta } from "@/lib/nuvem";
 import { usePerfil } from "@/lib/perfil-store";
 import {
@@ -355,7 +356,7 @@ export async function criarClube(
   });
   if (error) throw error;
   const id = data as string;
-  if (capa) await db().from("clubes").update({ capa }).eq("id", id);
+  if (capa) await db().from("clubes").update({ capa: (await subirImagem(capa)) ?? capa }).eq("id", id);
   return id;
 }
 
@@ -428,8 +429,20 @@ export async function editarClube(
     >
   >,
 ) {
-  const { error } = await db().from("clubes").update(dados).eq("id", id);
+  // foto, capa e imagens da identidade vão para o Storage; o clube guarda só os links
+  const limpos = temEmbutida(dados) ? await semEmbutidas(dados) : dados;
+  const { error } = await db().from("clubes").update(limpos).eq("id", id);
   if (error) throw error;
+}
+
+/** clube antigo com imagens dentro dos dados: quem organiza leva para o Storage ao abrir */
+export async function tirarImagensDoClube(c: Pick<Clube, "id" | "foto" | "capa" | "identidade">) {
+  const dados = { foto: c.foto, capa: c.capa, identidade: c.identidade };
+  if (!temEmbutida(dados)) return false;
+  const limpos = await semEmbutidas(dados);
+  if (temEmbutida(limpos)) return false;
+  const { error } = await db().from("clubes").update(limpos).eq("id", c.id);
+  return !error;
 }
 
 export async function apagarClube(id: string) {
