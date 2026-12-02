@@ -339,10 +339,18 @@ function CartaoClube({ c, dados, eu }: { c: ResumoClube; dados: Dados; eu: strin
     {/* a cor e o padrão do clube, como uma capa */}
     <Link href={base} aria-hidden tabIndex={-1} className="block h-14" style={{ background: banner ?? "var(--color-papel)" }} />
     <div className="p-4 pt-0">
-    <Link href={base} className="-mt-6 flex items-end gap-3">
-      {usaEmblema?<Emblema e={emblemaDe(ident!,c.nome)} paleta={paletaDe(ident!)} tamanho={48}/>:c.foto?<img src={c.foto} alt="" className="size-12 rounded-lg object-cover"/>:<span className="grid size-12 shrink-0 place-items-center rounded-lg bg-rosa-fundo font-revista text-xl text-bordo">{c.nome.charAt(0)}</span>}
-      <div className="min-w-0 flex-1"><h3 className="truncate font-revista text-[19px] text-ameixa">{c.nome}</h3><p className="mt-1 flex items-center gap-2 text-xs text-cinza"><Avatares pessoas={pessoas.slice(0,4)} tamanho={18}/>{c.membros.length} membros</p></div>
-      <span aria-hidden className="text-lg text-bordo">›</span>
+    <Link href={base} className="flex items-start gap-3 pt-2">
+      <span className="relative -mt-8 shrink-0">
+        {usaEmblema?<Emblema e={emblemaDe(ident!,c.nome)} paleta={paletaDe(ident!)} tamanho={48}/>:c.foto?<img src={c.foto} alt="" className="block size-12 rounded-lg object-cover"/>:<span className="grid size-12 shrink-0 place-items-center rounded-lg bg-rosa-fundo font-revista text-xl text-bordo">{c.nome.charAt(0)}</span>}
+      </span>
+      <div className="min-w-0 flex-1">
+        <h3 className="truncate font-revista text-[19px] leading-tight text-ameixa">{c.nome}</h3>
+        <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-cinza">
+          <Avatares pessoas={pessoas.slice(0,4)} tamanho={18}/>
+          <span className="whitespace-nowrap">{c.membros.length} {c.membros.length === 1 ? "membro" : "membros"}</span>
+        </div>
+      </div>
+      <span aria-hidden className="shrink-0 self-center text-lg text-bordo">›</span>
     </Link>
     {lendo?<Link href={base} className="mt-3 flex items-center gap-3 border-t border-linha pt-3">
       <CapaAuto livro={lendo.livro} className="w-[46px] flex-none [&>span:last-child]:hidden"/>
