@@ -6,7 +6,7 @@
  * O .xlsx é um zip com XML dentro: lemos o índice do zip, abrimos as partes
  * com o DecompressionStream do navegador e o XML com o DOMParser.
  */
-import { dataDoExcel, lerAnoSolto, lerArquivo, lerDataSolta, lerLista, ordemDaColuna, type ItemImport, type OrdemData } from "@/lib/importar";
+import { dataDoExcel, lerAnoSolto, lerArquivo, lerDataSolta, lerLista, ordemDaColuna, type EstanteImport, type ItemImport, type OrdemData } from "@/lib/importar";
 import type { FormatoLivro, Reacao } from "@/lib/perfil-store";
 
 // ───────── zip mínimo ─────────
@@ -216,7 +216,26 @@ const colunas: Record<string, string[]> = {
   reacao: ["veredito", "reacao", "tag", "tags", "gostei"],
   formato: ["formato", "como li", "format", "binding", "midia"],
   estante: ["exclusive shelf", "estante", "status", "situacao", "read status", "shelf", "reading status"],
+  isbn13: ["isbn13", "isbn 13", "isbn-13", "ean"],
+  isbn: ["isbn", "isbn10", "isbn 10", "isbn-10"],
 };
+
+/** "to-read", "quero ler", "did-not-finish"… → a estante do app */
+export function lerEstante(v: string | undefined): EstanteImport | undefined {
+  const t = sem(v ?? "");
+  if (!t) return undefined;
+  if (/did not finish|\bdnf\b|abandon|desist/.test(t)) return "abandonado";
+  if (/to read|quero ler|desejad|want to read|wishlist|\btbr\b|para ler|vou ler/.test(t)) return "quero";
+  if (/currently reading|reading now|\blendo\b|relendo|\breading\b/.test(t)) return "lendo";
+  if (/\bread\b|\blido|\blida|\blidos|conclu|finished/.test(t)) return "lido";
+  return undefined;
+}
+
+/** ="9788535914849" (Goodreads) → 9788535914849 */
+function limparIsbn(v: string | undefined) {
+  const d = (v ?? "").replace(/[^0-9Xx]/g, "").toUpperCase();
+  return d.length === 13 || d.length === 10 ? d : undefined;
+}
 
 function acharColunas(cabecalho: string[]) {
   const idx: Partial<Record<keyof typeof colunas, number>> = {};
@@ -318,7 +337,11 @@ export function lerFormato(v: string | undefined): FormatoLivro | undefined {
  * "título" (ou "title", "livro"…) é o cabeçalho; sem cabeçalho, a 1ª coluna
  * é o título, a 2ª a autoria e a 3ª a data.
  */
-export function planilhaParaItens(linhas: string[][]): ItemImport[] {
+/**
+ * Linhas de planilha → itens. Por padrão só o que foi lido (é o que os clubes usam);
+ * com `todasEstantes`, entram também quero ler, lendo e abandonados, com a estante marcada.
+ */
+export function planilhaParaItens(linhas: string[][], opcoes: { todasEstantes?: boolean } = {}): ItemImport[] {
   const iCab = linhas.findIndex((l) => {
     const c = acharColunas(l);
     return c.titulo !== undefined;
@@ -355,13 +378,15 @@ export function planilhaParaItens(linhas: string[][]): ItemImport[] {
   for (const l of corpo) {
     const titulo = de(l, "titulo");
     if (!titulo || titulo.length < 2) continue;
-    // Goodreads/Skoob: só o que foi lido (to-read e "quero ler" ficam de fora)
-    const estante = sem(de(l, "estante") ?? "");
-    if (/to read|currently reading|quero ler|lendo|desejad|want to read|wishlist|tbr|reading now/.test(estante)) continue;
+    // Goodreads/Skoob: sem `todasEstantes`, só o que foi lido (quero ler e lendo ficam de fora)
+    const estante = lerEstante(de(l, "estante"));
+    if (!opcoes.todasEstantes && (estante === "quero" || estante === "lendo")) continue;
     const paginas = Number(de(l, "paginas")?.replace(/\D/g, ""));
     itens.push({
       titulo: titulo.replace(/\s*\(([^)]*#\d+[^)]*)\)\s*$/, "").slice(0, 200),
       autor: de(l, "autor")?.slice(0, 200),
+      isbn: limparIsbn(de(l, "isbn13")) ?? limparIsbn(de(l, "isbn")),
+      estante,
       lidoEm: lerDataSolta(de(l, "lidoEm"), ordemLido),
       lidoAno: lerDataSolta(de(l, "lidoEm"), ordemLido) ? undefined : lerAnoSolto(de(l, "lidoEm")),
       iniciadoEm: lerDataSolta(de(l, "iniciadoEm"), ordemInicio),
@@ -422,7 +447,7 @@ function jsonParaLinhas(bruto: unknown): string[][] {
  * Lê qualquer conteúdo de texto: o json do próprio app, json de outros apps,
  * csv/tsv (mesmo sem extensão) ou a lista "um livro por linha".
  */
-export function lerTextoQualquer(conteudo: string): ItemImport[] {
+export function lerTextoQualquer(conteudo: string, opcoes: { todasEstantes?: boolean } = {}): ItemImport[] {
   const t = conteudo.replace(/^\uFEFF/, "").trim();
   if (t.startsWith("[") || t.startsWith("{")) {
     let bruto: unknown;
@@ -438,7 +463,7 @@ export function lerTextoQualquer(conteudo: string): ItemImport[] {
       } catch {
         nossos = [];
       }
-      const genericos = planilhaParaItens(jsonParaLinhas(bruto));
+      const genericos = planilhaParaItens(jsonParaLinhas(bruto), opcoes);
       if (!nossos.length) return genericos;
       // json no nosso formato, mas com datas/notas escritas de outro jeito ou em outros campos:
       // completa o que faltou com a leitura genérica do mesmo livro
@@ -456,13 +481,15 @@ export function lerTextoQualquer(conteudo: string): ItemImport[] {
           nota: n.nota ?? g.nota,
           paginas: n.paginas ?? g.paginas,
           resenha: n.resenha ?? g.resenha,
+          estante: n.estante ?? g.estante,
+          isbn: n.isbn ?? g.isbn,
         };
       });
     }
   }
   // parece planilha? (cabeçalho com título reconhecido)
   const linhas = lerCsv(t);
-  if (linhas.length > 1 && linhas.slice(0, 5).some((l) => l.length > 1 && acharColunas(l).titulo !== undefined)) return planilhaParaItens(linhas);
+  if (linhas.length > 1 && linhas.slice(0, 5).some((l) => l.length > 1 && acharColunas(l).titulo !== undefined)) return planilhaParaItens(linhas, opcoes);
   return lerLista(t);
 }
 

@@ -74,7 +74,14 @@ let espera: ReturnType<typeof setTimeout> | undefined;
  * Terminei um livro. Chamar DEPOIS de salvar. A meta só aparece quando a
  * leitura tem data no ano vigente (sem data ou de outro ano não conta).
  */
+let pausadas = false;
+/** durante uma importação em segundo plano, as conclusões não viram celebração (o resumo aparece no fim) */
+export function pausarCelebracoes(sim: boolean) {
+  pausadas = sim;
+}
+
 export function celebrarTermino(livro: LivroLido, estado: EstadoEstante, opcoes: { releitura?: boolean } = {}) {
+  if (pausadas) return;
   fila.push({ livro, estado, releitura: !!opcoes.releitura });
   clearTimeout(espera);
   espera = setTimeout(() => {

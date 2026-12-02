@@ -1,0 +1,267 @@
+"use client";
+
+import { create } from "zustand";
+import { persist } from "zustand/middleware";
+import { buscarLivros, type LivroBusca } from "@/lib/catalogo";
+import { pausarCelebracoes } from "@/lib/celebrar";
+import { acharLivro, normalizar, pontuar, type EstanteImport, type ItemImport } from "@/lib/importar";
+import { usePerfil, type LivroSalvo, type StatusLivro } from "@/lib/perfil-store";
+import { semPublicar } from "@/lib/social";
+
+/*
+ * Importação de livros em segundo plano.
+ * 1. o arquivo vira uma fila (com a estante de origem de cada livro);
+ * 2. a fila é buscada em lotes enquanto o app está aberto, em qualquer tela;
+ *    o que é encontrado com segurança já entra na estante;
+ * 3. o que ficou em dúvida ou não foi encontrado espera a revisão da pessoa;
+ * 4. tudo o que a importação mudou pode ser desfeito.
+ * Fechar a aba pausa; ao voltar, continua de onde parou (a fila fica salva neste aparelho).
+ */
+
+export type EstadoItem = "fila" | "importado" | "mantido" | "revisar" | "nao-achado" | "ignorado";
+
+export type ItemFila = {
+  chave: string;
+  item: ItemImport;
+  estado: EstadoItem;
+  /** opções para a revisão (só nos itens em dúvida ou não encontrados) */
+  opcoes?: LivroBusca[];
+  /** o livro na estante depois de importado */
+  livroId?: string;
+};
+
+export type Importacao = {
+  id: string;
+  origem: string;
+  arquivo?: string;
+  /** a conta que começou a importação: outra conta neste aparelho não continua a fila */
+  dono: string | null;
+  criadaEm: string;
+  duplicados: "manter" | "atualizar";
+  itens: ItemFila[];
+  /** como cada livro estava antes (null = não existia), para desfazer */
+  antes: { id: string; livro: LivroSalvo | null }[];
+  situacao: "importando" | "concluida" | "desfeita";
+  /** o aviso de conclusão já foi fechado */
+  avisoFechado?: boolean;
+};
+
+type Estado = {
+  atual: Importacao | null;
+  iniciar: (dados: Pick<Importacao, "origem" | "arquivo" | "duplicados"> & { itens: ItemImport[] }) => void;
+  mudarItem: (chave: string, dados: Partial<ItemFila>) => void;
+  guardarAntes: (id: string, livro: LivroSalvo | null) => void;
+  concluir: () => void;
+  fecharAviso: () => void;
+  descartar: () => void;
+  desfazer: () => void;
+};
+
+export const ESTANTES: { id: EstanteImport; nome: string }[] = [
+  { id: "lido", nome: "Lidos" },
+  { id: "quero", nome: "Quero ler" },
+  { id: "lendo", nome: "Lendo" },
+  { id: "abandonado", nome: "Abandonados" },
+];
+
+export const estanteDe = (i: ItemImport): EstanteImport => (i.reacao === "abandonei" ? "abandonado" : (i.estante ?? "lido"));
+
+export const useImportacao = create<Estado>()(
+  persist(
+    (set, get) => ({
+      atual: null,
+      iniciar: ({ itens, ...dados }) =>
+        set({
+          atual: {
+            ...dados,
+            id: Date.now().toString(36),
+            dono: usePerfil.getState().email,
+            criadaEm: new Date().toISOString(),
+            itens: itens.map((item, i) => ({ chave: `${i}-${normalizar(item.titulo).slice(0, 40)}`, item, estado: "fila" })),
+            antes: [],
+            situacao: "importando",
+          },
+        }),
+      mudarItem: (chave, dados) =>
+        set((s) => (s.atual ? { atual: { ...s.atual, itens: s.atual.itens.map((x) => (x.chave === chave ? { ...x, ...dados } : x)) } } : s)),
+      guardarAntes: (id, livro) =>
+        set((s) => {
+          if (!s.atual || s.atual.antes.some((a) => a.id === id)) return s;
+          return { atual: { ...s.atual, antes: [...s.atual.antes, { id, livro }] } };
+        }),
+      concluir: () => set((s) => (s.atual ? { atual: { ...s.atual, situacao: "concluida" } } : s)),
+      fecharAviso: () => set((s) => (s.atual ? { atual: { ...s.atual, avisoFechado: true } } : s)),
+      descartar: () => set({ atual: null }),
+      desfazer: () => {
+        const imp = get().atual;
+        if (!imp) return;
+        const perfil = usePerfil.getState();
+        const antes = new Map(imp.antes.map((a) => [a.id, a.livro]));
+        semPublicar(() => {
+          // o que já existia volta ao que era; o que a importação criou sai pelo caminho normal de remoção
+          perfil.atualizar({ livros: perfil.livros.map((l) => (antes.get(l.id) ? antes.get(l.id)! : l)) });
+          for (const [id, livro] of antes) if (!livro) usePerfil.getState().removerLivro(id);
+        });
+        set({ atual: { ...imp, situacao: "desfeita", itens: imp.itens.map((x) => ({ ...x, estado: x.estado === "fila" ? "ignorado" : x.estado })) } });
+      },
+    }),
+    {
+      name: "bookside-importacao",
+      version: 1,
+      // as opções de busca são grandes: só ficam guardadas nos itens que esperam revisão
+      partialize: (s) => ({
+        atual: s.atual && {
+          ...s.atual,
+          itens: s.atual.itens.map((x) => (x.estado === "revisar" || x.estado === "nao-achado" ? x : { ...x, opcoes: undefined })),
+        },
+      }),
+    },
+  ),
+);
+
+export function resumo(imp: Importacao | null) {
+  const c = { total: 0, fila: 0, importado: 0, mantido: 0, revisar: 0, naoAchado: 0, ignorado: 0 };
+  for (const x of imp?.itens ?? []) {
+    c.total++;
+    if (x.estado === "fila") c.fila++;
+    else if (x.estado === "importado") c.importado++;
+    else if (x.estado === "mantido") c.mantido++;
+    else if (x.estado === "revisar") c.revisar++;
+    else if (x.estado === "nao-achado") c.naoAchado++;
+    else c.ignorado++;
+  }
+  const feitos = c.total - c.fila;
+  return { ...c, feitos, pct: c.total ? Math.round((feitos / c.total) * 100) : 0 };
+}
+
+// ───────── busca ─────────
+
+/** o livro pedido foi achado com segurança? (ISBN igual, ou título e autoria batendo) */
+export async function buscarItem(item: ItemImport): Promise<{ certo?: LivroBusca; opcoes: LivroBusca[] }> {
+  if (item.isbn) {
+    const porIsbn = await buscarLivros(`isbn:${item.isbn}`).catch(() => [] as LivroBusca[]);
+    const igual = porIsbn.find((l) => l.isbn === item.isbn);
+    if (igual) return { certo: igual, opcoes: [igual] };
+  }
+  const opcoes = await acharLivro(item);
+  const melhor = opcoes[0];
+  if (!melhor) return { opcoes };
+  const nota = pontuar(item, melhor);
+  const segunda = opcoes[1] ? pontuar(item, opcoes[1]) : 0;
+  // título igual e autoria batendo (15+); sem autoria no arquivo, título igual e sem empate
+  const seguro = item.autor ? nota >= 14 : nota >= 10 && normalizar(melhor.titulo) === normalizar(item.titulo) && segunda < nota;
+  return seguro ? { certo: melhor, opcoes } : { opcoes };
+}
+
+// ───────── gravar na estante ─────────
+
+const status: Record<EstanteImport, StatusLivro> = { lido: "lido", quero: "quero", lendo: "lendo", abandonado: "abandonado" };
+const iso = (d?: string) => (d ? new Date(`${d}T12:00:00`).toISOString() : undefined);
+
+/**
+ * Grava um item na estante. Livro que já está lá: com "manter", não muda nada;
+ * com "atualizar", completa com os dados do arquivo (sem apagar o que a pessoa já tinha).
+ */
+export function gravarItem(item: ItemImport, achado: LivroBusca | undefined, duplicados: Importacao["duplicados"]): { id: string; mudou: boolean; antes: LivroSalvo | null } {
+  const perfil = usePerfil.getState();
+  const titulo = achado?.titulo ?? item.titulo;
+  const existente = perfil.livros.find(
+    (x) => (achado && x.id === achado.id) || normalizar(x.titulo) === normalizar(titulo) || normalizar(x.titulo) === normalizar(item.titulo),
+  );
+  if (existente && duplicados === "manter") return { id: existente.id, mudou: false, antes: existente };
+
+  const estante = estanteDe(item);
+  const base: Pick<LivroSalvo, "id" | "titulo" | "autor" | "capa" | "genero"> = existente
+    ? { id: existente.id, titulo: existente.titulo, autor: existente.autor, capa: existente.capa, genero: existente.genero }
+    : {
+        id: achado?.id ?? `imp-${normalizar(item.titulo).replace(/ /g, "-")}`,
+        titulo,
+        autor: achado?.autor ?? (item.autor || "Autoria desconhecida"),
+        capa: achado?.capa,
+        genero: achado?.genero,
+      };
+  const paginas = item.paginas ?? achado?.paginas ?? existente?.paginas;
+  const terminado = estante === "lido" || estante === "abandonado";
+  semPublicar(() => {
+    perfil.editarLivro(base, {
+      status: status[estante],
+      ...(estante === "lido"
+        ? {
+            lidoEm: iso(item.lidoEm) ?? (item.lidoAno ? new Date(`${item.lidoAno}-01-01T12:00:00`).toISOString() : existente?.lidoEm),
+            lidoSoAno: item.lidoEm ? undefined : item.lidoAno ? true : existente?.lidoSoAno,
+            paginaAtual: paginas,
+          }
+        : {}),
+      iniciadoEm: iso(item.iniciadoEm) ?? existente?.iniciadoEm,
+      ...(paginas ? { paginas } : {}),
+      ...(item.nota && terminado ? { nota: item.nota } : {}),
+      ...(item.reacao ? { reacao: item.reacao } : {}),
+      ...(item.reacao === "favoritado" ? { amei: true } : {}),
+      ...(item.formato ? { formato: item.formato } : {}),
+      ...(item.notas ? { notas: { personagens: 0, plot: 0, escrita: 0, final: 0, ...item.notas } } : {}),
+      ...(item.personagem ? { personagem: item.personagem } : {}),
+      ...(item.citacao ? { citacao: item.citacao } : {}),
+      ...(item.resenha ? { resenha: item.resenha } : {}),
+    });
+  });
+  return { id: base.id, mudou: true, antes: existente ?? null };
+}
+
+// ───────── executor (um só por aba) ─────────
+
+let rodando = false;
+const pausa = (ms: number) => new Promise((ok) => setTimeout(ok, ms));
+/** quantas buscas ao mesmo tempo: poucas, para não esbarrar no limite do catálogo */
+const PARALELAS = 2;
+
+export async function executarFila() {
+  if (rodando) return;
+  rodando = true;
+  pausarCelebracoes(true);
+  try {
+    for (;;) {
+      const imp = useImportacao.getState().atual;
+      if (!imp || imp.situacao !== "importando" || imp.dono !== usePerfil.getState().email) break;
+      const proximos = imp.itens.filter((x) => x.estado === "fila").slice(0, PARALELAS);
+      if (!proximos.length) {
+        useImportacao.getState().concluir();
+        break;
+      }
+      await Promise.all(
+        proximos.map(async (x) => {
+          // já está na estante e a pessoa quer manter o dela: nem precisa buscar
+          if (imp.duplicados === "manter") {
+            const ja = usePerfil.getState().livros.find((l) => normalizar(l.titulo) === normalizar(x.item.titulo));
+            if (ja) return useImportacao.getState().mudarItem(x.chave, { estado: "mantido", livroId: ja.id });
+          }
+          const { certo, opcoes } = await buscarItem(x.item).catch(() => ({ certo: undefined, opcoes: [] as LivroBusca[] }));
+          const agora = useImportacao.getState();
+          if (agora.atual?.id !== imp.id || agora.atual.situacao !== "importando") return;
+          if (!certo) return agora.mudarItem(x.chave, { estado: opcoes.length ? "revisar" : "nao-achado", opcoes: opcoes.slice(0, 6) });
+          const r = gravarItem(x.item, certo, imp.duplicados);
+          if (r.mudou) agora.guardarAntes(r.id, r.antes);
+          agora.mudarItem(x.chave, { estado: r.mudou ? "importado" : "mantido", livroId: r.id, opcoes: undefined });
+        }),
+      );
+      await pausa(250);
+    }
+  } finally {
+    rodando = false;
+    // a celebração da última conclusão gravada passa por microtarefa: só depois disso volta ao normal
+    setTimeout(() => pausarCelebracoes(false), 50);
+  }
+}
+
+/** a pessoa escolheu uma opção (ou o próprio texto do arquivo) para um item em revisão */
+export function resolverItem(chave: string, escolha: LivroBusca | "como-esta" | "ignorar") {
+  const s = useImportacao.getState();
+  const imp = s.atual;
+  const x = imp?.itens.find((i) => i.chave === chave);
+  if (!imp || !x) return;
+  if (escolha === "ignorar") return s.mudarItem(chave, { estado: "ignorado", opcoes: undefined });
+  pausarCelebracoes(true);
+  const r = gravarItem(x.item, escolha === "como-esta" ? undefined : escolha, imp.duplicados);
+  setTimeout(() => pausarCelebracoes(false), 50);
+  if (r.mudou) s.guardarAntes(r.id, r.antes);
+  s.mudarItem(chave, { estado: r.mudou ? "importado" : "mantido", livroId: r.id, opcoes: undefined });
+}

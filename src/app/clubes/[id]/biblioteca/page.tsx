@@ -133,11 +133,12 @@ export default function BibliotecaPage() {
   const temNotas = fichas.some((f) => f.nota);
   const filtrosAtivos = Object.values(filtros).filter((v) => v !== undefined && v !== "").length;
 
-  const contagem = {
+  const contagem: Record<Status, number> = {
     todos: todos.length,
     lendo: todos.filter((l) => l.estado === "lendo").length,
     lidos: todos.filter((l) => l.estado === "lido").length,
     proximas: todos.filter((l) => l.estado === "sugerido").length,
+    favoritos: todos.filter((l) => (clube.favoritos ?? []).includes(l.id)).length,
   };
   const STATUS: { id: Status; nome: string }[] = [
     { id: "todos", nome: "Todos" },
