@@ -1,3 +1,4 @@
+import {generosValidosDoLivro} from "@/lib/genero-seguro";
 /**
  * liga dos leitores. — as metodologias da classificação dos clubes, num lugar só
  * (a página de ranking, o resumo do início e o hall of fame usam estas funções).
@@ -189,7 +190,7 @@ export function classificacao(d: Dados, cat: Categoria, p: Periodo): Linha[] {
         if (cat === "livros") return { m, valor: lidos.length };
         if (cat === "resenhas") return { m, valor: ls.filter((l) => l.resenha?.trim() && dentro(l.fichaEm ?? l.lidoEm, p)).length };
         if (cat === "autores") return { m, valor: new Set(lidos.map((l) => (l.autor ?? "").toLowerCase().trim()).filter(Boolean)).size };
-        if (cat === "generos") return { m, valor: new Set(lidos.map((l) => (l as { genero?: string }).genero?.toLowerCase().trim()).filter(Boolean)).size };
+        if (cat === "generos") return { m, valor: new Set(lidos.map(l=>generosValidosDoLivro(l)[0]).filter(Boolean)).size };
         // constância: meses com leitura concluída; no histórico, a maior sequência de meses seguidos
         const meses = [...new Set(leiturasConcluidas(ls)
           .filter((l) => !l.lidoSoAno && dentro(l.lidoEm, p))
@@ -267,7 +268,7 @@ export function foraDoRoteiro(d: Dados, p: Periodo): Linha[] {
     d.membros.map((m) => {
       const ls = d.pessoais?.get(m.usuario_id);
       if (!ls) return { m, valor: null };
-      const genero = (l: LivroSalvo) => (l as { genero?: string }).genero?.toLowerCase().trim();
+      const genero = (l: LivroSalvo) => generosValidosDoLivro(l)[0];
       const antes = ls.filter((l) => l.status === "lido" && l.lidoEm && l.lidoEm < p.ini && genero(l));
       if (antes.length < 5) return { m, valor: null, detalhe: "histórico insuficiente" };
       const conhecidos = new Set(antes.map(genero));

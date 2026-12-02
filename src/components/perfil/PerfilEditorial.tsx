@@ -10,7 +10,8 @@ import { CapaDoLivro, PrateleiraMadeira } from "@/components/estantes/Biblioteca
 import { lembrarLivros } from "@/lib/catalogo";
 import { meusClubes } from "@/lib/clubes";
 import { estrelas, porDataDeLeitura } from "@/lib/estantes";
-import { generoGenerico, traduzirGenero } from "@/lib/generos";
+import { generoGenerico, generosDoCatalogo } from "@/lib/generos";
+import {generosSeguros,generosValidosDoLivro} from "@/lib/genero-seguro";
 import type { Match } from "@/lib/match";
 import { usePerfil, type LivroSalvo, type Perfil } from "@/lib/perfil-store";
 import { CATALOGO, ehCarta, type CartaId } from "@/lib/entrelinhas";
@@ -348,11 +349,11 @@ function ResenhaEmDestaque({ p, proprio, base }: { p: Perfil; proprio: boolean; 
 }
 
 function Preferencias({ p, proprio }: { p: Perfil; proprio: boolean }) {
-  const declaradas = (p.gostos ?? []).filter(Boolean);
+  const declaradas = generosSeguros(p.gostos ?? []);
   const conta = new Map<string, number>();
-  for (const l of p.livros.filter((x) => x.status === "lido" && !generoGenerico(x.genero))) {
-    const g = traduzirGenero(l.genero);
-    if (g) conta.set(g, (conta.get(g) ?? 0) + 1);
+  for (const l of p.livros.filter(x=>x.status==="lido")) {
+    const lista= l.classificacao?.genero ? generosValidosDoLivro(l) : generosDoCatalogo(l);
+    for(const g of new Set(generosSeguros(lista).filter(g=>!generoGenerico(g))))conta.set(g,(conta.get(g)??0)+1);
   }
   const lidos = [...conta.entries()]
     .sort((a, b) => b[1] - a[1])

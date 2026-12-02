@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { CapaDoLivro, PrateleiraMadeira } from "@/components/estantes/Biblioteca";
 import { porDataDeLeitura } from "@/lib/estantes";
-import { generoGenerico, traduzirGenero } from "@/lib/generos";
+import { generoGenerico } from "@/lib/generos";
+import {generosValidosDoLivro} from "@/lib/genero-seguro";
 import type { LivroSalvo, Perfil } from "@/lib/perfil-store";
 
 /*
@@ -28,7 +29,7 @@ export function JornadaResumida({ p, nome }: { p: Perfil; nome: string }) {
   const paginas = lidos.reduce((t, l) => t + (l.paginas ?? 0), 0);
   const notas = lidos.map((l) => l.nota).filter((n): n is number => !!n);
   const media = notas.length ? notas.reduce((t, n) => t + n, 0) / notas.length : null;
-  const genero = maisFrequente(lidos.filter((l) => !generoGenerico(l.genero)).map((l) => traduzirGenero(l.genero)));
+  const genero = maisFrequente(lidos.flatMap(l=>generosValidosDoLivro(l).filter(g=>!generoGenerico(g))));
   const autoria = maisFrequente(lidos.map((l) => l.autor));
   const porMes = MESES.map((_, m) => lidos.filter((l) => !l.lidoSoAno && new Date(l.lidoEm!).getMonth() === m).length);
   const maior = Math.max(1, ...porMes);

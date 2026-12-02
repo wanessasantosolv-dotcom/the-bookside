@@ -1,3 +1,4 @@
+import {generosSeguros} from "@/lib/genero-seguro";
 import { configuracaoSupabase } from "@/lib/homologacao";
 /**
  * Descoberta literária no servidor. Etapas:
@@ -135,7 +136,7 @@ function paraLivro(v: VolumeGB): LivroDescoberto | null {
     autor: (i.authors?.[0] ?? "autoria desconhecida").toLowerCase(),
     ano: Number.isFinite(ano) && ano > 0 ? ano : undefined,
     paginas: i.pageCount || undefined,
-    genero: i.categories?.[0]?.toLowerCase(),
+    genero: generosSeguros(i.categories??[])[0],
     categorias: i.categories,
     sinopse: limpo(i.description),
     capa,

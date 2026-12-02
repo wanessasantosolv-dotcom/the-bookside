@@ -6,6 +6,7 @@
  * autorias em comum, gêneros e o que uma pode indicar para a outra.
  */
 import { chaveTitulo } from "@/lib/catalogo";
+import {generosSeguros,generosValidosDoLivro} from "@/lib/genero-seguro";
 import type { LivroSalvo } from "@/lib/perfil-store";
 import { meuId, type PessoaResumo } from "@/lib/social";
 import { supabase } from "@/lib/supabase";
@@ -33,8 +34,8 @@ const chave = (l: LivroSalvo) => chaveTitulo(l.titulo);
 const autoria = (a: string) => chaveTitulo(a);
 
 function generosDe(livros: LivroSalvo[], gostos: string[] = []) {
-  const s = new Set(gostos.map((g) => g.toLowerCase()));
-  for (const l of livros) if (l.genero) s.add(l.genero.toLowerCase());
+  const s = new Set(generosSeguros(gostos));
+  for (const l of livros) for(const g of generosValidosDoLivro(l))s.add(g);
   return s;
 }
 

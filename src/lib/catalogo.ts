@@ -5,6 +5,7 @@ import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import { usePerfil, type LivroSalvo } from "@/lib/perfil-store";
 import { chaveTitulo } from "@/lib/chave-titulo";
+import {generosSeguros} from "@/lib/genero-seguro";
 import { corDoLivro } from "@/lib/cores";
 import { sugestoesDeLivros, type LivroCatalogo } from "@/lib/dados";
 
@@ -62,7 +63,7 @@ function paraLivro(d: DocOL, i: number): LivroBusca {
     autor: (d.author_name?.[0] ?? "autoria desconhecida").toLowerCase(),
     ano: d.first_publish_year,
     paginas: d.number_of_pages_median,
-    genero: d.subject?.[0]?.toLowerCase(),
+    genero: generosSeguros(d.subject??[])[0],
     categorias: d.subject?.slice(0, 80),
     cor: paleta[i % paleta.length],
     capa: d.cover_i
@@ -163,7 +164,7 @@ function doGoogle(v: VolumeGB, i: number): LivroBusca | null {
     autor: (info.authors?.[0] ?? "autoria desconhecida").toLowerCase(),
     ano: Number.isFinite(ano) && ano > 0 ? ano : undefined,
     paginas: info.pageCount || undefined,
-    genero: info.categories?.[0]?.toLowerCase(),
+    genero: generosSeguros(info.categories??[])[0],
     sinopse: textoLimpo(info.description),
     cor: paleta[i % paleta.length],
     capa,
