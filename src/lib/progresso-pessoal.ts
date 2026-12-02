@@ -9,5 +9,5 @@ export function salvarRegistro(editar:ReturnType<typeof usePerfil.getState>["edi
  const dados:Partial<LivroSalvo>={iniciadoEm:l.iniciadoEm??new Date().toISOString(),...dadosDoRegistro(l,r,terminou),...(t?dadosDoTermino(t):{})};
  editar({id:l.id,titulo:l.titulo,autor:l.autor,capa:l.capa,genero:l.genero},dados);
  if(terminou||r.unidade==="pagina"){const p=dados.paginaAtual??0;void sincronizarProgressoNosClubes(l,p,terminou);void sincronizarProgressoNosCoreads({...l,paginas:dados.paginas??l.paginas},p,terminou)}
- else if(r.unidade==="capitulo"&&r.valor>0)void sincronizarProgressoNosClubes(l,inteiro(r.valor),false,"capitulo");
+ else if(r.unidade==="capitulo"||r.unidade==="tempo")void sincronizarProgressoNosClubes(l,inteiro(r.valor),false,r.unidade);
 }

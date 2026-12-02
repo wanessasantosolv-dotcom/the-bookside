@@ -1,5 +1,6 @@
 "use client";
 
+import { usePainelClube } from "@/components/clube/PaineisDoClube";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import { CapaLivro } from "@/components/CapaLivro";
@@ -31,6 +32,7 @@ const climas = [
 export default function SugerirPage() {
   const { clube } = useClube();
   const router = useRouter();
+  const painel=usePainelClube();
   const [termo, setTermo] = useState("");
   // veio do campo do início do clube: já começa procurando
   useEffect(() => {
@@ -70,7 +72,7 @@ export default function SugerirPage() {
         },
         motivo,
       );
-      router.push(`/clubes/${clube.id}/sugestoes`);
+      if(painel)painel.abrir("sugestoes");else router.push(`/clubes/${clube.id}/sugestoes`);
     } catch {
       setErro(
         limite
@@ -200,7 +202,7 @@ export default function SugerirPage() {
         </div>
 
         <label className="block">
-          <span className={rotuloCampo}>por que esse livro?</span>
+          <span className={rotuloCampo}>Motivo (opcional)</span>
           <textarea
             value={motivo}
             onChange={(e) => setMotivo(e.target.value)}

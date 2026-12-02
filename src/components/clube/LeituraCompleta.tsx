@@ -6,7 +6,9 @@ import { Animacao } from "@/components/Animacao";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
-import { usePerfil } from "@/lib/perfil-store";
+import { usePerfil, type LivroSalvo } from "@/lib/perfil-store";
+import { CamposProgresso } from "@/components/CamposProgresso";
+import { registroDoLivro,dadosDoRegistro,rotuloDoProgresso,tempoTexto } from "@/lib/progresso-modelo";
 import { useClube } from "@/components/clube/ClubeContexto";
 import { ErroOuFalta, Vazio } from "@/components/social/Estados";
 import { Avatar } from "@/components/social/Pessoas";
@@ -84,7 +86,7 @@ function Estrelas({ n, tamanho = 14 }: { n: number; tamanho?: number }) {
 function Barra({ pct, cor = "var(--club-progress-fill)", alta = 5 }: { pct: number; cor?: string; alta?: number }) {
   return (
     <span className="block rounded-full" style={{ height: alta, background: "var(--club-progress-track)" }} aria-hidden>
-      <span className="block h-full rounded-full transition-[width] duration-500 motion-reduce:transition-none" style={{ width: `${Math.max(2, Math.min(100, pct))}%`, background: cor }} />
+      <span className="block h-full rounded-full transition-[width] duration-500 motion-reduce:transition-none" style={{ width: `${Math.max(0, Math.min(100, pct))}%`, background: cor }} />
     </span>
   );
 }
@@ -92,7 +94,7 @@ function Barra({ pct, cor = "var(--club-progress-fill)", alta = 5 }: { pct: numb
 type Fase = "antes" | "durante" | "conclui" | "todos";
 
 /** a leitura atual inteira; embutida = dentro da visão geral (sem repetir capa, turma e encontro) */
-export function LeituraCompleta({ embutida = false, livroId }: { embutida?: boolean; livroId?: string | null }) {
+export function LeituraCompleta({ embutida = false, livroId, aoAtualizar }: { embutida?: boolean; livroId?: string | null; aoAtualizar?:()=>void }) {
   const { clube, membros, papel } = useClube();
   const eu = useMeuId();
   const consulta = useConsulta(async () => {
@@ -106,8 +108,7 @@ export function LeituraCompleta({ embutida = false, livroId }: { embutida?: bool
     return { livros, lendo, fichas, progresso, encontros, turma };
   }, [clube.id, membros.length, livroId]);
 
-  if (consulta.carregando && !consulta.dados) return embutida ? null : <Animacao tipo="marcador" titulo="carregando a leitura atual" sub="o progresso de cada leitor" />;
-  if (embutida && consulta.erro) return null;
+  if (consulta.carregando && !consulta.dados) return <Animacao tipo="marcador" titulo="carregando a leitura atual" sub="o progresso de cada leitor" />;
   if (consulta.erro) return <ErroOuFalta erro={consulta.erro} onTentar={consulta.recarregar} />;
   const { livros, lendo, fichas, progresso, encontros, turma } = consulta.dados!;
   const moderadora = organiza(papel);
@@ -137,7 +138,7 @@ export function LeituraCompleta({ embutida = false, livroId }: { embutida?: bool
     );
   }
 
-  return <>{!embutida && livros.filter(l=>l.estado==="lendo").length>1?<nav aria-label="Leituras em andamento" className="flex flex-wrap gap-2 px-5 pt-5 lg:px-0">{livros.filter(l=>l.estado==="lendo").map(l=><Link key={l.id} href={`/clubes/${clube.id}/leitura?livro=${encodeURIComponent(l.id)}`} aria-current={l.id===lendo.id?"page":undefined} className={`rounded-full px-3 py-2 text-xs ${l.id===lendo.id?"bg-bordo text-creme":"border border-linha text-ameixa"}`}>{l.livro.titulo}</Link>)}</nav>:null}<Leitura key={lendo.id} embutida={embutida} lendo={lendo} fichasReais={fichas} progresso={progresso} encontros={encontros} turma={turma} membros={membros} eu={eu} moderadora={moderadora} clubeId={clube.id} recarregar={consulta.recarregar} /></>;
+  return <>{!embutida && livros.filter(l=>l.estado==="lendo").length>1?<nav aria-label="Leituras em andamento" className="flex flex-wrap gap-2 px-5 pt-5 lg:px-0">{livros.filter(l=>l.estado==="lendo").map(l=><Link key={l.id} href={`/clubes/${clube.id}/leitura?livro=${encodeURIComponent(l.id)}`} aria-current={l.id===lendo.id?"page":undefined} className={`rounded-full px-3 py-2 text-xs ${l.id===lendo.id?"bg-bordo text-creme":"border border-linha text-ameixa"}`}>{l.livro.titulo}</Link>)}</nav>:null}<Leitura key={lendo.id} embutida={embutida} lendo={lendo} fichasReais={fichas} progresso={progresso} encontros={encontros} turma={turma} membros={membros} eu={eu} moderadora={moderadora} clubeId={clube.id} recarregar={()=>{consulta.recarregar();aoAtualizar?.()}} /></>;
 }
 
 function Leitura({
@@ -224,15 +225,11 @@ function Leitura({
     </section>
   ) : null;
 
-  // dentro da visão geral: minha leitura, impressões e avaliações, na ordem da fase
-  if (embutida)
-    return (
-      <div className="space-y-10">
-        {ordem.map((k) => partes[k])}
-        <Pendentes membros={membros} fichas={fichas} eu={eu} statusDe={statusDe} clubeId={clubeId} lendoId={lendo.id} />
-        {organizar}
-      </div>
-    );
+  if (embutida) return <div className="mt-3 space-y-3">
+    {partes.minha}
+    <details className="rounded-xl border border-linha bg-creme-quente p-3"><summary className="cursor-pointer min-h-9 font-semibold text-sm text-ameixa">Fichas e opiniões <span className="text-cinza font-normal">· {fichas.length}</span></summary><div className="mt-3 space-y-5">{partes.notas}{partes.veredito}{partes.opinioes}<Pendentes membros={membros} fichas={fichas} eu={eu} statusDe={statusDe} clubeId={clubeId} lendoId={lendo.id}/></div></details>
+    {moderadora?<details className="rounded-xl border border-linha p-3"><summary className="cursor-pointer text-sm font-semibold text-ameixa">Gerenciar leitura</summary>{organizar}</details>:null}
+  </div>;
 
   return (
     <div className="px-4 pt-5 pb-6 sm:px-5 lg:px-0">
@@ -337,211 +334,30 @@ function CurrentRead({
 }
 
 /* ───────── minha leitura: o mesmo registro da estante pessoal ───────── */
-function MinhaLeitura({
-  lendo,
-  status,
-  progresso,
-  pessoal,
-  and,
-  cor,
-  compacta,
-  recarregar,
-}: {
-  lendo: LivroDoClube;
-  status: StatusLeitura;
-  progresso?: Progresso;
-  pessoal?: { id: string; paginaAtual?: number; paginas?: number; status?: string };
-  and: ReturnType<typeof andamento>;
-  cor: string;
-  compacta: boolean;
-  recarregar: () => void;
-}) {
-  const editarLivro = usePerfil((s) => s.editarLivro);
-  const total = pessoal?.paginas ?? lendo.livro.paginas;
-  const paginaSalva = progresso?.unidade === "pagina" ? progresso.numero ?? undefined : pessoal?.paginaAtual;
-  // tudo responde na hora (otimista) e salva por trás
-  const [estado, setEstado] = useState<StatusLeitura>(status);
-  const [pagina, setPagina] = useState<number>(paginaSalva ?? 0);
-  const [capitulo, setCapitulo] = useState(progresso?.unidade === "capitulo" ? String(progresso.numero ?? "") : "");
-  const [salvando, setSalvando] = useState<"" | "salvando" | "salvo">("");
-  const [porCapitulo, setPorCapitulo] = useState(!total || progresso?.unidade === "capitulo");
-  const pct = estado === "terminei" ? 100 : total && pagina ? Math.min(100, Math.round((pagina / total) * 100)) : 0;
-  const ESTADOS: { v: StatusLeitura; r: string }[] = [
-    { v: "nao_comecei", r: "não comecei" },
-    { v: "lendo", r: "lendo" },
-    { v: "terminei", r: "concluí" },
-  ];
-
-  const [concluindo, setConcluindo] = useState(false);
-  const [erroEstado, setErroEstado] = useState("");
-  async function mudarEstado(v: StatusLeitura, termino?: Termino) {
-    const existente = livroPessoalDoClube(usePerfil.getState().livros, lendo.livro);
-    if (v === "terminei" && !termino && existente?.status !== "lido") return setConcluindo(true);
-    setErroEstado("");
-    try {
-      await marcarProgresso(lendo.id, v);
-      setEstado(v);
-      if (v === "terminei") {
-        if (termino) editarLivro({ ...lendo.livro, id: existente?.id ?? lendo.livro.id }, {
-          status: "lido", ...dadosDoTermino(termino),
-          ...(total ? { paginas: total, paginaAtual: total } : {}),
-        });
-        if (total) setPagina(total);
-      }
-      recarregar();
-    } catch {
-      setErroEstado("Não foi possível salvar o progresso. Tente novamente.");
-    }
-  }
-
-  async function salvarPagina(n: number) {
-    const p = Math.max(0, Math.min(total ?? 99999, Math.round(n)));
-    setPagina(p);
-    setSalvando("salvando");
-    try {
-      await marcarMarca(lendo.id, "pagina", p);
-      // a estante pessoal acompanha
-      const existente = livroPessoalDoClube(usePerfil.getState().livros, lendo.livro);
-      if (existente?.status !== "lido") editarLivro(
-        { id: existente?.id ?? pessoal?.id ?? lendo.livro.id, titulo: lendo.livro.titulo, autor: lendo.livro.autor, capa: lendo.livro.capa },
-        { paginaAtual: p, paginas: total, unidadeProgresso:"pagina", ...(estado === "nao_comecei" && p > 0 ? { status: "lendo" as const } : {}) },
-      );
-      if (estado === "nao_comecei" && p > 0) {
-        setEstado("lendo");
-        await marcarProgresso(lendo.id, "lendo");
-      }
-      if (total && p >= total && estado !== "terminei") await mudarEstado("terminei");
-      setSalvando("salvo");
-      recarregar();
-    } catch {
-      setSalvando("");
-    }
-  }
-
-  async function salvarCapitulo() {
-    const n = Number(capitulo);
-    if (!capitulo || !Number.isFinite(n) || n<1 || n>99999) return;
-    setSalvando("salvando");
-    setErroEstado("");
-    try {await marcarMarca(lendo.id,"capitulo",Math.round(n));const existente=livroPessoalDoClube(usePerfil.getState().livros,lendo.livro);if(existente?.status!=="lido")editarLivro({...lendo.livro,id:existente?.id??lendo.livro.id},{status:"lendo",unidadeProgresso:"capitulo",capituloAtual:Math.round(n)});setEstado("lendo");setSalvando("salvo");recarregar()} catch {setSalvando("");setErroEstado("Não foi possível salvar o capítulo.")}
-  }
-
-  const passo = "grid h-10 min-w-11 place-items-center rounded-[6px] border border-linha px-2 text-[13px] font-semibold text-ameixa hover:border-bordo active:scale-95";
-  return (
-    <section aria-labelledby="t-minha">
-      <div className={linhaTitulo}>
-        <h2 id="t-minha" className={tituloEditorial}>
-          minha leitura
-        </h2>
-        <Ornamento className="mr-auto" />
-        <span className="text-[12px] tabular-nums text-tinta-suave" aria-live="polite">
-          {salvando === "salvando" ? "salvando…" : salvando === "salvo" ? "salvo ✓" : pct === 100 ? "concluída" : total && pagina ? `${pct}%` : ""}
-        </span>
-      </div>
-
-      <div className="mb-4 flex gap-1 rounded-xl bg-creme-quente p-1" role="group" aria-label="Unidade de progresso"><button type="button" aria-pressed={!porCapitulo} onClick={()=>setPorCapitulo(false)} disabled={!total} className={`min-h-10 flex-1 rounded-lg text-sm font-semibold ${!porCapitulo?"bg-bordo text-creme":"text-cinza"} disabled:opacity-50`}>Página</button><button type="button" aria-pressed={porCapitulo} onClick={()=>setPorCapitulo(true)} className={`min-h-10 flex-1 rounded-lg text-sm font-semibold ${porCapitulo?"bg-bordo text-creme":"text-cinza"}`}>Capítulo</button></div>
-      {total && !porCapitulo ? (
-        <div className="mt-1">
-          <div className="relative h-6">
-            <span className="absolute inset-x-0 top-1/2 h-[7px] -translate-y-1/2 overflow-hidden rounded-full" style={{ background: "var(--club-progress-track, var(--color-linha))" }}>
-              <span className="block h-full rounded-full transition-[width] duration-150" style={{ width: `${pct}%`, background: cor }} />
-            </span>
-            <input
-              type="range"
-              min={0}
-              max={total}
-              value={pagina}
-              onChange={(e) => setPagina(Number(e.target.value))}
-              onPointerUp={(e) => salvarPagina(Number((e.target as HTMLInputElement).value))}
-              onKeyUp={(e) => ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End"].includes(e.key) && salvarPagina(Number((e.target as HTMLInputElement).value))}
-              aria-label="página em que parei"
-              aria-valuetext={`página ${pagina} de ${total}`}
-              className="absolute inset-0 w-full cursor-pointer opacity-0"
-            />
-            <span aria-hidden className="pointer-events-none absolute top-1/2 size-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-creme shadow" style={{ left: `${pct}%`, background: cor }} />
-          </div>
-          <div className="mt-2 flex flex-wrap items-center gap-2">
-            <button type="button" onClick={() => salvarPagina(pagina - 10)} className={passo} aria-label="menos 10 páginas">
-              −10
-            </button>
-            <label className="flex h-10 items-center gap-1.5 rounded-[6px] border border-linha px-2.5 text-[13px] focus-within:border-bordo" style={{ background: "var(--club-input-bg)" }}>
-              <span className="text-cinza">pág.</span>
-              <input
-                inputMode="numeric"
-                value={pagina || ""}
-                onChange={(e) => setPagina(Number(e.target.value.replace(/\D/g, "")) || 0)}
-                onBlur={() => pagina !== paginaSalva && salvarPagina(pagina)}
-                onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), salvarPagina(pagina))}
-                aria-label="página atual"
-                className="w-12 bg-transparent text-center font-semibold tabular-nums outline-none"
-              />
-              <span className="text-cinza">de {total}</span>
-            </label>
-            <button type="button" onClick={() => salvarPagina(pagina + 10)} className={passo} aria-label="mais 10 páginas">
-              +10
-            </button>
-            <button type="button" onClick={() => setPorCapitulo(true)} className="ml-auto min-h-10 text-[12px] font-semibold text-cinza hover:text-bordo">
-              marcar por capítulo
-            </button>
-          </div>
-        </div>
-      ) : (
-        <div className="mt-2 flex flex-wrap items-center gap-2">
-          <label className="flex h-10 items-center gap-1.5 rounded-[6px] border border-linha px-2.5 text-[13px] focus-within:border-bordo" style={{ background: "var(--club-input-bg)" }}>
-            <span className="text-cinza">capítulo</span>
-            <input inputMode="numeric" value={capitulo} onChange={(e) => setCapitulo(e.target.value.replace(/\D/g, ""))} onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), salvarCapitulo())} aria-label="capítulo atual" className="w-12 bg-transparent text-center font-semibold tabular-nums outline-none" />
-          </label>
-          <button type="button" onClick={() => setCapitulo(String((Number(capitulo) || 0) + 1))} className={passo} aria-label="próximo capítulo">
-            +1
-          </button>
-          <button type="button" onClick={salvarCapitulo} className="h-10 rounded-[6px] bg-bordo px-4 text-[13px] font-semibold text-creme">
-            salvar
-          </button>
-          {total ? (
-            <button type="button" onClick={() => setPorCapitulo(false)} className="ml-auto min-h-10 text-[12px] font-semibold text-cinza hover:text-bordo">
-              marcar por página
-            </button>
-          ) : null}
-        </div>
-      )}
-
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex rounded-[8px] border border-linha p-0.5" role="radiogroup" aria-label="como está a sua leitura">
-          {ESTADOS.map((e) => (
-            <button
-              key={e.v}
-              type="button"
-              role="radio"
-              aria-checked={estado === e.v}
-              onClick={() => mudarEstado(e.v)}
-              className={`min-h-10 rounded-[6px] px-3.5 text-[12px] font-semibold transition-colors ${estado === e.v ? "bg-bordo text-creme" : "text-tinta-suave hover:text-bordo"}`}
-            >
-              {e.r}
-            </button>
-          ))}
-        </div>
-        {erroEstado ? <p role="alert" className="text-sm text-bordo">{erroEstado}</p> : null}
-        {concluindo ? <PerguntaTermino titulo={lendo.livro.titulo} autor={lendo.livro.autor} capa={lendo.livro.capa}
-          anterior={livroPessoalDoClube(usePerfil.getState().livros, lendo.livro)}
-          onCancelar={() => setConcluindo(false)}
-          onConfirmar={(termino) => { setConcluindo(false); void mudarEstado("terminei", termino); }} /> : null}
-
-        <span className="text-[11px] text-cinza">
-          {progresso?.atualizado_em ? `último registro ${new Date(progresso.atualizado_em).toLocaleDateString("pt-BR", { day: "numeric", month: "short" }).replace(".", "")}` : ""}
-          {and && and.faltam > 0 && estado !== "terminei" ? `${progresso?.atualizado_em ? " · " : ""}${and.faltam} ${and.faltam === 1 ? "dia restante" : "dias restantes"}` : ""}
-        </span>
-      </div>
-      {estado === "terminei" ? (
-        <Link href={`/clubes/${lendo.clube_id}/ficha/${lendo.id}`} className="mt-3 inline-flex h-10 items-center rounded-[6px] bg-bordo px-4 text-[13px] font-semibold text-creme">
-          escrever minha ficha
-        </Link>
-      ) : (
-        <Link href={`/livro/${pessoal?.id ?? lendo.livro.id}/progresso`} className="mt-3 inline-block min-h-10 py-2 text-[12px] font-semibold text-cinza underline-offset-4 hover:text-bordo hover:underline">
-          registro completo (minutos, notas da sessão) →
-        </Link>
-      )}
-    </section>
-  );
+function MinhaLeitura({lendo,status,progresso,pessoal,recarregar}:{lendo:LivroDoClube;status:StatusLeitura;progresso?:Progresso;pessoal?:LivroSalvo;and:ReturnType<typeof andamento>;cor:string;compacta:boolean;recarregar:()=>void}){
+ const editar=usePerfil(s=>s.editarLivro);
+ const livro:LivroSalvo=pessoal??{...lendo.livro,status:"lendo"};
+ const atual=()=>{const l=livroPessoalDoClube(usePerfil.getState().livros,lendo.livro)??livro;const r=registroDoLivro(l);return progresso?.numero!=null&&progresso.unidade&&!l.unidadeProgresso?{...r,unidade:progresso.unidade,valor:progresso.numero,total:progresso.unidade==="pagina"?l.paginas??0:l.totalCapitulos??0}:r};
+ const [aberto,setAberto]=useState(false),[registro,setRegistro]=useState(atual),[estado,setEstado]=useState(status),[concluindo,setConcluindo]=useState(false),[ocupado,setOcupado]=useState(false),[erro,setErro]=useState("");
+ async function salvar(termino?:Termino){
+  if(ocupado)return;setOcupado(true);setErro("");
+  try {
+   if(termino)await marcarProgresso(lendo.id,"terminei");
+   else if(registro.unidade==="tempo")await marcarProgresso(lendo.id,"lendo",true);
+   else await marcarMarca(lendo.id,registro.unidade,registro.valor);
+   const existente=livroPessoalDoClube(usePerfil.getState().livros,lendo.livro)??livro;
+   if(termino||existente.status!=="lido")editar({...lendo.livro,id:existente.id},{...dadosDoRegistro(existente,registro,!!termino),...(termino?dadosDoTermino(termino):{}),iniciadoEm:termino?.iniciadoEm??existente.iniciadoEm??new Date().toISOString()});
+   setEstado(termino?"terminei":"lendo");setAberto(false);setConcluindo(false);recarregar();
+  }catch{setErro("Não foi possível salvar. Tente novamente.")}finally{setOcupado(false)}
+ }
+ return <section className="rounded-xl bg-creme-quente border border-linha p-3 sm:p-4">
+  <div className="flex flex-wrap items-center justify-between gap-2"><div><h3 className="font-semibold text-sm">Minha leitura</h3><p className="text-xs text-cinza">{estado==="terminei"?"Concluída":rotuloDoProgresso(livro)}</p></div>
+  {estado!=="terminei"?<button type="button" className={botaoPrincipal} onClick={()=>{setRegistro(atual());setAberto(v=>!v)}}>{aberto?"Fechar":"Registrar progresso"}</button>:<Link className={botaoPrincipal} href={`/clubes/${lendo.clube_id}/ficha/${lendo.id}`}>Minha ficha</Link>}</div>
+  {aberto?<><CamposProgresso livro={livro} registro={registro} onChange={setRegistro}/><div className="flex justify-end gap-2"><button className={botaoSecundario} type="button" onClick={()=>setAberto(false)}>Cancelar</button><button className={botaoPrincipal} disabled={ocupado} type="button" onClick={()=>void salvar()}>Salvar</button></div></>:null}
+  {estado!=="terminei"?<button type="button" className="mt-2 min-h-9 text-xs font-semibold text-bordo" onClick={()=>{if(!aberto)setRegistro(atual());setConcluindo(true)}}>Concluir leitura</button>:null}
+  {erro?<p role="alert" className="mt-2 text-xs text-bordo">{erro}</p>:null}
+  {concluindo?<PerguntaTermino titulo={livro.titulo} autor={livro.autor} capa={livro.capa} anterior={livro} formatoInicial={registro.unidade==="tempo"?"audio":livro.formato} onCancelar={()=>setConcluindo(false)} onConfirmar={t=>void salvar(t)}/>:null}
+ </section>
 }
 
 /* ───────── Progresso dos membros ───────── */
@@ -588,7 +404,7 @@ function CadaUm({
             s === "terminei"
               ? "concluiu"
               : s === "lendo" || a?.estado === "lendo"
-                ? marca?.unidade==="capitulo" && marca.numero!=null ? `Cap. ${marca.numero}` : a?.pct !== undefined
+                ? a?.unidade==="tempo"&&a.numero!=null?tempoTexto(a.numero):marca?.unidade==="capitulo" && marca.numero!=null ? `Cap. ${marca.numero}` : a?.pct !== undefined
                   ? `lendo · ${a.pct}%`
                   : marca?.numero != null
                     ? `lendo · ${marca.unidade === "capitulo" ? "cap." : "pág."} ${marca.numero}`

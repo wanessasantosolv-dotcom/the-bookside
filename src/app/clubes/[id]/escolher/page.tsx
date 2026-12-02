@@ -1,5 +1,6 @@
 "use client";
 
+import { usePainelClube } from "@/components/clube/PaineisDoClube";
 import { CapaAuto } from "@/components/CapaAuto";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
@@ -48,6 +49,7 @@ type Escolha =
 function Escolher() {
   const { clube, membros, papel } = useClube();
   const router = useRouter();
+  const painel=usePainelClube();
   const depoisDeEncerrar = useSearchParams().get("depois") === "encerrar";
   const consulta = useConsulta(() => livrosDoClube(clube.id), [clube.id]);
   const [aba, setAba] = useState<"sugestoes" | "busca" | null>(null);
@@ -141,7 +143,7 @@ function Escolher() {
           prazo,
           inicio,
         );
-      router.push(`/clubes/${clube.id}/leitura`);
+      if(painel)painel.fechar(true);else router.push(`/clubes/${clube.id}`);
     } catch {
       setErro("não foi possível iniciar a leitura agora. tente de novo.");
       setOcupado(false);

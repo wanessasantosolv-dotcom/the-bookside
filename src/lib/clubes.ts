@@ -625,7 +625,7 @@ export async function progressoDoClube(livroIds: string[]): Promise<Progresso[]>
   return (data ?? []) as Progresso[];
 }
 
-export async function marcarProgresso(livroId: string, status: StatusLeitura) {
+export async function marcarProgresso(livroId: string, status: StatusLeitura, limparMarca=false) {
   const eu = meuId();
   if (!eu) return;
   const { error } = await db().from("progresso_leitura").upsert(
@@ -633,6 +633,7 @@ export async function marcarProgresso(livroId: string, status: StatusLeitura) {
       clube_livro_id: livroId,
       usuario_id: eu,
       status,
+      ...(limparMarca?{unidade:null,numero:null}:{}),
       atualizado_em: new Date().toISOString(),
     },
     { onConflict: "clube_livro_id,usuario_id" },
@@ -657,14 +658,14 @@ export async function marcarMarca(livroId: string, unidade: UnidadeMarca, numero
  * O progresso é um só: quando a pessoa atualiza a página (ou termina) um livro
  * na estante dela, a leitura do mesmo livro nos clubes acompanha.
  */
-export async function sincronizarProgressoNosClubes(livro: { id: string; titulo: string }, pagina: number, terminou: boolean, unidade: UnidadeMarca="pagina") {
+export async function sincronizarProgressoNosClubes(livro: { id: string; titulo: string }, pagina: number, terminou: boolean, unidade: UnidadeMarca|"tempo"="pagina") {
   try {
     const clubes = await meusClubes();
     const chave = chaveLivro(livro.titulo);
     await Promise.all(
       (await Promise.all(clubes.map(c=>livrosDoClube(c.id)))).flat()
         .filter(l=>l.estado==="lendo" && (l.livro.id===livro.id || chaveLivro(l.livro.titulo)===chave))
-        .map(l=>terminou?marcarProgresso(l.id,"terminei"):pagina>0?marcarMarca(l.id,unidade,pagina):null),
+        .map(l=>terminou?marcarProgresso(l.id,"terminei"):unidade==="tempo"?marcarProgresso(l.id,"lendo",true):marcarMarca(l.id,unidade,pagina)),
     );
   } catch {
     /* sem conta ou sem rede: fica só na estante pessoal */
@@ -840,7 +841,7 @@ export type AndamentoMembro = {
   estado: "terminou" | "lendo" | "nao";
   /** 0–100, quando a pessoa marcou a página */
   pct?: number;
-  unidade?: UnidadeMarca;
+  unidade?: UnidadeMarca | "tempo";
   numero?: number;
 };
 
@@ -879,13 +880,19 @@ export async function andamentoDasMembros(
             status?: string;
             paginas?: number;
             paginaAtual?: number;
+            unidadeProgresso?: string;
+            minutosOuvidos?: number;
+            duracaoAudio?: number;
+            capituloAtual?: number;
+            totalCapitulos?: number;
           }[];
         }
       | undefined;
-    const meu = (p?.livros ?? []).find(
+    const meu = (m.usuario_id===meuId()?livroPessoalDoClube(usePerfil.getState().livros,l.livro):undefined) ?? (p?.livros ?? []).find(
       (x) => x.id === l.livro.id || chaveLivro(x.titulo ?? "") === chave,
     );
     const marca=marcas.find(p=>p.usuario_id===m.usuario_id);
+    if(meu?.unidadeProgresso==="tempo"&&meu.status==="lendo"&&(!marca||marca.status==="lendo"&&!marca.unidade)){res.set(m.usuario_id,{estado:"lendo",unidade:"tempo",numero:meu.minutosOuvidos??0,pct:meu.duracaoAudio?Math.min(100,Math.round((meu.minutosOuvidos??0)/meu.duracaoAudio*100)):undefined});continue}
     if(marca){if(marca.status==="terminei")res.set(m.usuario_id,{estado:"terminou",pct:100});else if(marca.status==="nao_comecei")res.set(m.usuario_id,{estado:"nao",pct:0});else{const total=meu?.paginas??l.livro.paginas;res.set(m.usuario_id,{estado:"lendo",unidade:marca.unidade??undefined,numero:marca.numero??undefined,pct:marca.unidade==="pagina"&&marca.numero!=null&&total?Math.min(100,Math.round(marca.numero/total*100)):undefined})}continue}
     if (meu?.status === "lido") res.set(m.usuario_id, { estado: "terminou" });
     else if (meu?.status === "lendo" || meu?.paginaAtual) {

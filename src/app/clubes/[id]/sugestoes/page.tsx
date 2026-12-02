@@ -204,6 +204,7 @@ export default function SugestoesPage() {
         </div>
       </div>
       <Rodape>
+        {organiza(papel)?<Link href={`/clubes/${clube.id}/escolher`} className="flex min-h-11 items-center rounded-full border border-bordo px-4 text-sm font-semibold text-bordo">Definir leitura</Link>:null}
         <Link
           href={`/clubes/${clube.id}/sugerir`}
           className={`${botaoPrincipal} lg:max-w-[720px]`}

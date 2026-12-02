@@ -8,7 +8,7 @@ import { CapaAuto } from "@/components/CapaAuto";
 import { PrateleiraMadeira } from "@/components/estantes/Biblioteca";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Fragment, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useState, type ReactNode } from "react";
 import { Ornamento } from "@/components/clube/Ornamento";
 import { ResumoLiga } from "@/components/liga/ResumoLiga";
 import { modulosDe, tituloDe, type ChaveTitulo, type Modulo } from "@/lib/identidade";
@@ -32,6 +32,7 @@ import {
   virgula,
   organiza,
 } from "@/lib/clubes";
+import { percentualDoLivro,rotuloDoProgresso } from "@/lib/progresso-modelo";
 import { usePerfil } from "@/lib/perfil-store";
 import { nomeDe, useConsulta, useMeuId } from "@/lib/social";
 
@@ -49,7 +50,7 @@ function Barra({ valor, suave }: { valor: number; suave?: boolean }) {
 }
 
 const rotuloAndamento = (a?: AndamentoMembro) =>
-  !a || a.estado === "nao" ? "ainda não começou" : a.estado === "terminou" ? "concluiu" : a.unidade==="capitulo"&&a.numero!=null?`Cap. ${a.numero}`:a.pct !== undefined ? `${a.pct}%` : a.numero!=null?`Pág. ${a.numero}`:"lendo";
+  !a || a.estado === "nao" ? "ainda não começou" : a.estado === "terminou" ? "concluiu" : a.unidade==="tempo"&&a.numero!=null?`${Math.floor(a.numero/60)}h${String(a.numero%60).padStart(2,"0")}`:a.unidade==="capitulo"&&a.numero!=null?`Cap. ${a.numero}`:a.pct !== undefined ? `${a.pct}%` : a.numero!=null?`Pág. ${a.numero}`:"lendo";
 
 const pctDe = (a?: AndamentoMembro) => (!a || a.estado === "nao" ? 0 : a.estado === "terminou" ? 100 : (a.pct ?? 0));
 
@@ -72,13 +73,13 @@ function LeituraAtual({
   const quem = lendo.sugerido_por ? membros.find((m) => m.usuario_id === lendo.sugerido_por)?.pessoa : null;
   const meu = meusLivros.find((l) => l.id === lendo.livro.id || l.titulo.toLowerCase() === lendo.livro.titulo.toLowerCase());
   const meuPct =
-    meu?.status === "lido" ? 100 : meu?.paginas && meu.paginaAtual ? Math.min(100, Math.round((meu.paginaAtual / meu.paginas) * 100)) : null;
+    meu ? percentualDoLivro(meu) : null;
   const quantificados=membros.filter(m=>turma.get(m.usuario_id)?.pct!==undefined||turma.get(m.usuario_id)?.estado==="terminou");
   const coletivo=quantificados.length?Math.round(quantificados.reduce((t,m)=>t+pctDe(turma.get(m.usuario_id)),0)/quantificados.length):null;
   const marca=turma.get(eu??"");
   return (
     <article className="flex gap-4 rounded-xl bg-creme-quente p-4 sm:p-5 lg:gap-5">
-      <Link href={`/clubes/${clubeId}/leitura?livro=${encodeURIComponent(lendo.id)}`} className="w-[88px] flex-none lg:w-[108px]">
+      <Link href={`/clubes/${clubeId}/livro/${lendo.id}`} className="w-[88px] flex-none lg:w-[108px]">
         <CapaAuto livro={lendo.livro} className="w-full shadow-[0_18px_30px_-18px_rgba(43,20,32,.55)] [&>span:last-child]:text-xs" />
       </Link>
       <div className="min-w-0 flex-1">
@@ -86,7 +87,7 @@ function LeituraAtual({
           Leitura atual{lendo.rodada ? ` · Rodada ${lendo.rodada}` : ""}
           {quemTrouxe(lendo, membros, eu) ? ` · ${quemTrouxe(lendo, membros, eu)}` : ""}
         </p>
-        <Link href={`/clubes/${clubeId}/leitura`} className="mt-1 block font-revista text-[22px] leading-tight text-ameixa hover:text-bordo lg:text-[27px]">
+        <Link href={`/clubes/${clubeId}/livro/${lendo.id}`} className="mt-1 block font-revista text-[22px] leading-tight text-ameixa hover:text-bordo lg:text-[27px]">
           {lendo.livro.titulo}
         </Link>
         <p className="mt-1 text-[14px] text-tinta-suave">{lendo.livro.autor}</p>
@@ -100,10 +101,10 @@ function LeituraAtual({
           <div>
             <p className="flex items-baseline justify-between text-[12px]">
               <span className="font-semibold text-ameixa">Minha leitura</span>
-              <span className="text-bordo tabular-nums">{marca?.unidade==="capitulo"?rotuloAndamento(marca):meuPct!==null?`${meuPct}%`:rotuloAndamento(marca)}</span>
+              <span className="text-bordo tabular-nums">{meu&&meu.status!=="lido"&&(meu.unidadeProgresso==="tempo"||meu.unidadeProgresso==="capitulo")?rotuloDoProgresso(meu):marca?.unidade==="capitulo"?rotuloAndamento(marca):meuPct!==null?`${meuPct}%`:rotuloAndamento(marca)}</span>
             </p>
             <div className="mt-1.5">
-              {marca?.unidade!=="capitulo"?<Barra valor={meuPct??0}/>:null}
+              {meuPct!==null?<Barra valor={meuPct}/>:null}
             </div>
           </div>
           {coletivo !== null ? (
@@ -159,7 +160,7 @@ function Turma({ membros, turma, eu, clubeId }: { membros: Membro[]; turma: Map<
                     {!a || a.estado === "nao" ? "—" : rotuloAndamento(a)}
                   </span>
                 </span>
-                {a?.unidade!=="capitulo"?<span className="mt-1.5 block h-1 rounded-full bg-linha" aria-hidden>
+                {(a?.pct!==undefined||a?.estado==="terminou")?<span className="mt-1.5 block h-1 rounded-full bg-linha" aria-hidden>
                   <span className="block h-full rounded-full bg-bordo" style={{ width: `${pctDe(a)}%` }} />
                 </span>:null}
               </span>
@@ -233,6 +234,8 @@ function VisaoAtual() {
   const { clube, membros, papel, identidade } = useClube();
   const eu = useMeuId();
   const [qual, setQual] = useState(0);
+  const [livroLink,setLivroLink]=useState<string|null>(null);
+  useEffect(()=>setLivroLink(new URLSearchParams(window.location.search).get("livro")),[]);
   const consulta = useConsulta(async () => {
     const [livros, encontros] = await Promise.all([livrosDoClube(clube.id), encontrosDe(clube.id)]);
     const fichas = await fichasDoClube(livros.filter((l) => l.estado !== "sugerido").map((l) => l.id));
@@ -250,7 +253,8 @@ function VisaoAtual() {
     fichasComAntigas(l, consulta.dados!.fichas.filter((f) => f.clube_livro_id === l.id), membros),
   );
   const ativos = livros.filter((l) => l.estado === "lendo");
-  const i = Math.min(qual, Math.max(0, ativos.length - 1));
+  const escolhido=ativos.findIndex(l=>l.id===livroLink);
+  const i = escolhido>=0?escolhido:Math.min(qual, Math.max(0, ativos.length - 1));
   const lendo = ativos[i];
   const turma = turmas[i] ?? new Map<string, AndamentoMembro>();
   const sugestoes = livros.filter((l) => l.estado === "sugerido");
@@ -276,7 +280,7 @@ function VisaoAtual() {
               role="tab"
               type="button"
               aria-selected={k === i}
-              onClick={() => setQual(k)}
+              onClick={() => {setLivroLink(null);setQual(k)}}
               className={`min-h-9 max-w-[220px] truncate border-b-2 ${k === i ? "border-bordo font-semibold text-bordo" : "border-transparent text-cinza"}`}
             >
               {l.livro.titulo}
@@ -285,10 +289,7 @@ function VisaoAtual() {
         </div>
       ) : null}
       <LeituraAtual lendo={lendo} membros={membros} turma={turma} eu={eu} clubeId={clube.id} />
-      <div className="mt-3 flex flex-wrap gap-2">
-        <Link href={`/clubes/${clube.id}/leitura?livro=${encodeURIComponent(lendo.id)}`} className="inline-flex min-h-10 items-center rounded-full bg-bordo px-4 text-[13px] font-semibold text-creme">Acompanhar leitura</Link>
-        <Link href={`/clubes/${clube.id}/livro/${lendo.id}`} className="inline-flex min-h-10 items-center rounded-full border border-linha px-4 text-[13px] font-semibold text-bordo">Fichas e avaliações</Link>
-      </div>
+      <LeituraCompleta key={lendo.id} embutida livroId={lendo.id} aoAtualizar={consulta.recarregar}/>
     </section>
   ) : (
     <section aria-label="leitura atual" className="rounded-[10px] bg-rosa-fundo px-5 py-6">
@@ -359,8 +360,8 @@ function VisaoAtual() {
           <TituloEditavel k="favoritos" />
         </h2>
         
-        <Link href={organiza(papel) ? `/clubes/${clube.id}/favoritos` : `/clubes/${clube.id}/biblioteca`} className={linkSecao}>
-          {organiza(papel) ? "editar destaques" : "nossa estante"}
+        <Link href={organiza(papel) ? `/clubes/${clube.id}/favoritos` : `/clubes/${clube.id}/biblioteca?filtro=favoritos`} className={linkSecao}>
+          {organiza(papel) ? "Editar destaques" : "Ver favoritos"}
         </Link>
       </div>
       {amados.length ? (
@@ -402,8 +403,8 @@ function VisaoAtual() {
           </h2>
           
         </div>
-        <FeedDoClube limite={3} />
-        <Link href={`/clubes/${clube.id}/feed`} className={linkSecao}>Ver atividade do clube ↗</Link>
+        <FeedDoClube limite={6} />
+        
       </section>
     ),
     encontro: proximo ? <ProximoEncontro encontro={proximo} clubeId={clube.id} /> : null,
@@ -428,9 +429,9 @@ function VisaoAtual() {
         <nav aria-label="Atalhos do clube" className="divide-y divide-linha border-y border-linha">
           <Link href={`/clubes/${clube.id}/agenda`} className="flex min-h-11 items-center justify-between text-sm text-ameixa">Agenda <span className="text-bordo">›</span></Link>
           <Link href={`/clubes/${clube.id}/sugestoes`} className="flex min-h-11 items-center justify-between text-sm text-ameixa">Próximas leituras <span className="text-bordo">›</span></Link>
-          <Link href={`/clubes/${clube.id}/biblioteca`} className="flex min-h-11 items-center justify-between text-sm text-ameixa">Estante do clube <span className="text-bordo">›</span></Link>
+          
         </nav>
-        {ordemLateral.filter(m=>m!=="encontro").map(m=><div key={m}>{blocos[m]}</div>)}
+        {ordemLateral.filter(m=>!["encontro","membros","liga","proximas"].includes(m)).map(m=><div key={m}>{blocos[m]}</div>)}
       </aside>
     </div>
   );

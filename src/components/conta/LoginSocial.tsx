@@ -34,14 +34,10 @@ export function LoginSocial({ texto = "continuar", permitido = true }: { texto?:
     if (!supabase) return;
     setIndo(provider);
     setErro(null);
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider,
-      options: { redirectTo: `${window.location.origin}/entrar/retorno` },
-    });
-    if (error) {
-      setErro("não deu para abrir o login agora. tente de novo.");
-      setIndo(null);
-    }
+    try {
+      const { error } = await supabase.auth.signInWithOAuth({provider,options:{redirectTo:`${window.location.origin}/entrar/retorno`,...(provider==="google"?{queryParams:{prompt:"select_account"}}:{})}});
+      if(error)throw error;
+    } catch {setErro("Não foi possível abrir o login. Tente novamente.");setIndo(null)}
   }
 
   const botao =

@@ -1,6 +1,4 @@
 "use client";
-import { Suspense } from "react";
-import { useSearchParams } from "next/navigation";
-import { LeituraCompleta } from "@/components/clube/LeituraCompleta";
-function LeituraSelecionada(){const q=useSearchParams();return <LeituraCompleta livroId={q.get("livro")}/>}
-export default function LeituraPage(){return <Suspense fallback={null}><LeituraSelecionada/></Suspense>}
+import {useEffect} from "react";
+import {useParams,useRouter} from "next/navigation";
+export default function LeituraPage(){const {id}=useParams<{id:string}>();const router=useRouter();useEffect(()=>{const livro=new URLSearchParams(window.location.search).get("livro");router.replace(`/clubes/${id}${livro?"?livro="+encodeURIComponent(livro):""}`)},[id,router]);return null}

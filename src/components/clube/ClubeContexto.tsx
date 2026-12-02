@@ -1,5 +1,6 @@
 "use client";
 
+import { PaineisDoClube } from "@/components/clube/PaineisDoClube";
 import { Voltar } from "@/components/Voltar";
 import { Animacao } from "@/components/Animacao";
 import Link from "next/link";
@@ -52,8 +53,7 @@ const largura = "lg:mx-auto lg:w-full lg:max-w-[1320px] lg:px-12";
 
 // quatro áreas: a leitura atual e a agenda vivem na visão geral
 const abas = [
-  { id: "", r: "Início" },
-  { id: "leitura", r: "Leitura" },
+  { id: "", r: "Clube" },
   { id: "biblioteca", r: "Estante" },
   { id: "jornada", r: "Jornada" },
   { id: "membros", r: "Membros" },
@@ -116,10 +116,7 @@ function Menu({ c, papel }: { c: Clube; papel: Papel | null }) {
           <Link href={`/clubes/${c.id}/convidar`} className={item}>
             Convidar membros
           </Link>
-          <Link href={`/clubes/${c.id}/membros`} className={item}>Membros e ranking</Link>
-          <Link href={`/clubes/${c.id}/retrospectiva`} className={item}>
-            Retrospectiva
-          </Link>
+          {papel === "moderadora" ? <Link href={`/clubes/${c.id}/importar`} className={item}>Importar histórico</Link> : null}
           <button type="button" onClick={sair} className={`${item} text-bordo`}>
             Sair do clube
           </button>
@@ -142,15 +139,15 @@ function Abas({ base }: { base: string }) {
     }
   }
   return (
-    <nav aria-label="áreas do clube" className="grid grid-cols-5">
+    <nav aria-label="áreas do clube" className="grid grid-cols-4">
       {abas.map((a) => {
         const href = a.id ? `${base}/${a.id}` : base;
         const on =
           pathname === href ||
-          (a.id === "" && pathname === `${base}/feed`) ||
-          (a.id === "leitura" && [`${base}/agenda`, `${base}/sugestoes`, `${base}/escolher`, `${base}/sugerir`].includes(pathname)) ||
-          (a.id === "biblioteca" && pathname.startsWith(`${base}/livro/`)) ||
-          (a.id === "membros" && pathname.startsWith(`${base}/membros/`));
+          (a.id === "" && ["feed","leitura","agenda","sugestoes","escolher","sugerir"].some(p=>pathname===`${base}/${p}`)) ||
+          (a.id === "biblioteca" && (pathname.startsWith(`${base}/livro/`)||pathname.startsWith(`${base}/ficha/`)||pathname.startsWith(`${base}/concluido/`)||pathname===`${base}/favoritos`)) ||
+          (a.id === "jornada" && pathname===`${base}/retrospectiva`) ||
+          (a.id === "membros" && (pathname.startsWith(`${base}/membros/`)||pathname.startsWith(`${base}/membro/`)||pathname===`${base}/convidar`));
         return (
           <Link
             key={a.id}
@@ -385,10 +382,12 @@ export function ClubeProvedor({
         data-titulo={publicada && !TIPOGRAFIAS.find((t) => t.id === (publicada.tipografia ?? temaDoId(publicada.tema).tipografia))?.italico ? "reto" : undefined}
         className={`clube-tokens flex flex-1 flex-col bg-creme pb-8 lg:bg-jornal ${publicada ? "clube-identidade" : ""}`}
       >
+        <PaineisDoClube base={base} aoAtualizar={consulta.recarregar}>
         {comAbas ? <Cabecalho c={c} papel={papel} membros={membros.length} ident={publicada ?? null} /> : null}
         <div className={comAbas ? largura : `${largura} lg:py-8`}>
           {children}
         </div>
+        </PaineisDoClube>
       </div>
     </Contexto.Provider>
   );

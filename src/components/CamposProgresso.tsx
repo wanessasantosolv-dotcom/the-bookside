@@ -1,19 +1,19 @@
 "use client";
 
-import {useRef,useState,useEffect} from "react";
+import {useRef,useState} from "react";
 import type {LivroSalvo} from "@/lib/perfil-store";
-import {registroDoLivro,percentualDoRegistro,atualizarValor,atualizarTotal,lerTempo,tempoCurto,tempoTexto,type RegistroProgresso,type UnidadeProgresso} from "@/lib/progresso-modelo";
+import {registroDoLivro,percentualDoRegistro,atualizarValor,atualizarTotal,tempoTexto,type RegistroProgresso,type UnidadeProgresso} from "@/lib/progresso-modelo";
 
 const campo="min-w-0 w-full rounded-lg border border-[var(--color-linha)] bg-[var(--color-creme-quente)] px-3 h-12 text-[22px] font-semibold tabular-nums text-[var(--color-ameixa)] outline-none focus:ring-2 focus:ring-[var(--color-bordo)]";
 const acao="min-h-10 rounded-full border border-[var(--color-linha)] px-3 text-xs font-semibold text-[var(--color-ameixa)] hover:border-[var(--color-bordo)] disabled:opacity-40";
 function TempoCampo({valor,onChange,label}:{valor:number;onChange:(v:number)=>void;label:string}){
- const [texto,setTexto]=useState(tempoCurto(valor));
- const [foco,setFoco]=useState(false);
- const [erro,setErro]=useState(false);
- useEffect(()=>{if(!foco){setTexto(tempoCurto(valor));setErro(false)}},[valor,foco]);
- return <div className="min-w-0">
- <input aria-label={label} aria-invalid={erro} type="text" autoComplete="off" inputMode="text" className={campo} value={texto} placeholder="0h00" onFocus={e=>{setFoco(true);e.target.select()}} onChange={e=>{const t=e.target.value;setTexto(t);const n=lerTempo(t);setErro(n===null);}} onKeyDown={e=>{if(e.key==="Enter"){e.preventDefault();e.currentTarget.blur()}}} onBlur={()=>{const n=lerTempo(texto);if(n!==null)onChange(n);setFoco(false);setErro(false)}}/>
- {erro?<p role="alert" className="mt-1 text-xs text-[var(--color-bordo)]">Use 3h20, 3:20 ou 200 min.</p>:null}
+ const horas=Math.floor(valor/60),minutos=valor%60;
+ const digitos=(s:string,max:number)=>Math.min(max,Number(s.replace(/\D/g,"").slice(-String(max).length))||0);
+ const numerico="w-[2.5ch] min-w-0 bg-transparent text-center tabular-nums outline-none focus:bg-rosa-fundo rounded-sm";
+ return <div role="group" aria-label={label} className={campo+" flex items-center justify-center gap-1 focus-within:ring-2 focus-within:ring-[var(--color-bordo)]"}>
+ <input aria-label={label+" — horas"} type="text" inputMode="numeric" autoComplete="off" value={String(horas).padStart(2,"0")} style={{width:horas>99?"4.5ch":"2.5ch"}} className={numerico} onFocus={e=>e.target.select()} onChange={e=>onChange(digitos(e.target.value,1666)*60+minutos)}/>
+ <span aria-hidden="true" className="select-none">:</span>
+ <input aria-label={label+" — minutos"} type="text" inputMode="numeric" autoComplete="off" value={String(minutos).padStart(2,"0")} className={numerico} onFocus={e=>e.target.select()} onChange={e=>onChange(horas*60+digitos(e.target.value,59))}/>
  </div>
 }
 

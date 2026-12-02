@@ -40,7 +40,7 @@ function Formulario() {
       const id = criado ?? await criarClube(nome, descricao, capa);
       setCriado(id);
       await editarClube(id, { escolha, identidade: { modeloFicha } });
-      router.push(`/clubes/${id}/convidar?novo=1`);
+      router.push(`/clubes/${id}`);
     } catch (x) {
       setErro(
         faltaTabela(x)
@@ -76,7 +76,7 @@ function Formulario() {
             className={`${campo} resize-none font-accent italic`}
           />
         </label>
-        <CampoCapa valor={capa} onMudar={setCapa} />
+        <details className="rounded-xl border border-linha p-4"><summary className="cursor-pointer font-semibold text-sm">Personalizar e definir regras (opcional)</summary><div className="mt-4 space-y-5"><CampoCapa valor={capa} onMudar={setCapa} />
         <fieldset>
           <legend className="text-sm font-semibold text-ameixa">
             como vocês escolhem os livros?
@@ -120,6 +120,7 @@ function Formulario() {
             </label>)}
           </div>
         </fieldset>
+        </div></details>
         {erro ? (
           <p role="alert" className="text-[13px] text-bordo">
             {erro}
@@ -147,7 +148,7 @@ export default function NovoClubePage() {
           voltar={{ href: "/clubes", r: "clubes" }}
           rotulo="novo clube"
           titulo="Criar clube"
-          frase="Escolha um nome, defina como serão as leituras e convide os membros."
+          frase="Dê um nome ao clube. Você pode personalizá-lo e convidar pessoas depois."
         />
         <ComConta>
           <Formulario />

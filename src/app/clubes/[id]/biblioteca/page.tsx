@@ -16,7 +16,7 @@ import { apagarLivroDoClube, fichasDoClube, livrosDoClube, modoDe, quemTrouxe, t
 import { useConsulta, useMeuId } from "@/lib/social";
 
 type Ordem = "leitura" | "recentes" | "antigos" | "titulo" | "autor" | "avaliacao";
-type Status = "todos" | "lendo" | "lidos" | "proximas";
+type Status = "todos" | "lendo" | "lidos" | "proximas" | "favoritos";
 type Vis = Vista;
 type Filtros = { ano?: string; autor?: string; por?: string; notaMin?: number };
 
@@ -66,6 +66,7 @@ export default function BibliotecaPage() {
   const { clube, membros, papel, identidade } = useClube();
   const eu = useMeuId();
   const [status, setStatus] = useState<Status>("todos");
+  useEffect(()=>{if(new URLSearchParams(window.location.search).get("filtro")==="favoritos")setStatus("favoritos")},[]);
   const [vis, setVis] = useState<Vis>("estante");
   const [face, setFace] = useFaceSalva();
   const [ordem, setOrdem] = useState<Ordem>("leitura");
@@ -143,12 +144,13 @@ export default function BibliotecaPage() {
     { id: "lendo", nome: "Lendo agora" },
     { id: "lidos", nome: "Lidos" },
     { id: "proximas", nome: votacao ? "Sugestões" : "Próximas leituras" },
+    { id: "favoritos", nome: "Favoritos" },
   ];
 
   const termo = sem(busca.trim());
   const filtrados = todos.filter(
     (l) =>
-      (status === "todos" || (status === "lendo" && l.estado === "lendo") || (status === "lidos" && l.estado === "lido") || (status === "proximas" && l.estado === "sugerido")) &&
+      (status === "todos" || (status === "lendo" && l.estado === "lendo") || (status === "lidos" && l.estado === "lido") || (status === "proximas" && l.estado === "sugerido") || (status === "favoritos" && (clube.favoritos??[]).includes(l.id))) &&
       (!termo || sem(`${l.livro.titulo} ${l.livro.autor}`).includes(termo)) &&
       (!filtros.ano || anoDe(l) === filtros.ano) &&
       (!filtros.autor || l.livro.autor === filtros.autor) &&
@@ -174,7 +176,7 @@ export default function BibliotecaPage() {
     consulta.recarregar();
   }
 
-  const hrefDe = (l: LivroDoClube) => (l.estado === "lendo" ? `${base}/leitura?livro=${encodeURIComponent(l.id)}` : l.estado==="sugerido" ? `${base}/sugestoes` : `${base}/livro/${l.id}`);
+  const hrefDe = (l: LivroDoClube) => (l.estado === "lendo" ? `${base}?livro=${encodeURIComponent(l.id)}` : l.estado==="sugerido" ? `${base}/sugestoes` : `${base}/livro/${l.id}`);
   const itens = (ls: LivroDoClube[]): ItemVitrine[] =>
     ls.map((l) => ({
       id: l.id,
