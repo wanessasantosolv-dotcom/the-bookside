@@ -458,6 +458,11 @@ function Escolher() {
           </p>
         ) : null}
       </div>
+      {atual && escolha ? (
+        <p className="px-6 text-[13px] text-cinza lg:px-0">
+          Ao definir, a leitura atual ({atual.livro.titulo}) é encerrada e vai para os lidos do clube.
+        </p>
+      ) : null}
       <Rodape>
         <button
           type="button"
@@ -465,7 +470,7 @@ function Escolher() {
           disabled={ocupado || !escolha}
           className={`${botaoPrincipal} lg:max-w-[460px]`}
         >
-          {ocupado ? "iniciando…" : "definir próxima leitura"}
+          {ocupado ? "Iniciando…" : "Definir próxima leitura"}
         </button>
         {depoisDeEncerrar ? (
           <button

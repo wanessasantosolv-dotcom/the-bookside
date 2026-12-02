@@ -85,7 +85,7 @@ export function Rodape({ children }: { children: ReactNode }) {
   const painel=usePainelClube();
   if(painel)return <div className="mt-4 flex gap-2 border-t border-linha pt-3">{children}</div>;
   return (
-    <div className="sticky bottom-[var(--altura-menu)] z-10 mt-auto flex gap-2.5 bg-gradient-to-t from-creme via-creme to-creme/0 px-6 pt-6 pb-4 lg:static lg:bg-none lg:px-0">
+    <div data-rodape-acao className="sticky bottom-[var(--altura-menu)] z-10 mt-auto flex gap-2.5 bg-gradient-to-t from-creme via-creme to-creme/0 px-6 pt-6 pb-4 lg:static lg:bg-none lg:px-0">
       {children}
     </div>
   );

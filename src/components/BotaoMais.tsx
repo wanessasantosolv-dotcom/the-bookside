@@ -38,7 +38,7 @@ export function BotaoMais() {
   return (
     <>
       {aberto ? <div aria-hidden className="fixed inset-0 z-40 bg-black/35 backdrop-blur-[1px]" onClick={() => setAberto(false)} /> : null}
-      <div className="fixed right-4 bottom-[calc(var(--altura-menu,0px)+16px)] z-40 flex flex-col items-end gap-3 sm:right-[max(16px,calc(50vw-344px))] lg:right-8 lg:bottom-8">
+      <div className="fixed right-4 bottom-[calc(var(--altura-menu,0px)+16px)] z-40 flex in-[body:has([data-rodape-acao])]:max-lg:hidden flex-col items-end gap-3 sm:right-[max(16px,calc(50vw-344px))] lg:right-8 lg:bottom-8">
         {aberto ? (
           <div role="menu" aria-label="adicionar" className="w-[min(320px,calc(100vw-32px))] animate-subir overflow-hidden rounded-[10px] border border-linha bg-creme shadow-[0_18px_40px_-16px_rgba(0,0,0,.45)]">
             <div className="border-b border-linha px-4 pt-3 pb-2">

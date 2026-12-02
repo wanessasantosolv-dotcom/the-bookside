@@ -80,11 +80,12 @@ function LeituraAtual({
   const and = andamento(lendo);
   const quem = lendo.sugerido_por ? membros.find((m) => m.usuario_id === lendo.sugerido_por)?.pessoa : null;
   const meu = meusLivros.find((l) => l.id === lendo.livro.id || l.titulo.toLowerCase() === lendo.livro.titulo.toLowerCase());
-  const meuPct =
-    meu ? percentualDoLivro(meu) : null;
+  const marca=turma.get(eu??"");
+  // a estante pessoal manda; se ela ainda não tem progresso, vale o que ficou registrado no clube
+  const pessoal = meu ? percentualDoLivro(meu) : null;
+  const meuPct = pessoal ? pessoal : marca?.pct ?? pessoal;
   const quantificados=membros.filter(m=>turma.get(m.usuario_id)?.pct!==undefined||turma.get(m.usuario_id)?.estado==="terminou");
   const coletivo=quantificados.length?Math.round(quantificados.reduce((t,m)=>t+pctDe(turma.get(m.usuario_id)),0)/quantificados.length):null;
-  const marca=turma.get(eu??"");
   return (
     <article className="flex gap-4 rounded-xl bg-creme-quente p-4 sm:p-5 lg:gap-5">
       <Link href={`/clubes/${clubeId}/livro/${lendo.id}`} className="w-[88px] flex-none lg:w-[108px]">

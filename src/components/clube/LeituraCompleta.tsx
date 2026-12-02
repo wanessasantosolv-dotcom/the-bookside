@@ -352,7 +352,7 @@ function MinhaLeitura({lendo,status,progresso,pessoal,recarregar}:{lendo:LivroDo
   }catch{setErro("Não foi possível salvar. Tente novamente.")}finally{setOcupado(false)}
  }
  return <section className="rounded-xl bg-creme-quente border border-linha p-3 sm:p-4">
-  <div className="flex flex-wrap items-center justify-between gap-2"><div><h3 className="font-semibold text-sm">Minha leitura</h3><p className="text-xs text-cinza">{estado==="terminei"?"Concluída":rotuloDoProgresso(livro)}</p></div>
+  <div className="flex flex-wrap items-center justify-between gap-2"><div><h3 className="font-semibold text-sm">Minha leitura</h3><p className="text-xs text-cinza">{estado==="terminei"?"Concluída":!livro.unidadeProgresso&&!livro.paginaAtual&&progresso?.numero?(progresso.unidade==="capitulo"?`Capítulo ${progresso.numero}`:`Página ${progresso.numero}${livro.paginas?` de ${livro.paginas}`:""}`):rotuloDoProgresso(livro)}</p></div>
   {estado!=="terminei"?<button type="button" className={botaoPrincipal} onClick={()=>{setRegistro(atual());setAberto(v=>!v)}}>{aberto?"Fechar":"Registrar progresso"}</button>:<Link className={botaoPrincipal} href={`/clubes/${lendo.clube_id}/ficha/${lendo.id}`}>Minha ficha</Link>}</div>
   {aberto?<><CamposProgresso livro={livro} registro={registro} onChange={setRegistro}/><div className="flex justify-end gap-2"><button className={botaoSecundario} type="button" onClick={()=>setAberto(false)}>Cancelar</button><button className={botaoPrincipal} disabled={ocupado} type="button" onClick={()=>void salvar()}>Salvar</button></div></>:null}
   {estado!=="terminei"?<button type="button" className="mt-2 min-h-9 text-xs font-semibold text-bordo" onClick={()=>{if(!aberto)setRegistro(atual());setConcluindo(true)}}>Concluir leitura</button>:null}

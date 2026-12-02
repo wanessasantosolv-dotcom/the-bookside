@@ -1,5 +1,6 @@
 "use client";
 
+import { pausarCelebracoes } from "@/lib/celebrar";
 import { semEmbutidas, subirImagem, temEmbutida } from "@/lib/armazenamento";
 import { nuvemPronta } from "@/lib/nuvem";
 import { usePerfil } from "@/lib/perfil-store";
@@ -1078,8 +1079,15 @@ export function sincronizarMinhaEstante(forcar = false) {
   return sincronizarEstanteComClubes(
     {
       get livros() { return usePerfil.getState().livros; },
-      editar: (base, dados) =>
-        semPublicar(() => usePerfil.getState().editarLivro(base, dados)),
+      // atualização em segundo plano (o que o clube leu): sem comemoração fora de hora
+      editar: (base, dados) => {
+        pausarCelebracoes(true);
+        try {
+          semPublicar(() => usePerfil.getState().editarLivro(base, dados));
+        } finally {
+          setTimeout(() => pausarCelebracoes(false), 50);
+        }
+      },
     },
     forcar,
   ).catch(() => {});

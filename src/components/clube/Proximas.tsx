@@ -76,7 +76,7 @@ function Sugerir({ limite }: { limite: number | null }) {
   if (restam === 0) return <p className="mt-3 text-[13px] text-cinza">Você já usou suas {limite} sugestões deste mês.</p>;
   return (
     <Link href={`/clubes/${clube.id}/sugerir`} className={`mt-3 w-full ${botaoLinha}`}>
-      + Sugerir livro{restam != null && limite ? ` (${limite - restam} de ${limite} este mês)` : ""}
+      + Sugerir livro{restam != null && limite ? ` · ${restam === 1 ? "resta 1" : `restam ${restam}`} este mês` : ""}
     </Link>
   );
 }
