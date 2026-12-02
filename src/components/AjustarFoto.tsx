@@ -51,6 +51,7 @@ export function AjustarFoto({ src, formato = "foto", posY = 50, onCancelar, onPr
   const [QW] = useState(() => (typeof window === "undefined" ? QW0 : Math.min(QW0, window.innerWidth - 48)));
   const QH = Math.round((QW * QH0) / QW0);
   const [img, setImg] = useState<HTMLImageElement | null>(null);
+  const [erro,setErro]=useState(false);
   const [zoom, setZoom] = useState(1);
   const [pos, setPos] = useState({ x: 0, y: 0 });
   // centro da faixa "no computador", em fração da altura do quadro
@@ -62,8 +63,11 @@ export function AjustarFoto({ src, formato = "foto", posY = 50, onCancelar, onPr
 
   useEffect(() => {
     const i = new Image();
+    setErro(false);
     i.onload = () => setImg(i);
+    i.onerror = () => setErro(true);
     i.src = src;
+    return ()=>{i.onload=null;i.onerror=null};
   }, [src]);
 
   useEffect(() => {
@@ -162,15 +166,15 @@ export function AjustarFoto({ src, formato = "foto", posY = 50, onCancelar, onPr
       aria-modal="true"
       aria-labelledby="titulo-ajustar"
     >
-      <div className={`w-full animate-subir rounded-t-[28px] bg-creme px-6 pt-6 pb-[max(24px,env(safe-area-inset-bottom))] sm:rounded-[28px] ${QW0 > 400 ? "max-w-[560px]" : "max-w-[430px]"}`}>
+      <div className={`max-h-[94dvh] w-full overflow-y-auto animate-subir rounded-t-[20px] bg-creme px-5 pt-5 pb-[max(20px,env(safe-area-inset-bottom))] sm:rounded-[20px] ${QW0 > 400 ? "max-w-[560px]" : "max-w-[430px]"}`}>
         <h2
           id="titulo-ajustar"
           ref={titulo}
           tabIndex={-1}
           style={{ outline: "none" }}
-          className="font-display text-2xl font-semibold italic text-bordo"
+          className="font-revista text-[24px] leading-tight text-ameixa"
         >
-          {textoTitulo}
+          {textoTitulo[0].toUpperCase()+textoTitulo.slice(1)}
         </h2>
         <p className="mt-1 text-[13px] text-cinza">
           arraste para cima, para baixo e para os lados, e use o zoom para aproximar.
@@ -205,7 +209,7 @@ export function AjustarFoto({ src, formato = "foto", posY = 50, onCancelar, onPr
             />
           ) : (
             <span className="absolute inset-0 flex items-center justify-center font-accent text-sm italic text-cinza">
-              abrindo…
+              {erro?"Não foi possível abrir a imagem":"Abrindo imagem…"}
             </span>
           )}
           <span
@@ -249,7 +253,7 @@ export function AjustarFoto({ src, formato = "foto", posY = 50, onCancelar, onPr
             cancelar
           </Botao>
           <Botao className="flex-1" onClick={pronto} disabled={!img}>
-            usar esta foto
+            {formato==="capa"||formato==="clube"?"Usar capa":"Usar foto"}
           </Botao>
         </div>
       </div>

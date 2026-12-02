@@ -643,6 +643,7 @@ export function PerfilEditorial({
               className={`relative h-[120px] bg-cover bg-center sm:h-[220px] lg:h-[280px] lg:!bg-transparent lg:!bg-none ${p.capaImagem ? "" : `pat-${p.capa}`}`}
               style={p.capaImagem ? { backgroundImage: `url("${p.capaImagem}")`, backgroundPosition: `center ${p.capaPosY ?? 50}%` } : undefined}
             >
+              {proprio && !p.capaImagem ? <Link href="/perfil/editar?aba=imagens#t-visual" className="absolute top-3 left-3 inline-flex min-h-10 items-center gap-2 rounded-full bg-creme px-3 text-[12px] font-semibold text-ameixa shadow-sm lg:top-4 lg:left-14"><svg aria-hidden width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m3 17 6-5 4 4 4-5 4 4"/></svg>Adicionar capa</Link>:null}
               {/* configurações: um acesso independente, no canto da capa */}
               {proprio ? (
                 <Link href="/configuracoes" aria-label="configurações" title="configurações" className="absolute top-3 right-3 grid size-10 place-items-center rounded-full bg-creme/85 text-bordo shadow-sm backdrop-blur-md hover:bg-creme lg:top-4 lg:right-14">
