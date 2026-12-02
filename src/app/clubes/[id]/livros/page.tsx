@@ -7,6 +7,7 @@ import { CapaAuto } from "@/components/CapaAuto";
 import { EstanteColetiva } from "@/components/clube/HomeEditorial";
 import { useState } from "react";
 import { useClube } from "@/components/clube/ClubeContexto";
+import {ErroOuFalta} from "@/components/social/Estados";
 import { ProximasDoClube, useLivrosDoClube } from "@/components/clube/Proximas";
 import { fichasComAntigas, fichasDoClube, livrosDoClube, media, organiza, type LivroDoClube } from "@/lib/clubes";
 import { useConsulta } from "@/lib/social";
@@ -52,6 +53,7 @@ function Lidos() {
   const noAno = lidos.filter((l) => (l.encerrado_em ?? "").startsWith(ano)).length;
   const meta = Number((clube.metas as Record<string, number> | null | undefined)?.[ano]) || null;
   if (consulta.carregando && !consulta.dados) return <div aria-busy className="h-40 animate-pulse rounded-[16px] bg-papel" />;
+  if(consulta.erro)return <ErroOuFalta erro={consulta.erro} onTentar={consulta.recarregar}/>;
   return (
     <div>
       <p className="text-[13px] text-cinza tabular-nums">
@@ -63,7 +65,7 @@ function Lidos() {
         </span>
       ) : null}
       <div className="mt-4">{lidos.length ? <Grade livros={lidos} clubeId={clube.id} /> : <p className="rounded-[14px] bg-papel p-4 text-[14px] text-tinta-suave">O clube ainda não terminou nenhuma leitura.</p>}</div>
-      <nav aria-label="Mais sobre os livros do clube" className="mt-6 border-b border-linha">
+      <details className="mt-6 rounded-xl border border-linha p-3"><summary className="cursor-pointer text-sm font-semibold text-bordo">Histórico e opções da estante</summary><nav aria-label="Mais sobre os livros do clube" className="mt-3 border-b border-linha">
         <Link href={`/clubes/${clube.id}/biblioteca`} className={linkLinha}>
           Estante completa, com filtros <span aria-hidden>›</span>
         </Link>
@@ -80,7 +82,7 @@ function Lidos() {
             </Link>
           </>
         ) : null}
-      </nav>
+      </nav></details>
     </div>
   );
 }
@@ -99,6 +101,7 @@ function Favoritos() {
     return { manual: false, livros: notas.slice(0, 12).map((x) => x.l) };
   }, [clube.id, clube.favoritos?.join()]);
   if (consulta.carregando && !consulta.dados) return <div aria-busy className="h-40 animate-pulse rounded-[16px] bg-papel" />;
+  if(consulta.erro)return <ErroOuFalta erro={consulta.erro} onTentar={consulta.recarregar}/>;
   const d = consulta.dados;
   return (
     <div>
@@ -121,7 +124,7 @@ function Conteudo() {
   return (
     <div className="mx-auto w-full max-w-[940px] px-4 pt-5 pb-10 sm:px-5 lg:px-0 lg:pt-6">
       <header className="mb-4 flex flex-wrap items-center justify-between gap-2"><h1 className="font-revista text-[26px] text-ameixa">Estante do clube</h1><Link href={`/clubes/${clube.id}/biblioteca`} className="min-h-10 content-center text-xs font-semibold text-bordo">Todos os livros e filtros ›</Link></header>
-      <div role="tablist" aria-label="Livros do clube" className="flex gap-2">
+      <div role="tablist" aria-label="Livros do clube" className="flex flex-wrap gap-2">
         {SECOES.map((s) => (
           <button
             key={s.id}

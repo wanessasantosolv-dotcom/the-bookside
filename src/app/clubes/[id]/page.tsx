@@ -25,6 +25,9 @@ import {
   quemTrouxe,
   type AndamentoMembro,
   type Encontro,
+  type Clube,
+  type Papel,
+  type Ficha,
   type LivroDoClube,
   type Membro,
   encontrosDe,
@@ -98,7 +101,7 @@ function LeituraAtual({
         {and ? (
           <p className="mt-2 text-[12px] text-cinza">
             {dataLonga(lendo.iniciado_em!)} a {dataLonga(lendo.prazo!)} ·{" "}
-            <b className="font-semibold text-bordo">{and.faltam ? `${and.faltam} ${and.faltam === 1 ? "dia restante" : "dias restantes"}` : "prazo de leitura hoje"}</b>
+            <b className="font-semibold text-bordo">{and.faltam>0 ? `${and.faltam} ${and.faltam === 1 ? "dia restante" : "dias restantes"}` : lendo.prazo&&new Date(lendo.prazo.slice(0,10)+"T23:59:59").getTime()<Date.now()?"Prazo encerrado":"Prazo de leitura hoje"}</b>
           </p>
         ) : null}
         <div className="mt-3 grid gap-3 sm:grid-cols-2 sm:gap-5">
@@ -274,12 +277,12 @@ function VisaoAtual() {
       return { l, m: media(fs.map((f) => f.nota)), n: fs.length };
     });
   const escolhidos = (clube.favoritos ?? []).map((id) => comNota.find((x) => x.l.id === id)).filter((x): x is (typeof comNota)[number] => !!x);
-  const amados = (escolhidos.length ? escolhidos : comNota.filter((x) => x.m !== null).sort((a, b) => b.m! - a.m!)).slice(0, 5);
+  const amados = (escolhidos.length ? escolhidos : comNota.filter((x) => (x.m ?? 0)>=4).sort((a, b) => b.m! - a.m!)).slice(0, 5);
 
   const leitura = lendo ? (
     <section aria-label="leitura atual">
       {ativos.length > 1 ? (
-        <div role="tablist" aria-label="leituras em andamento" className="mb-4 flex gap-4 text-[13px]">
+        <div role="tablist" aria-label="leituras em andamento" className="mb-3 flex gap-2 overflow-x-auto pb-1 text-[13px]">
           {ativos.map((l, k) => (
             <button
               key={l.id}
@@ -287,7 +290,7 @@ function VisaoAtual() {
               type="button"
               aria-selected={k === i}
               onClick={() => {setLivroLink(null);setQual(k)}}
-              className={`min-h-9 max-w-[220px] truncate border-b-2 ${k === i ? "border-bordo font-semibold text-bordo" : "border-transparent text-cinza"}`}
+              className={`min-h-10 max-w-[220px] shrink-0 truncate border-b-2 ${k === i ? "border-bordo font-semibold text-bordo" : "border-transparent text-cinza"}`}
             >
               {l.livro.titulo}
             </button>
@@ -401,24 +404,28 @@ function VisaoAtual() {
   const ultima=[...livros].filter(l=>l.estado==="lido").sort((a,b)=>(b.encerrado_em??b.criado_em).localeCompare(a.encerrado_em??a.criado_em))[0];
   const faltaFicha=ultima&&eu&&!fichas.some(f=>f.clube_livro_id===ultima.id&&f.autor===eu);
   const encontro=visivel("encontro")?(proximo?<ProximoEncontro encontro={proximo} clubeId={clube.id}/>:organiza(papel)?<Link href={base+"/agenda"} className="block rounded-xl bg-rosa-fundo p-4"><h2 className="font-revista text-xl text-ameixa">Próximo encontro</h2><p className="mt-2 text-xs text-cinza">Ainda sem data marcada.</p><span className="mt-2 block text-sm font-semibold text-bordo">Marcar encontro ›</span></Link>:null):null;
-  return <div className="grid min-w-0 gap-5 px-4 pb-8 pt-5 sm:px-5 lg:grid-cols-[minmax(0,1.5fr)_minmax(270px,1fr)] lg:gap-x-7 lg:px-0">
-    <div className="min-w-0 space-y-5">
-      {leitura}
-      {faltaFicha?<Link href={base+"/ficha/"+ultima.id} className="flex items-center justify-between gap-3 rounded-xl bg-diario-suave p-4 text-diario-tinta"><div><p className="text-sm font-semibold">Avalie a última leitura</p><p className="mt-1 text-xs">{ultima.livro.titulo}</p></div><span aria-hidden>›</span></Link>:null}
-      {lendo&&visivel("progresso")?<Turma membros={membros} turma={turma} eu={eu} clubeId={clube.id}/>:null}
-      <div className="lg:hidden">{encontro}</div>
-      {visivel("proximas")?<ProximasNaHome clube={clube} livros={livros} membros={membros} eu={eu}/>:null}
-      {visivel("atividade")?<section aria-label="Atividade recente"><div className={secao}><h2 className={titulo}>Últimas conversas</h2><Link href={base+"/conversa"} className={linkSecao}>Ver conversa ›</Link></div><FeedDoClube limite={2}/></section>:null}
+  return <div className="flex min-w-0 flex-col gap-5 px-4 pb-8 pt-5 sm:px-5 lg:grid lg:grid-cols-[minmax(0,1.5fr)_minmax(270px,1fr)] lg:gap-x-7 lg:px-0">
+    <div className="contents lg:block lg:min-w-0 lg:space-y-5">
+      <div className="order-1">{leitura}</div>
+      {faltaFicha?<Link href={base+"/ficha/"+ultima.id} className="order-2 flex items-center justify-between gap-3 rounded-xl bg-diario-suave p-4 text-diario-tinta"><div><p className="text-sm font-semibold">Avalie a última leitura</p><p className="mt-1 text-xs">{ultima.livro.titulo}</p></div><span aria-hidden>›</span></Link>:null}
+      {lendo&&visivel("progresso")?<div className="order-3"><Turma membros={membros} turma={turma} eu={eu} clubeId={clube.id}/></div>:null}
+      {visivel("proximas")?<div className="order-5"><ProximasNaHome clube={clube} livros={livros} membros={membros} eu={eu}/></div>:null}
+      {visivel("atividade")?<section aria-label="Atividade recente" className="order-7"><div className={secao}><h2 className={titulo}>Últimas conversas</h2><Link href={base+"/conversa"} className={linkSecao}>Ver conversa ›</Link></div><FeedDoClube limite={2}/></section>:null}
     </div>
-    <aside className="min-w-0 space-y-5">
-      <div className="hidden lg:block">{encontro}</div>
-      <DestaquesClube clubeId={clube.id} livros={livros} fichas={fichas} encontros={encontros}/>
-      <ParaOEncontro clube={clube} papel={papel}/><DesafiosDoClube/><MarcosDoClube livros={livros} fichas={fichas}/>
-      {visivel("favoritos")&&amados.length?amamos:null}
-      {visivel("membros")?quemEsta:null}
+    <aside className="contents lg:block lg:min-w-0 lg:space-y-5">
+      {encontro?<div className="order-4">{encontro}</div>:null}
+      <div className="order-6"><DestaquesClube clubeId={clube.id} livros={livros} fichas={fichas} encontros={encontros}/></div>
+      <AtividadesRecolhidas clube={clube} papel={papel} livros={livros} fichas={fichas}/>
+      {visivel("favoritos")&&amados.length?<div className="order-9">{amamos}</div>:null}
+      {visivel("membros")?<details className="order-10 rounded-xl border border-linha p-3"><summary className="cursor-pointer text-sm font-semibold text-ameixa">Membros · {membros.length}</summary><div className="mt-4">{quemEsta}</div></details>:null}
     </aside>
   </div>;
 
+}
+
+function AtividadesRecolhidas({clube,papel,livros,fichas}:{clube:Clube;papel:Papel|null;livros:LivroDoClube[];fichas:Ficha[]}){
+ const [aberto,setAberto]=useState(false);
+ return <details className="order-8 rounded-xl bg-creme-quente p-4" onToggle={e=>setAberto(e.currentTarget.open)}><summary className="cursor-pointer"><span className="font-revista text-xl text-ameixa">Atividades do clube</span><span className="mt-1 block text-xs text-cinza">Cartas de discussão, desafios e conquistas</span></summary>{aberto?<div className="mt-3 space-y-3"><ParaOEncontro clube={clube} papel={papel}/><DesafiosDoClube/><MarcosDoClube livros={livros} fichas={fichas}/></div>:null}</details>
 }
 
 /** título editorial que o clube pode trocar no club studio */

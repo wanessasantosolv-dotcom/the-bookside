@@ -168,6 +168,7 @@ function Leitura({
 }) {
   const router = useRouter();
   const [aba,setAba]=useState<"progresso"|"fichas">("progresso");
+  const [encerrando,setEncerrando]=useState(false),[erroEncerrar,setErroEncerrar]=useState("");
   const meusLivros = usePerfil((s) => s.livros);
   const and = andamento(lendo);
   const fichas = fichasComAntigas(lendo, fichasReais, membros);
@@ -214,14 +215,14 @@ function Leitura({
       <button
         type="button"
         onClick={async () => {
-          if (!confirm(`encerrar a leitura de ${lendo.livro.titulo}? o livro vai para os livros lidos do clube.`)) return;
-          await encerrarLeitura(lendo.id);
-          router.push(`/clubes/${clubeId}/concluido/${lendo.id}`);
+          if (encerrando||!confirm(`Encerrar a leitura de ${lendo.livro.titulo}? O livro vai para os livros lidos do clube.`)) return;
+          setEncerrando(true);setErroEncerrar("");
+          try{await encerrarLeitura(lendo.id);router.push(`/clubes/${clubeId}/concluido/${lendo.id}`)}catch{setErroEncerrar("Não foi possível encerrar a leitura. Tente novamente.");setEncerrando(false)}
         }}
-        className="flex min-h-10 items-center text-cinza hover:text-bordo"
+        disabled={encerrando} className="flex min-h-10 items-center text-cinza hover:text-bordo disabled:opacity-50"
       >
-        encerrar leitura
-      </button>
+        {encerrando?"Encerrando…":"Encerrar leitura"}
+      </button>{erroEncerrar?<p role="alert" className="text-xs text-bordo">{erroEncerrar}</p>:null}
     </section>
   ) : null;
 

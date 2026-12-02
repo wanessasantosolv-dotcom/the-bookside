@@ -92,8 +92,7 @@ function Convite() {
 
   async function tirar(id: string, nome: string) {
     if (!confirm(`tirar ${nome} do clube?`)) return;
-    await tirarMembro(clube.id, id);
-    recarregar();
+    setErroCargo(null);try{await tirarMembro(clube.id,id);recarregar()}catch{setErroCargo("Não foi possível remover este membro. Tente novamente.")}
   }
 
   const botao =
