@@ -20,7 +20,9 @@ export function BibliotecaDoGato(){
  const hidratado=useHidratado(),livros=usePerfil(s=>s.livros),editar=usePerfil(s=>s.editarLivro);
  const [respostas,setRespostas]=useState<Resposta[]>([]),[variante,setVariante]=useState(0),[pose,setPose]=useState<Pose>("ouvindo"),[lista,setLista]=useState<Livro[]>([]),[vitrine,setVitrine]=useState<Livro[]>([]),[selecionado,setSelecionado]=useState<Livro|null>(null),[rejeitados,setRejeitados]=useState<string[]>([]),[buscando,setBuscando]=useState(false),[erro,setErro]=useState(""),[aviso,setAviso]=useState(""),[arte,setArte]=useState(false);
  const [conversaAberta,setConversaAberta]=useState(true);
+ const [arteDesktop,setArteDesktop]=useState(false);
  const pedido=useRef<AbortController|null>(null);
+ useEffect(()=>{const media=window.matchMedia("(min-width: 850px)");let ativo=true;let versao=0;const carregar=()=>{const v=++versao;if(!media.matches){setArteDesktop(false);return}Promise.all(["lendo","ouvindo","buscando"].map(p=>new Promise<boolean>(resolve=>{const img=new Image();img.onload=()=>resolve(true);img.onerror=()=>resolve(false);img.src="/biblioteca/desktop-"+p+".webp"}))).then(ok=>{if(ativo&&v===versao)setArteDesktop(media.matches&&ok.every(Boolean))})};carregar();media.addEventListener("change",carregar);return()=>{ativo=false;media.removeEventListener("change",carregar)}},[]);
  const gatoRef=useRef<HTMLButtonElement>(null),conversaRef=useRef<HTMLElement>(null);
  const voltarFoco=useRef(false);
  useEffect(()=>{if(conversaAberta)conversaRef.current?.focus();else if(voltarFoco.current){gatoRef.current?.focus();voltarFoco.current=false}},[conversaAberta]);
@@ -88,12 +90,12 @@ export function BibliotecaDoGato(){
  <h1 className="font-revista text-2xl text-ameixa">A biblioteca</h1>
  <button type="button" onClick={reset} aria-label="Recomeçar conversa" className={styles.controle}><svg aria-hidden viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M4 11a8 8 0 1 1 2.3 6.5M4 4v7h7" strokeLinecap="round" strokeLinejoin="round"/></svg><span className={styles.rotuloControle}>Recomeçar</span></button>
  </header>
- <div className={styles.layout} data-conversa={conversaAberta?"aberta":"fechada"} style={{"--cena-fundo":`url("/biblioteca/${pose}.webp")`} as import("react").CSSProperties}>
+ <div className={styles.layout} data-desktop={arteDesktop?"sim":"nao"} data-conversa={conversaAberta?"aberta":"fechada"} style={{"--cena-fundo":`url("/biblioteca/${arteDesktop?"desktop-":""}${pose}.webp")`} as import("react").CSSProperties}>
  <div className={styles.ambienteExtra} aria-hidden><div className={styles.arcoExtra}><span>✦</span><span>✧</span><span>✦</span></div><div className={styles.rodapeExtra}/><div className={styles.tapeteExtra}/></div>
- <div className={styles.cenario} data-pose={pose} data-arte={arte?"sim":"nao"}>
- {arte?<img src={"/biblioteca/"+pose+".webp"} alt="Recanto literário do mascote do Bookside" className={styles.arte} onError={()=>setArte(false)}/>:<div aria-hidden className={styles.provisorio}><div className={styles.janela}>☾<span>✦</span></div><div className={styles.estante}><div/><div/><div/></div><div className={styles.poltrona}/><img src="/brand/foco-mascote-web.webp" alt="" className={styles.gato}/><div className={styles.tapete}/></div>}
- {exibidos.map((l,i)=><button key={l.id} type="button" disabled={buscando} className={styles.livro} style={{left:(44.3+(i%3)*20.7)+"%",top:([34.1,48.0,62.5][Math.floor(i/3)])+"%"}} onClick={()=>abrir(l)} title={l.titulo} aria-label={"Ver "+l.titulo}><CapaLivro titulo={l.titulo} capa={l.capa} cor={l.cor} className="w-full"/></button>)}
- {arte?<img src={"/biblioteca/"+pose+".webp"} alt="" aria-hidden className={styles.primeiroPlano}/>:null}
+ <div className={styles.cenario} data-pose={pose} data-arte={arte||arteDesktop?"sim":"nao"}>
+ {arte||arteDesktop?<img src={"/biblioteca/"+(arteDesktop?"desktop-":"")+pose+".webp"} alt="Recanto literário do mascote do Bookside" className={styles.arte} onError={()=>arteDesktop?setArteDesktop(false):setArte(false)}/>:<div aria-hidden className={styles.provisorio}><div className={styles.janela}>☾<span>✦</span></div><div className={styles.estante}><div/><div/><div/></div><div className={styles.poltrona}/><img src="/brand/foco-mascote-web.webp" alt="" className={styles.gato}/><div className={styles.tapete}/></div>}
+ {exibidos.map((l,i)=><button key={l.id} type="button" disabled={buscando} className={styles.livro} style={arteDesktop?{left:(40.15+(i%6)*7.45)+"%",top:([33.7,50.2,66.6][Math.floor(i/6)])+"%"}:{left:(44.3+(i%3)*20.7)+"%",top:([34.1,48.0,62.5][Math.floor(i/3)])+"%"}} onClick={()=>abrir(l)} title={l.titulo} aria-label={"Ver "+l.titulo}><CapaLivro titulo={l.titulo} capa={l.capa} cor={l.cor} className="w-full"/></button>)}
+ {arte&&!arteDesktop?<img src={"/biblioteca/"+pose+".webp"} alt="" aria-hidden className={styles.primeiroPlano}/>:null}
  <button ref={gatoRef} type="button" className={styles.gatoBotao} onClick={conversar} aria-label={conversaAberta?"Fechar conversa":"Conversar com o mascote"} aria-expanded={conversaAberta} aria-controls={conversaAberta?"conversa-biblioteca":undefined}>
  {!conversaAberta&&!buscando?<span className={styles.chamada}>{respostas.length?"Continuar conversa":"Converse comigo"} <span aria-hidden>✦</span></span>:null}
  </button>
