@@ -91,7 +91,7 @@ function Foco(){
   if(sessao||resultado){
     const estado=resultado?"concluido":sessao?.desde?"lendo":"pausado";
     return <div className="fixed inset-0 z-50 overflow-y-auto bg-[#381E25] text-[#F6F0E5]">
-      <div className="relative mx-auto flex min-h-dvh max-w-[1050px] flex-col overflow-hidden bg-[#381E25]">
+      <div className="relative flex min-h-dvh w-full flex-col overflow-hidden bg-[#381E25]">
         <CenaFoco estado={estado} imersiva som={sessao?som:"silencio"}/>
         <header className="relative z-10 flex items-center justify-between gap-3 px-5 pt-[max(16px,env(safe-area-inset-top))]"><Link href="/inicio" aria-label="Sair do foco" className="grid size-11 place-items-center rounded-full bg-black/35 text-xl">←</Link><span className="font-revista text-xl">✦ Foco</span><button type="button" aria-label={controles?"Ocultar controles":"Mostrar controles"} onClick={()=>setControles(!controles)} className="grid size-11 place-items-center rounded-full bg-black/35">···</button></header>
         <div className="relative z-10 flex flex-1 flex-col justify-between gap-6 px-5 pb-[max(24px,env(safe-area-inset-bottom))] pt-[4dvh] sm:px-10 lg:pt-[7dvh]">

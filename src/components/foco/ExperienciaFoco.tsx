@@ -4,20 +4,38 @@ import css from "./cena.module.css";
 import type { LivroSalvo } from "@/lib/perfil-store";
 type Estado="preparar"|"lendo"|"pausado"|"concluido";
 const fallback:Record<Estado,string>={preparar:"/biblioteca/ouvindo.webp",lendo:"/biblioteca/lendo.webp",pausado:"/biblioteca/ouvindo.webp",concluido:"/biblioteca/ouvindo.webp"};
+type Pos={janela:[number,number,number,number];luz:[number,number,number];vapor:[number,number];brilhos:[number,number][]};
+type Variante={id:"atual"|"celular"|"desktop";src:(e:Estado)=>string;ar:number;pos?:Pos;cheia:boolean};
+// posições em % do desenho; as artes novas ganham as delas quando chegarem (até lá, sem efeitos presos a lugar)
+const ATUAL:Variante={id:"atual",src:e=>"/foco/"+e+".webp",ar:746/489,cheia:false,pos:{janela:[0,0,33,52],luz:[20,47,46],vapor:[23,66],brilhos:[[56,18],[67,24],[61,10]]}};
+const CELULAR:Variante={id:"celular",src:e=>"/foco/celular/"+e+".webp",ar:1170/2532,cheia:true};
+const DESKTOP:Variante={id:"desktop",src:e=>"/foco/desktop/"+e+".webp",ar:2880/1800,cheia:true};
+function useVariante(estado:Estado,imersiva:boolean){
+ const [v,setV]=useState<Variante>(ATUAL);
+ useEffect(()=>{
+  const emPe=imersiva&&window.matchMedia("(max-aspect-ratio: 4/5)").matches;
+  const alvo=emPe?CELULAR:DESKTOP;let vivo=true;const img=new Image();
+  img.onload=()=>{if(vivo)setV(alvo);};img.src=alvo.src(estado);
+  return()=>{vivo=false;};
+ },[estado,imersiva]);
+ return v;
+}
 function Arte({estado,imersiva,som}:{estado:Estado;imersiva:boolean;som:string}){
  const [falhou,setFalhou]=useState(false);
  const [noite,setNoite]=useState(false);
+ const v=useVariante(estado,imersiva),pos=v.pos;
  useEffect(()=>{const ver=()=>{const h=new Date().getHours();setNoite(h>=18||h<6);};ver();const t=setInterval(ver,60000);return()=>clearInterval(t);},[]);
  const acesa=estado!=="preparar";
- return <div aria-hidden className={`${css.palco} ${imersiva?css.imersiva:""}`}>
-  <div className={css.quadro}>
+ const janela=pos?{left:pos.janela[0]+"%",top:pos.janela[1]+"%",width:pos.janela[2]+"%",height:pos.janela[3]+"%"}:undefined;
+ return <div aria-hidden className={`${css.palco} ${imersiva?css.imersiva:""} ${v.cheia?css.cheia:""}`}>
+  <div className={css.quadro} style={{"--ar":v.ar} as React.CSSProperties}>
    {/* eslint-disable-next-line @next/next/no-img-element */}
-   <img src={falhou?fallback[estado]:"/foco/"+estado+".webp"} alt="" onError={()=>setFalhou(true)} className={`${css.img} ${estado==="pausado"?"brightness-[.78]":""}`}/>
-   {noite?<div className={`${css.janela} ${css.noite}`}/>:null}
-   {som==="chuva"?<div className={`${css.janela} ${css.chuva}`}/>:null}
-   {acesa?<div className={`${css.luz} ${som==="lareira"?css.lareira:""} ${noite?"opacity-100":""}`}/>:null}
-   {estado==="preparar"||estado==="lendo"?<div className={css.vapor}><span/><span/><span/></div>:null}
-   {estado==="concluido"?<>{[[56,18,0],[67,24,.8],[61,10,1.6]].map(([x,y,d])=><span key={x} className={css.brilho} style={{left:x+"%",top:y+"%",animationDelay:d+"s"}}>✦</span>)}</>:null}
+   <img src={falhou?fallback[estado]:v.src(estado)} alt="" onError={()=>setFalhou(true)} className={`${css.img} ${estado==="pausado"&&v.id==="atual"?"brightness-[.78]":""}`}/>
+   {pos&&noite?<div className={`${css.janela} ${css.noite}`} style={janela}/>:null}
+   {pos&&som==="chuva"?<div className={`${css.janela} ${css.chuva}`} style={janela}/>:null}
+   {pos&&acesa?<div className={`${css.luz} ${som==="lareira"?css.lareira:""}`} style={{left:pos.luz[0]+"%",top:pos.luz[1]+"%",width:pos.luz[2]+"%"}}/>:null}
+   {pos&&(estado==="preparar"||estado==="lendo")?<div className={css.vapor} style={{left:pos.vapor[0]+"%",top:pos.vapor[1]+"%"}}><span/><span/><span/></div>:null}
+   {pos&&estado==="concluido"?<>{pos.brilhos.map(([x,y],i)=><span key={i} className={css.brilho} style={{left:x+"%",top:y+"%",animationDelay:i*.8+"s"}}>✦</span>)}</>:null}
   </div>
   {imersiva?<div className={css.escurecer}/>:null}
  </div>;

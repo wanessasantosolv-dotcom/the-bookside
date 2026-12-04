@@ -7,8 +7,8 @@
 }
 
 .quadro {
-  --w: max(100cqw, calc(100cqh * 746 / 489));
-  --h: calc(var(--w) * 489 / 746);
+  --w: max(100cqw, calc(100cqh * var(--ar)));
+  --h: calc(var(--w) / var(--ar));
   position: absolute;
   width: var(--w);
   height: var(--h);
@@ -20,13 +20,26 @@
 @container (max-aspect-ratio: 4/5) {
   /* faixa entre o relógio (~250px) e os controles (~190px) */
   .imersiva .quadro {
-    --w: min(170cqw, calc((100cqh - 430px) * 746 / 489));
+    --w: min(170cqw, calc((100cqh - 430px) * var(--ar)));
     left: calc((100cqw - var(--w)) * 0.45);
     top: auto;
     bottom: 178px;
   }
   .imersiva .escurecer {
     background: linear-gradient(to bottom, transparent 70%, rgba(56, 30, 37, 0.6) calc(100% - 178px), #381e25 calc(100% - 150px));
+  }
+  /* arte vertical própria: ocupa a tela inteira */
+  .imersiva.cheia .quadro {
+    --w: max(100cqw, calc(100cqh * var(--ar)));
+    left: calc((100cqw - var(--w)) * 0.5);
+    top: calc((100cqh - var(--h)) * 0.5);
+    bottom: auto;
+  }
+  .imersiva.cheia .quadro::after {
+    display: none;
+  }
+  .imersiva.cheia .escurecer {
+    background: linear-gradient(to bottom, rgba(56, 30, 37, 0.45), transparent 32%, transparent 62%, rgba(56, 30, 37, 0.85));
   }
   .imersiva .quadro::after {
     content: "";
@@ -46,10 +59,6 @@
 /* janela: x 0–33%, y 0–52% do desenho */
 .janela {
   position: absolute;
-  left: 0;
-  top: 0;
-  width: 33%;
-  height: 52%;
   overflow: hidden;
   pointer-events: none;
 }
@@ -77,9 +86,6 @@
 /* abajur: lâmpada em ~ (20%, 47%) */
 .luz {
   position: absolute;
-  left: 20%;
-  top: 47%;
-  width: 46%;
   aspect-ratio: 1;
   transform: translate(-50%, -50%);
   border-radius: 50%;
@@ -111,8 +117,6 @@
 /* xícara: borda em ~ (23%, 66%) */
 .vapor {
   position: absolute;
-  left: 23%;
-  top: 66%;
   width: 6%;
   height: 14%;
   transform: translate(-50%, -100%);
