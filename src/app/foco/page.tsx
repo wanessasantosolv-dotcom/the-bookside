@@ -51,16 +51,16 @@ function Foco(){
   const invalido=!!valor.trim()&&(!Number.isInteger(p)||p<progresso.atual||p<0||(!!progresso.max&&p>progresso.max));
   const curta=!!sessao&&ms<60000;
   const metaValida=!personalizado||(Number.isInteger(Number(duracao))&&Number(duracao)>=1&&Number(duracao)<=240);
-  useSomFoco(sessao?.desde?som:"silencio");
+  const {tocar: tocarSom,bloqueado: somBloqueado}=useSomFoco(sessao?.desde?som:"silencio");
   useEffect(()=>{if(!sessao?.desde)return;const t=setInterval(()=>setTique(x=>x+1),1000);return()=>clearInterval(t);},[sessao?.desde]);
   useEffect(()=>{if(!sessao?.desde||!("wakeLock" in navigator))return;let trava:WakeLockSentinel|null=null,ativo=true;const pedir=()=>{if(document.visibilityState==="visible")navigator.wakeLock.request("screen").then(w=>{if(ativo)trava=w;else void w.release();}).catch(()=>{});};pedir();document.addEventListener("visibilitychange",pedir);return()=>{ativo=false;document.removeEventListener("visibilitychange",pedir);void trava?.release();};},[sessao?.desde]);
   useEffect(()=>{if(chegou&&!avisou.current){avisou.current=true;navigator.vibrate?.([120,80,120]);}},[chegou]);
   function mudar(s:Sessao|null){gravar(s);setSessao(s);}
-  function iniciar(){if(!livro||!metaValida)return;const agora=Date.now();salvando.current=false;avisou.current=false;setControles(true);setSomAberto(false);setResultado(null);mudar({livroId:livro.id,desde:agora,inicio:agora,acumulado:0,meta:personalizado?Number(duracao):meta,paginaInicial:livro.paginaAtual,som});}
+  function iniciar(){if(!livro||!metaValida)return;tocarSom(som);const agora=Date.now();salvando.current=false;avisou.current=false;setControles(true);setSomAberto(false);setResultado(null);mudar({livroId:livro.id,desde:agora,inicio:agora,acumulado:0,meta:personalizado?Number(duracao):meta,paginaInicial:livro.paginaAtual,som});}
   function pausar(){if(sessao?.desde)mudar({...sessao,acumulado:decorrido(sessao),desde:null});}
-  function continuar(){if(sessao&&!sessao.desde)mudar({...sessao,desde:Date.now()});}
+  function continuar(){if(sessao&&!sessao.desde){tocarSom(som);mudar({...sessao,desde:Date.now()});}}
   function maisTempo(){if(sessao&&sessao.meta>0){avisou.current=false;mudar({...sessao,meta:Math.max(sessao.meta,Math.ceil(ms/60000))+5});}}
-  function escolherSom(v:SomFoco){setSom(v);if(sessao)mudar({...sessao,som:v});}
+  function escolherSom(v:SomFoco){if(sessao?.desde)tocarSom(v);setSom(v);if(sessao)mudar({...sessao,som:v});}
   function finalizar(){pausar();setControles(true);setTerminando(true);}
   function descartar(){mudar(null);setTerminando(false);setValor("");}
   function salvar(){
@@ -104,6 +104,7 @@ function Foco(){
             {controles?<div className="mx-auto mt-6 w-full max-w-[460px] space-y-3">
               {!livro?<button type="button" onClick={()=>{if(window.confirm("Descartar sessão sem livro?"))descartar();}} className={ativoBotao+" w-full"}>Descartar sessão</button>:<>
               <div className="flex items-center justify-center gap-3">{sessao?.meta?<button onClick={maisTempo} className={ativoBotao}>+5 min</button>:null}<button onClick={sessao?.desde?pausar:continuar} className="grid size-[68px] shrink-0 place-items-center rounded-full bg-[#F6F0E5] text-2xl font-bold text-[#692536] shadow-lg" aria-label={sessao?.desde?"Pausar":"Retomar"}>{sessao?.desde?"Ⅱ":"▶"}</button><button onClick={()=>setSomAberto(!somAberto)} aria-expanded={somAberto} aria-label={"Som ambiente: "+(SONS.find(x=>x.id===som)?.nome??"Sem som")} className={ativoBotao+" inline-flex items-center gap-1.5"}><span aria-hidden>{SONS.find(x=>x.id===som)?.icone}</span>{SONS.find(x=>x.id===som)?.nome??"Sem som"}</button></div>
+              {somBloqueado&&sessao?.desde&&som!=="silencio"?<button type="button" onClick={()=>tocarSom(som)} className="mx-auto block rounded-full border border-[#F6F0E5]/60 px-4 py-2 text-xs text-[#F6F0E5]">Ativar áudio</button>:null}
               {somAberto?<div role="group" aria-label="Som ambiente" className="flex flex-wrap justify-center gap-1.5">{SONS.map(x=><button key={x.id} type="button" aria-pressed={som===x.id} onClick={()=>{escolherSom(x.id);setSomAberto(false);}} className={`min-h-10 rounded-full border px-3 text-xs font-semibold ${som===x.id?"border-[#F6F0E5] bg-[#F6F0E5] text-[#692536]":"border-[#F6F0E5]/40 text-[#F6F0E5]"}`}><span aria-hidden className="mr-1">{x.icone}</span>{x.nome}</button>)}</div>:null}
               <button onClick={finalizar} className={ativoBotao+" w-full"}>Finalizar sessão</button>
               </>}
