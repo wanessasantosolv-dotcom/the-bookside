@@ -19,10 +19,12 @@ export function AppShell({
   className = "",
   style,
   menuCelular = true,
+  mostrarMais = true,
 }: {
   aba: Aba;
   /** false: telas com botão fixo embaixo não mostram o menu inferior no celular */
   menuCelular?: boolean;
+  mostrarMais?: boolean;
   children: ReactNode;
   className?: string;
   style?: CSSProperties;
@@ -78,7 +80,7 @@ export function AppShell({
             <div className="lg:hidden">
               <NavInferior ativa={aba} />
             </div>
-            <BotaoMais />
+            {mostrarMais ? <BotaoMais /> : null}
           </>
         ) : null}
       </main>
