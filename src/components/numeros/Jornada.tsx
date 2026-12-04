@@ -47,6 +47,7 @@ function Indicadores({n,dias}:{n:Numeros;dias:number}){
       {[{v:n.paginasConhecidas?`${incompleto?"≥ ":""}${numero(n.paginas)}`:"—",r:"Páginas"},{v:nota(n.media),r:"Nota média"},{v:n.paginasPorLivro!=null?numero(n.paginasPorLivro):"—",r:"Páginas por livro"},{v:numero(dias),r:"Dias de leitura"}].map(c=><div key={c.r} className="min-w-0 px-2"><dd className={`${num} text-[clamp(20px,3vw,35px)] leading-tight text-bordo`}>{c.v}</dd><dt className="mt-1 text-[11px] leading-snug text-cinza sm:text-xs">{c.r}</dt></div>)}
     </dl>
     {incompleto&&n.paginasConhecidas>0?<p className="mt-3 text-center text-[11px] text-cinza">Páginas conhecidas de {n.paginasConhecidas} de {n.total} leituras.</p>:null}
+    <p className="mt-2 text-center text-[11px] text-cinza">Dias estimados pelo intervalo entre início e conclusão das leituras.</p>
   </section>;
 }
 function Ritmo({n}:{n:Numeros}){
@@ -105,8 +106,6 @@ function Destaques({n,extras}:{n:Numeros;extras?:ReactNode}){
     n.menosAmados[0]?{rotulo:"Menor avaliação",livro:n.menosAmados[0],valor:`${nota(n.menosAmados[0].nota)} ★`}:null,
     recente?{rotulo:"Mais recente",livro:recente,valor:recente.lidoEm!.slice(0,10).split("-").reverse().join("/")}:null,
   ].filter((d):d is Destaque=>!!d);
-  const generos=n.generos.filter(g=>g.nome!=="sem gênero");
-  const semGenero=n.generos.find(g=>g.nome==="sem gênero")?.qtd??0;
   const formatos=n.porFormato.filter(f=>f.qtd);
   const totalFormatos=formatos.reduce((v,f)=>v+f.qtd,0);
   const melhores=MESES.map((mes,i)=>{const lista=n.lidos.filter(l=>mesDe(l)===i&&l.nota!=null&&l.nota>0).sort((a,b)=>(b.nota??0)-(a.nota??0));return {mes,melhor:lista[0],pior:lista.length>1&&(lista[lista.length-1].nota??0)<(lista[0].nota??0)?lista[lista.length-1]:undefined,total:n.lidos.filter(l=>mesDe(l)===i).length}}).filter(m=>m.melhor);
