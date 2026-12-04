@@ -54,3 +54,32 @@
  .formulario input{padding:8px 10px}
 }
 @media(prefers-reduced-motion:reduce){.livro{transition:none}}
+
+/* A arte e o diálogo têm áreas próprias; nenhuma camada cobre o mascote. */
+@media(min-width:1024px){
+ .pagina{align-items:center;gap:18px;padding:20px}
+ .cenario{flex:1;aspect-ratio:489/330;max-width:100%;border-radius:10px}
+ .livro{width:6.2%;filter:drop-shadow(2px 3px 2px #381b2855)}
+ .chat{width:clamp(275px,29%,390px)}
+ .cenario[data-antiga="sim"]{aspect-ratio:16/9}
+}
+@media(max-width:1023px){
+ .pagina{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:0;background:#f7ead9}
+ .cenario{position:relative;inset:auto;flex:1;min-height:0;height:auto;width:100%;overflow:hidden;background:#762337}
+ .arte{object-fit:contain;object-position:center center}
+ /* Com o chat aberto, a cena é recomposta numa área própria. */
+ .pagina[data-aberta="sim"] .cenario{flex:none;height:57%;width:min(100%,calc((100dvh - var(--altura-menu,62px)) * .57 * .5413));margin-inline:auto}
+ .pagina[data-aberta="sim"] .cenario .arte{object-fit:fill}
+ .pagina[data-aberta="nao"] .cenario{width:min(100%,calc((100dvh - var(--altura-menu,62px)) * .5413));margin-inline:auto}
+ .pagina[data-aberta="nao"] .cenario .arte{object-fit:fill}
+ .pagina[data-aberta="sim"] .cenario[data-antiga="sim"]{width:min(100%,calc((100dvh - var(--altura-menu,62px)) * .57 * .75))}
+ .pagina[data-aberta="nao"] .cenario[data-antiga="sim"]{width:min(100%,calc((100dvh - var(--altura-menu,62px)) * .75))}
+ .livro{width:12.2%;filter:drop-shadow(1px 2px 2px #381b2855)}
+ .chat{position:relative;inset:auto;flex:1;min-height:0;max-height:none;width:100%;border-radius:0;box-shadow:none;border-width:1px 0 0}
+ .cabecalho{padding:2px 12px;flex:none}
+ .cabecalho h1{font-size:16px}
+ .mensagens{padding:6px 12px;gap:6px}
+ .opcoes{gap:4px}
+ .opcoes button{min-height:32px}
+ .formulario{flex:none;padding:6px 10px}
+}

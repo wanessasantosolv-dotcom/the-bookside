@@ -28,7 +28,9 @@ export function BibliotecaDoGato(){
  useEffect(()=>{if(hidratado)setVitrine(vitrineDaCuradoria(new Set(usePerfil.getState().livros.map(l=>chaveTitulo(l.titulo)))).map(l=>({...l,origem:"editorial" as const})))},[hidratado]);
  useEffect(()=>{const el=rolagem.current;if(el)el.scrollTop=el.scrollHeight},[mensagens,buscando,selecionado,aberta]);
  const tenho=(l:Livro)=>livros.some(x=>x.id===l.id||chaveTitulo(x.titulo)===chaveTitulo(l.titulo));
- const exibidos=(lista.length?lista:vitrine).filter(l=>!tenho(l)&&!rejeitados.includes(chaveTitulo(l.titulo))).slice(0,desktop&&!antiga?12:9);
+ // Slots medidos na arte: apenas as duas prateleiras superiores, longe do mascote.
+ const slots=antiga?(desktop?[[40.15,33.7],[47.6,33.7],[55.05,33.7],[62.5,33.7],[69.95,33.7],[77.4,33.7]]:[[44.3,34.1],[65,34.1],[85.7,34.1],[65,48],[85.7,48]]):desktop?[[40.5,40.5],[56.2,40.5],[71.7,40.5],[87,40.5],[56.2,57.5],[71.7,57.5],[87,57.5]]:[[48.5,35.2],[68.5,35.2],[88,35.2],[68.5,47.2],[88,47.2]];
+ const exibidos=(lista.length?lista:vitrine).filter(l=>!tenho(l)&&!rejeitados.includes(chaveTitulo(l.titulo))).slice(0,slots.length);
  const src="/biblioteca/"+(antiga?(desktop?"desktop-":"")+pose+".webp":(desktop?"desktop-":"mobile-")+pose+".png");
  function reset(){pedido.current?.abort();setMensagens([{papel:"livreiro",texto:aberturas[Math.floor(Math.random()*aberturas.length)]}]);setOpcoes(sugestoes);setEntrada("");setLista([]);setSelecionado(null);setRejeitados([]);setErro("");setBuscando(false);setPose("ouvindo");setAberta(true)}
  function alternar(){setAberta(v=>!v);if(!buscando)setPose(aberta?"lendo":"ouvindo")}
@@ -64,7 +66,7 @@ export function BibliotecaDoGato(){
  return <div className={styles.pagina} data-aberta={aberta?"sim":"nao"}>
  <div className={styles.cenario} data-desktop={desktop?"sim":"nao"} data-antiga={antiga?"sim":"nao"} data-pose={pose}>
  <img src={src} alt="Biblioteca ilustrada do The Bookside" className={styles.arte} onError={()=>setAntiga(true)}/>
- {exibidos.map((l,i)=>{const colunas=desktop&&!antiga?4:3;const linha=Math.floor(i/colunas);const col=i%colunas;const x=antiga?(desktop?40.15+col*7.45:44.3+col*20.7):desktop?40+col*15.5:48+col*19.5;const y=antiga?(desktop?[33.7,50.2,66.6][linha]:[34.1,48,62.5][linha]):desktop?[41,59,75][linha]:[35.4,47.5,60.5][linha];return <button key={l.id} type="button" className={styles.livro} style={{left:x+"%",top:y+"%"}} disabled={buscando} onClick={()=>abrir(l)} aria-label={"Ver "+l.titulo}><CapaLivro titulo={l.titulo} capa={l.capa} cor={l.cor} className="w-full"/></button>})}
+  {exibidos.map((l,i)=><button key={l.id} type="button" className={styles.livro} style={{left:slots[i][0]+"%",top:slots[i][1]+"%"}} disabled={buscando} onClick={()=>abrir(l)} aria-label={"Ver "+l.titulo}><CapaLivro titulo={l.titulo} capa={l.capa} cor={l.cor} className="w-full"/></button>)}
  <button type="button" onClick={alternar} className={styles.gato} aria-label={aberta?"Fechar conversa":"Conversar com o livreiro"} aria-expanded={aberta}>{!aberta?<span>Conversar com o livreiro</span>:null}</button>
  </div>
  <div className={styles.controles}><Link href="/descobrir" aria-label="Voltar a Descobrir">‹</Link><button type="button" onClick={reset} aria-label="Recomeçar conversa">↻</button></div>
