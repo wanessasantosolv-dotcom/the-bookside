@@ -46,7 +46,7 @@ export function AppShell({
         </Link>
         <nav aria-label="Principal" className="flex flex-col gap-1">
           {abas.map((a) => {
-            const on = a.id === (aba === "foco" ? "jornada" : aba);
+            const on = a.id === aba;
             return (
               <Link
                 key={a.id}

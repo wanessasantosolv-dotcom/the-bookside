@@ -127,7 +127,7 @@ function Progresso({ l, contextual }: { l: LivroSalvo; contextual: boolean }) {
   ) : null;
   if (contextual) return (
     <div className={estilos.acoes}>
-      <Link href={`/foco?livro=${encodeURIComponent(l.id)}`} className={estilos.iniciarFoco}>▷ Iniciar sessão</Link>
+      <Link href={`/foco?livro=${encodeURIComponent(l.id)}`} className={estilos.iniciarFoco}>▷ Iniciar foco</Link>
       <button ref={gatilho} type="button" onClick={() => {
         setRegistro(registroDoLivro(l));
         setAberto(true);
@@ -158,6 +158,7 @@ function Progresso({ l, contextual }: { l: LivroSalvo; contextual: boolean }) {
           <span className="sm:hidden">Progresso</span>
           <span className="hidden sm:inline">Registrar progresso</span>
         </button>
+        <Link href={`/foco?livro=${encodeURIComponent(l.id)}`} className="inline-flex h-10 items-center rounded-md bg-descoberta-suave px-3 text-[13px] font-semibold text-descoberta-tinta">▷ Iniciar foco</Link>
         <button type="button" onClick={() => {setRegistro(registroDoLivro(l));setConcluir(true)}} className="inline-flex h-10 items-center rounded-md border border-bege px-4 text-[13px] font-semibold text-ameixa hover:border-bordo">
           Concluir livro
         </button>

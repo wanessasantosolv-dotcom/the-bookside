@@ -392,7 +392,7 @@ function Foco() {
 export default function FocoPage() {
   const hidratado = useHidratado();
   return (
-    <AppShell aba="jornada">
+    <AppShell aba="foco">
       {hidratado ? (
         <Suspense fallback={null}>
           <Foco />

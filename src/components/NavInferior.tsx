@@ -74,7 +74,7 @@ export function NavInferior({ ativa }: { ativa: Aba }) {
       className="fixed inset-x-0 bottom-0 z-30 mx-auto flex w-full max-w-[720px] items-center justify-around border-t border-linha bg-creme-quente pl-[max(8px,env(safe-area-inset-left))] pr-[max(8px,env(safe-area-inset-right))] pt-2 pb-[max(10px,env(safe-area-inset-bottom))] select-none"
     >
       {abas.map((a) => {
-        const on = a.id === (ativa === "foco" ? "jornada" : ativa);
+        const on = a.id === ativa;
         return (
           <Link
             key={a.id}
