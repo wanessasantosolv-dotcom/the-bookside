@@ -54,15 +54,39 @@ function Ritmo({n}:{n:Numeros}){
   const meses=MESES.map((mes,i)=>({mes,total:n.lidos.filter(l=>mesDe(l)===i).length, futuro:n.ano===new Date().getFullYear()&&i>new Date().getMonth()}));
   const max=Math.max(1,...meses.map(m=>m.total)), pico=meses.filter(m=>m.total===max&&m.total>0);
   const semMes=n.lidos.filter(l=>mesDe(l)<0).length;
+  // Cada lombada equivale a uma leitura. Em meses muito cheios, o excedente
+  // fica explícito para preservar a legibilidade sem alterar a escala.
+  const limite=24;
+  const linhas=Math.max(3,Math.ceil(Math.min(limite,max)/2));
   return <section className={painel}>
-    <div className="mb-4 flex flex-wrap items-center justify-between gap-2"><h2 className={seco}>Ritmo de leitura</h2><Link href={`/numeros/calendario?ano=${n.ano}`} className="text-xs font-semibold text-bordo">Calendário ↗</Link></div>
-    <figure role="img" aria-label={meses.map(m=>`${m.mes}: ${m.futuro?"mês futuro":contar(m.total)}`).join(", ")}>
-      <div className="relative h-[142px] border-b border-linha sm:h-[162px]">
-        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 bottom-0 flex flex-col justify-between">{[0,1,2,3].map(v=><span key={v} className="border-t border-linha/70"/>)}</div>
-        <div className="relative grid h-full grid-cols-12 items-end gap-1 px-1 sm:gap-2">{meses.map(m=><div key={m.mes} className="flex h-full min-w-0 flex-col items-center justify-end" title={`${m.mes}: ${contar(m.total)}`}><span className="mb-1 text-[10px] tabular-nums text-cinza">{m.total||""}</span><span className={`block w-full max-w-[29px] rounded-t-[3px] ${m.futuro?"bg-linha/40":m.total===max?"bg-bordo":"bg-oliva"}`} style={{height:m.total?`${m.total/max*82}%`:"2px"}}/></div>)}</div>
+    <div className="mb-5 flex flex-wrap items-center justify-between gap-2"><h2 className={seco}>Ritmo de leitura</h2><Link href={`/numeros/calendario?ano=${n.ano}`} className="text-xs font-semibold text-bordo">Calendário ↗</Link></div>
+    <figure aria-label="Leituras concluídas por mês">
+      <div className="grid grid-cols-6 gap-x-2 gap-y-5 sm:grid-cols-12 sm:gap-x-1.5">
+        {meses.map(m=>{
+          const forte=m.total>0&&m.total===max;
+          const excesso=Math.max(0,m.total-limite);
+          return <div key={m.mes} className="flex min-w-0 flex-col items-center justify-end" title={`${m.mes}: ${m.futuro&&!m.total?"mês futuro":contar(m.total)}`}>
+            <span className="sr-only">{m.mes}: {m.futuro&&!m.total?"mês futuro":contar(m.total)}{forte?", mês mais ativo":""}</span>
+            <div aria-hidden="true" className="flex w-full flex-col items-center justify-end gap-1 border-b border-linha pb-1.5" style={{minHeight:linhas*19+12}}>
+              {excesso>0?<span className="text-[10px] font-semibold tabular-nums text-bordo">+{excesso}</span>:null}
+              {m.total? <div className="flex flex-col-reverse gap-[3px]">
+                {Array.from({length:Math.ceil(Math.min(m.total,limite)/2)},(_,linha)=>{
+                  const quantidade=Math.min(2,Math.min(m.total,limite)-linha*2);
+                  return <div key={linha} className="flex justify-center gap-[3px]">
+                    {Array.from({length:quantidade},(_,i)=><span key={i} className={`relative block h-4 w-[9px] overflow-hidden rounded-[1.5px] border border-black/10 shadow-sm sm:w-[10px] ${forte?"bg-bordo":"bg-oliva"}`}>
+                      <span className="absolute inset-y-0 left-px w-px bg-white/25"/>
+                      <span className="absolute inset-x-[2px] top-[3px] h-px bg-white/65"/>
+                      <span className="absolute inset-x-[2px] bottom-[3px] h-px bg-white/30"/>
+                    </span>)}
+                  </div>;
+                })}
+              </div>:<span className={`mb-0.5 block h-px w-4 rounded-full ${m.futuro?"bg-linha/40":"bg-linha"}`}/>}
+            </div>
+            <span aria-hidden="true" className={`mt-2 text-[11px] ${forte?"font-semibold text-bordo":"text-cinza"}`}>{m.mes.slice(0,3)}</span>
+          </div>;
+        })}
       </div>
-      <div className="mt-2 grid grid-cols-12 gap-1 text-center text-[9px] text-cinza sm:text-[10px]">{meses.map(m=><span key={m.mes}>{m.mes.slice(0,3)}</span>)}</div>
-      <figcaption className="mt-3 text-xs leading-relaxed text-cinza">{pico.length===1?`${pico[0].mes} foi seu mês mais ativo, com ${contar(max)}.`:pico.length>1?`${pico.map(m=>m.mes).join(", ")}: ${contar(max)} em cada mês.`:"Ainda não há leituras registradas por mês."}{semMes?` ${contar(semMes)} sem mês definido.`:""}</figcaption>
+      <figcaption className="mt-4 text-xs leading-relaxed text-cinza"><span className="mb-1 block">Cada livrinho representa uma leitura concluída.</span>{pico.length===1?`${pico[0].mes} foi seu mês mais ativo, com ${contar(max)}.`:pico.length>1?`${pico.map(m=>m.mes).join(", ")}: ${contar(max)} em cada mês.`:"Ainda não há leituras registradas por mês."}{semMes?` ${contar(semMes)} sem mês definido.`:""}</figcaption>
     </figure>
   </section>;
 }
