@@ -32,7 +32,7 @@ export default function RetrospectivaPage() {
   const nome = usePerfil((s) => s.nome);
   const frase = usePerfil((s) => s.frase);
   const [aviso, setAviso] = useState<string | null>(null);
-  if (!hidratado) return <AppShell aba="perfil">{null}</AppShell>;
+  if (!hidratado) return <AppShell aba="jornada">{null}</AppShell>;
   const n = calcularNumeros(livros, meta, anoDaRetrospectiva() ?? undefined);
   const genero = n.generos[0];
 
@@ -58,7 +58,7 @@ export default function RetrospectivaPage() {
   }
 
   return (
-    <AppShell aba="perfil">
+    <AppShell aba="jornada">
       <NumerosWeb n={n} nome={nome} frase={frase} aba="retro" />
       <div className="papel-noite flex flex-1 flex-col px-6 pb-6 text-creme lg:hidden">
         <header className="flex items-center justify-between pt-2">

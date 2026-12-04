@@ -300,7 +300,7 @@ function MetaLombadas({ editorial = false, vitrine = false }: { editorial?: bool
   const meta = usePerfil((s) => s.meta);
   const ano = new Date().getFullYear();
   const lidos = useMemo(() => concluidasNoAno(livros, ano).sort((a, b) => (a.lidoEm ?? "").localeCompare(b.lidoEm ?? "")), [livros, ano]);
-  return <QuadroMeta editorial={editorial} vitrine={vitrine} ano={ano} lidos={lidos} meta={meta} href={meta ? "/perfil?aba=jornada" : "/perfil/editar"} rotulo={meta ? `Meta de ${ano}: ${lidos.length} de ${meta} livros. Abrir jornada` : `Definir meta de leitura de ${ano}`} />;
+  return <QuadroMeta editorial={editorial} vitrine={vitrine} ano={ano} lidos={lidos} meta={meta} href={meta ? "/numeros" : "/perfil/editar"} rotulo={meta ? `Meta de ${ano}: ${lidos.length} de ${meta} livros. Abrir jornada` : `Definir meta de leitura de ${ano}`} />;
 }
 
 // ───────── desafios (manteiga, selos oficiais) ─────────
@@ -323,7 +323,7 @@ function DesafiosSelos({ novo = false, vitrine = false }: { novo?: boolean; vitr
     const salvo = d ? dados?.participantes.find((p) => p.desafio_id === d.id && p.usuario_id === eu)?.progresso ?? 0 : 0;
     const progresso = d ? progressoDe(d, livros, salvo) : 0;
     return (
-      <Link href={d ? (ativos.length > 1 ? "/perfil?aba=jornada&secao=leituras#desafios" : `/desafios/${d.id}`) : "/desafios"} className={estilos.desafioVitrine}>
+      <Link href={d ? (ativos.length > 1 ? "/desafios" : `/desafios/${d.id}`) : "/desafios"} className={estilos.desafioVitrine}>
         <span className={estilos.desafioCabecalho}><span>Desafios{ativos.length > 1 ? ` · ${ativos.length} ativos` : ""}</span><span aria-hidden>↗</span></span>
         <span className={estilos.desafioComposicao}>
           <span className={estilos.desafioTexto}>
@@ -357,7 +357,7 @@ function DesafiosSelos({ novo = false, vitrine = false }: { novo?: boolean; vitr
   const restam = diasRestantes(d.fim);
   const cor = (id: string | null) => modelos.find((m) => m.id === id)?.cor;
   return (
-    <Link href={ativos.length > 1 ? "/perfil?aba=jornada&secao=leituras#desafios" : `/desafios/${d.id}`} className={`grid h-full grid-rows-[auto_auto_1fr] rounded-md p-4 lg:grid-cols-[auto_1fr] lg:grid-rows-[auto_1fr] lg:gap-x-5 ${fundo}`}>
+    <Link href={ativos.length > 1 ? "/desafios" : `/desafios/${d.id}`} className={`grid h-full grid-rows-[auto_auto_1fr] rounded-md p-4 lg:grid-cols-[auto_1fr] lg:grid-rows-[auto_1fr] lg:gap-x-5 ${fundo}`}>
       <span className="flex items-baseline justify-between gap-2 text-[13px] text-bordo lg:col-start-2">
         <span>{ativos.length > 1 ? `${ativos.length} desafios ativos` : "Desafio ativo"}</span>
         <span className="hidden sm:inline">{restam > 0 ? `${restam} ${restam === 1 ? "dia" : "dias"}` : "Último dia"}</span>
@@ -653,7 +653,7 @@ function MetaInicioDesktop() {
   const faltam = meta ? Math.max(0,meta-lidos.length) : 0;
   return <section className={estilos.metaEditorialDesktop}>
     <h2>Minha jornada</h2>
-    <Link href={meta?"/perfil?aba=jornada":"/perfil/editar"} className={estilos.metaEditorialLink}>
+    <Link href={meta?"/numeros":"/perfil/editar"} className={estilos.metaEditorialLink}>
       <strong>{lidos.length}{meta? <span>/{meta}</span>:null}</strong>
       <p>{meta?"Livros da meta anual":"Livros lidos no ano"}</p>
       <LombadasDaMeta lidos={lidos} meta={meta} vitrine />
@@ -666,7 +666,7 @@ function RevistaInicioDesktop() {
   const hoje = new Date();
   const fim = new Date(hoje.getFullYear(),hoje.getMonth()+1,0).getDate();
   if(hoje.getDate()>5 && hoje.getDate()<fim-1) return null;
-  return <Link href="/perfil?aba=jornada" className={estilos.revistaEditorialDesktop}><Icone d="M12 7Q7 3 3 5v14q4-2 9 2 5-4 9-2V5q-4-2-9 2v14"/><span>Seu mês em revista</span><span aria-hidden>↗</span></Link>;
+  return <Link href="/numeros" className={estilos.revistaEditorialDesktop}><Icone d="M12 7Q7 3 3 5v14q4-2 9 2 5-4 9-2V5q-4-2-9 2v14"/><span>Seu mês em revista</span><span aria-hidden>↗</span></Link>;
 }
 
 export function InicioColecao({ direcao = "atual" }: { direcao?: DirecaoInicio }) {
@@ -724,7 +724,7 @@ export function InicioColecao({ direcao = "atual" }: { direcao?: DirecaoInicio }
                 </svg>
               </span><strong>Desafios</strong><span>Explorar <span aria-hidden>↗</span></span>
             </Link>
-            <Link href="/perfil?aba=jornada" className={estilos.atalhoJornada}>
+            <Link href="/numeros" className={estilos.atalhoJornada}>
               <span className={estilos.arteAtalho} aria-hidden>
                 <svg viewBox="0 0 120 72" fill="none">
                   <rect x="13" y="26" width="15" height="34" rx="1.5" fill="#52664e"/><rect x="31" y="13" width="17" height="47" rx="1.5" fill="#35466c"/><rect x="51" y="22" width="12" height="38" rx="1.5" fill="#8196ce"/><rect x="66" y="7" width="19" height="53" rx="1.5" fill="#75132c"/><rect x="88" y="17" width="15" height="43" rx="1.5" stroke="#35466c" strokeDasharray="2 2"/>

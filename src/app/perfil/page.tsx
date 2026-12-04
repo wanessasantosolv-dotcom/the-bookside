@@ -5,7 +5,6 @@ import { AppShell } from "@/components/AppShell";
 import { useModoEscuro } from "@/components/Aparencia";
 import { useHidratado } from "@/components/PerfilHidratacao";
 import { EstantesDela } from "@/components/perfil/DaAmiga";
-import { JornadaNoPerfil } from "@/components/perfil/JornadaNoPerfil";
 import { PerfilEditorial, type AbaDoPerfil } from "@/components/perfil/PerfilEditorial";
 import { ResenhasLista } from "@/components/perfil/ResenhasLista";
 import { usePerfil } from "@/lib/perfil-store";
@@ -13,7 +12,7 @@ import { contagemSeguidores, useConsulta, useMeuId } from "@/lib/social";
 import { estanteDoPerfil } from "@/lib/temas";
 import { estiloDoPerfil } from "@/lib/tema";
 
-const ABAS: AbaDoPerfil[] = ["geral", "jornada", "resenhas"];
+const ABAS: AbaDoPerfil[] = ["geral", "resenhas"];
 const daUrl = (): AbaDoPerfil => {
   const a = new URLSearchParams(window.location.search).get("aba") as AbaDoPerfil | null;
   return a && ABAS.includes(a) ? a : "geral";
@@ -26,10 +25,21 @@ export default function PerfilPage() {
   const eu = useMeuId();
   const modoEscuro = useModoEscuro();
   const [aba, setAba] = useState<AbaDoPerfil>("geral");
-  // abre na aba do endereço (?aba=jornada) e acompanha o voltar do navegador
+  // Preserva links antigos da Jornada, incluindo o ano e a seção selecionados.
   useEffect(() => {
-    setAba(daUrl());
-    const voltar = () => setAba(daUrl());
+    const voltar = () => {
+      const q = new URLSearchParams(window.location.search);
+      if (q.get("aba") === "jornada") {
+        if (window.location.hash === "#desafios") { window.location.replace("/desafios"); return; }
+        const secao = q.get("secao");
+        q.delete("aba"); q.delete("secao");
+        if (secao && secao !== "ano") q.set("aba", secao);
+        window.location.replace("/numeros" + (q.size ? "?" + q.toString() : "") + window.location.hash);
+        return;
+      }
+      setAba(daUrl());
+    };
+    voltar();
     window.addEventListener("popstate", voltar);
     return () => window.removeEventListener("popstate", voltar);
   }, []);
@@ -58,7 +68,6 @@ export default function PerfilPage() {
         aba={aba}
         onAba={mudarAba}
         conteudoAba={{
-          jornada: <JornadaNoPerfil />,
           resenhas: <ResenhasLista />,
           estantes: <EstantesDela p={p} base="" nome="" propria />,
         }}

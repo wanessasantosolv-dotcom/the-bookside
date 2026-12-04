@@ -17,7 +17,7 @@ export default function CalendarioPage() {
   const [ano,setAno]=useState<number|undefined>(undefined);
   useEffect(()=>{const y=Number(new URLSearchParams(window.location.search).get("ano"));if(Number.isInteger(y)&&y>=1900&&y<=new Date().getFullYear())setAno(y)},[]);
   return (
-    <AppShell aba="perfil">
+    <AppShell aba="jornada">
       {hidratado ? (
         <div style={estiloDoPerfil(tema, modoEscuro)} className="flex flex-1 flex-col bg-creme text-ameixa px-4 pt-2 pb-10 sm:px-6 lg:px-12 lg:pt-8">
           <div className="mx-auto w-full max-w-[760px]">

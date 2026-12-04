@@ -27,13 +27,13 @@ export const abas = [
     ),
   },
   {
-    id: "foco",
-    href: "/foco",
-    rotulo: "foco",
+    id: "jornada",
+    href: "/numeros",
+    rotulo: "jornada",
     icone: (
       <>
-        <circle cx="12" cy="13" r="8" />
-        <path d="M12 9v4l3 2M9 2h6M12 2v3M18 6l2-2" />
+        <path d="M4 19h16M6 15v-4m6 4V7m6 8V4" />
+        <path d="M5 7l4-4m9 0h2v2" />
       </>
     ),
   },
@@ -64,9 +64,9 @@ export const abas = [
   },
 ] as const;
 
-export type Aba = (typeof abas)[number]["id"] | "descobrir";
+export type Aba = (typeof abas)[number]["id"] | "descobrir" | "foco";
 
-/** Menu inferior do app: início · estantes · descobrir · comunidade · perfil (a jornada fica no perfil). */
+/** Menu inferior do app: início · estantes · jornada · comunidade · perfil. */
 export function NavInferior({ ativa }: { ativa: Aba }) {
   return (
     <nav
@@ -74,7 +74,7 @@ export function NavInferior({ ativa }: { ativa: Aba }) {
       className="fixed inset-x-0 bottom-0 z-30 mx-auto flex w-full max-w-[720px] items-center justify-around border-t border-linha bg-creme-quente pl-[max(8px,env(safe-area-inset-left))] pr-[max(8px,env(safe-area-inset-right))] pt-2 pb-[max(10px,env(safe-area-inset-bottom))] select-none"
     >
       {abas.map((a) => {
-        const on = a.id === ativa;
+        const on = a.id === (ativa === "foco" ? "jornada" : ativa);
         return (
           <Link
             key={a.id}

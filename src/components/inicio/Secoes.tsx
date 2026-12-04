@@ -296,7 +296,7 @@ export function MetaDeLeitura({ faixa, proposta }: { faixa?: boolean; proposta?:
     const volta = 2 * Math.PI * r;
     return (
       <Link
-        href="/perfil?aba=jornada"
+        href="/numeros"
         className="flex min-h-[60px] items-center gap-3.5 border-y border-linha py-3"
         aria-label={`meta de ${ano}: ${lidos} de ${meta} livros. ver jornada`}
       >
@@ -325,7 +325,7 @@ export function MetaDeLeitura({ faixa, proposta }: { faixa?: boolean; proposta?:
   }
   return (
     <section aria-labelledby="titulo-meta">
-      <Cabecalho id="titulo-meta" titulo={proposta ? "Meta anual" : "meta de leitura"} acao={{ href: "/perfil?aba=jornada", rotulo: proposta ? "Ver Jornada" : "jornada" }} />
+      <Cabecalho id="titulo-meta" titulo={proposta ? "Meta anual" : "meta de leitura"} acao={{ href: "/numeros", rotulo: proposta ? "Ver Jornada" : "jornada" }} />
       <p className="flex items-baseline gap-2">
         <span className="font-revista text-[34px] leading-none text-bordo tabular-nums">
           {lidos}/{meta}

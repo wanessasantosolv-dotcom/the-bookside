@@ -698,9 +698,9 @@ export function PerfilEditorial({
 
         {/* abas: linha discreta embaixo da selecionada; presas no topo ao rolar */}
         <div className="sticky top-0 z-20 mt-3 bg-[var(--papel)] px-5 lg:px-2">
-          <nav role="tablist" aria-label="seções do perfil" className={`grid border-y border-[var(--linha)] ${proprio ? "grid-cols-3" : "grid-cols-4"}`}>
+          <nav role="tablist" aria-label="seções do perfil" className={`grid border-y border-[var(--linha)] ${proprio ? "grid-cols-2" : "grid-cols-4"}`}>
             {/* no seu perfil as estantes já moram em "estantes" do app; a aba só aparece no perfil dos outros */}
-            {ABAS.filter((a) => !(proprio && a.id === "estantes")).map((a) => (
+            {ABAS.filter((a) => !(proprio && (a.id === "estantes" || a.id === "jornada"))).map((a) => (
               <button
                 key={a.id}
                 role="tab"

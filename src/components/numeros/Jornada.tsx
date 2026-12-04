@@ -50,39 +50,33 @@ function Indicadores({n,dias}:{n:Numeros;dias:number}){
     <p className="mt-2 text-center text-[11px] text-cinza">Dias estimados pelo intervalo entre início e conclusão das leituras.</p>
   </section>;
 }
+const CORES_LIVRINHOS=["#692536","#8297D1","#59634F","#ECAABB","#D5DD76","#F1DFA0","#B65C3B"];
 function Ritmo({n}:{n:Numeros}){
   const meses=MESES.map((mes,i)=>({mes,total:n.lidos.filter(l=>mesDe(l)===i).length, futuro:n.ano===new Date().getFullYear()&&i>new Date().getMonth()}));
   const max=Math.max(1,...meses.map(m=>m.total)), pico=meses.filter(m=>m.total===max&&m.total>0);
   const semMes=n.lidos.filter(l=>mesDe(l)<0).length;
-  // Cada lombada equivale a uma leitura. Em meses muito cheios, o excedente
-  // fica explícito para preservar a legibilidade sem alterar a escala.
   const limite=24;
-  const linhas=Math.max(3,Math.ceil(Math.min(limite,max)/2));
+  const altura=Math.max(60,Math.min(limite,max)*12+12);
   return <section className={painel}>
     <div className="mb-5 flex flex-wrap items-center justify-between gap-2"><h2 className={seco}>Ritmo de leitura</h2><Link href={`/numeros/calendario?ano=${n.ano}`} className="text-xs font-semibold text-bordo">Calendário ↗</Link></div>
     <figure aria-label="Leituras concluídas por mês">
-      <div className="grid grid-cols-6 gap-x-2 gap-y-5 sm:grid-cols-12 sm:gap-x-1.5">
-        {meses.map(m=>{
+      <div className="grid grid-cols-6 gap-x-2 gap-y-5 md:grid-cols-12 md:gap-x-1.5">
+        {meses.map((m,mes)=>{
           const forte=m.total>0&&m.total===max;
           const excesso=Math.max(0,m.total-limite);
           return <div key={m.mes} className="flex min-w-0 flex-col items-center justify-end" title={`${m.mes}: ${m.futuro&&!m.total?"mês futuro":contar(m.total)}`}>
             <span className="sr-only">{m.mes}: {m.futuro&&!m.total?"mês futuro":contar(m.total)}{forte?", mês mais ativo":""}</span>
-            <div aria-hidden="true" className="flex w-full flex-col items-center justify-end gap-1 border-b border-linha pb-1.5" style={{minHeight:linhas*19+12}}>
-              {excesso>0?<span className="text-[10px] font-semibold tabular-nums text-bordo">+{excesso}</span>:null}
-              {m.total? <div className="flex flex-col-reverse gap-[3px]">
-                {Array.from({length:Math.ceil(Math.min(m.total,limite)/2)},(_,linha)=>{
-                  const quantidade=Math.min(2,Math.min(m.total,limite)-linha*2);
-                  return <div key={linha} className="flex justify-center gap-[3px]">
-                    {Array.from({length:quantidade},(_,i)=><span key={i} className={`relative block h-4 w-[9px] overflow-hidden rounded-[1.5px] border border-black/10 shadow-sm sm:w-[10px] ${forte?"bg-bordo":"bg-oliva"}`}>
-                      <span className="absolute inset-y-0 left-px w-px bg-white/25"/>
-                      <span className="absolute inset-x-[2px] top-[3px] h-px bg-white/65"/>
-                      <span className="absolute inset-x-[2px] bottom-[3px] h-px bg-white/30"/>
-                    </span>)}
-                  </div>;
-                })}
+            <div aria-hidden="true" className="flex w-full flex-col items-center justify-end border-b border-linha pb-1" style={{minHeight:altura}}>
+              {excesso>0?<span className="mb-1 text-[10px] font-semibold tabular-nums text-bordo">+{excesso}</span>:null}
+              {m.total?<div className="flex w-full max-w-[45px] flex-col-reverse items-center gap-[2px]">
+                {Array.from({length:Math.min(m.total,limite)},(_,i)=><span key={i} className="relative block h-[10px] shrink-0 rounded-[2px] border border-black/15 shadow-[0_1px_1px_#00000020]" style={{width:`${[96,82,91,76,88][i%5]}%`,background:CORES_LIVRINHOS[(mes+i)%CORES_LIVRINHOS.length],transform:`translateX(${[0,1,-1,0,1][i%5]}px)`}}>
+                  <span className="absolute inset-y-[1px] right-[1px] w-[42%] rounded-r-[1px] bg-[#F6F0E5] opacity-90"/>
+                  <span className="absolute right-[2px] top-[3px] h-px w-[33%] bg-[#B6A28F]/70"/>
+                  <span className="absolute inset-y-[1px] left-[3px] w-px bg-white/45"/>
+                </span>)}
               </div>:<span className={`mb-0.5 block h-px w-4 rounded-full ${m.futuro?"bg-linha/40":"bg-linha"}`}/>}
             </div>
-            <span aria-hidden="true" className={`mt-2 text-[11px] ${forte?"font-semibold text-bordo":"text-cinza"}`}>{m.mes.slice(0,3)}</span>
+            <span aria-hidden="true" className={`mt-2 text-[11px] ${forte?"font-semibold text-bordo":"text-cinza"}`}>{m.mes.slice(0,3)}{forte?<span className="ml-0.5 text-[9px]">✦</span>:null}</span>
           </div>;
         })}
       </div>
@@ -173,14 +167,15 @@ export function JornadaConteudo({embutida=false,extras}:{embutida?:boolean;extra
   const n=useMemo(()=>calcularNumeros(livros,visivel===atual?meta:null,visivel),[livros,meta,visivel,atual]);
   useEffect(()=>{const ler=()=>{const q=new URLSearchParams(window.location.search);const secao=q.get(embutida?"secao":"aba");setAba(secao==="destaques"||secao==="leituras"||secao==="perfil"?"destaques":"ano");const y=Number(q.get("ano"));setAno(y>=1900&&y<=atual?y:atual)};ler();window.addEventListener("popstate",ler);return()=>window.removeEventListener("popstate",ler)},[atual,embutida]);
   function trocar(a:Aba,y:number){setAba(a);setAno(y);const u=new URL(window.location.href);const chave=embutida?"secao":"aba";if(a==="ano")u.searchParams.delete(chave);else u.searchParams.set(chave,a);if(y===atual)u.searchParams.delete("ano");else u.searchParams.set("ano",String(y));window.history.replaceState(null,"",u)}
-  return hidratado?<div style={estiloDoPerfil(tema,modoEscuro)} className={`min-w-0 bg-creme text-ameixa ${embutida?"pb-6":"flex flex-1 flex-col px-4 pb-10 pt-5 sm:px-6 lg:px-10 lg:pt-8"}`}><div className="mx-auto w-full max-w-[1120px]">
+  return hidratado?<div style={estiloDoPerfil(embutida?tema:"the-original",modoEscuro)} className={`min-w-0 bg-creme text-ameixa ${embutida?"pb-6":"flex flex-1 flex-col px-4 pb-10 pt-5 sm:px-6 lg:px-10 lg:pt-8"}`}><div className="mx-auto w-full max-w-[1120px]">
     <header className="flex items-center justify-between gap-3"><h1 className="font-revista text-[30px] leading-tight text-bordo">Sua jornada</h1><select aria-label="Ano da jornada" className="h-10 rounded-full border border-linha bg-creme px-4 text-sm font-semibold text-bordo" value={visivel} onChange={e=>trocar(aba,Number(e.target.value))}>{anos.map(y=><option key={y} value={y}>{y}</option>)}</select></header>
     <nav aria-label="Seções da jornada" className="my-4 flex gap-5 border-b border-linha">{([{id:"ano",nome:"O ano"},{id:"destaques",nome:"Destaques"}] as const).map(a=><button key={a.id} type="button" aria-pressed={aba===a.id} onClick={()=>trocar(a.id,visivel)} className={`min-h-11 flex-1 border-b-2 px-4 text-sm sm:flex-none sm:px-8 ${aba===a.id?"border-bordo font-semibold text-bordo":"border-transparent text-cinza hover:text-bordo"}`}>{a.nome}</button>)}</nav>
     <div className="mt-5">
     {aba==="ano"?<div className="space-y-5 sm:space-y-6">
       <div className="grid items-center gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:gap-6"><Meta n={n} atual={visivel===atual}/><Indicadores n={n} dias={diasDeLeituraNoAno(livros,visivel)}/></div>
-      <div className={`grid items-start gap-6 ${visivel===atual?"lg:grid-cols-[minmax(0,1.5fr)_minmax(270px,1fr)] lg:gap-8":""}`}><Ritmo n={n}/>{visivel===atual?<Revista livros={concluidas}/>:null}</div>
+      <Ritmo n={n}/>{visivel===atual?<Revista livros={concluidas}/>:null}
       {!n.total?<p className="text-sm text-cinza">Nenhuma leitura concluída neste ano. <Link href="/estantes" className="font-semibold text-bordo">Ir para as estantes</Link></p>:null}
+      <Link href="/foco" className="group flex items-center gap-3 rounded-2xl bg-descoberta-suave p-4 sm:p-5"><span className="grid size-11 shrink-0 place-items-center rounded-full bg-creme-quente text-bordo"><svg aria-hidden viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6M12 2v3"/></svg></span><span className="min-w-0 flex-1"><span className="block font-revista text-xl text-ameixa">Sessão de foco</span><span className="mt-1 block text-xs text-cinza">Reserve um tempo para a próxima leitura</span></span><span className="shrink-0 text-xs font-semibold text-bordo group-hover:underline">Abrir →</span></Link>
       <section><h2 className={seco}>Seus registros</h2><div className="mt-3 grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4">{[
         {href:`/caderno?ano=${visivel}`,rotulo:"Caderno de leitura",icone:"M5 3h13a2 2 0 0 1 2 2v16H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm3 0v18m3-12h6m-6 4h4",tom:"bg-rosa-fundo"},
         {href:`/numeros/calendario?ano=${n.ano}`,rotulo:"Calendário",icone:"M4 5h16v16H4zM8 3v4m8-4v4M4 10h16m-12 4h1m3 0h1m3 0h1",tom:"bg-descoberta-suave"},

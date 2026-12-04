@@ -246,7 +246,7 @@ function Lista() {
               <Barra valor={(lidosAno / meta) * 100} />
             </div>
           </div>
-          <Link href="/perfil?aba=jornada" className="inline-flex min-h-11 items-center justify-center rounded-full border border-bordo px-5 text-[13px] font-semibold text-bordo hover:bg-bordo/5">
+          <Link href="/numeros" className="inline-flex min-h-11 items-center justify-center rounded-full border border-bordo px-5 text-[13px] font-semibold text-bordo hover:bg-bordo/5">
             ver na jornada →
           </Link>
         </section>
@@ -549,10 +549,10 @@ function Lista() {
 
 export default function DesafiosPage() {
   return (
-    <AppShell aba="perfil">
+    <AppShell aba="jornada">
       <div className="flex flex-1 flex-col px-5 pt-2 pb-12 lg:bg-jornal lg:px-12 lg:pt-8">
         <div className="mx-auto w-full max-w-[1200px]">
-          <Voltar padrao="/perfil?aba=jornada" rotulo="jornada" className="-ml-2 flex min-h-11 w-fit items-center px-2 text-[13px] font-semibold text-bordo" />
+          <Voltar padrao="/numeros" rotulo="jornada" className="-ml-2 flex min-h-11 w-fit items-center px-2 text-[13px] font-semibold text-bordo" />
           <header className="mt-1 mb-6 flex flex-wrap items-end justify-between gap-4">
             <div>
               <h1 className="font-revista text-[32px] leading-[1.05] text-bordo italic lg:text-[44px]">desafios de leitura</h1>
