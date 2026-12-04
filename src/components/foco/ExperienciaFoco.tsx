@@ -1,16 +1,28 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import css from "./cena.module.css";
 import type { LivroSalvo } from "@/lib/perfil-store";
 type Estado="preparar"|"lendo"|"pausado"|"concluido";
 const fallback:Record<Estado,string>={preparar:"/biblioteca/ouvindo.webp",lendo:"/biblioteca/lendo.webp",pausado:"/biblioteca/ouvindo.webp",concluido:"/biblioteca/ouvindo.webp"};
-function Arte({estado,imersiva}:{estado:Estado;imersiva:boolean}){
+function Arte({estado,imersiva,som}:{estado:Estado;imersiva:boolean;som:string}){
  const [falhou,setFalhou]=useState(false);
- return <div aria-hidden className="absolute inset-0 overflow-hidden"><picture>
-  {/* eslint-disable-next-line @next/next/no-img-element */}
-  <img src={falhou?fallback[estado]:"/foco/"+estado+".webp"} alt="" onError={()=>setFalhou(true)} className={`size-full object-cover ${imersiva?"object-[center_42%]":"object-center"} ${estado==="pausado"?"brightness-[.78]":""}`}/>
- </picture>{imersiva?<div className="absolute inset-0 bg-gradient-to-b from-[#381E25]/35 via-transparent to-[#381E25]"/>:null}{estado==="concluido"?<span className="absolute right-[20%] top-[25%] text-3xl text-[#F1DFA0]">✦</span>:null}</div>;
+ const [noite,setNoite]=useState(false);
+ useEffect(()=>{const ver=()=>{const h=new Date().getHours();setNoite(h>=18||h<6);};ver();const t=setInterval(ver,60000);return()=>clearInterval(t);},[]);
+ const acesa=estado!=="preparar";
+ return <div aria-hidden className={`${css.palco} ${imersiva?css.imersiva:""}`}>
+  <div className={css.quadro}>
+   {/* eslint-disable-next-line @next/next/no-img-element */}
+   <img src={falhou?fallback[estado]:"/foco/"+estado+".webp"} alt="" onError={()=>setFalhou(true)} className={`${css.img} ${estado==="pausado"?"brightness-[.78]":""}`}/>
+   {noite?<div className={`${css.janela} ${css.noite}`}/>:null}
+   {som==="chuva"?<div className={`${css.janela} ${css.chuva}`}/>:null}
+   {acesa?<div className={`${css.luz} ${som==="lareira"?css.lareira:""} ${noite?"opacity-100":""}`}/>:null}
+   {estado==="preparar"||estado==="lendo"?<div className={css.vapor}><span/><span/><span/></div>:null}
+   {estado==="concluido"?<>{[[56,18,0],[67,24,.8],[61,10,1.6]].map(([x,y,d])=><span key={x} className={css.brilho} style={{left:x+"%",top:y+"%",animationDelay:d+"s"}}>✦</span>)}</>:null}
+  </div>
+  {imersiva?<div className={css.escurecer}/>:null}
+ </div>;
 }
-export function CenaFoco({estado,imersiva=false}:{estado:Estado;imersiva?:boolean}){return <Arte key={estado} estado={estado} imersiva={imersiva}/>;}
+export function CenaFoco({estado,imersiva=false,som="silencio"}:{estado:Estado;imersiva?:boolean;som?:string}){return <Arte key={estado} estado={estado} imersiva={imersiva} som={som}/>;}
 export type RegistroFoco={id:string;titulo:string;em:string;minutos:number;paginas?:number};
 export function historicoFoco(livros:LivroSalvo[]):RegistroFoco[]{return livros.flatMap(l=>(l.sessoes??[]).filter(s=>Number.isFinite(s.minutos)&&s.minutos>=1&&Number.isFinite(Date.parse(s.em))).map(s=>({...s,id:l.id,titulo:l.titulo}))).sort((a,b)=>b.em.localeCompare(a.em));}
 const chaveDia=(d:Date)=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
@@ -37,5 +49,5 @@ export function resumoFoco(registros:RegistroFoco[],agora=new Date()){
 }
 export function SelosFoco({resumo}:{resumo:ReturnType<typeof resumoFoco>}){
  const qtd=resumo.selos.filter(s=>s.conquistado).length;
- return <section className="rounded-2xl bg-creme-quente p-4 sm:p-6"><div className="mb-5"><h2 className="font-revista text-3xl text-bordo">Selos do foco</h2><p className="mt-1 text-sm text-cinza">{qtd} de {resumo.selos.length} conquistados · seu tempo de leitura, uma sessão de cada vez.</p></div><div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:gap-6">{resumo.selos.map(s=><article key={s.id} className="flex min-w-0 flex-col items-center gap-2 text-center"><div className="relative grid aspect-square w-full max-w-[120px] place-items-center rounded-lg border-[5px] border-dotted border-[#F6F0E5] p-2 shadow-sm" style={{background:s.cor,filter:s.conquistado?"none":"grayscale(1)",opacity:s.conquistado?1:.55}}><div className="absolute inset-2 rounded border border-[#F6F0E5]/65"/><span className="absolute top-3 text-xs text-[#F6F0E5]">✦</span><svg viewBox="0 0 24 24" className="size-11 text-[#F6F0E5]" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={s.icone}/></svg><span className="absolute bottom-3 text-[8px] tracking-widest text-[#F6F0E5]">BOOKSIDE</span></div><h3 className="text-sm font-semibold text-ameixa">{s.nome}</h3><p className="text-xs text-cinza">{s.unidade==="min"&&s.limite>=60?s.limite/60+" horas":s.limite+" "+s.unidade}</p><span className="text-[11px] font-semibold text-bordo">{s.conquistado?"Conquistado":Math.min(s.valor,s.limite)+" / "+s.limite}</span><div role="progressbar" aria-label={s.nome} aria-valuemin={0} aria-valuemax={s.limite} aria-valuenow={Math.min(s.valor,s.limite)} className="h-1 w-full max-w-[120px] overflow-hidden rounded-full bg-linha"><div className="h-full rounded-full bg-bordo" style={{width:Math.min(100,s.valor/s.limite*100)+"%"}}/></div></article>)}</div><p className="mt-6 text-xs text-cinza">Selos calculados a partir das sessões salvas. Sequências usam dias consecutivos, inclusive os de sessões antigas.</p></section>;
+ return <section className="rounded-2xl bg-creme-quente p-4 sm:p-6"><div className="mb-5"><h2 className="font-revista text-3xl text-bordo">Selos do foco</h2><p className="mt-1 text-sm text-cinza">{qtd} de {resumo.selos.length} conquistados · seu tempo de leitura, uma sessão de cada vez.</p></div><div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:gap-6">{resumo.selos.map(s=><article key={s.id} className="flex min-w-0 flex-col items-center gap-2 text-center"><div className="relative grid aspect-square w-full max-w-[120px] place-items-center rounded-lg border-[5px] border-dotted border-[#F6F0E5] p-2 shadow-sm" style={{background:s.cor,filter:s.conquistado?"none":"grayscale(1)",opacity:s.conquistado?1:.55}}><div className="absolute inset-2 rounded border border-[#F6F0E5]/65"/><span className="absolute top-3 text-xs text-[#F6F0E5]">✦</span><svg viewBox="0 0 24 24" className="size-11 text-[#F6F0E5]" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={s.icone}/></svg><span className="absolute bottom-3 text-[8px] tracking-widest text-[#F6F0E5]">BOOKSIDE</span></div><h3 className="text-sm font-semibold text-ameixa">{s.nome}</h3><p className="text-xs text-cinza">{s.unidade==="min"?(s.limite>=60?(s.limite/60===1?"1 hora":s.limite/60+" horas"):s.limite+" min"):s.limite===1?s.limite+" "+s.unidade.replace("sessões","sessão").replace("dias seguidos","dia"):s.limite+" "+s.unidade}</p><span className="text-[11px] font-semibold text-bordo">{s.conquistado?"Conquistado":s.unidade==="min"&&s.limite>=60?Math.floor(Math.min(s.valor,s.limite)/60)+" h / "+s.limite/60+" h":Math.min(s.valor,s.limite)+" / "+s.limite}</span><div role="progressbar" aria-label={s.nome} aria-valuemin={0} aria-valuemax={s.limite} aria-valuenow={Math.min(s.valor,s.limite)} className="h-1 w-full max-w-[120px] overflow-hidden rounded-full bg-linha"><div className="h-full rounded-full bg-bordo" style={{width:Math.min(100,s.valor/s.limite*100)+"%"}}/></div></article>)}</div><p className="mt-6 text-xs text-cinza">Selos calculados a partir das sessões salvas. Sequências usam dias consecutivos, inclusive os de sessões antigas.</p></section>;
 }
