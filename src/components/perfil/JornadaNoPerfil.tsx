@@ -897,7 +897,7 @@ function QuemEscreveu({
   return (
     <div>
       <h4 className="font-display text-[18px] font-semibold text-ameixa lg:font-revista lg:text-[20px] lg:font-normal">
-        quem escreveu suas leituras?
+        Quem escreveu suas leituras
       </h4>
       <p className="mt-0.5 text-[12px] text-cinza">pelo gênero declarado de quem escreveu cada livro.</p>
       {!dados ? (
@@ -1200,5 +1200,5 @@ function EntradaCaderno({ ano }: { ano: number }) {
   );
 }
 
-function DetalhesDaAutoria({n}:{n:Numeros}){const {paises,generos}=useAutorias(n.lidos);const classificacao=useClassificacoes(n.lidos,generoDoLivro);return <details className="mt-5 border-t border-linha pt-4"><summary className="cursor-pointer text-sm font-semibold text-bordo">Mais detalhes de leitura e autoria</summary><div className="mt-4 space-y-5"><QuemEscreveu lidos={n.lidos} generos={generos}/><NomesQueVoltam lidos={n.lidos} paises={paises} generos={generos}/><OQueMaisLeu lidos={n.lidos} generoDe={l=>classificacao(l).generos}/></div></details>}
+function DetalhesDaAutoria({n}:{n:Numeros}){const {paises,generos}=useAutorias(n.lidos);const classificacao=useClassificacoes(n.lidos,generoDoLivro);return <section className="space-y-4"><div className="rounded-2xl bg-descoberta-suave p-4 sm:p-5"><QuemEscreveu lidos={n.lidos} generos={generos}/></div><details className="border-t border-linha pt-3"><summary className="cursor-pointer text-sm font-semibold text-bordo">Explorar gêneros e autorias</summary><div className="mt-4 space-y-5"><NomesQueVoltam lidos={n.lidos} paises={paises} generos={generos}/><OQueMaisLeu lidos={n.lidos} generoDe={l=>classificacao(l).generos}/></div></details></section>}
 export function JornadaNoPerfil({de,embutida=true}:{de?:{livros:LivroSalvo[];meta:number|null;nome:string};embutida?:boolean}={}){return de?<JornadaLegada de={de}/>:<JornadaConteudo embutida={embutida} extras={n=><><DetalhesDaAutoria key={n.ano} n={n}/><details className="mt-5 border-t border-linha pt-4"><summary className="cursor-pointer text-sm font-semibold text-bordo">Citações salvas</summary><PalavrasGuardadas/></details></>}/>;}
