@@ -26,6 +26,12 @@ type Id = "ano" | "meses" | "generos" | "marcantes" | "paises" | "formatos";
 type Faixa = { id: Id; titulo: string; sub: string; tela: string; peso: string; visual?: ReactNode; detalhe: ReactNode };
 type Aberta = { id: Id; recorte: string; fechando?: boolean };
 
+/** o maior corpo em que o título cabe numa linha num celular estreito; abaixo disso, duas linhas */
+const corpoDoTitulo = (f: Faixa) => {
+  const cabe = Math.floor((f.visual ? 218 : 320) / (f.titulo.length * 0.56));
+  return cabe >= 23 ? Math.min(32, cabe) : 22;
+};
+
 const ATALHOS = [
   { href: "/caderno", nome: "caderno", cor: "bg-rosa-claro", icone: "M5 3h13a2 2 0 0 1 2 2v16H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm3 0v18m3-12h6m-6 4h4" },
   { href: "/numeros/calendario", nome: "calendário", cor: "bg-[#c9d3ee]", icone: "M4 5h16v16H4zM8 3v4m8-4v4M4 10h16m-12 4h1m3 0h1m3 0h1" },
@@ -107,7 +113,7 @@ export function JornadaEmFaixas() {
     const estrelas = n.meta ? Math.min(30, n.meta) : 0;
     const cheias = n.meta ? Math.min(estrelas, Math.floor((n.total / n.meta) * estrelas)) : 0;
     lista.push({
-      id: "ano", tela: "o seu ano", titulo: contar(n.total), peso: "min-h-[140px] grow-[15]",
+      id: "ano", tela: "o seu ano", titulo: contar(n.total), peso: "min-h-[137px] grow-[15]",
       sub: !n.meta ? `em ${visivel}` : n.faltam ? `${n.faltam === 1 ? "falta 1" : `faltam ${numero(n.faltam)}`} para a meta de ${numero(n.meta)}` : `meta de ${numero(n.meta)} alcançada`,
       visual: estrelas ? (
         <span aria-hidden className="mt-auto grid flex-none grid-cols-[repeat(15,minmax(0,22px))] gap-x-[5px] gap-y-1.5 text-[var(--acento)]">
@@ -170,7 +176,7 @@ export function JornadaEmFaixas() {
     const formato = n.porFormato.filter((f) => f.qtd).sort((a, b) => b.qtd - a.qtd)[0];
     if (formato)
       lista.push({
-        id: "formatos", tela: "seu jeito de ler", titulo: formato.onde, peso: "min-h-[74px] grow-[8]",
+        id: "formatos", tela: "seu jeito de ler", titulo: formato.onde, peso: "min-h-[79px] grow-[9]",
         sub: `${formato.qtd} de ${contar(n.total)}`,
         detalhe: <DetalheFormatos key={visivel} n={n} />,
       });
@@ -305,8 +311,8 @@ export function JornadaEmFaixas() {
               onClick={() => abrir(f.id)}
               className={`relative flex w-full basis-auto flex-col overflow-hidden px-5 py-2.5 text-left -outline-offset-4 lg:min-h-[240px] lg:justify-start lg:p-8 ${i ? "justify-center" : ""} ${n.total ? f.peso : "min-h-[148px]"} ${css.cor} ${css[f.id]}`}
             >
-              {/* títulos longos diminuem e ocupam até duas linhas; nada encolhe nem corta as letras */}
-              <span className={`max-w-full flex-none font-medium tracking-tight text-[var(--acento)] ${i ? `line-clamp-2 break-words lg:line-clamp-4 lg:leading-[1.2] ${f.titulo.length > (f.visual ? 17 : 24) ? "text-[20px] leading-[1.25] lg:text-[26px]" : "text-[26px] leading-[1.25] lg:text-[34px]"}` : "text-[44px] leading-[1.1] lg:text-[60px]"}`} style={i && f.visual ? { width: "calc(100% - 122px)" } : undefined}>{f.titulo}</span>
+              {/* o título ocupa a largura que tem; quando não cabe numa linha, fica menor e usa duas */}
+              <span style={{ "--t": `${i ? corpoDoTitulo(f) : 46}px`, width: i && f.visual ? "calc(100% - 122px)" : undefined } as CSSProperties} className={`max-w-full flex-none text-[length:var(--t)] leading-[1.2] font-bold tracking-[-.03em] text-[var(--acento)] lg:text-[length:calc(var(--t)*1.25)] ${i ? "line-clamp-2 break-words lg:line-clamp-4" : ""}`}>{f.titulo}</span>
               <span className={`block flex-none text-[14px] leading-snug font-medium lg:text-[16px] ${i && f.visual ? `pr-[122px] ${f.id === "marcantes" ? "" : "lg:pr-0"}` : ""}`}>{f.sub}</span>
               {f.visual}
             </button>
@@ -352,7 +358,7 @@ export function JornadaEmFaixas() {
           >
             <div className={`flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain ${fechando ? "" : css.surge}`}>
               <header className="flex h-16 flex-none items-center justify-between pr-3 pl-5 lg:h-20 lg:px-10">
-                <h2 className="text-[22px] leading-tight font-medium">{faixaAberta.tela}</h2>
+                <h2 className="text-[26px] leading-tight font-bold tracking-[-.02em] lg:text-[32px]">{faixaAberta.tela}</h2>
                 <button ref={botaoFechar} type="button" onClick={fechar} aria-label="Voltar para a jornada" className="grid size-11 rounded-full place-items-center">
                   <svg aria-hidden viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg>
                 </button>
