@@ -138,42 +138,6 @@ export function GradeSelos({ lista, compacta }: { lista: SeloDoClube[]; compacta
   );
 }
 
-/** Na tela do clube: os 3 primeiros do ano e os selos conquistados, com link para tudo. */
-export function ResumoConquistas() {
-  const { clube, membros, livros, encontros, eu } = useClube();
-  const d = useDadosDoClube();
-  const ano = new Date().getFullYear();
-  const linhas = useMemo(() => (d ? ranking(membros, livros, d, ano) : []), [d, membros, livros, ano]);
-  const lista = useMemo(() => (d ? selos(clube, membros, livros, encontros, d) : []), [d, clube, membros, livros, encontros]);
-  if (!d || membros.length < 2) return null;
-  const temPontos = linhas.some((l) => l.pontos > 0);
-  const ganhos = lista.filter((s) => s.valor >= s.meta);
-  return (
-    <section aria-labelledby="conquistas" className="mt-8">
-      <div className="flex items-baseline justify-between">
-        <h2 id="conquistas" className="font-revista text-[22px] text-ameixa">
-          Conquistas
-        </h2>
-        <Link href={`/clubes/${clube.id}/conquistas`} className="text-[13px] font-semibold text-bordo">
-          Ver tudo →
-        </Link>
-      </div>
-      <div className="mt-3 rounded-2xl border border-linha bg-creme-quente p-4">
-        <p className="text-[12px] font-semibold text-cinza">Ranking de {ano}</p>
-        <div className="mt-2.5">
-          {temPontos ? <ListaRanking linhas={linhas} limite={3} eu={eu} /> : <p className="text-[13px] text-cinza">Quando alguém terminar uma leitura ou deixar uma ficha, o ranking começa.</p>}
-        </div>
-        <p className="mt-4 text-[12px] font-semibold text-cinza">
-          Selos do clube · {ganhos.length} de {lista.length}
-        </p>
-        <div className="mt-2.5">
-          <GradeSelos lista={[...ganhos, ...lista.filter((s) => s.valor < s.meta)].slice(0, 6)} compacta />
-        </div>
-      </div>
-    </section>
-  );
-}
-
 /** Página inteira: ranking por ano (ou desde o início), como os pontos funcionam e todos os selos. */
 export function PaginaConquistas() {
   const { clube, membros, livros, encontros, eu } = useClube();
