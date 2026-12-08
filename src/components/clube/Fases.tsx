@@ -684,6 +684,89 @@ function MembrosDaLeitura({ l, modo = "progresso" }: { l: LivroDoClube; modo?: "
   );
 }
 
+/**
+ * A trilha da leitura: uma estrada da primeira página até o fim, com um pino
+ * para cada pessoa na altura em que está. Quem está perto divide a altura em
+ * faixas para não ficar um em cima do outro. O tracinho "ritmo" mostra onde
+ * daria para estar hoje para terminar no prazo.
+ */
+function TrilhaDaLeitura({ l }: { l: LivroDoClube }) {
+  const { membros, progresso, eu } = useClube();
+  const total = l.livro.paginas ?? 0;
+  const pessoas = membros
+    .map((m) => {
+      const p = progresso.find((x) => x.usuario_id === m.usuario_id);
+      const terminou = p?.status === "terminei";
+      const pagina = p?.unidade === "pagina" ? p.numero ?? 0 : 0;
+      const pct = terminou ? 100 : total && pagina ? Math.min(97, (pagina / total) * 100) : 0;
+      return { m, terminou, pagina, pct, souEu: m.usuario_id === eu, nome: m.usuario_id === eu ? "Você" : nomeCurto(m.pessoa.nome) || m.pessoa.usuario || "Alguém" };
+    })
+    .sort((a, b) => a.pct - b.pct || Number(a.souEu) - Number(b.souEu));
+  // faixas: quem está a menos de 9% de outro pino sobe uma faixa
+  const ultimaDaFaixa: number[] = [];
+  const pinos = pessoas.map((x) => {
+    let faixa = ultimaDaFaixa.findIndex((pos) => x.pct - pos >= 9);
+    if (faixa === -1) faixa = ultimaDaFaixa.length;
+    faixa = Math.min(faixa, 3);
+    ultimaDaFaixa[faixa] = x.pct;
+    return { ...x, faixa };
+  });
+  const faixas = Math.max(1, ...pinos.map((x) => x.faixa + 1));
+  const eu_ = pinos.find((x) => x.souEu);
+  const inicio = Date.parse(l.iniciado_em ?? l.criado_em);
+  const fim = l.prazo ? Date.parse(`${l.prazo.slice(0, 10)}T23:59:00`) : NaN;
+  const ritmo = Number.isFinite(fim) && fim > inicio ? Math.max(0, Math.min(100, ((Date.now() - inicio) / (fim - inicio)) * 100)) : null;
+  const terminaram = pessoas.filter((x) => x.terminou).length;
+  const PINO = 32;
+  const altura = faixas * (PINO + 8) + 6;
+  // o centro dos pinos de 0% e 100% fica dentro do cartão
+  const pos = (pct: number) => `calc(${PINO / 2}px + (100% - ${PINO}px) * ${pct / 100})`;
+  return (
+    <div className="mt-5">
+      <div className="flex items-baseline justify-between">
+        <p className={rotulo}>A trilha</p>
+        <p className="text-[12px] text-cinza">{terminaram ? `${terminaram} de ${pessoas.length} chegaram ao fim` : `${pessoas.filter((x) => x.pct > 0).length} de ${pessoas.length} já saíram`}</p>
+      </div>
+      <div role="img" aria-label={pinos.map((x) => `${x.nome}: ${x.terminou ? "terminou" : x.pagina ? `página ${x.pagina}` : x.pct ? `${Math.round(x.pct)}%` : "não começou"}`).join("; ")} className="relative mt-3" style={{ height: altura + (ritmo !== null && ritmo > 2 && ritmo < 99 ? 50 : 34) }}>
+        {/* a estrada: pontilhada, cheia até onde você está */}
+        <span aria-hidden className="absolute border-t-[3px] border-dotted border-linha" style={{ left: PINO / 2, right: PINO / 2, top: altura + 4 }} />
+        {eu_ && eu_.pct > 0 ? <span aria-hidden className="absolute h-[5px] rounded-full bg-bordo" style={{ left: PINO / 2, width: `calc((100% - ${PINO}px) * ${eu_.pct / 100})`, top: altura + 3 }} /> : null}
+        {ritmo !== null && ritmo > 2 && ritmo < 99 ? (
+          <span aria-hidden className="absolute flex -translate-x-1/2 flex-col items-center" style={{ left: pos(ritmo), top: altura - 4 }}>
+            <span className="h-[18px] w-[2px] rounded bg-oliva" />
+            <span className="mt-0.5 text-[10px] font-semibold whitespace-nowrap text-oliva">ritmo de hoje</span>
+          </span>
+        ) : null}
+        {/* a bandeira do fim (quem já chegou fica no lugar dela) */}
+        {terminaram ? null : <svg aria-hidden viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" className="absolute text-bordo" style={{ right: PINO / 2 - 4, top: altura - 16 }}>
+          <path d="M5 21V4m0 0h11l-2 4 2 4H5" />
+        </svg>}
+        {pinos.map((x) => {
+          const topo = altura - (x.faixa + 1) * (PINO + 8) + 6;
+          return (
+            <span key={x.m.usuario_id} title={x.nome} className="absolute flex -translate-x-1/2 flex-col items-center" style={{ left: pos(x.pct), top: topo, zIndex: x.souEu ? 3 : 2 }}>
+              <span className={`block rounded-full ${x.souEu ? "ring-2 ring-bordo ring-offset-2 ring-offset-creme-quente" : x.terminou ? "ring-2 ring-oliva" : "ring-2 ring-creme-quente"} ${!x.pct ? "opacity-60 grayscale" : ""}`}>
+                <Avatar pessoa={x.m.pessoa} tamanho={PINO} />
+              </span>
+              <span aria-hidden className="w-[2px] bg-linha" style={{ height: altura - topo - PINO + 2 }} />
+            </span>
+          );
+        })}
+        <span aria-hidden className="absolute bottom-0 left-0 text-[11px] text-cinza">pág. 1</span>
+        <span aria-hidden className="absolute right-0 bottom-0 text-[11px] text-cinza">{l.prazo ? `fim · ${dia(l.prazo)}` : total ? `pág. ${total}` : "fim"}</span>
+      </div>
+      {/* quem é quem, em ordem de quem vai na frente */}
+      <ul className="mt-3 flex flex-wrap gap-1.5">
+        {[...pinos].reverse().map((x) => (
+          <li key={x.m.usuario_id} className={`rounded-pill px-2.5 py-1 text-[12px] ${x.souEu ? "bg-rosa-claro/70 font-semibold text-bordo" : "bg-creme text-tinta"}`}>
+            {x.nome} · <span className={x.souEu ? "" : "text-cinza"}>{x.terminou ? "terminou ✓" : x.pagina ? `pág. ${x.pagina}` : x.pct ? `${Math.round(x.pct)}%` : "não começou"}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 /** a conversa é o que liga quem lê sem se encontrar: uma prévia leva até ela */
 function PreviaDaConversa() {
   const { clube, membros, eu, progresso } = useClube();
@@ -733,7 +816,7 @@ export function FaseLendo() {
           <p className="mt-1 text-[13px] text-cinza">{lendo.livro.autor}</p>
         </div>
       </div>
-      <MembrosDaLeitura l={lendo} />
+      <TrilhaDaLeitura l={lendo} />
       <div className="mt-4">
         <MeuProgresso l={lendo} />
       </div>
