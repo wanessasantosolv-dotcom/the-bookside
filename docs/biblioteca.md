@@ -1,6 +1,6 @@
 # O livreiro
 
-Acesso: /descobrir/biblioteca, ou direto por uma resposta do convite em Descobrir (`?p=pergunta&o=opção`).
+Acesso: /descobrir/biblioteca, pelo convite em Descobrir.
 
 - **Perguntas e escolha** (`src/lib/livreiro.ts`): quatro toques sobre o livro que a pessoa quer; a segunda e a terceira dependem da primeira. Tudo local, sem esperar rede.
 - **Acervo** (`src/lib/livreiro-acervo.ts`): obras com capa em `capas-curadorias.json`, marcas e uma pista sem spoiler. Para incluir um livro, cadastrar a capa e acrescentar uma linha.
