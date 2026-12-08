@@ -89,7 +89,7 @@ function ConteudoUnificado({
       ? {
           l: n.livroDoAno,
           rot: "mais amado",
-          info: "★".repeat(Math.round(n.livroDoAno.nota ?? 0)),
+          info: "★".repeat(Math.floor(n.livroDoAno.nota ?? 0)) + ((n.livroDoAno.nota ?? 0) % 1 ? "½" : ""),
         }
       : null,
     n.maisLongo

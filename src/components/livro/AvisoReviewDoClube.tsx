@@ -32,7 +32,7 @@ export function AvisoReviewDoClube() {
     // muitos de uma vez é importação ou outro aparelho chegando
     if (!novos.length || novos.length > 2) return;
     const aqui = window.location.pathname;
-    if (aqui.startsWith("/clubes") || aqui.endsWith("/avaliar") || aqui.endsWith("/marginalia")) return;
+    if (aqui.startsWith("/clubes") || aqui.endsWith("/avaliar")) return;
     void minhasReviewsDoClube().then((reviews) => {
       for (const l of novos) {
         const r = semFichaNaEstante(l) ? reviewDoLivro(reviews, l) : undefined;

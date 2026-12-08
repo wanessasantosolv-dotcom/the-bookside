@@ -21,7 +21,6 @@ function Editar() {
   const [foto, setFoto] = useState<string | null>(clube.foto ?? null);
   const [jeito, setJeito] = useState<Jeito>(jeitoAtual);
   const [limite, setLimite] = useState<number | null>(clube.limite_sugestoes);
-  const [ficha, setFicha] = useState<"rapida" | "completa">(clube.ficha === "completa" ? "completa" : "rapida");
   const [encontros, setEncontros] = useState<ModoEncontro>(modoEncontroDe(clube));
   const [perguntas, setPerguntas] = useState<string[]>(() => [...(clube.perguntas ?? []), "", "", ""].slice(0, 3));
   const [estado, setEstado] = useState<"parado" | "salvando" | "salvo" | "erro">("parado");
@@ -41,7 +40,6 @@ function Editar() {
         ...(tiraEmblema ? { identidade: { ...(clube.identidade as object), emblema: { ...ident.emblema, noAvatar: false } } } : {}),
         escolha: escolhaDoJeito(jeito),
         limite_sugestoes: limite,
-        ficha,
         metas: { ...((clube.metas as Record<string, unknown> | null) ?? {}), encontros },
         perguntas: perguntas.map((p) => p.trim()).filter(Boolean),
       });
@@ -96,29 +94,6 @@ function Editar() {
               aria-checked={encontros === id}
               onClick={() => setEncontros(id)}
               className={`block w-full rounded-2xl border p-3 text-left ${encontros === id ? "border-bordo bg-rosa-fundo/50" : "border-linha bg-creme-quente"}`}
-            >
-              <span className="block text-[14px] font-semibold text-tinta">{nome}</span>
-              <span className="mt-0.5 block text-[12px] leading-snug text-cinza">{texto}</span>
-            </button>
-          ))}
-        </div>
-      </div>
-      <div>
-        <span className={rotulo}>Ficha no fim de cada leitura</span>
-        <div role="radiogroup" aria-label="Ficha no fim de cada leitura" className="mt-1 grid grid-cols-2 gap-2">
-          {(
-            [
-              ["rapida", "Rápida", "Nota e uma frase"],
-              ["completa", "Completa", "Critérios, personagem, trecho e resenha"],
-            ] as const
-          ).map(([id, nome, texto]) => (
-            <button
-              key={id}
-              type="button"
-              role="radio"
-              aria-checked={ficha === id}
-              onClick={() => setFicha(id)}
-              className={`rounded-2xl border p-3 text-left ${ficha === id ? "border-bordo bg-rosa-fundo/50" : "border-linha bg-creme-quente"}`}
             >
               <span className="block text-[14px] font-semibold text-tinta">{nome}</span>
               <span className="mt-0.5 block text-[12px] leading-snug text-cinza">{texto}</span>

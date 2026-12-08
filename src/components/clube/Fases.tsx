@@ -6,7 +6,7 @@ import { CapaAuto } from "@/components/CapaAuto";
 import { BuscarLivro } from "@/components/clube/BuscarLivro";
 import { Roleta } from "@/components/clube/Roleta";
 import { metasCom, useClube, nomeCurto } from "@/components/clube/Contexto";
-import { Avatares, EstrelasInput } from "@/components/clube/Pecas";
+import { Avatares } from "@/components/clube/Pecas";
 import { Avatar } from "@/components/social/Pessoas";
 import {
   comecarLeitura,
@@ -23,17 +23,15 @@ import {
   mudarPrazo,
   presencasDe,
   responderPresenca,
-  salvarFicha,
   sugerir,
   votar,
   type Encontro,
   type Ficha,
   type RespostaPresenca,
-  type RespostaDaFicha,
   type LivroDoClube,
 } from "@/lib/clubes";
-import { FichaLeitura, fichaEmBranco, notaDaFicha, type ValoresFicha } from "@/components/FichaLeitura";
-import { usePerfil, type LivroSalvo } from "@/lib/perfil-store";
+import { FichaDoClube } from "@/components/clube/FichaDoClube";
+import { usePerfil } from "@/lib/perfil-store";
 import { marcaDe } from "@/lib/conversa";
 import { atividadesDoClube, publicarAtividade, useConsulta } from "@/lib/social";
 
@@ -436,7 +434,7 @@ export function FaseEscolher() {
 // ───────── progresso (lendo e encontro) ─────────
 
 function MeuProgresso({ l }: { l: LivroDoClube }) {
-  const { clube, progresso, fichasDaVez, eu, recarregar } = useClube();
+  const { progresso, fichasDaVez, eu, recarregar } = useClube();
   const livros = usePerfil((s) => s.livros);
   const editarLivro = usePerfil((s) => s.editarLivro);
   const meu = progresso.find((p) => p.usuario_id === eu);
@@ -483,7 +481,7 @@ function MeuProgresso({ l }: { l: LivroDoClube }) {
       <div className="rounded-xl bg-creme px-4 py-3 text-[14px] text-tinta">
         <b className="font-semibold">Você terminou.</b> <span className="text-cinza">Agora é esperar a conversa.</span>
         <Link href={`/clubes/${l.clube_id}/livro/${l.id}`} className="mt-1 block text-[13px] font-semibold text-bordo">
-          {noClube ? "Ver minha ficha" : naEstante ? `Levar minha ${clube.ficha === "completa" ? "ficha" : "nota"} para o clube` : "Preencher minha ficha"}
+          {noClube ? "Ver minha ficha" : naEstante ? "Levar minha ficha para o clube" : "Preencher minha ficha"}
         </Link>
       </div>
     );
@@ -959,208 +957,6 @@ export function FaseEncontro() {
 }
 
 // ───────── 4 · fechar ─────────
-
-/** Nota de 0,5 a 5 e uma frase. Grava como a ficha do livro no clube. */
-/** o mesmo livro na estante pessoal: a ficha do clube começa com o que já está lá e grava lá também */
-function useNaEstante(l: LivroDoClube) {
-  const livros = usePerfil((st) => st.livros);
-  const editarLivro = usePerfil((st) => st.editarLivro);
-  const pessoal = livroPessoalDoClube(livros, l.livro);
-  const gravar = (dados: Partial<LivroSalvo>) => {
-    if (!pessoal) return;
-    const agora = new Date().toISOString();
-    editarLivro(
-      { id: pessoal.id, titulo: pessoal.titulo, autor: pessoal.autor, capa: pessoal.capa },
-      { ...dados, fichaEm: pessoal.fichaEm ?? agora, fichaEditadaEm: agora },
-    );
-  };
-  return { pessoal, gravar };
-}
-
-export function MinhaNota({ l, fichas, aoSalvar, aberta }: { l: LivroDoClube; fichas: Ficha[]; aoSalvar: () => void; aberta?: boolean }) {
-  const { eu, clube } = useClube();
-  const { pessoal, gravar } = useNaEstante(l);
-  const minha = fichas.find((f) => f.autor === eu);
-  const perguntas = clube.perguntas ?? [];
-  const { respostas, setRespostas, lista } = useRespostas(perguntas, minha);
-  const [nota, setNota] = useState(minha?.nota ?? pessoal?.nota ?? 0);
-  const [frase, setFrase] = useState(minha?.texto ?? "");
-  // ficha já salva sem texto, mas com resenha na estante: a pessoa escolheu não mostrar
-  const [mostrar, setMostrar] = useState(!(minha && !minha.texto && pessoal?.resenha));
-  const [ocupado, setOcupado] = useState(false);
-  const [erro, setErro] = useState(false);
-  const [editando, setEditando] = useState(!minha || !!aberta);
-
-  if (minha && !editando)
-    return (
-      <div className="rounded-xl bg-creme px-4 py-3">
-        <p className="text-[13px] text-tinta">
-          Sua nota: <b className="font-semibold text-bordo">{"★".repeat(Math.round(minha.nota ?? 0))}</b> {minha.nota?.toLocaleString("pt-BR")}
-        </p>
-        {minha.texto ? <p className="mt-1 text-[13px] text-cinza">“{minha.texto}”</p> : null}
-        <button type="button" onClick={() => setEditando(true)} className={link}>
-          Mudar
-        </button>
-      </div>
-    );
-  return (
-    <div className="rounded-xl bg-creme p-4">
-      <p className="text-[13px] font-semibold text-tinta">Sua nota</p>
-      <div className="mt-1">
-        <EstrelasInput valor={nota} onMudar={setNota} rotulo={`Nota para ${l.livro.titulo}`} />
-      </div>
-      <input
-        value={frase}
-        onChange={(e) => setFrase(e.target.value.slice(0, 240))}
-        placeholder="Uma frase sobre o livro (opcional)"
-        aria-label="Uma frase sobre o livro"
-        className="mt-3 block w-full rounded-xl border border-linha bg-creme-quente px-3 py-2.5 text-[15px] placeholder:text-cinza/70"
-      />
-      {frase.trim() ? <MostrarAoClube ligado={mostrar} onMudar={setMostrar} /> : null}
-      <PerguntasDoClube perguntas={perguntas} respostas={respostas} onMudar={setRespostas} />
-      <button
-        type="button"
-        disabled={ocupado || !nota}
-        onClick={async () => {
-          setOcupado(true);
-          setErro(false);
-          try {
-            await salvarFicha(l, { notas: minha?.notas ?? {}, nota, personagem: minha?.personagem ?? null, citacao: minha?.citacao ?? null, texto: mostrar ? frase.trim() || null : null, spoiler: minha?.spoiler ?? false, respostas: lista.length ? lista : null }, !!minha);
-            gravar({ nota, ...(frase.trim() && !pessoal?.resenha ? { resenha: frase.trim() } : {}) });
-            setEditando(false);
-            aoSalvar();
-          } catch {
-            setErro(true);
-          } finally {
-            setOcupado(false);
-          }
-        }}
-        className="mt-3 min-h-11 w-full rounded-pill bg-bordo px-5 text-[14px] font-semibold text-creme disabled:opacity-50"
-      >
-        {ocupado ? "Salvando…" : "Salvar nota"}
-      </button>
-      {erro ? <p role="alert" className="mt-2 text-[13px] text-erro">Não deu para salvar. Tente de novo.</p> : null}
-    </div>
-  );
-}
-
-/** as perguntas próprias do clube, dentro da ficha (rápida ou completa) */
-function useRespostas(perguntas: string[], minha?: Ficha) {
-  const [respostas, setRespostas] = useState<string[]>(() => perguntas.map((p) => minha?.respostas?.find((r) => r.pergunta === p)?.resposta ?? ""));
-  const lista: RespostaDaFicha[] = perguntas.map((p, i) => ({ pergunta: p, resposta: (respostas[i] ?? "").trim() })).filter((r) => r.resposta);
-  return { respostas, setRespostas, lista };
-}
-
-function PerguntasDoClube({ perguntas, respostas, onMudar }: { perguntas: string[]; respostas: string[]; onMudar: (r: string[]) => void }) {
-  if (!perguntas.length) return null;
-  return (
-    <div className="mt-4 space-y-3 border-t border-linha pt-4">
-      <p className="text-[12px] font-semibold text-cinza">Perguntas do clube</p>
-      {perguntas.map((p, i) => (
-        <label key={p} className="block">
-          <span className="font-revista text-[16px] leading-snug text-ameixa">{p}</span>
-          <textarea
-            rows={2}
-            value={respostas[i] ?? ""}
-            onChange={(e) => onMudar(perguntas.map((_, k) => (k === i ? e.target.value.slice(0, 600) : (respostas[k] ?? ""))))}
-            placeholder="Sua resposta (opcional)"
-            className="mt-1 block w-full resize-none rounded-xl border border-linha bg-creme-quente px-3 py-2.5 text-[15px] leading-relaxed placeholder:text-cinza/70"
-          />
-        </label>
-      ))}
-    </div>
-  );
-}
-
-/** a resenha pode ficar só no perfil: o clube vê a nota e o resto da ficha */
-function MostrarAoClube({ ligado, onMudar }: { ligado: boolean; onMudar: (v: boolean) => void }) {
-  return (
-    <label className="mt-3 flex cursor-pointer items-start gap-3 rounded-xl bg-creme px-3 py-2.5">
-      <input type="checkbox" checked={ligado} onChange={(e) => onMudar(e.target.checked)} className="mt-0.5 size-4 accent-bordo" />
-      <span className="text-[13px] leading-snug text-tinta">
-        Mostrar minha resenha para o clube
-        <span className="block text-[12px] text-cinza">{ligado ? "Quem é do clube lê o que você escreveu." : "Fica só no seu perfil. O clube vê a sua nota."}</span>
-      </span>
-    </label>
-  );
-}
-
-/** A ficha completa do clube (a mesma Ficha de Leitura do app). Grava no clube e na estante. */
-function FichaCompleta({ l, fichas, aoSalvar, aberta }: { l: LivroDoClube; fichas: Ficha[]; aoSalvar: () => void; aberta?: boolean }) {
-  const { eu, clube } = useClube();
-  const { pessoal, gravar } = useNaEstante(l);
-  const minha = fichas.find((f) => f.autor === eu);
-  const perguntas = clube.perguntas ?? [];
-  const { respostas, setRespostas, lista } = useRespostas(perguntas, minha);
-  const [valores, setValores] = useState<ValoresFicha>(() =>
-    minha
-      ? fichaEmBranco({ nota: minha.nota ?? 0, notas: minha.notas ?? {}, personagem: minha.personagem ?? "", citacao: minha.citacao ?? "", texto: minha.texto ?? "", spoiler: minha.spoiler })
-      : fichaEmBranco({ nota: pessoal?.nota ?? 0, notas: pessoal?.notas ?? {}, personagem: pessoal?.personagem ?? "", citacao: pessoal?.citacao ?? "", texto: pessoal?.resenha ?? "", spoiler: !!pessoal?.resenhaSpoiler }),
-  );
-  const [editando, setEditando] = useState(!minha || !!aberta);
-  const [mostrar, setMostrar] = useState(!(minha && !minha.texto && pessoal?.resenha));
-  const [ocupado, setOcupado] = useState(false);
-  const [erro, setErro] = useState(false);
-  if (minha && !editando)
-    return (
-      <div className="rounded-xl bg-creme px-4 py-3">
-        <p className="text-[13px] text-tinta">
-          Sua ficha está salva{minha.nota ? ` · ${minha.nota.toLocaleString("pt-BR")} ★` : ""}.
-        </p>
-        <button type="button" onClick={() => setEditando(true)} className={link}>
-          Editar ficha
-        </button>
-      </div>
-    );
-  async function salvar() {
-    const nota = notaDaFicha(valores);
-    setOcupado(true);
-    setErro(false);
-    try {
-      await salvarFicha(
-        l,
-        { notas: valores.notas, nota: nota || null, personagem: valores.personagem.trim() || null, citacao: valores.citacao.trim() || null, texto: mostrar ? valores.texto.trim() || null : null, spoiler: valores.spoiler, respostas: lista.length ? lista : null },
-        !!minha,
-      );
-      gravar({
-        ...(nota ? { nota } : {}),
-        ...(Object.keys(valores.notas).length ? { notas: { personagens: 0, plot: 0, escrita: 0, final: 0, ...pessoal?.notas, ...valores.notas } } : {}),
-        ...(valores.personagem.trim() ? { personagem: valores.personagem.trim() } : {}),
-        ...(valores.citacao.trim() ? { citacao: valores.citacao.trim() } : {}),
-        ...(valores.texto.trim() ? { resenha: valores.texto.trim(), resenhaSpoiler: valores.spoiler } : {}),
-      });
-      setEditando(false);
-      aoSalvar();
-    } catch {
-      setErro(true);
-    } finally {
-      setOcupado(false);
-    }
-  }
-  return (
-    <div>
-      <FichaLeitura livro={l.livro} valores={valores} onMudar={setValores} comSpoiler />
-      {valores.texto.trim() ? <MostrarAoClube ligado={mostrar} onMudar={setMostrar} /> : null}
-      <PerguntasDoClube perguntas={perguntas} respostas={respostas} onMudar={setRespostas} />
-      <button type="button" disabled={ocupado || !notaDaFicha(valores)} onClick={salvar} className="mt-3 min-h-11 w-full rounded-pill bg-bordo px-5 text-[14px] font-semibold text-creme disabled:opacity-50">
-        {ocupado ? "Salvando…" : "Salvar ficha"}
-      </button>
-      {pessoal ? <p className="mt-2 text-[12px] text-cinza">Fica salva no clube e na sua estante.</p> : null}
-      {erro ? <p role="alert" className="mt-2 text-[13px] text-erro">Não deu para salvar. Tente de novo.</p> : null}
-    </div>
-  );
-}
-
-/** a ficha tem mais do que a rápida sabe editar (critérios, personagem, trecho, spoiler ou texto longo) */
-const passaDaRapida = (f?: Ficha) =>
-  !!f && (Object.values(f.notas ?? {}).some(Boolean) || !!f.personagem || !!f.citacao || f.spoiler || (f.texto?.length ?? 0) > 240);
-
-/** A ficha que o clube escolheu: rápida (nota e frase) ou completa. Quem já tem uma ficha rica sempre edita tudo. */
-export function FichaDoClube(props: { l: LivroDoClube; fichas: Ficha[]; aoSalvar: () => void; aberta?: boolean }) {
-  const { clube, eu } = useClube();
-  return clube.ficha === "completa" || passaDaRapida(props.fichas.find((f) => f.autor === eu)) ? <FichaCompleta {...props} /> : <MinhaNota {...props} />;
-}
-
 
 export function FaseFechar() {
   const { lendo, fichasDaVez, organizo, recarregar, encontro, progresso, membros, eu } = useClube();

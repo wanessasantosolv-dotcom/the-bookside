@@ -52,7 +52,6 @@ async function notaNoClube(l: LivroDoClube, eu: string, nota: number) {
 export function AvisoFichaDoClube() {
   const eu = useMeuId();
   const livros = usePerfil((s) => s.livros);
-  const fichaPadrao = usePerfil((s) => s.fichaPadrao);
   const rota = usePathname();
   const router = useRouter();
   const antes = useRef<Map<string, string | undefined> | null>(null);
@@ -138,7 +137,7 @@ export function AvisoFichaDoClube() {
           type="button"
           onClick={() => {
             definirSoNota({ l: clube.lendo!, livroId, ate: Date.now() + 2 * 3600000 });
-            router.push(`/livro/${livroId}/${fichaPadrao === "completa" ? "marginalia" : "avaliar"}`);
+            router.push(`/livro/${livroId}/avaliar`);
           }}
           className="min-h-11 flex-1 rounded-pill border border-bordo/40 px-4 text-[14px] font-semibold text-bordo"
         >

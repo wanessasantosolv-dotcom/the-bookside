@@ -5,23 +5,20 @@ import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { CapaAuto } from "@/components/CapaAuto";
 import { nomeCurto, useClube } from "@/components/clube/Contexto";
-import { FichaDoClube } from "@/components/clube/Fases";
+import { FichaDoClube } from "@/components/clube/FichaDoClube";
+import { CorpoDaFicha, NotaDaFicha } from "@/components/ficha/CorpoDaFicha";
+import { ComSpoiler } from "@/components/marginalia/ComSpoiler";
 import { Avatar } from "@/components/social/Pessoas";
-import { apagarLivroDoClube, fichasComAntigas, fichasDe, pessoaDaFicha, type Criterio, type Ficha } from "@/lib/clubes";
+import { apagarLivroDoClube, fichasComAntigas, fichasDe, pessoaDaFicha, type Ficha } from "@/lib/clubes";
 import { useConsulta } from "@/lib/social";
 
-const nomeCriterio: Record<Criterio, string> = { personagens: "Personagens", plot: "Enredo", escrita: "Escrita", final: "Final" };
-const estrelas = (n: number) => "★".repeat(Math.round(n)) + "☆".repeat(Math.max(0, 5 - Math.round(n)));
 const num = (n: number) => n.toLocaleString("pt-BR", { maximumFractionDigits: 1 });
 
 function CartaoFicha({ f, onEditar }: { f: Ficha; onEditar?: () => void }) {
   const { membros, eu } = useClube();
-  const [ver, setVer] = useState(false);
   const pessoa = pessoaDaFicha(f.autor, membros);
   const antiga = f.autor.startsWith("antiga:");
   const nome = f.autor === eu ? "Você" : nomeCurto(pessoa?.nome) || pessoa?.usuario || "Alguém";
-  const criterios = (Object.entries(f.notas ?? {}) as [Criterio, number][]).filter(([k, v]) => nomeCriterio[k] && v);
-  const temResenha = !!f.texto?.trim();
   return (
     <li className="rounded-2xl border border-linha bg-creme-quente p-4">
       <div className="flex items-center gap-3">
@@ -32,9 +29,7 @@ function CartaoFicha({ f, onEditar }: { f: Ficha; onEditar?: () => void }) {
             {antiga ? <span className="ml-2 text-[11px] font-normal text-cinza">da revista do clube</span> : null}
           </p>
           {f.nota ? (
-            <p className="text-[13px] text-bordo" aria-label={`Nota ${num(f.nota)} de 5`}>
-              <span aria-hidden>{estrelas(f.nota)}</span> <span className="text-cinza">{num(f.nota)}</span>
-            </p>
+            <p className="mt-0.5"><NotaDaFicha nota={Number(f.nota)} tamanho={15} /></p>
           ) : null}
         </div>
         {onEditar ? (
@@ -43,41 +38,20 @@ function CartaoFicha({ f, onEditar }: { f: Ficha; onEditar?: () => void }) {
           </button>
         ) : null}
       </div>
-      {criterios.length ? (
-        <dl className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[12px] text-cinza">
-          {criterios.map(([k, v]) => (
-            <div key={k} className="flex gap-1">
-              <dt>{nomeCriterio[k]}</dt>
-              <dd className="font-semibold text-tinta">{num(v)}</dd>
-            </div>
-          ))}
-        </dl>
-      ) : null}
-      {f.personagem ? (
-        <p className="mt-3 text-[13px] text-cinza">
-          Personagem favorito: <span className="font-semibold text-tinta">{f.personagem}</span>
-        </p>
-      ) : null}
-      {f.citacao ? <blockquote className="mt-3 border-l-2 border-bordo/40 pl-3 font-revista text-[16px] leading-snug text-ameixa italic">“{f.citacao}”</blockquote> : null}
-      {f.respostas?.length && !(f.spoiler && temResenha && !ver && f.autor !== eu) ? (
-        <dl className="mt-3 space-y-2">
-          {f.respostas.map((r) => (
-            <div key={r.pergunta}>
-              <dt className="font-revista text-[15px] leading-snug text-ameixa">{r.pergunta}</dt>
-              <dd className="mt-0.5 whitespace-pre-line text-[14px] leading-relaxed text-tinta">{r.resposta}</dd>
-            </div>
-          ))}
-        </dl>
-      ) : null}
-      {temResenha ? (
-        f.spoiler && !ver && f.autor !== eu ? (
-          <button type="button" onClick={() => setVer(true)} className="mt-3 block w-full rounded-xl bg-creme px-3 py-2.5 text-left text-[13px] text-cinza">
-            Esta resenha tem spoilers. <span className="font-semibold text-bordo">Ler mesmo assim</span>
-          </button>
-        ) : (
-          <p className="mt-3 whitespace-pre-line text-[14px] leading-relaxed text-tinta">{f.texto}</p>
-        )
-      ) : null}
+      <CorpoDaFicha texto={f.texto} spoiler={f.spoiler && f.autor !== eu} citacao={f.citacao} notas={f.notas} personagem={f.personagem}>
+        {f.respostas?.length ? (
+          <ComSpoiler spoiler={f.spoiler && f.autor !== eu}>
+            <dl className="space-y-2">
+              {f.respostas.map((r) => (
+                <div key={r.pergunta}>
+                  <dt className="text-[13px] font-semibold text-ameixa">{r.pergunta}</dt>
+                  <dd className="mt-0.5 text-[14px] leading-relaxed whitespace-pre-line text-tinta">{r.resposta}</dd>
+                </div>
+              ))}
+            </dl>
+          </ComSpoiler>
+        ) : null}
+      </CorpoDaFicha>
     </li>
   );
 }

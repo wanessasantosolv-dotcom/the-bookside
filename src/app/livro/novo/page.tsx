@@ -1,5 +1,6 @@
 "use client";
 
+import { EstrelasEscolha } from "@/components/marginalia/Estrelas";
 import { diaLocal } from "@/lib/datas";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState, type FormEvent } from "react";
@@ -14,7 +15,7 @@ import {
 import {
   botaoPrincipal,
   campo,
-  EstrelasInput,
+  
   Rodape,
   rotuloCampo,
   TopoForm,
@@ -168,7 +169,7 @@ function Cadastro() {
             )}
             <div>
               <p className={rotuloCampo}>sua nota</p>
-              <EstrelasInput valor={nota} onMudar={setNota} rotulo="sua nota" />
+              <EstrelasEscolha limpavel valor={nota} onMudar={setNota} rotulo="sua nota" />
             </div>
           </div>
         ) : null}

@@ -1,6 +1,6 @@
 "use client";
 import { soAno } from "@/lib/estantes";
-import { ComSpoiler } from "@/components/marginalia/ComSpoiler";
+import { CorpoDaFicha, NotaDaFicha } from "@/components/ficha/CorpoDaFicha";
 
 import { Voltar } from "@/components/Voltar";
 import Link from "next/link";
@@ -38,14 +38,12 @@ import { chaveTitulo, livroLembrado } from "@/lib/catalogo";
 import { useSinopseEmPortugues } from "@/lib/sinopse";
 import { corDoLivro } from "@/lib/cores";
 import {
-  estrelas,
   fichaApagada,
   infoDoLivro,
   todasAsEstantes,
 } from "@/lib/estantes";
 import { bandeira, paisesDasAutoras, type Pais } from "@/lib/nacionalidade";
 import { criticaNaWikipedia, type Critica } from "@/lib/opinioes";
-import { reacaoDe } from "@/lib/reacoes";
 import { autoriaConhecida, linkDaAutoria } from "@/lib/autores";
 import {
   usePerfil,
@@ -53,128 +51,40 @@ import {
   type StatusLivro,
 } from "@/lib/perfil-store";
 
-/**
- * A ficha de leitura já preenchida, na página do livro: nota e veredito no
- * topo, os quatro critérios em blocos, personagem, trecho e resenha em
- * texto de leitura (sem itálico miúdo). Editar e excluir ficam no rodapé.
- */
-function FichaNoLivro({
-  livro,
-  onExcluir,
-}: {
-  livro: LivroSalvo;
-  onExcluir: () => void;
-}) {
-  const fichaPadrao = usePerfil((s) => s.fichaPadrao);
-  const reacao = reacaoDe(livro.reacao);
-  const criterios = (["personagens", "plot", "escrita", "final"] as const).filter(
-    (c) => livro.notas?.[c],
-  );
-  const texto = livro.resenha ?? livro.anotacao;
-  const quando = soAno(livro) ?? (livro.lidoEm
-    ? new Date(livro.lidoEm).toLocaleDateString("pt-BR", {
-        day: "numeric",
-        month: "short",
-        year: "numeric",
-      })
-    : null);
+/** A ficha de leitura já preenchida, na página do livro. */
+function FichaNoLivro({ livro, onExcluir }: { livro: LivroSalvo; onExcluir: () => void }) {
+  const quando = soAno(livro) ?? (livro.lidoEm ? new Date(livro.lidoEm).toLocaleDateString("pt-BR", livro.lidoSoMes ? { month: "long", year: "numeric" } : { day: "numeric", month: "short", year: "numeric" }) : null);
   return (
-    <section className="mx-6 mt-6 overflow-hidden rounded-[14px] border border-linha bg-creme-quente lg:mx-0 lg:mt-8 lg:rounded-[6px] lg:border-fio">
-      <header className="flex items-start justify-between gap-3 border-b border-linha px-4 pt-4 pb-3.5 lg:border-fio lg:px-5">
+    <section aria-label="Sua ficha" className="mt-6 rounded-2xl border border-linha bg-creme-quente p-4">
+      <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-[10px] font-semibold tracking-[.16em] text-cinza uppercase">
-            sua ficha
+          <p className="text-[14px] font-semibold text-tinta">
+            Sua ficha {livro.amei ? <span role="img" aria-label="favorito" className="text-bordo">♥</span> : null}
           </p>
-          {livro.nota ? (
-            <p className="mt-1 flex items-baseline gap-2">
-              <b className="font-display text-[30px] leading-none font-semibold text-bordo lg:font-revista lg:font-normal">
-                {livro.nota.toLocaleString("pt-BR")}
-              </b>
-              <span className="text-[15px] tracking-[1px] text-bordo">
-                {estrelas(livro.nota)}
-              </span>
-            </p>
-          ) : (
-            <p className="mt-1 text-[13px] text-cinza">sem nota</p>
-          )}
+          {livro.nota ? <NotaDaFicha nota={livro.nota} /> : <p className="text-[13px] text-cinza">sem nota</p>}
           {quando ? (
-            <p className="mt-1.5 text-[11px] text-cinza">
-              {livro.status === "abandonado" ? "parou em" : "terminou em"}{" "}
-              {quando}
+            <p className="text-[12px] text-cinza">
+              {livro.status === "abandonado" ? "parou em" : "terminou em"} {quando}
             </p>
           ) : null}
         </div>
-        {reacao ? (
-          <span
-            className="flex h-8 flex-none items-center gap-1.5 rounded-pill px-3 text-[12px] font-semibold text-white"
-            style={{ background: reacao.cor }}
-          >
-            <span aria-hidden>{reacao.emoji}</span>
-            {reacao.nome}
-          </span>
-        ) : null}
-      </header>
-
-      {criterios.length ? (
-        <dl className="grid grid-cols-2 gap-px bg-linha lg:grid-cols-4 lg:bg-fio">
-          {criterios.map((c) => (
-            <div key={c} className="bg-creme-quente px-4 py-3">
-              <dt className="text-[10px] font-semibold tracking-[.14em] text-cinza uppercase">
-                {c}
-              </dt>
-              <dd className="mt-1 text-[13px] tracking-[1px] text-bordo">
-                {estrelas(livro.notas![c])}
-              </dd>
-            </div>
-          ))}
-        </dl>
-      ) : null}
-
-      <div className="space-y-4 px-4 py-4 lg:px-5">
-        {livro.personagem ? (
-          <p className="text-[13px]">
-            <span className="text-[10px] font-semibold tracking-[.14em] text-cinza uppercase">
-              personagem favorita
-            </span>
-            <span className="mt-0.5 block font-semibold text-ameixa">
-              {livro.personagem} <span className="text-bordo">♡</span>
-            </span>
-          </p>
-        ) : null}
-        {livro.citacao ? (
-          <blockquote className="rounded-[10px] bg-rosa-fundo/60 px-4 py-3 font-accent text-[16px] leading-[1.45] text-ameixa italic lg:font-revista">
-            “{livro.citacao}”
-          </blockquote>
-        ) : null}
-        {texto ? (
-          <div>
-            <p className="text-[10px] font-semibold tracking-[.14em] text-cinza uppercase">
-              {livro.resenha ? "o que eu achei" : "anotação"}
-            </p>
-            <ComSpoiler spoiler={!!livro.resenha && livro.resenhaSpoiler}>
-              <p className="mt-1 text-[14px] leading-[1.6] break-words whitespace-pre-line text-ameixa">
-                {texto}
-              </p>
-            </ComSpoiler>
-          </div>
-        ) : null}
-      </div>
-
-      <footer className="flex items-center justify-between gap-3 border-t border-linha px-4 py-2 lg:border-fio lg:px-5">
-        <Link
-          href={`/livro/${livro.id}/${fichaPadrao === "completa" ? "marginalia" : "avaliar"}`}
-          className="flex min-h-10 items-center text-[12px] font-semibold text-bordo hover:underline"
-        >
-          Editar avaliação
+        <Link href={`/livro/${livro.id}/avaliar`} className="flex min-h-10 items-center text-[13px] font-semibold text-bordo">
+          Editar
         </Link>
-        <button
-          type="button"
-          onClick={onExcluir}
-          className="flex min-h-10 items-center text-[12px] font-semibold text-cinza hover:text-bordo"
-        >
-          excluir ficha
-        </button>
-      </footer>
+      </div>
+      <CorpoDaFicha
+        sensacoes={livro.sensacoes}
+        texto={livro.resenha ?? livro.anotacao}
+        spoiler={!!livro.resenha && livro.resenhaSpoiler}
+        citacao={livro.citacao}
+        notas={livro.notas}
+        personagem={livro.personagem}
+        recomendaria={livro.recomendaria}
+        releria={livro.releria}
+      />
+      <button type="button" onClick={onExcluir} className="mt-2 min-h-10 text-[12px] text-cinza">
+        Excluir ficha
+      </button>
     </section>
   );
 }
@@ -303,7 +213,6 @@ export default function LivroPage() {
   const { id } = useParams<{ id: string }>();
   const hidratado = useHidratado();
   const livros = usePerfil((s) => s.livros);
-  const fichaPadrao = usePerfil((s) => s.fichaPadrao);
   const proprias = usePerfil((s) => s.estantesProprias);
   const editarLivro = usePerfil((s) => s.editarLivro);
   const removerLivro = usePerfil((s) => s.removerLivro);
@@ -600,8 +509,7 @@ export default function LivroPage() {
             <div className="lg:pl-10">
               {salvo ? (
                 <div className="mb-4 flex flex-wrap gap-3">
-                  {status === "lido" && !temFicha ? <Link href={`/livro/${livro.id}/${fichaPadrao === "completa" ? "marginalia" : "avaliar"}`} className="inline-flex min-h-11 items-center rounded-full bg-bordo px-4 text-sm font-semibold text-creme">Avaliar leitura</Link> : null}
-                  <Link href={`/livro/${livro.id}/marginalia`} className="inline-flex min-h-11 items-center rounded-full border border-linha px-4 text-sm font-semibold text-bordo">Abrir Marginalia</Link>
+                  {status === "lido" && !temFicha ? <Link href={`/livro/${livro.id}/avaliar`} className="inline-flex min-h-11 items-center rounded-full bg-bordo px-4 text-sm font-semibold text-creme">Avaliar leitura</Link> : null}
                 </div>
               ) : null}
               <Margens

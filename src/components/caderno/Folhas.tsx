@@ -309,7 +309,7 @@ function Conteudo({ f, ctx }: { f: Folha; ctx: ContextoFolha }) {
               })}
             </div>
           ) : (
-            <Vazio texto="As resenhas escritas na Marginalia aparecem aqui, junto com a avaliação de cada livro." />
+            <Vazio texto="As suas resenhas aparecem aqui, junto com a avaliação de cada livro." />
           )}
         </div>
       );

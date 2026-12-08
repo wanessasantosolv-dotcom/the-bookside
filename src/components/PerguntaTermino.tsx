@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { CapaLivro } from "@/components/CapaLivro";
-import { EstrelasInput } from "@/components/clube/Pecas";
+import { EstrelasEscolha } from "@/components/marginalia/Estrelas";
 import { corDoLivro } from "@/lib/cores";
 import { dataDoDia, diaDaData, diaLocal, ontem } from "@/lib/datas";
 import { formatos } from "@/lib/formatos";
@@ -40,7 +40,7 @@ type Precisao = "hoje" | "ontem" | "dia" | "mes" | "ano" | "nenhuma";
 const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
 
 /**
- * "mais uma história." — a ficha rápida de leitura concluída, a mesma em todo
+ * "leitura concluída" — a ficha rápida de leitura concluída, a mesma em todo
  * o app. Data com a precisão que a pessoa lembra, nota e formato opcionais,
  * detalhes (início, releitura) recolhidos. Uma ação principal só.
  */
@@ -154,8 +154,8 @@ export function PerguntaTermino({
               <path d="M6 6l12 12M18 6 6 18" />
             </svg>
           </button>
-          <h2 id="pergunta-termino" className="font-revista text-[26px] leading-none text-bordo italic">
-            mais uma história.
+          <h2 id="pergunta-termino" className="text-[24px] leading-none font-medium text-ameixa">
+            leitura concluída
           </h2>
 
           <div className="mt-4 flex items-center gap-3.5">
@@ -163,8 +163,18 @@ export function PerguntaTermino({
             <div className="min-w-0">
               <p className="line-clamp-2 font-revista text-[18px] leading-tight text-ameixa">{titulo}</p>
               {autor ? <p className="truncate text-[13px] text-cinza">{autor}</p> : null}
-              <p className="mt-1 text-[12px] font-semibold text-[#667255]">✓ leitura concluída</p>
             </div>
+          </div>
+
+          <div className="mt-5 flex flex-col items-center">
+            <EstrelasEscolha valor={nota} onMudar={setNota} rotulo="Sua nota" tamanho={40} />
+            {nota ? (
+              <button type="button" onClick={() => setNota(0)} className="min-h-9 text-[13px] text-cinza">
+                {nota.toLocaleString("pt-BR")} de 5 · <span className="underline">limpar</span>
+              </button>
+            ) : (
+              <p className="flex min-h-9 items-center text-[13px] text-cinza">Toque para dar a nota, se quiser</p>
+            )}
           </div>
 
           <fieldset className="mt-5">
@@ -204,21 +214,14 @@ export function PerguntaTermino({
             </p>
           </fieldset>
 
-          <div className="mt-5">
-            <div className="mb-1 flex items-baseline justify-between">
-              <p className={rotulo.replace("mb-2 ", "")}>O que achou da leitura?</p>
-              {nota ? (
-                <button type="button" onClick={() => setNota(0)} className="text-[12px] text-cinza underline-offset-2 hover:text-bordo hover:underline">
-                  tirar nota
-                </button>
-              ) : (
-                <span className="text-[12px] text-cinza">opcional</span>
-              )}
-            </div>
-            <EstrelasInput valor={nota} onMudar={setNota} rotulo="sua nota" />
-          </div>
-
-          <fieldset className="mt-5">
+          <div className="mt-4 border-t border-[#DCCDC8]">
+            <button type="button" aria-expanded={detalhes} onClick={() => setDetalhes((v) => !v)} className="flex min-h-11 w-full items-center justify-between text-[13px] font-semibold text-bordo">
+              Formato e mais detalhes
+              <span aria-hidden className={`transition-transform ${detalhes ? "rotate-180" : ""}`}>▾</span>
+            </button>
+            {detalhes ? (
+              <div className="space-y-3 pb-2">
+          <fieldset className="mt-1">
             <legend className={rotulo}>
               Formato <span className="font-normal text-cinza">· opcional</span>
             </legend>
@@ -239,13 +242,6 @@ export function PerguntaTermino({
             </div>
           </fieldset>
 
-          <div className="mt-4 border-t border-[#DCCDC8]">
-            <button type="button" aria-expanded={detalhes} onClick={() => setDetalhes((v) => !v)} className="flex min-h-11 w-full items-center justify-between text-[13px] font-semibold text-bordo">
-              Adicionar detalhes da leitura
-              <span aria-hidden className={`transition-transform ${detalhes ? "rotate-180" : ""}`}>▾</span>
-            </button>
-            {detalhes ? (
-              <div className="space-y-3 pb-2">
                 <label className="block">
                   <span className="mb-1 block text-[12px] text-tinta-suave">Data de início</span>
                   <input type="date" value={inicio} max={fimDia && precisao !== "mes" && precisao !== "ano" ? fimDia : hoje} onChange={(e) => setInicio(e.target.value)} className={`${campo} block w-full appearance-none`} />

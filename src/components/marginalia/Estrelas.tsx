@@ -22,8 +22,8 @@ export function Estrela({ cheio, tamanho }: { cheio: 0 | 0.5 | 1; tamanho: numbe
       <path
         clipPath={`url(#${id})`}
         d="M12 2.8l2.75 5.9 6.45.75-4.78 4.4 1.28 6.37L12 17.05 6.3 20.22l1.28-6.37L2.8 9.45l6.45-.75z"
-        fill="var(--color-citacao-tinta)"
-        stroke="var(--color-citacao-tinta)"
+        fill="var(--color-bordo)"
+        stroke="var(--color-bordo)"
         strokeWidth="1.3"
         strokeLinejoin="round"
       />
@@ -51,11 +51,14 @@ export function EstrelasEscolha({
   onMudar,
   rotulo,
   tamanho = 30,
+  limpavel,
 }: {
   valor: number;
   onMudar: (n: number) => void;
   rotulo: string;
   tamanho?: number;
+  /** tocar de novo na mesma nota apaga (para notas pequenas, sem botão próprio) */
+  limpavel?: boolean;
 }) {
   return (
     <div
@@ -91,7 +94,7 @@ export function EstrelasEscolha({
               aria-checked={valor === v}
               aria-label={`${String(v).replace(".", ",")} ${v <= 1 ? "estrela" : "estrelas"}`}
               tabIndex={valor === v || (!valor && v === 0.5) ? 0 : -1}
-              onClick={() => onMudar(v)}
+              onClick={() => onMudar(limpavel && v === valor ? 0 : v)}
               className={`absolute inset-y-0 ${i ? "right-0" : "left-0"} w-1/2 rounded-[3px] focus-visible:outline-2 focus-visible:outline-offset-[-2px]`}
             />
           ))}

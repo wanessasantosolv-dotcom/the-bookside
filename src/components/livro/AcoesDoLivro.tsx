@@ -243,8 +243,8 @@ export function AcoesDoLivro({
       <button
         type="button"
         aria-pressed={amei}
-        aria-label={amei ? "tirar o amei" : "marcar que amei"}
-        title={amei ? "você amou este livro" : "amei"}
+        aria-label={amei ? "tirar dos favoritos" : "favoritar"}
+        title={amei ? "favorito" : "favoritar"}
         onClick={onAmei}
         key={amei ? "amei" : "nao"}
         className={`${redondo} ${amei ? "pulo-coracao !border-bordo bg-bordo !text-creme" : ""}`}

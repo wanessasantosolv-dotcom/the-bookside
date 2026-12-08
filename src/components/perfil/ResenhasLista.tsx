@@ -8,7 +8,6 @@ import { useHidratado } from "@/components/PerfilHidratacao";
 import { Icone, MenuDeAcoes, type AcaoDoMenu } from "@/components/estantes/Biblioteca";
 import { corDoLivro } from "@/lib/cores";
 import { traduzirGenero } from "@/lib/generos";
-import { reacaoDe } from "@/lib/reacoes";
 import { usePerfil, type LivroSalvo } from "@/lib/perfil-store";
 
 // ───────── regras ─────────
@@ -128,7 +127,6 @@ function Texto({ texto, linhas }: { texto: string; linhas: 3 | 5 }) {
 
 function Rodape({ l }: { l: LivroSalvo }) {
   const g = generoDe(l);
-  const r = reacaoDe(l.reacao);
   return (
     <p className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[12px] text-cinza [&>span[aria-hidden]]:select-none">
       {l.lidoEm ? <span>{l.lidoSoAno ? `lido em ${new Date(l.lidoEm).getFullYear()}` : `lido em ${dataLonga(l.lidoEm)}`}</span> : <span>sem data de leitura</span>}
@@ -138,16 +136,10 @@ function Rodape({ l }: { l: LivroSalvo }) {
           <span>{maiuscula(g)}</span>
         </>
       ) : null}
-      {r ? (
-        <>
-          <span aria-hidden>·</span>
-          <span>{r.nome}</span>
-        </>
-      ) : null}
       {l.amei ? (
         <>
           <span aria-hidden>·</span>
-          <span className="text-bordo">♥ amei</span>
+          <span className="text-bordo">♥ favorito</span>
         </>
       ) : null}
     </p>

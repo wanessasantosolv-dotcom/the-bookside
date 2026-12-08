@@ -80,7 +80,6 @@ export function Configuracoes({ secao }: { secao?: Secao }) {
           {g.nome === "Preferências" ? (
             <>
               <ModoDireto />
-              <FichaDireto />
             </>
           ) : null}
           {g.nome === "Conta" ? <div id="publicacoes" className="scroll-mt-20"><FeedDireto /></div> : null}
@@ -172,36 +171,6 @@ function ModoDireto() {
           ] as const
         ).map(([id, nome]) => (
           <button key={id} type="button" role="radio" aria-checked={aparencia === id} onClick={() => atualizar({ aparencia: id })} className={segmento(aparencia === id)}>
-            {nome}
-          </button>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-/* ───────── ficha padrão: direto na lista ───────── */
-function FichaDireto() {
-  const ficha = usePerfil((s) => s.fichaPadrao ?? "rapida");
-  const atualizar = usePerfil((s) => s.atualizar);
-  const segmento = (on: boolean) =>
-    `flex min-h-9 flex-1 items-center justify-center rounded-[5px] text-[13px] font-semibold ${on ? "bg-creme text-ameixa shadow-[0_1px_3px_rgba(0,0,0,.12)]" : "text-tinta-suave hover:text-ameixa"}`;
-  return (
-    <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-linha py-3">
-      <span>
-        <span id="c-ficha" className="block text-[14px] font-semibold text-ameixa">Minha ficha de leitura</span>
-        <span className="block text-[12px] text-cinza">
-          {ficha === "completa" ? "nota, critérios, personagem, trecho e resenha" : "nota, sensações e uma resenha curta"}
-        </span>
-      </span>
-      <div role="radiogroup" aria-labelledby="c-ficha" className="flex w-full max-w-[280px] gap-1 rounded-[7px] bg-papel p-1">
-        {(
-          [
-            ["rapida", "Rápida"],
-            ["completa", "Completa"],
-          ] as const
-        ).map(([id, nome]) => (
-          <button key={id} type="button" role="radio" aria-checked={ficha === id} onClick={() => atualizar({ fichaPadrao: id })} className={segmento(ficha === id)}>
             {nome}
           </button>
         ))}
