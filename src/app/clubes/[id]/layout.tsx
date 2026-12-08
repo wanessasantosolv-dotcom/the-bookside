@@ -1,19 +1,28 @@
 "use client";
 
-import { useParams } from "next/navigation";
+import { useParams, usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { AppShell } from "@/components/AppShell";
-import { ClubeProvedor } from "@/components/clube/ClubeContexto";
+import { ClubeProvedor } from "@/components/clube/Contexto";
+import { TopoDoClube } from "@/components/clube/Topo";
 import { ComConta } from "@/components/social/Estados";
 
 /** Todas as telas de um clube carregam o clube uma vez só, aqui. */
 export default function ClubeLayout({ children }: { children: ReactNode }) {
   const { id } = useParams<{ id: string }>();
+  const rota = usePathname();
+  // ajustes e boas-vindas têm topo próprio
+  const comTopo = !/\/(ajustes|bem-vinda)$/.test(rota);
   return (
     <AppShell aba="clubes">
-      <div className="flex flex-1 flex-col lg:bg-jornal">
+      <div className="mx-auto flex w-full max-w-[720px] flex-1 flex-col pb-10">
+        {/* o clube tem as próprias ações: sem o + flutuante por cima */}
+        <span data-rodape-acao hidden />
         <ComConta>
-          <ClubeProvedor id={id}>{children}</ClubeProvedor>
+          <ClubeProvedor id={id}>
+            {comTopo ? <TopoDoClube /> : null}
+            {children}
+          </ClubeProvedor>
         </ComConta>
       </div>
     </AppShell>

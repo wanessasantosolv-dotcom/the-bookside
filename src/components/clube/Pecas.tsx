@@ -1,6 +1,5 @@
 "use client";
 
-import { usePainelClube } from "@/components/clube/PaineisDoClube";
 import { Voltar } from "@/components/Voltar";
 import type { ReactNode } from "react";
 import { Avatar } from "@/components/social/Pessoas";
@@ -51,8 +50,6 @@ export function TopoForm({
   titulo: string;
   frase?: string;
 }) {
-  const painel=usePainelClube();
-  if(painel)return frase?<p className="mt-3 text-sm text-cinza">{frase}</p>:null;
   return (
     <>
       <header className="flex items-center justify-between px-6 pt-2 lg:px-0 lg:pt-0">
@@ -82,8 +79,6 @@ export function TopoForm({
 
 /** Botão principal preso embaixo (no celular) / normal no computador. */
 export function Rodape({ children }: { children: ReactNode }) {
-  const painel=usePainelClube();
-  if(painel)return <div className="mt-4 flex gap-2 border-t border-linha pt-3">{children}</div>;
   return (
     <div data-rodape-acao className="sticky bottom-[var(--altura-menu)] z-10 mt-auto flex gap-2.5 bg-gradient-to-t from-creme via-creme to-creme/0 px-6 pt-6 pb-4 lg:static lg:bg-none lg:px-0">
       {children}
