@@ -1,0 +1,4 @@
+# Foco — assets e validação
+A sessão tem preparação, leitura, pausa, conclusão, histórico e selos. Os quatro cenários independentes devem ser adicionados em public/foco/preparar.webp, lendo.webp, pausado.webp, concluido.webp. Até os arquivos chegarem, a UI usa a arte existente da biblioteca como fallback. Não inclua o texto dos mockups nas imagens.
+Som procedural, sem arquivos externos; não são gravações reais. Os selos são calculados a partir das sessões salvas por livro e do maior intervalo de dias consecutivos. A sessão corrente fica no localStorage conforme o comportamento anterior. O progresso é opcional e respeita a unidade já configurada.
+Validação manual: iniciar com duração livre e personalizada, pausar, recarregar, retomar, adicionar 5 minutos, finalizar com/sem progresso, descartar, verificar histórico e selos; mobile/desktop, áudio, navegação e contraste.

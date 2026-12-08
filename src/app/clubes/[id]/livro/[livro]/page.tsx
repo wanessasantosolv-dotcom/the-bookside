@@ -1,397 +1,173 @@
 "use client";
 
-import { CapaAuto } from "@/components/CapaAuto";
-import { TrocarCapa } from "@/components/TrocarCapa";
-import { Animacao } from "@/components/Animacao";
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
-import { useClube } from "@/components/clube/ClubeContexto";
-import { botaoContorno, Rodape, TopoForm } from "@/components/clube/Pecas";
-import { ErroOuFalta, Vazio } from "@/components/social/Estados";
+import { CapaAuto } from "@/components/CapaAuto";
+import { nomeCurto, useClube } from "@/components/clube/Contexto";
+import { MinhaNota } from "@/components/clube/Fases";
 import { Avatar } from "@/components/social/Pessoas";
-import {
-  criterios,
-  fichasComAntigas,
-  fichasDe,
-  pessoaDaFicha,
-  livroDoClube,
-  organiza,
-  trocarCapaNoClube,
-  media,
-  virgula,
-  type Ficha,
-} from "@/lib/clubes";
-import { estrelas } from "@/lib/estantes";
-import { nomeDe, useConsulta, useMeuId, type PessoaResumo } from "@/lib/social";
+import { apagarLivroDoClube, fichasComAntigas, fichasDe, pessoaDaFicha, type Criterio, type Ficha } from "@/lib/clubes";
+import { useConsulta } from "@/lib/social";
 
-const rotuloFicha =
-  "font-maquina text-[9px] font-semibold tracking-[.1em] text-bordo-suave uppercase";
-const campoFicha = "rounded-[3px] border border-linha px-3 py-2";
+const nomeCriterio: Record<Criterio, string> = { personagens: "Personagens", plot: "Enredo", escrita: "Escrita", final: "Final" };
+const estrelas = (n: number) => "★".repeat(Math.round(n)) + "☆".repeat(Math.max(0, 5 - Math.round(n)));
+const num = (n: number) => n.toLocaleString("pt-BR", { maximumFractionDigits: 1 });
 
-/** selo circular com o nome do clube em curva, tipo carimbo de biblioteca */
-function SeloFicha({ nota, nomeClube }: { nota: number; nomeClube: string }) {
-  const id = "selo-curva";
+function CartaoFicha({ f }: { f: Ficha }) {
+  const { membros, eu } = useClube();
+  const [ver, setVer] = useState(false);
+  const pessoa = pessoaDaFicha(f.autor, membros);
+  const antiga = f.autor.startsWith("antiga:");
+  const nome = f.autor === eu ? "Você" : nomeCurto(pessoa?.nome) || pessoa?.usuario || "Alguém";
+  const criterios = (Object.entries(f.notas ?? {}) as [Criterio, number][]).filter(([k, v]) => nomeCriterio[k] && v);
+  const temResenha = !!f.texto?.trim();
   return (
-    <svg
-      viewBox="0 0 100 100"
-      className="size-[66px] shrink-0 -rotate-[8deg]"
-      aria-hidden
-    >
-      <defs>
-        <path id={id} d="M50,50 m-37,0 a37,37 0 1,1 74,0 a37,37 0 1,1 -74,0" />
-      </defs>
-      <circle
-        cx="50"
-        cy="50"
-        r="37"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.3"
-        strokeDasharray="2.5 3.2"
-      />
-      <circle
-        cx="50"
-        cy="50"
-        r="31"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="0.6"
-        opacity={0.5}
-      />
-      <text
-        fontFamily="var(--font-maquina)"
-        fontSize="6.4"
-        letterSpacing="2"
-        fill="currentColor"
-      >
-        <textPath href={`#${id}`} startOffset="4">
-          ★ {nomeClube.toUpperCase()} ★
-        </textPath>
-      </text>
-      <text
-        x="50"
-        y="47"
-        textAnchor="middle"
-        fontFamily="var(--font-sans)"
-        fontWeight="700"
-        fontSize="21"
-        fill="currentColor"
-      >
-        {virgula(nota)}
-      </text>
-      <text
-        x="50"
-        y="61"
-        textAnchor="middle"
-        fontFamily="var(--font-maquina)"
-        fontSize="6.2"
-        letterSpacing="1.5"
-        fill="currentColor"
-      >
-        ESTRELAS
-      </text>
-    </svg>
-  );
-}
-
-function CartaoFicha({
-  f,
-  pessoa,
-  eu,
-  clubeId,
-  nomeClube,
-}: {
-  f: Ficha;
-  pessoa: PessoaResumo | null;
-  eu: string | null;
-  clubeId: string;
-  nomeClube: string;
-}) {
-  const [revelar, setRevelar] = useState(!f.spoiler || f.autor === eu);
-  return (
-    <li className="relative overflow-hidden rounded-[6px] border border-linha bg-creme-quente shadow-[0_14px_30px_-20px_rgba(43,20,32,.35)]">
-      {/* marquinhas de "furo", tipo bilhete de biblioteca */}
-      <span
-        aria-hidden
-        className="absolute top-[46px] -left-[9px] size-[18px] rounded-full bg-mesa"
-      />
-      <span
-        aria-hidden
-        className="absolute top-[46px] -right-[9px] size-[18px] rounded-full bg-mesa"
-      />
-
-      <div className="inverso relative flex items-center justify-between gap-3 bg-gradient-to-br from-bordo to-bordo-escuro px-4 pt-3 pb-3">
-        <span className="font-maquina absolute top-1.5 left-4 text-[8px] tracking-[.06em] text-creme/55">
-          ficha nº {f.id.slice(0, 4)}
-        </span>
-        <Link
-          href={
-            pessoa?.usuario
-              ? `/u/${pessoa.usuario}`
-              : "#"
-          }
-          className="mt-2.5 flex min-w-0 items-center gap-2"
-        >
-          <Avatar
-            pessoa={pessoa}
-            tamanho={24}
-            className="border border-creme/40"
-          />
-          <span className="truncate font-display text-lg italic text-creme lg:font-revista">
-            {f.autor === eu ? "você" : nomeDe(pessoa)}
-            {f.autor.startsWith("antiga:") ? (
-              <span className="ml-1.5 font-sans text-[9px] font-semibold tracking-[.1em] not-italic uppercase opacity-80">
-                · da revista
-              </span>
-            ) : null}
-          </span>
-        </Link>
-        <span className="text-creme">
-          <SeloFicha nota={Number(f.nota)} nomeClube={nomeClube} />
-        </span>
+    <li className="rounded-2xl border border-linha bg-creme-quente p-4">
+      <div className="flex items-center gap-3">
+        <Avatar pessoa={pessoa} tamanho={36} />
+        <div className="min-w-0 flex-1">
+          <p className="text-[14px] font-semibold text-tinta">
+            {nome}
+            {antiga ? <span className="ml-2 text-[11px] font-normal text-cinza">da revista do clube</span> : null}
+          </p>
+          {f.nota ? (
+            <p className="text-[13px] text-bordo" aria-label={`Nota ${num(f.nota)} de 5`}>
+              <span aria-hidden>{estrelas(f.nota)}</span> <span className="text-cinza">{num(f.nota)}</span>
+            </p>
+          ) : null}
+        </div>
       </div>
-
-      <div className="space-y-3 p-4">
-        <div className="grid grid-cols-2 gap-2.5 border-b border-dashed border-bege pb-3.5">
-          {criterios.map((c) => (
-            <div key={c}>
-              <span className="font-maquina inline-flex items-center rounded-pill bg-rosa-fundo px-2.5 py-0.5 text-[9px] text-rosa-antigo uppercase">
-                {c}
-              </span>
-              <p className="mt-1 text-sm text-bordo">{estrelas(f.notas[c])}</p>
+      {criterios.length ? (
+        <dl className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[12px] text-cinza">
+          {criterios.map(([k, v]) => (
+            <div key={k} className="flex gap-1">
+              <dt>{nomeCriterio[k]}</dt>
+              <dd className="font-semibold text-tinta">{num(v)}</dd>
             </div>
           ))}
-        </div>
-
-        {f.personagem ? (
-          <p className={campoFicha}>
-            <span className={rotuloFicha}>personagem favorito: </span>
-            <span className="text-sm">{f.personagem} ♡</span>
-          </p>
-        ) : null}
-
-        {revelar ? (
-          <>
-            {f.citacao ? (
-              <blockquote className="relative border-t border-dashed border-bege px-1 pt-3.5 pb-0.5">
-                <span
-                  aria-hidden
-                  className="absolute top-2 -left-0.5 font-display text-3xl text-rosa-claro"
-                >
-                  “
-                </span>
-                <p className="pl-3 font-display text-[16px] leading-[1.35] font-semibold italic text-bordo-escuro lg:font-revista lg:font-normal">
-                  {f.citacao}
-                </p>
-              </blockquote>
-            ) : null}
-            {f.texto ? (
-              <div className="rounded-md bg-rosa-fundo px-3 py-2.5">
-                <p className={rotuloFicha}>comentários:</p>
-                <p className="mt-1 text-sm leading-[1.5] whitespace-pre-line text-tinta-suave">
-                  {f.texto}
-                </p>
-              </div>
-            ) : null}
-          </>
-        ) : (
-          <button
-            type="button"
-            onClick={() => setRevelar(true)}
-            className="flex min-h-11 w-full items-center justify-center rounded-md border border-dashed border-bege text-xs font-semibold text-cinza"
-          >
-            contém spoiler · toque para ler
-          </button>
-        )}
-
-        <p className="font-maquina text-right text-[10px] tracking-[.06em] text-cinza">
-          registrada em{" "}
-          {new Date(f.criado_em).toLocaleDateString("pt-BR", {
-            day: "2-digit",
-            month: "2-digit",
-            year: "numeric",
-          })}
+        </dl>
+      ) : null}
+      {f.personagem ? (
+        <p className="mt-3 text-[13px] text-cinza">
+          Personagem favorito: <span className="font-semibold text-tinta">{f.personagem}</span>
         </p>
-      </div>
+      ) : null}
+      {f.citacao ? <blockquote className="mt-3 border-l-2 border-bordo/40 pl-3 font-revista text-[16px] leading-snug text-ameixa italic">“{f.citacao}”</blockquote> : null}
+      {temResenha ? (
+        f.spoiler && !ver && f.autor !== eu ? (
+          <button type="button" onClick={() => setVer(true)} className="mt-3 block w-full rounded-xl bg-creme px-3 py-2.5 text-left text-[13px] text-cinza">
+            Esta resenha tem spoilers. <span className="font-semibold text-bordo">Ler mesmo assim</span>
+          </button>
+        ) : (
+          <p className="mt-3 whitespace-pre-line text-[14px] leading-relaxed text-tinta">{f.texto}</p>
+        )
+      ) : null}
     </li>
   );
 }
 
-export default function FichasDoLivroPage() {
-  const { livro } = useParams<{ livro: string }>();
-  const { clube, membros, papel } = useClube();
-  const [trocandoCapa, setTrocandoCapa] = useState(false);
-  const eu = useMeuId();
-  const consulta = useConsulta(async () => {
-    const [l, fichas] = await Promise.all([
-      livroDoClube(livro),
-      fichasDe(livro),
-    ]);
-    return l ? { l, fichas } : null;
-  }, [livro]);
-
-  if (consulta.carregando && !consulta.dados)
+function TirarDoClube({ id, titulo }: { id: string; titulo: string }) {
+  const { clube, recarregar } = useClube();
+  const router = useRouter();
+  const [certeza, setCerteza] = useState(false);
+  const [ocupado, setOcupado] = useState(false);
+  if (!certeza)
     return (
-      <Animacao
-        tipo="estrelas"
-        titulo="calculando as notas do clube"
-        sub="a partir das fichas de leitura"
-      />
+      <button type="button" onClick={() => setCerteza(true)} className="min-h-11 text-[13px] font-semibold text-erro">
+        Tirar este livro do clube
+      </button>
     );
-  if (consulta.erro)
-    return <ErroOuFalta erro={consulta.erro} onTentar={consulta.recarregar} />;
-  if (!consulta.dados)
-    return (
-      <Vazio
-        className="mx-6 mt-6 lg:mx-0"
-        titulo="esse livro não está no clube"
-      />
-    );
-  // as fichas do app + as antigas (da revista) de quem ainda não escreveu aqui
-  const fichas = fichasComAntigas(
-    consulta.dados.l,
-    consulta.dados.fichas,
-    membros,
-  );
-  const { l } = consulta.dados;
-  const m = media(fichas.map((f) => f.nota));
-  const minha = fichas.find((f) => f.autor === eu);
-  const pessoa = (id: string) => pessoaDaFicha(id, membros);
-
   return (
-    <div className="flex min-h-[70dvh] flex-col">
-      {trocandoCapa ? (
-        <TrocarCapa
-          titulo={l.livro.titulo}
-          autor={l.livro.autor}
-          atual={l.livro.capa}
-          onFechar={() => setTrocandoCapa(false)}
-          onEscolher={async (capa) => {
+    <div className="rounded-2xl bg-creme-quente p-4 text-[13px] text-tinta">
+      <p>{titulo} sai da lista do clube, junto com as notas e fichas dele. Não dá para desfazer.</p>
+      <div className="mt-3 flex gap-2">
+        <button
+          type="button"
+          disabled={ocupado}
+          onClick={async () => {
+            setOcupado(true);
             try {
-              await trocarCapaNoClube(l, capa);
-              consulta.recarregar();
+              await apagarLivroDoClube(id);
+              recarregar();
+              router.replace(`/clubes/${clube.id}`);
             } catch {
-              alert("não foi possível trocar a capa agora.");
+              setOcupado(false);
             }
           }}
-        />
-      ) : null}
-      <TopoForm
-        voltar={{ href: `/clubes/${clube.id}/biblioteca`, r: "livros" }}
-        rotulo={clube.nome}
-        titulo=""
-      />
-      <div className="px-6 lg:grid lg:max-w-[1000px] lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-10 lg:px-0">
-        <div>
-          <div className="mt-4 flex gap-4 rounded-xl border border-linha bg-creme-quente p-4 lg:rounded-[4px] lg:border-fio lg:bg-transparent">
-            <div className="flex w-[84px] flex-none flex-col items-center gap-1">
-              <CapaAuto livro={l.livro} className="w-[84px] [&>span:last-child]:hidden" />
-              {organiza(papel) || l.sugerido_por === eu ? (
-                <button type="button" onClick={() => setTrocandoCapa(true)} className="min-h-9 text-[11px] font-semibold text-bordo">
-                  trocar capa
-                </button>
-              ) : null}
-            </div>
-            <div className="min-w-0">
-              <p className="text-[9px] font-semibold tracking-[.14em] text-bordo uppercase">
-                {l.rodada ? `rodada ${l.rodada} · ` : ""}
-                {l.estado === "lido"
-                  ? "encerrada"
-                  : l.estado === "lendo"
-                    ? "leitura atual"
-                    : "sugestão"}
-              </p>
-              <h1 className="mt-1 font-display text-2xl leading-tight font-semibold italic text-bordo lg:font-revista lg:font-normal lg:text-tinta">
-                {l.livro.titulo}
-              </h1>
-              <p className="mt-1 text-[13px] text-cinza">
-                {l.livro.autor}
-                {l.livro.paginas ? ` · ${l.livro.paginas} páginas` : ""}
-              </p>
-              <p className="mt-2.5 flex items-baseline gap-2">
-                <b className="font-display text-[28px] leading-none font-semibold text-bordo">
-                  {virgula(m)}
-                </b>
-                <span className="text-[9px] font-semibold tracking-[.14em] text-cinza uppercase">
-                  média de {fichas.length}{" "}
-                  {fichas.length === 1 ? "ficha" : "fichas"}
-                </span>
-              </p>
-            </div>
-          </div>
-
-          {l.estado === "lido" ? (
-            <Link
-              href={`/clubes/${clube.id}/concluido/${l.id}`}
-              className="mt-3 inline-flex min-h-11 items-center text-[13px] font-semibold text-bordo underline underline-offset-4"
-            >
-              compartilhar no story
-            </Link>
-          ) : null}
-
-          <h2 className="mt-7 text-[10px] font-semibold tracking-[.16em] text-bordo uppercase">
-            fichas de leitura
-          </h2>
-          {fichas.length ? (
-            <ul className="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-2">
-              {fichas.map((f) => (
-                <CartaoFicha
-                  key={f.id}
-                  f={f}
-                  pessoa={pessoa(f.autor)}
-                  eu={eu}
-                  clubeId={clube.id}
-                  nomeClube={clube.nome}
-                />
-              ))}
-            </ul>
-          ) : (
-            <Vazio
-              className="mt-3"
-              titulo="e então, o que vocês acharam?"
-              texto="nenhuma ficha de leitura publicada ainda."
-            />
-          )}
-        </div>
-
-        {fichas.length ? (
-          <aside className="mt-6 lg:mt-0">
-            <div className="rounded-xl border border-linha p-4 lg:rounded-[4px] lg:border-fio lg:p-5">
-              <p className="text-[10px] font-semibold tracking-[.16em] text-cinza uppercase">
-                média por critério
-              </p>
-              <dl className="mt-3 grid grid-cols-2 gap-x-5 gap-y-3">
-                {criterios.map((c) => {
-                  const v = media(fichas.map((f) => f.notas[c]));
-                  return (
-                    <div key={c}>
-                      <dt className="flex justify-between text-xs text-cinza">
-                        {c} <span>{virgula(v)}</span>
-                      </dt>
-                      <dd className="mt-1 h-1.5 rounded-full bg-rosa-fundo">
-                        <i
-                          className="block h-full rounded-full bg-rosa-antigo"
-                          style={{ width: `${((v ?? 0) / 5) * 100}%` }}
-                        />
-                      </dd>
-                    </div>
-                  );
-                })}
-              </dl>
-            </div>
-          </aside>
-        ) : null}
+          className="min-h-10 rounded-pill bg-erro px-4 font-semibold text-creme disabled:opacity-50"
+        >
+          {ocupado ? "Tirando…" : "Tirar do clube"}
+        </button>
+        <button type="button" onClick={() => setCerteza(false)} className="min-h-10 px-3 font-semibold text-cinza">
+          Voltar
+        </button>
       </div>
-      {l.estado !== "sugerido" ? (
-        <Rodape>
-          <Link
-            href={`/clubes/${clube.id}/ficha/${l.id}`}
-            className={`${botaoContorno} flex-1 lg:max-w-[560px]`}
-          >
-            {minha ? "editar minha ficha" : "preencher minha ficha"}
-          </Link>
-        </Rodape>
+    </div>
+  );
+}
+
+export default function LivroDoClubePage() {
+  const { livro: id } = useParams<{ livro: string }>();
+  const { clube, livros, membros, eu, souMembro, organizo } = useClube();
+  const l = livros.find((x) => x.id === id);
+  const fichas = useConsulta(() => (l ? fichasDe(l.id) : Promise.resolve([] as Ficha[])), [l?.id]);
+  if (!l)
+    return (
+      <div className="px-6 pt-8 text-center lg:px-0">
+        <p className="text-[14px] text-cinza">Esse livro não está mais no clube.</p>
+        <Link href={`/clubes/${clube.id}`} className="mt-3 inline-block text-[14px] font-semibold text-bordo">
+          Voltar para o clube
+        </Link>
+      </div>
+    );
+  const todas = fichasComAntigas(l, fichas.dados ?? [], membros);
+  const minhaPrimeiro = [...todas].sort((a, b) => Number(b.autor === eu) - Number(a.autor === eu));
+  const notas = todas.map((f) => f.nota).filter((n): n is number => !!n);
+  const media = notas.length ? notas.reduce((a, b) => a + b, 0) / notas.length : null;
+  const tenhoFicha = todas.some((f) => f.autor === eu);
+  return (
+    <div className="px-6 pt-5 lg:px-0">
+      <Link href={`/clubes/${clube.id}`} className="-ml-1 inline-flex min-h-11 items-center px-1 text-[13px] font-semibold text-bordo">
+        ← Voltar
+      </Link>
+      <div className="mt-1 flex items-center gap-4">
+        <CapaAuto livro={l.livro} className="h-[120px] w-[80px] flex-none rounded-[4px] shadow-sm" />
+        <div className="min-w-0">
+          <p className="text-[12px] font-semibold text-cinza">
+            {l.estado === "lido" ? `Lido${l.encerrado_em ? ` em ${new Date(l.encerrado_em).toLocaleDateString("pt-BR", { month: "long", year: "numeric" })}` : ""}` : l.estado === "lendo" ? "Lendo agora" : "Sugestão"}
+          </p>
+          <h2 className="mt-0.5 font-revista text-[26px] leading-tight text-ameixa">{l.livro.titulo}</h2>
+          <p className="text-[13px] text-cinza">{l.livro.autor}</p>
+          {media !== null ? (
+            <p className="mt-1 text-[14px] text-tinta">
+              <b className="font-semibold text-bordo">{num(media)} ★</b>{" "}
+              <span className="text-cinza">· {notas.length === 1 ? "1 nota" : `${notas.length} notas`}</span>
+            </p>
+          ) : null}
+        </div>
+      </div>
+
+      {souMembro && fichas.dados && !tenhoFicha ? (
+        <div className="mt-5">
+          <MinhaNota l={l} fichas={fichas.dados} aoSalvar={() => fichas.recarregar()} />
+        </div>
+      ) : null}
+
+      <h3 className="mt-7 font-revista text-[20px] text-ameixa">Fichas do clube</h3>
+      {minhaPrimeiro.length ? (
+        <ul className="mt-3 space-y-3">
+          {minhaPrimeiro.map((f) => (
+            <CartaoFicha key={f.id} f={f} />
+          ))}
+        </ul>
+      ) : fichas.dados ? (
+        <p className="mt-2 text-[14px] text-cinza">Ninguém deixou ficha para este livro.</p>
+      ) : null}
+      {organizo && l.estado === "lido" ? (
+        <div className="mt-10 border-t border-linha pt-4">
+          <TirarDoClube id={l.id} titulo={l.livro.titulo} />
+        </div>
       ) : null}
     </div>
   );

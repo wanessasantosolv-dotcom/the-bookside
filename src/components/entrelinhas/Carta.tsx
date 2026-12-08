@@ -10,7 +10,7 @@ export function ArteCarta({ carta, largura, className = "", prioridade = false }
   const c = CATALOGO[carta];
   const altura = Math.round((largura * c.arte.h) / c.arte.w);
   // nomes longos encolhem um pouco para caber entre as bordas da faixa
-  const fonte = Math.max(7, (largura * (c.nome.length > 20 ? 0.036 : 0.042)));
+  const fonte = Math.max(1, largura * Math.min(0.042, 1.05 / (c.nome.length + 4)));
   return (
     <figure className={`relative m-0 flex-none ${className}`} style={{ width: largura, height: altura }}>
       <img
@@ -23,15 +23,15 @@ export function ArteCarta({ carta, largura, className = "", prioridade = false }
         className="block h-full w-full select-none drop-shadow-[0_10px_18px_rgba(56,37,44,.28)]"
         draggable={false}
       />
-      <figcaption
+      {largura >= 100 ? <figcaption
         aria-hidden
-        className="pointer-events-none absolute inset-x-[10%] flex -translate-y-1/2 items-center justify-center gap-[.6em] text-center leading-none font-semibold tracking-[.14em] whitespace-nowrap text-[#fbe9ef] uppercase [font-family:var(--font-manrope),var(--font-inter),system-ui,sans-serif]"
+        className="pointer-events-none absolute inset-x-[10%] overflow-hidden flex -translate-y-1/2 items-center justify-center gap-[.6em] text-center leading-none font-semibold tracking-[.14em] whitespace-nowrap text-[#fbe9ef] uppercase [font-family:var(--font-manrope),var(--font-inter),system-ui,sans-serif]"
         style={{ top: `${c.arte.faixaCentro}%`, fontSize: fonte }}
       >
         <span className="text-[.8em]">✦</span>
         {c.nome}
         <span className="text-[.8em]">✦</span>
-      </figcaption>
+      </figcaption> : null}
     </figure>
   );
 }

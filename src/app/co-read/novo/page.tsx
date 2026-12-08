@@ -16,8 +16,7 @@ import { criarLeituraJunta, type LivroJunto } from "@/lib/lerjunto";
 import { usePerfil } from "@/lib/perfil-store";
 import { idsQueSigo, nomeDe, pessoasPorId, useConsulta, useMeuId, type PessoaResumo } from "@/lib/social";
 
-const ETAPAS = ["livro", "companhia", "combinados", "personalizar", "revisar"] as const;
-const hoje = () => new Date().toISOString().slice(0, 10);
+const hoje = () => new Date().toLocaleDateString("sv-SE");
 
 /** criar um co-read em poucas etapas: livro, companhia, combinados, cores e revisão */
 function Criador() {
@@ -26,7 +25,7 @@ function Criador() {
   const eu = useMeuId();
   const livros = usePerfil((s) => s.livros);
   const nomeMeu = usePerfil((s) => s.nome);
-  const [etapa, setEtapa] = useState(0);
+
 
   // 1 · livro
   const inicial = livros.find((l) => l.id === params.get("livro"));
@@ -68,8 +67,7 @@ function Criador() {
   const [erro, setErro] = useState<string | null>(null);
 
   const totalPaginas = livro?.paginas ?? (Number(paginas) > 0 ? Math.round(Number(paginas)) : undefined);
-  const podeAvancar =
-    etapa === 0 ? !!livro : etapa === 2 ? !comPrazo || (!!prazo && prazo >= inicio) : true;
+  const podeCriar = !!livro && !!inicio && (!comPrazo || (!!prazo && prazo >= inicio));
 
   const escolhidas = (sigo.dados ?? []).filter((p) => amigas.includes(p.id));
   const previa: Coread = {
@@ -86,7 +84,7 @@ function Criador() {
   };
 
   async function criar() {
-    if (!livro) return;
+    if (!livro || !podeCriar || enviando) return;
     setEnviando(true);
     setErro(null);
     try {
@@ -95,7 +93,7 @@ function Criador() {
         { prazo: comPrazo ? prazo || null : null, inicio, nome, estilo, sem_spoiler: semSpoiler },
         amigas,
       );
-      router.push(`/co-read/${id}`);
+      router.push(`/co-read/${id}?criada=1`);
     } catch (x) {
       const e = x as { code?: string };
       setErro(
@@ -107,40 +105,21 @@ function Criador() {
     }
   }
 
-  const rotulo = "mb-2 block font-mono text-[10px] tracking-[.16em] text-bordo uppercase";
+  const rotulo = "mb-2 block text-xs font-semibold text-ameixa";
   const chip = (on: boolean) =>
     `inline-flex h-10 flex-none items-center rounded-pill border px-4 text-[13px] font-semibold ${on ? "border-bordo bg-bordo text-creme" : "border-linha text-ameixa hover:border-bordo"}`;
 
   function escolher(l: { id: string; titulo: string; autor: string; capa?: string; paginas?: number }) {
     setLivro({ id: l.id, titulo: l.titulo, autor: l.autor, capa: l.capa, paginas: l.paginas });
+    setPaginas("");
   }
 
   return (
-    <div>
-      {/* etapas */}
-      <ol className="mb-7 flex gap-1.5" aria-label="etapas">
-        {ETAPAS.map((n, i) => (
-          <li key={n} className="min-w-0 flex-1">
-            <button
-              type="button"
-              disabled={i > etapa && !(i === etapa + 1 && podeAvancar)}
-              onClick={() => setEtapa(i)}
-              aria-current={i === etapa ? "step" : undefined}
-              className="block w-full text-left disabled:cursor-default"
-            >
-              <span className="block h-[3px] rounded-full" style={{ background: i <= etapa ? COR.vinho : "var(--color-linha)" }} />
-              <span className={`mt-1.5 hidden truncate text-[11px] sm:block ${i === etapa ? "font-semibold text-bordo" : "text-cinza"}`}>
-                {i + 1}. {n}
-              </span>
-            </button>
-          </li>
-        ))}
-      </ol>
-
-      {etapa === 0 ? (
+    <div className="grid min-w-0 gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(300px,360px)] lg:items-start lg:gap-12">
+      <div className="min-w-0 space-y-7">
         <section aria-labelledby="t-livro">
-          <h2 id="t-livro" className="font-revista text-[26px] text-bordo italic">
-            escolha um livro
+          <h2 id="t-livro" className="font-revista text-[21px] leading-tight text-bordo">
+            Escolha o livro
           </h2>
           <div className="mt-4 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]">
             {(
@@ -166,7 +145,7 @@ function Criador() {
               className="mt-4 h-12 w-full rounded-[4px] border border-linha bg-transparent px-4 text-[15px] outline-none focus:border-bordo"
             />
           ) : null}
-          <ul className="mt-5 grid grid-cols-3 gap-x-3 gap-y-5 sm:grid-cols-5 lg:grid-cols-6">
+          <ul className="mt-4 grid max-h-[330px] grid-cols-4 gap-3 overflow-y-auto pr-1 sm:grid-cols-5">
             {(fonte === "buscar" ? (busca.trim().length >= 2 ? resultados : []) : daBiblioteca).slice(0, 24).map((l) => {
               const on = livro?.id === l.id;
               const capa = (l as LivroBusca).capa ?? (l as { capa?: string }).capa;
@@ -209,15 +188,12 @@ function Criador() {
             </label>
           ) : null}
         </section>
-      ) : null}
-
-      {etapa === 1 ? (
-        <section aria-labelledby="t-companhia">
-          <h2 id="t-companhia" className="font-revista text-[26px] text-bordo italic">
-            convide sua companhia
+        <section aria-labelledby="t-companhia" className="border-t border-linha pt-6">
+          <h2 id="t-companhia" className="font-revista text-[21px] leading-tight text-bordo">
+            Quem vai ler com você?
           </h2>
           <p className="mt-1 text-[14px] text-tinta-suave">
-            quem você segue recebe um convite e escolhe se quer entrar. depois de começar, também dá para chamar qualquer pessoa pelo link.
+            Selecione pessoas que você segue ou compartilhe o link depois de criar.
           </p>
           {escolhidas.length ? (
             <p className="mt-4 flex items-center gap-1.5 text-[13px] text-ameixa">
@@ -264,15 +240,12 @@ function Criador() {
             </p>
           )}
         </section>
-      ) : null}
-
-      {etapa === 2 ? (
-        <section aria-labelledby="t-combinados" className="space-y-6">
+        <section aria-labelledby="t-combinados" className="space-y-4 border-t border-linha pt-6">
           <div>
-            <h2 id="t-combinados" className="font-revista text-[26px] text-bordo italic">
-              combinados da leitura
+            <h2 id="t-combinados" className="font-revista text-[21px] leading-tight text-bordo">
+              Combinados
             </h2>
-            <p className="mt-1 text-[14px] text-tinta-suave">tudo opcional. cada pessoa lê no seu ritmo.</p>
+            <p className="mt-1 text-[14px] text-tinta-suave">Defina o ritmo e a proteção contra spoilers.</p>
           </div>
           <label className="block max-w-[260px]">
             <span className={rotulo}>começa em</span>
@@ -305,19 +278,18 @@ function Criador() {
           <label className="flex max-w-[520px] items-start gap-3">
             <input type="checkbox" checked={semSpoiler} onChange={(e) => setSemSpoiler(e.target.checked)} className="mt-1 size-4 accent-bordo" />
             <span>
-              <span className="block text-[14px] font-semibold text-ameixa">conversa sem spoiler</span>
+              <span className="block text-[14px] font-semibold text-ameixa">Proteção contra spoilers</span>
               <span className="block text-[13px] text-tinta-suave">
-                cada mensagem fica presa à página em que foi escrita e só chega para quem já passou dela.
+                As mensagens são liberadas conforme cada pessoa avança.
               </span>
             </span>
           </label>
         </section>
-      ) : null}
-
-      {etapa === 3 ? (
-        <section aria-labelledby="t-personalizar" className="space-y-6">
-          <h2 id="t-personalizar" className="font-revista text-[26px] text-bordo italic">
-            personalize
+        <details className="rounded-xl border border-linha px-4 py-3">
+          <summary className="cursor-pointer text-sm font-semibold text-ameixa">Personalizar leitura</summary>
+          <section className="mt-4 space-y-4">
+          <h2 id="t-personalizar" className="font-revista text-[21px] leading-tight text-bordo">
+            Cores e nome
           </h2>
           <fieldset>
             <legend className={rotulo}>cores</legend>
@@ -364,68 +336,20 @@ function Criador() {
             </p>
             <p className="mt-1 text-[12px] text-cinza">cada pessoa ganha uma cor de marcador pela ordem em que entra.</p>
           </div>
-        </section>
-      ) : null}
-
-      {etapa === 4 && livro ? (
-        <section aria-labelledby="t-revisar" className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-          <div>
-            <h2 id="t-revisar" className="font-revista text-[26px] text-bordo italic">
-              revise
-            </h2>
-            <dl className="mt-4 divide-y divide-linha border-y border-linha text-[14px]">
-              {[
-                ["livro", `${livro.titulo} · ${livro.autor}${totalPaginas ? ` · ${totalPaginas} páginas` : ""}`],
-                ["convidadas", escolhidas.length ? escolhidas.map((p) => nomeDe(p)).join(", ") : "ninguém por enquanto (mande o link depois)"],
-                ["período", `${new Date(`${inicio}T12:00`).toLocaleDateString("pt-BR", { day: "numeric", month: "long" })} · ${comPrazo && prazo ? `até ${new Date(`${prazo}T12:00`).toLocaleDateString("pt-BR", { day: "numeric", month: "long" })}` : "ritmo livre"}`],
-                ["conversa", semSpoiler ? "sem spoiler" : "aberta"],
-                ["cores", ESTILOS[estilo].nome],
-              ].map(([k, v]) => (
-                <div key={k} className="flex gap-4 py-2.5">
-                  <dt className="w-[96px] flex-none font-mono text-[10px] tracking-[.14em] text-cinza uppercase">{k}</dt>
-                  <dd className="min-w-0 text-ameixa">{v}</dd>
-                </div>
-              ))}
-            </dl>
-            <p className="mt-3 text-[13px] text-tinta-suave">
-              o co-read começa agora para você. quem foi convidada entra quando aceitar o convite.
-            </p>
-          </div>
-          <div>
-            <span className={rotulo}>como o convite vai chegar</span>
-            <CartaoConvite l={previa} deQuem={{ id: eu ?? "", nome: nomeMeu || "você", usuario: null, foto: null }} />
-          </div>
-        </section>
-      ) : null}
-
-      {erro ? (
-        <p role="alert" className="mt-5 text-[13px] text-bordo">
-          {erro}
-        </p>
-      ) : null}
-
-      <div className="mt-9 flex flex-wrap items-center gap-3 border-t border-linha pt-5">
-        {etapa > 0 ? (
-          <button type="button" onClick={() => setEtapa((e) => e - 1)} className={botaoTexto}>
-            ← voltar
+          </section>
+        </details>
+        {erro ? <p role="alert" className="text-sm text-bordo">{erro}</p> : null}
+        <div className="flex justify-end border-t border-linha pt-4">
+          <button type="button" disabled={!podeCriar || enviando} onClick={criar} className="flex h-11 w-full items-center justify-center rounded-full bg-bordo px-5 text-sm font-semibold text-creme disabled:opacity-45 sm:w-auto">
+            {enviando ? "Criando…" : "Criar leitura compartilhada"}
           </button>
-        ) : null}
-        <span className="ml-auto" />
-        {etapa === 1 && !amigas.length ? (
-          <button type="button" onClick={() => setEtapa(2)} className={botaoSecundario}>
-            pular por enquanto
-          </button>
-        ) : null}
-        {etapa < ETAPAS.length - 1 ? (
-          <button type="button" disabled={!podeAvancar} onClick={() => setEtapa((e) => e + 1)} className={botaoPrincipal}>
-            próximo
-          </button>
-        ) : (
-          <button type="button" disabled={!livro || enviando} onClick={criar} className={botaoPrincipal}>
-            {enviando ? "começando…" : "começar leitura compartilhada"}
-          </button>
-        )}
+        </div>
       </div>
+      <aside className="hidden min-w-0 lg:sticky lg:top-6 lg:block">
+        <p className="mb-3 text-xs font-semibold text-cinza">Prévia do convite</p>
+        {livro ? <CartaoConvite l={previa} deQuem={{id:eu??"",nome:nomeMeu||"Você",usuario:null,foto:null}} compacto/> : <p className="rounded-xl border border-linha p-5 text-sm text-cinza">Escolha um livro para visualizar o convite.</p>}
+        {escolhidas.length ? <p className="mt-3 text-xs text-cinza">{escolhidas.length} {escolhidas.length===1?"pessoa selecionada":"pessoas selecionadas"}</p>:null}
+      </aside>
     </div>
   );
 }
@@ -434,15 +358,9 @@ export default function NovoCoreadPage() {
   return (
     <AppShell aba="clubes">
       <div className="flex flex-1 flex-col px-5 pt-2 pb-10 lg:bg-jornal lg:px-12 lg:pt-8">
-        <div className="w-full max-w-[900px]">
+        <div className="mx-auto w-full max-w-[1080px]">
           <Voltar padrao="/co-read" rotulo="leituras compartilhadas" className="-ml-2 flex min-h-11 w-fit items-center px-2 text-[13px] font-semibold text-bordo" />
-          <header className="mt-1 mb-6 flex items-end justify-between gap-4">
-            <div>
-              <Wordmark tamanho={34} />
-              <p className="mt-2 font-revista text-[16px] text-ameixa italic">nova leitura compartilhada</p>
-            </div>
-            <Marcadores tamanho={64} className="hidden sm:block" />
-          </header>
+          <header className="mt-1 mb-6"><h1 className="font-revista text-[28px] leading-tight text-bordo">Ler junto</h1><p className="mt-1 text-sm text-cinza">Nova leitura compartilhada</p></header>
           <ComConta>
             <Suspense fallback={null}>
               <Criador />

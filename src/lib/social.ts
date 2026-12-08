@@ -51,6 +51,9 @@ export type Atividade = {
   comentarios: { count: number }[];
   /** quando chegou o último comentário (o feed sobe a publicação) */
   ultimoComentarioEm?: string | null;
+  /** conversa do clube (colunas próprias; antes, marcação no texto) */
+  pagina?: number | null;
+  sorteio?: { ids: string[]; escolhido: string } | null;
 };
 export type Comentario = {
   id: string;
@@ -394,16 +397,20 @@ export async function atividadesDe(
   return semLivrosTirados((data ?? []) as unknown as Atividade[]);
 }
 
+let semColunasDaConversa = false;
 export async function atividadesDoClube(clube: string): Promise<Atividade[]> {
-  const { data, error } = await db()
-    .from("atividades")
-    .select(CAMPOS_ATIVIDADE)
-    .eq("clube_id", clube)
-    .order("criado_em", { ascending: false })
-    .limit(50);
-  if (error) throw error;
-  return (data ?? []) as unknown as Atividade[];
+  const ler = (campos: string) => db().from("atividades").select(campos).eq("clube_id", clube).order("criado_em", { ascending: false }).limit(50);
+  let r = semColunasDaConversa ? await ler(CAMPOS_ATIVIDADE) : await ler(`${CAMPOS_ATIVIDADE},pagina,sorteio`);
+  // banco ainda sem as colunas: lê sem elas (as marcações no texto continuam valendo)
+  if (r.error && !semColunasDaConversa && (r.error.code === "42703" || r.error.code === "PGRST204" || /pagina|sorteio/.test(r.error.message ?? ""))) {
+    semColunasDaConversa = true;
+    r = await ler(CAMPOS_ATIVIDADE);
+  }
+  if (r.error) throw r.error;
+  return (r.data ?? []) as unknown as Atividade[];
 }
+
+export async function memoriasDoClube(clubeId:string):Promise<Atividade[]>{const {data,error}=await db().from("atividades").select(CAMPOS_ATIVIDADE).eq("clube_id",clubeId).eq("tipo","clube").eq("livro->>id","memoria-"+clubeId).order("criado_em",{ascending:false}).limit(100);if(error)throw error;return (data??[]) as unknown as Atividade[];}
 
 export async function atividade(id: string): Promise<Atividade | null> {
   const { data, error } = await db()
@@ -648,6 +655,10 @@ export async function publicarAtividade(a: {
   clube_id?: string | null;
   /** a pessoa mandou publicar (botão "publicar"): vale mesmo com o feed desligado */
   explicito?: boolean;
+  /** conversa do clube: até que página do livro a mensagem fala */
+  pagina?: number | null;
+  /** conversa do clube: o sorteio que escolheu a leitura */
+  sorteio?: { ids: string[]; escolhido: string } | null;
 }) {
   const eu = meuId();
   if (!supabase || !eu) return null;
@@ -660,25 +671,29 @@ export async function publicarAtividade(a: {
     return null;
   // capas enviadas pela pessoa (data URL) ficam só no perfil, não no feed
   const capa = a.livro.capa?.startsWith("data:") ? undefined : a.livro.capa;
-  const { data, error } = await supabase
-    .from("atividades")
-    .insert({
-      autor: eu,
-      tipo: a.tipo,
-      livro: {
-        id: a.livro.id,
-        titulo: a.livro.titulo,
-        autor: a.livro.autor,
-        capa,
-      },
-      nota: a.nota ?? null,
-      texto: a.texto?.trim() || null,
-      clube_id: a.clube_id ?? null,
-    })
-    .select("id")
-    .single();
-  if (error) throw error;
-  return data.id as string;
+  const base = {
+    autor: eu,
+    tipo: a.tipo,
+    livro: {
+      id: a.livro.id,
+      titulo: a.livro.titulo,
+      autor: a.livro.autor,
+      capa,
+    },
+    nota: a.nota ?? null,
+    texto: a.texto?.trim() || null,
+    clube_id: a.clube_id ?? null,
+  };
+  const extras = { ...(a.pagina ? { pagina: Math.round(a.pagina) } : {}), ...(a.sorteio ? { sorteio: a.sorteio } : {}) };
+  let r = await supabase.from("atividades").insert({ ...base, ...extras }).select("id").single();
+  // banco ainda sem as colunas da conversa: guarda como marcação no começo do texto
+  if (r.error && Object.keys(extras).length && (r.error.code === "42703" || r.error.code === "PGRST204")) {
+    const { comPagina, doSorteio } = await import("@/lib/conversa");
+    const texto = a.sorteio ? doSorteio(a.sorteio.ids, a.sorteio.escolhido) : comPagina(base.texto ?? "", a.pagina);
+    r = await supabase.from("atividades").insert({ ...base, texto }).select("id").single();
+  }
+  if (r.error) throw r.error;
+  return r.data.id as string;
 }
 
 const prioridade: Record<TipoAtividade, number> = {

@@ -1,0 +1,88 @@
+"use client";
+
+import { useState } from "react";
+import { CapaAuto } from "@/components/CapaAuto";
+import { useBuscaLivros, type LivroBusca } from "@/lib/catalogo";
+import type { LivroDoClube } from "@/lib/clubes";
+
+export const livroDaBusca = (l: LivroBusca): LivroDoClube["livro"] => ({
+  id: l.id,
+  titulo: l.titulo,
+  autor: l.autor,
+  capa: l.capa?.startsWith("data:") ? undefined : l.capa,
+  paginas: l.paginas,
+});
+
+/** Busca simples de livro: digita, toca no resultado. Usada para sugerir e para escolher a leitura. */
+export function BuscarLivro({
+  rotulo,
+  acao,
+  aoEscolher,
+  aoFechar,
+}: {
+  rotulo: string;
+  acao: string;
+  aoEscolher: (l: LivroDoClube["livro"]) => Promise<void> | void;
+  aoFechar: () => void;
+}) {
+  const [termo, setTermo] = useState("");
+  const [enviando, setEnviando] = useState<string | null>(null);
+  const [erro, setErro] = useState<string | null>(null);
+  const busca = useBuscaLivros(termo);
+
+  async function escolher(l: LivroBusca) {
+    setEnviando(l.id);
+    setErro(null);
+    try {
+      await aoEscolher(livroDaBusca(l));
+    } catch (e) {
+      setErro(e instanceof Error && e.message ? e.message : "Não deu certo agora. Tente de novo.");
+      setEnviando(null);
+    }
+  }
+
+  return (
+    <div className="rounded-2xl border border-linha bg-creme-quente p-4">
+      <div className="flex items-center justify-between gap-3">
+        <label htmlFor="buscar-livro" className="text-[13px] font-semibold text-ameixa">
+          {rotulo}
+        </label>
+        <button type="button" onClick={aoFechar} className="min-h-10 px-2 text-[13px] font-semibold text-cinza">
+          Cancelar
+        </button>
+      </div>
+      <input
+        id="buscar-livro"
+        autoFocus
+        value={termo}
+        onChange={(e) => setTermo(e.target.value)}
+        placeholder="Título ou autora"
+        className="mt-2 w-full rounded-xl border border-linha bg-creme px-4 py-3 text-[15px] outline-none placeholder:text-cinza/70 focus:border-bordo"
+      />
+      {erro ? <p role="alert" className="mt-2 text-[13px] text-erro">{erro}</p> : null}
+      <ul className="mt-3 max-h-[360px] space-y-1 overflow-y-auto">
+        {busca.estado === "carregando" ? <li className="px-1 py-3 text-[13px] text-cinza">Buscando…</li> : null}
+        {busca.resultados.slice(0, 8).map((l) => (
+          <li key={l.id}>
+            <button
+              type="button"
+              disabled={!!enviando}
+              onClick={() => escolher(l)}
+              className="flex w-full items-center gap-3 rounded-xl p-2 text-left hover:bg-creme disabled:opacity-60"
+            >
+              <CapaAuto livro={l} className="h-14 w-10 flex-none rounded-[3px]" />
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-[14px] font-semibold text-tinta">{l.titulo}</span>
+                <span className="block truncate text-[12px] text-cinza">{l.autor}</span>
+              </span>
+              <span className="flex-none text-[12px] font-semibold text-bordo">{enviando === l.id ? "…" : acao}</span>
+            </button>
+          </li>
+        ))}
+        {termo.trim().length >= 2 && busca.estado !== "carregando" && !busca.resultados.length ? (
+          <li className="px-1 py-3 text-[13px] text-cinza">Nada encontrado. Tente outro título.</li>
+        ) : null}
+      </ul>
+    </div>
+  );
+}

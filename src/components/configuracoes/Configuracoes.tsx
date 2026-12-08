@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { AppShell } from "@/components/AppShell";
 import { InstalarApp } from "@/components/InstalarApp";
 import { useHidratado } from "@/components/PerfilHidratacao";
@@ -47,6 +47,11 @@ export function Configuracoes({ secao }: { secao?: Secao }) {
   const hidratado = useHidratado();
   const router = useRouter();
   const nuvem = useNuvem((s) => s.estado);
+  useEffect(() => {
+    if (hidratado && !secao && window.location.hash === "#publicacoes") {
+      document.getElementById("publicacoes")?.scrollIntoView();
+    }
+  }, [hidratado, secao]);
   if (!hidratado) return <AppShell aba="perfil">{null}</AppShell>;
 
   async function sair() {
@@ -73,7 +78,7 @@ export function Configuracoes({ secao }: { secao?: Secao }) {
           <p className="mb-1 text-[11px] font-semibold tracking-[.14em] text-cinza uppercase">{g.nome}</p>
           {/* controles simples ficam aqui mesmo, sem abrir outra página */}
           {g.nome === "Preferências" ? <ModoDireto /> : null}
-          {g.nome === "Conta" ? <FeedDireto /> : null}
+          {g.nome === "Conta" ? <div id="publicacoes" className="scroll-mt-20"><FeedDireto /></div> : null}
           <ul className="border-t border-linha">
             {g.itens.map((i) => (
               <li key={i.id}>

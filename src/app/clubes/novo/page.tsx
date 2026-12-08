@@ -1,158 +1,150 @@
 "use client";
 
-import { modelosFicha, type ModeloFicha } from "@/lib/modelos-ficha-clube";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useState } from "react";
 import { AppShell } from "@/components/AppShell";
-import { CampoCapa } from "@/components/clube/CampoCapa";
-import {
-  botaoPrincipal,
-  campo,
-  Rodape,
-  rotuloCampo,
-  TopoForm,
-} from "@/components/clube/Pecas";
-import { ComConta, faltaTabela } from "@/components/social/Estados";
-import {
-  criarClube,
-  editarClube,
-  modosDeEscolha,
-  type ModoEscolha,
-} from "@/lib/clubes";
+import { CapaDoClube } from "@/components/clube/CapaDoClube";
+import type { Jeito } from "@/components/clube/Contexto";
+import { EscolherJeito } from "@/components/clube/EscolherJeito";
+import { ComConta } from "@/components/social/Estados";
+import { clube as buscarClube, criarClube, editarClube, linkDeConvite } from "@/lib/clubes";
 
-function Formulario() {
+const campo = "mt-1 block w-full rounded-xl border border-linha bg-creme-quente px-4 py-3 text-[16px] outline-none placeholder:text-cinza/70 focus:border-bordo";
+const botao = "min-h-12 w-full rounded-pill bg-bordo text-[15px] font-semibold text-creme disabled:opacity-50";
+
+function Passos({ atual }: { atual: number }) {
+  return (
+    <div className="flex items-center gap-2" aria-label={`Passo ${atual} de 3`}>
+      {[1, 2, 3].map((n) => (
+        <span key={n} className={`h-1 flex-1 rounded-full ${n <= atual ? "bg-bordo" : "bg-linha"}`} />
+      ))}
+    </div>
+  );
+}
+
+function Criar() {
   const router = useRouter();
+  const [passo, setPasso] = useState(1);
   const [nome, setNome] = useState("");
-  const [descricao, setDescricao] = useState("");
   const [capa, setCapa] = useState<string | null>(null);
-  const [escolha, setEscolha] = useState<ModoEscolha>("fila");
-  const [modeloFicha, setModeloFicha] = useState<ModeloFicha>("essencial");
-  const [criado, setCriado] = useState<string>();
-  const [enviando, setEnviando] = useState(false);
-  const [erro, setErro] = useState<string | null>(null);
+  const [jeito, setJeito] = useState<Jeito>("votacao");
+  const [id, setId] = useState<string | null>(null);
+  const [codigo, setCodigo] = useState("");
+  const [ocupado, setOcupado] = useState(false);
+  const [erro, setErro] = useState(false);
+  const [copiado, setCopiado] = useState(false);
 
-  async function criar(e: FormEvent) {
-    e.preventDefault();
-    if (!nome.trim()) return setErro("dê um nome para o clube.");
-    setEnviando(true);
-    setErro(null);
+  async function criar() {
+    setOcupado(true);
+    setErro(false);
     try {
-      const id = criado ?? await criarClube(nome, descricao, capa);
-      setCriado(id);
-      await editarClube(id, { escolha, identidade: { modeloFicha } });
-      router.push(`/clubes/${id}/convidar?novo=1`);
-    } catch (x) {
-      setErro(
-        faltaTabela(x)
-          ? "falta criar as tabelas de clubes no Supabase (supabase/social.sql)."
-          : "Não foi possível concluir a configuração. Tente novamente.",
-      );
-      setEnviando(false);
+      const novo = await criarClube(nome.trim(), "", capa);
+      await editarClube(novo, { escolha: jeito === "votacao" ? "votacao" : "moderadora" }).catch(() => {});
+      const c = await buscarClube(novo).catch(() => null);
+      setId(novo);
+      setCodigo(c?.codigo ?? "");
+      setPasso(3);
+    } catch {
+      setErro(true);
+    } finally {
+      setOcupado(false);
+    }
+  }
+
+  async function compartilhar() {
+    const url = linkDeConvite(codigo);
+    const texto = `Vem ler com a gente no ${nome.trim()}, no the bookside:`;
+    try {
+      if (navigator.share) await navigator.share({ title: nome.trim(), text: texto, url });
+      else {
+        await navigator.clipboard.writeText(`${texto} ${url}`);
+        setCopiado(true);
+      }
+    } catch {
+      /* fechou o compartilhar */
     }
   }
 
   return (
-    <form onSubmit={criar} className="flex flex-1 flex-col">
-      <div className="mt-7 space-y-6 px-6 lg:max-w-[560px] lg:px-0">
-        <label className="block">
-          <span className={rotuloCampo}>nome do clube</span>
-          <input
-            value={nome}
-            onChange={(e) => setNome(e.target.value)}
-            maxLength={60}
-            placeholder="dois amores"
-            className={campo}
-            required
-          />
-        </label>
-        <label className="block">
-          <span className={rotuloCampo}>descrição</span>
-          <textarea
-            value={descricao}
-            onChange={(e) => setDescricao(e.target.value)}
-            maxLength={280}
-            rows={2}
-            placeholder="a gente lê com calma e se conta tudo depois ♡"
-            className={`${campo} resize-none font-accent italic`}
-          />
-        </label>
-        <CampoCapa valor={capa} onMudar={setCapa} />
-        <fieldset>
-          <legend className="text-[10px] font-semibold tracking-[.16em] text-bordo uppercase">
-            como vocês escolhem os livros?
-          </legend>
-          <div className="mt-2 space-y-2">
-            {modosDeEscolha.map((m) => (
-              <label
-                key={m.id}
-                className={`flex cursor-pointer gap-3 rounded-md border p-3 ${
-                  escolha === m.id
-                    ? "border-bordo bg-rosa-fundo/50"
-                    : "border-linha"
-                }`}
-              >
-                <input
-                  type="radio"
-                  name="escolha"
-                  checked={escolha === m.id}
-                  onChange={() => setEscolha(m.id)}
-                  className="mt-1 size-4 accent-bordo"
-                />
-                <span>
-                  <span className="block text-sm font-semibold">{m.nome}</span>
-                  <span className="block text-xs text-cinza">
-                    {m.descricao}
-                  </span>
-                </span>
-              </label>
-            ))}
-          </div>
-          <p className="mt-1.5 text-xs text-cinza">
-            dá para mudar depois em “informações do clube”.
-          </p>
-        </fieldset>
-        <fieldset>
-          <legend className="font-revista text-xl text-ameixa">Ficha de leitura do clube</legend>
-          <div className="mt-3 grid gap-2">
-            {modelosFicha.map((modelo) => <label key={modelo.id} className={`flex cursor-pointer items-center gap-3 rounded-2xl border px-4 py-3 ${modeloFicha === modelo.id ? "border-bordo bg-rosa-fundo/50" : "border-linha bg-creme-quente"}`}>
-              <input type="radio" name="modeloFicha" value={modelo.id} checked={modeloFicha === modelo.id} onChange={() => setModeloFicha(modelo.id)} className="size-4 shrink-0 accent-bordo" />
-              <span><span className="block font-semibold text-ameixa">{modelo.nome}</span><span className="block text-sm text-cinza">{modelo.descricao}</span></span>
-            </label>)}
-          </div>
-        </fieldset>
-        {erro ? (
-          <p role="alert" className="text-[13px] text-bordo">
-            {erro}
-          </p>
-        ) : null}
-      </div>
-      <Rodape>
+    <div className="mx-auto w-full max-w-[520px] px-6 pt-4 pb-10 lg:pt-10">
+      {passo < 3 ? (
         <button
-          type="submit"
-          disabled={enviando}
-          className={`${botaoPrincipal} lg:max-w-[560px]`}
+          type="button"
+          onClick={() => (passo === 1 ? router.back() : setPasso(passo - 1))}
+          className="-ml-1 min-h-11 px-1 text-[14px] font-semibold text-bordo"
         >
-          {enviando ? "criando…" : "criar clube ✧"}
+          ← {passo === 1 ? "Voltar" : "Passo anterior"}
         </button>
-      </Rodape>
-    </form>
+      ) : null}
+      <div className="mt-2">
+        <Passos atual={passo} />
+      </div>
+
+      {passo === 1 ? (
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (nome.trim()) setPasso(2);
+          }}
+        >
+          <h1 className="mt-6 font-revista text-[30px] leading-tight text-ameixa">Como o clube se chama?</h1>
+          <label className="mt-5 block">
+            <span className="text-[12px] font-semibold text-cinza">Nome</span>
+            <input autoFocus value={nome} onChange={(e) => setNome(e.target.value.slice(0, 60))} placeholder="Clube das quintas" className={campo} />
+          </label>
+          <div className="mt-5">
+            <span className="text-[12px] font-semibold text-cinza">Capa (opcional)</span>
+            <div className="mt-1">
+              <CapaDoClube valor={capa} aoMudar={setCapa} />
+            </div>
+          </div>
+          <button type="submit" disabled={!nome.trim()} className={`${botao} mt-8`}>
+            Continuar
+          </button>
+        </form>
+      ) : passo === 2 ? (
+        <div>
+          <h1 className="mt-6 font-revista text-[30px] leading-tight text-ameixa">Como vocês escolhem o próximo livro?</h1>
+          <p className="mt-1 text-[14px] text-cinza">Dá para mudar depois nos ajustes.</p>
+          <div className="mt-5">
+            <EscolherJeito valor={jeito} aoMudar={setJeito} />
+          </div>
+          <button type="button" disabled={ocupado} onClick={criar} className={`${botao} mt-8`}>
+            {ocupado ? "Criando…" : "Criar clube"}
+          </button>
+          {erro ? <p role="alert" className="mt-3 text-[13px] text-erro">Não deu para criar agora. Tente de novo.</p> : null}
+        </div>
+      ) : (
+        <div>
+          <h1 className="mt-6 font-revista text-[30px] leading-tight text-ameixa">{nome.trim()} está pronto</h1>
+          <p className="mt-1 text-[14px] text-cinza">Agora chame quem vai ler com você.</p>
+          {codigo ? (
+            <>
+              <p className="mt-6 rounded-2xl bg-creme-quente py-4 text-center font-mono text-[26px] tracking-[.3em] text-bordo" aria-label={`Código ${codigo}`}>
+                {codigo}
+              </p>
+              <button type="button" onClick={compartilhar} className={`${botao} mt-4`}>
+                {copiado ? "Link copiado" : "Compartilhar convite"}
+              </button>
+            </>
+          ) : null}
+          <Link href={id ? `/clubes/${id}` : "/comunidade"} className="mt-3 flex min-h-12 w-full items-center justify-center rounded-pill border border-bordo/40 text-[15px] font-semibold text-bordo">
+            {codigo ? "Chamo depois, ir para o clube" : "Ir para o clube"}
+          </Link>
+        </div>
+      )}
+    </div>
   );
 }
 
 export default function NovoClubePage() {
   return (
     <AppShell aba="clubes">
-      <div className="flex flex-1 flex-col lg:bg-jornal lg:px-12 lg:py-8">
-        <TopoForm
-          voltar={{ href: "/clubes", r: "clubes" }}
-          rotulo="novo clube"
-          titulo="criar um clube"
-          frase="ele começa com você ✦"
-        />
-        <ComConta>
-          <Formulario />
-        </ComConta>
-      </div>
+      <span data-rodape-acao hidden />
+      <ComConta>
+        <Criar />
+      </ComConta>
     </AppShell>
   );
 }

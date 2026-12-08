@@ -11,7 +11,7 @@ type Provedor = "google" | "apple";
  * que estão ativadas no Supabase (Authentication → Providers), para nunca
  * levar a pessoa a uma página de erro.
  */
-export function LoginSocial({ texto = "continuar" }: { texto?: string }) {
+export function LoginSocial({ texto = "continuar", permitido = true }: { texto?: string; permitido?: boolean }) {
   const [ativos, setAtivos] = useState<Provedor[]>([]);
   const [indo, setIndo] = useState<Provedor | null>(null);
   const [erro, setErro] = useState<string | null>(null);
@@ -34,14 +34,10 @@ export function LoginSocial({ texto = "continuar" }: { texto?: string }) {
     if (!supabase) return;
     setIndo(provider);
     setErro(null);
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider,
-      options: { redirectTo: `${window.location.origin}/entrar/retorno` },
-    });
-    if (error) {
-      setErro("não deu para abrir o login agora. tente de novo.");
-      setIndo(null);
-    }
+    try {
+      const { error } = await supabase.auth.signInWithOAuth({provider,options:{redirectTo:`${window.location.origin}/entrar/retorno`,...(provider==="google"?{queryParams:{prompt:"select_account"}}:{})}});
+      if(error)throw error;
+    } catch {setErro("Não foi possível abrir o login. Tente novamente.");setIndo(null)}
   }
 
   const botao =
@@ -58,7 +54,7 @@ export function LoginSocial({ texto = "continuar" }: { texto?: string }) {
           <button
             type="button"
             onClick={() => entrar("apple")}
-            disabled={!!indo}
+            disabled={!!indo || !permitido}
             className={`${botao} border-ameixa bg-ameixa text-creme`}
           >
             <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
@@ -71,7 +67,7 @@ export function LoginSocial({ texto = "continuar" }: { texto?: string }) {
           <button
             type="button"
             onClick={() => entrar("google")}
-            disabled={!!indo}
+            disabled={!!indo || !permitido}
             className={`${botao} border-bege bg-creme-quente text-ameixa hover:border-bordo`}
           >
             <svg width="17" height="17" viewBox="0 0 24 24" aria-hidden>

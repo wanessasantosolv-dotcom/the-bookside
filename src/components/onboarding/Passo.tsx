@@ -8,6 +8,7 @@ type Props = {
   voltar: { href: string; rotulo: string };
   /** número do passo (1–8). Sem número, mostra `rotuloTopo` e esconde a barra. */
   passo?: number;
+  totalPassos?: number;
   rotuloTopo?: string;
   eyebrow: string;
   titulo: ReactNode;
@@ -28,6 +29,7 @@ type Props = {
 export function Passo({
   voltar,
   passo,
+  totalPassos = PASSOS_PERFIL,
   rotuloTopo,
   eyebrow,
   titulo,
@@ -53,6 +55,7 @@ export function Passo({
         eyebrow={eyebrow}
         frase={frase ?? (typeof titulo === "string" ? titulo : eyebrow)}
         passo={passo}
+        totalPassos={totalPassos}
       />
       <Tela
         style={estilo}
@@ -74,7 +77,7 @@ export function Passo({
                 className={`-ml-2 flex min-h-11 items-center px-2 text-[13px] font-semibold ${cor.link}`}
               />
               <span className={`eyebrow !text-[10px] lg:hidden ${cor.suave}`}>
-                {passo ? `passo ${passo} de ${PASSOS_PERFIL}` : rotuloTopo}
+                {passo ? `passo ${passo} de ${totalPassos}` : rotuloTopo}
               </span>
             </div>
             {passo ? (
@@ -82,11 +85,11 @@ export function Passo({
                 className="mt-2 flex gap-1.5 lg:hidden"
                 role="progressbar"
                 aria-valuemin={1}
-                aria-valuemax={PASSOS_PERFIL}
+                aria-valuemax={totalPassos}
                 aria-valuenow={passo}
                 aria-label="progresso do perfil"
               >
-                {Array.from({ length: PASSOS_PERFIL }, (_, i) => (
+                {Array.from({ length: totalPassos }, (_, i) => (
                   <i
                     key={i}
                     className={`h-1 flex-1 rounded-full ${

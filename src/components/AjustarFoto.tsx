@@ -25,10 +25,11 @@ type Formato = {
   guia?: number;
 };
 const FORMATOS: Record<"foto" | "capa" | "clube" | "livro", Formato> = {
-  foto: { qw: 260, qh: 260, sw: 400, sh: 400, titulo: "ajuste sua foto", redondo: true, qualidade: 0.85 },
-  capa: { qw: 300, qh: 150, sw: 2000, sh: 1000, titulo: "ajuste a capa", redondo: false, qualidade: 0.85, guia: 0.47 },
-  clube: { qw: 330, qh: 110, sw: 1500, sh: 500, titulo: "ajuste a capa do clube", redondo: false, qualidade: 0.8, guia: 0.6 },
-  livro: { qw: 200, qh: 300, sw: 400, sh: 600, titulo: "ajuste a capa do livro", redondo: false, qualidade: 0.85 },
+  // tamanhos de saída: as imagens ficam guardadas no perfil (base64) e descem pela rede a cada leitura
+  foto: { qw: 260, qh: 260, sw: 320, sh: 320, titulo: "ajuste sua foto", redondo: true, qualidade: 0.8 },
+  capa: { qw: 300, qh: 150, sw: 1400, sh: 700, titulo: "ajuste a capa", redondo: false, qualidade: 0.76, guia: 0.47 },
+  clube: { qw: 330, qh: 110, sw: 1200, sh: 400, titulo: "ajuste a capa do clube", redondo: false, qualidade: 0.76, guia: 0.6 },
+  livro: { qw: 200, qh: 300, sw: 300, sh: 450, titulo: "ajuste a capa do livro", redondo: false, qualidade: 0.78 },
 };
 
 type Props = {
@@ -51,6 +52,7 @@ export function AjustarFoto({ src, formato = "foto", posY = 50, onCancelar, onPr
   const [QW] = useState(() => (typeof window === "undefined" ? QW0 : Math.min(QW0, window.innerWidth - 48)));
   const QH = Math.round((QW * QH0) / QW0);
   const [img, setImg] = useState<HTMLImageElement | null>(null);
+  const [erro,setErro]=useState(false);
   const [zoom, setZoom] = useState(1);
   const [pos, setPos] = useState({ x: 0, y: 0 });
   // centro da faixa "no computador", em fração da altura do quadro
@@ -62,8 +64,11 @@ export function AjustarFoto({ src, formato = "foto", posY = 50, onCancelar, onPr
 
   useEffect(() => {
     const i = new Image();
+    setErro(false);
     i.onload = () => setImg(i);
+    i.onerror = () => setErro(true);
     i.src = src;
+    return ()=>{i.onload=null;i.onerror=null};
   }, [src]);
 
   useEffect(() => {
@@ -162,19 +167,19 @@ export function AjustarFoto({ src, formato = "foto", posY = 50, onCancelar, onPr
       aria-modal="true"
       aria-labelledby="titulo-ajustar"
     >
-      <div className={`w-full animate-subir rounded-t-[28px] bg-creme px-6 pt-6 pb-[max(24px,env(safe-area-inset-bottom))] sm:rounded-[28px] ${QW0 > 400 ? "max-w-[560px]" : "max-w-[430px]"}`}>
+      <div className={`max-h-[94dvh] w-full overflow-y-auto animate-subir rounded-t-[20px] bg-creme px-5 pt-5 pb-[max(20px,env(safe-area-inset-bottom))] sm:rounded-[20px] ${QW0 > 400 ? "max-w-[560px]" : "max-w-[430px]"}`}>
         <h2
           id="titulo-ajustar"
           ref={titulo}
           tabIndex={-1}
           style={{ outline: "none" }}
-          className="font-display text-2xl font-semibold italic text-bordo"
+          className="font-revista text-[24px] leading-tight text-ameixa"
         >
-          {textoTitulo}
+          {textoTitulo[0].toUpperCase()+textoTitulo.slice(1)}
         </h2>
         <p className="mt-1 text-[13px] text-cinza">
-          arraste para cima, para baixo e para os lados, e use o zoom para aproximar.
-          {guia ? " no celular aparece o quadro todo; no computador, só a faixa marcada, que sobe e desce junto quando você arrasta." : ""}
+          Arraste a imagem para posicionar e ajuste a aproximação.
+          {guia ? " A faixa tracejada indica a área visível em telas largas." : ""}
         </p>
 
         <div
@@ -205,7 +210,7 @@ export function AjustarFoto({ src, formato = "foto", posY = 50, onCancelar, onPr
             />
           ) : (
             <span className="absolute inset-0 flex items-center justify-center font-accent text-sm italic text-cinza">
-              abrindo…
+              {erro?"Não foi possível abrir a imagem":"Abrindo imagem…"}
             </span>
           )}
           <span
@@ -225,7 +230,8 @@ export function AjustarFoto({ src, formato = "foto", posY = 50, onCancelar, onPr
           ) : null}
         </div>
 
-        <label className="mt-6 flex items-center gap-3">
+        <div className="mt-5 flex items-center justify-between gap-2"><span className="text-[13px] font-semibold text-ameixa">Zoom</span><button type="button" onClick={()=>{setZoom(1);setPos({x:0,y:0});setFaixa(0.5)}} className="min-h-10 text-xs font-semibold text-bordo">Centralizar imagem</button></div>
+        <label className="flex items-center gap-3">
           <span aria-hidden className="text-sm text-cinza">
             −
           </span>
@@ -244,12 +250,13 @@ export function AjustarFoto({ src, formato = "foto", posY = 50, onCancelar, onPr
           </span>
         </label>
 
+        {guia ? <div className="mt-2 rounded-xl border border-linha bg-creme-quente p-3"><div className="flex items-center justify-between gap-3"><label htmlFor="ajuste-desktop" className="text-[13px] font-semibold text-ameixa">Enquadramento no computador</label><span className="text-xs text-ameixa/70">{Math.round(((faixa-guia/2)/(1-guia))*100)}%</span></div><input id="ajuste-desktop" type="range" min={0} max={100} step={1} value={Math.round(((faixa-guia/2)/(1-guia))*100)} onChange={e=>setFaixa(guia/2+Number(e.target.value)/100*(1-guia))} className="h-10 w-full accent-bordo"/><div className="flex justify-between text-[11px] text-ameixa/70"><span>Topo</span><span>Base</span></div></div>:null}
         <div className="mt-4 flex gap-2.5">
           <Botao variante="contorno" className="flex-1" onClick={onCancelar}>
-            cancelar
+            Cancelar
           </Botao>
           <Botao className="flex-1" onClick={pronto} disabled={!img}>
-            usar esta foto
+            {formato==="capa"||formato==="clube"?"Usar capa":"Usar foto"}
           </Botao>
         </div>
       </div>

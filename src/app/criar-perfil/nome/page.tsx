@@ -24,6 +24,7 @@ export default function NomePage() {
     <Passo
       voltar={{ href: "/entrar", rotulo: "entrar" }}
       passo={1}
+      totalPassos={2}
       eyebrow="primeira página da sua ficha"
       frase="ficha de leitora nº 0001"
       titulo={
@@ -36,7 +37,7 @@ export default function NomePage() {
       descricao="é assim que seus amigos vão te reconhecer nas fichas e no clube."
       rodape={
         <BotaoLink
-          href="/criar-perfil/foto"
+          href="/criar-perfil/gostos"
           desabilitado={!podeContinuar}
           onClick={() => atualizar({ usuario: usuarioMostrado })}
         >

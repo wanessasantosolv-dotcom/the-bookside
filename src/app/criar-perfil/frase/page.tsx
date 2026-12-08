@@ -22,7 +22,7 @@ export default function FrasePage() {
       titulo="uma frase sobre você"
       descricao="escolha uma sugestão ou deixe a sua. ela aparece logo abaixo do nome."
       rodape={
-        <BotaoLink href="/criar-perfil/meta" desabilitado={!frase.trim()}>
+        <BotaoLink href="/criar-perfil/meta">
           continuar
         </BotaoLink>
       }

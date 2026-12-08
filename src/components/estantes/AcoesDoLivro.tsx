@@ -1,5 +1,6 @@
 "use client";
 
+import { dadosDoTermino, PerguntaTermino, type Termino } from "@/components/PerguntaTermino";
 import { useState, type ReactNode } from "react";
 import { NOME_STATUS, statusDe, type AcaoDoMenu } from "@/components/estantes/Biblioteca";
 import { todasAsEstantes } from "@/lib/estantes";
@@ -41,17 +42,21 @@ export function useAcoesDoLivro() {
   const editarLivro = usePerfil((s) => s.editarLivro);
   const removerLivro = usePerfil((s) => s.removerLivro);
   const [removendo, setRemovendo] = useState<LivroSalvo | null>(null);
+  const [concluindo, setConcluindo] = useState<LivroSalvo | null>(null);
   const minhas = todasAsEstantes(proprias ?? []).filter((e) => e.propria);
 
   const noLista = (l: LivroSalvo, e: { id: string; propria?: { livros?: { id: string }[] } }) => !!l.estantes?.includes(e.id) || !!e.propria?.livros?.some((x) => x.id === l.id);
   const base = (l: LivroSalvo) => ({ id: l.id, titulo: l.titulo, autor: l.autor, capa: l.capa, genero: l.genero });
-  const mudarStatus = (l: LivroSalvo, s: StatusLivro) =>
+  const mudarStatus = (l: LivroSalvo, s: StatusLivro, termino?: Termino) => {
+    if (s === "lido" && !termino) return setConcluindo(l);
     editarLivro(base(l), {
       status: s,
       ...(s === "lendo" && !l.iniciadoEm ? { iniciadoEm: agora() } : {}),
-      ...(s === "lido" && !l.lidoEm ? { lidoEm: agora() } : {}),
+      ...(termino ? { ...dadosDoTermino(termino), paginaAtual: l.paginas ?? l.paginaAtual } : {}),
       ...(s === "pausado" || s === "abandonado" ? { paradoEm: agora() } : {}),
     });
+
+  };
 
   const acoesDoLivro = (l: LivroSalvo): AcaoDoMenu[] => {
     const favs = idsFavoritos ?? [];
@@ -109,6 +114,10 @@ export function useAcoesDoLivro() {
         </button>
       </div>
     </Janela>
+  ) : concluindo ? (
+    <PerguntaTermino titulo={concluindo.titulo} autor={concluindo.autor} capa={concluindo.capa}
+      anterior={concluindo} onCancelar={() => setConcluindo(null)}
+      onConfirmar={(termino) => { mudarStatus(concluindo, "lido", termino); setConcluindo(null); }} />
   ) : null;
 
   return { acoesDoLivro, estantesDoLivro, janela };

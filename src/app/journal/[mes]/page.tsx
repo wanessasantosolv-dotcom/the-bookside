@@ -164,7 +164,7 @@ function Leitura({ chave }: { chave: string }) {
           </div>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
             <Link href={`/story?tipo=mes&mes=${chave}`} className="font-semibold text-cinza hover:text-bordo">
-              wrapped clássico do mês
+              Criar story do mês
             </Link>
             <button
               type="button"
@@ -265,12 +265,12 @@ export default function EdicaoPage() {
   const hoje = new Date();
   const chave = lerChave(mes ?? "") ? mes : chaveDoMes(hoje.getFullYear(), hoje.getMonth());
   return (
-    <AppShell aba="perfil">
+    <AppShell aba="jornada">
       <div className="flex flex-1 flex-col lg:bg-jornal">
         <div className="mx-auto w-full max-w-[1180px] px-6 pb-16 lg:px-12 lg:pt-6">
           <header className="flex items-center justify-between pt-2 pb-2 lg:pt-0">
             <Voltar
-              padrao="/perfil?aba=jornada"
+              padrao="/numeros"
               rotulo="jornada"
               className="-ml-2 flex min-h-11 items-center px-2 text-[13px] font-semibold text-bordo"
             />

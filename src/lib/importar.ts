@@ -5,9 +5,16 @@ import type { FormatoLivro, NotasDetalhe, Reacao } from "@/lib/perfil-store";
  * Importar livros lidos de uma vez: de uma lista colada (um livro por linha,
  * "título - 14/04 ★★★½") ou de um arquivo .json com fichas completas.
  */
+/** a estante de origem (Goodreads: read, to-read, currently-reading, did-not-finish) */
+export type EstanteImport = "lido" | "quero" | "lendo" | "abandonado";
+
 export type ItemImport = {
   titulo: string;
   autor?: string;
+  /** ISBN-13 ou 10, quando o arquivo traz (Goodreads, Skoob pela extensão) */
+  isbn?: string;
+  /** a estante no app de origem; sem estante = lido */
+  estante?: EstanteImport;
   /** AAAA-MM-DD */
   lidoEm?: string;
   /** só o ano da leitura (sem dia e mês) */

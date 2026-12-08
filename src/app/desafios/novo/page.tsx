@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { AppShell } from "@/components/AppShell";
@@ -49,6 +50,7 @@ function Formulario() {
   const router = useRouter();
   const params = useSearchParams();
   const modelo = modelos.find((m) => m.id === params.get("modelo"));
+  const clubeInicial=params.get("clube")??"";
   const [titulo, setTitulo] = useState(modelo?.titulo ?? "");
   const [tipo, setTipo] = useState<TipoDesafio>(modelo?.tipo ?? "livros");
   const [meta, setMeta] = useState(String(modelo?.meta ?? 5));
@@ -56,8 +58,8 @@ function Formulario() {
   const [fim, setFim] = useState(
     somarDias(diaHoje(), (modelo?.dias ?? 30) - 1),
   );
-  const [com, setCom] = useState<"sozinha" | "amigos" | "clube">("sozinha");
-  const [clubeId, setClubeId] = useState("");
+  const [com, setCom] = useState<"sozinha" | "amigos" | "clube">(clubeInicial?"clube":"sozinha");
+  const [clubeId, setClubeId] = useState(clubeInicial);
   const [enviando, setEnviando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
   const clubes = useConsulta(() => meusClubes(), []);
@@ -65,10 +67,10 @@ function Formulario() {
   const metaN =
     tipo === "bingo" ? 9 : Math.max(1, Math.round(Number(meta) || 0));
   const valido =
-    titulo.trim() && metaN > 0 && fim >= inicio && (com !== "clube" || clubeId);
+    titulo.trim() && metaN > 0 && fim >= inicio && (com !== "clube" || !!clubes.dados?.some(c=>c.id===clubeId));
 
   async function criar() {
-    if (!valido) return;
+    if (!valido||enviando) return;
     setEnviando(true);
     setErro(null);
     try {
@@ -106,7 +108,7 @@ function Formulario() {
     }`;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6">{clubeInicial&&clubes.dados?.some(c=>c.id===clubeInicial)?<Link href={"/clubes/"+clubeInicial} className="inline-block text-sm font-semibold text-bordo">‹ Voltar ao clube</Link>:null}
       {modelo ? (
         <div
           className="rounded-xl p-5 text-creme lg:rounded-[6px]"
@@ -258,7 +260,7 @@ function Formulario() {
 
 export default function NovoDesafioPage() {
   return (
-    <AppShell aba="perfil">
+    <AppShell aba="jornada">
       <div className="flex flex-1 flex-col px-6 pt-2 pb-10 lg:bg-jornal lg:px-12 lg:pt-8">
         <div className="w-full max-w-[720px]">
           <Voltar

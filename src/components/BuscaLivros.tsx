@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { CapaLivro } from "@/components/CapaLivro";
 import { EstadoBusca, LinkCadastrar } from "@/components/EstadoBusca";
+import { livroNaEstante } from "@/lib/identidade-livro";
 import { useBuscaLivros } from "@/lib/catalogo";
 import { usePerfil, type StatusLivro } from "@/lib/perfil-store";
 
@@ -18,7 +19,7 @@ export function BuscaLivros({
   rotuloInicial?: string;
 }) {
   const livros = usePerfil((s) => s.livros);
-  const alternarLivro = usePerfil((s) => s.alternarLivro);
+  const guardarLivro = usePerfil((s) => s.guardarLivro);
   const [busca, setBusca] = useState("");
 
   const { estado, resultados } = useBuscaLivros(busca);
@@ -56,7 +57,7 @@ export function BuscaLivros({
       <EstadoBusca estado={estado} vazio={!resultados.length} termo={busca} />
       <ul>
         {(estado === "carregando" ? [] : resultados).map((l) => {
-          const naEstante = livros.some((x) => x.id === l.id);
+          const naEstante = !!livroNaEstante(livros, l);
           return (
             <li
               key={l.id}
@@ -79,9 +80,9 @@ export function BuscaLivros({
               </div>
               <button
                 type="button"
-                aria-pressed={naEstante}
+                disabled={naEstante}
                 onClick={() =>
-                  alternarLivro({
+                  guardarLivro({
                     id: l.id,
                     titulo: l.titulo,
                     autor: l.autor,

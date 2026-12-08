@@ -1,3 +1,4 @@
+import { FaixaImportacao } from "@/components/importacao/FaixaImportacao";
 import { VigiaGeneros } from "@/components/VigiaGeneros";
 import Link from "next/link";
 import { BotaoMais } from "@/components/BotaoMais";
@@ -18,10 +19,12 @@ export function AppShell({
   className = "",
   style,
   menuCelular = true,
+  mostrarMais = true,
 }: {
   aba: Aba;
   /** false: telas com botão fixo embaixo não mostram o menu inferior no celular */
   menuCelular?: boolean;
+  mostrarMais?: boolean;
   children: ReactNode;
   className?: string;
   style?: CSSProperties;
@@ -68,6 +71,7 @@ export function AppShell({
       </aside>
 
       <main className="relative mx-auto flex min-h-dvh w-full max-w-[720px] flex-col bg-creme text-ameixa sm:border-x sm:border-linha lg:mx-0 lg:max-w-none lg:min-w-0 lg:flex-1 lg:border-x-0">
+        <FaixaImportacao />
         <div className="flex flex-1 flex-col">{children}</div>
         {menuCelular ? (
           <>
@@ -76,7 +80,7 @@ export function AppShell({
             <div className="lg:hidden">
               <NavInferior ativa={aba} />
             </div>
-            <BotaoMais />
+            {mostrarMais ? <BotaoMais /> : null}
           </>
         ) : null}
       </main>

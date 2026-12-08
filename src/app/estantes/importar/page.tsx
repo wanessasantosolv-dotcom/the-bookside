@@ -1,630 +1,466 @@
 "use client";
 
 import Link from "next/link";
-
-import { diaLocal } from "@/lib/datas";
-import { Voltar } from "@/components/Voltar";
-import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
-import { AppShell } from "@/components/AppShell";
-import { Animacao } from "@/components/Animacao";
+import { useMemo, useRef, useState } from "react";
+import { TelaApp } from "@/components/AppShell";
 import { CapaLivro } from "@/components/CapaLivro";
-import { botaoPrincipal, campo, rotuloCampo } from "@/components/clube/Pecas";
+import { useHidratado } from "@/components/PerfilHidratacao";
+import { Voltar } from "@/components/Voltar";
 import { buscaDoApp, type LivroBusca } from "@/lib/catalogo";
 import { corDoLivro } from "@/lib/cores";
-import {
-  acharLivro,
-  normalizar,
-  type ItemImport,
-} from "@/lib/importar";
-import {
-  usePerfil,
-  type FormatoLivro,
-  type LivroSalvo,
-  type Reacao,
-} from "@/lib/perfil-store";
+import { ESTANTES, estanteDe, resolverItem, resumo, useImportacao, type ItemFila } from "@/lib/importacao";
+import { normalizar, type EstanteImport, type ItemImport } from "@/lib/importar";
+import { usePerfil } from "@/lib/perfil-store";
 import { lerComoTexto, lerCsv, lerTextoQualquer, lerXlsx, planilhaParaItens } from "@/lib/planilha";
-import { reacoes } from "@/lib/reacoes";
-import { formatos } from "@/lib/formatos";
-import { semPublicar } from "@/lib/social";
 
-type Linha = {
-  item: ItemImport;
-  opcoes: LivroBusca[];
-  escolhido: number;
-  /** AAAA-MM-DD; vazio = sem data */
-  lidoEm: string;
-  /** só o ano (quando não se sabe o dia nem o mês) */
-  lidoAno?: number;
-  nota: number;
-  reacao?: Reacao;
-  formato?: FormatoLivro;
-  incluir: boolean;
-  /** busca manual aberta nesta linha */
-  termo?: string;
-  buscando?: boolean;
+/*
+ * Importar livros, no estilo dos apps que já fazem isso bem:
+ * origem → resumo do arquivo (escolher estantes) → importação em segundo plano → revisar só o que precisa.
+ */
+
+type Origem = "goodreads" | "storygraph" | "skoob" | "lista";
+
+const ORIGENS: { id: Origem | "kindle"; nome: string; detalhe: string; cls: string; icone: string }[] = [
+  { id: "goodreads", nome: "Goodreads", detalhe: "Também Maratona e outros no mesmo formato", cls: "bg-citacao-suave text-citacao-tinta", icone: "M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7" },
+  { id: "storygraph", nome: "StoryGraph", detalhe: "Arquivo exportado do StoryGraph", cls: "bg-meta-suave text-meta-tinta", icone: "M4 20V10M10 20V4M16 20v-7M22 20H2" },
+  { id: "skoob", nome: "Skoob", detalhe: "Com uma extensão gratuita do navegador", cls: "bg-descoberta-suave text-descoberta-tinta", icone: "M4 5h4v14H4zM10 5h4v14h-4zM16 6l3.5-1 3 13-3.5 1z" },
+  { id: "kindle", nome: "Kindle", detalhe: "Livros e trechos destacados", cls: "bg-diario-suave text-diario-tinta", icone: "M6 2h12a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1zM9 18h6" },
+  { id: "lista", nome: "Planilha ou lista", detalhe: "Excel, CSV ou um livro por linha", cls: "bg-papel text-tinta-suave", icone: "M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" },
+];
+
+const PASSOS: Record<Origem, string[]> = {
+  goodreads: ["No site do Goodreads, abra My Books e depois Import and export.", "Toque em Export Library e baixe o arquivo .csv quando ficar pronto.", "Envie o arquivo aqui. Lidos, quero ler, lendo e abandonados entram com notas, datas e resenhas."],
+  storygraph: ["No StoryGraph, abra Manage Account e depois Export StoryGraph Library.", "Baixe o arquivo .csv que chega por e-mail ou fica disponível na página.", "Envie o arquivo aqui."],
+  skoob: ["O Skoob não tem exportação própria. No computador, instale uma extensão gratuita que exporta a estante do Skoob em formato Goodreads (procure “Skoob para Goodreads” na Chrome Web Store).", "Com o Skoob aberto e logado, use a extensão para gerar o arquivo .csv.", "Envie o arquivo aqui."],
+  lista: ["Planilha do Excel (.xlsx) ou .csv com colunas como título, autor, data, nota e estante.", "Ou cole uma lista com um livro por linha, como “Torto arado - 14/04 ★★★★”.", "A data é quando você terminou e é opcional."],
 };
 
-const notas = [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5];
-const rotuloNota = (n: number) =>
-  n
-    ? `${"★".repeat(Math.floor(n))}${n % 1 ? "½" : ""} (${String(n).replace(".", ",")})`
-    : "sem nota";
-const hoje = () => diaLocal();
-const espera = (ms: number) => new Promise((ok) => setTimeout(ok, ms));
-
-/** Busca esperta para cada linha da lista (título, autoria e tradução do título). */
-function acharOpcoes(item: ItemImport): Promise<LivroBusca[]> {
-  return acharLivro(item);
+function Ic({ d, tamanho = 20 }: { d: string; tamanho?: number }) {
+  return (
+    <svg aria-hidden width={tamanho} height={tamanho} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+      <path d={d} />
+    </svg>
+  );
 }
 
-export default function ImportarPage() {
-  const router = useRouter();
-  const livros = usePerfil((s) => s.livros);
-  const editarLivro = usePerfil((s) => s.editarLivro);
+const CONTAGEM: Record<EstanteImport, [string, string]> = { lido: ["lido", "lidos"], quero: ["quero ler", "quero ler"], lendo: ["lendo", "lendo"], abandonado: ["abandonado", "abandonados"] };
+
+const cartao = "rounded-[16px] bg-creme-quente shadow-[0_0_0_1px_var(--color-linha)]";
+const botao = "inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-bordo px-6 text-[15px] font-semibold text-creme hover:bg-bordo-suave disabled:opacity-40 sm:w-auto";
+const botaoLinha = "inline-flex h-11 items-center justify-center rounded-full border border-bege px-5 text-[14px] font-semibold text-ameixa hover:border-bordo";
+
+// ───────── 1. origem e arquivo ─────────
+
+function Escolher({ aoLer }: { aoLer: (itens: ItemImport[], arquivo: string, origem: string) => void }) {
+  const [origem, setOrigem] = useState<Origem | null>(null);
   const [texto, setTexto] = useState("");
-  const [linhas, setLinhas] = useState<Linha[] | null>(null);
-  const [progresso, setProgresso] = useState<{
-    feito: number;
-    total: number;
-  } | null>(null);
   const [erro, setErro] = useState<string | null>(null);
-  const arquivo = useRef<HTMLInputElement>(null);
+  const [lendo, setLendo] = useState(false);
+  const entrada = useRef<HTMLInputElement>(null);
+  const nomeOrigem = ORIGENS.find((o) => o.id === origem)?.nome ?? "Arquivo";
 
-  async function procurar(itens: ItemImport[]) {
-    if (!itens.length)
-      return setErro(
-        "não achei nenhum livro. escreva um por linha, como “três - 27/05”.",
-      );
-    setErro(null);
-    setProgresso({ feito: 0, total: itens.length });
-    const resultado: Linha[] = [];
-    for (const [i, item] of itens.entries()) {
-      const opcoes = await acharOpcoes(item);
-      resultado.push({
-        item,
-        opcoes,
-        escolhido: opcoes.length ? 0 : -1,
-        lidoEm: item.lidoEm ?? "",
-        lidoAno: item.lidoEm ? undefined : item.lidoAno,
-        nota: item.nota ?? 0,
-        reacao: item.reacao,
-        formato: item.formato,
-        incluir: true,
-      });
-      setProgresso({ feito: i + 1, total: itens.length });
-      await espera(350);
-    }
-    setProgresso(null);
-    setLinhas(resultado);
-  }
-
-  async function abrirArquivo(f: File | undefined) {
+  async function abrir(f: File | undefined) {
     if (!f) return;
+    setErro(null);
+    setLendo(true);
     const nome = f.name.toLowerCase();
     try {
-      if (/\.(xlsx|xlsm)$/.test(nome))
-        return await procurar(planilhaParaItens(await lerXlsx(await f.arrayBuffer())));
-      if (/\.xls$/.test(nome))
-        return setErro(
-          "esse é o excel antigo (.xls). no excel, use “salvar como” .xlsx ou .csv e tente de novo.",
-        );
-      // zip (xlsx sem a extensão certa, como vem de alguns celulares)
+      let itens: ItemImport[];
       const cabeca = new Uint8Array(await f.slice(0, 4).arrayBuffer());
-      if (cabeca[0] === 0x50 && cabeca[1] === 0x4b)
-        return await procurar(planilhaParaItens(await lerXlsx(await f.arrayBuffer())));
-      const conteudo = await lerComoTexto(f);
-      if (/\.(csv|tsv)$/.test(nome))
-        return await procurar(planilhaParaItens(lerCsv(conteudo)));
-      // json (do app ou de outros apps), csv sem extensão ou lista
-      await procurar(lerTextoQualquer(conteudo));
-    } catch {
+      if (/\.xls$/.test(nome)) throw new Error("xls");
+      if (/\.(xlsx|xlsm)$/.test(nome) || (cabeca[0] === 0x50 && cabeca[1] === 0x4b)) itens = planilhaParaItens(await lerXlsx(await f.arrayBuffer()), { todasEstantes: true });
+      else {
+        const conteudo = await lerComoTexto(f);
+        itens = /\.(csv|tsv)$/.test(nome) ? planilhaParaItens(lerCsv(conteudo), { todasEstantes: true }) : lerTextoQualquer(conteudo, { todasEstantes: true });
+      }
+      if (!itens.length) throw new Error("vazio");
+      aoLer(itens, f.name, nomeOrigem);
+    } catch (e) {
       setErro(
-        "não consegui ler esse arquivo. aceito excel (.xlsx), .csv, .json ou .txt, inclusive os exportados do goodreads, storygraph e skoob.",
+        (e as Error).message === "xls"
+          ? "Esse é o formato antigo do Excel (.xls). No Excel, use “Salvar como” .xlsx ou .csv e tente de novo."
+          : (e as Error).message === "vazio"
+            ? "Não encontramos livros nesse arquivo. Confira se é o arquivo exportado e tente de novo."
+            : "Não conseguimos ler esse arquivo. Aceitamos .csv, .xlsx, .json e .txt.",
       );
+    } finally {
+      setLendo(false);
+      if (entrada.current) entrada.current.value = "";
     }
   }
 
-  function mudar(i: number, dados: Partial<Linha>) {
-    setLinhas((ls) => ls!.map((l, k) => (k === i ? { ...l, ...dados } : l)));
-  }
+  return (
+    <div>
+      <h1 className="font-revista text-[28px] leading-tight text-ameixa lg:text-[32px]">Importar livros</h1>
+      <p className="mt-1 text-[14px] text-cinza">Traga sua estante de outro app, sem começar do zero.</p>
 
-  async function procurarDeNovo(i: number, termo: string) {
-    if (!linhas || termo.trim().length < 2) return;
-    mudar(i, { buscando: true });
-    // "procurar de novo" usa a mesma busca da tela de buscar (título, autoria ou os dois)
-    const opcoes = (
-      await buscaDoApp(termo.trim()).catch(() => [] as LivroBusca[])
-    ).slice(0, 12);
-    mudar(i, {
-      opcoes,
-      escolhido: opcoes.length ? 0 : -1,
-      buscando: false,
-      termo: opcoes.length ? undefined : termo,
-    });
-  }
+      <ul className="mt-5 space-y-2">
+        {ORIGENS.map((o) => {
+          const ativa = origem === o.id;
+          const conteudo = (
+            <>
+              <span className={`grid size-11 flex-none place-items-center rounded-[12px] ${o.cls}`}>
+                <Ic d={o.icone} />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-[15px] font-semibold text-ameixa">{o.nome}</span>
+                <span className="block text-[13px] text-cinza">{o.detalhe}</span>
+              </span>
+              <Ic d={ativa ? "M6 15l6-6 6 6" : "M9 6l6 6-6 6"} tamanho={18} />
+            </>
+          );
+          return (
+            <li key={o.id}>
+              {o.id === "kindle" ? (
+                <Link href="/estantes/kindle" className={`flex items-center gap-3 p-3 text-cinza hover:text-bordo ${cartao}`}>
+                  {conteudo}
+                </Link>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setOrigem(ativa ? null : (o.id as Origem));
+                    setErro(null);
+                  }}
+                  aria-expanded={ativa}
+                  className={`flex w-full items-center gap-3 p-3 text-left text-cinza hover:text-bordo ${cartao} ${ativa ? "shadow-[0_0_0_2px_var(--color-bordo)]" : ""}`}
+                >
+                  {conteudo}
+                </button>
+              )}
+              {ativa ? (
+                <div className="mt-2 rounded-[16px] bg-papel p-4">
+                  <ol className="space-y-2 text-[14px] leading-snug text-tinta-suave">
+                    {PASSOS[o.id as Origem].map((p, i) => (
+                      <li key={i} className="flex gap-3">
+                        <span className="grid size-6 flex-none place-items-center rounded-full bg-creme-quente text-[12px] font-semibold text-bordo">{i + 1}</span>
+                        <span>{p}</span>
+                      </li>
+                    ))}
+                  </ol>
+                  <input ref={entrada} type="file" hidden accept=".csv,.tsv,.xlsx,.xlsm,.xls,.json,.txt,text/csv,application/json,text/plain,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" onChange={(e) => abrir(e.target.files?.[0])} />
+                  <button type="button" onClick={() => entrada.current?.click()} disabled={lendo} className={`mt-4 ${botao}`}>
+                    <Ic d="M12 16V4M7 9l5-5 5 5M5 20h14" tamanho={18} />
+                    {lendo ? "Lendo o arquivo…" : "Escolher arquivo"}
+                  </button>
+                  {o.id === "lista" ? (
+                    <div className="mt-4">
+                      <label htmlFor="lista" className="text-[13px] font-semibold text-ameixa">
+                        Ou cole a lista
+                      </label>
+                      <textarea id="lista" value={texto} onChange={(e) => setTexto(e.target.value)} rows={6} placeholder={"Torto arado - 14/04 ★★★★\nKindred - 20/05\nA hora da estrela"} className="mt-1.5 w-full resize-y rounded-[12px] border border-bege bg-creme-quente p-3 font-mono text-[13px] text-ameixa outline-none focus:border-bordo" />
+                      <button
+                        type="button"
+                        disabled={!texto.trim()}
+                        onClick={() => {
+                          const itens = lerTextoQualquer(texto, { todasEstantes: true });
+                          if (!itens.length) return setErro("Não encontramos livros na lista. Escreva um por linha.");
+                          aoLer(itens, "Lista colada", "Lista");
+                        }}
+                        className={`mt-2 ${botaoLinha}`}
+                      >
+                        Usar esta lista
+                      </button>
+                    </div>
+                  ) : null}
+                  {erro ? (
+                    <p role="alert" className="mt-3 text-[13px] font-semibold text-erro">
+                      {erro}
+                    </p>
+                  ) : null}
+                </div>
+              ) : null}
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
 
-  function salvar() {
-    if (!linhas) return;
-    const escolhidas = linhas.filter((l) => l.incluir);
-    semPublicar(() => {
-      for (const l of escolhidas) {
-        const achado = l.escolhido >= 0 ? l.opcoes[l.escolhido] : undefined;
-        const titulo = achado?.titulo ?? l.item.titulo;
-        const existente = livros.find(
-          (x) =>
-            (achado && x.id === achado.id) ||
-            normalizar(x.titulo) === normalizar(titulo) ||
-            normalizar(x.titulo) === normalizar(l.item.titulo),
-        );
-        const base: Pick<
-          LivroSalvo,
-          "id" | "titulo" | "autor" | "capa" | "genero"
-        > = existente
-          ? {
-              id: existente.id,
-              titulo: existente.titulo,
-              autor: existente.autor,
-              capa: existente.capa,
-              genero: existente.genero,
-            }
-          : {
-              id:
-                achado?.id ??
-                `imp-${normalizar(l.item.titulo).replace(/ /g, "-")}`,
-              titulo,
-              autor:
-                achado?.autor ??
-                (l.item.autor?.toLowerCase() || "autoria desconhecida"),
-              capa: achado?.capa,
-              genero: achado?.genero,
-            };
-        const paginas = l.item.paginas ?? achado?.paginas ?? existente?.paginas;
-        const it = l.item;
-        editarLivro(base, {
-          status: l.reacao === "abandonei" ? "abandonado" : "lido",
-          lidoEm: l.lidoEm
-            ? new Date(`${l.lidoEm}T12:00:00`).toISOString()
-            : l.lidoAno
-              ? new Date(`${l.lidoAno}-01-01T12:00:00`).toISOString()
-              : existente?.lidoEm,
-          lidoSoAno: l.lidoEm ? undefined : l.lidoAno ? true : existente?.lidoSoAno,
-          ...(l.reacao ? { reacao: l.reacao } : {}),
-          ...(l.reacao === "favoritado" ? { amei: true } : {}),
-          ...(l.formato ? { formato: l.formato } : {}),
-          iniciadoEm: it.iniciadoEm
-            ? new Date(`${it.iniciadoEm}T12:00:00`).toISOString()
-            : existente?.iniciadoEm,
-          paginas,
-          paginaAtual: paginas,
-          nota: l.nota || undefined,
-          ...(it.notas
-            ? {
-                notas: {
-                  personagens: 0,
-                  plot: 0,
-                  escrita: 0,
-                  final: 0,
-                  ...it.notas,
-                },
-              }
-            : {}),
-          ...(it.personagem ? { personagem: it.personagem } : {}),
-          ...(it.citacao ? { citacao: it.citacao } : {}),
-          ...(it.resenha ? { resenha: it.resenha } : {}),
-        });
-      }
-    });
-    router.push(`/estantes/lidos?importados=${escolhidas.length}`);
-  }
+// ───────── 2. resumo do arquivo ─────────
 
-  const titulo =
-    "font-display text-[32px] leading-[1.1] font-semibold italic text-bordo lg:font-revista lg:text-[40px] lg:font-normal lg:text-tinta";
+function Resumo({ itens, arquivo, origem, voltar }: { itens: ItemImport[]; arquivo: string; origem: string; voltar: () => void }) {
+  const livros = usePerfil((s) => s.livros);
+  const iniciar = useImportacao((s) => s.iniciar);
+  const [incluir, setIncluir] = useState<Record<EstanteImport, boolean>>({ lido: true, quero: true, lendo: true, abandonado: true });
+  const [duplicados, setDuplicados] = useState<"manter" | "atualizar">("manter");
+
+  // o mesmo livro duas vezes no arquivo vira um só
+  const unicos = useMemo(() => {
+    const m = new Map<string, ItemImport>();
+    for (const i of itens) m.set(`${normalizar(i.titulo)}|${normalizar(i.autor ?? "")}`, i);
+    return [...m.values()];
+  }, [itens]);
+  const porEstante = useMemo(() => {
+    const c: Record<EstanteImport, number> = { lido: 0, quero: 0, lendo: 0, abandonado: 0 };
+    for (const i of unicos) c[estanteDe(i)]++;
+    return c;
+  }, [unicos]);
+  const titulos = useMemo(() => new Set(livros.map((l) => normalizar(l.titulo))), [livros]);
+  const escolhidos = unicos.filter((i) => incluir[estanteDe(i)]);
+  const repetidos = escolhidos.filter((i) => titulos.has(normalizar(i.titulo))).length;
+  const comNota = unicos.filter((i) => i.nota).length;
 
   return (
-    <AppShell aba="estantes">
-      <div className="flex flex-1 flex-col pb-8 lg:bg-jornal lg:px-12 lg:py-8">
-        <header className="flex items-center justify-between px-6 pt-2 lg:px-0 lg:pt-0">
-          <Voltar
-            padrao="/estantes"
-            rotulo="estantes"
-            className="-ml-2 flex min-h-11 items-center px-2 text-[13px] font-semibold text-bordo"
-          />
-          <span className="text-[11px] font-semibold tracking-[.16em] text-bordo uppercase">
-            importar
-          </span>
-        </header>
+    <div>
+      <button type="button" onClick={voltar} className="-ml-2 flex min-h-11 items-center px-2 text-[13px] font-semibold text-bordo">
+        ‹ Escolher outro arquivo
+      </button>
+      <p className="mt-2 truncate text-[13px] text-cinza">
+        {origem} · {arquivo}
+      </p>
+      <h1 className="mt-1 font-revista text-[32px] leading-none text-ameixa tabular-nums">
+        {unicos.length} {unicos.length === 1 ? "livro" : "livros"}
+      </h1>
+      <p className="mt-1.5 text-[14px] text-cinza">
+        Escolha o que entra na sua estante{comNota ? `. ${comNota} têm nota` : ""}.
+      </p>
 
-        {progresso ? (
-          <Animacao
-            tipo="pilha"
-            titulo="procurando na estante"
-            sub={`${progresso.feito} de ${progresso.total} livros encontrados`}
-          />
-        ) : !linhas ? (
-          <div className="px-6 lg:max-w-[640px] lg:px-0">
-            <h1 className={`mt-4 ${titulo}`}>importar lidos</h1>
-            <p className="mt-1.5 font-accent text-sm italic text-cinza">
-              cole sua lista e o app acha cada livro, com capa ✦
-            </p>
-            <Link
-              href="/estantes/kindle"
-              className="mt-4 flex items-center justify-between gap-3 rounded-[12px] border border-dashed border-bege px-4 py-3 text-[13px] hover:border-bordo lg:rounded-[4px]"
-            >
-              <span>
-                <b className="font-semibold text-ameixa">lê no kindle?</b>{" "}
-                <span className="text-cinza">
-                  traga os livros e os trechos marcados de lá.
+      <ul className="mt-5 space-y-2">
+        {ESTANTES.map((e) =>
+          porEstante[e.id] ? (
+            <li key={e.id}>
+              <label className={`flex min-h-14 cursor-pointer items-center gap-3 px-4 ${cartao}`}>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[15px] font-semibold text-ameixa">{e.nome}</span>
+                  <span className="block text-[13px] text-cinza tabular-nums">{porEstante[e.id]}</span>
                 </span>
-              </span>
-              <span className="flex-none text-xs font-semibold text-bordo">
-                kindle →
-              </span>
-            </Link>
-            <label className="mt-6 block">
-              <span className={rotuloCampo}>um livro por linha</span>
-              <textarea
-                value={texto}
-                onChange={(e) => setTexto(e.target.value)}
-                rows={10}
-                placeholder={
-                  "guerra da papoula - 14/04 ★★★½\nquarta asa - 20/05\ntrês - 27/05 ★★★★"
-                }
-                className={`${campo} resize-y font-mono text-[13px]`}
-              />
-            </label>
-            <p className="mt-2 text-xs text-cinza">
-              a data é quando você terminou e é opcional, assim como as
-              estrelas — dá para ajustar tudo na próxima tela.
-            </p>
-            <p className="mt-1 text-xs text-cinza">
-              também dá para abrir uma planilha do excel (.xlsx) ou .csv com
-              colunas como <b>título</b>, <b>autor</b>, <b>data</b>,{" "}
-              <b>nota</b>, <b>veredito</b> e <b>resenha</b> — o export do
-              goodreads funciona direto.
-            </p>
-            {erro ? (
-              <p role="alert" className="mt-3 text-[13px] text-bordo">
-                {erro}
-              </p>
-            ) : null}
-            <div className="mt-6 flex flex-wrap gap-2.5">
-              <button
-                type="button"
-                onClick={() => procurar(lerTextoQualquer(texto))}
-                disabled={!texto.trim()}
-                className={`${botaoPrincipal} max-w-[320px]`}
-              >
-                procurar os livros
-              </button>
-              <button
-                type="button"
-                onClick={() => arquivo.current?.click()}
-                className="flex min-h-[52px] items-center rounded-pill border border-bordo px-6 text-[15px] font-semibold text-bordo"
-              >
-                abrir arquivo
-              </button>
-              <input
-                ref={arquivo}
-                type="file"
-                accept=".xlsx,.xlsm,.xls,.csv,.tsv,.json,.txt,application/json,text/plain,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-                className="sr-only"
-                tabIndex={-1}
-                onChange={(e) => {
-                  void abrirArquivo(e.target.files?.[0]);
-                  e.target.value = "";
-                }}
-              />
-            </div>
-          </div>
-        ) : (
-          <div className="px-6 lg:max-w-[820px] lg:px-0">
-            <h1 className={`mt-4 ${titulo}`}>confira antes de salvar</h1>
-            <p className="mt-1.5 font-accent text-sm italic text-cinza">
-              {linhas.filter((l) => l.incluir).length} de {linhas.length} livros
-              vão para os lidos. nada disso aparece no feed dos amigos.
-            </p>
-            <div className="mt-4 flex flex-wrap gap-2 text-xs">
-              <button
-                type="button"
-                onClick={() =>
-                  setLinhas((ls) => ls!.map((l) => ({ ...l, lidoEm: "", lidoAno: undefined })))
-                }
-                className="min-h-9 rounded-pill border border-bege px-3.5 font-semibold text-ameixa hover:border-bordo"
-              >
-                todos sem data
-              </button>
-              <button
-                type="button"
-                onClick={() =>
-                  setLinhas((ls) =>
-                    ls!.map((l) => ({ ...l, lidoEm: l.item.lidoEm ?? "", lidoAno: l.item.lidoEm ? undefined : l.item.lidoAno })),
-                  )
-                }
-                className="min-h-9 rounded-pill border border-bege px-3.5 font-semibold text-ameixa hover:border-bordo"
-              >
-                voltar às datas da lista
-              </button>
-            </div>
-            <ul className="mt-3">
-              {linhas.map((l, i) => {
-                const achado =
-                  l.escolhido >= 0 ? l.opcoes[l.escolhido] : undefined;
-                const ja = livros.some(
-                  (x) =>
-                    (achado && x.id === achado.id) ||
-                    normalizar(x.titulo) ===
-                      normalizar(achado?.titulo ?? l.item.titulo) ||
-                    normalizar(x.titulo) === normalizar(l.item.titulo),
-                );
-                return (
-                  <li
-                    key={i}
-                    className={`border-t border-linha py-4 lg:border-fio ${l.incluir ? "" : "opacity-50"}`}
-                  >
-                    <div className="flex gap-3.5">
-                      <CapaLivro
-                        titulo={achado?.titulo ?? l.item.titulo}
-                        capa={achado?.capa}
-                        cor={corDoLivro(achado?.id ?? l.item.titulo)}
-                        className="w-[54px] self-start [&>span:last-child]:text-[8px]"
-                      />
-                      <div className="min-w-0 flex-1 space-y-2">
-                        <div className="flex items-start justify-between gap-2">
-                          <p className="text-xs text-cinza">
-                            você escreveu: <i>{l.item.titulo}</i>
-                            {ja ? (
-                              <span className="ml-1 font-semibold text-bordo">
-                                · já está na estante (será atualizado)
-                              </span>
-                            ) : null}
-                          </p>
-                          <label className="flex min-h-9 flex-none items-center gap-1.5 text-xs">
-                            <input
-                              type="checkbox"
-                              checked={l.incluir}
-                              onChange={(e) =>
-                                mudar(i, { incluir: e.target.checked })
-                              }
-                              className="size-4 accent-bordo"
-                            />
-                            incluir
-                          </label>
-                        </div>
-                        <label className="block">
-                          <span className="sr-only">qual livro é</span>
-                          <select
-                            value={l.escolhido}
-                            onChange={(e) =>
-                              mudar(i, { escolhido: Number(e.target.value) })
-                            }
-                            className="min-h-11 w-full rounded-md border border-linha bg-creme-quente px-3 text-sm"
-                          >
-                            {l.opcoes.map((o, k) => (
-                              <option key={o.id} value={k}>
-                                {o.titulo} — {o.autor}
-                                {o.ano ? ` (${o.ano})` : ""}
-                              </option>
-                            ))}
-                            <option value={-1}>
-                              cadastrar manualmente (só o que escrevi)
-                            </option>
-                          </select>
-                        </label>
-                        {l.termo === undefined ? (
-                          <button
-                            type="button"
-                            onClick={() => mudar(i, { termo: l.item.titulo })}
-                            className="min-h-9 text-xs font-semibold text-bordo underline underline-offset-4"
-                          >
-                            {l.opcoes.length
-                              ? "não é esse? procurar de novo"
-                              : "nada encontrado · procurar de novo"}
-                          </button>
-                        ) : (
-                          <form
-                            onSubmit={(e) => {
-                              e.preventDefault();
-                              void procurarDeNovo(i, l.termo ?? "");
-                            }}
-                            className="flex gap-2"
-                          >
-                            <label className="min-w-0 flex-1">
-                              <span className="sr-only">
-                                buscar por título ou autoria
-                              </span>
-                              <input
-                                type="search"
-                                value={l.termo}
-                                onChange={(e) =>
-                                  mudar(i, { termo: e.target.value })
-                                }
-                                placeholder="título ou autoria"
-                                className="min-h-10 w-full rounded-md border border-linha bg-creme-quente px-3 text-sm outline-none focus:border-bordo"
-                              />
-                            </label>
-                            <button
-                              type="submit"
-                              disabled={l.buscando}
-                              className="min-h-10 rounded-pill bg-bordo px-4 text-xs font-semibold text-creme disabled:opacity-60"
-                            >
-                              {l.buscando ? "procurando…" : "procurar"}
-                            </button>
-                          </form>
-                        )}
-                        {l.termo !== undefined &&
-                        !l.buscando &&
-                        !l.opcoes.length ? (
-                          <p className="text-xs text-cinza">
-                            tente só o título, ou o título em inglês.
-                          </p>
-                        ) : null}
-                        <div className="flex flex-wrap items-center gap-2">
-                          {l.lidoAno && !l.lidoEm ? (
-                            <label className="flex items-center gap-2 text-xs text-cinza">
-                              li em
-                              <input
-                                type="number"
-                                inputMode="numeric"
-                                min={1900}
-                                max={new Date().getFullYear()}
-                                value={l.lidoAno}
-                                onChange={(e) => mudar(i, { lidoAno: Number(e.target.value) || undefined })}
-                                aria-label="ano da leitura"
-                                className="min-h-10 w-20 rounded-md border border-linha bg-creme-quente px-2 text-sm text-ameixa"
-                              />
-                              <span>· sem dia e mês</span>
-                            </label>
-                          ) : (
-                            <label className="flex items-center gap-2 text-xs text-cinza">
-                              terminei em
-                              <input
-                                type="date"
-                                value={l.lidoEm}
-                                max={hoje()}
-                                onChange={(e) =>
-                                  mudar(i, { lidoEm: e.target.value, lidoAno: undefined })
-                                }
-                                className="min-h-10 rounded-md border border-linha bg-creme-quente px-2 text-sm text-ameixa"
-                              />
-                            </label>
-                          )}
-                          <button
-                            type="button"
-                            aria-pressed={!!l.lidoAno && !l.lidoEm}
-                            onClick={() =>
-                              l.lidoAno && !l.lidoEm
-                                ? mudar(i, { lidoAno: undefined, lidoEm: `${l.lidoAno}-01-01` })
-                                : mudar(i, { lidoAno: Number((l.lidoEm || hoje()).slice(0, 4)), lidoEm: "" })
-                            }
-                            className={`min-h-10 rounded-pill px-3 text-xs font-semibold ${l.lidoAno && !l.lidoEm ? "bg-bordo text-creme" : "border border-bege text-ameixa"}`}
-                          >
-                            só sei o ano
-                          </button>
-                          <button
-                            type="button"
-                            aria-pressed={!l.lidoEm && !l.lidoAno}
-                            onClick={() =>
-                              mudar(i, !l.lidoEm && !l.lidoAno ? { lidoEm: hoje() } : { lidoEm: "", lidoAno: undefined })
-                            }
-                            className={`min-h-10 rounded-pill px-3 text-xs font-semibold ${!l.lidoEm && !l.lidoAno ? "bg-bordo text-creme" : "border border-bege text-ameixa"}`}
-                          >
-                            sem data
-                          </button>
-                          <label className="flex items-center gap-2 text-xs text-cinza">
-                            nota
-                            <select
-                              value={l.nota}
-                              onChange={(e) =>
-                                mudar(i, { nota: Number(e.target.value) })
-                              }
-                              className="min-h-10 rounded-md border border-linha bg-creme-quente px-2 text-sm text-bordo"
-                            >
-                              {notas.map((n) => (
-                                <option key={n} value={n}>
-                                  {rotuloNota(n)}
-                                </option>
-                              ))}
-                            </select>
-                          </label>
-                        </div>
-                        <div
-                          role="group"
-                          aria-label="veredito"
-                          className="flex flex-wrap gap-1.5"
-                        >
-                          {reacoes.map((r) => {
-                            const on = l.reacao === r.id;
-                            return (
-                              <button
-                                key={r.id}
-                                type="button"
-                                aria-pressed={on}
-                                onClick={() =>
-                                  mudar(i, { reacao: on ? undefined : r.id })
-                                }
-                                className={`flex h-8 items-center gap-1 rounded-pill border px-2.5 text-[11px] font-semibold ${on ? "text-white" : "border-bege text-ameixa"}`}
-                                style={
-                                  on
-                                    ? { background: r.cor, borderColor: r.cor }
-                                    : undefined
-                                }
-                              >
-                                <span
-                                  aria-hidden
-                                  style={on ? undefined : { color: r.cor }}
-                                >
-                                  {r.emoji}
-                                </span>
-                                {r.nome}
-                              </button>
-                            );
-                          })}
-                        </div>
-                        <div
-                          role="group"
-                          aria-label="como leu"
-                          className="flex flex-wrap gap-1.5"
-                        >
-                          {formatos.map((f) => {
-                            const on = l.formato === f.id;
-                            return (
-                              <button
-                                key={f.id}
-                                type="button"
-                                aria-pressed={on}
-                                onClick={() =>
-                                  mudar(i, { formato: on ? undefined : f.id })
-                                }
-                                className={`h-8 rounded-pill px-3 text-[11px] font-semibold ${on ? "bg-bordo text-creme" : "border border-bege text-ameixa"}`}
-                              >
-                                {f.curto}
-                              </button>
-                            );
-                          })}
-                        </div>
-                        {l.item.personagem ||
-                        l.item.citacao ||
-                        l.item.resenha ||
-                        l.item.notas ? (
-                          <p className="text-xs text-cinza">
-                            ✦ com ficha:{" "}
-                            {[
-                              l.item.notas && "critérios",
-                              l.item.personagem && "personagem",
-                              l.item.citacao && "citação",
-                              l.item.resenha && "comentário",
-                            ]
-                              .filter(Boolean)
-                              .join(", ")}
-                          </p>
-                        ) : null}
-                      </div>
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
-            <div className="sticky bottom-[var(--altura-menu)] mt-4 flex gap-2.5 bg-gradient-to-t from-creme via-creme to-creme/0 pt-5 pb-3 lg:static lg:bg-none">
-              <button
-                type="button"
-                onClick={salvar}
-                disabled={!linhas.some((l) => l.incluir)}
-                className={`${botaoPrincipal} max-w-[420px]`}
-              >
-                salvar {linhas.filter((l) => l.incluir).length} nos lidos
-              </button>
-              <button
-                type="button"
-                onClick={() => setLinhas(null)}
-                className="min-h-[52px] px-4 text-sm font-semibold text-cinza underline underline-offset-4"
-              >
-                voltar
-              </button>
-            </div>
-          </div>
+                <input type="checkbox" checked={incluir[e.id]} onChange={(ev) => setIncluir({ ...incluir, [e.id]: ev.target.checked })} className="peer sr-only" />
+                <span aria-hidden className="relative h-7 w-12 flex-none rounded-full bg-bege transition-colors peer-checked:bg-bordo peer-focus-visible:ring-2 peer-focus-visible:ring-bordo peer-focus-visible:ring-offset-2 after:absolute after:top-1 after:left-1 after:size-5 after:rounded-full after:bg-creme after:transition-transform peer-checked:after:translate-x-5" />
+              </label>
+            </li>
+          ) : null,
         )}
+      </ul>
+
+      {repetidos ? (
+        <fieldset className="mt-6">
+          <legend className="text-[14px] font-semibold text-ameixa">
+            {repetidos} {repetidos === 1 ? "livro já está" : "livros já estão"} na sua estante
+          </legend>
+          <div role="radiogroup" className="mt-2 grid grid-cols-2 gap-1 rounded-[12px] bg-papel p-1">
+            {(
+              [
+                ["manter", "Manter os meus"],
+                ["atualizar", "Atualizar com o arquivo"],
+              ] as const
+            ).map(([id, nome]) => (
+              <button key={id} type="button" role="radio" aria-checked={duplicados === id} onClick={() => setDuplicados(id)} className={`min-h-11 rounded-[9px] px-2 text-[13px] ${duplicados === id ? "bg-creme-quente font-semibold text-bordo shadow-[0_0_0_1px_var(--color-linha)]" : "text-cinza"}`}>
+                {nome}
+              </button>
+            ))}
+          </div>
+          <p className="mt-1.5 text-[12px] text-cinza">{duplicados === "manter" ? "Nada muda nos livros que você já tem." : "Datas, notas e resenhas do arquivo completam esses livros."}</p>
+        </fieldset>
+      ) : null}
+
+      <button type="button" disabled={!escolhidos.length} onClick={() => iniciar({ itens: escolhidos, arquivo, origem, duplicados })} className={`mt-7 ${botao}`}>
+        Importar {escolhidos.length} {escolhidos.length === 1 ? "livro" : "livros"}
+      </button>
+      <p className="mt-2 text-[12px] text-cinza">A importação continua enquanto você usa o app. Se fechar, ela continua de onde parou quando você voltar.</p>
+    </div>
+  );
+}
+
+// ───────── 3 e 4. andamento, resultado e revisão ─────────
+
+function Revisar({ x }: { x: ItemFila }) {
+  const [termo, setTermo] = useState(x.item.titulo);
+  const [opcoes, setOpcoes] = useState<LivroBusca[]>(x.opcoes ?? []);
+  const [buscando, setBuscando] = useState(false);
+  const [buscou, setBuscou] = useState(false);
+  async function buscar() {
+    if (termo.trim().length < 2) return;
+    setBuscando(true);
+    setOpcoes((await buscaDoApp(termo.trim()).catch(() => [] as LivroBusca[])).slice(0, 8));
+    setBuscando(false);
+    setBuscou(true);
+  }
+  const estante = { lido: "Lido", quero: "Quero ler", lendo: "Lendo", abandonado: "Abandonado" }[estanteDe(x.item)];
+  return (
+    <li className={`p-4 ${cartao}`}>
+      <div className="flex gap-3">
+        {/* a capa da sugestão mais provável; sem nenhuma, uma capa com o título do arquivo */}
+        <span className="w-[52px] flex-none">
+          <CapaLivro titulo={x.item.titulo} capa={opcoes[0]?.capa} cor={corDoLivro(normalizar(x.item.titulo))} className="w-full" />
+        </span>
+        <span className="min-w-0">
+          <span className="block text-[15px] font-semibold text-ameixa">{x.item.titulo}</span>
+          <span className="block text-[13px] text-cinza">{[x.item.autor, estante].filter(Boolean).join(" · ")}</span>
+          <span className="mt-1 block text-[12px] text-tinta-suave">
+            {x.estado === "nao-achado" && !buscou ? "Não encontrado no catálogo" : opcoes.length > 1 ? "Escolha a edição abaixo" : opcoes.length ? "Confirme se é este" : ""}
+            {x.item.nota ? ` · nota ${String(x.item.nota).replace(".", ",")}` : ""}
+            {x.item.lidoEm ? ` · lido em ${x.item.lidoEm.split("-").reverse().join("/")}` : ""}
+          </span>
+        </span>
       </div>
-    </AppShell>
+      {opcoes.length ? (
+        <ul className="-mx-4 mt-3 flex gap-3 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {opcoes.map((o) => (
+            <li key={o.id} className="w-[84px] flex-none">
+              <button type="button" onClick={() => resolverItem(x.chave, o)} className="group block w-full text-left">
+                <span className="block overflow-hidden rounded-[2px_5px_5px_2px] ring-bordo group-hover:ring-2 group-focus-visible:ring-2">
+                  <CapaLivro titulo={o.titulo} capa={o.capa} cor={corDoLivro(o.id)} className="w-full [&>span:last-child]:hidden" />
+                </span>
+                <span className="mt-1 line-clamp-2 block text-[12px] leading-tight text-ameixa">{o.titulo}</span>
+                <span className="line-clamp-1 block text-[11px] text-cinza">{o.autor}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      <form
+        className="mt-3 flex gap-2"
+        onSubmit={(e) => {
+          e.preventDefault();
+          void buscar();
+        }}
+      >
+        <input value={termo} onChange={(e) => setTermo(e.target.value)} aria-label={`Buscar ${x.item.titulo}`} className="h-11 min-w-0 flex-1 rounded-[10px] border border-bege bg-creme px-3 text-[14px] text-ameixa outline-none focus:border-bordo" />
+        <button type="submit" disabled={buscando} className={botaoLinha}>
+          {buscando ? "Buscando…" : "Buscar"}
+        </button>
+      </form>
+      {buscou && !opcoes.length ? <p className="mt-2 text-[13px] text-cinza">Nada encontrado. Tente outro título ou o nome da autoria.</p> : null}
+      <div className="mt-2 flex flex-wrap gap-x-4">
+        <button type="button" onClick={() => resolverItem(x.chave, "como-esta")} className="min-h-10 text-[13px] font-semibold text-bordo hover:underline">
+          Adicionar como está no arquivo
+        </button>
+        <button type="button" onClick={() => resolverItem(x.chave, "ignorar")} className="min-h-10 text-[13px] text-cinza hover:text-ameixa">
+          Não importar
+        </button>
+      </div>
+    </li>
+  );
+}
+
+function Andamento() {
+  const imp = useImportacao((s) => s.atual)!;
+  const descartar = useImportacao((s) => s.descartar);
+  const desfazer = useImportacao((s) => s.desfazer);
+  const r = resumo(imp);
+  const pendentes = imp.itens.filter((x) => x.estado === "revisar" || x.estado === "nao-achado");
+  const porEstante = useMemo(() => {
+    const c: Record<EstanteImport, number> = { lido: 0, quero: 0, lendo: 0, abandonado: 0 };
+    for (const x of imp.itens) if (x.estado === "importado") c[estanteDe(x.item)]++;
+    return c;
+  }, [imp.itens]);
+
+  if (imp.situacao === "desfeita")
+    return (
+      <div>
+        <h1 className="font-revista text-[28px] leading-tight text-ameixa">Importação desfeita</h1>
+        <p className="mt-1.5 text-[14px] text-cinza">Sua estante voltou a ser como era antes de importar {imp.arquivo ? `“${imp.arquivo}”` : "o arquivo"}.</p>
+        <button type="button" onClick={descartar} className={`mt-6 ${botao}`}>
+          Importar outro arquivo
+        </button>
+      </div>
+    );
+
+  const importando = imp.situacao === "importando";
+  return (
+    <div>
+      <p className="truncate text-[13px] text-cinza">
+        {imp.origem} · {imp.arquivo}
+      </p>
+      {importando ? (
+        <>
+          <h1 className="mt-1 font-revista text-[28px] leading-tight text-ameixa">Importando seus livros</h1>
+          <p className="mt-4 flex justify-between text-[14px] text-tinta-suave tabular-nums" aria-live="polite">
+            <span>
+              {r.feitos} de {r.total}
+            </span>
+            <span>{r.pct}%</span>
+          </p>
+          <span className="mt-2 block h-2 overflow-hidden rounded-full bg-papel" role="progressbar" aria-valuenow={r.pct} aria-valuemin={0} aria-valuemax={100} aria-label="Andamento da importação">
+            <span className="block h-full rounded-full bg-bordo transition-[width] duration-500" style={{ width: `${Math.max(2, r.pct)}%` }} />
+          </span>
+          <p className="mt-3 text-[13px] text-cinza">
+            {r.importado} na estante{r.mantido ? ` · ${r.mantido} ${r.mantido === 1 ? "já estava" : "já estavam"} lá` : ""}
+            {pendentes.length ? ` · ${pendentes.length} para revisar no fim` : ""}
+          </p>
+          <div className="mt-5 rounded-[16px] bg-descoberta-suave p-4 text-[14px] leading-snug text-ameixa">Pode sair desta tela. A importação continua enquanto o app estiver aberto, e uma faixa no topo mostra o andamento.</div>
+          <Link href="/estantes" className={`mt-5 ${botaoLinha}`}>
+            Ir para as estantes
+          </Link>
+        </>
+      ) : (
+        <>
+          <h1 className="mt-1 font-revista text-[32px] leading-none text-ameixa tabular-nums">
+            {r.importado} {r.importado === 1 ? "livro importado" : "livros importados"}
+          </h1>
+          <p className="mt-2 text-[14px] text-cinza">
+            {ESTANTES.filter((e) => porEstante[e.id])
+              .map((e) => `${porEstante[e.id]} ${CONTAGEM[e.id][porEstante[e.id] === 1 ? 0 : 1]}`)
+              .join(" · ")}
+            {r.mantido ? `${porEstante.lido + porEstante.quero + porEstante.lendo + porEstante.abandonado ? " · " : ""}${r.mantido} ${r.mantido === 1 ? "já estava" : "já estavam"} na estante` : ""}
+          </p>
+          <div className="mt-5 flex flex-wrap gap-2">
+            <Link href="/estantes" className={botaoLinha}>
+              Ver estantes
+            </Link>
+            {imp.antes.length ? (
+              <button
+                type="button"
+                onClick={() => {
+                  if (confirm(`Desfazer a importação? ${imp.antes.length} ${imp.antes.length === 1 ? "livro volta" : "livros voltam"} a ser como eram antes.`)) desfazer();
+                }}
+                className="inline-flex h-11 items-center px-3 text-[14px] text-cinza hover:text-bordo"
+              >
+                Desfazer importação
+              </button>
+            ) : null}
+          </div>
+        </>
+      )}
+
+      {pendentes.length && !importando ? (
+        <section aria-labelledby="t-revisar" className="mt-8">
+          <h2 id="t-revisar" className="text-[17px] font-semibold text-ameixa">
+            {pendentes.length} {pendentes.length === 1 ? "precisa" : "precisam"} de você
+          </h2>
+          <p className="mt-0.5 text-[13px] text-cinza">Não tivemos certeza da edição ou não encontramos o livro.</p>
+          <ul className="mt-3 space-y-3">
+            {pendentes.map((x) => (
+              <Revisar key={x.chave} x={x} />
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
+      {!importando ? (
+        <button type="button" onClick={descartar} className="mt-8 min-h-11 text-[13px] font-semibold text-bordo hover:underline">
+          {pendentes.length ? "Terminar depois e importar outro arquivo" : "Importar outro arquivo"}
+        </button>
+      ) : null}
+    </div>
+  );
+}
+
+// ───────── tela ─────────
+
+export default function ImportarPage() {
+  const hidratado = useHidratado();
+  const email = usePerfil((s) => s.email);
+  const imp = useImportacao((s) => s.atual);
+  const [lido, setLido] = useState<{ itens: ItemImport[]; arquivo: string; origem: string } | null>(null);
+  const minha = !!imp && imp.dono === email;
+
+  return (
+    <TelaApp aba="estantes">
+      <div className="flex flex-1 flex-col px-5 pt-2 pb-10 lg:px-0 lg:pt-0">
+        <Voltar padrao="/estantes" rotulo="estantes" className="-ml-2 flex min-h-11 items-center self-start px-2 text-[13px] font-semibold text-bordo" />
+        <div className="mt-3 max-w-[560px]">
+          {!hidratado ? null : minha ? (
+            <Andamento />
+          ) : lido ? (
+            <Resumo {...lido} voltar={() => setLido(null)} />
+          ) : (
+            <Escolher aoLer={(itens, arquivo, origem) => setLido({ itens, arquivo, origem })} />
+          )}
+        </div>
+      </div>
+    </TelaApp>
   );
 }

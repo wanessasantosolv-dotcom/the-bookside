@@ -38,22 +38,9 @@ export function CalendarioDeLeitura({ livros, anoSelecionado, compacto = false }
     () => new Date(anoSelecionado ?? hoje.getFullYear(), anoSelecionado && anoSelecionado !== hoje.getFullYear() ? 0 : hoje.getMonth(), 1),
   );
 
-  // para cada livro: o intervalo de dias em que esteve sendo lido
-  const intervalos = useMemo(
-    () =>
-      [...leiturasConcluidas(livros).filter((l) => !l.lidoSoAno && !l.lidoSoMes), ...registrosUnicos(livros).filter((l) => l.status === "lendo")]
-        .map((l) => {
-          const fim = l.status === "lido" ? diaDe(l.lidoEm) : dia(new Date());
-          const inicio = diaDe(l.iniciadoEm) ?? fim;
-          return { l, inicio, fim };
-        })
-        .filter(
-          (x): x is { l: LivroSalvo; inicio: string; fim: string } =>
-            !!x.inicio && !!x.fim,
-        ),
-    [livros],
-  );
-
+  // Apenas datas registradas; o intervalo entre início e fim não prova leitura diária.
+  const concluidas = useMemo(() => leiturasConcluidas(livros).filter(l => !l.lidoSoAno && !l.lidoSoMes && !!l.lidoEm), [livros]);
+  const registros = useMemo(() => registrosUnicos(livros), [livros]);
   const ano = ref.getFullYear();
   const mes = ref.getMonth();
   const diasNoMes = new Date(ano, mes + 1, 0).getDate();
@@ -66,23 +53,14 @@ export function CalendarioDeLeitura({ livros, anoSelecionado, compacto = false }
 
   const doDia = (d: number) => {
     const chave = dia(new Date(ano, mes, d));
-    const terminou = intervalos.filter(
-      (x) => x.l.status === "lido" && x.fim === chave,
-    );
-    const lendo = intervalos.filter(
-      (x) => x.inicio <= chave && x.fim >= chave && !terminou.includes(x),
-    );
-    return {
-      chave,
-      terminou: terminou.map((x) => x.l),
-      lendo: lendo.map((x) => x.l),
-    };
+    const terminou = concluidas.filter(l => diaDe(l.lidoEm) === chave);
+    const ids = new Set(terminou.map(l=>l.id));
+    const lendo = registros.filter(l => !ids.has(l.id) && l.diasLeitura?.includes(chave));
+    return { chave, terminou, lendo };
   };
 
   const prefixo = `${ano}-${String(mes + 1).padStart(2, "0")}`;
-  const terminadosNoMes = intervalos.filter(
-    (x) => x.l.status === "lido" && x.fim.startsWith(prefixo),
-  ).length;
+  const terminadosNoMes = concluidas.filter(l => diaDe(l.lidoEm)?.startsWith(prefixo)).length;
   const diasLendo = celulas.filter(
     (d) => d && (doDia(d).lendo.length || doDia(d).terminou.length),
   ).length;
@@ -103,14 +81,14 @@ export function CalendarioDeLeitura({ livros, anoSelecionado, compacto = false }
         <p className="text-[10px] font-semibold tracking-[.2em] text-bordo uppercase lg:text-grafite">
           calendário de leitura
         </p>
-        <Titulo className="mt-1 font-display text-[34px] leading-none font-semibold italic text-bordo lg:font-revista lg:text-[44px] lg:font-normal lg:text-tinta">
+        <Titulo className="mt-1 font-texto text-xl leading-tight font-semibold capitalize text-ameixa">
           {MESES[mes]} <span className="text-cinza">{ano}</span>
         </Titulo>
-        <p className="mt-2 font-accent text-sm italic text-cinza">
+        <p className="mt-2 text-sm text-cinza">
           {terminadosNoMes
-            ? `${terminadosNoMes} ${terminadosNoMes === 1 ? "livro terminado" : "livros terminados"} · ${diasLendo} ${diasLendo === 1 ? "dia" : "dias"} com livro aberto`
+            ? `${terminadosNoMes} ${terminadosNoMes === 1 ? "livro terminado" : "livros terminados"} · ${diasLendo} ${diasLendo === 1 ? "dia" : "dias"} com leitura registrada`
             : diasLendo
-              ? `${diasLendo} ${diasLendo === 1 ? "dia" : "dias"} com livro aberto`
+              ? `${diasLendo} ${diasLendo === 1 ? "dia" : "dias"} com leitura registrada`
               : "nenhuma leitura marcada neste mês"}
         </p>
       </div>
@@ -155,84 +133,25 @@ export function CalendarioDeLeitura({ livros, anoSelecionado, compacto = false }
       {celulas.map((d, i) => {
         if (!d) return <span key={`v${i}`} />;
         const { terminou, lendo } = doDia(d);
-        const principal = terminou[0];
+        const exibidos = [...terminou, ...lendo];
         return (
-          <div
-            key={d}
-            className={`relative ${compacto ? "aspect-square max-h-20" : "aspect-[2/3]"} overflow-hidden rounded-[6px] border ${
-              ehHoje(d)
-                ? "border-bordo ring-1 ring-bordo"
-                : "border-linha"
-            } ${futuro(d) ? "opacity-40" : ""} ${principal ? "" : "bg-creme-quente"}`}
-          >
-            {principal ? (
-              <Link
-                href={`/livro/${principal.id}`}
-                title={`terminou ${principal.titulo}`}
-                className="absolute inset-0"
-              >
-                <CapaLivro
-                  titulo={principal.titulo}
-                  capa={principal.capa}
-                  cor={corDoLivro(principal.id)}
-                  className="h-full w-full !rounded-none !shadow-none [&>span:last-child]:text-[7px]"
-                />
-                <span className="absolute right-0.5 bottom-0.5 flex size-4 items-center justify-center rounded-full bg-bordo text-[9px] font-bold text-creme sm:size-5 sm:text-[10px]">
-                  ✓
-                </span>
-                {terminou.length > 1 ? (
-                  <span className="absolute bottom-0.5 left-0.5 rounded-pill bg-creme/90 px-1 text-[9px] font-bold text-bordo">
-                    +{terminou.length - 1}
-                  </span>
-                ) : null}
+          <div key={d} className={`relative aspect-[2/3] min-w-0 overflow-hidden rounded-md border bg-creme-quente ${ehHoje(d) ? "border-bordo ring-1 ring-bordo" : "border-linha"} ${futuro(d) ? "opacity-40" : ""}`}>
+            {exibidos.length === 1 ? (
+              <Link href={`/livro/${exibidos[0].id}`} title={exibidos[0].titulo} className="absolute inset-0">
+                <CapaLivro titulo={exibidos[0].titulo} capa={exibidos[0].capa} cor={corDoLivro(exibidos[0].id)} className="!h-full !w-full !rounded-none !shadow-none [&_img]:!object-cover"/>
               </Link>
-            ) : lendo.length === 1 ? (
-              <Link
-                href={`/livro/${lendo[0].id}`}
-                title={`lendo ${lendo[0].titulo}`}
-                className="absolute inset-0"
-              >
-                <CapaLivro
-                  titulo={lendo[0].titulo}
-                  capa={lendo[0].capa}
-                  cor={corDoLivro(lendo[0].id)}
-                  className="h-full w-full !rounded-none !shadow-none [&>span:last-child]:text-[7px]"
-                />
-                <span className="absolute right-0.5 bottom-0.5 flex size-4 items-center justify-center rounded-full border border-creme/80 bg-tinta/40 text-[9px] text-creme sm:size-5 sm:text-[10px]">
-                  📖
-                </span>
-              </Link>
-            ) : lendo.length ? (
-              <div className="absolute inset-x-1 bottom-1 flex justify-center -space-x-2.5">
-                {lendo.slice(0, 2).map((l, i) => (
-                  <Link
-                    key={l.id}
-                    href={`/livro/${l.id}`}
-                    title={`lendo ${l.titulo}`}
-                    className="w-[46%] max-w-[38px]"
-                    style={{ zIndex: lendo.length - i }}
-                  >
-                    <CapaLivro
-                      titulo={l.titulo}
-                      capa={l.capa}
-                      cor={corDoLivro(l.id)}
-                      className="w-full !shadow-[1px_0_0_rgba(249,245,238,.9),2px_4px_8px_-3px_rgba(43,20,32,.4)] [&>span:last-child]:hidden"
-                    />
+            ) : exibidos.length > 1 ? (
+              <div className="absolute inset-0 grid grid-cols-2 gap-px">
+                {exibidos.slice(0,2).map((l,i) => (
+                  <Link key={`${l.id}-${i}`} href={`/livro/${l.id}`} title={l.titulo} className="h-full min-w-0 overflow-hidden">
+                    <CapaLivro titulo={l.titulo} capa={l.capa} cor={corDoLivro(l.id)} className="!h-full !w-full !rounded-none !shadow-none [&_img]:!object-cover"/>
                   </Link>
                 ))}
               </div>
             ) : null}
-            <span
-              className={`absolute top-0.5 left-1 text-[10px] font-semibold sm:top-1 sm:left-1.5 sm:text-xs ${
-                principal || lendo.length === 1
-                  ? "rounded bg-creme/85 px-1 text-bordo"
-                  : ehHoje(d)
-                    ? "text-bordo"
-                    : "text-cinza"
-              }`}
-            >
-              {d}
-            </span>
+            <span className={`pointer-events-none absolute left-0.5 top-0.5 rounded px-1 text-[10px] font-medium tabular-nums ${exibidos.length ? "bg-creme/90 text-ameixa" : "text-cinza"}`}>{d}</span>
+            {terminou.length ? <span aria-label="Leitura concluída" className="pointer-events-none absolute bottom-0.5 right-0.5 grid size-4 place-items-center rounded-full bg-bordo text-[9px] text-creme">✓</span> : null}
+            {exibidos.length > 2 ? <span className="pointer-events-none absolute bottom-0.5 left-0.5 rounded bg-creme/90 px-1 text-[9px] text-cinza">+{exibidos.length-2}</span> : null}
           </div>
         );
       })}
@@ -246,7 +165,7 @@ export function CalendarioDeLeitura({ livros, anoSelecionado, compacto = false }
         dia em que terminou
       </span>
       <span>
-        capinhas pequenas: livros que estavam abertos naquele dia
+        Capas dos livros com progresso registrado naquele dia
       </span>
     </p>
     </section>

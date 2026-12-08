@@ -74,14 +74,21 @@ let espera: ReturnType<typeof setTimeout> | undefined;
  * Terminei um livro. Chamar DEPOIS de salvar. A meta só aparece quando a
  * leitura tem data no ano vigente (sem data ou de outro ano não conta).
  */
+let pausadas = false;
+/** durante uma importação em segundo plano, as conclusões não viram celebração (o resumo aparece no fim) */
+export function pausarCelebracoes(sim: boolean) {
+  pausadas = sim;
+}
+
 export function celebrarTermino(livro: LivroLido, estado: EstadoEstante, opcoes: { releitura?: boolean } = {}) {
+  if (pausadas) return;
   fila.push({ livro, estado, releitura: !!opcoes.releitura });
   clearTimeout(espera);
   espera = setTimeout(() => {
     const itens = fila;
     fila = [];
     if (itens.length > 2) {
-      celebrar({ tipo: "lote", titulo: `${itens.length} livros na estante`, chamada: "mais histórias na estante.", quantos: itens.length, texto: "registrados como lidos, com as datas que você informou." });
+      celebrar({ tipo: "lote", titulo: `${itens.length} livros na estante`, chamada: "Livros registrados", quantos: itens.length, texto: "Registrados como lidos, com as datas que você informou." });
       return;
     }
     for (const { livro: l, estado: e, releitura } of itens) {
@@ -91,7 +98,7 @@ export function celebrarTermino(livro: LivroLido, estado: EstadoEstante, opcoes:
       const totalLidos = e.livros.filter((x) => x.status === "lido").length;
       const meta = desteAno && e.meta ? { lidos: lidosNoAno, meta: e.meta, ano } : null;
       const bateu = !!meta && meta.lidos === meta.meta;
-      const chamada = bateu ? "entre tantas histórias." : releitura ? "de volta às páginas." : totalLidos === 1 ? "era uma vez." : "mais uma última página.";
+      const chamada = bateu ? "Meta alcançada" : releitura ? "Releitura concluída" : totalLidos === 1 ? "Primeira leitura concluída" : "Leitura concluída";
       celebrar({
         tipo: bateu ? "meta" : "livro",
         titulo: l.titulo,

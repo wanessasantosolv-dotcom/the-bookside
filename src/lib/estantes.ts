@@ -1,3 +1,4 @@
+import { livroDeCuradoria } from "@/lib/curadoria-visual";
 import { concluidasNoAno } from "@/lib/leituras";
 import { sugestoesDeLivros, type LivroCatalogo } from "@/lib/dados";
 import type {
@@ -93,8 +94,8 @@ export function infoDoLivro(
   /** livro visto na busca (Open Library), quando não está no catálogo local */
   daBusca?: LivroCatalogo,
 ): (Partial<LivroCatalogo> & LivroSalvo) | null {
-  const salvo = livros.find((l) => l.id === id);
-  const catalogo = sugestoesDeLivros.find((l) => l.id === id) ?? daBusca;
+  const salvo = livros.find((l) => l.id === id || l.idsAlternativos?.includes(id));
+  const catalogo = sugestoesDeLivros.find((l) => l.id === id) ?? daBusca ?? livroDeCuradoria(id);
   if (!salvo && !catalogo) return null;
   return {
     ...catalogo,

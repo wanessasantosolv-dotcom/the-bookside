@@ -1,3 +1,4 @@
+import {generosValidosDoLivro,generoSeguro} from "@/lib/genero-seguro";
 import { concluidasNoAno } from "@/lib/leituras";
 import { sugestoesDeLivros } from "@/lib/dados";
 import { formatos } from "@/lib/formatos";
@@ -19,7 +20,7 @@ const MESES = [
 ];
 
 export function generoDoLivro(l: LivroSalvo) {
-  return (l.classificacao?.genero || undefined) ?? l.genero ?? sugestoesDeLivros.find((c) => c.id === l.id)?.genero;
+  return generosValidosDoLivro(l)[0] ?? generoSeguro(sugestoesDeLivros.find((c) => c.id === l.id)?.genero);
 }
 
 export function paginasDoLivro(l: LivroSalvo) {

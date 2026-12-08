@@ -10,7 +10,8 @@ import { CapaDoLivro, PrateleiraMadeira } from "@/components/estantes/Biblioteca
 import { lembrarLivros } from "@/lib/catalogo";
 import { meusClubes } from "@/lib/clubes";
 import { estrelas, porDataDeLeitura } from "@/lib/estantes";
-import { generoGenerico, traduzirGenero } from "@/lib/generos";
+import { generoGenerico, generosDoCatalogo } from "@/lib/generos";
+import {generosSeguros,generosValidosDoLivro} from "@/lib/genero-seguro";
 import type { Match } from "@/lib/match";
 import { usePerfil, type LivroSalvo, type Perfil } from "@/lib/perfil-store";
 import { CATALOGO, ehCarta, type CartaId } from "@/lib/entrelinhas";
@@ -348,11 +349,11 @@ function ResenhaEmDestaque({ p, proprio, base }: { p: Perfil; proprio: boolean; 
 }
 
 function Preferencias({ p, proprio }: { p: Perfil; proprio: boolean }) {
-  const declaradas = (p.gostos ?? []).filter(Boolean);
+  const declaradas = generosSeguros(p.gostos ?? []);
   const conta = new Map<string, number>();
-  for (const l of p.livros.filter((x) => x.status === "lido" && !generoGenerico(x.genero))) {
-    const g = traduzirGenero(l.genero);
-    if (g) conta.set(g, (conta.get(g) ?? 0) + 1);
+  for (const l of p.livros.filter(x=>x.status==="lido")) {
+    const lista= l.classificacao?.genero ? generosValidosDoLivro(l) : generosDoCatalogo(l);
+    for(const g of new Set(generosSeguros(lista).filter(g=>!generoGenerico(g))))conta.set(g,(conta.get(g)??0)+1);
   }
   const lidos = [...conta.entries()]
     .sort((a, b) => b[1] - a[1])
@@ -639,9 +640,10 @@ export function PerfilEditorial({
           <header>
             {/* a disposição de antes: capa alta, ações sobre a capa, foto saindo da capa */}
             <div
-              className={`relative h-[150px] bg-cover bg-center sm:h-[220px] lg:h-[280px] lg:!bg-transparent lg:!bg-none ${p.capaImagem ? "" : `pat-${p.capa}`}`}
+              className={`relative h-[120px] bg-cover bg-center sm:h-[220px] lg:h-[280px] lg:!bg-transparent lg:!bg-none ${p.capaImagem ? "" : `pat-${p.capa}`}`}
               style={p.capaImagem ? { backgroundImage: `url("${p.capaImagem}")`, backgroundPosition: `center ${p.capaPosY ?? 50}%` } : undefined}
             >
+              {proprio ? <Link href="/perfil/editar?aba=imagens#t-visual" className="absolute top-3 left-3 inline-flex min-h-10 items-center gap-2 rounded-full bg-creme px-3 text-[12px] font-semibold text-ameixa shadow-sm lg:top-4 lg:left-14"><svg aria-hidden width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m3 17 6-5 4 4 4-5 4 4"/></svg>{p.capaImagem?"Editar capa":"Adicionar capa"}</Link>:null}
               {/* configurações: um acesso independente, no canto da capa */}
               {proprio ? (
                 <Link href="/configuracoes" aria-label="configurações" title="configurações" className="absolute top-3 right-3 grid size-10 place-items-center rounded-full bg-creme/85 text-bordo shadow-sm backdrop-blur-md hover:bg-creme lg:top-4 lg:right-14">
@@ -650,7 +652,7 @@ export function PerfilEditorial({
               ) : null}
               <div className="absolute bottom-0 left-5 translate-y-1/2 lg:left-14">
                 <span className="lg:hidden">
-                  <Foto p={p} tamanho={96} />
+                  <Foto p={p} tamanho={80} />
                 </span>
                 <span className="hidden lg:block">
                   <Foto p={p} tamanho={136} />
@@ -658,34 +660,25 @@ export function PerfilEditorial({
               </div>
             </div>
             {/* o nome fica fora da capa, ao lado da foto: sempre fácil de ler */}
-            <div className="flex flex-col gap-3 pt-2 pr-5 pl-[132px] lg:flex-row lg:items-end lg:justify-between lg:gap-6 lg:pt-4 lg:pl-[220px]">
+            <div className="flex flex-col gap-1.5 pt-2 pr-5 pl-[116px] lg:flex-row lg:items-end lg:justify-between lg:gap-6 lg:pt-4 lg:pl-[220px]">
               <div className="min-w-0 lg:flex-1">
-              <h1 className="font-display text-[26px] leading-[1.05] font-semibold text-[var(--acc)] italic lg:font-revista lg:text-[40px] lg:font-normal lg:text-[var(--tinta)]">
+              <h1 className="text-[23px] leading-[1.15] font-semibold text-[var(--acc)] lg:font-revista lg:text-[40px] lg:font-normal lg:text-[var(--tinta)]">
                 {nome}
               </h1>
               <p className="mt-1 text-[12px] font-semibold text-[var(--acc)]">@{p.usuario}</p>
               <Seguidores numeros={numeros} base={base} />
+              {ehCarta(p.cartaLiteraria?.carta) ? (
+                <Link href={proprio ? "/nas-entrelinhas?ver=carta" : `/nas-entrelinhas?carta=${p.cartaLiteraria!.carta}`} className="mt-1 inline-flex min-h-11 max-w-full items-center gap-2 text-[12px] text-[var(--acc)] hover:underline" aria-label="Ver arquétipo literário">
+                  <span className="shrink-0"><ArteCarta carta={p.cartaLiteraria!.carta as CartaId} largura={24} /></span>
+                  <span className="min-w-0 break-words">{CATALOGO[p.cartaLiteraria!.carta as CartaId].nome}</span><span aria-hidden>↗</span>
+                </Link>
+              ) : null}
               </div>
-              {/* à direita: a cartinha do arquétipo (quando publicada) e as ações compactas */}
-              <div className="flex flex-none items-end gap-4">
-                {ehCarta(p.cartaLiteraria?.carta) ? (
-                  <Link
-                    href={proprio ? "/nas-entrelinhas?ver=carta" : `/nas-entrelinhas?carta=${p.cartaLiteraria!.carta}`}
-                    title={CATALOGO[p.cartaLiteraria!.carta as CartaId].nome}
-                    className="group order-last flex items-end gap-2 lg:order-first"
-                  >
-                    <span className="block rotate-[-4deg] transition-transform group-hover:rotate-0">
-                      <ArteCarta carta={p.cartaLiteraria!.carta as CartaId} largura={42} />
-                    </span>
-                    <span className="max-w-[110px] pb-0.5 font-revista text-[12.5px] leading-tight text-[var(--acc)] italic group-hover:underline">{CATALOGO[p.cartaLiteraria!.carta as CartaId].nome}</span>
-                  </Link>
-                ) : null}
-                <div className="flex-none">{acoes}</div>
-              </div>
+              <div className="min-w-0 lg:flex-none">{acoes}</div>
             </div>
-            <div className="mt-5 px-5 text-center lg:mt-6">
+            <div className="mt-3 px-5 text-center lg:mt-6">
               {p.frase ? (
-                <p className="mx-auto max-w-[60ch] font-revista text-[18px] leading-[1.4] text-[var(--acc)] italic lg:text-[21px]">“{p.frase}”</p>
+                <p className="mx-auto max-w-[60ch] font-revista text-[16px] leading-[1.4] text-[var(--acc)] italic lg:text-[21px]">“{p.frase}”</p>
               ) : proprio ? (
                 <Convite href="/perfil/editar" texto="escreva um pouco sobre você" />
               ) : null}
@@ -704,17 +697,17 @@ export function PerfilEditorial({
         )}
 
         {/* abas: linha discreta embaixo da selecionada; presas no topo ao rolar */}
-        <div className="sticky top-0 z-20 mt-5 bg-[var(--papel)] px-5 lg:px-2">
-          <nav role="tablist" aria-label="seções do perfil" className={`grid border-y border-[var(--linha)] ${proprio ? "grid-cols-3" : "grid-cols-4"}`}>
+        <div className="sticky top-0 z-20 mt-3 bg-[var(--papel)] px-5 lg:px-2">
+          <nav role="tablist" aria-label="seções do perfil" className={`grid border-y border-[var(--linha)] ${proprio ? "grid-cols-2" : "grid-cols-4"}`}>
             {/* no seu perfil as estantes já moram em "estantes" do app; a aba só aparece no perfil dos outros */}
-            {ABAS.filter((a) => !(proprio && a.id === "estantes")).map((a) => (
+            {ABAS.filter((a) => !(proprio && (a.id === "estantes" || a.id === "jornada"))).map((a) => (
               <button
                 key={a.id}
                 role="tab"
                 type="button"
                 aria-selected={aba === a.id}
                 onClick={() => onAba(a.id)}
-                className={`-mb-px flex min-h-[54px] items-center justify-center gap-2 border-b-2 px-1 text-[13px] whitespace-nowrap sm:text-[15px] ${
+                className={`-mb-px flex min-h-[44px] items-center justify-center gap-2 border-b-2 px-1 text-[13px] whitespace-nowrap sm:text-[15px] ${
                   aba === a.id ? "border-[var(--acc)] text-[var(--acc)]" : "border-transparent text-[var(--suave)] hover:text-[var(--tinta)]"
                 }`}
               >
@@ -728,7 +721,7 @@ export function PerfilEditorial({
         </div>
 
         {geral ? (
-          <div className="grid gap-9 px-5 pt-7 lg:grid-cols-[minmax(0,1.85fr)_minmax(280px,1fr)] lg:gap-14 lg:px-2 lg:pt-9">
+          <div className="grid gap-7 px-5 pt-4 lg:grid-cols-[minmax(0,1.85fr)_minmax(280px,1fr)] lg:gap-14 lg:px-2 lg:pt-9">
             <div className="min-w-0 space-y-9 lg:space-y-11">
               <LivrosFavoritos favoritos={favoritos} proprio={proprio} />
               {/* no celular, afinidade e citação vêm logo depois dos favoritos */}

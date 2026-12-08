@@ -365,7 +365,7 @@ export function ResenhasLista() {
     { tipo: "link", nome: "Editar resenha", href: `/livro/${l.id}/avaliar` },
     { tipo: "botao", nome: fixada === l.id ? "Desafixar do topo" : "Fixar no topo", onClick: () => atualizar({ resenhaFixada: fixada === l.id ? null : l.id }) },
     { tipo: "botao", nome: "Compartilhar", onClick: () => { compartilhar(l); } },
-    { tipo: "link", nome: "Criar story", href: `/story?tipo=terminei&livro=${l.id}` },
+    { tipo: "link", nome: "Compartilhar leitura", href: `/story?tipo=terminei&livro=${l.id}` },
     { tipo: "botao", nome: "Excluir resenha", perigo: true, onClick: () => setApagando(l) },
   ];
 

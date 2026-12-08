@@ -1,16 +1,20 @@
+"use client";
+
+import { usePerfil } from "@/lib/perfil-store";
 import Link from "next/link";
 import { BuscaLivros } from "@/components/BuscaLivros";
 import { Passo } from "@/components/onboarding/Passo";
 import { BotaoLink } from "@/components/ui/Botao";
 
 export default function PrimeiroLivroPage() {
+  const temLivro = usePerfil((s) => s.livros.length > 0);
   return (
     <Passo
       voltar={{ href: "/bem-vinda/clube", rotulo: "clube" }}
       rotuloTopo="opcional"
       eyebrow="sua estante"
       frase="sua estante"
-      titulo="adicione seu primeiro livro"
+      titulo={temLivro ? "sua estante já começou" : "adicione seu primeiro livro"}
       descricao="busque o que você está lendo ou escolha uma sugestão."
       rodape={
         <>
@@ -23,7 +27,7 @@ export default function PrimeiroLivroPage() {
         </>
       }
     >
-      <BuscaLivros status="lendo" />
+      {temLivro ? null : <BuscaLivros status="lendo" />}
     </Passo>
   );
 }

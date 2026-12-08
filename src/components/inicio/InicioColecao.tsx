@@ -1,34 +1,38 @@
 "use client";
 
 import Link from "next/link";
-import { Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { PerguntaTermino, type Termino } from "@/components/PerguntaTermino";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { PainelContextual } from "@/components/PainelContextual";
 import { MenuConta } from "@/components/MenuConta";
 import { CapaAuto } from "@/components/CapaAuto";
-import { QuadroMeta } from "./QuadroMeta";
+import { QuadroMeta, LombadasDaMeta } from "./QuadroMeta";
 import { CapaLivro } from "@/components/CapaLivro";
 import { Selo } from "@/components/desafios/Selo";
 import { VersoCarta } from "@/components/entrelinhas/Carta";
 import { SeloNovidades } from "@/components/social/AvisoNovidades";
 import { ComConta } from "@/components/social/Estados";
 import { Avatar } from "@/components/social/Pessoas";
-import { lembrarLivros } from "@/lib/catalogo";
-import { andamento, membrosDe, progressoDe as progressoClube, fichasDe, andamentoDasMembros } from "@/lib/clubes";
 import { FeedCompleto } from "@/components/feed/FeedCompleto";
 import { Publicar } from "@/components/feed/Publicar";
-import { ConteudoDescobrir } from "@/components/descobrir/ConteudoDescobrir";
-import { CalendarioDeLeitura } from "@/components/perfil/CalendarioDeLeitura";
+import { lembrarLivros } from "@/lib/catalogo";
+import { andamento, membrosDe, progressoDe as progressoClube, fichasDe, andamentoDasMembros } from "@/lib/clubes";
 import { corDoLivro } from "@/lib/cores";
 import { diasRestantes, meusDesafios, modelos, unidade } from "@/lib/desafios";
 import { useEntrelinhas } from "@/lib/entrelinhas-store";
 import { minhasLeiturasJuntas } from "@/lib/lerjunto";
 import { concluidasNoAno } from "@/lib/leituras";
 import { usePerfil, type LivroSalvo } from "@/lib/perfil-store";
-import { feedDeAmigas, nomeDe, pessoasPorId, quandoFoi, useConsulta, useMeuId, verbo } from "@/lib/social";
+import { feedDeAmigas, lendoEntreAmigas, nomeDe, pessoasPorId, quandoFoi, useConsulta, useMeuId, verbo } from "@/lib/social";
 import estilos from "./EditorialContemporaneo.module.css";
 import type { DirecaoInicio } from "./DirecaoInicio";
 import { progressoDe, EntrePalavras } from "./Edicao";
-import { JournalTemporario, clubesComEncontro, dataDoEncontro, registrarProgresso } from "./Secoes";
+import { CalendarioDeLeitura } from "@/components/perfil/CalendarioDeLeitura";
+import { ConteudoDescobrir } from "@/components/descobrir/ConteudoDescobrir";
+import { Suspense } from "react";
+import { JournalTemporario, clubesComEncontro, dataDoEncontro } from "./Secoes";
+import { CamposProgresso } from "@/components/CamposProgresso";
+import { registroDoLivro, salvarRegistro, percentualDoLivro, rotuloDoProgresso } from "@/lib/progresso-pessoal";
 
 /*
  * Início em blocos: cada tipo de informação tem um tom suave e um lugar fixos.
@@ -37,7 +41,7 @@ import { JournalTemporario, clubesComEncontro, dataDoEncontro, registrarProgress
  * Bordô fica para as ações principais. Tudo em tokens (claro e escuro).
  */
 
-const pct = (l: LivroSalvo) => (l.paginas && l.paginaAtual ? Math.min(100, Math.round((l.paginaAtual / l.paginas) * 100)) : null);
+const pct = percentualDoLivro;
 
 function Icone({ d, tamanho = 18 }: { d: string; tamanho?: number }) {
   return (
@@ -79,13 +83,14 @@ function Topo({ novo = false }: { novo?: boolean }) {
         <h1 className={novo ? "font-revista leading-tight text-ameixa" : "sr-only"}>Início</h1>
       </div>
       <nav aria-label="Conta e novidades" className="-mr-2 flex items-center lg:order-3">
+        <Link href="/buscar" aria-label="Buscar livro, autor ou ISBN" className="grid size-10 place-items-center rounded-full text-ameixa hover:bg-papel lg:hidden"><Icone d={ICONES.busca} /></Link>
         <Link href="/novidades" aria-label="Novidades" data-tour="novidades" className="relative grid size-11 place-items-center rounded-full text-ameixa hover:bg-papel">
           <SeloNovidades className="top-2 right-2" />
           <Icone d={ICONES.sino} />
         </Link>
         <MenuConta />
       </nav>
-      <Link href="/buscar" data-tour="buscar" className="col-span-2 flex h-12 items-center gap-2.5 rounded-md bg-creme-quente px-4 text-[14px] text-cinza shadow-[0_0_0_1px_var(--color-linha)] hover:text-ameixa lg:order-2 lg:col-span-1 lg:w-[340px]">
+      <Link href="/buscar" data-tour="buscar" className="col-span-2 hidden lg:flex h-12 items-center gap-2.5 rounded-md bg-creme-quente px-4 text-[14px] text-cinza shadow-[0_0_0_1px_var(--color-linha)] hover:text-ameixa lg:order-2 lg:col-span-1 lg:w-[340px]">
         <Icone d={ICONES.busca} />
         Buscar livro, autor ou ISBN
       </Link>
@@ -98,8 +103,7 @@ function Topo({ novo = false }: { novo?: boolean }) {
 function Progresso({ l, contextual }: { l: LivroSalvo; contextual: boolean }) {
   const editarLivro = usePerfil((s) => s.editarLivro);
   const [aberto, setAberto] = useState(false);
-  const [pagina, setPagina] = useState(l.paginaAtual ?? 0);
-  const [total, setTotal] = useState(l.paginas ?? 0);
+  const [registro,setRegistro]=useState(()=>registroDoLivro(l));
   const [aviso, setAviso] = useState("");
   const [concluir, setConcluir] = useState(false);
   const gatilho = useRef<HTMLButtonElement>(null);
@@ -109,40 +113,38 @@ function Progresso({ l, contextual }: { l: LivroSalvo; contextual: boolean }) {
     setConcluir(false);
     requestAnimationFrame(() => (concluir ? opcoes : gatilho).current?.focus());
   };
-  const salvar = (terminou: boolean) => {
-    registrarProgresso(editarLivro, l, pagina, total, terminou);
+  const salvar = (termino?: Termino) => {
+    salvarRegistro(editarLivro,l,registro,termino);
+    setConcluir(false);
     if (contextual) fechar();
     else setAberto(false);
-    setAviso(terminou ? "" : "Progresso salvo");
+    setAviso(termino ? "" : "Progresso salvo");
     setTimeout(() => setAviso(""), 2200);
   };
+  const fichaTermino = concluir ? (
+    <PerguntaTermino titulo={l.titulo} autor={l.autor} capa={l.capa} anterior={l}
+      formatoInicial={registro.unidade==="tempo"?"audio":l.formato} onCancelar={fechar} onConfirmar={salvar} />
+  ) : null;
   if (contextual) return (
     <div className={estilos.acoes}>
+      <Link href={`/foco?livro=${encodeURIComponent(l.id)}`} className={estilos.iniciarFoco}>▷ Iniciar foco</Link>
       <button ref={gatilho} type="button" onClick={() => {
-        setPagina(l.paginaAtual ?? 0);
-        setTotal(l.paginas ?? 0);
+        setRegistro(registroDoLivro(l));
         setAberto(true);
-      }}>Atualizar progresso</button>
+      }}>Registrar progresso ↗</button>
       <button ref={opcoes} type="button" aria-label={`Concluir leitura de ${l.titulo}`} onClick={() => {
-        setPagina(l.paginaAtual ?? 0);
-        setTotal(l.paginas ?? 0);
+        setRegistro(registroDoLivro(l));
         setConcluir(true);
-      }}>Concluir</button>
+      }}>Concluir livro</button>
       <span role="status" className={estilos.aviso}>{aviso}</span>
-      {aberto || concluir ? (
-        <PainelContextual titulo={concluir ? "Concluir leitura" : "Atualizar progresso"} aoFechar={fechar}>
-          <p className={estilos.livroPainel}>{l.titulo}</p>
-          {concluir ? <p>Marcar este livro como lido?</p> : (
-            <div className={estilos.campos}>
-              <label>Página atual<input autoFocus type="number" inputMode="numeric" min={0} max={total || 99999} value={pagina} onChange={(e) => setPagina(Math.max(0, Math.min(total || 99999, Number(e.target.value) || 0)))} /></label>
-              {l.paginas ? <p>{l.paginas} páginas no total</p> : (
-                <label>Total de páginas<input type="number" inputMode="numeric" min={1} max={99999} value={total || ""} onChange={(e) => setTotal(Math.min(99999, Math.max(0, Number(e.target.value) || 0)))} /></label>
-              )}
-            </div>
-          )}
+      {fichaTermino}
+      {aberto ? (
+        <PainelContextual titulo="Registrar progresso" aoFechar={fechar}>
+          <div className="mb-1 mt-2 flex items-center gap-3 border-b border-linha pb-3"><CapaLivro titulo={l.titulo} capa={l.capa} cor={corDoLivro(l.id)} className="w-9 shrink-0 [&>span:last-child]:hidden"/><div className="min-w-0"><p className="font-revista text-base leading-tight text-ameixa">{l.titulo}</p><p className="mt-1 text-xs text-cinza">{l.autor}</p></div></div>
+          <CamposProgresso livro={l} registro={registro} onChange={setRegistro}/>
           <footer>
             <button type="button" onClick={fechar}>Cancelar</button>
-            <button type="button" disabled={!concluir && total > 0 && pagina > total} onClick={() => salvar(concluir)}>{concluir ? "Concluir" : "Salvar progresso"}</button>
+            <button type="button" disabled={registro.total > 0 && registro.valor > registro.total} onClick={() => salvar()}>Salvar progresso</button>
           </footer>
         </PainelContextual>
       ) : null}
@@ -151,14 +153,16 @@ function Progresso({ l, contextual }: { l: LivroSalvo; contextual: boolean }) {
   if (!aberto)
     return (
       <div className="flex flex-wrap items-center gap-2">
-        <button type="button" onClick={() => setAberto(true)} className="inline-flex h-10 items-center gap-1.5 rounded-md bg-bordo px-4 text-[13px] font-semibold text-creme hover:bg-bordo-suave">
+        <button type="button" onClick={() => {setRegistro(registroDoLivro(l));setAberto(true)}} className="inline-flex h-10 items-center gap-1.5 rounded-md bg-bordo px-4 text-[13px] font-semibold text-creme hover:bg-bordo-suave">
           <Icone d={ICONES.mais} tamanho={14} />
           <span className="sm:hidden">Progresso</span>
-          <span className="hidden sm:inline">Atualizar progresso</span>
+          <span className="hidden sm:inline">Registrar progresso</span>
         </button>
-        <button type="button" onClick={() => salvar(true)} className="inline-flex h-10 items-center rounded-md border border-bege px-4 text-[13px] font-semibold text-ameixa hover:border-bordo">
-          Terminei
+        <Link href={`/foco?livro=${encodeURIComponent(l.id)}`} className="inline-flex h-10 items-center rounded-md bg-descoberta-suave px-3 text-[13px] font-semibold text-descoberta-tinta">▷ Iniciar foco</Link>
+        <button type="button" onClick={() => {setRegistro(registroDoLivro(l));setConcluir(true)}} className="inline-flex h-10 items-center rounded-md border border-bege px-4 text-[13px] font-semibold text-ameixa hover:border-bordo">
+          Concluir livro
         </button>
+        {fichaTermino}
         {aviso ? (
           <span role="status" className="text-[12px] font-semibold text-progresso-tinta">
             {aviso}
@@ -166,18 +170,11 @@ function Progresso({ l, contextual }: { l: LivroSalvo; contextual: boolean }) {
         ) : null}
       </div>
     );
-  const campo = "h-10 w-20 rounded-[8px] border border-bege bg-creme px-2 text-[15px] text-ameixa outline-none focus:border-bordo";
   return (
     <div className="rounded-[12px] bg-creme-quente p-3 text-ameixa">
-      <label className="flex flex-wrap items-center gap-2 text-[13px]">
-        Página
-        <input type="number" inputMode="numeric" min={0} max={total || undefined} value={pagina || ""} onChange={(e) => setPagina(Math.max(0, Math.min(total || 99999, Number(e.target.value) || 0)))} className={campo} autoFocus />
-        de
-        {l.paginas ? <b className="font-semibold">{l.paginas}</b> : <input type="number" inputMode="numeric" min={1} placeholder="total" value={total || ""} onChange={(e) => setTotal(Math.max(0, Number(e.target.value) || 0))} className={campo} />}
-      </label>
-      {total ? <input type="range" min={0} max={total} value={pagina} onChange={(e) => setPagina(Number(e.target.value))} aria-label="Página atual" className="mt-2 w-full accent-[var(--color-bordo)]" /> : null}
+      <CamposProgresso livro={l} registro={registro} onChange={setRegistro}/>
       <div className="mt-2 flex flex-wrap gap-2">
-        <button type="button" onClick={() => salvar(false)} className="h-10 rounded-md bg-bordo px-4 text-[13px] font-semibold text-creme">
+        <button type="button" onClick={() => salvar()} className="h-10 rounded-md bg-bordo px-4 text-[13px] font-semibold text-creme">
           Salvar
         </button>
         <button type="button" onClick={() => setAberto(false)} className="h-10 px-3 text-[13px] text-cinza">
@@ -190,7 +187,7 @@ function Progresso({ l, contextual }: { l: LivroSalvo; contextual: boolean }) {
 
 function CartaoLeitura({ l, junto, novo }: { l: LivroSalvo; junto: { id: string; nomes: string } | null; novo: boolean }) {
   const p = pct(l);
-  const faltam = l.paginas && l.paginaAtual ? Math.max(0, l.paginas - l.paginaAtual) : null;
+  const faltam = (l.unidadeProgresso??"pagina")==="pagina" && l.paginas && l.paginaAtual ? Math.max(0, l.paginas - l.paginaAtual) : null;
   return (
     <div className={novo ? estilos.cartaoLeitura : "flex h-full gap-4 rounded-md bg-creme-quente border border-linha p-4 text-ameixa sm:gap-5 sm:p-5"}>
       {/* a capa como objeto: sombra curta e marcador de página */}
@@ -201,7 +198,7 @@ function CartaoLeitura({ l, junto, novo }: { l: LivroSalvo; junto: { id: string;
         {!novo ? <span aria-hidden className="absolute -top-1 right-3 h-8 w-[10px] bg-bordo" style={{ clipPath: "polygon(0 0,100% 0,100% 100%,50% 80%,0 100%)" }} /> : null}
       </Link>
       <div className="flex min-w-0 flex-1 flex-col">
-        <p className="text-[12px] text-descoberta-tinta">Lendo agora{p !== null ? ` · ${p}%` : ""}</p>
+        <p className="text-[12px] text-descoberta-tinta">Lendo agora{!novo && p !== null ? ` · ${p}%` : ""}</p>
         <Link href={`/livro/${l.id}`} className="mt-0.5 line-clamp-2 font-revista text-[20px] leading-[1.15] hover:text-bordo sm:text-[22px]">
           {l.titulo}
         </Link>
@@ -215,19 +212,16 @@ function CartaoLeitura({ l, junto, novo }: { l: LivroSalvo; junto: { id: string;
           {p !== null ? (
             <>
               <p className="flex justify-between text-[12px] text-tinta-suave tabular-nums">
-                <span>
-                  Página {l.paginaAtual} de {l.paginas}
-                </span>
-                {faltam ? <span>Faltam {faltam}</span> : null}
+                <span>{rotuloDoProgresso(l)}</span>
+                {novo && l.unidadeProgresso!=="percentual" ? <span>{p}%</span> : faltam ? <span>Faltam {faltam}</span> : null}
               </p>
               <span className="mt-1.5 mb-3 block h-[5px] rounded-sm bg-linha" role="progressbar" aria-valuenow={p} aria-valuemin={0} aria-valuemax={100} aria-label="Progresso da leitura">
                 <span className="block h-full rounded-full bg-descoberta" style={{ width: `${Math.max(3, p)}%` }} />
               </span>
             </>
           ) : (
-            <p className="mb-3 text-[12px] text-cinza">Sem progresso registrado</p>
+            <p className="mb-3 text-[12px] text-cinza">{rotuloDoProgresso(l)}</p>
           )}
-          {novo ? <Link className={estilos.iniciarFoco} href={`/foco?livro=${encodeURIComponent(l.id)}`}>▷ Iniciar leitura</Link> : null}
           <Progresso l={l} contextual={novo} />
         </div>
       </div>
@@ -307,7 +301,7 @@ function MetaLombadas({ editorial = false, vitrine = false }: { editorial?: bool
   const meta = usePerfil((s) => s.meta);
   const ano = new Date().getFullYear();
   const lidos = useMemo(() => concluidasNoAno(livros, ano).sort((a, b) => (a.lidoEm ?? "").localeCompare(b.lidoEm ?? "")), [livros, ano]);
-  return <QuadroMeta editorial={editorial} vitrine={vitrine} ano={ano} lidos={lidos} meta={meta} href={meta ? "/perfil?aba=jornada" : "/perfil/editar"} rotulo={meta ? `Meta de ${ano}: ${lidos.length} de ${meta} livros. Abrir jornada` : `Definir meta de leitura de ${ano}`} />;
+  return <QuadroMeta editorial={editorial} vitrine={vitrine} ano={ano} lidos={lidos} meta={meta} href={meta ? "/numeros" : "/perfil/editar"} rotulo={meta ? `Meta de ${ano}: ${lidos.length} de ${meta} livros. Abrir jornada` : `Definir meta de leitura de ${ano}`} />;
 }
 
 // ───────── desafios (manteiga, selos oficiais) ─────────
@@ -330,7 +324,7 @@ function DesafiosSelos({ novo = false, vitrine = false }: { novo?: boolean; vitr
     const salvo = d ? dados?.participantes.find((p) => p.desafio_id === d.id && p.usuario_id === eu)?.progresso ?? 0 : 0;
     const progresso = d ? progressoDe(d, livros, salvo) : 0;
     return (
-      <Link href={d ? (ativos.length > 1 ? "/perfil?aba=jornada#desafios" : `/desafios/${d.id}`) : "/desafios"} className={estilos.desafioVitrine}>
+      <Link href={d ? (ativos.length > 1 ? "/desafios" : `/desafios/${d.id}`) : "/desafios"} className={estilos.desafioVitrine}>
         <span className={estilos.desafioCabecalho}><span>Desafios{ativos.length > 1 ? ` · ${ativos.length} ativos` : ""}</span><span aria-hidden>↗</span></span>
         <span className={estilos.desafioComposicao}>
           <span className={estilos.desafioTexto}>
@@ -364,7 +358,7 @@ function DesafiosSelos({ novo = false, vitrine = false }: { novo?: boolean; vitr
   const restam = diasRestantes(d.fim);
   const cor = (id: string | null) => modelos.find((m) => m.id === id)?.cor;
   return (
-    <Link href={ativos.length > 1 ? "/perfil?aba=jornada#desafios" : `/desafios/${d.id}`} className={`grid h-full grid-rows-[auto_auto_1fr] rounded-md p-4 lg:grid-cols-[auto_1fr] lg:grid-rows-[auto_1fr] lg:gap-x-5 ${fundo}`}>
+    <Link href={ativos.length > 1 ? "/desafios" : `/desafios/${d.id}`} className={`grid h-full grid-rows-[auto_auto_1fr] rounded-md p-4 lg:grid-cols-[auto_1fr] lg:grid-rows-[auto_1fr] lg:gap-x-5 ${fundo}`}>
       <span className="flex items-baseline justify-between gap-2 text-[13px] text-bordo lg:col-start-2">
         <span>{ativos.length > 1 ? `${ativos.length} desafios ativos` : "Desafio ativo"}</span>
         <span className="hidden sm:inline">{restam > 0 ? `${restam} ${restam === 1 ? "dia" : "dias"}` : "Último dia"}</span>
@@ -440,11 +434,6 @@ function ClubeVitrine({c}: {c: Awaited<ReturnType<typeof clubesComEncontro>>[num
     </div>
     <Link href={`/clubes/${c.id}`} className={estilos.clubeRodape}><span>{dados?`${dados.filter(x=>x.terminou).length} de ${dados.length} concluíram`:consulta.erro?"Progresso indisponível":`${c.membros.length} leitores`}</span><span>{dias===null?"Sem encontro marcado":dias===0?"Encontro hoje":`Encontro em ${dias} ${dias===1?"dia":"dias"}`}</span></Link>
   </article>;
-}
-
-function FeedInicioNovo() {
-  const [versao,setVersao] = useState(0);
-  return <><Publicar onPublicado={()=>setVersao(v=>v+1)}/><FeedCompleto versao={versao}/></>;
 }
 
 function Clubes({ novo = false, somenteLeitura = false }: { novo?: boolean; somenteLeitura?: boolean }) {
@@ -584,29 +573,148 @@ function Amigos({ vitrine = false }: { vitrine?: boolean }) {
   );
 }
 
+function FeedInicial() {
+  const [versao, setVersao] = useState(0);
+  return <section aria-label="Atividades da comunidade" className={estilos.feedRede}>
+    <div className="flex items-center justify-between gap-2"><h2 className="text-[15px] font-semibold">Atividades</h2></div>
+    <Publicar onPublicado={() => setVersao((v) => v + 1)} />
+    <FeedCompleto versao={versao} compacto />
+  </section>;
+}
+
 // ───────── composição ─────────
+
+function useInicioDesktop() {
+  const [desktop,setDesktop] = useState(false);
+  useEffect(() => {
+    const media = window.matchMedia("(min-width: 1024px)");
+    const atualizar = () => setDesktop(media.matches);
+    atualizar();
+    media.addEventListener("change",atualizar);
+    return () => media.removeEventListener("change",atualizar);
+  },[]);
+  return desktop;
+}
+
+function AmigosLendoInicio({ abrirFeed }: { abrirFeed: () => void }) {
+  const eu = useMeuId();
+  const trilho = useRef<HTMLUListElement>(null);
+  const consulta = useConsulta(async () => {
+    const dados = await lendoEntreAmigas();
+    lembrarLivros(dados.map(x => x.livro));
+    return dados;
+  },[eu]);
+  const [limites, setLimites] = useState({ anterior: false, proxima: false });
+  useEffect(() => {
+    const el = trilho.current;
+    if (!el) return;
+    const medir = () => setLimites({
+      anterior: el.scrollLeft > 2,
+      proxima: el.scrollLeft + el.clientWidth < el.scrollWidth - 2,
+    });
+    medir();
+    el.addEventListener("scroll", medir, { passive: true });
+    const observer = new ResizeObserver(medir);
+    observer.observe(el);
+    return () => { el.removeEventListener("scroll", medir); observer.disconnect(); };
+  }, [consulta.dados, consulta.carregando, consulta.erro]);
+  const mover = (direcao: number) => {
+    const el = trilho.current;
+    if (!el) return;
+    const passo = (el.firstElementChild?.getBoundingClientRect().width ?? 94) + 12;
+    const quantidade = Math.max(1, Math.floor(el.clientWidth / passo));
+    el.scrollBy({ left: direcao * passo * quantidade, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  };
+  return <section className={estilos.amigosCarrossel} aria-label="Amigos lendo">
+    <div className="mb-2 flex items-center justify-between gap-2">
+      <h2 className="font-texto text-[15px] font-semibold text-ameixa">Amigos lendo</h2>
+      <div className="flex items-center gap-2">
+        <button type="button" className="text-xs font-semibold text-bordo" onClick={abrirFeed}>Ver atualizações ↗</button>
+        {!!consulta.dados?.length && <><button type="button" aria-label="Leituras anteriores" disabled={!limites.anterior} onClick={()=>mover(-1)} className="grid size-8 place-items-center rounded-full border border-linha text-cinza hover:text-bordo disabled:opacity-30">‹</button><button type="button" aria-label="Próximas leituras" disabled={!limites.proxima} onClick={()=>mover(1)} className="grid size-8 place-items-center rounded-full border border-linha text-cinza hover:text-bordo disabled:opacity-30">›</button></>}
+      </div>
+    </div>
+    {consulta.carregando ? <p role="status" className="text-xs text-cinza">Carregando leituras</p> : consulta.erro ? <button type="button" className="text-xs text-bordo" onClick={consulta.recarregar}>Tentar novamente</button> : !consulta.dados?.length ? <p className="text-xs text-cinza">Nenhuma leitura pública em andamento. <Link href="/pessoas" className="text-bordo">Encontrar pessoas</Link></p> : <ul ref={trilho} className="flex snap-x gap-3 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">{consulta.dados.map(({pessoa,livro},i) => {
+      const p = livro.paginas && livro.paginaAtual != null ? Math.max(0,Math.min(100,Math.round(livro.paginaAtual/livro.paginas*100))) : null;
+      return <li key={pessoa.id+"-"+livro.id} className="w-[84px] flex-none snap-start sm:w-[94px]">
+        <Link href={`/livro/${livro.id}`} aria-label={`${nomeDe(pessoa)} está lendo ${livro.titulo}`} title={livro.titulo} className="relative block rounded-[12px] border p-[3px]" style={{borderColor:["#52664e","#75132c","#8196ce"][i%3]}}>
+          <span className="block overflow-hidden rounded-[8px]"><CapaAuto livro={livro} className="w-full [&>span:last-child]:hidden"/></span>
+        </Link>
+        <Link href={pessoa.usuario?`/u/${pessoa.usuario}`:"/pessoas"} className="mt-1.5 flex items-center gap-1.5"><Avatar pessoa={pessoa} tamanho={20}/><span className="min-w-0 truncate text-[11px] font-medium text-ameixa">{nomeDe(pessoa)}</span></Link>
+        <span className="mt-1 block pl-[26px] text-[10px] tabular-nums text-cinza">{p!==null?`${p}% lido`:"Lendo"}</span>
+      </li>;
+    })}</ul>}
+  </section>;
+}
+
+function MetaInicioDesktop() {
+  const livros = usePerfil(s=>s.livros);
+  const meta = usePerfil(s=>s.meta);
+  const ano = new Date().getFullYear();
+  const lidos = concluidasNoAno(livros,ano);
+  const faltam = meta ? Math.max(0,meta-lidos.length) : 0;
+  return <section className={estilos.metaEditorialDesktop}>
+    <h2>Minha jornada</h2>
+    <Link href={meta?"/numeros":"/perfil/editar"} className={estilos.metaEditorialLink}>
+      <strong>{lidos.length}{meta? <span>/{meta}</span>:null}</strong>
+      <p>{meta?"Livros da meta anual":"Livros lidos no ano"}</p>
+      <LombadasDaMeta lidos={lidos} meta={meta} vitrine />
+      <p>{meta?(faltam? `Faltam ${faltam} ${faltam===1?"livro":"livros"}`:"Meta alcançada"):"Definir meta de leitura"} <span aria-hidden>↗</span></p>
+    </Link>
+  </section>;
+}
+
+function RevistaInicioDesktop() {
+  const hoje = new Date();
+  const fim = new Date(hoje.getFullYear(),hoje.getMonth()+1,0).getDate();
+  if(hoje.getDate()>5 && hoje.getDate()<fim-1) return null;
+  return <Link href="/numeros" className={estilos.revistaEditorialDesktop}><Icone d="M12 7Q7 3 3 5v14q4-2 9 2 5-4 9-2V5q-4-2-9 2v14"/><span>Seu mês em revista</span><span aria-hidden>↗</span></Link>;
+}
 
 export function InicioColecao({ direcao = "atual" }: { direcao?: DirecaoInicio }) {
   const resultadoTeste = useEntrelinhas((s) => !!s.resultado);
-  const cartaSalva = usePerfil(s => s.cartaLiteraria);
+  const cartaSalva = usePerfil((s) => s.cartaLiteraria);
   const fezTeste = resultadoTeste || !!cartaSalva;
-  const livros = usePerfil(s => s.livros);
-  const [abaInicio,setAbaInicio] = useState<"inicio"|"feed"|"descobrir">("inicio");
+  const livros = usePerfil((s) => s.livros);
+  const [abaInicio, setAbaInicio] = useState<"inicio" | "feed" | "descobrir">("inicio");
+  useEffect(() => {
+    function lerAba() {
+      const aba = new URL(window.location.href).searchParams.get("aba");
+      setAbaInicio(aba === "feed" || aba === "descobrir" ? aba : "inicio");
+    }
+    lerAba();
+    window.addEventListener("popstate", lerAba);
+    return () => window.removeEventListener("popstate", lerAba);
+  }, []);
+  function abrirAba(aba: typeof abaInicio) {
+    if (aba === abaInicio) return;
+    const url = new URL(window.location.href);
+    if (aba === "inicio") url.searchParams.delete("aba");
+    else url.searchParams.set("aba", aba);
+    window.history.pushState(null, "", url);
+    setAbaInicio(aba);
+  }
+  const desktop = useInicioDesktop();
   const [grupo, setGrupo] = useState<"leituras" | "comunidade">("leituras");
   if (direcao === "vivo") {
     return (
       <div className={estilos.experimento} data-visual="vivo">
         <Topo novo />
-        <nav className={estilos.abasInicioNovas} aria-label="Seções do Início"><button aria-pressed={abaInicio==="inicio"} onClick={()=>setAbaInicio("inicio")}>Início</button><button aria-pressed={abaInicio==="feed"} onClick={()=>setAbaInicio("feed")}>Feed</button><button aria-pressed={abaInicio==="descobrir"} onClick={()=>setAbaInicio("descobrir")}>Descobrir</button></nav>
+        <nav className={estilos.abasInicioNovas} aria-label="Seções do Início">
+          {(["inicio","feed","descobrir"] as const).map((aba) => <button key={aba} type="button" aria-pressed={abaInicio === aba} onClick={() => abrirAba(aba)}><Icone tamanho={16} d={aba === "inicio" ? "M3 10l9-7 9 7v10h-6v-6H9v6H3z" : aba === "feed" ? ICONES.juntos : ICONES.bussola} /><span>{aba === "inicio" ? "Início" : aba === "feed" ? "Feed" : "Descobrir"}</span></button>)}
+        </nav>
         {abaInicio === "inicio" ? <div className={estilos.inicioDiario}>
+          <div className={estilos.citacaoInicio}><EntrePalavras proposta /></div>
+          <div className={estilos.colunaInicioLeitura}>
           <div className={estilos.vivoHero}>
             <div className={estilos.vivoRotulo}><span>Minha leitura atual</span><Link href="/estantes">Ver estantes ↗</Link></div>
             <LeituraAtual novo />
           </div>
-          <div className={estilos.citacaoInicio}><EntrePalavras proposta /></div>
-          <div className={estilos.clubesDiarios}><ComConta><Clubes novo somenteLeitura /></ComConta></div>
           <ListaDesejos />
-          <div className={estilos.metaInicio}><MetaLombadas vitrine /></div>
+          <div className={estilos.clubesDiarios}><ComConta><Clubes novo somenteLeitura /></ComConta></div>
+          {desktop ? <div className={estilos.amigosEditorialDesktop}><ComConta><AmigosLendoInicio abrirFeed={()=>abrirAba("feed")} /></ComConta></div> : null}
+          </div>
+          <div className={estilos.colunaInicioAcompanha}>
+          <div className={estilos.metaInicio}>{desktop ? <MetaInicioDesktop /> : <MetaLombadas vitrine />}</div>
           <div className={estilos.calendarioInicio}><CalendarioDeLeitura livros={livros} compacto /></div>
           <nav className={estilos.atalhosDiarios} aria-label="Atalhos de leitura">
             <Link href="/desafios" className={estilos.atalhoDesafios}>
@@ -617,7 +725,7 @@ export function InicioColecao({ direcao = "atual" }: { direcao?: DirecaoInicio }
                 </svg>
               </span><strong>Desafios</strong><span>Explorar <span aria-hidden>↗</span></span>
             </Link>
-            <Link href="/perfil?aba=jornada" className={estilos.atalhoJornada}>
+            <Link href="/numeros" className={estilos.atalhoJornada}>
               <span className={estilos.arteAtalho} aria-hidden>
                 <svg viewBox="0 0 120 72" fill="none">
                   <rect x="13" y="26" width="15" height="34" rx="1.5" fill="#52664e"/><rect x="31" y="13" width="17" height="47" rx="1.5" fill="#35466c"/><rect x="51" y="22" width="12" height="38" rx="1.5" fill="#8196ce"/><rect x="66" y="7" width="19" height="53" rx="1.5" fill="#75132c"/><rect x="88" y="17" width="15" height="43" rx="1.5" stroke="#35466c" strokeDasharray="2 2"/>
@@ -630,7 +738,9 @@ export function InicioColecao({ direcao = "atual" }: { direcao?: DirecaoInicio }
               <strong>Nas entrelinhas</strong><span>Fazer teste <span aria-hidden>↗</span></span>
             </Link> : null}
           </nav>
-        </div> : abaInicio === "feed" ? <div className={estilos.painelFeed}><ComConta><FeedInicioNovo /></ComConta></div> : <Suspense fallback={<p role="status">Carregando recomendações</p>}><ConteudoDescobrir integrado /></Suspense>}
+          {desktop ? <RevistaInicioDesktop /> : null}
+          </div>
+        </div> : abaInicio === "feed" ? <div className={estilos.painelFeed}><ComConta><FeedInicial /></ComConta></div> : <Suspense fallback={<p role="status">Carregando recomendações</p>}><ConteudoDescobrir integrado /></Suspense>}
       </div>
     );
   }

@@ -5,7 +5,7 @@ import { PASSOS_PERFIL } from "@/lib/dados";
  * (canvas "Web · entrar / criar perfil"): logo, passos e uma frase grande.
  * No celular não aparece.
  */
-export function PainelLateral({ eyebrow, frase, passo }: { eyebrow: string; frase: string; passo?: number }) {
+export function PainelLateral({ eyebrow, frase, passo, totalPassos = PASSOS_PERFIL }: { eyebrow: string; frase: string; passo?: number; totalPassos?: number }) {
   return (
     <aside
       aria-hidden
@@ -18,10 +18,10 @@ export function PainelLateral({ eyebrow, frase, passo }: { eyebrow: string; fras
       {passo ? (
         <div className="relative">
           <p className="text-[10px] font-semibold tracking-[.2em] text-[#D9A9B4] uppercase">
-            passo {passo} de {PASSOS_PERFIL}
+            passo {passo} de {totalPassos}
           </p>
           <div className="mt-3 flex gap-1.5">
-            {Array.from({ length: PASSOS_PERFIL }, (_, i) => (
+            {Array.from({ length: totalPassos }, (_, i) => (
               <i key={i} className={`h-0.5 w-6 rounded-full ${i < passo ? "bg-jornal" : "bg-jornal/25"}`} />
             ))}
           </div>

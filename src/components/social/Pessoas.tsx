@@ -1,5 +1,6 @@
 "use client";
 
+import { semMarca } from "@/lib/conversa";
 import { Voltar } from "@/components/Voltar";
 import { CapaAuto } from "@/components/CapaAuto";
 import Link from "next/link";
@@ -302,7 +303,7 @@ export function CartaoAtividade({
             </div>
           ) : a.tipo === "clube" && a.texto ? (
             <p className="mt-2 text-[13px] leading-[1.45] text-tinta-suave">
-              {a.texto}
+              {semMarca(a.texto)}
             </p>
           ) : a.texto ? (
             a.tipo === "trecho" ? (

@@ -1,3 +1,4 @@
+import {generosSeguros} from "@/lib/genero-seguro";
 /**
  * Contas da Jornada que não estão em `calcularNumeros`: os anos com leitura,
  * os destaques com empate, a faixa de dias recentes do calendário, os meses
@@ -258,7 +259,7 @@ export function generosDoAno(
   let semGenero = 0;
   for (const l of lidos) {
     const valor = generoDe(l);
-    const generos = new Set((Array.isArray(valor) ? valor : [valor ?? ""]).map((g) => g.trim().toLocaleLowerCase("pt-BR")).filter(Boolean));
+    const generos = new Set(generosSeguros(Array.isArray(valor)?valor:[valor??""]));
     if (!generos.size) semGenero++;
     for (const g of generos) {
       const grupo = por.get(g);

@@ -12,6 +12,7 @@ export function CapaLivro({
   capa,
   className = "",
   onFalha,
+  carregarLogo = false,
 }: {
   titulo: string;
   cor: string;
@@ -19,6 +20,7 @@ export function CapaLivro({
   className?: string;
   /** a imagem da capa não carregou */
   onFalha?: (capa: string) => void;
+  carregarLogo?: boolean;
 }) {
   const [falhou, setFalhou] = useState(false);
   const comImagem = !!capa && !falhou;
@@ -33,7 +35,7 @@ export function CapaLivro({
         <img
           src={capa}
           alt=""
-          loading="lazy"
+          loading={carregarLogo ? "eager" : "lazy"}
           onError={() => {
             setFalhou(true);
             if (capa) onFalha?.(capa);

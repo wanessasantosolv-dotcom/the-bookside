@@ -1,12 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { CapaLivro } from "@/components/CapaLivro";
 import { buscarLivros, chaveTitulo, type LivroBusca } from "@/lib/catalogo";
 import { corDoLivro } from "@/lib/cores";
 import { usePerfil } from "@/lib/perfil-store";
-import { estantesDasAmigas, nomeDe, type PessoaResumo } from "@/lib/social";
+import { nomeDe, type estantesDasAmigas, type PessoaResumo } from "@/lib/social";
 
 /*
  * As seções de Descobrir abaixo da próxima leitura. Tudo vem de dados reais:
@@ -24,12 +24,35 @@ function useNaEstante() {
 }
 
 /** uma fileira horizontal de capas, com título e autor curtos */
-function Fileira({ itens }: { itens: Item[] }) {
+export function Fileira({ itens, prefetch }: { itens: Item[]; prefetch?: false }) {
+  const trilho = useRef<HTMLUListElement>(null);
+  const [limites, setLimites] = useState({ anterior: false, proxima: false });
+  useEffect(() => {
+    const el = trilho.current;
+    if (!el) return;
+    const medir = () => setLimites({ anterior: el.scrollLeft > 2, proxima: el.scrollLeft + el.clientWidth < el.scrollWidth - 2 });
+    medir();
+    el.addEventListener("scroll", medir, { passive: true });
+    const observer = new ResizeObserver(medir);
+    observer.observe(el);
+    return () => { observer.disconnect(); el.removeEventListener("scroll", medir); };
+  }, [itens]);
+  const mover = (direcao: number) => {
+    const el = trilho.current;
+    if (!el) return;
+    const passo = (el.firstElementChild?.getBoundingClientRect().width ?? 104) + 14;
+    el.scrollBy({ left: direcao * passo * Math.max(1, Math.floor(el.clientWidth / passo)), behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  };
   return (
-    <ul className="-mx-6 flex snap-x gap-3.5 overflow-x-auto px-6 pb-2 [scrollbar-width:none] lg:mx-0 lg:px-0">
+    <div className="min-w-0">
+    {(limites.anterior || limites.proxima) ? <div className="mb-2 hidden justify-end gap-1 lg:flex">
+      <button type="button" aria-label="Livros anteriores" disabled={!limites.anterior} onClick={() => mover(-1)} className="grid size-8 place-items-center rounded-full border border-linha text-cinza disabled:opacity-30">‹</button>
+      <button type="button" aria-label="Próximos livros" disabled={!limites.proxima} onClick={() => mover(1)} className="grid size-8 place-items-center rounded-full border border-linha text-cinza disabled:opacity-30">›</button>
+    </div> : null}
+    <ul ref={trilho} className="flex snap-x gap-3.5 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
       {itens.map((l) => (
-        <li key={l.id} className="w-[104px] flex-none snap-start sm:w-[118px]">
-          <Link href={`/livro/${l.id}`} className="group block">
+        <li key={l.id} className="w-[92px] flex-none snap-start sm:w-[108px] lg:w-[118px]">
+          <Link href={`/livro/${l.id}`} prefetch={prefetch} className="group block">
             <span className="block aspect-[2/3] overflow-hidden rounded-[3px] shadow-[0_6px_14px_-8px_rgba(43,20,32,.45)] transition-transform group-hover:-translate-y-0.5 motion-reduce:transition-none">
               <CapaLivro titulo={l.titulo} cor={l.cor ?? corDoLivro(l.id)} capa={l.capa} className="!h-full !w-full" />
             </span>
@@ -39,6 +62,7 @@ function Fileira({ itens }: { itens: Item[] }) {
         </li>
       ))}
     </ul>
+    </div>
   );
 }
 
@@ -170,47 +194,43 @@ export function Curadorias() {
 }
 
 /* ───────── comunidade: o que quem você segue leu e gostou ───────── */
-export function EntreLeitores() {
+export function EntreLeitores({ estantes }: { estantes: Awaited<ReturnType<typeof estantesDasAmigas>> }) {
   const naEstante = useNaEstante();
-  const [itens, setItens] = useState<(Item & { pessoas: PessoaResumo[] })[] | null>(null);
-  useEffect(() => {
-    let vivo = true;
-    estantesDasAmigas()
-      .then((lista) => {
-        const m = new Map<string, Item & { pessoas: PessoaResumo[]; quando: string; nota: number }>();
-        for (const { pessoa, livros } of lista)
-          for (const l of livros) {
-            if (l.status !== "lido" || (l.nota ?? 0) < 4) continue;
-            const k = chaveTitulo(l.titulo);
-            if (naEstante.has(k)) continue;
-            const atual = m.get(k);
-            if (atual) {
-              atual.pessoas.push(pessoa);
-              if ((l.lidoEm ?? "") > atual.quando) atual.quando = l.lidoEm ?? "";
-            } else m.set(k, { id: l.id, titulo: l.titulo, autor: l.autor, capa: l.capa, pessoas: [pessoa], quando: l.lidoEm ?? "", nota: l.nota ?? 0 });
-          }
-        const ordenados = [...m.values()].sort((a, b) => b.pessoas.length - a.pessoas.length || b.quando.localeCompare(a.quando)).slice(0, 12);
-        if (vivo)
-          setItens(
-            ordenados.map((x) => ({
-              ...x,
-              extra: x.pessoas.length > 1 ? `${nomeDe(x.pessoas[0])} e mais ${x.pessoas.length - 1}` : `${nomeDe(x.pessoas[0])} gostou`,
-            })),
-          );
-      })
-      .catch(() => vivo && setItens([]));
-    return () => {
-      vivo = false;
-    };
-  }, [naEstante]);
-  if (!itens?.length) return null;
+  const itens = useMemo(() => {
+    const porTitulo = new Map<string, Item & { pessoas: PessoaResumo[]; quando: string }>();
+    for (const { pessoa, livros } of estantes) {
+      for (const livro of livros) {
+        if (livro.status !== "lido" || (livro.nota ?? 0) < 4) continue;
+        const chave = chaveTitulo(livro.titulo);
+        if (naEstante.has(chave)) continue;
+        const atual = porTitulo.get(chave);
+        const quando = livro.lidoEm ?? "";
+        if (atual) {
+          atual.pessoas.push(pessoa);
+          if (quando > atual.quando) atual.quando = quando;
+        } else {
+          porTitulo.set(chave, { id: livro.id, titulo: livro.titulo, autor: livro.autor, capa: livro.capa, pessoas: [pessoa], quando });
+        }
+      }
+    }
+    return [...porTitulo.values()]
+      .sort((a, b) => b.pessoas.length - a.pessoas.length || b.quando.localeCompare(a.quando))
+      .slice(0, 12)
+      .map((livro) => ({
+        ...livro,
+        extra: livro.pessoas.length > 1
+          ? `${nomeDe(livro.pessoas[0])} e mais ${livro.pessoas.length - 1}`
+          : `${nomeDe(livro.pessoas[0])} gostou`,
+      }));
+  }, [estantes, naEstante]);
+  if (!itens.length) return null;
   return (
     <section aria-labelledby="d-leitores">
       <div className="mb-3 flex items-baseline justify-between gap-3">
         <h2 id="d-leitores" className={tituloSecao}>
-          entre leitores
+          Bem avaliados por amigos
         </h2>
-        <span className="text-[11px] text-cinza">lidos e bem avaliados por quem você segue</span>
+        <span className="text-[11px] text-cinza">Por quem você segue</span>
       </div>
       <Fileira itens={itens} />
     </section>

@@ -199,3 +199,48 @@ test("a sincronização isola rascunhos e não grava quando a leitura remota fal
   assert.equal(tentativas, 0);
   assert.equal(useNuvem.getState().estado, "erro");
 });
+
+const { baralho, sortearCarta } = require("../src/lib/cartas-clube.ts");
+const { organiza, modoDe, vezDe, conviteVencido, media } = require("../src/lib/clubes.ts");
+
+test("clubes: as 16 cartas não se repetem e uma rodada esgotada termina", () => {
+  assert.equal(baralho.length, 16);
+  const usadas = [];
+  for (let i = 0; i < baralho.length; i++) {
+    const n = sortearCarta(usadas, i % 2 ? .999999 : 0);
+    assert.ok(Number.isInteger(n) && n >= 0 && n < baralho.length);
+    assert.ok(!usadas.includes(n));
+    usadas.push(n);
+  }
+  assert.equal(new Set(usadas).size, baralho.length);
+  assert.equal(sortearCarta(usadas, .5), null);
+  assert.equal(sortearCarta([], 0), 0);
+});
+
+test("clubes: papéis de organização e modo de escolha padrão", () => {
+  for (const papel of ["moderadora", "organizadora"]) assert.equal(organiza(papel), true);
+  for (const papel of ["membro", null, undefined]) assert.equal(organiza(papel), false);
+  assert.equal(modoDe({ escolha: null }), "fila");
+  for (const escolha of ["fila", "votacao", "rodizio", "moderadora", "sorteio"]) {
+    assert.equal(modoDe({ escolha }), escolha);
+  }
+});
+
+test("clubes: rodízio ignora sugestões e volta ao primeiro membro", () => {
+  const membros = ["a", "b", "c"].map(usuario_id => ({ usuario_id }));
+  const livro = (sugerido_por, estado, criado_em) => ({ sugerido_por, estado, criado_em, iniciado_em: null });
+  assert.equal(vezDe([], []), null);
+  assert.equal(vezDe([], membros).usuario_id, "a");
+  const livros = [livro("a", "lido", "2026-01-01"), livro("b", "lendo", "2026-02-01"), livro("c", "sugerido", "2026-03-01")];
+  assert.equal(vezDe(livros, membros).usuario_id, "c");
+  assert.equal(vezDe([...livros, livro("c", "lido", "2026-04-01")], membros).usuario_id, "a");
+  assert.equal(vezDe([livro("ex-membro", "lido", "2026-04-01")], membros).usuario_id, "a");
+});
+
+test("clubes: validade dos convites e avaliações ausentes", () => {
+  assert.equal(conviteVencido({ codigo_expira_em: null }), false);
+  assert.equal(conviteVencido({ codigo_expira_em: new Date(Date.now() - 60000).toISOString() }), true);
+  assert.equal(conviteVencido({ codigo_expira_em: new Date(Date.now() + 60000).toISOString() }), false);
+  assert.equal(media([null, undefined, 0]), null);
+  assert.equal(media([4, null, 0, 5]), 4.5);
+});

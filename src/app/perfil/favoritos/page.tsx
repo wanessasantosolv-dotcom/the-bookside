@@ -1,5 +1,6 @@
 "use client";
 
+import { livroNaEstante } from "@/lib/identidade-livro";
 import { celebrar } from "@/lib/celebrar";
 
 import { Voltar } from "@/components/Voltar";
@@ -92,7 +93,8 @@ function Escolha({ inicial }: { inicial: string[] }) {
         },
       ),
     );
-    if (!cheio) setEscolhidos((e) => [...e, l.id]);
+    const id = livroNaEstante(usePerfil.getState().livros, l)?.id;
+    if (!cheio && id) setEscolhidos((e) => [...new Set([...e, id])]);
     setSalvo(false);
     setDeFora(null);
     setCadastrar(false);

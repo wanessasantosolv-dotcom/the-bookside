@@ -1,0 +1,183 @@
+/* Palco da ilustração: mantém a proporção do desenho (746×489) para os efeitos ficarem no lugar certo */
+.palco {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  container-type: size;
+}
+
+.quadro {
+  --w: max(100cqw, calc(100cqh * var(--ar)));
+  --h: calc(var(--w) / var(--ar));
+  position: absolute;
+  width: var(--w);
+  height: var(--h);
+  left: calc((100cqw - var(--w)) * 0.5);
+  top: calc((100cqh - var(--h)) * 0.5);
+}
+
+/* sessão no celular (tela em pé): a cena fica na parte de baixo, o relógio ganha a parede vazia em cima */
+@container (max-aspect-ratio: 4/5) {
+  /* faixa entre o relógio (~250px) e os controles (~190px) */
+  .imersiva .quadro {
+    --w: min(170cqw, calc((100cqh - 430px) * var(--ar)));
+    left: calc((100cqw - var(--w)) * 0.45);
+    top: auto;
+    bottom: 178px;
+  }
+  .imersiva .escurecer {
+    background: linear-gradient(to bottom, transparent 70%, rgba(56, 30, 37, 0.6) calc(100% - 178px), #381e25 calc(100% - 150px));
+  }
+  /* arte vertical própria: ocupa a tela inteira */
+  .imersiva.cheia .quadro {
+    --w: max(100cqw, calc(100cqh * var(--ar)));
+    left: calc((100cqw - var(--w)) * 0.5);
+    top: calc((100cqh - var(--h)) * 0.5);
+    bottom: auto;
+  }
+  .imersiva.cheia .quadro::after {
+    display: none;
+  }
+  .imersiva.cheia .escurecer {
+    background: linear-gradient(to bottom, rgba(56, 30, 37, 0.45), transparent 32%, transparent 62%, rgba(56, 30, 37, 0.85));
+  }
+  .imersiva .quadro::after {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 34%;
+    background: linear-gradient(#381e25, transparent);
+  }
+}
+
+.img {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* janela: x 0–33%, y 0–52% do desenho */
+.janela {
+  position: absolute;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.noite {
+  background: rgba(22, 30, 72, 0.55);
+  mix-blend-mode: multiply;
+}
+
+.chuva {
+  background:
+    repeating-linear-gradient(104deg, transparent 0 9px, rgba(220, 230, 255, 0.28) 9px 10px, transparent 10px 23px),
+    repeating-linear-gradient(98deg, transparent 0 15px, rgba(220, 230, 255, 0.18) 15px 16px, transparent 16px 31px),
+    rgba(90, 110, 150, 0.22);
+  background-size: 100% 140px, 100% 220px, auto;
+  animation: chover 0.9s linear infinite;
+}
+
+@keyframes chover {
+  to {
+    background-position: -30px 140px, -40px 220px, 0 0;
+  }
+}
+
+/* abajur: lâmpada em ~ (20%, 47%) */
+.luz {
+  position: absolute;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 214, 140, 0.32), rgba(255, 196, 110, 0.1) 45%, transparent 70%);
+  mix-blend-mode: screen;
+  pointer-events: none;
+  animation: respirar 7s ease-in-out infinite;
+}
+
+.lareira {
+  animation: crepitar 2.6s steps(1) infinite;
+}
+
+@keyframes respirar {
+  50% {
+    opacity: 0.72;
+  }
+}
+
+@keyframes crepitar {
+  0%, 100% { opacity: 1; }
+  18% { opacity: 0.8; }
+  35% { opacity: 0.95; }
+  52% { opacity: 0.74; }
+  70% { opacity: 1; }
+  86% { opacity: 0.85; }
+}
+
+/* xícara: borda em ~ (23%, 66%) */
+.vapor {
+  position: absolute;
+  width: 6%;
+  height: 14%;
+  transform: translate(-50%, -100%);
+  pointer-events: none;
+}
+
+.vapor span {
+  position: absolute;
+  bottom: 0;
+  left: 35%;
+  width: 30%;
+  height: 60%;
+  border-radius: 50%;
+  background: rgba(255, 246, 230, 0.35);
+  filter: blur(4px);
+  opacity: 0;
+  animation: subir 4.5s ease-out infinite;
+}
+
+.vapor span:nth-child(2) {
+  left: 10%;
+  animation-delay: 1.5s;
+}
+
+.vapor span:nth-child(3) {
+  left: 58%;
+  animation-delay: 3s;
+}
+
+@keyframes subir {
+  0% { opacity: 0; transform: translateY(0) scaleX(1); }
+  25% { opacity: 0.8; }
+  100% { opacity: 0; transform: translateY(-120%) scaleX(1.8); }
+}
+
+/* brilhos ao concluir, perto da cabeça do gato (~60%, 25%) */
+.brilho {
+  position: absolute;
+  color: #f1dfa0;
+  pointer-events: none;
+  animation: piscar 2.4s ease-in-out infinite;
+  font-size: clamp(14px, 2.4cqw, 30px);
+}
+
+@keyframes piscar {
+  0%, 100% { opacity: 0.2; transform: scale(0.7); }
+  50% { opacity: 1; transform: scale(1.1); }
+}
+
+.escurecer {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, rgba(56, 30, 37, 0.35), transparent 40%, rgba(56, 30, 37, 0.92));
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chuva, .luz, .lareira, .vapor span, .brilho {
+    animation: none;
+  }
+  .vapor {
+    display: none;
+  }
+}

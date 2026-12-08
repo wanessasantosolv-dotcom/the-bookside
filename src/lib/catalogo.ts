@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import { usePerfil, type LivroSalvo } from "@/lib/perfil-store";
+import { chaveTitulo } from "@/lib/chave-titulo";
+import {generosSeguros} from "@/lib/genero-seguro";
 import { corDoLivro } from "@/lib/cores";
 import { sugestoesDeLivros, type LivroCatalogo } from "@/lib/dados";
 
@@ -61,7 +63,7 @@ function paraLivro(d: DocOL, i: number): LivroBusca {
     autor: (d.author_name?.[0] ?? "autoria desconhecida").toLowerCase(),
     ano: d.first_publish_year,
     paginas: d.number_of_pages_median,
-    genero: d.subject?.[0]?.toLowerCase(),
+    genero: generosSeguros(d.subject??[])[0],
     categorias: d.subject?.slice(0, 80),
     cor: paleta[i % paleta.length],
     capa: d.cover_i
@@ -118,6 +120,8 @@ export function livroLembrado(id: string): LivroBusca | undefined {
   }
 }
 
+export { chaveTitulo };
+
 type VolumeGB = {
   id: string;
   volumeInfo?: {
@@ -160,7 +164,7 @@ function doGoogle(v: VolumeGB, i: number): LivroBusca | null {
     autor: (info.authors?.[0] ?? "autoria desconhecida").toLowerCase(),
     ano: Number.isFinite(ano) && ano > 0 ? ano : undefined,
     paginas: info.pageCount || undefined,
-    genero: info.categories?.[0]?.toLowerCase(),
+    genero: generosSeguros(info.categories??[])[0],
     sinopse: textoLimpo(info.description),
     cor: paleta[i % paleta.length],
     capa,
@@ -890,14 +894,6 @@ async function sugestoesPorGosto(
   }
   return livros;
 }
-
-export const chaveTitulo = (t: string) =>
-  t
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, " ")
-    .trim();
 
 /** as formas de um título: inteiro, cada parte ("Anxious People | Gente ansiosa") e sem subtítulo */
 export function formasDoTitulo(t: string): string[] {

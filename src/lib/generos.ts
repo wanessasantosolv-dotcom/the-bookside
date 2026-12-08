@@ -10,6 +10,7 @@
  * O resultado fica guardado no aparelho (por livro).
  */
 import { categoriasDoCaminho, nomesDaTaxonomia } from "@/lib/taxonomia";
+import {categoriaTecnica,generoSeguro} from "@/lib/genero-seguro";
 import { useEffect, useState } from "react";
 import { formasDoTitulo, livroLembrado, sinopseDaObra, traducoesDoTitulo } from "@/lib/catalogo";
 import { supabase } from "@/lib/supabase";
@@ -115,9 +116,9 @@ const GENERICOS = new Set([
 
 /** o gênero do catálogo em português (sem mudar os que já estão em português) */
 export function traduzirGenero(g?: string) {
-  if (!g) return undefined;
+  if (!g || categoriaTecnica(g)) return undefined;
   const k = sem(g);
-  return TRADUCAO[k] ?? g.toLowerCase();
+  return TRADUCAO[k] ?? generoSeguro(g);
 }
 
 const FACETAS: [RegExp, string][] = [
@@ -196,12 +197,12 @@ export function tagsDaClassificacao(livro: LivroSalvo, automaticas: string[] = [
 }
 
 export function generoGenerico(g?: string) {
-  if (!g) return true;
+  if (!g || categoriaTecnica(g) || !traduzirGenero(g)) return true;
   return GENERICOS.has(sem(g)) || GENERICOS.has(sem(traduzirGenero(g) ?? ""));
 }
 
 function generosDosAssuntos(assuntos: string[]) {
-  const normalizados = assuntos.map(sem);
+  const normalizados = assuntos.filter(s=>!categoriaTecnica(s)).map(sem);
   return [...new Set(PELOS_ASSUNTOS.filter(([regra]) => normalizados.some((termo) => regra.test(termo))).map(([, genero]) => genero))];
 }
 
@@ -211,6 +212,8 @@ export function generoDosAssuntos(assuntos: string[]) {
 
 /** Normaliza as categorias de edição usadas pelos cartões e pelo perfil. */
 export function generosDasCategorias(categorias: string[] = [], genero?: string) {
+  categorias = categorias.filter(c=>!categoriaTecnica(c));
+  if(categoriaTecnica(genero)) genero=undefined;
   const normalizadas = categorias.flatMap((categoria) => {
     const partes = categoria.split(/\s*\/\s*/);
     const caminho = sem(categoria);
@@ -237,12 +240,12 @@ export function generosDoCatalogo(livro: LivroSalvo) {
 }
 
 function combinarCategorias(lista: string[]) {
-  const unicas = [...new Set(lista)];
+  const unicas = [...new Set(lista.filter(s=>!categoriaTecnica(s)))];
   return unicas.length > 1 ? unicas.filter((nome) => sem(nome) !== "ficcao geral") : unicas;
 }
 
 function generoDeCatalogo(g?: string) {
-  if (!g) return undefined;
+  if (!g || categoriaTecnica(g)) return undefined;
   const genero = traduzirGenero(g);
   const canonicos = categoriasDoCaminho(g);
   if (canonicos.length) return canonicos[canonicos.length - 1];
@@ -253,7 +256,7 @@ function generoDeCatalogo(g?: string) {
 }
 
 type DoCatalogo = { generos: string[]; tags: string[]; expiraEm: number };
-const CACHE = "bookside-classificacao-v7";
+const CACHE = "bookside-classificacao-v8";
 function lerCache(): Record<string, DoCatalogo> {
   try {
     return JSON.parse(localStorage.getItem(CACHE) ?? "{}");
@@ -420,5 +423,5 @@ export function useGenerosRefinados(livros: LivroSalvo[], generoBase: (l: LivroS
 }
 
 export async function generoRefinadoDe(livro: LivroSalvo): Promise<string | null> {
-  return livro.classificacao?.genero || editorial(livro)?.[0] || (await buscarClassificacao(livro)).generos[0] || null;
+  return traduzirGenero(livro.classificacao?.genero) || editorial(livro)?.[0] || (await buscarClassificacao(livro)).generos.map(traduzirGenero).find(Boolean) || null;
 }

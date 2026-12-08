@@ -21,7 +21,7 @@ export default function AtividadesPage() {
           <Voltar padrao="/inicio" rotulo="Início" className="-ml-2 flex min-h-11 items-center px-2 text-[13px] font-semibold text-bordo" />
         </header>
         <div className="mt-2 mb-4 rounded-[24px_50px_24px_24px] bg-descoberta-suave p-5 sm:p-6">
-          <h1 className="font-revista text-[34px] leading-none text-ameixa sm:text-[40px]">Entre leitores</h1>
+          <h1 className="font-revista text-[34px] leading-none text-ameixa sm:text-[40px]">Feed</h1>
           <p className="mt-2 text-sm text-descoberta-tinta">Veja o que as pessoas que você segue estão lendo e avaliando.</p>
         </div>
         <ComConta>

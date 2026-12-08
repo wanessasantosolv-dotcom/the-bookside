@@ -1,5 +1,7 @@
 "use client";
 
+import { pausarCelebracoes } from "@/lib/celebrar";
+import { semEmbutidas, subirImagem, temEmbutida } from "@/lib/armazenamento";
 import { nuvemPronta } from "@/lib/nuvem";
 import { usePerfil } from "@/lib/perfil-store";
 import {
@@ -355,7 +357,7 @@ export async function criarClube(
   });
   if (error) throw error;
   const id = data as string;
-  if (capa) await db().from("clubes").update({ capa }).eq("id", id);
+  if (capa) await db().from("clubes").update({ capa: (await subirImagem(capa)) ?? capa }).eq("id", id);
   return id;
 }
 
@@ -428,8 +430,20 @@ export async function editarClube(
     >
   >,
 ) {
-  const { error } = await db().from("clubes").update(dados).eq("id", id);
+  // foto, capa e imagens da identidade vão para o Storage; o clube guarda só os links
+  const limpos = temEmbutida(dados) ? await semEmbutidas(dados) : dados;
+  const { error } = await db().from("clubes").update(limpos).eq("id", id);
   if (error) throw error;
+}
+
+/** clube antigo com imagens dentro dos dados: quem organiza leva para o Storage ao abrir */
+export async function tirarImagensDoClube(c: Pick<Clube, "id" | "foto" | "capa" | "identidade">) {
+  const dados = { foto: c.foto, capa: c.capa, identidade: c.identidade };
+  if (!temEmbutida(dados)) return false;
+  const limpos = await semEmbutidas(dados);
+  if (temEmbutida(limpos)) return false;
+  const { error } = await db().from("clubes").update(limpos).eq("id", c.id);
+  return !error;
 }
 
 export async function apagarClube(id: string) {
@@ -625,7 +639,7 @@ export async function progressoDoClube(livroIds: string[]): Promise<Progresso[]>
   return (data ?? []) as Progresso[];
 }
 
-export async function marcarProgresso(livroId: string, status: StatusLeitura) {
+export async function marcarProgresso(livroId: string, status: StatusLeitura, limparMarca=false) {
   const eu = meuId();
   if (!eu) return;
   const { error } = await db().from("progresso_leitura").upsert(
@@ -633,6 +647,7 @@ export async function marcarProgresso(livroId: string, status: StatusLeitura) {
       clube_livro_id: livroId,
       usuario_id: eu,
       status,
+      ...(limparMarca?{unidade:null,numero:null}:{}),
       atualizado_em: new Date().toISOString(),
     },
     { onConflict: "clube_livro_id,usuario_id" },
@@ -657,15 +672,14 @@ export async function marcarMarca(livroId: string, unidade: UnidadeMarca, numero
  * O progresso é um só: quando a pessoa atualiza a página (ou termina) um livro
  * na estante dela, a leitura do mesmo livro nos clubes acompanha.
  */
-export async function sincronizarProgressoNosClubes(livro: { id: string; titulo: string }, pagina: number, terminou: boolean) {
+export async function sincronizarProgressoNosClubes(livro: { id: string; titulo: string }, pagina: number, terminou: boolean, unidade: UnidadeMarca|"tempo"="pagina") {
   try {
     const clubes = await meusClubes();
     const chave = chaveLivro(livro.titulo);
     await Promise.all(
-      clubes
-        .map((c) => c.lendo)
-        .filter((l): l is LivroDoClube => !!l && (l.livro.id === livro.id || chaveLivro(l.livro.titulo) === chave))
-        .map((l) => (terminou ? marcarProgresso(l.id, "terminei") : pagina > 0 ? marcarMarca(l.id, "pagina", pagina) : null)),
+      (await Promise.all(clubes.map(c=>livrosDoClube(c.id)))).flat()
+        .filter(l=>l.estado==="lendo" && (l.livro.id===livro.id || chaveLivro(l.livro.titulo)===chave))
+        .map(l=>terminou?marcarProgresso(l.id,"terminei"):unidade==="tempo"?marcarProgresso(l.id,"lendo",true):marcarMarca(l.id,unidade,pagina)),
     );
   } catch {
     /* sem conta ou sem rede: fica só na estante pessoal */
@@ -706,7 +720,7 @@ export async function salvarFicha(
         tipo: "ficha",
         livro: l.livro,
         nota: f.nota,
-        texto: f.citacao || f.texto,
+        texto: f.spoiler ? "Publicou uma avaliação com spoilers. Abra a ficha para ler." : f.citacao || f.texto,
         clube_id: l.clube_id,
       });
     } catch {
@@ -797,6 +811,30 @@ export async function marcarEncontro(
   }).catch(() => {});
 }
 
+// ───────── presença nos encontros ─────────
+
+export type RespostaPresenca = "vou" | "talvez" | "nao";
+export type Presenca = { encontro_id: string; usuario_id: string; resposta: RespostaPresenca; atualizado_em: string };
+
+/** respostas de um encontro; null = o banco ainda não tem a tabela (some da tela sem erro) */
+export async function presencasDe(encontroId: string): Promise<Presenca[] | null> {
+  const { data, error } = await db().from("presencas").select("encontro_id,usuario_id,resposta,atualizado_em").eq("encontro_id", encontroId);
+  if (error) {
+    if (error.code === "42P01" || error.code === "PGRST205" || /presencas/.test(error.message ?? "")) return null;
+    throw error;
+  }
+  return (data ?? []) as Presenca[];
+}
+
+export async function responderPresenca(encontroId: string, resposta: RespostaPresenca) {
+  const eu = meuId();
+  if (!eu) return;
+  const { error } = await db()
+    .from("presencas")
+    .upsert({ encontro_id: encontroId, usuario_id: eu, resposta, atualizado_em: new Date().toISOString() }, { onConflict: "encontro_id,usuario_id" });
+  if (error) throw error;
+}
+
 export async function desmarcarEncontro(id: string) {
   const { error } = await db().from("encontros").delete().eq("id", id);
   if (error) throw error;
@@ -841,6 +879,8 @@ export type AndamentoMembro = {
   estado: "terminou" | "lendo" | "nao";
   /** 0–100, quando a pessoa marcou a página */
   pct?: number;
+  unidade?: UnidadeMarca | "tempo";
+  numero?: number;
 };
 
 /**
@@ -851,8 +891,10 @@ export async function andamentoDasMembros(
   l: LivroDoClube,
   membros: Membro[],
   fichas: Ficha[],
+  registros?: Progresso[],
 ): Promise<Map<string, AndamentoMembro>> {
   const res = new Map<string, AndamentoMembro>();
+  const marcas=registros??await progressoDe(l.id).catch(()=>[] as Progresso[]);
   const { data } = membros.length
     ? await db()
         .from("perfis_publicos")
@@ -876,12 +918,20 @@ export async function andamentoDasMembros(
             status?: string;
             paginas?: number;
             paginaAtual?: number;
+            unidadeProgresso?: string;
+            minutosOuvidos?: number;
+            duracaoAudio?: number;
+            capituloAtual?: number;
+            totalCapitulos?: number;
           }[];
         }
       | undefined;
-    const meu = (p?.livros ?? []).find(
+    const meu = (m.usuario_id===meuId()?livroPessoalDoClube(usePerfil.getState().livros,l.livro):undefined) ?? (p?.livros ?? []).find(
       (x) => x.id === l.livro.id || chaveLivro(x.titulo ?? "") === chave,
     );
+    const marca=marcas.find(p=>p.usuario_id===m.usuario_id);
+    if(meu?.unidadeProgresso==="tempo"&&meu.status==="lendo"&&(!marca||marca.status==="lendo"&&!marca.unidade)){res.set(m.usuario_id,{estado:"lendo",unidade:"tempo",numero:meu.minutosOuvidos??0,pct:meu.duracaoAudio?Math.min(100,Math.round((meu.minutosOuvidos??0)/meu.duracaoAudio*100)):undefined});continue}
+    if(marca){if(marca.status==="terminei")res.set(m.usuario_id,{estado:"terminou",pct:100});else if(marca.status==="nao_comecei")res.set(m.usuario_id,{estado:"nao",pct:0});else{const total=meu?.paginas??l.livro.paginas;res.set(m.usuario_id,{estado:"lendo",unidade:marca.unidade??undefined,numero:marca.numero??undefined,pct:marca.unidade==="pagina"&&marca.numero!=null&&total?Math.min(100,Math.round(marca.numero/total*100)):undefined})}continue}
     if (meu?.status === "lido") res.set(m.usuario_id, { estado: "terminou" });
     else if (meu?.status === "lendo" || meu?.paginaAtual) {
       const total = meu.paginas ?? l.livro.paginas;
@@ -1053,8 +1103,15 @@ export function sincronizarMinhaEstante(forcar = false) {
   return sincronizarEstanteComClubes(
     {
       get livros() { return usePerfil.getState().livros; },
-      editar: (base, dados) =>
-        semPublicar(() => usePerfil.getState().editarLivro(base, dados)),
+      // atualização em segundo plano (o que o clube leu): sem comemoração fora de hora
+      editar: (base, dados) => {
+        pausarCelebracoes(true);
+        try {
+          semPublicar(() => usePerfil.getState().editarLivro(base, dados));
+        } finally {
+          setTimeout(() => pausarCelebracoes(false), 50);
+        }
+      },
     },
     forcar,
   ).catch(() => {});

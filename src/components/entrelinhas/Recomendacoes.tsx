@@ -28,7 +28,7 @@ async function resolver(titulo: string, autor: string, signal: AbortSignal): Pro
 }
 
 /**
- * Histórias para o seu universo: a curadoria inicial da carta, resolvida no
+ * Livros recomendados: a curadoria inicial da carta, resolvida no
  * catálogo de verdade (capa oficial), sem repetir como novidade o que já está
  * na estante. Quero ler e Já li usam a estante de sempre (sem duplicar).
  */
@@ -60,9 +60,9 @@ export function Recomendacoes({ carta }: { carta: CartaId }) {
   if (achados && !encontrados.length) return null;
 
   return (
-    <section aria-labelledby="t-universo" className="mt-14 border-t border-linha pt-6">
-      <div className="flex items-baseline justify-between gap-3">
-        <h2 id="t-universo" className="font-revista text-[22px] leading-none text-ameixa">
+    <section aria-labelledby="t-universo" className="mt-7 border-t border-linha pt-5">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 id="t-universo" className="text-[18px] font-semibold leading-tight text-ameixa">
           Histórias para o seu universo
         </h2>
         <Link href="/descobrir" className="text-[12px] font-semibold text-bordo">
@@ -74,7 +74,7 @@ export function Recomendacoes({ carta }: { carta: CartaId }) {
         {achados === null
           ? [0, 1].map((i) => (
               <li key={i} className="flex animate-pulse gap-4">
-                <span className="block h-[132px] w-[88px] rounded-[3px] bg-linha" />
+                <span className="block h-[90px] w-[60px] rounded-[3px] bg-linha" />
                 <span className="flex-1 space-y-2 pt-2">
                   <span className="block h-4 w-40 rounded bg-linha" />
                   <span className="block h-3 w-24 rounded bg-linha" />
@@ -84,19 +84,19 @@ export function Recomendacoes({ carta }: { carta: CartaId }) {
           : encontrados.map((l) => {
               const meu = naEstante.get(chaveTitulo(l.titulo));
               return (
-                <li key={l.id} className="flex gap-4">
-                  <Link href={`/livro/${meu?.id ?? l.id}`} className="w-[88px] flex-none">
-                    <CapaLivro titulo={l.titulo} cor={l.cor ?? corDoLivro(l.id)} capa={l.capa} className="!w-[88px]" />
+                <li key={l.id} className="flex gap-3">
+                  <Link href={`/livro/${meu?.id ?? l.id}`} className="w-[60px] flex-none">
+                    <CapaLivro titulo={l.titulo} cor={l.cor ?? corDoLivro(l.id)} capa={l.capa} className="!w-[60px]" />
                   </Link>
-                  <div className="min-w-0 pt-1">
-                    <Link href={`/livro/${meu?.id ?? l.id}`} className="block font-revista text-[17px] leading-tight text-ameixa hover:text-bordo">
+                  <div className="min-w-0 flex-1 pt-1">
+                    <Link href={`/livro/${meu?.id ?? l.id}`} className="block text-[15px] font-medium leading-tight text-ameixa hover:text-bordo">
                       {l.titulo}
                     </Link>
                     <p className="mt-0.5 text-[13px] text-cinza">{l.autor}</p>
                     {meu ? (
                       <p className="mt-3 text-[12px] text-tinta-suave">{meu.status === "lido" ? "Você já leu" : meu.status === "quero" ? "Já está no seu quero ler" : "Já está na sua estante"}</p>
                     ) : (
-                      <div className="mt-3 flex gap-2">
+                      <div className="mt-2 flex flex-wrap gap-2">
                         <button type="button" onClick={() => marcar(l, "quero")} className="h-9 rounded-[6px] border border-bege px-3 text-[13px] font-semibold text-ameixa hover:border-bordo">
                           Quero ler
                         </button>

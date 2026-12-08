@@ -77,14 +77,14 @@ export function Celebracao() {
         aria-labelledby="celebra-titulo"
         className="celebra-cartao relative max-h-[calc(100dvh-32px)] w-full max-w-[400px] overflow-y-auto rounded-[10px] bg-[#F8F4EE] px-6 pt-6 pb-5 text-center text-[#38252C] shadow-[0_40px_80px_-30px_rgba(20,8,14,.7)]"
       >
-        <button type="button" onClick={fechar} aria-label="fechar" className="absolute top-2.5 right-2.5 grid size-10 place-items-center rounded-full text-[#715F65] hover:bg-[#E8D2D8]/60">
+        <button type="button" onClick={fechar} aria-label="Fechar" className="absolute top-2.5 right-2.5 grid size-10 place-items-center rounded-full text-[#715F65] hover:bg-[#E8D2D8]/60">
           <svg aria-hidden width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
             <path d="M6 6l12 12M18 6 6 18" />
           </svg>
         </button>
-        <p className="text-[10px] font-semibold tracking-[.2em] text-[#8297D1] uppercase">{atual.tipo === "lote" ? "sua estante cresceu" : "mais um capítulo da sua história"}</p>
-        <h2 id="celebra-titulo" className="mt-1.5 font-revista text-[30px] leading-[1.05] text-[#692536] italic">
-          {atual.chamada ?? "mais uma última página."}
+        <p className="text-[12px] font-semibold text-[#45578c]">{atual.tipo === "lote" ? "Estante atualizada" : atual.tipo === "meta" ? "Parabéns" : "Na sua estante"}</p>
+        <h2 id="celebra-titulo" className="mt-1 font-revista text-[28px] leading-[1.1] text-[#692536]">
+          {atual.chamada ?? "Leitura concluída"}
         </h2>
 
         {comLivro ? (

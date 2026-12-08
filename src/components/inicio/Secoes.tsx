@@ -1,6 +1,8 @@
 "use client";
 
+import { semMarca } from "@/lib/conversa";
 import { useEntrelinhas } from "@/lib/entrelinhas-store";
+import { dadosDoTermino, PerguntaTermino, type Termino } from "@/components/PerguntaTermino";
 import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { CapaAuto } from "@/components/CapaAuto";
@@ -16,6 +18,8 @@ import { estrelas, lidosNoAno } from "@/lib/estantes";
 import { useIndicacoes } from "@/lib/indicacoes";
 import { edicaoEmDestaque, paletaDoMes } from "@/lib/journal";
 import { usePerfil, type LivroSalvo } from "@/lib/perfil-store";
+import { CamposProgresso } from "@/components/CamposProgresso";
+import { registroDoLivro,salvarRegistro,percentualDoLivro,rotuloDoProgresso } from "@/lib/progresso-pessoal";
 import {
   feedDeAmigas,
   nomeDe,
@@ -50,8 +54,7 @@ export function Cabecalho({ titulo, acao, id }: { titulo: string; acao?: { href:
   );
 }
 
-const pct = (l: LivroSalvo) =>
-  l.paginas && l.paginaAtual ? Math.min(100, Math.round((l.paginaAtual / l.paginas) * 100)) : null;
+const pct = percentualDoLivro;
 
 function Barra({ valor, className = "" }: { valor: number; className?: string }) {
   return (
@@ -96,14 +99,14 @@ function CartaoLeitura({ l, junto, grande, proposta }: { l: LivroSalvo; junto?: 
             <>
               <span className="flex items-baseline justify-between text-[11px] text-tinta-suave tabular-nums">
                 <span>
-                  {l.paginaAtual} de {l.paginas} págs.
+                  {rotuloDoProgresso(l)}
                 </span>
                 <b className="font-semibold text-bordo">{p}%</b>
               </span>
               <Barra valor={p} className="mt-1.5" />
             </>
           ) : (
-            <span className="text-[11px] text-cinza">sem progresso registrado</span>
+            <span className="text-[11px] text-cinza">{rotuloDoProgresso(l)}</span>
           )}
           <RegistrarAqui l={l} proposta={proposta} />
         </div>
@@ -118,26 +121,21 @@ export function registrarProgresso(
   l: LivroSalvo,
   pagina: number,
   total: number,
-  terminou: boolean,
+  termino?: Termino,
 ) {
-  const p = terminou ? total || pagina : pagina;
-  const agora = new Date().toISOString();
-  editarLivro(
-    { id: l.id, titulo: l.titulo, autor: l.autor, capa: l.capa, genero: l.genero },
-    { status: terminou ? "lido" : "lendo", paginaAtual: p, paginas: total || undefined, ...(terminou ? { lidoEm: agora } : {}) },
-  );
-  void sincronizarProgressoNosCoreads({ id: l.id, titulo: l.titulo, paginas: total || undefined }, p, terminou).catch(() => null);
+  salvarRegistro(editarLivro,l,{unidade:"pagina",valor:pagina,total},termino);
 }
 
 /** registrar a página ali mesmo, sem sair do início (estante, co-reads e clubes acompanham pela sincronização de sempre) */
 function RegistrarAqui({ l, proposta }: { l: LivroSalvo; proposta?: boolean }) {
   const editarLivro = usePerfil((s) => s.editarLivro);
   const [aberto, setAberto] = useState(false);
-  const [pagina, setPagina] = useState(l.paginaAtual ?? 0);
-  const [total, setTotal] = useState(l.paginas ?? 0);
+  const [registro,setRegistro]=useState(()=>registroDoLivro(l));
   const [feito, setFeito] = useState(false);
-  function salvar(terminou: boolean) {
-    registrarProgresso(editarLivro, l, pagina, total, terminou);
+  const [concluindo, setConcluindo] = useState(false);
+  function salvar(termino?: Termino) {
+    salvarRegistro(editarLivro,l,registro,termino);
+    setConcluindo(false);
     setAberto(false);
     setFeito(true);
     setTimeout(() => setFeito(false), 2200);
@@ -145,7 +143,7 @@ function RegistrarAqui({ l, proposta }: { l: LivroSalvo; proposta?: boolean }) {
   if (!aberto)
     return (
       <span className="mt-3 flex items-center gap-3">
-        <button type="button" onClick={() => setAberto(true)} className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-bordo px-3.5 text-[12px] font-semibold text-bordo hover:bg-bordo/5">
+        <button type="button" onClick={() => {setRegistro(registroDoLivro(l));setAberto(true)}} className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-bordo px-3.5 text-[12px] font-semibold text-bordo hover:bg-bordo/5">
           <svg aria-hidden width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
             <path d="M12 5v14M5 12h14" />
           </svg>
@@ -156,28 +154,20 @@ function RegistrarAqui({ l, proposta }: { l: LivroSalvo; proposta?: boolean }) {
     );
   return (
     <div className="mt-3 rounded-[6px] border border-linha bg-creme-quente p-3">
-      <label className="flex flex-wrap items-center gap-2 text-[12px] text-tinta-suave">
-        página
-        <input type="number" inputMode="numeric" min={0} max={total || undefined} value={pagina || ""} onChange={(e) => setPagina(Math.max(0, Math.min(total || 99999, Number(e.target.value) || 0)))} className="h-10 w-20 rounded-[6px] border border-bege bg-creme px-2 text-[15px] text-ameixa outline-none focus:border-bordo" autoFocus />
-        de
-        {l.paginas ? (
-          <b className="font-semibold text-ameixa">{l.paginas}</b>
-        ) : (
-          <input type="number" inputMode="numeric" min={1} placeholder="total" value={total || ""} onChange={(e) => setTotal(Math.max(0, Number(e.target.value) || 0))} className="h-10 w-20 rounded-[6px] border border-bege bg-creme px-2 text-[15px] text-ameixa outline-none focus:border-bordo" />
-        )}
-      </label>
-      {total ? <input type="range" min={0} max={total} value={pagina} onChange={(e) => setPagina(Number(e.target.value))} aria-label="página atual" className="mt-2 w-full accent-[var(--color-bordo)]" /> : null}
+      <CamposProgresso livro={l} registro={registro} onChange={setRegistro}/>
       <div className="mt-2 flex flex-wrap gap-2">
-        <button type="button" onClick={() => salvar(false)} className="h-9 rounded-[6px] bg-bordo px-3 text-[12px] font-semibold text-creme">
+        <button type="button" onClick={() => salvar()} className="h-9 rounded-[6px] bg-bordo px-3 text-[12px] font-semibold text-creme">
           Salvar
         </button>
-        <button type="button" onClick={() => salvar(true)} className="h-9 rounded-[6px] border border-bege px-3 text-[12px] font-semibold text-ameixa">
+        <button type="button" onClick={() => setConcluindo(true)} className="h-9 rounded-[6px] border border-bege px-3 text-[12px] font-semibold text-ameixa">
           Terminei
         </button>
         <button type="button" onClick={() => setAberto(false)} className="h-9 px-2 text-[12px] text-cinza">
           cancelar
         </button>
       </div>
+      {concluindo ? <PerguntaTermino titulo={l.titulo} autor={l.autor} capa={l.capa} anterior={l}
+        formatoInicial={registro.unidade==="tempo"?"audio":l.formato} onCancelar={() => setConcluindo(false)} onConfirmar={salvar} /> : null}
     </div>
   );
 }
@@ -306,7 +296,7 @@ export function MetaDeLeitura({ faixa, proposta }: { faixa?: boolean; proposta?:
     const volta = 2 * Math.PI * r;
     return (
       <Link
-        href="/perfil?aba=jornada"
+        href="/numeros"
         className="flex min-h-[60px] items-center gap-3.5 border-y border-linha py-3"
         aria-label={`meta de ${ano}: ${lidos} de ${meta} livros. ver jornada`}
       >
@@ -335,7 +325,7 @@ export function MetaDeLeitura({ faixa, proposta }: { faixa?: boolean; proposta?:
   }
   return (
     <section aria-labelledby="titulo-meta">
-      <Cabecalho id="titulo-meta" titulo={proposta ? "Meta anual" : "meta de leitura"} acao={{ href: "/perfil?aba=jornada", rotulo: proposta ? "Ver Jornada" : "jornada" }} />
+      <Cabecalho id="titulo-meta" titulo={proposta ? "Meta anual" : "meta de leitura"} acao={{ href: "/numeros", rotulo: proposta ? "Ver Jornada" : "jornada" }} />
       <p className="flex items-baseline gap-2">
         <span className="font-revista text-[34px] leading-none text-bordo tabular-nums">
           {lidos}/{meta}
@@ -377,7 +367,7 @@ function Atividade1({ a, pessoa, eu, comCapa }: { a: Atividade; pessoa: PessoaRe
           ) : null}
         </p>
         {mostraTexto ? (
-          <p className={`mt-1 line-clamp-2 text-[13px] leading-snug text-cinza ${a.tipo === "trecho" ? "font-accent italic" : ""}`}>{a.texto}</p>
+          <p className={`mt-1 line-clamp-2 text-[13px] leading-snug text-cinza ${a.tipo === "trecho" ? "font-accent italic" : ""}`}>{semMarca(a.texto)}</p>
         ) : null}
         <p className="mt-1 flex flex-wrap items-center gap-x-2.5 text-[11px] text-cinza">
           <span>{quandoFoi(a.criado_em)}</span>

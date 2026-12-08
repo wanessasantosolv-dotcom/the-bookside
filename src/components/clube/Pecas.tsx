@@ -59,17 +59,17 @@ export function TopoForm({
           sempre={voltar.r === "cancelar"}
           className="-ml-2 flex min-h-11 items-center px-2 text-[13px] font-semibold text-bordo"
         />
-        <span className="text-[11px] font-semibold tracking-[.16em] text-bordo uppercase">
+        <span className="text-xs font-medium text-cinza">
           {rotulo}
         </span>
       </header>
       {titulo ? (
-        <h1 className="mt-4 px-6 font-display text-[32px] leading-[1.1] font-semibold italic text-bordo lg:px-0 lg:font-revista lg:text-[40px] lg:font-normal lg:text-tinta">
+        <h1 className="mt-3 px-6 font-revista text-[26px] leading-tight text-ameixa lg:px-0 lg:text-[30px]">
           {titulo}
         </h1>
       ) : null}
       {frase ? (
-        <p className="mt-1.5 px-6 font-accent text-sm italic text-cinza lg:px-0">
+        <p className="mt-1.5 px-6 text-sm leading-relaxed text-cinza lg:px-0">
           {frase}
         </p>
       ) : null}
@@ -80,20 +80,20 @@ export function TopoForm({
 /** Botão principal preso embaixo (no celular) / normal no computador. */
 export function Rodape({ children }: { children: ReactNode }) {
   return (
-    <div className="sticky bottom-[var(--altura-menu)] z-10 mt-auto flex gap-2.5 bg-gradient-to-t from-creme via-creme to-creme/0 px-6 pt-6 pb-4 lg:static lg:bg-none lg:px-0">
+    <div data-rodape-acao className="sticky bottom-[var(--altura-menu)] z-10 mt-auto flex gap-2.5 bg-gradient-to-t from-creme via-creme to-creme/0 px-6 pt-6 pb-4 lg:static lg:bg-none lg:px-0">
       {children}
     </div>
   );
 }
 
 export const rotuloCampo =
-  "text-[10px] font-semibold tracking-[.16em] text-bordo uppercase";
+  "text-xs font-semibold text-ameixa";
 export const campo =
   "mt-2 w-full rounded-md border border-linha bg-creme-quente px-4 py-3 text-[15px] outline-none placeholder:text-cinza/60 focus:border-bordo";
 export const botaoPrincipal =
-  "flex min-h-[52px] flex-1 items-center justify-center rounded-pill bg-bordo px-6 text-[15px] font-semibold text-creme disabled:opacity-50";
+  "flex min-h-11 flex-1 items-center justify-center rounded-pill bg-bordo px-5 text-[14px] font-semibold text-creme disabled:opacity-50";
 export const botaoContorno =
-  "flex min-h-[52px] items-center justify-center rounded-pill border border-bordo px-6 text-[15px] font-semibold text-bordo disabled:opacity-50";
+  "flex min-h-11 items-center justify-center rounded-pill border border-bordo px-5 text-[14px] font-semibold text-bordo disabled:opacity-50";
 
 /**
  * Seletor de 0,5 a 5 estrelas, com meia estrela: a metade esquerda de cada
