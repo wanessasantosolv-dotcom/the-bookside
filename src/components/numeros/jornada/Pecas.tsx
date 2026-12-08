@@ -38,6 +38,10 @@ export function Capas({ livros, largura = "w-20" }: { livros: LivroSalvo[]; larg
   );
 }
 
+/** o título sem o que é da edição: "(Vol. 4 …)", "– Edição comemorativa", "[capa dura]" */
+export const tituloLimpo = (t: string) =>
+  t.replace(/\s+[([][^)\]]*(?:[)\]]|$)/g, "").replace(/(?:\s+[-–—]+|\s*[:,])\s*(?:(?:nova|\d+ª)\s+)?(?:edi[cç][aã]o|capa dura|box).*$/i, "").trim() || t;
+
 /** nomes guardados todos em minúsculas ganham as maiúsculas só na hora de mostrar */
 export const nomeDePessoa = (n: string) =>
   n !== n.toLowerCase() ? n : n.replace(/(^|[\s.'’-])(?!(?:de|da|do|das|dos|e)\s)(\p{L})/gu, (_, a: string, b: string) => a + b.toUpperCase());

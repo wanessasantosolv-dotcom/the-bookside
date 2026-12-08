@@ -10,7 +10,7 @@ import { autoresDoLivro, diversidadeDeAutoria, MESES, rankingDeAutores, rotuloAu
 import { generosDasAutoras, type GeneroAutoria, type Pais } from "@/lib/nacionalidade";
 import { numero, textoDias, type Numeros } from "@/lib/numeros";
 import { usePerfil, type LivroSalvo } from "@/lib/perfil-store";
-import { Capas, contar, Estrela, Folha, juntar, Leque, mesDe, nomeDePessoa, nota } from "./Pecas";
+import { Capas, contar, Estrela, Folha, juntar, Leque, mesDe, nomeDePessoa, nota, tituloLimpo } from "./Pecas";
 import css from "./Jornada.module.css";
 
 const palco = "px-5 pb-6 lg:px-10 lg:pb-10";
@@ -65,7 +65,7 @@ function Estante({ grupos, total }: { grupos: { m: number; livros: LivroSalvo[] 
                 return (
                   <li key={`${l.id}-${i}`} className="w-[var(--lombada)]" style={{ height: `calc(clamp(190px, 36vh, 320px) * ${[0.94, 0.86, 1, 0.9, 0.82][h % 5]})` }}>
                     <Link href={`/livro/${l.id}`} title={l.titulo} style={{ background: fundo, color: tinta }} className="flex size-full flex-col items-center justify-between gap-2 rounded-t-[4px] py-3 shadow-[inset_-3px_0_0_rgba(0,0,0,.14),inset_0_0_0_.5px_rgba(39,39,37,.25)] transition-transform hover:-translate-y-2">
-                      <span className="min-h-0 truncate font-revista text-[15px] leading-none [writing-mode:vertical-rl]">{l.titulo}</span>
+                      <span className="min-h-0 truncate font-revista text-[15px] leading-none [writing-mode:vertical-rl]">{tituloLimpo(l.titulo)}</span>
                       {l.nota ? <span className="flex-none text-[11px] leading-none font-bold">{nota(l.nota)}</span> : null}
                     </Link>
                   </li>
@@ -118,7 +118,7 @@ export function DetalheAno({ n, dias, semData, atual }: { n: Numeros; dias: numb
                   return (
                     <li key={`${l.id}-${i}`} style={{ width: `${[96, 90, 100, 86, 94][h % 5]}%`, marginLeft: `${[2, 5, 0, 7, 3][h % 5]}%` }}>
                       <Link href={`/livro/${l.id}`} style={{ background: fundo, color: tinta }} className="flex min-h-11 items-center justify-between gap-2.5 rounded-[4px_8px_8px_4px] px-3.5 shadow-[inset_5px_0_0_rgba(0,0,0,.14),0_1px_0_rgba(39,39,37,.25)]">
-                        <span className="truncate font-revista text-[16px]">{l.titulo}</span>
+                        <span className="truncate font-revista text-[16px]">{tituloLimpo(l.titulo)}</span>
                         {l.nota ? <span className="flex-none text-[13px] font-semibold">{nota(l.nota)} ★</span> : null}
                       </Link>
                     </li>
@@ -331,7 +331,7 @@ export function DetalheMarcantes({ n }: { n: Numeros }) {
         <p className="mb-4 text-[40px] leading-tight font-medium tracking-tight text-[var(--acento)]">{d.valor}</p>
         <Link key={d.livro.id} href={`/livro/${d.livro.id}`} className={`flex flex-col items-center ${css.surge}`}>
           <CapaLivro titulo={d.livro.titulo} capa={d.livro.capa} cor={corDoLivro(d.livro.id)} className="w-[168px] lg:w-[220px]" />
-          <span className="mt-3 max-w-[300px] font-revista text-[20px] leading-tight break-words">{d.livro.titulo}</span>
+          <span className="mt-3 max-w-[300px] font-revista text-[20px] leading-tight break-words">{tituloLimpo(d.livro.titulo)}</span>
           <span className="mt-0.5 text-[14px]">{d.livro.autor}</span>
         </Link>
       </div>
