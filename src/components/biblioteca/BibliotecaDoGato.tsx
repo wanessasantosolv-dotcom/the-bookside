@@ -9,7 +9,7 @@ import { corDoLivro } from "@/lib/cores";
 import { livroDaObra } from "@/lib/curadoria-visual";
 import type { LivroCatalogo } from "@/lib/dados";
 import type { LivroDescoberto } from "@/lib/descoberta-servidor";
-import { descrever, lerPedido, novoRoteiro, ordenar, puxadoPor, somar, tresLivros, type Escolha, type Opcao, type Pergunta, type Pesos } from "@/lib/livreiro";
+import { atende, continuar, descrever, lerPedido, novoRoteiro, ordenar, semContradicao, somar, tresLivros, type Escolha, type Opcao, type Pergunta, type Pesos } from "@/lib/livreiro";
 import type { Obra, Tag } from "@/lib/livreiro-acervo";
 import { usePerfil } from "@/lib/perfil-store";
 import { supabase } from "@/lib/supabase";
@@ -18,7 +18,7 @@ import styles from "./biblioteca.module.css";
 
 type Pose = "ouvindo" | "buscando" | "lendo";
 type Fase = "pergunta" | "procurando" | "achados";
-type Achado = LivroCatalogo & { pista: string; puxado?: string | null; fonte?: { titulo: string; url: string } };
+type Achado = LivroCatalogo & { pista: string; atende?: string[]; fonte?: { titulo: string; url: string } };
 type Fora = { estado: "nada" | "indo" | "vazio" } | { estado: "pronto"; livros: Achado[] };
 
 /** centro e base de cada vaga da estante, em % da arte */
@@ -65,7 +65,7 @@ export function BibliotecaDoGato() {
   const toques = useRef<Record<string, number>>({});
   const autorPedido = useRef<string | undefined>(undefined);
 
-  const pergunta = roteiro[passo];
+  const pergunta = useMemo(() => (roteiro[passo] ? semContradicao(roteiro[passo], somar(escolhas)) : undefined), [roteiro, passo, escolhas]);
   /** a luz apagada e a chuva também contam na escolha */
   const clima = useMemo<Escolha[]>(() => escrito ? [] : [
     ...(escuro ? [{ rotulo: "luz apagada", pesos: { medo: 4, pesado: 1 } }] : []),
@@ -86,7 +86,7 @@ export function BibliotecaDoGato() {
     const q = new URLSearchParams(window.location.search);
     const r = novoRoteiro(q.get("p") ?? undefined);
     const opcao = r[0].id === q.get("p") ? r[0].opcoes[Number(q.get("o") ?? NaN)] : undefined;
-    setRoteiro(r);
+    setRoteiro(opcao ? continuar(r[0], opcao.veia) : r);
     if (opcao) {
       setEscolhas([{ rotulo: opcao.texto, pesos: opcao.pesos }]);
       setFala(opcao.reacao);
@@ -117,7 +117,7 @@ export function BibliotecaDoGato() {
   );
 
   function embrulhar(obras: Obra[], base: Escolha[]): Achado[] {
-    return obras.map((o) => ({ ...livroDaObra(o), pista: o.pista, puxado: puxadoPor(o, base) }));
+    return obras.map((o) => ({ ...livroDaObra(o), pista: o.pista, atende: atende(o, base) }));
   }
   function entregar(livros: Achado[], texto: string) {
     lembrarLivros(livros);
@@ -139,7 +139,7 @@ export function BibliotecaDoGato() {
       obras = tresLivros(somar([...base, ...comClima]), fora);
     }
     if (!obras.length) {
-      setFala("Você já leu a minha estante inteira. Posso procurar fora daqui.");
+      setFala("Você já leu a minha estante inteira. Posso buscar na internet.");
       setFase("achados");
       return;
     }
@@ -158,6 +158,7 @@ export function BibliotecaDoGato() {
       setEstourada(null);
       setEscolhas(base);
       setFala(o.reacao);
+      if (passo === 0) setRoteiro(continuar(roteiro[0], o.veia));
       if (passo + 1 < roteiro.length) setPasso(passo + 1);
       else indicar(base, "Três livros, às cegas. Leia as pistas e abra um.");
     });
@@ -224,7 +225,7 @@ export function BibliotecaDoGato() {
     pesquisa.current = ctrl;
     const gosto = escrito || descrever(somar([...escolhas, ...clima])) || "ficção literária muito recomendada";
     setFora({ estado: "indo" });
-    setFala("Mandei um pombo. Leva até um minuto; pode continuar por aqui.");
+    setFala("Vou procurar na internet com o que você me contou. Leva até um minuto.");
     const r = (await chamar({ modo: "fora", pedido: gosto, excluir: [...meus.map((l) => l.titulo), ...mostrados].slice(-80) }, AbortSignal.any([ctrl.signal, AbortSignal.timeout(62000)])).catch(() => null)) as
       | { livros?: (LivroDescoberto & { motivo?: string; fonte?: { titulo: string; url: string } })[] }
       | null;
@@ -253,7 +254,7 @@ export function BibliotecaDoGato() {
       autorPedido.current = undefined;
       setEscrito("");
       const v = VIAGENS[n % VIAGENS.length];
-      const base: Escolha[] = objeto === "globo" ? [{ rotulo: "globo", pesos: { [v.tag]: 9 } }] : [];
+      const base: Escolha[] = objeto === "globo" ? [{ rotulo: "o que o globo sorteou", pesos: { [v.tag]: 9 } }] : [];
       setEscolhas(base);
       indicar(base, objeto === "globo" ? v.fala : "A estrela escolheu. Eu não me responsabilizo.");
     }
@@ -320,7 +321,7 @@ export function BibliotecaDoGato() {
               {fase === "pergunta" ? (
                 <>
                   {fala ? <p className={styles.reacao}>{fala}</p> : null}
-                  <p className={styles.pergunta}>{pergunta.texto}</p>
+                  <p className={styles.pergunta}>{pergunta?.texto}</p>
                 </>
               ) : (
                 <p className={fala.length > 60 ? styles.reacao : styles.pergunta}>{fala}</p>
@@ -332,11 +333,11 @@ export function BibliotecaDoGato() {
 
       <div className={styles.topo}>
         <Link href="/descobrir" aria-label="Voltar a Descobrir">‹</Link>
-        {fora.estado === "indo" ? <span className={styles.aviso}>Procurando fora da biblioteca…</span> : null}
-        {fora.estado === "vazio" ? <button type="button" className={styles.aviso} onClick={() => setFora({ estado: "nada" })}>Lá fora não achei nada confirmado ×</button> : null}
+        {fora.estado === "indo" ? <span className={styles.aviso}>Buscando na internet…</span> : null}
+        {fora.estado === "vazio" ? <button type="button" className={styles.aviso} onClick={() => setFora({ estado: "nada" })}>Nada confirmado na internet ×</button> : null}
         {fora.estado === "pronto" && fase !== "procurando" ? (
-          <button type="button" className={styles.aviso} data-novo="sim" onClick={() => { entregar(fora.livros, "Estes vieram de fora, com a fonte de quem recomendou."); setFora({ estado: "nada" }); }}>
-            {fora.livros.length === 1 ? "Chegou 1 livro de fora" : `Chegaram ${fora.livros.length} livros de fora`} · ver
+          <button type="button" className={styles.aviso} data-novo="sim" onClick={() => { entregar(fora.livros, "Estes vieram da internet, com a fonte de quem recomendou."); setFora({ estado: "nada" }); }}>
+            {fora.livros.length === 1 ? "1 livro da internet" : `${fora.livros.length} livros da internet`} · ver
           </button>
         ) : null}
         <button type="button" onClick={recomecar} aria-label="Recomeçar">↻</button>
@@ -382,7 +383,7 @@ export function BibliotecaDoGato() {
                 <h2>{livro.titulo}</h2>
                 <p className={styles.autor}>{livro.autor}</p>
                 <p>{livro.pista}</p>
-                {livro.puxado ? <p className={styles.puxado}>Por causa de “{livro.puxado}”</p> : null}
+                {livro.atende?.length ? <p className={styles.puxado}>Você pediu: {livro.atende.map((a) => `“${a}”`).join(" e ")}</p> : null}
                 {livro.fonte ? <a href={livro.fonte.url} target="_blank" rel="noopener noreferrer" className={styles.puxado}>Fonte: {livro.fonte.titulo} ↗</a> : null}
                 <div className={styles.acoes}>
                   <button type="button" disabled={tenho(livro)} onClick={() => guardar(livro)}>{tenho(livro) ? "Na sua estante" : "Quero ler"}</button>
@@ -391,9 +392,9 @@ export function BibliotecaDoGato() {
               </article>
             ) : null}
             <div className={styles.mais}>
-              <button type="button" onClick={() => indicar(escolhas, "Você é exigente. Gosto disso.")}>Outros três</button>
-              <button type="button" onClick={recomecar}>Novas perguntas</button>
-              <button type="button" disabled={fora.estado === "indo"} onClick={() => void procurarFora()}>Procurar fora daqui</button>
+              <button type="button" onClick={() => indicar(escolhas, "Você é exigente. Gosto disso.")}>Mais três assim</button>
+              <button type="button" onClick={recomecar}>Recomeçar</button>
+              <button type="button" disabled={fora.estado === "indo"} onClick={() => void procurarFora()}>Buscar na internet</button>
             </div>
           </>
         ) : null}

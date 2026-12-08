@@ -3,99 +3,118 @@ import { ACERVO, TAGS, type Obra, type Tag } from "@/lib/livreiro-acervo";
 import { chaveTitulo } from "@/lib/chave-titulo";
 
 export type Pesos = Partial<Record<Tag, number>>;
-export type Opcao = { texto: string; pesos: Pesos; reacao: string };
+/** para onde a primeira resposta leva a conversa */
+export type Veia = "tensao" | "conforto" | "emocao" | "longe" | "medo";
+export type Opcao = { texto: string; pesos: Pesos; reacao: string; veia?: Veia };
 export type Pergunta = { id: string; texto: string; opcoes: Opcao[] };
 export type Escolha = { rotulo: string; pesos: Pesos };
 
-const op = (texto: string, pesos: Pesos, reacao: string): Opcao => ({ texto, pesos, reacao });
+const op = (texto: string, pesos: Pesos, reacao: string, veia?: Veia): Opcao => ({ texto, pesos, reacao, veia });
 
-/** abrem a conversa: dizem o clima da leitura */
+/**
+ * Regra das perguntas: todas falam do livro, e quem lê a resposta já imagina o que vem.
+ * A graça fica no jeito de dizer e na reação do gato.
+ */
+
+/** 1ª: o efeito que a leitura precisa ter */
 export const ABERTURAS: Pergunta[] = [
-  { id: "sono", texto: "Posso estragar sua noite de sono?", opcoes: [
-    op("Pode, quero virar a madrugada", { rapido: 3, misterio: 2, aventura: 1 }, "Ótimo. Eu também não durmo à noite."),
-    op("Só se for de tanto chorar", { triste: 3, familia: 1, amor: 1, pesado: 1 }, "Deixo a manta separada."),
-    op("Só se for de medo", { medo: 4, misterio: 1, pesado: 1 }, "Depois não venha dormir na minha poltrona."),
-    op("De jeito nenhum", { conforto: 4, riso: 1, lento: 1 }, "Sensato. Dezesseis horas por dia, é o que eu recomendo."),
+  { id: "efeito", texto: "O que esse livro precisa fazer com você?", opcoes: [
+    op("Me prender até de madrugada", { rapido: 3, misterio: 2 }, "Suspense, então. Durmo de dia mesmo.", "tensao"),
+    op("Me acolher depois de um dia ruim", { conforto: 4 }, "Prateleira baixa, perto da manta.", "conforto"),
+    op("Me fazer chorar com dignidade", { triste: 4 }, "Com dignidade eu não garanto.", "emocao"),
+    op("Me levar para bem longe daqui", { aventura: 2 }, "Vou pegar a escada.", "longe"),
   ] },
-  { id: "luz", texto: "Domingo, chuva e acabou a luz. O que você faz?", opcoes: [
-    op("Vela e história de fantasma", { medo: 3, segredos: 1, classico: 1 }, "Eu faço os barulhos."),
-    op("Cobertor e silêncio", { conforto: 3, lento: 2 }, "Deixe espaço nos pés."),
-    op("Ligo para alguém e fofoco", { segredos: 3, familia: 2, riso: 1 }, "Conte tudo. Eu não falo com ninguém."),
-    op("Questiono minha existência", { pensar: 4, estranho: 1 }, "Faço isso toda vez que alguém fecha uma porta."),
+  { id: "ultima", texto: "Como foi sua última leitura?", opcoes: [
+    op("Pesada, preciso respirar", { conforto: 3, riso: 2, pesado: -3, triste: -2 }, "Entendido. Nada de tragédia hoje.", "conforto"),
+    op("Lenta, quero algo que ande", { rapido: 4, misterio: 1, lento: -3 }, "Capítulos curtos e gente correndo. Certo.", "tensao"),
+    op("Boa, mas já esqueci", { triste: 2, pensar: 2 }, "Então você precisa de um que fique.", "emocao"),
+    op("Realista demais", { aventura: 2 }, "Para isso existem os outros mundos.", "longe"),
   ] },
-  { id: "final", texto: "Que tipo de final você perdoa?", opcoes: [
-    op("Feliz, sem vergonha nenhuma", { conforto: 3, amor: 2, riso: 1 }, "Anotado: ninguém morre. Ou quase ninguém."),
-    op("Triste, mas bonito", { triste: 4, lento: 1 }, "Gente que gosta de sofrer com estilo. Respeito."),
-    op("Um que me faça voltar ao começo", { misterio: 3, segredos: 2, estranho: 1 }, "Então não confie em ninguém. Nem no narrador."),
-    op("Aberto, eu que lute", { pensar: 3, estranho: 2 }, "Combina com quem não fecha as abas do navegador."),
-  ] },
-  { id: "desastre", texto: "Escolha um problema para chamar de seu.", opcoes: [
-    op("Uma herança muito suspeita", { segredos: 3, misterio: 2, familia: 2 }, "Desconfie do primo. É sempre o primo."),
-    op("Dois amores e um só fim de semana", { amor: 4, riso: 1 }, "Cansativo. Mas ótimo de ler."),
-    op("Um reino à beira da guerra", { magia: 3, aventura: 3 }, "Vou pegar a escada. Esses ficam no alto."),
-    op("Uma crise existencial na terça à tarde", { pensar: 3, triste: 1, lento: 1, curto: 1 }, "Terça é mesmo o pior dia."),
+  { id: "fim", texto: "Quando fechar o livro, como você quer estar?", opcoes: [
+    op("Sorrindo para a parede", { conforto: 3, riso: 1 }, "Final feliz. Sem julgamento.", "conforto"),
+    op("De queixo caído", { segredos: 3, misterio: 2 }, "Reviravolta. Não leia a orelha do livro.", "tensao"),
+    op("Olhando pela janela por uma hora", { triste: 3, pensar: 2 }, "Faço isso todo dia. Recomendo.", "emocao"),
+    op("Com medo do corredor", { medo: 4 }, "Eu deixo uma luz acesa. Talvez.", "medo"),
   ] },
 ];
 
-/** meio da conversa: assunto, lugar e companhia */
-export const MEIOS: Pergunta[] = [
-  { id: "chave", texto: "Um desconhecido te entrega uma chave. Ela abre o quê?", opcoes: [
-    op("Uma livraria que ontem não existia", { livros: 4, magia: 2 }, "Concorrência. Vou fingir que não ouvi."),
-    op("O quarto onde ninguém entra", { segredos: 3, medo: 2, misterio: 1 }, "Se ninguém entra, quem está arranhando?"),
-    op("Um apartamento do outro lado do mundo", { asia: 3, africa: 1, latina: 1 }, "Veja se tem janela com sol."),
-    op("Uma nave estacionada em fila dupla", { futuro: 4, aventura: 1 }, "Dirija você. Eu vou no painel."),
+/** 2ª: aprofunda a resposta anterior */
+const APROFUNDAR: Record<Veia, Pergunta> = {
+  tensao: { id: "tensao", texto: "E o que mais te prende numa história?", opcoes: [
+    op("Descobrir quem foi", { misterio: 5 }, "Desconfie do mais educado."),
+    op("Não saber em quem confiar", { segredos: 5, misterio: 2 }, "Nem em quem está narrando."),
+    op("Passar medo", { medo: 6, pesado: 1 }, "Depois não peça para dormir aqui."),
+    op("Uma ideia de explodir a cabeça", { futuro: 10, rapido: 2 }, "Ficção científica, das que correm."),
   ] },
-  { id: "crime", texto: "Que crime você cometeria comigo?", opcoes: [
-    op("Roubar uma torta da janela", { comida: 3, riso: 2, conforto: 2 }, "Eu distraio. Você corre."),
-    op("Falsificar um testamento", { segredos: 3, familia: 2, misterio: 1 }, "Deixe a casa para o gato. É mais natural do que parece."),
-    op("Fugir com o circo", { magia: 3, aventura: 2, amor: 1 }, "Só não me peça para pular em aro."),
-    op("Invadir uma biblioteca de madrugada", { livros: 4, misterio: 2 }, "Tecnicamente, eu já moro em uma."),
+  conforto: { id: "conforto", texto: "E o que te acolhe num livro?", opcoes: [
+    op("Um romance que dá certo", { amor: 10, riso: 2, triste: -5 }, "Eles vão se odiar por cem páginas antes."),
+    op("Amizades improváveis", { amizade: 6, conforto: 2 }, "Como a nossa."),
+    op("Livrarias, cafés e vida calma", { livros: 3, comida: 3, conforto: 3, lento: 2 }, "Meu gênero. Literalmente."),
+    op("Personagens que me façam rir", { riso: 6 }, "Tenho alguns ranzinzas ótimos."),
   ] },
-  { id: "trem", texto: "Trem noturno. Quem senta do seu lado?", opcoes: [
-    op("Uma senhora com um segredo", { segredos: 3, misterio: 2, familia: 1 }, "A bolsa dela está pesada demais."),
-    op("Alguém lindo, lendo seu livro favorito", { amor: 4, livros: 1 }, "Não estrague falando do final."),
-    op("Um homem que diz vir do futuro", { futuro: 4, estranho: 1 }, "Pergunte se lá ainda tem sachê."),
-    op("Ninguém, e que alívio", { lento: 3, pensar: 2 }, "Finalmente alguém que me entende."),
+  emocao: { id: "emocao", texto: "E que história costuma te pegar?", opcoes: [
+    op("Família e o que ela esconde", { familia: 5, segredos: 1 }, "Toda família dá um livro. Algumas, três volumes."),
+    op("Um amor na hora errada", { amor: 5, triste: 2 }, "Separe os lenços."),
+    op("Alguém que existiu de verdade", { real: 10 }, "Memórias e relatos. Boa."),
+    op("Gente comum, dias comuns", { lento: 5, pensar: 2 }, "Os que parecem quietos são os piores."),
   ] },
-  { id: "fuga", texto: "Para onde a gente foge hoje?", opcoes: [
-    op("Aqui mesmo, no Brasil", { brasil: 6 }, "Boa. Sem passaporte e com café decente."),
-    op("Japão, Coreia ou China", { asia: 6 }, "Ouvi dizer que lá gato tem ilha própria."),
-    op("Outro século", { classico: 5 }, "Sem internet, mas com cartas ótimas."),
-    op("Um lugar que não está no mapa", { magia: 4, estranho: 1, futuro: 1 }, "Meus favoritos. Ninguém pede comprovante de residência."),
+  longe: { id: "longe", texto: "E que mundo você quer visitar?", opcoes: [
+    op("Reinos, magia e mapa na primeira página", { magia: 5, aventura: 4 }, "Decore os nomes. São muitos."),
+    op("O futuro, de preferência dando errado", { futuro: 10 }, "Está cada vez mais difícil chamar de ficção."),
+    op("O nosso, com algo mágico no meio", { magia: 5, latina: 3, aventura: -3 }, "Ninguém estranha nada. É a melhor parte."),
+    op("Outra cultura, sem magia nenhuma", { asia: 4, africa: 5, magia: -6, futuro: -5 }, "Viajar sem tirar a pata do lugar."),
   ] },
-  { id: "xicara", texto: "O que tem na sua xícara?", opcoes: [
-    op("Chá, com biscoito do lado", { conforto: 3, lento: 2, comida: 1 }, "Vou olhar para o biscoito até você ceder."),
-    op("Café forte, terceiro do dia", { rapido: 3, misterio: 1, futuro: 1 }, "Está explicado o olho tremendo."),
-    op("Vinho. Não julgue", { amor: 2, segredos: 2, triste: 1 }, "Eu julgo por natureza. Mas em silêncio."),
-    op("Algo roxo que solta fumaça", { magia: 3, estranho: 3 }, "Eu não beberia. Mas quero ver você beber."),
+  medo: { id: "medo", texto: "E que tipo de medo?", opcoes: [
+    op("Casa antiga com barulhos", { medo: 4, classico: 3 }, "Eu conheço todos esses barulhos."),
+    op("Gente, que é pior que fantasma", { misterio: 5, segredos: 4, medo: -2 }, "Concordo. Fantasma não mexe na minha comida."),
+    op("Monstro mesmo, sem metáfora", { medo: 7, misterio: -6, pesado: 1 }, "Temos. Alguns do tamanho de um tijolo."),
+    op("Um incômodo difícil de explicar", { estranho: 5, medo: 2 }, "Você vai terminar e reler a última página."),
   ] },
-  { id: "jantar", texto: "Jantar de família. Qual é o seu papel?", opcoes: [
-    op("Quem solta a bomba na sobremesa", { familia: 3, segredos: 3 }, "Espere o pudim. Sempre espere o pudim."),
-    op("Quem faz todo mundo rir", { riso: 4, amizade: 1 }, "Alguém precisa, com essa família."),
-    op("Quem observa e tira conclusões", { misterio: 2, pensar: 3 }, "Colega."),
-    op("Quem fica com as crianças e os bichos", { conforto: 2, magia: 2, aventura: 1 }, "Guarde um pedaço de peixe. Por amizade."),
-  ] },
-];
+};
 
-/** fecha a conversa */
-export const TAMANHO: Pergunta = { id: "tamanho", texto: "Última: quanto tempo você tem para esse livro?", opcoes: [
-  op("Uma tarde", { curto: 5 }, "Fininhos. Cabem até debaixo da pata."),
-  op("Um fim de semana", {}, "Dá para ler e ainda cochilar."),
-  op("Pode se mudar para cá", { longo: 5 }, "Pesados. Ótimos para deitar em cima."),
-  op("Não faço conta", {}, "Nem eu. Sou de humanas. Quer dizer, de felinas."),
+/** 3ª: o jeito do livro */
+const ESTILO: Pergunta = { id: "estilo", texto: "Como você prefere que contem a história?", opcoes: [
+  op("Direto ao ponto", { rapido: 4, lento: -3 }, "Sem três páginas de paisagem."),
+  op("Com frases para sublinhar", { lento: 2, pensar: 3 }, "Lápis. Caneta, nunca."),
+  op("Com humor, mesmo na desgraça", { riso: 5 }, "O único jeito civilizado."),
+  op("De um jeito que nunca vi", { estranho: 5 }, "Esses não ficam na vitrine."),
+] };
+const ORIGEM: Pergunta = { id: "origem", texto: "De onde você quer que ele venha?", opcoes: [
+  op("Daqui, um autor brasileiro", { brasil: 7 }, "Boa. E sem perder nada na tradução."),
+  op("Do Japão, da Coreia ou da China", { asia: 7 }, "Dizem muito falando pouco."),
+  op("De outro século, um clássico", { classico: 5 }, "Não chegaram até aqui por acaso."),
+  op("De agora, algo recente", { classico: -5 }, "Com celular e tudo."),
+] };
+const EVITAR: Pergunta = { id: "evitar", texto: "E o que você não quer de jeito nenhum?", opcoes: [
+  op("Tema pesado", { pesado: -5, triste: -3 }, "Esses ficam na prateleira de cima hoje."),
+  op("Romance no meio", { amor: -6 }, "Ninguém vai se beijar na chuva."),
+  op("Linguagem difícil", { classico: -4, estranho: -4, lento: -2 }, "Nada que exija dicionário no colo."),
+  op("Pode vir qualquer coisa", {}, "Coragem. Gosto."),
 ] };
 
-const sorteio = <T,>(xs: readonly T[]) => {
-  const a = [...xs];
-  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
-  return a;
-};
-/** quatro perguntas, diferentes a cada visita */
-export const novoRoteiro = (primeira?: string): Pergunta[] => [
-  ABERTURAS.find((p) => p.id === primeira) ?? sorteio(ABERTURAS)[0],
-  ...sorteio(MEIOS).slice(0, 2),
+/** 4ª: o tamanho */
+export const TAMANHO: Pergunta = { id: "tamanho", texto: "Última: que tamanho você encara agora?", opcoes: [
+  op("Curto, para terminar logo", { curto: 5 }, "Fininhos. Cabem na bolsa."),
+  op("Normal", { curto: -1, longo: -3 }, "Nem panfleto, nem tijolo."),
+  op("Quanto maior, melhor", { longo: 5 }, "Pesados. Ótimos para deitar em cima."),
+  op("Tanto faz", {}, "O livro decide, então."),
+] };
+
+const sorteio = <T,>(xs: readonly T[]) => xs[Math.floor(Math.random() * xs.length)];
+
+/** o resto da conversa depende da primeira resposta */
+export const continuar = (abertura: Pergunta, veia: Veia = "conforto"): Pergunta[] => [
+  abertura,
+  APROFUNDAR[veia],
+  sorteio(veia === "emocao" ? [ORIGEM, ESTILO] : [ESTILO, EVITAR]),
   TAMANHO,
 ];
+export const novoRoteiro = (primeira?: string): Pergunta[] => continuar(ABERTURAS.find((p) => p.id === primeira) ?? sorteio(ABERTURAS));
+
+/** não oferece recusar aquilo que a pessoa acabou de pedir */
+export function semContradicao(p: Pergunta, pedido: Pesos): Pergunta {
+  return { ...p, opcoes: p.opcoes.filter((o) => !(Object.entries(o.pesos) as [Tag, number][]).some(([t, v]) => v <= -3 && (pedido[t] ?? 0) >= 4)) };
+}
 
 export function somar(escolhas: readonly Escolha[]): Pesos {
   const total: Pesos = {};
@@ -110,7 +129,7 @@ export function ordenar(pesos: Pesos, excluir: ReadonlySet<string> = new Set()):
     .map((l) => {
       let p = l.tags.reduce((s, t) => s + (t === "pesado" ? 0 : (pesos[t] ?? 0)), 0) / l.tags.length ** 0.25;
       if (l.tags.includes("pesado")) p += (pesos.pesado ?? 0) > 0 ? 1 : (pesos.pesado ?? 0) - 3;
-      if (tamanho && !l.tags.includes(tamanho)) p -= 4;
+      if (tamanho && !l.tags.includes(tamanho)) p -= 3.5;
       return { l, p: p + Math.random() * 0.9 };
     })
     .sort((a, b) => b.p - a.p)
@@ -126,10 +145,14 @@ export function tresLivros(pesos: Pesos, excluir: ReadonlySet<string>, autor?: s
   return [...dele, ...ordem.filter((l) => !autores.has(l.autor) && !!autores.add(l.autor))].slice(0, 3);
 }
 
-/** qual resposta da pessoa mais puxou esse livro */
-export function puxadoPor(l: Obra, escolhas: readonly Escolha[]): string | null {
-  const notas = escolhas.map((e) => ({ r: e.rotulo, n: l.tags.reduce((s, t) => s + (e.pesos[t] ?? 0), 0) })).sort((a, b) => b.n - a.n);
-  return notas[0]?.n > 0 ? notas[0].r : null;
+/** as respostas da pessoa que esse livro atende (até duas) */
+export function atende(l: Obra, escolhas: readonly Escolha[]): string[] {
+  return escolhas
+    .map((e) => ({ r: e.rotulo, n: l.tags.reduce((s, t) => s + (e.pesos[t] ?? 0), 0) }))
+    .filter((x) => x.n >= 2)
+    .sort((x, y) => y.n - x.n)
+    .slice(0, 2)
+    .map((x) => x.r);
 }
 
 /** o gosto em palavras, para a pesquisa na internet */
