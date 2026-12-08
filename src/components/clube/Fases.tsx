@@ -5,12 +5,13 @@ import { useState } from "react";
 import { CapaAuto } from "@/components/CapaAuto";
 import { BuscarLivro } from "@/components/clube/BuscarLivro";
 import { Roleta } from "@/components/clube/Roleta";
-import { useClube, nomeCurto } from "@/components/clube/Contexto";
+import { metasCom, useClube, nomeCurto } from "@/components/clube/Contexto";
 import { Avatares, EstrelasInput } from "@/components/clube/Pecas";
 import { Avatar } from "@/components/social/Pessoas";
 import {
   comecarLeitura,
   desmarcarEncontro,
+  editarClube,
   encerrarLeitura,
   escolherLivroDaVez,
   fichasDe,
@@ -74,8 +75,15 @@ function LivroGrande({ l, sobre }: { l: LivroDoClube; sobre?: string }) {
 // ───────── 1 · escolher ─────────
 
 export function FaseEscolher() {
-  const { clube, sugeridos, membros, jeito, organizo, eu, recarregar } = useClube();
+  const { clube, sugeridos, membros, jeito, organizo, eu, recarregar, votacao } = useClube();
   const [buscando, setBuscando] = useState<"sugerir" | "escolher" | null>(null);
+  const [ate, setAte] = useState(daquiA(3));
+  const hojeIso = daquiA(0);
+  // na votação: primeiro sugestões, depois votação aberta (com data para acabar, se quiser)
+  const etapa: "sugestoes" | "aberta" | "encerrada" | null =
+    jeito !== "votacao" ? null : !votacao.aberta ? "sugestoes" : votacao.ate && votacao.ate < hojeIso ? "encerrada" : "aberta";
+  const maisVotos = Math.max(0, ...sugeridos.map((l) => l.votos.length));
+  const empatados = etapa && maisVotos > 0 ? sugeridos.filter((l) => l.votos.length === maisVotos) : [];
   const [escolhido, setEscolhido] = useState<string | null>(null);
   const [sorteado, setSorteado] = useState(false);
   const [prazo, setPrazo] = useState(daquiA(30));
@@ -91,12 +99,35 @@ export function FaseEscolher() {
     await votar(l.id, !votei).catch(() => setErro("Não deu para votar agora."));
     recarregar();
   }
+
+  async function abrirVotacao(abrir: boolean) {
+    setOcupado(true);
+    setErro(null);
+    try {
+      await editarClube(clube.id, { metas: metasCom(clube, "votacao", abrir ? { aberta: true, desde: new Date().toISOString(), ate: ate || null } : null) });
+      if (abrir)
+        await publicarAtividade({
+          tipo: "clube",
+          livro: { id: `clube-${clube.id}`, titulo: clube.nome, autor: "" },
+          texto: `abriu a votação da próxima leitura${ate ? `, até ${dia(ate)}` : ""}`,
+          clube_id: clube.id,
+        }).catch(() => {});
+      recarregar();
+    } catch {
+      setErro("Não deu para mudar a votação agora.");
+    } finally {
+      setOcupado(false);
+    }
+  }
+
   async function comecar() {
     if (!alvo) return;
     setOcupado(true);
     setErro(null);
     try {
       await comecarLeitura(clube.id, alvo.id, prazo);
+      // a próxima rodada começa de novo pelas sugestões
+      if ((clube.metas as { votacao?: unknown } | null)?.votacao) await editarClube(clube.id, { metas: metasCom(clube, "votacao", null) }).catch(() => {});
       if (jeito === "sorteio" && sorteado)
         await publicarAtividade({
           tipo: "clube",
@@ -116,12 +147,24 @@ export function FaseEscolher() {
     <Cartao>
       <p className={rotulo}>Próxima leitura</p>
       <h2 className="mt-1 font-revista text-[24px] leading-tight text-ameixa">
-        {jeito === "votacao" ? (sugeridos.length ? "Votação aberta" : "Hora de sugerir") : jeito === "sorteio" ? "Roleta da próxima leitura" : "Sugestões do clube"}
+        {etapa === "sugestoes"
+          ? "Hora de sugerir"
+          : etapa === "aberta"
+            ? `Votação aberta${votacao.ate ? ` até ${dia(votacao.ate)}` : ""}`
+            : etapa === "encerrada"
+              ? "Votação encerrada"
+              : jeito === "sorteio"
+                ? "Roleta da próxima leitura"
+                : "Sugestões do clube"}
       </h2>
       <p className="mt-1 text-[13px] leading-relaxed text-cinza">
-        {jeito === "votacao"
-          ? "Sugira livros e vote em quantos quiser. Quem organiza fecha a votação."
-          : jeito === "sorteio"
+        {etapa === "sugestoes"
+          ? "Sugira livros. Quando a lista estiver boa, quem organiza abre a votação."
+          : etapa === "aberta"
+            ? "Vote em quantos quiser. As sugestões fecharam para a votação ser justa."
+            : etapa === "encerrada"
+              ? "Quem organiza vai começar a leitura com o mais votado."
+              : jeito === "sorteio"
             ? "Sugira livros. Quem organiza gira a roleta e a sorte decide."
             : "Sugira livros. Quem organiza escolhe a próxima leitura."}
       </p>
@@ -141,7 +184,11 @@ export function FaseEscolher() {
                     {l.sugerido_por ? ` · por ${l.sugerido_por === eu ? "você" : nome(l.sugerido_por)}` : ""}
                   </p>
                 </div>
-                {jeito === "votacao" ? (
+                {etapa === "encerrada" ? (
+                  <span className={`min-w-[52px] rounded-pill px-3 py-2 text-center text-[13px] font-semibold ${l.votos.length === maisVotos && maisVotos ? "bg-bordo text-creme" : "bg-creme text-cinza"}`}>
+                    {l.votos.length}
+                  </span>
+                ) : etapa === "aberta" ? (
                   <button
                     type="button"
                     aria-pressed={votei}
@@ -152,7 +199,7 @@ export function FaseEscolher() {
                     {votei ? "✓ " : ""}
                     {l.votos.length}
                   </button>
-                ) : organizo && jeito === "moderacao" ? (
+                ) : etapa === "sugestoes" ? null : organizo && jeito === "moderacao" ? (
                   <button
                     type="button"
                     aria-pressed={marcado}
@@ -200,12 +247,30 @@ export function FaseEscolher() {
             }}
           />
         </div>
-      ) : (
+      ) : etapa === "aberta" || etapa === "encerrada" ? null : (
         <button type="button" disabled={restam === 0} onClick={() => setBuscando("sugerir")} className={`${botaoLeve} mt-4 w-full`}>
           + Sugerir livro{restam !== null ? (restam === 0 ? " · limite do mês" : ` · ${restam === 1 ? "resta 1" : `restam ${restam}`}`) : ""}
         </button>
       )}
 
+      {organizo && etapa === "sugestoes" && !buscando ? (
+        <div className="mt-5 border-t border-linha pt-4">
+          {sugeridos.length >= 2 ? (
+            <>
+              <label className="block">
+                <span className={rotulo}>Votação até (opcional)</span>
+                <input type="date" value={ate} min={hojeIso} onChange={(e) => setAte(e.target.value)} className="mt-1 block w-full rounded-xl border border-linha bg-creme px-4 py-2.5 text-[15px]" />
+              </label>
+              <button type="button" disabled={ocupado} onClick={() => abrirVotacao(true)} className={`${botao} mt-3`}>
+                {ocupado ? "Abrindo…" : `Abrir votação · ${sugeridos.length} livros`}
+              </button>
+              <p className="mt-2 text-[12px] text-cinza">Quando a votação abre, as sugestões fecham e todo mundo pode votar.</p>
+            </>
+          ) : (
+            <p className="text-[13px] text-cinza">Com 2 sugestões ou mais, dá para abrir a votação.</p>
+          )}
+        </div>
+      ) : null}
       {organizo && jeito === "sorteio" && sugeridos.length >= 2 && !buscando ? (
         <div className="mt-5 border-t border-linha pt-5">
           <Roleta
@@ -217,8 +282,26 @@ export function FaseEscolher() {
           />
         </div>
       ) : null}
-      {organizo && alvo && !buscando && (jeito !== "sorteio" || sorteado || sugeridos.length === 1) ? (
+      {organizo && alvo && !buscando && etapa !== "sugestoes" && (jeito !== "sorteio" || sorteado || sugeridos.length === 1) ? (
         <div className="mt-5 border-t border-linha pt-4">
+          {empatados.length > 1 ? (
+            <div className="mb-3">
+              <p className="text-[13px] text-tinta">Empate. Qual começa?</p>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {empatados.map((l) => (
+                  <button
+                    key={l.id}
+                    type="button"
+                    aria-pressed={alvo.id === l.id}
+                    onClick={() => setEscolhido(l.id)}
+                    className={`min-h-10 rounded-pill border px-3 text-[13px] font-semibold ${alvo.id === l.id ? "border-bordo bg-bordo text-creme" : "border-bordo/40 text-bordo"}`}
+                  >
+                    {l.livro.titulo}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ) : null}
           <p className="text-[13px] text-tinta">
             {jeito === "votacao" ? "Mais votado: " : jeito === "sorteio" ? (sorteado ? "A roleta escolheu: " : "Única sugestão: ") : "Escolhido: "}
             <b className="font-semibold">{alvo.livro.titulo}</b>
@@ -233,9 +316,16 @@ export function FaseEscolher() {
         </div>
       ) : null}
       {organizo && !buscando ? (
-        <button type="button" onClick={() => setBuscando("escolher")} className={`${link} mt-2 block`}>
-          Escolher outro livro direto
-        </button>
+        <div className="mt-2 flex flex-wrap gap-x-5">
+          {etapa === "aberta" || etapa === "encerrada" ? (
+            <button type="button" disabled={ocupado} onClick={() => abrirVotacao(false)} className={link}>
+              Voltar para as sugestões
+            </button>
+          ) : null}
+          <button type="button" onClick={() => setBuscando("escolher")} className={link}>
+            Escolher outro livro direto
+          </button>
+        </div>
       ) : null}
       {erro ? <p role="alert" className="mt-2 text-[13px] text-erro">{erro}</p> : null}
     </Cartao>
@@ -345,17 +435,43 @@ function Turma() {
   );
 }
 
-function MarcarEncontro({ aoFechar }: { aoFechar: () => void }) {
-  const { clube, lendo, recarregar } = useClube();
-  const [data, setData] = useState(lendo?.prazo?.slice(0, 10) ?? daquiA(14));
-  const [h, setH] = useState("19:00");
-  const [local, setLocal] = useState("");
+const DIAS_SEMANA = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
+const isoDe = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const proximo = (diaSemana: number) => {
+  const d = new Date();
+  d.setDate(d.getDate() + (((diaSemana - d.getDay() + 7) % 7) || 7));
+  return isoDe(d);
+};
+const ehLink = (t: string) => /^(https?:\/\/|meet\.|zoom\.|teams\.)/i.test(t.trim());
+const chip = (on: boolean) => `min-h-10 rounded-pill border px-3.5 text-[13px] font-semibold ${on ? "border-bordo bg-bordo text-creme" : "border-bordo/40 bg-creme-quente text-bordo"}`;
+
+/** Marcar (ou mudar) o encontro: escolhas prontas para dia e hora, presencial ou online, e um resumo antes de confirmar. */
+function MarcarEncontro({ aoFechar, editar }: { aoFechar: () => void; editar?: Encontro }) {
+  const { clube, lendo, encontros, recarregar } = useClube();
+  const inicio = editar ? new Date(editar.quando) : null;
+  const opcoesDia = [
+    ...(lendo?.prazo && lendo.prazo.slice(0, 10) >= isoDe(new Date()) ? [{ rotulo: "No fim do prazo", data: lendo.prazo.slice(0, 10) }] : []),
+    { rotulo: "Próximo sábado", data: proximo(6) },
+    { rotulo: "Próximo domingo", data: proximo(0) },
+  ].filter((o, i, t) => t.findIndex((x) => x.data === o.data) === i);
+  const [data, setData] = useState(inicio ? isoDe(inicio) : opcoesDia[0].data);
+  const [outraData, setOutraData] = useState(!!inicio && !opcoesDia.some((o) => o.data === isoDe(inicio)));
+  const [h, setH] = useState(inicio ? inicio.toTimeString().slice(0, 5) : "19:00");
+  const [outraHora, setOutraHora] = useState(!!inicio && !["15:00", "19:00", "20:00"].includes(inicio.toTimeString().slice(0, 5)));
+  const [online, setOnline] = useState(editar?.local ? ehLink(editar.local) : false);
+  const [local, setLocal] = useState(editar?.local ?? "");
   const [ocupado, setOcupado] = useState(false);
   const [erro, setErro] = useState(false);
+  const lugares = [...new Set(encontros.map((e) => e.local?.trim()).filter((l): l is string => !!l && !ehLink(l)))].slice(0, 4);
+  const resumo = data
+    ? `${DIAS_SEMANA[new Date(`${data}T12:00:00`).getDay()]}, ${dia(data)}, ${h.replace(":00", "h").replace(":", "h")}${local.trim() ? ` · ${online ? "online" : local.trim()}` : ""}`
+    : "";
+
   async function salvar() {
     setOcupado(true);
     setErro(false);
     try {
+      if (editar) await desmarcarEncontro(editar.id);
       await marcarEncontro(clube.id, { titulo: lendo ? `Encontro: ${lendo.livro.titulo}` : "Encontro do clube", quando: new Date(`${data}T${h}:00`).toISOString(), local });
       recarregar();
       aoFechar();
@@ -364,32 +480,89 @@ function MarcarEncontro({ aoFechar }: { aoFechar: () => void }) {
       setOcupado(false);
     }
   }
+
   return (
-    <div className="mt-4 rounded-xl border border-linha bg-creme p-4">
-      <p className="text-[13px] font-semibold text-tinta">Marcar encontro</p>
-      <div className="mt-3 grid grid-cols-[1fr_auto] gap-2">
-        <label>
-          <span className={rotulo}>Dia</span>
-          <input type="date" value={data} min={daquiA(0)} onChange={(e) => setData(e.target.value)} className="mt-1 block w-full rounded-xl border border-linha bg-creme-quente px-3 py-2.5 text-[15px]" />
-        </label>
-        <label>
-          <span className={rotulo}>Hora</span>
-          <input type="time" value={h} onChange={(e) => setH(e.target.value)} className="mt-1 block w-[110px] rounded-xl border border-linha bg-creme-quente px-3 py-2.5 text-[15px]" />
-        </label>
+    <div className="mt-4 rounded-2xl border border-linha bg-creme p-4">
+      <p className="font-revista text-[20px] text-ameixa">{editar ? "Mudar o encontro" : "Marcar encontro"}</p>
+
+      <p className={`${rotulo} mt-4`}>Quando</p>
+      <div className="mt-1.5 flex flex-wrap gap-2">
+        {opcoesDia.map((o) => (
+          <button key={o.data} type="button" aria-pressed={!outraData && data === o.data} onClick={() => (setOutraData(false), setData(o.data))} className={chip(!outraData && data === o.data)}>
+            {o.rotulo} · {DIAS_SEMANA[new Date(`${o.data}T12:00:00`).getDay()]} {dia(o.data)}
+          </button>
+        ))}
+        <button type="button" aria-pressed={outraData} onClick={() => setOutraData(true)} className={chip(outraData)}>
+          Outra data
+        </button>
       </div>
-      <label className="mt-2 block">
-        <span className={rotulo}>Onde (lugar ou link)</span>
-        <input value={local} onChange={(e) => setLocal(e.target.value)} placeholder="Café da esquina ou meet.google.com/…" className="mt-1 block w-full rounded-xl border border-linha bg-creme-quente px-3 py-2.5 text-[15px] placeholder:text-cinza/70" />
-      </label>
-      <div className="mt-3 flex gap-2">
-        <button type="button" disabled={ocupado || !data} onClick={salvar} className="min-h-11 flex-1 rounded-pill bg-bordo px-5 text-[14px] font-semibold text-creme disabled:opacity-50">
-          {ocupado ? "Marcando…" : "Marcar"}
+      {outraData ? (
+        <input type="date" value={data} min={daquiA(0)} onChange={(e) => setData(e.target.value)} aria-label="Data do encontro" className="mt-2 block w-full rounded-xl border border-linha bg-creme-quente px-3 py-2.5 text-[15px]" />
+      ) : null}
+      <div className="mt-2 flex flex-wrap gap-2">
+        {["15:00", "19:00", "20:00"].map((x) => (
+          <button key={x} type="button" aria-pressed={!outraHora && h === x} onClick={() => (setOutraHora(false), setH(x))} className={chip(!outraHora && h === x)}>
+            {x.replace(":00", "h")}
+          </button>
+        ))}
+        <button type="button" aria-pressed={outraHora} onClick={() => setOutraHora(true)} className={chip(outraHora)}>
+          Outro horário
+        </button>
+      </div>
+      {outraHora ? (
+        <input type="time" value={h} onChange={(e) => setH(e.target.value)} aria-label="Hora do encontro" className="mt-2 block w-[140px] rounded-xl border border-linha bg-creme-quente px-3 py-2.5 text-[15px]" />
+      ) : null}
+
+      <p className={`${rotulo} mt-4`}>Onde</p>
+      <div role="radiogroup" aria-label="Presencial ou online" className="mt-1.5 grid grid-cols-2 gap-1 rounded-xl bg-creme-quente p-1">
+        {[
+          [false, "Presencial"],
+          [true, "Online"],
+        ].map(([v, nome]) => (
+          <button
+            key={String(v)}
+            type="button"
+            role="radio"
+            aria-checked={online === v}
+            onClick={() => (setOnline(v as boolean), setLocal(""))}
+            className={`min-h-10 rounded-lg text-[13px] font-semibold ${online === v ? "bg-creme text-ameixa shadow-sm" : "text-cinza"}`}
+          >
+            {nome as string}
+          </button>
+        ))}
+      </div>
+      {online ? (
+        <>
+          <input value={local} onChange={(e) => setLocal(e.target.value.slice(0, 120))} placeholder="Cole o link da chamada" aria-label="Link da chamada" inputMode="url" className="mt-2 block w-full rounded-xl border border-linha bg-creme-quente px-3 py-2.5 text-[15px] placeholder:text-cinza/70" />
+          <a href="https://meet.google.com/new" target="_blank" rel="noreferrer" className="mt-1 inline-flex min-h-10 items-center text-[13px] font-semibold text-bordo">
+            Criar uma sala no Google Meet ↗
+          </a>
+        </>
+      ) : (
+        <>
+          <input value={local} onChange={(e) => setLocal(e.target.value.slice(0, 120))} placeholder="Café, livraria, casa de alguém…" aria-label="Lugar do encontro" className="mt-2 block w-full rounded-xl border border-linha bg-creme-quente px-3 py-2.5 text-[15px] placeholder:text-cinza/70" />
+          {lugares.length ? (
+            <div className="mt-2 flex flex-wrap gap-2">
+              {lugares.map((l) => (
+                <button key={l} type="button" onClick={() => setLocal(l)} className="min-h-9 rounded-pill bg-creme-quente px-3 text-[12px] font-semibold text-tinta">
+                  {l}
+                </button>
+              ))}
+            </div>
+          ) : null}
+        </>
+      )}
+
+      {editar ? <p className="mt-3 text-[12px] text-cinza">Ao mudar, as confirmações de presença recomeçam.</p> : null}
+      <div className="mt-4 flex gap-2">
+        <button type="button" disabled={ocupado || !data} onClick={salvar} className="min-h-12 flex-1 rounded-pill bg-bordo px-4 text-[14px] font-semibold text-creme disabled:opacity-50">
+          {ocupado ? "Salvando…" : `${editar ? "Mudar para" : "Marcar"} · ${resumo.split(" · ")[0]}`}
         </button>
         <button type="button" onClick={aoFechar} className={botaoLeve}>
           Cancelar
         </button>
       </div>
-      {erro ? <p role="alert" className="mt-2 text-[13px] text-erro">Não deu para marcar. Tente de novo.</p> : null}
+      {erro ? <p role="alert" className="mt-2 text-[13px] text-erro">Não deu para salvar. Tente de novo.</p> : null}
     </div>
   );
 }
@@ -486,7 +659,7 @@ function PreviaDaConversa() {
   const { clube, membros, eu, progresso } = useClube();
   const minha = progresso.find((p) => p.usuario_id === eu);
   const lista = useConsulta(() => atividadesDoClube(clube.id), [clube.id]);
-  const mensagens = (lista.dados ?? []).filter((a) => a.tipo === "clube" && !/^(começou a leitura|marcou um encontro|sorteou a próxima)/i.test(marcaDe(a).texto));
+  const mensagens = (lista.dados ?? []).filter((a) => a.tipo === "clube" && !/^(começou a leitura|marcou um encontro|sorteou a próxima|abriu a votação)/i.test(marcaDe(a).texto));
   const ultima = mensagens[0];
   const quem = ultima ? (ultima.autor === eu ? "Você" : nomeCurto(membros.find((m) => m.usuario_id === ultima.autor)?.pessoa.nome) || "Alguém") : "";
   return (
@@ -655,6 +828,7 @@ function Presencas({ e }: { e: Encontro }) {
 
 export function FaseEncontro() {
   const { lendo, encontro, organizo, recarregar } = useClube();
+  const [mudando, setMudando] = useState(false);
   if (!lendo || !encontro) return null;
   const web = encontro.local && /^(https?:\/\/|meet\.|zoom\.)/i.test(encontro.local);
   return (
@@ -681,19 +855,26 @@ export function FaseEncontro() {
       </div>
       <Turma />
       {organizo ? (
-        <div className="mt-4 flex flex-wrap gap-x-5 border-t border-linha pt-2">
-          <button
-            type="button"
-            onClick={async () => {
-              await desmarcarEncontro(encontro.id).catch(() => {});
-              recarregar();
-            }}
-            className={link}
-          >
-            Desmarcar encontro
-          </button>
-          <EncerrarLeitura />
-        </div>
+        mudando ? (
+          <MarcarEncontro editar={encontro} aoFechar={() => setMudando(false)} />
+        ) : (
+          <div className="mt-4 flex flex-wrap gap-x-5 border-t border-linha pt-2">
+            <button type="button" onClick={() => setMudando(true)} className={link}>
+              Mudar dia ou lugar
+            </button>
+            <button
+              type="button"
+              onClick={async () => {
+                await desmarcarEncontro(encontro.id).catch(() => {});
+                recarregar();
+              }}
+              className={link}
+            >
+              Desmarcar
+            </button>
+            <EncerrarLeitura />
+          </div>
+        )
       ) : null}
     </Cartao>
   );

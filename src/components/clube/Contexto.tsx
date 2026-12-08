@@ -44,6 +44,17 @@ export const modoEncontroDe = (c: Pick<Clube, "metas">): ModoEncontro => {
   const v = (c.metas as { encontros?: string } | null | undefined)?.encontros;
   return v === "sempre" || v === "nunca" ? v : "as_vezes";
 };
+/** a votação tem um momento de abrir: antes disso o clube só sugere */
+export type EstadoVotacao = { aberta: boolean; desde: string | null; ate: string | null };
+export function votacaoDe(c: Pick<Clube, "metas">, sugeridos: LivroDoClube[]): EstadoVotacao {
+  const v = (c.metas as { votacao?: { aberta?: boolean; desde?: string; ate?: string | null } | null } | null | undefined)?.votacao;
+  if (v) return { aberta: !!v.aberta, desde: v.desde ?? null, ate: v.ate ?? null };
+  // clubes de antes: se já há votos, a votação está aberta
+  return { aberta: sugeridos.some((l) => l.votos.length > 0), desde: null, ate: null };
+}
+/** muda uma chave das metas do clube sem perder as outras */
+export const metasCom = (c: Pick<Clube, "metas">, chave: string, valor: unknown) => ({ ...((c.metas as Record<string, unknown> | null) ?? {}), [chave]: valor });
+
 /** as fases que aparecem: o encontro só entra quando é fase do clube ou quando há um marcado */
 export const fasesVisiveis = (modo: ModoEncontro, fase: Fase) => (modo === "sempre" || fase === "encontro" ? fases : fases.filter((f) => f.id !== "encontro"));
 
@@ -77,6 +88,7 @@ type Valor = {
   encontro: Encontro | null;
   jeito: Jeito;
   modoEncontro: ModoEncontro;
+  votacao: EstadoVotacao;
   fasesDoClube: { id: Fase; nome: string }[];
   eu: string | null;
   organizo: boolean;
@@ -161,6 +173,7 @@ export function ClubeProvedor({ id, children }: { id: string; children: ReactNod
       encontro,
       jeito: jeitoDe(clube),
       modoEncontro,
+      votacao: votacaoDe(clube, sugeridos),
       fasesDoClube: fasesVisiveis(modoEncontro, fase),
       eu,
       organizo: organiza(papel) || clube.criado_por === eu,

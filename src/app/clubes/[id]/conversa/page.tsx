@@ -17,7 +17,7 @@ const quando = (iso: string) => {
 
 /** movimentos automáticos (começou a leitura, marcou encontro…) aparecem como linhas discretas */
 const ehEvento = (a: Atividade, texto: string) =>
-  a.tipo !== "clube" || /^(começou a leitura|marcou um encontro|sorteou a próxima)/i.test(texto);
+  a.tipo !== "clube" || /^(começou a leitura|marcou um encontro|sorteou a próxima|abriu a votação)/i.test(texto);
 
 function Escrever({ aoPublicar }: { aoPublicar: () => void }) {
   const { clube, lendo, progresso, eu } = useClube();

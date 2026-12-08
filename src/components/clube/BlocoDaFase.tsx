@@ -88,14 +88,14 @@ export const VISUAL: Record<Fase, { nome: string; cor: string; espiar: string; i
 
 /** O que está acontecendo agora e o que vem depois, com os dados do clube. */
 function useFrases(): { agora: string; depois: string } {
-  const { fase, encontro, sugeridos, membros, progresso, fichasDaVez, jeito, modoEncontro } = useClube();
+  const { fase, encontro, sugeridos, membros, progresso, fichasDaVez, jeito, modoEncontro, votacao } = useClube();
   const total = membros.length;
   const doClube = (id: string) => membros.some((m) => m.usuario_id === id);
   if (fase === "escolher") {
     const n = sugeridos.length;
     return {
       agora: n === 0 ? "Nenhum livro sugerido ainda" : n === 1 ? "1 livro sugerido até agora" : `${n} livros sugeridos até agora`,
-      depois: jeito === "votacao" ? "Quando a votação fechar, a leitura começa" : jeito === "sorteio" ? "Depois, a roleta escolhe a leitura" : "Depois, quem organiza escolhe a leitura",
+      depois: jeito === "votacao" ? (votacao.aberta ? `Votação aberta${votacao.ate ? ` até ${new Date(`${votacao.ate}T12:00:00`).toLocaleDateString("pt-BR", { day: "numeric", month: "short" }).replace(".", "")}` : ""}: quando fechar, a leitura começa` : "Depois, quem organiza abre a votação") : jeito === "sorteio" ? "Depois, a roleta escolhe a leitura" : "Depois, quem organiza escolhe a leitura",
     };
   }
   if (fase === "lendo") {
