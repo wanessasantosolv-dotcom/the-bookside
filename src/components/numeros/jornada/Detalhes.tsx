@@ -16,7 +16,6 @@ import css from "./Jornada.module.css";
 
 const palco = "px-5 pb-6 lg:px-10 lg:pb-10";
 const titulo = "text-[17px] font-semibold";
-const acao = "inline-flex min-h-11 items-center text-[15px] font-semibold text-bordo";
 
 // ───────── o ano: os livros em pé, com as mesmas lombadas das estantes ─────────
 
@@ -94,11 +93,8 @@ function extremos(livros: LivroSalvo[]) {
   };
 }
 
-export function DetalheMeses({ n, inicial }: { n: Numeros; inicial: number }) {
-  const [mes, setMes] = useState(inicial);
-  const [lado, setLado] = useState<"maior" | "menor">("maior");
-  const doMes = (m: number) => n.lidos.filter((l) => mesDe(l) === m);
-  const livros = doMes(mes);
+/** os livros de um mês, separados em maior nota, menor nota e os outros */
+function LivrosDoMes({ livros }: { livros: LivroSalvo[] }) {
   const { maior, menor } = extremos(livros);
   const outros = livros.filter((l) => !maior.livros.includes(l) && !menor.livros.includes(l)).sort((a, b) => (b.nota ?? 0) - (a.nota ?? 0));
   const grupos = [
@@ -106,59 +102,123 @@ export function DetalheMeses({ n, inicial }: { n: Numeros; inicial: number }) {
     { rotulo: menor.nota ? `menor nota ${nota(menor.nota)} ★` : "", livros: menor.livros },
     { rotulo: maior.nota ? "os outros" : "", livros: outros },
   ].filter((g) => g.livros.length);
-  const semMes = n.lidos.filter((l) => mesDe(l) < 0).length;
   return (
-    <>
-      <div aria-live="polite" className={palco}>
-        <h3 className="text-[46px] leading-none font-medium tracking-tight text-[var(--acento)] lg:text-[60px]">{MESES[mes]}</h3>
-        <p className="mt-2 mb-4 text-[15px] lg:text-[17px]">{contar(livros.length)}</p>
-        {/* no celular as notas ficam lado a lado e rolam; no computador quebram de linha */}
-        <div className="-mx-5 flex gap-6 overflow-x-auto px-5 pb-3 [scrollbar-width:none] lg:mx-0 lg:flex-wrap lg:gap-x-8 lg:gap-y-5 lg:px-0">
-          {grupos.map((g, i) => (
-            <div key={i} className="flex-none lg:max-w-full">
-              <p className="mb-2 min-h-5 text-[14px] font-semibold whitespace-nowrap">{g.rotulo}</p>
-              <ul className="flex gap-2.5 lg:flex-wrap">
-                {g.livros.map((l, k) => (
-                  <li key={`${l.id}-${k}`} className="flex-none">
-                    <Link href={`/livro/${l.id}`} aria-label={l.titulo} title={l.titulo} className="block">
-                      <CapaLivro titulo={l.titulo} capa={l.capa} cor={corDoLivro(l.id)} className="w-20" />
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
+    <div className="flex flex-wrap gap-x-6 gap-y-4 lg:gap-x-9">
+      {grupos.map((g, i) => (
+        <div key={i} className="max-w-full">
+          {g.rotulo ? <p className="mb-2 text-[14px] font-semibold whitespace-nowrap">{g.rotulo}</p> : null}
+          <ul className="flex flex-wrap gap-2.5">
+            {g.livros.map((l, k) => (
+              <li key={`${l.id}-${k}`}>
+                <Link href={`/livro/${l.id}`} aria-label={l.titulo} title={l.titulo} className="block">
+                  <CapaLivro titulo={l.titulo} capa={l.capa} cor={corDoLivro(l.id)} className="w-[66px] lg:w-20" />
+                </Link>
+              </li>
+            ))}
+          </ul>
         </div>
+      ))}
+    </div>
+  );
+}
+
+/**
+ * O caminho do ano: uma fita liga os meses, com as capas e os marcos no lugar
+ * em que aconteceram. No celular ela desce de dezembro a janeiro e o mês abre
+ * ali mesmo; no computador corre de janeiro a dezembro e o mês abre embaixo.
+ */
+export function DetalheMeses({ n, inicial }: { n: Numeros; inicial: number }) {
+  const [mes, setMes] = useState(inicial);
+  const [aberto, setAberto] = useState<number | null>(null);
+  const [lado, setLado] = useState<"maior" | "menor">("maior");
+  const marcantes = marcantesDoAno(n);
+  const porMes = MESES.map((nome, m) => ({ m, nome: nome.toLowerCase(), livros: n.lidos.filter((l) => mesDe(l) === m) }));
+  const cheio = Math.max(...porMes.map((x) => x.livros.length));
+  const meses = porMes.map((x) => ({
+    ...x,
+    ex: extremos(x.livros)[lado],
+    marcos: [x.livros.length === cheio ? "mês mais cheio" : "", ...marcantes.filter((d) => mesDe(d.livro) === x.m).map((d) => d.rotulo)].filter(Boolean),
+  }));
+  const semMes = n.lidos.filter((l) => mesDe(l) < 0).length;
+  const atual = meses[mes];
+
+  const leque = (x: (typeof meses)[number], pequena = false) => {
+    const vistos = x.ex.livros.slice(0, 3);
+    if (!vistos.length) return <Estrela className={pequena ? "size-7" : "size-9"} cor="var(--acento)" />;
+    return (
+      <span className="relative flex items-center">
+        <Leque links={false} livros={vistos} largura={vistos.length > 2 ? (pequena ? 46 : 58) : (pequena ? 56 : 64)} passo={vistos.length > 2 ? 14 : 20} />
+        {x.ex.livros.length > 3 ? <span className="absolute -right-2 -bottom-2 rounded-full bg-[var(--acento)] px-1.5 text-[12px] leading-5 font-bold text-[var(--faixa)]">+{x.ex.livros.length - 3}</span> : null}
+      </span>
+    );
+  };
+  const rotulo = (x: (typeof meses)[number]) =>
+    [x.nome, contar(x.livros.length), x.ex.nota ? `${lado} nota ${nota(x.ex.nota)}: ${juntar(x.ex.livros.map((l) => l.titulo))}` : "", ...x.marcos].filter(Boolean).join(", ");
+
+  return (
+    <div className="pb-8 lg:col-span-2">
+      <div role="group" aria-label="Capas ao longo do caminho" className="flex gap-5 px-5 lg:px-10">
+        {(["maior", "menor"] as const).map((x) => (
+          <button key={x} type="button" aria-pressed={lado === x} onClick={() => setLado(x)} className={`min-h-11 text-[17px] font-semibold decoration-2 underline-offset-[6px] ${lado === x ? "text-[var(--acento)] underline" : ""}`}>{x} nota</button>
+        ))}
       </div>
-      <Folha>
-        <div role="group" aria-label="Capas de cada mês" className="flex gap-5">
-          {(["maior", "menor"] as const).map((x) => (
-            <button key={x} type="button" aria-pressed={lado === x} onClick={() => setLado(x)} className={`min-h-11 text-[17px] font-semibold decoration-2 underline-offset-[6px] ${lado === x ? "text-bordo underline" : "text-cinza"}`}>{x} nota</button>
-          ))}
-        </div>
-        <div className="mt-2 grid grid-cols-4 gap-2.5">
-          {MESES.map((nome, m) => {
-            const lista = doMes(m);
-            const ex = extremos(lista)[lado];
-            const on = m === mes;
-            const vistos = ex.livros.slice(0, 3);
-            return (
-              <button key={nome} type="button" aria-pressed={on} disabled={!lista.length} aria-label={`${nome}, ${contar(lista.length)}${ex.nota ? `, ${lado} nota ${nota(ex.nota)}: ${juntar(ex.livros.map((l) => l.titulo))}` : ""}`} onClick={() => setMes(m)} className={`flex flex-col items-center gap-2 rounded-[14px] px-1 py-2 text-[13px] font-semibold ${on ? "bg-bordo text-creme-quente" : lista.length ? css.bloco : ""}`}>
-                {/* empates aparecem juntos, em leque */}
-                <span className="flex h-[78px] items-center">
-                  {vistos.length ? <Leque links={false} livros={vistos} largura={vistos.length > 2 ? 44 : 52} passo={vistos.length > 2 ? 13 : 22} /> : <span className="block h-[78px] w-[52px] rounded-[3px] border border-dashed border-current opacity-35" />}
-                  {ex.livros.length > 3 ? <span className="ml-0.5 text-[11px]">+{ex.livros.length - 3}</span> : null}
+
+      {/* celular */}
+      <ol className="mt-2 lg:hidden">
+        {meses.filter((x) => x.livros.length).reverse().map((x, i, todos) => {
+          const direita = i % 2 === 1;
+          const px = direita ? 288 : 102;
+          return (
+            <li key={x.m}>
+              <button type="button" aria-expanded={aberto === x.m} aria-label={rotulo(x)} onClick={() => setAberto(aberto === x.m ? null : x.m)} className="relative mx-auto block h-[136px] w-full max-w-[390px] text-left">
+                <svg aria-hidden viewBox="0 0 390 136" preserveAspectRatio="none" className="absolute inset-0 size-full overflow-visible" fill="none" stroke="var(--acento)" strokeWidth="11" strokeLinecap="round">
+                  {i ? <path vectorEffect="non-scaling-stroke" d={`M195 0C${direita ? 250 : 140} 18 ${px} 34 ${px} 68`} /> : null}
+                  {i < todos.length - 1 ? <path vectorEffect="non-scaling-stroke" d={`M${px} 68C${px} 102 ${direita ? 250 : 140} 118 195 136`} /> : null}
+                </svg>
+                <span className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2" style={{ left: `${(px / 390) * 100}%` }}>{leque(x)}</span>
+                <span className={`absolute top-1/2 flex w-[43%] -translate-y-1/2 flex-col ${direita ? "left-5 items-end text-right" : "right-5 items-start"}`}>
+                  <span className="text-[22px] leading-tight font-bold tracking-[-.02em]">{x.nome}</span>
+                  <span className="text-[14px] leading-snug">{contar(x.livros.length)}{x.ex.nota ? ` · ${nota(x.ex.nota)} ★` : ""}</span>
+                  {x.marcos.length ? <span className="mt-1 rounded-[10px] bg-[var(--faixa)] text-[13px] leading-snug font-semibold text-[var(--acento)]">{x.marcos.join(", ")}</span> : null}
                 </span>
-                <span>{nome.slice(0, 3)}{ex.nota ? <> · {nota(ex.nota)} ★</> : null}</span>
               </button>
-            );
-          })}
+              {aberto === x.m ? <div className={`relative mx-5 my-1 rounded-2xl p-4 text-ameixa ${css.bloco} ${css.surge}`}><LivrosDoMes livros={x.livros} /></div> : null}
+            </li>
+          );
+        })}
+      </ol>
+
+      {/* computador */}
+      <div className="hidden px-10 lg:block">
+        <div className="relative mt-3">
+          <svg aria-hidden viewBox="0 0 1200 140" preserveAspectRatio="none" className="absolute inset-x-0 top-0 h-[140px] w-full" fill="none" stroke="var(--acento)" strokeWidth="11" strokeLinecap="round">
+            <path vectorEffect="non-scaling-stroke" d={`M50 48${meses.slice(1).map((x) => { const a = x.m % 2 ? 48 : 88; const b = x.m % 2 ? 88 : 48; const px = 50 + x.m * 100; return `C${px - 50} ${a} ${px - 50} ${b} ${px} ${b}`; }).join("")}`} />
+          </svg>
+          <ol className="relative grid grid-cols-12">
+            {meses.map((x) => (
+              <li key={x.m} className={x.m % 2 ? "pt-10" : ""}>
+                <button type="button" disabled={!x.livros.length} aria-pressed={x.m === mes} aria-label={rotulo(x)} onClick={() => setMes(x.m)} className="group flex w-full flex-col items-center text-center">
+                  <span className="grid h-24 place-items-center transition-transform group-enabled:group-hover:-translate-y-1">{leque(x, true)}</span>
+                  <span className={`mt-1.5 rounded-full px-2.5 text-[16px] leading-7 font-bold ${x.m === mes ? "bg-[var(--acento)] text-[var(--faixa)]" : ""}`}>{x.nome.slice(0, 3)}</span>
+                  {x.livros.length ? <span className="text-[13px] leading-snug whitespace-nowrap">{contar(x.livros.length)}</span> : null}
+                  {x.marcos.length ? <span className="mt-0.5 px-1 text-[12px] leading-tight font-semibold text-[var(--acento)]">{x.marcos.join(", ")}</span> : null}
+                </button>
+              </li>
+            ))}
+          </ol>
         </div>
-        {lado === "menor" ? <p className="mt-3 text-[13px] text-cinza">Meses com uma nota só ficam sem menor nota.</p> : null}
-        {semMes ? <p className="mt-3 text-[14px] text-cinza">{contar(semMes)} sem mês definido.</p> : null}
-        <Link href={`/numeros/calendario?ano=${n.ano}`} className={`mt-2 ${acao}`}>abrir calendário →</Link>
-      </Folha>
-    </>
+        <section aria-live="polite" className="mt-7">
+          <h3 className="mb-4 text-[34px] leading-none font-medium tracking-tight text-[var(--acento)]">{atual.nome} <span className="text-[17px] tracking-normal text-[var(--texto)]">{contar(atual.livros.length)}</span></h3>
+          <LivrosDoMes livros={atual.livros} />
+        </section>
+      </div>
+
+      <div className="mt-4 px-5 lg:px-10">
+        {lado === "menor" ? <p className="text-[13px]">A estrela marca os meses com uma nota só, que ficam sem menor nota.</p> : null}
+        {semMes ? <p className="text-[14px]">{contar(semMes)} sem mês definido.</p> : null}
+        <Link href={`/numeros/calendario?ano=${n.ano}`} className="inline-flex min-h-11 items-center text-[15px] font-semibold text-[var(--acento)]">abrir calendário →</Link>
+      </div>
+    </div>
   );
 }
 
