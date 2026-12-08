@@ -1,0 +1,45 @@
+"use client";
+
+import Link from "next/link";
+import type { ReactNode } from "react";
+import { CapaLivro } from "@/components/CapaLivro";
+import { corDoLivro } from "@/lib/cores";
+import type { LivroSalvo } from "@/lib/perfil-store";
+
+export const contar = (n: number) => `${n.toLocaleString("pt-BR")} ${n === 1 ? "livro" : "livros"}`;
+export const nota = (n: number) => n.toLocaleString("pt-BR", { maximumFractionDigits: 1 });
+/** "a, b e c" */
+export const juntar = (l: string[]) => (l.length < 2 ? (l[0] ?? "") : `${l.slice(0, -1).join(", ")} e ${l.at(-1)}`);
+/** o mês (0–11) de uma leitura, ou -1 quando só se sabe o ano */
+export const mesDe = (l: LivroSalvo) => (!l.lidoSoAno && l.lidoEm ? Number(l.lidoEm.slice(5, 7)) - 1 : -1);
+
+/** a estrela de sete pontas do i da marca */
+export function Estrela({ className = "", cor = "currentColor" }: { className?: string; cor?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill={cor} aria-hidden className={className}>
+      <polygon points="12,.5 14.73,6.32 20.99,4.83 18.14,10.6 23.21,14.56 16.93,15.93 16.99,22.36 12,18.3 7.01,22.36 7.07,15.93 .79,14.56 5.86,10.6 3.01,4.83 9.27,6.32" />
+    </svg>
+  );
+}
+
+/** capas em fila; quando não cabem, rolam de lado */
+export function Capas({ livros, largura = "w-20" }: { livros: LivroSalvo[]; largura?: string }) {
+  return (
+    <ul className="-mx-5 flex gap-2.5 overflow-x-auto px-5 pt-1 pb-3 [scrollbar-width:none] lg:mx-0 lg:flex-wrap lg:px-0">
+      {livros.map((l, i) => (
+        <li key={`${l.id}-${i}`} className="flex-none">
+          <Link href={`/livro/${l.id}`} aria-label={l.titulo} className="block">
+            <CapaLivro titulo={l.titulo} capa={l.capa} cor={corDoLivro(l.id)} className={largura} />
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** a parte clara das telas de detalhe: sobe como uma folha; no computador, fica ao lado */
+export function Folha({ children }: { children: ReactNode }) {
+  return (
+    <div className="flex-1 rounded-t-3xl bg-creme px-5 py-6 text-ameixa lg:rounded-none lg:px-10 lg:py-10">{children}</div>
+  );
+}
