@@ -27,7 +27,7 @@ export function Janela({ titulo, children, onFechar }: { titulo: string; childre
       }}
     >
       <div className="w-full max-w-[380px] rounded-[12px] border border-linha bg-papel p-5">
-        <h2 className="font-revista text-[22px] text-bordo italic">{titulo}</h2>
+        <h2 className="font-revista text-[20px] text-ameixa">{titulo}</h2>
         <div className="mt-3">{children}</div>
       </div>
     </div>

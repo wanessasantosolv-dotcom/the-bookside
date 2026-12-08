@@ -24,10 +24,10 @@ function BlocoDaEstante({ b, menu }: { b: Bloco; menu?: ReactNode }) {
     <li className="group">
       <div className="mb-2 flex items-end justify-between gap-3 px-1">
         <Link href={`/estantes/${b.id}`} className="min-w-0 flex-1">
-          <span className="block truncate font-revista text-[21px] leading-tight text-bordo italic decoration-1 underline-offset-4 group-hover:underline sm:text-[22px]">
+          <span className="block truncate text-[19px] leading-tight font-medium tracking-[-.025em] text-ameixa decoration-1 underline-offset-4 group-hover:underline sm:text-[20px]">
             {b.nome}
           </span>
-          <span className="text-[12px] text-tinta-suave">
+          <span className="text-[13px] text-cinza">
             {plural(b.livros.length, "livro", "livros")}
             {b.info ? ` · ${b.info}` : ""}
           </span>
@@ -52,7 +52,7 @@ function BlocoDaEstante({ b, menu }: { b: Bloco; menu?: ReactNode }) {
               </span>
             ))
           ) : (
-            <span className="mb-3 font-accent text-[13px] text-cinza italic">ainda sem livros</span>
+            <span className="mb-3 text-[13px] text-cinza">ainda sem livros</span>
           )}
         </div>
         <PrateleiraMadeira className="-mt-[5px]" />
@@ -157,9 +157,9 @@ export default function EstantesPage() {
       <AvisoRemovido />
       <div className="mx-auto w-full max-w-[1240px] px-5 pt-4 pb-16 text-ameixa sm:px-8 lg:px-14 lg:pt-10">
         <header className="flex flex-wrap items-center justify-between gap-4">
-          <h1 className="font-revista text-[30px] leading-none text-bordo italic lg:text-[38px]">estantes</h1>
+          <h1 className="font-revista text-[30px] leading-none text-ameixa lg:text-[36px]">estantes</h1>
           <div className="flex items-center gap-4">
-            <Link href="/estantes/importar" className="text-[13px] text-cinza underline decoration-bege underline-offset-4 hover:text-bordo">
+            <Link href="/estantes/importar" className="text-[13px] font-semibold text-bordo">
               importar lista
             </Link>
             <Link
@@ -176,7 +176,7 @@ export default function EstantesPage() {
         <RevisarDuplicatas livros={livros} />
         {livros.length === 0 && !proprias?.length ? (
           <div className="border-b border-linha py-14 text-center lg:border-fio">
-            <h2 className="font-revista text-[28px] text-bordo italic">sua biblioteca ainda está em branco.</h2>
+            <h2 className="font-revista text-[24px] text-ameixa">sua biblioteca ainda está em branco.</h2>
             <p className="mt-2 text-[14px] text-tinta-suave">adicione o primeiro livro que você está lendo ou quer ler.</p>
             <Link href="/buscar" className="mt-5 inline-flex h-11 items-center rounded-full bg-bordo px-6 text-[14px] font-semibold text-creme">
               buscar um livro
@@ -190,11 +190,11 @@ export default function EstantesPage() {
             <li>
               <Link
                 href="/estantes/nova"
-                className="mt-4 flex h-full flex-row items-center justify-center gap-2 rounded-[12px] border border-dashed border-rosa-antigo px-6 py-4 text-center hover:bg-bordo/[.03] sm:mt-0 sm:min-h-[170px] sm:flex-col sm:gap-0 sm:py-7"
+                className="mt-4 flex h-full flex-row items-center justify-center gap-2 rounded-2xl border border-dashed border-bege px-6 py-4 text-center hover:bg-bordo/[.03] sm:mt-0 sm:min-h-[170px] sm:flex-col sm:gap-0 sm:py-7"
               >
                 <Icone d={ICONE_MAIS} className="size-6 text-bordo" />
-                <span className="font-revista text-[19px] text-bordo italic sm:mt-2 sm:text-[20px]">criar nova estante</span>
-                <span className="mt-1 hidden text-[12px] text-tinta-suave sm:block">por temas, gêneros ou como preferir.</span>
+                <span className="text-[15px] font-semibold text-bordo sm:mt-2">criar nova estante</span>
+                <span className="mt-1 hidden text-[13px] text-cinza sm:block">por temas, gêneros ou como preferir.</span>
               </Link>
             </li>
           </ul>

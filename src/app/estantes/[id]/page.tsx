@@ -199,7 +199,7 @@ export default function EstanteAbertaPage() {
           <Link
             href={estante.id === "favoritos" ? "/perfil/favoritos" : estante.id === "todos" ? "/buscar" : estante.propria ? `/estantes/${estante.id}/adicionar` : `/buscar?estante=${estante.id}`}
             aria-label={estante.id === "favoritos" ? "escolher favoritos" : `adicionar livro em ${estante.nome}`}
-            className="flex h-9 flex-none items-center gap-1 rounded-[6px] bg-bordo px-3 text-[13px] font-semibold text-creme hover:bg-bordo-suave"
+            className="flex h-9 flex-none items-center gap-1 rounded-pill bg-bordo px-4 text-[13px] font-semibold text-creme hover:bg-bordo-suave"
           >
             <span aria-hidden className="text-[16px] leading-none">+</span>
             <span className="sm:hidden">{estante.id === "favoritos" ? "escolher" : "livro"}</span>
@@ -250,7 +250,7 @@ export default function EstanteAbertaPage() {
               <p aria-hidden className="text-xl text-ouro">
                 ✦
               </p>
-              <h2 className="mt-2 font-display text-2xl font-semibold italic text-ameixa">
+              <h2 className="mt-2 font-display text-[22px] text-ameixa">
                 {todos.length
                   ? "nenhum livro com esse filtro"
                   : "essa estante ainda está vazia"}
@@ -277,7 +277,7 @@ export default function EstanteAbertaPage() {
           ) : (
             grupos.map((g, gi) => (
               <section key={g.mes} className={gi ? "mt-8" : ""}>
-                {ehLidos ? <h2 className="mb-2 font-revista text-[20px] leading-[1.2] text-bordo italic">{g.mes}</h2> : null}
+                {ehLidos ? <h2 className="mb-2 font-revista text-[17px] leading-[1.2] text-ameixa">{g.mes}</h2> : null}
                 <ListaDeLivros livros={g.livros} acoesDoLivro={acoesDoLivro} estantesDoLivro={estantesDoLivro} />
               </section>
             ))

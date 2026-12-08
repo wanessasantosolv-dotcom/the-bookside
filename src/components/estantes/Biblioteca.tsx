@@ -366,7 +366,7 @@ export function FilaDaPrateleira({
             <Link
               href={link}
               style={{ height: altura * 0.7 }}
-              className="flex w-[72px] flex-col items-center justify-center rounded-[2px] border border-dashed border-rosa-antigo text-center text-bordo hover:bg-bordo/5"
+              className="flex w-[72px] flex-col items-center justify-center rounded-[2px] border border-dashed border-bege text-center text-bordo hover:bg-bordo/5"
             >
               <span className="font-display text-xl">+{resto}</span>
               <span className="text-[10px]">ver todos</span>
@@ -392,13 +392,13 @@ export function FilaDaPrateleira({
 export function LinhaDaEstante({ linha, destaque, face = "capas" }: { linha: LinhaEstante; destaque?: boolean; face?: Face }) {
   const titulo = (
     <div className="min-w-0">
-      <h2 className={`font-revista leading-[1.05] text-bordo italic ${destaque ? "text-[30px] lg:text-[36px]" : "text-[26px] lg:text-[32px]"}`}>
+      <h2 className={`font-revista leading-[1.05] text-ameixa ${destaque ? "text-[30px] lg:text-[36px]" : "text-[26px] lg:text-[32px]"}`}>
         <Link href={linha.link} className="hover:underline decoration-1 underline-offset-4">
           {linha.nome}
         </Link>
       </h2>
       <p className="mt-1.5 text-[13px] text-tinta-suave">{plural(linha.livros.length, "livro", "livros")}</p>
-      {linha.descricao ? <p className="mt-2 max-w-[24ch] font-accent text-[13px] text-cinza italic">{linha.descricao}</p> : null}
+      {linha.descricao ? <p className="mt-2 max-w-[24ch] text-[13px] text-cinza">{linha.descricao}</p> : null}
     </div>
   );
   return (
@@ -415,7 +415,7 @@ export function LinhaDaEstante({ linha, destaque, face = "capas" }: { linha: Lin
           <FilaDaPrateleira livros={linha.livros} link={linha.link} altura={destaque ? 168 : 150} face={face} />
         ) : (
           <div>
-            <div className="flex h-[110px] items-end px-3 pb-3 font-accent text-sm text-cinza italic">
+            <div className="flex h-[110px] items-end px-3 pb-3 text-[13px] text-cinza">
               {linha.vazio ?? "nenhum livro aqui ainda."}
             </div>
             <PrateleiraMadeira className="-mt-[5px] opacity-80" />

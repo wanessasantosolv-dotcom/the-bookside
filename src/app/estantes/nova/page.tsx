@@ -29,10 +29,10 @@ export default function NovaEstantePage() {
         <span className="eyebrow !text-[10px] text-cinza">nova estante</span>
       </header>
       <div className="animate-subir px-6 pt-4">
-        <h1 className="font-display text-[30px] leading-[1.1] font-semibold italic text-bordo">
+        <h1 className="font-display text-[28px] leading-[1.1] text-ameixa">
           crie uma estante
         </h1>
-        <p className="mt-2 font-accent text-sm italic text-cinza">
+        <p className="mt-2 text-[14px] text-cinza">
           pra organizar do seu jeito — &quot;favoritos de{" "}
           {new Date().getFullYear()}&quot;, &quot;pra chorar&quot;, o que
           quiser.
@@ -48,7 +48,7 @@ export default function NovaEstantePage() {
               maxLength={40}
               placeholder="ex: pra reler"
               onChange={(e) => setNome(e.target.value)}
-              className="h-[46px] w-full rounded-sm border border-bege bg-creme-quente px-3 text-[15px] outline-none placeholder:text-[#8A7E7A] focus:border-bordo focus:ring-1 focus:ring-bordo"
+              className="h-[46px] w-full rounded-xl border border-linha bg-creme-quente px-4 text-[16px] outline-none placeholder:text-cinza/70 focus:border-bordo"
             />
           </label>
 
@@ -60,7 +60,7 @@ export default function NovaEstantePage() {
               rows={2}
               placeholder="ex: livros tranquilos, contemplativos e acolhedores"
               onChange={(e) => setDescricao(e.target.value)}
-              className="w-full resize-none rounded-sm border border-bege bg-creme-quente px-3 py-2.5 text-[15px] outline-none placeholder:text-cinza focus:border-bordo focus:ring-1 focus:ring-bordo"
+              className="w-full resize-none rounded-xl border border-linha bg-creme-quente px-4 py-2.5 text-[16px] outline-none placeholder:text-cinza/70 focus:border-bordo"
             />
             <span className="mt-1 block text-[11px] text-cinza">ajuda a sugerir livros que combinam com a estante.</span>
           </label>
