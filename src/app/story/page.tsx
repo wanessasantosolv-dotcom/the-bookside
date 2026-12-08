@@ -166,8 +166,8 @@ function Compartilhar() {
             arrastar={passar}
             arte={({ ref, pal, formato }) => <ArteLeitura ref={ref} modelo={modelo} d={dados} pal={pal} formato={formato} />}
           >
-            <div role="group" aria-label="Modelo" className="mt-2 flex flex-wrap justify-center gap-x-4">
-              {modelos.map(([m, n]) => <button key={m} type="button" aria-pressed={modelo === m} onClick={() => escolher(m)} className={`min-h-11 text-[15px] font-semibold decoration-2 underline-offset-[6px] ${modelo === m ? "text-bordo underline" : "text-cinza"}`}>{n}</button>)}
+            <div role="group" aria-label="Modelo" className="mt-2 flex flex-wrap justify-center gap-x-3 sm:gap-x-4">
+              {modelos.map(([m, n]) => <button key={m} type="button" aria-pressed={modelo === m} onClick={() => escolher(m)} className={`min-h-11 text-[14px] font-semibold tracking-[-.01em] decoration-2 underline-offset-[6px] ${modelo === m ? "text-bordo underline" : "text-cinza"}`}>{n}</button>)}
             </div>
             {modelo === "foto" ? (
               <div className="mt-1 space-y-2">
