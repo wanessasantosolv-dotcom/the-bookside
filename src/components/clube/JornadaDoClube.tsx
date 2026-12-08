@@ -159,7 +159,7 @@ function premiosDe(linhas: LinhaRanking[], pilhas: Pilha[], livros: LivroDoClube
   };
   add("pilha", "a pilha", "quem mais leu", melhores((l) => l.leituras), (l) => contar(l.leituras, "livro", "livros"));
   add("maratona", "a maratona", "mais páginas viradas", melhores((l) => l.paginas), (l) => contar(l.paginas, "página", "páginas"));
-  add("largada", "a largada", "primeira a terminar", melhores((l) => primeiras.get(l.m.usuario_id) ?? 0), (l) => contar(primeiras.get(l.m.usuario_id) ?? 0, "vez", "vezes"));
+  add("largada", "a largada", "primeiro a terminar", melhores((l) => primeiras.get(l.m.usuario_id) ?? 0), (l) => contar(primeiras.get(l.m.usuario_id) ?? 0, "vez", "vezes"));
   add("relogio", "o relógio", "sempre no prazo", melhores((l) => l.emDia), (l) => contar(l.emDia, "leitura no prazo", "leituras no prazo"));
   add("caneta", "a caneta", "quem mais escreveu", melhores((l) => l.fichas), (l) => contar(l.fichas, "ficha", "fichas"));
   if (linhas.filter((l) => l.media !== null).length >= 2) {
@@ -168,7 +168,7 @@ function premiosDe(linhas: LinhaRanking[], pilhas: Pilha[], livros: LivroDoClube
     if (mole[0] && afiada[0] && mole[0].media !== afiada[0].media) {
       const media = (l: LinhaRanking) => `média ${l.media!.toLocaleString("pt-BR", { maximumFractionDigits: 1 })} ★`;
       add("coracao", "o coração mole", "as notas mais generosas", mole, media);
-      add("lupa", "a lupa", "a crítica mais exigente", afiada, media);
+      add("lupa", "a lupa", "o crítico mais exigente", afiada, media);
     }
   }
   return lista;

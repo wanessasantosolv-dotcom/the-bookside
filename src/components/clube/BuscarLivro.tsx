@@ -56,7 +56,7 @@ export function BuscarLivro({
         autoFocus
         value={termo}
         onChange={(e) => setTermo(e.target.value)}
-        placeholder="Título ou autora"
+        placeholder="Título ou autor"
         className="mt-2 w-full rounded-xl border border-linha bg-creme px-4 py-3 text-[15px] outline-none placeholder:text-cinza/70 focus:border-bordo"
       />
       {erro ? <p role="alert" className="mt-2 text-[13px] text-erro">{erro}</p> : null}

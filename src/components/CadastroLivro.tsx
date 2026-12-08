@@ -170,7 +170,7 @@ export function CamposDoLivro({
               value={dados.autor}
               onChange={(e) => mudar({ autor: e.target.value })}
               maxLength={200}
-              placeholder="nome da autora"
+              placeholder="nome do autor"
               className={campo}
             />
           </label>

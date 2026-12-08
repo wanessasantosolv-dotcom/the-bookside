@@ -74,7 +74,7 @@ export default function PerguntaPage() {
       <div className="mt-auto pt-10">
         <Filete />
         <div className="mt-3.5 flex justify-between">
-          <Rotulo>the bookside · teste de leitora</Rotulo>
+          <Rotulo>the bookside · teste de leitor</Rotulo>
           <Rotulo vinho>
             {dois(numero)} / {total}
           </Rotulo>

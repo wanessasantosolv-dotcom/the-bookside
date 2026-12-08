@@ -21,7 +21,7 @@ export default function ProntoPage() {
   const selo = bookside
     ? arquetipos[bookside.principal as ArquetipoId]?.nome.replace(/^a /, "")
     : (temaApp(tema)?.nome ?? temas.find((t) => t.id === tema)?.nome);
-  const nomeTema = selo ?? "nova leitora";
+  const nomeTema = selo ?? "novo leitor";
 
   useEffect(() => {
     if (!hidratado) return;
@@ -61,7 +61,7 @@ export default function ProntoPage() {
               seu perfil está pronto
             </h1>
             <p className="mt-2.5 text-sm leading-[1.45] text-cinza">
-              bem-vinda ao the bookside.
+              bem-vindo ao the bookside.
               <br />
               sua estante já começou.
             </p>

@@ -418,7 +418,7 @@ export function EntreLeitores({ proposta = false }: { proposta?: boolean } = {})
         </p>
       ) : !lista.length ? (
         <p className="text-[14px] text-tinta-suave">
-          quando você seguir outras leitoras, as leituras delas aparecem aqui.{" "}
+          quando você seguir outros leitores, as leituras deles aparecem aqui.{" "}
           <Link href="/pessoas" className="font-semibold text-bordo hover:underline">
             encontrar pessoas
           </Link>

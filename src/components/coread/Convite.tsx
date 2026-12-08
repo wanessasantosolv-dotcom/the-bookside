@@ -61,7 +61,7 @@ export function CartaoConvite({
   compacto?: boolean;
 }) {
   const e = ESTILOS[estiloDe(l)];
-  const periodo = l.prazo ? `${l.inicio ? `de ${dataLonga(l.inicio)} ` : ""}até ${dataLonga(l.prazo)}` : "no ritmo de cada uma";
+  const periodo = l.prazo ? `${l.inicio ? `de ${dataLonga(l.inicio)} ` : ""}até ${dataLonga(l.prazo)}` : "no ritmo de cada um";
   return (
     <article className="relative">
       <div

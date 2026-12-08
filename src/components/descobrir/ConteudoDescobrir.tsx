@@ -115,8 +115,8 @@ function OQueAcharam({ livro }: { livro: Indicacao }) {
           </span>
           <span className="text-cinza">
             {livro.avaliacoesApp === 1
-              ? "nota de 1 leitora do the bookside"
-              : `média de ${livro.avaliacoesApp ?? "várias"} leitoras do the bookside`}
+              ? "nota de 1 leitor do the bookside"
+              : `média de ${livro.avaliacoesApp ?? "várias"} leitores do the bookside`}
           </span>
         </p>
       ) : null}

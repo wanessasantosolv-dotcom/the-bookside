@@ -40,7 +40,7 @@ export function CorpoDaFicha({
   const aspectos = CRITERIOS.filter((c) => notas?.[c.id]);
   const linhas = [
     aspectos.length ? aspectos.map((c) => `${c.nome} ${num(notas![c.id]!)}`).join(" · ") : null,
-    personagem ? `personagem favorita: ${personagem}` : null,
+    personagem ? `personagem favorito: ${personagem}` : null,
     recomendaria ? `recomenda: ${RECOMENDARIA.find((x) => x.id === recomendaria)?.nome}` : null,
     releria ? `releria: ${RELERIA.find((x) => x.id === releria)?.nome}` : null,
   ].filter(Boolean);

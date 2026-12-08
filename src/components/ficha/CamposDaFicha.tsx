@@ -156,8 +156,8 @@ export function CamposDaFicha({
             </ul>
           </ParteDaFicha>
 
-          <ParteDaFicha nome="Personagem favorita" resumo={v.personagem.trim()}>
-            <input value={v.personagem} onChange={(e) => mudar({ personagem: e.target.value })} maxLength={80} aria-label="Personagem favorita" className={campoDaFicha} />
+          <ParteDaFicha nome="Personagem favorito" resumo={v.personagem.trim()}>
+            <input value={v.personagem} onChange={(e) => mudar({ personagem: e.target.value })} maxLength={80} aria-label="Personagem favorito" className={campoDaFicha} />
           </ParteDaFicha>
 
           <ParteDaFicha nome={naEstante ? "Trechos" : "Trecho"} resumo={trechos ? (trechos === 1 ? "1 trecho" : `${trechos} trechos`) : undefined}>

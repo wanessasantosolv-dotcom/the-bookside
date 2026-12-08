@@ -121,7 +121,7 @@ function Lista() {
       <div className="px-6 pt-4 lg:px-0">
         <Vazio
           titulo="ainda sem match por aqui"
-          texto="quando mais leitoras chegarem ao the bookside, as parecidas com você aparecem aqui."
+          texto="quando mais leitores chegarem ao the bookside, os parecidos com você aparecem aqui."
           acao={{ href: "/pessoas", rotulo: "buscar pessoas" }}
         />
       </div>
@@ -143,7 +143,7 @@ export default function MatchPage() {
         <div className="lg:max-w-[900px]">
           <Topo voltar={{ href: "/pessoas", r: "pessoas" }} rotulo="match" />
           <h1 className="mt-4 px-6 font-display text-[32px] leading-[1.1] font-semibold italic text-bordo lg:px-0 lg:font-revista lg:text-[40px] lg:font-normal lg:text-tinta">
-            leitoras parecidas com você
+            leitores parecidos com você
           </h1>
           <p className="mt-1.5 px-6 font-accent text-sm italic text-cinza lg:px-0">
             pelos livros em comum, pelas notas que batem, pelas autorias e gêneros ✦

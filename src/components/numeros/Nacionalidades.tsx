@@ -45,11 +45,11 @@ export function Nacionalidades({ web }: { web?: boolean }) {
       <h2 className={titulo}>de onde vêm suas leituras</h2>
       {!paises ? (
         <p className="font-accent text-sm italic text-cinza">
-          procurando de onde são as autoras…
+          procurando de onde são os autores…
         </p>
       ) : !lista.length ? (
         <p className="font-accent text-sm italic text-cinza">
-          não achei a nacionalidade das autoras ainda.
+          não achei a nacionalidade dos autores ainda.
         </p>
       ) : (
         <div className="rounded-md border border-linha bg-creme-quente p-4 lg:rounded-[4px] lg:p-5">
@@ -88,7 +88,7 @@ export function Nacionalidades({ web }: { web?: boolean }) {
             ))}
           </ul>
           <p className="mt-3 text-[11px] text-cinza">
-            pela nacionalidade das autoras · fonte: Wikidata
+            pela nacionalidade dos autores · fonte: Wikidata
           </p>
         </div>
       )}

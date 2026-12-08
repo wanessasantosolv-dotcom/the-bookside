@@ -603,7 +603,7 @@ export function PerfilEditorial({
   const [escolhendo, setEscolhendo] = useState(false);
   const [aviso, setAviso] = useState("");
   const base = `/u/${p.usuario}`;
-  const nome = p.nome || p.usuario || "leitora";
+  const nome = p.nome || p.usuario || "leitor";
   const favoritos = (p.favoritos ?? []).map((id) => p.livros.find((l) => l.id === id)).filter((l): l is LivroSalvo => !!l).slice(0, 6);
   const lendo = p.livros.filter((l) => !l.status || l.status === "lendo");
   const lidos = p.livros.filter((l) => l.status === "lido").sort(porDataDeLeitura);

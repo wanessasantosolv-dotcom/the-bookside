@@ -93,8 +93,8 @@ export type Papel = "moderadora" | "organizadora" | "membro";
 
 /** os cargos do clube e o que cada um pode */
 export const cargos: { id: Papel; nome: string; descricao: string }[] = [
-  { id: "moderadora", nome: "moderadora", descricao: "cuida de tudo: informações do clube, cargos, leituras e membros" },
-  { id: "organizadora", nome: "organizadora", descricao: "escolhe e encerra leituras, marca encontros, convida e tira membros" },
+  { id: "moderadora", nome: "moderador", descricao: "cuida de tudo: informações do clube, cargos, leituras e membros" },
+  { id: "organizadora", nome: "organizador", descricao: "escolhe e encerra leituras, marca encontros, convida e tira membros" },
   { id: "membro", nome: "membro", descricao: "lê, sugere, vota e escreve fichas" },
 ];
 

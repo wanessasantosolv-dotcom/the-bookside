@@ -119,7 +119,7 @@ function Detalhe() {
         </span>
         <div className="min-w-0">
           <p className="flex flex-wrap gap-1.5 text-[11px] text-tinta-suave">
-            <span className="rounded-full border border-linha px-2.5 py-0.5">{d.clube_id ? "do clube" : ps.length > 1 ? "com amigas" : "pessoal"}</span>
+            <span className="rounded-full border border-linha px-2.5 py-0.5">{d.clube_id ? "do clube" : ps.length > 1 ? "com amigos" : "pessoal"}</span>
             <span className="rounded-full border border-linha px-2.5 py-0.5">
               {dataCurta(d.inicio)} a {dataCurta(d.fim)}
             </span>

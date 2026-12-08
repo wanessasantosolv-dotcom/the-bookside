@@ -5,7 +5,7 @@ export const baralho=[
  {tipo:"Escrita",texto:"O título do livro ganhou outro significado depois da leitura?"},
  {tipo:"Personagens",texto:"Que escolha de um personagem você faria de outro jeito?"},
  {tipo:"Temas",texto:"Qual tema do livro merece uma conversa mais longa?"},
- {tipo:"Escrita",texto:"O que a escrita da autora ou do autor fez você sentir?"},
+ {tipo:"Escrita",texto:"O que a escrita do autor fez você sentir?"},
  {tipo:"Conexões",texto:"Que outro livro você colocaria em diálogo com este?"},
  {tipo:"Personagens",texto:"Se você pudesse escrever uma carta para um personagem, o que diria?"},
  {tipo:"Escrita",texto:"Qual trecho você escolheria para apresentar a obra a alguém?"},

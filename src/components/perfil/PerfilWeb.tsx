@@ -239,7 +239,7 @@ export function PerfilWeb({
               ? arquetipo.nome.replace(/^a /, "")
               : outra
                 ? `✧ ${tema.nome}`
-                : "✧ descubra seu tipo de leitora →"}
+                : "✧ descubra seu tipo de leitor →"}
           </button>
         </div>
 

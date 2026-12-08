@@ -180,10 +180,10 @@ export function BibliotecaDoGato() {
    * Busca além do acervo. Cada livro entra na fileira assim que é confirmado.
    * Se nada for confirmado num pedido escrito, procura na internet sem pedir nada à pessoa.
    */
-  async function buscar(p: Pedido, ctrl: AbortController) {
+  async function buscar(p: Pedido, ctrl: AbortController, continuando = false, jaVieram = 0) {
     const excluir = [...(p.citados ?? []), ...[...mostrados.current].slice(-35), ...meus.slice(-40).map((l) => l.titulo)];
     let candidatos: number | null = null;
-    let entraram = 0;
+    let entraram = jaVieram;
     const receber = (linha: string) => {
       const d = JSON.parse(linha) as { fala?: string; candidatos?: number; livro?: LivroDescoberto & { pista?: string } };
       if (typeof d.candidatos === "number") {
@@ -218,8 +218,9 @@ export function BibliotecaDoGato() {
       }
     }
     if (entraram) naTela.current = true;
-    if (!entraram && p.escrito) {
-      if (candidatos === 0) {
+    if (!entraram && (p.escrito || continuando)) {
+      // em "ver mais", lista vazia quer dizer que as indicações acabaram, não que o pedido foge do assunto
+      if (candidatos === 0 && !continuando) {
         setFala("Isso eu não sei achar numa estante.");
         if (!naTela.current) setFase("pergunta");
       }
@@ -228,12 +229,12 @@ export function BibliotecaDoGato() {
         setFala("Comecei pelo que eu tinha à mão.");
       }
       else {
-        setFala("Esse é difícil. Vou procurar na internet; leva até um minuto.");
+        setFala(continuando ? "Acabou o que eu tinha aqui. Vou procurar na internet; leva até um minuto." : "Esse é difícil. Vou procurar na internet; leva até um minuto.");
         const r = await chamar({ modo: "fora", pedido: p.texto.slice(0, 200), excluir }, AbortSignal.any([ctrl.signal, AbortSignal.timeout(62000)])).catch(() => null);
         const d = (await r?.json().catch(() => null)) as { livros?: (LivroDescoberto & { pista?: string; fonte?: Achado["fonte"] })[] } | null;
         if (ctrl.signal.aborted) return;
         const n = acrescentar((d?.livros ?? []).map((l) => ({ ...l, cor: corDoLivro(l.id), pista: l.pista ?? "" })));
-        setFala(n ? "Achei. Com a fonte de quem recomendou." : "Não achei nada confirmado. Tente dizer de outro jeito.");
+        setFala(n ? "Achei. Com a fonte de quem recomendou." : continuando ? "Por agora é só isso. Peça de outro jeito que eu volto à estante." : "Não achei nada confirmado. Tente dizer de outro jeito.");
         if (n) naTela.current = true;
         else if (!naTela.current) setFase("pergunta");
       }
@@ -269,8 +270,7 @@ export function BibliotecaDoGato() {
     const ctrl = new AbortController();
     busca.current = ctrl;
     setChegando(true);
-    if (!pedido.escrito) doAcervo(pedido);
-    void buscar(pedido, ctrl);
+    void buscar(pedido, ctrl, true, pedido.escrito ? 0 : doAcervo(pedido));
   }
   function ajustar(a: (typeof AJUSTES)[number]) {
     if (!pedido) return;

@@ -913,7 +913,7 @@ function Conversa({
 
       {/* painel de contexto */}
       <aside className="hidden">
-        <h2 className="mb-3 font-mono text-[10px] tracking-[.16em] text-bordo uppercase">onde cada uma está</h2>
+        <h2 className="mb-3 font-mono text-[10px] tracking-[.16em] text-bordo uppercase">onde cada um está</h2>
         <ul className="space-y-3">
           {ordemDasLeitoras(naLeitura(l)).map((p) => (
             <li key={p.usuario_id} className="text-[12px]">

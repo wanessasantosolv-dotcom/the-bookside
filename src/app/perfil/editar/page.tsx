@@ -383,7 +383,7 @@ function MeuPerfil({
             maxLength={LIMITE_FRASE}
             rows={2}
             onChange={(e) => mudar({ frase: e.target.value })}
-            placeholder="uma frase que tem a sua cara de leitora"
+            placeholder="uma frase que tem a sua cara de leitor"
             className={`${caixa} !h-auto resize-none py-2.5 leading-[1.4]`}
           />
           <span className="mt-1 flex justify-between gap-3 text-[11px] text-cinza">

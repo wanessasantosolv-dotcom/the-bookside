@@ -583,7 +583,7 @@ function Mundo({
         <div aria-hidden className="mt-3 aspect-[790/460] animate-pulse rounded-[8px] bg-linha/50" />
       ) : !lista.length ? (
         <p className="py-6 text-center font-accent text-sm italic text-cinza">
-          ainda não achamos de onde são as autoras desses livros.
+          ainda não achamos de onde são os autores desses livros.
         </p>
       ) : (
         <div className="mt-2 grid items-center gap-4 sm:grid-cols-[1fr_auto]">
@@ -662,7 +662,7 @@ function Mundo({
       ) : null}
       {lista.length ? (
         <p className="mt-2 text-[10px] text-cinza">
-          {plural(lista.length, "país", "países")} · pela nacionalidade das autoras · fonte: Wikidata
+          {plural(lista.length, "país", "países")} · pela nacionalidade dos autores · fonte: Wikidata
         </p>
       ) : null}
     </div>
@@ -819,11 +819,11 @@ function Retrato({
 
   const titulo =
     nPaises !== null && nPaises >= 5
-      ? "Uma leitora de muitos mundos"
+      ? "Um leitor de muitos mundos"
       : principal && principal.parte >= 0.4
-        ? `Uma leitora de ${principal.nome}`
+        ? `Um leitor de ${principal.nome}`
         : lista.length >= 4
-          ? "Uma leitora de muitos gêneros"
+          ? "Um leitor de muitos gêneros"
           : `Seu ano em ${plural(n.total, "livro", "livros")}`;
   const partes = [
     nPaises ? `suas leituras atravessaram ${plural(nPaises, "país", "países")}` : null,
@@ -978,7 +978,7 @@ function NomesQueVoltam({
           <h4 className="font-display text-[18px] font-semibold text-ameixa lg:font-revista lg:text-[20px] lg:font-normal">
             nomes que voltam à sua estante
           </h4>
-          <p className="mt-0.5 text-[12px] text-cinza">autoras e autores que você mais leu neste ano.</p>
+          <p className="mt-0.5 text-[12px] text-cinza">autores que você mais leu neste ano.</p>
         </div>
         {filtros.length > 1 ? (
           <div role="radiogroup" aria-label="filtrar autoria" className="flex gap-1">
