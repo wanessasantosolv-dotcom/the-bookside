@@ -7,7 +7,9 @@ import { AvisoRemovido } from "@/components/AvisoRemovido";
 import { useHidratado } from "@/components/PerfilHidratacao";
 import { CapaDoLivro, ICONE_MAIS, Icone, MenuDeAcoes, PrateleiraMadeira, type AcaoDoMenu } from "@/components/estantes/Biblioteca";
 import { Janela } from "@/components/estantes/AcoesDoLivro";
+import { ExcluirEstante } from "@/components/estantes/ExcluirEstante";
 import { livrosDaEstante, todasAsEstantes, type EstanteInfo } from "@/lib/estantes";
+import { excluirLista } from "@/lib/listas";
 import { livrosDuplicados, unirFichas } from "@/lib/duplicatas-livros";
 import { usePerfil, type LivroSalvo } from "@/lib/perfil-store";
 
@@ -59,7 +61,7 @@ function BlocoDaEstante({ b, menu }: { b: Bloco; menu?: ReactNode }) {
   );
 }
 
-type Pendente = { tipo: "renomear" | "apagar"; id: string; nome: string };
+type Pendente = { tipo: "renomear" | "excluir"; id: string; nome: string };
 
 /** /estantes: primeiro escolher o que ver; cada estante abre em /estantes/[id] */
 export default function EstantesPage() {
@@ -135,7 +137,7 @@ export default function EstantesPage() {
                           estantesProprias: (proprias ?? []).map((p) => (p.id === b.id ? { ...p, publica: !p.publica } : p)),
                         }),
                     },
-                    { tipo: "botao" as const, nome: "apagar estante", perigo: true, onClick: () => setPendente({ tipo: "apagar", id: b.id, nome: b.nome }) },
+                    { tipo: "botao" as const, nome: "excluir estante", perigo: true, onClick: () => setPendente({ tipo: "excluir", id: b.id, nome: b.nome }) },
                   ]
                 : []),
             ];
@@ -146,16 +148,7 @@ export default function EstantesPage() {
     if (!pendente) return;
     if (pendente.tipo === "renomear" && texto.trim())
       atualizar({ estantesProprias: (proprias ?? []).map((p) => (p.id === pendente.id ? { ...p, nome: texto.trim() } : p)) });
-    if (pendente.tipo === "apagar")
-      // a estante some; os livros continuam na biblioteca
-      atualizar({
-        estantesProprias: (proprias ?? []).filter((p) => p.id !== pendente.id),
-        livros: livros.map((l) =>
-          l.estantes?.includes(pendente.id)
-            ? { ...l, estantes: l.estantes.filter((x) => x !== pendente.id), atualizadoEm: new Date().toISOString() }
-            : l,
-        ),
-      });
+    if (pendente.tipo === "excluir") excluirLista(pendente.id);
     setPendente(null);
   };
 
@@ -181,7 +174,7 @@ export default function EstantesPage() {
         </header>
 
         <RevisarDuplicatas livros={livros} />
-        {livros.length === 0 ? (
+        {livros.length === 0 && !proprias?.length ? (
           <div className="border-b border-linha py-14 text-center lg:border-fio">
             <h2 className="font-revista text-[28px] text-bordo italic">sua biblioteca ainda está em branco.</h2>
             <p className="mt-2 text-[14px] text-tinta-suave">adicione o primeiro livro que você está lendo ou quer ler.</p>
@@ -208,28 +201,26 @@ export default function EstantesPage() {
         )}
       </div>
 
-      {pendente ? (
-        <Janela titulo={pendente.tipo === "renomear" ? "renomear estante" : `apagar “${pendente.nome}”?`} onFechar={() => setPendente(null)}>
-          {pendente.tipo === "renomear" ? (
-            <input
-              autoFocus
-              value={texto}
-              onChange={(e) => setTexto(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") confirmar();
-              }}
-              aria-label="novo nome da estante"
-              className="h-11 w-full rounded-[8px] border border-linha bg-transparent px-3 text-[14px] focus:border-bordo focus:outline-none"
-            />
-          ) : (
-            <p className="text-[14px] text-tinta-suave">a estante some, mas os livros continuam na sua biblioteca.</p>
-          )}
+      {pendente?.tipo === "excluir" ? (
+        <ExcluirEstante nome={pendente.nome} livros={blocos.find((b) => b.id === pendente.id)?.livros ?? []} onFechar={() => setPendente(null)} onExcluir={confirmar} />
+      ) : pendente ? (
+        <Janela titulo="renomear estante" onFechar={() => setPendente(null)}>
+          <input
+            autoFocus
+            value={texto}
+            onChange={(e) => setTexto(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") confirmar();
+            }}
+            aria-label="novo nome da estante"
+            className="h-11 w-full rounded-[8px] border border-linha bg-transparent px-3 text-[14px] focus:border-bordo focus:outline-none"
+          />
           <div className="mt-5 flex justify-end gap-2">
             <button type="button" onClick={() => setPendente(null)} className="h-10 rounded-full px-4 text-[13px] font-semibold text-cinza hover:text-ameixa">
               cancelar
             </button>
-            <button type="button" autoFocus={pendente.tipo !== "renomear"} onClick={confirmar} className="h-10 rounded-full bg-bordo px-5 text-[13px] font-semibold text-creme">
-              {pendente.tipo === "renomear" ? "salvar" : "apagar"}
+            <button type="button" onClick={confirmar} className="h-10 rounded-full bg-bordo px-5 text-[13px] font-semibold text-creme">
+              salvar
             </button>
           </div>
         </Janela>

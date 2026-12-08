@@ -2,7 +2,7 @@
 
 import { Voltar } from "@/components/Voltar";
 import Link from "next/link";
-import { notFound, useParams } from "next/navigation";
+import { notFound, useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
   FilaDaPrateleira,
@@ -10,10 +10,12 @@ import {
   MODOS_ESTANTE,
   useFaceSalva,
   ListaDeLivros,
+  MenuDeAcoes,
   useVistaSalva,
 } from "@/components/estantes/Biblioteca";
 import { useAcoesDoLivro } from "@/components/estantes/AcoesDoLivro";
 import { AlternarFace, BarraCompacta } from "@/components/estantes/BarraCompacta";
+import { ExcluirEstante } from "@/components/estantes/ExcluirEstante";
 import { PilhaDeCapas } from "@/components/estantes/Vitrine";
 import { BotaoFiltros, PainelFiltros } from "@/components/estantes/PainelFiltros";
 import { AppShell } from "@/components/AppShell";
@@ -26,6 +28,7 @@ import {
   todasAsEstantes,
   type EstanteInfo,
 } from "@/lib/estantes";
+import { excluirLista } from "@/lib/listas";
 import { usePerfil, type LivroSalvo } from "@/lib/perfil-store";
 
 /** "todos", um ano ("2025"), "sem-data", "4mais" ou "amei" */
@@ -54,7 +57,10 @@ function usePorAndar(face: "capas" | "lombadas") {
 
 export default function EstanteAbertaPage() {
   const { id } = useParams<{ id: string }>();
+  const router = useRouter();
   const hidratado = useHidratado();
+  /** "feito": a estante já foi excluída e a tela está voltando para o índice */
+  const [excluir, setExcluir] = useState<"nao" | "confirmar" | "feito">("nao");
   const livros = usePerfil((s) => s.livros);
   const proprias = usePerfil((s) => s.estantesProprias);
   const idsFavoritos = usePerfil((s) => s.favoritos);
@@ -75,7 +81,7 @@ export default function EstanteAbertaPage() {
     }
   }, []);
 
-  if (!hidratado) return <AppShell aba="estantes">{null}</AppShell>;
+  if (!hidratado || excluir === "feito") return <AppShell aba="estantes">{null}</AppShell>;
   // além das estantes, "todos os livros" e "meus favoritos" também abrem aqui
   const etiqueta = { fundo: "#692536", texto: "#F6F0E5" };
   const estante: EstanteInfo | undefined =
@@ -199,6 +205,11 @@ export default function EstanteAbertaPage() {
             <span className="sm:hidden">{estante.id === "favoritos" ? "escolher" : "livro"}</span>
             <span className="hidden sm:inline">{estante.id === "favoritos" ? "escolher favoritos" : "adicionar livro"}</span>
           </Link>
+          {estante.propria ? (
+            <div className="relative z-40 -mr-2 flex-none">
+              <MenuDeAcoes semTexto rotulo={`gerenciar ${estante.nome}`} acoes={[{ tipo: "botao", nome: "excluir estante", perigo: true, onClick: () => setExcluir("confirmar") }]} />
+            </div>
+          ) : null}
         </header>
         <p className="mt-1 px-4 text-[12px] text-cinza lg:px-0">{subtitulo}</p>
 
@@ -274,6 +285,18 @@ export default function EstanteAbertaPage() {
         </div>
       </div>
       {janela}
+      {excluir === "confirmar" ? (
+        <ExcluirEstante
+          nome={estante.nome}
+          livros={todos}
+          onFechar={() => setExcluir("nao")}
+          onExcluir={() => {
+            setExcluir("feito");
+            excluirLista(estante.id);
+            router.replace("/estantes");
+          }}
+        />
+      ) : null}
       {filtrosAbertos ? (
         <PainelFiltros
           ativos={extrasAtivos}

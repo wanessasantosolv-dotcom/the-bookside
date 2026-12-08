@@ -104,7 +104,6 @@ const ICONES = {
   lista: "M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01",
   busca: "M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4",
   mais: "M12 5v14M5 12h14",
-  pontos: "M5 12h.01M12 12h.01M19 12h.01",
   esq: "M15 18l-6-6 6-6",
   dir: "M9 18l6-6-6-6",
 };
@@ -476,7 +475,11 @@ export function MenuDeAcoes({
         onClick={() => setAberto((v) => !v)}
         className="flex h-9 items-center gap-1.5 rounded-full px-2.5 text-[12px] font-semibold text-cinza hover:bg-bordo/5 hover:text-bordo"
       >
-        <Icone d={ICONES.pontos} />
+        <svg aria-hidden viewBox="0 0 24 24" width="20" height="20" fill="currentColor" className="flex-none">
+          <circle cx="5" cy="12" r="1.9" />
+          <circle cx="12" cy="12" r="1.9" />
+          <circle cx="19" cy="12" r="1.9" />
+        </svg>
         {semTexto ? null : <span className="hidden lg:inline">gerenciar</span>}
       </button>
       {aberto ? (
