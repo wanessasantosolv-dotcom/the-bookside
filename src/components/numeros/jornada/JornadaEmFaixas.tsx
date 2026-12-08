@@ -23,13 +23,13 @@ import css from "./Jornada.module.css";
  */
 
 type Id = "ano" | "meses" | "generos" | "marcantes" | "paises" | "formatos";
-type Faixa = { id: Id; titulo: string; sub: string; tela: string; peso: string; visual?: ReactNode; detalhe: ReactNode };
+type Faixa = { id: Id; categoria: string; titulo: string; sub: string; tela: string; peso: string; visual?: ReactNode; detalhe: ReactNode };
 type Aberta = { id: Id; recorte: string; fechando?: boolean };
 
 /** o maior corpo em que o título cabe numa linha num celular estreito; abaixo disso, duas linhas */
 const corpoDoTitulo = (f: Faixa) => {
   const cabe = Math.floor((f.visual ? 218 : 320) / (f.titulo.length * 0.56));
-  return cabe >= 23 ? Math.min(32, cabe) : 22;
+  return cabe >= 23 ? Math.min(30, cabe) : 22;
 };
 
 const ATALHOS = [
@@ -113,7 +113,7 @@ export function JornadaEmFaixas() {
     const estrelas = n.meta ? Math.min(30, n.meta) : 0;
     const cheias = n.meta ? Math.min(estrelas, Math.floor((n.total / n.meta) * estrelas)) : 0;
     lista.push({
-      id: "ano", tela: "o seu ano", titulo: contar(n.total), peso: "min-h-[137px] grow-[15]",
+      id: "ano", tela: "o seu ano", categoria: "seu ano", titulo: contar(n.total), peso: "min-h-[137px] grow-[15]",
       sub: !n.meta ? `em ${visivel}` : n.faltam ? `${n.faltam === 1 ? "falta 1" : `faltam ${numero(n.faltam)}`} para a meta de ${numero(n.meta)}` : `meta de ${numero(n.meta)} alcançada`,
       visual: estrelas ? (
         <span aria-hidden className="mt-auto grid flex-none grid-cols-[repeat(15,minmax(0,22px))] gap-x-[5px] gap-y-1.5 text-[var(--acento)]">
@@ -129,8 +129,9 @@ export function JornadaEmFaixas() {
       const cheios = porMes.flatMap((q, m) => (q === max ? [m] : []));
       const altura = Math.min(13, 58 / max - 2);
       lista.push({
-        id: "meses", tela: "mês a mês", titulo: MESES[cheios[0]].toLowerCase(), peso: "min-h-[90px] grow-[10]",
-        sub: cheios.length === 1 ? `seu mês mais cheio, ${contar(max)}` : `${contar(max)}, como em ${cheios.length === 2 ? MESES[cheios[1]].toLowerCase() : `outros ${cheios.length - 1} meses`}`,
+        id: "meses", tela: "mês a mês", categoria: cheios.length === 1 ? "mês mais cheio" : "meses mais cheios",
+        titulo: cheios.length > 2 ? `${MESES[cheios[0]].toLowerCase()} e mais ${cheios.length - 1}` : cheios.map((m) => MESES[m].toLowerCase()).join(" e "), peso: "min-h-[90px] grow-[10]",
+        sub: contar(max),
         visual: (
           <span aria-hidden className="absolute right-5 bottom-4 grid h-[62px] w-[108px] grid-cols-12 items-end gap-[3px] lg:h-[62px] lg:w-[150px]">
             {porMes.map((q, m) => (
@@ -147,24 +148,24 @@ export function JornadaEmFaixas() {
     const genero = generos[0];
     if (n.total)
       lista.push({
-        id: "generos", tela: "gêneros e autoria", titulo: genero ? genero.nome : "quem você leu", peso: "min-h-[80px] grow-[9]",
-        sub: genero ? `o gênero que mais apareceu, ${contar(genero.livros.length)}` : "autoria dos livros do ano",
+        id: "generos", tela: "gêneros e autoria", categoria: genero ? "gênero mais lido" : "autoria", titulo: genero ? genero.nome : "quem você leu", peso: "min-h-[80px] grow-[9]",
+        sub: genero ? contar(genero.livros.length) : "",
         detalhe: <DetalheGeneros key={visivel} n={n} generos={generos} />,
       });
 
     const marcante = marcantesDoAno(n)[0];
     if (marcante)
       lista.push({
-        id: "marcantes", tela: "os que marcaram", titulo: tituloLimpo(marcante.livro.titulo), peso: "min-h-[96px] grow-[11]",
-        sub: marcante.rotulo === "maior nota" ? `a maior nota do ano, ${marcante.valor}` : `${marcante.rotulo}, ${marcante.valor}`,
+        id: "marcantes", tela: "os que marcaram", categoria: marcante.rotulo, titulo: tituloLimpo(marcante.livro.titulo), peso: "min-h-[96px] grow-[11]",
+        sub: marcante.valor,
         visual: <span aria-hidden className="absolute top-3.5 right-7"><CapaLivro titulo={marcante.livro.titulo} capa={marcante.livro.capa} cor={corDoLivro(marcante.livro.id)} className="w-[74px] rotate-[7deg] lg:w-[96px]" /></span>,
         detalhe: <DetalheMarcantes key={visivel} n={n} />,
       });
 
     if (paises?.length)
       lista.push({
-        id: "paises", tela: "por onde você leu", titulo: paises.length === 1 ? paises[0].pais.nome : `${paises.length} países`, peso: "min-h-[80px] grow-[9]",
-        sub: paises.length === 1 ? contar(paises[0].qtd) : paises[0].qtd > 1 ? `${paises[0].pais.nome} apareceu ${paises[0].qtd} vezes` : "um livro de cada lugar",
+        id: "paises", tela: "por onde você leu", categoria: "nacionalidades", titulo: paises.length === 1 ? paises[0].pais.nome : `${paises.length} países`, peso: "min-h-[80px] grow-[9]",
+        sub: "",
         visual: (
           <span aria-hidden className="pointer-events-none absolute top-1/2 right-4 w-[112px] -translate-y-1/2 [--color-bege:var(--texto)] [--color-papel:var(--faixa)] lg:top-auto lg:bottom-3 lg:w-[170px] lg:translate-y-0">
             <MapaPaises lista={paises} semMoldura corDoPais={() => "var(--acento)"} />
@@ -176,8 +177,8 @@ export function JornadaEmFaixas() {
     const formato = n.porFormato.filter((f) => f.qtd).sort((a, b) => b.qtd - a.qtd)[0];
     if (formato)
       lista.push({
-        id: "formatos", tela: "seu jeito de ler", titulo: formato.onde, peso: "min-h-[79px] grow-[9]",
-        sub: `${formato.qtd} de ${contar(n.total)}`,
+        id: "formatos", tela: "seu jeito de ler", categoria: "formato mais lido", titulo: formato.onde, peso: "min-h-[80px] grow-[9]",
+        sub: contar(formato.qtd),
         detalhe: <DetalheFormatos key={visivel} n={n} />,
       });
     return lista;
@@ -311,9 +312,12 @@ export function JornadaEmFaixas() {
               onClick={() => abrir(f.id)}
               className={`relative flex w-full basis-auto flex-col overflow-hidden px-5 py-2.5 text-left -outline-offset-4 lg:min-h-[240px] lg:justify-start lg:p-8 ${i ? "justify-center" : ""} ${n.total ? f.peso : "min-h-[148px]"} ${css.cor} ${css[f.id]}`}
             >
-              {/* o título ocupa a largura que tem; quando não cabe numa linha, fica menor e usa duas */}
-              <span style={{ "--t": `${i ? corpoDoTitulo(f) : 46}px`, width: i && f.visual ? "calc(100% - 122px)" : undefined } as CSSProperties} className={`max-w-full flex-none text-[length:var(--t)] leading-[1.2] font-bold tracking-[-.03em] text-[var(--acento)] lg:text-[length:calc(var(--t)*1.25)] ${i ? "line-clamp-2 break-words lg:line-clamp-4" : ""}`}>{f.titulo}</span>
-              <span className={`block flex-none text-[14px] leading-snug font-medium lg:text-[16px] ${i && f.visual ? `pr-[122px] ${f.id === "marcantes" ? "" : "lg:pr-0"}` : ""}`}>{f.sub}</span>
+              {/* o nome da categoria em destaque, com o detalhe ao lado; embaixo, o resultado */}
+              <span className={`block flex-none text-[14px] leading-[22px] font-medium lg:text-[16px] lg:leading-7 ${i && f.visual ? `pr-[122px] ${f.id === "marcantes" ? "" : "lg:pr-0"}` : ""}`}>
+                <strong className="text-[17px] font-bold lg:text-[21px]">{f.categoria}</strong>{f.sub ? <span className="whitespace-nowrap">{" "}· {f.sub}</span> : null}
+              </span>
+              {/* o resultado ocupa a largura que tem; quando não cabe numa linha, fica menor e usa duas */}
+              <span style={{ "--t": `${i ? corpoDoTitulo(f) : 42}px`, width: i && f.visual ? "calc(100% - 122px)" : undefined } as CSSProperties} className={`max-w-full flex-none text-[length:var(--t)] leading-[1.2] font-medium tracking-[-.025em] text-[var(--acento)] lg:text-[length:calc(var(--t)*1.25)] ${i ? "line-clamp-2 break-words lg:line-clamp-4" : ""}`}>{f.titulo}</span>
               {f.visual}
             </button>
           ))}
@@ -367,7 +371,7 @@ export function JornadaEmFaixas() {
             </div>
             {proxima ? (
               <button type="button" onClick={() => seguir(proxima.id)} className={`flex h-[52px] flex-none items-center justify-between gap-3 lg:justify-start border-t border-black/15 px-5 text-[16px] font-semibold -outline-offset-4 lg:px-10 ${css.cor} ${css[proxima.id]}`}>
-                <span className="truncate">{proxima.titulo}</span>
+                <span className="truncate"><strong className="font-bold">{proxima.categoria}</strong><span className="font-medium"> · {proxima.titulo}</span></span>
                 <svg aria-hidden viewBox="0 0 24 24" className="size-5 flex-none" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m6 15 6-6 6 6" /></svg>
               </button>
             ) : null}
