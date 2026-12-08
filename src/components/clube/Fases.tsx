@@ -252,7 +252,7 @@ export function FaseEscolher() {
 // ───────── progresso (lendo e encontro) ─────────
 
 function MeuProgresso({ l }: { l: LivroDoClube }) {
-  const { progresso, eu, recarregar } = useClube();
+  const { clube, progresso, fichasDaVez, eu, recarregar } = useClube();
   const livros = usePerfil((s) => s.livros);
   const editarLivro = usePerfil((s) => s.editarLivro);
   const meu = progresso.find((p) => p.usuario_id === eu);
@@ -291,12 +291,15 @@ function MeuProgresso({ l }: { l: LivroDoClube }) {
     }
   }
 
+  // a ficha pode estar no clube, só na estante, ou ainda não existir
+  const noClube = fichasDaVez.some((f) => f.autor === eu);
+  const naEstante = !!(pessoal?.nota || pessoal?.resenha?.trim());
   if (terminei)
     return (
       <div className="rounded-xl bg-creme px-4 py-3 text-[14px] text-tinta">
         <b className="font-semibold">Você terminou.</b> <span className="text-cinza">Agora é esperar a conversa.</span>
         <Link href={`/clubes/${l.clube_id}/livro/${l.id}`} className="mt-1 block text-[13px] font-semibold text-bordo">
-          Preencher minha ficha
+          {noClube ? "Ver minha ficha" : naEstante ? `Levar minha ${clube.ficha === "completa" ? "ficha" : "nota"} para o clube` : "Preencher minha ficha"}
         </Link>
       </div>
     );

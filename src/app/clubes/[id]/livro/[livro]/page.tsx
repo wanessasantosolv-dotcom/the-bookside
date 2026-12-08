@@ -114,7 +114,7 @@ function TirarDoClube({ id, titulo }: { id: string; titulo: string }) {
 
 export default function LivroDoClubePage() {
   const { livro: id } = useParams<{ livro: string }>();
-  const { clube, livros, membros, eu, souMembro, organizo } = useClube();
+  const { clube, livros, membros, eu, souMembro, organizo, recarregar } = useClube();
   const [editando, setEditando] = useState(false);
   const l = livros.find((x) => x.id === id);
   const fichas = useConsulta(() => (l ? fichasDe(l.id) : Promise.resolve([] as Ficha[])), [l?.id]);
@@ -164,6 +164,7 @@ export default function LivroDoClubePage() {
             aoSalvar={() => {
               setEditando(false);
               fichas.recarregar();
+              recarregar(); // a tela do clube também precisa saber que a ficha existe
             }}
           />
         </div>
