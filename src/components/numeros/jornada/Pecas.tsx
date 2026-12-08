@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { CapaLivro } from "@/components/CapaLivro";
 import { corDoLivro } from "@/lib/cores";
 import type { LivroSalvo } from "@/lib/perfil-store";
+import css from "./Jornada.module.css";
 
 export const contar = (n: number) => `${n.toLocaleString("pt-BR")} ${n === 1 ? "livro" : "livros"}`;
 export const nota = (n: number) => n.toLocaleString("pt-BR", { maximumFractionDigits: 1 });
@@ -37,9 +38,28 @@ export function Capas({ livros, largura = "w-20" }: { livros: LivroSalvo[]; larg
   );
 }
 
-/** a parte clara das telas de detalhe: sobe como uma folha; no computador, fica ao lado */
-export function Folha({ children }: { children: ReactNode }) {
+/** nomes guardados todos em minúsculas ganham as maiúsculas só na hora de mostrar */
+export const nomeDePessoa = (n: string) =>
+  n !== n.toLowerCase() ? n : n.replace(/(^|[\s.'’-])(?!(?:de|da|do|das|dos|e)\s)(\p{L})/gu, (_, a: string, b: string) => a + b.toUpperCase());
+
+/** capas sobrepostas, como um leque fechado; `passo` é quanto de cada uma aparece */
+export function Leque({ livros, largura, passo, links = true }: { livros: LivroSalvo[]; largura: number; passo: number; links?: boolean }) {
   return (
-    <div className="flex-1 rounded-t-3xl bg-creme px-5 py-6 text-ameixa lg:rounded-none lg:px-10 lg:py-10">{children}</div>
+    <span className="flex max-w-full">
+      {livros.map((l, i) => {
+        const capa = <CapaLivro titulo={l.titulo} capa={l.capa} cor={corDoLivro(l.id)} className="w-full" />;
+        const estilo = { width: largura, marginLeft: i ? passo - largura : 0 };
+        return links ? (
+          <Link key={`${l.id}-${i}`} href={`/livro/${l.id}`} title={l.titulo} aria-label={l.titulo} style={estilo} className="relative block flex-none transition-transform hover:z-10 hover:-translate-y-2 focus-visible:z-10">{capa}</Link>
+        ) : <span key={`${l.id}-${i}`} style={estilo} className="relative block flex-none">{capa}</span>;
+      })}
+    </span>
+  );
+}
+
+/** a segunda parte das telas de detalhe: no celular sobe como uma folha clara; no computador segue na cor */
+export function Folha({ children, className = "" }: { children: ReactNode; className?: string }) {
+  return (
+    <div className={`flex-1 rounded-t-3xl px-5 py-6 lg:rounded-none lg:px-10 lg:pt-0 lg:pb-10 ${css.folha} ${className}`}>{children}</div>
   );
 }

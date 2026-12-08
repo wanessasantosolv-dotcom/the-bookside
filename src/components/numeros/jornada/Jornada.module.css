@@ -30,3 +30,19 @@
 .vapor { animation: vapor 3.6s ease-in-out infinite; }
 .vapor + .vapor { animation-delay: -1.8s; }
 @keyframes vapor { 0%, 100% { opacity: 0.35; transform: translateY(6px); } 50% { opacity: 1; transform: translateY(-4px); } }
+
+/* a folha clara é só do celular: no computador a cor da faixa ocupa a tela toda */
+.folha { background: var(--color-creme); color: var(--color-ameixa); }
+.bloco { background: var(--color-creme-quente); }
+@media (min-width: 64rem) {
+  .folha {
+    background: transparent;
+    color: var(--texto);
+    --color-bordo: var(--acento);
+    --color-cinza: var(--texto);
+    --color-bege: color-mix(in srgb, var(--texto) 40%, var(--faixa));
+    --color-grafico-1: var(--acento);
+    --color-grafico-2: var(--apoio);
+  }
+  .bloco { background: color-mix(in srgb, var(--texto) 8%, transparent); }
+}

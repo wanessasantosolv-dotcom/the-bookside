@@ -9,9 +9,10 @@ import { corDoLivro } from "@/lib/cores";
 import { diasDeLeituraNoAno, MESES } from "@/lib/jornada";
 import { leiturasConcluidas } from "@/lib/leituras";
 import { paisesDasAutoras, type Pais } from "@/lib/nacionalidade";
-import { anoDaRetrospectiva, calcularNumeros, mesDoReview, numero } from "@/lib/numeros";
+import { useClassificacoes } from "@/lib/generos";
+import { anoDaRetrospectiva, calcularNumeros, generoDoLivro, mesDoReview, numero } from "@/lib/numeros";
 import { usePerfil, type LivroSalvo } from "@/lib/perfil-store";
-import { DetalheAno, DetalheFormatos, DetalheGeneros, DetalheMarcantes, DetalheMeses, DetalhePaises, marcantesDoAno, type PaisLido } from "./Detalhes";
+import { DetalheAno, DetalheFormatos, DetalheGeneros, DetalheMarcantes, DetalheMeses, DetalhePaises, marcantesDoAno, type GeneroLido, type PaisLido } from "./Detalhes";
 import { contar, Estrela, mesDe } from "./Pecas";
 import css from "./Jornada.module.css";
 
@@ -49,8 +50,9 @@ function usePaises(lidos: LivroSalvo[]): PaisLido[] | null {
     if (r?.chave !== chave) return null;
     const por = new Map<string, PaisLido>();
     for (const l of lidos) {
-      const pais = r.dados[l.autor?.toLowerCase()];
-      if (!pais) continue;
+      const achado = r.dados[l.autor?.toLowerCase()];
+      if (!achado) continue;
+      const pais = paisDeHoje(achado);
       const x = por.get(pais.nome) ?? { pais, qtd: 0, livros: [] };
       x.qtd++;
       x.livros.push(l);
@@ -59,6 +61,30 @@ function usePaises(lidos: LivroSalvo[]): PaisLido[] | null {
     return [...por.values()].sort((a, b) => b.qtd - a.qtd);
   }, [chave, r, lidos]);
 }
+
+/** o gênero principal de cada livro (o mesmo da página do livro); "ficção geral" diz pouco e fica por último */
+function useGeneros(lidos: LivroSalvo[]): GeneroLido[] {
+  const classificar = useClassificacoes(lidos, generoDoLivro);
+  const chave = JSON.stringify(lidos.map((l) => classificar(l).genero?.toLowerCase() ?? ""));
+  return useMemo(() => {
+    const por = new Map<string, LivroSalvo[]>();
+    (JSON.parse(chave) as string[]).forEach((g, i) => {
+      if (g && lidos[i]) por.set(g, [...(por.get(g) ?? []), lidos[i]]);
+    });
+    const geral = (g: GeneroLido) => Number(g.nome === "ficção geral");
+    return [...por].map(([nome, livros]) => ({ nome, livros })).sort((a, b) => geral(a) - geral(b) || b.livros.length - a.livros.length || a.nome.localeCompare(b.nome));
+  }, [chave, lidos]);
+}
+
+/** países que mudaram de nome, ou que o Wikidata separa, contam como o de hoje */
+const PAIS_DE_HOJE: [RegExp, Pais][] = [
+  [/Grã-Bretanha|^(Inglaterra|Escócia|País de Gales)$/i, { nome: "Reino Unido", codigo: "GB" }],
+  [/^(Império Alemão|República de Weimar|Alemanha (Nazista|Ocidental|Oriental))$/i, { nome: "Alemanha", codigo: "DE" }],
+  [/^Império do Japão$/i, { nome: "Japão", codigo: "JP" }],
+  [/^Império do Brasil$/i, { nome: "Brasil", codigo: "BR" }],
+  [/^República Popular da China$/i, { nome: "China", codigo: "CN" }],
+];
+const paisDeHoje = (p: Pais) => PAIS_DE_HOJE.find(([r]) => r.test(p.nome))?.[1] ?? p;
 
 export function JornadaEmFaixas() {
   const hidratado = useHidratado();
@@ -74,6 +100,7 @@ export function JornadaEmFaixas() {
   const visivel = anos.includes(ano) ? ano : atual;
   const n = useMemo(() => calcularNumeros(livros, visivel === atual ? meta : null, visivel), [livros, meta, visivel, atual]);
   const paises = usePaises(n.lidos);
+  const generos = useGeneros(n.lidos);
 
   const faixas = useMemo(() => {
     const lista: Faixa[] = [];
@@ -111,12 +138,12 @@ export function JornadaEmFaixas() {
       });
     }
 
-    const genero = n.generos.find((g) => g.nome !== "sem gênero");
+    const genero = generos[0];
     if (n.total)
       lista.push({
-        id: "generos", tela: "gêneros e autoria", titulo: genero ? genero.nome.toLowerCase() : "quem você leu", peso: "min-h-[78px] grow-[9]",
-        sub: genero ? `o gênero que mais apareceu, ${contar(genero.qtd)}` : "autoria dos livros do ano",
-        detalhe: <DetalheGeneros key={visivel} n={n} />,
+        id: "generos", tela: "gêneros e autoria", titulo: genero ? genero.nome : "quem você leu", peso: "min-h-[78px] grow-[9]",
+        sub: genero ? `o gênero que mais apareceu, ${contar(genero.livros.length)}` : "autoria dos livros do ano",
+        detalhe: <DetalheGeneros key={visivel} n={n} generos={generos} />,
       });
 
     const marcante = marcantesDoAno(n)[0];
@@ -148,7 +175,7 @@ export function JornadaEmFaixas() {
         detalhe: <DetalheFormatos key={visivel} n={n} />,
       });
     return lista;
-  }, [n, paises, livros, concluidas, visivel, atual]);
+  }, [n, paises, generos, livros, concluidas, visivel, atual]);
 
   // ── abrir, seguir para a próxima e fechar ──
   const [aberta, setAberta] = useState<Aberta | null>(null);
@@ -314,7 +341,7 @@ export function JornadaEmFaixas() {
 
       {faixaAberta && aberta ? (
         // data-rodape-acao: o + sai de cima da próxima faixa no celular
-        <div data-rodape-acao className="fixed inset-x-0 top-0 bottom-[var(--altura-menu)] z-20 mx-auto w-full max-w-[720px] font-sans lg:left-[194px] lg:mx-0 lg:w-auto lg:max-w-none">
+        <div data-rodape-acao data-jornada-aberta className="fixed inset-x-0 top-0 bottom-[var(--altura-menu)] z-20 mx-auto w-full max-w-[720px] font-sans lg:left-[194px] lg:mx-0 lg:w-auto lg:max-w-none">
           {faixaAnterior ? <div aria-hidden className={`absolute inset-0 ${css.cor} ${css[faixaAnterior.id]}`} /> : null}
           <section
             key={`${aberta.id}-${fechando}`}
@@ -325,11 +352,11 @@ export function JornadaEmFaixas() {
             <div className={`flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain ${fechando ? "" : css.surge}`}>
               <header className="flex h-16 flex-none items-center justify-between pr-3 pl-5 lg:h-20 lg:px-10">
                 <h2 className="text-[22px] leading-tight font-medium">{faixaAberta.tela}</h2>
-                <button ref={botaoFechar} type="button" onClick={fechar} aria-label="Voltar para a jornada" className="grid size-11 place-items-center">
+                <button ref={botaoFechar} type="button" onClick={fechar} aria-label="Voltar para a jornada" className="grid size-11 rounded-full place-items-center">
                   <svg aria-hidden viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg>
                 </button>
               </header>
-              <div className="flex flex-1 flex-col lg:grid lg:grid-cols-2 [&>*]:min-w-0">{faixaAberta.detalhe}</div>
+              <div className="flex flex-1 flex-col lg:grid lg:grid-cols-2 lg:content-start [&>*]:min-w-0">{faixaAberta.detalhe}</div>
             </div>
             {proxima ? (
               <button type="button" onClick={() => seguir(proxima.id)} className={`flex h-[52px] flex-none items-center justify-between gap-3 lg:justify-start border-t border-black/15 px-5 text-[16px] font-semibold -outline-offset-4 lg:px-10 ${css.cor} ${css[proxima.id]}`}>

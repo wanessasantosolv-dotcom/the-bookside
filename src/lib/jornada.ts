@@ -331,13 +331,19 @@ export type AutorDoAno = {
   livros: LivroSalvo[];
 };
 
+/** quanto a grafia de um nome está completa: acentos valem mais, depois as maiúsculas */
+const capricho = (nome: string) =>
+  (nome.normalize("NFD").match(/\p{M}/gu)?.length ?? 0) * 2 + (nome === nome.toLowerCase() ? 0 : 1);
+
 /** o ranking de quem mais apareceu no ano (coautoria conta para cada pessoa) */
 export function rankingDeAutores(lidos: LivroSalvo[]): AutorDoAno[] {
   const por = new Map<string, { nome: string; livros: LivroSalvo[] }>();
   for (const l of lidos)
     for (const nome of autoresDoLivro(l.autor)) {
-      const k = nome.toLowerCase();
+      // "Valérie Perrin" e "valerie perrin" são a mesma pessoa; fica a grafia mais completa
+      const k = nome.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
       const x = por.get(k) ?? { nome, livros: [] };
+      if (capricho(nome) > capricho(x.nome)) x.nome = nome;
       x.livros.push(l);
       por.set(k, x);
     }
