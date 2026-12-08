@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { CapaDoClube } from "@/components/clube/CapaDoClube";
+import { CaraDoClube } from "@/components/clube/CaraDoClube";
 import { escolhaDoJeito, modoEncontroDe, useClube, type Jeito, type ModoEncontro } from "@/components/clube/Contexto";
 import { EscolherFoto } from "@/components/clube/EscolherFoto";
 import { EscolherJeito } from "@/components/clube/EscolherJeito";
@@ -197,7 +198,12 @@ export default function AjustesPage() {
         ← {clube.nome}
       </Link>
       <h1 className="mt-1 mb-6 font-revista text-[30px] text-ameixa">Ajustes do clube</h1>
-      {organizo ? <Editar /> : <p className="text-[14px] text-cinza">Quem organiza o clube cuida do nome, da capa e de como escolhem os livros.</p>}
+      {organizo ? (
+        <>
+          <Editar />
+          <CaraDoClube />
+        </>
+      ) : <p className="text-[14px] text-cinza">Quem organiza o clube cuida do nome, da capa e de como escolhem os livros.</p>}
       <Sair />
     </div>
   );

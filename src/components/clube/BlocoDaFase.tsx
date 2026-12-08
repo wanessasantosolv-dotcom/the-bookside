@@ -23,7 +23,7 @@ const MANTEIGA = "#f1dfa0";
 export const VISUAL: Record<Fase, { nome: string; cor: string; espiar: string; icone: string; arte: ReactNode }> = {
   escolher: {
     nome: "escolhendo",
-    cor: "bg-manteiga text-ameixa",
+    cor: "bg-[#f1dfa0] text-[#272725]",
     espiar: "O clube sugere livros e define a próxima leitura",
     icone: "M5 4h4v16H5zM9 4h4v16H9zM14 5l3.8-1 3.2 15-3.8 1z",
     arte: (
@@ -54,7 +54,7 @@ export const VISUAL: Record<Fase, { nome: string; cor: string; espiar: string; i
   },
   encontro: {
     nome: "encontro",
-    cor: "bg-rosa-claro text-ameixa",
+    cor: "bg-[#ecaabb] text-[#272725]",
     espiar: "Dia, hora e lugar para conversar sobre o livro",
     icone: "M4 6h16v14H4zM4 10.5h16M8 3.5V8M16 3.5V8",
     arte: (
@@ -70,7 +70,7 @@ export const VISUAL: Record<Fase, { nome: string; cor: string; espiar: string; i
   },
   fechar: {
     nome: "fechando",
-    cor: "bg-citrico text-ameixa",
+    cor: "bg-[#d5dd76] text-[#272725]",
     espiar: "Cada pessoa dá uma nota e conta o que achou",
     icone: "M6 21V4M6 5c4-2.5 8 2.5 12 0v9c-4 2.5-8-2.5-12 0",
     arte: (
