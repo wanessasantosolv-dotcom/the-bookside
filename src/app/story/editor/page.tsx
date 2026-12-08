@@ -1,5 +1,6 @@
 "use client";
 
+import { progressoParaCompartilhar } from "@/lib/progresso-modelo";
 import { fotografarPng } from "@/lib/fotografar";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
@@ -173,7 +174,8 @@ function Conteudo() {
   const temNota = tipo === "terminei" && !!livro?.nota;
   const temCitacao = !!livro?.citacao?.trim();
   const temResenha = !!livro?.resenha?.trim();
-  const temProgresso = tipo === "lendo" && !!livro?.paginas && livro?.paginaAtual !== undefined;
+  const pctLendo = tipo === "lendo" && livro ? progressoParaCompartilhar(livro).pct : undefined;
+  const temProgresso = pctLendo !== undefined;
 
   const frase = propria.trim() || chamada || CHAMADAS[tipo][0];
   const conteudo: Conteudo = {
@@ -197,7 +199,7 @@ function Conteudo() {
     nota: temNota && on("nota") ? livro!.nota : undefined,
     dados: comValor.filter((d) => on(d.id) && (tipo === "mes" || completo)).map((d) => ({ rotulo: d.rotulo, valor: d.valor! })),
     trecho: completo && tipo === "terminei" && temResenha && on("resenha") ? { tipo: "resenha", texto: livro!.resenha!.trim().slice(0, 260) } : completo && temCitacao && on("citacao") ? { tipo: "citação", texto: livro!.citacao!.trim().slice(0, 180) } : completo && temResenha && on("resenha") ? { tipo: "resenha", texto: livro!.resenha!.trim().slice(0, 160) } : undefined,
-    progresso: temProgresso && on("progresso") ? Math.min(100, Math.round((livro!.paginaAtual! / livro!.paginas!) * 100)) : undefined,
+    progresso: temProgresso && on("progresso") ? pctLendo : undefined,
     leitor: on("leitor") && usuario ? usuario : undefined,
   };
 

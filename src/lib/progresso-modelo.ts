@@ -27,3 +27,14 @@ export function lerTempo(texto:string):number|null {
   return n<=99999?n:null;
 }
 export function tempoCurto(n:number){return `${Math.floor(inteiro(n)/60)}h${String(inteiro(n)%60).padStart(2,"0")}`}
+
+/** o andamento para as artes de compartilhar, em qualquer formato; sem a duração total, vai só o tempo ouvido */
+export function progressoParaCompartilhar(l:LivroSalvo):{pct?:number;texto?:string}{
+  // audiolivro com registro antigo em páginas
+  const base:LivroSalvo=l.unidadeProgresso||!l.paginaAtual?l:{...l,unidadeProgresso:"pagina"};
+  const r=registroDoLivro(base),pct=percentualDoLivro(base)||undefined;
+  if(base.unidadeProgresso==="percentual")return {pct};
+  if(!r.valor)return {};
+  const texto=r.unidade==="tempo"?(r.total?`${tempoTexto(r.valor)} de ${tempoTexto(r.total)}`:`${tempoTexto(r.valor)} de áudio`):`${r.unidade==="pagina"?"página":"capítulo"} ${r.valor}${r.total?` de ${r.total}`:""}`;
+  return {pct,texto};
+}

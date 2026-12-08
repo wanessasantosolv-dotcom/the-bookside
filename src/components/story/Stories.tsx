@@ -1,5 +1,6 @@
 "use client";
 
+import { progressoParaCompartilhar } from "@/lib/progresso-modelo";
 import { forwardRef, useState, type ReactNode } from "react";
 import { corDoLivro } from "@/lib/cores";
 import { formatoDe } from "@/lib/formatos";
@@ -440,10 +441,8 @@ export const StoryLendo = forwardRef<
         }}
       >
         {lista.map((l, i) => {
-          const pct =
-            comProgresso && l.paginas && l.paginaAtual
-              ? Math.min(100, Math.round((l.paginaAtual / l.paginas) * 100))
-              : null;
+          const andou = comProgresso ? progressoParaCompartilhar(l) : {};
+          const pct = andou.pct ?? null;
           return (
             <div key={l.id} style={{ display: "flex", gap: 16 }}>
               <Capa
@@ -502,7 +501,7 @@ export const StoryLendo = forwardRef<
                         fontWeight: 600,
                       }}
                     >
-                      {pct}% · página {l.paginaAtual} de {l.paginas}
+                      {pct}%{andou.texto ? ` · ${andou.texto}` : ""}
                     </p>
                   </>
                 ) : (

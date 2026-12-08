@@ -63,19 +63,19 @@ function SeuAno() {
   return (
     <section aria-label="seu ano">
       <div className="flex items-center justify-between gap-2">
-        <p className="text-[36px] leading-none font-medium tracking-[-.06em] text-bordo">
+        <p className="text-[26px] leading-none font-medium tracking-[-.05em] text-bordo">
           {lidos.length}
-          <span className="ml-2 text-[16px] font-semibold tracking-[-.01em] text-ameixa">{meta ? `de ${meta} livros` : lidos.length === 1 ? "livro no ano" : "livros no ano"}</span>
+          <span className="ml-1.5 text-[14px] font-semibold tracking-[-.01em] text-ameixa">{meta ? `de ${meta} livros` : lidos.length === 1 ? "livro no ano" : "livros no ano"}</span>
         </p>
         <Link href={meta ? "/numeros" : "/perfil/editar"} className="flex min-h-11 items-center text-[14px] font-semibold text-bordo">{meta ? "jornada" : "definir meta"}</Link>
       </div>
       {ultimo ? (
-        <Link href="/numeros" aria-label="ver os livros do ano" className="mt-2 flex h-[120px] items-end gap-[3px] overflow-hidden border-b-8 border-[#75132c]">
+        <Link href="/numeros" aria-label="ver os livros do ano" className="mt-2 flex h-[90px] items-end gap-[2px] overflow-hidden border-b-[5px] border-[#75132c]">
           <CapaLivro titulo={ultimo.titulo} capa={ultimo.capa} cor={corDoLivro(ultimo.id)} className="mr-1.5 h-full !rounded-b-none !shadow-none [&>span:last-child]:hidden" />
-          {resto.slice(0, 12).map((l, i) => <Lombada key={`${l.id}-${i}`} livro={l} altura={112} />)}
+          {resto.slice(0, 12).map((l, i) => <Lombada key={`${l.id}-${i}`} livro={l} altura={85} />)}
         </Link>
       ) : null}
-      <Link href="/desafios" data-tour="desafios" className="flex min-h-12 items-center justify-between text-[15px] font-semibold hover:text-bordo">
+      <Link href="/desafios" data-tour="desafios" className="flex min-h-11 items-center justify-between text-[14px] font-semibold hover:text-bordo">
         desafios
         <svg aria-hidden width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="text-bordo"><path d="m9 5 7 7-7 7" /></svg>
       </Link>
@@ -90,7 +90,7 @@ function ParaLerDepois() {
   return (
     <section aria-labelledby="para-ler-depois">
       <div className="flex min-h-11 items-center justify-between">
-        <h2 id="para-ler-depois" className="text-[16px] font-semibold">para ler depois</h2>
+        <h2 id="para-ler-depois" className="text-[16px] font-semibold lg:text-[15px]">para ler depois</h2>
         <Link href="/estantes/quero-ler" className="text-[14px] font-semibold text-bordo">ver a lista</Link>
       </div>
       <ul className="mt-1 grid grid-cols-3 gap-2.5">
@@ -109,22 +109,19 @@ export function InicioNovo() {
 
   if (desktop && aba === "inicio")
     return (
-      <div className="mx-auto w-full max-w-[1280px] px-10 pb-16 font-sans">
+      <div className="mx-auto grid w-full max-w-[1040px] grid-cols-[minmax(0,1fr)_272px] items-start gap-10 px-8 pt-8 pb-16 font-sans">
         <h1 className="sr-only">início</h1>
-        <div className="grid grid-cols-[minmax(0,1fr)_300px] items-start gap-x-4 max-xl:grid-rows-[auto_auto_1fr] xl:grid-cols-[minmax(0,1fr)_340px]">
-          {/* em telas menores a leitura ocupa a linha toda e o mês desce para a coluna da direita */}
-          <div className="min-w-0 max-xl:col-span-2"><Lendo desktop /></div>
-          <div className="max-xl:col-start-2 max-xl:row-start-2 max-xl:mt-8"><SeusDias sempreMes /></div>
-          <div className="mt-8 max-xl:col-start-1 max-xl:row-span-2 max-xl:row-start-2 flex min-w-0 flex-col gap-8 pr-6 xl:pr-12">
-            <ComConta><AmigosLendo /></ComConta>
-            <ComConta><FeedDoInicio /></ComConta>
-          </div>
-          <aside className="mt-8 flex min-w-0 flex-col gap-8">
-            <SeuAno />
-            <EntrePalavras proposta />
-            <ParaLerDepois />
-          </aside>
+        <div className="flex min-w-0 flex-col gap-7">
+          <Lendo />
+          <ComConta><AmigosLendo /></ComConta>
+          <ComConta><FeedDoInicio /></ComConta>
         </div>
+        <aside className="flex min-w-0 flex-col gap-7">
+          <SeusDias sempreMes />
+          <SeuAno />
+          <EntrePalavras proposta />
+          <ParaLerDepois />
+        </aside>
       </div>
     );
 
@@ -146,7 +143,7 @@ export function InicioNovo() {
         <div className="px-4 pt-1"><Suspense fallback={<p role="status">Carregando recomendações</p>}><ConteudoDescobrir integrado /></Suspense></div>
       ) : (
         <div className="flex flex-col gap-6 pt-1">
-          <Lendo desktop={false} />
+          <Lendo />
           <ComConta><AmigosLendo /></ComConta>
           <div className="flex flex-col gap-3 px-4">
             <SeusDias />

@@ -11,6 +11,7 @@ import { Voltar } from "@/components/Voltar";
 import { useCorDaCapa } from "@/lib/corDaCapa";
 import { MESES } from "@/lib/jornada";
 import { leiturasConcluidas, registrosUnicos } from "@/lib/leituras";
+import { progressoParaCompartilhar } from "@/lib/progresso-modelo";
 import { diasDeLeitura, mesDoReview, numero, paginasDoLivro } from "@/lib/numeros";
 import { usePerfil, type LivroSalvo } from "@/lib/perfil-store";
 
@@ -99,7 +100,8 @@ function Compartilhar() {
   const ano = livro?.lidoEm?.slice(0, 4);
   const doAno = ano ? concluidas.filter((l) => l.lidoEm!.startsWith(ano)).sort((a, b) => a.lidoEm!.localeCompare(b.lidoEm!)) : [];
   const ordem = livro ? doAno.findIndex((l) => l.id === livro.id && l.lidoEm === livro.lidoEm) + 1 : 0;
-  const progresso = tipo === "lendo" && livro?.paginas && livro.paginaAtual !== undefined ? Math.min(100, Math.round((livro.paginaAtual / livro.paginas) * 100)) : undefined;
+  // páginas, capítulos ou tempo de áudio: o que a pessoa registrou
+  const progresso = tipo === "lendo" && livro ? progressoParaCompartilhar(livro) : {};
   const resenha = livro ? (trechos[livro.id] ?? livro.resenha ?? "") : "";
 
   const modelos = MODELOS[tipo];
@@ -108,8 +110,8 @@ function Compartilhar() {
   const passar = (d: 1 | -1) => escolher(modelos[(modelos.findIndex(([m]) => m === modelo) + d + modelos.length) % modelos.length][0]);
 
   const dados: Dados = {
-    livro, progresso, resenha, foto, posicao, mes,
-    pagina: progresso !== undefined ? `página ${livro!.paginaAtual} de ${livro!.paginas}` : undefined,
+    livro, progresso: progresso.pct, resenha, foto, posicao, mes,
+    pagina: progresso.texto,
     detalhe: [dias ? `em ${dias} ${dias === 1 ? "dia" : "dias"}` : "", livro?.paginas ? `${livro.paginas} páginas` : ""].filter(Boolean).join(", ") || undefined,
     ordem: ordem && !livro!.lidoSoAno ? { numero: ordem, ano: Number(ano) } : undefined,
     vizinhos: (ordem ? doAno.slice(0, ordem - 1).reverse() : []).concat(lidos).filter((l, i, t) => l.id !== livro?.id && t.findIndex((x) => x.id === l.id) === i).slice(0, 14),
@@ -155,7 +157,7 @@ function Compartilhar() {
           <Painel
             key={tipo}
             nome={tipo === "mes" ? `${chave}-${modelo}` : `${tipo}-${modelo}`}
-            versao={[tipo, modelo, chave, livro?.id, livro?.atualizadoEm, livro?.paginaAtual, modelo === "resenha" ? resenha : "", modelo === "foto" ? `${versaoFoto}-${posicao}` : ""].join("|")}
+            versao={[tipo, modelo, chave, livro?.id, livro?.atualizadoEm, progresso.pct, progresso.texto, modelo === "resenha" ? resenha : "", modelo === "foto" ? `${versaoFoto}-${posicao}` : ""].join("|")}
             naPagina
             // no celular a prévia diminui para os modelos e as cores caberem na tela
             escala={window.innerHeight < 860 ? 0.78 : 1}

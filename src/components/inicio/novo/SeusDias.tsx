@@ -39,10 +39,10 @@ export function SeusDias({ sempreMes = false }: { sempreMes?: boolean }) {
   const seta = "grid size-11 place-items-center text-bordo disabled:opacity-30";
 
   return (
-    <section aria-label="seus dias de leitura" className="rounded-[24px] bg-creme-quente px-3.5 pt-3 pb-3 lg:min-h-[372px] lg:px-[18px] lg:pt-4">
+    <section aria-label="seus dias de leitura" className="rounded-[24px] bg-creme-quente px-3.5 pt-3 pb-3 lg:rounded-[20px] lg:px-3 lg:pt-2">
       <div className="flex min-h-11 items-center justify-between gap-2">
         <div className="min-w-0 pl-1">
-          <h2 className="text-[16px] leading-tight font-semibold">{mes ? nome : "seus dias"}</h2>
+          <h2 className="text-[16px] leading-tight font-semibold lg:text-[15px]">{mes ? nome : "seus dias"}</h2>
           {mes ? <p className="text-[13px] text-cinza">{lidos ? `${lidos} ${lidos === 1 ? "dia" : "dias"} de leitura` : "nenhum dia marcado"}</p> : null}
         </div>
         <div className="flex flex-none items-center">
@@ -64,20 +64,20 @@ export function SeusDias({ sempreMes = false }: { sempreMes?: boolean }) {
         </div>
       </div>
       <div className="mt-1 grid grid-cols-7 text-center">
-        {SEMANA.map((s) => <span key={s} className="text-[12px] leading-5 text-cinza">{s}</span>)}
+        {SEMANA.map((s) => <span key={s} className="text-[12px] leading-5 text-cinza lg:text-[11px]">{s}</span>)}
         {mes ? Array.from({ length: ref.getDay() }, (_, i) => <span key={`v${i}`} />) : null}
         {dias.map((d) => {
           const lista = porDia.get(chave(d)) ?? [];
           const ehHoje = chave(d) === chave(hoje);
           return (
-            <span key={chave(d)} className="grid h-[54px] place-items-center text-[14px] tabular-nums">
+            <span key={chave(d)} className="grid h-[54px] place-items-center text-[14px] lg:h-[42px] lg:text-[12px] tabular-nums">
               {lista.length ? (
                 <Link href={`/livro/${lista[0].id}`} aria-label={`dia ${d.getDate()}: ${lista.map((l) => l.titulo).join(", ")}`} className={`relative block rounded-[3px] ${ehHoje ? "outline-2 outline-offset-2 outline-bordo" : ""}`}>
-                  <CapaLivro titulo={lista[0].titulo} capa={lista[0].capa} cor={corDoLivro(lista[0].id)} className="w-[31px] !rounded-[2px] !p-0 !shadow-none [&>span:last-child]:hidden" />
+                  <CapaLivro titulo={lista[0].titulo} capa={lista[0].capa} cor={corDoLivro(lista[0].id)} className="w-[31px] lg:w-[24px] !rounded-[2px] !p-0 !shadow-none [&>span:last-child]:hidden" />
                   {lista.length > 1 ? <span className="absolute -right-2 -bottom-1 grid h-[17px] min-w-[17px] place-items-center rounded-full bg-bordo px-1 text-[10px] font-semibold text-creme">+{lista.length - 1}</span> : null}
                 </Link>
               ) : ehHoje ? (
-                <span className="grid size-8 place-items-center rounded-full bg-bordo font-semibold text-creme">{d.getDate()}</span>
+                <span className="grid size-8 place-items-center rounded-full bg-bordo lg:size-7 font-semibold text-creme">{d.getDate()}</span>
               ) : (
                 <span className={d > hoje ? "text-cinza/70" : "text-cinza"}>{d.getDate()}</span>
               )}

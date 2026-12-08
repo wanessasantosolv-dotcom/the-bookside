@@ -361,7 +361,7 @@ export function JornadaEmFaixas() {
 
       {faixaAberta && aberta ? (
         // vai até o fim da tela; a cor da faixa aparece em volta da barra do celular
-        <div data-rodape-acao data-jornada-aberta className="fixed inset-x-0 top-[var(--topo)] bottom-0 z-20 mx-auto w-full max-w-[720px] font-sans lg:mx-0 lg:max-w-none">
+        <div data-rodape-acao data-jornada-aberta className="fixed inset-x-0 top-[var(--topo)] bottom-0 z-20 mx-auto w-full max-w-[720px] font-sans lg:left-[var(--lateral)] lg:mx-0 lg:w-auto lg:max-w-none">
           {faixaAnterior ? <div aria-hidden className={`absolute inset-0 ${css.cor} ${css[faixaAnterior.id]}`} /> : null}
           <section
             ref={tela}

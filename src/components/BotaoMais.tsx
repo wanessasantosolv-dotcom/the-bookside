@@ -24,8 +24,8 @@ const Icone = ({ d }: { d: string }) => (
   </svg>
 );
 
-/** o + do app: registrar leitura e os atalhos de adicionar (no meio da barra do celular e no topo do computador) */
-export function BotaoMais({ lugar }: { lugar: "barra" | "topo" }) {
+/** o + do app: registrar leitura e os atalhos de adicionar (no meio da barra do celular e no menu lateral do computador) */
+export function BotaoMais({ lugar }: { lugar: "barra" | "lateral" }) {
   const [aberto, setAberto] = useState(false);
   const livros = usePerfil((s) => s.livros);
   const lendo = livros.filter((l) => l.status === "lendo").slice(0, 4);
@@ -46,9 +46,9 @@ export function BotaoMais({ lugar }: { lugar: "barra" | "topo" }) {
         aria-expanded={aberto}
         aria-label={aberto ? "fechar" : "adicionar ou registrar leitura"}
         onClick={() => setAberto((v) => !v)}
-        className={`flex items-center justify-center gap-1.5 rounded-full bg-bordo text-creme hover:bg-bordo-suave active:scale-95 ${barra ? "mx-1.5 size-[50px]" : "relative z-50 h-11 pr-[18px] pl-3.5 text-[15px] font-semibold"}`}
+        className={`flex items-center justify-center gap-1.5 rounded-full bg-bordo text-creme hover:bg-bordo-suave active:scale-95 ${barra ? "mx-1.5 size-[50px]" : "relative z-50 h-10 pr-4 pl-3 text-[14px] font-semibold"}`}
       >
-        <svg aria-hidden width={barra ? 24 : 20} height={barra ? 24 : 20} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className={`transition-transform duration-200 motion-reduce:transition-none ${aberto ? "rotate-45" : ""}`}>
+        <svg aria-hidden width={barra ? 24 : 18} height={barra ? 24 : 18} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className={`transition-transform duration-200 motion-reduce:transition-none ${aberto ? "rotate-45" : ""}`}>
           <path d="M12 5v14M5 12h14" />
         </svg>
         {barra ? null : "Adicionar"}
@@ -60,7 +60,7 @@ export function BotaoMais({ lugar }: { lugar: "barra" | "topo" }) {
           className={`overflow-y-auto overscroll-contain rounded-[28px] bg-creme-quente py-2 text-left shadow-[0_18px_40px_-16px_rgba(0,0,0,.45)] ${
             barra
               ? "absolute inset-x-0 bottom-[calc(100%+12px)] max-h-[calc(100dvh-var(--altura-menu)-40px)]"
-              : "absolute top-[calc(100%+10px)] right-0 z-50 max-h-[calc(100dvh-110px)] w-[320px]"
+              : "fixed top-7 left-[calc(var(--lateral)+12px)] z-50 max-h-[calc(100dvh-56px)] w-[300px]"
           }`}
         >
           {lendo.length ? (

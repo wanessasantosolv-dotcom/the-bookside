@@ -26,7 +26,7 @@ function Ic({ d }: { d: string }) {
   );
 }
 
-export function MenuConta({ tamanho = 36 }: { tamanho?: number }) {
+export function MenuConta({ tamanho = 36, abre = "baixo" }: { tamanho?: number; abre?: "baixo" | "cima" }) {
   const nome = usePerfil((s) => s.nome);
   const foto = usePerfil((s) => s.foto);
   const usuario = usePerfil((s) => s.usuario);
@@ -82,7 +82,7 @@ export function MenuConta({ tamanho = 36 }: { tamanho?: number }) {
         <Avatar pessoa={{ id: "eu", usuario, nome, foto }} tamanho={tamanho} className={`border ${aberto ? "border-bordo" : "border-linha"}`} />
       </button>
       {aberto ? (
-        <div id={id} className="absolute top-full right-0 z-50 mt-1 w-[270px] rounded-[16px] bg-creme-quente p-1.5 shadow-[0_0_0_1px_var(--color-linha),0_14px_32px_-18px_rgba(56,37,44,.45)]">
+        <div id={id} className={`absolute z-50 w-[270px] ${abre === "cima" ? "bottom-full left-0 mb-1" : "top-full right-0 mt-1"} rounded-[16px] bg-creme-quente p-1.5 shadow-[0_0_0_1px_var(--color-linha),0_14px_32px_-18px_rgba(56,37,44,.45)]`}>
           <Link href="/perfil" onClick={() => setAberto(false)} className="flex items-center gap-3 rounded-[10px] p-2.5 hover:bg-papel">
             <Avatar pessoa={{ id: "eu", usuario, nome, foto }} tamanho={40} />
             <span className="min-w-0">
