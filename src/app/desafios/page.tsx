@@ -523,7 +523,7 @@ function Lista() {
 
   return (
     <>
-      <div className="sticky top-0 z-20 -mx-5 bg-creme px-5 lg:mx-0 lg:bg-jornal lg:px-0">
+      <div className="sticky top-[var(--topo)] z-20 -mx-5 bg-creme px-5 lg:mx-0 lg:bg-jornal lg:px-0">
         <nav role="tablist" aria-label="desafios" className="grid grid-cols-3 border-y border-linha lg:border-fio">
           {ABAS.map((a) => (
             <button

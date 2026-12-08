@@ -1,6 +1,8 @@
 "use client";
 
 import { ConviteLivreiro } from "@/components/biblioteca/ConviteLivreiro";
+import { VersoCarta } from "@/components/entrelinhas/Carta";
+import { useEntrelinhas } from "@/lib/entrelinhas-store";
 import { Voltar } from "@/components/Voltar";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -88,12 +90,29 @@ export function ConteudoDescobrir({ integrado = false }: { integrado?: boolean }
             </div>
             <aside className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-6 lg:border-l lg:border-linha lg:pl-5">
               <div className="order-2 min-w-0 lg:order-none"><SelecaoDoMomento explorar={explorar} /></div>
+              <ConviteEntrelinhas />
             </aside>
             <div className="order-3 min-w-0 lg:order-none lg:col-span-2"><SelecoesEditoriais explorar={explorar} /></div>
           </div>
         ) : null}
       </div>
     </div>
+  );
+}
+
+/** o teste "nas entrelinhas", para quem ainda não tem a carta (depois ela fica no perfil) */
+function ConviteEntrelinhas() {
+  const feito = useEntrelinhas((s) => !!s.resultado);
+  const carta = usePerfil((s) => s.cartaLiteraria);
+  if (feito || carta) return null;
+  return (
+    <Link href="/nas-entrelinhas" className="order-2 flex min-w-0 items-center justify-between gap-4 rounded-[24px] bg-papel px-6 py-4 text-ameixa lg:order-none">
+      <span className="min-w-0">
+        <span className="block text-[18px] font-semibold">nas entrelinhas</span>
+        <span className="mt-1 block text-[14px] text-cinza">descubra sua carta literária</span>
+      </span>
+      <VersoCarta largura={38} className="rotate-6" />
+    </Link>
   );
 }
 

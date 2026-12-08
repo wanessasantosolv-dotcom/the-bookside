@@ -76,6 +76,7 @@ export function MenuConta({ tamanho = 36 }: { tamanho?: number }) {
         aria-expanded={aberto}
         aria-controls={id}
         aria-label="Menu da conta"
+        data-tour="aba-perfil"
         className="grid size-11 place-items-center rounded-full"
       >
         <Avatar pessoa={{ id: "eu", usuario, nome, foto }} tamanho={tamanho} className={`border ${aberto ? "border-bordo" : "border-linha"}`} />

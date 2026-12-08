@@ -345,7 +345,7 @@ function Criador() {
           </button>
         </div>
       </div>
-      <aside className="hidden min-w-0 lg:sticky lg:top-6 lg:block">
+      <aside className="hidden min-w-0 lg:sticky lg:top-[calc(var(--topo)+24px)] lg:block">
         <p className="mb-3 text-xs font-semibold text-cinza">Prévia do convite</p>
         {livro ? <CartaoConvite l={previa} deQuem={{id:eu??"",nome:nomeMeu||"Você",usuario:null,foto:null}} compacto/> : <p className="rounded-xl border border-linha p-5 text-sm text-cinza">Escolha um livro para visualizar o convite.</p>}
         {escolhidas.length ? <p className="mt-3 text-xs text-cinza">{escolhidas.length} {escolhidas.length===1?"pessoa selecionada":"pessoas selecionadas"}</p>:null}

@@ -4,16 +4,19 @@ import { AvisoFichaDoClube } from "@/components/clube/AvisoFicha";
 import { VigiaGeneros } from "@/components/VigiaGeneros";
 import Link from "next/link";
 import { BotaoMais } from "@/components/BotaoMais";
+import { MenuConta } from "@/components/MenuConta";
 import type { CSSProperties, ReactNode } from "react";
 import { ExigeConta } from "@/components/ExigeConta";
 import { abas, NavInferior, type Aba } from "@/components/NavInferior";
 import { TourApp } from "@/components/TourApp";
-import { PontoNovidades, VigiaNovidades } from "@/components/social/AvisoNovidades";
+import { SeloNovidades, VigiaNovidades } from "@/components/social/AvisoNovidades";
+
+const MENU_TOPO = [abas[0], { id: "descobrir", href: "/descobrir", rotulo: "descobrir" }, ...abas.slice(1)];
 
 /**
  * Casca das telas principais do app.
- * - celular e tablet: altura da viewport com menu inferior;
- * - computador (lg+): menu fixo na lateral e o conteúdo ocupando o resto da tela.
+ * - celular e tablet: altura da viewport com a barra solta embaixo;
+ * - computador (lg+): menu no topo (altura em --topo) e o conteúdo na largura toda.
  */
 export function AppShell({
   aba,
@@ -21,12 +24,10 @@ export function AppShell({
   className = "",
   style,
   menuCelular = true,
-  mostrarMais = true,
 }: {
   aba: Aba;
   /** false: telas com botão fixo embaixo não mostram o menu inferior no celular */
   menuCelular?: boolean;
-  mostrarMais?: boolean;
   children: ReactNode;
   className?: string;
   style?: CSSProperties;
@@ -34,22 +35,22 @@ export function AppShell({
   return (
     <div
       style={style}
-      className={`min-h-dvh lg:flex lg:bg-jornal ${
-        menuCelular ? "[--altura-menu:calc(52px+max(10px,env(safe-area-inset-bottom)))] lg:[--altura-menu:0px]" : ""
+      className={`min-h-dvh lg:flex lg:flex-col lg:bg-creme lg:[--topo:76px] ${
+        menuCelular ? "[--altura-menu:calc(70px+max(12px,env(safe-area-inset-bottom)-8px))] lg:[--altura-menu:0px]" : ""
       } ${className}`}
     >
       <ExigeConta />
       <TourApp />
       <VigiaNovidades />
       <VigiaGeneros />
-      {/* menu lateral institucional integrado, independente dos temas pessoais */}
-      <aside className="hidden lg:sticky lg:top-0 lg:block lg:h-dvh lg:w-[194px] lg:flex-none lg:border-r lg:border-linha lg:bg-creme lg:px-4 lg:py-8">
-        <Link href="/inicio" aria-label="the bookside · início" className="mb-8 block px-3">
+      {/* menu do computador: marca, telas, busca, novidades, conta e o + */}
+      <header className="hidden lg:sticky lg:top-0 lg:z-40 lg:grid lg:h-[var(--topo)] lg:flex-none lg:grid-cols-[1fr_auto_1fr] lg:items-center lg:bg-creme lg:px-10 lg:text-ameixa">
+        <Link href="/inicio" aria-label="the bookside · início" className="justify-self-start">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/brand/wordmark-bordo.png" alt="" width={150} height={34} className="h-auto w-[150px]" />
+          <img src="/brand/wordmark-bordo.png" alt="" width={132} height={30} className="h-auto w-[132px]" />
         </Link>
-        <nav aria-label="Principal" className="flex flex-col gap-1">
-          {abas.map((a) => {
+        <nav aria-label="Principal" className="flex rounded-full bg-creme-quente p-1 shadow-[0_0_0_1px_var(--color-linha)]">
+          {MENU_TOPO.map((a) => {
             const on = a.id === aba;
             return (
               <Link
@@ -57,22 +58,25 @@ export function AppShell({
                 href={a.href}
                 data-tour={`aba-${a.id}`}
                 aria-current={on ? "page" : undefined}
-                className={`relative flex min-h-11 items-center gap-3 rounded-md px-3 font-texto text-[14px] capitalize transition-colors ${on ? "bg-creme-quente font-semibold text-bordo" : "text-cinza hover:bg-papel hover:text-ameixa"}`}
+                className={`flex h-11 items-center rounded-full px-[17px] font-sans text-[15px] transition-colors ${on ? "bg-bordo font-semibold text-creme" : "font-medium text-cinza hover:text-ameixa"}`}
               >
-                {/* indicador discreto da página ativa */}
-                <span aria-hidden className={`absolute left-0 h-[18px] w-[2px] rounded-full ${on ? "bg-bordo" : "bg-transparent"}`} />
-                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>{a.icone}</svg>
-                <span className="relative">
-                  {a.rotulo}
-                  {a.id === "inicio" ? <PontoNovidades className="-top-0.5 -right-3" /> : null}
-                </span>
+                {a.rotulo}
               </Link>
             );
           })}
         </nav>
-      </aside>
+        <div className="flex items-center justify-self-end">
+          <Link href="/buscar" data-tour="buscar" aria-label="Buscar livro, autor ou ISBN" className="grid size-11 place-items-center rounded-full hover:bg-papel">
+            <svg aria-hidden width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-3.5-3.5" /></svg>
+          </Link>
+          <BotaoNovidades />
+          <MenuConta />
+          <span className="w-2" />
+          <BotaoMais lugar="topo" />
+        </div>
+      </header>
 
-      <main className="relative mx-auto flex min-h-dvh w-full max-w-[720px] flex-col bg-creme text-ameixa sm:border-x sm:border-linha lg:mx-0 lg:max-w-none lg:min-w-0 lg:flex-1 lg:border-x-0">
+      <main className="relative mx-auto flex min-h-dvh w-full max-w-[720px] flex-col bg-creme text-ameixa sm:border-x sm:border-linha lg:mx-0 lg:min-h-0 lg:max-w-none lg:min-w-0 lg:flex-1 lg:border-x-0">
         <FaixaImportacao />
         <AvisoFichaDoClube />
         <AvisoReviewDoClube />
@@ -84,7 +88,6 @@ export function AppShell({
             <div className="lg:hidden">
               <NavInferior ativa={aba} />
             </div>
-            {mostrarMais ? <BotaoMais /> : null}
           </>
         ) : null}
       </main>
@@ -92,16 +95,26 @@ export function AppShell({
   );
 }
 
+/** o sino: curtidas, comentários, seguidores e avisos dos clubes */
+export function BotaoNovidades() {
+  return (
+    <Link href="/novidades" aria-label="Novidades" data-tour="novidades" className="relative grid size-11 place-items-center rounded-full hover:bg-papel">
+      <SeloNovidades className="top-2 right-2" />
+      <svg aria-hidden width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0" /></svg>
+    </Link>
+  );
+}
+
 /**
  * Telas de formulário do app (avaliar, progresso, editar perfil…): no celular,
- * a coluna de sempre sem o menu inferior; no computador, menu lateral e uma
- * coluna de até 720px alinhada à esquerda, como as outras telas do app.
+ * a coluna de sempre sem o menu inferior; no computador, o menu do topo e uma
+ * coluna de até 720px no meio da tela.
  */
 export function TelaApp({ aba, children }: { aba: Aba; children: ReactNode }) {
   return (
     <AppShell aba={aba} menuCelular={false}>
       <div className="flex flex-1 flex-col lg:bg-jornal lg:px-12 lg:py-8">
-        <div className="flex flex-1 flex-col lg:w-full lg:max-w-[720px] lg:flex-none">{children}</div>
+        <div className="flex flex-1 flex-col lg:w-full lg:mx-auto lg:max-w-[720px] lg:flex-none">{children}</div>
       </div>
     </AppShell>
   );

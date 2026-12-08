@@ -206,7 +206,7 @@ function Leitura() {
   return <>
     {criada?<ConviteCriado l={l} fechar={()=>{setCriada(false);const u=new URL(window.location.href);u.searchParams.delete("criada");window.history.replaceState(null,"",u)}}/>:null}
     <div className="grid min-w-0 gap-6 lg:grid-cols-[minmax(280px,360px)_minmax(0,1fr)] lg:items-start lg:gap-8">
-      <div className="min-w-0 space-y-5 lg:sticky lg:top-4">
+      <div className="min-w-0 space-y-5 lg:sticky lg:top-[calc(var(--topo)+16px)]">
         <Cabecalho l={l} eu={eu} recarregar={consulta.recarregar}/>
         <section className="rounded-xl border border-linha bg-creme-quente p-4">
           <h2 className="mb-4 font-revista text-[20px] text-ameixa">Nosso progresso</h2>

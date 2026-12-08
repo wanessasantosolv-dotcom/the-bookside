@@ -149,7 +149,7 @@ export function CaraDoClube() {
 
   return (
     <section aria-label="Identidade do clube" className="space-y-7">
-      <div className="sticky top-2 z-10">
+      <div className="sticky top-[calc(var(--topo)+8px)] z-10">
         <Previa id={id} nome={nome} foto={foto} capa={capa} />
       </div>
 
@@ -277,7 +277,7 @@ export function CaraDoClube() {
 
       </Grupo>
 
-      <div className="sticky bottom-3 z-10 flex gap-3">
+      <div className="sticky bottom-[calc(var(--altura-menu,0px)+12px)] z-10 flex gap-3">
         <button type="button" disabled={estado === "salvando" || !nome.trim()} onClick={salvar} className="min-h-12 flex-1 rounded-pill bg-bordo text-[15px] font-semibold text-creme shadow-md disabled:opacity-50">
           {estado === "salvando" ? "Salvando…" : estado === "salvo" ? "Salvo" : "Salvar identidade"}
         </button>

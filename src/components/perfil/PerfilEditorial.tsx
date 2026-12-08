@@ -589,7 +589,7 @@ export function PerfilEditorial({
         ) : null}
         {/* no seu perfil tudo fica numa página só; as abas são do perfil dos outros */}
         {/* abas: linha discreta embaixo da selecionada; presas no topo ao rolar */}
-        {proprio ? null : <div className="sticky top-0 z-20 mt-3 bg-[var(--papel)] px-5 lg:px-2">
+        {proprio ? null : <div className="sticky top-[var(--topo)] z-20 mt-3 bg-[var(--papel)] px-5 lg:px-2">
           <nav role="tablist" aria-label="seções do perfil" className={`grid border-y border-[var(--linha)] grid-cols-4`}>
             {ABAS.map((a) => (
               <button

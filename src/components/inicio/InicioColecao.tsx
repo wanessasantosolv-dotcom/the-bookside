@@ -6,15 +6,13 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { PainelContextual } from "@/components/PainelContextual";
 import { MenuConta } from "@/components/MenuConta";
 import { CapaAuto } from "@/components/CapaAuto";
-import { QuadroMeta, LombadasDaMeta } from "./QuadroMeta";
+import { QuadroMeta } from "./QuadroMeta";
 import { CapaLivro } from "@/components/CapaLivro";
 import { Selo } from "@/components/desafios/Selo";
 import { VersoCarta } from "@/components/entrelinhas/Carta";
 import { SeloNovidades } from "@/components/social/AvisoNovidades";
 import { ComConta } from "@/components/social/Estados";
 import { Avatar } from "@/components/social/Pessoas";
-import { FeedCompleto } from "@/components/feed/FeedCompleto";
-import { Publicar } from "@/components/feed/Publicar";
 import { lembrarLivros } from "@/lib/catalogo";
 import { andamento, membrosDe, progressoDe as progressoClube, fichasDe, andamentoDasMembros } from "@/lib/clubes";
 import { corDoLivro } from "@/lib/cores";
@@ -23,13 +21,10 @@ import { useEntrelinhas } from "@/lib/entrelinhas-store";
 import { minhasLeiturasJuntas } from "@/lib/lerjunto";
 import { concluidasNoAno } from "@/lib/leituras";
 import { usePerfil, type LivroSalvo } from "@/lib/perfil-store";
-import { feedDeAmigas, lendoEntreAmigas, nomeDe, pessoasPorId, quandoFoi, useConsulta, useMeuId, verbo } from "@/lib/social";
+import { feedDeAmigas, nomeDe, pessoasPorId, quandoFoi, useConsulta, useMeuId, verbo } from "@/lib/social";
 import estilos from "./EditorialContemporaneo.module.css";
 import type { DirecaoInicio } from "./DirecaoInicio";
-import { progressoDe, EntrePalavras } from "./Edicao";
-import { CalendarioDeLeitura } from "@/components/perfil/CalendarioDeLeitura";
-import { ConteudoDescobrir } from "@/components/descobrir/ConteudoDescobrir";
-import { Suspense } from "react";
+import { progressoDe } from "./Edicao";
 import { JournalTemporario, clubesComEncontro, dataDoEncontro } from "./Secoes";
 import { CamposProgresso } from "@/components/CamposProgresso";
 import { registroDoLivro, salvarRegistro, percentualDoLivro, rotuloDoProgresso } from "@/lib/progresso-pessoal";
@@ -395,13 +390,6 @@ function Entrelinhas() {
 
 // ───────── clubes ─────────
 
-function ListaDesejos() {
-  const livros = usePerfil(s => s.livros);
-  const lista = livros.filter(l => l.status === "quero").slice().sort((a,b) => (b.adicionadoEm ?? "").localeCompare(a.adicionadoEm ?? "")).slice(0,16);
-  if (!lista.length) return null;
-  return <section className={estilos.listaDesejos}><TituloSecao acao={{href:"/estantes/quero-ler",rotulo:"Ver estante ↗"}}>Na sua lista</TituloSecao><ul>{lista.map(l => <li key={l.id}><Link href={`/livro/${l.id}`}><CapaLivro titulo={l.titulo} capa={l.capa} cor={corDoLivro(l.id)} className="w-full [&>span:last-child]:hidden"/><strong>{l.titulo}</strong><small>{l.autor}</small></Link></li>)}</ul></section>;
-}
-
 function ClubeVitrine({c}: {c: Awaited<ReturnType<typeof clubesComEncontro>>[number]}) {
   const eu = useMeuId();
   const l = c.lendo!;
@@ -573,177 +561,13 @@ function Amigos({ vitrine = false }: { vitrine?: boolean }) {
   );
 }
 
-function FeedInicial() {
-  const [versao, setVersao] = useState(0);
-  return <section aria-label="Atividades da comunidade" className={estilos.feedRede}>
-    <div className="flex items-center justify-between gap-2"><h2 className="text-[15px] font-semibold">Atividades</h2></div>
-    <Publicar onPublicado={() => setVersao((v) => v + 1)} />
-    <FeedCompleto versao={versao} compacto />
-  </section>;
-}
-
 // ───────── composição ─────────
-
-function useInicioDesktop() {
-  const [desktop,setDesktop] = useState(false);
-  useEffect(() => {
-    const media = window.matchMedia("(min-width: 1024px)");
-    const atualizar = () => setDesktop(media.matches);
-    atualizar();
-    media.addEventListener("change",atualizar);
-    return () => media.removeEventListener("change",atualizar);
-  },[]);
-  return desktop;
-}
-
-function AmigosLendoInicio({ abrirFeed }: { abrirFeed: () => void }) {
-  const eu = useMeuId();
-  const trilho = useRef<HTMLUListElement>(null);
-  const consulta = useConsulta(async () => {
-    const dados = await lendoEntreAmigas();
-    lembrarLivros(dados.map(x => x.livro));
-    return dados;
-  },[eu]);
-  const [limites, setLimites] = useState({ anterior: false, proxima: false });
-  useEffect(() => {
-    const el = trilho.current;
-    if (!el) return;
-    const medir = () => setLimites({
-      anterior: el.scrollLeft > 2,
-      proxima: el.scrollLeft + el.clientWidth < el.scrollWidth - 2,
-    });
-    medir();
-    el.addEventListener("scroll", medir, { passive: true });
-    const observer = new ResizeObserver(medir);
-    observer.observe(el);
-    return () => { el.removeEventListener("scroll", medir); observer.disconnect(); };
-  }, [consulta.dados, consulta.carregando, consulta.erro]);
-  const mover = (direcao: number) => {
-    const el = trilho.current;
-    if (!el) return;
-    const passo = (el.firstElementChild?.getBoundingClientRect().width ?? 94) + 12;
-    const quantidade = Math.max(1, Math.floor(el.clientWidth / passo));
-    el.scrollBy({ left: direcao * passo * quantidade, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-  };
-  return <section className={estilos.amigosCarrossel} aria-label="Amigos lendo">
-    <div className="mb-2 flex items-center justify-between gap-2">
-      <h2 className="font-texto text-[15px] font-semibold text-ameixa">Amigos lendo</h2>
-      <div className="flex items-center gap-2">
-        <button type="button" className="text-xs font-semibold text-bordo" onClick={abrirFeed}>Ver atualizações ↗</button>
-        {!!consulta.dados?.length && <><button type="button" aria-label="Leituras anteriores" disabled={!limites.anterior} onClick={()=>mover(-1)} className="grid size-8 place-items-center rounded-full border border-linha text-cinza hover:text-bordo disabled:opacity-30">‹</button><button type="button" aria-label="Próximas leituras" disabled={!limites.proxima} onClick={()=>mover(1)} className="grid size-8 place-items-center rounded-full border border-linha text-cinza hover:text-bordo disabled:opacity-30">›</button></>}
-      </div>
-    </div>
-    {consulta.carregando ? <p role="status" className="text-xs text-cinza">Carregando leituras</p> : consulta.erro ? <button type="button" className="text-xs text-bordo" onClick={consulta.recarregar}>Tentar novamente</button> : !consulta.dados?.length ? <p className="text-xs text-cinza">Nenhuma leitura pública em andamento. <Link href="/pessoas" className="text-bordo">Encontrar pessoas</Link></p> : <ul ref={trilho} className="flex snap-x gap-3 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">{consulta.dados.map(({pessoa,livro},i) => {
-      const p = livro.paginas && livro.paginaAtual != null ? Math.max(0,Math.min(100,Math.round(livro.paginaAtual/livro.paginas*100))) : null;
-      return <li key={pessoa.id+"-"+livro.id} className="w-[84px] flex-none snap-start sm:w-[94px]">
-        <Link href={`/livro/${livro.id}`} aria-label={`${nomeDe(pessoa)} está lendo ${livro.titulo}`} title={livro.titulo} className="relative block rounded-[12px] border p-[3px]" style={{borderColor:["#52664e","#75132c","#8196ce"][i%3]}}>
-          <span className="block overflow-hidden rounded-[8px]"><CapaAuto livro={livro} className="w-full [&>span:last-child]:hidden"/></span>
-        </Link>
-        <Link href={pessoa.usuario?`/u/${pessoa.usuario}`:"/pessoas"} className="mt-1.5 flex items-center gap-1.5"><Avatar pessoa={pessoa} tamanho={20}/><span className="min-w-0 truncate text-[11px] font-medium text-ameixa">{nomeDe(pessoa)}</span></Link>
-        <span className="mt-1 block pl-[26px] text-[10px] tabular-nums text-cinza">{p!==null?`${p}% lido`:"Lendo"}</span>
-      </li>;
-    })}</ul>}
-  </section>;
-}
-
-function MetaInicioDesktop() {
-  const livros = usePerfil(s=>s.livros);
-  const meta = usePerfil(s=>s.meta);
-  const ano = new Date().getFullYear();
-  const lidos = concluidasNoAno(livros,ano);
-  const faltam = meta ? Math.max(0,meta-lidos.length) : 0;
-  return <section className={estilos.metaEditorialDesktop}>
-    <h2>Minha jornada</h2>
-    <Link href={meta?"/numeros":"/perfil/editar"} className={estilos.metaEditorialLink}>
-      <strong>{lidos.length}{meta? <span>/{meta}</span>:null}</strong>
-      <p>{meta?"Livros da meta anual":"Livros lidos no ano"}</p>
-      <LombadasDaMeta lidos={lidos} meta={meta} vitrine />
-      <p>{meta?(faltam? `Faltam ${faltam} ${faltam===1?"livro":"livros"}`:"Meta alcançada"):"Definir meta de leitura"} <span aria-hidden>↗</span></p>
-    </Link>
-  </section>;
-}
-
-function RevistaInicioDesktop() {
-  const hoje = new Date();
-  const fim = new Date(hoje.getFullYear(),hoje.getMonth()+1,0).getDate();
-  if(hoje.getDate()>5 && hoje.getDate()<fim-1) return null;
-  return <Link href="/numeros" className={estilos.revistaEditorialDesktop}><Icone d="M12 7Q7 3 3 5v14q4-2 9 2 5-4 9-2V5q-4-2-9 2v14"/><span>Seu mês em revista</span><span aria-hidden>↗</span></Link>;
-}
 
 export function InicioColecao({ direcao = "atual" }: { direcao?: DirecaoInicio }) {
   const resultadoTeste = useEntrelinhas((s) => !!s.resultado);
   const cartaSalva = usePerfil((s) => s.cartaLiteraria);
   const fezTeste = resultadoTeste || !!cartaSalva;
-  const livros = usePerfil((s) => s.livros);
-  const [abaInicio, setAbaInicio] = useState<"inicio" | "feed" | "descobrir">("inicio");
-  useEffect(() => {
-    function lerAba() {
-      const aba = new URL(window.location.href).searchParams.get("aba");
-      setAbaInicio(aba === "feed" || aba === "descobrir" ? aba : "inicio");
-    }
-    lerAba();
-    window.addEventListener("popstate", lerAba);
-    return () => window.removeEventListener("popstate", lerAba);
-  }, []);
-  function abrirAba(aba: typeof abaInicio) {
-    if (aba === abaInicio) return;
-    const url = new URL(window.location.href);
-    if (aba === "inicio") url.searchParams.delete("aba");
-    else url.searchParams.set("aba", aba);
-    window.history.pushState(null, "", url);
-    setAbaInicio(aba);
-  }
-  const desktop = useInicioDesktop();
   const [grupo, setGrupo] = useState<"leituras" | "comunidade">("leituras");
-  if (direcao === "vivo") {
-    return (
-      <div className={estilos.experimento} data-visual="vivo">
-        <Topo novo />
-        <nav className={estilos.abasInicioNovas} aria-label="Seções do Início">
-          {(["inicio","feed","descobrir"] as const).map((aba) => <button key={aba} type="button" aria-pressed={abaInicio === aba} onClick={() => abrirAba(aba)}><Icone tamanho={16} d={aba === "inicio" ? "M3 10l9-7 9 7v10h-6v-6H9v6H3z" : aba === "feed" ? ICONES.juntos : ICONES.bussola} /><span>{aba === "inicio" ? "Início" : aba === "feed" ? "Feed" : "Descobrir"}</span></button>)}
-        </nav>
-        {abaInicio === "inicio" ? <div className={estilos.inicioDiario}>
-          <div className={estilos.citacaoInicio}><EntrePalavras proposta /></div>
-          <div className={estilos.colunaInicioLeitura}>
-          <div className={estilos.vivoHero}>
-            <div className={estilos.vivoRotulo}><span>Minha leitura atual</span><Link href="/estantes">Ver estantes ↗</Link></div>
-            <LeituraAtual novo />
-          </div>
-          <ListaDesejos />
-          <div className={estilos.clubesDiarios}><ComConta><Clubes novo somenteLeitura /></ComConta></div>
-          {desktop ? <div className={estilos.amigosEditorialDesktop}><ComConta><AmigosLendoInicio abrirFeed={()=>abrirAba("feed")} /></ComConta></div> : null}
-          </div>
-          <div className={estilos.colunaInicioAcompanha}>
-          <div className={estilos.metaInicio}>{desktop ? <MetaInicioDesktop /> : <MetaLombadas vitrine />}</div>
-          <div className={estilos.calendarioInicio}><CalendarioDeLeitura livros={livros} compacto /></div>
-          <nav className={estilos.atalhosDiarios} aria-label="Atalhos de leitura">
-            <Link href="/desafios" className={estilos.atalhoDesafios}>
-              <span className={estilos.arteAtalho} aria-hidden>
-                <svg viewBox="0 0 120 72" fill="none">
-                  <g transform="translate(19 9) rotate(-13 28 28)"><circle cx="28" cy="28" r="26" fill="#35466c"/><circle cx="28" cy="28" r="21" stroke="#bfc9e2"/><path d="M16 23Q22 19 28 24Q34 19 40 23V37Q34 33 28 39Q22 33 16 37Z M28 24V39" stroke="#f5f3e9" strokeWidth="1.5"/></g>
-                  <g transform="translate(54 4) rotate(12 30 30)"><path d="M30 1L38 7L48 6L52 16L59 23L56 33L58 43L48 48L42 57L31 55L21 59L14 51L4 47L6 36L1 27L8 19L11 9L22 9Z" fill="#52664e"/><circle cx="30" cy="30" r="21" stroke="#d9df8b"/><path d="M30 13L34 25L47 30L34 34L30 47L26 34L13 30L26 25Z" fill="#d9df8b"/></g>
-                </svg>
-              </span><strong>Desafios</strong><span>Explorar <span aria-hidden>↗</span></span>
-            </Link>
-            <Link href="/numeros" className={estilos.atalhoJornada}>
-              <span className={estilos.arteAtalho} aria-hidden>
-                <svg viewBox="0 0 120 72" fill="none">
-                  <rect x="13" y="26" width="15" height="34" rx="1.5" fill="#52664e"/><rect x="31" y="13" width="17" height="47" rx="1.5" fill="#35466c"/><rect x="51" y="22" width="12" height="38" rx="1.5" fill="#8196ce"/><rect x="66" y="7" width="19" height="53" rx="1.5" fill="#75132c"/><rect x="88" y="17" width="15" height="43" rx="1.5" stroke="#35466c" strokeDasharray="2 2"/>
-                  <path d="M16 32H25M34 19H45M54 28H60M70 14H81" stroke="#fff" strokeOpacity=".7"/><rect x="8" y="43" width="104" height="23" rx="5" fill="#f6f5ee" fillOpacity=".9" stroke="#fff"/><path d="M20 55H39L48 50L57 55L69 47L79 50L97 47" stroke="#35466c" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-                </svg>
-              </span><strong>Jornada</strong><span>Meu progresso <span aria-hidden>↗</span></span>
-            </Link>
-            {!fezTeste ? <Link href="/nas-entrelinhas" className={estilos.atalhoTeste}>
-              <span className={estilos.arteAtalho} aria-hidden><span className={estilos.cartasAtalho}><VersoCarta largura={39}/><VersoCarta largura={42}/></span></span>
-              <strong>Nas entrelinhas</strong><span>Fazer teste <span aria-hidden>↗</span></span>
-            </Link> : null}
-          </nav>
-          {desktop ? <RevistaInicioDesktop /> : null}
-          </div>
-        </div> : abaInicio === "feed" ? <div className={estilos.painelFeed}><ComConta><FeedInicial /></ComConta></div> : <Suspense fallback={<p role="status">Carregando recomendações</p>}><ConteudoDescobrir integrado /></Suspense>}
-      </div>
-    );
-  }
   if (direcao !== "atual") {
     const comNavegacaoContextual = direcao === "premium" || direcao === "mescla";
     const mostrarLeituras = !comNavegacaoContextual || grupo === "leituras";

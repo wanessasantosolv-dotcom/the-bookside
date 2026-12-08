@@ -68,7 +68,7 @@ export default function ClubePage() {
             <FaseFechar />
           )}
         </div>
-        <aside className="space-y-4 lg:sticky lg:top-4">{lateral}</aside>
+        <aside className="space-y-4 lg:sticky lg:top-[calc(var(--topo)+16px)]">{lateral}</aside>
       </div>
     </div>
   );

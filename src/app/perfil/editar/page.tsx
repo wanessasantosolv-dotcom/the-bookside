@@ -148,7 +148,7 @@ function Formulario({ inicial }: { inicial: Rascunho }) {
 
         <div className="mt-5 lg:mt-8 lg:grid lg:grid-cols-[150px_minmax(0,1fr)] lg:gap-10 xl:grid-cols-[150px_minmax(0,1fr)_330px]">
           <nav aria-label="seções" className="hidden lg:block">
-            <ul className="sticky top-8 space-y-1 border-l border-linha">
+            <ul className="sticky top-[calc(var(--topo)+32px)] space-y-1 border-l border-linha">
               {SECOES.map(([id, nome]) => (
                 <li key={id}>
                   <a href={`#${id}`} className="-ml-px block min-h-9 border-l-2 border-transparent py-1.5 pl-4 text-[14px] text-tinta-suave hover:border-bordo hover:text-ameixa">
@@ -200,7 +200,7 @@ function Formulario({ inicial }: { inicial: Rascunho }) {
 
           {/* prévia lateral (aparência e perfil, quando há espaço) */}
           <aside aria-label="prévia" className="hidden xl:block">
-            <div className="sticky top-8">
+            <div className="sticky top-[calc(var(--topo)+32px)]">
               <p className="mb-2 text-[11px] font-semibold tracking-[.14em] text-cinza uppercase">prévia</p>
               {previa}
               <p className="mt-2 text-[11px] text-cinza">só você vê até salvar.</p>

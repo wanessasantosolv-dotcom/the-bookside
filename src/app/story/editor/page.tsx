@@ -274,7 +274,7 @@ function Conteudo() {
             ))}
           </div></div>
       <div className="grid min-w-0 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(320px,390px)] lg:items-start lg:gap-6">
-        <section className="min-w-0 lg:sticky lg:top-5" aria-label="Prévia da arte">
+        <section className="min-w-0 lg:sticky lg:top-[calc(var(--topo)+20px)]" aria-label="Prévia da arte">
           <div className="overflow-hidden rounded-2xl border border-linha bg-creme-quente">
             <div className="flex items-center justify-between gap-2 border-b border-linha px-4 py-2.5">
               <span className="text-xs font-medium text-tinta-suave">Prévia</span>

@@ -1,5 +1,5 @@
 /* O caderno como objeto. Dentro da folha tudo usa cqw (1% da largura dela): a mesma folha serve na tela e no PDF. */
-.raiz{--ink:#26324f;--lw:min(calc(100cqw - 64px),calc((100dvh - var(--altura-menu,0px) - 158px)/1.62),460px);container-type:inline-size;position:relative;display:flex;flex-direction:column;align-items:center;min-height:calc(100dvh - var(--altura-menu,0px));overflow:hidden;background:#e4e1d8;color:#272725;color-scheme:light;user-select:none;-webkit-user-select:none}
+.raiz{--ink:#26324f;--lw:min(calc(100cqw - 64px),calc((100dvh - var(--topo,0px) - var(--altura-menu,0px) - 158px)/1.62),460px);container-type:inline-size;position:relative;display:flex;flex-direction:column;align-items:center;min-height:calc(100dvh - var(--topo,0px) - var(--altura-menu,0px));overflow:hidden;background:#e4e1d8;color:#272725;color-scheme:light;user-select:none;-webkit-user-select:none}
 .topo{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 14px 0;font-size:14px;font-weight:600;color:#75132c}
 .topo a,.topo button,.topo select{min-height:44px;padding:0 6px;background:none}
 .meio{flex:1;display:grid;place-items:center;width:100%}

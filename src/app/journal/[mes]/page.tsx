@@ -212,7 +212,7 @@ function Leitura({ chave }: { chave: string }) {
         <div className="mt-6 space-y-10 lg:mt-10 lg:space-y-16">
           {/* página dupla de abertura: capa + editorial */}
           <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-14">
-            <div className="mx-auto w-full max-w-[420px] lg:sticky lg:top-6">
+            <div className="mx-auto w-full max-w-[420px] lg:sticky lg:top-[calc(var(--topo)+24px)]">
               <CapaJournal ed={edicao} textos={textos} paleta={paleta} previa={estado === "previa"} />
               <div className="mt-3 flex items-center justify-between gap-3 text-[11px] text-cinza">
                 <span>
