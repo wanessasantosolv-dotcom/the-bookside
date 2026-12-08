@@ -14,11 +14,11 @@ import type { Paleta } from "./paletas";
  */
 
 export type Tipo = "lendo" | "terminei" | "mes";
-export type IdModelo = "minima" | "marcador" | "texto" | "estante" | "fim" | "resenha" | "classico" | "calendario" | "estrelas" | "capas" | "foto";
+export type IdModelo = "minima" | "estante" | "fim" | "resenha" | "calendario" | "estrelas" | "capas" | "foto" | "adesivo";
 export const MODELOS: Record<Tipo, [IdModelo, string][]> = {
-  lendo: [["minima", "Mínima"], ["marcador", "Marcador"], ["texto", "Só texto"], ["foto", "Foto"]],
-  terminei: [["minima", "Mínima"], ["estante", "Na estante"], ["resenha", "Resenha"], ["fim", "Fim."], ["foto", "Foto"]],
-  mes: [["classico", "Clássico"], ["calendario", "Calendário"], ["estrelas", "Estrelas"], ["capas", "Só capas"], ["foto", "Foto"]],
+  lendo: [["minima", "Mínima"], ["foto", "Foto"], ["adesivo", "Adesivo"]],
+  terminei: [["minima", "Mínima"], ["estante", "Na estante"], ["resenha", "Resenha"], ["fim", "Fim."], ["foto", "Foto"], ["adesivo", "Adesivo"]],
+  mes: [["capas", "Capas"], ["calendario", "Calendário"], ["estrelas", "Estrelas"], ["foto", "Foto"], ["adesivo", "Adesivo"]],
 };
 
 export type Mes = { ano: number; numero: number; nome: string; livros: LivroSalvo[]; dias: number[]; paginas: string; media: string };
@@ -87,45 +87,6 @@ function Minima(p: P) {
         {lendo && d.progresso !== undefined ? <div style={{ width: w, height: 3, marginTop: 24, background: `${pal.texto}2b` }}><div style={{ width: `${d.progresso}%`, height: 3, background: pal.acento }} /></div> : null}
         {!lendo && d.livro!.nota ? <div style={{ marginTop: 24 }}><Nota n={d.livro!.nota} cor={pal.acento} t={21} /></div> : null}
         <p style={{ margin: "14px 0 0", fontSize: 16, fontWeight: 600 }}>{lendo ? (d.progresso !== undefined ? `lendo, ${d.progresso}%` : "lendo") : "lido"}</p>
-      </div>
-    </Base>
-  );
-}
-
-/** o fundo desce até onde a leitura parou, e a fita do marcador sai dali */
-function Marcador(p: P) {
-  const { d, pal, alto, story } = p;
-  const pct = d.progresso ?? 0;
-  const y = Math.round(alto * Math.min(0.84, Math.max(0.17, pct / 100)));
-  const w = story ? 160 : 124;
-  const emCima = pct >= 50;
-  const sobre = pal.escura ? "#272725" : "#f6f0e5";
-  const topo = story ? 58 : 24;
-  return (
-    <>
-      <div style={{ position: "absolute", left: 0, right: 0, top: 0, height: y, background: pal.acento }} />
-      <div style={{ position: "absolute", left: 28, right: 28, top: topo, display: "flex", justifyContent: "space-between", fontSize: 22, letterSpacing: "-.02em", color: sobre }}><b>parei aqui</b><span>{pct}%</span></div>
-      <div style={{ position: "absolute", right: 48, top: y, width: 48, height: story ? 92 : 56, background: pal.escura ? "#ecaabb" : "#e58fa5", clipPath: "polygon(0 0,100% 0,100% 100%,50% 80%,0 100%)" }} />
-      <div style={{ position: "absolute", left: 28, top: (alto - w * 1.5) / 2 }}><Capa l={d.livro!} largura={w} /></div>
-      <p style={{ position: "absolute", left: 28 + w + 22, right: 16, margin: 0, color: emCima ? sobre : pal.acento, ...(emCima ? { bottom: alto - y + 14 } : { top: y + (story ? 108 : 66) }), fontSize: 50, lineHeight: 0.95, fontWeight: 500, letterSpacing: "-.05em" }}>
-        {d.livro!.paginaAtual}<span style={{ display: "block", marginTop: 6, fontSize: 14, lineHeight: 1.2, letterSpacing: 0 }}>de {d.livro!.paginas} páginas</span>
-      </p>
-      <div style={{ position: "absolute", left: 28, bottom: story ? 54 : 22 }}><Marca pal={pal} /></div>
-    </>
-  );
-}
-
-function Texto(p: P) {
-  const { d, pal, story } = p;
-  const t = tituloLimpo(d.livro!.titulo);
-  const maior = Math.max(...t.split(/\s+/).map((x) => x.length));
-  const tam = Math.min(story ? 66 : 54, t.length > 45 ? 34 : t.length > 26 ? 44 : 66, 300 / (maior * 0.56));
-  return (
-    <Base p={p} marca="esquerda">
-      <p style={{ margin: 0, fontSize: 16, fontWeight: 700, color: pal.acento }}>lendo</p>
-      <div style={{ position: "absolute", left: 0, right: 0, top: "50%", transform: "translateY(-50%)" }}>
-        <p style={{ margin: 0, fontFamily: serif, fontSize: tam, lineHeight: 1, letterSpacing: "-.02em" }}>{t}</p>
-        <p style={{ margin: "18px 0 0", fontSize: 16, lineHeight: 1.45 }}>{nomeDePessoa(d.livro!.autor)}{d.pagina ? <><br />{d.pagina}</> : null}</p>
       </div>
     </Base>
   );
@@ -206,34 +167,16 @@ function caber(q: number, w: number, h: number, vao: number, extra: number, max:
 }
 
 function Capas({ livros, w, h, vao, max, notas, pal }: { livros: LivroSalvo[]; w: number; h: number; vao: number; max: number; notas?: boolean; pal: Paleta }) {
-  const { largura, cols } = caber(livros.length, w, h, vao, notas ? 16 : 0, max);
+  const { largura, cols } = caber(livros.length, w, h, vao, notas ? 20 : 0, max);
   return (
     <div style={{ width: cols * largura + vao * (cols - 1) + 1, margin: "0 auto", display: "flex", flexWrap: "wrap", justifyContent: "center", gap: vao }}>
       {livros.map((l, i) => (
         <div key={`${l.id}-${i}`} style={{ width: largura }}>
           <Capa l={l} largura={largura} sombra={false} />
-          {notas ? <div style={{ height: 16, display: "flex", alignItems: "flex-end", justifyContent: "center" }}><Nota n={l.nota} cor={pal.acento} t={Math.min(11, largura / 7)} /></div> : null}
+          {notas ? <div style={{ height: 20, display: "flex", alignItems: "flex-end", justifyContent: "center" }}><Nota n={l.nota} cor={pal.acento} t={Math.min(15, largura / 7)} /></div> : null}
         </div>
       ))}
     </div>
-  );
-}
-
-function Classico(p: P) {
-  const m = p.d.mes!;
-  const numeros = [[String(m.livros.length), m.livros.length === 1 ? "livro no mês" : "livros no mês"], [m.paginas, "páginas"], [m.media, "nota média"]].filter((x) => x[0]);
-  return (
-    <Base p={p}>
-      <div style={{ height: "100%", display: "flex", flexDirection: "column", textAlign: "center" }}>
-        <p style={{ margin: 0, fontSize: 12 }}>Leituras do mês</p>
-        <p style={{ margin: "2px 0", fontFamily: serif, fontSize: p.story ? 38 : 30, lineHeight: 1.1, color: p.pal.acento }}>{m.nome}</p>
-        <p style={{ margin: 0, fontSize: 12 }}>{m.ano}</p>
-        <div style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center" }}><Capas livros={m.livros} w={300} h={p.story ? 340 : 216} vao={12} max={118} notas pal={p.pal} /></div>
-        <div style={{ borderTop: `1px solid ${p.pal.texto}40`, paddingTop: 10, display: "grid", gridTemplateColumns: `repeat(${numeros.length}, 1fr)` }}>
-          {numeros.map(([v, r]) => <p key={r} style={{ margin: 0, fontSize: 11.5, lineHeight: 1.3 }}><span style={{ display: "block", fontFamily: serif, fontSize: 21, lineHeight: 1.1 }}>{v}</span>{r}</p>)}
-        </div>
-      </div>
-    </Base>
   );
 }
 
@@ -293,26 +236,21 @@ function SoCapas(p: P) {
     <Base p={p}>
       <div style={{ ...centro, height: "100%", justifyContent: "flex-start" }}>
         <p style={{ margin: 0, fontSize: 18, fontWeight: 600 }}>{m.nome}</p>
-        <div style={{ flex: 1, display: "flex", alignItems: "center" }}><Capas livros={m.livros} w={300} h={p.story ? 430 : 310} vao={14} max={150} pal={p.pal} /></div>
+        <div style={{ flex: 1, display: "flex", alignItems: "center" }}><Capas livros={m.livros} w={300} h={p.story ? 430 : 310} vao={14} max={150} notas pal={p.pal} /></div>
       </div>
     </Base>
   );
 }
 
-/** a foto inteira, com um cartão na cor escolhida */
-function Foto(p: P) {
+/** o cartão sozinho é o adesivo; com a foto atrás, é o modelo Foto */
+function Cartao(p: P) {
   const { d, pal, story } = p;
   const m = d.mes;
   const l = d.livro;
   const lido = l?.status === "lido";
   const pe = m ? (m.paginas ? `${m.paginas} páginas` : "") : lido ? d.detalhe : d.pagina;
   return (
-    <>
-      {d.foto ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={d.foto} alt="" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", objectPosition: `${d.posicao}% ${d.posicao}%` }} />
-      ) : <div style={{ position: "absolute", inset: 0, background: "#77786f", color: "#fff", ...centro, paddingBottom: 160, fontSize: 17, fontWeight: 600 }}>sua foto</div>}
-      <div style={{ position: "absolute", left: 22, right: 22, bottom: story ? 56 : 22, boxSizing: "border-box", padding: 18, borderRadius: 22, background: pal.fundo, color: pal.texto }}>
+      <div style={{ boxSizing: "border-box", padding: 18, borderRadius: 22, background: pal.fundo, color: pal.texto }}>
         {m ? (
           <>
             <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", marginBottom: 14 }}><span style={{ fontSize: 36, lineHeight: 1, fontWeight: 500, letterSpacing: "-.05em", color: pal.acento }}>{m.nome}</span><b style={{ fontSize: 15 }}>{contar(m.livros.length)}</b></div>
@@ -330,14 +268,28 @@ function Foto(p: P) {
         ) : null}
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, marginTop: 15, fontSize: 13, fontWeight: 500 }}><span>{pe}</span><Marca pal={pal} alto={16} /></div>
       </div>
+  );
+}
+
+function Foto(p: P) {
+  const { d, story } = p;
+  return (
+    <>
+      {d.foto ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={d.foto} alt="" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", objectPosition: `${d.posicao}% ${d.posicao}%` }} />
+      ) : <div style={{ position: "absolute", inset: 0, background: "#77786f", color: "#fff", ...centro, paddingBottom: 160, fontSize: 17, fontWeight: 600 }}>sua foto</div>}
+      <div style={{ position: "absolute", left: 22, right: 22, bottom: story ? 56 : 22 }}><Cartao {...p} /></div>
     </>
   );
 }
 
-const ARTES: Record<IdModelo, (p: P) => ReactNode> = { minima: Minima, marcador: Marcador, texto: Texto, estante: Estante, fim: Fim, resenha: Resenha, classico: Classico, calendario: Calendario, estrelas: Estrelas, capas: SoCapas, foto: Foto };
+const ARTES: Record<IdModelo, (p: P) => ReactNode> = { minima: Minima, estante: Estante, fim: Fim, resenha: Resenha, calendario: Calendario, estrelas: Estrelas, capas: SoCapas, foto: Foto, adesivo: Cartao };
 
 export const ArteLeitura = forwardRef<HTMLDivElement, { modelo: IdModelo; d: Dados; pal: Paleta; formato: Formato }>(function ArteLeitura({ modelo, ...p }, ref) {
   const Conteudo = ARTES[modelo];
+  // o adesivo é só o cartão, com fundo transparente
+  if (modelo === "adesivo") return <div ref={ref} style={{ width: 316, fontFamily: "var(--font-sans)", textAlign: "left" }}><Conteudo {...p} alto={ALTURA.story} story /></div>;
   return (
     <div ref={ref} style={{ position: "relative", width: 360, height: ALTURA[p.formato], overflow: "hidden", background: p.pal.fundo, color: p.pal.texto, fontFamily: "var(--font-sans)", textAlign: "left" }}>
       <Conteudo {...p} alto={ALTURA[p.formato]} story={p.formato === "story"} />

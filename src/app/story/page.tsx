@@ -102,8 +102,7 @@ function Compartilhar() {
   const progresso = tipo === "lendo" && livro?.paginas && livro.paginaAtual !== undefined ? Math.min(100, Math.round((livro.paginaAtual / livro.paginas) * 100)) : undefined;
   const resenha = livro ? (trechos[livro.id] ?? livro.resenha ?? "") : "";
 
-  // o marcador só existe quando se sabe a página
-  const modelos = MODELOS[tipo].filter(([m]) => m !== "marcador" || progresso !== undefined);
+  const modelos = MODELOS[tipo];
   const modelo = modelos.find(([m]) => m === escolhidos[tipo])?.[0] ?? modelos[0][0];
   const escolher = (m: IdModelo) => setEscolhidos((e) => ({ ...e, [tipo]: m }));
   const passar = (d: 1 | -1) => escolher(modelos[(modelos.findIndex(([m]) => m === modelo) + d + modelos.length) % modelos.length][0]);
@@ -160,6 +159,7 @@ function Compartilhar() {
             naPagina
             // no celular a prévia diminui para os modelos e as cores caberem na tela
             escala={window.innerHeight < 860 ? 0.78 : 1}
+            adesivo={modelo === "adesivo"}
             corInicial="neutro"
             corDaCapa={tipo === "mes" ? undefined : corCapa}
             impedido={impedido}
@@ -177,6 +177,7 @@ function Compartilhar() {
                 {avisoFoto ? <p role="alert" className="text-center text-[13px]">{avisoFoto}</p> : null}
               </div>
             ) : null}
+            {modelo === "adesivo" ? <p className="mx-auto max-w-[330px] text-center text-[13px] leading-snug text-cinza">Copie, abra um story no Instagram com a sua foto, toque em Aa e cole. Lá você muda o tamanho e o lugar.</p> : null}
             {modelo === "resenha" ? (
               <label className="mt-1 block text-[14px] font-semibold">
                 Texto da arte

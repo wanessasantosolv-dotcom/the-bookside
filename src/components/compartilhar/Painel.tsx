@@ -13,7 +13,7 @@ const opcao = (on: boolean) => `min-h-11 text-[15px] font-semibold decoration-2 
  * A prévia, as cores e os botões de qualquer arte. A imagem é feita antes do
  * toque: o iPhone só abre o compartilhar se a resposta for imediata.
  */
-export function Painel({ nome, versao, corInicial, corDaCapa, impedido, arrastar, escala = 1, naPagina, children, arte }: {
+export function Painel({ nome, versao, corInicial, corDaCapa, impedido, arrastar, escala = 1, naPagina, adesivo, children, arte }: {
   /** nome do arquivo */
   nome: string;
   /** muda quando o conteúdo da arte muda */
@@ -28,6 +28,8 @@ export function Painel({ nome, versao, corInicial, corDaCapa, impedido, arrastar
   escala?: number;
   /** numa página (acima do menu fixo), e não dentro de uma folha */
   naPagina?: boolean;
+  /** PNG só do cartão, com fundo transparente, para colar num story */
+  adesivo?: boolean;
   /** controles próprios de quem usa (modelos, foto…), entre a prévia e as cores */
   children?: ReactNode;
   arte: (p: { ref: RefObject<HTMLDivElement | null>; pal: Paleta; formato: Formato }) => ReactNode;
@@ -53,11 +55,11 @@ export function Painel({ nome, versao, corInicial, corDaCapa, impedido, arrastar
       try {
         await document.fonts.ready;
         if (!ref.current || !vivo) return;
-        const png = await fotografarPng(ref.current, { pixelRatio: 3, includeQueryParams: true });
+        const png = await fotografarPng(ref.current, { pixelRatio: adesivo ? 4 : 3, includeQueryParams: true });
         const blob = await (await fetch(png)).blob();
         if (!vivo) return;
         url = URL.createObjectURL(blob);
-        setPronta({ chave, url, arquivo: new File([blob], `bookside-${nome}-${formato}.png`, { type: "image/png" }) });
+        setPronta({ chave, url, arquivo: new File([blob], `bookside-${nome}${adesivo ? "" : `-${formato}`}.png`, { type: "image/png" }) });
       } catch {
         if (vivo) setErro(chave);
       }
@@ -67,7 +69,7 @@ export function Painel({ nome, versao, corInicial, corDaCapa, impedido, arrastar
       clearTimeout(t);
       if (url) URL.revokeObjectURL(url);
     };
-  }, [chave, formato, nome, impedido]);
+  }, [chave, formato, nome, impedido, adesivo]);
 
   const imagem = !impedido && pronta?.chave === chave ? pronta : null;
   const podeCompartilhar = !!imagem && !!navigator.canShare?.({ files: [imagem.arquivo] });
@@ -81,18 +83,29 @@ export function Painel({ nome, versao, corInicial, corDaCapa, impedido, arrastar
     }
   }
 
+  async function copiar() {
+    if (!imagem) return;
+    try {
+      await navigator.clipboard.write([new ClipboardItem({ "image/png": imagem.arquivo })]);
+      setAviso("Copiado! No story, toque em Aa e cole.");
+    } catch {
+      setAviso("Não deu para copiar. Salve a imagem e adicione pelo adesivo de foto do Instagram.");
+    }
+  }
+
   const e = (formato === "story" ? 0.62 : 0.8) * escala;
   const cheio = "h-12 flex-1 rounded-full text-[16px] font-semibold";
   return (
     <>
       <div className="flex flex-wrap justify-center gap-x-5">
-        <div role="group" aria-label="Formato" className="flex gap-5">{FORMATOS.map(([f, n]) => <button key={f} type="button" aria-pressed={formato === f} onClick={() => setFormato(f)} className={opcao(formato === f)}>{n}</button>)}</div>
-        <span aria-hidden className="my-3 w-px bg-bege" />
+        {adesivo ? null : <><div role="group" aria-label="Formato" className="flex gap-5">{FORMATOS.map(([f, n]) => <button key={f} type="button" aria-pressed={formato === f} onClick={() => setFormato(f)} className={opcao(formato === f)}>{n}</button>)}</div>
+        <span aria-hidden className="my-3 w-px bg-bege" /></>}
         <div role="group" aria-label="Versão" className="flex gap-5">{(["claro", "escuro"] as const).map((m) => <button key={m} type="button" aria-pressed={modo === m} onClick={() => setModo(m)} className={opcao(modo === m)}>{m === "claro" ? "Claro" : "Escuro"}</button>)}</div>
       </div>
       <div
         className="mx-auto mt-2 flex-none touch-pan-y overflow-hidden rounded-lg shadow-[0_12px_24px_-10px_rgba(43,20,32,.4)] select-none"
-        style={{ width: 360 * e, height: ALTURA[formato] * e }}
+        // o xadrez mostra que o fundo do adesivo é transparente
+        style={adesivo ? { width: 340, maxWidth: "100%", height: 310, display: "grid", placeItems: "center", background: "repeating-conic-gradient(#d4d4cc 0 25%, #ecece6 0 50%) 0 0 / 20px 20px" } : { width: 360 * e, height: ALTURA[formato] * e }}
         onPointerDown={(ev) => { inicio.current = ev.clientX; }}
         onPointerUp={(ev) => {
           const d = inicio.current === null ? 0 : ev.clientX - inicio.current;
@@ -100,7 +113,7 @@ export function Painel({ nome, versao, corInicial, corDaCapa, impedido, arrastar
           if (Math.abs(d) > 40) arrastar?.(d < 0 ? 1 : -1);
         }}
       >
-        <div inert style={{ width: 360, transform: `scale(${e})`, transformOrigin: "top left" }}>{arte({ ref, pal, formato })}</div>
+        <div inert style={adesivo ? { transform: "scale(.92)" } : { width: 360, transform: `scale(${e})`, transformOrigin: "top left" }}>{arte({ ref, pal, formato })}</div>
       </div>
       {children}
       <div role="group" aria-label="Cor" className="mt-2 flex flex-wrap justify-center">
@@ -121,8 +134,8 @@ export function Painel({ nome, versao, corInicial, corDaCapa, impedido, arrastar
           <button type="button" disabled className={`${cheio} bg-bordo text-creme-quente opacity-60`}>Preparando imagem…</button>
         ) : (
           <>
-            {podeCompartilhar ? <button type="button" onClick={compartilhar} className={`${cheio} bg-bordo text-creme-quente`}>Compartilhar</button> : null}
-            <a href={imagem.url} download={imagem.arquivo.name} className={`grid place-items-center ${cheio} ${podeCompartilhar ? "border border-linha text-bordo" : "bg-bordo text-creme-quente"}`}>Salvar imagem</a>
+            {adesivo ? <button type="button" onClick={copiar} className={`${cheio} bg-bordo text-creme-quente`}>Copiar adesivo</button> : podeCompartilhar ? <button type="button" onClick={compartilhar} className={`${cheio} bg-bordo text-creme-quente`}>Compartilhar</button> : null}
+            <a href={imagem.url} download={imagem.arquivo.name} className={`grid place-items-center ${cheio} ${adesivo || podeCompartilhar ? "border border-linha text-bordo" : "bg-bordo text-creme-quente"}`}>{adesivo ? "Salvar" : "Salvar imagem"}</a>
           </>
         )}
       </div>
