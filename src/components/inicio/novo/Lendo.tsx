@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { CamposProgresso } from "@/components/CamposProgresso";
 import { CapaLivro } from "@/components/CapaLivro";
 import { PainelContextual } from "@/components/PainelContextual";
@@ -109,17 +109,17 @@ function usePassos(l: LivroSalvo) {
 }
 
 /** um livro em andamento: cartão baixo, com a capa, um fio de progresso e as duas ações */
-function Cartao({ l, cor, junto, so }: { l: LivroSalvo; cor: string; junto?: { id: string; nomes: string }; so: boolean }) {
+function Cartao({ l, cor, junto }: { l: LivroSalvo; cor: string; junto?: { id: string; nomes: string } }) {
   const { registrar, folha } = usePassos(l);
   const p = percentualDoLivro(l);
   const rotulo = rotuloDoProgresso(l).replace(/^./, (c) => c.toLowerCase());
   return (
-    <article className={`flex flex-none snap-center gap-3.5 rounded-[20px] p-3.5 lg:w-auto ${so ? "w-full" : "w-[min(304px,82vw)]"}`} style={{ background: cor, color: CREME }}>
-      <Link href={`/livro/${l.id}`} aria-label={`abrir ${l.titulo}`} className="w-[76px] flex-none">
+    <article className="flex w-full gap-3.5 rounded-[20px] p-3.5 lg:gap-5 lg:p-4" style={{ background: cor, color: CREME }}>
+      <Link href={`/livro/${l.id}`} aria-label={`abrir ${l.titulo}`} className="w-[76px] flex-none lg:w-[92px]">
         <CapaLivro titulo={l.titulo} capa={l.capa} cor={corDoLivro(l.id)} carregarLogo className={`w-full ${capaLisa}`} />
       </Link>
       <div className="flex min-w-0 flex-1 flex-col">
-        <Link href={`/livro/${l.id}`} className={`line-clamp-2 font-revista leading-[1.15] ${l.titulo.length > 24 ? "text-[16px]" : "text-[19px]"}`}>{l.titulo}</Link>
+        <Link href={`/livro/${l.id}`} className={`line-clamp-2 font-revista leading-[1.15] ${l.titulo.length > 24 ? "text-[16px] lg:text-[22px]" : "text-[19px] lg:text-[24px]"}`}>{l.titulo}</Link>
         {junto ? <Link href={`/co-read/${junto.id}`} className="mt-0.5 truncate text-[13px] underline underline-offset-4">com {junto.nomes}</Link> : <p className="mt-0.5 truncate text-[13px] opacity-85">{l.autor}</p>}
         <div className="mt-auto">
           {p !== null ? (
@@ -167,9 +167,47 @@ export function Lendo() {
       </section>
     );
 
+  return <Carrossel lendo={lendo} junto={junto} />;
+}
+
+/** um livro por vez: desliza com o dedo; as bolinhas e, no computador, as setas também passam */
+function Carrossel({ lendo, junto }: { lendo: LivroSalvo[]; junto: Map<string, { id: string; nomes: string }> }) {
+  const trilho = useRef<HTMLUListElement>(null);
+  const [posicao, setPosicao] = useState(0);
+  const atual = Math.min(posicao, lendo.length - 1);
+  const ir = (i: number) => {
+    const alvo = trilho.current?.children[i] as HTMLElement | undefined;
+    if (alvo) trilho.current!.scrollTo({ left: alvo.offsetLeft - (trilho.current!.children[0] as HTMLElement).offsetLeft, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  };
+  const seta = (d: 1 | -1) => (
+    <button type="button" aria-label={d < 0 ? "livro anterior" : "próximo livro"} disabled={d < 0 ? atual === 0 : atual === lendo.length - 1} onClick={() => ir(atual + d)} className="hidden size-11 place-items-center text-bordo disabled:opacity-30 lg:grid">
+      <svg aria-hidden width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={d < 0 ? "m15 5-7 7 7 7" : "m9 5 7 7-7 7"} /></svg>
+    </button>
+  );
   return (
-    <section aria-label="lendo agora" data-tour="lendo" className="flex snap-x snap-mandatory gap-2.5 overflow-x-auto px-4 [scrollbar-width:none] lg:grid lg:grid-cols-[repeat(auto-fit,minmax(270px,1fr))] lg:gap-3 lg:overflow-visible lg:px-0">
-      {lendo.map((l, i) => <Cartao key={l.id} l={l} cor={CORES[i % 3]} junto={junto.get(l.id)} so={lendo.length === 1} />)}
+    <section aria-label="lendo agora" aria-roledescription="carrossel" data-tour="lendo" className="min-w-0">
+      <ul
+        ref={trilho}
+        onScroll={(e) => setPosicao(Math.round(e.currentTarget.scrollLeft / Math.max(1, e.currentTarget.clientWidth)))}
+        className="flex snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
+        {lendo.map((l, i) => (
+          <li key={l.id} aria-label={`${i + 1} de ${lendo.length}`} inert={i !== atual} className="flex w-full flex-none snap-center snap-always px-4 lg:px-0">
+            <Cartao l={l} cor={CORES[i % 3]} junto={junto.get(l.id)} />
+          </li>
+        ))}
+      </ul>
+      {lendo.length > 1 ? (
+        <div className="mt-1 flex items-center justify-center">
+          {seta(-1)}
+          {lendo.map((l, i) => (
+            <button key={l.id} type="button" onClick={() => ir(i)} aria-label={`mostrar ${l.titulo}`} aria-current={i === atual ? "true" : undefined} className="grid h-7 min-w-6 place-items-center">
+              <span className={`block h-1.5 rounded-full transition-all motion-reduce:transition-none ${i === atual ? "w-5 bg-bordo" : "w-1.5 bg-bege"}`} />
+            </button>
+          ))}
+          {seta(1)}
+        </div>
+      ) : null}
     </section>
   );
 }
