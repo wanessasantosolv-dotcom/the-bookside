@@ -288,12 +288,13 @@ function Barra({ rotulo, pct, texto, suave }: { rotulo: string; pct: number; tex
 function SeusClubes({ clubes, dados, eu }: { clubes: ResumoClube[]; dados: Dados; eu: string | null }) {
   return (
     <section aria-labelledby="c-clubes" className="min-w-0">
-      <div className="mb-3 flex items-baseline justify-between gap-3">
+      <div className="mb-3 flex items-center justify-between gap-3">
         <h2 id="c-clubes" className="font-revista text-[22px] leading-none text-ameixa">
           Seus clubes
         </h2>
-        <Link href="/clubes/novo" className="text-[12px] font-semibold text-bordo">
-          + Novo clube
+        <Link href="/clubes/novo" className="flex h-11 flex-none items-center gap-1.5 rounded-full bg-bordo pr-5 pl-4 text-[14px] font-semibold text-creme hover:bg-bordo-suave">
+          <svg aria-hidden width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg>
+          Novo clube
         </Link>
       </div>
       {clubes.length ? (
