@@ -20,7 +20,7 @@ const CREME = "#f6f0e5";
 const MANTEIGA = "#f1dfa0";
 
 /** cada fase tem cor, ilustração e ícone; "espiar" é o texto de quem abre uma fase que não é a atual */
-const VISUAL: Record<Fase, { nome: string; cor: string; espiar: string; icone: string; arte: ReactNode }> = {
+export const VISUAL: Record<Fase, { nome: string; cor: string; espiar: string; icone: string; arte: ReactNode }> = {
   escolher: {
     nome: "escolhendo",
     cor: "bg-manteiga text-ameixa",
@@ -140,7 +140,7 @@ export function BlocoDaFase() {
   const [espiando, setEspiando] = useState<Fase | null>(null);
   const aberta = espiando ?? fase;
   return (
-    <ol aria-label="Fases do clube" className="flex h-[272px] gap-1.5 sm:h-[176px] sm:gap-2">
+    <ol aria-label="Fases do clube" className="flex h-[132px] gap-1.5 sm:h-[176px] sm:gap-2">
       {fases.map((f, i) => {
         const v = VISUAL[f.id];
         const abre = f.id === aberta;
@@ -148,24 +148,24 @@ export function BlocoDaFase() {
           <li
             key={f.id}
             aria-current={i === atual ? "step" : undefined}
-            className={`min-w-0 transition-[flex-grow] duration-200 motion-reduce:transition-none ${abre ? "flex-[1_1_0]" : "flex-[0_0_44px] sm:flex-[0_0_64px]"}`}
+            className={`min-w-0 transition-[flex-grow] duration-200 motion-reduce:transition-none ${abre ? "flex-[1_1_0]" : "flex-[0_0_40px] sm:flex-[0_0_64px]"}`}
           >
             <button
               type="button"
               aria-expanded={abre}
               aria-label={abre ? undefined : v.nome}
               onClick={() => setEspiando(f.id === fase ? null : f.id)}
-              className={`inverso flex size-full overflow-hidden rounded-2xl text-left ${v.cor} ${abre ? "flex-col justify-between p-4 sm:flex-row-reverse sm:items-center sm:gap-6 sm:px-6" : "items-center justify-center"}`}
+              className={`inverso flex size-full overflow-hidden rounded-2xl text-left ${v.cor} ${abre ? "flex-row-reverse items-center gap-2 p-3.5 sm:gap-6 sm:p-4 sm:px-6" : "items-center justify-center"}`}
             >
               {abre ? (
                 <>
-                  <svg viewBox="0 0 148 96" preserveAspectRatio="xMinYMid meet" aria-hidden className="h-[96px] w-full flex-none sm:h-[120px] sm:w-[185px]">
+                  <svg viewBox="0 0 148 96" preserveAspectRatio="xMinYMid meet" aria-hidden className="hidden flex-none sm:block sm:h-[120px] sm:w-[185px]">
                     {v.arte}
                   </svg>
                   <span className="block min-w-0 sm:flex-1">
-                    <span className="block text-[20px] leading-tight min-[360px]:text-[24px] font-medium sm:text-[28px]">{v.nome}</span>
-                    <span className="mt-1 block text-[14px] leading-snug">{i === atual ? frases.agora : v.espiar}</span>
-                    <span className="mt-2 block text-[12px] leading-snug sm:text-[13px]">{i === atual ? frases.depois : i < atual ? "O clube já passou por aqui" : "Ainda vem por aí"}</span>
+                    <span className="block text-[19px] leading-tight font-medium min-[380px]:text-[21px] sm:text-[28px]">{v.nome}</span>
+                    <span className="mt-0.5 line-clamp-2 block text-[13px] leading-snug sm:mt-1 sm:text-[14px]">{i === atual ? frases.agora : v.espiar}</span>
+                    <span className="mt-1 line-clamp-2 block text-[12px] leading-snug opacity-85 sm:mt-2 sm:text-[13px]">{i === atual ? frases.depois : i < atual ? "O clube já passou por aqui" : "Ainda vem por aí"}</span>
                   </span>
                 </>
               ) : (

@@ -8,14 +8,14 @@ import { Emblema } from "@/components/clube/Emblema";
 import { emblemaDe, lerIdentidade, paletaDe } from "@/lib/identidade";
 
 /** A foto redonda do clube; sem foto, o emblema ou a inicial (mesma regra do cartão em Comunidade). */
-function FotoDoClube() {
+export function FotoDoClube({ tamanho = 72 }: { tamanho?: number }) {
   const { clube } = useClube();
   const ident = lerIdentidade(clube.identidade);
-  if (ident && (ident.emblema?.noAvatar || !clube.foto)) return <Emblema e={emblemaDe(ident, clube.nome)} paleta={paletaDe(ident)} tamanho={72} className="block" />;
+  if (ident && (ident.emblema?.noAvatar || !clube.foto)) return <Emblema e={emblemaDe(ident, clube.nome)} paleta={paletaDe(ident)} tamanho={tamanho} className="block" />;
   if (clube.foto)
     // eslint-disable-next-line @next/next/no-img-element
-    return <img src={clube.foto} alt="" className="block size-[72px] rounded-full border-4 border-creme bg-creme object-cover" />;
-  return <span aria-hidden className="grid size-[72px] place-items-center rounded-full border-4 border-creme bg-rosa-fundo font-revista text-[28px] text-bordo">{clube.nome.charAt(0)}</span>;
+    return <img src={clube.foto} alt="" style={{ width: tamanho, height: tamanho }} className="block rounded-full border-4 border-creme bg-creme object-cover" />;
+  return <span aria-hidden style={{ width: tamanho, height: tamanho, fontSize: tamanho * 0.4 }} className="grid place-items-center rounded-full border-4 border-creme bg-rosa-fundo font-revista text-bordo">{clube.nome.charAt(0)}</span>;
 }
 
 /** Cabeçalho do clube: capa, foto, nome e os atalhos para pessoas e conversa (sem abas). */
