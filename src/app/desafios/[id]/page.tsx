@@ -218,7 +218,7 @@ function Detalhe() {
 
 export default function DesafioPage() {
   return (
-    <AppShell aba="jornada">
+    <AppShell aba="clubes">
       <div className="flex flex-1 flex-col font-sans lg:bg-jornal lg:px-12 lg:py-8">
         <div className="mx-auto flex w-full max-w-[1080px] flex-1 flex-col lg:flex-none"><ComConta><Detalhe /></ComConta></div>
       </div>

@@ -9,6 +9,7 @@ import { AppShell } from "@/components/AppShell";
 import { CapaAuto } from "@/components/CapaAuto";
 import { Emblema } from "@/components/clube/Emblema";
 import { Avatares } from "@/components/clube/Pecas";
+import { ListaDeDesafios } from "@/components/desafios/Lista";
 import { ComConta, ErroOuFalta } from "@/components/social/Estados";
 import { andamento, encontrosDe, marcarMarca, marcarProgresso, meusClubes, modoDe, progressoDoClube, type Encontro, type Progresso, type ResumoClube } from "@/lib/clubes";
 import { temas } from "@/lib/dados";
@@ -70,11 +71,13 @@ function semanaAtual() {
 const pctDe = (pagina: number | null | undefined, total: number | null | undefined, terminou?: boolean) =>
   terminou ? 100 : total && pagina ? Math.min(100, Math.round((pagina / total) * 100)) : 0;
 
+type Aba = "clubes" | "junto" | "desafios";
+
 function Conteudo() {
   const eu = useMeuId();
-  const [aba, setAba] = useState<"clubes" | "junto">("clubes");
-  useEffect(() => { const ler = () => setAba(new URLSearchParams(window.location.search).get("aba") === "junto" ? "junto" : "clubes"); ler(); window.addEventListener("popstate", ler); return () => window.removeEventListener("popstate", ler); }, []);
-  function trocar(a: "clubes" | "junto") { setAba(a); const u = new URL(window.location.href); if (a === "junto") u.searchParams.set("aba", "junto"); else u.searchParams.delete("aba"); window.history.pushState(null, "", u); }
+  const [aba, setAba] = useState<Aba>("clubes");
+  useEffect(() => { const ler = () => { const a = new URLSearchParams(window.location.search).get("aba"); setAba(a === "junto" || a === "desafios" ? a : "clubes"); }; ler(); window.addEventListener("popstate", ler); return () => window.removeEventListener("popstate", ler); }, []);
+  function trocar(a: Aba) { setAba(a); const u = new URL(window.location.href); if (a === "clubes") u.searchParams.delete("aba"); else u.searchParams.set("aba", a); u.searchParams.delete("codigo"); u.searchParams.delete("concluidos"); window.history.pushState(null, "", u); }
   const meusLivros = usePerfil((s) => s.livros);
   const leiturasConsulta = useConsulta(minhasLeiturasJuntas, [eu]);
   const listaClubes = useConsulta(meusClubes, [eu]);
@@ -156,13 +159,13 @@ function Conteudo() {
       </Link>
     </header>
     <nav aria-label="Comunidade" className="mx-auto my-5 flex w-fit gap-1 rounded-full bg-creme-quente p-1">
-      {([["clubes","Clubes"],["junto","Ler junto"]] as const).map(([id,n])=><button key={id} type="button" aria-pressed={aba===id} onClick={()=>trocar(id)} className={`flex min-h-10 items-center gap-2 rounded-full px-5 text-sm ${aba===id?"bg-creme font-semibold text-bordo shadow-sm":"text-cinza"}`}><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">{id==="clubes"?<><circle cx="9" cy="8" r="3"/><path d="M3 20v-3a6 6 0 0 1 12 0v3M16 5a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 5"/></>:<><path d="M12 7c-3-3-6-4-9-3v15c3-1 6 0 9 3 3-3 6-4 9-3V4c-3-1-6 0-9 3v15"/></>}</svg>{n}</button>)}
+      {([["clubes","Clubes"],["junto","Ler junto"],["desafios","Desafios"]] as const).map(([id,n])=><button key={id} type="button" aria-pressed={aba===id} onClick={()=>trocar(id)} className={`flex min-h-10 items-center gap-2 rounded-full px-4 text-sm whitespace-nowrap sm:px-5 ${aba===id?"bg-creme font-semibold text-bordo shadow-sm":"text-cinza"}`}><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">{id==="clubes"?<><circle cx="9" cy="8" r="3"/><path d="M3 20v-3a6 6 0 0 1 12 0v3M16 5a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 5"/></>:id==="desafios"?<path d="M7 3h10v6a5 5 0 0 1-10 0V3ZM7 5H3v3a4 4 0 0 0 5 4m9-7h4v3a4 4 0 0 1-5 4m-4 2v6m-4 1h8"/>:<><path d="M12 7c-3-3-6-4-9-3v15c3-1 6 0 9 3 3-3 6-4 9-3V4c-3-1-6 0-9 3v15"/></>}</svg>{n}</button>)}
     </nav>
     {aba==="clubes"?<>
       {listaClubes.erro?<ErroOuFalta erro={listaClubes.erro} onTentar={listaClubes.recarregar}/>:null}
       {listaClubes.carregando&&!clubes?<p className="py-8 text-sm text-cinza" role="status">Carregando clubes…</p>:d?<SeusClubes clubes={d.clubes} dados={d} eu={eu}/>:null}
       <Link href="/clubes/entrar" className="mt-4 flex min-h-12 items-center justify-center gap-2 rounded-xl border border-dashed border-bege px-4 text-sm text-bordo">Entrar em um clube com convite <span aria-hidden>↗</span></Link>
-    </>:<>
+    </>:aba==="desafios"?<div className="font-sans"><ListaDeDesafios /></div>:<>
       {leiturasConsulta.erro?<ErroOuFalta erro={leiturasConsulta.erro} onTentar={leiturasConsulta.recarregar}/>:null}
       {convites.length?<Convites convites={convites} depois={recarregar}/>:null}
       <section className="mt-4">

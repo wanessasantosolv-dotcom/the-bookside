@@ -1,8 +1,8 @@
 /**
  * Caderno de leitura — dados e paginação (puro, sem React).
  *
- * Um journal de papel que já nasce montado com a estante: meses, livros,
- * notas e resenhas. A pessoa escreve, pinta e cola por cima.
+ * Um journal de papel que já nasce montado com a estante: os meses, os lidos e
+ * os próximos. O que a pessoa escreve sobre um livro abre ao tocar na capa dele.
  * Nada é inventado: sem data, sem nota ou sem texto, o campo não aparece.
  * As linhas têm capacidade fixa, então a mesma paginação vale no celular
  * (uma folha), no computador (duas) e no PDF.
@@ -27,15 +27,10 @@ export type Leitura = {
   releitura: boolean;
 };
 
-/** uma linha de anotação do livro: a que a pessoa escreveu no caderno, um trecho, a citação ou a anotação da ficha */
-export type Nota = { chave: string; texto: string; pagina?: number; trecho?: boolean };
-
-/** linhas já quebradas: a mesma paginação vale na tela e no PDF */
+/** as páginas gerais do ano; a mesma paginação vale na tela e no PDF */
 export type Folha =
   | { id: string; tipo: "rosto"; fotos: LivroSalvo[] }
   | { id: string; tipo: "mes"; mes: number }
-  | { id: string; tipo: "livro"; livro: LivroSalvo; leitura?: Leitura; destaque?: string[]; bilhete?: Nota; linhas: string[] }
-  | { id: string; tipo: "continua"; livro: LivroSalvo; linhas: string[] }
   | { id: string; tipo: "lidos"; leituras: Leitura[]; primeira: boolean; ultima: boolean }
   | { id: string; tipo: "proximas"; livros: LivroSalvo[]; de: number };
 
@@ -69,75 +64,7 @@ export function anosDoCaderno(livros: LivroSalvo[]): string[] {
   return [...s].sort().reverse();
 }
 
-/** destaques importados podem ser centenas: o caderno fica com os primeiros */
-const MAX_TRECHOS = 30;
-
-export function notasDoLivro(l: LivroSalvo, escritas: AnotacaoCaderno[] = []): Nota[] {
-  const out: Nota[] = escritas.map((n) => ({ chave: n.id, texto: n.texto, pagina: n.pagina }));
-  if (l.anotacao?.trim()) out.push({ chave: "a", texto: l.anotacao.trim() });
-  if (l.citacao?.trim()) out.push({ chave: "c", texto: l.citacao.trim(), trecho: true });
-  for (const [i, t] of (l.trechos ?? []).slice(0, MAX_TRECHOS).entries()) {
-    if (t.texto?.trim()) out.push({ chave: `t${i}`, texto: t.texto.trim(), pagina: t.pagina, trecho: true });
-    if (t.nota?.trim()) out.push({ chave: `n${i}`, texto: t.nota.trim(), pagina: t.pagina });
-  }
-  return out;
-}
-
-/** quebra o texto em linhas de até `max` letras (maiúsculas e letras largas valem mais) */
-export function quebrar(texto: string, max: number): string[] {
-  const peso = (t: string) => [...t].reduce((s, c) => s + (/[A-ZÀ-ÝmwMW@%]/.test(c) ? 1.6 : 1), 0);
-  const linhas: string[] = [];
-  for (const par of texto.split(/\n+/)) {
-    let atual = "";
-    for (let palavra of par.trim().split(/\s+/)) {
-      while (peso(palavra) > max) {
-        if (atual) linhas.push(atual);
-        atual = "";
-        const corte = Math.max(1, Math.floor(max / 1.6));
-        linhas.push(palavra.slice(0, corte));
-        palavra = palavra.slice(corte);
-      }
-      if (atual && peso(`${atual} ${palavra}`) > max) {
-        linhas.push(atual);
-        atual = palavra;
-      } else atual = atual ? `${atual} ${palavra}` : palavra;
-    }
-    if (atual) linhas.push(atual);
-  }
-  return linhas;
-}
-
-const LETRAS = 36;
-const LINHAS = { lendo: 7, lido: 4, continua: 18 };
 const fatiar = <T,>(xs: T[], n: number): T[][] => Array.from({ length: Math.ceil(xs.length / n) }, (_, i) => xs.slice(i * n, i * n + n));
-
-/** as folhas de um livro: a principal e, se o texto for longo, as continuações */
-function folhasDoLivro(livro: LivroSalvo, leitura: Leitura | undefined, escritas: AnotacaoCaderno[]): Folha[] {
-  const id = leitura?.chave ?? livro.id;
-  const antiga = id.includes("#r");
-  const notas = antiga ? [] : notasDoLivro(livro, escritas);
-  const resenha = antiga ? "" : (livro.resenha?.trim() ?? "");
-  const curta = leitura && resenha ? quebrar(resenha, 21) : [];
-  const destaque = curta.length && curta.length <= 4 ? curta : undefined;
-  // a primeira anotação curta vira bilhete
-  const candidato = leitura ? notas.find((n) => n.texto.length <= 60) : undefined;
-  // com frase em destaque e mais anotações, não sobra lugar para ele: vai junto nas linhas
-  const bilhete = destaque && notas.length > 1 ? undefined : candidato;
-  let linhas: string[] = [];
-  if (resenha && !destaque) linhas.push(...quebrar(resenha, LETRAS));
-  for (const n of notas) {
-    if (n === bilhete) continue;
-    if (linhas.length) linhas.push("");
-    linhas.push(...quebrar(`${n.trecho ? `“${n.texto}”` : n.texto}${n.pagina ? ` (p. ${n.pagina})` : ""}`, LETRAS));
-  }
-  const cabem = leitura ? (destaque ? LINHAS.lido : LINHAS.lido + 3) : LINHAS.lendo;
-  // por uma ou duas linhas não vale outra folha: tira os respiros
-  if (linhas.length > cabem && linhas.filter(Boolean).length <= cabem) linhas = linhas.filter(Boolean);
-  return [
-    { id: `livro:${id}`, tipo: "livro", livro, leitura, destaque, bilhete, linhas: linhas.slice(0, cabem) },
-    ...fatiar(linhas.slice(cabem), LINHAS.continua).map((xs, i): Folha => ({ id: `livro:${id}:${i + 1}`, tipo: "continua", livro, linhas: xs })),
-  ];
-}
 
 const diaLocal = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 export const diaDe = (iso?: string) => (iso ? (iso.length === 10 ? iso : diaLocal(new Date(iso))) : "");
@@ -158,21 +85,16 @@ export function diasDoMes(livros: LivroSalvo[], leituras: Leitura[], ano: string
   return dias;
 }
 
-/** todas as folhas do ano, na ordem em que a pessoa viveu: o mês e, logo depois, os livros terminados nele */
-export function montarFolhas(d: { livros: LivroSalvo[]; leituras: Leitura[]; proximas: LivroSalvo[]; ano: string; anotacoes?: Record<string, AnotacaoCaderno[]> }): Folha[] {
+/** todas as folhas do ano: o rosto, os meses com leitura, os lidos e os próximos */
+export function montarFolhas(d: { livros: LivroSalvo[]; leituras: Leitura[]; proximas: LivroSalvo[]; ano: string }): Folha[] {
   const hoje = new Date();
   const atual = d.ano === String(hoje.getFullYear());
   const lendo = atual ? d.livros.filter((l) => l.status === "lendo") : [];
-  const doLivro = (l: LivroSalvo, x?: Leitura) => folhasDoLivro(l, x, d.anotacoes?.[l.id] ?? []);
   const f: Folha[] = [{ id: "rosto", tipo: "rosto", fotos: [lendo[0], d.leituras.at(-1)?.livro, d.leituras.at(-2)?.livro].filter((l): l is LivroSalvo => !!l).filter((l, i, xs) => xs.findIndex((x) => x.id === l.id) === i).slice(0, 2) }];
   for (let mes = 0; mes < 12; mes++) {
-    const terminados = leiturasDoMes(d.leituras, mes);
-    if (!terminados.length && !diasDoMes(d.livros, d.leituras, d.ano, mes).size && !(atual && mes === hoje.getMonth())) continue;
+    if (!leiturasDoMes(d.leituras, mes).length && !diasDoMes(d.livros, d.leituras, d.ano, mes).size && !(atual && mes === hoje.getMonth())) continue;
     f.push({ id: `mes:${mes + 1}`, tipo: "mes", mes });
-    for (const x of terminados) f.push(...doLivro(x.livro, x));
   }
-  for (const x of d.leituras) if (x.soAno) f.push(...doLivro(x.livro, x));
-  for (const l of lendo) f.push(...doLivro(l));
   const grupos = d.leituras.length ? fatiar(d.leituras, 16) : [[]];
   if (grupos.at(-1)!.length === 16) grupos.push([]);
   grupos.forEach((leituras, i) => f.push({ id: `lidos:${i + 1}`, tipo: "lidos", leituras, primeira: i === 0, ultima: i === grupos.length - 1 }));

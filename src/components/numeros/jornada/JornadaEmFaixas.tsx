@@ -5,13 +5,16 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { CapaLivro } from "@/components/CapaLivro";
 import { useHidratado } from "@/components/PerfilHidratacao";
+import { Selo } from "@/components/desafios/Selo";
 import { corDoLivro } from "@/lib/cores";
+import { meusDesafios, modelos, type Desafio } from "@/lib/desafios";
 import { diasDeLeituraNoAno, MESES } from "@/lib/jornada";
 import { leiturasConcluidas } from "@/lib/leituras";
 import { paisesDasAutoras, type Pais } from "@/lib/nacionalidade";
 import { useClassificacoes } from "@/lib/generos";
 import { anoDaRetrospectiva, calcularNumeros, generoDoLivro, mesDoReview, numero } from "@/lib/numeros";
 import { usePerfil, type LivroSalvo } from "@/lib/perfil-store";
+import { useConsulta, useMeuId } from "@/lib/social";
 import { Compartilhar } from "./Compartilhar";
 import { Corrigir } from "./Corrigir";
 import { DetalheAno, DetalheFormatos, DetalheGeneros, DetalheMarcantes, DetalheMeses, DetalhePaises, marcantesDoAno, type GeneroLido, type PaisLido } from "./Detalhes";
@@ -46,13 +49,6 @@ function CapasDoAno({ livros }: { livros: LivroSalvo[] }) {
 
 const CORES_DOS_GENEROS = ["#b0526b", "#8297d1", "#e3c766", "#9aa648"];
 
-const ATALHOS = [
-  { href: "/caderno", nome: "caderno", icone: "M5 3h13a2 2 0 0 1 2 2v16H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm3 0v18m3-12h6m-6 4h4" },
-  { href: "/numeros/calendario", nome: "calendário", icone: "M4 5h16v16H4zM8 3v4m8-4v4M4 10h16m-12 4h1m3 0h1m3 0h1" },
-  { href: "/desafios", nome: "desafios", icone: "M7 3h10v6a5 5 0 0 1-10 0V3ZM7 5H3v3a4 4 0 0 0 5 4m9-7h4v3a4 4 0 0 1-5 4m-4 2v6m-4 1h8" },
-  { href: "/journal", nome: "retrôs", icone: "M12 5C9 3 6 3 3 4v15c3-1 6-1 9 1 3-2 6-2 9-1V4c-3-1-6-1-9 1Zm0 0v15M6 8h3m6 0h3" },
-];
-
 /** os países de quem escreveu os livros; null enquanto consulta */
 function usePaises(lidos: LivroSalvo[]): PaisLido[] | null {
   const chave = [...new Set(lidos.map((l) => l.autor).filter(Boolean))].sort().join("|");
@@ -83,6 +79,18 @@ function usePaises(lidos: LivroSalvo[]): PaisLido[] | null {
     }
     return [...por.values()].sort((a, b) => b.qtd - a.qtd);
   }, [chave, r, lidos]);
+}
+
+/** os desafios que a pessoa cumpriu no ano, do mais novo ao mais antigo */
+function useCumpridos(ano: number): Desafio[] {
+  const eu = useMeuId();
+  const consulta = useConsulta(async () => (eu ? meusDesafios().catch(() => null) : null), [eu]);
+  return useMemo(() => {
+    const fim = new Map((consulta.dados?.participantes ?? []).filter((p) => p.usuario_id === eu && p.concluido_em).map((p) => [p.desafio_id, p.concluido_em!]));
+    return (consulta.dados?.desafios ?? [])
+      .filter((d) => fim.has(d.id) && new Date(fim.get(d.id)!).getFullYear() === ano)
+      .sort((a, b) => fim.get(b.id)!.localeCompare(fim.get(a.id)!));
+  }, [consulta.dados, eu, ano]);
 }
 
 /** o gênero principal de cada livro (o mesmo da página do livro); "ficção geral" diz pouco e fica por último */
@@ -124,6 +132,7 @@ export function JornadaEmFaixas() {
   const n = useMemo(() => calcularNumeros(livros, visivel === atual ? meta : null, visivel), [livros, meta, visivel, atual]);
   const paises = usePaises(n.lidos);
   const generos = useGeneros(n.lidos);
+  const cumpridos = useCumpridos(visivel);
 
   const faixas = useMemo(() => {
     const lista: Faixa[] = [];
@@ -308,7 +317,8 @@ export function JornadaEmFaixas() {
   }
 
   if (!hidratado) return null;
-  const revista = visivel === atual ? mesDoReview() : null;
+  // a estrela no botão: saiu a do mês ou a do ano
+  const novidade = !!mesDoReview() || anoDaRetrospectiva() !== null;
   const [doAno, ...linhas] = faixas;
   const doMaisNovo = [...n.lidos].sort((a, b) => (b.lidoEm ?? "").localeCompare(a.lidoEm ?? ""));
   const guardar = (id: Id) => (el: HTMLButtonElement | null) => { if (el) lugares.current.set(id, el); else lugares.current.delete(id); };
@@ -323,16 +333,23 @@ export function JornadaEmFaixas() {
       <div inert={travada} className="flex flex-1 flex-col font-sans">
         <header className="flex h-[54px] flex-none items-center justify-between px-5 lg:h-20 lg:px-10">
           <h1 className="text-[26px] leading-tight font-medium text-ameixa">jornada</h1>
+          <span className="flex items-center gap-3">
+            <Link href="/journal" className="flex h-9 items-center gap-1.5 rounded-full border border-bege px-3.5 text-[14px] font-semibold text-bordo hover:border-bordo">
+              {novidade ? <Estrela className="size-3" /> : null}
+              retrospectivas
+              {novidade ? <span className="sr-only">, tem uma nova</span> : null}
+            </Link>
           <select aria-label="Ano da jornada" value={visivel} onChange={(e) => trocarAno(Number(e.target.value))} className="h-11 bg-creme text-[16px] font-semibold text-bordo">
             {anos.map((y) => <option key={y} value={y}>{y}</option>)}
           </select>
+          </span>
         </header>
         <button ref={guardar("ano")} type="button" onClick={() => abrir("ano")} className="flex flex-none items-end justify-between gap-4 px-5 pb-1 text-left -outline-offset-4 lg:px-10">
           <span className="flex-none text-[50px] leading-[1.1] font-light tracking-[-.055em] text-bordo lg:text-[76px]">{doAno.titulo}</span>
           {n.meta ? <span className="pb-2 text-right text-[13px] leading-[1.4] text-cinza lg:pb-4 lg:text-[15px]">{doAno.sub}</span> : null}
         </button>
         {n.total ? <CapasDoAno livros={doMaisNovo} /> : null}
-        <div className="mx-5 flex flex-none flex-wrap gap-2 lg:mx-10 lg:gap-3">
+        <div className="mx-5 mb-5 flex flex-none flex-wrap gap-2 lg:mx-10 lg:mb-10 lg:gap-3">
           {linhas.map((f) => {
             const largo = f.id === "marcantes";
             return (
@@ -351,30 +368,25 @@ export function JornadaEmFaixas() {
               <span className="mt-auto flex pt-2.5">{doAno.visual}</span>
             </button>
           ) : null}
+          {/* só o que já foi cumprido; começar um desafio é na comunidade */}
+          {cumpridos.length ? (
+            <Link href="/comunidade?aba=desafios&concluidos=1" className={`${bloco(true)} lg:!min-h-[92px] ${css.desafios}`}>
+              <span className="block pr-40 text-[13px] leading-5 opacity-80 lg:text-[14px]">{cumpridos.length === 1 ? "desafio cumprido" : "desafios cumpridos"}</span>
+              <span className="line-clamp-2 pr-40 text-[20px] leading-[1.2] tracking-[-.03em] break-words text-[var(--acento)] lg:text-[25px]">{cumpridos.length === 1 ? cumpridos[0].titulo : numero(cumpridos.length)}</span>
+              <span aria-hidden className="absolute top-1/2 right-4 flex -translate-y-1/2 gap-1.5">
+                {cumpridos.slice(0, 3).map((d) => {
+                  const m = modelos.find((x) => x.id === d.modelo);
+                  return <Selo key={d.id} tipo={d.tipo} numero={d.meta} rotulo={m?.titulo ?? (d.clube_id ? "clube" : "desafio")} cor={m?.cor} estado="concluido" tamanho={46} />;
+                })}
+              </span>
+            </Link>
+          ) : null}
         </div>
         {!n.total ? (
           <p className="px-5 py-6 text-[15px] text-cinza lg:px-10">
             Nenhuma leitura concluída em {visivel}. <Link href="/estantes" className="font-semibold text-bordo">Ir para as estantes</Link>
           </p>
         ) : null}
-        {revista ? (
-          <Link href={`/retrospectivas/${revista.ano}-${String(revista.mes + 1).padStart(2, "0")}`} className="flex min-h-11 items-center justify-between px-5 pt-2 text-[15px] font-semibold text-bordo lg:px-10">
-            retrospectiva de {MESES[revista.mes].toLowerCase()} <span aria-hidden>→</span>
-          </Link>
-        ) : null}
-        {anoDaRetrospectiva() === visivel ? (
-          <Link href={`/retrospectivas/${visivel}`} className="flex min-h-11 items-center justify-between px-5 pt-2 text-[15px] font-semibold text-bordo lg:px-10">
-            retrospectiva de {visivel} <span aria-hidden>→</span>
-          </Link>
-        ) : null}
-        <nav aria-label="Seus registros" className="mx-5 mt-3.5 flex flex-none justify-between border-t border-linha pt-1 lg:mx-10 lg:mt-5 lg:justify-start lg:gap-9 lg:pt-3">
-          {ATALHOS.map((a) => (
-            <Link key={a.href} href={a.href.startsWith("/caderno") || a.href.startsWith("/numeros") ? `${a.href}?ano=${visivel}` : a.href} className="flex min-h-11 items-center gap-1.5 text-[13px] font-medium text-ameixa lg:text-[15px]">
-              <svg aria-hidden viewBox="0 0 24 24" className="size-[17px] flex-none text-bordo lg:size-5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d={a.icone} /></svg>
-              {a.nome}
-            </Link>
-          ))}
-        </nav>
       </div>
 
       {faixaAberta && aberta ? (

@@ -131,7 +131,7 @@ function Formulario() {
 
 export default function NovoDesafioPage() {
   return (
-    <AppShell aba="jornada" menuCelular={false}>
+    <AppShell aba="clubes" menuCelular={false}>
       <div className="flex flex-1 flex-col font-sans lg:bg-jornal lg:px-12 lg:py-8">
         <div className="mx-auto flex w-full max-w-[1080px] flex-1 flex-col lg:flex-none"><ComConta><Suspense fallback={null}><Formulario /></Suspense></ComConta></div>
       </div>

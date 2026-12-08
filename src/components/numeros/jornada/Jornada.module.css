@@ -10,6 +10,7 @@
 .marcantes { --suave: #f3e9da; --faixa: #e8d1ae; --texto: #272725; --acento: #75132c; --apoio: #404b37; }
 .paises { --suave: #eef0d0; --faixa: #d5dd76; --texto: #272725; --acento: #75132c; --apoio: #52664e; }
 .formatos { --suave: #e5eadf; --faixa: #c9d2b8; --texto: #272725; --acento: #75132c; --apoio: #404b37; }
+.desafios { --suave: #f7efd3; --faixa: #c9d2b8; --texto: #272725; --acento: #75132c; --apoio: #404b37; }
 
 :global(html[data-modo="escuro"]) .ano { --suave: color-mix(in srgb, var(--faixa) 62%, var(--color-creme)); --faixa: #4a3d1c; --texto: #f2efe7; --acento: #f6c3cf; --apoio: #f1dfa0; }
 :global(html[data-modo="escuro"]) .meses { --suave: color-mix(in srgb, var(--faixa) 62%, var(--color-creme)); --faixa: #2b3654; --texto: #f2efe7; --acento: #f6c3cf; --apoio: #a3b3e0; }
@@ -17,6 +18,7 @@
 :global(html[data-modo="escuro"]) .marcantes { --suave: color-mix(in srgb, var(--faixa) 62%, var(--color-creme)); --faixa: #4c3a27; --texto: #f2efe7; --acento: #f6c3cf; --apoio: #e8d1ae; }
 :global(html[data-modo="escuro"]) .paises { --suave: color-mix(in srgb, var(--faixa) 62%, var(--color-creme)); --faixa: #42471c; --texto: #f2efe7; --acento: #f6c3cf; --apoio: #b9c36d; }
 :global(html[data-modo="escuro"]) .formatos { --suave: color-mix(in srgb, var(--faixa) 62%, var(--color-creme)); --faixa: #363f2e; --texto: #f2efe7; --acento: #f6c3cf; --apoio: #a8b397; }
+:global(html[data-modo="escuro"]) .desafios { --suave: color-mix(in srgb, var(--faixa) 62%, var(--color-creme)); --faixa: #4a3d1c; --texto: #f2efe7; --acento: #f6c3cf; --apoio: #f1dfa0; }
 
 /* a faixa cresce até tomar a tela (e encolhe de volta): só recorte, sem mexer no layout */
 .abre { animation: abre 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both; }

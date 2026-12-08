@@ -7,6 +7,7 @@ import { temaApp } from "@/lib/temas";
 import { useState, type CSSProperties, type ReactNode } from "react";
 import { CapaAuto } from "@/components/CapaAuto";
 import { CapaDoLivro } from "@/components/estantes/Biblioteca";
+import { capaDe } from "@/lib/caderno";
 import { lembrarLivros } from "@/lib/catalogo";
 import { meusClubes } from "@/lib/clubes";
 import { estrelas, porDataDeLeitura } from "@/lib/estantes";
@@ -426,6 +427,26 @@ function EscolherCitacao({ onFechar }: { onFechar: () => void }) {
   );
 }
 
+/** o caderno de leitura, fechado; só o dono vê */
+function MeuCaderninho({ p }: { p: Perfil }) {
+  const capa = capaDe(p.caderno?.capa);
+  const ano = new Date().getFullYear();
+  return (
+    <Secao id="t-caderno" nome="meu caderninho">
+      <Link href="/caderno" className="group flex w-fit items-center gap-4">
+        <span aria-hidden className="relative block h-[92px] w-[66px] flex-none rounded-[2px_6px_6px_2px] shadow-[0_3px_8px_rgba(42,11,21,.28)] transition-transform group-hover:-rotate-2" style={{ backgroundColor: capa.fundo, backgroundImage: "url(/caderno/pano.webp)", backgroundBlendMode: "soft-light" }}>
+          <span className="absolute inset-y-0 right-2 w-[3px] bg-black/30" />
+          <span className="absolute top-5 left-2 rounded-[2px] bg-[#f4f3ef] px-1.5 text-[11px] leading-5 font-semibold text-[#4d1526]">{ano}</span>
+        </span>
+        <span className="min-w-0">
+          <span className="block text-[15px] leading-tight font-medium">{p.caderno?.nome?.trim() || `caderno de ${ano}`}</span>
+          <span className="mt-1 block text-[13px] text-[var(--suave)]">seus meses, lidos e próximos. só você vê</span>
+        </span>
+      </Link>
+    </Secao>
+  );
+}
+
 // ───────── a página ─────────
 
 export function PerfilEditorial({
@@ -571,6 +592,7 @@ export function PerfilEditorial({
                 </div>
               ) : null}
               <LendoAgora lendo={lendo} proprio={proprio} />
+              {proprio ? <MeuCaderninho p={p} /> : null}
               <Resenhas p={p} onTodas={() => { onAba("resenhas"); window.scrollTo(0, 0); }} />
               {proprio ? null : <UltimasLeituras lidos={lidos} href={`${base}/estantes/lidos`} />}
               <div className="lg:hidden">

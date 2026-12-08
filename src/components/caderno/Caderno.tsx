@@ -39,7 +39,6 @@ export function Caderno() {
   const nome = usePerfil((s) => s.nome || s.usuario || "");
   const prefsBrutas = usePerfil((s) => s.caderno);
   const atualizar = usePerfil((s) => s.atualizar);
-  const editarLivro = usePerfil((s) => s.editarLivro);
   const prefs: PreferenciasCaderno = useMemo(() => prefsBrutas ?? {}, [prefsBrutas]);
   const salvar = useCallback((p: Partial<PreferenciasCaderno>) => atualizar({ caderno: { ...(usePerfil.getState().caderno ?? {}), ...p } }), [atualizar]);
 
@@ -53,7 +52,7 @@ export function Caderno() {
     const porId = new Map(livros.map((l) => [l.id, l]));
     return (prefs.prioridades ?? []).map((id) => porId.get(id)).filter((l): l is LivroSalvo => !!l);
   }, [livros, prefs.prioridades]);
-  const folhas = useMemo(() => montarFolhas({ livros, leituras, proximas, ano, anotacoes: prefs.anotacoes }), [livros, leituras, proximas, ano, prefs.anotacoes]);
+  const folhas = useMemo(() => montarFolhas({ livros, leituras, proximas, ano }), [livros, leituras, proximas, ano]);
   const total = folhas.length;
 
   const [duplo, setDuplo] = useState(false);
@@ -174,7 +173,6 @@ export function Caderno() {
     const dir = alvo > pag ? 1 : -1;
     if (comecar(dir)) soltar(dir > 0 ? 1 : 0, 620);
   }, [comecar, duplo, limite, pag, passo, soltar]);
-  const irPara = useCallback((id: string) => ir(folhas.findIndex((f) => f.id === id)), [folhas, ir]);
 
   useEffect(() => {
     const tecla = (ev: KeyboardEvent) => {
@@ -264,27 +262,22 @@ export function Caderno() {
 
   const acoes = useRef<NonNullable<Contexto["acoes"]>>(null!);
   acoes.current = {
-    irPara,
     livro: (l) => setPainel({ tipo: "livro", id: l.id }),
     favorito: (mes) => setPainel({ tipo: "favorito", mes }),
     proximas: () => setPainel({ tipo: "proximas" }),
-    pintar: (l, nota) => editarLivro(l, { nota }),
   };
   const ctx = useMemo<Contexto>(() => ({
     ano, nome, livros, leituras, prefs,
     acoes: {
-      irPara: (id) => acoes.current.irPara(id),
       livro: (l) => acoes.current.livro(l),
       favorito: (m) => acoes.current.favorito(m),
       proximas: () => acoes.current.proximas(),
-      pintar: (l, n) => acoes.current.pintar(l, n),
     },
   }), [ano, nome, livros, leituras, prefs]);
 
   const ultimoMes = folhas.findLastIndex((f) => f.tipo === "mes");
   const abas = [
     { nome: "mês", cor: "#c9d3ee", i: ultimoMes },
-    { nome: "lendo", cor: "#ecaabb", i: folhas.findIndex((f) => f.tipo === "livro" && !f.leitura) },
     { nome: "lidos", cor: "#f1dfa0", i: folhas.findIndex((f) => f.tipo === "lidos") },
     { nome: "quero ler", cor: "#d5dd76", i: folhas.findIndex((f) => f.tipo === "proximas") },
   ].filter((a) => a.i >= 0);
@@ -296,11 +289,11 @@ export function Caderno() {
     <div id="caderno-raiz" ref={raiz} className={`${css.raiz} ${FONTE_MAO} ${colando ? css.colando : ""}`}>
       <h1 className="sr-only">Caderno de leitura de {ano}</h1>
       <div className={css.topo}>
-        <Voltar padrao="/numeros" rotulo="Jornada" className="inline-flex items-center" />
+        <Voltar padrao="/perfil" rotulo="Perfil" className="inline-flex items-center" />
         <span className="flex items-center">
           <select aria-label="Ir para" value="" onChange={(ev) => ev.target.value && ir(Number(ev.target.value))} className="w-[92px]">
             <option value="">ir para</option>
-            {folhas.map((f, i) => f.tipo === "mes" ? <option key={f.id} value={i}>{MESES[f.mes].toLowerCase()}</option> : f.tipo === "livro" ? <option key={f.id} value={i}>· {f.livro.titulo.slice(0, 40)}</option> : null)}
+            {folhas.map((f, i) => f.tipo === "mes" ? <option key={f.id} value={i}>{MESES[f.mes].toLowerCase()}</option> : null)}
           </select>
           {anos.length > 1 ? <select aria-label="Ano" value={ano} onChange={(ev) => { setAno(ev.target.value); setPag(0); }}>{anos.map((a) => <option key={a}>{a}</option>)}</select> : null}
           <button type="button" onClick={() => setPainel({ tipo: "personalizar" })}>ajustes</button>

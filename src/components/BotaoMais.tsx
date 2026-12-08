@@ -13,6 +13,7 @@ const ACOES: { href: string; nome: string; icone: string }[] = [
   { href: "/livro/novo", nome: "cadastrar à mão", icone: "M4 20h4L19 9l-4-4L4 16v4z M14 6l4 4" },
   { href: "/estantes/importar", nome: "importar leituras", icone: "M12 4v11 M7 10l5 5 5-5 M5 20h14" },
   { href: "/co-read/novo", nome: "ler junto", icone: "M8 7a3 3 0 1 0 0 6 3 3 0 0 0 0-6z M16 7a3 3 0 1 0 0 6 3 3 0 0 0 0-6z M3 20c.6-3 2.6-5 5-5s4.4 2 5 5 M11 20c.6-3 2.6-5 5-5s4.4 2 5 5" },
+  { href: "/desafios/novo", nome: "começar um desafio", icone: "M7 3h10v6a5 5 0 0 1-10 0V3z M7 5H3v3a4 4 0 0 0 5 4 M17 5h4v3a4 4 0 0 1-5 4 M12 14v6 M8 21h8" },
   { href: "/clubes/novo", nome: "criar um clube", icone: "M4 6h16v12H4z M4 10h16 M9 6v12" },
 ];
 
