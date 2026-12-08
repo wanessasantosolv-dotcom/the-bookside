@@ -218,6 +218,8 @@ export type Perfil = {
   resenhaFixada?: string | null;
   /** a citação favorita do perfil (escolhida entre os trechos salvos) */
   citacaoPerfil?: { texto: string; livro?: string; autor?: string; livroId?: string } | null;
+  /** qual ficha abrir ao avaliar um livro: rápida (nota, sensações, resenha) ou completa (Marginalia) */
+  fichaPadrao?: "rapida" | "completa";
   /** aparência do app: claro, escuro ou igual ao celular/computador */
   aparencia: "claro" | "escuro" | "sistema";
   /** acabamento das estantes (auto: o do tema) */

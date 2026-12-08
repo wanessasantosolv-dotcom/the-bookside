@@ -5,7 +5,9 @@ import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { CapaLivro } from "@/components/CapaLivro";
 import { corDoLivro } from "@/lib/cores";
+import { useAvisoFicha } from "@/components/clube/AvisoFicha";
 import { useCelebracao } from "@/lib/celebrar";
+import { usePerfil } from "@/lib/perfil-store";
 
 /** as estrelas autorais (as mesmas da marca), surgindo ao redor da capa */
 function Estrela({ className, style }: { className?: string; style?: React.CSSProperties }) {
@@ -26,6 +28,8 @@ function Estrela({ className, style }: { className?: string; style?: React.CSSPr
 export function Celebracao() {
   const atual = useCelebracao((s) => s.atual);
   const fechar = useCelebracao((s) => s.fechar);
+  const fichaPadrao = usePerfil((s) => s.fichaPadrao);
+  const avisoClube = useAvisoFicha((s) => s.aviso);
   const caixa = useRef<HTMLDivElement>(null);
   const pequeno = atual?.tipo === "amei" || atual?.tipo === "favorito";
 
@@ -137,7 +141,16 @@ export function Celebracao() {
 
         {comLivro ? (
           <div className="mt-6 flex flex-col gap-2">
-            <Link href={`/livro/${atual.livroId}/avaliar`} onClick={fechar} data-foco className="flex min-h-12 items-center justify-center rounded-[6px] bg-[#692536] text-[14px] font-semibold text-[#F8F4EE] hover:bg-[#54202F]">
+            <Link
+              href={`/livro/${atual.livroId}/${fichaPadrao === "completa" ? "marginalia" : "avaliar"}`}
+              onClick={(e) => {
+                // livro do clube: fecha e mostra a escolha (ficha do clube ou só a minha)
+                if (avisoClube && avisoClube.livroId === atual.livroId) e.preventDefault();
+                fechar();
+              }}
+              data-foco
+              className="flex min-h-12 items-center justify-center rounded-[6px] bg-[#692536] text-[14px] font-semibold text-[#F8F4EE] hover:bg-[#54202F]"
+            >
               Registrar minhas impressões
             </Link>
             <Link href={`/story?tipo=terminei&livro=${encodeURIComponent(atual.livroId!)}`} onClick={fechar} className="flex min-h-12 items-center justify-center rounded-[6px] border border-[#692536]/40 text-[14px] font-semibold text-[#692536] hover:border-[#692536]">

@@ -65,6 +65,7 @@ function FichaNoLivro({
   livro: LivroSalvo;
   onExcluir: () => void;
 }) {
+  const fichaPadrao = usePerfil((s) => s.fichaPadrao);
   const reacao = reacaoDe(livro.reacao);
   const criterios = (["personagens", "plot", "escrita", "final"] as const).filter(
     (c) => livro.notas?.[c],
@@ -161,7 +162,7 @@ function FichaNoLivro({
 
       <footer className="flex items-center justify-between gap-3 border-t border-linha px-4 py-2 lg:border-fio lg:px-5">
         <Link
-          href={`/livro/${livro.id}/avaliar`}
+          href={`/livro/${livro.id}/${fichaPadrao === "completa" ? "marginalia" : "avaliar"}`}
           className="flex min-h-10 items-center text-[12px] font-semibold text-bordo hover:underline"
         >
           Editar avaliação
@@ -302,6 +303,7 @@ export default function LivroPage() {
   const { id } = useParams<{ id: string }>();
   const hidratado = useHidratado();
   const livros = usePerfil((s) => s.livros);
+  const fichaPadrao = usePerfil((s) => s.fichaPadrao);
   const proprias = usePerfil((s) => s.estantesProprias);
   const editarLivro = usePerfil((s) => s.editarLivro);
   const removerLivro = usePerfil((s) => s.removerLivro);
@@ -598,7 +600,7 @@ export default function LivroPage() {
             <div className="lg:pl-10">
               {salvo ? (
                 <div className="mb-4 flex flex-wrap gap-3">
-                  {status === "lido" && !temFicha ? <Link href={`/livro/${livro.id}/avaliar`} className="inline-flex min-h-11 items-center rounded-full bg-bordo px-4 text-sm font-semibold text-creme">Avaliar leitura</Link> : null}
+                  {status === "lido" && !temFicha ? <Link href={`/livro/${livro.id}/${fichaPadrao === "completa" ? "marginalia" : "avaliar"}`} className="inline-flex min-h-11 items-center rounded-full bg-bordo px-4 text-sm font-semibold text-creme">Avaliar leitura</Link> : null}
                   <Link href={`/livro/${livro.id}/marginalia`} className="inline-flex min-h-11 items-center rounded-full border border-linha px-4 text-sm font-semibold text-bordo">Abrir Marginalia</Link>
                 </div>
               ) : null}

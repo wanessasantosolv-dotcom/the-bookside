@@ -5,7 +5,7 @@ import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
 import { CapaAuto } from "@/components/CapaAuto";
 import { nomeCurto, useClube } from "@/components/clube/Contexto";
-import { MinhaNota } from "@/components/clube/Fases";
+import { FichaDoClube } from "@/components/clube/Fases";
 import { Avatar } from "@/components/social/Pessoas";
 import { apagarLivroDoClube, fichasComAntigas, fichasDe, pessoaDaFicha, type Criterio, type Ficha } from "@/lib/clubes";
 import { useConsulta } from "@/lib/social";
@@ -14,7 +14,7 @@ const nomeCriterio: Record<Criterio, string> = { personagens: "Personagens", plo
 const estrelas = (n: number) => "★".repeat(Math.round(n)) + "☆".repeat(Math.max(0, 5 - Math.round(n)));
 const num = (n: number) => n.toLocaleString("pt-BR", { maximumFractionDigits: 1 });
 
-function CartaoFicha({ f }: { f: Ficha }) {
+function CartaoFicha({ f, onEditar }: { f: Ficha; onEditar?: () => void }) {
   const { membros, eu } = useClube();
   const [ver, setVer] = useState(false);
   const pessoa = pessoaDaFicha(f.autor, membros);
@@ -37,6 +37,11 @@ function CartaoFicha({ f }: { f: Ficha }) {
             </p>
           ) : null}
         </div>
+        {onEditar ? (
+          <button type="button" onClick={onEditar} className="min-h-10 px-2 text-[13px] font-semibold text-bordo">
+            Editar
+          </button>
+        ) : null}
       </div>
       {criterios.length ? (
         <dl className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[12px] text-cinza">
@@ -110,6 +115,7 @@ function TirarDoClube({ id, titulo }: { id: string; titulo: string }) {
 export default function LivroDoClubePage() {
   const { livro: id } = useParams<{ livro: string }>();
   const { clube, livros, membros, eu, souMembro, organizo } = useClube();
+  const [editando, setEditando] = useState(false);
   const l = livros.find((x) => x.id === id);
   const fichas = useConsulta(() => (l ? fichasDe(l.id) : Promise.resolve([] as Ficha[])), [l?.id]);
   if (!l)
@@ -126,6 +132,7 @@ export default function LivroDoClubePage() {
   const notas = todas.map((f) => f.nota).filter((n): n is number => !!n);
   const media = notas.length ? notas.reduce((a, b) => a + b, 0) / notas.length : null;
   const tenhoFicha = todas.some((f) => f.autor === eu);
+  const escrever = souMembro && !!fichas.dados && (!tenhoFicha || editando);
   return (
     <div className="px-6 pt-5 lg:px-0">
       <Link href={`/clubes/${clube.id}`} className="-ml-1 inline-flex min-h-11 items-center px-1 text-[13px] font-semibold text-bordo">
@@ -148,9 +155,17 @@ export default function LivroDoClubePage() {
         </div>
       </div>
 
-      {souMembro && fichas.dados && !tenhoFicha ? (
-        <div className="mt-5">
-          <MinhaNota l={l} fichas={fichas.dados} aoSalvar={() => fichas.recarregar()} />
+      {escrever && fichas.dados ? (
+        <div id="ficha" className="mt-5 scroll-mt-20">
+          <FichaDoClube
+            l={l}
+            fichas={fichas.dados}
+            aberta={editando}
+            aoSalvar={() => {
+              setEditando(false);
+              fichas.recarregar();
+            }}
+          />
         </div>
       ) : null}
 
@@ -158,7 +173,7 @@ export default function LivroDoClubePage() {
       {minhaPrimeiro.length ? (
         <ul className="mt-3 space-y-3">
           {minhaPrimeiro.map((f) => (
-            <CartaoFicha key={f.id} f={f} />
+            <CartaoFicha key={f.id} f={f} onEditar={f.autor === eu && !editando ? () => setEditando(true) : undefined} />
           ))}
         </ul>
       ) : fichas.dados ? (

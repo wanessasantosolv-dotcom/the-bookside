@@ -21,6 +21,7 @@ function Editar() {
   const [foto, setFoto] = useState<string | null>(clube.foto ?? null);
   const [jeito, setJeito] = useState<Jeito>(jeitoAtual);
   const [limite, setLimite] = useState<number | null>(clube.limite_sugestoes);
+  const [ficha, setFicha] = useState<"rapida" | "completa">(clube.ficha === "completa" ? "completa" : "rapida");
   const [estado, setEstado] = useState<"parado" | "salvando" | "salvo" | "erro">("parado");
   async function salvar() {
     if (!nome.trim()) return;
@@ -38,6 +39,7 @@ function Editar() {
         ...(tiraEmblema ? { identidade: { ...(clube.identidade as object), emblema: { ...ident.emblema, noAvatar: false } } } : {}),
         escolha: jeito === "votacao" ? "votacao" : "moderadora",
         limite_sugestoes: limite,
+        ficha,
       });
       setEstado("salvo");
       recarregar();
@@ -71,6 +73,29 @@ function Editar() {
         <span className={rotulo}>Como escolhem o próximo livro</span>
         <div className="mt-1">
           <EscolherJeito valor={jeito} aoMudar={setJeito} />
+        </div>
+      </div>
+      <div>
+        <span className={rotulo}>Ficha no fim de cada leitura</span>
+        <div role="radiogroup" aria-label="Ficha no fim de cada leitura" className="mt-1 grid grid-cols-2 gap-2">
+          {(
+            [
+              ["rapida", "Rápida", "Nota e uma frase"],
+              ["completa", "Completa", "Critérios, personagem, trecho e resenha"],
+            ] as const
+          ).map(([id, nome, texto]) => (
+            <button
+              key={id}
+              type="button"
+              role="radio"
+              aria-checked={ficha === id}
+              onClick={() => setFicha(id)}
+              className={`rounded-2xl border p-3 text-left ${ficha === id ? "border-bordo bg-rosa-fundo/50" : "border-linha bg-creme-quente"}`}
+            >
+              <span className="block text-[14px] font-semibold text-tinta">{nome}</span>
+              <span className="mt-0.5 block text-[12px] leading-snug text-cinza">{texto}</span>
+            </button>
+          ))}
         </div>
       </div>
       <div>

@@ -28,3 +28,6 @@ create policy "mudar presenca" on public.presencas for update to authenticated
 drop policy if exists "apagar presenca" on public.presencas;
 create policy "apagar presenca" on public.presencas for delete to authenticated
   using (usuario_id = auth.uid());
+
+-- Qual ficha o clube pede no fim da leitura: 'rapida' (nota e frase) ou 'completa'.
+alter table public.clubes add column if not exists ficha text check (ficha in ('rapida', 'completa'));

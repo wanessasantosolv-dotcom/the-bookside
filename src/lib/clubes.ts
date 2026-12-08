@@ -38,6 +38,8 @@ export type Clube = {
   codigo_expira_em: string | null;
   /** id do tema (mesmas opções de @/lib/dados → temas) */
   tema: string | null;
+  /** a ficha que o clube pede no fim da leitura (null = rápida) */
+  ficha?: "rapida" | "completa" | null;
   /** como o clube escolhe os livros (ver modosDeEscolha) */
   escolha?: ModoEscolha | null;
   /** club studio: identidade visual completa (ver @/lib/identidade); null = só o tema antigo */
@@ -425,6 +427,7 @@ export async function editarClube(
       | "max_membros"
       | "tema"
       | "escolha"
+      | "ficha"
       | "identidade"
       | "metas"
     >
