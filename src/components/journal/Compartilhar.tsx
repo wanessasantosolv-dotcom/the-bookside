@@ -17,7 +17,7 @@ type Props = { ed: Edicao; textos: TextosEdicao; paleta: Paleta; previa?: boolea
 function Marca({ ed, paleta }: { ed: Edicao; paleta: Paleta }) {
   return (
     <div className="flex items-end justify-between border-b pb-6" style={{ borderColor: `${paleta.texto}40` }}>
-      <p className="text-[30px] font-semibold tracking-[.22em] uppercase">diário literário</p>
+      <p className="text-[30px] font-semibold tracking-[.22em] uppercase">retrospectiva</p>
       <p className="font-maquina text-[26px] uppercase" style={{ color: paleta.destaque }}>
         vol. {String(ed.vol).padStart(2, "0")} · {ed.nome} {ed.ano}
       </p>
@@ -312,7 +312,7 @@ export function Compartilhar({ onFechar, ...p }: Props & { onFechar: () => void 
         arquivos.push(await paraArquivo(no, atual.w, atual.h, `the-bookside-journal-${p.ed.chave}-${peca}${lista.length > 1 ? `-${i + 1}` : ""}.png`));
       }
       const files = arquivos.map((a) => a.arquivo);
-      if (navigator.canShare?.({ files })) await navigator.share({ files, title: "the bookside journal" });
+      if (navigator.canShare?.({ files })) await navigator.share({ files, title: "retrospectiva" });
       else {
         for (const a of arquivos) {
           const link = document.createElement("a");

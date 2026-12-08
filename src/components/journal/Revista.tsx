@@ -96,7 +96,7 @@ export function CapaJournal({
       />
       <div className="relative flex items-start justify-between gap-2 border-b pb-2" style={{ borderColor: `${paleta.texto}33` }}>
         <p className={`font-semibold tracking-[.2em] uppercase ${mini ? "text-[6px]" : grande ? "text-[11px] lg:text-[12px]" : "text-[9px]"}`}>
-          the bookside journal
+          bookside
         </p>
         <p className={`font-maquina tracking-[.08em] uppercase ${mini ? "text-[6px]" : grande ? "text-[10px]" : "text-[8px]"}`} style={{ color: paleta.destaque }}>
           vol. {String(ed.vol).padStart(2, "0")} · {ed.nome} {ed.ano}
@@ -533,7 +533,7 @@ export function Mood({ textos, paleta, style }: { textos: TextosEdicao; paleta: 
         {textos.titulo}
       </h2>
       <p className="mx-auto mt-4 max-w-[52ch] text-[15px] leading-[1.6] opacity-90">{textos.encerramento}</p>
-      <p className="mt-6 text-[10px] tracking-[.2em] uppercase opacity-70">diário literário</p>
+      <p className="mt-6 text-[10px] tracking-[.2em] uppercase opacity-70">retrospectiva</p>
     </section>
   );
 }
