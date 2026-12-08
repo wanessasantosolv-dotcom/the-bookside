@@ -1,20 +1,36 @@
 "use client";
 
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useMemo, type ReactNode } from "react";
 import { useClube } from "@/components/clube/Contexto";
 import { estiloDaIdentidade, guardarIdentidadeEmCache, lerIdentidade } from "@/lib/identidade";
 
 /**
  * A pele do clube: aplica a identidade (cores, letra, banner) em todas as telas
  * dele, redefinindo os tokens do app só aqui dentro. Fora do clube nada muda.
+ *
+ * As cores também vão para o <main> enquanto o clube está aberto: assim o menu
+ * de baixo, o degradê atrás dele e o fim da página usam a cor do clube, sem uma
+ * faixa da cor do app aparecendo quando a tela rola.
  */
 export function PeleDoClube({ children }: { children: ReactNode }) {
   const { clube } = useClube();
-  const ident = lerIdentidade(clube.identidade);
-  useEffect(() => guardarIdentidadeEmCache(clube.id, lerIdentidade(clube.identidade)), [clube.id, clube.identidade]);
-  if (!ident) return <>{children}</>;
+  const ident = useMemo(() => lerIdentidade(clube.identidade), [clube.identidade]);
+  const estilo = useMemo(() => (ident ? estiloDaIdentidade(ident) : null), [ident]);
+  useEffect(() => guardarIdentidadeEmCache(clube.id, ident), [clube.id, ident]);
+  useEffect(() => {
+    const main = document.querySelector("main");
+    if (!main || !estilo) return;
+    const vars = Object.entries(estilo).filter(([k]) => k.startsWith("--"));
+    vars.forEach(([k, v]) => main.style.setProperty(k, String(v)));
+    main.style.color = String(estilo.color ?? "");
+    return () => {
+      vars.forEach(([k]) => main.style.removeProperty(k));
+      main.style.color = "";
+    };
+  }, [estilo]);
+  if (!estilo) return <>{children}</>;
   return (
-    <div style={estiloDaIdentidade(ident)} className="flex flex-1 flex-col bg-creme pb-6 text-ameixa lg:mt-4 lg:rounded-3xl lg:px-6">
+    <div style={estilo} className="flex flex-1 flex-col bg-creme text-ameixa">
       {children}
     </div>
   );
