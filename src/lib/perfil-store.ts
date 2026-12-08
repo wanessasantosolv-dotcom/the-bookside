@@ -412,6 +412,9 @@ export const usePerfil = create<Perfil & Acoes>()(
             ...s.caderno,
             prioridades: s.caderno?.prioridades && lista(s.caderno.prioridades),
             favoritos: s.caderno?.favoritos && Object.fromEntries(Object.entries(s.caderno.favoritos).map(([mes, id]) => [mes, substituir(id)])),
+            anotacoes: s.caderno?.anotacoes && (({ [duplicado]: dela, ...resto }) => (dela ? { ...resto, [primario]: [...(resto[primario] ?? []), ...dela] } : resto))(s.caderno.anotacoes),
+            fotos: s.caderno?.fotos && (({ [duplicado]: dela, ...resto }) => (dela ? { [primario]: dela, ...resto } : resto))(s.caderno.fotos),
+            colados: s.caderno?.colados && Object.fromEntries(Object.entries(s.caderno.colados).map(([k, v]) => [k.replace(`:livro:${duplicado}`, `:livro:${primario}`), v])),
           },
         };
       }),
