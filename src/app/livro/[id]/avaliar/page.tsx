@@ -2,146 +2,267 @@
 
 import Link from "next/link";
 import { notFound, useParams, useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { CapaAuto } from "@/components/CapaAuto";
 import { useHidratado } from "@/components/PerfilHidratacao";
 import { EstrelasEscolha } from "@/components/marginalia/Estrelas";
-import { pausarCelebracoes } from "@/lib/celebrar";
 import { livroLembrado } from "@/lib/catalogo";
+import { pausarCelebracoes } from "@/lib/celebrar";
+import { dataDoDia, diaDaData, diaLocal } from "@/lib/datas";
 import { infoDoLivro } from "@/lib/estantes";
 import { livroNaEstante } from "@/lib/identidade-livro";
 import { usePerfil, type LivroSalvo } from "@/lib/perfil-store";
+import { useMeuId } from "@/lib/social";
+import { minhasReviewsDoClube, reviewDoLivro, semFichaNaEstante, type ReviewDoClube } from "@/lib/review-clube";
 
 const sensacoes = ["Envolvente", "Reflexiva", "Marcante", "Tensa", "Comovente", "Lenta", "Divertida", "Intensa"];
-const acoes = "inline-flex min-h-11 items-center justify-center rounded-full px-4 text-sm font-semibold";
-const primaria = acoes + " bg-bordo text-creme hover:bg-bordo-suave";
-const secundaria = acoes + " border border-linha text-ameixa";
+const primaria = "flex min-h-12 w-full items-center justify-center rounded-pill bg-bordo px-5 text-[15px] font-semibold text-creme disabled:opacity-50";
+const secundaria = "flex min-h-12 w-full items-center justify-center rounded-pill border border-bordo/40 px-5 text-[15px] font-semibold text-bordo";
+const minusculas = (t: string) => t.toLocaleLowerCase("pt-BR");
 
-function Avaliacao({ livro }: { livro: LivroSalvo }) {
+function Cabecalho({ livro }: { livro: LivroSalvo }) {
+  return (
+    <>
+      <Link href={`/livro/${livro.id}`} className="-ml-1 inline-flex min-h-11 items-center px-1 text-[13px] font-semibold text-bordo">
+        ← Voltar
+      </Link>
+      <div className="mt-1 flex items-center gap-4">
+        <CapaAuto livro={livro} className="h-[96px] w-16 flex-none rounded-[4px] shadow-sm" />
+        <div className="min-w-0">
+          <h1 className="font-revista text-[24px] leading-tight break-words text-ameixa">{livro.titulo}</h1>
+          <p className="mt-0.5 text-[13px] text-cinza">{livro.autor}</p>
+        </div>
+      </div>
+    </>
+  );
+}
+
+/** O livro não está entre os lidos: antes de avaliar, pergunta em que pé está a leitura. */
+function JaLeu({ livro, salvo, aoDizerQueLeu }: { livro: LivroSalvo; salvo?: LivroSalvo; aoDizerQueLeu: () => void }) {
+  const router = useRouter();
+  const editarLivro = usePerfil((s) => s.editarLivro);
+  const lendo = !!salvo && (salvo.status ?? "lendo") === "lendo";
+  function guardar(status: "lendo" | "quero") {
+    if (salvo?.status !== status && !(status === "lendo" && lendo))
+      editarLivro(
+        { id: livro.id, titulo: livro.titulo, autor: livro.autor, capa: livro.capa },
+        { status, paginas: livro.paginas, ...(status === "lendo" ? { iniciadoEm: salvo?.iniciadoEm ?? new Date().toISOString() } : {}) },
+      );
+    router.push(`/livro/${salvo?.id ?? livro.id}`);
+  }
+  return (
+    <div className="mt-7">
+      <h2 className="text-[22px] font-medium text-ameixa">{lendo ? "você já terminou?" : "você já leu este livro?"}</h2>
+      <p className="mt-1 text-[14px] text-cinza">{lendo ? "Ele está na sua estante como lendo." : salvo ? "Ele está na sua estante como quero ler." : "Ele ainda não está na sua estante."}</p>
+      <div className="mt-5 space-y-2.5">
+        <button type="button" onClick={aoDizerQueLeu} className={primaria}>
+          {lendo ? "Terminei, quero avaliar" : "Já li, quero avaliar"}
+        </button>
+        <button type="button" onClick={() => guardar("lendo")} className={secundaria}>
+          {lendo ? "Ainda estou lendo" : "Estou lendo"}
+        </button>
+        {lendo ? null : (
+          <button type="button" onClick={() => guardar("quero")} className={secundaria}>
+            Ainda não, quero ler
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function Ficha({ livro, salvo, review, terminou }: { livro: LivroSalvo; salvo?: LivroSalvo; review?: ReviewDoClube; terminou: boolean }) {
   const router = useRouter();
   const editarLivro = usePerfil((s) => s.editarLivro);
   const atualizar = usePerfil((s) => s.atualizar);
   const favoritos = usePerfil((s) => s.favoritos);
-  const jaFavorito = favoritos.includes(livro.id);
-  const [etapa, setEtapa] = useState(0);
-  const [nota, setNota] = useState(livro.nota ?? 0);
-  const [favoritoEditado, setFavorito] = useState<boolean>();
+  const [doClube, setDoClube] = useState(review);
+  const [nota, setNota] = useState(livro.nota ?? review?.nota ?? 0);
   const [selecionadas, setSelecionadas] = useState(livro.sensacoes ?? []);
-  const [resenha, setResenha] = useState(livro.resenha ?? "");
-  const [spoiler, setSpoiler] = useState(!!livro.resenhaSpoiler);
-  const titulo = useRef<HTMLHeadingElement>(null);
-  const favorito = favoritoEditado ?? jaFavorito;
-  const livroHref = `/livro/${livro.id}`;
+  const [resenha, setResenha] = useState(livro.resenha ?? review?.texto ?? "");
+  const [spoiler, setSpoiler] = useState(livro.resenha ? !!livro.resenhaSpoiler : !!(livro.resenhaSpoiler || review?.spoiler));
+  const [favoritoEditado, setFavorito] = useState<boolean>();
+  const favorito = favoritoEditado ?? favoritos.includes(livro.id);
+  // pausado, abandonado e releitura em andamento continuam assim; o resto entra como lido
+  const viraLido = !salvo || salvo.status === "quero" || ((salvo.status ?? "lendo") === "lendo" && terminou);
+  const [fim, setFim] = useState(diaDaData(review?.encerradoEm ?? undefined) ?? (salvo && (salvo.status ?? "lendo") === "lendo" ? diaLocal() : ""));
+  const vazia = !nota && !selecionadas.length && !resenha.trim() && semFichaNaEstante(salvo);
 
-  useEffect(() => { titulo.current?.focus(); }, [etapa]);
-
-  function alternarSensacao(opcao: string) {
-    setSelecionadas((atuais) => {
-      const iguais = (v: string) => v.toLocaleLowerCase("pt-BR") === opcao.toLocaleLowerCase("pt-BR");
-      if (atuais.some(iguais)) return atuais.filter((v) => !iguais(v));
-      return atuais.length < 3 ? [...atuais, opcao.toLocaleLowerCase("pt-BR")] : atuais;
-    });
+  function alternar(opcao: string) {
+    const o = minusculas(opcao);
+    setSelecionadas((s) => (s.some((v) => minusculas(v) === o) ? s.filter((v) => minusculas(v) !== o) : s.length < 3 ? [...s, o] : s));
   }
 
-  function concluir(incluirResenha: boolean) {
+  function semClube() {
+    setDoClube(undefined);
+    setNota(livro.nota ?? 0);
+    setResenha(livro.resenha ?? "");
+    setSpoiler(!!livro.resenhaSpoiler);
+  }
+
+  function salvar(depois: "livro" | "completa") {
     const atual = livroNaEstante(usePerfil.getState().livros, livro);
-    const dados: Partial<LivroSalvo> = {};
-    if (nota !== (livro.nota ?? 0)) dados.nota = nota || undefined;
-    if (selecionadas !== livro.sensacoes && (selecionadas.length || livro.sensacoes?.length)) {
-      dados.sensacoes = selecionadas.length ? selecionadas : undefined;
+    const agora = new Date().toISOString();
+    const criterios = doClube ? Object.fromEntries(Object.entries(doClube.notas).filter(([, v]) => v)) : {};
+    pausarCelebracoes(true); // a comemoração convida a avaliar, e a pessoa acabou de fazer isso
+    try {
+      editarLivro(atual ?? { id: livro.id, titulo: livro.titulo, autor: livro.autor, capa: livro.capa }, {
+        nota: nota || undefined,
+        sensacoes: selecionadas.length ? selecionadas : undefined,
+        resenha: resenha.trim() || undefined,
+        resenhaSpoiler: (resenha.trim() && spoiler) || undefined,
+        ...(Object.keys(criterios).length && !atual?.notas ? { notas: { personagens: 0, plot: 0, escrita: 0, final: 0, ...criterios } } : {}),
+        ...(doClube?.personagem && !atual?.personagem ? { personagem: doClube.personagem } : {}),
+        ...(doClube?.citacao && !atual?.citacao ? { citacao: doClube.citacao } : {}),
+        ...(viraLido ? { status: "lido" as const, lidoEm: fim ? dataDoDia(fim) : undefined, lidoSoAno: undefined, lidoSoMes: undefined, paginas: atual?.paginas ?? livro.paginas } : {}),
+        fichaEm: atual?.fichaEm ?? agora,
+        fichaEditadaEm: agora,
+      });
+    } finally {
+      setTimeout(() => pausarCelebracoes(false), 50);
     }
-    if (incluirResenha) {
-      if (resenha !== (livro.resenha ?? "")) dados.resenha = resenha.trim() || undefined;
-      if (spoiler !== !!livro.resenhaSpoiler) dados.resenhaSpoiler = spoiler || undefined;
-    }
-    if (Object.keys(dados).length) {
-      const agora = new Date().toISOString();
-      if (atual) editarLivro(atual, { ...dados, fichaEm: atual.fichaEm ?? agora, fichaEditadaEm: agora });
-      else {
-        // avaliou um livro fora da estante: ele entra como lido (sem inventar a data) e a ficha não se perde
-        pausarCelebracoes(true);
-        try {
-          editarLivro(
-            { id: livro.id, titulo: livro.titulo, autor: livro.autor, capa: livro.capa },
-            { ...dados, status: "lido", paginas: livro.paginas, fichaEm: agora, fichaEditadaEm: agora },
-          );
-        } finally {
-          setTimeout(() => pausarCelebracoes(false), 50);
-        }
-      }
-    }
-    if (favoritoEditado !== undefined && livroNaEstante(usePerfil.getState().livros, livro)) {
+    const id = atual?.id ?? livro.id;
+    if (favoritoEditado !== undefined) {
       const atuais = usePerfil.getState().favoritos;
-      if (!favoritoEditado) atualizar({ favoritos: atuais.filter((id) => id !== livro.id) });
-      else if (atuais.length < 6 && !atuais.includes(livro.id)) atualizar({ favoritos: [...atuais, livro.id] });
+      if (!favoritoEditado) atualizar({ favoritos: atuais.filter((x) => x !== id) });
+      else if (atuais.length < 6 && !atuais.includes(id)) atualizar({ favoritos: [...atuais, id] });
     }
-    router.push(livroHref);
+    router.push(depois === "completa" ? `/livro/${id}/marginalia` : `/livro/${id}`);
   }
 
-  const opcoes = [
-    ...sensacoes,
-    ...selecionadas.filter((s) => !sensacoes.some((opcao) => opcao.toLocaleLowerCase("pt-BR") === s.toLocaleLowerCase("pt-BR"))),
-  ];
-
+  const opcoes = [...sensacoes, ...(livro.sensacoes ?? []).filter((s) => !sensacoes.some((o) => minusculas(o) === minusculas(s)))];
   return (
-    <AppShell aba="estantes">
-      <main className="mx-auto w-full max-w-lg px-4 pt-5 pb-24 sm:px-6 lg:py-10">
-        <div className="rounded-[28px] border border-linha bg-creme p-4 sm:p-6">
-          <div className="grid grid-cols-3 gap-2" aria-hidden="true">
-            {[0, 1, 2].map((i) => <span key={i} className={`h-1.5 rounded-full ${i <= etapa ? "bg-bordo" : "bg-linha"}`} />)}
-          </div>
-          <div className="mb-4 flex min-h-11 flex-wrap items-center justify-between gap-x-3 text-sm text-tinta-suave">
-            <span aria-live="polite">{etapa + 1} de 3</span>
-            <div className="flex items-center gap-4">
-              <Link href={livroHref} className="inline-flex min-h-11 items-center hover:underline">Fechar</Link>
-              <button type="button" className="min-h-11 font-semibold hover:underline" onClick={() => etapa < 2 ? setEtapa(etapa + 1) : concluir(false)}>Pular</button>
-            </div>
-          </div>
-          <div className="rounded-[24px_48px_24px_24px] bg-descoberta-suave p-5 text-center">
-            {etapa < 2 ? <CapaAuto livro={livro} className="mx-auto mb-4 w-16 sm:w-20" /> : null}
-            <h1 ref={titulo} tabIndex={-1} className="break-words font-revista text-[27px] leading-tight text-ameixa focus:outline-none">
-              {etapa === 0 ? livro.titulo : etapa === 1 ? `Como foi ler ${livro.titulo}?` : "O que achou do livro?"}
-            </h1>
-            {etapa < 2 ? <p className="mt-1 text-sm text-descoberta-tinta">{etapa === 0 ? livro.autor : "Escolha até 3"}</p> : null}
-          </div>
-
-          {etapa === 0 ? (
-            <div className="my-5 flex flex-col items-center gap-2">
-              <EstrelasEscolha valor={nota} onMudar={setNota} rotulo="Nota da leitura" />
-              {nota > 0 ? <button type="button" className="min-h-10 text-sm text-tinta-suave underline" onClick={() => setNota(0)}>Limpar nota</button> : null}
-              <button type="button" aria-pressed={favorito} disabled={!favorito && favoritos.length >= 6} onClick={() => setFavorito(!favorito)} className={`${secundaria} disabled:opacity-50`}>
-                {favorito ? "Nos favoritos" : "Favoritar"}
-              </button>
-              {!favorito && favoritos.length >= 6 ? <p className="text-xs text-tinta-suave">Você já tem 6 favoritos no perfil.</p> : null}
-            </div>
-          ) : etapa === 1 ? (
-            <div className="my-5 flex flex-wrap justify-center gap-2">
-              {opcoes.map((s) => {
-                const marcada = selecionadas.some((v) => v.toLocaleLowerCase("pt-BR") === s.toLocaleLowerCase("pt-BR"));
-                return <button type="button" key={s} aria-pressed={marcada} disabled={!marcada && selecionadas.length >= 3} onClick={() => alternarSensacao(s)} className={`${acoes} border ${marcada ? "border-diario bg-diario-suave text-diario-tinta" : "border-linha bg-creme-quente text-ameixa disabled:opacity-65"}`}>{s}</button>;
-              })}
-            </div>
-          ) : (
-            <div className="my-5 space-y-3">
-              <textarea aria-label="Resenha opcional" value={resenha} onChange={(e) => setResenha(e.target.value)} placeholder="Escreva sua resenha" rows={5} className="w-full resize-y rounded-2xl border border-linha bg-creme-quente p-3 text-base text-ameixa focus-visible:outline-bordo" />
-              <label className="flex min-h-11 items-center gap-2 text-sm text-ameixa">
-                <input type="checkbox" checked={spoiler} onChange={(e) => setSpoiler(e.target.checked)} className="size-4 accent-bordo" />
-                Contém spoilers
-              </label>
-              <p className="text-xs text-tinta-suave">A resenha aparece no seu perfil e na página do livro. A atividade no feed segue suas <Link href="/configuracoes#publicacoes" className="font-semibold text-bordo underline">configurações de privacidade</Link>.</p>
-            </div>
-          )}
-
-          <div className="mt-5 flex flex-wrap gap-2">
-            {etapa > 0 ? <button type="button" onClick={() => setEtapa(etapa - 1)} className={secundaria}>Voltar</button> : null}
-            <button type="button" className={`${primaria} flex-1`} onClick={() => etapa < 2 ? setEtapa(etapa + 1) : concluir(true)}>
-              {etapa < 2 ? "Continuar" : "Salvar avaliação"}
-            </button>
-          </div>
+    <div className="mt-5">
+      {doClube ? (
+        <div className="inverso mb-5 rounded-2xl bg-manteiga px-4 py-3 text-ameixa">
+          <p className="text-[14px] font-semibold">Trouxe a sua review do {doClube.clube}</p>
+          <p className="text-[13px]">Confira e salve. Antes disso, nada aparece no seu perfil.</p>
+          <button type="button" onClick={semClube} className="min-h-10 text-[13px] font-semibold underline underline-offset-2">
+            Começar do zero
+          </button>
         </div>
-      </main>
-    </AppShell>
+      ) : null}
+
+      <div className="flex flex-col items-center">
+        <EstrelasEscolha valor={nota} onMudar={setNota} rotulo="Nota da leitura" tamanho={40} />
+        {nota ? (
+          <button type="button" onClick={() => setNota(0)} className="min-h-10 text-[13px] text-cinza">
+            {nota.toLocaleString("pt-BR")} de 5 · <span className="underline">limpar</span>
+          </button>
+        ) : (
+          <p className="flex min-h-10 items-center text-[13px] text-cinza">Toque para dar a nota</p>
+        )}
+      </div>
+
+      <p className="mt-3 text-[13px] font-semibold text-tinta">
+        Como foi a leitura? <span className="font-normal text-cinza">até 3</span>
+      </p>
+      <div className="mt-2 flex flex-wrap gap-2">
+        {opcoes.map((s) => {
+          const on = selecionadas.some((v) => minusculas(v) === minusculas(s));
+          return (
+            <button
+              key={s}
+              type="button"
+              aria-pressed={on}
+              disabled={!on && selecionadas.length >= 3}
+              onClick={() => alternar(s)}
+              className={`inverso min-h-10 rounded-pill border px-3.5 text-[13px] ${on ? "border-rosa-claro bg-rosa-claro font-semibold text-ameixa" : "border-linha bg-creme-quente text-ameixa disabled:opacity-50"}`}
+            >
+              {minusculas(s)}
+            </button>
+          );
+        })}
+      </div>
+
+      <label className="mt-5 block">
+        <span className="text-[13px] font-semibold text-tinta">
+          O que achou? <span className="font-normal text-cinza">opcional</span>
+        </span>
+        <textarea
+          value={resenha}
+          onChange={(e) => setResenha(e.target.value)}
+          rows={4}
+          className="mt-2 block w-full resize-y rounded-2xl border border-linha bg-creme-quente p-3 text-[16px] text-ameixa outline-none focus:border-bordo"
+        />
+      </label>
+      {resenha.trim() ? (
+        <label className="flex min-h-11 items-center gap-3 text-[14px] text-tinta">
+          <input type="checkbox" checked={spoiler} onChange={(e) => setSpoiler(e.target.checked)} className="size-5 accent-bordo" />
+          Tem spoiler
+        </label>
+      ) : null}
+
+      {viraLido ? (
+        <label className="mt-4 block">
+          <span className="text-[13px] font-semibold text-tinta">
+            Quando terminou? <span className="font-normal text-cinza">opcional</span>
+          </span>
+          <input type="date" value={fim} max={diaLocal()} onChange={(e) => setFim(e.target.value)} className="mt-2 block w-full min-w-0 rounded-xl border border-linha bg-creme-quente px-3 py-3 text-[16px] outline-none focus:border-bordo" />
+          <span className="mt-1.5 block text-[12px] text-cinza">O livro fica na sua estante como lido.</span>
+        </label>
+      ) : null}
+
+      <label className="mt-3 flex min-h-11 items-center gap-3 text-[14px] text-tinta">
+        <input type="checkbox" checked={favorito} disabled={!favorito && favoritos.length >= 6} onChange={(e) => setFavorito(e.target.checked)} className="size-5 accent-bordo" />
+        {!favorito && favoritos.length >= 6 ? "Você já tem 6 favoritos no perfil" : "Colocar nos favoritos do perfil"}
+      </label>
+
+      <button type="button" disabled={vazia} onClick={() => salvar("livro")} className={`${primaria} mt-4`}>
+        Salvar review
+      </button>
+      <button type="button" disabled={vazia} onClick={() => salvar("completa")} className="mt-1 min-h-11 w-full text-[14px] font-semibold text-bordo disabled:opacity-50">
+        Salvar e abrir a ficha completa
+      </button>
+      <p className="mt-2 text-center text-[12px] text-cinza">
+        Aparece no seu perfil e na página do livro.{" "}
+        <Link href="/configuracoes#publicacoes" className="underline">
+          Privacidade
+        </Link>
+      </p>
+    </div>
+  );
+}
+
+function Avaliar({ livro }: { livro: LivroSalvo }) {
+  const livros = usePerfil((s) => s.livros);
+  const salvo = livroNaEstante(livros, livro);
+  const [procurar] = useState(() => semFichaNaEstante(salvo));
+  // undefined = ainda procurando nos clubes; null = não tem
+  const [review, setReview] = useState<ReviewDoClube | null | undefined>(procurar ? undefined : null);
+  const [leu, setLeu] = useState(false);
+  const eu = useMeuId();
+
+  useEffect(() => {
+    if (!procurar) return;
+    let vivo = true;
+    const responder = (r: ReviewDoClube | null) => vivo && setReview((a) => (a === undefined ? r : a));
+    if (eu) void minhasReviewsDoClube().then((rs) => responder(reviewDoLivro(rs, livro) ?? null));
+    const limite = setTimeout(() => responder(null), 3000); // sem conta ou com rede lenta, a ficha abre assim mesmo
+    return () => {
+      vivo = false;
+      clearTimeout(limite);
+    };
+    // procura ao abrir, assim que a conta estiver pronta
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [eu]);
+
+  const jaTemAlgo = !!(salvo?.nota || salvo?.sensacoes?.length || !semFichaNaEstante(salvo));
+  const perguntar = !leu && !review && !jaTemAlgo && (!salvo || salvo.status === "quero" || (salvo.status ?? "lendo") === "lendo");
+  return (
+    <>
+      <Cabecalho livro={livro} />
+      {review === undefined ? (
+        <p role="status" className="mt-7 text-[14px] text-cinza">
+          Procurando a sua review…
+        </p>
+      ) : perguntar ? (
+        <JaLeu livro={livro} salvo={salvo} aoDizerQueLeu={() => setLeu(true)} />
+      ) : (
+        <Ficha livro={livro} salvo={salvo} review={review ?? undefined} terminou={leu || !!review} />
+      )}
+    </>
   );
 }
 
@@ -152,5 +273,11 @@ export default function AvaliarPage() {
   if (!hidratado) return <AppShell aba="estantes">{null}</AppShell>;
   const livro = infoDoLivro(id, livros, livroLembrado(id));
   if (!livro) notFound();
-  return <Avaliacao key={id} livro={livro} />;
+  return (
+    <AppShell aba="estantes">
+      <main data-rodape-acao className="mx-auto w-full max-w-lg px-6 pt-3 pb-28 lg:py-10">
+        <Avaliar key={id} livro={livro} />
+      </main>
+    </AppShell>
+  );
 }

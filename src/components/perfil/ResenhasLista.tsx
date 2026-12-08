@@ -418,14 +418,9 @@ export function ResenhasLista() {
           <h2 className="font-revista text-[34px] leading-none text-bordo italic lg:text-[44px]">Resenhas</h2>
           <p className="mt-2 text-[14px] text-tinta-suave">Impressões e reflexões sobre suas leituras.</p>
         </div>
-        {pendentes.length ? (
-          <Link
-            href={`/livro/${pendentes[0].id}/avaliar`}
-            className="inline-flex h-10 items-center gap-2 rounded-full border border-bordo px-4 text-[13px] font-semibold text-bordo hover:bg-bordo/5"
-          >
-            Escrever resenha
-          </Link>
-        ) : null}
+        <Link href="/avaliar" className="inline-flex h-10 items-center gap-2 rounded-full border border-bordo px-4 text-[13px] font-semibold text-bordo hover:bg-bordo/5">
+          Escrever resenha
+        </Link>
       </header>
 
       {/* números */}

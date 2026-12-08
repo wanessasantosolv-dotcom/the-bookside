@@ -80,13 +80,15 @@ export function AvisoFichaDoClube() {
     const terminados = livros.filter((l) => l.status === "lido" && anterior.has(l.id) && anterior.get(l.id) !== "lido");
     if (!terminados.length) return;
     let vivo = true;
-    void clubesLendo().then((clubes) => {
+    void clubesLendo().then(async (clubes) => {
       if (!vivo) return;
       for (const c of clubes) {
         const pessoal = livroPessoalDoClube(terminados, c.lendo!.livro);
         if (!pessoal) continue;
         // dentro do próprio clube a ficha já está à mão
         if (window.location.pathname.startsWith(`/clubes/${c.id}`)) return;
+        // já avaliou no clube: não pergunta de novo qual ficha preencher
+        if ((await fichasDe(c.lendo!.id).catch(() => [])).some((f) => f.autor === eu) || !vivo) return;
         try {
           if (sessionStorage.getItem(chave(c.lendo!.id))) return;
           sessionStorage.setItem(chave(c.lendo!.id), "1");

@@ -9,6 +9,7 @@ import { usePerfil } from "@/lib/perfil-store";
 const ACOES: { href: string; nome: string; sub: string; icone: string }[] = [
   { href: "/foco", nome: "Iniciar sessão de foco", sub: "Escolha uma leitura e comece", icone: "M12 9v4l3 2 M9 2h6 M12 2v3 M18 6l2-2 M12 5a8 8 0 1 0 0 16 8 8 0 0 0 0-16z" },
   { href: "/buscar", nome: "adicionar um livro", sub: "buscar e guardar na estante", icone: "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14z M20 20l-3.5-3.5" },
+  { href: "/avaliar", nome: "escrever uma review", sub: "de um livro que você já leu", icone: "M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8l-5.4 2.9 1.1-6.1L3.2 9.4l6.1-.8z" },
   { href: "/livro/novo", nome: "cadastrar à mão", sub: "quando o livro não aparece na busca", icone: "M4 20h4L19 9l-4-4L4 16v4z M14 6l4 4" },
   { href: "/estantes/importar", nome: "importar leituras", sub: "goodreads, skoob, storygraph, planilha", icone: "M12 4v11 M7 10l5 5 5-5 M5 20h14" },
   { href: "/co-read/novo", nome: "ler junto", sub: "um co-read com alguém", icone: "M8 7a3 3 0 1 0 0 6 3 3 0 0 0 0-6z M16 7a3 3 0 1 0 0 6 3 3 0 0 0 0-6z M3 20c.6-3 2.6-5 5-5s4.4 2 5 5 M11 20c.6-3 2.6-5 5-5s4.4 2 5 5" },
