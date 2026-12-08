@@ -38,6 +38,15 @@ export const fases: { id: Fase; nome: string }[] = [
 /** como o clube escolhe: só dois jeitos no começo */
 export type Jeito = "votacao" | "moderacao" | "sorteio";
 export const jeitoDe = (c: Pick<Clube, "escolha">): Jeito => (c.escolha === "votacao" ? "votacao" : c.escolha === "sorteio" ? "sorteio" : "moderacao");
+/** se o clube se encontra: sempre (encontro é fase), às vezes (opcional) ou nunca (só lê junto) */
+export type ModoEncontro = "sempre" | "as_vezes" | "nunca";
+export const modoEncontroDe = (c: Pick<Clube, "metas">): ModoEncontro => {
+  const v = (c.metas as { encontros?: string } | null | undefined)?.encontros;
+  return v === "sempre" || v === "nunca" ? v : "as_vezes";
+};
+/** as fases que aparecem: o encontro só entra quando é fase do clube ou quando há um marcado */
+export const fasesVisiveis = (modo: ModoEncontro, fase: Fase) => (modo === "sempre" || fase === "encontro" ? fases : fases.filter((f) => f.id !== "encontro"));
+
 /** como o jeito é guardado no banco (coluna clubes.escolha) */
 export const escolhaDoJeito = (j: Jeito) => (j === "votacao" ? "votacao" : j === "sorteio" ? "sorteio" : "moderadora") as "votacao" | "sorteio" | "moderadora";
 
@@ -67,6 +76,8 @@ type Valor = {
   fase: Fase;
   encontro: Encontro | null;
   jeito: Jeito;
+  modoEncontro: ModoEncontro;
+  fasesDoClube: { id: Fase; nome: string }[];
   eu: string | null;
   organizo: boolean;
   souMembro: boolean;
@@ -128,7 +139,18 @@ export function ClubeProvedor({ id, children }: { id: string; children: ReactNod
       .filter((l) => l.estado === "sugerido")
       .sort((a, b) => b.votos.length - a.votos.length || Date.parse(a.criado_em) - Date.parse(b.criado_em));
     const papel = membros.find((m) => m.usuario_id === eu)?.papel;
-    const { fase, encontro } = faseDo(lendo, encontros);
+    const modoEncontro = modoEncontroDe(clube);
+    const base = faseDo(lendo, modoEncontro === "nunca" ? [] : encontros);
+    let fase = base.fase;
+    const encontro = base.encontro;
+    // sem encontro marcado, a leitura vai para "fechar" quando o prazo passa ou todo mundo termina
+    if (fase === "lendo" && lendo) {
+      const hoje = new Date();
+      const prazoPassou = !!lendo.prazo && lendo.prazo.slice(0, 10) < `${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, "0")}-${String(hoje.getDate()).padStart(2, "0")}`;
+      const doClube = dados.progresso.filter((p) => membros.some((m) => m.usuario_id === p.usuario_id));
+      const todosTerminaram = membros.length > 0 && doClube.filter((p) => p.status === "terminei").length >= membros.length;
+      if (prazoPassou || todosTerminaram) fase = "fechar";
+    }
     return {
       ...dados,
       clube,
@@ -138,6 +160,8 @@ export function ClubeProvedor({ id, children }: { id: string; children: ReactNod
       fase,
       encontro,
       jeito: jeitoDe(clube),
+      modoEncontro,
+      fasesDoClube: fasesVisiveis(modoEncontro, fase),
       eu,
       organizo: organiza(papel) || clube.criado_por === eu,
       souMembro: !!papel,

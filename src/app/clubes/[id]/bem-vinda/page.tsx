@@ -5,7 +5,7 @@ import { useState } from "react";
 import { CapaAuto } from "@/components/CapaAuto";
 import { VISUAL } from "@/components/clube/BlocoDaFase";
 import { BuscarLivro } from "@/components/clube/BuscarLivro";
-import { fases, nomeCurto, useClube } from "@/components/clube/Contexto";
+import { nomeCurto, useClube } from "@/components/clube/Contexto";
 import { Avatares } from "@/components/clube/Pecas";
 import { FotoDoClube } from "@/components/clube/Topo";
 import { marcarMarca, marcarProgresso, sugerir } from "@/lib/clubes";
@@ -25,7 +25,7 @@ function Passos({ atual, total }: { atual: number; total: number }) {
 
 /** Quem acabou de entrar: conhece o clube, entende como funciona e já faz a primeira coisa. */
 export default function BemVindaPage() {
-  const { clube, membros, lendo, jeito, fase, encontro, eu } = useClube();
+  const { clube, membros, lendo, jeito, fase, encontro, eu, fasesDoClube: fases } = useClube();
   const router = useRouter();
   const [passo, setPasso] = useState(1);
   const [pagina, setPagina] = useState("");
@@ -101,7 +101,7 @@ export default function BemVindaPage() {
       ) : passo === 2 ? (
         <section className="mt-6">
           <h1 className="font-revista text-[30px] leading-tight text-ameixa">Como o clube funciona</h1>
-          <p className="mt-1 text-[14px] text-cinza">Cada leitura passa por quatro fases. Você acompanha tudo na tela do clube.</p>
+          <p className="mt-1 text-[14px] text-cinza">Cada leitura passa por {fases.length === 4 ? "quatro" : "três"} fases. Você acompanha tudo na tela do clube.</p>
           <ol className="mt-5 space-y-2">
             {fases.map((f, i) => {
               const v = VISUAL[f.id];

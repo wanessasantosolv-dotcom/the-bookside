@@ -32,7 +32,8 @@ import {
 } from "@/lib/clubes";
 import { FichaLeitura, fichaEmBranco, notaDaFicha, type ValoresFicha } from "@/components/FichaLeitura";
 import { usePerfil, type LivroSalvo } from "@/lib/perfil-store";
-import { publicarAtividade, useConsulta } from "@/lib/social";
+import { marcaDe } from "@/lib/conversa";
+import { atividadesDoClube, publicarAtividade, useConsulta } from "@/lib/social";
 
 // ───────── peças pequenas ─────────
 
@@ -430,25 +431,120 @@ function EncerrarLeitura({ texto = "Encerrar leitura" }: { texto?: string }) {
 
 // ───────── 2 · lendo ─────────
 
+/** Onde cada pessoa está no livro: as fotos numa régua de 0 a 100%. */
+function OndeCadaUm({ l }: { l: LivroDoClube }) {
+  const { membros, progresso, eu } = useClube();
+  const total = l.livro.paginas ?? 0;
+  const pessoas = membros
+    .map((m) => {
+      const p = progresso.find((x) => x.usuario_id === m.usuario_id);
+      const pct = p?.status === "terminei" ? 100 : p?.numero && total ? Math.min(99, Math.round((p.numero / total) * 100)) : p?.numero ? null : 0;
+      return { m, pct, eu: m.usuario_id === eu };
+    })
+    .filter((x): x is { m: (typeof membros)[number]; pct: number; eu: boolean } => x.pct !== null);
+  const naoComecaram = pessoas.filter((x) => x.pct === 0 && !x.eu);
+  const naRegua = pessoas.filter((x) => x.pct > 0 || x.eu).sort((a, b) => a.pct - b.pct);
+  // quem está muito perto sobe uma linha, para as fotos não se cobrirem
+  let ultimo = -100;
+  let linha = 0;
+  const posicoes = naRegua.map((x) => {
+    linha = x.pct - ultimo < 9 ? (linha + 1) % 2 : 0;
+    ultimo = x.pct;
+    return { ...x, linha };
+  });
+  if (!naRegua.length && !naoComecaram.length) return null;
+  return (
+    <div className="mt-5">
+      <p className={rotulo}>Onde cada pessoa está</p>
+      <div className="relative mx-3 mt-9 mb-2 h-1.5 rounded-full bg-linha">
+        {posicoes.map(({ m, pct, eu: souEu, linha: l2 }) => (
+          <span
+            key={m.usuario_id}
+            title={`${souEu ? "Você" : nomeCurto(m.pessoa.nome) || "Alguém"}: ${pct === 100 ? "terminou" : `${pct}%`}`}
+            className="absolute -translate-x-1/2"
+            style={{ left: `${pct}%`, bottom: l2 ? 22 : -9 }}
+          >
+            <span className={`block rounded-full ${souEu ? "ring-2 ring-bordo ring-offset-1 ring-offset-creme-quente" : ""}`}>
+              <Avatar pessoa={m.pessoa} tamanho={24} />
+            </span>
+          </span>
+        ))}
+      </div>
+      <p className="mt-4 text-[12px] text-cinza">
+        {pessoas.filter((x) => x.pct === 100).length ? `${pessoas.filter((x) => x.pct === 100).length === 1 ? "1 terminou" : `${pessoas.filter((x) => x.pct === 100).length} terminaram`}` : ""}
+        {pessoas.filter((x) => x.pct === 100).length && naoComecaram.length ? " · " : ""}
+        {naoComecaram.length
+          ? `${naoComecaram.map((x) => nomeCurto(x.m.pessoa.nome) || "alguém").slice(0, 3).join(", ")}${naoComecaram.length > 3 ? ` e mais ${naoComecaram.length - 3}` : ""} ainda ${naoComecaram.length === 1 ? "não começou" : "não começaram"}`
+          : ""}
+      </p>
+    </div>
+  );
+}
+
+/** a conversa é o que liga quem lê sem se encontrar: uma prévia leva até ela */
+function PreviaDaConversa() {
+  const { clube, membros, eu, progresso } = useClube();
+  const minha = progresso.find((p) => p.usuario_id === eu);
+  const lista = useConsulta(() => atividadesDoClube(clube.id), [clube.id]);
+  const mensagens = (lista.dados ?? []).filter((a) => a.tipo === "clube" && !/^(começou a leitura|marcou um encontro|sorteou a próxima)/i.test(marcaDe(a).texto));
+  const ultima = mensagens[0];
+  const quem = ultima ? (ultima.autor === eu ? "Você" : nomeCurto(membros.find((m) => m.usuario_id === ultima.autor)?.pessoa.nome) || "Alguém") : "";
+  return (
+    <Link href={`/clubes/${clube.id}/conversa`} className="mt-3 flex items-center gap-3 rounded-xl bg-creme px-4 py-3">
+      <span className="min-w-0 flex-1 text-[13px]">
+        {ultima ? (
+          <>
+            <b className="font-semibold text-tinta">{quem}:</b>{" "}
+            <span className="text-cinza">
+              {(() => {
+                const { marca, texto } = marcaDe(ultima);
+                const pag = marca?.tipo === "pagina" ? marca.pagina : null;
+                const esconder = !!pag && ultima.autor !== eu && minha?.status !== "terminei" && (minha?.numero ?? 0) < pag;
+                return esconder ? `fala da pág. ${pag}, que você ainda não leu` : `${texto.slice(0, 80)}${texto.length > 80 ? "…" : ""}`;
+              })()}
+            </span>
+          </>
+        ) : (
+          <span className="text-cinza">Ninguém comentou ainda. Conte o que está achando.</span>
+        )}
+      </span>
+      <span className="flex-none text-[12px] font-semibold text-bordo">{mensagens.length > 1 ? `ver ${mensagens.length}` : "conversa"} →</span>
+    </Link>
+  );
+}
+
 export function FaseLendo() {
-  const { lendo, organizo } = useClube();
+  const { lendo, organizo, modoEncontro } = useClube();
   const [marcando, setMarcando] = useState(false);
   if (!lendo) return null;
   const restam = lendo.prazo ? faltam(lendo.prazo) : null;
   return (
     <Cartao>
-      <LivroGrande l={lendo} sobre={lendo.prazo ? `Lendo até ${dia(lendo.prazo)}${restam !== null && restam >= 0 ? ` · ${restam === 0 ? "termina hoje" : restam === 1 ? "falta 1 dia" : `faltam ${restam} dias`}` : ""}` : "Lendo agora"} />
+      <div className="flex items-center gap-4">
+        <CapaAuto livro={lendo.livro} className="h-[132px] w-[88px] flex-none rounded-[4px] shadow-md" />
+        <div className="min-w-0">
+          <p className={rotulo}>
+            {lendo.prazo ? `Lendo até ${dia(lendo.prazo)}${restam !== null && restam >= 0 ? ` · ${restam === 0 ? "termina hoje" : restam === 1 ? "falta 1 dia" : `faltam ${restam} dias`}` : ""}` : "Lendo agora"}
+          </p>
+          <h2 className="mt-1 font-revista text-[28px] leading-[1.05] text-ameixa">{lendo.livro.titulo}</h2>
+          <p className="mt-1 text-[13px] text-cinza">{lendo.livro.autor}</p>
+        </div>
+      </div>
+      <OndeCadaUm l={lendo} />
       <div className="mt-4">
         <MeuProgresso l={lendo} />
       </div>
+      <PreviaDaConversa />
       {organizo ? (
         marcando ? (
           <MarcarEncontro aoFechar={() => setMarcando(false)} />
         ) : (
-          <div className="mt-4 flex flex-col items-start gap-1 border-t border-linha pt-3">
-            <button type="button" onClick={() => setMarcando(true)} className={botaoLeve}>
-              Marcar encontro
-            </button>
+          <div className="mt-4 flex flex-wrap items-center gap-x-5 border-t border-linha pt-2">
+            {modoEncontro !== "nunca" ? (
+              <button type="button" onClick={() => setMarcando(true)} className={link}>
+                {modoEncontro === "sempre" ? "Marcar encontro" : "+ Marcar encontro (opcional)"}
+              </button>
+            ) : null}
             <EncerrarLeitura />
           </div>
         )
@@ -835,11 +931,11 @@ function NotasDoClube({ fichas }: { fichas: Ficha[] }) {
 }
 
 export function FaseFechar() {
-  const { lendo, fichasDaVez, organizo, recarregar } = useClube();
+  const { lendo, fichasDaVez, organizo, recarregar, encontro } = useClube();
   if (!lendo) return null;
   return (
     <Cartao>
-      <LivroGrande l={lendo} sobre="O encontro passou · como foi?" />
+      <LivroGrande l={lendo} sobre={encontro ? "O encontro passou · como foi?" : "Hora de fechar · como foi?"} />
       <div className="mt-4">
         <FichaDoClube l={lendo} fichas={fichasDaVez} aoSalvar={recarregar} />
       </div>

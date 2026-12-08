@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { fases, useClube, type Fase } from "@/components/clube/Contexto";
+import { useClube, type Fase } from "@/components/clube/Contexto";
 
 /** a estrela de sete pontas do i da marca */
 function Estrela({ x, y, r, cor }: { x: number; y: number; r: number; cor: string }) {
@@ -88,7 +88,7 @@ export const VISUAL: Record<Fase, { nome: string; cor: string; espiar: string; i
 
 /** O que está acontecendo agora e o que vem depois, com os dados do clube. */
 function useFrases(): { agora: string; depois: string } {
-  const { fase, encontro, sugeridos, membros, progresso, fichasDaVez, jeito } = useClube();
+  const { fase, encontro, sugeridos, membros, progresso, fichasDaVez, jeito, modoEncontro } = useClube();
   const total = membros.length;
   const doClube = (id: string) => membros.some((m) => m.usuario_id === id);
   if (fase === "escolher") {
@@ -111,7 +111,10 @@ function useFrases(): { agora: string; depois: string } {
             : comecaram === terminaram
               ? `${terminaram} de ${total} já ${terminaram === 1 ? "terminou" : "terminaram"}`
               : `${comecaram} de ${total} já ${comecaram === 1 ? "começou" : "começaram"}${terminaram ? ` e ${terminaram} ${terminaram === 1 ? "terminou" : "terminaram"}` : ""}`,
-      depois: terminaram === total ? "Já dá para marcar o encontro" : "Quando der, marquem o encontro para conversar",
+      depois:
+        modoEncontro === "sempre"
+          ? terminaram === total ? "Já dá para marcar o encontro" : "Quando der, marquem o encontro para conversar"
+          : "Quando o prazo acabar ou todo mundo terminar, cada pessoa dá a sua nota",
     };
   }
   if (fase === "encontro") {
@@ -134,7 +137,7 @@ function useFrases(): { agora: string; depois: string } {
  * acontecendo e o próximo passo. Tocar em outra só espia, não muda a fase.
  */
 export function BlocoDaFase() {
-  const { fase } = useClube();
+  const { fase, fasesDoClube: fases } = useClube();
   const frases = useFrases();
   const atual = fases.findIndex((f) => f.id === fase);
   const [espiando, setEspiando] = useState<Fase | null>(null);

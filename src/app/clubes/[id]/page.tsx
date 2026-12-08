@@ -12,12 +12,12 @@ import { useConsulta } from "@/lib/social";
 
 /** Primeiros passos de quem acabou de criar o clube. Some sozinho quando tudo estiver feito. */
 function PrimeirosPassos() {
-  const { clube, membros, livros, encontros, organizo } = useClube();
+  const { clube, membros, livros, encontros, organizo, modoEncontro } = useClube();
   if (!organizo) return null;
   const passos = [
     { feito: membros.length > 1, nome: "Convidar pessoas", href: `/clubes/${clube.id}/pessoas` },
     { feito: livros.length > 0, nome: "Sugerir ou escolher o primeiro livro" },
-    { feito: encontros.length > 0, nome: "Marcar o primeiro encontro" },
+    ...(modoEncontro === "sempre" ? [{ feito: encontros.length > 0, nome: "Marcar o primeiro encontro" }] : []),
   ];
   if (passos.every((p) => p.feito) || livros.some((l) => l.estado === "lido")) return null;
   return (

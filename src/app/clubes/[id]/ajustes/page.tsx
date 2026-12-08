@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { CapaDoClube } from "@/components/clube/CapaDoClube";
-import { escolhaDoJeito, useClube, type Jeito } from "@/components/clube/Contexto";
+import { escolhaDoJeito, modoEncontroDe, useClube, type Jeito, type ModoEncontro } from "@/components/clube/Contexto";
 import { EscolherFoto } from "@/components/clube/EscolherFoto";
 import { EscolherJeito } from "@/components/clube/EscolherJeito";
 import { apagarClube, editarClube, tirarMembro } from "@/lib/clubes";
@@ -22,6 +22,7 @@ function Editar() {
   const [jeito, setJeito] = useState<Jeito>(jeitoAtual);
   const [limite, setLimite] = useState<number | null>(clube.limite_sugestoes);
   const [ficha, setFicha] = useState<"rapida" | "completa">(clube.ficha === "completa" ? "completa" : "rapida");
+  const [encontros, setEncontros] = useState<ModoEncontro>(modoEncontroDe(clube));
   const [perguntas, setPerguntas] = useState<string[]>(() => [...(clube.perguntas ?? []), "", "", ""].slice(0, 3));
   const [estado, setEstado] = useState<"parado" | "salvando" | "salvo" | "erro">("parado");
   async function salvar() {
@@ -41,6 +42,7 @@ function Editar() {
         escolha: escolhaDoJeito(jeito),
         limite_sugestoes: limite,
         ficha,
+        metas: { ...((clube.metas as Record<string, unknown> | null) ?? {}), encontros },
         perguntas: perguntas.map((p) => p.trim()).filter(Boolean),
       });
       setEstado("salvo");
@@ -75,6 +77,30 @@ function Editar() {
         <span className={rotulo}>Como escolhem o próximo livro</span>
         <div className="mt-1">
           <EscolherJeito valor={jeito} aoMudar={setJeito} />
+        </div>
+      </div>
+      <div>
+        <span className={rotulo}>O clube se encontra?</span>
+        <div role="radiogroup" aria-label="O clube se encontra?" className="mt-1 space-y-2">
+          {(
+            [
+              ["as_vezes", "Às vezes", "Dá para marcar um encontro quando quiserem, sem cobrança"],
+              ["sempre", "Sempre", "O encontro é uma fase de cada leitura"],
+              ["nunca", "Não, só lemos juntos", "Nada de encontro no clube; a conversa acontece aqui"],
+            ] as const
+          ).map(([id, nome, texto]) => (
+            <button
+              key={id}
+              type="button"
+              role="radio"
+              aria-checked={encontros === id}
+              onClick={() => setEncontros(id)}
+              className={`block w-full rounded-2xl border p-3 text-left ${encontros === id ? "border-bordo bg-rosa-fundo/50" : "border-linha bg-creme-quente"}`}
+            >
+              <span className="block text-[14px] font-semibold text-tinta">{nome}</span>
+              <span className="mt-0.5 block text-[12px] leading-snug text-cinza">{texto}</span>
+            </button>
+          ))}
         </div>
       </div>
       <div>
