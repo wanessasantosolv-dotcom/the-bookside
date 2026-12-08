@@ -12,6 +12,7 @@ import { paisesDasAutoras, type Pais } from "@/lib/nacionalidade";
 import { useClassificacoes } from "@/lib/generos";
 import { anoDaRetrospectiva, calcularNumeros, generoDoLivro, mesDoReview, numero } from "@/lib/numeros";
 import { usePerfil, type LivroSalvo } from "@/lib/perfil-store";
+import { Compartilhar } from "./Compartilhar";
 import { Corrigir } from "./Corrigir";
 import { DetalheAno, DetalheFormatos, DetalheGeneros, DetalheMarcantes, DetalheMeses, DetalhePaises, marcantesDoAno, type GeneroLido, type PaisLido } from "./Detalhes";
 import { contar, Estrela, mesDe, tituloLimpo } from "./Pecas";
@@ -190,8 +191,8 @@ export function JornadaEmFaixas() {
 
   // ── abrir, seguir para a próxima e fechar ──
   const [aberta, setAberta] = useState<Aberta | null>(null);
-  const [corrigindo, setCorrigindo] = useState(false);
-  const fecharCorrecao = useCallback(() => setCorrigindo(false), []);
+  const [painel, setPainel] = useState<"corrigir" | "compartilhar" | null>(null);
+  const fecharPainel = useCallback(() => setPainel(null), []);
   const [anterior, setAnterior] = useState<Id | null>(null);
   const lugares = useRef(new Map<Id, HTMLButtonElement>());
   const tela = useRef<HTMLElement>(null);
@@ -230,7 +231,7 @@ export function JornadaEmFaixas() {
     const a = abertaAgora.current;
     if (!a || a.fechando) return;
     setAnterior(null);
-    setCorrigindo(false);
+    setPainel(null);
     setAberta({ id: a.id, recorte: recorteDe(a.id), fechando: true });
   }, [recorteDe]);
   const fechar = useCallback(() => {
@@ -370,9 +371,15 @@ export function JornadaEmFaixas() {
             className={`absolute inset-0 flex flex-col outline-none! ${css.cor} ${css[faixaAberta.id]} ${fechando ? css.fecha : css.abre}`}
           >
             <div className={`flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto overscroll-contain ${fechando ? "" : css.surge}`}>
-              <header className="flex h-16 flex-none items-center gap-1 pr-3 pl-5 lg:h-20 lg:px-10">
+              <header className="flex h-16 flex-none items-center pr-2 pl-5 lg:h-20 lg:px-10">
                 <h2 className="min-w-0 flex-1 text-[24px] leading-tight font-bold tracking-[-.03em] lg:text-[32px]">{faixaAberta.tela}</h2>
-                {n.total ? <button type="button" onClick={() => setCorrigindo(true)} className="min-h-11 px-2 text-[15px] font-semibold underline decoration-1 underline-offset-4">corrigir</button> : null}
+                {n.total ? ([["compartilhar", "M12 15V3m0 0L7.5 7.5M12 3l4.5 4.5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"], ["corrigir", "M4 20h4L19 9l-4-4L4 16v4Zm9-13 4 4"]] as const).map(([p, d]) => (
+                  // no celular só o ícone; no computador, com o nome
+                  <button key={p} type="button" aria-label={p} onClick={() => setPainel(p)} className="flex h-11 min-w-11 flex-none items-center justify-center gap-2 text-[15px] font-semibold lg:px-3">
+                    <svg aria-hidden viewBox="0 0 24 24" className="size-[22px]" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>
+                    <span className="hidden lg:inline">{p}</span>
+                  </button>
+                )) : null}
                 <button type="button" onClick={fechar} aria-label="Voltar para a jornada" className="grid size-11 rounded-full place-items-center">
                   <svg aria-hidden viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg>
                 </button>
@@ -385,7 +392,8 @@ export function JornadaEmFaixas() {
                 <svg aria-hidden viewBox="0 0 24 24" className="size-5 flex-none" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m6 15 6-6 6 6" /></svg>
               </button>
             ) : null}
-            {corrigindo && !fechando ? <Corrigir lidos={n.lidos} paises={paises ?? []} fechar={fecharCorrecao} /> : null}
+            {painel === "corrigir" && !fechando ? <Corrigir lidos={n.lidos} paises={paises ?? []} fechar={fecharPainel} /> : null}
+            {painel === "compartilhar" && !fechando ? <Compartilhar id={faixaAberta.id} n={n} generos={generos} paises={paises ?? []} fechar={fecharPainel} /> : null}
           </section>
         </div>
       ) : null}
