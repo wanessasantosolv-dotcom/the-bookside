@@ -38,7 +38,7 @@ const ATALHOS = [
   { href: "/caderno", nome: "caderno", cor: "bg-rosa-claro", icone: "M5 3h13a2 2 0 0 1 2 2v16H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm3 0v18m3-12h6m-6 4h4" },
   { href: "/numeros/calendario", nome: "calendário", cor: "bg-[#c9d3ee]", icone: "M4 5h16v16H4zM8 3v4m8-4v4M4 10h16m-12 4h1m3 0h1m3 0h1" },
   { href: "/desafios", nome: "desafios", cor: "bg-citrico", icone: "M7 3h10v6a5 5 0 0 1-10 0V3ZM7 5H3v3a4 4 0 0 0 5 4m9-7h4v3a4 4 0 0 1-5 4m-4 2v6m-4 1h8" },
-  { href: "/journal", nome: "revistas", cor: "bg-manteiga", icone: "M12 5C9 3 6 3 3 4v15c3-1 6-1 9 1 3-2 6-2 9-1V4c-3-1-6-1-9 1Zm0 0v15M6 8h3m6 0h3" },
+  { href: "/journal", nome: "retrôs", cor: "bg-manteiga", icone: "M12 5C9 3 6 3 3 4v15c3-1 6-1 9 1 3-2 6-2 9-1V4c-3-1-6-1-9 1Zm0 0v15M6 8h3m6 0h3" },
 ];
 
 /** os países de quem escreveu os livros; null enquanto consulta */
@@ -336,12 +336,12 @@ export function JornadaEmFaixas() {
           </p>
         ) : null}
         {revista ? (
-          <Link href={`/story?tipo=mes&mes=${revista.ano}-${String(revista.mes + 1).padStart(2, "0")}`} className="flex min-h-11 items-center justify-between px-5 pt-2 text-[15px] font-semibold text-bordo lg:px-10">
-            seu mês em revista, {MESES[revista.mes].toLowerCase()} <span aria-hidden>→</span>
+          <Link href={`/retrospectivas/${revista.ano}-${String(revista.mes + 1).padStart(2, "0")}`} className="flex min-h-11 items-center justify-between px-5 pt-2 text-[15px] font-semibold text-bordo lg:px-10">
+            retrospectiva de {MESES[revista.mes].toLowerCase()} <span aria-hidden>→</span>
           </Link>
         ) : null}
         {anoDaRetrospectiva() === visivel ? (
-          <Link href="/numeros/retrospectiva" className="flex min-h-11 items-center justify-between px-5 pt-2 text-[15px] font-semibold text-bordo lg:px-10">
+          <Link href={`/retrospectivas/${visivel}`} className="flex min-h-11 items-center justify-between px-5 pt-2 text-[15px] font-semibold text-bordo lg:px-10">
             retrospectiva de {visivel} <span aria-hidden>→</span>
           </Link>
         ) : null}

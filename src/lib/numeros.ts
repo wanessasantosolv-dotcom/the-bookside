@@ -61,7 +61,8 @@ export function anoDaRetrospectiva(hoje = new Date()): number | null {
   if (hoje.getMonth() === 0) return ano - 1;
   return null;
 }
-export const wrappedLiberado = (hoje = new Date()) => anoDaRetrospectiva(hoje) !== null;
+/** a retrospectiva desse ano já pode ser vista? (os anos passados, sempre) */
+export const anoLiberado = (ano: number, hoje = new Date()) => ano < hoje.getFullYear() || (ano === hoje.getFullYear() && hoje >= inicioDaRetrospectiva(ano));
 
 /**
  * O review do mês abre sozinho no penúltimo dia do mês e fica uma semana

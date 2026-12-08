@@ -4,9 +4,9 @@ import { ArteCarta } from "@/components/entrelinhas/Carta";
 import Link from "next/link";
 import { OrnamentoTema } from "@/components/OrnamentoTema";
 import { temaApp } from "@/lib/temas";
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useState, type CSSProperties, type ReactNode } from "react";
 import { CapaAuto } from "@/components/CapaAuto";
-import { CapaDoLivro, PrateleiraMadeira } from "@/components/estantes/Biblioteca";
+import { CapaDoLivro } from "@/components/estantes/Biblioteca";
 import { lembrarLivros } from "@/lib/catalogo";
 import { meusClubes } from "@/lib/clubes";
 import { estrelas, porDataDeLeitura } from "@/lib/estantes";
@@ -47,9 +47,9 @@ const ABAS: { id: AbaDoPerfil; nome: string; icone: ReactNode }[] = [
 ];
 
 const suave = (pct: number): CSSProperties => ({ background: `color-mix(in srgb, var(--acc) ${pct}%, transparent)` });
-const titulo = "font-revista text-[22px] leading-none italic text-[var(--acc)] lg:text-[24px]";
-const linhaSecao = "mb-4 flex items-baseline justify-between gap-3 border-b border-[var(--linha)] pb-2";
-const linkSecao = "flex min-h-9 items-center text-[12px] font-semibold text-[var(--acc)] hover:underline";
+const titulo = "text-[15px] leading-tight font-semibold text-[var(--tinta)] lg:text-[17px]";
+const linhaSecao = "mb-2 flex min-h-9 items-center justify-between gap-3";
+const linkSecao = "flex min-h-9 items-center text-[13px] font-semibold text-[var(--acc)] hover:underline";
 
 function Secao({ id, nome, acao, children }: { id: string; nome: string; acao?: ReactNode; children: ReactNode }) {
   return (
@@ -73,73 +73,7 @@ function Convite({ href, texto }: { href: string; texto: string }) {
   );
 }
 
-// ───────── menu de ações secundárias ─────────
-
-function MenuMais({ itens }: { itens: { nome: string; href?: string; onClick?: () => void }[] }) {
-  const [aberto, setAberto] = useState(false);
-  const caixa = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!aberto) return;
-    const fora = (e: MouseEvent) => {
-      if (!caixa.current?.contains(e.target as Node)) setAberto(false);
-    };
-    document.addEventListener("mousedown", fora);
-    return () => document.removeEventListener("mousedown", fora);
-  }, [aberto]);
-  return (
-    <div ref={caixa} className="relative">
-      <button
-        type="button"
-        aria-label="mais opções"
-        aria-expanded={aberto}
-        onClick={() => setAberto((v) => !v)}
-        className="grid size-9 place-items-center rounded-[6px] border border-[var(--linha)] text-[var(--acc)] hover:border-[var(--acc)]"
-      >
-        <svg aria-hidden width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-          <circle cx="5" cy="12" r="1.7" />
-          <circle cx="12" cy="12" r="1.7" />
-          <circle cx="19" cy="12" r="1.7" />
-        </svg>
-      </button>
-      {aberto ? (
-        <ul role="menu" className="absolute top-12 right-0 z-30 min-w-[200px] rounded-[8px] border border-[var(--linha)] bg-[var(--papel)] py-1.5 shadow-[0_12px_28px_-14px_rgba(43,20,32,.45)]">
-          {itens.map((i) => (
-            <li key={i.nome} role="none">
-              {i.href ? (
-                <Link role="menuitem" href={i.href} className="block px-4 py-2.5 text-[14px] text-[var(--tinta)] hover:bg-[var(--linha)]">
-                  {i.nome}
-                </Link>
-              ) : (
-                <button
-                  role="menuitem"
-                  type="button"
-                  onClick={() => {
-                    setAberto(false);
-                    i.onClick?.();
-                  }}
-                  className="block w-full px-4 py-2.5 text-left text-[14px] text-[var(--tinta)] hover:bg-[var(--linha)]"
-                >
-                  {i.nome}
-                </button>
-              )}
-            </li>
-          ))}
-        </ul>
-      ) : null}
-    </div>
-  );
-}
-
 // ───────── cabeçalho ─────────
-
-function Banner({ p }: { p: Perfil }) {
-  return (
-    <div
-      className={`h-[120px] w-full bg-cover bg-center lg:h-[200px] lg:rounded-b-[4px] ${p.capaImagem ? "" : `pat-${p.capa}`}`}
-      style={p.capaImagem ? { backgroundImage: `url("${p.capaImagem}")`, backgroundPosition: `center ${p.capaPosY ?? 50}%` } : undefined}
-    />
-  );
-}
 
 function Foto({ p, tamanho }: { p: Perfil; tamanho: number }) {
   return (
@@ -156,18 +90,19 @@ function Foto({ p, tamanho }: { p: Perfil; tamanho: number }) {
   );
 }
 
-/** a linha discreta embaixo do @usuário, como era antes: "12 seguidores · 8 seguindo" */
-function Seguidores({ numeros, base }: { numeros: { seguidores: number; seguindo: number } | null; base: string }) {
-  if (!numeros) return null;
+/** "@usuario · 12 seguidores · 8 seguindo" numa linha */
+function Identificacao({ usuario, numeros, base }: { usuario?: string; numeros: { seguidores: number; seguindo: number } | null; base: string }) {
   return (
-    <p className="mt-1 text-[12px] text-[var(--suave)]">
-      <Link href={`${base}/seguidores`} className="hover:underline">
-        <b className="font-semibold text-[var(--tinta)]">{numeros.seguidores}</b> {numeros.seguidores === 1 ? "seguidor" : "seguidores"}
-      </Link>
-      {" · "}
-      <Link href={`${base}/seguidores?aba=seguindo`} className="hover:underline">
-        <b className="font-semibold text-[var(--tinta)]">{numeros.seguindo}</b> seguindo
-      </Link>
+    <p className="mt-1 text-[13px] text-[var(--suave)]">
+      @{usuario}
+      {numeros ? (
+        <>
+          {" · "}
+          <Link href={`${base}/seguidores`} className="whitespace-nowrap hover:underline">{numeros.seguidores} {numeros.seguidores === 1 ? "seguidor" : "seguidores"}</Link>
+          {" · "}
+          <Link href={`${base}/seguidores?aba=seguindo`} className="whitespace-nowrap hover:underline">{numeros.seguindo} seguindo</Link>
+        </>
+      ) : null}
     </p>
   );
 }
@@ -175,31 +110,24 @@ function Seguidores({ numeros, base }: { numeros: { seguidores: number; seguindo
 // ───────── visão geral ─────────
 
 function LivrosFavoritos({ favoritos, proprio }: { favoritos: LivroSalvo[]; proprio: boolean }) {
-  if (!favoritos.length && !proprio) return null;
+  if (!favoritos.length) return proprio ? <Convite href="/perfil/favoritos" texto="escolha seus livros favoritos" /> : null;
   return (
-    <Secao
-      id="t-favoritos"
-      nome="livros favoritos"
-      acao={proprio ? <Link href="/perfil/favoritos" className={linkSecao}>{favoritos.length ? "reorganizar" : "escolher"}</Link> : undefined}
-    >
-      {favoritos.length ? (
-        <div>
-          {/* 4 capas sempre ocupando a largura toda; se houver mais, as outras rolam para o lado */}
-          <ul className="grid snap-x auto-cols-[calc((100%-3*.75rem)/4)] grid-flow-col items-end gap-3 overflow-x-auto px-3 pt-3 [scrollbar-width:none] sm:auto-cols-[calc((100%-3*1.25rem)/4)] sm:gap-5">
-            {favoritos.map((l) => (
-              <li key={l.id} className="min-w-0 snap-start">
-                <Link href={`/livro/${l.id}`} aria-label={`${l.titulo}, de ${l.autor}`} className="block transition-transform duration-300 hover:-translate-y-1.5 motion-reduce:transition-none">
-                  <CapaDoLivro livro={l} altura={170} className="aspect-[2/3] !h-auto !w-full !max-w-none !min-w-0 object-cover" />
-                </Link>
-              </li>
-            ))}
-          </ul>
-          <PrateleiraMadeira className="-mt-[5px]" />
-        </div>
-      ) : (
-        <Convite href="/perfil/favoritos" texto="escolha seus livros favoritos" />
-      )}
-    </Secao>
+    <section aria-labelledby="t-favoritos">
+      {/* 4 capas sempre ocupando a largura toda; se houver mais, as outras rolam para o lado */}
+      <ul className="grid snap-x auto-cols-[calc((100%-3*.625rem)/4)] grid-flow-col items-end gap-2.5 overflow-x-auto [scrollbar-width:none] sm:auto-cols-[calc((100%-3*1.25rem)/4)] sm:gap-5">
+        {favoritos.map((l) => (
+          <li key={l.id} className="min-w-0 snap-start">
+            <Link href={`/livro/${l.id}`} aria-label={`${l.titulo}, de ${l.autor}`} className="block">
+              <CapaDoLivro livro={l} altura={170} className="aspect-[2/3] !h-auto !w-full !max-w-none !min-w-0 object-cover" />
+            </Link>
+          </li>
+        ))}
+      </ul>
+      <div className="mt-1.5 flex min-h-9 items-center justify-between text-[13px]">
+        <h2 id="t-favoritos" className="!text-[13px] !font-normal !tracking-normal text-[var(--suave)]">{favoritos.length === 1 ? "livro favorito" : "livros favoritos"}</h2>
+        {proprio ? <Link href="/perfil/favoritos" className={linkSecao}>trocar</Link> : null}
+      </div>
+    </section>
   );
 }
 
@@ -246,44 +174,31 @@ function Citacao({ p, proprio, onEscolher }: { p: Perfil; proprio: boolean; onEs
   );
 }
 
+/** uma linha por livro: a capa, o título e quanto já foi */
 function LendoAgora({ lendo, proprio }: { lendo: LivroSalvo[]; proprio: boolean }) {
   if (!lendo.length) return null;
   return (
-    <Secao id="t-lendo" nome="lendo agora">
-      <ul className="grid gap-5 sm:grid-cols-2">
-        {lendo.slice(0, 4).map((l) => {
+    <section aria-label="lendo agora" className="border-y border-[var(--linha)]">
+      <ul className="divide-y divide-[var(--linha)]">
+        {lendo.slice(0, 3).map((l) => {
           const pct = l.paginas && l.paginaAtual ? Math.min(100, Math.round((l.paginaAtual / l.paginas) * 100)) : null;
           return (
-            <li key={l.id} className="flex gap-4">
-              <Link href={`/livro/${l.id}`} className="w-[64px] flex-none">
-                <CapaAuto livro={l} className="w-full [&>span:last-child]:hidden" />
+            <li key={l.id} className="flex items-center gap-3.5 py-3">
+              <Link href={`/livro/${l.id}`} className="flex min-w-0 flex-1 items-center gap-3.5">
+                <span className="w-[38px] flex-none"><CapaAuto livro={l} className="w-full [&>span:last-child]:hidden" /></span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[13px] text-[var(--suave)]">lendo agora</span>
+                  <span className="line-clamp-2 font-revista text-[18px] leading-tight text-[var(--tinta)]">{l.titulo}</span>
+                </span>
               </Link>
-              <span className="min-w-0 flex-1">
-                <Link href={`/livro/${l.id}`} className="line-clamp-2 font-revista text-[17px] leading-tight text-[var(--tinta)] hover:text-[var(--acc)]">
-                  {l.titulo}
-                </Link>
-                <span className="mt-0.5 block truncate text-[12px] text-[var(--suave)]">{l.autor}</span>
-                <span className="mt-2 flex items-baseline justify-between text-[11px] text-[var(--suave)]">
-                  <span>{pct !== null ? `${l.paginaAtual} de ${l.paginas} págs.` : "lendo"}</span>
-                  {pct !== null ? <b className="font-semibold text-[var(--acc)]">{pct}%</b> : null}
-                </span>
-                <span className="mt-1 block h-[4px] rounded-full bg-[var(--linha)]">
-                  <span className="block h-full rounded-full bg-[var(--acc)]" style={{ width: `${pct ?? 2}%` }} />
-                </span>
-                {proprio ? (
-                  <Link
-                    href={`/livro/${l.id}/progresso`}
-                    className="relative z-10 mt-3 inline-flex min-h-10 items-center gap-1.5 rounded-full border border-[var(--acc)] px-3.5 text-[12px] font-semibold text-[var(--acc)] hover:opacity-80"
-                  >
-                    + registrar leitura
-                  </Link>
-                ) : null}
-              </span>
+              {proprio ? (
+                <Link href={`/livro/${l.id}/progresso`} aria-label={`registrar leitura de ${l.titulo}`} className="flex min-h-11 flex-none items-center text-[14px] font-semibold text-[var(--acc)] hover:underline">{pct !== null ? `${pct}%` : "registrar"}</Link>
+              ) : pct !== null ? <span className="flex-none text-[14px] font-semibold text-[var(--acc)]">{pct}%</span> : null}
             </li>
           );
         })}
       </ul>
-    </Secao>
+    </section>
   );
 }
 
@@ -312,38 +227,27 @@ function UltimasLeituras({ lidos, href }: { lidos: LivroSalvo[]; href: string })
   );
 }
 
-function ResenhaEmDestaque({ p, proprio, base }: { p: Perfil; proprio: boolean; base: string }) {
+/** a resenha fixada primeiro, depois as mais recentes; spoiler só aparece na página do livro */
+function Resenhas({ p, onTodas }: { p: Perfil; onTodas: () => void }) {
   const comTexto = p.livros.filter((l) => l.resenha?.trim());
-  const fixada = p.resenhaFixada ? comTexto.find((l) => l.id === p.resenhaFixada) : undefined;
-  const l = fixada ?? [...comTexto].sort((a, b) => (b.lidoEm ?? "").localeCompare(a.lidoEm ?? ""))[0];
-  const [aberta, setAberta] = useState(false);
-  if (!l) return null;
+  if (!comTexto.length) return null;
+  const ordem = [...comTexto].sort((a, b) => Number(b.id === p.resenhaFixada) - Number(a.id === p.resenhaFixada) || (b.lidoEm ?? "").localeCompare(a.lidoEm ?? ""));
   return (
-    <Secao
-      id="t-resenha"
-      nome={fixada ? "resenha em destaque" : "resenha recente"}
-      acao={<Link href={proprio ? "/perfil?aba=resenhas" : `${base}?aba=resenhas`} className={linkSecao}>{proprio && !fixada ? "fixar uma" : "todas"}</Link>}
-    >
-      <article className="flex gap-5">
-        <Link href={`/livro/${l.id}`} className="w-[72px] flex-none sm:w-[88px]">
-          <CapaAuto livro={l} className="w-full [&>span:last-child]:hidden" />
-        </Link>
-        <div className="min-w-0 flex-1">
-          <Link href={`/livro/${l.id}`} className="font-revista text-[20px] leading-tight text-[var(--tinta)] hover:text-[var(--acc)]">
-            {l.titulo}
-          </Link>
-          <p className="mt-0.5 text-[12px] text-[var(--suave)]">
-            {l.autor}
-            {l.nota ? <span className="ml-2 text-[var(--acc)]">{estrelas(l.nota)}</span> : null}
-          </p>
-          <p className={`mt-3 text-[15px] leading-[1.65] whitespace-pre-line text-[var(--tinta)] ${aberta ? "" : "line-clamp-4"}`}>{l.resenha}</p>
-          {(l.resenha?.length ?? 0) > 260 ? (
-            <button type="button" onClick={() => setAberta((v) => !v)} aria-expanded={aberta} className="mt-1.5 min-h-9 text-[13px] font-semibold text-[var(--acc)] hover:underline">
-              {aberta ? "recolher" : "continuar lendo"}
-            </button>
-          ) : null}
-        </div>
-      </article>
+    <Secao id="t-resenha" nome="resenhas" acao={<button type="button" onClick={onTodas} className={linkSecao}>{comTexto.length > 1 ? `ver as ${comTexto.length}` : "abrir"}</button>}>
+      <div className="space-y-6">
+        {ordem.slice(0, 3).map((l) => (
+          <article key={l.id} className="flex gap-3.5">
+            <Link href={`/livro/${l.id}`} className="w-[60px] flex-none sm:w-[72px]" tabIndex={-1} aria-hidden>
+              <CapaAuto livro={l} className="w-full [&>span:last-child]:hidden" />
+            </Link>
+            <div className="min-w-0 flex-1">
+              <h3 className="font-revista text-[18px] leading-tight"><Link href={`/livro/${l.id}`} className="hover:text-[var(--acc)]">{l.titulo}</Link></h3>
+              <p className="mt-0.5 text-[13px] text-[var(--suave)]">{l.autor}{l.nota ? <span className="ml-2 text-[var(--acc)]" aria-label={`nota ${l.nota}`}>{estrelas(l.nota)}</span> : null}</p>
+              <p className="mt-1.5 line-clamp-3 text-[14px] leading-[1.55] whitespace-pre-line">{l.resenhaSpoiler ? <Link href={`/livro/${l.id}`} className="text-[var(--suave)] underline underline-offset-4">contém spoiler, ver no livro</Link> : l.resenha}</p>
+            </div>
+          </article>
+        ))}
+      </div>
     </Secao>
   );
 }
@@ -409,7 +313,7 @@ function Afinidade({ match, favoritosDela }: { match: Match; favoritosDela: Livr
         afinidade literária
       </h2>
       {!temAlgo ? (
-        <p className="mt-3 text-[14px] text-[var(--suave)]">ainda não há leituras suficientes para comparar vocês duas.</p>
+        <p className="mt-3 text-[14px] text-[var(--suave)]">ainda não há leituras suficientes para comparar vocês.</p>
       ) : (
         <>
           {suficiente ? (
@@ -427,7 +331,7 @@ function Afinidade({ match, favoritosDela }: { match: Match; favoritosDela: Livr
           </ul>
           {match.amaram.length ? (
             <>
-              <p className="mt-4 text-[12px] text-[var(--suave)]">vocês duas gostaram de</p>
+              <p className="mt-4 text-[12px] text-[var(--suave)]">vocês gostaram de</p>
               <ul className="mt-2 flex gap-2 overflow-x-auto [scrollbar-width:none]">
                 {match.amaram.slice(0, 6).map((l) => (
                   <li key={l.id} className="w-[48px] flex-none">
@@ -601,7 +505,6 @@ export function PerfilEditorial({
   conteudoAba: Partial<Record<Exclude<AbaDoPerfil, "geral">, ReactNode>>;
 }) {
   const [escolhendo, setEscolhendo] = useState(false);
-  const [aviso, setAviso] = useState("");
   const base = `/u/${p.usuario}`;
   const nome = p.nome || p.usuario || "leitor";
   const favoritos = (p.favoritos ?? []).map((id) => p.livros.find((l) => l.id === id)).filter((l): l is LivroSalvo => !!l).slice(0, 6);
@@ -611,15 +514,9 @@ export function PerfilEditorial({
 
   const acoes = proprio ? (
     <div className="flex items-center gap-2">
-      <Link href="/perfil/editar" className="inline-flex h-9 items-center rounded-[6px] border border-[var(--linha)] px-3.5 text-[13px] font-semibold text-[var(--tinta)] hover:border-[var(--acc)] hover:text-[var(--acc)]">
+      <Link href="/perfil/editar" className="inline-flex min-h-11 items-center text-[13px] font-semibold text-[var(--acc)] hover:underline">
         editar perfil
       </Link>
-      <MenuMais
-        itens={[
-          { nome: "livros favoritos", href: "/perfil/favoritos" },
-          { nome: p.citacaoPerfil ? "trocar citação" : "adicionar citação", onClick: () => setEscolhendo(true) },
-        ]}
-      />
     </div>
   ) : (
     <div className="flex items-center gap-2">{acoesDela}</div>
@@ -640,49 +537,40 @@ export function PerfilEditorial({
           <header>
             {/* a disposição de antes: capa alta, ações sobre a capa, foto saindo da capa */}
             <div
-              className={`relative h-[120px] bg-cover bg-center sm:h-[220px] lg:h-[280px] lg:!bg-transparent lg:!bg-none ${p.capaImagem ? "" : `pat-${p.capa}`}`}
+              className={`relative h-[96px] bg-cover bg-center sm:h-[220px] lg:h-[280px] lg:!bg-transparent lg:!bg-none ${p.capaImagem ? "" : `pat-${p.capa}`}`}
               style={p.capaImagem ? { backgroundImage: `url("${p.capaImagem}")`, backgroundPosition: `center ${p.capaPosY ?? 50}%` } : undefined}
             >
-              {proprio ? <Link href="/perfil/editar?aba=imagens#t-visual" className="absolute top-3 left-3 inline-flex min-h-10 items-center gap-2 rounded-full bg-creme px-3 text-[12px] font-semibold text-ameixa shadow-sm lg:top-4 lg:left-14"><svg aria-hidden width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m3 17 6-5 4 4 4-5 4 4"/></svg>{p.capaImagem?"Editar capa":"Adicionar capa"}</Link>:null}
               {/* configurações: um acesso independente, no canto da capa */}
               {proprio ? (
                 <Link href="/configuracoes" aria-label="configurações" title="configurações" className="absolute top-3 right-3 grid size-10 place-items-center rounded-full bg-creme/85 text-bordo shadow-sm backdrop-blur-md hover:bg-creme lg:top-4 lg:right-14">
                   <svg aria-hidden width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" /></svg>
                 </Link>
               ) : null}
-              <div className="absolute bottom-0 left-5 translate-y-1/2 lg:left-14">
+              <div className="absolute bottom-0 left-5 translate-y-1/2 lg:left-2">
                 <span className="lg:hidden">
-                  <Foto p={p} tamanho={80} />
+                  <Foto p={p} tamanho={84} />
                 </span>
                 <span className="hidden lg:block">
                   <Foto p={p} tamanho={136} />
                 </span>
               </div>
             </div>
-            {/* o nome fica fora da capa, ao lado da foto: sempre fácil de ler */}
-            <div className="flex flex-col gap-1.5 pt-2 pr-5 pl-[116px] lg:flex-row lg:items-end lg:justify-between lg:gap-6 lg:pt-4 lg:pl-[220px]">
-              <div className="min-w-0 lg:flex-1">
-              <h1 className="text-[23px] leading-[1.15] font-semibold text-[var(--acc)] lg:font-revista lg:text-[40px] lg:font-normal lg:text-[var(--tinta)]">
-                {nome}
-              </h1>
-              <p className="mt-1 text-[12px] font-semibold text-[var(--acc)]">@{p.usuario}</p>
-              <Seguidores numeros={numeros} base={base} />
+            <div className="flex min-h-12 items-center justify-end px-5 lg:px-2">{acoes}</div>
+            <div className="px-5 lg:px-2 lg:pt-7">
+              <h1 className="text-[26px] leading-[1.15] font-medium tracking-[-.02em] lg:text-[40px]">{nome}</h1>
+              <Identificacao usuario={p.usuario} numeros={numeros} base={base} />
+              {p.frase ? (
+                <p className="mt-2.5 max-w-[60ch] font-revista text-[17px] leading-[1.4] lg:text-[21px]">{p.frase}</p>
+              ) : proprio ? (
+                <Convite href="/perfil/editar" texto="escreva um pouco sobre você" />
+              ) : null}
               {ehCarta(p.cartaLiteraria?.carta) ? (
                 <Link href={proprio ? "/nas-entrelinhas?ver=carta" : `/nas-entrelinhas?carta=${p.cartaLiteraria!.carta}${p.cartaLiteraria!.forma ? `&forma=${p.cartaLiteraria!.forma}` : ""}`} className="mt-1 inline-flex min-h-11 max-w-full items-center gap-2 text-[12px] text-[var(--acc)] hover:underline" aria-label="Ver arquétipo literário">
                   <span className="shrink-0"><ArteCarta carta={p.cartaLiteraria!.carta as CartaId} forma={p.cartaLiteraria!.forma} largura={24} /></span>
                   <span className="min-w-0 break-words">{nomeDaCarta(p.cartaLiteraria!.carta as CartaId, p.cartaLiteraria!.forma)}</span><span aria-hidden>↗</span>
                 </Link>
               ) : null}
-              </div>
-              <div className="min-w-0 lg:flex-none">{acoes}</div>
-            </div>
-            <div className="mt-3 px-5 text-center lg:mt-6">
-              {p.frase ? (
-                <p className="mx-auto max-w-[60ch] font-revista text-[16px] leading-[1.4] text-[var(--acc)] italic lg:text-[21px]">“{p.frase}”</p>
-              ) : proprio ? (
-                <Convite href="/perfil/editar" texto="escreva um pouco sobre você" />
-              ) : null}
-              {temaApp(p.tema) ? <OrnamentoTema tema={temaApp(p.tema)!} nivel={p.decoracao ?? temaApp(p.tema)!.decoracao} className="mx-auto mt-4 max-w-[220px]" /> : null}
+              {temaApp(p.tema) ? <OrnamentoTema tema={temaApp(p.tema)!} nivel={p.decoracao ?? temaApp(p.tema)!.decoracao} className="mt-4 max-w-[220px]" /> : null}
             </div>
           </header>
         ) : (
@@ -696,11 +584,14 @@ export function PerfilEditorial({
           </header>
         )}
 
+        {proprio && !geral ? (
+          <button type="button" onClick={() => onAba("geral")} className="mx-5 flex min-h-11 items-center text-[13px] font-semibold text-[var(--acc)] lg:mx-2">‹ perfil</button>
+        ) : null}
+        {/* no seu perfil tudo fica numa página só; as abas são do perfil dos outros */}
         {/* abas: linha discreta embaixo da selecionada; presas no topo ao rolar */}
-        <div className="sticky top-0 z-20 mt-3 bg-[var(--papel)] px-5 lg:px-2">
-          <nav role="tablist" aria-label="seções do perfil" className={`grid border-y border-[var(--linha)] ${proprio ? "grid-cols-2" : "grid-cols-4"}`}>
-            {/* no seu perfil as estantes já moram em "estantes" do app; a aba só aparece no perfil dos outros */}
-            {ABAS.filter((a) => !(proprio && (a.id === "estantes" || a.id === "jornada"))).map((a) => (
+        {proprio ? null : <div className="sticky top-0 z-20 mt-3 bg-[var(--papel)] px-5 lg:px-2">
+          <nav role="tablist" aria-label="seções do perfil" className={`grid border-y border-[var(--linha)] grid-cols-4`}>
+            {ABAS.map((a) => (
               <button
                 key={a.id}
                 role="tab"
@@ -718,24 +609,24 @@ export function PerfilEditorial({
               </button>
             ))}
           </nav>
-        </div>
+        </div>}
 
         {geral ? (
-          <div className="grid gap-7 px-5 pt-4 lg:grid-cols-[minmax(0,1.85fr)_minmax(280px,1fr)] lg:gap-14 lg:px-2 lg:pt-9">
-            <div className="min-w-0 space-y-9 lg:space-y-11">
+          <div className="grid gap-7 px-5 pt-5 lg:grid-cols-[minmax(0,1.85fr)_minmax(280px,1fr)] lg:gap-14 lg:px-2 lg:pt-9">
+            <div className="min-w-0 space-y-6 lg:space-y-9">
               <LivrosFavoritos favoritos={favoritos} proprio={proprio} />
-              {/* no celular, afinidade e citação vêm logo depois dos favoritos */}
+              {/* no celular, a afinidade vem logo depois dos favoritos */}
               {!proprio && match ? (
                 <div className="lg:hidden">
                   <Afinidade match={match} favoritosDela={favoritos} />
                 </div>
               ) : null}
+              <LendoAgora lendo={lendo} proprio={proprio} />
+              <Resenhas p={p} onTodas={() => { onAba("resenhas"); window.scrollTo(0, 0); }} />
+              {proprio ? null : <UltimasLeituras lidos={lidos} href={`${base}/estantes/lidos`} />}
               <div className="lg:hidden">
                 <Citacao p={p} proprio={proprio} onEscolher={() => setEscolhendo(true)} />
               </div>
-              <LendoAgora lendo={lendo} proprio={proprio} />
-              <UltimasLeituras lidos={lidos} href={proprio ? "/estantes/lidos" : `${base}/estantes/lidos`} />
-              <ResenhaEmDestaque p={p} proprio={proprio} base={base} />
               <div className="lg:hidden">
                 <Preferencias p={p} proprio={proprio} />
               </div>
@@ -744,7 +635,7 @@ export function PerfilEditorial({
                   <Clubes />
                 </div>
               ) : null}
-              <Atividade pessoaId={pessoaId} proprio={proprio} />
+              {proprio ? null : <Atividade pessoaId={pessoaId} proprio={proprio} />}
             </div>
             <aside className="hidden min-w-0 space-y-10 lg:block">
               <Citacao p={p} proprio={proprio} onEscolher={() => setEscolhendo(true)} />
@@ -759,11 +650,6 @@ export function PerfilEditorial({
       </div>
 
       {escolhendo ? <EscolherCitacao onFechar={() => setEscolhendo(false)} /> : null}
-      {aviso ? (
-        <p role="status" className="fixed bottom-24 left-1/2 z-50 -translate-x-1/2 rounded-full bg-[var(--tinta)] px-4 py-2 text-[13px] text-[var(--papel)] lg:bottom-8">
-          {aviso}
-        </p>
-      ) : null}
     </div>
   );
 }

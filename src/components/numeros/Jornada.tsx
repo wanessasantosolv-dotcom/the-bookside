@@ -90,12 +90,12 @@ function Revista({livros}:{livros:LivroSalvo[]}){
   const chave=`${aberto.ano}-${String(aberto.mes+1).padStart(2,"0")}`;
   const doMes=livros.filter(l=>!l.lidoSoAno&&l.lidoEm?.startsWith(chave));
   const paginas=doMes.map(paginasDoLivro).filter((p):p is number=>!!p), soma=paginas.reduce((a,b)=>a+b,0);
-  return <Link href={`/story?tipo=mes&mes=${chave}`} className="block h-full rounded-2xl bg-diario-suave p-5 text-ameixa transition-opacity hover:opacity-90">
+  return <Link href={`/retrospectivas/${chave}`} className="block h-full rounded-2xl bg-diario-suave p-5 text-ameixa transition-opacity hover:opacity-90">
     <div className="flex items-center justify-between gap-2"><h2 className="font-revista text-[24px] leading-tight">Seu mês em revista</h2><span className="text-xs font-medium">{MESES[aberto.mes]}</span></div>
     <div className="mt-4 flex min-w-0 items-center gap-3">
       {doMes.length?<div className="flex shrink-0 gap-1.5">{doMes.slice(0,3).map((l,i)=><Capa key={`${l.id}-${i}`} livro={l} classe="w-10 sm:w-12"/>)}</div>:null}
       <div className="min-w-0"><p className="text-sm font-semibold">{contar(doMes.length)} concluídos</p>{paginas.length?<p className="mt-1 text-xs">{paginas.length<doMes.length?"≥ ":""}{numero(soma)} páginas</p>:null}</div>
-    </div><span className="mt-4 block text-xs font-semibold">Criar retrospectiva ↗</span>
+    </div><span className="mt-4 block text-xs font-semibold">Abrir retrospectiva ↗</span>
   </Link>;
 }
 function GenerosVisuais({n}:{n:Numeros}){
@@ -179,7 +179,7 @@ export function JornadaConteudo({embutida=false,extras}:{embutida?:boolean;extra
         {href:`/caderno?ano=${visivel}`,rotulo:"Caderno de leitura",icone:"M5 3h13a2 2 0 0 1 2 2v16H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm3 0v18m3-12h6m-6 4h4",tom:"bg-rosa-fundo"},
         {href:`/numeros/calendario?ano=${n.ano}`,rotulo:"Calendário",icone:"M4 5h16v16H4zM8 3v4m8-4v4M4 10h16m-12 4h1m3 0h1m3 0h1",tom:"bg-descoberta-suave"},
         {href:"/desafios",rotulo:"Desafios",icone:"M7 3h10v6a5 5 0 0 1-10 0V3ZM7 5H3v3a4 4 0 0 0 5 4m9-7h4v3a4 4 0 0 1-5 4m-4 2v6m-4 1h8",tom:"bg-citacao-suave"},
-        {href:"/journal",rotulo:"Revistas",icone:"M12 5C9 3 6 3 3 4v15c3-1 6-1 9 1 3-2 6-2 9-1V4c-3-1-6-1-9 1Zm0 0v15M6 8h3m6 0h3",tom:"bg-diario-suave"},
+        {href:"/journal",rotulo:"Retrospectivas",icone:"M12 5C9 3 6 3 3 4v15c3-1 6-1 9 1 3-2 6-2 9-1V4c-3-1-6-1-9 1Zm0 0v15M6 8h3m6 0h3",tom:"bg-diario-suave"},
       ].map(a=><Link key={a.href} href={a.href} className={`group flex min-h-[90px] min-w-0 flex-col justify-between gap-3 rounded-xl p-3 sm:p-4 ${a.tom}`}><svg aria-hidden viewBox="0 0 24 24" className="size-6 text-bordo" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d={a.icone}/></svg><span className="flex items-center justify-between gap-1 text-xs font-semibold text-ameixa sm:text-sm"><span>{a.rotulo}</span><span aria-hidden className="text-bordo group-hover:translate-x-0.5">↗</span></span></Link>)}</div>{anoDaRetrospectiva()===visivel?<Link href="/numeros/retrospectiva" className="mt-3 flex items-center justify-between rounded-xl border border-linha p-4 text-sm font-semibold text-bordo">Retrospectiva de {visivel}<span>→</span></Link>:null}</section>
       <details className="border-t border-linha pt-3"><summary className="cursor-pointer text-sm font-semibold text-bordo">Conferir leituras de {visivel} · {n.total}</summary><div className="mt-3 grid max-h-[340px] gap-3 overflow-auto sm:grid-cols-2">{[...n.lidos].sort((a,b)=>(b.lidoEm??"").localeCompare(a.lidoEm??"")).map((l,i)=><Link key={`${l.id}-${i}`} href={`/livro/${l.id}`} className="flex min-w-0 items-center gap-2 text-xs"><Capa livro={l} classe="w-8 shrink-0"/><span className="min-w-0"><span className="block truncate font-medium">{l.titulo}</span><span className="block text-cinza">{l.lidoSoAno?l.lidoEm?.slice(0,4):l.lidoSoMes?l.lidoEm?.slice(0,7):l.lidoEm?.slice(0,10).split("-").reverse().join("/")}</span></span></Link>)}</div></details>
       {concluidas.some(l=>!l.lidoEm)?<p className="text-xs text-cinza">{contar(concluidas.filter(l=>!l.lidoEm).length)} sem data. <Link href="/estantes/lidos" className="font-semibold text-bordo">Preencher datas</Link></p>:null}
