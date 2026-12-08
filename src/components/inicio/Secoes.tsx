@@ -572,24 +572,24 @@ function JournalCartao({ chave, vitrine = false }: { chave: string; vitrine?: bo
   const { edicao, textos, estado } = useEdicao(chave);
   const paleta = paletaDoMes(edicao.mes);
   if (vitrine) return (
-    <Link href={`/journal/${chave}`} className="group flex items-center gap-5 overflow-hidden rounded-xl bg-[#35466c] p-5 text-[#f6f0e5]">
+    <Link href={`/retrospectivas/${chave}`} className="group flex items-center gap-5 overflow-hidden rounded-xl bg-[#35466c] p-5 text-[#f6f0e5]">
       <span className="w-[86px] flex-none -rotate-3 shadow-lg transition-transform group-hover:rotate-0 sm:w-[106px]"><CapaJournal ed={edicao} textos={textos} paleta={paleta} tamanho="mini" previa={estado === "previa"} /></span>
-      <span className="min-w-0 flex-1"><span className="block text-xs text-[#d9df8b]">{edicao.nome} {edicao.ano}{estado === "previa" ? " · prévia" : ""}</span><span className="mt-2 block font-display text-2xl leading-tight">Seu mês em revista</span><span className="mt-3 inline-block rounded-full bg-[#f6f0e5] px-3 py-2 text-xs font-semibold text-[#35466c]">Abrir edição ↗</span></span>
+      <span className="min-w-0 flex-1"><span className="block text-xs text-[#d9df8b]">{edicao.nome} {edicao.ano}{estado === "previa" ? " · prévia" : ""}</span><span className="mt-2 block font-display text-2xl leading-tight">Retrospectiva do mês</span><span className="mt-3 inline-block rounded-full bg-[#f6f0e5] px-3 py-2 text-xs font-semibold text-[#35466c]">Abrir ↗</span></span>
     </Link>
   );
   return (
     // card neutro: a cor do mês fica só na capinha da edição
-    <Link href={`/journal/${chave}`} className="group flex items-center gap-4 rounded-[10px] border border-linha bg-creme-quente px-4 py-4 text-ameixa hover:border-rosa-antigo">
+    <Link href={`/retrospectivas/${chave}`} className="group flex items-center gap-4 rounded-[10px] border border-linha bg-creme-quente px-4 py-4 text-ameixa hover:border-rosa-antigo">
       <span className="w-[72px] flex-none transition-transform group-hover:-rotate-1">
         <CapaJournal ed={edicao} textos={textos} paleta={paleta} tamanho="mini" previa={estado === "previa"} />
       </span>
       <span className="min-w-0">
-        <span className="block text-[10px] font-semibold tracking-[.18em] text-bordo uppercase">diário literário</span>
+        <span className="block text-[10px] font-semibold tracking-[.18em] text-bordo uppercase">retrospectiva</span>
         <span className="mt-0.5 block font-maquina text-[10px] tracking-[.1em] text-cinza">
           vol. {String(edicao.vol).padStart(2, "0")} · {edicao.nome} {edicao.ano}
           {estado === "previa" ? " · prévia" : ""}
         </span>
-        <span className="mt-2 block text-[13px] font-semibold text-bordo">abrir edição →</span>
+        <span className="mt-2 block text-[13px] font-semibold text-bordo">abrir →</span>
       </span>
     </Link>
   );

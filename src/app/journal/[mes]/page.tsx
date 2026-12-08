@@ -72,7 +72,7 @@ function Leitura({ chave }: { chave: string }) {
           a revista de {edicao.nome} chega no penúltimo dia do mês, como prévia.
         </p>
         <Link href="/journal" className="mt-6 inline-block text-[13px] font-semibold text-bordo underline underline-offset-4">
-          ver suas edições
+          ver retrospectivas
         </Link>
       </div>
     );
@@ -115,7 +115,7 @@ function Leitura({ chave }: { chave: string }) {
           <span />
         )}
         <Link href="/journal" className="font-semibold text-ameixa hover:text-bordo">
-          suas edições
+          retrospectivas
         </Link>
         {proxima ? (
           <Link href={`/journal/${proxima}`} className="font-semibold text-cinza hover:text-bordo">
@@ -270,11 +270,11 @@ export default function EdicaoPage() {
         <div className="mx-auto w-full max-w-[1180px] px-6 pb-16 lg:px-12 lg:pt-6">
           <header className="flex items-center justify-between pt-2 pb-2 lg:pt-0">
             <Voltar
-              padrao="/numeros"
-              rotulo="jornada"
+              padrao="/journal"
+              rotulo="retrospectivas"
               className="-ml-2 flex min-h-11 items-center px-2 text-[13px] font-semibold text-bordo"
             />
-            <span className="text-[10px] font-semibold tracking-[.2em] text-ameixa uppercase">diário literário</span>
+            <span className="text-[10px] font-semibold tracking-[.2em] text-ameixa uppercase">retrospectiva</span>
           </header>
           {hidratado ? <Leitura key={chave} chave={chave} /> : null}
         </div>

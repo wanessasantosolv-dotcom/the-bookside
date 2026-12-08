@@ -40,7 +40,7 @@ export function ProntoPraVoce() {
     cartoes.push(
       <Link
         key="mes"
-        href={`/story?tipo=mes&mes=${chave}`}
+        href={`/retrospectivas/${chave}`}
         className="group block rounded-xl border border-bordo/30 bg-rosa-fundo p-5 lg:rounded-[6px]"
       >
         <span className="block text-[10px] font-semibold tracking-[.2em] text-bordo uppercase">
