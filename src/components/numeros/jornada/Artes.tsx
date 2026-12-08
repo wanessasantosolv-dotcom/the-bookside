@@ -1,6 +1,8 @@
 "use client";
 
 import { forwardRef, type CSSProperties, type ReactNode } from "react";
+import { ALTURA, type Formato } from "@/components/compartilhar/Painel";
+import type { Paleta } from "@/components/compartilhar/paletas";
 import { MapaPaises } from "@/components/numeros/MapaPaises";
 import { Capa } from "@/components/story/Stories";
 import { MESES } from "@/lib/jornada";
@@ -11,20 +13,15 @@ import { contar, Estrela, juntar, mesDe, nota, tituloLimpo } from "./Pecas";
 
 /*
  * As telas da jornada como imagem para compartilhar: 360 px de largura (o PNG
- * sai em 3×), sempre nas cores claras. Só entram os dados do ano, nunca
+ * sai em 3×), na cor que a pessoa escolher. Só entram os dados do ano, nunca
  * resenhas, anotações ou citações.
  */
 
 export type IdArte = "ano" | "meses" | "generos" | "marcantes" | "paises" | "formatos";
-export type FormatoArte = "story" | "post";
-export const ALTURA: Record<FormatoArte, number> = { story: 640, post: 450 };
-
-const BORDO = "#75132c";
-const TINTA = "#272725";
-const FUNDO: Record<IdArte, string> = { ano: "#f1dfa0", meses: "#c9d3ee", generos: "#ecaabb", marcantes: "#e8d1ae", paises: "#d5dd76", formatos: "#c9d2b8" };
 
 export type DadosArte = { n: Numeros; generos: GeneroLido[]; paises: PaisLido[] };
-type Props = DadosArte & { id: IdArte; formato: FormatoArte };
+type Props = DadosArte & { id: IdArte; formato: Formato; pal: Paleta };
+type Miolo = DadosArte & { h: number; pal: Paleta };
 
 /** a maior largura em que `q` capas cabem numa área */
 function larguraQueCabe(q: number, w: number, h: number, vao: number, max: number) {
@@ -45,14 +42,14 @@ function Parede({ livros, w, h, vao = 6, max = 120 }: { livros: LivroSalvo[]; w:
   );
 }
 
-const grande: CSSProperties = { color: BORDO, fontWeight: 500, letterSpacing: "-.04em", lineHeight: 1 };
+const grande: CSSProperties = { fontWeight: 500, letterSpacing: "-.04em", lineHeight: 1 };
 
-function Ano({ n, h }: DadosArte & { h: number }) {
+function Ano({ n, h, pal }: Miolo) {
   const resumo = [n.paginasConhecidas === n.total && n.paginas ? `${numero(n.paginas)} páginas` : "", n.media != null ? `nota média ${nota(n.media)}` : ""].filter(Boolean);
   return (
     <>
       <div style={{ display: "flex", alignItems: "flex-end", gap: 12, height: 96 }}>
-        <span style={{ ...grande, fontSize: 104, letterSpacing: "-.06em", lineHeight: 0.86 }}>{numero(n.total)}</span>
+        <span style={{ ...grande, color: pal.acento, fontSize: 104, letterSpacing: "-.06em", lineHeight: 0.86 }}>{numero(n.total)}</span>
         <span style={{ fontSize: 15, lineHeight: 1.3, fontWeight: 500 }}><b style={{ fontSize: 18 }}>{n.total === 1 ? "livro" : "livros"}</b>{resumo.map((x) => <span key={x} style={{ display: "block", whiteSpace: "nowrap" }}>{x}</span>)}</span>
       </div>
       <div style={{ marginTop: 20 }}><Parede livros={n.lidos} w={308} h={h - 116} /></div>
@@ -60,7 +57,7 @@ function Ano({ n, h }: DadosArte & { h: number }) {
   );
 }
 
-function Caminho({ n, h }: DadosArte & { h: number }) {
+function Caminho({ n, h, pal }: Miolo) {
   const meses = MESES.map((nome, m) => ({ nome: nome.toLowerCase(), livros: n.lidos.filter((l) => mesDe(l) === m).sort((a, b) => (b.nota ?? 0) - (a.nota ?? 0)) })).filter((x) => x.livros.length);
   const passo = h / meses.length;
   const capa = Math.min(58, Math.max(20, (passo * 1.18) / 1.5));
@@ -69,7 +66,7 @@ function Caminho({ n, h }: DadosArte & { h: number }) {
   const trilha = meses.slice(1).reduce((d, _, i) => `${d}C${px(i)} ${py(i) + passo * 0.55} ${px(i + 1)} ${py(i + 1) - passo * 0.55} ${px(i + 1)} ${py(i + 1)}`, `M${px(0)} ${py(0)}`);
   return (
     <div style={{ position: "relative", height: h }}>
-      <svg width={308} height={h} style={{ position: "absolute", inset: 0 }} fill="none" stroke={BORDO} strokeWidth={7} strokeLinecap="round"><path d={trilha} /></svg>
+      <svg width={308} height={h} style={{ position: "absolute", inset: 0 }} fill="none" stroke={pal.acento} strokeWidth={7} strokeLinecap="round"><path d={trilha} /></svg>
       {meses.map((x, i) => (
         <div key={x.nome}>
           <div style={{ position: "absolute", left: px(i) - capa / 2, top: py(i) - capa * 0.75 }}><Capa l={x.livros[0]} largura={capa} girar={i % 2 ? 4 : -4} sombra={false} /></div>
@@ -83,7 +80,7 @@ function Caminho({ n, h }: DadosArte & { h: number }) {
   );
 }
 
-function Generos({ generos, h }: DadosArte & { h: number }) {
+function Generos({ generos, h, pal }: Miolo) {
   const lista = generos.slice(0, h > 400 ? 5 : 3);
   const bloco = (h - 14 * (lista.length - 1)) / lista.length;
   const capa = Math.min(62, (bloco - 30) / 1.5);
@@ -93,7 +90,7 @@ function Generos({ generos, h }: DadosArte & { h: number }) {
         const passo = Math.min(capa * 0.62, (308 - capa) / Math.max(1, g.livros.length - 1));
         return (
           <div key={g.nome}>
-            <p style={{ margin: "0 0 5px", fontSize: i ? 18 : 24, lineHeight: "25px", fontWeight: 500, letterSpacing: "-.02em", whiteSpace: "nowrap", color: i ? TINTA : BORDO }}>{g.nome} <b style={{ fontSize: 13, letterSpacing: 0 }}>{g.livros.length}</b></p>
+            <p style={{ margin: "0 0 5px", fontSize: i ? 18 : 24, lineHeight: "25px", fontWeight: 500, letterSpacing: "-.02em", whiteSpace: "nowrap", color: i ? pal.texto : pal.acento }}>{g.nome} <b style={{ fontSize: 13, letterSpacing: 0 }}>{g.livros.length}</b></p>
             <div style={{ display: "flex" }}>{g.livros.map((l, k) => <div key={`${l.id}-${k}`} style={{ marginLeft: k ? passo - capa : 0 }}><Capa l={l} largura={capa} sombra={false} /></div>)}</div>
           </div>
         );
@@ -102,7 +99,7 @@ function Generos({ generos, h }: DadosArte & { h: number }) {
   );
 }
 
-function Marcantes({ n, h }: DadosArte & { h: number }) {
+function Marcantes({ n, h, pal }: Miolo) {
   const todos = marcantesDoAno(n);
   const [d, ...outros] = todos;
   const menores = outros.filter((x) => x.rotulo !== "menor nota").slice(0, 3);
@@ -110,7 +107,7 @@ function Marcantes({ n, h }: DadosArte & { h: number }) {
   const capa = alto ? 150 : 112;
   const principal = (
     <div style={{ textAlign: alto ? "center" : "left", minWidth: 0 }}>
-      <p style={{ margin: 0, fontSize: 16, fontWeight: 700 }}>{d.rotulo} · <span style={{ color: BORDO }}>{d.valor}</span></p>
+      <p style={{ margin: 0, fontSize: 16, fontWeight: 700 }}>{d.rotulo} · <span style={{ color: pal.acento }}>{d.valor}</span></p>
       <p className="font-revista" style={{ margin: "4px 0 0", fontSize: 22, lineHeight: 1.12 }}>{tituloLimpo(d.livro.titulo)}</p>
     </div>
   );
@@ -132,19 +129,19 @@ function Marcantes({ n, h }: DadosArte & { h: number }) {
   );
 }
 
-function Paises({ paises, h }: DadosArte & { h: number }) {
+function Paises({ paises, h, pal }: Miolo) {
   return (
     <div style={{ height: h }}>
-      <p style={{ ...grande, margin: 0, fontSize: 46 }}>{paises.length === 1 ? paises[0].pais.nome : `${paises.length} países`}</p>
-      <div style={{ margin: h > 400 ? "16px -26px 14px" : "10px 0 10px 4px", width: h > 400 ? 360 : 300, ["--color-bege" as string]: TINTA, ["--color-papel" as string]: FUNDO.paises }}>
-        <MapaPaises lista={paises} semMoldura corDoPais={() => BORDO} />
+      <p style={{ ...grande, color: pal.acento, margin: 0, fontSize: 46 }}>{paises.length === 1 ? paises[0].pais.nome : `${paises.length} países`}</p>
+      <div style={{ margin: h > 400 ? "16px -26px 14px" : "10px 0 10px 4px", width: h > 400 ? 360 : 300, ["--color-bege" as string]: pal.texto, ["--color-papel" as string]: pal.fundo }}>
+        <MapaPaises lista={paises} semMoldura corDoPais={() => pal.acento} />
       </div>
       <p style={{ margin: 0, fontSize: h > 400 ? 17 : 13, lineHeight: 1.4, fontWeight: 500 }}>{juntar([...paises.slice(0, h > 400 ? 24 : 12).map((p) => p.pais.nome), ...(paises.length > (h > 400 ? 24 : 12) ? ["outros"] : [])])}</p>
     </div>
   );
 }
 
-function Formatos({ n, h }: DadosArte & { h: number }) {
+function Formatos({ n, h, pal }: Miolo) {
   const lista = n.porFormato.filter((f) => f.qtd).sort((a, b) => b.qtd - a.qtd);
   const topo = h > 400 ? 48 : 38;
   const vao = h > 400 ? 16 : 9;
@@ -157,8 +154,8 @@ function Formatos({ n, h }: DadosArte & { h: number }) {
       {lista.map((f, i) => (
         <div key={f.id}>
           <div style={{ display: "flex", alignItems: "center", gap: 10, height: topo - 8, marginBottom: 8 }}>
-            <svg viewBox="0 0 48 60" height={topo - 10}><path d={DESENHO[f.id][0]} fill={BORDO} /><path d={DESENHO[f.id][1]} fill="none" stroke={FUNDO.formatos} strokeWidth={2} strokeLinecap="round" /></svg>
-            <span style={{ fontSize: 17, fontWeight: 700 }}>{f.nome} <span style={{ color: BORDO, fontWeight: 500 }}>{contar(f.qtd)}</span></span>
+            <svg viewBox="0 0 48 60" height={topo - 10}><path d={DESENHO[f.id][0]} fill={pal.acento} /><path d={DESENHO[f.id][1]} fill="none" stroke={pal.fundo} strokeWidth={2} strokeLinecap="round" /></svg>
+            <span style={{ fontSize: 17, fontWeight: 700 }}>{f.nome} <span style={{ color: pal.acento, fontWeight: 500 }}>{contar(f.qtd)}</span></span>
           </div>
           <Parede livros={n.lidos.filter((l) => l.formato === f.id)} w={308} h={alturas[i]} vao={5} max={64} />
         </div>
@@ -168,23 +165,23 @@ function Formatos({ n, h }: DadosArte & { h: number }) {
 }
 
 const TITULO: Record<IdArte, string> = { ano: "meu ano em livros", meses: "meu ano, mês a mês", generos: "o que eu mais li", marcantes: "os que marcaram", paises: "por onde eu li", formatos: "meu jeito de ler" };
-const MIOLO: Record<IdArte, (p: DadosArte & { h: number }) => ReactNode> = { ano: Ano, meses: Caminho, generos: Generos, marcantes: Marcantes, paises: Paises, formatos: Formatos };
+const MIOLO: Record<IdArte, (p: Miolo) => ReactNode> = { ano: Ano, meses: Caminho, generos: Generos, marcantes: Marcantes, paises: Paises, formatos: Formatos };
 
-export const Arte = forwardRef<HTMLDivElement, Props>(function Arte({ id, formato, ...dados }, ref) {
+export const Arte = forwardRef<HTMLDivElement, Props>(function Arte({ id, formato, pal, ...dados }, ref) {
   const story = formato === "story";
   // respiro maior no story, onde o aplicativo cobre o topo e o pé
   const topo = story ? 58 : 24;
   const pe = story ? 56 : 22;
-  const Miolo = MIOLO[id];
+  const Conteudo = MIOLO[id];
   return (
-    <div ref={ref} style={{ position: "relative", width: 360, height: ALTURA[formato], boxSizing: "border-box", padding: `${topo}px 26px ${pe}px`, overflow: "hidden", background: FUNDO[id], color: TINTA, fontFamily: "var(--font-sans)", textAlign: "left" }}>
+    <div ref={ref} style={{ position: "relative", width: 360, height: ALTURA[formato], boxSizing: "border-box", padding: `${topo}px 26px ${pe}px`, overflow: "hidden", background: pal.fundo, color: pal.texto, fontFamily: "var(--font-sans)", textAlign: "left" }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", height: 24, marginBottom: 18, fontSize: 18, fontWeight: 700, letterSpacing: "-.02em" }}>
-        <span>{TITULO[id]}</span><span style={{ color: BORDO }}>{dados.n.ano}</span>
+        <span>{TITULO[id]}</span><span style={{ color: pal.acento }}>{dados.n.ano}</span>
       </div>
-      <Miolo {...dados} h={ALTURA[formato] - topo - pe - 42 - 40} />
-      <div style={{ position: "absolute", left: 26, right: 26, bottom: pe, display: "flex", alignItems: "center", justifyContent: "space-between", height: 22, color: BORDO }}>
+      <Conteudo {...dados} pal={pal} h={ALTURA[formato] - topo - pe - 42 - 40} />
+      <div style={{ position: "absolute", left: 26, right: 26, bottom: pe, display: "flex", alignItems: "center", justifyContent: "space-between", height: 22, color: pal.acento }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/brand/wordmark-bordo.png" alt="bookside" style={{ height: 20, width: "auto" }} />
+        <img src={pal.escura ? "/brand/wordmark-creme.png" : "/brand/wordmark-bordo.png"} alt="bookside" style={{ height: 20, width: "auto" }} />
         <Estrela className="size-4" />
       </div>
     </div>
