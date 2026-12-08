@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { CapaAuto } from "@/components/CapaAuto";
 import { BuscarLivro } from "@/components/clube/BuscarLivro";
-import { fases, useClube, type Fase, nomeCurto } from "@/components/clube/Contexto";
+import { useClube, nomeCurto } from "@/components/clube/Contexto";
 import { Avatares, EstrelasInput } from "@/components/clube/Pecas";
 import { Avatar } from "@/components/social/Pessoas";
 import {
@@ -53,38 +53,6 @@ const faltam = (iso: string) => {
 
 function Cartao({ children, className = "" }: { children: React.ReactNode; className?: string }) {
   return <section className={`rounded-2xl border border-linha bg-creme-quente p-5 ${className}`}>{children}</section>;
-}
-
-/** a estrela de sete pontas do i da marca */
-const ESTRELA = "12.00,0.50 14.73,6.32 20.99,4.83 18.14,10.60 23.21,14.56 16.93,15.93 16.99,22.36 12.00,18.30 7.01,22.36 7.07,15.93 0.79,14.56 5.86,10.60 3.01,4.83 9.27,6.32";
-
-/** cada fase tem a sua cor; a classe "inverso" mantém o par de contraste no modo escuro */
-const VISUAL: Record<Fase, { nome: string; frase: string; cor: string }> = {
-  escolher: { nome: "escolhendo", frase: "qual vai ser o próximo livro?", cor: "bg-manteiga text-ameixa" },
-  lendo: { nome: "lendo", frase: "depois vem o encontro", cor: "bg-bordo text-creme" },
-  encontro: { nome: "encontro", frase: "a conversa já tem data", cor: "bg-rosa-claro text-ameixa" },
-  fechar: { nome: "fechando", frase: "falta só a nota de vocês", cor: "bg-citrico text-ameixa" },
-};
-
-/** Onde o clube está no ciclo, num bloco só: a cor diz a fase, as estrelas contam o caminho. */
-export function BlocoDaFase({ fase }: { fase: Fase }) {
-  const atual = fases.findIndex((f) => f.id === fase);
-  const v = VISUAL[fase];
-  return (
-    <section aria-label="Fase do clube" className={`inverso rounded-2xl p-5 ${v.cor}`}>
-      <div className="flex items-center justify-between gap-4">
-        <h2 className="text-[26px] leading-tight font-medium">{v.nome}</h2>
-        <span role="img" aria-label={`fase ${atual + 1} de ${fases.length}`} className="flex flex-none gap-1.5">
-          {fases.map((f, i) => (
-            <svg key={f.id} viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden className={i <= atual ? "" : "opacity-25"}>
-              <polygon points={ESTRELA} />
-            </svg>
-          ))}
-        </span>
-      </div>
-      <p className="mt-1 text-[14px]">{v.frase}</p>
-    </section>
-  );
 }
 
 function LivroGrande({ l, sobre }: { l: LivroDoClube; sobre?: string }) {
@@ -449,7 +417,6 @@ export function FaseLendo() {
       <div className="mt-4">
         <MeuProgresso l={lendo} />
       </div>
-      <Turma />
       {organizo ? (
         marcando ? (
           <MarcarEncontro aoFechar={() => setMarcando(false)} />

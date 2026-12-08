@@ -58,7 +58,7 @@ export function TopoDoClube() {
           <h2 className="mt-5 text-[20px] font-medium text-ameixa">{dentro}</h2>
         ) : (
           <nav aria-label="Seções do clube" className="mt-3 flex items-center justify-between gap-3">
-            <Link href={`${base}/pessoas`} className="flex min-h-11 items-center gap-2.5 text-[13px] text-cinza">
+            <Link href={`${base}/pessoas`} className="flex min-h-11 items-center gap-2.5 text-[13px] whitespace-nowrap text-cinza">
               <Avatares pessoas={membros.map((m) => m.pessoa).filter(Boolean)} max={4} tamanho={30} />
               {quantas}
             </Link>
