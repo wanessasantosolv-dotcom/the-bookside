@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { CapaAuto } from "@/components/CapaAuto";
 import { nomeCurto, useClube } from "@/components/clube/Contexto";
 import { FichaDoClube } from "@/components/clube/Fases";
@@ -116,6 +116,10 @@ export default function LivroDoClubePage() {
   const { livro: id } = useParams<{ livro: string }>();
   const { clube, livros, membros, eu, souMembro, organizo, recarregar } = useClube();
   const [editando, setEditando] = useState(false);
+  // o formulário abre acima da lista: leva a pessoa até ele
+  useEffect(() => {
+    if (editando) document.getElementById("ficha")?.scrollIntoView({ block: "start" });
+  }, [editando]);
   const l = livros.find((x) => x.id === id);
   const fichas = useConsulta(() => (l ? fichasDe(l.id) : Promise.resolve([] as Ficha[])), [l?.id]);
   if (!l)
@@ -128,7 +132,8 @@ export default function LivroDoClubePage() {
       </div>
     );
   const todas = fichasComAntigas(l, fichas.dados ?? [], membros);
-  const minhaPrimeiro = [...todas].sort((a, b) => Number(b.autor === eu) - Number(a.autor === eu));
+  // enquanto edita, a própria ficha está no formulário, não na lista
+  const minhaPrimeiro = todas.filter((f) => !editando || f.autor !== eu).sort((a, b) => Number(b.autor === eu) - Number(a.autor === eu));
   const notas = todas.map((f) => f.nota).filter((n): n is number => !!n);
   const media = notas.length ? notas.reduce((a, b) => a + b, 0) / notas.length : null;
   const tenhoFicha = todas.some((f) => f.autor === eu);
@@ -167,6 +172,11 @@ export default function LivroDoClubePage() {
               recarregar(); // a tela do clube também precisa saber que a ficha existe
             }}
           />
+          {editando ? (
+            <button type="button" onClick={() => setEditando(false)} className="mt-1 min-h-11 w-full text-[14px] font-semibold text-cinza">
+              Cancelar
+            </button>
+          ) : null}
         </div>
       ) : null}
 
@@ -177,7 +187,7 @@ export default function LivroDoClubePage() {
             <CartaoFicha key={f.id} f={f} onEditar={f.autor === eu && !editando ? () => setEditando(true) : undefined} />
           ))}
         </ul>
-      ) : fichas.dados ? (
+      ) : fichas.dados && !editando ? (
         <p className="mt-2 text-[14px] text-cinza">Ninguém deixou ficha para este livro.</p>
       ) : null}
       {organizo && l.estado === "lido" ? (

@@ -738,10 +738,14 @@ function FichaCompleta({ l, fichas, aoSalvar, aberta }: { l: LivroDoClube; ficha
   );
 }
 
-/** A ficha que o clube escolheu: rápida (nota e frase) ou completa. */
+/** a ficha tem mais do que a rápida sabe editar (critérios, personagem, trecho, spoiler ou texto longo) */
+const passaDaRapida = (f?: Ficha) =>
+  !!f && (Object.values(f.notas ?? {}).some(Boolean) || !!f.personagem || !!f.citacao || f.spoiler || (f.texto?.length ?? 0) > 240);
+
+/** A ficha que o clube escolheu: rápida (nota e frase) ou completa. Quem já tem uma ficha rica sempre edita tudo. */
 export function FichaDoClube(props: { l: LivroDoClube; fichas: Ficha[]; aoSalvar: () => void; aberta?: boolean }) {
-  const { clube } = useClube();
-  return clube.ficha === "completa" ? <FichaCompleta {...props} /> : <MinhaNota {...props} />;
+  const { clube, eu } = useClube();
+  return clube.ficha === "completa" || passaDaRapida(props.fichas.find((f) => f.autor === eu)) ? <FichaCompleta {...props} /> : <MinhaNota {...props} />;
 }
 
 function NotasDoClube({ fichas }: { fichas: Ficha[] }) {
