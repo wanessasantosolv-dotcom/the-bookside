@@ -1187,7 +1187,8 @@ export function NotaPendente() {
   const recente = ultimo && Date.now() - Date.parse(ultimo.encerrado_em ?? ultimo.criado_em) < 30 * 86400000;
   const fichas = useConsulta(() => (recente ? fichasDe(ultimo.id) : Promise.resolve([] as Ficha[])), [ultimo?.id, recente]);
   const [fechado, setFechado] = useState(false);
-  if (!recente || fechado || !fichas.dados || fichas.dados.some((f) => f.autor === eu)) return null;
+  // livro do histórico tem a própria pergunta ("você também leu?")
+  if (!recente || ultimo.livro.historico || fechado || !fichas.dados || fichas.dados.some((f) => f.autor === eu)) return null;
   return (
     <Cartao className="bg-creme">
       <div className="flex items-start justify-between gap-3">

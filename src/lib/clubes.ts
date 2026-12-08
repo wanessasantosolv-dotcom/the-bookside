@@ -1060,6 +1060,8 @@ export async function sincronizarEstanteComClubes(
     db().from("fichas").select("clube_livro_id,nota,criado_em").eq("autor", eu),
   ]);
   if (livros.error || fichas.error) return;
+  // livros que o clube leu antes do app: a avaliação da estante preenche a minha ficha
+  void import("@/lib/lidos-do-clube").then((m) => m.completarLidos((livros.data ?? []) as LivroDoClube[])).catch(() => {});
 
   let feitos: string[] = [];
   try {

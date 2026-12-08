@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useClube } from "@/components/clube/Contexto";
+import { LidosSemMim } from "@/components/clube/LidosSemMim";
 import { FaseEncontro, FaseEscolher, FaseFechar, NotaPendente } from "@/components/clube/Fases";
 
 /** Primeiros passos de quem acabou de criar o clube. Some sozinho quando tudo estiver feito. */
@@ -53,6 +54,7 @@ export default function ClubePage() {
       ) : (
         <FaseFechar />
       )}
+      <LidosSemMim />
     </div>
   );
 }
