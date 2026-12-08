@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { type ReactNode } from "react";
 import { useClube, type Fase } from "@/components/clube/Contexto";
 
 /** a estrela de sete pontas do i da marca */
@@ -133,57 +133,125 @@ function useFrases(): { agora: string; depois: string } {
   };
 }
 
+const curta = (iso: string) => new Date(iso.length === 10 ? `${iso}T12:00:00` : iso).toLocaleDateString("pt-BR", { day: "numeric", month: "short" }).replace(".", "").replace(" de ", " ");
+const DIA = 86400000;
+
+/** A data que cada lombada mostra: quando aconteceu (para trás) ou quando deve acontecer (para frente). */
+function useDatas(): Partial<Record<Fase, string>> {
+  const { lendo, encontro, votacao } = useClube();
+  const d: Partial<Record<Fase, string>> = {};
+  if (lendo?.iniciado_em) d.escolher = curta(lendo.iniciado_em);
+  else if (votacao.ate) d.escolher = `vota até ${curta(votacao.ate)}`;
+  if (lendo?.prazo) d.lendo = `até ${curta(lendo.prazo)}`;
+  if (encontro) d.encontro = curta(encontro.quando);
+  if (lendo?.prazo) d.fechar = `notas ${curta(new Date(Date.parse(`${lendo.prazo.slice(0, 10)}T12:00:00`) + DIA).toISOString())}`;
+  return d;
+}
+
+/** A barra do meio: quanto do tempo (ou das notas) já foi, com uma legenda curta. */
+function useMedida(): { pct: number; legenda: string } | null {
+  const { fase, lendo, encontro, membros, fichasDaVez } = useClube();
+  if (fase === "lendo" && lendo?.prazo) {
+    const ini = Date.parse(lendo.iniciado_em ?? lendo.criado_em);
+    const fim = Date.parse(`${lendo.prazo.slice(0, 10)}T23:59:00`);
+    const total = Math.max(1, Math.round((fim - ini) / DIA));
+    const passou = Math.min(total, Math.max(0, Math.round((Date.now() - ini) / DIA)));
+    const faltam = total - passou;
+    return { pct: (passou / total) * 100, legenda: faltam <= 0 ? "último dia" : faltam === 1 ? "falta 1 dia" : `faltam ${faltam} dias` };
+  }
+  if (fase === "encontro" && encontro) {
+    const dias = Math.ceil((Date.parse(encontro.quando) - Date.now()) / DIA);
+    return { pct: Math.max(8, 100 - dias * 14), legenda: dias <= 0 ? "é hoje" : dias === 1 ? "é amanhã" : `em ${dias} dias` };
+  }
+  if (fase === "fechar" && membros.length) {
+    const notas = fichasDaVez.filter((f) => f.nota && membros.some((m) => m.usuario_id === f.autor)).length;
+    return { pct: (notas / membros.length) * 100, legenda: `${notas}/${membros.length} notas` };
+  }
+  return null;
+}
+
+/** O que falta você fazer agora; sem nada pendente, um "tudo certo". */
+function useMinhaVez(): { texto: string; alvo: string } | { feito: string } | null {
+  const { fase, eu, souMembro, sugeridos, progresso, fichasDaVez, jeito, votacao, encontro } = useClube();
+  if (!souMembro || !eu) return null;
+  if (fase === "escolher") {
+    if (jeito === "votacao" && votacao.aberta) return sugeridos.some((l) => l.votos.some((v) => v.usuario_id === eu)) ? { feito: "Você votou" } : { texto: "Votar", alvo: "minha-acao" };
+    return sugeridos.some((l) => l.sugerido_por === eu) ? { feito: "Sua sugestão está lá" } : { texto: "Sugerir livro", alvo: "minha-acao" };
+  }
+  if (fase === "lendo") {
+    const p = progresso.find((x) => x.usuario_id === eu);
+    if (p?.status === "terminei") return { feito: "Você terminou" };
+    return { texto: p && (p.numero ?? 0) > 0 ? "Marcar página" : "Comecei a ler", alvo: "minha-acao" };
+  }
+  if (fase === "encontro") return encontro ? { texto: "Vou ou não vou", alvo: "encontro" } : null;
+  return fichasDaVez.some((f) => f.autor === eu) ? { feito: "Sua nota foi" } : { texto: "Dar minha nota", alvo: "minha-acao" };
+}
+
+function irPara(id: string) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+  el.querySelector<HTMLElement>("input, textarea, button")?.focus({ preventScroll: true });
+}
+
 /**
- * As quatro fases do clube em blocos: a atual aberta, com ilustração, o que está
- * acontecendo e o próximo passo. Tocar em outra só espia, não muda a fase.
+ * As fases do clube em lombadas: a atual sempre aberta, com a ilustração, o que
+ * está acontecendo, quanto falta e o botão do que é a sua vez de fazer. As outras
+ * ficam fininhas, com a data de quando aconteceram ou vão acontecer.
  */
 export function BlocoDaFase() {
   const { fase, fasesDoClube: fases } = useClube();
   const frases = useFrases();
+  const datas = useDatas();
+  const medida = useMedida();
+  const vez = useMinhaVez();
   const atual = fases.findIndex((f) => f.id === fase);
-  const [espiando, setEspiando] = useState<Fase | null>(null);
-  const aberta = espiando ?? fase;
   return (
-    <ol aria-label="Fases do clube" className="flex h-[150px] gap-1.5 sm:h-[176px] sm:gap-2">
+    <ol aria-label="Fases do clube" className="flex h-[124px] gap-1.5 sm:h-[132px] sm:gap-2">
       {fases.map((f, i) => {
         const v = VISUAL[f.id];
-        const abre = f.id === aberta;
+        if (f.id !== fase)
+          return (
+            <li key={f.id} aria-label={`${v.nome}${datas[f.id] ? ` · ${datas[f.id]}` : ""}${i < atual ? " · já passou" : ""}`} className={`flex w-9 flex-none flex-col items-center justify-between overflow-hidden rounded-2xl py-2.5 sm:w-12 ${v.cor} ${i > atual ? "opacity-75" : ""}`}>
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden className="flex-none">
+                <path d={i < atual ? "M5 12.5l4.5 4.5L19 7.5" : v.icone} />
+              </svg>
+              {datas[f.id] ? <span aria-hidden className="max-h-[78px] truncate text-[10.5px] font-semibold [writing-mode:vertical-rl] rotate-180 sm:text-[11px]">{datas[f.id]}</span> : null}
+            </li>
+          );
         return (
-          <li
-            key={f.id}
-            aria-current={i === atual ? "step" : undefined}
-            className={`min-w-0 transition-[flex-grow] duration-200 motion-reduce:transition-none ${abre ? "flex-[1_1_0]" : "flex-[0_0_40px] sm:flex-[0_0_64px]"}`}
-          >
-            <button
-              type="button"
-              aria-expanded={abre}
-              aria-label={abre ? undefined : v.nome}
-              onClick={() => setEspiando(f.id === fase ? null : f.id)}
-              className={`inverso flex size-full overflow-hidden rounded-2xl text-left ${v.cor} ${abre ? "flex-row-reverse items-start gap-2 p-3.5 sm:items-center sm:gap-6 sm:p-4 sm:px-6" : "items-center justify-center"}`}
-            >
-              {abre ? (
-                <>
-                  <svg viewBox="0 0 148 96" preserveAspectRatio="xMinYMid meet" aria-hidden className="hidden flex-none sm:block sm:h-[120px] sm:w-[185px]">
-                    {v.arte}
-                  </svg>
-                  <span className="block min-w-0 flex-1">
-                    {/* no celular a ilustração fica pequena, ao lado do nome, para o texto ter a largura toda */}
-                    <span className="flex items-start justify-between gap-2">
-                      <span className="block text-[19px] leading-tight font-medium min-[380px]:text-[21px] sm:text-[28px]">{v.nome}</span>
-                      <svg viewBox="0 0 148 96" preserveAspectRatio="xMaxYMin meet" aria-hidden className="-mt-1 -mr-1 h-[46px] w-[72px] flex-none sm:hidden">
-                        {v.arte}
-                      </svg>
+          <li key={f.id} aria-current="step" className={`inverso relative flex min-w-0 flex-1 flex-col overflow-hidden rounded-2xl px-3.5 py-3 sm:px-5 ${v.cor}`}>
+            {/* a ilustração flutua no canto e o texto contorna ela */}
+            <span className="block">
+              <svg viewBox="0 0 148 96" preserveAspectRatio="xMaxYMin meet" aria-hidden className="float-right -mt-1 -mr-1 ml-2 h-[44px] w-[68px] sm:-mt-0.5 sm:h-[56px] sm:w-[88px]">
+                {v.arte}
+              </svg>
+              <span className="block text-[20px] leading-tight font-medium sm:text-[24px]">{v.nome}</span>
+              <span className="mt-0.5 line-clamp-2 text-[13px] leading-snug">{frases.agora}</span>
+            </span>
+            <span className="mt-auto flex items-end gap-3">
+              <span className="block min-w-0 flex-1">
+                {medida ? (
+                  <>
+                    <span className="block h-[5px] overflow-hidden rounded-full bg-current/20">
+                      <span className="block h-full rounded-full bg-current" style={{ width: `${Math.max(4, medida.pct)}%` }} />
                     </span>
-                    <span className="mt-0.5 line-clamp-2 block text-[13px] leading-snug sm:mt-1 sm:text-[14px]">{i === atual ? frases.agora : v.espiar}</span>
-                    <span className="mt-1 line-clamp-2 block text-[12px] leading-snug opacity-85 sm:mt-2 sm:text-[13px]">{i === atual ? frases.depois : i < atual ? "O clube já passou por aqui" : "Ainda vem por aí"}</span>
-                  </span>
-                </>
-              ) : (
-                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                  <path d={i < atual ? "M5 12.5l4.5 4.5L19 7.5" : v.icone} />
-                </svg>
-              )}
-            </button>
+                    <span className="mt-1 block truncate text-[11.5px] opacity-85">{medida.legenda}</span>
+                  </>
+                ) : (
+                  <span className="line-clamp-2 block text-[11.5px] leading-snug opacity-85">{frases.depois}</span>
+                )}
+              </span>
+              {vez ? (
+                "feito" in vez ? (
+                  <span className="flex-none pb-0.5 text-[12px] font-semibold opacity-90">{vez.feito} ✓</span>
+                ) : (
+                  <button type="button" onClick={() => irPara(vez.alvo)} className="h-8 flex-none rounded-pill bg-creme px-3.5 text-[12.5px] font-semibold text-bordo shadow-sm">
+                    {vez.texto}
+                  </button>
+                )
+              ) : null}
+            </span>
           </li>
         );
       })}

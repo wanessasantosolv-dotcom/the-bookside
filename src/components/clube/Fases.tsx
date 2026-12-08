@@ -817,7 +817,7 @@ export function FaseLendo() {
         </div>
       </div>
       <TrilhaDaLeitura l={lendo} />
-      <div className="mt-4">
+      <div id="minha-acao" className="mt-4 scroll-mt-24">
         <MeuProgresso l={lendo} />
       </div>
       <PreviaDaConversa />
@@ -978,7 +978,7 @@ export function CartaoEncontro() {
   if (!encontro) return <SemEncontro />;
   const web = encontro.local && ehLink(encontro.local);
   return (
-    <section aria-label="Encontro marcado" className="rounded-2xl bg-rosa-claro/60 p-4">
+    <section id="encontro" aria-label="Encontro marcado" className="scroll-mt-24 rounded-2xl bg-rosa-claro/60 p-4">
       <div className="flex items-start gap-3">
         <span aria-hidden className="grid size-10 flex-none place-items-center rounded-xl bg-creme text-bordo">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
@@ -1053,7 +1053,7 @@ export function FaseFechar() {
     <Cartao>
       <LivroGrande l={lendo} sobre={encontro ? "O encontro passou · como foi?" : todos ? "Todo mundo terminou · como foi?" : lendo.prazo ? `O prazo era ${dia(lendo.prazo)}` : "Hora de fechar · como foi?"} />
       <MembrosDaLeitura l={lendo} modo="notas" />
-      <div className="mt-4">
+      <div id="minha-acao" className="mt-4 scroll-mt-24">
         {aindaLeio ? <MeuProgresso l={lendo} /> : <FichaDoClube l={lendo} fichas={fichasDaVez} aoSalvar={recarregar} />}
       </div>
       {fichasDaVez.length ? (

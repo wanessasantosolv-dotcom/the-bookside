@@ -47,7 +47,9 @@ export default function ClubePage() {
       <PrimeirosPassos />
       {fase === "escolher" ? (
         <>
-          <FaseEscolher />
+          <div id="minha-acao" className="scroll-mt-24">
+            <FaseEscolher />
+          </div>
           <NotaPendente />
         </>
       ) : fase === "lendo" || fase === "encontro" ? (
