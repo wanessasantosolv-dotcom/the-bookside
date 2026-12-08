@@ -95,7 +95,7 @@ function useFrases(): { agora: string; depois: string } {
     const n = sugeridos.length;
     return {
       agora: n === 0 ? "Nenhum livro sugerido ainda" : n === 1 ? "1 livro sugerido até agora" : `${n} livros sugeridos até agora`,
-      depois: jeito === "votacao" ? "Quando a votação fechar, a leitura começa" : "Depois, quem organiza escolhe a leitura",
+      depois: jeito === "votacao" ? "Quando a votação fechar, a leitura começa" : jeito === "sorteio" ? "Depois, a roleta escolhe a leitura" : "Depois, quem organiza escolhe a leitura",
     };
   }
   if (fase === "lendo") {
