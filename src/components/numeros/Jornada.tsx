@@ -175,7 +175,8 @@ export function JornadaConteudo({embutida=false,extras}:{embutida?:boolean;extra
       <div className="grid items-center gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:gap-6"><Meta n={n} atual={visivel===atual}/><Indicadores n={n} dias={diasDeLeituraNoAno(livros,visivel)}/></div>
       <Ritmo n={n}/>{visivel===atual?<Revista livros={concluidas}/>:null}
       {!n.total?<p className="text-sm text-cinza">Nenhuma leitura concluída neste ano. <Link href="/estantes" className="font-semibold text-bordo">Ir para as estantes</Link></p>:null}
-      <section><h2 className={seco}>Seus registros</h2><div className="mt-3 grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-3">{[
+      <section><h2 className={seco}>Seus registros</h2><div className="mt-3 grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4">{[
+        {href:`/caderno?ano=${visivel}`,rotulo:"Caderno de leitura",icone:"M5 3h13a2 2 0 0 1 2 2v16H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm3 0v18m3-12h6m-6 4h4",tom:"bg-rosa-fundo"},
         {href:`/numeros/calendario?ano=${n.ano}`,rotulo:"Calendário",icone:"M4 5h16v16H4zM8 3v4m8-4v4M4 10h16m-12 4h1m3 0h1m3 0h1",tom:"bg-descoberta-suave"},
         {href:"/desafios",rotulo:"Desafios",icone:"M7 3h10v6a5 5 0 0 1-10 0V3ZM7 5H3v3a4 4 0 0 0 5 4m9-7h4v3a4 4 0 0 1-5 4m-4 2v6m-4 1h8",tom:"bg-citacao-suave"},
         {href:"/journal",rotulo:"Retrospectivas",icone:"M12 5C9 3 6 3 3 4v15c3-1 6-1 9 1 3-2 6-2 9-1V4c-3-1-6-1-9 1Zm0 0v15M6 8h3m6 0h3",tom:"bg-diario-suave"},

@@ -35,9 +35,10 @@ const corpoDoTitulo = (f: Faixa) => {
 };
 
 const ATALHOS = [
+  { href: "/caderno", nome: "caderno", cor: "bg-rosa-claro", icone: "M5 3h13a2 2 0 0 1 2 2v16H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm3 0v18m3-12h6m-6 4h4" },
   { href: "/numeros/calendario", nome: "calendário", cor: "bg-[#c9d3ee]", icone: "M4 5h16v16H4zM8 3v4m8-4v4M4 10h16m-12 4h1m3 0h1m3 0h1" },
   { href: "/desafios", nome: "desafios", cor: "bg-citrico", icone: "M7 3h10v6a5 5 0 0 1-10 0V3ZM7 5H3v3a4 4 0 0 0 5 4m9-7h4v3a4 4 0 0 1-5 4m-4 2v6m-4 1h8" },
-  { href: "/journal", nome: "retrospectiva", cor: "bg-manteiga", icone: "M12 5C9 3 6 3 3 4v15c3-1 6-1 9 1 3-2 6-2 9-1V4c-3-1-6-1-9 1Zm0 0v15M6 8h3m6 0h3" },
+  { href: "/journal", nome: "retrôs", cor: "bg-manteiga", icone: "M12 5C9 3 6 3 3 4v15c3-1 6-1 9 1 3-2 6-2 9-1V4c-3-1-6-1-9 1Zm0 0v15M6 8h3m6 0h3" },
 ];
 
 /** os países de quem escreveu os livros; null enquanto consulta */
@@ -345,9 +346,9 @@ export function JornadaEmFaixas() {
           </Link>
         ) : null}
         {/* o respiro à direita é do botão + */}
-        <nav aria-label="Seus registros" className="grid flex-none grid-cols-3 gap-2 py-2.5 pr-[84px] pl-5 lg:max-w-[560px] lg:px-10 lg:py-6">
+        <nav aria-label="Seus registros" className="grid flex-none grid-cols-4 gap-2 py-2.5 pr-[84px] pl-5 lg:max-w-[560px] lg:px-10 lg:py-6">
           {ATALHOS.map((a) => (
-            <Link key={a.href} href={a.href.startsWith("/numeros") ? `${a.href}?ano=${visivel}` : a.href} className="flex min-w-0 flex-col items-center gap-1.5 text-[12px] font-semibold text-ameixa">
+            <Link key={a.href} href={a.href.startsWith("/caderno") || a.href.startsWith("/numeros") ? `${a.href}?ano=${visivel}` : a.href} className="flex min-w-0 flex-col items-center gap-1.5 text-[12px] font-semibold text-ameixa">
               <span className={`inverso grid h-11 w-full place-items-center rounded-2xl text-ameixa ${a.cor}`}>
                 <svg aria-hidden viewBox="0 0 24 24" className="size-[22px]" fill="none" stroke="#272725" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d={a.icone} /></svg>
               </span>

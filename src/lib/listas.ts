@@ -57,3 +57,12 @@ export function tirarDaLista(listaId: string, livro: { id: string; titulo: strin
     estantesProprias: s.estantesProprias.map((e) => (e.id === listaId ? { ...e, livros: (e.livros ?? []).filter((x) => chaveTitulo(x.titulo) !== k) } : e)),
   });
 }
+
+/** exclui a lista inteira: os livros da estante pessoal ficam; os que estavam só nela vão junto */
+export function excluirLista(listaId: string) {
+  const agora = new Date().toISOString();
+  usePerfil.setState((s) => ({
+    estantesProprias: s.estantesProprias.filter((e) => e.id !== listaId),
+    livros: s.livros.map((l) => (l.estantes?.includes(listaId) ? { ...l, estantes: l.estantes.filter((x) => x !== listaId), atualizadoEm: agora } : l)),
+  }));
+}

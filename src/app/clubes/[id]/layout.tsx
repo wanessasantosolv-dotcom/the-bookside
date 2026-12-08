@@ -4,6 +4,7 @@ import { useParams, usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { AppShell } from "@/components/AppShell";
 import { ClubeProvedor } from "@/components/clube/Contexto";
+import { PeleDoClube } from "@/components/clube/Pele";
 import { TopoDoClube } from "@/components/clube/Topo";
 import { ComConta } from "@/components/social/Estados";
 
@@ -20,8 +21,10 @@ export default function ClubeLayout({ children }: { children: ReactNode }) {
         <span data-rodape-acao hidden />
         <ComConta>
           <ClubeProvedor id={id}>
-            {comTopo ? <TopoDoClube /> : null}
-            {children}
+            <PeleDoClube>
+              {comTopo ? <TopoDoClube /> : null}
+              {children}
+            </PeleDoClube>
           </ClubeProvedor>
         </ComConta>
       </div>

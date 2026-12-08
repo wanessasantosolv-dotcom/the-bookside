@@ -598,6 +598,18 @@ html[data-modo="escuro"] .tokens-app {
 }
 .tokens-app :is(.font-display, .font-revista) { font-family: var(--font-fraunces), Georgia, serif; }
 
+/* ───────── caderno de leitura ───────── */
+.caderno-impressao { display: none; }
+@media print {
+  @page { size: A5; margin: 0; }
+  body:has(> .caderno-impressao) > :not(.caderno-impressao) { display: none !important; }
+  body * { visibility: hidden !important; }
+  .caderno-impressao, .caderno-impressao * { visibility: visible !important; }
+  .caderno-impressao { display: block !important; position: absolute; left: 0; top: 0; }
+  .caderno-impressao-folha { position: relative; width: 148mm; height: 209mm; overflow: hidden; break-after: page; }
+  .caderno-impressao-folha > div { position: absolute; left: 9.5mm; width: 129mm; height: 209mm; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+
 /* Escala editorial: títulos de interface discretos, destaques literários leves. */
 @layer base {
   h1 { font-size:1.625rem; line-height:1.22; }

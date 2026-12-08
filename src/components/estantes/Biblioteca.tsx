@@ -104,7 +104,6 @@ const ICONES = {
   lista: "M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01",
   busca: "M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4",
   mais: "M12 5v14M5 12h14",
-  pontos: "M5 12h.01M12 12h.01M19 12h.01",
   esq: "M15 18l-6-6 6-6",
   dir: "M9 18l6-6-6-6",
 };
@@ -367,7 +366,7 @@ export function FilaDaPrateleira({
             <Link
               href={link}
               style={{ height: altura * 0.7 }}
-              className="flex w-[72px] flex-col items-center justify-center rounded-[2px] border border-dashed border-rosa-antigo text-center text-bordo hover:bg-bordo/5"
+              className="flex w-[72px] flex-col items-center justify-center rounded-[2px] border border-dashed border-bege text-center text-bordo hover:bg-bordo/5"
             >
               <span className="font-display text-xl">+{resto}</span>
               <span className="text-[10px]">ver todos</span>
@@ -393,13 +392,13 @@ export function FilaDaPrateleira({
 export function LinhaDaEstante({ linha, destaque, face = "capas" }: { linha: LinhaEstante; destaque?: boolean; face?: Face }) {
   const titulo = (
     <div className="min-w-0">
-      <h2 className={`font-revista leading-[1.05] text-bordo italic ${destaque ? "text-[30px] lg:text-[36px]" : "text-[26px] lg:text-[32px]"}`}>
+      <h2 className={`font-revista leading-[1.05] text-ameixa ${destaque ? "text-[30px] lg:text-[36px]" : "text-[26px] lg:text-[32px]"}`}>
         <Link href={linha.link} className="hover:underline decoration-1 underline-offset-4">
           {linha.nome}
         </Link>
       </h2>
       <p className="mt-1.5 text-[13px] text-tinta-suave">{plural(linha.livros.length, "livro", "livros")}</p>
-      {linha.descricao ? <p className="mt-2 max-w-[24ch] font-accent text-[13px] text-cinza italic">{linha.descricao}</p> : null}
+      {linha.descricao ? <p className="mt-2 max-w-[24ch] text-[13px] text-cinza">{linha.descricao}</p> : null}
     </div>
   );
   return (
@@ -416,7 +415,7 @@ export function LinhaDaEstante({ linha, destaque, face = "capas" }: { linha: Lin
           <FilaDaPrateleira livros={linha.livros} link={linha.link} altura={destaque ? 168 : 150} face={face} />
         ) : (
           <div>
-            <div className="flex h-[110px] items-end px-3 pb-3 font-accent text-sm text-cinza italic">
+            <div className="flex h-[110px] items-end px-3 pb-3 text-[13px] text-cinza">
               {linha.vazio ?? "nenhum livro aqui ainda."}
             </div>
             <PrateleiraMadeira className="-mt-[5px] opacity-80" />
@@ -476,7 +475,11 @@ export function MenuDeAcoes({
         onClick={() => setAberto((v) => !v)}
         className="flex h-9 items-center gap-1.5 rounded-full px-2.5 text-[12px] font-semibold text-cinza hover:bg-bordo/5 hover:text-bordo"
       >
-        <Icone d={ICONES.pontos} />
+        <svg aria-hidden viewBox="0 0 24 24" width="20" height="20" fill="currentColor" className="flex-none">
+          <circle cx="5" cy="12" r="1.9" />
+          <circle cx="12" cy="12" r="1.9" />
+          <circle cx="19" cy="12" r="1.9" />
+        </svg>
         {semTexto ? null : <span className="hidden lg:inline">gerenciar</span>}
       </button>
       {aberto ? (

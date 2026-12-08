@@ -20,6 +20,9 @@ export function FotoDoClube({ tamanho = 72 }: { tamanho?: number }) {
 /** Cabeçalho do clube: capa, foto, nome e as cinco abas. */
 export function TopoDoClube() {
   const { clube } = useClube();
+  // com identidade e sem foto de capa, o topo mostra o banner do tema (com a estampa)
+  const banner = !clube.capa && !!lerIdentidade(clube.identidade);
+  const alto = !!clube.capa || banner;
   const rota = usePathname();
   const base = `/clubes/${clube.id}`;
   const abas = [
@@ -31,7 +34,7 @@ export function TopoDoClube() {
   ];
   return (
     <header className="bg-creme">
-      <div className={`relative overflow-hidden lg:mt-6 lg:rounded-2xl ${clube.capa ? "h-28 bg-rosa-fundo sm:h-36" : "h-14"}`}>
+      <div style={banner ? { background: "var(--club-banner)" } : undefined} className={`relative overflow-hidden lg:mt-6 lg:rounded-2xl ${alto ? "h-28 bg-rosa-fundo sm:h-36" : "h-14"}`}>
         {clube.capa ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={clube.capa} alt="" className="size-full object-cover" />
@@ -39,14 +42,14 @@ export function TopoDoClube() {
         <Link
           href="/comunidade"
           aria-label="Voltar para seus clubes"
-          className={`absolute top-2 left-3 grid size-10 place-items-center rounded-full text-lg text-bordo ${clube.capa ? "bg-creme/90 shadow-sm" : "lg:-left-2"}`}
+          className={`absolute top-2 left-3 grid size-10 place-items-center rounded-full text-lg text-bordo ${alto ? "bg-creme/90 shadow-sm" : "lg:-left-2"}`}
         >
           ←
         </Link>
         <Link
           href={`${base}/ajustes`}
           aria-label="Ajustes do clube"
-          className={`absolute top-2 right-3 grid size-10 place-items-center rounded-full text-lg text-bordo ${clube.capa ? "bg-creme/90 shadow-sm" : "lg:-right-2"}`}
+          className={`absolute top-2 right-3 grid size-10 place-items-center rounded-full text-lg text-bordo ${alto ? "bg-creme/90 shadow-sm" : "lg:-right-2"}`}
         >
           ⋯
         </Link>

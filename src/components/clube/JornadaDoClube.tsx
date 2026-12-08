@@ -277,18 +277,26 @@ export function JornadaDoClube() {
             </Faixa>
           ) : null}
 
-          {max ? (
-            <Faixa cor={3} categoria="mês a mês" sub={`${MESES[porMes.indexOf(max)]} foi o mais cheio`}>
-              <div aria-hidden className="mt-4 grid h-[86px] grid-cols-12 items-end gap-1.5">
-                {porMes.map((q, m) => (
-                  <span key={m} className="flex h-full flex-col justify-end gap-[3px]">
-                    {Array.from({ length: q }, (_, i) => (
-                      <span key={i} style={{ height: Math.min(14, 70 / max - 3) }} className={`block rounded-[2px] ${q === max ? "bg-[var(--acento)]" : "bg-[var(--texto)] opacity-40"}`} />
-                    ))}
-                    <span className="mt-1 text-center text-[10px] opacity-70">{MESES[m][0]}</span>
-                  </span>
-                ))}
-              </div>
+          {lidos.length ? (
+            <Faixa cor={3} categoria="mês a mês" sub={max > 1 ? `${MESES[porMes.indexOf(max)]} foi o mais cheio` : periodo}>
+              <ol className="-mx-6 mt-4 flex gap-3 overflow-x-auto px-6 pb-1 sm:mx-0 sm:px-0">
+                {[...lidos]
+                  .sort((x, y) => (x.encerrado_em ?? x.criado_em).localeCompare(y.encerrado_em ?? y.criado_em))
+                  .map((l) => {
+                    const notas = d.fichas.filter((f) => f.clube_livro_id === l.id && f.nota).map((f) => f.nota!);
+                    const media = notas.length ? notas.reduce((a, b) => a + b, 0) / notas.length : null;
+                    return (
+                      <li key={l.id} className="w-[84px] flex-none sm:w-[96px]">
+                        <p className="text-[11px] font-semibold tracking-wide uppercase opacity-75">{MESES[new Date(l.encerrado_em ?? l.criado_em).getMonth()]}</p>
+                        <Link href={`/clubes/${clube.id}/livro/${l.id}`} className="mt-1 block">
+                          <CapaAuto livro={l.livro} className="aspect-[2/3] w-full rounded-[4px] shadow-md" />
+                          <p className="mt-1.5 line-clamp-2 text-[12px] leading-snug font-semibold">{l.livro.titulo}</p>
+                          <p className="text-[11px] opacity-75">{media !== null ? `${media.toLocaleString("pt-BR", { maximumFractionDigits: 1 })} ★` : "sem notas"}</p>
+                        </Link>
+                      </li>
+                    );
+                  })}
+              </ol>
             </Faixa>
           ) : null}
 

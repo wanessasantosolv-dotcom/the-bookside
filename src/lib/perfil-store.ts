@@ -208,8 +208,8 @@ export type Perfil = {
   tratamento: "m" | "f" | null;
   /** citações guardadas a partir do "entre palavras" do início (não ligadas a uma leitura) */
   palavrasGuardadas: { id: string; texto: string; autor: string; obra: string; em: string; origem: "inicio" | "descobrir" }[];
-  /** escolhas do antigo caderno de leitura: guardadas como estavam; os favoritos do mês ainda valem no story */
-  caderno: { nome?: string; capa?: string; fita?: boolean; papeis?: Record<string, string>; favoritos?: Record<string, string>; prioridades?: string[] };
+  /** caderno de leitura: nome, capa, papéis, favoritos do mês e prioridades (sincroniza entre aparelhos) */
+  caderno: import("@/lib/caderno").PreferenciasCaderno;
   /** compartilha as métricas pessoais de leitura com a liga dos leitores dos clubes */
   ligaPessoal: boolean;
   onboardingConcluido: boolean;
@@ -412,6 +412,9 @@ export const usePerfil = create<Perfil & Acoes>()(
             ...s.caderno,
             prioridades: s.caderno?.prioridades && lista(s.caderno.prioridades),
             favoritos: s.caderno?.favoritos && Object.fromEntries(Object.entries(s.caderno.favoritos).map(([mes, id]) => [mes, substituir(id)])),
+            anotacoes: s.caderno?.anotacoes && (({ [duplicado]: dela, ...resto }) => (dela ? { ...resto, [primario]: [...(resto[primario] ?? []), ...dela] } : resto))(s.caderno.anotacoes),
+            fotos: s.caderno?.fotos && (({ [duplicado]: dela, ...resto }) => (dela ? { [primario]: dela, ...resto } : resto))(s.caderno.fotos),
+            colados: s.caderno?.colados && Object.fromEntries(Object.entries(s.caderno.colados).map(([k, v]) => [k.replace(`:livro:${duplicado}`, `:livro:${primario}`), v])),
           },
         };
       }),
