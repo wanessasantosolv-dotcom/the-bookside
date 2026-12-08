@@ -169,7 +169,7 @@ const obrasEditoriais: Record<string, string[]> = {
   "matt haig|a biblioteca da meia noite": ["fantasia", "ficção literária"],
   "matt haig|the midnight library": ["fantasia", "ficção literária"],
   "socorro acioli|a cabeca do santo": ["realismo mágico", "ficção brasileira"],
-  "socorro acioli|oracao para desaparecer": ["ficção brasileira", "ficção contemporânea", "realismo mágico"],
+  "socorro acioli|oracao para desaparecer": ["realismo mágico", "ficção brasileira", "ficção contemporânea"],
   "suzanne collins|amanhecer na colheita": ["ficção distópica", "ação e aventura", "ficção jovem adulto"],
   "valerie perrin|agua fresca para as flores": ["drama", "ficção"],
   "victoria aveyard|a rainha vermelha": ["ficção juvenil"],
