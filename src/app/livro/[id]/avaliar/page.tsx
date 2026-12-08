@@ -7,8 +7,10 @@ import { AppShell } from "@/components/AppShell";
 import { CapaAuto } from "@/components/CapaAuto";
 import { useHidratado } from "@/components/PerfilHidratacao";
 import { EstrelasEscolha } from "@/components/marginalia/Estrelas";
+import { pausarCelebracoes } from "@/lib/celebrar";
 import { livroLembrado } from "@/lib/catalogo";
 import { infoDoLivro } from "@/lib/estantes";
+import { livroNaEstante } from "@/lib/identidade-livro";
 import { usePerfil, type LivroSalvo } from "@/lib/perfil-store";
 
 const sensacoes = ["Envolvente", "Reflexiva", "Marcante", "Tensa", "Comovente", "Lenta", "Divertida", "Intensa"];
@@ -43,11 +45,7 @@ function Avaliacao({ livro }: { livro: LivroSalvo }) {
   }
 
   function concluir(incluirResenha: boolean) {
-    const atual = usePerfil.getState().livros.find((item) => item.id === livro.id);
-    if (!atual) {
-      router.push(livroHref);
-      return;
-    }
+    const atual = livroNaEstante(usePerfil.getState().livros, livro);
     const dados: Partial<LivroSalvo> = {};
     if (nota !== (livro.nota ?? 0)) dados.nota = nota || undefined;
     if (selecionadas !== livro.sensacoes && (selecionadas.length || livro.sensacoes?.length)) {
@@ -59,9 +57,21 @@ function Avaliacao({ livro }: { livro: LivroSalvo }) {
     }
     if (Object.keys(dados).length) {
       const agora = new Date().toISOString();
-      editarLivro(atual, { ...dados, fichaEm: atual.fichaEm ?? agora, fichaEditadaEm: agora });
+      if (atual) editarLivro(atual, { ...dados, fichaEm: atual.fichaEm ?? agora, fichaEditadaEm: agora });
+      else {
+        // avaliou um livro fora da estante: ele entra como lido (sem inventar a data) e a ficha não se perde
+        pausarCelebracoes(true);
+        try {
+          editarLivro(
+            { id: livro.id, titulo: livro.titulo, autor: livro.autor, capa: livro.capa },
+            { ...dados, status: "lido", paginas: livro.paginas, fichaEm: agora, fichaEditadaEm: agora },
+          );
+        } finally {
+          setTimeout(() => pausarCelebracoes(false), 50);
+        }
+      }
     }
-    if (favoritoEditado !== undefined) {
+    if (favoritoEditado !== undefined && livroNaEstante(usePerfil.getState().livros, livro)) {
       const atuais = usePerfil.getState().favoritos;
       if (!favoritoEditado) atualizar({ favoritos: atuais.filter((id) => id !== livro.id) });
       else if (atuais.length < 6 && !atuais.includes(livro.id)) atualizar({ favoritos: [...atuais, livro.id] });
