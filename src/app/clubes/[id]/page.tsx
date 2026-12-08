@@ -10,12 +10,14 @@ import { CartaoEncontro, FaseEscolher, FaseFechar, FaseLendo, NotaPendente } fro
 function PrimeirosPassos() {
   const { clube, membros, livros, encontros, organizo, modoEncontro } = useClube();
   if (!organizo) return null;
+  // os livros de antes do app não contam como a primeira leitura daqui
+  const daqui = livros.filter((l) => !l.livro.historico);
   const passos = [
     { feito: membros.length > 1, nome: "Convidar pessoas", href: `/clubes/${clube.id}/pessoas` },
-    { feito: livros.length > 0, nome: "Sugerir ou escolher o primeiro livro" },
+    { feito: daqui.length > 0, nome: "Sugerir ou escolher o primeiro livro" },
     ...(modoEncontro === "sempre" ? [{ feito: encontros.length > 0, nome: "Marcar o primeiro encontro" }] : []),
   ];
-  if (passos.every((p) => p.feito) || livros.some((l) => l.estado === "lido")) return null;
+  if (passos.every((p) => p.feito) || daqui.some((l) => l.estado === "lido")) return null;
   return (
     <section aria-label="Primeiros passos" className="rounded-2xl bg-rosa-fundo/60 p-5">
       <p className="font-revista text-[20px] text-ameixa">Primeiros passos</p>

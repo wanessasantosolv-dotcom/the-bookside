@@ -1,3 +1,4 @@
+import { pontosDaEstrela } from "@/lib/artes-clube";
 import type { Emblema as TipoEmblema, Paleta, Simbolo } from "@/lib/identidade";
 
 /**
@@ -5,6 +6,8 @@ import type { Emblema as TipoEmblema, Paleta, Simbolo } from "@/lib/identidade";
  * imagem gerada). As cores vêm da paleta do clube.
  */
 const FORMAS: Record<TipoEmblema["formato"], (f: string, t: string) => React.ReactNode> = {
+  // a estrela da marca, com um contorno da cor da página para destacar em cima da capa
+  estrela: (f) => <polygon points={pontosDaEstrela(50, 51, 46, 0.74)} fill={f} stroke="var(--club-bg, #F9F5EE)" strokeWidth="5" strokeLinejoin="round" paintOrder="stroke" />,
   circulo: (f, t) => (
     <>
       <circle cx="50" cy="50" r="48" fill={f} />

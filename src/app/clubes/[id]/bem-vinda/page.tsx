@@ -7,7 +7,8 @@ import { VISUAL } from "@/components/clube/BlocoDaFase";
 import { BuscarLivro } from "@/components/clube/BuscarLivro";
 import { nomeCurto, useClube } from "@/components/clube/Contexto";
 import { Avatares } from "@/components/clube/Pecas";
-import { FotoDoClube } from "@/components/clube/Topo";
+import { AdicionarLido } from "@/components/clube/Estante";
+import { FotoDoClube, ICONE_DA_ABA } from "@/components/clube/Topo";
 import { marcarMarca, marcarProgresso, sugerir } from "@/lib/clubes";
 import { lerIdentidade } from "@/lib/identidade";
 
@@ -24,9 +25,18 @@ function Passos({ atual, total }: { atual: number; total: number }) {
   );
 }
 
+const ABAS: { nome: keyof typeof ICONE_DA_ABA; texto: string }[] = [
+  { nome: "Leitura", texto: "O livro da vez e em que página cada pessoa está." },
+  { nome: "Conversa", texto: "Comente à vontade: o que vem depois da página de cada pessoa fica escondido." },
+  { nome: "Estante", texto: "Os livros que vocês já leram e a nota do clube para cada um." },
+  { nome: "Jornada", texto: "Os números e as conquistas de vocês lendo juntos." },
+  { nome: "Pessoas", texto: "Quem faz parte e o convite para chamar mais gente." },
+];
+type Tela = "entrada" | "funciona" | "abas" | "lidos" | "agora";
+
 /** Quem acabou de entrar: conhece o clube, entende como funciona e já faz a primeira coisa. */
 export default function BemVindaPage() {
-  const { clube, membros, lendo, jeito, fase, encontro, eu, fasesDoClube: fases } = useClube();
+  const { clube, membros, lendo, jeito, modoEncontro, fase, encontro, eu, fasesDoClube: fases, recarregar } = useClube();
   const router = useRouter();
   const [passo, setPasso] = useState(1);
   const [pagina, setPagina] = useState("");
@@ -38,9 +48,17 @@ export default function BemVindaPage() {
   const nomes = outros.map((m) => nomeCurto(m.pessoa.nome) || m.pessoa.usuario || "alguém");
   const listaNomes = nomes.length <= 3 ? nomes.join(", ").replace(/, ([^,]*)$/, " e $1") : `${nomes.slice(0, 2).join(", ")} e mais ${nomes.length - 2}`;
   const atual = fases.findIndex((f) => f.id === fase);
-  const ir = () => router.replace(base);
-  // quem acabou de criar também passa por aqui, com um texto de dona do clube
-  const criei = clube.criado_por === eu && outros.length === 0;
+  const ir = () => {
+    recarregar();
+    router.replace(base);
+  };
+  // quem acabou de criar também passa por aqui: pula a apresentação e conta o que o clube já leu.
+  // fica decidido na entrada, para o caminho não mudar se alguém aceitar o convite no meio
+  const [criei] = useState(clube.criado_por === eu && outros.length === 0);
+  const telas: Tela[] = criei ? ["funciona", "abas", "lidos", "agora"] : ["entrada", "funciona", "abas", "agora"];
+  const tela = telas[passo - 1];
+  const seguir = () => setPasso(passo + 1);
+  const [jaLemos, setJaLemos] = useState<string[]>([]);
   const comIdentidade = !!lerIdentidade(clube.identidade);
 
   async function salvarPagina(comecei: boolean) {
@@ -57,9 +75,14 @@ export default function BemVindaPage() {
 
   return (
     <div className="mx-auto w-full max-w-[520px] px-6 pt-6 pb-10 lg:pt-12">
-      <Passos atual={passo} total={3} />
+      {passo > 1 ? (
+        <button type="button" onClick={() => setPasso(passo - 1)} className="-mt-2 mb-2 -ml-1 min-h-11 px-1 text-[14px] font-semibold text-bordo">
+          ← voltar
+        </button>
+      ) : null}
+      <Passos atual={passo} total={telas.length} />
 
-      {passo === 1 ? (
+      {tela === "entrada" ? (
         <section className="mt-6">
           <div className="relative">
             {clube.capa ? (
@@ -72,7 +95,7 @@ export default function BemVindaPage() {
               <FotoDoClube tamanho={76} />
             </div>
           </div>
-          <p className="mt-12 text-[13px] font-semibold text-cinza">{criei ? "Seu clube está pronto" : "Você entrou no"}</p>
+          <p className="mt-12 text-[13px] font-semibold text-cinza">Você entrou no</p>
           <h1 className="font-revista text-[34px] leading-[1.05] text-ameixa">{clube.nome}</h1>
           {clube.descricao ? <p className="mt-1 text-[15px] text-tinta">{clube.descricao}</p> : null}
           {outros.length ? (
@@ -98,33 +121,29 @@ export default function BemVindaPage() {
               </div>
             </div>
           ) : null}
-          <button type="button" onClick={() => setPasso(2)} className={`${botao} mt-8`}>
-            {criei ? "Ver como funciona" : "Conhecer o clube"}
+          <button type="button" onClick={seguir} className={`${botao} mt-8`}>
+            Conhecer o clube
           </button>
-          {criei ? <p className="mt-3 text-center text-[12px] text-cinza">Dá para mudar nome, fotos e visual quando quiser, em Ajustes › Identidade.</p> : null}
         </section>
-      ) : passo === 2 ? (
+      ) : tela === "funciona" ? (
         <section className="mt-6">
-          <h1 className="font-revista text-[30px] leading-tight text-ameixa">Como o clube funciona</h1>
-          <p className="mt-1 text-[14px] text-cinza">Cada leitura passa por {fases.length === 4 ? "quatro" : "três"} fases. Você acompanha tudo na tela do clube.</p>
+          <h1 className="font-revista text-ameixa">como o clube funciona</h1>
+          <p className="mt-1.5 text-[14px] leading-relaxed text-cinza">Cada livro passa por {fases.length === 4 ? "quatro" : "três"} fases. Quando uma leitura fecha, começa a próxima.</p>
           <ol className="mt-5 space-y-2">
             {fases.map((f, i) => {
               const v = VISUAL[f.id];
-              const aqui = i === atual;
               return (
-                <li key={f.id} className={`flex items-center gap-3 rounded-2xl p-3.5 ${aqui ? v.cor : "bg-creme-quente text-tinta"}`}>
-                  <span aria-hidden className={`grid size-9 flex-none place-items-center rounded-full ${aqui ? "bg-creme/25" : "bg-creme"}`}>
-                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                      <path d={v.icone} />
-                    </svg>
-                  </span>
+                <li key={f.id} className={`inverso flex items-center gap-3 rounded-2xl py-2.5 pr-3 pl-4 ${v.cor}`}>
                   <span className="min-w-0 flex-1">
-                    <span className="block text-[15px] font-semibold">
-                      {f.nome}
-                      {aqui ? <span className="ml-2 rounded-pill bg-creme/30 px-2 py-0.5 text-[11px] font-semibold">o clube está aqui</span> : null}
+                    <span className="block text-[17px] leading-tight font-medium">
+                      {i + 1}. {v.nome}
                     </span>
-                    <span className={`block text-[13px] leading-snug ${aqui ? "" : "text-cinza"}`}>{v.espiar}</span>
+                    <span className="mt-0.5 block text-[13px] leading-snug">{v.espiar}</span>
+                    {i === atual ? <span className="mt-1 block text-[12px] font-semibold">o clube está aqui</span> : null}
                   </span>
+                  <svg viewBox="0 0 148 96" aria-hidden className="h-[58px] w-[90px] flex-none">
+                    {v.arte}
+                  </svg>
                 </li>
               );
             })}
@@ -136,9 +155,53 @@ export default function BemVindaPage() {
                 ? "Para escolher a próxima leitura, todo mundo sugere e a roleta decide."
                 : "Para escolher a próxima leitura, todo mundo sugere e quem organiza decide."}
           </p>
-          <button type="button" onClick={() => setPasso(3)} className={`${botao} mt-7`}>
+          {fases.length === 3 && modoEncontro === "as_vezes" ? <p className="mt-1 text-[13px] leading-relaxed text-cinza">Se quiserem se encontrar, dá para marcar durante a leitura.</p> : null}
+          <button type="button" onClick={seguir} className={`${botao} mt-7`}>
             Continuar
           </button>
+        </section>
+      ) : tela === "abas" ? (
+        <section className="mt-6">
+          <h1 className="font-revista text-ameixa">o que tem aqui dentro</h1>
+          <p className="mt-1.5 text-[14px] leading-relaxed text-cinza">O clube tem cinco abas, e cada uma cuida de uma coisa.</p>
+          <ul className="mt-4 divide-y divide-linha">
+            {ABAS.map((a) => (
+              <li key={a.nome} className="flex items-start gap-4 py-3.5">
+                <svg aria-hidden viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className="mt-0.5 flex-none text-bordo">
+                  <path d={ICONE_DA_ABA[a.nome]} />
+                </svg>
+                <span>
+                  <span className="block text-[15px] font-semibold text-tinta">{a.nome}</span>
+                  <span className="mt-0.5 block text-[13px] leading-relaxed text-cinza">{a.texto}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+          <button type="button" onClick={seguir} className={`${botao} mt-5`}>
+            Continuar
+          </button>
+        </section>
+      ) : tela === "lidos" ? (
+        <section className="mt-6">
+          <h1 className="font-revista text-ameixa">vocês já leram juntos antes?</h1>
+          <p className="mt-1.5 text-[14px] leading-relaxed text-cinza">Adicione os livros que o clube já leu e a estante começa com a história de vocês. Depois, cada pessoa dá a sua nota.</p>
+          {jaLemos.length ? (
+            <ul className="mt-4 divide-y divide-linha rounded-2xl bg-creme-quente px-4">
+              {jaLemos.map((t, i) => (
+                <li key={i} className="py-3 text-[14px] text-tinta">
+                  <span aria-hidden className="mr-2 text-bordo">✓</span>
+                  {t}
+                </li>
+              ))}
+            </ul>
+          ) : null}
+          <div className="mt-5">
+            <AdicionarLido rotulo={jaLemos.length ? "Adicionar outro" : "Adicionar um livro já lido"} className={jaLemos.length ? botaoLeve : botao} aoAdicionar={(l) => setJaLemos((a) => [...a, l.titulo])} />
+          </div>
+          <button type="button" onClick={seguir} className={`${jaLemos.length ? botao : botaoLeve} mt-2`}>
+            {jaLemos.length ? "Continuar" : "Estamos começando agora"}
+          </button>
+          <p className="mt-3 text-center text-[12px] text-cinza">Dá para adicionar depois, na aba Estante.</p>
         </section>
       ) : fase === "lendo" || fase === "encontro" ? (
         <form
@@ -148,7 +211,7 @@ export default function BemVindaPage() {
             void salvarPagina(true);
           }}
         >
-          <h1 className="font-revista text-[30px] leading-tight text-ameixa">Em que página você está?</h1>
+          <h1 className="font-revista text-[30px] leading-tight text-ameixa">em que página você está?</h1>
           <p className="mt-1 text-[14px] text-cinza">
             Assim o clube sabe por onde você anda, e a conversa esconde o que vem depois da sua página.
             {fase === "encontro" && encontro
@@ -164,7 +227,7 @@ export default function BemVindaPage() {
               onChange={(e) => setPagina(e.target.value.replace(/\D/g, ""))}
               placeholder="0"
               aria-label="Em que página você está"
-              className="min-h-14 w-full bg-transparent text-[20px] font-semibold text-tinta outline-none"
+              className="min-h-14 w-full bg-transparent text-[20px] font-semibold text-tinta outline-none!"
             />
             {lendo?.livro.paginas ? <span className="flex-none text-[14px] text-cinza">de {lendo.livro.paginas}</span> : null}
           </label>
@@ -177,8 +240,8 @@ export default function BemVindaPage() {
         </form>
       ) : fase === "escolher" ? (
         <section className="mt-6">
-          <h1 className="font-revista text-[30px] leading-tight text-ameixa">{criei ? "Qual vai ser o primeiro livro?" : "Quer sugerir um livro?"}</h1>
-          <p className="mt-1 text-[14px] text-cinza">{criei ? "Sugira um livro para começar a lista. Depois é só chamar as pessoas para sugerir também." : "O clube está escolhendo a próxima leitura. Sua sugestão entra na lista."}</p>
+          <h1 className="font-revista text-[30px] leading-tight text-ameixa">{criei ? (jaLemos.length ? "qual vai ser o próximo livro?" : "qual vai ser o primeiro livro?") : "quer sugerir um livro?"}</h1>
+          <p className="mt-1 text-[14px] text-cinza">{criei ? "Sugira um para começar a lista. Quem entrar no clube pode sugerir também." : "O clube está escolhendo a próxima leitura. Sua sugestão entra na lista."}</p>
           {sugeriu ? (
             <p className="mt-5 rounded-2xl bg-creme-quente px-4 py-3 text-[14px] text-tinta">
               <b className="font-semibold">{sugeriu}</b> entrou nas sugestões.
@@ -206,7 +269,7 @@ export default function BemVindaPage() {
         </section>
       ) : (
         <section className="mt-6">
-          <h1 className="font-revista text-[30px] leading-tight text-ameixa">O clube está fechando {lendo?.livro.titulo ?? "a leitura"}</h1>
+          <h1 className="font-revista text-[30px] leading-tight text-ameixa">o clube está fechando {lendo?.livro.titulo ?? "a leitura"}</h1>
           <p className="mt-1 text-[14px] text-cinza">
             O encontro já aconteceu e cada pessoa está dando a sua nota. Se você leu, pode deixar a sua também. Depois, o clube escolhe a próxima leitura.
           </p>

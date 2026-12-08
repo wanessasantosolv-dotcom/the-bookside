@@ -10,7 +10,7 @@ import { adicionarLidoAoClube, fichasDoClube, type Ficha, type LivroDoClube } fr
 import { useConsulta } from "@/lib/social";
 
 /** Quem organiza monta o histórico: um livro que o clube leu antes de usar o app. */
-function AdicionarLido() {
+export function AdicionarLido({ rotulo = "+ Adicionar livro já lido", className = "min-h-11 text-[13px] font-semibold text-bordo", aoAdicionar }: { rotulo?: string; className?: string; aoAdicionar?: (l: LivroDoClube["livro"]) => void }) {
   const { clube, recarregar } = useClube();
   const hoje = new Date();
   const [aberto, setAberto] = useState(false);
@@ -28,7 +28,8 @@ function AdicionarLido() {
     setOcupado(true);
     setErro(false);
     try {
-      await adicionarLidoAoClube(clube.id, livro, new Date(`${mes}-15T12:00:00`).toISOString());
+      await adicionarLidoAoClube(clube.id, livro, new Date(Math.min(Date.parse(`${mes}-15T12:00:00`), Date.now())).toISOString());
+      aoAdicionar?.(livro);
       fechar();
       recarregar();
     } catch {
@@ -39,8 +40,8 @@ function AdicionarLido() {
   }
   if (!aberto)
     return (
-      <button type="button" onClick={() => setAberto(true)} className="min-h-11 text-[13px] font-semibold text-bordo">
-        + Adicionar livro já lido
+      <button type="button" onClick={() => setAberto(true)} className={className}>
+        {rotulo}
       </button>
     );
   if (!livro)

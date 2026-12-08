@@ -1,5 +1,6 @@
 "use client";
 
+import { identidadeParaGravar } from "@/lib/identidade";
 import { pausarCelebracoes } from "@/lib/celebrar";
 import { semEmbutidas, subirImagem, temEmbutida } from "@/lib/armazenamento";
 import { nuvemPronta } from "@/lib/nuvem";
@@ -441,7 +442,7 @@ export async function editarClube(
 ) {
   // foto, capa e imagens da identidade vão para o Storage; o clube guarda só os links
   const limpos = temEmbutida(dados) ? await semEmbutidas(dados) : dados;
-  const { error } = await db().from("clubes").update(limpos).eq("id", id);
+  const { error } = await db().from("clubes").update(limpos.identidade ? { ...limpos, identidade: identidadeParaGravar(limpos.identidade) } : limpos).eq("id", id);
   if (error) throw error;
 }
 

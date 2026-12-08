@@ -1,3 +1,4 @@
+import { CAPAS_ILUSTRADAS } from "@/lib/artes-clube";
 import type { CSSProperties } from "react";
 import { TEMAS_APP, temaApp, bannerDoTema, tokensDoTema, type TemaApp } from "@/lib/temas";
 
@@ -48,12 +49,14 @@ export const TIPOGRAFIAS: { id: TipografiaId; nome: string; familia: string; ita
   { id: "indie", nome: "indie editorial", familia: "var(--font-special-elite), 'Courier New', monospace", italico: false, peso: 400 },
 ];
 
-export type TemaClubeId = "botanical" | "dark-academia" | "cherry-club" | "paperback" | "after-hours" | "the-editor" | "the-original" | "plot-twist" | "fine-print" | "moon-chapter" | "paperback-72" | "between-the-leaves" | "daydream" | "red-prose";
+export type TemaClubeId = "capitulo-um" | "madrugada" | "fim-de-tarde" | "mesa-posta" | "botanical" | "dark-academia" | "cherry-club" | "paperback" | "after-hours" | "the-editor" | "the-original" | "plot-twist" | "fine-print" | "moon-chapter" | "paperback-72" | "between-the-leaves" | "daydream" | "red-prose";
 export type TemaClube = {
   id: TemaClubeId;
   nome: string;
   descricao: string;
   escuro: boolean;
+  /** no modo escuro do app, o tema ganha uma versão escura */
+  noite?: boolean;
   tipografia: TipografiaId;
   raio: number;
   paleta: Paleta;
@@ -75,6 +78,26 @@ function paletaDoPerfil(t: TemaApp, escuro: boolean): Paleta {
 const modoEscuroAtual = () => typeof document !== "undefined" && document.documentElement.dataset.modo === "escuro";
 
 export const TEMAS_CLUBE: TemaClube[] = [
+  {
+    id: "capitulo-um", nome: "capítulo um.", descricao: "o livro aberto, em bordô", escuro: false, noite: true, tipografia: "editorial", raio: 10,
+    paleta: { fundo: "#F6F1EA", fundo2: "#EFE5DE", superficie: "#FFFCF7", primaria: "#75132C", complementar: "#ECAABB", destaque: "#F1DFA0", texto: "#2E2023", textoSuave: "#66565A", borda: "#E4D8D1", estante: "#8F5A4A" },
+    banner: CAPAS_ILUSTRADAS.livro,
+  },
+  {
+    id: "madrugada", nome: "madrugada.", descricao: "a lua e a pilha de livros, em azul", escuro: false, noite: true, tipografia: "classica", raio: 10,
+    paleta: { fundo: "#F0F2F7", fundo2: "#E3E8F3", superficie: "#FCFDFF", primaria: "#344B89", complementar: "#8297D1", destaque: "#F1DFA0", texto: "#1F2A4A", textoSuave: "#535E7C", borda: "#D6DCEA", estante: "#5C688F" },
+    banner: CAPAS_ILUSTRADAS.lua,
+  },
+  {
+    id: "fim-de-tarde", nome: "fim de tarde.", descricao: "o sol e os livros em pé, em verde", escuro: false, noite: true, tipografia: "retro", raio: 10,
+    paleta: { fundo: "#F3F2E9", fundo2: "#E7E9D9", superficie: "#FDFCF5", primaria: "#48533F", complementar: "#D5DD76", destaque: "#F1DFA0", texto: "#2A3024", textoSuave: "#5A6150", borda: "#DBDCCB", estante: "#8A7350" },
+    banner: CAPAS_ILUSTRADAS.sol,
+  },
+  {
+    id: "mesa-posta", nome: "mesa posta.", descricao: "as xícaras do encontro, em rosa", escuro: false, noite: true, tipografia: "moderna", raio: 10,
+    paleta: { fundo: "#FBF1F1", fundo2: "#F6E2E5", superficie: "#FFFBFA", primaria: "#9C3F5C", complementar: "#ECAABB", destaque: "#8297D1", texto: "#3A2029", textoSuave: "#75545F", borda: "#EFD8DC", estante: "#B57C7F" },
+    banner: CAPAS_ILUSTRADAS.mesa,
+  },
   ...TEMAS_APP.map((t): TemaClube => ({
     id: t.id as TemaClubeId, nome: t.nome, descricao: t.descricao, escuro: false,
     tipografia: "editorial", raio: 6, paleta: paletaDoPerfil(t, false), banner: bannerDoTema(t, t.claro),
@@ -142,9 +165,9 @@ export const TEMAS_CLUBE: TemaClube[] = [
 ];
 
 /* ───────── fase 3: emblema, padrões, elementos, estantes, layout e títulos ───────── */
-export const FORMATOS_EMBLEMA = ["circulo", "oval", "postal", "escudo", "exlibris", "arco", "organico"] as const;
+export const FORMATOS_EMBLEMA = ["estrela", "circulo", "oval", "postal", "escudo", "exlibris", "arco", "organico"] as const;
 export type FormatoEmblema = (typeof FORMATOS_EMBLEMA)[number];
-export const NOME_FORMATO: Record<FormatoEmblema, string> = { circulo: "circular", oval: "oval", postal: "selo postal", escudo: "escudo", exlibris: "ex-libris", arco: "arco", organico: "orgânico" };
+export const NOME_FORMATO: Record<FormatoEmblema, string> = { estrela: "estrela", circulo: "circular", oval: "oval", postal: "selo postal", escudo: "escudo", exlibris: "ex-libris", arco: "arco", organico: "orgânico" };
 export const SIMBOLOS = ["nenhum", "livro-aberto", "livro", "lua", "sol", "estrela", "flor", "chave", "olho", "aspas", "marcador"] as const;
 export type Simbolo = (typeof SIMBOLOS)[number];
 export const NOME_SIMBOLO: Record<Simbolo, string> = { nenhum: "sem símbolo", "livro-aberto": "livro aberto", livro: "livro fechado", lua: "lua", sol: "sol", estrela: "estrela", flor: "flor", chave: "chave", olho: "olho", aspas: "aspas", marcador: "marcador" };
@@ -223,6 +246,10 @@ export type Identidade = {
 
 /** o que cada tema sugere quando o clube ainda não escolheu */
 export const PADRAO_DO_TEMA: Record<TemaClubeId, { familia: Familia; padrao: Padrao; cartoes: EstiloCartao; formato: FormatoEmblema; simbolo: Simbolo }> = {
+  "capitulo-um": { familia: "paper", padrao: "nenhum", cartoes: "editorial", formato: "estrela", simbolo: "nenhum" },
+  "madrugada": { familia: "paper", padrao: "nenhum", cartoes: "editorial", formato: "estrela", simbolo: "nenhum" },
+  "fim-de-tarde": { familia: "paper", padrao: "nenhum", cartoes: "editorial", formato: "estrela", simbolo: "nenhum" },
+  "mesa-posta": { familia: "paper", padrao: "nenhum", cartoes: "editorial", formato: "estrela", simbolo: "nenhum" },
   botanical: { familia: "botanical", padrao: "floral", cartoes: "editorial", formato: "oval", simbolo: "flor" },
   "dark-academia": { familia: "vintage", padrao: "papel", cartoes: "vintage", formato: "exlibris", simbolo: "chave" },
   "cherry-club": { familia: "retro", padrao: "xadrez", cartoes: "paper", formato: "postal", simbolo: "estrela" },
@@ -278,13 +305,26 @@ export function ajustarContraste(cor: string, fundo: string, alvo: number) {
 }
 
 /* ───────── leitura e validação ───────── */
+/** os quatro temas oferecidos ao criar um clube (os outros ficam no editor da identidade) */
+export const TEMAS_DA_CRIACAO = TEMAS_CLUBE.slice(0, 4);
+
+/**
+ * O banco só aceita estes em `tema` (regra clubes_identidade_valida). Os outros
+ * são gravados com um deles em `tema` e o tema de verdade em `visual`.
+ */
+const TEMAS_NO_BANCO = ["botanical", "dark-academia", "cherry-club", "paperback", "after-hours", "the-editor"];
+export function identidadeParaGravar<T>(x: T): T {
+  const tema = (x as { tema?: string } | null | undefined)?.tema;
+  return tema && !TEMAS_NO_BANCO.includes(tema) ? { ...x, tema: "botanical", visual: tema } : x;
+}
+
 export const temaDoId = (id: string | undefined) => TEMAS_CLUBE.find((t) => t.id === id) ?? TEMAS_CLUBE[0];
 
 /** lê o que veio do banco, descartando tudo que não for válido */
 export function lerIdentidade(x: unknown): Identidade | null {
   if (!x || typeof x !== "object") return null;
   const o = x as Record<string, unknown>;
-  const tema = TEMAS_CLUBE.find((t) => t.id === o.tema)?.id;
+  const tema = (TEMAS_CLUBE.find((t) => t.id === o.visual) ?? TEMAS_CLUBE.find((t) => t.id === o.tema))?.id;
   if (!tema) return null;
   const modo = o.modo === "simples" || o.modo === "avancado" ? o.modo : "tema";
   const s = o.simples as Record<string, unknown> | undefined;
@@ -463,7 +503,7 @@ export function paletaSimples(principal: string, complementar: string, escuro: b
 export function paletaDe(id: Identidade, escuro = modoEscuroAtual()): Paleta {
   const t = temaDoId(id.tema);
   const perfil = temaApp(id.tema);
-  const base = id.modo === "simples" && id.simples ? paletaSimples(id.simples.principal, id.simples.complementar, id.simples.escuro) : perfil ? paletaDoPerfil(perfil, escuro) : t.paleta;
+  const base = id.modo === "simples" && id.simples ? paletaSimples(id.simples.principal, id.simples.complementar, id.simples.escuro) : perfil ? paletaDoPerfil(perfil, escuro) : t.noite && escuro ? paletaSimples(t.paleta.primaria, t.paleta.complementar, true) : t.paleta;
   return id.modo === "avancado" ? { ...base, ...(id.cores ?? {}) } : base;
 }
 export const ehEscura = (p: Paleta) => luminancia(p.fundo) < 0.2;

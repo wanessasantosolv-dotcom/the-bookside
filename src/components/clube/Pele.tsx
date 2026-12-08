@@ -1,8 +1,23 @@
 "use client";
 
-import { useEffect, useMemo, type ReactNode } from "react";
+import { useEffect, useMemo, type CSSProperties, type ReactNode } from "react";
 import { useClube } from "@/components/clube/Contexto";
 import { estiloDaIdentidade, guardarIdentidadeEmCache, lerIdentidade } from "@/lib/identidade";
+
+/** Leva as cores do clube para o <main>: o menu, o degradê atrás dele e o fim da página acompanham. */
+export function useVestirPagina(estilo: CSSProperties | null) {
+  useEffect(() => {
+    const main = document.querySelector("main");
+    if (!main || !estilo) return;
+    const vars = Object.entries(estilo).filter(([k]) => k.startsWith("--"));
+    vars.forEach(([k, v]) => main.style.setProperty(k, String(v)));
+    main.style.color = String(estilo.color ?? "");
+    return () => {
+      vars.forEach(([k]) => main.style.removeProperty(k));
+      main.style.color = "";
+    };
+  }, [estilo]);
+}
 
 /**
  * A pele do clube: aplica a identidade (cores, letra, banner) em todas as telas
@@ -17,17 +32,7 @@ export function PeleDoClube({ children }: { children: ReactNode }) {
   const ident = useMemo(() => lerIdentidade(clube.identidade), [clube.identidade]);
   const estilo = useMemo(() => (ident ? estiloDaIdentidade(ident) : null), [ident]);
   useEffect(() => guardarIdentidadeEmCache(clube.id, ident), [clube.id, ident]);
-  useEffect(() => {
-    const main = document.querySelector("main");
-    if (!main || !estilo) return;
-    const vars = Object.entries(estilo).filter(([k]) => k.startsWith("--"));
-    vars.forEach(([k, v]) => main.style.setProperty(k, String(v)));
-    main.style.color = String(estilo.color ?? "");
-    return () => {
-      vars.forEach(([k]) => main.style.removeProperty(k));
-      main.style.color = "";
-    };
-  }, [estilo]);
+  useVestirPagina(estilo);
   if (!estilo) return <>{children}</>;
   return (
     <div style={estilo} className="flex flex-1 flex-col bg-creme text-ameixa">

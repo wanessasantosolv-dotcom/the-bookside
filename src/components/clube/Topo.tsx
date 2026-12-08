@@ -6,6 +6,15 @@ import { useClube } from "@/components/clube/Contexto";
 import { Emblema } from "@/components/clube/Emblema";
 import { emblemaDe, lerIdentidade, paletaDe } from "@/lib/identidade";
 
+/** os desenhos das abas, usados também nas boas-vindas */
+export const ICONE_DA_ABA = {
+  Leitura: "M12 6C9.5 4.3 6.6 4 4 4.6v13.2c2.6-.6 5.5-.3 8 1.4 2.5-1.7 5.4-2 8-1.4V4.6C17.4 4 14.5 4.3 12 6Zm0 0v13.2",
+  Conversa: "M5 5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-7l-4 3.5V16H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z",
+  Estante: "M4 20h16M6 20V5h3v15m1 0V8h3v12m2.2 0-1.8-11.5 2.9-.5L19.2 20",
+  Jornada: "M4 20h16M7 16v-5m5 5V7m5 9v-8",
+  Pessoas: "M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Zm-6 9a6 6 0 0 1 12 0m1-9a3 3 0 1 0-1-5.8M17 14a5 5 0 0 1 4 6",
+};
+
 /** A foto redonda do clube; sem foto, o emblema ou a inicial (mesma regra do cartão em Comunidade). */
 export function FotoDoClube({ tamanho = 72 }: { tamanho?: number }) {
   const { clube } = useClube();
@@ -21,16 +30,17 @@ export function FotoDoClube({ tamanho = 72 }: { tamanho?: number }) {
 export function TopoDoClube() {
   const { clube } = useClube();
   // com identidade e sem foto de capa, o topo mostra o banner do tema (com a estampa)
-  const banner = !clube.capa && !!lerIdentidade(clube.identidade);
+  const comLetra = !!lerIdentidade(clube.identidade); // a letra escolhida na identidade aparece no nome
+  const banner = !clube.capa && comLetra;
   const alto = !!clube.capa || banner;
   const rota = usePathname();
   const base = `/clubes/${clube.id}`;
   const abas = [
-    { href: base, nome: "Leitura", ativa: rota === base, icone: "M12 6C9.5 4.3 6.6 4 4 4.6v13.2c2.6-.6 5.5-.3 8 1.4 2.5-1.7 5.4-2 8-1.4V4.6C17.4 4 14.5 4.3 12 6Zm0 0v13.2" },
-    { href: `${base}/conversa`, nome: "Conversa", ativa: rota.startsWith(`${base}/conversa`), icone: "M5 5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-7l-4 3.5V16H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z" },
-    { href: `${base}/estante`, nome: "Estante", ativa: /\/(estante|livro)(\/|$)/.test(rota.slice(base.length)), icone: "M4 20h16M6 20V5h3v15m1 0V8h3v12m2.2 0-1.8-11.5 2.9-.5L19.2 20" },
-    { href: `${base}/jornada`, nome: "Jornada", ativa: /\/(jornada|conquistas|ano)(\/|$)/.test(rota.slice(base.length)), icone: "M4 20h16M7 16v-5m5 5V7m5 9v-8" },
-    { href: `${base}/pessoas`, nome: "Pessoas", ativa: /\/(pessoas|conquistas)(\/|$)/.test(rota.slice(base.length)), icone: "M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Zm-6 9a6 6 0 0 1 12 0m1-9a3 3 0 1 0-1-5.8M17 14a5 5 0 0 1 4 6" },
+    { href: base, nome: "Leitura", ativa: rota === base, icone: ICONE_DA_ABA.Leitura },
+    { href: `${base}/conversa`, nome: "Conversa", ativa: rota.startsWith(`${base}/conversa`), icone: ICONE_DA_ABA.Conversa },
+    { href: `${base}/estante`, nome: "Estante", ativa: /\/(estante|livro)(\/|$)/.test(rota.slice(base.length)), icone: ICONE_DA_ABA.Estante },
+    { href: `${base}/jornada`, nome: "Jornada", ativa: /\/(jornada|conquistas|ano)(\/|$)/.test(rota.slice(base.length)), icone: ICONE_DA_ABA.Jornada },
+    { href: `${base}/pessoas`, nome: "Pessoas", ativa: /\/(pessoas|conquistas)(\/|$)/.test(rota.slice(base.length)), icone: ICONE_DA_ABA.Pessoas },
   ];
   return (
     <header className="bg-creme">
@@ -60,7 +70,7 @@ export function TopoDoClube() {
           <FotoDoClube tamanho={64} />
         </div>
         <div className={`min-w-0 pb-1 ${clube.capa ? "pt-2" : ""}`}>
-          <h1 className="truncate font-revista text-[26px] leading-tight text-ameixa">{clube.nome}</h1>
+          <h1 className="truncate font-revista text-[26px] leading-tight text-ameixa">{comLetra ? <span className="font-revista tracking-normal">{clube.nome}</span> : clube.nome}</h1>
           {clube.descricao ? <p className="line-clamp-2 text-[13px] leading-snug text-cinza">{clube.descricao}</p> : null}
         </div>
       </div>

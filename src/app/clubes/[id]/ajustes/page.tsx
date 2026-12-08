@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { escolhaDoJeito, modoEncontroDe, useClube, type Jeito, type ModoEncontro } from "@/components/clube/Contexto";
 import { EditorIdentidade } from "@/components/clube/EditorIdentidade";
-import { EscolherJeito } from "@/components/clube/EscolherJeito";
+import { EscolherEncontros, EscolherJeito } from "@/components/clube/EscolherJeito";
 import { FotoDoClube } from "@/components/clube/Topo";
 import { apagarClube, editarClube, tirarMembro } from "@/lib/clubes";
 
@@ -44,26 +44,8 @@ function Editar() {
       </div>
       <div>
         <span className={rotulo}>O clube se encontra?</span>
-        <div role="radiogroup" aria-label="O clube se encontra?" className="mt-1 space-y-2">
-          {(
-            [
-              ["as_vezes", "Às vezes", "Dá para marcar um encontro quando quiserem, sem cobrança"],
-              ["sempre", "Sempre", "O encontro é uma fase de cada leitura"],
-              ["nunca", "Não, só lemos juntos", "Nada de encontro no clube; a conversa acontece aqui"],
-            ] as const
-          ).map(([id, nome, texto]) => (
-            <button
-              key={id}
-              type="button"
-              role="radio"
-              aria-checked={encontros === id}
-              onClick={() => setEncontros(id)}
-              className={`block w-full rounded-2xl border p-3 text-left ${encontros === id ? "border-bordo bg-rosa-fundo/50" : "border-linha bg-creme-quente"}`}
-            >
-              <span className="block text-[14px] font-semibold text-tinta">{nome}</span>
-              <span className="mt-0.5 block text-[12px] leading-snug text-cinza">{texto}</span>
-            </button>
-          ))}
+        <div className="mt-1">
+          <EscolherEncontros valor={encontros} aoMudar={setEncontros} />
         </div>
       </div>
       <div>

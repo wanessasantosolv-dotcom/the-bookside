@@ -1,16 +1,24 @@
 "use client";
 
-import type { Jeito } from "@/components/clube/Contexto";
+import type { Jeito, ModoEncontro } from "@/components/clube/Contexto";
 
-const opcoes: { id: Jeito; nome: string; texto: string }[] = [
+type Opcao<T> = { id: T; nome: string; texto: string };
+
+const JEITOS: Opcao<Jeito>[] = [
   { id: "votacao", nome: "Votação", texto: "Todo mundo sugere e vota. Quem organiza fecha a votação." },
   { id: "moderacao", nome: "Quem organiza escolhe", texto: "Todo mundo sugere. Quem organiza decide a próxima leitura." },
   { id: "sorteio", nome: "Sorteio", texto: "Todo mundo sugere. A roleta escolhe entre as sugestões." },
 ];
 
-export function EscolherJeito({ valor, aoMudar }: { valor: Jeito; aoMudar: (j: Jeito) => void }) {
+const ENCONTROS: Opcao<ModoEncontro>[] = [
+  { id: "as_vezes", nome: "Às vezes", texto: "Dá para marcar um encontro quando quiserem, sem cobrança." },
+  { id: "sempre", nome: "Sempre", texto: "O encontro é uma fase de cada leitura." },
+  { id: "nunca", nome: "Não, só lemos juntos", texto: "Nada de encontro no clube; a conversa acontece aqui." },
+];
+
+function Opcoes<T extends string>({ rotulo, opcoes, valor, aoMudar }: { rotulo: string; opcoes: Opcao<T>[]; valor: T; aoMudar: (v: T) => void }) {
   return (
-    <div role="radiogroup" aria-label="Como o clube escolhe o próximo livro" className="space-y-2">
+    <div role="radiogroup" aria-label={rotulo} className="space-y-2">
       {opcoes.map((o) => (
         <button
           key={o.id}
@@ -32,3 +40,7 @@ export function EscolherJeito({ valor, aoMudar }: { valor: Jeito; aoMudar: (j: J
     </div>
   );
 }
+
+type Props<T> = { valor: T; aoMudar: (v: T) => void };
+export const EscolherJeito = (p: Props<Jeito>) => <Opcoes rotulo="Como o clube escolhe o próximo livro" opcoes={JEITOS} {...p} />;
+export const EscolherEncontros = (p: Props<ModoEncontro>) => <Opcoes rotulo="O clube se encontra?" opcoes={ENCONTROS} {...p} />;
