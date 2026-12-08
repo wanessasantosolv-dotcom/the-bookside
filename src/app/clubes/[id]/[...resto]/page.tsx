@@ -6,6 +6,8 @@ export default async function EnderecoAntigo({ params }: { params: Promise<{ id:
   const primeiro = resto[0] ?? "";
   // ficha e "concluído" de um livro viraram a página do livro
   if (/^(ficha|concluido)$/.test(primeiro) && resto[1]) redirect(`/clubes/${id}/livro/${resto[1]}`);
+  // o ranking e os selos de antes vivem em Conquistas
+  if (primeiro === "ranking" || resto[1] === "ranking" || primeiro === "selos") redirect(`/clubes/${id}/conquistas`);
   const destino = /^(membros|membro|convidar)$/.test(primeiro)
     ? "pessoas"
     : /^(configurar|editar|studio)$/.test(primeiro)

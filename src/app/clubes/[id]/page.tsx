@@ -5,6 +5,7 @@ import { useState } from "react";
 import { CapaAuto } from "@/components/CapaAuto";
 import { BlocoDaFase } from "@/components/clube/BlocoDaFase";
 import { BuscarLivro } from "@/components/clube/BuscarLivro";
+import { ResumoConquistas } from "@/components/clube/Conquistas";
 import { useClube } from "@/components/clube/Contexto";
 import { FaseEncontro, FaseEscolher, FaseFechar, FaseLendo, NotaPendente } from "@/components/clube/Fases";
 import { adicionarLidoAoClube, fichasDoClube, type Ficha, type LivroDoClube } from "@/lib/clubes";
@@ -177,6 +178,7 @@ export default function ClubePage() {
       ) : (
         <FaseFechar />
       )}
+      <ResumoConquistas />
       <Lidos />
     </div>
   );

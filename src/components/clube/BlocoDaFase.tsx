@@ -144,7 +144,7 @@ export function BlocoDaFase() {
   const [espiando, setEspiando] = useState<Fase | null>(null);
   const aberta = espiando ?? fase;
   return (
-    <ol aria-label="Fases do clube" className="flex h-[132px] gap-1.5 sm:h-[176px] sm:gap-2">
+    <ol aria-label="Fases do clube" className="flex h-[150px] gap-1.5 sm:h-[176px] sm:gap-2">
       {fases.map((f, i) => {
         const v = VISUAL[f.id];
         const abre = f.id === aberta;
@@ -159,15 +159,21 @@ export function BlocoDaFase() {
               aria-expanded={abre}
               aria-label={abre ? undefined : v.nome}
               onClick={() => setEspiando(f.id === fase ? null : f.id)}
-              className={`inverso flex size-full overflow-hidden rounded-2xl text-left ${v.cor} ${abre ? "flex-row-reverse items-center gap-2 p-3.5 sm:gap-6 sm:p-4 sm:px-6" : "items-center justify-center"}`}
+              className={`inverso flex size-full overflow-hidden rounded-2xl text-left ${v.cor} ${abre ? "flex-row-reverse items-start gap-2 p-3.5 sm:items-center sm:gap-6 sm:p-4 sm:px-6" : "items-center justify-center"}`}
             >
               {abre ? (
                 <>
                   <svg viewBox="0 0 148 96" preserveAspectRatio="xMinYMid meet" aria-hidden className="hidden flex-none sm:block sm:h-[120px] sm:w-[185px]">
                     {v.arte}
                   </svg>
-                  <span className="block min-w-0 sm:flex-1">
-                    <span className="block text-[19px] leading-tight font-medium min-[380px]:text-[21px] sm:text-[28px]">{v.nome}</span>
+                  <span className="block min-w-0 flex-1">
+                    {/* no celular a ilustração fica pequena, ao lado do nome, para o texto ter a largura toda */}
+                    <span className="flex items-start justify-between gap-2">
+                      <span className="block text-[19px] leading-tight font-medium min-[380px]:text-[21px] sm:text-[28px]">{v.nome}</span>
+                      <svg viewBox="0 0 148 96" preserveAspectRatio="xMaxYMin meet" aria-hidden className="-mt-1 -mr-1 h-[46px] w-[72px] flex-none sm:hidden">
+                        {v.arte}
+                      </svg>
+                    </span>
                     <span className="mt-0.5 line-clamp-2 block text-[13px] leading-snug sm:mt-1 sm:text-[14px]">{i === atual ? frases.agora : v.espiar}</span>
                     <span className="mt-1 line-clamp-2 block text-[12px] leading-snug opacity-85 sm:mt-2 sm:text-[13px]">{i === atual ? frases.depois : i < atual ? "O clube já passou por aqui" : "Ainda vem por aí"}</span>
                   </span>

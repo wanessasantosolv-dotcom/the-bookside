@@ -524,17 +524,6 @@ function MeuProgresso({ l }: { l: LivroDoClube }) {
   );
 }
 
-function Turma() {
-  const { progresso, membros } = useClube();
-  const comecaram = progresso.filter((p) => p.status === "terminei" || (p.numero ?? 0) > 0 || p.status === "lendo").length;
-  const terminaram = progresso.filter((p) => p.status === "terminei").length;
-  return (
-    <p className="mt-3 text-[13px] text-cinza">
-      No clube: {comecaram} de {membros.length} {comecaram === 1 ? "começou" : "começaram"}
-      {terminaram ? ` · ${terminaram} ${terminaram === 1 ? "terminou" : "terminaram"}` : ""}
-    </p>
-  );
-}
 
 const isoDe = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 const ehLink = (t: string) => /^(https?:\/\/|meet\.|zoom\.|teams\.)/i.test(t.trim());
@@ -631,52 +620,68 @@ function EncerrarLeitura({ texto = "Encerrar leitura" }: { texto?: string }) {
 
 // ───────── 2 · lendo ─────────
 
-/** Onde cada pessoa está no livro: as fotos numa régua de 0 a 100%. */
-function OndeCadaUm({ l }: { l: LivroDoClube }) {
-  const { membros, progresso, eu } = useClube();
+/**
+ * Quem está lendo e por onde anda: uma linha por pessoa, com foto, barra e página.
+ * No fechamento, a mesma lista mostra a nota que cada pessoa deu.
+ */
+function MembrosDaLeitura({ l, modo = "progresso" }: { l: LivroDoClube; modo?: "progresso" | "notas" }) {
+  const { membros, progresso, fichasDaVez, eu } = useClube();
+  const [todos, setTodos] = useState(false);
   const total = l.livro.paginas ?? 0;
-  const pessoas = membros
+  const linhas = membros
     .map((m) => {
       const p = progresso.find((x) => x.usuario_id === m.usuario_id);
-      const pct = p?.status === "terminei" ? 100 : p?.numero && total ? Math.min(99, Math.round((p.numero / total) * 100)) : p?.numero ? null : 0;
-      return { m, pct, eu: m.usuario_id === eu };
+      const terminou = p?.status === "terminei";
+      const pagina = p?.unidade === "pagina" ? p.numero ?? 0 : 0;
+      const pct = terminou ? 100 : total && pagina ? Math.min(99, Math.round((pagina / total) * 100)) : 0;
+      const nota = fichasDaVez.find((f) => f.autor === m.usuario_id)?.nota ?? null;
+      return { m, terminou, pagina, pct, nota, souEu: m.usuario_id === eu };
     })
-    .filter((x): x is { m: (typeof membros)[number]; pct: number; eu: boolean } => x.pct !== null);
-  const naoComecaram = pessoas.filter((x) => x.pct === 0 && !x.eu);
-  const naRegua = pessoas.filter((x) => x.pct > 0 || x.eu).sort((a, b) => a.pct - b.pct);
-  // quem está muito perto sobe uma linha, para as fotos não se cobrirem
-  let ultimo = -100;
-  let linha = 0;
-  const posicoes = naRegua.map((x) => {
-    linha = x.pct - ultimo < 9 ? (linha + 1) % 2 : 0;
-    ultimo = x.pct;
-    return { ...x, linha };
-  });
-  if (!naRegua.length && !naoComecaram.length) return null;
+    .sort((a, b) => (modo === "notas" ? Number(!!b.nota) - Number(!!a.nota) : 0) || b.pct - a.pct || Number(b.souEu) - Number(a.souEu));
+  const visiveis = todos ? linhas : linhas.slice(0, 5);
+  const terminaram = linhas.filter((x) => x.terminou).length;
+  const comNota = linhas.filter((x) => x.nota).length;
   return (
     <div className="mt-5">
-      <p className={rotulo}>Onde cada pessoa está</p>
-      <div className="relative mx-3 mt-9 mb-2 h-1.5 rounded-full bg-linha">
-        {posicoes.map(({ m, pct, eu: souEu, linha: l2 }) => (
-          <span
-            key={m.usuario_id}
-            title={`${souEu ? "Você" : nomeCurto(m.pessoa.nome) || "Alguém"}: ${pct === 100 ? "terminou" : `${pct}%`}`}
-            className="absolute -translate-x-1/2"
-            style={{ left: `${pct}%`, bottom: l2 ? 22 : -9 }}
-          >
-            <span className={`block rounded-full ${souEu ? "ring-2 ring-bordo ring-offset-1 ring-offset-creme-quente" : ""}`}>
-              <Avatar pessoa={m.pessoa} tamanho={24} />
-            </span>
-          </span>
-        ))}
+      <div className="flex items-baseline justify-between">
+        <p className={rotulo}>{modo === "notas" ? "As notas do clube" : "Quem está lendo"}</p>
+        <p className="text-[12px] text-cinza">
+          {modo === "notas" ? `${comNota} de ${linhas.length} deram nota` : `${terminaram} de ${linhas.length} terminaram`}
+        </p>
       </div>
-      <p className="mt-4 text-[12px] text-cinza">
-        {pessoas.filter((x) => x.pct === 100).length ? `${pessoas.filter((x) => x.pct === 100).length === 1 ? "1 terminou" : `${pessoas.filter((x) => x.pct === 100).length} terminaram`}` : ""}
-        {pessoas.filter((x) => x.pct === 100).length && naoComecaram.length ? " · " : ""}
-        {naoComecaram.length
-          ? `${naoComecaram.map((x) => nomeCurto(x.m.pessoa.nome) || "alguém").slice(0, 3).join(", ")}${naoComecaram.length > 3 ? ` e mais ${naoComecaram.length - 3}` : ""} ainda ${naoComecaram.length === 1 ? "não começou" : "não começaram"}`
-          : ""}
-      </p>
+      <ul className="mt-2 space-y-2.5">
+        {visiveis.map(({ m, terminou, pagina, pct, nota, souEu }) => (
+          <li key={m.usuario_id} className="flex items-center gap-3">
+            <Avatar pessoa={m.pessoa} tamanho={30} />
+            <div className="min-w-0 flex-1">
+              <div className="flex items-baseline justify-between gap-2">
+                <span className={`truncate text-[13px] ${souEu ? "font-semibold text-bordo" : "font-semibold text-tinta"}`}>{souEu ? "Você" : nomeCurto(m.pessoa.nome) || m.pessoa.usuario || "Alguém"}</span>
+                <span className="flex-none text-[12px] text-cinza">
+                  {modo === "notas"
+                    ? nota
+                      ? <span className="font-semibold text-bordo">{nota.toLocaleString("pt-BR")} ★</span>
+                      : "sem nota ainda"
+                    : terminou
+                      ? "terminou ✓"
+                      : pagina
+                        ? `pág. ${pagina}${total ? ` · ${pct}%` : ""}`
+                        : "não começou"}
+                </span>
+              </div>
+              {modo === "progresso" ? (
+                <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-linha">
+                  <div className={`h-full rounded-full ${terminou ? "bg-oliva" : souEu ? "bg-bordo" : "bg-bordo/60"}`} style={{ width: `${Math.max(pct, pagina ? 3 : 0)}%` }} />
+                </div>
+              ) : null}
+            </div>
+          </li>
+        ))}
+      </ul>
+      {linhas.length > 5 ? (
+        <button type="button" onClick={() => setTodos(!todos)} className={`${link} mt-1`}>
+          {todos ? "Mostrar menos" : `Ver todas as ${linhas.length} pessoas`}
+        </button>
+      ) : null}
     </div>
   );
 }
@@ -730,16 +735,11 @@ export function FaseLendo() {
           <p className="mt-1 text-[13px] text-cinza">{lendo.livro.autor}</p>
         </div>
       </div>
-      <OndeCadaUm l={lendo} />
+      <MembrosDaLeitura l={lendo} />
       <div className="mt-4">
         <MeuProgresso l={lendo} />
       </div>
       <PreviaDaConversa />
-      {encontro ? (
-        <div className="mt-5 border-t border-linha pt-4">
-          <DetalhesDoEncontro e={encontro} />
-        </div>
-      ) : null}
       {organizo ? (
         abrindo === "encontro" ? (
           <MarcarEncontro aoFechar={() => setAbrindo(null)} />
@@ -752,7 +752,7 @@ export function FaseLendo() {
             </button>
             {modoEncontro !== "nunca" && !encontro ? (
               <button type="button" onClick={() => setAbrindo("encontro")} className={link}>
-                Marcar encontro
+                {modoEncontro === "sempre" ? "Marcar encontro" : "+ Marcar encontro (opcional)"}
               </button>
             ) : null}
             <EncerrarLeitura />
@@ -863,70 +863,71 @@ function Presencas({ e }: { e: Encontro }) {
   );
 }
 
-/** Dia, lugar, presença e agenda. Aparece dentro da leitura e, perto da data, abre o cartão. */
-function DetalhesDoEncontro({ e, titulo = "Encontro marcado" }: { e: Encontro; titulo?: string }) {
-  const { organizo, recarregar } = useClube();
+/** O encontro, num cartão pequeno embaixo do livro: o livro continua sendo o principal. */
+function CartaoEncontro() {
+  const { encontro, organizo, recarregar } = useClube();
   const [mudando, setMudando] = useState(false);
-  const web = e.local && ehLink(e.local);
-  if (mudando) return <MarcarEncontro editar={e} aoFechar={() => setMudando(false)} />;
+  if (!encontro) return null;
+  const web = encontro.local && ehLink(encontro.local);
   return (
-    <>
-      <p className={rotulo}>{titulo}</p>
-      <h2 className="mt-1 font-revista text-[26px] leading-tight text-ameixa first-letter:uppercase">
-        {dia(e.quando, { weekday: "short" })} · {hora(e.quando)}
-      </h2>
-      {e.local ? (
-        web ? (
-          <a href={e.local.startsWith("http") ? e.local : `https://${e.local}`} target="_blank" rel="noreferrer" className="mt-1 block text-[14px] font-semibold text-bordo underline">
-            Entrar na chamada
-          </a>
-        ) : (
-          <p className="mt-1 text-[14px] text-tinta">{e.local}</p>
-        )
-      ) : null}
-      <Presencas e={e} />
-      <div className="mt-2 flex flex-wrap gap-x-5">
-        <a href={linkAgenda(e)} download="encontro-do-clube.ics" className={`${link} inline-flex items-center`}>
-          Adicionar à minha agenda
+    <section aria-label="Encontro marcado" className="rounded-2xl bg-rosa-claro/60 p-4">
+      <div className="flex items-start gap-3">
+        <span aria-hidden className="grid size-10 flex-none place-items-center rounded-xl bg-creme text-bordo">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M4 6h16v14H4zM4 10.5h16M8 3.5V8M16 3.5V8" />
+          </svg>
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="text-[12px] font-semibold text-ameixa/80">Encontro</p>
+          <p className="text-[16px] font-semibold text-ameixa first-letter:uppercase">
+            {dia(encontro.quando, { weekday: "short" })} · {hora(encontro.quando)}
+          </p>
+          {encontro.local ? (
+            web ? (
+              <a href={encontro.local.startsWith("http") ? encontro.local : `https://${encontro.local}`} target="_blank" rel="noreferrer" className="text-[13px] font-semibold text-bordo underline">
+                Entrar na chamada
+              </a>
+            ) : (
+              <p className="truncate text-[13px] text-tinta">{encontro.local}</p>
+            )
+          ) : null}
+        </div>
+        <a href={linkAgenda(encontro)} download="encontro-do-clube.ics" aria-label="Adicionar à minha agenda" className="min-h-10 flex-none px-1 text-[12px] font-semibold text-bordo">
+          + agenda
         </a>
-        {organizo ? (
-          <>
+      </div>
+      <Presencas e={encontro} />
+      {organizo ? (
+        mudando ? (
+          <MarcarEncontro editar={encontro} aoFechar={() => setMudando(false)} />
+        ) : (
+          <div className="mt-2 flex flex-wrap gap-x-5">
             <button type="button" onClick={() => setMudando(true)} className={link}>
               Mudar dia ou lugar
             </button>
             <button
               type="button"
               onClick={async () => {
-                await desmarcarEncontro(e.id).catch(() => {});
+                await desmarcarEncontro(encontro.id).catch(() => {});
                 recarregar();
               }}
               className={link}
             >
               Desmarcar
             </button>
-          </>
-        ) : null}
-      </div>
-    </>
+          </div>
+        )
+      ) : null}
+    </section>
   );
 }
 
 export function FaseEncontro() {
-  const { lendo, encontro, organizo } = useClube();
-  if (!lendo || !encontro) return null;
   return (
-    <Cartao>
-      <DetalhesDoEncontro e={encontro} titulo={`Encontro marcado · ${lendo.livro.titulo}`} />
-      <div className="mt-4">
-        <MeuProgresso l={lendo} />
-      </div>
-      <Turma />
-      {organizo ? (
-        <div className="mt-4 border-t border-linha pt-2">
-          <EncerrarLeitura />
-        </div>
-      ) : null}
-    </Cartao>
+    <>
+      <FaseLendo />
+      <CartaoEncontro />
+    </>
   );
 }
 
@@ -1133,33 +1134,6 @@ export function FichaDoClube(props: { l: LivroDoClube; fichas: Ficha[]; aoSalvar
   return clube.ficha === "completa" || passaDaRapida(props.fichas.find((f) => f.autor === eu)) ? <FichaCompleta {...props} /> : <MinhaNota {...props} />;
 }
 
-function NotasDoClube({ fichas }: { fichas: Ficha[] }) {
-  const { membros, eu } = useClube();
-  const outras = fichas.filter((f) => f.autor !== eu && f.nota);
-  if (!outras.length) return null;
-  const media = outras.concat(fichas.filter((f) => f.autor === eu && f.nota)).reduce((s, f) => s + (f.nota ?? 0), 0) / fichas.filter((f) => f.nota).length;
-  return (
-    <div className="mt-4">
-      <p className="text-[13px] text-tinta">
-        Média do clube: <b className="font-semibold text-bordo">{media.toLocaleString("pt-BR", { maximumFractionDigits: 1 })} ★</b>
-      </p>
-      <ul className="mt-2 space-y-2">
-        {outras.map((f) => {
-          const m = membros.find((x) => x.usuario_id === f.autor);
-          return (
-            <li key={f.id} className="flex items-start gap-2.5">
-              <Avatar pessoa={m?.pessoa ?? null} tamanho={28} />
-              <p className="text-[13px] text-tinta">
-                <b className="font-semibold">{nomeCurto(m?.pessoa.nome) || "Alguém"}</b> <span className="text-bordo">{f.nota?.toLocaleString("pt-BR")} ★</span>
-                {f.texto ? <span className="block text-cinza">{f.spoiler ? "Resenha com spoilers: abra as fichas para ler." : f.texto.length > 160 ? f.texto.slice(0, 160).trimEnd() + "…" : f.texto}</span> : null}
-              </p>
-            </li>
-          );
-        })}
-      </ul>
-    </div>
-  );
-}
 
 export function FaseFechar() {
   const { lendo, fichasDaVez, organizo, recarregar, encontro, progresso, membros, eu, modoEncontro } = useClube();
@@ -1172,10 +1146,10 @@ export function FaseFechar() {
   return (
     <Cartao>
       <LivroGrande l={lendo} sobre={encontro ? "O encontro passou · como foi?" : todos ? "Todo mundo terminou · como foi?" : lendo.prazo ? `O prazo era ${dia(lendo.prazo)}` : "Hora de fechar · como foi?"} />
+      <MembrosDaLeitura l={lendo} modo="notas" />
       <div className="mt-4">
         {aindaLeio ? <MeuProgresso l={lendo} /> : <FichaDoClube l={lendo} fichas={fichasDaVez} aoSalvar={recarregar} />}
       </div>
-      <NotasDoClube fichas={fichasDaVez} />
       {fichasDaVez.length ? (
         <Link href={`/clubes/${lendo.clube_id}/livro/${lendo.id}`} className={`${link} mt-2 inline-flex items-center`}>
           Ver as fichas completas
