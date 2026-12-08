@@ -2,281 +2,138 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useState } from "react";
+import { Suspense, useState, type ReactNode } from "react";
 import { AppShell } from "@/components/AppShell";
+import { useModoEscuro } from "@/components/Aparencia";
+import { paletaDe } from "@/components/compartilhar/paletas";
 import { ComConta } from "@/components/social/Estados";
-import { Voltar } from "@/components/Voltar";
 import { meusClubes } from "@/lib/clubes";
-import {
-  criarDesafio,
-  diaHoje,
-  modelos,
-  somarDias,
-  unidade,
-  type TipoDesafio,
-} from "@/lib/desafios";
+import { criarDesafio, diaHoje, modelos, somarDias, type FiltroDesafio, type TipoDesafio } from "@/lib/desafios";
 import { useConsulta } from "@/lib/social";
 
-const tipos: { id: TipoDesafio; nome: string; ajuda: string }[] = [
-  {
-    id: "livros",
-    nome: "livros terminados",
-    ajuda: "conta os livros que você marcar como lidos no período",
-  },
-  {
-    id: "paginas",
-    nome: "páginas lidas",
-    ajuda: "páginas dos livros terminados + as do modo foco",
-  },
-  { id: "minutos", nome: "minutos de leitura", ajuda: "o tempo no modo foco" },
-  {
-    id: "dias",
-    nome: "dias lendo",
-    ajuda: "dias diferentes com leitura no modo foco",
-  },
-  {
-    id: "pilha",
-    nome: "zerar a pilha",
-    ajuda: "livros que já estavam no quero ler antes de começar",
-  },
-  {
-    id: "bingo",
-    nome: "bingo literário",
-    ajuda: "as 9 casas do bingo (a meta é 9)",
-  },
+/** o que dá para contar; `nome` entra na frase "quero ler 4 …" */
+const COISAS: { id: string; tipo: TipoDesafio; filtro?: FiltroDesafio; nome: string; padrao: number; conta: string }[] = [
+  { id: "livros", tipo: "livros", nome: "livros", padrao: 4, conta: "conta cada livro terminado." },
+  { id: "paginas", tipo: "paginas", nome: "páginas", padrao: 800, conta: "conta os livros terminados, o que você já leu dos que começar agora e as páginas lidas no foco." },
+  { id: "dias", tipo: "dias", nome: "dias diferentes", padrao: 7, conta: "conta cada dia com leitura registrada, com ou sem o foco." },
+  { id: "minutos", tipo: "minutos", nome: "minutos", padrao: 600, conta: "conta o tempo lido no foco." },
+  { id: "pilha", tipo: "pilha", nome: "livros parados na estante", padrao: 3, conta: "conta cada livro terminado que já está na sua estante hoje." },
+  { id: "autor-novo", tipo: "livros", filtro: "autor-novo", nome: "autores novos", padrao: 5, conta: "conta cada autor que você nunca leu." },
+  { id: "classico", tipo: "livros", filtro: "classico", nome: "clássicos", padrao: 3, conta: "conta cada livro classificado como clássico." },
+  { id: "bingo", tipo: "bingo", nome: "para fechar o bingo", padrao: 9, conta: "são 9 casas, que se marcam sozinhas com os livros que você terminar." },
 ];
+const PRAZOS = [3, 7, 14, 30, 60, 90, 180];
+const palavra = "border-b-[3px] border-current";
+
+/** uma palavra da frase que abre as opções do próprio aparelho */
+function Escolha({ rotulo, texto, valor, onMudar, children }: { rotulo: string; texto: string; valor: string; onMudar: (v: string) => void; children: ReactNode }) {
+  return (
+    <span className="relative inline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-4">
+      <span aria-hidden className={palavra}>{texto}</span>
+      <select aria-label={rotulo} value={valor} onChange={(e) => onMudar(e.target.value)} className="absolute inset-0 size-full cursor-pointer text-[16px] opacity-0">{children}</select>
+    </span>
+  );
+}
 
 function Formulario() {
   const router = useRouter();
   const params = useSearchParams();
   const modelo = modelos.find((m) => m.id === params.get("modelo"));
-  const clubeInicial=params.get("clube")??"";
-  const [titulo, setTitulo] = useState(modelo?.titulo ?? "");
-  const [tipo, setTipo] = useState<TipoDesafio>(modelo?.tipo ?? "livros");
-  const [meta, setMeta] = useState(String(modelo?.meta ?? 5));
+  const pal = paletaDe("verde", useModoEscuro() ? "escuro" : "claro");
+  const [coisaId, setCoisaId] = useState<string>(modelo ? (modelo.filtro ?? modelo.tipo) : "livros");
+  const [meta, setMeta] = useState(String(modelo?.meta ?? 4));
+  const [dias, setDias] = useState(modelo?.dias ?? 30);
   const [inicio, setInicio] = useState(diaHoje());
-  const [fim, setFim] = useState(
-    somarDias(diaHoje(), (modelo?.dias ?? 30) - 1),
-  );
-  const [com, setCom] = useState<"sozinha" | "amigos" | "clube">(clubeInicial?"clube":"sozinha");
-  const [clubeId, setClubeId] = useState(clubeInicial);
+  const [fimEscolhido, setFimEscolhido] = useState<string | null>(null);
+  const clubePedido = params.get("clube") ?? "";
+  const [com, setCom] = useState(clubePedido ? `clube:${clubePedido}` : "so");
+  const [juntos, setJuntos] = useState(false);
+  const [nome, setNome] = useState(modelo?.titulo ?? "");
   const [enviando, setEnviando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
   const clubes = useConsulta(() => meusClubes(), []);
 
-  const metaN =
-    tipo === "bingo" ? 9 : Math.max(1, Math.round(Number(meta) || 0));
-  const valido =
-    titulo.trim() && metaN > 0 && fim >= inicio && (com !== "clube" || !!clubes.dados?.some(c=>c.id===clubeId));
+  const coisa = COISAS.find((c) => c.id === coisaId) ?? COISAS[0];
+  const bingo = coisa.tipo === "bingo";
+  const metaN = bingo ? 9 : Math.round(Number(meta) || 0);
+  const fim = fimEscolhido ?? somarDias(inicio, dias - 1);
+  const duracao = Math.round((Date.parse(fim) - Date.parse(inicio)) / 864e5) + 1;
+  const quando = fimEscolhido ? `até ${new Date(`${fim}T12:00`).toLocaleDateString("pt-BR", { day: "numeric", month: "long" })}` : `em ${dias} dias`;
+  const clube = com.startsWith("clube:") ? clubes.dados?.find((c) => c.id === com.slice(6)) : undefined;
+  const podeSomar = com !== "so" && !bingo && coisa.tipo !== "dias";
+  const titulo = nome.trim() || (bingo ? "bingo literário" : `${metaN.toLocaleString("pt-BR")} ${coisa.nome}`);
+  const diasDemais = coisa.tipo === "dias" && metaN > duracao;
+  const valido = metaN >= 1 && metaN <= 100000 && fim >= inicio && !diasDemais && (!com.startsWith("clube:") || !!clube);
 
   async function criar() {
-    if (!valido||enviando) return;
+    if (!valido || enviando) return;
     setEnviando(true);
     setErro(null);
     try {
       const id = await criarDesafio({
-        titulo: titulo.trim(),
-        tipo,
-        meta: metaN,
-        inicio,
-        fim,
-        modelo: modelo?.id,
-        comAmigos: com === "amigos",
-        clubeId: com === "clube" ? clubeId : null,
+        titulo: titulo.slice(0, 80), tipo: coisa.tipo, meta: metaN, inicio, fim,
+        // mudou o que conta: já não é mais aquele modelo
+        modelo: modelo && (modelo.filtro ?? modelo.tipo) === coisaId ? modelo.id : undefined,
+        comAmigos: com === "amigos", clubeId: clube?.id ?? null,
+        config: { ...(coisa.filtro ? { filtro: coisa.filtro } : {}), ...(podeSomar && juntos ? { juntos: true } : {}) },
       });
-      router.push(`/desafios/${id}`);
-    } catch (x) {
-      const e = x as { code?: string };
-      setErro(
-        e?.code === "42P01" || e?.code === "PGRST205"
-          ? "o banco ainda não tem os desafios: rode de novo o arquivo supabase/social.sql no SQL Editor do Supabase."
-          : "não deu para criar agora. tente de novo.",
-      );
+      router.replace(`/desafios/${id}`);
+    } catch {
+      setErro("não deu para criar agora. tente de novo.");
       setEnviando(false);
     }
   }
 
-  const rotulo =
-    "mb-1.5 block text-[11px] font-semibold tracking-[.12em] text-bordo uppercase";
-  const campo =
-    "h-12 w-full rounded-[12px] border border-bege bg-creme-quente px-4 text-[15px] outline-none focus:border-bordo lg:rounded-[4px]";
-  const pilula = (on: boolean) =>
-    `flex min-h-10 items-center rounded-pill border px-4 text-[13px] font-semibold ${
-      on
-        ? "border-bordo bg-bordo text-creme"
-        : "border-bege bg-creme-quente text-ameixa"
-    }`;
-
+  const campo = "mt-1 block h-11 w-full border-b border-current bg-transparent text-[16px] font-semibold outline-none";
   return (
-    <div className="space-y-6">{clubeInicial&&clubes.dados?.some(c=>c.id===clubeInicial)?<Link href={"/clubes/"+clubeInicial} className="inline-block text-sm font-semibold text-bordo">‹ Voltar ao clube</Link>:null}
-      {modelo ? (
-        <div
-          className="rounded-xl p-5 text-creme lg:rounded-[6px]"
-          style={{
-            background: `linear-gradient(150deg, ${modelo.cor}, ${modelo.cor}cc)`,
-          }}
-        >
-          <span className="text-3xl">{modelo.emoji}</span>
-          <p className="mt-2 text-[14px] opacity-90">{modelo.descricao}</p>
-        </div>
-      ) : null}
-
-      <label className="block">
-        <span className={rotulo}>nome do desafio</span>
-        <input
-          value={titulo}
-          onChange={(e) => setTitulo(e.target.value.slice(0, 80))}
-          className={campo}
-          placeholder="ex.: férias com livro"
-        />
-      </label>
-
-      {!modelo ? (
-        <fieldset>
-          <legend className={rotulo}>o que conta</legend>
-          <div className="mt-1 grid gap-2 sm:grid-cols-2">
-            {tipos.map((t) => (
-              <label
-                key={t.id}
-                className={`flex cursor-pointer gap-3 rounded-[12px] border p-3 lg:rounded-[4px] ${tipo === t.id ? "border-bordo bg-rosa-fundo/50" : "border-linha bg-creme-quente"}`}
-              >
-                <input
-                  type="radio"
-                  name="tipo"
-                  checked={tipo === t.id}
-                  onChange={() => setTipo(t.id)}
-                  className="mt-1 accent-bordo"
-                />
-                <span>
-                  <span className="block text-sm font-semibold">{t.nome}</span>
-                  <span className="block text-xs text-cinza">{t.ajuda}</span>
-                </span>
-              </label>
-            ))}
-          </div>
-        </fieldset>
-      ) : null}
-
-      <div className="grid gap-4 sm:grid-cols-3">
-        <label className="block">
-          <span className={rotulo}>meta ({unidade[tipo][1]})</span>
-          <input
-            type="number"
-            inputMode="numeric"
-            min={1}
-            value={tipo === "bingo" ? "9" : meta}
-            disabled={tipo === "bingo"}
-            onChange={(e) => setMeta(e.target.value)}
-            className={campo}
-          />
-        </label>
-        <label className="block">
-          <span className={rotulo}>começa</span>
-          <input
-            type="date"
-            value={inicio}
-            onChange={(e) => setInicio(e.target.value)}
-            className={campo}
-          />
-        </label>
-        <label className="block">
-          <span className={rotulo}>termina</span>
-          <input
-            type="date"
-            value={fim}
-            min={inicio}
-            onChange={(e) => setFim(e.target.value)}
-            className={campo}
-          />
-        </label>
+    <div className="flex flex-1 flex-col px-5 pb-28 lg:rounded-2xl lg:p-10" style={{ background: pal.fundo, color: pal.texto }}>
+      <header className="flex h-[60px] flex-none items-center justify-between">
+        <h1 className="text-[18px] font-semibold">novo desafio</h1>
+        <Link href={clubePedido ? `/clubes/${clubePedido}` : "/desafios"} aria-label="Fechar" className="-mr-2.5 grid size-11 place-items-center">
+          <svg aria-hidden width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg>
+        </Link>
+      </header>
+      <div className="pt-4 text-[40px] leading-[1.35] font-medium tracking-[-.04em] lg:text-[60px]">
+        quero ler{" "}
+        <span style={{ color: pal.acento }}>
+          {bingo ? null : <><input aria-label="Quantidade" type="number" inputMode="numeric" min={1} value={meta} onChange={(e) => setMeta(e.target.value.slice(0, 6))} className={`${palavra} rounded-none bg-transparent p-0 text-center leading-none tracking-[-.04em] outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none`} style={{ width: `${Math.max(1, meta.length) + 0.35}ch`, font: "inherit" }} />{" "}</>}
+          <Escolha rotulo="O que conta" texto={coisa.nome} valor={coisa.id} onMudar={(v) => { const c = COISAS.find((x) => x.id === v)!; setCoisaId(v); setMeta(String(c.padrao)); setNome(""); }}>{COISAS.map((c) => <option key={c.id} value={c.id}>{c.nome}</option>)}</Escolha>
+        </span>{" "}
+        <span style={{ color: pal.acento }}>
+          <Escolha rotulo="Prazo" texto={quando} valor={fimEscolhido ? "data" : String(dias)} onMudar={(v) => { if (v === "data") setFimEscolhido(fim); else { setFimEscolhido(null); setDias(Number(v)); } }}>{[...new Set([...PRAZOS, dias])].sort((a, b) => a - b).map((n) => <option key={n} value={n}>em {n} dias</option>)}<option value="data">até uma data</option></Escolha>
+        </span>,{" "}
+        <span style={{ color: pal.acento }}>
+          <Escolha rotulo="Com quem" texto={com === "so" ? "sozinho" : com === "amigos" ? "com amigos" : `com ${clube?.nome ?? "o clube"}`} valor={com} onMudar={setCom}>
+            <option value="so">sozinho</option><option value="amigos">com amigos</option>
+            {(clubes.dados ?? []).map((c) => <option key={c.id} value={`clube:${c.id}`}>com {c.nome}</option>)}
+          </Escolha>
+        </span>
       </div>
-
-      <fieldset>
-        <legend className={rotulo}>com quem</legend>
-        <div className="mt-1 flex flex-wrap gap-2">
-          <button
-            type="button"
-            onClick={() => setCom("sozinha")}
-            className={pilula(com === "sozinha")}
-          >
-            só eu
-          </button>
-          <button
-            type="button"
-            onClick={() => setCom("amigos")}
-            className={pilula(com === "amigos")}
-          >
-            com amigos (código de convite)
-          </button>
-          {clubes.dados?.length ? (
-            <button
-              type="button"
-              onClick={() => setCom("clube")}
-              className={pilula(com === "clube")}
-            >
-              com um clube
-            </button>
-          ) : null}
+      <p aria-live="polite" className="mt-6 max-w-[52ch] text-[16px] leading-relaxed">
+        {diasDemais ? `o prazo tem só ${duracao} dias.` : coisa.conta}{com === "amigos" ? " depois de criar, você recebe um código para convidar." : com.startsWith("clube:") ? " todo o clube vê e pode entrar." : ""}
+      </p>
+      {podeSomar ? <label className="mt-3 flex min-h-11 w-fit items-center gap-3 text-[16px] font-semibold"><input type="checkbox" checked={juntos} onChange={(e) => setJuntos(e.target.checked)} className="size-5 accent-bordo" />todos somam numa meta só</label> : null}
+      <details className="mt-3 max-w-[460px]">
+        <summary className="flex min-h-11 w-fit cursor-pointer items-center text-[15px] font-semibold" style={{ color: pal.acento }}>nome e datas</summary>
+        <div className="grid grid-cols-2 gap-4 pb-4 text-[13px]">
+          <label className="col-span-2">nome<input value={nome} maxLength={80} placeholder={titulo} onChange={(e) => setNome(e.target.value)} className={campo} /></label>
+          <label>começa<input type="date" value={inicio} onChange={(e) => e.target.value && setInicio(e.target.value)} className={campo} /></label>
+          <label>termina<input type="date" value={fim} min={inicio} onChange={(e) => e.target.value && setFimEscolhido(e.target.value)} className={campo} /></label>
         </div>
-        {com === "clube" ? (
-          <select
-            value={clubeId}
-            onChange={(e) => setClubeId(e.target.value)}
-            className={`${campo} mt-3 max-w-[420px]`}
-          >
-            <option value="">escolha o clube</option>
-            {(clubes.dados ?? []).map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.nome}
-              </option>
-            ))}
-          </select>
-        ) : null}
-        <p className="mt-2 text-xs text-cinza">
-          {com === "amigos"
-            ? "depois de criar, você recebe um código e um link para mandar."
-            : com === "clube"
-              ? "todo mundo do clube vê o desafio e pode entrar."
-              : "você pode chamar alguém depois, se quiser."}
-        </p>
-      </fieldset>
-
-      {erro ? (
-        <p role="alert" className="text-[13px] text-bordo">
-          {erro}
-        </p>
-      ) : null}
-      <button
-        type="button"
-        onClick={criar}
-        disabled={!valido || enviando}
-        className="h-12 w-full rounded-pill bg-bordo px-10 text-sm font-semibold text-creme hover:bg-bordo-suave disabled:opacity-45 sm:w-auto"
-      >
-        {enviando ? "criando…" : "começar o desafio ✦"}
-      </button>
+      </details>
+      <div className="mt-auto pt-6 lg:mt-6">
+        {erro ? <p role="alert" className="mb-3 text-[14px] font-semibold">{erro}</p> : null}
+        <button type="button" onClick={criar} disabled={!valido || enviando} className="h-14 w-full rounded-full text-[17px] font-semibold disabled:opacity-45 lg:w-auto lg:px-14" style={{ background: pal.acento, color: pal.fundo }}>{enviando ? "criando" : "começar"}</button>
+      </div>
     </div>
   );
 }
 
 export default function NovoDesafioPage() {
   return (
-    <AppShell aba="jornada">
-      <div className="flex flex-1 flex-col px-6 pt-2 pb-10 lg:bg-jornal lg:px-12 lg:pt-8">
-        <div className="w-full max-w-[720px]">
-          <Voltar
-            padrao="/desafios"
-            rotulo="desafios"
-            className="-ml-2 flex min-h-11 w-fit items-center px-2 text-[13px] font-semibold text-bordo"
-          />
-          <h1 className="mt-1 mb-6 font-display text-[30px] leading-[1.1] font-semibold italic text-bordo lg:font-revista lg:text-[40px] lg:font-normal lg:text-tinta">
-            novo desafio
-          </h1>
-          <ComConta>
-            <Suspense fallback={null}>
-              <Formulario />
-            </Suspense>
-          </ComConta>
-        </div>
+    <AppShell aba="jornada" menuCelular={false}>
+      <div className="flex flex-1 flex-col font-sans lg:bg-jornal lg:px-12 lg:py-8">
+        <div className="mx-auto flex w-full max-w-[1080px] flex-1 flex-col lg:flex-none"><ComConta><Suspense fallback={null}><Formulario /></Suspense></ComConta></div>
       </div>
     </AppShell>
   );

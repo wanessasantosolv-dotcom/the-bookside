@@ -1,15 +1,18 @@
 "use client";
 
+import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { AppShell } from "@/components/AppShell";
-import Link from "next/link";
-import { Selo } from "@/components/desafios/Selo";
-import { CapaDoLivro, PrateleiraMadeira } from "@/components/estantes/Biblioteca";
+import { useModoEscuro } from "@/components/Aparencia";
+import { CapaLivro } from "@/components/CapaLivro";
+import { paletaDe } from "@/components/compartilhar/paletas";
+import { COR_DO_DESAFIO } from "@/components/desafios/Desenho";
+import { Capas, tituloLimpo } from "@/components/numeros/jornada/Pecas";
 import { ComConta, ErroOuFalta } from "@/components/social/Estados";
 import { Avatar } from "@/components/social/Pessoas";
-import { Voltar } from "@/components/Voltar";
 import { celebrar } from "@/lib/celebrar";
+import { corDoLivro } from "@/lib/cores";
 import {
   apagarDesafio,
   calcularProgresso,
@@ -19,34 +22,44 @@ import {
   entrarNoDesafio,
   marcarConcluidos,
   meusDesafios,
-  modelos,
+  progressoTotal,
+  ritmoPara,
   sairDoDesafio,
   sincronizarMeuProgresso,
+  sugestoesPara,
   unidade,
+  type Desafio,
 } from "@/lib/desafios";
 import { usePerfil } from "@/lib/perfil-store";
 import { nomeDe, useConsulta, useMeuId } from "@/lib/social";
 
-const dataCurta = (d: string) =>
-  new Date(`${d}T12:00`).toLocaleDateString("pt-BR", {
-    day: "numeric",
-    month: "short",
-  });
+const dia = (d: string) => new Date(`${d}T12:00`).toLocaleDateString("pt-BR", { day: "numeric", month: "long" });
+const num = (n: number) => n.toLocaleString("pt-BR");
+
+/** a regra de verdade do cálculo, em uma frase */
+const regra = (d: Desafio) =>
+  d.config?.filtro === "autor-novo" ? "conta cada autor que você ainda não tinha lido."
+  : d.config?.filtro === "classico" ? "conta cada livro terminado que esteja classificado como clássico."
+  : {
+      livros: "conta cada livro terminado no período.",
+      paginas: "conta os livros terminados no período, o que você já leu dos que começou nele e as páginas lidas no foco.",
+      pilha: "conta cada livro terminado que já estava na sua estante antes do começo.",
+      minutos: "conta o tempo lido no foco.",
+      dias: "conta cada dia com leitura registrada, com ou sem o foco.",
+      bingo: "cada casa se marca sozinha quando um livro terminado no período serve para ela.",
+    }[d.tipo];
 
 function Detalhe() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
   const eu = useMeuId();
   const livros = usePerfil((s) => s.livros);
-  const [copiado, setCopiado] = useState(false);
+  const escuro = useModoEscuro();
+  const [copiado, setCopiado] = useState("");
+  const [casa, setCasa] = useState<string | null>(null);
   const consulta = useConsulta(async () => {
     const r = await meusDesafios();
-    const novos = await sincronizarMeuProgresso(
-      r.desafios.filter((d) => d.id === id),
-      r.participo,
-      usePerfil.getState().livros,
-      concluidosVistos(),
-    ).catch(() => []);
+    const novos = await sincronizarMeuProgresso(r.desafios.filter((d) => d.id === id), r.participo, usePerfil.getState().livros, concluidosVistos()).catch(() => []);
     return { ...(await meusDesafios()), novos };
   }, [id, livros.length]);
 
@@ -54,289 +67,151 @@ function Detalhe() {
     const d = consulta.dados?.novos?.[0];
     if (!d) return;
     marcarConcluidos([d.id]);
-    celebrar({
-      tipo: "desafio",
-      titulo: d.titulo,
-      texto: "você completou o desafio ✦",
-    });
+    celebrar({ tipo: "desafio", titulo: d.titulo, texto: "você completou o desafio ✦" });
   }, [consulta.dados]);
 
-  if (consulta.erro)
-    return <ErroOuFalta erro={consulta.erro} onTentar={consulta.recarregar} />;
-  if (!consulta.dados)
-    return <p className="font-accent text-sm italic text-cinza">abrindo…</p>;
+  if (consulta.erro) return <div className="p-5"><ErroOuFalta erro={consulta.erro} onTentar={consulta.recarregar} /></div>;
+  if (!consulta.dados) return <div aria-busy className="h-[320px] animate-pulse bg-linha/40" />;
   const d = consulta.dados.desafios.find((x) => x.id === id);
-  if (!d)
-    return (
-      <p className="font-accent text-[15px] italic text-cinza">
-        esse desafio não existe mais ou você não tem acesso a ele.
-      </p>
-    );
-  const modelo = modelos.find((m) => m.id === d.modelo);
-  const ps = consulta.dados.participantes
-    .filter((p) => p.desafio_id === d.id)
-    .sort((a, b) => (b.progresso ?? 0) - (a.progresso ?? 0));
+  if (!d) return <p className="p-5 text-[16px] text-ameixa">esse desafio não existe mais ou você não tem acesso a ele. <Link href="/desafios" className="font-semibold text-bordo">ver desafios</Link></p>;
+
   const participo = consulta.dados.participo.has(d.id);
   const meu = calcularProgresso(d, livros);
-  const pct = Math.min(1, meu.progresso / d.meta);
+  const total = progressoTotal(d, meu.progresso);
+  const ps = consulta.dados.participantes
+    .filter((p) => p.desafio_id === d.id)
+    .map((p) => (p.usuario_id === eu ? { ...p, progresso: meu.progresso } : p))
+    .sort((a, b) => b.progresso - a.progresso);
   const resta = diasRestantes(d.fim);
-  const link =
-    typeof window !== "undefined" && d.codigo
-      ? `${window.location.origin}/desafios?codigo=${d.codigo}`
-      : "";
+  const completo = total >= d.meta;
+  const ritmo = participo && !completo ? ritmoPara(d, total, livros) : null;
+  const pal = paletaDe(COR_DO_DESAFIO[d.tipo], escuro ? "escuro" : "claro");
+  const casaAberta = casa && !meu.casas?.[casa] ? casasDoBingo.find((c) => c.id === casa) : null;
+  const sugestoes = casaAberta ? sugestoesPara(casaAberta.id, livros).slice(0, 4) : [];
+  const botaoTexto = "min-h-11 text-[15px] font-semibold";
 
-  async function convidar() {
-    const texto = `bora fazer o desafio "${d!.titulo}" comigo no the bookside? o código é ${d!.codigo}`;
+  async function mandar(chave: string, texto: string, link: string) {
     try {
-      if (navigator.share)
-        await navigator.share({ title: d!.titulo, text: texto, url: link });
+      if (navigator.share) await navigator.share({ text: texto, url: link });
       else {
         await navigator.clipboard.writeText(`${texto}\n${link}`);
-        setCopiado(true);
-        setTimeout(() => setCopiado(false), 2000);
+        setCopiado(chave);
+        setTimeout(() => setCopiado(""), 2000);
       }
     } catch {
       /* cancelou */
     }
   }
-
+  const convidar = () => mandar("convite", `bora fazer o desafio "${d.titulo}" comigo no bookside? o código é ${d.codigo}`, `${location.origin}/desafios?codigo=${d.codigo}`);
+  // quem ficou mais para trás, sem contar quem já terminou
+  const atras = !completo && resta >= 0 ? [...ps].reverse().find((p) => p.usuario_id !== eu && !p.concluido_em) : undefined;
 
   return (
-    <div>
-      {/* topo: o selo, o nome e o meu progresso, no papel */}
-      <div className="grid gap-6 rounded-[10px] bg-creme-quente px-5 py-6 sm:grid-cols-[auto_minmax(0,1fr)] sm:gap-8 lg:px-8 lg:py-8">
-        <span className="flex justify-center sm:justify-start">
-          <Selo
-            tipo={d.tipo}
-            numero={d.meta}
-            rotulo={modelo?.titulo ?? (d.clube_id ? "clube" : "desafio")}
-            cor={modelo?.cor}
-            tamanho={120}
-            girar={-2}
-            estado={pct >= 1 ? "concluido" : resta < 0 ? "encerrado" : "andamento"}
-            data={pct >= 1 ? String(new Date().getFullYear()) : undefined}
-          />
-        </span>
-        <div className="min-w-0">
-          <p className="flex flex-wrap gap-1.5 text-[11px] text-tinta-suave">
-            <span className="rounded-full border border-linha px-2.5 py-0.5">{d.clube_id ? "do clube" : ps.length > 1 ? "com amigos" : "pessoal"}</span>
-            <span className="rounded-full border border-linha px-2.5 py-0.5">
-              {dataCurta(d.inicio)} a {dataCurta(d.fim)}
-            </span>
-            <span className="rounded-full border border-linha px-2.5 py-0.5">
-              {pct >= 1 ? "concluído" : resta < 0 ? "encerrado" : resta === 0 ? "último dia" : `${resta} ${resta === 1 ? "dia" : "dias"} pela frente`}
-            </span>
-          </p>
-          <h1 className="mt-2 font-revista text-[30px] leading-[1.05] text-ameixa lg:text-[40px]">{d.titulo}</h1>
-          {modelo?.descricao ? <p className="mt-1.5 text-[14px] text-tinta-suave">{modelo.descricao}</p> : null}
-          <div className="mt-5">
-            <p className="flex flex-wrap items-baseline gap-x-3">
-              <span className="font-revista text-[34px] leading-none text-bordo tabular-nums">{meu.progresso.toLocaleString("pt-BR")}</span>
-              <span className="text-[14px] text-tinta-suave">
-                de {d.meta.toLocaleString("pt-BR")} {unidade[d.tipo][1]} · {Math.round(pct * 100)}%
-              </span>
-            </p>
-            <span className="mt-2 block h-[6px] max-w-[560px] rounded-full bg-meta-suave" aria-hidden>
-              <span className="block h-full rounded-full bg-meta-tinta transition-[width] duration-700" style={{ width: `${Math.max(2, pct * 100)}%` }} />
-            </span>
-            <p className="mt-2 text-[13px] text-cinza">
-              {pct >= 1
-                ? "meta alcançada ✦"
-                : `faltam ${(d.meta - meu.progresso).toLocaleString("pt-BR")} ${unidade[d.tipo][d.meta - meu.progresso === 1 ? 0 : 1]}`}
-            </p>
-          </div>
-          {!participo ? (
-            <button
-              type="button"
-              onClick={async () => {
-                await entrarNoDesafio(d.id);
-                consulta.recarregar();
-              }}
-              className="mt-4 inline-flex min-h-11 items-center rounded-full bg-bordo px-6 text-sm font-semibold text-creme"
-            >
-              entrar no desafio
-            </button>
-          ) : null}
-        </div>
-      </div>
+    <div className="flex flex-1 flex-col lg:grid lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:overflow-hidden lg:rounded-2xl" style={{ background: pal.fundo, color: pal.texto }}>
+      <div className="px-5 pb-6 lg:p-8">
+        <header className="flex min-h-[60px] items-center justify-between gap-3">
+          <h1 className="text-[18px] leading-tight font-semibold">{d.titulo}</h1>
+          <Link href="/desafios" aria-label="Voltar para desafios" className="-mr-2.5 grid size-11 flex-none place-items-center">
+            <svg aria-hidden width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg>
+          </Link>
+        </header>
+        <p className="text-[52px] leading-none font-medium tracking-[-.045em]" style={{ color: pal.acento }}>{num(total)} de {num(d.meta)}</p>
+        <p className="mt-2 text-[15px]">
+          {d.tipo === "bingo" ? "casas" : d.config?.filtro === "autor-novo" ? "autores novos" : unidade[d.tipo][d.meta === 1 ? 0 : 1]}, {completo ? "desafio completo" : resta < 0 ? `terminou em ${dia(d.fim)}` : resta === 0 ? "último dia" : `até ${dia(d.fim)}`}
+        </p>
 
-      {/* como conta: as regras de verdade do cálculo, por tipo */}
-      <section className="mt-8" aria-labelledby="t-regras">
-        <h2 id="t-regras" className="border-b border-linha pb-2 font-revista text-[22px] text-bordo italic">
-          como conta
-        </h2>
-        <ul className="mt-3 space-y-1.5 text-[14px] text-tinta-suave">
-          <li>período: de {dataCurta(d.inicio)} a {dataCurta(d.fim)}, pela data em que você marcou cada leitura.</li>
-          {d.tipo === "livros" ? <li>vale cada livro marcado como lido dentro do período.</li> : null}
-          {d.tipo === "paginas" ? (
-            <li>vale o total de páginas dos livros terminados no período, mais as páginas lidas no modo foco em livros ainda não terminados.</li>
-          ) : null}
-          {d.tipo === "pilha" ? <li>vale cada livro terminado no período que já estava na sua estante antes do início do desafio.</li> : null}
-          {d.tipo === "minutos" ? <li>vale o tempo das sessões no modo foco dentro do período.</li> : null}
-          {d.tipo === "dias" ? <li>vale cada dia diferente em que você leu no modo foco dentro do período.</li> : null}
-          {d.tipo === "bingo" ? <li>cada casa se marca sozinha quando um livro terminado no período atende a ela.</li> : null}
-          {ps.length > 1 ? <li>cada pessoa tem a sua própria meta; o progresso de uma não soma no da outra.</li> : null}
-        </ul>
-      </section>
-
-      {/* os livros que contaram (só nos tipos que contam livros) */}
-      {["livros", "paginas", "pilha", "bingo"].includes(d.tipo)
-        ? (() => {
-            const contaram = livros.filter(
-              (l) =>
-                l.status === "lido" &&
-                l.lidoEm &&
-                l.lidoEm.slice(0, 10) >= d.inicio &&
-                l.lidoEm.slice(0, 10) <= d.fim &&
-                (d.tipo !== "pilha" || (l.adicionadoEm && l.adicionadoEm.slice(0, 10) < d.inicio)),
-            );
-            if (!contaram.length) return null;
-            return (
-              <section className="mt-8" aria-labelledby="t-contaram">
-                <h2 id="t-contaram" className="border-b border-linha pb-2 font-revista text-[22px] text-bordo italic">
-                  livros que contaram
-                </h2>
-                <div className="mt-3">
-                  <div className="flex items-end gap-3 overflow-x-auto px-3 pt-2 [scrollbar-width:none]">
-                    {contaram.map((l) => (
-                      <Link key={l.id} href={`/livro/${l.id}`} title={`${l.titulo}${d.tipo === "paginas" && l.paginas ? ` · ${l.paginas} págs.` : ""}`} className="flex-none transition-transform hover:-translate-y-1">
-                        <CapaDoLivro livro={l} altura={110} />
-                      </Link>
-                    ))}
-                  </div>
-                  <PrateleiraMadeira className="-mt-[5px]" />
-                </div>
-              </section>
-            );
-          })()
-        : null}
-
-      {/* o bingo */}
-      {d.tipo === "bingo" ? (
-        <section className="mt-8">
-          <h2 className="font-display text-[22px] font-semibold italic text-bordo lg:font-revista lg:font-normal lg:text-tinta">
-            sua cartela
-          </h2>
-          <ul className="mt-3 grid max-w-[520px] grid-cols-3 gap-2">
+        {d.tipo === "bingo" ? (
+          <ul className="mt-5 grid max-w-[460px] grid-cols-3 gap-1.5">
             {casasDoBingo.map((c) => {
-              const ok = meu.bingo?.includes(c.id);
+              const l = meu.casas?.[c.id];
               return (
-                <li
-                  key={c.id}
-                  className={`flex aspect-square flex-col items-center justify-center rounded-[12px] border p-2 text-center text-[12px] leading-tight font-semibold transition-colors ${
-                    ok
-                      ? "border-bordo bg-bordo text-creme"
-                      : "border-linha bg-creme-quente text-ameixa"
-                  }`}
-                >
-                  <span className="text-lg">{ok ? "✓" : "○"}</span>
-                  <span className="mt-1">{c.texto}</span>
+                <li key={c.id}>
+                  {l ? (
+                    <Link href={`/livro/${l.id}`} aria-label={`${c.texto}: ${l.titulo}`} className="relative block h-[116px] overflow-hidden rounded-[4px]">
+                      <CapaLivro titulo="" capa={l.capa} cor={corDoLivro(l.id)} className="!aspect-auto size-full !rounded-none !shadow-none" />
+                      <span className="absolute inset-x-0 bottom-0 bg-[#272725]/85 px-2 py-1.5 text-[11px] leading-tight text-[#f6f0e5]">{l.capa ? c.texto : `${tituloLimpo(l.titulo)}, ${c.texto}`}</span>
+                    </Link>
+                  ) : (
+                    <button type="button" aria-pressed={casa === c.id} disabled={!participo || resta < 0} onClick={() => setCasa(casa === c.id ? null : c.id)} className={`flex h-[116px] w-full items-end rounded-[4px] p-2 text-left text-[13px] leading-tight font-semibold ${casa === c.id ? "border-[3px]" : "border-[1.5px]"}`} style={{ borderColor: pal.acento }}>{c.texto}</button>
+                  )}
                 </li>
               );
             })}
           </ul>
-          <p className="mt-2 text-xs text-cinza">
-            vale qualquer livro terminado entre {dataCurta(d.inicio)} e{" "}
-            {dataCurta(d.fim)}.
-          </p>
-        </section>
-      ) : null}
-
-      {/* quem está no desafio */}
-      <section className="mt-8">
-        <div className="flex items-baseline justify-between border-b border-linha pb-2">
-          <h2 className="font-display text-[22px] font-semibold italic text-bordo lg:font-revista lg:font-normal lg:text-tinta">
-            {ps.length > 1 ? "o ranking" : "quem está no desafio"}
-          </h2>
-          {d.codigo && participo ? (
-            <button
-              type="button"
-              onClick={convidar}
-              className="text-[11px] font-bold tracking-[.1em] text-bordo uppercase"
-            >
-              {copiado ? "convite copiado ✓" : "convidar →"}
-            </button>
-          ) : null}
-        </div>
-        <ol className="mt-3 space-y-3">
-          {ps.map((p, i) => {
-            const pp = Math.min(100, Math.round(((p.progresso ?? 0) / d.meta) * 100));
-            return (
-              <li key={p.usuario_id} className="flex items-center gap-3">
-                <span className="w-5 text-center font-revista text-lg text-bordo italic">
-                  {i + 1}
-                </span>
-                <Avatar
-                  pessoa={
-                    p.pessoa ?? {
-                      id: p.usuario_id,
-                      usuario: null,
-                      nome: "?",
-                      foto: null,
-                    }
-                  }
-                  tamanho={36}
-                />
-                <span className="min-w-0 flex-1">
-                  <span className="flex items-baseline justify-between gap-2 text-sm">
-                    <b className="truncate font-semibold">
-                      {p.usuario_id === eu ? "você" : nomeDe(p.pessoa)}
-                      {p.concluido_em ? " · concluiu ✦" : ""}
-                    </b>
-                    <span className="flex-none text-xs text-cinza">
-                      {(p.progresso ?? 0).toLocaleString("pt-BR")}/
-                      {d.meta.toLocaleString("pt-BR")}
-                    </span>
-                  </span>
-                  <span className="mt-1 block h-1.5 overflow-hidden rounded-full bg-meta-suave">
-                    <span
-                      className="block h-full rounded-full bg-meta-tinta"
-                      style={{ width: `${pp}%` }}
-                    />
-                  </span>
-                </span>
-              </li>
-            );
-          })}
-        </ol>
-        {d.codigo && participo ? (
-          <p className="mt-4 text-xs text-cinza">
-            código de convite:{" "}
-            <b className="font-mono text-sm tracking-[.2em] text-ameixa">
-              {d.codigo}
-            </b>
-          </p>
         ) : null}
-      </section>
 
-      {participo ? (
-        <div className="mt-10 flex flex-wrap gap-4 text-xs">
-          <button
-            type="button"
-            onClick={async () => {
-              if (!confirm("sair deste desafio?")) return;
-              await sairDoDesafio(d.id);
-              router.push("/desafios");
-            }}
-            className="min-h-9 font-semibold text-cinza underline underline-offset-4"
-          >
-            sair do desafio
-          </button>
-          {d.criado_por === eu ? (
-            <button
-              type="button"
-              onClick={async () => {
-                if (!confirm("apagar o desafio para todo mundo?")) return;
-                await apagarDesafio(d.id);
-                router.push("/desafios");
-              }}
-              className="min-h-9 font-semibold text-bordo underline underline-offset-4"
-            >
-              apagar o desafio
-            </button>
+        {ps.length > 1 ? (
+          <ol className="mt-4">
+            {ps.map((p) => {
+              const valor = p.progresso;
+              return (
+                <li key={p.usuario_id} className="border-b py-3.5" style={{ borderColor: `color-mix(in srgb, ${pal.texto} 18%, transparent)` }}>
+                  <span className="mb-2.5 flex items-center gap-2.5">
+                    <Avatar pessoa={p.pessoa ?? { id: p.usuario_id, usuario: null, nome: "?", foto: null }} tamanho={34} />
+                    <b className="min-w-0 flex-1 truncate text-[16px] font-semibold">{p.usuario_id === eu ? "você" : nomeDe(p.pessoa)}</b>
+                    <span className="flex-none text-[14px]">{num(valor)} {d.tipo === "bingo" ? "casas" : unidade[d.tipo][valor === 1 ? 0 : 1]}</span>
+                  </span>
+                  <span aria-hidden className="block h-3.5 overflow-hidden rounded-[2px]" style={{ background: `color-mix(in srgb, ${pal.acento} 18%, transparent)` }}>
+                    <span className="block h-full" style={{ width: `${Math.min(100, (valor / d.meta) * 100)}%`, background: pal.acento }} />
+                  </span>
+                </li>
+              );
+            })}
+          </ol>
+        ) : null}
+
+        <div className="mt-3 flex flex-wrap gap-x-5" style={{ color: pal.acento }}>
+          {participo && atras ? <button type="button" className={botaoTexto} onClick={() => mandar("toque", `como vai o desafio "${d.titulo}"? ${d.config?.juntos ? `faltam ${num(Math.max(0, d.meta - total))} para o grupo` : `${resta <= 0 ? "é o último dia" : resta === 1 ? "falta 1 dia" : `faltam ${resta} dias`}`}. bora ler um pouco hoje?`, `${location.origin}/desafios/${d.id}`)}>{copiado === "toque" ? "mensagem copiada" : `dar um toque em ${nomeDe(atras.pessoa).split(" ")[0]}`}</button> : null}
+          {participo && d.codigo && resta >= 0 ? <button type="button" className={botaoTexto} onClick={convidar}>{copiado === "convite" ? "convite copiado" : `convidar, código ${d.codigo}`}</button> : null}
+        </div>
+        {!participo && resta >= 0 ? <button type="button" onClick={async () => { await entrarNoDesafio(d.id); consulta.recarregar(); }} className="mt-3 h-12 rounded-full px-6 text-[15px] font-semibold" style={{ background: pal.acento, color: pal.fundo }}>entrar no desafio</button> : null}
+      </div>
+
+      <div className="flex-1 space-y-7 rounded-t-3xl bg-creme px-5 pt-6 pb-28 text-ameixa lg:rounded-none lg:p-8">
+        {casaAberta ? (
+          <section aria-live="polite">
+            <h2 className="mb-3 text-[17px] font-semibold">{sugestoes.length ? `da sua estante, para "${casaAberta.texto}"` : `nenhum livro da sua estante serve para "${casaAberta.texto}"`}</h2>
+            {sugestoes.length ? (
+              <ul className="space-y-3">
+                {sugestoes.map((l) => (
+                  <li key={l.id}>
+                    <Link href={`/livro/${l.id}`} className="flex items-center gap-3">
+                      <CapaLivro titulo="" capa={l.capa} cor={corDoLivro(l.id)} className="w-10" />
+                      <span className="min-w-0 flex-1"><span className="line-clamp-2 font-revista text-[17px] leading-tight">{tituloLimpo(l.titulo)}</span><span className="block truncate text-[13px] text-cinza">{l.autor}{l.paginas ? `, ${l.paginas} páginas` : ""}</span></span>
+                      <span className="flex-none text-[14px] font-semibold text-bordo">{l.status === "lendo" ? "lendo" : "abrir"}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            ) : <Link href="/buscar" className="flex min-h-11 w-fit items-center text-[15px] font-semibold text-bordo">procurar um livro</Link>}
+          </section>
+        ) : d.tipo === "bingo" && participo && !completo && resta >= 0 ? <p className="text-[15px]">toque numa casa vazia para ver o que da sua estante serve.</p> : null}
+
+        {ritmo ? (
+          <section>
+            <h2 className="text-[17px] font-semibold">para terminar a tempo</h2>
+            <p className="mt-1.5 text-[26px] leading-tight font-medium tracking-[-.02em] text-bordo">{ritmo.ritmo}</p>
+            <p className="mt-1.5 text-[14px] leading-relaxed text-cinza">{ritmo.como}</p>
+          </section>
+        ) : null}
+
+        {meu.contaram.length && d.tipo !== "bingo" ? (
+          <section>
+            <h2 className="mb-2 text-[17px] font-semibold">{ps.length > 1 ? "seus livros que contaram" : "livros que contaram"}</h2>
+            <Capas livros={meu.contaram} largura="w-16" />
+          </section>
+        ) : null}
+
+        <div>
+          <p className="text-[14px] leading-relaxed text-cinza">{regra(d)}{d.config?.juntos ? " o que cada pessoa lê soma numa meta só." : ps.length > 1 ? " cada pessoa tem a própria meta." : ""} de {dia(d.inicio)} a {dia(d.fim)}.</p>
+          {participo ? (
+            <p className="mt-2 flex gap-5 text-[13px] font-semibold text-bordo">
+              <button type="button" className="min-h-11" onClick={async () => { if (!confirm("sair deste desafio?")) return; await sairDoDesafio(d.id); router.push("/desafios"); }}>sair</button>
+              {d.criado_por === eu ? <button type="button" className="min-h-11" onClick={async () => { if (!confirm("apagar o desafio para todo mundo?")) return; await apagarDesafio(d.id); router.push("/desafios"); }}>apagar desafio</button> : null}
+            </p>
           ) : null}
         </div>
-      ) : null}
+      </div>
     </div>
   );
 }
@@ -344,17 +219,8 @@ function Detalhe() {
 export default function DesafioPage() {
   return (
     <AppShell aba="jornada">
-      <div className="flex flex-1 flex-col px-6 pt-2 pb-10 lg:bg-jornal lg:px-12 lg:pt-8">
-        <div className="w-full max-w-[760px]">
-          <Voltar
-            padrao="/desafios"
-            rotulo="desafios"
-            className="-ml-2 mb-3 flex min-h-11 w-fit items-center px-2 text-[13px] font-semibold text-bordo"
-          />
-          <ComConta>
-            <Detalhe />
-          </ComConta>
-        </div>
+      <div className="flex flex-1 flex-col font-sans lg:bg-jornal lg:px-12 lg:py-8">
+        <div className="mx-auto flex w-full max-w-[1080px] flex-1 flex-col lg:flex-none"><ComConta><Detalhe /></ComConta></div>
       </div>
     </AppShell>
   );

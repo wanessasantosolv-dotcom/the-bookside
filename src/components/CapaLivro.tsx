@@ -22,8 +22,9 @@ export function CapaLivro({
   onFalha?: (capa: string) => void;
   carregarLogo?: boolean;
 }) {
-  const [falhou, setFalhou] = useState(false);
-  const comImagem = !!capa && !falhou;
+  // guarda qual endereço falhou: quando a capa muda, tenta de novo
+  const [falhou, setFalhou] = useState<string>();
+  const comImagem = !!capa && falhou !== capa;
   return (
     <div
       aria-hidden
@@ -37,7 +38,7 @@ export function CapaLivro({
           alt=""
           loading={carregarLogo ? "eager" : "lazy"}
           onError={() => {
-            setFalhou(true);
+            setFalhou(capa);
             if (capa) onFalha?.(capa);
           }}
           className="absolute inset-0 size-full object-cover"
