@@ -51,6 +51,13 @@ const VAGAS = {
   desktop: [33.7, 50.3, 66.7].flatMap((y) => [40.1, 47.5, 55, 62.4, 69.9, 77.4].map((x) => [x, y])),
   celular: [34.2, 47.9].flatMap((y) => [44.3, 55.5, 66.7].map((x) => [x, y])),
 };
+/** lombadas entre as capas: [largura, altura, cor], em % do nicho */
+const CORES_LOMBADA = ["#8e4f78", "#7d7a35", "#c9793f", "#f0d9b0", "#a3324a", "#5b5a2c", "#d9a253", "#6b3a5c"];
+const LOMBADAS = [
+  [[17, 92], [13, 80], [20, 98], [15, 86], [18, 74]],
+  [[14, 84], [20, 96], [16, 78], [13, 90], [20, 88]],
+  [[19, 76], [15, 94], [14, 86], [20, 100], [15, 82]],
+];
 const REACOES_GATO = ["Pois não.", "Isso foi um carinho ou um acidente?", "Atrás da orelha. Isso.", "Prrr. Não conte a ninguém.", "Chega. Eu tenho uma reputação."];
 const REACOES_XICARA = ["Está quente. Eu derrubaria, mas hoje estou de bom humor.", "Não empurre da mesa. Esse é o meu trabalho.", "É leite com uma gota de café. Não espalhe."];
 const REACOES_ESTATUA = ["Minha avó. Também era livreira.", "Ela só se mexe quando você não está olhando."];
@@ -79,6 +86,7 @@ export function BibliotecaDoGato() {
   const [chegando, setChegando] = useState(false);
   const [entrada, setEntrada] = useState("");
   const [escuro, setEscuro] = useState(false);
+  const [fechada, setFechada] = useState(false);
   const [chuva, setChuva] = useState(false);
   const relogio = useRef<ReturnType<typeof setTimeout> | null>(null);
   const busca = useRef<AbortController | null>(null);
@@ -86,6 +94,14 @@ export function BibliotecaDoGato() {
   const naTela = useRef(false);
   const respostas = useRef<string[]>([]);
   const toques = useRef<Record<string, number>>({});
+
+  /** os livros aparecem na hora; o gato só volta para a poltrona depois de mexer um pouco na estante */
+  const foiBuscar = useRef(0);
+  const volta = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const voltar = useCallback(() => {
+    if (volta.current) clearTimeout(volta.current);
+    volta.current = setTimeout(() => setPose("ouvindo"), Math.max(0, 1700 - (Date.now() - foiBuscar.current)));
+  }, []);
 
   const pergunta = useMemo(() => (roteiro[passo] ? semContradicao(roteiro[passo], somar(escolhas)) : undefined), [roteiro, passo, escolhas]);
   /** a luz apagada e a chuva também contam na escolha */
@@ -121,6 +137,7 @@ export function BibliotecaDoGato() {
     return () => {
       media.removeEventListener("change", mudar);
       if (relogio.current) clearTimeout(relogio.current);
+      if (volta.current) clearTimeout(volta.current);
       busca.current?.abort();
     };
   }, []);
@@ -135,11 +152,11 @@ export function BibliotecaDoGato() {
   const naEstante = useMemo(() => new Set(meus.map((l) => chaveTitulo(l.titulo))), [meus]);
   const tenho = (l: { titulo: string }) => naEstante.has(chaveTitulo(l.titulo));
 
-  // a estante do fundo se rearruma a cada resposta
-  const estante = useMemo(
-    () => (hidratado && roteiro.length ? ordenar(somar([...escolhas, ...clima]), naEstante).slice(0, 18).map(livroDaObra) : []),
-    [hidratado, roteiro, escolhas, clima, naEstante],
-  );
+  // a estante do fundo é arrumada uma vez por visita e fica quieta
+  const [estante, setEstante] = useState<LivroCatalogo[]>([]);
+  useEffect(() => {
+    if (hidratado) setEstante((atual) => (atual.length ? atual : ordenar({}, naEstante).map(livroDaObra).filter((l) => l.capa).slice(0, 9)));
+  }, [hidratado, naEstante]);
 
   const preparar = (obras: Obra[]): Achado[] => obras.map((o) => ({ ...livroDaObra(o), pista: o.pista }));
 
@@ -187,7 +204,7 @@ export function BibliotecaDoGato() {
       }
       if (d.livro) {
         entraram += acrescentar([{ ...d.livro, cor: corDoLivro(d.livro.id), pista: d.livro.pista ?? "" }]);
-        if (entraram) setPose("ouvindo");
+        if (entraram) voltar();
       }
     };
     try {
@@ -234,7 +251,7 @@ export function BibliotecaDoGato() {
       }
     }
     setChegando(false);
-    setPose("ouvindo");
+    voltar();
   }
 
   /** atende um pedido do começo: o acervo responde na hora e a busca completa a fileira */
@@ -249,11 +266,14 @@ export function BibliotecaDoGato() {
     setAtual(null);
     setFala(texto);
     setFase("achados");
+    if (volta.current) clearTimeout(volta.current);
+    foiBuscar.current = Date.now();
     setPose("buscando");
     setChegando(true);
+    setFechada(false);
     naTela.current = false;
     // pedido escrito pode ser qualquer coisa: espera a busca, em vez de chutar com o acervo
-    if (!p.escrito) depois(450, () => { if (doAcervo(p)) { naTela.current = true; setPose("ouvindo"); } });
+    if (!p.escrito) depois(450, () => { if (doAcervo(p)) { naTela.current = true; voltar(); } });
     void buscar(p, ctrl);
   }
   function mais() {
@@ -291,6 +311,8 @@ export function BibliotecaDoGato() {
   function recomecar() {
     busca.current?.abort();
     if (relogio.current) clearTimeout(relogio.current);
+    if (volta.current) clearTimeout(volta.current);
+    setFechada(false);
     respostas.current = [];
     setRoteiro(novoRoteiro(undefined, lerHistorico().perguntas));
     setPasso(0);
@@ -328,6 +350,10 @@ export function BibliotecaDoGato() {
     const n = toques.current[objeto] ?? 0;
     toques.current[objeto] = n + 1;
     if (!chegando) setPose("ouvindo");
+    if (objeto === "gato" && fechada) {
+      setFechada(false);
+      return;
+    }
     if (objeto === "gato") setFala(REACOES_GATO[n % REACOES_GATO.length]);
     if (objeto === "xicara") setFala(REACOES_XICARA[n % REACOES_XICARA.length]);
     if (objeto === "estatua") setFala(REACOES_ESTATUA[n % REACOES_ESTATUA.length]);
@@ -337,7 +363,7 @@ export function BibliotecaDoGato() {
     }
     if (objeto === "janela") {
       setChuva(!chuva);
-      setFala(chuva ? "Parou. Os melancólicos voltam para o fundo." : "Chuva. Vou trazer os melancólicos para a frente.");
+      setFala(chuva ? "Parou. Podemos voltar aos alegres." : "Chuva. Agora eu puxo os melancólicos.");
     }
     if (objeto === "globo") {
       const v = VIAGENS[n % VIAGENS.length];
@@ -370,9 +396,9 @@ export function BibliotecaDoGato() {
   );
 
   return (
-    <div className={styles.mundo} data-fase={fase} data-aberto={livro ? "sim" : "nao"}>
+    <div className={styles.mundo} data-fase={fase} data-aberto={livro && !fechada ? "sim" : "nao"} data-fechada={fechada ? "sim" : "nao"}>
       <h1 className="sr-only">O livreiro</h1>
-      <div className={styles.palco} data-escuro={escuro ? "sim" : "nao"}>
+      <div className={styles.palco} data-escuro={escuro ? "sim" : "nao"} data-procurando={pose === "buscando" ? "sim" : "nao"}>
         {(["ouvindo", "buscando", "lendo"] as const).map((p) => (
           <picture key={p}>
             <source media="(min-width: 1024px)" srcSet={`/biblioteca/sala-${p}.webp`} />
@@ -381,9 +407,19 @@ export function BibliotecaDoGato() {
         ))}
         {chuva ? <span aria-hidden className={styles.chuva} /> : null}
         {VAGAS[tamanho].map(([x, y], i) => {
-          const l = estante[i];
+          const coluna = i % (desktop ? 6 : 3);
+          const linha = Math.floor(i / (desktop ? 6 : 3));
+          const lugar = { left: `${x}%`, top: `${y}%`, "--i": coluna + linha } as CSSProperties;
+          // capas e lombadas se alternam, como xadrez
+          if ((coluna + linha) % 2)
+            return (
+              <span key={i} aria-hidden className={styles.lombadas} style={lugar}>
+                {LOMBADAS[i % 3].map(([w, h], n) => <i key={n} style={{ width: `${w}%`, height: `${h}%`, background: CORES_LOMBADA[(i * 3 + n * 5) % 8], "--n": n } as CSSProperties} />)}
+              </span>
+            );
+          const l = estante[Math.floor(i / 2) % 9];
           return l ? (
-            <button key={`${i}-${l.id}`} type="button" className={styles.capa} style={{ left: `${x}%`, top: `${y}%`, "--i": i } as CSSProperties} onClick={() => pegar(l)} aria-label={`Ver ${l.titulo}`} title={l.titulo}>
+            <button key={i} type="button" className={styles.capa} style={lugar} onClick={() => pegar(l)} aria-label={`Ver ${l.titulo}`} title={l.titulo}>
               <CapaLivro titulo={l.titulo} capa={l.capa} cor={l.cor} className="w-full" />
             </button>
           ) : null;
@@ -397,7 +433,7 @@ export function BibliotecaDoGato() {
         {ponto("xicara", "Xícara")}
         {ponto("estrela", "Deixar a estrela escolher")}
         {ponto("gato", "Fazer carinho no livreiro")}
-        {roteiro.length ? (
+        {roteiro.length && !fechada ? (
           <div className={styles.balao} role="status">
             <div key={`${fase}-${passo}-${fala}`} className={styles.fala}>
               {fase === "pergunta" ? (
@@ -418,7 +454,9 @@ export function BibliotecaDoGato() {
         <button type="button" onClick={recomecar} aria-label="Recomeçar a conversa" title="Recomeçar a conversa">↻</button>
       </div>
 
-      <section className={styles.mesa} aria-label="Sua vez">
+      {fechada ? <button type="button" className={styles.reabrir} onClick={() => setFechada(false)}>Voltar à conversa</button> : null}
+      <section className={styles.mesa} aria-label="Sua vez" hidden={fechada}>
+        <button type="button" className={styles.fechar} onClick={() => setFechada(true)} aria-label="Fechar a conversa" title="Fechar a conversa"><span aria-hidden>×</span></button>
         {fase === "pergunta" && pergunta ? (
           <>
             <div key={passo} className={styles.opcoes}>

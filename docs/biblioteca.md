@@ -9,5 +9,7 @@ Acesso: /descobrir/biblioteca, ou direto por uma resposta do convite em Descobri
 - **Pedido escrito**: vai direto para essa busca. Se nada for confirmado, tenta o acervo e depois a pesquisa na internet, sem pedir nada à pessoa.
 - **Ajustes** (mais leve, mais curto, menos óbvio) refazem a fileira mantendo o pedido. "Ver mais" continua a fileira.
 - Perguntas e livros recentes ficam no navegador (`bookside-livreiro`) para variar entre visitas.
+- **Sem livro infantil**: regra no pedido à IA e filtro `infantil` sobre a ficha do Google Books.
+- A estante do fundo é arrumada uma vez por visita; só se mexe enquanto o gato procura.
 - **Sala**: luz apagada puxa terror, chuva puxa melancólicos, globo sorteia região, estrela escolhe sozinha.
 - **Arte** (`public/biblioteca`): `sala-*.webp` no computador (1672×941), `*.webp` no celular (1056×1408). Vagas, objetos e olhos usam coordenadas da arte.

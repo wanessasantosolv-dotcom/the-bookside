@@ -279,3 +279,12 @@ export function lerPedido(frase: string): Leitura | null {
     }
   return Object.keys(pesos).length ? { pesos, mencionados, autor } : null;
 }
+
+/**
+ * O livreiro atende adultos: nada de livro infantil nem adaptação escolar.
+ * "Juvenile" é a classificação infantil do Google Books; jovem adulto vem como "Young Adult" e continua valendo.
+ */
+export const infantil = (l: { titulo: string; subtitulo?: string; categorias?: string[]; sinopse?: string }) =>
+  (l.categorias ?? []).some((c) => /juvenile|children|infantil|infanto|picture book|criança/i.test(c)) ||
+  /\b(para crianças|para colorir|infantil|infantojuvenil|livro ilustrado|turma da m[ôo]nica|adaptação|em quadrinhos)\b/i.test(`${l.titulo} ${l.subtitulo ?? ""}`) ||
+  /\b(literatura infantil|livro infantil|pequenos leitores|leitores iniciantes|a partir de [3-9] anos|crianças de \d)/i.test(l.sinopse ?? "");
