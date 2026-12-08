@@ -1,6 +1,7 @@
 "use client";
 
 import { conclusaoNoPeriodo, leiturasConcluidas, registrosUnicos } from "@/lib/leituras";
+import { diaDaData } from "@/lib/datas";
 import { generosValidosDoLivro } from "@/lib/genero-seguro";
 import { diasDeLeitura, paginasDoLivro } from "@/lib/numeros";
 import type { LivroSalvo } from "@/lib/perfil-store";
@@ -222,7 +223,10 @@ export const casasDoBingo: Regra[] = [
 const noPeriodo = (
   iso: string | undefined,
   d: Pick<Desafio, "inicio" | "fim">,
-) => !!iso && iso.slice(0, 10) >= d.inicio && iso.slice(0, 10) <= d.fim;
+) => {
+  const dia = diaDaData(iso);
+  return !!dia && dia >= d.inicio && dia <= d.fim;
+};
 
 export function calcularProgresso(
   d: Pick<Desafio, "tipo" | "inicio" | "fim" | "meta"> & { config?: ConfigDesafio | null },

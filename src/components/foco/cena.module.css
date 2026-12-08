@@ -1,0 +1,23 @@
+.cena { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
+/* os botões ficam embaixo, fora do desenho */
+.palco { position: absolute; inset: 0 0 auto; height: max(190px, calc(100dvh - 310px)); overflow: hidden; }
+.curta { height: max(150px, calc(100dvh - 376px)); }
+.rua { position: relative; height: 100%; display: flex; justify-content: center; background: #35466c; }
+.quadra { flex: none; height: 100%; width: auto; margin-right: -1px; position: relative; }
+.lua { position: absolute; left: calc(50% + 62px); top: max(14%, 50px); width: clamp(30px, 8dvh, 68px); height: clamp(30px, 8dvh, 68px); border-radius: 50%; background: #f6e3b0; }
+.janela { transition: opacity 2.5s; }
+.gravura { height: 100%; display: flex; justify-content: center; background: #75132c; }
+.desenho { height: calc(100% - 28px); margin-top: 28px; width: auto; flex: none; overflow: visible; }
+.luz { transition: opacity 2s linear; }
+.vagao { position: relative; height: 100%; }
+.vidro { position: absolute; top: 60px; bottom: 40px; left: 50%; width: min(100% - 48px, 760px); transform: translateX(-50%); overflow: hidden; border-radius: 34px; }
+.vidro::after { content: ""; position: absolute; inset: 0; border: 9px solid #e8d1ae; border-radius: 34px; }
+.sol { position: absolute; left: 58%; width: 76px; height: 76px; border-radius: 50%; }
+.camada { position: absolute; left: 0; bottom: -175px; max-width: none; animation: passa linear infinite; animation-play-state: paused; }
+.andando .camada { animation-play-state: running; }
+.noite { position: absolute; inset: 0; background: #120a0e; }
+.parapeito { position: absolute; inset: auto 0 14px; height: 12px; background: #e8d1ae; }
+/* a faixa de baixo cobre o desenho de ponta a ponta quando precisa de mais espaço */
+.painel { box-shadow: 0 0 0 100vmax var(--base); clip-path: inset(0 -100vmax -100vmax); background: var(--base); }
+@keyframes passa { to { transform: translateX(-780px); } }
+@media (prefers-reduced-motion: reduce) { .camada { animation: none; } .janela, .luz { transition: none; } }
