@@ -60,7 +60,7 @@ export type Aba = (typeof abas)[number]["id"] | "perfil" | "descobrir" | "foco";
 /** Menu do celular: uma barra solta, com o + no meio. O perfil fica na foto, no topo do início. */
 export function NavInferior({ ativa }: { ativa: Aba }) {
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-30 mx-auto h-[var(--altura-menu)] w-full max-w-[720px] bg-gradient-to-t from-creme from-40% to-creme/0 select-none in-[body:has([data-jornada-aberta])]:bg-none">
+    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-30 mx-auto h-[var(--altura-menu)] [transform:translateZ(0)] w-full max-w-[720px] bg-gradient-to-t from-creme from-40% to-creme/0 select-none in-[body:has([data-jornada-aberta])]:bg-none">
       <nav
         aria-label="Principal"
         className="pointer-events-auto absolute inset-x-4 top-2 mx-auto flex h-[62px] max-w-[460px] items-center rounded-full bg-creme-quente px-2 shadow-[0_10px_30px_-8px_rgba(39,39,37,.4),0_0_0_1px_var(--color-linha)]"

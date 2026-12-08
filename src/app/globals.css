@@ -627,3 +627,16 @@ html[data-modo="escuro"] .tokens-app {
   h2:is(.font-display,.font-revista) { font-size:clamp(17px,1.4vw,21px); line-height:1.3; }
   h3:is(.font-display,.font-revista),h4:is(.font-display,.font-revista) { font-size:16px; line-height:1.35; }
 }
+
+/*
+ * No celular, o iPhone dá zoom sozinho quando um campo com letra menor que 16px
+ * recebe o toque, e a página fica ampliada: aí o menu de baixo passa a "andar"
+ * junto com a rolagem. Com 16px nos campos de tela de toque, o zoom não acontece.
+ */
+@media (hover: none) and (pointer: coarse) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]),
+  textarea,
+  select {
+    font-size: max(16px, 1em) !important;
+  }
+}
