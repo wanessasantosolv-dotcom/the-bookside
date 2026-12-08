@@ -67,7 +67,7 @@ export default function BemVindaPage() {
             ) : (
               <p className="text-[14px] text-tinta">
                 O clube está escolhendo a próxima leitura.{" "}
-                {jeito === "votacao" ? "Você pode sugerir livros e votar." : "Você pode sugerir livros."}
+                {jeito === "votacao" ? "Você pode sugerir livros e votar." : jeito === "sorteio" ? "Você pode sugerir livros, e a roleta escolhe." : "Você pode sugerir livros."}
               </p>
             )}
           </div>

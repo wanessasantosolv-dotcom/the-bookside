@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { CapaDoClube } from "@/components/clube/CapaDoClube";
-import { useClube, type Jeito } from "@/components/clube/Contexto";
+import { escolhaDoJeito, useClube, type Jeito } from "@/components/clube/Contexto";
 import { EscolherFoto } from "@/components/clube/EscolherFoto";
 import { EscolherJeito } from "@/components/clube/EscolherJeito";
 import { apagarClube, editarClube, tirarMembro } from "@/lib/clubes";
@@ -22,6 +22,7 @@ function Editar() {
   const [jeito, setJeito] = useState<Jeito>(jeitoAtual);
   const [limite, setLimite] = useState<number | null>(clube.limite_sugestoes);
   const [ficha, setFicha] = useState<"rapida" | "completa">(clube.ficha === "completa" ? "completa" : "rapida");
+  const [perguntas, setPerguntas] = useState<string[]>(() => [...(clube.perguntas ?? []), "", "", ""].slice(0, 3));
   const [estado, setEstado] = useState<"parado" | "salvando" | "salvo" | "erro">("parado");
   async function salvar() {
     if (!nome.trim()) return;
@@ -37,9 +38,10 @@ function Editar() {
         capa,
         ...(mudouFoto ? { foto } : {}),
         ...(tiraEmblema ? { identidade: { ...(clube.identidade as object), emblema: { ...ident.emblema, noAvatar: false } } } : {}),
-        escolha: jeito === "votacao" ? "votacao" : "moderadora",
+        escolha: escolhaDoJeito(jeito),
         limite_sugestoes: limite,
         ficha,
+        perguntas: perguntas.map((p) => p.trim()).filter(Boolean),
       });
       setEstado("salvo");
       recarregar();
@@ -95,6 +97,22 @@ function Editar() {
               <span className="block text-[14px] font-semibold text-tinta">{nome}</span>
               <span className="mt-0.5 block text-[12px] leading-snug text-cinza">{texto}</span>
             </button>
+          ))}
+        </div>
+      </div>
+      <div>
+        <span className={rotulo}>Perguntas do clube (opcional)</span>
+        <p className="mt-0.5 text-[12px] text-cinza">Até 3 perguntas que entram na ficha de cada leitura.</p>
+        <div className="mt-2 space-y-2">
+          {perguntas.map((p, i) => (
+            <input
+              key={i}
+              value={p}
+              onChange={(e) => setPerguntas(perguntas.map((x, k) => (k === i ? e.target.value.slice(0, 120) : x)))}
+              placeholder={["O que você achou do final?", "Que personagem você levaria para um café?", "Esse livro mudou alguma coisa em você?"][i]}
+              aria-label={`Pergunta ${i + 1}`}
+              className={`${campo} mt-0 placeholder:text-cinza/70`}
+            />
           ))}
         </div>
       </div>

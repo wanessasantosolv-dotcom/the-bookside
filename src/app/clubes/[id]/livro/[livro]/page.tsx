@@ -59,6 +59,16 @@ function CartaoFicha({ f, onEditar }: { f: Ficha; onEditar?: () => void }) {
         </p>
       ) : null}
       {f.citacao ? <blockquote className="mt-3 border-l-2 border-bordo/40 pl-3 font-revista text-[16px] leading-snug text-ameixa italic">“{f.citacao}”</blockquote> : null}
+      {f.respostas?.length && !(f.spoiler && temResenha && !ver && f.autor !== eu) ? (
+        <dl className="mt-3 space-y-2">
+          {f.respostas.map((r) => (
+            <div key={r.pergunta}>
+              <dt className="font-revista text-[15px] leading-snug text-ameixa">{r.pergunta}</dt>
+              <dd className="mt-0.5 whitespace-pre-line text-[14px] leading-relaxed text-tinta">{r.resposta}</dd>
+            </div>
+          ))}
+        </dl>
+      ) : null}
       {temResenha ? (
         f.spoiler && !ver && f.autor !== eu ? (
           <button type="button" onClick={() => setVer(true)} className="mt-3 block w-full rounded-xl bg-creme px-3 py-2.5 text-left text-[13px] text-cinza">

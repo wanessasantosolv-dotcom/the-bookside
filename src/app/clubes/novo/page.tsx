@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { CapaDoClube } from "@/components/clube/CapaDoClube";
-import type { Jeito } from "@/components/clube/Contexto";
+import { escolhaDoJeito, type Jeito } from "@/components/clube/Contexto";
 import { EscolherJeito } from "@/components/clube/EscolherJeito";
 import { ComConta } from "@/components/social/Estados";
 import { clube as buscarClube, criarClube, editarClube, linkDeConvite } from "@/lib/clubes";
@@ -40,7 +40,7 @@ function Criar() {
     setErro(false);
     try {
       const novo = await criarClube(nome.trim(), "", capa);
-      await editarClube(novo, { escolha: jeito === "votacao" ? "votacao" : "moderadora" }).catch(() => {});
+      await editarClube(novo, { escolha: escolhaDoJeito(jeito) }).catch(() => {});
       const c = await buscarClube(novo).catch(() => null);
       setId(novo);
       setCodigo(c?.codigo ?? "");

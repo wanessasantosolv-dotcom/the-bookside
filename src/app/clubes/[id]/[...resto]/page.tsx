@@ -12,6 +12,8 @@ export default async function EnderecoAntigo({ params }: { params: Promise<{ id:
       ? "ajustes"
       : primeiro === "feed"
         ? "conversa"
+        : primeiro === "retrospectiva"
+          ? "ano"
         : "";
   redirect(`/clubes/${id}${destino ? `/${destino}` : ""}`);
 }

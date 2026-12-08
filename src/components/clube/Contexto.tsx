@@ -36,8 +36,10 @@ export const fases: { id: Fase; nome: string }[] = [
 ];
 
 /** como o clube escolhe: só dois jeitos no começo */
-export type Jeito = "votacao" | "moderacao";
-export const jeitoDe = (c: Pick<Clube, "escolha">): Jeito => (c.escolha === "votacao" ? "votacao" : "moderacao");
+export type Jeito = "votacao" | "moderacao" | "sorteio";
+export const jeitoDe = (c: Pick<Clube, "escolha">): Jeito => (c.escolha === "votacao" ? "votacao" : c.escolha === "sorteio" ? "sorteio" : "moderacao");
+/** como o jeito é guardado no banco (coluna clubes.escolha) */
+export const escolhaDoJeito = (j: Jeito) => (j === "votacao" ? "votacao" : j === "sorteio" ? "sorteio" : "moderadora") as "votacao" | "sorteio" | "moderadora";
 
 export function faseDo(lendo: LivroDoClube | null, encontros: Encontro[], agora = Date.now()): { fase: Fase; encontro: Encontro | null } {
   if (!lendo) return { fase: "escolher", encontro: null };

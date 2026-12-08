@@ -38,6 +38,8 @@ export type Clube = {
   codigo_expira_em: string | null;
   /** id do tema (mesmas opções de @/lib/dados → temas) */
   tema: string | null;
+  /** até 3 perguntas próprias do clube, que entram na ficha */
+  perguntas?: string[] | null;
   /** a ficha que o clube pede no fim da leitura (null = rápida) */
   ficha?: "rapida" | "completa" | null;
   /** como o clube escolhe os livros (ver modosDeEscolha) */
@@ -239,8 +241,11 @@ export type Ficha = {
   citacao: string | null;
   texto: string | null;
   spoiler: boolean;
+  /** respostas às perguntas do clube (o texto da pergunta vai junto, para não se perder se ela mudar) */
+  respostas?: RespostaDaFicha[] | null;
   criado_em: string;
 };
+export type RespostaDaFicha = { pergunta: string; resposta: string };
 
 export const statusLeitura = ["nao_comecei", "lendo", "terminei"] as const;
 export type StatusLeitura = (typeof statusLeitura)[number];
@@ -428,6 +433,7 @@ export async function editarClube(
       | "tema"
       | "escolha"
       | "ficha"
+      | "perguntas"
       | "identidade"
       | "metas"
     >
@@ -612,7 +618,7 @@ export async function fichasDe(livroId: string): Promise<Ficha[]> {
   const { data, error } = await db()
     .from("fichas")
     .select(
-      "id,clube_livro_id,autor,notas,nota,personagem,citacao,texto,spoiler,criado_em",
+      "id,clube_livro_id,autor,notas,nota,personagem,citacao,texto,spoiler,respostas,criado_em",
     )
     .eq("clube_livro_id", livroId)
     .order("criado_em", { ascending: false });
@@ -694,7 +700,7 @@ export async function fichasDoClube(livroIds: string[]): Promise<Ficha[]> {
   const { data, error } = await db()
     .from("fichas")
     .select(
-      "id,clube_livro_id,autor,notas,nota,personagem,citacao,texto,spoiler,criado_em",
+      "id,clube_livro_id,autor,notas,nota,personagem,citacao,texto,spoiler,respostas,criado_em",
     )
     .in("clube_livro_id", livroIds)
     .order("criado_em", { ascending: false })
@@ -1188,7 +1194,7 @@ export async function anoDoClube(
         await db()
           .from("fichas")
           .select(
-            "id,clube_livro_id,autor,notas,nota,personagem,citacao,texto,spoiler,criado_em",
+            "id,clube_livro_id,autor,notas,nota,personagem,citacao,texto,spoiler,respostas,criado_em",
           )
           .in("clube_livro_id", ids)
       ).data ?? []) as Ficha[])

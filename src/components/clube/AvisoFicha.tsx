@@ -39,7 +39,7 @@ async function notaNoClube(l: LivroDoClube, eu: string, nota: number) {
   await salvarFicha(
     l,
     minha
-      ? { notas: minha.notas ?? {}, nota, personagem: minha.personagem, citacao: minha.citacao, texto: minha.texto, spoiler: minha.spoiler }
+      ? { notas: minha.notas ?? {}, nota, personagem: minha.personagem, citacao: minha.citacao, texto: minha.texto, spoiler: minha.spoiler, respostas: minha.respostas ?? null }
       : { notas: {}, nota, personagem: null, citacao: null, texto: null, spoiler: false },
     !!minha,
   );

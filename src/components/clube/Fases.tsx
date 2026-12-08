@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { CapaAuto } from "@/components/CapaAuto";
 import { BuscarLivro } from "@/components/clube/BuscarLivro";
+import { Roleta } from "@/components/clube/Roleta";
 import { useClube, nomeCurto } from "@/components/clube/Contexto";
 import { Avatares, EstrelasInput } from "@/components/clube/Pecas";
 import { Avatar } from "@/components/social/Pessoas";
@@ -26,11 +27,12 @@ import {
   type Encontro,
   type Ficha,
   type RespostaPresenca,
+  type RespostaDaFicha,
   type LivroDoClube,
 } from "@/lib/clubes";
 import { FichaLeitura, fichaEmBranco, notaDaFicha, type ValoresFicha } from "@/components/FichaLeitura";
 import { usePerfil, type LivroSalvo } from "@/lib/perfil-store";
-import { useConsulta } from "@/lib/social";
+import { publicarAtividade, useConsulta } from "@/lib/social";
 
 // ───────── peças pequenas ─────────
 
@@ -74,6 +76,7 @@ export function FaseEscolher() {
   const { clube, sugeridos, membros, jeito, organizo, eu, recarregar } = useClube();
   const [buscando, setBuscando] = useState<"sugerir" | "escolher" | null>(null);
   const [escolhido, setEscolhido] = useState<string | null>(null);
+  const [sorteado, setSorteado] = useState(false);
   const [prazo, setPrazo] = useState(daquiA(30));
   const [ocupado, setOcupado] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
@@ -93,6 +96,14 @@ export function FaseEscolher() {
     setErro(null);
     try {
       await comecarLeitura(clube.id, alvo.id, prazo);
+      if (jeito === "sorteio" && sorteado)
+        await publicarAtividade({
+          tipo: "clube",
+          livro: alvo.livro,
+          texto: `sorteou a próxima leitura: ${alvo.livro.titulo}`,
+          clube_id: clube.id,
+          sorteio: { ids: sugeridos.map((x) => x.id), escolhido: alvo.id },
+        }).catch(() => {});
       recarregar();
     } catch {
       setErro("Não deu para começar a leitura. Tente de novo.");
@@ -104,12 +115,14 @@ export function FaseEscolher() {
     <Cartao>
       <p className={rotulo}>Próxima leitura</p>
       <h2 className="mt-1 font-revista text-[24px] leading-tight text-ameixa">
-        {jeito === "votacao" ? (sugeridos.length ? "Votação aberta" : "Hora de sugerir") : "Sugestões do clube"}
+        {jeito === "votacao" ? (sugeridos.length ? "Votação aberta" : "Hora de sugerir") : jeito === "sorteio" ? "Roleta da próxima leitura" : "Sugestões do clube"}
       </h2>
       <p className="mt-1 text-[13px] leading-relaxed text-cinza">
         {jeito === "votacao"
           ? "Sugira livros e vote em quantos quiser. Quem organiza fecha a votação."
-          : "Sugira livros. Quem organiza escolhe a próxima leitura."}
+          : jeito === "sorteio"
+            ? "Sugira livros. Quem organiza gira a roleta e a sorte decide."
+            : "Sugira livros. Quem organiza escolhe a próxima leitura."}
       </p>
 
       {sugeridos.length ? (
@@ -138,7 +151,7 @@ export function FaseEscolher() {
                     {votei ? "✓ " : ""}
                     {l.votos.length}
                   </button>
-                ) : organizo ? (
+                ) : organizo && jeito === "moderacao" ? (
                   <button
                     type="button"
                     aria-pressed={marcado}
@@ -192,10 +205,21 @@ export function FaseEscolher() {
         </button>
       )}
 
-      {organizo && alvo && !buscando ? (
+      {organizo && jeito === "sorteio" && sugeridos.length >= 2 && !buscando ? (
+        <div className="mt-5 border-t border-linha pt-5">
+          <Roleta
+            livros={sugeridos}
+            aoSortear={(l) => {
+              setEscolhido(l.id);
+              setSorteado(true);
+            }}
+          />
+        </div>
+      ) : null}
+      {organizo && alvo && !buscando && (jeito !== "sorteio" || sorteado || sugeridos.length === 1) ? (
         <div className="mt-5 border-t border-linha pt-4">
           <p className="text-[13px] text-tinta">
-            {jeito === "votacao" ? "Mais votado: " : "Escolhido: "}
+            {jeito === "votacao" ? "Mais votado: " : jeito === "sorteio" ? (sorteado ? "A roleta escolheu: " : "Única sugestão: ") : "Escolhido: "}
             <b className="font-semibold">{alvo.livro.titulo}</b>
           </p>
           <label className="mt-3 block">
@@ -599,9 +623,11 @@ function useNaEstante(l: LivroDoClube) {
 }
 
 export function MinhaNota({ l, fichas, aoSalvar, aberta }: { l: LivroDoClube; fichas: Ficha[]; aoSalvar: () => void; aberta?: boolean }) {
-  const { eu } = useClube();
+  const { eu, clube } = useClube();
   const { pessoal, gravar } = useNaEstante(l);
   const minha = fichas.find((f) => f.autor === eu);
+  const perguntas = clube.perguntas ?? [];
+  const { respostas, setRespostas, lista } = useRespostas(perguntas, minha);
   const [nota, setNota] = useState(minha?.nota ?? pessoal?.nota ?? 0);
   const [frase, setFrase] = useState(minha?.texto ?? "");
   // ficha já salva sem texto, mas com resenha na estante: a pessoa escolheu não mostrar
@@ -636,6 +662,7 @@ export function MinhaNota({ l, fichas, aoSalvar, aberta }: { l: LivroDoClube; fi
         className="mt-3 block w-full rounded-xl border border-linha bg-creme-quente px-3 py-2.5 text-[15px] placeholder:text-cinza/70"
       />
       {frase.trim() ? <MostrarAoClube ligado={mostrar} onMudar={setMostrar} /> : null}
+      <PerguntasDoClube perguntas={perguntas} respostas={respostas} onMudar={setRespostas} />
       <button
         type="button"
         disabled={ocupado || !nota}
@@ -643,7 +670,7 @@ export function MinhaNota({ l, fichas, aoSalvar, aberta }: { l: LivroDoClube; fi
           setOcupado(true);
           setErro(false);
           try {
-            await salvarFicha(l, { notas: minha?.notas ?? {}, nota, personagem: minha?.personagem ?? null, citacao: minha?.citacao ?? null, texto: mostrar ? frase.trim() || null : null, spoiler: minha?.spoiler ?? false }, !!minha);
+            await salvarFicha(l, { notas: minha?.notas ?? {}, nota, personagem: minha?.personagem ?? null, citacao: minha?.citacao ?? null, texto: mostrar ? frase.trim() || null : null, spoiler: minha?.spoiler ?? false, respostas: lista.length ? lista : null }, !!minha);
             gravar({ nota, ...(frase.trim() && !pessoal?.resenha ? { resenha: frase.trim() } : {}) });
             setEditando(false);
             aoSalvar();
@@ -658,6 +685,34 @@ export function MinhaNota({ l, fichas, aoSalvar, aberta }: { l: LivroDoClube; fi
         {ocupado ? "Salvando…" : "Salvar nota"}
       </button>
       {erro ? <p role="alert" className="mt-2 text-[13px] text-erro">Não deu para salvar. Tente de novo.</p> : null}
+    </div>
+  );
+}
+
+/** as perguntas próprias do clube, dentro da ficha (rápida ou completa) */
+function useRespostas(perguntas: string[], minha?: Ficha) {
+  const [respostas, setRespostas] = useState<string[]>(() => perguntas.map((p) => minha?.respostas?.find((r) => r.pergunta === p)?.resposta ?? ""));
+  const lista: RespostaDaFicha[] = perguntas.map((p, i) => ({ pergunta: p, resposta: (respostas[i] ?? "").trim() })).filter((r) => r.resposta);
+  return { respostas, setRespostas, lista };
+}
+
+function PerguntasDoClube({ perguntas, respostas, onMudar }: { perguntas: string[]; respostas: string[]; onMudar: (r: string[]) => void }) {
+  if (!perguntas.length) return null;
+  return (
+    <div className="mt-4 space-y-3 border-t border-linha pt-4">
+      <p className="text-[12px] font-semibold text-cinza">Perguntas do clube</p>
+      {perguntas.map((p, i) => (
+        <label key={p} className="block">
+          <span className="font-revista text-[16px] leading-snug text-ameixa">{p}</span>
+          <textarea
+            rows={2}
+            value={respostas[i] ?? ""}
+            onChange={(e) => onMudar(perguntas.map((_, k) => (k === i ? e.target.value.slice(0, 600) : (respostas[k] ?? ""))))}
+            placeholder="Sua resposta (opcional)"
+            className="mt-1 block w-full resize-none rounded-xl border border-linha bg-creme-quente px-3 py-2.5 text-[15px] leading-relaxed placeholder:text-cinza/70"
+          />
+        </label>
+      ))}
     </div>
   );
 }
@@ -677,9 +732,11 @@ function MostrarAoClube({ ligado, onMudar }: { ligado: boolean; onMudar: (v: boo
 
 /** A ficha completa do clube (a mesma Ficha de Leitura do app). Grava no clube e na estante. */
 function FichaCompleta({ l, fichas, aoSalvar, aberta }: { l: LivroDoClube; fichas: Ficha[]; aoSalvar: () => void; aberta?: boolean }) {
-  const { eu } = useClube();
+  const { eu, clube } = useClube();
   const { pessoal, gravar } = useNaEstante(l);
   const minha = fichas.find((f) => f.autor === eu);
+  const perguntas = clube.perguntas ?? [];
+  const { respostas, setRespostas, lista } = useRespostas(perguntas, minha);
   const [valores, setValores] = useState<ValoresFicha>(() =>
     minha
       ? fichaEmBranco({ nota: minha.nota ?? 0, notas: minha.notas ?? {}, personagem: minha.personagem ?? "", citacao: minha.citacao ?? "", texto: minha.texto ?? "", spoiler: minha.spoiler })
@@ -707,7 +764,7 @@ function FichaCompleta({ l, fichas, aoSalvar, aberta }: { l: LivroDoClube; ficha
     try {
       await salvarFicha(
         l,
-        { notas: valores.notas, nota: nota || null, personagem: valores.personagem.trim() || null, citacao: valores.citacao.trim() || null, texto: mostrar ? valores.texto.trim() || null : null, spoiler: valores.spoiler },
+        { notas: valores.notas, nota: nota || null, personagem: valores.personagem.trim() || null, citacao: valores.citacao.trim() || null, texto: mostrar ? valores.texto.trim() || null : null, spoiler: valores.spoiler, respostas: lista.length ? lista : null },
         !!minha,
       );
       gravar({
@@ -729,6 +786,7 @@ function FichaCompleta({ l, fichas, aoSalvar, aberta }: { l: LivroDoClube; ficha
     <div>
       <FichaLeitura livro={l.livro} valores={valores} onMudar={setValores} comSpoiler />
       {valores.texto.trim() ? <MostrarAoClube ligado={mostrar} onMudar={setMostrar} /> : null}
+      <PerguntasDoClube perguntas={perguntas} respostas={respostas} onMudar={setRespostas} />
       <button type="button" disabled={ocupado || !notaDaFicha(valores)} onClick={salvar} className="mt-3 min-h-11 w-full rounded-pill bg-bordo px-5 text-[14px] font-semibold text-creme disabled:opacity-50">
         {ocupado ? "Salvando…" : "Salvar ficha"}
       </button>
