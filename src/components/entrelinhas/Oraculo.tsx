@@ -7,6 +7,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { VersoCarta } from "@/components/entrelinhas/Carta";
 import { ResultadoCarta } from "@/components/entrelinhas/Resultado";
 import { useHidratado } from "@/components/PerfilHidratacao";
+import { usePerfil } from "@/lib/perfil-store";
 import { DESEMPATE, EDITORIAIS, ehCarta, PERGUNTAS, imagemDaAlternativa, respondidas, type Alternativa, type CartaId } from "@/lib/entrelinhas";
 import { retomarDaNuvem, useEntrelinhas } from "@/lib/entrelinhas-store";
 
@@ -42,6 +43,10 @@ export function Oraculo() {
   const verResultado = params.get("ver") === "carta";
   // a carta de outra pessoa, em modo de consulta (só a carta; nada de respostas ou pontos)
   const deOutra = params.get("carta");
+  const formaParam = params.get("forma");
+  const tratamento = usePerfil((s) => s.tratamento);
+  const atualizar = usePerfil((s) => s.atualizar);
+  const perguntarForma = execucao?.fase === "revelacao" && !!execucao.carta && !tratamento;
 
   useEffect(() => {
     if (pronto && perfilPronto) void retomarDaNuvem();
@@ -49,17 +54,19 @@ export function Oraculo() {
 
   // revelação: fecha a execução e mostra a carta virando
   useEffect(() => {
-    if (execucao?.fase === "revelacao" && execucao.carta) {
+    if (perfilPronto && tratamento && execucao?.fase === "revelacao" && execucao.carta) {
       setRevelada(execucao.carta);
       concluir();
       window.scrollTo({ top: 0 });
     }
-  }, [execucao?.fase, execucao?.carta, concluir]);
+  }, [execucao?.fase, execucao?.carta, concluir, tratamento, perfilPronto]);
 
   if (!pronto || !perfilPronto) return <div className="min-h-dvh bg-creme" />;
 
+  if (perguntarForma && !ehCarta(deOutra)) return <ComoChamar escolher={(f) => atualizar({ tratamento: f })} />;
+
   if (!revelada && ehCarta(deOutra) && deOutra !== resultado?.carta) {
-    return <ResultadoCarta carta={deOutra} afinidade={null} execucaoId="" animar={false} consulta refazer={() => router.push("/nas-entrelinhas")} />;
+    return <ResultadoCarta carta={deOutra} afinidade={null} execucaoId="" animar={false} consulta formaDaOutra={formaParam === "m" || formaParam === "f" ? formaParam : null} refazer={() => router.push("/nas-entrelinhas")} />;
   }
 
   if (revelada || (verResultado && resultado && !execucao)) {
@@ -98,6 +105,33 @@ export function Oraculo() {
         setNaAbertura(false);
       }}
     />
+  );
+}
+
+/* ───────── o nome da carta ───────── */
+
+/** antes de revelar: a carta tem nome no masculino e no feminino, e quem escolhe é a pessoa */
+function ComoChamar({ escolher }: { escolher: (f: "m" | "f") => void }) {
+  return (
+    <main className="flex min-h-dvh flex-col items-center justify-center bg-creme px-6 text-center text-ameixa">
+      <VersoCarta largura={88} />
+      <h1 className="mt-7 font-revista text-[26px] leading-tight">Sua carta está pronta.</h1>
+      <p className="mt-2 text-[15px] text-tinta-suave">Como você prefere o nome dela?</p>
+      <div className="mt-6 flex w-full max-w-[340px] flex-col gap-2">
+        {(
+          [
+            ["No feminino", "f"],
+            ["No masculino", "m"],
+            ["Tanto faz", "m"],
+          ] as const
+        ).map(([texto, f]) => (
+          <button key={texto} type="button" onClick={() => escolher(f)} className={`min-h-12 text-[15px] font-semibold ${texto === "Tanto faz" ? "text-tinta-suave" : "rounded-[6px] border border-bordo/40 text-bordo hover:border-bordo"}`}>
+            {texto}
+          </button>
+        ))}
+      </div>
+      <p className="mt-3 text-[12px] text-cinza">Dá para mudar depois, na própria carta.</p>
+    </main>
   );
 }
 

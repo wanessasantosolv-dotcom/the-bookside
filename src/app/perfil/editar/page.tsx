@@ -1,6 +1,6 @@
 "use client";
 
-import { CATALOGO, ehCarta } from "@/lib/entrelinhas";
+import { ehCarta, nomeDaCarta } from "@/lib/entrelinhas";
 import { useEntrelinhas } from "@/lib/entrelinhas-store";
 import { Voltar } from "@/components/Voltar";
 import Link from "next/link";
@@ -603,6 +603,7 @@ function AparenciaSecao({ r, mudar, escuro, onEscuro, abrirPrevia }: { r: Rascun
 /** o arquétipo de nas entrelinhas: aparece (ou não) como uma linha discreta abaixo do @ */
 function CartaVisivel({ r, mudar }: { r: Rascunho; mudar: (d: Partial<Rascunho>) => void }) {
   const resultado = useEntrelinhas((s) => s.resultado);
+  const tratamento = usePerfil((s) => s.tratamento);
   const carta = r.cartaLiteraria?.carta ?? resultado?.carta;
   if (!ehCarta(carta)) return null;
   const visivel = !!r.cartaLiteraria;
@@ -610,13 +611,13 @@ function CartaVisivel({ r, mudar }: { r: Rascunho; mudar: (d: Partial<Rascunho>)
     <label className="flex cursor-pointer items-start justify-between gap-4 rounded-[6px] border border-linha px-3.5 py-3">
       <span className="min-w-0">
         <span className="block text-[14px] font-semibold text-ameixa">Mostrar meu arquétipo literário</span>
-        <span className="mt-0.5 block text-[12px] text-cinza">✧ {CATALOGO[carta].nome}, abaixo do seu @. Respostas e pontos nunca aparecem.</span>
+        <span className="mt-0.5 block text-[12px] text-cinza">✧ {nomeDaCarta(carta, tratamento)}, abaixo do seu @. Respostas e pontos nunca aparecem.</span>
       </span>
       <input
         type="checkbox"
         role="switch"
         checked={visivel}
-        onChange={(e) => mudar({ cartaLiteraria: e.target.checked ? { carta, em: new Date().toISOString() } : null })}
+        onChange={(e) => mudar({ cartaLiteraria: e.target.checked ? { carta, em: new Date().toISOString(), forma: tratamento ?? undefined } : null })}
         className="mt-1 size-5 flex-none accent-[var(--color-bordo)]"
       />
     </label>

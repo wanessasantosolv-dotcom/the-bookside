@@ -199,6 +199,20 @@ export const CATALOGO: Record<CartaId, Carta> = {
   },
 };
 
+export type Forma = "m" | "f";
+const NO_MASCULINO: Record<CartaId, string> = {
+  D: "O Tecelão de Sonhos",
+  X: "O Decifrador",
+  R: "O Alquimista dos Afetos",
+  S: "O Guardião do Saber",
+  W: "O Cartógrafo",
+  N: "O Gato da Meia-Noite",
+  C: "O Curador do Tempo",
+  E: "O Viajante de Mundos",
+};
+/** o nome da carta como a pessoa escolheu; sem escolha, fica o nome original */
+export const nomeDaCarta = (c: CartaId, forma?: Forma | null) => (forma === "m" ? NO_MASCULINO[c] : CATALOGO[c].nome);
+
 export const ehCarta = (x: unknown): x is CartaId => typeof x === "string" && (CARTAS as string[]).includes(x);
 export const imagemDaCarta = (c: CartaId) => `${BASE}/cartas/${CATALOGO[c].slug}.png`;
 

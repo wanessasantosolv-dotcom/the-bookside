@@ -2,9 +2,12 @@
 
 import { BarraLink, Filete, PaginaRevista, Rotulo } from "@/components/teste/Revista";
 import { useResultado } from "@/components/teste/useResultado";
+import { usePerfil } from "@/lib/perfil-store";
+import { nomeDoArquetipo } from "@/lib/teste";
 
 export default function DnaPage() {
   const { pronto, resultado } = useResultado();
+  const tratamento = usePerfil((s) => s.tratamento);
   if (!pronto) return <main className="min-h-dvh bg-jornal" />;
   const { principal, dna } = resultado;
 
@@ -24,13 +27,13 @@ export default function DnaPage() {
         {dna.slice(0, 4).map(({ arquetipo, afinidade }, i) => (
           <li key={arquetipo.id} className="mt-4 animate-subir" style={{ animationDelay: `${0.14 + i * 0.08}s` }}>
             <div className="flex items-baseline justify-between">
-              <span className="font-revista text-base leading-[1.2] italic">{arquetipo.nome}</span>
+              <span className="font-revista text-base leading-[1.2] italic">{nomeDoArquetipo(arquetipo, tratamento)}</span>
               <span className="font-mono text-xs font-bold text-vinho">{afinidade}%</span>
             </div>
             <div
               className="mt-[7px] h-[3px] overflow-hidden bg-fio"
               role="meter"
-              aria-label={arquetipo.nome}
+              aria-label={nomeDoArquetipo(arquetipo, tratamento)}
               aria-valuemin={0}
               aria-valuemax={100}
               aria-valuenow={afinidade}

@@ -32,6 +32,21 @@ export type Arquetipo = {
   rascunho?: boolean;
 };
 
+const NO_FEMININO: Partial<Record<ArquetipoId, string>> = {
+  detetive: "a detetive dos plot twists",
+  coracao: "a leitora de coração partido",
+  viajante: "a viajante de universos",
+  guardia: "a guardiã da estante",
+  curiosa: "a curiosa sem rótulo",
+  aconchego: "a leitora de chá e manta",
+  entrelinhas: "a poeta das entrelinhas",
+};
+/** o nome do resultado como a pessoa escolheu ser tratada */
+export const nomeDoArquetipo = (a: Arquetipo, forma?: "m" | "f" | null, semArtigo = false) => {
+  const nome = (forma === "f" && NO_FEMININO[a.id]) || a.nome;
+  return semArtigo ? nome.replace(/^[ao] /, "") : nome;
+};
+
 export const arquetipos: Record<ArquetipoId, Arquetipo> = {
   coruja: {
     id: "coruja",

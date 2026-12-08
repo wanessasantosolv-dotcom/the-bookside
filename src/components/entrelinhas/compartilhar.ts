@@ -1,4 +1,4 @@
-import { CATALOGO, imagemDaCarta, type CartaId } from "@/lib/entrelinhas";
+import { CATALOGO, imagemDaCarta, nomeDaCarta, type CartaId, type Forma } from "@/lib/entrelinhas";
 
 export type FormatoPeca = "stories" | "quadrado" | "vertical";
 const TAMANHOS: Record<FormatoPeca, [number, number]> = { stories: [1080, 1920], quadrado: [1080, 1080], vertical: [1080, 1350] };
@@ -28,8 +28,9 @@ function familia(classe: string, reserva: string) {
  * A carta como peça colecionável: arte original, nome em português,
  * assinatura e a marca. Nada pessoal (sem nome, @ ou respostas).
  */
-export async function gerarPeca(carta: CartaId, formato: FormatoPeca): Promise<Blob> {
+export async function gerarPeca(carta: CartaId, formato: FormatoPeca, forma?: Forma | null): Promise<Blob> {
   const c = CATALOGO[carta];
+  const nomeCarta = nomeDaCarta(carta, forma);
   const [W, H] = TAMANHOS[formato];
   const cv = document.createElement("canvas");
   cv.width = W;
@@ -70,19 +71,19 @@ export async function gerarPeca(carta: CartaId, formato: FormatoPeca): Promise<B
   ctx.restore();
 
   // o nome em português na faixa da carta
-  const fonteNome = larguraCarta * (c.nome.length > 20 ? 0.036 : 0.042);
+  const fonteNome = larguraCarta * (nomeCarta.length > 20 ? 0.036 : 0.042);
   ctx.fillStyle = "#fbe9ef";
   ctx.font = `600 ${fonteNome}px ${sans}`;
   ctx.letterSpacing = `${fonteNome * 0.14}px`;
   ctx.textBaseline = "middle";
-  ctx.fillText(`✦  ${c.nome.toUpperCase()}  ✦`, W / 2, y + (alturaCarta * c.arte.faixaCentro) / 100);
+  ctx.fillText(`✦  ${nomeCarta.toUpperCase()}  ✦`, W / 2, y + (alturaCarta * c.arte.faixaCentro) / 100);
   ctx.letterSpacing = "0px";
   ctx.textBaseline = "alphabetic";
 
   if (formato !== "quadrado") {
     ctx.fillStyle = "#38252C";
     ctx.font = `400 ${formato === "stories" ? 60 : 50}px ${revista}`;
-    ctx.fillText(c.nome, W / 2, y + alturaCarta + (formato === "stories" ? 130 : 96));
+    ctx.fillText(nomeCarta, W / 2, y + alturaCarta + (formato === "stories" ? 130 : 96));
     ctx.fillStyle = "#692536";
     ctx.font = `italic 400 ${formato === "stories" ? 34 : 30}px ${revista}`;
     ctx.fillText(c.assinatura, W / 2, y + alturaCarta + (formato === "stories" ? 190 : 146), W - 160);
@@ -99,13 +100,13 @@ export async function gerarPeca(carta: CartaId, formato: FormatoPeca): Promise<B
 }
 
 /** compartilha pelo celular (quando dá) ou baixa a imagem */
-export async function compartilharCarta(carta: CartaId, formato: FormatoPeca): Promise<"compartilhado" | "baixado" | "cancelado"> {
-  const blob = await gerarPeca(carta, formato);
+export async function compartilharCarta(carta: CartaId, formato: FormatoPeca, forma?: Forma | null): Promise<"compartilhado" | "baixado" | "cancelado"> {
+  const blob = await gerarPeca(carta, formato, forma);
   const nome = `nas-entrelinhas-${CATALOGO[carta].slug}-${formato}.png`;
   const arquivo = new File([blob], nome, { type: "image/png" });
   if (navigator.canShare?.({ files: [arquivo] })) {
     try {
-      await navigator.share({ files: [arquivo], title: CATALOGO[carta].nome, text: `${CATALOGO[carta].nome} · nas entrelinhas.` });
+      await navigator.share({ files: [arquivo], title: nomeDaCarta(carta, forma), text: `${nomeDaCarta(carta, forma)} · nas entrelinhas.` });
       return "compartilhado";
     } catch (e) {
       if ((e as Error).name === "AbortError") return "cancelado";

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { ArteCarta } from "@/components/entrelinhas/Carta";
-import { CATALOGO, ehCarta } from "@/lib/entrelinhas";
+import { CATALOGO, ehCarta, nomeDaCarta, type Forma } from "@/lib/entrelinhas";
 import { marcarVisibilidade, useEntrelinhas } from "@/lib/entrelinhas-store";
 import { usePerfil } from "@/lib/perfil-store";
 
@@ -11,7 +11,8 @@ import { usePerfil } from "@/lib/perfil-store";
  * nome e assinatura. Quem é dona pode ocultar ou refazer o teste; sem carta,
  * só um convite discreto (para a própria pessoa).
  */
-export function CartaNoPerfil({ carta, proprio }: { carta?: string; proprio: boolean }) {
+export function CartaNoPerfil({ carta, forma, proprio }: { carta?: string; forma?: Forma; proprio: boolean }) {
+  const tratamento = usePerfil((s) => s.tratamento);
   const atualizar = usePerfil((s) => s.atualizar);
   const resultado = useEntrelinhas((s) => s.resultado);
   if (!ehCarta(carta)) {
@@ -22,7 +23,7 @@ export function CartaNoPerfil({ carta, proprio }: { carta?: string; proprio: boo
         <button
           type="button"
           onClick={() => {
-            atualizar({ cartaLiteraria: { carta: resultado.carta, em: new Date().toISOString() } });
+            atualizar({ cartaLiteraria: { carta: resultado.carta, em: new Date().toISOString(), forma: tratamento ?? undefined } });
             void marcarVisibilidade(resultado.execucaoId, true);
           }}
           className="inline-flex min-h-9 items-center rounded-[6px] border border-[var(--linha)] px-3 text-[12px] font-semibold text-[var(--acc)] hover:border-[var(--acc)]"
@@ -37,15 +38,16 @@ export function CartaNoPerfil({ carta, proprio }: { carta?: string; proprio: boo
     );
   }
   const c = CATALOGO[carta];
+  const nome = nomeDaCarta(carta, forma);
   return (
     <div className="flex max-w-[420px] items-center gap-3.5 text-left">
       {/* a carta mantém as cores originais, qualquer que seja o tema do perfil */}
-      <Link href={proprio ? "/nas-entrelinhas?ver=carta" : "/nas-entrelinhas"} aria-label={`${c.nome} — nas entrelinhas`}>
+      <Link href={proprio ? "/nas-entrelinhas?ver=carta" : "/nas-entrelinhas"} aria-label={`${nome} — nas entrelinhas`}>
         <ArteCarta carta={carta} largura={56} />
       </Link>
       <div className="min-w-0">
         <p className="text-[10px] font-semibold tracking-[.16em] text-[var(--suave)] uppercase">carta literária</p>
-        <p className="font-revista text-[17px] leading-tight text-[var(--tinta)]">{c.nome}</p>
+        <p className="font-revista text-[17px] leading-tight text-[var(--tinta)]">{nome}</p>
         <p className="mt-0.5 font-revista text-[13px] leading-snug text-[var(--acc)] italic">{c.assinatura}</p>
         {proprio ? (
           <p className="mt-1 flex gap-3 text-[11px]">

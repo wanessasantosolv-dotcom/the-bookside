@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { BarraLink, Filete, PaginaRevista, Rotulo } from "@/components/teste/Revista";
 import { useResultado } from "@/components/teste/useResultado";
 import { usePerfil } from "@/lib/perfil-store";
+import { nomeDoArquetipo } from "@/lib/teste";
 import { useTeste } from "@/lib/teste-store";
 
 function hoje() {
@@ -15,6 +16,7 @@ export default function ResultadoPage() {
   const recomecar = useTeste((s) => s.recomecar);
   const { pronto, resultado, respondidas } = useResultado();
   const { principal, secundario } = resultado;
+  const tratamento = usePerfil((s) => s.tratamento);
   const jaSalvo = usePerfil((s) => !!s.bookside);
   function refazer() {
     recomecar();
@@ -46,14 +48,14 @@ export default function ResultadoPage() {
         <Rotulo vinho className="!tracking-[.3em]">
           você é
         </Rotulo>
-        <h1 className="mt-3 font-revista text-[46px] leading-[1.02] font-semibold tracking-[-.02em] italic">{principal.nome}</h1>
+        <h1 className="mt-3 font-revista text-[46px] leading-[1.02] font-semibold tracking-[-.02em] italic">{nomeDoArquetipo(principal, tratamento)}</h1>
         <p className="mt-2.5 font-revista text-base leading-tight italic text-vinho">{principal.clube}</p>
       </div>
       <Filete className="mt-8" />
       <div className="mt-5 animate-subir text-sm leading-[1.6] text-tinta-suave [animation-delay:.2s]">
         <p>{principal.descricao.charAt(0).toLowerCase() + principal.descricao.slice(1)}</p>
         <p className="mt-4">
-          guardamos também um pouco de <i className="font-revista text-vinho italic">{secundario.nome.replace(/^a /, "")}</i> em você.
+          guardamos também um pouco de <i className="font-revista text-vinho italic">{nomeDoArquetipo(secundario, tratamento, true)}</i> em você.
         </p>
         {jaSalvo ? (
           <button

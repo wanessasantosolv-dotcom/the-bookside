@@ -1,21 +1,22 @@
 /* eslint-disable @next/next/no-img-element */
-import { CATALOGO, VERSO, imagemDaCarta, type CartaId } from "@/lib/entrelinhas";
+import { CATALOGO, VERSO, imagemDaCarta, nomeDaCarta, type CartaId, type Forma } from "@/lib/entrelinhas";
 
 /**
  * A carta original. A faixa de baixo veio sem o título em inglês; o nome em
  * português entra por cima, na mesma posição, com tipografia da coleção.
  * As cores da arte nunca mudam (sem filtros, sem tema do perfil).
  */
-export function ArteCarta({ carta, largura, className = "", prioridade = false }: { carta: CartaId; largura: number; className?: string; prioridade?: boolean }) {
+export function ArteCarta({ carta, forma, largura, className = "", prioridade = false }: { carta: CartaId; forma?: Forma | null; largura: number; className?: string; prioridade?: boolean }) {
   const c = CATALOGO[carta];
+  const nome = nomeDaCarta(carta, forma);
   const altura = Math.round((largura * c.arte.h) / c.arte.w);
   // nomes longos encolhem um pouco para caber entre as bordas da faixa
-  const fonte = Math.max(1, largura * Math.min(0.042, 1.05 / (c.nome.length + 4)));
+  const fonte = Math.max(1, largura * Math.min(0.042, 1.05 / (nome.length + 4)));
   return (
     <figure className={`relative m-0 flex-none ${className}`} style={{ width: largura, height: altura }}>
       <img
         src={imagemDaCarta(carta)}
-        alt={`${c.nome}. ${c.alt}`}
+        alt={`${nome}. ${c.alt}`}
         width={largura}
         height={altura}
         loading={prioridade ? "eager" : "lazy"}
@@ -29,7 +30,7 @@ export function ArteCarta({ carta, largura, className = "", prioridade = false }
         style={{ top: `${c.arte.faixaCentro}%`, fontSize: fonte }}
       >
         <span className="text-[.8em]">✦</span>
-        {c.nome}
+        {nome}
         <span className="text-[.8em]">✦</span>
       </figcaption> : null}
     </figure>

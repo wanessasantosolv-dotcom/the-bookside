@@ -203,7 +203,9 @@ export type Perfil = {
     salvoEm: string;
   } | null;
   /** a carta de nas entrelinhas exibida no perfil (só a carta: respostas e pontos ficam privados) */
-  cartaLiteraria: { carta: string; em: string } | null;
+  cartaLiteraria: { carta: string; em: string; /** nome da carta no masculino ou no feminino */ forma?: "m" | "f" } | null;
+  /** como a pessoa quer o nome dos resultados do teste (ela escolhe; nunca é deduzido do nome) */
+  tratamento: "m" | "f" | null;
   /** citações guardadas a partir do "entre palavras" do início (não ligadas a uma leitura) */
   palavrasGuardadas: { id: string; texto: string; autor: string; obra: string; em: string; origem: "inicio" | "descobrir" }[];
   /** caderno de leitura: nome, capa, papéis, favoritos do mês e prioridades (sincroniza entre aparelhos) */
@@ -296,6 +298,7 @@ export const perfilInicial: Perfil = {
   estantesProprias: [],
   bookside: null,
   cartaLiteraria: null,
+  tratamento: null,
   ligaPessoal: true,
   caderno: {},
   palavrasGuardadas: [],
