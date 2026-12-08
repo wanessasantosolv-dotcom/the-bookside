@@ -1,13 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
 import { CapaAuto } from "@/components/CapaAuto";
 import { nomeCurto, useClube } from "@/components/clube/Contexto";
 import { MinhaNota } from "@/components/clube/Fases";
 import { Avatar } from "@/components/social/Pessoas";
-import { fichasComAntigas, fichasDe, pessoaDaFicha, type Criterio, type Ficha } from "@/lib/clubes";
+import { apagarLivroDoClube, fichasComAntigas, fichasDe, pessoaDaFicha, type Criterio, type Ficha } from "@/lib/clubes";
 import { useConsulta } from "@/lib/social";
 
 const nomeCriterio: Record<Criterio, string> = { personagens: "Personagens", plot: "Enredo", escrita: "Escrita", final: "Final" };
@@ -67,9 +67,49 @@ function CartaoFicha({ f }: { f: Ficha }) {
   );
 }
 
+function TirarDoClube({ id, titulo }: { id: string; titulo: string }) {
+  const { clube, recarregar } = useClube();
+  const router = useRouter();
+  const [certeza, setCerteza] = useState(false);
+  const [ocupado, setOcupado] = useState(false);
+  if (!certeza)
+    return (
+      <button type="button" onClick={() => setCerteza(true)} className="min-h-11 text-[13px] font-semibold text-erro">
+        Tirar este livro do clube
+      </button>
+    );
+  return (
+    <div className="rounded-2xl bg-creme-quente p-4 text-[13px] text-tinta">
+      <p>{titulo} sai da lista do clube, junto com as notas e fichas dele. Não dá para desfazer.</p>
+      <div className="mt-3 flex gap-2">
+        <button
+          type="button"
+          disabled={ocupado}
+          onClick={async () => {
+            setOcupado(true);
+            try {
+              await apagarLivroDoClube(id);
+              recarregar();
+              router.replace(`/clubes/${clube.id}`);
+            } catch {
+              setOcupado(false);
+            }
+          }}
+          className="min-h-10 rounded-pill bg-erro px-4 font-semibold text-creme disabled:opacity-50"
+        >
+          {ocupado ? "Tirando…" : "Tirar do clube"}
+        </button>
+        <button type="button" onClick={() => setCerteza(false)} className="min-h-10 px-3 font-semibold text-cinza">
+          Voltar
+        </button>
+      </div>
+    </div>
+  );
+}
+
 export default function LivroDoClubePage() {
   const { livro: id } = useParams<{ livro: string }>();
-  const { clube, livros, membros, eu, souMembro } = useClube();
+  const { clube, livros, membros, eu, souMembro, organizo } = useClube();
   const l = livros.find((x) => x.id === id);
   const fichas = useConsulta(() => (l ? fichasDe(l.id) : Promise.resolve([] as Ficha[])), [l?.id]);
   if (!l)
@@ -123,6 +163,11 @@ export default function LivroDoClubePage() {
         </ul>
       ) : fichas.dados ? (
         <p className="mt-2 text-[14px] text-cinza">Ninguém deixou ficha para este livro.</p>
+      ) : null}
+      {organizo && l.estado === "lido" ? (
+        <div className="mt-10 border-t border-linha pt-4">
+          <TirarDoClube id={l.id} titulo={l.livro.titulo} />
+        </div>
       ) : null}
     </div>
   );
