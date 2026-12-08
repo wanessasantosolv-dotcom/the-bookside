@@ -194,7 +194,7 @@ export function JornadaEmFaixas() {
   const fecharCorrecao = useCallback(() => setCorrigindo(false), []);
   const [anterior, setAnterior] = useState<Id | null>(null);
   const lugares = useRef(new Map<Id, HTMLButtonElement>());
-  const botaoFechar = useRef<HTMLButtonElement>(null);
+  const tela = useRef<HTMLElement>(null);
   const empurrou = useRef(false);
   const abertaAgora = useRef<Aberta | null>(null);
   useEffect(() => { abertaAgora.current = aberta; }, [aberta]);
@@ -270,7 +270,7 @@ export function JornadaEmFaixas() {
       }, 310);
       return () => clearTimeout(t);
     }
-    botaoFechar.current?.focus({ preventScroll: true });
+    tela.current?.focus({ preventScroll: true });
     const t = setTimeout(() => setAnterior(null), 470);
     const esc = (e: KeyboardEvent) => e.key === "Escape" && fechar();
     document.addEventListener("keydown", esc);
@@ -362,16 +362,18 @@ export function JornadaEmFaixas() {
         <div data-rodape-acao data-jornada-aberta className="fixed inset-x-0 top-0 bottom-[var(--altura-menu)] z-20 mx-auto w-full max-w-[720px] font-sans lg:left-[194px] lg:mx-0 lg:w-auto lg:max-w-none">
           {faixaAnterior ? <div aria-hidden className={`absolute inset-0 ${css.cor} ${css[faixaAnterior.id]}`} /> : null}
           <section
+            ref={tela}
+            tabIndex={-1}
             key={`${aberta.id}-${fechando}`}
             aria-label={faixaAberta.tela}
             style={{ "--recorte": aberta.recorte } as CSSProperties}
-            className={`absolute inset-0 flex flex-col ${css.cor} ${css[faixaAberta.id]} ${fechando ? css.fecha : css.abre}`}
+            className={`absolute inset-0 flex flex-col outline-none! ${css.cor} ${css[faixaAberta.id]} ${fechando ? css.fecha : css.abre}`}
           >
-            <div className={`flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain ${fechando ? "" : css.surge}`}>
+            <div className={`flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto overscroll-contain ${fechando ? "" : css.surge}`}>
               <header className="flex h-16 flex-none items-center gap-1 pr-3 pl-5 lg:h-20 lg:px-10">
                 <h2 className="min-w-0 flex-1 text-[24px] leading-tight font-bold tracking-[-.03em] lg:text-[32px]">{faixaAberta.tela}</h2>
                 {n.total ? <button type="button" onClick={() => setCorrigindo(true)} className="min-h-11 px-2 text-[15px] font-semibold underline decoration-1 underline-offset-4">corrigir</button> : null}
-                <button ref={botaoFechar} type="button" onClick={fechar} aria-label="Voltar para a jornada" className="grid size-11 rounded-full place-items-center">
+                <button type="button" onClick={fechar} aria-label="Voltar para a jornada" className="grid size-11 rounded-full place-items-center">
                   <svg aria-hidden viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg>
                 </button>
               </header>

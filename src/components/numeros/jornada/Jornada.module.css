@@ -24,13 +24,6 @@
 .surge { animation: surge 0.35s ease-out 0.12s both; }
 @keyframes surge { from { opacity: 0; transform: translateY(16px); } }
 
-/* a xícara da meta */
-.cha { animation: cha 4s ease-in-out infinite alternate; }
-@keyframes cha { from { transform: translateX(-12px); } to { transform: translateX(12px); } }
-.vapor { animation: vapor 3.6s ease-in-out infinite; }
-.vapor + .vapor { animation-delay: -1.8s; }
-@keyframes vapor { 0%, 100% { opacity: 0.35; transform: translateY(6px); } 50% { opacity: 1; transform: translateY(-4px); } }
-
 /* a folha clara é só do celular: no computador a cor da faixa ocupa a tela toda */
 .folha { background: var(--color-creme); color: var(--color-ameixa); }
 .bloco { background: var(--color-creme-quente); }

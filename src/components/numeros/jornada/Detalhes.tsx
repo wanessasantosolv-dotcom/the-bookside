@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useId, useState, type CSSProperties } from "react";
+import { useEffect, useState } from "react";
 import { CapaLivro } from "@/components/CapaLivro";
+import { LivroNaPrateleira } from "@/components/estantes/Biblioteca";
 import { MapaPaises } from "@/components/numeros/MapaPaises";
 import { autoriaConhecida, linkDaAutoria } from "@/lib/autores";
 import { corDoLivro } from "@/lib/cores";
@@ -17,117 +18,63 @@ const palco = "px-5 pb-6 lg:px-10 lg:pb-10";
 const titulo = "text-[17px] font-semibold";
 const acao = "inline-flex min-h-11 items-center text-[15px] font-semibold text-bordo";
 
-// ───────── o ano: a xícara da meta e a pilha de livros ─────────
+// ───────── o ano: os livros em pé, com as mesmas lombadas das estantes ─────────
 
-/** cores das lombadas, sempre em pares com contraste */
-const LOMBADAS = [
-  ["#8297d1", "#272725"], ["#404b37", "#f6f0e5"], ["#ecaabb", "#272725"], ["#35466c", "#f6f0e5"],
-  ["#d5dd76", "#272725"], ["#f4c429", "#272725"], ["#75132c", "#f6f0e5"], ["#e39a5b", "#272725"], ["#f6f0e5", "#75132c"],
-];
+const VAGAS = [0.92, 0.84, 1, 0.88, 0.96];
 
-function Xicara({ parte }: { parte: number }) {
-  const id = useId();
-  const nivel = 258 - 158 * Math.min(1, parte);
+/** de janeiro a dezembro, em quantas tábuas precisar; o que falta para a meta fica como lugar vago no fim */
+function Estante({ grupos, faltam, altura, className }: { grupos: { m: number; livros: LivroSalvo[] }[]; faltam: number; altura: number; className: string }) {
+  // cada livro leva o seu pedaço de tábua; o primeiro do mês abre um espaço e traz o nome dele
+  const lugar = (primeiro: boolean) => `relative flex-none ${primeiro ? "pl-3.5" : "pl-[3px]"}`;
+  const mesEmbaixo = "absolute top-full mt-5 text-[14px] leading-5 font-semibold whitespace-nowrap";
   return (
-    <svg aria-hidden viewBox="0 0 270 278" className="block w-[230px] flex-none overflow-visible lg:w-[190px]">
-      <g fill="none" stroke="var(--texto)" strokeOpacity=".35" strokeWidth="8" strokeLinecap="round">
-        <path className={css.vapor} d="M112 70c-16-16 14-26 0-46" />
-        <path className={css.vapor} d="M148 70c-18-20 16-32 0-58" />
-      </g>
-      <path d="M204 122h14a34 34 0 0 1 0 84h-22" fill="none" stroke="var(--acento)" strokeWidth="17" />
-      <path d="M48 88h164v112a70 70 0 0 1-70 70h-24a70 70 0 0 1-70-70z" fill="var(--acento)" />
-      <clipPath id={id}><path d="M60 100h140v98a60 60 0 0 1-60 60h-20a60 60 0 0 1-60-60z" /></clipPath>
-      <g clipPath={`url(#${id})`}>
-        <rect x="60" y="100" width="140" height="160" fill="#f6f0e5" />
-        {parte > 0 ? (
-          <g className={css.cha}><path d={`M20 ${nivel}q20-9 40 0t40 0 40 0 40 0 40 0 40 0v180H20z`} fill="#d98a4b" /></g>
-        ) : null}
-      </g>
-    </svg>
-  );
-}
-
-const lombadaDe = (id: string) => {
-  const h = [...id].reduce((t, c) => (t * 31 + c.charCodeAt(0)) >>> 0, 7);
-  return { h, fundo: LOMBADAS[h % LOMBADAS.length][0], tinta: LOMBADAS[h % LOMBADAS.length][1] };
-};
-
-/** no computador, o ano vira uma estante: os livros em pé, de janeiro a dezembro */
-function Estante({ grupos, total }: { grupos: { m: number; livros: LivroSalvo[] }[]; total: number }) {
-  return (
-    <div className="@container hidden lg:block">
-      <ol className="flex flex-wrap items-end gap-y-7" style={{ "--lombada": `clamp(30px, calc((100cqw - ${grupos.length * 14}px) / ${total}), 48px)` } as CSSProperties}>
-        {grupos.map((g) => (
-          <li key={g.m} className="max-w-full">
-            <ul className="flex flex-wrap items-end border-b-[6px] border-[var(--acento)] pr-3.5">
-              {g.livros.map((l, i) => {
-                const { h, fundo, tinta } = lombadaDe(l.id);
-                return (
-                  <li key={`${l.id}-${i}`} className="w-[var(--lombada)]" style={{ height: `calc(clamp(190px, 36vh, 320px) * ${[0.94, 0.86, 1, 0.9, 0.82][h % 5]})` }}>
-                    <Link href={`/livro/${l.id}`} title={l.titulo} style={{ background: fundo, color: tinta }} className="flex size-full flex-col items-center justify-between gap-2 rounded-t-[4px] py-3 shadow-[inset_-3px_0_0_rgba(0,0,0,.14),inset_0_0_0_.5px_rgba(39,39,37,.25)] transition-transform hover:-translate-y-2">
-                      <span className="min-h-0 truncate font-revista text-[15px] leading-none [writing-mode:vertical-rl]">{tituloLimpo(l.titulo)}</span>
-                      {l.nota ? <span className="flex-none text-[11px] leading-none font-bold">{nota(l.nota)}</span> : null}
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-            <p className="mt-2 text-[14px] font-semibold whitespace-nowrap">{g.m < 0 ? "sem mês" : MESES[g.m].slice(0, 3)}</p>
-          </li>
-        ))}
-      </ol>
-    </div>
+    <ol className={`-ml-3.5 flex-wrap items-end gap-y-14 pb-11 ${className}`}>
+      {grupos.flatMap((g) => g.livros.map((l, k) => (
+        <li key={`${g.m}-${l.id}-${k}`} className={lugar(!k)}>
+          <span aria-hidden className="absolute inset-x-0 bottom-0 h-[6px] bg-[var(--acento)]" />
+          {/* a capa abre por cima dos vizinhos, sem empurrar a fila */}
+          <ul className="pb-[6px] [&_[role=tooltip]]:hidden! [&>li]:pr-0!">
+            <LivroNaPrateleira livro={{ ...l, titulo: tituloLimpo(l.titulo) }} altura={altura} face="lombadas" ordem={k} />
+          </ul>
+          {l.nota ? <span aria-hidden className={`absolute top-full right-0 mt-1 text-center text-[12px] leading-4 ${k ? "left-[3px]" : "left-3.5"}`}>{nota(l.nota)}</span> : null}
+          {k ? null : <span className={mesEmbaixo}>{g.m < 0 ? "sem mês" : MESES[g.m].slice(0, 3).toLowerCase()}</span>}
+        </li>
+      )))}
+      {faltam > 0 && faltam <= 24 ? Array.from({ length: faltam }, (_, i) => (
+        <li key={`vaga-${i}`} aria-hidden className={lugar(!i)}>
+          <span className="absolute inset-x-0 bottom-0 h-[6px] bg-[var(--acento)]" />
+          <span className="block pb-[6px]"><span style={{ height: Math.round(altura * VAGAS[i % 5]) }} className="block w-7 rounded-t-[2px] border-[1.5px] border-b-0 border-dashed border-current opacity-40" /></span>
+          {i ? null : <span className={mesEmbaixo}>{faltam === 1 ? "falta 1" : `faltam ${faltam}`}</span>}
+        </li>
+      )) : null}
+    </ol>
   );
 }
 
 export function DetalheAno({ n, dias, semData, atual }: { n: Numeros; dias: number; semData: number; atual: boolean }) {
-  const meses = [...MESES.keys()].reverse().map((m) => ({ m, livros: n.lidos.filter((l) => mesDe(l) === m) }));
-  const grupos = [...meses, { m: -1, livros: n.lidos.filter((l) => mesDe(l) < 0) }].filter((g) => g.livros.length);
-  const incompleto = n.paginasConhecidas < n.total;
+  const grupos = [...MESES.keys(), -1].map((m) => ({ m, livros: n.lidos.filter((l) => mesDe(l) === m) })).filter((g) => g.livros.length);
   const resumo = juntar([
-              n.paginasConhecidas ? `${incompleto ? "pelo menos " : ""}${numero(n.paginas)} páginas` : "",
-              dias ? `cerca de ${numero(dias)} ${dias === 1 ? "dia" : "dias"} de leitura` : "",
-              n.media != null ? `nota média ${nota(n.media)}` : "",
-            ].filter(Boolean));
+    n.paginasConhecidas ? `${n.paginasConhecidas < n.total ? "pelo menos " : ""}${numero(n.paginas)} páginas` : "",
+    dias ? `cerca de ${numero(dias)} ${dias === 1 ? "dia" : "dias"} de leitura` : "",
+    n.media != null ? `nota média ${nota(n.media)}` : "",
+  ].filter(Boolean));
+  const faltam = n.faltam ?? 0;
   return (
     <>
-      <div className={`${palco} flex items-end justify-between gap-2 lg:col-span-2 lg:items-center lg:justify-start lg:gap-16 lg:pb-8`}>
-        <div className="min-w-0 self-start lg:self-center">
-          <p className="text-[64px] leading-none font-medium tracking-tight text-[var(--acento)] tabular-nums">{numero(n.total)}</p>
-          <p className="mt-1 text-[16px] leading-snug font-medium">{n.total === 1 ? "livro" : "livros"} em {n.ano}</p>
-          {n.meta ? (
-            <p className="mt-4 text-[14px] leading-snug">
-              {n.faltam ? <><strong className="block text-[var(--acento)]">{n.faltam === 1 ? "falta 1" : `faltam ${numero(n.faltam)}`}</strong>para {numero(n.meta)}, cerca de {n.porSemana.toLocaleString("pt-BR")} por semana</> : <strong className="text-[var(--acento)]">meta de {numero(n.meta)} alcançada</strong>}
-            </p>
-          ) : null}
-          {atual ? <Link href="/perfil/editar" className="mt-1 inline-flex min-h-11 items-center text-[14px] font-semibold text-[var(--acento)]">{n.meta ? "editar meta" : "definir meta"}</Link> : null}
+      <div className={`${palco} flex items-center gap-5 lg:col-span-2 lg:gap-8 lg:pb-8`}>
+        <p className="flex-none text-[88px] leading-[.9] font-medium tracking-[-.06em] text-[var(--acento)] tabular-nums lg:text-[136px]">{numero(n.total)}</p>
+        <div className="min-w-0">
+          <p className="text-[17px] leading-snug font-semibold lg:text-[24px]">{n.total === 1 ? "livro" : "livros"} em {n.ano}</p>
+          {n.total ? <p className="mt-0.5 text-[15px] leading-snug lg:text-[18px]">{resumo}</p> : null}
+          <p className="text-[15px] leading-snug lg:text-[18px]">
+            {n.meta ? (faltam ? `${faltam === 1 ? "falta 1" : `faltam ${numero(faltam)}`} para a meta de ${numero(n.meta)}, cerca de ${n.porSemana.toLocaleString("pt-BR")} por semana` : `meta de ${numero(n.meta)} alcançada`) : null}
+          </p>
+          {atual ? <Link href="/perfil/editar" className="inline-flex min-h-11 items-center text-[15px] font-semibold text-[var(--acento)]">{n.meta ? "editar meta" : "definir meta"}</Link> : null}
         </div>
-        {n.meta ? <Xicara parte={n.total / n.meta} /> : null}
-        {n.total ? <p className="hidden max-w-[300px] text-[22px] leading-snug font-medium lg:block">{resumo}</p> : null}
       </div>
       <Folha className="lg:col-span-2">
-        {n.total ? <p className="text-[18px] leading-snug font-medium lg:hidden">{resumo}</p> : null}
-        <Estante grupos={[...grupos].sort((a, b) => (a.m < 0 ? 12 : a.m) - (b.m < 0 ? 12 : b.m))} total={n.total} />
-        <div className="mt-5 space-y-[3px] lg:hidden">
-          {grupos.map((g) => (
-            <div key={g.m} className="flex gap-2.5">
-              <span className="w-8 flex-none pt-3 text-[13px] font-semibold">{g.m < 0 ? <><span aria-hidden>—</span><span className="sr-only">sem mês</span></> : MESES[g.m].slice(0, 3).toLowerCase()}</span>
-              <ul className="min-w-0 flex-1 space-y-[3px]">
-                {g.livros.map((l, i) => {
-                  const { h, fundo, tinta } = lombadaDe(l.id);
-                  return (
-                    <li key={`${l.id}-${i}`} style={{ width: `${[96, 90, 100, 86, 94][h % 5]}%`, marginLeft: `${[2, 5, 0, 7, 3][h % 5]}%` }}>
-                      <Link href={`/livro/${l.id}`} style={{ background: fundo, color: tinta }} className="flex min-h-11 items-center justify-between gap-2.5 rounded-[4px_8px_8px_4px] px-3.5 shadow-[inset_5px_0_0_rgba(0,0,0,.14),0_1px_0_rgba(39,39,37,.25)]">
-                        <span className="truncate font-revista text-[16px]">{tituloLimpo(l.titulo)}</span>
-                        {l.nota ? <span className="flex-none text-[13px] font-semibold">{nota(l.nota)} ★</span> : null}
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-          ))}
-        </div>
+        <Estante grupos={grupos} faltam={faltam} altura={190} className="flex lg:hidden" />
+        <Estante grupos={grupos} faltam={faltam} altura={200} className="hidden lg:flex lg:pr-20" />
         {semData ? <p className="mt-5 text-[14px] text-cinza">{contar(semData)} sem data. <Link href="/estantes/lidos" className="font-semibold text-bordo">Preencher datas</Link></p> : null}
       </Folha>
     </>
