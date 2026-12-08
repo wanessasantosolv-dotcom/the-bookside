@@ -7,7 +7,7 @@ import { BlocoDaFase } from "@/components/clube/BlocoDaFase";
 import { BuscarLivro } from "@/components/clube/BuscarLivro";
 import { ResumoConquistas } from "@/components/clube/Conquistas";
 import { useClube } from "@/components/clube/Contexto";
-import { FaseEncontro, FaseEscolher, FaseFechar, FaseLendo, NotaPendente } from "@/components/clube/Fases";
+import { FaseEncontro, FaseEscolher, FaseFechar, NotaPendente } from "@/components/clube/Fases";
 import { adicionarLidoAoClube, fichasDoClube, type Ficha, type LivroDoClube } from "@/lib/clubes";
 import { useConsulta } from "@/lib/social";
 
@@ -171,9 +171,8 @@ export default function ClubePage() {
           <FaseEscolher />
           <NotaPendente />
         </>
-      ) : fase === "lendo" ? (
-        <FaseLendo />
-      ) : fase === "encontro" ? (
+      ) : fase === "lendo" || fase === "encontro" ? (
+        // o livro sempre em cima; se há encontro marcado, o cartãozinho dele vem embaixo
         <FaseEncontro />
       ) : (
         <FaseFechar />
