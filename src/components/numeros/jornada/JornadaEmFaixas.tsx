@@ -1,5 +1,6 @@
 "use client";
 
+import { diaDaData } from "@/lib/datas";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { CapaLivro } from "@/components/CapaLivro";
@@ -105,7 +106,7 @@ export function JornadaEmFaixas() {
   const [ano, setAno] = useState(atual);
   const concluidas = useMemo(() => leiturasConcluidas(livros), [livros]);
   const anos = useMemo(
-    () => [...new Set([atual, ...concluidas.map((l) => Number(l.lidoEm?.slice(0, 4))).filter((a) => a >= 1900 && a <= atual)])].sort((a, b) => b - a),
+    () => [...new Set([atual, ...concluidas.map((l) => Number(diaDaData(l.lidoEm)?.slice(0, 4))).filter((a) => a >= 1900 && a <= atual)])].sort((a, b) => b - a),
     [concluidas, atual],
   );
   const visivel = anos.includes(ano) ? ano : atual;

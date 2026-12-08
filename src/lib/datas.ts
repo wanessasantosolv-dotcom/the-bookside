@@ -11,7 +11,7 @@ export const dataDoDia = (dia: string) =>
 
 /** data salva → "AAAA-MM-DD" */
 export const diaDaData = (iso?: string) =>
-  iso ? diaLocal(new Date(iso)) : undefined;
+  iso ? (iso.length === 10 ? iso : diaLocal(new Date(iso))) : undefined;
 
 /** dias de leitura entre o início e a conclusão, contando os dois dias (a mesma regra da jornada) */
 export function diasEntre(inicio?: string, fim?: string) {
