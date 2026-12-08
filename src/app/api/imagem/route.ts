@@ -3,7 +3,8 @@ import { NextResponse, type NextRequest } from "next/server";
 /**
  * Capas de livro pelo próprio app: para montar a imagem do story, o navegador
  * só consegue "fotografar" imagens do mesmo endereço do app.
- * Só aceita os sites de capas que o app usa.
+ * Só aceita os sites de capas que o app usa e as imagens públicas do próprio
+ * Storage (as capas que a pessoa enviou).
  */
 const PERMITIDOS = [
   "books.google.com",
@@ -11,6 +12,11 @@ const PERMITIDOS = [
   "covers.openlibrary.org",
   "archive.org",
 ];
+
+function doStorage(alvo: URL) {
+  const base = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  return !!base && alvo.origin === new URL(base).origin && alvo.pathname.startsWith("/storage/v1/object/public/imagens/");
+}
 
 export async function GET(req: NextRequest) {
   const url = req.nextUrl.searchParams.get("url");
@@ -22,9 +28,10 @@ export async function GET(req: NextRequest) {
   }
   if (
     (alvo.protocol !== "https:" && alvo.protocol !== "http:") ||
-    !PERMITIDOS.some(
-      (h) => alvo.hostname === h || alvo.hostname.endsWith(`.${h}`),
-    )
+    (!doStorage(alvo) &&
+      !PERMITIDOS.some(
+        (h) => alvo.hostname === h || alvo.hostname.endsWith(`.${h}`),
+      ))
   )
     return new NextResponse("site não permitido", { status: 400 });
   alvo.protocol = "https:";

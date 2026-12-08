@@ -123,21 +123,20 @@ function LivrosDoMes({ livros }: { livros: LivroSalvo[] }) {
 }
 
 /**
- * O caminho do ano: uma fita liga os meses, com as capas e os marcos no lugar
- * em que aconteceram. No celular ela desce de dezembro a janeiro e o mês abre
+ * O caminho do ano: uma fita liga os meses, com as capas no lugar em que
+ * aconteceram. No celular ela desce de dezembro a janeiro e o mês abre
  * ali mesmo; no computador corre de janeiro a dezembro e o mês abre embaixo.
  */
 export function DetalheMeses({ n, inicial }: { n: Numeros; inicial: number }) {
   const [mes, setMes] = useState(inicial);
   const [aberto, setAberto] = useState<number | null>(null);
   const [lado, setLado] = useState<"maior" | "menor">("maior");
-  const marcantes = marcantesDoAno(n);
   const porMes = MESES.map((nome, m) => ({ m, nome: nome.toLowerCase(), livros: n.lidos.filter((l) => mesDe(l) === m) }));
   const cheio = Math.max(...porMes.map((x) => x.livros.length));
   const meses = porMes.map((x) => ({
     ...x,
     ex: extremos(x.livros)[lado],
-    marcos: [x.livros.length === cheio ? "mês mais cheio" : "", ...marcantes.filter((d) => mesDe(d.livro) === x.m).map((d) => d.rotulo)].filter(Boolean),
+    cheio: x.livros.length === cheio,
   }));
   const semMes = n.lidos.filter((l) => mesDe(l) < 0).length;
   const atual = meses[mes];
@@ -153,7 +152,7 @@ export function DetalheMeses({ n, inicial }: { n: Numeros; inicial: number }) {
     );
   };
   const rotulo = (x: (typeof meses)[number]) =>
-    [x.nome, contar(x.livros.length), x.ex.nota ? `${lado} nota ${nota(x.ex.nota)}: ${juntar(x.ex.livros.map((l) => l.titulo))}` : "", ...x.marcos].filter(Boolean).join(", ");
+    [x.nome, contar(x.livros.length), x.ex.nota ? `${lado} nota ${nota(x.ex.nota)}: ${juntar(x.ex.livros.map((l) => l.titulo))}` : "", x.cheio ? "mês mais cheio" : ""].filter(Boolean).join(", ");
 
   return (
     <div className="pb-8 lg:col-span-2">
@@ -179,7 +178,7 @@ export function DetalheMeses({ n, inicial }: { n: Numeros; inicial: number }) {
                 <span className={`absolute top-1/2 flex w-[43%] -translate-y-1/2 flex-col ${direita ? "left-5 items-end text-right" : "right-5 items-start"}`}>
                   <span className="text-[22px] leading-tight font-bold tracking-[-.02em]">{x.nome}</span>
                   <span className="text-[14px] leading-snug">{contar(x.livros.length)}{x.ex.nota ? ` · ${nota(x.ex.nota)} ★` : ""}</span>
-                  {x.marcos.length ? <span className="mt-1 rounded-[10px] bg-[var(--faixa)] text-[13px] leading-snug font-semibold text-[var(--acento)]">{x.marcos.join(", ")}</span> : null}
+                  {x.cheio ? <span className="mt-1 rounded-[10px] bg-[var(--faixa)] text-[13px] leading-snug font-semibold text-[var(--acento)]">mês mais cheio</span> : null}
                 </span>
               </button>
               {aberto === x.m ? <div className={`relative mx-5 my-1 rounded-2xl p-4 text-ameixa ${css.bloco} ${css.surge}`}><LivrosDoMes livros={x.livros} /></div> : null}
@@ -201,7 +200,7 @@ export function DetalheMeses({ n, inicial }: { n: Numeros; inicial: number }) {
                   <span className="grid h-24 place-items-center transition-transform group-enabled:group-hover:-translate-y-1">{leque(x, true)}</span>
                   <span className={`mt-1.5 rounded-full px-2.5 text-[16px] leading-7 font-bold ${x.m === mes ? "bg-[var(--acento)] text-[var(--faixa)]" : ""}`}>{x.nome.slice(0, 3)}</span>
                   {x.livros.length ? <span className="text-[13px] leading-snug whitespace-nowrap">{contar(x.livros.length)}</span> : null}
-                  {x.marcos.length ? <span className="mt-0.5 px-1 text-[12px] leading-tight font-semibold text-[var(--acento)]">{x.marcos.join(", ")}</span> : null}
+                  {x.cheio ? <span className="mt-0.5 px-1 text-[12px] leading-tight font-semibold text-[var(--acento)]">mês mais cheio</span> : null}
                 </button>
               </li>
             ))}
