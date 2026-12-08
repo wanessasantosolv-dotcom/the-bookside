@@ -10,7 +10,7 @@ type Obra = Curadoria["sementes"][number];
 const LIMITE = 10;
 const edicoes: Record<string, { id?: string; capa: string }> = capas;
 
-function livroDaObra(obra: Obra): LivroCatalogo {
+export function livroDaObra(obra: Obra): LivroCatalogo {
   const chave = `${chaveTitulo(obra.titulo)}|${chaveTitulo(obra.autor)}`;
   const edicao = edicoes[chave];
   const id = edicao?.id ?? `curadoria-${chave.replaceAll(" ", "-").replace("|", "--")}`;

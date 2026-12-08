@@ -1,5 +1,6 @@
 "use client";
 
+import { ConviteLivreiro } from "@/components/biblioteca/ConviteLivreiro";
 import { Voltar } from "@/components/Voltar";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -77,7 +78,7 @@ export function ConteudoDescobrir({ integrado = false }: { integrado?: boolean }
         <div className={buscando ? "mx-auto w-full max-w-[960px]" : "w-full"}>
           <Busca modo={{ tipo: "descobrir" }} chaveSessao="bookside-busca-descobrir" placeholder="Buscar livros, autores, temas" sugestoes={[]} onAtiva={setBuscando} controle={definirControle} />
         </div>
-        {!buscando?<Link href="/descobrir/biblioteca" className="group relative mt-4 flex min-h-[126px] items-center overflow-hidden rounded-xl border border-[#d9c4ae] bg-[#f7ead8] text-[#652638] transition-colors hover:bg-[#f2e2cb] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#752638] sm:min-h-[150px] lg:min-h-[166px]"><div className="relative z-10 min-w-0 flex-1 py-4 pl-4 pr-1 sm:py-5 sm:pl-6"><p className="text-[9px] font-semibold uppercase tracking-[.13em] text-[#946b5a] sm:text-[10px]">Curadoria personalizada</p><p className="mt-1 font-revista text-[21px] leading-[1.1] sm:text-[27px]">Converse com o livreiro</p><p className="mt-1.5 max-w-[36ch] text-[11px] leading-relaxed text-[#70564c] sm:text-[13px]">Descubra sua próxima leitura com a ajuda do nosso gato.</p><span className="mt-2 inline-flex items-center gap-1.5 text-[11px] font-semibold sm:text-xs">Entrar na biblioteca <span aria-hidden className="transition-transform group-hover:translate-x-1">→</span></span></div><div className="relative w-[38%] max-w-[310px] shrink-0 self-stretch sm:w-[42%]"><img src="/biblioteca/a_clean_illustration_on_transparent_cream_friendly%20(1).png" alt="" className="absolute inset-0 h-full w-full object-contain object-right-bottom" /></div></Link>:null}
+        {!buscando ? <ConviteLivreiro /> : null}
         {hidratado && !buscando ? (
           <div className="mt-5 grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_clamp(290px,27vw,400px)] lg:items-start lg:gap-7">
             <div className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-7">
@@ -114,8 +115,8 @@ function OQueAcharam({ livro }: { livro: Indicacao }) {
           </span>
           <span className="text-cinza">
             {livro.avaliacoesApp === 1
-              ? "nota de 1 leitora do the bookside"
-              : `média de ${livro.avaliacoesApp ?? "várias"} leitoras do the bookside`}
+              ? "nota de 1 leitor do the bookside"
+              : `média de ${livro.avaliacoesApp ?? "várias"} leitores do the bookside`}
           </span>
         </p>
       ) : null}

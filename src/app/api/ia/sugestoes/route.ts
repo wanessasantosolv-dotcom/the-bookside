@@ -26,7 +26,7 @@ const texto = (v: unknown, max: number) =>
   typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, max) : "";
 
 const SISTEMA = `Você é uma livreira brasileira que indica livros.
-Recebe livros que a pessoa amou, livros que ela não curtiu e o tipo de leitora dela.
+Recebe livros que a pessoa amou, livros que ela não curtiu e o tipo de leitor. Use sempre o masculino ao se referir a quem lê.
 Indique 12 livros que ela provavelmente vai amar e que NÃO estejam nas listas recebidas.
 Prefira livros com edição publicada no Brasil, e dê o título como saiu no Brasil.
 Misture: alguns parecidos com os que ela ama, alguns de autoras brasileiras ou latino-americanas, e um ou dois "fora da caixa".
@@ -77,7 +77,7 @@ export async function POST(req: Request) {
     `Amou: ${amados.join("; ") || "(ainda não avaliou)"}`,
     `Não curtiu: ${naoCurtiu.join("; ") || "-"}`,
     `Gêneros que lê: ${generos.join(", ") || "-"}`,
-    tipo ? `Tipo de leitora: ${tipo}` : "",
+    tipo ? `Tipo de leitor: ${tipo}` : "",
     `Já tem na estante (não indique): ${tenho.join("; ") || "-"}`,
   ]
     .filter(Boolean)

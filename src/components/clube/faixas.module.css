@@ -1,0 +1,18 @@
+/*
+ * As faixas do ranking do clube: as mesmas cores da jornada, para o app falar
+ * uma língua só. --acento passa AA sobre --faixa.
+ */
+.cor { background: var(--faixa); color: var(--texto); }
+.f0 { --faixa: #f1dfa0; --texto: #272725; --acento: #75132c; }
+.f1 { --faixa: #c9d3ee; --texto: #272725; --acento: #75132c; }
+.f2 { --faixa: #ecaabb; --texto: #272725; --acento: #75132c; }
+.f3 { --faixa: #e8d1ae; --texto: #272725; --acento: #75132c; }
+.f4 { --faixa: #d5dd76; --texto: #272725; --acento: #75132c; }
+.f5 { --faixa: #c9d2b8; --texto: #272725; --acento: #75132c; }
+
+:global(html[data-modo="escuro"]) .f0 { --faixa: #4a3d1c; --texto: #f2efe7; --acento: #f6c3cf; }
+:global(html[data-modo="escuro"]) .f1 { --faixa: #2b3654; --texto: #f2efe7; --acento: #f6c3cf; }
+:global(html[data-modo="escuro"]) .f2 { --faixa: #5a2c3a; --texto: #f2efe7; --acento: #f6c3cf; }
+:global(html[data-modo="escuro"]) .f3 { --faixa: #4c3a27; --texto: #f2efe7; --acento: #f6c3cf; }
+:global(html[data-modo="escuro"]) .f4 { --faixa: #42471c; --texto: #f2efe7; --acento: #f6c3cf; }
+:global(html[data-modo="escuro"]) .f5 { --faixa: #363f2e; --texto: #f2efe7; --acento: #f6c3cf; }

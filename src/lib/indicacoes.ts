@@ -25,7 +25,7 @@ import { usePerfil, type LivroSalvo } from "@/lib/perfil-store";
 import { supabase } from "@/lib/supabase";
 import { RESERVA } from "@/lib/reserva";
 import { arquetipos, type ArquetipoId } from "@/lib/teste";
-import { CATALOGO as CARTAS_ENTRELINHAS, ehCarta } from "@/lib/entrelinhas";
+import { CATALOGO as CARTAS_ENTRELINHAS, ehCarta, nomeDaCarta } from "@/lib/entrelinhas";
 import { useEntrelinhas } from "@/lib/entrelinhas-store";
 
 export type Indicacao = LivroBusca & {
@@ -414,7 +414,7 @@ async function montar(
     // a curadoria da carta de nas entrelinhas (títulos reais, achados no catálogo)
     ...cartaDaPessoa().flatMap((c) => CARTAS_ENTRELINHAS[c].curadoria.map((x) =>
         livrosDoGoogle(`intitle:"${x.titulo}" inauthor:"${x.autor}"`, "pt", undefined, { inicio: 0 })
-          .then((l) => l.filter((y) => y.capa && emPortugues(y)).slice(0, 1).map((y) => ({ ...y, motivo: `pra ${CARTAS_ENTRELINHAS[c].nome}` })))
+          .then((l) => l.filter((y) => y.capa && emPortugues(y)).slice(0, 1).map((y) => ({ ...y, motivo: `pela carta ${nomeDaCarta(c, usePerfil.getState().tratamento)}` })))
           .catch(() => [] as Indicacao[]),
       ),
     ),

@@ -13,7 +13,7 @@ type Passo = { alvo?: string; titulo: string; texto: string };
 
 const PASSOS: Passo[] = [
   {
-    titulo: "bem-vinda ao the bookside ✦",
+    titulo: "bem-vindo ao the bookside ✦",
     texto:
       "um passeio de 1 minuto pelo app. eu acendo cada lugar e conto pra que serve.",
   },
@@ -21,7 +21,7 @@ const PASSOS: Passo[] = [
     alvo: "lendo",
     titulo: "o que você está lendo",
     texto:
-      "atualize a página em que parou, abra o modo foco (⏱) para ler com cronômetro e marque “terminei” quando acabar. dá para ler o mesmo livro com uma amiga, cada uma na sua página, sem precisar de clube: é o co-read, em comunidade.",
+      "atualize a página em que parou, abra o modo foco (⏱) para ler com cronômetro e marque “terminei” quando acabar. dá para ler o mesmo livro com um amigo, cada um na sua página, sem precisar de clube: é o co-read, em comunidade.",
   },
   {
     alvo: "publicar",
@@ -51,7 +51,7 @@ const PASSOS: Passo[] = [
     alvo: "desafios",
     titulo: "desafios de leitura",
     texto:
-      "metas e desafios pra se desafiar: sozinha, com amigas ou com o clube. escolha um modelo ou crie o seu.",
+      "metas e desafios pra se desafiar: sozinho, com amigos ou com o clube. escolha um modelo ou crie o seu.",
   },
   {
     alvo: "aba-estantes",

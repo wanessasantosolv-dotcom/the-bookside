@@ -162,7 +162,7 @@ export const casasDoBingo: Regra[] = [
   },
   {
     id: "autora-nova",
-    texto: "uma autora nova pra você",
+    texto: "um autor novo pra você",
     vale: (l, todos, inicio) =>
       !todos.some(
         (o) =>

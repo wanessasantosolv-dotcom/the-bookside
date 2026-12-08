@@ -6,7 +6,7 @@ import { CapaLivro } from "@/components/CapaLivro";
 import { dadosDoTermino, PerguntaTermino } from "@/components/PerguntaTermino";
 import { buscarLivros, chaveTitulo, type LivroBusca } from "@/lib/catalogo";
 import { corDoLivro } from "@/lib/cores";
-import { CATALOGO, type CartaId } from "@/lib/entrelinhas";
+import { CATALOGO, nomeDaCarta, type CartaId } from "@/lib/entrelinhas";
 import { usePerfil, type StatusLivro } from "@/lib/perfil-store";
 
 const norm = (s: string) =>
@@ -34,6 +34,7 @@ async function resolver(titulo: string, autor: string, signal: AbortSignal): Pro
  */
 export function Recomendacoes({ carta }: { carta: CartaId }) {
   const c = CATALOGO[carta];
+  const forma = usePerfil((s) => s.tratamento);
   const livros = usePerfil((s) => s.livros);
   const guardarLivro = usePerfil((s) => s.guardarLivro);
   const [achados, setAchados] = useState<(LivroBusca | null)[] | null>(null);
@@ -69,7 +70,7 @@ export function Recomendacoes({ carta }: { carta: CartaId }) {
           mais em Descobrir
         </Link>
       </div>
-      <p className="mt-1 text-[12px] text-cinza">A curadoria de {c.nome}, para complementar o que você já gosta de ler.</p>
+      <p className="mt-1 text-[12px] text-cinza">A curadoria da carta {nomeDaCarta(carta, forma)}, para complementar o que você já gosta de ler.</p>
       <ul className="mt-5 grid gap-5 sm:grid-cols-2">
         {achados === null
           ? [0, 1].map((i) => (

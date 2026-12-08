@@ -104,7 +104,7 @@ function Busca() {
         <input
           type="search"
           autoFocus
-          placeholder="título, autora ou isbn"
+          placeholder="título, autor ou isbn"
           value={busca}
           onChange={(e) => setBusca(e.target.value)}
           className="h-12 w-full rounded-pill border border-bege bg-creme-quente pr-3.5 pl-[42px] text-[15px] outline-none placeholder:text-cinza focus:border-bordo focus:ring-1 focus:ring-bordo"

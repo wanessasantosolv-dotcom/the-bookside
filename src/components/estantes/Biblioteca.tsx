@@ -169,7 +169,7 @@ function Detalhes({ l }: { l: LivroSalvo }) {
       <span className="mt-0.5 block truncate text-[11px] text-cinza">{l.autor}</span>
       <span className="mt-1.5 flex items-center gap-2 text-[11px] text-tinta-suave">
         <span>{l.soNaLista ? "só na lista" : NOME_STATUS[statusDe(l)]}</span>
-        {l.nota ? <span className="text-citacao-tinta" aria-label={`nota ${l.nota}`}>{estrelas(l.nota)}</span> : null}
+        {l.nota ? <span className="text-bordo" aria-label={`nota ${l.nota}`}>{estrelas(l.nota)}</span> : null}
       </span>
       {statusDe(l) === "lendo" && p !== null ? (
         <span className="mt-1.5 flex items-center gap-2 text-[10px] text-cinza">
@@ -568,7 +568,7 @@ export function ListaDeLivros({
               {extras.length ? <span className="mt-0.5 hidden truncate text-[11px] text-cinza sm:block">em {extras.join(", ")}</span> : null}
             </div>
             <span className="hidden text-[12px] text-tinta-suave sm:block"><PontoStatus l={l} />{l.soNaLista ? "só na lista" : NOME_STATUS[statusDe(l)]}</span>
-            <span className="hidden text-[12px] text-citacao-tinta sm:block" aria-label={l.nota ? `nota ${l.nota}` : "sem nota"}>
+            <span className="hidden text-[12px] text-bordo sm:block" aria-label={l.nota ? `nota ${l.nota}` : "sem nota"}>
               {l.nota ? estrelas(l.nota) : <span className="text-cinza">—</span>}
             </span>
             <span className="hidden items-center gap-2 text-[11px] text-cinza sm:flex">

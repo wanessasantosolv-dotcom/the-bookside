@@ -85,7 +85,7 @@ export default function PessoasPage() {
                 fazer match ✦
               </b>
               <span className="text-[12px] text-tinta-suave">
-                ache leitoras que leem parecido com você
+                ache leitores que leem parecido com você
               </span>
             </span>
             <span aria-hidden className="text-lg text-bordo">

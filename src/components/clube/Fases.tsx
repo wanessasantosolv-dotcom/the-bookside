@@ -4,12 +4,14 @@ import Link from "next/link";
 import { useState } from "react";
 import { CapaAuto } from "@/components/CapaAuto";
 import { BuscarLivro } from "@/components/clube/BuscarLivro";
-import { fases, useClube, type Fase, nomeCurto } from "@/components/clube/Contexto";
-import { Avatares, EstrelasInput } from "@/components/clube/Pecas";
+import { Roleta } from "@/components/clube/Roleta";
+import { metasCom, useClube, nomeCurto } from "@/components/clube/Contexto";
+import { Avatares } from "@/components/clube/Pecas";
 import { Avatar } from "@/components/social/Pessoas";
 import {
   comecarLeitura,
   desmarcarEncontro,
+  editarClube,
   encerrarLeitura,
   escolherLivroDaVez,
   fichasDe,
@@ -18,9 +20,9 @@ import {
   marcarMarca,
   marcarProgresso,
   minhasSugestoesNoMes,
+  mudarPrazo,
   presencasDe,
   responderPresenca,
-  salvarFicha,
   sugerir,
   votar,
   type Encontro,
@@ -28,8 +30,10 @@ import {
   type RespostaPresenca,
   type LivroDoClube,
 } from "@/lib/clubes";
+import { FichaDoClube } from "@/components/clube/FichaDoClube";
 import { usePerfil } from "@/lib/perfil-store";
-import { useConsulta } from "@/lib/social";
+import { marcaDe } from "@/lib/conversa";
+import { atividadesDoClube, publicarAtividade, useConsulta } from "@/lib/social";
 
 // ───────── peças pequenas ─────────
 
@@ -54,38 +58,6 @@ function Cartao({ children, className = "" }: { children: React.ReactNode; class
   return <section className={`rounded-2xl border border-linha bg-creme-quente p-5 ${className}`}>{children}</section>;
 }
 
-/** a estrela de sete pontas do i da marca */
-const ESTRELA = "12.00,0.50 14.73,6.32 20.99,4.83 18.14,10.60 23.21,14.56 16.93,15.93 16.99,22.36 12.00,18.30 7.01,22.36 7.07,15.93 0.79,14.56 5.86,10.60 3.01,4.83 9.27,6.32";
-
-/** cada fase tem a sua cor; a classe "inverso" mantém o par de contraste no modo escuro */
-const VISUAL: Record<Fase, { nome: string; frase: string; cor: string }> = {
-  escolher: { nome: "escolhendo", frase: "qual vai ser o próximo livro?", cor: "bg-manteiga text-ameixa" },
-  lendo: { nome: "lendo", frase: "depois vem o encontro", cor: "bg-bordo text-creme" },
-  encontro: { nome: "encontro", frase: "a conversa já tem data", cor: "bg-rosa-claro text-ameixa" },
-  fechar: { nome: "fechando", frase: "falta só a nota de vocês", cor: "bg-citrico text-ameixa" },
-};
-
-/** Onde o clube está no ciclo, num bloco só: a cor diz a fase, as estrelas contam o caminho. */
-export function BlocoDaFase({ fase }: { fase: Fase }) {
-  const atual = fases.findIndex((f) => f.id === fase);
-  const v = VISUAL[fase];
-  return (
-    <section aria-label="Fase do clube" className={`inverso rounded-2xl p-5 ${v.cor}`}>
-      <div className="flex items-center justify-between gap-4">
-        <h2 className="text-[26px] leading-tight font-medium">{v.nome}</h2>
-        <span role="img" aria-label={`fase ${atual + 1} de ${fases.length}`} className="flex flex-none gap-1.5">
-          {fases.map((f, i) => (
-            <svg key={f.id} viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden className={i <= atual ? "" : "opacity-25"}>
-              <polygon points={ESTRELA} />
-            </svg>
-          ))}
-        </span>
-      </div>
-      <p className="mt-1 text-[14px]">{v.frase}</p>
-    </section>
-  );
-}
-
 function LivroGrande({ l, sobre }: { l: LivroDoClube; sobre?: string }) {
   return (
     <div className="flex items-center gap-4">
@@ -99,13 +71,85 @@ function LivroGrande({ l, sobre }: { l: LivroDoClube; sobre?: string }) {
   );
 }
 
+/** Até quando ler: uma data, ou sem data para terminar (vazio). */
+function AteQuando({ valor, aoMudar }: { valor: string; aoMudar: (v: string) => void }) {
+  return (
+    <div>
+      <label className="block">
+        <span className={rotulo}>Ler até</span>
+        <input
+          type="date"
+          value={valor}
+          min={daquiA(0)}
+          disabled={!valor}
+          onChange={(e) => e.target.value && aoMudar(e.target.value)}
+          className="mt-1 block w-full min-w-0 rounded-xl border border-linha bg-creme-quente px-3 py-3 text-[16px] outline-none focus:border-bordo disabled:opacity-50"
+        />
+      </label>
+      <label className="mt-1 flex min-h-11 cursor-pointer items-center gap-3 text-[14px] text-tinta">
+        <input type="checkbox" checked={!valor} onChange={(e) => aoMudar(e.target.checked ? "" : daquiA(30))} className="size-5 accent-bordo" />
+        Sem data para terminar
+      </label>
+    </div>
+  );
+}
+
+/** Quem organiza muda o prazo com a leitura em andamento. */
+function MudarPrazo({ l, aoFechar }: { l: LivroDoClube; aoFechar: () => void }) {
+  const { recarregar } = useClube();
+  const atual = l.prazo?.slice(0, 10) ?? "";
+  const [prazo, setPrazo] = useState(atual && atual < daquiA(0) ? daquiA(14) : atual);
+  const [ocupado, setOcupado] = useState(false);
+  const [erro, setErro] = useState(false);
+  return (
+    <div className="mt-4 rounded-2xl border border-linha bg-creme p-4">
+      <AteQuando valor={prazo} aoMudar={setPrazo} />
+      <div className="mt-4 flex gap-2">
+        <button
+          type="button"
+          disabled={ocupado}
+          onClick={async () => {
+            setOcupado(true);
+            setErro(false);
+            try {
+              await mudarPrazo(l.id, prazo || null);
+              recarregar();
+              aoFechar();
+            } catch {
+              setErro(true);
+              setOcupado(false);
+            }
+          }}
+          className="min-h-12 flex-1 rounded-pill bg-bordo px-4 text-[14px] font-semibold text-creme disabled:opacity-50"
+        >
+          {ocupado ? "Salvando…" : prazo ? `Ler até ${dia(prazo)}` : "Deixar sem data"}
+        </button>
+        <button type="button" onClick={aoFechar} className={botaoLeve}>
+          Cancelar
+        </button>
+      </div>
+      {erro ? <p role="alert" className="mt-2 text-[13px] text-erro">Não deu para salvar. Tente de novo.</p> : null}
+    </div>
+  );
+}
+
 // ───────── 1 · escolher ─────────
 
 export function FaseEscolher() {
-  const { clube, sugeridos, membros, jeito, organizo, eu, recarregar } = useClube();
+  const { clube, sugeridos, membros, jeito, organizo, eu, recarregar, votacao } = useClube();
   const [buscando, setBuscando] = useState<"sugerir" | "escolher" | null>(null);
+  const [ate, setAte] = useState(daquiA(3));
+  const hojeIso = daquiA(0);
+  // na votação: primeiro sugestões, depois votação aberta (com data para acabar, se quiser)
+  const etapa: "sugestoes" | "aberta" | "encerrada" | null =
+    jeito !== "votacao" ? null : !votacao.aberta ? "sugestoes" : votacao.ate && votacao.ate < hojeIso ? "encerrada" : "aberta";
+  const maisVotos = Math.max(0, ...sugeridos.map((l) => l.votos.length));
+  const empatados = etapa && maisVotos > 0 ? sugeridos.filter((l) => l.votos.length === maisVotos) : [];
   const [escolhido, setEscolhido] = useState<string | null>(null);
+  const [sorteado, setSorteado] = useState(false);
   const [prazo, setPrazo] = useState(daquiA(30));
+  // "escolher outro livro direto": primeiro o livro, depois até quando ler
+  const [direto, setDireto] = useState<LivroDoClube["livro"] | null>(null);
   const [ocupado, setOcupado] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
   const feitas = useConsulta(() => minhasSugestoesNoMes(clube.id), [clube.id, sugeridos.length]);
@@ -118,12 +162,43 @@ export function FaseEscolher() {
     await votar(l.id, !votei).catch(() => setErro("Não deu para votar agora."));
     recarregar();
   }
+
+  async function abrirVotacao(abrir: boolean) {
+    setOcupado(true);
+    setErro(null);
+    try {
+      await editarClube(clube.id, { metas: metasCom(clube, "votacao", abrir ? { aberta: true, desde: new Date().toISOString(), ate: ate || null } : null) });
+      if (abrir)
+        await publicarAtividade({
+          tipo: "clube",
+          livro: { id: `clube-${clube.id}`, titulo: clube.nome, autor: "" },
+          texto: `abriu a votação da próxima leitura${ate ? `, até ${dia(ate)}` : ""}`,
+          clube_id: clube.id,
+        }).catch(() => {});
+      recarregar();
+    } catch {
+      setErro("Não deu para mudar a votação agora.");
+    } finally {
+      setOcupado(false);
+    }
+  }
+
   async function comecar() {
     if (!alvo) return;
     setOcupado(true);
     setErro(null);
     try {
-      await comecarLeitura(clube.id, alvo.id, prazo);
+      await comecarLeitura(clube.id, alvo.id, prazo || null);
+      // a próxima rodada começa de novo pelas sugestões
+      if ((clube.metas as { votacao?: unknown } | null)?.votacao) await editarClube(clube.id, { metas: metasCom(clube, "votacao", null) }).catch(() => {});
+      if (jeito === "sorteio" && sorteado)
+        await publicarAtividade({
+          tipo: "clube",
+          livro: alvo.livro,
+          texto: `sorteou a próxima leitura: ${alvo.livro.titulo}`,
+          clube_id: clube.id,
+          sorteio: { ids: sugeridos.map((x) => x.id), escolhido: alvo.id },
+        }).catch(() => {});
       recarregar();
     } catch {
       setErro("Não deu para começar a leitura. Tente de novo.");
@@ -131,16 +206,68 @@ export function FaseEscolher() {
     }
   }
 
+  async function comecarDireto() {
+    if (!direto) return;
+    setOcupado(true);
+    setErro(null);
+    try {
+      await escolherLivroDaVez(clube.id, direto, prazo || null);
+      if ((clube.metas as { votacao?: unknown } | null)?.votacao) await editarClube(clube.id, { metas: metasCom(clube, "votacao", null) }).catch(() => {});
+      recarregar();
+    } catch {
+      setErro("Não deu para começar a leitura. Tente de novo.");
+      setOcupado(false);
+    }
+  }
+
+  if (direto)
+    return (
+      <Cartao>
+        <p className={rotulo}>Próxima leitura</p>
+        <div className="mt-3 flex items-center gap-4">
+          <CapaAuto livro={direto} className="h-[108px] w-[72px] flex-none rounded-[4px] shadow-sm" />
+          <div className="min-w-0">
+            <h2 className="font-revista text-[24px] leading-tight text-ameixa">{direto.titulo}</h2>
+            <p className="mt-0.5 text-[13px] text-cinza">{direto.autor}</p>
+          </div>
+        </div>
+        <div className="mt-5">
+          <AteQuando valor={prazo} aoMudar={setPrazo} />
+        </div>
+        <button type="button" disabled={ocupado} onClick={comecarDireto} className={`${botao} mt-4`}>
+          {ocupado ? "Começando…" : "Começar a leitura"}
+        </button>
+        <button type="button" disabled={ocupado} onClick={() => (setDireto(null), setErro(null), setBuscando("escolher"))} className={`${link} mt-1`}>
+          Trocar livro
+        </button>
+        {erro ? <p role="alert" className="mt-2 text-[13px] text-erro">{erro}</p> : null}
+      </Cartao>
+    );
+
   return (
     <Cartao>
       <p className={rotulo}>Próxima leitura</p>
       <h2 className="mt-1 font-revista text-[24px] leading-tight text-ameixa">
-        {jeito === "votacao" ? (sugeridos.length ? "Votação aberta" : "Hora de sugerir") : "Sugestões do clube"}
+        {etapa === "sugestoes"
+          ? "Hora de sugerir"
+          : etapa === "aberta"
+            ? `Votação aberta${votacao.ate ? ` até ${dia(votacao.ate)}` : ""}`
+            : etapa === "encerrada"
+              ? "Votação encerrada"
+              : jeito === "sorteio"
+                ? "Roleta da próxima leitura"
+                : "Sugestões do clube"}
       </h2>
       <p className="mt-1 text-[13px] leading-relaxed text-cinza">
-        {jeito === "votacao"
-          ? "Sugira livros e vote em quantos quiser. Quem organiza fecha a votação."
-          : "Sugira livros. Quem organiza escolhe a próxima leitura."}
+        {etapa === "sugestoes"
+          ? "Sugira livros. Quando a lista estiver boa, quem organiza abre a votação."
+          : etapa === "aberta"
+            ? "Vote em quantos quiser. As sugestões fecharam para a votação ser justa."
+            : etapa === "encerrada"
+              ? "Quem organiza vai começar a leitura com o mais votado."
+              : jeito === "sorteio"
+            ? "Sugira livros. Quem organiza gira a roleta e a sorte decide."
+            : "Sugira livros. Quem organiza escolhe a próxima leitura."}
       </p>
 
       {sugeridos.length ? (
@@ -158,7 +285,11 @@ export function FaseEscolher() {
                     {l.sugerido_por ? ` · por ${l.sugerido_por === eu ? "você" : nome(l.sugerido_por)}` : ""}
                   </p>
                 </div>
-                {jeito === "votacao" ? (
+                {etapa === "encerrada" ? (
+                  <span className={`min-w-[52px] rounded-pill px-3 py-2 text-center text-[13px] font-semibold ${l.votos.length === maisVotos && maisVotos ? "bg-bordo text-creme" : "bg-creme text-cinza"}`}>
+                    {l.votos.length}
+                  </span>
+                ) : etapa === "aberta" ? (
                   <button
                     type="button"
                     aria-pressed={votei}
@@ -169,7 +300,7 @@ export function FaseEscolher() {
                     {votei ? "✓ " : ""}
                     {l.votos.length}
                   </button>
-                ) : organizo ? (
+                ) : etapa === "sugestoes" ? null : organizo && jeito === "moderacao" ? (
                   <button
                     type="button"
                     aria-pressed={marcado}
@@ -208,40 +339,92 @@ export function FaseEscolher() {
         <div className="mt-4">
           <BuscarLivro
             rotulo="Escolher a leitura direto"
-            acao="Começar"
+            acao="Escolher"
             aoFechar={() => setBuscando(null)}
-            aoEscolher={async (livro) => {
-              await escolherLivroDaVez(clube.id, livro, prazo);
+            aoEscolher={(livro) => {
               setBuscando(null);
-              recarregar();
+              setDireto(livro);
             }}
           />
         </div>
-      ) : (
+      ) : etapa === "aberta" || etapa === "encerrada" ? null : (
         <button type="button" disabled={restam === 0} onClick={() => setBuscando("sugerir")} className={`${botaoLeve} mt-4 w-full`}>
           + Sugerir livro{restam !== null ? (restam === 0 ? " · limite do mês" : ` · ${restam === 1 ? "resta 1" : `restam ${restam}`}`) : ""}
         </button>
       )}
 
-      {organizo && alvo && !buscando ? (
+      {organizo && etapa === "sugestoes" && !buscando ? (
         <div className="mt-5 border-t border-linha pt-4">
+          {sugeridos.length >= 2 ? (
+            <>
+              <label className="block">
+                <span className={rotulo}>Votação até (opcional)</span>
+                <input type="date" value={ate} min={hojeIso} onChange={(e) => setAte(e.target.value)} className="mt-1 block w-full rounded-xl border border-linha bg-creme px-4 py-2.5 text-[15px]" />
+              </label>
+              <button type="button" disabled={ocupado} onClick={() => abrirVotacao(true)} className={`${botao} mt-3`}>
+                {ocupado ? "Abrindo…" : `Abrir votação · ${sugeridos.length} livros`}
+              </button>
+              <p className="mt-2 text-[12px] text-cinza">Quando a votação abre, as sugestões fecham e todo mundo pode votar.</p>
+            </>
+          ) : (
+            <p className="text-[13px] text-cinza">Com 2 sugestões ou mais, dá para abrir a votação.</p>
+          )}
+        </div>
+      ) : null}
+      {organizo && jeito === "sorteio" && sugeridos.length >= 2 && !buscando ? (
+        <div className="mt-5 border-t border-linha pt-5">
+          <Roleta
+            livros={sugeridos}
+            aoSortear={(l) => {
+              setEscolhido(l.id);
+              setSorteado(true);
+            }}
+          />
+        </div>
+      ) : null}
+      {organizo && alvo && !buscando && etapa !== "sugestoes" && (jeito !== "sorteio" || sorteado || sugeridos.length === 1) ? (
+        <div className="mt-5 border-t border-linha pt-4">
+          {empatados.length > 1 ? (
+            <div className="mb-3">
+              <p className="text-[13px] text-tinta">Empate. Qual começa?</p>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {empatados.map((l) => (
+                  <button
+                    key={l.id}
+                    type="button"
+                    aria-pressed={alvo.id === l.id}
+                    onClick={() => setEscolhido(l.id)}
+                    className={`min-h-10 rounded-pill border px-3 text-[13px] font-semibold ${alvo.id === l.id ? "border-bordo bg-bordo text-creme" : "border-bordo/40 text-bordo"}`}
+                  >
+                    {l.livro.titulo}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ) : null}
           <p className="text-[13px] text-tinta">
-            {jeito === "votacao" ? "Mais votado: " : "Escolhido: "}
+            {jeito === "votacao" ? "Mais votado: " : jeito === "sorteio" ? (sorteado ? "A roleta escolheu: " : "Única sugestão: ") : "Escolhido: "}
             <b className="font-semibold">{alvo.livro.titulo}</b>
           </p>
-          <label className="mt-3 block">
-            <span className={rotulo}>Ler até</span>
-            <input type="date" value={prazo} min={daquiA(1)} onChange={(e) => setPrazo(e.target.value)} className="mt-1 block w-full rounded-xl border border-linha bg-creme px-4 py-2.5 text-[15px]" />
-          </label>
-          <button type="button" disabled={ocupado || !prazo} onClick={comecar} className={`${botao} mt-3`}>
+          <div className="mt-3">
+            <AteQuando valor={prazo} aoMudar={setPrazo} />
+          </div>
+          <button type="button" disabled={ocupado} onClick={comecar} className={`${botao} mt-3`}>
             {ocupado ? "Começando…" : jeito === "votacao" ? "Fechar votação e começar" : "Começar a leitura"}
           </button>
         </div>
       ) : null}
       {organizo && !buscando ? (
-        <button type="button" onClick={() => setBuscando("escolher")} className={`${link} mt-2 block`}>
-          Escolher outro livro direto
-        </button>
+        <div className="mt-2 flex flex-wrap gap-x-5">
+          {etapa === "aberta" || etapa === "encerrada" ? (
+            <button type="button" disabled={ocupado} onClick={() => abrirVotacao(false)} className={link}>
+              Voltar para as sugestões
+            </button>
+          ) : null}
+          <button type="button" onClick={() => setBuscando("escolher")} className={link}>
+            Escolher outro livro direto
+          </button>
+        </div>
       ) : null}
       {erro ? <p role="alert" className="mt-2 text-[13px] text-erro">{erro}</p> : null}
     </Cartao>
@@ -251,7 +434,7 @@ export function FaseEscolher() {
 // ───────── progresso (lendo e encontro) ─────────
 
 function MeuProgresso({ l }: { l: LivroDoClube }) {
-  const { progresso, eu, recarregar } = useClube();
+  const { progresso, fichasDaVez, eu, recarregar } = useClube();
   const livros = usePerfil((s) => s.livros);
   const editarLivro = usePerfil((s) => s.editarLivro);
   const meu = progresso.find((p) => p.usuario_id === eu);
@@ -290,10 +473,16 @@ function MeuProgresso({ l }: { l: LivroDoClube }) {
     }
   }
 
+  // a ficha pode estar no clube, só na estante, ou ainda não existir
+  const noClube = fichasDaVez.some((f) => f.autor === eu);
+  const naEstante = !!(pessoal?.nota || pessoal?.resenha?.trim());
   if (terminei)
     return (
       <div className="rounded-xl bg-creme px-4 py-3 text-[14px] text-tinta">
         <b className="font-semibold">Você terminou.</b> <span className="text-cinza">Agora é esperar a conversa.</span>
+        <Link href={`/clubes/${l.clube_id}/livro/${l.id}`} className="mt-1 block text-[13px] font-semibold text-bordo">
+          {noClube ? "Ver minha ficha" : naEstante ? "Levar minha ficha para o clube" : "Preencher minha ficha"}
+        </Link>
       </div>
     );
   const pct = total && atual ? Math.min(100, Math.round((atual / total) * 100)) : null;
@@ -333,29 +522,27 @@ function MeuProgresso({ l }: { l: LivroDoClube }) {
   );
 }
 
-function Turma() {
-  const { progresso, membros } = useClube();
-  const comecaram = progresso.filter((p) => p.status === "terminei" || (p.numero ?? 0) > 0 || p.status === "lendo").length;
-  const terminaram = progresso.filter((p) => p.status === "terminei").length;
-  return (
-    <p className="mt-3 text-[13px] text-cinza">
-      No clube: {comecaram} de {membros.length} {comecaram === 1 ? "começou" : "começaram"}
-      {terminaram ? ` · ${terminaram} ${terminaram === 1 ? "terminou" : "terminaram"}` : ""}
-    </p>
-  );
-}
 
-function MarcarEncontro({ aoFechar }: { aoFechar: () => void }) {
+const isoDe = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const ehLink = (t: string) => /^(https?:\/\/|meet\.|zoom\.|teams\.)/i.test(t.trim());
+
+/** Marcar (ou mudar) o encontro: dia, hora e onde. Só isso. */
+function MarcarEncontro({ aoFechar, editar }: { aoFechar: () => void; editar?: Encontro }) {
   const { clube, lendo, recarregar } = useClube();
-  const [data, setData] = useState(lendo?.prazo?.slice(0, 10) ?? daquiA(14));
-  const [h, setH] = useState("19:00");
-  const [local, setLocal] = useState("");
+  const inicio = editar ? new Date(editar.quando) : null;
+  const sugestao = lendo?.prazo && lendo.prazo.slice(0, 10) >= isoDe(new Date()) ? lendo.prazo.slice(0, 10) : daquiA(14);
+  const [data, setData] = useState(inicio ? isoDe(inicio) : sugestao);
+  const [h, setH] = useState(inicio ? inicio.toTimeString().slice(0, 5) : "19:00");
+  const [local, setLocal] = useState(editar?.local ?? "");
   const [ocupado, setOcupado] = useState(false);
   const [erro, setErro] = useState(false);
+  const campo = "mt-1 block w-full min-w-0 rounded-xl border border-linha bg-creme-quente px-3 py-3 text-[16px] outline-none focus:border-bordo";
+
   async function salvar() {
     setOcupado(true);
     setErro(false);
     try {
+      if (editar) await desmarcarEncontro(editar.id);
       await marcarEncontro(clube.id, { titulo: lendo ? `Encontro: ${lendo.livro.titulo}` : "Encontro do clube", quando: new Date(`${data}T${h}:00`).toISOString(), local });
       recarregar();
       aoFechar();
@@ -364,32 +551,32 @@ function MarcarEncontro({ aoFechar }: { aoFechar: () => void }) {
       setOcupado(false);
     }
   }
+
   return (
-    <div className="mt-4 rounded-xl border border-linha bg-creme p-4">
-      <p className="text-[13px] font-semibold text-tinta">Marcar encontro</p>
-      <div className="mt-3 grid grid-cols-[1fr_auto] gap-2">
+    <div className="mt-4 rounded-2xl border border-linha bg-creme p-4">
+      <p className="font-revista text-[20px] text-ameixa">{editar ? "Mudar o encontro" : "Marcar encontro"}</p>
+      <div className="mt-3 grid gap-3 sm:grid-cols-[3fr_2fr] sm:gap-2">
         <label>
           <span className={rotulo}>Dia</span>
-          <input type="date" value={data} min={daquiA(0)} onChange={(e) => setData(e.target.value)} className="mt-1 block w-full rounded-xl border border-linha bg-creme-quente px-3 py-2.5 text-[15px]" />
+          <input type="date" value={data} min={daquiA(0)} onChange={(e) => setData(e.target.value)} className={campo} />
         </label>
         <label>
           <span className={rotulo}>Hora</span>
-          <input type="time" value={h} onChange={(e) => setH(e.target.value)} className="mt-1 block w-[110px] rounded-xl border border-linha bg-creme-quente px-3 py-2.5 text-[15px]" />
+          <input type="time" value={h} onChange={(e) => setH(e.target.value)} className={campo} />
         </label>
       </div>
-      <label className="mt-2 block">
-        <span className={rotulo}>Onde (lugar ou link)</span>
-        <input value={local} onChange={(e) => setLocal(e.target.value)} placeholder="Café da esquina ou meet.google.com/…" className="mt-1 block w-full rounded-xl border border-linha bg-creme-quente px-3 py-2.5 text-[15px] placeholder:text-cinza/70" />
+      <label className="mt-3 block">
+        <span className={rotulo}>Onde {local.trim() && ehLink(local) ? "· online" : ""}</span>
+        <input value={local} onChange={(e) => setLocal(e.target.value.slice(0, 120))} placeholder="Lugar ou link da chamada (opcional)" className={`${campo} placeholder:text-cinza/70`} />
       </label>
-      <div className="mt-3 flex gap-2">
-        <button type="button" disabled={ocupado || !data} onClick={salvar} className="min-h-11 flex-1 rounded-pill bg-bordo px-5 text-[14px] font-semibold text-creme disabled:opacity-50">
-          {ocupado ? "Marcando…" : "Marcar"}
-        </button>
-        <button type="button" onClick={aoFechar} className={botaoLeve}>
-          Cancelar
-        </button>
-      </div>
-      {erro ? <p role="alert" className="mt-2 text-[13px] text-erro">Não deu para marcar. Tente de novo.</p> : null}
+      {editar ? <p className="mt-2 text-[12px] text-cinza">As confirmações de presença recomeçam.</p> : null}
+      <button type="button" disabled={ocupado || !data || !h} onClick={salvar} className="mt-4 min-h-12 w-full rounded-pill bg-bordo text-[15px] font-semibold text-creme disabled:opacity-50">
+        {ocupado ? "Salvando…" : editar ? "Salvar mudança" : "Marcar encontro"}
+      </button>
+      <button type="button" onClick={aoFechar} className="mt-1 min-h-11 w-full text-[14px] font-semibold text-cinza">
+        Cancelar
+      </button>
+      {erro ? <p role="alert" className="mt-1 text-center text-[13px] text-erro">Não deu para salvar. Tente de novo.</p> : null}
     </div>
   );
 }
@@ -431,25 +618,216 @@ function EncerrarLeitura({ texto = "Encerrar leitura" }: { texto?: string }) {
 
 // ───────── 2 · lendo ─────────
 
+/**
+ * Quem está lendo e por onde anda: uma linha por pessoa, com foto, barra e página.
+ * No fechamento, a mesma lista mostra a nota que cada pessoa deu.
+ */
+function MembrosDaLeitura({ l, modo = "progresso" }: { l: LivroDoClube; modo?: "progresso" | "notas" }) {
+  const { membros, progresso, fichasDaVez, eu } = useClube();
+  const [todos, setTodos] = useState(false);
+  const total = l.livro.paginas ?? 0;
+  const linhas = membros
+    .map((m) => {
+      const p = progresso.find((x) => x.usuario_id === m.usuario_id);
+      const terminou = p?.status === "terminei";
+      const pagina = p?.unidade === "pagina" ? p.numero ?? 0 : 0;
+      const pct = terminou ? 100 : total && pagina ? Math.min(99, Math.round((pagina / total) * 100)) : 0;
+      const nota = fichasDaVez.find((f) => f.autor === m.usuario_id)?.nota ?? null;
+      return { m, terminou, pagina, pct, nota, souEu: m.usuario_id === eu };
+    })
+    .sort((a, b) => (modo === "notas" ? Number(!!b.nota) - Number(!!a.nota) : 0) || b.pct - a.pct || Number(b.souEu) - Number(a.souEu));
+  const visiveis = todos ? linhas : linhas.slice(0, 5);
+  const terminaram = linhas.filter((x) => x.terminou).length;
+  const comNota = linhas.filter((x) => x.nota).length;
+  return (
+    <div className="mt-5">
+      <div className="flex items-baseline justify-between">
+        <p className={rotulo}>{modo === "notas" ? "As notas do clube" : "Quem está lendo"}</p>
+        <p className="text-[12px] text-cinza">
+          {modo === "notas" ? `${comNota} de ${linhas.length} deram nota` : `${terminaram} de ${linhas.length} terminaram`}
+        </p>
+      </div>
+      <ul className="mt-2 space-y-2.5">
+        {visiveis.map(({ m, terminou, pagina, pct, nota, souEu }) => (
+          <li key={m.usuario_id} className="flex items-center gap-3">
+            <Avatar pessoa={m.pessoa} tamanho={30} />
+            <div className="min-w-0 flex-1">
+              <div className="flex items-baseline justify-between gap-2">
+                <span className={`truncate text-[13px] ${souEu ? "font-semibold text-bordo" : "font-semibold text-tinta"}`}>{souEu ? "Você" : nomeCurto(m.pessoa.nome) || m.pessoa.usuario || "Alguém"}</span>
+                <span className="flex-none text-[12px] text-cinza">
+                  {modo === "notas"
+                    ? nota
+                      ? <span className="font-semibold text-bordo">{nota.toLocaleString("pt-BR")} ★</span>
+                      : "sem nota ainda"
+                    : terminou
+                      ? "terminou ✓"
+                      : pagina
+                        ? `pág. ${pagina}${total ? ` · ${pct}%` : ""}`
+                        : "não começou"}
+                </span>
+              </div>
+              {modo === "progresso" ? (
+                <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-linha">
+                  <div className={`h-full rounded-full ${terminou ? "bg-oliva" : souEu ? "bg-bordo" : "bg-bordo/60"}`} style={{ width: `${Math.max(pct, pagina ? 3 : 0)}%` }} />
+                </div>
+              ) : null}
+            </div>
+          </li>
+        ))}
+      </ul>
+      {linhas.length > 5 ? (
+        <button type="button" onClick={() => setTodos(!todos)} className={`${link} mt-1`}>
+          {todos ? "Mostrar menos" : `Ver todas as ${linhas.length} pessoas`}
+        </button>
+      ) : null}
+    </div>
+  );
+}
+
+/**
+ * A trilha da leitura: uma estrada da primeira página até o fim, com um pino
+ * para cada pessoa na altura em que está. Quem está perto divide a altura em
+ * faixas para não ficar um em cima do outro. O tracinho "ritmo" mostra onde
+ * daria para estar hoje para terminar no prazo.
+ */
+function TrilhaDaLeitura({ l }: { l: LivroDoClube }) {
+  const { membros, progresso, eu } = useClube();
+  const total = l.livro.paginas ?? 0;
+  const pessoas = membros
+    .map((m) => {
+      const p = progresso.find((x) => x.usuario_id === m.usuario_id);
+      const terminou = p?.status === "terminei";
+      const pagina = p?.unidade === "pagina" ? p.numero ?? 0 : 0;
+      const pct = terminou ? 100 : total && pagina ? Math.min(97, (pagina / total) * 100) : 0;
+      return { m, terminou, pagina, pct, souEu: m.usuario_id === eu, nome: m.usuario_id === eu ? "Você" : nomeCurto(m.pessoa.nome) || m.pessoa.usuario || "Alguém" };
+    })
+    .sort((a, b) => a.pct - b.pct || Number(a.souEu) - Number(b.souEu));
+  // faixas: quem está a menos de 9% de outro pino sobe uma faixa
+  const ultimaDaFaixa: number[] = [];
+  const pinos = pessoas.map((x) => {
+    let faixa = ultimaDaFaixa.findIndex((pos) => x.pct - pos >= 9);
+    if (faixa === -1) faixa = ultimaDaFaixa.length;
+    faixa = Math.min(faixa, 3);
+    ultimaDaFaixa[faixa] = x.pct;
+    return { ...x, faixa };
+  });
+  const faixas = Math.max(1, ...pinos.map((x) => x.faixa + 1));
+  const eu_ = pinos.find((x) => x.souEu);
+  const inicio = Date.parse(l.iniciado_em ?? l.criado_em);
+  const fim = l.prazo ? Date.parse(`${l.prazo.slice(0, 10)}T23:59:00`) : NaN;
+  const ritmo = Number.isFinite(fim) && fim > inicio ? Math.max(0, Math.min(100, ((Date.now() - inicio) / (fim - inicio)) * 100)) : null;
+  const terminaram = pessoas.filter((x) => x.terminou).length;
+  const PINO = 32;
+  const altura = faixas * (PINO + 8) + 6;
+  // o centro dos pinos de 0% e 100% fica dentro do cartão
+  const pos = (pct: number) => `calc(${PINO / 2}px + (100% - ${PINO}px) * ${pct / 100})`;
+  return (
+    <div className="mt-5">
+      <div className="flex items-baseline justify-between">
+        <p className={rotulo}>A trilha</p>
+        <p className="text-[12px] text-cinza">{terminaram ? `${terminaram} de ${pessoas.length} chegaram ao fim` : `${pessoas.filter((x) => x.pct > 0).length} de ${pessoas.length} já saíram`}</p>
+      </div>
+      <div role="img" aria-label={pinos.map((x) => `${x.nome}: ${x.terminou ? "terminou" : x.pagina ? `página ${x.pagina}` : x.pct ? `${Math.round(x.pct)}%` : "não começou"}`).join("; ")} className="relative mt-3" style={{ height: altura + (ritmo !== null && ritmo > 2 && ritmo < 99 ? 50 : 34) }}>
+        {/* a estrada: pontilhada, cheia até onde você está */}
+        <span aria-hidden className="absolute border-t-[3px] border-dotted border-linha" style={{ left: PINO / 2, right: PINO / 2, top: altura + 4 }} />
+        {eu_ && eu_.pct > 0 ? <span aria-hidden className="absolute h-[5px] rounded-full bg-bordo" style={{ left: PINO / 2, width: `calc((100% - ${PINO}px) * ${eu_.pct / 100})`, top: altura + 3 }} /> : null}
+        {ritmo !== null && ritmo > 2 && ritmo < 99 ? (
+          <span aria-hidden className="absolute flex -translate-x-1/2 flex-col items-center" style={{ left: pos(ritmo), top: altura - 4 }}>
+            <span className="h-[18px] w-[2px] rounded bg-oliva" />
+            <span className="mt-0.5 text-[10px] font-semibold whitespace-nowrap text-oliva">ritmo de hoje</span>
+          </span>
+        ) : null}
+        {/* a bandeira do fim (quem já chegou fica no lugar dela) */}
+        {terminaram ? null : <svg aria-hidden viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" className="absolute text-bordo" style={{ right: PINO / 2 - 4, top: altura - 16 }}>
+          <path d="M5 21V4m0 0h11l-2 4 2 4H5" />
+        </svg>}
+        {pinos.map((x) => {
+          const topo = altura - (x.faixa + 1) * (PINO + 8) + 6;
+          return (
+            <span key={x.m.usuario_id} title={x.nome} className="absolute flex -translate-x-1/2 flex-col items-center" style={{ left: pos(x.pct), top: topo, zIndex: x.souEu ? 3 : 2 }}>
+              <span className={`block rounded-full ${x.souEu ? "ring-2 ring-bordo ring-offset-2 ring-offset-creme-quente" : x.terminou ? "ring-2 ring-oliva" : "ring-2 ring-creme-quente"} ${!x.pct ? "opacity-60 grayscale" : ""}`}>
+                <Avatar pessoa={x.m.pessoa} tamanho={PINO} />
+              </span>
+              <span aria-hidden className="w-[2px] bg-linha" style={{ height: altura - topo - PINO + 2 }} />
+            </span>
+          );
+        })}
+        <span aria-hidden className="absolute bottom-0 left-0 text-[11px] text-cinza">pág. 1</span>
+        <span aria-hidden className="absolute right-0 bottom-0 text-[11px] text-cinza">{l.prazo ? `fim · ${dia(l.prazo)}` : total ? `pág. ${total}` : "fim"}</span>
+      </div>
+      {/* quem é quem, em ordem de quem vai na frente */}
+      <ul className="mt-3 flex flex-wrap gap-1.5">
+        {[...pinos].reverse().map((x) => (
+          <li key={x.m.usuario_id} className={`rounded-pill px-2.5 py-1 text-[12px] ${x.souEu ? "bg-rosa-claro/70 font-semibold text-bordo" : "bg-creme text-tinta"}`}>
+            {x.nome} · <span className={x.souEu ? "" : "text-cinza"}>{x.terminou ? "terminou ✓" : x.pagina ? `pág. ${x.pagina}` : x.pct ? `${Math.round(x.pct)}%` : "não começou"}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/** a conversa é o que liga quem lê sem se encontrar: uma prévia leva até ela */
+function PreviaDaConversa() {
+  const { clube, membros, eu, progresso } = useClube();
+  const minha = progresso.find((p) => p.usuario_id === eu);
+  const lista = useConsulta(() => atividadesDoClube(clube.id), [clube.id]);
+  const mensagens = (lista.dados ?? []).filter((a) => a.tipo === "clube" && !/^(começou a leitura|marcou um encontro|sorteou a próxima|abriu a votação)/i.test(marcaDe(a).texto));
+  const ultima = mensagens[0];
+  const quem = ultima ? (ultima.autor === eu ? "Você" : nomeCurto(membros.find((m) => m.usuario_id === ultima.autor)?.pessoa.nome) || "Alguém") : "";
+  return (
+    <Link href={`/clubes/${clube.id}/conversa`} className="mt-3 flex items-center gap-3 rounded-xl bg-creme px-4 py-3">
+      <span className="min-w-0 flex-1 text-[13px]">
+        {ultima ? (
+          <>
+            <b className="font-semibold text-tinta">{quem}:</b>{" "}
+            <span className="text-cinza">
+              {(() => {
+                const { marca, texto } = marcaDe(ultima);
+                const pag = marca?.tipo === "pagina" ? marca.pagina : null;
+                const esconder = !!pag && ultima.autor !== eu && minha?.status !== "terminei" && (minha?.numero ?? 0) < pag;
+                return esconder ? `fala da pág. ${pag}, que você ainda não leu` : `${texto.slice(0, 80)}${texto.length > 80 ? "…" : ""}`;
+              })()}
+            </span>
+          </>
+        ) : (
+          <span className="text-cinza">Ninguém comentou ainda. Conte o que está achando.</span>
+        )}
+      </span>
+      <span className="flex-none text-[12px] font-semibold text-bordo">{mensagens.length > 1 ? `ver ${mensagens.length}` : "conversa"} →</span>
+    </Link>
+  );
+}
+
 export function FaseLendo() {
   const { lendo, organizo } = useClube();
-  const [marcando, setMarcando] = useState(false);
+  const [abrindo, setAbrindo] = useState<"prazo" | null>(null);
   if (!lendo) return null;
   const restam = lendo.prazo ? faltam(lendo.prazo) : null;
   return (
     <Cartao>
-      <LivroGrande l={lendo} sobre={lendo.prazo ? `Lendo até ${dia(lendo.prazo)}${restam !== null && restam >= 0 ? ` · ${restam === 0 ? "termina hoje" : restam === 1 ? "falta 1 dia" : `faltam ${restam} dias`}` : ""}` : "Lendo agora"} />
-      <div className="mt-4">
+      <div className="flex items-center gap-4">
+        <CapaAuto livro={lendo.livro} className="h-[132px] w-[88px] flex-none rounded-[4px] shadow-md" />
+        <div className="min-w-0">
+          <p className={rotulo}>
+            {lendo.prazo ? `${restam !== null && restam < 0 ? "O prazo era" : "Lendo até"} ${dia(lendo.prazo)}${restam !== null && restam >= 0 ? ` · ${restam === 0 ? "termina hoje" : restam === 1 ? "falta 1 dia" : `faltam ${restam} dias`}` : ""}` : "Lendo agora"}
+          </p>
+          <h2 className="mt-1 font-revista text-[28px] leading-[1.05] text-ameixa">{lendo.livro.titulo}</h2>
+          <p className="mt-1 text-[13px] text-cinza">{lendo.livro.autor}</p>
+        </div>
+      </div>
+      <TrilhaDaLeitura l={lendo} />
+      <div id="minha-acao" className="mt-4 scroll-mt-24">
         <MeuProgresso l={lendo} />
       </div>
-      <Turma />
+      <PreviaDaConversa />
       {organizo ? (
-        marcando ? (
-          <MarcarEncontro aoFechar={() => setMarcando(false)} />
+        abrindo === "prazo" ? (
+          <MudarPrazo l={lendo} aoFechar={() => setAbrindo(null)} />
         ) : (
-          <div className="mt-4 flex flex-col items-start gap-1 border-t border-linha pt-3">
-            <button type="button" onClick={() => setMarcando(true)} className={botaoLeve}>
-              Marcar encontro
+          <div className="mt-4 flex flex-wrap items-center gap-x-5 border-t border-linha pt-2">
+            <button type="button" onClick={() => setAbrindo("prazo")} className={link}>
+              {lendo.prazo ? "Mudar prazo" : "Colocar prazo"}
             </button>
             <EncerrarLeitura />
           </div>
@@ -559,160 +937,141 @@ function Presencas({ e }: { e: Encontro }) {
   );
 }
 
-export function FaseEncontro() {
-  const { lendo, encontro, organizo, recarregar } = useClube();
-  if (!lendo || !encontro) return null;
-  const web = encontro.local && /^(https?:\/\/|meet\.|zoom\.)/i.test(encontro.local);
+/** O encontro, num cartão pequeno embaixo do livro: o livro continua sendo o principal. */
+/** Sem encontro marcado: um cartão leve, separado do livro, para quem organiza marcar se quiser. */
+function SemEncontro() {
+  const { organizo, modoEncontro } = useClube();
+  const [abrindo, setAbrindo] = useState(false);
+  if (modoEncontro === "nunca") return null;
+  if (!organizo)
+    return modoEncontro === "sempre" ? (
+      <section aria-label="Encontro" className="rounded-2xl border border-dashed border-linha p-4 text-[13px] text-cinza">
+        O encontro ainda vai ser marcado por quem organiza.
+      </section>
+    ) : null;
   return (
-    <Cartao>
-      <p className={rotulo}>Encontro marcado · {lendo.livro.titulo}</p>
-      <h2 className="mt-1 font-revista text-[26px] leading-tight text-ameixa first-letter:uppercase">
-        {dia(encontro.quando, { weekday: "short" })} · {hora(encontro.quando)}
-      </h2>
-      {encontro.local ? (
-        web ? (
-          <a href={encontro.local.startsWith("http") ? encontro.local : `https://${encontro.local}`} target="_blank" rel="noreferrer" className="mt-1 block text-[14px] font-semibold text-bordo underline">
-            Entrar na chamada
-          </a>
+    <section aria-label="Encontro" className={`rounded-2xl p-4 ${abrindo ? "bg-rosa-claro/60" : "border border-dashed border-linha"}`}>
+      <div className="flex items-center gap-3">
+        <span aria-hidden className="grid size-10 flex-none place-items-center rounded-xl bg-rosa-claro/70 text-bordo">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M4 6h16v14H4zM4 10.5h16M8 3.5V8M16 3.5V8" />
+          </svg>
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="text-[14px] font-semibold text-ameixa">{modoEncontro === "sempre" ? "Falta marcar o encontro" : "Vão se encontrar?"}</p>
+          <p className="text-[12px] text-cinza">{modoEncontro === "sempre" ? "Escolha o dia e o lugar da conversa." : "Opcional: um dia para conversar sobre o livro."}</p>
+        </div>
+        {!abrindo ? (
+          <button type="button" onClick={() => setAbrindo(true)} className="min-h-10 flex-none rounded-pill bg-bordo px-4 text-[13px] font-semibold text-creme">
+            Marcar
+          </button>
+        ) : null}
+      </div>
+      {abrindo ? <MarcarEncontro aoFechar={() => setAbrindo(false)} /> : null}
+    </section>
+  );
+}
+
+export function CartaoEncontro() {
+  const { encontro, organizo, recarregar } = useClube();
+  const [mudando, setMudando] = useState(false);
+  if (!encontro) return <SemEncontro />;
+  const web = encontro.local && ehLink(encontro.local);
+  return (
+    <section id="encontro" aria-label="Encontro marcado" className="scroll-mt-24 rounded-2xl bg-rosa-claro/60 p-4">
+      <div className="flex items-start gap-3">
+        <span aria-hidden className="grid size-10 flex-none place-items-center rounded-xl bg-creme text-bordo">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M4 6h16v14H4zM4 10.5h16M8 3.5V8M16 3.5V8" />
+          </svg>
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="text-[12px] font-semibold text-ameixa/80">Encontro</p>
+          <p className="text-[16px] font-semibold text-ameixa first-letter:uppercase">
+            {dia(encontro.quando, { weekday: "short" })} · {hora(encontro.quando)}
+          </p>
+          {encontro.local ? (
+            web ? (
+              <a href={encontro.local.startsWith("http") ? encontro.local : `https://${encontro.local}`} target="_blank" rel="noreferrer" className="text-[13px] font-semibold text-bordo underline">
+                Entrar na chamada
+              </a>
+            ) : (
+              <p className="truncate text-[13px] text-tinta">{encontro.local}</p>
+            )
+          ) : null}
+        </div>
+        <a href={linkAgenda(encontro)} download="encontro-do-clube.ics" aria-label="Adicionar à minha agenda" className="min-h-10 flex-none px-1 text-[12px] font-semibold text-bordo">
+          + agenda
+        </a>
+      </div>
+      <Presencas e={encontro} />
+      {organizo ? (
+        mudando ? (
+          <MarcarEncontro editar={encontro} aoFechar={() => setMudando(false)} />
         ) : (
-          <p className="mt-1 text-[14px] text-tinta">{encontro.local}</p>
+          <div className="mt-2 flex flex-wrap gap-x-5">
+            <button type="button" onClick={() => setMudando(true)} className={link}>
+              Mudar dia ou lugar
+            </button>
+            <button
+              type="button"
+              onClick={async () => {
+                await desmarcarEncontro(encontro.id).catch(() => {});
+                recarregar();
+              }}
+              className={link}
+            >
+              Desmarcar
+            </button>
+          </div>
         )
       ) : null}
-      <Presencas e={encontro} />
-      <a href={linkAgenda(encontro)} download="encontro-do-clube.ics" className={`${link} mt-2 inline-flex items-center`}>
-        Adicionar à minha agenda
-      </a>
-      <div className="mt-4">
-        <MeuProgresso l={lendo} />
-      </div>
-      <Turma />
-      {organizo ? (
-        <div className="mt-4 flex flex-wrap gap-x-5 border-t border-linha pt-2">
-          <button
-            type="button"
-            onClick={async () => {
-              await desmarcarEncontro(encontro.id).catch(() => {});
-              recarregar();
-            }}
-            className={link}
-          >
-            Desmarcar encontro
-          </button>
-          <EncerrarLeitura />
-        </div>
-      ) : null}
-    </Cartao>
+    </section>
+  );
+}
+
+export function FaseEncontro() {
+  return (
+    <>
+      <FaseLendo />
+      <CartaoEncontro />
+    </>
   );
 }
 
 // ───────── 4 · fechar ─────────
 
-/** Nota de 0,5 a 5 e uma frase. Grava como a ficha do livro no clube. */
-export function MinhaNota({ l, fichas, aoSalvar }: { l: LivroDoClube; fichas: Ficha[]; aoSalvar: () => void }) {
-  const { eu } = useClube();
-  const minha = fichas.find((f) => f.autor === eu);
-  const [nota, setNota] = useState(minha?.nota ?? 0);
-  const [frase, setFrase] = useState(minha?.texto ?? "");
-  const [ocupado, setOcupado] = useState(false);
-  const [erro, setErro] = useState(false);
-  const [editando, setEditando] = useState(!minha);
-
-  if (minha && !editando)
-    return (
-      <div className="rounded-xl bg-creme px-4 py-3">
-        <p className="text-[13px] text-tinta">
-          Sua nota: <b className="font-semibold text-bordo">{"★".repeat(Math.round(minha.nota ?? 0))}</b> {minha.nota?.toLocaleString("pt-BR")}
-        </p>
-        {minha.texto ? <p className="mt-1 text-[13px] text-cinza">“{minha.texto}”</p> : null}
-        <button type="button" onClick={() => setEditando(true)} className={link}>
-          Mudar
-        </button>
-      </div>
-    );
-  return (
-    <div className="rounded-xl bg-creme p-4">
-      <p className="text-[13px] font-semibold text-tinta">Sua nota</p>
-      <div className="mt-1">
-        <EstrelasInput valor={nota} onMudar={setNota} rotulo={`Nota para ${l.livro.titulo}`} />
-      </div>
-      <input
-        value={frase}
-        onChange={(e) => setFrase(e.target.value.slice(0, 240))}
-        placeholder="Uma frase sobre o livro (opcional)"
-        aria-label="Uma frase sobre o livro"
-        className="mt-3 block w-full rounded-xl border border-linha bg-creme-quente px-3 py-2.5 text-[15px] placeholder:text-cinza/70"
-      />
-      <button
-        type="button"
-        disabled={ocupado || !nota}
-        onClick={async () => {
-          setOcupado(true);
-          setErro(false);
-          try {
-            await salvarFicha(l, { notas: minha?.notas ?? {}, nota, personagem: minha?.personagem ?? null, citacao: minha?.citacao ?? null, texto: frase.trim() || null, spoiler: minha?.spoiler ?? false }, !!minha);
-            setEditando(false);
-            aoSalvar();
-          } catch {
-            setErro(true);
-          } finally {
-            setOcupado(false);
-          }
-        }}
-        className="mt-3 min-h-11 w-full rounded-pill bg-bordo px-5 text-[14px] font-semibold text-creme disabled:opacity-50"
-      >
-        {ocupado ? "Salvando…" : "Salvar nota"}
-      </button>
-      {erro ? <p role="alert" className="mt-2 text-[13px] text-erro">Não deu para salvar. Tente de novo.</p> : null}
-    </div>
-  );
-}
-
-function NotasDoClube({ fichas }: { fichas: Ficha[] }) {
-  const { membros, eu } = useClube();
-  const outras = fichas.filter((f) => f.autor !== eu && f.nota);
-  if (!outras.length) return null;
-  const media = outras.concat(fichas.filter((f) => f.autor === eu && f.nota)).reduce((s, f) => s + (f.nota ?? 0), 0) / fichas.filter((f) => f.nota).length;
-  return (
-    <div className="mt-4">
-      <p className="text-[13px] text-tinta">
-        Média do clube: <b className="font-semibold text-bordo">{media.toLocaleString("pt-BR", { maximumFractionDigits: 1 })} ★</b>
-      </p>
-      <ul className="mt-2 space-y-2">
-        {outras.map((f) => {
-          const m = membros.find((x) => x.usuario_id === f.autor);
-          return (
-            <li key={f.id} className="flex items-start gap-2.5">
-              <Avatar pessoa={m?.pessoa ?? null} tamanho={28} />
-              <p className="text-[13px] text-tinta">
-                <b className="font-semibold">{nomeCurto(m?.pessoa.nome) || "Alguém"}</b> <span className="text-bordo">{f.nota?.toLocaleString("pt-BR")} ★</span>
-                {f.texto ? <span className="block text-cinza">{f.spoiler ? "Resenha com spoilers: abra as fichas para ler." : f.texto.length > 160 ? f.texto.slice(0, 160).trimEnd() + "…" : f.texto}</span> : null}
-              </p>
-            </li>
-          );
-        })}
-      </ul>
-    </div>
-  );
-}
-
 export function FaseFechar() {
-  const { lendo, fichasDaVez, organizo, recarregar } = useClube();
+  const { lendo, fichasDaVez, organizo, recarregar, encontro, progresso, membros, eu } = useClube();
+  const [abrindo, setAbrindo] = useState<"prazo" | null>(null);
   if (!lendo) return null;
+  const terminaram = membros.filter((m) => progresso.some((p) => p.usuario_id === m.usuario_id && p.status === "terminei")).length;
+  const todos = terminaram >= membros.length;
+  // fechou só porque a data chegou: quem ainda está lendo continua marcando a página
+  const aindaLeio = !encontro && !fichasDaVez.some((x) => x.autor === eu) && !progresso.some((p) => p.usuario_id === eu && p.status === "terminei");
   return (
     <Cartao>
-      <LivroGrande l={lendo} sobre="O encontro passou · como foi?" />
-      <div className="mt-4">
-        <MinhaNota l={lendo} fichas={fichasDaVez} aoSalvar={recarregar} />
+      <LivroGrande l={lendo} sobre={encontro ? "O encontro passou · como foi?" : todos ? "Todo mundo terminou · como foi?" : lendo.prazo ? `O prazo era ${dia(lendo.prazo)}` : "Hora de fechar · como foi?"} />
+      <MembrosDaLeitura l={lendo} modo="notas" />
+      <div id="minha-acao" className="mt-4 scroll-mt-24">
+        {aindaLeio ? <MeuProgresso l={lendo} /> : <FichaDoClube l={lendo} fichas={fichasDaVez} aoSalvar={recarregar} />}
       </div>
-      <NotasDoClube fichas={fichasDaVez} />
       {fichasDaVez.length ? (
         <Link href={`/clubes/${lendo.clube_id}/livro/${lendo.id}`} className={`${link} mt-2 inline-flex items-center`}>
           Ver as fichas completas
         </Link>
       ) : null}
+      {abrindo === "prazo" ? <MudarPrazo l={lendo} aoFechar={() => setAbrindo(null)} /> : null}
       <div className="mt-4 border-t border-linha pt-3">
         {organizo ? (
-          <EncerrarLeitura texto="Encerrar e escolher a próxima" />
+          <div className="flex flex-wrap items-center gap-x-5">
+            <EncerrarLeitura texto="Encerrar e escolher a próxima" />
+            {!encontro && !todos && !abrindo ? (
+              <button type="button" onClick={() => setAbrindo("prazo")} className={link}>
+                Dar mais tempo
+              </button>
+            ) : null}
+          </div>
         ) : (
           <p className="text-[13px] text-cinza">Quando quem organiza encerrar a leitura, o clube volta a escolher.</p>
         )}
@@ -728,7 +1087,8 @@ export function NotaPendente() {
   const recente = ultimo && Date.now() - Date.parse(ultimo.encerrado_em ?? ultimo.criado_em) < 30 * 86400000;
   const fichas = useConsulta(() => (recente ? fichasDe(ultimo.id) : Promise.resolve([] as Ficha[])), [ultimo?.id, recente]);
   const [fechado, setFechado] = useState(false);
-  if (!recente || fechado || !fichas.dados || fichas.dados.some((f) => f.autor === eu)) return null;
+  // livro do histórico tem a própria pergunta ("você também leu?")
+  if (!recente || ultimo.livro.historico || fechado || !fichas.dados || fichas.dados.some((f) => f.autor === eu)) return null;
   return (
     <Cartao className="bg-creme">
       <div className="flex items-start justify-between gap-3">
@@ -740,7 +1100,7 @@ export function NotaPendente() {
         </button>
       </div>
       <div className="mt-3">
-        <MinhaNota l={ultimo} fichas={fichas.dados} aoSalvar={() => fichas.recarregar()} />
+        <FichaDoClube l={ultimo} fichas={fichas.dados} aoSalvar={() => fichas.recarregar()} />
       </div>
     </Cartao>
   );

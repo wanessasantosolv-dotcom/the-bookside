@@ -14,7 +14,7 @@ import { generoGenerico, generosDoCatalogo } from "@/lib/generos";
 import {generosSeguros,generosValidosDoLivro} from "@/lib/genero-seguro";
 import type { Match } from "@/lib/match";
 import { usePerfil, type LivroSalvo, type Perfil } from "@/lib/perfil-store";
-import { CATALOGO, ehCarta, type CartaId } from "@/lib/entrelinhas";
+import { ehCarta, nomeDaCarta, type CartaId } from "@/lib/entrelinhas";
 import { atividadesDe, quandoFoi, useConsulta, verbo } from "@/lib/social";
 
 /*
@@ -603,7 +603,7 @@ export function PerfilEditorial({
   const [escolhendo, setEscolhendo] = useState(false);
   const [aviso, setAviso] = useState("");
   const base = `/u/${p.usuario}`;
-  const nome = p.nome || p.usuario || "leitora";
+  const nome = p.nome || p.usuario || "leitor";
   const favoritos = (p.favoritos ?? []).map((id) => p.livros.find((l) => l.id === id)).filter((l): l is LivroSalvo => !!l).slice(0, 6);
   const lendo = p.livros.filter((l) => !l.status || l.status === "lendo");
   const lidos = p.livros.filter((l) => l.status === "lido").sort(porDataDeLeitura);
@@ -668,9 +668,9 @@ export function PerfilEditorial({
               <p className="mt-1 text-[12px] font-semibold text-[var(--acc)]">@{p.usuario}</p>
               <Seguidores numeros={numeros} base={base} />
               {ehCarta(p.cartaLiteraria?.carta) ? (
-                <Link href={proprio ? "/nas-entrelinhas?ver=carta" : `/nas-entrelinhas?carta=${p.cartaLiteraria!.carta}`} className="mt-1 inline-flex min-h-11 max-w-full items-center gap-2 text-[12px] text-[var(--acc)] hover:underline" aria-label="Ver arquétipo literário">
-                  <span className="shrink-0"><ArteCarta carta={p.cartaLiteraria!.carta as CartaId} largura={24} /></span>
-                  <span className="min-w-0 break-words">{CATALOGO[p.cartaLiteraria!.carta as CartaId].nome}</span><span aria-hidden>↗</span>
+                <Link href={proprio ? "/nas-entrelinhas?ver=carta" : `/nas-entrelinhas?carta=${p.cartaLiteraria!.carta}${p.cartaLiteraria!.forma ? `&forma=${p.cartaLiteraria!.forma}` : ""}`} className="mt-1 inline-flex min-h-11 max-w-full items-center gap-2 text-[12px] text-[var(--acc)] hover:underline" aria-label="Ver arquétipo literário">
+                  <span className="shrink-0"><ArteCarta carta={p.cartaLiteraria!.carta as CartaId} forma={p.cartaLiteraria!.forma} largura={24} /></span>
+                  <span className="min-w-0 break-words">{nomeDaCarta(p.cartaLiteraria!.carta as CartaId, p.cartaLiteraria!.forma)}</span><span aria-hidden>↗</span>
                 </Link>
               ) : null}
               </div>

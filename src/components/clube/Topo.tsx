@@ -3,29 +3,32 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useClube } from "@/components/clube/Contexto";
-import { Avatares } from "@/components/clube/Pecas";
 import { Emblema } from "@/components/clube/Emblema";
 import { emblemaDe, lerIdentidade, paletaDe } from "@/lib/identidade";
 
 /** A foto redonda do clube; sem foto, o emblema ou a inicial (mesma regra do cartão em Comunidade). */
-function FotoDoClube() {
+export function FotoDoClube({ tamanho = 72 }: { tamanho?: number }) {
   const { clube } = useClube();
   const ident = lerIdentidade(clube.identidade);
-  if (ident && (ident.emblema?.noAvatar || !clube.foto)) return <Emblema e={emblemaDe(ident, clube.nome)} paleta={paletaDe(ident)} tamanho={72} className="block" />;
+  if (ident && (ident.emblema?.noAvatar || !clube.foto)) return <Emblema e={emblemaDe(ident, clube.nome)} paleta={paletaDe(ident)} tamanho={tamanho} className="block" />;
   if (clube.foto)
     // eslint-disable-next-line @next/next/no-img-element
-    return <img src={clube.foto} alt="" className="block size-[72px] rounded-full border-4 border-creme bg-creme object-cover" />;
-  return <span aria-hidden className="grid size-[72px] place-items-center rounded-full border-4 border-creme bg-rosa-fundo font-revista text-[28px] text-bordo">{clube.nome.charAt(0)}</span>;
+    return <img src={clube.foto} alt="" style={{ width: tamanho, height: tamanho }} className="block rounded-full border-4 border-creme bg-creme object-cover" />;
+  return <span aria-hidden style={{ width: tamanho, height: tamanho, fontSize: tamanho * 0.4 }} className="grid place-items-center rounded-full border-4 border-creme bg-rosa-fundo font-revista text-bordo">{clube.nome.charAt(0)}</span>;
 }
 
-/** Cabeçalho do clube: capa, foto, nome e os atalhos para pessoas e conversa (sem abas). */
+/** Cabeçalho do clube: capa, foto, nome e as cinco abas. */
 export function TopoDoClube() {
-  const { clube, membros } = useClube();
+  const { clube } = useClube();
   const rota = usePathname();
   const base = `/clubes/${clube.id}`;
-  // conversa e pessoas são telas de dentro: mostram o título, e a seta volta para o clube
-  const dentro = rota.startsWith(`${base}/conversa`) ? "conversa" : rota.startsWith(`${base}/pessoas`) ? "pessoas" : null;
-  const quantas = membros.length === 1 ? "1 pessoa" : `${membros.length} pessoas`;
+  const abas = [
+    { href: base, nome: "Leitura", ativa: rota === base, icone: "M12 6C9.5 4.3 6.6 4 4 4.6v13.2c2.6-.6 5.5-.3 8 1.4 2.5-1.7 5.4-2 8-1.4V4.6C17.4 4 14.5 4.3 12 6Zm0 0v13.2" },
+    { href: `${base}/conversa`, nome: "Conversa", ativa: rota.startsWith(`${base}/conversa`), icone: "M5 5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-7l-4 3.5V16H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z" },
+    { href: `${base}/estante`, nome: "Estante", ativa: /\/(estante|livro)(\/|$)/.test(rota.slice(base.length)), icone: "M4 20h16M6 20V5h3v15m1 0V8h3v12m2.2 0-1.8-11.5 2.9-.5L19.2 20" },
+    { href: `${base}/jornada`, nome: "Jornada", ativa: /\/(jornada|conquistas|ano)(\/|$)/.test(rota.slice(base.length)), icone: "M4 20h16M7 16v-5m5 5V7m5 9v-8" },
+    { href: `${base}/pessoas`, nome: "Pessoas", ativa: /\/(pessoas|conquistas)(\/|$)/.test(rota.slice(base.length)), icone: "M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Zm-6 9a6 6 0 0 1 12 0m1-9a3 3 0 1 0-1-5.8M17 14a5 5 0 0 1 4 6" },
+  ];
   return (
     <header className="bg-creme">
       <div className={`relative overflow-hidden lg:mt-6 lg:rounded-2xl ${clube.capa ? "h-28 bg-rosa-fundo sm:h-36" : "h-14"}`}>
@@ -34,8 +37,8 @@ export function TopoDoClube() {
           <img src={clube.capa} alt="" className="size-full object-cover" />
         ) : null}
         <Link
-          href={dentro ? base : "/comunidade"}
-          aria-label={dentro ? "Voltar para o clube" : "Voltar para seus clubes"}
+          href="/comunidade"
+          aria-label="Voltar para seus clubes"
           className={`absolute top-2 left-3 grid size-10 place-items-center rounded-full text-lg text-bordo ${clube.capa ? "bg-creme/90 shadow-sm" : "lg:-left-2"}`}
         >
           ←
@@ -48,29 +51,35 @@ export function TopoDoClube() {
           ⋯
         </Link>
       </div>
-      <div className="px-6 lg:px-0">
-        <div className={`relative mb-2 w-fit ${clube.capa ? "-mt-9 lg:ml-4" : ""}`}>
-          <FotoDoClube />
+      {/* foto e nome lado a lado; só a foto sobe na capa (relative: senão a capa fica por cima). Logo embaixo, o menu. O bloco da fase mora na aba Leitura. */}
+      <div className={`flex gap-3 px-6 lg:px-0 ${clube.capa ? "items-start lg:pl-4" : "items-end"}`}>
+        <div className={`relative flex-none ${clube.capa ? "-mt-7" : ""}`}>
+          <FotoDoClube tamanho={64} />
         </div>
-        <h1 className="font-revista text-[28px] leading-tight text-ameixa">{clube.nome}</h1>
-        {clube.descricao ? <p className="mt-0.5 text-[13px] text-cinza">{clube.descricao}</p> : null}
-        {dentro ? (
-          <h2 className="mt-5 text-[20px] font-medium text-ameixa">{dentro}</h2>
-        ) : (
-          <nav aria-label="Seções do clube" className="mt-3 flex items-center justify-between gap-3">
-            <Link href={`${base}/pessoas`} className="flex min-h-11 items-center gap-2.5 text-[13px] text-cinza">
-              <Avatares pessoas={membros.map((m) => m.pessoa).filter(Boolean)} max={4} tamanho={30} />
-              {quantas}
-            </Link>
-            <Link href={`${base}/conversa`} className="inline-flex min-h-11 items-center gap-2 rounded-pill bg-papel px-4 text-[14px] font-semibold text-ameixa">
-              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                <path d="M4 20l1.3-3.9A8 8 0 1 1 8.5 19z" />
-              </svg>
-              conversa
-            </Link>
-          </nav>
-        )}
+        <div className={`min-w-0 pb-1 ${clube.capa ? "pt-2" : ""}`}>
+          <h1 className="truncate font-revista text-[26px] leading-tight text-ameixa">{clube.nome}</h1>
+          {clube.descricao ? <p className="line-clamp-2 text-[13px] leading-snug text-cinza">{clube.descricao}</p> : null}
+        </div>
       </div>
+      {/* o mesmo menu em pílula do perfil: a aba ativa cresce e mostra o nome */}
+      <nav aria-label="Seções do clube" className="mt-4 px-6 lg:px-0">
+        <div className="flex items-center gap-1 rounded-pill bg-linha/60 p-1">
+          {abas.map((a) => (
+            <Link
+              key={a.href}
+              href={a.href}
+              aria-current={a.ativa ? "page" : undefined}
+              aria-label={a.nome}
+              className={`flex h-10 min-w-0 items-center justify-center gap-2 rounded-pill px-3 text-[13px] font-semibold transition-[flex-grow,background-color] ${a.ativa ? "flex-none bg-creme px-4 text-bordo shadow-sm" : "flex-1 text-cinza hover:text-ameixa"}`}
+            >
+              <svg aria-hidden viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="flex-none">
+                <path d={a.icone} />
+              </svg>
+              <span className={a.ativa ? "whitespace-nowrap" : "hidden truncate sm:inline"}>{a.nome}</span>
+            </Link>
+          ))}
+        </div>
+      </nav>
     </header>
   );
 }

@@ -41,7 +41,7 @@ const ABAS: { id: Aba; nome: string }[] = [
   { id: "explorar", nome: "explorar" },
   { id: "concluidos", nome: "concluídos" },
 ];
-const NOME_MODALIDADE: Record<Modalidade, string> = { pessoal: "pessoal", amigas: "com amigas", clube: "do clube" };
+const NOME_MODALIDADE: Record<Modalidade, string> = { pessoal: "pessoal", amigas: "com amigos", clube: "do clube" };
 const num = (n: number) => n.toLocaleString("pt-BR");
 const mesAno = (iso: string) => new Date(iso).toLocaleDateString("pt-BR", { month: "short", year: "numeric" }).replace(".", "");
 const dataLonga = (dia: string) => new Date(`${dia}T12:00`).toLocaleDateString("pt-BR", { day: "numeric", month: "long", year: "numeric" });
@@ -377,7 +377,7 @@ function Lista() {
                   <span className="block font-revista text-[19px] leading-tight text-ameixa">{m.titulo}</span>
                   <span className="mt-1 block text-[13px] leading-snug text-tinta-suave">{m.descricao}</span>
                   <span className="mt-1.5 block text-[11px] text-cinza">
-                    {num(m.meta)} {unidade[m.tipo][1]} · {m.dias} dias · sozinha, com amigas ou com o clube
+                    {num(m.meta)} {unidade[m.tipo][1]} · {m.dias} dias · sozinho, com amigos ou com o clube
                   </span>
                 </span>
                 {jaAtivo ? (
@@ -556,7 +556,7 @@ export default function DesafiosPage() {
           <header className="mt-1 mb-6 flex flex-wrap items-end justify-between gap-4">
             <div>
               <h1 className="font-revista text-[32px] leading-[1.05] text-bordo italic lg:text-[44px]">desafios de leitura</h1>
-              <p className="mt-1.5 text-[14px] text-tinta-suave">sozinha, com amigos ou com o clube. o progresso conta sozinho.</p>
+              <p className="mt-1.5 text-[14px] text-tinta-suave">sozinho, com amigos ou com o clube. o progresso conta sozinho.</p>
             </div>
             <Link href="/desafios/novo" className="inline-flex min-h-11 items-center gap-2 rounded-full bg-bordo px-5 text-[14px] font-semibold text-creme hover:bg-bordo/90">
               <span aria-hidden>+</span> criar desafio

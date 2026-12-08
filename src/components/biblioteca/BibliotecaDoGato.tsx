@@ -1,85 +1,505 @@
 "use client";
 import Link from "next/link";
-import {useEffect,useRef,useState} from "react";
-import {CapaLivro} from "@/components/CapaLivro";
-import {useHidratado} from "@/components/PerfilHidratacao";
-import {chaveTitulo,lembrarLivros,livrosDoGoogle} from "@/lib/catalogo";
-import {ehEdicaoPt,naoLiterario} from "@/lib/descoberta-qualidade";
-import {usePerfil} from "@/lib/perfil-store";
-import {supabase} from "@/lib/supabase";
-import {corDoLivro} from "@/lib/cores";
-import {vitrineDaCuradoria} from "@/lib/curadoria-visual";
-import type {LivroBiblioteca as Livro} from "@/lib/biblioteca-reserva";
-import type {LivroDescoberto} from "@/lib/descoberta-servidor";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { CapaLivro } from "@/components/CapaLivro";
+import { useHidratado } from "@/components/PerfilHidratacao";
+import { lembrarLivros } from "@/lib/catalogo";
+import { chaveTitulo } from "@/lib/chave-titulo";
+import { corDoLivro } from "@/lib/cores";
+import { livroDaObra } from "@/lib/curadoria-visual";
+import type { LivroCatalogo } from "@/lib/dados";
+import type { LivroDescoberto } from "@/lib/descoberta-servidor";
+import { focoDe, lerPedido, novoRoteiro, ordenar, seguir, semContradicao, somar, tresLivros, type Escolha, type Opcao, type Pergunta } from "@/lib/livreiro";
+import type { Obra, Tag } from "@/lib/livreiro-acervo";
+import { usePerfil } from "@/lib/perfil-store";
+import { supabase } from "@/lib/supabase";
+import { Olhos } from "./Olhos";
 import styles from "./biblioteca.module.css";
 
-type Pose="lendo"|"ouvindo"|"buscando";
-type Mensagem={papel:"leitor"|"livreiro";texto:string};
-const aberturas=["O que você gostaria de ler hoje? Pode me contar sobre um livro que amou ou sobre o tipo de história que está buscando.","Tem alguma história que não sai da sua cabeça? Podemos partir dela para encontrar sua próxima leitura.","Por onde começamos? Um autor, uma atmosfera, uma história que você gostaria de encontrar."];
-const sugestoes=["Quero sair da ressaca literária","Quero algo parecido com um livro que li","Me surpreenda"];
-export function BibliotecaDoGato(){
- const hidratado=useHidratado(),livros=usePerfil(s=>s.livros),editar=usePerfil(s=>s.editarLivro);
- const [pose,setPose]=useState<Pose>("ouvindo"),[desktop,setDesktop]=useState(false),[antiga,setAntiga]=useState(false),[aberta,setAberta]=useState(true);
- const [mensagens,setMensagens]=useState<Mensagem[]>([{papel:"livreiro",texto:aberturas[0]}]),[opcoes,setOpcoes]=useState<string[]>(sugestoes),[entrada,setEntrada]=useState("");
- const [vitrine,setVitrine]=useState<Livro[]>([]),[lista,setLista]=useState<Livro[]>([]),[selecionado,setSelecionado]=useState<Livro|null>(null),[rejeitados,setRejeitados]=useState<string[]>([]),[buscando,setBuscando]=useState(false),[erro,setErro]=useState("");
- const pedido=useRef<AbortController|null>(null),rolagem=useRef<HTMLDivElement>(null),campo=useRef<HTMLInputElement>(null);
- useEffect(()=>{const media=window.matchMedia("(min-width: 1024px)");const mudar=()=>{setDesktop(media.matches);setAntiga(false)};mudar();media.addEventListener("change",mudar);setMensagens([{papel:"livreiro",texto:aberturas[Math.floor(Math.random()*aberturas.length)]}]);return()=>{media.removeEventListener("change",mudar);pedido.current?.abort()}},[]);
- useEffect(()=>{const prefixo=desktop?"desktop-":"mobile-";for(const p of ["lendo","ouvindo","buscando"]){const img=new Image();img.src="/biblioteca/"+prefixo+p+".png"}},[desktop]);
- useEffect(()=>{if(hidratado)setVitrine(vitrineDaCuradoria(new Set(usePerfil.getState().livros.map(l=>chaveTitulo(l.titulo)))).map(l=>({...l,origem:"editorial" as const})))},[hidratado]);
- useEffect(()=>{const el=rolagem.current;if(el)el.scrollTop=el.scrollHeight},[mensagens,buscando,selecionado,aberta]);
- const tenho=(l:Livro)=>livros.some(x=>x.id===l.id||chaveTitulo(x.titulo)===chaveTitulo(l.titulo));
- // Slots medidos na arte: apenas as duas prateleiras superiores, longe do mascote.
- const slots=antiga?(desktop?[[40.15,33.7],[47.6,33.7],[55.05,33.7],[62.5,33.7],[69.95,33.7],[77.4,33.7]]:[[44.3,34.1],[65,34.1],[85.7,34.1],[65,48],[85.7,48]]):desktop?[[40.5,40.5],[56.2,40.5],[71.7,40.5],[87,40.5],[56.2,57.5],[71.7,57.5],[87,57.5]]:[[48.5,35.2],[68.5,35.2],[88,35.2],[68.5,47.2],[88,47.2]];
- const exibidos=(lista.length?lista:vitrine).filter(l=>!tenho(l)&&!rejeitados.includes(chaveTitulo(l.titulo))).slice(0,slots.length);
- const src="/biblioteca/"+(antiga?(desktop?"desktop-":"")+pose+".webp":(desktop?"desktop-":"mobile-")+pose+".png");
- function reset(){pedido.current?.abort();setMensagens([{papel:"livreiro",texto:aberturas[Math.floor(Math.random()*aberturas.length)]}]);setOpcoes(sugestoes);setEntrada("");setLista([]);setSelecionado(null);setRejeitados([]);setErro("");setBuscando(false);setPose("ouvindo");setAberta(true)}
- function alternar(){setAberta(v=>!v);if(!buscando)setPose(aberta?"lendo":"ouvindo")}
- function abrir(l:Livro){if(buscando)return;lembrarLivros([l]);setSelecionado(l);setAberta(true);setPose("ouvindo")}
- function guardar(l:Livro){if(!tenho(l))editar(l,{status:"quero",paginas:l.paginas,sinopse:l.sinopse,categorias:l.categorias});setSelecionado(null)}
- function outra(){if(!selecionado)return;const k=chaveTitulo(selecionado.titulo);setRejeitados(xs=>[...xs,k]);setSelecionado(lista.find(l=>chaveTitulo(l.titulo)!==k&&!rejeitados.includes(chaveTitulo(l.titulo))&&!tenho(l))??null)}
- async function enviar(valor:string){
- const frase=valor.trim().slice(0,500);if(!frase||buscando)return;
- pedido.current?.abort();const ctrl=new AbortController();pedido.current=ctrl;
- const historico:Mensagem[]=[...mensagens,{papel:"leitor",texto:frase}];
- setMensagens(historico);setEntrada("");setOpcoes([]);setSelecionado(null);setErro("");setBuscando(true);setPose("buscando");
- try{
- const session=await supabase?.auth.getSession().catch(()=>null);const token=session?.data.session?.access_token;
- if(!token)throw Error("Entre na sua conta para conversar com o livreiro.");
- const r=await fetch("/api/biblioteca",{method:"POST",signal:AbortSignal.any([ctrl.signal,AbortSignal.timeout(65000)]),headers:{"content-type":"application/json",authorization:"Bearer "+token},body:JSON.stringify({mensagens:historico,excluir:[...livros.map(l=>l.titulo),...rejeitados].slice(0,80)})});
- if(!r.ok)throw Error(r.status===429?"Você atingiu o limite temporário de conversas.":"Não consegui consultar a biblioteca agora.");
- const d=await r.json() as {acao?:string;fala?:string;opcoes?:string[];livros?:(LivroDescoberto & {motivo?:string;fonte?:{titulo:string;url:string}})[]};
- if(ctrl.signal.aborted)return;
- if(d.acao==="perguntar"){setMensagens([...historico,{papel:"livreiro",texto:d.fala||"Pode me contar um pouco mais?"}]);setOpcoes(d.opcoes??[]);return}
- const vistos=new Set([...livros.map(l=>chaveTitulo(l.titulo)),...rejeitados]);
- const unicos:Livro[]=[];
- for(const l of d.livros??[]){const k=chaveTitulo(l.titulo);if(!k||vistos.has(k)||!ehEdicaoPt(l)||naoLiterario(l)||!l.capa)continue;vistos.add(k);unicos.push({...l,cor:corDoLivro(l.id),origem:"web"})}
- if(!unicos.length){
- const candidatos=await livrosDoGoogle(frase,"pt",AbortSignal.any([ctrl.signal,AbortSignal.timeout(6000)])).catch(()=>[]);
- for(const l of candidatos){const k=chaveTitulo(l.titulo);if(!k||vistos.has(k)||!ehEdicaoPt(l)||naoLiterario(l)||!l.capa)continue;vistos.add(k);unicos.push({...l,origem:"catalogo"});if(unicos.length===6)break}
- }
- if(ctrl.signal.aborted)return;
- lembrarLivros(unicos);setLista(unicos);setSelecionado(unicos[0]??null);
- setMensagens([...historico,{papel:"livreiro",texto:unicos.length?(unicos[0].origem==="web"?"Encontrei algumas leituras para você. Veja a primeira indicação.":"Separei opções do catálogo; a compatibilidade com seu pedido ainda não foi confirmada."):"Não encontrei uma indicação que pudesse confirmar. Quer tentar com outro título ou descrever a história de outro jeito?"}]);
- }catch(e){if(!ctrl.signal.aborted)setErro(e instanceof Error?e.message:"Não consegui consultar a biblioteca agora.")}
- finally{if(!ctrl.signal.aborted){setBuscando(false);setPose("ouvindo")}}
- }
- return <div className={styles.pagina} data-aberta={aberta?"sim":"nao"}>
- <div className={styles.cenario} data-desktop={desktop?"sim":"nao"} data-antiga={antiga?"sim":"nao"} data-pose={pose}>
- <img src={src} alt="Biblioteca ilustrada do The Bookside" className={styles.arte} onError={()=>setAntiga(true)}/>
-  {exibidos.map((l,i)=><button key={l.id} type="button" className={styles.livro} style={{left:slots[i][0]+"%",top:slots[i][1]+"%"}} disabled={buscando} onClick={()=>abrir(l)} aria-label={"Ver "+l.titulo}><CapaLivro titulo={l.titulo} capa={l.capa} cor={l.cor} className="w-full"/></button>)}
- <button type="button" onClick={alternar} className={styles.gato} aria-label={aberta?"Fechar conversa":"Conversar com o livreiro"} aria-expanded={aberta}>{!aberta?<span>Conversar com o livreiro</span>:null}</button>
- </div>
- <div className={styles.controles}><Link href="/descobrir" aria-label="Voltar a Descobrir">‹</Link><button type="button" onClick={reset} aria-label="Recomeçar conversa">↻</button></div>
- {aberta?<section className={styles.chat} aria-label="Conversa com o livreiro">
- <header className={styles.cabecalho}><h1>O livreiro</h1><button type="button" onClick={alternar} aria-label="Recolher conversa">×</button></header>
- <div ref={rolagem} className={styles.mensagens} role="log" aria-live="polite">
- {mensagens.map((m,i)=><p key={i} className={m.papel==="leitor"?styles.leitor:styles.livreiro}>{m.texto}</p>)}
- {buscando?<p className={styles.estado}>Consultando as prateleiras…</p>:null}
- {erro?<p role="alert" className={styles.estado}>{erro} Tente enviar novamente.</p>:null}
- {selecionado?<article className={styles.recomendacao}><div className={styles.ficha}><CapaLivro titulo={selecionado.titulo} capa={selecionado.capa} cor={selecionado.cor} className="w-[70px]"/><div><h2>{selecionado.titulo}</h2><p>{selecionado.autor}</p>{selecionado.motivo?<p>{selecionado.motivo}</p>:null}{selecionado.origem==="catalogo"?<p>Opção do catálogo, sem compatibilidade confirmada.</p>:null}</div></div>{selecionado.sinopse?<p className="line-clamp-3">{selecionado.sinopse.replace(/<[^>]*>/g," ")}</p>:null}{selecionado.fonte?<a href={selecionado.fonte.url} target="_blank" rel="noopener noreferrer">Fonte da indicação ↗</a>:null}<button type="button" className={styles.primario} disabled={tenho(selecionado)} onClick={()=>guardar(selecionado)}>Adicionar à estante</button><div className={styles.acoes}><button type="button" onClick={outra}>Outra indicação</button><Link href={"/livro/"+encodeURIComponent(selecionado.id)}>Ver livro ↗</Link></div></article>:null}
- {!buscando&&!selecionado&&opcoes.length?<div className={styles.opcoes}>{opcoes.map(o=><button key={o} type="button" onClick={()=>void enviar(o)}>{o}<span aria-hidden>›</span></button>)}</div>:null}
- </div>
- <form className={styles.formulario} onSubmit={e=>{e.preventDefault();void enviar(entrada)}}><input ref={campo} value={entrada} onChange={e=>setEntrada(e.target.value)} maxLength={500} placeholder="Escreva ao livreiro…" aria-label="Sua mensagem" disabled={buscando}/><button type="submit" disabled={buscando||!entrada.trim()} aria-label="Enviar mensagem">↑</button></form>
- </section>:null}
- </div>
+type Pose = "ouvindo" | "buscando" | "lendo";
+type Fase = "pergunta" | "achados";
+type Achado = LivroCatalogo & { pista: string; fonte?: { titulo: string; url: string } };
+/** o que o gato está atendendo agora */
+type Pedido = { texto: string; escolhas: Escolha[]; foco?: Tag; autor?: string; citados?: string[]; escrito?: boolean };
+
+/** lembra perguntas e livros das últimas visitas, para variar */
+const CHAVE = "bookside-livreiro";
+type Historico = { perguntas: string[]; livros: string[] };
+function lerHistorico(): Historico {
+  try {
+    const h = JSON.parse(localStorage.getItem(CHAVE) ?? "") as Partial<Historico>;
+    return { perguntas: Array.isArray(h.perguntas) ? h.perguntas : [], livros: Array.isArray(h.livros) ? h.livros : [] };
+  } catch {
+    return { perguntas: [], livros: [] };
+  }
+}
+function lembrarVisita(novo: Partial<Historico>) {
+  const h = lerHistorico();
+  try {
+    localStorage.setItem(CHAVE, JSON.stringify({ perguntas: [...h.perguntas, ...(novo.perguntas ?? [])].slice(-10), livros: [...h.livros, ...(novo.livros ?? [])].slice(-45) }));
+  } catch { /* sem armazenamento, só não lembra */ }
+}
+
+const AJUSTES: { rotulo: string; texto: string; escolha: Escolha }[] = [
+  { rotulo: "Mais leve", texto: "mais leve, sem temas pesados", escolha: { rotulo: "Mais leve", pesos: { conforto: 4, riso: 3, pesado: -6, triste: -4, medo: -3 } } },
+  { rotulo: "Mais curto", texto: "curto, até 200 páginas", escolha: { rotulo: "Mais curto", pesos: { curto: 6, longo: -6 } } },
+  { rotulo: "Menos óbvio", texto: "menos conhecido, fora das listas de mais vendidos", escolha: { rotulo: "Menos óbvio", pesos: { estranho: 4 } } },
+];
+
+/** centro e base de cada vaga da estante, em % da arte */
+const VAGAS = {
+  desktop: [33.7, 50.3, 66.7].flatMap((y) => [40.1, 47.5, 55, 62.4, 69.9, 77.4].map((x) => [x, y])),
+  celular: [34.2, 47.9].flatMap((y) => [44.3, 55.5, 66.7].map((x) => [x, y])),
+};
+/** lombadas entre as capas: [largura, altura, cor], em % do nicho */
+const CORES_LOMBADA = ["#8e4f78", "#7d7a35", "#c9793f", "#f0d9b0", "#a3324a", "#5b5a2c", "#d9a253", "#6b3a5c"];
+const LOMBADAS = [
+  [[17, 92], [13, 80], [20, 98], [15, 86], [18, 74]],
+  [[14, 84], [20, 96], [16, 78], [13, 90], [20, 88]],
+  [[19, 76], [15, 94], [14, 86], [20, 100], [15, 82]],
+];
+const REACOES_GATO = ["Pois não.", "Isso foi um carinho ou um acidente?", "Atrás da orelha. Isso.", "Prrr. Não conte a ninguém.", "Chega. Eu tenho uma reputação."];
+const REACOES_XICARA = ["Está quente. Eu derrubaria, mas hoje estou de bom humor.", "Não empurre da mesa. Esse é o meu trabalho.", "É leite com uma gota de café. Não espalhe."];
+const REACOES_ESTATUA = ["Minha avó. Também era livreira.", "Ela só se mexe quando você não está olhando."];
+const VIAGENS: { tag: Tag; lugar: string; fala: string }[] = [
+  { tag: "asia", lugar: "literatura japonesa, coreana ou chinesa", fala: "Parou na Ásia. Estes vieram de lá." },
+  { tag: "latina", lugar: "literatura latino-americana", fala: "Parou na América Latina. Cuidado com os fantasmas." },
+  { tag: "brasil", lugar: "literatura brasileira", fala: "Deu a volta e parou no Brasil." },
+  { tag: "africa", lugar: "literatura africana", fala: "Parou na África. Bela escolha, globo." },
+];
+
+export function BibliotecaDoGato() {
+  const hidratado = useHidratado();
+  const meus = usePerfil((s) => s.livros);
+  const editar = usePerfil((s) => s.editarLivro);
+  const [desktop, setDesktop] = useState(false);
+  const [pose, setPose] = useState<Pose>("ouvindo");
+  const [fase, setFase] = useState<Fase>("pergunta");
+  const [roteiro, setRoteiro] = useState<Pergunta[]>([]);
+  const [passo, setPasso] = useState(0);
+  const [escolhas, setEscolhas] = useState<Escolha[]>([]);
+  const [fala, setFala] = useState("");
+  const [estourada, setEstourada] = useState<number | null>(null);
+  const [achados, setAchados] = useState<Achado[]>([]);
+  const [atual, setAtual] = useState<string | null>(null);
+  const [pedido, setPedido] = useState<Pedido | null>(null);
+  const [chegando, setChegando] = useState(false);
+  const [entrada, setEntrada] = useState("");
+  const [escuro, setEscuro] = useState(false);
+  const [fechada, setFechada] = useState(false);
+  const [chuva, setChuva] = useState(false);
+  const relogio = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const busca = useRef<AbortController | null>(null);
+  const mostrados = useRef<Set<string>>(new Set());
+  const naTela = useRef(false);
+  const respostas = useRef<string[]>([]);
+  const toques = useRef<Record<string, number>>({});
+
+  /** os livros aparecem na hora; o gato só volta para a poltrona depois de mexer um pouco na estante */
+  const foiBuscar = useRef(0);
+  const volta = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const voltar = useCallback(() => {
+    if (volta.current) clearTimeout(volta.current);
+    volta.current = setTimeout(() => setPose("ouvindo"), Math.max(0, 1700 - (Date.now() - foiBuscar.current)));
+  }, []);
+
+  const pergunta = useMemo(() => (roteiro[passo] ? semContradicao(roteiro[passo], somar(escolhas)) : undefined), [roteiro, passo, escolhas]);
+  /** a luz apagada e a chuva também contam na escolha */
+  const clima = useMemo<Escolha[]>(() => [
+    ...(escuro ? [{ rotulo: "luz apagada", pesos: { medo: 4, pesado: 1 } }] : []),
+    ...(chuva ? [{ rotulo: "chuva na janela", pesos: { triste: 2, lento: 2 } }] : []),
+  ], [escuro, chuva]);
+
+  const depois = useCallback((ms: number, fazer: () => void) => {
+    if (relogio.current) clearTimeout(relogio.current);
+    relogio.current = setTimeout(fazer, ms);
+  }, []);
+
+  useEffect(() => {
+    const media = window.matchMedia("(min-width: 1024px)");
+    const mudar = () => setDesktop(media.matches);
+    mudar();
+    media.addEventListener("change", mudar);
+    mostrados.current = new Set(lerHistorico().livros);
+    setRoteiro(novoRoteiro());
+    return () => {
+      media.removeEventListener("change", mudar);
+      if (relogio.current) clearTimeout(relogio.current);
+      if (volta.current) clearTimeout(volta.current);
+      busca.current?.abort();
+    };
+  }, []);
+
+  // sem ninguém mexer, ele volta a ler
+  useEffect(() => {
+    if (pose !== "ouvindo") return;
+    const t = setTimeout(() => setPose("lendo"), 25000);
+    return () => clearTimeout(t);
+  }, [pose, fala, passo, fase, atual]);
+
+  const naEstante = useMemo(() => new Set(meus.map((l) => chaveTitulo(l.titulo))), [meus]);
+  const tenho = (l: { titulo: string }) => naEstante.has(chaveTitulo(l.titulo));
+
+  // a estante do fundo é arrumada uma vez por visita e fica quieta
+  const [estante, setEstante] = useState<LivroCatalogo[]>([]);
+  useEffect(() => {
+    if (hidratado) setEstante((atual) => (atual.length ? atual : ordenar({}, naEstante).map(livroDaObra).filter((l) => l.capa).slice(0, 9)));
+  }, [hidratado, naEstante]);
+
+  const preparar = (obras: Obra[]): Achado[] => obras.map((o) => ({ ...livroDaObra(o), pista: o.pista }));
+
+  /** põe livros no fim da fileira, sem repetir */
+  function acrescentar(novos: Achado[]) {
+    const ineditos = novos.filter((l) => {
+      const k = chaveTitulo(l.titulo);
+      if (!k || naEstante.has(k) || mostrados.current.has(k)) return false;
+      mostrados.current.add(k);
+      return true;
+    });
+    if (!ineditos.length) return 0;
+    lembrarLivros(ineditos);
+    lembrarVisita({ livros: ineditos.map((l) => chaveTitulo(l.titulo)) });
+    setAchados((xs) => [...xs, ...ineditos]);
+    setAtual((a) => a ?? ineditos[0].id);
+    return ineditos.length;
+  }
+  function doAcervo(p: Pedido, aproximado = false) {
+    const fora = new Set([...naEstante, ...mostrados.current, ...(p.citados ?? [])]);
+    return acrescentar(preparar(tresLivros(somar(p.escolhas), fora, p.autor, aproximado ? undefined : p.foco, aproximado ? undefined : p.escolhas.find((e) => e.titulos)?.titulos)));
+  }
+
+  async function chamar(corpo: Record<string, unknown>, sinal: AbortSignal) {
+    const sessao = await supabase?.auth.getSession().catch(() => null);
+    const token = sessao?.data.session?.access_token;
+    if (!token) return null;
+    const r = await fetch("/api/biblioteca", { method: "POST", signal: sinal, headers: { "content-type": "application/json", authorization: `Bearer ${token}` }, body: JSON.stringify(corpo) });
+    return r.ok ? r : null;
+  }
+
+  /**
+   * Busca além do acervo. Cada livro entra na fileira assim que é confirmado.
+   * Se nada for confirmado num pedido escrito, procura na internet sem pedir nada à pessoa.
+   */
+  async function buscar(p: Pedido, ctrl: AbortController, continuando = false, jaVieram = 0) {
+    const excluir = [...(p.citados ?? []), ...[...mostrados.current].slice(-35), ...meus.slice(-40).map((l) => l.titulo)];
+    let candidatos: number | null = null;
+    let entraram = jaVieram;
+    const receber = (linha: string) => {
+      const d = JSON.parse(linha) as { fala?: string; candidatos?: number; livro?: LivroDescoberto & { pista?: string } };
+      if (typeof d.candidatos === "number") {
+        candidatos = d.candidatos;
+        if (p.escrito && d.fala) setFala(d.fala);
+      }
+      if (d.livro) {
+        entraram += acrescentar([{ ...d.livro, cor: corDoLivro(d.livro.id), pista: d.livro.pista ?? "" }]);
+        if (entraram) voltar();
+      }
+    };
+    try {
+      const r = await chamar({ modo: "rapido", pedido: p.texto, excluir }, AbortSignal.any([ctrl.signal, AbortSignal.timeout(22000)]));
+      const leitor = r?.body?.pipeThrough(new TextDecoderStream()).getReader();
+      let resto = "";
+      while (leitor) {
+        const { done, value } = await leitor.read();
+        if (ctrl.signal.aborted) return;
+        const linhas = (resto + (value ?? "")).split("\n");
+        resto = linhas.pop() ?? "";
+        linhas.filter(Boolean).forEach(receber);
+        if (done) break;
+      }
+    } catch { /* segue com o que chegou */ }
+    if (ctrl.signal.aborted) return;
+    if (!entraram && !p.escrito && !naTela.current) {
+      if (relogio.current) clearTimeout(relogio.current);
+      if (doAcervo(p) || doAcervo(p, true)) naTela.current = true;
+      else {
+        setFala("Fiquei sem indicação para isso. Tente pedir do seu jeito.");
+        setFase("pergunta");
+      }
+    }
+    if (entraram) naTela.current = true;
+    if (!entraram && (p.escrito || continuando)) {
+      // em "ver mais", lista vazia quer dizer que as indicações acabaram, não que o pedido foge do assunto
+      if (candidatos === 0 && !continuando) {
+        setFala("Isso eu não sei achar numa estante.");
+        if (!naTela.current) setFase("pergunta");
+      }
+      else if (p.foco && doAcervo(p)) {
+        naTela.current = true;
+        setFala("Comecei pelo que eu tinha à mão.");
+      }
+      else {
+        setFala(continuando ? "Acabou o que eu tinha aqui. Vou procurar na internet; leva até um minuto." : "Esse é difícil. Vou procurar na internet; leva até um minuto.");
+        const r = await chamar({ modo: "fora", pedido: p.texto.slice(0, 200), excluir }, AbortSignal.any([ctrl.signal, AbortSignal.timeout(62000)])).catch(() => null);
+        const d = (await r?.json().catch(() => null)) as { livros?: (LivroDescoberto & { pista?: string; fonte?: Achado["fonte"] })[] } | null;
+        if (ctrl.signal.aborted) return;
+        const n = acrescentar((d?.livros ?? []).map((l) => ({ ...l, cor: corDoLivro(l.id), pista: l.pista ?? "" })));
+        setFala(n ? "Achei. Com a fonte de quem recomendou." : continuando ? "Por agora é só isso. Peça de outro jeito que eu volto à estante." : "Não achei nada confirmado. Tente dizer de outro jeito.");
+        if (n) naTela.current = true;
+        else if (!naTela.current) setFase("pergunta");
+      }
+    }
+    setChegando(false);
+    voltar();
+  }
+
+  /** atende um pedido do começo: o acervo responde na hora e a busca completa a fileira */
+  function atender(p: Pedido, texto: string) {
+    busca.current?.abort();
+    if (relogio.current) clearTimeout(relogio.current);
+    const ctrl = new AbortController();
+    busca.current = ctrl;
+    setEstourada(null);
+    setPedido(p);
+    setAchados([]);
+    setAtual(null);
+    setFala(texto);
+    setFase("achados");
+    if (volta.current) clearTimeout(volta.current);
+    foiBuscar.current = Date.now();
+    setPose("buscando");
+    setChegando(true);
+    setFechada(false);
+    naTela.current = false;
+    // pedido escrito pode ser qualquer coisa: espera a busca, em vez de chutar com o acervo
+    if (!p.escrito) depois(450, () => { if (doAcervo(p)) { naTela.current = true; voltar(); } });
+    void buscar(p, ctrl);
+  }
+  function mais() {
+    if (!pedido || chegando) return;
+    const ctrl = new AbortController();
+    busca.current = ctrl;
+    setChegando(true);
+    void buscar(pedido, ctrl, true, pedido.escrito ? 0 : doAcervo(pedido));
+  }
+  function ajustar(a: (typeof AJUSTES)[number]) {
+    if (!pedido) return;
+    atender({ ...pedido, texto: `${pedido.texto}. Agora: ${a.texto}`.slice(-700), escolhas: [...pedido.escolhas, a.escolha] }, `${a.rotulo}. Certo.`);
+  }
+
+  function responder(o: Opcao, i: number) {
+    if (estourada !== null || !pergunta) return;
+    const base = [...escolhas, { rotulo: o.texto, pesos: o.pesos, define: pergunta.define, titulos: o.titulos }];
+    respostas.current = [...respostas.current, `${pergunta.texto} ${o.texto}`];
+    if (passo) lembrarVisita({ perguntas: [pergunta.id] });
+    setEstourada(i);
+    setPose("ouvindo");
+    depois(230, () => {
+      setEstourada(null);
+      setEscolhas(base);
+      setFala(o.reacao);
+      setRoteiro(seguir(roteiro, passo, o, lerHistorico().perguntas));
+      if (passo + 1 < roteiro.length) setPasso(passo + 1);
+      else concluir(base);
+    });
+  }
+  function concluir(base: Escolha[]) {
+    atender({ texto: [...respostas.current, ...clima.map((c) => c.rotulo === "luz apagada" ? "Puxar para o terror" : "Puxar para o melancólico")].join(" / "), escolhas: [...base, ...clima], foco: focoDe(base) }, "Eu começaria por estes.");
+  }
+  function recomecar() {
+    busca.current?.abort();
+    if (relogio.current) clearTimeout(relogio.current);
+    if (volta.current) clearTimeout(volta.current);
+    setFechada(false);
+    respostas.current = [];
+    setRoteiro(novoRoteiro());
+    setPasso(0);
+    setEscolhas([]);
+    setPedido(null);
+    setChegando(false);
+    setFala("");
+    setEstourada(null);
+    setAchados([]);
+    setAtual(null);
+    setFase("pergunta");
+    setPose("ouvindo");
+  }
+
+  /** pedido escrito: novo, ou complemento do que já está na tela */
+  function escrever() {
+    const frase = entrada.trim().slice(0, 300);
+    if (!frase) return;
+    const local = lerPedido(frase);
+    const complemento = /^(mais|menos|sem|mas|com|e|nada de|outro|outros)\s/i.test(frase) && pedido;
+    const escolha = local ? [{ rotulo: frase, pesos: local.pesos }] : [];
+    setEntrada("");
+    // pedido novo e explícito pode trazer de volta o que já apareceu
+    if (!complemento) mostrados.current = new Set();
+    atender(
+      complemento
+        ? { ...pedido, texto: `${pedido.texto}. Agora: ${frase}`.slice(-700), escolhas: [...pedido.escolhas, ...escolha], escrito: true }
+        : { texto: frase, escolhas: escolha, foco: focoDe(escolha), autor: local?.autor, citados: local?.mencionados, escrito: true },
+      "Um momento. Deixa eu olhar.",
+    );
+  }
+
+  function mexer(objeto: "gato" | "luz" | "janela" | "xicara" | "globo" | "estrela" | "estatua") {
+    if (estourada !== null) return;
+    const n = toques.current[objeto] ?? 0;
+    toques.current[objeto] = n + 1;
+    if (!chegando) setPose("ouvindo");
+    if (objeto === "gato" && fechada) {
+      setFechada(false);
+      return;
+    }
+    if (objeto === "gato") setFala(REACOES_GATO[n % REACOES_GATO.length]);
+    if (objeto === "xicara") setFala(REACOES_XICARA[n % REACOES_XICARA.length]);
+    if (objeto === "estatua") setFala(REACOES_ESTATUA[n % REACOES_ESTATUA.length]);
+    if (objeto === "luz") {
+      setEscuro(!escuro);
+      setFala(escuro ? "Melhor. Eu enxergava, mas você estava piscando muito." : "No escuro eu puxo os de terror. Regra da casa.");
+    }
+    if (objeto === "janela") {
+      setChuva(!chuva);
+      setFala(chuva ? "Parou. Podemos voltar aos alegres." : "Chuva. Agora eu puxo os melancólicos.");
+    }
+    if (objeto === "globo") {
+      const v = VIAGENS[n % VIAGENS.length];
+      atender({ texto: `Ficção de ${v.lugar}, variada`, escolhas: [{ rotulo: "o que o globo sorteou", pesos: { [v.tag]: 9 } }], foco: v.tag }, v.fala);
+    }
+    if (objeto === "estrela") atender({ texto: "Me surpreenda com livros excelentes de gêneros bem diferentes entre si", escolhas: [] }, "A estrela escolheu. Eu não me responsabilizo.");
+  }
+
+  /** capa da estante: abre aquele livro e traz outros na mesma linha */
+  function pegar(l: LivroCatalogo) {
+    if (estourada !== null) return;
+    const obra = ordenar({}).find((o) => livroDaObra(o).id === l.id);
+    if (!obra) return;
+    const k = chaveTitulo(obra.titulo);
+    const base = [{ rotulo: `Parecido com ${obra.titulo}`, pesos: lerPedido(`parecido com ${obra.titulo}`)?.pesos ?? {} }];
+    atender({ texto: `Parecido com ${obra.titulo}, de ${obra.autor}`, escolhas: base, foco: focoDe(base), citados: [k] }, "Olho bom. E, na mesma linha, tenho estes.");
+    mostrados.current.delete(k);
+    acrescentar(preparar([obra]));
+  }
+  function guardar(l: Achado) {
+    if (!tenho(l)) editar(l, { status: "quero", paginas: l.paginas, sinopse: l.sinopse });
+    setFala("Guardado em Quero ler. Vou cobrar.");
+  }
+
+  const livro = achados.find((l) => l.id === atual) ?? null;
+  const tamanho = desktop ? "desktop" : "celular";
+  const prefixo = desktop ? "/biblioteca/sala-" : "/biblioteca/";
+  const ponto = (id: "gato" | "luz" | "janela" | "xicara" | "globo" | "estrela" | "estatua", nome: string) => (
+    <button type="button" data-objeto={id} className={styles.objeto} aria-label={nome} title={nome} onClick={() => mexer(id)} />
+  );
+
+  return (
+    <div className={styles.mundo} data-fase={fase} data-aberto={livro && !fechada ? "sim" : "nao"} data-fechada={fechada ? "sim" : "nao"}>
+      <h1 className="sr-only">O livreiro</h1>
+      <div className={styles.palco} data-escuro={escuro ? "sim" : "nao"} data-procurando={pose === "buscando" ? "sim" : "nao"}>
+        {(["ouvindo", "buscando", "lendo"] as const).map((p) => (
+          <picture key={p}>
+            <source media="(min-width: 1024px)" srcSet={`/biblioteca/sala-${p}.webp`} />
+            <img src={`/biblioteca/${p}.webp`} alt="" className={styles.arte} data-ativa={pose === p ? "sim" : "nao"} fetchPriority={p === "ouvindo" ? "high" : "low"} />
+          </picture>
+        ))}
+        {chuva ? <span aria-hidden className={styles.chuva} /> : null}
+        {VAGAS[tamanho].map(([x, y], i) => {
+          const coluna = i % (desktop ? 6 : 3);
+          const linha = Math.floor(i / (desktop ? 6 : 3));
+          const lugar = { left: `${x}%`, top: `${y}%`, "--i": coluna + linha } as CSSProperties;
+          // capas e lombadas se alternam, como xadrez
+          if ((coluna + linha) % 2)
+            return (
+              <span key={i} aria-hidden className={styles.lombadas} style={lugar}>
+                {LOMBADAS[i % 3].map(([w, h], n) => <i key={n} style={{ width: `${w}%`, height: `${h}%`, background: CORES_LOMBADA[(i * 3 + n * 5) % 8], "--n": n } as CSSProperties} />)}
+              </span>
+            );
+          const l = estante[Math.floor(i / 2) % 9];
+          return l ? (
+            <button key={i} type="button" className={styles.capa} style={lugar} onClick={() => pegar(l)} aria-label={`Ver ${l.titulo}`} title={l.titulo}>
+              <CapaLivro titulo={l.titulo} capa={l.capa} cor={l.cor} className="w-full" />
+            </button>
+          ) : null;
+        })}
+        <span aria-hidden className={styles.penumbra} />
+        {pose === "ouvindo" ? <Olhos desktop={desktop} /> : null}
+        {ponto("janela", chuva ? "Parar a chuva" : "Fazer chover")}
+        {ponto("luz", escuro ? "Acender a luz" : "Apagar a luz")}
+        {ponto("globo", "Girar o globo")}
+        {ponto("estatua", "Estátua")}
+        {ponto("xicara", "Xícara")}
+        {ponto("estrela", "Deixar a estrela escolher")}
+        {ponto("gato", "Fazer carinho no livreiro")}
+        {roteiro.length && !fechada ? (
+          <div className={styles.balao} role="status">
+            <div key={`${fase}-${passo}-${fala}`} className={styles.fala}>
+              {fase === "pergunta" ? (
+                <>
+                  {fala ? <p className={styles.reacao}>{fala}</p> : null}
+                  <p className={styles.pergunta}>{pergunta?.texto}</p>
+                </>
+              ) : (
+                <p className={fala.length > 60 ? styles.reacao : styles.pergunta}>{fala}</p>
+              )}
+            </div>
+          </div>
+        ) : null}
+      </div>
+
+      <div className={styles.topo}>
+        <Link href="/descobrir" aria-label="Voltar a Descobrir">‹</Link>
+        <button type="button" onClick={recomecar} aria-label="Recomeçar a conversa" title="Recomeçar a conversa">↻</button>
+      </div>
+
+      {fechada ? <button type="button" className={styles.reabrir} onClick={() => setFechada(false)}>Voltar à conversa</button> : null}
+      <section className={styles.mesa} aria-label="Sua vez" hidden={fechada}>
+        <button type="button" className={styles.fechar} onClick={() => setFechada(true)} aria-label="Fechar a conversa" title="Fechar a conversa"><span aria-hidden>×</span></button>
+        {fase === "pergunta" && pergunta ? (
+          <>
+            <div key={passo} className={styles.opcoes} data-muitas={pergunta.opcoes.length > 4 ? "sim" : "nao"}>
+              {pergunta.opcoes.map((o, i) => (
+                <button key={o.texto} type="button" data-estourada={estourada === i ? "sim" : estourada === null ? "nao" : "outra"} className={styles.opcao} style={{ "--i": i } as CSSProperties} onClick={() => responder(o, i)}>
+                  <span>{o.texto}</span>
+                </button>
+              ))}
+            </div>
+            <div className={styles.passos}>
+              <span aria-label={`Pergunta ${passo + 1} de ${roteiro.length}`}>{roteiro.map((p, i) => <i key={p.id} data-feito={i <= passo ? "sim" : "nao"} />)}</span>
+              {escolhas.length ? <button type="button" onClick={() => concluir(escolhas)}>Indicar já</button> : null}
+            </div>
+          </>
+        ) : null}
+
+        {fase === "achados" ? (
+          <>
+            {achados.length || chegando ? (
+              <div className={styles.fileira} aria-busy={chegando}>
+                {achados.map((l) => (
+                  <button key={l.id} type="button" className={styles.achado} aria-pressed={atual === l.id} onClick={() => setAtual(l.id)} aria-label={`${l.titulo}, de ${l.autor}`}>
+                    <CapaLivro titulo={l.titulo} capa={l.capa} cor={l.cor} className="w-full" carregarLogo />
+                  </button>
+                ))}
+                {chegando ? [0, 1, 2].slice(0, achados.length ? 2 : 3).map((i) => <span key={i} aria-hidden className={styles.vindo} />) : <button type="button" className={styles.maisLivros} onClick={mais}>Ver mais</button>}
+              </div>
+            ) : null}
+            {livro ? (
+              <article key={livro.id} className={styles.ficha}>
+                <h2>{livro.titulo}</h2>
+                <p className={styles.autor}>{livro.autor}{livro.paginas ? <span> · {livro.paginas} páginas</span> : null}</p>
+                {livro.pista ? <p>{livro.pista}</p> : null}
+                {livro.fonte ? <a href={livro.fonte.url} target="_blank" rel="noopener noreferrer" className={styles.puxado}>Fonte: {livro.fonte.titulo} ↗</a> : null}
+                <div className={styles.acoes}>
+                  <button type="button" disabled={tenho(livro)} onClick={() => guardar(livro)}>{tenho(livro) ? "Na sua estante" : "Quero ler"}</button>
+                  <Link href={`/livro/${encodeURIComponent(livro.id)}`}>Ver livro</Link>
+                </div>
+              </article>
+            ) : null}
+            {achados.length ? (
+              <div className={styles.ajustes} role="group" aria-label="Ajustar as indicações">
+                {AJUSTES.map((a) => <button key={a.rotulo} type="button" onClick={() => ajustar(a)}>{a.rotulo}</button>)}
+              </div>
+            ) : null}
+          </>
+        ) : null}
+
+        <form className={styles.escrever} onSubmit={(e) => { e.preventDefault(); escrever(); }}>
+          <input value={entrada} onChange={(e) => setEntrada(e.target.value)} maxLength={300} placeholder={fase === "achados" ? "Peça outra coisa" : "Ou peça do seu jeito"} aria-label="Seu pedido ao livreiro" />
+          <button type="submit" disabled={!entrada.trim()} aria-label="Enviar">↑</button>
+        </form>
+      </section>
+      {/* a outra pose já fica em cache para a troca ser imediata */}
+      <link rel="prefetch" as="image" href={`${prefixo}buscando.webp`} />
+    </div>
+  );
 }

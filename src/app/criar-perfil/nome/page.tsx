@@ -26,7 +26,7 @@ export default function NomePage() {
       passo={1}
       totalPassos={2}
       eyebrow="primeira página da sua ficha"
-      frase="ficha de leitora nº 0001"
+      frase="ficha de leitor nº 0001"
       titulo={
         <>
           como você
@@ -47,7 +47,7 @@ export default function NomePage() {
     >
       <div className="relative rounded-md border border-linha bg-creme-quente p-5">
         <div className="flex justify-between">
-          <span className="eyebrow !text-[10px] text-bordo">ficha de leitora</span>
+          <span className="eyebrow !text-[10px] text-bordo">ficha de leitor</span>
           <span className="eyebrow !text-[10px] text-cinza">nº 0001</span>
         </div>
         <div className="mt-3.5 border-t border-linha" />

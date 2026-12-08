@@ -1,4 +1,6 @@
 import { FaixaImportacao } from "@/components/importacao/FaixaImportacao";
+import { AvisoReviewDoClube } from "@/components/livro/AvisoReviewDoClube";
+import { AvisoFichaDoClube } from "@/components/clube/AvisoFicha";
 import { VigiaGeneros } from "@/components/VigiaGeneros";
 import Link from "next/link";
 import { BotaoMais } from "@/components/BotaoMais";
@@ -72,6 +74,8 @@ export function AppShell({
 
       <main className="relative mx-auto flex min-h-dvh w-full max-w-[720px] flex-col bg-creme text-ameixa sm:border-x sm:border-linha lg:mx-0 lg:max-w-none lg:min-w-0 lg:flex-1 lg:border-x-0">
         <FaixaImportacao />
+        <AvisoFichaDoClube />
+        <AvisoReviewDoClube />
         <div className="flex flex-1 flex-col">{children}</div>
         {menuCelular ? (
           <>

@@ -9,6 +9,7 @@ import { usePerfil } from "@/lib/perfil-store";
 const ACOES: { href: string; nome: string; sub: string; icone: string }[] = [
   { href: "/foco", nome: "Iniciar sessão de foco", sub: "Escolha uma leitura e comece", icone: "M12 9v4l3 2 M9 2h6 M12 2v3 M18 6l2-2 M12 5a8 8 0 1 0 0 16 8 8 0 0 0 0-16z" },
   { href: "/buscar", nome: "adicionar um livro", sub: "buscar e guardar na estante", icone: "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14z M20 20l-3.5-3.5" },
+  { href: "/avaliar", nome: "escrever uma review", sub: "de um livro que você já leu", icone: "M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8l-5.4 2.9 1.1-6.1L3.2 9.4l6.1-.8z" },
   { href: "/livro/novo", nome: "cadastrar à mão", sub: "quando o livro não aparece na busca", icone: "M4 20h4L19 9l-4-4L4 16v4z M14 6l4 4" },
   { href: "/estantes/importar", nome: "importar leituras", sub: "goodreads, skoob, storygraph, planilha", icone: "M12 4v11 M7 10l5 5 5-5 M5 20h14" },
   { href: "/co-read/novo", nome: "ler junto", sub: "um co-read com alguém", icone: "M8 7a3 3 0 1 0 0 6 3 3 0 0 0 0-6z M16 7a3 3 0 1 0 0 6 3 3 0 0 0 0-6z M3 20c.6-3 2.6-5 5-5s4.4 2 5 5 M11 20c.6-3 2.6-5 5-5s4.4 2 5 5" },
@@ -39,7 +40,7 @@ export function BotaoMais() {
   return (
     <>
       {aberto ? <div aria-hidden className="fixed inset-0 z-40 bg-black/35 backdrop-blur-[1px]" onClick={() => setAberto(false)} /> : null}
-      <div className="fixed right-4 bottom-[calc(var(--altura-menu,0px)+16px)] z-40 flex in-[body:has([data-rodape-acao])]:max-lg:hidden flex-col items-end gap-3 sm:right-[max(16px,calc(50vw-344px))] lg:right-8 lg:bottom-8">
+      <div className="fixed right-4 bottom-[calc(var(--altura-menu,0px)+16px)] z-40 flex in-[body:has([data-rodape-acao])]:max-lg:hidden in-[body:has([data-jornada-aberta])]:hidden flex-col items-end gap-3 sm:right-[max(16px,calc(50vw-344px))] lg:right-8 lg:bottom-8">
         {aberto ? (
           <div role="menu" aria-label="adicionar" className="w-[min(320px,calc(100vw-32px))] animate-subir max-h-[calc(100dvh-var(--altura-menu,0px)-110px)] overflow-y-auto overscroll-contain rounded-[10px] border border-linha bg-creme shadow-[0_18px_40px_-16px_rgba(0,0,0,.45)]">
             <div className="border-b border-linha px-4 pt-3 pb-2">

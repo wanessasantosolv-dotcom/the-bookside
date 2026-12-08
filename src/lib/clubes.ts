@@ -38,6 +38,10 @@ export type Clube = {
   codigo_expira_em: string | null;
   /** id do tema (mesmas opções de @/lib/dados → temas) */
   tema: string | null;
+  /** até 3 perguntas próprias do clube, que entram na ficha */
+  perguntas?: string[] | null;
+  /** a ficha que o clube pede no fim da leitura (null = rápida) */
+  ficha?: "rapida" | "completa" | null;
   /** como o clube escolhe os livros (ver modosDeEscolha) */
   escolha?: ModoEscolha | null;
   /** club studio: identidade visual completa (ver @/lib/identidade); null = só o tema antigo */
@@ -89,8 +93,8 @@ export type Papel = "moderadora" | "organizadora" | "membro";
 
 /** os cargos do clube e o que cada um pode */
 export const cargos: { id: Papel; nome: string; descricao: string }[] = [
-  { id: "moderadora", nome: "moderadora", descricao: "cuida de tudo: informações do clube, cargos, leituras e membros" },
-  { id: "organizadora", nome: "organizadora", descricao: "escolhe e encerra leituras, marca encontros, convida e tira membros" },
+  { id: "moderadora", nome: "moderador", descricao: "cuida de tudo: informações do clube, cargos, leituras e membros" },
+  { id: "organizadora", nome: "organizador", descricao: "escolhe e encerra leituras, marca encontros, convida e tira membros" },
   { id: "membro", nome: "membro", descricao: "lê, sugere, vota e escreve fichas" },
 ];
 
@@ -237,8 +241,11 @@ export type Ficha = {
   citacao: string | null;
   texto: string | null;
   spoiler: boolean;
+  /** respostas às perguntas do clube (o texto da pergunta vai junto, para não se perder se ela mudar) */
+  respostas?: RespostaDaFicha[] | null;
   criado_em: string;
 };
+export type RespostaDaFicha = { pergunta: string; resposta: string };
 
 export const statusLeitura = ["nao_comecei", "lendo", "terminei"] as const;
 export type StatusLeitura = (typeof statusLeitura)[number];
@@ -425,6 +432,8 @@ export async function editarClube(
       | "max_membros"
       | "tema"
       | "escolha"
+      | "ficha"
+      | "perguntas"
       | "identidade"
       | "metas"
     >
@@ -504,7 +513,7 @@ export async function sugerir(
 export async function escolherLivroDaVez(
   clubeId: string,
   livro: LivroDoClube["livro"],
-  prazo: string,
+  prazo: string | null,
   inicio?: string,
 ) {
   const eu = meuId();
@@ -548,7 +557,7 @@ export async function votar(livroId: string, sim: boolean) {
 export async function comecarLeitura(
   clubeId: string,
   livroId: string,
-  prazo: string,
+  prazo: string | null,
   inicio?: string,
 ) {
   const livros = await livrosDoClube(clubeId);
@@ -574,6 +583,13 @@ export async function comecarLeitura(
       texto: `começou a leitura nº ${rodada}`,
       clube_id: clubeId,
     }).catch(() => {});
+}
+
+/** Muda até quando o clube lê o livro da vez (null = sem data para terminar). */
+export async function mudarPrazo(livroId: string, prazo: string | null) {
+  const { data, error } = await db().from("clube_livros").update({ prazo }).eq("id", livroId).select("id");
+  if (error) throw error;
+  if (!data?.length) throw new Error("sem permissão");
 }
 
 export async function encerrarLeitura(livroId: string) {
@@ -609,7 +625,7 @@ export async function fichasDe(livroId: string): Promise<Ficha[]> {
   const { data, error } = await db()
     .from("fichas")
     .select(
-      "id,clube_livro_id,autor,notas,nota,personagem,citacao,texto,spoiler,criado_em",
+      "id,clube_livro_id,autor,notas,nota,personagem,citacao,texto,spoiler,respostas,criado_em",
     )
     .eq("clube_livro_id", livroId)
     .order("criado_em", { ascending: false });
@@ -691,7 +707,7 @@ export async function fichasDoClube(livroIds: string[]): Promise<Ficha[]> {
   const { data, error } = await db()
     .from("fichas")
     .select(
-      "id,clube_livro_id,autor,notas,nota,personagem,citacao,texto,spoiler,criado_em",
+      "id,clube_livro_id,autor,notas,nota,personagem,citacao,texto,spoiler,respostas,criado_em",
     )
     .in("clube_livro_id", livroIds)
     .order("criado_em", { ascending: false })
@@ -1044,6 +1060,8 @@ export async function sincronizarEstanteComClubes(
     db().from("fichas").select("clube_livro_id,nota,criado_em").eq("autor", eu),
   ]);
   if (livros.error || fichas.error) return;
+  // livros que o clube leu antes do app: a avaliação da estante preenche a minha ficha
+  void import("@/lib/lidos-do-clube").then((m) => m.completarLidos((livros.data ?? []) as LivroDoClube[])).catch(() => {});
 
   let feitos: string[] = [];
   try {
@@ -1185,7 +1203,7 @@ export async function anoDoClube(
         await db()
           .from("fichas")
           .select(
-            "id,clube_livro_id,autor,notas,nota,personagem,citacao,texto,spoiler,criado_em",
+            "id,clube_livro_id,autor,notas,nota,personagem,citacao,texto,spoiler,respostas,criado_em",
           )
           .in("clube_livro_id", ids)
       ).data ?? []) as Ficha[])

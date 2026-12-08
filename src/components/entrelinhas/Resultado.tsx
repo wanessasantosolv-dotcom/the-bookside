@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { ArteCarta, VersoCarta } from "@/components/entrelinhas/Carta";
 import { Recomendacoes } from "@/components/entrelinhas/Recomendacoes";
 import { compartilharCarta, type FormatoPeca } from "@/components/entrelinhas/compartilhar";
-import { CATALOGO, type CartaId } from "@/lib/entrelinhas";
+import { CATALOGO, nomeDaCarta, type CartaId, type Forma } from "@/lib/entrelinhas";
 import { marcarVisibilidade } from "@/lib/entrelinhas-store";
 import { usePerfil } from "@/lib/perfil-store";
 
@@ -31,7 +31,7 @@ function useLargo() {
 }
 
 /** a carta virando: verso → frente, uma vez só (ou um esmaecer, com movimento reduzido) */
-function CartaRevelada({ carta, largura, animar }: { carta: CartaId; largura: number; animar: boolean }) {
+function CartaRevelada({ carta, forma, largura, animar }: { carta: CartaId; forma: Forma | null; largura: number; animar: boolean }) {
   const reduzido = useMovimentoReduzido();
   const [virada, setVirada] = useState(!animar);
   useEffect(() => {
@@ -44,7 +44,7 @@ function CartaRevelada({ carta, largura, animar }: { carta: CartaId; largura: nu
   if (reduzido || !animar)
     return (
       <div className={animar ? "animate-[subir_.5s_ease-out_both]" : ""}>
-        <ArteCarta carta={carta} largura={largura} prioridade />
+        <ArteCarta carta={carta} forma={forma} largura={largura} prioridade />
       </div>
     );
   return (
@@ -57,18 +57,24 @@ function CartaRevelada({ carta, largura, animar }: { carta: CartaId; largura: nu
           <VersoCarta largura={Math.round((altura * 218) / 462)} />
         </div>
         <div className="absolute inset-0 [backface-visibility:hidden] [transform:rotateY(180deg)]">
-          <ArteCarta carta={carta} largura={largura} prioridade />
+          <ArteCarta carta={carta} forma={forma} largura={largura} prioridade />
         </div>
       </div>
     </div>
   );
 }
 
-export function ResultadoCarta({ carta, afinidade, execucaoId, animar, refazer, consulta = false }: { carta: CartaId; afinidade: CartaId | null; execucaoId: string; animar: boolean; refazer: () => void; consulta?: boolean }) {
+export function ResultadoCarta({ carta, afinidade, execucaoId, animar, refazer, consulta = false, formaDaOutra = null }: { carta: CartaId; afinidade: CartaId | null; execucaoId: string; animar: boolean; refazer: () => void; consulta?: boolean; formaDaOutra?: Forma | null }) {
   const c = CATALOGO[carta];
   const largo = useLargo();
   const noPerfil = usePerfil((s) => s.cartaLiteraria);
   const atualizar = usePerfil((s) => s.atualizar);
+  const tratamento = usePerfil((s) => s.tratamento);
+  const forma = consulta ? formaDaOutra : tratamento;
+  const nome = nomeDaCarta(carta, forma);
+  function mudarForma(f: Forma) {
+    atualizar({ tratamento: f, ...(noPerfil ? { cartaLiteraria: { ...noPerfil, forma: f } } : {}) });
+  }
   const [confirmar, setConfirmar] = useState(false);
   const [aviso, setAviso] = useState<string | null>(null);
   const [formato, setFormato] = useState<FormatoPeca>("stories");
@@ -79,7 +85,7 @@ export function ResultadoCarta({ carta, afinidade, execucaoId, animar, refazer, 
   const jaGuardada = noPerfil?.carta === carta;
   function guardar() {
     if (noPerfil && noPerfil.carta !== carta && !confirmar) return setConfirmar(true);
-    atualizar({ cartaLiteraria: { carta, em: new Date().toISOString() } });
+    atualizar({ cartaLiteraria: { carta, em: new Date().toISOString(), forma: tratamento ?? undefined } });
     if (execucaoId) void marcarVisibilidade(execucaoId, true);
     setConfirmar(false);
     setAviso(null);
@@ -88,7 +94,7 @@ export function ResultadoCarta({ carta, afinidade, execucaoId, animar, refazer, 
   async function compartilhar() {
     setGerando(true);
     try {
-      const r = await compartilharCarta(carta, formato);
+      const r = await compartilharCarta(carta, formato, forma);
       if (r === "baixado") setAviso("A imagem da carta foi baixada.");
     } catch {
       setAviso("Não foi possível gerar a imagem agora.");
@@ -110,12 +116,21 @@ export function ResultadoCarta({ carta, afinidade, execucaoId, animar, refazer, 
         <div className="flex flex-col items-center lg:grid lg:grid-cols-[300px_minmax(0,1fr)] lg:items-start lg:gap-14">
           <div className="lg:sticky lg:top-8">
             <p className="mb-3 text-center text-[11px] font-semibold tracking-[.18em] text-cinza uppercase lg:text-left">{consulta ? "Carta literária" : "Sua carta literária"}</p>
-            <CartaRevelada carta={carta} largura={largo ? 280 : 180} animar={animar} />
+            <CartaRevelada carta={carta} forma={forma} largura={largo ? 280 : 180} animar={animar} />
           </div>
 
           <section aria-live="polite" className={`mt-5 min-w-0 w-full max-w-[560px] text-center lg:mt-9 lg:text-left ${atraso}`}>
             <p className="text-[11px] font-semibold tracking-[.18em] text-bordo uppercase">Carta {c.numero}</p>
-            <h1 className="mt-1 font-revista text-[32px] leading-tight text-ameixa lg:text-[40px]">{c.nome}</h1>
+            <h1 className="mt-1 font-revista text-[32px] leading-tight text-ameixa lg:text-[40px]">{nome}</h1>
+            {consulta ? null : (
+              <div role="group" aria-label="Nome da carta" className="mt-1 flex items-center justify-center gap-1 text-[13px] text-cinza lg:justify-start">
+                {(["m", "f"] as const).map((f) => (
+                  <button key={f} type="button" aria-pressed={forma === f} onClick={() => mudarForma(f)} className={`min-h-11 px-2 ${forma === f ? "font-semibold text-bordo" : "underline underline-offset-4"}`}>
+                    {f === "m" ? "no masculino" : "no feminino"}
+                  </button>
+                ))}
+              </div>
+            )}
             <p className="mt-2 font-revista text-[18px] leading-snug text-bordo italic">{c.assinatura}</p>
             <div className="mt-5 space-y-3 text-left text-[15px] leading-relaxed text-tinta-suave">
               {c.descricao.map((t) => (
@@ -127,7 +142,7 @@ export function ResultadoCarta({ carta, afinidade, execucaoId, animar, refazer, 
               <p className="mt-2 text-[14px] text-ameixa">{c.tracos.join(" · ")}</p>
               {afinidade ? (
                 <p className="mt-3 text-[12px] text-cinza">
-                  Também há em você um pouco de <span className="font-semibold text-tinta-suave">{CATALOGO[afinidade].nome}</span>.
+                  Também há em você um pouco de <span className="font-semibold text-tinta-suave">{nomeDaCarta(afinidade, forma)}</span>.
                 </p>
               ) : null}
             </div>
@@ -144,7 +159,7 @@ export function ResultadoCarta({ carta, afinidade, execucaoId, animar, refazer, 
               {confirmar ? (
                 <div className="rounded-[8px] border border-linha bg-creme-quente p-4">
                   <p className="text-[14px] text-ameixa">
-                    Seu perfil mostra <b className="font-semibold">{CATALOGO[noPerfil!.carta as CartaId]?.nome ?? "outra carta"}</b>. Substituir por {c.nome}?
+                    Seu perfil mostra <b className="font-semibold">{CATALOGO[noPerfil!.carta as CartaId] ? nomeDaCarta(noPerfil!.carta as CartaId, forma) : "outra carta"}</b>. Substituir por {nome}?
                   </p>
                   <div className="mt-3 flex gap-2">
                     <button type="button" onClick={guardar} className="h-10 rounded-[6px] bg-bordo px-4 text-[14px] font-semibold text-creme">

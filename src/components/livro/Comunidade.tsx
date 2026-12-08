@@ -121,7 +121,7 @@ export function EntreLeitores({ c }: { c: Comunidade }) {
         </div>
       ) : (
         <p className="mt-3 font-accent text-sm italic text-cinza">
-          ninguém do the bookside avaliou este livro ainda. seja a primeira.
+          ninguém do the bookside avaliou este livro ainda. seja o primeiro.
         </p>
       )}
       {externa ? (

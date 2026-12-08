@@ -29,7 +29,7 @@ export function EstadoBusca({
     return (
       <div role="status" className="py-6 text-center">
         <p className="font-accent text-sm italic text-cinza">
-          nenhum livro encontrado. tente o título ou o nome da autora.
+          nenhum livro encontrado. tente o título ou o nome do autor.
         </p>
         {termo !== undefined ? <LinkCadastrar termo={termo} volta={volta} destaque /> : null}
       </div>

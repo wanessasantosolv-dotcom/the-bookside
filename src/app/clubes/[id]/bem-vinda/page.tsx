@@ -1,25 +1,46 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { CapaAuto } from "@/components/CapaAuto";
-import { useClube, nomeCurto } from "@/components/clube/Contexto";
+import { VISUAL } from "@/components/clube/BlocoDaFase";
+import { BuscarLivro } from "@/components/clube/BuscarLivro";
+import { nomeCurto, useClube } from "@/components/clube/Contexto";
 import { Avatares } from "@/components/clube/Pecas";
-import { marcarMarca, marcarProgresso } from "@/lib/clubes";
+import { FotoDoClube } from "@/components/clube/Topo";
+import { marcarMarca, marcarProgresso, sugerir } from "@/lib/clubes";
 
-/** Quem acabou de entrar: dois passos curtos e pronto. */
+const botao = "min-h-12 w-full rounded-pill bg-bordo text-[15px] font-semibold text-creme disabled:opacity-50";
+const botaoLeve = "min-h-12 w-full rounded-pill text-[15px] font-semibold text-bordo disabled:opacity-50";
+
+function Passos({ atual, total }: { atual: number; total: number }) {
+  return (
+    <div className="flex items-center gap-2" aria-label={`Passo ${atual} de ${total}`}>
+      {Array.from({ length: total }, (_, i) => (
+        <span key={i} className={`h-1 flex-1 rounded-full ${i < atual ? "bg-bordo" : "bg-linha"}`} />
+      ))}
+    </div>
+  );
+}
+
+/** Quem acabou de entrar: conhece o clube, entende como funciona e já faz a primeira coisa. */
 export default function BemVindaPage() {
-  const { clube, membros, lendo, jeito, eu } = useClube();
+  const { clube, membros, lendo, jeito, fase, encontro, eu, fasesDoClube: fases } = useClube();
   const router = useRouter();
   const [passo, setPasso] = useState(1);
   const [pagina, setPagina] = useState("");
   const [ocupado, setOcupado] = useState(false);
-  const outros = membros.filter((m) => m.usuario_id !== eu);
+  const [sugeriu, setSugeriu] = useState<string | null>(null);
   const base = `/clubes/${clube.id}`;
+  const outros = membros.filter((m) => m.usuario_id !== eu);
+  const quemOrganiza = membros.filter((m) => m.papel !== "membro" && m.usuario_id !== eu);
+  const nomes = outros.map((m) => nomeCurto(m.pessoa.nome) || m.pessoa.usuario || "alguém");
+  const listaNomes = nomes.length <= 3 ? nomes.join(", ").replace(/, ([^,]*)$/, " e $1") : `${nomes.slice(0, 2).join(", ")} e mais ${nomes.length - 2}`;
+  const atual = fases.findIndex((f) => f.id === fase);
+  const ir = () => router.replace(base);
 
-  async function salvar(comecei: boolean) {
-    if (!lendo) return router.replace(base);
+  async function salvarPagina(comecei: boolean) {
+    if (!lendo) return ir();
     setOcupado(true);
     try {
       if (comecei && Number(pagina) > 0) await marcarMarca(lendo.id, "pagina", Number(pagina));
@@ -27,68 +48,107 @@ export default function BemVindaPage() {
     } catch {
       /* segue: dá para marcar depois na tela do clube */
     }
-    router.replace(base);
+    ir();
   }
 
   return (
     <div className="mx-auto w-full max-w-[520px] px-6 pt-6 pb-10 lg:pt-12">
-      <div className="flex items-center gap-2" aria-label={`Passo ${passo} de 2`}>
-        {[1, 2].map((n) => (
-          <span key={n} className={`h-1 flex-1 rounded-full ${n <= passo ? "bg-bordo" : "bg-linha"}`} />
-        ))}
-      </div>
+      <Passos atual={passo} total={3} />
 
       {passo === 1 ? (
-        <div className="mt-6">
-          {clube.capa ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={clube.capa} alt="" className="h-32 w-full rounded-2xl object-cover" />
-          ) : null}
-          <p className="mt-5 text-[13px] font-semibold text-cinza">Boas-vindas ao</p>
-          <h1 className="font-revista text-[32px] leading-tight text-ameixa">{clube.nome}</h1>
+        <section className="mt-6">
+          <div className="relative">
+            {clube.capa ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={clube.capa} alt="" className="h-32 w-full rounded-2xl object-cover" />
+            ) : (
+              <div aria-hidden className="h-24 w-full rounded-2xl bg-rosa-fundo/60" />
+            )}
+            <div className="absolute -bottom-9 left-5">
+              <FotoDoClube tamanho={76} />
+            </div>
+          </div>
+          <p className="mt-12 text-[13px] font-semibold text-cinza">Você entrou no</p>
+          <h1 className="font-revista text-[34px] leading-[1.05] text-ameixa">{clube.nome}</h1>
+          {clube.descricao ? <p className="mt-1 text-[15px] text-tinta">{clube.descricao}</p> : null}
           {outros.length ? (
-            <div className="mt-3 flex items-center gap-3">
+            <div className="mt-4 flex items-center gap-3">
               <Avatares pessoas={outros.map((m) => m.pessoa)} max={5} tamanho={30} />
-              <p className="text-[13px] text-cinza">
-                {outros.length === 1 ? `${nomeCurto(outros[0].pessoa.nome) || "Uma pessoa"} já está aqui` : `${outros.length} pessoas já estão aqui`}
+              <p className="text-[13px] leading-snug text-cinza">
+                {listaNomes} {outros.length === 1 ? "já está aqui" : "já estão aqui"}
               </p>
             </div>
           ) : null}
-          <div className="mt-6 rounded-2xl border border-linha bg-creme-quente p-5">
-            {lendo ? (
-              <div className="flex items-center gap-4">
-                <CapaAuto livro={lendo.livro} className="h-24 w-16 flex-none rounded-[4px] shadow-sm" />
-                <div>
-                  <p className="text-[12px] font-semibold text-cinza">Lendo agora</p>
-                  <p className="font-revista text-[22px] leading-tight text-ameixa">{lendo.livro.titulo}</p>
-                  <p className="text-[13px] text-cinza">{lendo.livro.autor}</p>
-                </div>
+          {quemOrganiza.length ? (
+            <p className="mt-2 text-[13px] text-cinza">
+              Quem organiza: <span className="font-semibold text-tinta">{quemOrganiza.map((m) => nomeCurto(m.pessoa.nome) || m.pessoa.usuario).join(", ")}</span>
+            </p>
+          ) : null}
+          {lendo ? (
+            <div className="mt-6 flex items-center gap-4 rounded-2xl border border-linha bg-creme-quente p-4">
+              <CapaAuto livro={lendo.livro} className="h-24 w-16 flex-none rounded-[4px] shadow-sm" />
+              <div className="min-w-0">
+                <p className="text-[12px] font-semibold text-cinza">Lendo agora</p>
+                <p className="font-revista text-[22px] leading-tight text-ameixa">{lendo.livro.titulo}</p>
+                <p className="text-[13px] text-cinza">{lendo.livro.autor}</p>
               </div>
-            ) : (
-              <p className="text-[14px] text-tinta">
-                O clube está escolhendo a próxima leitura.{" "}
-                {jeito === "votacao" ? "Você pode sugerir livros e votar." : "Você pode sugerir livros."}
-              </p>
-            )}
-          </div>
-          <p className="mt-5 text-[13px] leading-relaxed text-cinza">
-            Funciona assim: o clube escolhe um livro, todo mundo lê no seu ritmo, marca a página por onde anda, se encontra para conversar e dá uma nota no final.
-          </p>
-          <button type="button" onClick={() => (lendo ? setPasso(2) : router.replace(base))} className="mt-6 min-h-12 w-full rounded-pill bg-bordo text-[15px] font-semibold text-creme">
-            {lendo ? "Continuar" : "Ir para o clube"}
+            </div>
+          ) : null}
+          <button type="button" onClick={() => setPasso(2)} className={`${botao} mt-8`}>
+            Conhecer o clube
           </button>
-        </div>
-      ) : (
+        </section>
+      ) : passo === 2 ? (
+        <section className="mt-6">
+          <h1 className="font-revista text-[30px] leading-tight text-ameixa">Como o clube funciona</h1>
+          <p className="mt-1 text-[14px] text-cinza">Cada leitura passa por {fases.length === 4 ? "quatro" : "três"} fases. Você acompanha tudo na tela do clube.</p>
+          <ol className="mt-5 space-y-2">
+            {fases.map((f, i) => {
+              const v = VISUAL[f.id];
+              const aqui = i === atual;
+              return (
+                <li key={f.id} className={`flex items-center gap-3 rounded-2xl p-3.5 ${aqui ? v.cor : "bg-creme-quente text-tinta"}`}>
+                  <span aria-hidden className={`grid size-9 flex-none place-items-center rounded-full ${aqui ? "bg-creme/25" : "bg-creme"}`}>
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                      <path d={v.icone} />
+                    </svg>
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-[15px] font-semibold">
+                      {f.nome}
+                      {aqui ? <span className="ml-2 rounded-pill bg-creme/30 px-2 py-0.5 text-[11px] font-semibold">o clube está aqui</span> : null}
+                    </span>
+                    <span className={`block text-[13px] leading-snug ${aqui ? "" : "text-cinza"}`}>{v.espiar}</span>
+                  </span>
+                </li>
+              );
+            })}
+          </ol>
+          <p className="mt-4 text-[13px] leading-relaxed text-cinza">
+            {jeito === "votacao"
+              ? "Para escolher a próxima leitura, todo mundo sugere e vota."
+              : jeito === "sorteio"
+                ? "Para escolher a próxima leitura, todo mundo sugere e a roleta decide."
+                : "Para escolher a próxima leitura, todo mundo sugere e quem organiza decide."}
+          </p>
+          <button type="button" onClick={() => setPasso(3)} className={`${botao} mt-7`}>
+            Continuar
+          </button>
+        </section>
+      ) : fase === "lendo" || fase === "encontro" ? (
         <form
           className="mt-6"
           onSubmit={(e) => {
             e.preventDefault();
-            void salvar(true);
+            void salvarPagina(true);
           }}
         >
           <h1 className="font-revista text-[30px] leading-tight text-ameixa">Em que página você está?</h1>
           <p className="mt-1 text-[14px] text-cinza">
-            Assim o clube sabe por onde você anda, e a conversa esconde o que vem depois.
+            Assim o clube sabe por onde você anda, e a conversa esconde o que vem depois da sua página.
+            {fase === "encontro" && encontro
+              ? ` O encontro é ${new Date(encontro.quando).toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" })}.`
+              : ""}
           </p>
           <label className="mt-6 flex items-center gap-3 rounded-2xl border border-linha bg-creme-quente px-4">
             <span className="text-[14px] text-cinza">Página</span>
@@ -103,16 +163,55 @@ export default function BemVindaPage() {
             />
             {lendo?.livro.paginas ? <span className="flex-none text-[14px] text-cinza">de {lendo.livro.paginas}</span> : null}
           </label>
-          <button type="submit" disabled={ocupado || !(Number(pagina) > 0)} className="mt-6 min-h-12 w-full rounded-pill bg-bordo text-[15px] font-semibold text-creme disabled:opacity-50">
-            Salvar e entrar
+          <button type="submit" disabled={ocupado || !(Number(pagina) > 0)} className={`${botao} mt-6`}>
+            Salvar e entrar no clube
           </button>
-          <button type="button" disabled={ocupado} onClick={() => salvar(false)} className="mt-2 min-h-12 w-full rounded-pill text-[15px] font-semibold text-bordo">
+          <button type="button" disabled={ocupado} onClick={() => salvarPagina(false)} className={`${botaoLeve} mt-2`}>
             Ainda não comecei
           </button>
-          <Link href={base} className="sr-only">
-            Ir para o clube
-          </Link>
         </form>
+      ) : fase === "escolher" ? (
+        <section className="mt-6">
+          <h1 className="font-revista text-[30px] leading-tight text-ameixa">Quer sugerir um livro?</h1>
+          <p className="mt-1 text-[14px] text-cinza">O clube está escolhendo a próxima leitura. Sua sugestão entra na lista.</p>
+          {sugeriu ? (
+            <p className="mt-5 rounded-2xl bg-creme-quente px-4 py-3 text-[14px] text-tinta">
+              <b className="font-semibold">{sugeriu}</b> entrou nas sugestões.
+            </p>
+          ) : (
+            <div className="mt-5">
+              <BuscarLivro
+                rotulo="Buscar um livro"
+                acao="Sugerir"
+                aoFechar={ir}
+                aoEscolher={async (l) => {
+                  try {
+                    await sugerir(clube.id, l, "");
+                  } catch {
+                    throw new Error("Não deu para sugerir agora. Dá para tentar de novo no clube.");
+                  }
+                  setSugeriu(l.titulo);
+                }}
+              />
+            </div>
+          )}
+          <button type="button" onClick={ir} className={`${sugeriu ? botao : botaoLeve} mt-6`}>
+            {sugeriu ? "Entrar no clube" : "Agora não, entrar no clube"}
+          </button>
+        </section>
+      ) : (
+        <section className="mt-6">
+          <h1 className="font-revista text-[30px] leading-tight text-ameixa">O clube está fechando {lendo?.livro.titulo ?? "a leitura"}</h1>
+          <p className="mt-1 text-[14px] text-cinza">
+            O encontro já aconteceu e cada pessoa está dando a sua nota. Se você leu, pode deixar a sua também. Depois, o clube escolhe a próxima leitura.
+          </p>
+          <button type="button" onClick={() => router.replace(lendo ? `${base}/livro/${lendo.id}#ficha` : base)} className={`${botao} mt-7`}>
+            {lendo ? "Dar minha nota" : "Entrar no clube"}
+          </button>
+          <button type="button" onClick={ir} className={`${botaoLeve} mt-2`}>
+            Entrar no clube
+          </button>
+        </section>
       )}
     </div>
   );

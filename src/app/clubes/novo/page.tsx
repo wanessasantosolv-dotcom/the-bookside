@@ -5,7 +5,8 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { CapaDoClube } from "@/components/clube/CapaDoClube";
-import type { Jeito } from "@/components/clube/Contexto";
+import { EscolherFoto } from "@/components/clube/EscolherFoto";
+import { escolhaDoJeito, type Jeito } from "@/components/clube/Contexto";
 import { EscolherJeito } from "@/components/clube/EscolherJeito";
 import { ComConta } from "@/components/social/Estados";
 import { clube as buscarClube, criarClube, editarClube, linkDeConvite } from "@/lib/clubes";
@@ -28,6 +29,7 @@ function Criar() {
   const [passo, setPasso] = useState(1);
   const [nome, setNome] = useState("");
   const [capa, setCapa] = useState<string | null>(null);
+  const [foto, setFoto] = useState<string | null>(null);
   const [jeito, setJeito] = useState<Jeito>("votacao");
   const [id, setId] = useState<string | null>(null);
   const [codigo, setCodigo] = useState("");
@@ -40,7 +42,7 @@ function Criar() {
     setErro(false);
     try {
       const novo = await criarClube(nome.trim(), "", capa);
-      await editarClube(novo, { escolha: jeito === "votacao" ? "votacao" : "moderadora" }).catch(() => {});
+      await editarClube(novo, { escolha: escolhaDoJeito(jeito), ...(foto ? { foto } : {}) }).catch(() => {});
       const c = await buscarClube(novo).catch(() => null);
       setId(novo);
       setCodigo(c?.codigo ?? "");
@@ -93,6 +95,12 @@ function Criar() {
             <span className="text-[12px] font-semibold text-cinza">Nome</span>
             <input autoFocus value={nome} onChange={(e) => setNome(e.target.value.slice(0, 60))} placeholder="Clube das quintas" className={campo} />
           </label>
+          <div className="mt-5">
+            <span className="text-[12px] font-semibold text-cinza">Foto do clube (opcional)</span>
+            <div className="mt-2">
+              <EscolherFoto valor={foto} aoMudar={setFoto} />
+            </div>
+          </div>
           <div className="mt-5">
             <span className="text-[12px] font-semibold text-cinza">Capa (opcional)</span>
             <div className="mt-1">

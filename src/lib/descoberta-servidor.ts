@@ -149,7 +149,7 @@ function paraLivro(v: VolumeGB): LivroDescoberto | null {
 }
 
 /** a edição brasileira (ou portuguesa) de uma obra, conferida por título e sobrenome do autor */
-async function edicaoPt(titulo: string, autor: string, original: string | undefined, prazo: AbortSignal, comCapa = false): Promise<{ livro: LivroDescoberto; motivo?: never } | { livro: null; motivo: "sem-pt" | "nao-literario" }> {
+export async function edicaoPt(titulo: string, autor: string, original: string | undefined, prazo: AbortSignal, comCapa = false): Promise<{ livro: LivroDescoberto; motivo?: never } | { livro: null; motivo: "sem-pt" | "nao-literario" }> {
   const sobrenome = norm(autor).split(" ").pop() ?? "";
   // título: a maioria das palavras do título procurado está no título do registro; autoria: sobrenome
   const confere = (v: VolumeGB, alvo: string) => {
@@ -312,14 +312,14 @@ export async function modelosDoGroq(chave: string, prazo = AbortSignal.timeout(8
 }
 
 /** pede JSON a uma IA: Groq primeiro (gratuito), depois Gemini (se houver cota) */
-export async function iaJson<T = { livros?: Record<string, unknown>[] }>(sistema: string, pergunta: string, prazo: AbortSignal): Promise<{ json: T; modelo: string } | null> {
+export async function iaJson<T = { livros?: Record<string, unknown>[] }>(sistema: string, pergunta: string, prazo: AbortSignal, temperatura = 0.2): Promise<{ json: T; modelo: string } | null> {
   const groq = process.env.GROQ_API_KEY;
   if (groq) {
     for (const modelo of [process.env.GROQ_MODEL, ...(await modelosDoGroq(groq, AbortSignal.any([prazo, AbortSignal.timeout(5000)])))].filter((m, i, a): m is string => !!m && a.indexOf(m) === i)) {
       const r = await fetch("https://api.groq.com/openai/v1/chat/completions", {
         method: "POST",
         headers: { "content-type": "application/json", authorization: `Bearer ${groq}` },
-        body: JSON.stringify({ model: modelo, temperature: 0.2, response_format: { type: "json_object" }, messages: [{ role: "system", content: sistema }, { role: "user", content: pergunta }] }),
+        body: JSON.stringify({ model: modelo, temperature: temperatura, response_format: { type: "json_object" }, messages: [{ role: "system", content: sistema }, { role: "user", content: pergunta }] }),
         signal: AbortSignal.any([prazo, AbortSignal.timeout(8000)]),
       }).catch(() => null);
       if (!r?.ok) continue;
@@ -332,7 +332,7 @@ export async function iaJson<T = { livros?: Record<string, unknown>[] }>(sistema
     }
   }
   for (const modelo of (process.env.GEMINI_API_KEY ? modelos() : [])) {
-    const c = await gemini(modelo, sistema, pergunta, { generationConfig: { responseMimeType: "application/json", temperature: 0.2 } }, prazo);
+    const c = await gemini(modelo, sistema, pergunta, { generationConfig: { responseMimeType: "application/json", temperature: temperatura } }, prazo);
     try {
       return { json: JSON.parse(c?.texto ?? ""), modelo };
     } catch {

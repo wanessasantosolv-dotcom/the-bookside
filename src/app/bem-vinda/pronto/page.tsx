@@ -10,18 +10,18 @@ import { Tela } from "@/components/ui/Tela";
 import { BotaoLink } from "@/components/ui/Botao";
 import { temas } from "@/lib/dados";
 import { temaApp } from "@/lib/temas";
-import { arquetipos, type ArquetipoId } from "@/lib/teste";
+import { arquetipos, nomeDoArquetipo, type ArquetipoId } from "@/lib/teste";
 import { usePerfil } from "@/lib/perfil-store";
 
 export default function ProntoPage() {
-  const { nome, usuario, livros, gostos, tema, bookside, atualizar } =
+  const { nome, usuario, livros, gostos, tema, bookside, tratamento, atualizar } =
     usePerfil();
   const hidratado = useHidratado();
   const router = useRouter();
   const selo = bookside
-    ? arquetipos[bookside.principal as ArquetipoId]?.nome.replace(/^a /, "")
+    ? arquetipos[bookside.principal as ArquetipoId] && nomeDoArquetipo(arquetipos[bookside.principal as ArquetipoId], tratamento, true)
     : (temaApp(tema)?.nome ?? temas.find((t) => t.id === tema)?.nome);
-  const nomeTema = selo ?? "nova leitora";
+  const nomeTema = selo ?? "novo leitor";
 
   useEffect(() => {
     if (!hidratado) return;
@@ -61,7 +61,7 @@ export default function ProntoPage() {
               seu perfil está pronto
             </h1>
             <p className="mt-2.5 text-sm leading-[1.45] text-cinza">
-              bem-vinda ao the bookside.
+              bem-vindo ao the bookside.
               <br />
               sua estante já começou.
             </p>

@@ -166,7 +166,7 @@ function Destaques({
             <i className="font-accent">{lembranca.l.titulo}</i>
             {lembranca.l.nota ? (
               <span className="ml-1 text-bordo">
-                {"★".repeat(Math.round(lembranca.l.nota))}
+                {"★".repeat(Math.floor(lembranca.l.nota))}{lembranca.l.nota % 1 ? "½" : ""}
               </span>
             ) : null}
           </span>

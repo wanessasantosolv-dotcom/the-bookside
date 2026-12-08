@@ -2,6 +2,9 @@
 
 import { toJpeg, toPng } from "html-to-image";
 
+/** uma imagem que não abre derrubaria a arte inteira: vira um pixel transparente */
+const VAZIA = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
+
 type Opcoes = Parameters<typeof toPng>[1];
 
 /**
@@ -15,9 +18,15 @@ async function embutirImagens(no: HTMLElement) {
     Array.from(no.querySelectorAll("img")).map(async (img) => {
       const src = img.currentSrc || img.src;
       if (!src || src.startsWith("data:")) return;
+      const trocar = async (dados: string) => {
+        trocadas.push([img, img.getAttribute("src"), img.getAttribute("srcset")]);
+        img.removeAttribute("srcset");
+        img.src = dados;
+        await img.decode().catch(() => undefined);
+      };
       try {
         const resposta = await fetch(src, { cache: "force-cache", signal: AbortSignal.timeout(8000) });
-        if (!resposta.ok) return;
+        if (!resposta.ok) return await trocar(VAZIA);
         const blob = await resposta.blob();
         const dados = await new Promise<string>((ok, erro) => {
           const leitor = new FileReader();
@@ -25,12 +34,10 @@ async function embutirImagens(no: HTMLElement) {
           leitor.onerror = erro;
           leitor.readAsDataURL(blob);
         });
-        trocadas.push([img, img.getAttribute("src"), img.getAttribute("srcset")]);
-        img.removeAttribute("srcset");
-        img.src = dados;
-        await img.decode().catch(() => undefined);
+        await trocar(dados);
       } catch {
-        /* sem a capa: segue com a cor do livro */
+        // sem a capa: segue com a cor do livro
+        await trocar(VAZIA);
       }
     }),
   );

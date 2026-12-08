@@ -169,16 +169,47 @@ const obrasEditoriais: Record<string, string[]> = {
   "matt haig|a biblioteca da meia noite": ["fantasia", "ficção literária"],
   "matt haig|the midnight library": ["fantasia", "ficção literária"],
   "socorro acioli|a cabeca do santo": ["realismo mágico", "ficção brasileira"],
-  "socorro acioli|oracao para desaparecer": ["ficção brasileira", "ficção contemporânea", "realismo mágico"],
+  "socorro acioli|oracao para desaparecer": ["realismo mágico", "ficção brasileira", "ficção contemporânea"],
   "suzanne collins|amanhecer na colheita": ["ficção distópica", "ação e aventura", "ficção jovem adulto"],
   "valerie perrin|agua fresca para as flores": ["drama", "ficção"],
   "victoria aveyard|a rainha vermelha": ["ficção juvenil"],
   "conceicao evaristo|cancao para ninar menino grande": ["ficção brasileira", "ficção contemporânea"],
   "taylor jenkins reid|daisy jones and the six": ["ficção histórica", "drama", "romance"],
+  "r f kuang|a guerra da papoula": ["fantasia", "ficção histórica"],
+  "r f kuang|the poppy war": ["fantasia", "ficção histórica"],
+  "valerie perrin|tres": ["drama", "ficção contemporânea"],
+  "valerie perrin|trois": ["drama", "ficção contemporânea"],
+  "valerie perrin|os esquecidos de domingo": ["drama", "ficção contemporânea"],
+  "valerie perrin|querida tia": ["drama", "ficção contemporânea"],
+  "raul damasceno|o rio que me corta por dentro": ["ficção brasileira", "ficção contemporânea"],
+  "mariana salomao carrara|se deus me chamar nao vou": ["ficção brasileira", "ficção contemporânea"],
+  "juhea kim|como tigres na neve": ["ficção histórica"],
+  "juhea kim|beasts of a little land": ["ficção histórica"],
+  "sarah j maas|corte de espinhos e rosas": ["fantasia", "romance"],
+  "sarah j maas|corte de nevoa e furia": ["fantasia", "romance"],
+  "sarah j maas|corte de asas e ruina": ["fantasia", "romance"],
+  "sarah j maas|corte de gelo e estrelas": ["fantasia", "romance"],
+  "sarah j maas|corte de chamas prateadas": ["fantasia", "romance"],
+  "blake crouch|recursao": ["ficção científica", "suspense"],
+  "blake crouch|recursion": ["ficção científica", "suspense"],
+  "graciliano ramos|vidas secas": ["ficção brasileira", "clássicos"],
+  "rebecca yarros|quarta asa": ["fantasia", "romance"],
+  "rebecca yarros|fourth wing": ["fantasia", "romance"],
+  "afonso cruz|vamos comprar um poeta": ["ficção contemporânea"],
+  "raphael montes|suicidas": ["suspense", "ficção brasileira"],
+  "jose mauro de vasconcelos|o meu pe de laranja lima": ["ficção brasileira", "infantojuvenil"],
+  "jose mauro de vasconcelos|meu pe de laranja lima": ["ficção brasileira", "infantojuvenil"],
 };
 
+/** o título sem o volume e a edição: "(Vol. 4 …)", "– Edição comemorativa" */
+const semEdicao = (t: string) =>
+  t.replace(/\s+[([].*$/, "").replace(/(?:\s+[-–—]+|\s*[:,])\s*(?:nova\s+)?(?:edi[cç][aã]o|capa dura|box).*$/i, "").trim() || t;
+
 function editorial(livro: LivroSalvo) {
-  return formasDoTitulo(livro.titulo.replace(/&/g, " and ")).map((titulo) => obrasEditoriais[`${sem(livro.autor)}|${titulo}`]).find(Boolean);
+  // "Sarah J. Maas", "sarah j maas" e "Sarah J. Maas, Fulana (tradução)" são a mesma autoria
+  const autorias = livro.autor.split(/[,;&]/).map((a) => sem(a).replace(/[.\s]+/g, " ").trim());
+  const titulos = [livro.titulo, semEdicao(livro.titulo)].flatMap((t) => formasDoTitulo(t.replace(/&/g, " and ")));
+  return autorias.flatMap((a) => titulos.map((t) => obrasEditoriais[`${a}|${t}`])).find(Boolean);
 }
 
 export const generosParaClassificar = [...new Set([
@@ -332,7 +363,7 @@ async function buscarClassificacao(livro: LivroSalvo): Promise<DoCatalogo> {
       const daOpen = [...(open ?? []).flatMap(categoriasDoCaminho), ...generosDosAssuntos((open ?? []).filter((assunto) => sem(assunto) !== "romance"))];
       return { generos: [...new Set([...doGoogle, ...daOpen])], assuntos: [...assuntos, ...(open ?? [])], sinopse: google?.sinopse, completa: google !== null && open !== null };
     };
-    const local = await consultar(livro);
+    const local = await consultar({ ...livro, titulo: semEdicao(livro.titulo) });
     let { generos, assuntos, completa, sinopse } = local;
     if (generos.filter((nome) => !generoGenerico(nome)).length < 2 && livro.autor) {
       const alternativas = await traducoesDoTitulo(livro.titulo, AbortSignal.timeout(4500)).catch(() => null);
@@ -404,7 +435,7 @@ export function useClassificacoes(livros: LivroSalvo[], generoBase: (l: LivroSal
     const base = generosDasCategorias(anotadas, bruto);
     const automaticos = combinarCategorias([...(editorial(livro) ?? []), ...base, ...categoriasDaDescricao(livro.sinopse ?? livroLembrado(livro.id)?.sinopse), ...(remoto?.generos ?? [])]);
     const lista = livro.classificacao?.genero
-      ? [livro.classificacao.genero, ...(livro.classificacao.secundarios ?? automaticos)]
+      ? [livro.classificacao.genero, ...(livro.classificacao.secundarios?.length || (livro.classificacao.secundarios && sem(livro.classificacao.genero) !== "ficcao geral") ? livro.classificacao.secundarios : automaticos)]
       : automaticos;
     const unicos = new Map<string, string>();
     for (const item of lista) {

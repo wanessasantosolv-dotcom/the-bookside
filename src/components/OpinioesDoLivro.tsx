@@ -154,7 +154,7 @@ export function OpinioesDoLivro({
           </>
         ) : (
           <p className="mt-2 font-accent text-[13px] italic text-cinza">
-            ninguém do the bookside avaliou ainda. seja a primeira ✦
+            ninguém do the bookside avaliou ainda. seja o primeiro ✦
           </p>
         )}
       </div>

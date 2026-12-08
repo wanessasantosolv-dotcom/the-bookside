@@ -1,6 +1,6 @@
 "use client";
 
-import { forwardRef, type ReactNode } from "react";
+import { forwardRef, useState, type ReactNode } from "react";
 import { corDoLivro } from "@/lib/cores";
 import { formatoDe } from "@/lib/formatos";
 import { diasDeLeitura } from "@/lib/numeros";
@@ -123,7 +123,10 @@ export function Capa({
   girar?: number;
   sombra?: boolean;
 }) {
-  const src = capaSegura(l.capa);
+  // capa que não abre: mostra o título sobre a cor do livro
+  const [falhou, setFalhou] = useState<string>();
+  const segura = capaSegura(l.capa);
+  const src = segura !== falhou ? segura : undefined;
   return (
     <div
       style={{
@@ -145,6 +148,7 @@ export function Capa({
           src={src}
           alt=""
           crossOrigin="anonymous"
+          onError={() => setFalhou(src)}
           style={{ width: "100%", height: "100%", objectFit: "cover" }}
         />
       ) : (

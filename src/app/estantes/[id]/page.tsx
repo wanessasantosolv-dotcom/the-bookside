@@ -215,7 +215,7 @@ export default function EstanteAbertaPage() {
               ...anos.map((a) => ({ id: String(a), nome: ehLidos ? `${a} · ${todos.filter((livro) => dataDoLivro(livro)?.startsWith(a)).length}` : String(a) })),
               ...(temSemData && estante.status === "lido" ? [{ id: "sem-data", nome: "Sem data" }] : []),
               ...(estante.status === "lido" ? [{ id: "4mais", nome: "Nota 4 ou mais" }] : []),
-              ...(todos.some((l) => l.amei) ? [{ id: "amei", nome: "Amei" }] : []),
+              ...(todos.some((l) => l.amei) ? [{ id: "amei", nome: "Favoritos" }] : []),
             ]}
             filtro={filtro}
             onFiltro={(f) => setFiltro(f as Filtro)}

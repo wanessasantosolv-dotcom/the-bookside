@@ -45,6 +45,9 @@ export type LivroSalvo = {
   categorias?: string[];
   /** classificação escolhida pela leitora, separada dos dados de catálogo */
   classificacao?: { genero: string; secundarios?: string[]; tags: string[] };
+  /** país e autoria de quem escreveu, quando a pessoa corrige o que veio do Wikidata */
+  autoriaPais?: { nome: string; codigo?: string };
+  autoriaGenero?: "feminina" | "masculina" | "nao-binaria" | "outra";
   /** quando entrou na estante (ISO) */
   adicionadoEm?: string;
   paginas?: number;
@@ -200,7 +203,9 @@ export type Perfil = {
     salvoEm: string;
   } | null;
   /** a carta de nas entrelinhas exibida no perfil (só a carta: respostas e pontos ficam privados) */
-  cartaLiteraria: { carta: string; em: string } | null;
+  cartaLiteraria: { carta: string; em: string; /** nome da carta no masculino ou no feminino */ forma?: "m" | "f" } | null;
+  /** como a pessoa quer o nome dos resultados do teste (ela escolhe; nunca é deduzido do nome) */
+  tratamento: "m" | "f" | null;
   /** citações guardadas a partir do "entre palavras" do início (não ligadas a uma leitura) */
   palavrasGuardadas: { id: string; texto: string; autor: string; obra: string; em: string; origem: "inicio" | "descobrir" }[];
   /** caderno de leitura: nome, capa, papéis, favoritos do mês e prioridades (sincroniza entre aparelhos) */
@@ -218,6 +223,8 @@ export type Perfil = {
   resenhaFixada?: string | null;
   /** a citação favorita do perfil (escolhida entre os trechos salvos) */
   citacaoPerfil?: { texto: string; livro?: string; autor?: string; livroId?: string } | null;
+  /** qual ficha abrir ao avaliar um livro: rápida (nota, sensações, resenha) ou completa (Marginalia) */
+  fichaPadrao?: "rapida" | "completa";
   /** aparência do app: claro, escuro ou igual ao celular/computador */
   aparencia: "claro" | "escuro" | "sistema";
   /** acabamento das estantes (auto: o do tema) */
@@ -291,6 +298,7 @@ export const perfilInicial: Perfil = {
   estantesProprias: [],
   bookside: null,
   cartaLiteraria: null,
+  tratamento: null,
   ligaPessoal: true,
   caderno: {},
   palavrasGuardadas: [],

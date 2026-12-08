@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { CapaDoClube } from "@/components/clube/CapaDoClube";
-import { useClube, type Jeito } from "@/components/clube/Contexto";
+import { escolhaDoJeito, modoEncontroDe, useClube, type Jeito, type ModoEncontro } from "@/components/clube/Contexto";
 import { EscolherFoto } from "@/components/clube/EscolherFoto";
 import { EscolherJeito } from "@/components/clube/EscolherJeito";
 import { apagarClube, editarClube, tirarMembro } from "@/lib/clubes";
@@ -21,6 +21,8 @@ function Editar() {
   const [foto, setFoto] = useState<string | null>(clube.foto ?? null);
   const [jeito, setJeito] = useState<Jeito>(jeitoAtual);
   const [limite, setLimite] = useState<number | null>(clube.limite_sugestoes);
+  const [encontros, setEncontros] = useState<ModoEncontro>(modoEncontroDe(clube));
+  const [perguntas, setPerguntas] = useState<string[]>(() => [...(clube.perguntas ?? []), "", "", ""].slice(0, 3));
   const [estado, setEstado] = useState<"parado" | "salvando" | "salvo" | "erro">("parado");
   async function salvar() {
     if (!nome.trim()) return;
@@ -36,8 +38,10 @@ function Editar() {
         capa,
         ...(mudouFoto ? { foto } : {}),
         ...(tiraEmblema ? { identidade: { ...(clube.identidade as object), emblema: { ...ident.emblema, noAvatar: false } } } : {}),
-        escolha: jeito === "votacao" ? "votacao" : "moderadora",
+        escolha: escolhaDoJeito(jeito),
         limite_sugestoes: limite,
+        metas: { ...((clube.metas as Record<string, unknown> | null) ?? {}), encontros },
+        perguntas: perguntas.map((p) => p.trim()).filter(Boolean),
       });
       setEstado("salvo");
       recarregar();
@@ -71,6 +75,46 @@ function Editar() {
         <span className={rotulo}>Como escolhem o próximo livro</span>
         <div className="mt-1">
           <EscolherJeito valor={jeito} aoMudar={setJeito} />
+        </div>
+      </div>
+      <div>
+        <span className={rotulo}>O clube se encontra?</span>
+        <div role="radiogroup" aria-label="O clube se encontra?" className="mt-1 space-y-2">
+          {(
+            [
+              ["as_vezes", "Às vezes", "Dá para marcar um encontro quando quiserem, sem cobrança"],
+              ["sempre", "Sempre", "O encontro é uma fase de cada leitura"],
+              ["nunca", "Não, só lemos juntos", "Nada de encontro no clube; a conversa acontece aqui"],
+            ] as const
+          ).map(([id, nome, texto]) => (
+            <button
+              key={id}
+              type="button"
+              role="radio"
+              aria-checked={encontros === id}
+              onClick={() => setEncontros(id)}
+              className={`block w-full rounded-2xl border p-3 text-left ${encontros === id ? "border-bordo bg-rosa-fundo/50" : "border-linha bg-creme-quente"}`}
+            >
+              <span className="block text-[14px] font-semibold text-tinta">{nome}</span>
+              <span className="mt-0.5 block text-[12px] leading-snug text-cinza">{texto}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+      <div>
+        <span className={rotulo}>Perguntas do clube (opcional)</span>
+        <p className="mt-0.5 text-[12px] text-cinza">Até 3 perguntas que entram na ficha de cada leitura.</p>
+        <div className="mt-2 space-y-2">
+          {perguntas.map((p, i) => (
+            <input
+              key={i}
+              value={p}
+              onChange={(e) => setPerguntas(perguntas.map((x, k) => (k === i ? e.target.value.slice(0, 120) : x)))}
+              placeholder={["O que você achou do final?", "Que personagem você levaria para um café?", "Esse livro mudou alguma coisa em você?"][i]}
+              aria-label={`Pergunta ${i + 1}`}
+              className={`${campo} mt-0 placeholder:text-cinza/70`}
+            />
+          ))}
         </div>
       </div>
       <div>

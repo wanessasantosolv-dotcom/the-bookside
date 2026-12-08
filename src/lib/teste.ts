@@ -32,13 +32,28 @@ export type Arquetipo = {
   rascunho?: boolean;
 };
 
+const NO_FEMININO: Partial<Record<ArquetipoId, string>> = {
+  detetive: "a detetive dos plot twists",
+  coracao: "a leitora de coração partido",
+  viajante: "a viajante de universos",
+  guardia: "a guardiã da estante",
+  curiosa: "a curiosa sem rótulo",
+  aconchego: "a leitora de chá e manta",
+  entrelinhas: "a poeta das entrelinhas",
+};
+/** o nome do resultado como a pessoa escolheu ser tratada */
+export const nomeDoArquetipo = (a: Arquetipo, forma?: "m" | "f" | null, semArtigo = false) => {
+  const nome = (forma === "f" && NO_FEMININO[a.id]) || a.nome;
+  return semArtigo ? nome.replace(/^[ao] /, "") : nome;
+};
+
 export const arquetipos: Record<ArquetipoId, Arquetipo> = {
   coruja: {
     id: "coruja",
     nome: "a coruja da madrugada",
     clube: "one more chapter club",
     descricao:
-      "Você adora ficar completamente imersa em uma narrativa. Se o capítulo termina com suspense, o sono que lute: mais cinco minutinhos facilmente viram duas horas.",
+      "Você adora ficar completamente imerso em uma narrativa. Se o capítulo termina com suspense, o sono que lute: mais cinco minutinhos facilmente viram duas horas.",
     revela: "Imersão, entusiasmo e facilidade de se envolver com tramas envolventes.",
     explorar:
       "Thrillers curtos e aventuras de ritmo acelerado são ótimos caminhos, mas vale testar histórias mais contemplativas.",
@@ -51,7 +66,7 @@ export const arquetipos: Record<ArquetipoId, Arquetipo> = {
   },
   detetive: {
     id: "detetive",
-    nome: "a detetive dos plot twists",
+    nome: "o detetive dos plot twists",
     clube: "trust no narrator club",
     descricao:
       "Você lê com uma lupa invisível. Desconfia de todo mundo, anota pistas mentalmente e sente um prazer especial quando o final te pega de surpresa — ou quando você acerta antes.",
@@ -71,7 +86,7 @@ export const arquetipos: Record<ArquetipoId, Arquetipo> = {
   },
   coracao: {
     id: "coracao",
-    nome: "a leitora de coração partido",
+    nome: "o leitor de coração partido",
     clube: "sad endings society",
     descricao:
       "Você lê para sentir tudo. Se apega aos personagens como se fossem gente de verdade, sofre junto e guarda as melhores frases como quem guarda cartas de amor.",
@@ -91,7 +106,7 @@ export const arquetipos: Record<ArquetipoId, Arquetipo> = {
   },
   viajante: {
     id: "viajante",
-    nome: "a viajante de universos",
+    nome: "o viajante de universos",
     clube: "map lovers club",
     descricao:
       "Você não lê histórias, você se muda para elas. Mapas, magia, reinos inteiros: quando o livro acaba, a saudade é do mundo todo, não só dos personagens.",
@@ -107,7 +122,7 @@ export const arquetipos: Record<ArquetipoId, Arquetipo> = {
   },
   guardia: {
     id: "guardia",
-    nome: "a guardiã da estante",
+    nome: "o guardião da estante",
     clube: "tbr tower club",
     descricao:
       "Você ama o livro como objeto: a capa, a edição especial, o cheiro de página nova. Sua pilha de quero-ler é uma torre — e você não tem a menor intenção de diminuir.",
@@ -127,7 +142,7 @@ export const arquetipos: Record<ArquetipoId, Arquetipo> = {
   },
   curiosa: {
     id: "curiosa",
-    nome: "a curiosa sem rótulo",
+    nome: "o curioso sem rótulo",
     clube: "any genre club",
     descricao:
       "Você não cabe em um gênero só. Pula da poesia para a ficção científica sem pedir licença e adora quando uma recomendação inesperada vira favorita.",
@@ -143,7 +158,7 @@ export const arquetipos: Record<ArquetipoId, Arquetipo> = {
   },
   aconchego: {
     id: "aconchego",
-    nome: "a leitora de chá e manta",
+    nome: "o leitor de chá e manta",
     clube: "cozy corner club",
     descricao:
       "Para você, ler é voltar para casa. Chá quente, manta, um capítulo por noite e histórias que abraçam. Você marca a página, guarda o livro e dorme em paz.",
@@ -163,7 +178,7 @@ export const arquetipos: Record<ArquetipoId, Arquetipo> = {
   },
   entrelinhas: {
     id: "entrelinhas",
-    nome: "a poeta das entrelinhas",
+    nome: "o poeta das entrelinhas",
     clube: "underlined pages club",
     descricao:
       "Você lê devagar, sublinhando. Gosta de personagens imperfeitos, de silêncios que dizem muito e de frases que pedem para ser relidas em voz alta.",
@@ -195,7 +210,7 @@ export const perguntas: Pergunta[] = [
     ],
   },
   {
-    selo: "confissões de leitora",
+    selo: "confissões de leitor",
     titulo: "qual dessas situações parece mais com você?",
     opcoes: [
       { texto: "me apego aos personagens como se fossem reais", pontos: { coracao: 2, entrelinhas: 1 } },

@@ -5,6 +5,7 @@ import type { Jeito } from "@/components/clube/Contexto";
 const opcoes: { id: Jeito; nome: string; texto: string }[] = [
   { id: "votacao", nome: "Votação", texto: "Todo mundo sugere e vota. Quem organiza fecha a votação." },
   { id: "moderacao", nome: "Quem organiza escolhe", texto: "Todo mundo sugere. Quem organiza decide a próxima leitura." },
+  { id: "sorteio", nome: "Sorteio", texto: "Todo mundo sugere. A roleta escolhe entre as sugestões." },
 ];
 
 export function EscolherJeito({ valor, aoMudar }: { valor: Jeito; aoMudar: (j: Jeito) => void }) {
