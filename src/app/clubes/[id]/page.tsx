@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useClube } from "@/components/clube/Contexto";
 import { LidosSemMim } from "@/components/clube/LidosSemMim";
+import { BlocoDaFase } from "@/components/clube/BlocoDaFase";
 import { CartaoEncontro, FaseEncontro, FaseEscolher, FaseFechar, NotaPendente } from "@/components/clube/Fases";
 
 /** Primeiros passos de quem acabou de criar o clube. Some sozinho quando tudo estiver feito. */
@@ -42,6 +43,7 @@ export default function ClubePage() {
   const { fase, encontro } = useClube();
   return (
     <div className="space-y-4 px-6 pt-5 lg:px-0">
+      <BlocoDaFase key={fase} />
       <PrimeirosPassos />
       {fase === "escolher" ? (
         <>

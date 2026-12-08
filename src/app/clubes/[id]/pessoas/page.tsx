@@ -1,8 +1,6 @@
 "use client";
 
-import Link from "next/link";
-import { useMemo, useState } from "react";
-import { FaixasDoRanking, ListaRanking, ranking, useDadosDoClube } from "@/components/clube/Conquistas";
+import { useState } from "react";
 import { nomeCurto, useClube } from "@/components/clube/Contexto";
 import { Avatar } from "@/components/social/Pessoas";
 import { conviteVencido, linkDeConvite, mudarPapel, novoCodigo, tirarMembro, type Membro } from "@/lib/clubes";
@@ -132,42 +130,6 @@ function Pessoa({ m }: { m: Membro }) {
   );
 }
 
-/** Ranking do ano, com link para os outros anos e para como os pontos funcionam. */
-function RankingDoAno() {
-  const { clube, membros, livros, eu } = useClube();
-  const d = useDadosDoClube();
-  const ano = new Date().getFullYear();
-  const linhas = useMemo(() => (d ? ranking(membros, livros, d, ano) : []), [d, membros, livros, ano]);
-  if (membros.length < 2) return null;
-  return (
-    <section aria-labelledby="ranking" className="mt-8">
-      <div className="flex items-baseline justify-between">
-        <h2 id="ranking" className="font-revista text-[22px] text-ameixa">
-          Ranking de {ano}
-        </h2>
-        <Link href={`/clubes/${clube.id}/conquistas`} className="text-[13px] font-semibold text-bordo">
-          Outros anos →
-        </Link>
-      </div>
-      {d && linhas.some((l) => l.pontos > 0) ? (
-        <div className="mt-3">
-          <FaixasDoRanking linhas={linhas} eu={eu} />
-        </div>
-      ) : null}
-      <div className="mt-3 rounded-2xl border border-linha bg-creme-quente p-4">
-        {!d ? (
-          <p className="text-[13px] text-cinza">Carregando…</p>
-        ) : linhas.some((l) => l.pontos > 0) ? (
-          <ListaRanking linhas={linhas} eu={eu} />
-        ) : (
-          <p className="text-[13px] text-cinza">Quando alguém terminar uma leitura ou deixar uma ficha, o ranking começa.</p>
-        )}
-      </div>
-      <p className="mt-2 text-[12px] text-cinza">3 pontos por leitura terminada, +1 no prazo e 2 por ficha.</p>
-    </section>
-  );
-}
-
 export default function PessoasPage() {
   const { membros, eu } = useClube();
   const ordem = [...membros].sort(
@@ -187,7 +149,6 @@ export default function PessoasPage() {
           <Pessoa key={m.usuario_id} m={m} />
         ))}
       </ul>
-      <RankingDoAno />
     </div>
   );
 }
