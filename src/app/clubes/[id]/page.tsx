@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useClube } from "@/components/clube/Contexto";
 import { LidosSemMim } from "@/components/clube/LidosSemMim";
 import { BlocoDaFase } from "@/components/clube/BlocoDaFase";
-import { CartaoEncontro, FaseEncontro, FaseEscolher, FaseFechar, NotaPendente } from "@/components/clube/Fases";
+import { CartaoEncontro, FaseEscolher, FaseFechar, FaseLendo, NotaPendente } from "@/components/clube/Fases";
 
 /** Primeiros passos de quem acabou de criar o clube. Some sozinho quando tudo estiver feito. */
 function PrimeirosPassos() {
@@ -41,28 +41,35 @@ function PrimeirosPassos() {
 
 export default function ClubePage() {
   const { fase, encontro } = useClube();
+  const lendoOuEncontro = fase === "lendo" || fase === "encontro";
+  // no computador: o livro ocupa a coluna larga e o resto vai para a lateral
+  const lateral = (
+    <>
+      <PrimeirosPassos />
+      {lendoOuEncontro || (fase === "fechar" && !encontro) ? <CartaoEncontro /> : null}
+      <LidosSemMim />
+    </>
+  );
   return (
     <div className="space-y-4 px-6 pt-5 lg:px-0">
       <BlocoDaFase key={fase} />
-      <PrimeirosPassos />
-      {fase === "escolher" ? (
-        <>
-          <div id="minha-acao" className="scroll-mt-24">
-            <FaseEscolher />
-          </div>
-          <NotaPendente />
-        </>
-      ) : fase === "lendo" || fase === "encontro" ? (
-        // o livro sempre em cima; se há encontro marcado, o cartãozinho dele vem embaixo
-        <FaseEncontro />
-      ) : (
-        <>
-          <FaseFechar />
-          {/* no fechamento ainda dá para marcar a conversa, num cartão à parte */}
-          {!encontro ? <CartaoEncontro /> : null}
-        </>
-      )}
-      <LidosSemMim />
+      <div className="space-y-4 lg:grid lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start lg:gap-5 lg:space-y-0">
+        <div className="space-y-4">
+          {fase === "escolher" ? (
+            <>
+              <div id="minha-acao" className="scroll-mt-24">
+                <FaseEscolher />
+              </div>
+              <NotaPendente />
+            </>
+          ) : lendoOuEncontro ? (
+            <FaseLendo />
+          ) : (
+            <FaseFechar />
+          )}
+        </div>
+        <aside className="space-y-4 lg:sticky lg:top-4">{lateral}</aside>
+      </div>
     </div>
   );
 }

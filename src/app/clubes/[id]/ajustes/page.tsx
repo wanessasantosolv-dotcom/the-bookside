@@ -2,43 +2,27 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { useState } from "react";
-import { CapaDoClube } from "@/components/clube/CapaDoClube";
 import { CaraDoClube } from "@/components/clube/CaraDoClube";
 import { escolhaDoJeito, modoEncontroDe, useClube, type Jeito, type ModoEncontro } from "@/components/clube/Contexto";
-import { EscolherFoto } from "@/components/clube/EscolherFoto";
 import { EscolherJeito } from "@/components/clube/EscolherJeito";
 import { apagarClube, editarClube, tirarMembro } from "@/lib/clubes";
-import { lerIdentidade } from "@/lib/identidade";
 
 const rotulo = "text-[12px] font-semibold text-cinza";
 const campo = "mt-1 block w-full rounded-xl border border-linha bg-creme-quente px-4 py-3 text-[15px] outline-none focus:border-bordo";
 
 function Editar() {
   const { clube, jeito: jeitoAtual, recarregar } = useClube();
-  const [nome, setNome] = useState(clube.nome);
-  const [descricao, setDescricao] = useState(clube.descricao ?? "");
-  const [capa, setCapa] = useState<string | null>(clube.capa);
-  const [foto, setFoto] = useState<string | null>(clube.foto ?? null);
   const [jeito, setJeito] = useState<Jeito>(jeitoAtual);
   const [limite, setLimite] = useState<number | null>(clube.limite_sugestoes);
   const [encontros, setEncontros] = useState<ModoEncontro>(modoEncontroDe(clube));
   const [perguntas, setPerguntas] = useState<string[]>(() => [...(clube.perguntas ?? []), "", "", ""].slice(0, 3));
   const [estado, setEstado] = useState<"parado" | "salvando" | "salvo" | "erro">("parado");
   async function salvar() {
-    if (!nome.trim()) return;
     setEstado("salvando");
-    const mudouFoto = foto !== (clube.foto ?? null);
-    // quem escolhe uma foto nova quer vê-la: o emblema deixa de ser o avatar
-    const ident = lerIdentidade(clube.identidade);
-    const tiraEmblema = mudouFoto && foto && ident?.emblema?.noAvatar;
     try {
       await editarClube(clube.id, {
-        nome: nome.trim(),
-        descricao: descricao.trim() || null,
-        capa,
-        ...(mudouFoto ? { foto } : {}),
-        ...(tiraEmblema ? { identidade: { ...(clube.identidade as object), emblema: { ...ident.emblema, noAvatar: false } } } : {}),
         escolha: escolhaDoJeito(jeito),
         limite_sugestoes: limite,
         metas: { ...((clube.metas as Record<string, unknown> | null) ?? {}), encontros },
@@ -51,27 +35,7 @@ function Editar() {
     }
   }
   return (
-    <section className="space-y-5">
-      <label className="block">
-        <span className={rotulo}>Nome do clube</span>
-        <input value={nome} onChange={(e) => setNome(e.target.value.slice(0, 60))} className={campo} />
-      </label>
-      <label className="block">
-        <span className={rotulo}>Uma linha sobre o clube (opcional)</span>
-        <input value={descricao} onChange={(e) => setDescricao(e.target.value.slice(0, 90))} placeholder="Clássicos às quintas" className={`${campo} placeholder:text-cinza/70`} />
-      </label>
-      <div>
-        <span className={rotulo}>Foto do clube</span>
-        <div className="mt-1">
-          <EscolherFoto valor={foto} aoMudar={setFoto} />
-        </div>
-      </div>
-      <div>
-        <span className={rotulo}>Capa</span>
-        <div className="mt-1">
-          <CapaDoClube valor={capa} aoMudar={setCapa} />
-        </div>
-      </div>
+    <section aria-label="Funcionamento do clube" className="space-y-6">
       <div>
         <span className={rotulo}>Como escolhem o próximo livro</span>
         <div className="mt-1">
@@ -134,8 +98,8 @@ function Editar() {
           ))}
         </div>
       </div>
-      <button type="button" disabled={estado === "salvando" || !nome.trim()} onClick={salvar} className="min-h-12 w-full rounded-pill bg-bordo text-[15px] font-semibold text-creme disabled:opacity-50">
-        {estado === "salvando" ? "Salvando…" : estado === "salvo" ? "Salvo" : "Salvar"}
+      <button type="button" disabled={estado === "salvando"} onClick={salvar} className="min-h-12 w-full rounded-pill bg-bordo text-[15px] font-semibold text-creme disabled:opacity-50">
+        {estado === "salvando" ? "Salvando…" : estado === "salvo" ? "Salvo" : "Salvar funcionamento"}
       </button>
       {estado === "erro" ? <p role="alert" className="text-[13px] text-erro">Não deu para salvar. Tente de novo.</p> : null}
     </section>
@@ -190,20 +154,49 @@ function Sair() {
   );
 }
 
+const ABAS = [
+  { id: "identidade", nome: "Identidade", dica: "Nome, fotos e visual", icone: "M12 3a9 9 0 0 0 0 18c1 0 1.5-.7 1.5-1.5 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.8.7-1.5 1.5-1.5H16a5 5 0 0 0 5-5c0-4.2-4-7.8-9-7.8ZM7.5 12h.01M10 7.5h.01M15 7.5h.01" },
+  { id: "funcionamento", nome: "Funcionamento", dica: "Escolha, encontros e fichas", icone: "M4 7h10M18 7h2M4 17h4M12 17h8M16 5v4M10 15v4" },
+] as const;
+
 export default function AjustesPage() {
   const { clube, organizo } = useClube();
+  const q = useSearchParams();
+  const [aba, setAba] = useState<(typeof ABAS)[number]["id"]>(q.get("aba") === "funcionamento" ? "funcionamento" : "identidade");
   return (
-    <div className="px-6 pt-4 lg:px-0 lg:pt-8">
+    <div className="mx-auto w-full max-w-[720px] px-6 pt-4 lg:px-0 lg:pt-8">
       <Link href={`/clubes/${clube.id}`} className="-ml-1 inline-flex min-h-11 items-center px-1 text-[14px] font-semibold text-bordo">
         ← {clube.nome}
       </Link>
-      <h1 className="mt-1 mb-6 font-revista text-[30px] text-ameixa">Ajustes do clube</h1>
+      <h1 className="mt-1 font-revista text-[30px] text-ameixa">Ajustes do clube</h1>
       {organizo ? (
         <>
-          <Editar />
-          <CaraDoClube />
+          {/* duas partes bem separadas: como o clube é (identidade) e como ele funciona */}
+          <div role="tablist" aria-label="Partes dos ajustes" className="mt-4 mb-6 grid grid-cols-2 gap-1 rounded-2xl bg-linha/60 p-1">
+            {ABAS.map((a) => (
+              <button
+                key={a.id}
+                type="button"
+                role="tab"
+                aria-selected={aba === a.id}
+                onClick={() => setAba(a.id)}
+                className={`flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-left ${aba === a.id ? "bg-creme text-bordo shadow-sm" : "text-cinza"}`}
+              >
+                <svg aria-hidden viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="flex-none">
+                  <path d={a.icone} />
+                </svg>
+                <span className="min-w-0">
+                  <span className="block text-[14px] font-semibold">{a.nome}</span>
+                  <span className="block truncate text-[11.5px] opacity-80">{a.dica}</span>
+                </span>
+              </button>
+            ))}
+          </div>
+          {aba === "identidade" ? <CaraDoClube /> : <Editar />}
         </>
-      ) : <p className="text-[14px] text-cinza">Quem organiza o clube cuida do nome, da capa e de como escolhem os livros.</p>}
+      ) : (
+        <p className="mt-4 text-[14px] text-cinza">Quem organiza o clube cuida do nome, do visual e de como escolhem os livros.</p>
+      )}
       <Sair />
     </div>
   );

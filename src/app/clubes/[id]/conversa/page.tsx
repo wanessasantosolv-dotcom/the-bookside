@@ -121,7 +121,7 @@ export default function ConversaPage() {
   const { clube } = useClube();
   const lista = useConsulta(() => atividadesDoClube(clube.id), [clube.id]);
   return (
-    <div className="px-6 pt-5 lg:px-0">
+    <div className="mx-auto w-full max-w-[760px] px-6 pt-5 lg:px-0">
       <Escrever aoPublicar={() => lista.recarregar()} />
       {lista.dados?.length ? (
         <ul className="mt-4 divide-y divide-linha">

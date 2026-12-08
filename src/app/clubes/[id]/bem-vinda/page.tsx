@@ -9,6 +9,7 @@ import { nomeCurto, useClube } from "@/components/clube/Contexto";
 import { Avatares } from "@/components/clube/Pecas";
 import { FotoDoClube } from "@/components/clube/Topo";
 import { marcarMarca, marcarProgresso, sugerir } from "@/lib/clubes";
+import { lerIdentidade } from "@/lib/identidade";
 
 const botao = "min-h-12 w-full rounded-pill bg-bordo text-[15px] font-semibold text-creme disabled:opacity-50";
 const botaoLeve = "min-h-12 w-full rounded-pill text-[15px] font-semibold text-bordo disabled:opacity-50";
@@ -38,6 +39,9 @@ export default function BemVindaPage() {
   const listaNomes = nomes.length <= 3 ? nomes.join(", ").replace(/, ([^,]*)$/, " e $1") : `${nomes.slice(0, 2).join(", ")} e mais ${nomes.length - 2}`;
   const atual = fases.findIndex((f) => f.id === fase);
   const ir = () => router.replace(base);
+  // quem acabou de criar também passa por aqui, com um texto de dona do clube
+  const criei = clube.criado_por === eu && outros.length === 0;
+  const comIdentidade = !!lerIdentidade(clube.identidade);
 
   async function salvarPagina(comecei: boolean) {
     if (!lendo) return ir();
@@ -62,13 +66,13 @@ export default function BemVindaPage() {
               // eslint-disable-next-line @next/next/no-img-element
               <img src={clube.capa} alt="" className="h-32 w-full rounded-2xl object-cover" />
             ) : (
-              <div aria-hidden className="h-24 w-full rounded-2xl bg-rosa-fundo/60" />
+              <div aria-hidden className="h-24 w-full rounded-2xl bg-rosa-fundo/60" style={comIdentidade ? { background: "var(--club-banner)" } : undefined} />
             )}
             <div className="absolute -bottom-9 left-5">
               <FotoDoClube tamanho={76} />
             </div>
           </div>
-          <p className="mt-12 text-[13px] font-semibold text-cinza">Você entrou no</p>
+          <p className="mt-12 text-[13px] font-semibold text-cinza">{criei ? "Seu clube está pronto" : "Você entrou no"}</p>
           <h1 className="font-revista text-[34px] leading-[1.05] text-ameixa">{clube.nome}</h1>
           {clube.descricao ? <p className="mt-1 text-[15px] text-tinta">{clube.descricao}</p> : null}
           {outros.length ? (
@@ -95,8 +99,9 @@ export default function BemVindaPage() {
             </div>
           ) : null}
           <button type="button" onClick={() => setPasso(2)} className={`${botao} mt-8`}>
-            Conhecer o clube
+            {criei ? "Ver como funciona" : "Conhecer o clube"}
           </button>
+          {criei ? <p className="mt-3 text-center text-[12px] text-cinza">Dá para mudar nome, fotos e visual quando quiser, em Ajustes › Identidade.</p> : null}
         </section>
       ) : passo === 2 ? (
         <section className="mt-6">
@@ -172,8 +177,8 @@ export default function BemVindaPage() {
         </form>
       ) : fase === "escolher" ? (
         <section className="mt-6">
-          <h1 className="font-revista text-[30px] leading-tight text-ameixa">Quer sugerir um livro?</h1>
-          <p className="mt-1 text-[14px] text-cinza">O clube está escolhendo a próxima leitura. Sua sugestão entra na lista.</p>
+          <h1 className="font-revista text-[30px] leading-tight text-ameixa">{criei ? "Qual vai ser o primeiro livro?" : "Quer sugerir um livro?"}</h1>
+          <p className="mt-1 text-[14px] text-cinza">{criei ? "Sugira um livro para começar a lista. Depois é só chamar as pessoas para sugerir também." : "O clube está escolhendo a próxima leitura. Sua sugestão entra na lista."}</p>
           {sugeriu ? (
             <p className="mt-5 rounded-2xl bg-creme-quente px-4 py-3 text-[14px] text-tinta">
               <b className="font-semibold">{sugeriu}</b> entrou nas sugestões.
