@@ -117,6 +117,8 @@ html {
   overscroll-behavior-y: none;
   /* altura do menu inferior fixo (o AppShell define quando ele aparece) */
   --altura-menu: 0px;
+  /* altura do menu do topo, no computador (o AppShell define) */
+  --topo: 0px;
 }
 
 /*

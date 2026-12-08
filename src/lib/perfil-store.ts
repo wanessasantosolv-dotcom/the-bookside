@@ -1,5 +1,7 @@
 "use client";
 
+import { diaLocal } from "@/lib/datas";
+import { fimDaLeitura } from "@/lib/leituras";
 import { unirFichas } from "@/lib/duplicatas-livros";
 import { livroNaEstante } from "@/lib/identidade-livro";
 import { celebrarTermino } from "@/lib/celebrar";
@@ -377,7 +379,7 @@ export const usePerfil = create<Perfil & Acoes>()(
             id,
             atualizadoEm: new Date().toISOString(),
           };
-          if (((typeof dados.paginaAtual === "number" && Number.isFinite(dados.paginaAtual) && dados.paginaAtual > (antigo?.paginaAtual ?? 0)) || (typeof dados.capituloAtual==="number" && dados.capituloAtual>(antigo?.capituloAtual??0)) || (typeof dados.minutosOuvidos==="number" && dados.minutosOuvidos>(antigo?.minutosOuvidos??0)) || (typeof dados.percentualAtual==="number" && dados.percentualAtual>(antigo?.percentualAtual??0))) && (novo.status === "lendo" || novo.status === "lido")) {
+          if (((typeof dados.paginaAtual === "number" && Number.isFinite(dados.paginaAtual) && dados.paginaAtual > (antigo?.paginaAtual ?? 0)) || (typeof dados.capituloAtual==="number" && dados.capituloAtual>(antigo?.capituloAtual??0)) || (typeof dados.minutosOuvidos==="number" && dados.minutosOuvidos>(antigo?.minutosOuvidos??0)) || (typeof dados.percentualAtual==="number" && dados.percentualAtual>(antigo?.percentualAtual??0))) && (novo.status === "lendo" || (novo.status === "lido" && (fimDaLeitura(novo) ?? "") >= diaLocal()))) {
             const d = new Date();
             const dia = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
             novo.diasLeitura = [...new Set([...(antigo?.diasLeitura ?? []), ...(novo.diasLeitura ?? []), dia])].sort();

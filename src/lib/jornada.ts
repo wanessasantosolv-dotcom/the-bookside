@@ -1,3 +1,4 @@
+import { diaDaData } from "@/lib/datas";
 import {generosSeguros} from "@/lib/genero-seguro";
 /**
  * Contas da Jornada que não estão em `calcularNumeros`: os anos com leitura,
@@ -34,7 +35,7 @@ export function anosComLeitura(livros: LivroSalvo[], hoje = new Date()) {
   const anos = new Set<number>([hoje.getFullYear()]);
   for (const l of leiturasConcluidas(livros))
     if (l.lidoEm) {
-      const a = Number(l.lidoEm.slice(0, 4));
+      const a = Number(diaDaData(l.lidoEm)!.slice(0, 4));
       if (a > 1900 && a <= hoje.getFullYear()) anos.add(a);
     }
   return [...anos].sort((a, b) => b - a);

@@ -44,7 +44,7 @@ function Colecao() {
       </span>
     </>
   );
-  const classeCartaz = "inverso flex min-h-[236px] flex-col justify-between gap-6 rounded-lg bg-[#75132c] px-5 py-6 text-[#f6f0e5] lg:sticky lg:top-8 lg:min-h-[420px] lg:p-8";
+  const classeCartaz = "inverso flex min-h-[236px] flex-col justify-between gap-6 rounded-lg bg-[#75132c] px-5 py-6 text-[#f6f0e5] lg:sticky lg:top-[calc(var(--topo)+32px)] lg:min-h-[420px] lg:p-8";
 
   return (
     <>

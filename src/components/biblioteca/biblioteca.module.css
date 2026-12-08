@@ -119,8 +119,8 @@
  .mundo[data-aberto="sim"] .balao{width:41%}
 }
 @media(min-width:1024px){
- .mundo{position:relative;inset:auto;height:100dvh;width:100%;container-type:inline-size;background:#5a0f22}
- .palco{--w:max(100cqw,177.7dvh);width:var(--w);height:calc(var(--w) * .5628);top:calc((100dvh - var(--w) * .5628) * .75);left:calc((100cqw - var(--w)) * .35);transform:none}
+ .mundo{position:relative;inset:auto;height:calc(100dvh - var(--topo));width:100%;container-type:inline-size;background:#5a0f22}
+ .palco{--w:max(100cqw,calc((100dvh - var(--topo)) * 1.777));width:var(--w);height:calc(var(--w) * .5628);top:calc((100dvh - var(--topo) - var(--w) * .5628) * .75);left:calc((100cqw - var(--w)) * .35);transform:none}
  .capa{width:4.9%}
  .lombadas{width:5.4%;aspect-ratio:90/116}
  .fechar{top:-40px;right:6px;width:36px;height:36px;border-radius:50%;background:var(--creme);box-shadow:0 2px 10px #2a0b1533}

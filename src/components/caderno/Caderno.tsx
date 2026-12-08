@@ -312,7 +312,7 @@ export function Caderno() {
           ref={palco}
           className={css.livro}
           data-duplo={duplo ? "sim" : "nao"}
-          style={{ "--n": passo, ...(duplo ? { "--lw": "min(calc((100cqw - 110px)/2),calc((100dvh - var(--altura-menu,0px) - 158px)/1.62),560px)" } : {}) } as CSSProperties}
+          style={{ "--n": passo, ...(duplo ? { "--lw": "min(calc((100cqw - 110px)/2),calc((100dvh - var(--topo,0px) - var(--altura-menu,0px) - 158px)/1.62),560px)" } : {}) } as CSSProperties}
           onPointerDown={descer}
           onPointerMove={mover}
           onPointerUp={subir}

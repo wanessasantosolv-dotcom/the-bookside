@@ -1,5 +1,6 @@
 "use client";
 
+import { diaDaData } from "@/lib/datas";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { CapaLivro } from "@/components/CapaLivro";
@@ -105,7 +106,7 @@ export function JornadaEmFaixas() {
   const [ano, setAno] = useState(atual);
   const concluidas = useMemo(() => leiturasConcluidas(livros), [livros]);
   const anos = useMemo(
-    () => [...new Set([atual, ...concluidas.map((l) => Number(l.lidoEm?.slice(0, 4))).filter((a) => a >= 1900 && a <= atual)])].sort((a, b) => b - a),
+    () => [...new Set([atual, ...concluidas.map((l) => Number(diaDaData(l.lidoEm)?.slice(0, 4))).filter((a) => a >= 1900 && a <= atual)])].sort((a, b) => b - a),
     [concluidas, atual],
   );
   const visivel = anos.includes(ano) ? ano : atual;
@@ -359,8 +360,8 @@ export function JornadaEmFaixas() {
       </div>
 
       {faixaAberta && aberta ? (
-        // data-rodape-acao: o + sai de cima da próxima faixa no celular
-        <div data-rodape-acao data-jornada-aberta className="fixed inset-x-0 top-0 bottom-[var(--altura-menu)] z-20 mx-auto w-full max-w-[720px] font-sans lg:left-[194px] lg:mx-0 lg:w-auto lg:max-w-none">
+        // vai até o fim da tela; a cor da faixa aparece em volta da barra do celular
+        <div data-rodape-acao data-jornada-aberta className="fixed inset-x-0 top-[var(--topo)] bottom-0 z-20 mx-auto w-full max-w-[720px] font-sans lg:mx-0 lg:max-w-none">
           {faixaAnterior ? <div aria-hidden className={`absolute inset-0 ${css.cor} ${css[faixaAnterior.id]}`} /> : null}
           <section
             ref={tela}
@@ -368,7 +369,7 @@ export function JornadaEmFaixas() {
             key={`${aberta.id}-${fechando}`}
             aria-label={faixaAberta.tela}
             style={{ "--recorte": aberta.recorte } as CSSProperties}
-            className={`absolute inset-0 flex flex-col outline-none! ${css.cor} ${css[faixaAberta.id]} ${fechando ? css.fecha : css.abre}`}
+            className={`absolute inset-0 flex flex-col pb-[var(--altura-menu)] outline-none! ${css.cor} ${css[faixaAberta.id]} ${fechando ? css.fecha : css.abre}`}
           >
             <div className={`flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto overscroll-contain ${fechando ? "" : css.surge}`}>
               <header className="flex h-16 flex-none items-center pr-2 pl-5 lg:h-20 lg:px-10">

@@ -61,7 +61,7 @@ export function Corrigir({ lidos, paises, fechar }: { lidos: LivroSalvo[]; paise
   return (
     <div className="absolute inset-0 z-10 flex flex-col justify-end lg:flex-row">
       <button type="button" aria-label="Fechar correção" tabIndex={-1} onClick={fechar} className="absolute inset-0 bg-black/40" />
-      <div ref={caixa} tabIndex={-1} role="dialog" aria-label="Corrigir dados dos livros" className="relative flex max-h-[92%] w-full animate-subir flex-col rounded-t-3xl bg-creme text-ameixa outline-none lg:h-full lg:max-h-none lg:max-w-[440px] lg:rounded-none">
+      <div ref={caixa} tabIndex={-1} role="dialog" aria-label="Corrigir dados dos livros" className="pb-[var(--altura-menu)] relative flex max-h-[92%] w-full animate-subir flex-col rounded-t-3xl bg-creme text-ameixa outline-none lg:h-full lg:max-h-none lg:max-w-[440px] lg:rounded-none">
         <header className="flex flex-none items-center justify-between gap-3 px-5 pt-4 pb-2">
           <h3 className="text-[22px] font-bold tracking-[-.02em]">corrigir</h3>
           <button type="button" onClick={() => (aberto ? setId(null) : fechar())} className="min-h-11 text-[15px] font-semibold text-bordo">{aberto ? "voltar" : "fechar"}</button>

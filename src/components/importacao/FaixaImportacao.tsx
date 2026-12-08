@@ -30,7 +30,7 @@ export function FaixaImportacao() {
 
   if (importando)
     return (
-      <Link href="/estantes/importar" className="sticky top-0 z-30 block bg-bordo px-5 py-2.5 text-creme lg:px-10" aria-live="polite">
+      <Link href="/estantes/importar" className="sticky top-[var(--topo)] z-30 block bg-bordo px-5 py-2.5 text-creme lg:px-10" aria-live="polite">
         <span className="mx-auto flex max-w-[1180px] items-center gap-3 text-[13px]">
           <svg aria-hidden width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="flex-none animate-spin motion-reduce:animate-none">
             <path d="M12 3a9 9 0 1 0 9 9" />
@@ -48,7 +48,7 @@ export function FaixaImportacao() {
 
   if (imp!.situacao === "concluida" && !imp!.avisoFechado)
     return (
-      <div role="status" className="sticky top-0 z-30 bg-meta-suave px-5 py-2.5 text-ameixa lg:px-10">
+      <div role="status" className="sticky top-[var(--topo)] z-30 bg-meta-suave px-5 py-2.5 text-ameixa lg:px-10">
         <div className="mx-auto flex max-w-[1180px] items-center gap-3 text-[13px]">
           <span className="min-w-0 flex-1">
             <b className="font-semibold">Importação concluída:</b> {r.importado} {r.importado === 1 ? "livro" : "livros"}

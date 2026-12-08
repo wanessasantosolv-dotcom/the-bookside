@@ -7,6 +7,8 @@
  * As linhas têm capacidade fixa, então a mesma paginação vale no celular
  * (uma folha), no computador (duas) e no PDF.
  */
+import { diaDaData } from "@/lib/datas";
+import { registrosUnicos } from "@/lib/leituras";
 import type { FormatoLivro, LivroSalvo } from "@/lib/perfil-store";
 
 export const MESES = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
@@ -38,7 +40,7 @@ export type Folha =
   | { id: string; tipo: "proximas"; livros: LivroSalvo[]; de: number };
 
 function dataLeitura(lidoEm: string | undefined) {
-  return lidoEm ? lidoEm.slice(0, 10) : "";
+  return diaDaData(lidoEm) ?? "";
 }
 
 /** as leituras concluídas num ano, em ordem cronológica, numeradas (#1, #2…) */
@@ -46,9 +48,9 @@ export function leiturasDoAno(livros: LivroSalvo[], ano: string): Leitura[] {
   const todas: Omit<Leitura, "numero">[] = [];
   for (const l of livros) {
     for (const [i, r] of (l.releituras ?? []).entries()) {
-      if (r.lidoEm?.startsWith(ano)) todas.push({ chave: `${l.id}#r${i}`, livro: l, iniciadoEm: r.iniciadoEm, lidoEm: r.lidoEm, soAno: r.lidoSoAno, soMes: r.lidoSoMes, nota: r.nota, formato: r.formato, releitura: false });
+      if (dataLeitura(r.lidoEm).startsWith(ano)) todas.push({ chave: `${l.id}#r${i}`, livro: l, iniciadoEm: r.iniciadoEm, lidoEm: r.lidoEm, soAno: r.lidoSoAno, soMes: r.lidoSoMes, nota: r.nota, formato: r.formato, releitura: false });
     }
-    if (l.status === "lido" && l.lidoEm?.startsWith(ano)) {
+    if (l.status === "lido" && dataLeitura(l.lidoEm).startsWith(ano)) {
       todas.push({ chave: l.id, livro: l, iniciadoEm: l.iniciadoEm, lidoEm: l.lidoEm, soAno: l.lidoSoAno, soMes: l.lidoSoMes, nota: l.nota, formato: l.formato, releitura: (l.releituras?.length ?? 0) > 0 });
     }
   }
@@ -61,8 +63,8 @@ export function leiturasDoAno(livros: LivroSalvo[], ano: string): Leitura[] {
 export function anosDoCaderno(livros: LivroSalvo[]): string[] {
   const s = new Set<string>([String(new Date().getFullYear())]);
   for (const l of livros) {
-    if (l.status === "lido" && l.lidoEm) s.add(l.lidoEm.slice(0, 4));
-    for (const r of l.releituras ?? []) if (r.lidoEm) s.add(r.lidoEm.slice(0, 4));
+    if (l.status === "lido" && l.lidoEm) s.add(dataLeitura(l.lidoEm).slice(0, 4));
+    for (const r of l.releituras ?? []) if (r.lidoEm) s.add(dataLeitura(r.lidoEm).slice(0, 4));
   }
   return [...s].sort().reverse();
 }
@@ -152,7 +154,7 @@ export function diasDoMes(livros: LivroSalvo[], leituras: Leitura[], ano: string
     dias.set(Number(dia.slice(8, 10)), d);
   };
   for (const x of leituras) if (!x.soAno && !x.soMes) por(diaDe(x.lidoEm), x.livro, true);
-  for (const l of livros) for (const dia of l.diasLeitura ?? []) por(dia.slice(0, 10), l, false);
+  for (const l of registrosUnicos(livros)) for (const dia of l.diasLeitura ?? []) por(dia.slice(0, 10), l, false);
   return dias;
 }
 
@@ -186,7 +188,7 @@ export function sugestaoDoMes(leituras: Leitura[], mes: number): Leitura | undef
 }
 
 export function leiturasDoMes(leituras: Leitura[], mes: number): Leitura[] {
-  return leituras.filter((l) => !l.soAno && l.lidoEm && Number(l.lidoEm.slice(5, 7)) === mes + 1);
+  return leituras.filter((l) => !l.soAno && l.lidoEm && Number(dataLeitura(l.lidoEm).slice(5, 7)) === mes + 1);
 }
 
 /** data como se escreve à mão: "27 de nov", "novembro" ou só o ano, conforme o que a pessoa informou */

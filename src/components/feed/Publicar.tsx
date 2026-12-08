@@ -10,12 +10,12 @@ import { publicarAtividade, type LivroAtividade } from "@/lib/social";
 type Tipo = "post" | "trecho";
 
 /** "publicar": um comentário ou um trecho sobre um livro, direto no feed. */
-export function Publicar({ onPublicado }: { onPublicado: () => void }) {
+export function Publicar({ onPublicado, discreto = false }: { onPublicado: () => void; discreto?: boolean }) {
   const [aberto, setAberto] = useState(false);
   const foto = usePerfil((s) => s.foto);
   return (
     <>
-      <button type="button" onClick={() => setAberto(true)}
+      {discreto ? <button type="button" onClick={() => setAberto(true)} className="min-h-11 text-[14px] font-semibold text-bordo">publicar</button> : <button type="button" onClick={() => setAberto(true)}
         className="flex w-full items-center gap-2.5 rounded-xl border border-linha bg-creme-quente p-3 text-left transition-colors hover:border-bordo sm:gap-3">
         {foto ? (
           /* eslint-disable-next-line @next/next/no-img-element */
@@ -29,7 +29,7 @@ export function Publicar({ onPublicado }: { onPublicado: () => void }) {
         <span className="flex min-h-8 flex-none items-center gap-1.5 rounded-md bg-bordo px-3 text-[11px] font-semibold text-creme sm:text-xs">
           Publicar <svg aria-hidden width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M7 17 17 7M7 7h10v10"/></svg>
         </span>
-      </button>
+      </button>}
       {aberto ? <Janela onFechar={() => setAberto(false)} onPublicado={() => { setAberto(false); onPublicado(); }}/> : null}
     </>
   );

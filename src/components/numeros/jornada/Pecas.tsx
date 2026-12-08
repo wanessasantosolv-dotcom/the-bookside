@@ -1,5 +1,6 @@
 "use client";
 
+import { diaDaData } from "@/lib/datas";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { CapaLivro } from "@/components/CapaLivro";
@@ -12,7 +13,7 @@ export const nota = (n: number) => n.toLocaleString("pt-BR", { maximumFractionDi
 /** "a, b e c" */
 export const juntar = (l: string[]) => (l.length < 2 ? (l[0] ?? "") : `${l.slice(0, -1).join(", ")} e ${l.at(-1)}`);
 /** o mês (0–11) de uma leitura, ou -1 quando só se sabe o ano */
-export const mesDe = (l: LivroSalvo) => (!l.lidoSoAno && l.lidoEm ? Number(l.lidoEm.slice(5, 7)) - 1 : -1);
+export const mesDe = (l: LivroSalvo) => (!l.lidoSoAno && l.lidoEm ? Number(diaDaData(l.lidoEm)!.slice(5, 7)) - 1 : -1);
 
 /** a estrela de sete pontas do i da marca */
 export function Estrela({ className = "", cor = "currentColor" }: { className?: string; cor?: string }) {

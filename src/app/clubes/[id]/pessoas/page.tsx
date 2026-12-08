@@ -140,7 +140,7 @@ export default function PessoasPage() {
   );
   return (
     <div className="px-6 pt-5 lg:grid lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start lg:gap-8 lg:px-0">
-      <div className="lg:order-2 lg:sticky lg:top-4">
+      <div className="lg:order-2 lg:sticky lg:top-[calc(var(--topo)+16px)]">
         <Convite />
       </div>
       <div className="lg:order-1">

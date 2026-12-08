@@ -5,7 +5,9 @@ import { useRef, useState } from "react";
 import { CapaAuto } from "@/components/CapaAuto";
 import { CapaLivro } from "@/components/CapaLivro";
 import { Carregando, ErroOuFalta, Vazio } from "@/components/social/Estados";
-import { Avatar, CartaoAtividade } from "@/components/social/Pessoas";
+import { GrupoFeed, ItemFeed } from "@/components/feed/ItemFeed";
+import { Publicar } from "@/components/feed/Publicar";
+import { Avatar } from "@/components/social/Pessoas";
 import { lembrarLivros } from "@/lib/catalogo";
 import { corDoLivro } from "@/lib/cores";
 import { usePerfil, type LivroSalvo } from "@/lib/perfil-store";
@@ -16,7 +18,6 @@ import {
   lendoOMesmo,
   nomeDe,
   pessoasPorId,
-  quandoFoi,
   useConsulta,
   useMeuId,
   type Atividade,
@@ -58,62 +59,6 @@ function agrupar(lista: Atividade[]): ItemFeed[] {
     else saida.push({ tipo: "um", a });
   }
   return saida;
-}
-
-const rotuloGrupo: Record<string, (n: number) => string> = {
-  quer: (n) => `quer ler ${n} livros`,
-  comecou: (n) => `começou a ler ${n} livros`,
-  terminou: (n) => `terminou ${n} livros`,
-};
-
-function CartaoGrupo({
-  itens,
-  pessoa,
-  eu,
-}: {
-  itens: Atividade[];
-  pessoa: PessoaResumo | null;
-  eu: string | null;
-}) {
-  const a = itens[0];
-  const perfil = pessoa?.usuario ? `/u/${pessoa.usuario}` : "#";
-  return (
-    <article className="rounded-[22px] border border-linha bg-creme-quente p-4 sm:p-5">
-      <div className="flex items-center gap-2.5">
-        <Link href={perfil}>
-          <Avatar pessoa={pessoa} tamanho={30} />
-        </Link>
-        <p className="min-w-0 truncate text-xs font-semibold lg:text-[13px]">
-          <Link href={perfil}>{a.autor === eu ? "você" : nomeDe(pessoa)}</Link>{" "}
-          <span className="font-normal text-cinza">
-            {rotuloGrupo[a.tipo](itens.length)}
-          </span>
-        </p>
-        <span className="ml-auto flex-none text-[10px] font-semibold tracking-[.12em] text-cinza uppercase">
-          {quandoFoi(a.criado_em)}
-        </span>
-      </div>
-      <ul className="mt-3 flex gap-2.5 overflow-x-auto pb-1">
-        {itens.map((x) => (
-          <li key={x.id} className="w-[64px] flex-none">
-            <Link
-              href={`/livro/${x.livro.id}`}
-              onClick={() => lembrarLivros([x.livro])}
-              title={x.livro.titulo}
-            >
-              <CapaAuto
-                livro={x.livro}
-                className="w-full [&>span:last-child]:hidden"
-              />
-              <span className="mt-1 line-clamp-2 block text-[11px] leading-tight text-cinza">
-                {x.livro.titulo}
-              </span>
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </article>
-  );
 }
 
 /** Destaques do topo do feed: lembrança e amigas lendo o mesmo livro. */
@@ -199,6 +144,53 @@ function Destaques({
   );
 }
 
+function Publicacoes({ lista, pessoas, limite }: { lista: Atividade[]; pessoas: Map<string, PessoaResumo>; limite?: number }) {
+  return agrupar(lista).slice(0, limite).map((item) => item.tipo === "grupo" ? (
+    <GrupoFeed key={item.itens[0].id} itens={item.itens} pessoa={pessoas.get(item.itens[0].autor) ?? null} />
+  ) : (
+    <ItemFeed key={item.a.id} a={item.a} pessoa={pessoas.get(item.a.autor) ?? null} />
+  ));
+}
+
+const PORCAO = 12;
+
+/** o feed dentro do início: a lista, o publicar e "ver mais" */
+export function FeedDoInicio() {
+  const eu = useMeuId();
+  const [versao, setVersao] = useState(0);
+  const [limite, setLimite] = useState(PORCAO);
+  const feed = useConsulta(async () => {
+    const atividades = await feedDeAmigas();
+    lembrarLivros(atividades.map((a) => a.livro));
+    return { eu, atividades, pessoas: await pessoasPorId(atividades.map((a) => a.autor)) };
+  }, [eu, versao]);
+  const dados = feed.dados?.eu === eu ? feed.dados : undefined;
+  return (
+    <section aria-labelledby="titulo-feed" className="rounded-[24px] bg-creme-quente px-4 pt-3 pb-1">
+      <div className="flex min-h-11 items-center justify-between">
+        <h2 id="titulo-feed" className="text-[16px] font-semibold">feed</h2>
+        <Publicar discreto onPublicado={() => setVersao((v) => v + 1)} />
+      </div>
+      {feed.erro ? (
+        <ErroOuFalta erro={feed.erro} onTentar={feed.recarregar} />
+      ) : !dados ? (
+        <Carregando />
+      ) : !dados.atividades.length ? (
+        <p className="pt-1 pb-5 text-[15px] leading-[22px] text-cinza">
+          Quando as pessoas que você segue lerem, avaliarem ou publicarem, aparece aqui. <Link href="/pessoas" className="font-semibold text-bordo">Encontrar pessoas</Link>
+        </p>
+      ) : (
+        <>
+          <Publicacoes lista={dados.atividades} pessoas={dados.pessoas} limite={limite} />
+          {agrupar(dados.atividades).length > limite ? (
+            <button type="button" onClick={() => setLimite((l) => l + PORCAO)} className="h-12 w-full border-t border-linha text-[15px] font-semibold text-bordo">ver mais</button>
+          ) : null}
+        </>
+      )}
+    </section>
+  );
+}
+
 export function FeedCompleto({ versao = 0, compacto = false }: { versao?: number; compacto?: boolean }) {
   const eu = useMeuId();
   const trilho = useRef<HTMLUListElement>(null);
@@ -279,18 +271,14 @@ export function FeedCompleto({ versao = 0, compacto = false }: { versao?: number
           {!compacto ? <Destaques mesmos={mesmos} mostrarLembranca={!autor || autor === eu} /> : null}
           {amigasLendo}
           <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filtrar publicações">{([["tudo","Tudo"],["seguindo","Seguindo"],["clubes","Clubes"],["meus","Minhas"]] as const).map(([id,label]) => <button key={id} type="button" aria-pressed={filtro===id} onClick={()=>setFiltro(id)} className={`rounded-full px-3 py-2 text-xs font-medium ${filtro===id ? "bg-bordo text-creme-quente" : "border border-linha text-cinza hover:text-bordo"}`}>{label}</button>)}<label className="ml-auto flex items-center gap-1 text-xs text-cinza"><span className="sr-only">Pessoa</span><select className="max-w-[140px] rounded-md border border-linha bg-creme-quente p-2" value={autor ?? ""} onChange={e=>setEscolha({conta:eu,pessoa:e.target.value})}><option value="">Todas as pessoas</option>{amigos.map(p=><option key={p.id} value={p.id}>{nomeDe(p)}</option>)}</select></label></div>
-          <section aria-label="Atividades" className="space-y-3">
+          <section aria-label="Atividades" className="rounded-[24px] bg-creme-quente px-4 pb-1">
             {!visiveis.length ? (
               <Vazio
                 titulo={autor ? "Nenhuma atividade para este filtro" : "Ainda não há atividades por aqui"}
                 texto={autor ? "Escolha outra pessoa ou volte para todas as atividades." : "Siga pessoas ou registre uma leitura para ver as novidades aqui."}
                 acao={!autor ? { href: "/pessoas", rotulo: "Buscar pessoas" } : undefined}
               />
-            ) : agrupar(visiveis).map((item) => item.tipo === "grupo" ? (
-              <CartaoGrupo key={item.itens[0].id} itens={item.itens} pessoa={dados.pessoas.get(item.itens[0].autor) ?? null} eu={eu} />
-            ) : (
-              <CartaoAtividade key={item.a.id} a={item.a} pessoa={dados.pessoas.get(item.a.autor) ?? null} editorial />
-            ))}
+            ) : <Publicacoes lista={visiveis} pessoas={dados.pessoas} />}
           </section>
         </>
       )}

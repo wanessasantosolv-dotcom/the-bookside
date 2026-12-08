@@ -1,4 +1,6 @@
+import { Fragment } from "react";
 import Link from "next/link";
+import { BotaoMais } from "@/components/BotaoMais";
 import { PontoNovidades } from "@/components/social/AvisoNovidades";
 
 export const abas = [
@@ -51,62 +53,39 @@ export const abas = [
       </>
     ),
   },
-  {
-    id: "perfil",
-    href: "/perfil",
-    rotulo: "perfil",
-    icone: (
-      <>
-        <circle cx="12" cy="8" r="5" />
-        <path d="M20 21a8 8 0 0 0-16 0" />
-      </>
-    ),
-  },
 ] as const;
 
-export type Aba = (typeof abas)[number]["id"] | "descobrir" | "foco";
+export type Aba = (typeof abas)[number]["id"] | "perfil" | "descobrir" | "foco";
 
-/** Menu inferior do app: início · estantes · jornada · comunidade · perfil. */
+/** Menu do celular: uma barra solta, com o + no meio. O perfil fica na foto, no topo do início. */
 export function NavInferior({ ativa }: { ativa: Aba }) {
   return (
-    <nav
-      aria-label="Principal"
-      className="fixed inset-x-0 bottom-0 z-30 mx-auto flex w-full max-w-[720px] items-center justify-around border-t border-linha bg-creme-quente pl-[max(8px,env(safe-area-inset-left))] pr-[max(8px,env(safe-area-inset-right))] pt-2 pb-[max(10px,env(safe-area-inset-bottom))] select-none"
-    >
-      {abas.map((a) => {
-        const on = a.id === ativa;
-        return (
-          <Link
-            key={a.id}
-            href={a.href}
-            data-tour={`aba-${a.id}`}
-            aria-current={on ? "page" : undefined}
-            className={`relative flex min-h-11 min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-sm px-1 text-[11px] leading-none capitalize ${
-              on ? "font-semibold text-bordo" : "font-medium text-cinza"
-            }`}
-          >
-            <span className={`grid h-7 min-w-[40px] place-items-center rounded-full px-2 transition-colors ${on ? "bg-bordo text-creme-quente" : ""}`}>
-            <svg
-              width="21"
-              height="21"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth={on ? 1.9 : 1.6}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden
-            >
-              {a.icone}
-            </svg>
-            </span>
-            {a.rotulo}
-            {a.id === "inicio" ? (
-              <PontoNovidades className="top-1 right-3" />
-            ) : null}
-          </Link>
-        );
-      })}
-    </nav>
+    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-30 mx-auto h-[var(--altura-menu)] w-full max-w-[720px] bg-gradient-to-t from-creme from-40% to-creme/0 select-none in-[body:has([data-jornada-aberta])]:bg-none">
+      <nav
+        aria-label="Principal"
+        className="pointer-events-auto absolute inset-x-4 top-2 mx-auto flex h-[62px] max-w-[460px] items-center rounded-full bg-creme-quente px-2 shadow-[0_10px_30px_-8px_rgba(39,39,37,.4),0_0_0_1px_var(--color-linha)]"
+      >
+        {abas.map((a, i) => {
+          const on = a.id === ativa || (a.id === "inicio" && ativa === "descobrir");
+          return (
+            <Fragment key={a.id}>
+              {i === 2 ? <BotaoMais lugar="barra" /> : null}
+              <Link
+                href={a.href}
+                data-tour={`aba-${a.id}`}
+                aria-current={on ? "page" : undefined}
+                className={`relative flex h-full min-w-0 flex-1 flex-col items-center justify-center gap-[5px] rounded-full text-[11px] leading-none ${on ? "font-semibold text-bordo" : "font-medium text-cinza"}`}
+              >
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={on ? 1.9 : 1.6} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                  {a.icone}
+                </svg>
+                {a.rotulo}
+                {a.id === "inicio" ? <PontoNovidades className="top-2 right-4" /> : null}
+              </Link>
+            </Fragment>
+          );
+        })}
+      </nav>
+    </div>
   );
 }
