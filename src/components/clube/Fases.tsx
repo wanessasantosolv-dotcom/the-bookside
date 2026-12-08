@@ -73,37 +73,25 @@ function LivroGrande({ l, sobre }: { l: LivroDoClube; sobre?: string }) {
   );
 }
 
-/** Até quando ler: opções prontas, outra data ou sem data para terminar. Vazio = sem data. */
+/** Até quando ler: uma data, ou sem data para terminar (vazio). */
 function AteQuando({ valor, aoMudar }: { valor: string; aoMudar: (v: string) => void }) {
-  const opcoes = [
-    { rotulo: "2 semanas", data: daquiA(14) },
-    { rotulo: "1 mês", data: daquiA(30) },
-    { rotulo: "2 meses", data: daquiA(60) },
-  ];
-  const [outra, setOutra] = useState(!!valor && !opcoes.some((o) => o.data === valor));
   return (
-    <div role="group" aria-label="Ler até quando">
-      <p className={rotulo}>Ler até quando</p>
-      <div className="mt-1.5 flex flex-wrap gap-2">
-        {opcoes.map((o) => {
-          const on = !outra && valor === o.data;
-          return (
-            <button key={o.rotulo} type="button" aria-pressed={on} onClick={() => (setOutra(false), aoMudar(o.data))} className={chip(on)}>
-              {o.rotulo} · {dia(o.data)}
-            </button>
-          );
-        })}
-        <button type="button" aria-pressed={outra} onClick={() => (setOutra(true), valor ? undefined : aoMudar(daquiA(30)))} className={chip(outra)}>
-          Outra data
-        </button>
-        <button type="button" aria-pressed={!outra && !valor} onClick={() => (setOutra(false), aoMudar(""))} className={chip(!outra && !valor)}>
-          Sem data
-        </button>
-      </div>
-      {outra ? (
-        <input type="date" value={valor} min={daquiA(0)} onChange={(e) => aoMudar(e.target.value)} aria-label="Data para terminar" className="mt-2 block w-full rounded-xl border border-linha bg-creme px-4 py-2.5 text-[15px]" />
-      ) : null}
-      <p className="mt-2 text-[12px] text-cinza">{valor ? "Dá para mudar depois." : "Cada pessoa lê no seu ritmo. Dá para colocar uma data depois."}</p>
+    <div>
+      <label className="block">
+        <span className={rotulo}>Ler até</span>
+        <input
+          type="date"
+          value={valor}
+          min={daquiA(0)}
+          disabled={!valor}
+          onChange={(e) => e.target.value && aoMudar(e.target.value)}
+          className="mt-1 block w-full min-w-0 rounded-xl border border-linha bg-creme-quente px-3 py-3 text-[16px] outline-none focus:border-bordo disabled:opacity-50"
+        />
+      </label>
+      <label className="mt-1 flex min-h-11 cursor-pointer items-center gap-3 text-[14px] text-tinta">
+        <input type="checkbox" checked={!valor} onChange={(e) => aoMudar(e.target.checked ? "" : daquiA(30))} className="size-5 accent-bordo" />
+        Sem data para terminar
+      </label>
     </div>
   );
 }
