@@ -811,6 +811,30 @@ export async function marcarEncontro(
   }).catch(() => {});
 }
 
+// ───────── presença nos encontros ─────────
+
+export type RespostaPresenca = "vou" | "talvez" | "nao";
+export type Presenca = { encontro_id: string; usuario_id: string; resposta: RespostaPresenca; atualizado_em: string };
+
+/** respostas de um encontro; null = o banco ainda não tem a tabela (some da tela sem erro) */
+export async function presencasDe(encontroId: string): Promise<Presenca[] | null> {
+  const { data, error } = await db().from("presencas").select("encontro_id,usuario_id,resposta,atualizado_em").eq("encontro_id", encontroId);
+  if (error) {
+    if (error.code === "42P01" || error.code === "PGRST205" || /presencas/.test(error.message ?? "")) return null;
+    throw error;
+  }
+  return (data ?? []) as Presenca[];
+}
+
+export async function responderPresenca(encontroId: string, resposta: RespostaPresenca) {
+  const eu = meuId();
+  if (!eu) return;
+  const { error } = await db()
+    .from("presencas")
+    .upsert({ encontro_id: encontroId, usuario_id: eu, resposta, atualizado_em: new Date().toISOString() }, { onConflict: "encontro_id,usuario_id" });
+  if (error) throw error;
+}
+
 export async function desmarcarEncontro(id: string) {
   const { error } = await db().from("encontros").delete().eq("id", id);
   if (error) throw error;

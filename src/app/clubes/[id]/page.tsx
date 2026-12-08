@@ -58,12 +58,14 @@ function Lidos() {
           const m = mediaDe(l.id);
           return (
             <li key={l.id}>
+              <Link href={`/clubes/${l.clube_id}/livro/${l.id}`} className="block">
               <CapaAuto livro={l.livro} className="aspect-[2/3] w-full rounded-[4px] shadow-sm" />
               <p className="mt-1.5 line-clamp-2 text-[12px] font-semibold leading-snug text-tinta">{l.livro.titulo}</p>
               <p className="text-[11px] text-cinza">
                 {m !== null ? `${m.toLocaleString("pt-BR", { maximumFractionDigits: 1 })} ★` : "sem notas"}
                 {l.encerrado_em ? ` · ${new Date(l.encerrado_em).toLocaleDateString("pt-BR", { month: "short", year: "2-digit" }).replace(".", "")}` : ""}
               </p>
+              </Link>
             </li>
           );
         })}

@@ -1,10 +1,11 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { CapaAuto } from "@/components/CapaAuto";
 import { BuscarLivro } from "@/components/clube/BuscarLivro";
 import { fases, useClube, type Fase, nomeCurto } from "@/components/clube/Contexto";
-import { EstrelasInput } from "@/components/clube/Pecas";
+import { Avatares, EstrelasInput } from "@/components/clube/Pecas";
 import { Avatar } from "@/components/social/Pessoas";
 import {
   comecarLeitura,
@@ -17,11 +18,14 @@ import {
   marcarMarca,
   marcarProgresso,
   minhasSugestoesNoMes,
+  presencasDe,
+  responderPresenca,
   salvarFicha,
   sugerir,
   votar,
   type Encontro,
   type Ficha,
+  type RespostaPresenca,
   type LivroDoClube,
 } from "@/lib/clubes";
 import { usePerfil } from "@/lib/perfil-store";
@@ -461,6 +465,83 @@ function linkAgenda(e: Encontro) {
   return `data:text/calendar;charset=utf-8,${encodeURIComponent(ics)}`;
 }
 
+
+const respostas: { id: RespostaPresenca; nome: string }[] = [
+  { id: "vou", nome: "Vou" },
+  { id: "talvez", nome: "Talvez" },
+  { id: "nao", nome: "Não vou" },
+];
+
+/** Você vai? Três botões e quem já respondeu. */
+function Presencas({ e }: { e: Encontro }) {
+  const { membros, eu } = useClube();
+  const lista = useConsulta(() => presencasDe(e.id), [e.id]);
+  const [enviando, setEnviando] = useState<RespostaPresenca | null>(null);
+  const [erro, setErro] = useState(false);
+  if (lista.dados === null) return null; // banco sem a tabela ainda
+  const dados = lista.dados ?? [];
+  const minha = dados.find((p) => p.usuario_id === eu)?.resposta;
+  const pessoasDe = (r: RespostaPresenca) =>
+    dados.filter((p) => p.resposta === r).map((p) => membros.find((m) => m.usuario_id === p.usuario_id)).filter((m): m is NonNullable<typeof m> => !!m);
+  const vao = pessoasDe("vou");
+  const talvez = pessoasDe("talvez");
+  const semResposta = membros.filter((m) => !dados.some((p) => p.usuario_id === m.usuario_id)).length;
+  async function responder(r: RespostaPresenca) {
+    setEnviando(r);
+    setErro(false);
+    try {
+      await responderPresenca(e.id, r);
+      lista.recarregar();
+    } catch {
+      setErro(true);
+    } finally {
+      setEnviando(null);
+    }
+  }
+  const nomes = (ms: typeof vao) => ms.map((m) => (m.usuario_id === eu ? "você" : nomeCurto(m.pessoa.nome) || "alguém")).join(", ");
+  return (
+    <div className="mt-4">
+      <p className="text-[13px] font-semibold text-tinta">Você vai?</p>
+      <div role="radiogroup" aria-label="Você vai ao encontro?" className="mt-2 grid grid-cols-3 gap-2">
+        {respostas.map((r) => (
+          <button
+            key={r.id}
+            type="button"
+            role="radio"
+            aria-checked={minha === r.id}
+            disabled={!!enviando}
+            onClick={() => responder(r.id)}
+            className={`min-h-11 rounded-pill border text-[14px] font-semibold disabled:opacity-60 ${minha === r.id ? "border-bordo bg-bordo text-creme" : "border-bordo/40 text-bordo"}`}
+          >
+            {enviando === r.id ? "…" : r.nome}
+          </button>
+        ))}
+      </div>
+      {vao.length || talvez.length ? (
+        <div className="mt-3 space-y-1.5 text-[13px] text-cinza">
+          {vao.length ? (
+            <p className="flex items-center gap-2">
+              <Avatares pessoas={vao.map((m) => m.pessoa)} max={5} tamanho={22} />
+              <span>
+                <b className="font-semibold text-tinta">{vao.length === 1 ? "1 vai" : `${vao.length} vão`}</b>: {nomes(vao)}
+              </span>
+            </p>
+          ) : null}
+          {talvez.length ? (
+            <p>
+              <b className="font-semibold text-tinta">Talvez</b>: {nomes(talvez)}
+            </p>
+          ) : null}
+          {semResposta ? <p>{semResposta === 1 ? "1 pessoa ainda não respondeu" : `${semResposta} pessoas ainda não responderam`}</p> : null}
+        </div>
+      ) : (
+        <p className="mt-2 text-[13px] text-cinza">Ninguém respondeu ainda.</p>
+      )}
+      {erro ? <p role="alert" className="mt-2 text-[13px] text-erro">Não deu para responder. Tente de novo.</p> : null}
+    </div>
+  );
+}
+
 export function FaseEncontro() {
   const { lendo, encontro, organizo, recarregar } = useClube();
   if (!lendo || !encontro) return null;
@@ -480,7 +561,8 @@ export function FaseEncontro() {
           <p className="mt-1 text-[14px] text-tinta">{encontro.local}</p>
         )
       ) : null}
-      <a href={linkAgenda(encontro)} download="encontro-do-clube.ics" className={`${botaoLeve} mt-4 w-full`}>
+      <Presencas e={encontro} />
+      <a href={linkAgenda(encontro)} download="encontro-do-clube.ics" className={`${link} mt-2 inline-flex items-center`}>
         Adicionar à minha agenda
       </a>
       <div className="mt-4">
@@ -550,7 +632,7 @@ export function MinhaNota({ l, fichas, aoSalvar }: { l: LivroDoClube; fichas: Fi
           setOcupado(true);
           setErro(false);
           try {
-            await salvarFicha(l, { notas: minha?.notas ?? {}, nota, personagem: minha?.personagem ?? null, citacao: minha?.citacao ?? null, texto: frase.trim() || null, spoiler: false }, !!minha);
+            await salvarFicha(l, { notas: minha?.notas ?? {}, nota, personagem: minha?.personagem ?? null, citacao: minha?.citacao ?? null, texto: frase.trim() || null, spoiler: minha?.spoiler ?? false }, !!minha);
             setEditando(false);
             aoSalvar();
           } catch {
@@ -586,7 +668,7 @@ function NotasDoClube({ fichas }: { fichas: Ficha[] }) {
               <Avatar pessoa={m?.pessoa ?? null} tamanho={28} />
               <p className="text-[13px] text-tinta">
                 <b className="font-semibold">{nomeCurto(m?.pessoa.nome) || "Alguém"}</b> <span className="text-bordo">{f.nota?.toLocaleString("pt-BR")} ★</span>
-                {f.texto ? <span className="block text-cinza">{f.texto}</span> : null}
+                {f.texto ? <span className="block text-cinza">{f.spoiler ? "Resenha com spoilers: abra as fichas para ler." : f.texto.length > 160 ? f.texto.slice(0, 160).trimEnd() + "…" : f.texto}</span> : null}
               </p>
             </li>
           );
@@ -606,6 +688,11 @@ export function FaseFechar() {
         <MinhaNota l={lendo} fichas={fichasDaVez} aoSalvar={recarregar} />
       </div>
       <NotasDoClube fichas={fichasDaVez} />
+      {fichasDaVez.length ? (
+        <Link href={`/clubes/${lendo.clube_id}/livro/${lendo.id}`} className={`${link} mt-2 inline-flex items-center`}>
+          Ver as fichas completas
+        </Link>
+      ) : null}
       <div className="mt-4 border-t border-linha pt-3">
         {organizo ? (
           <EncerrarLeitura texto="Encerrar e escolher a próxima" />
