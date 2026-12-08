@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { ListaRanking, ranking, useDadosDoClube } from "@/components/clube/Conquistas";
+import { FaixasDoRanking, ListaRanking, ranking, useDadosDoClube } from "@/components/clube/Conquistas";
 import { nomeCurto, useClube } from "@/components/clube/Contexto";
 import { Avatar } from "@/components/social/Pessoas";
 import { conviteVencido, linkDeConvite, mudarPapel, novoCodigo, tirarMembro, type Membro } from "@/lib/clubes";
@@ -149,6 +149,11 @@ function RankingDoAno() {
           Outros anos →
         </Link>
       </div>
+      {d && linhas.some((l) => l.pontos > 0) ? (
+        <div className="mt-3">
+          <FaixasDoRanking linhas={linhas} eu={eu} />
+        </div>
+      ) : null}
       <div className="mt-3 rounded-2xl border border-linha bg-creme-quente p-4">
         {!d ? (
           <p className="text-[13px] text-cinza">Carregando…</p>

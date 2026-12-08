@@ -719,8 +719,8 @@ function PreviaDaConversa() {
 }
 
 export function FaseLendo() {
-  const { lendo, organizo, modoEncontro, encontro } = useClube();
-  const [abrindo, setAbrindo] = useState<"encontro" | "prazo" | null>(null);
+  const { lendo, organizo } = useClube();
+  const [abrindo, setAbrindo] = useState<"prazo" | null>(null);
   if (!lendo) return null;
   const restam = lendo.prazo ? faltam(lendo.prazo) : null;
   return (
@@ -741,20 +741,13 @@ export function FaseLendo() {
       </div>
       <PreviaDaConversa />
       {organizo ? (
-        abrindo === "encontro" ? (
-          <MarcarEncontro aoFechar={() => setAbrindo(null)} />
-        ) : abrindo === "prazo" ? (
+        abrindo === "prazo" ? (
           <MudarPrazo l={lendo} aoFechar={() => setAbrindo(null)} />
         ) : (
           <div className="mt-4 flex flex-wrap items-center gap-x-5 border-t border-linha pt-2">
             <button type="button" onClick={() => setAbrindo("prazo")} className={link}>
               {lendo.prazo ? "Mudar prazo" : "Colocar prazo"}
             </button>
-            {modoEncontro !== "nunca" && !encontro ? (
-              <button type="button" onClick={() => setAbrindo("encontro")} className={link}>
-                {modoEncontro === "sempre" ? "Marcar encontro" : "+ Marcar encontro (opcional)"}
-              </button>
-            ) : null}
             <EncerrarLeitura />
           </div>
         )
@@ -864,10 +857,44 @@ function Presencas({ e }: { e: Encontro }) {
 }
 
 /** O encontro, num cartão pequeno embaixo do livro: o livro continua sendo o principal. */
-function CartaoEncontro() {
+/** Sem encontro marcado: um cartão leve, separado do livro, para quem organiza marcar se quiser. */
+function SemEncontro() {
+  const { organizo, modoEncontro } = useClube();
+  const [abrindo, setAbrindo] = useState(false);
+  if (modoEncontro === "nunca") return null;
+  if (!organizo)
+    return modoEncontro === "sempre" ? (
+      <section aria-label="Encontro" className="rounded-2xl border border-dashed border-linha p-4 text-[13px] text-cinza">
+        O encontro ainda vai ser marcado por quem organiza.
+      </section>
+    ) : null;
+  return (
+    <section aria-label="Encontro" className={`rounded-2xl p-4 ${abrindo ? "bg-rosa-claro/60" : "border border-dashed border-linha"}`}>
+      <div className="flex items-center gap-3">
+        <span aria-hidden className="grid size-10 flex-none place-items-center rounded-xl bg-rosa-claro/70 text-bordo">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M4 6h16v14H4zM4 10.5h16M8 3.5V8M16 3.5V8" />
+          </svg>
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="text-[14px] font-semibold text-ameixa">{modoEncontro === "sempre" ? "Falta marcar o encontro" : "Vão se encontrar?"}</p>
+          <p className="text-[12px] text-cinza">{modoEncontro === "sempre" ? "Escolha o dia e o lugar da conversa." : "Opcional: um dia para conversar sobre o livro."}</p>
+        </div>
+        {!abrindo ? (
+          <button type="button" onClick={() => setAbrindo(true)} className="min-h-10 flex-none rounded-pill bg-bordo px-4 text-[13px] font-semibold text-creme">
+            Marcar
+          </button>
+        ) : null}
+      </div>
+      {abrindo ? <MarcarEncontro aoFechar={() => setAbrindo(false)} /> : null}
+    </section>
+  );
+}
+
+export function CartaoEncontro() {
   const { encontro, organizo, recarregar } = useClube();
   const [mudando, setMudando] = useState(false);
-  if (!encontro) return null;
+  if (!encontro) return <SemEncontro />;
   const web = encontro.local && ehLink(encontro.local);
   return (
     <section aria-label="Encontro marcado" className="rounded-2xl bg-rosa-claro/60 p-4">
@@ -1136,8 +1163,8 @@ export function FichaDoClube(props: { l: LivroDoClube; fichas: Ficha[]; aoSalvar
 
 
 export function FaseFechar() {
-  const { lendo, fichasDaVez, organizo, recarregar, encontro, progresso, membros, eu, modoEncontro } = useClube();
-  const [abrindo, setAbrindo] = useState<"encontro" | "prazo" | null>(null);
+  const { lendo, fichasDaVez, organizo, recarregar, encontro, progresso, membros, eu } = useClube();
+  const [abrindo, setAbrindo] = useState<"prazo" | null>(null);
   if (!lendo) return null;
   const terminaram = membros.filter((m) => progresso.some((p) => p.usuario_id === m.usuario_id && p.status === "terminei")).length;
   const todos = terminaram >= membros.length;
@@ -1156,21 +1183,15 @@ export function FaseFechar() {
         </Link>
       ) : null}
       {abrindo === "prazo" ? <MudarPrazo l={lendo} aoFechar={() => setAbrindo(null)} /> : null}
-      {abrindo === "encontro" ? <MarcarEncontro aoFechar={() => setAbrindo(null)} /> : null}
       <div className="mt-4 border-t border-linha pt-3">
         {organizo ? (
-          <div className="flex flex-wrap gap-x-5">
+          <div className="flex flex-wrap items-center gap-x-5">
+            <EncerrarLeitura texto="Encerrar e escolher a próxima" />
             {!encontro && !todos && !abrindo ? (
               <button type="button" onClick={() => setAbrindo("prazo")} className={link}>
                 Dar mais tempo
               </button>
             ) : null}
-            {!encontro && modoEncontro !== "nunca" && !abrindo ? (
-              <button type="button" onClick={() => setAbrindo("encontro")} className={link}>
-                Marcar encontro
-              </button>
-            ) : null}
-            <EncerrarLeitura texto="Encerrar e escolher a próxima" />
           </div>
         ) : (
           <p className="text-[13px] text-cinza">Quando quem organiza encerrar a leitura, o clube volta a escolher.</p>

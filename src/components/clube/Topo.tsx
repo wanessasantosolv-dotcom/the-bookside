@@ -24,10 +24,10 @@ export function TopoDoClube() {
   const rota = usePathname();
   const base = `/clubes/${clube.id}`;
   const abas = [
-    { href: base, nome: "Leitura", ativa: rota === base },
-    { href: `${base}/conversa`, nome: "Conversa", ativa: rota.startsWith(`${base}/conversa`) },
-    { href: `${base}/estante`, nome: "Estante", ativa: /\/(estante|livro|ano)(\/|$)/.test(rota.slice(base.length)) },
-    { href: `${base}/pessoas`, nome: "Pessoas", ativa: /\/(pessoas|conquistas)(\/|$)/.test(rota.slice(base.length)) },
+    { href: base, nome: "Leitura", ativa: rota === base, icone: "M12 6C9.5 4.3 6.6 4 4 4.6v13.2c2.6-.6 5.5-.3 8 1.4 2.5-1.7 5.4-2 8-1.4V4.6C17.4 4 14.5 4.3 12 6Zm0 0v13.2" },
+    { href: `${base}/conversa`, nome: "Conversa", ativa: rota.startsWith(`${base}/conversa`), icone: "M5 5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-7l-4 3.5V16H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z" },
+    { href: `${base}/estante`, nome: "Estante", ativa: /\/(estante|livro|ano)(\/|$)/.test(rota.slice(base.length)), icone: "M4 20h16M6 20V5h3v15m1 0V8h3v12m2.2 0-1.8-11.5 2.9-.5L19.2 20" },
+    { href: `${base}/pessoas`, nome: "Pessoas", ativa: /\/(pessoas|conquistas)(\/|$)/.test(rota.slice(base.length)), icone: "M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Zm-6 9a6 6 0 0 1 12 0m1-9a3 3 0 1 0-1-5.8M17 14a5 5 0 0 1 4 6" },
   ];
   return (
     <header className="bg-creme">
@@ -61,17 +61,24 @@ export function TopoDoClube() {
       <div className="mt-4 px-6 lg:px-0">
         <BlocoDaFase key={fase} />
       </div>
-      <nav aria-label="Seções do clube" className="mt-4 flex gap-1 overflow-x-auto border-b border-linha px-6 lg:px-0">
-        {abas.map((a) => (
-          <Link
-            key={a.href}
-            href={a.href}
-            aria-current={a.ativa ? "page" : undefined}
-            className={`-mb-px flex min-h-11 flex-none items-center border-b-2 px-3 text-[14px] font-semibold first:pl-0 ${a.ativa ? "border-bordo text-bordo" : "border-transparent text-cinza hover:text-ameixa"}`}
-          >
-            {a.nome}
-          </Link>
-        ))}
+      {/* o mesmo menu em pílula do perfil: a aba ativa cresce e mostra o nome */}
+      <nav aria-label="Seções do clube" className="mt-4 px-6 lg:px-0">
+        <div className="flex items-center gap-1 rounded-pill bg-linha/60 p-1">
+          {abas.map((a) => (
+            <Link
+              key={a.href}
+              href={a.href}
+              aria-current={a.ativa ? "page" : undefined}
+              aria-label={a.nome}
+              className={`flex h-10 min-w-0 items-center justify-center gap-2 rounded-pill px-3 text-[13px] font-semibold transition-[flex-grow,background-color] ${a.ativa ? "flex-[2] bg-creme text-bordo shadow-sm" : "flex-1 text-cinza hover:text-ameixa"}`}
+            >
+              <svg aria-hidden viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="flex-none">
+                <path d={a.icone} />
+              </svg>
+              <span className={a.ativa ? "truncate" : "hidden truncate sm:inline"}>{a.nome}</span>
+            </Link>
+          ))}
+        </div>
       </nav>
     </header>
   );

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useClube } from "@/components/clube/Contexto";
 import { LidosSemMim } from "@/components/clube/LidosSemMim";
-import { FaseEncontro, FaseEscolher, FaseFechar, NotaPendente } from "@/components/clube/Fases";
+import { CartaoEncontro, FaseEncontro, FaseEscolher, FaseFechar, NotaPendente } from "@/components/clube/Fases";
 
 /** Primeiros passos de quem acabou de criar o clube. Some sozinho quando tudo estiver feito. */
 function PrimeirosPassos() {
@@ -39,7 +39,7 @@ function PrimeirosPassos() {
 }
 
 export default function ClubePage() {
-  const { fase } = useClube();
+  const { fase, encontro } = useClube();
   return (
     <div className="space-y-4 px-6 pt-5 lg:px-0">
       <PrimeirosPassos />
@@ -52,7 +52,11 @@ export default function ClubePage() {
         // o livro sempre em cima; se há encontro marcado, o cartãozinho dele vem embaixo
         <FaseEncontro />
       ) : (
-        <FaseFechar />
+        <>
+          <FaseFechar />
+          {/* no fechamento ainda dá para marcar a conversa, num cartão à parte */}
+          {!encontro ? <CartaoEncontro /> : null}
+        </>
       )}
       <LidosSemMim />
     </div>
