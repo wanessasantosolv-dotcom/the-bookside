@@ -275,17 +275,31 @@ export function DetalheMarcantes({ n }: { n: Numeros }) {
   const d = lista[i] ?? lista[0];
   return (
     <>
-      <div aria-live="polite" className={`${palco} flex flex-col items-center text-center`}>
+      <div aria-live="polite" className={`${palco} flex flex-col items-center text-center lg:hidden`}>
         <h3 className="text-[17px] font-medium">{d.rotulo}</h3>
         <p className="mb-4 text-[40px] leading-tight font-medium tracking-tight text-[var(--acento)]">{d.valor}</p>
         <Link key={d.livro.id} href={`/livro/${d.livro.id}`} className={`flex flex-col items-center ${css.surge}`}>
-          <CapaLivro titulo={d.livro.titulo} capa={d.livro.capa} cor={corDoLivro(d.livro.id)} className="w-[168px] lg:w-[220px]" />
+          <CapaLivro titulo={d.livro.titulo} capa={d.livro.capa} cor={corDoLivro(d.livro.id)} className="w-[168px]" />
           <span className="mt-3 max-w-[300px] font-revista text-[20px] leading-tight break-words">{tituloLimpo(d.livro.titulo)}</span>
-          <span className="mt-0.5 text-[14px]">{d.livro.autor}</span>
+          <span className="mt-0.5 text-[14px]">{nomeDePessoa(d.livro.autor)}</span>
         </Link>
       </div>
-      <Folha>
-        <div className="grid grid-cols-3 gap-2.5">
+      {/* no computador cabem todos: um ao lado do outro, sem precisar escolher */}
+      <ul className="hidden gap-7 px-10 pt-2 pb-12 lg:col-span-2 lg:flex">
+        {lista.map((x) => (
+          <li key={x.rotulo} className="max-w-[230px] min-w-0 flex-1">
+            <Link href={`/livro/${x.livro.id}`} className="group block">
+              <span className="block text-[clamp(14px,1.25vw,17px)] leading-tight font-bold whitespace-nowrap">{x.rotulo}</span>
+              <span className="mt-0.5 mb-4 block text-[clamp(16px,1.7vw,28px)] leading-tight font-medium tracking-tight whitespace-nowrap text-[var(--acento)]">{x.valor}</span>
+              <span className="block transition-transform group-hover:-translate-y-1.5"><CapaLivro titulo={x.livro.titulo} capa={x.livro.capa} cor={corDoLivro(x.livro.id)} className="w-full" /></span>
+              <span className="mt-3 line-clamp-2 font-revista text-[17px] leading-tight break-words">{tituloLimpo(x.livro.titulo)}</span>
+              <span className="mt-0.5 block text-[14px] leading-snug">{nomeDePessoa(x.livro.autor)}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+      <Folha className="lg:col-span-2">
+        <div className="grid grid-cols-3 gap-2.5 lg:hidden">
           {lista.map((x, k) => (
             <button key={x.rotulo} type="button" aria-pressed={k === i} onClick={() => setI(k)} className={`flex min-h-[112px] flex-col justify-between gap-2 rounded-2xl p-3 text-left text-[14px] leading-tight font-semibold ${k === i ? "bg-bordo text-creme-quente" : css.bloco}`}>
               {x.rotulo}
@@ -293,6 +307,7 @@ export function DetalheMarcantes({ n }: { n: Numeros }) {
             </button>
           ))}
         </div>
+        <Frases />
       </Folha>
     </>
   );
@@ -342,51 +357,54 @@ const DESENHO = {
 
 export function DetalheFormatos({ n }: { n: Numeros }) {
   const lista = n.porFormato.filter((f) => f.qtd).sort((a, b) => b.qtd - a.qtd);
-  const [id, setId] = useState(lista[0].id);
-  const f = lista.find((x) => x.id === id) ?? lista[0];
-  const guardadas = usePerfil((s) => s.palavrasGuardadas) ?? [];
-  const ultimas = [...guardadas].sort((a, b) => b.em.localeCompare(a.em));
   return (
-    <>
-      <div className={palco}>
-        <div className="flex items-end gap-3">
-          {lista.map((x) => (
-            <button key={x.id} type="button" aria-pressed={x === f} onClick={() => setId(x.id)} style={{ width: Math.max(60, Math.round(150 * Math.sqrt(x.qtd / lista[0].qtd))) }} className={`min-w-0 text-center text-[14px] font-semibold ${x === f ? "text-[var(--acento)]" : "text-[var(--apoio)]"}`}>
-              <svg aria-hidden viewBox="0 0 48 60" className="mb-2 block w-full">
-                <path d={DESENHO[x.id][0]} fill="currentColor" />
-                <path d={DESENHO[x.id][1]} fill="none" stroke="var(--faixa)" strokeWidth="2" strokeLinecap="round" />
+    <div className={`${palco} lg:col-span-2`}>
+      {/* no computador, a largura de cada coluna acompanha a quantidade de livros */}
+      <div className="flex flex-col gap-8 lg:flex-row lg:gap-12">
+        {lista.map((f) => (
+          <section key={f.id} style={{ flexGrow: f.qtd }} className="min-w-0 lg:min-w-[190px] lg:basis-0">
+            <h3 className="flex items-center gap-3.5">
+              <svg aria-hidden viewBox="0 0 48 60" className="h-[60px] flex-none text-[var(--acento)]">
+                <path d={DESENHO[f.id][0]} fill="currentColor" />
+                <path d={DESENHO[f.id][1]} fill="none" stroke="var(--faixa)" strokeWidth="2" strokeLinecap="round" />
               </svg>
-              {x.curto}
-            </button>
-          ))}
-        </div>
-        <p aria-live="polite" className="mt-5 mb-2 text-[20px] font-medium">{contar(f.qtd)} {f.onde}</p>
-        <Capas livros={n.lidos.filter((l) => l.formato === f.id)} />
-        {n.semFormato ? <p className="text-[13px]">{contar(n.semFormato)} sem formato registrado.</p> : null}
+              <span>
+                <span className="block text-[17px] leading-tight font-bold lg:text-[19px]">{f.nome}</span>
+                <span className="block text-[26px] leading-tight font-medium tracking-tight whitespace-nowrap text-[var(--acento)]">{contar(f.qtd)}</span>
+              </span>
+            </h3>
+            <ul className="mt-4 grid grid-cols-[repeat(auto-fill,minmax(60px,1fr))] gap-2.5 lg:grid-cols-[repeat(auto-fill,80px)]">
+              {n.lidos.filter((l) => l.formato === f.id).map((l, i) => (
+                <li key={`${l.id}-${i}`}>
+                  <Link href={`/livro/${l.id}`} aria-label={l.titulo} title={l.titulo} className="block transition-transform hover:-translate-y-1"><CapaLivro titulo={l.titulo} capa={l.capa} cor={corDoLivro(l.id)} className="w-full" /></Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
       </div>
-      <Folha>
-        <h3 className={titulo}>citações salvas</h3>
-        {ultimas.length ? (
-          <>
-            <Citacao c={ultimas[0]} grande />
-            {ultimas.length > 1 ? (
-              <details className="mt-3">
-                <summary className={`cursor-pointer ${acao}`}>ver todas ({ultimas.length})</summary>
-                {ultimas.slice(1).map((c) => <Citacao key={c.id} c={c} />)}
-              </details>
-            ) : null}
-          </>
-        ) : <p className="mt-2 text-[15px] text-cinza">As citações que você salvar aparecem aqui.</p>}
-      </Folha>
-    </>
+      {n.semFormato ? <p className="mt-6 text-[14px]">{contar(n.semFormato)} sem formato registrado.</p> : null}
+    </div>
   );
 }
 
-function Citacao({ c, grande = false }: { c: { texto: string; autor: string; obra: string }; grande?: boolean }) {
+/** as citações guardadas no Início e em Descobrir; a barra dos versos vira quebra de linha */
+function Frases() {
+  const guardadas = usePerfil((s) => s.palavrasGuardadas) ?? [];
+  if (!guardadas.length) return null;
   return (
-    <figure className="mt-4">
-      <blockquote className={`font-revista leading-snug italic ${grande ? "text-[22px]" : "text-[18px]"}`}>“{c.texto}”</blockquote>
-      <figcaption className="mt-1.5 text-[14px] text-cinza">{c.autor} · <cite>{c.obra}</cite></figcaption>
-    </figure>
+    <section className="mt-8 lg:mt-0">
+      <h3 className={`${titulo} lg:text-[21px] lg:font-bold`}>frases que você guardou</h3>
+      <ul className="mt-4 grid gap-7 lg:grid-cols-2 lg:gap-x-12">
+        {[...guardadas].sort((a, b) => b.em.localeCompare(a.em)).map((c) => (
+          <li key={c.id}>
+            <figure>
+              <blockquote className="font-revista text-[20px] leading-snug whitespace-pre-line lg:text-[22px]">“{c.texto.replace(/\s+\/\s+/g, "\n")}”</blockquote>
+              <figcaption className="mt-2 text-[14px] text-cinza">{c.autor}, <cite>{c.obra}</cite></figcaption>
+            </figure>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
