@@ -4,7 +4,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { create } from "zustand";
 import { useCelebracao } from "@/lib/celebrar";
-import { livroPessoalDoClube, meusClubes, type ResumoClube } from "@/lib/clubes";
+import { fichasDe, livroPessoalDoClube, meusClubes, salvarFicha, type LivroDoClube, type ResumoClube } from "@/lib/clubes";
 import { usePerfil } from "@/lib/perfil-store";
 import { useMeuId } from "@/lib/social";
 
@@ -20,10 +20,30 @@ async function clubesLendo() {
 const chave = (id: string) => `bookside-aviso-ficha-${id}`;
 
 /** o aviso pendente fica num lugar só: a comemoração também consulta (para oferecer a escolha) */
-export const useAvisoFicha = create<{ aviso: Aviso | null; definir: (a: Aviso | null) => void }>((set) => ({
+export const useAvisoFicha = create<{
+  aviso: Aviso | null;
+  definir: (a: Aviso | null) => void;
+  /** escolheu "só a minha": a nota que der na estante vai para o clube (sem a resenha) */
+  soNota: { l: LivroDoClube; livroId: string; ate: number; enviada?: number } | null;
+  definirSoNota: (v: { l: LivroDoClube; livroId: string; ate: number; enviada?: number } | null) => void;
+}>((set) => ({
   aviso: null,
   definir: (aviso) => set({ aviso }),
+  soNota: null,
+  definirSoNota: (soNota) => set({ soNota }),
 }));
+
+/** grava só a nota na ficha do clube, sem apagar o que a pessoa já tenha escrito lá */
+async function notaNoClube(l: LivroDoClube, eu: string, nota: number) {
+  const minha = (await fichasDe(l.id).catch(() => [])).find((f) => f.autor === eu);
+  await salvarFicha(
+    l,
+    minha
+      ? { notas: minha.notas ?? {}, nota, personagem: minha.personagem, citacao: minha.citacao, texto: minha.texto, spoiler: minha.spoiler }
+      : { notas: {}, nota, personagem: null, citacao: null, texto: null, spoiler: false },
+    !!minha,
+  );
+}
 
 /**
  * Terminou (em qualquer tela) um livro que um clube seu está lendo?
@@ -39,6 +59,18 @@ export function AvisoFichaDoClube() {
   const aviso = useAvisoFicha((s) => s.aviso);
   const setAviso = useAvisoFicha((s) => s.definir);
   const comemorando = useCelebracao((s) => !!s.atual);
+  const soNota = useAvisoFicha((s) => s.soNota);
+  const definirSoNota = useAvisoFicha((s) => s.definirSoNota);
+
+  // "só a minha": quando a nota aparecer (ou mudar) na estante, ela segue para o clube
+  useEffect(() => {
+    if (!soNota || !eu) return;
+    if (Date.now() > soNota.ate) return definirSoNota(null);
+    const nota = livros.find((l) => l.id === soNota.livroId)?.nota;
+    if (!nota || nota === soNota.enviada) return;
+    definirSoNota({ ...soNota, enviada: nota });
+    void notaNoClube(soNota.l, eu, nota).catch(() => definirSoNota({ ...soNota, enviada: undefined }));
+  }, [livros, soNota, eu, definirSoNota]);
 
   useEffect(() => {
     const agora = new Map(livros.map((l) => [l.id, l.status]));
@@ -102,13 +134,16 @@ export function AvisoFichaDoClube() {
         </button>
         <button
           type="button"
-          onClick={() => router.push(`/livro/${livroId}/${fichaPadrao === "completa" ? "marginalia" : "avaliar"}`)}
+          onClick={() => {
+            definirSoNota({ l: clube.lendo!, livroId, ate: Date.now() + 2 * 3600000 });
+            router.push(`/livro/${livroId}/${fichaPadrao === "completa" ? "marginalia" : "avaliar"}`);
+          }}
           className="min-h-11 flex-1 rounded-pill border border-bordo/40 px-4 text-[14px] font-semibold text-bordo"
         >
           Só a minha
         </button>
       </div>
-      <p className="mt-2 text-[11px] text-cinza">A ficha do clube também fica salva na sua estante.</p>
+      <p className="mt-2 text-[11px] text-cinza">A ficha do clube também fica salva na sua estante. Com “só a minha”, o clube vê apenas a sua nota.</p>
     </div>
   );
 }

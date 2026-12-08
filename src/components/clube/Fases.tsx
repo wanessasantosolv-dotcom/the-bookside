@@ -634,6 +634,8 @@ export function MinhaNota({ l, fichas, aoSalvar, aberta }: { l: LivroDoClube; fi
   const minha = fichas.find((f) => f.autor === eu);
   const [nota, setNota] = useState(minha?.nota ?? pessoal?.nota ?? 0);
   const [frase, setFrase] = useState(minha?.texto ?? "");
+  // ficha já salva sem texto, mas com resenha na estante: a pessoa escolheu não mostrar
+  const [mostrar, setMostrar] = useState(!(minha && !minha.texto && pessoal?.resenha));
   const [ocupado, setOcupado] = useState(false);
   const [erro, setErro] = useState(false);
   const [editando, setEditando] = useState(!minha || !!aberta);
@@ -663,6 +665,7 @@ export function MinhaNota({ l, fichas, aoSalvar, aberta }: { l: LivroDoClube; fi
         aria-label="Uma frase sobre o livro"
         className="mt-3 block w-full rounded-xl border border-linha bg-creme-quente px-3 py-2.5 text-[15px] placeholder:text-cinza/70"
       />
+      {frase.trim() ? <MostrarAoClube ligado={mostrar} onMudar={setMostrar} /> : null}
       <button
         type="button"
         disabled={ocupado || !nota}
@@ -670,7 +673,7 @@ export function MinhaNota({ l, fichas, aoSalvar, aberta }: { l: LivroDoClube; fi
           setOcupado(true);
           setErro(false);
           try {
-            await salvarFicha(l, { notas: minha?.notas ?? {}, nota, personagem: minha?.personagem ?? null, citacao: minha?.citacao ?? null, texto: frase.trim() || null, spoiler: minha?.spoiler ?? false }, !!minha);
+            await salvarFicha(l, { notas: minha?.notas ?? {}, nota, personagem: minha?.personagem ?? null, citacao: minha?.citacao ?? null, texto: mostrar ? frase.trim() || null : null, spoiler: minha?.spoiler ?? false }, !!minha);
             gravar({ nota, ...(frase.trim() && !pessoal?.resenha ? { resenha: frase.trim() } : {}) });
             setEditando(false);
             aoSalvar();
@@ -689,6 +692,19 @@ export function MinhaNota({ l, fichas, aoSalvar, aberta }: { l: LivroDoClube; fi
   );
 }
 
+/** a resenha pode ficar só no perfil: o clube vê a nota e o resto da ficha */
+function MostrarAoClube({ ligado, onMudar }: { ligado: boolean; onMudar: (v: boolean) => void }) {
+  return (
+    <label className="mt-3 flex cursor-pointer items-start gap-3 rounded-xl bg-creme px-3 py-2.5">
+      <input type="checkbox" checked={ligado} onChange={(e) => onMudar(e.target.checked)} className="mt-0.5 size-4 accent-bordo" />
+      <span className="text-[13px] leading-snug text-tinta">
+        Mostrar minha resenha para o clube
+        <span className="block text-[12px] text-cinza">{ligado ? "Quem é do clube lê o que você escreveu." : "Fica só no seu perfil. O clube vê a sua nota."}</span>
+      </span>
+    </label>
+  );
+}
+
 /** A ficha completa do clube (a mesma Ficha de Leitura do app). Grava no clube e na estante. */
 function FichaCompleta({ l, fichas, aoSalvar, aberta }: { l: LivroDoClube; fichas: Ficha[]; aoSalvar: () => void; aberta?: boolean }) {
   const { eu } = useClube();
@@ -700,6 +716,7 @@ function FichaCompleta({ l, fichas, aoSalvar, aberta }: { l: LivroDoClube; ficha
       : fichaEmBranco({ nota: pessoal?.nota ?? 0, notas: pessoal?.notas ?? {}, personagem: pessoal?.personagem ?? "", citacao: pessoal?.citacao ?? "", texto: pessoal?.resenha ?? "", spoiler: !!pessoal?.resenhaSpoiler }),
   );
   const [editando, setEditando] = useState(!minha || !!aberta);
+  const [mostrar, setMostrar] = useState(!(minha && !minha.texto && pessoal?.resenha));
   const [ocupado, setOcupado] = useState(false);
   const [erro, setErro] = useState(false);
   if (minha && !editando)
@@ -720,7 +737,7 @@ function FichaCompleta({ l, fichas, aoSalvar, aberta }: { l: LivroDoClube; ficha
     try {
       await salvarFicha(
         l,
-        { notas: valores.notas, nota: nota || null, personagem: valores.personagem.trim() || null, citacao: valores.citacao.trim() || null, texto: valores.texto.trim() || null, spoiler: valores.spoiler },
+        { notas: valores.notas, nota: nota || null, personagem: valores.personagem.trim() || null, citacao: valores.citacao.trim() || null, texto: mostrar ? valores.texto.trim() || null : null, spoiler: valores.spoiler },
         !!minha,
       );
       gravar({
@@ -741,6 +758,7 @@ function FichaCompleta({ l, fichas, aoSalvar, aberta }: { l: LivroDoClube; ficha
   return (
     <div>
       <FichaLeitura livro={l.livro} valores={valores} onMudar={setValores} comSpoiler />
+      {valores.texto.trim() ? <MostrarAoClube ligado={mostrar} onMudar={setMostrar} /> : null}
       <button type="button" disabled={ocupado || !notaDaFicha(valores)} onClick={salvar} className="mt-3 min-h-11 w-full rounded-pill bg-bordo px-5 text-[14px] font-semibold text-creme disabled:opacity-50">
         {ocupado ? "Salvando…" : "Salvar ficha"}
       </button>
