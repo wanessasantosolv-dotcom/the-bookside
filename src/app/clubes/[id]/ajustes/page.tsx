@@ -5,8 +5,10 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { CapaDoClube } from "@/components/clube/CapaDoClube";
 import { useClube, type Jeito } from "@/components/clube/Contexto";
+import { EscolherFoto } from "@/components/clube/EscolherFoto";
 import { EscolherJeito } from "@/components/clube/EscolherJeito";
 import { apagarClube, editarClube, tirarMembro } from "@/lib/clubes";
+import { lerIdentidade } from "@/lib/identidade";
 
 const rotulo = "text-[12px] font-semibold text-cinza";
 const campo = "mt-1 block w-full rounded-xl border border-linha bg-creme-quente px-4 py-3 text-[15px] outline-none focus:border-bordo";
@@ -16,17 +18,24 @@ function Editar() {
   const [nome, setNome] = useState(clube.nome);
   const [descricao, setDescricao] = useState(clube.descricao ?? "");
   const [capa, setCapa] = useState<string | null>(clube.capa);
+  const [foto, setFoto] = useState<string | null>(clube.foto ?? null);
   const [jeito, setJeito] = useState<Jeito>(jeitoAtual);
   const [limite, setLimite] = useState<number | null>(clube.limite_sugestoes);
   const [estado, setEstado] = useState<"parado" | "salvando" | "salvo" | "erro">("parado");
   async function salvar() {
     if (!nome.trim()) return;
     setEstado("salvando");
+    const mudouFoto = foto !== (clube.foto ?? null);
+    // quem escolhe uma foto nova quer vê-la: o emblema deixa de ser o avatar
+    const ident = lerIdentidade(clube.identidade);
+    const tiraEmblema = mudouFoto && foto && ident?.emblema?.noAvatar;
     try {
       await editarClube(clube.id, {
         nome: nome.trim(),
         descricao: descricao.trim() || null,
         capa,
+        ...(mudouFoto ? { foto } : {}),
+        ...(tiraEmblema ? { identidade: { ...(clube.identidade as object), emblema: { ...ident.emblema, noAvatar: false } } } : {}),
         escolha: jeito === "votacao" ? "votacao" : "moderadora",
         limite_sugestoes: limite,
       });
@@ -46,6 +55,12 @@ function Editar() {
         <span className={rotulo}>Uma linha sobre o clube (opcional)</span>
         <input value={descricao} onChange={(e) => setDescricao(e.target.value.slice(0, 90))} placeholder="Clássicos às quintas" className={`${campo} placeholder:text-cinza/70`} />
       </label>
+      <div>
+        <span className={rotulo}>Foto do clube</span>
+        <div className="mt-1">
+          <EscolherFoto valor={foto} aoMudar={setFoto} />
+        </div>
+      </div>
       <div>
         <span className={rotulo}>Capa</span>
         <div className="mt-1">
