@@ -51,12 +51,12 @@ export function TopoDoClube() {
           ⋯
         </Link>
       </div>
-      {/* foto e nome lado a lado; logo embaixo, o menu. O bloco da fase mora na aba Leitura. */}
-      <div className={`flex items-end gap-3 px-6 lg:px-0 ${clube.capa ? "-mt-7 lg:pl-4" : ""}`}>
-        <div className="flex-none">
+      {/* foto e nome lado a lado; só a foto sobe na capa (relative: senão a capa fica por cima). Logo embaixo, o menu. O bloco da fase mora na aba Leitura. */}
+      <div className={`flex gap-3 px-6 lg:px-0 ${clube.capa ? "items-start lg:pl-4" : "items-end"}`}>
+        <div className={`relative flex-none ${clube.capa ? "-mt-7" : ""}`}>
           <FotoDoClube tamanho={64} />
         </div>
-        <div className="min-w-0 pb-1">
+        <div className={`min-w-0 pb-1 ${clube.capa ? "pt-2" : ""}`}>
           <h1 className="truncate font-revista text-[26px] leading-tight text-ameixa">{clube.nome}</h1>
           {clube.descricao ? <p className="line-clamp-2 text-[13px] leading-snug text-cinza">{clube.descricao}</p> : null}
         </div>
