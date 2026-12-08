@@ -435,37 +435,20 @@ function Turma() {
   );
 }
 
-const DIAS_SEMANA = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
 const isoDe = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-const proximo = (diaSemana: number) => {
-  const d = new Date();
-  d.setDate(d.getDate() + (((diaSemana - d.getDay() + 7) % 7) || 7));
-  return isoDe(d);
-};
 const ehLink = (t: string) => /^(https?:\/\/|meet\.|zoom\.|teams\.)/i.test(t.trim());
-const chip = (on: boolean) => `min-h-10 rounded-pill border px-3.5 text-[13px] font-semibold ${on ? "border-bordo bg-bordo text-creme" : "border-bordo/40 bg-creme-quente text-bordo"}`;
 
-/** Marcar (ou mudar) o encontro: escolhas prontas para dia e hora, presencial ou online, e um resumo antes de confirmar. */
+/** Marcar (ou mudar) o encontro: dia, hora e onde. Só isso. */
 function MarcarEncontro({ aoFechar, editar }: { aoFechar: () => void; editar?: Encontro }) {
-  const { clube, lendo, encontros, recarregar } = useClube();
+  const { clube, lendo, recarregar } = useClube();
   const inicio = editar ? new Date(editar.quando) : null;
-  const opcoesDia = [
-    ...(lendo?.prazo && lendo.prazo.slice(0, 10) >= isoDe(new Date()) ? [{ rotulo: "No fim do prazo", data: lendo.prazo.slice(0, 10) }] : []),
-    { rotulo: "Próximo sábado", data: proximo(6) },
-    { rotulo: "Próximo domingo", data: proximo(0) },
-  ].filter((o, i, t) => t.findIndex((x) => x.data === o.data) === i);
-  const [data, setData] = useState(inicio ? isoDe(inicio) : opcoesDia[0].data);
-  const [outraData, setOutraData] = useState(!!inicio && !opcoesDia.some((o) => o.data === isoDe(inicio)));
+  const sugestao = lendo?.prazo && lendo.prazo.slice(0, 10) >= isoDe(new Date()) ? lendo.prazo.slice(0, 10) : daquiA(14);
+  const [data, setData] = useState(inicio ? isoDe(inicio) : sugestao);
   const [h, setH] = useState(inicio ? inicio.toTimeString().slice(0, 5) : "19:00");
-  const [outraHora, setOutraHora] = useState(!!inicio && !["15:00", "19:00", "20:00"].includes(inicio.toTimeString().slice(0, 5)));
-  const [online, setOnline] = useState(editar?.local ? ehLink(editar.local) : false);
   const [local, setLocal] = useState(editar?.local ?? "");
   const [ocupado, setOcupado] = useState(false);
   const [erro, setErro] = useState(false);
-  const lugares = [...new Set(encontros.map((e) => e.local?.trim()).filter((l): l is string => !!l && !ehLink(l)))].slice(0, 4);
-  const resumo = data
-    ? `${DIAS_SEMANA[new Date(`${data}T12:00:00`).getDay()]}, ${dia(data)}, ${h.replace(":00", "h").replace(":", "h")}${local.trim() ? ` · ${online ? "online" : local.trim()}` : ""}`
-    : "";
+  const campo = "mt-1 block w-full min-w-0 rounded-xl border border-linha bg-creme-quente px-3 py-3 text-[16px] outline-none focus:border-bordo";
 
   async function salvar() {
     setOcupado(true);
@@ -484,85 +467,28 @@ function MarcarEncontro({ aoFechar, editar }: { aoFechar: () => void; editar?: E
   return (
     <div className="mt-4 rounded-2xl border border-linha bg-creme p-4">
       <p className="font-revista text-[20px] text-ameixa">{editar ? "Mudar o encontro" : "Marcar encontro"}</p>
-
-      <p className={`${rotulo} mt-4`}>Quando</p>
-      <div className="mt-1.5 flex flex-wrap gap-2">
-        {opcoesDia.map((o) => (
-          <button key={o.data} type="button" aria-pressed={!outraData && data === o.data} onClick={() => (setOutraData(false), setData(o.data))} className={chip(!outraData && data === o.data)}>
-            {o.rotulo} · {DIAS_SEMANA[new Date(`${o.data}T12:00:00`).getDay()]} {dia(o.data)}
-          </button>
-        ))}
-        <button type="button" aria-pressed={outraData} onClick={() => setOutraData(true)} className={chip(outraData)}>
-          Outra data
-        </button>
+      <div className="mt-3 grid gap-3 sm:grid-cols-[3fr_2fr] sm:gap-2">
+        <label>
+          <span className={rotulo}>Dia</span>
+          <input type="date" value={data} min={daquiA(0)} onChange={(e) => setData(e.target.value)} className={campo} />
+        </label>
+        <label>
+          <span className={rotulo}>Hora</span>
+          <input type="time" value={h} onChange={(e) => setH(e.target.value)} className={campo} />
+        </label>
       </div>
-      {outraData ? (
-        <input type="date" value={data} min={daquiA(0)} onChange={(e) => setData(e.target.value)} aria-label="Data do encontro" className="mt-2 block w-full rounded-xl border border-linha bg-creme-quente px-3 py-2.5 text-[15px]" />
-      ) : null}
-      <div className="mt-2 flex flex-wrap gap-2">
-        {["15:00", "19:00", "20:00"].map((x) => (
-          <button key={x} type="button" aria-pressed={!outraHora && h === x} onClick={() => (setOutraHora(false), setH(x))} className={chip(!outraHora && h === x)}>
-            {x.replace(":00", "h")}
-          </button>
-        ))}
-        <button type="button" aria-pressed={outraHora} onClick={() => setOutraHora(true)} className={chip(outraHora)}>
-          Outro horário
-        </button>
-      </div>
-      {outraHora ? (
-        <input type="time" value={h} onChange={(e) => setH(e.target.value)} aria-label="Hora do encontro" className="mt-2 block w-[140px] rounded-xl border border-linha bg-creme-quente px-3 py-2.5 text-[15px]" />
-      ) : null}
-
-      <p className={`${rotulo} mt-4`}>Onde</p>
-      <div role="radiogroup" aria-label="Presencial ou online" className="mt-1.5 grid grid-cols-2 gap-1 rounded-xl bg-creme-quente p-1">
-        {[
-          [false, "Presencial"],
-          [true, "Online"],
-        ].map(([v, nome]) => (
-          <button
-            key={String(v)}
-            type="button"
-            role="radio"
-            aria-checked={online === v}
-            onClick={() => (setOnline(v as boolean), setLocal(""))}
-            className={`min-h-10 rounded-lg text-[13px] font-semibold ${online === v ? "bg-creme text-ameixa shadow-sm" : "text-cinza"}`}
-          >
-            {nome as string}
-          </button>
-        ))}
-      </div>
-      {online ? (
-        <>
-          <input value={local} onChange={(e) => setLocal(e.target.value.slice(0, 120))} placeholder="Cole o link da chamada" aria-label="Link da chamada" inputMode="url" className="mt-2 block w-full rounded-xl border border-linha bg-creme-quente px-3 py-2.5 text-[15px] placeholder:text-cinza/70" />
-          <a href="https://meet.google.com/new" target="_blank" rel="noreferrer" className="mt-1 inline-flex min-h-10 items-center text-[13px] font-semibold text-bordo">
-            Criar uma sala no Google Meet ↗
-          </a>
-        </>
-      ) : (
-        <>
-          <input value={local} onChange={(e) => setLocal(e.target.value.slice(0, 120))} placeholder="Café, livraria, casa de alguém…" aria-label="Lugar do encontro" className="mt-2 block w-full rounded-xl border border-linha bg-creme-quente px-3 py-2.5 text-[15px] placeholder:text-cinza/70" />
-          {lugares.length ? (
-            <div className="mt-2 flex flex-wrap gap-2">
-              {lugares.map((l) => (
-                <button key={l} type="button" onClick={() => setLocal(l)} className="min-h-9 rounded-pill bg-creme-quente px-3 text-[12px] font-semibold text-tinta">
-                  {l}
-                </button>
-              ))}
-            </div>
-          ) : null}
-        </>
-      )}
-
-      {editar ? <p className="mt-3 text-[12px] text-cinza">Ao mudar, as confirmações de presença recomeçam.</p> : null}
-      <div className="mt-4 flex gap-2">
-        <button type="button" disabled={ocupado || !data} onClick={salvar} className="min-h-12 flex-1 rounded-pill bg-bordo px-4 text-[14px] font-semibold text-creme disabled:opacity-50">
-          {ocupado ? "Salvando…" : `${editar ? "Mudar para" : "Marcar"} · ${resumo.split(" · ")[0]}`}
-        </button>
-        <button type="button" onClick={aoFechar} className={botaoLeve}>
-          Cancelar
-        </button>
-      </div>
-      {erro ? <p role="alert" className="mt-2 text-[13px] text-erro">Não deu para salvar. Tente de novo.</p> : null}
+      <label className="mt-3 block">
+        <span className={rotulo}>Onde {local.trim() && ehLink(local) ? "· online" : ""}</span>
+        <input value={local} onChange={(e) => setLocal(e.target.value.slice(0, 120))} placeholder="Lugar ou link da chamada (opcional)" className={`${campo} placeholder:text-cinza/70`} />
+      </label>
+      {editar ? <p className="mt-2 text-[12px] text-cinza">As confirmações de presença recomeçam.</p> : null}
+      <button type="button" disabled={ocupado || !data || !h} onClick={salvar} className="mt-4 min-h-12 w-full rounded-pill bg-bordo text-[15px] font-semibold text-creme disabled:opacity-50">
+        {ocupado ? "Salvando…" : editar ? "Salvar mudança" : "Marcar encontro"}
+      </button>
+      <button type="button" onClick={aoFechar} className="mt-1 min-h-11 w-full text-[14px] font-semibold text-cinza">
+        Cancelar
+      </button>
+      {erro ? <p role="alert" className="mt-1 text-center text-[13px] text-erro">Não deu para salvar. Tente de novo.</p> : null}
     </div>
   );
 }
