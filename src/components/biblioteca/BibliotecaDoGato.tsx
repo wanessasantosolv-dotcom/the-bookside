@@ -9,7 +9,7 @@ import { corDoLivro } from "@/lib/cores";
 import { livroDaObra } from "@/lib/curadoria-visual";
 import type { LivroCatalogo } from "@/lib/dados";
 import type { LivroDescoberto } from "@/lib/descoberta-servidor";
-import { continuar, focoDe, lerPedido, novoRoteiro, ordenar, semContradicao, somar, tresLivros, type Escolha, type Opcao, type Pergunta } from "@/lib/livreiro";
+import { focoDe, lerPedido, novoRoteiro, ordenar, seguir, semContradicao, somar, tresLivros, type Escolha, type Opcao, type Pergunta } from "@/lib/livreiro";
 import type { Obra, Tag } from "@/lib/livreiro-acervo";
 import { usePerfil } from "@/lib/perfil-store";
 import { supabase } from "@/lib/supabase";
@@ -120,20 +120,8 @@ export function BibliotecaDoGato() {
     const mudar = () => setDesktop(media.matches);
     mudar();
     media.addEventListener("change", mudar);
-    // a primeira resposta pode vir do convite em Descobrir
-    const q = new URLSearchParams(window.location.search);
-    const h = lerHistorico();
-    mostrados.current = new Set(h.livros);
-    const r = novoRoteiro(q.get("p") ?? undefined, h.perguntas);
-    const opcao = r[0].id === q.get("p") ? r[0].opcoes[Number(q.get("o") ?? NaN)] : undefined;
-    setRoteiro(opcao ? continuar(r[0], opcao.veia, h.perguntas) : r);
-    if (opcao) {
-      respostas.current = [`${r[0].texto} ${opcao.texto}`];
-      lembrarVisita({ perguntas: [r[0].id] });
-      setEscolhas([{ rotulo: opcao.texto, pesos: opcao.pesos }]);
-      setFala(opcao.reacao);
-      setPasso(1);
-    }
+    mostrados.current = new Set(lerHistorico().livros);
+    setRoteiro(novoRoteiro());
     return () => {
       media.removeEventListener("change", mudar);
       if (relogio.current) clearTimeout(relogio.current);
@@ -177,7 +165,7 @@ export function BibliotecaDoGato() {
   }
   function doAcervo(p: Pedido, aproximado = false) {
     const fora = new Set([...naEstante, ...mostrados.current, ...(p.citados ?? [])]);
-    return acrescentar(preparar(tresLivros(somar(p.escolhas), fora, p.autor, aproximado ? undefined : p.foco)));
+    return acrescentar(preparar(tresLivros(somar(p.escolhas), fora, p.autor, aproximado ? undefined : p.foco, aproximado ? undefined : p.escolhas.find((e) => e.titulos)?.titulos)));
   }
 
   async function chamar(corpo: Record<string, unknown>, sinal: AbortSignal) {
@@ -291,16 +279,16 @@ export function BibliotecaDoGato() {
 
   function responder(o: Opcao, i: number) {
     if (estourada !== null || !pergunta) return;
-    const base = [...escolhas, { rotulo: o.texto, pesos: o.pesos }];
+    const base = [...escolhas, { rotulo: o.texto, pesos: o.pesos, define: pergunta.define, titulos: o.titulos }];
     respostas.current = [...respostas.current, `${pergunta.texto} ${o.texto}`];
-    lembrarVisita({ perguntas: [pergunta.id] });
+    if (passo) lembrarVisita({ perguntas: [pergunta.id] });
     setEstourada(i);
     setPose("ouvindo");
     depois(230, () => {
       setEstourada(null);
       setEscolhas(base);
       setFala(o.reacao);
-      if (passo === 0) setRoteiro(continuar(roteiro[0], o.veia, lerHistorico().perguntas));
+      setRoteiro(seguir(roteiro, passo, o, lerHistorico().perguntas));
       if (passo + 1 < roteiro.length) setPasso(passo + 1);
       else concluir(base);
     });
@@ -314,7 +302,7 @@ export function BibliotecaDoGato() {
     if (volta.current) clearTimeout(volta.current);
     setFechada(false);
     respostas.current = [];
-    setRoteiro(novoRoteiro(undefined, lerHistorico().perguntas));
+    setRoteiro(novoRoteiro());
     setPasso(0);
     setEscolhas([]);
     setPedido(null);
@@ -459,7 +447,7 @@ export function BibliotecaDoGato() {
         <button type="button" className={styles.fechar} onClick={() => setFechada(true)} aria-label="Fechar a conversa" title="Fechar a conversa"><span aria-hidden>×</span></button>
         {fase === "pergunta" && pergunta ? (
           <>
-            <div key={passo} className={styles.opcoes}>
+            <div key={passo} className={styles.opcoes} data-muitas={pergunta.opcoes.length > 4 ? "sim" : "nao"}>
               {pergunta.opcoes.map((o, i) => (
                 <button key={o.texto} type="button" data-estourada={estourada === i ? "sim" : estourada === null ? "nao" : "outra"} className={styles.opcao} style={{ "--i": i } as CSSProperties} onClick={() => responder(o, i)}>
                   <span>{o.texto}</span>

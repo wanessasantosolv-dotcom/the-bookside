@@ -3,11 +3,13 @@ import { ACERVO, type Obra, type Tag } from "@/lib/livreiro-acervo";
 import { chaveTitulo } from "@/lib/chave-titulo";
 
 export type Pesos = Partial<Record<Tag, number>>;
-/** para onde a primeira resposta leva a conversa */
+/** gênero escolhido na primeira pergunta */
+export type Genero = "amor" | "suspense" | "fantasia" | "futuro" | "medo" | "drama" | "leve" | "real";
+/** para onde vai a conversa de quem ainda não sabe o gênero */
 export type Veia = "tensao" | "conforto" | "emocao" | "longe" | "medo";
-export type Opcao = { texto: string; pesos: Pesos; reacao: string; veia?: Veia };
-export type Pergunta = { id: string; texto: string; opcoes: Opcao[] };
-export type Escolha = { rotulo: string; pesos: Pesos };
+export type Opcao = { texto: string; pesos: Pesos; reacao: string; veia?: Veia; genero?: Genero; /** tipo específico demais para as marcas: só estes do acervo servem */ titulos?: string[] };
+export type Pergunta = { id: string; texto: string; opcoes: Opcao[]; /** a resposta define o assunto do livro */ define?: boolean };
+export type Escolha = { rotulo: string; pesos: Pesos; define?: boolean; titulos?: string[] };
 
 const op = (texto: string, pesos: Pesos, reacao: string, veia?: Veia): Opcao => ({ texto, pesos, reacao, veia });
 
@@ -16,7 +18,97 @@ const op = (texto: string, pesos: Pesos, reacao: string, veia?: Veia): Opcao => 
  * A graça fica no jeito de dizer e na reação do gato.
  */
 
-/** 1ª: o efeito que a leitura precisa ter */
+const ge = (texto: string, genero: Genero | undefined, pesos: Pesos, reacao: string): Opcao => ({ texto, pesos, reacao, genero });
+
+const so = (o: Opcao, ...titulos: string[]): Opcao => ({ ...o, titulos });
+
+/** 1ª: sempre o gênero, que é o que a pessoa sabe dizer de cara */
+const GENEROS: Opcao[] = [
+  ge("Romance de amor", "amor", { amor: 8 }, "Eu finjo que não gosto."),
+  ge("Suspense", "suspense", { misterio: 8 }, "Ninguém sai desta sala."),
+  ge("Fantasia", "fantasia", { magia: 8 }, "Vou pegar a escada."),
+  ge("Ficção científica", "futuro", { futuro: 8 }, "Prateleira do fundo, depois do portal."),
+  ge("Terror", "medo", { medo: 8, pesado: 1 }, "Deixo uma luz acesa."),
+  ge("Drama", "drama", { triste: 3, familia: 2 }, "Separe os lenços."),
+  ge("Leve e divertido", "leve", { conforto: 4, riso: 2, pesado: -5, triste: -3 }, "Nada de tragédia hoje."),
+  ge("Não ficção", "real", { real: 10 }, "A vida real também tem bons enredos."),
+  ge("Não sei ainda", undefined, {}, "Sem problema. É para isso que eu existo."),
+];
+const CHAMADAS = ["O que você quer ler?", "Que prateleira eu abro primeiro?", "Está com vontade de ler o quê?"];
+
+/** 2ª: o tipo, dentro do gênero */
+const TIPOS: Record<Genero, Pergunta[]> = {
+  amor: [
+    { id: "amor-tipo", define: true, texto: "Que tipo de romance?", opcoes: [
+      op("Comédia romântica", { riso: 5, triste: -4 }, "Com mal-entendidos evitáveis."),
+      so(op("De época", { classico: 6 }, "Bailes, cartas e muito subtexto."), "Orgulho e preconceito", "Persuasão", "Razão e sensibilidade", "Jane Eyre", "O morro dos ventos uivantes"),
+      op("De chorar", { triste: 6 }, "Avisei dos lenços."),
+      op("Com fantasia no meio", { magia: 7 }, "O par perfeito pode ter asas."),
+    ] },
+    { id: "amor-casal", define: true, texto: "Como esse casal começa?", opcoes: [
+      so(op("Se detestando", { riso: 3 }, "Duzentas páginas de implicância."), "Orgulho e preconceito", "Vermelho, branco e sangue azul", "Leitura de verão"),
+      so(op("Amigos há anos", { amizade: 4 }, "Todo mundo já sabia, menos eles."), "Um dia", "Pessoas normais"),
+      so(op("Num namoro de mentira", { riso: 4, rapido: 2 }, "Nunca termina em mentira."), "A hipótese do amor"),
+      so(op("Num reencontro", { triste: 2, lento: 1 }, "O tempo passou. Nem tudo."), "Persuasão", "Os vestígios do dia"),
+    ] },
+  ],
+  suspense: [
+    { id: "suspense-tipo", define: true, texto: "Que tipo de suspense?", opcoes: [
+      so(op("Detetive e lista de suspeitos", { classico: 3, segredos: 1 }, "Anote os horários de todo mundo."), "Assassinato no Expresso do Oriente", "Morte no Nilo", "O assassinato de Roger Ackroyd", "O silêncio da chuva", "O nome da rosa"),
+      op("Psicológico, com reviravolta", { segredos: 5, rapido: 3 }, "Não confie em quem narra."),
+      so(op("Policial pesado", { pesado: 1, longo: 1, medo: 1 }, "Café forte e gente cansada."), "Os homens que não amavam as mulheres", "O silêncio dos inocentes"),
+      so(op("Mistério leve, sem sangue", { riso: 5, conforto: 4, pesado: -6, medo: -3 }, "Crime e chá com biscoito."), "O clube do crime das quintas-feiras"),
+    ] },
+    { id: "perigo-onde", define: true, texto: "Onde você quer que o perigo esteja?", opcoes: [
+      so(op("Dentro do casamento", { segredos: 5, amor: 2 }, "É sempre o marido. Quase sempre."), "Garota exemplar", "A paciente silenciosa", "A garota no trem", "Nunca minta"),
+      so(op("Num lugar sem saída", { classico: 3 }, "Ilha, trem ou neve?"), "E não sobrou nenhum", "Assassinato no Expresso do Oriente", "Nunca minta"),
+      so(op("Numa cidade pequena", { segredos: 4, familia: 1 }, "Todo mundo sabe. Ninguém fala."), "O assassinato de Roger Ackroyd"),
+      so(op("No passado de alguém", { segredos: 5, amizade: 1 }, "O passado sempre tem o endereço novo."), "A história secreta", "Os homens que não amavam as mulheres", "A sombra do vento"),
+    ] },
+  ],
+  fantasia: [
+    { id: "fantasia-tipo", define: true, texto: "Que tipo de fantasia?", opcoes: [
+      op("Épica, com reinos e mapa", { aventura: 6 }, "Decore os nomes. São muitos."),
+      op("Com romance", { amor: 7 }, "Espadas e olhares demorados."),
+      op("Acolhedora, sem guerra", { conforto: 7, aventura: -3 }, "O maior conflito é o cardápio."),
+      op("Realismo mágico", { latina: 5, familia: 1, aventura: -3 }, "Ninguém estranha nada. É a melhor parte."),
+    ] },
+    { id: "fantasia-falta", define: true, texto: "O que não pode faltar nessa fantasia?", opcoes: [
+      op("Magia com regras", { aventura: 4 }, "Magia sem regra é bagunça."),
+      so(op("Política e traição", { segredos: 5 }, "Não se apegue ao conselho do rei."), "O príncipe cruel", "O império final", "Babel"),
+      op("Um lugar muito estranho", { estranho: 6 }, "Meu tipo de lugar."),
+      op("Um grupo de amigos", { amizade: 6, aventura: 2 }, "Um deles vai reclamar o caminho todo."),
+    ] },
+  ],
+  futuro: [
+    { id: "futuro-tipo", define: true, texto: "Que tipo de ficção científica?", opcoes: [
+      so(op("Distopia", { pensar: 4 }, "Cada vez mais difícil chamar de ficção."), "Admirável mundo novo", "Não me abandone jamais"),
+      so(op("Espaço e outros planetas", { aventura: 6 }, "Leve água."), "Duna", "Fundação", "O problema dos três corpos"),
+      so(op("Viagem no tempo e realidades", { rapido: 5 }, "Comece de novo se precisar."), "Recursão", "Matéria escura", "Kindred"),
+      so(op("Robôs e inteligência artificial", { pensar: 2, lento: 2 }, "Alguns são mais gentis que gente."), "Eu, robô", "Klara e o Sol"),
+    ] },
+  ],
+  medo: [],
+  drama: [
+    { id: "drama-tipo", define: true, texto: "Um drama sobre o quê?", opcoes: [
+      op("Família e segredos", { familia: 8, segredos: 1 }, "Toda família dá um livro. Algumas, três volumes."),
+      op("Um amor na hora errada", { amor: 8, triste: 2 }, "Ai."),
+      op("Amizades de uma vida", { amizade: 8 }, "E as que não duraram."),
+      op("Gente comum, dias comuns", { lento: 8, pensar: 2 }, "Os que parecem quietos são os piores."),
+    ] },
+  ],
+  leve: [],
+  real: [
+    { id: "real-tipo", define: true, texto: "Sobre o quê?", opcoes: [
+      so(op("A vida de alguém", { familia: 2 }, "Biografias e memórias. Fofoca com fonte."), "Minha história", "Eu sou Malala", "Na natureza selvagem"),
+      so(op("Ideias para pensar", { pensar: 5 }, "Vai sublinhar metade."), "A vida não é útil", "O perigo de estar lúcida", "A ridícula ideia de nunca mais te ver"),
+      so(op("História e sociedade", { pensar: 2 }, "Explica muita coisa do jornal de hoje."), "A vida não é útil", "Eu sou Malala"),
+      so(op("Um crime real", { misterio: 6, pesado: 1 }, "Tranque a porta antes."), "A sangue frio"),
+    ] },
+  ],
+};
+
+/** para quem não sabe o gênero: o efeito que a leitura precisa ter */
 export const ABERTURAS: Pergunta[] = [
   { id: "efeito", texto: "O que esse livro precisa fazer com você?", opcoes: [
     op("Me prender até de madrugada", { rapido: 3, misterio: 2 }, "Suspense, então. Durmo de dia mesmo.", "tensao"),
@@ -56,7 +148,7 @@ export const ABERTURAS: Pergunta[] = [
   ] },
 ];
 
-/** 2ª: aprofunda a resposta anterior */
+/** aprofunda a resposta anterior e chega ao assunto */
 const APROFUNDAR: Record<Veia, Pergunta[]> = {
   tensao: [{ id: "tensao", texto: "E o que mais te prende numa história?", opcoes: [
     op("Descobrir quem foi", { misterio: 5 }, "Desconfie do mais educado."),
@@ -64,8 +156,8 @@ const APROFUNDAR: Record<Veia, Pergunta[]> = {
     op("Passar medo", { medo: 6, pesado: 1 }, "Depois não peça para dormir aqui."),
     op("Uma ideia de explodir a cabeça", { futuro: 10, rapido: 2 }, "Ficção científica, das que correm."),
   ] }, { id: "perigo", texto: "Onde você quer que o perigo esteja?", opcoes: [
-    op("Dentro do casamento", { segredos: 5, amor: 2, misterio: 2 }, "É sempre o marido. Quase sempre."),
-    op("Num lugar sem saída", { misterio: 5, classico: 1 }, "Ilha, trem ou neve?"),
+    so(op("Dentro do casamento", { segredos: 5, amor: 2, misterio: 2 }, "É sempre o marido. Quase sempre."), "Garota exemplar", "A paciente silenciosa", "A garota no trem", "Nunca minta"),
+    so(op("Num lugar sem saída", { misterio: 5, classico: 1 }, "Ilha, trem ou neve?"), "E não sobrou nenhum", "Assassinato no Expresso do Oriente", "Nunca minta"),
     op("Numa investigação, com pistas", { misterio: 7 }, "Anote os horários de todo mundo."),
     op("Na cabeça de quem narra", { segredos: 4, estranho: 3, pensar: 1 }, "Confie desconfiando."),
   ] }],
@@ -104,18 +196,24 @@ const APROFUNDAR: Record<Veia, Pergunta[]> = {
   ] }],
   medo: [{ id: "medo", texto: "E que tipo de medo?", opcoes: [
     op("Casa antiga com barulhos", { medo: 4, classico: 3 }, "Eu conheço todos esses barulhos."),
-    op("Gente, que é pior que fantasma", { misterio: 5, segredos: 4, medo: -2 }, "Concordo. Fantasma não mexe na minha comida."),
-    op("Monstro mesmo, sem metáfora", { medo: 7, misterio: -6, pesado: 1 }, "Temos. Alguns do tamanho de um tijolo."),
+    so(op("Gente, que é pior que fantasma", { misterio: 5, segredos: 4, medo: -2 }, "Concordo. Fantasma não mexe na minha comida."), "O silêncio dos inocentes", "O perfume", "Precisamos falar sobre o Kevin"),
+    so(op("Monstro mesmo, sem metáfora", { medo: 7, misterio: -6, pesado: 1 }, "Temos. Alguns do tamanho de um tijolo."), "It: A coisa", "Drácula"),
     op("Um incômodo difícil de explicar", { estranho: 5, medo: 2 }, "Você vai terminar e reler a última página."),
   ] }, { id: "susto", texto: "O que te assusta de verdade?", opcoes: [
     op("Não saber se é real", { medo: 4, segredos: 3, estranho: 2 }, "Nem no fim você vai ter certeza."),
-    op("O isolamento", { medo: 6 }, "Longe de tudo, sem sinal."),
+    so(op("O isolamento", { medo: 6 }, "Longe de tudo, sem sinal."), "O iluminado", "A assombração da casa da colina", "Nunca minta"),
     op("O que as pessoas escondem", { segredos: 5, misterio: 4 }, "Todo porão conta alguma coisa."),
-    op("O sobrenatural", { medo: 7, misterio: -6, pesado: 1 }, "Eu vejo coisas no canto da sala o tempo todo."),
+    so(op("O sobrenatural", { medo: 7, misterio: -6, pesado: 1 }, "Eu vejo coisas no canto da sala o tempo todo."), "It: A coisa", "Drácula", "O iluminado", "A volta do parafuso"),
   ] }],
 };
 
-/** 3ª: o jeito do livro */
+const EPOCA: Pergunta = { id: "epoca", texto: "Clássico ou recente?", opcoes: [
+  op("Clássico", { classico: 5 }, "Não chegaram até aqui por acaso."),
+  op("Recente", { classico: -5 }, "Com celular e tudo."),
+  op("Tanto faz", {}, "O livro decide, então."),
+] };
+
+/** o jeito do livro */
 const ESTILO: Pergunta = { id: "estilo", texto: "Como você prefere que contem a história?", opcoes: [
   op("Direto ao ponto", { rapido: 4, lento: -3 }, "Sem três páginas de paisagem."),
   op("Com frases para sublinhar", { lento: 2, pensar: 3 }, "Lápis. Caneta, nunca."),
@@ -164,18 +262,29 @@ function sortear(ps: readonly Pergunta[], recentes: readonly string[], n = 1): P
     .map((x) => x.p);
 }
 
-/** o resto da conversa depende da primeira resposta */
-export const continuar = (abertura: Pergunta, veia: Veia = "conforto", recentes: readonly string[] = []): Pergunta[] => [
-  abertura,
-  ...sortear(APROFUNDAR[veia], recentes),
-  ...sortear([ESTILO, QUEM, FAMA, TAMANHO, veia === "emocao" ? ORIGEM : EVITAR], recentes, 2),
-];
-export const novoRoteiro = (primeira?: string, recentes: readonly string[] = []): Pergunta[] =>
-  continuar(ABERTURAS.find((p) => p.id === primeira) ?? sortear(ABERTURAS, recentes)[0], undefined, recentes);
+const aprofundar = (veia: Veia, recentes: readonly string[]): Pergunta => ({ ...sortear(APROFUNDAR[veia], recentes)[0], define: true });
+const pratica = (recentes: readonly string[]) => sortear([TAMANHO, EPOCA], recentes)[0];
+
+export const novoRoteiro = (): Pergunta[] => {
+  const genero: Pergunta = { id: "genero", define: true, texto: CHAMADAS[Math.floor(Math.random() * CHAMADAS.length)], opcoes: GENEROS };
+  return [genero, APROFUNDAR.conforto[0], TAMANHO, ESTILO];
+};
+
+/** gênero, tipo, uma pergunta prática e uma de gosto. Sem gênero: efeito, assunto e a prática. */
+export function seguir(roteiro: Pergunta[], passo: number, o: Opcao, recentes: readonly string[] = []): Pergunta[] {
+  if (passo === 0) {
+    if (!o.genero) return [roteiro[0], sortear(ABERTURAS, recentes)[0], APROFUNDAR.conforto[0], pratica(recentes)];
+    const tipo = o.genero === "medo" ? aprofundar("medo", recentes) : o.genero === "leve" ? aprofundar("conforto", recentes) : sortear(TIPOS[o.genero], recentes)[0];
+    return [roteiro[0], tipo, pratica(recentes), sortear([ESTILO, QUEM, FAMA, o.genero === "drama" ? ORIGEM : EVITAR], recentes)[0]];
+  }
+  if (passo === 1 && o.veia) return [roteiro[0], roteiro[1], aprofundar(o.veia, recentes), roteiro[3]];
+  return roteiro;
+}
 
 /** não oferece recusar aquilo que a pessoa acabou de pedir */
 export function semContradicao(p: Pergunta, pedido: Pesos): Pergunta {
-  return { ...p, opcoes: p.opcoes.filter((o) => !(Object.entries(o.pesos) as [Tag, number][]).some(([t, v]) => v <= -3 && (pedido[t] ?? 0) >= 4)) };
+  const opcoes = p.opcoes.filter((o) => !(Object.entries(o.pesos) as [Tag, number][]).some(([t, v]) => v <= -3 && (pedido[t] ?? 0) >= 4));
+  return opcoes.length > 1 ? { ...p, opcoes } : p;
 }
 
 export function somar(escolhas: readonly Escolha[]): Pesos {
@@ -198,21 +307,25 @@ export function ordenar(pesos: Pesos, excluir: ReadonlySet<string> = new Set()):
     .map((x) => x.l);
 }
 
-/** o que a pessoa mais quer, segundo a resposta que aprofunda a conversa */
+/** o assunto que não pode faltar: o gênero escolhido ou, sem ele, a resposta que definiu o assunto */
 export function focoDe(escolhas: readonly Escolha[]): Tag | undefined {
-  const e = escolhas[1] ?? escolhas[0];
-  return (Object.entries(e?.pesos ?? {}) as [Tag, number][]).filter(([, v]) => v >= 3).sort((x, y) => y[1] - x[1])[0]?.[0];
+  const maior = (e?: Escolha) => (Object.entries(e?.pesos ?? {}) as [Tag, number][]).sort((x, y) => y[1] - x[1])[0];
+  const definem = escolhas.filter((e) => e.define);
+  const genero = maior(definem[0]);
+  if (genero?.[1] >= 8) return genero[0];
+  const assunto = maior(definem.at(-1) ?? escolhas[0]);
+  return assunto?.[1] >= 3 ? assunto[0] : undefined;
 }
 
 /**
  * Até três livros, um por autor. Com foco, só entra o que atende de verdade (assunto principal,
  * tamanho pedido e nada do que foi recusado): melhor trazer menos do que forçar.
  */
-export function tresLivros(pesos: Pesos, excluir: ReadonlySet<string>, autor?: string, foco?: Tag): Obra[] {
+export function tresLivros(pesos: Pesos, excluir: ReadonlySet<string>, autor?: string, foco?: Tag, titulos?: readonly string[]): Obra[] {
   const ordem = ordenar(pesos, excluir).filter(
     (l) =>
-      !foco ||
-      (l.tags.slice(0, 3).includes(foco) &&
+      (!foco && !titulos) ||
+      ((titulos ? titulos.includes(l.titulo) : l.tags.slice(0, 3).includes(foco as Tag)) &&
         !l.tags.some((t) => (pesos[t] ?? 0) <= -3) &&
         ((pesos.curto ?? 0) < 5 || l.tags.includes("curto")) &&
         ((pesos.longo ?? 0) < 5 || l.tags.includes("longo"))),

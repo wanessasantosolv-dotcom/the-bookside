@@ -68,6 +68,8 @@
 .mesa{position:absolute;z-index:7;left:0;right:0;bottom:0;max-height:80%;overflow-y:auto;overscroll-behavior:contain;background:var(--mesa);border-radius:18px 18px 0 0;box-shadow:0 -6px 24px #2a0b1533;padding:32px 14px 10px;display:grid;gap:10px}
 .opcoes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .opcao{min-height:60px;display:grid;align-items:center;text-align:left;text-wrap:balance;padding:9px 14px;font:500 15.5px/1.22 var(--font-fraunces),Georgia,serif;color:var(--tinta);background:#fffaf0;border:1px solid #d9bfa3;border-radius:10px;animation:subir .22s ease-out backwards;animation-delay:calc(var(--i) * 30ms);transition:background .15s,color .15s,border-color .15s}
+.opcoes[data-muitas="sim"]{grid-template-columns:repeat(3,1fr);gap:8px}
+.opcoes[data-muitas="sim"] .opcao{min-height:50px;padding:6px 8px;font-size:14.5px;text-align:center;justify-items:center}
 @media(hover:hover){.opcao:hover{background:var(--vinho);border-color:var(--vinho);color:#fff6e6}}
 .opcao:focus-visible{outline:3px solid #8e4f78;outline-offset:2px}
 @keyframes subir{from{opacity:0;transform:translateY(10px)}}
@@ -159,3 +161,6 @@
 }
 @media(min-width:1024px) and (max-width:1300px){.opcoes{grid-template-columns:1fr 1fr}.opcao{min-height:54px}}
 @media(prefers-reduced-motion:reduce){.mundo *,.mundo *::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition:none!important}.palpebra{animation:none!important}}
+@media(min-width:1024px){.opcoes[data-muitas="sim"]{grid-template-columns:repeat(9,auto)}.opcoes[data-muitas="sim"] .opcao{min-height:58px;font-size:15px;padding:8px 10px}}
+@media(min-width:1024px) and (max-width:1699px){.opcoes[data-muitas="sim"]{grid-template-columns:repeat(5,1fr)}.opcoes[data-muitas="sim"] .opcao{min-height:48px}}
+@media(max-width:1023px) and (max-height:700px){.opcoes[data-muitas="sim"]{gap:6px}.opcoes[data-muitas="sim"] .opcao{min-height:42px;padding:3px 6px;font-size:13.5px}.passos{min-height:12px}.mesa{padding-top:28px;gap:8px}}

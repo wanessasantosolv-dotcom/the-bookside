@@ -2,7 +2,7 @@
 
 Acesso: /descobrir/biblioteca, pelo convite em Descobrir.
 
-- **Perguntas e escolha** (`src/lib/livreiro.ts`): quatro toques sobre o livro que a pessoa quer; a segunda e a terceira dependem da primeira. Tudo local, sem esperar rede.
+- **Perguntas e escolha** (`src/lib/livreiro.ts`): quatro toques. Gênero, tipo dentro do gênero, uma pergunta prática (tamanho ou época) e uma de gosto. "Não sei ainda" troca o caminho por efeito e assunto. O gênero é obrigatório nas indicações.
 - **Acervo** (`src/lib/livreiro-acervo.ts`): obras com capa em `capas-curadorias.json`, marcas e uma pista sem spoiler. Para incluir um livro, cadastrar a capa e acrescentar uma linha.
 - Temas pesados só aparecem na frente quando pedidos. Livros da estante da pessoa não são indicados.
 - **Além do acervo**: a IA indica qualquer obra e o servidor só envia o que confirma no Google Books (título, autoria, edição em português e capa). Os livros entram na fileira conforme são confirmados.
