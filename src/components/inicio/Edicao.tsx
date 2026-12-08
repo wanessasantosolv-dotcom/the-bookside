@@ -10,7 +10,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Selo } from "@/components/desafios/Selo";
 import { ArteCarta, VersoCarta } from "@/components/entrelinhas/Carta";
 import { ordemDaPessoa, posicaoDoDia, diaLocal, type Citacao } from "@/lib/citacoes";
-import { calcularProgresso, diasRestantes, meusDesafios, modelos, unidade, type Desafio } from "@/lib/desafios";
+import { calcularProgresso, diasRestantes, meusDesafios, modelos, progressoTotal, unidade, type Desafio } from "@/lib/desafios";
 import { nomeDaCarta } from "@/lib/entrelinhas";
 import { useEntrelinhas } from "@/lib/entrelinhas-store";
 import { usePerfil } from "@/lib/perfil-store";
@@ -233,7 +233,7 @@ async function compartilharCitacao(c: Citacao, avisar: (s: string) => void) {
 
 export function progressoDe(d: Desafio, livros: ReturnType<typeof usePerfil.getState>["livros"], salvo: number) {
   // tipos que o app calcula pelos registros; pilha e bingo usam o progresso guardado
-  return ["livros", "paginas", "minutos", "dias"].includes(d.tipo) ? calcularProgresso(d, livros).progresso : salvo;
+  return progressoTotal(d, ["livros", "paginas", "minutos", "dias"].includes(d.tipo) ? calcularProgresso(d, livros).progresso : salvo);
 }
 
 export function DesafiosHome({ proposta = false }: { proposta?: boolean } = {}) {
