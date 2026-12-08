@@ -5,19 +5,21 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { CapaDoClube } from "@/components/clube/CapaDoClube";
+import { EscolherTema, Previa } from "@/components/clube/CaraDoClube";
 import { EscolherFoto } from "@/components/clube/EscolherFoto";
 import { escolhaDoJeito, type Jeito } from "@/components/clube/Contexto";
 import { EscolherJeito } from "@/components/clube/EscolherJeito";
 import { ComConta } from "@/components/social/Estados";
 import { clube as buscarClube, criarClube, editarClube, linkDeConvite } from "@/lib/clubes";
+import { emblemaDe, identidadeInicial, type Identidade } from "@/lib/identidade";
 
 const campo = "mt-1 block w-full rounded-xl border border-linha bg-creme-quente px-4 py-3 text-[16px] outline-none placeholder:text-cinza/70 focus:border-bordo";
 const botao = "min-h-12 w-full rounded-pill bg-bordo text-[15px] font-semibold text-creme disabled:opacity-50";
 
 function Passos({ atual }: { atual: number }) {
   return (
-    <div className="flex items-center gap-2" aria-label={`Passo ${atual} de 3`}>
-      {[1, 2, 3].map((n) => (
+    <div className="flex items-center gap-2" aria-label={`Passo ${atual} de 4`}>
+      {[1, 2, 3, 4].map((n) => (
         <span key={n} className={`h-1 flex-1 rounded-full ${n <= atual ? "bg-bordo" : "bg-linha"}`} />
       ))}
     </div>
@@ -31,6 +33,8 @@ function Criar() {
   const [capa, setCapa] = useState<string | null>(null);
   const [foto, setFoto] = useState<string | null>(null);
   const [jeito, setJeito] = useState<Jeito>("votacao");
+  const [ident, setIdent] = useState<Identidade>(() => identidadeInicial());
+  const [comVisual, setComVisual] = useState(false);
   const [id, setId] = useState<string | null>(null);
   const [codigo, setCodigo] = useState("");
   const [ocupado, setOcupado] = useState(false);
@@ -42,11 +46,13 @@ function Criar() {
     setErro(false);
     try {
       const novo = await criarClube(nome.trim(), "", capa);
-      await editarClube(novo, { escolha: escolhaDoJeito(jeito), ...(foto ? { foto } : {}) }).catch(() => {});
+      // o selo com as iniciais vira a foto quando ninguém escolheu uma
+      const visual = comVisual ? { ...ident, emblema: { ...emblemaDe(ident, nome.trim()), noAvatar: !foto } } : null;
+      await editarClube(novo, { escolha: escolhaDoJeito(jeito), ...(foto ? { foto } : {}), ...(visual ? { identidade: visual } : {}) }).catch(() => {});
       const c = await buscarClube(novo).catch(() => null);
       setId(novo);
       setCodigo(c?.codigo ?? "");
-      setPasso(3);
+      setPasso(4);
     } catch {
       setErro(true);
     } finally {
@@ -70,7 +76,7 @@ function Criar() {
 
   return (
     <div className="mx-auto w-full max-w-[520px] px-6 pt-4 pb-10 lg:pt-10">
-      {passo < 3 ? (
+      {passo < 4 ? (
         <button
           type="button"
           onClick={() => (passo === 1 ? router.back() : setPasso(passo - 1))}
@@ -113,6 +119,26 @@ function Criar() {
         </form>
       ) : passo === 2 ? (
         <div>
+          <h1 className="mt-6 font-revista text-[30px] leading-tight text-ameixa">Qual é a cara do clube?</h1>
+          <p className="mt-1 text-[14px] text-cinza">Escolha um tema. Cores, letra e banner vêm junto, e dá para ajustar depois.</p>
+          <div className="mt-5">
+            <Previa id={comVisual ? { ...ident, emblema: { ...emblemaDe(ident, nome.trim()), noAvatar: !foto } } : identidadeInicial()} nome={nome.trim()} foto={foto} capa={capa} />
+          </div>
+          <div className="mt-5">
+            <EscolherTema
+              id={comVisual ? ident : { ...ident, modo: "simples" }}
+              aoMudar={(x) => {
+                setIdent((a) => ({ ...a, ...x }));
+                setComVisual(true);
+              }}
+            />
+          </div>
+          <button type="button" onClick={() => setPasso(3)} className={`${botao} mt-8`}>
+            {comVisual ? "Continuar" : "Pular, deixar o visual do app"}
+          </button>
+        </div>
+      ) : passo === 3 ? (
+        <div>
           <h1 className="mt-6 font-revista text-[30px] leading-tight text-ameixa">Como vocês escolhem o próximo livro?</h1>
           <p className="mt-1 text-[14px] text-cinza">Dá para mudar depois nos ajustes.</p>
           <div className="mt-5">
@@ -137,7 +163,7 @@ function Criar() {
               </button>
             </>
           ) : null}
-          <Link href={id ? `/clubes/${id}` : "/comunidade"} className="mt-3 flex min-h-12 w-full items-center justify-center rounded-pill border border-bordo/40 text-[15px] font-semibold text-bordo">
+          <Link href={id ? `/clubes/${id}/bem-vinda` : "/comunidade"} className="mt-3 flex min-h-12 w-full items-center justify-center rounded-pill border border-bordo/40 text-[15px] font-semibold text-bordo">
             {codigo ? "Chamo depois, ir para o clube" : "Ir para o clube"}
           </Link>
         </div>

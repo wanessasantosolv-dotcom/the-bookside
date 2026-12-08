@@ -139,9 +139,12 @@ export default function PessoasPage() {
       a.entrou_em.localeCompare(b.entrou_em),
   );
   return (
-    <div className="px-6 pt-5 lg:px-0">
-      <Convite />
-      <h2 className="mt-7 font-revista text-[22px] text-ameixa">
+    <div className="px-6 pt-5 lg:grid lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start lg:gap-8 lg:px-0">
+      <div className="lg:order-2 lg:sticky lg:top-4">
+        <Convite />
+      </div>
+      <div className="lg:order-1">
+      <h2 className="mt-7 font-revista lg:mt-0 text-[22px] text-ameixa">
         Quem está no clube <span className="text-[15px] text-cinza">· {membros.length}</span>
       </h2>
       <ul className="mt-1 divide-y divide-linha">
@@ -149,6 +152,7 @@ export default function PessoasPage() {
           <Pessoa key={m.usuario_id} m={m} />
         ))}
       </ul>
+      </div>
     </div>
   );
 }

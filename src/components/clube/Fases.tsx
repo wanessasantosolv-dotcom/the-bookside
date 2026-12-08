@@ -1030,14 +1030,6 @@ export function CartaoEncontro() {
   );
 }
 
-export function FaseEncontro() {
-  return (
-    <>
-      <FaseLendo />
-      <CartaoEncontro />
-    </>
-  );
-}
 
 // ───────── 4 · fechar ─────────
 
