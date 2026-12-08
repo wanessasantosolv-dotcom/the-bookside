@@ -513,7 +513,7 @@ export async function sugerir(
 export async function escolherLivroDaVez(
   clubeId: string,
   livro: LivroDoClube["livro"],
-  prazo: string,
+  prazo: string | null,
   inicio?: string,
 ) {
   const eu = meuId();
@@ -557,7 +557,7 @@ export async function votar(livroId: string, sim: boolean) {
 export async function comecarLeitura(
   clubeId: string,
   livroId: string,
-  prazo: string,
+  prazo: string | null,
   inicio?: string,
 ) {
   const livros = await livrosDoClube(clubeId);
@@ -583,6 +583,13 @@ export async function comecarLeitura(
       texto: `começou a leitura nº ${rodada}`,
       clube_id: clubeId,
     }).catch(() => {});
+}
+
+/** Muda até quando o clube lê o livro da vez (null = sem data para terminar). */
+export async function mudarPrazo(livroId: string, prazo: string | null) {
+  const { data, error } = await db().from("clube_livros").update({ prazo }).eq("id", livroId).select("id");
+  if (error) throw error;
+  if (!data?.length) throw new Error("sem permissão");
 }
 
 export async function encerrarLeitura(livroId: string) {

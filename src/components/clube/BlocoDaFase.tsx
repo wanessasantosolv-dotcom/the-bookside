@@ -88,7 +88,7 @@ export const VISUAL: Record<Fase, { nome: string; cor: string; espiar: string; i
 
 /** O que está acontecendo agora e o que vem depois, com os dados do clube. */
 function useFrases(): { agora: string; depois: string } {
-  const { fase, encontro, sugeridos, membros, progresso, fichasDaVez, jeito, modoEncontro, votacao } = useClube();
+  const { fase, lendo, encontro, sugeridos, membros, progresso, fichasDaVez, jeito, modoEncontro, votacao } = useClube();
   const total = membros.length;
   const doClube = (id: string) => membros.some((m) => m.usuario_id === id);
   if (fase === "escolher") {
@@ -111,10 +111,11 @@ function useFrases(): { agora: string; depois: string } {
             : comecaram === terminaram
               ? `${terminaram} de ${total} já ${terminaram === 1 ? "terminou" : "terminaram"}`
               : `${comecaram} de ${total} já ${comecaram === 1 ? "começou" : "começaram"}${terminaram ? ` e ${terminaram} ${terminaram === 1 ? "terminou" : "terminaram"}` : ""}`,
-      depois:
-        modoEncontro === "sempre"
+      depois: encontro
+        ? `Encontro marcado para ${new Date(encontro.quando).toLocaleDateString("pt-BR", { day: "numeric", month: "long" })}`
+        : modoEncontro === "sempre"
           ? terminaram === total ? "Já dá para marcar o encontro" : "Quando der, marquem o encontro para conversar"
-          : "Quando o prazo acabar ou todo mundo terminar, cada pessoa dá a sua nota",
+          : lendo?.prazo ? "Quando o prazo acabar ou todo mundo terminar, cada pessoa dá a sua nota" : "Quando todo mundo terminar, cada pessoa dá a sua nota",
     };
   }
   if (fase === "encontro") {

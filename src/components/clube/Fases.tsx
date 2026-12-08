@@ -20,6 +20,7 @@ import {
   marcarMarca,
   marcarProgresso,
   minhasSugestoesNoMes,
+  mudarPrazo,
   presencasDe,
   responderPresenca,
   salvarFicha,
@@ -72,6 +73,80 @@ function LivroGrande({ l, sobre }: { l: LivroDoClube; sobre?: string }) {
   );
 }
 
+/** Até quando ler: opções prontas, outra data ou sem data para terminar. Vazio = sem data. */
+function AteQuando({ valor, aoMudar }: { valor: string; aoMudar: (v: string) => void }) {
+  const opcoes = [
+    { rotulo: "2 semanas", data: daquiA(14) },
+    { rotulo: "1 mês", data: daquiA(30) },
+    { rotulo: "2 meses", data: daquiA(60) },
+  ];
+  const [outra, setOutra] = useState(!!valor && !opcoes.some((o) => o.data === valor));
+  return (
+    <div role="group" aria-label="Ler até quando">
+      <p className={rotulo}>Ler até quando</p>
+      <div className="mt-1.5 flex flex-wrap gap-2">
+        {opcoes.map((o) => {
+          const on = !outra && valor === o.data;
+          return (
+            <button key={o.rotulo} type="button" aria-pressed={on} onClick={() => (setOutra(false), aoMudar(o.data))} className={chip(on)}>
+              {o.rotulo} · {dia(o.data)}
+            </button>
+          );
+        })}
+        <button type="button" aria-pressed={outra} onClick={() => (setOutra(true), valor ? undefined : aoMudar(daquiA(30)))} className={chip(outra)}>
+          Outra data
+        </button>
+        <button type="button" aria-pressed={!outra && !valor} onClick={() => (setOutra(false), aoMudar(""))} className={chip(!outra && !valor)}>
+          Sem data
+        </button>
+      </div>
+      {outra ? (
+        <input type="date" value={valor} min={daquiA(0)} onChange={(e) => aoMudar(e.target.value)} aria-label="Data para terminar" className="mt-2 block w-full rounded-xl border border-linha bg-creme px-4 py-2.5 text-[15px]" />
+      ) : null}
+      <p className="mt-2 text-[12px] text-cinza">{valor ? "Dá para mudar depois." : "Cada pessoa lê no seu ritmo. Dá para colocar uma data depois."}</p>
+    </div>
+  );
+}
+
+/** Quem organiza muda o prazo com a leitura em andamento. */
+function MudarPrazo({ l, aoFechar }: { l: LivroDoClube; aoFechar: () => void }) {
+  const { recarregar } = useClube();
+  const atual = l.prazo?.slice(0, 10) ?? "";
+  const [prazo, setPrazo] = useState(atual && atual < daquiA(0) ? daquiA(14) : atual);
+  const [ocupado, setOcupado] = useState(false);
+  const [erro, setErro] = useState(false);
+  return (
+    <div className="mt-4 rounded-2xl border border-linha bg-creme p-4">
+      <AteQuando valor={prazo} aoMudar={setPrazo} />
+      <div className="mt-4 flex gap-2">
+        <button
+          type="button"
+          disabled={ocupado}
+          onClick={async () => {
+            setOcupado(true);
+            setErro(false);
+            try {
+              await mudarPrazo(l.id, prazo || null);
+              recarregar();
+              aoFechar();
+            } catch {
+              setErro(true);
+              setOcupado(false);
+            }
+          }}
+          className="min-h-12 flex-1 rounded-pill bg-bordo px-4 text-[14px] font-semibold text-creme disabled:opacity-50"
+        >
+          {ocupado ? "Salvando…" : prazo ? `Ler até ${dia(prazo)}` : "Deixar sem data"}
+        </button>
+        <button type="button" onClick={aoFechar} className={botaoLeve}>
+          Cancelar
+        </button>
+      </div>
+      {erro ? <p role="alert" className="mt-2 text-[13px] text-erro">Não deu para salvar. Tente de novo.</p> : null}
+    </div>
+  );
+}
+
 // ───────── 1 · escolher ─────────
 
 export function FaseEscolher() {
@@ -87,6 +162,8 @@ export function FaseEscolher() {
   const [escolhido, setEscolhido] = useState<string | null>(null);
   const [sorteado, setSorteado] = useState(false);
   const [prazo, setPrazo] = useState(daquiA(30));
+  // "escolher outro livro direto": primeiro o livro, depois até quando ler
+  const [direto, setDireto] = useState<LivroDoClube["livro"] | null>(null);
   const [ocupado, setOcupado] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
   const feitas = useConsulta(() => minhasSugestoesNoMes(clube.id), [clube.id, sugeridos.length]);
@@ -125,7 +202,7 @@ export function FaseEscolher() {
     setOcupado(true);
     setErro(null);
     try {
-      await comecarLeitura(clube.id, alvo.id, prazo);
+      await comecarLeitura(clube.id, alvo.id, prazo || null);
       // a próxima rodada começa de novo pelas sugestões
       if ((clube.metas as { votacao?: unknown } | null)?.votacao) await editarClube(clube.id, { metas: metasCom(clube, "votacao", null) }).catch(() => {});
       if (jeito === "sorteio" && sorteado)
@@ -142,6 +219,44 @@ export function FaseEscolher() {
       setOcupado(false);
     }
   }
+
+  async function comecarDireto() {
+    if (!direto) return;
+    setOcupado(true);
+    setErro(null);
+    try {
+      await escolherLivroDaVez(clube.id, direto, prazo || null);
+      if ((clube.metas as { votacao?: unknown } | null)?.votacao) await editarClube(clube.id, { metas: metasCom(clube, "votacao", null) }).catch(() => {});
+      recarregar();
+    } catch {
+      setErro("Não deu para começar a leitura. Tente de novo.");
+      setOcupado(false);
+    }
+  }
+
+  if (direto)
+    return (
+      <Cartao>
+        <p className={rotulo}>Próxima leitura</p>
+        <div className="mt-3 flex items-center gap-4">
+          <CapaAuto livro={direto} className="h-[108px] w-[72px] flex-none rounded-[4px] shadow-sm" />
+          <div className="min-w-0">
+            <h2 className="font-revista text-[24px] leading-tight text-ameixa">{direto.titulo}</h2>
+            <p className="mt-0.5 text-[13px] text-cinza">{direto.autor}</p>
+          </div>
+        </div>
+        <div className="mt-5">
+          <AteQuando valor={prazo} aoMudar={setPrazo} />
+        </div>
+        <button type="button" disabled={ocupado} onClick={comecarDireto} className={`${botao} mt-4`}>
+          {ocupado ? "Começando…" : "Começar a leitura"}
+        </button>
+        <button type="button" disabled={ocupado} onClick={() => (setDireto(null), setErro(null), setBuscando("escolher"))} className={`${link} mt-1`}>
+          Trocar livro
+        </button>
+        {erro ? <p role="alert" className="mt-2 text-[13px] text-erro">{erro}</p> : null}
+      </Cartao>
+    );
 
   return (
     <Cartao>
@@ -238,12 +353,11 @@ export function FaseEscolher() {
         <div className="mt-4">
           <BuscarLivro
             rotulo="Escolher a leitura direto"
-            acao="Começar"
+            acao="Escolher"
             aoFechar={() => setBuscando(null)}
-            aoEscolher={async (livro) => {
-              await escolherLivroDaVez(clube.id, livro, prazo);
+            aoEscolher={(livro) => {
               setBuscando(null);
-              recarregar();
+              setDireto(livro);
             }}
           />
         </div>
@@ -306,11 +420,10 @@ export function FaseEscolher() {
             {jeito === "votacao" ? "Mais votado: " : jeito === "sorteio" ? (sorteado ? "A roleta escolheu: " : "Única sugestão: ") : "Escolhido: "}
             <b className="font-semibold">{alvo.livro.titulo}</b>
           </p>
-          <label className="mt-3 block">
-            <span className={rotulo}>Ler até</span>
-            <input type="date" value={prazo} min={daquiA(1)} onChange={(e) => setPrazo(e.target.value)} className="mt-1 block w-full rounded-xl border border-linha bg-creme px-4 py-2.5 text-[15px]" />
-          </label>
-          <button type="button" disabled={ocupado || !prazo} onClick={comecar} className={`${botao} mt-3`}>
+          <div className="mt-3">
+            <AteQuando valor={prazo} aoMudar={setPrazo} />
+          </div>
+          <button type="button" disabled={ocupado} onClick={comecar} className={`${botao} mt-3`}>
             {ocupado ? "Começando…" : jeito === "votacao" ? "Fechar votação e começar" : "Começar a leitura"}
           </button>
         </div>
@@ -613,8 +726,8 @@ function PreviaDaConversa() {
 }
 
 export function FaseLendo() {
-  const { lendo, organizo, modoEncontro } = useClube();
-  const [marcando, setMarcando] = useState(false);
+  const { lendo, organizo, modoEncontro, encontro } = useClube();
+  const [abrindo, setAbrindo] = useState<"encontro" | "prazo" | null>(null);
   if (!lendo) return null;
   const restam = lendo.prazo ? faltam(lendo.prazo) : null;
   return (
@@ -623,7 +736,7 @@ export function FaseLendo() {
         <CapaAuto livro={lendo.livro} className="h-[132px] w-[88px] flex-none rounded-[4px] shadow-md" />
         <div className="min-w-0">
           <p className={rotulo}>
-            {lendo.prazo ? `Lendo até ${dia(lendo.prazo)}${restam !== null && restam >= 0 ? ` · ${restam === 0 ? "termina hoje" : restam === 1 ? "falta 1 dia" : `faltam ${restam} dias`}` : ""}` : "Lendo agora"}
+            {lendo.prazo ? `${restam !== null && restam < 0 ? "O prazo era" : "Lendo até"} ${dia(lendo.prazo)}${restam !== null && restam >= 0 ? ` · ${restam === 0 ? "termina hoje" : restam === 1 ? "falta 1 dia" : `faltam ${restam} dias`}` : ""}` : "Lendo agora"}
           </p>
           <h2 className="mt-1 font-revista text-[28px] leading-[1.05] text-ameixa">{lendo.livro.titulo}</h2>
           <p className="mt-1 text-[13px] text-cinza">{lendo.livro.autor}</p>
@@ -634,14 +747,24 @@ export function FaseLendo() {
         <MeuProgresso l={lendo} />
       </div>
       <PreviaDaConversa />
+      {encontro ? (
+        <div className="mt-5 border-t border-linha pt-4">
+          <DetalhesDoEncontro e={encontro} />
+        </div>
+      ) : null}
       {organizo ? (
-        marcando ? (
-          <MarcarEncontro aoFechar={() => setMarcando(false)} />
+        abrindo === "encontro" ? (
+          <MarcarEncontro aoFechar={() => setAbrindo(null)} />
+        ) : abrindo === "prazo" ? (
+          <MudarPrazo l={lendo} aoFechar={() => setAbrindo(null)} />
         ) : (
           <div className="mt-4 flex flex-wrap items-center gap-x-5 border-t border-linha pt-2">
-            {modoEncontro !== "nunca" ? (
-              <button type="button" onClick={() => setMarcando(true)} className={link}>
-                {modoEncontro === "sempre" ? "Marcar encontro" : "+ Marcar encontro (opcional)"}
+            <button type="button" onClick={() => setAbrindo("prazo")} className={link}>
+              {lendo.prazo ? "Mudar prazo" : "Colocar prazo"}
+            </button>
+            {modoEncontro !== "nunca" && !encontro ? (
+              <button type="button" onClick={() => setAbrindo("encontro")} className={link}>
+                Marcar encontro
               </button>
             ) : null}
             <EncerrarLeitura />
@@ -752,55 +875,68 @@ function Presencas({ e }: { e: Encontro }) {
   );
 }
 
-export function FaseEncontro() {
-  const { lendo, encontro, organizo, recarregar } = useClube();
+/** Dia, lugar, presença e agenda. Aparece dentro da leitura e, perto da data, abre o cartão. */
+function DetalhesDoEncontro({ e, titulo = "Encontro marcado" }: { e: Encontro; titulo?: string }) {
+  const { organizo, recarregar } = useClube();
   const [mudando, setMudando] = useState(false);
-  if (!lendo || !encontro) return null;
-  const web = encontro.local && /^(https?:\/\/|meet\.|zoom\.)/i.test(encontro.local);
+  const web = e.local && ehLink(e.local);
+  if (mudando) return <MarcarEncontro editar={e} aoFechar={() => setMudando(false)} />;
   return (
-    <Cartao>
-      <p className={rotulo}>Encontro marcado · {lendo.livro.titulo}</p>
+    <>
+      <p className={rotulo}>{titulo}</p>
       <h2 className="mt-1 font-revista text-[26px] leading-tight text-ameixa first-letter:uppercase">
-        {dia(encontro.quando, { weekday: "short" })} · {hora(encontro.quando)}
+        {dia(e.quando, { weekday: "short" })} · {hora(e.quando)}
       </h2>
-      {encontro.local ? (
+      {e.local ? (
         web ? (
-          <a href={encontro.local.startsWith("http") ? encontro.local : `https://${encontro.local}`} target="_blank" rel="noreferrer" className="mt-1 block text-[14px] font-semibold text-bordo underline">
+          <a href={e.local.startsWith("http") ? e.local : `https://${e.local}`} target="_blank" rel="noreferrer" className="mt-1 block text-[14px] font-semibold text-bordo underline">
             Entrar na chamada
           </a>
         ) : (
-          <p className="mt-1 text-[14px] text-tinta">{encontro.local}</p>
+          <p className="mt-1 text-[14px] text-tinta">{e.local}</p>
         )
       ) : null}
-      <Presencas e={encontro} />
-      <a href={linkAgenda(encontro)} download="encontro-do-clube.ics" className={`${link} mt-2 inline-flex items-center`}>
-        Adicionar à minha agenda
-      </a>
-      <div className="mt-4">
-        <MeuProgresso l={lendo} />
-      </div>
-      <Turma />
-      {organizo ? (
-        mudando ? (
-          <MarcarEncontro editar={encontro} aoFechar={() => setMudando(false)} />
-        ) : (
-          <div className="mt-4 flex flex-wrap gap-x-5 border-t border-linha pt-2">
+      <Presencas e={e} />
+      <div className="mt-2 flex flex-wrap gap-x-5">
+        <a href={linkAgenda(e)} download="encontro-do-clube.ics" className={`${link} inline-flex items-center`}>
+          Adicionar à minha agenda
+        </a>
+        {organizo ? (
+          <>
             <button type="button" onClick={() => setMudando(true)} className={link}>
               Mudar dia ou lugar
             </button>
             <button
               type="button"
               onClick={async () => {
-                await desmarcarEncontro(encontro.id).catch(() => {});
+                await desmarcarEncontro(e.id).catch(() => {});
                 recarregar();
               }}
               className={link}
             >
               Desmarcar
             </button>
-            <EncerrarLeitura />
-          </div>
-        )
+          </>
+        ) : null}
+      </div>
+    </>
+  );
+}
+
+export function FaseEncontro() {
+  const { lendo, encontro, organizo } = useClube();
+  if (!lendo || !encontro) return null;
+  return (
+    <Cartao>
+      <DetalhesDoEncontro e={encontro} titulo={`Encontro marcado · ${lendo.livro.titulo}`} />
+      <div className="mt-4">
+        <MeuProgresso l={lendo} />
+      </div>
+      <Turma />
+      {organizo ? (
+        <div className="mt-4 border-t border-linha pt-2">
+          <EncerrarLeitura />
+        </div>
       ) : null}
     </Cartao>
   );
@@ -1038,13 +1174,18 @@ function NotasDoClube({ fichas }: { fichas: Ficha[] }) {
 }
 
 export function FaseFechar() {
-  const { lendo, fichasDaVez, organizo, recarregar, encontro } = useClube();
+  const { lendo, fichasDaVez, organizo, recarregar, encontro, progresso, membros, eu, modoEncontro } = useClube();
+  const [abrindo, setAbrindo] = useState<"encontro" | "prazo" | null>(null);
   if (!lendo) return null;
+  const terminaram = membros.filter((m) => progresso.some((p) => p.usuario_id === m.usuario_id && p.status === "terminei")).length;
+  const todos = terminaram >= membros.length;
+  // fechou só porque a data chegou: quem ainda está lendo continua marcando a página
+  const aindaLeio = !encontro && !fichasDaVez.some((x) => x.autor === eu) && !progresso.some((p) => p.usuario_id === eu && p.status === "terminei");
   return (
     <Cartao>
-      <LivroGrande l={lendo} sobre={encontro ? "O encontro passou · como foi?" : "Hora de fechar · como foi?"} />
+      <LivroGrande l={lendo} sobre={encontro ? "O encontro passou · como foi?" : todos ? "Todo mundo terminou · como foi?" : lendo.prazo ? `O prazo era ${dia(lendo.prazo)}` : "Hora de fechar · como foi?"} />
       <div className="mt-4">
-        <FichaDoClube l={lendo} fichas={fichasDaVez} aoSalvar={recarregar} />
+        {aindaLeio ? <MeuProgresso l={lendo} /> : <FichaDoClube l={lendo} fichas={fichasDaVez} aoSalvar={recarregar} />}
       </div>
       <NotasDoClube fichas={fichasDaVez} />
       {fichasDaVez.length ? (
@@ -1052,9 +1193,23 @@ export function FaseFechar() {
           Ver as fichas completas
         </Link>
       ) : null}
+      {abrindo === "prazo" ? <MudarPrazo l={lendo} aoFechar={() => setAbrindo(null)} /> : null}
+      {abrindo === "encontro" ? <MarcarEncontro aoFechar={() => setAbrindo(null)} /> : null}
       <div className="mt-4 border-t border-linha pt-3">
         {organizo ? (
-          <EncerrarLeitura texto="Encerrar e escolher a próxima" />
+          <div className="flex flex-wrap gap-x-5">
+            {!encontro && !todos && !abrindo ? (
+              <button type="button" onClick={() => setAbrindo("prazo")} className={link}>
+                Dar mais tempo
+              </button>
+            ) : null}
+            {!encontro && modoEncontro !== "nunca" && !abrindo ? (
+              <button type="button" onClick={() => setAbrindo("encontro")} className={link}>
+                Marcar encontro
+              </button>
+            ) : null}
+            <EncerrarLeitura texto="Encerrar e escolher a próxima" />
+          </div>
         ) : (
           <p className="text-[13px] text-cinza">Quando quem organiza encerrar a leitura, o clube volta a escolher.</p>
         )}

@@ -56,7 +56,7 @@ export function votacaoDe(c: Pick<Clube, "metas">, sugeridos: LivroDoClube[]): E
 export const metasCom = (c: Pick<Clube, "metas">, chave: string, valor: unknown) => ({ ...((c.metas as Record<string, unknown> | null) ?? {}), [chave]: valor });
 
 /** as fases que aparecem: o encontro só entra quando é fase do clube ou quando há um marcado */
-export const fasesVisiveis = (modo: ModoEncontro, fase: Fase) => (modo === "sempre" || fase === "encontro" ? fases : fases.filter((f) => f.id !== "encontro"));
+export const fasesVisiveis = (modo: ModoEncontro, temEncontro: boolean) => (modo === "sempre" || temEncontro ? fases : fases.filter((f) => f.id !== "encontro"));
 
 /** como o jeito é guardado no banco (coluna clubes.escolha) */
 export const escolhaDoJeito = (j: Jeito) => (j === "votacao" ? "votacao" : j === "sorteio" ? "sorteio" : "moderadora") as "votacao" | "sorteio" | "moderadora";
@@ -73,6 +73,9 @@ export function faseDo(lendo: LivroDoClube | null, encontros: Encontro[], agora 
   if (passado) return { fase: "fechar", encontro: passado };
   return { fase: "lendo", encontro: null };
 }
+
+/** com quantos dias de antecedência o encontro marcado vira a fase do clube */
+const DIAS_ANTES_DO_ENCONTRO = 3;
 
 type Valor = {
   clube: Clube;
@@ -155,13 +158,19 @@ export function ClubeProvedor({ id, children }: { id: string; children: ReactNod
     const base = faseDo(lendo, modoEncontro === "nunca" ? [] : encontros);
     let fase = base.fase;
     const encontro = base.encontro;
-    // sem encontro marcado, a leitura vai para "fechar" quando o prazo passa ou todo mundo termina
-    if (fase === "lendo" && lendo) {
+    if (lendo && (fase === "lendo" || fase === "encontro")) {
       const hoje = new Date();
       const prazoPassou = !!lendo.prazo && lendo.prazo.slice(0, 10) < `${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, "0")}-${String(hoje.getDate()).padStart(2, "0")}`;
       const doClube = dados.progresso.filter((p) => membros.some((m) => m.usuario_id === p.usuario_id));
       const todosTerminaram = membros.length > 0 && doClube.filter((p) => p.status === "terminei").length >= membros.length;
-      if (prazoPassou || todosTerminaram) fase = "fechar";
+      if (encontro) {
+        // marcar a data não tira o clube da leitura: o encontro vira a fase quando está perto ou quando todo mundo terminou
+        const perto = Date.parse(encontro.quando) - hoje.getTime() <= DIAS_ANTES_DO_ENCONTRO * 86400000;
+        fase = perto || todosTerminaram ? "encontro" : "lendo";
+      } else if (modoEncontro !== "sempre" && (prazoPassou || todosTerminaram)) {
+        // sem encontro, a leitura vai para "fechar" quando o prazo passa ou todo mundo termina
+        fase = "fechar";
+      }
     }
     return {
       ...dados,
@@ -174,7 +183,7 @@ export function ClubeProvedor({ id, children }: { id: string; children: ReactNod
       jeito: jeitoDe(clube),
       modoEncontro,
       votacao: votacaoDe(clube, sugeridos),
-      fasesDoClube: fasesVisiveis(modoEncontro, fase),
+      fasesDoClube: fasesVisiveis(modoEncontro, !!encontro),
       eu,
       organizo: organiza(papel) || clube.criado_por === eu,
       souMembro: !!papel,
