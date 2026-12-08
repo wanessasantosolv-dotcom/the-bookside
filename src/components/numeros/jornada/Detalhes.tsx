@@ -236,7 +236,9 @@ export function DetalheGeneros({ n, generos }: { n: Numeros; generos: GeneroLido
       .catch(() => vivo && setAutorias({}));
     return () => { vivo = false; };
   }, [chave]);
-  const partes = autorias ? diversidadeDeAutoria(n.lidos, (a) => autorias[a.toLowerCase()]).filter((p) => p.qtd) : [];
+  // o que a pessoa corrigiu vale mais que o Wikidata
+  const corrigidas = new Map(n.lidos.flatMap((l) => (l.autoriaGenero ? [[l.autor.trim().toLowerCase(), l.autoriaGenero] as const] : [])));
+  const partes = autorias ? diversidadeDeAutoria(n.lidos, (a) => corrigidas.get(a.toLowerCase()) ?? autorias[a.toLowerCase()]).filter((p) => p.qtd) : [];
   const ranking = rankingDeAutores(n.lidos).filter((a) => autoriaConhecida(a.nome)).slice(0, 5);
   return (
     <>
@@ -277,7 +279,7 @@ export function DetalheGeneros({ n, generos }: { n: Numeros; generos: GeneroLido
             <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[15px]">
               {partes.map((p) => <li key={p.categoria} className="flex items-center gap-1.5"><Estrela cor={COR_AUTORIA[p.categoria]} className="size-3.5" />{rotuloAutoria[p.categoria]} · {p.qtd}</li>)}
             </ul>
-            <p className="mt-2 text-[12px] text-cinza">Só o que está declarado no Wikidata.</p>
+            <p className="mt-2 text-[12px] text-cinza">Pelo Wikidata e pelas suas correções.</p>
           </>
         )}
         {ranking.length ? (
@@ -377,7 +379,7 @@ export function DetalhePaises({ lista, total }: { lista: PaisLido[]; total: numb
             </button>
           ))}
         </div>
-        <p className="mt-2 text-[12px] text-cinza">{sem > 0 ? `${contar(sem)} sem país identificado. ` : ""}Nacionalidades identificadas pelo Wikidata.</p>
+        <p className="mt-2 text-[12px] text-cinza">{sem > 0 ? `${contar(sem)} sem país identificado. ` : ""}Pelo Wikidata e pelas suas correções.</p>
       </Folha>
     </div>
   );

@@ -45,6 +45,9 @@ export type LivroSalvo = {
   categorias?: string[];
   /** classificação escolhida pela leitora, separada dos dados de catálogo */
   classificacao?: { genero: string; secundarios?: string[]; tags: string[] };
+  /** país e autoria de quem escreveu, quando a pessoa corrige o que veio do Wikidata */
+  autoriaPais?: { nome: string; codigo?: string };
+  autoriaGenero?: "feminina" | "masculina" | "nao-binaria" | "outra";
   /** quando entrou na estante (ISO) */
   adicionadoEm?: string;
   paginas?: number;
