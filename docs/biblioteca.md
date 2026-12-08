@@ -5,7 +5,9 @@ Acesso: /descobrir/biblioteca, ou direto por uma resposta do convite em Descobri
 - **Perguntas e escolha** (`src/lib/livreiro.ts`): quatro toques sobre o livro que a pessoa quer; a segunda e a terceira dependem da primeira. Tudo local, sem esperar rede.
 - **Acervo** (`src/lib/livreiro-acervo.ts`): obras com capa em `capas-curadorias.json`, marcas e uma pista sem spoiler. Para incluir um livro, cadastrar a capa e acrescentar uma linha.
 - Temas pesados só aparecem na frente quando pedidos. Livros da estante da pessoa não são indicados.
-- **Pedido escrito**: a IA só traduz a frase em marcas (até 4,5 s); sem resposta, vale a leitura local por palavras-chave.
-- **Buscar na internet**: pesquisa completa na internet em segundo plano (até 1 min), com fonte.
+- **Além do acervo**: a IA indica qualquer obra e o servidor só envia o que confirma no Google Books (título, autoria, edição em português e capa). Os livros entram na fileira conforme são confirmados.
+- **Pedido escrito**: vai direto para essa busca. Se nada for confirmado, tenta o acervo e depois a pesquisa na internet, sem pedir nada à pessoa.
+- **Ajustes** (mais leve, mais curto, menos óbvio) refazem a fileira mantendo o pedido. "Ver mais" continua a fileira.
+- Perguntas e livros recentes ficam no navegador (`bookside-livreiro`) para variar entre visitas.
 - **Sala**: luz apagada puxa terror, chuva puxa melancólicos, globo sorteia região, estrela escolhe sozinha.
 - **Arte** (`public/biblioteca`): `sala-*.webp` no computador (1672×941), `*.webp` no celular (1056×1408). Vagas, objetos e olhos usam coordenadas da arte.
