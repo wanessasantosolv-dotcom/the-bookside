@@ -1,27 +1,26 @@
 /*
- * A cor de cada assunto da jornada. O bloco da tela inicial usa o tom claro
- * (--suave), que encorpa até --faixa quando a tela abre. --acento passa AA sobre --faixa.
+ * A cor de cada assunto da jornada. A tela inicial é de papel; a cor
+ * aparece quando a linha abre, e cada assunto tem sempre a mesma. --acento passa AA sobre --faixa.
  */
 .cor { background: var(--faixa); color: var(--texto); }
-.bloquinho { background: var(--suave); color: var(--texto); }
-.ano { --suave: #f7efd3; --faixa: #f1dfa0; --texto: #272725; --acento: #75132c; --apoio: #404b37; }
-.meses { --suave: #e6ebf7; --faixa: #c9d3ee; --texto: #272725; --acento: #75132c; --apoio: #35466c; }
-.generos { --suave: #f8e0e6; --faixa: #ecaabb; --texto: #272725; --acento: #75132c; --apoio: #35466c; }
-.marcantes { --suave: #f3e9da; --faixa: #e8d1ae; --texto: #272725; --acento: #75132c; --apoio: #404b37; }
-.paises { --suave: #eef0d0; --faixa: #d5dd76; --texto: #272725; --acento: #75132c; --apoio: #52664e; }
-.formatos { --suave: #e5eadf; --faixa: #c9d2b8; --texto: #272725; --acento: #75132c; --apoio: #404b37; }
+.ano { --faixa: #f1dfa0; --texto: #272725; --acento: #75132c; --apoio: #404b37; }
+.meses { --faixa: #c9d3ee; --texto: #272725; --acento: #75132c; --apoio: #35466c; }
+.generos { --faixa: #ecaabb; --texto: #272725; --acento: #75132c; --apoio: #35466c; }
+.marcantes { --faixa: #e8d1ae; --texto: #272725; --acento: #75132c; --apoio: #404b37; }
+.paises { --faixa: #d5dd76; --texto: #272725; --acento: #75132c; --apoio: #52664e; }
+.formatos { --faixa: #c9d2b8; --texto: #272725; --acento: #75132c; --apoio: #404b37; }
 
-:global(html[data-modo="escuro"]) .ano { --suave: color-mix(in srgb, var(--faixa) 62%, var(--color-creme)); --faixa: #4a3d1c; --texto: #f2efe7; --acento: #f6c3cf; --apoio: #f1dfa0; }
-:global(html[data-modo="escuro"]) .meses { --suave: color-mix(in srgb, var(--faixa) 62%, var(--color-creme)); --faixa: #2b3654; --texto: #f2efe7; --acento: #f6c3cf; --apoio: #a3b3e0; }
-:global(html[data-modo="escuro"]) .generos { --suave: color-mix(in srgb, var(--faixa) 62%, var(--color-creme)); --faixa: #5a2c3a; --texto: #f2efe7; --acento: #f6c3cf; --apoio: #a3b3e0; }
-:global(html[data-modo="escuro"]) .marcantes { --suave: color-mix(in srgb, var(--faixa) 62%, var(--color-creme)); --faixa: #4c3a27; --texto: #f2efe7; --acento: #f6c3cf; --apoio: #e8d1ae; }
-:global(html[data-modo="escuro"]) .paises { --suave: color-mix(in srgb, var(--faixa) 62%, var(--color-creme)); --faixa: #42471c; --texto: #f2efe7; --acento: #f6c3cf; --apoio: #b9c36d; }
-:global(html[data-modo="escuro"]) .formatos { --suave: color-mix(in srgb, var(--faixa) 62%, var(--color-creme)); --faixa: #363f2e; --texto: #f2efe7; --acento: #f6c3cf; --apoio: #a8b397; }
+:global(html[data-modo="escuro"]) .ano { --faixa: #4a3d1c; --texto: #f2efe7; --acento: #f6c3cf; --apoio: #f1dfa0; }
+:global(html[data-modo="escuro"]) .meses { --faixa: #2b3654; --texto: #f2efe7; --acento: #f6c3cf; --apoio: #a3b3e0; }
+:global(html[data-modo="escuro"]) .generos { --faixa: #5a2c3a; --texto: #f2efe7; --acento: #f6c3cf; --apoio: #a3b3e0; }
+:global(html[data-modo="escuro"]) .marcantes { --faixa: #4c3a27; --texto: #f2efe7; --acento: #f6c3cf; --apoio: #e8d1ae; }
+:global(html[data-modo="escuro"]) .paises { --faixa: #42471c; --texto: #f2efe7; --acento: #f6c3cf; --apoio: #b9c36d; }
+:global(html[data-modo="escuro"]) .formatos { --faixa: #363f2e; --texto: #f2efe7; --acento: #f6c3cf; --apoio: #a8b397; }
 
 /* a faixa cresce até tomar a tela (e encolhe de volta): só recorte, sem mexer no layout */
 .abre { animation: abre 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 .fecha { animation: abre 0.32s cubic-bezier(0.4, 0, 0.6, 1) reverse both; }
-@keyframes abre { from { clip-path: inset(var(--recorte) round var(--canto, 16px)); background: var(--inicio, var(--suave)); } to { clip-path: inset(0 round 0px); background: var(--faixa); } }
+@keyframes abre { from { clip-path: inset(var(--recorte)); background: var(--inicio, var(--color-creme)); } to { clip-path: inset(0); background: var(--faixa); } }
 .surge { animation: surge 0.35s ease-out 0.12s both; }
 @keyframes surge { from { opacity: 0; transform: translateY(16px); } }
 
