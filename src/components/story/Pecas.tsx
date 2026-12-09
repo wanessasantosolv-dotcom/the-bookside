@@ -348,7 +348,7 @@ const Memorias = forwardRef<HTMLDivElement, Props>(function Memorias({ c, format
     <Base ref={ref} formato={formato} fundo={p.fundo}>
       <p style={{ fontFamily: maquina, fontSize: curto ? 15 : 18, color: p.destaque, transform: "rotate(-2deg)", ...clamp(2) }}>{c.chamada}</p>
       <div style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", minHeight: 0 }}>
-        <div style={{ position: "relative", background: p.bloco, padding: curto ? "8px 8px 30px" : "12px 12px 44px", boxShadow: "0 14px 28px -14px rgba(43,20,32,.45)", transform: "rotate(-3deg)" }}>
+        <div style={{ position: "relative", background: p.bloco, padding: curto ? "8px 8px 30px" : "12px 12px 44px", border: "1px solid rgba(43,20,32,.12)", transform: "rotate(-3deg)" }}>
           <span aria-hidden style={{ position: "absolute", top: -8, left: "50%", width: 70, height: 16, marginLeft: -35, background: p.papel, opacity: 0.8, transform: "rotate(4deg)" }} />
           {c.mostrarCapa ? (
             <div style={{ background: "#EDE6DC", padding: 10, display: "flex", justifyContent: "center" }}>

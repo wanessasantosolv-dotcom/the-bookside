@@ -375,7 +375,6 @@ export const StoryClubeMural = forwardRef<HTMLDivElement, Props>(
                 lineHeight: 1.32,
                 color: e.texto,
                 transform: `rotate(${i % 2 ? 2 : -2}deg)`,
-                boxShadow: "0 8px 14px -8px rgba(0,0,0,.25)",
               }}
             >
               <p

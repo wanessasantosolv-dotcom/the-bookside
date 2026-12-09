@@ -261,7 +261,7 @@ function Cartao(p: P) {
             <Capa l={l} largura={story ? 92 : 76} sombra={false} />
             <div style={{ flex: 1, minWidth: 0 }}>
               <b style={{ fontSize: 15 }}>{lido ? "terminei" : "lendo agora"}</b>
-              <p style={{ margin: "4px 0 10px", fontFamily: serif, fontSize: 20, lineHeight: 1.12, display: "-webkit-box", WebkitLineClamp: 3, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{tituloLimpo(l.titulo)}</p>
+              <p style={{ margin: "4px 0 10px", fontFamily: "var(--font-sans)", fontWeight: 600, letterSpacing: "-.02em", fontSize: 20, lineHeight: 1.15, display: "-webkit-box", WebkitLineClamp: 3, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{tituloLimpo(l.titulo)}</p>
               {lido ? <Nota n={l.nota} cor={pal.acento} t={22} /> : d.progresso !== undefined ? <span style={{ fontSize: 36, lineHeight: 1, fontWeight: 500, letterSpacing: "-.04em", color: pal.acento }}>{d.progresso}%</span> : null}
             </div>
           </div>

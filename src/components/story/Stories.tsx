@@ -128,47 +128,72 @@ export function Capa({
   const [falhou, setFalhou] = useState<string>();
   const segura = capaSegura(l.capa);
   const src = segura !== falhou ? segura : undefined;
+  // A sombra não usa box-shadow: no iPhone, ao virar imagem para compartilhar,
+  // box-shadow com desfoque sai como um retângulo cinza ao lado da capa.
+  // Degradês (que todo navegador desenha igual) fazem a sombra e a lombada.
   return (
     <div
       style={{
+        position: "relative",
         width: largura,
         aspectRatio: "2 / 3",
         transform: girar ? `rotate(${girar}deg)` : undefined,
-        boxShadow: sombra
-          ? "0 18px 30px -14px rgba(0,0,0,.55), inset 4px 0 6px -4px rgba(0,0,0,.4)"
-          : undefined,
-        borderRadius: "2px 6px 6px 2px",
-        overflow: "hidden",
-        background: corDoLivro(l.id),
         flex: "none",
       }}
     >
-      {src ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={src}
-          alt=""
-          crossOrigin="anonymous"
-          onError={() => setFalhou(src)}
-          style={{ width: "100%", height: "100%", objectFit: "cover" }}
-        />
-      ) : (
-        <div
+      {sombra ? (
+        <span
+          aria-hidden
           style={{
-            height: "100%",
-            display: "flex",
-            alignItems: "flex-end",
-            padding: largura / 10,
-            color: "#F6F0E5",
-            fontFamily: "var(--font-playfair), Georgia, serif",
-            fontStyle: "italic",
-            fontSize: Math.max(10, largura / 9),
-            lineHeight: 1.1,
+            position: "absolute",
+            left: "-4%",
+            right: "-4%",
+            top: "62%",
+            bottom: "-9%",
+            background: "radial-gradient(ellipse 50% 50% at 50% 60%, rgba(0,0,0,.34), rgba(0,0,0,.12) 55%, rgba(0,0,0,0) 100%)",
           }}
-        >
-          {l.titulo}
-        </div>
-      )}
+        />
+      ) : null}
+      <div
+        style={{
+          position: "relative",
+          width: "100%",
+          height: "100%",
+          borderRadius: "2px 6px 6px 2px",
+          overflow: "hidden",
+          background: corDoLivro(l.id),
+        }}
+      >
+        {src ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={src}
+            alt=""
+            crossOrigin="anonymous"
+            onError={() => setFalhou(src)}
+            style={{ display: "block", width: "100%", height: "100%", objectFit: "cover" }}
+          />
+        ) : (
+          <div
+            style={{
+              height: "100%",
+              display: "flex",
+              alignItems: "flex-end",
+              padding: largura / 10,
+              color: "#F6F0E5",
+              fontFamily: "var(--font-playfair), Georgia, serif",
+              fontStyle: "italic",
+              fontSize: Math.max(10, largura / 9),
+              lineHeight: 1.1,
+            }}
+          >
+            {l.titulo}
+          </div>
+        )}
+        {sombra ? (
+          <span aria-hidden style={{ position: "absolute", top: 0, bottom: 0, left: 0, width: "6%", background: "linear-gradient(to right, rgba(0,0,0,.28), rgba(0,0,0,0))" }} />
+        ) : null}
+      </div>
     </div>
   );
 }

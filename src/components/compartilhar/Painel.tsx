@@ -13,7 +13,7 @@ const opcao = (on: boolean) => `min-h-11 text-[15px] font-semibold decoration-2 
  * A prévia, as cores e os botões de qualquer arte. A imagem é feita antes do
  * toque: o iPhone só abre o compartilhar se a resposta for imediata.
  */
-export function Painel({ nome, versao, corInicial, corDaCapa, impedido, arrastar, escala = 1, naPagina, adesivo, children, arte }: {
+export function Painel({ nome, versao, corInicial, corDaCapa, impedido, arrastar, escala = 1, naPagina, adesivo, topo, children, arte }: {
   /** nome do arquivo */
   nome: string;
   /** muda quando o conteúdo da arte muda */
@@ -30,7 +30,9 @@ export function Painel({ nome, versao, corInicial, corDaCapa, impedido, arrastar
   naPagina?: boolean;
   /** PNG só do cartão, com fundo transparente, para colar num story */
   adesivo?: boolean;
-  /** controles próprios de quem usa (modelos, foto…), entre a prévia e as cores */
+  /** escolha que vem antes de tudo (os modelos, por exemplo) */
+  topo?: ReactNode;
+  /** controles próprios de quem usa (foto, texto…), entre a prévia e as cores */
   children?: ReactNode;
   arte: (p: { ref: RefObject<HTMLDivElement | null>; pal: Paleta; formato: Formato }) => ReactNode;
 }) {
@@ -97,6 +99,7 @@ export function Painel({ nome, versao, corInicial, corDaCapa, impedido, arrastar
   const cheio = "h-12 flex-1 rounded-full text-[16px] font-semibold";
   return (
     <>
+      {topo}
       <div className="flex flex-wrap justify-center gap-x-5">
         {adesivo ? null : <><div role="group" aria-label="Formato" className="flex gap-5">{FORMATOS.map(([f, n]) => <button key={f} type="button" aria-pressed={formato === f} onClick={() => setFormato(f)} className={opcao(formato === f)}>{n}</button>)}</div>
         <span aria-hidden className="my-3 w-px bg-bege" /></>}

@@ -5,6 +5,19 @@ import { useSearchParams } from "next/navigation";
 import { Suspense, useMemo, useRef, useState, type ChangeEvent } from "react";
 import { AppShell } from "@/components/AppShell";
 import { ArteLeitura, LIMITE_RESENHA, MODELOS, type Dados, type IdModelo, type Mes, type Tipo } from "@/components/compartilhar/Modelos";
+
+/** um desenhinho para cada modelo, para eles se diferenciarem de longe */
+const ICONE_MODELO: Record<IdModelo, string> = {
+  minima: "M9 4h6v10H9zM8 18h8M10 21h4",
+  estante: "M4 20h16M6 20V6h3v14M10 20V9h3v11M14.5 20l1.5-12 3 .5-1.5 11.5",
+  resenha: "M5 4h14v16H5zM8 8h8M8 12h8M8 16h5",
+  fim: "M5 17h.01M9 7v10M9 7h5M9 12h4M17 7v10",
+  foto: "M4 7h3l2-2h6l2 2h3v12H4zM12 16.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z",
+  adesivo: "M5 4h14v9l-6 7H5zM13 20v-5a2 2 0 0 1 2-2h4",
+  capas: "M4 5h7v7H4zM13 5h7v7h-7zM4 14h7v6H4zM13 14h7v6h-7z",
+  calendario: "M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01",
+  estrelas: "m12 3 2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7Z",
+};
 import { Painel } from "@/components/compartilhar/Painel";
 import { useHidratado } from "@/components/PerfilHidratacao";
 import { Voltar } from "@/components/Voltar";
@@ -167,10 +180,20 @@ function Compartilhar() {
             impedido={impedido}
             arrastar={passar}
             arte={({ ref, pal, formato }) => <ArteLeitura ref={ref} modelo={modelo} d={dados} pal={pal} formato={formato} />}
+            topo={
+              // os modelos em cartões com desenho, à vista, logo acima da prévia
+              <div role="group" aria-label="Modelo" className="-mx-5 mb-2 flex snap-x gap-2 overflow-x-auto px-5 pb-1">
+                {modelos.map(([m, n]) => (
+                  <button key={m} type="button" aria-pressed={modelo === m} onClick={() => escolher(m)} className={`flex min-w-[78px] flex-1 snap-start flex-col items-center gap-1 rounded-2xl border px-2 py-2.5 text-[12.5px] font-semibold ${modelo === m ? "border-bordo bg-bordo text-creme-quente" : "border-linha bg-creme-quente text-tinta-suave"}`}>
+                    <svg aria-hidden viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+                      <path d={ICONE_MODELO[m]} />
+                    </svg>
+                    {n}
+                  </button>
+                ))}
+              </div>
+            }
           >
-            <div role="group" aria-label="Modelo" className="mt-2 flex flex-wrap justify-center gap-x-3 sm:gap-x-4">
-              {modelos.map(([m, n]) => <button key={m} type="button" aria-pressed={modelo === m} onClick={() => escolher(m)} className={`min-h-11 text-[14px] font-semibold tracking-[-.01em] decoration-2 underline-offset-[6px] ${modelo === m ? "text-bordo underline" : "text-cinza"}`}>{n}</button>)}
-            </div>
             {modelo === "foto" ? (
               <div className="mt-1 space-y-2">
                 <input ref={entrada} type="file" accept="image/*" tabIndex={-1} aria-label="Foto de fundo" className="sr-only" onChange={receberFoto} />
