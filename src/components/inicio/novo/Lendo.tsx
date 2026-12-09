@@ -237,7 +237,7 @@ function Carrossel({ lendo, junto }: { lendo: LivroSalvo[]; junto: Map<string, {
         ))}
       </ul>
       {lendo.length > 1 ? (
-        <div className="flex items-center justify-center">
+        <div className="-mb-2 flex items-center justify-center">
           {seta(-1)}
           {lendo.map((l, i) => (
             <button key={l.id} type="button" onClick={() => ir(i)} aria-label={`mostrar ${l.titulo}`} aria-current={i === atual ? "true" : undefined} className="grid h-7 min-w-6 place-items-center">
