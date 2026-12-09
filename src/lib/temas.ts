@@ -72,8 +72,8 @@ export const TEMAS_APP: TemaApp[] = [
       texto: "#38252C", borda: "#DCCDC8", sobrePrimaria: "#F6F0E5", bloco: "#692536", sobreBloco: "#F6F0E5", estante: "#9A6B43",
     },
     escuro: {
-      fundo: "#242622", superficie: "#373C35", primaria: "#E3C49B", secundaria: "#A8B397", acento: "#8297D1",
-      texto: "#F2EFE7", borda: "#444B41", sobrePrimaria: "#242622", bloco: "#692536", sobreBloco: "#F2EFE7", estante: "#7A5235",
+      fundo: "#211416", superficie: "#3A2629", primaria: "#F1DFA0", secundaria: "#A8B397", acento: "#8297D1",
+      texto: "#F5EFE8", borda: "#4A3134", sobrePrimaria: "#211416", bloco: "#75132C", sobreBloco: "#F5EFE8", estante: "#7A5235",
     },
   },
   {
