@@ -1,5 +1,6 @@
 "use client";
 
+import { Pista } from "./Pista";
 import Link from "next/link";
 import { useState } from "react";
 import { CapaAuto } from "@/components/CapaAuto";
@@ -583,7 +584,7 @@ export function FaseEscolher() {
 // ───────── progresso (lendo e encontro) ─────────
 
 function MeuProgresso({ l }: { l: LivroDoClube }) {
-  const { progresso, fichasDaVez, eu, recarregar } = useClube();
+  const { progresso, fichasDaVez, membros, eu, recarregar } = useClube();
   const livros = usePerfil((s) => s.livros);
   const editarLivro = usePerfil((s) => s.editarLivro);
   const meu = progresso.find((p) => p.usuario_id === eu);
@@ -625,10 +626,13 @@ function MeuProgresso({ l }: { l: LivroDoClube }) {
   // a ficha pode estar no clube, só na estante, ou ainda não existir
   const noClube = fichasDaVez.some((f) => f.autor === eu);
   const naEstante = !!(pessoal?.nota || pessoal?.resenha?.trim());
+  const todosChegaram = membros.every((m) => progresso.some((p) => p.usuario_id === m.usuario_id && p.status === "terminei"));
+  if (terminei && !todosChegaram)
+    return <p className="rounded-xl bg-creme px-4 py-2.5 text-[13px] text-cinza"><b className="font-semibold text-tinta">Você chegou.</b> As fichas abrem quando todo mundo chegar.</p>;
   if (terminei)
     return (
       <div className="rounded-xl bg-creme px-4 py-3 text-[14px] text-tinta">
-        <b className="font-semibold">Você terminou.</b> <span className="text-cinza">Agora é esperar a conversa.</span>
+        <b className="font-semibold">Você terminou.</b> <span className="text-cinza">Todo mundo chegou.</span>
         <Link href={`/clubes/${l.clube_id}/livro/${l.id}`} className="mt-1 block text-[13px] font-semibold text-bordo">
           {noClube ? "Ver minha ficha" : naEstante ? "Ver e editar minha ficha" : "Avaliar livro"}
         </Link>
@@ -788,41 +792,34 @@ function MembrosDaLeitura({ l, modo = "progresso", ritmo = null }: { l: LivroDoC
   const visiveis = todos ? linhas : linhas.slice(0, 5);
   const terminaram = linhas.filter((x) => x.terminou).length;
   const comNota = linhas.filter((x) => x.nota).length;
+  if (modo === "progresso")
+    return (
+      <div className="mt-4">
+        <div className="flex items-baseline justify-between gap-2">
+          <p className={rotulo}>quem está lendo</p>
+          <p className="text-[12px] text-cinza">{ritmo !== null ? "o tracinho é o ritmo de hoje" : `${terminaram} de ${linhas.length} chegaram`}</p>
+        </div>
+        <div className="mt-2">
+          <Pista
+            ritmo={ritmo}
+            corredores={linhas.map(({ m, pct, pagina, souEu }) => ({ id: m.usuario_id, pessoa: m.pessoa, nome: souEu ? "você" : nomeCurto(m.pessoa.nome) || m.pessoa.usuario || "alguém", pct, pagina, souEu }))}
+          />
+        </div>
+      </div>
+    );
   return (
     <div className="mt-5">
       <div className="flex items-baseline justify-between">
-        <p className={rotulo}>{modo === "notas" ? "As notas do clube" : "Quem está lendo"}</p>
-        <p className="text-[12px] text-cinza">
-          {modo === "notas" ? `${comNota} de ${linhas.length} deram nota` : ritmo !== null ? "o tracinho é o ritmo de hoje" : `${terminaram} de ${linhas.length} terminaram`}
-        </p>
+        <p className={rotulo}>As notas do clube</p>
+        <p className="text-[12px] text-cinza">{comNota} de {linhas.length} deram nota</p>
       </div>
       <ul className="mt-2 space-y-2.5">
-        {visiveis.map(({ m, terminou, pagina, pct, nota, souEu }) => (
+        {visiveis.map(({ m, nota, souEu }) => (
           <li key={m.usuario_id} className="flex items-center gap-3">
             <Avatar pessoa={m.pessoa} tamanho={34} />
-            <div className="min-w-0 flex-1">
-              <div className="flex items-baseline justify-between gap-2">
-                <span className={`truncate text-[13px] ${souEu ? "font-semibold text-bordo" : "font-semibold text-tinta"}`}>{souEu ? "Você" : nomeCurto(m.pessoa.nome) || m.pessoa.usuario || "Alguém"}</span>
-                <span className="flex-none text-[12px] text-cinza">
-                  {modo === "notas"
-                    ? nota
-                      ? <span className="font-semibold text-bordo">{nota.toLocaleString("pt-BR")} ★</span>
-                      : "sem nota ainda"
-                    : terminou
-                      ? <span className="font-semibold text-oliva">terminou ✓</span>
-                      : pct
-                        ? <span className="font-semibold text-tinta">{pct}%</span>
-                        : pagina
-                          ? `pág. ${pagina}`
-                          : "não começou"}
-                </span>
-              </div>
-              {modo === "progresso" ? (
-                <div className="relative mt-1.5 h-2 rounded-full bg-linha">
-                  <div className={`h-full rounded-full ${terminou ? "bg-oliva" : souEu ? "bg-bordo" : "bg-bordo/60"}`} style={{ width: `${Math.max(pct, pagina ? 3 : 0)}%` }} />
-                  {ritmo !== null ? <span aria-hidden title="ritmo de hoje" className="absolute -top-0.5 h-3 w-[2px] rounded bg-oliva" style={{ left: `${ritmo}%` }} /> : null}
-                </div>
-              ) : null}
+            <div className="flex min-w-0 flex-1 items-baseline justify-between gap-2">
+              <span className={`truncate text-[13px] font-semibold ${souEu ? "text-bordo" : "text-tinta"}`}>{souEu ? "Você" : nomeCurto(m.pessoa.nome) || m.pessoa.usuario || "Alguém"}</span>
+              <span className="flex-none text-[12px] text-cinza">{nota ? <span className="font-semibold text-bordo">{nota.toLocaleString("pt-BR")} ★</span> : "sem nota ainda"}</span>
             </div>
           </li>
         ))}
@@ -885,13 +882,13 @@ export function FaseLendo() {
   return (
     <Cartao>
       <div className="flex items-center gap-4">
-        <CapaAuto livro={lendo.livro} className="h-[132px] w-[88px] flex-none rounded-[4px] shadow-md" />
+        <CapaAuto livro={lendo.livro} className="h-[84px] w-[56px] flex-none rounded-[4px] shadow-md" />
         <div className="min-w-0">
           <p className={rotulo}>
             {lendo.prazo ? `${restam !== null && restam < 0 ? "O prazo era" : "Lendo até"} ${dia(lendo.prazo)}${restam !== null && restam >= 0 ? ` · ${restam === 0 ? "termina hoje" : restam === 1 ? "falta 1 dia" : `faltam ${restam} dias`}` : ""}` : "Lendo agora"}
           </p>
-          <h2 className="mt-1 font-revista text-[28px] leading-[1.05] text-ameixa">{lendo.livro.titulo}</h2>
-          <p className="mt-1 text-[13px] text-cinza">{lendo.livro.autor}</p>
+          <h2 className="mt-0.5 font-revista text-[20px] leading-tight text-ameixa">{lendo.livro.titulo}</h2>
+          <p className="mt-0.5 text-[13px] text-cinza">{lendo.livro.autor}</p>
         </div>
       </div>
       <MembrosDaLeitura l={lendo} ritmo={ritmoDe(lendo)} />
