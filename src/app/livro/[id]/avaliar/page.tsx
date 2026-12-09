@@ -124,7 +124,8 @@ function Ficha({ livro, salvo, vinculos, contexto, terminou, voltar }: { livro: 
   async function salvar() {
     const problema = erroDeDatas(v);
     setErro(problema);
-    if (problema || ocupado || (conflitos.length && !confirmou)) return;
+    if (problema || ocupado) return;
+    if (conflitos.length && !confirmou && !window.confirm("Existem avaliações anteriores diferentes. Deseja salvar a ficha atual na estante e nos clubes, conforme suas opções de compartilhamento?")) return;
     setOcupado(true);
     salvando.current = true;
     guardarRascunho(livro.id, v);
@@ -179,7 +180,7 @@ function Ficha({ livro, salvo, vinculos, contexto, terminou, voltar }: { livro: 
           {ficha?.texto && <p className="whitespace-pre-wrap">{ficha.texto}</p>}
           {ficha?.personagem && <p>Personagem: {ficha.personagem}</p>}
           {Object.entries(ficha?.notas ?? {}).map(([k, n]) => <span key={k} className="mr-2">{k}: {n}</span>)}
-          <button type="button" onClick={() => { setV(usarFichaDoClube(v, ficha!)); setConfirmou(false); }} className="block min-h-10 font-semibold text-bordo underline">Usar dados do clube nesta ficha</button>
+          <button type="button" onClick={() => { setV(usarFichaDoClube(v, ficha!)); setConfirmou(conflitos.length === 1); }} className="block min-h-10 font-semibold text-bordo underline">Usar dados do clube nesta ficha</button>
         </div>)}
         <label className="flex min-h-11 items-center gap-2"><input type="checkbox" className="size-5 accent-bordo" checked={confirmou} onChange={e => setConfirmou(e.target.checked)} /> Conferi as versões e quero salvar a ficha que está abaixo.</label>
       </div>}
@@ -218,7 +219,7 @@ function Ficha({ livro, salvo, vinculos, contexto, terminou, voltar }: { livro: 
           {erro}
         </p>
       ) : null}
-      <button type="button" disabled={ocupado || (conflitos.length > 0 && !confirmou) || (!temConteudo(v) && !v.favorito && !mexeu && !vinculos.some(x => x.ficha))} onClick={salvar} className={`${primaria} mt-4`}>
+      <button type="button" disabled={ocupado || (!temConteudo(v) && !v.favorito && !mexeu && !vinculos.some(x => x.ficha))} onClick={salvar} className={`${primaria} mt-4`}>
         {ocupado ? "Salvando…" : "Salvar ficha"}
       </button>
       <p className="mt-2 text-center text-[12px] text-cinza">
