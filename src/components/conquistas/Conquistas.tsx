@@ -6,7 +6,7 @@ import { createPortal } from "react-dom";
 import { MascoteCelebracao } from "@/components/MascoteCelebracao";
 import { SeloConquista } from "@/components/conquistas/SeloConquista";
 import { useCelebracao } from "@/lib/celebrar";
-import { calcularConquistas, guardarVistos, niveisVistos, type Conquista, type TrilhaId } from "@/lib/conquistas";
+import { calcularSelosLiterarios, type SeloLiterario, calcularConquistas, guardarVistos, niveisVistos, type Conquista, type TrilhaId } from "@/lib/conquistas";
 import { paisesDasAutoras } from "@/lib/nacionalidade";
 import { ultimaAcaoNaEstante, usePerfil, type LivroSalvo } from "@/lib/perfil-store";
 
@@ -144,6 +144,47 @@ function Linha({ c, abrir }: { c: Conquista; abrir: () => void }) {
   );
 }
 
+type SeloGanho = SeloLiterario & { registradoEm: string };
+
+function AlbumLiterario() {
+  const perfil = usePerfil();
+  const juntas = useLeiturasJuntas(perfil.livros, true);
+  const calculados = useMemo(() => calcularSelosLiterarios({ livros: perfil.livros, meta: perfil.meta, perfil, juntas }), [perfil, juntas]);
+  const chave = perfil.email ? "bookside-selos-v1:" + perfil.email.toLowerCase() : null;
+  const [arquivo, setArquivo] = useState<{ chave: string; selos: Record<string, SeloGanho> } | null>(null);
+  const [aberto, setAberto] = useState<string | null>(null);
+  const [filtro, setFiltro] = useState("todos");
+  useEffect(() => {
+    if (!chave) return;
+    let anteriores: Record<string, SeloGanho> = {};
+    try { anteriores = JSON.parse(localStorage.getItem(chave) ?? "{}"); } catch {}
+    let mudou = false;
+    for (const s of calculados) if (s.valor >= s.alvo && !anteriores[s.id]) {
+      anteriores[s.id] = { ...s, registradoEm: new Date().toISOString() };
+      mudou = true;
+    }
+    if (mudou) try { localStorage.setItem(chave, JSON.stringify(anteriores)); } catch {}
+    setArquivo({ chave, selos: anteriores });
+  }, [chave, calculados]);
+  const ganhos = arquivo?.chave === chave ? arquivo?.selos ?? {} : {};
+  const lista = [...new Map([...calculados, ...Object.values(ganhos)].map(s=>[s.id,s])).values()];
+  const categorias = [...new Set(lista.map(s=>s.categoria))];
+  const detalhe = lista.find(s=>s.id===aberto);
+  return <section className="px-5 pt-6">
+    <h2 className="font-revista text-2xl">Meu álbum literário</h2>
+    <p className="mt-1 text-sm text-cinza">{Object.keys(ganhos).length} selos registrados neste aparelho · catálogo em expansão</p>
+    <div className="my-4 flex flex-wrap gap-2">{["todos","conquistados","a conquistar"].map(f=><button key={f} type="button" aria-pressed={filtro===f} onClick={()=>setFiltro(f)} className={`rounded-full border border-linha px-3 py-2 text-xs ${filtro===f?"bg-bordo text-creme":""}`}>{f}</button>)}</div>
+    {categorias.map(cat=>{
+      const itens=lista.filter(s=>s.categoria===cat && (cat!=="Entre segredos" || ganhos[s.id]) && (filtro==="todos" || (filtro==="conquistados"?!!ganhos[s.id]:!ganhos[s.id])));
+      return itens.length ? <div key={cat} className="mb-6"><h3 className="mb-3 font-revista text-xl">{cat}</h3><div className="grid grid-cols-2 gap-3 sm:grid-cols-3">{itens.map(s=><button key={s.id} type="button" onClick={()=>setAberto(s.id)} className="flex min-w-0 flex-col items-center rounded-xl border border-linha p-3 text-center">
+        <span aria-hidden className={`mb-2 grid size-16 place-items-center rounded-lg border-4 border-double font-revista text-2xl ${ganhos[s.id]?"bg-bordo text-creme":"bg-papel text-cinza"}`}>✦</span>
+        <span className="text-sm font-semibold">{s.nome}</span><span className="mt-1 text-xs text-cinza">{ganhos[s.id]?"Conquistado":Math.min(s.valor,s.alvo)+" / "+s.alvo}</span>
+      </button>)}</div></div>:null;
+    })}
+    {detalhe?<div role="dialog" aria-modal="true" aria-label={detalhe.nome} className="fixed inset-0 z-[85] flex items-end justify-center bg-black/40" onClick={()=>setAberto(null)}><section onClick={e=>e.stopPropagation()} className="max-h-[85dvh] w-full max-w-lg overflow-y-auto rounded-t-3xl bg-creme-quente p-5 text-ameixa"><h3 className="font-revista text-2xl">{detalhe.nome}</h3><p className="mt-2 text-sm">{Math.min(detalhe.valor,detalhe.alvo)} / {detalhe.alvo}</p>{ganhos[detalhe.id]?<p className="text-xs text-cinza">Registrado em {new Date(ganhos[detalhe.id].registradoEm).toLocaleDateString("pt-BR")}</p>:null}<h4 className="mt-4 font-semibold">Livros associados</h4>{detalhe.livros.length?<ul className="mt-2 divide-y divide-linha">{detalhe.livros.map(l=><li key={l.id} className="py-2"><Link href={`/livro/${l.id}`} className="text-sm font-semibold">{l.titulo}</Link><p className="text-xs text-cinza">{l.autor}</p></li>)}</ul>:<p className="mt-2 text-sm text-cinza">Nenhum livro associado a este critério.</p>}<button type="button" onClick={()=>setAberto(null)} className="mt-5 min-h-11 w-full rounded-full border border-linha">Fechar</button></section></div>:null}
+  </section>;
+}
+
 export function ColecaoConquistas() {
   const livros = usePerfil((s) => s.livros);
   const meta = usePerfil((s) => s.meta);
@@ -160,6 +201,7 @@ export function ColecaoConquistas() {
   const c = lista.find((x) => x.id === aberta);
   return (
     <div className="mx-auto w-full max-w-[640px] pb-10 text-ameixa">
+      <AlbumLiterario />
       <p className="px-5 text-[15px] leading-relaxed text-cinza">Elas chegam sozinhas, conforme você lê. Cada uma tem níveis: as estrelinhas na fita mostram até onde você foi.</p>
       {ganhas.length ? (
         <section className="px-5 pt-5">
