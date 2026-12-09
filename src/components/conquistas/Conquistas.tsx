@@ -144,7 +144,8 @@ function AlbumLiterario() {
   const perfil = usePerfil();
   const juntas = useLeiturasJuntas(perfil.livros, true);
   const livrosComAutoria = useLivrosComAutoria(perfil.livros, !!perfil.email);
-  const calculados = useMemo(() => calcularSelosLiterarios({ livros: livrosComAutoria, meta: perfil.meta, perfil, juntas }), [perfil, juntas, livrosComAutoria]);
+  const social = useDadosSociais(perfil.email);
+  const calculados = useMemo(() => calcularSelosLiterarios({ livros: livrosComAutoria, meta: perfil.meta, perfil, juntas, social }), [perfil, juntas, livrosComAutoria, social]);
   const [aberto, setAberto] = useState<string | null>(null);
   const [filtro, setFiltro] = useState("todos");
   const ganhos = perfil.selosLiterarios ?? {};
@@ -346,11 +347,34 @@ function useLivrosComAutoria(livros: LivroSalvo[], ligado: boolean) {
   return useMemo(() => livros.map(l => ({ ...l, autoriaPais: l.autoriaPais ?? dados.paises[l.autor.toLowerCase()] ?? undefined, autoriaGenero: l.autoriaGenero ?? dados.generos[l.autor.toLowerCase()] ?? undefined })), [livros, dados]);
 }
 
+function useDadosSociais(email: string | null) {
+  const [dados,setDados] = useState<{ email: string; clubes: number; criados: number; coreads: number } | null>(null);
+  useEffect(() => {
+    if (!email) return;
+    let ativo = true;
+    const consultar = async () => {
+      try {
+        const [clubes, coreads, social] = await Promise.all([import("@/lib/clubes"),import("@/lib/lerjunto"),import("@/lib/social")]);
+        const eu = social.meuId();
+        if (!eu) return;
+        const [cs, ls] = await Promise.all([clubes.meusClubes(),coreads.minhasLeiturasJuntas()]);
+        if (ativo && social.meuId() === eu) setDados({email, clubes: cs.length, criados: cs.filter(c=>c.criado_por===eu).length, coreads: ls.filter(l=>l.pessoas.some(p=>p.usuario_id===eu && p.estado!=="convidada")).length});
+      } catch {}
+    };
+    void consultar();
+    const timer = setInterval(consultar,60000);
+    window.addEventListener("focus",consultar);
+    return () => { ativo=false; clearInterval(timer); window.removeEventListener("focus",consultar); };
+  },[email]);
+  return dados?.email===email ? dados : undefined;
+}
+
 function useRegistrarSelos() {
   const perfil = usePerfil();
   const juntas = useLeiturasJuntas(perfil.livros, !!perfil.email);
   const livrosComAutoria = useLivrosComAutoria(perfil.livros, !!perfil.email);
-  const calculados = useMemo(() => calcularSelosLiterarios({ livros: livrosComAutoria, meta: perfil.meta, perfil, juntas }), [perfil, juntas, livrosComAutoria]);
+  const social = useDadosSociais(perfil.email);
+  const calculados = useMemo(() => calcularSelosLiterarios({ livros: livrosComAutoria, meta: perfil.meta, perfil, juntas, social }), [perfil, juntas, livrosComAutoria, social]);
   useEffect(() => {
     if (!perfil.email) return;
     const estado = usePerfil.getState();
