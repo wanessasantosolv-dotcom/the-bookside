@@ -22,33 +22,27 @@ function paisesGuardados(): Record<string, { nome: string } | null> {
 }
 
 /** quantas leituras juntas a pessoa terminou (uma consulta pequena, guardada por 1 hora) */
-function useLeiturasJuntas(livros: LivroSalvo[], ligado: boolean) {
-  const [juntas, setJuntas] = useState<{ id: string; titulo: string }[] | null>(() => {
-    try {
-      const g = JSON.parse(sessionStorage.getItem("bookside-juntas") ?? "null") as { em: number; l: { id: string; titulo: string }[] } | null;
-      return g && Date.now() - g.em < 36e5 ? g.l : null;
-    } catch {
-      return null;
-    }
-  });
+function useLeiturasJuntas(_livros: LivroSalvo[], ligado: boolean) {
+  const [resultado, setResultado] = useState<{ conta: string; total: number } | null>(null);
+  const email = usePerfil(s => s.email);
   useEffect(() => {
-    if (!ligado || juntas) return;
+    if (!ligado || !email) return;
     let vivo = true;
-    import("@/lib/lerjunto")
-      .then((m) => m.minhasLeiturasJuntas())
-      .then((ls) => {
-        const l = ls.map((x) => ({ id: x.livro?.id ?? "", titulo: (x.livro?.titulo ?? "").trim().toLowerCase() }));
-        try { sessionStorage.setItem("bookside-juntas", JSON.stringify({ em: Date.now(), l })); } catch { /* sem armazenamento */ }
-        if (vivo) setJuntas(l);
-      })
-      .catch(() => vivo && setJuntas([]));
-    return () => { vivo = false; };
-  }, [ligado, juntas]);
-  return useMemo(() => {
-    if (!ligado || !juntas) return undefined;
-    const lidos = livros.filter((l) => l.status === "lido");
-    return juntas.filter((j) => lidos.some((l) => l.id === j.id || l.titulo.trim().toLowerCase() === j.titulo)).length;
-  }, [juntas, livros, ligado]);
+    const consultar = async () => {
+      try {
+        const [m, social] = await Promise.all([import("@/lib/lerjunto"), import("@/lib/social")]);
+        const eu = social.meuId();
+        if (!eu) return;
+        const ls = await m.minhasLeiturasJuntas();
+        if (vivo && social.meuId() === eu) setResultado({ conta: email, total: new Set(ls.filter(l => l.pessoas.some(p => p.usuario_id === eu && p.terminou)).map(l => l.id)).size });
+      } catch {}
+    };
+    void consultar();
+    const timer = setInterval(consultar, 60000);
+    window.addEventListener("focus", consultar);
+    return () => { vivo = false; clearInterval(timer); window.removeEventListener("focus", consultar); };
+  }, [ligado, email]);
+  return ligado && resultado?.conta === email ? resultado?.total : undefined;
 }
 
 export function useConquistas(livros: LivroSalvo[], meta: number | null, proprio: boolean) {
