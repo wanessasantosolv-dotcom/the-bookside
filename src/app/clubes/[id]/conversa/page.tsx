@@ -60,7 +60,7 @@ function Escrever({ aoPublicar }: { aoPublicar: () => void }) {
           {ocupado ? "Enviando…" : "Enviar"}
         </button>
       </div>
-      {lendo ? <p className="mt-2 text-[11px] text-cinza">Quem ainda não chegou nessa página vê só um cadeado.</p> : null}
+      {lendo ? <p className="mt-2 text-[11px] text-cinza">Quem ainda não chegou nessa página recebe uma carta lacrada.</p> : null}
       {erro ? <p role="alert" className="mt-2 text-[13px] text-erro">Não deu para enviar. Tente de novo.</p> : null}
     </div>
   );

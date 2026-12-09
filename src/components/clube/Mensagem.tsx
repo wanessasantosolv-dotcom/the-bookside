@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { nomeCurto, useClube } from "@/components/clube/Contexto";
+import { Lacres, type Recado } from "@/components/clube/Lacres";
 import { Avatar } from "@/components/social/Pessoas";
 import type { Progresso } from "@/lib/clubes";
 import { marcaDe } from "@/lib/conversa";
@@ -25,25 +26,14 @@ function ateOnde(p: Progresso | undefined): number | null {
   return null;
 }
 
-function Cadeado() {
-  return (
-    <svg aria-hidden viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="flex-none">
-      <path d="M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3" />
-    </svg>
-  );
-}
-
 type Reacoes = { coracoes: string[]; respostas: Comentario[] };
 
-function Mensagem({ a, meu, reacoes, aoMudar }: { a: Atividade; meu: Progresso | undefined; reacoes: Reacoes; aoMudar: () => void }) {
+function Mensagem({ a, reacoes, aoMudar, rompida }: { a: Atividade; reacoes: Reacoes; aoMudar: () => void; rompida: boolean }) {
   const { membros, eu } = useClube();
   const { marca, texto } = marcaDe(a);
   const quem = (id: string) => (id === eu ? "Você" : nomeCurto(membros.find((m) => m.usuario_id === id)?.pessoa.nome) || "Alguém");
   const pessoaDe = (id: string) => membros.find((m) => m.usuario_id === id)?.pessoa ?? null;
   const pagina = marca?.tipo === "pagina" ? marca.pagina : null;
-  const cheguei = ateOnde(meu);
-  const trancada = !!pagina && a.autor !== eu && (cheguei === null || cheguei < pagina);
-  const [ver, setVer] = useState(false);
   const [respondendo, setRespondendo] = useState(false);
   const [texto_, setTexto] = useState("");
   const [meuCoracao, setMeuCoracao] = useState<boolean | null>(null);
@@ -79,7 +69,7 @@ function Mensagem({ a, meu, reacoes, aoMudar }: { a: Atividade; meu: Progresso |
   }
 
   return (
-    <li className="flex gap-3 py-3">
+    <li className={`flex gap-3 py-3 ${rompida ? "animate-subir" : ""}`}>
       <Avatar pessoa={pessoaDe(a.autor)} tamanho={36} />
       <div className="min-w-0 flex-1">
         <p className="text-[13px]">
@@ -88,76 +78,114 @@ function Mensagem({ a, meu, reacoes, aoMudar }: { a: Atividade; meu: Progresso |
             · {quando(a.criado_em)}
             {pagina ? ` · pág. ${pagina}` : ""}
           </span>
+          {rompida ? <span className="ml-2 rounded-pill bg-bordo px-2 py-0.5 text-[11px] font-semibold text-creme">lacre aberto</span> : null}
         </p>
-        {trancada && !ver ? (
-          <div className="mt-1 flex items-center gap-2 rounded-xl border border-dashed border-linha bg-creme-quente px-3 py-2.5 text-[13px] text-cinza">
-            <Cadeado />
-            <span className="min-w-0 flex-1">abre quando você chegar na pág. {pagina}</span>
-            {/* quem marca por capítulo não tem como destrancar pela página */}
-            {cheguei === null ? (
-              <button type="button" onClick={() => setVer(true)} className="min-h-9 flex-none font-semibold text-bordo">
-                já passei
-              </button>
-            ) : null}
-          </div>
-        ) : (
-          <>
-            <p className="mt-0.5 whitespace-pre-line text-[15px] leading-relaxed text-tinta">{texto}</p>
-            <div className="flex items-center gap-4 text-[13px] font-semibold">
-              <button type="button" onClick={coracao} aria-pressed={curti} aria-label={curti ? "Tirar o coração" : "Dar um coração"} title={reacoes.coracoes.map(quem).join(", ")} className={`min-h-9 ${curti ? "text-bordo" : "text-cinza"}`}>
-                <span className="text-[17px]">{curti ? "♥" : "♡"}</span>
-                {quantos > 0 ? <span className="ml-1 tabular-nums">{quantos}</span> : null}
-              </button>
-              <button type="button" onClick={() => setRespondendo(!respondendo)} aria-expanded={respondendo} className="min-h-9 text-cinza">
-                responder
-              </button>
-            </div>
-            {reacoes.respostas.length ? (
-              <ul className="space-y-2 border-l-2 border-linha pl-3">
-                {reacoes.respostas.map((r) => (
-                  <li key={r.id} className="text-[14px] leading-relaxed text-tinta">
-                    <b className="font-semibold">{quem(r.autor)}</b> <span className="whitespace-pre-line">{r.texto}</span>
-                  </li>
-                ))}
-              </ul>
-            ) : null}
-            {respondendo ? (
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  void responder();
-                }}
-                className="mt-2 flex gap-2"
-              >
-                <input autoFocus value={texto_} maxLength={1000} onChange={(e) => setTexto(e.target.value)} aria-label="Sua resposta" placeholder="responder…" className="min-h-10 min-w-0 flex-1 rounded-pill border border-linha bg-creme-quente px-4 text-[14px] outline-none focus:border-bordo" />
-                <button type="submit" disabled={!texto_.trim()} className="min-h-10 flex-none rounded-pill bg-bordo px-4 text-[13px] font-semibold text-creme disabled:opacity-50">
-                  Enviar
-                </button>
-              </form>
-            ) : null}
-          </>
-        )}
+        <p className="mt-0.5 whitespace-pre-line text-[15px] leading-relaxed text-tinta">{texto}</p>
+        <div className="flex items-center gap-4 text-[13px] font-semibold">
+          <button type="button" onClick={coracao} aria-pressed={curti} aria-label={curti ? "Tirar o coração" : "Dar um coração"} title={reacoes.coracoes.map(quem).join(", ")} className={`min-h-9 ${curti ? "text-bordo" : "text-cinza"}`}>
+            <span className="text-[17px]">{curti ? "♥" : "♡"}</span>
+            {quantos > 0 ? <span className="ml-1 tabular-nums">{quantos}</span> : null}
+          </button>
+          <button type="button" onClick={() => setRespondendo(!respondendo)} aria-expanded={respondendo} className="min-h-9 text-cinza">
+            responder
+          </button>
+        </div>
+        {reacoes.respostas.length ? (
+          <ul className="space-y-2 border-l-2 border-linha pl-3">
+            {reacoes.respostas.map((r) => (
+              <li key={r.id} className="text-[14px] leading-relaxed text-tinta">
+                <b className="font-semibold">{quem(r.autor)}</b> <span className="whitespace-pre-line">{r.texto}</span>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+        {respondendo ? (
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              void responder();
+            }}
+            className="mt-2 flex gap-2"
+          >
+            <input autoFocus value={texto_} maxLength={1000} onChange={(e) => setTexto(e.target.value)} aria-label="Sua resposta" placeholder="responder…" className="min-h-10 min-w-0 flex-1 rounded-pill border border-linha bg-creme-quente px-4 text-[14px] outline-none focus:border-bordo" />
+            <button type="submit" disabled={!texto_.trim()} className="min-h-10 flex-none rounded-pill bg-bordo px-4 text-[13px] font-semibold text-creme disabled:opacity-50">
+              Enviar
+            </button>
+          </form>
+        ) : null}
         {erro ? <p role="alert" className="text-[12px] text-erro">Não deu certo. Tente de novo.</p> : null}
       </div>
     </li>
   );
 }
 
-/** a conversa: cada mensagem com coração e respostas; o que passa da sua página fica trancado */
+const GUARDADOS = "bookside-lacres";
+
+/** a conversa: o que passa da sua página fica lacrado no topo; o resto tem coração e respostas */
 export function ListaDeMensagens({ mensagens, meu, className = "" }: { mensagens: Atividade[]; meu: Progresso | undefined; className?: string }) {
+  const { clube, membros, livros, eu } = useClube();
   const ids = mensagens.map((m) => m.id);
   const reacoes = useConsulta(() => reacoesDe(ids), [ids.join()]);
+  const [abertas, setAbertas] = useState<string[]>([]);
+  const [rompidas, setRompidas] = useState<string[]>([]);
+
+  const cheguei = ateOnde(meu);
+  const trancados: Recado[] = mensagens.flatMap((a) => {
+    const { marca } = marcaDe(a);
+    const pagina = marca?.tipo === "pagina" ? marca.pagina : null;
+    const trancada = !!pagina && a.autor !== eu && !abertas.includes(a.id) && (cheguei === null || cheguei < pagina);
+    return trancada ? [{ id: a.id, autor: a.autor, pagina }] : [];
+  });
+  const fechados = trancados.map((r) => r.id).join();
+
+  // lembra o que estava lacrado, para marcar o que abriu desde a última visita
+  useEffect(() => {
+    if (!meu) return;
+    try {
+      const antes: string[] = JSON.parse(localStorage.getItem(GUARDADOS) ?? "[]");
+      const lacrados = fechados ? fechados.split(",") : [];
+      const daqui = ids.filter((id) => !lacrados.includes(id));
+      const abriu = daqui.filter((id) => antes.includes(id));
+      if (abriu.length) setRompidas((r) => [...new Set([...r, ...abriu])]);
+      localStorage.setItem(GUARDADOS, JSON.stringify([...new Set([...antes.filter((id) => !daqui.includes(id)), ...lacrados])].slice(-300)));
+    } catch {
+      /* sem armazenamento, só não marca */
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fechados, ids.join(), !!meu]);
+
+  const livro = livros.find((l) => l.livro.id === mensagens.find((m) => trancados.some((t) => t.id === m.id))?.livro.id);
+  const total = Math.max(livro?.livro.paginas ?? 0, ...trancados.map((r) => r.pagina), cheguei && Number.isFinite(cheguei) ? cheguei : 0) || 1;
+  const nome = (id: string) => nomeCurto(membros.find((m) => m.usuario_id === id)?.pessoa.nome) || "alguém";
+
   return (
-    <ul className={`divide-y divide-linha ${className}`}>
-      {mensagens.map((a) => (
-        <Mensagem
-          key={a.id}
-          a={a}
-          meu={meu}
-          aoMudar={() => reacoes.recarregar()}
-          reacoes={{ coracoes: reacoes.dados?.curtidas.filter((c) => c.atividade_id === a.id).map((c) => c.autor) ?? [], respostas: reacoes.dados?.respostas.filter((c) => c.atividade_id === a.id) ?? [] }}
+    <div className={className}>
+      {trancados.length ? (
+        <Lacres
+          trancados={trancados}
+          minha={cheguei}
+          total={total}
+          nome={nome}
+          atualizar={livro?.estado === "lendo" ? `/clubes/${clube.id}` : undefined}
+          abrir={(novos) => {
+            setAbertas((a) => [...a, ...novos]);
+            setRompidas((r) => [...r, ...novos]);
+          }}
         />
-      ))}
-    </ul>
+      ) : null}
+      <ul className="divide-y divide-linha">
+        {mensagens
+          .filter((a) => !trancados.some((t) => t.id === a.id))
+          .map((a) => (
+            <Mensagem
+              key={a.id}
+              a={a}
+              rompida={rompidas.includes(a.id)}
+              aoMudar={() => reacoes.recarregar()}
+              reacoes={{ coracoes: reacoes.dados?.curtidas.filter((c) => c.atividade_id === a.id).map((c) => c.autor) ?? [], respostas: reacoes.dados?.respostas.filter((c) => c.atividade_id === a.id) ?? [] }}
+            />
+          ))}
+      </ul>
+    </div>
   );
 }
