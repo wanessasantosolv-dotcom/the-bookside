@@ -27,9 +27,9 @@ function Foto({ foto, nome, tamanho }: { foto: string | null; nome: string; tama
   );
 }
 
-function IconeVirar() {
+function IconeVirar({ tamanho = 18, className = "flex-none self-start" }: { tamanho?: number; className?: string }) {
   return (
-    <svg aria-hidden width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className="flex-none self-start">
+    <svg aria-hidden width={tamanho} height={tamanho} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className={className}>
       <path d="M4 12a8 8 0 0 1 13.700-5.600L20 9M20 4v5h-5M20 12a8 8 0 0 1-13.700 5.600L4 15M4 20v-5h5" />
     </svg>
   );
@@ -72,7 +72,7 @@ export function Frente({ p, escuro, sub, proprio, estatica, toque, dados }: {
       <FaixaDaCapa p={p} cor={c.capa} className={estatica ? "h-[84px]" : "h-[120px] lg:h-[170px]"} />
       {toque}
       {toque ? (
-        <span aria-hidden className="pointer-events-none absolute top-3 right-3 grid size-9 place-items-center rounded-full bg-[#fffefa]/90 text-[#75132c]"><IconeVirar /></span>
+        <span aria-hidden className="pointer-events-none absolute top-3 right-3 flex h-8 items-center gap-1.5 rounded-full bg-black/35 px-3 text-[13px] font-semibold text-white backdrop-blur-sm"><IconeVirar tamanho={14} className="flex-none" />virar</span>
       ) : null}
       <div className={`pointer-events-none relative px-5 pb-5 [&_a]:pointer-events-auto ${largo ? "lg:flex lg:items-end lg:gap-10 lg:px-8 lg:pb-7" : ""}`}>
         <div className="min-w-0 flex-1">
