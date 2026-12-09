@@ -59,7 +59,7 @@ function Historia({ lista, inicio, aoVer, aoFechar }: { lista: Leitura[]; inicio
         if (e.key === "ArrowRight") ir(1);
         if (e.key === "ArrowLeft") ir(-1);
       }}
-      className="m-0 h-dvh max-h-none w-full max-w-none p-0 backdrop:bg-black/70 sm:m-auto sm:h-[min(720px,94dvh)] sm:w-[420px] sm:rounded-[28px]"
+      className="m-0 h-dvh max-h-none w-full max-w-none overflow-hidden p-0 outline-none backdrop:bg-black/70 sm:m-auto sm:h-[min(720px,94dvh)] sm:w-[420px] sm:rounded-[28px]"
       style={{ background: "#1d1416", color: CREME }}
     >
       {/* o fundo são as cores da capa, como no foco; o transform prende o fundo dentro do painel */}
@@ -68,8 +68,8 @@ function Historia({ lista, inicio, aoVer, aoFechar }: { lista: Leitura[]; inicio
         <div aria-hidden className="flex gap-1">
           {lista.map((y, n) => <span key={y.pessoa.id} className="h-0.5 flex-1 rounded-full" style={{ background: n <= i ? CREME : "#ffffff4d" }} />)}
         </div>
-        <button type="button" tabIndex={-1} aria-label="anterior" onClick={() => ir(-1)} className="absolute top-20 bottom-28 left-0 w-[35%]" />
-        <button type="button" aria-label="próxima leitura" onClick={() => ir(1)} className="absolute top-20 right-0 bottom-28 w-[65%]" />
+        <button type="button" tabIndex={-1} aria-label="anterior" onClick={() => ir(-1)} className="absolute top-20 bottom-28 left-0 w-[35%] outline-none focus:outline-none focus-visible:outline-none" />
+        <button type="button" aria-label="próxima leitura" onClick={() => ir(1)} className="absolute top-20 right-0 bottom-28 w-[65%] outline-none focus:outline-none focus-visible:outline-none" />
         <div className="mt-3 flex items-center gap-2.5">
           <Link href={pessoa.usuario ? `/u/${pessoa.usuario}` : "/pessoas"} className="flex min-w-0 flex-1 items-center gap-2.5">
             <Avatar pessoa={pessoa} tamanho={32} />
@@ -80,11 +80,15 @@ function Historia({ lista, inicio, aoVer, aoFechar }: { lista: Leitura[]; inicio
           </button>
         </div>
         <div className="pointer-events-none flex min-h-0 flex-1 flex-col items-center justify-center py-4 text-center">
-          <CapaAuto key={livro.id} livro={livro} className="w-[min(172px,22dvh)] !shadow-[0_18px_40px_-12px_rgba(0,0,0,.6)] [&>span:last-child]:hidden" />
-          <p className={`mt-7 line-clamp-3 max-w-[300px] font-revista leading-[1.2] ${livro.titulo.length > 28 ? "text-[19px]" : "text-[23px]"}`}>{livro.titulo}</p>
-          <p className="mt-1 text-[14px] opacity-85">{livro.autor}</p>
-          {pct !== null ? <span aria-hidden className="mt-6 block h-0.5 w-[172px] rounded-full bg-white/25"><span className="block h-full rounded-full" style={{ width: `${pct}%`, background: CREME }} /></span> : null}
-          <p className="mt-2.5 text-[13px]">{pct !== null ? `${pct}%` : rotuloDoProgresso(livro).replace(/^./, (c) => c.toLowerCase())}</p>
+          <div style={{ width: "min(220px, 29dvh)" }}>
+            <CapaAuto key={livro.id} livro={livro} className="w-full !rounded-[6px] !shadow-[0_24px_50px_-14px_rgba(0,0,0,.7)] [&>span:last-child]:hidden" />
+          </div>
+          <p className={`mt-8 line-clamp-3 max-w-[320px] font-revista leading-[1.15] ${livro.titulo.length > 28 ? "text-[22px]" : "text-[28px]"}`}>{livro.titulo}</p>
+          <p className="mt-1.5 text-[15px] opacity-80">{livro.autor}</p>
+          <div className="mt-6 flex items-center gap-3 rounded-full bg-white/12 py-2 pr-4 pl-4 backdrop-blur-sm">
+            {pct !== null ? <span aria-hidden className="block h-1.5 w-24 overflow-hidden rounded-full bg-white/25"><span className="block h-full rounded-full" style={{ width: `${pct}%`, background: CREME }} /></span> : null}
+            <span className="text-[13px] font-semibold">{pct !== null ? `${pct}%` : rotuloDoProgresso(livro).replace(/^./, (c) => c.toLowerCase())}</span>
+          </div>
         </div>
         <div className="relative flex gap-2.5">
           {meu ? (

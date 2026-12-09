@@ -206,6 +206,8 @@ function PerfilDela({ usuario }: { usuario: string }) {
     ...pessoa.dados,
     nome: pessoa.nome ?? "",
     usuario: pessoa.usuario ?? "",
+    // a foto é uma coluna à parte, não vem dentro de `dados`
+    foto: pessoa.foto ?? (pessoa.dados as { foto?: string | null } | null)?.foto ?? null,
   } as Perfil;
   const lidos = p.livros
     .filter((l) => l.status === "lido")
