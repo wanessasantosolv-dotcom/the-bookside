@@ -73,7 +73,7 @@ function Item({ a, on }: { a: (typeof DA_BARRA)[number]; on: boolean }) {
         {a.icone}
       </svg>
       {/* sem texto: um pontinho marca a aba em que você está */}
-      <span className="text-[10px] leading-none font-medium">{a.rotulo}</span>
+      <span aria-hidden className={`size-1 rounded-full ${on ? "bg-bordo" : "bg-transparent"}`} />
       {a.id === "inicio" ? <PontoNovidades className="top-2 right-3" /> : null}
     </Link>
   );
