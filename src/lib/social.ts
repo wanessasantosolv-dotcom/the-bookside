@@ -516,6 +516,18 @@ export async function comentariosDe(
   return data ?? [];
 }
 
+/** corações e respostas de várias mensagens de uma vez (a conversa do clube) */
+export async function reacoesDe(ids: string[]): Promise<{ curtidas: { atividade_id: string; autor: string }[]; respostas: Comentario[] }> {
+  if (!ids.length) return { curtidas: [], respostas: [] };
+  const [curtidas, respostas] = await Promise.all([
+    db().from("curtidas").select("atividade_id,autor").in("atividade_id", ids),
+    db().from("comentarios").select("id,atividade_id,autor,texto,criado_em").in("atividade_id", ids).order("criado_em"),
+  ]);
+  if (curtidas.error) throw curtidas.error;
+  if (respostas.error) throw respostas.error;
+  return { curtidas: curtidas.data ?? [], respostas: respostas.data ?? [] };
+}
+
 export async function comentar(atividadeId: string, texto: string) {
   const eu = meuId();
   if (!eu) return;

@@ -8,7 +8,8 @@ import { nomeCurto, useClube } from "@/components/clube/Contexto";
 import { FichaDoClube, caminhoFichaUnificada } from "@/components/clube/FichaDoClube";
 import { CorpoDaFicha, NotaDaFicha } from "@/components/ficha/CorpoDaFicha";
 import { ComSpoiler } from "@/components/marginalia/ComSpoiler";
-import { Mensagem } from "@/components/clube/Mensagem";
+import { useDadosDoClube } from "@/components/clube/Conquistas";
+import { ListaDeMensagens } from "@/components/clube/Mensagem";
 import { Avatar } from "@/components/social/Pessoas";
 import { ehAviso } from "@/lib/conversa";
 import { apagarLivroDoClube, fichasComAntigas, fichasDe, pessoaDaFicha, type Ficha } from "@/lib/clubes";
@@ -99,19 +100,16 @@ function TirarDoClube({ id, titulo }: { id: string; titulo: string }) {
 }
 
 /** a conversa que o clube teve enquanto lia */
-function ConversaDoLivro({ livro }: { livro: string }) {
-  const { clube } = useClube();
+function ConversaDoLivro({ livro, leitura }: { livro: string; leitura: string }) {
+  const { clube, eu } = useClube();
+  const dados = useDadosDoClube();
   const lista = useConsulta(() => atividadesDoClube(clube.id, livro), [clube.id, livro]);
   const mensagens = (lista.dados ?? []).filter((a) => !ehAviso(a));
   if (!mensagens.length) return null;
   return (
     <>
       <h3 className="mt-7 font-revista text-[20px] text-ameixa">o que a gente falou</h3>
-      <ul className="mt-1 divide-y divide-linha">
-        {mensagens.map((a) => (
-          <Mensagem key={a.id} a={a} />
-        ))}
-      </ul>
+      <ListaDeMensagens mensagens={mensagens} meu={dados?.progresso.find((p) => p.usuario_id === eu && p.clube_livro_id === leitura)} className="mt-1" />
     </>
   );
 }
@@ -175,7 +173,7 @@ export default function LivroDoClubePage() {
       ) : fichas.dados ? (
         <p className="mt-2 text-[14px] text-cinza">Ninguém deixou ficha para este livro.</p>
       ) : null}
-      {l.estado === "lido" ? <ConversaDoLivro livro={l.livro.id} /> : null}
+      {l.estado === "lido" ? <ConversaDoLivro livro={l.livro.id} leitura={l.id} /> : null}
       {organizo && l.estado === "lido" ? (
         <div className="mt-10 border-t border-linha pt-4">
           <TirarDoClube id={l.id} titulo={l.livro.titulo} />

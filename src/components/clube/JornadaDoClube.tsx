@@ -45,7 +45,7 @@ export function JornadaDoClube() {
         <p className="font-revista text-[28px] leading-tight text-manteiga italic">o ano do clube em livros</p>
         {lidos.length ? (
           <>
-            <p className="mt-1.5 text-[13px] opacity-90">{ano === null ? "a retrospectiva do clube, ano a ano" : `a retrospectiva de ${ano}, para ver e mandar no grupo`}</p>
+            <p className="mt-1.5 text-[13px] opacity-90">{ano === null ? "a retrospectiva do ano mais recente, para ver e mandar no grupo" : `a retrospectiva de ${ano}, para ver e mandar no grupo`}</p>
             <Link href={`/clubes/${clube.id}/ano${ano === null ? "" : `?ano=${ano}`}`} className="inverso mt-4 inline-flex min-h-11 items-center rounded-pill bg-manteiga px-5 text-[14px] font-semibold text-bordo">
               ver retrospectiva
             </Link>

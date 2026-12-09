@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { nomeCurto, useClube } from "@/components/clube/Contexto";
-import { Mensagem } from "@/components/clube/Mensagem";
+import { ListaDeMensagens } from "@/components/clube/Mensagem";
 import { Titulo } from "@/components/ui/Titulo";
 import { ehAviso } from "@/lib/conversa";
 import { atividadesDoClube, publicarAtividade, useConsulta } from "@/lib/social";
@@ -60,7 +60,7 @@ function Escrever({ aoPublicar }: { aoPublicar: () => void }) {
           {ocupado ? "Enviando…" : "Enviar"}
         </button>
       </div>
-      {lendo ? <p className="mt-2 text-[11px] text-cinza">Quem ainda não chegou nessa página vê a mensagem escondida.</p> : null}
+      {lendo ? <p className="mt-2 text-[11px] text-cinza">Quem ainda não chegou nessa página vê só um cadeado.</p> : null}
       {erro ? <p role="alert" className="mt-2 text-[13px] text-erro">Não deu para enviar. Tente de novo.</p> : null}
     </div>
   );
@@ -78,11 +78,7 @@ export default function ConversaPage() {
       <Titulo nivel="tela" destaque={lendo?.livro.titulo} className="mb-3">{lendo ? `conversa sobre ${lendo.livro.titulo}` : "conversa do clube"}</Titulo>
       <Escrever aoPublicar={() => lista.recarregar()} />
       {mensagens?.length ? (
-        <ul className="mt-4 divide-y divide-linha">
-          {mensagens.map((a) => (
-            <Mensagem key={a.id} a={a} />
-          ))}
-        </ul>
+        <ListaDeMensagens mensagens={mensagens} meu={progresso.find((p) => p.usuario_id === eu)} className="mt-4" />
       ) : mensagens ? (
         <p className="mt-8 text-center text-[14px] text-cinza">{!lendo ? "ninguém escreveu ainda." : pagina ? `o que você achou até a pág. ${pagina}?` : "o que você está achando do começo?"}</p>
       ) : lista.erro ? (
