@@ -141,12 +141,13 @@ html[data-modo="escuro"] {
   --color-linha: #444b41; /* border */
   --color-fio: #444b41;
   --color-bege: #62695e;
-  --color-bordo: #ecaabb; /* primary */
-  --color-bordo-escuro: #f3c4d1; /* primary-hover */
-  --color-bordo-suave: #f3c4d1;
-  --color-vinho: #ecaabb;
-  --color-rosa-antigo: #d896a7;
-  --color-rosa-claro: #6e3a4b;
+  /* destaque em areia (cognac claro): o rosa deixava o modo escuro com cara de outro app */
+  --color-bordo: #e3c49b; /* primary */
+  --color-bordo-escuro: #eed6b5; /* primary-hover */
+  --color-bordo-suave: #eed6b5;
+  --color-vinho: #e3c49b;
+  --color-rosa-antigo: #c9a77e;
+  --color-rosa-claro: #574a38;
   --color-rosa-fundo: #3d4439; /* selected */
   --color-oliva: #a8b397; /* success */
   --color-ouro: #e5c17d; /* warning */
@@ -156,25 +157,25 @@ html[data-modo="escuro"] {
   --color-erro: #ea8c9d;
   --color-alerta: #e5c17d;
   --color-sucesso: #a8b397;
-  --color-rosa-editorial: #4a2b36;
+  --color-rosa-editorial: #3a352b;
   --color-progresso: #a8b397;
   --color-progresso-suave: #3a3a33;
   --color-meta: #d5dd76;
   --color-meta-suave: #3b3a2a;
   --color-meta-tinta: #d5dd76;
-  --color-diario: #ecaabb;
-  --color-diario-suave: #45293a;
-  --color-diario-tinta: #ecaabb;
+  --color-diario: #e3c49b;
+  --color-diario-suave: #3a3429;
+  --color-diario-tinta: #e3c49b;
   --color-descoberta: #86a2ff;
   --color-descoberta-suave: #2f3045;
   --color-descoberta-tinta: #a7bbff;
   --color-citacao: #f4c429;
   --color-citacao-suave: #3f3428;
   --color-citacao-tinta: #f1dfa0;
-  --color-grafico-1: #ecaabb;
+  --color-grafico-1: #e3c49b;
   --color-grafico-2: #a3b3e0;
   --color-grafico-3: #a8b397;
-  --color-grafico-4: #d896a7;
+  --color-grafico-4: #c9a77e;
   --color-grafico-5: #d5dd76;
   --color-grafico-6: #f1dfa0;
 }
@@ -195,16 +196,16 @@ html[data-modo="escuro"] .inverso {
 }
 /* a cor de destaque do tema do perfil; no modo escuro, mais clara para ler sobre o fundo escuro */
 .acc-tema { --acc: var(--acc-base); }
-html[data-modo="escuro"] .acc-tema { --acc: color-mix(in srgb, var(--acc-base) 45%, #f2e4db); }
+html[data-modo="escuro"] .acc-tema { --acc: color-mix(in srgb, var(--acc-base) 45%, #f2efe7); }
 .acc-web-tema { --acc-web: var(--acc-web-base); }
-html[data-modo="escuro"] .acc-web-tema { --acc-web: color-mix(in srgb, var(--acc-web-base) 45%, #f2e4db); }
+html[data-modo="escuro"] .acc-web-tema { --acc-web: color-mix(in srgb, var(--acc-web-base) 45%, #f2efe7); }
 
 .jornada-tema {
   --acc: var(--acc-base);
   --acc-fundo: color-mix(in srgb, var(--acc) 6%, transparent);
   --acc-claro: color-mix(in srgb, var(--acc) 18%, transparent);
 }
-html[data-modo="escuro"] .jornada-tema { --acc: color-mix(in srgb, var(--acc-base) 45%, #f2e4db); }
+html[data-modo="escuro"] .jornada-tema { --acc: color-mix(in srgb, var(--acc-base) 45%, #f2efe7); }
 
 /* o logo bordô fica creme no modo escuro */
 html[data-modo="escuro"] img[src$="wordmark-bordo.png"],
@@ -593,11 +594,11 @@ html[data-modo="escuro"] .grao::before { mix-blend-mode: screen; opacity: .08; }
   font-family: var(--font-sans);
 }
 html[data-modo="escuro"] .tokens-app {
-  --color-bordo: #ecaabb; --color-bordo-escuro: #f3c4d1; --color-bordo-suave: #f3c4d1; --color-vinho: #ecaabb;
-  --color-creme: #21191d; --color-creme-quente: #2d2228; --color-papel: #392a32; --color-jornal: #21191d;
-  --color-ameixa: #f2e4db; --color-tinta: #f2e4db; --color-tinta-suave: #e0cec8; --color-cinza: #c6adb5;
-  --color-linha: #523b46; --color-fio: #523b46; --color-bege: #6b5260; --color-rosa-fundo: #52303e;
-  --color-rosa-claro: #6e3a4b; --color-rosa-antigo: #d896a7;
+  --color-bordo: #e3c49b; --color-bordo-escuro: #eed6b5; --color-bordo-suave: #eed6b5; --color-vinho: #e3c49b;
+  --color-creme: #242622; --color-creme-quente: #2c302b; --color-papel: #373c35; --color-jornal: #242622;
+  --color-ameixa: #f2efe7; --color-tinta: #f2efe7; --color-tinta-suave: #d4d6cc; --color-cinza: #b7bdb1;
+  --color-linha: #444b41; --color-fio: #444b41; --color-bege: #62695e; --color-rosa-fundo: #3d4439;
+  --color-rosa-claro: #574a38; --color-rosa-antigo: #c9a77e;
 }
 .tokens-app :is(.font-display, .font-revista) { font-family: var(--font-fraunces), Georgia, serif; }
 
