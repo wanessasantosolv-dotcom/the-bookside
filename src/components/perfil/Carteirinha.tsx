@@ -35,7 +35,7 @@ function IconeVirar({ tamanho = 18, className = "flex-none self-start" }: { tama
   );
 }
 
-const face = "flex min-w-0 flex-col justify-between gap-5 rounded-[20px] p-5";
+const face = "flex min-w-0 flex-col rounded-[20px] p-5";
 
 type Pessoa = { nome: string; foto: string | null; frase: string; tema: string; capaImagem?: string | null; capaPosY?: number; favoritos: LivroSalvo[] };
 
@@ -90,7 +90,9 @@ export function Frente({ p, escuro, sub, proprio, estatica, toque, dados }: {
             </dl>
           ) : null}
         </div>
-        <ul aria-label="favoritos" className={`mt-5 grid gap-2.5 ${largo ? "lg:mt-0 lg:w-[440px] lg:flex-none" : ""}`} style={{ gridTemplateColumns: `repeat(${vagas}, minmax(0, 1fr))` }}>
+        <div className={`mt-5 ${largo ? "lg:mt-0 lg:w-[440px] lg:flex-none" : ""}`}>
+          {p.favoritos.length || proprio ? <p className="mb-2 text-[12px] font-semibold tracking-[.02em] uppercase" style={{ color: cor.acento }}>favoritos de destaque</p> : null}
+        <ul aria-label="favoritos" className="grid gap-2.5" style={{ gridTemplateColumns: `repeat(${vagas}, minmax(0, 1fr))` }}>
           {p.favoritos.map((l) => {
             const capa = <CapaAuto livro={l} className="aspect-[2/3] w-full [&>span:last-child]:hidden" />;
             return <li key={l.id}>{estatica ? capa : <Link href={`/livro/${l.id}`} aria-label={`${l.titulo}, de ${l.autor}`} className="block">{capa}</Link>}</li>;
@@ -103,6 +105,7 @@ export function Frente({ p, escuro, sub, proprio, estatica, toque, dados }: {
               ))
             : null}
         </ul>
+        </div>
       </div>
     </div>
   );
@@ -129,28 +132,33 @@ export function Carteirinha({ p, escuro, proprio, sub, citacao, dados, onCitacao
         <div inert={virada} className="grid" style={lado}>
           <Frente p={p} escuro={escuro} sub={sub} proprio={proprio} dados={dados} toque={toque("ver o verso da carteirinha")} />
         </div>
-        <div inert={!virada} className={`relative ${face}`} style={{ ...lado, transform: "rotateY(180deg)", background: verso.fundo, color: verso.texto }}>
+        <div inert={!virada} className={`relative overflow-hidden ${face}`} style={{ ...lado, transform: "rotateY(180deg)", background: verso.fundo, color: verso.texto }}>
           {toque("ver a frente da carteirinha")}
-          <div className="pointer-events-none relative flex gap-3.5 [&_button]:pointer-events-auto">
-            <div className="min-w-0 flex-1">
+          <span aria-hidden className="pointer-events-none absolute top-3 right-3 flex h-8 items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold backdrop-blur-sm" style={{ background: `${verso.texto}1f` }}><IconeVirar tamanho={14} className="flex-none" />virar</span>
+          <div className="pointer-events-none relative flex flex-1 flex-col justify-center gap-2 py-8 [&_button]:pointer-events-auto">
+            <div className="min-w-0 pr-9">
+              <svg aria-hidden width="26" height="20" viewBox="0 0 26 20" fill="currentColor" className="mb-2" style={{ color: verso.acento, opacity: 0.55 }}><path d="M0 20V11.6C0 7.6 1.1 4.6 3.3 2.6 5.5.9 8 0 10.9 0l.8 3.4c-2 .5-3.5 1.4-4.5 2.6-1 1.2-1.5 2.7-1.5 4.4h5v9.6H0Zm13.9 0V11.6c0-4 1.1-7 3.3-9C19.4.9 21.9 0 24.8 0l.8 3.4c-2 .5-3.5 1.4-4.5 2.6-1 1.2-1.5 2.7-1.5 4.4h5v9.6h-10.7Z" /></svg>
               {citacao ? (
                 <blockquote>
-                  <p className={`line-clamp-6 font-revista leading-[1.35] break-words ${citacao.texto.length > 130 ? "text-[17px]" : "text-[22px]"}`}>“{citacao.texto.replace(/^["“”'«]+|["“”'»]+$/g, "")}”</p>
+                  <p className={`line-clamp-6 font-revista leading-[1.35] break-words ${citacao.texto.length > 130 ? "text-[17px]" : "text-[22px]"}`}>{citacao.texto.replace(/^["“”'«]+|["“”'»]+$/g, "")}</p>
                   <footer className="mt-2 text-[13px]" style={{ color: verso.acento }}>{[citacao.autor, citacao.livro].filter(Boolean).join(", ")}</footer>
                 </blockquote>
-              ) : null}
-              {onCitacao ? <button type="button" onClick={onCitacao} className="min-h-11 text-[14px] font-semibold" style={{ color: verso.acento }}>{citacao ? "trocar citação" : "escolher uma citação"}</button> : null}
+              ) : (
+                <p className="font-revista text-[19px] leading-[1.35]" style={{ color: verso.acento }}>guarde aqui uma frase que marcou uma leitura sua</p>
+              )}
+              {onCitacao ? <button type="button" onClick={onCitacao} className="mt-3 min-h-11 text-[14px] font-semibold" style={{ color: verso.acento }}>{citacao ? "trocar citação" : "escolher uma citação"}</button> : null}
             </div>
-            <span style={{ color: verso.acento }}><IconeVirar /></span>
           </div>
-          <dl className="pointer-events-none relative grid grid-cols-[auto_minmax(0,1fr)] gap-x-[18px] gap-y-2 text-[15px] leading-snug [&_a]:pointer-events-auto">
-            {dados.map((d) => (
-              <div key={d.rotulo} className="contents">
-                <dt style={{ color: verso.acento }}>{d.rotulo}</dt>
-                <dd className="break-words">{d.valor}</dd>
-              </div>
-            ))}
-          </dl>
+          {dados.length ? (
+            <dl className="pointer-events-none relative grid grid-cols-[auto_minmax(0,1fr)] gap-x-[18px] gap-y-2 border-t pt-4 text-[15px] leading-snug [&_a]:pointer-events-auto" style={{ borderColor: `${verso.texto}26` }}>
+              {dados.map((d) => (
+                <div key={d.rotulo} className="contents">
+                  <dt style={{ color: verso.acento }}>{d.rotulo}</dt>
+                  <dd className="break-words">{d.valor}</dd>
+                </div>
+              ))}
+            </dl>
+          ) : null}
         </div>
       </div>
     </section>
