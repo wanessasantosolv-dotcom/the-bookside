@@ -8,7 +8,8 @@ import { AppShell } from "@/components/AppShell";
 import { CapaLivro } from "@/components/CapaLivro";
 import { PerfilEditorial, type AbaDoPerfil } from "@/components/perfil/PerfilEditorial";
 import { EstantesDela } from "@/components/perfil/DaAmiga";
-import { JornadaNoPerfil } from "@/components/perfil/JornadaNoPerfil";
+import { JornadaEmFaixas } from "@/components/numeros/jornada/JornadaEmFaixas";
+import { ResenhasDela } from "@/components/perfil/ResenhasDela";
 import {
   Carregando,
   ComConta,
@@ -23,7 +24,7 @@ import { estanteDoPerfil } from "@/lib/temas";
 import { calcularMatch, rotuloDoMatch, type Match } from "@/lib/match";
 import { linkDaAutoria } from "@/lib/autores";
 import { AnelMatch } from "@/components/social/AnelMatch";
-import { estrelas, numerosDoPerfil, porDataDeLeitura } from "@/lib/estantes";
+import { porDataDeLeitura } from "@/lib/estantes";
 import { useModoEscuro } from "@/components/Aparencia";
 import {
   perfilInicial,
@@ -249,9 +250,6 @@ function PerfilDela({ usuario }: { usuario: string }) {
   );
 
   const nomeCurto = (p.nome || p.usuario).split(" ")[0].toLowerCase();
-  const resenhasDela = p.livros
-    .filter((l) => l.resenha?.trim())
-    .sort((a, b) => (b.lidoEm ?? "").localeCompare(a.lidoEm ?? ""));
 
   return (
     <div style={{ ...estilo, ...estanteDoPerfil(p.estiloEstante, p.tema, modoEscuro).estilo }} data-previa-estante={estanteDoPerfil(p.estiloEstante, p.tema, modoEscuro).atributo} className="acc-tema">
@@ -265,30 +263,9 @@ function PerfilDela({ usuario }: { usuario: string }) {
         aba={aba}
         onAba={mudarAba}
         conteudoAba={{
-          jornada: <JornadaNoPerfil de={{ livros: p.livros ?? [], meta: p.meta || null, nome: nomeCurto }} />,
-          resenhas: resenhasDela.length ? (
-            <ul className="border-t border-[var(--linha)]">
-              {resenhasDela.map((l) => (
-                <li key={l.id} className="flex gap-4 border-b border-[var(--linha)] py-6">
-                  <Link href={`/livro/${l.id}`} className="w-[72px] flex-none lg:w-[90px]">
-                    <CapaLivro titulo={l.titulo} capa={l.capa} cor={corDoLivro(l.id)} className="w-full [&>span:last-child]:hidden" />
-                  </Link>
-                  <div className="min-w-0 flex-1">
-                    <Link href={`/livro/${l.id}`} className="font-revista text-[20px] leading-tight text-[var(--acc)] hover:underline">
-                      {l.titulo}
-                    </Link>
-                    <p className="mt-0.5 text-[12px] text-[var(--suave)]">
-                      {l.autor}
-                      {l.nota ? <span className="ml-2 text-[var(--acc)]">{estrelas(l.nota)}</span> : null}
-                    </p>
-                    <p className="mt-3 line-clamp-6 text-[15px] leading-[1.65] whitespace-pre-line">{l.resenha}</p>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="text-[14px] text-[var(--suave)]">este leitor ainda não publicou resenhas.</p>
-          ),
+          // a jornada já traz as próprias margens
+          jornada: <div className="-mx-5 -mt-5 lg:-mx-10 lg:-mt-8"><JornadaEmFaixas de={{ livros: p.livros, meta: p.meta || null }} /></div>,
+          resenhas: <ResenhasDela livros={p.livros} fixada={p.resenhaFixada} />,
           estantes: <EstantesDela p={p} base={base} nome={nomeCurto} />,
         }}
       />

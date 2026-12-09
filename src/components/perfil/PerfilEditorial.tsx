@@ -547,7 +547,7 @@ export function PerfilEditorial({
           <header className="flex items-center gap-3 px-5 pt-4 pb-2 lg:px-2 lg:pt-8">
             <Foto p={p} tamanho={44} />
             <span className="min-w-0 flex-1">
-              <span className="block truncate font-display text-[22px] leading-tight font-semibold text-[var(--acc)] italic">{nome}</span>
+              <span className="block truncate text-[18px] leading-tight font-medium">{nome}</span>
               <span className="block text-[12px] text-[var(--suave)]">@{p.usuario}</span>
             </span>
             {proprio ? null : acoesDela}

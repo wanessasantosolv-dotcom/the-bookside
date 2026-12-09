@@ -50,6 +50,7 @@ function Estante({ grupos, faltam, altura, className }: { grupos: { m: number; l
   );
 }
 
+/** `alheia` nos detalhes: é a jornada de outra pessoa, vista no perfil dela */
 export function DetalheAno({ n, dias, semData, atual }: { n: Numeros; dias: number; semData: number; atual: boolean }) {
   const grupos = [...MESES.keys(), -1].map((m) => ({ m, livros: n.lidos.filter((l) => mesDe(l) === m) })).filter((g) => g.livros.length);
   const resumo = juntar([
@@ -230,7 +231,7 @@ const COR_AUTORIA: Record<CategoriaAutoria, string> = {
 
 export type GeneroLido = { nome: string; livros: LivroSalvo[] };
 
-export function DetalheGeneros({ n, generos }: { n: Numeros; generos: GeneroLido[] }) {
+export function DetalheGeneros({ n, generos, alheia }: { n: Numeros; generos: GeneroLido[]; alheia?: boolean }) {
   const sem = n.total - generos.reduce((t, g) => t + g.livros.length, 0);
   const maior = Math.max(1, ...generos.map((g) => g.livros.length));
   const chave = [...new Set(n.lidos.flatMap((l) => autoresDoLivro(l.autor)))].sort().join("|");
@@ -285,12 +286,12 @@ export function DetalheGeneros({ n, generos }: { n: Numeros; generos: GeneroLido
             <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[15px]">
               {partes.map((p) => <li key={p.categoria} className="flex items-center gap-1.5"><Estrela cor={COR_AUTORIA[p.categoria]} className="size-3.5" />{rotuloAutoria[p.categoria]} · {p.qtd}</li>)}
             </ul>
-            <p className="mt-2 text-[12px] text-cinza">Pelo Wikidata e pelas suas correções.</p>
+            <p className="mt-2 text-[12px] text-cinza">{alheia ? "Pelo Wikidata." : "Pelo Wikidata e pelas suas correções."}</p>
           </>
         )}
         {ranking.length ? (
           <>
-            <h3 className={`mt-7 ${titulo}`}>quem você mais leu</h3>
+            <h3 className={`mt-7 ${titulo}`}>{alheia ? "quem mais leu" : "quem você mais leu"}</h3>
             <ol className="mt-1">
               {ranking.map((a, i) => (
                 <li key={a.nome}>
@@ -328,7 +329,7 @@ export function marcantesDoAno(n: Numeros) {
   ].filter((d): d is { rotulo: string; valor: string; livro: LivroSalvo } => !!d);
 }
 
-export function DetalheMarcantes({ n }: { n: Numeros }) {
+export function DetalheMarcantes({ n, alheia }: { n: Numeros; alheia?: boolean }) {
   const lista = marcantesDoAno(n);
   const [i, setI] = useState(0);
   const d = lista[i] ?? lista[0];
@@ -367,7 +368,7 @@ export function DetalheMarcantes({ n }: { n: Numeros }) {
             </button>
           ))}
         </div>
-        <Frases />
+        {alheia ? null : <Frases />}
       </Folha>
     </>
   );
@@ -377,7 +378,7 @@ export function DetalheMarcantes({ n }: { n: Numeros }) {
 
 export type PaisLido = { pais: Pais; qtd: number; livros: LivroSalvo[] };
 
-export function DetalhePaises({ lista, total }: { lista: PaisLido[]; total: number }) {
+export function DetalhePaises({ lista, total, alheia }: { lista: PaisLido[]; total: number; alheia?: boolean }) {
   const [nome, setNome] = useState(lista[0].pais.nome);
   const p = lista.find((x) => x.pais.nome === nome) ?? lista[0];
   const sem = total - lista.reduce((t, x) => t + x.qtd, 0);
@@ -401,7 +402,7 @@ export function DetalhePaises({ lista, total }: { lista: PaisLido[]; total: numb
             </button>
           ))}
         </div>
-        <p className="mt-2 text-[12px] text-cinza">{sem > 0 ? `${contar(sem)} sem país identificado. ` : ""}Pelo Wikidata e pelas suas correções.</p>
+        <p className="mt-2 text-[12px] text-cinza">{sem > 0 ? `${contar(sem)} sem país identificado. ` : ""}{alheia ? "Pelo Wikidata." : "Pelo Wikidata e pelas suas correções."}</p>
       </Folha>
     </div>
   );

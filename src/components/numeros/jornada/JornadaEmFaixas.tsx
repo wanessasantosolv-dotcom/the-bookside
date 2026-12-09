@@ -82,9 +82,9 @@ function usePaises(lidos: LivroSalvo[]): PaisLido[] | null {
 }
 
 /** os desafios que a pessoa cumpriu no ano, do mais novo ao mais antigo */
-function useCumpridos(ano: number): Desafio[] {
+function useCumpridos(ano: number, ligado: boolean): Desafio[] {
   const eu = useMeuId();
-  const consulta = useConsulta(async () => (eu ? meusDesafios().catch(() => null) : null), [eu]);
+  const consulta = useConsulta(async () => (eu && ligado ? meusDesafios().catch(() => null) : null), [eu, ligado]);
   return useMemo(() => {
     const fim = new Map((consulta.dados?.participantes ?? []).filter((p) => p.usuario_id === eu && p.concluido_em).map((p) => [p.desafio_id, p.concluido_em!]));
     return (consulta.dados?.desafios ?? [])
@@ -117,10 +117,14 @@ const PAIS_DE_HOJE: [RegExp, Pais][] = [
 ];
 const paisDeHoje = (p: Pais) => PAIS_DE_HOJE.find(([r]) => r.test(p.nome))?.[1] ?? p;
 
-export function JornadaEmFaixas() {
+/** sem `de`, a sua jornada; com `de`, a de outra pessoa, dentro do perfil dela e só para ver */
+export function JornadaEmFaixas({ de }: { de?: { livros: LivroSalvo[]; meta: number | null } } = {}) {
   const hidratado = useHidratado();
-  const livros = usePerfil((s) => s.livros);
-  const meta = usePerfil((s) => s.meta);
+  const meusLivros = usePerfil((s) => s.livros);
+  const minhaMeta = usePerfil((s) => s.meta);
+  const alheia = !!de;
+  const livros = de ? de.livros : meusLivros;
+  const meta = de ? de.meta : minhaMeta;
   const atual = new Date().getFullYear();
   const [ano, setAno] = useState(atual);
   const concluidas = useMemo(() => leiturasConcluidas(livros), [livros]);
@@ -132,21 +136,22 @@ export function JornadaEmFaixas() {
   const n = useMemo(() => calcularNumeros(livros, visivel === atual ? meta : null, visivel), [livros, meta, visivel, atual]);
   const paises = usePaises(n.lidos);
   const generos = useGeneros(n.lidos);
-  const cumpridos = useCumpridos(visivel);
+  const meusCumpridos = useCumpridos(visivel, !alheia);
+  const cumpridos = alheia ? [] : meusCumpridos;
 
   const faixas = useMemo(() => {
     const lista: Faixa[] = [];
     const estrelas = n.meta ? Math.min(30, n.meta) : 0;
     const cheias = n.meta ? Math.min(estrelas, Math.floor((n.total / n.meta) * estrelas)) : 0;
     lista.push({
-      id: "ano", tela: "o seu ano", categoria: "seu ano", titulo: contar(n.total),
+      id: "ano", tela: alheia ? "o ano" : "o seu ano", categoria: alheia ? "o ano" : "seu ano", titulo: contar(n.total),
       sub: !n.meta ? `em ${visivel}` : n.faltam ? `${n.faltam === 1 ? "falta 1" : `faltam ${numero(n.faltam)}`} para a meta de ${numero(n.meta)}` : `meta de ${numero(n.meta)} alcançada`,
       visual: estrelas ? (
         <span aria-hidden className="flex flex-wrap gap-1 text-[var(--acento)]">
           {Array.from({ length: estrelas }, (_, i) => <Estrela key={i} className={`w-4 ${i < cheias ? "" : "opacity-20"}`} />)}
         </span>
       ) : null,
-      detalhe: <DetalheAno n={n} atual={visivel === atual} dias={diasDeLeituraNoAno(livros, visivel)} semData={concluidas.filter((l) => !l.lidoEm).length} />,
+      detalhe: <DetalheAno n={n} atual={!alheia && visivel === atual} dias={diasDeLeituraNoAno(livros, visivel)} semData={alheia ? 0 : concluidas.filter((l) => !l.lidoEm).length} />,
     });
 
     const porMes = MESES.map((_, m) => n.lidos.filter((l) => mesDe(l) === m).length);
@@ -169,14 +174,14 @@ export function JornadaEmFaixas() {
     const genero = generos[0];
     if (n.total)
       lista.push({
-        id: "generos", tela: "gêneros e autoria", categoria: genero ? "gênero mais lido" : "autoria", titulo: genero ? genero.nome : "quem você leu",
+        id: "generos", tela: "gêneros e autoria", categoria: genero ? "gênero mais lido" : "autoria", titulo: genero ? genero.nome : alheia ? "quem leu" : "quem você leu",
         sub: genero ? contar(genero.livros.length) : "",
         visual: genero ? (
           <span aria-hidden className="flex h-2.5 w-full max-w-[200px] overflow-hidden rounded-full bg-[color-mix(in_srgb,var(--texto)_14%,transparent)]">
             {generos.slice(0, 4).map((g, i) => <span key={g.nome} style={{ width: `${(g.livros.length / n.total) * 100}%`, background: CORES_DOS_GENEROS[i] }} />)}
           </span>
         ) : null,
-        detalhe: <DetalheGeneros key={visivel} n={n} generos={generos} />,
+        detalhe: <DetalheGeneros key={visivel} n={n} alheia={alheia} generos={generos} />,
       });
 
     const marcante = marcantesDoAno(n)[0];
@@ -185,31 +190,31 @@ export function JornadaEmFaixas() {
         id: "marcantes", tela: "os que marcaram", categoria: marcante.rotulo, titulo: tituloLimpo(marcante.livro.titulo),
         sub: marcante.valor,
         visual: <span aria-hidden className="absolute right-5 -bottom-7 lg:right-7"><CapaLivro titulo={marcante.livro.titulo} capa={marcante.livro.capa} cor={corDoLivro(marcante.livro.id)} className="w-[68px] rotate-[5deg] lg:w-[96px]" /></span>,
-        detalhe: <DetalheMarcantes key={visivel} n={n} />,
+        detalhe: <DetalheMarcantes key={visivel} n={n} alheia={alheia} />,
       });
 
     if (paises?.length)
       lista.push({
-        id: "paises", tela: "por onde você leu", categoria: "nacionalidades", titulo: paises.length === 1 ? paises[0].pais.nome : `${paises.length} países`,
+        id: "paises", tela: alheia ? "por onde leu" : "por onde você leu", categoria: "nacionalidades", titulo: paises.length === 1 ? paises[0].pais.nome : `${paises.length} países`,
         sub: "",
         visual: (
           <span className="text-[13px] leading-[1.35] opacity-80 lg:text-[14px]">
             {paises.length === 1 ? contar(paises[0].qtd) : paises.length < 4 ? juntar(paises.map((p) => p.pais.nome)) : `${paises.slice(0, 3).map((p) => p.pais.nome).join(", ")} e mais ${paises.length - 3}`}
           </span>
         ),
-        detalhe: <DetalhePaises key={visivel} lista={paises} total={n.total} />,
+        detalhe: <DetalhePaises key={visivel} alheia={alheia} lista={paises} total={n.total} />,
       });
 
     const formato = n.porFormato.filter((f) => f.qtd).sort((a, b) => b.qtd - a.qtd)[0];
     if (formato)
       lista.push({
-        id: "formatos", tela: "seu jeito de ler", categoria: "formato mais lido", titulo: formato.onde,
+        id: "formatos", tela: alheia ? "jeito de ler" : "seu jeito de ler", categoria: "formato mais lido", titulo: formato.onde,
         sub: contar(formato.qtd),
         visual: <span className="text-[13px] leading-[1.35] opacity-80 lg:text-[14px]">{contar(formato.qtd)}</span>,
         detalhe: <DetalheFormatos key={visivel} n={n} />,
       });
     return lista;
-  }, [n, paises, generos, livros, concluidas, visivel, atual]);
+  }, [n, paises, generos, livros, concluidas, visivel, atual, alheia]);
 
   // ── abrir, seguir para a próxima e fechar ──
   const [aberta, setAberta] = useState<Aberta | null>(null);
@@ -332,13 +337,13 @@ export function JornadaEmFaixas() {
     <>
       <div inert={travada} className="flex flex-1 flex-col font-sans">
         <header className="flex h-[54px] flex-none items-center justify-between px-5 lg:h-20 lg:px-10">
-          <h1 className="text-[26px] leading-tight font-medium text-ameixa">jornada</h1>
+          {alheia ? <h2 className="text-[20px] leading-tight font-medium text-ameixa">jornada</h2> : <h1 className="text-[26px] leading-tight font-medium text-ameixa">jornada</h1>}
           <span className="flex items-center gap-3">
-            <Link href="/journal" className="flex h-9 items-center gap-1.5 rounded-full border border-bege px-3.5 text-[14px] font-semibold text-bordo hover:border-bordo">
+            {alheia ? null : <Link href="/journal" className="flex h-9 items-center gap-1.5 rounded-full border border-bege px-3.5 text-[14px] font-semibold text-bordo hover:border-bordo">
               {novidade ? <Estrela className="size-3" /> : null}
               retrospectivas
               {novidade ? <span className="sr-only">, tem uma nova</span> : null}
-            </Link>
+            </Link>}
           <select aria-label="Ano da jornada" value={visivel} onChange={(e) => trocarAno(Number(e.target.value))} className="h-11 bg-creme text-[16px] font-semibold text-bordo">
             {anos.map((y) => <option key={y} value={y}>{y}</option>)}
           </select>
@@ -381,7 +386,7 @@ export function JornadaEmFaixas() {
         </div>
         {!n.total ? (
           <p className="px-5 py-6 text-[15px] text-cinza lg:px-10">
-            Nenhuma leitura concluída em {visivel}. <Link href="/estantes" className="font-semibold text-bordo">Ir para as estantes</Link>
+            Nenhuma leitura concluída em {visivel}. {alheia ? null : <Link href="/estantes" className="font-semibold text-bordo">Ir para as estantes</Link>}
           </p>
         ) : null}
       </div>
@@ -401,7 +406,7 @@ export function JornadaEmFaixas() {
             <div className={`flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto overscroll-contain ${fechando ? "" : css.surge}`}>
               <header className="flex h-16 flex-none items-center pr-2 pl-5 lg:h-20 lg:px-10">
                 <h2 className="min-w-0 flex-1 text-[24px] leading-tight font-bold tracking-[-.03em] lg:text-[32px]">{faixaAberta.tela}</h2>
-                {n.total ? ([["compartilhar", "M12 15V3m0 0L7.5 7.5M12 3l4.5 4.5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"], ["corrigir", "M4 20h4L19 9l-4-4L4 16v4Zm9-13 4 4"]] as const).map(([p, d]) => (
+                {n.total && !alheia ? ([["compartilhar", "M12 15V3m0 0L7.5 7.5M12 3l4.5 4.5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"], ["corrigir", "M4 20h4L19 9l-4-4L4 16v4Zm9-13 4 4"]] as const).map(([p, d]) => (
                   // no celular só o ícone; no computador, com o nome
                   <button key={p} type="button" aria-label={p} onClick={() => setPainel(p)} className="flex h-11 min-w-11 flex-none items-center justify-center gap-2 text-[15px] font-semibold lg:px-3">
                     <svg aria-hidden viewBox="0 0 24 24" className="size-[22px]" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>
