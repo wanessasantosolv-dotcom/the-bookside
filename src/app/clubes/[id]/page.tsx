@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useClube } from "@/components/clube/Contexto";
 import { LidosSemMim } from "@/components/clube/LidosSemMim";
 import { BlocoDaFase } from "@/components/clube/BlocoDaFase";
-import { CartaoEncontro, FaseEscolher, FaseFechar, FaseLendo, NotaPendente } from "@/components/clube/Fases";
+import { CartaoEncontro, FaseEscolher, FaseFechar, FaseLendo, NotaPendente, ProximasDoRodizio } from "@/components/clube/Fases";
 
 /** Primeiros passos de quem acabou de criar o clube. Some sozinho quando tudo estiver feito. */
 function PrimeirosPassos() {
@@ -49,6 +49,7 @@ export default function ClubePage() {
     <>
       <PrimeirosPassos />
       {lendoOuEncontro || (fase === "fechar" && !encontro) ? <CartaoEncontro /> : null}
+      {fase !== "escolher" ? <ProximasDoRodizio /> : null}
       <LidosSemMim />
     </>
   );

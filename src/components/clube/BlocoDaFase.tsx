@@ -1,7 +1,7 @@
 "use client";
 
 import { type ReactNode } from "react";
-import { useClube, type Fase } from "@/components/clube/Contexto";
+import { nomeCurto, useClube, type Fase } from "@/components/clube/Contexto";
 
 /** a estrela de sete pontas do i da marca */
 function Estrela({ x, y, r, cor }: { x: number; y: number; r: number; cor: string }) {
@@ -88,9 +88,18 @@ export const VISUAL: Record<Fase, { nome: string; cor: string; espiar: string; i
 
 /** O que está acontecendo agora e o que vem depois, com os dados do clube. */
 function useFrases(): { agora: string; depois: string } {
-  const { fase, lendo, encontro, sugeridos, membros, progresso, fichasDaVez, jeito, modoEncontro, votacao } = useClube();
+  const { fase, lendo, encontro, sugeridos, membros, progresso, fichasDaVez, jeito, modoEncontro, votacao, rodizio, eu } = useClube();
   const total = membros.length;
   const doClube = (id: string) => membros.some((m) => m.usuario_id === id);
+  if (fase === "escolher" && jeito === "rodizio") {
+    const vez = rodizio.vez;
+    const livro = vez ? rodizio.escolhas.get(vez.usuario_id) : undefined;
+    const quem = !vez ? "alguém" : vez.usuario_id === eu ? "você" : nomeCurto(vez.pessoa.nome) || "alguém";
+    return {
+      agora: vez?.usuario_id === eu ? "É a sua vez de escolher" : `É a vez de ${quem}`,
+      depois: livro ? `${quem === "você" ? "Você escolheu" : `${quem} escolheu`} ${livro.livro.titulo}` : `Quando ${quem} escolher, a leitura começa`,
+    };
+  }
   if (fase === "escolher") {
     const n = sugeridos.length;
     return {
@@ -172,9 +181,10 @@ function useMedida(): { pct: number; legenda: string } | null {
 
 /** O que falta você fazer agora; sem nada pendente, um "tudo certo". */
 function useMinhaVez(): { texto: string; alvo: string } | { feito: string } | null {
-  const { fase, eu, souMembro, sugeridos, progresso, fichasDaVez, jeito, votacao, encontro } = useClube();
+  const { fase, eu, souMembro, sugeridos, progresso, fichasDaVez, jeito, votacao, encontro, rodizio } = useClube();
   if (!souMembro || !eu) return null;
   if (fase === "escolher") {
+    if (jeito === "rodizio") return rodizio.escolhas.has(eu) ? { feito: "Seu livro está escolhido" } : { texto: "Escolher meu livro", alvo: "minha-acao" };
     if (jeito === "votacao" && votacao.aberta) return sugeridos.some((l) => l.votos.some((v) => v.usuario_id === eu)) ? { feito: "Você votou" } : { texto: "Votar", alvo: "minha-acao" };
     return sugeridos.some((l) => l.sugerido_por === eu) ? { feito: "Sua sugestão está lá" } : { texto: "Sugerir livro", alvo: "minha-acao" };
   }

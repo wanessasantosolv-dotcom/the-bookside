@@ -35,9 +35,34 @@ export const fases: { id: Fase; nome: string }[] = [
   { id: "fechar", nome: "Fechar" },
 ];
 
-/** como o clube escolhe: só dois jeitos no começo */
-export type Jeito = "votacao" | "moderacao" | "sorteio";
-export const jeitoDe = (c: Pick<Clube, "escolha">): Jeito => (c.escolha === "votacao" ? "votacao" : c.escolha === "sorteio" ? "sorteio" : "moderacao");
+/** como o clube escolhe a próxima leitura */
+export type Jeito = "votacao" | "moderacao" | "sorteio" | "rodizio";
+export const jeitoDe = (c: Pick<Clube, "escolha">): Jeito => (c.escolha === "votacao" || c.escolha === "sorteio" || c.escolha === "rodizio" ? c.escolha : "moderacao");
+
+/**
+ * Rodízio: uma pessoa por vez escolhe o livro, numa ordem que o clube combina
+ * (metas.rodizio, os ids na ordem; quem entrou depois vai para o fim). A escolha
+ * de cada pessoa é a sugestão mais antiga dela, então dá para saber os próximos.
+ */
+export type Rodizio = { ordem: Membro[]; vez: Membro | null; lendo: Membro | null; escolhas: Map<string, LivroDoClube> };
+export function rodizioDe(c: Pick<Clube, "metas">, membros: Membro[], livros: LivroDoClube[]): Rodizio {
+  const salva = ((c.metas as { rodizio?: string[] } | null | undefined)?.rodizio ?? []).filter((id) => membros.some((m) => m.usuario_id === id));
+  const resto = [...membros].filter((m) => !salva.includes(m.usuario_id)).sort((a, b) => a.entrou_em.localeCompare(b.entrou_em));
+  const ordem = [...salva.map((id) => membros.find((m) => m.usuario_id === id)!), ...resto];
+  const ultima = livros
+    .filter((l) => l.estado !== "sugerido" && !l.livro.historico)
+    .sort((a, b) => (b.iniciado_em ?? b.criado_em).localeCompare(a.iniciado_em ?? a.criado_em))[0];
+  const i = ultima ? ordem.findIndex((m) => m.usuario_id === ultima.sugerido_por) : -1;
+  const escolhas = new Map<string, LivroDoClube>();
+  for (const l of [...livros].filter((x) => x.estado === "sugerido").sort((a, b) => a.criado_em.localeCompare(b.criado_em)))
+    if (l.sugerido_por && !escolhas.has(l.sugerido_por)) escolhas.set(l.sugerido_por, l);
+  return {
+    ordem,
+    vez: ordem.length ? ordem[(i + 1) % ordem.length] : null,
+    lendo: ultima?.estado === "lendo" && i >= 0 ? ordem[i] : null,
+    escolhas,
+  };
+}
 /** se o clube se encontra: sempre (encontro é fase), às vezes (opcional) ou nunca (só lê junto) */
 export type ModoEncontro = "sempre" | "as_vezes" | "nunca";
 export const modoEncontroDe = (c: Pick<Clube, "metas">): ModoEncontro => {
@@ -59,7 +84,7 @@ export const metasCom = (c: Pick<Clube, "metas">, chave: string, valor: unknown)
 export const fasesVisiveis = (modo: ModoEncontro, temEncontro: boolean) => (modo === "sempre" || temEncontro ? fases : fases.filter((f) => f.id !== "encontro"));
 
 /** como o jeito é guardado no banco (coluna clubes.escolha) */
-export const escolhaDoJeito = (j: Jeito) => (j === "votacao" ? "votacao" : j === "sorteio" ? "sorteio" : "moderadora") as "votacao" | "sorteio" | "moderadora";
+export const escolhaDoJeito = (j: Jeito) => (j === "moderacao" ? "moderadora" : j);
 
 export function faseDo(lendo: LivroDoClube | null, encontros: Encontro[], agora = Date.now()): { fase: Fase; encontro: Encontro | null } {
   if (!lendo) return { fase: "escolher", encontro: null };
@@ -90,6 +115,7 @@ type Valor = {
   fase: Fase;
   encontro: Encontro | null;
   jeito: Jeito;
+  rodizio: Rodizio;
   modoEncontro: ModoEncontro;
   votacao: EstadoVotacao;
   fasesDoClube: { id: Fase; nome: string }[];
@@ -181,6 +207,7 @@ export function ClubeProvedor({ id, children }: { id: string; children: ReactNod
       fase,
       encontro,
       jeito: jeitoDe(clube),
+      rodizio: rodizioDe(clube, membros, livros),
       modoEncontro,
       votacao: votacaoDe(clube, sugeridos),
       fasesDoClube: fasesVisiveis(modoEncontro, !!encontro),

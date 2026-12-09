@@ -153,6 +153,8 @@ export default function BemVindaPage() {
               ? "Para escolher a próxima leitura, todo mundo sugere e vota."
               : jeito === "sorteio"
                 ? "Para escolher a próxima leitura, todo mundo sugere e a roleta decide."
+                : jeito === "rodizio"
+                  ? "Cada vez uma pessoa escolhe o livro, numa ordem combinada. Escolha o seu quando quiser."
                 : "Para escolher a próxima leitura, todo mundo sugere e quem organiza decide."}
           </p>
           {fases.length === 3 && modoEncontro === "as_vezes" ? <p className="mt-1 text-[13px] leading-relaxed text-cinza">Se quiserem se encontrar, dá para marcar durante a leitura.</p> : null}

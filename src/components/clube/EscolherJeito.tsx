@@ -8,6 +8,7 @@ const JEITOS: Opcao<Jeito>[] = [
   { id: "votacao", nome: "Votação", texto: "Todo mundo sugere e vota. Quem organiza fecha a votação." },
   { id: "moderacao", nome: "Quem organiza escolhe", texto: "Todo mundo sugere. Quem organiza decide a próxima leitura." },
   { id: "sorteio", nome: "Sorteio", texto: "Todo mundo sugere. A roleta escolhe entre as sugestões." },
+  { id: "rodizio", nome: "Uma pessoa por vez", texto: "Cada um escolhe o livro na sua vez, numa ordem que vocês combinam. Dá para ver os próximos." },
 ];
 
 const ENCONTROS: Opcao<ModoEncontro>[] = [

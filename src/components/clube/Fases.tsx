@@ -9,6 +9,7 @@ import { metasCom, useClube, nomeCurto } from "@/components/clube/Contexto";
 import { Avatares } from "@/components/clube/Pecas";
 import { Avatar } from "@/components/social/Pessoas";
 import {
+  apagarLivroDoClube,
   comecarLeitura,
   desmarcarEncontro,
   editarClube,
@@ -133,11 +134,92 @@ function MudarPrazo({ l, aoFechar }: { l: LivroDoClube; aoFechar: () => void }) 
   );
 }
 
+// ───────── rodízio: a ordem de quem escolhe ─────────
+
+/**
+ * A ordem do rodízio, com o livro que cada pessoa já escolheu. Quem organiza
+ * muda a ordem com as setas; serve na fase de escolher e ao lado da leitura,
+ * para o clube saber os próximos livros.
+ */
+export function OrdemDoRodizio({ titulo }: { titulo?: string }) {
+  const { clube, rodizio, eu, organizo, recarregar } = useClube();
+  const [ordem, setOrdem] = useState<string[] | null>(null);
+  const [erro, setErro] = useState(false);
+  const ids = ordem ?? rodizio.ordem.map((m) => m.usuario_id);
+  const pessoa = (id: string) => rodizio.ordem.find((m) => m.usuario_id === id);
+
+  async function mover(i: number, para: number) {
+    if (para < 0 || para >= ids.length) return;
+    const nova = [...ids];
+    [nova[i], nova[para]] = [nova[para], nova[i]];
+    setOrdem(nova);
+    setErro(false);
+    try {
+      await editarClube(clube.id, { metas: metasCom(clube, "rodizio", nova) });
+      recarregar();
+    } catch {
+      setOrdem(null);
+      setErro(true);
+    }
+  }
+
+  if (!ids.length) return null;
+  return (
+    <div>
+      {titulo ? <p className={rotulo}>{titulo}</p> : null}
+      <ol className="mt-2 divide-y divide-linha">
+        {ids.map((id, i) => {
+          const m = pessoa(id);
+          if (!m) return null;
+          const livro = rodizio.escolhas.get(id);
+          const marca = rodizio.lendo?.usuario_id === id ? "lendo agora" : rodizio.vez?.usuario_id === id ? (rodizio.lendo ? "próxima" : "agora") : null;
+          return (
+            <li key={id} className="flex items-center gap-3 py-2.5">
+              <span className={`grid size-6 flex-none place-items-center rounded-full text-[12px] font-semibold ${marca ? "bg-bordo text-creme" : "border border-linha text-cinza"}`}>{i + 1}</span>
+              <Avatar pessoa={m.pessoa} tamanho={32} />
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-[14px] font-semibold text-tinta">
+                  {id === eu ? "você" : nomeCurto(m.pessoa.nome) || m.pessoa.usuario}
+                  {marca ? <span className="ml-2 text-[12px] font-semibold text-bordo">{marca}</span> : null}
+                </p>
+                <p className="truncate text-[12px] text-cinza">{livro ? livro.livro.titulo : rodizio.lendo?.usuario_id === id ? "está sendo lido" : "ainda não escolheu"}</p>
+              </div>
+              {livro ? <CapaAuto livro={livro.livro} className="h-12 w-8 flex-none rounded-[2px]" /> : null}
+              {organizo && ids.length > 1 ? (
+                <span className="flex flex-none flex-col">
+                  <button type="button" aria-label={`Subir ${nomeCurto(m.pessoa.nome)}`} disabled={i === 0} onClick={() => mover(i, i - 1)} className="grid h-6 w-9 place-items-center text-bordo disabled:opacity-25">
+                    <svg aria-hidden width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m6 15 6-6 6 6" /></svg>
+                  </button>
+                  <button type="button" aria-label={`Descer ${nomeCurto(m.pessoa.nome)}`} disabled={i === ids.length - 1} onClick={() => mover(i, i + 1)} className="grid h-6 w-9 place-items-center text-bordo disabled:opacity-25">
+                    <svg aria-hidden width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6" /></svg>
+                  </button>
+                </span>
+              ) : null}
+            </li>
+          );
+        })}
+      </ol>
+      {erro ? <p role="alert" className="mt-1 text-[13px] text-erro">Só quem modera o clube muda a ordem.</p> : null}
+    </div>
+  );
+}
+
+/** ao lado da leitura: quem escolhe depois, para o clube já saber os próximos livros */
+export function ProximasDoRodizio() {
+  const { jeito, rodizio } = useClube();
+  if (jeito !== "rodizio" || rodizio.ordem.length < 2) return null;
+  return (
+    <Cartao>
+      <OrdemDoRodizio titulo="Próximas leituras" />
+    </Cartao>
+  );
+}
+
 // ───────── 1 · escolher ─────────
 
 export function FaseEscolher() {
-  const { clube, sugeridos, membros, jeito, organizo, eu, recarregar, votacao } = useClube();
-  const [buscando, setBuscando] = useState<"sugerir" | "escolher" | null>(null);
+  const { clube, sugeridos, membros, jeito, organizo, eu, recarregar, votacao, rodizio } = useClube();
+  const [buscando, setBuscando] = useState<"sugerir" | "escolher" | "meu" | null>(null);
   const [ate, setAte] = useState(daquiA(3));
   const hojeIso = daquiA(0);
   // na votação: primeiro sugestões, depois votação aberta (com data para acabar, se quiser)
@@ -156,6 +238,9 @@ export function FaseEscolher() {
   const restam = clube.limite_sugestoes && feitas.dados !== undefined ? Math.max(0, clube.limite_sugestoes - feitas.dados) : null;
   const nome = (id: string | null) => nomeCurto(membros.find((m) => m.usuario_id === id)?.pessoa.nome) || "alguém";
   const alvo = sugeridos.find((l) => l.id === (escolhido ?? sugeridos[0]?.id)) ?? null;
+  // rodízio: o livro da pessoa da vez é o que começa
+  const daVez = jeito === "rodizio" && rodizio.vez ? rodizio.escolhas.get(rodizio.vez.usuario_id) ?? null : null;
+  const minha = eu ? rodizio.escolhas.get(eu) : undefined;
 
   async function alternarVoto(l: LivroDoClube) {
     const votei = l.votos.some((v) => v.usuario_id === eu);
@@ -183,21 +268,21 @@ export function FaseEscolher() {
     }
   }
 
-  async function comecar() {
-    if (!alvo) return;
+  async function comecar(l = alvo) {
+    if (!l) return;
     setOcupado(true);
     setErro(null);
     try {
-      await comecarLeitura(clube.id, alvo.id, prazo || null);
+      await comecarLeitura(clube.id, l.id, prazo || null);
       // a próxima rodada começa de novo pelas sugestões
       if ((clube.metas as { votacao?: unknown } | null)?.votacao) await editarClube(clube.id, { metas: metasCom(clube, "votacao", null) }).catch(() => {});
       if (jeito === "sorteio" && sorteado)
         await publicarAtividade({
           tipo: "clube",
-          livro: alvo.livro,
-          texto: `sorteou a próxima leitura: ${alvo.livro.titulo}`,
+          livro: l.livro,
+          texto: `sorteou a próxima leitura: ${l.livro.titulo}`,
           clube_id: clube.id,
-          sorteio: { ids: sugeridos.map((x) => x.id), escolhido: alvo.id },
+          sorteio: { ids: sugeridos.map((x) => x.id), escolhido: l.id },
         }).catch(() => {});
       recarregar();
     } catch {
@@ -243,6 +328,70 @@ export function FaseEscolher() {
         {erro ? <p role="alert" className="mt-2 text-[13px] text-erro">{erro}</p> : null}
       </Cartao>
     );
+
+  if (jeito === "rodizio") {
+    const vez = rodizio.vez;
+    const quem = !vez ? "" : vez.usuario_id === eu ? "você" : nomeCurto(vez.pessoa.nome) || "alguém";
+    const naRoda = !!eu && rodizio.ordem.some((m) => m.usuario_id === eu);
+    return (
+      <Cartao>
+        <p className={rotulo}>Próxima leitura</p>
+        <h2 className="mt-1 font-revista text-[24px] leading-tight text-ameixa">{vez?.usuario_id === eu ? "Sua vez de escolher" : `Vez de ${quem}`}</h2>
+        <p className="mt-1 text-[13px] leading-relaxed text-cinza">
+          {daVez ? `${quem === "você" ? "Você escolheu" : `${quem} escolheu`} ${daVez.livro.titulo}.` : `${quem === "você" ? "Escolha o livro" : `${quem} ainda não escolheu o livro`}.`} Cada um escolhe na sua vez e pode deixar o livro pronto antes.
+        </p>
+        {daVez ? (
+          <div className="mt-4 flex items-center gap-4">
+            <CapaAuto livro={daVez.livro} className="h-[108px] w-[72px] flex-none rounded-[4px] shadow-sm" />
+            <div className="min-w-0">
+              <p className="font-revista text-[20px] leading-tight text-ameixa">{daVez.livro.titulo}</p>
+              <p className="mt-0.5 text-[13px] text-cinza">{daVez.livro.autor}</p>
+            </div>
+          </div>
+        ) : null}
+
+        <div className="mt-5 border-t border-linha pt-4">
+          <OrdemDoRodizio titulo="A ordem" />
+        </div>
+
+        {buscando === "meu" ? (
+          <div className="mt-4">
+            <BuscarLivro
+              rotulo={minha ? "Trocar o meu livro" : "Escolher o meu livro"}
+              acao="Escolher"
+              aoFechar={() => setBuscando(null)}
+              aoEscolher={async (livro) => {
+                try {
+                  await sugerir(clube.id, livro, "");
+                } catch {
+                  throw new Error(clube.limite_sugestoes ? `O limite do clube é ${clube.limite_sugestoes} por mês.` : "Não deu para escolher agora.");
+                }
+                // fica só o livro novo
+                const antigos = sugeridos.filter((l) => l.sugerido_por === eu);
+                await Promise.all(antigos.map((l) => apagarLivroDoClube(l.id).catch(() => {})));
+                setBuscando(null);
+                recarregar();
+              }}
+            />
+          </div>
+        ) : naRoda ? (
+          <button type="button" onClick={() => setBuscando("meu")} className={`${botaoLeve} mt-4 w-full`}>
+            {minha ? `Trocar o meu livro · ${minha.livro.titulo}` : "Escolher o meu livro"}
+          </button>
+        ) : null}
+
+        {organizo && daVez && !buscando ? (
+          <div className="mt-5 border-t border-linha pt-4">
+            <AteQuando valor={prazo} aoMudar={setPrazo} />
+            <button type="button" disabled={ocupado} onClick={() => comecar(daVez)} className={`${botao} mt-3`}>
+              {ocupado ? "Começando…" : `Começar ${daVez.livro.titulo}`}
+            </button>
+          </div>
+        ) : null}
+        {erro ? <p role="alert" className="mt-2 text-[13px] text-erro">{erro}</p> : null}
+      </Cartao>
+    );
+  }
 
   return (
     <Cartao>
@@ -409,7 +558,7 @@ export function FaseEscolher() {
           <div className="mt-3">
             <AteQuando valor={prazo} aoMudar={setPrazo} />
           </div>
-          <button type="button" disabled={ocupado} onClick={comecar} className={`${botao} mt-3`}>
+          <button type="button" disabled={ocupado} onClick={() => comecar()} className={`${botao} mt-3`}>
             {ocupado ? "Começando…" : jeito === "votacao" ? "Fechar votação e começar" : "Começar a leitura"}
           </button>
         </div>
