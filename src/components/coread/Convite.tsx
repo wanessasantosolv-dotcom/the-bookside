@@ -16,7 +16,7 @@ export const linkDoConvite = (l: Pick<Coread, "codigo">) =>
 export function useCompartilharConvite(l: Coread) {
   const [copiado, setCopiado] = useState<"" | "link" | "convite">("");
   const link = linkDoConvite(l);
-  const texto = `wanna co-read? vamos ler "${l.livro.titulo}" juntas no the bookside. código: ${l.codigo}`;
+  const texto = `vamos ler "${l.livro.titulo}" no the bookside? código: ${l.codigo}`;
   const marcar = (q: "link" | "convite") => {
     setCopiado(q);
     setTimeout(() => setCopiado(""), 2000);
@@ -25,7 +25,7 @@ export function useCompartilharConvite(l: Coread) {
     copiado,
     async compartilhar() {
       try {
-        if (navigator.share) await navigator.share({ title: `co-read · ${l.livro.titulo}`, text: texto, url: link });
+        if (navigator.share) await navigator.share({ title: `ler junto · ${l.livro.titulo}`, text: texto, url: link });
         else {
           await navigator.clipboard.writeText(`${texto}\n${link}`);
           marcar("convite");

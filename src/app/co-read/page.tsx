@@ -11,41 +11,12 @@ import { ComConta, ErroOuFalta } from "@/components/social/Estados";
 import { Avatar } from "@/components/social/Pessoas";
 import { botaoPrincipal } from "@/components/coread/Convite";
 import { ConviteEnviado, ConviteRecebido } from "@/components/coread/Convites";
-import {
-  COR,
-  Carimbo,
-  ESTILOS,
-  Envelope,
-  MarcadorLeitora,
-  Marcadores,
-  coresDasLeitoras,
-  estiloDe,
-  ordemDasLeitoras,
-} from "@/components/coread/Marca";
-import {
-  type Coread,
-  dataCurta,
-  diasAte,
-  emComum,
-  encerrada,
-  concluidaPorTodas,
-  fimDe,
-  naLeitura,
-  pctDe,
-  totalDe,
-  ultimaAtividade,
-} from "@/components/coread/calculos";
+import { LerJunto } from "@/components/coread/LerJunto";
+import { Carimbo, Envelope } from "@/components/coread/Marca";
+import { type Coread, dataCurta, encerrada, concluidaPorTodas, fimDe, naLeitura } from "@/components/coread/calculos";
 import { corDoLivro } from "@/lib/cores";
-import {
-  aceitarConvite,
-  entrarComCodigo,
-  minhasLeiturasJuntas,
-  recadosGuardados,
-  recadosRecentes,
-  recusarConvite,
-  vistoEm,
-} from "@/lib/lerjunto";
-import { nomeDe, pessoasPorId, quandoFoi, useConsulta, useMeuId, type PessoaResumo } from "@/lib/social";
+import { entrarComCodigo, minhasLeiturasJuntas, recadosGuardados, recadosRecentes, vistoEm } from "@/lib/lerjunto";
+import { nomeDe, pessoasPorId, useConsulta, useMeuId, type PessoaResumo } from "@/lib/social";
 
 type Aba = "andamento" | "convites" | "nossas";
 const ABAS: { id: Aba; nome: string }[] = [
@@ -53,97 +24,6 @@ const ABAS: { id: Aba; nome: string }[] = [
   { id: "convites", nome: "convites" },
   { id: "nossas", nome: "nossas leituras" },
 ];
-
-/* ───────── cartão de uma leitura em andamento ───────── */
-function CartaoLeitura({
-  l,
-  eu,
-  mensagens,
-  novas,
-  destaque,
-}: {
-  l: Coread;
-  eu: string | null;
-  mensagens: { criado_em: string }[];
-  novas: number;
-  destaque?: boolean;
-}) {
-  const e = ESTILOS[estiloDe(l)];
-  const total = totalDe(l);
-  const cores = coresDasLeitoras(l.pessoas);
-  const gente = ordemDasLeitoras(naLeitura(l));
-  const mostrar = gente.slice(0, destaque ? 6 : 4);
-  const comum = emComum(l);
-  const prazo = l.prazo ? diasAte(l.prazo) : null;
-  return (
-    <li className={destaque ? "lg:col-span-2" : ""}>
-      <Link
-        href={`/co-read/${l.id}`}
-        className={`group relative grid gap-4 overflow-hidden rounded-[4px] p-4 transition-shadow hover:shadow-[0_14px_28px_-22px_rgba(80,25,39,.55)] sm:p-5 ${
-          destaque ? "grid-cols-[96px_minmax(0,1fr)] sm:grid-cols-[150px_minmax(0,1fr)] lg:gap-8 lg:p-7" : "grid-cols-[76px_minmax(0,1fr)] sm:grid-cols-[88px_minmax(0,1fr)]"
-        }`}
-        style={{ background: e.fundo }}
-      >
-        <Marcadores
-          tamanho={destaque ? 110 : 76}
-          cores={[e.tinta, e.destaque]}
-          linha={false}
-          className="pointer-events-none absolute -right-3 -bottom-4 opacity-[.18] transition-transform duration-500 group-hover:-translate-y-1 motion-reduce:transition-none"
-        />
-        <CapaLivro titulo={l.livro.titulo} capa={l.livro.capa} cor={corDoLivro(l.livro.id)} className="w-full -rotate-[1.5deg] [&>span:last-child]:hidden" />
-        <div className="relative min-w-0">
-          <p className="font-texto text-[11px] font-medium tracking-[.06em] uppercase" style={{ color: e.tinta, opacity: 0.7 }}>
-            {l.nome ? l.nome : "leitura compartilhada"}
-          </p>
-          <h3 className={`mt-1 font-revista leading-[1.1] ${destaque ? "text-[26px] sm:text-[34px]" : "text-[21px]"}`} style={{ color: e.tinta }}>
-            {l.livro.titulo}
-          </h3>
-          <p className="mt-0.5 truncate text-[12px] text-tinta-suave">{l.livro.autor}</p>
-
-          {/* uma barrinha para cada leitora — nunca uma barra só somando todo mundo */}
-          <ul className="mt-3.5 space-y-1.5">
-            {mostrar.map((p) => {
-              const cor = cores.get(p.usuario_id)!;
-              const pct = pctDe(p, total);
-              return (
-                <li key={p.usuario_id} className="flex items-center gap-2 text-[12px]">
-                  <MarcadorLeitora cor={cor} tamanho={13} />
-                  <span className="w-[74px] flex-none truncate text-ameixa sm:w-[96px]">{p.usuario_id === eu ? "você" : nomeDe(p.pessoa)}</span>
-                  <span className="block h-[5px] min-w-0 flex-1 rounded-full bg-white/70" aria-hidden>
-                    <span className="block h-full rounded-full" style={{ width: `${Math.max(pct, 2)}%`, background: cor }} />
-                  </span>
-                  <span className="w-[54px] flex-none text-right tabular-nums text-tinta-suave">
-                    {p.terminou ? "concluiu" : p.estado === "pausou" ? "pausou" : total ? `${pct}%` : p.pagina ? `p. ${p.pagina}` : "—"}
-                  </span>
-                </li>
-              );
-            })}
-            {gente.length > mostrar.length ? <li className="pl-5 text-[11px] text-cinza">+ {gente.length - mostrar.length} pessoas</li> : null}
-          </ul>
-
-          <p className="mt-3.5 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-tinta-suave">
-            {comum && gente.length > 1 ? <span>juntas até {comum.pct}%</span> : null}
-            {prazo !== null ? <span>{prazo > 0 ? `faltam ${prazo} ${prazo === 1 ? "dia" : "dias"}` : prazo === 0 ? "termina hoje" : "prazo passou"}</span> : <span>ritmo livre</span>}
-            <span>mexeu {quandoFoi(ultimaAtividade(l, mensagens))}</span>
-            {mensagens.length ? (
-              <span>
-                {mensagens.length} {mensagens.length === 1 ? "mensagem" : "mensagens"}
-                {novas ? (
-                  <b className="ml-1 font-semibold" style={{ color: COR.vinho }}>
-                    · {novas} {novas === 1 ? "nova" : "novas"}
-                  </b>
-                ) : null}
-              </span>
-            ) : null}
-          </p>
-          <span className="mt-3 inline-flex items-center gap-1 text-[13px] font-semibold" style={{ color: e.tinta }}>
-            continuar a leitura <span className="transition-transform group-hover:translate-x-0.5">→</span>
-          </span>
-        </div>
-      </Link>
-    </li>
-  );
-}
 
 /* ───────── nossas leituras: o acervo ───────── */
 function Acervo({ lista, eu }: { lista: Coread[]; eu: string | null }) {
@@ -248,7 +128,7 @@ function Vazio({ frase, texto, acao = false }: { frase: string; texto: string; a
       <p className="mt-1.5 max-w-[380px] text-[14px] text-tinta-suave">{texto}</p>
       {acao ? (
         <Link href="/co-read/novo" className={`${botaoPrincipal} mt-5`}>
-          + novo co-read
+          + nova leitura
         </Link>
       ) : null}
     </div>
@@ -370,70 +250,7 @@ function Conteudo() {
         ) : !dados ? (
           <p className="font-accent text-sm text-cinza italic">abrindo as leituras…</p>
         ) : aba === "andamento" ? (
-          <div className="space-y-10">
-            {recebidos.length ? (
-              <button type="button" onClick={() => irPara("convites")} className="flex w-full items-center gap-3 border-y border-dashed border-bordo/40 py-3 text-left">
-                <Envelope tamanho={34} />
-                <span className="text-[14px] text-ameixa">
-                  {recebidos.length === 1 ? "você tem um convite para ler junto" : `você tem ${recebidos.length} convites para ler junto`}
-                </span>
-                <span className="ml-auto text-[13px] font-semibold text-bordo">ver →</span>
-              </button>
-            ) : null}
-            {andamento.length ? (
-              <ul className="grid gap-5 lg:grid-cols-2">
-                {andamento.map((l) => (
-                  <CartaoLeitura key={l.id} l={l} eu={eu} mensagens={msgsDe(l.id)} novas={novasDe(l.id)} destaque={andamento.length === 1} />
-                ))}
-              </ul>
-            ) : (
-              <Vazio frase="good books, better company." texto="escolha um livro e convide alguém para ler com você." acao />
-            )}
-            {avisos.length ? (
-              <section aria-labelledby="t-avisos">
-                <Titulo id="t-avisos" className="pb-2">
-                  enquanto você estava fora
-                </Titulo>
-                <ul>
-                  {avisos.slice(0, 5).map((a, i) => (
-                    <li key={i} className="border-b border-linha lg:border-fio">
-                      <Link href={`/co-read/${a.id}?aba=conversa`} className="flex min-h-12 items-center gap-3 py-2 text-[14px] text-ameixa hover:text-bordo">
-                        <MarcadorLeitora cor={COR.rosa} tamanho={14} />
-                        <span className="min-w-0 flex-1">{a.texto}</span>
-                        {a.quando ? <span className="flex-none text-[11px] text-cinza">{quandoFoi(a.quando)}</span> : null}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            ) : null}
-            {nossas.length ? (
-              <section aria-labelledby="t-nossas-previa">
-                <div className="flex items-baseline justify-between border-b border-linha pb-2 lg:border-fio">
-                  <Titulo id="t-nossas-previa">
-                    nossas leituras
-                  </Titulo>
-                  <button type="button" onClick={() => irPara("nossas")} className="text-[13px] font-semibold text-bordo hover:underline">
-                    ver todas
-                  </button>
-                </div>
-                <ul className="mt-4 flex gap-5 overflow-x-auto pb-2 [scrollbar-width:none]">
-                  {nossas.slice(0, 6).map((l, i) => (
-                    <li key={l.id} className="w-[92px] flex-none sm:w-[110px]">
-                      <Link href={`/co-read/${l.id}`} className="group block">
-                        <span className="relative block">
-                          <CapaLivro titulo={l.livro.titulo} capa={l.livro.capa} cor={corDoLivro(l.livro.id)} className={`w-full ${i % 2 ? "rotate-1" : "-rotate-1"} ${concluidaPorTodas(l) ? "" : "saturate-[.55]"} [&>span:last-child]:hidden`} />
-                          {concluidaPorTodas(l) ? <Carimbo texto="lemos juntas" tamanho={46} className="absolute -right-2 -bottom-2 rotate-[-14deg]" /> : null}
-                        </span>
-                        <span className="mt-2 line-clamp-2 block text-[12px] leading-tight text-ameixa group-hover:underline">{l.livro.titulo}</span>
-                        <span className="block text-[11px] text-cinza">{dataCurta(fimDe(l) ?? l.criado_em)}</span>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            ) : null}
-          </div>
+          <LerJunto semTitulo aoMudar={consulta.recarregar} />
         ) : aba === "convites" ? (
           <div className="space-y-10">
             <section aria-labelledby="t-recebidos">
@@ -501,11 +318,10 @@ export default function CoreadPage() {
           {/* cabeçalho da experiência: o seletor acima já diz que é o co-read */}
           <div className="mb-3 flex items-end justify-between gap-4">
             <div>
-              <Titulo>lendo juntos</Titulo>
-              <p className="mt-1 font-texto text-[12px] text-cinza">different bookmarks, same story.</p>
+              <Titulo>ler junto</Titulo>
             </div>
             <Link href="/co-read/novo" className={botaoPrincipal}>
-              + novo co-read
+              + nova leitura
             </Link>
           </div>
           <ComConta>
