@@ -8,7 +8,7 @@ Uma área por vez: investigar → propor → **esperar aprovação** → impleme
 ## Áreas
 | # | Área | Prior. | Situação | Pendências | Compl. | Depende de | Pronto quando |
 |---|---|---|---|---|---|---|---|
-| 1 | Dados, segurança e Supabase | P2 | Aguardando validação | SQL de `curtidas_estantes`; rodar SQL das cartas; reescrever 4 testes antigos | Baixa | consulta no banco | curtidas versionadas e cartas aparecendo |
+| 1 | Dados, segurança e Supabase | P2 | Aguardando validação | confirmar a parte "entre os leitores" das cartas; reescrever 4 testes antigos | Baixa | consulta no banco | cartas aparecendo no resultado |
 | 2 | Fichas pessoal e do clube | P1 | Analisada em parte | falha no clube impede salvar a pessoal; testar com conta | Média | 1 | salvar, editar e reabrir nos dois lados sem perda |
 | 3 | Leitura, biblioteca e status | P1 | Não analisada | efeito de pausa/abandono em números, desafios e clubes; data sem horário pode aparecer um dia antes | Média | — | status coerentes em todas as telas |
 | 4 | Navegação e início | P1 | Analisada em parte | "desafios" duplicado no computador | Baixa | — | um só acesso por destino |
@@ -32,3 +32,4 @@ Impacto principal: 2, 3, 5 e 6 afetam o ciclo adicionar → ler → avaliar → 
 ## Decisões e histórico
 - 09/12/2026: auditoria geral. Banco de produção conferido por SQL: perfil público protegido, RLS ativo, `curtidas_estantes` existe, `cartas_no_bookside` não existia.
 - 09/12/2026: área 1: versão antiga do perfil público trocada em `social.sql` e `banco-completo.sql`; ordem dos SQLs no README. Arquivos: `supabase/`, `.github/workflows/estabilizacao.yml`.
+- 09/12/2026: `curtidas_estantes` registrada em `supabase/curtidas-estantes-2026-12-09.sql`; permissões conferidas.

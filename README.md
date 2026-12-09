@@ -75,8 +75,7 @@ Banco novo: todos, nesta ordem. Banco existente: só os que ainda não rodou.
 12. `perguntas-clube-2026-12-07.sql`
 13. `gastar-menos-dados-2026-12-09.sql`
 14. `cartas-no-bookside-2026-12-09.sql`
-
-A tabela `curtidas_estantes` ainda não tem arquivo aqui (ver `docs/backlog.md`).
+15. `curtidas-estantes-2026-12-09.sql`
 
 Para rodar no computador com a nuvem, copie `.env.example` para `.env.local` e preencha.
 
