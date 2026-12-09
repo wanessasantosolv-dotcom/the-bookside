@@ -63,7 +63,7 @@ export function NavInferior({ ativa }: { ativa: Aba }) {
     <div className="pointer-events-none fixed inset-x-0 bottom-0 z-30 mx-auto h-[var(--altura-menu)] [transform:translateZ(0)] w-full max-w-[720px] bg-gradient-to-t from-creme from-40% to-creme/0 select-none in-[body:has([data-jornada-aberta])]:bg-none">
       <nav
         aria-label="Principal"
-        className="pointer-events-auto absolute inset-x-4 top-2 mx-auto flex h-[62px] max-w-[460px] items-center rounded-full bg-creme-quente px-2 shadow-[0_10px_30px_-8px_rgba(39,39,37,.4),0_0_0_1px_var(--color-linha)]"
+        className="pointer-events-auto absolute inset-x-4 top-2 mx-auto flex h-[62px] max-w-[460px] items-center rounded-full bg-creme-quente px-4 shadow-[0_10px_30px_-8px_rgba(39,39,37,.4),0_0_0_1px_var(--color-linha)]"
       >
         {abas.map((a, i) => {
           const on = a.id === ativa || (a.id === "inicio" && ativa === "descobrir");
@@ -74,7 +74,7 @@ export function NavInferior({ ativa }: { ativa: Aba }) {
                 href={a.href}
                 data-tour={`aba-${a.id}`}
                 aria-current={on ? "page" : undefined}
-                className={`relative flex h-full min-w-0 flex-1 flex-col items-center justify-center gap-[5px] rounded-full text-[11px] leading-none ${on ? "font-semibold text-bordo" : "font-medium text-cinza"}`}
+                className={`relative flex h-full min-w-0 flex-1 flex-col items-center justify-center gap-[5px] rounded-full text-[11px] leading-none tracking-[-.01em] max-[380px]:text-[10.5px] ${on ? "font-semibold text-bordo" : "font-medium text-cinza"}`}
               >
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={on ? 1.9 : 1.6} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                   {a.icone}

@@ -10,7 +10,9 @@ export default function manifest(): MetadataRoute.Manifest {
     start_url: "/inicio",
     scope: "/",
     display: "standalone",
-    background_color: "#F8F4EE",
+    // a tela de abertura usa o mesmo bordô do ícone: vira uma tela cheia com a
+    // marca, em vez de um quadrado escuro no meio de um fundo claro
+    background_color: "#721426",
     theme_color: "#692536",
     icons: [
       { src: "/brand/bookside-mobile/192", sizes: "192x192", type: "image/png" },

@@ -362,7 +362,8 @@ export function DetalheMarcantes({ n }: { n: Numeros }) {
           {lista.map((x, k) => (
             <button key={x.rotulo} type="button" aria-pressed={k === i} onClick={() => setI(k)} className={`flex min-h-[112px] flex-col justify-between gap-2 rounded-2xl p-3 text-left text-[14px] leading-tight font-semibold ${k === i ? "bg-bordo text-creme-quente" : css.bloco}`}>
               {x.rotulo}
-              <CapaLivro titulo={x.livro.titulo} capa={x.livro.capa} cor={corDoLivro(x.livro.id)} className="w-8" />
+              {/* capa num tamanho em que dá para ver o desenho (32px virava um borrão) */}
+              <CapaLivro titulo={x.livro.titulo} capa={x.livro.capa} cor={corDoLivro(x.livro.id)} className="w-12" />
             </button>
           ))}
         </div>
