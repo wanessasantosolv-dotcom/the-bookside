@@ -54,6 +54,10 @@ function agrupar(lista: Atividade[]): ItemFeed[] {
         new Date(base.criado_em).getTime() - new Date(a.criado_em).getTime(),
       ) <
         12 * 3600e3;
+    // o mesmo livro publicado duas vezes seguidas: fica uma só
+    const mesmoLivro = (x: Atividade) => x.livro.id === a.livro.id || x.livro.titulo.trim().toLowerCase() === a.livro.titulo.trim().toLowerCase();
+    if (junta && ultimo.tipo === "grupo" && ultimo.itens.some(mesmoLivro)) continue;
+    if (junta && ultimo.tipo === "um" && mesmoLivro(ultimo.a)) continue;
     if (junta && ultimo.tipo === "grupo") ultimo.itens.push(a);
     else if (junta && ultimo.tipo === "um")
       saida[saida.length - 1] = { tipo: "grupo", itens: [ultimo.a, a] };

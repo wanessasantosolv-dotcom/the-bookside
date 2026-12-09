@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
-import { CampoGenero } from "@/components/conta/CampoGenero";
 import css from "@/components/entrelinhas/jogo.module.css";
 import { CABECALHOS, CENAS, CENAS_ENVELOPE } from "@/components/entrelinhas/cenas";
 import { ArteCarta } from "@/components/entrelinhas/Carta";
@@ -11,8 +10,6 @@ import { DESENHOS, estrela } from "@/components/entrelinhas/desenhos";
 import { movimentoReduzido, vibrar } from "@/components/entrelinhas/Baralho";
 import { ResultadoCarta } from "@/components/entrelinhas/Resultado";
 import { useHidratado } from "@/components/PerfilHidratacao";
-import { formaDoGenero, guardarDadosPessoais, type GeneroPessoa } from "@/lib/dados-pessoais";
-import { usePerfil } from "@/lib/perfil-store";
 import { afinidade, DESEMPATE, ehCarta, PERGUNTAS, respondidas, type Alternativa, type CartaId } from "@/lib/entrelinhas";
 import { retomarDaNuvem, useEntrelinhas } from "@/lib/entrelinhas-store";
 
@@ -47,26 +44,12 @@ export function Oraculo() {
   // a carta de outra pessoa, em modo de consulta (só a carta; nada de respostas ou pontos)
   const deOutra = params.get("carta");
   const formaParam = params.get("forma");
-  const tratamento = usePerfil((s) => s.tratamento);
-  const atualizar = usePerfil((s) => s.atualizar);
-  // em andamento (ou pronta para revelar) sem a informação do cadastro
-  const faltaCadastro = !tratamento && !!execucao && (!naAbertura || execucao.fase === "revelacao");
 
   useEffect(() => {
     if (pronto && perfilPronto) void retomarDaNuvem();
   }, [pronto, perfilPronto]);
 
   if (!pronto || !perfilPronto) return <div className="min-h-dvh bg-creme" />;
-
-  if (faltaCadastro && !ehCarta(deOutra))
-    return (
-      <CompletarCadastro
-        pronto={(g) => {
-          atualizar({ tratamento: formaDoGenero(g) });
-          void guardarDadosPessoais({ genero: g });
-        }}
-      />
-    );
 
   if (!revelada && ehCarta(deOutra) && deOutra !== resultado?.carta) {
     return <ResultadoCarta key="consulta" carta={deOutra} afinidade={null} execucaoId="" consulta formaDaOutra={formaParam === "m" || formaParam === "f" ? formaParam : null} refazer={() => router.push("/nas-entrelinhas")} />;
@@ -115,25 +98,6 @@ export function Oraculo() {
         setNaAbertura(false);
       }}
     />
-  );
-}
-
-/* ───────── contas antigas ───────── */
-
-/** quem criou a conta antes de o cadastro perguntar o gênero responde aqui, uma vez, antes de começar */
-function CompletarCadastro({ pronto }: { pronto: (g: GeneroPessoa) => void }) {
-  const [genero, setGenero] = useState<GeneroPessoa | null>(null);
-  return (
-    <main className="flex min-h-dvh flex-col justify-center bg-creme px-6 text-ameixa">
-      <div className="mx-auto w-full max-w-[400px]">
-        <h1 className="font-revista text-[26px] leading-tight">complete seu cadastro</h1>
-        <p className="mt-2 mb-6 text-[15px] text-tinta-suave">Falta só uma informação. Perguntamos uma vez.</p>
-        <CampoGenero valor={genero} onChange={setGenero} classeRotulo="text-[13px] font-semibold" />
-        <button type="button" disabled={!genero} onClick={() => genero && pronto(genero)} className="mt-7 h-12 w-full rounded-full bg-bordo text-[15px] font-semibold text-creme hover:bg-bordo-suave disabled:opacity-40">
-          Continuar
-        </button>
-      </div>
-    </main>
   );
 }
 
