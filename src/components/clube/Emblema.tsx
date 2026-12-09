@@ -67,7 +67,7 @@ const FORMAS: Record<TipoEmblema["formato"], (f: string, t: string) => React.Rea
 export function IconeSimbolo({ s, cor, x = 50, y = 50, tamanho = 22 }: { s: Simbolo; cor: string; x?: number; y?: number; tamanho?: number }) {
   if (s === "nenhum") return null;
   const k = tamanho / 24;
-  const p = { stroke: cor, strokeWidth: 1.6, fill: "none", strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
+  const p = { stroke: cor, strokeWidth: 1.9, fill: "none", strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
   return (
     <g transform={`translate(${x - tamanho / 2} ${y - tamanho / 2}) scale(${k})`}>
       {s === "livro-aberto" ? <path {...p} d="M12 6c-2-1.4-5-2-8-2v13c3 0 6 .6 8 2 2-1.4 5-2 8-2V4c-3 0-6 .6-8 2zm0 0v13" /> : null}
@@ -80,12 +80,7 @@ export function IconeSimbolo({ s, cor, x = 50, y = 50, tamanho = 22 }: { s: Simb
         </>
       ) : null}
       {s === "estrela" ? <path {...p} d="m12 3 2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z" /> : null}
-      {s === "flor" ? (
-        <>
-          <circle {...p} cx="12" cy="9" r="2" />
-          <path {...p} d="M12 7c0-3 3-4 3-1s-3 3-3 3 3-3 5-1-2 4-5 2c3 1 3 5 0 4s-1-4 0-4c-1 0-3 4-5 2s1-4 5-2c-3 0-6-1-4-3s4 1 4 2c0-1-3-4 0-4M12 11v10M12 17c2-2 4-2 5-1" />
-        </>
-      ) : null}
+      {s === "flor" ? <path {...p} d="M12 21v-8M12 13c-3.6 0-5.2-3-5.2-7.2 2.3.4 3.6 1.5 5.2 3.7 1.6-2.2 2.9-3.3 5.2-3.7 0 4.2-1.6 7.2-5.2 7.2zM12 18c.9-2 2.9-2.6 5-2.4" /> : null}
       {s === "chave" ? (
         <>
           <circle {...p} cx="7.5" cy="12" r="3.5" />

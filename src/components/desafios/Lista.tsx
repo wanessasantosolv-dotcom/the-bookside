@@ -183,10 +183,11 @@ export function ListaDeDesafios() {
         <div className="mt-2">
           {pedindoCodigo ? (
             <form onSubmit={(e) => { e.preventDefault(); if (codigo.length === 6) void entrar(); }} className="flex max-w-[420px] items-center gap-3 pt-1">
-              <input value={codigo} onChange={(e) => setCodigo(e.target.value.toUpperCase().slice(0, 6))} placeholder="código" aria-label="Código do desafio" className="h-12 min-w-0 flex-1 rounded-lg border border-bege bg-creme-quente px-4 text-lg tracking-[.2em] text-ameixa uppercase outline-none focus:border-bordo" />
+              <input value={codigo} onChange={(e) => setCodigo(e.target.value.toUpperCase().slice(0, 6))} placeholder="código do convite" aria-label="Código do convite do desafio" className="h-12 min-w-0 flex-1 rounded-lg border border-bege bg-creme-quente px-4 text-lg tracking-[.2em] text-ameixa uppercase outline-none focus:border-bordo" />
               <button type="submit" disabled={codigo.length < 6} className="h-12 rounded-full bg-bordo px-5 text-[14px] font-semibold text-creme disabled:opacity-50">entrar</button>
             </form>
-          ) : <button type="button" onClick={() => setPedindoCodigo(true)} className="min-h-11 text-[14px] font-semibold text-bordo">tenho um código</button>}
+          ) : <button type="button" onClick={() => setPedindoCodigo(true)} className="min-h-11 text-[14px] font-semibold text-bordo">entrar no desafio de alguém</button>}
+          {pedindoCodigo ? <p className="mt-2 max-w-[420px] text-[12px] leading-snug text-cinza">É o código de 6 letras que um amigo mandou no convite. Ao entrar, o desafio dele aparece aqui.</p> : null}
           {erroCodigo ? <p role="alert" className="mt-2 text-[13px] text-bordo">{erroCodigo}</p> : null}
         </div>
       </section>

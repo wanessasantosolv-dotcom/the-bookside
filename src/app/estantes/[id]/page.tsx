@@ -58,8 +58,14 @@ function usePorAndar(face: "capas" | "lombadas") {
   }, []);
   const celular = largura < 640;
   const util = largura >= 1024 ? largura - 380 : largura - 40;
-  const porLivro = face === "lombadas" ? 36 : celular ? 96 : 118;
-  return { porAndar: Math.max(3, Math.floor(util / porLivro)), alturaCapa: celular ? 118 : 150 };
+  if (celular && face === "capas") {
+    // no celular a prateleira fecha com 4 (ou 5) capas que enchem a largura, sem sobra
+    const n = largura >= 430 ? 5 : 4;
+    const dentro = largura - 72 - (n - 1) * 8;
+    return { porAndar: n, alturaCapa: Math.floor(dentro / n / 0.66) };
+  }
+  const porLivro = face === "lombadas" ? 36 : celular ? 90 : 118;
+  return { porAndar: Math.max(3, Math.floor(util / porLivro)), alturaCapa: celular ? 112 : 150 };
 }
 
 export default function EstanteAbertaPage() {
@@ -275,7 +281,7 @@ export default function EstanteAbertaPage() {
               ) : null}
             </div>
           ) : vista === "estante" ? (
-            <div className="space-y-10">
+            <div className="space-y-5 sm:space-y-10">
               {Array.from({ length: Math.ceil(lista.length / porAndar) }, (_, k) => (
                 <FilaDaPrateleira key={k} livros={lista.slice(k * porAndar, (k + 1) * porAndar)} altura={alturaCapa} face={face} />
               ))}

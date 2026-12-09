@@ -55,9 +55,9 @@ export function BarraCompacta({
   const icone = (on: boolean) => `relative grid size-11 flex-none place-items-center rounded-[6px] border sm:size-10 ${on ? "border-bordo bg-rosa-fundo text-bordo" : "border-linha text-tinta-suave hover:text-ameixa"}`;
   return (
     <div>
-      {filtrosVisiveis && <div role="group" aria-label="Filtrar livros lidos" className="mb-3 flex flex-wrap gap-2">
+      {filtrosVisiveis && <div role="group" aria-label="Filtrar livros lidos" className="-mx-4 mb-2 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0 [&::-webkit-scrollbar]:hidden">
         {filtros.map((opcao) => <button type="button" key={opcao.id} aria-pressed={filtro === opcao.id} onClick={() => onFiltro(opcao.id)}
-          className={`min-h-11 rounded-full border px-3 text-sm font-medium ${filtro === opcao.id ? "border-bordo bg-bordo text-creme" : "border-linha bg-papel text-ameixa hover:border-bordo"}`}>
+          className={`h-9 flex-none rounded-full border px-3.5 text-[13px] font-medium whitespace-nowrap sm:h-auto sm:min-h-11 sm:text-sm ${filtro === opcao.id ? "border-bordo bg-bordo text-creme" : "border-linha bg-papel text-ameixa hover:border-bordo"}`}>
           {opcao.nome}
         </button>)}
       </div>}

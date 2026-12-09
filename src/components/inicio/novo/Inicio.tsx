@@ -1,5 +1,6 @@
 "use client";
 
+import { ListaDeDesafios } from "@/components/desafios/Lista";
 import Link from "next/link";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { BotaoNovidades } from "@/components/AppShell";
@@ -36,18 +37,22 @@ function useDesktop() {
   return desktop;
 }
 
-type Aba = "inicio" | "descobrir";
+type Aba = "inicio" | "descobrir" | "desafios";
+const ABAS_DO_INICIO: [Aba, string][] = [["inicio", "início"], ["descobrir", "descobrir"], ["desafios", "desafios"]];
 function useAba() {
   const [aba, setAba] = useState<Aba>("inicio");
   useEffect(() => {
-    const ler = () => setAba(new URLSearchParams(window.location.search).get("aba") === "descobrir" ? "descobrir" : "inicio");
+    const ler = () => {
+      const a = new URLSearchParams(window.location.search).get("aba");
+      setAba(a === "descobrir" || a === "desafios" ? a : "inicio");
+    };
     ler();
     window.addEventListener("popstate", ler);
     return () => window.removeEventListener("popstate", ler);
   }, []);
   const abrir = (nova: Aba) => {
     if (nova === aba) return;
-    window.history.pushState(null, "", nova === "inicio" ? "/inicio" : "/inicio?aba=descobrir");
+    window.history.pushState(null, "", nova === "inicio" ? "/inicio" : `/inicio?aba=${nova}`);
     setAba(nova);
     window.scrollTo(0, 0);
   };
@@ -103,6 +108,19 @@ function ParaLerDepois() {
   );
 }
 
+/** as três seções do início, num seletor só: onde você está fica cheio */
+function SecoesDoInicio({ aba, abrir }: { aba: Aba; abrir: (a: Aba) => void }) {
+  return (
+    <nav aria-label="seções do início" className="flex flex-none rounded-pill bg-creme-quente p-1 ring-1 ring-linha">
+      {ABAS_DO_INICIO.map(([a, nome]) => (
+        <button key={a} type="button" data-tour={a === "descobrir" ? "aba-descobrir" : undefined} aria-current={a === aba ? "page" : undefined} onClick={() => abrir(a)} className={`h-9 rounded-pill px-3 text-[14px] font-semibold tracking-[-.01em] transition-colors ${a === aba ? "bg-bordo text-creme shadow-sm" : "text-tinta-suave hover:text-bordo"}`}>
+          {nome}
+        </button>
+      ))}
+    </nav>
+  );
+}
+
 export function InicioNovo() {
   const desktop = useDesktop();
   const [aba, abrir] = useAba();
@@ -112,6 +130,7 @@ export function InicioNovo() {
     return (
       <div className="mx-auto grid w-full max-w-[1040px] grid-cols-[minmax(0,1fr)_272px] items-start gap-10 px-8 pt-8 pb-16 font-sans">
         <h1 className="sr-only">início</h1>
+        <div className="col-span-2 -mb-3"><SecoesDoInicio aba={aba} abrir={abrir} /></div>
         <div className="flex min-w-0 flex-col gap-7">
           <Aniversario />
           <Lendo />
@@ -129,19 +148,15 @@ export function InicioNovo() {
 
   return (
     <div className="flex flex-1 flex-col pb-4 font-sans lg:px-10">
-      <header className="sticky top-0 z-20 flex h-[calc(64px+env(safe-area-inset-top))] flex-none items-center bg-creme pt-[env(safe-area-inset-top)] pr-3 pl-5 lg:hidden">
-        <h1 className="sr-only">{aba === "inicio" ? "início" : "descobrir"}</h1>
-        <nav aria-label="seções do início" className="flex flex-1 gap-4">
-          {(["inicio", "descobrir"] as const).map((a) => (
-            <button key={a} type="button" data-tour={a === "descobrir" ? "aba-descobrir" : undefined} aria-current={a === aba ? "page" : undefined} onClick={() => abrir(a)} className={`h-11 text-[21px] font-semibold tracking-[-.03em] ${a === aba ? "text-bordo" : "text-cinza"}`}>
-              {a === "inicio" ? "início" : "descobrir"}
-            </button>
-          ))}
-        </nav>
+      <header className={`sticky top-0 z-20 flex h-[calc(64px+env(safe-area-inset-top))] flex-none items-center bg-creme pt-[env(safe-area-inset-top)] pr-3 pl-4 ${aba === "inicio" ? "lg:hidden" : "lg:mx-auto lg:w-full lg:max-w-[1040px] lg:px-0"}`}>
+        <h1 className="sr-only">{aba === "inicio" ? "início" : aba}</h1>
+        <div className="flex-1"><SecoesDoInicio aba={aba} abrir={abrir} /></div>
         <BotaoNovidades />
         <MenuConta />
       </header>
-      {aba === "descobrir" ? (
+      {aba === "desafios" ? (
+        <div className="px-5 pt-3 pb-6 lg:mx-auto lg:w-full lg:max-w-[1040px] lg:px-0"><ComConta><ListaDeDesafios /></ComConta></div>
+      ) : aba === "descobrir" ? (
         <div className="px-4 pt-1"><Suspense fallback={<p role="status">Carregando recomendações</p>}><ConteudoDescobrir integrado /></Suspense></div>
       ) : (
         <div className="flex flex-col gap-6 pt-1">
