@@ -20,7 +20,7 @@ as $$
     where (p_status is null or l ->> 'status' = any (p_status))
       and ((p_livros is null and p_chaves is null)
         or l ->> 'id' = any (coalesce(p_livros, '{}'))
-        or trim(regexp_replace(lower(regexp_replace(normalize(coalesce(l ->> 'titulo', ''), NFD), '[̀-ͯ]', '', 'g')), '[^a-z0-9]+', ' ', 'g')) = any (coalesce(p_chaves, '{}')))
+        or trim(regexp_replace(lower(regexp_replace(normalize(coalesce(l ->> 'titulo', ''), NFD), '[\u0300-\u036f]', '', 'g')), '[^a-z0-9]+', ' ', 'g')) = any (coalesce(p_chaves, '{}')))
   ), '[]'::jsonb)
   from public.perfis_publicos p
   where p.id = any (p_ids[1:200]);

@@ -1,0 +1,66 @@
+# Cópia do banco do Supabase toda madrugada (o plano grátis não tem backup).
+# A cópia sai trancada com a senha BACKUP_SENHA: o repositório é público e o arquivo
+# pode ser visto por quem tem conta no GitHub, mas sem a senha não abre.
+# Fica guardada 30 dias em Actions → "backup do banco" → a execução do dia → Artifacts.
+# Como configurar e como recuperar: supabase/BACKUP.md
+name: backup do banco
+
+on:
+  schedule:
+    - cron: "23 6 * * *" # 3h23 em Fortaleza
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      BANCO: ${{ secrets.SUPABASE_DB_URL }}
+      SENHA: ${{ secrets.BACKUP_SENHA }}
+    steps:
+      - name: conferir as senhas
+        run: |
+          if [ -z "$BANCO" ] || [ -z "$SENHA" ]; then
+            echo "::error::faltam os segredos SUPABASE_DB_URL e/ou BACKUP_SENHA (veja supabase/BACKUP.md)"
+            exit 1
+          fi
+
+      - name: instalar o pg_dump
+        run: |
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list > /dev/null
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-client-17
+          pg_dump --version
+
+      - name: copiar o banco
+        run: |
+          set -o pipefail
+          dia=$(date -u +%Y-%m-%d)
+          mkdir copia
+          # as tabelas do app (estrutura e dados)
+          pg_dump "$BANCO" --schema=public --no-owner --no-privileges --format=custom --file="copia/app-$dia.dump"
+          # as contas (só os dados: a estrutura é do próprio Supabase)
+          pg_dump "$BANCO" --schema=auth --data-only --no-owner --no-privileges --format=custom --file="copia/contas-$dia.dump" \
+            || echo "::warning::não deu para copiar as contas hoje; as tabelas do app foram copiadas"
+          tar -cf "bookside-$dia.tar" -C copia .
+          gpg --batch --yes --pinentry-mode loopback --passphrase "$SENHA" --symmetric --cipher-algo AES256 -o "bookside-$dia.tar.gpg" "bookside-$dia.tar"
+          rm -rf copia "bookside-$dia.tar"
+          ls -lh "bookside-$dia.tar.gpg"
+          echo "DIA=$dia" >> "$GITHUB_ENV"
+
+      - name: guardar por 30 dias
+        uses: actions/upload-artifact@v4
+        with:
+          name: bookside-${{ env.DIA }}
+          path: bookside-*.tar.gpg
+          retention-days: 30
+          if-no-files-found: error
