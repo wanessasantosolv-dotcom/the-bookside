@@ -117,6 +117,24 @@ export function Caderno() {
   const virada = useRef<Virada | null>(null);
   const ocupado = useRef(false);
   const lugares = useRef(new Map<number, HTMLDivElement>());
+  const [exportando,setExportando]=useState(false);
+  const exportarPagina=async(i:number)=>{
+    const el=lugares.current.get(i)?.firstElementChild as HTMLElement|undefined;
+    if(!el||exportando)return;
+    setExportando(true);
+    try{
+      await document.fonts.ready;
+      const {toBlob}=await import("html-to-image");
+      const blob=await toBlob(el,{pixelRatio:3,backgroundColor:"#f8f2e6",cacheBust:false});
+      if(!blob)throw new Error("Imagem indisponível");
+      const file=new File([blob],"bookside-journal-"+(i+1)+".png",{type:"image/png"});
+      if(navigator.canShare?.({files:[file]})){
+        try{await navigator.share({files:[file],title:"Meu journal Bookside"});return;}catch(err){if(err instanceof Error&&err.name==="AbortError")return;}
+      }
+      const url=URL.createObjectURL(blob);
+      const link=document.createElement("a");link.href=url;link.download=file.name;document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+    }catch{window.alert("Não foi possível gerar a imagem desta página. Tente novamente ou use a opção PDF.");}finally{setExportando(false);}
+  };
   useEffect(() => () => virada.current?.folha.remove(), []);
 
   const dobrar = useCallback((valor: number) => {
@@ -395,6 +413,8 @@ export function Caderno() {
           <>
             <button type="button" className={css.seta} aria-label="Folha anterior" disabled={pag === 0} onClick={() => ir(pag - passo)}>‹</button>
             <button type="button" className={css.p} onClick={() => {setColando(true)}}>Editar página</button>
+            <button type="button" className={css.p} disabled={exportando} aria-label="Compartilhar página esquerda ou atual" onClick={()=>exportarPagina(pag)}>{exportando?"Gerando…":duplo&&pag+1<total?"Compartilhar esquerda":"Compartilhar"}</button>
+            {duplo&&pag+1<total&&<button type="button" className={css.p} disabled={exportando} onClick={()=>exportarPagina(pag+1)}>Compartilhar direita</button>}
             <button type="button" className={css.seta} aria-label="Próxima folha" disabled={pag + passo > limite} onClick={() => ir(pag + passo)}>›</button>
           </>
         )}
