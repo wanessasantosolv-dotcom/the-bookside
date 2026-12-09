@@ -20,7 +20,7 @@ const CREME = "#f6f0e5";
 const MANTEIGA = "#f1dfa0";
 const capaLisa = "[&>span:last-child]:hidden";
 
-type Passo = "registrar" | "terminei" | null;
+type Passo = "registrar" | "terminei" | "opcoes" | "pausado" | "abandonado" | null;
 
 /** "em que página você parou?": número grande, de 10 em 10 ou arrastando; capítulos e áudio em "outro jeito" */
 function Registrar({ l, aoFechar, aoTerminar }: { l: LivroSalvo; aoFechar: () => void; aoTerminar: () => void }) {
@@ -105,13 +105,27 @@ function usePassos(l: LivroSalvo) {
         onCancelar={() => setPasso(null)}
         onConfirmar={terminar}
       />
+    ) : passo === "opcoes" ? (
+      <PainelContextual titulo="sua leitura" aoFechar={() => setPasso(null)}>
+        <div className="mt-3 grid gap-2">
+          <button type="button" className="min-h-11 rounded-xl bg-papel px-4 text-left" onClick={() => setPasso("pausado")}>Pausar leitura</button>
+          <button type="button" className="min-h-11 rounded-xl bg-papel px-4 text-left" onClick={() => setPasso("abandonado")}>Abandonar leitura</button>
+          <button type="button" className="min-h-11 rounded-xl bg-papel px-4 text-left" onClick={() => setPasso("terminei")}>Finalizar leitura</button>
+        </div>
+      </PainelContextual>
+    ) : passo === "pausado" || passo === "abandonado" ? (
+      <PainelContextual titulo={passo === "pausado" ? "pausar leitura?" : "abandonar leitura?"} aoFechar={() => setPasso(null)}>
+        <p className="mt-3 text-[15px]">Seu progresso, trechos e anotações serão preservados. Você pode retomar quando quiser pela sua estante.</p>
+        <button type="button" className="mt-5 h-[52px] w-full rounded-full bg-bordo font-semibold text-creme" onClick={() => { editar(l, { status: passo, paradoEm: new Date().toISOString() }); setPasso(null); }}>Confirmar</button>
+        <button type="button" className="min-h-11 w-full text-bordo" onClick={() => setPasso("opcoes")}>Voltar</button>
+      </PainelContextual>
     ) : null;
-  return { registrar: () => setPasso("registrar"), folha };
+  return { registrar: () => setPasso("registrar"), opcoes: () => setPasso("opcoes"), folha };
 }
 
 /** um livro em andamento: cartão baixo, com a capa, um fio de progresso e as ações de compartilhar, foco e registro */
 function Cartao({ l, cor, junto }: { l: LivroSalvo; cor: string; junto?: { id: string; nomes: string } }) {
-  const { registrar, folha } = usePassos(l);
+  const { registrar, opcoes, folha } = usePassos(l);
   const p = percentualDoLivro(l);
   const rotulo = rotuloDoProgresso(l).replace(/^./, (c) => c.toLowerCase());
   return (
@@ -120,7 +134,7 @@ function Cartao({ l, cor, junto }: { l: LivroSalvo; cor: string; junto?: { id: s
         <CapaLivro titulo={l.titulo} capa={l.capa} cor={corDoLivro(l.id)} carregarLogo className={`w-full ${capaLisa}`} />
       </Link>
       <div className="flex min-w-0 flex-1 flex-col">
-        <Link href={`/livro/${l.id}`} className={`line-clamp-2 font-revista leading-[1.15] ${l.titulo.length > 24 ? "text-[16px] lg:text-[22px]" : "text-[19px] lg:text-[24px]"}`}>{l.titulo}</Link>
+        <div className="flex items-start gap-1"><Link href={`/livro/${l.id}`} className={`min-w-0 flex-1 line-clamp-2 font-revista leading-[1.15] ${l.titulo.length > 24 ? "text-[16px] lg:text-[22px]" : "text-[19px] lg:text-[24px]"}`}>{l.titulo}</Link><button type="button" onClick={opcoes} aria-label={`opções de leitura de ${l.titulo}`} className="grid size-11 -mt-2 -mr-2 shrink-0 place-items-center rounded-full hover:bg-white/15"><svg aria-hidden width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button></div>
         {junto ? <Link href={`/co-read/${junto.id}`} className="mt-0.5 truncate text-[13px] underline underline-offset-4">com {junto.nomes}</Link> : <p className="mt-0.5 truncate text-[13px] opacity-85">{l.autor}</p>}
         <div className="mt-auto">
           {p !== null ? (
