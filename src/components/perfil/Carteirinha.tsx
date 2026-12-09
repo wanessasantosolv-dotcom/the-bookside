@@ -6,8 +6,8 @@ import { createPortal } from "react-dom";
 import { CapaAuto } from "@/components/CapaAuto";
 import { ALTURA, Painel } from "@/components/compartilhar/Painel";
 import { Capa } from "@/components/story/Stories";
-import { CORES_CARTEIRINHA, corDaCarteirinha, IDS_CARTEIRINHA } from "@/lib/carteirinha";
-import type { LivroSalvo, PadraoCapa } from "@/lib/perfil-store";
+import { coresDaCarteirinha } from "@/lib/carteirinha";
+import type { LivroSalvo } from "@/lib/perfil-store";
 
 /*
  * A carteirinha do leitor, no topo do perfil. Na frente: foto, nome, frase e
@@ -37,15 +37,15 @@ function IconeVirar() {
 
 const face = "flex min-w-0 flex-col justify-between gap-5 rounded-[20px] p-5";
 
-type Pessoa = { nome: string; foto: string | null; frase: string; capa: PadraoCapa; capaImagem?: string | null; capaPosY?: number; favoritos: LivroSalvo[] };
+type Pessoa = { nome: string; foto: string | null; frase: string; tema: string; capaImagem?: string | null; capaPosY?: number; favoritos: LivroSalvo[] };
 
 /** a capa do perfil no topo da carteirinha: a imagem da pessoa ou, sem ela, um tom mais fundo da cor */
-function FaixaDaCapa({ p, fundo, acento, className }: { p: Pessoa; fundo: string; acento: string; className: string }) {
+function FaixaDaCapa({ p, cor, className }: { p: Pessoa; cor: string; className: string }) {
   return (
     <div
       aria-hidden
       className={`bg-cover bg-center ${className}`}
-      style={p.capaImagem ? { backgroundImage: `url("${p.capaImagem}")`, backgroundPosition: `center ${p.capaPosY ?? 50}%` } : { background: `color-mix(in srgb, ${fundo} 72%, ${acento})` }}
+      style={p.capaImagem ? { backgroundImage: `url("${p.capaImagem}")`, backgroundPosition: `center ${p.capaPosY ?? 50}%` } : { background: cor }}
     />
   );
 }
@@ -61,15 +61,15 @@ export function Frente({ p, escuro, sub, proprio, estatica, toque, dados }: {
   /** no computador, os gostos aparecem já na frente */
   dados?: { rotulo: string; valor: ReactNode }[];
 }) {
-  const c = CORES_CARTEIRINHA[corDaCarteirinha(p.capa)];
-  const cor = escuro ? c.frenteEscura : c.frente;
+  const c = coresDaCarteirinha(p.tema, escuro);
+  const cor = c.frente;
   const Nome = estatica ? "p" : "h1";
   const largo = !estatica;
   // até quatro, capas grandes; com cinco ou seis, elas diminuem para caber na mesma linha
   const vagas = Math.max(4, p.favoritos.length);
   return (
     <div className="relative overflow-hidden rounded-[20px]" style={{ background: cor.fundo, color: cor.texto }}>
-      <FaixaDaCapa p={p} fundo={cor.fundo} acento={cor.acento} className={estatica ? "h-[84px]" : "h-[120px] lg:h-[170px]"} />
+      <FaixaDaCapa p={p} cor={c.capa} className={estatica ? "h-[84px]" : "h-[120px] lg:h-[170px]"} />
       {toque}
       {toque ? (
         <span aria-hidden className="pointer-events-none absolute top-3 right-3 grid size-9 place-items-center rounded-full bg-[#fffefa]/90 text-[#75132c]"><IconeVirar /></span>
@@ -120,7 +120,7 @@ export function Carteirinha({ p, escuro, proprio, sub, citacao, dados, onCitacao
   onCitacao?: () => void;
 }) {
   const [virada, setVirada] = useState(false);
-  const verso = CORES_CARTEIRINHA[corDaCarteirinha(p.capa)].verso;
+  const verso = coresDaCarteirinha(p.tema, escuro).verso;
   const lado: CSSProperties = { gridArea: "1 / 1", backfaceVisibility: "hidden", WebkitBackfaceVisibility: "hidden" };
   const toque = (rotulo: string) => <button type="button" aria-label={rotulo} onClick={() => setVirada((v) => !v)} className="absolute inset-0 z-0 rounded-[20px]" />;
   return (
@@ -157,20 +157,6 @@ export function Carteirinha({ p, escuro, proprio, sub, citacao, dados, onCitacao
   );
 }
 
-/** as seis cores, para editar o perfil e para o cadastro */
-export function EscolherCor({ capa, onMudar }: { capa: PadraoCapa; onMudar: (capa: PadraoCapa) => void }) {
-  const atual = corDaCarteirinha(capa);
-  return (
-    <div role="radiogroup" aria-label="cor da carteirinha" className="flex flex-wrap gap-2">
-      {IDS_CARTEIRINHA.map((id) => (
-        <button key={id} type="button" role="radio" aria-checked={atual === id} aria-label={CORES_CARTEIRINHA[id].nome} title={CORES_CARTEIRINHA[id].nome} onClick={() => onMudar(`cor-${id}`)} className="grid size-11 place-items-center">
-          <span className={`block size-8 rounded-full border border-black/15 ${atual === id ? "ring-2 ring-bordo ring-offset-2 ring-offset-creme" : ""}`} style={{ background: CORES_CARTEIRINHA[id].frente.fundo }} />
-        </button>
-      ))}
-    </div>
-  );
-}
-
 /** a carteirinha como imagem, para o story ou o post */
 export function CompartilharCarteirinha({ p, usuario, fechar }: { p: Pessoa; usuario: string; fechar: () => void }) {
   const caixa = useRef<HTMLDivElement>(null);
@@ -197,18 +183,20 @@ export function CompartilharCarteirinha({ p, usuario, fechar }: { p: Pessoa; usu
         </header>
         <Painel
           nome="carteirinha"
-          versao={[p.nome, p.frase, ...livros.map((l) => l.id)].join("|")}
-          corInicial={CORES_CARTEIRINHA[corDaCarteirinha(p.capa)].imagem}
+          versao={[p.nome, p.frase, p.tema, p.capaImagem?.length, ...livros.map((l) => l.id)].join("|")}
+          corInicial="capa"
+          corDaCapa={coresDaCarteirinha(p.tema, false).primaria}
           escala={0.94}
           arte={({ ref, pal, formato }) => {
             const story = formato === "story";
-            const c = CORES_CARTEIRINHA[corDaCarteirinha(p.capa)].frente;
+            const cc = coresDaCarteirinha(p.tema, false);
+            const c = cc.frente;
             const largura = story ? 66 : 54;
             return (
               <div ref={ref} style={{ width: 360, height: ALTURA[formato], boxSizing: "border-box", padding: story ? "64px 26px 58px" : "24px 26px 22px", overflow: "hidden", background: pal.fundo, color: pal.texto, fontFamily: "var(--font-sans)", textAlign: "left", display: "flex", flexDirection: "column", justifyContent: story ? "space-between" : "flex-start", gap: 16 }}>
                 {story ? <div className="font-revista" style={{ fontSize: 24, lineHeight: 1.2, color: pal.acento }}>minha carteirinha de leitor</div> : null}
                 <div style={{ borderRadius: 18, overflow: "hidden", background: c.fundo, color: c.texto, boxShadow: "0 18px 30px -18px rgba(0,0,0,.45)" }}>
-                  <div style={{ height: story ? 150 : 74, backgroundSize: "cover", ...(p.capaImagem ? { backgroundImage: `url("${p.capaImagem}")`, backgroundPosition: `center ${p.capaPosY ?? 50}%` } : { background: `color-mix(in srgb, ${c.fundo} 72%, ${c.acento})` }) }} />
+                  <div style={{ height: story ? 150 : 74, backgroundSize: "cover", ...(p.capaImagem ? { backgroundImage: `url("${p.capaImagem}")`, backgroundPosition: `center ${p.capaPosY ?? 50}%` } : { background: cc.capa }) }} />
                   <div style={{ padding: "0 18px 18px" }}>
                     <div style={{ marginTop: -34, width: 68, padding: 4, borderRadius: "50%", background: c.fundo, boxSizing: "border-box" }}><Foto foto={p.foto} nome={p.nome} tamanho={60} /></div>
                     <div style={{ marginTop: 6, fontSize: story ? 27 : 23, fontWeight: 500, letterSpacing: "-.025em", lineHeight: 1.15 }}>{p.nome}</div>

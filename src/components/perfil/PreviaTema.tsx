@@ -55,7 +55,7 @@ export function PreviaTema(p: Props) {
         </span>
       </div>
       <div className="space-y-3 p-3">
-        <Frente estatica escuro={p.escuro} p={{ nome: p.nome, foto: p.foto, frase: p.frase, capa: p.capa, capaImagem: p.capaImagem, capaPosY: p.capaPosY, favoritos: p.favoritos }} sub={<p className="text-[13px]">@{p.usuario || "usuario"}</p>} />
+        <Frente estatica escuro={p.escuro} p={{ nome: p.nome, foto: p.foto, frase: p.frase, tema: p.tema, capaImagem: p.capaImagem, capaPosY: p.capaPosY, favoritos: p.favoritos }} sub={<p className="text-[13px]">@{p.usuario || "usuario"}</p>} />
         {t ? <OrnamentoTema tema={t} nivel={nivel} /> : null}
 
         {/* leitura atual */}

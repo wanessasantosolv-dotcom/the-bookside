@@ -355,7 +355,7 @@ export function PerfilEditorial({
   const gostos = gostosDe(p);
   const autor = autorMaisLido(lidos);
   const carta = p.cartaLiteraria;
-  const pessoa = { nome, foto: p.foto, frase: p.frase, capa: p.capa, capaImagem: p.capaImagem, capaPosY: p.capaPosY, favoritos };
+  const pessoa = { nome, foto: p.foto, frase: p.frase, tema: p.tema, capaImagem: p.capaImagem, capaPosY: p.capaPosY, favoritos };
   const dados = [
     ...(gostos ? [{ rotulo: "gosta de", valor: gostos }] : proprio ? [{ rotulo: "gosta de", valor: <Link href="/criar-perfil/gostos" className="underline underline-offset-4">contar o que gosta de ler</Link> }] : []),
     ...(autor ? [{ rotulo: "mais leu", valor: nomeDePessoa(autor) }] : []),

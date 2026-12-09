@@ -17,7 +17,6 @@ import { useHidratado } from "@/components/PerfilHidratacao";
 import { metas, temas } from "@/lib/dados";
 import { reduzirImagem } from "@/lib/imagem";
 import { TemaSimbolo } from "@/components/TemaSimbolo";
-import { EscolherCor } from "@/components/perfil/Carteirinha";
 import { MiniaturaTema, PreviaTema } from "@/components/perfil/PreviaTema";
 import { TEMAS_APP, corDaEstanteApp, ehTemaLegado, temaApp, type Decoracao, type EstiloEstante } from "@/lib/temas";
 import { usePerfil, type Perfil } from "@/lib/perfil-store";
@@ -355,8 +354,7 @@ function MeuPerfil({
             {r.capaImagem?<><button type="button" onClick={ajustarCapa} disabled={imagemOcupada} className="min-h-11">ajustar</button><button type="button" onClick={()=>mudar({capaImagem:null,capaPosY:50})} disabled={imagemOcupada} className="min-h-11 text-tinta-suave">remover</button></>:null}
           </div>
         </div>
-        <p className="mt-5 mb-1 text-[14px] text-ameixa">cor</p>
-        <EscolherCor capa={r.capa} onMudar={(capa)=>mudar({capa})}/>
+        <p className="mt-3 text-[13px] text-cinza">a cor da carteirinha segue o tema que você escolher em <a href="#sec-identidade" className="font-semibold text-bordo">do seu jeito</a>.</p>
         <Link href="/perfil/favoritos" className="mt-2 inline-flex min-h-11 items-center text-[14px] font-semibold text-bordo">trocar os favoritos</Link>
       </section>
 
