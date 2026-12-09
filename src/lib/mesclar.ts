@@ -17,10 +17,16 @@ export function mesclarPerfis(
 ): Partial<Perfil> {
   const saida: Partial<Perfil> = {};
   for (const k of campos) {
-    if (k === "livros" || k === "removidos") continue;
+    if (k === "livros" || k === "removidos" || k === "selosLiterarios") continue;
     const v = mudadosAqui.has(k) || !(k in remoto) ? local[k] : remoto[k];
     (saida as Record<string, unknown>)[k] = v;
   }
+
+  const selos = { ...remoto.selosLiterarios };
+  for (const [id, selo] of Object.entries(local.selosLiterarios ?? {})) {
+    if (!selos[id] || selo.registradoEm < selos[id].registradoEm) selos[id] = selo;
+  }
+  saida.selosLiterarios = selos;
 
   // livros tirados: junta as duas listas, fica a data mais recente de cada um
   const removidos = new Map<string, string>();
@@ -35,7 +41,8 @@ export function mesclarPerfis(
     const r = livros.get(l.id);
     const vencedor = !r || quando(l) > quando(r) || (quando(l) === quando(r) && preferirLocal) ? l : r;
     const diasLeitura = [...new Set([...(r?.diasLeitura ?? []), ...(l.diasLeitura ?? [])])].sort();
-    livros.set(l.id, diasLeitura.length ? { ...vencedor, diasLeitura } : vencedor);
+    const historicoStatus = [...new Map([...(r?.historicoStatus ?? []), ...(l.historicoStatus ?? [])].map(h => [JSON.stringify(h), h])).values()].sort((a,b)=>a.em.localeCompare(b.em));
+    livros.set(l.id, { ...vencedor, ...(diasLeitura.length ? { diasLeitura } : {}), ...(historicoStatus.length ? { historicoStatus } : {}) });
   }
   saida.livros = [...livros.values()].filter((l) => {
     const tirado = removidos.get(l.id);
