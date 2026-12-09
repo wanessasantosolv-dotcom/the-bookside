@@ -11,7 +11,7 @@ import { livrosDaCuradoria } from "@/lib/curadoria-visual";
 import { usePerfil } from "@/lib/perfil-store";
 
 /** A seleção troca toda segunda. */
-const daSemana = () => {
+export const daSemana = () => {
   const semana = Math.floor((Date.now() / 864e5 + 3) / 7);
   const ordem = ["delicadeza-do-cotidiano", "uma-tarde-chuvosa", "pequenos-refugios", "o-que-permanece", "alem-do-possivel", "literatura-sem-fronteiras"];
   return CURADORIAS.find((c) => c.id === ordem[semana % ordem.length])!;

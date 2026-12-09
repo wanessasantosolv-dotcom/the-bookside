@@ -37,6 +37,8 @@ export const TAGS = {
 export type Tag = keyof typeof TAGS;
 export type Obra = { titulo: string; autor: string; tags: Tag[]; pista: string };
 
+import { chaveTitulo } from "@/lib/chave-titulo";
+
 const o = (titulo: string, autor: string, tags: string, pista: string): Obra => ({ titulo, autor, tags: tags.split(" ") as Tag[], pista });
 
 export const ACERVO: Obra[] = [
@@ -175,3 +177,7 @@ export const ACERVO: Obra[] = [
   o("Minha história", "Michelle Obama", "real familia longo amor", "Do bairro operário de Chicago à casa mais vigiada do mundo."),
   o("Eu sou Malala", "Malala Yousafzai", "real familia pensar", "Uma menina que só queria estudar, contado por ela mesma."),
 ];
+
+/** a pista do livreiro para um livro do acervo, procurada pelo título */
+const PISTAS = new Map(ACERVO.map((ob) => [chaveTitulo(ob.titulo), ob.pista]));
+export const pistaDe = (titulo: string) => PISTAS.get(chaveTitulo(titulo));

@@ -228,9 +228,9 @@ export function EntreLeitores({ estantes }: { estantes: Awaited<ReturnType<typeo
     <section aria-labelledby="d-leitores">
       <div className="mb-3 flex items-baseline justify-between gap-3">
         <h2 id="d-leitores" className={tituloSecao}>
-          Bem avaliados por amigos
+          bem avaliados por amigos
         </h2>
-        <span className="text-[11px] text-cinza">Por quem você segue</span>
+        <span className="text-[11px] text-cinza">por quem você segue</span>
       </div>
       <Fileira itens={itens} />
     </section>
