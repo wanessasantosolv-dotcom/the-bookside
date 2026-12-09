@@ -171,8 +171,8 @@ export function calcularSelosLiterarios({ livros, meta, perfil, juntas }: Entrad
   };
   const serie = (categoria: string, prefixo: string, nomes: string[], alvos: number[], fontes: LivroSalvo[], valor = fontes.length) => nomes.forEach((nome, i) => adicionar(prefixo + "-" + alvos[i], nome, categoria, alvos[i], fontes, valor));
   serie("Uma vida entre livros", "lidos", ["Era uma vez", "Só mais um capítulo", "Dez vidas", "Entre mundos", "Alma de biblioteca", "Cem histórias", "Uma vida de histórias"], [1,5,10,25,50,100,500], lidos);
-  const releituras = unicos.filter(l => l.releituras?.some(r => r.lidoEm));
-  serie("Uma vida entre livros", "releituras", ["De volta para casa", "Velhos amigos"], [1,5], releituras, releituras.reduce((n,l) => n + (l.releituras ?? []).filter(r => r.lidoEm).length,0));
+  const releituras = unicos.filter(l => (l.releituras?.length ?? 0) + Number(l.status === "lido") >= 2);
+  serie("Uma vida entre livros", "releituras", ["De volta para casa", "Velhos amigos"], [1,5], releituras, releituras.reduce((n,l) => n + Math.max(0,(l.releituras?.length ?? 0) + Number(l.status === "lido") - 1),0));
   adicionar("calhamaco", "O calhamaço", "Uma vida entre livros", 1, lidos.filter(l => (paginasDoLivro(l) ?? 0) >= 600));
   const dias = unicos.filter(l => l.diasLeitura?.length || l.sessoes?.length);
   adicionar("primeiro-progresso", "Um dia de cada vez", "Pequenos rituais", 1, dias);
@@ -193,12 +193,12 @@ export function calcularSelosLiterarios({ livros, meta, perfil, juntas }: Entrad
   serie("Histórias de todas as formas", "ebook", ["Páginas sem papel", "Biblioteca de bolso", "Infinitas páginas"], [1,10,50], lidos.filter(l=>l.formato==="ebook"));
   serie("Histórias de todas as formas", "audio", ["Histórias ao ouvido", "Vozes que encantam", "Ouvidos literários"], [1,10,50], lidos.filter(l=>l.formato==="audio"));
   adicionar("nova-chance", "Uma nova chance", "Entre segredos", 1, unicos.filter(l=>l.status==="lido" && (l.historicoStatus ?? []).some(h=>h.para==="abandonado")));
-  adicionar("pequenos-gigantes", "Pequenos gigantes", "Entre segredos", 5, lidos.filter(l=>{const p=paginasDoLivro(l) ?? 0;return p>0 && p<=150;}));
+  adicionar("pequenos-gigantes", "Pequenos gigantes", "Entre segredos", 5, unicos.filter(l=>l.status==="lido" && (paginasDoLivro(l) ?? 0)>0 && (paginasDoLivro(l) ?? 0)<=150));
   adicionar("nota-maxima", "Amor à primeira página", "Entre segredos", 1, lidos.filter(l=>l.nota===5));
 
   const porGenero = (g: string) => lidos.filter(l => generoDoLivro(l)?.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase() === g);
   const generos = lidos.filter(l => !!generoDoLivro(l));
-  serie("Além das páginas", "generos", ["Explorador de mundos", "Além do conhecido"], [5,10], generos, new Set(generos.map(generoDoLivro)).size);
+  serie("Além das páginas", "generos", ["Explorador de mundos", "Além do conhecido"], [5,10], generos, new Set(generos.map(l=>generoDoLivro(l)?.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim())).size);
   const autores = new Map<string, LivroSalvo[]>();
   for (const l of unicos.filter(l=>l.status==="lido" && l.autor?.trim())) {
     const k = l.autor.trim().toLowerCase();
@@ -212,13 +212,15 @@ export function calcularSelosLiterarios({ livros, meta, perfil, juntas }: Entrad
   adicionar("suspense","Elementar","Além das páginas",5,[...porGenero("suspense"),...porGenero("misterio")]);
   const fichas = unicos.filter(l=>!!l.fichaEm && !!l.resenha?.trim() && typeof l.nota==="number" && l.nota>0);
   serie("Nas margens","fichas",["Marginalia","Memórias de papel"],[1,10],fichas);
+  const audios = unicos.filter(l => l.formato === "audio" && (l.minutosOuvidos ?? 0) > 0);
+  serie("Histórias de todas as formas","horas-audio",["Sintonizado","Imersão sonora"],[10,100],audios,Math.floor(audios.reduce((n,l)=>n+Math.max(0,l.minutosOuvidos ?? 0),0)/60));
   const formatos = ["fisico","ebook","audio"] as const;
   const comFormato = lidos.filter(l=>formatos.some(f=>f===l.formato));
   const minimo = Math.min(...formatos.map(f=>comFormato.filter(l=>l.formato===f).length));
   serie("Histórias de todas as formas","todos-formatos",["Leitor camaleão","Leitura sem fronteiras"],[1,10],comFormato,minimo);
   const mulheres = [...autores.values()].filter(ls=>ls.some(l=>l.autoriaGenero==="feminina"));
   serie("Vozes que merecem ser ouvidas","mulheres",["Escritas por elas","Mulheres de palavras"],[5,25],mulheres.flat(),mulheres.length);
-  const comPais = unicos.filter(l=>l.status==="lido" && l.autoriaPais?.nome?.trim());
+  const comPais = unicos.filter(l=>(l.status==="lido" || !!l.releituras?.length) && l.autoriaPais?.nome?.trim());
   const pais = (l: LivroSalvo) => l.autoriaPais?.codigo?.toUpperCase() || l.autoriaPais?.nome.trim().toLowerCase();
   serie("O mundo em páginas","paises",["Passaporte literário","Cidadão do mundo"],[5,15],comPais,new Set(comPais.map(pais)).size);
   const brasileiras = comPais.filter(l=>["BR","brasil","brazil"].includes(pais(l) ?? ""));
