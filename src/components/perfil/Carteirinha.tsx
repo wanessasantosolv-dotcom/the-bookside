@@ -91,7 +91,7 @@ export function Frente({ p, escuro, sub, proprio, estatica, toque, dados }: {
           ) : null}
         </div>
         <div className={`mt-5 ${largo ? "lg:mt-0 lg:w-[440px] lg:flex-none" : ""}`}>
-          {p.favoritos.length || proprio ? <p className="mb-2 text-[12px] font-semibold tracking-[.02em] uppercase" style={{ color: cor.acento }}>favoritos de destaque</p> : null}
+          {p.favoritos.length || proprio ? <p className="mb-2 text-[12px] font-semibold tracking-[.02em] uppercase" style={{ color: cor.acento }}>favoritos</p> : null}
         <ul aria-label="favoritos" className="grid gap-2.5" style={{ gridTemplateColumns: `repeat(${vagas}, minmax(0, 1fr))` }}>
           {p.favoritos.map((l) => {
             const capa = <CapaAuto livro={l} className="aspect-[2/3] w-full [&>span:last-child]:hidden" />;
