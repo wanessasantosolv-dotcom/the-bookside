@@ -7,6 +7,16 @@ import { usePerfil, type EstantePropria, type LivroSalvo } from "@/lib/perfil-st
  * fica só na lista (EstantePropria.livros), sem status de leitura.
  */
 
+/** os livros de uma lista, das duas formas de estar nela (estante pessoal e só na lista), sem repetir */
+export function livrosDaLista(lista: EstantePropria, livros: LivroSalvo[]): LivroSalvo[] {
+  const itens = new Map<string, LivroSalvo>();
+  for (const l of [...livros.filter((l) => l.estantes?.includes(lista.id)), ...(lista.livros ?? [])]) {
+    const k = chaveTitulo(l.titulo);
+    if (!itens.has(k)) itens.set(k, l);
+  }
+  return [...itens.values()];
+}
+
 export function chavesDaLista(lista: EstantePropria, livros: LivroSalvo[]) {
   const chaves = new Set<string>();
   for (const l of livros) if (l.estantes?.includes(lista.id)) chaves.add(chaveTitulo(l.titulo));

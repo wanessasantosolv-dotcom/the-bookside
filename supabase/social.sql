@@ -27,7 +27,10 @@ select p.id, p.usuario, p.nome, p.dados ->> 'foto' as foto,
     ),
     'livros', (
       select coalesce(jsonb_agg(
-        (l - array['anotacao', 'trechos', 'sessoes', 'estantes']) || jsonb_build_object('estantes', (
+        (l - array['anotacao', 'trechos', 'sessoes', 'estantes',
+          -- controles do próprio app, que nenhuma tela de outra pessoa usa
+          'historicoStatus', 'paradoEm', 'fichaClubes', 'fichaClubesDetalhes',
+          'fichaClubesPendente', 'fichaNoClube', 'resenhaApagadaEm']) || jsonb_build_object('estantes', (
           select coalesce(jsonb_agg(ref), '[]'::jsonb)
           from jsonb_array_elements_text(case when jsonb_typeof(l -> 'estantes') = 'array'
             then l -> 'estantes' else '[]'::jsonb end) as refs(ref)

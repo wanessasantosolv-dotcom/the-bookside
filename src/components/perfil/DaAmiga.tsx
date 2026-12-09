@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { CapaDoLivro, PrateleiraMadeira } from "@/components/estantes/Biblioteca";
 import { porDataDeLeitura } from "@/lib/estantes";
+import { livrosDaLista } from "@/lib/listas";
 import { generoGenerico } from "@/lib/generos";
 import {generosValidosDoLivro} from "@/lib/genero-seguro";
 import type { LivroSalvo, Perfil } from "@/lib/perfil-store";
@@ -108,7 +109,7 @@ export function estantesDela(p: Perfil, incluirPrivadas = false): EstanteDela[] 
     // só as estantes que ela deixou públicas
     ...(p.estantesProprias ?? [])
       .filter((e) => incluirPrivadas || e.publica)
-      .map((e) => ({ id: e.id, nome: e.nome, livros: p.livros.filter((l) => l.estantes?.includes(e.id)) })),
+      .map((e) => ({ id: e.id, nome: e.nome, livros: livrosDaLista(e, p.livros) })),
   ].filter((e) => e.livros.length);
 }
 

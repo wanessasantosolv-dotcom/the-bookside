@@ -68,7 +68,7 @@ function Cartao({ c, seguindo }: { c: Candidata; seguindo: boolean }) {
       </div>
       {m.paraVoce.length ? (
         <p className="mt-3 text-[12px] text-cinza">
-          ela pode te indicar{" "}
+          pode te indicar{" "}
           <b className="font-semibold text-ameixa">{m.paraVoce[0].titulo}</b>
           {m.paraVoce.length > 1 ? ` e mais ${m.paraVoce.length - 1}` : ""}
         </p>

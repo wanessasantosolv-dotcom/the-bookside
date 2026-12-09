@@ -36,7 +36,7 @@ function EstanteDela({ usuario, id }: { usuario: string; id: string }) {
   }, []);
   const consulta = useConsulta(async () => {
     const pessoa = await perfilPorUsuario(usuario);
-    if (pessoa) lembrarLivros(pessoa.dados.livros ?? []);
+    if (pessoa) lembrarLivros([...(pessoa.dados.livros ?? []), ...(pessoa.dados.estantesProprias ?? []).flatMap((e) => e.livros ?? [])]);
     return pessoa;
   }, [usuario]);
 

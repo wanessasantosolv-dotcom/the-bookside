@@ -1,6 +1,7 @@
 "use client";
 
-import { carregarListasPublicas, type ListaDaComunidade } from "@/lib/listas-comunidade";
+import { carregarListaPublica, carregarListasPublicas, chaveDaLista, curtidasDasListas, type Curtidas, type ListaDaComunidade } from "@/lib/listas-comunidade";
+import { ListaAberta } from "@/components/descobrir/ListaAberta";
 import { Titulo } from "@/components/ui/Titulo";
 import { ConviteLivreiro } from "@/components/biblioteca/ConviteLivreiro";
 import { VersoCarta } from "@/components/entrelinhas/Carta";
@@ -11,7 +12,6 @@ import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CapaAuto } from "@/components/CapaAuto";
 import { supabase } from "@/lib/supabase";
-import type { EstantePropria, LivroSalvo } from "@/lib/perfil-store";
 import { AdicionarALista } from "@/components/descoberta/AdicionarALista";
 import { FileirasDeClimas, PeloClima, TextoDoLivro } from "@/components/descobrir/PeloClima";
 import { pistaDe } from "@/lib/livreiro-acervo";
@@ -375,78 +375,93 @@ function UmaPorVez({ estantes }: { estantes: Awaited<ReturnType<typeof estantesD
   );
 }
 
-type EstanteComunidade = ListaDaComunidade;
 function EstantesDaComunidade() {
-  const [listas, setListas] = useState<EstanteComunidade[] | null>(null);
+  const [listas, setListas] = useState<ListaDaComunidade[] | null>(null);
   const [erro, setErro] = useState(false);
-  const [aberta, setAberta] = useState<EstanteComunidade | null>(null);
+  const [aberta, setAberta] = useState<ListaDaComunidade | null>(null);
+  // quem chega por um link já vê a folha, enquanto a lista carrega
+  const [pedida, setPedida] = useState<{ dono: string; estante: string } | null>(null);
+  const [recado, setRecado] = useState("abrindo a lista…");
   const [aviso, setAviso] = useState("");
-  const [curtidas, setCurtidas] = useState<Record<string,{total:number; minha:boolean}>>({});
-  const [ocupada, setOcupada] = useState<string | null>(null);
+  const [curtidas, setCurtidas] = useState<Curtidas | null>(null);
+  const [ocupada, setOcupada] = useState(false);
   const eu = useMeuId();
-  const chave = (l: EstanteComunidade) => l.dono + ":" + l.estante.id;
-  useEffect(() => {
-    let ativo = true;
-    setCurtidas({});
-    if (!supabase || !eu || !listas?.length) return;
-    const db = supabase;
-    void (async () => {
-      const mapa: Record<string,{total:number; minha:boolean}> = {};
-      await Promise.all(listas.map(async l => {
-        const base = () => db.from("curtidas_estantes").select("*",{count:"exact",head:true}).eq("dono",l.dono).eq("estante",l.estante.id);
-        const [total,minha] = await Promise.all([base(),base().eq("autor",eu)]);
-        if (!total.error && !minha.error) mapa[chave(l)] = {total:total.count ?? 0,minha:!!minha.count};
-      }));
-      if(ativo) setCurtidas(mapa);
-    })();
-    return () => {ativo=false;};
-  },[listas,eu]);
-  async function alternarCurtida(l: EstanteComunidade) {
-    const k = chave(l), atual = curtidas[k];
-    if (!supabase || !eu || ocupada || !atual) return;
-    setOcupada(k);
-    try {
-      const r = atual.minha ? await supabase.from("curtidas_estantes").delete().eq("dono",l.dono).eq("estante",l.estante.id).eq("autor",eu) : await supabase.from("curtidas_estantes").insert({dono:l.dono,estante:l.estante.id,autor:eu});
-      if(r.error) throw r.error;
-      setCurtidas(c=>({...c,[k]:{total:Math.max(0,atual.total+(atual.minha?-1:1)),minha:!atual.minha}}));
-    } catch {setAviso("não foi possível atualizar a curtida.");} finally {setOcupada(null);}
-  }
+  const chave = (l: ListaDaComunidade) => chaveDaLista(l.dono, l.estante.id);
 
-  const meus = usePerfil(s => s.livros);
-  const guardar = usePerfil(s => s.guardarLivro);
   useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const dono = params.get("criador"), estante = params.get("estante");
+    if (dono && estante) setPedida({ dono, estante });
     let ativo = true;
     async function carregar() {
       const resultado = await carregarListasPublicas();
       if (!ativo) return;
       setListas(resultado);
-      const params = new URLSearchParams(window.location.search);
-      const alvo = resultado.find(l => l.dono === params.get("criador") && l.estante.id === params.get("estante"));
+      if (!dono || !estante) return;
+      const alvo = resultado.find((l) => l.dono === dono && l.estante.id === estante) ?? (await carregarListaPublica(dono, estante));
+      if (!ativo) return;
       if (alvo) setAberta(alvo);
+      else setRecado("essa lista não está disponível. ela pode ter ficado privada.");
     }
-    void carregar().catch(() => {if(ativo){setErro(true);setListas([]);}});
-    return () => {ativo=false;};
-  },[]);
-  async function compartilhar(l: EstanteComunidade) {
-    const url = new URL("/inicio",window.location.origin);
-    url.searchParams.set("aba","descobrir"); url.searchParams.set("criador",l.dono); url.searchParams.set("estante",l.estante.id);
+    void carregar().catch(() => {
+      if (!ativo) return;
+      setErro(true);
+      setListas([]);
+      setRecado("não conseguimos abrir essa lista agora. confira se você entrou na sua conta.");
+    });
+    return () => { ativo = false; };
+  }, []);
+
+  useEffect(() => {
+    if (!eu || !listas) return;
+    let ativo = true;
+    void curtidasDasListas([...listas.map((l) => l.dono), ...(pedida ? [pedida.dono] : [])], eu).then((c) => {
+      if (ativo) setCurtidas(c);
+    });
+    return () => { ativo = false; };
+  }, [listas, eu, pedida]);
+
+  async function alternarCurtida(l: ListaDaComunidade) {
+    if (!supabase || !eu || ocupada || !curtidas) return;
+    const k = chave(l), minha = curtidas.minhas.has(k);
+    setOcupada(true);
     try {
-      if(navigator.share) await navigator.share({title:l.estante.nome,url:url.toString()});
-      else {await navigator.clipboard.writeText(url.toString());setAviso("link copiado!");}
-    } catch {setAviso("não foi possível compartilhar agora");}
+      const r = minha ? await supabase.from("curtidas_estantes").delete().eq("dono", l.dono).eq("estante", l.estante.id).eq("autor", eu) : await supabase.from("curtidas_estantes").insert({ dono: l.dono, estante: l.estante.id, autor: eu });
+      if (r.error) throw r.error;
+      setCurtidas((c) => {
+        if (!c) return c;
+        const minhas = new Set(c.minhas);
+        if (minha) minhas.delete(k); else minhas.add(k);
+        return { total: { ...c.total, [k]: Math.max(0, (c.total[k] ?? 0) + (minha ? -1 : 1)) }, minhas };
+      });
+    } catch { setAviso("não foi possível atualizar a curtida."); } finally { setOcupada(false); }
   }
+
+  async function compartilhar(l: ListaDaComunidade) {
+    const url = new URL("/descobrir", window.location.origin);
+    url.searchParams.set("criador", l.dono); url.searchParams.set("estante", l.estante.id);
+    try {
+      if (navigator.share) await navigator.share({ title: l.estante.nome, url: url.toString() });
+      else { await navigator.clipboard.writeText(url.toString()); setAviso("link copiado!"); }
+    } catch { setAviso("não foi possível compartilhar agora"); }
+  }
+
+  const fechar = useCallback(() => { setAberta(null); setPedida(null); }, []);
+  const minha = aberta ? !!curtidas?.minhas.has(chave(aberta)) : false;
+
   return <section className="order-4 min-w-0 lg:col-span-2 lg:order-none">
     <div className="mb-3 flex items-center justify-between gap-2"><Titulo>listas</Titulo><Link href="/estantes/nova" className="text-xs font-semibold text-bordo">criar lista</Link></div>
     <p className="mb-3 text-[13px] text-cinza">descubra listas criadas por outros leitores.</p>
-    {listas === null ? <p className="text-sm text-cinza">carregando…</p> : !listas.length ? <p className="rounded-xl border border-linha p-4 text-sm text-cinza">{erro ? "não conseguimos carregar as listas agora." : "ainda não há listas públicas por aqui."}</p> : <div className="flex gap-3 overflow-x-auto pb-2">{listas.map(l => <button key={l.dono+":"+l.estante.id} type="button" onClick={()=>{setAberta(l);setAviso("");}} className="w-[220px] shrink-0 rounded-xl border border-linha bg-creme-quente p-3 text-left">
+    {listas === null ? <p className="text-sm text-cinza">carregando…</p> : !listas.length ? <p className="rounded-xl border border-linha p-4 text-sm text-cinza">{erro ? "não conseguimos carregar as listas agora." : "ainda não há listas públicas por aqui."}</p> : <div className="flex gap-3 overflow-x-auto pb-2">{listas.map(l => <button key={chave(l)} type="button" onClick={()=>{setAberta(l);setAviso("");}} className="w-[220px] shrink-0 rounded-xl border border-linha bg-creme-quente p-3 text-left">
       <div className="flex h-[90px] items-end gap-1 overflow-hidden">{l.livros.slice(0,4).map(b=><span key={b.id} className="block w-[48px] shrink-0"><CapaAuto livro={b} className="w-full" /></span>)}</div>
-      <span className="mt-2 block truncate font-semibold text-ameixa">{l.estante.nome}</span><span className="block truncate text-xs text-cinza">por {l.criador} · {l.livros.length} livros</span><span className="mt-1 block text-xs text-bordo">{curtidas[chave(l)] ? (curtidas[chave(l)].minha ? "♥ " : "♡ ") + curtidas[chave(l)].total : ""}</span>
+      <span className="mt-2 block truncate font-semibold text-ameixa">{l.estante.nome}</span><span className="block truncate text-xs text-cinza">por {l.criador} · {l.livros.length} {l.livros.length === 1 ? "livro" : "livros"}</span><span className="mt-1 block text-xs text-bordo">{curtidas ? (curtidas.minhas.has(chave(l)) ? "♥ " : "♡ ") + (curtidas.total[chave(l)] ?? 0) : ""}</span>
     </button>)}</div>}
-    {aberta && <div className="mt-4 rounded-xl border border-linha bg-creme-quente p-4"><div className="flex items-start justify-between gap-3"><div><h3 className="font-revista text-xl text-ameixa">{aberta.estante.nome}</h3><p className="text-xs text-cinza">por {aberta.criador}</p></div><button type="button" onClick={()=>setAberta(null)} className="min-h-10 text-sm text-bordo">fechar</button></div>
-      <button type="button" aria-pressed={!!curtidas[chave(aberta)]?.minha} disabled={!eu || !!ocupada || !curtidas[chave(aberta)]} onClick={()=>void alternarCurtida(aberta)} className="mt-3 mr-2 rounded-full border border-linha px-4 py-2 text-xs font-semibold text-bordo disabled:opacity-50">{curtidas[chave(aberta)]?.minha ? "♥ curtida" : "♡ curtir"} {curtidas[chave(aberta)]?.total ?? ""}</button>
-      {aberta.estante.descricao && <p className="mt-2 text-sm text-tinta-suave">{aberta.estante.descricao}</p>}
-      <button type="button" onClick={()=>void compartilhar(aberta)} className="my-3 rounded-full border border-linha px-4 py-2 text-xs font-semibold text-bordo">compartilhar lista</button><span role="status" className="ml-2 text-xs text-cinza">{aviso}</span>
-      <ul className="divide-y divide-linha">{aberta.livros.map(b=>{const salvo=meus.some(m=>m.id===b.id || chaveTitulo(m.titulo)===chaveTitulo(b.titulo));return <li key={b.id} className="flex items-center gap-3 py-3"><Link href={`/livro/${b.id}`} className="w-10 shrink-0"><CapaAuto livro={b} className="w-full" /></Link><div className="min-w-0 flex-1"><Link href={`/livro/${b.id}`} className="block text-sm font-semibold text-ameixa">{b.titulo}</Link><p className="text-xs text-cinza">{b.autor}</p></div><button type="button" disabled={salvo} onClick={()=>guardar({...b,status:"quero"})} className="rounded-full border border-linha px-3 py-2 text-xs text-bordo disabled:opacity-50">{salvo?"na biblioteca":"+ quero ler"}</button></li>;})}</ul>
-    </div>}
+    {aberta || pedida ? <ListaAberta lista={aberta} recado={recado} porLink={!!pedida} onFechar={fechar}>
+      {aberta ? <div className="my-3 flex flex-wrap items-center gap-2">
+        <button type="button" aria-pressed={minha} disabled={!eu || ocupada || !curtidas} onClick={()=>void alternarCurtida(aberta)} className="min-h-10 rounded-full border border-linha px-4 text-xs font-semibold text-bordo disabled:opacity-50">{minha ? "♥ curtida" : "♡ curtir"} {curtidas ? curtidas.total[chave(aberta)] ?? 0 : ""}</button>
+        <button type="button" onClick={()=>void compartilhar(aberta)} className="min-h-10 rounded-full border border-linha px-4 text-xs font-semibold text-bordo">compartilhar lista</button>
+        <span role="status" className="text-xs text-cinza">{aviso}</span>
+      </div> : null}
+    </ListaAberta> : null}
   </section>;
 }

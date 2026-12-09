@@ -16,7 +16,7 @@ export function ListasDeOutros({ minhasCurtidas }: { minhasCurtidas: (total: Rec
     let ativo = true;
     void (async () => {
       const todas = (await carregarListasPublicas()).filter((l) => l.livros.length);
-      const total = await curtidasDasListas([...todas.map((l) => l.dono), ...(eu ? [eu] : [])]);
+      const total = (await curtidasDasListas([...todas.map((l) => l.dono), ...(eu ? [eu] : [])], eu))?.total;
       if (!ativo) return;
       if (total) {
         setCurtidas(total);
@@ -39,7 +39,7 @@ export function ListasDeOutros({ minhasCurtidas }: { minhasCurtidas: (total: Rec
         {ordenadas.map((l, i) => (
           <CartaoDaLista
             key={chaveDaLista(l.dono, l.estante.id)}
-            href={`/inicio?aba=descobrir&criador=${l.dono}&estante=${l.estante.id}`}
+            href={`/descobrir?criador=${l.dono}&estante=${l.estante.id}`}
             nome={l.estante.nome}
             info={`por ${l.criador}${total(l) ? ` · ♡ ${total(l)}` : ""}`}
             livros={l.livros}

@@ -172,7 +172,7 @@ function PerfilDela({ usuario }: { usuario: string }) {
       idsQueSigo(),
       atividadesDe(pessoa.id, 10),
     ]);
-    lembrarLivros(pessoa.dados.livros ?? []);
+    lembrarLivros([...(pessoa.dados.livros ?? []), ...(pessoa.dados.estantesProprias ?? []).flatMap((e) => e.livros ?? [])]);
     return { pessoa, numeros, seguindo: sigo.has(pessoa.id), atividades };
   }, [usuario]);
 

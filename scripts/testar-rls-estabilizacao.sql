@@ -17,7 +17,7 @@ insert into public.perfis(id, dados)
 select id, '{
   "email":"ficticio@example.invalid","bookside":{"respostas":[1]},"edicoes":{"2025-02":{}},
   "estantesProprias":[{"id":"privada","publica":false},{"id":"publica","publica":true}],
-  "livros":[{"id":"obra","estantes":["privada","publica"],"anotacao":"pessoal","sessoes":[],"trechos":[],"resenha":"visível"}]
+  "livros":[{"id":"obra","estantes":["privada","publica"],"anotacao":"pessoal","sessoes":[],"trechos":[],"resenha":"visível","diasLeitura":[],"historicoStatus":[],"paradoEm":"x","fichaClubes":{},"fichaClubesDetalhes":{},"fichaClubesPendente":true,"fichaNoClube":{},"resenhaApagadaEm":"x"}]
 }' from auth.users;
 alter table public.perfis add column if not exists foto text;
 \ir ../supabase/estabilizacao-perfis-publicos.sql
@@ -42,6 +42,17 @@ begin
   if found then raise exception 'atualização de outro perfil permitida'; end if;
   if (select count(*) from public.perfis_publicos) <> 2 then
     raise exception 'perfil público deixou de funcionar';
+  end if;
+  if exists (select 1 from public.perfis_publicos p, jsonb_array_elements(p.dados -> 'livros') l
+    where l ?| array['anotacao','trechos','sessoes','historicoStatus','paradoEm','fichaClubes',
+      'fichaClubesDetalhes','fichaClubesPendente','fichaNoClube','resenhaApagadaEm']) then
+    raise exception 'perfil público expõe campo interno do livro';
+  end if;
+  if not exists (select 1 from public.perfis_publicos p, jsonb_array_elements(p.dados -> 'livros') l where l ->> 'resenha' = 'visível') then
+    raise exception 'perfil público perdeu a resenha';
+  end if;
+  if not exists (select 1 from public.perfis_publicos p, jsonb_array_elements(p.dados -> 'livros') l where l ? 'diasLeitura') then
+    raise exception 'perfil público perdeu os dias de leitura (selo de dias seguidos)';
   end if;
   if exists (select 1 from public.perfis_publicos where dados ?| array['email','bookside','edicoes']
       or dados -> 'livros' -> 0 ?| array['anotacao','sessoes','trechos']

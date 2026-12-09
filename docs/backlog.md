@@ -11,8 +11,8 @@ Uma área por vez: investigar → propor → **esperar aprovação** → impleme
 | 1 | Dados, segurança e Supabase | P2 | Aguardando validação | confirmar a parte "entre os leitores" das cartas; reescrever 4 testes antigos | Baixa | consulta no banco | cartas aparecendo no resultado |
 | 2 | Fichas pessoal e do clube | P1 | Aguardando validação | testar na conta real, em clube de verdade | Média | 1 | salvar, editar e reabrir nos dois lados sem perda |
 | 3 | Leitura, biblioteca e status | P1 | Aguardando validação | testar releitura e clube na conta real | Média | — | status coerentes em todas as telas |
-| 4 | Navegação e início | P1 | Aguardando publicação | testar desafios na conta real | Baixa | — | um só acesso por destino |
-| 5 | Descobrir e estantes públicas | P1 | Analisada em parte | testar curtir, compartilhar e adicionar; afinidade/amigos | Média | 1 | fluxos testados com duas contas |
+| 4 | Navegação e início | P1 | Aguardando validação | testar desafios na conta real | Baixa | — | um só acesso por destino |
+| 5 | Descobrir e estantes públicas | P1 | Pronta, aguardando publicação | rodar `estabilizacao-perfis-publicos.sql` no Supabase; testar com duas contas reais | Média | 1 | fluxos testados com duas contas |
 | 6 | Conquistas | P1 | Analisada em parte | dois sistemas ao mesmo tempo; selos genéricos; página longa | Média/alta | 3 | um sistema só, regras testadas |
 | 7 | Perfil e aparência | P2 | Não analisada | abas novas no perfil público (confirmar); carteirinha no iOS; temas | Baixa/média | — | persistência e Safari conferidos |
 | 8 | Temas dos clubes | P2 | Não analisada | seis temas distintos e completos | Média | — | temas aplicados em todas as telas |

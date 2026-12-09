@@ -8,6 +8,8 @@ const nextConfig: NextConfig = {
       { source: "/ler-junto", destination: "/co-read", permanent: true },
       { source: "/ler-junto/novo", destination: "/co-read/novo", permanent: true },
       { source: "/ler-junto/:id", destination: "/co-read/:id", permanent: true },
+      // links de listas já compartilhados: descobrir tem página própria (a busca do endereço segue junto)
+      { source: "/inicio", has: [{ type: "query", key: "aba", value: "descobrir" }], destination: "/descobrir", permanent: false },
       // os desafios têm página própria; os endereços de quando eram uma aba continuam valendo
       { source: "/inicio", has: [{ type: "query", key: "aba", value: "desafios" }], destination: "/desafios", permanent: false },
       { source: "/comunidade", has: [{ type: "query", key: "aba", value: "desafios" }], destination: "/desafios", permanent: false },
