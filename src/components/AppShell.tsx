@@ -46,12 +46,19 @@ export function AppShell({
       <TourApp />
       <VigiaNovidades />
       <VigiaGeneros />
-      {/* menu do computador, na lateral: as telas, o + e, embaixo, busca, novidades e conta */}
+      {/* menu do computador, na lateral: conta, busca e novidades no topo, seguidos das telas e do + */}
       <aside className="hidden lg:sticky lg:top-0 lg:z-40 lg:flex lg:h-dvh lg:w-[var(--lateral)] lg:flex-none lg:flex-col lg:border-r lg:border-linha lg:bg-creme lg:px-4 lg:py-7 lg:text-ameixa">
         <Link href="/inicio" aria-label="the bookside · início" className="mb-7 block px-3">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/brand/wordmark-bordo.png" alt="" width={118} height={27} className="h-auto w-[118px]" />
         </Link>
+        <div className="mb-5 flex items-center justify-between">
+          <div className="relative [&>div>div]:left-0 [&>div>div]:right-auto"><MenuConta tamanho={32} abre="baixo" /></div>
+          <Link href="/buscar" data-tour="buscar" aria-label="Buscar livro, autor ou ISBN" className="grid size-11 place-items-center rounded-full hover:bg-papel">
+            <svg aria-hidden width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-3.5-3.5" /></svg>
+          </Link>
+          <BotaoNovidades />
+        </div>
         <nav aria-label="Principal" className="flex flex-col gap-0.5">
           {MENU_LATERAL.map((a) => {
             const on = a.id === aba;
@@ -70,13 +77,6 @@ export function AppShell({
           })}
         </nav>
         <div className="mt-4 px-1"><BotaoMais lugar="lateral" /></div>
-        <div className="mt-auto flex items-center justify-between">
-          <MenuConta tamanho={32} abre="cima" />
-          <Link href="/buscar" data-tour="buscar" aria-label="Buscar livro, autor ou ISBN" className="grid size-11 place-items-center rounded-full hover:bg-papel">
-            <svg aria-hidden width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-3.5-3.5" /></svg>
-          </Link>
-          <BotaoNovidades />
-        </div>
       </aside>
 
       <main className="relative mx-auto flex min-h-dvh w-full max-w-[720px] flex-col bg-creme text-ameixa sm:border-x sm:border-linha lg:mx-0 lg:max-w-none lg:min-w-0 lg:flex-1 lg:border-x-0">
