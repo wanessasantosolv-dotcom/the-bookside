@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useMemo, useRef, useState, type ChangeEvent } from "react";
 import { AppShell } from "@/components/AppShell";
@@ -80,9 +79,6 @@ function Compartilhar() {
 
   const corCapa = useCorDaCapa(livro?.capa);
   const dias = livro ? diasDeLeitura(livro) : null;
-  const ano = livro?.lidoEm?.slice(0, 4);
-  const doAno = ano ? concluidas.filter((l) => l.lidoEm!.startsWith(ano)).sort((a, b) => a.lidoEm!.localeCompare(b.lidoEm!)) : [];
-  const ordem = livro ? doAno.findIndex((l) => l.id === livro.id && l.lidoEm === livro.lidoEm) + 1 : 0;
   // páginas, capítulos ou tempo de áudio: o que a pessoa registrou
   const progresso = tipo === "lendo" && livro ? progressoParaCompartilhar(livro) : {};
   const resenha = livro ? (trechos[livro.id] ?? livro.resenha ?? "") : "";
@@ -95,8 +91,6 @@ function Compartilhar() {
     livro, progresso: progresso.pct, resenha, foto, posicao, mes,
     pagina: progresso.texto,
     detalhe: [dias ? `em ${dias} ${dias === 1 ? "dia" : "dias"}` : "", livro?.paginas ? `${livro.paginas} páginas` : ""].filter(Boolean).join(", ") || undefined,
-    ordem: ordem && !livro!.lidoSoAno ? { numero: ordem, ano: Number(ano) } : undefined,
-    vizinhos: (ordem ? doAno.slice(0, ordem - 1).reverse() : []).concat(lidos).filter((l, i, t) => l.id !== livro?.id && t.findIndex((x) => x.id === l.id) === i).slice(0, 14),
   };
   const vazio = tipo === "mes" ? !mes?.livros.length : !livro;
   const impedido = modelo === "foto" && !foto ? "Escolha uma foto" : modelo === "resenha" && !resenha.trim() ? "Escreva a resenha" : undefined;
@@ -120,7 +114,7 @@ function Compartilhar() {
       <header className="flex items-center justify-between gap-3">
         <Voltar padrao="/numeros" className="flex min-h-11 items-center text-[15px] font-semibold text-bordo" />
         <h1 className="text-[20px] font-bold tracking-[-.02em]">compartilhar</h1>
-        <Link href={`/story/editor?tipo=${tipo}${livro ? `&livro=${encodeURIComponent(livro.id)}` : ""}${tipo === "mes" && chave ? `&mes=${chave}` : ""}`} className="flex min-h-11 items-center text-[15px] font-semibold text-bordo">mais ajustes</Link>
+        <span aria-hidden className="w-14" />
       </header>
       <div role="group" aria-label="O que compartilhar" className="mt-1 grid grid-cols-3 rounded-full bg-papel p-1">
         {TIPOS.map(([t, n]) => <button key={t} type="button" aria-pressed={tipo === t} onClick={() => setTipo(t)} className={`h-10 rounded-full text-[15px] font-semibold ${tipo === t ? "bg-bordo text-creme-quente" : "text-tinta-suave"}`}>{n}</button>)}

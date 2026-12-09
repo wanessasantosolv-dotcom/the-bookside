@@ -1,9 +1,8 @@
 "use client";
 
 import { forwardRef, type CSSProperties, type ReactNode } from "react";
-import { Lombada, medidasDaLombada } from "@/components/estantes/Biblioteca";
 import { Estrela, tituloLimpo } from "@/components/numeros/jornada/Pecas";
-import { Capa, capaSegura } from "@/components/story/Stories";
+import { Capa } from "@/components/story/Stories";
 import type { LivroSalvo } from "@/lib/perfil-store";
 import { ALTURA, type Formato } from "./Painel";
 import type { Paleta } from "./paletas";
@@ -14,10 +13,10 @@ import type { Paleta } from "./paletas";
  */
 
 export type Tipo = "lendo" | "terminei" | "mes";
-export type IdModelo = "minima" | "estante" | "resenha" | "calendario" | "capas" | "foto" | "adesivo";
+export type IdModelo = "minima" | "resenha" | "calendario" | "capas" | "foto" | "adesivo";
 export const MODELOS: Record<Tipo, [IdModelo, string][]> = {
   lendo: [["minima", "Mínima"], ["foto", "Foto"], ["adesivo", "Adesivo"]],
-  terminei: [["minima", "Mínima"], ["estante", "Na estante"], ["resenha", "Resenha"], ["foto", "Foto"], ["adesivo", "Adesivo"]],
+  terminei: [["minima", "Mínima"], ["resenha", "Resenha"], ["foto", "Foto"], ["adesivo", "Adesivo"]],
   mes: [["capas", "Capas"], ["calendario", "Calendário"], ["foto", "Foto"], ["adesivo", "Adesivo"]],
 };
 
@@ -29,9 +28,6 @@ export type Dados = {
   pagina?: string;
   /** "em 9 dias, 264 páginas" */
   detalhe?: string;
-  /** a posição no ano ("24º") e os vizinhos na estante */
-  ordem?: { numero: number; ano: number };
-  vizinhos: LivroSalvo[];
   resenha: string;
   foto?: string;
   posicao: number;
@@ -87,35 +83,6 @@ function Minima(p: P) {
         {lendo && d.progresso !== undefined ? <div style={{ width: w, height: 3, marginTop: 24, background: `${pal.texto}2b` }}><div style={{ width: `${d.progresso}%`, height: 3, background: pal.acento }} /></div> : null}
         {!lendo && d.livro!.nota ? <div style={{ marginTop: 24 }}><Nota n={d.livro!.nota} cor={pal.acento} t={21} /></div> : null}
         <p style={{ margin: "14px 0 0", fontSize: 16, fontWeight: 600 }}>{lendo ? (d.progresso !== undefined ? `lendo, ${d.progresso}%` : d.pagina ? `lendo, ${d.pagina}` : "lendo") : "lido"}</p>
-      </div>
-    </Base>
-  );
-}
-
-function Estante(p: P) {
-  const { d, pal, story } = p;
-  const w = story ? 146 : 118;
-  const h = story ? 206 : 166;
-  // metade dos vizinhos de cada lado, até encher a tábua
-  const lados: [LivroSalvo[], LivroSalvo[]] = [[], []];
-  const usado = [0, 0];
-  for (const [i, v] of d.vizinhos.entries()) {
-    const lado = i % 2;
-    const larg = medidasDaLombada(v, h).w + 3;
-    if (usado[lado] + larg > (348 - w) / 2 - 10) continue;
-    lados[lado].push(v);
-    usado[lado] += larg;
-  }
-  const lomb = (l: LivroSalvo) => <Lombada key={l.id} livro={{ ...l, titulo: tituloLimpo(l.titulo), capa: capaSegura(l.capa) }} altura={h} />;
-  return (
-    <Base p={p} marca="esquerda">
-      <p style={{ margin: 0, fontSize: 22, fontWeight: 700, letterSpacing: "-.02em" }}>mais um na estante</p>
-      {d.ordem ? <p style={{ margin: "4px 0 0", fontSize: story ? 72 : 48, lineHeight: 1, fontWeight: 500, letterSpacing: "-.05em", color: pal.acento }}>{d.ordem.numero}º <span style={{ fontSize: 17, letterSpacing: 0, color: pal.texto }}>livro de {d.ordem.ano}</span></p> : null}
-      <div style={{ position: "absolute", left: -30, right: -30, bottom: story ? 92 : 58, display: "flex", alignItems: "flex-end", justifyContent: "center", gap: 3, borderBottom: `8px solid ${pal.acento}` }}>
-        {lados[0].map(lomb)}<div style={{ margin: "0 7px" }}><Capa l={d.livro!} largura={w} sombra={false} /></div>{lados[1].map(lomb)}
-      </div>
-      <div style={{ position: "absolute", left: 0, bottom: story ? 12 : 0, right: 0, display: "flex", flexDirection: story ? "column" : "row", justifyContent: "space-between", gap: 8 }}>
-        <Nota n={d.livro!.nota} cor={pal.acento} t={22} />{d.detalhe ? <p style={{ margin: 0, fontSize: 15, fontWeight: 500 }}>{d.detalhe}</p> : null}
       </div>
     </Base>
   );
@@ -256,7 +223,7 @@ function Foto(p: P) {
   );
 }
 
-const ARTES: Record<IdModelo, (p: P) => ReactNode> = { minima: Minima, estante: Estante, resenha: Resenha, calendario: Calendario, capas: SoCapas, foto: Foto, adesivo: Cartao };
+const ARTES: Record<IdModelo, (p: P) => ReactNode> = { minima: Minima, resenha: Resenha, calendario: Calendario, capas: SoCapas, foto: Foto, adesivo: Cartao };
 
 export const ArteLeitura = forwardRef<HTMLDivElement, { modelo: IdModelo; d: Dados; pal: Paleta; formato: Formato }>(function ArteLeitura({ modelo, ...p }, ref) {
   const Conteudo = ARTES[modelo];

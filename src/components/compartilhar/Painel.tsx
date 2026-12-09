@@ -18,6 +18,15 @@ export type Slide = {
   adesivo?: boolean;
   arte: (p: { ref: RefObject<HTMLDivElement | null>; pal: Paleta; formato: Formato }) => ReactNode;
 };
+/** a setinha que mostra que tem mais modelos para o lado */
+function Seta({ lado, aoClicar }: { lado: "esquerda" | "direita"; aoClicar: () => void }) {
+  return (
+    <button type="button" aria-label={lado === "esquerda" ? "modelo anterior" : "próximo modelo"} onClick={aoClicar} className={`absolute top-[45%] z-10 grid size-10 -translate-y-1/2 place-items-center rounded-full bg-creme-quente/95 text-bordo shadow-[0_4px_12px_-2px_rgba(43,20,32,.35)] ${lado === "esquerda" ? "left-2" : "right-2"}`}>
+      <svg aria-hidden viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d={lado === "esquerda" ? "m15 5-7 7 7 7" : "m9 5 7 7-7 7"} /></svg>
+    </button>
+  );
+}
+
 const opcao = (on: boolean) => `min-h-11 text-[15px] font-semibold decoration-2 underline-offset-[6px] ${on ? "text-bordo underline" : "text-cinza"}`;
 
 /**
@@ -169,12 +178,13 @@ export function Painel({ nome, versao, corInicial, corDaCapa, impedido, arrastar
         <span aria-hidden className="my-3 w-px bg-bege" /></>}
         <div role="group" aria-label="Versão" className="flex gap-5">{(["claro", "escuro"] as const).map((m) => <button key={m} type="button" aria-pressed={modo === m} onClick={() => setModo(m)} className={opcao(modo === m)}>{m === "claro" ? "Claro" : "Escuro"}</button>)}</div>
       </div>
+      <div className={`relative ${varios ? "-mx-5" : ""}`}>
       <div
         ref={trilho}
         role={varios ? "group" : undefined}
         aria-label={varios ? "Modelos: passe para o lado para escolher" : undefined}
         onScroll={aoRolar}
-        className={`mt-2 flex touch-pan-y select-none overflow-x-auto overscroll-x-contain pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${varios ? "-mx-5 snap-x snap-mandatory" : ""}`}
+        className={`mt-2 flex select-none overflow-x-auto overscroll-x-contain pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${varios ? "snap-x snap-mandatory" : "touch-pan-y"}`}
         style={{ gap: VAO, paddingInline: Math.max(0, (largTrilho - larg) / 2) }}
         // com um modelo só, passar o dedo muda o formato de quem pediu (ex.: próximo/anterior)
         onPointerDown={varios ? undefined : (ev) => { inicio.current = ev.clientX; }}
@@ -200,8 +210,8 @@ export function Painel({ nome, versao, corInicial, corDaCapa, impedido, arrastar
               style={{ width: larg, height: alt, ...(s.adesivo ? { background: XADREZ } : {}) }}
             >
               {s.adesivo ? (
-                <div inert style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center" }}>
-                  <div style={{ transform: `scale(${Math.min(0.92, (larg - 24) / 316)})` }}>{s.arte({ ref: noMeio ? ref : sobra, pal, formato })}</div>
+                <div inert style={{ position: "absolute", left: "50%", top: "50%", width: 316, transform: `translate(-50%, -50%) scale(${Math.min(0.92, (larg - 24) / 316)})` }}>
+                  {s.arte({ ref: noMeio ? ref : sobra, pal, formato })}
                 </div>
               ) : (
                 <div inert style={{ width: 360, transform: `scale(${e})`, transformOrigin: "top left" }}>{s.arte({ ref: noMeio ? ref : sobra, pal, formato })}</div>
@@ -209,6 +219,9 @@ export function Painel({ nome, versao, corInicial, corDaCapa, impedido, arrastar
             </div>
           );
         })}
+      </div>
+      {varios && idx > 0 ? <Seta lado="esquerda" aoClicar={() => ir(idx - 1)} /> : null}
+      {varios && idx < lista.length - 1 ? <Seta lado="direita" aoClicar={() => ir(idx + 1)} /> : null}
       </div>
       {varios ? (
         <div className="-mt-1 flex flex-col items-center">
@@ -226,7 +239,9 @@ export function Painel({ nome, versao, corInicial, corDaCapa, impedido, arrastar
       <div role="group" aria-label="Cor" className="mt-2 flex flex-wrap justify-center">
         {([...(corDaCapa ? ["capa"] : []), ...CORES_DO_TEMA] as IdCor[]).map((c) => (
           <button key={c} type="button" aria-pressed={usada === c} aria-label={c === "capa" ? "cor da capa" : CORES[c].nome} title={c === "capa" ? "cor da capa" : CORES[c].nome} onClick={() => setCor(c)} className="grid size-9 place-items-center">
-            <span style={{ background: paletaDe(c, modo, corDaCapa).fundo }} className={`block size-7 rounded-full border border-black/20 ${usada === c ? "ring-2 ring-bordo ring-offset-2 ring-offset-creme" : ""}`} />
+            <span style={{ background: paletaDe(c, modo, corDaCapa).fundo }} className={`grid size-7 place-items-center rounded-full border border-black/20 ${usada === c ? "ring-2 ring-bordo ring-offset-2 ring-offset-creme" : ""}`}>
+              <span style={{ background: paletaDe(c, modo, corDaCapa).acento }} className="block size-3 rounded-full" />
+            </span>
           </button>
         ))}
       </div>
