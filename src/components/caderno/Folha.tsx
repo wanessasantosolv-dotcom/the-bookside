@@ -91,6 +91,7 @@ export const FolhaCaderno = memo(function FolhaCaderno({ f, ctx, novo }: { f: Fo
   return (
     <div className={css.pg}>
       {conteudo(f, ctx)}
+      {f.tipo !== "journal" && ctx.prefs.titulos?.[`${ctx.ano}:${f.id}`] ? <div className={`${css.x} ${css.mao}`} style={{left:"9cqw",right:"9cqw",bottom:"3cqw",fontSize:"5cqw",background:"#f6f0e5"}}>{ctx.prefs.titulos[`${ctx.ano}:${f.id}`]}</div> : null}
       {(ctx.prefs.colados?.[`${ctx.ano}:${f.id}`] ?? []).map((c) => (
         <div key={c.id} data-colado={c.id} className={css.colado} style={{ left: `${c.x}%`, top: `${c.y}%`, rotate: `${c.r}deg`, width: LARGURA[c.tipo] }}>
           <div className={novo === c.id ? css.novo : undefined}><ItemColado c={c} /></div>
@@ -103,6 +104,19 @@ export const FolhaCaderno = memo(function FolhaCaderno({ f, ctx, novo }: { f: Fo
 function conteudo(f: Folha, ctx: Contexto): ReactNode {
   const { acoes, prefs } = ctx;
   const foto = (l: LivroSalvo) => prefs.fotos?.[l.id];
+
+  if (f.tipo === "journal") {
+    const p = f.pagina;
+    const livros = p.livros.map(id => ctx.livros.find(l => l.id === id)).filter((l): l is LivroSalvo => !!l);
+    return <>
+      <div aria-hidden style={{position:"absolute", inset:0, opacity:.3, backgroundImage:p.papel === "pautado" ? "repeating-linear-gradient(transparent 0 7cqw,#b9ad98 7cqw calc(7cqw + 1px))" : p.papel === "pontilhado" ? "radial-gradient(#b9ad98 1px,transparent 1px)" : undefined, backgroundSize:p.papel === "pontilhado" ? "5cqw 5cqw" : undefined}} />
+      <Titulo texto={p.titulo} largura={82} max={12} estilo={{left:"9cqw",top:"7cqw"}} />
+      <div className={css.x} style={{left:"9cqw",right:"9cqw",top:"34cqw",bottom:"9cqw",overflow:"hidden"}}>
+        {livros.length > 0 && <div style={{display:"grid",gridTemplateColumns:"repeat(3,minmax(0,1fr))",gap:"4cqw",marginBottom:"5cqw"}}>{livros.slice(0,6).map(l => <button key={l.id} type="button" disabled={!acoes} onClick={()=>acoes?.livro(l)} aria-label={l.titulo}><Capa l={l}/></button>)}</div>}
+        <p className={css.mao} style={{fontSize:"6cqw",lineHeight:1.3,whiteSpace:"pre-wrap",overflowWrap:"anywhere"}}>{p.texto}</p>
+      </div>
+    </>;
+  }
 
   if (f.tipo === "rosto")
     return (
