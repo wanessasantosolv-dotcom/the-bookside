@@ -33,3 +33,6 @@ export function marcaDe(a: { texto: string | null; pagina?: number | null; sorte
   if (a.pagina && a.pagina > 0) return { marca: { tipo: "pagina", pagina: a.pagina }, texto: semMarca(a.texto) };
   return lerMarca(a.texto);
 }
+
+/** movimentos automáticos (começou a leitura, marcou encontro…) não são conversa */
+export const ehAviso = (a: Parameters<typeof marcaDe>[0]) => /^(começou a leitura|marcou um encontro|sorteou a próxima|abriu a votação)/i.test(marcaDe(a).texto);

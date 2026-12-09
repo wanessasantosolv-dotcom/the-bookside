@@ -411,8 +411,12 @@ export async function atividadesDe(
 }
 
 let semColunasDaConversa = false;
-export async function atividadesDoClube(clube: string): Promise<Atividade[]> {
-  const ler = (campos: string) => db().from("atividades").select(campos).eq("clube_id", clube).order("criado_em", { ascending: false }).limit(50);
+/** as mensagens do clube (sem as fichas); com `livro`, só as daquele livro */
+export async function atividadesDoClube(clube: string, livro?: string): Promise<Atividade[]> {
+  const ler = (campos: string) => {
+    const q = db().from("atividades").select(campos).eq("clube_id", clube).eq("tipo", "clube");
+    return (livro ? q.eq("livro->>id", livro) : q).order("criado_em", { ascending: false }).limit(50);
+  };
   let r = semColunasDaConversa ? await ler(CAMPOS_ATIVIDADE) : await ler(`${CAMPOS_ATIVIDADE},pagina,sorteio`);
   // banco ainda sem as colunas: lê sem elas (as marcações no texto continuam valendo)
   if (r.error && !semColunasDaConversa && (r.error.code === "42703" || r.error.code === "PGRST204" || /pagina|sorteio/.test(r.error.message ?? ""))) {

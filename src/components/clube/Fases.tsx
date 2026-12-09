@@ -35,7 +35,7 @@ import {
 } from "@/lib/clubes";
 import { FichaDoClube } from "@/components/clube/FichaDoClube";
 import { usePerfil } from "@/lib/perfil-store";
-import { marcaDe } from "@/lib/conversa";
+import { ehAviso, marcaDe } from "@/lib/conversa";
 import { atividadesDoClube, publicarAtividade, useConsulta } from "@/lib/social";
 
 // ───────── peças pequenas ─────────
@@ -848,7 +848,7 @@ function PreviaDaConversa() {
   const { clube, membros, eu, progresso } = useClube();
   const minha = progresso.find((p) => p.usuario_id === eu);
   const lista = useConsulta(() => atividadesDoClube(clube.id), [clube.id]);
-  const mensagens = (lista.dados ?? []).filter((a) => a.tipo === "clube" && !/^(começou a leitura|marcou um encontro|sorteou a próxima|abriu a votação)/i.test(marcaDe(a).texto));
+  const mensagens = (lista.dados ?? []).filter((a) => !ehAviso(a));
   const ultima = mensagens[0];
   const quem = ultima ? (ultima.autor === eu ? "Você" : nomeCurto(membros.find((m) => m.usuario_id === ultima.autor)?.pessoa.nome) || "Alguém") : "";
   return (

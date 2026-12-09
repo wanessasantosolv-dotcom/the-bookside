@@ -2,22 +2,10 @@
 
 import { useState } from "react";
 import { nomeCurto, useClube } from "@/components/clube/Contexto";
-import { Avatar } from "@/components/social/Pessoas";
-import { marcaDe } from "@/lib/conversa";
-import { atividadesDoClube, publicarAtividade, useConsulta, type Atividade } from "@/lib/social";
-
-const quando = (iso: string) => {
-  const d = new Date(iso);
-  const hoje = new Date();
-  const mesmoDia = d.toDateString() === hoje.toDateString();
-  return mesmoDia
-    ? d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })
-    : d.toLocaleDateString("pt-BR", { day: "numeric", month: "short" }).replace(".", "");
-};
-
-/** movimentos automáticos (começou a leitura, marcou encontro…) aparecem como linhas discretas */
-const ehEvento = (a: Atividade, texto: string) =>
-  a.tipo !== "clube" || /^(começou a leitura|marcou um encontro|sorteou a próxima|abriu a votação)/i.test(texto);
+import { Mensagem } from "@/components/clube/Mensagem";
+import { Titulo } from "@/components/ui/Titulo";
+import { ehAviso } from "@/lib/conversa";
+import { atividadesDoClube, publicarAtividade, useConsulta } from "@/lib/social";
 
 function Escrever({ aoPublicar }: { aoPublicar: () => void }) {
   const { clube, lendo, progresso, eu } = useClube();
@@ -78,59 +66,25 @@ function Escrever({ aoPublicar }: { aoPublicar: () => void }) {
   );
 }
 
-function Mensagem({ a }: { a: Atividade }) {
-  const { membros, progresso, eu } = useClube();
-  const { marca, texto } = marcaDe(a);
-  const pessoa = membros.find((m) => m.usuario_id === a.autor)?.pessoa ?? null;
-  const nome = a.autor === eu ? "Você" : nomeCurto(pessoa?.nome) || "Alguém";
-  const minha = progresso.find((p) => p.usuario_id === eu);
-  const pagina = marca?.tipo === "pagina" ? marca.pagina : null;
-  const esconder = !!pagina && a.autor !== eu && minha?.status !== "terminei" && (minha?.numero ?? 0) < pagina;
-  const [ver, setVer] = useState(false);
-
-  if (ehEvento(a, texto))
-    return (
-      <li className="py-2 text-center text-[12px] text-cinza">
-        {nome} {a.tipo === "ficha" ? `deu nota ${a.nota?.toLocaleString("pt-BR") ?? ""} ★ a ${a.livro.titulo}` : texto || a.livro.titulo} · {quando(a.criado_em)}
-      </li>
-    );
-  return (
-    <li className="flex gap-3 py-3">
-      <Avatar pessoa={pessoa} tamanho={36} />
-      <div className="min-w-0 flex-1">
-        <p className="text-[13px]">
-          <b className="font-semibold text-tinta">{nome}</b>{" "}
-          <span className="text-cinza">
-            · {quando(a.criado_em)}
-            {pagina ? ` · pág. ${pagina}` : ""}
-          </span>
-        </p>
-        {esconder && !ver ? (
-          <button type="button" onClick={() => setVer(true)} className="mt-1 rounded-xl bg-creme-quente px-3 py-2 text-left text-[13px] text-cinza">
-            Fala da página {pagina}, e você ainda não chegou lá. <span className="font-semibold text-bordo">Ver mesmo assim</span>
-          </button>
-        ) : (
-          <p className="mt-0.5 whitespace-pre-line text-[15px] leading-relaxed text-tinta">{texto}</p>
-        )}
-      </div>
-    </li>
-  );
-}
-
 export default function ConversaPage() {
-  const { clube } = useClube();
+  const { clube, lendo, livros, progresso, eu } = useClube();
   const lista = useConsulta(() => atividadesDoClube(clube.id), [clube.id]);
+  // a conversa de um livro já lido fica guardada na página dele
+  const guardadas = new Set(livros.filter((l) => l.estado === "lido" && l.livro.id !== lendo?.livro.id).map((l) => l.livro.id));
+  const mensagens = lista.dados?.filter((a) => !ehAviso(a) && !guardadas.has(a.livro.id));
+  const pagina = progresso.find((p) => p.usuario_id === eu)?.numero;
   return (
-    <div className="mx-auto w-full max-w-[760px] px-6 pt-5 lg:px-0">
+    <div className="mx-auto w-full max-w-[760px] px-6 pt-5 pb-8 lg:px-0">
+      <Titulo nivel="tela" destaque={lendo?.livro.titulo} className="mb-3">{lendo ? `conversa sobre ${lendo.livro.titulo}` : "conversa do clube"}</Titulo>
       <Escrever aoPublicar={() => lista.recarregar()} />
-      {lista.dados?.length ? (
+      {mensagens?.length ? (
         <ul className="mt-4 divide-y divide-linha">
-          {lista.dados.map((a) => (
+          {mensagens.map((a) => (
             <Mensagem key={a.id} a={a} />
           ))}
         </ul>
-      ) : lista.dados ? (
-        <p className="mt-8 text-center text-[14px] text-cinza">Ninguém escreveu ainda. Comece a conversa.</p>
+      ) : mensagens ? (
+        <p className="mt-8 text-center text-[14px] text-cinza">{!lendo ? "ninguém escreveu ainda." : pagina ? `o que você achou até a pág. ${pagina}?` : "o que você está achando do começo?"}</p>
       ) : lista.erro ? (
         <p className="mt-8 text-center text-[14px] text-cinza">Não deu para carregar a conversa.</p>
       ) : null}

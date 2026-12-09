@@ -1,8 +1,11 @@
 "use client";
 
 import { Titulo } from "@/components/ui/Titulo";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { nomeCurto, useClube } from "@/components/clube/Contexto";
+import { ranking, useDadosDoClube, type LinhaRanking } from "@/components/clube/Conquistas";
+import { PeriodoDoClube, useAnosDoClube } from "@/components/clube/Periodo";
+import { premiosDe } from "@/components/clube/premios";
 import { Avatar } from "@/components/social/Pessoas";
 import { conviteVencido, linkDeConvite, mudarPapel, novoCodigo, tirarMembro, type Membro } from "@/lib/clubes";
 
@@ -58,7 +61,7 @@ function Convite() {
   );
 }
 
-function Pessoa({ m }: { m: Membro }) {
+function Pessoa({ m, linha }: { m: Membro; linha?: LinhaRanking }) {
   const { clube, progresso, lendo, eu, organizo, recarregar } = useClube();
   const [aberto, setAberto] = useState(false);
   const p = progresso.find((x) => x.usuario_id === m.usuario_id);
@@ -69,26 +72,29 @@ function Pessoa({ m }: { m: Membro }) {
       ? "terminou"
       : p?.numero
         ? total
-          ? `${Math.min(100, Math.round((p.numero / total) * 100))}%`
-          : `pág. ${p.numero}`
+          ? `lendo: ${Math.min(100, Math.round((p.numero / total) * 100))}%`
+          : `lendo: pág. ${p.numero}`
         : "não começou";
   const cargo = m.papel === "membro" ? null : m.papel === "moderadora" ? "Moderação" : "Organiza";
+  const resumo = [status, linha?.leituras ? `${linha.leituras} ${linha.leituras === 1 ? "livro" : "livros"}` : null, linha?.fichas ? `${linha.fichas} ${linha.fichas === 1 ? "ficha" : "fichas"}` : null].filter(Boolean).join(" · ");
   const podeMexer = organizo && m.usuario_id !== eu && m.usuario_id !== clube.criado_por;
   return (
     <li className="py-3">
       <div className="flex items-center gap-3">
+        {linha ? <span className="w-6 flex-none text-center text-[14px] font-bold text-ameixa">{linha.posicao}º</span> : null}
         <Avatar pessoa={m.pessoa} tamanho={40} />
         <div className="min-w-0 flex-1">
           <p className="truncate text-[14px] font-semibold text-tinta">
             {m.usuario_id === eu ? "Você" : m.pessoa.nome || m.pessoa.usuario || "Alguém"}
             {cargo ? <span className="ml-2 rounded-pill bg-rosa-fundo px-2 py-0.5 text-[11px] font-semibold text-bordo">{cargo}</span> : null}
           </p>
-          {status ? (
-            <p className="truncate text-[12px] text-cinza">
-              {lendo?.livro.titulo}: {status}
-            </p>
-          ) : null}
+          {resumo ? <p className="truncate text-[12px] text-cinza">{resumo}</p> : null}
         </div>
+        {linha ? (
+          <span className="flex-none text-[14px] font-bold tabular-nums text-ameixa">
+            {linha.pontos} <span className="text-[11px] font-medium text-cinza">pts</span>
+          </span>
+        ) : null}
         {podeMexer ? (
           <button
             type="button"
@@ -132,27 +138,54 @@ function Pessoa({ m }: { m: Membro }) {
 }
 
 export default function PessoasPage() {
-  const { membros, eu } = useClube();
-  const ordem = [...membros].sort(
-    (a, b) =>
-      Number(b.usuario_id === eu) - Number(a.usuario_id === eu) ||
-      Number(b.papel !== "membro") - Number(a.papel !== "membro") ||
-      a.entrou_em.localeCompare(b.entrou_em),
-  );
+  const { membros, livros, eu } = useClube();
+  const d = useDadosDoClube();
+  const anos = useAnosDoClube(livros);
+  const [ano, setAno] = useState<number | null>(() => new Date().getFullYear());
+  const disputa = membros.length > 1;
+  const linhas = useMemo(() => (d ? ranking(membros, livros, d, ano) : []), [d, membros, livros, ano]);
+  const premios = useMemo(() => (d && disputa ? premiosDe(linhas, livros, d, ano) : []), [d, disputa, linhas, livros, ano]);
+  // com mais de uma pessoa, a lista segue o ranking; enquanto carrega, eu e a organização primeiro
+  const ordem = linhas.length
+    ? linhas.map((l) => l.m)
+    : [...membros].sort(
+        (a, b) =>
+          Number(b.usuario_id === eu) - Number(a.usuario_id === eu) ||
+          Number(b.papel !== "membro") - Number(a.papel !== "membro") ||
+          a.entrou_em.localeCompare(b.entrou_em),
+      );
+  const nome = (l: LinhaRanking) => (l.m.usuario_id === eu ? "você" : nomeCurto(l.m.pessoa.nome) || l.m.pessoa.usuario || "alguém");
   return (
-    <div className="px-6 pt-5 lg:grid lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start lg:gap-8 lg:px-0">
-      <div className="lg:order-2 lg:sticky lg:top-[calc(var(--topo)+16px)]">
-        <Convite />
+    <div className="px-6 pt-5 pb-8 lg:grid lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start lg:gap-8 lg:px-0">
+      <div>
+        <div className="flex items-center justify-between gap-3">
+          <Titulo>
+            quem está no clube <span className="text-[15px] text-cinza">· {membros.length}</span>
+          </Titulo>
+          {disputa ? <PeriodoDoClube anos={anos} ano={ano} onMudar={setAno} /> : null}
+        </div>
+        <ul className="mt-1 divide-y divide-linha">
+          {ordem.map((m) => (
+            <Pessoa key={m.usuario_id} m={m} linha={disputa ? linhas.find((l) => l.m.usuario_id === m.usuario_id) : undefined} />
+          ))}
+        </ul>
+        {premios.length ? (
+          <>
+            <Titulo className="mt-7">{ano === null ? "prêmios do clube" : `prêmios de ${ano}`}</Titulo>
+            <ul className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+              {premios.map((p) => (
+                <li key={p.id} className="inverso rounded-xl bg-manteiga p-3 text-ameixa">
+                  <p className="text-[14px] font-semibold">{p.objeto}</p>
+                  <p className="text-[12px]">{p.quem.length > 2 ? `${nome(p.quem[0])} e +${p.quem.length - 1}` : p.quem.map(nome).join(" e ")} · {p.nome}</p>
+                </li>
+              ))}
+            </ul>
+          </>
+        ) : null}
+        {disputa ? <p className="mt-4 text-[12px] leading-relaxed text-cinza">Pontos: 3 por leitura do clube terminada, +1 quando termina no prazo e 2 por ficha deixada. Conta só o que acontece no clube.</p> : null}
       </div>
-      <div className="lg:order-1">
-      <Titulo className="mt-7 lg:mt-0">
-        quem está no clube <span className="text-[15px] text-cinza">· {membros.length}</span>
-      </Titulo>
-      <ul className="mt-1 divide-y divide-linha">
-        {ordem.map((m) => (
-          <Pessoa key={m.usuario_id} m={m} />
-        ))}
-      </ul>
+      <div className="mt-7 lg:sticky lg:top-[calc(var(--topo)+16px)] lg:mt-0">
+        <Convite />
       </div>
     </div>
   );

@@ -49,7 +49,8 @@ export default function AnoDoClubePage() {
   const hoje = new Date();
   // em janeiro, sem nada lido ainda, abre o ano anterior
   const inicial = hoje.getMonth() === 0 && !lidosTodos.some((l) => new Date(l.encerrado_em!).getFullYear() === hoje.getFullYear()) && anos[1] ? anos[1] : anos[0];
-  const [ano, setAno] = useState(inicial);
+  // a jornada manda o ano escolhido no endereço
+  const [ano, setAno] = useState(() => (typeof window !== "undefined" && Number(new URLSearchParams(location.search).get("ano"))) || inicial);
 
   const doAno = lidosTodos.filter((l) => new Date(l.encerrado_em!).getFullYear() === ano).sort((a, b) => quando(a).localeCompare(quando(b)));
   const ids = doAno.map((l) => l.id);
