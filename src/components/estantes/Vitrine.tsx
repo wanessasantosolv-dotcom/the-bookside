@@ -175,13 +175,13 @@ export function PilhaDeCapas({ livros, largura = 104 }: { livros: ItemVitrine[];
       {livros.map((l, i) => {
         const h = hashLombada(l.id, 3);
         const giro = ((h % 25) - 12) * 0.9; // -11° a 11°
-        const desce = (h >> 5) % 22; // 0 a 21px
-        const encaixe = 18 + ((h >> 9) % 18); // quanto encosta na vizinha
+        const desce = (h >>> 5) % 22; // 0 a 21px
+        const encaixe = 18 + ((h >>> 9) % 18); // quanto encosta na vizinha
         return (
           <li
             key={l.id}
             className="group relative flex-none transition-transform duration-200 hover:z-50 hover:-translate-y-2 hover:rotate-0 focus-within:z-50 motion-reduce:transition-none"
-            style={{ width: largura, marginLeft: i ? -encaixe : 0, marginTop: desce, transform: `rotate(${giro}deg)`, zIndex: (h >> 3) % 20 }}
+            style={{ width: largura, marginLeft: i ? -encaixe : 0, marginTop: desce, transform: `rotate(${giro}deg)`, zIndex: (h >>> 3) % 20 }}
           >
             <Link href={l.href ?? `/livro/${l.id}`} title={`${l.titulo} · ${l.autor}`} className="block">
               <CapaAuto livro={l} className="w-full shadow-[3px_8px_16px_-6px_rgba(43,20,32,.45)] [&>span:last-child]:hidden" />
