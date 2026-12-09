@@ -1,6 +1,5 @@
 "use client";
 
-import { ListaDeDesafios } from "@/components/desafios/Lista";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { BotaoNovidades } from "@/components/AppShell";
@@ -90,10 +89,10 @@ export function InicioNovo() {
   useEffect(() => {
     const url = new URL(window.location.href);
     if (url.searchParams.get("aba") === "descobrir") { url.pathname="/descobrir"; url.searchParams.delete("aba"); window.location.replace(url.toString()); }
-    else if (url.searchParams.get("aba") === "desafios") { url.searchParams.delete("aba"); window.history.replaceState(null,"",url); requestAnimationFrame(()=>document.getElementById("desafios-inicio")?.scrollIntoView()); }
+    else if (url.searchParams.get("aba") === "desafios") { url.pathname="/desafios"; url.searchParams.delete("aba"); window.location.replace(url.toString()); }
   },[]);
   if (desktop === null) return <p role="status" className="p-6 text-[14px] text-cinza">Carregando</p>;
-  const desafios = <section id="desafios-inicio" className="min-w-0 scroll-mt-20"><ComConta><ListaDeDesafios /></ComConta></section>;
+  const desafios = <section id="desafios-inicio" className="min-w-0 scroll-mt-20"><ComConta><Link href="/desafios" className="flex min-h-16 items-center gap-3 rounded-xl border border-linha bg-creme-quente px-3 py-2.5 hover:border-bordo/40"><span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-manteiga text-bordo"><svg aria-hidden width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M8 3h8v7a4 4 0 0 1-8 0V3ZM8 5H4v2a4 4 0 0 0 4 4m8-6h4v2a4 4 0 0 1-4 4m-4 3v5m-4 2h8"/></svg></span><span className="min-w-0 flex-1"><span className="block text-[15px] font-semibold text-ameixa">desafios de leitura</span><span className="block text-[12px] text-cinza">acompanhe seus desafios</span></span><svg aria-hidden width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-bordo"><path d="m9 5 7 7-7 7"/></svg></Link></ComConta></section>;
   if (desktop) return (
     <div className="mx-auto grid w-full max-w-[1040px] grid-cols-[minmax(0,1fr)_272px] items-start gap-10 px-8 pt-8 pb-16 font-sans">
       <h1 className="col-span-2 -mb-3 font-revista text-[27px]">início</h1>
