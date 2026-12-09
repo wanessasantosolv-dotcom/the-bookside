@@ -12,7 +12,7 @@ import type { Tela } from "./telas";
  * A retrospectiva aberta: um assunto por tela, que passa com um toque, com as
  * setas ou arrastando. Serve para o mês e para o ano.
  */
-export function Historia({ telas, periodo, nome, edicao, vazio }: { telas: Tela[]; periodo: string; nome: string; edicao?: string; vazio: string }) {
+export function Historia({ telas, periodo, nome, edicao, vazio, fechar = "/journal", aoFechar }: { telas: Tela[]; periodo: string; nome: string; edicao?: string; vazio: string; fechar?: string; aoFechar?: () => void }) {
   const escuro = useModoEscuro();
   const [i, setI] = useState(0);
   const [compartilhando, setCompartilhando] = useState(false);
@@ -39,12 +39,13 @@ export function Historia({ telas, periodo, nome, edicao, vazio }: { telas: Tela[
         if (e.key === "Escape") setCompartilhando(false);
         return;
       }
+      if (e.key === "Escape" && aoFechar) aoFechar();
       if (e.key === "ArrowRight") passar(1);
       if (e.key === "ArrowLeft") passar(-1);
     };
     window.addEventListener("keydown", tecla);
     return () => window.removeEventListener("keydown", tecla);
-  }, [compartilhando, passar]);
+  }, [compartilhando, passar, aoFechar]);
 
   const pal = paletaDe(t?.cor ?? "neutro", escuro ? "escuro" : "claro");
   return (
@@ -57,9 +58,15 @@ export function Historia({ telas, periodo, nome, edicao, vazio }: { telas: Tela[
         ) : null}
         <header className="flex h-14 flex-none items-center justify-between">
           <h1 className="text-[15px] font-semibold">{periodo}</h1>
-          <Link href="/journal" aria-label="Fechar retrospectiva" className="-mr-3 grid size-11 place-items-center">
-            <svg aria-hidden width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg>
-          </Link>
+          {aoFechar ? (
+            <button type="button" onClick={aoFechar} aria-label="Fechar retrospectiva" className="-mr-3 grid size-11 place-items-center">
+              <svg aria-hidden width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg>
+            </button>
+          ) : (
+            <Link href={fechar} aria-label="Fechar retrospectiva" className="-mr-3 grid size-11 place-items-center">
+              <svg aria-hidden width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg>
+            </Link>
+          )}
         </header>
         <div
           ref={palco}

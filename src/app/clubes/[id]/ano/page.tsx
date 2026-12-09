@@ -7,6 +7,9 @@ import { nomeCurto, useClube } from "@/components/clube/Contexto";
 import { Avatar } from "@/components/social/Pessoas";
 import { fichasComAntigas, fichasDoClube, pessoaDaFicha, type Ficha, type LivroDoClube } from "@/lib/clubes";
 import { useConsulta } from "@/lib/social";
+import { ranking, useDadosDoClube } from "@/components/clube/Conquistas";
+import { Historia } from "@/components/retrospectiva/Historia";
+import { telasDoClube } from "@/components/retrospectiva/telas";
 
 const MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
 const num = (n: number, casas = 1) => n.toLocaleString("pt-BR", { maximumFractionDigits: casas });
@@ -79,8 +82,29 @@ export default function AnoDoClubePage() {
   for (const f of fichas) porPessoa.set(f.autor, (porPessoa.get(f.autor) ?? 0) + 1);
   const leitoras = [...porPessoa.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5);
 
+  // a retrospectiva em telas, igual à pessoal: um assunto por tela
+  const d = useDadosDoClube();
+  const [vendo, setVendo] = useState(false);
+  const telas = useMemo(() => {
+    if (!vendo) return [];
+    const notas: Record<string, number[]> = {};
+    for (const l of doAno) notas[l.id] = notasDe(l.id);
+    const linhas = d ? ranking(membros, livros, d, ano) : [];
+    return telasDoClube({
+      ano,
+      clube: clube.nome,
+      lidos: doAno.map((l) => ({ id: l.id, titulo: l.livro.titulo, capa: l.livro.capa ?? null, paginas: l.livro.paginas ?? null, mes: new Date(quando(l)).getMonth() })),
+      notas,
+      encontros: encontrosDoAno.length,
+      fichas: fichas.length,
+      leitoras: [...linhas].sort((a, b) => b.leituras - a.leituras).map((x) => ({ nome: x.m.usuario_id === eu ? "você" : nomeCurto(x.m.pessoa.nome) || x.m.pessoa.usuario || "alguém", leituras: x.leituras })),
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [vendo, d, ano, ids.join(), fichas, encontrosDoAno.length, membros]);
+
   return (
     <div className="px-6 pt-5 lg:px-0">
+      {vendo ? <Historia telas={telas} nome={`clube-${ano}`} periodo={`o ${ano} do clube`} vazio={`nenhuma leitura terminada em ${ano}.`} aoFechar={() => setVendo(false)} /> : null}
       <Link href={`/clubes/${clube.id}`} className="-ml-1 inline-flex min-h-11 items-center px-1 text-[13px] font-semibold text-bordo">
         ← Voltar
       </Link>
@@ -104,6 +128,17 @@ export default function AnoDoClubePage() {
         </div>
       ) : null}
 
+      {doAno.length ? (
+        <button type="button" onClick={() => setVendo(true)} className="mt-5 flex w-full items-center gap-3 rounded-2xl bg-bordo p-4 text-left text-creme">
+          <span aria-hidden className="grid size-11 flex-none place-items-center rounded-full bg-creme/15">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
+          </span>
+          <span className="min-w-0">
+            <span className="block text-[16px] font-semibold">Ver a retrospectiva</span>
+            <span className="block text-[12.5px] opacity-85">o ano do clube em telas, para passar e compartilhar</span>
+          </span>
+        </button>
+      ) : null}
       {!doAno.length ? (
         <p className="mt-8 rounded-2xl bg-creme-quente px-5 py-6 text-center text-[14px] text-cinza">
           Nenhuma leitura terminada em {ano} ainda. Quando o clube encerrar a primeira, ela aparece aqui.
