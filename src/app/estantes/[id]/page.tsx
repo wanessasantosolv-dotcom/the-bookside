@@ -20,6 +20,7 @@ import { PilhaDeCapas } from "@/components/estantes/Vitrine";
 import { BotaoFiltros, PainelFiltros } from "@/components/estantes/PainelFiltros";
 import { AppShell } from "@/components/AppShell";
 import { AvisoRemovido } from "@/components/AvisoRemovido";
+import { CapaAuto } from "@/components/CapaAuto";
 import { useHidratado } from "@/components/PerfilHidratacao";
 import { BotaoLink } from "@/components/ui/Botao";
 import {
@@ -77,6 +78,7 @@ export default function EstanteAbertaPage() {
   const livros = usePerfil((s) => s.livros);
   const proprias = usePerfil((s) => s.estantesProprias);
   const idsFavoritos = usePerfil((s) => s.favoritos);
+  const editarLivro = usePerfil((s) => s.editarLivro);
   const [vista, setVista] = useVistaSalva();
   const [face, setFace] = useFaceSalva();
   const [extra, setExtra] = useState<{ ordem: string; autor?: string; notaMin?: number }>({ ordem: "padrao" });
@@ -127,7 +129,11 @@ export default function EstanteAbertaPage() {
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase()
     .trim();
-  const filtrada = todos.filter((l) => {
+  // abandonados aparecem como categoria dentro de lidos, sem contar como lidos
+  const largados = ehLidos ? livros.filter((l) => l.status === "abandonado") : [];
+  const verLargados = filtro === "abandonados" && largados.length > 0;
+  const emPausa = estante.status === "lendo" ? livros.filter((l) => l.status === "pausado") : [];
+  const filtrada = (verLargados ? largados : todos).filter((l) => {
     if (
       termo &&
       !`${l.titulo} ${l.autor}`
@@ -240,6 +246,7 @@ export default function EstanteAbertaPage() {
               ...(temSemData && estante.status === "lido" ? [{ id: "sem-data", nome: "Sem data" }] : []),
               ...(estante.status === "lido" ? [{ id: "4mais", nome: "Nota 4 ou mais" }] : []),
               ...(todos.some((l) => l.amei) ? [{ id: "amei", nome: "Favoritos" }] : []),
+              ...(largados.length ? [{ id: "abandonados", nome: `Abandonados · ${largados.length}` }] : []),
             ]}
             filtro={filtro}
             onFiltro={(f) => setFiltro(f as Filtro)}
@@ -261,7 +268,10 @@ export default function EstanteAbertaPage() {
           />
         </div>
         <div className="flex-1 px-6 pt-4 pb-8 lg:px-0 lg:pt-8">
-          {lista.length === 0 ? (
+          {verLargados ? <p className="mb-4 text-[13px] text-cinza">começou e não terminou. não contam nos lidos nem na meta.</p> : null}
+          {lista.length === 0 && emPausa.length ? (
+            <p className="pt-2 text-[14px] text-cinza">nada em andamento agora.</p>
+          ) : lista.length === 0 ? (
             <div className="pt-8 text-center">
               <p aria-hidden className="text-xl text-ouro">
                 ✦
@@ -293,11 +303,38 @@ export default function EstanteAbertaPage() {
           ) : (
             grupos.map((g, gi) => (
               <section key={g.mes} className={gi ? "mt-8" : ""}>
-                {ehLidos ? <h2 className="mb-2 font-revista text-[17px] leading-[1.2] text-ameixa">{g.mes}</h2> : null}
+                {ehLidos && !verLargados ? <h2 className="mb-2 font-revista text-[17px] leading-[1.2] text-ameixa">{g.mes}</h2> : null}
                 <ListaDeLivros livros={g.livros} acoesDoLivro={acoesDoLivro} estantesDoLivro={estantesDoLivro} />
               </section>
             ))
           )}
+          {emPausa.length ? (
+            <section className="mt-10">
+              <h2 className="font-revista text-[18px] text-ameixa">dando um tempo</h2>
+              <ul className="mt-2 divide-y divide-linha">
+                {emPausa.map((l) => (
+                  <li key={l.id} className="flex items-center gap-3 py-3">
+                    <Link href={`/livro/${l.id}`} className="flex min-w-0 flex-1 items-center gap-3">
+                      <span className="block w-10 flex-none">
+                        <CapaAuto livro={l} className="w-full" />
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block truncate text-[14px] font-semibold text-ameixa">{l.titulo}</span>
+                        <span className="block truncate text-[12px] text-cinza">{l.autor}</span>
+                      </span>
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() => editarLivro({ id: l.id, titulo: l.titulo, autor: l.autor, capa: l.capa, genero: l.genero }, { status: "lendo" })}
+                      className="min-h-11 flex-none rounded-pill border border-bordo px-4 text-[13px] font-semibold text-bordo hover:bg-bordo/[.05]"
+                    >
+                      retomar
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
         </div>
       </div>
       {janela}

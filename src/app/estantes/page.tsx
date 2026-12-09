@@ -101,20 +101,27 @@ export default function EstantesPage() {
   const ano = new Date().getFullYear();
   const lidos = livrosDaEstante(fixa("lidos"), livros);
 
+  const emPausa = livrosDaEstante(fixa("pausados"), livros).length;
+  const largados = livrosDaEstante(fixa("abandonados"), livros).length;
+
+  // pausados moram em "lendo agora" e abandonados em "lidos": não têm estante própria aqui
   const blocos: Bloco[] = [
-    { id: "lendo", nome: "lendo agora", livros: livrosDaEstante(fixa("lendo"), livros), estante: fixa("lendo") },
+    {
+      id: "lendo",
+      nome: "lendo agora",
+      livros: livrosDaEstante(fixa("lendo"), livros),
+      info: emPausa ? `${emPausa} dando um tempo` : undefined,
+      estante: fixa("lendo"),
+    },
     { id: "favoritos", nome: "meus favoritos", livros: favoritos, info: "no seu perfil" },
     {
       id: "lidos",
       nome: "lidos",
       livros: lidos,
-      info: `${lidos.filter((l) => l.lidoEm?.startsWith(String(ano))).length} em ${ano}`,
+      info: `${lidos.filter((l) => l.lidoEm?.startsWith(String(ano))).length} em ${ano}${largados ? ` · ${plural(largados, "abandonado", "abandonados")}` : ""}`,
       estante: fixa("lidos"),
     },
     { id: "quero-ler", nome: "quero ler", livros: livrosDaEstante(fixa("quero-ler"), livros), estante: fixa("quero-ler") },
-    ...["pausados", "abandonados"]
-      .map((id) => ({ id, nome: fixa(id).nome, livros: livrosDaEstante(fixa(id), livros), estante: fixa(id) }))
-      .filter((b) => b.livros.length),
     {
       id: "todos",
       nome: "todos os livros",
