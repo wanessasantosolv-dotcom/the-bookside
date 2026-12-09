@@ -148,7 +148,7 @@ export function DetalheMeses({ n, inicial }: { n: Numeros; inicial: number }) {
     return (
       <span className="relative flex items-center">
         <Leque links={false} livros={vistos} largura={vistos.length > 2 ? (pequena ? 46 : 58) : (pequena ? 56 : 64)} passo={vistos.length > 2 ? 14 : 20} />
-        {x.ex.livros.length > 3 ? <span className="absolute -right-2 -bottom-2 rounded-full bg-[var(--acento)] px-1.5 text-[12px] leading-5 font-bold text-[var(--faixa)]">+{x.ex.livros.length - 3}</span> : null}
+        {x.ex.livros.length > 3 ? <span className="absolute -right-2 -bottom-2 rounded-full bg-[var(--acento)] px-1.5 text-[12px] leading-5 font-bold text-[var(--tela)]">+{x.ex.livros.length - 3}</span> : null}
       </span>
     );
   };
@@ -199,7 +199,7 @@ export function DetalheMeses({ n, inicial }: { n: Numeros; inicial: number }) {
               <li key={x.m} className={x.m % 2 ? "pt-10" : ""}>
                 <button type="button" disabled={!x.livros.length} aria-pressed={x.m === mes} aria-label={rotulo(x)} onClick={() => setMes(x.m)} className="group flex w-full flex-col items-center text-center">
                   <span className="grid h-24 place-items-center transition-transform group-enabled:group-hover:-translate-y-1">{leque(x, true)}</span>
-                  <span className={`mt-1.5 rounded-full px-2.5 text-[16px] leading-7 font-bold ${x.m === mes ? "bg-[var(--acento)] text-[var(--faixa)]" : ""}`}>{x.nome.slice(0, 3)}</span>
+                  <span className={`mt-1.5 rounded-full px-2.5 text-[16px] leading-7 font-bold ${x.m === mes ? "bg-[var(--acento)] text-[var(--tela)]" : ""}`}>{x.nome.slice(0, 3)}</span>
                   {x.livros.length ? <span className="text-[13px] leading-snug whitespace-nowrap">{contar(x.livros.length)}</span> : null}
                   {x.cheio ? <span className="mt-0.5 px-1 text-[12px] leading-tight font-semibold text-[var(--acento)]">mês mais cheio</span> : null}
                 </button>
@@ -427,7 +427,7 @@ export function DetalheFormatos({ n }: { n: Numeros }) {
             <h3 className="flex items-center gap-3.5">
               <svg aria-hidden viewBox="0 0 48 60" className="h-[60px] flex-none text-[var(--acento)]">
                 <path d={DESENHO[f.id][0]} fill="currentColor" />
-                <path d={DESENHO[f.id][1]} fill="none" stroke="var(--faixa)" strokeWidth="2" strokeLinecap="round" />
+                <path d={DESENHO[f.id][1]} fill="none" stroke="var(--tela)" strokeWidth="2" strokeLinecap="round" />
               </svg>
               <span>
                 <span className="block text-[17px] leading-tight font-bold lg:text-[19px]">{f.nome}</span>

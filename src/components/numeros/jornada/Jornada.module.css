@@ -1,11 +1,11 @@
 /*
  * A cor de cada assunto da jornada. O bloco da tela inicial usa o tom claro
- * (--suave), que encorpa até --faixa quando a tela abre. --acento passa AA sobre --faixa.
+ * (--suave). Aberta, a tela fica no mesmo tom do bloco (--tela), e --faixa vira a cor
+ * dos detalhes dentro dela. No modo escuro a tela aberta segue no tom fundo.
  */
-.cor { background: var(--faixa); color: var(--texto); }
-/* na tela da jornada os blocos são de papel, como o "seus dias" do início; o destaque é bordô como o cartão de leitura */
-.bloquinho { background: var(--color-creme-quente); color: var(--color-ameixa); box-shadow: 0 0 0 1px var(--color-linha); }
-.bloquinho.destaque { background: #75132c; color: #f6f0e5; box-shadow: none; }
+.cor { --tela: var(--suave); background: var(--tela); color: var(--texto); }
+:global(html[data-modo="escuro"]) .cor { --tela: var(--faixa); }
+.bloquinho { background: var(--suave); color: var(--texto); }
 .ano { --suave: #f7efd3; --faixa: #f1dfa0; --texto: #272725; --acento: #75132c; --apoio: #404b37; }
 .meses { --suave: #e6ebf7; --faixa: #c9d3ee; --texto: #272725; --acento: #75132c; --apoio: #35466c; }
 .generos { --suave: #f8e0e6; --faixa: #ecaabb; --texto: #272725; --acento: #75132c; --apoio: #35466c; }
@@ -25,7 +25,7 @@
 /* a faixa cresce até tomar a tela (e encolhe de volta): só recorte, sem mexer no layout */
 .abre { animation: abre 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 .fecha { animation: abre 0.32s cubic-bezier(0.4, 0, 0.6, 1) reverse both; }
-@keyframes abre { from { clip-path: inset(var(--recorte) round var(--canto, 16px)); background: var(--inicio, var(--color-creme-quente)); } to { clip-path: inset(0 round 0px); background: var(--faixa); } }
+@keyframes abre { from { clip-path: inset(var(--recorte) round var(--canto, 16px)); background: var(--inicio, var(--suave)); } to { clip-path: inset(0 round 0px); background: var(--tela); } }
 .surge { animation: surge 0.35s ease-out 0.12s both; }
 @keyframes surge { from { opacity: 0; transform: translateY(16px); } }
 
@@ -38,11 +38,9 @@
     color: var(--texto);
     --color-bordo: var(--acento);
     --color-cinza: var(--texto);
-    --color-bege: color-mix(in srgb, var(--texto) 40%, var(--faixa));
+    --color-bege: color-mix(in srgb, var(--texto) 40%, var(--tela));
     --color-grafico-1: var(--acento);
     --color-grafico-2: var(--apoio);
   }
   .bloco { background: color-mix(in srgb, var(--texto) 8%, transparent); }
 }
-/* o destaque abre a partir do bordô do bloco */
-.cor.marcantes { --inicio: #75132c; }
