@@ -44,10 +44,8 @@ type Rascunho = Pick<
   | "cartaLiteraria"
 >;
 /** atalhos da página única (âncoras, não abas) */
-const SECOES: [string, string][] = [
-  ["sec-informacoes", "Carteirinha e informações"],
-  ["sec-identidade", "Identidade visual"],
-];
+const ABAS = ["Perfil", "Leitura", "Privacidade"] as const;
+type Aba = typeof ABAS[number];
 
 /** o modo escuro que vale para uma escolha de aparência (sistema: o do aparelho) */
 function useEscuroDe(aparencia: Aparencia) {
@@ -68,6 +66,7 @@ function Formulario({ inicial }: { inicial: Rascunho }) {
   const livros = usePerfil((s) => s.livros);
   const favoritosIds = usePerfil((s) => s.favoritos);
   const [r, setR] = useState<Rascunho>(inicial);
+  const [aba, setAba] = useState<Aba>("Perfil");
   // privado: fica na conta, fora do rascunho do perfil
   const [pessoaMudou, setPessoaMudou] = useState<Partial<DadosPessoais>>({});
   const pessoa = { ...dadosDaConta(useNuvem((s) => s.usuario)), ...pessoaMudou };
@@ -75,6 +74,8 @@ function Formulario({ inicial }: { inicial: Rascunho }) {
   // links antigos (?aba=identidade) descem direto para a identidade visual
   useEffect(() => {
     const c = new URLSearchParams(window.location.search).get("aba");
+    if (c === "leitura") setAba("Leitura");
+    if (c === "privacidade") setAba("Privacidade");
     if (c === "identidade" || c === "aparencia") requestAnimationFrame(() => document.getElementById("sec-identidade")?.scrollIntoView());
     if (c === "imagens") requestAnimationFrame(() => document.getElementById("t-visual")?.scrollIntoView({block:"start"}));
   }, []);
@@ -121,7 +122,7 @@ function Formulario({ inicial }: { inicial: Rascunho }) {
     if (Object.keys(pessoaMudou).length) {
       const dados = { ...pessoaMudou, ...(pessoaMudou.cidade === undefined ? {} : { cidade: pessoaMudou.cidade.trim() }) };
       setErroPessoa(false);
-      if (!(await guardarDadosPessoais(dados))) return setErroPessoa(true);
+      if (!(await guardarDadosPessoais(dados))) { setAba("Privacidade"); return setErroPessoa(true); }
     }
     router.push("/perfil");
   }
@@ -157,28 +158,20 @@ function Formulario({ inicial }: { inicial: Rascunho }) {
         <header className="flex items-center justify-between gap-3">
           <Voltar padrao="/perfil" rotulo="perfil" className="-ml-2 flex min-h-11 items-center px-2 text-[13px] font-semibold text-bordo" />
           <h1 className="font-revista text-[18px] text-ameixa lg:hidden">Editar perfil</h1>
-          <button type="button" onClick={salvar} disabled={!valido || imagemOcupada || !!fotoParaAjustar || !!capaParaAjustar} className="-mr-2 min-h-11 px-2 text-[13px] font-semibold text-bordo disabled:opacity-40 lg:hidden">
+          <button type="button" onClick={salvar} disabled={!valido || imagemOcupada || !!fotoParaAjustar || !!capaParaAjustar} className="hidden">
             salvar
           </button>
         </header>
         <h1 className="mt-2 hidden font-revista text-[30px] leading-tight text-ameixa lg:block">Editar perfil</h1>
 
-        <div className="mt-5 lg:mt-8 lg:grid lg:grid-cols-[150px_minmax(0,1fr)] lg:gap-10 xl:grid-cols-[150px_minmax(0,1fr)_330px]">
-          <nav aria-label="seções" className="hidden lg:block">
-            <ul className="sticky top-[calc(var(--topo)+32px)] space-y-1 border-l border-linha">
-              {SECOES.map(([id, nome]) => (
-                <li key={id}>
-                  <a href={`#${id}`} className="-ml-px block min-h-9 border-l-2 border-transparent py-1.5 pl-4 text-[14px] text-tinta-suave hover:border-bordo hover:text-ameixa">
-                    {nome}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </nav>
-
+        <nav aria-label="Editar perfil" className="mt-5 flex gap-6 overflow-x-auto border-b border-linha lg:mt-7">
+          {ABAS.map((item) => <button key={item} type="button" aria-pressed={aba === item} onClick={() => setAba(item)} className={`min-h-11 shrink-0 border-b-2 px-1 text-[14px] font-semibold ${aba === item ? "border-bordo text-bordo" : "border-transparent text-tinta-suave"}`}>{item}</button>)}
+        </nav>
+        <div className="mt-5 grid gap-8 lg:grid-cols-[minmax(0,1fr)_300px] xl:grid-cols-[minmax(0,1fr)_330px]">
           <div className="min-w-0 max-w-[680px]">
             <div id="sec-informacoes" className="scroll-mt-6">
               <MeuPerfil
+                aba={aba}
                 r={r}
                 mudar={mudar}
                 pessoa={pessoa}
@@ -194,7 +187,7 @@ function Formulario({ inicial }: { inicial: Rascunho }) {
                 ajustarCapa={() => setCapaParaAjustar(r.capaImagem)}
               />
             </div>
-            <div id="sec-identidade" className="mt-12 scroll-mt-6 border-t border-linha pt-8">
+            <div id="sec-identidade" hidden={aba !== "Perfil"} className="mt-8 scroll-mt-6 border-t border-linha pt-6">
               <AparenciaSecao r={r} mudar={mudar} escuro={escuro} onEscuro={setEscuroPrevia} abrirPrevia={() => setPreviaAberta(true)} />
             </div>
 
@@ -211,14 +204,14 @@ function Formulario({ inicial }: { inicial: Rascunho }) {
               <Link href="/perfil" className="flex h-10 items-center rounded-[6px] border border-bege px-4 text-[14px] font-semibold text-ameixa">
                 cancelar
               </Link>
-              <button type="button" onClick={restaurarAparencia} className="ml-auto hidden h-10 px-2 text-[13px] font-semibold text-tinta-suave underline-offset-4 hover:underline sm:block">
+              <button type="button" onClick={restaurarAparencia} hidden={aba !== "Perfil"} className="ml-auto hidden h-10 px-2 text-[13px] font-semibold text-tinta-suave underline-offset-4 hover:underline sm:block">
                 restaurar visual padrão
               </button>
             </div>
           </div>
 
           {/* prévia lateral (aparência e perfil, quando há espaço) */}
-          <aside aria-label="prévia" className="hidden xl:block">
+          <aside aria-label="prévia" className="hidden lg:block">
             <div className="sticky top-[calc(var(--topo)+32px)]">
               <p className="mb-2 text-[11px] font-semibold tracking-[.14em] text-cinza uppercase">prévia</p>
               {previa}
@@ -296,6 +289,7 @@ function Formulario({ inicial }: { inicial: Rascunho }) {
 function IconeImagem({tipo}:{tipo:"foto"|"pessoa"}){return <svg aria-hidden width={tipo==="pessoa"?27:16} height={tipo==="pessoa"?27:16} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">{tipo==="foto"?<><path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="3.5"/></>:<><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></>}</svg>}
 
 function MeuPerfil({
+  aba,
   r,
   mudar,
   pessoa,
@@ -310,6 +304,7 @@ function MeuPerfil({
   imagemOcupada,
   erroImagem,
 }: {
+  aba: Aba;
   r: Rascunho;
   mudar: (d: Partial<Rascunho>) => void;
   pessoa: DadosPessoais;
@@ -330,7 +325,7 @@ function MeuPerfil({
 
   return (
     <div className="space-y-8">
-      <section aria-labelledby="t-visual" className="scroll-mt-6">
+      <section hidden={aba !== "Perfil"} aria-labelledby="t-visual" className="scroll-mt-6">
         <h2 id="t-visual" className={tituloSecao}>Sua carteirinha</h2>
         <div className="mt-4 flex items-center gap-4">
           <button type="button" onClick={abrirFoto} disabled={imagemOcupada} aria-label={r.foto?"Trocar foto de perfil":"Adicionar foto de perfil"} className="relative size-[82px] shrink-0 rounded-full disabled:opacity-60">
@@ -355,11 +350,11 @@ function MeuPerfil({
           </div>
         </div>
         <p className="mt-3 text-[13px] text-cinza">a cor da carteirinha segue o tema que você escolher em <a href="#sec-identidade" className="font-semibold text-bordo">do seu jeito</a>.</p>
-        <Link href="/perfil/favoritos" className="mt-2 inline-flex min-h-11 items-center text-[14px] font-semibold text-bordo">trocar os favoritos</Link>
+
       </section>
 
       {/* informações */}
-      <section aria-labelledby="t-info" className="space-y-4">
+      <section hidden={aba !== "Perfil"} aria-labelledby="t-info" className="space-y-4">
         <h2 id="t-info" className={tituloSecao}>
           sobre você
         </h2>
@@ -384,12 +379,6 @@ function MeuPerfil({
             </span>
           </div>
         </div>
-        <CamposPessoais valor={pessoa} mudar={mudarPessoa} classeRotulo={rotulo} classeCampo={`${caixa} block`} />
-        {erroPessoa ? (
-          <p role="alert" ref={(el) => el?.scrollIntoView({ block: "center" })} className="text-[13px] text-erro">
-            não conseguimos salvar gênero, nascimento e cidade. tente salvar de novo.
-          </p>
-        ) : null}
         <label className="block">
           <span className={rotulo}>frase do perfil</span>
           <textarea
@@ -407,7 +396,7 @@ function MeuPerfil({
             </span>
           </span>
         </label>
-        <CartaVisivel r={r} mudar={mudar} />
+
         <p className="text-[12px] text-cinza">
           a citação favorita do perfil você escolhe entre os trechos salvos, na{" "}
           <Link href="/perfil" className="font-semibold text-bordo underline-offset-4 hover:underline">
@@ -417,6 +406,22 @@ function MeuPerfil({
         </p>
       </section>
 
+      <section hidden={aba !== "Privacidade"} className="space-y-4">
+        <h2 className={tituloSecao}>Dados pessoais</h2>
+        <p className="text-[13px] text-cinza">Estas informações ficam na sua conta, fora do perfil público.</p>
+        <CamposPessoais valor={pessoa} mudar={mudarPessoa} classeRotulo={rotulo} classeCampo={`${caixa} block`} />
+        {erroPessoa ? (
+          <p role="alert" ref={(el) => el?.scrollIntoView({ block: "center" })} className="text-[13px] text-erro">
+            não conseguimos salvar gênero, nascimento e cidade. tente salvar de novo.
+          </p>
+        ) : null}
+
+        <h2 className={tituloSecao}>O que aparece no perfil</h2>
+        <CartaVisivel r={r} mudar={mudar} />
+      </section>
+      <section hidden={aba !== "Leitura"} className="space-y-5">
+        <h2 className={tituloSecao}>Seu universo literário</h2>
+        <Link href="/perfil/favoritos" className="flex min-h-11 items-center justify-between border-b border-linha text-[14px] font-semibold text-bordo">Livros favoritos <span aria-hidden>›</span></Link>
       <Link href="/criar-perfil/gostos" className="inline-flex min-h-11 items-center font-semibold text-bordo underline">
         Editar meus gêneros favoritos
       </Link>
@@ -466,6 +471,7 @@ function MeuPerfil({
           </label>
         </div>
       </fieldset>
+      </section>
     </div>
   );
 }
@@ -521,7 +527,7 @@ function AparenciaSecao({ r, mudar, escuro, onEscuro, abrirPrevia }: { r: Rascun
           </h2>
           {atual ? <span className="text-[12px] text-cinza">{atual.descricao}</span> : null}
         </div>
-        <div role="radiogroup" aria-labelledby="t-temas" className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+        <div role="radiogroup" aria-labelledby="t-temas" className="flex gap-2.5 overflow-x-auto p-1 sm:grid sm:grid-cols-4">
           {TEMAS_APP.map((t) => {
             const v = escuro ? t.escuro : t.claro;
             const on = atual?.id === t.id;
@@ -533,7 +539,7 @@ function AparenciaSecao({ r, mudar, escuro, onEscuro, abrirPrevia }: { r: Rascun
                 aria-checked={on}
                 aria-label={`${t.nome} — ${t.descricao}`}
                 onClick={() => mudar({ tema: t.id })}
-                className={`group relative flex h-[118px] flex-col overflow-hidden rounded-[6px] border text-left transition-colors ${on ? "border-bordo ring-1 ring-bordo" : "border-linha hover:border-bege"}`}
+                className={`group relative flex h-[108px] w-[126px] shrink-0 flex-col sm:w-full overflow-hidden rounded-[6px] border text-left transition-colors ${on ? "border-bordo ring-1 ring-bordo" : "border-linha hover:border-bege"}`}
                 style={{ background: v.fundo, color: v.texto }}
               >
                 <MiniaturaTema id={t.id} escuro={escuro} />
