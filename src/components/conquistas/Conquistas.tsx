@@ -150,29 +150,36 @@ function AlbumLiterario() {
   const perfil = usePerfil();
   const juntas = useLeiturasJuntas(perfil.livros, true);
   const calculados = useMemo(() => calcularSelosLiterarios({ livros: perfil.livros, meta: perfil.meta, perfil, juntas }), [perfil, juntas]);
-  const chave = perfil.email ? "bookside-selos-v1:" + perfil.email.toLowerCase() : null;
-  const [arquivo, setArquivo] = useState<{ chave: string; selos: Record<string, SeloGanho> } | null>(null);
   const [aberto, setAberto] = useState<string | null>(null);
   const [filtro, setFiltro] = useState("todos");
+  const ganhos = perfil.selosLiterarios ?? {};
   useEffect(() => {
-    if (!chave) return;
-    let anteriores: Record<string, SeloGanho> = {};
-    try { anteriores = JSON.parse(localStorage.getItem(chave) ?? "{}"); } catch {}
+    if (!perfil.email) return;
+    const estado = usePerfil.getState();
+    if (estado.email !== perfil.email) return;
+    const anteriores = { ...estado.selosLiterarios };
     let mudou = false;
-    for (const s of calculados) if (s.valor >= s.alvo && !anteriores[s.id]) {
-      anteriores[s.id] = { ...s, registradoEm: new Date().toISOString() };
+    try {
+      const locais = JSON.parse(localStorage.getItem("bookside-selos-v1:" + perfil.email.toLowerCase()) ?? "{}") as Record<string, SeloGanho>;
+      for (const [id, selo] of Object.entries(locais)) {
+        if (!anteriores[id] || selo.registradoEm < anteriores[id].registradoEm) {
+          anteriores[id] = selo;
+          mudou = true;
+        }
+      }
+    } catch {}
+    for (const selo of calculados) if (selo.valor >= selo.alvo && !anteriores[selo.id]) {
+      anteriores[selo.id] = { ...selo, registradoEm: new Date().toISOString() };
       mudou = true;
     }
-    if (mudou) try { localStorage.setItem(chave, JSON.stringify(anteriores)); } catch {}
-    setArquivo({ chave, selos: anteriores });
-  }, [chave, calculados]);
-  const ganhos = arquivo?.chave === chave ? arquivo?.selos ?? {} : {};
+    if (mudou) estado.atualizar({ selosLiterarios: anteriores });
+  }, [perfil.email, perfil.selosLiterarios, calculados]);
   const lista = [...new Map([...calculados, ...Object.values(ganhos)].map(s=>[s.id,s])).values()];
   const categorias = [...new Set(lista.map(s=>s.categoria))];
   const detalhe = lista.find(s=>s.id===aberto);
   return <section className="px-5 pt-6">
     <h2 className="font-revista text-2xl">Meu álbum literário</h2>
-    <p className="mt-1 text-sm text-cinza">{Object.keys(ganhos).length} selos registrados neste aparelho · catálogo em expansão</p>
+    <p className="mt-1 text-sm text-cinza">{Object.keys(ganhos).length} selos registrados no perfil · catálogo em expansão</p>
     <div className="my-4 flex flex-wrap gap-2">{["todos","conquistados","a conquistar"].map(f=><button key={f} type="button" aria-pressed={filtro===f} onClick={()=>setFiltro(f)} className={`rounded-full border border-linha px-3 py-2 text-xs ${filtro===f?"bg-bordo text-creme":""}`}>{f}</button>)}</div>
     {categorias.map(cat=>{
       const itens=lista.filter(s=>s.categoria===cat && (cat!=="Entre segredos" || ganhos[s.id]) && (filtro==="todos" || (filtro==="conquistados"?!!ganhos[s.id]:!ganhos[s.id])));
