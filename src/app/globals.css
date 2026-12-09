@@ -641,3 +641,9 @@ html[data-modo="escuro"] .tokens-app {
     font-size: max(16px, 1em) !important;
   }
 }
+
+/* o selo de uma conquista nova chega girando de leve */
+@keyframes selo-chega {
+  from { transform: scale(.4) rotate(-25deg); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}

@@ -1,5 +1,6 @@
 import { Aparencia } from "@/components/Aparencia";
 import { Celebracao } from "@/components/Celebracao";
+import { AvisoConquista } from "@/components/conquistas/Conquistas";
 import { scriptAparencia } from "@/lib/aparencia";
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
@@ -154,6 +155,7 @@ export default function RootLayout({
         <PerfilHidratacao />
         <Aparencia />
         <Celebracao />
+        <AvisoConquista />
         <AvisoOffline />
         <RastroNavegacao />
         {children}

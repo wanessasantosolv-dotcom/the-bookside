@@ -322,11 +322,15 @@ export const perfilInicial: Perfil = {
   publicarNoFeed: true,
 };
 
+/** a última vez que a própria pessoa mudou a estante (a sincronização da nuvem não conta): as conquistas só comemoram depois de uma ação dela */
+export let ultimaAcaoNaEstante = 0;
+const acao = () => { ultimaAcaoNaEstante = Date.now(); };
+
 export const usePerfil = create<Perfil & Acoes>()(
   persist(
     (set, get) => ({
       ...perfilInicial,
-      atualizar: (dados) => set(dados),
+      atualizar: (dados) => { if ("meta" in dados) acao(); set(dados); },
       alternarGosto: (gosto) =>
         set((s) => ({
           gostos: s.gostos.includes(gosto)
@@ -334,7 +338,7 @@ export const usePerfil = create<Perfil & Acoes>()(
             : [...s.gostos, gosto],
         })),
       alternarLivro: (livro) =>
-        set((s) => ({
+        set((s) => (acao(), {
           livros: s.livros.some((l) => l.id === livro.id)
             ? s.livros.filter((l) => l.id !== livro.id)
             : [
@@ -351,6 +355,7 @@ export const usePerfil = create<Perfil & Acoes>()(
         })),
       guardarLivro: (livro) =>
         set((s) => {
+          acao();
           const antigo = livroNaEstante(s.livros, livro);
           if (antigo && antigo.id !== livro.id) return s;
           avisarTermino(antigo, { ...antigo, ...livro } as LivroSalvo, get);
@@ -369,6 +374,7 @@ export const usePerfil = create<Perfil & Acoes>()(
         }),
       editarLivro: (base, dados) =>
         set((s) => {
+          acao();
           const antigo = livroNaEstante(s.livros, base);
           const id = antigo?.id ?? base.id;
           const novo: LivroSalvo = {

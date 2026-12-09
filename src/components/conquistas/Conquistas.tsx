@@ -1,0 +1,341 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { SeloConquista } from "@/components/conquistas/SeloConquista";
+import { useCelebracao } from "@/lib/celebrar";
+import { calcularConquistas, guardarVistos, niveisVistos, type Conquista, type TrilhaId } from "@/lib/conquistas";
+import { paisesDasAutoras } from "@/lib/nacionalidade";
+import { ultimaAcaoNaEstante, usePerfil, type LivroSalvo } from "@/lib/perfil-store";
+
+// ───────── os dados ─────────
+
+/** os países já descobertos neste aparelho (o mesmo guardado da jornada) */
+function paisesGuardados(): Record<string, { nome: string } | null> {
+  try {
+    return JSON.parse(localStorage.getItem("bookside-paises-v1") ?? "{}");
+  } catch {
+    return {};
+  }
+}
+
+/** quantas leituras juntas a pessoa terminou (uma consulta pequena, guardada por 1 hora) */
+function useLeiturasJuntas(livros: LivroSalvo[], ligado: boolean) {
+  const [juntas, setJuntas] = useState<{ id: string; titulo: string }[] | null>(() => {
+    try {
+      const g = JSON.parse(sessionStorage.getItem("bookside-juntas") ?? "null") as { em: number; l: { id: string; titulo: string }[] } | null;
+      return g && Date.now() - g.em < 36e5 ? g.l : null;
+    } catch {
+      return null;
+    }
+  });
+  useEffect(() => {
+    if (!ligado || juntas) return;
+    let vivo = true;
+    import("@/lib/lerjunto")
+      .then((m) => m.minhasLeiturasJuntas())
+      .then((ls) => {
+        const l = ls.map((x) => ({ id: x.livro?.id ?? "", titulo: (x.livro?.titulo ?? "").trim().toLowerCase() }));
+        try { sessionStorage.setItem("bookside-juntas", JSON.stringify({ em: Date.now(), l })); } catch { /* sem armazenamento */ }
+        if (vivo) setJuntas(l);
+      })
+      .catch(() => vivo && setJuntas([]));
+    return () => { vivo = false; };
+  }, [ligado, juntas]);
+  return useMemo(() => {
+    if (!ligado || !juntas) return undefined;
+    const lidos = livros.filter((l) => l.status === "lido");
+    return juntas.filter((j) => lidos.some((l) => l.id === j.id || l.titulo.trim().toLowerCase() === j.titulo)).length;
+  }, [juntas, livros, ligado]);
+}
+
+export function useConquistas(livros: LivroSalvo[], meta: number | null, proprio: boolean) {
+  const [paises, setPaises] = useState<Record<string, { nome: string } | null>>({});
+  useEffect(() => setPaises(paisesGuardados()), [livros]);
+  const juntas = useLeiturasJuntas(livros, proprio);
+  return useMemo(() => calcularConquistas({ livros, meta, paises, juntas }), [livros, meta, paises, juntas]);
+}
+
+/** a próxima a chegar: a que já andou mais */
+export const proxima = (lista: Conquista[]) =>
+  [...lista].filter((c) => c.nivel < c.niveis.length && c.progresso).sort((a, b) => (b.progresso ?? 0) - (a.progresso ?? 0))[0];
+
+// ───────── detalhe (toque num selo) ─────────
+
+export function DetalheConquista({ c, fechar }: { c: Conquista; fechar: () => void }) {
+  useEffect(() => {
+    const t = (e: KeyboardEvent) => e.key === "Escape" && fechar();
+    document.addEventListener("keydown", t);
+    return () => document.removeEventListener("keydown", t);
+  }, [fechar]);
+  return createPortal(
+    <div className="fixed inset-0 z-[80]">
+      <button type="button" aria-label="Fechar" onClick={fechar} className="absolute inset-0 size-full bg-[#27272566]" />
+      <section role="dialog" aria-modal aria-label={c.nome} className="absolute inset-x-0 bottom-0 mx-auto max-w-[480px] rounded-t-[28px] bg-creme-quente px-5 pt-7 pb-[max(28px,env(safe-area-inset-bottom))] text-center text-ameixa">
+        <div className="flex justify-center"><SeloConquista id={c.id} nivel={c.nivel} progresso={c.progresso} tamanho={120} /></div>
+        <p className="mt-3.5 font-revista text-[24px] leading-tight">{c.nome}</p>
+        <p className="mt-1.5 text-[15px] text-cinza">{c.texto}</p>
+        <div className="mt-4 flex flex-wrap justify-center gap-1.5">
+          {c.rotulos.map((r, i) => (
+            <span key={r} className={`rounded-full px-3 py-1.5 text-[13px] font-semibold ${i < c.nivel ? "bg-bordo text-[#f6f0e5]" : "bg-[#edeae1] text-cinza"}`}>{r}</span>
+          ))}
+        </div>
+        <button type="button" onClick={fechar} className="mt-6 min-h-11 w-full rounded-full border border-linha text-[15px] font-semibold">Fechar</button>
+      </section>
+    </div>,
+    document.body,
+  );
+}
+
+// ───────── no perfil ─────────
+
+export function ConquistasNoPerfil({ livros, meta, proprio, nome }: { livros: LivroSalvo[]; meta: number | null; proprio: boolean; nome?: string }) {
+  const lista = useConquistas(livros, meta, proprio);
+  const [aberta, setAberta] = useState<TrilhaId | null>(null);
+  const ganhas = lista.filter((c) => c.nivel);
+  const prox = proprio ? proxima(lista) : undefined;
+  if (!proprio && !ganhas.length) return null;
+  const c = lista.find((x) => x.id === aberta);
+  return (
+    <section aria-labelledby="conquistas" className="rounded-[24px] bg-[var(--cartao,var(--color-creme-quente))] py-4 shadow-[0_0_0_1px_var(--linha,#deded6)]">
+      <div className="mb-2 flex min-h-9 items-center justify-between gap-3 px-4">
+        <h2 id="conquistas" className="text-[15px] leading-tight font-semibold text-[var(--tinta)]">conquistas</h2>
+        {proprio ? <Link href="/conquistas" className="flex min-h-9 items-center text-[13px] font-semibold text-[var(--acc)] hover:underline">ver as {lista.length}</Link> : null}
+      </div>
+      {ganhas.length ? (
+        <div className="flex gap-1.5 overflow-x-auto px-2.5 [scrollbar-width:none]">
+          {ganhas.map((g) => (
+            <button key={g.id} type="button" onClick={() => setAberta(g.id)} className="flex w-[84px] flex-none flex-col items-center gap-1.5 text-center text-[12px] leading-tight font-medium text-[var(--tinta)]">
+              <SeloConquista id={g.id} nivel={g.nivel} tamanho={68} />
+              <span>{g.nome}</span>
+            </button>
+          ))}
+        </div>
+      ) : (
+        <p className="px-4 text-[14px] text-[var(--suave)]">Os selos chegam sozinhos, conforme você lê.</p>
+      )}
+      {proprio ? (
+        <p className="mt-2.5 px-4 text-[14px] text-[var(--suave)]">
+          {ganhas.length} de {lista.length}
+          {prox?.proxima ? <> · a próxima: <b className="font-semibold text-[var(--tinta)]">{prox.proxima.nome}</b>, {prox.proxima.falta}</> : null}
+        </p>
+      ) : (
+        <p className="mt-2.5 px-4 text-[14px] text-[var(--suave)]">{ganhas.length === 1 ? `1 conquista de ${nome ?? "leitura"}` : `${ganhas.length} conquistas`}</p>
+      )}
+      {c ? <DetalheConquista c={c} fechar={() => setAberta(null)} /> : null}
+    </section>
+  );
+}
+
+// ───────── a coleção (/conquistas) ─────────
+
+function Linha({ c, abrir }: { c: Conquista; abrir: () => void }) {
+  return (
+    <button type="button" onClick={abrir} className="flex min-h-[84px] w-full items-center gap-3.5 border-b border-linha py-1.5 text-left">
+      <SeloConquista id={c.id} nivel={c.nivel} progresso={c.progresso} tamanho={64} />
+      <span className="min-w-0 flex-1">
+        <span className={`block text-[15px] font-semibold ${c.nivel ? "" : "text-cinza"}`}>{c.nome}</span>
+        <span className="mt-0.5 block text-[13px] leading-snug text-cinza">{c.texto}</span>
+      </span>
+      {!c.nivel && c.progresso ? <span className="text-[12px] text-cinza">{Math.round(c.progresso * 100)}%</span> : null}
+    </button>
+  );
+}
+
+export function ColecaoConquistas() {
+  const livros = usePerfil((s) => s.livros);
+  const meta = usePerfil((s) => s.meta);
+  const lista = useConquistas(livros, meta, true);
+  const [aberta, setAberta] = useState<TrilhaId | null>(null);
+  // descobre os países que ainda faltam (Wikidata, gratuito), como a jornada
+  const [, setPaisesProntos] = useState(0);
+  useEffect(() => {
+    const autores = livros.filter((l) => l.status === "lido" && !l.autoriaPais).map((l) => l.autor).filter(Boolean);
+    if (autores.length) paisesDasAutoras(autores).then(() => setPaisesProntos((n) => n + 1)).catch(() => {});
+  }, [livros]);
+  const ganhas = lista.filter((c) => c.nivel);
+  const faltam = lista.filter((c) => !c.nivel);
+  const c = lista.find((x) => x.id === aberta);
+  return (
+    <div className="mx-auto w-full max-w-[640px] pb-10 text-ameixa">
+      <p className="px-5 text-[15px] leading-relaxed text-cinza">Elas chegam sozinhas, conforme você lê. Cada uma tem níveis: as estrelinhas na fita mostram até onde você foi.</p>
+      {ganhas.length ? (
+        <section className="px-5 pt-5">
+          <h2 className="mb-1 text-[15px] font-semibold">suas</h2>
+          {ganhas.map((g) => <Linha key={g.id} c={g} abrir={() => setAberta(g.id)} />)}
+        </section>
+      ) : null}
+      {faltam.length ? (
+        <section className="px-5 pt-7">
+          <h2 className="mb-1 text-[15px] font-semibold">para conquistar</h2>
+          {faltam.map((g) => <Linha key={g.id} c={g} abrir={() => setAberta(g.id)} />)}
+        </section>
+      ) : null}
+      {c ? <DetalheConquista c={c} fechar={() => setAberta(null)} /> : null}
+    </div>
+  );
+}
+
+// ───────── a comemoração (nova conquista) ─────────
+
+function familia(classe: string, reserva: string) {
+  const el = document.createElement("span");
+  el.className = classe;
+  el.style.position = "absolute";
+  el.style.visibility = "hidden";
+  document.body.appendChild(el);
+  const f = getComputedStyle(el).fontFamily || reserva;
+  el.remove();
+  return f;
+}
+const carregar = (src: string) =>
+  new Promise<HTMLImageElement>((ok, erro) => {
+    const im = new Image();
+    im.onload = () => ok(im);
+    im.onerror = erro;
+    im.src = src;
+  });
+
+/** a imagem para os stories: fundo bordô, o selo, o nome e a marca */
+async function imagemDoSelo(svg: SVGSVGElement, c: Conquista): Promise<Blob> {
+  const W = 1080, H = 1920;
+  const cv = document.createElement("canvas");
+  cv.width = W;
+  cv.height = H;
+  const ctx = cv.getContext("2d")!;
+  await document.fonts?.ready;
+  const revista = familia("font-revista", "Georgia, serif");
+  const sans = familia("font-sans", "system-ui, sans-serif");
+  const copia = svg.cloneNode(true) as SVGSVGElement;
+  copia.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+  copia.setAttribute("width", "640");
+  copia.setAttribute("height", "640");
+  const [selo, marca] = await Promise.all([
+    carregar(`data:image/svg+xml,${encodeURIComponent(new XMLSerializer().serializeToString(copia))}`),
+    carregar("/brand/wordmark-creme.png"),
+  ]);
+  ctx.fillStyle = "#75132c";
+  ctx.fillRect(0, 0, W, H);
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#f1dfa0";
+  ctx.font = `600 34px ${sans}`;
+  ctx.letterSpacing = "6px";
+  ctx.fillText("NOVA CONQUISTA", W / 2, 420);
+  ctx.letterSpacing = "0px";
+  ctx.shadowColor = "rgba(0,0,0,.35)";
+  ctx.shadowBlur = 60;
+  ctx.shadowOffsetY = 30;
+  ctx.drawImage(selo, (W - 640) / 2, 500, 640, 640);
+  ctx.shadowColor = "transparent";
+  ctx.fillStyle = "#f6f0e5";
+  ctx.font = `400 96px ${revista}`;
+  ctx.fillText(c.nome, W / 2, 1290, W - 120);
+  ctx.font = `400 40px ${sans}`;
+  // a frase em até duas linhas
+  const palavras = c.frase.split(" ");
+  const linhas: string[] = [""];
+  for (const p of palavras) {
+    const t = `${linhas.at(-1)} ${p}`.trim();
+    if (ctx.measureText(t).width > W - 200 && linhas.at(-1)) linhas.push(p);
+    else linhas[linhas.length - 1] = t;
+  }
+  linhas.slice(0, 3).forEach((l, i) => ctx.fillText(l, W / 2, 1380 + i * 56));
+  const lm = 230;
+  ctx.drawImage(marca, (W - lm) / 2, H - 150 - (lm * marca.height) / marca.width, lm, (lm * marca.height) / marca.width);
+  return new Promise((ok, erro) => cv.toBlob((b) => (b ? ok(b) : erro(new Error("sem imagem"))), "image/png"));
+}
+
+const CONFETE = [[14, 16, 10, 18, "#f1dfa0", 0.9], [80, 12, -20, 14, "#ecaabb", 0.9], [24, 40, 30, 10, "#f6f0e5", 0.6], [86, 36, 5, 20, "#f1dfa0", 0.8], [10, 60, -12, 12, "#ecaabb", 0.7], [74, 58, 22, 10, "#f6f0e5", 0.6], [50, 8, 0, 12, "#f6f0e5", 0.5]] as const;
+
+function NovaConquista({ c, fechar }: { c: Conquista; fechar: () => void }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [enviando, setEnviando] = useState(false);
+  useEffect(() => {
+    const antes = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const t = (e: KeyboardEvent) => e.key === "Escape" && fechar();
+    document.addEventListener("keydown", t);
+    return () => { document.body.style.overflow = antes; document.removeEventListener("keydown", t); };
+  }, [fechar]);
+  async function compartilhar() {
+    const svg = ref.current?.querySelector("svg");
+    if (!svg) return;
+    setEnviando(true);
+    try {
+      const blob = await imagemDoSelo(svg, c);
+      const arquivo = new File([blob], `conquista-${c.id}.png`, { type: "image/png" });
+      if (navigator.canShare?.({ files: [arquivo] })) {
+        try { await navigator.share({ files: [arquivo], title: c.nome }); return; } catch (e) { if ((e as Error).name === "AbortError") return; }
+      }
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = arquivo.name;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+    } finally {
+      setEnviando(false);
+    }
+  }
+  const proximo = c.proxima && c.proxima.nome !== c.nome ? c.proxima.nome : null;
+  return createPortal(
+    <div role="dialog" aria-modal aria-label={`nova conquista: ${c.nome}`} className="fixed inset-0 z-[95] flex flex-col items-center justify-center overflow-hidden bg-bordo px-7 text-center text-[#f6f0e5]">
+      {CONFETE.map(([x, y, r, s, cor, o], i) => (
+        <svg key={i} aria-hidden viewBox="0 0 24 24" width={s} height={s} className="absolute" style={{ left: `${x}%`, top: `${y}%`, transform: `rotate(${r}deg)`, opacity: o }}>
+          <path d="M12 1.5c.6 4.9 2.6 8.2 10.5 10.5-7.9 2.3-9.9 5.6-10.5 10.5-.6-4.9-2.6-8.2-10.5-10.5C9.4 9.7 11.4 6.4 12 1.5z" fill={cor} />
+        </svg>
+      ))}
+      <p className="text-[14px] tracking-[.08em] text-manteiga uppercase">nova conquista</p>
+      <div ref={ref} className="mt-5 drop-shadow-[0_18px_30px_rgba(0,0,0,.35)] motion-safe:animate-[selo-chega_.6s_cubic-bezier(.2,1.4,.4,1)]">
+        <SeloConquista id={c.id} nivel={c.nivel} tamanho={176} />
+      </div>
+      <p className="mt-6 font-revista text-[32px] leading-[1.1]">{c.nome}</p>
+      <p className="mt-2.5 max-w-[320px] text-[16px] leading-snug">{c.frase}</p>
+      {proximo ? <p className="mt-3.5 text-[14px] opacity-85">próximo nível: {proximo}</p> : null}
+      <div className="absolute inset-x-5 bottom-[max(34px,env(safe-area-inset-bottom))] mx-auto flex max-w-[420px] flex-col gap-2.5">
+        <button type="button" onClick={compartilhar} disabled={enviando} className="min-h-12 rounded-full bg-manteiga text-[15px] font-semibold text-bordo disabled:opacity-70">{enviando ? "Preparando a imagem" : "Compartilhar nos stories"}</button>
+        <button type="button" onClick={fechar} className="min-h-12 rounded-full border border-[#f6f0e5]/40 text-[15px] font-semibold">Continuar</button>
+      </div>
+    </div>,
+    document.body,
+  );
+}
+
+/**
+ * Vigia a estante e comemora quando um selo sobe de nível por uma ação da
+ * própria pessoa (guardar a leitura, terminar um livro). O que chega pela
+ * sincronização só é anotado, sem festa. Espera a celebração do livro fechar.
+ */
+export function AvisoConquista() {
+  const livros = usePerfil((s) => s.livros);
+  const meta = usePerfil((s) => s.meta);
+  const email = usePerfil((s) => s.email);
+  const celebrando = useCelebracao((s) => !!s.atual);
+  const [fila, setFila] = useState<Conquista[]>([]);
+  // só conta o que a pessoa fez com as mãos: toques e teclas recentes (ajustes automáticos e sincronização não)
+  const gesto = useRef(0);
+  useEffect(() => {
+    const marcar = () => { gesto.current = Date.now(); };
+    document.addEventListener("pointerup", marcar, true);
+    document.addEventListener("keydown", marcar, true);
+    return () => { document.removeEventListener("pointerup", marcar, true); document.removeEventListener("keydown", marcar, true); };
+  }, []);
+  useEffect(() => {
+    if (!email) return;
+    const t = setTimeout(() => {
+      const lista = calcularConquistas({ livros, meta, paises: paisesGuardados() });
+      const vistos = niveisVistos();
+      const agora = Object.fromEntries(lista.map((c) => [c.id, c.nivel]));
+      if (!vistos) { guardarVistos(agora); return; }
+      const porAcao = Date.now() - ultimaAcaoNaEstante < 10000 && Date.now() - gesto.current < 8000 && ultimaAcaoNaEstante - gesto.current < 6000 && ultimaAcaoNaEstante >= gesto.current - 50;
+      const novas = porAcao ? lista.filter((c) => vistos[c.id] !== undefined && c.nivel > (vistos[c.id] ?? 0)) : [];
+      guardarVistos({ ...vistos, ...Object.fromEntries(lista.filter((c) => c.nivel > (vistos[c.id] ?? -1) || vistos[c.id] === undefined).map((c) => [c.id, c.nivel])) });
+      if (novas.length) setFila((f) => [...f, ...novas.filter((n) => !f.some((x) => x.id === n.id))]);
+    }, 1200);
+    return () => clearTimeout(t);
+  }, [livros, meta, email]);
+  const atual = fila[0];
+  if (!atual || celebrando || typeof document === "undefined") return null;
+  return <NovaConquista key={atual.id} c={atual} fechar={() => setFila((f) => f.slice(1))} />;
+}

@@ -7,6 +7,7 @@ import { useModoEscuro } from "@/components/Aparencia";
 import { contar, juntar, nomeDePessoa } from "@/components/numeros/jornada/Pecas";
 import { Voltar } from "@/components/Voltar";
 import { Carteirinha, CompartilharCarteirinha } from "./Carteirinha";
+import { ConquistasNoPerfil } from "@/components/conquistas/Conquistas";
 import { autoriaConhecida } from "@/lib/autores";
 import { calcularNumeros } from "@/lib/numeros";
 import { capaDe, leiturasDoAno } from "@/lib/caderno";
@@ -407,6 +408,7 @@ export function PerfilEditorial({
             {proprio ? null : <div className="mt-3 lg:max-w-[320px]">{acoesDela}</div>}
             {!proprio && match ? <div className="mt-2 lg:max-w-[520px]"><Afinidade match={match} favoritosDela={favoritos} /></div> : null}
           </div>
+          <div className="mt-6 lg:mt-9"><ConquistasNoPerfil livros={p.livros} meta={p.meta} proprio={proprio} nome={nome} /></div>
           <div className="mt-6 min-w-0 space-y-7 lg:mt-9 lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-14 lg:space-y-0 [&>*]:min-w-0">
             <div className="space-y-7">
               <LendoAgora lendo={lendo} proprio={proprio} />
