@@ -629,11 +629,11 @@ function MeuProgresso({ l }: { l: LivroDoClube }) {
   const naEstante = !!(pessoal?.nota || pessoal?.resenha?.trim());
   const todosChegaram = membros.every((m) => progresso.some((p) => p.usuario_id === m.usuario_id && p.status === "terminei"));
   if (terminei && !todosChegaram)
-    return <p className="rounded-xl bg-creme px-4 py-2.5 text-[13px] text-cinza"><b className="font-semibold text-tinta">Você chegou.</b> As fichas abrem quando todo mundo chegar.</p>;
+    return <p className="rounded-xl bg-creme px-4 py-2.5 text-[13px] text-cinza"><b className="font-semibold text-tinta">★ Você terminou.</b> As fichas abrem quando todo mundo terminar.</p>;
   if (terminei)
     return (
       <div className="rounded-xl bg-creme px-4 py-3 text-[14px] text-tinta">
-        <b className="font-semibold">Você terminou.</b> <span className="text-cinza">Todo mundo chegou.</span>
+        <b className="font-semibold">Você terminou.</b> <span className="text-cinza">Todo mundo terminou.</span>
         <Link href={`/clubes/${l.clube_id}/livro/${l.id}`} className="mt-1 block text-[13px] font-semibold text-bordo">
           {noClube ? "Ver minha ficha" : naEstante ? "Ver e editar minha ficha" : "Avaliar livro"}
         </Link>
@@ -776,7 +776,7 @@ function EncerrarLeitura({ texto = "Encerrar leitura" }: { texto?: string }) {
  * Quem está lendo e por onde anda: uma linha por pessoa, com foto, barra e página.
  * No fechamento, a mesma lista mostra a nota que cada pessoa deu.
  */
-function MembrosDaLeitura({ l, modo = "progresso", ritmo = null }: { l: LivroDoClube; modo?: "progresso" | "notas"; ritmo?: number | null }) {
+function MembrosDaLeitura({ l, modo = "progresso" }: { l: LivroDoClube; modo?: "progresso" | "notas" }) {
   const { membros, progresso, fichasDaVez, eu } = useClube();
   const [todos, setTodos] = useState(false);
   const total = l.livro.paginas ?? 0;
@@ -798,11 +798,10 @@ function MembrosDaLeitura({ l, modo = "progresso", ritmo = null }: { l: LivroDoC
       <div className="mt-4">
         <div className="flex items-baseline justify-between gap-2">
           <p className={rotulo}>quem está lendo</p>
-          <p className="text-[12px] text-cinza">{ritmo !== null ? "o tracinho é o ritmo de hoje" : `${terminaram} de ${linhas.length} chegaram`}</p>
+          <p className="text-[12px] text-cinza">{terminaram} de {linhas.length} terminaram</p>
         </div>
         <div className="mt-2">
           <Pista
-            ritmo={ritmo}
             corredores={linhas.map(({ m, pct, pagina, souEu }) => ({ id: m.usuario_id, pessoa: m.pessoa, nome: souEu ? "você" : nomeCurto(m.pessoa.nome) || m.pessoa.usuario || "alguém", pct, pagina, souEu }))}
           />
         </div>
@@ -832,15 +831,6 @@ function MembrosDaLeitura({ l, modo = "progresso", ritmo = null }: { l: LivroDoC
       ) : null}
     </div>
   );
-}
-
-/** onde daria para estar hoje (em %) para terminar no prazo */
-function ritmoDe(l: LivroDoClube): number | null {
-  const inicio = Date.parse(l.iniciado_em ?? l.criado_em);
-  const fim = l.prazo ? Date.parse(`${l.prazo.slice(0, 10)}T23:59:00`) : NaN;
-  if (!Number.isFinite(fim) || fim <= inicio) return null;
-  const r = Math.max(0, Math.min(100, ((Date.now() - inicio) / (fim - inicio)) * 100));
-  return r > 2 && r < 99 ? r : null;
 }
 
 /** a conversa é o que liga quem lê sem se encontrar: uma prévia leva até ela */
@@ -892,7 +882,7 @@ export function FaseLendo() {
           <p className="mt-0.5 text-[13px] text-cinza">{lendo.livro.autor}</p>
         </div>
       </div>
-      <MembrosDaLeitura l={lendo} ritmo={ritmoDe(lendo)} />
+      <MembrosDaLeitura l={lendo} />
       <div id="minha-acao" className="mt-4 scroll-mt-24">
         <MeuProgresso l={lendo} />
       </div>
