@@ -44,7 +44,7 @@ function useAba() {
   useEffect(() => {
     const ler = () => {
       const a = new URLSearchParams(window.location.search).get("aba");
-      setAba(a === "descobrir" || a === "desafios" ? a : "inicio");
+      if (a === "descobrir" || a === "desafios") { const url = new URL(window.location.href); url.pathname = a === "descobrir" ? "/descobrir" : "/desafios"; url.searchParams.delete("aba"); window.location.replace(url.toString()); return; } setAba("inicio");
     };
     ler();
     window.addEventListener("popstate", ler);
@@ -145,7 +145,7 @@ export function InicioNovo() {
     return (
       <div className="mx-auto grid w-full max-w-[1040px] grid-cols-[minmax(0,1fr)_272px] items-start gap-10 px-8 pt-8 pb-16 font-sans">
         <h1 className="sr-only">início</h1>
-        <div className="col-span-2 -mb-3"><SecoesDoInicio aba={aba} abrir={abrir} /></div>
+        <div className="col-span-2 -mb-3 font-revista text-[27px]">início</div>
         <div className="flex min-w-0 flex-col gap-7">
           <Aniversario />
           <Lendo />
@@ -166,7 +166,7 @@ export function InicioNovo() {
       <header className={`sticky top-0 z-20 flex h-[calc(64px+env(safe-area-inset-top))] w-full flex-none items-center bg-creme pt-[env(safe-area-inset-top)] lg:px-10 ${aba === "inicio" ? "lg:hidden" : ""}`}>
         <div className={`mx-auto flex w-full min-w-0 items-center pr-3 pl-4 lg:px-0 ${aba === "descobrir" ? "lg:max-w-[976px]" : "lg:max-w-[1040px]"}`}>
           <h1 className="sr-only">{aba === "inicio" ? "início" : aba}</h1>
-          <div className="min-w-0 flex-1"><SecoesDoInicio aba={aba} abrir={abrir} /></div>
+          <div className="min-w-0 flex-1"><Link href="/inicio" aria-label="início"><img src="/brand/wordmark-bordo.png" alt="bookside" className="h-auto w-[118px]" /></Link></div>
           <div className="flex flex-none items-center lg:hidden">
             <BotaoNovidades />
             <MenuConta />
