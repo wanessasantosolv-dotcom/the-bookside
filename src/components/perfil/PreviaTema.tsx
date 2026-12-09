@@ -2,6 +2,7 @@
 
 import type { CSSProperties } from "react";
 import { CapaLivro } from "@/components/CapaLivro";
+import { Frente } from "./Carteirinha";
 import { OrnamentoTema } from "@/components/OrnamentoTema";
 import { corDoLivro } from "@/lib/cores";
 import { estiloDoPerfil } from "@/lib/tema";
@@ -18,8 +19,6 @@ type Props = {
   frase: string;
   foto: string | null;
   capa: PadraoCapa;
-  capaImagem: string | null;
-  capaPosY: number;
   favoritos: LivroSalvo[];
   lendo: LivroSalvo | undefined;
 };
@@ -53,42 +52,9 @@ export function PreviaTema(p: Props) {
           <span>perfil</span>
         </span>
       </div>
-      {/* banner e avatar */}
-      <div
-        className={`relative h-[86px] bg-cover ${p.capaImagem ? "" : `pat-${p.capa}`}`}
-        style={p.capaImagem ? { backgroundImage: `url("${p.capaImagem}")`, backgroundPosition: `center ${p.capaPosY}%` } : undefined}
-      >
-        <span className="absolute -bottom-7 left-3 size-[58px] overflow-hidden rounded-full border-[3px] border-creme bg-linha">
-          {p.foto ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={p.foto} alt="" className="size-full object-cover object-[50%_30%]" />
-          ) : null}
-        </span>
-      </div>
-      <div className="pt-1 pr-3 pl-[78px]">
-        <p className="truncate font-revista text-[19px] leading-tight italic text-ameixa">{p.nome || "seu nome"}</p>
-        <p className="truncate text-[10px] font-semibold text-bordo">@{p.usuario || "usuario"}</p>
-      </div>
-      <div className="space-y-3 px-3 pt-3 pb-4">
-        {p.frase ? <p className="text-center font-accent text-[12px] italic text-bordo">“{p.frase}”</p> : null}
+      <div className="space-y-3 p-3">
+        <Frente estatica escuro={p.escuro} p={{ nome: p.nome, foto: p.foto, frase: p.frase, capa: p.capa, favoritos: p.favoritos }} sub={<p className="text-[13px]">@{p.usuario || "usuario"}</p>} />
         {t ? <OrnamentoTema tema={t} nivel={nivel} /> : null}
-
-        {/* favoritos na estante */}
-        <div>
-          <p className="mb-1.5 font-revista text-[13px] italic text-ameixa">livros favoritos</p>
-          {p.favoritos.length ? (
-            <>
-              <div className="grid grid-cols-4 items-end gap-1.5 px-1">
-                {p.favoritos.slice(0, 4).map((l) => (
-                  <CapaLivro key={l.id} titulo={l.titulo} capa={l.capa} cor={corDoLivro(l.id)} className="aspect-[2/3] w-full rounded-[2px] shadow-sm" />
-                ))}
-              </div>
-              <span className="prateleira-madeira relative z-10 -mt-1 block h-[14px] bg-[url('/estantes/prateleira.svg')] bg-[length:100%_100%] bg-no-repeat" />
-            </>
-          ) : (
-            <p className="rounded-[4px] border border-dashed border-linha px-3 py-3 text-center text-[11px] text-cinza">seus favoritos aparecem aqui</p>
-          )}
-        </div>
 
         {/* leitura atual */}
         <div className="flex gap-2.5 rounded-[6px] bg-papel p-2.5">

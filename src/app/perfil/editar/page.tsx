@@ -17,10 +17,10 @@ import { useHidratado } from "@/components/PerfilHidratacao";
 import { metas, temas } from "@/lib/dados";
 import { reduzirImagem } from "@/lib/imagem";
 import { TemaSimbolo } from "@/components/TemaSimbolo";
+import { EscolherCor } from "@/components/perfil/Carteirinha";
 import { MiniaturaTema, PreviaTema } from "@/components/perfil/PreviaTema";
 import { TEMAS_APP, corDaEstanteApp, ehTemaLegado, temaApp, type Decoracao, type EstiloEstante } from "@/lib/temas";
 import { usePerfil, type Perfil } from "@/lib/perfil-store";
-import { estiloDoPerfil } from "@/lib/tema";
 
 const LIMITE_FRASE = 120;
 const rotulo = "mb-1.5 block text-[11px] leading-[14px] font-semibold tracking-[.12em] text-bordo uppercase";
@@ -38,15 +38,13 @@ type Rascunho = Pick<
   | "tema"
   | "foto"
   | "capa"
-  | "capaImagem"
-  | "capaPosY"
   | "estiloEstante"
   | "decoracao"
   | "cartaLiteraria"
 >;
 /** atalhos da página única (âncoras, não abas) */
 const SECOES: [string, string][] = [
-  ["sec-informacoes", "Foto e informações"],
+  ["sec-informacoes", "Carteirinha e informações"],
   ["sec-identidade", "Identidade visual"],
 ];
 
@@ -81,16 +79,14 @@ function Formulario({ inicial }: { inicial: Rascunho }) {
   }, []);
   const [previaAberta, setPreviaAberta] = useState(false);
   const fotoRef = useRef<HTMLInputElement>(null);
-  const capaRef = useRef<HTMLInputElement>(null);
   const [fotoParaAjustar, setFotoParaAjustar] = useState<string | null>(null);
-  const [capaParaAjustar, setCapaParaAjustar] = useState<string | null>(null);
-  const [imagemOcupada,setImagemOcupada]=useState<"foto"|"capa"|null>(null);
+  const [imagemOcupada,setImagemOcupada]=useState(false);
   const [erroImagem,setErroImagem]=useState<string|null>(null);
-  async function selecionarImagem(f:File, tipo:"foto"|"capa"){
-    setErroImagem(null);setImagemOcupada(tipo);
-    try {const src=await reduzirImagem(f,tipo==="foto"?1600:3000,tipo==="foto"?0.9:0.92);if(tipo==="foto")setFotoParaAjustar(src);else setCapaParaAjustar(src)}
+  async function selecionarImagem(f:File){
+    setErroImagem(null);setImagemOcupada(true);
+    try {setFotoParaAjustar(await reduzirImagem(f,1600,0.9))}
     catch {setErroImagem("Não foi possível abrir essa imagem. Escolha outro arquivo, como JPG ou PNG.")}
-    finally {setImagemOcupada(null)}
+    finally {setImagemOcupada(false)}
   }
   const mudar = (d: Partial<Rascunho>) => setR((x) => ({ ...x, ...d }));
   const [situacaoUsuario, setSituacaoUsuario] = useState<SituacaoUsuario>("verificando");
@@ -111,7 +107,7 @@ function Formulario({ inicial }: { inicial: Rascunho }) {
   }, [mudou]);
 
   async function salvar() {
-    if (!valido || imagemOcupada || fotoParaAjustar || capaParaAjustar) return;
+    if (!valido || imagemOcupada || fotoParaAjustar) return;
     const forma = pessoaMudou.genero ? formaDoGenero(pessoaMudou.genero) : null;
     atualizar({
       ...r,
@@ -145,8 +141,6 @@ function Formulario({ inicial }: { inicial: Rascunho }) {
       frase={r.frase}
       foto={r.foto}
       capa={r.capa}
-      capaImagem={r.capaImagem}
-      capaPosY={r.capaPosY ?? 50}
       favoritos={favoritos}
       lendo={lendo}
     />
@@ -158,7 +152,7 @@ function Formulario({ inicial }: { inicial: Rascunho }) {
         <header className="flex items-center justify-between gap-3">
           <Voltar padrao="/perfil" rotulo="perfil" className="-ml-2 flex min-h-11 items-center px-2 text-[13px] font-semibold text-bordo" />
           <h1 className="font-revista text-[18px] text-ameixa lg:hidden">Editar perfil</h1>
-          <button type="button" onClick={salvar} disabled={!valido || !!imagemOcupada || !!fotoParaAjustar || !!capaParaAjustar} className="-mr-2 min-h-11 px-2 text-[13px] font-semibold text-bordo disabled:opacity-40 lg:hidden">
+          <button type="button" onClick={salvar} disabled={!valido || imagemOcupada || !!fotoParaAjustar} className="-mr-2 min-h-11 px-2 text-[13px] font-semibold text-bordo disabled:opacity-40 lg:hidden">
             salvar
           </button>
         </header>
@@ -187,13 +181,10 @@ function Formulario({ inicial }: { inicial: Rascunho }) {
                 erroPessoa={erroPessoa}
                 usuarioAntigo={usuarioAntigo}
                 onSituacao={setSituacaoUsuario}
-                escuro={escuroDoApp}
                 imagemOcupada={imagemOcupada}
                 erroImagem={erroImagem}
                 abrirFoto={() => {setErroImagem(null);fotoRef.current?.click()}}
                 ajustarFoto={() => setFotoParaAjustar(r.foto)}
-                abrirCapa={() => {setErroImagem(null);capaRef.current?.click()}}
-                ajustarCapa={() => setCapaParaAjustar(r.capaImagem)}
               />
             </div>
             <div id="sec-identidade" className="mt-12 scroll-mt-6 border-t border-linha pt-8">
@@ -205,7 +196,7 @@ function Formulario({ inicial }: { inicial: Rascunho }) {
               <button
                 type="button"
                 onClick={salvar}
-                disabled={!valido || !!imagemOcupada || !!fotoParaAjustar || !!capaParaAjustar}
+                disabled={!valido || imagemOcupada || !!fotoParaAjustar}
                 className="h-10 flex-1 rounded-[6px] bg-bordo px-5 text-[14px] font-semibold text-creme hover:bg-bordo-suave disabled:opacity-45 lg:flex-none"
               >
                 salvar alterações
@@ -253,18 +244,7 @@ function Formulario({ inicial }: { inicial: Rascunho }) {
         onChange={async (e) => {
           const f = e.target.files?.[0];
           e.target.value = "";
-          if (f) await selecionarImagem(f,"foto");
-        }}
-      />
-      <input
-        ref={capaRef}
-        type="file"
-        accept="image/*"
-        hidden
-        onChange={async (e) => {
-          const f = e.target.files?.[0];
-          e.target.value = "";
-          if (f) await selecionarImagem(f,"capa");
+          if (f) await selecionarImagem(f);
         }}
       />
       {fotoParaAjustar ? (
@@ -277,25 +257,13 @@ function Formulario({ inicial }: { inicial: Rascunho }) {
           }}
         />
       ) : null}
-      {capaParaAjustar ? (
-        <AjustarFoto
-          src={capaParaAjustar}
-          formato="capa"
-          posY={capaParaAjustar === r.capaImagem ? (r.capaPosY ?? 50) : 50}
-          onCancelar={() => setCapaParaAjustar(null)}
-          onPronto={(dataUrl, posY) => {
-            mudar({ capaImagem: dataUrl, capaPosY: posY ?? 50 });
-            setCapaParaAjustar(null);
-          }}
-        />
-      ) : null}
     </AppShell>
   );
 }
 
 // ───────── meu perfil ─────────
 
-function IconeImagem({tipo}:{tipo:"foto"|"capa"|"pessoa"}){return <svg aria-hidden width={tipo==="pessoa"?27:16} height={tipo==="pessoa"?27:16} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">{tipo==="foto"?<><path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="3.5"/></>:tipo==="capa"?<><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8" cy="9" r="1.5"/><path d="m3 17 6-5 4 4 4-5 4 4"/></>:<><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></>}</svg>}
+function IconeImagem({tipo}:{tipo:"foto"|"pessoa"}){return <svg aria-hidden width={tipo==="pessoa"?27:16} height={tipo==="pessoa"?27:16} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">{tipo==="foto"?<><path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="3.5"/></>:<><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></>}</svg>}
 
 function MeuPerfil({
   r,
@@ -307,11 +275,8 @@ function MeuPerfil({
   onSituacao,
   abrirFoto,
   ajustarFoto,
-  abrirCapa,
-  ajustarCapa,
   imagemOcupada,
   erroImagem,
-  escuro,
 }: {
   r: Rascunho;
   mudar: (d: Partial<Rascunho>) => void;
@@ -322,11 +287,8 @@ function MeuPerfil({
   onSituacao: (s: SituacaoUsuario) => void;
   abrirFoto: () => void;
   ajustarFoto: () => void;
-  abrirCapa: () => void;
-  ajustarCapa: () => void;
-  imagemOcupada: "foto"|"capa"|null;
+  imagemOcupada: boolean;
   erroImagem: string|null;
-  escuro: boolean;
 }) {
   const meta = typeof r.meta === "number" ? r.meta : null;
   const [textoMeta, setTextoMeta] = useState(() => (meta !== null && !metas.some((m) => m.valor === meta) ? String(meta) : ""));
@@ -335,46 +297,24 @@ function MeuPerfil({
   return (
     <div className="space-y-8">
       <section aria-labelledby="t-visual" className="scroll-mt-6">
-        <h2 id="t-visual" className={tituloSecao}>Foto e capa</h2>
-        <p className="mt-1 text-[13px] text-ameixa/75">Personalize as imagens do seu perfil</p>
-        <div className="mt-4 overflow-hidden rounded-xl border border-linha bg-creme-quente">
-          <div className="relative">
-            <button type="button" onClick={abrirCapa} disabled={!!imagemOcupada} aria-label={r.capaImagem?"Trocar capa do perfil":"Adicionar capa do perfil"} className="group relative block h-[132px] w-full overflow-hidden text-left sm:h-[164px] disabled:opacity-60">
-              <span aria-hidden className={`absolute inset-0 bg-cover bg-center ${r.capaImagem?"":`pat-${r.capa??"tema"}`}`} style={{...estiloDoPerfil(r.tema,escuro),...(r.capaImagem?{backgroundImage:`url("${r.capaImagem}")`,backgroundPosition:`center ${r.capaPosY??50}%`}:{})}}/>
-              <span className="absolute top-3 right-3 inline-flex min-h-10 items-center gap-1.5 rounded-full bg-[#fffdf8] px-3 text-xs font-semibold text-[#38252c] shadow-sm"><IconeImagem tipo="capa"/>{imagemOcupada==="capa"?"Abrindo…":r.capaImagem?"Trocar capa":"Adicionar capa"}</span>
-            </button>
-            <div className="relative flex min-w-0 items-end gap-3 px-4 pb-4">
-              <button type="button" onClick={abrirFoto} disabled={!!imagemOcupada} aria-label={r.foto?"Trocar foto de perfil":"Adicionar foto de perfil"} className="relative -mt-10 size-[82px] shrink-0 rounded-full bg-creme-quente p-1 focus-visible:outline-2 focus-visible:outline-bordo disabled:opacity-60 sm:size-[92px]">
-                <span className="grid size-full place-items-center overflow-hidden rounded-full bg-papel text-ameixa">
-                  {r.foto?<img src={r.foto} alt="" className="size-full object-cover"/>:<IconeImagem tipo="pessoa"/>}
-                </span>
-                <span className="absolute right-0 bottom-0 grid size-8 place-items-center rounded-full border-2 border-creme-quente bg-bordo text-creme"><IconeImagem tipo="foto"/></span>
-              </button>
-              <div className="min-w-0 flex-1 pt-3"><p className="truncate font-revista text-lg leading-tight text-ameixa">{r.nome||"Seu nome"}</p><p className="mt-1 truncate text-xs text-ameixa/70">@{r.usuario||"usuario"}</p></div>
-            </div>
-          </div>
-          <div className="grid gap-0 border-t border-linha sm:grid-cols-2 sm:divide-x sm:divide-linha">
-            <div className="min-w-0 p-4">
-              <p className="flex items-center gap-2 text-[13px] font-semibold text-ameixa"><IconeImagem tipo="foto"/>Foto de perfil</p>
-              <button type="button" onClick={abrirFoto} disabled={!!imagemOcupada} className="mt-3 flex min-h-11 w-full items-center justify-center rounded-full border border-bordo px-3 text-[13px] font-semibold text-bordo disabled:opacity-50">{imagemOcupada==="foto"?"Abrindo…":r.foto?"Trocar foto":"Adicionar foto"}</button>
-              {r.foto?<div className="mt-1 flex flex-wrap items-center justify-center gap-x-4"><button type="button" onClick={ajustarFoto} disabled={!!imagemOcupada} className="min-h-10 text-xs font-semibold text-ameixa">Ajustar foto</button><button type="button" onClick={()=>mudar({foto:null})} disabled={!!imagemOcupada} className="min-h-10 text-xs text-ameixa/75">Remover</button></div>:<p className="mt-2 text-xs text-ameixa/70">Escolha uma imagem da sua galeria.</p>}
-            </div>
-            <div className="min-w-0 border-t border-linha p-4 sm:border-t-0">
-              <p className="flex items-center gap-2 text-[13px] font-semibold text-ameixa"><IconeImagem tipo="capa"/>Capa do perfil</p>
-              <button type="button" onClick={abrirCapa} disabled={!!imagemOcupada} className="mt-3 flex min-h-11 w-full items-center justify-center rounded-full bg-bordo px-3 text-[13px] font-semibold text-creme disabled:opacity-50">{imagemOcupada==="capa"?"Abrindo…":r.capaImagem?"Trocar capa":"Adicionar capa"}</button>
-              {r.capaImagem?<div className="mt-1 flex flex-wrap items-center justify-center gap-x-4"><button type="button" onClick={ajustarCapa} disabled={!!imagemOcupada} className="min-h-10 text-xs font-semibold text-ameixa">Ajustar capa</button><button type="button" onClick={()=>mudar({capaImagem:null,capa:"tema",capaPosY:50})} disabled={!!imagemOcupada} className="min-h-10 text-xs text-ameixa/75">Remover</button></div>:<p className="mt-2 text-xs text-ameixa/70">Envie uma imagem ou escolha um padrão abaixo.</p>}
-            </div>
+        <h2 id="t-visual" className={tituloSecao}>Sua carteirinha</h2>
+        <div className="mt-4 flex items-center gap-4">
+          <button type="button" onClick={abrirFoto} disabled={imagemOcupada} aria-label={r.foto?"Trocar foto de perfil":"Adicionar foto de perfil"} className="relative size-[82px] shrink-0 rounded-full disabled:opacity-60">
+            <span className="grid size-full place-items-center overflow-hidden rounded-full bg-papel text-ameixa">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              {r.foto?<img src={r.foto} alt="" className="size-full object-cover object-[50%_30%]"/>:<IconeImagem tipo="pessoa"/>}
+            </span>
+            <span className="absolute right-0 bottom-0 grid size-8 place-items-center rounded-full border-2 border-creme bg-bordo text-creme"><IconeImagem tipo="foto"/></span>
+          </button>
+          <div className="flex flex-wrap gap-x-5 text-[14px] font-semibold text-bordo">
+            <button type="button" onClick={abrirFoto} disabled={imagemOcupada} className="min-h-11 disabled:opacity-50">{imagemOcupada?"Abrindo…":r.foto?"trocar foto":"adicionar foto"}</button>
+            {r.foto?<><button type="button" onClick={ajustarFoto} disabled={imagemOcupada} className="min-h-11">ajustar</button><button type="button" onClick={()=>mudar({foto:null})} disabled={imagemOcupada} className="min-h-11 text-tinta-suave">remover</button></>:null}
           </div>
         </div>
-        <details className="mt-3 rounded-xl border border-linha bg-creme-quente px-4 py-2" open={!r.capaImagem}>
-          <summary className="cursor-pointer py-2 text-[13px] font-semibold text-ameixa">Capas do Bookside</summary>
-          <div className="grid grid-cols-3 gap-2.5 pb-2 sm:grid-cols-6">
-            {([["tema","Meu tema"],["solida","Lisa"],["linhas","Listras"],["bolinhas","Bolinhas"],["ondas","Ondas"],["estrelas","Estrelas"]] as const).map(([id,nome])=><button key={id} type="button" disabled={!!imagemOcupada} aria-pressed={!r.capaImagem&&r.capa===id} onClick={()=>mudar({capa:id,capaImagem:null,capaPosY:50})} className={`min-w-0 rounded-lg border bg-creme p-1.5 text-[11px] font-medium text-ameixa ${!r.capaImagem&&r.capa===id?"border-bordo ring-1 ring-bordo":"border-linha"}`}><span aria-hidden className={`mb-1.5 block h-10 rounded-md pat-${id}`} style={estiloDoPerfil(r.tema,escuro)}/>{nome}</button>)}
-          </div>
-        </details>
-        {imagemOcupada?<p role="status" className="mt-2 text-xs text-ameixa">Preparando imagem…</p>:null}
         {erroImagem?<p role="alert" className="mt-2 text-sm text-bordo">{erroImagem}</p>:null}
-        <p className="mt-3 text-xs text-ameixa/70">As imagens são atualizadas quando você salva o perfil.</p>
+        <p className="mt-5 mb-1 text-[14px] text-ameixa">cor</p>
+        <EscolherCor capa={r.capa} onMudar={(capa)=>mudar({capa})}/>
+        <Link href="/perfil/favoritos" className="mt-2 inline-flex min-h-11 items-center text-[14px] font-semibold text-bordo">trocar os favoritos</Link>
       </section>
 
       {/* informações */}
@@ -420,7 +360,7 @@ function MeuPerfil({
             className={`${caixa} !h-auto resize-none py-2.5 leading-[1.4]`}
           />
           <span className="mt-1 flex justify-between gap-3 text-[11px] text-cinza">
-            <span>aparece logo abaixo do seu nome.</span>
+            <span>aparece na sua carteirinha.</span>
             <span className="tabular-nums">
               {r.frase.length}/{LIMITE_FRASE}
             </span>
@@ -430,7 +370,7 @@ function MeuPerfil({
         <p className="text-[12px] text-cinza">
           a citação favorita do perfil você escolhe entre os trechos salvos, na{" "}
           <Link href="/perfil" className="font-semibold text-bordo underline-offset-4 hover:underline">
-            visão geral do perfil
+            parte de trás da carteirinha
           </Link>
           .
         </p>
@@ -671,8 +611,6 @@ export default function EditarPerfilPage() {
         tema: p.tema,
         foto: p.foto,
         capa: p.capa,
-        capaImagem: p.capaImagem,
-        capaPosY: p.capaPosY ?? 50,
         estiloEstante: p.estiloEstante ?? "auto",
         decoracao: p.decoracao ?? null,
         cartaLiteraria: p.cartaLiteraria ?? null,

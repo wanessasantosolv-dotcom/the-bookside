@@ -256,9 +256,8 @@ function PerfilDela({ usuario }: { usuario: string }) {
       <PerfilEditorial
         p={p}
         proprio={false}
-        pessoaId={pessoa.id}
         numeros={numeros}
-        acoesDela={<BotaoSeguir id={pessoa.id} seguindo={seguindo} escuro onMudar={consulta.recarregar} />}
+        acoesDela={<BotaoSeguir id={pessoa.id} seguindo={seguindo} largo onMudar={consulta.recarregar} />}
         match={match}
         aba={aba}
         onAba={mudarAba}

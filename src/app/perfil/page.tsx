@@ -63,7 +63,6 @@ export default function PerfilPage() {
       <PerfilEditorial
         p={p}
         proprio
-        pessoaId={eu}
         numeros={numeros.dados ?? null}
         aba={aba}
         onAba={mudarAba}

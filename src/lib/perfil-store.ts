@@ -14,7 +14,7 @@ import { createJSONStorage, persist } from "zustand/middleware";
  * Quando o Supabase entrar, este store passa a ler e gravar no banco.
  */
 
-export type PadraoCapa = "linhas" | "bolinhas" | "ondas" | "estrelas" | "tema" | "solida";
+export type PadraoCapa = "linhas" | "bolinhas" | "ondas" | "estrelas" | "tema" | "solida" | `cor-${string}`;
 export type EscolhaEstante = "lendo" | "quero" | "vazia";
 
 export type StatusLivro = "lendo" | "quero" | "lido" | "pausado" | "abandonado";

@@ -88,11 +88,14 @@ export function BotaoSeguir({
   seguindo,
   onMudar,
   escuro = false,
+  largo = false,
 }: {
   id: string;
   seguindo: boolean;
   onMudar?: (sim: boolean) => void;
   escuro?: boolean;
+  /** ocupa a linha toda (perfil) */
+  largo?: boolean;
 }) {
   const [sim, setSim] = useState(seguindo);
   const [ocupado, setOcupado] = useState(false);
@@ -119,13 +122,13 @@ export function BotaoSeguir({
       onClick={alternar}
       disabled={ocupado}
       aria-pressed={sim}
-      className={`flex min-h-9 flex-none items-center rounded-pill px-4 text-xs font-semibold transition-colors ${
+      className={`flex flex-none items-center rounded-pill px-4 font-semibold transition-colors ${largo ? "min-h-[46px] w-full justify-center text-[15px]" : "min-h-9 text-xs"} ${
         sim
           ? `border ${escuro ? "border-white/60 text-white" : "border-linha text-cinza"}`
           : `${escuro ? "bg-white text-bordo" : "bg-bordo text-creme"}`
       }`}
     >
-      {sim ? "seguindo" : "+ seguir"}
+      {sim ? "seguindo" : largo ? "seguir" : "+ seguir"}
     </button>
   );
 }
