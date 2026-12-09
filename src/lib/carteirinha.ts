@@ -15,7 +15,7 @@ const lado = (fundo: string, texto: string, acento: string): Lado => ({ fundo, t
 
 /** frente clara e verso forte; no modo escuro do app, a frente escurece */
 export const CORES_CARTEIRINHA: Record<CorCarteirinha, { nome: string; frente: Lado; frenteEscura: Lado; verso: Lado; imagem: IdCor }> = {
-  rosa: { nome: "rosa", frente: lado("#ecc5ce", T, "#54202f"), frenteEscura: lado("#5a2c3a", C, "#f6d5dd"), verso: lado("#75132c", C, "#f0bfca"), imagem: "rosa" },
+  rosa: { nome: "rosa", frente: lado("#ecc5ce", T, "#54202f"), frenteEscura: lado("#3b3431", C, "#e8d1ae"), verso: lado("#75132c", C, "#f0bfca"), imagem: "rosa" },
   azul: { nome: "azul", frente: lado("#cbd3e8", T, "#2a3858"), frenteEscura: lado("#2b3654", C, "#d5ddf3"), verso: lado("#2f3f63", C, "#c9d3ee"), imagem: "azul" },
   verde: { nome: "verde", frente: lado("#cdd6c2", T, "#2f3a29"), frenteEscura: lado("#363f2e", C, "#d8e0cd"), verso: lado("#3f4a38", C, "#cdd6c2"), imagem: "oliva" },
   amarelo: { nome: "amarelo", frente: lado("#f1e0a8", T, "#4a3512"), frenteEscura: lado("#4a3d1c", C, "#f1e0a8"), verso: lado("#5a4313", C, "#f1dfa0"), imagem: "amarelo" },
