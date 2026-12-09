@@ -153,27 +153,6 @@ function AlbumLiterario() {
   const [aberto, setAberto] = useState<string | null>(null);
   const [filtro, setFiltro] = useState("todos");
   const ganhos = perfil.selosLiterarios ?? {};
-  useEffect(() => {
-    if (!perfil.email) return;
-    const estado = usePerfil.getState();
-    if (estado.email !== perfil.email) return;
-    const anteriores = { ...estado.selosLiterarios };
-    let mudou = false;
-    try {
-      const locais = JSON.parse(localStorage.getItem("bookside-selos-v1:" + perfil.email.toLowerCase()) ?? "{}") as Record<string, SeloGanho>;
-      for (const [id, selo] of Object.entries(locais)) {
-        if (!anteriores[id] || selo.registradoEm < anteriores[id].registradoEm) {
-          anteriores[id] = selo;
-          mudou = true;
-        }
-      }
-    } catch {}
-    for (const selo of calculados) if (selo.valor >= selo.alvo && !anteriores[selo.id]) {
-      anteriores[selo.id] = { ...selo, registradoEm: new Date().toISOString() };
-      mudou = true;
-    }
-    if (mudou) estado.atualizar({ selosLiterarios: anteriores });
-  }, [perfil.email, perfil.selosLiterarios, calculados]);
   const lista = [...new Map([...calculados, ...Object.values(ganhos)].map(s=>[s.id,s])).values()];
   const categorias = [...new Set(lista.map(s=>s.categoria))];
   const detalhe = lista.find(s=>s.id===aberto);
@@ -358,7 +337,36 @@ function NovaConquista({ c, fechar }: { c: Conquista; fechar: () => void }) {
  * própria pessoa (guardar a leitura, terminar um livro). O que chega pela
  * sincronização só é anotado, sem festa. Espera a celebração do livro fechar.
  */
+function useRegistrarSelos() {
+  const perfil = usePerfil();
+  const juntas = useLeiturasJuntas(perfil.livros, !!perfil.email);
+  const calculados = useMemo(() => calcularSelosLiterarios({ livros: perfil.livros, meta: perfil.meta, perfil, juntas }), [perfil, juntas]);
+  useEffect(() => {
+    if (!perfil.email) return;
+    const estado = usePerfil.getState();
+    if (estado.email !== perfil.email) return;
+    const anteriores = { ...estado.selosLiterarios };
+    let mudou = false;
+    try {
+      const locais = JSON.parse(localStorage.getItem("bookside-selos-v1:" + perfil.email.toLowerCase()) ?? "{}") as Record<string, SeloGanho>;
+      for (const [id, selo] of Object.entries(locais)) {
+        if (!anteriores[id] || selo.registradoEm < anteriores[id].registradoEm) {
+          anteriores[id] = selo;
+          mudou = true;
+        }
+      }
+    } catch {}
+    for (const selo of calculados) if (selo.valor >= selo.alvo && !anteriores[selo.id]) {
+      anteriores[selo.id] = { ...selo, registradoEm: new Date().toISOString() };
+      mudou = true;
+    }
+    if (mudou) estado.atualizar({ selosLiterarios: anteriores });
+  }, [perfil.email, perfil.selosLiterarios, calculados]);
+
+}
+
 export function AvisoConquista() {
+  useRegistrarSelos();
   const livros = usePerfil((s) => s.livros);
   const meta = usePerfil((s) => s.meta);
   const email = usePerfil((s) => s.email);
