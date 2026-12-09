@@ -76,6 +76,8 @@ export type LivroSalvo = {
   reacao?: Reacao;
   /** quando pausou/abandonou (ISO) */
   paradoEm?: string;
+  /** Mudanças de status registradas a partir desta versão; não inventa datas antigas. */
+  historicoStatus?: { de?: StatusLivro; para: StatusLivro; em: string }[];
   /** o coraçãozinho de "amei" (diferente dos 4 favoritos do perfil) */
   amei?: boolean;
   notas?: NotasDetalhe;
@@ -364,6 +366,10 @@ export const usePerfil = create<Perfil & Acoes>()(
           acao();
           const antigo = livroNaEstante(s.livros, livro);
           if (antigo && antigo.id !== livro.id) return s;
+          const agora = new Date().toISOString();
+          const historicoStatus = livro.status && livro.status !== antigo?.status
+            ? [...(antigo?.historicoStatus ?? []), { de: antigo?.status, para: livro.status, em: agora }]
+            : antigo?.historicoStatus ?? livro.historicoStatus;
           avisarTermino(antigo, { ...antigo, ...livro } as LivroSalvo, get);
           return {
             livros: [
@@ -372,6 +378,7 @@ export const usePerfil = create<Perfil & Acoes>()(
                 ...antigo,
                 adicionadoEm: antigo?.adicionadoEm ?? new Date().toISOString(),
                 ...livro,
+                historicoStatus,
                 atualizadoEm: new Date().toISOString(),
               },
             ],
@@ -391,6 +398,10 @@ export const usePerfil = create<Perfil & Acoes>()(
             id,
             atualizadoEm: new Date().toISOString(),
           };
+          if (novo.status && novo.status !== antigo?.status) {
+            novo.historicoStatus = [...(antigo?.historicoStatus ?? []), { de: antigo?.status, para: novo.status, em: novo.atualizadoEm! }];
+            if (novo.status === "pausado" || novo.status === "abandonado") novo.paradoEm = novo.atualizadoEm;
+          }
           if (((typeof dados.paginaAtual === "number" && Number.isFinite(dados.paginaAtual) && dados.paginaAtual > (antigo?.paginaAtual ?? 0)) || (typeof dados.capituloAtual==="number" && dados.capituloAtual>(antigo?.capituloAtual??0)) || (typeof dados.minutosOuvidos==="number" && dados.minutosOuvidos>(antigo?.minutosOuvidos??0)) || (typeof dados.percentualAtual==="number" && dados.percentualAtual>(antigo?.percentualAtual??0))) && (novo.status === "lendo" || (novo.status === "lido" && (fimDaLeitura(novo) ?? "") >= diaLocal()))) {
             const d = new Date();
             const dia = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
