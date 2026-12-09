@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { CapaLivro } from "@/components/CapaLivro";
 import { AdicionarALista } from "@/components/descoberta/AdicionarALista";
 import { daSemana } from "@/components/descoberta/Selecoes";
@@ -53,78 +53,150 @@ export function TextoDoLivro({ livro, grande = false }: { livro: { id: string; t
 }
 
 
-/** Escolher pelo clima: uma estante de lombadas que troca ao tocar num clima. O livro abre ali mesmo. */
+/** a frase de cada clima: o título das seções fala do momento, e o nome do clima fica pequeno */
+export const FRASE_DO_CLIMA: Record<string, [string, string]> = {
+  "pequenos-refugios": ["para quando você", "quer colo"],
+  "delicadeza-do-cotidiano": ["para reparar", "nas coisas pequenas"],
+  "uma-tarde-chuvosa": ["para ler", "com chuva lá fora"],
+  "alem-do-possivel": ["para quando a realidade", "não basta"],
+  "o-peso-do-silencio": ["para os dias", "mais quietos"],
+  "literatura-sem-fronteiras": ["para viajar", "sem sair do lugar"],
+  "entre-livros-e-segredos": ["para quem gosta de", "biblioteca e mistério"],
+  "uma-vida-nao-basta": ["para viver", "outras vidas"],
+  "o-que-permanece": ["para levar", "depois da última página"],
+  "o-lado-obscuro-do-afeto": ["para olhar", "o lado difícil do amor"],
+};
+
+/** fundo claro pede letra escura */
+const CLAROS = ["--color-meta", "--color-citacao", "--color-creme", "--color-manteiga", "--color-citrico"];
+const tintaSobre = (cor: string) => (CLAROS.some((c) => cor.includes(c)) ? "#2b1420" : "#fbf8f2");
+
+/**
+ * Escolher pelo clima: uma vitrine que se arrasta para o lado, um cartão por
+ * clima, na cor dele e com três capas em leque. "ver os 10 livros" abre a lista
+ * do clima ali embaixo; tocar numa capa abre o livro.
+ */
 export function PeloClima({ explorar }: { explorar: (q: string) => void }) {
   const [semana] = useState(daSemana);
   const climas = useMemo(() => [semana, ...CURADORIAS.filter((c) => c.id !== semana.id)], [semana]);
-  const [atual, setAtual] = useState(semana.id);
+  const [atual, setAtual] = useState(0);
+  const [lista, setLista] = useState(false);
   const [aberto, setAberto] = useState<string | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
+  const trilho = useRef<HTMLUListElement>(null);
   const livros = usePerfil((s) => s.livros);
   const guardarLivro = usePerfil((s) => s.guardarLivro);
   const meus = useMemo(() => new Set(livros.map((l) => chaveTitulo(l.titulo))), [livros]);
-  const clima = climas.find((c) => c.id === atual)!;
-  const itens = useMemo(() => livrosDaCuradoria(clima.sementes).filter((l) => !meus.has(chaveTitulo(l.titulo))).slice(0, 10), [clima, meus]);
+  const daVez = useMemo(() => climas.map((c) => livrosDaCuradoria(c.sementes, meus)), [climas, meus]);
+  const clima = climas[atual];
+  const itens = daVez[atual];
   const livro = itens.find((l) => l.id === aberto) ?? null;
+
+  // qual cartão está no meio da vitrine
+  useEffect(() => {
+    const el = trilho.current;
+    if (!el) return;
+    let t: ReturnType<typeof setTimeout>;
+    const medir = () => {
+      clearTimeout(t);
+      t = setTimeout(() => {
+        const meio = el.getBoundingClientRect().left + el.clientWidth / 2;
+        let melhor = 0;
+        let distancia = Infinity;
+        Array.from(el.children).forEach((filho, i) => {
+          const r = filho.getBoundingClientRect();
+          const d = Math.abs(r.left + r.width / 2 - meio);
+          if (d < distancia) {
+            distancia = d;
+            melhor = i;
+          }
+        });
+        setAtual((a) => {
+          if (a !== melhor) {
+            setAberto(null);
+            setLista(false);
+          }
+          return melhor;
+        });
+      }, 120);
+    };
+    el.addEventListener("scroll", medir, { passive: true });
+    return () => {
+      clearTimeout(t);
+      el.removeEventListener("scroll", medir);
+    };
+  }, []);
+  const irPara = (i: number) => {
+    const el = trilho.current;
+    const alvo = el?.children[i] as HTMLElement | undefined;
+    if (!el || !alvo) return;
+    const suave = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+    const r = alvo.getBoundingClientRect();
+    el.scrollTo({ left: el.scrollLeft + (r.left - el.getBoundingClientRect().left) - (el.clientWidth - r.width) / 2, behavior: suave });
+  };
 
   return (
     <section aria-labelledby="d-clima" className="min-w-0">
-      <h2 id="d-clima" className="text-[18px] font-semibold text-ameixa">a estante do clima</h2>
-      <div role="group" aria-label="Climas" className="-mx-5 mt-3 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] lg:mx-0 lg:px-0 [&::-webkit-scrollbar]:hidden">
-        {climas.map((c) => (
-          <button
-            key={c.id}
-            type="button"
-            aria-pressed={c.id === atual}
-            onClick={() => {
-              setAtual(c.id);
-              setAberto(null);
-            }}
-            className={`min-h-10 flex-none rounded-pill px-4 text-[13px] ${c.id === atual ? "bg-bordo font-semibold text-creme" : "bg-creme-quente text-tinta"}`}
-          >
-            {c.nome.toLowerCase()}
-          </button>
-        ))}
-      </div>
-      <p className="mt-2.5 text-[13px] text-cinza">
-        {clima.descricao}
-        {clima.id === semana.id ? " A seleção desta semana." : ""}
-      </p>
-      {/* a estante do clima: lombadas em pé; tocar puxa o livro e abre ele embaixo */}
-      <div className="-mx-5 mt-4 overflow-x-auto px-5 [scrollbar-width:none] lg:mx-0 lg:px-0 [&::-webkit-scrollbar]:hidden">
-        <ul aria-label={`Livros de ${clima.nome.toLowerCase()}`} className="flex min-w-max items-end gap-1 border-b-[7px] border-[#c9b39a] px-2 pt-4">
-          {itens.map((l, k) => {
-            const on = aberto === l.id;
-            const altura = 150 + ((k * 37) % 5) * 9;
-            const largura = 34 + ((k * 53) % 4) * 5;
-            return (
-              <li key={l.id}>
+      <h2 id="d-clima" className="text-[19px] font-semibold text-ameixa">
+        escolha pelo <span className="font-revista font-normal text-bordo italic">clima</span>
+      </h2>
+      <ul ref={trilho} aria-label="Climas" className="-mx-5 mt-3 flex snap-x snap-mandatory gap-3 overflow-x-auto px-[7%] pb-1 [scrollbar-width:none] lg:mx-0 lg:px-0 [&::-webkit-scrollbar]:hidden">
+        {climas.map((c, i) => {
+          const tinta = tintaSobre(c.cor);
+          const tres = daVez[i].slice(0, 3);
+          return (
+            <li key={c.id} className="w-[86%] flex-none snap-center sm:w-[420px]">
+              <div role="group" aria-label={c.nome} onClick={() => irPara(i)} className="relative flex h-[188px] cursor-pointer flex-col overflow-hidden rounded-[22px] p-4" style={{ background: c.cor, color: tinta }}>
+                <p className="text-[11.5px] opacity-85">{i === 0 ? "clima da semana" : `clima ${i + 1} de ${climas.length}`}</p>
+                <p className="mt-0.5 max-w-[56%] font-revista text-[23px] leading-[1.08]">{c.nome.toLowerCase()}</p>
+                <p className="mt-1.5 line-clamp-3 max-w-[48%] text-[12px] leading-snug opacity-85">{c.descricao}</p>
                 <button
                   type="button"
-                  aria-expanded={on}
-                  aria-label={`${l.titulo}, ${l.autor}`}
-                  onClick={() => setAberto(on ? null : l.id)}
-                  style={{ height: altura, width: largura, background: l.cor }}
-                  className={`relative flex flex-col items-center justify-between overflow-hidden rounded-t-[3px] py-2 text-[#F6F0E5] shadow-[inset_-3px_0_0_rgba(0,0,0,.18),inset_2px_0_0_rgba(255,255,255,.12)] transition-transform duration-200 motion-reduce:transition-none ${on ? "-translate-y-3" : "hover:-translate-y-1"}`}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    if (i !== atual) irPara(i);
+                    setAtual(i);
+                    setAberto(null);
+                    setLista((v) => (i === atual ? !v : true));
+                  }}
+                  aria-expanded={i === atual && lista}
+                  className="mt-auto w-fit rounded-pill px-3.5 py-2 text-[12.5px] font-semibold"
+                  style={{ background: tinta, color: tinta === "#2b1420" ? "#fbf8f2" : "#2b1420" }}
                 >
-                  <span aria-hidden className="h-[2px] w-[60%] rounded bg-[#F6F0E5]/40" />
-                  <span aria-hidden className="line-clamp-1 max-h-[78%] text-[11.5px] leading-none font-semibold [writing-mode:vertical-rl] rotate-180">{l.titulo}</span>
-                  <span aria-hidden className="h-[2px] w-[60%] rounded bg-[#F6F0E5]/40" />
+                  {i === atual && lista ? "fechar a lista" : `ver os ${daVez[i].length} livros`}
+                </button>
+                <span aria-hidden className="pointer-events-none absolute right-3 bottom-4 flex items-end">
+                  {tres.map((l, k) => (
+                    <span key={l.id} className="block w-[56px] sm:w-[62px]" style={{ marginLeft: k ? -20 : 0, transform: k === 1 ? "translateY(-9px)" : `rotate(${k ? 8 : -8}deg)`, zIndex: k === 1 ? 2 : 1 }}>
+                      <CapaLivro titulo={l.titulo} capa={l.capa} cor={l.cor} carregarLogo={i < 2} className="!w-full" />
+                    </span>
+                  ))}
+                </span>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+      <div aria-hidden className="mt-2.5 flex justify-center gap-1.5">
+        {climas.map((c, i) => (
+          <span key={c.id} className={`h-1.5 rounded-full transition-all ${i === atual ? "w-4 bg-bordo" : "w-1.5 bg-linha"}`} />
+        ))}
+      </div>
+      {lista ? (
+        <div className="mt-4 animate-subir">
+          <ul aria-label={`Os livros de ${clima.nome.toLowerCase()}`} className="grid grid-cols-4 gap-2.5 sm:grid-cols-5">
+            {itens.map((l) => (
+              <li key={l.id}>
+                <button type="button" aria-expanded={aberto === l.id} aria-label={l.titulo} onClick={() => setAberto(aberto === l.id ? null : l.id)} className={`block w-full overflow-hidden rounded-[4px] ${aberto === l.id ? "ring-2 ring-bordo ring-offset-2 ring-offset-creme" : ""}`}>
+                  <span className="block aspect-[2/3]">
+                    <CapaLivro titulo={l.titulo} capa={l.capa} cor={l.cor} className="!h-full !w-full" />
+                  </span>
                 </button>
               </li>
-            );
-          })}
-        </ul>
-      </div>
-      {livro ? (
-        <div className="mt-4 animate-subir rounded-2xl bg-creme-quente p-4">
-          <div className="grid grid-cols-[84px_minmax(0,1fr)] gap-4 sm:grid-cols-[104px_minmax(0,1fr)]">
-            <Link href={`/livro/${livro.id}`} prefetch={false} className="block">
-              <span className="block aspect-[2/3]">
-                <CapaLivro titulo={livro.titulo} capa={livro.capa} cor={livro.cor} carregarLogo className="!h-full !w-full" />
-              </span>
-            </Link>
-            <div className="min-w-0">
+            ))}
+          </ul>
+          {livro ? (
+            <div className="mt-4 animate-subir rounded-2xl bg-creme-quente p-4">
               <div className="flex items-start justify-between gap-3">
                 <Link href={`/livro/${livro.id}`} prefetch={false} className="min-w-0 font-revista text-[20px] leading-tight text-bordo">
                   {livro.titulo}
@@ -135,35 +207,37 @@ export function PeloClima({ explorar }: { explorar: (q: string) => void }) {
               </div>
               <p className="mb-2 text-[13px] text-cinza">{livro.autor}</p>
               <TextoDoLivro key={livro.id} livro={livro} />
+              <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    guardarLivro({ id: livro.id, titulo: livro.titulo, autor: livro.autor, capa: livro.capa, paginas: livro.paginas, genero: livro.genero, status: "quero" });
+                    setAviso(`${livro.titulo} está no seu quero ler.`);
+                    setAberto(null);
+                  }}
+                  className="min-h-11 rounded-pill bg-bordo px-6 text-[14px] font-semibold text-creme"
+                >
+                  Quero ler
+                </button>
+                <Link href={`/livro/${livro.id}`} prefetch={false} className="text-[13px] font-semibold text-bordo">
+                  ver o livro
+                </Link>
+                <AdicionarALista livro={livro} onFeito={setAviso} />
+              </div>
             </div>
-          </div>
-          <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
-            <button
-              type="button"
-              onClick={() => {
-                guardarLivro({ id: livro.id, titulo: livro.titulo, autor: livro.autor, capa: livro.capa, paginas: livro.paginas, genero: livro.genero, status: "quero" });
-                setAviso(`${livro.titulo} está no seu quero ler.`);
-                setAberto(null);
-              }}
-              className="min-h-11 rounded-pill bg-bordo px-6 text-[14px] font-semibold text-creme"
-            >
-              Quero ler
+          ) : (
+            <p className="mt-2 text-[12px] text-cinza">Toque numa capa para ver o livro.</p>
+          )}
+          <div className="mt-2 flex min-h-11 items-center justify-between gap-3">
+            <p role="status" className="text-[12px] text-progresso">{aviso}</p>
+            <button type="button" onClick={() => explorar(clima.consulta)} className="min-h-11 flex-none text-[13px] font-semibold text-bordo">
+              procurar mais deste clima →
             </button>
-            <Link href={`/livro/${livro.id}`} prefetch={false} className="text-[13px] font-semibold text-bordo">
-              ver o livro
-            </Link>
-            <AdicionarALista livro={livro} onFeito={setAviso} />
           </div>
         </div>
-      ) : (
-        <p className="mt-2 text-[12px] text-cinza">Toque numa lombada para ver o livro.</p>
-      )}
-      <div className="mt-3 flex min-h-11 items-center justify-between gap-3">
-        <p role="status" className="text-[12px] text-progresso">{aviso}</p>
-        <button type="button" onClick={() => explorar(clima.consulta)} className="min-h-11 flex-none text-[13px] font-semibold text-bordo">
-          ver mais deste clima →
-        </button>
-      </div>
+      ) : aviso ? (
+        <p role="status" className="mt-2 text-[12px] text-progresso">{aviso}</p>
+      ) : null}
     </section>
   );
 }
@@ -188,8 +262,13 @@ export function FileirasDeClimas({ quantas = 6 }: { quantas?: number }) {
     <>
       {fileiras.map(({ c, itens }) => (
         <section key={c.id} aria-labelledby={`f-${c.id}`} className="min-w-0">
-          <div className="mb-2.5 flex items-baseline justify-between gap-3">
-            <h2 id={`f-${c.id}`} className="text-[17px] font-semibold text-ameixa">{c.nome.toLowerCase()}</h2>
+          <div className="mb-2.5 flex items-end justify-between gap-3">
+            <div className="min-w-0">
+              <h2 id={`f-${c.id}`} className="text-[18px] leading-tight font-semibold text-ameixa">
+                {(FRASE_DO_CLIMA[c.id] ?? ["para", "ler agora"])[0]} <span className="font-revista font-normal text-bordo italic">{(FRASE_DO_CLIMA[c.id] ?? ["para", "ler agora"])[1]}</span>
+              </h2>
+              <p className="mt-0.5 text-[12px] text-cinza">{c.nome.toLowerCase()} · {itens.length} livros</p>
+            </div>
             <Link href={`/buscar?q=${encodeURIComponent(c.consulta)}`} prefetch={false} className="flex-none text-[12px] font-semibold text-bordo">
               ver mais
             </Link>
