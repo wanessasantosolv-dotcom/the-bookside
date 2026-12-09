@@ -82,11 +82,11 @@ export function ConteudoDescobrir({ integrado = false }: { integrado?: boolean }
         </div>
         {hidratado && !buscando ? (
           <div className="mt-6 grid min-w-0 grid-cols-1 gap-8 lg:mt-5 lg:grid-cols-[minmax(0,1fr)_240px] lg:items-start lg:gap-x-6 lg:gap-y-7 xl:grid-cols-[minmax(0,1fr)_272px] xl:gap-x-8">
-            <div className="order-1 min-w-0 lg:col-start-1 lg:row-start-1 lg:order-none"><UmaPorVez estantes={estantes} /></div>
-            <aside className="contents lg:col-start-2 lg:row-start-1 lg:flex lg:min-w-0 lg:flex-col lg:gap-4 lg:pt-8">
-              <div className="order-2 min-w-0 lg:order-none [&>a]:mt-0"><ConviteLivreiro /></div>
+            <div className="contents lg:col-span-2 lg:row-start-1 lg:grid lg:grid-cols-subgrid lg:items-stretch lg:gap-y-3">
+              <UmaPorVez estantes={estantes} />
+              <div className="order-2 min-w-0 [&>a]:mt-0 lg:col-start-2 lg:row-start-2 lg:order-none lg:flex lg:flex-col"><ConviteLivreiro /></div>
               <ConviteEntrelinhas />
-            </aside>
+            </div>
             <div className="order-3 min-w-0 lg:col-span-2 lg:order-none"><PeloClima explorar={explorar} /></div>
             <EntreLeitores estantes={estantes} />
             <div className="order-5 flex min-w-0 flex-col gap-8 lg:col-span-2 lg:order-none lg:gap-6"><PorAfinidade /><FileirasDeClimas /></div>
@@ -103,7 +103,7 @@ function ConviteEntrelinhas() {
   const carta = usePerfil((s) => s.cartaLiteraria);
   if (feito || carta) return null;
   return (
-    <Link href="/nas-entrelinhas" className="order-6 flex min-w-0 items-center gap-3 border-y border-linha py-3 text-[14px] text-ameixa lg:order-none">
+    <Link href="/nas-entrelinhas" className="order-6 flex min-w-0 items-center gap-3 border-y border-linha py-3 text-[14px] text-ameixa lg:col-start-2 lg:row-start-3 lg:order-none">
       <VersoCarta largura={24} className="rotate-6" />
       <span className="min-w-0 flex-1">descubra sua carta literária <span className="text-cinza">nas entrelinhas</span></span>
       <span aria-hidden className="text-bordo">→</span>
@@ -268,14 +268,14 @@ function UmaPorVez({ estantes }: { estantes: Awaited<ReturnType<typeof estantesD
   );
 
   return (
-    <section className="min-w-0">
-      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+    <section className="order-1 min-w-0 lg:col-start-1 lg:row-start-1 lg:row-span-2 lg:order-none lg:grid lg:grid-rows-subgrid">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 lg:row-start-1">
         <h2 className="text-[18px] font-semibold text-ameixa lg:text-[16px]">para você</h2>
         {queroLer ? <Link href="/estantes" className="text-xs font-medium text-cinza">{queroLer} no quero ler</Link> : null}
       </div>
 
       {fila === null ? (
-        <div className="mt-3 flex animate-pulse items-start gap-3 sm:gap-5">
+        <div className="mt-3 flex animate-pulse items-start gap-3 sm:gap-5 lg:row-start-2 lg:mt-0">
           <span className="block aspect-[2/3] w-[66px] shrink-0 rounded-md bg-linha sm:w-[100px]" />
           <span className="w-full flex-1 space-y-3 pt-2">
             <span className="block h-3 w-2/3 rounded bg-linha" />
@@ -286,7 +286,7 @@ function UmaPorVez({ estantes }: { estantes: Awaited<ReturnType<typeof estantesD
         </div>
       ) : livro ? (
         // a indicação vira um cartão grande, pintado com a cor da capa: é o destaque da página
-        <div key={livro.id} className="mt-3 animate-subir rounded-3xl p-4 sm:p-6 lg:grid lg:grid-cols-[104px_minmax(0,1fr)] lg:items-start lg:gap-x-4 lg:rounded-2xl lg:p-4 xl:grid-cols-[120px_minmax(0,1fr)] xl:p-5" style={{ background: `color-mix(in srgb, ${livro.cor ?? "var(--color-bordo)"} 17%, var(--color-creme-quente))` }}>
+        <div key={livro.id} className="mt-3 animate-subir rounded-3xl p-4 sm:p-6 lg:row-start-2 lg:mt-0 lg:grid lg:grid-cols-[104px_minmax(0,1fr)] lg:items-start lg:gap-x-4 lg:rounded-2xl lg:p-4 xl:grid-cols-[120px_minmax(0,1fr)] xl:p-5" style={{ background: `color-mix(in srgb, ${livro.cor ?? "var(--color-bordo)"} 17%, var(--color-creme-quente))` }}>
           <p className="inline-flex max-w-full rounded-pill bg-creme/85 px-3 py-1 text-[12px] font-semibold text-bordo lg:col-span-2 lg:mb-3 lg:justify-self-start"><span className="truncate">{livro.motivo || tipos[0] || "seleção do the bookside"}</span></p>
           <div className="mt-4 grid grid-cols-[120px_minmax(0,1fr)] items-start gap-x-4 sm:grid-cols-[170px_minmax(0,1fr)] lg:contents">
             <Link href={`/livro/${livro.id}`} className="block min-w-0 lg:col-start-1 lg:row-start-2 lg:row-end-7">
@@ -327,7 +327,7 @@ function UmaPorVez({ estantes }: { estantes: Awaited<ReturnType<typeof estantesD
           </div>
         </div>
       ) : pedindo.current || indicacoes.carregando ? (
-        <div className="mt-3 flex animate-pulse items-start gap-3 sm:gap-5">
+        <div className="mt-3 flex animate-pulse items-start gap-3 sm:gap-5 lg:row-start-2 lg:mt-0">
           <span className="block aspect-[2/3] w-[66px] shrink-0 rounded-md bg-linha sm:w-[100px]" />
           <span className="w-full flex-1 space-y-3 pt-2">
             <span className="block h-3 w-2/3 rounded bg-linha" />
@@ -335,7 +335,7 @@ function UmaPorVez({ estantes }: { estantes: Awaited<ReturnType<typeof estantesD
           </span>
         </div>
       ) : (
-        <div className="py-6 text-center sm:text-left">
+        <div className="py-6 text-center sm:text-left lg:row-start-2">
           <p className="font-display text-[22px] leading-tight font-semibold italic text-bordo lg:font-revista lg:font-normal">
             {fila.length
               ? "você viu todas desta leva ✦"
