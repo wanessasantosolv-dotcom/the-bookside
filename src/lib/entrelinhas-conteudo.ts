@@ -6,14 +6,14 @@ import type { CartaId } from "@/lib/entrelinhas";
  * o desafio. Os textos seguem a voz do app.
  */
 export const GRIFO: Record<CartaId, string> = {
-  D: "Você termina um livro e continua morando nele por uns dias. Gosta de história que [[abre portas para o impossível]] e de frase tão bonita que [[dá vontade de ler em voz alta]]. Se o livro começa com um mapa, já ganhou você.",
-  X: "Você desconfia do narrador desde a página 3, e quase sempre tem razão. Para você, todo livro [[esconde uma pista]] e reler é [[caça ao tesouro]]. O melhor momento é quando [[as peças finalmente se encaixam]].",
-  R: "Você chora no ônibus por alguém que nem existe, e não se arrepende. O que te prende são [[as pessoas da história]]: o que sentem e o que [[não conseguem dizer]]. Livro bom é aquele que [[dá vontade de mandar para alguém]].",
-  S: "Você sublinha, discute e sai do livro com mais perguntas do que entrou. Gosta de história que [[muda o jeito de ver as coisas]], e o melhor final é aquele que [[rende conversa por dias]].",
-  W: "Sua estante é um passaporte: cada livro é [[um país, uma época, um jeito de viver]]. Você não lê duas vezes o mesmo lugar, e o próximo destino é sempre [[o que você ainda não conhece]].",
-  N: "Você lê tarde da noite, em silêncio, de preferência sem ninguém perguntando do que se trata. Gosta de livro que [[não explica tudo]], e final aberto não irrita: [[faz companhia]].",
-  C: "Você guarda o ingresso dentro do livro e lembra onde estava quando leu cada um. Sua estante é [[um álbum de fotos]]: cada livro guarda [[um pedaço da sua vida]], e a frase sublinhada vale mais que [[qualquer resumo]].",
-  E: "Você some quando começa um livro bom e volta meio tonto para o mundo real. Ama [[universos inteiros, com mapa e tudo]], e série de cinco volumes não assusta: [[é promessa de férias]].",
+  D: "Há mundos que só existem porque alguém ousou imaginá-los. Você os encontra entre páginas e permanece neles mesmo depois de fechar o livro. [[Sua imaginação é feita de portas que nunca se fecham.]] Entre madrugadas, margens rabiscadas e geografias impossíveis, você prefere a magia que guarda seus próprios mistérios. Para você, ler é descobrir que a realidade é apenas uma das versões possíveis da existência.",
+  X: "Você aprendeu a escutar aquilo que as histórias silenciam. Um gesto, uma palavra esquecida, uma ausência aparentemente inocente: tudo pode ser o princípio de uma revelação. [[Seus olhos leem o que a tinta não escreveu.]] Entre narradores duvidosos e verdades fragmentadas, você percorre os labirintos da narrativa com a inquietação de quem sabe que nenhuma coincidência é inteiramente casual. Seu maior prazer é o instante em que o invisível finalmente ganha contorno.",
+  R: "Você carrega saudades de pessoas que nunca existiram e lembranças de momentos que nunca viveu. Há palavras que encontra nos livros e reconhece como se sempre tivessem sido suas. [[Você transforma histórias alheias em sentimentos próprios.]] Entre amores interrompidos, despedidas e pequenos gestos de ternura, descobre novas maneiras de compreender o coração humano. Para você, uma história verdadeiramente bonita nunca termina sem deixar alguma coisa pulsando por dentro.",
+  S: "Você não procura nos livros a tranquilidade das certezas, mas a beleza de descobrir que o mundo é mais complexo do que parecia. Suas margens guardam perguntas, inquietações e pequenas revoluções. [[Cada leitura é uma fronteira que se desfaz.]] Entre ideias que desafiam o presente e futuros que interrogam a humanidade, você constrói seu próprio entendimento das coisas. As melhores histórias são aquelas que continuam pensando dentro de você muito depois da última página.",
+  W: "Sua estante guarda lugares onde seus pés talvez nunca pisem, mas que, de alguma maneira, já fazem parte de você. Você coleciona paisagens, costumes, palavras estrangeiras e formas diferentes de existir. [[Seu pertencimento não cabe em um único mapa.]] Gosta das histórias que carregam a alma de um lugar, aquelas em que a terra, a língua e a memória também são personagens. Ler, para você, é partir sem abandonar nada e retornar trazendo um mundo maior dentro de si.",
+  N: "Quando o mundo adormece, as histórias parecem falar uma língua que só você compreende. Você encontra beleza no estranho, conforto no silêncio e companhia naquilo que permanece inexplicado. [[Existe poesia nas coisas que escolhem não se revelar.]] Entre narrativas breves, finais suspensos e personagens que habitam as sombras, você acolhe as ambiguidades sem exigir respostas. Afinal, algumas histórias são como a noite: não precisam terminar para fazer sentido.",
+  C: "Entre as páginas dos seus livros repousam pequenos vestígios de quem você já foi: uma flor seca, um bilhete, uma frase sublinhada em outro tempo. Você não guarda apenas histórias, guarda as versões de si que as descobriram. [[Sua estante é uma delicada coleção de tempos vividos.]] Reencontrar um livro querido é conversar com alguém que você foi e que, de alguma maneira, ainda existe. Para você, reler é provar que nem tudo precisa passar.",
+  E: "Há uma inquietação em você que nenhuma realidade consegue conter por inteiro. Quando encontra uma boa história, atravessa suas páginas como quem cruza um portal e esquece, por algumas horas, o próprio mundo. [[Você nasceu para experimentar outras formas de existir.]] Entre universos distantes, futuros improváveis e jornadas que se estendem por volumes inteiros, encontra a liberdade de ser muitas pessoas sem deixar de ser você. E, a cada retorno, traz consigo um fragmento de outra existência.",
 };
 
 export const ROTULOS_FICHA = ["sua mania", "gênero de cabeceira", "te tira do sério", "lê melhor"] as const;
@@ -33,16 +33,16 @@ export const OPOSTA: Record<CartaId, CartaId> = { D: "X", X: "D", R: "S", S: "R"
 /** quando as pontuações empatam, a dupla é a carta mais próxima */
 export const PROXIMA: Record<CartaId, CartaId> = { D: "E", X: "N", R: "C", S: "W", W: "S", N: "X", C: "R", E: "D" };
 
-/** o desafio da carta: vira um desafio de livros até o fim do ano */
+/** o desafio da carta: uma pequena missão literária, que vira um desafio de livros até o fim do ano */
 export const DESAFIO_DA_CARTA: Record<CartaId, { titulo: string; texto: string; meta: number }> = {
-  D: { titulo: "Mundos inventados", texto: "três livros com mapa no começo", meta: 3 },
-  X: { titulo: "Detetive de sofá", texto: "dois mistérios sem espiar o final", meta: 2 },
-  R: { titulo: "Coração aberto", texto: "um livro que alguém te indicou chorando", meta: 1 },
-  S: { titulo: "Ideias em dobro", texto: "um ensaio e uma distopia", meta: 2 },
-  W: { titulo: "Passaporte", texto: "livros de três países diferentes", meta: 3 },
-  N: { titulo: "Noite curta", texto: "três livros com menos de 150 páginas", meta: 3 },
-  C: { titulo: "Volta ao começo", texto: "reler um favorito antigo", meta: 1 },
-  E: { titulo: "Maratona", texto: "três livros de uma mesma série", meta: 3 },
+  D: { titulo: "Atlas do impossível", texto: "Atravesse três mundos literários que começam com um mapa.", meta: 3 },
+  X: { titulo: "Entre pistas e sombras", texto: "Desvende dois mistérios literários sem espiar suas últimas páginas.", meta: 2 },
+  R: { titulo: "Anatomia do sentir", texto: "Leia uma história que alguém lhe recomendou com lágrimas nos olhos.", meta: 1 },
+  S: { titulo: "O jardim das perguntas", texto: "Cultive novas perspectivas com a leitura de um ensaio e uma distopia.", meta: 2 },
+  W: { titulo: "Meridianos de papel", texto: "Atravesse três países pela literatura de seus autores.", meta: 3 },
+  N: { titulo: "Pequenas luas", texto: "Leia três livros com menos de 150 páginas, na quietude de suas próprias noites.", meta: 3 },
+  C: { titulo: "Ecos de outrora", texto: "Reencontre um antigo livro favorito e descubra o que mudou entre vocês.", meta: 1 },
+  E: { titulo: "Além do último horizonte", texto: "Percorra uma saga literária inteira, da primeira à última página.", meta: 3 },
 };
 
 /** gêneros que combinam com cada carta (para achar na estante os livros com a cara dela) */

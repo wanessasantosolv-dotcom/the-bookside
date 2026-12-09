@@ -44,7 +44,7 @@ export const CATALOGO: Record<CartaId, Carta> = {
     numero: "I",
     nome: "A Tecelã de Sonhos",
     slug: "tecela-de-sonhos",
-    assinatura: "O impossível é uma história que ainda não foi contada.",
+    assinatura: "O mundo é maior por dentro.",
     descricao: [
       "Você habita aquele espaço delicado entre o que existe e o que poderia existir. Nas histórias, encontra possibilidades, símbolos e pequenos universos que continuam crescendo na sua imaginação, mesmo depois da última página.",
       "Sua relação com a literatura é marcada pela capacidade de enxergar o extraordinário em detalhes aparentemente comuns.",
@@ -65,7 +65,7 @@ export const CATALOGO: Record<CartaId, Carta> = {
     numero: "II",
     nome: "A Decifradora",
     slug: "decifradora",
-    assinatura: "Há sempre outra história por trás da história.",
+    assinatura: "Todo silêncio guarda uma pista.",
     descricao: [
       "Você lê aquilo que não foi dito. Uma contradição, uma escolha de palavras ou um detalhe esquecido são suficientes para despertar sua curiosidade.",
       "Gosta de encontrar conexões, revisitar interpretações e perceber como pequenos elementos podem transformar o sentido de uma narrativa.",
@@ -86,7 +86,7 @@ export const CATALOGO: Record<CartaId, Carta> = {
     numero: "III",
     nome: "A Alquimista dos Afetos",
     slug: "alquimista-dos-afetos",
-    assinatura: "Algumas histórias mudam a forma como sentimos.",
+    assinatura: "O que comove também nos recria.",
     descricao: [
       "Você encontra na literatura diferentes maneiras de compreender o que significa ser humano.",
       "São os encontros, as perdas, as contradições e os pequenos gestos que tornam uma história verdadeiramente sua.",
@@ -107,7 +107,7 @@ export const CATALOGO: Record<CartaId, Carta> = {
     numero: "IV",
     nome: "A Guardiã do Saber",
     slug: "guardia-do-saber",
-    assinatura: "Cada página amplia as fronteiras do pensamento.",
+    assinatura: "Toda descoberta inaugura um novo desconhecido.",
     descricao: [
       "Você se interessa por histórias que deslocam certezas e despertam perguntas.",
       "Uma leitura não termina quando o livro se fecha: ela continua nas conversas, nas reflexões e nas novas perspectivas que você leva consigo.",
@@ -128,7 +128,7 @@ export const CATALOGO: Record<CartaId, Carta> = {
     numero: "V",
     nome: "A Cartógrafa",
     slug: "cartografa",
-    assinatura: "Toda história é um território desconhecido.",
+    assinatura: "Há geografias que apenas as palavras alcançam.",
     descricao: [
       "Você lê para atravessar fronteiras.",
       "Gosta de conhecer outras culturas, perspectivas e formas de existir. Uma narrativa pode transportar você para um lugar desconhecido ou revelar aspectos de um mundo que acreditava conhecer.",
@@ -149,7 +149,7 @@ export const CATALOGO: Record<CartaId, Carta> = {
     numero: "VI",
     nome: "A Gata da Meia-Noite",
     slug: "gata-da-meia-noite",
-    assinatura: "O silêncio também conta histórias.",
+    assinatura: "Há mistérios que florescem melhor no escuro.",
     descricao: [
       "Você aprecia narrativas que deixam espaço para o mistério, a reflexão e a interpretação.",
       "Encontra beleza nas ambiguidades e nos momentos em que uma história parece conversar apenas com você.",
@@ -170,7 +170,7 @@ export const CATALOGO: Record<CartaId, Carta> = {
     numero: "VII",
     nome: "A Curadora do Tempo",
     slug: "curadora-do-tempo",
-    assinatura: "Há coisas que o tempo não merece levar.",
+    assinatura: "Há eternidades escondidas nas coisas pequenas.",
     descricao: [
       "Você guarda mais do que livros. Guarda frases, atmosferas, lembranças e versões de si que existiram durante cada leitura.",
       "Uma dedicatória, uma passagem sublinhada ou a memória do momento em que conheceu uma história podem transformar um livro em algo insubstituível.",
@@ -191,7 +191,7 @@ export const CATALOGO: Record<CartaId, Carta> = {
     numero: "VIII",
     nome: "A Viajante de Mundos",
     slug: "viajante-de-mundos",
-    assinatura: "Existem muitas vidas dentro de uma só.",
+    assinatura: "Uma única vida nunca lhe pareceu suficiente.",
     descricao: [
       "Você se entrega às histórias e permite que elas suspendam o mundo ao redor.",
       "Seja em uma cidade distante, em outra época ou em um universo inventado, encontra na leitura a possibilidade de experimentar outras existências.",

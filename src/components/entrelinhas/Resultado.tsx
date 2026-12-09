@@ -199,7 +199,7 @@ export function ResultadoCarta({
               </dl>
               {afinidade && k === minha ? (
                 <p className="mt-3 text-[15px]">
-                  Também há em você um pouco de <b className="font-semibold">{nomeDaCarta(afinidade, forma)}</b>.
+                  Mas nenhuma alma é feita de um único arcano. Em você, também vive {pontos ? `${Math.round((pontos[afinidade] / total) * 100)}% de ` : "um pouco de "}<b className="font-semibold">{nomeDaCarta(afinidade, forma)}</b>.
                 </p>
               ) : null}
 
@@ -269,7 +269,7 @@ export function ResultadoCarta({
                     <Estrela cor={DESENHOS[k].g} tamanho={64} />
                     <div className="min-w-0">
                       <p className="text-[17px] font-semibold">{d.titulo}</p>
-                      <p className="mt-0.5 mb-2.5 text-[14px]">Ler {d.texto} até o fim do ano.</p>
+                      <p className="mt-0.5 mb-2.5 text-[14px]">{d.texto} Até o fim do ano.</p>
                       {typeof desafio === "object" && desafio?.carta === k ? (
                         <Link href={`/desafios/${desafio.id}`} className="inline-flex min-h-10 items-center rounded-full bg-creme-quente px-4 text-[14px] font-semibold text-bordo">
                           ✓ começou · ver desafio
