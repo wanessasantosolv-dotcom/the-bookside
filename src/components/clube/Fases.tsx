@@ -876,19 +876,8 @@ export function FaseLendo() {
   const { lendo, organizo } = useClube();
   const [abrindo, setAbrindo] = useState<"prazo" | null>(null);
   if (!lendo) return null;
-  const restam = lendo.prazo ? faltam(lendo.prazo) : null;
   return (
-    <Cartao>
-      <div className="flex items-center gap-4">
-        <CapaDoClube l={lendo} className="h-[84px] w-[56px] flex-none rounded-[4px] shadow-md" />
-        <div className="min-w-0">
-          <p className={rotulo}>
-            {lendo.prazo ? `${restam !== null && restam < 0 ? "O prazo era" : "Lendo até"} ${dia(lendo.prazo)}${restam !== null && restam >= 0 ? ` · ${restam === 0 ? "termina hoje" : restam === 1 ? "falta 1 dia" : `faltam ${restam} dias`}` : ""}` : "Lendo agora"}
-          </p>
-          <h2 className="mt-0.5 font-revista text-[20px] leading-tight text-ameixa">{lendo.livro.titulo}</h2>
-          <p className="mt-0.5 text-[13px] text-cinza">{lendo.livro.autor}</p>
-        </div>
-      </div>
+    <section aria-label="a leitura" className="border-t border-linha pt-1">
       <MembrosDaLeitura l={lendo} />
       <div id="minha-acao" className="mt-4 scroll-mt-24">
         <MeuProgresso l={lendo} />
@@ -906,7 +895,7 @@ export function FaseLendo() {
           </div>
         )
       ) : null}
-    </Cartao>
+    </section>
   );
 }
 

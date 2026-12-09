@@ -143,22 +143,22 @@ function CartaoClube({ c, dados }: { c: ResumoClube; dados: Dados }) {
   const votacao = !lendo && c.sugestoes && modoDe(c) === "votacao";
   const quantos = c.membros.length;
   // cada clube é uma carteirinha pequena, na cor, na letra e com o selo dele
-  return <li style={ident ? estiloDaIdentidade(ident) : undefined} className="flex min-w-0 flex-col overflow-hidden rounded-[20px] bg-bordo text-creme">
-    <Link href={base} className="flex items-center gap-4 p-4 text-creme">
+  return <li style={ident ? estiloDaIdentidade(ident) : undefined} className="flex min-w-0 flex-col overflow-hidden rounded-[20px] bg-[var(--club-capa,var(--color-rosa-fundo))] text-ameixa">
+    <Link href={base} className="flex items-center gap-4 p-4 text-ameixa">
       <span className="flex-none">
         {usaEmblema ? (
-          <Emblema nome={c.nome} e={{ ...emblemaDe(ident!, c.nome), fundo: emblemaDe(ident!, c.nome).tinta, tinta: emblemaDe(ident!, c.nome).fundo }} paleta={paletaDe(ident!)} furo="var(--color-bordo)" tamanho={72} className="block" />
+          <Emblema nome={c.nome} e={emblemaDe(ident!, c.nome)} paleta={paletaDe(ident!)} furo="var(--club-capa)" tamanho={72} className="block" />
         ) : c.foto ? (
           <img src={c.foto} alt="" className="block size-[72px] rounded-full border-[3px] border-creme object-cover" />
         ) : (
-          <span className="relative grid size-[72px] place-items-center text-creme">
+          <span className="relative grid size-[72px] place-items-center text-bordo">
             <Estrela className="absolute inset-0 size-full" />
-            <span className="relative font-revista text-[24px] text-bordo italic">{c.nome.charAt(0)}</span>
+            <span className="relative font-revista text-[24px] text-creme italic">{c.nome.charAt(0)}</span>
           </span>
         )}
       </span>
       <span className="min-w-0 flex-1">
-        <h3 className="nome-do-clube line-clamp-2 text-[21px] leading-tight break-words text-creme">{c.nome}</h3>
+        <h3 className="nome-do-clube line-clamp-2 text-[21px] leading-tight break-words text-ameixa">{c.nome}</h3>
         <span className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px]">
           <Avatares pessoas={pessoas.slice(0, 4)} tamanho={20} />
           <span className="whitespace-nowrap opacity-80">{quantos} {quantos === 1 ? "pessoa" : "pessoas"}</span>

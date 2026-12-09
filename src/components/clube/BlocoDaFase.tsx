@@ -1,7 +1,9 @@
 "use client";
 
 import { type ReactNode } from "react";
+import { CapaDoClube } from "@/components/clube/CapaDoClube";
 import { nomeCurto, useClube, type Fase } from "@/components/clube/Contexto";
+import { Estrela as Marca } from "@/components/numeros/jornada/Pecas";
 
 /** a estrela de sete pontas do i da marca */
 function Estrela({ x, y, r, cor }: { x: number; y: number; r: number; cor: string }) {
@@ -205,66 +207,61 @@ function irPara(id: string) {
 }
 
 /**
- * As fases do clube em lombadas: a atual sempre aberta, com a ilustração, o que
- * está acontecendo, quanto falta e o botão do que é a sua vez de fazer. As outras
- * ficam fininhas, com a data de quando aconteceram ou vão acontecer.
+ * O momento do clube, sem cartões: o livro da vez solto na página, o botão do
+ * que é a sua vez e as fases numa linha de estrelas.
  */
 export function BlocoDaFase() {
-  const { fase, fasesDoClube: fases } = useClube();
+  const { fase, fasesDoClube: fases, lendo } = useClube();
   const frases = useFrases();
   const datas = useDatas();
   const medida = useMedida();
   const vez = useMinhaVez();
   const atual = fases.findIndex((f) => f.id === fase);
+  const livro = fase === "lendo" || fase === "encontro" ? lendo : null;
+  const acao = vez ? (
+    "feito" in vez ? (
+      <p className="text-[13px] font-semibold text-bordo">{vez.feito} ✓</p>
+    ) : (
+      <button type="button" onClick={() => irPara(vez.alvo)} className="inline-flex min-h-10 items-center gap-1.5 rounded-pill bg-bordo px-4 text-[13px] font-semibold text-creme">
+        <Marca className="size-3" />
+        {vez.texto.toLowerCase()}
+      </button>
+    )
+  ) : null;
   return (
-    <ol aria-label="Fases do clube" className="flex h-[124px] gap-1.5 sm:h-[132px] sm:gap-2">
-      {fases.map((f, i) => {
-        const v = VISUAL[f.id];
-        if (f.id !== fase)
-          return (
-            <li key={f.id} aria-label={`${v.nome}${datas[f.id] ? ` · ${datas[f.id]}` : ""}${i < atual ? " · já passou" : ""}`} className={`flex w-9 flex-none flex-col items-center justify-between overflow-hidden rounded-2xl py-2.5 sm:w-12 ${v.cor} ${i > atual ? "opacity-75" : ""}`}>
-              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden className="flex-none">
-                <path d={i < atual ? "M5 12.5l4.5 4.5L19 7.5" : v.icone} />
-              </svg>
-              {datas[f.id] ? <span aria-hidden className="max-h-[78px] truncate text-[10.5px] font-semibold [writing-mode:vertical-rl] rotate-180 sm:text-[11px]">{datas[f.id]}</span> : null}
-            </li>
-          );
-        return (
-          <li key={f.id} aria-current="step" className={`inverso relative flex min-w-0 flex-1 flex-col overflow-hidden rounded-2xl px-3.5 py-3 sm:px-5 ${v.cor}`}>
-            {/* a ilustração flutua no canto e o texto contorna ela */}
-            <span className="block">
-              <svg viewBox="0 0 148 96" preserveAspectRatio="xMaxYMin meet" aria-hidden className="float-right -mt-1 -mr-1 ml-2 h-[44px] w-[68px] sm:-mt-0.5 sm:h-[56px] sm:w-[88px]">
-                {v.arte}
-              </svg>
-              <span className="block text-[20px] leading-tight font-medium sm:text-[24px]">{v.nome}</span>
-              <span className="mt-0.5 line-clamp-2 text-[13px] leading-snug">{frases.agora}</span>
-            </span>
-            <span className="mt-auto flex items-end gap-3">
-              <span className="block min-w-0 flex-1">
-                {medida ? (
-                  <>
-                    <span className="block h-[5px] overflow-hidden rounded-full bg-current/20">
-                      <span className="block h-full rounded-full bg-current" style={{ width: `${Math.max(4, medida.pct)}%` }} />
-                    </span>
-                    <span className="mt-1 block truncate text-[11.5px] opacity-85">{medida.legenda}</span>
-                  </>
-                ) : (
-                  <span className="line-clamp-2 block text-[11.5px] leading-snug opacity-85">{frases.depois}</span>
-                )}
+    <section aria-label="o momento do clube">
+      {livro ? (
+        <div className="flex items-start gap-4">
+          <CapaDoClube l={livro} className="h-[144px] w-[96px] flex-none rounded-[5px] shadow-md" />
+          <div className="min-w-0 flex-1">
+            <p className="text-[12px] text-cinza">o livro da vez</p>
+            <p className="nome-do-clube mt-1 line-clamp-3 text-[23px] leading-tight text-ameixa">{livro.livro.titulo}</p>
+            <p className="mt-1 mb-3 truncate text-[13px] text-cinza">{livro.livro.autor}</p>
+            {acao}
+          </div>
+        </div>
+      ) : (
+        <div className="text-center">
+          <p className="nome-do-clube text-[22px] leading-tight text-ameixa">{frases.agora}</p>
+          <p className="mx-auto mt-1 mb-3 max-w-[36ch] text-[13px] text-cinza">{frases.depois}</p>
+          {acao}
+        </div>
+      )}
+      <ol aria-label="Fases do clube" className="mt-5 flex">
+        {fases.map((f, i) => (
+          <li key={f.id} aria-current={i === atual ? "step" : undefined} className="min-w-0 flex-1 text-center">
+            <span aria-hidden className="relative flex h-6 items-center justify-center">
+              {i > 0 ? <span className={`absolute top-1/2 right-1/2 left-[-50%] border-t-[1.5px] ${i <= atual ? "border-bordo" : "border-dashed border-cinza/40"}`} /> : null}
+              <span className={`relative grid place-items-center bg-creme px-1 ${i <= atual ? "text-bordo" : "text-cinza/45"}`}>
+                <Marca className={i === atual ? "size-[22px]" : "size-3.5"} />
               </span>
-              {vez ? (
-                "feito" in vez ? (
-                  <span className="flex-none pb-0.5 text-[12px] font-semibold opacity-90">{vez.feito} ✓</span>
-                ) : (
-                  <button type="button" onClick={() => irPara(vez.alvo)} className="h-8 flex-none rounded-pill bg-creme px-3.5 text-[12.5px] font-semibold text-bordo shadow-sm">
-                    {vez.texto}
-                  </button>
-                )
-              ) : null}
             </span>
+            <span className={`mt-1 block truncate text-[12px] ${i === atual ? "font-semibold text-bordo" : "text-cinza"}`}>{VISUAL[f.id].nome}</span>
+            {datas[f.id] ? <span className="block truncate text-[11px] text-cinza">{datas[f.id]}</span> : null}
           </li>
-        );
-      })}
-    </ol>
+        ))}
+      </ol>
+      {livro ? <p className="mt-2 text-center text-[12.5px] text-cinza">{[medida?.legenda, frases.agora.toLowerCase()].filter(Boolean).join(" · ")}</p> : null}
+    </section>
   );
 }

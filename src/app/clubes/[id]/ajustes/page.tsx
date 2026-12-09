@@ -7,10 +7,10 @@ import { AjustarFoto } from "@/components/AjustarFoto";
 import { escolhaDoJeito, modoEncontroDe, useClube, type Jeito, type ModoEncontro } from "@/components/clube/Contexto";
 import { Emblema } from "@/components/clube/Emblema";
 import { GerirPessoas } from "@/components/clube/GerirPessoas";
-import { Cores, Temas } from "@/components/clube/TemaECor";
+import { Temas } from "@/components/clube/TemaECor";
 import { Titulo } from "@/components/ui/Titulo";
 import { apagarClube, editarClube, novoCodigo, tirarMembro, conviteVencido } from "@/lib/clubes";
-import { comCor, emblemaDe, estiloDaIdentidade, lerIdentidade, NOME_FORMATO, paletaDe, temaDoId, type CorClube, type Emblema as Selo, type Identidade } from "@/lib/identidade";
+import { emblemaDe, estiloDaIdentidade, lerIdentidade, NOME_FORMATO, paletaDe, type Emblema as Selo, type Identidade } from "@/lib/identidade";
 
 /*
  * Ajustes do clube numa tela só: no topo, o clube como ele vai ficar (o nome e
@@ -20,7 +20,7 @@ import { comCor, emblemaDe, estiloDaIdentidade, lerIdentidade, NOME_FORMATO, pal
 
 const SELOS = ["estrela", "carimbo", "postal", "cera", "arco", "biblioteca", "ingresso"] as const;
 
-const BASE: Identidade = { v: 1, tema: "capitulo-um", modo: "tema" };
+const BASE: Identidade = { v: 1, tema: "the-original", modo: "tema" };
 
 const JEITOS: [Jeito, string, string][] = [
   ["votacao", "votação", "todo mundo sugere e vota; quem organiza fecha."],
@@ -96,14 +96,11 @@ function Editar() {
   const comSelo = !v.foto || (!!v.id && !!emblema.noAvatar);
   const estilo: CSSProperties = v.id ? estiloDaIdentidade(v.id) : {};
 
-  /** trocar o tema recomeça letra e estampa; a cor, o selo e a foto de vocês ficam */
+  /** trocar o tema troca cores e letra; o selo e a foto de vocês ficam */
   const usarTema = (tema: Identidade["tema"]) => {
-    const base: Identidade = { ...id, tema, modo: "tema", simples: undefined, cores: undefined, tipografia: undefined, padrao: undefined, familia: undefined, cartoes: undefined, emblema: undefined };
-    const cor = id.modo === "simples" ? id.simples : undefined;
-    const novo = { ...base, ...(cor ? { modo: "simples" as const, simples: { ...cor, escuro: temaDoId(tema).escuro } } : {}) };
+    const novo: Identidade = { ...id, tema, modo: "tema", simples: undefined, cores: undefined, tipografia: undefined, padrao: undefined, familia: undefined, cartoes: undefined };
     mudar({ id: { ...novo, emblema: id.emblema ?? { ...emblemaDe(novo, v.nome || clube.nome), noAvatar: !v.foto } } });
   };
-  const usarCor = (c: CorClube) => mudar({ id: { ...id, ...comCor(c, temaDoId(id.tema).escuro) } });
   const verSelo = (noAvatar: boolean) => (v.id ? { ...v.id, emblema: { ...emblemaDe(v.id, v.nome || clube.nome), noAvatar } } : v.id);
 
   async function salvar() {
@@ -139,15 +136,15 @@ function Editar() {
     <>
       {/* o clube como vai ficar */}
       <div style={estilo} className="mt-4">
-        <div className="flex flex-col items-center rounded-[20px] bg-bordo px-5 py-5 text-creme">
+        <div className="flex flex-col items-center rounded-[20px] bg-[var(--club-capa,var(--color-rosa-fundo))] px-5 py-5 text-ameixa">
           {!comSelo ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={v.foto!} alt="" className="block size-[104px] rounded-full border-4 border-creme object-cover" />
           ) : (
-            <Emblema nome={v.nome || clube.nome} e={{ ...emblema, fundo: emblema.tinta, tinta: emblema.fundo }} paleta={paletaDe(id)} furo="var(--color-bordo)" tamanho={104} className="block" />
+            <Emblema nome={v.nome || clube.nome} e={emblema} paleta={paletaDe(id)} furo="var(--club-capa, var(--color-rosa-fundo))" tamanho={104} className="block" />
           )}
-          <input aria-label="Nome do clube" value={v.nome} maxLength={60} onChange={(e) => mudar({ nome: e.target.value })} placeholder="nome do clube" className="nome-do-clube mt-3 block h-11 w-full border-b border-dashed border-creme/40 bg-transparent text-center text-[24px] outline-none placeholder:text-creme/60 focus:border-solid focus:border-creme" />
-          <input aria-label="Frase do clube" value={v.frase} maxLength={90} onChange={(e) => mudar({ frase: e.target.value })} placeholder="a frase do clube" className="block h-11 w-full border-b border-dashed border-creme/40 bg-transparent text-center font-revista text-[18px] italic outline-none placeholder:text-creme/60 focus:border-solid focus:border-creme" />
+          <input aria-label="Nome do clube" value={v.nome} maxLength={60} onChange={(e) => mudar({ nome: e.target.value })} placeholder="nome do clube" className="nome-do-clube mt-3 block h-11 w-full border-b border-dashed border-ameixa/30 bg-transparent text-center text-[24px] outline-none placeholder:text-ameixa/50 focus:border-solid focus:border-ameixa" />
+          <input aria-label="Frase do clube" value={v.frase} maxLength={90} onChange={(e) => mudar({ frase: e.target.value })} placeholder="a frase do clube" className="block h-11 w-full border-b border-dashed border-ameixa/30 bg-transparent text-center font-revista text-[18px] italic outline-none placeholder:text-ameixa/50 focus:border-solid focus:border-ameixa" />
         </div>
       </div>
       <input
@@ -203,11 +200,8 @@ function Editar() {
         </div>
       </Bloco>
 
-      <Bloco titulo="tema e cor">
-        <Temas id={v.id} aoMudar={usarTema} sobre="ring-offset-creme" altura="h-[68px]" className="grid grid-cols-3 gap-2.5 sm:grid-cols-6" />
-        <div className="mt-4">
-          <Cores id={v.id} aoMudar={usarCor} sobre="ring-offset-creme" />
-        </div>
+      <Bloco titulo="o tema">
+        <Temas id={v.id} aoMudar={usarTema} />
       </Bloco>
 
       <Bloco titulo="como funciona">

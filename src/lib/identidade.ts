@@ -346,6 +346,12 @@ export function identidadeParaGravar<T>(x: T): T {
 
 export const temaDoId = (id: string | undefined) => TEMAS_CLUBE.find((t) => t.id === id) ?? TEMAS_CLUBE[0];
 
+const TEMA_DA_COR: Record<string, TemaClubeId> = { bordo: "the-original", rosa: "red-prose", azul: "moon-chapter", verde: "between-the-leaves", manteiga: "paperback-72", grafite: "fine-print" };
+const TEMA_DO_ANTIGO: Partial<Record<TemaClubeId, TemaClubeId>> = {
+  caderninho: "fine-print", botanical: "between-the-leaves", "dark-academia": "paperback-72", "cherry-club": "red-prose",
+  paperback: "moon-chapter", "after-hours": "paperback-72", "the-editor": "fine-print",
+};
+
 /** lê o que veio do banco, descartando tudo que não for válido */
 export function lerIdentidade(x: unknown): Identidade | null {
   if (!x || typeof x !== "object") return null;
@@ -406,6 +412,12 @@ export function lerIdentidade(x: unknown): Identidade | null {
     const v = limpar(tt[k], 40);
     if (v) titulos[k] = v;
   });
+  // os temas do clube são os mesmos do perfil: quem tinha um antigo passa para o mais parecido
+  if (!temaApp(tema)) {
+    const corAntiga = corDoClube({ v: 1, tema, modo, simples })?.id;
+    const novo = (corAntiga && TEMA_DA_COR[corAntiga]) || TEMA_DO_ANTIGO[tema] || "the-original";
+    return { v: 1, tema: novo, modo: "tema", emblema, titulos, modulos, semRanking: o.semRanking === true ? true : undefined };
+  }
   return {
     v: 1,
     tema,
@@ -600,7 +612,9 @@ export function estiloDaIdentidade(id: Identidade, modoEscuro = modoEscuroAtual(
     "--club-decoration-color": misturar(p.primaria, p.fundo, 0.35),
     "--club-heading-font": tipo.familia,
     "--club-heading-weight": String(tipo.peso),
-    "--club-heading-style": tipo.italico ? "italic" : "normal",
+    "--club-heading-style": (perfil ? perfil.italico : tipo.italico) ? "italic" : "normal",
+    // o fundo suave do cartão do clube, como a frente da carteirinha do perfil
+    "--club-capa": escura ? p.superficie : misturar(p.destaque, p.fundo, 0.55),
     "--club-card-radius": `${t.raio}px`,
     "--club-banner": bannerDe(id, p, modoEscuro),
     "--club-pattern": padraoCss(padraoDe(id).tipo, corDoPapel(p, padraoDe(id).cor), padraoDe(id).escala, padraoDe(id).intensidade) ?? "none",

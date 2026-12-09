@@ -10,10 +10,10 @@ import { escolhaDoJeito, type Jeito, type ModoEncontro } from "@/components/club
 import { Emblema } from "@/components/clube/Emblema";
 import { EscolherEncontros, EscolherJeito } from "@/components/clube/EscolherJeito";
 import { useVestirPagina } from "@/components/clube/Pele";
-import { Cores, Fundo, Temas } from "@/components/clube/TemaECor";
+import { Temas } from "@/components/clube/TemaECor";
 import { ComConta } from "@/components/social/Estados";
 import { clube as buscarClube, criarClube, editarClube } from "@/lib/clubes";
-import { comCor, corDoClube, CORES_CLUBE, emblemaDe, estiloDaIdentidade, fundoEscuro, paletaDe, type Identidade } from "@/lib/identidade";
+import { emblemaDe, estiloDaIdentidade, paletaDe, type Identidade } from "@/lib/identidade";
 
 const botao = "min-h-12 w-full rounded-pill bg-bordo text-[15px] font-semibold text-creme disabled:opacity-50";
 const TOTAL = 5;
@@ -27,29 +27,21 @@ function Cabeca({ titulo, children }: { titulo: string; children: React.ReactNod
   );
 }
 
-/** o topo do clube como ele vai ficar: capa (do tema ou a foto), selo ou foto, e o nome na letra do tema */
-function CapaPronta({ id, nome, foto, capa, aoTocarCapa, aoTocarFoto }: { id: Identidade; nome: string; foto?: string | null; capa?: string | null; aoTocarCapa?: () => void; aoTocarFoto?: () => void }) {
-  const Capa = aoTocarCapa ? "button" : "div";
+/** o topo do clube como ele vai ficar: o cartão no tom do tema, com selo ou foto e o nome na letra dele */
+function CapaPronta({ id, nome, foto, aoTocarFoto }: { id: Identidade; nome: string; foto?: string | null; aoTocarFoto?: () => void }) {
   const Foto = aoTocarFoto ? "button" : "div";
   return (
-    <div className="overflow-hidden rounded-2xl border border-linha bg-creme-quente">
-      <Capa {...(aoTocarCapa ? { type: "button" as const, onClick: aoTocarCapa, "aria-label": capa ? "Trocar a foto de capa" : "Pôr uma foto de capa" } : {})} className="relative block h-32 w-full" style={{ background: "var(--club-banner)" }}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        {capa ? <img src={capa} alt="" className="size-full object-cover" /> : null}
-        {aoTocarCapa ? <Mais /> : null}
-      </Capa>
-      <div className="flex items-end gap-3 px-4 pb-4">
-        <Foto {...(aoTocarFoto ? { type: "button" as const, onClick: aoTocarFoto, "aria-label": foto ? "Trocar a foto do clube" : "Pôr uma foto do clube" } : {})} className="relative -mt-7 block flex-none">
-          {foto ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={foto} alt="" className="block size-[76px] rounded-full border-4 border-creme-quente object-cover" />
-          ) : (
-            <Emblema nome={nome} e={emblemaDe(id, nome)} paleta={paletaDe(id)} tamanho={76} className="block" />
-          )}
-          {aoTocarFoto ? <Mais pequeno /> : null}
-        </Foto>
-        <p className="line-clamp-2 min-w-0 pb-1 font-revista text-[24px] leading-tight break-words text-ameixa" style={{ fontStyle: "var(--club-heading-style)" as never, fontWeight: "var(--club-heading-weight)" as never }}>{nome}</p>
-      </div>
+    <div style={estiloDaIdentidade(id)} className="flex items-center gap-3 rounded-[20px] bg-[var(--club-capa)] p-4 text-ameixa">
+      <Foto {...(aoTocarFoto ? { type: "button" as const, onClick: aoTocarFoto, "aria-label": foto ? "Trocar a foto do clube" : "Pôr uma foto do clube" } : {})} className="relative block flex-none">
+        {foto ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={foto} alt="" className="block size-[76px] rounded-full border-4 border-creme object-cover" />
+        ) : (
+          <Emblema nome={nome} e={emblemaDe(id, nome)} paleta={paletaDe(id)} furo="var(--club-capa)" tamanho={76} className="block" />
+        )}
+        {aoTocarFoto ? <Mais pequeno /> : null}
+      </Foto>
+      <p className="nome-do-clube line-clamp-2 min-w-0 text-[24px] leading-tight break-words">{nome}</p>
     </div>
   );
 }
@@ -67,7 +59,7 @@ function Criar() {
   const router = useRouter();
   const [passo, setPasso] = useState(1);
   const [nome, setNome] = useState("");
-  const [ident, setIdent] = useState<Identidade>({ v: 1, tema: "capitulo-um", modo: "tema" });
+  const [ident, setIdent] = useState<Identidade>({ v: 1, tema: "the-original", modo: "tema" });
   const [jeito, setJeito] = useState<Jeito>("votacao");
   const [encontros, setEncontros] = useState<ModoEncontro>("as_vezes");
   const [id, setId] = useState<string | null>(null);
@@ -77,10 +69,8 @@ function Criar() {
   const [convidando, setConvidando] = useState(false);
   const fecharConvite = useCallback(() => setConvidando(false), []);
   const [foto, setFoto] = useState<string | null>(null);
-  const [capa, setCapa] = useState<string | null>(null);
-  const [ajustando, setAjustando] = useState<{ src: string; qual: "foto" | "capa" } | null>(null);
+  const [ajustando, setAjustando] = useState<string | null>(null);
   const escolherFoto = useRef<HTMLInputElement>(null);
-  const escolherCapa = useRef<HTMLInputElement>(null);
   const estilo = useMemo(() => (passo > 1 ? estiloDaIdentidade(ident) : null), [passo, ident]);
   useVestirPagina(estilo);
 
@@ -91,7 +81,7 @@ function Criar() {
       // se o clube nasceu mas as escolhas não foram salvas, tentar de novo não cria outro
       const novo = id ?? (await criarClube(nome.trim(), "", null));
       setId(novo);
-      await editarClube(novo, { nome: nome.trim(), escolha: escolhaDoJeito(jeito), identidade: ident, metas: { encontros }, ...(foto ? { foto } : {}), ...(capa ? { capa } : {}) });
+      await editarClube(novo, { nome: nome.trim(), escolha: escolhaDoJeito(jeito), identidade: ident, metas: { encontros }, ...(foto ? { foto } : {}) });
       const c = await buscarClube(novo).catch(() => null);
       setCodigo(c?.codigo ?? "");
       setPasso(5);
@@ -138,62 +128,44 @@ function Criar() {
         </form>
       ) : passo === 2 ? (
         <section>
-          <Cabeca titulo="agora, a cara do clube">Toque na capa ou no selo para pôr fotos de vocês. Tudo isso dá para mudar depois.</Cabeca>
+          <Cabeca titulo="agora, a cara do clube">Toque no selo para pôr uma foto de vocês. Tudo isso dá para mudar depois.</Cabeca>
           <div className="sticky top-0 z-10 -mx-6 mt-5 bg-creme px-6 pt-1 pb-3">
-            <CapaPronta id={ident} nome={nome.trim()} foto={foto} capa={capa} aoTocarCapa={() => escolherCapa.current?.click()} aoTocarFoto={() => escolherFoto.current?.click()} />
-            {foto || capa ? (
-              <div className="mt-1 flex gap-4">
-                {capa ? (
-                  <button type="button" onClick={() => setCapa(null)} className="min-h-11 text-[13px] font-semibold text-cinza">
-                    tirar a foto da capa
-                  </button>
-                ) : null}
-                {foto ? (
-                  <button type="button" onClick={() => setFoto(null)} className="min-h-11 text-[13px] font-semibold text-cinza">
-                    voltar ao selo
-                  </button>
-                ) : null}
-              </div>
+            <CapaPronta id={ident} nome={nome.trim()} foto={foto} aoTocarFoto={() => escolherFoto.current?.click()} />
+            {foto ? (
+              <button type="button" onClick={() => setFoto(null)} className="min-h-11 text-[13px] font-semibold text-cinza">
+                voltar ao selo
+              </button>
             ) : null}
           </div>
-          <h2 className="mt-4 mb-2.5 text-[14px] font-semibold text-ameixa">1. o tema</h2>
-          <Temas id={ident} aoMudar={(tema) => setIdent({ ...ident, tema, tipografia: undefined })} limite={8} className="grid grid-cols-4 gap-2.5" />
-          <div className="mt-5 mb-2 flex items-center justify-between">
-            <h2 className="text-[14px] font-semibold text-ameixa">2. a cor e o fundo</h2>
-            <Fundo escuro={fundoEscuro(ident)} aoMudar={(escuro) => setIdent({ ...ident, ...comCor(corDoClube(ident) ?? CORES_CLUBE[0], escuro) })} />
-          </div>
-          <Cores id={ident} aoMudar={(c) => setIdent({ ...ident, ...comCor(c, fundoEscuro(ident)) })} />
+          <h2 className="mt-4 mb-2.5 text-[14px] font-semibold text-ameixa">o tema</h2>
+          <Temas id={ident} aoMudar={(tema) => setIdent({ ...ident, tema })} />
           <button type="button" onClick={() => setPasso(3)} className={`${botao} mt-7`}>
             Continuar
           </button>
-          {(["foto", "capa"] as const).map((qual) => (
-            <input
-              key={qual}
-              ref={qual === "foto" ? escolherFoto : escolherCapa}
-              type="file"
-              accept="image/*"
-              tabIndex={-1}
-              className="sr-only"
-              aria-label={qual === "foto" ? "Foto do clube" : "Foto de capa do clube"}
-              onChange={(ev) => {
-                const f = ev.target.files?.[0];
-                if (f) setAjustando({ src: URL.createObjectURL(f), qual });
-                ev.target.value = "";
-              }}
-            />
-          ))}
+          <input
+            ref={escolherFoto}
+            type="file"
+            accept="image/*"
+            tabIndex={-1}
+            className="sr-only"
+            aria-label="Foto do clube"
+            onChange={(ev) => {
+              const f = ev.target.files?.[0];
+              if (f) setAjustando(URL.createObjectURL(f));
+              ev.target.value = "";
+            }}
+          />
           {ajustando ? (
             <AjustarFoto
-              src={ajustando.src}
-              formato={ajustando.qual === "foto" ? "foto" : "clube"}
+              src={ajustando}
+              formato="foto"
               onCancelar={() => {
-                URL.revokeObjectURL(ajustando.src);
+                URL.revokeObjectURL(ajustando);
                 setAjustando(null);
               }}
               onPronto={(url) => {
-                if (ajustando.qual === "foto") setFoto(url);
-                else setCapa(url);
-                URL.revokeObjectURL(ajustando.src);
+                setFoto(url);
+                URL.revokeObjectURL(ajustando);
                 setAjustando(null);
               }}
             />
@@ -228,7 +200,7 @@ function Criar() {
         <section>
           <Cabeca titulo="pronto, agora chame o pessoal">{codigo ? "Mande o convite ou passe o código, que vale por 7 dias." : "O convite fica na aba Pessoas do clube."}</Cabeca>
           <div className="mt-5">
-            <CapaPronta id={ident} nome={nome.trim()} foto={foto} capa={capa} />
+            <CapaPronta id={ident} nome={nome.trim()} foto={foto} />
           </div>
           {codigo ? (
             <>
