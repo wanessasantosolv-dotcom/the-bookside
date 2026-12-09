@@ -8,8 +8,8 @@ import { AppShell } from "@/components/AppShell";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { AjustarFoto } from "@/components/AjustarFoto";
-import { CampoGenero } from "@/components/conta/CampoGenero";
-import { formaDoGenero, generoDaConta, guardarGenero, type GeneroPessoa } from "@/lib/genero-pessoa";
+import { CamposPessoais } from "@/components/conta/CamposPessoais";
+import { dadosDaConta, erroNoNascimento, formaDoGenero, guardarDadosPessoais, type DadosPessoais } from "@/lib/dados-pessoais";
 import { useNuvem } from "@/lib/nuvem";
 import { CampoUsuario } from "@/components/CampoUsuario";
 import type { SituacaoUsuario } from "@/lib/usuario";
@@ -70,8 +70,9 @@ function Formulario({ inicial }: { inicial: Rascunho }) {
   const favoritosIds = usePerfil((s) => s.favoritos);
   const [r, setR] = useState<Rascunho>(inicial);
   // privado: fica na conta, fora do rascunho do perfil
-  const generoSalvo = generoDaConta(useNuvem((s) => s.usuario));
-  const [generoNovo, setGeneroNovo] = useState<GeneroPessoa | null>(null);
+  const [pessoaMudou, setPessoaMudou] = useState<Partial<DadosPessoais>>({});
+  const pessoa = { ...dadosDaConta(useNuvem((s) => s.usuario)), ...pessoaMudou };
+  const [erroPessoa, setErroPessoa] = useState(false);
   // links antigos (?aba=identidade) descem direto para a identidade visual
   useEffect(() => {
     const c = new URLSearchParams(window.location.search).get("aba");
@@ -95,12 +96,12 @@ function Formulario({ inicial }: { inicial: Rascunho }) {
   const [situacaoUsuario, setSituacaoUsuario] = useState<SituacaoUsuario>("verificando");
   const usuarioAntigo = inicial.usuario;
   const usuarioOk = r.usuario === usuarioAntigo || situacaoUsuario === "ok" || situacaoUsuario === "sem_internet";
-  const valido = !!(r.nome.trim() && r.usuario.trim() && usuarioOk);
+  const valido = !!(r.nome.trim() && r.usuario.trim() && usuarioOk && (!pessoa.nascimento || !erroNoNascimento(pessoa.nascimento)));
   // a prévia pode mostrar claro ou escuro sem mudar a preferência do app
   const escuroDoApp = useEscuroDe(usePerfil.getState().aparencia ?? "claro");
   const [escuroPrevia, setEscuroPrevia] = useState<boolean | null>(null);
   const escuro = escuroPrevia ?? escuroDoApp;
-  const mudou = JSON.stringify(r) !== JSON.stringify(inicial) || (!!generoNovo && generoNovo !== generoSalvo);
+  const mudou = JSON.stringify(r) !== JSON.stringify(inicial) || Object.keys(pessoaMudou).length > 0;
   useEffect(() => {
     const aviso = (e: BeforeUnloadEvent) => {
       if (mudou) e.preventDefault();
@@ -109,16 +110,20 @@ function Formulario({ inicial }: { inicial: Rascunho }) {
     return () => window.removeEventListener("beforeunload", aviso);
   }, [mudou]);
 
-  function salvar() {
+  async function salvar() {
     if (!valido || imagemOcupada || fotoParaAjustar || capaParaAjustar) return;
-    const forma = generoNovo ? formaDoGenero(generoNovo) : null;
+    const forma = pessoaMudou.genero ? formaDoGenero(pessoaMudou.genero) : null;
     atualizar({
       ...r,
       nome: r.nome.trim(),
       frase: r.frase.trim(),
       ...(forma ? { tratamento: forma, cartaLiteraria: r.cartaLiteraria ? { ...r.cartaLiteraria, forma } : null } : {}),
     });
-    if (generoNovo) void guardarGenero(generoNovo);
+    if (Object.keys(pessoaMudou).length) {
+      const dados = { ...pessoaMudou, ...(pessoaMudou.cidade === undefined ? {} : { cidade: pessoaMudou.cidade.trim() }) };
+      setErroPessoa(false);
+      if (!(await guardarDadosPessoais(dados))) return setErroPessoa(true);
+    }
     router.push("/perfil");
   }
 
@@ -177,8 +182,9 @@ function Formulario({ inicial }: { inicial: Rascunho }) {
               <MeuPerfil
                 r={r}
                 mudar={mudar}
-                genero={generoNovo ?? generoSalvo}
-                onGenero={setGeneroNovo}
+                pessoa={pessoa}
+                mudarPessoa={(d) => setPessoaMudou((x) => ({ ...x, ...d }))}
+                erroPessoa={erroPessoa}
                 usuarioAntigo={usuarioAntigo}
                 onSituacao={setSituacaoUsuario}
                 escuro={escuroDoApp}
@@ -294,8 +300,9 @@ function IconeImagem({tipo}:{tipo:"foto"|"capa"|"pessoa"}){return <svg aria-hidd
 function MeuPerfil({
   r,
   mudar,
-  genero,
-  onGenero,
+  pessoa,
+  mudarPessoa,
+  erroPessoa,
   usuarioAntigo,
   onSituacao,
   abrirFoto,
@@ -308,8 +315,9 @@ function MeuPerfil({
 }: {
   r: Rascunho;
   mudar: (d: Partial<Rascunho>) => void;
-  genero: GeneroPessoa | null;
-  onGenero: (g: GeneroPessoa) => void;
+  pessoa: DadosPessoais;
+  mudarPessoa: (d: Partial<DadosPessoais>) => void;
+  erroPessoa: boolean;
   usuarioAntigo: string;
   onSituacao: (s: SituacaoUsuario) => void;
   abrirFoto: () => void;
@@ -395,7 +403,12 @@ function MeuPerfil({
             </span>
           </div>
         </div>
-        <CampoGenero valor={genero} onChange={onGenero} classeRotulo={rotulo} />
+        <CamposPessoais valor={pessoa} mudar={mudarPessoa} classeRotulo={rotulo} classeCampo={`${caixa} block`} />
+        {erroPessoa ? (
+          <p role="alert" ref={(el) => el?.scrollIntoView({ block: "center" })} className="text-[13px] text-erro">
+            não conseguimos salvar gênero, nascimento e cidade. tente salvar de novo.
+          </p>
+        ) : null}
         <label className="block">
           <span className={rotulo}>frase do perfil</span>
           <textarea

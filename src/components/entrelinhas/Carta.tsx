@@ -1,54 +1,62 @@
-/* eslint-disable @next/next/no-img-element */
-import { CATALOGO, VERSO, imagemDaCarta, nomeDaCarta, type CartaId, type Forma } from "@/lib/entrelinhas";
+import type { CSSProperties } from "react";
+import css from "@/components/entrelinhas/carta.module.css";
+import { DESENHOS, estrela } from "@/components/entrelinhas/desenhos";
+import { CARTAS, CATALOGO, nomeDaCarta, type CartaId, type Forma } from "@/lib/entrelinhas";
+
+const MASCARAS = Object.fromEntries(
+  CARTAS.map((c) => [c, `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 450" fill="#fff">${DESENHOS[c].f}</svg>`)}")`]),
+) as Record<CartaId, string>;
+
+const Camada = ({ svg, className }: { svg: string; className: string }) => <svg aria-hidden viewBox="0 0 300 450" className={className} dangerouslySetInnerHTML={{ __html: svg }} />;
 
 /**
- * A carta original. A faixa de baixo veio sem o título em inglês; o nome em
- * português entra por cima, na mesma posição, com tipografia da coleção.
- * As cores da arte nunca mudam (sem filtros, sem tema do perfil).
+ * A carta, desenhada em vetor (nítida em qualquer tamanho). O nome aparece a
+ * partir de 100 px; a frase escondida no fundo, nas grandes. As cores nunca
+ * mudam com o tema.
  */
-export function ArteCarta({ carta, forma, largura, className = "", prioridade = false }: { carta: CartaId; forma?: Forma | null; largura: number; className?: string; prioridade?: boolean }) {
+export function ArteCarta({ carta, forma, largura, className = "", decorativa = false }: { carta: CartaId; forma?: Forma | null; largura: number; className?: string; decorativa?: boolean }) {
   const c = CATALOGO[carta];
+  const d = DESENHOS[carta];
   const nome = nomeDaCarta(carta, forma);
-  const altura = Math.round((largura * c.arte.h) / c.arte.w);
-  // nomes longos encolhem um pouco para caber entre as bordas da faixa
-  const fonte = Math.max(1, largura * Math.min(0.042, 1.05 / (nome.length + 4)));
+  const brilho = <i className={`${css.brilho} ${d.atras ? css.fundo : css.frente} ${d.forte ? css.forte : ""}`} style={{ "--mascara": MASCARAS[carta] } as CSSProperties} />;
   return (
-    <figure className={`relative m-0 flex-none ${className}`} style={{ width: largura, height: altura }}>
-      <img
-        src={imagemDaCarta(carta)}
-        alt={`${nome}. ${c.alt}`}
-        width={largura}
-        height={altura}
-        loading={prioridade ? "eager" : "lazy"}
-        decoding="async"
-        className="block h-full w-full select-none drop-shadow-[0_10px_18px_rgba(56,37,44,.28)]"
-        draggable={false}
-      />
-      {largura >= 100 ? <figcaption
-        aria-hidden
-        className="pointer-events-none absolute inset-x-[10%] overflow-hidden flex -translate-y-1/2 items-center justify-center gap-[.6em] text-center leading-none font-semibold tracking-[.14em] whitespace-nowrap text-[#fbe9ef] uppercase [font-family:var(--font-manrope),var(--font-inter),system-ui,sans-serif]"
-        style={{ top: `${c.arte.faixaCentro}%`, fontSize: fonte }}
-      >
-        <span className="text-[.8em]">✦</span>
-        {nome}
-        <span className="text-[.8em]">✦</span>
-      </figcaption> : null}
-    </figure>
+    <span
+      {...(decorativa ? { "aria-hidden": true } : { role: "img", "aria-label": `${nome}. ${c.alt}` })}
+      className={`${css.carta} ${className}`}
+      style={{ "--w": `${largura}px`, background: d.g, color: d.k } as CSSProperties}
+    >
+      {largura >= 180 ? <span className={css.frase}>{`${c.assinatura} `.repeat(14)}</span> : null}
+      <Camada svg={d.m} className={css.fundo} />
+      {d.atras ? brilho : null}
+      <Camada svg={d.t} className={css.frente} />
+      {d.atras ? null : brilho}
+      <i className={css.luz} />
+      {largura >= 100 ? (
+        <span className={css.pe} style={{ color: d.n }}>
+          <span>{nome}</span>
+          <small>{c.numero}</small>
+        </span>
+      ) : null}
+    </span>
   );
 }
 
-/** o verso comum das cartas */
+const LINHAS = [266, 240, 266, 252, 206, 266, 0, 0, 0, 266, 246, 266, 228, 266, 150];
+const VERSO =
+  `<rect width="300" height="450" fill="#75132c"/><g stroke="#8f2440" stroke-width="5" stroke-linecap="round">${LINHAS.map((x, i) => (x ? `<path d="M34 ${44 + i * 26}H${x}"/>` : "")).join("")}</g>` +
+  `<g fill="#ecaabb">${estrela(150, 226, 44)}</g>`;
+
+/** o verso comum das cartas: linhas de texto e a estrela no meio */
 export function VersoCarta({ largura, className = "" }: { largura: number; className?: string }) {
   return (
-    <img
-      src={VERSO}
-      alt=""
+    <svg
       aria-hidden
+      viewBox="0 0 300 450"
       width={largura}
-      height={Math.round((largura * 462) / 218)}
-      className={`block flex-none select-none drop-shadow-[0_10px_18px_rgba(56,37,44,.28)] ${className}`}
-      style={{ width: largura, height: Math.round((largura * 462) / 218) }}
-      draggable={false}
+      height={largura * 1.5}
+      className={`block flex-none ${className}`}
+      style={{ width: largura, height: largura * 1.5, borderRadius: largura * 0.085 }}
+      dangerouslySetInnerHTML={{ __html: VERSO }}
     />
   );
 }

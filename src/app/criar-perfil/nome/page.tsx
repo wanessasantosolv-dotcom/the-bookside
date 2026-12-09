@@ -1,11 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { CampoGenero } from "@/components/conta/CampoGenero";
+import { CamposPessoais } from "@/components/conta/CamposPessoais";
 import { Passo } from "@/components/onboarding/Passo";
 import { BotaoLink } from "@/components/ui/Botao";
 import { CampoUsuario } from "@/components/CampoUsuario";
-import { formaDoGenero, generoDaConta, guardarGenero, type GeneroPessoa } from "@/lib/genero-pessoa";
+import { dadosDaConta, erroNoNascimento, formaDoGenero, guardarDadosPessoais, type DadosPessoais } from "@/lib/dados-pessoais";
 import { useNuvem } from "@/lib/nuvem";
 import { sugerirUsuario, usePerfil } from "@/lib/perfil-store";
 import type { SituacaoUsuario } from "@/lib/usuario";
@@ -14,9 +14,9 @@ export default function NomePage() {
   const nome = usePerfil((s) => s.nome);
   const usuario = usePerfil((s) => s.usuario);
   const atualizar = usePerfil((s) => s.atualizar);
-  const daConta = generoDaConta(useNuvem((s) => s.usuario));
-  const [escolhido, setEscolhido] = useState<GeneroPessoa | null>(null);
-  const genero = escolhido ?? daConta;
+  const daConta = dadosDaConta(useNuvem((s) => s.usuario));
+  const [mudados, setMudados] = useState<Partial<DadosPessoais>>({});
+  const pessoa = { ...daConta, ...mudados };
   const [usuarioEditado, setUsuarioEditado] = useState(false);
 
   const usuarioMostrado = usuario || sugerirUsuario(nome);
@@ -24,7 +24,8 @@ export default function NomePage() {
   const podeContinuar =
     nome.trim().length > 0 &&
     usuarioMostrado.length > 0 &&
-    !!genero &&
+    !!pessoa.genero &&
+    !erroNoNascimento(pessoa.nascimento) &&
     (situacao === "ok" || situacao === "sem_internet");
 
   return (
@@ -47,9 +48,9 @@ export default function NomePage() {
           href="/criar-perfil/gostos"
           desabilitado={!podeContinuar}
           onClick={() => {
-            if (!genero) return;
-            atualizar({ usuario: usuarioMostrado, tratamento: formaDoGenero(genero) });
-            void guardarGenero(genero);
+            if (!podeContinuar || !pessoa.genero) return;
+            atualizar({ usuario: usuarioMostrado, tratamento: formaDoGenero(pessoa.genero) });
+            void guardarDadosPessoais({ ...pessoa, cidade: pessoa.cidade.trim() });
           }}
         >
           continuar
@@ -93,7 +94,12 @@ export default function NomePage() {
         </div>
 
         <div className="mt-5">
-          <CampoGenero valor={genero} onChange={setEscolhido} classeRotulo="eyebrow !text-[10px] text-cinza" />
+          <CamposPessoais
+            valor={pessoa}
+            mudar={(d) => setMudados((x) => ({ ...x, ...d }))}
+            classeRotulo="eyebrow !text-[10px] text-cinza"
+            classeCampo="mt-2 block h-12 w-full rounded-sm border border-bege bg-creme-quente px-3.5 text-base text-ameixa outline-none placeholder:text-cinza focus:border-bordo focus:ring-1 focus:ring-bordo"
+          />
         </div>
       </div>
     </Passo>

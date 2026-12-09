@@ -5,12 +5,16 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { CampoGenero } from "@/components/conta/CampoGenero";
-import { VersoCarta } from "@/components/entrelinhas/Carta";
+import css from "@/components/entrelinhas/carta.module.css";
+import { ArteCarta, VersoCarta } from "@/components/entrelinhas/Carta";
+import { DESENHOS } from "@/components/entrelinhas/desenhos";
+import { livroDaResposta } from "@/components/entrelinhas/Estante";
+import { movimentoReduzido, vibrar } from "@/components/entrelinhas/Palco";
 import { ResultadoCarta } from "@/components/entrelinhas/Resultado";
 import { useHidratado } from "@/components/PerfilHidratacao";
-import { formaDoGenero, guardarGenero, type GeneroPessoa } from "@/lib/genero-pessoa";
+import { formaDoGenero, guardarDadosPessoais, type GeneroPessoa } from "@/lib/dados-pessoais";
 import { usePerfil } from "@/lib/perfil-store";
-import { DESEMPATE, EDITORIAIS, ehCarta, PERGUNTAS, imagemDaAlternativa, respondidas, type Alternativa, type CartaId } from "@/lib/entrelinhas";
+import { afinidade, DESEMPATE, ehCarta, PERGUNTAS, imagemDaAlternativa, respondidas, type Alternativa, type CartaId } from "@/lib/entrelinhas";
 import { retomarDaNuvem, useEntrelinhas } from "@/lib/entrelinhas-store";
 
 /** o store só vale depois de ler o aparelho (o HTML do servidor não sabe da execução) */
@@ -22,11 +26,9 @@ function useProntoEntrelinhas() {
   );
 }
 
-const dois = (n: number) => String(n).padStart(2, "0");
-
 /**
  * nas entrelinhas — uma rota só, com estados: abertura → dez perguntas →
- * (desempate) → revelação → resultado.
+ * (desempate) → puxar a carta → resultado.
  */
 export function Oraculo() {
   const pronto = useProntoEntrelinhas();
@@ -40,7 +42,7 @@ export function Oraculo() {
   const descartar = useEntrelinhas((s) => s.descartar);
   // na abertura até a pessoa escolher começar ou continuar
   const [naAbertura, setNaAbertura] = useState(true);
-  // a carta que acabou de ser revelada (anima só nesta visita)
+  // a carta que acabou de sair da estante (nesta visita)
   const [revelada, setRevelada] = useState<CartaId | null>(null);
   const verResultado = params.get("ver") === "carta";
   // a carta de outra pessoa, em modo de consulta (só a carta; nada de respostas ou pontos)
@@ -55,15 +57,6 @@ export function Oraculo() {
     if (pronto && perfilPronto) void retomarDaNuvem();
   }, [pronto, perfilPronto]);
 
-  // revelação: fecha a execução e mostra a carta virando
-  useEffect(() => {
-    if (perfilPronto && tratamento && execucao?.fase === "revelacao" && execucao.carta) {
-      setRevelada(execucao.carta);
-      concluir();
-      window.scrollTo({ top: 0 });
-    }
-  }, [execucao?.fase, execucao?.carta, concluir, tratamento, perfilPronto]);
-
   if (!pronto || !perfilPronto) return <div className="min-h-dvh bg-creme" />;
 
   if (faltaCadastro && !ehCarta(deOutra))
@@ -71,23 +64,31 @@ export function Oraculo() {
       <CompletarCadastro
         pronto={(g) => {
           atualizar({ tratamento: formaDoGenero(g) });
-          void guardarGenero(g);
+          void guardarDadosPessoais({ genero: g });
         }}
       />
     );
 
   if (!revelada && ehCarta(deOutra) && deOutra !== resultado?.carta) {
-    return <ResultadoCarta carta={deOutra} afinidade={null} execucaoId="" animar={false} consulta formaDaOutra={formaParam === "m" || formaParam === "f" ? formaParam : null} refazer={() => router.push("/nas-entrelinhas")} />;
+    return <ResultadoCarta key="consulta" carta={deOutra} afinidade={null} execucaoId="" consulta formaDaOutra={formaParam === "m" || formaParam === "f" ? formaParam : null} refazer={() => router.push("/nas-entrelinhas")} />;
   }
 
-  if (revelada || (verResultado && resultado && !execucao)) {
-    const carta = revelada ?? resultado!.carta;
+  // o mesmo componente antes e depois de puxar a carta: a execução só se conclui quando ela vira
+  const aRevelar = execucao?.fase === "revelacao" ? (execucao.carta ?? null) : null;
+  const carta = aRevelar ?? revelada ?? (verResultado && !execucao ? resultado?.carta : null);
+  if (carta)
     return (
       <ResultadoCarta
+        key="minha"
         carta={carta}
-        afinidade={resultado?.carta === carta ? resultado.afinidade : null}
-        execucaoId={resultado?.execucaoId ?? ""}
-        animar={!!revelada}
+        afinidade={aRevelar ? afinidade(execucao!.respostas, carta) : (resultado?.afinidade ?? null)}
+        execucaoId={aRevelar ? execucao!.id : (resultado?.execucaoId ?? "")}
+        respostas={aRevelar ? execucao!.respostas : resultado?.respostas}
+        puxar={!!aRevelar}
+        aoAbrir={() => {
+          setRevelada(carta);
+          concluir();
+        }}
         refazer={() => {
           setRevelada(null);
           iniciar();
@@ -97,7 +98,6 @@ export function Oraculo() {
         }}
       />
     );
-  }
 
   if (execucao && !naAbertura && (execucao.fase === "perguntas" || execucao.fase === "desempate")) return <Fluxo />;
 
@@ -142,56 +142,62 @@ function CompletarCadastro({ pronto }: { pronto: (g: GeneroPessoa) => void }) {
 
 function Abertura({ emAndamento, temResultado, comecar, continuar, recomecar }: { emAndamento: number | null; temResultado: boolean; comecar: () => void; continuar: () => void; recomecar: () => void }) {
   return (
-    <main className="relative flex min-h-dvh flex-col bg-creme text-ameixa">
-      <header className="flex items-center justify-between px-4 pt-[max(12px,env(safe-area-inset-top))]">
-        <Link href="/descobrir" className="-ml-2 flex min-h-11 items-center px-2 text-[13px] font-semibold text-bordo">
-          Voltar ao The Bookside
+    <main className="flex min-h-dvh flex-col bg-creme font-sans text-ameixa">
+      <header className="mx-auto flex h-14 w-full max-w-[600px] flex-none items-center px-3 pt-[env(safe-area-inset-top)]">
+        <Link href="/descobrir" className="flex min-h-11 items-center px-2 text-[14px] font-semibold text-bordo">
+          ‹ sair
         </Link>
       </header>
-      <div className="mx-auto flex w-full max-w-[560px] flex-1 flex-col items-center px-6 pt-4 pb-[max(24px,env(safe-area-inset-bottom))] text-center lg:justify-center lg:pt-0">
-        <p className="text-[11px] font-semibold tracking-[.18em] text-cinza uppercase">The Bookside apresenta</p>
-        {/* três versos abertos em leque */}
-        <div aria-hidden className="relative mt-6 h-[176px] w-[240px]">
-          <VersoCarta largura={80} className="absolute top-3 left-[34px] origin-bottom -rotate-[12deg]" />
-          <VersoCarta largura={80} className="absolute top-3 right-[34px] origin-bottom rotate-[12deg]" />
-          <VersoCarta largura={80} className="absolute top-0 left-1/2 -translate-x-1/2" />
+      <div className="mx-auto flex w-full max-w-[560px] flex-col items-center px-5 pb-8 text-center lg:my-auto">
+        <div aria-hidden className="relative grid h-[270px] w-full place-items-center [&>*]:[grid-area:1/1] [&>*]:shadow-[0_12px_26px_#2726252b]">
+          <ArteCarta carta="D" largura={142} decorativa className="-translate-x-[82px] translate-y-3 -rotate-[11deg]" />
+          <ArteCarta carta="W" largura={142} decorativa className="translate-x-[82px] translate-y-3 rotate-[11deg]" />
+          <VersoCarta largura={156} className="z-[1]" />
         </div>
-        <h1 className="mt-6 font-revista text-[44px] leading-none text-bordo italic lg:text-[52px]">nas entrelinhas.</h1>
-        <p className="mt-2 text-[15px] font-semibold text-ameixa">O oráculo dos leitores</p>
-        <p className="mt-1 font-revista text-[15px] text-tinta-suave italic">Nem toda história está escrita nas páginas.</p>
-        <p className="mt-5 max-w-[42ch] text-[14px] leading-relaxed text-tinta-suave">
-          Entre escolhas inesperadas, pequenas memórias e diferentes maneiras de ler, descubra qual das oito cartas representa sua relação com as histórias.
-        </p>
-        <p className="mt-3 text-[12px] text-cinza">10 perguntas · 8 cartas · cerca de 3 minutos</p>
-
-        <div className="mt-7 flex w-full max-w-[340px] flex-col gap-2">
-          {emAndamento !== null ? (
-            <>
-              <button type="button" onClick={continuar} className="h-12 rounded-[6px] bg-bordo text-[15px] font-semibold text-creme hover:bg-bordo-suave">
-                Continuar de onde parei
-              </button>
-              <p className="text-[12px] text-cinza">{emAndamento} de 10 respondidas</p>
-              <button type="button" onClick={recomecar} className="min-h-11 text-[13px] font-semibold text-tinta-suave hover:text-bordo">
-                Começar de novo
-              </button>
-            </>
-          ) : (
-            <button type="button" onClick={comecar} className="h-12 rounded-[6px] bg-bordo text-[15px] font-semibold text-creme hover:bg-bordo-suave">
-              Descobrir minha carta
-            </button>
-          )}
-          {temResultado ? (
-            <Link href="/nas-entrelinhas?ver=carta" className="flex min-h-11 items-center justify-center text-[13px] font-semibold text-bordo">
-              Ver minha carta
-            </Link>
-          ) : null}
-        </div>
+        <h1 className="mt-5 text-[clamp(34px,9.5vw,46px)] leading-[1.05] font-medium tracking-[-.03em]">nas entrelinhas</h1>
+        <p className="mt-2.5 max-w-[32ch] text-[16px] text-cinza">Dez escolhas, dez livros na estante. Entre eles está a sua carta de leitor.</p>
+        <button type="button" onClick={emAndamento === null ? comecar : continuar} className="mt-6 min-h-[50px] rounded-full bg-bordo px-7 text-[16px] font-semibold text-creme hover:bg-bordo-suave">
+          {emAndamento === null ? "Começar" : "Continuar de onde parei"}
+        </button>
+        {emAndamento !== null ? (
+          <button type="button" onClick={recomecar} className="mt-1.5 min-h-11 px-3 text-[14px] font-semibold text-bordo">
+            Começar de novo
+          </button>
+        ) : null}
+        {temResultado ? (
+          <Link href="/nas-entrelinhas?ver=carta" className="mt-1.5 flex min-h-11 items-center px-3 text-[14px] font-semibold text-bordo">
+            Ver minha carta
+          </Link>
+        ) : null}
       </div>
     </main>
   );
 }
 
 /* ───────── perguntas e desempate ───────── */
+
+/** a resposta encolhe e pousa na estante */
+function voarAte(de: HTMLElement, para: HTMLElement, cor: string) {
+  const r = de.getBoundingClientRect();
+  const q = para.getBoundingClientRect();
+  const v = document.createElement("div");
+  v.className = css.voa;
+  v.style.background = cor;
+  document.body.append(v);
+  const px = (x: { left: number; top: number; width: number; height: number }) => ({ left: `${x.left}px`, top: `${x.top}px`, width: `${x.width}px`, height: `${x.height}px` });
+  return v
+    .animate(
+      [
+        { ...px(r), borderRadius: "20px" },
+        { ...px({ left: q.left - 4, top: q.top - 74, width: q.width + 8, height: q.height + 14 }), borderRadius: "5px", offset: 0.72 },
+        { ...px(q), borderRadius: "4px" },
+      ],
+      { duration: 620, easing: "cubic-bezier(.45,.05,.3,1)", fill: "forwards" },
+    )
+    .finished.catch(() => {})
+    .finally(() => v.remove());
+}
+const esperar = (ms: number) => new Promise((ok) => setTimeout(ok, ms));
 
 function Fluxo() {
   const e = useEntrelinhas((s) => s.execucao)!;
@@ -200,207 +206,171 @@ function Fluxo() {
   const finalizar = useEntrelinhas((s) => s.finalizarPerguntas);
   const escolherDesempate = useEntrelinhas((s) => s.escolherDesempate);
   const voltarDoDesempate = useEntrelinhas((s) => s.voltarDoDesempate);
-  const [escolhaDesempate, setEscolhaDesempate] = useState<CartaId | null>(null);
   const titulo = useRef<HTMLHeadingElement>(null);
+  const estante = useRef<HTMLDivElement>(null);
+  const rolo = useRef<HTMLDivElement>(null);
+  const ocupado = useRef(false);
+  const montado = useRef(true);
+  // a alternativa tocada (colore), depois em voo (some da lista)
+  const [tocada, setTocada] = useState<{ id: string; voando: boolean } | null>(null);
 
   const desempate = e.fase === "desempate";
   const p = PERGUNTAS[e.indice];
-  const ultima = e.indice === PERGUNTAS.length - 1;
-  const escolhida = e.respostas[p.id];
   // a ordem sorteada no começo da execução (estável ao voltar e ao recarregar)
   const alternativas = (e.ordem[p.id] ?? p.alternativas.map((a) => a.id)).map((id) => p.alternativas.find((a) => a.id === id)!).filter(Boolean);
 
+  useEffect(() => {
+    montado.current = true;
+    return () => {
+      montado.current = false;
+    };
+  }, []);
   // o foco vai para o enunciado a cada pergunta (leitores de tela e teclado)
   useEffect(() => {
     titulo.current?.focus({ preventScroll: true });
     window.scrollTo({ top: 0 });
   }, [e.indice, desempate]);
 
-  function avancar() {
-    if (desempate) {
-      if (escolhaDesempate) escolherDesempate(escolhaDesempate);
-      return;
+  async function escolher(a: Alternativa, el: HTMLElement) {
+    if (ocupado.current) return;
+    ocupado.current = true;
+    vibrar(10);
+    setTocada({ id: a.id, voando: false });
+    responder(p.id, a.id);
+    await esperar(300);
+    const vaga = estante.current?.querySelector<HTMLElement>("[data-vaga]");
+    const livro = livroDaResposta(e.indice, a.id);
+    if (montado.current && vaga && livro && !movimentoReduzido()) {
+      const voo = voarAte(el, vaga, DESENHOS[livro.principal].g);
+      setTocada({ id: a.id, voando: true });
+      await voo;
     }
-    if (!escolhida) return;
-    if (ultima) {
-      if (respondidas(e.respostas)) finalizar();
-      else irPara(PERGUNTAS.findIndex((q) => !e.respostas[q.id]));
-    } else irPara(e.indice + 1);
-  }
-  function voltar() {
-    if (desempate) voltarDoDesempate();
-    else if (e.indice > 0) irPara(e.indice - 1);
+    ocupado.current = false;
+    // saiu da tela no meio: a resposta já está guardada e o teste continua desta pergunta
+    if (!montado.current) return;
+    setTocada(null);
+    if (e.indice < PERGUNTAS.length - 1) return irPara(e.indice + 1);
+    const respostas = useEntrelinhas.getState().execucao?.respostas ?? {};
+    if (respondidas(respostas)) finalizar();
+    else irPara(PERGUNTAS.findIndex((q) => !respostas[q.id]));
   }
 
-  const podeAvancar = desempate ? !!escolhaDesempate : !!escolhida;
-  const rotuloAvancar = desempate || ultima ? "Revelar minha carta" : "Continuar";
-  const numero = desempate ? null : e.indice + 1;
+  async function desempatar(c: CartaId) {
+    if (ocupado.current) return;
+    ocupado.current = true;
+    vibrar(10);
+    setTocada({ id: c, voando: false });
+    await esperar(600);
+    ocupado.current = false;
+    if (montado.current) escolherDesempate(c);
+  }
+
+  const corDa = (id: string) => {
+    if (tocada?.id !== id) return undefined;
+    const c = desempate ? (id as CartaId) : livroDaResposta(e.indice, id)?.principal;
+    return c ? { background: DESENHOS[c].g, color: DESENHOS[c].k, visibility: tocada.voando ? ("hidden" as const) : undefined } : undefined;
+  };
+  const classe = (id: string, marcada: boolean) =>
+    `block w-full rounded-[20px] bg-creme-quente text-left text-[16px] leading-[1.4] transition-[background-color,color,opacity] duration-200 hover:shadow-[inset_0_0_0_1.5px_var(--color-bege)] ${tocada && tocada.id !== id ? "opacity-25" : ""} ${marcada && !tocada ? "shadow-[inset_0_0_0_2px_var(--color-bordo)]" : ""}`;
+
+  const vaga = !desempate && tocada ? livroDaResposta(e.indice, tocada.id) : null;
+  const paginas = p.id === "q07";
+  const imagens = p.formato === "ilustrada" || p.id === "q04";
 
   return (
-    <main className="flex min-h-dvh flex-col bg-creme text-ameixa">
-      {/* cabeçalho compacto */}
-      <header className="sticky top-0 z-10 bg-creme/95 px-4 pt-[max(8px,env(safe-area-inset-top))] backdrop-blur-sm">
-        <div className="mx-auto flex max-w-[640px] items-center justify-between gap-3">
-          <Link href="/descobrir" aria-label="Voltar ao The Bookside" title="Voltar ao The Bookside" className="-ml-2 grid size-11 place-items-center text-tinta-suave hover:text-bordo">
-            <svg aria-hidden width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
-              <path d="M6 6l12 12M18 6L6 18" />
-            </svg>
+    <main className="flex min-h-dvh flex-col bg-creme font-sans text-ameixa">
+      <header className="mx-auto flex h-14 w-full max-w-[600px] flex-none items-center justify-between px-3 pt-[env(safe-area-inset-top)]">
+        {desempate || e.indice > 0 ? (
+          <button type="button" onClick={() => !ocupado.current && (desempate ? voltarDoDesempate() : irPara(e.indice - 1))} className="min-h-11 px-2 text-[14px] font-semibold text-bordo">
+            ‹ voltar
+          </button>
+        ) : (
+          <Link href="/descobrir" className="flex min-h-11 items-center px-2 text-[14px] font-semibold text-bordo">
+            ‹ sair
           </Link>
-          <span className="font-revista text-[16px] text-bordo italic">nas entrelinhas.</span>
-          <span className="w-11 text-right text-[12px] text-cinza tabular-nums">{numero ? `${dois(numero)}/10` : ""}</span>
-        </div>
-        <div className="mx-auto max-w-[640px] pb-2">
-          <div
-            role="progressbar"
-            aria-label={numero ? `Pergunta ${dois(numero)} de 10` : "Uma última escolha"}
-            aria-valuemin={0}
-            aria-valuemax={10}
-            aria-valuenow={numero ?? 10}
-            className="h-[3px] overflow-hidden rounded-full bg-linha"
-          >
-            <span className="block h-full rounded-full bg-bordo transition-[width] duration-300 motion-reduce:transition-none" style={{ width: `${((numero ?? 10) / 10) * 100}%` }} />
-          </div>
-        </div>
+        )}
+        <span className="px-2 text-[14px] text-cinza">{desempate ? "desempate" : `${e.indice + 1} de ${PERGUNTAS.length}`}</span>
       </header>
 
-      <div className="mx-auto w-full max-w-[640px] flex-1 px-5 pt-4 pb-32 lg:pt-8">
+      <div key={desempate ? "desempate" : p.id} className="mx-auto w-full max-w-[560px] flex-1 animate-[subir_.42s_ease-out_both] px-5 pb-[150px] motion-reduce:animate-none">
+        <p className="text-[16px] text-cinza">{desempate ? `${e.empatados?.length ?? 0} cartas empataram` : p.titulo.toLowerCase()}</p>
+        <h2 ref={titulo} tabIndex={-1} className="mt-1 mb-5 text-[clamp(22px,6vw,29px)] leading-[1.22] font-medium tracking-[-.025em] text-balance outline-none">
+          {desempate ? DESEMPATE.pergunta : p.enunciado}
+        </h2>
         {desempate ? (
+          <div className="grid gap-[9px]">
+            {(e.empatados ?? []).map((c) => (
+              <button key={c} type="button" onClick={() => desempatar(c)} className={`${classe(c, false)} min-h-[60px] px-[18px] py-[15px]`} style={corDa(c)}>
+                {DESEMPATE.alternativas[c]}
+              </button>
+            ))}
+          </div>
+        ) : paginas ? (
           <>
-            <p className="text-[11px] font-semibold tracking-[.16em] text-bordo uppercase">Uma última escolha.</p>
-            <h2 ref={titulo} tabIndex={-1} className="mt-2 font-revista text-[24px] leading-tight text-ameixa outline-none lg:text-[28px]">
-              {DESEMPATE.pergunta}
-            </h2>
-            <fieldset className="mt-6">
-              <legend className="sr-only">{DESEMPATE.pergunta}</legend>
-              <div className="flex flex-col gap-2.5">
-                {(e.empatados ?? []).map((c) => (
-                  <OpcaoTexto key={c} nome="desempate" valor={c} texto={DESEMPATE.alternativas[c]} marcada={escolhaDesempate === c} onEscolher={() => setEscolhaDesempate(c)} />
-                ))}
-              </div>
-            </fieldset>
+            <div ref={rolo} className={`${css.rolo} -mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pt-0.5 pb-3.5`}>
+              {alternativas.map((a) => (
+                <div
+                  key={a.id}
+                  className={`flex min-h-[250px] flex-[0_0_82%] snap-center flex-col justify-between gap-5 rounded-[6px_24px_24px_6px] bg-creme-quente px-6 pt-8 pb-5 transition-[background-color,color,opacity] duration-200 ${tocada && tocada.id !== a.id ? "opacity-25" : ""}`}
+                  style={corDa(a.id)}
+                >
+                  <p className="font-revista text-[23px] leading-[1.36] italic">{a.texto}</p>
+                  <button type="button" aria-pressed={e.respostas[p.id] === a.id} onClick={(ev) => escolher(a, ev.currentTarget.parentElement!)} className="min-h-12 self-start rounded-full bg-bordo px-6 text-[15px] font-semibold text-creme">
+                    Levar este
+                  </button>
+                </div>
+              ))}
+            </div>
+            <div className="flex justify-center gap-1">
+              {([["Livro anterior", "‹", -1], ["Próximo livro", "›", 1]] as const).map(([nome, seta, lado]) => (
+                <button key={nome} type="button" aria-label={nome} onClick={() => rolo.current?.scrollBy({ left: lado * rolo.current.clientWidth * 0.82, behavior: movimentoReduzido() ? "auto" : "smooth" })} className="size-11 text-[22px] text-bordo">
+                  {seta}
+                </button>
+              ))}
+            </div>
           </>
         ) : (
-          <>
-            <p className="text-[11px] font-semibold tracking-[.16em] text-bordo uppercase">
-              <span className="sr-only">Pergunta {dois(e.indice + 1)} de 10. </span>
-              {p.titulo}
-            </p>
-            <h2 ref={titulo} tabIndex={-1} className="mt-2 font-revista text-[23px] leading-tight text-ameixa outline-none lg:text-[28px]">
-              {p.enunciado}
-            </h2>
-            <fieldset className="mt-6">
-              <legend className="sr-only">{p.enunciado}</legend>
-              {p.formato === "ilustrada" ? (
-                <div className="grid grid-cols-2 gap-3 sm:gap-4">
-                  {alternativas.map((a) => (
-                    <OpcaoIlustrada key={a.id} pergunta={p.id} a={a} marcada={escolhida === a.id} onEscolher={() => responder(p.id, a.id)} />
-                  ))}
-                </div>
-              ) : (
-                <div className="flex flex-col gap-2.5">
-                  {alternativas.map((a) =>
-                    EDITORIAIS.has(p.id) || p.formato === "editorial" ? (
-                      <OpcaoEditorial key={a.id} pergunta={p.id} a={a} marcada={escolhida === a.id} onEscolher={() => responder(p.id, a.id)} depoimento={p.id === "q10"} />
+          <div className={imagens ? "grid grid-cols-2 gap-[9px]" : "grid gap-[9px]"}>
+            {alternativas.map((a) => {
+              const marcada = e.respostas[p.id] === a.id;
+              if (imagens)
+                return (
+                  <button key={a.id} type="button" aria-pressed={marcada} onClick={(ev) => escolher(a, ev.currentTarget)} className={`${classe(a.id, marcada)} !flex flex-col overflow-hidden`} style={corDa(a.id)}>
+                    {a.imagem ? (
+                      <img src={imagemDaAlternativa(a)} alt="" className="block aspect-[1.12] w-full object-cover" draggable={false} />
                     ) : (
-                      <OpcaoTexto key={a.id} nome={p.id} valor={a.id} texto={a.texto} marcada={escolhida === a.id} onEscolher={() => responder(p.id, a.id)} />
-                    ),
-                  )}
-                </div>
-              )}
-            </fieldset>
-          </>
+                      <svg aria-hidden viewBox="0 0 200 112" className="block h-28 w-full bg-papel" dangerouslySetInnerHTML={{ __html: ACHADOS[p.alternativas.indexOf(a)] ?? "" }} />
+                    )}
+                    <span className="block px-3.5 pt-2.5 pb-3 text-[14px] leading-[1.35]">{a.texto}</span>
+                  </button>
+                );
+              return (
+                <button key={a.id} type="button" aria-pressed={marcada} onClick={(ev) => escolher(a, ev.currentTarget)} className={`${classe(a.id, marcada)} min-h-[60px] px-[18px] py-[15px]`} style={corDa(a.id)}>
+                  {p.id === "q10" ? <span className="font-revista text-[18px] italic">“{a.texto.replace(/^[“"]|[”"]$/g, "")}”</span> : a.texto}
+                </button>
+              );
+            })}
+          </div>
         )}
       </div>
 
-      {/* navegação: sempre à mão, sem avançar sozinha */}
-      <nav aria-label="navegação do teste" className="fixed inset-x-0 bottom-0 z-10 border-t border-linha bg-creme/95 px-5 pt-3 pb-[max(12px,env(safe-area-inset-bottom))] backdrop-blur-sm">
-        <div className="mx-auto flex max-w-[640px] items-center gap-3">
-          <button
-            type="button"
-            onClick={voltar}
-            disabled={!desempate && e.indice === 0}
-            className="h-12 rounded-[6px] border border-bege px-5 text-[14px] font-semibold text-ameixa disabled:opacity-35"
-          >
-            Voltar
-          </button>
-          <button type="button" onClick={avancar} disabled={!podeAvancar} className="h-12 flex-1 rounded-[6px] bg-bordo text-[15px] font-semibold text-creme hover:bg-bordo-suave disabled:opacity-40">
-            {rotuloAvancar}
-          </button>
+      <div ref={estante} aria-hidden className="pointer-events-none fixed inset-x-0 bottom-0 z-10 bg-gradient-to-b from-transparent to-creme to-35% px-5 pt-7 pb-[max(14px,env(safe-area-inset-bottom))]">
+        <div className={`${css.estante} mx-auto h-[84px] max-w-[330px]`}>
+          {PERGUNTAS.slice(0, desempate ? PERGUNTAS.length : e.indice).map((q, n) => {
+            const l = livroDaResposta(n, e.respostas[q.id]);
+            return l ? <i key={q.id} className={css.livro} style={l.estilo} /> : null;
+          })}
+          {vaga ? <i data-vaga className={`${css.livro} invisible`} style={vaga.estilo} /> : null}
         </div>
-      </nav>
+      </div>
     </main>
   );
 }
 
-/* ───────── alternativas ───────── */
-
-const marcador = (on: boolean) => (
-  <span aria-hidden className={`mt-0.5 grid size-5 flex-none place-items-center rounded-full border-[1.5px] ${on ? "border-bordo bg-bordo text-creme" : "border-bege"}`}>
-    {on ? (
-      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M5 12.5l4.5 4.5L19 7.5" />
-      </svg>
-    ) : null}
-  </span>
-);
-
-function OpcaoTexto({ nome, valor, texto, marcada, onEscolher }: { nome: string; valor: string; texto: string; marcada: boolean; onEscolher: () => void }) {
-  return (
-    <label
-      className={`flex min-h-14 cursor-pointer items-start gap-3 rounded-[8px] border px-4 py-3.5 text-[15px] leading-snug transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-bordo ${
-        marcada ? "border-bordo bg-rosa-fundo/70 text-ameixa" : "border-linha bg-creme-quente text-tinta-suave hover:border-bege"
-      }`}
-    >
-      <input type="radio" name={nome} value={valor} checked={marcada} onChange={onEscolher} className="sr-only" />
-      {marcador(marcada)}
-      <span>{texto}</span>
-    </label>
-  );
-}
-
-function OpcaoEditorial({ pergunta, a, marcada, onEscolher, depoimento }: { pergunta: string; a: Alternativa; marcada: boolean; onEscolher: () => void; depoimento: boolean }) {
-  return (
-    <label
-      className={`relative flex cursor-pointer items-start gap-3 rounded-[4px] border px-4 py-4 transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-bordo ${
-        marcada ? "border-bordo bg-rosa-fundo/60" : "border-linha bg-creme-quente hover:border-bege"
-      }`}
-    >
-      <input type="radio" name={pergunta} value={a.id} checked={marcada} onChange={onEscolher} className="sr-only" />
-      {marcador(marcada)}
-      <span className="min-w-0">
-        <span aria-hidden className="block font-revista text-[30px] leading-[.6] text-bordo/60">“</span>
-        <span className="block font-revista text-[17px] leading-snug text-ameixa italic">{a.texto.replace(/^[“"]|[”"]$/g, "")}</span>
-        {depoimento ? <span className="mt-2 block text-[11px] tracking-[.12em] text-cinza uppercase">— um leitor</span> : null}
-      </span>
-    </label>
-  );
-}
-
-function OpcaoIlustrada({ pergunta, a, marcada, onEscolher }: { pergunta: string; a: Alternativa; marcada: boolean; onEscolher: () => void }) {
-  const [falhou, setFalhou] = useState(false);
-  return (
-    <label
-      className={`flex cursor-pointer flex-col overflow-hidden rounded-[8px] border-[1.5px] bg-creme-quente transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-bordo ${
-        marcada ? "border-bordo" : "border-linha hover:border-bege"
-      }`}
-    >
-      <input type="radio" name={pergunta} value={a.id} checked={marcada} onChange={onEscolher} className="sr-only" />
-      <span className="relative block aspect-square bg-papel">
-        {falhou ? (
-          <span className="absolute inset-0 grid place-items-center px-3 text-center text-[11px] text-cinza">a ilustração não carregou</span>
-        ) : (
-          <img src={imagemDaAlternativa(a)} alt="" loading="eager" decoding="async" onError={() => setFalhou(true)} className="absolute inset-0 h-full w-full object-cover" draggable={false} />
-        )}
-        {marcada ? (
-          <span aria-hidden className="absolute top-2 right-2 grid size-6 place-items-center rounded-full bg-bordo text-creme shadow">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M5 12.5l4.5 4.5L19 7.5" />
-            </svg>
-          </span>
-        ) : null}
-      </span>
-      <span className={`flex min-h-[56px] items-start px-3 py-2.5 text-[13px] leading-snug ${marcada ? "font-semibold text-ameixa" : "text-tinta-suave"}`}>{a.texto}</span>
-    </label>
-  );
-}
-
+/** a correspondência: foto, anotações, carta e chave, na ordem do JSON */
+const ACHADOS = [
+  `<g transform="rotate(-6 100 56)"><rect x="62" y="18" width="76" height="80" rx="3" fill="#fffefa"/><rect x="69" y="25" width="62" height="52" fill="#8297d1"/><path d="M69 77V62L88 46L104 62L114 54L131 70V77Z" fill="#35466c"/></g>`,
+  `<rect x="54" y="28" width="50" height="40" fill="#f1dfa0" transform="rotate(-9 79 48)"/><rect x="98" y="22" width="50" height="40" fill="#ecaabb" transform="rotate(7 123 42)"/><rect x="80" y="56" width="50" height="40" fill="#d5dd76" transform="rotate(-2 105 76)"/><path d="M90 70H120M90 80H112M108 38L136 41M66 46L92 42" stroke="#272725" stroke-width="3" stroke-linecap="round"/>`,
+  `<rect x="50" y="24" width="100" height="66" rx="5" fill="#fffefa"/><path d="M50 28L100 64L150 28" fill="none" stroke="#c6c7bd" stroke-width="3"/><circle cx="100" cy="62" r="13" fill="#75132c"/>`,
+  `<g fill="none" stroke="#b08a3e" stroke-width="9" stroke-linecap="round"><circle cx="72" cy="56" r="19"/><path d="M92 56H150M134 58V74M149 58V70"/></g>`,
+];

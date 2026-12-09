@@ -1,6 +1,6 @@
 "use client";
 
-import { GENEROS_PESSOA, type GeneroPessoa } from "@/lib/genero-pessoa";
+import { GENEROS_PESSOA, type GeneroPessoa } from "@/lib/dados-pessoais";
 
 export function CampoGenero({ valor, onChange, classeRotulo = "" }: { valor: GeneroPessoa | null; onChange: (g: GeneroPessoa) => void; classeRotulo?: string }) {
   return (
@@ -19,7 +19,6 @@ export function CampoGenero({ valor, onChange, classeRotulo = "" }: { valor: Gen
           </label>
         ))}
       </div>
-      <p className="mt-2 text-[12px] text-cinza">não aparece no seu perfil.</p>
     </fieldset>
   );
 }

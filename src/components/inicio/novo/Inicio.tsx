@@ -14,6 +14,7 @@ import { corDoLivro } from "@/lib/cores";
 import { concluidasNoAno } from "@/lib/leituras";
 import { usePerfil } from "@/lib/perfil-store";
 import { AmigosLendo } from "./AmigosLendo";
+import { Aniversario } from "./Aniversario";
 import { Lendo } from "./Lendo";
 import { SeusDias } from "./SeusDias";
 
@@ -112,6 +113,7 @@ export function InicioNovo() {
       <div className="mx-auto grid w-full max-w-[1040px] grid-cols-[minmax(0,1fr)_272px] items-start gap-10 px-8 pt-8 pb-16 font-sans">
         <h1 className="sr-only">início</h1>
         <div className="flex min-w-0 flex-col gap-7">
+          <Aniversario />
           <Lendo />
           <ComConta><AmigosLendo /></ComConta>
           <ComConta><FeedDoInicio /></ComConta>
@@ -143,6 +145,7 @@ export function InicioNovo() {
         <div className="px-4 pt-1"><Suspense fallback={<p role="status">Carregando recomendações</p>}><ConteudoDescobrir integrado /></Suspense></div>
       ) : (
         <div className="flex flex-col gap-6 pt-1">
+          <Aniversario className="mx-4" />
           <Lendo />
           <ComConta><AmigosLendo /></ComConta>
           <div className="flex flex-col gap-3 px-4">

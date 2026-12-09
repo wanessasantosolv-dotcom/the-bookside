@@ -21,12 +21,8 @@ export const PERGUNTAS = dados.perguntas as PerguntaEntrelinhas[];
 export const DESEMPATE = dados.desempate as { pergunta: string; alternativas: Record<CartaId, string> };
 export const CARTAS = Object.keys(dados.arquetipos) as CartaId[];
 
-/** As duas perguntas de frases (primeira frase e leitura às cegas) usam o tratamento editorial. */
-export const EDITORIAIS = new Set(["q07", "q10"]);
-
 const BASE = "/nas-entrelinhas";
 export const imagemDaAlternativa = (a: Alternativa) => (a.imagem ? `${BASE}/${a.imagem}` : undefined);
-export const VERSO = `${BASE}/cartas/verso.png`;
 
 export type Carta = {
   id: CartaId;
@@ -36,11 +32,9 @@ export type Carta = {
   assinatura: string;
   descricao: string[];
   tracos: string[];
-  /** curadoria inicial (título e autor para achar o registro certo no catálogo) */
-  curadoria: { titulo: string; autor: string }[];
-  /** proporção da arte e posição da faixa do nome (em % da altura), medidas no arquivo */
-  arte: { w: number; h: number; faixaCentro: number };
-  /** texto alternativo da ilustração */
+  /** os livros da carta (título e autor acham o registro certo no catálogo) e por que combinam */
+  curadoria: { titulo: string; autor: string; porque: string }[];
+  /** texto alternativo do desenho (src/components/entrelinhas/desenhos.ts) */
   alt: string;
 };
 
@@ -58,11 +52,13 @@ export const CATALOGO: Record<CartaId, Carta> = {
     ],
     tracos: ["Imaginação", "Contemplação", "Sensibilidade estética", "Narrativas simbólicas"],
     curadoria: [
-      { titulo: "Piranesi", autor: "Susanna Clarke" },
-      { titulo: "O Oceano no Fim do Caminho", autor: "Neil Gaiman" },
+      { titulo: "Piranesi", autor: "Susanna Clarke", porque: "uma casa infinita, com marés e estátuas, para habitar devagar" },
+      { titulo: "As Cidades Invisíveis", autor: "Italo Calvino", porque: "cidades impossíveis contadas como quem sonha" },
+      { titulo: "O Oceano no Fim do Caminho", autor: "Neil Gaiman", porque: "a infância lembrada como um lugar mágico e assustador" },
+      { titulo: "Kafka à Beira-Mar", autor: "Haruki Murakami", porque: "gatos que falam e sonhos que vazam para o dia" },
+      { titulo: "A Invenção de Morel", autor: "Adolfo Bioy Casares", porque: "uma ilha onde nada é bem o que parece" },
     ],
-    arte: { w: 316, h: 458, faixaCentro: 90.83 },
-    alt: "Carta com uma leitora de olhos fechados segurando um livro aberto, uma xícara com estrela e uma lua amarela ao fundo.",
+    alt: "Carta com uma lua crescente de onde descem fios com estrelas até um livro aberto.",
   },
   X: {
     id: "X",
@@ -77,11 +73,13 @@ export const CATALOGO: Record<CartaId, Carta> = {
     ],
     tracos: ["Curiosidade", "Interpretação", "Atenção aos detalhes", "Conexões narrativas"],
     curadoria: [
-      { titulo: "Recursão", autor: "Blake Crouch" },
-      { titulo: "O Assassinato de Roger Ackroyd", autor: "Agatha Christie" },
+      { titulo: "O Assassinato de Roger Ackroyd", autor: "Agatha Christie", porque: "todas as pistas estão ali, à vista" },
+      { titulo: "Dom Casmurro", autor: "Machado de Assis", porque: "até onde dá para confiar em quem conta a história?" },
+      { titulo: "O Nome da Rosa", autor: "Umberto Eco", porque: "um mistério entre monges, livros e sinais" },
+      { titulo: "Recursão", autor: "Blake Crouch", porque: "memórias que não batem e um quebra-cabeça que cresce" },
+      { titulo: "Garota Exemplar", autor: "Gillian Flynn", porque: "duas versões do mesmo casamento" },
     ],
-    arte: { w: 296, h: 458, faixaCentro: 90.83 },
-    alt: "Carta com uma leitora de casaco amarelo examinando pistas com uma lupa, entre fotografias e uma impressão digital.",
+    alt: "Carta com uma lupa sobre uma página, com uma estrela entre as linhas.",
   },
   R: {
     id: "R",
@@ -96,11 +94,13 @@ export const CATALOGO: Record<CartaId, Carta> = {
     ],
     tracos: ["Sensibilidade emocional", "Empatia", "Relações humanas", "Envolvimento com personagens"],
     curadoria: [
-      { titulo: "Pessoas Normais", autor: "Sally Rooney" },
-      { titulo: "Três", autor: "Valérie Perrin" },
+      { titulo: "Tudo é Rio", autor: "Carla Madeira", porque: "amor, perda e perdão, sem respostas fáceis" },
+      { titulo: "Pessoas Normais", autor: "Sally Rooney", porque: "tudo o que duas pessoas não conseguem dizer" },
+      { titulo: "Três", autor: "Valérie Perrin", porque: "uma amizade acompanhada por décadas" },
+      { titulo: "A Vida Invisível de Eurídice Gusmão", autor: "Martha Batalha", porque: "os desejos guardados de uma mulher no Rio dos anos 1940" },
+      { titulo: "Pequena Coreografia do Adeus", autor: "Aline Bei", porque: "uma filha, um afeto difícil e uma prosa que parece verso" },
     ],
-    arte: { w: 292, h: 458, faixaCentro: 90.83 },
-    alt: "Carta com uma leitora de cabelos ruivos sonhando acordada sobre um livro com um coração, ao lado de rosas.",
+    alt: "Carta com um frasco redondo com um líquido bordô e um coração.",
   },
   S: {
     id: "S",
@@ -115,11 +115,13 @@ export const CATALOGO: Record<CartaId, Carta> = {
     ],
     tracos: ["Reflexão", "Curiosidade intelectual", "Interesse por perspectivas", "Profundidade temática"],
     curadoria: [
-      { titulo: "Ensaio sobre a Cegueira", autor: "José Saramago" },
-      { titulo: "Frankenstein", autor: "Mary Shelley" },
+      { titulo: "Ensaio sobre a Cegueira", autor: "José Saramago", porque: "o que sobra de uma sociedade quando ninguém vê" },
+      { titulo: "Ideias para Adiar o Fim do Mundo", autor: "Ailton Krenak", porque: "curto, e muda o jeito de pensar humanidade e natureza" },
+      { titulo: "O Conto da Aia", autor: "Margaret Atwood", porque: "poder, corpo e linguagem num futuro próximo demais" },
+      { titulo: "Frankenstein", autor: "Mary Shelley", porque: "de quem é a responsabilidade pelo que criamos?" },
+      { titulo: "1984", autor: "George Orwell", porque: "o controle começa pelas palavras" },
     ],
-    arte: { w: 295, h: 458, faixaCentro: 90.83 },
-    alt: "Carta com uma leitora de óculos lendo junto a um busto clássico, uma coluna e um ramo de oliveira.",
+    alt: "Carta com uma pilha de livros sob um arco, com uma estrela acesa em cima.",
   },
   W: {
     id: "W",
@@ -134,11 +136,13 @@ export const CATALOGO: Record<CartaId, Carta> = {
     ],
     tracos: ["Exploração", "Abertura a novas perspectivas", "Diversidade literária", "Curiosidade pelo desconhecido"],
     curadoria: [
-      { titulo: "Cem Anos de Solidão", autor: "Gabriel García Márquez" },
-      { titulo: "Torto Arado", autor: "Itamar Vieira Junior" },
+      { titulo: "Torto Arado", autor: "Itamar Vieira Junior", porque: "o sertão baiano, a terra e quem trabalha nela" },
+      { titulo: "Pachinko", autor: "Min Jin Lee", porque: "uma família coreana no Japão, por quatro gerações" },
+      { titulo: "Americanah", autor: "Chimamanda Ngozi Adichie", porque: "Nigéria, Estados Unidos e o que muda ao cruzar a fronteira" },
+      { titulo: "Cem Anos de Solidão", autor: "Gabriel García Márquez", porque: "Macondo inteira, do primeiro ao último dia" },
+      { titulo: "Terra Sonâmbula", autor: "Mia Couto", porque: "uma estrada em Moçambique e os cadernos achados nela" },
     ],
-    arte: { w: 309, h: 437, faixaCentro: 90.39 },
-    alt: "Carta com uma viajante de mochila e fones de ouvido segurando um mapa, entre montanhas.",
+    alt: "Carta com montanhas, uma rosa dos ventos e um caminho pontilhado.",
   },
   N: {
     id: "N",
@@ -153,11 +157,13 @@ export const CATALOGO: Record<CartaId, Carta> = {
     ],
     tracos: ["Introspecção", "Independência", "Sensibilidade às ambiguidades", "Interesse pelas entrelinhas"],
     curadoria: [
-      { titulo: "Eu que Nunca Conheci os Homens", autor: "Jacqueline Harpman" },
-      { titulo: "A Metamorfose", autor: "Franz Kafka" },
+      { titulo: "A Hora da Estrela", autor: "Clarice Lispector", porque: "pequeno, silencioso e difícil de esquecer" },
+      { titulo: "Eu que Nunca Conheci os Homens", autor: "Jacqueline Harpman", porque: "perguntas enormes, quase sem resposta" },
+      { titulo: "Pedro Páramo", autor: "Juan Rulfo", porque: "um povoado cheio de vozes e de silêncio" },
+      { titulo: "A Metamorfose", autor: "Franz Kafka", porque: "estranho desde a primeira linha, e aberto até o fim" },
+      { titulo: "O Estrangeiro", autor: "Albert Camus", porque: "um narrador que não se explica" },
     ],
-    arte: { w: 305, h: 437, faixaCentro: 90.39 },
-    alt: "Carta com uma gata deitada sobre uma pilha de livros sob a lua crescente, ao lado de uma xícara.",
+    alt: "Carta com uma silhueta de gato sobre dois livros, diante da lua cheia.",
   },
   C: {
     id: "C",
@@ -172,11 +178,13 @@ export const CATALOGO: Record<CartaId, Carta> = {
     ],
     tracos: ["Memória afetiva", "Atenção aos pequenos detalhes", "Preservação de referências", "Conexão entre literatura e experiências pessoais"],
     curadoria: [
-      { titulo: "Água Fresca para as Flores", autor: "Valérie Perrin" },
-      { titulo: "O Meu Pé de Laranja Lima", autor: "José Mauro de Vasconcelos" },
+      { titulo: "Água Fresca para as Flores", autor: "Valérie Perrin", porque: "a zeladora de um cemitério e as histórias que ela guarda" },
+      { titulo: "Os Anos", autor: "Annie Ernaux", porque: "uma vida contada por fotos, objetos e frases de época" },
+      { titulo: "O Avesso da Pele", autor: "Jeferson Tenório", porque: "um filho refaz o pai a partir do que ficou dele" },
+      { titulo: "O Meu Pé de Laranja Lima", autor: "José Mauro de Vasconcelos", porque: "uma infância que fica com quem lê" },
+      { titulo: "Antes que o Café Esfrie", autor: "Toshikazu Kawaguchi", porque: "voltar ao passado pelo tempo de uma xícara" },
     ],
-    arte: { w: 296, h: 437, faixaCentro: 90.27 },
-    alt: "Carta com uma estante de livros, uma flor numa redoma, um globo, uma planta e uma carta lacrada.",
+    alt: "Carta com uma ampulheta em que a areia são estrelas.",
   },
   E: {
     id: "E",
@@ -191,11 +199,13 @@ export const CATALOGO: Record<CartaId, Carta> = {
     ],
     tracos: ["Imersão narrativa", "Imaginação", "Envolvimento com universos literários", "Fascínio por diferentes experiências"],
     curadoria: [
-      { titulo: "O Circo da Noite", autor: "Erin Morgenstern" },
-      { titulo: "Jogos Vorazes", autor: "Suzanne Collins" },
+      { titulo: "O Circo da Noite", autor: "Erin Morgenstern", porque: "um circo que só abre à noite, e dá vontade de morar nele" },
+      { titulo: "Duna", autor: "Frank Herbert", porque: "um planeta inteiro, com política, religião e areia" },
+      { titulo: "A Vida Invisível de Addie LaRue", autor: "V. E. Schwab", porque: "trezentos anos vividos por quem ninguém lembra" },
+      { titulo: "Kindred", autor: "Octavia E. Butler", porque: "uma viagem no tempo que não dá para ler de longe" },
+      { titulo: "Jogos Vorazes", autor: "Suzanne Collins", porque: "começa e não deixa parar" },
     ],
-    arte: { w: 297, h: 437, faixaCentro: 90.27 },
-    alt: "Carta com um livro aberto do qual surge um castelo sob um arco estrelado, e um ingresso dourado.",
+    alt: "Carta com uma porta aberta para um céu com um planeta de anéis.",
   },
 };
 
@@ -214,7 +224,6 @@ const NO_MASCULINO: Record<CartaId, string> = {
 export const nomeDaCarta = (c: CartaId, forma?: Forma | null) => (forma === "m" ? NO_MASCULINO[c] : CATALOGO[c].nome);
 
 export const ehCarta = (x: unknown): x is CartaId => typeof x === "string" && (CARTAS as string[]).includes(x);
-export const imagemDaCarta = (c: CartaId) => `${BASE}/cartas/${CATALOGO[c].slug}.png`;
 
 /** embaralha uma cópia (Fisher–Yates) */
 export function embaralhar<T>(lista: T[], aleatorio: () => number = Math.random): T[] {

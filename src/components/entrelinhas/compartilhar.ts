@@ -1,4 +1,5 @@
-import { CATALOGO, imagemDaCarta, nomeDaCarta, type CartaId, type Forma } from "@/lib/entrelinhas";
+import { DESENHOS, tomDoFundo } from "@/components/entrelinhas/desenhos";
+import { CATALOGO, nomeDaCarta, type CartaId, type Forma } from "@/lib/entrelinhas";
 
 export type FormatoPeca = "stories" | "quadrado" | "vertical";
 const TAMANHOS: Record<FormatoPeca, [number, number]> = { stories: [1080, 1920], quadrado: [1080, 1080], vertical: [1080, 1350] };
@@ -10,6 +11,16 @@ function carregar(src: string) {
     im.onerror = erro;
     im.src = src;
   });
+}
+
+/** a carta parada, em SVG (o nome entra depois, com a fonte do app) */
+function cartaEmSvg(carta: CartaId) {
+  const d = DESENHOS[carta];
+  const cores = d.forte ? ["#e8a33c", "#f08fa9", "#6f88dc"] : ["#f3d571", "#fff3c4", "#f58fae", "#8fa8f5"];
+  const brilho = `<rect width="300" height="450" fill="url(#b)" mask="url(#f)"/>`;
+  return `data:image/svg+xml,${encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1800" viewBox="0 0 300 450"><defs><linearGradient id="b" x1="0" y1="0" x2="1" y2="1">${cores.map((c, i) => `<stop offset="${i / (cores.length - 1)}" stop-color="${c}"/>`).join("")}</linearGradient><mask id="f" maskUnits="userSpaceOnUse" x="0" y="0" width="300" height="450"><g fill="#fff">${d.f}</g></mask><clipPath id="c"><rect width="300" height="450" rx="25"/></clipPath></defs><g clip-path="url(#c)"><rect width="300" height="450" fill="${d.g}"/>${d.m}${d.atras ? brilho : ""}${d.t}${d.atras ? "" : brilho}</g></svg>`,
+  )}`;
 }
 
 /** a família real das fontes do app (o next/font dá nomes próprios) */
@@ -25,7 +36,7 @@ function familia(classe: string, reserva: string) {
 }
 
 /**
- * A carta como peça colecionável: arte original, nome em português,
+ * A carta como peça colecionável: o desenho, o nome,
  * assinatura e a marca. Nada pessoal (sem nome, @ ou respostas).
  */
 export async function gerarPeca(carta: CartaId, formato: FormatoPeca, forma?: Forma | null): Promise<Blob> {
@@ -39,29 +50,28 @@ export async function gerarPeca(carta: CartaId, formato: FormatoPeca, forma?: Fo
   await document.fonts?.ready;
   const revista = familia("font-revista", "Georgia, serif");
   const sans = familia("font-sans", "system-ui, sans-serif");
-  const [arte, marca] = await Promise.all([carregar(imagemDaCarta(carta)), carregar("/brand/wordmark-bordo.png")]);
+  const [arte, marca] = await Promise.all([carregar(cartaEmSvg(carta)), carregar("/brand/wordmark-bordo.png")]);
 
-  // papel creme com um fio de moldura
-  ctx.fillStyle = "#F6F0E5";
+  // o fundo claro do app com um toque da cor da carta
+  ctx.fillStyle = "#f4f3ef";
   ctx.fillRect(0, 0, W, H);
-  ctx.strokeStyle = "rgba(105,37,54,.28)";
-  ctx.lineWidth = 2;
-  ctx.strokeRect(36, 36, W - 72, H - 72);
+  ctx.globalAlpha = tomDoFundo(carta);
+  ctx.fillStyle = DESENHOS[carta].g;
+  ctx.fillRect(0, 0, W, H);
+  ctx.globalAlpha = 1;
 
-  const alturaCarta = formato === "stories" ? 900 : formato === "vertical" ? 700 : 560;
-  const larguraCarta = (alturaCarta * c.arte.w) / c.arte.h;
+  const alturaCarta = formato === "stories" ? 1150 : formato === "vertical" ? 850 : 680;
+  const larguraCarta = (alturaCarta * 2) / 3;
   const topoTexto = formato === "stories" ? 210 : formato === "vertical" ? 120 : 92;
 
   ctx.textAlign = "center";
-  ctx.fillStyle = "#692536";
-  ctx.font = `italic 400 ${formato === "quadrado" ? 40 : 48}px ${revista}`;
-  ctx.fillText("nas entrelinhas.", W / 2, topoTexto);
-  ctx.fillStyle = "#79686D";
-  ctx.font = `600 ${formato === "quadrado" ? 20 : 24}px ${sans}`;
-  ctx.fillText("SUA CARTA LITERÁRIA", W / 2, topoTexto + (formato === "quadrado" ? 38 : 50));
+  ctx.fillStyle = "#272725";
+  ctx.font = `500 ${formato === "quadrado" ? 42 : 54}px ${sans}`;
+  ctx.letterSpacing = "-1.5px";
+  ctx.fillText("nas entrelinhas", W / 2, topoTexto);
 
   const x = (W - larguraCarta) / 2;
-  const y = topoTexto + (formato === "quadrado" ? 64 : 100);
+  const y = topoTexto + (formato === "quadrado" ? 44 : 80);
   ctx.save();
   ctx.shadowColor = "rgba(56,37,44,.28)";
   ctx.shadowBlur = 40;
@@ -70,28 +80,32 @@ export async function gerarPeca(carta: CartaId, formato: FormatoPeca, forma?: Fo
   ctx.drawImage(arte, x, y, larguraCarta, alturaCarta);
   ctx.restore();
 
-  // o nome em português na faixa da carta
-  const fonteNome = larguraCarta * (nomeCarta.length > 20 ? 0.036 : 0.042);
-  ctx.fillStyle = "#fbe9ef";
-  ctx.font = `600 ${fonteNome}px ${sans}`;
-  ctx.letterSpacing = `${fonteNome * 0.14}px`;
-  ctx.textBaseline = "middle";
-  ctx.fillText(`✦  ${nomeCarta.toUpperCase()}  ✦`, W / 2, y + (alturaCarta * c.arte.faixaCentro) / 100);
-  ctx.letterSpacing = "0px";
-  ctx.textBaseline = "alphabetic";
-
-  if (formato !== "quadrado") {
-    ctx.fillStyle = "#38252C";
-    ctx.font = `400 ${formato === "stories" ? 60 : 50}px ${revista}`;
-    ctx.fillText(nomeCarta, W / 2, y + alturaCarta + (formato === "stories" ? 130 : 96));
-    ctx.fillStyle = "#692536";
-    ctx.font = `italic 400 ${formato === "stories" ? 34 : 30}px ${revista}`;
-    ctx.fillText(c.assinatura, W / 2, y + alturaCarta + (formato === "stories" ? 190 : 146), W - 160);
-  } else {
-    ctx.fillStyle = "#692536";
-    ctx.font = `italic 400 28px ${revista}`;
-    ctx.fillText(c.assinatura, W / 2, y + alturaCarta + 62, W - 160);
+  // o nome no pé da carta, em uma ou duas linhas, e o número
+  const d = DESENHOS[carta];
+  const f = larguraCarta * 0.079;
+  const borda = larguraCarta * 0.075;
+  const pe = y + alturaCarta - larguraCarta * 0.085;
+  ctx.textAlign = "left";
+  ctx.fillStyle = d.n ?? d.k;
+  ctx.font = `500 ${f}px ${sans}`;
+  ctx.letterSpacing = `${-f * 0.025}px`;
+  const linhas: string[] = [];
+  for (const palavra of nomeCarta.split(" ")) {
+    const junto = linhas.length ? `${linhas[linhas.length - 1]} ${palavra}` : palavra;
+    if (linhas.length && ctx.measureText(junto).width <= larguraCarta * 0.72) linhas[linhas.length - 1] = junto;
+    else linhas.push(palavra);
   }
+  linhas.forEach((l, i) => ctx.fillText(l, x + borda, pe - (linhas.length - 1 - i) * f * 1.08));
+  ctx.textAlign = "right";
+  ctx.letterSpacing = "0px";
+  ctx.font = `500 ${f * 0.62}px ${sans}`;
+  ctx.fillText(c.numero, x + larguraCarta - borda, pe);
+
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#75132c";
+  const depois = formato === "stories" ? [110, 44] : formato === "vertical" ? [84, 38] : [66, 32];
+  ctx.font = `italic 400 ${depois[1]}px ${revista}`;
+  ctx.fillText(c.assinatura, W / 2, y + alturaCarta + depois[0], W - 120);
 
   const lm = formato === "quadrado" ? 150 : 190;
   ctx.drawImage(marca, (W - lm) / 2, H - 72 - (lm * marca.height) / marca.width - 20, lm, (lm * marca.height) / marca.width);

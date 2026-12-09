@@ -32,7 +32,7 @@ export type Execucao = {
   concluidaEm?: string;
 };
 
-export type Resultado = { execucaoId: string; carta: CartaId; afinidade: CartaId | null; concluidaEm: string };
+export type Resultado = { execucaoId: string; carta: CartaId; afinidade: CartaId | null; concluidaEm: string; /** para mostrar os livros que levaram à carta */ respostas?: Record<string, string> };
 
 type Estado = {
   execucao: Execucao | null;
@@ -102,7 +102,7 @@ export async function retomarDaNuvem() {
     for (const r of data ?? []) {
       if (r.versao !== VERSAO) continue;
       if (r.estado === "concluida" && r.carta) {
-        useEntrelinhas.setState({ resultado: { execucaoId: r.id, carta: r.carta, afinidade: afinidade(r.respostas, r.carta), concluidaEm: r.concluida_em } });
+        useEntrelinhas.setState({ resultado: { execucaoId: r.id, carta: r.carta, afinidade: afinidade(r.respostas, r.carta), concluidaEm: r.concluida_em, respostas: r.respostas ?? undefined } });
         return;
       }
       if (r.estado === "em_andamento") {
@@ -170,7 +170,7 @@ export const useEntrelinhas = create<Estado>()(
         if (!e?.carta) return;
         const concluidaEm = new Date().toISOString();
         const nova: Execucao = { ...e, fase: "concluida", concluidaEm };
-        set({ execucao: null, resultado: { execucaoId: e.id, carta: e.carta, afinidade: afinidade(e.respostas, e.carta), concluidaEm } });
+        set({ execucao: null, resultado: { execucaoId: e.id, carta: e.carta, afinidade: afinidade(e.respostas, e.carta), concluidaEm, respostas: e.respostas } });
         void sincronizar(nova);
       },
       descartar: () => set({ execucao: null }),
