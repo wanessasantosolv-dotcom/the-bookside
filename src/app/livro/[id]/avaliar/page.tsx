@@ -85,15 +85,18 @@ function Ficha({ livro, salvo, vinculos, contexto, terminou, voltar }: { livro: 
   const [daEstante] = useState<ValoresDaFicha>(() => ({ ...doLivro(salvo ?? livro), favorito: !!livro.amei || favoritos.includes(livro.id) }));
   // sem a review do clube: a estante, com a data de hoje para quem acabou de terminar
   const [semClube] = useState<ValoresDaFicha>(() => (viraLido && !daEstante.fim && salvo && (salvo.status ?? "lendo") === "lendo" ? { ...daEstante, quando: "dia", fim: diaLocal() } : daEstante));
-  const [partida] = useState(() => completarFicha(semClube, vinculos, !!salvo?.fichaUnificadaEm));
+  const [partida] = useState(() => completarFicha(semClube, vinculos, false));
   const [preferencias, setPreferencias] = useState<Record<string, boolean>>(() => Object.fromEntries(vinculos.map(({ l, ficha }) => [l.id, salvo?.fichaClubes?.[l.id] ?? (ficha ? !!ficha.texto : l.id === contexto)])));
   const [detalhes, setDetalhes] = useState<Record<string, boolean>>(() => Object.fromEntries(vinculos.map(({ l, ficha }) => [l.id, salvo?.fichaClubesDetalhes?.[l.id] ?? (ficha ? !!(ficha.citacao || ficha.personagem) : l.id === contexto)])));
   const [respostas, setRespostas] = useState<Record<string, RespostaDaFicha[]>>(() => Object.fromEntries(vinculos.map(({ l, ficha }) => [l.id, ficha?.respostas ?? []])));
-  const [conflitos] = useState(() => salvo?.fichaUnificadaEm ? [] : vinculos.filter(({ ficha }) => ficha && conflitosFicha(partida, ficha)));
   const [confirmou, setConfirmou] = useState(false);
   const [ocupado, setOcupado] = useState(false);
   const eu = useMeuId();
-  const [rascunho] = useState(() => lerRascunho(livro.id, partida));
+  const [rascunho] = useState(() => {
+    const local = lerRascunho(livro.id, partida);
+    return local ? completarFicha(local, vinculos, false) : null;
+  });
+  const [conflitos] = useState(() => vinculos.filter(({ ficha }) => ficha && conflitosFicha(rascunho ?? partida, ficha)));
   const [v, setV] = useState(rascunho ?? partida);
   const [origem, setOrigem] = useState<"rascunho" | null>(rascunho ? "rascunho" : null);
   const [versao, setVersao] = useState(0);
@@ -168,10 +171,6 @@ function Ficha({ livro, salvo, vinculos, contexto, terminou, voltar }: { livro: 
           <button type="button" onClick={recomecar} className="min-h-10 text-[13px] font-semibold underline">Descartar rascunho</button>
         </div>
       ) : null}
-      {vinculos.length > 0 && <div className="mb-5 rounded-xl border border-linha bg-creme-quente p-3 text-[13px] text-cinza">
-        <p className="font-semibold text-ameixa">Uma ficha para sua estante e seus clubes</p>
-        <p>As notas e a avaliação são editadas aqui. Os dados que você já preencheu no clube aparecem nesta ficha; ao salvar, as alterações ficam nos dois lugares, respeitando as opções de compartilhamento abaixo.</p>
-      </div>}
       {conflitos.length > 0 && <div className="mb-5 space-y-3 rounded-xl border border-linha p-3 text-[13px]">
         <p className="font-semibold text-ameixa">Encontramos avaliações antigas diferentes</p>
         <p>Confira as versões antes de salvar. Você pode incorporar o conteúdo do clube e editar a ficha livremente.</p>
