@@ -773,9 +773,23 @@ export type Novidade = {
   href: string;
 };
 
+/** convites do ler junto esperando a minha resposta (os de clube chegam por código) */
+export async function convitesPendentes(): Promise<{ leitura_id: string; convidada_por: string | null; entrou_em: string }[]> {
+  const eu = meuId();
+  if (!eu || !supabase) return [];
+  const { data, error } = await db()
+    .from("leitura_junta_pessoas")
+    .select("leitura_id,convidada_por,entrou_em")
+    .eq("usuario_id", eu)
+    .eq("estado", "convidada");
+  // banco sem as colunas do convite, ou sem rede: nada a avisar
+  return error ? [] : (data ?? []);
+}
+
 export async function novidades(): Promise<Novidade[]> {
   const eu = meuId();
   if (!eu) return [];
+  const convites = await convitesPendentes();
   const [curt, coment, seg, enc] = await Promise.all([
     db()
       .from("curtidas")
@@ -819,6 +833,15 @@ export async function novidades(): Promise<Novidade[]> {
   };
   const um = <T>(v: T | T[]) => (Array.isArray(v) ? v[0] : v);
   const lista: (Omit<Novidade, "pessoa"> & { autor: string | null })[] = [];
+  for (const c of convites)
+    lista.push({
+      id: `j-${c.leitura_id}`,
+      quando: c.entrou_em,
+      autor: c.convidada_por,
+      texto: "te chamou pra ler junto",
+      etiqueta: "convite",
+      href: "/comunidade?aba=junto",
+    });
   for (const c of curt.data ?? []) {
     const a = um(c.atividade) as AtivMin;
     lista.push({
@@ -912,7 +935,9 @@ export async function contarNovidades(desde: string | null): Promise<number> {
       .neq("criado_por", eu)
       .gt("criado_em", corte),
   ]);
-  return [curt, coment, seg, enc].reduce((t, r) => t + (r.count ?? 0), 0);
+  // convite sem resposta continua contando, mesmo depois de visto
+  const convites = (await convitesPendentes()).length;
+  return [curt, coment, seg, enc].reduce((t, r) => t + (r.count ?? 0), convites);
 }
 
 // ───────── utilidades de tela ─────────

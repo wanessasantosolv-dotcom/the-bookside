@@ -6,7 +6,8 @@ import { Estrela } from "@/components/numeros/jornada/Pecas";
 import { ErroOuFalta } from "@/components/social/Estados";
 import { Titulo } from "@/components/ui/Titulo";
 import { aceitarConvite, minhasLeiturasJuntas, recadosGuardados, recadosRecentes, recusarConvite, vistoEm } from "@/lib/lerjunto";
-import { nomeDe, useConsulta, useMeuId } from "@/lib/social";
+import { convitesPendentes, nomeDe, useConsulta, useMeuId } from "@/lib/social";
+import { recontarNovidades } from "@/components/social/AvisoNovidades";
 import { Ceu, NOITE, SeloDoCeu } from "./Ceu";
 import { useCompartilharConvite } from "./Convite";
 import { encerrada, naLeitura, pctDe, totalDe, type Coread } from "./calculos";
@@ -79,6 +80,12 @@ function Andamento({ l, eu, guardados, novos }: { l: Coread; eu: string; guardad
       )}
     </li>
   );
+}
+
+function quemChamou(l: Coread, eu: string) {
+  const m = l.pessoas.find((p) => p.usuario_id === eu);
+  const p = l.pessoas.find((x) => x.usuario_id === (m?.convidada_por ?? l.criado_por))?.pessoa;
+  return p ? nomeDe(p).split(" ")[0] : "alguém";
 }
 
 /** o convite é um cartão de embarque noturno: destino é o livro, o canhoto é a ação */
@@ -165,6 +172,26 @@ function Recebido({ l, quem, depois }: { l: Coread; quem: string; depois: () => 
   );
 }
 
+/** o convite também aparece no início, para não depender de abrir a comunidade */
+export function ConvitesDoInicio({ className = "" }: { className?: string }) {
+  const eu = useMeuId();
+  const consulta = useConsulta(async () => {
+    if (!(await convitesPendentes()).length) return [];
+    return (await minhasLeiturasJuntas()) as Coread[];
+  }, [eu]);
+  const chamados = (consulta.dados ?? []).filter((l) => !encerrada(l) && l.pessoas.some((p) => p.usuario_id === eu && p.estado === "convidada"));
+  if (!chamados.length) return null;
+  const depois = () => {
+    consulta.recarregar();
+    void recontarNovidades();
+  };
+  return (
+    <ul aria-label="convites para ler junto" className={`grid gap-3 ${className}`}>
+      {chamados.map((l) => <Recebido key={l.id} l={l} quem={quemChamou(l, eu!)} depois={depois} />)}
+    </ul>
+  );
+}
+
 export function LerJunto({ semTitulo = false, aoMudar }: { semTitulo?: boolean; aoMudar?: () => void }) {
   const eu = useMeuId();
   const consulta = useConsulta(async () => {
@@ -194,12 +221,6 @@ export function LerJunto({ semTitulo = false, aoMudar }: { semTitulo?: boolean; 
     const visto = vistoEm(id);
     return (dados?.recados ?? []).filter((m) => m.leitura_id === id && m.autor !== eu && (!visto || m.criado_em > visto)).length;
   };
-  const quemChamou = (l: Coread) => {
-    const m = l.pessoas.find((p) => p.usuario_id === eu);
-    const p = l.pessoas.find((x) => x.usuario_id === (m?.convidada_por ?? l.criado_por))?.pessoa;
-    return p ? nomeDe(p).split(" ")[0] : "alguém";
-  };
-
   return (
     <section aria-label="ler junto">
       {semTitulo ? null : (
@@ -217,7 +238,7 @@ export function LerJunto({ semTitulo = false, aoMudar }: { semTitulo?: boolean; 
         <>
           {recebidos.length || sozinhas.length ? (
             <ul className="mb-3 grid gap-3 lg:grid-cols-2">
-              {recebidos.map((l) => <Recebido key={l.id} l={l} quem={quemChamou(l)} depois={depois} />)}
+              {recebidos.map((l) => <Recebido key={l.id} l={l} quem={quemChamou(l, eu!)} depois={depois} />)}
               {sozinhas.map((l) => <ACaminho key={l.id} l={l} eu={eu} />)}
             </ul>
           ) : null}

@@ -26,6 +26,9 @@ async function atualizarContador(desde: string | null, forcar = false) {
   }
 }
 
+/** reconta na hora (depois de responder um convite) */
+export const recontarNovidades = () => atualizarContador(usePerfil.getState().novidadesVistasEm, true);
+
 /**
  * Vigia as novidades: a cada 3 minutos com o app na tela, quando o app volta a ficar visível e
  * quando a pessoa abre as novidades. Também põe "(3)" no título da aba do
