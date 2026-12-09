@@ -29,7 +29,7 @@ export type Leitura = {
 
 /** as páginas gerais do ano; a mesma paginação vale na tela e no PDF */
 export type ModeloJournal = "livre" | "prioridades" | "favoritos" | "frases" | "mes" | "meta" | "sagas" | "bingo";
-export type PaginaJournal = { id: string; modelo: ModeloJournal; titulo: string; texto: string; livros: string[]; meta?: number; mes?: number; marcados?: number[]; papel?: "liso" | "pautado" | "pontilhado" };
+export type PaginaJournal = { id: string; modelo: ModeloJournal; titulo: string; texto: string; livros: string[]; meta?: number; mes?: number; marcados?: number[]; desafios?: string[]; papel?: "liso" | "pautado" | "pontilhado" };
 export const MODELOS_JOURNAL: Record<ModeloJournal, string> = { livre: "Página livre", prioridades: "Quero muito ler", favoritos: "Meu cantinho 5 estrelas", frases: "Palavras que ficaram", mes: "Meu mês em livros", meta: "Minha meta do ano", sagas: "Minhas sagas", bingo: "Bingo literário" };
 export type Folha =
   | { id: string; tipo: "journal"; pagina: PaginaJournal }
