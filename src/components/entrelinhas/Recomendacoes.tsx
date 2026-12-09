@@ -6,7 +6,7 @@ import { CapaLivro } from "@/components/CapaLivro";
 import { dadosDoTermino, PerguntaTermino } from "@/components/PerguntaTermino";
 import { buscarLivros, chaveTitulo, type LivroBusca } from "@/lib/catalogo";
 import { corDoLivro } from "@/lib/cores";
-import { CATALOGO, nomeDaCarta, type CartaId } from "@/lib/entrelinhas";
+import { CATALOGO, type CartaId } from "@/lib/entrelinhas";
 import { usePerfil, type StatusLivro } from "@/lib/perfil-store";
 
 const norm = (s: string) =>
@@ -33,7 +33,6 @@ async function resolver(titulo: string, autor: string, signal: AbortSignal): Pro
  */
 export function Recomendacoes({ carta }: { carta: CartaId }) {
   const c = CATALOGO[carta];
-  const forma = usePerfil((s) => s.tratamento);
   const livros = usePerfil((s) => s.livros);
   const guardarLivro = usePerfil((s) => s.guardarLivro);
   const [achados, setAchados] = useState<(LivroBusca | null)[] | null>(null);
@@ -66,36 +65,32 @@ export function Recomendacoes({ carta }: { carta: CartaId }) {
 
   return (
     <section aria-labelledby="t-livros-carta">
-      <h2 id="t-livros-carta" className="text-[20px] leading-tight font-medium tracking-[-.025em]">
-        livros para {nomeDaCarta(carta, forma)}
+      <h2 id="t-livros-carta" className="mb-3.5 text-[21px] leading-tight font-medium tracking-[-.025em]">
+        livros para começar
       </h2>
-      <ul className="mt-4 grid gap-2.5">
+      <ul className="-mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pt-1 pb-3.5 [scrollbar-width:none]">
         {dicas.map(({ titulo, autor, porque, l, meu }) => {
           const href = meu || l ? `/livro/${meu?.id ?? l!.id}` : `/buscar?q=${encodeURIComponent(`${titulo} ${autor}`)}`;
           return (
-            <li key={titulo} className="flex gap-4 rounded-[20px] bg-creme-quente p-3.5">
-              <Link href={href} tabIndex={-1} aria-hidden className="w-[68px] flex-none">
-                {achados === null ? <span className="block aspect-[2/3] w-full animate-pulse rounded-[3px] bg-linha" /> : <CapaLivro titulo={titulo} cor={l?.cor ?? corDoLivro(l?.id ?? titulo)} capa={l?.capa ?? meu?.capa} className="!w-[68px]" />}
+            <li key={titulo} className="w-[164px] flex-none snap-start">
+              <Link href={href} aria-label={`${titulo}, de ${autor}`} className="block">
+                {achados === null ? <span className="block aspect-[2/3] w-full animate-pulse rounded-[4px] bg-linha" /> : <CapaLivro titulo={titulo} cor={l?.cor ?? corDoLivro(l?.id ?? titulo)} capa={l?.capa ?? meu?.capa} className="!w-[164px]" />}
               </Link>
-              <div className="min-w-0 flex-1">
-                <Link href={href} className="block text-[16px] leading-tight font-semibold hover:text-bordo">
-                  {titulo}
-                </Link>
-                <p className="mt-0.5 text-[13px] text-cinza">{autor}</p>
-                <p className="mt-1.5 text-[14px] leading-snug text-tinta-suave">{porque}</p>
-                {meu ? (
-                  <p className="mt-2 text-[13px] font-semibold text-oliva">{meu.status === "lido" ? "Você já leu" : meu.status === "quero" ? "Já está no seu quero ler" : "Já está na sua estante"}</p>
-                ) : l ? (
-                  <div className="mt-1.5 -ml-2 flex gap-1">
-                    <button type="button" onClick={() => marcar(l, "quero")} className="min-h-11 px-2 text-[14px] font-semibold text-bordo">
-                      + Quero ler
-                    </button>
-                    <button type="button" onClick={() => setTerminando(l)} className="min-h-11 px-2 text-[14px] font-semibold text-cinza hover:text-bordo">
-                      Já li
-                    </button>
-                  </div>
-                ) : null}
-              </div>
+              <p className="mt-2.5 text-[15px] leading-tight font-semibold">{titulo}</p>
+              <p className="mt-0.5 text-[13px] text-cinza">{autor}</p>
+              <p className="mt-1.5 text-[14px] leading-[1.35] text-tinta-suave">{porque}</p>
+              {meu ? (
+                <p className="mt-2 text-[13px] font-semibold text-oliva">{meu.status === "lido" ? "Você já leu" : meu.status === "quero" ? "Já está no seu quero ler" : "Já está na sua estante"}</p>
+              ) : l ? (
+                <div className="mt-2 flex items-center gap-1">
+                  <button type="button" onClick={() => marcar(l, "quero")} className="min-h-10 rounded-full bg-papel px-3.5 text-[14px] font-semibold hover:bg-linha">
+                    + quero ler
+                  </button>
+                  <button type="button" onClick={() => setTerminando(l)} className="min-h-10 px-2 text-[14px] font-semibold text-cinza hover:text-bordo">
+                    já li
+                  </button>
+                </div>
+              ) : null}
             </li>
           );
         })}

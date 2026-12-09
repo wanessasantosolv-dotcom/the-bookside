@@ -1,20 +1,19 @@
 "use client";
 
-/* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { CampoGenero } from "@/components/conta/CampoGenero";
-import css from "@/components/entrelinhas/carta.module.css";
-import { ArteCarta, VersoCarta } from "@/components/entrelinhas/Carta";
-import { DESENHOS } from "@/components/entrelinhas/desenhos";
-import { livroDaResposta } from "@/components/entrelinhas/Estante";
-import { movimentoReduzido, vibrar } from "@/components/entrelinhas/Palco";
+import css from "@/components/entrelinhas/jogo.module.css";
+import { CABECALHOS, CENAS, CENAS_ENVELOPE } from "@/components/entrelinhas/cenas";
+import { ArteCarta } from "@/components/entrelinhas/Carta";
+import { DESENHOS, estrela } from "@/components/entrelinhas/desenhos";
+import { movimentoReduzido, vibrar } from "@/components/entrelinhas/Baralho";
 import { ResultadoCarta } from "@/components/entrelinhas/Resultado";
 import { useHidratado } from "@/components/PerfilHidratacao";
 import { formaDoGenero, guardarDadosPessoais, type GeneroPessoa } from "@/lib/dados-pessoais";
 import { usePerfil } from "@/lib/perfil-store";
-import { afinidade, DESEMPATE, ehCarta, PERGUNTAS, imagemDaAlternativa, respondidas, type Alternativa, type CartaId } from "@/lib/entrelinhas";
+import { afinidade, DESEMPATE, ehCarta, PERGUNTAS, respondidas, type Alternativa, type CartaId } from "@/lib/entrelinhas";
 import { retomarDaNuvem, useEntrelinhas } from "@/lib/entrelinhas-store";
 
 /** o store só vale depois de ler o aparelho (o HTML do servidor não sabe da execução) */
@@ -28,7 +27,7 @@ function useProntoEntrelinhas() {
 
 /**
  * nas entrelinhas — uma rota só, com estados: abertura → dez perguntas →
- * (desempate) → puxar a carta → resultado.
+ * (desempate) → baralho → resultado.
  */
 export function Oraculo() {
   const pronto = useProntoEntrelinhas();
@@ -84,7 +83,7 @@ export function Oraculo() {
         afinidade={aRevelar ? afinidade(execucao!.respostas, carta) : (resultado?.afinidade ?? null)}
         execucaoId={aRevelar ? execucao!.id : (resultado?.execucaoId ?? "")}
         respostas={aRevelar ? execucao!.respostas : resultado?.respostas}
-        puxar={!!aRevelar}
+        revelar={!!aRevelar}
         aoAbrir={() => {
           setRevelada(carta);
           concluir();
@@ -149,13 +148,15 @@ function Abertura({ emAndamento, temResultado, comecar, continuar, recomecar }: 
         </Link>
       </header>
       <div className="mx-auto flex w-full max-w-[560px] flex-col items-center px-5 pb-8 text-center lg:my-auto">
-        <div aria-hidden className="relative grid h-[270px] w-full place-items-center [&>*]:[grid-area:1/1] [&>*]:shadow-[0_12px_26px_#2726252b]">
-          <ArteCarta carta="D" largura={142} decorativa className="-translate-x-[82px] translate-y-3 -rotate-[11deg]" />
-          <ArteCarta carta="W" largura={142} decorativa className="translate-x-[82px] translate-y-3 rotate-[11deg]" />
-          <VersoCarta largura={156} className="z-[1]" />
+        <div aria-hidden className="relative mt-1.5 grid h-[250px] w-full place-items-center">
+          {(["D", "W", "S", "E"] as const).map((c, n) => (
+            <div key={c} className="shadow-[0_10px_22px_#2726252b] [grid-area:1/1]" style={{ transform: `rotate(${(n - 1.5) * 12}deg) translateY(${Math.abs(n - 1.5) * 10}px)`, transformOrigin: "50% 120%" }}>
+              <ArteCarta carta={c} largura={128} decorativa />
+            </div>
+          ))}
         </div>
-        <h1 className="mt-5 text-[clamp(34px,9.5vw,46px)] leading-[1.05] font-medium tracking-[-.03em]">nas entrelinhas</h1>
-        <p className="mt-2.5 max-w-[32ch] text-[16px] text-cinza">Dez escolhas, dez livros na estante. Entre eles está a sua carta de leitor.</p>
+        <h1 className="mt-3.5 text-[clamp(34px,9.5vw,46px)] leading-[1.05] font-medium tracking-[-.03em]">nas entrelinhas</h1>
+        <p className="mt-2.5 max-w-[30ch] text-[16px] text-cinza">Dez perguntas rápidas. No fim, uma carta e uma pilha de livros com a sua cara.</p>
         <button type="button" onClick={emAndamento === null ? comecar : continuar} className="mt-6 min-h-[50px] rounded-full bg-bordo px-7 text-[16px] font-semibold text-creme hover:bg-bordo-suave">
           {emAndamento === null ? "Começar" : "Continuar de onde parei"}
         </button>
@@ -176,28 +177,42 @@ function Abertura({ emAndamento, temResultado, comecar, continuar, recomecar }: 
 
 /* ───────── perguntas e desempate ───────── */
 
-/** a resposta encolhe e pousa na estante */
-function voarAte(de: HTMLElement, para: HTMLElement, cor: string) {
-  const r = de.getBoundingClientRect();
-  const q = para.getBoundingClientRect();
-  const v = document.createElement("div");
-  v.className = css.voa;
-  v.style.background = cor;
-  document.body.append(v);
-  const px = (x: { left: number; top: number; width: number; height: number }) => ({ left: `${x.left}px`, top: `${x.top}px`, width: `${x.width}px`, height: `${x.height}px` });
-  return v
-    .animate(
-      [
-        { ...px(r), borderRadius: "20px" },
-        { ...px({ left: q.left - 4, top: q.top - 74, width: q.width + 8, height: q.height + 14 }), borderRadius: "5px", offset: 0.72 },
-        { ...px(q), borderRadius: "4px" },
-      ],
-      { duration: 620, easing: "cubic-bezier(.45,.05,.3,1)", fill: "forwards" },
-    )
-    .finished.catch(() => {})
-    .finally(() => v.remove());
+/** o fundo e a tinta do bloco de cada pergunta */
+const TONS: [string, string][] = [
+  ["#e0e5f4", "#1d2750"],
+  ["#f8f0d3", "#4b1623"],
+  ["#f8e3e8", "#54102a"],
+  ["#e1e5d8", "#2f381f"],
+  ["#eff2d2", "#2f381f"],
+  ["#f5e0d5", "#5a2414"],
+  ["#dde1ee", "#1d2750"],
+  ["#f4dde2", "#54102a"],
+  ["#f8f0d3", "#4b1623"],
+  ["#e0e5f4", "#1d2750"],
+];
+const nomeDaImagem = (a: Alternativa) => a.imagem?.split("/").pop()?.replace(/\.\w+$/, "");
+
+/** a carta que dá a cor a uma resposta (uma das duas que ela pontua) */
+function corDaResposta(q: number, alternativa: string | undefined): CartaId | null {
+  const n = PERGUNTAS[q].alternativas.findIndex((a) => a.id === alternativa);
+  if (n < 0) return null;
+  const cartas = Object.keys(PERGUNTAS[q].alternativas[n].pontos) as CartaId[];
+  return cartas[(q + n) % cartas.length] ?? null;
 }
-const esperar = (ms: number) => new Promise((ok) => setTimeout(ok, ms));
+
+/** uma estrelinha que salta da resposta tocada */
+function saltarEstrela(el: HTMLElement, cor: string) {
+  const r = el.getBoundingClientRect();
+  const s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  s.setAttribute("viewBox", "0 0 24 24");
+  s.setAttribute("aria-hidden", "true");
+  s.classList.add(css.pop);
+  s.style.left = `${r.right - 30}px`;
+  s.style.top = `${r.top + 18}px`;
+  s.innerHTML = `<g fill="${cor}">${estrela(12, 12, 12)}</g>`;
+  document.body.append(s);
+  setTimeout(() => s.remove(), 800);
+}
 
 function Fluxo() {
   const e = useEntrelinhas((s) => s.execucao)!;
@@ -207,12 +222,9 @@ function Fluxo() {
   const escolherDesempate = useEntrelinhas((s) => s.escolherDesempate);
   const voltarDoDesempate = useEntrelinhas((s) => s.voltarDoDesempate);
   const titulo = useRef<HTMLHeadingElement>(null);
-  const estante = useRef<HTMLDivElement>(null);
-  const rolo = useRef<HTMLDivElement>(null);
   const ocupado = useRef(false);
   const montado = useRef(true);
-  // a alternativa tocada (colore), depois em voo (some da lista)
-  const [tocada, setTocada] = useState<{ id: string; voando: boolean } | null>(null);
+  const [tocada, setTocada] = useState<string | null>(null);
 
   const desempate = e.fase === "desempate";
   const p = PERGUNTAS[e.indice];
@@ -231,146 +243,102 @@ function Fluxo() {
     window.scrollTo({ top: 0 });
   }, [e.indice, desempate]);
 
-  async function escolher(a: Alternativa, el: HTMLElement) {
+  async function escolher(id: string, el: HTMLElement, cor: CartaId | null) {
     if (ocupado.current) return;
     ocupado.current = true;
     vibrar(10);
-    setTocada({ id: a.id, voando: false });
-    responder(p.id, a.id);
-    await esperar(300);
-    const vaga = estante.current?.querySelector<HTMLElement>("[data-vaga]");
-    const livro = livroDaResposta(e.indice, a.id);
-    if (montado.current && vaga && livro && !movimentoReduzido()) {
-      const voo = voarAte(el, vaga, DESENHOS[livro.principal].g);
-      setTocada({ id: a.id, voando: true });
-      await voo;
-    }
+    setTocada(id);
+    const reduzido = movimentoReduzido();
+    if (cor && !reduzido) saltarEstrela(el, DESENHOS[cor].g);
+    if (!desempate) responder(p.id, id);
+    await new Promise((ok) => setTimeout(ok, reduzido ? 250 : desempate ? 600 : 620));
     ocupado.current = false;
     // saiu da tela no meio: a resposta já está guardada e o teste continua desta pergunta
     if (!montado.current) return;
     setTocada(null);
+    if (desempate) return escolherDesempate(id as CartaId);
     if (e.indice < PERGUNTAS.length - 1) return irPara(e.indice + 1);
     const respostas = useEntrelinhas.getState().execucao?.respostas ?? {};
     if (respondidas(respostas)) finalizar();
     else irPara(PERGUNTAS.findIndex((q) => !respostas[q.id]));
   }
 
-  async function desempatar(c: CartaId) {
-    if (ocupado.current) return;
-    ocupado.current = true;
-    vibrar(10);
-    setTocada({ id: c, voando: false });
-    await esperar(600);
-    ocupado.current = false;
-    if (montado.current) escolherDesempate(c);
-  }
-
-  const corDa = (id: string) => {
-    if (tocada?.id !== id) return undefined;
-    const c = desempate ? (id as CartaId) : livroDaResposta(e.indice, id)?.principal;
-    return c ? { background: DESENHOS[c].g, color: DESENHOS[c].k, visibility: tocada.voando ? ("hidden" as const) : undefined } : undefined;
-  };
-  const classe = (id: string, marcada: boolean) =>
-    `block w-full rounded-[20px] bg-creme-quente text-left text-[16px] leading-[1.4] transition-[background-color,color,opacity] duration-200 hover:shadow-[inset_0_0_0_1.5px_var(--color-bege)] ${tocada && tocada.id !== id ? "opacity-25" : ""} ${marcada && !tocada ? "shadow-[inset_0_0_0_2px_var(--color-bordo)]" : ""}`;
-
-  const vaga = !desempate && tocada ? livroDaResposta(e.indice, tocada.id) : null;
-  const paginas = p.id === "q07";
-  const imagens = p.formato === "ilustrada" || p.id === "q04";
+  const pintar = (id: string, cor: CartaId | null): CSSProperties | undefined => (tocada === id && cor ? { background: DESENHOS[cor].g, color: DESENHOS[cor].k } : undefined);
+  const [fundo, tinta] = desempate ? (["#f4dde2", "#54102a"] as const) : TONS[e.indice % TONS.length];
+  const comCena = !desempate && (p.formato === "ilustrada" || p.id === "q04");
+  const cabecalho = !desempate && CABECALHOS.has(p.id) ? CENAS[p.id] : null;
 
   return (
     <main className="flex min-h-dvh flex-col bg-creme font-sans text-ameixa">
-      <header className="mx-auto flex h-14 w-full max-w-[600px] flex-none items-center justify-between px-3 pt-[env(safe-area-inset-top)]">
+      <header className="mx-auto flex h-14 w-full max-w-[600px] flex-none items-center justify-between gap-3 px-3 pt-[env(safe-area-inset-top)]">
         {desempate || e.indice > 0 ? (
-          <button type="button" onClick={() => !ocupado.current && (desempate ? voltarDoDesempate() : irPara(e.indice - 1))} className="min-h-11 px-2 text-[14px] font-semibold text-bordo">
+          <button type="button" onClick={() => !ocupado.current && (desempate ? voltarDoDesempate() : irPara(e.indice - 1))} className="min-h-11 flex-none px-2 text-[14px] font-semibold text-bordo">
             ‹ voltar
           </button>
         ) : (
-          <Link href="/descobrir" className="flex min-h-11 items-center px-2 text-[14px] font-semibold text-bordo">
+          <Link href="/descobrir" className="flex min-h-11 flex-none items-center px-2 text-[14px] font-semibold text-bordo">
             ‹ sair
           </Link>
         )}
-        <span className="px-2 text-[14px] text-cinza">{desempate ? "desempate" : `${e.indice + 1} de ${PERGUNTAS.length}`}</span>
+        <div role="progressbar" aria-label="Perguntas respondidas" aria-valuemin={0} aria-valuemax={PERGUNTAS.length} aria-valuenow={Object.keys(e.respostas).length} className={css.prog}>
+          {PERGUNTAS.map((q, n) => {
+            const c = corDaResposta(n, e.respostas[q.id]);
+            return <i key={q.id} style={c && (desempate || n <= e.indice) ? { background: DESENHOS[c].g } : n === e.indice ? { background: "var(--color-bege)" } : undefined} />;
+          })}
+        </div>
+        <span className="w-11 flex-none px-1 text-right text-[14px] text-cinza">{desempate ? "" : `${e.indice + 1}/${PERGUNTAS.length}`}</span>
       </header>
 
-      <div key={desempate ? "desempate" : p.id} className="mx-auto w-full max-w-[560px] flex-1 animate-[subir_.42s_ease-out_both] px-5 pb-[150px] motion-reduce:animate-none">
-        <p className="text-[16px] text-cinza">{desempate ? `${e.empatados?.length ?? 0} cartas empataram` : p.titulo.toLowerCase()}</p>
-        <h2 ref={titulo} tabIndex={-1} className="mt-1 mb-5 text-[clamp(22px,6vw,29px)] leading-[1.22] font-medium tracking-[-.025em] text-balance outline-none">
-          {desempate ? DESEMPATE.pergunta : p.enunciado}
-        </h2>
-        {desempate ? (
-          <div className="grid gap-[9px]">
-            {(e.empatados ?? []).map((c) => (
-              <button key={c} type="button" onClick={() => desempatar(c)} className={`${classe(c, false)} min-h-[60px] px-[18px] py-[15px]`} style={corDa(c)}>
-                {DESEMPATE.alternativas[c]}
-              </button>
-            ))}
-          </div>
-        ) : paginas ? (
-          <>
-            <div ref={rolo} className={`${css.rolo} -mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pt-0.5 pb-3.5`}>
-              {alternativas.map((a) => (
-                <div
-                  key={a.id}
-                  className={`flex min-h-[250px] flex-[0_0_82%] snap-center flex-col justify-between gap-5 rounded-[6px_24px_24px_6px] bg-creme-quente px-6 pt-8 pb-5 transition-[background-color,color,opacity] duration-200 ${tocada && tocada.id !== a.id ? "opacity-25" : ""}`}
-                  style={corDa(a.id)}
-                >
-                  <p className="font-revista text-[23px] leading-[1.36] italic">{a.texto}</p>
-                  <button type="button" aria-pressed={e.respostas[p.id] === a.id} onClick={(ev) => escolher(a, ev.currentTarget.parentElement!)} className="min-h-12 self-start rounded-full bg-bordo px-6 text-[15px] font-semibold text-creme">
-                    Levar este
-                  </button>
-                </div>
-              ))}
-            </div>
-            <div className="flex justify-center gap-1">
-              {([["Livro anterior", "‹", -1], ["Próximo livro", "›", 1]] as const).map(([nome, seta, lado]) => (
-                <button key={nome} type="button" aria-label={nome} onClick={() => rolo.current?.scrollBy({ left: lado * rolo.current.clientWidth * 0.82, behavior: movimentoReduzido() ? "auto" : "smooth" })} className="size-11 text-[22px] text-bordo">
-                  {seta}
+      <div key={desempate ? "desempate" : p.id} className={`mx-auto w-full max-w-[560px] flex-1 px-5 pb-10 ${css.entra}`}>
+        <div className={css.bloco} style={{ background: fundo, color: tinta }}>
+          {cabecalho ? (
+            <svg aria-hidden viewBox="0 0 100 120" className={css.cab} dangerouslySetInnerHTML={{ __html: cabecalho }} />
+          ) : (
+            <svg aria-hidden viewBox="0 0 24 24" className={css.estrelaFundo} dangerouslySetInnerHTML={{ __html: `<g fill="${tinta}">${estrela(12, 12, 12)}</g>` }} />
+          )}
+          <p className="text-[15px] font-semibold opacity-75">{desempate ? `${e.empatados?.length ?? 0} cartas empataram` : p.titulo.toLowerCase()}</p>
+          <h2 ref={titulo} tabIndex={-1} className="mt-1.5 text-[clamp(22px,6.2vw,28px)] leading-[1.2] font-medium tracking-[-.025em] text-balance outline-none">
+            {desempate ? "O que você quer sentir na próxima leitura?" : p.enunciado}
+          </h2>
+        </div>
+
+        <div className={`${css.opcoes} ${comCena ? css.grade : ""} ${tocada ? css.foi : ""}`}>
+          {desempate
+            ? (e.empatados ?? []).map((c) => (
+                <button key={c} type="button" data-sim={tocada === c ? "" : undefined} onClick={(ev) => escolher(c, ev.currentTarget, c)} style={pintar(c, c)}>
+                  {DESEMPATE.alternativas[c]}
                 </button>
-              ))}
-            </div>
-          </>
-        ) : (
-          <div className={imagens ? "grid grid-cols-2 gap-[9px]" : "grid gap-[9px]"}>
-            {alternativas.map((a) => {
-              const marcada = e.respostas[p.id] === a.id;
-              if (imagens)
+              ))
+            : alternativas.map((a) => {
+                const cor = corDaResposta(e.indice, a.id);
+                const marcada = e.respostas[p.id] === a.id && !tocada;
+                const cena = comCena ? CENAS[p.id === "q04" ? CENAS_ENVELOPE[p.alternativas.indexOf(a)] : (nomeDaImagem(a) ?? "")] : null;
                 return (
-                  <button key={a.id} type="button" aria-pressed={marcada} onClick={(ev) => escolher(a, ev.currentTarget)} className={`${classe(a.id, marcada)} !flex flex-col overflow-hidden`} style={corDa(a.id)}>
-                    {a.imagem ? (
-                      <img src={imagemDaAlternativa(a)} alt="" className="block aspect-[1.12] w-full object-cover" draggable={false} />
+                  <button
+                    key={a.id}
+                    type="button"
+                    aria-pressed={e.respostas[p.id] === a.id}
+                    data-sim={tocada === a.id ? "" : undefined}
+                    onClick={(ev) => escolher(a.id, ev.currentTarget, cor)}
+                    style={{ ...pintar(a.id, cor), ...(marcada ? { boxShadow: "inset 0 0 0 2px var(--color-bordo)" } : {}) }}
+                  >
+                    {comCena ? (
+                      <>
+                        <span className={css.cena}>
+                          <svg aria-hidden viewBox="0 0 200 150" preserveAspectRatio="xMidYMid slice" dangerouslySetInnerHTML={{ __html: cena ?? "" }} />
+                        </span>
+                        <span className={css.legenda}>{a.texto}</span>
+                      </>
+                    ) : p.id === "q07" || p.id === "q10" ? (
+                      <span className="font-revista text-[18px] leading-[1.38] italic">“{a.texto.replace(/^[“"]|[”"]$/g, "")}”</span>
                     ) : (
-                      <svg aria-hidden viewBox="0 0 200 112" className="block h-28 w-full bg-papel" dangerouslySetInnerHTML={{ __html: ACHADOS[p.alternativas.indexOf(a)] ?? "" }} />
+                      a.texto
                     )}
-                    <span className="block px-3.5 pt-2.5 pb-3 text-[14px] leading-[1.35]">{a.texto}</span>
                   </button>
                 );
-              return (
-                <button key={a.id} type="button" aria-pressed={marcada} onClick={(ev) => escolher(a, ev.currentTarget)} className={`${classe(a.id, marcada)} min-h-[60px] px-[18px] py-[15px]`} style={corDa(a.id)}>
-                  {p.id === "q10" ? <span className="font-revista text-[18px] italic">“{a.texto.replace(/^[“"]|[”"]$/g, "")}”</span> : a.texto}
-                </button>
-              );
-            })}
-          </div>
-        )}
-      </div>
-
-      <div ref={estante} aria-hidden className="pointer-events-none fixed inset-x-0 bottom-0 z-10 bg-gradient-to-b from-transparent to-creme to-35% px-5 pt-7 pb-[max(14px,env(safe-area-inset-bottom))]">
-        <div className={`${css.estante} mx-auto h-[84px] max-w-[330px]`}>
-          {PERGUNTAS.slice(0, desempate ? PERGUNTAS.length : e.indice).map((q, n) => {
-            const l = livroDaResposta(n, e.respostas[q.id]);
-            return l ? <i key={q.id} className={css.livro} style={l.estilo} /> : null;
-          })}
-          {vaga ? <i data-vaga className={`${css.livro} invisible`} style={vaga.estilo} /> : null}
+              })}
         </div>
       </div>
     </main>
   );
 }
-
-/** a correspondência: foto, anotações, carta e chave, na ordem do JSON */
-const ACHADOS = [
-  `<g transform="rotate(-6 100 56)"><rect x="62" y="18" width="76" height="80" rx="3" fill="#fffefa"/><rect x="69" y="25" width="62" height="52" fill="#8297d1"/><path d="M69 77V62L88 46L104 62L114 54L131 70V77Z" fill="#35466c"/></g>`,
-  `<rect x="54" y="28" width="50" height="40" fill="#f1dfa0" transform="rotate(-9 79 48)"/><rect x="98" y="22" width="50" height="40" fill="#ecaabb" transform="rotate(7 123 42)"/><rect x="80" y="56" width="50" height="40" fill="#d5dd76" transform="rotate(-2 105 76)"/><path d="M90 70H120M90 80H112M108 38L136 41M66 46L92 42" stroke="#272725" stroke-width="3" stroke-linecap="round"/>`,
-  `<rect x="50" y="24" width="100" height="66" rx="5" fill="#fffefa"/><path d="M50 28L100 64L150 28" fill="none" stroke="#c6c7bd" stroke-width="3"/><circle cx="100" cy="62" r="13" fill="#75132c"/>`,
-  `<g fill="none" stroke="#b08a3e" stroke-width="9" stroke-linecap="round"><circle cx="72" cy="56" r="19"/><path d="M92 56H150M134 58V74M149 58V70"/></g>`,
-];
