@@ -40,13 +40,15 @@ export const CAMPOS_PALETA: { id: keyof Paleta; nome: string }[] = [
   { id: "estante", nome: "estantes" },
 ];
 
-export type TipografiaId = "editorial" | "classica" | "retro" | "moderna" | "indie";
+export type TipografiaId = "editorial" | "classica" | "retro" | "moderna" | "indie" | "rascunho" | "limpa";
 export const TIPOGRAFIAS: { id: TipografiaId; nome: string; familia: string; italico: boolean; peso: number }[] = [
-  { id: "editorial", nome: "editorial serif", familia: "var(--font-fraunces), Georgia, serif", italico: true, peso: 500 },
-  { id: "classica", nome: "classic serif", familia: "var(--font-playfair), Georgia, serif", italico: true, peso: 600 },
-  { id: "retro", nome: "retro serif", familia: "var(--font-dm-serif), Georgia, serif", italico: false, peso: 400 },
-  { id: "moderna", nome: "modern sans", familia: "var(--font-manrope), system-ui, sans-serif", italico: false, peso: 700 },
-  { id: "indie", nome: "indie editorial", familia: "var(--font-special-elite), 'Courier New', monospace", italico: false, peso: 400 },
+  { id: "editorial", nome: "editorial", familia: "var(--font-fraunces), Georgia, serif", italico: true, peso: 500 },
+  { id: "classica", nome: "elegante", familia: "var(--font-playfair), Georgia, serif", italico: true, peso: 600 },
+  { id: "retro", nome: "antiga", familia: "var(--font-dm-serif), Georgia, serif", italico: false, peso: 400 },
+  { id: "moderna", nome: "moderna", familia: "var(--font-manrope), system-ui, sans-serif", italico: false, peso: 700 },
+  { id: "limpa", nome: "limpa", familia: "var(--font-inter), system-ui, sans-serif", italico: false, peso: 600 },
+  { id: "indie", nome: "datilografada", familia: "var(--font-special-elite), 'Courier New', monospace", italico: false, peso: 400 },
+  { id: "rascunho", nome: "rascunho", familia: "var(--font-space-mono), 'Courier New', monospace", italico: false, peso: 700 },
 ];
 
 export type TemaClubeId = "capitulo-um" | "madrugada" | "fim-de-tarde" | "mesa-posta" | "constelacao" | "botanical" | "dark-academia" | "cherry-club" | "paperback" | "after-hours" | "the-editor" | "the-original" | "plot-twist" | "fine-print" | "moon-chapter" | "paperback-72" | "between-the-leaves" | "daydream" | "red-prose";
@@ -106,15 +108,29 @@ export const TEMAS_ILUSTRADOS: TemaClube[] = [
   ilustrado("constelacao", "estrelas", "as estrelas da marca", "editorial", "estrelas", cor("manteiga")),
 ];
 
+/** no clube, os temas ganham nomes curtos, no tom dos outros (leitura, noite, tarde…) */
+const NOMES_NO_CLUBE: Record<string, string> = {
+  "the-original": "essência",
+  "plot-twist": "reviravolta",
+  "fine-print": "letra miúda",
+  "moon-chapter": "lua cheia",
+  "paperback-72": "sebo",
+  "between-the-leaves": "entre folhas",
+  daydream: "devaneio",
+  "red-prose": "prosa rubra",
+};
+/** a letra de cada tema do app vira a letra do clube, para os temas não ficarem todos iguais */
+const LETRA_DA_FONTE: Record<TemaApp["fonte"], TipografiaId> = { fraunces: "editorial", playfair: "classica", "dm-serif": "retro", manrope: "moderna", inter: "limpa" };
+
 export const TEMAS_CLUBE: TemaClube[] = [
   ...TEMAS_ILUSTRADOS,
   ...TEMAS_APP.map((t): TemaClube => ({
-    id: t.id as TemaClubeId, nome: t.nome, descricao: t.descricao, escuro: false,
-    tipografia: "editorial", raio: 6, paleta: paletaDoPerfil(t, false), banner: bannerDoTema(t, t.claro),
+    id: t.id as TemaClubeId, nome: NOMES_NO_CLUBE[t.id] ?? t.nome, descricao: t.descricao, escuro: false,
+    tipografia: LETRA_DA_FONTE[t.fonte], raio: t.reto ? 0 : 6, paleta: paletaDoPerfil(t, false), banner: bannerDoTema(t, t.claro),
   })),
   {
     id: "botanical",
-    nome: "herbário.",
+    nome: "herbário",
     descricao: "orgânico, nostálgico e intimista",
     escuro: false,
     tipografia: "editorial",
@@ -124,7 +140,7 @@ export const TEMAS_CLUBE: TemaClube[] = [
   },
   {
     id: "dark-academia",
-    nome: "academia à meia-luz.",
+    nome: "biblioteca antiga",
     descricao: "clássico, dramático e literário",
     escuro: true,
     tipografia: "classica",
@@ -134,7 +150,7 @@ export const TEMAS_CLUBE: TemaClube[] = [
   },
   {
     id: "cherry-club",
-    nome: "clube das cerejas.",
+    nome: "cereja",
     descricao: "retrô, divertido e expressivo",
     escuro: false,
     tipografia: "retro",
@@ -144,7 +160,7 @@ export const TEMAS_CLUBE: TemaClube[] = [
   },
   {
     id: "paperback",
-    nome: "edição de bolso.",
+    nome: "livro de bolso",
     descricao: "indie, gráfico e contemporâneo",
     escuro: false,
     tipografia: "moderna",
@@ -154,7 +170,7 @@ export const TEMAS_CLUBE: TemaClube[] = [
   },
   {
     id: "after-hours",
-    nome: "depois das horas.",
+    nome: "vitrola",
     descricao: "mid-century, vintage e acolhedor",
     escuro: false,
     tipografia: "retro",
@@ -164,7 +180,7 @@ export const TEMAS_CLUBE: TemaClube[] = [
   },
   {
     id: "the-editor",
-    nome: "edição especial.",
+    nome: "datilografia",
     descricao: "minimalista, atemporal e editorial",
     escuro: false,
     tipografia: "indie",

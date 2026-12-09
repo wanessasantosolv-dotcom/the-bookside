@@ -6,7 +6,7 @@ import { AjustarFoto } from "@/components/AjustarFoto";
 import { CapaLivro } from "@/components/CapaLivro";
 import { useClube } from "@/components/clube/Contexto";
 import { Emblema, IconeSimbolo } from "@/components/clube/Emblema";
-import { anel, Cores, Fundo, Temas } from "@/components/clube/TemaECor";
+import { anel, Cores, Fundo, Letras, Temas } from "@/components/clube/TemaECor";
 import { editarClube } from "@/lib/clubes";
 import { corDoLivro } from "@/lib/cores";
 import { capaIlustrada } from "@/lib/artes-clube";
@@ -14,12 +14,12 @@ import { capaEstampada, comCor, corDoClube, emblemaDe, estiloDaIdentidade, fundo
 
 /*
  * A identidade do clube, editada no próprio clube: tocar na capa, no selo ou no
- * nome muda ali mesmo, e o painel leva em quatro passos: tema, cor, capa e selo. Nada vale para o
+ * nome muda ali mesmo, e o painel leva em cinco passos: tema, cor, letra, capa e selo. Nada vale para o
  * clube até salvar. Fica fora da pele do clube (portal), para o painel ter
  * sempre as cores do app.
  */
 
-const ABAS = ["tema", "cor", "capa", "selo"] as const;
+const ABAS = ["tema", "cor", "letra", "capa", "selo"] as const;
 type Aba = (typeof ABAS)[number];
 /** o que o desfazer guarda; `id` nulo é o visual padrão do app */
 type Visual = { id: Identidade | null; foto: string | null; capa: string | null };
@@ -195,11 +195,17 @@ export function EditorIdentidade({ aoFechar }: { aoFechar: () => void }) {
               <Temas id={v.id} aoMudar={usarTema} sobre={VAO} altura="h-[72px] lg:h-20" className="grid grid-cols-3 gap-3 p-1" />
             </Parte>
           ) : aba === "cor" ? (
-            <Parte titulo="agora, a cor" acoes={<button type="button" className={acao} onClick={() => setAba("capa")}>próximo: a capa</button>}>
+            <Parte titulo="agora, a cor" acoes={<button type="button" className={acao} onClick={() => setAba("letra")}>próximo: a letra</button>}>
               <div className="pt-2"><Cores id={v.id} aoMudar={usarCor} sobre={VAO} /></div>
               <div className="mt-6 flex items-center justify-between gap-3 border-t border-linha pt-4 text-[14px] font-semibold">
                 fundo das telas
                 <Fundo escuro={fundoEscuro(id)} aoMudar={usarFundo} />
+              </div>
+            </Parte>
+          ) : aba === "letra" ? (
+            <Parte titulo="a letra dos títulos" acoes={<button type="button" className={acao} onClick={() => setAba("capa")}>próximo: a capa</button>}>
+              <div className="p-1">
+                <Letras id={id} amostra={nome || clube.nome} sobre={VAO} aoMudar={(tipografia) => mudarId({ tipografia })} />
               </div>
             </Parte>
           ) : aba === "capa" ? (
@@ -263,8 +269,8 @@ export function EditorIdentidade({ aoFechar }: { aoFechar: () => void }) {
             </Parte>
           )}
         </div>
-        <nav aria-label="O que mudar" className="grid flex-none grid-cols-4 border-t border-linha px-3 pb-[max(8px,env(safe-area-inset-bottom))] lg:border-t-0 lg:border-b lg:pt-2 lg:pb-0">
-          {ABAS.map((a, i) => <button key={a} type="button" aria-pressed={aba === a} onClick={() => setAba(a)} className={`h-14 border-t-[3px] text-[14px] font-semibold lg:border-t-0 lg:border-b-[3px] ${aba === a ? "border-bordo text-bordo" : "border-transparent text-cinza"}`}>{i + 1}. {a}</button>)}
+        <nav aria-label="O que mudar" className="grid flex-none grid-cols-5 border-t border-linha px-3 pb-[max(8px,env(safe-area-inset-bottom))] lg:border-t-0 lg:border-b lg:pt-2 lg:pb-0">
+          {ABAS.map((a, i) => <button key={a} type="button" aria-pressed={aba === a} onClick={() => setAba(a)} className={`h-14 border-t-[3px] text-[13px] font-semibold lg:border-t-0 lg:border-b-[3px] ${aba === a ? "border-bordo text-bordo" : "border-transparent text-cinza"}`}>{i + 1}. {a}</button>)}
         </nav>
       </div>
       {entrada("foto")}
