@@ -8,6 +8,7 @@ import { useModoEscuro } from "@/components/Aparencia";
 import { CapaLivro } from "@/components/CapaLivro";
 import { paletaDe } from "@/components/compartilhar/paletas";
 import { COR_DO_DESAFIO } from "@/components/desafios/Desenho";
+import { SeloIlustrado } from "@/components/desafios/SeloIlustrado";
 import { Capas, tituloLimpo } from "@/components/numeros/jornada/Pecas";
 import { ComConta, ErroOuFalta } from "@/components/social/Estados";
 import { Avatar } from "@/components/social/Pessoas";
@@ -20,6 +21,7 @@ import {
   concluidosVistos,
   diasRestantes,
   entrarNoDesafio,
+  livrosQueServem,
   marcarConcluidos,
   meusDesafios,
   progressoTotal,
@@ -67,7 +69,7 @@ function Detalhe() {
     const d = consulta.dados?.novos?.[0];
     if (!d) return;
     marcarConcluidos([d.id]);
-    celebrar({ tipo: "desafio", titulo: d.titulo, texto: "você completou o desafio ✦" });
+    celebrar({ tipo: "desafio", chamada: "Desafio concluído", titulo: d.titulo, texto: "você completou o desafio ✦" });
   }, [consulta.dados]);
 
   if (consulta.erro) return <div className="p-5"><ErroOuFalta erro={consulta.erro} onTentar={consulta.recarregar} /></div>;
@@ -88,6 +90,12 @@ function Detalhe() {
   const pal = paletaDe(COR_DO_DESAFIO[d.tipo], escuro ? "escuro" : "claro");
   const casaAberta = casa && !meu.casas?.[casa] ? casasDoBingo.find((c) => c.id === casa) : null;
   const sugestoes = casaAberta ? sugestoesPara(casaAberta.id, livros).slice(0, 4) : [];
+  // desafio de poucos livros: as capas que já contaram e o lugar das que faltam
+  const emLugares = (d.tipo === "livros" || d.tipo === "pilha") && d.meta <= 12 && !d.config?.juntos;
+  const naConta = d.config?.filtro === "autor-novo" ? meu.contaram.filter((l, i, xs) => xs.findIndex((x) => x.autor.trim().toLowerCase() === l.autor.trim().toLowerCase()) === i) : meu.contaram;
+  const vagos = emLugares ? Math.max(0, d.meta - naConta.length) : 0;
+  const serve = vagos && participo && resta >= 0 ? livrosQueServem(d, livros)[0] : undefined;
+  const fimMeu = ps.find((p) => p.usuario_id === eu)?.concluido_em;
   const botaoTexto = "min-h-11 text-[15px] font-semibold";
 
   async function mandar(chave: string, texto: string, link: string) {
@@ -115,10 +123,36 @@ function Detalhe() {
             <svg aria-hidden width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg>
           </Link>
         </header>
+        <div className="flex items-start justify-between gap-4">
+          <div className="min-w-0">
         <p className="text-[52px] leading-none font-medium tracking-[-.045em]" style={{ color: pal.acento }}>{num(total)} de {num(d.meta)}</p>
         <p className="mt-2 text-[15px]">
           {d.tipo === "bingo" ? "casas" : d.config?.filtro === "autor-novo" ? "autores novos" : unidade[d.tipo][d.meta === 1 ? 0 : 1]}, {completo ? "desafio completo" : resta < 0 ? `terminou em ${dia(d.fim)}` : resta === 0 ? "último dia" : `até ${dia(d.fim)}`}
         </p>
+          </div>
+          <SeloIlustrado d={d} progresso={fimMeu ? undefined : total} marcadas={fimMeu ? undefined : meu.bingo} carimbo={fimMeu ? new Date(fimMeu).toLocaleDateString("pt-BR", { month: "short" }).replace(".", "") : undefined} apagado={!fimMeu && resta < 0} className="-mt-1 w-[92px] flex-none rotate-3 lg:w-[132px]" />
+        </div>
+
+        {emLugares ? (
+          <>
+            <ul className={`mt-5 grid gap-2.5 ${d.meta <= 3 ? "max-w-[330px] grid-cols-3" : d.meta === 5 ? "max-w-[440px] grid-cols-5" : "max-w-[440px] grid-cols-4"}`}>
+              {naConta.map((l, i) => (
+                <li key={`${l.id}-${i}`}><Link href={`/livro/${l.id}`} aria-label={l.titulo} className="block"><CapaLivro titulo={l.titulo} capa={l.capa} cor={corDoLivro(l.id)} className="w-full" /></Link></li>
+              ))}
+              {Array.from({ length: vagos }, (_, i) => (
+                <li key={i} aria-hidden className="grid aspect-[2/3] place-items-center rounded-[3px] border-[1.5px] border-dashed" style={{ borderColor: `color-mix(in srgb, ${pal.acento} 60%, transparent)` }}>
+                  {i === 0 && serve ? <CapaLivro titulo="" capa={serve.capa} cor={corDoLivro(serve.id)} className="w-[62%] opacity-50 !shadow-none" /> : null}
+                </li>
+              ))}
+            </ul>
+            {serve ? (
+              <Link href={`/livro/${serve.id}`} className="mt-3 flex min-h-11 items-center justify-between gap-4 text-[15px] leading-snug">
+                <span className="min-w-0"><b className="font-semibold">{tituloLimpo(serve.titulo)}</b> {serve.status === "lendo" ? "conta, e você já está lendo" : "conta, e já está na sua estante"}</span>
+                <span className="flex-none font-semibold" style={{ color: pal.acento }}>abrir</span>
+              </Link>
+            ) : null}
+          </>
+        ) : null}
 
         {d.tipo === "bingo" ? (
           <ul className="mt-5 grid max-w-[460px] grid-cols-3 gap-1.5">
@@ -195,7 +229,7 @@ function Detalhe() {
           </section>
         ) : null}
 
-        {meu.contaram.length && d.tipo !== "bingo" ? (
+        {meu.contaram.length && d.tipo !== "bingo" && !emLugares ? (
           <section>
             <h2 className="mb-2 text-[17px] font-semibold">{ps.length > 1 ? "seus livros que contaram" : "livros que contaram"}</h2>
             <Capas livros={meu.contaram} largura="w-16" />

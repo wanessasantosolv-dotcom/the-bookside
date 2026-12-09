@@ -3,10 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { useModoEscuro } from "@/components/Aparencia";
-import { paletaDe, type IdCor } from "@/components/compartilhar/paletas";
-import { COR_DO_DESAFIO, DesenhoDesafio, Estrelas } from "@/components/desafios/Desenho";
-import { Selo } from "@/components/desafios/Selo";
+import { SeloIlustrado } from "@/components/desafios/SeloIlustrado";
 import { contar } from "@/components/numeros/jornada/Pecas";
 import { ErroOuFalta } from "@/components/social/Estados";
 import { celebrar } from "@/lib/celebrar";
@@ -28,27 +25,23 @@ import { usePerfil } from "@/lib/perfil-store";
 import { nomeDe, useConsulta, useMeuId } from "@/lib/social";
 
 /*
- * Os desafios, numa aba da comunidade: a meta do ano e cada desafio numa faixa, com o
- * próprio desenho de progresso; embaixo, começar outro e os concluídos.
+ * Os desafios, numa aba da comunidade: uma coleção de selos. Os em andamento
+ * se completam conforme a pessoa lê; os cumpridos ganham o carimbo do mês.
  */
 
 const num = (n: number) => n.toLocaleString("pt-BR");
-const mesAno = (iso: string) => new Date(iso).toLocaleDateString("pt-BR", { month: "short", year: "numeric" }).replace(".", "");
+const mesCurto = (iso: string) => new Date(iso).toLocaleDateString("pt-BR", { month: "short" }).replace(".", "");
+const mesAno = (iso: string) => new Date(iso).toLocaleDateString("pt-BR", { month: "short", year: "numeric" }).replace(".", "").replace(" de ", " ");
 const prazo = (n: number) => (n <= 0 ? "último dia" : n === 1 ? "falta 1 dia" : `faltam ${n} dias`);
 
-function Faixa({ href, cor, nome, valor, texto, children }: { href: string; cor: IdCor; nome: string; valor: string; texto: string; children?: ReactNode }) {
-  const pal = paletaDe(cor, useModoEscuro() ? "escuro" : "claro");
+/** um selo da coleção, com o nome e uma linha embaixo */
+function Item({ href, nome, texto, dica, children }: { href: string; nome: string; texto?: string; dica?: string; children: ReactNode }) {
   return (
-    <li>
-      <Link href={href} className="flex h-full min-h-[148px] items-center justify-between gap-4 px-5 py-4 lg:rounded-lg lg:px-6" style={{ background: pal.fundo, color: pal.texto }}>
-        <span className="min-w-0">
-          <span className="line-clamp-2 text-[16px] leading-tight font-bold">{nome}</span>
-          <span className="mt-1 mb-1.5 block text-[31px] whitespace-nowrap leading-[1.1] font-medium tracking-[-.03em]" style={{ color: pal.acento }}>{valor}</span>
-          <span className="block text-[14px] leading-snug">{texto}</span>
-        </span>
-        {children}
-      </Link>
-    </li>
+    <Link href={href} title={dica} className="group block">
+      <span className="block transition-transform duration-200 group-hover:-translate-y-1 group-hover:-rotate-1">{children}</span>
+      <span className="mt-2 line-clamp-2 text-[14px] leading-tight font-semibold text-ameixa">{nome}</span>
+      {texto ? <span className="mt-0.5 block text-[12px] leading-snug text-cinza">{texto}</span> : null}
+    </Link>
   );
 }
 
@@ -57,7 +50,6 @@ export function ListaDeDesafios() {
   const router = useRouter();
   const livros = usePerfil((s) => s.livros);
   const meta = usePerfil((s) => s.meta);
-  const modo = useModoEscuro() ? "escuro" : "claro";
   const [codigo, setCodigo] = useState("");
   const [pedindoCodigo, setPedindoCodigo] = useState(false);
   const [erroCodigo, setErroCodigo] = useState<string | null>(null);
@@ -133,44 +125,46 @@ export function ListaDeDesafios() {
     if (frente.progresso > meu) return `${nomeDe(frente.pessoa).split(" ")[0]} está na frente`;
     return frente.progresso === meu ? "empate na frente" : "você está na frente";
   };
-  const selo = (d: Desafio, tamanho: number, estado: "concluido" | "encerrado") => {
-    const m = modelos.find((x) => x.id === d.modelo);
-    const fim = meuDe(d)?.concluido_em;
-    return <Selo tipo={d.tipo} numero={d.meta} rotulo={m?.titulo ?? (d.clube_id ? "clube" : "desafio")} cor={m?.cor} estado={estado} tamanho={tamanho} data={fim ? mesAno(fim) : undefined} />;
-  };
   const livres = modelos.filter((m) => !ativos.some((d) => d.modelo === m.id));
+  const fileira = "-mx-5 flex gap-3.5 overflow-x-auto px-5 pt-1 pb-2 [scrollbar-width:none] lg:mx-0 lg:grid lg:grid-cols-8 lg:gap-5 lg:overflow-visible lg:px-0";
+  const naFileira = "w-[104px] flex-none lg:w-auto";
   const tituloSecao = "mb-3 text-[15px] font-semibold text-ameixa lg:text-[17px]";
 
   return (
     <div className="space-y-7 lg:space-y-10">
-      <ul className="-mx-5 lg:mx-0 lg:grid lg:grid-cols-2 lg:gap-3 2xl:grid-cols-3">
-        <Faixa href={meta ? "/numeros" : "/perfil/editar"} cor="amarelo" nome={`meta de ${ano}`} valor={meta ? `${num(lidosAno)} de ${num(meta)}` : contar(lidosAno)} texto={!meta ? "definir a meta do ano" : lidosAno >= meta ? "meta alcançada" : `${meta - lidosAno === 1 ? "falta" : "faltam"} ${contar(meta - lidosAno)}`}>
-          {meta && meta <= 16 ? <Estrelas feitas={lidosAno} meta={meta} pal={paletaDe("amarelo", modo)} /> : null}
-        </Faixa>
+      <ul className="grid grid-cols-2 gap-x-6 gap-y-6 pt-1 sm:grid-cols-3 lg:grid-cols-5 lg:gap-x-8">
         {ativos.map((d) => {
           const meu = calcularProgresso(d, livros);
           const total = progressoTotal(d, meu.progresso);
-          const cor = COR_DO_DESAFIO[d.tipo];
-          const texto = [placar(d, meu.progresso), prazo(diasRestantes(d.fim))].filter(Boolean).join(", ");
           return (
-            <Faixa key={d.id} href={`/desafios/${d.id}`} cor={cor} nome={d.titulo} valor={`${num(total)} de ${num(d.meta)}`} texto={texto}>
-              <DesenhoDesafio d={d} progresso={total} casas={meu.casas} contaram={meu.contaram} pal={paletaDe(cor, modo)} />
-            </Faixa>
+            <li key={d.id}>
+              <Item href={`/desafios/${d.id}`} nome={d.titulo} texto={`${num(total)} de ${num(d.meta)}, ${placar(d, meu.progresso) || prazo(diasRestantes(d.fim))}`}>
+                <SeloIlustrado d={d} progresso={total} marcadas={meu.bingo} />
+              </Item>
+            </li>
           );
         })}
-        {!dados && consulta.carregando ? <li aria-busy className="h-[148px] animate-pulse bg-linha/40 lg:rounded-lg" /> : null}
+        {!dados && consulta.carregando ? <li aria-busy className="aspect-[100/124] animate-pulse bg-linha/40" /> : null}
+        <li>
+          <Item href={meta ? "/numeros" : "/perfil/editar"} nome={`meta de ${ano}`} texto={!meta ? "definir a meta do ano" : lidosAno >= meta ? "meta alcançada" : `${meta - lidosAno === 1 ? "falta" : "faltam"} ${contar(meta - lidosAno)}`}>
+            <SeloIlustrado d={{ tipo: "ano", meta: meta ?? 0 }} progresso={lidosAno} />
+          </Item>
+        </li>
+        {/* o lugar vazio da coleção */}
+        <li>
+          <Link href="/desafios/novo" className="grid aspect-[100/124] place-items-center border-[1.5px] border-dashed border-bege text-center text-bordo hover:border-bordo">
+            <span className="px-3 text-[14px] leading-tight font-semibold"><span aria-hidden className="mb-1 block text-[28px] leading-none font-light">+</span>criar o seu</span>
+          </Link>
+        </li>
       </ul>
 
       {doClube.length ? (
         <section aria-labelledby="t-clube">
           <h2 id="t-clube" className={tituloSecao}>dos seus clubes</h2>
-          <ul className="divide-y divide-linha border-y border-linha">
+          <ul className={fileira}>
             {doClube.map((d) => (
-              <li key={d.id}>
-                <Link href={`/desafios/${d.id}`} className="flex min-h-14 items-center justify-between gap-4 py-2">
-                  <span className="min-w-0"><span className="block truncate text-[16px] font-semibold text-ameixa">{d.titulo}</span><span className="text-[13px] text-cinza">{num(d.meta)} {unidade[d.tipo][d.meta === 1 ? 0 : 1]}, {prazo(diasRestantes(d.fim))}</span></span>
-                  <span className="flex-none text-[14px] font-semibold text-bordo">entrar</span>
-                </Link>
+              <li key={d.id} className={naFileira}>
+                <Item href={`/desafios/${d.id}`} nome={d.titulo} texto={prazo(diasRestantes(d.fim))}><SeloIlustrado d={d} /></Item>
               </li>
             ))}
           </ul>
@@ -178,17 +172,11 @@ export function ListaDeDesafios() {
       ) : null}
 
       <section aria-labelledby="t-outro">
-        <div className="flex items-baseline justify-between">
-          <h2 id="t-outro" className={tituloSecao}>{ativos.length ? "começar outro" : "começar um desafio"}</h2>
-          <Link href="/desafios/novo" className="flex min-h-9 items-center text-[14px] font-semibold text-bordo">criar do zero</Link>
-        </div>
-        <ul className="-mx-5 flex gap-2 overflow-x-auto px-5 [scrollbar-width:none] lg:mx-0 lg:flex-wrap lg:px-0">
+        <h2 id="t-outro" className={tituloSecao}>para começar</h2>
+        <ul className={fileira}>
           {livres.map((m) => (
-            <li key={m.id} className="flex-none">
-              <Link href={`/desafios/novo?modelo=${m.id}`} title={m.descricao} className="flex min-h-14 flex-col justify-center rounded-[14px] border border-bege px-4 py-2 hover:border-bordo">
-                <span className="text-[14px] leading-tight font-semibold text-ameixa">{m.titulo}</span>
-                <span className="text-[12px] text-cinza">{num(m.meta)} {unidade[m.tipo][1]}, {m.dias} dias</span>
-              </Link>
+            <li key={m.id} className={naFileira}>
+              <Item href={`/desafios/novo?modelo=${m.id}`} dica={m.descricao} nome={m.titulo} texto={`${num(m.meta)} ${unidade[m.tipo][1]}, ${m.dias} dias`}><SeloIlustrado d={m} /></Item>
             </li>
           ))}
         </ul>
@@ -206,19 +194,20 @@ export function ListaDeDesafios() {
       {concluidos.length || encerrados.length ? (
         <section aria-labelledby="t-concluidos">
           <div className="flex items-baseline justify-between">
-            <h2 id="t-concluidos" className={tituloSecao}>{concluidos.length ? `concluídos, ${concluidos.length}` : "encerrados"}</h2>
+            <h2 id="t-concluidos" className={tituloSecao}>{concluidos.length ? `já carimbados, ${concluidos.length}` : "encerrados"}</h2>
             {concluidos.length > 4 || (concluidos.length && encerrados.length) ? <button type="button" aria-expanded={todosOsSelos} onClick={() => setTodosOsSelos(!todosOsSelos)} className="min-h-9 text-[13px] font-semibold text-bordo">{todosOsSelos ? "mostrar menos" : "ver todos"}</button> : null}
           </div>
-          <ul className="grid grid-cols-4 gap-x-3 gap-y-5 lg:grid-cols-8">
-            {[...(todosOsSelos ? concluidos : concluidos.slice(0, 4)), ...(todosOsSelos || !concluidos.length ? encerrados : [])].map((d) => (
-              <li key={d.id}>
-                <Link href={`/desafios/${d.id}`} className="block">
-                  {selo(d, 72, meuDe(d)?.concluido_em ? "concluido" : "encerrado")}
-                  <span className="mt-1.5 line-clamp-2 text-[12px] leading-tight text-ameixa">{d.titulo}</span>
-                  {meuDe(d)?.concluido_em ? null : <span className="text-[11px] text-cinza">{num(progressoTotal(d, meuDe(d)?.progresso ?? 0))} de {num(d.meta)}</span>}
-                </Link>
-              </li>
-            ))}
+          <ul className="grid grid-cols-4 gap-x-3 gap-y-5 lg:grid-cols-8 lg:gap-x-5">
+            {[...(todosOsSelos ? concluidos : concluidos.slice(0, 4)), ...(todosOsSelos || !concluidos.length ? encerrados : [])].map((d) => {
+              const fim = meuDe(d)?.concluido_em;
+              return (
+                <li key={d.id}>
+                  <Item href={`/desafios/${d.id}`} nome={d.titulo} texto={fim ? mesAno(fim) : `${num(progressoTotal(d, meuDe(d)?.progresso ?? 0))} de ${num(d.meta)}`}>
+                    <SeloIlustrado d={d} progresso={fim ? undefined : progressoTotal(d, meuDe(d)?.progresso ?? 0)} carimbo={fim ? mesCurto(fim) : undefined} apagado={!fim} />
+                  </Item>
+                </li>
+              );
+            })}
           </ul>
         </section>
       ) : null}

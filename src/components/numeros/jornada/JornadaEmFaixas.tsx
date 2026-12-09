@@ -5,9 +5,9 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { CapaLivro } from "@/components/CapaLivro";
 import { useHidratado } from "@/components/PerfilHidratacao";
-import { Selo } from "@/components/desafios/Selo";
+import { SeloIlustrado } from "@/components/desafios/SeloIlustrado";
 import { corDoLivro } from "@/lib/cores";
-import { meusDesafios, modelos, type Desafio } from "@/lib/desafios";
+import { meusDesafios, type Desafio } from "@/lib/desafios";
 import { diasDeLeituraNoAno, MESES } from "@/lib/jornada";
 import { leiturasConcluidas } from "@/lib/leituras";
 import { paisesDasAutoras, type Pais } from "@/lib/nacionalidade";
@@ -371,13 +371,10 @@ export function JornadaEmFaixas() {
           {/* só o que já foi cumprido; começar um desafio é na comunidade */}
           {cumpridos.length ? (
             <Link href="/comunidade?aba=desafios&concluidos=1" className={`${bloco(true)} lg:!min-h-[92px] ${css.desafios}`}>
-              <span className="block pr-40 text-[13px] leading-5 opacity-80 lg:text-[14px]">{cumpridos.length === 1 ? "desafio cumprido" : "desafios cumpridos"}</span>
-              <span className="line-clamp-2 pr-40 text-[20px] leading-[1.2] tracking-[-.03em] break-words text-[var(--acento)] lg:text-[25px]">{cumpridos.length === 1 ? cumpridos[0].titulo : numero(cumpridos.length)}</span>
+              <span className="block pr-44 text-[13px] leading-5 opacity-80 lg:text-[14px]">{cumpridos.length === 1 ? "desafio cumprido" : "desafios cumpridos"}</span>
+              <span className="line-clamp-2 pr-44 text-[20px] leading-[1.2] tracking-[-.03em] break-words text-[var(--acento)] lg:text-[25px]">{cumpridos.length === 1 ? cumpridos[0].titulo : numero(cumpridos.length)}</span>
               <span aria-hidden className="absolute top-1/2 right-4 flex -translate-y-1/2 gap-1.5">
-                {cumpridos.slice(0, 3).map((d) => {
-                  const m = modelos.find((x) => x.id === d.modelo);
-                  return <Selo key={d.id} tipo={d.tipo} numero={d.meta} rotulo={m?.titulo ?? (d.clube_id ? "clube" : "desafio")} cor={m?.cor} estado="concluido" tamanho={46} />;
-                })}
+                {cumpridos.slice(0, 3).map((d) => <SeloIlustrado key={d.id} d={d} className="w-[52px]" />)}
               </span>
             </Link>
           ) : null}

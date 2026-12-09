@@ -297,6 +297,18 @@ export function sugestoesPara(casa: string, livros: LivroSalvo[]) {
     .sort((a, b) => Number(b.status === "lendo") - Number(a.status === "lendo") || (a.adicionadoEm ?? "").localeCompare(b.adicionadoEm ?? ""));
 }
 
+/** livros da estante que contariam para um desafio de livros: primeiro o que já está sendo lido */
+export function livrosQueServem(d: Desafio, livros: LivroSalvo[]) {
+  if (d.tipo !== "livros" && d.tipo !== "pilha") return [];
+  const lidos = leiturasConcluidas(livros);
+  const filtro = d.config?.filtro;
+  return registrosUnicos(livros)
+    .filter((l) => l.status === "quero" || l.status === "lendo" || l.status === "pausado")
+    .filter((l) => (filtro === "classico" ? classico(l) : filtro === "autor-novo" ? !!l.autor.trim() && !lidos.some((o) => mesmoAutor(o, l)) : true))
+    .filter((l) => d.tipo !== "pilha" || (!!l.adicionadoEm && l.adicionadoEm.slice(0, 10) < d.inicio))
+    .sort((a, b) => Number(b.status === "lendo") - Number(a.status === "lendo") || (a.adicionadoEm ?? "").localeCompare(b.adicionadoEm ?? ""));
+}
+
 /** quanto ler por dia para terminar a tempo (contando hoje) */
 export function ritmoPara(d: Desafio, total: number, livros: LivroSalvo[]): { ritmo: string; como: string } | null {
   const falta = d.meta - total;
