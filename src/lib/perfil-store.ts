@@ -101,6 +101,12 @@ export type LivroSalvo = {
   fichaUnificadaEm?: string;
   fichaClubes?: Record<string, boolean>;
   fichaClubesDetalhes?: Record<string, boolean>;
+  /** a minha ficha aparece no clube? (por leitura do clube) */
+  fichaNoClube?: Record<string, boolean>;
+  /** salva na estante, mas o clube ainda não recebeu */
+  fichaClubesPendente?: boolean;
+  /** a resenha foi apagada de propósito: a cópia do clube não preenche de volta */
+  resenhaApagadaEm?: string;
   /** trecho favorito */
   citacao?: string;
   /** quando este livro foi mudado pela última vez (para juntar celular e computador) */

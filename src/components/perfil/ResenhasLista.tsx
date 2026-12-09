@@ -1,4 +1,5 @@
 "use client";
+import { retirarResenhaDosClubes } from "@/lib/ficha-unificada";
 import { Titulo } from "@/components/ui/Titulo";
 import { ComSpoiler } from "@/components/marginalia/ComSpoiler";
 
@@ -623,7 +624,7 @@ export function ResenhasLista() {
         >
           <div className="w-full max-w-[380px] rounded-[12px] border border-linha bg-papel p-5">
             <p className="font-revista text-[22px] text-bordo italic">Excluir a resenha de {apagando.titulo}?</p>
-            <p className="mt-2 text-[14px] text-tinta-suave">Só o texto sai. O livro, a nota e o resto da ficha continuam.</p>
+            <p className="mt-2 text-[14px] text-tinta-suave">Só o texto sai, daqui e dos clubes em que você compartilhou. O livro, a nota e o resto da ficha continuam.</p>
             <div className="mt-5 flex justify-end gap-2">
               <button type="button" onClick={() => setApagando(null)} className="h-10 rounded-full px-4 text-[13px] font-semibold text-cinza">
                 cancelar
@@ -632,10 +633,12 @@ export function ResenhasLista() {
                 type="button"
                 autoFocus
                 onClick={() => {
-                  editarLivro(
-                    { id: apagando.id, titulo: apagando.titulo, autor: apagando.autor, capa: apagando.capa, genero: apagando.genero },
-                    { resenha: undefined },
-                  );
+                  const base = { id: apagando.id, titulo: apagando.titulo, autor: apagando.autor, capa: apagando.capa, genero: apagando.genero };
+                  editarLivro(base, { resenha: undefined, resenhaSpoiler: undefined, resenhaApagadaEm: new Date().toISOString() });
+                  void retirarResenhaDosClubes(apagando).catch(() => {
+                    editarLivro(base, { fichaClubesPendente: true });
+                    setAviso("A resenha saiu da sua estante, mas ainda está no clube. Abra a ficha e salve para enviar.");
+                  });
                   if (fixada === apagando.id) atualizar({ resenhaFixada: null });
                   setApagando(null);
                 }}

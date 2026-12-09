@@ -16,12 +16,30 @@ import { livroNaEstante } from "@/lib/identidade-livro";
 import { usePerfil, type LivroSalvo } from "@/lib/perfil-store";
 import { useMeuId } from "@/lib/social";
 import { semFichaNaEstante } from "@/lib/review-clube";
-import { completarFicha, conflitosFicha, usarFichaDoClube, sincronizarFicha, vinculosDaFicha, type VinculoFicha } from "@/lib/ficha-unificada";
+import { completarFicha, conflitosFicha, usarFichaDoClube, mostrarNoClube, sincronizarFicha, vinculosDaFicha, type VinculoFicha } from "@/lib/ficha-unificada";
 import { type RespostaDaFicha } from "@/lib/clubes";
 import { useNuvem } from "@/lib/nuvem";
 
 const primaria = "flex min-h-12 w-full items-center justify-center rounded-pill bg-bordo px-5 text-[15px] font-semibold text-creme disabled:opacity-50";
 const secundaria = "flex min-h-12 w-full items-center justify-center rounded-pill border border-bordo/40 px-5 text-[15px] font-semibold text-bordo";
+
+/** respostas às perguntas só existem no clube: se o envio falhar, esperam aqui neste aparelho */
+const CHAVE_RESPOSTAS = (id: string) => `bookside-respostas-${id}`;
+function respostasEmEspera(id: string): Record<string, RespostaDaFicha[]> {
+  try {
+    return JSON.parse(localStorage.getItem(CHAVE_RESPOSTAS(id)) ?? "{}");
+  } catch {
+    return {};
+  }
+}
+function guardarRespostas(id: string, r?: Record<string, RespostaDaFicha[]>) {
+  try {
+    if (r) localStorage.setItem(CHAVE_RESPOSTAS(id), JSON.stringify(r));
+    else localStorage.removeItem(CHAVE_RESPOSTAS(id));
+  } catch {
+    /* sem storage */
+  }
+}
 
 function Cabecalho({ livro, voltar }: { livro: LivroSalvo; voltar: string }) {
   return (
@@ -74,7 +92,7 @@ function JaLeu({ livro, salvo, aoDizerQueLeu }: { livro: LivroSalvo; salvo?: Liv
   );
 }
 
-function Ficha({ livro, salvo, vinculos, contexto, terminou, voltar }: { livro: LivroSalvo; salvo?: LivroSalvo; vinculos: VinculoFicha[]; contexto?: string; terminou: boolean; voltar: string }) {
+function Ficha({ livro, salvo, vinculos, semClubes, contexto, terminou, voltar }: { livro: LivroSalvo; salvo?: LivroSalvo; vinculos: VinculoFicha[]; semClubes: boolean; contexto?: string; terminou: boolean; voltar: string }) {
   const router = useRouter();
   const editarLivro = usePerfil((s) => s.editarLivro);
   const atualizar = usePerfil((s) => s.atualizar);
@@ -85,16 +103,21 @@ function Ficha({ livro, salvo, vinculos, contexto, terminou, voltar }: { livro: 
   const [daEstante] = useState<ValoresDaFicha>(() => ({ ...doLivro(salvo ?? livro), favorito: !!livro.amei || favoritos.includes(livro.id) }));
   // sem a review do clube: a estante, com a data de hoje para quem acabou de terminar
   const [semClube] = useState<ValoresDaFicha>(() => (viraLido && !daEstante.fim && salvo && (salvo.status ?? "lendo") === "lendo" ? { ...daEstante, quando: "dia", fim: diaLocal() } : daEstante));
-  const [partida] = useState(() => completarFicha(semClube, vinculos, false));
+  const [jaUnificada] = useState(() => !!salvo?.fichaUnificadaEm);
+  const [semTexto] = useState(() => !!salvo?.resenhaApagadaEm);
+  const [partida] = useState(() => completarFicha(semClube, vinculos, jaUnificada, semTexto));
+  const [noClube, setNoClube] = useState<Record<string, boolean>>(() => Object.fromEntries(vinculos.map((x) => [x.l.id, mostrarNoClube(x, salvo?.fichaNoClube, contexto)])));
+  const [naoChegou, setNaoChegou] = useState(false);
+  const [reabrir, setReabrir] = useState(false);
   const [preferencias, setPreferencias] = useState<Record<string, boolean>>(() => Object.fromEntries(vinculos.map(({ l, ficha }) => [l.id, salvo?.fichaClubes?.[l.id] ?? (ficha ? !!ficha.texto : l.id === contexto)])));
   const [detalhes, setDetalhes] = useState<Record<string, boolean>>(() => Object.fromEntries(vinculos.map(({ l, ficha }) => [l.id, salvo?.fichaClubesDetalhes?.[l.id] ?? (ficha ? !!(ficha.citacao || ficha.personagem) : l.id === contexto)])));
-  const [respostas, setRespostas] = useState<Record<string, RespostaDaFicha[]>>(() => Object.fromEntries(vinculos.map(({ l, ficha }) => [l.id, ficha?.respostas ?? []])));
+  const [respostas, setRespostas] = useState<Record<string, RespostaDaFicha[]>>(() => ({ ...Object.fromEntries(vinculos.map(({ l, ficha }) => [l.id, ficha?.respostas ?? []])), ...respostasEmEspera(livro.id) }));
   const [confirmou, setConfirmou] = useState(false);
   const [ocupado, setOcupado] = useState(false);
   const eu = useMeuId();
   const [rascunho] = useState(() => {
     const local = lerRascunho(livro.id, partida);
-    return local ? completarFicha(local, vinculos, false) : null;
+    return local ? completarFicha(local, vinculos, jaUnificada, semTexto) : null;
   });
   const [conflitos] = useState(() => vinculos.filter(({ ficha }) => ficha && conflitosFicha(rascunho ?? partida, ficha)));
   const [v, setV] = useState(rascunho ?? partida);
@@ -126,41 +149,57 @@ function Ficha({ livro, salvo, vinculos, contexto, terminou, voltar }: { livro: 
     setErro(problema);
     if (problema || ocupado) return;
     if (conflitos.length && !confirmou && !window.confirm("Existem avaliações anteriores diferentes. Deseja salvar a ficha atual na estante e nos clubes, conforme suas opções de compartilhamento?")) return;
+    const saem = vinculos.filter(({ l, ficha }) => ficha && !noClube[l.id]);
+    if (saem.length && !window.confirm(`Tirar sua ficha de ${saem.map((x) => x.nome).join(", ")}? As respostas às perguntas do clube serão apagadas. A ficha continua na sua estante.`)) return;
+    if (useNuvem.getState().usuario?.id !== eu && (eu || useNuvem.getState().usuario)) { setErro("Sua conta mudou. Abra a ficha novamente."); return; }
     setOcupado(true);
+    setNaoChegou(false);
     salvando.current = true;
-    guardarRascunho(livro.id, v);
-    try {
-      // Revalida todos os vínculos antes de gravar e evita escrever com uma sessão diferente.
-      const atuais = await vinculosDaFicha(livro);
-      if (atuais.some(({ l }) => !vinculos.some(x => x.l.id === l.id)) || vinculos.some(({ l }) => !atuais.some(x => x.l.id === l.id))) throw new Error("Vínculos alterados");
-      await sincronizarFicha(v, atuais, preferencias, detalhes, respostas, eu);
-    } catch {
-      salvando.current = false;
-      setOcupado(false);
-      setErro("Não foi possível sincronizar a ficha com o clube. Seu rascunho está salvo neste aparelho. Tente novamente.");
-      return;
-    }
-    if (useNuvem.getState().usuario?.id !== eu && (eu || useNuvem.getState().usuario)) { setErro("Sua conta mudou. Abra a ficha novamente."); setOcupado(false); salvando.current = false; return; }
-    const atual = livroNaEstante(usePerfil.getState().livros, livro);
+
+    // 1. a ficha pessoal é a principal: salva primeiro, sempre
+    const antes = livroNaEstante(usePerfil.getState().livros, livro);
+    const base = antes ?? { id: livro.id, titulo: livro.titulo, autor: livro.autor, capa: livro.capa };
     const agora = new Date().toISOString();
+    const temClube = semClubes || vinculos.length > 0;
     pausarCelebracoes(true); // a comemoração convida a avaliar, e a pessoa acabou de fazer isso
     try {
-      editarLivro(atual ?? { id: livro.id, titulo: livro.titulo, autor: livro.autor, capa: livro.capa }, {
-        ...paraLivro(v, atual, daEstante),
-        fichaUnificadaEm: agora,
-        fichaClubes: { ...atual?.fichaClubes, ...preferencias },
-        fichaClubesDetalhes: { ...atual?.fichaClubesDetalhes, ...detalhes },
-        ...(viraLido ? { status: "lido" as const, paginas: atual?.paginas ?? livro.paginas } : {}),
-        ...(temConteudo(v) || atual?.fichaEm ? { fichaEm: atual?.fichaEm ?? agora, fichaEditadaEm: agora } : {}),
+      editarLivro(base, {
+        ...paraLivro(v, antes, daEstante),
+        // sem ter lido as fichas do clube, ainda não dá para dizer que as duas viraram uma
+        ...(semClubes ? {} : { fichaUnificadaEm: agora }),
+        fichaClubes: { ...antes?.fichaClubes, ...preferencias },
+        fichaClubesDetalhes: { ...antes?.fichaClubesDetalhes, ...detalhes },
+        fichaNoClube: { ...antes?.fichaNoClube, ...noClube },
+        fichaClubesPendente: temClube || undefined,
+        ...(v.texto.trim() ? { resenhaApagadaEm: undefined } : daEstante.texto ? { resenhaApagadaEm: agora } : {}),
+        ...(viraLido ? { status: "lido" as const, paginas: antes?.paginas ?? livro.paginas } : {}),
+        ...(temConteudo(v) || antes?.fichaEm ? { fichaEm: antes?.fichaEm ?? agora, fichaEditadaEm: agora } : {}),
       });
     } finally {
       setTimeout(() => pausarCelebracoes(false), 50);
     }
-    const id = atual?.id ?? livro.id;
+    const id = base.id;
     const atuais = usePerfil.getState().favoritos;
     if (atuais.includes(id) && (!v.favorito ? daEstante.favorito : noPerfil === false)) atualizar({ favoritos: atuais.filter((x) => x !== id) });
     else if (v.favorito && noPerfil && atuais.length < 6 && !atuais.includes(id)) atualizar({ favoritos: [...atuais, id] });
+
+    // 2. depois o clube recebe a cópia; se falhar, nada do que é seu se perde
+    try {
+      // revalida os vínculos antes de gravar
+      const novos = await vinculosDaFicha(livro);
+      if (novos.some(({ l }) => !vinculos.some(x => x.l.id === l.id)) || vinculos.some(({ l }) => !novos.some(x => x.l.id === l.id))) { setReabrir(true); throw new Error("Vínculos alterados"); }
+      await sincronizarFicha(v, novos, noClube, preferencias, detalhes, respostas, eu);
+    } catch {
+      salvando.current = false;
+      apagarRascunho(livro.id); // a ficha já está salva na estante
+      guardarRespostas(livro.id, respostas);
+      setOcupado(false);
+      setNaoChegou(true);
+      return;
+    }
+    if (temClube) editarLivro(livroNaEstante(usePerfil.getState().livros, livro) ?? base, { fichaClubesPendente: undefined });
     apagarRascunho(livro.id);
+    guardarRespostas(livro.id);
     router.push(contexto ? voltar : `/livro/${id}`);
   }
 
@@ -172,6 +211,8 @@ function Ficha({ livro, salvo, vinculos, contexto, terminou, voltar }: { livro: 
           <button type="button" onClick={recomecar} className="min-h-10 text-[13px] font-semibold underline">Descartar rascunho</button>
         </div>
       ) : null}
+      {semClubes ? <p role="status" className="mb-5 rounded-xl border border-linha px-3 py-2.5 text-[13px] text-cinza">Não conseguimos falar com seus clubes agora. Você pode avaliar normalmente: a ficha fica na sua estante e você envia depois.</p>
+        : salvo?.fichaClubesPendente && vinculos.length > 0 && !naoChegou ? <p role="status" className="mb-5 rounded-xl border border-linha px-3 py-2.5 text-[13px] text-cinza">Esta ficha ainda não chegou ao clube. Salve de novo para enviar.</p> : null}
       {conflitos.length > 0 && <div className="mb-5 space-y-3 rounded-xl border border-linha p-3 text-[13px]">
         <p className="font-semibold text-ameixa">Encontramos avaliações antigas diferentes</p>
         <p>Confira as versões antes de salvar. Você pode incorporar o conteúdo do clube e editar a ficha livremente.</p>
@@ -198,6 +239,11 @@ function Ficha({ livro, salvo, vinculos, contexto, terminou, voltar }: { livro: 
         }
       >
         {vinculos.map(({l, nome, perguntas}) => <ParteDaFicha key={l.id} nome={`Clube · ${nome}`} aberta>
+          <label className="flex min-h-11 items-center justify-between gap-3 text-[14px] font-semibold text-ameixa">
+            Mostrar minha ficha no clube
+            <input type="checkbox" role="switch" checked={!!noClube[l.id]} onChange={e => setNoClube(p => ({ ...p, [l.id]: e.target.checked }))} className="relative h-6 w-11 flex-none cursor-pointer appearance-none rounded-full bg-linha transition-colors before:absolute before:top-0.5 before:left-0.5 before:size-5 before:rounded-full before:bg-creme before:shadow before:transition-transform checked:bg-bordo checked:before:translate-x-5" />
+          </label>
+          {noClube[l.id] ? <>
           <label className="flex min-h-11 items-center gap-3 text-[14px] text-tinta">
             <input type="checkbox" checked={!!preferencias[l.id]} onChange={e => setPreferencias(p => ({ ...p, [l.id]: e.target.checked }))} className="size-5 accent-bordo" />
             Compartilhar minha resenha com o clube
@@ -211,6 +257,7 @@ function Ficha({ livro, salvo, vinculos, contexto, terminou, voltar }: { livro: 
             {p}
             <textarea rows={2} maxLength={600} value={respostas[l.id]?.find(r => r.pergunta === p)?.resposta ?? ""} onChange={e => { const resposta = e.target.value; setRespostas(rs => ({ ...rs, [l.id]: [...(rs[l.id] ?? []).filter(r => r.pergunta !== p), { pergunta: p, resposta }] })); }} className={`${campoDaFicha} mt-1.5 resize-y`} />
           </label>)}
+          </> : <p className="mb-1 text-[12px] text-cinza">{vinculos.find(x => x.l.id === l.id)?.ficha ? "Ao salvar, sua ficha sai do clube." : "O clube não vê esta ficha."}</p>}
         </ParteDaFicha>)}
       </CamposDaFicha>
       {viraLido ? <p className="mt-4 text-center text-[12px] text-cinza">O livro fica na sua estante como lido.</p> : null}
@@ -219,8 +266,14 @@ function Ficha({ livro, salvo, vinculos, contexto, terminou, voltar }: { livro: 
           {erro}
         </p>
       ) : null}
-      <button type="button" disabled={ocupado || (!temConteudo(v) && !v.favorito && !mexeu && !vinculos.some(x => x.ficha))} onClick={salvar} className={`${primaria} mt-4`}>
-        {ocupado ? "Salvando…" : "Salvar ficha"}
+      {naoChegou ? (
+        <div role="alert" className="mt-3 rounded-xl border border-linha px-3 py-2.5 text-[13px] text-ameixa">
+          <p>Salvo na sua estante, mas não chegou ao clube.</p>
+          <button type="button" onClick={() => router.push(`/livro/${salvo?.id ?? livro.id}`)} className="min-h-10 font-semibold text-bordo underline">Enviar depois</button>
+        </div>
+      ) : null}
+      <button type="button" disabled={ocupado || (!temConteudo(v) && !v.favorito && !mexeu && !salvo?.fichaClubesPendente && !vinculos.some(x => x.ficha))} onClick={reabrir ? () => window.location.reload() : salvar} className={`${primaria} mt-4`}>
+        {ocupado ? "Salvando…" : reabrir ? "Reabrir a ficha para enviar" : naoChegou ? "Tentar de novo" : "Salvar ficha"}
       </button>
       <p className="mt-2 text-center text-[12px] text-cinza">
         Aparece no seu perfil e na página do livro.{" "}
@@ -237,7 +290,6 @@ function Avaliar({ livro }: { livro: LivroSalvo }) {
   const salvo = livroNaEstante(livros, livro);
   const [vinculos, setVinculos] = useState<VinculoFicha[]>();
   const [falhou, setFalhou] = useState(false);
-  const [tentativa, setTentativa] = useState(0);
   const [leu, setLeu] = useState(false);
   const eu = useMeuId();
   const estado = useNuvem(s => s.estado);
@@ -250,7 +302,7 @@ function Avaliar({ livro }: { livro: LivroSalvo }) {
     void vinculosDaFicha(livro).then(rs => { if (vivo) setVinculos(rs); }).catch(() => { if (vivo) setFalhou(true); });
     return () => { vivo = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [eu, livro.id, tentativa, estado === "carregando"]);
+  }, [eu, livro.id, estado === "carregando"]);
   const contexto = vinculos?.find(x => x.l.id === clubeLivro);
   const voltar = contexto ? `/clubes/${contexto.l.clube_id}/livro/${contexto.l.id}` : `/livro/${livro.id}`;
   const temFichaClube = vinculos?.some(x => x.ficha);
@@ -258,10 +310,9 @@ function Avaliar({ livro }: { livro: LivroSalvo }) {
   const perguntar = !leu && !contexto && !temFichaClube && !jaTemAlgo && (!salvo || salvo.status === "quero" || (salvo.status ?? "lendo") === "lendo");
   return <>
     <Cabecalho livro={livro} voltar={voltar} />
-    {falhou ? <div className="mt-7"><p role="alert" className="text-[14px] text-erro">Não foi possível consultar suas fichas do clube.</p><button onClick={() => setTentativa(t => t + 1)} className={`${secundaria} mt-3`}>Tentar novamente</button></div>
-      : vinculos === undefined ? <p role="status" className="mt-7 text-[14px] text-cinza">Carregando sua ficha…</p>
+    {vinculos === undefined && !falhou ? <p role="status" className="mt-7 text-[14px] text-cinza">Carregando sua ficha…</p>
       : perguntar ? <JaLeu livro={livro} salvo={salvo} aoDizerQueLeu={() => setLeu(true)} />
-      : <Ficha livro={livro} salvo={salvo} vinculos={vinculos} contexto={contexto?.l.id} terminou={leu || !!temFichaClube || !!contexto} voltar={voltar} />}
+      : <Ficha livro={livro} salvo={salvo} vinculos={vinculos ?? []} semClubes={falhou} contexto={contexto?.l.id} terminou={leu || !!temFichaClube || !!contexto} voltar={voltar} />}
   </>;
 }
 

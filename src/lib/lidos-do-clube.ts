@@ -60,6 +60,8 @@ export async function completarLidos(livros: LivroDoClube[]): Promise<LidoSemMim
   for (const l of antigos) {
     if (resolvidos.has(l.id) || tenhoAntiga(l, eu)) continue;
     const meu = estante.find((x) => mesmaObra(x, l.livro));
+    // a pessoa escolheu não mostrar a ficha neste clube
+    if (meu?.fichaNoClube?.[l.id] === false) continue;
     if (meu?.status !== "lido") perguntas.push({ l, pergunta: "leu", meu });
     else if (!meu.nota) perguntas.push({ l, pergunta: "nota", meu });
     else {

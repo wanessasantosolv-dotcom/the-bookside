@@ -64,6 +64,11 @@ function FichaNoLivro({ livro, onExcluir }: { livro: LivroSalvo; onExcluir: () =
             Sua ficha {livro.amei ? <span role="img" aria-label="favorito" className="text-bordo">♥</span> : null}
           </p>
           {livro.nota ? <NotaDaFicha nota={livro.nota} /> : <p className="text-[13px] text-cinza">sem nota</p>}
+          {livro.fichaClubesPendente ? (
+            <Link href={`/livro/${livro.id}/avaliar`} className="flex min-h-10 items-center text-[13px] font-semibold text-bordo underline">
+              não chegou ao clube · tentar de novo
+            </Link>
+          ) : null}
           {quando ? (
             <p className="text-[12px] text-cinza">
               {livro.status === "abandonado" ? "parou em" : "terminou em"} {quando}
@@ -533,7 +538,7 @@ export default function LivroPage() {
                           return;
                         try {
                           await apagarFichaUnificada(livro);
-                          editarLivro(base, { ...fichaApagada, fichaUnificadaEm: undefined, fichaClubes: undefined, fichaClubesDetalhes: undefined, trechos: livro.trechos?.map(t => ({ ...t, naFicha: undefined })) });
+                          editarLivro(base, { ...fichaApagada, fichaUnificadaEm: undefined, fichaClubes: undefined, fichaClubesDetalhes: undefined, fichaNoClube: undefined, fichaClubesPendente: undefined, resenhaApagadaEm: undefined, trechos: livro.trechos?.map(t => ({ ...t, naFicha: undefined })) });
                         } catch {
                           alert("Não foi possível excluir a ficha dos clubes. Tente novamente.");
                         }

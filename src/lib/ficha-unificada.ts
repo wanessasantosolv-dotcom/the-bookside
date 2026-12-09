@@ -27,14 +27,14 @@ export async function vinculosDaFicha(obra: LivroSalvo): Promise<VinculoFicha[]>
 }
 
 /** A ficha pessoal é a fonte principal. Dados antigos do clube completam lacunas uma única vez. */
-export function completarFicha(base: ValoresDaFicha, vinculos: VinculoFicha[], unificada: boolean): ValoresDaFicha {
+export function completarFicha(base: ValoresDaFicha, vinculos: VinculoFicha[], unificada: boolean, semTexto = false): ValoresDaFicha {
   if (unificada) return base;
   let v = { ...base, notas: { ...base.notas }, trechos: [...base.trechos] };
   for (const { ficha: f, l } of vinculos) {
     if (!f) continue;
     const notas = soComNota(f.notas);
     v = { ...v, nota: v.nota || Number(f.nota) || 0, notas: { ...notas, ...soComNota(v.notas) },
-      texto: v.texto || f.texto || "", spoiler: v.texto ? v.spoiler : f.spoiler,
+      texto: v.texto || (semTexto ? "" : f.texto || ""), spoiler: v.texto ? v.spoiler : !semTexto && f.spoiler,
       personagem: v.personagem || f.personagem || "" };
     if (f.citacao && !v.trechos.some(t => t.texto.trim() === f.citacao!.trim() || t.texto.trim().slice(0, 400) === f.citacao!.trim())) v.trechos.push({ texto: f.citacao, naFicha: true });
     if (!v.fim && l.encerrado_em) v = { ...v, quando: "dia", fim: diaDaData(l.encerrado_em) ?? "" };
@@ -62,9 +62,17 @@ export function projetarFicha(v: ValoresDaFicha, compartilhar: boolean, detalhes
     respostas: respostas.filter(r => r.resposta.trim()).map(r => ({ ...r, resposta: r.resposta.trim() })) };
 }
 
-export async function sincronizarFicha(v: ValoresDaFicha, vinculos: VinculoFicha[], preferencias: Record<string, boolean>, detalhes: Record<string, boolean>, respostas: Record<string, RespostaDaFicha[]>, eu: string | null) {
+/** Sem escolha guardada: aparece na leitura atual do clube, onde já existe ficha e quando se veio do clube. */
+export const mostrarNoClube = ({ l, ficha }: VinculoFicha, escolhas?: Record<string, boolean>, contexto?: string) =>
+  escolhas?.[l.id] ?? (!!ficha || l.estado === "lendo" || l.id === contexto);
+
+export async function sincronizarFicha(v: ValoresDaFicha, vinculos: VinculoFicha[], noClube: Record<string, boolean>, preferencias: Record<string, boolean>, detalhes: Record<string, boolean>, respostas: Record<string, RespostaDaFicha[]>, eu: string | null) {
   for (const { l, ficha } of vinculos) {
     if (meuId() !== eu || !eu) throw new Error("Conta alterada");
+    if (!noClube[l.id]) {
+      if (ficha) await apagarFicha(l);
+      continue;
+    }
     const dados = projetarFicha(v, !!preferencias[l.id], !!detalhes[l.id], respostas[l.id] ?? ficha?.respostas ?? []);
     if (!ficha && !dados.nota && !dados.texto && !dados.citacao && !dados.personagem && !dados.respostas.length) continue;
     await salvarFicha(l, dados, !!ficha);
@@ -72,6 +80,18 @@ export async function sincronizarFicha(v: ValoresDaFicha, vinculos: VinculoFicha
   invalidarReviewsDoClube();
 }
 
+
+/** Apagar a resenha na estante apaga também a cópia que está nos clubes. */
+export async function retirarResenhaDosClubes(livro: LivroSalvo) {
+  const eu = meuId();
+  for (const { l, ficha } of await vinculosDaFicha(livro)) {
+    if (meuId() !== eu) throw new Error("Conta alterada");
+    if (!ficha?.texto) continue;
+    const { notas, nota, personagem, citacao, respostas } = ficha;
+    await salvarFicha(l, { notas, nota, personagem, citacao, respostas, texto: null, spoiler: false }, true);
+  }
+  invalidarReviewsDoClube();
+}
 
 export async function apagarFichaUnificada(livro: LivroSalvo) {
   const eu = meuId();

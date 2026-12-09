@@ -60,7 +60,7 @@ test("salvar ficha única atualiza a projeção em cada clube, preservando as re
   t.mock.method(clubes, "salvarFicha", async (l, f, existia) => chamadas.push({ id: l.id, ...f, existia }));
   const outro = { ...vinculo, l: { ...vinculo.l, id: "outro-clube" }, ficha: undefined };
   const v = completarFicha(fichaVazia, [vinculo], false);
-  await sincronizarFicha({...v, nota: 4.5}, [vinculo, outro], {"clube-livro": true}, {"clube-livro": true}, {"clube-livro": [{pergunta: "Gostou?", resposta: "Sim"}]}, "leitora");
+  await sincronizarFicha({...v, nota: 4.5}, [vinculo, outro], {"clube-livro": true, [outro.l.id]: true}, {"clube-livro": true}, {"clube-livro": true}, {"clube-livro": [{pergunta: "Gostou?", resposta: "Sim"}]}, "leitora");
   assert.equal(chamadas.length, 2);
   assert.equal(chamadas[0].nota, 4.5);
   assert.equal(chamadas[1].nota, 4.5);
@@ -69,4 +69,25 @@ test("salvar ficha única atualiza a projeção em cada clube, preservando as re
   assert.equal(chamadas[0].existia, true);
   assert.equal(chamadas[1].existia, false);
   assert.equal(chamadas[0].respostas[0].resposta, "Sim");
+});
+
+test("com o clube desligado a ficha sai de lá e nada é enviado", async (t) => {
+  const { sincronizarFicha, mostrarNoClube } = require("../src/lib/ficha-unificada.ts");
+  const clubes = require("../src/lib/clubes.ts");
+  const social = require("../src/lib/social.ts");
+  const chamadas = [];
+  t.mock.method(social, "meuId", () => "leitora");
+  t.mock.method(clubes, "salvarFicha", async () => chamadas.push("salvar"));
+  t.mock.method(clubes, "apagarFicha", async () => chamadas.push("apagar"));
+  await sincronizarFicha({ ...fichaVazia, nota: 5 }, [vinculo], { "clube-livro": false }, {}, {}, {}, "leitora");
+  await sincronizarFicha({ ...fichaVazia, nota: 5 }, [{ ...vinculo, ficha: undefined }], { "clube-livro": false }, {}, {}, {}, "leitora");
+  assert.deepEqual(chamadas, ["apagar"]);
+  // sem escolha guardada: ligado na leitura atual, desligado no livro que o clube já encerrou
+  assert.equal(mostrarNoClube({ l: { id: "a", estado: "lendo" } }), true);
+  assert.equal(mostrarNoClube({ l: { id: "a", estado: "lido" } }), false);
+});
+
+test("resenha apagada de propósito não volta do clube", () => {
+  assert.equal(completarFicha(fichaVazia, [vinculo], false, true).texto, "");
+  assert.equal(completarFicha(fichaVazia, [vinculo], false, true).personagem, "Leila");
 });
