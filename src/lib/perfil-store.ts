@@ -189,7 +189,7 @@ export type EstantePropria = {
 export type ItemDeLista = { id: string; titulo: string; autor: string; capa?: string; paginas?: number; adicionadoEm: string };
 
 export type Perfil = {
-  selosLiterarios?: Record<string, import("@/lib/conquistas").SeloLiterario & { registradoEm: string }>;
+  selosLiterarios?: Record<string, import("@/lib/conquistas").SeloGuardado>;
   email: string | null;
   nome: string;
   usuario: string;
@@ -460,7 +460,7 @@ export const usePerfil = create<Perfil & Acoes>()(
         };
       }),
       removerLivro: (id) =>
-        set((s) => ({
+        set((s) => (acao(), {
           livros: s.livros.filter((l) => l.id !== id),
           favoritos: s.favoritos.filter((f) => f !== id),
           removidos: tirarDaLista(s.removidos, id),

@@ -13,7 +13,7 @@ Uma área por vez: investigar → propor → **esperar aprovação** → impleme
 | 3 | Leitura, biblioteca e status | P1 | Aguardando validação | testar releitura e clube na conta real | Média | — | status coerentes em todas as telas |
 | 4 | Navegação e início | P1 | Aguardando validação | testar desafios na conta real | Baixa | — | um só acesso por destino |
 | 5 | Descobrir e estantes públicas | P1 | Pronta, aguardando publicação | rodar `estabilizacao-perfis-publicos.sql` no Supabase; testar com duas contas reais | Média | 1 | fluxos testados com duas contas |
-| 6 | Conquistas | P1 | Analisada em parte | dois sistemas ao mesmo tempo; selos genéricos; página longa | Média/alta | 3 | um sistema só, regras testadas |
+| 6 | Conquistas | P1 | Pronta, aguardando publicação | testar na conta real; o dia de leitura continua registrado quando se desfaz um “já li” | Média/alta | 3 | um sistema só, regras testadas |
 | 7 | Perfil e aparência | P2 | Não analisada | abas novas no perfil público (confirmar); carteirinha no iOS; temas | Baixa/média | — | persistência e Safari conferidos |
 | 8 | Temas dos clubes | P2 | Não analisada | seis temas distintos e completos | Média | — | temas aplicados em todas as telas |
 | 9 | Compartilhar e stories | P2 | Não analisada | exportação no celular; prévia igual à imagem | Média | — | testado no iPhone |

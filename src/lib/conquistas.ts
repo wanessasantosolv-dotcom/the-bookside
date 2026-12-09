@@ -4,32 +4,14 @@ import { diasDeLeitura, generoDoLivro, paginasDoLivro } from "@/lib/numeros";
 import type { LivroSalvo, Perfil } from "@/lib/perfil-store";
 
 /*
- * As conquistas (selos): chegam sozinhas, conforme a pessoa lê. Tudo é
- * calculado com os livros que já estão na estante — nada novo no banco.
- * Cada trilha tem níveis; o selo mostra o nível alcançado com estrelinhas.
+ * As conquistas: chegam sozinhas, conforme a pessoa lê. Cada selo tem um
+ * critério (calculado com o que já está na estante) e os selos de um mesmo
+ * assunto formam uma série, com níveis. O que foi ganho fica registrado no
+ * perfil (`selosLiterarios`).
  */
 
+/** o desenho do selo (ver SeloConquista) */
 export type TrilhaId = "livros" | "paginas" | "seguidos" | "paises" | "tijolo" | "maratona" | "resenhas" | "generos" | "foco" | "meta" | "amigos";
-
-export type Conquista = {
-  id: TrilhaId;
-  /** níveis alcançados (0 = ainda não tem) */
-  nivel: number;
-  niveis: number[];
-  /** rótulos curtos de cada nível (os chips do detalhe) */
-  rotulos: string[];
-  /** o nome do selo no nível alcançado (ou do primeiro, se ainda não tem) */
-  nome: string;
-  valor: number;
-  /** quanto já andou até o próximo nível (0 a 1); undefined quando não dá para medir */
-  progresso?: number;
-  /** a frase de baixo: onde está e o que vem */
-  texto: string;
-  /** a frase da tela de conquista */
-  frase: string;
-  /** o próximo nível: nome e quanto falta (ex. "10 mil páginas", "faltam 1.485 páginas") */
-  proxima?: { nome: string; falta: string };
-};
 
 type Entrada = {
   livros: LivroSalvo[];
@@ -41,9 +23,6 @@ type Entrada = {
   social?: { clubes: number; criados: number; coreads: number };
   perfil?: Pick<Perfil, "favoritos" | "estantesProprias" | "bookside" | "gostos" | "caderno">;
 };
-
-const mil = (n: number) => n.toLocaleString("pt-BR");
-const plural = (n: number, um: string, varios: string) => `${mil(n)} ${n === 1 ? um : varios}`;
 
 /** o maior número de dias seguidos com leitura registrada */
 export function maiorSequencia(livros: LivroSalvo[]) {
@@ -67,101 +46,6 @@ export function maiorSequencia(livros: LivroSalvo[]) {
   return maior;
 }
 
-function trilha(id: TrilhaId, valor: number, niveis: number[], rotulos: string[], nomes: string[], texto: (nivel: number, proximo?: number) => string, frase: (nivel: number) => string, opc: { menor?: boolean; unidade?: [string, string] } = {}): Conquista {
-  // "menor": quanto menor o valor, melhor (maratona em dias); 0 = sem dado
-  const nivel = niveis.filter((n) => (opc.menor ? valor > 0 && valor <= n : valor >= n)).length;
-  const proximo = niveis[nivel];
-  const anterior = opc.menor ? 0 : nivel ? niveis[nivel - 1] : 0;
-  const progresso = proximo === undefined ? 1 : opc.menor ? undefined : Math.max(0, Math.min(1, (valor - anterior) / (proximo - anterior)));
-  const falta = proximo === undefined ? 0 : proximo - valor;
-  const proxima = proximo === undefined ? undefined : { nome: nomes[nivel], falta: opc.unidade && falta > 0 ? `${falta === 1 ? "falta" : "faltam"} ${plural(falta, ...opc.unidade)}` : texto(nivel, proximo).split(" · ")[0] };
-  return { id, nivel, niveis, rotulos, nome: nomes[Math.max(0, nivel - 1)], valor, progresso: progresso || undefined, texto: texto(nivel, proximo), frase: frase(Math.max(1, nivel)), proxima };
-}
-
-export function calcularConquistas({ livros, meta, paises, juntas }: Entrada): Conquista[] {
-  const lidos = leiturasConcluidas(livros);
-  const unicos = registrosUnicos(livros);
-  const lidosUnicos = unicos.filter((l) => l.status === "lido");
-  const paginas = lidos.reduce((t, l) => t + (paginasDoLivro(l) ?? 0), 0);
-  const seguidos = maiorSequencia(livros);
-  const maiorLivro = Math.max(0, ...lidosUnicos.map((l) => paginasDoLivro(l) ?? 0));
-  const rapidos = lidos.filter((l) => (paginasDoLivro(l) ?? 0) >= 100).map(diasDeLeitura).filter((d): d is number => !!d);
-  const maisRapido = rapidos.length ? Math.min(...rapidos) : 0;
-  const resenhas = unicos.filter((l) => l.resenha?.trim()).length;
-  const generos = new Set(lidosUnicos.map((l) => generoDoLivro(l)).filter((g): g is string => !!g)).size;
-  const minutos = unicos.reduce((t, l) => t + (l.sessoes ?? []).reduce((m, s) => m + (s.minutos || 0), 0), 0);
-  const horas = Math.floor(minutos / 60);
-  const ano = new Date().getFullYear();
-  const noAno = concluidasNoAno(livros, ano).length;
-  const listaPaises = new Set<string>();
-  for (const l of lidosUnicos) {
-    const p = l.autoriaPais ?? paises?.[l.autor?.toLowerCase() ?? ""];
-    if (p?.nome) listaPaises.add(p.nome);
-  }
-  const nPaises = listaPaises.size;
-
-  const lista: Conquista[] = [
-    trilha("livros", lidos.length, [1, 10, 50, 100], ["1 livro", "10", "50", "100"], ["primeiro livro", "primeiros 10", "50 livros", "100 livros"],
-      (n, p) => `${plural(lidos.length, "livro lido", "livros lidos")}${p ? ` · próximo: ${p}` : ""}`,
-      (n) => n === 1 && lidos.length === 1 ? "Seu primeiro livro terminado no the bookside." : `Você já terminou ${mil(lidos.length)} livros.`, { unidade: ["livro", "livros"] }),
-    trilha("paginas", paginas, [1000, 10000, 25000, 50000], ["1 mil", "10 mil", "25 mil", "50 mil"], ["mil páginas", "10 mil páginas", "25 mil páginas", "50 mil páginas"],
-      (n, p) => `${plural(paginas, "página", "páginas")}${p ? ` · próximo: ${mil(p / 1000)} mil` : ""}`,
-      () => `Somando todos os livros, já são ${mil(paginas)} páginas.`, { unidade: ["página", "páginas"] }),
-    trilha("seguidos", seguidos, [7, 30, 100], ["7 dias", "30", "100"], ["7 dias seguidos", "30 dias seguidos", "100 dias seguidos"],
-      (n, p) => `${seguidos ? `recorde: ${plural(seguidos, "dia", "dias")}` : "registre a leitura em dias seguidos"}${p ? ` · próximo: ${p}` : ""}`,
-      (n) => `Você leu ${[7, 30, 100][n - 1]} dias seguidos, sem pular nenhum.`, { unidade: ["dia", "dias"] }),
-    trilha("paises", nPaises, [5, 13, 25, 50], ["5 países", "13", "25", "50"], ["passaporte", "volta ao mundo", "25 países", "50 países"],
-      (n, p) => `${plural(nPaises, "país", "países")}${p ? ` · próximo: ${p}` : ""}`,
-      () => `Você já leu autores de ${plural(nPaises, "país", "países")}.`, { unidade: ["país", "países"] }),
-    trilha("tijolo", maiorLivro, [500, 800, 1000], ["500 págs", "800", "1.000"], ["tijolão", "tijolão", "tijolão"],
-      (n, p) => p ? `terminar um livro com mais de ${mil(p)} páginas` : `o maior: ${mil(maiorLivro)} páginas`,
-      () => `Você terminou um livro de ${mil(maiorLivro)} páginas.`),
-    trilha("maratona", maisRapido, [3, 1], ["3 dias", "1 dia"], ["maratona", "num dia só"],
-      (n) => n === 2 ? "um livro inteiro num dia só" : n === 1 ? "próximo: um livro num dia só" : "terminar um livro em até 3 dias",
-      (n) => n === 2 ? "Você leu um livro inteiro num dia só." : "Você terminou um livro em até 3 dias.", { menor: true }),
-    trilha("resenhas", resenhas, [1, 10, 50], ["1", "10", "50"], ["primeira resenha", "10 resenhas", "50 resenhas"],
-      (n, p) => `${resenhas ? plural(resenhas, "resenha", "resenhas") : "escrever uma resenha"}${p && resenhas ? ` · próximo: ${p}` : ""}`,
-      () => `Você já escreveu ${plural(resenhas, "resenha", "resenhas")}.`, { unidade: ["resenha", "resenhas"] }),
-    trilha("generos", generos, [5, 10, 15], ["5", "10", "15"], ["de tudo um pouco", "10 gêneros", "15 gêneros"],
-      (n, p) => p ? `${generos} de ${p} gêneros diferentes` : `${generos} gêneros diferentes`,
-      () => `Você já leu ${generos} gêneros diferentes.`, { unidade: ["gênero", "gêneros"] }),
-    trilha("foco", horas, [10, 50, 100], ["10 h", "50 h", "100 h"], ["hora do café", "50 horas de foco", "100 horas de foco"],
-      (n, p) => p ? `${horas} de ${p} horas em foco` : `${horas} horas em foco`,
-      () => `Você já passou ${horas} horas lendo no modo foco.`, { unidade: ["hora", "horas"] }),
-    trilha("meta", meta && noAno >= meta ? 1 : 0, [1], [String(ano)], [`meta de ${ano}`],
-      (n) => !meta ? "definir uma meta para o ano" : n ? `${noAno} de ${meta} livros em ${ano}` : `faltam ${meta - noAno} para a meta de ${meta}`,
-      () => `Você bateu a meta de ${meta} livros em ${ano}.`),
-  ];
-  const metaC = lista.find((c) => c.id === "meta")!;
-  metaC.progresso = meta && !metaC.nivel ? Math.min(1, noAno / meta) || undefined : undefined;
-  if (juntas !== undefined)
-    lista.push(trilha("amigos", juntas, [1, 5, 10], ["1", "5", "10"], ["leitura junto", "5 leituras junto", "10 leituras junto"],
-      (n, p) => juntas ? `${plural(juntas, "leitura junto", "leituras junto")}${p ? ` · próximo: ${p}` : ""}` : "terminar um livro lendo junto com alguém",
-      () => `Você terminou ${plural(juntas, "livro lendo junto", "livros lendo junto")} com alguém.`, { unidade: ["leitura junto", "leituras junto"] }));
-  return lista;
-}
-
-// ───────── o que já foi comemorado neste aparelho ─────────
-
-const CHAVE = "bookside-conquistas-vistas";
-export function niveisVistos(): Partial<Record<TrilhaId, number>> | null {
-  try {
-    const t = localStorage.getItem(CHAVE);
-    return t ? JSON.parse(t) : null;
-  } catch {
-    return null;
-  }
-}
-export function guardarVistos(v: Partial<Record<TrilhaId, number>>) {
-  try {
-    localStorage.setItem(CHAVE, JSON.stringify(v));
-  } catch {
-    /* sem armazenamento */
-  }
-}
-
-
-// Catálogo novo: critérios independentes, sem substituir as trilhas legadas.
 export type SeloLiterario = { id: string; nome: string; categoria: string; alvo: number; valor: number; livros: { id: string; titulo: string; autor: string; capa?: string }[] };
 export function calcularSelosLiterarios({ livros, meta, perfil, juntas, social }: Entrada): SeloLiterario[] {
   const unicos = registrosUnicos(livros);
@@ -174,12 +58,22 @@ export function calcularSelosLiterarios({ livros, meta, perfil, juntas, social }
   serie("Uma vida entre livros", "lidos", ["Era uma vez", "Só mais um capítulo", "Dez vidas", "Entre mundos", "Alma de biblioteca", "Cem histórias", "Uma vida de histórias"], [1,5,10,25,50,100,500], lidos);
   const releituras = unicos.filter(l => (l.releituras?.length ?? 0) + Number(l.status === "lido") >= 2);
   serie("Uma vida entre livros", "releituras", ["De volta para casa", "Velhos amigos"], [1,5], releituras, releituras.reduce((n,l) => n + Math.max(0,(l.releituras?.length ?? 0) + Number(l.status === "lido") - 1),0));
-  adicionar("calhamaco", "O calhamaço", "Uma vida entre livros", 1, lidos.filter(l => (paginasDoLivro(l) ?? 0) >= 600));
+  // livros grandes: o valor é o maior número de páginas terminado
+  const maior = Math.max(0, ...lidos.map(l => paginasDoLivro(l) ?? 0));
+  for (const [id, nome, alvo] of [["tijolo-500","Tijolão",500],["calhamaco","O calhamaço",600],["tijolo-800","Tijolão de 800",800],["tijolo-1000","Tijolão de mil",1000]] as const)
+    adicionar(id, nome, "Uma vida entre livros", alvo, lidos.filter(l => (paginasDoLivro(l) ?? 0) >= alvo), maior);
+  const curtos = lidos.filter(l => (paginasDoLivro(l) ?? 0) >= 100 && (diasDeLeitura(l) ?? 99) <= 3);
+  const numDia = curtos.filter(l => (diasDeLeitura(l) ?? 99) <= 1);
+  adicionar("maratona-3", "Maratona", "Pequenos rituais", 1, curtos);
+  adicionar("maratona-1", "Num dia só", "Pequenos rituais", 1, numDia);
+  const comFoco = unicos.filter(l => l.sessoes?.length);
+  const horas = Math.floor(comFoco.reduce((n,l) => n + (l.sessoes ?? []).reduce((m,x) => m + (x.minutos || 0), 0), 0) / 60);
+  serie("Pequenos rituais", "foco", ["Hora do café", "50 horas de foco", "100 horas de foco"], [10,50,100], comFoco, horas);
   const dias = unicos.filter(l => l.diasLeitura?.length || l.sessoes?.length);
   adicionar("primeiro-progresso", "Um dia de cada vez", "Pequenos rituais", 1, dias);
-  serie("Pequenos rituais", "sequencia", ["Ritual de leitura", "Semana entre páginas", "Meu pequeno ritual", "Um mês de histórias"], [3,7,15,30], dias, maiorSequencia(livros));
-  const pag = lidos.filter(l => (paginasDoLivro(l) ?? 0) > 0 && l.formato !== "audio");
-  serie("Pequenos rituais", "paginas", ["Mil páginas depois", "Mar de palavras", "Oceano de histórias"], [1000,10000,50000], pag, pag.reduce((n,l) => n + (paginasDoLivro(l) ?? 0),0));
+  serie("Pequenos rituais", "sequencia", ["Ritual de leitura", "Semana entre páginas", "Meu pequeno ritual", "Um mês de histórias", "Cem dias de histórias"], [3,7,15,30,100], dias, maiorSequencia(livros));
+  const pag = lidos.filter(l => (paginasDoLivro(l) ?? 0) > 0);
+  serie("Pequenos rituais", "paginas", ["Mil páginas depois", "Mar de palavras", "25 mil páginas", "Oceano de histórias"], [1000,10000,25000,50000], pag, pag.reduce((n,l) => n + (paginasDoLivro(l) ?? 0),0));
   const ano = new Date().getFullYear();
   const noAno = concluidasNoAno(livros, ano);
   if (meta && meta > 0) {
@@ -199,7 +93,7 @@ export function calcularSelosLiterarios({ livros, meta, perfil, juntas, social }
 
   const porGenero = (g: string) => lidos.filter(l => generoDoLivro(l)?.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase() === g);
   const generos = lidos.filter(l => !!generoDoLivro(l));
-  serie("Além das páginas", "generos", ["Explorador de mundos", "Além do conhecido"], [5,10], generos, new Set(generos.map(l=>generoDoLivro(l)?.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim())).size);
+  serie("Além das páginas", "generos", ["Explorador de mundos", "Além do conhecido", "De tudo um mundo"], [5,10,15], generos, new Set(generos.map(l=>generoDoLivro(l)?.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim())).size);
   const autores = new Map<string, LivroSalvo[]>();
   for (const l of unicos.filter(l=>l.status==="lido" && l.autor?.trim())) {
     const k = l.autor.trim().toLowerCase();
@@ -223,7 +117,7 @@ export function calcularSelosLiterarios({ livros, meta, perfil, juntas, social }
   serie("Vozes que merecem ser ouvidas","mulheres",["Escritas por elas","Mulheres de palavras"],[5,25],mulheres.flat(),mulheres.length);
   const comPais = unicos.filter(l=>(l.status==="lido" || !!l.releituras?.length) && l.autoriaPais?.nome?.trim());
   const pais = (l: LivroSalvo) => l.autoriaPais?.codigo?.toUpperCase() || l.autoriaPais?.nome.trim().toLowerCase();
-  serie("O mundo em páginas","paises",["Passaporte literário","Cidadão do mundo"],[5,15],comPais,new Set(comPais.map(pais)).size);
+  serie("O mundo em páginas","paises",["Passaporte literário","Cidadão do mundo","25 países","50 países"],[5,15,25,50],comPais,new Set(comPais.map(pais)).size);
   const brasileiras = comPais.filter(l=>["BR","brasil","brazil"].includes(pais(l) ?? ""));
   adicionar("brasileiros","Raízes brasileiras","O mundo em páginas",5,brasileiras,new Set(brasileiras.map(l=>l.autor.trim().toLowerCase()).filter(Boolean)).size);
   const grupos = {
@@ -270,8 +164,139 @@ export function calcularSelosLiterarios({ livros, meta, perfil, juntas, social }
   adicionar("primeiro-clube","Encontrei minha gente","Histórias compartilhadas",1,[],social?.clubes ?? 0);
   adicionar("criar-clube","A mesa está posta","Histórias compartilhadas",1,[],social?.criados ?? 0);
   adicionar("iniciar-coread","Lendo lado a lado","Histórias compartilhadas",1,[],social?.coreads ?? 0);
-  if (juntas !== undefined) serie("Histórias compartilhadas","juntas",["Até a última página","Companhia literária"],[1,5],[],juntas);
+  if (juntas !== undefined) serie("Histórias compartilhadas","juntas",["Até a última página","Companhia literária","10 leituras junto"],[1,5,10],[],juntas);
   adicionar("saiu-estante","Finalmente saiu da estante","Entre segredos",1,unicos.filter(l=>l.status==="lido" && (l.historicoStatus ?? []).some((h,i,a)=>h.para==="quero" && a.slice(i+1).some(t=>t.para==="lendo" && Date.parse(t.em)-Date.parse(h.em)>=365*864e5))));
   adicionar("reencontro","Reencontro marcado","Entre segredos",1,unicos.filter(l=>l.status==="lido" && !!l.iniciadoEm && !!l.lidoEm && (l.releituras ?? []).some(r=>!!r.lidoEm && Date.parse(l.iniciadoEm!) - Date.parse(r.lidoEm!)>=365*864e5)));
   return selos;
+}
+
+/* ───────── as séries: um cartão por assunto, com níveis ───────── */
+
+export type SeloGuardado = SeloLiterario & { registradoEm: string; retiradoEm?: string };
+type Guardados = Record<string, SeloGuardado> | undefined;
+
+/** nome da série, desenho e unidade da contagem */
+const SERIES: Record<string, [string, TrilhaId, string?]> = {
+  lidos: ["livros lidos", "livros", "livros"], releituras: ["releituras", "livros", "releituras"],
+  tijolo: ["livros grandes", "tijolo", "páginas no maior livro"], maratona: ["maratona", "maratona"],
+  "primeiro-progresso": ["primeiro registro", "seguidos"], sequencia: ["dias seguidos", "seguidos", "dias"],
+  paginas: ["páginas lidas", "paginas", "páginas"], retomada: ["retomada", "seguidos"], foco: ["horas em foco", "foco", "horas"],
+  resenhas: ["resenhas", "resenhas", "resenhas"], trechos: ["trechos guardados", "resenhas", "trechos"],
+  fichas: ["fichas completas", "resenhas", "fichas"], canon: ["favoritos", "resenhas", "favoritos"],
+  estantes: ["suas listas", "livros", "listas"], "estante-publica": ["lista pública", "livros"],
+  fisico: ["livros físicos", "livros", "livros"], ebook: ["e-books", "livros", "livros"], audio: ["audiolivros", "foco", "livros"],
+  "horas-audio": ["horas ouvindo", "foco", "horas"], "todos-formatos": ["todos os formatos", "livros", "de cada formato"],
+  "nova-chance": ["segunda chance", "livros"], "pequenos-gigantes": ["livros curtos", "livros", "livros"],
+  "nota-maxima": ["nota máxima", "meta"], "meu-bookside": ["nas entrelinhas", "generos"], "foi-amor": ["releu um favorito", "livros"],
+  "fora-bolha": ["fora da bolha", "generos"], "favorito-inesperado": ["favorito inesperado", "generos"],
+  generos: ["gêneros diferentes", "generos", "gêneros"], "autor-coracao": ["mesmo autor", "livros", "livros"],
+  fantasia: ["fantasia", "generos", "livros"], romance: ["romance", "generos", "livros"], "ficcao-cientifica": ["ficção científica", "generos", "livros"],
+  classicos: ["clássicos", "generos", "livros"], "nao-ficcao": ["não ficção", "generos", "livros"], poesia: ["poesia", "generos", "livros"],
+  terror: ["terror", "generos", "livros"], biografia: ["biografia", "generos", "livros"], suspense: ["suspense e mistério", "generos", "livros"],
+  mulheres: ["autoras", "paises", "autoras"], "mulheres-mundo": ["autoras do mundo", "paises", "países"],
+  paises: ["países", "paises", "países"], brasileiros: ["autores brasileiros", "paises", "autores"],
+  latinoamericanos: ["autores latino-americanos", "paises", "autores"], africa: ["autores africanos", "paises", "autores"],
+  asia: ["autores asiáticos", "paises", "autores"], continentes: ["continentes", "paises", "continentes"], lusofonos: ["lusofonia", "paises", "países"],
+  "primeiro-clube": ["entrar num clube", "amigos"], "criar-clube": ["criar um clube", "amigos"], "iniciar-coread": ["começar um co-read", "amigos"],
+  juntas: ["leituras junto", "amigos", "leituras"], "saiu-estante": ["saiu da estante", "livros"], reencontro: ["reencontro", "livros"],
+};
+
+/** as séries que aparecem no perfil visto por outra pessoa (as mesmas de antes) */
+export const SERIES_NO_PERFIL_ALHEIO = ["lidos", "paginas", "sequencia", "paises", "tijolo", "maratona", "resenhas", "generos", "foco", "meta-"];
+
+export function serieDe(id: string) {
+  const meta = /^meta(?:-extra)?-(\d{4})$/.exec(id);
+  if (meta) return "meta-" + meta[1];
+  if (id === "calhamaco") return "tijolo";
+  return /^(.*)-\d+$/.exec(id)?.[1] ?? id;
+}
+
+export type Nivel = { id: string; nome: string; alvo: number; ganho: boolean; registradoEm?: string };
+export type Serie = {
+  id: string;
+  /** o assunto ("livros lidos") */
+  titulo: string;
+  desenho: TrilhaId;
+  /** o nome do selo mais alto já ganho, ou do primeiro a ganhar */
+  nome: string;
+  niveis: Nivel[];
+  ganhos: number;
+  /** 0 a 1 até o próximo nível */
+  progresso?: number;
+  texto: string;
+  proxima?: { nome: string; falta: string };
+  livros: SeloLiterario["livros"];
+  segredo: boolean;
+};
+
+const numero = (n: number) => n.toLocaleString("pt-BR");
+
+/** junta o que foi calculado agora com o que já está registrado */
+export function montarSeries(calculados: SeloLiterario[], guardados?: Guardados): Serie[] {
+  const selos = new Map<string, SeloLiterario>();
+  for (const g of Object.values(guardados ?? {})) if (!g.retiradoEm) selos.set(g.id, g);
+  for (const c of calculados) selos.set(c.id, c);
+  const porSerie = new Map<string, SeloLiterario[]>();
+  for (const x of selos.values()) {
+    const k = serieDe(x.id);
+    porSerie.set(k, [...(porSerie.get(k) ?? []), x]);
+  }
+  return [...porSerie].map(([id, itens]) => {
+    const ordem = [...itens].sort((a, b) => a.alvo - b.alvo);
+    const niveis: Nivel[] = ordem.map((x) => {
+      const g = guardados?.[x.id];
+      const registrado = g && !g.retiradoEm ? g.registradoEm : undefined;
+      return { id: x.id, nome: x.nome, alvo: x.alvo, ganho: !!registrado || x.valor >= x.alvo, registradoEm: registrado };
+    });
+    const ganhos = niveis.filter((n) => n.ganho).length;
+    const topo = [...niveis].reverse().find((n) => n.ganho);
+    const prox = niveis.find((n) => !n.ganho);
+    const atual = prox ? ordem.find((x) => x.id === prox.id)! : ordem[ordem.length - 1];
+    const ano = id.startsWith("meta-") ? id.slice(5) : null;
+    const [titulo, desenho, unidade] = ano ? ([`meta de ${ano}`, "meta", "livros"] as const) : (SERIES[id] ?? [ordem[0].nome, "livros" as TrilhaId]);
+    const valor = Math.min(atual.valor, atual.alvo);
+    const contagem = prox && atual.alvo > 1 ? `${numero(valor)} de ${numero(atual.alvo)}${unidade ? " " + unidade : ""}` : "";
+    const falta = prox ? atual.alvo - valor : 0;
+    return {
+      id, titulo, desenho, niveis, ganhos,
+      nome: (topo ?? niveis[0]).nome,
+      progresso: prox && atual.alvo > 1 && valor > 0 ? valor / atual.alvo : undefined,
+      texto: [topo?.nome ?? "", prox ? contagem || (topo ? `próximo: ${prox.nome}` : "ainda não") : ""].filter(Boolean).join(" · "),
+      proxima: prox ? { nome: prox.nome, falta: atual.alvo > 1 ? `${falta === 1 ? "falta" : "faltam"} ${numero(falta)}` : "ainda não" } : undefined,
+      livros: [...new Map(ordem.flatMap((x) => x.livros).map((l) => [l.id, l])).values()],
+      segredo: ordem.some((x) => x.categoria === "Entre segredos"),
+    };
+  });
+}
+
+/* ───────── o que entra e o que sai do registro ───────── */
+
+/** critérios que não dependem da estante: nunca são retirados */
+const DE_OUTRAS_PESSOAS = /^(juntas-|primeiro-clube|criar-clube|iniciar-coread)/;
+/** dependem do país e da autoria, que chegam depois (Wikidata) */
+const DE_AUTORIA = /^(paises-|mulheres|brasileiros|latinoamericanos|africa|asia|continentes|lusofonos)/;
+const UM_DIA = 864e5;
+
+/**
+ * Registra os selos recém-alcançados. Se a própria pessoa acabou de mexer na
+ * estante, um selo ganho há menos de um dia que deixou de valer é retirado
+ * (marcou sem querer e desfez). `novos` são os que merecem comemoração.
+ */
+export function atualizarRegistro(antes: Record<string, SeloGuardado>, calculados: SeloLiterario[], porAcao: boolean, autoriaPronta: boolean, agora = new Date()) {
+  const selos = { ...antes };
+  const novos: SeloGuardado[] = [];
+  let mudou = false;
+  for (const c of calculados) {
+    const g = selos[c.id];
+    const ativo = !!g && !g.retiradoEm;
+    if (c.valor >= c.alvo && !ativo) {
+      selos[c.id] = { ...c, registradoEm: agora.toISOString() };
+      if (porAcao) novos.push(selos[c.id]);
+      mudou = true;
+    } else if (c.valor < c.alvo && ativo && porAcao && agora.getTime() - Date.parse(g.registradoEm) < UM_DIA && !DE_OUTRAS_PESSOAS.test(c.id) && (autoriaPronta || !DE_AUTORIA.test(c.id))) {
+      selos[c.id] = { ...g, retiradoEm: agora.toISOString() };
+      mudou = true;
+    }
+  }
+  return { selos, novos, mudou };
 }

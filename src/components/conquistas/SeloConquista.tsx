@@ -126,8 +126,8 @@ export function SeloConquista({ id, nivel, progresso, tamanho = 64, className }:
       <polygon points={borda(50, 50, 46)} fill={fundo} />
       <circle cx="50" cy="50" r="37" fill="none" stroke={PAP} strokeOpacity=".55" strokeWidth="1" strokeDasharray="2 2" />
       {ARTE[id]()}
-      {Array.from({ length: nivel }, (_, i) => (
-        <polygon key={i} points={estrela(50 + (i - (nivel - 1) / 2) * 11, 86, 5)} fill={fundo !== MANT ? MANT : BO} />
+      {Array.from({ length: Math.min(nivel, 5) }, (_, i) => (
+        <polygon key={i} points={estrela(50 + (i - (Math.min(nivel, 5) - 1) / 2) * 11, 86, 5)} fill={fundo !== MANT ? MANT : BO} />
       ))}
     </svg>
   );

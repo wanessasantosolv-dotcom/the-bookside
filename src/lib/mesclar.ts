@@ -24,7 +24,10 @@ export function mesclarPerfis(
 
   const selos = { ...remoto.selosLiterarios };
   for (const [id, selo] of Object.entries(local.selosLiterarios ?? {})) {
-    if (!selos[id] || selo.registradoEm < selos[id].registradoEm) selos[id] = selo;
+    const outro = selos[id];
+    // se um dos lados retirou o selo, vale a mudança mais recente; senão, o registro mais antigo
+    const mudanca = (x: typeof selo) => x.retiradoEm ?? x.registradoEm;
+    if (!outro || (selo.retiradoEm || outro.retiradoEm ? mudanca(selo) > mudanca(outro) : selo.registradoEm < outro.registradoEm)) selos[id] = selo;
   }
   saida.selosLiterarios = selos;
 
