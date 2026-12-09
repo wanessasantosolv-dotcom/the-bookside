@@ -5,9 +5,11 @@ import { useMemo, useState } from "react";
 import { nomeCurto, useClube } from "@/components/clube/Contexto";
 import { ranking, useDadosDoClube, type LinhaRanking } from "@/components/clube/Conquistas";
 import { PeriodoDoClube, useAnosDoClube } from "@/components/clube/Periodo";
-import { premiosDe } from "@/components/clube/premios";
+import { DesenhoDoPremio } from "@/components/clube/DesenhoDoPremio";
+import { extrasDosPremios, premiosDe } from "@/components/clube/premios";
 import { Avatar } from "@/components/social/Pessoas";
 import { conviteVencido, linkDeConvite, mudarPapel, novoCodigo, tirarMembro, type Membro } from "@/lib/clubes";
+import { useConsulta } from "@/lib/social";
 
 function Convite() {
   const { clube, organizo, recarregar } = useClube();
@@ -81,7 +83,6 @@ function Pessoa({ m, linha }: { m: Membro; linha?: LinhaRanking }) {
   return (
     <li className="py-3">
       <div className="flex items-center gap-3">
-        {linha ? <span className="w-6 flex-none text-center text-[14px] font-bold text-ameixa">{linha.posicao}º</span> : null}
         <Avatar pessoa={m.pessoa} tamanho={40} />
         <div className="min-w-0 flex-1">
           <p className="truncate text-[14px] font-semibold text-tinta">
@@ -90,11 +91,6 @@ function Pessoa({ m, linha }: { m: Membro; linha?: LinhaRanking }) {
           </p>
           {resumo ? <p className="truncate text-[12px] text-cinza">{resumo}</p> : null}
         </div>
-        {linha ? (
-          <span className="flex-none text-[14px] font-bold tabular-nums text-ameixa">
-            {linha.pontos} <span className="text-[11px] font-medium text-cinza">pts</span>
-          </span>
-        ) : null}
         {podeMexer ? (
           <button
             type="button"
@@ -138,23 +134,22 @@ function Pessoa({ m, linha }: { m: Membro; linha?: LinhaRanking }) {
 }
 
 export default function PessoasPage() {
-  const { membros, livros, eu } = useClube();
+  const { clube, membros, livros, eu } = useClube();
   const d = useDadosDoClube();
   const anos = useAnosDoClube(livros);
   const [ano, setAno] = useState<number | null>(() => new Date().getFullYear());
   const disputa = membros.length > 1;
   const linhas = useMemo(() => (d ? ranking(membros, livros, d, ano) : []), [d, membros, livros, ano]);
-  const premios = useMemo(() => (d && disputa ? premiosDe(linhas, livros, d, ano) : []), [d, disputa, linhas, livros, ano]);
-  // com mais de uma pessoa, a lista segue o ranking; enquanto carrega, eu e a organização primeiro
-  const ordem = linhas.length
-    ? linhas.map((l) => l.m)
-    : [...membros].sort(
-        (a, b) =>
-          Number(b.usuario_id === eu) - Number(a.usuario_id === eu) ||
-          Number(b.papel !== "membro") - Number(a.papel !== "membro") ||
-          a.entrou_em.localeCompare(b.entrou_em),
-      );
-  const nome = (l: LinhaRanking) => (l.m.usuario_id === eu ? "você" : nomeCurto(l.m.pessoa.nome) || l.m.pessoa.usuario || "alguém");
+  const extras = useConsulta(() => (disputa ? extrasDosPremios(clube.id, membros, livros, ano) : Promise.resolve(null)), [clube.id, membros.length, livros.length, ano, disputa]);
+  const premios = useMemo(() => (d && disputa && extras.dados ? premiosDe(membros, livros, d, extras.dados, ano) : []), [d, disputa, extras.dados, membros, livros, ano]);
+  // eu primeiro, depois quem organiza
+  const ordem = [...membros].sort(
+    (a, b) =>
+      Number(b.usuario_id === eu) - Number(a.usuario_id === eu) ||
+      Number(b.papel !== "membro") - Number(a.papel !== "membro") ||
+      a.entrou_em.localeCompare(b.entrou_em),
+  );
+  const nome = (m: Membro) => (m.usuario_id === eu ? "você" : nomeCurto(m.pessoa.nome) || m.pessoa.usuario || "alguém");
   return (
     <div className="px-6 pt-5 pb-8 lg:grid lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start lg:gap-8 lg:px-0">
       <div>
@@ -174,15 +169,22 @@ export default function PessoasPage() {
             <Titulo className="mt-7">{ano === null ? "prêmios do clube" : `prêmios de ${ano}`}</Titulo>
             <ul className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
               {premios.map((p) => (
-                <li key={p.id} className="inverso rounded-xl bg-manteiga p-3 text-ameixa">
-                  <p className="text-[14px] font-semibold">{p.objeto}</p>
-                  <p className="text-[12px]">{p.quem.length > 2 ? `${nome(p.quem[0])} e +${p.quem.length - 1}` : p.quem.map(nome).join(" e ")} · {p.nome}</p>
+                <li key={p.id} className="flex flex-col items-center rounded-2xl border border-linha bg-creme-quente px-3 py-4 text-center">
+                  <DesenhoDoPremio id={p.id} className="size-20" />
+                  <p className="mt-2.5 font-revista text-[19px] leading-tight text-bordo italic">{p.nome}</p>
+                  <p className="text-[12px] text-cinza">{p.porque}</p>
+                  <p className="mt-2 flex -space-x-2">
+                    {p.quem.slice(0, 3).map((m) => (
+                      <Avatar key={m.usuario_id} pessoa={m.pessoa} tamanho={28} />
+                    ))}
+                  </p>
+                  <p className="mt-1 text-[13px] font-semibold text-tinta">{p.quem.length > 2 ? `${nome(p.quem[0])} e +${p.quem.length - 1}` : p.quem.map(nome).join(" e ")}</p>
+                  <p className="text-[12px] text-cinza">{p.detalhe}</p>
                 </li>
               ))}
             </ul>
           </>
         ) : null}
-        {disputa ? <p className="mt-4 text-[12px] leading-relaxed text-cinza">Pontos: 3 por leitura do clube terminada, +1 quando termina no prazo e 2 por ficha deixada. Conta só o que acontece no clube.</p> : null}
       </div>
       <div className="mt-7 lg:sticky lg:top-[calc(var(--topo)+16px)] lg:mt-0">
         <Convite />
