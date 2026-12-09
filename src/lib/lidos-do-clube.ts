@@ -64,7 +64,8 @@ export async function completarLidos(livros: LivroDoClube[]): Promise<LidoSemMim
     else if (!meu.nota) perguntas.push({ l, pergunta: "nota", meu });
     else {
       // quem não publica no feed leva só a nota; o texto continua só no perfil
-      const t = publicarNoFeed;
+      const t = meu.fichaClubes?.[l.id] ?? (meu.fichaUnificadaEm ? false : publicarNoFeed);
+      const detalhes = meu.fichaClubesDetalhes?.[l.id] ?? (meu.fichaUnificadaEm ? false : publicarNoFeed);
       novas.push({
         l,
         ficha: {
@@ -72,8 +73,8 @@ export async function completarLidos(livros: LivroDoClube[]): Promise<LidoSemMim
           autor: eu,
           nota: meu.nota,
           notas: Object.fromEntries(Object.entries(meu.notas ?? {}).filter(([, v]) => v)),
-          personagem: (t && meu.personagem?.slice(0, 80)) || null,
-          citacao: (t && meu.citacao?.slice(0, 400)) || null,
+          personagem: (detalhes && meu.personagem?.slice(0, 80)) || null,
+          citacao: (detalhes && meu.citacao?.slice(0, 400)) || null,
           texto: (t && meu.resenha?.slice(0, 4000)) || null,
           spoiler: !!(t && meu.resenha && meu.resenhaSpoiler),
           criado_em: l.encerrado_em ?? l.criado_em,

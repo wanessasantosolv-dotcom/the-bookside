@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { CapaAuto } from "@/components/CapaAuto";
 import { nomeCurto, useClube } from "@/components/clube/Contexto";
-import { FichaDoClube } from "@/components/clube/FichaDoClube";
+import { FichaDoClube, caminhoFichaUnificada } from "@/components/clube/FichaDoClube";
 import { CorpoDaFicha, NotaDaFicha } from "@/components/ficha/CorpoDaFicha";
 import { ComSpoiler } from "@/components/marginalia/ComSpoiler";
 import { Avatar } from "@/components/social/Pessoas";
@@ -98,12 +98,8 @@ function TirarDoClube({ id, titulo }: { id: string; titulo: string }) {
 
 export default function LivroDoClubePage() {
   const { livro: id } = useParams<{ livro: string }>();
-  const { clube, livros, membros, eu, souMembro, organizo, recarregar } = useClube();
-  const [editando, setEditando] = useState(false);
-  // o formulário abre acima da lista: leva a pessoa até ele
-  useEffect(() => {
-    if (editando) document.getElementById("ficha")?.scrollIntoView({ block: "start" });
-  }, [editando]);
+  const { clube, livros, membros, eu, souMembro, organizo } = useClube();
+  const router = useRouter();
   const l = livros.find((x) => x.id === id);
   const fichas = useConsulta(() => (l ? fichasDe(l.id) : Promise.resolve([] as Ficha[])), [l?.id]);
   if (!l)
@@ -116,12 +112,11 @@ export default function LivroDoClubePage() {
       </div>
     );
   const todas = fichasComAntigas(l, fichas.dados ?? [], membros);
-  // enquanto edita, a própria ficha está no formulário, não na lista
-  const minhaPrimeiro = todas.filter((f) => !editando || f.autor !== eu).sort((a, b) => Number(b.autor === eu) - Number(a.autor === eu));
+  const minhaPrimeiro = todas.slice().sort((a, b) => Number(b.autor === eu) - Number(a.autor === eu));
   const notas = todas.map((f) => f.nota).filter((n): n is number => !!n);
   const media = notas.length ? notas.reduce((a, b) => a + b, 0) / notas.length : null;
   const tenhoFicha = todas.some((f) => f.autor === eu);
-  const escrever = souMembro && !!fichas.dados && (!tenhoFicha || editando);
+  const escrever = souMembro && l.estado !== "sugerido" && !!fichas.dados && !tenhoFicha;
   return (
     <div className="px-6 pt-5 lg:px-0">
       <Link href={`/clubes/${clube.id}`} className="-ml-1 inline-flex min-h-11 items-center px-1 text-[13px] font-semibold text-bordo">
@@ -146,21 +141,7 @@ export default function LivroDoClubePage() {
 
       {escrever && fichas.dados ? (
         <div id="ficha" className="mt-5 scroll-mt-20">
-          <FichaDoClube
-            l={l}
-            fichas={fichas.dados}
-            aberta={editando}
-            aoSalvar={() => {
-              setEditando(false);
-              fichas.recarregar();
-              recarregar(); // a tela do clube também precisa saber que a ficha existe
-            }}
-          />
-          {editando ? (
-            <button type="button" onClick={() => setEditando(false)} className="mt-1 min-h-11 w-full text-[14px] font-semibold text-cinza">
-              Cancelar
-            </button>
-          ) : null}
+          <FichaDoClube l={l} fichas={fichas.dados} />
         </div>
       ) : null}
 
@@ -168,10 +149,10 @@ export default function LivroDoClubePage() {
       {minhaPrimeiro.length ? (
         <ul className="mt-3 space-y-3">
           {minhaPrimeiro.map((f) => (
-            <CartaoFicha key={f.id} f={f} onEditar={f.autor === eu && !editando ? () => setEditando(true) : undefined} />
+            <CartaoFicha key={f.id} f={f} onEditar={f.autor === eu && souMembro ? () => router.push(caminhoFichaUnificada(l)) : undefined} />
           ))}
         </ul>
-      ) : fichas.dados && !editando ? (
+      ) : fichas.dados ? (
         <p className="mt-2 text-[14px] text-cinza">Ninguém deixou ficha para este livro.</p>
       ) : null}
       {organizo && l.estado === "lido" ? (

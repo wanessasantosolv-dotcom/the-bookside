@@ -21,6 +21,7 @@ export type ReviewDoClube = {
 };
 
 let cache: { eu: string; em: number; lista: Promise<ReviewDoClube[]> } | null = null;
+export function invalidarReviewsDoClube() { cache = null; }
 
 /** Todas as minhas fichas de clube (a mais nova primeiro). Sem conta ou sem rede: lista vazia. */
 export function minhasReviewsDoClube(): Promise<ReviewDoClube[]> {

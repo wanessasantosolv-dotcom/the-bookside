@@ -630,7 +630,7 @@ function MeuProgresso({ l }: { l: LivroDoClube }) {
       <div className="rounded-xl bg-creme px-4 py-3 text-[14px] text-tinta">
         <b className="font-semibold">Você terminou.</b> <span className="text-cinza">Agora é esperar a conversa.</span>
         <Link href={`/clubes/${l.clube_id}/livro/${l.id}`} className="mt-1 block text-[13px] font-semibold text-bordo">
-          {noClube ? "Ver minha ficha" : naEstante ? "Levar minha ficha para o clube" : "Preencher minha ficha"}
+          {noClube ? "Ver minha ficha" : naEstante ? "Ver e editar minha ficha" : "Avaliar livro"}
         </Link>
       </div>
     );

@@ -96,6 +96,9 @@ export type LivroSalvo = {
   /** quando a ficha foi salva pela primeira vez e a última edição (ISO) */
   fichaEm?: string;
   fichaEditadaEm?: string;
+  fichaUnificadaEm?: string;
+  fichaClubes?: Record<string, boolean>;
+  fichaClubesDetalhes?: Record<string, boolean>;
   /** trecho favorito */
   citacao?: string;
   /** quando este livro foi mudado pela última vez (para juntar celular e computador) */

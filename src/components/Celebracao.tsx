@@ -6,7 +6,6 @@ import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { CapaLivro } from "@/components/CapaLivro";
 import { corDoLivro } from "@/lib/cores";
-import { useAvisoFicha } from "@/components/clube/AvisoFicha";
 import { useCelebracao } from "@/lib/celebrar";
 
 /** as estrelas autorais (as mesmas da marca), surgindo ao redor da capa */
@@ -28,7 +27,6 @@ function Estrela({ className, style }: { className?: string; style?: React.CSSPr
 export function Celebracao() {
   const atual = useCelebracao((s) => s.atual);
   const fechar = useCelebracao((s) => s.fechar);
-  const avisoClube = useAvisoFicha((s) => s.aviso);
   const caixa = useRef<HTMLDivElement>(null);
   const pequeno = atual?.tipo === "amei" || atual?.tipo === "favorito";
 
@@ -157,11 +155,7 @@ export function Celebracao() {
           <div className="mt-6 flex flex-col gap-2">
             <Link
               href={`/livro/${atual.livroId}/avaliar`}
-              onClick={(e) => {
-                // livro do clube: fecha e mostra a escolha (ficha do clube ou só a minha)
-                if (avisoClube && avisoClube.livroId === atual.livroId) e.preventDefault();
-                fechar();
-              }}
+              onClick={fechar}
               data-foco
               className="flex min-h-12 items-center justify-center rounded-[6px] bg-[#692536] text-[14px] font-semibold text-[#F8F4EE] hover:bg-[#54202F]"
             >

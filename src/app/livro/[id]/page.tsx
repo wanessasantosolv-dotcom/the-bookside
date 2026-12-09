@@ -1,4 +1,5 @@
 "use client";
+import { apagarFichaUnificada } from "@/lib/ficha-unificada";
 import { soAno } from "@/lib/estantes";
 import { CorpoDaFicha, NotaDaFicha } from "@/components/ficha/CorpoDaFicha";
 
@@ -522,14 +523,19 @@ export default function LivroPage() {
                   temFicha ? (
                     <FichaNoLivro
                       livro={livro}
-                      onExcluir={() => {
+                      onExcluir={async () => {
                         if (
                           !confirm(
-                            "excluir a sua ficha? a nota, os critérios, a personagem, o trecho e a resenha somem. o livro continua na estante.",
+                            "excluir a sua ficha da estante e dos clubes vinculados? as avaliações e as respostas do clube serão removidas. o livro continua na estante.",
                           )
                         )
                           return;
-                        editarLivro(base, fichaApagada);
+                        try {
+                          await apagarFichaUnificada(livro);
+                          editarLivro(base, { ...fichaApagada, fichaUnificadaEm: undefined, fichaClubes: undefined, fichaClubesDetalhes: undefined, trechos: livro.trechos?.map(t => ({ ...t, naFicha: undefined })) });
+                        } catch {
+                          alert("Não foi possível excluir a ficha dos clubes. Tente novamente.");
+                        }
                       }}
                     />
                   ) : null
