@@ -18,7 +18,7 @@ const quando = (iso: string) => {
 };
 
 /** até que página a pessoa chegou; null quando não dá para saber (ela marca por capítulo) */
-function ateOnde(p: Progresso | undefined): number | null {
+export function ateOnde(p: Progresso | undefined): number | null {
   if (!p) return 0;
   if (p.status === "terminei") return Infinity;
   if (!p.numero) return 0;

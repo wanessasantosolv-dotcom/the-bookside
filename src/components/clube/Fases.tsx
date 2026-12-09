@@ -1,6 +1,8 @@
 "use client";
 
 import { CapaDoClube } from "./CapaDoClube";
+import { Bilhete } from "./Lacres";
+import { ateOnde } from "./Mensagem";
 import { Pista } from "./Pista";
 import Link from "next/link";
 import { useState } from "react";
@@ -144,7 +146,7 @@ function MudarPrazo({ l, aoFechar }: { l: LivroDoClube; aoFechar: () => void }) 
  * para o clube saber os próximos livros.
  */
 export function OrdemDoRodizio({ titulo }: { titulo?: string }) {
-  const { clube, rodizio, eu, organizo, recarregar } = useClube();
+  const { clube, rodizio, eu, organizo, recarregar, lendo } = useClube();
   const [ordem, setOrdem] = useState<string[] | null>(null);
   const [erro, setErro] = useState(false);
   const ids = ordem ?? rodizio.ordem.map((m) => m.usuario_id);
@@ -173,8 +175,11 @@ export function OrdemDoRodizio({ titulo }: { titulo?: string }) {
         {ids.map((id, i) => {
           const m = pessoa(id);
           if (!m) return null;
-          const livro = rodizio.escolhas.get(id);
-          const marca = rodizio.lendo?.usuario_id === id ? "lendo agora" : rodizio.vez?.usuario_id === id ? (rodizio.lendo ? "próxima" : "agora") : null;
+          // quem escolheu o livro de agora aparece com ele, e não com a sugestão que deixou para depois
+          const escolheuAtual = rodizio.lendo?.usuario_id === id;
+          const proximo = rodizio.escolhas.get(id);
+          const livro = escolheuAtual ? lendo ?? undefined : proximo;
+          const marca = escolheuAtual ? "livro atual" : rodizio.vez?.usuario_id === id ? (rodizio.lendo ? "escolhe depois" : "é a vez") : null;
           return (
             <li key={id} className="flex items-center gap-3 py-2.5">
               <span className={`grid size-6 flex-none place-items-center rounded-full text-[12px] font-semibold ${marca ? "bg-bordo text-creme" : "border border-linha text-cinza"}`}>{i + 1}</span>
@@ -184,7 +189,8 @@ export function OrdemDoRodizio({ titulo }: { titulo?: string }) {
                   {id === eu ? "você" : nomeCurto(m.pessoa.nome) || m.pessoa.usuario}
                   {marca ? <span className="ml-2 text-[12px] font-semibold text-bordo">{marca}</span> : null}
                 </p>
-                <p className="truncate text-[12px] text-cinza">{livro ? livro.livro.titulo : rodizio.lendo?.usuario_id === id ? "está sendo lido" : "ainda não escolheu"}</p>
+                <p className="truncate text-[12px] text-cinza">{livro ? livro.livro.titulo : "ainda não escolheu"}</p>
+                {escolheuAtual && proximo ? <p className="truncate text-[12px] text-cinza">na próxima vez: {proximo.livro.titulo}</p> : null}
               </div>
               {livro ? <CapaAuto livro={livro.livro} className="h-12 w-8 flex-none rounded-[2px]" /> : null}
               {organizo && ids.length > 1 ? (
@@ -836,36 +842,34 @@ function MembrosDaLeitura({ l, modo = "progresso" }: { l: LivroDoClube; modo?: "
   );
 }
 
-/** a conversa é o que liga quem lê sem se encontrar: uma prévia leva até ela */
+/** a conversa é o que liga quem lê sem se encontrar: uma carta leva até ela */
 function PreviaDaConversa() {
-  const { clube, membros, eu, progresso } = useClube();
-  const minha = progresso.find((p) => p.usuario_id === eu);
+  const { clube, membros, eu, progresso, lendo } = useClube();
+  const cheguei = ateOnde(progresso.find((p) => p.usuario_id === eu));
   const lista = useConsulta(() => atividadesDoClube(clube.id), [clube.id]);
   const mensagens = (lista.dados ?? []).filter((a) => !ehAviso(a));
-  const ultima = mensagens[0];
-  const quem = ultima ? (ultima.autor === eu ? "Você" : nomeCurto(membros.find((m) => m.usuario_id === ultima.autor)?.pessoa.nome) || "Alguém") : "";
-  return (
-    <Link href={`/clubes/${clube.id}/conversa`} className="mt-3 flex items-center gap-3 rounded-xl bg-creme px-4 py-3">
-      <span className="min-w-0 flex-1 truncate text-[13px]">
-        {ultima ? (
-          <>
-            <b className="font-semibold text-tinta">{quem}:</b>{" "}
-            <span className="text-cinza">
-              {(() => {
-                const { marca, texto } = marcaDe(ultima);
-                const pag = marca?.tipo === "pagina" ? marca.pagina : null;
-                const esconder = !!pag && ultima.autor !== eu && minha?.status !== "terminei" && (minha?.numero ?? 0) < pag;
-                return esconder ? `fala da pág. ${pag}, que você ainda não leu` : `${texto.slice(0, 80)}${texto.length > 80 ? "…" : ""}`;
-              })()}
-            </span>
-          </>
-        ) : (
-          <span className="text-cinza">Ninguém comentou ainda. Conte o que está achando.</span>
-        )}
-      </span>
-      <span className="flex-none text-[12px] font-semibold text-bordo">conversa →</span>
-    </Link>
-  );
+  const nome = (id: string) => nomeCurto(membros.find((m) => m.usuario_id === id)?.pessoa.nome) || "alguém";
+  const paginaDe = (a: (typeof mensagens)[number]) => {
+    const { marca } = marcaDe(a);
+    return marca?.tipo === "pagina" ? marca.pagina : null;
+  };
+  const trancada = (a: (typeof mensagens)[number]) => {
+    const pagina = paginaDe(a);
+    return !!pagina && a.autor !== eu && (cheguei === null || cheguei < pagina);
+  };
+  const href = `/clubes/${clube.id}/conversa`;
+  // primeiro o que está esperando você chegar lá
+  const aFrente = mensagens.filter((a) => a.livro.id === lendo?.livro.id && trancada(a)).sort((a, b) => paginaDe(a)! - paginaDe(b)!);
+  const proxima = aFrente[0];
+  if (proxima) {
+    const pagina = paginaDe(proxima)!;
+    const falta = cheguei === null ? `abre na pág. ${pagina}` : `faltam ${pagina - cheguei} ${pagina - cheguei === 1 ? "página" : "páginas"}`;
+    return <Bilhete href={href} marca={String(pagina)} titulo={`de ${nome(proxima.autor)}, pra você`} texto={aFrente.length > 1 ? `${falta} · mais ${aFrente.length - 1} à frente` : falta} />;
+  }
+  const ultima = mensagens.find((a) => !trancada(a));
+  if (!ultima) return <Bilhete href={href} aberto marca="+" titulo="deixe o primeiro recado" texto="conte o que está achando" />;
+  const meu = ultima.autor === eu;
+  return <Bilhete href={href} aberto marca={(meu ? "eu" : nome(ultima.autor).charAt(0)).toLowerCase()} titulo={meu ? "seu último recado" : `recado de ${nome(ultima.autor)}`} texto={marcaDe(ultima).texto} />;
 }
 
 export function FaseLendo() {

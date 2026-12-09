@@ -52,6 +52,32 @@ function Caminho({ trancados, minha, total, atualizar }: { trancados: Recado[]; 
   );
 }
 
+/** um envelope pequeno, com o lacre; `marca` é o que vai escrito na cera */
+function Envelope({ marca, aberto }: { marca: string; aberto?: boolean }) {
+  return (
+    <span aria-hidden className="relative block h-[48px] w-[64px] flex-none overflow-hidden rounded-lg border border-linha bg-creme-quente">
+      <svg viewBox="0 0 64 28" preserveAspectRatio="none" className="absolute inset-x-0 top-0 h-[28px] w-full">
+        <path d="M0 0H64L32 28Z" className="fill-manteiga" />
+      </svg>
+      <span className={`absolute top-[14px] left-1/2 grid size-[28px] -translate-x-1/2 place-content-center rounded-full font-revista text-[11px] italic tabular-nums ${aberto ? "border border-dashed border-bordo/50 bg-creme-quente text-bordo" : "bg-bordo text-creme"}`}>{marca}</span>
+    </span>
+  );
+}
+
+/** a porta da conversa: uma carta, lacrada ou já aberta */
+export function Bilhete({ href, titulo, texto, marca, aberto }: { href: string; titulo: string; texto: string; marca: string; aberto?: boolean }) {
+  return (
+    <Link href={href} className="mt-3 flex items-center gap-3 rounded-2xl border border-linha bg-creme p-3">
+      <Envelope marca={marca} aberto={aberto} />
+      <span className="min-w-0 flex-1">
+        <span className="block truncate font-revista text-[17px] leading-snug text-bordo italic">{titulo}</span>
+        <span className="block truncate text-[12.5px] text-cinza">{texto}</span>
+      </span>
+      <span aria-label="abrir a conversa" className="flex-none pr-1 text-[18px] text-bordo">→</span>
+    </Link>
+  );
+}
+
 export function Lacres({ trancados, minha, total, nome, atualizar, abrir }: {
   trancados: Recado[];
   /** a página em que você está; null para quem marca por capítulo */
