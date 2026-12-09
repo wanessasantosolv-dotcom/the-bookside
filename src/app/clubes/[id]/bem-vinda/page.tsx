@@ -30,8 +30,7 @@ const ABAS: { nome: keyof typeof ICONE_DA_ABA; texto: string }[] = [
   { nome: "Leitura", texto: "O livro da vez e em que página cada pessoa está." },
   { nome: "Conversa", texto: "Comente à vontade: o que vem depois da página de cada pessoa fica escondido." },
   { nome: "Estante", texto: "Os livros que vocês já leram e a nota do clube para cada um." },
-  { nome: "Jornada", texto: "Os números e as conquistas de vocês lendo juntos." },
-  { nome: "Pessoas", texto: "Quem faz parte e o convite para chamar mais gente." },
+  { nome: "Jornada", texto: "Os números de vocês, quem faz o clube e o convite para chamar mais gente." },
 ];
 type Tela = "entrada" | "funciona" | "abas" | "lidos" | "agora";
 
@@ -166,7 +165,7 @@ export default function BemVindaPage() {
       ) : tela === "abas" ? (
         <section className="mt-6">
           <Titulo nivel="tela">o que tem aqui dentro</Titulo>
-          <p className="mt-1.5 text-[14px] leading-relaxed text-cinza">O clube tem cinco abas, e cada uma cuida de uma coisa.</p>
+          <p className="mt-1.5 text-[14px] leading-relaxed text-cinza">O clube tem quatro abas, e cada uma cuida de uma coisa.</p>
           <ul className="mt-4 divide-y divide-linha">
             {ABAS.map((a) => (
               <li key={a.nome} className="flex items-start gap-4 py-3.5">

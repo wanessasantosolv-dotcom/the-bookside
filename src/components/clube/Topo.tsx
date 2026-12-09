@@ -27,7 +27,7 @@ export function FotoDoClube({ tamanho = 72 }: { tamanho?: number }) {
   return <span aria-hidden style={{ width: tamanho, height: tamanho, fontSize: tamanho * 0.4 }} className="grid place-items-center rounded-full border-4 border-creme bg-rosa-fundo font-revista text-bordo">{clube.nome.charAt(0)}</span>;
 }
 
-/** Cabeçalho do clube: capa, foto, nome e as cinco abas. */
+/** Cabeçalho do clube: capa, foto, nome e as quatro abas. */
 export function TopoDoClube() {
   const { clube } = useClube();
   // com identidade e sem foto de capa, o topo mostra o banner do tema (com a estampa)
@@ -40,8 +40,7 @@ export function TopoDoClube() {
     { href: base, nome: "Leitura", ativa: rota === base, icone: ICONE_DA_ABA.Leitura },
     { href: `${base}/conversa`, nome: "Conversa", ativa: rota.startsWith(`${base}/conversa`), icone: ICONE_DA_ABA.Conversa },
     { href: `${base}/estante`, nome: "Estante", ativa: /\/(estante|livro)(\/|$)/.test(rota.slice(base.length)), icone: ICONE_DA_ABA.Estante },
-    { href: `${base}/jornada`, nome: "Jornada", ativa: /\/(jornada|conquistas|ano)(\/|$)/.test(rota.slice(base.length)), icone: ICONE_DA_ABA.Jornada },
-    { href: `${base}/pessoas`, nome: "Pessoas", ativa: /\/(pessoas|conquistas)(\/|$)/.test(rota.slice(base.length)), icone: ICONE_DA_ABA.Pessoas },
+    { href: `${base}/jornada`, nome: "Jornada", ativa: /\/(jornada|conquistas|ano|pessoas)(\/|$)/.test(rota.slice(base.length)), icone: ICONE_DA_ABA.Jornada },
   ];
   return (
     <header className="bg-creme">

@@ -13,7 +13,7 @@ function PrimeirosPassos() {
   // os livros de antes do app não contam como a primeira leitura daqui
   const daqui = livros.filter((l) => !l.livro.historico);
   const passos = [
-    { feito: membros.length > 1, nome: "Convidar pessoas", href: `/clubes/${clube.id}/pessoas` },
+    { feito: membros.length > 1, nome: "Convidar pessoas", href: `/clubes/${clube.id}/jornada#membros` },
     { feito: daqui.length > 0, nome: "Sugerir ou escolher o primeiro livro" },
     ...(modoEncontro === "sempre" ? [{ feito: encontros.length > 0, nome: "Marcar o primeiro encontro" }] : []),
   ];
