@@ -8,10 +8,10 @@ import { escolhaDoJeito, type Jeito, type ModoEncontro } from "@/components/club
 import { Emblema } from "@/components/clube/Emblema";
 import { EscolherEncontros, EscolherJeito } from "@/components/clube/EscolherJeito";
 import { useVestirPagina } from "@/components/clube/Pele";
-import { Cores, Temas } from "@/components/clube/TemaECor";
+import { Cores, Fundo, Temas } from "@/components/clube/TemaECor";
 import { ComConta } from "@/components/social/Estados";
 import { clube as buscarClube, criarClube, editarClube, linkDeConvite } from "@/lib/clubes";
-import { comCor, emblemaDe, estiloDaIdentidade, paletaDe, type Identidade } from "@/lib/identidade";
+import { comCor, corDoClube, emblemaDe, estiloDaIdentidade, fundoEscuro, paletaDe, type Identidade } from "@/lib/identidade";
 
 const botao = "min-h-12 w-full rounded-pill bg-bordo text-[15px] font-semibold text-creme disabled:opacity-50";
 const TOTAL = 5;
@@ -122,14 +122,17 @@ function Criar() {
         </form>
       ) : passo === 2 ? (
         <section>
-          <Cabeca titulo="agora, um tema que combine com vocês">Escolha o desenho da capa e depois a cor. Nos ajustes dá para mudar ou usar uma foto de vocês.</Cabeca>
+          <Cabeca titulo="agora, um tema que combine com vocês">Escolha o desenho da capa e depois a cor. Nos ajustes tem mais capas, o selo e fotos de vocês.</Cabeca>
           <div className="mt-5">
             <CapaPronta id={ident} nome={nome.trim()} />
           </div>
           <h2 className="mt-5 mb-2.5 text-[14px] font-semibold text-ameixa">1. o tema</h2>
           <Temas id={ident} aoMudar={(tema) => setIdent({ ...ident, tema })} className="grid grid-cols-5 gap-2.5" />
-          <h2 className="mt-5 mb-2.5 text-[14px] font-semibold text-ameixa">2. a cor</h2>
-          <Cores id={ident} aoMudar={(c) => setIdent({ ...ident, ...comCor(c) })} />
+          <div className="mt-4 mb-2 flex items-center justify-between">
+            <h2 className="text-[14px] font-semibold text-ameixa">2. a cor e o fundo</h2>
+            <Fundo escuro={fundoEscuro(ident)} aoMudar={(escuro) => setIdent({ ...ident, ...comCor(corDoClube(ident)!, escuro) })} />
+          </div>
+          <Cores id={ident} aoMudar={(c) => setIdent({ ...ident, ...comCor(c, fundoEscuro(ident)) })} />
           <button type="button" onClick={() => setPasso(3)} className={`${botao} mt-7`}>
             Continuar
           </button>

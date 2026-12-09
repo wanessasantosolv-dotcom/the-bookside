@@ -78,19 +78,19 @@ function paletaDoPerfil(t: TemaApp, escuro: boolean): Paleta {
 const modoEscuroAtual = () => typeof document !== "undefined" && document.documentElement.dataset.modo === "escuro";
 
 /** as cores do clube: cada uma veste as telas (paleta) e pinta o desenho da capa (tintas) */
-export type CorClube = { id: string; nome: string; paleta: Paleta; tintas: Tintas };
+export type CorClube = { id: string; nome: string; paleta: Paleta; /** a cor dos botões e links no fundo escuro */ noite: string; tintas: Tintas };
 export const CORES_CLUBE: CorClube[] = [
-  { id: "bordo", nome: "bordô", paleta: { fundo: "#F6F1EA", fundo2: "#EFE5DE", superficie: "#FFFCF7", primaria: "#75132C", complementar: "#ECAABB", destaque: "#F1DFA0", texto: "#2E2023", textoSuave: "#66565A", borda: "#E4D8D1", estante: "#8F5A4A" },
+  { id: "bordo", nome: "bordô", noite: "#E08FA2", paleta: { fundo: "#F6F1EA", fundo2: "#EFE5DE", superficie: "#FFFCF7", primaria: "#75132C", complementar: "#ECAABB", destaque: "#F1DFA0", texto: "#2E2023", textoSuave: "#66565A", borda: "#E4D8D1", estante: "#8F5A4A" },
     tintas: { capa: "#75132C", claro: "#f6f0e5", a: "#ecaabb", sobreA: "#75132c", b: "#8297d1", sol: "#f1dfa0" } },
-  { id: "rosa", nome: "rosa", paleta: { fundo: "#FBF1F1", fundo2: "#F6E2E5", superficie: "#FFFBFA", primaria: "#9C3F5C", complementar: "#ECAABB", destaque: "#8297D1", texto: "#3A2029", textoSuave: "#75545F", borda: "#EFD8DC", estante: "#B57C7F" },
+  { id: "rosa", nome: "rosa", noite: "#F0B4C3", paleta: { fundo: "#FBF1F1", fundo2: "#F6E2E5", superficie: "#FFFBFA", primaria: "#9C3F5C", complementar: "#ECAABB", destaque: "#8297D1", texto: "#3A2029", textoSuave: "#75545F", borda: "#EFD8DC", estante: "#B57C7F" },
     tintas: { capa: "#ECAABB", claro: "#f6f0e5", a: "#75132c", sobreA: "#f1dfa0", b: "#344b89", sol: "#f1dfa0" } },
-  { id: "azul", nome: "azul", paleta: { fundo: "#F0F2F7", fundo2: "#E3E8F3", superficie: "#FCFDFF", primaria: "#344B89", complementar: "#8297D1", destaque: "#F1DFA0", texto: "#1F2A4A", textoSuave: "#535E7C", borda: "#D6DCEA", estante: "#5C688F" },
+  { id: "azul", nome: "azul", noite: "#A9B9EA", paleta: { fundo: "#F0F2F7", fundo2: "#E3E8F3", superficie: "#FCFDFF", primaria: "#344B89", complementar: "#8297D1", destaque: "#F1DFA0", texto: "#1F2A4A", textoSuave: "#535E7C", borda: "#D6DCEA", estante: "#5C688F" },
     tintas: { capa: "#344B89", claro: "#f6f0e5", a: "#ecaabb", sobreA: "#75132c", b: "#8297d1", sol: "#f1dfa0" } },
-  { id: "verde", nome: "verde", paleta: { fundo: "#F3F2E9", fundo2: "#E7E9D9", superficie: "#FDFCF5", primaria: "#48533F", complementar: "#D5DD76", destaque: "#F1DFA0", texto: "#2A3024", textoSuave: "#5A6150", borda: "#DBDCCB", estante: "#8A7350" },
+  { id: "verde", nome: "verde", noite: "#BAC79B", paleta: { fundo: "#F3F2E9", fundo2: "#E7E9D9", superficie: "#FDFCF5", primaria: "#48533F", complementar: "#D5DD76", destaque: "#F1DFA0", texto: "#2A3024", textoSuave: "#5A6150", borda: "#DBDCCB", estante: "#8A7350" },
     tintas: { capa: "#59634F", claro: "#f6f0e5", a: "#ecaabb", sobreA: "#75132c", b: "#75132c", sol: "#f1dfa0" } },
-  { id: "manteiga", nome: "manteiga", paleta: { fundo: "#FAF5E6", fundo2: "#F3EACB", superficie: "#FFFDF6", primaria: "#7A5A12", complementar: "#F1DFA0", destaque: "#ECAABB", texto: "#352A12", textoSuave: "#6B5D3E", borda: "#E9DFC2", estante: "#A5834A" },
+  { id: "manteiga", nome: "manteiga", noite: "#F1DFA0", paleta: { fundo: "#FAF5E6", fundo2: "#F3EACB", superficie: "#FFFDF6", primaria: "#7A5A12", complementar: "#F1DFA0", destaque: "#ECAABB", texto: "#352A12", textoSuave: "#6B5D3E", borda: "#E9DFC2", estante: "#A5834A" },
     tintas: { capa: "#F1DFA0", claro: "#fffefa", a: "#75132c", sobreA: "#f1dfa0", b: "#344b89", sol: "#ecaabb" } },
-  { id: "grafite", nome: "grafite", paleta: { fundo: "#F4F3F0", fundo2: "#E9E7E2", superficie: "#FEFDFB", primaria: "#34302F", complementar: "#C9BFB8", destaque: "#ECAABB", texto: "#272725", textoSuave: "#5E5B57", borda: "#DEDBD5", estante: "#7D746C" },
+  { id: "grafite", nome: "grafite", noite: "#E6DDD3", paleta: { fundo: "#F4F3F0", fundo2: "#E9E7E2", superficie: "#FEFDFB", primaria: "#34302F", complementar: "#C9BFB8", destaque: "#ECAABB", texto: "#272725", textoSuave: "#5E5B57", borda: "#DEDBD5", estante: "#7D746C" },
     tintas: { capa: "#34302F", claro: "#f6f0e5", a: "#ecaabb", sobreA: "#75132c", b: "#8297d1", sol: "#f1dfa0" } },
 ];
 const cor = (id: string) => CORES_CLUBE.find((c) => c.id === id)!;
@@ -513,16 +513,18 @@ export function corDoClube(id: Identidade): CorClube | null {
   const partida = temaDoId(id.tema).ilustrado?.cor;
   if (!partida || id.modo === "avancado") return null;
   if (id.modo === "tema" || !id.simples) return partida;
-  return id.simples.escuro ? null : CORES_CLUBE.find((c) => c.paleta.primaria === id.simples!.principal) ?? null;
+  return CORES_CLUBE.find((c) => c.paleta.primaria === id.simples!.principal) ?? null;
 }
 /** o que guardar ao escolher uma cor */
-export const comCor = (c: CorClube): Pick<Identidade, "modo" | "simples" | "cores"> => ({ modo: "simples", cores: undefined, simples: { principal: c.paleta.primaria, complementar: c.paleta.complementar, escuro: false } });
+export const comCor = (c: CorClube, escuro = false): Pick<Identidade, "modo" | "simples" | "cores"> => ({ modo: "simples", cores: undefined, simples: { principal: c.paleta.primaria, complementar: c.paleta.complementar, escuro } });
+/** o clube escolheu fundo escuro (vale mesmo com o app no modo claro) */
+export const fundoEscuro = (id: Identidade) => (id.modo === "simples" && id.simples ? id.simples.escuro : temaDoId(id.tema).escuro);
 
 export function paletaDe(id: Identidade, escuro = modoEscuroAtual()): Paleta {
   const t = temaDoId(id.tema);
   const perfil = temaApp(id.tema);
   const c = corDoClube(id);
-  const base = c ? (escuro ? paletaSimples(c.paleta.primaria, c.paleta.complementar, true) : c.paleta) : id.modo === "simples" && id.simples ? paletaSimples(id.simples.principal, id.simples.complementar, id.simples.escuro) : perfil ? paletaDoPerfil(perfil, escuro) : t.paleta;
+  const base = c ? (escuro || fundoEscuro(id) ? { ...paletaSimples(c.paleta.primaria, c.paleta.complementar, true), primaria: c.noite } : c.paleta) : id.modo === "simples" && id.simples ? paletaSimples(id.simples.principal, id.simples.complementar, id.simples.escuro) : perfil ? paletaDoPerfil(perfil, escuro) : t.paleta;
   return id.modo === "avancado" ? { ...base, ...(id.cores ?? {}) } : base;
 }
 export const ehEscura = (p: Paleta) => luminancia(p.fundo) < 0.2;
@@ -623,10 +625,19 @@ export function corDaEstante(id: Identidade, p: Paleta) {
 }
 
 /** o banner sem foto: o do tema, com o pattern por cima quando escolhido para o banner */
+/** a capa estampada dos temas ilustrados: tom sobre tom, na cor do clube */
+export function capaEstampada(tipo: Padrao, t: Tintas) {
+  const estampa = padraoCss(tipo, t.claro, 2, t.capa === "#ECAABB" || t.capa === "#F1DFA0" ? 0.5 : 0.22);
+  return estampa ? `${estampa}, ${t.capa}` : t.capa;
+}
+
 function bannerDe(id: Identidade, p: Paleta, escuro = modoEscuroAtual()) {
   const t = temaDoId(id.tema);
   const pd = padraoDe(id);
-  if (t.ilustrado && !id.padrao) return capaIlustrada(t.ilustrado.desenho, (corDoClube(id) ?? { tintas: { ...cor("grafite").tintas, capa: id.simples?.principal ?? t.ilustrado.cor.tintas.capa } }).tintas);
+  if (t.ilustrado) {
+    const tintas = corDoClube(id)?.tintas ?? { ...cor("grafite").tintas, capa: id.simples?.principal ?? t.ilustrado.cor.tintas.capa };
+    return id.padrao?.onde.includes("banner") ? capaEstampada(id.padrao.tipo, tintas) : capaIlustrada(t.ilustrado.desenho, tintas);
+  }
   if (!id.padrao || !pd.onde.includes("banner")) { const perfil = temaApp(id.tema); return perfil ? bannerDoTema(perfil, escuro ? perfil.escuro : perfil.claro) : t.banner; }
   const camada = padraoCss(pd.tipo, corDoPapel(p, pd.cor), pd.escala, Math.min(0.6, pd.intensidade + 0.15));
   return camada ? `${camada}, ${misturar(p.complementar, p.fundo, 0.35)}` : misturar(p.complementar, p.fundo, 0.35);

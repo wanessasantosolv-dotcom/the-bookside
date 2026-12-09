@@ -5,26 +5,29 @@ import { createPortal } from "react-dom";
 import { AjustarFoto } from "@/components/AjustarFoto";
 import { CapaLivro } from "@/components/CapaLivro";
 import { useClube } from "@/components/clube/Contexto";
-import { Emblema } from "@/components/clube/Emblema";
-import { anel, Cores, Temas } from "@/components/clube/TemaECor";
+import { Emblema, IconeSimbolo } from "@/components/clube/Emblema";
+import { anel, Cores, Fundo, Temas } from "@/components/clube/TemaECor";
 import { editarClube } from "@/lib/clubes";
 import { corDoLivro } from "@/lib/cores";
-import { comCor, emblemaDe, estiloDaIdentidade, lerIdentidade, NOME_FORMATO, PADRAO_DO_TEMA, paletaDe, temaDoId, type CorClube, type FormatoEmblema, type Identidade } from "@/lib/identidade";
+import { capaIlustrada } from "@/lib/artes-clube";
+import { capaEstampada, comCor, corDoClube, emblemaDe, estiloDaIdentidade, fundoEscuro, lerIdentidade, NOME_FORMATO, NOME_SIMBOLO, PADRAO_DO_TEMA, paletaDe, temaDoId, TEMAS_ILUSTRADOS, type CorClube, type FormatoEmblema, type Identidade, type Padrao, type Simbolo } from "@/lib/identidade";
 
 /*
  * A identidade do clube, editada no próprio clube: tocar na capa, no selo ou no
- * nome muda ali mesmo, e o painel leva em três passos: tema, cor e selo. Nada vale para o
+ * nome muda ali mesmo, e o painel leva em quatro passos: tema, cor, capa e selo. Nada vale para o
  * clube até salvar. Fica fora da pele do clube (portal), para o painel ter
  * sempre as cores do app.
  */
 
-const ABAS = ["tema", "cor", "selo"] as const;
+const ABAS = ["tema", "cor", "capa", "selo"] as const;
 type Aba = (typeof ABAS)[number];
 /** o que o desfazer guarda; `id` nulo é o visual padrão do app */
 type Visual = { id: Identidade | null; foto: string | null; capa: string | null };
 
 const BASE: Identidade = { v: 1, tema: "capitulo-um", modo: "tema" };
-const SELOS: FormatoEmblema[] = ["estrela", "circulo", "arco"];
+const SELOS: FormatoEmblema[] = ["estrela", "circulo", "postal"];
+const DO_SELO: Simbolo[] = ["nenhum", "livro-aberto", "lua", "sol", "flor", "chave", "marcador"];
+const ESTAMPAS: [Padrao, string][] = [["nenhum", "lisa"], ["listras", "listras"], ["xadrez", "xadrez"], ["vichy", "vichy"], ["bolas", "bolinhas"], ["zigue", "zigue-zague"]];
 const VAO = "ring-offset-creme-quente";
 const acao = "min-h-11 flex-none text-[14px] font-semibold text-bordo";
 
@@ -91,7 +94,17 @@ export function EditorIdentidade({ aoFechar }: { aoFechar: () => void }) {
   };
   /** nos temas de antes, que não têm desenho, a estampa do topo acompanha a cor */
   const usarCor = (c: CorClube) =>
-    mudarId({ ...comCor(c), padrao: temaDoId(id.tema).ilustrado ? undefined : { tipo: estampa ?? PADRAO_DO_TEMA[id.tema].padrao, cor: "primaria", escala: 2, intensidade: 0.25, onde: ["banner"] } });
+    mudarId({ ...comCor(c, fundoEscuro(id)), padrao: temaDoId(id.tema).ilustrado ? id.padrao : { tipo: estampa ?? PADRAO_DO_TEMA[id.tema].padrao, cor: "primaria", escala: 2, intensidade: 0.25, onde: ["banner"] } });
+  const usarFundo = (escuro: boolean) => {
+    const c = corDoClube(id);
+    mudarId(c ? comCor(c, escuro) : { modo: "simples", cores: undefined, simples: { principal: id.simples?.principal ?? p.primaria, complementar: id.simples?.complementar ?? p.complementar, escuro } });
+  };
+  // a capa: o desenho do tema, uma estampa na mesma cor ou uma foto. Num tema de antes, o desenho é o banner dele
+  const ilustrado = temaDoId(id.tema).ilustrado;
+  const tintas = (corDoClube(id) ?? ilustrado?.cor ?? TEMAS_ILUSTRADOS[0].ilustrado!.cor).tintas;
+  const doTema = ilustrado ? capaIlustrada(ilustrado.desenho, tintas, true) : (estiloDaIdentidade({ ...id, padrao: undefined }) as Record<string, string>)["--club-banner"];
+  const usarEstampa = (tipo: Padrao | null) => mudarId({ padrao: tipo ? { tipo, cor: "primaria", escala: 2, intensidade: 0.25, onde: ["banner"] } : undefined }, "", { capa: null });
+  const fundoDaEstampa = (tipo: Padrao) => (ilustrado ? capaEstampada(tipo, tintas) : (estiloDaIdentidade({ ...id, padrao: { tipo, cor: "primaria", escala: 2, intensidade: 0.25, onde: ["banner"] } }) as Record<string, string>)["--club-banner"]);
   const usarFoto = () => {
     if (v.foto && comSelo && v.id) mudarId({ emblema: { ...e, noAvatar: false } });
     else escolherFoto.current?.click();
@@ -146,7 +159,7 @@ export function EditorIdentidade({ aoFechar }: { aoFechar: () => void }) {
             <button type="button" onClick={salvar} disabled={!mudou || !nome.trim() || estado === "salvando"} className="h-11 rounded-full bg-[#75132c] px-5 text-[#fffefa] shadow-sm disabled:bg-[#b9a3a8]">{estado === "salvando" ? "salvando" : "salvar"}</button>
           </span>
         </div>
-        <button type="button" aria-label="Mudar a capa" onClick={() => setAba("tema")} className="relative block h-[clamp(110px,22dvh,188px)] w-full bg-rosa-fundo lg:h-60" style={v.id ? { background: "var(--club-banner)" } : undefined}>
+        <button type="button" aria-label="Mudar a capa" onClick={() => setAba("capa")} className="relative block h-[clamp(110px,22dvh,188px)] w-full bg-rosa-fundo lg:h-60" style={v.id ? { background: "var(--club-banner)" } : undefined}>
           {v.capa ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={v.capa} alt="" className="size-full object-cover" />
@@ -176,20 +189,36 @@ export function EditorIdentidade({ aoFechar }: { aoFechar: () => void }) {
       {/* uma escolha por vez */}
       <div className="relative z-10 flex flex-none flex-col rounded-t-3xl bg-creme-quente shadow-[0_-10px_30px_-16px_rgba(39,39,37,.4)] lg:w-[420px] lg:flex-col-reverse lg:justify-end lg:rounded-none lg:shadow-[0_0_30px_-16px_rgba(39,39,37,.4)]">
         {estado === "erro" ? <p role="alert" className="px-5 pt-3 text-[14px] font-semibold text-erro">não deu para salvar. tente de novo.</p> : null}
-        <div className="h-[246px] overflow-y-auto px-5 pt-2 lg:h-auto lg:min-h-0 lg:flex-1 lg:pt-4">
+        <div className="h-[286px] overflow-y-auto px-5 pt-2 lg:h-auto lg:min-h-0 lg:flex-1 lg:pt-4">
           {aba === "tema" ? (
             <Parte titulo="primeiro, o tema" acoes={<button type="button" className={acao} onClick={() => setAba("cor")}>próximo: a cor</button>}>
-              <Temas id={v.id} aoMudar={usarTema} marcado={!v.capa} sobre={VAO} altura="h-[58px] lg:h-20" className="grid grid-cols-3 gap-x-3 gap-y-2.5 p-1">
-                <button type="button" aria-pressed={!!v.capa} onClick={() => escolherCapa.current?.click()} className="min-w-0 text-center">
-                  <span className={`grid h-[58px] place-items-center rounded-xl bg-cover bg-center text-[22px] text-bordo lg:h-20 ${v.capa ? anel(true, VAO) : "border-[1.5px] border-dashed border-cinza/70"}`} style={v.capa ? { backgroundImage: `url("${v.capa}")` } : undefined}>{v.capa ? null : "+"}</span>
-                  <span className={`mt-1.5 block text-[12px] leading-tight ${v.capa ? "font-semibold text-ameixa" : "text-cinza"}`}>{v.capa ? "trocar foto" : "uma foto"}</span>
-                </button>
-              </Temas>
+              <Temas id={v.id} aoMudar={usarTema} sobre={VAO} altura="h-[72px] lg:h-20" className="grid grid-cols-3 gap-3 p-1" />
             </Parte>
           ) : aba === "cor" ? (
-            <Parte titulo="agora, a cor" acoes={<button type="button" className={acao} onClick={() => setAba("selo")}>próximo: o selo</button>}>
+            <Parte titulo="agora, a cor" acoes={<button type="button" className={acao} onClick={() => setAba("capa")}>próximo: a capa</button>}>
               <div className="pt-2"><Cores id={v.id} aoMudar={usarCor} sobre={VAO} /></div>
-              <p className="mt-5 text-[13px] leading-relaxed text-cinza">A cor vale para todas as telas do clube.</p>
+              <div className="mt-6 flex items-center justify-between gap-3 border-t border-linha pt-4 text-[14px] font-semibold">
+                fundo das telas
+                <Fundo escuro={fundoEscuro(id)} aoMudar={usarFundo} />
+              </div>
+            </Parte>
+          ) : aba === "capa" ? (
+            <Parte titulo="a capa, com ou sem foto" acoes={<button type="button" className={acao} onClick={() => setAba("selo")}>próximo: o selo</button>}>
+              <div role="group" aria-label="Capa do clube" className="grid grid-cols-4 gap-x-3 gap-y-3 p-1">
+                {([[null, "do tema"], ...ESTAMPAS] as [Padrao | null, string][]).map(([t, n]) => {
+                  const on = !!v.id && !v.capa && estampa === t;
+                  return (
+                    <button key={n} type="button" aria-pressed={on} onClick={() => usarEstampa(t)} className="min-w-0 text-center">
+                      <span className={`block h-[72px] rounded-xl lg:h-20 ${anel(on, VAO)}`} style={{ background: t ? fundoDaEstampa(t) : doTema }} />
+                      <span className={`mt-1.5 block text-[12px] leading-tight ${on ? "font-semibold text-ameixa" : "text-cinza"}`}>{n}</span>
+                    </button>
+                  );
+                })}
+                <button type="button" aria-pressed={!!v.capa} onClick={() => escolherCapa.current?.click()} className="min-w-0 text-center">
+                  <span className={`grid h-[72px] place-items-center rounded-xl bg-cover bg-center text-[22px] text-bordo lg:h-20 ${v.capa ? anel(true, VAO) : "border-[1.5px] border-dashed border-cinza/70"}`} style={v.capa ? { backgroundImage: `url("${v.capa}")` } : undefined}>{v.capa ? null : "+"}</span>
+                  <span className={`mt-1.5 block text-[12px] leading-tight ${v.capa ? "font-semibold text-ameixa" : "text-cinza"}`}>{v.capa ? "trocar foto" : "uma foto"}</span>
+                </button>
+              </div>
             </Parte>
           ) : (
             <Parte titulo="por último, o selo ou uma foto" acoes={v.foto && !comSelo ? <button type="button" className={acao} onClick={() => escolherFoto.current?.click()}>trocar foto</button> : null}>
@@ -197,8 +226,8 @@ export function EditorIdentidade({ aoFechar }: { aoFechar: () => void }) {
                 {SELOS.map((f) => {
                   const on = !!v.id && comSelo && e.formato === f;
                   return (
-                    <button key={f} type="button" aria-pressed={on} onClick={() => mudarId({ emblema: { ...e, formato: f, simbolo: "nenhum", noAvatar: true } })} className="min-w-0 text-center">
-                      <span style={estiloDaIdentidade(id)} className={`grid h-[72px] place-items-center rounded-xl bg-creme ${on ? "" : "opacity-80"}`}><Emblema e={{ ...e, formato: f, simbolo: "nenhum" }} paleta={p} tamanho={56} className="block" /></span>
+                    <button key={f} type="button" aria-pressed={on} onClick={() => mudarId({ emblema: { ...e, formato: f, noAvatar: true } })} className="min-w-0 text-center">
+                      <span style={estiloDaIdentidade(id)} className={`grid h-[72px] place-items-center rounded-xl bg-creme ${on ? "" : "opacity-80"}`}><Emblema e={{ ...e, formato: f }} paleta={p} tamanho={56} className="block" /></span>
                       <span className={`mt-1.5 block text-[12px] leading-tight ${on ? "font-semibold text-bordo" : "text-cinza"}`}>{f === "circulo" ? "círculo" : NOME_FORMATO[f]}{on ? " ✓" : ""}</span>
                     </button>
                   );
@@ -214,15 +243,27 @@ export function EditorIdentidade({ aoFechar }: { aoFechar: () => void }) {
                 </button>
               </div>
               {comSelo ? (
-                <label className="mt-3 flex items-center gap-3 px-1 text-[14px]">
-                  letras do selo
-                  <input value={e.texto} maxLength={4} onChange={(ev) => mudarId({ emblema: { ...e, texto: ev.target.value.replace(/[<>{}]/g, "").toUpperCase(), noAvatar: true } }, "letras")} className="h-11 w-[88px] rounded-[10px] bg-creme px-2 text-center text-[16px] font-semibold uppercase ring-1 ring-linha outline-none focus:ring-2 focus:ring-bordo" />
-                </label>
+                <>
+                  <div role="group" aria-label="Símbolo do selo" className="mt-3 grid grid-cols-7 gap-1 px-1">
+                    {DO_SELO.map((x) => {
+                      const on = !!v.id && e.simbolo === x;
+                      return (
+                        <button key={x} type="button" aria-label={NOME_SIMBOLO[x]} aria-pressed={on} onClick={() => mudarId({ emblema: { ...e, simbolo: x, noAvatar: true } })} className={`grid h-11 place-items-center rounded-xl text-[13px] font-semibold ${on ? "bg-bordo text-creme" : "text-ameixa"}`}>
+                          {x === "nenhum" ? "sem" : <svg aria-hidden width="24" height="24" viewBox="0 0 24 24"><IconeSimbolo s={x} cor="currentColor" x={12} y={12} tamanho={24} /></svg>}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <label className="mt-2 flex items-center gap-3 px-1 text-[14px]">
+                    letras do selo
+                    <input value={e.texto} maxLength={4} onChange={(ev) => mudarId({ emblema: { ...e, texto: ev.target.value.replace(/[<>{}]/g, "").toUpperCase(), noAvatar: true } }, "letras")} className="h-11 w-[88px] rounded-[10px] bg-creme px-2 text-center text-[16px] font-semibold uppercase ring-1 ring-linha outline-none focus:ring-2 focus:ring-bordo" />
+                  </label>
+                </>
               ) : null}
             </Parte>
           )}
         </div>
-        <nav aria-label="O que mudar" className="grid flex-none grid-cols-3 border-t border-linha px-3 pb-[max(8px,env(safe-area-inset-bottom))] lg:border-t-0 lg:border-b lg:pt-2 lg:pb-0">
+        <nav aria-label="O que mudar" className="grid flex-none grid-cols-4 border-t border-linha px-3 pb-[max(8px,env(safe-area-inset-bottom))] lg:border-t-0 lg:border-b lg:pt-2 lg:pb-0">
           {ABAS.map((a, i) => <button key={a} type="button" aria-pressed={aba === a} onClick={() => setAba(a)} className={`h-14 border-t-[3px] text-[14px] font-semibold lg:border-t-0 lg:border-b-[3px] ${aba === a ? "border-bordo text-bordo" : "border-transparent text-cinza"}`}>{i + 1}. {a}</button>)}
         </nav>
       </div>

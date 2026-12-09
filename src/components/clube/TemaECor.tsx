@@ -44,3 +44,16 @@ export function Cores({ id, aoMudar, sobre }: { id: Identidade | null; aoMudar: 
     </div>
   );
 }
+
+/** fundo claro ou escuro das telas do clube */
+export function Fundo({ escuro, aoMudar }: { escuro: boolean; aoMudar: (escuro: boolean) => void }) {
+  return (
+    <div role="group" aria-label="Fundo do clube" className="inline-flex rounded-pill bg-linha/60 p-1">
+      {[false, true].map((e) => (
+        <button key={String(e)} type="button" aria-pressed={escuro === e} aria-label={e ? "Fundo escuro" : "Fundo claro"} onClick={() => aoMudar(e)} className={`h-9 rounded-pill px-4 text-[13px] font-semibold ${escuro === e ? "bg-bordo text-creme" : "text-cinza"}`}>
+          {e ? "escuro" : "claro"}
+        </button>
+      ))}
+    </div>
+  );
+}
