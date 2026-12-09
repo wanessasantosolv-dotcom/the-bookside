@@ -192,9 +192,9 @@ export const TEMAS_CLUBE: TemaClube[] = [
 ];
 
 /* ───────── fase 3: emblema, padrões, elementos, estantes, layout e títulos ───────── */
-export const FORMATOS_EMBLEMA = ["estrela", "circulo", "oval", "postal", "escudo", "exlibris", "arco", "organico"] as const;
+export const FORMATOS_EMBLEMA = ["estrela", "circulo", "oval", "postal", "escudo", "exlibris", "arco", "organico", "carimbo", "cera", "biblioteca", "ingresso"] as const;
 export type FormatoEmblema = (typeof FORMATOS_EMBLEMA)[number];
-export const NOME_FORMATO: Record<FormatoEmblema, string> = { estrela: "estrela", circulo: "circular", oval: "oval", postal: "selo postal", escudo: "escudo", exlibris: "ex-libris", arco: "arco", organico: "orgânico" };
+export const NOME_FORMATO: Record<FormatoEmblema, string> = { estrela: "estrela", circulo: "circular", oval: "oval", postal: "selo postal", escudo: "escudo", exlibris: "ex-libris", arco: "arco", organico: "orgânico", carimbo: "carimbo", cera: "cera", biblioteca: "biblioteca", ingresso: "ingresso" };
 export const SIMBOLOS = ["nenhum", "livro-aberto", "livro", "lua", "sol", "estrela", "flor", "chave", "olho", "aspas", "marcador"] as const;
 export type Simbolo = (typeof SIMBOLOS)[number];
 export const NOME_SIMBOLO: Record<Simbolo, string> = { nenhum: "sem símbolo", "livro-aberto": "livro aberto", livro: "livro fechado", lua: "lua", sol: "sol", estrela: "estrela", flor: "flor", chave: "chave", olho: "olho", aspas: "aspas", marcador: "marcador" };
@@ -445,7 +445,7 @@ export function emblemaDe(id: Identidade, nome: string): Emblema {
     .join("")
     .slice(0, 3)
     .toUpperCase();
-  return id.emblema ?? { formato: PADRAO_DO_TEMA[id.tema].formato, texto: iniciais || nome.slice(0, 2).toUpperCase(), simbolo: PADRAO_DO_TEMA[id.tema].simbolo, fundo: "primaria", tinta: "fundo", noAvatar: false };
+  return id.emblema ?? { formato: "estrela", texto: iniciais || nome.slice(0, 2).toUpperCase(), simbolo: "nenhum", fundo: "primaria", tinta: "fundo", noAvatar: false };
 }
 export function modulosDe(id: Identidade | null): ConfigModulos {
   return id?.modulos ?? { ordem: [...MODULOS], ocultos: [] };

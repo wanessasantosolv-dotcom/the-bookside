@@ -10,13 +10,15 @@ import { GerirPessoas } from "@/components/clube/GerirPessoas";
 import { Cores, Temas } from "@/components/clube/TemaECor";
 import { Titulo } from "@/components/ui/Titulo";
 import { apagarClube, editarClube, novoCodigo, tirarMembro, conviteVencido } from "@/lib/clubes";
-import { comCor, emblemaDe, estiloDaIdentidade, lerIdentidade, paletaDe, temaDoId, type CorClube, type Identidade } from "@/lib/identidade";
+import { comCor, emblemaDe, estiloDaIdentidade, lerIdentidade, NOME_FORMATO, paletaDe, temaDoId, type CorClube, type Emblema as Selo, type Identidade } from "@/lib/identidade";
 
 /*
- * Ajustes do clube numa tela só: no topo, o clube como ele vai ficar (tocar na
- * capa, na foto, no nome ou na frase muda ali); logo abaixo, tema e cor, como o
+ * Ajustes do clube numa tela só: no topo, o clube como ele vai ficar (o nome e
+ * a frase mudam ali); logo abaixo, o selo, tema e cor, como o
  * clube funciona e o convite. Um único salvar vale para tudo.
  */
+
+const SELOS = ["estrela", "carimbo", "postal", "cera", "arco", "biblioteca", "ingresso"] as const;
 
 const BASE: Identidade = { v: 1, tema: "capitulo-um", modo: "tema" };
 
@@ -71,7 +73,6 @@ function Editar() {
     frase: clube.descricao ?? "",
     id: lerIdentidade(clube.identidade),
     foto: clube.foto ?? null,
-    capa: clube.capa,
     jeito: jeitoAtual,
     encontros: modoEncontroDe(clube),
     limite: clube.limite_sugestoes,
@@ -80,10 +81,9 @@ function Editar() {
   const [inicial, setInicial] = useState(montar);
   const [v, setV] = useState(inicial);
   const [estado, setEstado] = useState<"parado" | "salvando" | "salvo" | "erro">("parado");
-  const [ajustando, setAjustando] = useState<{ src: string; qual: "foto" | "capa" } | null>(null);
+  const [ajustando, setAjustando] = useState<string | null>(null);
   const [copiado, setCopiado] = useState(false);
   const escolherFoto = useRef<HTMLInputElement>(null);
-  const escolherCapa = useRef<HTMLInputElement>(null);
 
   const mudou = JSON.stringify(v) !== JSON.stringify(inicial);
   const mudar = (x: Partial<typeof v>) => {
@@ -96,12 +96,12 @@ function Editar() {
   const comSelo = !v.foto || (!!v.id && !!emblema.noAvatar);
   const estilo: CSSProperties = v.id ? estiloDaIdentidade(v.id) : {};
 
-  /** trocar o tema recomeça letra e estampa; a cor escolhida fica, e as fotos de vocês também */
+  /** trocar o tema recomeça letra e estampa; a cor, o selo e a foto de vocês ficam */
   const usarTema = (tema: Identidade["tema"]) => {
     const base: Identidade = { ...id, tema, modo: "tema", simples: undefined, cores: undefined, tipografia: undefined, padrao: undefined, familia: undefined, cartoes: undefined, emblema: undefined };
     const cor = id.modo === "simples" ? id.simples : undefined;
     const novo = { ...base, ...(cor ? { modo: "simples" as const, simples: { ...cor, escuro: temaDoId(tema).escuro } } : {}) };
-    mudar({ id: { ...novo, emblema: { ...emblemaDe(novo, v.nome || clube.nome), noAvatar: !v.foto } } });
+    mudar({ id: { ...novo, emblema: id.emblema ?? { ...emblemaDe(novo, v.nome || clube.nome), noAvatar: !v.foto } } });
   };
   const usarCor = (c: CorClube) => mudar({ id: { ...id, ...comCor(c, temaDoId(id.tema).escuro) } });
   const verSelo = (noAvatar: boolean) => (v.id ? { ...v.id, emblema: { ...emblemaDe(v.id, v.nome || clube.nome), noAvatar } } : v.id);
@@ -116,7 +116,6 @@ function Editar() {
         limite_sugestoes: v.limite,
         max_membros: v.lugares,
         metas: { ...((clube.metas as Record<string, unknown> | null) ?? {}), encontros: v.encontros },
-        ...(v.capa !== inicial.capa ? { capa: v.capa } : {}),
         ...(v.foto !== inicial.foto ? { foto: v.foto } : {}),
         ...(JSON.stringify(v.id) !== JSON.stringify(inicial.id) ? { identidade: v.id } : {}),
       });
@@ -128,82 +127,81 @@ function Editar() {
     }
   }
 
-  const arquivo = (qual: "foto" | "capa") => (
-    <input
-      ref={qual === "foto" ? escolherFoto : escolherCapa}
-      type="file"
-      accept="image/*"
-      tabIndex={-1}
-      className="sr-only"
-      aria-label={qual === "foto" ? "Foto do clube" : "Foto de capa do clube"}
-      onChange={(e) => {
-        const f = e.target.files?.[0];
-        if (f) setAjustando({ src: URL.createObjectURL(f), qual });
-        e.target.value = "";
-      }}
-    />
-  );
   const largar = () => {
-    if (ajustando) URL.revokeObjectURL(ajustando.src);
+    if (ajustando) URL.revokeObjectURL(ajustando);
     setAjustando(null);
   };
-  const selinho = "absolute rounded-full bg-[#fffefa] px-3 py-1.5 text-[12px] font-semibold text-[#272725] shadow-md";
+  const doSelo = new Date(clube.criado_em).getFullYear();
+  /** escolher um selo desliga a foto; a sigla acompanha */
+  const usarSelo = (x: Partial<Selo>) => mudar({ id: { ...id, emblema: { ...emblema, ano: doSelo, noAvatar: true, ...x } } });
 
   return (
     <>
       {/* o clube como vai ficar */}
-      <div style={estilo} className="mt-4 overflow-hidden rounded-[20px] border border-linha bg-creme-quente text-ameixa">
-        <div className="relative">
-          <button type="button" aria-label="Trocar a foto de capa" onClick={() => escolherCapa.current?.click()} className="relative block h-[130px] w-full bg-rosa-fundo" style={v.id ? { background: "var(--club-banner)" } : undefined}>
-            {v.capa ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={v.capa} alt="" className="size-full object-cover" />
-            ) : null}
-            <span aria-hidden className={`${selinho} right-3 bottom-3`}>{v.capa ? "trocar capa" : "pôr capa"}</span>
-          </button>
-          {v.capa ? (
-            <button type="button" onClick={() => mudar({ capa: null })} className={`${selinho} top-3 right-3`}>
-              tirar
-            </button>
-          ) : null}
-        </div>
-        <div className="px-5 pb-4">
-          <div className="flex items-end gap-3">
-            <button type="button" aria-label="Trocar a foto do clube" onClick={() => escolherFoto.current?.click()} className="relative -mt-9 block flex-none">
-              {!comSelo ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={v.foto!} alt="" className="block size-[80px] rounded-full border-4 border-creme-quente object-cover" />
-              ) : v.id ? (
-                <Emblema e={emblema} paleta={paletaDe(id)} tamanho={80} className="block" />
-              ) : (
-                <span className="grid size-[80px] place-items-center rounded-full border-4 border-creme-quente bg-rosa-fundo font-revista text-[32px] text-bordo">{(v.nome || clube.nome).charAt(0)}</span>
-              )}
-              <span aria-hidden className={`${selinho} -right-2 -bottom-1 !px-2 !py-1`}>+</span>
-            </button>
-            {!comSelo && v.id ? (
-              <button type="button" onClick={() => mudar({ foto: null, id: verSelo(true) })} className="min-h-9 text-[12.5px] font-semibold text-cinza underline underline-offset-4">
-                usar o selo do tema
-              </button>
-            ) : null}
-          </div>
-          <input aria-label="Nome do clube" value={v.nome} maxLength={60} onChange={(e) => mudar({ nome: e.target.value })} placeholder="nome do clube" className="nome-do-clube mt-2 block h-11 w-full border-b border-dashed border-cinza/50 bg-transparent text-[24px] outline-none focus:border-solid focus:border-bordo" />
-          <input aria-label="Frase do clube" value={v.frase} maxLength={90} onChange={(e) => mudar({ frase: e.target.value })} placeholder="a frase do clube" className="block h-11 w-full border-b border-dashed border-cinza/50 bg-transparent font-revista text-[19px] text-bordo outline-none placeholder:text-cinza/70 focus:border-solid focus:border-bordo" />
+      <div style={estilo} className="mt-4">
+        <div className="flex flex-col items-center rounded-[20px] bg-bordo px-5 py-5 text-creme">
+          {!comSelo ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={v.foto!} alt="" className="block size-[104px] rounded-full border-4 border-creme object-cover" />
+          ) : (
+            <Emblema nome={v.nome || clube.nome} e={{ ...emblema, fundo: emblema.tinta, tinta: emblema.fundo }} paleta={paletaDe(id)} furo="var(--color-bordo)" tamanho={104} className="block" />
+          )}
+          <input aria-label="Nome do clube" value={v.nome} maxLength={60} onChange={(e) => mudar({ nome: e.target.value })} placeholder="nome do clube" className="nome-do-clube mt-3 block h-11 w-full border-b border-dashed border-creme/40 bg-transparent text-center text-[24px] outline-none placeholder:text-creme/60 focus:border-solid focus:border-creme" />
+          <input aria-label="Frase do clube" value={v.frase} maxLength={90} onChange={(e) => mudar({ frase: e.target.value })} placeholder="a frase do clube" className="block h-11 w-full border-b border-dashed border-creme/40 bg-transparent text-center font-revista text-[18px] italic outline-none placeholder:text-creme/60 focus:border-solid focus:border-creme" />
         </div>
       </div>
-      {arquivo("foto")}
-      {arquivo("capa")}
+      <input
+        ref={escolherFoto}
+        type="file"
+        accept="image/*"
+        tabIndex={-1}
+        className="sr-only"
+        aria-label="Foto do clube"
+        onChange={(e) => {
+          const f = e.target.files?.[0];
+          if (f) setAjustando(URL.createObjectURL(f));
+          e.target.value = "";
+        }}
+      />
       {ajustando ? (
         <AjustarFoto
-          src={ajustando.src}
-          formato={ajustando.qual === "foto" ? "foto" : "clube"}
+          src={ajustando}
+          formato="foto"
           onCancelar={largar}
           onPronto={(url) => {
-            if (ajustando.qual === "foto") mudar({ foto: url, id: verSelo(false) });
-            else mudar({ capa: url });
+            mudar({ foto: url, id: verSelo(false) });
             largar();
           }}
         />
       ) : null}
+
+      <Bloco titulo="o selo">
+        <div style={estilo} role="group" aria-label="Selo do clube" className="grid grid-cols-4 gap-2 sm:grid-cols-7">
+          {SELOS.map((formato) => {
+            const on = comSelo && !!v.id && emblema.formato === formato;
+            return (
+              <button key={formato} type="button" aria-pressed={on} onClick={() => usarSelo({ formato })} className={`min-w-0 rounded-2xl border bg-creme-quente px-1 py-2.5 ${on ? "border-bordo ring-1 ring-bordo" : "border-linha"}`}>
+                <Emblema nome={v.nome || clube.nome} e={{ ...emblema, formato, ano: doSelo }} paleta={paletaDe(id)} furo="var(--color-creme-quente)" tamanho={68} className="mx-auto block" />
+                <span className="mt-1 block text-[12px] text-cinza">{formato === "estrela" ? "estrela" : NOME_FORMATO[formato]}</span>
+              </button>
+            );
+          })}
+        </div>
+        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+          <label className="flex items-center gap-2 text-[13px] font-semibold text-ameixa">
+            sigla
+            <input value={emblema.texto} maxLength={4} onChange={(e) => usarSelo({ texto: e.target.value.toUpperCase() })} className="h-10 w-20 rounded-pill border border-linha bg-creme-quente text-center text-[15px] outline-none focus:border-bordo" />
+          </label>
+          <button type="button" onClick={() => escolherFoto.current?.click()} className="min-h-10 text-[13px] font-semibold text-bordo underline underline-offset-4">
+            usar uma foto
+          </button>
+          {!comSelo && v.id ? (
+            <button type="button" onClick={() => mudar({ foto: null, id: verSelo(true) })} className="min-h-10 text-[13px] font-semibold text-cinza underline underline-offset-4">
+              tirar a foto
+            </button>
+          ) : null}
+        </div>
+      </Bloco>
 
       <Bloco titulo="tema e cor">
         <Temas id={v.id} aoMudar={usarTema} sobre="ring-offset-creme" altura="h-[68px]" className="grid grid-cols-3 gap-2.5 sm:grid-cols-6" />

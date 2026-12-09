@@ -44,7 +44,7 @@ function CapaPronta({ id, nome, foto, capa, aoTocarCapa, aoTocarFoto }: { id: Id
             // eslint-disable-next-line @next/next/no-img-element
             <img src={foto} alt="" className="block size-[76px] rounded-full border-4 border-creme-quente object-cover" />
           ) : (
-            <Emblema e={emblemaDe(id, nome)} paleta={paletaDe(id)} tamanho={76} className="block" />
+            <Emblema nome={nome} e={emblemaDe(id, nome)} paleta={paletaDe(id)} tamanho={76} className="block" />
           )}
           {aoTocarFoto ? <Mais pequeno /> : null}
         </Foto>

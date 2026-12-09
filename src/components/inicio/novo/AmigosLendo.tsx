@@ -135,17 +135,17 @@ export function AmigosLendo() {
     <section aria-labelledby="amigos-lendo">
       <Titulo id="amigos-lendo" className="px-5 lg:px-0">amigos lendo</Titulo>
       {consulta.carregando && !lista.length ? (
-        <p role="status" className="h-[150px] px-5 pt-3 text-[14px] text-cinza lg:px-0">Carregando</p>
+        <p role="status" className="h-[116px] px-5 pt-3 text-[14px] text-cinza lg:px-0">Carregando</p>
       ) : lista.length ? (
         <ul className="mt-3 flex gap-3 overflow-x-auto px-4 pb-1 [scrollbar-width:none] lg:gap-4 lg:px-0">
           {lista.map((x, i) => (
-            <li key={x.pessoa.id} className="w-[76px] flex-none lg:w-[70px]">
+            <li key={x.pessoa.id} className="w-[54px] flex-none">
               <button type="button" onClick={() => setAberta(i)} aria-label={`${nomeDe(x.pessoa)} está lendo ${x.livro.titulo}`} className="block w-full text-center">
-                <span className={`block rounded-[15px] border-2 p-[3px] ${vistos[x.pessoa.id] === marca(x) ? "border-bege" : "border-bordo"}`}>
-                  <CapaAuto livro={x.livro} className="w-full !rounded-[10px] !shadow-none [&>span:last-child]:hidden" />
+                <span className={`block rounded-[11px] border-2 p-[2px] ${vistos[x.pessoa.id] === marca(x) ? "border-bege" : "border-bordo"}`}>
+                  <CapaAuto livro={x.livro} className="w-full !rounded-[7px] !shadow-none [&>span:last-child]:hidden" />
                 </span>
-                <span className="relative -mt-[17px] grid place-items-center"><Avatar pessoa={x.pessoa} tamanho={34} className="border-[3px] border-creme" /></span>
-                <span className="mt-0.5 block truncate text-[13px]">{nomeDe(x.pessoa).split(" ")[0]}</span>
+                <span className="relative -mt-[12px] grid place-items-center"><Avatar pessoa={x.pessoa} tamanho={24} className="border-2 border-creme" /></span>
+                <span className="mt-0.5 block truncate text-[11.5px]">{nomeDe(x.pessoa).split(" ")[0]}</span>
               </button>
             </li>
           ))}

@@ -6,10 +6,10 @@ import { CapaAuto } from "@/components/CapaAuto";
 import { anoDe } from "@/components/clube/Conquistas";
 import { nomeCurto, useClube } from "@/components/clube/Contexto";
 import { emOrdem, ondeEsta } from "@/components/clube/QuemFazOClube";
+import { Estrela } from "@/components/numeros/jornada/Pecas";
 import styles from "@/components/perfil/carteirinha.module.css";
 import { Avatar } from "@/components/social/Pessoas";
 import { fichasComAntigas, fichasDoClube, type Ficha } from "@/lib/clubes";
-import { lerIdentidade } from "@/lib/identidade";
 import { useConsulta } from "@/lib/social";
 
 /*
@@ -36,7 +36,6 @@ export function CartaoDoClube({ foto }: { foto: React.ReactNode }) {
     return ns.length ? ns.reduce((a, b) => a + b, 0) / ns.length : 0;
   };
   const amados = lidos.filter((l) => media(l.id) > 0).sort((a, b) => media(b.id) - media(a.id)).slice(0, 4);
-  const banner = !clube.capa && !!lerIdentidade(clube.identidade);
   const desde = new Date(clube.criado_em).toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
   const pessoas = emOrdem(membros, eu);
   const nome = (id: string, n?: string | null) => (id === eu ? "você" : nomeCurto(n) || "alguém");
@@ -65,46 +64,43 @@ export function CartaoDoClube({ foto }: { foto: React.ReactNode }) {
         <div className={styles.cartao} data-virada={virada}>
           {/* frente */}
           <div inert={virada} className={`grid ${styles.lado} ${styles.frente}`}>
-            <div className="relative overflow-hidden rounded-[20px] bg-creme-quente">
+            {/* a carteirinha na cor do clube: o selo é a estrela, sem foto de capa */}
+            <div className="relative flex min-w-0 flex-col justify-center overflow-hidden rounded-[20px] bg-bordo text-creme">
               {toque("ver o verso do cartão do clube")}
-              <div style={banner ? { background: "var(--club-banner)" } : undefined} className="pointer-events-none relative h-[120px] bg-rosa-fundo lg:h-[170px]">
-                {clube.capa ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={clube.capa} alt="" className="size-full object-cover" />
-                ) : null}
-                <span aria-hidden className={`${virar} absolute top-3.5 right-[60px] bg-black/35 text-white`}>virar ↻</span>
-              </div>
-              <div className="pointer-events-none relative px-5 pb-5 lg:flex lg:items-start lg:gap-10 lg:px-8 lg:pb-7 [&_a]:pointer-events-auto">
-                <div className="min-w-0 flex-1">
-                  <div className="relative -mt-10 w-fit lg:-mt-12">{foto}</div>
-                  <h1 className="nome-do-clube mt-1.5 text-[24px] leading-[1.15] break-words text-ameixa lg:text-[30px]">{clube.nome}</h1>
-                  <p className="text-[12.5px] text-cinza">desde {desde}</p>
-                  {clube.descricao ? (
-                    <p className="mt-3 font-revista text-[20px] leading-[1.3] break-words text-bordo lg:text-[24px]">{clube.descricao}</p>
-                  ) : organizo ? (
-                    <Link href={`/clubes/${clube.id}/ajustes`} className="mt-2 inline-flex min-h-10 items-center text-[13px] font-semibold text-bordo underline underline-offset-4">
-                      escrever a frase do clube
+              <span aria-hidden className={`${virar} absolute top-3.5 right-[60px] bg-creme/15`}>virar ↻</span>
+              <div className="pointer-events-none relative px-5 pt-16 pb-5 lg:flex lg:items-center lg:gap-10 lg:px-8 lg:pb-7 [&_a]:pointer-events-auto">
+                <div className="flex min-w-0 flex-1 flex-col items-center text-center sm:flex-row sm:gap-6 sm:text-left">
+                  <div className="flex-none">{foto}</div>
+                  <div className="min-w-0 max-w-full">
+                    <h1 className="nome-do-clube mt-2 text-[27px] leading-[1.12] break-words sm:mt-0 lg:text-[32px]">{clube.nome}</h1>
+                    {clube.descricao ? (
+                      <p className="mt-2 font-revista text-[19px] leading-[1.3] break-words italic">{clube.descricao}</p>
+                    ) : organizo ? (
+                      <Link href={`/clubes/${clube.id}/ajustes`} className="mt-1 inline-flex min-h-10 items-center text-[13px] font-semibold underline underline-offset-4">
+                        escrever a frase do clube
+                      </Link>
+                    ) : null}
+                    <p className="mt-1.5 flex items-center justify-center gap-1.5 text-[12px] opacity-75 sm:justify-start"><Estrela className="size-2.5" />desde {desde}</p>
+                    <Link href={`/clubes/${clube.id}/jornada#membros`} className="mt-3 inline-flex items-center gap-3">
+                      <span className="flex -space-x-2">
+                        {pessoas.slice(0, 5).map((m) => (
+                          <span key={m.usuario_id} className="rounded-full ring-2 ring-bordo">
+                            <Avatar pessoa={m.pessoa} tamanho={30} />
+                          </span>
+                        ))}
+                      </span>
+                      <span className="text-[13px] font-semibold">
+                        {membros.length} {membros.length === 1 ? "pessoa" : "pessoas"}
+                      </span>
                     </Link>
-                  ) : null}
-                  <Link href={`/clubes/${clube.id}/jornada#membros`} className="mt-4 flex w-fit items-center gap-3">
-                    <span className="flex -space-x-2">
-                      {pessoas.slice(0, 5).map((m) => (
-                        <span key={m.usuario_id} className="rounded-full ring-2 ring-creme-quente">
-                          <Avatar pessoa={m.pessoa} tamanho={34} />
-                        </span>
-                      ))}
-                    </span>
-                    <span className="text-[13px] font-semibold text-ameixa">
-                      {membros.length} {membros.length === 1 ? "pessoa" : "pessoas"}
-                    </span>
-                  </Link>
+                  </div>
                 </div>
                 {amados.length ? (
-                  <div className="mt-5 lg:w-[340px] lg:flex-none">
-                    <p className="mb-2 text-[12px] font-semibold tracking-[.02em] text-bordo uppercase">o que a gente amou</p>
-                    <ul className="grid grid-cols-4 gap-2.5">
+                  <div className="mt-5 flex flex-col items-center border-t border-creme/20 pt-4 lg:mt-0 lg:flex-none lg:items-start lg:border-t-0 lg:border-l lg:pt-0 lg:pl-8">
+                    <p className="mb-2 flex items-center gap-1.5 text-[11px] font-semibold tracking-[.1em] text-manteiga uppercase"><Estrela className="size-3" />o que a gente amou</p>
+                    <ul className="flex gap-2">
                       {amados.map((l) => (
-                        <li key={l.id}>
+                        <li key={l.id} className="w-[52px] lg:w-[64px]">
                           <Link href={`/clubes/${clube.id}/livro/${l.id}`} aria-label={l.livro.titulo} className="block">
                             <CapaAuto livro={l.livro} className="aspect-[2/3] w-full rounded-[4px] shadow-sm [&>span:last-child]:hidden" />
                           </Link>

@@ -338,14 +338,14 @@ function CartaoClube({ c, dados, eu }: { c: ResumoClube; dados: Dados; eu: strin
       : lendo && terminei
         ? { rotulo: "Registrar impressões", href: `${base}/ficha/${lendo.id}` }
         : { rotulo: "Abrir clube", href: base };
-  const banner = c.capa ? `center / cover no-repeat url("${c.capa}")` : ident ? (estiloDaIdentidade(ident) as Record<string, string>)["--club-banner"] : tema?.fundo;
+  const banner = ident ? (estiloDaIdentidade(ident) as Record<string, string>)["--club-banner"] : tema?.fundo;
   return <li className="min-w-0 overflow-hidden rounded-[16px] border border-linha bg-creme-quente">
     {/* a cor e o padrão do clube, como uma capa */}
     <Link href={base} aria-hidden tabIndex={-1} className="block h-14" style={{ background: banner ?? "var(--color-papel)" }} />
     <div className="p-4 pt-0">
     <Link href={base} className="flex items-start gap-3 pt-2">
       <span className="relative -mt-8 shrink-0">
-        {usaEmblema?<Emblema e={emblemaDe(ident!,c.nome)} paleta={paletaDe(ident!)} tamanho={48}/>:c.foto?<img src={c.foto} alt="" className="block size-12 rounded-lg object-cover"/>:<span className="grid size-12 shrink-0 place-items-center rounded-lg bg-rosa-fundo font-revista text-xl text-bordo">{c.nome.charAt(0)}</span>}
+        {usaEmblema?<Emblema nome={c.nome} e={emblemaDe(ident!,c.nome)} paleta={paletaDe(ident!)} tamanho={48}/>:c.foto?<img src={c.foto} alt="" className="block size-12 rounded-lg object-cover"/>:<span className="grid size-12 shrink-0 place-items-center rounded-lg bg-rosa-fundo font-revista text-xl text-bordo">{c.nome.charAt(0)}</span>}
       </span>
       <div className="min-w-0 flex-1">
         <h3 className="truncate font-revista text-[19px] leading-tight text-ameixa">{c.nome}</h3>

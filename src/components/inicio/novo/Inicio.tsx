@@ -94,12 +94,12 @@ export function InicioNovo() {
   if (desktop) return (
     <div className="mx-auto grid w-full max-w-[1040px] grid-cols-[minmax(0,1fr)_272px] items-start gap-10 px-8 pt-8 pb-16 font-sans">
       <Saudacao className="col-span-2 -mb-3" />
-      <div className="flex min-w-0 flex-col gap-10"><Aniversario /><Lendo /><ComConta><AmigosLendo /></ComConta>{desafios}<ComConta><FeedDoInicio /></ComConta></div>
+      <div className="flex min-w-0 flex-col gap-10"><Aniversario /><Lendo /><div className="flex min-w-0 flex-col gap-4"><ComConta><AmigosLendo /></ComConta>{desafios}</div><ComConta><FeedDoInicio /></ComConta></div>
       <aside className="flex min-w-0 flex-col gap-10"><SeusDias sempreMes /><SeuAno /><EntrePalavras proposta /><ParaLerDepois /></aside>
     </div>
   );
   return <div className="flex min-w-0 flex-1 flex-col pb-4 font-sans">
     <header className="flex min-h-[calc(52px+env(safe-area-inset-top))] items-center justify-between px-4 pt-[env(safe-area-inset-top)]"><Link href="/inicio" aria-label="início"><img src="/brand/wordmark-bordo.png" alt="bookside" className="h-auto w-[118px]" /></Link><div className="flex items-center"><Link href="/buscar" data-tour="buscar" aria-label="Buscar livro, autor ou pessoa" className="grid size-11 place-items-center rounded-full hover:bg-papel"><IconeBusca /></Link><BotaoNovidades /><MenuConta /></div></header>
-    <div className="flex flex-col gap-8 pt-1"><Saudacao className="-mb-3 px-4" /><Aniversario className="mx-4" /><Lendo /><ComConta><AmigosLendo /></ComConta><div className="flex min-w-0 flex-col gap-8 px-4"><SeusDias />{desafios}<ComConta><FeedDoInicio /></ComConta></div></div>
+    <div className="flex flex-col gap-8 pt-1"><Saudacao className="-mb-3 px-4" /><Aniversario className="mx-4" /><Lendo /><div className="flex min-w-0 flex-col gap-3"><ComConta><AmigosLendo /></ComConta><div className="px-4 lg:px-0">{desafios}</div></div><div className="flex min-w-0 flex-col gap-8 px-4"><SeusDias /><ComConta><FeedDoInicio /></ComConta></div></div>
   </div>;
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { Estrela } from "@/components/numeros/jornada/Pecas";
 
 /*
  * Os recados que ainda estão à frente da sua página: o caminho do livro com um
@@ -28,7 +29,7 @@ function Caminho({ trancados, minha, total, atualizar }: { trancados: Recado[]; 
         {minha !== null ? (
           <>
             <div aria-hidden className="absolute top-[34px] left-0 h-[3px] rounded-full bg-manteiga" style={{ width: `${onde(minha)}%` }} />
-            <span aria-hidden className="absolute top-[29px] size-[13px] -translate-x-1/2 rounded-full bg-manteiga" style={{ left: `${onde(minha)}%` }} />
+            <span aria-hidden className="absolute top-[26px] -translate-x-1/2 text-manteiga" style={{ left: `${onde(minha)}%` }}><Estrela className="size-[19px]" /></span>
             <span className="absolute top-[46px] -translate-x-1/2 text-[11px]" style={{ left: `${onde(minha)}%` }}>
               você
             </span>
@@ -59,7 +60,7 @@ function Envelope({ marca, aberto }: { marca: string; aberto?: boolean }) {
       <svg viewBox="0 0 64 28" preserveAspectRatio="none" className="absolute inset-x-0 top-0 h-[28px] w-full">
         <path d="M0 0H64L32 28Z" className="fill-manteiga" />
       </svg>
-      <span className={`absolute top-[14px] left-1/2 grid size-[28px] -translate-x-1/2 place-content-center rounded-full font-revista text-[11px] italic tabular-nums ${aberto ? "border border-dashed border-bordo/50 bg-creme-quente text-bordo" : "bg-bordo text-creme"}`}>{marca}</span>
+      <span className={`absolute top-[14px] left-1/2 grid size-[28px] -translate-x-1/2 place-content-center rounded-full font-revista text-[11px] italic tabular-nums ${aberto ? "border border-dashed border-bordo/50 bg-creme-quente text-bordo" : "bg-bordo text-creme"}`}>{aberto ? <Estrela className="size-4" /> : marca}</span>
     </span>
   );
 }

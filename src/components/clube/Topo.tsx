@@ -16,11 +16,15 @@ export const ICONE_DA_ABA = {
   Pessoas: "M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Zm-6 9a6 6 0 0 1 12 0m1-9a3 3 0 1 0-1-5.8M17 14a5 5 0 0 1 4 6",
 };
 
-/** A foto redonda do clube; sem foto, o emblema ou a inicial (mesma regra do cartão em Comunidade). */
-export function FotoDoClube({ tamanho = 72 }: { tamanho?: number }) {
+/** A foto redonda do clube; sem foto, o selo ou a inicial (mesma regra do cartão em Comunidade).
+ * `claro` é para cima da cor do clube: o selo troca fundo e tinta para não sumir. */
+export function FotoDoClube({ tamanho = 72, claro = false }: { tamanho?: number; claro?: boolean }) {
   const { clube } = useClube();
   const ident = lerIdentidade(clube.identidade);
-  if (ident && (ident.emblema?.noAvatar || !clube.foto)) return <Emblema e={emblemaDe(ident, clube.nome)} paleta={paletaDe(ident)} tamanho={tamanho} className="block" />;
+  if (ident && (ident.emblema?.noAvatar || !clube.foto)) {
+    const e = emblemaDe(ident, clube.nome);
+    return <Emblema nome={clube.nome} e={claro ? { ...e, fundo: e.tinta, tinta: e.fundo } : e} paleta={paletaDe(ident)} furo={claro ? "var(--color-bordo)" : undefined} tamanho={tamanho} className="block" />;
+  }
   if (clube.foto)
     // eslint-disable-next-line @next/next/no-img-element
     return <img src={clube.foto} alt="" style={{ width: tamanho, height: tamanho }} className="block rounded-full border-4 border-creme bg-creme object-cover" />;
@@ -30,9 +34,6 @@ export function FotoDoClube({ tamanho = 72 }: { tamanho?: number }) {
 /** Cabeçalho do clube: capa, foto, nome e as quatro abas. */
 export function TopoDoClube() {
   const { clube } = useClube();
-  // com identidade e sem foto de capa, o topo mostra o banner do tema (com a estampa)
-  const banner = !clube.capa && !!lerIdentidade(clube.identidade);
-  const alto = !!clube.capa || banner;
   const rota = usePathname();
   const base = `/clubes/${clube.id}`;
   const abas = [
@@ -45,40 +46,24 @@ export function TopoDoClube() {
     <header className="bg-creme">
       {/* na primeira aba, o perfil completo; nas outras, um topo curto para o conteúdo aparecer logo */}
       {rota === base ? (
-        <CartaoDoClube foto={<FotoDoClube tamanho={72} />} />
+        <CartaoDoClube foto={<FotoDoClube tamanho={112} claro />} />
       ) : (
-        <>
-        <div style={banner ? { background: "var(--club-banner)" } : undefined} className={`relative overflow-hidden lg:mt-6 lg:rounded-2xl ${alto ? "h-28 bg-rosa-fundo sm:h-36" : "h-14"}`}>
-          {clube.capa ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={clube.capa} alt="" className="size-full object-cover" />
-          ) : null}
-          <Link
-            href="/comunidade"
-            aria-label="Voltar para seus clubes"
-            className={`absolute top-2 left-3 grid size-10 place-items-center rounded-full text-lg text-bordo ${alto ? "bg-creme/90 shadow-sm" : "lg:-left-2"}`}
-          >
-            ←
-          </Link>
-          <Link
-            href={`${base}/ajustes`}
-            aria-label="Ajustes do clube"
-            className={`absolute top-2 right-3 grid size-10 place-items-center rounded-full text-lg text-bordo ${alto ? "bg-creme/90 shadow-sm" : "lg:-right-2"}`}
-          >
-            ⋯
-          </Link>
-        </div>
-        {/* foto e nome lado a lado; só a foto sobe na capa (relative: senão a capa fica por cima). Logo embaixo, o menu. O bloco da fase mora na aba Leitura. */}
-        <div className={`flex gap-3 px-6 lg:px-0 ${clube.capa ? "items-start lg:pl-4" : "items-end"}`}>
-          <div className={`relative flex-none ${clube.capa ? "-mt-7" : ""}`}>
-            <FotoDoClube tamanho={64} />
-          </div>
-          <div className={`min-w-0 pb-1 ${clube.capa ? "pt-2" : ""}`}>
-            <h1 className="nome-do-clube truncate text-[26px] leading-tight text-ameixa">{clube.nome}</h1>
-            {clube.descricao ? <p className="line-clamp-2 text-[13px] leading-snug text-cinza">{clube.descricao}</p> : null}
+        /* o mesmo cartão, em uma faixa: selo, nome e frase na cor do clube */
+        <div className="px-5 pt-3 lg:px-0 lg:pt-6">
+          <div className="flex items-center gap-3 rounded-[20px] bg-bordo px-3 py-3 text-creme">
+            <Link href="/comunidade" aria-label="Voltar para seus clubes" className="grid size-9 flex-none place-items-center rounded-full bg-creme/90 text-lg text-bordo">
+              ←
+            </Link>
+            <span className="flex-none"><FotoDoClube tamanho={52} claro /></span>
+            <div className="min-w-0 flex-1">
+              <h1 className="nome-do-clube truncate text-[21px] leading-tight">{clube.nome}</h1>
+              {clube.descricao ? <p className="line-clamp-1 text-[12.5px] opacity-80">{clube.descricao}</p> : null}
+            </div>
+            <Link href={`${base}/ajustes`} aria-label="Ajustes do clube" className="grid size-9 flex-none place-items-center rounded-full bg-creme/90 text-lg text-bordo">
+              ⋯
+            </Link>
           </div>
         </div>
-        </>
       )}
       {/* o mesmo menu em pílula do perfil: a aba ativa cresce e mostra o nome */}
       <nav aria-label="Seções do clube" className="mt-4 px-6 lg:px-0">
