@@ -60,7 +60,7 @@ export function BotaoMais({ lugar }: { lugar: "barra" | "lateral" }) {
           aria-label="adicionar"
           className={`overflow-y-auto overscroll-contain rounded-[28px] bg-creme-quente py-2 text-left shadow-[0_18px_40px_-16px_rgba(0,0,0,.45)] ${
             barra
-              ? "absolute inset-x-0 bottom-[calc(100%+12px)] max-h-[calc(100dvh-var(--altura-menu)-40px)]"
+              ? "absolute right-0 bottom-[calc(100%+12px)] w-[min(320px,calc(100vw-40px))] max-h-[calc(100dvh-var(--altura-menu)-100px)]"
               : "fixed top-7 left-[calc(var(--lateral)+12px)] z-50 max-h-[calc(100dvh-56px)] w-[300px]"
           }`}
         >
