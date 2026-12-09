@@ -31,7 +31,7 @@ const PASSOS: Passo[] = [
   },
   {
     alvo: "buscar",
-    titulo: "buscar livros",
+    titulo: "buscar livros e pessoas",
     texto:
       "ache qualquer livro e coloque na estante: lendo, quero ler ou já li.",
   },

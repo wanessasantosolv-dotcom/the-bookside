@@ -26,7 +26,7 @@ function Ic({ d }: { d: string }) {
   );
 }
 
-export function MenuConta({ tamanho = 36, abre = "baixo" }: { tamanho?: number; abre?: "baixo" | "cima" }) {
+export function MenuConta({ tamanho = 36, abre = "baixo", rotulo }: { tamanho?: number; abre?: "baixo" | "cima"; /** texto ao lado da foto */ rotulo?: string }) {
   const nome = usePerfil((s) => s.nome);
   const foto = usePerfil((s) => s.foto);
   const usuario = usePerfil((s) => s.usuario);
@@ -77,9 +77,10 @@ export function MenuConta({ tamanho = 36, abre = "baixo" }: { tamanho?: number; 
         aria-controls={id}
         aria-label="Menu da conta"
         data-tour="aba-perfil"
-        className="grid size-11 place-items-center rounded-full"
+        className={rotulo ? "flex min-h-11 w-full items-center gap-2.5 rounded-full px-2 text-[14px] text-ameixa hover:bg-papel" : "grid size-11 place-items-center rounded-full"}
       >
         <Avatar pessoa={{ id: "eu", usuario, nome, foto }} tamanho={tamanho} className={`border ${aberto ? "border-bordo" : "border-linha"}`} />
+        {rotulo}
       </button>
       {aberto ? (
         <div id={id} className={`absolute z-50 w-[270px] ${abre === "cima" ? "bottom-full left-0 mb-1" : "top-full right-0 mt-1"} rounded-[16px] bg-creme-quente p-1.5 shadow-[0_0_0_1px_var(--color-linha),0_14px_32px_-18px_rgba(56,37,44,.45)]`}>
@@ -95,7 +96,7 @@ export function MenuConta({ tamanho = 36, abre = "baixo" }: { tamanho?: number; 
             <Ic d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4" />
             Editar perfil
           </Link>
-          <Link href="/pessoas" onClick={() => setAberto(false)} className={item}>
+          <Link href="/buscar?ver=pessoas" onClick={() => setAberto(false)} className={item}>
             <Ic d="M9 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21c1-4 3.8-6 7-6s6 2 7 6M19 8v6M16 11h6" />
             Encontrar pessoas
           </Link>

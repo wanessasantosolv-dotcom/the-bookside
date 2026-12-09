@@ -3,7 +3,7 @@
 import { Titulo } from "@/components/ui/Titulo";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { BotaoNovidades } from "@/components/AppShell";
+import { BotaoNovidades, IconeBusca } from "@/components/AppShell";
 import { CapaLivro } from "@/components/CapaLivro";
 import { Lombada } from "@/components/estantes/Biblioteca";
 import { FeedDoInicio } from "@/components/feed/FeedCompleto";
@@ -104,7 +104,7 @@ export function InicioNovo() {
     </div>
   );
   return <div className="flex min-w-0 flex-1 flex-col pb-4 font-sans">
-    <header className="flex min-h-[calc(52px+env(safe-area-inset-top))] items-center justify-between px-4 pt-[env(safe-area-inset-top)]"><Link href="/inicio" aria-label="início"><img src="/brand/wordmark-bordo.png" alt="bookside" className="h-auto w-[118px]" /></Link><div className="flex items-center"><BotaoNovidades /><MenuConta /></div></header>
+    <header className="flex min-h-[calc(52px+env(safe-area-inset-top))] items-center justify-between px-4 pt-[env(safe-area-inset-top)]"><Link href="/inicio" aria-label="início"><img src="/brand/wordmark-bordo.png" alt="bookside" className="h-auto w-[118px]" /></Link><div className="flex items-center"><Link href="/buscar" data-tour="buscar" aria-label="Buscar livro, autor ou pessoa" className="grid size-11 place-items-center rounded-full hover:bg-papel"><IconeBusca /></Link><BotaoNovidades /><MenuConta /></div></header>
     <div className="flex flex-col gap-8 pt-1"><Saudacao className="-mb-3 px-4" /><Aniversario className="mx-4" /><Lendo /><ComConta><AmigosLendo /></ComConta><div className="flex min-w-0 flex-col gap-8 px-4"><SeusDias />{desafios}<ComConta><FeedDoInicio /></ComConta></div></div>
   </div>;
 }

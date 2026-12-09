@@ -9,11 +9,17 @@ import { useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { CapaLivro } from "@/components/CapaLivro";
+import { ConvidarAmigos } from "@/components/busca/ConvidarAmigos";
+import { PessoasDaBusca } from "@/components/busca/Pessoas";
+import { ComConta } from "@/components/social/Estados";
 import { useHidratado } from "@/components/PerfilHidratacao";
 import { EstadoBusca, LinkCadastrar } from "@/components/EstadoBusca";
 import { useBuscaLivros, type LivroBusca } from "@/lib/catalogo";
 import { todasAsEstantes } from "@/lib/estantes";
 import { usePerfil } from "@/lib/perfil-store";
+
+const FILTROS = ["tudo", "livros", "pessoas"] as const;
+type Filtro = (typeof FILTROS)[number];
 
 function Busca() {
   const params = useSearchParams();
@@ -22,6 +28,10 @@ function Busca() {
   const proprias = usePerfil((s) => s.estantesProprias);
   const editarLivro = usePerfil((s) => s.editarLivro);
   const [busca, setBusca] = useState(() => params.get("q") ?? "");
+  // vindo de uma estante, a busca é só de livros
+  const naEstante = !!params.get("estante");
+  const [filtro, setFiltro] = useState<Filtro>(() => FILTROS.find((f) => f === params.get("ver")) ?? "tudo");
+  const ver: Filtro = naEstante ? "livros" : filtro;
 
   const estante =
     todasAsEstantes(proprias ?? []).find(
@@ -71,23 +81,24 @@ function Busca() {
 
   return (
     <div className="flex flex-1 flex-col px-6 pb-8 lg:max-w-[760px] lg:px-14 lg:pt-8">
-      <header className="flex items-center justify-between pt-2">
+      <header className="flex items-center pt-2">
         <Voltar
-          padrao={`/estantes/${estante.id}`}
-          rotulo={estante.nome}
+          padrao={naEstante ? `/estantes/${estante.id}` : "/inicio"}
+          rotulo={naEstante ? estante.nome : "início"}
           className="-ml-2 flex min-h-11 items-center px-2 text-[13px] font-semibold text-bordo"
         />
-        <span className="eyebrow !text-[10px] text-cinza">buscar</span>
       </header>
       <Titulo nivel="tela" className="mt-3 animate-subir">
-        buscar livro
+        {naEstante ? "buscar livro" : "o que você procura?"}
       </Titulo>
-      <p className="mt-1.5 text-[13px] text-cinza">
-        adicionando em <b className="text-bordo">{estante.nome}</b>
-      </p>
+      {naEstante ? (
+        <p className="mt-1.5 text-[13px] text-cinza">
+          adicionando em <b className="text-bordo">{estante.nome}</b>
+        </p>
+      ) : null}
 
       <label className="relative mt-5 block">
-        <span className="sr-only">buscar um livro</span>
+        <span className="sr-only">{naEstante ? "buscar um livro" : "buscar livro, autor ou pessoa"}</span>
         <svg
           aria-hidden
           className="absolute top-1/2 left-4 -translate-y-1/2"
@@ -105,14 +116,32 @@ function Busca() {
         <input
           type="search"
           autoFocus
-          placeholder="título, autor ou isbn"
+          placeholder={ver === "pessoas" ? "nome ou @usuário" : ver === "livros" ? "título, autor ou isbn" : "livro, autor ou pessoa"}
+          autoComplete="off"
           value={busca}
           onChange={(e) => setBusca(e.target.value)}
           className="h-12 w-full rounded-pill border border-bege bg-creme-quente pr-3.5 pl-[42px] text-[15px] outline-none placeholder:text-cinza focus:border-bordo focus:ring-1 focus:ring-bordo"
         />
       </label>
 
-      {/* antes de digitar: nada de lista fixa de sugestões (aqui se procura um livro específico) */}
+      {naEstante ? null : (
+        <div role="group" aria-label="o que buscar" className="mt-3 flex gap-1.5">
+          {FILTROS.map((f) => (
+            <button
+              key={f}
+              type="button"
+              aria-pressed={filtro === f}
+              onClick={() => setFiltro(f)}
+              className={`flex h-9 items-center rounded-pill border px-4 text-[13px] font-semibold ${filtro === f ? "border-bordo bg-bordo text-creme" : "border-bege text-ameixa"}`}
+            >
+              {f}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {ver !== "pessoas" && (estado !== "sugestoes" || naEstante || ver === "livros") ? (
+        <>
       {estado === "sugestoes" ? (
         <p className="mt-6 text-[13px] text-tinta-suave">
           Digite o título, a autoria ou o ISBN do livro.{" "}
@@ -120,8 +149,8 @@ function Busca() {
             Procurando ideias? Descobrir →
           </Link>
         </p>
-      ) : (
-        <p className="eyebrow mt-6 mb-1 !text-[10px] text-bordo">resultados</p>
+      ) : naEstante ? null : (
+        <Titulo className="mt-7 mb-1">os livros</Titulo>
       )}
       <EstadoBusca
         estado={estado}
@@ -130,7 +159,7 @@ function Busca() {
         volta="/buscar"
       />
       <ul>
-        {(estado === "carregando" || estado === "sugestoes" ? [] : resultados).map((l) => {
+        {(estado === "carregando" || estado === "sugestoes" ? [] : ver === "tudo" ? resultados.slice(0, 5) : resultados).map((l) => {
           const ok = hidratado && estaNaEstante(l);
           return (
             <li
@@ -174,11 +203,22 @@ function Busca() {
           );
         })}
       </ul>
+      {ver === "tudo" && estado === "pronto" && resultados.length > 5 ? (
+        <button type="button" onClick={() => setFiltro("livros")} className="min-h-11 self-start text-[13px] font-semibold text-bordo">ver todos os livros</button>
+      ) : null}
       {estado === "pronto" && resultados.length ? (
         <LinkCadastrar termo={busca} volta="/buscar" />
       ) : null}
       {estado === "sugestoes" ? (
         <LinkCadastrar termo="" volta="/buscar" />
+      ) : null}
+        </>
+      ) : null}
+      {ver !== "livros" ? (
+        <ComConta>
+          <PessoasDaBusca termo={busca} resumo={ver === "tudo" && busca.trim().length >= 2} aoVerTodas={() => setFiltro("pessoas")} />
+          {busca.trim() ? null : <ConvidarAmigos />}
+        </ComConta>
       ) : null}
       {concluir ? (
         <PerguntaTermino
@@ -188,7 +228,7 @@ function Busca() {
           onConfirmar={(termino) => { adicionar(concluir, termino); setConcluir(null); }}
         />
       ) : null}
-      <p className="mt-6 text-center text-[11px] text-cinza">
+      <p className={`mt-6 text-center text-[11px] text-cinza ${ver === "pessoas" ? "hidden" : ""}`}>
         busca e capas: Google Books e Open Library
       </p>
     </div>
@@ -197,7 +237,7 @@ function Busca() {
 
 export default function BuscarPage() {
   return (
-    <AppShell aba="estantes">
+    <AppShell aba="inicio">
       <Suspense>
         <Busca />
       </Suspense>

@@ -13,7 +13,6 @@ const MENU_LATERAL = [
   abas[0],
   { id: "descobrir", href: "/descobrir", rotulo: "descobrir", icone: <><circle cx="12" cy="12" r="9" /><path d="M15.5 8.5l-2 5-5 2 2-5z" /></> },
   ...abas.slice(1),
-  { id: "perfil", href: "/perfil", rotulo: "perfil", icone: <><circle cx="12" cy="8" r="4" /><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" /></> },
 ];
 
 /**
@@ -46,19 +45,16 @@ export function AppShell({
       <TourApp />
       <VigiaNovidades />
       <VigiaGeneros />
-      {/* menu do computador, na lateral: conta, busca e novidades no topo, seguidos das telas e do + */}
+      {/* menu do computador, na lateral: busca no topo, telas, novidades e o +; a conta fica no rodapé */}
       <aside className="hidden lg:sticky lg:top-0 lg:z-40 lg:flex lg:h-dvh lg:w-[var(--lateral)] lg:flex-none lg:flex-col lg:border-r lg:border-linha lg:bg-creme lg:px-4 lg:py-7 lg:text-ameixa">
         <Link href="/inicio" aria-label="the bookside · início" className="mb-7 block px-3">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/brand/wordmark-bordo.png" alt="" width={118} height={27} className="h-auto w-[118px]" />
         </Link>
-        <div className="mb-5 flex items-center justify-between">
-          <div className="relative [&>div>div]:left-0 [&>div>div]:right-auto"><MenuConta tamanho={32} abre="baixo" /></div>
-          <Link href="/buscar" data-tour="buscar" aria-label="Buscar livro, autor ou ISBN" className="grid size-11 place-items-center rounded-full hover:bg-papel">
-            <svg aria-hidden width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-3.5-3.5" /></svg>
-          </Link>
-          <BotaoNovidades />
-        </div>
+        <Link href="/buscar" data-tour="buscar" aria-label="Buscar livro, autor ou pessoa" className="mb-4 flex h-11 items-center gap-2.5 rounded-full border border-bege bg-creme-quente px-3.5 text-[13px] text-cinza hover:border-bordo">
+          <IconeBusca tamanho={17} />
+          buscar
+        </Link>
         <nav aria-label="Principal" className="flex flex-col gap-0.5">
           {MENU_LATERAL.map((a) => {
             const on = a.id === aba;
@@ -75,8 +71,14 @@ export function AppShell({
               </Link>
             );
           })}
+          <Link href="/novidades" data-tour="novidades" className="relative flex min-h-11 items-center gap-3 rounded-full px-3 font-sans text-[14px] text-cinza hover:text-ameixa">
+            <svg aria-hidden width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0" /></svg>
+            novidades
+            <SeloNovidades className="top-2 left-7" />
+          </Link>
         </nav>
         <div className="mt-4 px-1"><BotaoMais lugar="lateral" /></div>
+        <div className="mt-auto border-t border-linha pt-3"><MenuConta tamanho={32} abre="cima" rotulo="meu perfil" /></div>
       </aside>
 
       <main className="relative mx-auto flex min-h-dvh w-full max-w-[720px] flex-col bg-creme text-ameixa sm:border-x sm:border-linha lg:mx-0 lg:max-w-none lg:min-w-0 lg:flex-1 lg:border-x-0">
@@ -94,6 +96,10 @@ export function AppShell({
       </main>
     </div>
   );
+}
+
+export function IconeBusca({ tamanho = 21 }: { tamanho?: number }) {
+  return <svg aria-hidden width={tamanho} height={tamanho} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-3.5-3.5" /></svg>;
 }
 
 /** o sino: curtidas, comentários, seguidores e avisos dos clubes */
