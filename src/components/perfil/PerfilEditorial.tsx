@@ -9,7 +9,7 @@ import { Voltar } from "@/components/Voltar";
 import { Carteirinha, CompartilharCarteirinha } from "./Carteirinha";
 import { autoriaConhecida } from "@/lib/autores";
 import { calcularNumeros } from "@/lib/numeros";
-import { capaDe } from "@/lib/caderno";
+import { capaDe, leiturasDoAno } from "@/lib/caderno";
 import { estrelas, porDataDeLeitura } from "@/lib/estantes";
 import { generoGenerico, generosDoCatalogo } from "@/lib/generos";
 import {generosSeguros,generosValidosDoLivro} from "@/lib/genero-seguro";
@@ -281,16 +281,28 @@ function EscolherCitacao({ onFechar }: { onFechar: () => void }) {
 function MeuCaderninho({ p }: { p: Perfil }) {
   const capa = capaDe(p.caderno?.capa);
   const ano = new Date().getFullYear();
+  const leituras = useMemo(() => leiturasDoAno(p.livros, String(ano)), [p.livros, ano]);
+  const anotacoes = useMemo(() => Object.values(p.caderno?.anotacoes ?? {}).reduce((n, xs) => n + xs.length, 0), [p.caderno?.anotacoes]);
+  const legenda = leituras.length
+    ? `${leituras.length} ${leituras.length === 1 ? "livro guardado" : "livros guardados"} neste ano${anotacoes ? ` · ${anotacoes} ${anotacoes === 1 ? "anotação" : "anotações"}` : ""}`
+    : "seus meses, lidos e próximos. só você vê";
   return (
     <Secao id="t-caderno" nome="meu caderninho">
       <Link href="/caderno" className="group flex w-fit items-center gap-4">
-        <span aria-hidden className="relative block h-[92px] w-[66px] flex-none rounded-[2px_6px_6px_2px] shadow-[0_3px_8px_rgba(42,11,21,.28)] transition-transform group-hover:-rotate-2" style={{ backgroundColor: capa.fundo, backgroundImage: "url(/caderno/pano.webp)", backgroundBlendMode: "soft-light" }}>
-          <span className="absolute inset-y-0 right-2 w-[3px] bg-black/30" />
-          <span className="absolute top-5 left-2 rounded-[2px] bg-[#f4f3ef] px-1.5 text-[11px] leading-5 font-semibold text-[#4d1526]">{ano}</span>
+        <span aria-hidden className="relative block h-[100px] w-[72px] flex-none transition-transform group-hover:-rotate-2">
+          <span className="absolute -top-2 left-[22%] h-4 w-[13%] rounded-b-[2px]" style={{ background: "#B4BFDC", boxShadow: "0 1px 2px rgba(42,11,21,.3)" }} />
+          <span className="absolute inset-y-[3%] right-0 w-[12%] rounded-r-[2px]" style={{ backgroundImage: "repeating-linear-gradient(180deg, #fff9 0 1px, #cfc8b6 1px 2px)" }} />
+          <span
+            className="absolute inset-y-0 left-0 w-[88%] rounded-[2px_7px_7px_2px] shadow-[0_3px_8px_rgba(42,11,21,.28)]"
+            style={{ backgroundColor: capa.fundo, backgroundImage: "url(/caderno/pano.webp)", backgroundBlendMode: "soft-light" }}
+          >
+            <span className="absolute inset-y-0 left-0 w-[7px]" style={{ background: "linear-gradient(90deg, rgba(0,0,0,.26), transparent)" }} />
+            <span className="absolute top-6 left-2.5 rounded-[2px] bg-[#f4f3ef] px-1.5 text-[11px] leading-5 font-semibold text-[#4d1526] shadow-sm">{ano}</span>
+          </span>
         </span>
         <span className="min-w-0">
           <span className="block text-[15px] leading-tight font-medium">{p.caderno?.nome?.trim() || `caderno de ${ano}`}</span>
-          <span className="mt-1 block text-[13px] text-[var(--suave)]">seus meses, lidos e próximos. só você vê</span>
+          <span className="mt-1 block text-[13px] text-[var(--suave)]">{legenda}</span>
         </span>
       </Link>
     </Secao>

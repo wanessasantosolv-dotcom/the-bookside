@@ -6,7 +6,7 @@ import { CapaLivro } from "@/components/CapaLivro";
 import { Adesivo, FolhaCaderno, FONTE_MAO, type Contexto } from "@/components/caderno/Folha";
 import { Voltar } from "@/components/Voltar";
 import { subirImagem } from "@/lib/armazenamento";
-import { CAPAS, MESES, anosDoCaderno, capaDe, leiturasDoAno, leiturasDoMes, montarFolhas, type CapaCaderno, type Colado, type PreferenciasCaderno } from "@/lib/caderno";
+import { CAPAS, MESES, anosDoCaderno, capaDe, dataAMao, leiturasDoAno, leiturasDoMes, montarFolhas, type CapaCaderno, type Colado, type Folha, type Leitura, type PreferenciasCaderno } from "@/lib/caderno";
 import { corDoLivro } from "@/lib/cores";
 import { reduzirImagem } from "@/lib/imagem";
 import { usePerfil, type LivroSalvo } from "@/lib/perfil-store";
@@ -31,7 +31,7 @@ const KIT: { tipo: Colado["tipo"]; cor: string; nome: string }[] = [
 const MAX_COLADOS = 30;
 const novoId = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 
-type Painel = null | { tipo: "personalizar" | "proximas" | "bilhete" } | { tipo: "favorito"; mes: number } | { tipo: "livro"; id: string };
+type Painel = null | { tipo: "personalizar" | "proximas" | "bilhete" | "procurar" } | { tipo: "favorito"; mes: number } | { tipo: "livro"; id: string };
 type Virada = { dir: 1 | -1; p: number; folha: HTMLDivElement; segs: [HTMLElement, HTMLElement, HTMLElement][] };
 
 export function Caderno() {
@@ -296,6 +296,9 @@ export function Caderno() {
             {folhas.map((f, i) => f.tipo === "mes" ? <option key={f.id} value={i}>{MESES[f.mes].toLowerCase()}</option> : null)}
           </select>
           {anos.length > 1 ? <select aria-label="Ano" value={ano} onChange={(ev) => { setAno(ev.target.value); setPag(0); }}>{anos.map((a) => <option key={a}>{a}</option>)}</select> : null}
+          <button type="button" aria-label="Procurar no caderno" onClick={() => setPainel({ tipo: "procurar" })}>
+            <svg aria-hidden width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-4.3-4.3" /></svg>
+          </button>
           <button type="button" onClick={() => setPainel({ tipo: "personalizar" })}>ajustes</button>
         </span>
       </div>
@@ -357,6 +360,7 @@ export function Caderno() {
       </div>
       {colando ? <p className={css.dica}>Arraste para mudar de lugar. Para tirar, solte fora do caderno.</p> : null}
 
+      {painel?.tipo === "procurar" ? <Procurar leituras={leituras} folhas={folhas} prefs={prefs} ir={(i) => { ir(i); setPainel(null); }} fechar={() => setPainel(null)} /> : null}
       {painel?.tipo === "personalizar" ? <Personalizar prefs={prefs} salvar={salvar} fechar={() => setPainel(null)} pdf={() => { setPainel(null); setImprimir(true); setTimeout(() => window.print(), 900); }} /> : null}
       {painel?.tipo === "proximas" ? <Prioridades prefs={prefs} salvar={salvar} fechar={() => setPainel(null)} /> : null}
       {painel?.tipo === "bilhete" ? <Bilhete colar={(texto, cor) => { colar({ tipo: "bilhete", cor, texto }); setPainel(null); }} fechar={() => setPainel(null)} /> : null}
@@ -582,6 +586,59 @@ function EscolherFavorito({ mes, ano, opcoes, atual, salvar, fechar }: { mes: nu
           Deixar o mês sem favorito
         </button>
       ) : null}
+    </Gaveta>
+  );
+}
+
+type ResultadoBusca = { livro: LivroSalvo; sub: string; trecho?: string; indice: number };
+
+/** só o que dá para abrir a partir das folhas deste ano: lidos e próximas */
+function buscar(q: string, leituras: Leitura[], folhas: Folha[], prefs: PreferenciasCaderno): ResultadoBusca[] {
+  const termo = q.trim().toLowerCase();
+  if (!termo) return [];
+  const indicePorLivro = new Map<string, number>();
+  folhas.forEach((f, i) => {
+    if (f.tipo === "lidos") for (const l of f.leituras) if (!indicePorLivro.has(l.livro.id)) indicePorLivro.set(l.livro.id, i);
+    if (f.tipo === "proximas") for (const l of f.livros) if (!indicePorLivro.has(l.id)) indicePorLivro.set(l.id, i);
+  });
+  const vistos = new Set<string>();
+  const resultados: ResultadoBusca[] = [];
+  for (const l of leituras) {
+    if (vistos.has(l.livro.id)) continue;
+    const indice = indicePorLivro.get(l.livro.id);
+    if (indice === undefined) continue;
+    const anots = prefs.anotacoes?.[l.livro.id] ?? [];
+    const anotCorrespondente = anots.find((a) => a.texto.toLowerCase().includes(termo));
+    const bateTitulo = l.livro.titulo.toLowerCase().includes(termo) || l.livro.autor.toLowerCase().includes(termo);
+    if (!bateTitulo && !anotCorrespondente) continue;
+    vistos.add(l.livro.id);
+    resultados.push({ livro: l.livro, sub: dataAMao(l.lidoEm, l.soAno, l.soMes), trecho: anotCorrespondente?.texto, indice });
+  }
+  return resultados.slice(0, 20);
+}
+
+/** procurar um livro, autor ou trecho escrito, e ir direto até a folha */
+function Procurar({ leituras, folhas, prefs, ir, fechar }: { leituras: Leitura[]; folhas: Folha[]; prefs: PreferenciasCaderno; ir: (i: number) => void; fechar: () => void }) {
+  const [q, setQ] = useState("");
+  const resultados = useMemo(() => buscar(q, leituras, folhas, prefs), [q, leituras, folhas, prefs]);
+  return (
+    <Gaveta titulo="Procurar no caderno" fechar={fechar}>
+      <input autoFocus value={q} onChange={(ev) => setQ(ev.target.value)} placeholder="título, autor ou um trecho que você escreveu" aria-label="Procurar no caderno" className={`${CAMPO} h-11`} />
+      {q.trim() && !resultados.length ? <p className="mt-4 text-[13px] text-cinza">Nada encontrado neste ano do caderno.</p> : null}
+      <ul className="mt-3 divide-y divide-linha">
+        {resultados.map((r) => (
+          <li key={r.livro.id}>
+            <button type="button" onClick={() => ir(r.indice)} className="flex w-full items-start gap-3 py-2.5 text-left">
+              <Mini l={r.livro} w="w-8" />
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-[14px] font-semibold text-ameixa">{r.livro.titulo}</span>
+                <span className="block truncate text-[12px] text-cinza">{r.livro.autor}{r.sub ? ` · ${r.sub}` : ""}</span>
+                {r.trecho ? <span className="mt-1 block text-[13px] text-ameixa line-clamp-2">&ldquo;{r.trecho}&rdquo;</span> : null}
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
     </Gaveta>
   );
 }
