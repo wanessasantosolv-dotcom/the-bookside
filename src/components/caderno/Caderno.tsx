@@ -31,7 +31,7 @@ const KIT: { tipo: Colado["tipo"]; cor: string; nome: string }[] = [
 const MAX_COLADOS = 30;
 const novoId = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 
-type Painel = null | { tipo: "personalizar" | "proximas" | "bilhete" | "procurar" | "paginas" | "stickers" } | { tipo: "favorito"; mes: number } | { tipo: "livro"; id: string } | { tipo: "elemento"; id: string };
+type Painel = null | { tipo: "personalizar" | "proximas" | "bilhete" | "procurar" | "paginas" | "stickers" } | { tipo: "favorito"; mes: number } | { tipo: "livro"; id: string } | { tipo: "elemento" | "pagina-editar"; id: string };
 type Virada = { dir: 1 | -1; p: number; folha: HTMLDivElement; segs: [HTMLElement, HTMLElement, HTMLElement][] };
 
 export function Caderno() {
@@ -344,7 +344,7 @@ export function Caderno() {
             if (!perto) return null;
             const lado = i === d ? "d" : i === e ? "e" : undefined;
             return (
-              <div key={f.id} ref={(el) => { if (el) lugares.current.set(i, el); else lugares.current.delete(i); }} className={css.lugar} data-lado={lado} inert={!lado}>
+              <div key={f.id} ref={(el) => { if (el) lugares.current.set(i, el); else lugares.current.delete(i); }} className={css.lugar} data-lado={lado} inert={!lado} onDoubleClick={()=>{if(f.tipo==="journal"){setPainel({tipo:"pagina-editar",id:f.id});setLadoEdicao(lado==="e"?"e":"d");}}}>
                 <FolhaCaderno f={f} ctx={ctx} novo={novo} />
               </div>
             );
@@ -364,16 +364,14 @@ export function Caderno() {
           <>
             <button type="button" className={css.p} onClick={() => setColando(false)}>pronto</button>
             {duplo && pag+1<total && <select aria-label="Página para decorar" value={ladoEdicao} onChange={e=>setLadoEdicao(e.target.value as "e"|"d")} className="text-xs bg-transparent"><option value="e">Esquerda</option><option value="d">Direita</option></select>}
-            <div className={css.kit}>
-              {KIT.map((k) => <button key={k.nome} type="button" aria-label={`Colar ${k.nome}`} onClick={() => colar({ tipo: k.tipo, cor: k.cor })}>{k.tipo === "fita" ? <span className={css.fita} style={{ backgroundColor: k.cor }} /> : <Adesivo cor={k.cor} />}</button>)}
-              <button type="button" aria-label="Mais adesivos" onClick={()=>setPainel({tipo:"stickers"})}>+</button>
-              <button type="button" aria-label="Colar um bilhete" onClick={() => setPainel({ tipo: "bilhete" })}><span className={css.papelzinho} /></button>
+            <div className="flex flex-wrap justify-center gap-2">
+              {([["pagina","Página","M4 4h16v16H4z M8 8h8M8 12h8"],["texto","Texto","M4 5h16M12 5v15M8 20h8"],["stickers","Adesivos","M12 3l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"],["foto","Fotos","M3 4h18v16H3z M3 17l6-6 4 4 3-3 5 5"],["bilhete","Bilhete","M4 3h16v12l-5 5H4z M15 20v-5h5"]] as const).map(([id,label,path])=><button key={id} type="button" className="flex flex-col items-center gap-1 px-2 py-1 text-[11px] text-bordo" onClick={()=>{if(id==="pagina"){const f=folhas[duplo&&ladoEdicao==="d"&&pag+1<total?pag+1:pag];setPainel(f?.tipo==="journal"?{tipo:"pagina-editar",id:f.id}:{tipo:"paginas"});}else if(id==="texto"){colar({tipo:"texto",cor:"#75132c",texto:"Seu texto aqui"});}else if(id==="foto"){setPainel({tipo:"stickers"});}else setPainel({tipo:id});}}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round"><path d={path}/></svg>{label}</button>)}
             </div>
           </>
         ) : (
           <>
             <button type="button" className={css.seta} aria-label="Folha anterior" disabled={pag === 0} onClick={() => ir(pag - passo)}>‹</button>
-            <button type="button" className={css.p} onClick={() => {setColando(true);setPainel({tipo:"stickers"})}}>Decorar</button>
+            <button type="button" className={css.p} onClick={() => {setColando(true)}}>Editar página</button>
             <button type="button" className={css.seta} aria-label="Próxima folha" disabled={pag + passo > limite} onClick={() => ir(pag + passo)}>›</button>
           </>
         )}
@@ -390,7 +388,7 @@ export function Caderno() {
       <button className="text-bordo text-sm" onClick={()=>{editarColado(elemento.id,"excluir");setPainel(null)}}>Excluir elemento</button>
       </div></Gaveta>}
       {painel?.tipo === "stickers" ? <Gaveta titulo="Papelaria" fechar={()=>setPainel(null)}><h3 className="text-sm font-semibold mb-2">Mascote Bookside</h3><div className="grid grid-cols-3 gap-2 mb-5">{["inicio","progresso","livro","desafio","sequencia","meta"].map((arte,i)=><button key={arte} className="rounded-lg border border-linha p-2" aria-label={"Colar mascote "+arte} onClick={()=>{colar({tipo:"foto",cor:"#fffaf0",imagem:"/celebracoes/"+arte+".webp",tamanho:24});setPainel(null)}}><img src={"/celebracoes/"+arte+".webp"} alt="" className="w-full aspect-square object-contain"/><span className="text-xs">{["Começando","Progresso","Livro lido","Desafio","Sequência","Meta"][i]}</span></button>)}</div>{[{nome:"Celestial",itens:["☾","✧","✦","☀"]},{nome:"Romântico",itens:["♡","♥","❀","୨୧"]},{nome:"Literário",itens:["❝","❞","✎","☕"]}].map(k=><div key={k.nome} className="mb-5"><h3 className="text-sm font-semibold mb-2">{k.nome}</h3><div className="grid grid-cols-4 gap-2">{k.itens.map(t=><button key={t} className="rounded-lg bg-creme-quente text-bordo text-3xl h-14" onClick={()=>{colar({tipo:"simbolo",cor:"#75132c",texto:t});setPainel(null)}}>{t}</button>)}</div></div>)}<button className="block mb-4 text-bordo text-sm font-semibold" onClick={()=>{colar({tipo:"texto",cor:"#75132c",texto:"Seu texto aqui"});setPainel(null)}}>+ Adicionar texto livre</button><label className="block text-sm">Colar uma foto<input type="file" accept="image/*" className="block w-full mt-2" onChange={async e=>{const file=e.target.files?.[0];if(!file)return;try{const url=await reduzirImagem(file,900).then(subirImagem);if(url){colar({tipo:"foto",cor:"#fffaf0",imagem:url});setPainel(null)}}catch{window.alert("Não foi possível adicionar a foto.")}}}/></label></Gaveta>:null}
-      {painel?.tipo === "paginas" ? <GerenciarJournal ano={ano} folhas={todasFolhas} prefs={prefs} livros={livros} salvar={salvar} fechar={()=>setPainel(null)} abrir={id=>{const i=folhas.findIndex(f=>f.id===id);if(i>=0){setPag(i);setLadoEdicao(i%2===0?"e":"d");}setVerCapa(false);setPainel(null);}} /> : null}
+      {painel?.tipo === "paginas" || painel?.tipo === "pagina-editar" ? <GerenciarJournal key={painel.tipo==="pagina-editar"?painel.id:"lista"} inicial={painel.tipo==="pagina-editar"?painel.id:undefined} ano={ano} folhas={todasFolhas} prefs={prefs} livros={livros} salvar={salvar} fechar={()=>setPainel(null)} abrir={id=>{const i=folhas.findIndex(f=>f.id===id);if(i>=0){setPag(i);setLadoEdicao(i%2===0?"e":"d");}setVerCapa(false);setPainel(null);}} /> : null}
       {painel?.tipo === "procurar" ? <Procurar leituras={leituras} folhas={folhas} prefs={prefs} ir={(i) => { ir(i); setPainel(null); }} fechar={() => setPainel(null)} /> : null}
       {painel?.tipo === "personalizar" ? <Personalizar prefs={prefs} salvar={salvar} fechar={() => setPainel(null)} pdf={() => { setPainel(null); setImprimir(true); setTimeout(() => window.print(), 900); }} /> : null}
       {painel?.tipo === "proximas" ? <Prioridades prefs={prefs} salvar={salvar} fechar={() => setPainel(null)} /> : null}
@@ -675,8 +673,8 @@ function Procurar({ leituras, folhas, prefs, ir, fechar }: { leituras: Leitura[]
   );
 }
 
-function GerenciarJournal({ano,folhas,prefs,livros,salvar,fechar,abrir}:{ano:string;folhas:Folha[];prefs:PreferenciasCaderno;livros:LivroSalvo[];salvar:(p:Partial<PreferenciasCaderno>)=>void;fechar:()=>void;abrir:(id:string)=>void}) {
- const [edit,setEdit]=useState<string|null>(null);
+function GerenciarJournal({ano,folhas,prefs,livros,salvar,fechar,abrir,inicial}:{inicial?:string;ano:string;folhas:Folha[];prefs:PreferenciasCaderno;livros:LivroSalvo[];salvar:(p:Partial<PreferenciasCaderno>)=>void;fechar:()=>void;abrir:(id:string)=>void}) {
+ const [edit,setEdit]=useState<string|null>(inicial??null);
  const [q,setQ]=useState("");
  const [filtro,setFiltro]=useState("todos");
  const [aba,setAba]=useState<"paginas"|"modelos">("paginas");
