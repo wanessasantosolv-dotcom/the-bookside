@@ -1,34 +1,22 @@
 "use client";
 
 import { Titulo } from "@/components/ui/Titulo";
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { nomeCurto, useClube } from "@/components/clube/Contexto";
 import { ranking, useDadosDoClube, type LinhaRanking } from "@/components/clube/Conquistas";
 import { PeriodoDoClube, useAnosDoClube } from "@/components/clube/Periodo";
+import { ConviteDoClube } from "@/components/clube/ConviteDoClube";
 import { DesenhoDoPremio } from "@/components/clube/DesenhoDoPremio";
 import { extrasDosPremios, premiosDe } from "@/components/clube/premios";
 import { Avatar } from "@/components/social/Pessoas";
-import { conviteVencido, linkDeConvite, mudarPapel, novoCodigo, tirarMembro, type Membro } from "@/lib/clubes";
+import { conviteVencido, mudarPapel, novoCodigo, tirarMembro, type Membro } from "@/lib/clubes";
 import { useConsulta } from "@/lib/social";
 
 function Convite() {
-  const { clube, organizo, recarregar } = useClube();
-  const [copiado, setCopiado] = useState(false);
+  const { clube, livros, organizo, recarregar } = useClube();
+  const [convidando, setConvidando] = useState(false);
+  const fechar = useCallback(() => setConvidando(false), []);
   const vencido = conviteVencido(clube);
-  async function compartilhar() {
-    const url = linkDeConvite(clube.codigo);
-    const texto = `Vem ler com a gente no ${clube.nome}, no the bookside:`;
-    try {
-      if (navigator.share) await navigator.share({ title: clube.nome, text: texto, url });
-      else {
-        await navigator.clipboard.writeText(`${texto} ${url}`);
-        setCopiado(true);
-        setTimeout(() => setCopiado(false), 2500);
-      }
-    } catch {
-      /* a pessoa fechou o compartilhar */
-    }
-  }
   return (
     <section className="rounded-2xl border border-linha bg-creme-quente p-5">
       <p className="font-revista text-[20px] text-ameixa">Chamar alguém</p>
@@ -50,13 +38,14 @@ function Convite() {
         </>
       ) : (
         <>
-          <p className="mt-1 text-[13px] text-cinza">Mande o link ou passe o código.</p>
+          <p className="mt-1 text-[13px] text-cinza">Mande o convite ou passe o código.</p>
           <p className="mt-3 rounded-xl bg-creme py-3 text-center font-mono text-[22px] tracking-[.3em] text-bordo" aria-label={`Código ${clube.codigo}`}>
             {clube.codigo}
           </p>
-          <button type="button" onClick={compartilhar} className="mt-3 min-h-11 w-full rounded-pill bg-bordo text-[14px] font-semibold text-creme">
-            {copiado ? "Link copiado" : "Compartilhar convite"}
+          <button type="button" onClick={() => setConvidando(true)} className="mt-3 min-h-11 w-full rounded-pill bg-bordo text-[14px] font-semibold text-creme">
+            Fazer o convite
           </button>
+          {convidando ? <ConviteDoClube nome={clube.nome} codigo={clube.codigo} livros={livros} fechar={fechar} /> : null}
         </>
       )}
     </section>

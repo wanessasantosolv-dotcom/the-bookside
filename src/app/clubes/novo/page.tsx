@@ -2,16 +2,17 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useMemo, useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import { AjustarFoto } from "@/components/AjustarFoto";
 import { AppShell } from "@/components/AppShell";
+import { ConviteDoClube } from "@/components/clube/ConviteDoClube";
 import { escolhaDoJeito, type Jeito, type ModoEncontro } from "@/components/clube/Contexto";
 import { Emblema } from "@/components/clube/Emblema";
 import { EscolherEncontros, EscolherJeito } from "@/components/clube/EscolherJeito";
 import { useVestirPagina } from "@/components/clube/Pele";
 import { Cores, Fundo, Temas } from "@/components/clube/TemaECor";
 import { ComConta } from "@/components/social/Estados";
-import { clube as buscarClube, criarClube, editarClube, linkDeConvite } from "@/lib/clubes";
+import { clube as buscarClube, criarClube, editarClube } from "@/lib/clubes";
 import { comCor, corDoClube, CORES_CLUBE, emblemaDe, estiloDaIdentidade, fundoEscuro, paletaDe, type Identidade } from "@/lib/identidade";
 
 const botao = "min-h-12 w-full rounded-pill bg-bordo text-[15px] font-semibold text-creme disabled:opacity-50";
@@ -73,7 +74,8 @@ function Criar() {
   const [codigo, setCodigo] = useState("");
   const [ocupado, setOcupado] = useState(false);
   const [erro, setErro] = useState(false);
-  const [copiado, setCopiado] = useState(false);
+  const [convidando, setConvidando] = useState(false);
+  const fecharConvite = useCallback(() => setConvidando(false), []);
   const [foto, setFoto] = useState<string | null>(null);
   const [capa, setCapa] = useState<string | null>(null);
   const [ajustando, setAjustando] = useState<{ src: string; qual: "foto" | "capa" } | null>(null);
@@ -97,20 +99,6 @@ function Criar() {
       setErro(true);
     } finally {
       setOcupado(false);
-    }
-  }
-
-  async function compartilhar() {
-    const url = linkDeConvite(codigo);
-    const texto = `Vem ler com a gente no ${nome.trim()}, no the bookside:`;
-    try {
-      if (navigator.share) await navigator.share({ title: nome.trim(), text: texto, url });
-      else {
-        await navigator.clipboard.writeText(`${texto} ${url}`);
-        setCopiado(true);
-      }
-    } catch {
-      /* fechou o compartilhar */
     }
   }
 
@@ -238,7 +226,7 @@ function Criar() {
         </section>
       ) : (
         <section>
-          <Cabeca titulo="pronto, agora chame o pessoal">{codigo ? "Mande o link ou passe o código, que vale por 7 dias." : "O convite fica na aba Pessoas do clube."}</Cabeca>
+          <Cabeca titulo="pronto, agora chame o pessoal">{codigo ? "Mande o convite ou passe o código, que vale por 7 dias." : "O convite fica na aba Pessoas do clube."}</Cabeca>
           <div className="mt-5">
             <CapaPronta id={ident} nome={nome.trim()} foto={foto} capa={capa} />
           </div>
@@ -247,9 +235,10 @@ function Criar() {
               <p className="mt-4 text-center font-mono text-[24px] tracking-[.3em] text-bordo" aria-label={`Código ${codigo}`}>
                 {codigo}
               </p>
-              <button type="button" onClick={compartilhar} className={`${botao} mt-4`}>
-                {copiado ? "Link copiado" : "Compartilhar convite"}
+              <button type="button" onClick={() => setConvidando(true)} className={`${botao} mt-4`}>
+                Fazer o convite
               </button>
+              {convidando ? <ConviteDoClube nome={nome.trim()} codigo={codigo} fechar={fecharConvite} /> : null}
             </>
           ) : null}
           <Link href={`/clubes/${id}/bem-vinda`} className="mt-3 flex min-h-12 w-full items-center justify-center rounded-pill border border-bordo/40 text-[15px] font-semibold text-bordo">
