@@ -130,14 +130,14 @@ function Cartao({ l, cor, junto }: { l: LivroSalvo; cor: string; junto?: { id: s
   const p = bruto !== null && Number.isFinite(bruto) ? Math.max(0, Math.min(100, Math.round(bruto))) : null;
   const rotulo = rotuloDoProgresso(l).replace(/^./, (c) => c.toLowerCase());
   return (
-    <article className="flex w-full gap-3.5 rounded-[20px] p-3.5 max-[380px]:gap-2.5 max-[380px]:p-3 lg:gap-5 lg:p-4" style={{ background: cor, color: CREME }}>
-      <Link href={`/livro/${l.id}`} aria-label={`abrir ${l.titulo}`} className="w-[76px] flex-none max-[380px]:w-14 lg:w-[92px]">
+    <article className="flex w-full gap-3 rounded-[20px] p-3 max-[380px]:gap-2 max-[380px]:p-2.5 lg:gap-3.5 lg:p-3" style={{ background: cor, color: CREME }}>
+      <Link href={`/livro/${l.id}`} aria-label={`abrir ${l.titulo}`} className="w-[68px] flex-none self-start max-[380px]:w-14 lg:w-[76px]">
         <CapaLivro titulo={l.titulo} capa={l.capa} cor={corDoLivro(l.id)} carregarLogo className={`w-full ${capaLisa}`} />
       </Link>
       <div className="flex min-w-0 flex-1 flex-col">
-        <div className="flex items-start gap-1"><Link href={`/livro/${l.id}`} className={`min-w-0 flex-1 line-clamp-2 font-revista leading-[1.15] ${l.titulo.length > 24 ? "text-[16px] lg:text-[22px]" : "text-[19px] lg:text-[24px]"}`}>{l.titulo}</Link><button type="button" onClick={opcoes} aria-label={`opções de leitura de ${l.titulo}`} className="grid size-11 -mt-2 -mr-2 shrink-0 place-items-center rounded-full hover:bg-white/15"><svg aria-hidden width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button></div>
+        <div className="flex items-start gap-1"><Link href={`/livro/${l.id}`} className={`min-w-0 flex-1 line-clamp-2 font-revista leading-[1.15] ${l.titulo.length > 24 ? "text-[16px] lg:text-[20px]" : "text-[18px] lg:text-[22px]"}`}>{l.titulo}</Link><button type="button" onClick={opcoes} aria-label={`opções de leitura de ${l.titulo}`} className="grid size-10 -mt-2 -mr-2 shrink-0 place-items-center rounded-full hover:bg-white/15"><svg aria-hidden width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button></div>
         {junto ? <Link href={`/co-read/${junto.id}`} className="mt-0.5 truncate text-[13px] underline underline-offset-4">com {junto.nomes}</Link> : <p className="mt-0.5 truncate text-[13px] opacity-85">{l.autor}</p>}
-        <div className="mt-auto">
+        <div className="mt-3 lg:mt-3.5">
           {p !== null ? (
             <span role="progressbar" aria-label="progresso da leitura" aria-valuenow={p} aria-valuemin={0} aria-valuemax={100} className="relative mx-[7px] block h-[3px] rounded-full bg-white/20">
               <span className="block h-full rounded-full transition-[width] duration-500 motion-reduce:transition-none" style={{ width: `${p}%`, background: MANTEIGA }} />
@@ -145,28 +145,28 @@ function Cartao({ l, cor, junto }: { l: LivroSalvo; cor: string; junto?: { id: s
               <span aria-hidden className="absolute top-1/2 -translate-1/2 transition-[left] duration-500 motion-reduce:transition-none" style={{ left: `${p}%`, color: MANTEIGA }}><Estrela className="size-4" /></span>
             </span>
           ) : null}
-          <div className="-mb-1.5 flex min-h-[50px] flex-wrap items-center gap-x-1.5 text-[13px] font-semibold max-lg:gap-y-0">
+          <div className="-mb-1.5 flex min-h-11 flex-wrap items-center gap-x-1 text-[12px] font-semibold max-lg:gap-y-0">
             <p className="shrink-0 whitespace-nowrap font-normal tabular-nums lg:flex-1" title={rotulo}>{p !== null ? <span className="text-[15px]" style={{ color: MANTEIGA }}>{p}%</span> : rotulo.startsWith("sem ") ? null : rotulo}</p>
             <div className="ml-auto flex max-w-full flex-wrap items-center justify-end gap-1 whitespace-nowrap lg:gap-1.5">
               <Link
                 href={`/story?tipo=lendo&livro=${encodeURIComponent(l.id)}`}
                 aria-label={`compartilhar progresso de ${l.titulo}`}
                 title="compartilhar progresso"
-                className="group grid size-9 lg:size-11 flex-none place-items-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2"
+                className="group grid size-9 flex-none place-items-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2"
                 style={{ color: MANTEIGA }}
               >
-                <span className="grid size-[34px] place-items-center rounded-full bg-white/15 transition-colors group-hover:bg-white/25 group-active:bg-white/30">
+                <span className="grid size-[30px] place-items-center rounded-full bg-white/15 transition-colors group-hover:bg-white/25 group-active:bg-white/30">
                   <svg aria-hidden width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M13 5h6v6M19 5l-9 9M10 5H7a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3" /></svg>
                 </span>
               </Link>
               <Link href={`/foco?livro=${encodeURIComponent(l.id)}`} aria-label={`iniciar foco com ${l.titulo}`} className="group flex h-11 items-center">
-                <span className="flex h-[34px] items-center gap-1.5 rounded-full bg-white/15 pr-3 pl-2.5 max-lg:gap-1 max-lg:px-2 max-lg:text-xs transition-colors group-hover:bg-white/25 group-active:bg-white/30">
+                <span className="flex h-[30px] items-center gap-1 rounded-full bg-white/15 pr-2.5 pl-2 max-lg:gap-1 max-lg:px-2 max-lg:text-xs transition-colors group-hover:bg-white/25 group-active:bg-white/30">
                   <svg aria-hidden width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.2c0-.8.9-1.3 1.6-.9l12 7.8c.6.4.6 1.4 0 1.8l-12 7.8c-.7.4-1.6 0-1.6-.9z" /></svg>
                   foco
                 </span>
               </Link>
               <button type="button" onClick={registrar} aria-label={`registrar leitura de ${l.titulo}, ${rotulo}`} className="group flex h-11 items-center">
-                <span className="flex h-[34px] items-center gap-1.5 rounded-full pr-3 pl-2.5 max-[380px]:gap-1 max-[380px]:px-2 max-[380px]:text-xs" style={{ background: MANTEIGA, color: cor }}>
+                <span className="flex h-[30px] items-center gap-1 rounded-full pr-3 pl-2.5 max-[380px]:gap-1 max-[380px]:px-2 max-[380px]:text-xs" style={{ background: MANTEIGA, color: cor }}>
                   <Estrela className="size-3.5 transition-transform duration-500 group-hover:rotate-[103deg] group-active:rotate-[103deg] motion-reduce:transition-none" />
                   registrar
                 </span>
@@ -219,7 +219,7 @@ function Carrossel({ lendo, junto }: { lendo: LivroSalvo[]; junto: Map<string, {
     if (alvo) trilho.current!.scrollTo({ left: alvo.offsetLeft - (trilho.current!.children[0] as HTMLElement).offsetLeft, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   };
   const seta = (d: 1 | -1) => (
-    <button type="button" aria-label={d < 0 ? "livro anterior" : "próximo livro"} disabled={d < 0 ? atual === 0 : atual === lendo.length - 1} onClick={() => ir(atual + d)} className="hidden size-11 place-items-center text-bordo disabled:opacity-30 lg:grid">
+    <button type="button" aria-label={d < 0 ? "livro anterior" : "próximo livro"} disabled={d < 0 ? atual === 0 : atual === lendo.length - 1} onClick={() => ir(atual + d)} className="hidden size-9 place-items-center text-bordo disabled:opacity-30 lg:grid">
       <svg aria-hidden width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={d < 0 ? "m15 5-7 7 7 7" : "m9 5 7 7-7 7"} /></svg>
     </button>
   );
@@ -237,7 +237,7 @@ function Carrossel({ lendo, junto }: { lendo: LivroSalvo[]; junto: Map<string, {
         ))}
       </ul>
       {lendo.length > 1 ? (
-        <div className="mt-1 flex items-center justify-center">
+        <div className="flex items-center justify-center">
           {seta(-1)}
           {lendo.map((l, i) => (
             <button key={l.id} type="button" onClick={() => ir(i)} aria-label={`mostrar ${l.titulo}`} aria-current={i === atual ? "true" : undefined} className="grid h-7 min-w-6 place-items-center">
