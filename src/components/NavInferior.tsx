@@ -56,19 +56,8 @@ export const abas = [
 
 export type Aba = (typeof abas)[number]["id"] | "perfil" | "descobrir" | "foco";
 
-/** no celular, o descobrir também entra na barra, logo depois do início */
-const DESCOBRIR = {
-  id: "descobrir",
-  href: "/descobrir",
-  rotulo: "descobrir",
-  icone: (
-    <>
-      <circle cx="12" cy="12" r="9" />
-      <path d="M15.5 8.5l-2 5-5 2 2-5z" />
-    </>
-  ),
-} as const;
-const DA_BARRA = [abas[0], DESCOBRIR, ...abas.slice(1)];
+// o descobrir não entra na barra: abre pelo início, que fica marcado enquanto você está lá
+const DA_BARRA = abas;
 
 function Item({ a, on }: { a: (typeof DA_BARRA)[number]; on: boolean }) {
   return (
@@ -98,10 +87,10 @@ export function NavInferior({ ativa }: { ativa: Aba }) {
         aria-label="Principal"
         className="pointer-events-auto absolute inset-x-4 top-2 mx-auto flex h-[62px] max-w-[460px] items-center rounded-full bg-creme-quente px-4 shadow-[0_10px_30px_-8px_rgba(39,39,37,.4),0_0_0_1px_var(--color-linha)]"
       >
-        {/* o + fica sempre no centro: três ícones de um lado, dois do outro, cada grupo ocupando metade */}
-        <div className="flex h-full flex-1 items-center">{DA_BARRA.slice(0, 3).map((a) => <Item key={a.id} a={a} on={a.id === ativa} />)}</div>
+        {/* dois ícones de cada lado, o + no centro */}
+        <div className="flex h-full flex-1 items-center">{DA_BARRA.slice(0, 2).map((a) => <Item key={a.id} a={a} on={a.id === ativa || (a.id === "inicio" && ativa === "descobrir")} />)}</div>
         <BotaoMais lugar="barra" />
-        <div className="flex h-full flex-1 items-center">{DA_BARRA.slice(3).map((a) => <Item key={a.id} a={a} on={a.id === ativa} />)}</div>
+        <div className="flex h-full flex-1 items-center">{DA_BARRA.slice(2).map((a) => <Item key={a.id} a={a} on={a.id === ativa} />)}</div>
       </nav>
     </div>
   );
