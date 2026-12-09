@@ -1,5 +1,6 @@
 "use client";
 
+import { Titulo } from "@/components/ui/Titulo";
 import { useId, useMemo } from "react";
 import { Fileira } from "@/components/descobrir/Secoes";
 import { chaveTitulo } from "@/lib/catalogo";
@@ -51,7 +52,7 @@ export function PrateleirasPersonalizadas({ explorar }: { explorar: (consulta: s
     <div className="space-y-7">
       <section aria-labelledby="sugestoes-descobrir">
         <div className="flex items-center justify-between gap-3">
-          <h2 id="sugestoes-descobrir" className="text-lg font-semibold text-ameixa">Por onde começar</h2>
+          <Titulo id="sugestoes-descobrir">por onde começar</Titulo>
           <button type="button" onClick={() => explorar("Me surpreenda")} className="min-h-11 text-xs font-semibold text-bordo hover:underline">Me surpreenda</button>
         </div>
         <div className="mt-2 grid min-w-0 grid-cols-1 gap-5">
@@ -59,7 +60,7 @@ export function PrateleirasPersonalizadas({ explorar }: { explorar: (consulta: s
         </div>
       </section>
       <section aria-labelledby="d-alem">
-        <h2 id="d-alem" className="text-lg font-semibold text-ameixa">Além dos favoritos</h2>
+        <Titulo id="d-alem">além dos favoritos</Titulo>
         <div className="mt-2"><Prateleira key={alem.id} prateleira={alem} naEstante={naEstante} explorar={explorar} /></div>
       </section>
     </div>

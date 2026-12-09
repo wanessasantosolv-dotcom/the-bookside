@@ -1,5 +1,6 @@
 "use client";
 
+import { Titulo } from "@/components/ui/Titulo";
 import { Voltar } from "@/components/Voltar";
 import type { ReactNode } from "react";
 import { Avatar } from "@/components/social/Pessoas";
@@ -64,9 +65,9 @@ export function TopoForm({
         </span>
       </header>
       {titulo ? (
-        <h1 className="mt-3 px-6 font-revista text-[26px] leading-tight text-ameixa lg:px-0 lg:text-[30px]">
+        <Titulo nivel="tela" className="mt-3 px-6 lg:px-0">
           {titulo}
-        </h1>
+        </Titulo>
       ) : null}
       {frase ? (
         <p className="mt-1.5 px-6 text-sm leading-relaxed text-cinza lg:px-0">

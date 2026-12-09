@@ -1,5 +1,6 @@
 "use client";
 
+import { Titulo } from "@/components/ui/Titulo";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState, type ReactNode } from "react";
@@ -88,7 +89,7 @@ function Formulario() {
   return (
     <div className="flex flex-1 flex-col px-5 pb-28 lg:rounded-2xl lg:p-10" style={{ background: pal.fundo, color: pal.texto }}>
       <header className="flex h-[60px] flex-none items-center justify-between">
-        <h1 className="text-[18px] font-semibold">novo desafio</h1>
+        <Titulo nivel="tela">novo desafio</Titulo>
         <Link href={clubePedido ? `/clubes/${clubePedido}` : "/desafios"} aria-label="Fechar" className="-mr-2.5 grid size-11 place-items-center">
           <svg aria-hidden width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg>
         </Link>

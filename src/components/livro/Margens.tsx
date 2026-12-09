@@ -1,5 +1,6 @@
 "use client";
 
+import { Titulo } from "@/components/ui/Titulo";
 import Link from "next/link";
 import { useState, type FormEvent, type ReactNode } from "react";
 import type { LivroSalvo } from "@/lib/perfil-store";
@@ -118,9 +119,9 @@ export function Margens({
     <div>
       <div className="flex items-baseline justify-between gap-3">
         <div>
-          <h2 className="font-display text-[24px] leading-tight font-semibold text-bordo lg:font-revista lg:text-[30px] lg:font-normal lg:text-tinta">
-            Nas suas margens
-          </h2>
+          <Titulo>
+            nas suas margens
+          </Titulo>
           <p className="mt-0.5 text-[13px] text-cinza">seus registros desta leitura.</p>
         </div>
         {salvo ? (

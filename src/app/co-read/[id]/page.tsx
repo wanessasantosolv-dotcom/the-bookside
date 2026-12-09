@@ -1,5 +1,6 @@
 "use client";
 
+import { Titulo } from "@/components/ui/Titulo";
 import Link from "next/link";
 import { livroNaEstante } from "@/lib/identidade-livro";
 import { dadosDoTermino, PerguntaTermino, type Termino } from "@/components/PerguntaTermino";
@@ -209,7 +210,7 @@ function Leitura() {
       <div className="min-w-0 space-y-5 lg:sticky lg:top-[calc(var(--topo)+16px)]">
         <Cabecalho l={l} eu={eu} recarregar={consulta.recarregar}/>
         <section className="rounded-xl border border-linha bg-creme-quente p-4">
-          <h2 className="mb-4 font-revista text-[20px] text-ameixa">Nosso progresso</h2>
+          <Titulo className="mb-4">nosso progresso</Titulo>
           <MeuProgresso l={l} eu={eu} recarregar={consulta.recarregar} edicao={daEstante?.paginas}/>
           <CompanhiaProgresso l={l} eu={eu} recarregar={consulta.recarregar}/>
         </section>
@@ -219,7 +220,7 @@ function Leitura() {
           {ABAS.map(a=><button key={a.id} role="tab" type="button" aria-selected={aba===a.id} onClick={()=>irPara(a.id)} className={`min-h-10 flex-1 rounded-full px-2 text-[13px] font-semibold ${aba===a.id?"bg-creme text-bordo shadow-sm":"text-cinza"}`}>{a.nome}{a.id==="conversa"&&guardados.length?<span className="ml-1 text-[10px]">({guardados.reduce((v,g)=>v+g.quantas,0)})</span>:null}</button>)}
         </div>
         <div className="mt-5">
-          {aba==="leitura"?<NossaLeitura l={l} eu={eu} recados={recados} reacoes={reacoes} guardados={guardados} irPara={irPara} recarregar={consulta.recarregar}/>:aba==="conversa"?<Conversa l={l} eu={eu} recados={recados} reacoes={reacoes} guardados={guardados} recarregar={consulta.recarregar}/>:<div className="space-y-6"><Scrapbook l={l} eu={eu} reacoes={reacoes}/><section className="border-t border-linha pt-5"><h2 className="mb-3 font-revista text-xl text-bordo">Avaliações</h2><Avaliacoes l={l} eu={eu}/></section></div>}
+          {aba==="leitura"?<NossaLeitura l={l} eu={eu} recados={recados} reacoes={reacoes} guardados={guardados} irPara={irPara} recarregar={consulta.recarregar}/>:aba==="conversa"?<Conversa l={l} eu={eu} recados={recados} reacoes={reacoes} guardados={guardados} recarregar={consulta.recarregar}/>:<div className="space-y-6"><Scrapbook l={l} eu={eu} reacoes={reacoes}/><section className="border-t border-linha pt-5"><Titulo className="mb-3">avaliações</Titulo><Avaliacoes l={l} eu={eu}/></section></div>}
         </div>
       </div>
     </div>
@@ -229,7 +230,7 @@ function Leitura() {
 function ConviteCriado({l,fechar}:{l:Coread;fechar:()=>void}) {
   const convite=useCompartilharConvite(l);
   return <section className="mb-5 rounded-xl border border-linha bg-creme-quente p-4" aria-label="Leitura criada">
-    <div className="flex items-start justify-between gap-3"><div><h2 className="font-revista text-xl text-bordo">Leitura criada</h2><p className="mt-1 text-sm text-cinza">Compartilhe o convite para {l.livro.titulo}.</p></div><button type="button" onClick={fechar} className="text-sm text-bordo" aria-label="Fechar aviso">×</button></div>
+    <div className="flex items-start justify-between gap-3"><div><Titulo>leitura criada</Titulo><p className="mt-1 text-sm text-cinza">Compartilhe o convite para {l.livro.titulo}.</p></div><button type="button" onClick={fechar} className="text-sm text-bordo" aria-label="Fechar aviso">×</button></div>
     {l.codigo?<div className="mt-3 flex flex-wrap gap-2"><button type="button" className={botaoPrincipal} onClick={convite.compartilhar}>{convite.copiado==="convite"?"Convite copiado":"Compartilhar convite"}</button><button type="button" className={botaoSecundario} onClick={convite.copiarLink}>{convite.copiado==="link"?"Link copiado":"Copiar link"}</button></div>:null}
   </section>;
 }
@@ -579,7 +580,7 @@ function NossaLeitura({
   return <div className="space-y-5">
     {totalGuardadas?<button type="button" onClick={()=>irPara("conversa")} className="flex w-full items-center gap-3 rounded-xl bg-rosa-fundo p-3 text-left"><Envelope tamanho={32}/><span><span className="block text-sm font-semibold text-bordo">{totalGuardadas} {totalGuardadas===1?"mensagem protegida":"mensagens protegidas"}</span><span className="mt-1 block text-xs text-tinta-suave">A próxima abre quando você chegar à página {proxima}.</span></span></button>:null}
     {!encerrada(l)?<div className="relative flex flex-wrap gap-2"><button type="button" onClick={()=>irPara("conversa")} className={botaoPrincipal}>Escrever comentário</button><button type="button" onClick={()=>setReagindo(v=>!v)} aria-expanded={reagindo} className={botaoSecundario}><IconeReacao tipo="amei" tamanho={17}/> <span className="ml-1">Reagir à leitura</span></button>{reagindo?<div className="absolute left-0 top-10"><SeletorReacao fechar={()=>setReagindo(false)} onEscolher={async t=>{await reagir(l.id,t,minha.terminou?total||minha.pagina:minha.pagina).catch(()=>alert("Não foi possível registrar a reação."));recarregar()}}/></div>:null}</div>:null}
-    <section><div className="mb-3 flex items-center justify-between"><h2 className="font-revista text-xl text-ameixa">Últimas interações</h2><button type="button" onClick={()=>irPara("conversa")} className="text-xs font-semibold text-bordo">Ver conversa</button></div>
+    <section><div className="mb-3 flex items-center justify-between"><Titulo>últimas interações</Titulo><button type="button" onClick={()=>irPara("conversa")} className="text-xs font-semibold text-bordo">Ver conversa</button></div>
       {atividade.length?<ul className="divide-y divide-linha">{atividade.map((a,i)=><li key={i} className="flex items-center gap-3 py-3"><Avatar pessoa={l.pessoas.find(p=>p.usuario_id===a.quem)?.pessoa??null} tamanho={30}/><div className="min-w-0 flex-1"><p className="text-sm text-ameixa"><strong>{nome(a.quem)}</strong> {a.texto}</p><p className="mt-1 text-xs text-cinza">{a.pagina!==null&&a.pagina!==undefined?`Página ${a.pagina} · `:""}{quandoFoi(a.quando)}</p></div></li>)}</ul>:<p className="rounded-xl border border-linha p-5 text-sm text-cinza">Ainda não há interações nesta leitura.</p>}
     </section>
     {comum&&naLeitura(l).length>1?<p className="border-t border-linha pt-3 text-xs text-cinza">Progresso em comum: {comum.pct}%{total?` · Página ${comum.pagina}`:""}</p>:null}

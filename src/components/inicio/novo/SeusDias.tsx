@@ -1,5 +1,6 @@
 "use client";
 
+import { Titulo } from "@/components/ui/Titulo";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { CapaLivro } from "@/components/CapaLivro";
@@ -42,7 +43,7 @@ export function SeusDias({ sempreMes = false }: { sempreMes?: boolean }) {
     <section aria-label="seus dias de leitura" className="rounded-[24px] bg-creme-quente px-3.5 pt-3 pb-3 lg:rounded-[20px] lg:px-3 lg:pt-2">
       <div className="flex min-h-11 items-center justify-between gap-2">
         <div className="min-w-0 pl-1">
-          <h2 className="text-[16px] leading-tight font-semibold lg:text-[15px]">{mes ? nome : "seus dias"}</h2>
+          <Titulo>{mes ? nome : "seus dias"}</Titulo>
           {mes ? <p className="text-[13px] text-cinza">{lidos ? `${lidos} ${lidos === 1 ? "dia" : "dias"} de leitura` : "nenhum dia marcado"}</p> : null}
         </div>
         <div className="flex flex-none items-center">

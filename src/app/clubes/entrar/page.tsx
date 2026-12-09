@@ -1,5 +1,6 @@
 "use client";
 
+import { Titulo } from "@/components/ui/Titulo";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState, type FormEvent } from "react";
 import { AppShell } from "@/components/AppShell";
@@ -33,7 +34,7 @@ function Codigo() {
 
   return (
     <form onSubmit={entrar} className="mx-auto w-full max-w-[520px] px-6 pt-8 pb-10 lg:pt-14">
-      <h1 className="font-revista text-[30px] leading-tight text-ameixa">Entrar num clube</h1>
+      <Titulo nivel="tela">entrar num clube</Titulo>
       <p className="mt-1 text-[14px] text-cinza">Digite o código do convite. Se você abriu o link, ele já vem preenchido.</p>
       <input
         autoFocus={!codigo}

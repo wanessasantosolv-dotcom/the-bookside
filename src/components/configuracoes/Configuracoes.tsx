@@ -1,5 +1,6 @@
 "use client";
 
+import { Titulo } from "@/components/ui/Titulo";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
@@ -40,7 +41,6 @@ const Ic = ({ d }: { d: string }) => (
   </svg>
 );
 const linha = "flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-linha py-3.5";
-const tituloSecao = "font-revista text-[22px] leading-tight text-ameixa";
 
 /** Configurações: como você usa o app (separado da identidade pública do perfil). */
 export function Configuracoes({ secao }: { secao?: Secao }) {
@@ -120,9 +120,9 @@ export function Configuracoes({ secao }: { secao?: Secao }) {
               <path d="M15 5l-7 7 7 7" />
             </svg>
           </Voltar>
-          <h1 className="font-revista text-[24px] leading-none text-ameixa">
-            {secao ? GRUPOS.flatMap((g) => g.itens).find((i) => i.id === secao)?.nome : "Configurações"}
-          </h1>
+          <Titulo nivel="tela">
+            {secao ? GRUPOS.flatMap((g) => g.itens).find((i) => i.id === secao)?.nome : "configurações"}
+          </Titulo>
         </header>
 
         <div className="mt-6 max-w-[640px]">
@@ -201,7 +201,7 @@ function AppCelular() {
   return (
     <div className="space-y-6">
       <section>
-        <h2 className={tituloSecao}>App no celular</h2>
+        <Titulo>app no celular</Titulo>
         <div className="mt-3">
           <InstalarApp />
         </div>
@@ -238,7 +238,7 @@ function Conta() {
   return (
     <div className="space-y-8">
       <section>
-        <h2 className={tituloSecao}>Dados da conta</h2>
+        <Titulo>dados da conta</Titulo>
         <dl className="mt-2">
           <Linha t="E-mail" d={email ?? "sem conta conectada"} />
           <Linha
@@ -256,7 +256,7 @@ function Conta() {
         </dl>
       </section>
       <section>
-        <h2 className={tituloSecao}>Segurança</h2>
+        <Titulo>segurança</Titulo>
         <div className={linha}>
           <span>
             <span className="block text-[14px] font-semibold">Senha</span>
@@ -290,7 +290,7 @@ function Privacidade() {
   return (
     <div className="space-y-8">
       <section>
-        <h2 className={tituloSecao}>Clubes</h2>
+        <Titulo>clubes</Titulo>
         <Interruptor
           ligado={ligaPessoal}
           onChange={(v) => atualizar({ ligaPessoal: v })}
@@ -299,7 +299,7 @@ function Privacidade() {
         />
       </section>
       <section>
-        <h2 className={tituloSecao}>Estantes</h2>
+        <Titulo>estantes</Titulo>
         {proprias.length ? (
           <ul className="mt-2">
             {proprias.map((e) => (
@@ -404,7 +404,7 @@ function Dados() {
   return (
     <div className="space-y-8">
       <section>
-        <h2 className={tituloSecao}>Seus dados</h2>
+        <Titulo>seus dados</Titulo>
         <div className={linha}>
           <span>
             <span className="block text-[14px] font-semibold">Exportar meus livros</span>

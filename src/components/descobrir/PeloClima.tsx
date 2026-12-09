@@ -1,5 +1,6 @@
 "use client";
 
+import { Titulo } from "@/components/ui/Titulo";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { CapaLivro } from "@/components/CapaLivro";
@@ -153,9 +154,9 @@ export function PeloClima({ explorar }: { explorar: (q: string) => void }) {
   return (
     <section aria-labelledby="d-clima" className="min-w-0">
       <div className="flex items-center justify-between gap-3">
-        <h2 id="d-clima" className="text-[19px] font-semibold text-ameixa lg:text-[16px]">
+        <Titulo id="d-clima">
           escolha pelo <span className="font-revista font-normal text-bordo italic">clima</span>
-        </h2>
+        </Titulo>
         <div className="hidden gap-1 lg:flex">
           <button type="button" aria-label="Climas anteriores" disabled={!limites.anterior} onClick={() => mover(-1)} className="grid size-8 place-items-center rounded-full border border-linha text-cinza disabled:opacity-30">‹</button>
           <button type="button" aria-label="Próximos climas" disabled={!limites.proxima} onClick={() => mover(1)} className="grid size-8 place-items-center rounded-full border border-linha text-cinza disabled:opacity-30">›</button>

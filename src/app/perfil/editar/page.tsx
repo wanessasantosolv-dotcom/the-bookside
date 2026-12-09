@@ -1,5 +1,6 @@
 "use client";
 
+import { Titulo } from "@/components/ui/Titulo";
 import { ehCarta, nomeDaCarta } from "@/lib/entrelinhas";
 import { useEntrelinhas } from "@/lib/entrelinhas-store";
 import { Voltar } from "@/components/Voltar";
@@ -157,12 +158,12 @@ function Formulario({ inicial }: { inicial: Rascunho }) {
       <div className="mx-auto w-full max-w-[1160px] px-4 pt-2 pb-28 sm:px-6 lg:px-10 lg:pt-8 lg:pb-12">
         <header className="flex items-center justify-between gap-3">
           <Voltar padrao="/perfil" rotulo="perfil" className="-ml-2 flex min-h-11 items-center px-2 text-[13px] font-semibold text-bordo" />
-          <h1 className="font-revista text-[18px] text-ameixa lg:hidden">Editar perfil</h1>
+          <Titulo nivel="tela" className="lg:hidden">editar perfil</Titulo>
           <button type="button" onClick={salvar} disabled={!valido || imagemOcupada || !!fotoParaAjustar || !!capaParaAjustar} className="hidden">
             salvar
           </button>
         </header>
-        <h1 className="mt-2 hidden font-revista text-[30px] leading-tight text-ameixa lg:block">Editar perfil</h1>
+        <Titulo nivel="tela" className="mt-2 hidden lg:block">editar perfil</Titulo>
 
         <nav aria-label="Editar perfil" className="mt-5 flex gap-6 overflow-x-auto border-b border-linha lg:mt-7">
           {ABAS.map((item) => <button key={item} type="button" aria-pressed={aba === item} onClick={() => setAba(item)} className={`min-h-11 shrink-0 border-b-2 px-1 text-[14px] font-semibold ${aba === item ? "border-bordo text-bordo" : "border-transparent text-tinta-suave"}`}>{item}</button>)}
@@ -326,7 +327,7 @@ function MeuPerfil({
   return (
     <div className="space-y-8">
       <section hidden={aba !== "Perfil"} aria-labelledby="t-visual" className="scroll-mt-6">
-        <h2 id="t-visual" className={tituloSecao}>Sua carteirinha</h2>
+        <Titulo id="t-visual">sua carteirinha</Titulo>
         <div className="mt-4 flex items-center gap-4">
           <button type="button" onClick={abrirFoto} disabled={imagemOcupada} aria-label={r.foto?"Trocar foto de perfil":"Adicionar foto de perfil"} className="relative size-[82px] shrink-0 rounded-full disabled:opacity-60">
             <span className="grid size-full place-items-center overflow-hidden rounded-full bg-papel text-ameixa">
@@ -355,9 +356,9 @@ function MeuPerfil({
 
       {/* informações */}
       <section hidden={aba !== "Perfil"} aria-labelledby="t-info" className="space-y-4">
-        <h2 id="t-info" className={tituloSecao}>
+        <Titulo id="t-info">
           sobre você
-        </h2>
+        </Titulo>
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="block min-w-0">
             <span className={rotulo}>nome de exibição</span>
@@ -407,7 +408,7 @@ function MeuPerfil({
       </section>
 
       <section hidden={aba !== "Privacidade"} className="space-y-4">
-        <h2 className={tituloSecao}>Dados pessoais</h2>
+        <Titulo>dados pessoais</Titulo>
         <p className="text-[13px] text-cinza">Estas informações ficam na sua conta, fora do perfil público.</p>
         <CamposPessoais valor={pessoa} mudar={mudarPessoa} classeRotulo={rotulo} classeCampo={`${caixa} block`} />
         {erroPessoa ? (
@@ -416,11 +417,11 @@ function MeuPerfil({
           </p>
         ) : null}
 
-        <h2 className={tituloSecao}>O que aparece no perfil</h2>
+        <Titulo>o que aparece no perfil</Titulo>
         <CartaVisivel r={r} mudar={mudar} />
       </section>
       <section hidden={aba !== "Leitura"} className="space-y-5">
-        <h2 className={tituloSecao}>Seu universo literário</h2>
+        <Titulo>seu universo literário</Titulo>
         <Link href="/perfil/favoritos" className="flex min-h-11 items-center justify-between border-b border-linha text-[14px] font-semibold text-bordo">Livros favoritos <span aria-hidden>›</span></Link>
       <Link href="/criar-perfil/gostos" className="inline-flex min-h-11 items-center font-semibold text-bordo underline">
         Editar meus gêneros favoritos
@@ -522,9 +523,9 @@ function AparenciaSecao({ r, mudar, escuro, onEscuro, abrirPrevia }: { r: Rascun
       {/* os oito temas */}
       <section aria-labelledby="t-temas">
         <div className="mb-2 flex items-baseline justify-between gap-3">
-          <h2 id="t-temas" className={tituloSecao}>
+          <Titulo id="t-temas">
             escolha seu tema
-          </h2>
+          </Titulo>
           {atual ? <span className="text-[12px] text-cinza">{atual.descricao}</span> : null}
         </div>
         <div role="radiogroup" aria-labelledby="t-temas" className="flex gap-2.5 overflow-x-auto p-1 sm:grid sm:grid-cols-4">
@@ -576,9 +577,9 @@ function AparenciaSecao({ r, mudar, escuro, onEscuro, abrirPrevia }: { r: Rascun
 
       {/* estante */}
       <section aria-labelledby="t-estante">
-        <h2 id="t-estante" className={tituloSecao}>
+        <Titulo id="t-estante">
           estilo da estante
-        </h2>
+        </Titulo>
         <div role="radiogroup" aria-labelledby="t-estante" className="mt-3 flex flex-wrap gap-2">
           {ESTANTES.map(([id, nome]) => {
             const on = (r.estiloEstante ?? "auto") === id;
@@ -603,9 +604,9 @@ function AparenciaSecao({ r, mudar, escuro, onEscuro, abrirPrevia }: { r: Rascun
 
       {/* decoração */}
       <section aria-labelledby="t-deco">
-        <h2 id="t-deco" className={tituloSecao}>
+        <Titulo id="t-deco">
           elementos decorativos
-        </h2>
+        </Titulo>
         <div role="radiogroup" aria-labelledby="t-deco" className="mt-3 flex max-w-[460px] gap-1 rounded-[7px] bg-papel p-1">
           {DECORACOES.map(([id, nome, sub]) => (
             <button key={id} type="button" role="radio" aria-checked={nivel === id} onClick={() => mudar({ decoracao: id })} className={`${segmento(nivel === id)} flex-col !gap-0 py-1.5`}>

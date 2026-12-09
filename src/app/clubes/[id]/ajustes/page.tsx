@@ -1,5 +1,6 @@
 "use client";
 
+import { Titulo } from "@/components/ui/Titulo";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -144,7 +145,7 @@ export default function AjustesPage() {
       <Link href={`/clubes/${clube.id}`} className="-ml-1 inline-flex min-h-11 items-center px-1 text-[14px] font-semibold text-bordo">
         ← {clube.nome}
       </Link>
-      <h1 className="mt-1 font-revista text-[30px] text-ameixa">ajustes do clube</h1>
+      <Titulo nivel="tela" className="mt-1">ajustes do clube</Titulo>
       {organizo ? (
         <>
           {/* como o clube é: abre o editor; como ele funciona: aqui mesmo */}
@@ -153,7 +154,7 @@ export default function AjustesPage() {
             <span className="min-w-0 flex-1"><span className="block text-[17px] font-semibold">editar a identidade</span><span className="block text-[14px] text-cinza">nome, tema, cor, capa e selo</span></span>
             <svg aria-hidden width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="flex-none text-bordo"><path d="m9 5 7 7-7 7" /></svg>
           </button>
-          <h2 className="mb-4 text-[17px] font-semibold text-ameixa">funcionamento</h2>
+          <Titulo className="mb-4">funcionamento</Titulo>
           <Editar />
           {editando ? <EditorIdentidade aoFechar={() => setEditando(false)} /> : null}
         </>

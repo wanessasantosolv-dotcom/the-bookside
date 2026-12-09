@@ -1,5 +1,6 @@
 "use client";
 
+import { Titulo } from "@/components/ui/Titulo";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { CapaAuto } from "@/components/CapaAuto";
@@ -85,7 +86,7 @@ export function Lidos() {
   if (!lidos.length)
     return organizo ? (
       <section aria-label="Livros já lidos" className="mt-8">
-        <h2 className="font-revista text-[22px] text-ameixa">Já lemos</h2>
+        <Titulo>já lemos</Titulo>
         <p className="mt-1 text-[13px] text-cinza">O clube já existia antes do app? Adicione os livros que vocês leram.</p>
         <AdicionarLido />
       </section>
@@ -97,9 +98,9 @@ export function Lidos() {
   return (
     <section aria-labelledby="lidos" className="mt-8">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4">
-        <h2 id="lidos" className="font-revista text-[22px] text-ameixa">
-          Já lemos <span className="text-[15px] text-cinza">· {lidos.length}</span>
-        </h2>
+        <Titulo id="lidos">
+          já lemos <span className="text-[15px] text-cinza">· {lidos.length}</span>
+        </Titulo>
         {organizo ? <AdicionarLido /> : null}
       </div>
       <Link href={`/clubes/${lidos[0].clube_id}/ano`} className="mt-1 inline-flex min-h-10 items-center gap-1.5 text-[13px] font-semibold text-bordo">
@@ -136,9 +137,9 @@ export function SelosDaEstante() {
   const ganhos = lista.filter((s) => s.valor >= s.meta).length;
   return (
     <section aria-labelledby="selos" className="mt-10">
-      <h2 id="selos" className="font-revista text-[22px] text-ameixa">
-        Selos do clube <span className="text-[15px] text-cinza">· {ganhos} de {lista.length}</span>
-      </h2>
+      <Titulo id="selos">
+        selos do clube <span className="text-[15px] text-cinza">· {ganhos} de {lista.length}</span>
+      </Titulo>
       <p className="mt-1 text-[13px] text-cinza">Conquistas de todo mundo junto.</p>
       <div className="mt-4">
         <GradeSelos lista={lista} />

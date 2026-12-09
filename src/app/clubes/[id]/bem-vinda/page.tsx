@@ -1,5 +1,6 @@
 "use client";
 
+import { Titulo } from "@/components/ui/Titulo";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { CapaAuto } from "@/components/CapaAuto";
@@ -127,7 +128,7 @@ export default function BemVindaPage() {
         </section>
       ) : tela === "funciona" ? (
         <section className="mt-6">
-          <h1 className="font-revista text-ameixa">como o clube funciona</h1>
+          <Titulo nivel="tela">como o clube funciona</Titulo>
           <p className="mt-1.5 text-[14px] leading-relaxed text-cinza">Cada livro passa por {fases.length === 4 ? "quatro" : "três"} fases. Quando uma leitura fecha, começa a próxima.</p>
           <ol className="mt-5 space-y-2">
             {fases.map((f, i) => {
@@ -164,7 +165,7 @@ export default function BemVindaPage() {
         </section>
       ) : tela === "abas" ? (
         <section className="mt-6">
-          <h1 className="font-revista text-ameixa">o que tem aqui dentro</h1>
+          <Titulo nivel="tela">o que tem aqui dentro</Titulo>
           <p className="mt-1.5 text-[14px] leading-relaxed text-cinza">O clube tem cinco abas, e cada uma cuida de uma coisa.</p>
           <ul className="mt-4 divide-y divide-linha">
             {ABAS.map((a) => (
@@ -185,7 +186,7 @@ export default function BemVindaPage() {
         </section>
       ) : tela === "lidos" ? (
         <section className="mt-6">
-          <h1 className="font-revista text-ameixa">vocês já leram juntos antes?</h1>
+          <Titulo nivel="tela">vocês já leram juntos antes?</Titulo>
           <p className="mt-1.5 text-[14px] leading-relaxed text-cinza">Adicione os livros que o clube já leu e a estante começa com a história de vocês. Depois, cada pessoa dá a sua nota.</p>
           {jaLemos.length ? (
             <ul className="mt-4 divide-y divide-linha rounded-2xl bg-creme-quente px-4">
@@ -213,7 +214,7 @@ export default function BemVindaPage() {
             void salvarPagina(true);
           }}
         >
-          <h1 className="font-revista text-[30px] leading-tight text-ameixa">em que página você está?</h1>
+          <Titulo nivel="tela">em que página você está?</Titulo>
           <p className="mt-1 text-[14px] text-cinza">
             Assim o clube sabe por onde você anda, e a conversa esconde o que vem depois da sua página.
             {fase === "encontro" && encontro
@@ -242,7 +243,7 @@ export default function BemVindaPage() {
         </form>
       ) : fase === "escolher" ? (
         <section className="mt-6">
-          <h1 className="font-revista text-[30px] leading-tight text-ameixa">{criei ? (jaLemos.length ? "qual vai ser o próximo livro?" : "qual vai ser o primeiro livro?") : "quer sugerir um livro?"}</h1>
+          <Titulo nivel="tela">{criei ? (jaLemos.length ? "qual vai ser o próximo livro?" : "qual vai ser o primeiro livro?") : "quer sugerir um livro?"}</Titulo>
           <p className="mt-1 text-[14px] text-cinza">{criei ? "Sugira um para começar a lista. Quem entrar no clube pode sugerir também." : "O clube está escolhendo a próxima leitura. Sua sugestão entra na lista."}</p>
           {sugeriu ? (
             <p className="mt-5 rounded-2xl bg-creme-quente px-4 py-3 text-[14px] text-tinta">

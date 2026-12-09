@@ -1,5 +1,6 @@
 "use client";
 
+import { Titulo } from "@/components/ui/Titulo";
 import { useState } from "react";
 import { nomeCurto, useClube } from "@/components/clube/Contexto";
 import { Avatar } from "@/components/social/Pessoas";
@@ -144,9 +145,9 @@ export default function PessoasPage() {
         <Convite />
       </div>
       <div className="lg:order-1">
-      <h2 className="mt-7 font-revista lg:mt-0 text-[22px] text-ameixa">
-        Quem está no clube <span className="text-[15px] text-cinza">· {membros.length}</span>
-      </h2>
+      <Titulo className="mt-7 lg:mt-0">
+        quem está no clube <span className="text-[15px] text-cinza">· {membros.length}</span>
+      </Titulo>
       <ul className="mt-1 divide-y divide-linha">
         {ordem.map((m) => (
           <Pessoa key={m.usuario_id} m={m} />

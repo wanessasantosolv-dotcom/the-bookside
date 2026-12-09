@@ -1,5 +1,6 @@
 "use client";
 
+import { Titulo } from "@/components/ui/Titulo";
 import { diaDaData } from "@/lib/datas";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
@@ -337,7 +338,7 @@ export function JornadaEmFaixas({ de }: { de?: { livros: LivroSalvo[]; meta: num
     <>
       <div inert={travada} className="flex flex-1 flex-col font-sans">
         <header className="flex h-[54px] flex-none items-center justify-between px-5 lg:h-20 lg:px-10">
-          {alheia ? <h2 className="text-[20px] leading-tight font-medium text-ameixa">jornada</h2> : <h1 className="text-[26px] leading-tight font-medium text-ameixa">jornada</h1>}
+          {alheia ? <Titulo>jornada</Titulo> : <Titulo nivel="tela">jornada</Titulo>}
           <span className="flex items-center gap-3">
             {alheia ? null : <Link href="/journal" className="flex h-9 items-center gap-1.5 rounded-full border border-bege px-3.5 text-[14px] font-semibold text-bordo hover:border-bordo">
               {novidade ? <Estrela className="size-3" /> : null}

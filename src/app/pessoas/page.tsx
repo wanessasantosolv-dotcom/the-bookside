@@ -1,5 +1,6 @@
 "use client";
 
+import { Titulo } from "@/components/ui/Titulo";
 import { usePerfil } from "@/lib/perfil-store";
 
 import Link from "next/link";
@@ -64,9 +65,9 @@ export default function PessoasPage() {
       <div className="flex flex-1 flex-col lg:bg-jornal lg:px-12 lg:py-8">
         <div className="lg:max-w-[720px]">
           <Topo voltar={{ href: "/inicio", r: "início" }} rotulo="buscar" />
-          <h1 className="mt-4 px-6 font-display text-[32px] leading-[1.1] font-semibold italic text-bordo lg:px-0 lg:font-revista lg:text-[40px] lg:font-normal lg:text-tinta">
+          <Titulo nivel="tela" className="mt-4 px-6 lg:px-0">
             buscar pessoas
-          </h1>
+          </Titulo>
           <nav aria-label="o que buscar" className="mt-4 flex gap-1.5 px-6 lg:px-0">
             <Link href="/buscar" className="flex h-9 items-center rounded-pill border border-bege bg-creme-quente px-[13px] text-xs font-semibold text-ameixa">
               livros

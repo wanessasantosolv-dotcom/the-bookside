@@ -1,5 +1,6 @@
 "use client";
 
+import { Titulo } from "@/components/ui/Titulo";
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { CapaAuto } from "@/components/CapaAuto";
@@ -190,7 +191,7 @@ export function FeedDoInicio() {
   return (
     <section aria-labelledby="titulo-feed" className="rounded-[24px] bg-creme-quente px-4 pt-3 pb-1">
       <div className="flex min-h-11 items-center justify-between">
-        <h2 id="titulo-feed" className="text-[16px] font-semibold">feed</h2>
+        <Titulo id="titulo-feed">feed</Titulo>
         <Publicar discreto onPublicado={() => setVersao((v) => v + 1)} />
       </div>
       <div role="group" aria-label="de quem ver" className="mb-1 flex w-fit rounded-full bg-creme p-[3px]">
@@ -256,7 +257,7 @@ export function FeedCompleto({ versao = 0, compacto = false }: { versao?: number
   const amigasLendo = lendo.length ? (
     <section aria-label="Lendo agora" className="min-w-0">
       <div className="mb-3 flex items-center justify-between gap-2">
-        <h2 className="font-texto text-[15px] font-semibold text-ameixa">Lendo agora</h2>
+        <Titulo>lendo agora</Titulo>
         <div className="flex items-center gap-1">
           <button type="button" aria-label="Leituras anteriores" onClick={() => trilho.current?.scrollBy({left:-240,behavior:"auto"})} className="grid size-8 place-items-center rounded-full border border-linha text-cinza hover:text-bordo">‹</button>
           <button type="button" aria-label="Próximas leituras" onClick={() => trilho.current?.scrollBy({left:240,behavior:"auto"})} className="grid size-8 place-items-center rounded-full border border-linha text-cinza hover:text-bordo">›</button>

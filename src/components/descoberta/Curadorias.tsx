@@ -1,6 +1,7 @@
 "use client";
 
 /* eslint-disable @next/next/no-img-element */
+import { Titulo } from "@/components/ui/Titulo";
 import { useState } from "react";
 import { CURADORIAS } from "@/lib/curadorias";
 
@@ -10,9 +11,9 @@ export function PequenasCuradorias({ explorar }: { explorar: (consulta: string) 
   const lista = todas ? CURADORIAS : CURADORIAS.slice(0, 6);
   return (
     <section aria-labelledby="d-curadorias">
-      <h2 id="d-curadorias" className="font-revista text-[22px] leading-none text-ameixa">
-        Pequenas curadorias
-      </h2>
+      <Titulo id="d-curadorias">
+        pequenas curadorias
+      </Titulo>
       <p className="mt-1 text-[13px] text-cinza">Histórias reunidas por aquilo que têm em comum.</p>
       <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:gap-4">
         {lista.map((c) => (

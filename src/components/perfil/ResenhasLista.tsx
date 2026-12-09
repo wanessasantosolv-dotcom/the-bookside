@@ -1,4 +1,5 @@
 "use client";
+import { Titulo } from "@/components/ui/Titulo";
 import { ComSpoiler } from "@/components/marginalia/ComSpoiler";
 
 import Link from "next/link";
@@ -407,7 +408,7 @@ export function ResenhasLista() {
       {/* abertura */}
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h2 className="font-revista text-[34px] leading-none text-bordo italic lg:text-[44px]">Resenhas</h2>
+          <Titulo>resenhas</Titulo>
           <p className="mt-2 text-[14px] text-tinta-suave">Impressões e reflexões sobre suas leituras.</p>
         </div>
         <Link href="/avaliar" className="inline-flex h-10 items-center gap-2 rounded-full border border-bordo px-4 text-[13px] font-semibold text-bordo hover:bg-bordo/5">

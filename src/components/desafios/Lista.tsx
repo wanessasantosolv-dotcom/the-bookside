@@ -1,5 +1,6 @@
 "use client";
 
+import { Titulo } from "@/components/ui/Titulo";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -128,7 +129,6 @@ export function ListaDeDesafios() {
   const livres = modelos.filter((m) => !ativos.some((d) => d.modelo === m.id));
   const fileira = "-mx-5 flex gap-3.5 overflow-x-auto px-5 pt-1 pb-2 [scrollbar-width:none] lg:mx-0 lg:grid lg:grid-cols-8 lg:gap-5 lg:overflow-visible lg:px-0";
   const naFileira = "w-[104px] flex-none lg:w-auto";
-  const tituloSecao = "mb-3 text-[15px] font-semibold text-ameixa lg:text-[17px]";
 
   return (
     <div className="space-y-7 lg:space-y-10">
@@ -160,7 +160,7 @@ export function ListaDeDesafios() {
 
       {doClube.length ? (
         <section aria-labelledby="t-clube">
-          <h2 id="t-clube" className={tituloSecao}>dos seus clubes</h2>
+          <Titulo id="t-clube" className="mb-3">dos seus clubes</Titulo>
           <ul className={fileira}>
             {doClube.map((d) => (
               <li key={d.id} className={naFileira}>
@@ -172,7 +172,7 @@ export function ListaDeDesafios() {
       ) : null}
 
       <section aria-labelledby="t-outro">
-        <h2 id="t-outro" className={tituloSecao}>para começar</h2>
+        <Titulo id="t-outro" className="mb-3">para começar</Titulo>
         <ul className={fileira}>
           {livres.map((m) => (
             <li key={m.id} className={naFileira}>
@@ -195,7 +195,7 @@ export function ListaDeDesafios() {
       {concluidos.length || encerrados.length ? (
         <section aria-labelledby="t-concluidos">
           <div className="flex items-baseline justify-between">
-            <h2 id="t-concluidos" className={tituloSecao}>{concluidos.length ? `já carimbados, ${concluidos.length}` : "encerrados"}</h2>
+            <Titulo id="t-concluidos" className="mb-3">{concluidos.length ? `já carimbados, ${concluidos.length}` : "encerrados"}</Titulo>
             {concluidos.length > 4 || (concluidos.length && encerrados.length) ? <button type="button" aria-expanded={todosOsSelos} onClick={() => setTodosOsSelos(!todosOsSelos)} className="min-h-9 text-[13px] font-semibold text-bordo">{todosOsSelos ? "mostrar menos" : "ver todos"}</button> : null}
           </div>
           <ul className="grid grid-cols-4 gap-x-3 gap-y-5 lg:grid-cols-8 lg:gap-x-5">

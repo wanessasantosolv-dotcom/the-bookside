@@ -1,5 +1,6 @@
 "use client";
 
+import { Titulo } from "@/components/ui/Titulo";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { CapaLivro } from "@/components/CapaLivro";
@@ -16,7 +17,6 @@ import { nomeDe, type estantesDasAmigas, type PessoaResumo } from "@/lib/social"
 
 type Item = { id: string; titulo: string; autor: string; capa?: string; cor?: string; extra?: string };
 
-const tituloSecao = "font-revista text-[20px] leading-none text-ameixa lg:font-sans lg:text-[16px] lg:font-semibold";
 
 function useNaEstante() {
   const livros = usePerfil((s) => s.livros);
@@ -127,9 +127,9 @@ export function PorAfinidade() {
   return (
     <section aria-labelledby="d-afinidade">
       <div className="mb-3 flex items-baseline justify-between gap-3">
-        <h2 id="d-afinidade" className={tituloSecao}>
+        <Titulo id="d-afinidade">
           por afinidade
-        </h2>
+        </Titulo>
       </div>
       <div role="tablist" aria-label="autores que você avaliou bem" className="-mx-6 mb-3 flex gap-1.5 overflow-x-auto px-6 [scrollbar-width:none] lg:mx-0 lg:px-0">
         {autores.map((a, j) => (
@@ -167,9 +167,9 @@ export function Curadorias() {
   return (
     <section aria-labelledby="d-curadoria">
       <div className="mb-3 flex items-baseline justify-between gap-3">
-        <h2 id="d-curadoria" className={tituloSecao}>
+        <Titulo id="d-curadoria">
           curadorias
-        </h2>
+        </Titulo>
         <Link href={`/buscar?q=${encodeURIComponent(atual.termo)}`} className="text-[12px] font-semibold text-bordo">
           ver tudo
         </Link>
@@ -227,9 +227,9 @@ export function EntreLeitores({ estantes }: { estantes: Awaited<ReturnType<typeo
   return (
     <section aria-labelledby="d-leitores" className="order-4 min-w-0 lg:col-span-2 lg:order-none">
       <div className="mb-3 flex items-baseline justify-between gap-3">
-        <h2 id="d-leitores" className={tituloSecao}>
+        <Titulo id="d-leitores">
           bem avaliados por amigos
-        </h2>
+        </Titulo>
         <span className="text-[11px] text-cinza">por quem você segue</span>
       </div>
       <Fileira itens={itens} />

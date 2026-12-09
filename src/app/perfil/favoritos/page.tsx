@@ -1,5 +1,6 @@
 "use client";
 
+import { Titulo } from "@/components/ui/Titulo";
 import { livroNaEstante } from "@/lib/identidade-livro";
 import { celebrar } from "@/lib/celebrar";
 
@@ -122,9 +123,9 @@ function Escolha({ inicial }: { inicial: string[] }) {
         </header>
 
         <div className="animate-subir px-6 pt-4 lg:px-0">
-          <h1 className="font-display text-[30px] leading-[1.1] font-semibold italic text-bordo lg:font-revista lg:text-[36px] lg:font-normal lg:text-tinta">
+          <Titulo nivel="tela">
             seus favoritos
-          </h1>
+          </Titulo>
           <p className="mt-2 font-accent text-[15px] italic text-cinza">
             de 4 a 6 livros que contam quem você é. eles ficam em destaque no seu
             perfil.

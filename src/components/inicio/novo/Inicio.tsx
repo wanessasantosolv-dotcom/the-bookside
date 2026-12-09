@@ -1,5 +1,6 @@
 "use client";
 
+import { Titulo } from "@/components/ui/Titulo";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { BotaoNovidades } from "@/components/AppShell";
@@ -74,7 +75,7 @@ function ParaLerDepois() {
   return (
     <section aria-labelledby="para-ler-depois">
       <div className="flex min-h-11 items-center justify-between">
-        <h2 id="para-ler-depois" className="text-[16px] font-semibold lg:text-[15px]">para ler depois</h2>
+        <Titulo id="para-ler-depois">para ler depois</Titulo>
         <Link href="/estantes/quero-ler" className="text-[14px] font-semibold text-bordo">ver a lista</Link>
       </div>
       <ul className="mt-1 grid grid-cols-3 gap-2.5">

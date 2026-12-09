@@ -1,5 +1,6 @@
 "use client";
 
+import { Titulo } from "@/components/ui/Titulo";
 import Link from "next/link";
 import { generosDoCatalogo, LIMITE_DE_GENEROS_EXIBIDOS } from "@/lib/generos";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -374,7 +375,7 @@ function Resultados({
   return (
     <section aria-label="Resultados" className="mt-5">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="font-revista text-[20px] text-ameixa">{resposta.fonte === "catalogo" ? "Resultados" : "Histórias que combinam com sua busca"}</h2>
+        <Titulo>{resposta.fonte === "catalogo" ? "resultados" : "histórias que combinam com sua busca"}</Titulo>
         {interpretativa ? <span className="text-[11px] text-cinza">características e justificativas são interpretações</span> : null}
       </div>
       {resposta.avisos.map((a) => (
@@ -517,7 +518,7 @@ function Refinar({ iniciais, fechar, aplicar }: { iniciais: string[]; fechar: ()
     <div role="dialog" aria-modal="true" aria-label="Refinar descoberta" className="fixed inset-0 z-50 flex items-end bg-[#38252c]/40 lg:items-stretch lg:justify-end" onClick={(e) => e.target === e.currentTarget && fechar()}>
       <div className="flex max-h-[88dvh] w-full flex-col rounded-t-[12px] bg-creme lg:max-h-none lg:w-[400px] lg:rounded-none">
         <div className="flex items-center justify-between border-b border-linha px-5 py-3">
-          <h2 className="font-revista text-[20px] text-ameixa">Refinar descoberta</h2>
+          <Titulo>refinar descoberta</Titulo>
           <button type="button" onClick={fechar} className="min-h-11 px-2 text-[13px] font-semibold text-bordo">
             Fechar
           </button>

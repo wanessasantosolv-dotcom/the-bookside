@@ -1,5 +1,6 @@
 "use client";
 
+import { Titulo } from "@/components/ui/Titulo";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -173,9 +174,9 @@ function Conteudo({ nome }: { nome: string }) {
 
       {naEstante.length ? (
         <section className="mt-9 px-6 lg:px-0">
-          <h2 className="font-display text-[22px] font-semibold italic text-bordo lg:font-revista lg:text-[26px] lg:font-normal lg:text-tinta">
+          <Titulo>
             na sua estante
-          </h2>
+          </Titulo>
           <ul className="mt-3 grid grid-cols-3 gap-x-3 gap-y-5 sm:grid-cols-4 lg:grid-cols-6">
             {naEstante.map((l) => (
               <li key={l.id}>
@@ -205,9 +206,9 @@ function Conteudo({ nome }: { nome: string }) {
       ) : null}
 
       <section className="mt-9 px-6 pb-10 lg:px-0">
-        <h2 className="font-display text-[22px] font-semibold italic text-bordo lg:font-revista lg:text-[26px] lg:font-normal lg:text-tinta">
+        <Titulo>
           {naEstante.length ? "outros livros" : "principais livros"}
-        </h2>
+        </Titulo>
         {livros === null ? (
           <ul aria-hidden className="mt-3 grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-6">
             {Array.from({ length: 6 }, (_, i) => (

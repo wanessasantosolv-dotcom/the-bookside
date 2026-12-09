@@ -1,5 +1,6 @@
 "use client";
 
+import { Titulo } from "@/components/ui/Titulo";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -153,7 +154,7 @@ function AlbumLiterario() {
   const categorias = [...new Set(lista.map(s=>s.categoria))];
   const detalhe = lista.find(s=>s.id===aberto);
   return <section className="px-5 pt-6">
-    <h2 className="font-revista text-2xl">Meu álbum literário</h2>
+    <Titulo>meu álbum literário</Titulo>
     <p className="mt-1 text-sm text-cinza">{Object.keys(ganhos).length} selos registrados no perfil · catálogo em expansão</p>
     <div className="my-4 flex flex-wrap gap-2">{["todos","conquistados","a conquistar"].map(f=><button key={f} type="button" aria-pressed={filtro===f} onClick={()=>setFiltro(f)} className={`rounded-full border border-linha px-3 py-2 text-xs ${filtro===f?"bg-bordo text-creme":""}`}>{f}</button>)}</div>
     {categorias.map(cat=>{

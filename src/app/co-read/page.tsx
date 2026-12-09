@@ -1,5 +1,6 @@
 "use client";
 
+import { Titulo } from "@/components/ui/Titulo";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
@@ -169,9 +170,9 @@ function Acervo({ lista, eu }: { lista: Coread[]; eu: string | null }) {
   return (
     <section aria-labelledby="t-acervo">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <h2 id="t-acervo" className="font-revista text-[24px] text-bordo italic">
+        <Titulo id="t-acervo">
           histórias que compartilhamos
-        </h2>
+        </Titulo>
         {lista.length > 3 ? (
           <div className="flex flex-wrap gap-2">
             {anos.length > 1 ? (
@@ -390,9 +391,9 @@ function Conteudo() {
             )}
             {avisos.length ? (
               <section aria-labelledby="t-avisos">
-                <h2 id="t-avisos" className="border-b border-linha pb-2 font-revista text-[19px] text-ameixa lg:border-fio">
+                <Titulo id="t-avisos" className="pb-2">
                   enquanto você estava fora
-                </h2>
+                </Titulo>
                 <ul>
                   {avisos.slice(0, 5).map((a, i) => (
                     <li key={i} className="border-b border-linha lg:border-fio">
@@ -409,9 +410,9 @@ function Conteudo() {
             {nossas.length ? (
               <section aria-labelledby="t-nossas-previa">
                 <div className="flex items-baseline justify-between border-b border-linha pb-2 lg:border-fio">
-                  <h2 id="t-nossas-previa" className="font-revista text-[19px] text-ameixa">
+                  <Titulo id="t-nossas-previa">
                     nossas leituras
-                  </h2>
+                  </Titulo>
                   <button type="button" onClick={() => irPara("nossas")} className="text-[13px] font-semibold text-bordo hover:underline">
                     ver todas
                   </button>
@@ -436,9 +437,9 @@ function Conteudo() {
         ) : aba === "convites" ? (
           <div className="space-y-10">
             <section aria-labelledby="t-recebidos">
-              <h2 id="t-recebidos" className="mb-4 font-revista text-[19px] text-ameixa">
+              <Titulo id="t-recebidos" className="mb-4">
                 recebidos
-              </h2>
+              </Titulo>
               {recebidos.length ? (
                 <ul className="grid gap-8 lg:grid-cols-2">
                   {recebidos.map((l) => {
@@ -453,9 +454,9 @@ function Conteudo() {
             </section>
             {enviados.length ? (
               <section aria-labelledby="t-enviados">
-                <h2 id="t-enviados" className="mb-4 font-revista text-[19px] text-ameixa">
+                <Titulo id="t-enviados" className="mb-4">
                   enviados · aguardando resposta
-                </h2>
+                </Titulo>
                 <ul className="grid gap-8 lg:grid-cols-2">
                   {enviados.map((l) => (
                     <ConviteEnviado key={l.id} l={l} eu={eu} />
@@ -464,9 +465,9 @@ function Conteudo() {
               </section>
             ) : null}
             <section aria-labelledby="t-codigo" className="max-w-[460px]">
-              <h2 id="t-codigo" className="font-revista text-[19px] text-ameixa">
+              <Titulo id="t-codigo">
                 recebeu um código?
-              </h2>
+              </Titulo>
               <p className="mt-1 text-[13px] text-tinta-suave">entrar pelo código já vale como aceitar o convite.</p>
               <div className="mt-3 flex gap-2">
                 <input
@@ -500,7 +501,7 @@ export default function CoreadPage() {
           {/* cabeçalho da experiência: o seletor acima já diz que é o co-read */}
           <div className="mb-3 flex items-end justify-between gap-4">
             <div>
-              <h2 className="font-revista text-[22px] leading-none text-ameixa lg:text-[26px]">lendo juntos</h2>
+              <Titulo>lendo juntos</Titulo>
               <p className="mt-1 font-texto text-[12px] text-cinza">different bookmarks, same story.</p>
             </div>
             <Link href="/co-read/novo" className={botaoPrincipal}>

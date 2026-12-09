@@ -1,5 +1,6 @@
 "use client";
 
+import { Titulo } from "@/components/ui/Titulo";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { AppShell } from "@/components/AppShell";
@@ -89,7 +90,7 @@ export default function EscolherLivroParaAvaliar() {
     <AppShell aba="estantes">
       <div className="mx-auto w-full max-w-lg px-6 pt-2 pb-28 lg:pt-8">
         <Voltar padrao="/perfil/resenhas" rotulo="voltar" className="-ml-2 inline-flex min-h-11 items-center px-2 text-[13px] font-semibold text-bordo" />
-        <h1 className="mt-2 font-revista text-[28px] leading-tight text-ameixa">escrever uma review</h1>
+        <Titulo nivel="tela" className="mt-2">escrever uma review</Titulo>
         <input
           type="search"
           value={busca}

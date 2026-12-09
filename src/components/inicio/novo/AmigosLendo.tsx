@@ -1,5 +1,6 @@
 "use client";
 
+import { Titulo } from "@/components/ui/Titulo";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { CapaAuto } from "@/components/CapaAuto";
@@ -132,7 +133,7 @@ export function AmigosLendo() {
   if (consulta.erro) return null;
   return (
     <section aria-labelledby="amigos-lendo">
-      <h2 id="amigos-lendo" className="px-5 text-[16px] font-semibold lg:px-0">amigos lendo</h2>
+      <Titulo id="amigos-lendo" className="px-5 lg:px-0">amigos lendo</Titulo>
       {consulta.carregando && !lista.length ? (
         <p role="status" className="h-[150px] px-5 pt-3 text-[14px] text-cinza lg:px-0">Carregando</p>
       ) : lista.length ? (

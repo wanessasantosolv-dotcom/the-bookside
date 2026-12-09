@@ -1,5 +1,6 @@
 "use client";
 
+import { Titulo } from "@/components/ui/Titulo";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { CapaLivro } from "@/components/CapaLivro";
@@ -42,9 +43,9 @@ export function ClubesDoLivro({ lista }: { lista: ClubeDoLivro[] }) {
   return (
     <div>
       <div className="flex items-baseline justify-between gap-3">
-        <h2 className="font-display text-[24px] leading-tight font-semibold text-bordo lg:font-revista lg:text-[30px] lg:font-normal lg:text-tinta">
-          Clubes de leitura
-        </h2>
+        <Titulo>
+          clubes de leitura
+        </Titulo>
         {lista.length > 1 ? (
           <span className="flex items-center gap-1 text-[12px] text-cinza">
             <button
@@ -240,9 +241,9 @@ export function AlemDoLivro({
   if (doAutor && !doAutor.length && parecidos && !parecidos.length) return null;
   return (
     <section className="border-t border-linha pt-6 lg:border-fio lg:pt-8">
-      <h2 className="font-display text-[26px] leading-tight font-semibold text-bordo lg:font-revista lg:text-[34px] lg:font-normal lg:text-tinta">
-        Para além deste livro
-      </h2>
+      <Titulo>
+        para além deste livro
+      </Titulo>
       <div className="mt-5 grid gap-8 lg:grid-cols-2 lg:gap-0 lg:divide-x lg:divide-fio">
         <div className="lg:pr-8">
           <Estante

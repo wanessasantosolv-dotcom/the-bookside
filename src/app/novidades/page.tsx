@@ -1,5 +1,6 @@
 "use client";
 
+import { Titulo } from "@/components/ui/Titulo";
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { AppShell } from "@/components/AppShell";
@@ -105,9 +106,9 @@ export default function NovidadesPage() {
       <div className="flex flex-1 flex-col lg:bg-jornal lg:px-12 lg:py-8">
         <div className="lg:max-w-[720px]">
           <Topo voltar={{ href: "/inicio", r: "início" }} />
-          <h1 className="mt-4 px-6 font-display text-[32px] leading-[1.1] font-semibold italic text-bordo lg:px-0 lg:font-revista lg:text-[40px] lg:font-normal lg:text-tinta">
+          <Titulo nivel="tela" className="mt-4 px-6 lg:px-0">
             novidades
-          </h1>
+          </Titulo>
           <ComConta>
             <Lista />
           </ComConta>

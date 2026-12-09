@@ -1,5 +1,6 @@
 "use client";
 
+import { Titulo } from "@/components/ui/Titulo";
 import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
 import { TelaApp } from "@/components/AppShell";
@@ -91,7 +92,7 @@ function Escolher({ aoLer }: { aoLer: (itens: ItemImport[], arquivo: string, ori
 
   return (
     <div>
-      <h1 className="font-revista text-[28px] leading-tight text-ameixa lg:text-[32px]">Importar livros</h1>
+      <Titulo nivel="tela">importar livros</Titulo>
       <p className="mt-1 text-[14px] text-cinza">Traga sua estante de outro app, sem começar do zero.</p>
 
       <ul className="mt-5 space-y-2">
@@ -350,7 +351,7 @@ function Andamento() {
   if (imp.situacao === "desfeita")
     return (
       <div>
-        <h1 className="font-revista text-[28px] leading-tight text-ameixa">Importação desfeita</h1>
+        <Titulo nivel="tela">importação desfeita</Titulo>
         <p className="mt-1.5 text-[14px] text-cinza">Sua estante voltou a ser como era antes de importar {imp.arquivo ? `“${imp.arquivo}”` : "o arquivo"}.</p>
         <button type="button" onClick={descartar} className={`mt-6 ${botao}`}>
           Importar outro arquivo
@@ -366,7 +367,7 @@ function Andamento() {
       </p>
       {importando ? (
         <>
-          <h1 className="mt-1 font-revista text-[28px] leading-tight text-ameixa">Importando seus livros</h1>
+          <Titulo nivel="tela" className="mt-1">importando seus livros</Titulo>
           <p className="mt-4 flex justify-between text-[14px] text-tinta-suave tabular-nums" aria-live="polite">
             <span>
               {r.feitos} de {r.total}

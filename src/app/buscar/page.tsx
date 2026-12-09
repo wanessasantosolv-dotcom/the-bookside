@@ -1,5 +1,6 @@
 "use client";
 
+import { Titulo } from "@/components/ui/Titulo";
 import { dadosDoTermino, PerguntaTermino, type Termino } from "@/components/PerguntaTermino";
 import { livroNaEstante } from "@/lib/identidade-livro";
 import { Voltar } from "@/components/Voltar";
@@ -78,9 +79,9 @@ function Busca() {
         />
         <span className="eyebrow !text-[10px] text-cinza">buscar</span>
       </header>
-      <h1 className="mt-3 animate-subir font-display text-[32px] leading-[1.1] font-semibold italic text-bordo">
+      <Titulo nivel="tela" className="mt-3 animate-subir">
         buscar livro
-      </h1>
+      </Titulo>
       <p className="mt-1.5 text-[13px] text-cinza">
         adicionando em <b className="text-bordo">{estante.nome}</b>
       </p>

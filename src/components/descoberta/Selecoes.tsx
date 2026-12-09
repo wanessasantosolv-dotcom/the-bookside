@@ -1,5 +1,6 @@
 "use client";
 
+import { Titulo } from "@/components/ui/Titulo";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { CapaLivro } from "@/components/CapaLivro";
@@ -102,7 +103,7 @@ export function SelecoesEditoriais({ explorar }: { explorar: (q: string) => void
   const lista = CURADORIAS.filter((c) => c.id !== momento);
   return (
     <section aria-labelledby="d-selecoes" className="min-w-0">
-      <h2 id="d-selecoes" className="mb-3 text-[16px] font-semibold text-ameixa">Explorar por tema</h2>
+      <Titulo id="d-selecoes" className="mb-3">explorar por tema</Titulo>
       <div id="lista-selecoes" className="space-y-5">
         {(todas ? lista : lista.slice(0, 4)).map((c) => <EstanteTematica key={c.id} c={c} explorar={explorar} />)}
       </div>

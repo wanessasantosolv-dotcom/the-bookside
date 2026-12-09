@@ -1,3 +1,4 @@
+import { Titulo } from "@/components/ui/Titulo";
 import { Voltar } from "@/components/Voltar";
 import type { ReactNode } from "react";
 import { PainelLateral } from "@/components/ui/PainelLateral";
@@ -43,9 +44,9 @@ export function ContaShell({
             rotulo={voltar.rotulo}
             className="mb-4 hidden text-[13px] font-semibold text-bordo lg:inline-block"
           />
-          <h1 className="animate-subir font-display text-[28px] leading-8 font-semibold italic text-bordo lg:font-revista lg:text-[34px] lg:leading-[1.1] lg:font-normal lg:text-tinta">
+          <Titulo nivel="tela" className="animate-subir">
             {titulo}
-          </h1>
+          </Titulo>
           <p className="mt-2.5 animate-subir text-sm leading-normal text-cinza [animation-delay:.18s]">
             {descricao}
           </p>

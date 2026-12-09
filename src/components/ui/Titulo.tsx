@@ -1,0 +1,54 @@
+import { Children, forwardRef, type HTMLAttributes, type ReactNode } from "react";
+
+/*
+ * O título padrão do app: serifado, em minúsculas, com uma palavra em itálico vinho.
+ * Dois tamanhos: "tela" (o nome da página) e "secao" (os blocos dentro dela).
+ * Sem `destaque`, vai a última palavra.
+ */
+
+export function destacar(children: ReactNode, destaque?: string, classe = "text-bordo"): ReactNode {
+  const partes = Children.toArray(children);
+  // contagens e ícones depois do texto ficam como estão
+  const corte = partes.findIndex((p) => typeof p !== "string" && typeof p !== "number");
+  const texto = (corte < 0 ? partes : partes.slice(0, corte)).join("");
+  const resto = corte < 0 ? null : partes.slice(corte);
+  const limpo = texto.trimEnd();
+  if (!limpo) return children;
+
+  let inicio = destaque ? limpo.lastIndexOf(destaque) : limpo.lastIndexOf(" ") + 1;
+  let fim = destaque ? inicio + destaque.length : limpo.length;
+  // "selos, 3 de 8": número não ganha destaque, vai a primeira palavra
+  if (inicio < 0 || (!destaque && /^\d/.test(limpo.slice(inicio)))) {
+    inicio = 0;
+    fim = limpo.match(/^[^\s,]+/)?.[0].length ?? limpo.length;
+  }
+  return (
+    <>
+      {limpo.slice(0, inicio)}
+      <em className={`italic ${classe}`}>{limpo.slice(inicio, fim)}</em>
+      {limpo.slice(fim)}
+      {texto.slice(limpo.length)}
+      {resto}
+    </>
+  );
+}
+
+type Props = HTMLAttributes<HTMLHeadingElement> & {
+  nivel?: "tela" | "secao";
+  destaque?: string;
+  /** em telas com tema próprio (perfil), o título usa a cor de quem está em volta */
+  herdarCor?: boolean;
+};
+
+export const Titulo = forwardRef<HTMLHeadingElement, Props>(function Titulo(
+  { nivel = "secao", destaque, herdarCor, className = "", children, ...props },
+  ref,
+) {
+  const H = nivel === "tela" ? "h1" : "h2";
+  const tamanho = nivel === "tela" ? "text-[25px] leading-[1.15] lg:text-[28px]" : "text-[18px] leading-tight lg:text-[19px]";
+  return (
+    <H ref={ref} {...props} className={`font-revista font-normal ${tamanho} ${herdarCor ? "" : "text-ameixa"} ${className}`}>
+      {destacar(children, destaque, herdarCor ? "" : "text-bordo")}
+    </H>
+  );
+});

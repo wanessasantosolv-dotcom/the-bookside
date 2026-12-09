@@ -1,5 +1,6 @@
 "use client";
 
+import { Titulo } from "@/components/ui/Titulo";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -223,7 +224,7 @@ function Detalhe() {
 
         {ritmo ? (
           <section>
-            <h2 className="text-[17px] font-semibold">para terminar a tempo</h2>
+            <Titulo>para terminar a tempo</Titulo>
             <p className="mt-1.5 text-[26px] leading-tight font-medium tracking-[-.02em] text-bordo">{ritmo.ritmo}</p>
             <p className="mt-1.5 text-[14px] leading-relaxed text-cinza">{ritmo.como}</p>
           </section>
@@ -231,7 +232,7 @@ function Detalhe() {
 
         {meu.contaram.length && d.tipo !== "bingo" && !emLugares ? (
           <section>
-            <h2 className="mb-2 text-[17px] font-semibold">{ps.length > 1 ? "seus livros que contaram" : "livros que contaram"}</h2>
+            <Titulo className="mb-2">{ps.length > 1 ? "seus livros que contaram" : "livros que contaram"}</Titulo>
             <Capas livros={meu.contaram} largura="w-16" />
           </section>
         ) : null}

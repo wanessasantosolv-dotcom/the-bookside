@@ -1,5 +1,6 @@
 "use client";
 
+import { Titulo } from "@/components/ui/Titulo";
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { AppShell } from "@/components/AppShell";
@@ -157,7 +158,7 @@ export default function EstantesPage() {
       <AvisoRemovido />
       <div className="mx-auto w-full max-w-[1240px] px-5 pt-4 pb-16 text-ameixa sm:px-8 lg:px-14 lg:pt-10">
         <header className="flex flex-wrap items-center justify-between gap-4">
-          <h1 className="font-revista text-[30px] leading-none text-ameixa lg:text-[36px]">estantes</h1>
+          <Titulo nivel="tela">estantes</Titulo>
           <div className="flex items-center gap-4">
             <Link href="/estantes/importar" className="text-[13px] font-semibold text-bordo">
               importar lista
@@ -176,7 +177,7 @@ export default function EstantesPage() {
         <RevisarDuplicatas livros={livros} />
         {livros.length === 0 && !proprias?.length ? (
           <div className="border-b border-linha py-14 text-center lg:border-fio">
-            <h2 className="font-revista text-[24px] text-ameixa">sua biblioteca ainda está em branco.</h2>
+            <Titulo>sua biblioteca ainda está em branco</Titulo>
             <p className="mt-2 text-[14px] text-tinta-suave">adicione o primeiro livro que você está lendo ou quer ler.</p>
             <Link href="/buscar" className="mt-5 inline-flex h-11 items-center rounded-full bg-bordo px-6 text-[14px] font-semibold text-creme">
               buscar um livro

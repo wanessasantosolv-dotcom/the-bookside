@@ -1,4 +1,5 @@
 "use client";
+import { Titulo } from "@/components/ui/Titulo";
 import { apagarFichaUnificada } from "@/lib/ficha-unificada";
 import { soAno } from "@/lib/estantes";
 import { CorpoDaFicha, NotaDaFicha } from "@/components/ficha/CorpoDaFicha";
@@ -143,9 +144,9 @@ function SobreAObra({
   ].filter((x): x is string[] => !!x);
   return (
     <div>
-      <h2 className="font-display text-[24px] leading-tight font-semibold text-bordo lg:font-revista lg:text-[30px] lg:font-normal lg:text-tinta">
-        Sobre a obra
-      </h2>
+      <Titulo>
+        sobre a obra
+      </Titulo>
       {livro.sinopse ? (
         <>
           <p

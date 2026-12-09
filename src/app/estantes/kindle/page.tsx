@@ -1,5 +1,6 @@
 "use client";
 
+import { Titulo } from "@/components/ui/Titulo";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useRef, useState } from "react";
@@ -151,9 +152,9 @@ export default function KindlePage() {
             rotulo="estantes"
             className="-ml-2 flex min-h-11 w-fit items-center px-2 text-[13px] font-semibold text-bordo"
           />
-          <h1 className="mt-1 font-display text-[30px] leading-[1.1] font-semibold italic text-bordo lg:font-revista lg:text-[40px] lg:font-normal lg:text-tinta">
+          <Titulo nivel="tela" className="mt-1">
             trazer do kindle
-          </h1>
+          </Titulo>
           <p className="mt-1.5 font-accent text-sm italic text-cinza">
             os livros e os trechos que você marcou no kindle, direto na sua
             estante ✦

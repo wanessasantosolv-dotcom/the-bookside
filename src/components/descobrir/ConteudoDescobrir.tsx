@@ -1,5 +1,6 @@
 "use client";
 
+import { Titulo } from "@/components/ui/Titulo";
 import { ConviteLivreiro } from "@/components/biblioteca/ConviteLivreiro";
 import { VersoCarta } from "@/components/entrelinhas/Carta";
 import { useEntrelinhas } from "@/lib/entrelinhas-store";
@@ -74,7 +75,7 @@ export function ConteudoDescobrir({ integrado = false }: { integrado?: boolean }
         {!integrado ? (
           <header className="mb-4">
             <Voltar padrao="/" rotulo="início" className="mb-1 flex min-h-10 items-center text-[13px] font-semibold text-bordo lg:hidden" />
-            <h1 className="font-revista text-[27px] leading-tight text-ameixa lg:font-sans lg:text-[20px] lg:font-semibold">descobrir</h1>
+            <Titulo nivel="tela">descobrir</Titulo>
           </header>
         ) : null}
         {buscando ? <button type="button" onClick={() => controle.current?.limpar()} className="mb-2 flex min-h-10 items-center text-[13px] font-semibold text-bordo">← Voltar a Descobrir</button> : null}
@@ -271,7 +272,7 @@ function UmaPorVez({ estantes }: { estantes: Awaited<ReturnType<typeof estantesD
   return (
     <section className="order-1 min-w-0 lg:col-start-1 lg:row-start-1 lg:row-span-2 lg:order-none lg:grid lg:grid-rows-subgrid">
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 lg:row-start-1">
-        <h2 className="text-[18px] font-semibold text-ameixa lg:text-[16px]">para você</h2>
+        <Titulo>para você</Titulo>
         {queroLer ? <Link href="/estantes" className="text-xs font-medium text-cinza">{queroLer} no quero ler</Link> : null}
       </div>
 
@@ -447,7 +448,7 @@ function EstantesDaComunidade() {
     } catch {setAviso("não foi possível compartilhar agora");}
   }
   return <section className="order-4 min-w-0 lg:col-span-2 lg:order-none">
-    <div className="mb-3 flex items-center justify-between gap-2"><h2 className="font-revista text-[20px] text-ameixa lg:font-sans lg:text-[16px] lg:font-semibold">estantes públicas</h2><Link href="/estantes/nova" className="text-xs font-semibold text-bordo">criar estante</Link></div>
+    <div className="mb-3 flex items-center justify-between gap-2"><Titulo>estantes públicas</Titulo><Link href="/estantes/nova" className="text-xs font-semibold text-bordo">criar estante</Link></div>
     <p className="mb-3 text-[13px] text-cinza">descubra listas criadas por outros leitores.</p>
     {listas === null ? <p className="text-sm text-cinza">carregando…</p> : !listas.length ? <p className="rounded-xl border border-linha p-4 text-sm text-cinza">{erro ? "não conseguimos carregar as estantes agora." : "ainda não há estantes públicas por aqui."}</p> : <div className="flex gap-3 overflow-x-auto pb-2">{listas.map(l => <button key={l.dono+":"+l.estante.id} type="button" onClick={()=>{setAberta(l);setAviso("");}} className="w-[220px] shrink-0 rounded-xl border border-linha bg-creme-quente p-3 text-left">
       <div className="flex h-[90px] items-end gap-1 overflow-hidden">{l.livros.slice(0,4).map(b=><span key={b.id} className="block w-[48px] shrink-0"><CapaAuto livro={b} className="w-full" /></span>)}</div>

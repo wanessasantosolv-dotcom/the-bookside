@@ -1,5 +1,6 @@
 "use client";
 
+import { Titulo } from "@/components/ui/Titulo";
 import { notFound, useParams, useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AppShell } from "@/components/AppShell";
@@ -84,7 +85,7 @@ export default function AdicionarNaListaPage() {
         <header className="flex items-center justify-between gap-3">
           <Voltar padrao={`/estantes/${lista.id}`} rotulo={lista.nome} className="-ml-2 flex min-h-11 max-w-[70%] items-center truncate px-2 text-[13px] font-semibold text-bordo" />
         </header>
-        <h1 className="mt-2 font-revista text-[24px] leading-tight text-ameixa">Adicionar à lista</h1>
+        <Titulo nivel="tela" className="mt-2">adicionar à lista</Titulo>
         <p className="mt-1 text-[13px] text-cinza">Explore histórias por atmosferas, lugares, temas e experiências de leitura.</p>
         <div className="mt-4">
           {sugerindo ? <p className="mb-2 text-[11px] font-semibold tracking-[.14em] text-cinza uppercase">Mais histórias para esta coleção</p> : null}

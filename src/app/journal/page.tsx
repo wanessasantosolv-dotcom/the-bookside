@@ -1,5 +1,6 @@
 "use client";
 
+import { Titulo } from "@/components/ui/Titulo";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { AppShell } from "@/components/AppShell";
@@ -49,7 +50,7 @@ function Colecao() {
   return (
     <>
       <header className="mb-3 flex h-12 items-center justify-between gap-3">
-        <h1 className="text-[26px] leading-tight font-medium tracking-[-.02em] text-ameixa">retrospectivas</h1>
+        <Titulo nivel="tela">retrospectivas</Titulo>
         {anos.length > 1 ? (
           <select aria-label="Ano das retrospectivas" value={ano} onChange={(e) => setAno(Number(e.target.value))} className="h-11 bg-creme text-[16px] font-semibold text-bordo lg:bg-jornal">
             {anos.map((a) => <option key={a} value={a}>{a}</option>)}
@@ -59,7 +60,7 @@ function Colecao() {
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-10">
         {aberto && total ? <Link href={`/retrospectivas/${ano}`} className={classeCartaz}>{cartaz}</Link> : <div className={classeCartaz}>{cartaz}</div>}
         <section aria-labelledby="t-meses">
-          <h2 id="t-meses" className="mb-3 text-[15px] font-semibold text-ameixa">mês a mês</h2>
+          <Titulo id="t-meses" className="mb-3">mês a mês</Titulo>
           {doAno.length ? (
             <ul className="grid grid-cols-2 gap-2.5 xl:grid-cols-3">
               {doAno.map((chave) => {

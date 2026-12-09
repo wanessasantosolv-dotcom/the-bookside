@@ -1,5 +1,6 @@
 "use client";
 
+import { Titulo } from "@/components/ui/Titulo";
 import { semMarca } from "@/lib/conversa";
 import { useEntrelinhas } from "@/lib/entrelinhas-store";
 import { dadosDoTermino, PerguntaTermino, type Termino } from "@/components/PerguntaTermino";
@@ -42,9 +43,9 @@ import {
 export function Cabecalho({ titulo, acao, id }: { titulo: string; acao?: { href: string; rotulo: string; tour?: string }; id?: string }) {
   return (
     <div className="mb-4 flex items-baseline justify-between gap-3 border-b border-linha pb-2 lg:border-fio">
-      <h2 id={id} className="font-revista text-[22px] leading-none text-ameixa italic lg:text-[24px]">
+      <Titulo id={id}>
         {titulo}
-      </h2>
+      </Titulo>
       {acao ? (
         <Link href={acao.href} data-tour={acao.tour} className="flex min-h-9 items-center text-[12px] font-semibold text-bordo hover:underline">
           {acao.rotulo} <span aria-hidden className="ml-1">→</span>

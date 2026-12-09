@@ -1,5 +1,6 @@
 "use client";
 
+import { Titulo } from "@/components/ui/Titulo";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Avatar } from "@/components/social/Pessoas";
@@ -70,8 +71,6 @@ export function notasDoApp(c: Comunidade) {
   return [...porPessoa.values()];
 }
 
-const titulo2 =
-  "font-display text-[24px] leading-tight font-semibold text-bordo lg:font-revista lg:text-[30px] lg:font-normal lg:text-tinta";
 
 // ───────── entre leitores ─────────
 
@@ -87,7 +86,7 @@ export function EntreLeitores({ c }: { c: Comunidade }) {
   const externa = (c.externas ?? []).filter((x) => x.total > 0).sort((a, b) => b.total - a.total)[0];
   return (
     <div>
-      <h2 className={titulo2}>Entre leitores</h2>
+      <Titulo>entre leitores</Titulo>
       {carregando ? (
         <div aria-hidden className="mt-4 h-[120px] animate-pulse rounded-[10px] bg-linha/50" />
       ) : notas.length ? (
@@ -257,7 +256,7 @@ export function OQueDisseram({
   const carregando = c.amigas === null || c.opinioes === null;
   return (
     <div>
-      <h2 className={titulo2}>O que disseram sobre ele</h2>
+      <Titulo>o que disseram sobre ele</Titulo>
       {carregando ? (
         <div aria-hidden className="mt-4 h-[130px] animate-pulse rounded-[10px] bg-linha/50" />
       ) : lista.length ? (

@@ -1,5 +1,6 @@
 "use client";
 
+import { Titulo } from "@/components/ui/Titulo";
 import { Voltar } from "@/components/Voltar";
 import { TelaApp } from "@/components/AppShell";
 import { useRouter } from "next/navigation";
@@ -29,9 +30,9 @@ export default function NovaEstantePage() {
         <span className="eyebrow !text-[10px] text-cinza">nova estante</span>
       </header>
       <div className="animate-subir px-6 pt-4">
-        <h1 className="font-display text-[28px] leading-[1.1] text-ameixa">
+        <Titulo nivel="tela">
           crie uma estante
-        </h1>
+        </Titulo>
         <p className="mt-2 text-[14px] text-cinza">
           pra organizar do seu jeito — &quot;favoritos de{" "}
           {new Date().getFullYear()}&quot;, &quot;pra chorar&quot;, o que
