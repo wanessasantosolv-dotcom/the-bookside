@@ -29,7 +29,7 @@ export type Leitura = {
 
 /** as páginas gerais do ano; a mesma paginação vale na tela e no PDF */
 export type ModeloJournal = "livre" | "prioridades" | "favoritos" | "frases" | "mes" | "meta" | "sagas" | "bingo";
-export type PaginaJournal = { id: string; modelo: ModeloJournal; titulo: string; texto: string; livros: string[]; papel?: "liso" | "pautado" | "pontilhado" };
+export type PaginaJournal = { id: string; modelo: ModeloJournal; titulo: string; texto: string; livros: string[]; meta?: number; mes?: number; marcados?: number[]; papel?: "liso" | "pautado" | "pontilhado" };
 export const MODELOS_JOURNAL: Record<ModeloJournal, string> = { livre: "Página livre", prioridades: "Quero muito ler", favoritos: "Meu cantinho 5 estrelas", frases: "Palavras que ficaram", mes: "Meu mês em livros", meta: "Minha meta do ano", sagas: "Minhas sagas", bingo: "Bingo literário" };
 export type Folha =
   | { id: string; tipo: "journal"; pagina: PaginaJournal }
@@ -140,7 +140,8 @@ export const capaDe = (id?: string) => CAPAS.find((c) => c.id === id?.split("-")
 
 export type AnotacaoCaderno = { id: string; texto: string; pagina?: number; em: string };
 /** algo colado numa folha; x e y em % da folha, r em graus */
-export type Colado = { id: string; tipo: "estrela" | "fita" | "bilhete"; cor: string; x: number; y: number; r: number; texto?: string };
+export const BINGO_JOURNAL = ["Livro de estreia","Autora nacional","Mais de 400 páginas","Indicação de amigo","Livro ilustrado","Releitura","Novo gênero","Livro da estante","Final surpreendente"];
+export type Colado = { id: string; tipo: "estrela" | "fita" | "bilhete" | "simbolo" | "foto" | "texto"; imagem?: string; tamanho?: number; cor: string; x: number; y: number; r: number; texto?: string };
 
 export type PreferenciasCaderno = {
   paginas?: Record<string, PaginaJournal[]>;
