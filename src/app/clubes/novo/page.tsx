@@ -8,9 +8,10 @@ import { escolhaDoJeito, type Jeito, type ModoEncontro } from "@/components/club
 import { Emblema } from "@/components/clube/Emblema";
 import { EscolherEncontros, EscolherJeito } from "@/components/clube/EscolherJeito";
 import { useVestirPagina } from "@/components/clube/Pele";
+import { Cores, Temas } from "@/components/clube/TemaECor";
 import { ComConta } from "@/components/social/Estados";
 import { clube as buscarClube, criarClube, editarClube, linkDeConvite } from "@/lib/clubes";
-import { emblemaDe, estiloDaIdentidade, paletaDe, TEMAS_DA_CRIACAO, type Identidade } from "@/lib/identidade";
+import { comCor, emblemaDe, estiloDaIdentidade, paletaDe, type Identidade } from "@/lib/identidade";
 
 const botao = "min-h-12 w-full rounded-pill bg-bordo text-[15px] font-semibold text-creme disabled:opacity-50";
 const TOTAL = 5;
@@ -42,7 +43,7 @@ function Criar() {
   const router = useRouter();
   const [passo, setPasso] = useState(1);
   const [nome, setNome] = useState("");
-  const [tema, setTema] = useState(TEMAS_DA_CRIACAO[0].id);
+  const [ident, setIdent] = useState<Identidade>({ v: 1, tema: "capitulo-um", modo: "tema" });
   const [jeito, setJeito] = useState<Jeito>("votacao");
   const [encontros, setEncontros] = useState<ModoEncontro>("as_vezes");
   const [id, setId] = useState<string | null>(null);
@@ -50,7 +51,6 @@ function Criar() {
   const [ocupado, setOcupado] = useState(false);
   const [erro, setErro] = useState(false);
   const [copiado, setCopiado] = useState(false);
-  const ident = useMemo<Identidade>(() => ({ v: 1, tema, modo: "tema" }), [tema]);
   const estilo = useMemo(() => (passo > 1 ? estiloDaIdentidade(ident) : null), [passo, ident]);
   useVestirPagina(estilo);
 
@@ -122,18 +122,14 @@ function Criar() {
         </form>
       ) : passo === 2 ? (
         <section>
-          <Cabeca titulo="agora, um tema que combine com vocês">Ele veste o clube inteiro. Depois dá para mudar cor, letra e capa, ou usar uma foto de vocês.</Cabeca>
+          <Cabeca titulo="agora, um tema que combine com vocês">Escolha o desenho da capa e depois a cor. Nos ajustes dá para mudar ou usar uma foto de vocês.</Cabeca>
           <div className="mt-5">
             <CapaPronta id={ident} nome={nome.trim()} />
           </div>
-          <div role="radiogroup" aria-label="Tema do clube" className="mt-5 grid grid-cols-4 gap-2.5">
-            {TEMAS_DA_CRIACAO.map((t) => (
-              <button key={t.id} type="button" role="radio" aria-checked={tema === t.id} onClick={() => setTema(t.id)} className="min-w-0 text-center">
-                <span className={`block aspect-square rounded-xl ${tema === t.id ? "ring-2 ring-bordo ring-offset-2 ring-offset-creme" : ""}`} style={{ background: t.banner.replace("82% 100% / auto 100%", "55% 100% / auto 62%") }} />
-                <span className={`mt-2 block text-[12px] leading-tight ${tema === t.id ? "font-semibold text-ameixa" : "text-cinza"}`}>{t.nome.replace(/\.$/, "")}</span>
-              </button>
-            ))}
-          </div>
+          <h2 className="mt-5 mb-2.5 text-[14px] font-semibold text-ameixa">1. o tema</h2>
+          <Temas id={ident} aoMudar={(tema) => setIdent({ ...ident, tema })} className="grid grid-cols-5 gap-2.5" />
+          <h2 className="mt-5 mb-2.5 text-[14px] font-semibold text-ameixa">2. a cor</h2>
+          <Cores id={ident} aoMudar={(c) => setIdent({ ...ident, ...comCor(c) })} />
           <button type="button" onClick={() => setPasso(3)} className={`${botao} mt-7`}>
             Continuar
           </button>

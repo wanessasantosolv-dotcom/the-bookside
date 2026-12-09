@@ -150,7 +150,7 @@ export default function AjustesPage() {
           {/* como o clube é: abre o editor; como ele funciona: aqui mesmo */}
           <button type="button" onClick={() => setEditando(true)} className="mt-4 mb-8 flex w-full items-center gap-4 rounded-2xl bg-creme-quente p-4 text-left text-ameixa">
             <span className="flex-none"><FotoDoClube tamanho={60} /></span>
-            <span className="min-w-0 flex-1"><span className="block text-[17px] font-semibold">editar a identidade</span><span className="block text-[14px] text-cinza">nome, capa, selo, cor e letra</span></span>
+            <span className="min-w-0 flex-1"><span className="block text-[17px] font-semibold">editar a identidade</span><span className="block text-[14px] text-cinza">nome, tema, cor e selo</span></span>
             <svg aria-hidden width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="flex-none text-bordo"><path d="m9 5 7 7-7 7" /></svg>
           </button>
           <h2 className="mb-4 text-[17px] font-semibold text-ameixa">funcionamento</h2>
