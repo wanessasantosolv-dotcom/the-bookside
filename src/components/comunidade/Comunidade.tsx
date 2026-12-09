@@ -76,7 +76,7 @@ type Aba = "clubes" | "junto";
 function Conteudo() {
   const eu = useMeuId();
   const [aba, setAba] = useState<Aba>("clubes");
-  useEffect(() => { const ler = () => { const a = new URLSearchParams(window.location.search).get("aba"); if (a === "desafios") { window.location.replace(`/inicio${window.location.search}`); return; } setAba(a === "junto" ? a : "clubes"); }; ler(); window.addEventListener("popstate", ler); return () => window.removeEventListener("popstate", ler); }, []);
+  useEffect(() => { const ler = () => { const a = new URLSearchParams(window.location.search).get("aba"); setAba(a === "junto" ? a : "clubes"); }; ler(); window.addEventListener("popstate", ler); return () => window.removeEventListener("popstate", ler); }, []);
   function trocar(a: Aba) { setAba(a); const u = new URL(window.location.href); if (a === "clubes") u.searchParams.delete("aba"); else u.searchParams.set("aba", a); u.searchParams.delete("codigo"); u.searchParams.delete("concluidos"); window.history.pushState(null, "", u); }
   const meusLivros = usePerfil((s) => s.livros);
   const leiturasConsulta = useConsulta(minhasLeiturasJuntas, [eu]);

@@ -59,6 +59,14 @@ const base = `http://127.0.0.1:${process.env.BOOKSIDE_TEST_PORT ?? 4317}`;
     assert.equal(livros[0].releituras.length, 2);
     assert.equal(livros[0].releituras[0].lidoSoMes, true);
     console.log("OK releitura registrada, celebração global e histórico preservado");
+    // os desafios têm de abrir pelo endereço próprio e pelos antigos, sem ficar indo e voltando
+    for (const [endereco, destino] of [["/desafios", "/desafios"], ["/inicio?aba=desafios", "/desafios"], ["/comunidade?aba=desafios", "/desafios"], ["/desafios?codigo=ABC123", "/desafios"]]) {
+      await page.goto(`${base}${endereco}`);
+      await page.getByRole("heading", { name: "desafios", exact: true }).waitFor();
+      await page.waitForTimeout(1500);
+      assert.equal(new URL(page.url()).pathname, destino);
+    }
+    console.log("OK desafios abrem pelo endereço próprio, pelos antigos e pelo convite");
     const cadastro = await browser.newPage();
     await cadastro.goto(`${base}/confirmar-email`);
     await cadastro.getByRole("heading", { name: "seu perfil local" }).waitFor();

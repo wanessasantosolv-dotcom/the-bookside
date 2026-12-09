@@ -376,7 +376,7 @@ export function JornadaEmFaixas({ de }: { de?: { livros: LivroSalvo[]; meta: num
           ) : null}
           {/* só o que já foi cumprido; começar um desafio é na comunidade */}
           {cumpridos.length ? (
-            <Link href="/inicio?aba=desafios&concluidos=1" className={`${bloco(true)} lg:!min-h-[92px] ${css.desafios}`}>
+            <Link href="/desafios?concluidos=1" className={`${bloco(true)} lg:!min-h-[92px] ${css.desafios}`}>
               <span className="block pr-44 text-[13px] leading-5 opacity-80 lg:text-[14px]">{cumpridos.length === 1 ? "desafio cumprido" : "desafios cumpridos"}</span>
               <span className="line-clamp-2 pr-44 text-[20px] leading-[1.2] tracking-[-.03em] break-words text-[var(--acento)] lg:text-[25px]">{cumpridos.length === 1 ? cumpridos[0].titulo : numero(cumpridos.length)}</span>
               <span aria-hidden className="absolute top-1/2 right-4 flex -translate-y-1/2 gap-1.5">

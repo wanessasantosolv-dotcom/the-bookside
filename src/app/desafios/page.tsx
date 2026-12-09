@@ -1,10 +1,22 @@
-import { redirect } from "next/navigation";
+import { AppShell } from "@/components/AppShell";
+import { ListaDeDesafios } from "@/components/desafios/Lista";
+import { ComConta } from "@/components/social/Estados";
+import { Titulo } from "@/components/ui/Titulo";
+import { Voltar } from "@/components/Voltar";
 
-/** os desafios moram no início (ao lado de descobrir); este endereço segue valendo para convites e links antigos */
-export default async function DesafiosPage({ searchParams }: { searchParams: Promise<{ codigo?: string | string[]; aba?: string | string[] }> }) {
-  const { codigo, aba } = await searchParams;
-  const q = new URLSearchParams({ aba: "desafios" });
-  if (typeof codigo === "string") q.set("codigo", codigo);
-  if (aba === "concluidos") q.set("concluidos", "1");
-  redirect(`/inicio?${q}`);
+/* A página dos desafios: para onde levam o card do início, a jornada e os convites (?codigo=). */
+export default function DesafiosPage() {
+  return (
+    <AppShell aba="inicio">
+      <div className="flex flex-1 flex-col px-5 pt-[calc(12px+env(safe-area-inset-top))] pb-10 lg:mx-auto lg:w-full lg:max-w-[1040px] lg:px-8 lg:pt-8">
+        <Voltar padrao="/inicio" className="inline-flex min-h-11 items-center self-start text-[14px] font-semibold text-bordo" />
+        <Titulo nivel="tela" className="mb-5">
+          desafios
+        </Titulo>
+        <ComConta>
+          <ListaDeDesafios />
+        </ComConta>
+      </div>
+    </AppShell>
+  );
 }

@@ -60,10 +60,6 @@ function SeuAno() {
           {resto.slice(0, 12).map((l, i) => <Lombada key={`${l.id}-${i}`} livro={l} altura={85} />)}
         </Link>
       ) : null}
-      <Link href="#desafios-inicio" data-tour="desafios" className="flex min-h-11 items-center justify-between text-[14px] font-semibold hover:text-bordo">
-        desafios
-        <svg aria-hidden width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="text-bordo"><path d="m9 5 7 7-7 7" /></svg>
-      </Link>
     </section>
   );
 }
@@ -92,10 +88,9 @@ export function InicioNovo() {
   useEffect(() => {
     const url = new URL(window.location.href);
     if (url.searchParams.get("aba") === "descobrir") { url.pathname="/descobrir"; url.searchParams.delete("aba"); window.location.replace(url.toString()); }
-    else if (url.searchParams.get("aba") === "desafios") { url.pathname="/desafios"; url.searchParams.delete("aba"); window.location.replace(url.toString()); }
   },[]);
   if (desktop === null) return <p role="status" className="p-6 text-[14px] text-cinza">Carregando</p>;
-  const desafios = <section id="desafios-inicio" aria-label="desafios de leitura" className="min-w-0 scroll-mt-20"><ComConta><CartaoDesafio /></ComConta></section>;
+  const desafios = <section data-tour="desafios" aria-label="desafios de leitura" className="min-w-0"><ComConta><CartaoDesafio /></ComConta></section>;
   if (desktop) return (
     <div className="mx-auto grid w-full max-w-[1040px] grid-cols-[minmax(0,1fr)_272px] items-start gap-10 px-8 pt-8 pb-16 font-sans">
       <Saudacao className="col-span-2 -mb-3" />

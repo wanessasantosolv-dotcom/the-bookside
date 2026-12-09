@@ -26,7 +26,7 @@ import { usePerfil } from "@/lib/perfil-store";
 import { nomeDe, useConsulta, useMeuId } from "@/lib/social";
 
 /*
- * Os desafios, numa aba da comunidade: uma coleção de selos. Os em andamento
+ * Os desafios, na página deles: uma coleção de selos. Os em andamento
  * se completam conforme a pessoa lê; os cumpridos ganham o carimbo do mês.
  */
 
@@ -65,7 +65,7 @@ export function ListaDeDesafios() {
       setCodigo(c.toUpperCase().slice(0, 6));
       setPedindoCodigo(true);
     }
-    if (q.has("concluidos")) {
+    if (q.has("concluidos") || q.get("aba") === "concluidos") {
       setTodosOsSelos(true);
       irAosConcluidos.current = true;
     }
