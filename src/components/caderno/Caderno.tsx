@@ -20,7 +20,15 @@ import css from "./caderno.module.css";
 
 const SEGMENTOS = 12;
 const semMovimento = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-const pano = (c: CapaCaderno, e?: PreferenciasCaderno["estampa"]): CSSProperties => ({backgroundColor:c.fundo,backgroundImage:e==="estrelas"?"radial-gradient(#f1dfa0 1.5px,transparent 2px),url(/caderno/pano.webp)":e==="quadriculada"?"repeating-linear-gradient(90deg,#ffffff22 0 12px,transparent 12px 24px),repeating-linear-gradient(0deg,#ffffff22 0 12px,transparent 12px 24px),url(/caderno/pano.webp)":e==="flores"?"radial-gradient(circle at 30% 30%,#f1dfa0 2px,transparent 3px),radial-gradient(circle at 50% 50%,#d898a9 4px,transparent 5px),url(/caderno/pano.webp)":"url(/caderno/pano.webp)",backgroundSize:e==="estrelas"?"24px 24px,auto":e==="flores"?"24px 24px,24px 24px,auto":undefined});
+const padraoCapa = (e?: PreferenciasCaderno["estampa"]) => {
+  const desenho=e==="estrelas"?'<path d="M16 4l2.8 8.2L27 15l-8.2 2.8L16 26l-2.8-8.2L5 15l8.2-2.8z" fill="#f1dfa0"/><path d="M34 30l1.4 4.6L40 36l-4.6 1.4L34 42l-1.4-4.6L28 36l4.6-1.4z" fill="#f1dfa0"/>':e==="flores"?'<g fill="#ecaabb"><ellipse cx="15" cy="8" rx="4" ry="6"/><ellipse cx="22" cy="15" rx="6" ry="4"/><ellipse cx="15" cy="22" rx="4" ry="6"/><ellipse cx="8" cy="15" rx="6" ry="4"/></g><circle cx="15" cy="15" r="3.5" fill="#f1dfa0"/><path d="M29 34q-8-12-13-3 6 6 13 3m0 0q9-11 13-3-6 7-13 3" fill="#a9b593"/>':"";
+  return desenho?'url("data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="46" height="46" viewBox="0 0 46 46">'+desenho+'</svg>')+'")':null;
+};
+const pano = (c: CapaCaderno, e?: PreferenciasCaderno["estampa"]): CSSProperties => {
+  const desenho=padraoCapa(e);
+  const tecido="url(/caderno/pano.webp)";
+  return {backgroundColor:c.fundo,backgroundImage:desenho?desenho+","+tecido:e==="quadriculada"?"repeating-linear-gradient(90deg,#ffffff30 0 12px,transparent 12px 24px),repeating-linear-gradient(0deg,#ffffff30 0 12px,transparent 12px 24px),"+tecido:tecido,backgroundBlendMode:desenho?"normal,soft-light":e==="quadriculada"?"normal,normal,soft-light":"soft-light",backgroundSize:desenho?"46px 46px,auto":undefined};
+};
 const KIT: { tipo: Colado["tipo"]; cor: string; nome: string }[] = [
   { tipo: "estrela", cor: "#c9973a", nome: "estrela dourada" },
   { tipo: "estrela", cor: "#75132c", nome: "estrela vinho" },
@@ -542,16 +550,16 @@ function Personalizar({ prefs, salvar, fechar, pdf }: { prefs: PreferenciasCader
         <span className="mb-1.5 block text-[13px] font-semibold text-ameixa">Nome na capa</span>
         <input value={nome} maxLength={40} onChange={(ev) => setNome(ev.target.value)} onBlur={() => salvar({ nome: nome.trim() || undefined })} placeholder="caderno de leitura" className={`${CAMPO} h-11`} />
       </label>
-      <p className="mt-6 mb-2 text-[13px] font-semibold text-ameixa">Tecido da capa</p>
+      <p className="mt-6 mb-2 text-[13px] font-semibold text-ameixa">Cor da capa</p>
       <div className="flex gap-3">
         {CAPAS.map((c) => (
           <button key={c.id} type="button" aria-pressed={atual === c.id} onClick={() => salvar({ capa: c.id })} className="flex flex-col items-center gap-1.5 text-[12px] text-tinta-suave">
-            <span className={`block h-[66px] w-[46px] rounded-[2px_5px_5px_2px] ${atual === c.id ? "ring-2 ring-bordo ring-offset-2 ring-offset-creme" : ""}`} style={pano(c, prefs.estampa)} />
+            <span className={`block h-[66px] w-[46px] rounded-[2px_5px_5px_2px] ${atual === c.id ? "ring-2 ring-bordo ring-offset-2 ring-offset-creme" : ""}`} style={pano(c, "lisa")} />
             {c.nome}
           </button>
         ))}
       </div>
-      <p className="mt-6 mb-2 text-sm font-semibold">Estampa da capa</p><div className="grid grid-cols-4 gap-2">{(["lisa","estrelas","quadriculada","flores"] as const).map(e=><button key={e} aria-pressed={(prefs.estampa??"lisa")===e} onClick={()=>salvar({estampa:e})} className="text-xs"><span className="block h-20 rounded border border-linha mb-1" style={pano(capaDe(prefs.capa),e)}/>{e}</button>)}</div>
+      <p className="mt-6 mb-2 text-sm font-semibold">Estampa da capa</p><div className="grid grid-cols-4 gap-2">{(["lisa","estrelas","quadriculada","flores"] as const).map(e=><button key={e} aria-pressed={(prefs.estampa??"lisa")===e} onClick={()=>salvar({estampa:e})} className="text-xs"><span className={`block h-20 rounded border border-linha mb-1 ${(prefs.estampa??"lisa")===e?"ring-2 ring-bordo ring-offset-2":""}`} style={pano(capaDe(prefs.capa),e)}/>{e}</button>)}</div>
       <button type="button" onClick={pdf} className="mt-6 min-h-11 text-[14px] font-semibold text-bordo">Imprimir ou salvar em PDF</button>
       <p className="mt-3 text-[12px] text-cinza">O caderno é privado e acompanha a sua conta em todos os aparelhos.</p>
     </Gaveta>
