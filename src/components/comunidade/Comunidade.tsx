@@ -8,10 +8,10 @@ import { AppShell } from "@/components/AppShell";
 import { CapaAuto } from "@/components/CapaAuto";
 import { Emblema } from "@/components/clube/Emblema";
 import { LerJunto } from "@/components/coread/LerJunto";
+import { Estrela } from "@/components/numeros/jornada/Pecas";
 import { Avatares } from "@/components/clube/Pecas";
 import { ComConta, ErroOuFalta } from "@/components/social/Estados";
 import { encontrosDe, meusClubes, modoDe, progressoDoClube, type Encontro, type Progresso, type ResumoClube } from "@/lib/clubes";
-import { temas } from "@/lib/dados";
 import { emblemaDe, estiloDaIdentidade, lerIdentidade, paletaDe } from "@/lib/identidade";
 import { minhasLeiturasJuntas, type LeituraJunta, type PessoaNaLeitura } from "@/lib/lerjunto";
 import { pessoasPorId, useConsulta, useMeuId } from "@/lib/social";
@@ -92,8 +92,8 @@ function Conteudo() {
     </nav>
     {aba==="clubes"?<>
       {listaClubes.erro?<ErroOuFalta erro={listaClubes.erro} onTentar={listaClubes.recarregar}/>:null}
-      {listaClubes.carregando&&!clubes?<p className="py-8 text-sm text-cinza" role="status">Carregando clubes…</p>:d?<SeusClubes clubes={d.clubes} dados={d} eu={eu}/>:null}
-      <Link href="/clubes/entrar" className="mt-4 flex min-h-12 items-center justify-center gap-2 rounded-xl border border-dashed border-bege px-4 text-sm text-bordo">Entrar em um clube com convite <span aria-hidden>↗</span></Link>
+      {listaClubes.carregando&&!clubes?<p className="py-8 text-sm text-cinza" role="status">Carregando clubes…</p>:d?<SeusClubes clubes={d.clubes} dados={d}/>:null}
+      <Link href="/clubes/entrar" className="mt-4 flex min-h-12 items-center justify-center gap-2 rounded-xl border border-dashed border-bege px-4 text-sm text-bordo"><Estrela className="size-3.5" />entrar em um clube com convite</Link>
     </>:<>
       <LerJunto aoMudar={recarregar}/>
     </>}
@@ -102,7 +102,7 @@ function Conteudo() {
 
 /* ───────── seus clubes: lista enxuta com a ação do momento ───────── */
 
-function SeusClubes({ clubes, dados, eu }: { clubes: ResumoClube[]; dados: Dados; eu: string | null }) {
+function SeusClubes({ clubes, dados }: { clubes: ResumoClube[]; dados: Dados }) {
   return (
     <section aria-labelledby="c-clubes" className="min-w-0">
       <div className="mb-3 flex items-center justify-between gap-3">
@@ -110,14 +110,14 @@ function SeusClubes({ clubes, dados, eu }: { clubes: ResumoClube[]; dados: Dados
           seus clubes
         </Titulo>
         <Link href="/clubes/novo" className="flex h-11 flex-none items-center gap-1.5 rounded-full bg-bordo pr-5 pl-4 text-[14px] font-semibold text-creme hover:bg-bordo-suave">
-          <svg aria-hidden width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg>
-          Novo clube
+          <Estrela className="size-3.5" />
+          novo clube
         </Link>
       </div>
       {clubes.length ? (
         <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {clubes.map((c) => (
-            <CartaoClube key={c.id} c={c} dados={dados} eu={eu} />
+            <CartaoClube key={c.id} c={c} dados={dados} />
           ))}
         </ul>
       ) : (
@@ -132,50 +132,60 @@ function SeusClubes({ clubes, dados, eu }: { clubes: ResumoClube[]; dados: Dados
   );
 }
 
-function CartaoClube({ c, dados, eu }: { c: ResumoClube; dados: Dados; eu: string | null }) {
+function CartaoClube({ c, dados }: { c: ResumoClube; dados: Dados }) {
   const ident = lerIdentidade(c.identidade);
-  const tema = temas.find((t) => t.id === c.tema);
   const usaEmblema = ident && (ident.emblema?.noAvatar || !c.foto);
   const pessoas = c.membros.map((id) => dados.pessoas.get(id)!).filter(Boolean);
   const base = `/clubes/${c.id}`;
   const lendo = c.lendo;
   const prog = lendo ? dados.progresso.filter((p) => p.clube_livro_id === lendo.id) : [];
-  const terminei = prog.find((p) => p.usuario_id === eu)?.status === "terminei";
   const concluiram = prog.filter((p) => p.status === "terminei").length;
-  const encontro = dados.encontros.find((e) => e.clube_id === c.id) ?? null;
-  const encontroPerto = encontro && +new Date(encontro.quando) - Date.now() < 3 * 864e5;
   const votacao = !lendo && c.sugestoes && modoDe(c) === "votacao";
-  const acao = encontroPerto
-    ? { rotulo: "Ver encontro", href: `${base}/agenda` }
-    : votacao
-      ? { rotulo: "Votar", href: `${base}/livros` }
-      : lendo && terminei
-        ? { rotulo: "Registrar impressões", href: `${base}/ficha/${lendo.id}` }
-        : { rotulo: "Abrir clube", href: base };
-  const banner = ident ? (estiloDaIdentidade(ident) as Record<string, string>)["--club-banner"] : tema?.fundo;
-  return <li className="min-w-0 overflow-hidden rounded-[16px] border border-linha bg-creme-quente">
-    {/* a cor e o padrão do clube, como uma capa */}
-    <Link href={base} aria-hidden tabIndex={-1} className="block h-14" style={{ background: banner ?? "var(--color-papel)" }} />
-    <div className="p-4 pt-0">
-    <Link href={base} className="flex items-start gap-3 pt-2">
-      <span className="relative -mt-8 shrink-0">
-        {usaEmblema?<Emblema nome={c.nome} e={emblemaDe(ident!,c.nome)} paleta={paletaDe(ident!)} tamanho={48}/>:c.foto?<img src={c.foto} alt="" className="block size-12 rounded-lg object-cover"/>:<span className="grid size-12 shrink-0 place-items-center rounded-lg bg-rosa-fundo font-revista text-xl text-bordo">{c.nome.charAt(0)}</span>}
+  const quantos = c.membros.length;
+  // cada clube é uma carteirinha pequena, na cor, na letra e com o selo dele
+  return <li style={ident ? estiloDaIdentidade(ident) : undefined} className="flex min-w-0 flex-col overflow-hidden rounded-[20px] bg-bordo text-creme">
+    <Link href={base} className="flex items-center gap-4 p-4 text-creme">
+      <span className="flex-none">
+        {usaEmblema ? (
+          <Emblema nome={c.nome} e={{ ...emblemaDe(ident!, c.nome), fundo: emblemaDe(ident!, c.nome).tinta, tinta: emblemaDe(ident!, c.nome).fundo }} paleta={paletaDe(ident!)} furo="var(--color-bordo)" tamanho={72} className="block" />
+        ) : c.foto ? (
+          <img src={c.foto} alt="" className="block size-[72px] rounded-full border-[3px] border-creme object-cover" />
+        ) : (
+          <span className="relative grid size-[72px] place-items-center text-creme">
+            <Estrela className="absolute inset-0 size-full" />
+            <span className="relative font-revista text-[24px] text-bordo italic">{c.nome.charAt(0)}</span>
+          </span>
+        )}
       </span>
-      <div className="min-w-0 flex-1">
-        <h3 className="truncate font-revista text-[19px] leading-tight text-ameixa">{c.nome}</h3>
-        <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-cinza">
-          <Avatares pessoas={pessoas.slice(0,4)} tamanho={18}/>
-          <span className="whitespace-nowrap">{c.membros.length} {c.membros.length === 1 ? "membro" : "membros"}</span>
-        </div>
-      </div>
-      <span aria-hidden className="shrink-0 self-center text-lg text-bordo">›</span>
+      <span className="min-w-0 flex-1">
+        <h3 className="nome-do-clube line-clamp-2 text-[21px] leading-tight break-words text-creme">{c.nome}</h3>
+        <span className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px]">
+          <Avatares pessoas={pessoas.slice(0, 4)} tamanho={20} />
+          <span className="whitespace-nowrap opacity-80">{quantos} {quantos === 1 ? "pessoa" : "pessoas"}</span>
+        </span>
+      </span>
+      <span aria-hidden className="flex-none text-lg">›</span>
     </Link>
-    {lendo?<Link href={base} className="mt-3 flex items-center gap-3 border-t border-linha pt-3">
-      <CapaAuto livro={lendo.livro} className="w-[46px] flex-none [&>span:last-child]:hidden"/>
-      <div className="min-w-0 flex-1"><p className="text-[11px] text-cinza">Leitura do clube</p><p className="line-clamp-2 text-sm font-semibold text-ameixa">{lendo.livro.titulo}</p><p className="mt-1 text-xs text-cinza">{concluiram} de {c.membros.length} concluíram</p><span className="mt-2 block h-1 rounded-full bg-linha"><span className="block h-full rounded-full bg-bordo" style={{width:`${Math.min(100,100*concluiram/Math.max(1,c.membros.length))}%`}}/></span></div>
-    </Link>:<p className="mt-3 border-t border-linha pt-3 text-xs text-cinza">{votacao?"Votação aberta":"Sem leitura atual"}</p>}
-    {votacao?<Link href={`${base}/livros`} className="mt-2 inline-block text-xs font-semibold text-bordo">Votar na próxima leitura</Link>:null}
+    <div className="mx-2.5 mt-auto mb-2.5 flex min-h-[94px] items-center rounded-[14px] bg-creme-quente p-3 text-tinta">
+      {lendo ? (
+        <Link href={base} className="flex w-full items-center gap-3">
+          <CapaAuto livro={lendo.livro} className="w-[44px] flex-none [&>span:last-child]:hidden" />
+          <span className="min-w-0 flex-1">
+            <span className="flex items-center gap-1.5 text-[11px] text-cinza"><Estrela className="size-2.5 text-bordo" />leitura do clube</span>
+            <span className="line-clamp-1 text-sm font-semibold text-ameixa">{lendo.livro.titulo}</span>
+            <span className="mt-0.5 block text-xs text-cinza">{concluiram} de {quantos} concluíram</span>
+            <span className="mt-1.5 block h-1 rounded-full bg-linha"><span className="block h-full rounded-full bg-bordo" style={{ width: `${Math.min(100, (100 * concluiram) / Math.max(1, quantos))}%` }} /></span>
+          </span>
+        </Link>
+      ) : (
+        <Link href={votacao ? `${base}/livros` : base} className="flex w-full items-center gap-3">
+          <span aria-hidden className="grid h-[62px] w-[44px] flex-none place-items-center rounded-[4px] border-[1.5px] border-dashed border-cinza/45 text-cinza/50"><Estrela className="size-4" /></span>
+          <span className="min-w-0 flex-1">
+            <span className="block font-revista text-[16px] text-bordo italic">{votacao ? "votação aberta" : "sem leitura por enquanto"}</span>
+            <span className="mt-0.5 block text-xs text-cinza">{votacao ? "votar na próxima leitura →" : "escolher o próximo livro →"}</span>
+          </span>
+        </Link>
+      )}
     </div>
   </li>;
-
 }
