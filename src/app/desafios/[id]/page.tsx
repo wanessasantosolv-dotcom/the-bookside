@@ -63,7 +63,7 @@ function Detalhe() {
     const r = await meusDesafios();
     const novos = await sincronizarMeuProgresso(r.desafios.filter((d) => d.id === id), r.participo, usePerfil.getState().livros, concluidosVistos()).catch(() => []);
     return { ...(await meusDesafios()), novos };
-  }, [id, livros.length]);
+  }, [id, livros]);
 
   useEffect(() => {
     const d = consulta.dados?.novos?.[0];

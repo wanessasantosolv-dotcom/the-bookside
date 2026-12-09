@@ -4,7 +4,7 @@ import { diaLocal } from "@/lib/datas";
 import { fimDaLeitura } from "@/lib/leituras";
 import { unirFichas } from "@/lib/duplicatas-livros";
 import { livroNaEstante } from "@/lib/identidade-livro";
-import { celebrarTermino } from "@/lib/celebrar";
+import { celebrarAndamento, celebrarTermino } from "@/lib/celebrar";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 
@@ -273,7 +273,10 @@ type Acoes = {
  * A sincronização da nuvem grava com set() direto e não passa por aqui.
  */
 function avisarTermino(antigo: LivroSalvo | undefined, novo: LivroSalvo, get: () => Perfil & Acoes) {
-  if (novo.status !== "lido") return;
+  if (novo.status !== "lido") {
+    queueMicrotask(() => celebrarAndamento(antigo, novo));
+    return;
+  }
   const releitura = (novo.releituras?.length ?? 0) > (antigo?.releituras?.length ?? 0);
   if (antigo?.status === "lido" && !releitura) return;
   queueMicrotask(() => {

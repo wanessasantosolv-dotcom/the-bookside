@@ -1,0 +1,67 @@
+.cena {
+  --tom: var(--color-rosa-claro);
+  width: min(100%, 184px);
+  height: 160px;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  margin-inline: auto;
+  flex: none;
+}
+.cena[data-momento="inicio"] { --tom: var(--color-rosa-claro); }
+.cena[data-momento="progresso"] { --tom: var(--color-progresso); }
+.cena[data-momento="desafio"], .cena[data-momento="conquista"] { --tom: var(--color-manteiga); }
+.cena[data-momento="sequencia"] { --tom: var(--color-manteiga); }
+.cena[data-momento="meta"] { --tom: var(--color-citrico); }
+.compacto { width: 82px; height: 78px; margin-inline: 0; }
+.halo {
+  position:absolute;
+  inset: 10%;
+  border-radius:50%;
+  background: var(--tom);
+  opacity:.22;
+  animation: halo 1s ease-out both;
+}
+.mascote {
+  z-index: 1;
+  width: 90%;
+  height: 90%;
+  object-fit: contain;
+  border-radius: 12%;
+  animation: chegada .95s cubic-bezier(.2,.8,.3,1) both;
+}
+.cena[data-momento="inicio"] .mascote { animation-name: abrir; }
+.cena[data-momento="progresso"] .mascote { animation-name: avancar; }
+.cena[data-momento="livro"] .mascote { animation-name: concluir; }
+.cena[data-momento="desafio"] .mascote, .cena[data-momento="conquista"] .mascote, .cena[data-momento="meta"] .mascote { animation-name: trofeu; }
+.cena[data-momento="sequencia"] .mascote { animation-name: ritmo; }
+.compacto .mascote { width: 100%; height: 100%; }
+.estrela {
+  position:absolute;
+  z-index:2;
+  color:var(--tom);
+  width:17px;
+  opacity:0;
+  animation: brilho .85s ease-out calc(.35s + var(--i)*.12s) both;
+  pointer-events:none;
+}
+.estrela svg { display:block; width:100%; }
+.compacto .estrela { width:10px; }
+.estrela[data-posicao="0"] { top: 8%; left: 4%; }
+.estrela[data-posicao="1"] { top: 12%; right: 0; color:var(--color-rosa-claro); }
+.estrela[data-posicao="2"] { bottom: 8%; left: 0; color:var(--color-manteiga); }
+.estrela[data-posicao="3"] { bottom: 5%; right: 7%; }
+.estrela[data-posicao="4"] { top: 1%; left: 48%; color:var(--color-azul); }
+@keyframes chegada { from { transform:translateY(8px) scale(.85); opacity:0; } to { transform:none; opacity:1; } }
+@keyframes abrir { 0% { transform:scale(.8) rotate(-7deg); opacity:0; } 55% { transform:scale(1.04) rotate(2deg); opacity:1; } 100% { transform:none; opacity:1; } }
+@keyframes avancar { 0% { transform:translateX(-5px) rotate(-4deg); opacity:0; } 55% { transform:translateX(2px) rotate(2deg); opacity:1; } 100% { transform:none; opacity:1; } }
+@keyframes concluir { 0% { transform:translateY(7px) scale(.86); opacity:0; } 65% { transform:translateY(-3px) scale(1.03); opacity:1; } 100% { transform:none; opacity:1; } }
+@keyframes trofeu { 0% { transform:translateY(12px) scale(.7) rotate(-7deg); opacity:0; } 55% { transform:translateY(-5px) scale(1.06) rotate(2deg); opacity:1; } 78% { transform:translateY(1px) scale(.99); } 100% { transform:none; opacity:1; } }
+@keyframes ritmo { 0% { transform:scale(.83); opacity:0; } 40% { transform:translateY(-6px) scale(1.02); opacity:1; } 70% { transform:translateY(0); } 84% { transform:translateY(-2px); } 100% { transform:none; opacity:1; } }
+@keyframes halo { from { transform:scale(.65); opacity:0; } to { transform:scale(1); opacity:.22; } }
+@keyframes brilho { 0% { opacity:0; transform:translateY(8px) scale(.3); } 45% { opacity:1; transform:translateY(-3px) scale(1); } 100% { opacity:0; transform:translateY(-12px) scale(.7); } }
+@media(prefers-reduced-motion: reduce) {
+  .cena * { animation:none !important; }
+  .estrela { opacity:0; }
+}

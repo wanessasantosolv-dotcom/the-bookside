@@ -1,5 +1,6 @@
 "use client";
 
+import { MascoteCelebracao } from "@/components/MascoteCelebracao";
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
@@ -31,10 +32,12 @@ export function Celebracao() {
   const caixa = useRef<HTMLDivElement>(null);
   const pequeno = atual?.tipo === "amei" || atual?.tipo === "favorito";
 
+  const breve = atual?.tipo === "inicio" || atual?.tipo === "progresso";
+
   useEffect(() => {
     if (!atual) return;
-    if (pequeno) {
-      const t = setTimeout(fechar, 1300);
+    if (pequeno || breve) {
+      const t = setTimeout(fechar, breve ? 4500 : 1300);
       return () => clearTimeout(t);
     }
     // trava a rolagem do fundo e leva o foco para o cartão
@@ -49,7 +52,7 @@ export function Celebracao() {
       document.removeEventListener("keydown", tecla);
       foco?.focus?.();
     };
-  }, [atual, fechar, pequeno]);
+  }, [atual, fechar, pequeno, breve]);
 
   if (!atual || typeof document === "undefined") return null;
 
@@ -64,6 +67,18 @@ export function Celebracao() {
       </div>,
       document.body,
     );
+
+  if (breve) return createPortal(
+    <aside className="fixed inset-x-3 bottom-[max(92px,calc(env(safe-area-inset-bottom)+76px))] z-[90] mx-auto flex max-w-[400px] items-center gap-2 rounded-2xl border border-linha bg-creme-quente p-2.5 text-ameixa shadow-lg sm:inset-x-auto sm:right-5 sm:bottom-5" key={atual.id}>
+      <MascoteCelebracao momento={atual.tipo === "inicio" ? "inicio" : "progresso"} compacto />
+      <div className="min-w-0 flex-1" role="status">
+        <p className="text-sm font-semibold text-bordo">{atual.chamada}</p>
+        <p className="truncate text-xs">{atual.titulo}</p>
+        <p className="text-xs text-cinza">{atual.texto}</p>
+        {atual.percentual !== undefined && atual.tipo === "progresso" ? <div role="progressbar" aria-label="Progresso da leitura" aria-valuenow={atual.percentual} className="mt-1 h-1.5 rounded-full bg-progresso-suave"><div className="celebra-barra h-full rounded-full bg-progresso" style={{ width: `${atual.percentual}%` }} /></div> : null}
+      </div>
+      <button type="button" onClick={fechar} aria-label="Dispensar" className="grid size-11 shrink-0 place-items-center text-cinza">×</button>
+    </aside>, document.body);
 
   const comLivro = !!atual.livroId && atual.tipo !== "lote";
   const meta = atual.meta;
@@ -89,8 +104,9 @@ export function Celebracao() {
           {atual.chamada ?? "Leitura concluída"}
         </h2>
 
+        <MascoteCelebracao key={atual.id} momento={atual.tipo === "meta" ? "meta" : atual.tipo === "desafio" ? "desafio" : "livro"} />
         {comLivro ? (
-          <div className="relative mx-auto mt-5 w-[150px]">
+          <div className="relative mx-auto mt-1 w-[105px]">
             <Estrela className="celebra-brilho absolute -top-3 -left-6 size-5 text-[#ECAABB]" />
             <Estrela className="celebra-brilho absolute top-10 -right-7 size-4 text-[#8297D1]" style={{ animationDelay: ".25s" }} />
             <Estrela className="celebra-brilho absolute -bottom-2 -left-4 size-3 text-[#F1DFA0]" style={{ animationDelay: ".45s" }} />
@@ -99,7 +115,7 @@ export function Celebracao() {
             </span>
           </div>
         ) : (
-          <Estrela className="mx-auto mt-4 size-10 text-[#ECAABB]" />
+          null
         )}
 
         <p className="mt-4 font-revista text-[20px] leading-tight text-[#38252C]">{atual.titulo}</p>

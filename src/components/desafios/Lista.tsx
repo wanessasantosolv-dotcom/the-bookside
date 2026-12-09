@@ -75,7 +75,7 @@ export function ListaDeDesafios() {
     // o meu progresso é calculado aqui (regras do app) e guardado no banco
     const novos = await sincronizarMeuProgresso(r.desafios, r.participo, usePerfil.getState().livros, concluidosVistos()).catch(() => [] as Desafio[]);
     return { ...(await meusDesafios()), novos };
-  }, [livros.length]);
+  }, [livros]);
 
   // desafio recém-concluído: comemora uma vez só
   useEffect(() => {

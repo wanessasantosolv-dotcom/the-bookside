@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { MascoteCelebracao } from "@/components/MascoteCelebracao";
 import { SeloConquista } from "@/components/conquistas/SeloConquista";
 import { useCelebracao } from "@/lib/celebrar";
 import { calcularConquistas, guardarVistos, niveisVistos, type Conquista, type TrilhaId } from "@/lib/conquistas";
@@ -280,20 +281,21 @@ function NovaConquista({ c, fechar }: { c: Conquista; fechar: () => void }) {
   }
   const proximo = c.proxima && c.proxima.nome !== c.nome ? c.proxima.nome : null;
   return createPortal(
-    <div role="dialog" aria-modal aria-label={`nova conquista: ${c.nome}`} className="fixed inset-0 z-[95] flex flex-col items-center justify-center overflow-hidden bg-bordo px-7 text-center text-[#f6f0e5]">
+    <div role="dialog" aria-modal aria-label={`nova conquista: ${c.nome}`} className="fixed inset-0 z-[95] flex flex-col items-center justify-start overflow-y-auto bg-bordo px-7 py-6 [@media(min-height:740px)]:justify-center text-center text-[#f6f0e5]">
       {CONFETE.map(([x, y, r, s, cor, o], i) => (
         <svg key={i} aria-hidden viewBox="0 0 24 24" width={s} height={s} className="absolute" style={{ left: `${x}%`, top: `${y}%`, transform: `rotate(${r}deg)`, opacity: o }}>
           <path d="M12 1.5c.6 4.9 2.6 8.2 10.5 10.5-7.9 2.3-9.9 5.6-10.5 10.5-.6-4.9-2.6-8.2-10.5-10.5C9.4 9.7 11.4 6.4 12 1.5z" fill={cor} />
         </svg>
       ))}
       <p className="text-[14px] tracking-[.08em] text-manteiga uppercase">nova conquista</p>
-      <div ref={ref} className="mt-5 drop-shadow-[0_18px_30px_rgba(0,0,0,.35)] motion-safe:animate-[selo-chega_.6s_cubic-bezier(.2,1.4,.4,1)]">
-        <SeloConquista id={c.id} nivel={c.nivel} tamanho={176} />
+      <MascoteCelebracao momento={c.id === "seguidos" ? "sequencia" : c.id === "meta" ? "meta" : "conquista"} />
+      <div ref={ref} className="mt-2 drop-shadow-[0_18px_30px_rgba(0,0,0,.35)] motion-safe:animate-[selo-chega_.6s_cubic-bezier(.2,1.4,.4,1)]">
+        <SeloConquista id={c.id} nivel={c.nivel} tamanho={132} />
       </div>
       <p className="mt-6 font-revista text-[32px] leading-[1.1]">{c.nome}</p>
       <p className="mt-2.5 max-w-[320px] text-[16px] leading-snug">{c.frase}</p>
       {proximo ? <p className="mt-3.5 text-[14px] opacity-85">próximo nível: {proximo}</p> : null}
-      <div className="absolute inset-x-5 bottom-[max(34px,env(safe-area-inset-bottom))] mx-auto flex max-w-[420px] flex-col gap-2.5">
+      <div className="relative mt-6 mb-[env(safe-area-inset-bottom)] mx-auto flex w-full max-w-[420px] flex-col gap-2.5">
         <button type="button" onClick={compartilhar} disabled={enviando} className="min-h-12 rounded-full bg-manteiga text-[15px] font-semibold text-bordo disabled:opacity-70">{enviando ? "Preparando a imagem" : "Compartilhar nos stories"}</button>
         <button type="button" onClick={fechar} className="min-h-12 rounded-full border border-[#f6f0e5]/40 text-[15px] font-semibold">Continuar</button>
       </div>

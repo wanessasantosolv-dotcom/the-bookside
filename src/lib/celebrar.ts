@@ -2,6 +2,7 @@
 
 import type { LivroSalvo } from "@/lib/perfil-store";
 import { concluidasNoAno } from "@/lib/leituras";
+import { percentualDoLivro, registroDoLivro, rotuloDoProgresso } from "@/lib/progresso-modelo";
 import { create } from "zustand";
 
 /*
@@ -15,7 +16,7 @@ export type Conquista = { tipo: "meta" | "desafio" | "clube"; titulo: string; de
 
 export type Celebracao = {
   id: number;
-  tipo: "livro" | "meta" | "desafio" | "amei" | "favorito" | "lote";
+  tipo: "livro" | "meta" | "desafio" | "amei" | "favorito" | "lote" | "inicio" | "progresso";
   titulo: string;
   texto?: string;
   capa?: string;
@@ -29,6 +30,7 @@ export type Celebracao = {
   conquistas?: Conquista[];
   /** "lote": quantos livros entraram de uma vez */
   quantos?: number;
+  percentual?: number;
 };
 
 type Estado = {
@@ -112,4 +114,21 @@ export function celebrarTermino(livro: LivroLido, estado: EstadoEstante, opcoes:
       });
     }
   }, 350);
+}
+
+/** Microcelebrações apenas em ações locais, nunca na hidratação/importação. */
+export function celebrarAndamento(antigo: LivroSalvo | undefined, novo: LivroSalvo) {
+  if (pausadas || novo.status !== "lendo") return;
+  const inicio = antigo?.status !== "lendo" && antigo?.status !== "pausado";
+  const antes = antigo && registroDoLivro(antigo);
+  const depois = registroDoLivro(novo);
+  const avanco = antigo && (novo.unidadeProgresso === "percentual"
+    ? antigo.unidadeProgresso === "percentual" && (novo.percentualAtual ?? 0) > (antigo.percentualAtual ?? 0)
+    : antes && antigo.unidadeProgresso !== "percentual" && antes.unidade === depois.unidade && depois.valor > antes.valor);
+  if (!inicio && !avanco) return;
+  const pct = percentualDoLivro(novo);
+  celebrar({ tipo: inicio ? "inicio" : "progresso", titulo: novo.titulo,
+    chamada: inicio ? "Uma nova história começa!" : "Mais um capítulo da sua jornada",
+    texto: inicio ? "Boa leitura!" : rotuloDoProgresso(novo),
+    percentual: pct ?? undefined, livroId: novo.id });
 }
