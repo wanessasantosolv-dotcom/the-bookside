@@ -47,8 +47,7 @@ Sem configuração, o app roda no **modo local**: tudo fica só no navegador.
 Com o Supabase ligado, cada leitora tem conta (e-mail + senha) e o perfil inteiro é salvo na nuvem.
 
 1. Crie um projeto em https://supabase.com (região São Paulo).
-2. **SQL Editor → New query**: cole o conteúdo de `supabase/schema.sql` e clique em **Run**.
-   Depois, numa nova query, cole `supabase/social.sql` e clique em **Run** (amigas, feed, comentários e clubes).
+2. **SQL Editor → New query**: rode os arquivos de `supabase/` na ordem abaixo, um por query (veja *Ordem dos SQLs*).
 3. **Authentication → Sign In / Providers → Email**: deixe "Confirm email" ligado.
 4. (opcional) **Authentication → Emails → Confirm signup**: para mandar um código de 6 dígitos em vez do link, use `{{ .Token }}` no texto. Sem isso, o e-mail chega com um link — tocar nele já entra no app.
 5. **Authentication → URL Configuration**: em *Site URL* coloque o endereço da Vercel (ex.: `https://the-bookside.vercel.app`) e em *Redirect URLs* adicione `https://the-bookside.vercel.app/**`.
@@ -58,7 +57,26 @@ Com o Supabase ligado, cada leitora tem conta (e-mail + senha) e o perfil inteir
    - `NEXT_PUBLIC_SUPABASE_ANON_KEY` (ou `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`) = chave anon / publishable
    e faça um **Redeploy**. (Nunca use a chave `service_role` no app.)
 
-**Já tem o banco criado?** Rode também `supabase/atualizacao-2026-11.sql` (o "em alta" do descobrir passa a trazer sinopse, nota e resenha de quem leu) , `supabase/atualizacao-2026-11-coread.sql` (convites, conversa sem spoiler protegida no banco e reações do co-read) e `supabase/atualizacao-2026-11-club-studio.sql` (identidade visual dos clubes).
+### Ordem dos SQLs
+
+Banco novo: todos, nesta ordem. Banco existente: só os que ainda não rodou.
+
+1. `schema.sql`
+2. `banco-completo.sql` (já inclui o `social.sql`)
+3. `atualizacao-2026-11.sql`
+4. `atualizacao-2026-11-coread.sql`
+5. `atualizacao-2026-11-club-studio.sql`
+6. `atualizacao-2026-11-descoberta.sql`
+7. `atualizacao-2026-11-entrelinhas.sql`
+8. `atualizacao-2026-11-liga.sql`
+9. `conversa-clube-2026-12-02.sql`
+10. `imagens-storage-2026-12-02.sql`
+11. `presencas-2026-12-07.sql`
+12. `perguntas-clube-2026-12-07.sql`
+13. `gastar-menos-dados-2026-12-09.sql`
+14. `cartas-no-bookside-2026-12-09.sql`
+
+A tabela `curtidas_estantes` ainda não tem arquivo aqui (ver `docs/backlog.md`).
 
 Para rodar no computador com a nuvem, copie `.env.example` para `.env.local` e preencha.
 

@@ -1,0 +1,34 @@
+# Backlog do the bookside
+
+Arquivo único de acompanhamento. Atualizar ao fim de cada área.
+
+## Como trabalhamos
+Uma área por vez: investigar → propor → **esperar aprovação** → implementar → validar. Publicar (push na `main`) só com autorização. Journal em pausa.
+
+## Áreas
+| # | Área | Prior. | Situação | Pendências | Compl. | Depende de | Pronto quando |
+|---|---|---|---|---|---|---|---|
+| 1 | Dados, segurança e Supabase | P2 | Aguardando validação | SQL de `curtidas_estantes`; rodar SQL das cartas; reescrever 4 testes antigos | Baixa | consulta no banco | curtidas versionadas e cartas aparecendo |
+| 2 | Fichas pessoal e do clube | P1 | Analisada em parte | falha no clube impede salvar a pessoal; testar com conta | Média | 1 | salvar, editar e reabrir nos dois lados sem perda |
+| 3 | Leitura, biblioteca e status | P1 | Não analisada | efeito de pausa/abandono em números, desafios e clubes; data sem horário pode aparecer um dia antes | Média | — | status coerentes em todas as telas |
+| 4 | Navegação e início | P1 | Analisada em parte | "desafios" duplicado no computador | Baixa | — | um só acesso por destino |
+| 5 | Descobrir e estantes públicas | P1 | Analisada em parte | testar curtir, compartilhar e adicionar; afinidade/amigos | Média | 1 | fluxos testados com duas contas |
+| 6 | Conquistas | P1 | Analisada em parte | dois sistemas ao mesmo tempo; selos genéricos; página longa | Média/alta | 3 | um sistema só, regras testadas |
+| 7 | Perfil e aparência | P2 | Não analisada | abas novas no perfil público (confirmar); carteirinha no iOS; temas | Baixa/média | — | persistência e Safari conferidos |
+| 8 | Temas dos clubes | P2 | Não analisada | seis temas distintos e completos | Média | — | temas aplicados em todas as telas |
+| 9 | Compartilhar e stories | P2 | Não analisada | exportação no celular; prévia igual à imagem | Média | — | testado no iPhone |
+| 10 | Personalidade literária | P2 | Não analisada | revisar grifos e quadro final | Baixa | — | oito cartas conferidas |
+| 11 | Animações | P2 | Analisada em parte | a de sequência de leitura não é acionada | Baixa | 3 | seis eventos disparando uma vez |
+| 12 | Design e responsividade | P2 | Analisada em parte | vazio no início do computador | Média | 4 | revisão em 390 e 1440 |
+| 13 | Journal | P3 | Em pausa | templates, filtros, capas, menu; `/caderno` x `/journal` | — | — | a definir |
+| 14 | Novas funcionalidades | P3 | Não analisada | — | — | — | — |
+
+Impacto principal: 2, 3, 5 e 6 afetam o ciclo adicionar → ler → avaliar → conquistar.
+
+## Testes
+- Na `main` (GitHub Actions, não bloqueia a Vercel): descoberta, leitura, entrelinhas, ficha unificada, navegador, lint, tipos e build.
+- Desatualizados (procuram telas que mudaram): `testar-descobrir-rapido`, `testar-editorial`, `testar-fluxos-auditados`, `testar-prateleiras`.
+
+## Decisões e histórico
+- 09/12/2026: auditoria geral. Banco de produção conferido por SQL: perfil público protegido, RLS ativo, `curtidas_estantes` existe, `cartas_no_bookside` não existia.
+- 09/12/2026: área 1: versão antiga do perfil público trocada em `social.sql` e `banco-completo.sql`; ordem dos SQLs no README. Arquivos: `supabase/`, `.github/workflows/estabilizacao.yml`.

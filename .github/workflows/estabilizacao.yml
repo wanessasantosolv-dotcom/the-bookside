@@ -3,7 +3,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [fix/estabilizacao-descobrir]
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
@@ -32,9 +32,19 @@ jobs:
         run: node scripts/testar-estabilizacao.cjs
       - name: Testes de Nas entrelinhas
         run: node scripts/testar-entrelinhas.cjs
+      - name: Testes da ficha unificada
+        run: node scripts/testar-ficha-unificada.cjs
       - name: Lint
         run: npm run lint
       - name: Verificar TypeScript
         run: npx --no-install tsc --noEmit
       - name: Build
         run: npm run build
+      - name: Instalar o navegador de teste
+        run: npx --no-install playwright-core install --with-deps chromium
+      - name: Testes no navegador (modo local)
+        run: |
+          export CHROMIUM_PATH="$(node -e "console.log(require('playwright-core').chromium.executablePath())")"
+          npx --no-install next start -p 4317 &
+          npx --yes wait-on@8 http://127.0.0.1:4317
+          node scripts/testar-navegador.cjs
