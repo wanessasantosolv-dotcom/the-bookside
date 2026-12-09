@@ -47,26 +47,6 @@ export function Temas({ id, aoMudar, className, altura = "aspect-square", sobre,
   );
 }
 
-/** a letra dos títulos: cada opção escrita nela mesma, com o nome do clube */
-export function Letras({ id, aoMudar, amostra, sobre }: { id: Identidade | null; aoMudar: (t: TipografiaId) => void; amostra: string; sobre?: string }) {
-  const atual = letraDe(id);
-  return (
-    <div role="group" aria-label="Letra dos títulos" className="grid grid-cols-2 gap-2">
-      {TIPOGRAFIAS.map((t) => {
-        const on = atual.id === t.id;
-        return (
-          <button key={t.id} type="button" aria-pressed={on} onClick={() => aoMudar(t.id)} className={`min-w-0 rounded-xl bg-creme px-3 py-2.5 text-left ring-1 ring-linha ${anel(on, sobre)}`}>
-            <span className="line-clamp-2 block text-[18px] leading-tight text-ameixa" style={{ fontFamily: t.familia, fontStyle: t.italico ? "italic" : "normal", fontWeight: t.peso }}>
-              {amostra || "nosso clube"}
-            </span>
-            <span className={`mt-0.5 block text-[12px] ${on ? "font-semibold text-bordo" : "text-cinza"}`}>{t.nome}</span>
-          </button>
-        );
-      })}
-    </div>
-  );
-}
-
 export function Cores({ id, aoMudar, sobre }: { id: Identidade | null; aoMudar: (c: CorClube) => void; sobre?: string }) {
   const atual = id ? corDoClube(id) : null;
   return (

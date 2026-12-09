@@ -9,7 +9,7 @@ import { escolhaDoJeito, type Jeito, type ModoEncontro } from "@/components/club
 import { Emblema } from "@/components/clube/Emblema";
 import { EscolherEncontros, EscolherJeito } from "@/components/clube/EscolherJeito";
 import { useVestirPagina } from "@/components/clube/Pele";
-import { Cores, Fundo, Letras, Temas } from "@/components/clube/TemaECor";
+import { Cores, Fundo, Temas } from "@/components/clube/TemaECor";
 import { ComConta } from "@/components/social/Estados";
 import { clube as buscarClube, criarClube, editarClube, linkDeConvite } from "@/lib/clubes";
 import { comCor, corDoClube, CORES_CLUBE, emblemaDe, estiloDaIdentidade, fundoEscuro, paletaDe, type Identidade } from "@/lib/identidade";
@@ -26,7 +26,7 @@ function Cabeca({ titulo, children }: { titulo: string; children: React.ReactNod
   );
 }
 
-/** o topo do clube como ele vai ficar: capa (do tema ou a foto), selo ou foto, e o nome na letra escolhida */
+/** o topo do clube como ele vai ficar: capa (do tema ou a foto), selo ou foto, e o nome na letra do tema */
 function CapaPronta({ id, nome, foto, capa, aoTocarCapa, aoTocarFoto }: { id: Identidade; nome: string; foto?: string | null; capa?: string | null; aoTocarCapa?: () => void; aoTocarFoto?: () => void }) {
   const Capa = aoTocarCapa ? "button" : "div";
   const Foto = aoTocarFoto ? "button" : "div";
@@ -175,8 +175,6 @@ function Criar() {
             <Fundo escuro={fundoEscuro(ident)} aoMudar={(escuro) => setIdent({ ...ident, ...comCor(corDoClube(ident) ?? CORES_CLUBE[0], escuro) })} />
           </div>
           <Cores id={ident} aoMudar={(c) => setIdent({ ...ident, ...comCor(c, fundoEscuro(ident)) })} />
-          <h2 className="mt-5 mb-2.5 text-[14px] font-semibold text-ameixa">3. a letra dos títulos</h2>
-          <Letras id={ident} amostra={nome.trim()} aoMudar={(tipografia) => setIdent({ ...ident, tipografia })} />
           <button type="button" onClick={() => setPasso(3)} className={`${botao} mt-7`}>
             Continuar
           </button>
