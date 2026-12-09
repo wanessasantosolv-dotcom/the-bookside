@@ -48,7 +48,7 @@
 /* o resultado */
 .sobe { animation: sobe .7s both cubic-bezier(.2, .8, .3, 1); }
 @keyframes sobe { from { opacity: 0; transform: translateY(20px); } }
-.grifo { padding: 0 2px; background: linear-gradient(var(--m), var(--m)) 0 92% / 0% 52% no-repeat; color: inherit; animation: grifa .6s var(--d) both cubic-bezier(.4, 0, .2, 1); }
+.grifo { -webkit-box-decoration-break: clone; box-decoration-break: clone; padding: 0 1px; background: linear-gradient(var(--m), var(--m)) 0 92% / 0% 52% no-repeat; color: inherit; animation: grifa .6s var(--d) both cubic-bezier(.4, 0, .2, 1); }
 @keyframes grifa { to { background-size: 100% 52%; } }
 .rolo { scrollbar-width: none; }
 .rolo::-webkit-scrollbar { display: none; }

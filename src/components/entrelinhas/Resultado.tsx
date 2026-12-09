@@ -177,7 +177,7 @@ export function ResultadoCarta({
         <div className={`flex-1 rounded-t-[32px] bg-creme ${revelar ? css.sobe : ""}`} style={revelar ? { animationDelay: movimentoReduzido() ? "0s" : "1s" } : undefined}>
           <div className="mx-auto w-full max-w-[560px] space-y-9 px-5 pt-7 pb-[max(46px,env(safe-area-inset-bottom))]">
             <section>
-              <p className="font-revista text-[24px] leading-[1.3] text-bordo italic">{c.assinatura}</p>
+              <div className="rounded-r-[24px] bg-creme-quente px-5 py-6 sm:px-7"><p className="font-revista text-[24px] leading-[1.3] font-semibold text-bordo italic">{c.assinatura}</p>
               <p key={k} className="mt-3 text-[18px] leading-[1.75]">
                 {partesDoGrifo(k).map((x, i) =>
                   x.grifo ? (
@@ -189,11 +189,13 @@ export function ResultadoCarta({
                   ),
                 )}
               </p>
-              <dl className="mt-[18px] grid grid-cols-2 gap-2">
+              <div aria-hidden className="mt-6 flex items-center justify-center gap-2"><span className="h-px w-10 bg-[#e5d594]" /><Estrela cor="#e5d594" tamanho={13} /><span className="h-px w-10 bg-[#e5d594]" /></div></div>
+              <dl className="mt-8 grid grid-cols-1 gap-x-6 sm:grid-cols-2">
                 {FICHA[k].map((x, n) => (
-                  <div key={n} className={`${bloco} px-3.5 py-3`}>
-                    <dt className="text-[13px] text-cinza">{ROTULOS_FICHA[n]}</dt>
-                    <dd className="mt-0.5 text-[15px] leading-[1.3] font-semibold">{x}</dd>
+                  <div key={n} className="flex gap-3 border-b border-bege py-3.5">
+                    <span className="mt-1 flex-none text-bordo"><Icone d={["M4 19l4-1 11-11-3-3L5 15zM14 6l3 3","M12 6v15M3 4c4-1 7 0 9 2 2-2 5-3 9-2v15c-4-1-7 0-9 2-2-2-5-3-9-2z","M12 3v12M12 19v2","M12 3a9 9 0 1 0 9 9M12 7v5l3 2"][n]} /></span>
+                    <div><dt className="font-revista text-[14px] italic text-bordo">{ROTULOS_FICHA[n]}</dt>
+                    <dd className="mt-1 text-[15px] leading-[1.4] font-medium">{x}</dd></div>
                   </div>
                 ))}
               </dl>

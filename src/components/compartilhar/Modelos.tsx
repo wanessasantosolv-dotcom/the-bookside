@@ -75,14 +75,14 @@ function Base({ p, children, marca = "centro" }: { p: P; children: ReactNode; ma
 function Minima(p: P) {
   const { d, pal, story } = p;
   const lendo = d.livro!.status !== "lido";
-  const w = story ? 168 : 136;
+  const w = story ? 144 : 120;
   return (
     <Base p={p}>
       <div style={{ ...centro, height: "100%" }}>
         <Capa l={d.livro!} largura={w} />
         {lendo && d.progresso !== undefined ? <div style={{ width: w, height: 3, marginTop: 24, background: `${pal.texto}2b` }}><div style={{ width: `${d.progresso}%`, height: 3, background: pal.acento }} /></div> : null}
         {!lendo && d.livro!.nota ? <div style={{ marginTop: 24 }}><Nota n={d.livro!.nota} cor={pal.acento} t={21} /></div> : null}
-        <p style={{ margin: "14px 0 0", fontSize: 16, fontWeight: 600 }}>{lendo ? (d.progresso !== undefined ? `lendo, ${d.progresso}%` : d.pagina ? `lendo, ${d.pagina}` : "lendo") : "lido"}</p>
+        <p style={{ margin: "14px 0 0", fontSize: 17, fontWeight: 600 }}>{lendo ? (d.progresso !== undefined ? `Lendo, ${d.progresso}%` : d.pagina ? `Lendo, ${d.pagina}` : "Lendo") : "Lido"}</p>
       </div>
     </Base>
   );
@@ -197,10 +197,10 @@ function Cartao(p: P) {
           </>
         ) : l ? (
           <div style={{ display: "flex", gap: 16, alignItems: "flex-end" }}>
-            <Capa l={l} largura={story ? 92 : 76} sombra={false} />
+            <Capa l={l} largura={story ? 78 : 68} sombra={false} />
             <div style={{ flex: 1, minWidth: 0 }}>
-              <b style={{ fontSize: 15 }}>{lido ? "lido" : "lendo agora"}</b>
-              <p style={{ margin: "4px 0 10px", fontFamily: "var(--font-sans)", fontWeight: 600, letterSpacing: "-.02em", fontSize: 20, lineHeight: 1.15, display: "-webkit-box", WebkitLineClamp: 3, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{tituloLimpo(l.titulo)}</p>
+              <b style={{ fontSize: 15 }}>{lido ? "Lido" : "Lendo"}</b>
+              <p style={{ margin: "4px 0 10px", fontFamily: "var(--font-sans)", fontWeight: 600, letterSpacing: "-.02em", fontSize: 18, lineHeight: 1.2, display: "-webkit-box", WebkitLineClamp: 3, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{tituloLimpo(l.titulo)}</p>
               {lido ? <Nota n={l.nota} cor={pal.acento} t={22} /> : d.progresso !== undefined ? <span style={{ fontSize: 36, lineHeight: 1, fontWeight: 500, letterSpacing: "-.04em", color: pal.acento }}>{d.progresso}%</span> : null}
             </div>
           </div>
