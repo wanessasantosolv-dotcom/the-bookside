@@ -28,7 +28,11 @@ export type Leitura = {
 };
 
 /** as páginas gerais do ano; a mesma paginação vale na tela e no PDF */
+export type ModeloJournal = "livre" | "prioridades" | "favoritos" | "frases" | "mes" | "meta" | "sagas" | "bingo";
+export type PaginaJournal = { id: string; modelo: ModeloJournal; titulo: string; texto: string; livros: string[]; papel?: "liso" | "pautado" | "pontilhado" };
+export const MODELOS_JOURNAL: Record<ModeloJournal, string> = { livre: "Página livre", prioridades: "Quero muito ler", favoritos: "Meu cantinho 5 estrelas", frases: "Palavras que ficaram", mes: "Meu mês em livros", meta: "Minha meta do ano", sagas: "Minhas sagas", bingo: "Bingo literário" };
 export type Folha =
+  | { id: string; tipo: "journal"; pagina: PaginaJournal }
   | { id: string; tipo: "rosto"; fotos: LivroSalvo[] }
   | { id: string; tipo: "mes"; mes: number }
   | { id: string; tipo: "lidos"; leituras: Leitura[]; primeira: boolean; ultima: boolean }
@@ -139,6 +143,11 @@ export type AnotacaoCaderno = { id: string; texto: string; pagina?: number; em: 
 export type Colado = { id: string; tipo: "estrela" | "fita" | "bilhete"; cor: string; x: number; y: number; r: number; texto?: string };
 
 export type PreferenciasCaderno = {
+  paginas?: Record<string, PaginaJournal[]>;
+  ordem?: Record<string, string[]>;
+  ocultas?: Record<string, string[]>;
+  titulos?: Record<string, string>;
+  estampa?: "lisa" | "estrelas" | "quadriculada" | "flores";
   nome?: string;
   capa?: string;
   /** "2026-03" → id do livro escolhido como favorito do mês */
