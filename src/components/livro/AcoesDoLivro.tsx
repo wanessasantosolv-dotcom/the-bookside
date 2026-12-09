@@ -199,14 +199,14 @@ export function AcoesDoLivro({
       {status === "lendo" ? <Link href={`/foco?livro=${encodeURIComponent(id)}`} className="flex h-11 items-center gap-2 rounded-pill bg-descoberta-suave px-4 text-[13px] font-semibold text-descoberta-tinta hover:underline"><Icone d="M12 9v4l3 2 M9 2h6 M12 2v3 M12 5a8 8 0 1 0 0 16 8 8 0 0 0 0-16z"/> Ler agora</Link> : null}
       {/* estantes */}
       <Menu
-        rotulo="estantes"
+        rotulo="listas"
         classeBotao={redondo}
         botao={<Icone d={ICONE.marcador} cheio={naEstante.length > 0} />}
       >
         {(fechar) => (
           <>
             <p className="px-4 pt-1.5 pb-1 text-[10px] font-semibold tracking-[.14em] text-cinza uppercase">
-              suas estantes
+              suas listas
             </p>
             {estantes.length ? (
               estantes.map((e) => {
@@ -231,10 +231,10 @@ export function AcoesDoLivro({
                 );
               })
             ) : (
-              <p className="px-4 py-2 text-[13px] text-cinza">você ainda não criou estantes.</p>
+              <p className="px-4 py-2 text-[13px] text-cinza">você ainda não criou listas.</p>
             )}
             <Link href="/estantes/nova" onClick={fechar} className={`${itemMenu} text-bordo`}>
-              + nova estante
+              + nova lista
             </Link>
           </>
         )}

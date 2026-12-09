@@ -3,7 +3,7 @@
 import { Janela } from "@/components/estantes/AcoesDoLivro";
 import type { LivroSalvo } from "@/lib/perfil-store";
 
-/** Confirma a exclusão de uma estante própria, avisando quando há livros que só existem nela. */
+/** Confirma a exclusão de uma lista, avisando quando há livros que só existem nela. */
 export function ExcluirEstante({ nome, livros, onFechar, onExcluir }: { nome: string; livros: LivroSalvo[]; onFechar: () => void; onExcluir: () => void }) {
   const soAqui = livros.filter((l) => l.soNaLista).length;
   const ficam = livros.length - soAqui;
@@ -12,7 +12,7 @@ export function ExcluirEstante({ nome, livros, onFechar, onExcluir }: { nome: st
       <p className="text-[14px] text-tinta-suave">
         {!livros.length ? "ela está vazia. " : null}
         {ficam ? `${ficam === 1 ? "1 livro continua" : `${ficam} livros continuam`} na sua biblioteca. ` : null}
-        {soAqui ? `${soAqui === 1 ? "1 livro está só nesta estante e sai" : `${soAqui} livros estão só nesta estante e saem`} junto com ela. ` : null}
+        {soAqui ? `${soAqui === 1 ? "1 livro está só nesta lista e sai" : `${soAqui} livros estão só nesta lista e saem`} junto com ela. ` : null}
         não dá para desfazer.
       </p>
       <div className="mt-5 flex justify-end gap-2">

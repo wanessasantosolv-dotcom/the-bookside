@@ -2,13 +2,16 @@
 
 import { Titulo } from "@/components/ui/Titulo";
 import Link from "next/link";
-import { useState, type ReactNode } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { AppShell } from "@/components/AppShell";
 import { AvisoRemovido } from "@/components/AvisoRemovido";
 import { useHidratado } from "@/components/PerfilHidratacao";
 import { CapaDoLivro, ICONE_MAIS, Icone, MenuDeAcoes, PrateleiraMadeira, type AcaoDoMenu } from "@/components/estantes/Biblioteca";
 import { Janela } from "@/components/estantes/AcoesDoLivro";
 import { ExcluirEstante } from "@/components/estantes/ExcluirEstante";
+import { CartaoDaLista } from "@/components/estantes/CartaoDaLista";
+import { ListasDeOutros } from "@/components/estantes/ListasDeOutros";
+import { chaveDaLista } from "@/lib/listas-comunidade";
 import { livrosDaEstante, todasAsEstantes, type EstanteInfo } from "@/lib/estantes";
 import { excluirLista } from "@/lib/listas";
 import { livrosDuplicados, unirFichas } from "@/lib/duplicatas-livros";
@@ -64,7 +67,9 @@ function BlocoDaEstante({ b, menu }: { b: Bloco; menu?: ReactNode }) {
 
 type Pendente = { tipo: "renomear" | "excluir"; id: string; nome: string };
 
-/** /estantes: primeiro escolher o que ver; cada estante abre em /estantes/[id] */
+type Aba = "estantes" | "listas";
+
+/** /estantes: duas abas. estantes dizem em que pé está a leitura; listas são coleções por tema */
 export default function EstantesPage() {
   const hidratado = useHidratado();
   const livros = usePerfil((s) => s.livros);
@@ -73,6 +78,20 @@ export default function EstantesPage() {
   const atualizar = usePerfil((s) => s.atualizar);
   const [pendente, setPendente] = useState<Pendente | null>(null);
   const [texto, setTexto] = useState("");
+  const [aba, setAba] = useState<Aba>("estantes");
+  const [curtidas, setCurtidas] = useState<Record<string, number>>({});
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("aba") === "listas") setAba("listas");
+  }, []);
+  const guardarCurtidas = useCallback((total: Record<string, number>, eu: string) => {
+    const minhas: Record<string, number> = {};
+    for (const [k, n] of Object.entries(total)) if (k.startsWith(chaveDaLista(eu, ""))) minhas[k.slice(eu.length + 1)] = n;
+    setCurtidas(minhas);
+  }, []);
+  const trocarAba = (a: Aba) => {
+    setAba(a);
+    window.history.replaceState(window.history.state, "", a === "listas" ? "/estantes?aba=listas" : "/estantes");
+  };
 
   if (!hidratado) return <AppShell aba="estantes">{null}</AppShell>;
 
@@ -96,21 +115,16 @@ export default function EstantesPage() {
     ...["pausados", "abandonados"]
       .map((id) => ({ id, nome: fixa(id).nome, livros: livrosDaEstante(fixa(id), livros), estante: fixa(id) }))
       .filter((b) => b.livros.length),
-    ...estantes
-      .filter((e) => e.propria)
-      .map((e) => ({
-        id: e.id,
-        nome: e.nome,
-        livros: livrosDaEstante(e, livros),
-        info: e.propria?.publica ? "pública" : "privada",
-        estante: e,
-      })),
     {
       id: "todos",
       nome: "todos os livros",
       livros: [...livros].sort((a, b) => (b.adicionadoEm ?? "").localeCompare(a.adicionadoEm ?? "")),
     },
   ];
+
+  const listas: Bloco[] = estantes
+    .filter((e) => e.propria)
+    .map((e) => ({ id: e.id, nome: e.nome, livros: livrosDaEstante(e, livros), estante: e }));
 
   const menuDe = (b: Bloco) => {
     const acoes: AcaoDoMenu[] =
@@ -138,7 +152,7 @@ export default function EstantesPage() {
                           estantesProprias: (proprias ?? []).map((p) => (p.id === b.id ? { ...p, publica: !p.publica } : p)),
                         }),
                     },
-                    { tipo: "botao" as const, nome: "excluir estante", perigo: true, onClick: () => setPendente({ tipo: "excluir", id: b.id, nome: b.nome }) },
+                    { tipo: "botao" as const, nome: "excluir lista", perigo: true, onClick: () => setPendente({ tipo: "excluir", id: b.id, nome: b.nome }) },
                   ]
                 : []),
             ];
@@ -159,53 +173,93 @@ export default function EstantesPage() {
       <div className="mx-auto w-full max-w-[1240px] px-5 pt-4 pb-16 text-ameixa sm:px-8 lg:px-14 lg:pt-10">
         <header className="flex flex-wrap items-center justify-between gap-4">
           <Titulo nivel="tela">estantes</Titulo>
-          <div className="flex items-center gap-4">
-            <Link href="/estantes/importar" className="text-[13px] font-semibold text-bordo">
-              importar lista
+          {aba === "estantes" ? (
+            <Link href="/estantes/importar" className="inline-flex min-h-11 items-center text-[13px] font-semibold text-bordo">
+              importar livros
             </Link>
+          ) : (
             <Link
               href="/estantes/nova"
-              aria-label="nova estante"
-              className="inline-flex size-11 items-center justify-center gap-2 rounded-full bg-bordo text-[14px] font-semibold text-creme hover:bg-bordo/90 sm:w-auto sm:px-5"
+              className="inline-flex h-11 items-center gap-2 rounded-full bg-bordo px-5 text-[14px] font-semibold text-creme hover:bg-bordo/90"
             >
               <Icone d={ICONE_MAIS} />
-              <span className="hidden sm:inline">nova estante</span>
+              nova lista
             </Link>
-          </div>
+          )}
         </header>
 
-        <RevisarDuplicatas livros={livros} />
-        {livros.length === 0 && !proprias?.length ? (
-          <div className="border-b border-linha py-14 text-center lg:border-fio">
-            <Titulo>sua biblioteca ainda está em branco</Titulo>
-            <p className="mt-2 text-[14px] text-tinta-suave">adicione o primeiro livro que você está lendo ou quer ler.</p>
-            <Link href="/buscar" className="mt-5 inline-flex h-11 items-center rounded-full bg-bordo px-6 text-[14px] font-semibold text-creme">
-              buscar um livro
-            </Link>
-          </div>
+        <div role="tablist" aria-label="estantes ou listas" className="mt-4 flex gap-6 border-b border-linha">
+          {(["estantes", "listas"] as Aba[]).map((a) => (
+            <button
+              key={a}
+              type="button"
+              role="tab"
+              aria-selected={aba === a}
+              onClick={() => trocarAba(a)}
+              className={`-mb-px min-h-11 border-b-2 text-[15px] font-semibold ${aba === a ? "border-bordo text-bordo" : "border-transparent text-cinza hover:text-ameixa"}`}
+            >
+              {a}
+            </button>
+          ))}
+        </div>
+
+        {aba === "estantes" ? (
+          <>
+            <RevisarDuplicatas livros={livros} />
+            {livros.length === 0 ? (
+              <div className="py-14 text-center">
+                <Titulo>sua biblioteca ainda está em branco</Titulo>
+                <p className="mt-2 text-[14px] text-tinta-suave">adicione o primeiro livro que você está lendo ou quer ler.</p>
+                <Link href="/buscar" className="mt-5 inline-flex h-11 items-center rounded-full bg-bordo px-6 text-[14px] font-semibold text-creme">
+                  buscar um livro
+                </Link>
+              </div>
+            ) : (
+              <ul className="mt-5 grid gap-y-8 sm:mt-6 sm:grid-cols-2 sm:gap-x-10 xl:grid-cols-3">
+                {blocos.map((b) => (
+                  <BlocoDaEstante key={b.id} b={b} menu={menuDe(b)} />
+                ))}
+              </ul>
+            )}
+          </>
         ) : (
-          <ul className="mt-5 grid gap-y-8 sm:mt-6 sm:grid-cols-2 sm:gap-x-10 xl:grid-cols-3">
-            {blocos.map((b) => (
-              <BlocoDaEstante key={b.id} b={b} menu={menuDe(b)} />
-            ))}
-            <li>
-              <Link
-                href="/estantes/nova"
-                className="mt-4 flex h-full flex-row items-center justify-center gap-2 rounded-2xl border border-dashed border-bege px-6 py-4 text-center hover:bg-bordo/[.03] sm:mt-0 sm:min-h-[170px] sm:flex-col sm:gap-0 sm:py-7"
-              >
-                <Icone d={ICONE_MAIS} className="size-6 text-bordo" />
-                <span className="text-[15px] font-semibold text-bordo sm:mt-2">criar nova estante</span>
-                <span className="mt-1 hidden text-[13px] text-cinza sm:block">por temas, gêneros ou como preferir.</span>
-              </Link>
-            </li>
-          </ul>
+          <>
+            <p className="mt-3 text-[13px] text-cinza">junte livros por tema. entrar numa lista não muda a estante do livro.</p>
+            <ul className="mt-4 grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 xl:grid-cols-4">
+              {listas.map((b, i) => {
+                const n = curtidas[b.id];
+                const publica = b.estante?.propria?.publica;
+                return (
+                  <CartaoDaLista
+                    key={b.id}
+                    href={`/estantes/${b.id}`}
+                    nome={b.nome}
+                    info={`${plural(b.livros.length, "livro", "livros")} · ${publica ? `pública${n ? ` · ♡ ${n}` : ""}` : "privada"}`}
+                    livros={b.livros}
+                    indice={i}
+                    menu={menuDe(b)}
+                  />
+                );
+              })}
+              <li>
+                <Link
+                  href="/estantes/nova"
+                  className="flex aspect-square flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-bege p-3 text-center hover:bg-bordo/[.03]"
+                >
+                  <Icone d={ICONE_MAIS} className="size-6 text-bordo" />
+                  <span className="text-[14px] font-semibold text-bordo">nova lista</span>
+                </Link>
+              </li>
+            </ul>
+            <ListasDeOutros minhasCurtidas={guardarCurtidas} />
+          </>
         )}
       </div>
 
       {pendente?.tipo === "excluir" ? (
-        <ExcluirEstante nome={pendente.nome} livros={blocos.find((b) => b.id === pendente.id)?.livros ?? []} onFechar={() => setPendente(null)} onExcluir={confirmar} />
+        <ExcluirEstante nome={pendente.nome} livros={listas.find((b) => b.id === pendente.id)?.livros ?? []} onFechar={() => setPendente(null)} onExcluir={confirmar} />
       ) : pendente ? (
-        <Janela titulo="renomear estante" onFechar={() => setPendente(null)}>
+        <Janela titulo="renomear lista" onFechar={() => setPendente(null)}>
           <input
             autoFocus
             value={texto}
@@ -213,7 +267,7 @@ export default function EstantesPage() {
             onKeyDown={(e) => {
               if (e.key === "Enter") confirmar();
             }}
-            aria-label="novo nome da estante"
+            aria-label="novo nome da lista"
             className="h-11 w-full rounded-[8px] border border-linha bg-transparent px-3 text-[14px] focus:border-bordo focus:outline-none"
           />
           <div className="mt-5 flex justify-end gap-2">

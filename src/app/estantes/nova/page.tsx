@@ -23,15 +23,15 @@ export default function NovaEstantePage() {
     <TelaApp aba="estantes">
       <header className="flex items-center justify-between px-6 pt-2">
         <Voltar
-          padrao="/estantes"
-          rotulo="estantes"
+          padrao="/estantes?aba=listas"
+          rotulo="listas"
           className="-ml-2 flex min-h-11 items-center px-2 text-[13px] font-semibold text-bordo"
         />
-        <span className="eyebrow !text-[10px] text-cinza">nova estante</span>
+        <span className="eyebrow !text-[10px] text-cinza">nova lista</span>
       </header>
       <div className="animate-subir px-6 pt-4">
         <Titulo nivel="tela">
-          crie uma estante
+          crie uma lista
         </Titulo>
         <p className="mt-2 text-[14px] text-cinza">
           pra organizar do seu jeito — &quot;favoritos de{" "}
@@ -43,7 +43,7 @@ export default function NovaEstantePage() {
       <div className="flex-1 px-6 pt-7">
         <div className="animate-subir rounded-md border border-linha bg-creme-quente px-[18px] py-5 [animation-delay:.12s]">
           <label className="block">
-            <span className={rotulo}>nome da estante</span>
+            <span className={rotulo}>nome da lista</span>
             <input
               value={nome}
               maxLength={40}
@@ -63,7 +63,7 @@ export default function NovaEstantePage() {
               onChange={(e) => setDescricao(e.target.value)}
               className="w-full resize-none rounded-xl border border-linha bg-creme-quente px-4 py-2.5 text-[16px] outline-none placeholder:text-cinza/70 focus:border-bordo"
             />
-            <span className="mt-1 block text-[11px] text-cinza">ajuda a sugerir livros que combinam com a estante.</span>
+            <span className="mt-1 block text-[11px] text-cinza">ajuda a sugerir livros que combinam com a lista.</span>
           </label>
 
           <fieldset className="mt-[18px]">
@@ -104,7 +104,7 @@ export default function NovaEstantePage() {
             router.push(`/estantes/${id}`);
           }}
         >
-          criar estante
+          criar lista
         </Botao>
       </footer>
     </TelaApp>

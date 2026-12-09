@@ -197,7 +197,7 @@ export default function EstanteAbertaPage() {
       <AvisoRemovido />
       <div className="flex flex-1 flex-col lg:bg-jornal lg:px-14 lg:pt-10">
         <header className="flex items-center gap-2 px-4 pt-1 lg:px-0 lg:pt-0">
-          <Voltar padrao="/estantes" className="-ml-2 grid size-11 flex-none place-items-center text-bordo">
+          <Voltar padrao={estante.propria ? "/estantes?aba=listas" : "/estantes"} className="-ml-2 grid size-11 flex-none place-items-center text-bordo">
             <span className="sr-only">voltar</span>
             <svg aria-hidden width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M15 5l-7 7 7 7" />
@@ -220,7 +220,7 @@ export default function EstanteAbertaPage() {
           </Link>
           {estante.propria ? (
             <div className="relative z-40 -mr-2 flex-none">
-              <MenuDeAcoes semTexto rotulo={`gerenciar ${estante.nome}`} acoes={[{ tipo: "botao", nome: "excluir estante", perigo: true, onClick: () => setExcluir("confirmar") }]} />
+              <MenuDeAcoes semTexto rotulo={`gerenciar ${estante.nome}`} acoes={[{ tipo: "botao", nome: "excluir lista", perigo: true, onClick: () => setExcluir("confirmar") }]} />
             </div>
           ) : null}
         </header>
@@ -245,7 +245,7 @@ export default function EstanteAbertaPage() {
             onFiltro={(f) => setFiltro(f as Filtro)}
             busca={busca}
             onBusca={todos.length > 4 ? setBusca : undefined}
-            placeholder="Buscar nesta estante"
+            placeholder={estante.propria ? "Buscar nesta lista" : "Buscar nesta estante"}
             modos={MODOS_COM_LOMBADAS}
             modo={vista === "estante" && face === "lombadas" ? "lombadas" : vista}
             onModo={(v) => {
@@ -269,7 +269,7 @@ export default function EstanteAbertaPage() {
               <h2 className="mt-2 font-display text-[22px] text-ameixa">
                 {todos.length
                   ? "nenhum livro com esse filtro"
-                  : "essa estante ainda está vazia"}
+                  : estante.propria ? "essa lista ainda está vazia" : "essa estante ainda está vazia"}
               </h2>
               {!todos.length ? (
                 <BotaoLink
@@ -309,7 +309,7 @@ export default function EstanteAbertaPage() {
           onExcluir={() => {
             setExcluir("feito");
             excluirLista(estante.id);
-            router.replace("/estantes");
+            router.replace("/estantes?aba=listas");
           }}
         />
       ) : null}
@@ -319,7 +319,7 @@ export default function EstanteAbertaPage() {
           onLimpar={() => setExtra({ ordem: "padrao" })}
           onFechar={() => setFiltrosAbertos(false)}
           campos={[
-            { rotulo: "Ordenar por", valor: extra.ordem, opcoes: [["padrao", "Ordem da estante"], ["recentes", "Mais recentes"], ["antigos", "Mais antigos"], ["titulo", "Título"], ["autor", "Autor"], ["avaliacao", "Avaliação"]], onMudar: (v) => setExtra((e) => ({ ...e, ordem: v })) },
+            { rotulo: "Ordenar por", valor: extra.ordem, opcoes: [["padrao", estante.propria ? "Ordem da lista" : "Ordem da estante"], ["recentes", "Mais recentes"], ["antigos", "Mais antigos"], ["titulo", "Título"], ["autor", "Autor"], ["avaliacao", "Avaliação"]], onMudar: (v) => setExtra((e) => ({ ...e, ordem: v })) },
             ...(autoresDaEstante.length > 1 ? [{ rotulo: "Autor", valor: extra.autor ?? "", opcoes: [["", "todos"], ...autoresDaEstante.map((a) => [a, a] as [string, string])] as [string, string][], onMudar: (v: string) => setExtra((e) => ({ ...e, autor: v || undefined })) }] : []),
             ...(todos.some((l) => l.nota) ? [{ rotulo: "Minha avaliação", valor: String(extra.notaMin ?? ""), opcoes: [["", "qualquer"], ["3", "3 ou mais"], ["4", "4 ou mais"], ["4.5", "4,5 ou mais"]] as [string, string][], onMudar: (v: string) => setExtra((e) => ({ ...e, notaMin: v ? Number(v) : undefined })) }] : []),
           ]}
