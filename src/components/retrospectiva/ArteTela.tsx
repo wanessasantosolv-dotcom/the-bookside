@@ -67,7 +67,7 @@ export const ArteTela = forwardRef<HTMLDivElement, { t: Tela; periodo: string; p
       <Miolo t={t.id === "escrito" ? { ...t, sobre: "o que eu escrevi" } : { ...t, sobre: t.sobre.replace("você terminou", "eu terminei").replace("você seguiu", "eu segui").replace("você mais leu", "eu mais li") }} pal={pal} w={308} h={ALTURA[formato] - topo - pe - 42 - 40} />
       <div style={{ position: "absolute", left: 26, right: 26, bottom: pe, display: "flex", alignItems: "center", justifyContent: "space-between", height: 22, color: pal.acento }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={pal.escura ? "/brand/wordmark-creme.png" : "/brand/wordmark-bordo.png"} alt="bookside" style={{ height: 20, width: "auto" }} />
+        <img data-fixa src={pal.escura ? "/brand/wordmark-creme.png" : "/brand/wordmark-bordo.png"} alt="bookside" style={{ height: 20, width: "auto" }} />
         <Estrela className="size-4" />
       </div>
     </div>

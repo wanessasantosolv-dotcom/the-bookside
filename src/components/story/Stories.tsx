@@ -343,7 +343,7 @@ export const StoryTerminei = forwardRef<
   return (
     <Moldura ref={ref} e={e} usuario={usuario}>
       <p style={{ ...eyebrow(e), marginTop: 30, textAlign: "center" }}>
-        terminei ✦
+        lido ✦
       </p>
       {comData ? (
         <p

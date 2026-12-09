@@ -2,18 +2,29 @@
 
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { fotografarPng } from "@/lib/fotografar";
-import { CORES, paletaDe, type IdCor, type Modo, type Paleta } from "./paletas";
+import { CORES, CORES_DO_TEMA, COR_PARECIDA, paletaDe, type IdCor, type Modo, type Paleta } from "./paletas";
 
 export type Formato = "story" | "post";
 export const ALTURA: Record<Formato, number> = { story: 640, post: 450 };
 const FORMATOS: [Formato, string][] = [["story", "Story"], ["post", "Post"]];
+const XADREZ = "repeating-conic-gradient(#d4d4cc 0 25%, #ecece6 0 50%) 0 0 / 20px 20px";
+const VAO = 12;
+
+/** um modelo da arte: com vários, a prévia vira um carrossel e cada um já aparece preenchido */
+export type Slide = {
+  id: string;
+  nome: string;
+  /** PNG só do cartão, com fundo transparente */
+  adesivo?: boolean;
+  arte: (p: { ref: RefObject<HTMLDivElement | null>; pal: Paleta; formato: Formato }) => ReactNode;
+};
 const opcao = (on: boolean) => `min-h-11 text-[15px] font-semibold decoration-2 underline-offset-[6px] ${on ? "text-bordo underline" : "text-cinza"}`;
 
 /**
  * A prévia, as cores e os botões de qualquer arte. A imagem é feita antes do
  * toque: o iPhone só abre o compartilhar se a resposta for imediata.
  */
-export function Painel({ nome, versao, corInicial, corDaCapa, impedido, arrastar, escala = 1, naPagina, adesivo, topo, children, arte }: {
+export function Painel({ nome, versao, corInicial, corDaCapa, impedido, arrastar, escala = 1, naPagina, adesivo, topo, children, arte, slides, atual, escolher }: {
   /** nome do arquivo */
   nome: string;
   /** muda quando o conteúdo da arte muda */
@@ -34,18 +45,33 @@ export function Painel({ nome, versao, corInicial, corDaCapa, impedido, arrastar
   topo?: ReactNode;
   /** controles próprios de quem usa (foto, texto…), entre a prévia e as cores */
   children?: ReactNode;
-  arte: (p: { ref: RefObject<HTMLDivElement | null>; pal: Paleta; formato: Formato }) => ReactNode;
+  /** uma arte só (sem carrossel) */
+  arte?: Slide["arte"];
+  /** vários modelos para passar de lado; o do meio é o que vira imagem */
+  slides?: Slide[];
+  /** o id do modelo escolhido */
+  atual?: string;
+  escolher?: (id: string) => void;
 }) {
   const [formato, setFormato] = useState<Formato>("story");
   const [modo, setModo] = useState<Modo>("claro");
-  const [cor, setCor] = useState<IdCor>(corInicial);
+  const [cor, setCor] = useState<IdCor>(COR_PARECIDA[corInicial] ?? corInicial);
   const usada = cor === "capa" && !corDaCapa ? "neutro" : cor;
   const pal = paletaDe(usada, modo, corDaCapa);
+  const lista: Slide[] = slides ?? [{ id: "unico", nome: "", adesivo, arte: arte! }];
+  const idx = Math.max(0, lista.findIndex((s) => s.id === atual));
+  const ativo = lista[idx];
+  const ehAdesivo = !!ativo.adesivo;
+  const varios = lista.length > 1;
   const [pronta, setPronta] = useState<{ chave: string; arquivo: File; url: string } | null>(null);
   const [erro, setErro] = useState("");
   const [tentativa, setTentativa] = useState(0);
   const [aviso, setAviso] = useState("");
   const ref = useRef<HTMLDivElement>(null);
+  // os modelos que não estão no meio desenham numa referência que ninguém lê
+  const sobra = useRef<HTMLDivElement>(null);
+  const trilho = useRef<HTMLDivElement>(null);
+  const parada = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const inicio = useRef<number | null>(null);
   const chave = [versao, formato, pal.fundo, tentativa].join("|");
 
@@ -57,11 +83,11 @@ export function Painel({ nome, versao, corInicial, corDaCapa, impedido, arrastar
       try {
         await document.fonts.ready;
         if (!ref.current || !vivo) return;
-        const png = await fotografarPng(ref.current, { pixelRatio: adesivo ? 4 : 3, includeQueryParams: true });
+        const png = await fotografarPng(ref.current, { pixelRatio: ehAdesivo ? 4 : 3, includeQueryParams: true });
         const blob = await (await fetch(png)).blob();
         if (!vivo) return;
         url = URL.createObjectURL(blob);
-        setPronta({ chave, url, arquivo: new File([blob], `bookside-${nome}${adesivo ? "" : `-${formato}`}.png`, { type: "image/png" }) });
+        setPronta({ chave, url, arquivo: new File([blob], `bookside-${nome}${ehAdesivo ? "" : `-${formato}`}.png`, { type: "image/png" }) });
       } catch {
         if (vivo) setErro(chave);
       }
@@ -71,7 +97,7 @@ export function Painel({ nome, versao, corInicial, corDaCapa, impedido, arrastar
       clearTimeout(t);
       if (url) URL.revokeObjectURL(url);
     };
-  }, [chave, formato, nome, impedido, adesivo]);
+  }, [chave, formato, nome, impedido, ehAdesivo]);
 
   const imagem = !impedido && pronta?.chave === chave ? pronta : null;
   const podeCompartilhar = !!imagem && !!navigator.canShare?.({ files: [imagem.arquivo] });
@@ -96,31 +122,109 @@ export function Painel({ nome, versao, corInicial, corDaCapa, impedido, arrastar
   }
 
   const e = (formato === "story" ? 0.62 : 0.8) * escala;
+  const larg = 360 * e;
+  const alt = ALTURA[formato] * e;
+  const passo = larg + VAO;
+
+  // ao abrir e ao trocar o formato, o modelo escolhido volta para o meio
+  // a largura de verdade do trilho: a folga dos lados deixa o modelo escolhido no meio
+  const [largTrilho, setLargTrilho] = useState(0);
+  useEffect(() => {
+    const t = trilho.current;
+    if (!t) return;
+    const medir = () => setLargTrilho(t.clientWidth);
+    medir();
+    const o = new ResizeObserver(medir);
+    o.observe(t);
+    return () => o.disconnect();
+  }, []);
+  const idxAtual = useRef(idx);
+  idxAtual.current = idx;
+  useEffect(() => {
+    trilho.current?.scrollTo({ left: idxAtual.current * passo });
+  }, [passo]);
+  useEffect(() => () => clearTimeout(parada.current), []);
+
+  function aoRolar() {
+    if (!varios) return;
+    clearTimeout(parada.current);
+    parada.current = setTimeout(() => {
+      const t = trilho.current;
+      if (!t) return;
+      const i = Math.min(lista.length - 1, Math.max(0, Math.round(t.scrollLeft / passo)));
+      if (lista[i].id !== ativo.id) escolher?.(lista[i].id);
+    }, 90);
+  }
+  function ir(i: number) {
+    trilho.current?.scrollTo({ left: i * passo, behavior: "smooth" });
+    if (lista[i].id !== ativo.id) escolher?.(lista[i].id);
+  }
+
   const cheio = "h-12 flex-1 rounded-full text-[16px] font-semibold";
   return (
     <>
       {topo}
       <div className="flex flex-wrap justify-center gap-x-5">
-        {adesivo ? null : <><div role="group" aria-label="Formato" className="flex gap-5">{FORMATOS.map(([f, n]) => <button key={f} type="button" aria-pressed={formato === f} onClick={() => setFormato(f)} className={opcao(formato === f)}>{n}</button>)}</div>
+        {ehAdesivo ? null : <><div role="group" aria-label="Formato" className="flex gap-5">{FORMATOS.map(([f, n]) => <button key={f} type="button" aria-pressed={formato === f} onClick={() => setFormato(f)} className={opcao(formato === f)}>{n}</button>)}</div>
         <span aria-hidden className="my-3 w-px bg-bege" /></>}
         <div role="group" aria-label="Versão" className="flex gap-5">{(["claro", "escuro"] as const).map((m) => <button key={m} type="button" aria-pressed={modo === m} onClick={() => setModo(m)} className={opcao(modo === m)}>{m === "claro" ? "Claro" : "Escuro"}</button>)}</div>
       </div>
       <div
-        className="mx-auto mt-2 flex-none touch-pan-y overflow-hidden rounded-lg shadow-[0_12px_24px_-10px_rgba(43,20,32,.4)] select-none"
-        // o xadrez mostra que o fundo do adesivo é transparente
-        style={adesivo ? { width: 340, maxWidth: "100%", height: 310, display: "grid", placeItems: "center", background: "repeating-conic-gradient(#d4d4cc 0 25%, #ecece6 0 50%) 0 0 / 20px 20px" } : { width: 360 * e, height: ALTURA[formato] * e }}
-        onPointerDown={(ev) => { inicio.current = ev.clientX; }}
-        onPointerUp={(ev) => {
+        ref={trilho}
+        role={varios ? "group" : undefined}
+        aria-label={varios ? "Modelos: passe para o lado para escolher" : undefined}
+        onScroll={aoRolar}
+        className={`mt-2 flex touch-pan-y select-none overflow-x-auto overscroll-x-contain pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${varios ? "-mx-5 snap-x snap-mandatory" : ""}`}
+        style={{ gap: VAO, paddingInline: Math.max(0, (largTrilho - larg) / 2) }}
+        // com um modelo só, passar o dedo muda o formato de quem pediu (ex.: próximo/anterior)
+        onPointerDown={varios ? undefined : (ev) => { inicio.current = ev.clientX; }}
+        onPointerUp={varios ? undefined : (ev) => {
           const d = inicio.current === null ? 0 : ev.clientX - inicio.current;
           inicio.current = null;
           if (Math.abs(d) > 40) arrastar?.(d < 0 ? 1 : -1);
         }}
       >
-        <div inert style={adesivo ? { transform: "scale(.92)" } : { width: 360, transform: `scale(${e})`, transformOrigin: "top left" }}>{arte({ ref, pal, formato })}</div>
+        {lista.map((s, i) => {
+          const noMeio = s.id === ativo.id;
+          return (
+            <div
+              key={s.id}
+              role={varios ? "button" : undefined}
+              tabIndex={varios && !noMeio ? 0 : undefined}
+              aria-label={varios ? s.nome : undefined}
+              aria-current={varios && noMeio ? "true" : undefined}
+              onClick={varios && !noMeio ? () => ir(i) : undefined}
+              onKeyDown={varios && !noMeio ? (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); ir(i); } } : undefined}
+              className={`relative flex-none snap-center snap-always overflow-hidden rounded-lg shadow-[0_12px_24px_-10px_rgba(43,20,32,.4)] transition-opacity ${noMeio ? "" : "opacity-55"}`}
+              // o xadrez mostra que o fundo do adesivo é transparente
+              style={{ width: larg, height: alt, ...(s.adesivo ? { background: XADREZ } : {}) }}
+            >
+              {s.adesivo ? (
+                <div inert style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center" }}>
+                  <div style={{ transform: `scale(${Math.min(0.92, (larg - 24) / 316)})` }}>{s.arte({ ref: noMeio ? ref : sobra, pal, formato })}</div>
+                </div>
+              ) : (
+                <div inert style={{ width: 360, transform: `scale(${e})`, transformOrigin: "top left" }}>{s.arte({ ref: noMeio ? ref : sobra, pal, formato })}</div>
+              )}
+            </div>
+          );
+        })}
       </div>
+      {varios ? (
+        <div className="-mt-1 flex flex-col items-center">
+          <p role="status" className="text-[14px] font-semibold text-bordo">{ativo.nome}</p>
+          <div className="flex">
+            {lista.map((s, i) => (
+              <button key={s.id} type="button" aria-label={s.nome} aria-pressed={i === idx} onClick={() => ir(i)} className="grid h-7 w-5 place-items-center">
+                <span className={`block rounded-full ${i === idx ? "size-2 bg-bordo" : "size-1.5 bg-linha"}`} />
+              </button>
+            ))}
+          </div>
+        </div>
+      ) : null}
       {children}
       <div role="group" aria-label="Cor" className="mt-2 flex flex-wrap justify-center">
-        {([...(corDaCapa ? ["capa"] : []), ...Object.keys(CORES)] as IdCor[]).map((c) => (
+        {([...(corDaCapa ? ["capa"] : []), ...CORES_DO_TEMA] as IdCor[]).map((c) => (
           <button key={c} type="button" aria-pressed={usada === c} aria-label={c === "capa" ? "cor da capa" : CORES[c].nome} title={c === "capa" ? "cor da capa" : CORES[c].nome} onClick={() => setCor(c)} className="grid size-9 place-items-center">
             <span style={{ background: paletaDe(c, modo, corDaCapa).fundo }} className={`block size-7 rounded-full border border-black/20 ${usada === c ? "ring-2 ring-bordo ring-offset-2 ring-offset-creme" : ""}`} />
           </button>
@@ -137,8 +241,8 @@ export function Painel({ nome, versao, corInicial, corDaCapa, impedido, arrastar
           <button type="button" disabled className={`${cheio} bg-bordo text-creme-quente opacity-60`}>Preparando imagem…</button>
         ) : (
           <>
-            {adesivo ? <button type="button" onClick={copiar} className={`${cheio} bg-bordo text-creme-quente`}>Copiar adesivo</button> : podeCompartilhar ? <button type="button" onClick={compartilhar} className={`${cheio} bg-bordo text-creme-quente`}>Compartilhar</button> : null}
-            <a href={imagem.url} download={imagem.arquivo.name} className={`grid place-items-center ${cheio} ${adesivo || podeCompartilhar ? "border border-linha text-bordo" : "bg-bordo text-creme-quente"}`}>{adesivo ? "Salvar" : "Salvar imagem"}</a>
+            {ehAdesivo ? <button type="button" onClick={copiar} className={`${cheio} bg-bordo text-creme-quente`}>Copiar adesivo</button> : podeCompartilhar ? <button type="button" onClick={compartilhar} className={`${cheio} bg-bordo text-creme-quente`}>Compartilhar</button> : null}
+            <a href={imagem.url} download={imagem.arquivo.name} className={`grid place-items-center ${cheio} ${ehAdesivo || podeCompartilhar ? "border border-linha text-bordo" : "bg-bordo text-creme-quente"}`}>{ehAdesivo ? "Salvar" : "Salvar imagem"}</a>
           </>
         )}
       </div>

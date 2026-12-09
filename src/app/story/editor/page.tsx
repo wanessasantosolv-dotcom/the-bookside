@@ -269,7 +269,7 @@ function Conteudo() {
         <span className="hidden text-xs text-cinza lg:block">Sua leitura, do seu jeito</span>
       </header>
       <div className="mb-4 lg:mb-6"><div role="radiogroup" aria-label="o que compartilhar" className="mx-auto flex w-full max-w-[370px] items-center justify-center gap-1 rounded-full bg-creme-quente p-1">
-            {([["lendo", "Lendo"], ["terminei", "Terminei"], ["mes", "Meu mês"]] as const).map(([id, r]) => (
+            {([["lendo", "Lendo"], ["terminei", "Lido"], ["mes", "Meu mês"]] as const).map(([id, r]) => (
               <button key={id} type="button" role="radio" aria-checked={tipo === id} onClick={() => { setTipo(id); setChamada(null); setPropria(""); setPaginaMes(0); setModelo("editorial"); setPaletaId(paleta.id); }} className={`min-h-9 flex-1 whitespace-nowrap rounded-full px-3 text-[12px] sm:text-[13px] ${tipo === id ? "bg-creme font-semibold text-bordo shadow-sm" : "text-cinza"}`}>
                 {r}
               </button>

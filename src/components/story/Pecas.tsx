@@ -143,7 +143,7 @@ function Assinatura({ cor, claro }: { cor: string; claro?: boolean }) {
   // a marca oficial, pequena e discreta
   return (
     // eslint-disable-next-line @next/next/no-img-element
-    <img src={claro ? "/brand/wordmark-creme.png" : "/brand/wordmark-bordo.png"} alt="the bookside" style={{ height: 13, width: "auto", opacity: 0.9, filter: claro ? undefined : undefined, color: cor }} />
+    <img data-fixa src={claro ? "/brand/wordmark-creme.png" : "/brand/wordmark-bordo.png"} alt="the bookside" style={{ height: 13, width: "auto", opacity: 0.9, filter: claro ? undefined : undefined, color: cor }} />
   );
 }
 
@@ -571,7 +571,7 @@ export const Peca = forwardRef<HTMLDivElement, Props & { modelo: Modelo }>(funct
 
 /** frases editoriais por evento (a pessoa pode trocar por uma direta ou escrever a sua) */
 export const CHAMADAS: Record<"terminei" | "lendo" | "mes", string[]> = {
-  terminei: ["Leitura finalizada", "Terminei de ler", "Leitura concluída"],
+  terminei: ["Leitura finalizada", "Lido", "Leitura concluída"],
   lendo: ["Leitura atual", "Lendo agora", "Minha leitura atual"],
   mes: ["Leituras do mês", "Meu mês de leitura", "O mês em livros"],
 };

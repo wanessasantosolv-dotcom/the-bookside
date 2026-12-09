@@ -6,49 +6,19 @@ import { Suspense, useMemo, useRef, useState, type ChangeEvent } from "react";
 import { AppShell } from "@/components/AppShell";
 import { ArteLeitura, LIMITE_RESENHA, MODELOS, type Dados, type IdModelo, type Mes, type Tipo } from "@/components/compartilhar/Modelos";
 
-/** um desenhinho para cada modelo, para eles se diferenciarem de longe */
-const ICONE_MODELO: Record<IdModelo, string> = {
-  minima: "M9 4h6v10H9zM8 18h8M10 21h4",
-  estante: "M4 20h16M6 20V6h3v14M10 20V9h3v11M14.5 20l1.5-12 3 .5-1.5 11.5",
-  resenha: "M5 4h14v16H5zM8 8h8M8 12h8M8 16h5",
-  fim: "M5 17h.01M9 7v10M9 7h5M9 12h4M17 7v10",
-  foto: "M4 7h3l2-2h6l2 2h3v12H4zM12 16.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z",
-  adesivo: "M5 4h14v9l-6 7H5zM13 20v-5a2 2 0 0 1 2-2h4",
-  capas: "M4 5h7v7H4zM13 5h7v7h-7zM4 14h7v6H4zM13 14h7v6h-7z",
-  calendario: "M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01",
-  estrelas: "m12 3 2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7Z",
-};
 import { Painel } from "@/components/compartilhar/Painel";
 import { useHidratado } from "@/components/PerfilHidratacao";
 import { Voltar } from "@/components/Voltar";
 import { useCorDaCapa } from "@/lib/corDaCapa";
 import { MESES } from "@/lib/jornada";
-import { leiturasConcluidas, registrosUnicos } from "@/lib/leituras";
+import { leiturasConcluidas } from "@/lib/leituras";
 import { progressoParaCompartilhar } from "@/lib/progresso-modelo";
 import { diasDeLeitura, mesDoReview, numero, paginasDoLivro } from "@/lib/numeros";
-import { usePerfil, type LivroSalvo } from "@/lib/perfil-store";
+import { usePerfil } from "@/lib/perfil-store";
 
-const TIPOS: [Tipo, string][] = [["lendo", "Lendo"], ["terminei", "Terminei"], ["mes", "Meu mês"]];
+const TIPOS: [Tipo, string][] = [["lendo", "Lendo"], ["terminei", "Lido"], ["mes", "Meu mês"]];
 const campo = "h-11 w-full rounded-xl border border-linha bg-creme-quente px-3 text-[16px] font-medium text-ameixa";
 const chaveMes = (a: number, m: number) => `${a}-${String(m + 1).padStart(2, "0")}`;
-
-/** os dias do mês com leitura registrada: avanço de páginas, modo foco, começo e fim */
-function diasDoMes(livros: LivroSalvo[], chave: string) {
-  const dias = new Set<number>();
-  const incluir = (dia?: string) => { if (dia?.startsWith(`${chave}-`)) dias.add(Number(dia.slice(8, 10))); };
-  for (const l of registrosUnicos(livros)) {
-    l.diasLeitura?.forEach(incluir);
-    for (const s of l.sessoes ?? []) {
-      const d = new Date(s.em);
-      if (!Number.isNaN(d.getTime())) incluir(`${chaveMes(d.getFullYear(), d.getMonth())}-${String(d.getDate()).padStart(2, "0")}`);
-    }
-    for (const r of [l, ...(l.releituras ?? [])]) {
-      incluir(r.iniciadoEm);
-      if (!r.lidoSoAno && !r.lidoSoMes) incluir(r.lidoEm);
-    }
-  }
-  return [...dias].sort((a, b) => a - b);
-}
 
 /** abre a foto já no tamanho da arte, sem sair do aparelho */
 async function prepararFoto(arquivo: File) {
@@ -102,11 +72,11 @@ function Compartilhar() {
     const paginas = doMes.map(paginasDoLivro).filter((x): x is number => !!x);
     const notas = doMes.map((l) => l.nota).filter((x): x is number => !!x);
     return {
-      ano: Number(chave.slice(0, 4)), numero: Number(chave.slice(5, 7)), nome: MESES[Number(chave.slice(5, 7)) - 1].toLowerCase(), livros: doMes, dias: diasDoMes(livros, chave),
+      ano: Number(chave.slice(0, 4)), numero: Number(chave.slice(5, 7)), nome: MESES[Number(chave.slice(5, 7)) - 1].toLowerCase(), livros: doMes,
       paginas: paginas.length ? `${paginas.length < doMes.length ? "≥ " : ""}${numero(paginas.reduce((a, b) => a + b, 0))}` : "",
       media: notas.length ? (notas.reduce((a, b) => a + b, 0) / notas.length).toLocaleString("pt-BR", { maximumFractionDigits: 1 }) : "",
     };
-  }, [tipo, chave, concluidas, livros]);
+  }, [tipo, chave, concluidas]);
 
   const corCapa = useCorDaCapa(livro?.capa);
   const dias = livro ? diasDeLeitura(livro) : null;
@@ -120,7 +90,6 @@ function Compartilhar() {
   const modelos = MODELOS[tipo];
   const modelo = modelos.find(([m]) => m === escolhidos[tipo])?.[0] ?? modelos[0][0];
   const escolher = (m: IdModelo) => setEscolhidos((e) => ({ ...e, [tipo]: m }));
-  const passar = (d: 1 | -1) => escolher(modelos[(modelos.findIndex(([m]) => m === modelo) + d + modelos.length) % modelos.length][0]);
 
   const dados: Dados = {
     livro, progresso: progresso.pct, resenha, foto, posicao, mes,
@@ -174,25 +143,13 @@ function Compartilhar() {
             naPagina
             // no celular a prévia diminui para os modelos e as cores caberem na tela
             escala={window.innerHeight < 860 ? 0.78 : 1}
-            adesivo={modelo === "adesivo"}
             corInicial="neutro"
             corDaCapa={tipo === "mes" ? undefined : corCapa}
             impedido={impedido}
-            arrastar={passar}
-            arte={({ ref, pal, formato }) => <ArteLeitura ref={ref} modelo={modelo} d={dados} pal={pal} formato={formato} />}
-            topo={
-              // os modelos em cartões com desenho, à vista, logo acima da prévia
-              <div role="group" aria-label="Modelo" className="-mx-5 mb-2 flex snap-x gap-2 overflow-x-auto px-5 pb-1">
-                {modelos.map(([m, n]) => (
-                  <button key={m} type="button" aria-pressed={modelo === m} onClick={() => escolher(m)} className={`flex min-w-[78px] flex-1 snap-start flex-col items-center gap-1 rounded-2xl border px-2 py-2.5 text-[12.5px] font-semibold ${modelo === m ? "border-bordo bg-bordo text-creme-quente" : "border-linha bg-creme-quente text-tinta-suave"}`}>
-                    <svg aria-hidden viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
-                      <path d={ICONE_MODELO[m]} />
-                    </svg>
-                    {n}
-                  </button>
-                ))}
-              </div>
-            }
+            // todos os modelos já preenchidos: é só passar para o lado e parar no que quiser
+            slides={modelos.map(([m, n]) => ({ id: m, nome: n, adesivo: m === "adesivo", arte: ({ ref, pal, formato }) => <ArteLeitura ref={ref} modelo={m} d={dados} pal={pal} formato={formato} /> }))}
+            atual={modelo}
+            escolher={(id) => escolher(id as IdModelo)}
           >
             {modelo === "foto" ? (
               <div className="mt-1 space-y-2">

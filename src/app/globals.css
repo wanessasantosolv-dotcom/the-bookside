@@ -207,9 +207,9 @@ html[data-modo="escuro"] .acc-web-tema { --acc-web: color-mix(in srgb, var(--acc
 }
 html[data-modo="escuro"] .jornada-tema { --acc: color-mix(in srgb, var(--acc-base) 45%, #f2efe7); }
 
-/* o logo bordô fica creme no modo escuro */
-html[data-modo="escuro"] img[src$="wordmark-bordo.png"],
-html[data-tema-escuro] img[src$="wordmark-bordo.png"] { content: url("/brand/wordmark-creme.png"); }
+/* o logo bordô fica creme no modo escuro (menos nas artes de compartilhar, que escolhem a cor do logo sozinhas) */
+html[data-modo="escuro"] img[src$="wordmark-bordo.png"]:not([data-fixa]),
+html[data-tema-escuro] img[src$="wordmark-bordo.png"]:not([data-fixa]) { content: url("/brand/wordmark-creme.png"); }
 
 /* os desenhos das capas, com fundo escuro */
 

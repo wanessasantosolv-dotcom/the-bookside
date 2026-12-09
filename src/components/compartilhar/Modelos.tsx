@@ -2,7 +2,7 @@
 
 import { forwardRef, type CSSProperties, type ReactNode } from "react";
 import { Lombada, medidasDaLombada } from "@/components/estantes/Biblioteca";
-import { Estrela, tituloLimpo, nomeDePessoa } from "@/components/numeros/jornada/Pecas";
+import { Estrela, tituloLimpo } from "@/components/numeros/jornada/Pecas";
 import { Capa, capaSegura } from "@/components/story/Stories";
 import type { LivroSalvo } from "@/lib/perfil-store";
 import { ALTURA, type Formato } from "./Painel";
@@ -14,14 +14,14 @@ import type { Paleta } from "./paletas";
  */
 
 export type Tipo = "lendo" | "terminei" | "mes";
-export type IdModelo = "minima" | "estante" | "fim" | "resenha" | "calendario" | "estrelas" | "capas" | "foto" | "adesivo";
+export type IdModelo = "minima" | "estante" | "resenha" | "calendario" | "capas" | "foto" | "adesivo";
 export const MODELOS: Record<Tipo, [IdModelo, string][]> = {
   lendo: [["minima", "Mínima"], ["foto", "Foto"], ["adesivo", "Adesivo"]],
-  terminei: [["minima", "Mínima"], ["estante", "Na estante"], ["resenha", "Resenha"], ["fim", "Fim."], ["foto", "Foto"], ["adesivo", "Adesivo"]],
-  mes: [["capas", "Capas"], ["calendario", "Calendário"], ["estrelas", "Estrelas"], ["foto", "Foto"], ["adesivo", "Adesivo"]],
+  terminei: [["minima", "Mínima"], ["estante", "Na estante"], ["resenha", "Resenha"], ["foto", "Foto"], ["adesivo", "Adesivo"]],
+  mes: [["capas", "Capas"], ["calendario", "Calendário"], ["foto", "Foto"], ["adesivo", "Adesivo"]],
 };
 
-export type Mes = { ano: number; numero: number; nome: string; livros: LivroSalvo[]; dias: number[]; paginas: string; media: string };
+export type Mes = { ano: number; numero: number; nome: string; livros: LivroSalvo[]; paginas: string; media: string };
 export type Dados = {
   livro?: LivroSalvo;
   /** 0 a 100, quando há página e total */
@@ -45,7 +45,7 @@ const contar = (n: number) => `${n} ${n === 1 ? "livro" : "livros"}`;
 
 function Marca({ pal, alto = 18 }: { pal: Pick<Paleta, "escura">; alto?: number }) {
   // eslint-disable-next-line @next/next/no-img-element
-  return <img src={pal.escura ? "/brand/wordmark-creme.png" : "/brand/wordmark-bordo.png"} alt="bookside" style={{ display: "block", height: alto, width: "auto", flex: "none" }} />;
+  return <img data-fixa src={pal.escura ? "/brand/wordmark-creme.png" : "/brand/wordmark-bordo.png"} alt="bookside" style={{ display: "block", height: alto, width: "auto", flex: "none" }} />;
 }
 
 /** a nota em estrelas da marca, com meia estrela */
@@ -116,18 +116,6 @@ function Estante(p: P) {
       </div>
       <div style={{ position: "absolute", left: 0, bottom: story ? 12 : 0, right: 0, display: "flex", flexDirection: story ? "column" : "row", justifyContent: "space-between", gap: 8 }}>
         <Nota n={d.livro!.nota} cor={pal.acento} t={22} />{d.detalhe ? <p style={{ margin: 0, fontSize: 15, fontWeight: 500 }}>{d.detalhe}</p> : null}
-      </div>
-    </Base>
-  );
-}
-
-function Fim(p: P) {
-  const { d, pal, story } = p;
-  return (
-    <Base p={p}>
-      <div style={{ ...centro, height: "100%" }}>
-        <p style={{ margin: 0, fontFamily: serif, fontSize: story ? 128 : 108, lineHeight: 1, letterSpacing: "-.04em", color: pal.acento }}>fim.</p>
-        <p style={{ margin: "22px 0 0", fontSize: 17, lineHeight: 1.4, fontWeight: 500 }}>{tituloLimpo(d.livro!.titulo)}<br />{nomeDePessoa(d.livro!.autor)}</p>
       </div>
     </Base>
   );
@@ -214,22 +202,6 @@ function Calendario(p: P) {
   );
 }
 
-function Estrelas(p: P) {
-  const m = p.d.mes!;
-  return (
-    <Base p={p} marca="esquerda">
-      <p style={{ margin: 0, height: p.story ? 50 : 34, fontSize: 20, fontWeight: 600 }}>{m.nome}</p>
-      <Grade m={m} alto={p.story ? 380 : 278} cel={(dia, h) => {
-        const fim = m.livros.some((l) => diaDoFim(l) === dia);
-        if (!fim && !m.dias.includes(dia)) return <span style={{ width: 5, height: 5, borderRadius: 3, background: p.pal.texto, opacity: 0.3 }} />;
-        const t = Math.min(fim ? 31 : 20, h - 4);
-        return <span style={{ width: t, height: t, color: p.pal.acento, opacity: fim ? 1 : 0.42 }}><Estrela className="block size-full" /></span>;
-      }} />
-      <p style={{ position: "absolute", left: 0, bottom: 0, margin: 0, fontSize: 15, fontWeight: 500 }}>{[m.dias.length ? `${m.dias.length} ${m.dias.length === 1 ? "dia" : "dias"} de leitura` : "", contar(m.livros.length)].filter(Boolean).join(", ")}</p>
-    </Base>
-  );
-}
-
 function SoCapas(p: P) {
   const m = p.d.mes!;
   return (
@@ -260,7 +232,7 @@ function Cartao(p: P) {
           <div style={{ display: "flex", gap: 16, alignItems: "flex-end" }}>
             <Capa l={l} largura={story ? 92 : 76} sombra={false} />
             <div style={{ flex: 1, minWidth: 0 }}>
-              <b style={{ fontSize: 15 }}>{lido ? "terminei" : "lendo agora"}</b>
+              <b style={{ fontSize: 15 }}>{lido ? "lido" : "lendo agora"}</b>
               <p style={{ margin: "4px 0 10px", fontFamily: "var(--font-sans)", fontWeight: 600, letterSpacing: "-.02em", fontSize: 20, lineHeight: 1.15, display: "-webkit-box", WebkitLineClamp: 3, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{tituloLimpo(l.titulo)}</p>
               {lido ? <Nota n={l.nota} cor={pal.acento} t={22} /> : d.progresso !== undefined ? <span style={{ fontSize: 36, lineHeight: 1, fontWeight: 500, letterSpacing: "-.04em", color: pal.acento }}>{d.progresso}%</span> : null}
             </div>
@@ -284,7 +256,7 @@ function Foto(p: P) {
   );
 }
 
-const ARTES: Record<IdModelo, (p: P) => ReactNode> = { minima: Minima, estante: Estante, fim: Fim, resenha: Resenha, calendario: Calendario, estrelas: Estrelas, capas: SoCapas, foto: Foto, adesivo: Cartao };
+const ARTES: Record<IdModelo, (p: P) => ReactNode> = { minima: Minima, estante: Estante, resenha: Resenha, calendario: Calendario, capas: SoCapas, foto: Foto, adesivo: Cartao };
 
 export const ArteLeitura = forwardRef<HTMLDivElement, { modelo: IdModelo; d: Dados; pal: Paleta; formato: Formato }>(function ArteLeitura({ modelo, ...p }, ref) {
   const Conteudo = ARTES[modelo];

@@ -18,12 +18,17 @@ export const CORES: Record<Exclude<IdCor, "capa">, { nome: string } & Record<Mod
   neutro: { nome: "neutro", ...par("#f4f3ef", "#272725") },
   bordo: { nome: "bordô", claro: { fundo: "#f6e3e6", texto: T, acento: B, escura: false }, escuro: { fundo: B, texto: C, acento: "#ecaabb", escura: true } },
   rosa: { nome: "rosa", ...par("#ecaabb", "#5a2c3a") },
-  amarelo: { nome: "amarelo", ...par("#f1dfa0", "#4a3d1c") },
+  amarelo: { nome: "manteiga", ...par("#f1dfa0", "#4a3d1c") },
   azul: { nome: "azul", ...par("#c9d3ee", "#2b3654") },
   verde: { nome: "verde", ...par("#d5dd76", "#42471c") },
   oliva: { nome: "oliva", ...par("#c9d2b8", "#363f2e") },
   areia: { nome: "areia", ...par("#e8d1ae", "#4c3a27") },
 };
+
+/** as cores que aparecem para escolher: só as do tema do app (as outras seguem existindo para telas que já as usam) */
+export const CORES_DO_TEMA: Exclude<IdCor, "capa">[] = ["neutro", "bordo", "rosa", "amarelo", "oliva"];
+/** quando uma arte começa numa cor que saiu da escolha, usa a mais parecida */
+export const COR_PARECIDA: Partial<Record<IdCor, IdCor>> = { azul: "neutro", verde: "oliva", areia: "amarelo" };
 
 const mistura = (hex: string, alvo: number, parte: number) =>
   `#${[1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) * (1 - parte) + alvo * parte).toString(16).padStart(2, "0")).join("")}`;

@@ -215,7 +215,7 @@ export function CompartilharCarteirinha({ p, usuario, fechar }: { p: Pessoa; usu
                 </div>
                 <div style={{ marginTop: story ? 0 : "auto", display: "flex", alignItems: "center", justifyContent: "space-between", height: 22, color: pal.acento }}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={pal.escura ? "/brand/wordmark-creme.png" : "/brand/wordmark-bordo.png"} alt="bookside" style={{ height: 20, width: "auto" }} />
+                  <img data-fixa src={pal.escura ? "/brand/wordmark-creme.png" : "/brand/wordmark-bordo.png"} alt="bookside" style={{ height: 20, width: "auto" }} />
                   <span style={{ fontSize: 13, fontWeight: 600 }}>me segue: @{usuario}</span>
                 </div>
               </div>

@@ -181,7 +181,7 @@ export const Arte = forwardRef<HTMLDivElement, Props>(function Arte({ id, format
       <Conteudo {...dados} pal={pal} h={ALTURA[formato] - topo - pe - 42 - 40} />
       <div style={{ position: "absolute", left: 26, right: 26, bottom: pe, display: "flex", alignItems: "center", justifyContent: "space-between", height: 22, color: pal.acento }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={pal.escura ? "/brand/wordmark-creme.png" : "/brand/wordmark-bordo.png"} alt="bookside" style={{ height: 20, width: "auto" }} />
+        <img data-fixa src={pal.escura ? "/brand/wordmark-creme.png" : "/brand/wordmark-bordo.png"} alt="bookside" style={{ height: 20, width: "auto" }} />
         <Estrela className="size-4" />
       </div>
     </div>
