@@ -14,7 +14,7 @@ import {
   useVistaSalva,
 } from "@/components/estantes/Biblioteca";
 import { useAcoesDoLivro } from "@/components/estantes/AcoesDoLivro";
-import { AlternarFace, BarraCompacta } from "@/components/estantes/BarraCompacta";
+import { BarraCompacta } from "@/components/estantes/BarraCompacta";
 import { ExcluirEstante } from "@/components/estantes/ExcluirEstante";
 import { PilhaDeCapas } from "@/components/estantes/Vitrine";
 import { BotaoFiltros, PainelFiltros } from "@/components/estantes/PainelFiltros";
@@ -41,6 +41,13 @@ function dataDoLivro(l: LivroSalvo) {
 }
 
 /** quantos livros cabem em cada andar da estante, pela largura da tela */
+/** as formas de ver, com as lombadas como uma delas (e não um botão à parte) */
+const MODOS_COM_LOMBADAS = [
+  { ...MODOS_ESTANTE[0], nome: "Capas na prateleira" },
+  { id: "lombadas", nome: "Lombadas", icone: "M5 4h3v16H5z M10 4h3v16h-3z M15 5l3-1 3 15-3 1z" },
+  ...MODOS_ESTANTE.slice(1),
+];
+
 function usePorAndar(face: "capas" | "lombadas") {
   const [largura, setLargura] = useState(1200);
   useEffect(() => {
@@ -233,12 +240,15 @@ export default function EstanteAbertaPage() {
             busca={busca}
             onBusca={todos.length > 4 ? setBusca : undefined}
             placeholder="Buscar nesta estante"
-            modos={MODOS_ESTANTE}
-            modo={vista}
-            onModo={(v) => setVista(v as typeof vista)}
+            modos={MODOS_COM_LOMBADAS}
+            modo={vista === "estante" && face === "lombadas" ? "lombadas" : vista}
+            onModo={(v) => {
+              // lombadas é a prateleira com os livros de lado
+              if (v === "lombadas" || v === "estante") setFace(v === "lombadas" ? "lombadas" : "capas");
+              setVista((v === "lombadas" ? "estante" : v) as typeof vista);
+            }}
             extra={
               <>
-                {vista === "estante" && lista.length ? <AlternarFace face={face} onChange={setFace} /> : null}
                 {todos.length > 1 ? <BotaoFiltros ativos={extrasAtivos} onAbrir={() => setFiltrosAbertos(true)} /> : null}
               </>
             }
