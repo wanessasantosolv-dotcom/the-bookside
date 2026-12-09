@@ -3,7 +3,7 @@
 import localFont from "next/font/local";
 import { memo, type CSSProperties, type ReactNode } from "react";
 import { CapaLivro } from "@/components/CapaLivro";
-import { MESES, dataAMao, diaDe, diasDoMes, sugestaoDoMes, type Colado, type Folha, type Leitura, type PreferenciasCaderno } from "@/lib/caderno";
+import { MESES, BINGO_JOURNAL, dataAMao, diaDe, diasDoMes, sugestaoDoMes, type Colado, type Folha, type Leitura, type PreferenciasCaderno } from "@/lib/caderno";
 import { corDoLivro } from "@/lib/cores";
 import type { LivroSalvo } from "@/lib/perfil-store";
 import css from "./caderno.module.css";
@@ -73,9 +73,12 @@ function Titulo({ texto, largura, max, estilo }: { texto: string; largura: numbe
 export function ItemColado({ c }: { c: Colado }) {
   if (c.tipo === "estrela") return <Adesivo cor={c.cor} />;
   if (c.tipo === "fita") return <Fita cor={c.cor} estilo={{ width: "100%" }} />;
+  if (c.tipo === "simbolo") return <span style={{display:"block",fontSize:"10cqw",lineHeight:1,textAlign:"center",color:c.cor}}>{c.texto}</span>;
+  if (c.tipo === "foto") return <img src={c.imagem} alt="Foto do journal" style={{width:"100%",border:"3px solid #fffaf0"}} />;
+  if (c.tipo === "texto") return <p className={css.mao} style={{color:c.cor,fontSize:"6cqw",whiteSpace:"pre-wrap",overflowWrap:"anywhere"}}>{c.texto}</p>;
   return <p className={`${css.bilhete} ${css.mao}`} style={{ backgroundColor: c.cor }}>{c.texto}</p>;
 }
-export const LARGURA: Record<Colado["tipo"], string> = { estrela: "12cqw", fita: "20cqw", bilhete: "30cqw" };
+export const LARGURA: Record<Colado["tipo"], string> = { estrela: "12cqw", fita: "20cqw", bilhete: "30cqw", simbolo:"12cqw", foto:"34cqw", texto:"38cqw" };
 
 export type Contexto = {
   ano: string;
@@ -93,7 +96,7 @@ export const FolhaCaderno = memo(function FolhaCaderno({ f, ctx, novo }: { f: Fo
       {conteudo(f, ctx)}
       {f.tipo !== "journal" && ctx.prefs.titulos?.[`${ctx.ano}:${f.id}`] ? <div className={`${css.x} ${css.mao}`} style={{left:"9cqw",right:"9cqw",bottom:"3cqw",fontSize:"5cqw",background:"#f6f0e5"}}>{ctx.prefs.titulos[`${ctx.ano}:${f.id}`]}</div> : null}
       {(ctx.prefs.colados?.[`${ctx.ano}:${f.id}`] ?? []).map((c) => (
-        <div key={c.id} data-colado={c.id} className={css.colado} style={{ left: `${c.x}%`, top: `${c.y}%`, rotate: `${c.r}deg`, width: LARGURA[c.tipo] }}>
+        <div key={c.id} data-colado={c.id} className={css.colado} style={{ left: `${c.x}%`, top: `${c.y}%`, rotate: `${c.r}deg`, width: c.tamanho ? `${c.tamanho}cqw` : LARGURA[c.tipo] }}>
           <div className={novo === c.id ? css.novo : undefined}><ItemColado c={c} /></div>
         </div>
       ))}
@@ -107,11 +110,13 @@ function conteudo(f: Folha, ctx: Contexto): ReactNode {
 
   if (f.tipo === "journal") {
     const p = f.pagina;
-    const livros = p.livros.map(id => ctx.livros.find(l => l.id === id)).filter((l): l is LivroSalvo => !!l);
+    const livros = (p.modelo === "mes" ? ctx.leituras.filter(l=>!l.soAno && Number(diaDe(l.lidoEm).slice(5,7)) === (p.mes??0)+1).map(l=>l.livro.id) : p.livros).map(id => ctx.livros.find(l => l.id === id)).filter((l): l is LivroSalvo => !!l);
     return <>
       <div aria-hidden style={{position:"absolute", inset:0, opacity:.3, backgroundImage:p.papel === "pautado" ? "repeating-linear-gradient(transparent 0 7cqw,#b9ad98 7cqw calc(7cqw + 1px))" : p.papel === "pontilhado" ? "radial-gradient(#b9ad98 1px,transparent 1px)" : undefined, backgroundSize:p.papel === "pontilhado" ? "5cqw 5cqw" : undefined}} />
       <Titulo texto={p.titulo} largura={82} max={12} estilo={{left:"9cqw",top:"7cqw"}} />
       <div className={css.x} style={{left:"9cqw",right:"9cqw",top:"34cqw",bottom:"9cqw",overflow:"hidden"}}>
+        {p.modelo === "meta" && <><p className={css.mao} style={{fontSize:"9cqw"}}>{ctx.leituras.length} de {p.meta??30} livros</p><div style={{display:"grid",gridTemplateColumns:"repeat(10,1fr)",gap:"1cqw",margin:"5cqw 0"}}>{Array.from({length:Math.min(p.meta??30,100)},(_,i)=><span key={i} style={{height:"7cqw",border:"1px solid #9b8876",borderRadius:"1px",background:i<ctx.leituras.length?["#d898a9","#59634f","#5f73ad"][i%3]:"transparent"}}/>)}</div></>}
+        {p.modelo === "bingo" && <div style={{display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:"1cqw",marginBottom:"4cqw"}}>{BINGO_JOURNAL.map((t,i)=><div key={t} style={{display:"grid",placeItems:"center",textAlign:"center",padding:"1cqw",height:"24cqw",fontSize:"3.5cqw",border:"1px solid #b9ad98",background:p.marcados?.includes(i)?"#d5dd76":"transparent"}}>{p.marcados?.includes(i)?"✓ ":""}{t}</div>)}</div>}
         {livros.length > 0 && <div style={{display:"grid",gridTemplateColumns:"repeat(3,minmax(0,1fr))",gap:"4cqw",marginBottom:"5cqw"}}>{livros.slice(0,6).map(l => <button key={l.id} type="button" disabled={!acoes} onClick={()=>acoes?.livro(l)} aria-label={l.titulo}><Capa l={l}/></button>)}</div>}
         <p className={css.mao} style={{fontSize:"6cqw",lineHeight:1.3,whiteSpace:"pre-wrap",overflowWrap:"anywhere"}}>{p.texto}</p>
       </div>
