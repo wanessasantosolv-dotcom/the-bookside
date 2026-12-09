@@ -31,8 +31,7 @@ export function FotoDoClube({ tamanho = 72 }: { tamanho?: number }) {
 export function TopoDoClube() {
   const { clube } = useClube();
   // com identidade e sem foto de capa, o topo mostra o banner do tema (com a estampa)
-  const comLetra = !!lerIdentidade(clube.identidade); // a letra escolhida na identidade aparece no nome
-  const banner = !clube.capa && comLetra;
+  const banner = !clube.capa && !!lerIdentidade(clube.identidade);
   const alto = !!clube.capa || banner;
   const rota = usePathname();
   const base = `/clubes/${clube.id}`;
@@ -75,7 +74,7 @@ export function TopoDoClube() {
             <FotoDoClube tamanho={64} />
           </div>
           <div className={`min-w-0 pb-1 ${clube.capa ? "pt-2" : ""}`}>
-            <h1 className="truncate font-revista text-[26px] leading-tight text-ameixa">{comLetra ? <span className="font-revista tracking-normal">{clube.nome}</span> : clube.nome}</h1>
+            <h1 className="nome-do-clube truncate text-[26px] leading-tight text-ameixa">{clube.nome}</h1>
             {clube.descricao ? <p className="line-clamp-2 text-[13px] leading-snug text-cinza">{clube.descricao}</p> : null}
           </div>
         </div>

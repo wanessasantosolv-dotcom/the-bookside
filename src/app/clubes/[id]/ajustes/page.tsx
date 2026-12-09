@@ -4,12 +4,12 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { AjustarFoto } from "@/components/AjustarFoto";
-import { CapaAuto } from "@/components/CapaAuto";
 import { escolhaDoJeito, modoEncontroDe, useClube, type Jeito, type ModoEncontro } from "@/components/clube/Contexto";
 import { Emblema } from "@/components/clube/Emblema";
+import { GerirPessoas } from "@/components/clube/GerirPessoas";
 import { Cores, Temas } from "@/components/clube/TemaECor";
 import { Titulo } from "@/components/ui/Titulo";
-import { apagarClube, definirFavoritosDoClube, editarClube, novoCodigo, tirarMembro, conviteVencido } from "@/lib/clubes";
+import { apagarClube, editarClube, novoCodigo, tirarMembro, conviteVencido } from "@/lib/clubes";
 import { comCor, emblemaDe, estiloDaIdentidade, lerIdentidade, paletaDe, temaDoId, type CorClube, type Identidade } from "@/lib/identidade";
 
 /*
@@ -76,8 +76,6 @@ function Editar() {
     encontros: modoEncontroDe(clube),
     limite: clube.limite_sugestoes,
     lugares: clube.max_membros,
-    perguntas: [...(clube.perguntas ?? []), "", "", ""].slice(0, 3),
-    amados: clube.favoritos ?? [],
   });
   const [inicial, setInicial] = useState(montar);
   const [v, setV] = useState(inicial);
@@ -97,7 +95,6 @@ function Editar() {
   const emblema = emblemaDe(id, v.nome || clube.nome);
   const comSelo = !v.foto || (!!v.id && !!emblema.noAvatar);
   const estilo: CSSProperties = v.id ? estiloDaIdentidade(v.id) : {};
-  const lidos = livros.filter((l) => l.estado === "lido");
 
   /** trocar o tema recomeça letra e estampa; a cor escolhida fica, e as fotos de vocês também */
   const usarTema = (tema: Identidade["tema"]) => {
@@ -119,12 +116,10 @@ function Editar() {
         limite_sugestoes: v.limite,
         max_membros: v.lugares,
         metas: { ...((clube.metas as Record<string, unknown> | null) ?? {}), encontros: v.encontros },
-        perguntas: v.perguntas.map((p) => p.trim()).filter(Boolean),
         ...(v.capa !== inicial.capa ? { capa: v.capa } : {}),
         ...(v.foto !== inicial.foto ? { foto: v.foto } : {}),
         ...(JSON.stringify(v.id) !== JSON.stringify(inicial.id) ? { identidade: v.id } : {}),
       });
-      if (v.amados.join() !== inicial.amados.join()) await definirFavoritosDoClube(clube.id, v.amados);
       setInicial(v);
       setEstado("salvo");
       recarregar();
@@ -191,7 +186,7 @@ function Editar() {
               </button>
             ) : null}
           </div>
-          <input aria-label="Nome do clube" value={v.nome} maxLength={60} onChange={(e) => mudar({ nome: e.target.value })} placeholder="nome do clube" className="mt-2 block h-11 w-full border-b border-dashed border-cinza/50 bg-transparent text-[24px] font-medium tracking-[-.025em] outline-none focus:border-solid focus:border-bordo" />
+          <input aria-label="Nome do clube" value={v.nome} maxLength={60} onChange={(e) => mudar({ nome: e.target.value })} placeholder="nome do clube" className="nome-do-clube mt-2 block h-11 w-full border-b border-dashed border-cinza/50 bg-transparent text-[24px] outline-none focus:border-solid focus:border-bordo" />
           <input aria-label="Frase do clube" value={v.frase} maxLength={90} onChange={(e) => mudar({ frase: e.target.value })} placeholder="a frase do clube" className="block h-11 w-full border-b border-dashed border-cinza/50 bg-transparent font-revista text-[19px] text-bordo outline-none placeholder:text-cinza/70 focus:border-solid focus:border-bordo" />
         </div>
       </div>
@@ -222,51 +217,8 @@ function Editar() {
           <Escolha rotulo="próximo livro" opcoes={JEITOS} valor={v.jeito} aoMudar={(jeito) => mudar({ jeito })} />
           <Escolha rotulo="encontros" opcoes={ENCONTROS} valor={v.encontros} aoMudar={(encontros) => mudar({ encontros })} />
           <Escolha<number | null> rotulo="sugestões por pessoa no mês" opcoes={[[null, "livre"], [1, "1"], [2, "2"], [3, "3"]]} valor={v.limite} aoMudar={(limite) => mudar({ limite })} />
-          <details className="py-1">
-            <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between text-[14px] font-semibold text-ameixa [&::-webkit-details-marker]:hidden">
-              <span>perguntas da ficha</span>
-              <span className="text-[13px] font-normal text-cinza">{v.perguntas.filter((p) => p.trim()).length || "nenhuma"} ›</span>
-            </summary>
-            <div className="space-y-2 pb-3">
-              {v.perguntas.map((p, i) => (
-                <input
-                  key={i}
-                  value={p}
-                  onChange={(e) => mudar({ perguntas: v.perguntas.map((x, k) => (k === i ? e.target.value.slice(0, 120) : x)) })}
-                  placeholder={["o que você achou do final?", "que personagem você levaria para um café?", "esse livro mudou alguma coisa em você?"][i]}
-                  aria-label={`Pergunta ${i + 1}`}
-                  className="block w-full rounded-xl border border-linha bg-creme px-4 py-2.5 text-[16px] outline-none placeholder:text-cinza/60 focus:border-bordo"
-                />
-              ))}
-            </div>
-          </details>
         </div>
       </Bloco>
-
-      {lidos.length ? (
-        <Bloco titulo="o que a gente amou">
-          <p className="text-[12.5px] text-cinza">escolha até 4 para o cartão do clube. sem escolher, entram as melhores notas.</p>
-          <ul className="mt-2.5 flex gap-2.5 overflow-x-auto pb-1">
-            {lidos.map((l) => {
-              const ordem = v.amados.indexOf(l.id);
-              return (
-                <li key={l.id} className="w-[64px] flex-none">
-                  <button
-                    type="button"
-                    aria-pressed={ordem >= 0}
-                    aria-label={l.livro.titulo}
-                    onClick={() => mudar({ amados: ordem >= 0 ? v.amados.filter((x) => x !== l.id) : v.amados.length < 4 ? [...v.amados, l.id] : v.amados })}
-                    className={`relative block w-full rounded-[6px] p-0.5 ${ordem >= 0 ? "ring-2 ring-bordo" : ""}`}
-                  >
-                    <CapaAuto livro={l.livro} className="aspect-[2/3] w-full rounded-[4px]" />
-                    {ordem >= 0 ? <span aria-hidden className="absolute top-1 right-1 grid size-5 place-items-center rounded-full bg-bordo text-[11px] font-bold text-creme">{ordem + 1}</span> : null}
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        </Bloco>
-      ) : null}
 
       <Bloco titulo="quem pode entrar">
         <div className="divide-y divide-linha rounded-2xl border border-linha bg-creme-quente px-4">
@@ -297,16 +249,16 @@ function Editar() {
             valor={v.lugares}
             aoMudar={(lugares) => mudar({ lugares })}
           />
-          <Link href={`/clubes/${clube.id}/jornada#membros`} className="flex min-h-14 items-center justify-between text-[14px] font-semibold text-ameixa">
-            <span>quem organiza e quem faz parte</span>
-            <span aria-hidden className="text-bordo">›</span>
-          </Link>
         </div>
+      </Bloco>
+
+      <Bloco titulo="quem faz parte">
+        <GerirPessoas />
       </Bloco>
 
       {/* um salvar para tudo, só quando há o que salvar */}
       {mudou || estado === "salvo" ? (
-        <div className="sticky bottom-[calc(84px+env(safe-area-inset-bottom))] z-20 mt-6 lg:bottom-4">
+        <div className="sticky bottom-[calc(80px+env(safe-area-inset-bottom))] z-20 mt-6 mr-[60px] lg:bottom-4 lg:mr-0">
           {estado === "erro" ? <p role="alert" className="mb-2 rounded-xl bg-creme px-4 py-2 text-[13px] font-semibold text-erro shadow">não deu para salvar. tente de novo.</p> : null}
           <button type="button" disabled={!mudou || !v.nome.trim() || estado === "salvando"} onClick={salvar} className="min-h-12 w-full rounded-pill bg-bordo text-[15px] font-semibold text-creme shadow-lg disabled:opacity-60">
             {estado === "salvando" ? "salvando…" : estado === "salvo" && !mudou ? "salvo" : "salvar"}

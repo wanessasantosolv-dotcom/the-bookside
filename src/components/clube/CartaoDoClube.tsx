@@ -29,14 +29,13 @@ export function CartaoDoClube({ foto }: { foto: React.ReactNode }) {
   const ids = lidos.map((l) => l.id);
   const fichas = useConsulta(() => (ids.length ? fichasDoClube(ids) : Promise.resolve([] as Ficha[])), [ids.join()]);
 
-  // escolhidos à mão, se houver; senão, as melhores médias do clube
+  // o que o clube amou: as maiores médias, sem escolha à mão
   const media = (id: string) => {
     const l = lidos.find((x) => x.id === id)!;
     const ns = fichasComAntigas(l, (fichas.dados ?? []).filter((f) => f.clube_livro_id === id), membros).flatMap((f) => (f.nota ? [Number(f.nota)] : []));
     return ns.length ? ns.reduce((a, b) => a + b, 0) / ns.length : 0;
   };
-  const escolhidos = (clube.favoritos ?? []).flatMap((id) => lidos.filter((l) => l.id === id));
-  const amados = (escolhidos.length ? escolhidos : lidos.filter((l) => media(l.id) >= 3.5).sort((a, b) => media(b.id) - media(a.id))).slice(0, 4);
+  const amados = lidos.filter((l) => media(l.id) > 0).sort((a, b) => media(b.id) - media(a.id)).slice(0, 4);
   const banner = !clube.capa && !!lerIdentidade(clube.identidade);
   const desde = new Date(clube.criado_em).toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
   const pessoas = emOrdem(membros, eu);
@@ -73,12 +72,12 @@ export function CartaoDoClube({ foto }: { foto: React.ReactNode }) {
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={clube.capa} alt="" className="size-full object-cover" />
                 ) : null}
-                <span aria-hidden className={`${virar} absolute right-3 bottom-3 bg-black/35 text-white`}>virar ↻</span>
+                <span aria-hidden className={`${virar} absolute top-3.5 right-[60px] bg-black/35 text-white`}>virar ↻</span>
               </div>
-              <div className="pointer-events-none relative px-5 pb-5 lg:flex lg:items-end lg:gap-10 lg:px-8 lg:pb-7 [&_a]:pointer-events-auto">
+              <div className="pointer-events-none relative px-5 pb-5 lg:flex lg:items-start lg:gap-10 lg:px-8 lg:pb-7 [&_a]:pointer-events-auto">
                 <div className="min-w-0 flex-1">
                   <div className="relative -mt-10 w-fit lg:-mt-12">{foto}</div>
-                  <h1 className="mt-1.5 text-[24px] leading-[1.15] font-medium tracking-[-.025em] break-words text-ameixa lg:text-[30px]">{clube.nome}</h1>
+                  <h1 className="nome-do-clube mt-1.5 text-[24px] leading-[1.15] break-words text-ameixa lg:text-[30px]">{clube.nome}</h1>
                   <p className="text-[12.5px] text-cinza">desde {desde}</p>
                   {clube.descricao ? (
                     <p className="mt-3 font-revista text-[20px] leading-[1.3] break-words text-bordo lg:text-[24px]">{clube.descricao}</p>
@@ -101,7 +100,7 @@ export function CartaoDoClube({ foto }: { foto: React.ReactNode }) {
                   </Link>
                 </div>
                 {amados.length ? (
-                  <div className="mt-5 lg:mt-0 lg:w-[440px] lg:flex-none">
+                  <div className="mt-5 lg:w-[340px] lg:flex-none">
                     <p className="mb-2 text-[12px] font-semibold tracking-[.02em] text-bordo uppercase">o que a gente amou</p>
                     <ul className="grid grid-cols-4 gap-2.5">
                       {amados.map((l) => (
@@ -120,7 +119,7 @@ export function CartaoDoClube({ foto }: { foto: React.ReactNode }) {
           {/* verso */}
           <div inert={!virada} className={`relative flex min-w-0 flex-col overflow-hidden rounded-[20px] bg-bordo p-5 pt-16 text-creme lg:p-8 lg:pt-16 ${styles.lado} ${styles.verso}`}>
             {toque("ver a frente do cartão do clube")}
-            <span aria-hidden className={`${virar} absolute top-3 left-1/2 mt-0.5 -translate-x-1/2 bg-creme/15`}>virar ↻</span>
+            <span aria-hidden className={`${virar} absolute top-3.5 right-[60px] bg-creme/15`}>virar ↻</span>
             <div className="pointer-events-none relative flex flex-1 flex-col justify-between gap-6 lg:flex-row lg:gap-10">
               <div className="min-w-0 flex-1">
                 <p className="font-revista text-[22px] italic">quem está aqui</p>

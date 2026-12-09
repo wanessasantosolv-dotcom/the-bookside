@@ -647,3 +647,10 @@ html[data-modo="escuro"] .tokens-app {
   from { transform: scale(.4) rotate(-25deg); opacity: 0; }
   to { transform: none; opacity: 1; }
 }
+
+/* o nome do clube sai na letra do tema escolhido (sem tema, a letra do app) */
+.nome-do-clube {
+  font-family: var(--club-heading-font, inherit);
+  font-weight: var(--club-heading-weight, 500);
+  font-style: var(--club-heading-style, normal);
+}
