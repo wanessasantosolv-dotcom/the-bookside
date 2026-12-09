@@ -980,7 +980,9 @@ export async function completarLivroDoClube(
 
 /** troca a capa de um livro do clube (vale para todo mundo no clube) */
 export async function trocarCapaNoClube(l: LivroDoClube, capa: string) {
-  const { error } = await db().from("clube_livros").update({ livro: { ...l.livro, capa } }).eq("id", l.id);
+  // imagem enviada vai para o Storage; o clube guarda só o link
+  const link = capa.startsWith("data:") ? (await subirImagem(capa)) ?? capa : capa;
+  const { error } = await db().from("clube_livros").update({ livro: { ...l.livro, capa: link } }).eq("id", l.id);
   if (error) throw error;
 }
 

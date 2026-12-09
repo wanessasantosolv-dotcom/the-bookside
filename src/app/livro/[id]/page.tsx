@@ -5,6 +5,7 @@ import { soAno } from "@/lib/estantes";
 import { CorpoDaFicha, NotaDaFicha } from "@/components/ficha/CorpoDaFicha";
 
 import { Voltar } from "@/components/Voltar";
+import { marcarRedirecionamento } from "@/lib/navegacao";
 import Link from "next/link";
 import { ClassificacaoDoLivro } from "@/components/marginalia/ClassificacaoDoLivro";
 import { celebrar } from "@/lib/celebrar";
@@ -244,7 +245,10 @@ export default function LivroPage() {
   const tenho = useMemo(() => new Set(livros.map((l) => chaveTitulo(l.titulo))), [livros]);
 
   useEffect(() => {
-    if (encontrado && encontrado.id !== id) router.replace(`/livro/${encontrado.id}`);
+    if (encontrado && encontrado.id !== id) {
+      marcarRedirecionamento(window.location.pathname + window.location.search);
+      router.replace(`/livro/${encontrado.id}`);
+    }
   }, [encontrado, id, router]);
 
   if (!hidratado || saindo || (encontrado && encontrado.id !== id)) return <AppShell aba="estantes">{null}</AppShell>;

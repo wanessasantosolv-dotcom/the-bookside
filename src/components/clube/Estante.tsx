@@ -103,9 +103,6 @@ export function Lidos() {
         </Titulo>
         {organizo ? <AdicionarLido /> : null}
       </div>
-      <Link href={`/clubes/${lidos[0].clube_id}/ano`} className="mt-1 inline-flex min-h-10 items-center gap-1.5 text-[13px] font-semibold text-bordo">
-        ✦ O ano do clube em livros
-      </Link>
       <ul className="mt-3 grid grid-cols-3 gap-x-3 gap-y-5 sm:grid-cols-5 lg:grid-cols-6">
         {lidos.map((l) => {
           const m = mediaDe(l.id);

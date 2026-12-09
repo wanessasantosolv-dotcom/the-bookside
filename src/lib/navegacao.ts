@@ -36,8 +36,22 @@ function gravar(c: string[]) {
 
 const avisar = new Set<() => void>();
 
+/** endereços que só mandam para outro: nunca entram no caminho, senão o voltar fica em loop */
+const redirecionadas = new Set<string>();
+
+export function marcarRedirecionamento(url: string) {
+  redirecionadas.add(url);
+  tirarDoCaminho(url);
+}
+
+/** tira uma tela do caminho (um formulário já salvo, por exemplo) */
+export function tirarDoCaminho(url: string) {
+  gravar(ler().filter((x) => x !== url));
+}
+
 /** Chamado a cada troca de tela (ver RastroNavegacao). */
 export function registrarTela(url: string) {
+  if (redirecionadas.has(url)) return;
   const c = ler();
   if (c[c.length - 1] === url) return;
   const ja = c.lastIndexOf(url);

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
-import { CapaAuto } from "@/components/CapaAuto";
+import { CapaDoClube } from "@/components/clube/CapaDoClube";
 import { nomeCurto, useClube } from "@/components/clube/Contexto";
 import { FichaDoClube, caminhoFichaUnificada } from "@/components/clube/FichaDoClube";
 import { CorpoDaFicha, NotaDaFicha } from "@/components/ficha/CorpoDaFicha";
@@ -123,7 +123,7 @@ export default function LivroDoClubePage() {
         ← Voltar
       </Link>
       <div className="mt-1 flex items-center gap-4">
-        <CapaAuto livro={l.livro} className="h-[120px] w-[80px] flex-none rounded-[4px] shadow-sm" />
+        <CapaDoClube l={l} className="h-[120px] w-[80px] flex-none rounded-[4px] shadow-sm" />
         <div className="min-w-0">
           <p className="text-[12px] font-semibold text-cinza">
             {l.estado === "lido" ? `Lido${l.encerrado_em ? ` em ${new Date(l.encerrado_em).toLocaleDateString("pt-BR", { month: "long", year: "numeric" })}` : ""}` : l.estado === "lendo" ? "Lendo agora" : "Sugestão"}

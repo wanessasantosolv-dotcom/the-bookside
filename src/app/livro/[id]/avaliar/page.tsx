@@ -8,6 +8,7 @@ import { CapaAuto } from "@/components/CapaAuto";
 import { useHidratado } from "@/components/PerfilHidratacao";
 import { CamposDaFicha, campoDaFicha, ParteDaFicha } from "@/components/ficha/CamposDaFicha";
 import { apagarRascunho, doLivro, erroDeDatas, guardarRascunho, lerRascunho, paraLivro, temConteudo, type ValoresDaFicha } from "@/components/ficha/valores";
+import { tirarDoCaminho } from "@/lib/navegacao";
 import { livroLembrado } from "@/lib/catalogo";
 import { pausarCelebracoes } from "@/lib/celebrar";
 import { diaLocal } from "@/lib/datas";
@@ -200,6 +201,8 @@ function Ficha({ livro, salvo, vinculos, semClubes, contexto, terminou, voltar }
     if (temClube) editarLivro(livroNaEstante(usePerfil.getState().livros, livro) ?? base, { fichaClubesPendente: undefined });
     apagarRascunho(livro.id);
     guardarRespostas(livro.id);
+    // o formulário já salvo sai do caminho, para o voltar não reabrir a ficha
+    tirarDoCaminho(window.location.pathname + window.location.search);
     router.push(contexto ? voltar : `/livro/${id}`);
   }
 

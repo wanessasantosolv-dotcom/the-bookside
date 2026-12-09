@@ -1,5 +1,6 @@
 "use client";
 
+import { CapaDoClube } from "./CapaDoClube";
 import { Pista } from "./Pista";
 import Link from "next/link";
 import { useState } from "react";
@@ -882,7 +883,7 @@ export function FaseLendo() {
   return (
     <Cartao>
       <div className="flex items-center gap-4">
-        <CapaAuto livro={lendo.livro} className="h-[84px] w-[56px] flex-none rounded-[4px] shadow-md" />
+        <CapaDoClube l={lendo} className="h-[84px] w-[56px] flex-none rounded-[4px] shadow-md" />
         <div className="min-w-0">
           <p className={rotulo}>
             {lendo.prazo ? `${restam !== null && restam < 0 ? "O prazo era" : "Lendo até"} ${dia(lendo.prazo)}${restam !== null && restam >= 0 ? ` · ${restam === 0 ? "termina hoje" : restam === 1 ? "falta 1 dia" : `faltam ${restam} dias`}` : ""}` : "Lendo agora"}
