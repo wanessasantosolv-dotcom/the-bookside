@@ -111,7 +111,7 @@ function ParaLerDepois() {
 /** abas editoriais da página; a estrela marca a seção atual sem competir com o menu principal */
 function SecoesDoInicio({ aba, abrir }: { aba: Aba; abrir: (a: Aba) => void }) {
   return (
-    <nav aria-label="seções do início" className="flex min-w-0 flex-none items-center justify-between gap-1 border-b border-linha pr-1 lg:justify-start lg:gap-8 lg:pr-0">
+    <nav aria-label="seções do início" className="flex min-w-0 flex-none items-center justify-between gap-1 border-b border-linha pr-1 lg:justify-start lg:gap-6 lg:pr-0">
       {ABAS_DO_INICIO.map(([a, nome]) => {
         const ativa = a === aba;
         return (
@@ -121,10 +121,10 @@ function SecoesDoInicio({ aba, abrir }: { aba: Aba; abrir: (a: Aba) => void }) {
             data-tour={a === "descobrir" ? "aba-descobrir" : undefined}
             aria-current={ativa ? "page" : undefined}
             onClick={() => abrir(a)}
-            className={`inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-1 whitespace-nowrap font-revista text-[14px] leading-tight transition-colors min-[390px]:text-[17px] lg:gap-2 lg:text-[22px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bordo ${ativa ? "font-semibold text-bordo" : "font-normal text-cinza hover:text-bordo"}`}
+            className={`inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-1 whitespace-nowrap font-sans text-[14px] leading-tight transition-colors lg:gap-1.5 lg:text-[15px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bordo ${ativa ? "font-semibold text-bordo" : "font-medium text-cinza hover:text-bordo"}`}
           >
             {ativa ? (
-              <svg aria-hidden className="size-3 flex-none lg:size-4" viewBox="0 0 24 24" fill="currentColor">
+              <svg aria-hidden className="size-2.5 flex-none lg:size-3" viewBox="0 0 24 24" fill="currentColor">
                 <path d="M12 0Q13.7 10.3 24 12Q13.7 13.7 12 24Q10.3 13.7 0 12Q10.3 10.3 12 0Z" />
               </svg>
             ) : null}
@@ -162,17 +162,21 @@ export function InicioNovo() {
     );
 
   return (
-    <div className="flex flex-1 flex-col pb-4 font-sans lg:px-10">
-      <header className={`sticky top-0 z-20 flex h-[calc(64px+env(safe-area-inset-top))] flex-none items-center bg-creme pt-[env(safe-area-inset-top)] pr-3 pl-4 ${aba === "inicio" ? "lg:hidden" : "lg:mx-auto lg:w-full lg:max-w-[1040px] lg:px-0"}`}>
-        <h1 className="sr-only">{aba === "inicio" ? "início" : aba}</h1>
-        <div className="min-w-0 flex-1"><SecoesDoInicio aba={aba} abrir={abrir} /></div>
-        <BotaoNovidades />
-        <MenuConta />
+    <div className="flex min-w-0 flex-1 flex-col pb-4 font-sans">
+      <header className={`sticky top-0 z-20 flex h-[calc(64px+env(safe-area-inset-top))] w-full flex-none items-center bg-creme pt-[env(safe-area-inset-top)] lg:px-10 ${aba === "inicio" ? "lg:hidden" : ""}`}>
+        <div className={`mx-auto flex w-full min-w-0 items-center pr-3 pl-4 lg:px-0 ${aba === "descobrir" ? "lg:max-w-[976px]" : "lg:max-w-[1040px]"}`}>
+          <h1 className="sr-only">{aba === "inicio" ? "início" : aba}</h1>
+          <div className="min-w-0 flex-1"><SecoesDoInicio aba={aba} abrir={abrir} /></div>
+          <div className="flex flex-none items-center lg:hidden">
+            <BotaoNovidades />
+            <MenuConta />
+          </div>
+        </div>
       </header>
       {aba === "desafios" ? (
-        <div className="px-5 pt-3 pb-6 lg:mx-auto lg:w-full lg:max-w-[1040px] lg:px-0"><ComConta><ListaDeDesafios /></ComConta></div>
+        <div className="px-5 pt-3 pb-6 lg:mx-auto lg:w-full lg:max-w-[1120px] lg:px-10"><ComConta><ListaDeDesafios /></ComConta></div>
       ) : aba === "descobrir" ? (
-        <div className="px-4 pt-1"><Suspense fallback={<p role="status">Carregando recomendações</p>}><ConteudoDescobrir integrado /></Suspense></div>
+        <div className="px-4 pt-1 lg:mx-auto lg:w-full lg:max-w-[1056px] lg:px-10 lg:pt-3"><Suspense fallback={<p role="status">Carregando recomendações</p>}><ConteudoDescobrir integrado /></Suspense></div>
       ) : (
         <div className="flex flex-col gap-6 pt-1">
           <Aniversario className="mx-4" />

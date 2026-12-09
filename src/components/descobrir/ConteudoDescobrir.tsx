@@ -69,29 +69,27 @@ export function ConteudoDescobrir({ integrado = false }: { integrado?: boolean }
 
   return (
     <div className={integrado ? "flex min-w-0 flex-1 flex-col pb-6" : "flex min-w-0 flex-1 flex-col px-5 pb-10 pt-4 lg:px-10 lg:py-8"}>
-      <div className="mx-auto w-full min-w-0 max-w-[1600px]">
+      <div className="mx-auto w-full min-w-0 lg:max-w-[976px]">
         {!integrado ? (
           <header className="mb-4">
             <Voltar padrao="/" rotulo="início" className="mb-1 flex min-h-10 items-center text-[13px] font-semibold text-bordo lg:hidden" />
-            <h1 className="font-revista text-[27px] leading-tight text-ameixa">descobrir</h1>
+            <h1 className="font-revista text-[27px] leading-tight text-ameixa lg:font-sans lg:text-[20px] lg:font-semibold">descobrir</h1>
           </header>
         ) : null}
         {buscando ? <button type="button" onClick={() => controle.current?.limpar()} className="mb-2 flex min-h-10 items-center text-[13px] font-semibold text-bordo">← Voltar a Descobrir</button> : null}
-        <div className={buscando ? "mx-auto w-full max-w-[960px]" : "w-full"}>
+        <div className={buscando ? "mx-auto w-full max-w-[960px] lg:max-w-[760px]" : "w-full"}>
           <Busca modo={{ tipo: "descobrir" }} chaveSessao="bookside-busca-descobrir" placeholder="Livro, autor ou o que você quer sentir" sugestoes={[]} onAtiva={setBuscando} controle={definirControle} />
         </div>
         {hidratado && !buscando ? (
-          <div className="mt-6 grid min-w-0 grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_clamp(290px,27vw,380px)] lg:items-start">
-            <div className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-9">
-              <div className="order-1 min-w-0 lg:order-none"><UmaPorVez estantes={estantes} /></div>
-              <div className="order-3 min-w-0 lg:order-none"><PeloClima explorar={explorar} /></div>
-              <div className="order-5 flex min-w-0 flex-col gap-8 lg:order-none"><PorAfinidade /><FileirasDeClimas /></div>
-            </div>
-            <aside className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-7">
+          <div className="mt-6 grid min-w-0 grid-cols-1 gap-8 lg:mt-5 lg:grid-cols-[minmax(0,1fr)_240px] lg:items-start lg:gap-x-6 lg:gap-y-7 xl:grid-cols-[minmax(0,1fr)_272px] xl:gap-x-8">
+            <div className="order-1 min-w-0 lg:col-start-1 lg:row-start-1 lg:order-none"><UmaPorVez estantes={estantes} /></div>
+            <aside className="contents lg:col-start-2 lg:row-start-1 lg:flex lg:min-w-0 lg:flex-col lg:gap-4 lg:pt-8">
               <div className="order-2 min-w-0 lg:order-none [&>a]:mt-0"><ConviteLivreiro /></div>
-              <div className="order-4 min-w-0 lg:order-none"><EntreLeitores estantes={estantes} /></div>
               <ConviteEntrelinhas />
             </aside>
+            <div className="order-3 min-w-0 lg:col-span-2 lg:order-none"><PeloClima explorar={explorar} /></div>
+            <EntreLeitores estantes={estantes} />
+            <div className="order-5 flex min-w-0 flex-col gap-8 lg:col-span-2 lg:order-none lg:gap-6"><PorAfinidade /><FileirasDeClimas /></div>
           </div>
         ) : null}
       </div>
@@ -105,7 +103,7 @@ function ConviteEntrelinhas() {
   const carta = usePerfil((s) => s.cartaLiteraria);
   if (feito || carta) return null;
   return (
-    <Link href="/nas-entrelinhas" className="order-5 flex min-w-0 items-center gap-3 border-y border-linha py-3 text-[14px] text-ameixa lg:order-none">
+    <Link href="/nas-entrelinhas" className="order-6 flex min-w-0 items-center gap-3 border-y border-linha py-3 text-[14px] text-ameixa lg:order-none">
       <VersoCarta largura={24} className="rotate-6" />
       <span className="min-w-0 flex-1">descubra sua carta literária <span className="text-cinza">nas entrelinhas</span></span>
       <span aria-hidden className="text-bordo">→</span>
@@ -252,7 +250,7 @@ function UmaPorVez({ estantes }: { estantes: Awaited<ReturnType<typeof estantesD
     if (!indicacoes.carregando) indicacoes.maisUmaRodada();
   }
 
-  const botao = "grid size-12 shrink-0 place-items-center rounded-full border border-linha text-bordo hover:bg-creme-quente";
+  const botao = "grid size-12 shrink-0 place-items-center rounded-full border border-linha text-bordo hover:bg-creme-quente lg:size-10";
   const icone = (d: string, cor = "currentColor") => (
     <svg
       width="22"
@@ -272,7 +270,7 @@ function UmaPorVez({ estantes }: { estantes: Awaited<ReturnType<typeof estantesD
   return (
     <section className="min-w-0">
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-        <h2 className="text-[18px] font-semibold text-ameixa">para você</h2>
+        <h2 className="text-[18px] font-semibold text-ameixa lg:text-[16px]">para você</h2>
         {queroLer ? <Link href="/estantes" className="text-xs font-medium text-cinza">{queroLer} no quero ler</Link> : null}
       </div>
 
@@ -288,22 +286,22 @@ function UmaPorVez({ estantes }: { estantes: Awaited<ReturnType<typeof estantesD
         </div>
       ) : livro ? (
         // a indicação vira um cartão grande, pintado com a cor da capa: é o destaque da página
-        <div key={livro.id} className="mt-3 animate-subir rounded-3xl p-4 sm:p-6" style={{ background: `color-mix(in srgb, ${livro.cor ?? "var(--color-bordo)"} 17%, var(--color-creme-quente))` }}>
-          <p className="inline-flex max-w-full rounded-pill bg-creme/85 px-3 py-1 text-[12px] font-semibold text-bordo"><span className="truncate">{livro.motivo || tipos[0] || "seleção do the bookside"}</span></p>
-          <div className="mt-4 grid grid-cols-[120px_minmax(0,1fr)] items-start gap-x-4 sm:grid-cols-[170px_minmax(0,1fr)] lg:gap-x-7">
-            <Link href={`/livro/${livro.id}`} className="block min-w-0">
+        <div key={livro.id} className="mt-3 animate-subir rounded-3xl p-4 sm:p-6 lg:grid lg:grid-cols-[104px_minmax(0,1fr)] lg:items-start lg:gap-x-4 lg:rounded-2xl lg:p-4 xl:grid-cols-[120px_minmax(0,1fr)] xl:p-5" style={{ background: `color-mix(in srgb, ${livro.cor ?? "var(--color-bordo)"} 17%, var(--color-creme-quente))` }}>
+          <p className="inline-flex max-w-full rounded-pill bg-creme/85 px-3 py-1 text-[12px] font-semibold text-bordo lg:col-span-2 lg:mb-3 lg:justify-self-start"><span className="truncate">{livro.motivo || tipos[0] || "seleção do the bookside"}</span></p>
+          <div className="mt-4 grid grid-cols-[120px_minmax(0,1fr)] items-start gap-x-4 sm:grid-cols-[170px_minmax(0,1fr)] lg:contents">
+            <Link href={`/livro/${livro.id}`} className="block min-w-0 lg:col-start-1 lg:row-start-2 lg:row-end-7">
               <CapaAuto livro={livro} cor={livro.cor} className="w-full shadow-[0_18px_30px_-14px_rgba(43,20,32,.6)] [&>span:last-child]:hidden" />
             </Link>
-            <div className="min-w-0">
-              <Link href={`/livro/${livro.id}`} className="block break-words font-revista text-[26px] leading-[1.1] text-bordo sm:text-[34px]">{livro.titulo}</Link>
+            <div className="min-w-0 lg:col-start-2 lg:row-start-2">
+              <Link href={`/livro/${livro.id}`} className="block break-words font-revista text-[26px] leading-[1.1] text-bordo sm:text-[34px] lg:text-[24px] lg:leading-[1.2]">{livro.titulo}</Link>
               <Link href={`/autor/${encodeURIComponent(livro.autor)}`} className="mt-1 block text-[13px] text-tinta-suave">{livro.autor}</Link>
               <p className="mt-0.5 text-xs text-cinza">{[tipos[0], livro.paginas ? `${livro.paginas} páginas` : ""].filter(Boolean).join(" · ")}</p>
-              <div className="mt-3 hidden sm:block"><TextoDoLivro livro={livro} grande /></div>
+              <div className="mt-3 hidden sm:block lg:mt-2"><TextoDoLivro livro={livro} grande /></div>
             </div>
           </div>
           <div className="mt-4 sm:hidden"><TextoDoLivro livro={livro} grande /></div>
           {leram.length ? (
-            <p className="mt-3 flex items-center gap-1.5 text-[12px] text-tinta-suave">
+            <p className="mt-3 flex items-center gap-1.5 text-[12px] text-tinta-suave lg:col-start-2 lg:row-start-3">
               <span className="flex -space-x-1.5">
                 {leram.slice(0, 3).map((p) =>
                   p.foto ? (
@@ -317,14 +315,14 @@ function UmaPorVez({ estantes }: { estantes: Awaited<ReturnType<typeof estantesD
               {leram.length === 1 ? `${nomeDe(leram[0])} leu` : `${nomeDe(leram[0])} e mais ${leram.length - 1} leram`}
             </p>
           ) : null}
-          <OQueAcharam livro={livro} />
-          <div className="mt-4 flex items-center gap-2.5">
-            <button type="button" onClick={() => responder("quero")} className="min-h-12 flex-1 rounded-pill bg-bordo px-5 text-[15px] font-semibold text-creme sm:max-w-[240px]">Quero ler</button>
+          <div className="contents lg:col-start-2 lg:row-start-4 lg:block"><OQueAcharam livro={livro} /></div>
+          <div className="mt-4 flex items-center gap-2.5 lg:col-start-2 lg:row-start-5 lg:mt-3 lg:gap-2">
+            <button type="button" onClick={() => responder("quero")} className="min-h-12 flex-1 rounded-pill bg-bordo px-5 text-[15px] font-semibold text-creme sm:max-w-[240px] lg:min-h-10 lg:max-w-[168px] lg:text-[14px]">Quero ler</button>
             <button type="button" aria-label="Já li" title="Já li" className={botao} onClick={() => responder("lido")}>{icone("M5 12.5l4.5 4.5L19 7.5")}</button>
             <button type="button" aria-label="Passar para a próxima indicação" title="Próxima" className={botao} onClick={() => responder(null)}>{icone("M5 12h14M13 6l6 6-6 6")}</button>
           </div>
-          <div className="mt-2 flex flex-wrap items-center gap-x-4">
-            <Link href={`/livro/${livro.id}`} className="min-h-10 content-center text-[12px] font-semibold text-cinza">ver a página do livro</Link>
+          <div className="mt-2 flex flex-wrap items-center gap-x-4 lg:col-start-2 lg:row-start-6 lg:mt-1">
+            <Link href={`/livro/${livro.id}`} className="min-h-10 content-center text-[12px] font-semibold text-cinza lg:min-h-8">ver a página do livro</Link>
             <AdicionarALista livro={livro} />
           </div>
         </div>

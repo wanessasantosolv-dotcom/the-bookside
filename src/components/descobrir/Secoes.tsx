@@ -16,7 +16,7 @@ import { nomeDe, type estantesDasAmigas, type PessoaResumo } from "@/lib/social"
 
 type Item = { id: string; titulo: string; autor: string; capa?: string; cor?: string; extra?: string };
 
-const tituloSecao = "font-revista text-[20px] leading-none text-ameixa";
+const tituloSecao = "font-revista text-[20px] leading-none text-ameixa lg:font-sans lg:text-[16px] lg:font-semibold";
 
 function useNaEstante() {
   const livros = usePerfil((s) => s.livros);
@@ -51,7 +51,7 @@ export function Fileira({ itens, prefetch }: { itens: Item[]; prefetch?: false }
     </div> : null}
     <ul ref={trilho} className="flex snap-x gap-3.5 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
       {itens.map((l) => (
-        <li key={l.id} className="w-[92px] flex-none snap-start sm:w-[108px] lg:w-[118px]">
+        <li key={l.id} className="w-[92px] flex-none snap-start sm:w-[108px] lg:w-[104px]">
           <Link href={`/livro/${l.id}`} prefetch={prefetch} className="group block">
             <span className="block aspect-[2/3] overflow-hidden rounded-[3px] shadow-[0_6px_14px_-8px_rgba(43,20,32,.45)] transition-transform group-hover:-translate-y-0.5 motion-reduce:transition-none">
               <CapaLivro titulo={l.titulo} cor={l.cor ?? corDoLivro(l.id)} capa={l.capa} className="!h-full !w-full" />
@@ -70,7 +70,7 @@ function Carregando() {
   return (
     <div className="flex gap-3.5 overflow-hidden">
       {[0, 1, 2, 3, 4].map((i) => (
-        <span key={i} className="block aspect-[2/3] w-[104px] flex-none animate-pulse rounded-[3px] bg-linha sm:w-[118px]" />
+        <span key={i} className="block aspect-[2/3] w-[104px] flex-none animate-pulse rounded-[3px] bg-linha sm:w-[118px] lg:w-[104px]" />
       ))}
     </div>
   );
@@ -225,7 +225,7 @@ export function EntreLeitores({ estantes }: { estantes: Awaited<ReturnType<typeo
   }, [estantes, naEstante]);
   if (!itens.length) return null;
   return (
-    <section aria-labelledby="d-leitores">
+    <section aria-labelledby="d-leitores" className="order-4 min-w-0 lg:col-span-2 lg:order-none">
       <div className="mb-3 flex items-baseline justify-between gap-3">
         <h2 id="d-leitores" className={tituloSecao}>
           bem avaliados por amigos
