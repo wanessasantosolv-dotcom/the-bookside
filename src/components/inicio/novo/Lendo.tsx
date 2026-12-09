@@ -109,14 +109,14 @@ function usePassos(l: LivroSalvo) {
   return { registrar: () => setPasso("registrar"), folha };
 }
 
-/** um livro em andamento: cartão baixo, com a capa, um fio de progresso e as duas ações */
+/** um livro em andamento: cartão baixo, com a capa, um fio de progresso e as ações de compartilhar, foco e registro */
 function Cartao({ l, cor, junto }: { l: LivroSalvo; cor: string; junto?: { id: string; nomes: string } }) {
   const { registrar, folha } = usePassos(l);
   const p = percentualDoLivro(l);
   const rotulo = rotuloDoProgresso(l).replace(/^./, (c) => c.toLowerCase());
   return (
-    <article className="flex w-full gap-3.5 rounded-[20px] p-3.5 lg:gap-5 lg:p-4" style={{ background: cor, color: CREME }}>
-      <Link href={`/livro/${l.id}`} aria-label={`abrir ${l.titulo}`} className="w-[76px] flex-none lg:w-[92px]">
+    <article className="flex w-full gap-3.5 rounded-[20px] p-3.5 max-[380px]:gap-2.5 max-[380px]:p-3 lg:gap-5 lg:p-4" style={{ background: cor, color: CREME }}>
+      <Link href={`/livro/${l.id}`} aria-label={`abrir ${l.titulo}`} className="w-[76px] flex-none max-[380px]:w-14 lg:w-[92px]">
         <CapaLivro titulo={l.titulo} capa={l.capa} cor={corDoLivro(l.id)} carregarLogo className={`w-full ${capaLisa}`} />
       </Link>
       <div className="flex min-w-0 flex-1 flex-col">
@@ -130,20 +130,33 @@ function Cartao({ l, cor, junto }: { l: LivroSalvo; cor: string; junto?: { id: s
               <span aria-hidden className="absolute top-1/2 -translate-1/2 transition-[left] duration-500 motion-reduce:transition-none" style={{ left: `${p}%`, color: MANTEIGA }}><Estrela className="size-4" /></span>
             </span>
           ) : null}
-          <div className="-mb-1.5 flex h-[50px] items-center gap-1.5 text-[13px] font-semibold">
-            <p className="min-w-0 flex-1 truncate font-normal" title={rotulo}>{p !== null ? <span className="text-[15px]" style={{ color: MANTEIGA }}>{p}%</span> : rotulo.startsWith("sem ") ? null : rotulo}</p>
-            <Link href={`/foco?livro=${encodeURIComponent(l.id)}`} aria-label={`iniciar foco com ${l.titulo}`} className="group flex h-11 items-center">
-              <span className="flex h-[34px] items-center gap-1.5 rounded-full bg-white/15 pr-3 pl-2.5 transition-colors group-hover:bg-white/25 group-active:bg-white/30">
-                <svg aria-hidden width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.2c0-.8.9-1.3 1.6-.9l12 7.8c.6.4.6 1.4 0 1.8l-12 7.8c-.7.4-1.6 0-1.6-.9z" /></svg>
-                foco
-              </span>
-            </Link>
-            <button type="button" onClick={registrar} aria-label={`registrar leitura de ${l.titulo}, ${rotulo}`} className="group flex h-11 items-center">
-              <span className="flex h-[34px] items-center gap-1.5 rounded-full pr-3 pl-2.5" style={{ background: MANTEIGA, color: cor }}>
-                <Estrela className="size-3.5 transition-transform duration-500 group-hover:rotate-[103deg] group-active:rotate-[103deg] motion-reduce:transition-none" />
-                registrar
-              </span>
-            </button>
+          <div className="-mb-1.5 flex min-h-[50px] flex-wrap items-center gap-x-1.5 text-[13px] font-semibold">
+            <p className="min-w-[2.5rem] flex-1 truncate font-normal" title={rotulo}>{p !== null ? <span className="text-[15px]" style={{ color: MANTEIGA }}>{p}%</span> : rotulo.startsWith("sem ") ? null : rotulo}</p>
+            <div className="ml-auto flex shrink-0 items-center gap-1.5 whitespace-nowrap max-[380px]:gap-1">
+              <Link
+                href={`/story?tipo=lendo&livro=${encodeURIComponent(l.id)}`}
+                aria-label={`compartilhar progresso de ${l.titulo}`}
+                title="compartilhar progresso"
+                className="group grid size-11 flex-none place-items-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2"
+                style={{ color: MANTEIGA }}
+              >
+                <span className="grid size-[34px] place-items-center rounded-full bg-white/15 transition-colors group-hover:bg-white/25 group-active:bg-white/30">
+                  <svg aria-hidden width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M13 5h6v6M19 5l-9 9M10 5H7a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3" /></svg>
+                </span>
+              </Link>
+              <Link href={`/foco?livro=${encodeURIComponent(l.id)}`} aria-label={`iniciar foco com ${l.titulo}`} className="group flex h-11 items-center">
+                <span className="flex h-[34px] items-center gap-1.5 rounded-full bg-white/15 pr-3 pl-2.5 max-[380px]:gap-1 max-[380px]:px-2 max-[380px]:text-xs transition-colors group-hover:bg-white/25 group-active:bg-white/30">
+                  <svg aria-hidden width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.2c0-.8.9-1.3 1.6-.9l12 7.8c.6.4.6 1.4 0 1.8l-12 7.8c-.7.4-1.6 0-1.6-.9z" /></svg>
+                  foco
+                </span>
+              </Link>
+              <button type="button" onClick={registrar} aria-label={`registrar leitura de ${l.titulo}, ${rotulo}`} className="group flex h-11 items-center">
+                <span className="flex h-[34px] items-center gap-1.5 rounded-full pr-3 pl-2.5 max-[380px]:gap-1 max-[380px]:px-2 max-[380px]:text-xs" style={{ background: MANTEIGA, color: cor }}>
+                  <Estrela className="size-3.5 transition-transform duration-500 group-hover:rotate-[103deg] group-active:rotate-[103deg] motion-reduce:transition-none" />
+                  registrar
+                </span>
+              </button>
+            </div>
           </div>
         </div>
       </div>
