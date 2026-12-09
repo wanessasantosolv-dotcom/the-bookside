@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
-import { capaIlustrada } from "@/lib/artes-clube";
-import { corDoClube, CORES_CLUBE, temaDoId, TEMAS_CLUBE, TIPOGRAFIAS, type CorClube, type Identidade, type TemaClubeId, type TipografiaId } from "@/lib/identidade";
+import { type ReactNode } from "react";
+import { Emblema } from "@/components/clube/Emblema";
+import { estiloDaIdentidade, emblemaDe, paletaDe, comCor } from "@/lib/identidade";
+import { corDoClube, CORES_CLUBE, temaDoId, TIPOGRAFIAS, type CorClube, type Identidade, type TemaClubeId, type TipografiaId } from "@/lib/identidade";
 
 /* Primeiro o tema (o desenho), depois a cor: as mesmas escolhas na criação do clube e na identidade. */
 
@@ -17,33 +18,31 @@ export const letraDe = (id: Identidade | null) => TIPOGRAFIAS.find((t) => t.id =
  * cor escolhida; os outros, com a capa e a letra deles. `limite` mostra só os
  * primeiros, com um botão para ver o resto.
  */
-export function Temas({ id, aoMudar, className, altura = "aspect-square", sobre, marcado = true, limite, children }: { id: Identidade | null; aoMudar: (t: TemaClubeId) => void; className: string; altura?: string; sobre?: string; marcado?: boolean; limite?: number; children?: ReactNode }) {
+export function Temas({ id, aoMudar, className, altura = "aspect-square", sobre, marcado = true, children }: { id: Identidade | null; aoMudar: (t: TemaClubeId) => void; className: string; altura?: string; sobre?: string; marcado?: boolean; limite?: number; children?: ReactNode }) {
   const escolhida = id?.modo === "simples" ? corDoClube(id) : null;
-  const [todos, setTodos] = useState(false);
-  const atualFora = !!limite && TEMAS_CLUBE.findIndex((t) => t.id === id?.tema) >= limite;
-  const lista = limite && !todos && !atualFora ? TEMAS_CLUBE.slice(0, limite) : TEMAS_CLUBE;
+  const catalogo = ["the-editor", "caderninho", "dark-academia", "botanical", "constelacao", "cherry-club"] as const;
+  const nomes = ["datilografia", "caderninho", "biblioteca clássica", "jardim literário", "entre estrelas", "retrô literário"];
+  const lista = catalogo.map(temaDoId);
   return (
     <>
       <div role="group" aria-label="Tema do clube" className={className}>
-        {lista.map((t) => {
+        {lista.map((t, i) => {
+          const base: Identidade = { v: 1, tema: t.id, modo: "tema" };
+          const visual = escolhida ? { ...base, ...comCor(escolhida, t.escuro) } : base;
+          const estilo = estiloDaIdentidade(visual);
           const on = marcado && id?.tema === t.id;
           const letra = TIPOGRAFIAS.find((x) => x.id === t.tipografia) ?? TIPOGRAFIAS[0];
           return (
             <button key={t.id} type="button" aria-pressed={on} onClick={() => aoMudar(t.id)} className="min-w-0 text-center">
-              <span className={`block rounded-xl ${altura} ${anel(on, sobre)}`} style={{ background: t.ilustrado ? capaIlustrada(t.ilustrado.desenho, (escolhida ?? t.ilustrado.cor).tintas, true) : t.banner }} />
+              <span className={`relative flex items-center justify-center rounded-xl ${altura} ${anel(on, sobre)}`} style={{ ...estilo, background: "var(--club-banner)" }}><Emblema e={emblemaDe(visual, "Clube literário")} paleta={paletaDe(visual)} tamanho={48} /></span>
               <span className={`mt-1.5 line-clamp-2 block text-[13px] leading-tight ${on ? "text-ameixa" : "text-cinza"}`} style={{ fontFamily: letra.familia, fontStyle: letra.italico ? "italic" : "normal", fontWeight: on ? Math.max(letra.peso, 600) : letra.peso }}>
-                {t.nome}
+                {nomes[i]}
               </span>
             </button>
           );
         })}
         {children}
       </div>
-      {limite && !todos && !atualFora && TEMAS_CLUBE.length > limite ? (
-        <button type="button" onClick={() => setTodos(true)} className="mt-2 min-h-11 text-[14px] font-semibold text-bordo">
-          ver mais {TEMAS_CLUBE.length - limite} temas
-        </button>
-      ) : null}
     </>
   );
 }
