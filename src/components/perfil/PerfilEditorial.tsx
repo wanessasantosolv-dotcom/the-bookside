@@ -313,7 +313,6 @@ function MeuCaderninho({ p }: { p: Perfil }) {
 // ───────── a página ─────────
 
 const icone = "grid size-11 place-items-center text-[var(--tinta)]";
-const linhaFinal = "flex min-h-[52px] w-full items-center justify-between gap-3 border-t border-[var(--linha)] text-left text-[15px]";
 
 export function PerfilEditorial({
   p,
@@ -349,7 +348,18 @@ export function PerfilEditorial({
   const noAno = useMemo(() => calcularNumeros(p.livros, null, ano).total, [p.livros, ano]);
   const abrir = (a: AbaDoPerfil) => { onAba(a); window.scrollTo(0, 0); };
 
-  if (aba !== "geral")
+  const abasPublicas = (["geral", "estantes", "jornada", "resenhas"] as const);
+  const navegacaoPublica = !proprio ? (
+    <nav aria-label="Seções do perfil" className="mt-4 grid grid-cols-4 border-y border-[var(--linha)]">
+      {abasPublicas.map((a) => (
+        <button key={a} type="button" aria-current={aba === a ? "page" : undefined} onClick={() => abrir(a)} className={`min-h-12 border-b-2 px-1 font-revista text-[15px] sm:text-[17px] ${aba === a ? "border-[var(--acc)] font-semibold text-[var(--acc)]" : "border-transparent text-[var(--suave)] hover:text-[var(--acc)]"}`}>
+          {a === "geral" ? "perfil" : a}
+        </button>
+      ))}
+    </nav>
+  ) : null;
+
+  if (proprio && aba !== "geral")
     return (
       <div className="min-h-dvh bg-[var(--papel)] pb-12 text-[var(--tinta)]">
         <div className="mx-auto w-full max-w-[980px] lg:px-10">
@@ -408,6 +418,10 @@ export function PerfilEditorial({
             {proprio ? null : <div className="mt-3 lg:max-w-[320px]">{acoesDela}</div>}
             {!proprio && match ? <div className="mt-2 lg:max-w-[520px]"><Afinidade match={match} favoritosDela={favoritos} /></div> : null}
           </div>
+          {navegacaoPublica}
+          {!proprio && aba !== "geral" ? (
+            <div className="pt-5 lg:pt-8">{conteudoAba[aba]}</div>
+          ) : <>
           <div className="mt-6 lg:mt-9"><ConquistasNoPerfil livros={p.livros} meta={p.meta} proprio={proprio} nome={nome} /></div>
           <div className="mt-6 min-w-0 space-y-7 lg:mt-9 lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-14 lg:space-y-0 [&>*]:min-w-0">
             <div className="space-y-7">
@@ -416,14 +430,10 @@ export function PerfilEditorial({
             </div>
             <div className="space-y-7">
             <Resenhas p={p} onTodas={() => abrir("resenhas")} />
-            {proprio ? <MeuCaderninho p={p} /> : (
-              <div>
-                <button type="button" onClick={() => abrir("jornada")} className={linhaFinal}><span className="font-semibold text-[var(--acc)]">ver a jornada</span>{noAno ? <span>{contar(noAno)} em {ano}</span> : null}</button>
-                <button type="button" onClick={() => abrir("estantes")} className={linhaFinal}><span className="font-semibold text-[var(--acc)]">ver as estantes</span></button>
-              </div>
-            )}
+            {proprio ? <MeuCaderninho p={p} /> : null}
             </div>
           </div>
+          </>}
         </div>
       </div>
 
