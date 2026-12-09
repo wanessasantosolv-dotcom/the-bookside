@@ -31,7 +31,7 @@ const KIT: { tipo: Colado["tipo"]; cor: string; nome: string }[] = [
 const MAX_COLADOS = 30;
 const novoId = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 
-type Painel = null | { tipo: "personalizar" | "proximas" | "bilhete" | "procurar" | "paginas" | "stickers" } | { tipo: "favorito"; mes: number } | { tipo: "livro"; id: string };
+type Painel = null | { tipo: "personalizar" | "proximas" | "bilhete" | "procurar" | "paginas" | "stickers" } | { tipo: "favorito"; mes: number } | { tipo: "livro"; id: string } | { tipo: "elemento"; id: string };
 type Virada = { dir: 1 | -1; p: number; folha: HTMLDivElement; segs: [HTMLElement, HTMLElement, HTMLElement][] };
 
 export function Caderno() {
@@ -84,6 +84,7 @@ export function Caderno() {
   const [abrindo, setAbrindo] = useState(true);
   const [colando, setColando] = useState(false);
   const [novo, setNovo] = useState<string>();
+  const [ladoEdicao,setLadoEdicao]=useState<"e"|"d">("d");
   const [painel, setPainel] = useState<Painel>(null);
   const [imprimir, setImprimir] = useState(false);
 
@@ -191,7 +192,7 @@ export function Caderno() {
 
   /* ───────── colar ───────── */
   const colar = (c: Omit<Colado, "id" | "x" | "y" | "r">) => {
-    const alvo = folhas[duplo && pag + 1 < total ? pag + 1 : pag];
+    const alvo = folhas[duplo && ladoEdicao==="d" && pag + 1 < total ? pag + 1 : pag];
     const chave = `${ano}:${alvo.id}`;
     const antes = prefs.colados?.[chave] ?? [];
     if (antes.length >= MAX_COLADOS) return;
@@ -199,6 +200,15 @@ export function Caderno() {
     setNovo(id);
     salvar({ colados: { ...prefs.colados, [chave]: [...antes, { ...c, id, x: 40 + Math.random() * 24, y: 52 + Math.random() * 16, r: Math.round((Math.random() * 2 - 1) * (c.tipo === "bilhete" ? 5 : 16)) }] } });
   };
+  const editarColado = (id:string, alteracao:Partial<Colado> | "excluir" | "frente" | "fundo") => {
+    const todos={...(usePerfil.getState().caderno?.colados??{})};
+    const chave=Object.keys(todos).find(k=>todos[k].some(c=>c.id===id));
+    if(!chave)return;
+    const lista=todos[chave], item=lista.find(c=>c.id===id)!;
+    todos[chave]=alteracao==="excluir"?lista.filter(c=>c.id!==id):alteracao==="frente"?[...lista.filter(c=>c.id!==id),item]:alteracao==="fundo"?[item,...lista.filter(c=>c.id!==id)]:lista.map(c=>c.id===id?{...c,...alteracao}:c);
+    salvar({colados:todos});
+  };
+  const elemento=painel?.tipo==="elemento"?Object.values(prefs.colados??{}).flat().find(c=>c.id===painel.id):undefined;
   /** largou: grava a posição na folha onde caiu; fora do caderno, sai */
   const largar = (id: string, x: number, y: number) => {
     const todos = { ...(usePerfil.getState().caderno?.colados ?? {}) };
@@ -319,7 +329,7 @@ export function Caderno() {
           onPointerUp={subir}
           onPointerCancel={subir}
           onDragStart={(ev) => ev.preventDefault()}
-          onClickCapture={(ev) => { if (moveu.current || (colando && (ev.target as HTMLElement).closest("[data-colado]"))) { ev.preventDefault(); ev.stopPropagation(); moveu.current = false; } }}
+          onClickCapture={(ev) => { const item=(ev.target as HTMLElement).closest<HTMLElement>("[data-colado]"); if(moveu.current){ev.preventDefault();ev.stopPropagation();moveu.current=false;return;} if(colando&&item?.dataset.colado){ev.preventDefault();ev.stopPropagation();setPainel({tipo:"elemento",id:item.dataset.colado});} }}
         >
           <nav aria-label="Partes do caderno" className={css.abas}>
             {abas.map((a) => <button key={a.nome} type="button" style={{ background: a.cor }} aria-current={a.i === pag || (duplo && a.i === pag + 1) ? "true" : undefined} onClick={() => ir(a.i)}>{a.nome}</button>)}
@@ -350,6 +360,7 @@ export function Caderno() {
         {colando ? (
           <>
             <button type="button" className={css.p} onClick={() => setColando(false)}>pronto</button>
+            {duplo && pag+1<total && <select aria-label="Página para decorar" value={ladoEdicao} onChange={e=>setLadoEdicao(e.target.value as "e"|"d")} className="text-xs bg-transparent"><option value="e">Esquerda</option><option value="d">Direita</option></select>}
             <div className={css.kit}>
               {KIT.map((k) => <button key={k.nome} type="button" aria-label={`Colar ${k.nome}`} onClick={() => colar({ tipo: k.tipo, cor: k.cor })}>{k.tipo === "fita" ? <span className={css.fita} style={{ backgroundColor: k.cor }} /> : <Adesivo cor={k.cor} />}</button>)}
               <button type="button" aria-label="Mais adesivos" onClick={()=>setPainel({tipo:"stickers"})}>+</button>
@@ -364,9 +375,18 @@ export function Caderno() {
           </>
         )}
       </div>
-      {colando ? <p className={css.dica}>Arraste para mudar de lugar. Para tirar, solte fora do caderno.</p> : null}
+      {colando ? <p className={css.dica}>Arraste para mover. Toque em um elemento para editar tamanho, rotação e camadas.</p> : null}
 
-      {painel?.tipo === "stickers" ? <Gaveta titulo="Papelaria" fechar={()=>setPainel(null)}>{[{nome:"Celestial",itens:["☾","✧","✦","☀"]},{nome:"Romântico",itens:["♡","♥","❀","୨୧"]},{nome:"Literário",itens:["❝","❞","✎","☕"]}].map(k=><div key={k.nome} className="mb-5"><h3 className="text-sm font-semibold mb-2">{k.nome}</h3><div className="grid grid-cols-4 gap-2">{k.itens.map(t=><button key={t} className="rounded-lg bg-creme-quente text-bordo text-3xl h-14" onClick={()=>{colar({tipo:"simbolo",cor:"#75132c",texto:t});setPainel(null)}}>{t}</button>)}</div></div>)}<label className="block text-sm">Colar uma foto<input type="file" accept="image/*" className="block w-full mt-2" onChange={async e=>{const file=e.target.files?.[0];if(!file)return;try{const url=await reduzirImagem(file,900).then(subirImagem);if(url){colar({tipo:"foto",cor:"#fffaf0",imagem:url});setPainel(null)}}catch{window.alert("Não foi possível adicionar a foto.")}}}/></label></Gaveta>:null}
+      {elemento && <Gaveta titulo="Editar elemento" fechar={()=>setPainel(null)}>
+      <div className="space-y-5">
+      {(elemento.tipo==="texto"||elemento.tipo==="bilhete")&&<label className="block text-sm">Texto<textarea className={CAMPO+" py-2 mt-1"} rows={4} maxLength={300} value={elemento.texto??""} onChange={e=>editarColado(elemento.id,{texto:e.target.value})}/></label>}
+      <label className="block text-sm">Tamanho <span className="text-cinza">{elemento.tamanho??({estrela:12,fita:20,bilhete:30,simbolo:12,foto:34,texto:38}[elemento.tipo])}%</span><input type="range" min={8} max={65} value={elemento.tamanho??({estrela:12,fita:20,bilhete:30,simbolo:12,foto:34,texto:38}[elemento.tipo])} onChange={e=>editarColado(elemento.id,{tamanho:Number(e.target.value)})} className="block w-full accent-bordo"/></label>
+      <label className="block text-sm">Rotação {elemento.r}°<input type="range" min={-180} max={180} value={elemento.r} onChange={e=>editarColado(elemento.id,{r:Number(e.target.value)})} className="block w-full accent-bordo"/></label>
+      {elemento.tipo!=="foto"&&<div><p className="text-sm mb-2">Cor</p><div className="flex gap-3 flex-wrap">{["#75132c","#d898a9","#c9973a","#59634f","#5f73ad","#f1dfa0","#38252c"].map(c=><button key={c} aria-label={"Cor "+c} aria-pressed={elemento.cor===c} className="size-9 rounded-full border border-linha" style={{background:c,outline:elemento.cor===c?"2px solid #75132c":undefined,outlineOffset:2}} onClick={()=>editarColado(elemento.id,{cor:c})}/>)}</div></div>}
+      <div className="flex gap-3"><button className="border border-linha rounded-lg p-3 text-sm" onClick={()=>editarColado(elemento.id,"frente")}>Trazer à frente</button><button className="border border-linha rounded-lg p-3 text-sm" onClick={()=>editarColado(elemento.id,"fundo")}>Enviar para trás</button></div>
+      <button className="text-bordo text-sm" onClick={()=>{editarColado(elemento.id,"excluir");setPainel(null)}}>Excluir elemento</button>
+      </div></Gaveta>}
+      {painel?.tipo === "stickers" ? <Gaveta titulo="Papelaria" fechar={()=>setPainel(null)}>{[{nome:"Celestial",itens:["☾","✧","✦","☀"]},{nome:"Romântico",itens:["♡","♥","❀","୨୧"]},{nome:"Literário",itens:["❝","❞","✎","☕"]}].map(k=><div key={k.nome} className="mb-5"><h3 className="text-sm font-semibold mb-2">{k.nome}</h3><div className="grid grid-cols-4 gap-2">{k.itens.map(t=><button key={t} className="rounded-lg bg-creme-quente text-bordo text-3xl h-14" onClick={()=>{colar({tipo:"simbolo",cor:"#75132c",texto:t});setPainel(null)}}>{t}</button>)}</div></div>)}<button className="block mb-4 text-bordo text-sm font-semibold" onClick={()=>{colar({tipo:"texto",cor:"#75132c",texto:"Seu texto aqui"});setPainel(null)}}>+ Adicionar texto livre</button><label className="block text-sm">Colar uma foto<input type="file" accept="image/*" className="block w-full mt-2" onChange={async e=>{const file=e.target.files?.[0];if(!file)return;try{const url=await reduzirImagem(file,900).then(subirImagem);if(url){colar({tipo:"foto",cor:"#fffaf0",imagem:url});setPainel(null)}}catch{window.alert("Não foi possível adicionar a foto.")}}}/></label></Gaveta>:null}
       {painel?.tipo === "paginas" ? <GerenciarJournal ano={ano} folhas={todasFolhas} prefs={prefs} livros={livros} salvar={salvar} fechar={()=>setPainel(null)} abrir={id=>{const i=folhas.findIndex(f=>f.id===id);if(i>=0)setPag(i);setPainel(null);}} /> : null}
       {painel?.tipo === "procurar" ? <Procurar leituras={leituras} folhas={folhas} prefs={prefs} ir={(i) => { ir(i); setPainel(null); }} fechar={() => setPainel(null)} /> : null}
       {painel?.tipo === "personalizar" ? <Personalizar prefs={prefs} salvar={salvar} fechar={() => setPainel(null)} pdf={() => { setPainel(null); setImprimir(true); setTimeout(() => window.print(), 900); }} /> : null}
