@@ -72,9 +72,6 @@ export function ResultadoCarta({ carta, afinidade, execucaoId, animar, refazer, 
   const tratamento = usePerfil((s) => s.tratamento);
   const forma = consulta ? formaDaOutra : tratamento;
   const nome = nomeDaCarta(carta, forma);
-  function mudarForma(f: Forma) {
-    atualizar({ tratamento: f, ...(noPerfil ? { cartaLiteraria: { ...noPerfil, forma: f } } : {}) });
-  }
   const [confirmar, setConfirmar] = useState(false);
   const [aviso, setAviso] = useState<string | null>(null);
   const [formato, setFormato] = useState<FormatoPeca>("stories");
@@ -122,15 +119,6 @@ export function ResultadoCarta({ carta, afinidade, execucaoId, animar, refazer, 
           <section aria-live="polite" className={`mt-5 min-w-0 w-full max-w-[560px] text-center lg:mt-9 lg:text-left ${atraso}`}>
             <p className="text-[11px] font-semibold tracking-[.18em] text-bordo uppercase">Carta {c.numero}</p>
             <h1 className="mt-1 font-revista text-[32px] leading-tight text-ameixa lg:text-[40px]">{nome}</h1>
-            {consulta ? null : (
-              <div role="group" aria-label="Nome da carta" className="mt-1 flex items-center justify-center gap-1 text-[13px] text-cinza lg:justify-start">
-                {(["m", "f"] as const).map((f) => (
-                  <button key={f} type="button" aria-pressed={forma === f} onClick={() => mudarForma(f)} className={`min-h-11 px-2 ${forma === f ? "font-semibold text-bordo" : "underline underline-offset-4"}`}>
-                    {f === "m" ? "no masculino" : "no feminino"}
-                  </button>
-                ))}
-              </div>
-            )}
             <p className="mt-2 font-revista text-[18px] leading-snug text-bordo italic">{c.assinatura}</p>
             <div className="mt-5 space-y-3 text-left text-[15px] leading-relaxed text-tinta-suave">
               {c.descricao.map((t) => (

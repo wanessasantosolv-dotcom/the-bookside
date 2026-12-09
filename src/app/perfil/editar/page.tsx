@@ -8,6 +8,9 @@ import { AppShell } from "@/components/AppShell";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { AjustarFoto } from "@/components/AjustarFoto";
+import { CampoGenero } from "@/components/conta/CampoGenero";
+import { formaDoGenero, generoDaConta, guardarGenero, type GeneroPessoa } from "@/lib/genero-pessoa";
+import { useNuvem } from "@/lib/nuvem";
 import { CampoUsuario } from "@/components/CampoUsuario";
 import type { SituacaoUsuario } from "@/lib/usuario";
 import { useHidratado } from "@/components/PerfilHidratacao";
@@ -66,6 +69,9 @@ function Formulario({ inicial }: { inicial: Rascunho }) {
   const livros = usePerfil((s) => s.livros);
   const favoritosIds = usePerfil((s) => s.favoritos);
   const [r, setR] = useState<Rascunho>(inicial);
+  // privado: fica na conta, fora do rascunho do perfil
+  const generoSalvo = generoDaConta(useNuvem((s) => s.usuario));
+  const [generoNovo, setGeneroNovo] = useState<GeneroPessoa | null>(null);
   // links antigos (?aba=identidade) descem direto para a identidade visual
   useEffect(() => {
     const c = new URLSearchParams(window.location.search).get("aba");
@@ -94,7 +100,7 @@ function Formulario({ inicial }: { inicial: Rascunho }) {
   const escuroDoApp = useEscuroDe(usePerfil.getState().aparencia ?? "claro");
   const [escuroPrevia, setEscuroPrevia] = useState<boolean | null>(null);
   const escuro = escuroPrevia ?? escuroDoApp;
-  const mudou = JSON.stringify(r) !== JSON.stringify(inicial);
+  const mudou = JSON.stringify(r) !== JSON.stringify(inicial) || (!!generoNovo && generoNovo !== generoSalvo);
   useEffect(() => {
     const aviso = (e: BeforeUnloadEvent) => {
       if (mudou) e.preventDefault();
@@ -105,7 +111,14 @@ function Formulario({ inicial }: { inicial: Rascunho }) {
 
   function salvar() {
     if (!valido || imagemOcupada || fotoParaAjustar || capaParaAjustar) return;
-    atualizar({ ...r, nome: r.nome.trim(), frase: r.frase.trim() });
+    const forma = generoNovo ? formaDoGenero(generoNovo) : null;
+    atualizar({
+      ...r,
+      nome: r.nome.trim(),
+      frase: r.frase.trim(),
+      ...(forma ? { tratamento: forma, cartaLiteraria: r.cartaLiteraria ? { ...r.cartaLiteraria, forma } : null } : {}),
+    });
+    if (generoNovo) void guardarGenero(generoNovo);
     router.push("/perfil");
   }
 
@@ -164,6 +177,8 @@ function Formulario({ inicial }: { inicial: Rascunho }) {
               <MeuPerfil
                 r={r}
                 mudar={mudar}
+                genero={generoNovo ?? generoSalvo}
+                onGenero={setGeneroNovo}
                 usuarioAntigo={usuarioAntigo}
                 onSituacao={setSituacaoUsuario}
                 escuro={escuroDoApp}
@@ -279,6 +294,8 @@ function IconeImagem({tipo}:{tipo:"foto"|"capa"|"pessoa"}){return <svg aria-hidd
 function MeuPerfil({
   r,
   mudar,
+  genero,
+  onGenero,
   usuarioAntigo,
   onSituacao,
   abrirFoto,
@@ -291,6 +308,8 @@ function MeuPerfil({
 }: {
   r: Rascunho;
   mudar: (d: Partial<Rascunho>) => void;
+  genero: GeneroPessoa | null;
+  onGenero: (g: GeneroPessoa) => void;
   usuarioAntigo: string;
   onSituacao: (s: SituacaoUsuario) => void;
   abrirFoto: () => void;
@@ -358,7 +377,7 @@ function MeuPerfil({
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="block min-w-0">
             <span className={rotulo}>nome de exibição</span>
-            <input value={r.nome} onChange={(e) => mudar({ nome: e.target.value })} placeholder="como você quer ser chamada" className={caixa} />
+            <input value={r.nome} onChange={(e) => mudar({ nome: e.target.value })} placeholder="como você quer ser chamado" className={caixa} />
           </label>
           <div className="min-w-0">
             <span className={rotulo}>nome de usuário</span>
@@ -376,6 +395,7 @@ function MeuPerfil({
             </span>
           </div>
         </div>
+        <CampoGenero valor={genero} onChange={onGenero} classeRotulo={rotulo} />
         <label className="block">
           <span className={rotulo}>frase do perfil</span>
           <textarea

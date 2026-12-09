@@ -1,9 +1,12 @@
 "use client";
 
 import { useState } from "react";
+import { CampoGenero } from "@/components/conta/CampoGenero";
 import { Passo } from "@/components/onboarding/Passo";
 import { BotaoLink } from "@/components/ui/Botao";
 import { CampoUsuario } from "@/components/CampoUsuario";
+import { formaDoGenero, generoDaConta, guardarGenero, type GeneroPessoa } from "@/lib/genero-pessoa";
+import { useNuvem } from "@/lib/nuvem";
 import { sugerirUsuario, usePerfil } from "@/lib/perfil-store";
 import type { SituacaoUsuario } from "@/lib/usuario";
 
@@ -11,6 +14,9 @@ export default function NomePage() {
   const nome = usePerfil((s) => s.nome);
   const usuario = usePerfil((s) => s.usuario);
   const atualizar = usePerfil((s) => s.atualizar);
+  const daConta = generoDaConta(useNuvem((s) => s.usuario));
+  const [escolhido, setEscolhido] = useState<GeneroPessoa | null>(null);
+  const genero = escolhido ?? daConta;
   const [usuarioEditado, setUsuarioEditado] = useState(false);
 
   const usuarioMostrado = usuario || sugerirUsuario(nome);
@@ -18,6 +24,7 @@ export default function NomePage() {
   const podeContinuar =
     nome.trim().length > 0 &&
     usuarioMostrado.length > 0 &&
+    !!genero &&
     (situacao === "ok" || situacao === "sem_internet");
 
   return (
@@ -29,17 +36,21 @@ export default function NomePage() {
       frase="ficha de leitor nº 0001"
       titulo={
         <>
-          como você
+          conte quem
           <br />
-          se chama?
+          é você
         </>
       }
-      descricao="é assim que seus amigos vão te reconhecer nas fichas e no clube."
+      descricao="nome e usuário são como seus amigos vão te reconhecer nas fichas e no clube."
       rodape={
         <BotaoLink
           href="/criar-perfil/gostos"
           desabilitado={!podeContinuar}
-          onClick={() => atualizar({ usuario: usuarioMostrado })}
+          onClick={() => {
+            if (!genero) return;
+            atualizar({ usuario: usuarioMostrado, tratamento: formaDoGenero(genero) });
+            void guardarGenero(genero);
+          }}
         >
           continuar
         </BotaoLink>
@@ -56,7 +67,7 @@ export default function NomePage() {
           <span className="eyebrow !text-[10px] text-cinza">nome</span>
           <input
             autoComplete="given-name"
-            placeholder="como você quer ser chamada"
+            placeholder="como você quer ser chamado"
             value={nome}
             onChange={(e) => {
               atualizar({ nome: e.target.value });
@@ -79,6 +90,10 @@ export default function NomePage() {
             className="mt-2"
             classeCaixa="flex h-10 items-center border-b border-linha text-base font-medium focus-within:border-bordo"
           />
+        </div>
+
+        <div className="mt-5">
+          <CampoGenero valor={genero} onChange={setEscolhido} classeRotulo="eyebrow !text-[10px] text-cinza" />
         </div>
       </div>
     </Passo>

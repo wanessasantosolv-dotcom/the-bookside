@@ -4,9 +4,11 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { CampoGenero } from "@/components/conta/CampoGenero";
 import { VersoCarta } from "@/components/entrelinhas/Carta";
 import { ResultadoCarta } from "@/components/entrelinhas/Resultado";
 import { useHidratado } from "@/components/PerfilHidratacao";
+import { formaDoGenero, guardarGenero, type GeneroPessoa } from "@/lib/genero-pessoa";
 import { usePerfil } from "@/lib/perfil-store";
 import { DESEMPATE, EDITORIAIS, ehCarta, PERGUNTAS, imagemDaAlternativa, respondidas, type Alternativa, type CartaId } from "@/lib/entrelinhas";
 import { retomarDaNuvem, useEntrelinhas } from "@/lib/entrelinhas-store";
@@ -46,7 +48,8 @@ export function Oraculo() {
   const formaParam = params.get("forma");
   const tratamento = usePerfil((s) => s.tratamento);
   const atualizar = usePerfil((s) => s.atualizar);
-  const perguntarForma = execucao?.fase === "revelacao" && !!execucao.carta && !tratamento;
+  // em andamento (ou pronta para revelar) sem a informação do cadastro
+  const faltaCadastro = !tratamento && !!execucao && (!naAbertura || execucao.fase === "revelacao");
 
   useEffect(() => {
     if (pronto && perfilPronto) void retomarDaNuvem();
@@ -63,7 +66,15 @@ export function Oraculo() {
 
   if (!pronto || !perfilPronto) return <div className="min-h-dvh bg-creme" />;
 
-  if (perguntarForma && !ehCarta(deOutra)) return <ComoChamar escolher={(f) => atualizar({ tratamento: f })} />;
+  if (faltaCadastro && !ehCarta(deOutra))
+    return (
+      <CompletarCadastro
+        pronto={(g) => {
+          atualizar({ tratamento: formaDoGenero(g) });
+          void guardarGenero(g);
+        }}
+      />
+    );
 
   if (!revelada && ehCarta(deOutra) && deOutra !== resultado?.carta) {
     return <ResultadoCarta carta={deOutra} afinidade={null} execucaoId="" animar={false} consulta formaDaOutra={formaParam === "m" || formaParam === "f" ? formaParam : null} refazer={() => router.push("/nas-entrelinhas")} />;
@@ -108,29 +119,21 @@ export function Oraculo() {
   );
 }
 
-/* ───────── o nome da carta ───────── */
+/* ───────── contas antigas ───────── */
 
-/** antes de revelar: a carta tem nome no masculino e no feminino, e quem escolhe é a pessoa */
-function ComoChamar({ escolher }: { escolher: (f: "m" | "f") => void }) {
+/** quem criou a conta antes de o cadastro perguntar o gênero responde aqui, uma vez, antes de começar */
+function CompletarCadastro({ pronto }: { pronto: (g: GeneroPessoa) => void }) {
+  const [genero, setGenero] = useState<GeneroPessoa | null>(null);
   return (
-    <main className="flex min-h-dvh flex-col items-center justify-center bg-creme px-6 text-center text-ameixa">
-      <VersoCarta largura={88} />
-      <h1 className="mt-7 font-revista text-[26px] leading-tight">Sua carta está pronta.</h1>
-      <p className="mt-2 text-[15px] text-tinta-suave">Como você prefere o nome dela?</p>
-      <div className="mt-6 flex w-full max-w-[340px] flex-col gap-2">
-        {(
-          [
-            ["No feminino", "f"],
-            ["No masculino", "m"],
-            ["Tanto faz", "m"],
-          ] as const
-        ).map(([texto, f]) => (
-          <button key={texto} type="button" onClick={() => escolher(f)} className={`min-h-12 text-[15px] font-semibold ${texto === "Tanto faz" ? "text-tinta-suave" : "rounded-[6px] border border-bordo/40 text-bordo hover:border-bordo"}`}>
-            {texto}
-          </button>
-        ))}
+    <main className="flex min-h-dvh flex-col justify-center bg-creme px-6 text-ameixa">
+      <div className="mx-auto w-full max-w-[400px]">
+        <h1 className="font-revista text-[26px] leading-tight">complete seu cadastro</h1>
+        <p className="mt-2 mb-6 text-[15px] text-tinta-suave">Falta só uma informação. Perguntamos uma vez.</p>
+        <CampoGenero valor={genero} onChange={setGenero} classeRotulo="text-[13px] font-semibold" />
+        <button type="button" disabled={!genero} onClick={() => genero && pronto(genero)} className="mt-7 h-12 w-full rounded-full bg-bordo text-[15px] font-semibold text-creme hover:bg-bordo-suave disabled:opacity-40">
+          Continuar
+        </button>
       </div>
-      <p className="mt-3 text-[12px] text-cinza">Dá para mudar depois, na própria carta.</p>
     </main>
   );
 }
