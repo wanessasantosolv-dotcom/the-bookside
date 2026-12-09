@@ -6,7 +6,7 @@ import { CapaLivro } from "@/components/CapaLivro";
 import { Adesivo, FolhaCaderno, FONTE_MAO, type Contexto } from "@/components/caderno/Folha";
 import { Voltar } from "@/components/Voltar";
 import { subirImagem } from "@/lib/armazenamento";
-import { CAPAS, MESES, MODELOS_JOURNAL, type ModeloJournal, type PaginaJournal, anosDoCaderno, capaDe, dataAMao, leiturasDoAno, leiturasDoMes, montarFolhas, type CapaCaderno, type Colado, type Folha, type Leitura, type PreferenciasCaderno } from "@/lib/caderno";
+import { CAPAS, MESES, BINGO_JOURNAL, MODELOS_JOURNAL, type ModeloJournal, type PaginaJournal, anosDoCaderno, capaDe, dataAMao, leiturasDoAno, leiturasDoMes, montarFolhas, type CapaCaderno, type Colado, type Folha, type Leitura, type PreferenciasCaderno } from "@/lib/caderno";
 import { corDoLivro } from "@/lib/cores";
 import { reduzirImagem } from "@/lib/imagem";
 import { usePerfil, type LivroSalvo } from "@/lib/perfil-store";
@@ -20,7 +20,7 @@ import css from "./caderno.module.css";
 
 const SEGMENTOS = 12;
 const semMovimento = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-const pano = (c: CapaCaderno): CSSProperties => ({ backgroundColor: c.fundo, backgroundImage: "url(/caderno/pano.webp)", backgroundBlendMode: "soft-light" });
+const pano = (c: CapaCaderno, e?: PreferenciasCaderno["estampa"]): CSSProperties => ({backgroundColor:c.fundo,backgroundImage:e==="estrelas"?"radial-gradient(#f1dfa0 1.5px,transparent 2px),url(/caderno/pano.webp)":e==="quadriculada"?"repeating-linear-gradient(90deg,#ffffff22 0 12px,transparent 12px 24px),repeating-linear-gradient(0deg,#ffffff22 0 12px,transparent 12px 24px),url(/caderno/pano.webp)":e==="flores"?"radial-gradient(circle at 30% 30%,#f1dfa0 2px,transparent 3px),radial-gradient(circle at 50% 50%,#d898a9 4px,transparent 5px),url(/caderno/pano.webp)":"url(/caderno/pano.webp)",backgroundSize:e==="estrelas"?"24px 24px,auto":e==="flores"?"24px 24px,24px 24px,auto":undefined});
 const KIT: { tipo: Colado["tipo"]; cor: string; nome: string }[] = [
   { tipo: "estrela", cor: "#c9973a", nome: "estrela dourada" },
   { tipo: "estrela", cor: "#75132c", nome: "estrela vinho" },
@@ -31,7 +31,7 @@ const KIT: { tipo: Colado["tipo"]; cor: string; nome: string }[] = [
 const MAX_COLADOS = 30;
 const novoId = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 
-type Painel = null | { tipo: "personalizar" | "proximas" | "bilhete" | "procurar" | "paginas" } | { tipo: "favorito"; mes: number } | { tipo: "livro"; id: string };
+type Painel = null | { tipo: "personalizar" | "proximas" | "bilhete" | "procurar" | "paginas" | "stickers" } | { tipo: "favorito"; mes: number } | { tipo: "livro"; id: string };
 type Virada = { dir: 1 | -1; p: number; folha: HTMLDivElement; segs: [HTMLElement, HTMLElement, HTMLElement][] };
 
 export function Caderno() {
@@ -324,7 +324,7 @@ export function Caderno() {
           <nav aria-label="Partes do caderno" className={css.abas}>
             {abas.map((a) => <button key={a.nome} type="button" style={{ background: a.cor }} aria-current={a.i === pag || (duplo && a.i === pag + 1) ? "true" : undefined} onClick={() => ir(a.i)}>{a.nome}</button>)}
           </nav>
-          <div aria-hidden className={css.capaDura} style={pano(capa)} />
+          <div aria-hidden className={css.capaDura} style={pano(capa, prefs.estampa)} />
           <div aria-hidden className={css.bloco} />
           {folhas.map((f, i) => {
             const perto = i === e || i === d || (i >= pag - passo && i <= pag + 2 * passo - 1);
@@ -339,7 +339,7 @@ export function Caderno() {
           <div ref={sombra} aria-hidden className={css.sombra} />
           <div aria-hidden className={css.aro} />
           {abrindo ? (
-            <div aria-hidden className={css.fechado} style={pano(capa)} onAnimationEnd={() => setAbrindo(false)}>
+            <div aria-hidden className={css.fechado} style={pano(capa, prefs.estampa)} onAnimationEnd={() => setAbrindo(false)}>
               <span className={css.etiqueta}>{prefs.nome?.trim() || "caderno de leitura"}<b>{ano}</b></span>
             </div>
           ) : null}
@@ -352,6 +352,7 @@ export function Caderno() {
             <button type="button" className={css.p} onClick={() => setColando(false)}>pronto</button>
             <div className={css.kit}>
               {KIT.map((k) => <button key={k.nome} type="button" aria-label={`Colar ${k.nome}`} onClick={() => colar({ tipo: k.tipo, cor: k.cor })}>{k.tipo === "fita" ? <span className={css.fita} style={{ backgroundColor: k.cor }} /> : <Adesivo cor={k.cor} />}</button>)}
+              <button type="button" aria-label="Mais adesivos" onClick={()=>setPainel({tipo:"stickers"})}>+</button>
               <button type="button" aria-label="Colar um bilhete" onClick={() => setPainel({ tipo: "bilhete" })}><span className={css.papelzinho} /></button>
             </div>
           </>
@@ -365,6 +366,7 @@ export function Caderno() {
       </div>
       {colando ? <p className={css.dica}>Arraste para mudar de lugar. Para tirar, solte fora do caderno.</p> : null}
 
+      {painel?.tipo === "stickers" ? <Gaveta titulo="Papelaria" fechar={()=>setPainel(null)}>{[{nome:"Celestial",itens:["☾","✧","✦","☀"]},{nome:"Romântico",itens:["♡","♥","❀","୨୧"]},{nome:"Literário",itens:["❝","❞","✎","☕"]}].map(k=><div key={k.nome} className="mb-5"><h3 className="text-sm font-semibold mb-2">{k.nome}</h3><div className="grid grid-cols-4 gap-2">{k.itens.map(t=><button key={t} className="rounded-lg bg-creme-quente text-bordo text-3xl h-14" onClick={()=>{colar({tipo:"simbolo",cor:"#75132c",texto:t});setPainel(null)}}>{t}</button>)}</div></div>)}<label className="block text-sm">Colar uma foto<input type="file" accept="image/*" className="block w-full mt-2" onChange={async e=>{const file=e.target.files?.[0];if(!file)return;try{const url=await reduzirImagem(file,900).then(subirImagem);if(url){colar({tipo:"foto",cor:"#fffaf0",imagem:url});setPainel(null)}}catch{window.alert("Não foi possível adicionar a foto.")}}}/></label></Gaveta>:null}
       {painel?.tipo === "paginas" ? <GerenciarJournal ano={ano} folhas={todasFolhas} prefs={prefs} livros={livros} salvar={salvar} fechar={()=>setPainel(null)} abrir={id=>{const i=folhas.findIndex(f=>f.id===id);if(i>=0)setPag(i);setPainel(null);}} /> : null}
       {painel?.tipo === "procurar" ? <Procurar leituras={leituras} folhas={folhas} prefs={prefs} ir={(i) => { ir(i); setPainel(null); }} fechar={() => setPainel(null)} /> : null}
       {painel?.tipo === "personalizar" ? <Personalizar prefs={prefs} salvar={salvar} fechar={() => setPainel(null)} pdf={() => { setPainel(null); setImprimir(true); setTimeout(() => window.print(), 900); }} /> : null}
@@ -508,11 +510,12 @@ function Personalizar({ prefs, salvar, fechar, pdf }: { prefs: PreferenciasCader
       <div className="flex gap-3">
         {CAPAS.map((c) => (
           <button key={c.id} type="button" aria-pressed={atual === c.id} onClick={() => salvar({ capa: c.id })} className="flex flex-col items-center gap-1.5 text-[12px] text-tinta-suave">
-            <span className={`block h-[66px] w-[46px] rounded-[2px_5px_5px_2px] ${atual === c.id ? "ring-2 ring-bordo ring-offset-2 ring-offset-creme" : ""}`} style={pano(c)} />
+            <span className={`block h-[66px] w-[46px] rounded-[2px_5px_5px_2px] ${atual === c.id ? "ring-2 ring-bordo ring-offset-2 ring-offset-creme" : ""}`} style={pano(c, prefs.estampa)} />
             {c.nome}
           </button>
         ))}
       </div>
+      <p className="mt-6 mb-2 text-sm font-semibold">Estampa da capa</p><div className="grid grid-cols-4 gap-2">{(["lisa","estrelas","quadriculada","flores"] as const).map(e=><button key={e} aria-pressed={(prefs.estampa??"lisa")===e} onClick={()=>salvar({estampa:e})} className="text-xs"><span className="block h-20 rounded border border-linha mb-1" style={pano(capaDe(prefs.capa),e)}/>{e}</button>)}</div>
       <button type="button" onClick={pdf} className="mt-6 min-h-11 text-[14px] font-semibold text-bordo">Imprimir ou salvar em PDF</button>
       <p className="mt-3 text-[12px] text-cinza">O caderno é privado e acompanha a sua conta em todos os aparelhos.</p>
     </Gaveta>
@@ -669,6 +672,9 @@ function GerenciarJournal({ano,folhas,prefs,livros,salvar,fechar,abrir}:{ano:str
  <label className="block text-sm">Título<input className={CAMPO+" h-11 mt-1"} value={p.titulo} maxLength={60} onChange={e=>alterar(p.id,{titulo:e.target.value})}/></label>
  <label className="block text-sm">Seu texto<textarea className={CAMPO+" py-3 mt-1"} rows={5} maxLength={500} value={p.texto} onChange={e=>alterar(p.id,{texto:e.target.value})}/></label>
  <label className="block text-sm">Papel<select className={CAMPO+" h-11 mt-1"} value={p.papel??"liso"} onChange={e=>alterar(p.id,{papel:e.target.value as PaginaJournal["papel"]})}><option value="liso">Liso</option><option value="pautado">Pautado</option><option value="pontilhado">Pontilhado</option></select></label>
+ {p.modelo==="meta"&&<label className="block text-sm">Meta anual<input type="number" min={1} max={100} className={CAMPO+" h-11"} value={p.meta??30} onChange={e=>alterar(p.id,{meta:Math.max(1,Math.min(100,Number(e.target.value)||1))})}/></label>}
+ {p.modelo==="mes"&&<label className="block text-sm">Mês<select className={CAMPO+" h-11"} value={p.mes??0} onChange={e=>alterar(p.id,{mes:Number(e.target.value)})}>{MESES.map((m,i)=><option key={m} value={i}>{m}</option>)}</select></label>}
+ {p.modelo==="bingo"&&<div className="space-y-2">{BINGO_JOURNAL.map((t,i)=><label key={t} className="flex gap-2 text-sm"><input type="checkbox" checked={p.marcados?.includes(i)??false} onChange={()=>alterar(p.id,{marcados:p.marcados?.includes(i)?p.marcados.filter(n=>n!==i):[...(p.marcados??[]),i]})}/>{t}</label>)}</div>}
  <p className="text-sm font-semibold">Livros da sua estante ({p.livros.length}/6)</p>
  <input className={CAMPO+" h-11"} placeholder="Buscar livro" value={q} onChange={e=>setQ(e.target.value)}/>
  <div className="max-h-60 overflow-y-auto divide-y divide-linha">{livros.filter(l=>p.livros.includes(l.id)||l.titulo.toLowerCase().includes(q.toLowerCase())).slice(0,100).map(l=><label key={l.id} className="flex items-center gap-3 py-2 text-sm"><input type="checkbox" checked={p.livros.includes(l.id)} disabled={!p.livros.includes(l.id)&&p.livros.length>=6} onChange={()=>alterar(p.id,{livros:p.livros.includes(l.id)?p.livros.filter(id=>id!==l.id):[...p.livros,l.id]})}/><Mini l={l} w="w-7"/>{l.titulo}</label>)}</div>
