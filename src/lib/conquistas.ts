@@ -157,3 +157,42 @@ export function guardarVistos(v: Partial<Record<TrilhaId, number>>) {
     /* sem armazenamento */
   }
 }
+
+
+// Catálogo novo: critérios independentes, sem substituir as trilhas legadas.
+export type SeloLiterario = { id: string; nome: string; categoria: string; alvo: number; valor: number; livros: { id: string; titulo: string; autor: string; capa?: string }[] };
+export function calcularSelosLiterarios({ livros, meta }: Entrada): SeloLiterario[] {
+  const unicos = registrosUnicos(livros);
+  const lidos = leiturasConcluidas(livros);
+  const selos: SeloLiterario[] = [];
+  const adicionar = (id: string, nome: string, categoria: string, alvo: number, fontes: LivroSalvo[], valor = fontes.length) => {
+    selos.push({ id, nome, categoria, alvo, valor, livros: [...new Map(fontes.map(l => [l.id, { id: l.id, titulo: l.titulo, autor: l.autor, capa: l.capa }])).values()] });
+  };
+  const serie = (categoria: string, prefixo: string, nomes: string[], alvos: number[], fontes: LivroSalvo[], valor = fontes.length) => nomes.forEach((nome, i) => adicionar(prefixo + "-" + alvos[i], nome, categoria, alvos[i], fontes, valor));
+  serie("Uma vida entre livros", "lidos", ["Era uma vez", "Só mais um capítulo", "Dez vidas", "Entre mundos", "Alma de biblioteca", "Cem histórias", "Uma vida de histórias"], [1,5,10,25,50,100,500], lidos);
+  const releituras = unicos.filter(l => l.releituras?.some(r => r.lidoEm));
+  serie("Uma vida entre livros", "releituras", ["De volta para casa", "Velhos amigos"], [1,5], releituras, releituras.reduce((n,l) => n + (l.releituras ?? []).filter(r => r.lidoEm).length,0));
+  adicionar("calhamaco", "O calhamaço", "Uma vida entre livros", 1, lidos.filter(l => (paginasDoLivro(l) ?? 0) >= 600));
+  const dias = unicos.filter(l => l.diasLeitura?.length || l.sessoes?.length);
+  adicionar("primeiro-progresso", "Um dia de cada vez", "Pequenos rituais", 1, dias);
+  serie("Pequenos rituais", "sequencia", ["Ritual de leitura", "Semana entre páginas", "Meu pequeno ritual", "Um mês de histórias"], [3,7,15,30], dias, maiorSequencia(livros));
+  const pag = lidos.filter(l => (paginasDoLivro(l) ?? 0) > 0 && l.formato !== "audio");
+  serie("Pequenos rituais", "paginas", ["Mil páginas depois", "Mar de palavras", "Oceano de histórias"], [1000,10000,50000], pag, pag.reduce((n,l) => n + (paginasDoLivro(l) ?? 0),0));
+  const ano = new Date().getFullYear();
+  const noAno = concluidasNoAno(livros, ano);
+  if (meta && meta > 0) {
+    adicionar("meta-"+ano, "Promessa cumprida", "Pequenos rituais", meta, noAno);
+    adicionar("meta-extra-"+ano, "Além do esperado", "Pequenos rituais", Math.ceil(meta*1.5), noAno);
+  }
+  adicionar("retomada-30", "No meu próprio ritmo", "Pequenos rituais", 1, unicos.filter(l => (l.historicoStatus ?? []).some((h,i,a) => h.para === "lendo" && h.de === "pausado" && i > 0 && a[i-1].para === "pausado" && Date.parse(h.em)-Date.parse(a[i-1].em)>=30*864e5)));
+  serie("Nas margens", "resenhas", ["Primeiras palavras", "Tinta nas mãos", "Crítico literário"], [1,10,50], unicos.filter(l => l.resenha?.trim()));
+  const trechos = unicos.filter(l => l.trechos?.length);
+  serie("Nas margens", "trechos", ["Palavras que ficam", "Colecionador de palavras", "Museu de sentimentos"], [1,25,100], trechos, trechos.reduce((n,l)=>n+(l.trechos?.length ?? 0),0));
+  serie("Histórias de todas as formas", "fisico", ["Amor em papel", "Cheirinho de livro", "Entre folhas"], [1,10,50], lidos.filter(l=>l.formato==="fisico"));
+  serie("Histórias de todas as formas", "ebook", ["Páginas sem papel", "Biblioteca de bolso", "Infinitas páginas"], [1,10,50], lidos.filter(l=>l.formato==="ebook"));
+  serie("Histórias de todas as formas", "audio", ["Histórias ao ouvido", "Vozes que encantam", "Ouvidos literários"], [1,10,50], lidos.filter(l=>l.formato==="audio"));
+  adicionar("nova-chance", "Uma nova chance", "Entre segredos", 1, unicos.filter(l=>l.status==="lido" && (l.historicoStatus ?? []).some(h=>h.para==="abandonado")));
+  adicionar("pequenos-gigantes", "Pequenos gigantes", "Entre segredos", 5, lidos.filter(l=>{const p=paginasDoLivro(l) ?? 0;return p>0 && p<=150;}));
+  adicionar("nota-maxima", "Amor à primeira página", "Entre segredos", 1, lidos.filter(l=>l.nota===5));
+  return selos;
+}
