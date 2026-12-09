@@ -610,7 +610,10 @@ function MeuProgresso({ l }: { l: LivroDoClube }) {
       const agora = new Date().toISOString();
       editarLivro(
         { id: pessoal?.id ?? l.livro.id, titulo: pessoal?.titulo ?? l.livro.titulo, autor: pessoal?.autor ?? l.livro.autor, capa: pessoal?.capa ?? l.livro.capa },
-        fim
+        // já constava como lido: a data que a pessoa guardou não muda
+        fim && pessoal?.status === "lido"
+          ? { paginas: total || undefined }
+          : fim
           ? { status: "lido", paginaAtual: n || undefined, paginas: total || undefined, lidoEm: agora, iniciadoEm: pessoal?.iniciadoEm ?? agora }
           : { status: "lendo", paginaAtual: n, paginas: total || undefined, iniciadoEm: pessoal?.iniciadoEm ?? agora },
       );

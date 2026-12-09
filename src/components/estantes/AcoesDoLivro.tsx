@@ -34,6 +34,26 @@ export function Janela({ titulo, children, onFechar }: { titulo: string; childre
   );
 }
 
+/** voltar a ler um livro lido: releitura (a anterior fica guardada) ou correção de um "lido" marcado sem querer */
+export function PerguntaReleitura({ onReler, onCorrigir, onFechar }: { onReler: () => void; onCorrigir: () => void; onFechar: () => void }) {
+  return (
+    <Janela titulo="é uma releitura?" onFechar={onFechar}>
+      <p className="text-[14px] text-tinta-suave">na releitura, a leitura anterior fica guardada, com data e nota.</p>
+      <div className="mt-5 flex flex-col gap-2">
+        <button type="button" autoFocus onClick={onReler} className="min-h-11 rounded-full bg-bordo px-5 text-[14px] font-semibold text-creme">
+          sim, estou relendo
+        </button>
+        <button type="button" onClick={onCorrigir} className="min-h-11 rounded-full px-4 text-[13px] font-semibold text-bordo">
+          não, marquei como lido sem querer
+        </button>
+      </div>
+    </Janela>
+  );
+}
+
+/** o que desfaz um "lido" marcado por engano, sem criar releitura */
+export const correcaoDeLido = (l: LivroSalvo): Partial<LivroSalvo> => ({ releituras: l.releituras ?? [], lidoEm: undefined, lidoSoAno: undefined, lidoSoMes: undefined });
+
 /** as ações de um livro na estante (mover de status, pôr em estante, favoritar, remover) */
 export function useAcoesDoLivro() {
   const proprias = usePerfil((s) => s.estantesProprias);
@@ -43,17 +63,20 @@ export function useAcoesDoLivro() {
   const removerLivro = usePerfil((s) => s.removerLivro);
   const [removendo, setRemovendo] = useState<LivroSalvo | null>(null);
   const [concluindo, setConcluindo] = useState<LivroSalvo | null>(null);
+  const [voltando, setVoltando] = useState<LivroSalvo | null>(null);
   const minhas = todasAsEstantes(proprias ?? []).filter((e) => e.propria);
 
   const noLista = (l: LivroSalvo, e: { id: string; propria?: { livros?: { id: string }[] } }) => !!l.estantes?.includes(e.id) || !!e.propria?.livros?.some((x) => x.id === l.id);
   const base = (l: LivroSalvo) => ({ id: l.id, titulo: l.titulo, autor: l.autor, capa: l.capa, genero: l.genero });
-  const mudarStatus = (l: LivroSalvo, s: StatusLivro, termino?: Termino) => {
+  const mudarStatus = (l: LivroSalvo, s: StatusLivro, termino?: Termino, correcao?: Partial<LivroSalvo>) => {
     if (s === "lido" && !termino) return setConcluindo(l);
+    if (s === "lendo" && l.status === "lido" && !correcao) return setVoltando(l);
     editarLivro(base(l), {
       status: s,
       ...(s === "lendo" && !l.iniciadoEm ? { iniciadoEm: agora() } : {}),
       ...(termino ? { ...dadosDoTermino(termino), paginaAtual: l.paginas ?? l.paginaAtual } : {}),
       ...(s === "pausado" || s === "abandonado" ? { paradoEm: agora() } : {}),
+      ...correcao,
     });
 
   };
@@ -94,7 +117,13 @@ export function useAcoesDoLivro() {
 
   const estantesDoLivro = (l: LivroSalvo) => minhas.filter((e) => l.estantes?.includes(e.id)).map((e) => e.nome);
 
-  const janela = removendo ? (
+  const janela = voltando ? (
+    <PerguntaReleitura
+      onFechar={() => setVoltando(null)}
+      onReler={() => { editarLivro(base(voltando), { status: "lendo" }); setVoltando(null); }}
+      onCorrigir={() => { mudarStatus(voltando, "lendo", undefined, correcaoDeLido(voltando)); setVoltando(null); }}
+    />
+  ) : removendo ? (
     <Janela titulo={`remover “${removendo.titulo}”?`} onFechar={() => setRemovendo(null)}>
       <p className="text-[14px] text-tinta-suave">o livro sai da sua biblioteca, junto com a nota e a ficha dele.</p>
       <div className="mt-5 flex justify-end gap-2">

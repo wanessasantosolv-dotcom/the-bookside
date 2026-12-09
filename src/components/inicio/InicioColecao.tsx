@@ -1,5 +1,6 @@
 "use client";
 
+import { diaLocal } from "@/lib/datas";
 import Link from "next/link";
 import { PerguntaTermino, type Termino } from "@/components/PerguntaTermino";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
@@ -306,7 +307,7 @@ function DesafiosSelos({ novo = false, vitrine = false }: { novo?: boolean; vitr
   const livros = usePerfil((s) => s.livros);
   const consulta = useConsulta(meusDesafios, [eu]);
   const dados = consulta.dados;
-  const hoje = new Date().toISOString().slice(0, 10);
+  const hoje = diaLocal();
   const ativos = (dados?.desafios ?? []).filter(
     (d) => dados?.participo.has(d.id) && d.fim >= hoje && !dados.participantes.find((p) => p.desafio_id === d.id && p.usuario_id === eu)?.concluido_em,
   );

@@ -10,7 +10,7 @@ Uma área por vez: investigar → propor → **esperar aprovação** → impleme
 |---|---|---|---|---|---|---|---|
 | 1 | Dados, segurança e Supabase | P2 | Aguardando validação | confirmar a parte "entre os leitores" das cartas; reescrever 4 testes antigos | Baixa | consulta no banco | cartas aparecendo no resultado |
 | 2 | Fichas pessoal e do clube | P1 | Aguardando validação | testar na conta real, em clube de verdade | Média | 1 | salvar, editar e reabrir nos dois lados sem perda |
-| 3 | Leitura, biblioteca e status | P1 | Não analisada | efeito de pausa/abandono em números, desafios e clubes; data sem horário pode aparecer um dia antes | Média | — | status coerentes em todas as telas |
+| 3 | Leitura, biblioteca e status | P1 | Aguardando validação | testar releitura e clube na conta real | Média | — | status coerentes em todas as telas |
 | 4 | Navegação e início | P1 | Analisada em parte | "desafios" duplicado no computador | Baixa | — | um só acesso por destino |
 | 5 | Descobrir e estantes públicas | P1 | Analisada em parte | testar curtir, compartilhar e adicionar; afinidade/amigos | Média | 1 | fluxos testados com duas contas |
 | 6 | Conquistas | P1 | Analisada em parte | dois sistemas ao mesmo tempo; selos genéricos; página longa | Média/alta | 3 | um sistema só, regras testadas |
@@ -33,5 +33,8 @@ Impacto principal: 2, 3, 5 e 6 afetam o ciclo adicionar → ler → avaliar → 
 - 09/12/2026: auditoria geral. Banco de produção conferido por SQL: perfil público protegido, RLS ativo, `curtidas_estantes` existe, `cartas_no_bookside` não existia.
 - 09/12/2026: área 1: versão antiga do perfil público trocada em `social.sql` e `banco-completo.sql`; ordem dos SQLs no README. Arquivos: `supabase/`, `.github/workflows/estabilizacao.yml`.
 - 09/12/2026: `curtidas_estantes` registrada em `supabase/curtidas-estantes-2026-12-09.sql`; permissões conferidas.
-- 09/12/2026: área 2 implementada. A ficha pessoal é salva primeiro; o clube recebe cópia ("não chegou ao clube" se falhar); interruptor "mostrar minha ficha no clube" por clube; excluir resenha apaga a cópia do clube; aviso de fim de leitura com um só botão. Sem mudança no banco. Testado com Supabase simulado em 390×844, não com conta real.
+- 09/12/2026: área 2 implementada. A ficha pessoal é salva primeiro; o clube recebe cópia ("não chegou ao clube" se falhar); interruptor "mostrar minha ficha no clube" por clube; excluir resenha apaga a cópia do clube; Sem mudança no banco. Testado com Supabase simulado em 390×844, não com conta real.
 - Limites conhecidos (área 2): envio pendente não é automático (precisa abrir a ficha e salvar); respostas não enviadas ficam só no aparelho; abrir `/livro/[id]/avaliar` direto num aparelho novo pode dar "não encontrado" antes de sincronizar.
+- 09/12/2026: área 3 implementada. Voltar a ler um livro lido pergunta se é releitura (a anterior fica no histórico); terminar por qualquer tela marca "terminei" na leitura atual do clube; retomar limpa o "abandonei"; a sincronização do clube não mexe em livro relido, pausado ou abandonado; "hoje" dos desafios no horário local. Teste: `scripts/testar-status-leitura.cjs`.
+- Pendência encontrada: `AvisoFichaDoClube` e `AvisoReviewDoClube` não são mais montados desde 6494eeb (código sem uso). Decidir se volta ou se sai.
+- Datas de leitura já sobrescritas antes da correção não são recuperáveis automaticamente.

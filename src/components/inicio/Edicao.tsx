@@ -241,7 +241,7 @@ export function DesafiosHome({ proposta = false }: { proposta?: boolean } = {}) 
   const livros = usePerfil((s) => s.livros);
   const consulta = useConsulta(() => meusDesafios().catch(() => null), [eu]);
   const dados = consulta.dados;
-  const hoje = new Date().toISOString().slice(0, 10);
+  const hoje = diaLocal();
   const ativos = (dados?.desafios ?? [])
     .filter((d) => dados?.participo.has(d.id) && d.fim >= hoje && !dados.participantes.find((p) => p.desafio_id === d.id && p.usuario_id === eu)?.concluido_em)
     .slice(0, 3);
@@ -385,7 +385,7 @@ export function DesafiosNaJornada() {
       <Link href="/desafios" className="inline-flex min-h-11 items-center font-semibold text-bordo underline">Abrir desafios de leitura</Link>
     </section>
   );
-  const hoje = new Date().toISOString().slice(0, 10);
+  const hoje = diaLocal();
   const meu = (d: Desafio) => dados.participantes.find((p) => p.desafio_id === d.id && p.usuario_id === eu);
   const meus = dados.desafios.filter((d) => dados.participo.has(d.id));
   const concluidos = meus.filter((d) => meu(d)?.concluido_em);

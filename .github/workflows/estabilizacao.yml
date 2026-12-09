@@ -34,6 +34,8 @@ jobs:
         run: node scripts/testar-entrelinhas.cjs
       - name: Testes da ficha unificada
         run: node scripts/testar-ficha-unificada.cjs
+      - name: Testes de status de leitura
+        run: node scripts/testar-status-leitura.cjs
       - name: Lint
         run: npm run lint
       - name: Verificar TypeScript

@@ -15,6 +15,7 @@ import { AppShell } from "@/components/AppShell";
 import { CapaLivro } from "@/components/CapaLivro";
 import { TrocarCapa } from "@/components/TrocarCapa";
 import { PainelContextual } from "@/components/PainelContextual";
+import { correcaoDeLido, PerguntaReleitura } from "@/components/estantes/AcoesDoLivro";
 import { lembrarRemovido } from "@/components/AvisoRemovido";
 import {
   dadosDoTermino,
@@ -233,6 +234,7 @@ export default function LivroPage() {
   // saindo da página depois de tirar o livro: não mostra "não encontrado" no meio do caminho
   const [saindo, setSaindo] = useState(false);
   const [perguntarTermino, setPerguntarTermino] = useState(false);
+  const [perguntarReleitura, setPerguntarReleitura] = useState(false);
 
   const encontrado = hidratado ? infoDoLivro(id, livros, livroLembrado(id)) : null;
   const sinopsePt = useSinopseEmPortugues(encontrado);
@@ -310,9 +312,10 @@ export default function LivroPage() {
     removerLivro(id);
   }
 
-  function marcar(s: StatusLivro, termino?: Termino) {
+  function marcar(s: StatusLivro, termino?: Termino, correcao?: Partial<LivroSalvo>) {
     // "já li" sempre pergunta quando a pessoa terminou
     if (s === "lido" && !termino) return setPerguntarTermino(true);
+    if (s === "lendo" && livro!.status === "lido" && !correcao) return setPerguntarReleitura(true);
     if (s === "abandonado" && !confirm("marcar como abandonado? ele sai do lendo agora e vai para os abandonados."))
       return;
     const agora = new Date().toISOString();
@@ -325,6 +328,7 @@ export default function LivroPage() {
       ...(s === "lido" && termino
         ? { ...dadosDoTermino(termino), paginaAtual: livro!.paginas }
         : {}),
+      ...correcao,
     });
     // terminou agora (não era lido antes): comemora — a própria celebração
     // oferece "fazer a ficha" e "compartilhar", sem brigar com a animação
@@ -597,6 +601,13 @@ export default function LivroPage() {
           atual={livro.capa}
           onFechar={() => setTrocandoCapa(false)}
           onEscolher={(capa) => editarLivro(base, { capa, capaEscolhida: true })}
+        />
+      ) : null}
+      {perguntarReleitura ? (
+        <PerguntaReleitura
+          onFechar={() => setPerguntarReleitura(false)}
+          onReler={() => { setPerguntarReleitura(false); editarLivro(base, { status: "lendo" }); }}
+          onCorrigir={() => { setPerguntarReleitura(false); marcar("lendo", undefined, correcaoDeLido(livro)); }}
         />
       ) : null}
       {perguntarTermino ? (

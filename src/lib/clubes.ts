@@ -705,6 +705,31 @@ export async function sincronizarProgressoNosClubes(livro: { id: string; titulo:
   }
 }
 
+let chegadas: { id: string; titulo: string }[] = [];
+
+/** terminou um livro por qualquer tela: a leitura da vez dos clubes fica sabendo. Junta vários de uma vez (importação). */
+export function avisarChegada(livro: { id: string; titulo: string }) {
+  if (!meuId()) return;
+  chegadas.push({ id: livro.id, titulo: livro.titulo });
+  if (chegadas.length > 1) return;
+  setTimeout(async () => {
+    const lote = chegadas;
+    chegadas = [];
+    try {
+      const { data: minhas, error } = await db().from("membros").select("clube_id").eq("usuario_id", meuId()!);
+      if (error || !minhas?.length) return;
+      const { data: lendo } = await db().from("clube_livros").select("id,livro").in("clube_id", minhas.map((m) => m.clube_id as string)).eq("estado", "lendo");
+      await Promise.all(
+        ((lendo ?? []) as Pick<LivroDoClube, "id" | "livro">[])
+          .filter((l) => lote.some((x) => x.id === l.livro.id || chaveLivro(x.titulo) === chaveLivro(l.livro.titulo)))
+          .map((l) => marcarProgresso(l.id, "terminei")),
+      );
+    } catch {
+      /* sem rede: dá para marcar na tela do clube */
+    }
+  }, 300);
+}
+
 export async function fichasDoClube(livroIds: string[]): Promise<Ficha[]> {
   if (!livroIds.length) return [];
   const { data, error } = await db()
@@ -1016,7 +1041,7 @@ let ultimaSincronizacao = 0;
  */
 export async function sincronizarEstanteComClubes(
   estante: {
-    livros: { id: string; titulo: string; status?: string; nota?: number }[];
+    livros: { id: string; titulo: string; status?: string; nota?: number; lidoEm?: string; releituras?: unknown[] }[];
     editar: (
       base: { id: string; titulo: string; autor: string; capa?: string },
       dados: Record<string, unknown>,
@@ -1078,7 +1103,7 @@ export async function sincronizarEstanteComClubes(
           iniciadoEm: l.iniciado_em ?? new Date().toISOString(),
           paginas: l.livro.paginas,
         });
-    } else if (ficha && meu?.status !== "lido") {
+    } else if (ficha && (!meu || (meu.status !== "lido" && meu.status !== "pausado" && meu.status !== "abandonado" && !meu.lidoEm && !meu.releituras?.length))) {
       estante.editar(base, {
         status: "lido",
         lidoEm: l.encerrado_em ?? (ficha.criado_em as string),

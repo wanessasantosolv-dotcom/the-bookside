@@ -1,7 +1,7 @@
 "use client";
 
 import { diaLocal } from "@/lib/datas";
-import { fimDaLeitura } from "@/lib/leituras";
+import { ajusteDeStatus, fimDaLeitura } from "@/lib/leituras";
 import { unirFichas } from "@/lib/duplicatas-livros";
 import { livroNaEstante } from "@/lib/identidade-livro";
 import { celebrarAndamento, celebrarTermino } from "@/lib/celebrar";
@@ -291,6 +291,8 @@ function avisarTermino(antigo: LivroSalvo | undefined, novo: LivroSalvo, get: ()
   }
   const releitura = (novo.releituras?.length ?? 0) > (antigo?.releituras?.length ?? 0);
   if (antigo?.status === "lido" && !releitura) return;
+  // import tardio: clubes.ts já depende desta estante
+  void import("@/lib/clubes").then((c) => c.avisarChegada(novo)).catch(() => {});
   queueMicrotask(() => {
     const estado = get();
     celebrarTermino({ id: novo.id, titulo: novo.titulo, autor: novo.autor, capa: novo.capa, lidoEm: novo.lidoEm, lidoSoAno: novo.lidoSoAno }, { livros: estado.livros, meta: estado.meta }, { releitura: releitura || !!novo.releituras?.length });
@@ -378,7 +380,8 @@ export const usePerfil = create<Perfil & Acoes>()(
           const historicoStatus = livro.status && livro.status !== antigo?.status
             ? [...(antigo?.historicoStatus ?? []), { de: antigo?.status, para: livro.status, em: agora }]
             : antigo?.historicoStatus ?? livro.historicoStatus;
-          avisarTermino(antigo, { ...antigo, ...livro } as LivroSalvo, get);
+          const ajuste = ajusteDeStatus(antigo, livro, agora);
+          avisarTermino(antigo, { ...antigo, ...livro, ...ajuste } as LivroSalvo, get);
           return {
             livros: [
               ...s.livros.filter((l) => l.id !== livro.id),
@@ -386,6 +389,7 @@ export const usePerfil = create<Perfil & Acoes>()(
                 ...antigo,
                 adicionadoEm: antigo?.adicionadoEm ?? new Date().toISOString(),
                 ...livro,
+                ...ajuste,
                 historicoStatus,
                 atualizadoEm: new Date().toISOString(),
               },
@@ -406,11 +410,15 @@ export const usePerfil = create<Perfil & Acoes>()(
             id,
             atualizadoEm: new Date().toISOString(),
           };
+          const ajuste = ajusteDeStatus(antigo, dados, novo.atualizadoEm!);
+          Object.assign(novo, ajuste);
+          // numa releitura, o avanço é contado do zero, não da leitura anterior
+          const base0 = "paginaAtual" in ajuste ? undefined : antigo;
           if (novo.status && novo.status !== antigo?.status) {
             novo.historicoStatus = [...(antigo?.historicoStatus ?? []), { de: antigo?.status, para: novo.status, em: novo.atualizadoEm! }];
             if (novo.status === "pausado" || novo.status === "abandonado") novo.paradoEm = novo.atualizadoEm;
           }
-          if (((typeof dados.paginaAtual === "number" && Number.isFinite(dados.paginaAtual) && dados.paginaAtual > (antigo?.paginaAtual ?? 0)) || (typeof dados.capituloAtual==="number" && dados.capituloAtual>(antigo?.capituloAtual??0)) || (typeof dados.minutosOuvidos==="number" && dados.minutosOuvidos>(antigo?.minutosOuvidos??0)) || (typeof dados.percentualAtual==="number" && dados.percentualAtual>(antigo?.percentualAtual??0))) && (novo.status === "lendo" || (novo.status === "lido" && (fimDaLeitura(novo) ?? "") >= diaLocal()))) {
+          if (((typeof dados.paginaAtual === "number" && Number.isFinite(dados.paginaAtual) && dados.paginaAtual > (base0?.paginaAtual ?? 0)) || (typeof dados.capituloAtual==="number" && dados.capituloAtual>(base0?.capituloAtual??0)) || (typeof dados.minutosOuvidos==="number" && dados.minutosOuvidos>(base0?.minutosOuvidos??0)) || (typeof dados.percentualAtual==="number" && dados.percentualAtual>(base0?.percentualAtual??0))) && (novo.status === "lendo" || (novo.status === "lido" && (fimDaLeitura(novo) ?? "") >= diaLocal()))) {
             const d = new Date();
             const dia = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
             novo.diasLeitura = [...new Set([...(antigo?.diasLeitura ?? []), ...(novo.diasLeitura ?? []), dia])].sort();
