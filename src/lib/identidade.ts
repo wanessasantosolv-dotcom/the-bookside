@@ -51,7 +51,7 @@ export const TIPOGRAFIAS: { id: TipografiaId; nome: string; familia: string; ita
   { id: "rascunho", nome: "rascunho", familia: "var(--font-space-mono), 'Courier New', monospace", italico: false, peso: 700 },
 ];
 
-export type TemaClubeId = "capitulo-um" | "madrugada" | "fim-de-tarde" | "mesa-posta" | "constelacao" | "botanical" | "dark-academia" | "cherry-club" | "paperback" | "after-hours" | "the-editor" | "the-original" | "plot-twist" | "fine-print" | "moon-chapter" | "paperback-72" | "between-the-leaves" | "daydream" | "red-prose";
+export type TemaClubeId = "caderninho" | "capitulo-um" | "madrugada" | "fim-de-tarde" | "mesa-posta" | "constelacao" | "botanical" | "dark-academia" | "cherry-club" | "paperback" | "after-hours" | "the-editor" | "the-original" | "plot-twist" | "fine-print" | "moon-chapter" | "paperback-72" | "between-the-leaves" | "daydream" | "red-prose";
 export type TemaClube = {
   id: TemaClubeId;
   nome: string;
@@ -123,6 +123,7 @@ const NOMES_NO_CLUBE: Record<string, string> = {
 const LETRA_DA_FONTE: Record<TemaApp["fonte"], TipografiaId> = { fraunces: "editorial", playfair: "classica", "dm-serif": "retro", manrope: "moderna", inter: "limpa" };
 
 export const TEMAS_CLUBE: TemaClube[] = [
+  { id: "caderninho", nome: "caderninho", descricao: "papel pautado e anotações", escuro: false, tipografia: "rascunho", raio: 8, paleta: cor("rosa").paleta, banner: "repeating-linear-gradient(0deg, #E3DED0 0 1px, transparent 1px 22px), #F9F6EE" },
   ...TEMAS_ILUSTRADOS,
   ...TEMAS_APP.map((t): TemaClube => ({
     id: t.id as TemaClubeId, nome: NOMES_NO_CLUBE[t.id] ?? t.nome, descricao: t.descricao, escuro: false,
@@ -272,17 +273,18 @@ export type Identidade = {
 
 /** o que cada tema sugere quando o clube ainda não escolheu */
 export const PADRAO_DO_TEMA: Record<TemaClubeId, { familia: Familia; padrao: Padrao; cartoes: EstiloCartao; formato: FormatoEmblema; simbolo: Simbolo }> = {
+  caderninho: { familia: "paper", padrao: "papel", cartoes: "paper", formato: "organico", simbolo: "marcador" },
   "capitulo-um": { familia: "paper", padrao: "nenhum", cartoes: "editorial", formato: "estrela", simbolo: "nenhum" },
   "madrugada": { familia: "paper", padrao: "nenhum", cartoes: "editorial", formato: "estrela", simbolo: "nenhum" },
   "fim-de-tarde": { familia: "paper", padrao: "nenhum", cartoes: "editorial", formato: "estrela", simbolo: "nenhum" },
-  constelacao: { familia: "paper", padrao: "nenhum", cartoes: "editorial", formato: "estrela", simbolo: "nenhum" },
+  constelacao: { familia: "celestial", padrao: "nenhum", cartoes: "editorial", formato: "arco", simbolo: "lua" },
   "mesa-posta": { familia: "paper", padrao: "nenhum", cartoes: "editorial", formato: "estrela", simbolo: "nenhum" },
   botanical: { familia: "botanical", padrao: "floral", cartoes: "editorial", formato: "oval", simbolo: "flor" },
   "dark-academia": { familia: "vintage", padrao: "papel", cartoes: "vintage", formato: "exlibris", simbolo: "chave" },
-  "cherry-club": { familia: "retro", padrao: "xadrez", cartoes: "paper", formato: "postal", simbolo: "estrela" },
+  "cherry-club": { familia: "retro", padrao: "xadrez", cartoes: "paper", formato: "circulo", simbolo: "estrela" },
   paperback: { familia: "paper", padrao: "geometrico", cartoes: "minimal", formato: "circulo", simbolo: "livro" },
   "after-hours": { familia: "retro", padrao: "ondas", cartoes: "vintage", formato: "arco", simbolo: "sol" },
-  "the-editor": { familia: "minimal", padrao: "nenhum", cartoes: "minimal", formato: "circulo", simbolo: "aspas" },
+  "the-editor": { familia: "minimal", padrao: "nenhum", cartoes: "minimal", formato: "postal", simbolo: "aspas" },
   "the-original": { familia: "paper", padrao: "nenhum", cartoes: "editorial", formato: "circulo", simbolo: "livro" },
   "plot-twist": { familia: "retro", padrao: "xadrez", cartoes: "editorial", formato: "postal", simbolo: "estrela" },
   "fine-print": { familia: "minimal", padrao: "geometrico", cartoes: "editorial", formato: "circulo", simbolo: "aspas" },
@@ -527,7 +529,8 @@ export function paletaSimples(principal: string, complementar: string, escuro: b
 /** a cor do clube num tema ilustrado: a escolhida ou a de partida do tema (nulo nos outros temas e nas cores livres de antes) */
 export function corDoClube(id: Identidade): CorClube | null {
   const partida = temaDoId(id.tema).ilustrado?.cor;
-  if (!partida || id.modo === "avancado") return null;
+  if (id.modo === "avancado") return null;
+  if (!partida) return id.modo === "simples" && id.simples ? CORES_CLUBE.find((c) => c.paleta.primaria === id.simples!.principal) ?? null : null;
   if (id.modo === "tema" || !id.simples) return partida;
   return CORES_CLUBE.find((c) => c.paleta.primaria === id.simples!.principal) ?? null;
 }
@@ -653,6 +656,13 @@ function bannerDe(id: Identidade, p: Paleta, escuro = modoEscuroAtual()) {
   if (t.ilustrado) {
     const tintas = corDoClube(id)?.tintas ?? { ...cor("grafite").tintas, capa: id.simples?.principal ?? t.ilustrado.cor.tintas.capa };
     return id.padrao?.onde.includes("banner") ? capaEstampada(id.padrao.tipo, tintas) : capaIlustrada(t.ilustrado.desenho, tintas);
+  }
+  if (id.tema === "caderninho") return `linear-gradient(90deg, transparent 0 12%, ${p.primaria}66 12% 12.4%, transparent 12.4%), repeating-linear-gradient(0deg, ${p.primaria}33 0 1px, transparent 1px 22px), ${p.fundo}`;
+  if (id.modo === "simples" && !id.padrao && ["the-editor", "botanical", "dark-academia", "cherry-club"].includes(id.tema)) {
+    if (id.tema === "the-editor") return `repeating-linear-gradient(0deg, ${p.primaria}22 0 1px, transparent 1px 32px), ${p.fundo}`;
+    if (id.tema === "dark-academia") return `repeating-linear-gradient(90deg, ${p.primaria}44 0 22px, ${p.fundo} 22px 25px), ${p.fundo}`;
+    const camada = padraoCss(pd.tipo, p.primaria, 3, .35);
+    return `${camada}, ${p.fundo}`;
   }
   if (!id.padrao || !pd.onde.includes("banner")) { const perfil = temaApp(id.tema); return perfil ? bannerDoTema(perfil, escuro ? perfil.escuro : perfil.claro) : t.banner; }
   const camada = padraoCss(pd.tipo, corDoPapel(p, pd.cor), pd.escala, Math.min(0.6, pd.intensidade + 0.15));
