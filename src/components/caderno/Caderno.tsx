@@ -541,6 +541,14 @@ function Bilhete({ colar, fechar }: { colar: (texto: string, cor: string) => voi
   );
 }
 
+const COLECAO_CAPAS = [
+ {nome:"Noite literária",cor:"azul",estampa:"estrelas"},
+ {nome:"Jardim secreto",cor:"verde",estampa:"flores"},
+ {nome:"Romance vintage",cor:"rosa",estampa:"flores"},
+ {nome:"Biblioteca clássica",cor:"bordo",estampa:"lisa"},
+ {nome:"Café & livros",cor:"ameixa",estampa:"quadriculada"},
+ {nome:"Entre páginas",cor:"rosa",estampa:"quadriculada"},
+] as const;
 function Personalizar({ prefs, salvar, fechar, pdf }: { prefs: PreferenciasCaderno; salvar: (p: Partial<PreferenciasCaderno>) => void; fechar: () => void; pdf: () => void }) {
   const [nome, setNome] = useState(prefs.nome ?? "");
   const atual = capaDe(prefs.capa).id;
@@ -550,6 +558,8 @@ function Personalizar({ prefs, salvar, fechar, pdf }: { prefs: PreferenciasCader
         <span className="mb-1.5 block text-[13px] font-semibold text-ameixa">Nome na capa</span>
         <input value={nome} maxLength={40} onChange={(ev) => setNome(ev.target.value)} onBlur={() => salvar({ nome: nome.trim() || undefined })} placeholder="caderno de leitura" className={`${CAMPO} h-11`} />
       </label>
+      <p className="mt-6 mb-3 text-[13px] font-semibold text-ameixa">Coleção de capas</p>
+      <div className="grid grid-cols-3 gap-3">{COLECAO_CAPAS.map(m=><button key={m.nome} type="button" aria-pressed={atual===m.cor&&(prefs.estampa??"lisa")===m.estampa} onClick={()=>salvar({capa:m.cor,estampa:m.estampa})} className="flex flex-col items-center gap-2 text-xs text-ameixa"><span className={`relative w-full max-w-[100px] aspect-[2/3] rounded-r-lg rounded-l-sm shadow-sm flex items-center justify-center ${atual===m.cor&&(prefs.estampa??"lisa")===m.estampa?"ring-2 ring-bordo ring-offset-2":""}`} style={pano(capaDe(m.cor),m.estampa)}><span className="relative bg-[#f9f6ee] text-bordo text-center px-1 py-2 mx-2 rounded-sm font-serif leading-tight">{nome||"caderno de leitura"}</span></span>{m.nome}</button>)}</div>
       <p className="mt-6 mb-2 text-[13px] font-semibold text-ameixa">Cor da capa</p>
       <div className="flex gap-3">
         {CAPAS.map((c) => (
