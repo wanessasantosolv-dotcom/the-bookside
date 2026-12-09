@@ -74,6 +74,7 @@ export function ItemColado({ c }: { c: Colado }) {
   if (c.tipo === "estrela") return <Adesivo cor={c.cor} />;
   if (c.tipo === "fita") return <Fita cor={c.cor} estilo={{ width: "100%" }} />;
   if (c.tipo === "simbolo") return <span style={{display:"block",fontSize:"10cqw",lineHeight:1,textAlign:"center",color:c.cor}}>{c.texto}</span>;
+  if (c.tipo === "foto" && c.imagem?.startsWith("/celebracoes/")) return <img src={c.imagem} alt="Mascote Bookside" style={{width:"100%",filter:"drop-shadow(0 1px 1px #38252c44)"}} />;
   if (c.tipo === "foto") return <img src={c.imagem} alt="Foto do journal" style={{width:"100%",border:"3px solid #fffaf0"}} />;
   if (c.tipo === "texto") return <p className={css.mao} style={{color:c.cor,fontSize:"6cqw",whiteSpace:"pre-wrap",overflowWrap:"anywhere"}}>{c.texto}</p>;
   return <p className={`${css.bilhete} ${css.mao}`} style={{ backgroundColor: c.cor }}>{c.texto}</p>;
@@ -103,6 +104,11 @@ export const FolhaCaderno = memo(function FolhaCaderno({ f, ctx, novo }: { f: Fo
     </div>
   );
 });
+
+export function JournalMiniatura({modelo}:{modelo:string}) {
+  const cores=["#75132c","#ecaabb","#8fa3d8","#a9b593","#f1dfa0","#d9b98c"];
+  return <svg viewBox="0 0 100 125" aria-hidden style={{width:"100%",maxHeight:120}}><rect x="7" y="3" width="86" height="119" rx="2" fill="#faf5e9" stroke="#d9c9b6"/><path d="M20 15h59M30 20h40" stroke="#75132c" strokeWidth="2" strokeLinecap="round"/>{modelo==="bingo"?Array.from({length:9},(_,i)=><rect key={i} x={19+i%3*22} y={32+Math.floor(i/3)*22} width="19" height="19" fill={i%3===0?"#ecaabb":"none"} stroke="#b9ad98"/>):modelo==="meta"?Array.from({length:20},(_,i)=><rect key={i} x={18+i%10*6.5} y={42+Math.floor(i/10)*25} width="5.5" height="23" rx="1" fill={i<8?cores[i%6]:"none"} stroke="#b9ad98"/>):modelo==="frases"||modelo==="livre"?Array.from({length:7},(_,i)=><path key={i} d={`M20 ${34+i*10}h60`} stroke={i===2?"#ecaabb":"#d9c9b6"} strokeWidth={i===2?5:1}/>):Array.from({length:6},(_,i)=><g key={i} transform={`translate(${19+i%3*23} ${32+Math.floor(i/3)*37}) rotate(${i%2?3:-3} 9 14)`}><rect width="18" height="28" rx="1" fill={cores[i]}/><path d="M4 7h10M4 10h8" stroke="#fffaf0" strokeWidth="1"/></g>)}<path d="M78 106l3 5 5 1-5 2-3 5-2-5-5-2 5-1z" fill="#c9973a"/></svg>;
+}
 
 function conteudo(f: Folha, ctx: Contexto): ReactNode {
   const { acoes, prefs } = ctx;
