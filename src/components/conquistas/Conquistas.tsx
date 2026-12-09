@@ -7,7 +7,7 @@ import { MascoteCelebracao } from "@/components/MascoteCelebracao";
 import { SeloConquista } from "@/components/conquistas/SeloConquista";
 import { useCelebracao } from "@/lib/celebrar";
 import { calcularSelosLiterarios, type SeloLiterario, calcularConquistas, guardarVistos, niveisVistos, type Conquista, type TrilhaId } from "@/lib/conquistas";
-import { paisesDasAutoras } from "@/lib/nacionalidade";
+import { paisesDasAutoras, generosDasAutoras, type Pais, type GeneroAutoria } from "@/lib/nacionalidade";
 import { ultimaAcaoNaEstante, usePerfil, type LivroSalvo } from "@/lib/perfil-store";
 
 // ───────── os dados ─────────
@@ -149,7 +149,8 @@ type SeloGanho = SeloLiterario & { registradoEm: string };
 function AlbumLiterario() {
   const perfil = usePerfil();
   const juntas = useLeiturasJuntas(perfil.livros, true);
-  const calculados = useMemo(() => calcularSelosLiterarios({ livros: perfil.livros, meta: perfil.meta, perfil, juntas }), [perfil, juntas]);
+  const livrosComAutoria = useLivrosComAutoria(perfil.livros, !!perfil.email);
+  const calculados = useMemo(() => calcularSelosLiterarios({ livros: livrosComAutoria, meta: perfil.meta, perfil, juntas }), [perfil, juntas, livrosComAutoria]);
   const [aberto, setAberto] = useState<string | null>(null);
   const [filtro, setFiltro] = useState("todos");
   const ganhos = perfil.selosLiterarios ?? {};
@@ -337,10 +338,25 @@ function NovaConquista({ c, fechar }: { c: Conquista; fechar: () => void }) {
  * própria pessoa (guardar a leitura, terminar um livro). O que chega pela
  * sincronização só é anotado, sem festa. Espera a celebração do livro fechar.
  */
+function useLivrosComAutoria(livros: LivroSalvo[], ligado: boolean) {
+  const [dados, setDados] = useState<{ paises: Record<string, Pais | null>; generos: Record<string, GeneroAutoria | null> }>({ paises: {}, generos: {} });
+  const autores = useMemo(() => [...new Set(livros.filter(l => l.status === "lido" || l.releituras?.length).map(l => l.autor).filter(Boolean))].sort().join("\n"), [livros]);
+  useEffect(() => {
+    if (!ligado || !autores) return;
+    let ativo = true;
+    Promise.all([paisesDasAutoras(autores.split("\n")), generosDasAutoras(autores.split("\n"))]).then(([paises, generos]) => {
+      if (ativo) setDados({ paises, generos });
+    }).catch(() => {});
+    return () => { ativo = false; };
+  }, [autores, ligado]);
+  return useMemo(() => livros.map(l => ({ ...l, autoriaPais: l.autoriaPais ?? dados.paises[l.autor.toLowerCase()] ?? undefined, autoriaGenero: l.autoriaGenero ?? dados.generos[l.autor.toLowerCase()] ?? undefined })), [livros, dados]);
+}
+
 function useRegistrarSelos() {
   const perfil = usePerfil();
   const juntas = useLeiturasJuntas(perfil.livros, !!perfil.email);
-  const calculados = useMemo(() => calcularSelosLiterarios({ livros: perfil.livros, meta: perfil.meta, perfil, juntas }), [perfil, juntas]);
+  const livrosComAutoria = useLivrosComAutoria(perfil.livros, !!perfil.email);
+  const calculados = useMemo(() => calcularSelosLiterarios({ livros: livrosComAutoria, meta: perfil.meta, perfil, juntas }), [perfil, juntas, livrosComAutoria]);
   useEffect(() => {
     if (!perfil.email) return;
     const estado = usePerfil.getState();
