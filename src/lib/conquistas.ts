@@ -225,6 +225,31 @@ export function calcularSelosLiterarios({ livros, meta, perfil, juntas }: Entrad
   serie("O mundo em páginas","paises",["Passaporte literário","Cidadão do mundo"],[5,15],comPais,new Set(comPais.map(pais)).size);
   const brasileiras = comPais.filter(l=>["BR","brasil","brazil"].includes(pais(l) ?? ""));
   adicionar("brasileiros","Raízes brasileiras","O mundo em páginas",5,brasileiras,new Set(brasileiras.map(l=>l.autor.trim().toLowerCase()).filter(Boolean)).size);
+  const grupos = {
+    americaLatina: "AR BO BR CL CO CR CU DO EC SV GT HT HN MX NI PA PY PE UY VE",
+    africa: "DZ AO BJ BW BF BI CV CM CF TD KM CG CD DJ EG GQ ER SZ ET GA GM GH GN GW CI KE LS LR LY MG MW ML MR MU MA MZ NA NE NG RW ST SN SC SL SO ZA SS SD TZ TG TN UG ZM ZW",
+    asia: "AF AM AZ BH BD BT BN KH CN CY GE IN ID IR IQ IL JP JO KZ KW KG LA LB MY MV MN MM NP KP KR OM PK PS PH QA SA SG LK SY TJ TH TL TR TM AE UZ VN YE",
+    europa: "AL AD AT BY BE BA BG HR CZ DK EE FI FR DE GR HU IS IE IT XK LV LI LT LU MT MD MC ME NL MK NO PL PT RO RU SM RS SK SI ES SE CH UA GB VA",
+    americaNorte: "AG BS BB BZ CA CR CU DM DO SV GD GT HT HN JM MX NI PA KN LC VC TT US",
+    americaSul: "AR BO BR CL CO EC GY PY PE SR UY VE",
+    oceania: "AU FJ KI MH FM NR NZ PW PG WS SB TO TV VU",
+    lusofonos: "AO BR CV GW MZ PT ST TL GQ",
+  };
+  const pertence = (l: LivroSalvo, grupo: string) => !!l.autoriaPais?.codigo && grupo.split(" ").includes(l.autoriaPais.codigo.toUpperCase());
+  const autoresDistintos = (ls: LivroSalvo[]) => new Set(ls.map(l=>l.autor.trim().toLowerCase()).filter(Boolean)).size;
+  for (const [id,nome,grupo] of [
+    ["latinoamericanos","Do lado de cá",grupos.americaLatina],
+    ["africa","Vozes da África",grupos.africa],
+    ["asia","Do outro lado do mundo",grupos.asia],
+  ]) {
+    const fontes = comPais.filter(l=>pertence(l,grupo));
+    adicionar(id,nome,"O mundo em páginas",5,fontes,autoresDistintos(fontes));
+  }
+  const continentes = [grupos.africa,grupos.asia,grupos.europa,grupos.americaNorte,grupos.americaSul,grupos.oceania];
+  const fontesContinentes = comPais.filter(l=>continentes.some(g=>pertence(l,g)));
+  adicionar("continentes","Sem fronteiras","O mundo em páginas",6,fontesContinentes,continentes.filter(g=>fontesContinentes.some(l=>pertence(l,g))).length);
+  const lusofonos = comPais.filter(l=>pertence(l,grupos.lusofonos));
+  adicionar("lusofonos","Nossa língua, muitas histórias","O mundo em páginas",3,lusofonos,new Set(lusofonos.map(pais)).size);
   const mulheresPais = mulheres.flat().filter(l=>l.autoriaGenero==="feminina" && !!l.autoriaPais?.nome);
   adicionar("mulheres-mundo","Mulheres do mundo","Vozes que merecem ser ouvidas",5,mulheresPais,new Set(mulheresPais.map(pais)).size);
 
