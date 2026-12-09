@@ -2,15 +2,13 @@
 
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { AjustarFoto } from "@/components/AjustarFoto";
 import { CapaLivro } from "@/components/CapaLivro";
 import { useClube } from "@/components/clube/Contexto";
-import { Emblema, IconeSimbolo } from "@/components/clube/Emblema";
-import { anel, Cores, Fundo, Letras, Temas } from "@/components/clube/TemaECor";
+import { Emblema } from "@/components/clube/Emblema";
+import { Cores, Temas } from "@/components/clube/TemaECor";
 import { editarClube } from "@/lib/clubes";
 import { corDoLivro } from "@/lib/cores";
-import { capaIlustrada } from "@/lib/artes-clube";
-import { capaEstampada, comCor, corDoClube, emblemaDe, estiloDaIdentidade, fundoEscuro, lerIdentidade, NOME_FORMATO, NOME_SIMBOLO, PADRAO_DO_TEMA, paletaDe, temaDoId, TEMAS_ILUSTRADOS, type CorClube, type FormatoEmblema, type Identidade, type Padrao, type Simbolo } from "@/lib/identidade";
+import { comCor, emblemaDe, estiloDaIdentidade, lerIdentidade, paletaDe, temaDoId, type CorClube, type Identidade } from "@/lib/identidade";
 
 /*
  * A identidade do clube, editada no próprio clube: tocar na capa, no selo ou no
@@ -25,11 +23,7 @@ type Aba = (typeof ABAS)[number];
 type Visual = { id: Identidade | null; foto: string | null; capa: string | null };
 
 const BASE: Identidade = { v: 1, tema: "capitulo-um", modo: "tema" };
-const SELOS: FormatoEmblema[] = ["estrela", "circulo", "postal"];
-const DO_SELO: Simbolo[] = ["nenhum", "livro-aberto", "lua", "sol", "flor", "chave", "marcador"];
-const ESTAMPAS: [Padrao, string][] = [["nenhum", "lisa"], ["listras", "listras"], ["xadrez", "xadrez"], ["vichy", "vichy"], ["bolas", "bolinhas"], ["zigue", "zigue-zague"]];
 const VAO = "ring-offset-creme-quente";
-const acao = "min-h-11 flex-none text-[14px] font-semibold text-bordo";
 
 function Lapis({ className }: { className: string }) {
   return (
@@ -60,9 +54,6 @@ export function EditorIdentidade({ aoFechar }: { aoFechar: () => void }) {
   const [sobre, setSobre] = useState(clube.descricao ?? "");
   const [aba, setAba] = useState<Aba>("tema");
   const [estado, setEstado] = useState<"parado" | "salvando" | "erro">("parado");
-  const [ajustando, setAjustando] = useState<{ src: string; qual: "foto" | "capa" } | null>(null);
-  const escolherFoto = useRef<HTMLInputElement>(null);
-  const escolherCapa = useRef<HTMLInputElement>(null);
   const ultima = useRef("");
 
   const id = v.id ?? BASE;
@@ -79,7 +70,6 @@ export function EditorIdentidade({ aoFechar }: { aoFechar: () => void }) {
     setV({ ...v, ...x });
     setEstado("parado");
   };
-  const mudarId = (x: Partial<Identidade>, chave = "", resto: Partial<Visual> = {}) => mudar({ ...resto, id: { ...id, ...x } }, chave);
   const desfazer = () => {
     const u = antes.at(-1);
     if (!u) return;
@@ -126,13 +116,6 @@ export function EditorIdentidade({ aoFechar }: { aoFechar: () => void }) {
     return () => { raiz.style.overflow = anterior; };
   }, []);
 
-  const entrada = (qual: "foto" | "capa") => (
-    <input ref={qual === "foto" ? escolherFoto : escolherCapa} type="file" accept="image/*" tabIndex={-1} className="sr-only" aria-label={qual === "foto" ? "Foto do clube" : "Foto de capa do clube"} onChange={(ev) => { const f = ev.target.files?.[0]; if (f) setAjustando({ src: URL.createObjectURL(f), qual }); ev.target.value = ""; }} />
-  );
-  const fecharAjuste = () => {
-    if (ajustando) URL.revokeObjectURL(ajustando.src);
-    setAjustando(null);
-  };
   const comSelo = !v.foto || (!!v.id && e.noAvatar);
 
   return createPortal(
@@ -195,21 +178,6 @@ export function EditorIdentidade({ aoFechar }: { aoFechar: () => void }) {
           {ABAS.map((a) => <button key={a} type="button" aria-pressed={aba === a} onClick={() => setAba(a)} className={`h-14 border-t-[3px] text-[13px] font-semibold lg:border-t-0 lg:border-b-[3px] ${aba === a ? "border-bordo text-bordo" : "border-transparent text-cinza"}`}>{a === "tema" ? "tema" : "cor principal"}</button>)}
         </nav>
       </div>
-      {entrada("foto")}
-      {entrada("capa")}
-      {ajustando ? (
-        <AjustarFoto
-          src={ajustando.src}
-          formato={ajustando.qual === "foto" ? "foto" : "clube"}
-          onCancelar={fecharAjuste}
-          onPronto={(url) => {
-            if (ajustando.qual === "capa") mudar({ capa: url });
-            // quem escolhe uma foto quer vê-la: o selo sai do lugar dela
-            else mudar({ foto: url, id: v.id?.emblema ? { ...v.id, emblema: { ...v.id.emblema, noAvatar: false } } : v.id });
-            fecharAjuste();
-          }}
-        />
-      ) : null}
     </div>,
     document.body,
   );
