@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { CartaoDoClube } from "@/components/clube/CartaoDoClube";
 import { useClube } from "@/components/clube/Contexto";
 import { Emblema } from "@/components/clube/Emblema";
 import { emblemaDe, lerIdentidade, paletaDe } from "@/lib/identidade";
@@ -44,36 +45,43 @@ export function TopoDoClube() {
   ];
   return (
     <header className="bg-creme">
-      <div style={banner ? { background: "var(--club-banner)" } : undefined} className={`relative overflow-hidden lg:mt-6 lg:rounded-2xl ${alto ? "h-28 bg-rosa-fundo sm:h-36" : "h-14"}`}>
-        {clube.capa ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={clube.capa} alt="" className="size-full object-cover" />
-        ) : null}
-        <Link
-          href="/comunidade"
-          aria-label="Voltar para seus clubes"
-          className={`absolute top-2 left-3 grid size-10 place-items-center rounded-full text-lg text-bordo ${alto ? "bg-creme/90 shadow-sm" : "lg:-left-2"}`}
-        >
-          ←
-        </Link>
-        <Link
-          href={`${base}/ajustes`}
-          aria-label="Ajustes do clube"
-          className={`absolute top-2 right-3 grid size-10 place-items-center rounded-full text-lg text-bordo ${alto ? "bg-creme/90 shadow-sm" : "lg:-right-2"}`}
-        >
-          ⋯
-        </Link>
-      </div>
-      {/* foto e nome lado a lado; só a foto sobe na capa (relative: senão a capa fica por cima). Logo embaixo, o menu. O bloco da fase mora na aba Leitura. */}
-      <div className={`flex gap-3 px-6 lg:px-0 ${clube.capa ? "items-start lg:pl-4" : "items-end"}`}>
-        <div className={`relative flex-none ${clube.capa ? "-mt-7" : ""}`}>
-          <FotoDoClube tamanho={64} />
+      {/* na primeira aba, o perfil completo; nas outras, um topo curto para o conteúdo aparecer logo */}
+      {rota === base ? (
+        <CartaoDoClube foto={<FotoDoClube tamanho={72} />} />
+      ) : (
+        <>
+        <div style={banner ? { background: "var(--club-banner)" } : undefined} className={`relative overflow-hidden lg:mt-6 lg:rounded-2xl ${alto ? "h-28 bg-rosa-fundo sm:h-36" : "h-14"}`}>
+          {clube.capa ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={clube.capa} alt="" className="size-full object-cover" />
+          ) : null}
+          <Link
+            href="/comunidade"
+            aria-label="Voltar para seus clubes"
+            className={`absolute top-2 left-3 grid size-10 place-items-center rounded-full text-lg text-bordo ${alto ? "bg-creme/90 shadow-sm" : "lg:-left-2"}`}
+          >
+            ←
+          </Link>
+          <Link
+            href={`${base}/ajustes`}
+            aria-label="Ajustes do clube"
+            className={`absolute top-2 right-3 grid size-10 place-items-center rounded-full text-lg text-bordo ${alto ? "bg-creme/90 shadow-sm" : "lg:-right-2"}`}
+          >
+            ⋯
+          </Link>
         </div>
-        <div className={`min-w-0 pb-1 ${clube.capa ? "pt-2" : ""}`}>
-          <h1 className="truncate font-revista text-[26px] leading-tight text-ameixa">{comLetra ? <span className="font-revista tracking-normal">{clube.nome}</span> : clube.nome}</h1>
-          {clube.descricao ? <p className="line-clamp-2 text-[13px] leading-snug text-cinza">{clube.descricao}</p> : null}
+        {/* foto e nome lado a lado; só a foto sobe na capa (relative: senão a capa fica por cima). Logo embaixo, o menu. O bloco da fase mora na aba Leitura. */}
+        <div className={`flex gap-3 px-6 lg:px-0 ${clube.capa ? "items-start lg:pl-4" : "items-end"}`}>
+          <div className={`relative flex-none ${clube.capa ? "-mt-7" : ""}`}>
+            <FotoDoClube tamanho={64} />
+          </div>
+          <div className={`min-w-0 pb-1 ${clube.capa ? "pt-2" : ""}`}>
+            <h1 className="truncate font-revista text-[26px] leading-tight text-ameixa">{comLetra ? <span className="font-revista tracking-normal">{clube.nome}</span> : clube.nome}</h1>
+            {clube.descricao ? <p className="line-clamp-2 text-[13px] leading-snug text-cinza">{clube.descricao}</p> : null}
+          </div>
         </div>
-      </div>
+        </>
+      )}
       {/* o mesmo menu em pílula do perfil: a aba ativa cresce e mostra o nome */}
       <nav aria-label="Seções do clube" className="mt-4 px-6 lg:px-0">
         <div className="flex items-center gap-1 rounded-pill bg-linha/60 p-1">
