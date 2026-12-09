@@ -147,7 +147,7 @@ export function JornadaEmFaixas({ de }: { de?: { livros: LivroSalvo[]; meta: num
       id: "ano", tela: alheia ? "o ano" : "o seu ano", categoria: alheia ? "o ano" : "seu ano", titulo: contar(n.total),
       sub: !n.meta ? `em ${visivel}` : n.faltam ? `${n.faltam === 1 ? "falta 1" : `faltam ${numero(n.faltam)}`} para a meta de ${numero(n.meta)}` : `meta de ${numero(n.meta)} alcançada`,
       visual: estrelas ? (
-        <span aria-hidden className="flex flex-wrap gap-1 text-[var(--acento)]">
+        <span aria-hidden className="flex flex-wrap gap-1 text-bordo">
           {Array.from({ length: estrelas }, (_, i) => <Estrela key={i} className={`w-4 ${i < cheias ? "" : "opacity-20"}`} />)}
         </span>
       ) : null,
@@ -164,7 +164,7 @@ export function JornadaEmFaixas({ de }: { de?: { livros: LivroSalvo[]; meta: num
         sub: contar(max),
         visual: (
           <span aria-hidden className="flex h-[30px] flex-none items-end gap-[3px] lg:h-11">
-            {porMes.map((q, m) => <span key={m} style={{ height: q ? `${(q / max) * 100}%` : 2 }} className={`w-[5px] rounded-[2px] lg:w-2 ${q === max ? "bg-[var(--acento)]" : q ? "bg-[#8297d1]" : "bg-[var(--texto)] opacity-15"}`} />)}
+            {porMes.map((q, m) => <span key={m} style={{ height: q ? `${(q / max) * 100}%` : 2 }} className={`w-[5px] rounded-[2px] lg:w-2 ${q === max ? "bg-bordo" : q ? "bg-[#8297d1]" : "bg-[var(--texto)] opacity-15"}`} />)}
           </span>
         ),
         detalhe: <DetalheMeses key={visivel} n={n} inicial={cheios[0]} />,
@@ -189,7 +189,7 @@ export function JornadaEmFaixas({ de }: { de?: { livros: LivroSalvo[]; meta: num
       lista.push({
         id: "marcantes", tela: "os que marcaram", categoria: marcante.rotulo, titulo: tituloLimpo(marcante.livro.titulo),
         sub: marcante.valor,
-        visual: <span aria-hidden className="absolute right-5 -bottom-7 lg:right-7"><CapaLivro titulo={marcante.livro.titulo} capa={marcante.livro.capa} cor={corDoLivro(marcante.livro.id)} className="w-[68px] rotate-[5deg] lg:w-[96px]" /></span>,
+        visual: <span aria-hidden className="absolute right-5 -bottom-7 lg:right-7"><CapaLivro titulo={marcante.livro.titulo} capa={marcante.livro.capa} cor={corDoLivro(marcante.livro.id)} className="w-[68px] rotate-[5deg] shadow-[0_10px_24px_-8px_rgba(0,0,0,.55)] lg:w-[96px] [&>span:last-child]:hidden" /></span>,
         detalhe: <DetalheMarcantes key={visivel} n={n} alheia={alheia} />,
       });
 
@@ -329,7 +329,7 @@ export function JornadaEmFaixas({ de }: { de?: { livros: LivroSalvo[]; meta: num
   const guardar = (id: Id) => (el: HTMLButtonElement | null) => { if (el) lugares.current.set(id, el); else lugares.current.delete(id); };
   // dois blocos por fileira no celular; os largos valem por dois, e o que sobra cresce para não deixar buraco
   const bloco = (largo: boolean) =>
-    `relative flex min-w-0 flex-col overflow-hidden rounded-2xl px-3.5 py-3 text-left lg:min-h-[156px] lg:px-5 lg:py-4 ${largo ? "min-h-[92px] grow-[2] basis-full lg:basis-[45%]" : "min-h-[116px] grow basis-[40%] lg:basis-[20%]"} ${css.bloquinho}`;
+    `relative flex min-w-0 flex-col overflow-hidden rounded-[24px] px-4 pt-3.5 pb-3.5 text-left lg:min-h-[156px] lg:px-5 lg:py-4 ${largo ? "min-h-[92px] grow-[2] basis-full lg:basis-[45%]" : "min-h-[116px] grow basis-[40%] lg:basis-[20%]"} ${css.bloquinho}`;
   const proxima = faixaAberta && faixas.length > 1 ? faixas[(faixas.indexOf(faixaAberta) + 1) % faixas.length] : null;
   const faixaAnterior = faixas.find((f) => f.id === anterior);
 
@@ -358,26 +358,38 @@ export function JornadaEmFaixas({ de }: { de?: { livros: LivroSalvo[]; meta: num
           {linhas.map((f) => {
             const largo = f.id === "marcantes";
             return (
-              <button key={f.id} ref={guardar(f.id)} type="button" onClick={() => abrir(f.id)} className={`${bloco(largo)} ${css[f.id]}`}>
-                <span className={`block text-[13px] leading-5 opacity-80 lg:text-[14px] ${largo ? "pr-24 lg:pr-32" : ""}`}>{largo && f.sub ? `${f.categoria} · ${f.sub}` : f.categoria}</span>
-                <span className={`line-clamp-2 text-[20px] leading-[1.2] tracking-[-.03em] break-words text-[var(--acento)] lg:text-[25px] ${largo ? "pr-24 lg:pr-32" : ""}`}>{f.titulo}</span>
-                {largo ? f.visual : <span className="mt-auto flex pt-2.5">{f.visual}</span>}
+              <button key={f.id} ref={guardar(f.id)} type="button" onClick={() => abrir(f.id)} className={`${bloco(largo)} ${css[f.id]} ${largo ? css.destaque : ""}`}>
+                {largo ? (
+                  // o destaque tem a cara do cartão de leitura do início: bordô, título de livro e estrela manteiga
+                  <>
+                    <span className="block pr-24 text-[13px] leading-5 opacity-85 lg:pr-32 lg:text-[14px]">{f.categoria}</span>
+                    <span className="line-clamp-2 pr-24 font-revista text-[21px] leading-[1.15] break-words lg:pr-32 lg:text-[26px]">{f.titulo}</span>
+                    {f.sub ? <span className="mt-auto flex items-center gap-1.5 pt-2 pr-24 text-[14px] text-[#f1dfa0] lg:pr-32"><Estrela className="size-3.5" />{f.sub.replace(/\s*★/g, "")}</span> : null}
+                    {f.visual}
+                  </>
+                ) : (
+                  <>
+                    <span className="block text-[15px] leading-5 font-semibold lg:text-[16px]">{f.categoria}</span>
+                    <span className="mt-1 line-clamp-2 text-[20px] leading-[1.2] font-medium tracking-[-.03em] break-words text-bordo lg:text-[24px]">{f.titulo}</span>
+                    <span className="mt-auto flex pt-2.5">{f.visual}</span>
+                  </>
+                )}
               </button>
             );
           })}
           {/* a meta em estrelas fecha a grade do computador; no celular ela já está no topo */}
           {n.total && doAno.visual ? (
             <button type="button" onClick={() => abrir("ano")} className={`${bloco(true)} max-lg:hidden ${css.ano}`}>
-              <span className="block text-[14px] leading-5 opacity-80">meta de {numero(n.meta ?? 0)}</span>
-              <span className="text-[25px] leading-[1.2] tracking-[-.03em] text-[var(--acento)]">{n.faltam ? `${n.faltam === 1 ? "falta" : "faltam"} ${numero(n.faltam)}` : "alcançada"}</span>
+              <span className="block text-[16px] leading-5 font-semibold">meta de {numero(n.meta ?? 0)}</span>
+              <span className="mt-1 text-[24px] leading-[1.2] font-medium tracking-[-.03em] text-bordo">{n.faltam ? `${n.faltam === 1 ? "falta" : "faltam"} ${numero(n.faltam)}` : "alcançada"}</span>
               <span className="mt-auto flex pt-2.5">{doAno.visual}</span>
             </button>
           ) : null}
           {/* só o que já foi cumprido; começar um desafio é na comunidade */}
           {cumpridos.length ? (
             <Link href="/comunidade?aba=desafios&concluidos=1" className={`${bloco(true)} lg:!min-h-[92px] ${css.desafios}`}>
-              <span className="block pr-44 text-[13px] leading-5 opacity-80 lg:text-[14px]">{cumpridos.length === 1 ? "desafio cumprido" : "desafios cumpridos"}</span>
-              <span className="line-clamp-2 pr-44 text-[20px] leading-[1.2] tracking-[-.03em] break-words text-[var(--acento)] lg:text-[25px]">{cumpridos.length === 1 ? cumpridos[0].titulo : numero(cumpridos.length)}</span>
+              <span className="block pr-44 text-[15px] leading-5 font-semibold lg:text-[16px]">{cumpridos.length === 1 ? "desafio cumprido" : "desafios cumpridos"}</span>
+              <span className="mt-1 line-clamp-2 pr-44 text-[20px] leading-[1.2] font-medium tracking-[-.03em] break-words text-bordo lg:text-[24px]">{cumpridos.length === 1 ? cumpridos[0].titulo : numero(cumpridos.length)}</span>
               <span aria-hidden className="absolute top-1/2 right-4 flex -translate-y-1/2 gap-1.5">
                 {cumpridos.slice(0, 3).map((d) => <SeloIlustrado key={d.id} d={d} className="w-[52px]" />)}
               </span>
