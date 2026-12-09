@@ -19,7 +19,7 @@ import { generosValidosDoLivro } from "@/lib/genero-seguro";
 import { usePerfil } from "@/lib/perfil-store";
 import { useMeuId } from "@/lib/social";
 
-const MARCA = ["#ecaabb", "#d5dd76", "#c9d3f2", "#f1dfa0"];
+const MARCA = ["#ecaabb", "#f1dfa0", "#d5dd76", "#c9d3f2"];
 const titulo = "mb-3.5 text-[21px] leading-tight font-medium tracking-[-.025em]";
 const bloco = "rounded-[20px] bg-creme-quente";
 const Icone = ({ d }: { d: string }) => (
@@ -190,12 +190,11 @@ export function ResultadoCarta({
                 )}
               </p>
               <div aria-hidden className="mt-6 flex items-center justify-center gap-2"><span className="h-px w-10 bg-[#e5d594]" /><Estrela cor="#e5d594" tamanho={13} /><span className="h-px w-10 bg-[#e5d594]" /></div></div>
-              <dl className="mt-8 grid grid-cols-1 gap-x-6 sm:grid-cols-2">
+              <dl className="mt-6 grid grid-cols-2 gap-x-5 gap-y-5 px-1 sm:gap-x-8 sm:px-2">
                 {FICHA[k].map((x, n) => (
-                  <div key={n} className="flex gap-3 border-b border-bege py-3.5">
-                    <span className="mt-1 flex-none text-bordo"><Icone d={["M4 19l4-1 11-11-3-3L5 15zM14 6l3 3","M12 6v15M3 4c4-1 7 0 9 2 2-2 5-3 9-2v15c-4-1-7 0-9 2-2-2-5-3-9-2z","M12 3v12M12 19v2","M12 3a9 9 0 1 0 9 9M12 7v5l3 2"][n]} /></span>
-                    <div><dt className="font-revista text-[14px] italic text-bordo">{ROTULOS_FICHA[n]}</dt>
-                    <dd className="mt-1 text-[15px] leading-[1.4] font-medium">{x}</dd></div>
+                  <div key={n} className="min-w-0">
+                    <dt className="font-sans text-[12px] leading-snug font-semibold text-bordo">{ROTULOS_FICHA[n]}</dt>
+                    <dd className="mt-1 font-sans text-[14px] leading-[1.45] font-normal text-ameixa">{x}</dd>
                   </div>
                 ))}
               </dl>
