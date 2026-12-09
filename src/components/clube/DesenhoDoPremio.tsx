@@ -1,4 +1,4 @@
-import type { PremioId } from "@/components/clube/premios";
+import type { PremioId } from "@/components/clube/retrato";
 
 /* Os desenhos dos prêmios: traço grosso e cores chapadas, sobre um círculo claro
    (funcionam com qualquer tema de clube). */

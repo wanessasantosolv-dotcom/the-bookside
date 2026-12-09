@@ -6,13 +6,13 @@ import { CapaAuto } from "@/components/CapaAuto";
 import { useClube } from "@/components/clube/Contexto";
 import { anoDe, GradeSelos, selos, useDadosDoClube } from "@/components/clube/Conquistas";
 import { PeriodoDoClube, useAnosDoClube } from "@/components/clube/Periodo";
-import { PremiosDoClube } from "@/components/clube/PremiosDoClube";
+import { RetratoDoClube } from "@/components/clube/RetratoDoClube";
 import { QuemFazOClube } from "@/components/clube/QuemFazOClube";
 import { Titulo } from "@/components/ui/Titulo";
 
 /**
  * A jornada do clube: só o que é do clube inteiro. A retrospectiva vem na frente;
- * depois quem faz o clube e o que cada pessoa trouxe.
+ * depois quem faz o clube, o retrato do grupo e o jeitinho de cada pessoa.
  */
 
 const MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
@@ -89,7 +89,7 @@ export function JornadaDoClube() {
       ) : null}
 
       <QuemFazOClube />
-      <PremiosDoClube d={d} ano={ano} />
+      <RetratoDoClube d={d} ano={ano} />
 
       {listaSelos.length ? (
         <details className="mt-8 border-t border-linha pt-2">
