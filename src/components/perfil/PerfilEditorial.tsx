@@ -355,7 +355,7 @@ export function PerfilEditorial({
   const gostos = gostosDe(p);
   const autor = autorMaisLido(lidos);
   const carta = p.cartaLiteraria;
-  const pessoa = { nome, foto: p.foto, frase: p.frase, capa: p.capa, favoritos };
+  const pessoa = { nome, foto: p.foto, frase: p.frase, capa: p.capa, capaImagem: p.capaImagem, capaPosY: p.capaPosY, favoritos };
   const dados = [
     ...(gostos ? [{ rotulo: "gosta de", valor: gostos }] : proprio ? [{ rotulo: "gosta de", valor: <Link href="/criar-perfil/gostos" className="underline underline-offset-4">contar o que gosta de ler</Link> }] : []),
     ...(autor ? [{ rotulo: "mais leu", valor: nomeDePessoa(autor) }] : []),
@@ -381,8 +381,8 @@ export function PerfilEditorial({
           ) : null}
         </header>
 
-        <div className="px-5 lg:grid lg:grid-cols-[400px_minmax(0,1fr)] lg:items-start lg:gap-14 lg:px-0">
-          <div className="lg:sticky lg:top-6">
+        <div className="px-5 lg:px-0">
+          <div>
             <Carteirinha
               p={pessoa}
               escuro={modoEscuro}
@@ -392,12 +392,15 @@ export function PerfilEditorial({
               dados={dados}
               onCitacao={proprio ? () => setEscolhendo(true) : undefined}
             />
-            {proprio ? null : <div className="mt-3">{acoesDela}</div>}
-            {!proprio && match ? <div className="mt-2"><Afinidade match={match} favoritosDela={favoritos} /></div> : null}
+            {proprio ? null : <div className="mt-3 lg:max-w-[320px]">{acoesDela}</div>}
+            {!proprio && match ? <div className="mt-2 lg:max-w-[520px]"><Afinidade match={match} favoritosDela={favoritos} /></div> : null}
           </div>
-          <div className="mt-6 min-w-0 space-y-7 lg:mt-0">
-            <LendoAgora lendo={lendo} proprio={proprio} />
-            <UltimasLeituras lidos={lidos} href={proprio ? "/estantes/lidos" : `${base}/estantes/lidos`} />
+          <div className="mt-6 min-w-0 space-y-7 lg:mt-9 lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-14 lg:space-y-0 [&>*]:min-w-0">
+            <div className="space-y-7">
+              <LendoAgora lendo={lendo} proprio={proprio} />
+              <UltimasLeituras lidos={lidos} href={proprio ? "/estantes/lidos" : `${base}/estantes/lidos`} />
+            </div>
+            <div className="space-y-7">
             <Resenhas p={p} onTodas={() => abrir("resenhas")} />
             {proprio ? <MeuCaderninho p={p} /> : (
               <div>
@@ -405,6 +408,7 @@ export function PerfilEditorial({
                 <button type="button" onClick={() => abrir("estantes")} className={linhaFinal}><span className="font-semibold text-[var(--acc)]">ver as estantes</span></button>
               </div>
             )}
+            </div>
           </div>
         </div>
       </div>

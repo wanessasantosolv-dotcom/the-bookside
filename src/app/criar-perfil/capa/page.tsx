@@ -19,7 +19,7 @@ export default function CapaPage() {
       descricao="é o que as pessoas veem quando abrem o seu perfil. dá para trocar depois."
       rodape={<BotaoLink href="/criar-perfil/frase">continuar</BotaoLink>}
     >
-      <Frente estatica escuro={escuro} p={{ nome: p.nome, foto: p.foto, frase: p.frase, capa: p.capa, favoritos: [] }} sub={<p className="text-[13px]">@{p.usuario || "seu.nome"}</p>} />
+      <Frente estatica escuro={escuro} p={{ nome: p.nome, foto: p.foto, frase: p.frase, capa: p.capa, capaImagem: p.capaImagem, capaPosY: p.capaPosY, favoritos: [] }} sub={<p className="text-[13px]">@{p.usuario || "seu.nome"}</p>} />
       <div className="mt-5 flex justify-center"><EscolherCor capa={p.capa} onMudar={(capa) => p.atualizar({ capa })} /></div>
     </Passo>
   );
