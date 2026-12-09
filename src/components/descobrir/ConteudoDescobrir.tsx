@@ -8,7 +8,8 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CapaAuto } from "@/components/CapaAuto";
-import { EntreLeitores, PorAfinidade } from "@/components/descobrir/Secoes";
+import { supabase } from "@/lib/supabase";
+import type { EstantePropria, LivroSalvo } from "@/lib/perfil-store";
 import { AdicionarALista } from "@/components/descoberta/AdicionarALista";
 import { FileirasDeClimas, PeloClima, TextoDoLivro } from "@/components/descobrir/PeloClima";
 import { pistaDe } from "@/lib/livreiro-acervo";
@@ -88,8 +89,8 @@ export function ConteudoDescobrir({ integrado = false }: { integrado?: boolean }
               <ConviteEntrelinhas />
             </div>
             <div className="order-3 min-w-0 lg:col-span-2 lg:order-none"><PeloClima explorar={explorar} /></div>
-            <EntreLeitores estantes={estantes} />
-            <div className="order-5 flex min-w-0 flex-col gap-8 lg:col-span-2 lg:order-none lg:gap-6"><PorAfinidade /><FileirasDeClimas /></div>
+            <EstantesDaComunidade />
+            <div className="order-5 flex min-w-0 flex-col gap-8 lg:col-span-2 lg:order-none lg:gap-6"><FileirasDeClimas /></div>
           </div>
         ) : null}
       </div>
@@ -370,4 +371,61 @@ function UmaPorVez({ estantes }: { estantes: Awaited<ReturnType<typeof estantesD
       ) : null}
     </section>
   );
+}
+
+type EstanteComunidade = { dono: string; criador: string; estante: EstantePropria; livros: LivroSalvo[] };
+function EstantesDaComunidade() {
+  const [listas, setListas] = useState<EstanteComunidade[] | null>(null);
+  const [erro, setErro] = useState(false);
+  const [aberta, setAberta] = useState<EstanteComunidade | null>(null);
+  const [aviso, setAviso] = useState("");
+  const meus = usePerfil(s => s.livros);
+  const guardar = usePerfil(s => s.guardarLivro);
+  useEffect(() => {
+    let ativo = true;
+    async function carregar() {
+      if (!supabase) { if (ativo) setListas([]); return; }
+      const { data, error } = await supabase.from("perfis_publicos").select("id,nome,usuario,estantes:dados->estantesProprias,livros:dados->livros").not("usuario","is",null).order("atualizado_em",{ascending:false}).limit(100);
+      if (!ativo) return;
+      if (error) { setErro(true); setListas([]); return; }
+      const resultado: EstanteComunidade[] = [];
+      for (const p of data ?? []) {
+        const estantes = (p.estantes ?? []) as unknown as EstantePropria[];
+        const livros = (p.livros ?? []) as unknown as LivroSalvo[];
+        for (const e of estantes) {
+          if (e.publica !== true) continue;
+          const itens = new Map<string,LivroSalvo>();
+          for (const l of [...(e.livros ?? []), ...livros.filter(l => l.estantes?.includes(e.id))]) itens.set(l.id,{id:l.id,titulo:l.titulo,autor:l.autor,capa:l.capa,paginas:l.paginas});
+          resultado.push({dono:p.id,criador:p.nome || p.usuario || "leitor",estante:e,livros:[...itens.values()]});
+        }
+      }
+      setListas(resultado);
+      const params = new URLSearchParams(window.location.search);
+      const alvo = resultado.find(l => l.dono === params.get("criador") && l.estante.id === params.get("estante"));
+      if (alvo) setAberta(alvo);
+    }
+    void carregar().catch(() => {if(ativo){setErro(true);setListas([]);}});
+    return () => {ativo=false;};
+  },[]);
+  async function compartilhar(l: EstanteComunidade) {
+    const url = new URL("/inicio",window.location.origin);
+    url.searchParams.set("aba","descobrir"); url.searchParams.set("criador",l.dono); url.searchParams.set("estante",l.estante.id);
+    try {
+      if(navigator.share) await navigator.share({title:l.estante.nome,url:url.toString()});
+      else {await navigator.clipboard.writeText(url.toString());setAviso("link copiado!");}
+    } catch {setAviso("não foi possível compartilhar agora");}
+  }
+  return <section className="order-4 min-w-0 lg:col-span-2 lg:order-none">
+    <div className="mb-3 flex items-center justify-between gap-2"><h2 className="font-revista text-[20px] text-ameixa lg:font-sans lg:text-[16px] lg:font-semibold">estantes públicas</h2><Link href="/estantes/nova" className="text-xs font-semibold text-bordo">criar estante</Link></div>
+    <p className="mb-3 text-[13px] text-cinza">descubra listas criadas por outros leitores.</p>
+    {listas === null ? <p className="text-sm text-cinza">carregando…</p> : !listas.length ? <p className="rounded-xl border border-linha p-4 text-sm text-cinza">{erro ? "não conseguimos carregar as estantes agora." : "ainda não há estantes públicas por aqui."}</p> : <div className="flex gap-3 overflow-x-auto pb-2">{listas.map(l => <button key={l.dono+":"+l.estante.id} type="button" onClick={()=>{setAberta(l);setAviso("");}} className="w-[220px] shrink-0 rounded-xl border border-linha bg-creme-quente p-3 text-left">
+      <div className="flex h-[90px] items-end gap-1 overflow-hidden">{l.livros.slice(0,4).map(b=><span key={b.id} className="block w-[48px] shrink-0"><CapaAuto livro={b} className="w-full" /></span>)}</div>
+      <span className="mt-2 block truncate font-semibold text-ameixa">{l.estante.nome}</span><span className="block truncate text-xs text-cinza">por {l.criador} · {l.livros.length} livros</span>
+    </button>)}</div>}
+    {aberta && <div className="mt-4 rounded-xl border border-linha bg-creme-quente p-4"><div className="flex items-start justify-between gap-3"><div><h3 className="font-revista text-xl text-ameixa">{aberta.estante.nome}</h3><p className="text-xs text-cinza">por {aberta.criador}</p></div><button type="button" onClick={()=>setAberta(null)} className="min-h-10 text-sm text-bordo">fechar</button></div>
+      {aberta.estante.descricao && <p className="mt-2 text-sm text-tinta-suave">{aberta.estante.descricao}</p>}
+      <button type="button" onClick={()=>void compartilhar(aberta)} className="my-3 rounded-full border border-linha px-4 py-2 text-xs font-semibold text-bordo">compartilhar estante</button><span role="status" className="ml-2 text-xs text-cinza">{aviso}</span>
+      <ul className="divide-y divide-linha">{aberta.livros.map(b=>{const salvo=meus.some(m=>m.id===b.id || chaveTitulo(m.titulo)===chaveTitulo(b.titulo));return <li key={b.id} className="flex items-center gap-3 py-3"><Link href={`/livro/${b.id}`} className="w-10 shrink-0"><CapaAuto livro={b} className="w-full" /></Link><div className="min-w-0 flex-1"><Link href={`/livro/${b.id}`} className="block text-sm font-semibold text-ameixa">{b.titulo}</Link><p className="text-xs text-cinza">{b.autor}</p></div><button type="button" disabled={salvo} onClick={()=>guardar({...b,status:"quero"})} className="rounded-full border border-linha px-3 py-2 text-xs text-bordo disabled:opacity-50">{salvo?"na biblioteca":"+ quero ler"}</button></li>;})}</ul>
+    </div>}
+  </section>;
 }
