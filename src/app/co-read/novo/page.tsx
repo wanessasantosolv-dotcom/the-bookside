@@ -34,7 +34,7 @@ function Criador() {
   );
   const [fonte, setFonte] = useState<"lendo" | "quero" | "todos" | "buscar">(livros.some((l) => l.status === "lendo") ? "lendo" : "quero");
   const [busca, setBusca] = useState("");
-  const { estado, resultados } = useBuscaLivros(fonte === "buscar" ? busca : "");
+  const { estado, resultados } = useBuscaLivros(fonte === "buscar" ? busca : "", { sugerir: false });
   const daBiblioteca = useMemo(
     () =>
       livros.filter((l) =>

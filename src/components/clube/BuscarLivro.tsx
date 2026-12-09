@@ -28,7 +28,7 @@ export function BuscarLivro({
   const [termo, setTermo] = useState("");
   const [enviando, setEnviando] = useState<string | null>(null);
   const [erro, setErro] = useState<string | null>(null);
-  const busca = useBuscaLivros(termo);
+  const busca = useBuscaLivros(termo, { sugerir: false });
 
   async function escolher(l: LivroBusca) {
     setEnviando(l.id);

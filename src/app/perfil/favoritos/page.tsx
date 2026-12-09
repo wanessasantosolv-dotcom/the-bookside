@@ -40,7 +40,7 @@ function Escolha({ inicial }: { inicial: string[] }) {
   const [cadastrar, setCadastrar] = useState(false);
   const [salvo, setSalvo] = useState(false);
   const cheio = escolhidos.length >= MAXIMO;
-  const busca = useBuscaLivros(termo);
+  const busca = useBuscaLivros(termo, { sugerir: false });
   const limpo = semAcento(termo.trim());
 
   // lidos primeiro (os mais recentes antes), depois o resto da estante

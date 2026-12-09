@@ -989,7 +989,7 @@ export async function buscaDoApp(
   return livros;
 }
 
-export function useBuscaLivros(termo: string) {
+export function useBuscaLivros(termo: string, opcoes: { sugerir?: boolean } = {}) {
   const sugestoes = useSugestoesVivas();
   const [estado, setEstado] = useState<Estado>("sugestoes");
   const [resultados, setResultados] = useState<LivroBusca[]>(sugestoesDeLivros);
@@ -1032,6 +1032,6 @@ export function useBuscaLivros(termo: string) {
 
   return {
     estado,
-    resultados: estado === "sugestoes" ? sugestoes : resultados,
+    resultados: estado === "sugestoes" ? (opcoes.sugerir === false ? [] : sugestoes) : resultados,
   };
 }

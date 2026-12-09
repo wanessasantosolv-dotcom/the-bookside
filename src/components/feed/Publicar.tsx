@@ -66,7 +66,7 @@ function Janela({
   const [texto, setTexto] = useState("");
   const [enviando, setEnviando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
-  const busca = useBuscaLivros(termo);
+  const busca = useBuscaLivros(termo, { sugerir: false });
 
   useEffect(() => {
     const esc = (e: KeyboardEvent) => e.key === "Escape" && onFechar();

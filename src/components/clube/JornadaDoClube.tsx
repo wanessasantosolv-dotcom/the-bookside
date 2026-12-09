@@ -7,7 +7,6 @@ import { nomeCurto, useClube } from "@/components/clube/Contexto";
 import { anoDe, GradeSelos, ranking, selos, useDadosDoClube, type Dados, type LinhaRanking } from "@/components/clube/Conquistas";
 import { Avatar } from "@/components/social/Pessoas";
 import type { LivroDoClube } from "@/lib/clubes";
-import { corDoLivro } from "@/lib/cores";
 import css from "./faixas.module.css";
 
 /**
@@ -52,31 +51,9 @@ function pilhasDe(linhas: LinhaRanking[], livros: LivroDoClube[], d: Dados, ano:
   });
 }
 
-/** Um livro deitado na pilha: largura pelo número de páginas, fitinha se deixou ficha, estrela se terminou no prazo. */
-function LivroDeitado({ l, ficha, prazo, i }: { l: LivroDoClube; ficha: boolean; prazo: boolean; i: number }) {
-  const pag = l.livro.paginas ?? 250;
-  const largura = Math.max(62, Math.min(100, 50 + pag / 12));
-  const altura = Math.max(11, Math.min(20, 8 + pag / 60));
-  return (
-    <span
-      title={`${l.livro.titulo}${prazo ? " · no prazo" : ""}${ficha ? " · com ficha" : ""}`}
-      style={{ width: `${largura}%`, height: altura, background: corDoLivro(l.livro.id), marginLeft: `${((i * 37) % 9) - 4}%` }}
-      className="relative block flex-none rounded-[3px] shadow-[inset_0_-2px_0_rgba(0,0,0,.18)]"
-    >
-      <span aria-hidden className="absolute inset-y-[3px] left-[8%] w-[2px] rounded bg-white/35" />
-      {ficha ? <span aria-hidden className="absolute -bottom-[7px] left-[62%] h-[9px] w-[5px] bg-[var(--acento)] [clip-path:polygon(0_0,100%_0,100%_100%,50%_70%,0_100%)]" /> : null}
-      {prazo ? (
-        <svg aria-hidden viewBox="0 0 24 24" className="absolute top-1/2 right-[7%] size-[9px] -translate-y-1/2 fill-white/85">
-          <path d="m12 2 2.9 6.6 7.1.6-5.4 4.7 1.6 7.1L12 17.3 5.8 21l1.6-7.1L2 9.2l7.1-.6Z" />
-        </svg>
-      ) : null}
-    </span>
-  );
-}
-
 function Coroa() {
   return (
-    <svg aria-hidden viewBox="0 0 32 20" className="mx-auto mb-1 block w-8 fill-[var(--acento)]">
+    <svg aria-hidden viewBox="0 0 32 20" className="block w-6 fill-[var(--acento)]">
       <path d="M2 18h28l-2-13-7 6-5-9-5 9-7-6Z" />
       <circle cx="2.5" cy="4" r="2" />
       <circle cx="16" cy="2" r="2" />
@@ -85,40 +62,37 @@ function Coroa() {
   );
 }
 
-function AsPilhas({ pilhas, eu }: { pilhas: Pilha[]; eu: string | null }) {
-  const alta = Math.max(1, ...pilhas.map((p) => p.livros.length));
+/** o placar: uma linha por pessoa, barra proporcional aos pontos e, embaixo, só o que ela fez */
+function OPlacar({ pilhas, eu }: { pilhas: Pilha[]; eu: string | null }) {
+  const topo = Math.max(1, ...pilhas.map((p) => p.linha.pontos));
   return (
-    <>
-      <div className="-mx-6 mt-4 flex items-end gap-3 overflow-x-auto px-6 pb-1 sm:mx-0 sm:px-0">
-        {pilhas.map((p) => {
-          const lider = p.linha.posicao === 1 && p.linha.pontos > 0;
-          const nome = p.linha.m.usuario_id === eu ? "você" : nomeCurto(p.linha.m.pessoa.nome) || p.linha.m.pessoa.usuario || "alguém";
-          return (
-            <div key={p.linha.m.usuario_id} className="flex w-[86px] flex-none flex-col items-center">
-              {lider ? <Coroa /> : <span className="mb-1 text-[12px] font-semibold opacity-70">{p.linha.posicao}º</span>}
-              <div style={{ minHeight: Math.min(alta, 14) * 17 + 4 }} className="flex w-full flex-col-reverse items-center justify-start gap-[3px]">
-                {p.livros.length ? (
-                  p.livros.slice(-14).map((l, i) => <LivroDeitado key={l.id} l={l} i={i} ficha={p.comFicha.has(l.id)} prazo={p.noPrazo.has(l.id)} />)
-                ) : (
-                  <span className="block h-[11px] w-[70%] rounded-[3px] border border-dashed border-current opacity-40" />
-                )}
-              </div>
-              <span className="mt-1 block h-[3px] w-full rounded bg-[var(--texto)] opacity-25" />
-              <span className="mt-2 block rounded-full ring-2 ring-[var(--faixa)]">
-                <Avatar pessoa={p.linha.m.pessoa} tamanho={lider ? 44 : 36} />
+    <ol className="mt-4 space-y-3.5">
+      {pilhas.map((p) => {
+        const l = p.linha;
+        const lider = l.posicao === 1 && l.pontos > 0;
+        const meu = l.m.usuario_id === eu;
+        const nome = meu ? "você" : nomeCurto(l.m.pessoa.nome) || l.m.pessoa.usuario || "alguém";
+        const feitos = [l.leituras ? contar(l.leituras, "livro", "livros") : "", l.fichas ? contar(l.fichas, "ficha", "fichas") : "", l.emDia ? `${num(l.emDia)} no prazo` : ""].filter(Boolean).join(" · ");
+        return (
+          <li key={l.m.usuario_id} className="flex items-center gap-3">
+            <span className="grid w-6 flex-none place-items-center text-[15px] font-bold">{lider ? <Coroa /> : `${l.posicao}º`}</span>
+            <span className={`block flex-none rounded-full ring-2 ${lider ? "ring-[var(--acento)]" : "ring-transparent"}`}>
+              <Avatar pessoa={l.m.pessoa} tamanho={lider ? 46 : 40} />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="flex items-baseline justify-between gap-2">
+                <span className={`truncate text-[16px] font-semibold ${meu ? "text-[var(--acento)]" : ""}`}>{nome}</span>
+                <span className="flex-none text-[15px] font-bold tabular-nums">{num(l.pontos)}<span className="ml-0.5 text-[11px] font-medium opacity-70">pts</span></span>
               </span>
-              <span className={`mt-1 max-w-full truncate text-[13px] font-semibold ${p.linha.m.usuario_id === eu ? "text-[var(--acento)]" : ""}`}>{nome}</span>
-              <span className="text-[12px] opacity-75">{contar(p.linha.pontos, "ponto", "pontos")}</span>
-            </div>
-          );
-        })}
-      </div>
-      <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[12px] opacity-80">
-        <span>cada livro é uma leitura terminada · 3 pts</span>
-        <span>★ no prazo · +1</span>
-        <span>fitinha = deixou ficha · +2</span>
-      </p>
-    </>
+              <span className="mt-1.5 block h-2 overflow-hidden rounded-full bg-[color-mix(in_srgb,var(--texto)_14%,transparent)]">
+                <span style={{ width: `${l.pontos ? Math.max(6, (l.pontos / topo) * 100) : 0}%` }} className={`block h-full rounded-full ${lider ? "bg-[var(--acento)]" : "bg-[color-mix(in_srgb,var(--texto)_45%,transparent)]"}`} />
+              </span>
+              <span className="mt-1 block text-[12px] opacity-75">{feitos || "ainda sem leituras"}</span>
+            </span>
+          </li>
+        );
+      })}
+    </ol>
   );
 }
 
@@ -179,25 +153,25 @@ function OsPremios({ premios, eu }: { premios: Premio[]; eu: string | null }) {
   return (
     <ul className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4">
       {premios.map((p) => (
-        <li key={p.id} className="relative flex flex-col rounded-2xl bg-[color-mix(in_srgb,var(--color-creme)_78%,transparent)] p-3.5 text-ameixa">
-          <span aria-hidden className="grid size-11 place-items-center rounded-full bg-[var(--faixa)] text-[var(--acento)]">
+        <li key={p.id} className="relative flex flex-col rounded-2xl bg-[color-mix(in_srgb,var(--texto)_9%,transparent)] p-3.5">
+          <span aria-hidden className="grid size-11 place-items-center rounded-full bg-[var(--acento)] text-[var(--faixa)]">
             <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
               <path d={p.icone} />
             </svg>
           </span>
           <span className="mt-2 font-revista text-[19px] leading-tight">{p.objeto}</span>
-          <span className="text-[12px] text-cinza">{p.nome}</span>
+          <span className="text-[12px] opacity-75">{p.nome}</span>
           <span className="mt-3 flex items-center gap-2">
             <span className="flex -space-x-2">
               {p.quem.slice(0, 3).map((q) => (
-                <span key={q.m.usuario_id} className="block rounded-full ring-2 ring-creme">
+                <span key={q.m.usuario_id} className="block rounded-full ring-2 ring-[var(--faixa)]">
                   <Avatar pessoa={q.m.pessoa} tamanho={26} />
                 </span>
               ))}
             </span>
-            <span className="min-w-0 truncate text-[13px] font-semibold text-bordo">{p.quem.length > 2 ? `${nome(p.quem[0])} e +${p.quem.length - 1}` : p.quem.map(nome).join(" e ")}</span>
+            <span className="min-w-0 truncate text-[13px] font-semibold text-[var(--acento)]">{p.quem.length > 2 ? `${nome(p.quem[0])} e +${p.quem.length - 1}` : p.quem.map(nome).join(" e ")}</span>
           </span>
-          <span className="mt-0.5 text-[12px] text-cinza">{p.porque}</span>
+          <span className="mt-0.5 text-[12px] opacity-75">{p.porque}</span>
         </li>
       ))}
     </ul>
@@ -266,8 +240,8 @@ export function JornadaDoClube() {
           </Faixa>
 
           {membros.length > 1 ? (
-            <Faixa cor={1} categoria="a pilha de cada um" sub={linhas.some((l) => l.pontos) ? "quem tem mais pontos fica com a coroa" : "a primeira leitura terminada abre a disputa"}>
-              <AsPilhas pilhas={pilhas} eu={eu} />
+            <Faixa cor={1} categoria="o placar" sub={linhas.some((l) => l.pontos) ? "quem tem mais pontos fica com a coroa" : "a primeira leitura terminada abre a disputa"}>
+              <OPlacar pilhas={pilhas} eu={eu} />
             </Faixa>
           ) : null}
 
