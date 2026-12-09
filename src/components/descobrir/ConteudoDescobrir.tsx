@@ -8,9 +8,9 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CapaAuto } from "@/components/CapaAuto";
-import { EntreLeitores } from "@/components/descobrir/Secoes";
+import { EntreLeitores, PorAfinidade } from "@/components/descobrir/Secoes";
 import { AdicionarALista } from "@/components/descoberta/AdicionarALista";
-import { PeloClima, TextoDoLivro } from "@/components/descobrir/PeloClima";
+import { FileirasDeClimas, PeloClima, TextoDoLivro } from "@/components/descobrir/PeloClima";
 import { pistaDe } from "@/lib/livreiro-acervo";
 import { Busca, type BuscaControle } from "@/components/descoberta/Busca";
 import { useClassificacoes } from "@/lib/generos";
@@ -85,6 +85,7 @@ export function ConteudoDescobrir({ integrado = false }: { integrado?: boolean }
             <div className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-9">
               <div className="order-1 min-w-0 lg:order-none"><UmaPorVez estantes={estantes} /></div>
               <div className="order-3 min-w-0 lg:order-none"><PeloClima explorar={explorar} /></div>
+              <div className="order-5 flex min-w-0 flex-col gap-8 lg:order-none"><PorAfinidade /><FileirasDeClimas /></div>
             </div>
             <aside className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-7">
               <div className="order-2 min-w-0 lg:order-none [&>a]:mt-0"><ConviteLivreiro /></div>
@@ -286,14 +287,15 @@ function UmaPorVez({ estantes }: { estantes: Awaited<ReturnType<typeof estantesD
           </span>
         </div>
       ) : livro ? (
-        <div key={livro.id} className="mt-1 animate-subir">
-          <p className="text-[13px] text-cinza">{livro.motivo || tipos[0] || "seleção do the bookside"}</p>
-          <div className="mt-3 grid grid-cols-[112px_minmax(0,1fr)] items-start gap-x-4 sm:grid-cols-[132px_minmax(0,1fr)] lg:gap-x-6">
+        // a indicação vira um cartão grande, pintado com a cor da capa: é o destaque da página
+        <div key={livro.id} className="mt-3 animate-subir rounded-3xl p-4 sm:p-6" style={{ background: `color-mix(in srgb, ${livro.cor ?? "var(--color-bordo)"} 17%, var(--color-creme-quente))` }}>
+          <p className="inline-flex max-w-full rounded-pill bg-creme/85 px-3 py-1 text-[12px] font-semibold text-bordo"><span className="truncate">{livro.motivo || tipos[0] || "seleção do the bookside"}</span></p>
+          <div className="mt-4 grid grid-cols-[120px_minmax(0,1fr)] items-start gap-x-4 sm:grid-cols-[170px_minmax(0,1fr)] lg:gap-x-7">
             <Link href={`/livro/${livro.id}`} className="block min-w-0">
-              <CapaAuto livro={livro} cor={livro.cor} className="w-full shadow-[0_10px_22px_-12px_rgba(43,20,32,.55)] [&>span:last-child]:hidden" />
+              <CapaAuto livro={livro} cor={livro.cor} className="w-full shadow-[0_18px_30px_-14px_rgba(43,20,32,.6)] [&>span:last-child]:hidden" />
             </Link>
             <div className="min-w-0">
-              <Link href={`/livro/${livro.id}`} className="block break-words font-revista text-[22px] leading-[1.15] text-bordo sm:text-[26px]">{livro.titulo}</Link>
+              <Link href={`/livro/${livro.id}`} className="block break-words font-revista text-[26px] leading-[1.1] text-bordo sm:text-[34px]">{livro.titulo}</Link>
               <Link href={`/autor/${encodeURIComponent(livro.autor)}`} className="mt-1 block text-[13px] text-tinta-suave">{livro.autor}</Link>
               <p className="mt-0.5 text-xs text-cinza">{[tipos[0], livro.paginas ? `${livro.paginas} páginas` : ""].filter(Boolean).join(" · ")}</p>
               <div className="mt-3 hidden sm:block"><TextoDoLivro livro={livro} grande /></div>
