@@ -1,7 +1,7 @@
 import { diaDaData } from "@/lib/datas";
 import { concluidasNoAno, leiturasConcluidas, registrosUnicos } from "@/lib/leituras";
 import { diasDeLeitura, generoDoLivro, paginasDoLivro } from "@/lib/numeros";
-import type { LivroSalvo } from "@/lib/perfil-store";
+import type { LivroSalvo, Perfil } from "@/lib/perfil-store";
 
 /*
  * As conquistas (selos): chegam sozinhas, conforme a pessoa lê. Tudo é
@@ -38,6 +38,7 @@ type Entrada = {
   paises?: Record<string, { nome: string } | null>;
   /** leituras juntas terminadas (só no próprio perfil) */
   juntas?: number;
+  perfil?: Pick<Perfil, "favoritos" | "estantesProprias" | "bookside" | "gostos" | "caderno">;
 };
 
 const mil = (n: number) => n.toLocaleString("pt-BR");
@@ -161,7 +162,7 @@ export function guardarVistos(v: Partial<Record<TrilhaId, number>>) {
 
 // Catálogo novo: critérios independentes, sem substituir as trilhas legadas.
 export type SeloLiterario = { id: string; nome: string; categoria: string; alvo: number; valor: number; livros: { id: string; titulo: string; autor: string; capa?: string }[] };
-export function calcularSelosLiterarios({ livros, meta }: Entrada): SeloLiterario[] {
+export function calcularSelosLiterarios({ livros, meta, perfil, juntas }: Entrada): SeloLiterario[] {
   const unicos = registrosUnicos(livros);
   const lidos = leiturasConcluidas(livros);
   const selos: SeloLiterario[] = [];
@@ -224,5 +225,22 @@ export function calcularSelosLiterarios({ livros, meta }: Entrada): SeloLiterari
   adicionar("brasileiros","Raízes brasileiras","O mundo em páginas",5,brasileiras,new Set(brasileiras.map(l=>l.autor.trim().toLowerCase()).filter(Boolean)).size);
   const mulheresPais = mulheres.flat().filter(l=>l.autoriaGenero==="feminina" && !!l.autoriaPais?.nome);
   adicionar("mulheres-mundo","Mulheres do mundo","Vozes que merecem ser ouvidas",5,mulheresPais,new Set(mulheresPais.map(pais)).size);
+
+  if (perfil) {
+    const favoritos = unicos.filter(l=>perfil.favoritos.includes(l.id));
+    adicionar("canon","Meu cânone pessoal","Nas margens",4,favoritos);
+    serie("Nas margens","estantes",["Curador de histórias","Minha própria biblioteca"],[1,5],[],perfil.estantesProprias.length);
+    adicionar("estante-publica","Estante aberta","Histórias compartilhadas",1,[],perfil.estantesProprias.filter(e=>e.publica).length);
+    adicionar("meu-bookside","Meu Bookside","Entre segredos",1,[],perfil.bookside ? 1 : 0);
+    adicionar("foi-amor","Foi amor mesmo","Entre segredos",1,releituras.filter(l=>perfil.favoritos.includes(l.id) || l.amei));
+    const normalizar = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
+    const gostos = new Set(perfil.gostos.map(normalizar));
+    const fora = gostos.size ? lidos.filter(l=>{const g=generoDoLivro(l);return !!g && !gostos.has(normalizar(g));}) : [];
+    adicionar("fora-bolha","Fora da bolha","Além das páginas",1,fora);
+    adicionar("favorito-inesperado","Inesperadamente meu favorito","Entre segredos",1,fora.filter(l=>perfil.favoritos.includes(l.id) || l.amei));
+  }
+  if (juntas !== undefined) serie("Histórias compartilhadas","juntas",["Até a última página","Companhia literária"],[1,5],[],juntas);
+  adicionar("saiu-estante","Finalmente saiu da estante","Entre segredos",1,unicos.filter(l=>l.status==="lido" && (l.historicoStatus ?? []).some((h,i,a)=>h.para==="quero" && a.slice(i+1).some(t=>t.para==="lendo" && Date.parse(t.em)-Date.parse(h.em)>=365*864e5))));
+  adicionar("reencontro","Reencontro marcado","Entre segredos",1,unicos.filter(l=>l.status==="lido" && !!l.iniciadoEm && !!l.lidoEm && (l.releituras ?? []).some(r=>!!r.lidoEm && Date.parse(l.iniciadoEm!) - Date.parse(r.lidoEm!)>=365*864e5)));
   return selos;
 }
