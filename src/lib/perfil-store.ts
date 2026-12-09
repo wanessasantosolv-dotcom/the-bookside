@@ -183,6 +183,7 @@ export type EstantePropria = {
 export type ItemDeLista = { id: string; titulo: string; autor: string; capa?: string; paginas?: number; adicionadoEm: string };
 
 export type Perfil = {
+  selosLiterarios?: Record<string, import("@/lib/conquistas").SeloLiterario & { registradoEm: string }>;
   email: string | null;
   nome: string;
   usuario: string;
@@ -291,6 +292,7 @@ function avisarTermino(antigo: LivroSalvo | undefined, novo: LivroSalvo, get: ()
 }
 
 export const perfilInicial: Perfil = {
+  selosLiterarios: {},
   email: null,
   nome: "",
   usuario: "",
