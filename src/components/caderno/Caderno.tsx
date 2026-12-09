@@ -40,7 +40,21 @@ export function Caderno() {
   const prefsBrutas = usePerfil((s) => s.caderno);
   const atualizar = usePerfil((s) => s.atualizar);
   const prefs: PreferenciasCaderno = useMemo(() => prefsBrutas ?? {}, [prefsBrutas]);
-  const salvar = useCallback((p: Partial<PreferenciasCaderno>) => atualizar({ caderno: { ...(usePerfil.getState().caderno ?? {}), ...p } }), [atualizar]);
+  const historico = useRef<{antes:PreferenciasCaderno[];depois:PreferenciasCaderno[]}>({antes:[],depois:[]});
+  const [revisao,setRevisao]=useState(0);
+  const salvar = useCallback((p: Partial<PreferenciasCaderno>) => {
+    const atual=usePerfil.getState().caderno??{};
+    historico.current.antes=[...historico.current.antes.slice(-39),atual];
+    historico.current.depois=[];
+    atualizar({caderno:{...atual,...p}});
+    setRevisao(v=>v+1);
+  },[atualizar]);
+  const voltarEdicao=(refazer=false)=>{
+    const h=historico.current, origem=refazer?h.depois:h.antes, destino=refazer?h.antes:h.depois;
+    const anterior=origem.pop();if(!anterior)return;
+    destino.push(usePerfil.getState().caderno??{});
+    atualizar({caderno:anterior});setRevisao(v=>v+1);
+  };
 
   const anos = useMemo(() => anosDoCaderno(livros), [livros]);
   const [ano, setAno] = useState(() => {
@@ -363,6 +377,7 @@ export function Caderno() {
         {colando ? (
           <>
             <button type="button" className={css.p} onClick={() => setColando(false)}>pronto</button>
+            <div className="flex gap-2" data-revisao={revisao}><button type="button" aria-label="Desfazer" title="Desfazer" disabled={!historico.current.antes.length} className="disabled:opacity-30" onClick={()=>voltarEdicao()}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M9 5 4 10l5 5M4 10h10a5 5 0 0 1 0 10"/></svg></button><button type="button" aria-label="Refazer" title="Refazer" disabled={!historico.current.depois.length} className="disabled:opacity-30" onClick={()=>voltarEdicao(true)}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="m15 5 5 5-5 5m5-5H10a5 5 0 0 0 0 10"/></svg></button></div>
             {duplo && pag+1<total && <select aria-label="Página para decorar" value={ladoEdicao} onChange={e=>setLadoEdicao(e.target.value as "e"|"d")} className="text-xs bg-transparent"><option value="e">Esquerda</option><option value="d">Direita</option></select>}
             <div className="flex flex-wrap justify-center gap-2">
               {([["pagina","Página","M4 4h16v16H4z M8 8h8M8 12h8"],["texto","Texto","M4 5h16M12 5v15M8 20h8"],["stickers","Adesivos","M12 3l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"],["foto","Fotos","M3 4h18v16H3z M3 17l6-6 4 4 3-3 5 5"],["bilhete","Bilhete","M4 3h16v12l-5 5H4z M15 20v-5h5"]] as const).map(([id,label,path])=><button key={id} type="button" className="flex flex-col items-center gap-1 px-2 py-1 text-[11px] text-bordo" onClick={()=>{if(id==="pagina"){const f=folhas[duplo&&ladoEdicao==="d"&&pag+1<total?pag+1:pag];setPainel(f?.tipo==="journal"?{tipo:"pagina-editar",id:f.id}:{tipo:"paginas"});}else if(id==="texto"){colar({tipo:"texto",cor:"#75132c",texto:"Seu texto aqui"});}else if(id==="foto"){setPainel({tipo:"stickers"});}else setPainel({tipo:id});}}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round"><path d={path}/></svg>{label}</button>)}
