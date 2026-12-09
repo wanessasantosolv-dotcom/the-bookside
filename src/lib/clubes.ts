@@ -1,5 +1,7 @@
 "use client";
 
+import type { LivroSalvo } from "@/lib/perfil-store";
+import { livrosDe } from "@/lib/estantes-publicas";
 import { identidadeParaGravar } from "@/lib/identidade";
 import { pausarCelebracoes } from "@/lib/celebrar";
 import { semEmbutidas, subirImagem, temEmbutida } from "@/lib/armazenamento";
@@ -912,38 +914,17 @@ export async function andamentoDasMembros(
 ): Promise<Map<string, AndamentoMembro>> {
   const res = new Map<string, AndamentoMembro>();
   const marcas=registros??await progressoDe(l.id).catch(()=>[] as Progresso[]);
-  const { data } = membros.length
-    ? await db()
-        .from("perfis_publicos")
-        .select("id,livros:dados->livros")
-        .in(
-          "id",
-          membros.map((m) => m.usuario_id),
-        )
-    : { data: [] };
+  const estantes = await livrosDe(membros.map((m) => m.usuario_id), {
+    campos: ["id", "titulo", "autor", "status", "paginas", "paginaAtual", "unidadeProgresso", "minutosOuvidos", "duracaoAudio", "capituloAtual", "totalCapitulos"],
+    livros: [l.livro],
+  }).catch(() => new Map<string, LivroSalvo[]>());
   const chave = chaveLivro(l.livro.titulo);
   for (const m of membros) {
     if (fichas.some((f) => f.clube_livro_id === l.id && f.autor === m.usuario_id)) {
       res.set(m.usuario_id, { estado: "terminou" });
       continue;
     }
-    const p = (data ?? []).find((x: { id: string }) => x.id === m.usuario_id) as
-      | {
-          livros?: {
-            id: string;
-            titulo?: string;
-            status?: string;
-            paginas?: number;
-            paginaAtual?: number;
-            unidadeProgresso?: string;
-            minutosOuvidos?: number;
-            duracaoAudio?: number;
-            capituloAtual?: number;
-            totalCapitulos?: number;
-          }[];
-        }
-      | undefined;
-    const meu = (m.usuario_id===meuId()?livroPessoalDoClube(usePerfil.getState().livros,l.livro):undefined) ?? (p?.livros ?? []).find(
+    const meu = (m.usuario_id===meuId()?livroPessoalDoClube(usePerfil.getState().livros,l.livro):undefined) ?? (estantes.get(m.usuario_id) ?? []).find(
       (x) => x.id === l.livro.id || chaveLivro(x.titulo ?? "") === chave,
     );
     const marca=marcas.find(p=>p.usuario_id===m.usuario_id);
@@ -1212,33 +1193,12 @@ export async function anoDoClube(
 
   // fora do clube: os lidos do ano na estante de cada uma que não são livros do clube
   const doClube = new Set(todos.map((l) => chaveLivro(l.livro.titulo)));
-  const perfis = membros.length
-    ? ((
-        await db()
-          .from("perfis_publicos")
-          .select("id,livros:dados->livros")
-          .in(
-            "id",
-            membros.map((m) => m.usuario_id),
-          )
-      ).data ?? [])
-    : [];
+  const perfis = await livrosDe(membros.map((m) => m.usuario_id), { campos: ["id", "titulo", "autor", "capa", "status", "nota", "lidoEm"], status: ["lido"] }).catch(() => new Map<string, LivroSalvo[]>());
   const foraDoClube: AnoDoClube["foraDoClube"] = new Map();
-  for (const p of perfis as {
-    id: string;
-    livros?: {
-      id: string;
-      titulo: string;
-      autor: string;
-      capa?: string;
-      status?: string;
-      nota?: number;
-      lidoEm?: string;
-    }[];
-  }[]) {
+  for (const [id, livros] of perfis) {
     foraDoClube.set(
-      p.id,
-      (p.livros ?? [])
+      id,
+      livros
         .filter(
           (l) =>
             l.status === "lido" &&

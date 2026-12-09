@@ -160,7 +160,7 @@ export function FeedDoInicio() {
   const [versao, setVersao] = useState(0);
   const [limite, setLimite] = useState(PORCAO);
   const feed = useConsulta(async () => {
-    const atividades = await feedDeAmigas();
+    const atividades = await feedDeAmigas(undefined, 40);
     lembrarLivros(atividades.map((a) => a.livro));
     return { eu, atividades, pessoas: await pessoasPorId(atividades.map((a) => a.autor)) };
   }, [eu, versao]);

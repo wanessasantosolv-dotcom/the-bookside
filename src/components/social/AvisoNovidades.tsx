@@ -13,7 +13,7 @@ let buscando = false;
 
 async function atualizarContador(desde: string | null, forcar = false) {
   if (buscando) return;
-  if (!forcar && Date.now() - ultimaBusca < 20_000) return;
+  if (!forcar && Date.now() - ultimaBusca < 60_000) return;
   buscando = true;
   try {
     const n = await contarNovidades(desde);
@@ -27,7 +27,7 @@ async function atualizarContador(desde: string | null, forcar = false) {
 }
 
 /**
- * Vigia as novidades: a cada minuto, quando o app volta a ficar visível e
+ * Vigia as novidades: a cada 3 minutos com o app na tela, quando o app volta a ficar visível e
  * quando a pessoa abre as novidades. Também põe "(3)" no título da aba do
  * navegador e o número no ícone do app instalado (quando o aparelho deixa).
  */
@@ -42,7 +42,7 @@ export function VigiaNovidades() {
       return;
     }
     void atualizarContador(vistasEm, true);
-    const id = setInterval(() => void atualizarContador(vistasEm), 60_000);
+    const id = setInterval(() => document.visibilityState === "visible" && void atualizarContador(vistasEm), 180_000);
     const aoVoltar = () => {
       if (document.visibilityState === "visible") void atualizarContador(vistasEm);
     };

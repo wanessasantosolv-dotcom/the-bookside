@@ -1,5 +1,6 @@
 "use client";
 
+import { esquecerGuardados } from "@/lib/estantes-publicas";
 import { semEmbutidas, temEmbutida } from "@/lib/armazenamento";
 import type { User } from "@supabase/supabase-js";
 import { create } from "zustand";
@@ -95,6 +96,49 @@ function limparPendente(desde: string) {
 /** a versão da nuvem que este aparelho viu por último */
 let ultimaVersao: string | null = null;
 
+/** o banco devolve a mesma hora escrita de outro jeito ("+00:00" no lugar de "Z"): compara a hora, não o texto */
+const mesmaVersao = (a: string | null | undefined, b: string | null | undefined) => !!a && !!b && Date.parse(a) === Date.parse(b);
+
+/*
+ * Para não baixar o perfil inteiro a cada abertura: guarda qual versão da nuvem está neste
+ * aparelho e uma marca do conteúdo. Se as duas batem, não há o que baixar. Qualquer diferença
+ * (outro aparelho, outra aba, armazenamento cheio) volta ao caminho normal, e uma vez por dia
+ * ele é conferido inteiro de qualquer jeito.
+ */
+const EM_DIA = "bookside-perfil-em-dia";
+function marcaDoPerfil(dados: Partial<Perfil>) {
+  const t = JSON.stringify(dados);
+  let a = 5381;
+  let b = 52711;
+  for (let i = 0; i < t.length; i++) {
+    const c = t.charCodeAt(i);
+    a = ((a * 33) ^ c) >>> 0;
+    b = (Math.imul(b, 31) + c) >>> 0;
+  }
+  return `${t.length}-${a}-${b}`;
+}
+function anotarEmDia(id: string, versao: string, dados: Partial<Perfil>, conferidoEm = Date.now()) {
+  try {
+    localStorage.setItem(EM_DIA, JSON.stringify({ id, versao, marca: marcaDoPerfil(dados), conferidoEm }));
+  } catch {
+    esquecerEmDia();
+  }
+}
+function emDia(): { id: string; versao: string; marca: string; conferidoEm: number } | null {
+  try {
+    return JSON.parse(localStorage.getItem(EM_DIA) ?? "null");
+  } catch {
+    return null;
+  }
+}
+function esquecerEmDia() {
+  try {
+    localStorage.removeItem(EM_DIA);
+  } catch {
+    /* armazenamento indisponível */
+  }
+}
+
 /** O perfil da nuvem já foi carregado (antes disso, mudanças no store não são da pessoa). */
 export function nuvemPronta() {
   return carregado;
@@ -158,7 +202,7 @@ export async function salvarPerfil(id: string) {
       useNuvem.setState({ estado: "erro", erro: "não conseguimos conferir a versão na nuvem." });
       return;
     }
-    if (atual && atual.atualizado_em !== ultimaVersao) {
+    if (atual && !mesmaVersao(atual.atualizado_em, ultimaVersao)) {
       const { data: outro } = await supabase.from("perfis").select("dados").eq("id", id).maybeSingle();
       if (!contaAtual(id)) return;
       if (outro?.dados && Object.keys(outro.dados).length) juntarCom(outro.dados as Partial<Perfil>);
@@ -189,6 +233,7 @@ export async function salvarPerfil(id: string) {
       useNuvem.setState({ estado: "erro", erro: msg });
     } else {
       ultimaVersao = agora;
+      anotarEmDia(id, agora, perfil.dados, emDia()?.conferidoEm ?? 0);
       if (marcado) limparPendente(marcado);
       useNuvem.setState({ estado: "salvo", erro: null });
     }
@@ -214,11 +259,12 @@ export async function buscarDaNuvem() {
   if (!contaAtual(usuario.id) || salvando) return;
   const local = pendente();
   if (local && (local.usuario === usuario.id || local.usuario === null)) return salvarPerfil(usuario.id);
-  if (!versao || versao.atualizado_em === ultimaVersao) return;
+  if (!versao || mesmaVersao(versao.atualizado_em, ultimaVersao)) return;
   const { data } = await supabase.from("perfis").select("dados,atualizado_em").eq("id", usuario.id).maybeSingle();
   if (!contaAtual(usuario.id) || salvando || !data?.dados) return;
   aplicar(mesclarPerfis(data.dados as Partial<Perfil>, dadosDoStore(), new Set(), CAMPOS));
   ultimaVersao = data.atualizado_em;
+  esquecerEmDia();
 }
 
 /**
@@ -244,6 +290,19 @@ export async function carregarPerfil(user: User): Promise<Perfil> {
       return usePerfil.getState();
     }
     aplicar({ ...perfilInicial });
+  }
+  // este aparelho já tem a versão que está na nuvem? então basta perguntar a versão (poucos bytes)
+  const anotado = emDia();
+  if (dono === user.id && anotado?.id === user.id && !pendente() && Date.now() - anotado.conferidoEm < 86_400_000 && !localStorage.getItem(`bookside-perfil-anterior-${user.id}`) && anotado.marca === marcaDoPerfil(dadosDoStore())) {
+    const { data: versao } = await supabase.from("perfis").select("atualizado_em").eq("id", user.id).maybeSingle();
+    if (!contaAtual(user.id) || revisao !== revisaoCarga) return usePerfil.getState();
+    if (versao && mesmaVersao(versao.atualizado_em, anotado.versao) && !pendente() && anotado.marca === marcaDoPerfil(dadosDoStore())) {
+      aplicar({ email: user.email ?? null });
+      ultimaVersao = versao.atualizado_em;
+      carregado = true;
+      useNuvem.setState({ estado: "salvo" });
+      return usePerfil.getState();
+    }
   }
   vincularPerfil(user.id);
   try {
@@ -282,6 +341,7 @@ export async function carregarPerfil(user: User): Promise<Perfil> {
     } else {
       aplicar({ ...remoto, email: user.email ?? null });
       ultimaVersao = data.atualizado_em;
+      anotarEmDia(user.id, data.atualizado_em, dadosDoStore());
       useNuvem.setState({ estado: "salvo" });
     }
   } else {
@@ -298,6 +358,8 @@ export async function carregarPerfil(user: User): Promise<Perfil> {
 }
 
 function limparSessaoLocal() {
+  esquecerEmDia();
+  esquecerGuardados();
   carregado = false;
   ultimaVersao = null;
   revisaoCarga++;
@@ -380,12 +442,16 @@ export function iniciarNuvem() {
   window.addEventListener("online", voltou);
 
   // voltou para o app / para a aba: traz o que mudou no outro aparelho
+  // (voltar dispara dois avisos seguidos: uma conferida basta)
+  let conferido = 0;
   const visivel = () => {
-    if (document.visibilityState === "visible") void buscarDaNuvem();
+    if (document.visibilityState !== "visible" || Date.now() - conferido < 15_000) return;
+    conferido = Date.now();
+    void buscarDaNuvem();
   };
   document.addEventListener("visibilitychange", visivel);
   window.addEventListener("focus", visivel);
-  const periodico = setInterval(visivel, 45000);
+  const periodico = setInterval(visivel, 180_000);
 
   return () => {
     ativo = false;

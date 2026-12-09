@@ -1,5 +1,6 @@
 "use client";
 
+import { chaveDeTitulo, guardado, livrosDe, resumoDe } from "@/lib/estantes-publicas";
 import { useCallback, useEffect, useState } from "react";
 import { nuvemPronta, useNuvem } from "@/lib/nuvem";
 import { usePerfil, type LivroSalvo, type Perfil } from "@/lib/perfil-store";
@@ -242,7 +243,7 @@ const CAMPOS_ATIVIDADE =
   "id,autor,tipo,livro,nota,texto,clube_id,criado_em,clube:clubes(id,nome),curtidas(autor),comentarios(count)";
 
 /** O feed: o que as amigas e você mesma andam lendo. */
-export async function feedDeAmigas(autor?: string): Promise<Atividade[]> {
+export async function feedDeAmigas(autor?: string, limite = 60): Promise<Atividade[]> {
   const eu = meuId();
   const [sigoIds, meusClubes] = await Promise.all([
     idsQueSigo(),
@@ -270,7 +271,7 @@ export async function feedDeAmigas(autor?: string): Promise<Atividade[]> {
     .or(filtros.join(","));
   if (autor) consulta.eq("autor", autor);
   const { data, error } = await consulta.order("criado_em", { ascending: false })
-    .limit(60);
+    .limit(limite);
   if (error) throw error;
   const lista = (data ?? []) as unknown as Atividade[];
   return semLivrosTirados(await comConversaRecente(lista, !autor || autor === eu));
@@ -422,187 +423,54 @@ export async function atividade(id: string): Promise<Atividade | null> {
   return data as Atividade | null;
 }
 
-/** Amigas lendo agora: o livro "lendo" mais recente de cada pessoa que você segue. */
-/** Quem eu sigo e está lendo um dos livros que eu estou lendo agora (mesmo id ou mesmo título). */
-/** "lendo junto": para cada livro que estou lendo, quem que eu sigo também está lendo */
-export async function lendoJunto(
-  meus: { id: string; titulo: string }[],
-): Promise<Map<string, PessoaResumo[]>> {
+const LENDO: (keyof LivroSalvo)[] = [
+  "id", "titulo", "autor", "capa", "status", "formato", "genero", "paginas", "paginaAtual", "unidadeProgresso", "capituloAtual",
+  "totalCapitulos", "minutosOuvidos", "duracaoAudio", "percentualAtual", "iniciadoEm", "adicionadoEm",
+];
+
+/** os livros de quem eu sigo, já com a pessoa (o banco filtra antes de mandar) */
+async function livrosDeQuemSigo(filtro: Parameters<typeof livrosDe>[1]): Promise<{ pessoa: PessoaResumo; livros: LivroSalvo[] }[]> {
+  const sigo = [...(await idsQueSigo())];
+  if (!sigo.length) return [];
+  const [pessoas, livros] = await Promise.all([pessoasPorId(sigo), livrosDe(sigo, filtro)]);
+  return sigo.filter((id) => livros.has(id)).map((id) => ({ pessoa: pessoas.get(id)!, livros: livros.get(id)! }));
+}
+
+/** "lendo junto": para cada livro que estou lendo, quem que eu sigo também está lendo (mesmo id ou mesmo título) */
+export async function lendoJunto(meus: { id: string; titulo: string }[]): Promise<Map<string, PessoaResumo[]>> {
   const mapa = new Map<string, PessoaResumo[]>();
   if (!meus.length) return mapa;
-  const sigo = [...(await idsQueSigo())];
-  if (!sigo.length) return mapa;
-  const { data, error } = await db()
-    .from("perfis_publicos")
-    .select("id,usuario,nome,foto,livros:dados->livros")
-    .in("id", sigo);
-  if (error) throw error;
-  const chave = (t: string) =>
-    t
-      .normalize("NFD")
-      .replace(/[\u0300-\u036f]/g, "")
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, " ")
-      .trim();
-  for (const p of data ?? []) {
-    const livros = (p as unknown as { livros?: LivroSalvo[] }).livros ?? [];
-    const pessoa = { id: p.id, usuario: p.usuario, nome: p.nome, foto: p.foto };
+  for (const { pessoa, livros } of await livrosDeQuemSigo({ campos: LENDO, status: ["lendo"], livros: meus }))
     for (const m of meus)
-      if (
-        livros.some(
-          (l) =>
-            l.status === "lendo" &&
-            (l.id === m.id || chave(l.titulo ?? "") === chave(m.titulo)),
-        )
-      )
-        mapa.set(m.id, [...(mapa.get(m.id) ?? []), pessoa]);
-  }
+      if (livros.some((l) => l.id === m.id || chaveDeTitulo(l.titulo ?? "") === chaveDeTitulo(m.titulo))) mapa.set(m.id, [...(mapa.get(m.id) ?? []), pessoa]);
   return mapa;
 }
 
-export async function lendoOMesmo(
-  meus: { id: string; titulo: string }[],
-): Promise<{ pessoa: PessoaResumo; livro: LivroSalvo }[]> {
+/** quem eu sigo e está lendo um dos livros que eu estou lendo agora */
+export async function lendoOMesmo(meus: { id: string; titulo: string }[]): Promise<{ pessoa: PessoaResumo; livro: LivroSalvo }[]> {
   if (!meus.length) return [];
-  const sigo = [...(await idsQueSigo())];
-  if (!sigo.length) return [];
-  const { data, error } = await db()
-    .from("perfis_publicos")
-    .select("id,usuario,nome,foto,livros:dados->livros")
-    .in("id", sigo);
-  if (error) throw error;
-  const chave = (t: string) =>
-    t
-      .normalize("NFD")
-      .replace(/[\u0300-\u036f]/g, "")
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, " ")
-      .trim();
-  const resultado: { pessoa: PessoaResumo; livro: LivroSalvo }[] = [];
-  for (const p of data ?? []) {
-    const livros = (p as unknown as { livros?: LivroSalvo[] }).livros ?? [];
-    const igual = livros.find(
-      (l) =>
-        l.status === "lendo" &&
-        meus.some(
-          (m) => m.id === l.id || chave(m.titulo) === chave(l.titulo ?? ""),
-        ),
-    );
-    if (igual)
-      resultado.push({
-        pessoa: { id: p.id, usuario: p.usuario, nome: p.nome, foto: p.foto },
-        livro: igual,
-      });
-  }
-  return resultado;
+  return (await livrosDeQuemSigo({ campos: LENDO, status: ["lendo"], livros: meus })).flatMap(({ pessoa, livros }) => (livros[0] ? [{ pessoa, livro: livros[0] }] : []));
 }
 
-export async function lendoEntreAmigas(): Promise<
-  { pessoa: PessoaResumo; livro: LivroSalvo }[]
-> {
-  const sigo = [...(await idsQueSigo())];
-  if (!sigo.length) return [];
-  const { data, error } = await db()
-    .from("perfis_publicos")
-    .select("id,usuario,nome,foto,livros:dados->livros")
-    .in("id", sigo);
-  if (error) throw error;
-  return (data ?? [])
-    .map((p) => {
-      const livros = (
-        (p as unknown as { livros?: LivroSalvo[] }).livros ?? []
-      ).filter((l) => l.status === "lendo");
-      livros.sort((a, b) =>
-        (b.iniciadoEm ?? b.adicionadoEm ?? "").localeCompare(
-          a.iniciadoEm ?? a.adicionadoEm ?? "",
-        ),
-      );
-      return livros[0]
-        ? {
-            pessoa: {
-              id: p.id,
-              usuario: p.usuario,
-              nome: p.nome,
-              foto: p.foto,
-            },
-            livro: livros[0],
-          }
-        : null;
-    })
-    .filter((x) => x !== null);
+/** amigas lendo agora: o livro "lendo" mais recente de cada pessoa que você segue */
+export async function lendoEntreAmigas(): Promise<{ pessoa: PessoaResumo; livro: LivroSalvo }[]> {
+  const inicio = (l: LivroSalvo) => l.iniciadoEm ?? l.adicionadoEm ?? "";
+  return (await livrosDeQuemSigo({ campos: LENDO, status: ["lendo"] })).flatMap(({ pessoa, livros }) => {
+    const livro = [...livros].sort((a, b) => inicio(b).localeCompare(inicio(a)))[0];
+    return livro ? [{ pessoa, livro }] : [];
+  });
 }
 
-/** Quem você segue e tem este livro na estante (para a página do livro). */
-/** as estantes de quem eu sigo, de uma vez (para marcar "fulana leu" em listas) */
+/** o que quem eu sigo já leu, para marcar "fulana leu" no descobrir (guardado por 6 horas) */
 export async function estantesDasAmigas(): Promise<{ pessoa: PessoaResumo; livros: LivroSalvo[] }[]> {
   const sigo = [...(await idsQueSigo())];
   if (!sigo.length) return [];
-  const { data, error } = await db().from("perfis_publicos").select("id,usuario,nome,foto,livros:dados->livros").in("id", sigo);
-  if (error) throw error;
-  return (data ?? []).map((p) => ({
-    pessoa: { id: p.id, usuario: p.usuario, nome: p.nome, foto: p.foto },
-    livros: (p as unknown as { livros?: LivroSalvo[] }).livros ?? [],
-  }));
+  return guardado(`leram|${meuId()}|${resumoDe(sigo)}`, 6 * 3_600_000, () => livrosDeQuemSigo({ campos: ["id", "titulo", "autor", "capa", "status", "nota", "lidoEm"], status: ["lido"] }));
 }
 
-/** as estantes públicas de uma lista de pessoas (ex.: membros de um clube, para o ranking) */
-export async function estantesDe(ids: string[]): Promise<Map<string, LivroSalvo[] | null>> {
-  const mapa = new Map<string, LivroSalvo[] | null>(ids.map((id) => [id, null]));
-  if (!ids.length) return mapa;
-  const { data, error } = await db().from("perfis_publicos").select("id,livros:dados->livros").in("id", ids);
-  if (error) throw error;
-  for (const p of data ?? []) {
-    const livros = (p as unknown as { livros?: LivroSalvo[] }).livros;
-    mapa.set((p as { id: string }).id, Array.isArray(livros) ? livros : null);
-  }
-  return mapa;
-}
-
-/**
- * Dados da liga dos leitores para cada membro: a estante pública (só se a
- * pessoa compartilha as métricas pessoais com os clubes) e o arquétipo
- * publicado de nas entrelinhas (só se ela escolheu mostrar).
- */
-export async function dadosDaLiga(ids: string[]): Promise<Map<string, { livros: LivroSalvo[] | null; carta: string | null }>> {
-  const mapa = new Map<string, { livros: LivroSalvo[] | null; carta: string | null }>(ids.map((id) => [id, { livros: null, carta: null }]));
-  if (!ids.length) return mapa;
-  const { data, error } = await db().from("perfis_publicos").select("id,livros:dados->livros,carta:dados->cartaLiteraria,liga:dados->ligaPessoal").in("id", ids);
-  if (error) throw error;
-  for (const p of data ?? []) {
-    const x = p as unknown as { id: string; livros?: LivroSalvo[]; carta?: { carta?: string } | null; liga?: boolean | null };
-    mapa.set(x.id, { livros: x.liga === false || !Array.isArray(x.livros) ? null : x.livros, carta: x.carta?.carta ?? null });
-  }
-  return mapa;
-}
-
-export async function amigasComLivro(
-  livroId: string,
-): Promise<{ pessoa: PessoaResumo; livro: LivroSalvo }[]> {
-  const sigo = [...(await idsQueSigo())];
-  if (!sigo.length) return [];
-  const { data, error } = await db()
-    .from("perfis_publicos")
-    .select("id,usuario,nome,foto,livros:dados->livros")
-    .in("id", sigo);
-  if (error) throw error;
-  return (data ?? [])
-    .map((p) => {
-      const livro = (
-        (p as unknown as { livros?: LivroSalvo[] }).livros ?? []
-      ).find((l) => l.id === livroId);
-      return livro
-        ? {
-            pessoa: {
-              id: p.id,
-              usuario: p.usuario,
-              nome: p.nome,
-              foto: p.foto,
-            },
-            livro,
-          }
-        : null;
-    })
-    .filter((x) => x !== null);
+/** quem você segue e tem este livro na estante (para a página do livro) */
+export async function amigasComLivro(livroId: string): Promise<{ pessoa: PessoaResumo; livro: LivroSalvo }[]> {
+  return (await livrosDeQuemSigo({ livros: [{ id: livroId }] })).flatMap(({ pessoa, livros }) => (livros[0] ? [{ pessoa, livro: livros[0] }] : []));
 }
 
 export async function curtir(atividadeId: string, sim: boolean) {

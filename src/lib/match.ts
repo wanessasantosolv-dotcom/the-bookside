@@ -9,6 +9,7 @@ import { chaveTitulo } from "@/lib/catalogo";
 import {generosSeguros,generosValidosDoLivro} from "@/lib/genero-seguro";
 import type { LivroSalvo } from "@/lib/perfil-store";
 import { meuId, type PessoaResumo } from "@/lib/social";
+import { guardado, livrosDe } from "@/lib/estantes-publicas";
 import { supabase } from "@/lib/supabase";
 
 export type Match = {
@@ -158,21 +159,23 @@ export async function melhoresMatches(
 ): Promise<Candidata[]> {
   const eu = meuId();
   if (!supabase || !eu) return [];
-  const { data, error } = await supabase
-    .from("perfis_publicos")
-    .select("id,usuario,nome,foto,livros:dados->livros,gostos:dados->gostos")
-    .neq("id", eu)
-    .not("usuario", "is", null)
-    .order("atualizado_em", { ascending: false })
-    .limit(120);
-  if (error) throw error;
-  return (
-    (data ?? []) as (PessoaResumo & {
-      livros: LivroSalvo[] | null;
-      gostos: string[] | null;
-    })[]
-  )
-    .filter((p) => Array.isArray(p.livros) && p.livros.length)
+  const db = supabase;
+  // só muda de um dia para o outro: as estantes ficam guardadas no aparelho por 12 horas
+  const candidatas = await guardado(`match|${eu}`, 12 * 3_600_000, async () => {
+    const { data, error } = await db
+      .from("perfis_publicos")
+      .select("id,usuario,nome,foto,gostos:dados->gostos")
+      .neq("id", eu)
+      .not("usuario", "is", null)
+      .order("atualizado_em", { ascending: false })
+      .limit(60);
+    if (error) throw error;
+    const pessoas = (data ?? []) as unknown as (PessoaResumo & { gostos: string[] | null })[];
+    const estantes = await livrosDe(pessoas.map((p) => p.id), { campos: ["id", "titulo", "autor", "capa", "status", "nota", "genero", "classificacao"], status: ["lido", "quero"] });
+    return pessoas.map((p) => ({ ...p, livros: estantes.get(p.id) ?? [] }));
+  });
+  return candidatas
+    .filter((p) => p.livros.length)
     .map(({ livros, gostos, ...p }) => ({
       ...p,
       match: calcularMatch(
