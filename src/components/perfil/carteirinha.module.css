@@ -1,0 +1,24 @@
+.cartao {
+  display: grid;
+  perspective: 1400px;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* Faces independentes: não dependa da composição preserve-3d do Safari.
+   A opacidade troca exatamente na metade do giro, sem sobrepor as faces. */
+.lado {
+  grid-area: 1 / 1;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  transition: transform 600ms cubic-bezier(.3, 0, .7, 1),
+              opacity 600ms steps(2, jump-none);
+}
+.frente { transform: rotateY(0deg); opacity: 1; }
+.verso { transform: rotateY(-180deg); opacity: 0; }
+.cartao[data-virada="true"] .frente { transform: rotateY(180deg); opacity: 0; }
+.cartao[data-virada="true"] .verso { transform: rotateY(0deg); opacity: 1; }
+.lado[inert] { pointer-events: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .lado { transition: none; }
+}

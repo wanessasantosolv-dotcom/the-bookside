@@ -1,13 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { CapaAuto } from "@/components/CapaAuto";
 import { ALTURA, Painel } from "@/components/compartilhar/Painel";
 import { Capa } from "@/components/story/Stories";
 import { coresDaCarteirinha } from "@/lib/carteirinha";
 import type { LivroSalvo } from "@/lib/perfil-store";
+import styles from "./carteirinha.module.css";
 
 /*
  * A carteirinha do leitor, no topo do perfil. Na frente: foto, nome, frase e
@@ -124,15 +125,14 @@ export function Carteirinha({ p, escuro, proprio, sub, citacao, dados, onCitacao
 }) {
   const [virada, setVirada] = useState(false);
   const verso = coresDaCarteirinha(p.tema, escuro).verso;
-  const lado: CSSProperties = { gridArea: "1 / 1", backfaceVisibility: "hidden", WebkitBackfaceVisibility: "hidden" };
   const toque = (rotulo: string) => <button type="button" aria-label={rotulo} onClick={() => setVirada((v) => !v)} className="absolute inset-0 z-0 rounded-[20px]" />;
   return (
     <section aria-label={`carteirinha de ${p.nome}`} className="[perspective:1400px]">
-      <div className="grid transition-transform duration-[600ms] ease-[cubic-bezier(.3,.7,.3,1)] [transform-style:preserve-3d] motion-reduce:transition-none" style={{ transform: virada ? "rotateY(180deg)" : "rotateY(0deg)", gridTemplateColumns: "minmax(0, 1fr)" }}>
-        <div inert={virada} className="grid" style={lado}>
+      <div className={styles.cartao} data-virada={virada}>
+        <div inert={virada} className={`grid ${styles.lado} ${styles.frente}`}>
           <Frente p={p} escuro={escuro} sub={sub} proprio={proprio} dados={dados} toque={toque("ver o verso da carteirinha")} />
         </div>
-        <div inert={!virada} className={`relative overflow-hidden ${face}`} style={{ ...lado, transform: "rotateY(180deg)", background: verso.fundo, color: verso.texto }}>
+        <div inert={!virada} className={`relative overflow-hidden ${face} ${styles.lado} ${styles.verso}`} style={{ background: verso.fundo, color: verso.texto }}>
           {toque("ver a frente da carteirinha")}
           <span aria-hidden className="pointer-events-none absolute top-3 right-3 flex h-8 items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold backdrop-blur-sm" style={{ background: `${verso.texto}1f` }}><IconeVirar tamanho={14} className="flex-none" />virar</span>
           <div className="pointer-events-none relative flex flex-1 flex-col justify-center gap-2 py-8 [&_button]:pointer-events-auto">
