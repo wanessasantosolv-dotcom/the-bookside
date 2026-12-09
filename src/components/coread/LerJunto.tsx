@@ -13,12 +13,12 @@ import { encerrada, naLeitura, pctDe, totalDe, type Coread } from "./calculos";
 
 /*
  * A tela das leituras a dois: cada uma é um céu com a constelação de quem lê;
- * recados à frente, convites e leituras guardadas viram cartas e selos.
+ * recados à frente viram cartas, convites viram cartões de embarque e
+ * leituras guardadas viram selos.
  */
 
 const lista = (n: string[]) => (n.length < 2 ? (n[0] ?? "") : `${n.slice(0, -1).join(", ")} e ${n.at(-1)}`);
 const botao = "inline-flex min-h-10 items-center justify-center rounded-full px-4 text-[13px] font-semibold";
-const cartao = "flex flex-wrap items-center gap-3 rounded-[18px] border border-linha bg-creme-quente p-3";
 
 function Envelope() {
   return (
@@ -81,26 +81,61 @@ function Andamento({ l, eu, guardados, novos }: { l: Coread; eu: string; guardad
   );
 }
 
-/** quem criou e ainda está só: o convite é uma carta esperando ser aberta */
+/** o convite é um cartão de embarque noturno: destino é o livro, o canhoto é a ação */
+function Embarque({ href, de, para, livro, nota, children }: { href?: string; de: string; para: string; livro: string; nota: string; children: React.ReactNode }) {
+  const furo = "absolute -top-2 size-4 rounded-full bg-creme";
+  const corpo = (
+    <>
+      <p className="flex items-center justify-between gap-2 text-[11px] tracking-wide text-[#e9a9b8]">
+        <span>cartão de embarque</span>
+        <span>ler junto</span>
+      </p>
+      <p className="mt-2.5 flex items-center gap-2 text-[15px] font-bold">
+        <span className="max-w-[38%] truncate">{de}</span>
+        <Estrela className="size-3.5 flex-none text-[#f1dfa0]" />
+        <span aria-hidden className="flex-1 border-t-[1.5px] border-dashed border-[#f6f0e5]/35" />
+        <Estrela className="size-3.5 flex-none text-[#f1dfa0] opacity-40" />
+        <span className="max-w-[38%] truncate">{para}</span>
+      </p>
+      <p className="mt-3 text-[11px] opacity-60">destino</p>
+      <p className="line-clamp-2 font-revista text-[21px] leading-tight italic">{livro}</p>
+    </>
+  );
+  return (
+    <li className="overflow-hidden rounded-[20px] text-[#f6f0e5]" style={{ background: NOITE }}>
+      {href ? <Link href={href} className="block px-4 pt-4 pb-3">{corpo}</Link> : <div className="px-4 pt-4 pb-3">{corpo}</div>}
+      <div aria-hidden className="relative border-t-[1.5px] border-dashed border-[#f6f0e5]/35">
+        <span className={`${furo} -left-2`} />
+        <span className={`${furo} -right-2`} />
+      </div>
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3">
+        <p className="min-w-[130px] flex-1 text-[12.5px] opacity-75">{nota}</p>
+        <span className="ml-auto flex gap-1">{children}</span>
+      </div>
+    </li>
+  );
+}
+
+const canhoto = `${botao} gap-1.5 bg-[#f1dfa0] text-[#2c1f3d] disabled:opacity-50`;
+
+/** quem criou e ainda está só */
 function ACaminho({ l, eu }: { l: Coread; eu: string }) {
   const { copiado, compartilhar } = useCompartilharConvite(l);
   const minha = l.pessoas.find((p) => p.usuario_id === eu)!;
-  const chamou = l.pessoas.some((p) => p.estado === "convidada");
+  const chamada = l.pessoas.find((p) => p.estado === "convidada");
   return (
-    <li className={cartao}>
-      <Link href={`/co-read/${l.id}`} className="flex min-w-[220px] flex-1 items-center gap-3">
-        <Envelope />
-        <span className="min-w-0">
-          <span className="block font-revista text-[17px] leading-snug text-bordo italic">{chamou ? "convite a caminho" : "falta a outra estrela"}</span>
-          <span className="line-clamp-2 block text-[12.5px] text-cinza">
-            {l.livro.titulo} · você em {pctDe(minha, totalDe(l))}%
-          </span>
-        </span>
-      </Link>
-      <button type="button" onClick={compartilhar} className={`${botao} ml-auto text-bordo`}>
-        {copiado ? "copiado" : chamou ? "reenviar" : "convidar"}
+    <Embarque
+      href={`/co-read/${l.id}`}
+      de="você"
+      para={chamada?.pessoa ? nomeDe(chamada.pessoa).split(" ")[0] : "quem?"}
+      livro={l.nome || l.livro.titulo}
+      nota={`${chamada ? "esperando embarcar" : "falta a outra estrela"} · você em ${pctDe(minha, totalDe(l))}%`}
+    >
+      <button type="button" onClick={compartilhar} className={canhoto}>
+        <Estrela className="size-3" />
+        {copiado ? "copiado" : chamada ? "reenviar" : "convidar"}
       </button>
-    </li>
+    </Embarque>
   );
 }
 
@@ -120,18 +155,13 @@ function Recebido({ l, quem, depois }: { l: Coread; quem: string; depois: () => 
     }
   }
   return (
-    <li className={cartao}>
-      <Envelope />
-      <div className="min-w-[160px] flex-1">
-        <p className="font-revista text-[17px] leading-snug text-bordo italic">{quem} te chamou pra ler</p>
-        <p className="line-clamp-2 text-[12.5px] text-cinza">{l.nome || l.livro.titulo}</p>
-        {erro ? <p role="alert" className="text-[12px] text-erro">não deu certo. tente de novo.</p> : null}
-      </div>
-      <span className="ml-auto flex gap-1">
-        <button type="button" disabled={ocupado} onClick={() => responder(false)} className={`${botao} text-cinza`}>agora não</button>
-        <button type="button" disabled={ocupado} onClick={() => responder(true)} className={`${botao} bg-bordo text-creme disabled:opacity-50`}>aceitar</button>
-      </span>
-    </li>
+    <Embarque de={quem} para="você" livro={l.nome || l.livro.titulo} nota={erro ? "não deu certo. tente de novo." : `${quem} te chamou pra ler`}>
+      <button type="button" disabled={ocupado} onClick={() => responder(false)} className={`${botao} opacity-75`}>agora não</button>
+      <button type="button" disabled={ocupado} onClick={() => responder(true)} className={canhoto}>
+        <Estrela className="size-3" />
+        aceitar
+      </button>
+    </Embarque>
   );
 }
 
