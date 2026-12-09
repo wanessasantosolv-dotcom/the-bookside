@@ -277,6 +277,18 @@ export async function feedDeAmigas(autor?: string, limite = 60): Promise<Ativida
   return semLivrosTirados(await comConversaRecente(lista, !autor || autor === eu));
 }
 
+/** o feed de todo mundo: o que é público no app (nada de dentro dos clubes), do mais novo ao mais antigo */
+export async function feedDeTodos(limite = 40): Promise<Atividade[]> {
+  const { data, error } = await db()
+    .from("atividades")
+    .select(CAMPOS_ATIVIDADE)
+    .is("clube_id", null)
+    .order("criado_em", { ascending: false })
+    .limit(limite);
+  if (error) throw error;
+  return semLivrosTirados((data ?? []) as unknown as Atividade[]);
+}
+
 /**
  * Publicações com comentário novo sobem no feed (como numa conversa):
  * inclui as minhas publicações mais antigas que alguém comentou nos últimos

@@ -13,6 +13,7 @@ import { corDoLivro } from "@/lib/cores";
 import { usePerfil, type LivroSalvo } from "@/lib/perfil-store";
 import {
   feedDeAmigas,
+  feedDeTodos,
   listaDeSeguidores,
   lendoEntreAmigas,
   lendoOMesmo,
@@ -159,24 +160,50 @@ export function FeedDoInicio() {
   const eu = useMeuId();
   const [versao, setVersao] = useState(0);
   const [limite, setLimite] = useState(PORCAO);
+  // amigos (quem eu sigo e meus clubes) ou todo mundo; a escolha fica lembrada no aparelho
+  const [quem, setQuem] = useState<"amigos" | "todos">(() => {
+    try {
+      return localStorage.getItem("bookside-feed-quem") === "todos" ? "todos" : "amigos";
+    } catch {
+      return "amigos";
+    }
+  });
+  const escolher = (q: "amigos" | "todos") => {
+    setQuem(q);
+    setLimite(PORCAO);
+    try {
+      localStorage.setItem("bookside-feed-quem", q);
+    } catch {
+      /* sem armazenamento */
+    }
+  };
   const feed = useConsulta(async () => {
-    const atividades = await feedDeAmigas(undefined, 40);
+    const atividades = quem === "todos" ? await feedDeTodos(40) : await feedDeAmigas(undefined, 40);
     lembrarLivros(atividades.map((a) => a.livro));
-    return { eu, atividades, pessoas: await pessoasPorId(atividades.map((a) => a.autor)) };
-  }, [eu, versao]);
-  const dados = feed.dados?.eu === eu ? feed.dados : undefined;
+    return { eu, quem, atividades, pessoas: await pessoasPorId(atividades.map((a) => a.autor)) };
+  }, [eu, versao, quem]);
+  const dados = feed.dados?.eu === eu && feed.dados.quem === quem ? feed.dados : undefined;
   return (
     <section aria-labelledby="titulo-feed" className="rounded-[24px] bg-creme-quente px-4 pt-3 pb-1">
       <div className="flex min-h-11 items-center justify-between">
         <h2 id="titulo-feed" className="text-[16px] font-semibold">feed</h2>
         <Publicar discreto onPublicado={() => setVersao((v) => v + 1)} />
       </div>
+      <div role="group" aria-label="de quem ver" className="mb-1 flex w-fit rounded-full bg-creme p-[3px]">
+        {(["amigos", "todos"] as const).map((q) => (
+          <button key={q} type="button" aria-pressed={quem === q} onClick={() => escolher(q)} className={`h-[34px] rounded-full px-4 text-[14px] font-semibold transition-colors ${quem === q ? "bg-bordo text-creme" : "text-cinza hover:text-ameixa"}`}>
+            {q === "amigos" ? "amigos" : "todo mundo"}
+          </button>
+        ))}
+      </div>
       {feed.erro ? (
         <ErroOuFalta erro={feed.erro} onTentar={feed.recarregar} />
       ) : !dados ? (
         <Carregando />
       ) : !dados.atividades.length ? (
-        <p className="pt-1 pb-5 text-[15px] leading-[22px] text-cinza">
+        quem === "todos" ? (
+          <p className="pt-2 pb-5 text-[15px] leading-[22px] text-cinza">Ninguém publicou nada ainda. Que tal começar?</p>
+        ) : <p className="pt-1 pb-5 text-[15px] leading-[22px] text-cinza">
           Quando as pessoas que você segue lerem, avaliarem ou publicarem, aparece aqui. <Link href="/pessoas" className="font-semibold text-bordo">Encontrar pessoas</Link>
         </p>
       ) : (
