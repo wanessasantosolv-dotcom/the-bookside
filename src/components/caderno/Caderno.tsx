@@ -82,6 +82,7 @@ export function Caderno() {
   const d = cena ? cena.d : duplo ? pag + 1 : pag;
 
   const [abrindo, setAbrindo] = useState(true);
+  const [verCapa,setVerCapa]=useState(false);
   const [colando, setColando] = useState(false);
   const [novo, setNovo] = useState<string>();
   const [ladoEdicao,setLadoEdicao]=useState<"e"|"d">("d");
@@ -314,14 +315,16 @@ export function Caderno() {
           <button type="button" aria-label="Procurar no caderno" onClick={() => setPainel({ tipo: "procurar" })}>
             <svg aria-hidden width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-4.3-4.3" /></svg>
           </button>
-          <button type="button" onClick={() => setPainel({ tipo: "paginas" })}>páginas</button><button type="button" onClick={() => setPainel({ tipo: "personalizar" })}>ajustes</button>
+          <button type="button" onClick={()=>{setVerCapa(true);setColando(false)}}>Capa</button><button type="button" onClick={() => setPainel({ tipo: "paginas" })}>Editar journal</button>
         </span>
       </div>
 
       <div className={css.meio}>
+        {verCapa ? <div className="flex flex-col items-center gap-4 py-4"><button onClick={()=>setVerCapa(false)} className="relative rounded-r-xl shadow-xl w-[min(65vw,320px)] aspect-[.65] flex items-center justify-center" style={pano(capa,prefs.estampa)}><span className="bg-[#f9f6ee] text-bordo px-5 py-4 rounded-sm text-center font-serif text-xl">{prefs.nome||"caderno de leitura"}<small className="block mt-2">{ano}</small></span></button><div className="flex gap-4"><button className={BOTAO} onClick={()=>setPainel({tipo:"personalizar"})}>Personalizar capa</button><button className={BOTAO} onClick={()=>setVerCapa(false)}>Abrir caderno</button></div></div>:null}
         <div
           ref={palco}
           className={css.livro}
+          hidden={verCapa}
           data-duplo={duplo ? "sim" : "nao"}
           style={{ "--n": passo, ...(duplo ? { "--lw": "min(calc((100cqw - 110px)/2),calc((100dvh - var(--topo,0px) - var(--altura-menu,0px) - 158px)/1.62),560px)" } : {}) } as CSSProperties}
           onPointerDown={descer}
@@ -356,7 +359,7 @@ export function Caderno() {
         </div>
       </div>
 
-      <div data-rodape-acao className={css.barra}>
+      <div data-rodape-acao className={css.barra} hidden={verCapa}>
         {colando ? (
           <>
             <button type="button" className={css.p} onClick={() => setColando(false)}>pronto</button>
@@ -370,7 +373,7 @@ export function Caderno() {
         ) : (
           <>
             <button type="button" className={css.seta} aria-label="Folha anterior" disabled={pag === 0} onClick={() => ir(pag - passo)}>‹</button>
-            <button type="button" className={css.p} onClick={() => setColando(true)}>colar</button>
+            <button type="button" className={css.p} onClick={() => {setColando(true);setPainel({tipo:"stickers"})}}>Decorar</button>
             <button type="button" className={css.seta} aria-label="Próxima folha" disabled={pag + passo > limite} onClick={() => ir(pag + passo)}>›</button>
           </>
         )}
@@ -387,7 +390,7 @@ export function Caderno() {
       <button className="text-bordo text-sm" onClick={()=>{editarColado(elemento.id,"excluir");setPainel(null)}}>Excluir elemento</button>
       </div></Gaveta>}
       {painel?.tipo === "stickers" ? <Gaveta titulo="Papelaria" fechar={()=>setPainel(null)}><h3 className="text-sm font-semibold mb-2">Mascote Bookside</h3><div className="grid grid-cols-3 gap-2 mb-5">{["inicio","progresso","livro","desafio","sequencia","meta"].map((arte,i)=><button key={arte} className="rounded-lg border border-linha p-2" aria-label={"Colar mascote "+arte} onClick={()=>{colar({tipo:"foto",cor:"#fffaf0",imagem:"/celebracoes/"+arte+".webp",tamanho:24});setPainel(null)}}><img src={"/celebracoes/"+arte+".webp"} alt="" className="w-full aspect-square object-contain"/><span className="text-xs">{["Começando","Progresso","Livro lido","Desafio","Sequência","Meta"][i]}</span></button>)}</div>{[{nome:"Celestial",itens:["☾","✧","✦","☀"]},{nome:"Romântico",itens:["♡","♥","❀","୨୧"]},{nome:"Literário",itens:["❝","❞","✎","☕"]}].map(k=><div key={k.nome} className="mb-5"><h3 className="text-sm font-semibold mb-2">{k.nome}</h3><div className="grid grid-cols-4 gap-2">{k.itens.map(t=><button key={t} className="rounded-lg bg-creme-quente text-bordo text-3xl h-14" onClick={()=>{colar({tipo:"simbolo",cor:"#75132c",texto:t});setPainel(null)}}>{t}</button>)}</div></div>)}<button className="block mb-4 text-bordo text-sm font-semibold" onClick={()=>{colar({tipo:"texto",cor:"#75132c",texto:"Seu texto aqui"});setPainel(null)}}>+ Adicionar texto livre</button><label className="block text-sm">Colar uma foto<input type="file" accept="image/*" className="block w-full mt-2" onChange={async e=>{const file=e.target.files?.[0];if(!file)return;try{const url=await reduzirImagem(file,900).then(subirImagem);if(url){colar({tipo:"foto",cor:"#fffaf0",imagem:url});setPainel(null)}}catch{window.alert("Não foi possível adicionar a foto.")}}}/></label></Gaveta>:null}
-      {painel?.tipo === "paginas" ? <GerenciarJournal ano={ano} folhas={todasFolhas} prefs={prefs} livros={livros} salvar={salvar} fechar={()=>setPainel(null)} abrir={id=>{const i=folhas.findIndex(f=>f.id===id);if(i>=0)setPag(i);setPainel(null);}} /> : null}
+      {painel?.tipo === "paginas" ? <GerenciarJournal ano={ano} folhas={todasFolhas} prefs={prefs} livros={livros} salvar={salvar} fechar={()=>setPainel(null)} abrir={id=>{const i=folhas.findIndex(f=>f.id===id);if(i>=0){setPag(i);setLadoEdicao(i%2===0?"e":"d");}setVerCapa(false);setPainel(null);}} /> : null}
       {painel?.tipo === "procurar" ? <Procurar leituras={leituras} folhas={folhas} prefs={prefs} ir={(i) => { ir(i); setPainel(null); }} fechar={() => setPainel(null)} /> : null}
       {painel?.tipo === "personalizar" ? <Personalizar prefs={prefs} salvar={salvar} fechar={() => setPainel(null)} pdf={() => { setPainel(null); setImprimir(true); setTimeout(() => window.print(), 900); }} /> : null}
       {painel?.tipo === "proximas" ? <Prioridades prefs={prefs} salvar={salvar} fechar={() => setPainel(null)} /> : null}
@@ -675,14 +678,17 @@ function Procurar({ leituras, folhas, prefs, ir, fechar }: { leituras: Leitura[]
 function GerenciarJournal({ano,folhas,prefs,livros,salvar,fechar,abrir}:{ano:string;folhas:Folha[];prefs:PreferenciasCaderno;livros:LivroSalvo[];salvar:(p:Partial<PreferenciasCaderno>)=>void;fechar:()=>void;abrir:(id:string)=>void}) {
  const [edit,setEdit]=useState<string|null>(null);
  const [q,setQ]=useState("");
+ const [filtro,setFiltro]=useState("todos");
+ const [aba,setAba]=useState<"paginas"|"modelos">("modelos");
  const paginas=prefs.paginas?.[ano]??[];
  const ocultas=prefs.ocultas?.[ano]??[];
  const gravar=(ps:PaginaJournal[])=>salvar({paginas:{...prefs.paginas,[ano]:ps}});
  const alterar=(id:string,p:Partial<PaginaJournal>)=>gravar(paginas.map(x=>x.id===id?{...x,...p}:x));
  const adicionar=(modelo:ModeloJournal)=>{
    const id="journal:"+novoId();
-   const selecionados=modelo==="favoritos"?livros.filter(l=>(l.nota??0)===5).slice(0,6).map(l=>l.id):modelo==="prioridades"?(prefs.prioridades??[]).slice(0,6):[];
-   gravar([...paginas,{id,modelo,titulo:MODELOS_JOURNAL[modelo],texto:"",livros:selecionados,papel:modelo==="frases"?"pautado":"liso"}]);setEdit(id);
+   const selecionados=modelo==="favoritos"?livros.filter(l=>l.status==="lido"&&(l.nota??0)===5).slice(0,6).map(l=>l.id):modelo==="prioridades"?[...new Set([...(prefs.prioridades??[]),...livros.filter(l=>l.status==="quero").map(l=>l.id)])].slice(0,6):[];
+   setFiltro(modelo==="favoritos"?"5 estrelas":modelo==="prioridades"?"quero":"todos");
+   gravar([...paginas,{id,modelo,titulo:MODELOS_JOURNAL[modelo],texto:"",mes:new Date().getMonth(),livros:selecionados,papel:modelo==="frases"?"pautado":"liso"}]);setEdit(id);
  };
  const p=paginas.find(x=>x.id===edit);
  const nome=(f:Folha)=>f.tipo==="journal"?f.pagina.titulo:f.tipo==="mes"?MESES[f.mes]:f.tipo==="rosto"?"Folha de rosto":f.tipo==="lidos"?"Livros lidos":"Quero ler";
@@ -695,16 +701,18 @@ function GerenciarJournal({ano,folhas,prefs,livros,salvar,fechar,abrir}:{ano:str
  {p.modelo==="meta"&&<label className="block text-sm">Meta anual<input type="number" min={1} max={100} className={CAMPO+" h-11"} value={p.meta??30} onChange={e=>alterar(p.id,{meta:Math.max(1,Math.min(100,Number(e.target.value)||1))})}/></label>}
  {p.modelo==="mes"&&<label className="block text-sm">Mês<select className={CAMPO+" h-11"} value={p.mes??0} onChange={e=>alterar(p.id,{mes:Number(e.target.value)})}>{MESES.map((m,i)=><option key={m} value={i}>{m}</option>)}</select></label>}
  {p.modelo==="bingo"&&<div className="space-y-2">{BINGO_JOURNAL.map((t,i)=><label key={t} className="flex gap-2 text-sm"><input type="checkbox" checked={p.marcados?.includes(i)??false} onChange={()=>alterar(p.id,{marcados:p.marcados?.includes(i)?p.marcados.filter(n=>n!==i):[...(p.marcados??[]),i]})}/>{t}</label>)}</div>}
- <p className="text-sm font-semibold">Livros da sua estante ({p.livros.length}/6)</p>
+ {!["meta","bingo","mes","frases"].includes(p.modelo)&&<><p className="text-sm font-semibold">Livros da sua estante ({p.livros.length}/6)</p>
  <input className={CAMPO+" h-11"} placeholder="Buscar livro" value={q} onChange={e=>setQ(e.target.value)}/>
- <div className="max-h-60 overflow-y-auto divide-y divide-linha">{livros.filter(l=>p.livros.includes(l.id)||l.titulo.toLowerCase().includes(q.toLowerCase())).slice(0,100).map(l=><label key={l.id} className="flex items-center gap-3 py-2 text-sm"><input type="checkbox" checked={p.livros.includes(l.id)} disabled={!p.livros.includes(l.id)&&p.livros.length>=6} onChange={()=>alterar(p.id,{livros:p.livros.includes(l.id)?p.livros.filter(id=>id!==l.id):[...p.livros,l.id]})}/><Mini l={l} w="w-7"/>{l.titulo}</label>)}</div>
+ <div className="flex flex-wrap gap-2">{[["todos","Todos"],["quero","Quero ler"],["lendo","Lendo"],["lido","Lidos"],["5 estrelas","5 estrelas"],["selecionados","Selecionados"]].map(([id,t])=><button key={id} aria-pressed={filtro===id} className={`rounded-full px-3 py-2 text-xs border ${filtro===id?"bg-bordo text-white":"border-linha"}`} onClick={()=>setFiltro(id)}>{t}</button>)}</div><div className="max-h-72 overflow-y-auto grid grid-cols-3 gap-3">{livros.filter(l=>(filtro==="todos"||filtro==="selecionados"&&p.livros.includes(l.id)||filtro==="5 estrelas"&&l.nota===5||l.status===filtro)&&(l.titulo+" "+l.autor).toLowerCase().includes(q.toLowerCase())).map(l=><label key={l.id} className={`relative flex flex-col items-center gap-2 p-2 rounded-lg border text-xs text-center ${p.livros.includes(l.id)?"border-bordo bg-[#ecaabb33]":"border-linha"}`}><input className="absolute top-2 right-2 accent-bordo" type="checkbox" checked={p.livros.includes(l.id)} disabled={!p.livros.includes(l.id)&&p.livros.length>=6} onChange={()=>alterar(p.id,{livros:p.livros.includes(l.id)?p.livros.filter(id=>id!==l.id):[...p.livros,l.id]})}/><Mini l={l} w="w-14"/>{l.titulo}</label>)}</div></>}
  <button className={BOTAO} onClick={()=>abrir(p.id)}>Ver página e decorar</button>
  </div>:<>
  <p className="text-sm text-cinza">Monte seu caderno do seu jeito. As alterações são salvas automaticamente.</p>
- <h3 className="mt-5 mb-2 font-semibold">Suas páginas</h3>
+ <div className="flex gap-2 mt-4 mb-4">{(["modelos","paginas"] as const).map(a=><button key={a} className={`flex-1 rounded-full py-2 text-sm ${aba===a?"bg-bordo text-white":"border border-linha"}`} onClick={()=>setAba(a)}>{a==="modelos"?"+ Nova página":"Minhas páginas"}</button>)}</div>
+ {aba==="paginas"&&<><h3 className="mt-5 mb-2 font-semibold">Suas páginas</h3>
  {folhas.map((f,i)=><div key={f.id} className="flex flex-wrap items-center gap-2 border-b border-linha py-3 text-sm"><button className="flex-1 text-left font-medium" onClick={()=>f.tipo==="journal"?setEdit(f.id):abrir(f.id)}>{nome(f)}</button>{f.id!=="rosto"&&<><button aria-label="Subir página" disabled={i<=1} onClick={()=>{const ids=folhas.map(x=>x.id);[ids[i-1],ids[i]]=[ids[i],ids[i-1]];salvar({ordem:{...prefs.ordem,[ano]:ids}})}}>↑</button><button aria-label="Descer página" disabled={i===folhas.length-1} onClick={()=>{const ids=folhas.map(x=>x.id);[ids[i+1],ids[i]]=[ids[i],ids[i+1]];salvar({ordem:{...prefs.ordem,[ano]:ids}})}}>↓</button><button className="text-bordo" onClick={()=>salvar({ocultas:{...prefs.ocultas,[ano]:ocultas.includes(f.id)?ocultas.filter(id=>id!==f.id):[...ocultas,f.id]}})}>{ocultas.includes(f.id)?"Mostrar":"Ocultar"}</button></>}{f.tipo==="journal"&&<><button onClick={()=>gravar([...paginas,{...f.pagina,id:"journal:"+novoId()}])}>Duplicar</button><button className="text-bordo" onClick={()=>{if(window.confirm("Excluir esta página?"))gravar(paginas.filter(x=>x.id!==f.id))}}>Excluir</button></>}</div>)}
- <h3 className="mt-6 mb-3 font-semibold">Nova página · escolha um modelo</h3>
- <div className="grid grid-cols-2 gap-3">{(Object.entries(MODELOS_JOURNAL) as [ModeloJournal,string][]).map(([id,t],i)=><button key={id} onClick={()=>adicionar(id)} className="rounded-lg border border-linha p-3 text-left text-sm" style={{background:["#f1dfa0","#e8d5dc","#dce4ce","#dbe1f0"][i%4],color:"#38252c"}}><JournalMiniatura modelo={id}/>{t}<span className="block mt-2 text-xs">+ adicionar</span></button>)}</div>
+ </>}
+ {aba==="modelos"&&<><h3 className="mt-6 mb-3 font-semibold">Escolha um modelo</h3>
+ <div className="grid grid-cols-2 gap-3">{(Object.entries(MODELOS_JOURNAL) as [ModeloJournal,string][]).map(([id,t],i)=><button key={id} onClick={()=>adicionar(id)} className="rounded-lg border border-linha p-3 text-left text-sm" style={{background:["#f1dfa0","#e8d5dc","#dce4ce","#dbe1f0"][i%4],color:"#38252c"}}><JournalMiniatura modelo={id}/>{t}<span className="block mt-2 text-xs">+ adicionar</span></button>)}</div></>}
  </>}
  </Gaveta>;
 }
