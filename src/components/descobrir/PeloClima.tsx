@@ -286,9 +286,9 @@ export function FileirasDeClimas({ quantas = 6 }: { quantas?: number }) {
         <section key={c.id} aria-labelledby={`f-${c.id}`} className="min-w-0">
           <div className="mb-2.5 flex items-end justify-between gap-3">
             <div className="min-w-0">
-              <h2 id={`f-${c.id}`} className="text-[18px] leading-tight font-semibold text-ameixa lg:text-[16px]">
-                {(FRASE_DO_CLIMA[c.id] ?? ["para", "ler agora"])[0]} <span className="font-revista font-normal text-bordo italic">{(FRASE_DO_CLIMA[c.id] ?? ["para", "ler agora"])[1]}</span>
-              </h2>
+              <Titulo id={`f-${c.id}`} destaque={(FRASE_DO_CLIMA[c.id] ?? ["para", "ler agora"])[1]}>
+              {`${(FRASE_DO_CLIMA[c.id] ?? ["para", "ler agora"])[0]} ${(FRASE_DO_CLIMA[c.id] ?? ["para", "ler agora"])[1]}`}
+            </Titulo>
               <p className="mt-0.5 text-[12px] text-cinza">{c.nome.toLowerCase()} · {itens.length} livros</p>
             </div>
             <Link href={`/buscar?q=${encodeURIComponent(c.consulta)}`} prefetch={false} className="flex-none text-[12px] font-semibold text-bordo">

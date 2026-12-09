@@ -10,7 +10,7 @@ import { useConsulta, useMeuId } from "@/lib/social";
 /* O desafio no início: o selo, quanto falta e o prazo. Mostra o que termina primeiro. */
 
 const BORDO = "#75132c";
-const caixa = "flex items-center gap-3 rounded-2xl bg-[#f1dfa0] px-3.5 py-2.5 lg:max-w-[440px] text-[#38252c] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bordo";
+const caixa = "flex items-center gap-3 rounded-2xl bg-[#f1dfa0] px-3.5 py-2.5 text-[#38252c] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bordo";
 const num = (n: number) => n.toLocaleString("pt-BR");
 
 export function CartaoDesafio() {

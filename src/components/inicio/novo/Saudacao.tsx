@@ -1,5 +1,6 @@
 "use client";
 
+import { destacar } from "@/components/ui/Titulo";
 import { usePerfil } from "@/lib/perfil-store";
 
 /*
@@ -41,5 +42,5 @@ export function saudacao(agora: Date, nome: string) {
 
 export function Saudacao({ className = "" }: { className?: string }) {
   const nome = usePerfil((s) => s.nome);
-  return <h1 className={`font-revista text-[24px] leading-tight text-ameixa ${className}`}>{saudacao(new Date(), nome)}</h1>;
+  return <h1 className={`font-revista text-[24px] leading-tight text-ameixa ${className}`}>{destacar(saudacao(new Date(), nome))}</h1>;
 }

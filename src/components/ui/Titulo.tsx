@@ -1,7 +1,7 @@
 import { Children, forwardRef, type HTMLAttributes, type ReactNode } from "react";
 
 /*
- * O título padrão do app: serifado, em minúsculas, com uma palavra em itálico vinho.
+ * O título padrão do app: em minúsculas, sem serifa, com o destaque serifado em itálico vinho.
  * Dois tamanhos: "tela" (o nome da página) e "secao" (os blocos dentro dela).
  * Sem `destaque`, vai a última palavra.
  */
@@ -25,7 +25,7 @@ export function destacar(children: ReactNode, destaque?: string, classe = "text-
   return (
     <>
       {limpo.slice(0, inicio)}
-      <em className={`italic ${classe}`}>{limpo.slice(inicio, fim)}</em>
+      <em className={`font-revista font-normal italic ${classe}`}>{limpo.slice(inicio, fim)}</em>
       {limpo.slice(fim)}
       {texto.slice(limpo.length)}
       {resto}
@@ -47,7 +47,7 @@ export const Titulo = forwardRef<HTMLHeadingElement, Props>(function Titulo(
   const H = nivel === "tela" ? "h1" : "h2";
   const tamanho = nivel === "tela" ? "text-[25px] leading-[1.15] lg:text-[28px]" : "text-[18px] leading-tight lg:text-[19px]";
   return (
-    <H ref={ref} {...props} className={`font-revista font-normal ${tamanho} ${herdarCor ? "" : "text-ameixa"} ${className}`}>
+    <H ref={ref} {...props} className={`font-revista !font-semibold ${tamanho} ${herdarCor ? "" : "text-ameixa"} ${className}`}>
       {destacar(children, destaque, herdarCor ? "" : "text-bordo")}
     </H>
   );
