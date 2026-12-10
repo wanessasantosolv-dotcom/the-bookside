@@ -113,7 +113,10 @@ export async function buscarDescoberta({ consulta, filtros = [], ignorados = [],
   const avisos = [...interpretacao.avisos];
   const fora = new Set([...excluir, ...(contexto?.titulos ?? [])].map(chaveTitulo));
   const subjetivos = criterios.filter((c) => !c.objetiva);
-  const direta = ehBuscaDireta(original, consulta) && !subjetivos.length && !contexto && !sementes.length;
+  // numa lista, título, autor ou ISBN digitados vão ao catálogo; só o nome e a
+  // descrição da própria lista pedem recomendação
+  const daLista = [contexto?.nome, contexto?.descricao].some((x) => x?.trim().toLowerCase() === consulta.trim().toLowerCase());
+  const direta = ehBuscaDireta(original, consulta) && !subjetivos.length && !daLista && !sementes.length;
 
   const sessao = !direta && supabase ? (await supabase.auth.getSession()).data.session : null;
   const chave = JSON.stringify([VERSAO, direta ? null : sessao?.user.id, consulta.trim().toLowerCase(), [...filtros].sort(), [...ignorados].sort(), contexto?.nome ?? "", contexto?.descricao ?? "", contexto?.titulos ?? [], [...excluir].sort(), sementes]);
