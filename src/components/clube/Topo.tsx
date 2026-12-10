@@ -43,7 +43,7 @@ function SeloDoTopo() {
   return <Estrela className="size-[48px] text-[var(--club-estrela,#ecaabb)]" />;
 }
 
-/** Cabeçalho do clube: a cor do tema, o nome e as três abas. */
+/** Cabeçalho do clube: a cor do tema, o nome e as abas. */
 export function TopoDoClube() {
   const { clube } = useClube();
   const rota = usePathname();
@@ -54,6 +54,7 @@ export function TopoDoClube() {
     { href: base, nome: "início", ativa: inicio || /^\/conversa(\/|$)/.test(resto) },
     { href: `${base}/estante`, nome: "estante", ativa: /\/(estante|livro)(\/|$)/.test(resto) },
     { href: `${base}/jornada`, nome: "conquistas", ativa: /\/(jornada|conquistas|ano|pessoas)(\/|$)/.test(resto) },
+    { href: `${base}/ranking`, nome: "ranking", ativa: /^\/ranking(\/|$)/.test(resto) },
   ];
   const icone = "grid size-10 place-items-center text-[22px] leading-none";
   return (
