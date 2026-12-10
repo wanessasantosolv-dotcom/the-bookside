@@ -169,7 +169,7 @@ export function OrdemDoRodizio({ titulo, compacto }: { titulo?: string; compacto
   return (
     <div>
       {titulo ? <p className={compacto ? tituloLateral : rotulo}>{compacto ? titulo.toLowerCase() : titulo}</p> : null}
-      <ol className="mt-2 divide-y divide-linha">
+      <ol className={`divide-y divide-linha ${compacto ? "mt-0.5" : "mt-2"}`}>
         {ids.map((id, i) => {
           const m = pessoa(id);
           if (!m) return null;
@@ -179,24 +179,24 @@ export function OrdemDoRodizio({ titulo, compacto }: { titulo?: string; compacto
           const livro = escolheuAtual ? lendo ?? undefined : proximo;
           const marca = escolheuAtual ? "livro atual" : rodizio.vez?.usuario_id === id ? (rodizio.lendo ? "escolhe depois" : "é a vez") : null;
           return (
-            <li key={id} className={`flex items-center py-2.5 ${compacto ? "gap-2" : "gap-3"}`}>
-              <span className={`grid size-6 flex-none place-items-center rounded-full text-[12px] font-semibold ${marca ? "bg-bordo text-creme" : "border border-linha text-cinza"}`}>{i + 1}</span>
-              <Avatar pessoa={m.pessoa} tamanho={compacto ? 28 : 32} />
+            <li key={id} className={`flex items-center ${compacto ? "gap-2 py-1.5" : "gap-3 py-2.5"}`}>
+              <span className={`grid flex-none ${compacto ? "size-5 !text-[11px]" : "size-6"} place-items-center rounded-full text-[12px] font-semibold ${marca ? "bg-bordo text-creme" : "border border-linha text-cinza"}`}>{i + 1}</span>
+              {compacto ? null : <Avatar pessoa={m.pessoa} tamanho={32} />}
               <div className="min-w-0 flex-1">
-                <p className="truncate text-[14px] font-semibold text-tinta">
+                <p className={`truncate font-semibold text-tinta ${compacto ? "text-[13px]" : "text-[14px]"}`}>
                   {id === eu ? "você" : nomeCurto(m.pessoa.nome) || m.pessoa.usuario}
-                  {marca ? <span className={`text-[12px] font-semibold text-bordo ${compacto ? "block" : "ml-2"}`}>{marca}</span> : null}
+                  {marca ? <span className={`text-[12px] font-semibold text-bordo ${compacto ? "ml-1.5 !text-[11px]" : "ml-2"}`}>{marca}</span> : null}
                 </p>
                 <p className="truncate text-[12px] text-cinza">{livro ? livro.livro.titulo : "ainda não escolheu"}</p>
-                {escolheuAtual && proximo ? <p className="truncate text-[12px] text-cinza">na próxima vez: {proximo.livro.titulo}</p> : null}
+                {escolheuAtual && proximo && !compacto ? <p className="truncate text-[12px] text-cinza">na próxima vez: {proximo.livro.titulo}</p> : null}
               </div>
               {livro && !compacto ? <CapaAuto livro={livro.livro} className="h-12 w-8 flex-none rounded-[2px]" /> : null}
               {organizo && ids.length > 1 ? (
                 <span className="flex flex-none flex-col">
-                  <button type="button" aria-label={`Subir ${nomeCurto(m.pessoa.nome)}`} disabled={i === 0} onClick={() => mover(i, i - 1)} className="grid h-6 w-9 place-items-center text-bordo disabled:opacity-25">
+                  <button type="button" aria-label={`Subir ${nomeCurto(m.pessoa.nome)}`} disabled={i === 0} onClick={() => mover(i, i - 1)} className={`grid place-items-center text-bordo disabled:opacity-25 ${compacto ? "h-[17px] w-7" : "h-6 w-9"}`}>
                     <svg aria-hidden width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m6 15 6-6 6 6" /></svg>
                   </button>
-                  <button type="button" aria-label={`Descer ${nomeCurto(m.pessoa.nome)}`} disabled={i === ids.length - 1} onClick={() => mover(i, i + 1)} className="grid h-6 w-9 place-items-center text-bordo disabled:opacity-25">
+                  <button type="button" aria-label={`Descer ${nomeCurto(m.pessoa.nome)}`} disabled={i === ids.length - 1} onClick={() => mover(i, i + 1)} className={`grid place-items-center text-bordo disabled:opacity-25 ${compacto ? "h-[17px] w-7" : "h-6 w-9"}`}>
                     <svg aria-hidden width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6" /></svg>
                   </button>
                 </span>
@@ -215,7 +215,7 @@ export function ProximasDoRodizio({ compacto }: { compacto?: boolean }) {
   const { jeito, rodizio } = useClube();
   if (jeito !== "rodizio" || rodizio.ordem.length < 2) return null;
   return (
-    <Cartao className={compacto ? "!rounded-[22px] !border-0 !p-4" : ""}>
+    <Cartao className={compacto ? "!rounded-[18px] !border-0 !px-3.5 !py-3" : ""}>
       <OrdemDoRodizio titulo="Próximas leituras" compacto={compacto} />
     </Cartao>
   );
@@ -910,8 +910,8 @@ const respostas: { id: RespostaPresenca; nome: string }[] = [
 ];
 
 /** os cartões da lateral têm todos o mesmo título */
-const tituloLateral = "font-revista text-[18px] text-ameixa italic";
-const cartaoLateral = "rounded-[22px] bg-creme-quente p-4";
+const tituloLateral = "font-revista text-[16px] text-ameixa italic";
+const cartaoLateral = "rounded-[18px] bg-creme-quente px-3.5 py-3";
 
 /** Você vai? Três botões e quem já respondeu. */
 function Presencas({ e, compacto }: { e: Encontro; compacto?: boolean }) {
@@ -941,9 +941,9 @@ function Presencas({ e, compacto }: { e: Encontro; compacto?: boolean }) {
   }
   const nomes = (ms: typeof vao) => ms.map((m) => (m.usuario_id === eu ? "você" : nomeCurto(m.pessoa.nome) || "alguém")).join(", ");
   return (
-    <div className={compacto ? "mt-3" : "mt-4"}>
+    <div className={compacto ? "mt-2" : "mt-4"}>
       <p className={compacto ? "sr-only" : "text-[13px] font-semibold text-tinta"}>Você vai?</p>
-      <div role="radiogroup" aria-label="Você vai ao encontro?" className="mt-2 grid grid-cols-3 gap-2">
+      <div role="radiogroup" aria-label="Você vai ao encontro?" className={`grid grid-cols-3 ${compacto ? "gap-1.5" : "mt-2 gap-2"}`}>
         {respostas.map((r) => (
           <button
             key={r.id}
@@ -952,14 +952,14 @@ function Presencas({ e, compacto }: { e: Encontro; compacto?: boolean }) {
             aria-checked={minha === r.id}
             disabled={!!enviando}
             onClick={() => responder(r.id)}
-            className={`rounded-pill border font-semibold disabled:opacity-60 ${compacto ? "min-h-9 text-[13px]" : "min-h-11 text-[14px]"} ${minha === r.id ? "border-bordo bg-bordo text-creme" : "border-bordo/40 text-bordo"}`}
+            className={`rounded-pill border font-semibold disabled:opacity-60 ${compacto ? "min-h-8 text-[12px]" : "min-h-11 text-[14px]"} ${minha === r.id ? "border-bordo bg-bordo text-creme" : "border-bordo/40 text-bordo"}`}
           >
             {enviando === r.id ? "…" : r.nome}
           </button>
         ))}
       </div>
       {vao.length || talvez.length ? (
-        <div className="mt-3 space-y-1.5 text-[13px] text-cinza">
+        <div className={compacto ? "mt-1.5 text-[12px] text-cinza [&>p:not(:first-child)]:hidden" : "mt-3 space-y-1.5 text-[13px] text-cinza"}>
           {vao.length ? (
             <p className="flex items-center gap-2">
               <Avatares pessoas={vao.map((m) => m.pessoa)} max={5} tamanho={22} />
@@ -976,7 +976,7 @@ function Presencas({ e, compacto }: { e: Encontro; compacto?: boolean }) {
           {semResposta ? <p>{semResposta === 1 ? "1 pessoa ainda não respondeu" : `${semResposta} pessoas ainda não responderam`}</p> : null}
         </div>
       ) : (
-        <p className="mt-2 text-[13px] text-cinza">Ninguém respondeu ainda.</p>
+        compacto ? null : <p className="mt-2 text-[13px] text-cinza">Ninguém respondeu ainda.</p>
       )}
       {erro ? <p role="alert" className="mt-2 text-[13px] text-erro">Não deu para responder. Tente de novo.</p> : null}
     </div>
@@ -993,12 +993,14 @@ function SemEncontro({ lateral }: { lateral?: boolean }) {
     return (
       <section id="encontro" aria-label="Encontro" className={cartaoLateral}>
         <p className={tituloLateral}>próximo encontro</p>
-        <p className="mt-1 text-[13px] text-cinza">{organizo ? "sem data ainda" : "quem organiza ainda vai marcar"}</p>
-        {organizo && !abrindo ? (
-          <button type="button" onClick={() => setAbrindo(true)} className="mt-2.5 min-h-9 rounded-pill bg-bordo px-4 text-[13px] font-semibold text-creme">
-            marcar
-          </button>
-        ) : null}
+        <div className="flex items-center justify-between gap-2">
+          <p className="text-[13px] text-cinza">{organizo ? "sem data ainda" : "quem organiza ainda vai marcar"}</p>
+          {organizo && !abrindo ? (
+            <button type="button" onClick={() => setAbrindo(true)} className="min-h-8 flex-none rounded-pill bg-bordo px-3.5 text-[12px] font-semibold text-creme">
+              marcar
+            </button>
+          ) : null}
+        </div>
         {abrindo ? <MarcarEncontro aoFechar={() => setAbrindo(false)} /> : null}
       </section>
     );
@@ -1041,11 +1043,11 @@ export function CartaoEncontro({ lateral }: { lateral?: boolean }) {
     recarregar();
   };
   if (lateral) {
-    const pequeno = "min-h-9 text-[12px] font-semibold text-bordo";
+    const pequeno = "min-h-7 text-[12px] font-semibold text-bordo";
     return (
       <section id="encontro" aria-label="Encontro marcado" className={cartaoLateral}>
         <p className={tituloLateral}>próximo encontro</p>
-        <p className="mt-1 text-[15px] font-semibold text-tinta">
+        <p className="text-[14px] font-semibold text-tinta">
           {dia(encontro.quando, { weekday: "short" }).toLowerCase()} · {hora(encontro.quando)}
         </p>
         {encontro.local ? (
@@ -1054,7 +1056,7 @@ export function CartaoEncontro({ lateral }: { lateral?: boolean }) {
               entrar na chamada
             </a>
           ) : (
-            <p className="truncate text-[13px] text-cinza">{encontro.local}</p>
+            <p className="truncate text-[12px] text-cinza">{encontro.local}</p>
           )
         ) : null}
         <Presencas e={encontro} compacto />

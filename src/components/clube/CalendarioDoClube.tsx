@@ -20,9 +20,9 @@ export function CalendarioDoClube() {
   const dias = new Date(ano, mes + 1, 0).getDate();
   const nomeDoMes = hoje.toLocaleDateString("pt-BR", { month: "long" });
   return (
-    <section aria-label={`calendário de ${nomeDoMes}`} className="rounded-[22px] bg-creme-quente p-4">
-      <p className="font-revista text-[18px] text-ameixa italic">{nomeDoMes}</p>
-      <div className="mt-2 grid grid-cols-7 gap-y-1 text-center text-[12px]">
+    <section aria-label={`calendário de ${nomeDoMes}`} className="rounded-[18px] bg-creme-quente px-3.5 py-3">
+      <p className="font-revista text-[16px] text-ameixa italic">{nomeDoMes}</p>
+      <div className="mt-1 grid grid-cols-7 text-center text-[11.5px]">
         {["d", "s", "t", "q", "q", "s", "s"].map((d, i) => (
           <span key={i} className="text-[10px] text-cinza">{d}</span>
         ))}
@@ -38,13 +38,13 @@ export function CalendarioDoClube() {
                 : "text-ameixa";
           const nota = comEncontro.has(n) ? "encontro" : n === diaPrazo ? "fim do prazo" : n === hoje.getDate() ? "hoje" : undefined;
           return (
-            <span key={n} title={nota} aria-label={nota ? `${n}, ${nota}` : undefined} className={`mx-auto grid size-[26px] place-items-center rounded-full ${marca}`}>
+            <span key={n} title={nota} aria-label={nota ? `${n}, ${nota}` : undefined} className={`mx-auto grid size-[23px] place-items-center rounded-full ${marca}`}>
               {n}
             </span>
           );
         })}
       </div>
-      <ul className="mt-3 space-y-1 text-[12px] text-cinza">
+      <ul className="mt-1.5 flex flex-wrap gap-x-3 text-[11.5px] text-cinza">
         {diaPrazo ? <li><span className="text-bordo">●</span> {dois(diaPrazo)} · fim do prazo</li> : null}
         {dosEncontros.map((d) => (
           <li key={d.toISOString()}>

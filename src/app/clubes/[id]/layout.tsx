@@ -48,7 +48,7 @@ export default function ClubeLayout({ children }: { children: ReactNode }) {
                     <TopoDoClube />
                     {children}
                   </div>
-                  <aside className="sticky top-3 hidden max-h-[calc(100dvh-24px)] space-y-3 overflow-y-auto [scrollbar-width:none] xl:block">
+                  <aside className="sticky top-3 hidden max-h-[calc(100dvh-24px)] space-y-3 overflow-y-auto [scrollbar-width:none] xl:block [&]:space-y-2.5">
                     <CalendarioDoClube />
                     {comCartoes && coluna === "largo" ? <LateralDoClube /> : null}
                   </aside>
