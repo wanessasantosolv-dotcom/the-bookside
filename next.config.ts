@@ -15,6 +15,8 @@ const nextConfig: NextConfig = {
       { source: "/comunidade", has: [{ type: "query", key: "aba", value: "desafios" }], destination: "/desafios", permanent: false },
       { source: "/perfil/configuracoes", destination: "/configuracoes", permanent: true },
       // o teste antigo deu lugar a nas entrelinhas
+      // o editor de story antigo saiu: o endereço leva para a tela atual (tipo, livro e mês seguem juntos)
+      { source: "/story/editor", destination: "/story", permanent: false },
       { source: "/teste", destination: "/nas-entrelinhas", permanent: false },
       { source: "/teste/:caminho*", destination: "/nas-entrelinhas", permanent: false },
     ];

@@ -306,6 +306,8 @@ export function JornadaEmFaixas({ de }: { de?: { livros: LivroSalvo[]; meta: num
     };
   }, [idAberta, fechando, fechar]);
   const faixaAberta = faixas.find((f) => f.id === idAberta);
+  // sem gênero nos livros, a imagem de "o que eu mais li" sairia só com o título
+  const temImagem = faixaAberta?.id !== "generos" || generos.length > 0;
   const travada = !!faixaAberta;
   useEffect(() => {
     if (!travada) return;
@@ -407,7 +409,7 @@ export function JornadaEmFaixas({ de }: { de?: { livros: LivroSalvo[]; meta: num
             <div className={`flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto overscroll-contain ${fechando ? "" : css.surge}`}>
               <header className="flex h-16 flex-none items-center pr-2 pl-5 lg:h-20 lg:px-10">
                 <h2 className="min-w-0 flex-1 text-[24px] leading-tight font-bold tracking-[-.03em] lg:text-[32px]">{faixaAberta.tela}</h2>
-                {n.total && !alheia ? ([["compartilhar", "M12 15V3m0 0L7.5 7.5M12 3l4.5 4.5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"], ["corrigir", "M4 20h4L19 9l-4-4L4 16v4Zm9-13 4 4"]] as const).map(([p, d]) => (
+                {n.total && !alheia ? ([["compartilhar", "M12 15V3m0 0L7.5 7.5M12 3l4.5 4.5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"], ["corrigir", "M4 20h4L19 9l-4-4L4 16v4Zm9-13 4 4"]] as const).filter(([p]) => temImagem || p !== "compartilhar").map(([p, d]) => (
                   // no celular só o ícone; no computador, com o nome
                   <button key={p} type="button" aria-label={p} onClick={() => setPainel(p)} className="flex h-11 min-w-11 flex-none items-center justify-center gap-2 text-[15px] font-semibold lg:px-3">
                     <svg aria-hidden viewBox="0 0 24 24" className="size-[22px]" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>

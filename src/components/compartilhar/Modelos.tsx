@@ -1,6 +1,6 @@
 "use client";
 
-import { forwardRef, type CSSProperties, type ReactNode } from "react";
+import { forwardRef, useLayoutEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import { Estrela, tituloLimpo } from "@/components/numeros/jornada/Pecas";
 import { Capa } from "@/components/story/Stories";
 import type { LivroSalvo } from "@/lib/perfil-store";
@@ -62,6 +62,31 @@ function Nota({ n, cor, t }: { n?: number; cor: string; t: number }) {
   );
 }
 
+/**
+ * Título em até três linhas, com "…" escrito no próprio texto: o corte por CSS
+ * aparece na prévia, mas some na imagem gerada.
+ */
+function Titulo3Linhas({ texto, tam, style }: { texto: string; tam: number; style: CSSProperties }) {
+  const ref = useRef<HTMLParagraphElement>(null);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const max = tam * 1.2 * 3 + 2;
+    const ajustar = () => {
+      el.textContent = texto;
+      const palavras = texto.split(" ");
+      while (palavras.length > 1 && el.scrollHeight > max) {
+        palavras.pop();
+        el.textContent = `${palavras.join(" ").replace(/[,;:.–-]+$/, "")}…`;
+      }
+    };
+    ajustar();
+    // a fonte do app pode chegar depois e mudar a quebra das linhas
+    void document.fonts?.ready.then(ajustar);
+  }, [texto, tam]);
+  return <p ref={ref} style={{ ...style, fontSize: tam, lineHeight: 1.2, maxHeight: tam * 1.2 * 3, overflow: "hidden", overflowWrap: "anywhere" }} />;
+}
+
 /** moldura com a área útil no meio e a marca no pé */
 function Base({ p, children, marca = "centro" }: { p: P; children: ReactNode; marca?: "centro" | "esquerda" }) {
   return (
@@ -101,7 +126,7 @@ function Resenha(p: P) {
       <div style={{ display: "flex", alignItems: "flex-end", gap: 16 }}>
         <Capa l={d.livro!} largura={story ? 92 : 68} />
         <div style={{ minWidth: 0 }}>
-          <p style={{ margin: "0 0 10px", fontSize: 17, lineHeight: 1.2, fontWeight: 700, display: "-webkit-box", WebkitLineClamp: 3, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{tituloLimpo(d.livro!.titulo)}</p>
+          <Titulo3Linhas texto={tituloLimpo(d.livro!.titulo)} tam={17} style={{ margin: "0 0 10px", fontWeight: 700 }} />
           <Nota n={d.livro!.nota} cor={pal.acento} t={20} />
         </div>
       </div>
@@ -200,7 +225,7 @@ function Cartao(p: P) {
             <Capa l={l} largura={story ? 78 : 68} sombra={false} />
             <div style={{ flex: 1, minWidth: 0 }}>
               <b style={{ fontSize: 15 }}>{lido ? "Lido" : "Lendo"}</b>
-              <p style={{ margin: "4px 0 10px", fontFamily: "var(--font-sans)", fontWeight: 600, letterSpacing: "-.02em", fontSize: 18, lineHeight: 1.2, display: "-webkit-box", WebkitLineClamp: 3, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{tituloLimpo(l.titulo)}</p>
+              <Titulo3Linhas texto={tituloLimpo(l.titulo)} tam={18} style={{ margin: "4px 0 10px", fontFamily: "var(--font-sans)", fontWeight: 600, letterSpacing: "-.02em" }} />
               {lido ? <Nota n={l.nota} cor={pal.acento} t={22} /> : d.progresso !== undefined ? <span style={{ fontSize: 36, lineHeight: 1, fontWeight: 500, letterSpacing: "-.04em", color: pal.acento }}>{d.progresso}%</span> : null}
             </div>
           </div>

@@ -12,11 +12,11 @@ Uma área por vez: investigar → propor → **esperar aprovação** → impleme
 | 2 | Fichas pessoal e do clube | P1 | Aguardando validação | testar na conta real, em clube de verdade | Média | 1 | salvar, editar e reabrir nos dois lados sem perda |
 | 3 | Leitura, biblioteca e status | P1 | Aguardando validação | testar releitura e clube na conta real | Média | — | status coerentes em todas as telas |
 | 4 | Navegação e início | P1 | Aguardando validação | testar desafios na conta real | Baixa | — | um só acesso por destino |
-| 5 | Descobrir e estantes públicas | P1 | Pronta, aguardando publicação | rodar `estabilizacao-perfis-publicos.sql` no Supabase; testar com duas contas reais | Média | 1 | fluxos testados com duas contas |
-| 6 | Conquistas | P1 | Pronta, aguardando publicação | testar na conta real; o dia de leitura continua registrado quando se desfaz um “já li” | Média/alta | 3 | um sistema só, regras testadas |
-| 7 | Perfil e aparência | P2 | Não analisada | abas novas no perfil público (confirmar); carteirinha no iOS; temas | Baixa/média | — | persistência e Safari conferidos |
+| 5 | Descobrir e estantes públicas | P1 | Aguardando validação | testar com duas contas reais | Média | 1 | fluxos testados com duas contas |
+| 6 | Conquistas | P1 | Aguardando validação | testar na conta real; o dia de leitura continua registrado quando se desfaz um “já li” | Média/alta | 3 | um sistema só, regras testadas |
+| 7 | Perfil e aparência | P2 | Aguardando validação | testar no iPhone (virar carteirinha e salvar imagem), edição de favoritos e segundo aparelho; no “automático” a estante do visitante segue a cor do tema e a sua não | Baixa/média | — | persistência e Safari conferidos |
 | 8 | Temas dos clubes | P2 | Não analisada | seis temas distintos e completos | Média | — | temas aplicados em todas as telas |
-| 9 | Compartilhar e stories | P2 | Não analisada | exportação no celular; prévia igual à imagem | Média | — | testado no iPhone |
+| 9 | Compartilhar e stories | P2 | Aguardando validação | testar no iPhone (compartilhar e salvar imagem, principalmente em conquistas e nas entrelinhas); convite do clube não analisado | Média | — | testado no iPhone |
 | 10 | Personalidade literária | P2 | Não analisada | revisar grifos e quadro final | Baixa | — | oito cartas conferidas |
 | 11 | Animações | P2 | Analisada em parte | a de sequência de leitura não é acionada | Baixa | 3 | seis eventos disparando uma vez |
 | 12 | Design e responsividade | P2 | Analisada em parte | vazio no início do computador | Média | 4 | revisão em 390 e 1440 |

@@ -218,14 +218,15 @@ async function compartilharCitacao(c: Citacao, avisar: (s: string) => void) {
       await navigator.share({ files: [arquivo], text: `${c.texto.replace(/ \/ /g, " ")} — ${c.autor}, ${c.obra}` });
       return;
     }
-  } catch {
-    return; // cancelou
+  } catch (e) {
+    if ((e as Error).name === "AbortError") return; // cancelou
+    // o compartilhar falhou (no iPhone acontece quando a imagem demora): salva a imagem
   }
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
   a.download = "entre-palavras.png";
   a.click();
-  URL.revokeObjectURL(a.href);
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   avisar("imagem salva");
 }
 
