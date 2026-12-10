@@ -652,7 +652,7 @@ export function ResenhasLista() {
       ) : null}
 
       {aviso ? (
-        <p role="status" className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-full bg-ameixa px-4 py-2 text-[13px] text-creme">
+        <p role="status" className="fixed bottom-[calc(var(--altura-menu,0px)+12px)] left-1/2 z-50 -translate-x-1/2 rounded-full bg-ameixa px-4 py-2 text-[13px] text-creme">
           {aviso}
         </p>
       ) : null}

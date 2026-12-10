@@ -255,7 +255,7 @@ function Editar() {
 
       {/* um salvar para tudo, só quando há o que salvar */}
       {mudou || estado === "salvo" ? (
-        <div className="sticky bottom-[calc(80px+env(safe-area-inset-bottom))] z-20 mt-6 mr-[60px] lg:bottom-4 lg:mr-0">
+        <div className="sticky bottom-[calc(80px+env(safe-area-inset-bottom))] z-20 mt-6 mr-[60px] lg:bottom-[var(--altura-menu)] lg:mr-0">
           {estado === "erro" ? <p role="alert" className="mb-2 rounded-xl bg-creme px-4 py-2 text-[13px] font-semibold text-erro shadow">não deu para salvar. tente de novo.</p> : null}
           <button type="button" disabled={!mudou || !v.nome.trim() || estado === "salvando"} onClick={salvar} className="min-h-12 w-full rounded-pill bg-bordo text-[15px] font-semibold text-creme shadow-lg disabled:opacity-60">
             {estado === "salvando" ? "salvando…" : estado === "salvo" && !mudou ? "salvo" : "salvar"}

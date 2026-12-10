@@ -89,14 +89,15 @@ export function InicioNovo() {
     if (url.searchParams.get("aba") === "descobrir") { url.pathname="/descobrir"; url.searchParams.delete("aba"); window.location.replace(url.toString()); }
   },[]);
   if (desktop === null) return <p role="status" className="p-6 text-[14px] text-cinza">Carregando</p>;
-  if (desktop) return (
-    <div className="mx-auto grid w-full max-w-[1040px] grid-cols-[minmax(0,1fr)_272px] items-start gap-10 px-8 pt-8 pb-16 font-sans">
+  if (desktop) return (<>
+    <CabecalhoInicial ativa="inicio" />
+    <div className="mx-auto grid w-full max-w-[1120px] grid-cols-[minmax(0,1fr)_300px] items-start gap-10 px-8 pt-4 pb-10 font-sans">
       <Saudacao className="col-span-2 -mb-3" />
       <ConvitesDoInicio className="col-span-2" />
       <div className="flex min-w-0 flex-col gap-8"><Aniversario /><Lendo /><Curiosidade /><ComConta><AmigosLendo /></ComConta><ComConta><DesafioEmUmaLinha /></ComConta><ParaLerDepois /></div>
       <aside className="flex min-w-0 flex-col gap-8"><SeusDias sempreMes /><SeuAno /></aside>
     </div>
-  );
+  </>);
   return <div className="flex min-w-0 flex-1 flex-col pb-6 font-sans">
     <CabecalhoInicial ativa="inicio" />
     <div className="flex min-w-0 flex-col gap-5 pt-2"><Saudacao className="-mb-2 px-5" /><ConvitesDoInicio className="mx-4" /><Aniversario className="mx-4" /><Lendo /><Curiosidade className="mx-4" /><ComConta><AmigosLendo /></ComConta><div className="flex min-w-0 flex-col gap-5 px-4"><SeusDias /><ComConta><DesafioEmUmaLinha /></ComConta><ParaLerDepois /></div></div>

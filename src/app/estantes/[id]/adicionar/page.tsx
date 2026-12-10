@@ -102,7 +102,7 @@ export default function AdicionarNaListaPage() {
       </div>
 
       {/* seleção: discreta, sempre à mão */}
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-linha bg-creme/95 px-5 pt-3 pb-[max(12px,env(safe-area-inset-bottom))] backdrop-blur-sm lg:pl-[236px]">
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-linha bg-creme/95 px-5 pt-3 pb-[max(12px,env(safe-area-inset-bottom))] backdrop-blur-sm lg:bottom-[var(--altura-menu)]">
         <div className="mx-auto flex max-w-[760px] items-center gap-3">
           <p aria-live="polite" className="min-w-0 flex-1 text-[13px] text-tinta-suave">
             {total ? `${total} ${plural} ${total === 1 ? "selecionado" : "selecionados"}` : "Selecione os livros que quer adicionar"}

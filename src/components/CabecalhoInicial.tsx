@@ -11,21 +11,21 @@ const ABAS = [
   { id: "listas", href: "/listas", nome: "listas" },
 ] as const;
 
-/** o topo do celular nas quatro telas principais: marca, busca, sino e o menu com a estrela */
+/** o topo das quatro telas do início: marca, busca, sino e o menu com a estrela, dentro da própria tela */
 export function CabecalhoInicial({ ativa }: { ativa: (typeof ABAS)[number]["id"] }) {
   return (
-    <header className="pt-[env(safe-area-inset-top)] font-sans lg:hidden">
-      <div className="flex h-14 items-center justify-between pr-2 pl-5">
+    <header data-topo-inicial className="mx-auto w-full max-w-[1120px] pt-[env(safe-area-inset-top)] font-sans lg:px-8 lg:pt-3">
+      <div className="flex h-14 items-center justify-between pr-2 pl-5 lg:pr-0 lg:pl-0">
         <Link href="/inicio" aria-label="the bookside · início">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/brand/wordmark-bordo.png" alt="" width={114} height={26} className="h-auto w-[114px]" />
+          <img src="/brand/wordmark-bordo.png" alt="" width={114} height={26} className="h-auto w-[114px] lg:w-[128px]" />
         </Link>
         <div className="flex items-center">
           <Link href="/buscar" data-tour="buscar" aria-label="Buscar livro, autor ou pessoa" className="grid size-11 place-items-center rounded-full hover:bg-papel"><IconeBusca /></Link>
           <BotaoNovidades />
         </div>
       </div>
-      <nav aria-label="Seções" className="flex justify-center gap-6 px-3 max-[360px]:gap-4">
+      <nav aria-label="Seções" className="flex justify-center gap-6 px-3 max-[360px]:gap-4 lg:gap-11">
         {ABAS.map((a) => {
           const on = a.id === ativa;
           return (

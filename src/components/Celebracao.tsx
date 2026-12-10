@@ -67,7 +67,7 @@ export function Celebracao() {
     );
 
   if (breve) return createPortal(
-    <aside className="fixed inset-x-3 bottom-[max(92px,calc(env(safe-area-inset-bottom)+76px))] z-[90] mx-auto flex max-w-[400px] items-center gap-2 rounded-2xl border border-linha bg-creme-quente p-2.5 text-ameixa shadow-lg sm:inset-x-auto sm:right-5 sm:bottom-5" key={atual.id}>
+    <aside className="fixed inset-x-3 bottom-[max(92px,calc(env(safe-area-inset-bottom)+76px))] z-[90] mx-auto flex max-w-[400px] items-center gap-2 rounded-2xl border border-linha bg-creme-quente p-2.5 text-ameixa shadow-lg sm:inset-x-auto sm:right-5 sm:bottom-5 lg:bottom-28" key={atual.id}>
       <MascoteCelebracao momento={atual.tipo === "inicio" ? "inicio" : "progresso"} compacto />
       <div className="min-w-0 flex-1" role="status">
         <p className="text-sm font-semibold text-bordo">{atual.chamada}</p>

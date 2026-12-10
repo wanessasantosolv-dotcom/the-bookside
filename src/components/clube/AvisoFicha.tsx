@@ -84,7 +84,7 @@ export function AvisoFichaDoClube() {
     <div
       role="dialog"
       aria-label="Qual ficha preencher"
-      className="fixed inset-x-3 bottom-[calc(var(--altura-menu,0px)+12px)] z-50 mx-auto max-w-[460px] rounded-2xl border border-linha bg-creme p-4 shadow-[0_8px_30px_rgba(56,30,37,.18)] lg:bottom-6"
+      className="fixed inset-x-3 bottom-[calc(var(--altura-menu,0px)+12px)] z-50 mx-auto max-w-[460px] rounded-2xl border border-linha bg-creme p-4 shadow-[0_8px_30px_rgba(56,30,37,.18)]"
     >
       <div className="flex items-start gap-3">
         <p className="flex-1 text-[14px] leading-snug text-tinta">

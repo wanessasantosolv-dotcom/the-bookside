@@ -79,7 +79,7 @@ const PASSOS: Passo[] = [
   },
 ];
 
-/** o primeiro elemento visível com aquele data-tour (menu de baixo no celular, lateral no computador) */
+/** o primeiro elemento visível com aquele data-tour (no menu de baixo ou no alto do início) */
 function acharAlvo(alvo?: string): DOMRect | null {
   if (!alvo) return null;
   for (const el of document.querySelectorAll<HTMLElement>(

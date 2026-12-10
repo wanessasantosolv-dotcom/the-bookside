@@ -424,7 +424,7 @@ export function PerfilEditorial({
           ) : <>
           <div className="mt-6 lg:mt-9"><ConquistasNoPerfil livros={p.livros} meta={p.meta} proprio={proprio} nome={nome} /></div>
           {proprio ? (
-            <Link href="/numeros" className="mt-3 flex min-h-14 items-center gap-3 border-y border-[var(--linha)] lg:hidden">
+            <Link href="/numeros" className="mt-3 flex min-h-14 items-center gap-3 border-y border-[var(--linha)]">
               <span className="min-w-0 flex-1">
                 <span className={`block ${titulo}`}>jornada</span>
                 <span className="block text-[13px] text-[var(--suave)]">seus números, calendário e retrospectivas</span>

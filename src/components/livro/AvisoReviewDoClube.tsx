@@ -55,7 +55,7 @@ export function AvisoReviewDoClube() {
     <div
       role="dialog"
       aria-label="Review do clube"
-      className="fixed inset-x-3 bottom-[calc(var(--altura-menu,0px)+12px)] z-50 mx-auto max-w-[460px] rounded-2xl border border-linha bg-creme p-4 shadow-[0_8px_30px_rgba(56,30,37,.18)] lg:bottom-6"
+      className="fixed inset-x-3 bottom-[calc(var(--altura-menu,0px)+12px)] z-50 mx-auto max-w-[460px] rounded-2xl border border-linha bg-creme p-4 shadow-[0_8px_30px_rgba(56,30,37,.18)]"
     >
       <p className="text-[14px] leading-snug text-tinta">
         Você já avaliou <b className="font-semibold">{achada.titulo}</b> no clube <b className="font-semibold">{achada.clube}</b>. Quer trazer a review para a estante?

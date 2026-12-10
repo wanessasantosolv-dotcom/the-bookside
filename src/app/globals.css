@@ -117,9 +117,8 @@ html {
   overscroll-behavior-y: none;
   /* altura do menu inferior fixo (o AppShell define quando ele aparece) */
   --altura-menu: 0px;
-  /* algo fixo no topo das telas (hoje nada) e a largura do menu lateral no computador (o AppShell define) */
+  /* o que ocupa o alto das telas (a marca, no computador; o AppShell define) */
   --topo: 0px;
-  --lateral: 0px;
 }
 
 /*
@@ -664,3 +663,7 @@ main:has([data-compositor]) [data-botao-mais] { display: none; }
 @keyframes surgir { from { opacity: 0; transform: translateY(14px) scale(0.96); } }
 @keyframes subir-emoji { from { opacity: 0; transform: scale(0.4); } 35% { opacity: 1; transform: scale(1.35); } to { opacity: 0; transform: translateY(-110px) scale(1); } }
 @media (prefers-reduced-motion: reduce) { .surgir, .subir-emoji { animation: none; } }
+
+/* no computador, nas telas do início o alto (marca e menu) vem da própria tela */
+main:has([data-topo-inicial]) > [data-marca-computador] { display: none; }
+div:has(> main [data-topo-inicial]) { --topo: 0px; }

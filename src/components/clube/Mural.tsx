@@ -98,7 +98,7 @@ export function Mural({ children }: { children?: ReactNode }) {
           <p className="py-8 text-center text-[14px] text-cinza">Não deu para carregar os recados.</p>
         ) : null}
         {/* no computador a caixa fica sempre à mão, no pé da coluna */}
-        <div className="mt-3 lg:sticky lg:bottom-3 lg:z-10 lg:mt-auto lg:pt-3">
+        <div className="mt-3 lg:sticky lg:bottom-[var(--altura-menu)] lg:z-10 lg:mt-auto lg:pt-3">
           <Escrever aoPublicar={() => lista.recarregar()} />
         </div>
       </section>
