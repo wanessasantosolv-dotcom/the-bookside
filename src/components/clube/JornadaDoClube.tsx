@@ -35,7 +35,7 @@ export function JornadaDoClube() {
   return (
     <div className="mx-auto w-full max-w-[760px] px-6 pt-5 pb-8 lg:px-0">
       <header className="flex items-center justify-between gap-3">
-        <Titulo nivel="tela">nossa jornada</Titulo>
+        <Titulo nivel="tela">conquistas do clube</Titulo>
         <PeriodoDoClube anos={anos} ano={ano} onMudar={setAno} />
       </header>
 
