@@ -27,7 +27,7 @@ function Passos({ atual, total }: { atual: number; total: number }) {
 }
 
 const ABAS: { nome: string; icone: keyof typeof ICONE_DA_ABA; texto: string }[] = [
-  { nome: "Mural", icone: "Conversa", texto: "A primeira tela: o livro da vez e os recados. O que vem depois da sua página fica escondido." },
+  { nome: "Início", icone: "Leitura", texto: "A primeira tela: o livro da vez e os recados. O que vem depois da sua página fica escondido." },
   { nome: "Estante", icone: "Estante", texto: "Os livros que vocês já leram e a nota do clube para cada um." },
   { nome: "Jornada", icone: "Jornada", texto: "Os números de vocês, quem faz o clube e o convite para chamar mais gente." },
 ];

@@ -92,7 +92,7 @@ export function TopoDoClube() {
   const resto = rota.slice(base.length);
   const inicio = rota === base;
   const abas = [
-    { href: base, nome: "mural", ativa: inicio || /^\/conversa(\/|$)/.test(resto) },
+    { href: base, nome: "início", ativa: inicio || /^\/conversa(\/|$)/.test(resto) },
     { href: `${base}/estante`, nome: "estante", ativa: /\/(estante|livro)(\/|$)/.test(resto) },
     { href: `${base}/jornada`, nome: "jornada", ativa: /\/(jornada|conquistas|ano|pessoas)(\/|$)/.test(resto) },
   ];
@@ -113,12 +113,7 @@ export function TopoDoClube() {
         </div>
         {inicio ? <SobreOClube /> : null}
       </div>
-      {inicio ? (
-        <div className="mt-3 px-4 lg:mx-auto lg:w-full lg:max-w-[720px] lg:px-0">
-          <BlocoDaFase />
-        </div>
-      ) : null}
-      <nav aria-label="Seções do clube" className="mt-3 border-b border-linha lg:mx-auto lg:w-full lg:max-w-[720px]">
+      <nav aria-label="Seções do clube" className="mt-1 border-b border-linha lg:mx-auto lg:w-full lg:max-w-[720px]">
         <div className="grid grid-cols-3">
           {abas.map((a) => (
             <Link key={a.href} href={a.href} aria-current={a.ativa ? "page" : undefined} className="flex min-h-11 items-center justify-center text-[14px]">
@@ -127,6 +122,11 @@ export function TopoDoClube() {
           ))}
         </div>
       </nav>
+      {inicio ? (
+        <div className="mt-3 px-4 lg:mx-auto lg:w-full lg:max-w-[720px] lg:px-0">
+          <BlocoDaFase />
+        </div>
+      ) : null}
     </header>
   );
 }

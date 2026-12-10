@@ -52,7 +52,7 @@ function Escrever({ aoPublicar }: { aoPublicar: () => void }) {
       ) : null}
       <div className="flex items-end gap-2 rounded-[26px] border border-linha bg-creme-quente py-1.5 pr-1.5 pl-4 shadow-[0_10px_24px_-14px_rgba(40,20,28,.4)]">
         <textarea value={texto} onChange={(e) => setTexto(e.target.value)} rows={texto.length > 40 || texto.includes("\n") ? 3 : 1} maxLength={2000} placeholder="o que você achou?" aria-label="Recado para o clube" className="min-h-10 min-w-0 flex-1 resize-none bg-transparent py-2 text-[14px] leading-relaxed outline-none placeholder:text-cinza" />
-        <button type="submit" disabled={ocupado || !texto.trim()} aria-label="Publicar no mural" className="grid size-10 flex-none place-items-center rounded-full bg-bordo text-creme disabled:opacity-70">
+        <button type="submit" disabled={ocupado || !texto.trim()} aria-label="Publicar recado" className="grid size-10 flex-none place-items-center rounded-full bg-bordo text-creme disabled:opacity-70">
           <Estrela className="size-4" />
         </button>
       </div>
@@ -68,13 +68,13 @@ export function Mural() {
   const guardadas = new Set(livros.filter((l) => l.estado === "lido" && l.livro.id !== lendo?.livro.id).map((l) => l.livro.id));
   const mensagens = lista.dados?.filter((a) => !ehAviso(a) && !guardadas.has(a.livro.id));
   return (
-    <section aria-label="mural" className="flex flex-1 flex-col">
+    <section aria-label="recados" className="flex flex-1 flex-col">
       {mensagens?.length ? (
         <ListaDeMensagens mensagens={mensagens} meu={progresso.find((p) => p.usuario_id === eu)} className="mt-3" />
       ) : mensagens ? (
         <p className="py-10 text-center text-[14px] text-cinza">o primeiro recado é seu.</p>
       ) : lista.erro ? (
-        <p className="py-10 text-center text-[14px] text-cinza">Não deu para carregar o mural.</p>
+        <p className="py-10 text-center text-[14px] text-cinza">Não deu para carregar os recados.</p>
       ) : null}
       <Escrever aoPublicar={() => lista.recarregar()} />
     </section>
