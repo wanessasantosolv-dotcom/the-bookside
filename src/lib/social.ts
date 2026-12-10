@@ -807,16 +807,21 @@ export async function novidades(): Promise<Novidade[]> {
   const eu = meuId();
   if (!eu) return [];
   const convites = await convitesPendentes();
-  const [curt, coment, seg, enc] = await Promise.all([
+  const curtidasEmMim = (campos: string) =>
     db()
       .from("curtidas")
-      .select(
-        "criado_em,autor,atividade:atividades!inner(id,livro,autor,clube_id)",
-      )
+      .select(campos)
       .eq("atividade.autor", eu)
       .neq("autor", eu)
       .order("criado_em", { ascending: false })
-      .limit(30),
+      .limit(30);
+  const base = "criado_em,autor,atividade:atividades!inner(id,livro,autor,clube_id)";
+  const [curt, coment, seg, enc] = await Promise.all([
+    // sem a coluna de emoji no banco, a reação aparece como curtida
+    (async () => {
+      const r = await curtidasEmMim(`emoji,${base}`);
+      return r.error ? curtidasEmMim(base) : r;
+    })(),
     db()
       .from("comentarios")
       .select(
@@ -857,15 +862,16 @@ export async function novidades(): Promise<Novidade[]> {
       autor: c.convidada_por,
       texto: "te chamou pra ler junto",
       etiqueta: "convite",
-      href: "/comunidade?aba=junto",
+      href: "/juntos",
     });
-  for (const c of curt.data ?? []) {
+  type CurtidaMin = { criado_em: string; autor: string; emoji?: string; atividade: AtivMin | AtivMin[] };
+  for (const c of (curt.data ?? []) as unknown as CurtidaMin[]) {
     const a = um(c.atividade) as AtivMin;
     lista.push({
       id: `c-${a.id}-${c.autor}`,
       quando: c.criado_em,
       autor: c.autor,
-      texto: `curtiu sua ${a.clube_id ? "ficha" : "leitura"} de ${a.livro.titulo}`,
+      texto: `${c.emoji && c.emoji !== "♥" ? `reagiu ${c.emoji} à` : "curtiu"} sua ${a.clube_id ? "ficha" : "leitura"} de ${a.livro.titulo}`,
       etiqueta: "curtida",
       href: `/atividade/${a.id}`,
     });

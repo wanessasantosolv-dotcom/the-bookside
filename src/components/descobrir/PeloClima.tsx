@@ -11,7 +11,6 @@ import { CURADORIAS } from "@/lib/curadorias";
 import { livrosDaCuradoria } from "@/lib/curadoria-visual";
 import { pistaDe } from "@/lib/livreiro-acervo";
 import { usePerfil } from "@/lib/perfil-store";
-import { Fileira } from "@/components/descobrir/Secoes";
 
 const limpar = (t?: string) => (t ?? "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
 
@@ -55,19 +54,7 @@ export function TextoDoLivro({ livro, grande = false }: { livro: { id: string; t
 
 
 /** a frase de cada clima: o título das seções fala do momento, e o nome do clima fica pequeno */
-export const FRASE_DO_CLIMA: Record<string, [string, string]> = {
-  "pequenos-refugios": ["para quando você", "quer colo"],
-  "delicadeza-do-cotidiano": ["para reparar", "nas coisas pequenas"],
-  "uma-tarde-chuvosa": ["para ler", "com chuva lá fora"],
-  "alem-do-possivel": ["para quando a realidade", "não basta"],
-  "o-peso-do-silencio": ["para os dias", "mais quietos"],
-  "literatura-sem-fronteiras": ["para viajar", "sem sair do lugar"],
-  "entre-livros-e-segredos": ["para quem gosta de", "biblioteca e mistério"],
-  "uma-vida-nao-basta": ["para viver", "outras vidas"],
-  "o-que-permanece": ["para levar", "depois da última página"],
-  "o-lado-obscuro-do-afeto": ["para olhar", "o lado difícil do amor"],
-};
-
+export 
 /** fundo claro pede letra escura */
 const CLAROS = ["--color-meta", "--color-citacao", "--color-creme", "--color-manteiga", "--color-citrico"];
 const tintaSobre = (cor: string) => (CLAROS.some((c) => cor.includes(c)) ? "#2b1420" : "#fbf8f2");
@@ -261,43 +248,5 @@ export function PeloClima({ explorar }: { explorar: (q: string) => void }) {
         <p role="status" className="mt-2 text-[12px] text-progresso">{aviso}</p>
       ) : null}
     </section>
-  );
-}
-
-/**
- * Mais climas para ir rolando: cada um vira uma fileira de capas. Usa a mesma
- * curadoria local (rápida, sem depender de busca) e tira o que já está na estante.
- */
-export function FileirasDeClimas({ quantas = 6 }: { quantas?: number }) {
-  const [semana] = useState(daSemana);
-  const livros = usePerfil((s) => s.livros);
-  const meus = useMemo(() => new Set(livros.map((l) => chaveTitulo(l.titulo))), [livros]);
-  const fileiras = useMemo(
-    () =>
-      CURADORIAS.filter((c) => c.id !== semana.id)
-        .map((c) => ({ c, itens: livrosDaCuradoria(c.sementes, meus) }))
-        .filter((f) => f.itens.length >= 4)
-        .slice(0, quantas),
-    [semana, meus, quantas],
-  );
-  return (
-    <>
-      {fileiras.map(({ c, itens }) => (
-        <section key={c.id} aria-labelledby={`f-${c.id}`} className="min-w-0">
-          <div className="mb-2.5 flex items-end justify-between gap-3">
-            <div className="min-w-0">
-              <Titulo id={`f-${c.id}`} destaque={(FRASE_DO_CLIMA[c.id] ?? ["para", "ler agora"])[1]}>
-              {`${(FRASE_DO_CLIMA[c.id] ?? ["para", "ler agora"])[0]} ${(FRASE_DO_CLIMA[c.id] ?? ["para", "ler agora"])[1]}`}
-            </Titulo>
-              <p className="mt-0.5 text-[12px] text-cinza">{c.nome.toLowerCase()} · {itens.length} livros</p>
-            </div>
-            <Link href={`/buscar?q=${encodeURIComponent(c.consulta)}`} prefetch={false} className="flex-none text-[12px] font-semibold text-bordo">
-              ver mais
-            </Link>
-          </div>
-          <Fileira itens={itens.map((l) => ({ id: l.id, titulo: l.titulo, autor: l.autor, capa: l.capa, cor: l.cor }))} prefetch={false} />
-        </section>
-      ))}
-    </>
   );
 }

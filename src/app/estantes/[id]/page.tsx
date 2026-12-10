@@ -13,7 +13,8 @@ import {
   MenuDeAcoes,
   useVistaSalva,
 } from "@/components/estantes/Biblioteca";
-import { useAcoesDoLivro } from "@/components/estantes/AcoesDoLivro";
+import { Janela, useAcoesDoLivro } from "@/components/estantes/AcoesDoLivro";
+import { useMeuId } from "@/lib/social";
 import { BarraCompacta } from "@/components/estantes/BarraCompacta";
 import { ExcluirEstante } from "@/components/estantes/ExcluirEstante";
 import { PilhaDeCapas } from "@/components/estantes/Vitrine";
@@ -80,6 +81,10 @@ export default function EstanteAbertaPage() {
   const proprias = usePerfil((s) => s.estantesProprias);
   const idsFavoritos = usePerfil((s) => s.favoritos);
   const editarLivro = usePerfil((s) => s.editarLivro);
+  const atualizar = usePerfil((s) => s.atualizar);
+  const eu = useMeuId();
+  /** o nome sendo editado; null com a janela fechada */
+  const [novoNome, setNovoNome] = useState<string | null>(null);
   const [vista, setVista] = useVistaSalva();
   const [face, setFace] = useFaceSalva();
   const [extra, setExtra] = useState<{ ordem: string; autor?: string; notaMin?: number }>({ ordem: "padrao" });
@@ -200,12 +205,12 @@ export default function EstanteAbertaPage() {
             : "só você vê";
 
   return (
-    <AppShell aba="estantes">
+    <AppShell aba={estante.propria ? "listas" : "estantes"}>
       <SuaEstante>
       <AvisoRemovido />
       <div className="flex flex-1 flex-col lg:bg-jornal lg:px-14 lg:pt-10">
         <header className="flex items-center gap-2 px-4 pt-1 lg:px-0 lg:pt-0">
-          <Voltar padrao={estante.propria ? "/estantes?aba=listas" : "/estantes"} className="-ml-2 grid size-11 flex-none place-items-center text-bordo">
+          <Voltar padrao={estante.propria ? "/listas" : "/estantes"} className="-ml-2 grid size-11 flex-none place-items-center text-bordo">
             <span className="sr-only">voltar</span>
             <svg aria-hidden width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M15 5l-7 7 7 7" />
@@ -228,7 +233,12 @@ export default function EstanteAbertaPage() {
           </Link>
           {estante.propria ? (
             <div className="relative z-40 -mr-2 flex-none">
-              <MenuDeAcoes semTexto rotulo={`gerenciar ${estante.nome}`} acoes={[{ tipo: "botao", nome: "excluir lista", perigo: true, onClick: () => setExcluir("confirmar") }]} />
+              <MenuDeAcoes semTexto rotulo={`gerenciar ${estante.nome}`} acoes={[
+                { tipo: "botao", nome: "renomear", onClick: () => { setNovoNome(estante.nome); } },
+                { tipo: "botao", nome: estante.propria.publica ? "deixar privada" : "deixar pública", onClick: () => atualizar({ estantesProprias: (proprias ?? []).map((p) => (p.id === estante.id ? { ...p, publica: !p.publica } : p)) }) },
+                ...(estante.propria.publica && eu ? [{ tipo: "link" as const, nome: "ver como os outros veem", href: `/listas/ver?criador=${eu}&estante=${encodeURIComponent(estante.id)}` }] : []),
+                { tipo: "botao", nome: "excluir lista", perigo: true, onClick: () => setExcluir("confirmar") },
+              ]} />
             </div>
           ) : null}
         </header>
@@ -340,6 +350,18 @@ export default function EstanteAbertaPage() {
         </div>
       </div>
       {janela}
+      {novoNome !== null ? (
+        <Janela titulo="renomear lista" onFechar={() => setNovoNome(null)}>
+          <form onSubmit={(e) => {
+            e.preventDefault();
+            if (novoNome.trim()) atualizar({ estantesProprias: (proprias ?? []).map((p) => (p.id === estante.id ? { ...p, nome: novoNome.trim() } : p)) });
+            setNovoNome(null);
+          }}>
+            <input autoFocus value={novoNome} maxLength={40} onChange={(e) => setNovoNome(e.target.value)} aria-label="novo nome da lista" className="h-11 w-full rounded-[8px] border border-linha bg-transparent px-3 text-[16px] focus:border-bordo focus:outline-none" />
+            <button type="submit" className="mt-4 h-11 w-full rounded-full bg-bordo text-[14px] font-semibold text-creme">salvar</button>
+          </form>
+        </Janela>
+      ) : null}
       {excluir === "confirmar" ? (
         <ExcluirEstante
           nome={estante.nome}
@@ -348,7 +370,7 @@ export default function EstanteAbertaPage() {
           onExcluir={() => {
             setExcluir("feito");
             excluirLista(estante.id);
-            router.replace("/estantes?aba=listas");
+            router.replace("/listas");
           }}
         />
       ) : null}

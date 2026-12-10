@@ -72,8 +72,8 @@ export function CabecalhoTogether({ ativo }: { ativo: Experiencia | null }) {
   }, [ativo]);
   return (
     <header className="mb-5">
-      <Link href="/comunidade" className="-ml-2 inline-flex min-h-11 items-center px-2 text-[13px] font-semibold text-bordo">
-        ← entre leitores
+      <Link href="/juntos" className="-ml-2 inline-flex min-h-11 items-center px-2 text-[13px] font-semibold text-bordo">
+        ← juntos
       </Link>
       <h1 className="mt-1 font-revista text-[26px] leading-none text-ameixa">{ativo === "coread" ? "Leituras compartilhadas" : "Comunidade"}</h1>
       {ativo === "coread" ? <p className="mt-1 text-[13px] text-cinza">Marcadores diferentes, a mesma história.</p> : null}

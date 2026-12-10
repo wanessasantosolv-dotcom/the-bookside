@@ -5,14 +5,19 @@ import { BotaoMais } from "@/components/BotaoMais";
 import { MenuConta } from "@/components/MenuConta";
 import type { CSSProperties, ReactNode } from "react";
 import { ExigeConta } from "@/components/ExigeConta";
-import { abas, NavInferior, type Aba } from "@/components/NavInferior";
+import { NavInferior, type Aba } from "@/components/NavInferior";
 import { TourApp } from "@/components/TourApp";
 import { SeloNovidades, VigiaNovidades } from "@/components/social/AvisoNovidades";
 
+/** no computador todas as áreas ficam na lateral */
 const MENU_LATERAL = [
-  abas[0],
-  { id: "descobrir", href: "/descobrir", rotulo: "descobrir", icone: <><circle cx="12" cy="12" r="9" /><path d="M15.5 8.5l-2 5-5 2 2-5z" /></> },
-  ...abas.slice(1),
+  { id: "inicio", href: "/inicio", rotulo: "início", icone: <path d="M3 10l9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z" /> },
+  { id: "comunidade", href: "/comunidade", rotulo: "comunidade", icone: <path d="M21 12a9 8 0 0 1-13 7l-5 1 1.5-4A8 8 0 1 1 21 12z" /> },
+  { id: "descobrir", href: "/descobrir", rotulo: "explorar", icone: <><circle cx="12" cy="12" r="9" /><path d="M15.5 8.5l-2 5-5 2 2-5z" /></> },
+  { id: "listas", href: "/listas", rotulo: "listas", icone: <path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01" /> },
+  { id: "estantes", href: "/estantes", rotulo: "estantes", icone: <path d="M4 4v16M8 8v12M12 6v14M16 6l4 14" /> },
+  { id: "juntos", href: "/juntos", rotulo: "juntos", icone: <path d="M12 6.5C10 5 7 4.5 3 4.5v14c4 0 7 .5 9 2 2-1.5 5-2 9-2v-14c-4 0-7 .5-9 2zM12 6.5v14" /> },
+  { id: "jornada", href: "/numeros", rotulo: "jornada", icone: <path d="M4 19h16M6 15v-4m6 4V7m6 8V4" /> },
 ];
 
 /**
@@ -38,7 +43,7 @@ export function AppShell({
     <div
       style={style}
       className={`min-h-dvh lg:flex lg:bg-creme lg:[--lateral:194px] ${
-        menuCelular ? "[--altura-menu:calc(70px+max(12px,env(safe-area-inset-bottom)-8px))] lg:[--altura-menu:0px]" : ""
+        menuCelular ? "[--altura-menu:calc(68px+env(safe-area-inset-bottom))] lg:[--altura-menu:0px]" : ""
       } ${className}`}
     >
       <ExigeConta />
@@ -57,7 +62,7 @@ export function AppShell({
         </Link>
         <nav aria-label="Principal" className="flex flex-col gap-0.5">
           {MENU_LATERAL.map((a) => {
-            const on = a.id === aba;
+            const on = a.id === (aba === "clubes" ? "juntos" : aba);
             return (
               <Link
                 key={a.id}

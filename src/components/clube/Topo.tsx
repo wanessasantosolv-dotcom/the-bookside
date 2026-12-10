@@ -67,7 +67,7 @@ export function TopoDoClube() {
       ) : (
       <div className="mx-4 mt-3 rounded-[24px] bg-bordo px-4 pt-2 pb-4 text-creme lg:hidden">
         <div className="flex items-center justify-between">
-          <Link href="/comunidade" aria-label="Voltar para seus clubes" className={`${icone} -ml-2`}>←</Link>
+          <Link href="/juntos" aria-label="Voltar para seus clubes" className={`${icone} -ml-2`}>←</Link>
           <Link href={`${base}/ajustes`} aria-label="Ajustes do clube" className={`${icone} -mr-2`}>⋯</Link>
         </div>
         <div className="mt-1 flex items-center gap-3 px-1">

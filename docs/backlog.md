@@ -11,7 +11,7 @@ Uma área por vez: investigar → propor → **esperar aprovação** → impleme
 | 1 | Dados, segurança e Supabase | P2 | Aguardando validação | confirmar a parte "entre os leitores" das cartas; reescrever 4 testes antigos | Baixa | consulta no banco | cartas aparecendo no resultado |
 | 2 | Fichas pessoal e do clube | P1 | Aguardando validação | testar na conta real, em clube de verdade | Média | 1 | salvar, editar e reabrir nos dois lados sem perda |
 | 3 | Leitura, biblioteca e status | P1 | Aguardando validação | testar releitura e clube na conta real | Média | — | status coerentes em todas as telas |
-| 4 | Navegação e início | P1 | Aguardando validação | testar desafios na conta real | Baixa | — | um só acesso por destino |
+| 4 | Navegação e início | P1 | Redesenho implementado, não publicado | publicar; testar na conta real (reações, listas, juntos); desenhar desafios; curiosidades literárias dependem de textos com fonte aprovados | Média | — | um só acesso por destino |
 | 5 | Descobrir e estantes públicas | P1 | Aguardando validação | testar com duas contas reais | Média | 1 | fluxos testados com duas contas |
 | 6 | Conquistas | P1 | Aguardando validação | testar na conta real; o dia de leitura continua registrado quando se desfaz um “já li” | Média/alta | 3 | um sistema só, regras testadas |
 | 7 | Perfil e aparência | P2 | Aguardando validação | testar no iPhone (virar carteirinha e salvar imagem), edição de favoritos e segundo aparelho; no “automático” a estante do visitante segue a cor do tema e a sua não | Baixa/média | — | persistência e Safari conferidos |
@@ -39,3 +39,5 @@ Impacto principal: 2, 3, 5 e 6 afetam o ciclo adicionar → ler → avaliar → 
 - Pendência encontrada: `AvisoFichaDoClube` e `AvisoReviewDoClube` não são mais montados desde 6494eeb (código sem uso). Decidir se volta ou se sai.
 - Datas de leitura já sobrescritas antes da correção não são recuperáveis automaticamente.
 - 09/12/2026: área 4 implementada. `/desafios` virou página própria (antes entrava em loop com o início e a lista não aparecia em lugar nenhum); endereços antigos e convites levam a ela; no computador saiu o segundo acesso a desafios. Teste no `testar-navegador.cjs`.
+- 10/12/2026: redesenho aprovado implementado (não publicado). Celular: abas início, comunidade, explorar e listas no topo; barra com início, estantes, +, juntos e você. Novas páginas `/juntos` e `/listas`; feed passou para a comunidade; amigos lendo com reações; jornada acessada pelo perfil no celular. Sem mudança no banco. Testado com conta fictícia em 390 e 1440, não com conta real.
+- Ficou para depois (precisa de banco): responder a uma pessoa específica, curtir resposta, publicação do tipo pergunta, marca de spoiler e desafios públicos.

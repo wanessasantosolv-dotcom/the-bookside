@@ -7,7 +7,7 @@ import { useEffect } from "react";
 export default function ConvitesAntigos() {
   const router = useRouter();
   useEffect(() => {
-    router.replace("/comunidade");
+    router.replace("/juntos");
   }, [router]);
   return null;
 }

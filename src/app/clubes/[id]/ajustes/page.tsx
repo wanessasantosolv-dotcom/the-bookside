@@ -280,7 +280,7 @@ function Sair() {
     try {
       if (criei) await apagarClube(clube.id);
       else await tirarMembro(clube.id, eu);
-      router.replace("/comunidade");
+      router.replace("/juntos");
     } catch {
       setErro(true);
       setOcupado(false);

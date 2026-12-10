@@ -423,6 +423,15 @@ export function PerfilEditorial({
             <div className="pt-5 lg:pt-8">{conteudoAba[aba]}</div>
           ) : <>
           <div className="mt-6 lg:mt-9"><ConquistasNoPerfil livros={p.livros} meta={p.meta} proprio={proprio} nome={nome} /></div>
+          {proprio ? (
+            <Link href="/numeros" className="mt-3 flex min-h-14 items-center gap-3 border-y border-[var(--linha)] lg:hidden">
+              <span className="min-w-0 flex-1">
+                <span className={`block ${titulo}`}>jornada</span>
+                <span className="block text-[13px] text-[var(--suave)]">seus números, calendário e retrospectivas</span>
+              </span>
+              <span aria-hidden className="text-[var(--acc)]">→</span>
+            </Link>
+          ) : null}
           <div className="mt-6 min-w-0 space-y-7 lg:mt-9 lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-14 lg:space-y-0 [&>*]:min-w-0">
             <div className="space-y-7">
               <LendoAgora lendo={lendo} proprio={proprio} />

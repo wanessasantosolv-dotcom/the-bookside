@@ -76,7 +76,7 @@ export function CartaDoClube({ alta = false }: { alta?: boolean }) {
   );
   const topo = (
     <div className="flex items-center justify-between">
-      <Link href="/comunidade" aria-label="Voltar para seus clubes" className={`${canto} -ml-2`}>←</Link>
+      <Link href="/juntos" aria-label="Voltar para seus clubes" className={`${canto} -ml-2`}>←</Link>
       <Link href={`/clubes/${clube.id}/ajustes`} aria-label="Ajustes do clube" className={`${canto} -mr-2`}>⋯</Link>
     </div>
   );

@@ -60,14 +60,14 @@ const PASSOS: Passo[] = [
       "lidos, lendo, quero ler, pausados — e estantes suas. dá pra importar a lista antiga e os destaques do kindle.",
   },
   {
-    alvo: "aba-descobrir",
-    titulo: "descobrir",
+    alvo: "topo-descobrir",
+    titulo: "explorar",
     texto:
       "uma indicação por vez, pelo seu gosto (com ajuda de IA): passe, guarde para ler ou marque que já leu.",
   },
   {
-    alvo: "aba-clubes",
-    titulo: "clubes",
+    alvo: "aba-juntos",
+    titulo: "juntos",
     texto:
       "leia junto: sugestões, votação, agenda dos encontros, fichas e a revista do clube.",
   },
@@ -75,7 +75,7 @@ const PASSOS: Passo[] = [
     alvo: "aba-perfil",
     titulo: "perfil",
     texto:
-      "seus favoritos e, nas abas, a sua jornada (números, calendário, desafios) e as suas resenhas.",
+      "seus favoritos, a sua jornada (números e calendário) e as suas resenhas.",
   },
 ];
 

@@ -1,19 +1,18 @@
 "use client";
 
-import { carregarListaPublica, carregarListasPublicas, chaveDaLista, curtidasDasListas, type Curtidas, type ListaDaComunidade } from "@/lib/listas-comunidade";
-import { ListaAberta } from "@/components/descobrir/ListaAberta";
 import { Titulo } from "@/components/ui/Titulo";
+import { EmAlta } from "@/components/descobrir/EmAlta";
+import { ListasEmAlta } from "@/components/descobrir/ListasEmAlta";
+import { enderecoDaLista } from "@/components/listas/Listas";
 import { ConviteLivreiro } from "@/components/biblioteca/ConviteLivreiro";
 import { VersoCarta } from "@/components/entrelinhas/Carta";
 import { useEntrelinhas } from "@/lib/entrelinhas-store";
-import { Voltar } from "@/components/Voltar";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CapaAuto } from "@/components/CapaAuto";
-import { supabase } from "@/lib/supabase";
 import { AdicionarALista } from "@/components/descoberta/AdicionarALista";
-import { FileirasDeClimas, PeloClima, TextoDoLivro } from "@/components/descobrir/PeloClima";
+import { PeloClima, TextoDoLivro } from "@/components/descobrir/PeloClima";
 import { pistaDe } from "@/lib/livreiro-acervo";
 import { Busca, type BuscaControle } from "@/components/descoberta/Busca";
 import { useClassificacoes } from "@/lib/generos";
@@ -33,15 +32,22 @@ import {
   type Indicacao,
 } from "@/lib/indicacoes";
 import { nuvemPronta } from "@/lib/nuvem";
-import { estantesDasAmigas, nomeDe, useMeuId, type PessoaResumo } from "@/lib/social";
+import { estantesDasAmigas, nomeDe, type PessoaResumo } from "@/lib/social";
 import { usePerfil, type StatusLivro } from "@/lib/perfil-store";
 
 /**
  * Descobrir livros: um lugar fixo no menu, com uma indicação por vez —
  * passar, quero ler ou já li. O que passou não volta, em nenhum aparelho.
  */
-export function ConteudoDescobrir({ integrado = false }: { integrado?: boolean } = {}) {
+export function ConteudoDescobrir() {
   const hidratado = useHidratado();
+  const router = useRouter();
+  // links antigos de lista compartilhada abrem a página da lista
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    const dono = q.get("criador"), estante = q.get("estante");
+    if (dono && estante) router.replace(enderecoDaLista(dono, estante));
+  }, [router]);
   useEffect(() => {
     // os "passar" antigos, guardados só neste navegador, vão para o perfil
     const t = setInterval(() => {
@@ -71,28 +77,21 @@ export function ConteudoDescobrir({ integrado = false }: { integrado?: boolean }
   }, []);
 
   return (
-    <div className={integrado ? "flex min-w-0 flex-1 flex-col pb-6" : "flex min-w-0 flex-1 flex-col px-5 pb-10 pt-4 lg:px-10 lg:py-8"}>
-      <div className="mx-auto w-full min-w-0 lg:max-w-[976px]">
-        {!integrado ? (
-          <header className="mb-4">
-            <Voltar padrao="/" rotulo="início" className="mb-1 flex min-h-10 items-center text-[13px] font-semibold text-bordo lg:hidden" />
-            <Titulo nivel="tela">descobrir</Titulo>
-          </header>
-        ) : null}
-        {buscando ? <button type="button" onClick={() => controle.current?.limpar()} className="mb-2 flex min-h-10 items-center text-[13px] font-semibold text-bordo">← Voltar a Descobrir</button> : null}
+    <div className="flex min-w-0 flex-1 flex-col px-5 pt-2 pb-8 lg:px-10 lg:py-8">
+      <div className="mx-auto w-full min-w-0 lg:max-w-[760px]">
+        <h1 className="sr-only lg:not-sr-only lg:mb-4 lg:text-[26px] lg:font-revista">explorar</h1>
+        {buscando ? <button type="button" onClick={() => controle.current?.limpar()} className="mb-2 flex min-h-10 items-center text-[13px] font-semibold text-bordo">← voltar a explorar</button> : null}
         <div className={buscando ? "mx-auto w-full max-w-[960px] lg:max-w-[760px]" : "w-full"}>
           <Busca modo={{ tipo: "descobrir" }} chaveSessao="bookside-busca-descobrir" placeholder="Livro, autor ou o que você quer sentir" sugestoes={[]} onAtiva={setBuscando} controle={definirControle} />
         </div>
         {hidratado && !buscando ? (
-          <div className="mt-6 grid min-w-0 grid-cols-1 gap-8 lg:mt-5 lg:grid-cols-[minmax(0,1fr)_240px] lg:items-start lg:gap-x-6 lg:gap-y-7 xl:grid-cols-[minmax(0,1fr)_272px] xl:gap-x-8">
-            <div className="contents lg:col-span-2 lg:row-start-1 lg:grid lg:grid-cols-subgrid lg:items-stretch lg:gap-y-3">
-              <UmaPorVez estantes={estantes} />
-              <div className="order-2 min-w-0 [&>a]:mt-0 lg:col-start-2 lg:row-start-2 lg:order-none lg:flex lg:flex-col"><ConviteLivreiro /></div>
-              <ConviteEntrelinhas />
-            </div>
-            <div className="order-3 min-w-0 lg:col-span-2 lg:order-none"><PeloClima explorar={explorar} /></div>
-            <EstantesDaComunidade />
-            <div className="order-5 flex min-w-0 flex-col gap-8 lg:col-span-2 lg:order-none lg:gap-6"><FileirasDeClimas /></div>
+          <div className="mt-3 flex min-w-0 flex-col gap-6 lg:mt-5 lg:gap-8">
+            <ConviteLivreiro />
+            <UmaPorVez estantes={estantes} />
+            <PeloClima explorar={explorar} />
+            <EmAlta />
+            <ListasEmAlta />
+            <ConviteEntrelinhas />
           </div>
         ) : null}
       </div>
@@ -106,7 +105,7 @@ function ConviteEntrelinhas() {
   const carta = usePerfil((s) => s.cartaLiteraria);
   if (feito || carta) return null;
   return (
-    <Link href="/nas-entrelinhas" className="order-6 flex min-w-0 items-center gap-3 border-y border-linha py-3 text-[14px] text-ameixa lg:col-start-2 lg:row-start-3 lg:order-none">
+    <Link href="/nas-entrelinhas" className="flex min-w-0 items-center gap-3 border-y border-linha py-3 text-[14px] text-ameixa">
       <VersoCarta largura={24} className="rotate-6" />
       <span className="min-w-0 flex-1">descubra sua carta literária <span className="text-cinza">nas entrelinhas</span></span>
       <span aria-hidden className="text-bordo">→</span>
@@ -271,14 +270,14 @@ function UmaPorVez({ estantes }: { estantes: Awaited<ReturnType<typeof estantesD
   );
 
   return (
-    <section className="order-1 min-w-0 lg:col-start-1 lg:row-start-1 lg:row-span-2 lg:order-none lg:grid lg:grid-rows-subgrid">
+    <section className="min-w-0">
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 lg:row-start-1">
         <Titulo>para você</Titulo>
         {queroLer ? <Link href="/estantes" className="text-xs font-medium text-cinza">{queroLer} no quero ler</Link> : null}
       </div>
 
       {fila === null ? (
-        <div className="mt-3 flex animate-pulse items-start gap-3 sm:gap-5 lg:row-start-2 lg:mt-0">
+        <div className="mt-3 flex animate-pulse items-start gap-3 sm:gap-5 lg:row-start-2">
           <span className="block aspect-[2/3] w-[66px] shrink-0 rounded-md bg-linha sm:w-[100px]" />
           <span className="w-full flex-1 space-y-3 pt-2">
             <span className="block h-3 w-2/3 rounded bg-linha" />
@@ -289,7 +288,7 @@ function UmaPorVez({ estantes }: { estantes: Awaited<ReturnType<typeof estantesD
         </div>
       ) : livro ? (
         // a indicação vira um cartão grande, pintado com a cor da capa: é o destaque da página
-        <div key={livro.id} className="mt-3 animate-subir rounded-3xl p-4 sm:p-6 lg:row-start-2 lg:mt-0 lg:grid lg:grid-cols-[104px_minmax(0,1fr)] lg:items-start lg:gap-x-4 lg:rounded-2xl lg:p-4 xl:grid-cols-[120px_minmax(0,1fr)] xl:p-5" style={{ background: `color-mix(in srgb, ${livro.cor ?? "var(--color-bordo)"} 17%, var(--color-creme-quente))` }}>
+        <div key={livro.id} className="mt-3 animate-subir rounded-3xl p-4 sm:p-6 lg:row-start-2 lg:grid lg:grid-cols-[104px_minmax(0,1fr)] lg:items-start lg:gap-x-4 lg:rounded-2xl lg:p-4 xl:grid-cols-[120px_minmax(0,1fr)] xl:p-5" style={{ background: `color-mix(in srgb, ${livro.cor ?? "var(--color-bordo)"} 17%, var(--color-creme-quente))` }}>
           <p className="inline-flex max-w-full rounded-pill bg-creme/85 px-3 py-1 text-[12px] font-semibold text-bordo lg:col-span-2 lg:mb-3 lg:justify-self-start"><span className="truncate">{livro.motivo || tipos[0] || "seleção do the bookside"}</span></p>
           <div className="mt-4 grid grid-cols-[120px_minmax(0,1fr)] items-start gap-x-4 sm:grid-cols-[170px_minmax(0,1fr)] lg:contents">
             <Link href={`/livro/${livro.id}`} className="block min-w-0 lg:col-start-1 lg:row-start-2 lg:row-end-7">
@@ -330,7 +329,7 @@ function UmaPorVez({ estantes }: { estantes: Awaited<ReturnType<typeof estantesD
           </div>
         </div>
       ) : pedindo.current || indicacoes.carregando ? (
-        <div className="mt-3 flex animate-pulse items-start gap-3 sm:gap-5 lg:row-start-2 lg:mt-0">
+        <div className="mt-3 flex animate-pulse items-start gap-3 sm:gap-5 lg:row-start-2">
           <span className="block aspect-[2/3] w-[66px] shrink-0 rounded-md bg-linha sm:w-[100px]" />
           <span className="w-full flex-1 space-y-3 pt-2">
             <span className="block h-3 w-2/3 rounded bg-linha" />
@@ -373,95 +372,4 @@ function UmaPorVez({ estantes }: { estantes: Awaited<ReturnType<typeof estantesD
       ) : null}
     </section>
   );
-}
-
-function EstantesDaComunidade() {
-  const [listas, setListas] = useState<ListaDaComunidade[] | null>(null);
-  const [erro, setErro] = useState(false);
-  const [aberta, setAberta] = useState<ListaDaComunidade | null>(null);
-  // quem chega por um link já vê a folha, enquanto a lista carrega
-  const [pedida, setPedida] = useState<{ dono: string; estante: string } | null>(null);
-  const [recado, setRecado] = useState("abrindo a lista…");
-  const [aviso, setAviso] = useState("");
-  const [curtidas, setCurtidas] = useState<Curtidas | null>(null);
-  const [ocupada, setOcupada] = useState(false);
-  const eu = useMeuId();
-  const chave = (l: ListaDaComunidade) => chaveDaLista(l.dono, l.estante.id);
-
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const dono = params.get("criador"), estante = params.get("estante");
-    if (dono && estante) setPedida({ dono, estante });
-    let ativo = true;
-    async function carregar() {
-      const resultado = await carregarListasPublicas();
-      if (!ativo) return;
-      setListas(resultado);
-      if (!dono || !estante) return;
-      const alvo = resultado.find((l) => l.dono === dono && l.estante.id === estante) ?? (await carregarListaPublica(dono, estante));
-      if (!ativo) return;
-      if (alvo) setAberta(alvo);
-      else setRecado("essa lista não está disponível. ela pode ter ficado privada.");
-    }
-    void carregar().catch(() => {
-      if (!ativo) return;
-      setErro(true);
-      setListas([]);
-      setRecado("não conseguimos abrir essa lista agora. confira se você entrou na sua conta.");
-    });
-    return () => { ativo = false; };
-  }, []);
-
-  useEffect(() => {
-    if (!eu || !listas) return;
-    let ativo = true;
-    void curtidasDasListas([...listas.map((l) => l.dono), ...(pedida ? [pedida.dono] : [])], eu).then((c) => {
-      if (ativo) setCurtidas(c);
-    });
-    return () => { ativo = false; };
-  }, [listas, eu, pedida]);
-
-  async function alternarCurtida(l: ListaDaComunidade) {
-    if (!supabase || !eu || ocupada || !curtidas) return;
-    const k = chave(l), minha = curtidas.minhas.has(k);
-    setOcupada(true);
-    try {
-      const r = minha ? await supabase.from("curtidas_estantes").delete().eq("dono", l.dono).eq("estante", l.estante.id).eq("autor", eu) : await supabase.from("curtidas_estantes").insert({ dono: l.dono, estante: l.estante.id, autor: eu });
-      if (r.error) throw r.error;
-      setCurtidas((c) => {
-        if (!c) return c;
-        const minhas = new Set(c.minhas);
-        if (minha) minhas.delete(k); else minhas.add(k);
-        return { total: { ...c.total, [k]: Math.max(0, (c.total[k] ?? 0) + (minha ? -1 : 1)) }, minhas };
-      });
-    } catch { setAviso("não foi possível atualizar a curtida."); } finally { setOcupada(false); }
-  }
-
-  async function compartilhar(l: ListaDaComunidade) {
-    const url = new URL("/descobrir", window.location.origin);
-    url.searchParams.set("criador", l.dono); url.searchParams.set("estante", l.estante.id);
-    try {
-      if (navigator.share) await navigator.share({ title: l.estante.nome, url: url.toString() });
-      else { await navigator.clipboard.writeText(url.toString()); setAviso("link copiado!"); }
-    } catch { setAviso("não foi possível compartilhar agora"); }
-  }
-
-  const fechar = useCallback(() => { setAberta(null); setPedida(null); }, []);
-  const minha = aberta ? !!curtidas?.minhas.has(chave(aberta)) : false;
-
-  return <section className="order-4 min-w-0 lg:col-span-2 lg:order-none">
-    <div className="mb-3 flex items-center justify-between gap-2"><Titulo>listas</Titulo><Link href="/estantes/nova" className="text-xs font-semibold text-bordo">criar lista</Link></div>
-    <p className="mb-3 text-[13px] text-cinza">descubra listas criadas por outros leitores.</p>
-    {listas === null ? <p className="text-sm text-cinza">carregando…</p> : !listas.length ? <p className="rounded-xl border border-linha p-4 text-sm text-cinza">{erro ? "não conseguimos carregar as listas agora." : "ainda não há listas públicas por aqui."}</p> : <div className="flex gap-3 overflow-x-auto pb-2">{listas.map(l => <button key={chave(l)} type="button" onClick={()=>{setAberta(l);setAviso("");}} className="w-[220px] shrink-0 rounded-xl border border-linha bg-creme-quente p-3 text-left">
-      <div className="flex h-[90px] items-end gap-1 overflow-hidden">{l.livros.slice(0,4).map(b=><span key={b.id} className="block w-[48px] shrink-0"><CapaAuto livro={b} className="w-full" /></span>)}</div>
-      <span className="mt-2 block truncate font-semibold text-ameixa">{l.estante.nome}</span><span className="block truncate text-xs text-cinza">por {l.criador} · {l.livros.length} {l.livros.length === 1 ? "livro" : "livros"}</span><span className="mt-1 block text-xs text-bordo">{curtidas ? (curtidas.minhas.has(chave(l)) ? "♥ " : "♡ ") + (curtidas.total[chave(l)] ?? 0) : ""}</span>
-    </button>)}</div>}
-    {aberta || pedida ? <ListaAberta lista={aberta} recado={recado} porLink={!!pedida} onFechar={fechar}>
-      {aberta ? <div className="my-3 flex flex-wrap items-center gap-2">
-        <button type="button" aria-pressed={minha} disabled={!eu || ocupada || !curtidas} onClick={()=>void alternarCurtida(aberta)} className="min-h-10 rounded-full border border-linha px-4 text-xs font-semibold text-bordo disabled:opacity-50">{minha ? "♥ curtida" : "♡ curtir"} {curtidas ? curtidas.total[chave(aberta)] ?? 0 : ""}</button>
-        <button type="button" onClick={()=>void compartilhar(aberta)} className="min-h-10 rounded-full border border-linha px-4 text-xs font-semibold text-bordo">compartilhar lista</button>
-        <span role="status" className="text-xs text-cinza">{aviso}</span>
-      </div> : null}
-    </ListaAberta> : null}
-  </section>;
 }

@@ -47,7 +47,7 @@ export function BotaoMais({ lugar }: { lugar: "barra" | "lateral" }) {
         aria-expanded={aberto}
         aria-label={aberto ? "fechar" : "adicionar ou registrar leitura"}
         onClick={() => setAberto((v) => !v)}
-        className={`flex items-center justify-center gap-1.5 rounded-full bg-bordo text-creme hover:bg-bordo-suave active:scale-95 ${barra ? "mx-1.5 size-[50px]" : "relative z-50 h-10 pr-4 pl-3 text-[14px] font-semibold"}`}
+        className={`flex items-center justify-center gap-1.5 rounded-full bg-bordo text-creme hover:bg-bordo-suave active:scale-95 ${barra ? "mx-1.5 size-[52px]" : "relative z-50 h-10 pr-4 pl-3 text-[14px] font-semibold"}`}
       >
         <svg aria-hidden width={barra ? 24 : 18} height={barra ? 24 : 18} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className={`transition-transform duration-200 motion-reduce:transition-none ${aberto ? "rotate-45" : ""}`}>
           <path d="M12 5v14M5 12h14" />
@@ -60,7 +60,7 @@ export function BotaoMais({ lugar }: { lugar: "barra" | "lateral" }) {
           aria-label="adicionar"
           className={`overflow-y-auto overscroll-contain rounded-[28px] bg-creme-quente py-2 text-left shadow-[0_18px_40px_-16px_rgba(0,0,0,.45)] ${
             barra
-              ? "absolute right-0 bottom-[calc(100%+12px)] w-[min(320px,calc(100vw-40px))] max-h-[calc(100dvh-var(--altura-menu)-100px)]"
+              ? "absolute bottom-[calc(100%+4px)] left-1/2 w-[min(320px,calc(100vw-40px))] -translate-x-1/2 max-h-[calc(100dvh-var(--altura-menu)-100px)]"
               : "fixed top-7 left-[calc(var(--lateral)+12px)] z-50 max-h-[calc(100dvh-56px)] w-[300px]"
           }`}
         >
