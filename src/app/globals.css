@@ -657,3 +657,10 @@ html[data-modo="escuro"] .tokens-app {
 
 /* o mural tem o próprio campo no rodapé: o + flutuante sai da frente */
 main:has([data-compositor]) [data-botao-mais] { display: none; }
+
+/* reagir à leitura de um amigo */
+.surgir { animation: surgir 0.22s ease-out both; }
+.subir-emoji { animation: subir-emoji 0.7s ease-out both; }
+@keyframes surgir { from { opacity: 0; transform: translateY(14px) scale(0.96); } }
+@keyframes subir-emoji { from { opacity: 0; transform: scale(0.4); } 35% { opacity: 1; transform: scale(1.35); } to { opacity: 0; transform: translateY(-110px) scale(1); } }
+@media (prefers-reduced-motion: reduce) { .surgir, .subir-emoji { animation: none; } }

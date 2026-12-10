@@ -7,18 +7,18 @@ import { Avatar } from "@/components/social/Pessoas";
 import { Titulo } from "@/components/ui/Titulo";
 import { lembrarLivros } from "@/lib/catalogo";
 import type { LivroSalvo } from "@/lib/perfil-store";
+import { mostrar, PainelReagir, useSegurar } from "@/components/inicio/novo/Reagir";
 import { percentualDoLivro } from "@/lib/progresso-pessoal";
 import { atividadesDe, lendoEntreAmigas, nomeDe, reacoesDe, reagir, useConsulta, useMeuId, type PessoaResumo } from "@/lib/social";
 
 /*
- * Quem os amigos estão lendo, numa linha só que se arrasta. Tocar na capa abre
- * as reações ali embaixo; a reação vai para a publicação da pessoa sobre o
+ * Quem os amigos estão lendo, numa linha só que se arrasta. Segurar a capa abre
+ * as reações por cima da tela, como num story: dá para deslizar o dedo até uma e
+ * soltar. Um toque simples abre o mesmo painel. A reação vai para a publicação da pessoa sobre o
  * livro, e ela fica sabendo pelas novidades.
  */
 
 type Leitura = { pessoa: PessoaResumo; livro: LivroSalvo; atividade?: string; minha?: string };
-const EMOJIS = ["♥", "😭", "😂", "😮", "🔥"] as const;
-const mostrar = (e: string) => (e === "♥" ? "❤️" : e);
 const DICA = "bookside-dica-reagir";
 
 export function AmigosLendo() {
@@ -56,6 +56,11 @@ export function AmigosLendo() {
     }
   };
 
+  const segurar = useSegurar((id) => {
+    verDica();
+    setAberta(id);
+  });
+
   const lista = consulta.dados ?? [];
   const minha = (x: Leitura) => (x.pessoa.id in escolhas ? escolhas[x.pessoa.id] ?? undefined : x.minha);
   const escolhida = lista.find((x) => x.pessoa.id === aberta);
@@ -65,7 +70,6 @@ export function AmigosLendo() {
     const antes = minha(x);
     const nova = antes === e ? null : e;
     setEscolhas((m) => ({ ...m, [x.pessoa.id]: nova }));
-    setAberta(null);
     setAviso("");
     try {
       await reagir(x.atividade, nova);
@@ -93,11 +97,11 @@ export function AmigosLendo() {
               const nome = nomeDe(x.pessoa).split(" ")[0];
               return (
                 <li key={x.pessoa.id} className="w-[68px] flex-none text-center">
-                  <button type="button" aria-expanded={aberta === x.pessoa.id} aria-label={`${nomeDe(x.pessoa)} está lendo ${x.livro.titulo}${e ? `. sua reação: ${mostrar(e)}` : ""}`} onClick={() => { verDica(); setAberta(aberta === x.pessoa.id ? null : x.pessoa.id); }} className="relative block w-full">
-                    <CapaAuto livro={x.livro} className={`w-full [&>span:last-child]:hidden ${aberta === x.pessoa.id ? "ring-2 ring-bordo" : ""}`} />
-                    {x.atividade ? (
+                  <button type="button" aria-expanded={aberta === x.pessoa.id} aria-label={`${nomeDe(x.pessoa)} está lendo ${x.livro.titulo}${e ? `. sua reação: ${mostrar(e)}` : ""}`} {...segurar.alvo(x.pessoa.id)} className="relative block w-full select-none [-webkit-touch-callout:none] transition-transform active:scale-95">
+                    <CapaAuto livro={x.livro} className={`w-full [&>span:last-child]:hidden`} />
+                    {e ? (
                       <span aria-hidden className="absolute -right-1.5 -bottom-1.5 grid size-7 place-items-center rounded-full border border-linha bg-creme-quente text-[14px] text-cinza shadow-sm">
-                        {e ? mostrar(e) : <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"><circle cx="12" cy="12" r="9" /><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0M9 9.5h.01M15 9.5h.01" /></svg>}
+                        {mostrar(e)}
                       </span>
                     ) : null}
                   </button>
@@ -108,20 +112,19 @@ export function AmigosLendo() {
               );
             })}
           </ul>
+          {dica ? (
+            <p className="px-5 text-[12px] text-cinza lg:px-0">segure um livro para reagir <button type="button" onClick={verDica} className="min-h-9 px-1 font-bold text-bordo">ok</button></p>
+          ) : null}
           {escolhida ? (
-            <div className="mx-5 mt-2 rounded-[18px] border border-linha bg-creme-quente p-2 lg:mx-0">
-              {escolhida.atividade ? (
-                <div role="group" aria-label={`reagir à leitura de ${nomeDe(escolhida.pessoa)}`} className="flex justify-around">
-                  {EMOJIS.map((e) => <button key={e} type="button" aria-pressed={minha(escolhida) === e} onClick={() => void escolher(escolhida, e)} className={`size-11 rounded-full text-[22px] ${minha(escolhida) === e ? "bg-papel ring-1 ring-bordo" : ""}`}>{mostrar(e)}</button>)}
-                </div>
-              ) : null}
-              <div className="flex justify-between px-2 text-[13px] font-bold text-bordo">
-                <Link href={`/livro/${escolhida.livro.id}`} className="flex min-h-9 min-w-0 items-center truncate">ver {escolhida.livro.titulo}</Link>
-                <Link href={escolhida.pessoa.usuario ? `/u/${escolhida.pessoa.usuario}` : "/pessoas"} className="flex min-h-9 flex-none items-center pl-3">perfil</Link>
-              </div>
-            </div>
-          ) : dica ? (
-            <p className="px-5 text-[12px] text-cinza lg:px-0">toque num livro para reagir <button type="button" onClick={verDica} className="min-h-9 px-1 font-bold text-bordo">ok</button></p>
+            <PainelReagir
+              pessoa={escolhida.pessoa}
+              livro={escolhida.livro}
+              podeReagir={!!escolhida.atividade}
+              minha={minha(escolhida)}
+              segurando={segurar.segurando}
+              aoEscolher={(e) => void escolher(escolhida, e)}
+              aoFechar={() => setAberta(null)}
+            />
           ) : null}
           <p role="status" className="px-5 text-[12px] text-erro lg:px-0">{aviso}</p>
         </>
