@@ -4,6 +4,7 @@ import { Titulo } from "@/components/ui/Titulo";
 import Link from "next/link";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { AppShell } from "@/components/AppShell";
+import { SuaEstante } from "@/components/estantes/SuaEstante";
 import { AvisoRemovido } from "@/components/AvisoRemovido";
 import { useHidratado } from "@/components/PerfilHidratacao";
 import { CapaDoLivro, ICONE_MAIS, Icone, MenuDeAcoes, PrateleiraMadeira, type AcaoDoMenu } from "@/components/estantes/Biblioteca";
@@ -176,6 +177,7 @@ export default function EstantesPage() {
 
   return (
     <AppShell aba="estantes">
+      <SuaEstante>
       <AvisoRemovido />
       <div className="mx-auto w-full max-w-[1240px] px-5 pt-4 pb-16 text-ameixa sm:px-8 lg:px-14 lg:pt-10">
         <header className="flex flex-wrap items-center justify-between gap-4">
@@ -287,6 +289,7 @@ export default function EstantesPage() {
           </div>
         </Janela>
       ) : null}
+      </SuaEstante>
     </AppShell>
   );
 }

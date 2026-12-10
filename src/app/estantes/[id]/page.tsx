@@ -19,6 +19,7 @@ import { ExcluirEstante } from "@/components/estantes/ExcluirEstante";
 import { PilhaDeCapas } from "@/components/estantes/Vitrine";
 import { BotaoFiltros, PainelFiltros } from "@/components/estantes/PainelFiltros";
 import { AppShell } from "@/components/AppShell";
+import { SuaEstante } from "@/components/estantes/SuaEstante";
 import { AvisoRemovido } from "@/components/AvisoRemovido";
 import { CapaAuto } from "@/components/CapaAuto";
 import { useHidratado } from "@/components/PerfilHidratacao";
@@ -200,6 +201,7 @@ export default function EstanteAbertaPage() {
 
   return (
     <AppShell aba="estantes">
+      <SuaEstante>
       <AvisoRemovido />
       <div className="flex flex-1 flex-col lg:bg-jornal lg:px-14 lg:pt-10">
         <header className="flex items-center gap-2 px-4 pt-1 lg:px-0 lg:pt-0">
@@ -362,6 +364,7 @@ export default function EstanteAbertaPage() {
           ]}
         />
       ) : null}
+      </SuaEstante>
     </AppShell>
   );
 }

@@ -108,6 +108,20 @@ function Formulario({ inicial }: { inicial: Rascunho }) {
     return () => window.removeEventListener("beforeunload", aviso);
   }, [mudou]);
 
+  // com mudança pendente, qualquer link do app (voltar, menu, favoritos) pede confirmação antes de sair
+  useEffect(() => {
+    if (!mudou) return;
+    const aoClicar = (e: MouseEvent) => {
+      const link = (e.target as Element).closest?.("a[href]");
+      if (!link || link.getAttribute("href")?.startsWith("#") || link.getAttribute("target") === "_blank" || e.metaKey || e.ctrlKey) return;
+      if (window.confirm("Sair sem salvar? Suas alterações serão perdidas.")) return;
+      e.preventDefault();
+      e.stopPropagation();
+    };
+    document.addEventListener("click", aoClicar, true);
+    return () => document.removeEventListener("click", aoClicar, true);
+  }, [mudou]);
+
   async function salvar() {
     if (!valido || imagemOcupada || fotoParaAjustar || capaParaAjustar) return;
     const forma = pessoaMudou.genero ? formaDoGenero(pessoaMudou.genero) : null;

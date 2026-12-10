@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { AppShell } from "@/components/AppShell";
 import { useModoEscuro } from "@/components/Aparencia";
 import { useHidratado } from "@/components/PerfilHidratacao";
@@ -53,7 +53,12 @@ export default function PerfilPage() {
   }
 
   return (
-    <AppShell aba="perfil" className="[&_main]:!bg-[var(--papel,var(--color-creme))]">
+    <AppShell
+      aba="perfil"
+      className="[&_main]:!bg-[var(--papel,var(--color-creme))]"
+      // o papel do tema também cobre o respiro do menu, no fim da página
+      style={{ "--papel": (estiloDoPerfil(p.tema, modoEscuro) as Record<string, string> | undefined)?.["--papel"] } as CSSProperties}
+    >
       {/* o tema do perfil vale só aqui dentro (a navegação continua institucional) */}
       <div
         style={{ ...estiloDoPerfil(p.tema, modoEscuro), ...estanteDoPerfil(p.estiloEstante, p.tema, modoEscuro).estilo }}
