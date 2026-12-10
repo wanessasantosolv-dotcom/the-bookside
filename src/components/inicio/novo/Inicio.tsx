@@ -21,7 +21,8 @@ import { SeusDias } from "./SeusDias";
 
 /*
  * O início. No celular: o que você está lendo, os amigos, os seus dias, o desafio
- * e para ler depois. No computador, o mês e a meta vão para a coluna da direita.
+ * e para ler depois. No computador, o livro divide a primeira linha com a curiosidade,
+ * os amigos ocupam a largura toda e o mês fica ao lado do que vem depois.
  */
 
 /** null até saber a largura da tela, para não montar as duas versões */
@@ -74,9 +75,9 @@ function ParaLerDepois() {
         <Link href="/estantes/quero-ler" className="text-[13px] font-bold text-bordo">ver a lista</Link>
       </div>
       {/* arrasta para o lado; a próxima capa aparece pela metade para avisar */}
-      <ul className="-mx-4 mt-1 flex snap-x scroll-px-4 gap-2.5 overflow-x-auto overscroll-x-contain px-4 pb-1 [scrollbar-width:none] lg:mx-0 lg:scroll-px-0 lg:px-0 [&::-webkit-scrollbar]:hidden">
+      <ul className="-mx-4 mt-1 flex snap-x scroll-px-4 gap-2.5 overflow-x-auto overscroll-x-contain px-4 pb-1 [scrollbar-width:none] lg:mx-0 lg:scroll-px-0 lg:gap-[22px] lg:px-0 [&::-webkit-scrollbar]:hidden">
         {lista.map((l) => (
-          <li key={l.id} className="w-[21.5%] max-w-[104px] flex-none snap-start"><Link href={`/livro/${l.id}`} aria-label={l.titulo}><CapaLivro titulo={l.titulo} capa={l.capa} cor={corDoLivro(l.id)} className="w-full [&>span:last-child]:hidden" /></Link></li>
+          <li key={l.id} className="w-[21.5%] max-w-[104px] flex-none snap-start lg:w-[calc((100%-110px)/6)] lg:max-w-none"><Link href={`/livro/${l.id}`} aria-label={l.titulo}><CapaLivro titulo={l.titulo} capa={l.capa} cor={corDoLivro(l.id)} className="w-full [&>span:last-child]:hidden" /></Link></li>
         ))}
       </ul>
     </section>
@@ -92,11 +93,20 @@ export function InicioNovo() {
   if (desktop === null) return <p role="status" className="p-6 text-[14px] text-cinza">Carregando</p>;
   if (desktop) return (<>
     <CabecalhoInicial ativa="inicio" />
-    <div className="mx-auto grid w-full max-w-[1120px] grid-cols-[minmax(0,1fr)_300px] items-start gap-10 px-8 pt-4 pb-10 font-sans">
-      <Saudacao className="col-span-2 -mb-3" />
-      <ConvitesDoInicio className="col-span-2" />
-      <div className="flex min-w-0 flex-col gap-8"><Aniversario /><Lendo /><Curiosidade /><ComConta><AmigosLendo /></ComConta><ComConta><DesafioEmUmaLinha /></ComConta><ParaLerDepois /></div>
-      <aside className="flex min-w-0 flex-col gap-8"><SeusDias sempreMes /><SeuAno /></aside>
+    <div className="mx-auto flex w-full max-w-[1120px] flex-col gap-10 px-8 pt-4 pb-10 font-sans">
+      <Saudacao className="-mb-3" />
+      <ConvitesDoInicio />
+      <Aniversario />
+      {/* o livro e a curiosidade lado a lado, da mesma altura; sem curiosidade, o livro ocupa tudo */}
+      <div className="grid grid-cols-[minmax(0,1fr)_360px] gap-5 [&>*:only-child]:col-span-2">
+        <Lendo />
+        <Curiosidade className="flex flex-col justify-center !rounded-[24px] !p-6" />
+      </div>
+      <ComConta><AmigosLendo /></ComConta>
+      <div className="grid grid-cols-[330px_minmax(0,1fr)] items-start gap-8">
+        <SeusDias sempreMes />
+        <div className="flex min-w-0 flex-col gap-8"><ParaLerDepois /><ComConta><DesafioEmUmaLinha /></ComConta><SeuAno /></div>
+      </div>
     </div>
   </>);
   return <div className="flex min-w-0 flex-1 flex-col pb-6 font-sans">

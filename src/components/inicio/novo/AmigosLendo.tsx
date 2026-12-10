@@ -90,14 +90,14 @@ export function AmigosLendo() {
         <p role="status" className="h-[132px] px-5 pt-3 text-[14px] text-cinza lg:px-0">Carregando</p>
       ) : lista.length ? (
         <>
-          <ul className="mt-1 flex gap-3 overflow-x-auto px-5 pt-1 pb-1 [scrollbar-width:none] lg:px-0">
+          <ul className="mt-1 flex gap-3 overflow-x-auto px-5 pt-1 pb-1 [scrollbar-width:none] lg:grid lg:grid-flow-col lg:auto-cols-[calc((100%-60px)/6)] lg:px-0 lg:pt-2 lg:pb-2">
             {lista.map((x) => {
               const e = minha(x);
               const pct = percentualDoLivro(x.livro);
               const nome = nomeDe(x.pessoa).split(" ")[0];
               return (
-                <li key={x.pessoa.id} className="w-[68px] flex-none text-center">
-                  <button type="button" aria-expanded={aberta === x.pessoa.id} aria-label={`${nomeDe(x.pessoa)} está lendo ${x.livro.titulo}${e ? `. sua reação: ${mostrar(e)}` : ""}`} {...segurar.alvo(x.pessoa.id)} className="relative block w-full select-none [-webkit-touch-callout:none] transition-transform active:scale-95">
+                <li key={x.pessoa.id} className="w-[68px] flex-none text-center lg:w-auto">
+                  <button type="button" aria-expanded={aberta === x.pessoa.id} aria-label={`${nomeDe(x.pessoa)} está lendo ${x.livro.titulo}${e ? `. sua reação: ${mostrar(e)}` : ""}`} {...segurar.alvo(x.pessoa.id)} className="relative block w-full lg:mx-auto lg:w-[96px] select-none [-webkit-touch-callout:none] transition-transform active:scale-95">
                     <CapaAuto livro={x.livro} className={`w-full [&>span:last-child]:hidden`} />
                     {e ? (
                       <span aria-hidden className="absolute -right-1.5 -bottom-1.5 grid size-7 place-items-center rounded-full border border-linha bg-creme-quente text-[14px] text-cinza shadow-sm">
