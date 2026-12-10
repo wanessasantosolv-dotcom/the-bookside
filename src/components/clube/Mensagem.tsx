@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { nomeCurto, useClube } from "@/components/clube/Contexto";
-import { Lacres, type Recado } from "@/components/clube/Lacres";
 import { Avatar } from "@/components/social/Pessoas";
 import type { Progresso } from "@/lib/clubes";
 import { marcaDe } from "@/lib/conversa";
@@ -26,6 +25,7 @@ export function ateOnde(p: Progresso | undefined): number | null {
   return null;
 }
 
+type Recado = { id: string; autor: string; pagina: number };
 type Reacoes = { coracoes: string[]; respostas: Comentario[] };
 
 function Mensagem({ a, reacoes, aoMudar, rompida }: { a: Atividade; reacoes: Reacoes; aoMudar: () => void; rompida: boolean }) {
@@ -69,16 +69,13 @@ function Mensagem({ a, reacoes, aoMudar, rompida }: { a: Atividade; reacoes: Rea
   }
 
   return (
-    <li className={`flex gap-3 py-3 ${rompida ? "animate-subir" : ""}`}>
+    <li className={`flex gap-3 rounded-[20px] bg-creme-quente p-3.5 ${rompida ? "animate-subir" : ""}`}>
       <Avatar pessoa={pessoaDe(a.autor)} tamanho={36} />
       <div className="min-w-0 flex-1">
-        <p className="text-[13px]">
-          <b className="font-semibold text-tinta">{quem(a.autor)}</b>{" "}
-          <span className="text-cinza">
-            · {quando(a.criado_em)}
-            {pagina ? ` · pág. ${pagina}` : ""}
-          </span>
-          {rompida ? <span className="ml-2 rounded-pill bg-bordo px-2 py-0.5 text-[11px] font-semibold text-creme">lacre aberto</span> : null}
+        <p className="flex min-h-9 flex-wrap items-center gap-x-2 text-[14px]" title={quando(a.criado_em)}>
+          <b className="font-semibold text-tinta">{quem(a.autor).toLowerCase()}</b>
+          {pagina ? <span className="rounded-pill bg-[color-mix(in_srgb,var(--club-estrela,#ecaabb)_45%,transparent)] px-2.5 py-0.5 text-[12px] font-semibold text-bordo">pág. {pagina}</span> : null}
+          {rompida ? <span className="rounded-pill bg-bordo px-2 py-0.5 text-[11px] font-semibold text-creme">lacre aberto</span> : null}
         </p>
         <p className="mt-0.5 whitespace-pre-line text-[15px] leading-relaxed text-tinta">{texto}</p>
         <div className="flex items-center gap-4 text-[13px] font-semibold">
@@ -123,7 +120,7 @@ const GUARDADOS = "bookside-lacres";
 
 /** a conversa: o que passa da sua página fica lacrado no topo; o resto tem coração e respostas */
 export function ListaDeMensagens({ mensagens, meu, className = "" }: { mensagens: Atividade[]; meu: Progresso | undefined; className?: string }) {
-  const { clube, membros, livros, eu } = useClube();
+  const { membros, eu } = useClube();
   const ids = mensagens.map((m) => m.id);
   const reacoes = useConsulta(() => reacoesDe(ids), [ids.join()]);
   const [abertas, setAbertas] = useState<string[]>([]);
@@ -154,26 +151,35 @@ export function ListaDeMensagens({ mensagens, meu, className = "" }: { mensagens
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fechados, ids.join(), !!meu]);
 
-  const livro = livros.find((l) => l.livro.id === mensagens.find((m) => trancados.some((t) => t.id === m.id))?.livro.id);
-  const total = Math.max(livro?.livro.paginas ?? 0, ...trancados.map((r) => r.pagina), cheguei && Number.isFinite(cheguei) ? cheguei : 0) || 1;
   const nome = (id: string) => nomeCurto(membros.find((m) => m.usuario_id === id)?.pessoa.nome) || "alguém";
+  // um cartão por pessoa: o recado mais perto de abrir e quantos vêm depois
+  const lacrados = new Map<string, typeof trancados>();
+  for (const r of [...trancados].sort((a, b) => a.pagina - b.pagina)) lacrados.set(r.autor, [...(lacrados.get(r.autor) ?? []), r]);
 
   return (
     <div className={className}>
-      {trancados.length ? (
-        <Lacres
-          trancados={trancados}
-          minha={cheguei}
-          total={total}
-          nome={nome}
-          atualizar={livro?.estado === "lendo" ? `/clubes/${clube.id}` : undefined}
-          abrir={(novos) => {
-            setAbertas((a) => [...a, ...novos]);
-            setRompidas((r) => [...r, ...novos]);
-          }}
-        />
-      ) : null}
-      <ul className="divide-y divide-linha">
+      <ul className="space-y-2.5">
+        {[...lacrados].map(([autor, dele]) => {
+          const pagina = dele[0].pagina;
+          return (
+            <li key={`lacre-${autor}`} className="rounded-[20px] border-[1.5px] border-dashed border-bordo/35 p-4 text-[13px] text-cinza">
+              <b className="font-semibold text-bordo">{nome(autor).toLowerCase()}</b> deixou {dele.length === 1 ? "um recado" : `${dele.length} recados`} · abre quando você chegar na pág. {pagina}
+              {cheguei === null ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const ids = dele.filter((r) => r.pagina === pagina).map((r) => r.id);
+                    setAbertas((a) => [...a, ...ids]);
+                    setRompidas((r) => [...r, ...ids]);
+                  }}
+                  className="mt-1 block min-h-9 font-semibold text-bordo underline underline-offset-4"
+                >
+                  já passei da pág. {pagina}
+                </button>
+              ) : null}
+            </li>
+          );
+        })}
         {mensagens
           .filter((a) => !trancados.some((t) => t.id === a.id))
           .map((a) => (

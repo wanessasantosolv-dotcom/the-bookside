@@ -635,10 +635,10 @@ export function MeuProgresso({ l }: { l: LivroDoClube }) {
   const naEstante = !!(pessoal?.nota || pessoal?.resenha?.trim());
   const todosChegaram = membros.every((m) => progresso.some((p) => p.usuario_id === m.usuario_id && p.status === "terminei"));
   if (terminei && !todosChegaram)
-    return <p className="rounded-xl bg-creme px-4 py-2.5 text-[13px] text-cinza"><b className="font-semibold text-tinta">★ Você terminou.</b> As fichas abrem quando todo mundo terminar.</p>;
+    return <p className="rounded-xl bg-creme-quente px-4 py-2.5 text-[13px] text-cinza"><b className="font-semibold text-tinta">★ Você terminou.</b> As fichas abrem quando todo mundo terminar.</p>;
   if (terminei)
     return (
-      <div className="rounded-xl bg-creme px-4 py-3 text-[14px] text-tinta">
+      <div className="rounded-xl bg-creme-quente px-4 py-3 text-[14px] text-tinta">
         <b className="font-semibold">Você terminou.</b> <span className="text-cinza">Todo mundo terminou.</span>
         <Link href={`/clubes/${l.clube_id}/livro/${l.id}`} className="mt-1 block text-[13px] font-semibold text-bordo">
           {noClube ? "Ver minha ficha" : naEstante ? "Ver e editar minha ficha" : "Avaliar livro"}
@@ -647,7 +647,7 @@ export function MeuProgresso({ l }: { l: LivroDoClube }) {
     );
   const pct = total && atual ? Math.min(100, Math.round((atual / total) * 100)) : null;
   return (
-    <div className="rounded-xl bg-creme p-4">
+    <div className="rounded-[20px] bg-creme-quente p-4">
       <div className="flex items-baseline justify-between">
         <p className="text-[13px] font-semibold text-tinta">Minha leitura</p>
         <p className="text-[12px] text-cinza">{pct !== null ? `${pct}%` : atual ? `pág. ${atual}` : "ainda não comecei"}</p>
@@ -658,7 +658,7 @@ export function MeuProgresso({ l }: { l: LivroDoClube }) {
         </div>
       ) : null}
       <div className="mt-3 flex items-center gap-2">
-        <label className="flex flex-1 items-center gap-2 rounded-xl border border-linha bg-creme-quente px-3">
+        <label className="flex flex-1 items-center gap-2 rounded-xl border border-linha bg-creme px-3">
           <span className="text-[13px] text-cinza">Página</span>
           <input
             inputMode="numeric"
@@ -849,7 +849,8 @@ export function FaseLendo() {
       {abrindo === "prazo" ? (
         <MudarPrazo l={lendo} aoFechar={() => setAbrindo(null)} />
       ) : (
-        <div className="flex flex-wrap items-center gap-x-5">
+        <div className="flex flex-wrap items-center gap-x-5 rounded-[20px] bg-creme-quente p-4">
+          <CapaDoClube l={lendo} className="h-[60px] w-[40px] rounded-[4px]" />
           <button type="button" onClick={() => setAbrindo("prazo")} className={link}>
             {lendo.prazo ? "Mudar prazo" : "Colocar prazo"}
           </button>

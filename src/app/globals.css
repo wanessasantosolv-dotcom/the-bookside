@@ -654,3 +654,6 @@ html[data-modo="escuro"] .tokens-app {
   font-weight: var(--club-heading-weight, 500);
   font-style: var(--club-heading-style, normal);
 }
+
+/* o mural tem o próprio campo no rodapé: o + flutuante sai da frente */
+main:has([data-compositor]) [data-botao-mais] { display: none; }

@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useClube } from "@/components/clube/Contexto";
-import { PerfilDoClube } from "@/components/clube/PerfilDoClube";
+import { BlocoDaFase } from "@/components/clube/BlocoDaFase";
+import { Estrela } from "@/components/numeros/jornada/Pecas";
 import { Emblema } from "@/components/clube/Emblema";
 import { emblemaDe, lerIdentidade, paletaDe } from "@/lib/identidade";
 
@@ -31,50 +32,55 @@ export function FotoDoClube({ tamanho = 72, claro = false }: { tamanho?: number;
   return <span aria-hidden style={{ width: tamanho, height: tamanho, fontSize: tamanho * 0.4 }} className="grid place-items-center rounded-full border-4 border-creme bg-rosa-fundo font-revista text-bordo">{clube.nome.charAt(0)}</span>;
 }
 
-/** Cabeçalho do clube: capa, foto, nome e as quatro abas. */
-export function TopoDoClube() {
+/** a estrela ao lado do nome; foto ou selo escolhido nos ajustes entram no lugar dela */
+function SeloDoTopo() {
   const { clube } = useClube();
+  const ident = lerIdentidade(clube.identidade);
+  const formato = ident ? emblemaDe(ident, clube.nome).formato : "estrela";
+  const temFoto = clube.foto && !ident?.emblema?.noAvatar;
+  if (temFoto || (ident && formato !== "estrela")) return <FotoDoClube tamanho={52} claro />;
+  return <Estrela className="size-[48px] text-[var(--club-estrela,#ecaabb)]" />;
+}
+
+/** Cabeçalho do clube: a cor do tema, o nome e as três abas. */
+export function TopoDoClube() {
+  const { clube, membros } = useClube();
   const rota = usePathname();
   const base = `/clubes/${clube.id}`;
+  const resto = rota.slice(base.length);
+  const inicio = rota === base;
   const abas = [
-    { href: base, nome: "início", ativa: rota === base, icone: ICONE_DA_ABA.Leitura },
-    { href: `${base}/conversa`, nome: "mural", ativa: rota.startsWith(`${base}/conversa`), icone: ICONE_DA_ABA.Conversa },
-    { href: `${base}/estante`, nome: "estante", ativa: /\/(estante|livro)(\/|$)/.test(rota.slice(base.length)), icone: ICONE_DA_ABA.Estante },
-    { href: `${base}/jornada`, nome: "jornada", ativa: /\/(jornada|conquistas|ano|pessoas)(\/|$)/.test(rota.slice(base.length)), icone: ICONE_DA_ABA.Jornada },
+    { href: base, nome: "mural", ativa: inicio || /^\/conversa(\/|$)/.test(resto) },
+    { href: `${base}/estante`, nome: "estante", ativa: /\/(estante|livro)(\/|$)/.test(resto) },
+    { href: `${base}/jornada`, nome: "jornada", ativa: /\/(jornada|conquistas|ano|pessoas)(\/|$)/.test(resto) },
   ];
+  const pessoas = `${membros.length} ${membros.length === 1 ? "pessoa" : "pessoas"}`;
+  const icone = "grid size-10 place-items-center text-[22px] leading-none";
   return (
-    <header className="bg-creme">
-      {/* na primeira aba, o perfil do clube; nas outras, só uma faixa com o nome */}
-      {rota === base ? (
-        <PerfilDoClube foto={<FotoDoClube tamanho={92} />} />
-      ) : (
-        <div className="px-5 pt-3 lg:px-0 lg:pt-6">
-          <div className="flex items-center gap-3 rounded-[20px] bg-bordo px-3 py-3 text-creme">
-            <Link href="/comunidade" aria-label="Voltar para seus clubes" className="grid size-9 flex-none place-items-center rounded-full bg-creme/90 text-lg text-bordo">
-              ←
-            </Link>
-            <span className="flex-none"><FotoDoClube tamanho={52} claro /></span>
-            <div className="min-w-0 flex-1">
-              <h1 className="nome-do-clube line-clamp-2 text-[21px] leading-tight">{clube.nome}</h1>
-              {clube.descricao ? <p className="line-clamp-1 text-[12.5px] opacity-80">{clube.descricao}</p> : null}
-            </div>
-            <Link href={`${base}/ajustes`} aria-label="Ajustes do clube" className="grid size-9 flex-none place-items-center rounded-full bg-creme/90 text-lg text-bordo">
-              ⋯
-            </Link>
+    <header>
+      <div className={`bg-bordo px-4 pt-2 text-creme lg:mx-auto lg:mt-6 lg:w-full lg:max-w-[720px] lg:rounded-[24px] ${inicio ? "pb-[92px] lg:pb-[96px]" : "pb-5"}`}>
+        <div className="flex items-center justify-between">
+          <Link href="/comunidade" aria-label="Voltar para seus clubes" className={`${icone} -ml-2`}>←</Link>
+          <Link href={`${base}/ajustes`} aria-label="Ajustes do clube" className={`${icone} -mr-2`}>⋯</Link>
+        </div>
+        <div className="mt-1 flex items-center gap-3 px-1">
+          <span className="flex-none"><SeloDoTopo /></span>
+          <div className="min-w-0 flex-1">
+            <h1 style={{ fontStyle: "normal" }} className="nome-do-clube line-clamp-2 text-[25px] leading-tight break-words">{clube.nome}</h1>
+            <p className="line-clamp-2 text-[13px] opacity-80">{[clube.descricao, pessoas].filter(Boolean).join(" · ")}</p>
           </div>
         </div>
-      )}
-      {/* menu leve: só o texto, com a aba atual sublinhada */}
-      <nav aria-label="Seções do clube" className="mt-3 px-6 lg:mx-auto lg:w-full lg:max-w-[1000px] lg:px-0">
-        <div className="flex justify-between border-b border-linha">
+      </div>
+      {inicio ? (
+        <div className="relative z-10 -mt-[76px] px-4 lg:mx-auto lg:-mt-[80px] lg:w-full lg:max-w-[720px]">
+          <BlocoDaFase />
+        </div>
+      ) : null}
+      <nav aria-label="Seções do clube" className="mt-3 border-b border-linha lg:mx-auto lg:w-full lg:max-w-[720px]">
+        <div className="grid grid-cols-3">
           {abas.map((a) => (
-            <Link
-              key={a.href}
-              href={a.href}
-              aria-current={a.ativa ? "page" : undefined}
-              className={`-mb-px flex min-h-11 items-center border-b-2 px-1 text-[14px] lowercase ${a.ativa ? "border-bordo font-semibold text-bordo" : "border-transparent text-cinza hover:text-ameixa"}`}
-            >
-              {a.nome}
+            <Link key={a.href} href={a.href} aria-current={a.ativa ? "page" : undefined} className="flex min-h-11 items-center justify-center text-[14px]">
+              <span className={`-mb-px flex h-11 items-center border-b-[3px] px-1 ${a.ativa ? "border-bordo font-semibold text-bordo" : "border-transparent text-cinza"}`}>{a.nome}</span>
             </Link>
           ))}
         </div>

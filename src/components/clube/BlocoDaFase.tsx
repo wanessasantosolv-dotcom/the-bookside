@@ -1,11 +1,10 @@
 "use client";
 
-import { useState } from "react";
-import { type ReactNode } from "react";
-import { CapaDoClube } from "@/components/clube/CapaDoClube";
-import { MeuProgresso } from "@/components/clube/Fases";
+import Link from "next/link";
+import { useEffect, useState, type ReactNode } from "react";
+import { CapaAuto } from "@/components/CapaAuto";
+import { CartaoEncontro, FaseEscolher, FaseFechar, MeuProgresso } from "@/components/clube/Fases";
 import { nomeCurto, useClube, type Fase } from "@/components/clube/Contexto";
-import { Estrela as Marca } from "@/components/numeros/jornada/Pecas";
 
 /** a estrela de sete pontas do i da marca */
 function Estrela({ x, y, r, cor }: { x: number; y: number; r: number; cor: string }) {
@@ -196,15 +195,19 @@ function irPara(id: string) {
 }
 
 /**
- * O que o clube está lendo, fixado no perfil: capa, onde cada pessoa está e o
- * botão do que é a sua vez. Marcar a página abre ali mesmo.
+ * O cartão que encaixa no topo: o livro, onde cada pessoa está e o botão do que
+ * é a sua vez. O que ele abre (marcar página, votar, nota…) aparece logo abaixo.
  */
 export function BlocoDaFase() {
-  const { fase, lendo, membros, progresso, eu } = useClube();
+  const { fase, lendo, membros, progresso, encontro, eu } = useClube();
   const frases = useFrases();
   const medida = useMedida();
   const vez = useMinhaVez();
-  const [marcando, setMarcando] = useState(false);
+  const [aberto, setAberto] = useState(false);
+  // links de fora (novidades, bem-vinda) chegam já com o painel aberto
+  useEffect(() => {
+    if (["#minha-acao", "#encontro"].includes(window.location.hash)) setAberto(true);
+  }, []);
   const livro = fase === "lendo" || fase === "encontro" ? lendo : null;
   const total = livro?.livro.paginas ?? 0;
   const pessoas = membros
@@ -212,50 +215,53 @@ export function BlocoDaFase() {
       const p = progresso.find((x) => x.usuario_id === m.usuario_id);
       const pagina = p?.unidade === "pagina" ? p.numero ?? 0 : 0;
       const pct = p?.status === "terminei" ? 100 : total && pagina ? Math.min(99, Math.round((pagina / total) * 100)) : 0;
-      return { id: m.usuario_id, nome: m.usuario_id === eu ? "você" : nomeCurto(m.pessoa.nome) || "alguém", pct };
+      return { id: m.usuario_id, nome: m.usuario_id === eu ? "você" : (nomeCurto(m.pessoa.nome) || "alguém").toLowerCase(), pct };
     })
     .sort((a, b) => Number(b.id === eu) - Number(a.id === eu) || b.pct - a.pct);
   const media = pessoas.length ? Math.round(pessoas.reduce((t, p) => t + p.pct, 0) / pessoas.length) : 0;
-  const marca = fase === "lendo";
-  const acao = vez ? (
-    "feito" in vez ? (
-      <p className="text-[13px] font-semibold text-bordo">{vez.feito} ✓</p>
-    ) : (
-      <button type="button" aria-expanded={marca ? marcando : undefined} onClick={() => (marca ? setMarcando((v) => !v) : irPara(vez.alvo))} className="inline-flex min-h-10 items-center gap-1.5 rounded-pill bg-bordo px-4 text-[13px] font-semibold text-creme">
-        <Marca className="size-3" />
-        {vez.texto.toLowerCase()}
-      </button>
-    )
-  ) : null;
+  const texto = vez && !("feito" in vez) ? vez.texto.toLowerCase() : "ver detalhes";
+  const botao = (
+    <button type="button" aria-expanded={aberto} onClick={() => setAberto((v) => !v)} className="min-h-10 rounded-pill bg-bordo px-5 text-[14px] font-semibold text-creme">
+      {texto}
+    </button>
+  );
+  const feito = vez && "feito" in vez ? <p className="mb-1.5 text-[12px] font-semibold text-bordo">{vez.feito} ✓</p> : null;
   return (
-    <section aria-label="lendo agora" className="rounded-[20px] border border-linha bg-creme-quente p-4 shadow-sm">
-      {livro ? (
-        <>
-          <div className="flex items-start gap-4">
-            <CapaDoClube l={livro} className="h-[150px] w-[100px] flex-none rounded-[6px] shadow-md" />
+    <>
+      <section aria-label="lendo agora" className="rounded-[22px] bg-creme-quente p-3.5 shadow-[0_14px_30px_-18px_rgba(40,20,28,.45)]">
+        {livro ? (
+          <div className="flex items-center gap-4">
+            <Link href={`/clubes/${livro.clube_id}/livro/${livro.id}`} aria-label={livro.livro.titulo} className="flex-none">
+              <CapaAuto livro={livro.livro} className="h-[128px] w-[86px] rounded-[10px] shadow-md" />
+            </Link>
             <div className="min-w-0 flex-1">
-              <p className="text-[12px] text-cinza">{["lendo agora", medida?.legenda].filter(Boolean).join(" · ")}</p>
-              <p className="nome-do-clube mt-1 line-clamp-3 text-[21px] leading-tight text-ameixa">{livro.livro.titulo}</p>
-              <div aria-hidden className="mt-2.5 h-1 overflow-hidden rounded-full bg-linha">
+              <p className="text-[12px] text-cinza">{["lendo agora", fase === "encontro" ? "encontro marcado" : medida?.legenda].filter(Boolean).join(" · ")}</p>
+              <p style={{ fontStyle: "normal" }} className="nome-do-clube mt-0.5 line-clamp-3 text-[19px] leading-[1.15] text-ameixa">{livro.livro.titulo}</p>
+              <div aria-hidden className="mt-2 h-1 overflow-hidden rounded-full bg-linha">
                 <div className="h-full rounded-full bg-bordo" style={{ width: `${media}%` }} />
               </div>
-              <p className="mt-1.5 mb-2.5 line-clamp-2 text-[12px] text-cinza">{pessoas.slice(0, 4).map((p) => `${p.nome} ${p.pct}%`).join(" · ")}</p>
-              {acao}
+              <p className="mt-1.5 mb-2 line-clamp-2 text-[12px] text-cinza">{pessoas.slice(0, 4).map((p) => `${p.nome} ${p.pct}%`).join(" · ")}</p>
+              {feito}
+              {botao}
             </div>
           </div>
-          {marca && marcando ? (
-            <div className="mt-3">
-              <MeuProgresso l={livro} />
-            </div>
-          ) : null}
-        </>
-      ) : (
-        <div className="text-center">
-          <p className="nome-do-clube text-[22px] leading-tight text-ameixa">{frases.agora}</p>
-          <p className="mx-auto mt-1 mb-3 max-w-[36ch] text-[13px] text-cinza">{frases.depois}</p>
-          {acao}
+        ) : (
+          <div className="py-2 text-center">
+            <p style={{ fontStyle: "normal" }} className="nome-do-clube text-[21px] leading-tight text-ameixa">{frases.agora}</p>
+            <p className="mx-auto mt-1 mb-3 max-w-[36ch] text-[13px] text-cinza">{frases.depois}</p>
+            {feito}
+            {botao}
+          </div>
+        )}
+      </section>
+      {aberto ? (
+        <div id="minha-acao" className="mt-3 scroll-mt-24 space-y-3">
+          {fase === "escolher" ? <FaseEscolher /> : null}
+          {fase === "lendo" && lendo ? <MeuProgresso l={lendo} /> : null}
+          {fase === "fechar" ? <FaseFechar /> : null}
+          {encontro && fase !== "lendo" ? <CartaoEncontro /> : null}
         </div>
-      )}
-    </section>
+      ) : null}
+    </>
   );
 }

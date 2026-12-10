@@ -90,7 +90,7 @@ export function NavInferior({ ativa }: { ativa: Aba }) {
         {/* dois ícones de cada lado, o + no centro */}
         {DA_BARRA.map(a => <Item key={a.id} a={a} on={a.id === ativa} />)}
       </nav>
-      <div className="pointer-events-auto absolute right-5 bottom-[calc(100%+10px)]"><BotaoMais lugar="barra" /></div>
+      <div data-botao-mais className="pointer-events-auto absolute right-5 bottom-[calc(100%+10px)]"><BotaoMais lugar="barra" /></div>
     </div>
   );
 }

@@ -576,6 +576,25 @@ export function verificarContraste(p: Paleta): Alerta[] {
 }
 
 /* ───────── tokens ───────── */
+/** fundo, cartões e texto de dentro do clube: sempre os mesmos, em qualquer tema */
+export const NEUTROS_DO_CLUBE = {
+  "--color-creme": "#F5EEE4",
+  "--color-jornal": "#F5EEE4",
+  "--color-mesa": "#EDE5D9",
+  "--color-papel": "#FDF9F3",
+  "--color-creme-quente": "#FDF9F3",
+  "--color-ameixa": "#38252C",
+  "--color-tinta": "#38252C",
+  "--color-tinta-suave": "#55434A",
+  "--color-cinza": "#776A6E",
+  "--color-grafite": "#776A6E",
+  "--color-linha": "#E5DACE",
+  "--color-fio": "#E5DACE",
+  "--color-bege": "#CFC0B2",
+  "--club-estrela": "#ECAABB",
+  color: "#38252C",
+} as CSSProperties;
+
 export function estiloDaIdentidade(id: Identidade, modoEscuro = modoEscuroAtual()): CSSProperties {
   const p = paletaDe(id, modoEscuro);
   const perfil = temaApp(id.tema);
@@ -646,6 +665,14 @@ export function estiloDaIdentidade(id: Identidade, modoEscuro = modoEscuroAtual(
     colorScheme: escura ? "dark" : "light",
     color: p.texto,
     ...(perfil && id.modo === "tema" ? tokensDoTema(perfil, modoEscuro) : {}),
+    "--club-estrela": perfil ? perfil.claro.acento : p.complementar,
+    ...(escura
+      ? {}
+      : {
+          ...NEUTROS_DO_CLUBE,
+          "--club-estrela": perfil ? perfil.claro.acento : p.complementar,
+          "--color-rosa-fundo": misturar(p.primaria, "#F5EEE4", 0.1),
+        }),
   } as CSSProperties;
 }
 
