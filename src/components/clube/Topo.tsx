@@ -88,7 +88,7 @@ export function TopoDoClube() {
         </div>
       </nav>
       {inicio ? (
-        <div className="mt-3 px-4 lg:mx-auto lg:w-full lg:px-0">
+        <div className="mx-auto mt-3 w-full max-w-[720px] px-4 lg:max-w-none lg:px-0">
           <BlocoDaFase />
         </div>
       ) : null}

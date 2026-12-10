@@ -28,7 +28,7 @@ export function ateOnde(p: Progresso | undefined): number | null {
 type Recado = { id: string; autor: string; pagina: number };
 type Reacoes = { coracoes: string[]; respostas: Comentario[] };
 
-function Mensagem({ a, reacoes, aoMudar, rompida }: { a: Atividade; reacoes: Reacoes; aoMudar: () => void; rompida: boolean }) {
+function Mensagem({ a, reacoes, aoMudar, rompida, corrido }: { a: Atividade; reacoes: Reacoes; aoMudar: () => void; rompida: boolean; corrido?: boolean }) {
   const { membros, eu } = useClube();
   const { marca, texto } = marcaDe(a);
   const quem = (id: string) => (id === eu ? "Você" : nomeCurto(membros.find((m) => m.usuario_id === id)?.pessoa.nome) || "Alguém");
@@ -69,7 +69,7 @@ function Mensagem({ a, reacoes, aoMudar, rompida }: { a: Atividade; reacoes: Rea
   }
 
   return (
-    <li className={`flex gap-3 rounded-[20px] bg-creme-quente p-3.5 ${rompida ? "animate-subir" : ""}`}>
+    <li className={`flex gap-3 ${corrido ? "border-t border-linha py-3" : "rounded-[20px] bg-creme-quente p-3.5"} ${rompida ? "animate-subir" : ""}`}>
       <Avatar pessoa={pessoaDe(a.autor)} tamanho={36} />
       <div className="min-w-0 flex-1">
         <p className="flex min-h-9 flex-wrap items-center gap-x-2 text-[14px]" title={quando(a.criado_em)}>
@@ -119,7 +119,7 @@ function Mensagem({ a, reacoes, aoMudar, rompida }: { a: Atividade; reacoes: Rea
 const GUARDADOS = "bookside-lacres";
 
 /** a conversa: o que passa da sua página fica lacrado no topo; o resto tem coração e respostas */
-export function ListaDeMensagens({ mensagens, meu, className = "" }: { mensagens: Atividade[]; meu: Progresso | undefined; className?: string }) {
+export function ListaDeMensagens({ mensagens, meu, className = "", corrido = false }: { mensagens: Atividade[]; meu: Progresso | undefined; className?: string; corrido?: boolean }) {
   const { membros, eu } = useClube();
   const ids = mensagens.map((m) => m.id);
   const reacoes = useConsulta(() => reacoesDe(ids), [ids.join()]);
@@ -158,11 +158,11 @@ export function ListaDeMensagens({ mensagens, meu, className = "" }: { mensagens
 
   return (
     <div className={className}>
-      <ul className="space-y-2.5">
+      <ul className={corrido ? "" : "space-y-2.5"}>
         {[...lacrados].map(([autor, dele]) => {
           const pagina = dele[0].pagina;
           return (
-            <li key={`lacre-${autor}`} className="rounded-[20px] border-[1.5px] border-dashed border-bordo/35 p-4 text-[13px] text-cinza">
+            <li key={`lacre-${autor}`} className={`text-[13px] text-cinza ${corrido ? "border-t border-linha py-3.5" : "rounded-[20px] border-[1.5px] border-dashed border-bordo/35 p-4"}`}>
               <b className="font-semibold text-bordo">{nome(autor).toLowerCase()}</b> deixou {dele.length === 1 ? "um recado" : `${dele.length} recados`} · abre quando você chegar na pág. {pagina}
               {cheguei === null ? (
                 <button
@@ -185,6 +185,7 @@ export function ListaDeMensagens({ mensagens, meu, className = "" }: { mensagens
           .map((a) => (
             <Mensagem
               key={a.id}
+              corrido={corrido}
               a={a}
               rompida={rompidas.includes(a.id)}
               aoMudar={() => reacoes.recarregar()}

@@ -992,7 +992,7 @@ function SemEncontro() {
       </section>
     ) : null;
   return (
-    <section aria-label="Encontro" className={`rounded-2xl p-4 ${abrindo ? "bg-rosa-claro/60" : "border border-dashed border-linha"}`}>
+    <section aria-label="Encontro" id="encontro" className="scroll-mt-24 rounded-[20px] bg-creme-quente p-3.5">
       <div className="flex items-center gap-3">
         <span aria-hidden className="grid size-10 flex-none place-items-center rounded-xl bg-rosa-claro/70 text-bordo">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
@@ -1000,7 +1000,7 @@ function SemEncontro() {
           </svg>
         </span>
         <div className="min-w-0 flex-1">
-          <p className="text-[14px] font-semibold text-ameixa">{modoEncontro === "sempre" ? "Falta marcar o encontro" : "Vão se encontrar?"}</p>
+          <p className="text-[14px] font-semibold text-ameixa">{modoEncontro === "sempre" ? "falta marcar o encontro" : "vão se encontrar?"}</p>
           <p className="text-[12px] text-cinza">{modoEncontro === "sempre" ? "Escolha o dia e o lugar da conversa." : "Opcional: um dia para conversar sobre o livro."}</p>
         </div>
         {!abrindo ? (

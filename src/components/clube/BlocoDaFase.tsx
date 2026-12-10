@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
 import { CapaAuto } from "@/components/CapaAuto";
-import { AjustesDaLeitura, CartaoEncontro, FaseEscolher, FaseFechar, MeuProgresso } from "@/components/clube/Fases";
+import { AjustesDaLeitura, FaseEscolher, FaseFechar, MeuProgresso } from "@/components/clube/Fases";
 import { Pista } from "@/components/clube/Pista";
 import { nomeCurto, useClube, type Fase } from "@/components/clube/Contexto";
 
@@ -208,7 +208,7 @@ export function BlocoDaFase() {
   const [ajustando, setAjustando] = useState(false);
   // links de fora (novidades, bem-vinda) chegam já com o painel aberto
   useEffect(() => {
-    if (["#minha-acao", "#encontro"].includes(window.location.hash)) setAberto(true);
+    if (window.location.hash === "#minha-acao") setAberto(true);
   }, []);
   const livro = fase === "lendo" || fase === "encontro" ? lendo : null;
   const total = livro?.livro.paginas ?? 0;
@@ -222,14 +222,14 @@ export function BlocoDaFase() {
     .sort((a, b) => Number(b.id === eu) - Number(a.id === eu) || b.pct - a.pct);
   const texto = vez && !("feito" in vez) ? vez.texto.toLowerCase() : "ver detalhes";
   const botao = (
-    <button type="button" aria-expanded={aberto} onClick={() => setAberto((v) => !v)} className="min-h-10 rounded-pill bg-bordo px-5 text-[14px] font-semibold text-creme">
+    <button type="button" aria-expanded={fase === "encontro" ? undefined : aberto} onClick={() => (fase === "encontro" ? irPara("encontro") : setAberto((v) => !v))} className="min-h-10 rounded-pill bg-bordo px-5 text-[14px] font-semibold text-creme">
       {texto}
     </button>
   );
   const feito = vez && "feito" in vez ? <p className="mb-1.5 text-[12px] font-semibold text-bordo">{vez.feito} ✓</p> : null;
   return (
     <>
-      <section aria-label="lendo agora" className="relative rounded-[22px] bg-creme-quente p-3.5 shadow-[0_14px_30px_-18px_rgba(40,20,28,.45)]">
+      <section aria-label="lendo agora" className="relative rounded-t-[22px] bg-creme-quente p-3.5">
         {livro ? (
           <>
             {organizo ? (
@@ -262,15 +262,15 @@ export function BlocoDaFase() {
             {botao}
           </div>
         )}
+        {/* o que o botão abre fica dentro do mesmo cartão, para a conversa não se soltar do livro */}
+        {aberto && fase !== "encontro" ? (
+          <div id="minha-acao" className="mt-3 scroll-mt-24 space-y-3 border-t border-linha pt-3">
+            {fase === "escolher" ? <FaseEscolher /> : null}
+            {fase === "lendo" && lendo ? <MeuProgresso l={lendo} /> : null}
+            {fase === "fechar" ? <FaseFechar /> : null}
+          </div>
+        ) : null}
       </section>
-      {aberto ? (
-        <div id="minha-acao" className="mt-3 scroll-mt-24 space-y-3">
-          {fase === "escolher" ? <FaseEscolher /> : null}
-          {fase === "lendo" && lendo ? <MeuProgresso l={lendo} /> : null}
-          {fase === "fechar" ? <FaseFechar /> : null}
-          {encontro && fase !== "lendo" ? <CartaoEncontro /> : null}
-        </div>
-      ) : null}
     </>
   );
 }
