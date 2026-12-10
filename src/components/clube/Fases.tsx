@@ -1028,6 +1028,53 @@ function SemEncontro({ lateral }: { lateral?: boolean }) {
   );
 }
 
+/** o próximo encontro em uma faixa só, com o "eu vou" à mão; o resto abre em detalhes */
+export function EncontroEmDestaque({ e }: { e: Encontro }) {
+  const { eu } = useClube();
+  const lista = useConsulta(() => presencasDe(e.id), [e.id]);
+  const [enviando, setEnviando] = useState(false);
+  const [erro, setErro] = useState(false);
+  const [detalhes, setDetalhes] = useState(false);
+  const vou = lista.dados?.find((p) => p.usuario_id === eu)?.resposta === "vou";
+  const quantos = lista.dados?.filter((p) => p.resposta === "vou").length ?? 0;
+  async function confirmar() {
+    setEnviando(true);
+    setErro(false);
+    try {
+      await responderPresenca(e.id, vou ? "talvez" : "vou");
+      lista.recarregar();
+    } catch {
+      setErro(true);
+    } finally {
+      setEnviando(false);
+    }
+  }
+  if (detalhes)
+    return (
+      <div className="mt-3">
+        <CartaoEncontro />
+        <button type="button" onClick={() => { setDetalhes(false); lista.recarregar(); }} className="mx-auto block min-h-10 px-3 text-[12px] font-semibold text-bordo">recolher ⌃</button>
+      </div>
+    );
+  return (
+    <section id="encontro" aria-label="Próximo encontro" className="mt-3 scroll-mt-24 rounded-[22px] bg-[var(--club-faixa,#f7efd5)] px-4 py-3.5 text-ameixa">
+      <div className="flex items-center gap-3">
+        <button type="button" aria-expanded={false} onClick={() => setDetalhes(true)} className="min-w-0 flex-1 text-left">
+          <span className="block text-[12px] font-bold text-bordo">próximo encontro ›</span>
+          <span className="block font-revista text-[18px] leading-snug">{dia(e.quando, { weekday: "long", day: "numeric", month: "long" }).toLowerCase()} · {hora(e.quando)}</span>
+          {quantos ? <span className="block text-[12px] opacity-70">{quantos === 1 ? "1 pessoa vai" : `${quantos} pessoas vão`}</span> : null}
+        </button>
+        {lista.dados === null ? null : (
+          <button type="button" aria-pressed={vou} disabled={enviando} onClick={confirmar} className={`min-h-11 flex-none rounded-pill px-5 text-[14px] font-bold disabled:opacity-60 ${vou ? "border border-bordo text-bordo" : "bg-bordo text-creme"}`}>
+            {enviando ? "…" : vou ? "vou ✓" : "eu vou"}
+          </button>
+        )}
+      </div>
+      {erro ? <p role="alert" className="mt-1 text-[13px] text-erro">Não deu para responder. Tente de novo.</p> : null}
+    </section>
+  );
+}
+
 export function CartaoEncontro({ lateral }: { lateral?: boolean }) {
   const { encontro, organizo, recarregar } = useClube();
   const [mudando, setMudando] = useState(false);

@@ -2,11 +2,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useState } from "react";
 import { useClube } from "@/components/clube/Contexto";
 import { BlocoDaFase } from "@/components/clube/BlocoDaFase";
 import { Estrela } from "@/components/numeros/jornada/Pecas";
 import { Emblema } from "@/components/clube/Emblema";
 import { CartaDoClube } from "@/components/clube/CartaDoClube";
+import { Avatar } from "@/components/social/Pessoas";
+import { emOrdem } from "@/components/clube/QuemFazOClube";
 import { emblemaDe, lerIdentidade, paletaDe } from "@/lib/identidade";
 
 /** os desenhos das abas, usados também nas boas-vindas */
@@ -33,63 +36,65 @@ export function FotoDoClube({ tamanho = 72, claro = false }: { tamanho?: number;
   return <span aria-hidden style={{ width: tamanho, height: tamanho, fontSize: tamanho * 0.4 }} className="grid place-items-center rounded-full border-4 border-creme bg-rosa-fundo font-revista text-bordo">{clube.nome.charAt(0)}</span>;
 }
 
-/** a estrela ao lado do nome; foto ou selo escolhido nos ajustes entram no lugar dela */
+/** o medalhão pequeno ao lado do nome; sem foto nem selo, a estrela da marca num círculo */
 function SeloDoTopo() {
   const { clube } = useClube();
   const ident = lerIdentidade(clube.identidade);
   const formato = ident ? emblemaDe(ident, clube.nome).formato : "estrela";
   const temFoto = clube.foto && !ident?.emblema?.noAvatar;
-  if (temFoto || (ident && formato !== "estrela")) return <FotoDoClube tamanho={52} claro />;
-  return <Estrela className="size-[48px] text-[var(--club-estrela,#ecaabb)]" />;
+  if (temFoto || (ident && formato !== "estrela")) return <FotoDoClube tamanho={56} />;
+  return (
+    <span aria-hidden className="grid size-14 place-items-center rounded-full bg-bordo">
+      <Estrela className="size-[30px] text-[var(--club-estrela,#ecaabb)]" />
+    </span>
+  );
 }
 
-/** Cabeçalho do clube: a cor do tema, o nome e as abas. */
+/** Cabeçalho do clube: o nome, quem faz parte (um toque abre a carta) e as abas. */
 export function TopoDoClube() {
-  const { clube } = useClube();
+  const { clube, membros, livros, eu } = useClube();
   const rota = usePathname();
   const base = `/clubes/${clube.id}`;
   const resto = rota.slice(base.length);
   const inicio = rota === base;
+  const [carta, setCarta] = useState(false);
+  const lidos = livros.filter((l) => l.estado === "lido").length;
   const abas = [
     { href: base, nome: "início", ativa: inicio || /^\/conversa(\/|$)/.test(resto) },
     { href: `${base}/estante`, nome: "estante", ativa: /\/(estante|livro)(\/|$)/.test(resto) },
     { href: `${base}/jornada`, nome: "conquistas", ativa: /\/(jornada|conquistas|ano|pessoas)(\/|$)/.test(resto) },
     { href: `${base}/ranking`, nome: "ranking", ativa: /^\/ranking(\/|$)/.test(resto) },
   ];
-  const icone = "grid size-10 place-items-center text-[22px] leading-none";
+  const icone = "grid size-11 place-items-center text-[22px] leading-none text-bordo";
   return (
     <header className="lg:contents">
-      {/* no início a carta aparece inteira; nas outras abas, só a faixa. No computador a carta fica na coluna ao lado */}
-      {inicio ? (
-        <div className="px-4 pt-3 lg:hidden">
-          <CartaDoClube />
-        </div>
-      ) : (
-      <div className="mx-4 mt-3 rounded-[24px] bg-bordo px-4 pt-2 pb-4 text-creme lg:hidden">
+      {/* no computador a carta já fica na coluna ao lado */}
+      <div className="px-4 pt-1 lg:hidden">
         <div className="flex items-center justify-between">
-          <Link href="/juntos" aria-label="Voltar para seus clubes" className={`${icone} -ml-2`}>←</Link>
-          <Link href={`${base}/ajustes`} aria-label="Ajustes do clube" className={`${icone} -mr-2`}>⋯</Link>
+          <Link href="/juntos" aria-label="Voltar para seus clubes" className={`${icone} -ml-3`}>←</Link>
+          <Link href={`${base}/ajustes`} aria-label="Ajustes do clube" className={`${icone} -mr-3`}>⋯</Link>
         </div>
-        <div className="mt-1 flex items-center gap-3 px-1">
+        <div className="flex items-center gap-3.5">
           <span className="flex-none"><SeloDoTopo /></span>
           <div className="min-w-0 flex-1">
-            <h1 style={{ fontStyle: "normal" }} className="nome-do-clube line-clamp-2 text-[25px] leading-tight break-words">{clube.nome}</h1>
-            {clube.descricao ? <p className="line-clamp-2 text-[13px] opacity-80">{clube.descricao}</p> : null}
+            <h1 style={{ fontStyle: "normal" }} className="nome-do-clube line-clamp-2 text-[26px] leading-tight break-words text-bordo">{clube.nome}</h1>
+            <button type="button" aria-expanded={carta} onClick={() => setCarta((v) => !v)} className="flex min-h-9 items-center gap-2 text-[13px] text-cinza">
+              <span aria-hidden className="flex -space-x-2">
+                {emOrdem(membros, eu).slice(0, 4).map((m) => <span key={m.usuario_id} className="rounded-full border-2 border-creme"><Avatar pessoa={m.pessoa} tamanho={22} /></span>)}
+              </span>
+              {membros.length} {membros.length === 1 ? "pessoa" : "pessoas"}{lidos ? ` · ${lidos} ${lidos === 1 ? "livro" : "livros"}` : ""}
+              <span aria-hidden>{carta ? "⌃" : "›"}</span>
+            </button>
           </div>
         </div>
-              </div>
-      )}
-      {/* as abas no mesmo jeito do menu do app: letra simples, a atual num fundo suave */}
-      <nav aria-label="Seções do clube" className="mx-4 mt-3 lg:sticky lg:top-0 lg:z-20 lg:mx-0 lg:mt-0 lg:bg-creme lg:pt-3">
-        <div className="flex gap-1 rounded-pill bg-creme-quente p-1">
+        {carta ? <div className="mt-2"><CartaDoClube semTopo /></div> : null}
+      </div>
+      <nav aria-label="Seções do clube" className="px-4 lg:sticky lg:top-0 lg:z-20 lg:bg-creme lg:px-0 lg:pt-3">
+        <div className="flex justify-center gap-7 max-[360px]:gap-4">
           {abas.map((a) => (
-            <Link
-              key={a.href}
-              href={a.href}
-              aria-current={a.ativa ? "page" : undefined}
-              className={`flex min-h-11 flex-1 items-center justify-center rounded-pill text-[14px] ${a.ativa ? "bg-[color-mix(in_srgb,var(--color-bordo)_12%,var(--color-creme-quente))] font-semibold text-bordo" : "text-cinza"}`}
-            >
+            <Link key={a.href} href={a.href} aria-current={a.ativa ? "page" : undefined} className={`flex min-h-11 flex-col items-center justify-center gap-1 text-[14px] ${a.ativa ? "font-bold text-ameixa" : "text-cinza"}`}>
               {a.nome}
+              <span aria-hidden className={`h-[3px] w-4 rounded-full ${a.ativa ? "bg-bordo" : ""}`} />
             </Link>
           ))}
         </div>

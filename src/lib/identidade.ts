@@ -648,6 +648,9 @@ export function estiloDaIdentidade(id: Identidade, modoEscuro = modoEscuroAtual(
     "--color-rosa-claro": misturar(p.complementar, p.fundo, 0.6),
     "--color-rosa-antigo": ajustarContraste(p.complementar, p.fundo, 2),
     "--color-bordo": p.primaria,
+    // o realce em cima da cor principal segue o fundo do clube, para nunca sumir
+    "--club-sobre": p.fundo,
+    "--club-faixa": p.superficie,
     "--color-bordo-escuro": hover,
     "--color-bordo-suave": hover,
     "--color-vinho": p.primaria,

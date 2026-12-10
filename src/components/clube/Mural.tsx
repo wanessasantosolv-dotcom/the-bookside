@@ -2,9 +2,11 @@
 
 import { useState, type ReactNode } from "react";
 import { useClube } from "@/components/clube/Contexto";
+import { EncontroEmDestaque } from "@/components/clube/Fases";
 import { ListaDeMensagens } from "@/components/clube/Mensagem";
 import { ResumoDoClube } from "@/components/clube/ResumoDoClube";
 import { Avatar } from "@/components/social/Pessoas";
+import { Titulo } from "@/components/ui/Titulo";
 import { Estrela } from "@/components/numeros/jornada/Pecas";
 import { useColuna } from "@/lib/coluna";
 import { ehAviso } from "@/lib/conversa";
@@ -25,6 +27,9 @@ function Escrever({ aoPublicar }: { aoPublicar: () => void }) {
   const [erro, setErro] = useState(false);
   const pagina = escolhida ?? (minha?.numero && (minha.unidade ?? "pagina") === "pagina" ? String(minha.numero) : "");
   const faltaPagina = spoiler && !Number(pagina);
+  // as opções só aparecem quando a pessoa começa a escrever
+  const [focado, setFocado] = useState(false);
+  const aberto = focado || !!texto || spoiler;
   async function publicar() {
     if (!texto.trim() || ocupado || faltaPagina) return;
     setOcupado(true);
@@ -46,34 +51,33 @@ function Escrever({ aoPublicar }: { aoPublicar: () => void }) {
   return (
     <form
       data-compositor
+      onFocus={() => setFocado(true)}
       onSubmit={(e) => {
         e.preventDefault();
         void publicar();
       }}
-      className="rounded-2xl border border-linha bg-creme p-2.5"
+      className="rounded-[26px] border border-linha bg-creme-quente p-2 focus-within:border-bordo"
     >
-      <div className="flex items-start gap-2.5">
-        {eus ? <span className="flex-none pt-1"><Avatar pessoa={eus} tamanho={30} /></span> : null}
-        <textarea value={texto} onChange={(e) => setTexto(e.target.value)} rows={texto.length > 40 || texto.includes("\n") ? 3 : 1} maxLength={2000} placeholder="o que você achou?" aria-label="Recado para o clube" className="min-h-10 min-w-0 flex-1 resize-none bg-transparent py-2 text-[14px] leading-relaxed outline-none placeholder:text-cinza" />
-      </div>
-      <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-        {lendo ? (
-          <>
-            <button type="button" aria-pressed={!spoiler} onClick={() => setSpoiler(false)} className={opcao(!spoiler)}>recado</button>
-            {spoiler ? (
-              <label className={opcao(true)}>
-                spoiler na pág.
-                <input autoFocus inputMode="numeric" value={pagina} onChange={(e) => setPagina(e.target.value.replace(/\D/g, ""))} placeholder="—" aria-label="Página do spoiler" className="h-6 w-11 rounded-pill bg-creme-quente text-center text-tinta outline-none" />
-              </label>
-            ) : (
-              <button type="button" aria-pressed={false} onClick={() => setSpoiler(true)} className={opcao(false)}>spoiler{pagina ? ` na pág. ${pagina}` : ""}</button>
-            )}
-          </>
-        ) : null}
-        <button type="submit" disabled={ocupado || !texto.trim() || faltaPagina} aria-label="Publicar recado" className="ml-auto grid size-9 flex-none place-items-center rounded-full bg-bordo text-creme disabled:opacity-60">
+      <div className="flex items-center gap-2.5">
+        {eus ? <span className="flex-none pl-1"><Avatar pessoa={eus} tamanho={30} /></span> : null}
+        <textarea value={texto} onChange={(e) => setTexto(e.target.value)} rows={texto.length > 40 || texto.includes("\n") ? 3 : 1} maxLength={2000} placeholder="o que você achou?" aria-label="Recado para o clube" className="min-h-10 min-w-0 flex-1 resize-none bg-transparent py-2 text-[14px] leading-relaxed outline-none placeholder:text-cinza focus-visible:outline-none!" />
+        <button type="submit" disabled={ocupado || !texto.trim() || faltaPagina} aria-label="Publicar recado" className="grid size-10 flex-none place-items-center self-end rounded-full bg-bordo text-creme disabled:opacity-60">
           <Estrela className="size-4" />
         </button>
       </div>
+      {lendo && aberto ? (
+        <div className="mt-1.5 flex flex-wrap items-center gap-1.5 px-1 pb-0.5">
+          <button type="button" aria-pressed={!spoiler} onClick={() => setSpoiler(false)} className={opcao(!spoiler)}>recado</button>
+          {spoiler ? (
+            <label className={opcao(true)}>
+              spoiler na pág.
+              <input autoFocus inputMode="numeric" value={pagina} onChange={(e) => setPagina(e.target.value.replace(/\D/g, ""))} placeholder="—" aria-label="Página do spoiler" className="h-6 w-11 rounded-pill bg-creme-quente text-center text-tinta outline-none" />
+            </label>
+          ) : (
+            <button type="button" aria-pressed={false} onClick={() => setSpoiler(true)} className={opcao(false)}>spoiler{pagina ? ` na pág. ${pagina}` : ""}</button>
+          )}
+        </div>
+      ) : null}
       {erro ? <p role="alert" className="mt-1 text-[13px] text-erro">Não deu para enviar. Tente de novo.</p> : null}
     </form>
   );
@@ -82,14 +86,18 @@ function Escrever({ aoPublicar }: { aoPublicar: () => void }) {
 /** a conversa é a continuação do cartão da leitura; o resto (avisos, encontro, fila) vem depois dela */
 export function Mural({ children }: { children?: ReactNode }) {
   const coluna = useColuna();
-  const { clube, lendo, livros, progresso, eu } = useClube();
+  const { clube, lendo, livros, progresso, eu, fase, encontro } = useClube();
+  // no celular o encontro marcado sobe para junto do livro; no computador fica na lateral
+  const destaque = coluna === "estreito" && (fase === "lendo" || fase === "encontro") ? encontro : null;
   const lista = useConsulta(() => atividadesDoClube(clube.id), [clube.id]);
   // a conversa de um livro já lido fica guardada na página dele
   const guardadas = new Set(livros.filter((l) => l.estado === "lido" && l.livro.id !== lendo?.livro.id).map((l) => l.livro.id));
   const mensagens = lista.dados?.filter((a) => !ehAviso(a) && !guardadas.has(a.livro.id));
   return (
     <>
-      <section aria-label="recados" className="rounded-b-[22px] bg-creme-quente px-3.5 pb-3.5 lg:flex lg:flex-1 lg:flex-col">
+      {destaque ? <EncontroEmDestaque e={destaque} /> : null}
+      <section aria-label="recados" className="mt-5 lg:flex lg:flex-1 lg:flex-col">
+        <Titulo>nossa conversa</Titulo>
         {mensagens?.length ? (
           <ListaDeMensagens corrido mensagens={mensagens} meu={progresso.find((p) => p.usuario_id === eu)} />
         ) : mensagens ? (
@@ -103,7 +111,7 @@ export function Mural({ children }: { children?: ReactNode }) {
         </div>
       </section>
       <div className="mt-3 space-y-3 empty:hidden">{children}</div>
-      {coluna === "estreito" ? <ResumoDoClube /> : null}
+      {coluna === "estreito" ? <ResumoDoClube semEncontro={!!destaque} /> : null}
     </>
   );
 }

@@ -36,7 +36,7 @@ function Medalhao() {
 }
 
 /** `alta` é a versão da coluna do computador: com os números e os favoritos já na frente */
-export function CartaDoClube({ alta = false }: { alta?: boolean }) {
+export function CartaDoClube({ alta = false, semTopo = false }: { alta?: boolean; semTopo?: boolean }) {
   const amados = useAmados();
   const { clube, membros, livros, encontros, organizo, eu } = useClube();
   const [virada, setVirada] = useState(false);
@@ -74,7 +74,7 @@ export function CartaDoClube({ alta = false }: { alta?: boolean }) {
       ))}
     </ul>
   );
-  const topo = (
+  const topo = semTopo ? null : (
     <div className="flex items-center justify-between">
       <Link href="/juntos" aria-label="Voltar para seus clubes" className={`${canto} -ml-2`}>←</Link>
       <Link href={`/clubes/${clube.id}/ajustes`} aria-label="Ajustes do clube" className={`${canto} -mr-2`}>⋯</Link>

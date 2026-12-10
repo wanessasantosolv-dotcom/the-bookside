@@ -6,9 +6,8 @@ import { CapaAuto } from "@/components/CapaAuto";
 import { AjustesDaLeitura, FaseEscolher, FaseFechar, MeuProgresso } from "@/components/clube/Fases";
 import { trancadosDe } from "@/components/clube/Mensagem";
 import { Pista } from "@/components/clube/Pista";
-import type { Membro } from "@/lib/clubes";
 import { ehAviso } from "@/lib/conversa";
-import { Avatar } from "@/components/social/Pessoas";
+import { Estrela as Estrela7 } from "@/components/numeros/jornada/Pecas";
 import { atividadesDoClube, useConsulta } from "@/lib/social";
 import { nomeCurto, useClube, type Fase } from "@/components/clube/Contexto";
 
@@ -231,81 +230,76 @@ export function BlocoDaFase() {
     ? trancadosDe((recados.dados ?? []).filter((a) => !ehAviso(a) && a.livro.id === livro.livro.id), eu, progresso.find((p) => p.usuario_id === eu))
     : [];
   const marcas = [...new Set(guardados.map((g) => g.pagina))].map((pagina) => ({ pagina, pct: Math.min(96, Math.round((pagina / total) * 100)) }));
-  // a ficha: o que se quer saber do livro sem abrir nada
+  // o que se quer saber do livro sem abrir nada
   const dia = (iso: string) => new Date(iso.length === 10 ? `${iso}T12:00:00` : iso).toLocaleDateString("pt-BR", { day: "numeric", month: "short" }).replaceAll(".", "").replace(" de ", " ");
   const escolheu = livro?.sugerido_por && !livro.livro.historico ? membros.find((m) => m.usuario_id === livro.sugerido_por) : undefined;
-  const ficha: [string, string, Membro["pessoa"]?][] = livro
+  const ficha = livro
     ? [
-        ...(total ? [["páginas", String(total)] as [string, string]] : []),
-        ...(escolheu ? [["quem escolheu", escolheu.usuario_id === eu ? "você" : (nomeCurto(escolheu.pessoa.nome) || "alguém").toLowerCase(), escolheu.pessoa] as [string, string, Membro["pessoa"]]] : []),
-        livro.prazo ? ["até", dia(livro.prazo)] : ["desde", dia(livro.iniciado_em ?? livro.criado_em)],
-      ]
-    : [];
+        total ? `${total} páginas` : null,
+        escolheu ? `quem escolheu: ${escolheu.usuario_id === eu ? "você" : (nomeCurto(escolheu.pessoa.nome) || "alguém").toLowerCase()}` : null,
+        livro.prazo ? null : `desde ${dia(livro.iniciado_em ?? livro.criado_em)}`,
+      ].filter(Boolean).join(" · ")
+    : "";
   const texto = vez && !("feito" in vez) ? vez.texto.toLowerCase() : "ver detalhes";
   const botao = (
-    <button type="button" aria-expanded={fase === "encontro" ? undefined : aberto} onClick={() => (fase === "encontro" ? irPara("encontro") : setAberto((v) => !v))} className="min-h-10 rounded-pill bg-bordo px-5 text-[14px] font-semibold text-creme">
+    <button type="button" aria-expanded={fase === "encontro" ? undefined : aberto} onClick={() => (fase === "encontro" ? irPara("encontro") : setAberto((v) => !v))} className="inline-flex min-h-11 items-center gap-2 rounded-pill bg-[#f1dfa0] px-5 text-[14px] font-bold text-[#3a0f1c]">
+      <Estrela7 className="size-3.5" />
       {texto}
     </button>
   );
-  const feito = vez && "feito" in vez ? <p className="text-[12px] font-semibold text-bordo">{vez.feito} ✓</p> : null;
+  const feito = vez && "feito" in vez ? <p className="text-[12px] font-semibold text-[var(--club-sobre,#f1dfa0)]">{vez.feito} ✓</p> : null;
+  const painel = aberto && fase !== "encontro";
   return (
     <>
-      <section aria-label="lendo agora" className="relative rounded-t-[22px] bg-creme-quente p-3.5">
+      <section aria-label="lendo agora" className="relative rounded-[24px] bg-bordo p-4 text-creme">
         {livro ? (
           <>
             {organizo ? (
-              <button type="button" aria-expanded={ajustando} aria-label="Ajustes da leitura" onClick={() => setAjustando((v) => !v)} className="absolute top-1.5 right-2 grid size-10 place-items-center text-[20px] leading-none text-cinza">
+              <button type="button" aria-expanded={ajustando} aria-label="Ajustes da leitura" onClick={() => setAjustando((v) => !v)} className="absolute top-1.5 right-2 grid size-10 place-items-center text-[20px] leading-none opacity-80">
                 ⋯
               </button>
             ) : null}
-            <div className="flex gap-4">
+            <p className="flex items-center gap-1.5 pr-8 text-[12px] font-bold text-[var(--club-sobre,#f1dfa0)]">
+              <Estrela7 className="size-3" />
+              {["lendo agora", fase === "encontro" ? "encontro marcado" : medida?.legenda].filter(Boolean).join(" · ")}
+            </p>
+            <div className="mt-3 flex gap-4">
               <Link href={`/clubes/${livro.clube_id}/livro/${livro.id}`} aria-label={livro.livro.titulo} className="flex-none">
-                <CapaAuto livro={livro.livro} className="h-[144px] w-[96px] rounded-[10px] shadow-md lg:h-[168px] lg:w-[112px]" />
+                <CapaAuto livro={livro.livro} className="h-[144px] w-[96px] rounded-[8px] shadow-lg lg:h-[168px] lg:w-[112px]" />
               </Link>
               <div className="min-w-0 flex-1">
-                <p className="pr-8 text-[12px] text-cinza">{["lendo agora", fase === "encontro" ? "encontro marcado" : medida?.legenda].filter(Boolean).join(" · ")}</p>
-                <p style={{ fontStyle: "normal" }} className="nome-do-clube mt-0.5 line-clamp-3 text-[20px] leading-[1.15] text-ameixa lg:text-[23px]">{livro.livro.titulo}</p>
-                {livro.livro.autor ? <p className="mt-0.5 truncate text-[13px] text-cinza">{livro.livro.autor}</p> : null}
-                <dl className="mt-2.5 flex flex-wrap gap-x-6 gap-y-1.5">
-                  {ficha.map(([rotulo, valor, rosto]) => (
-                    <div key={rotulo}>
-                      <dt className="text-[11px] text-cinza">{rotulo}</dt>
-                      <dd className="flex items-center gap-1.5 text-[13px] font-semibold text-tinta">
-                        {rosto ? <Avatar pessoa={rosto} tamanho={20} /> : null}
-                        {valor}
-                      </dd>
-                    </div>
-                  ))}
-                </dl>
-                <div className="mt-3 flex flex-wrap items-center gap-x-3">
+                <p style={{ fontStyle: "normal" }} className="nome-do-clube line-clamp-3 text-[24px] leading-[1.1] lg:text-[30px]">{livro.livro.titulo}</p>
+                {livro.livro.autor ? <p className="mt-1 truncate text-[13px] opacity-80">{livro.livro.autor}</p> : null}
+                {ficha ? <p className="mt-2 text-[12px] opacity-75">{ficha}</p> : null}
+                <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1">
                   {botao}
                   {feito}
                 </div>
               </div>
             </div>
             {/* a corridinha: cada pessoa no ponto em que está, a estrela na chegada */}
-            <div className="mt-4 border-t border-linha pt-3">
+            <div className="mt-5">
               <Pista corredores={pessoas} marcas={marcas} />
             </div>
-            {organizo && ajustando ? <AjustesDaLeitura /> : null}
           </>
         ) : (
-          <div className="py-2 text-center">
-            <p style={{ fontStyle: "normal" }} className="nome-do-clube text-[21px] leading-tight text-ameixa">{frases.agora}</p>
-            <p className="mx-auto mt-1 mb-3 max-w-[36ch] text-[13px] text-cinza">{frases.depois}</p>
+          <div className="py-3 text-center">
+            <p style={{ fontStyle: "normal" }} className="nome-do-clube text-[22px] leading-tight">{frases.agora}</p>
+            <p className="mx-auto mt-1 mb-3 max-w-[36ch] text-[13px] opacity-80">{frases.depois}</p>
             {feito}
             {botao}
           </div>
         )}
-        {/* o que o botão abre fica dentro do mesmo cartão, para a conversa não se soltar do livro */}
-        {aberto && fase !== "encontro" ? (
-          <div id="minha-acao" className="mt-3 scroll-mt-24 space-y-3 border-t border-linha pt-3">
-            {fase === "escolher" ? <FaseEscolher /> : null}
-            {fase === "lendo" && lendo ? <MeuProgresso l={lendo} /> : null}
-            {fase === "fechar" ? <FaseFechar /> : null}
-          </div>
-        ) : null}
       </section>
+      {organizo && ajustando ? <div className="mt-3 rounded-[22px] bg-creme-quente p-3.5"><AjustesDaLeitura /></div> : null}
+      {/* o que o botão abre vem num cartão claro, logo abaixo do livro */}
+      {painel ? (
+        <div id="minha-acao" className="mt-3 scroll-mt-24 space-y-3 rounded-[22px] bg-creme-quente p-3.5">
+          {fase === "escolher" ? <FaseEscolher /> : null}
+          {fase === "lendo" && lendo ? <MeuProgresso l={lendo} /> : null}
+          {fase === "fechar" ? <FaseFechar /> : null}
+        </div>
+      ) : null}
     </>
   );
 }

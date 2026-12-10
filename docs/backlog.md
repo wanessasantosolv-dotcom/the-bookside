@@ -44,3 +44,4 @@ Impacto principal: 2, 3, 5 e 6 afetam o ciclo adicionar → ler → avaliar → 
 - 10/12/2026: curiosidades literárias (livro em leitura, em alta no mundo pela Open Library, gerais) e reação segurando a capa em "amigos lendo". Tela do clube: proposta desenhada, aguardando aprovação.
 - 10/12/2026: computador sem menu lateral (publicado): menu do site solto embaixo e topo com início, comunidade, explorar e listas dentro das telas do início. Não conferido: telas de um clube já criado.
 - 10/12/2026: início no computador montado como no desenho (livro ao lado da curiosidade, amigos na largura toda, mês ao lado de para ler depois). Publicado.
+- 10/12/2026: tela do clube refeita como no desenho (cabeçalho pequeno com a carta a um toque, livro da vez em destaque, encontro com "eu vou", nossa conversa). Publicado.

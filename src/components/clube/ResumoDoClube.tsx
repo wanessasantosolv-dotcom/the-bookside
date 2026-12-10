@@ -7,11 +7,11 @@ import { CartaoEncontro, ProximasDoRodizio } from "@/components/clube/Fases";
 
 const cartao = "flex min-w-0 flex-col gap-1 rounded-[20px] bg-creme-quente p-3.5";
 
-export function ResumoDoClube({ lateral }: { lateral?: boolean }) {
+export function ResumoDoClube({ lateral, semEncontro }: { lateral?: boolean; semEncontro?: boolean }) {
   const { fase, encontro, jeito, sugeridos, organizo, modoEncontro } = useClube();
   const rodizio_ = jeito === "rodizio";
   // o encontro é um cartão só, e mora aqui no início
-  const temEncontro = (fase === "lendo" || fase === "encontro" || (fase === "fechar" && !encontro)) && (!!encontro || (modoEncontro !== "nunca" && (organizo || modoEncontro === "sempre")));
+  const temEncontro = !semEncontro && (fase === "lendo" || fase === "encontro" || (fase === "fechar" && !encontro)) && (!!encontro || (modoEncontro !== "nunca" && (organizo || modoEncontro === "sempre")));
 
   // no rodízio, a fila inteira aparece embaixo; nos outros jeitos, um cartão com as sugestões
   const proxima = !rodizio_ && sugeridos.length ? (
