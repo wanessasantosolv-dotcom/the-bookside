@@ -163,7 +163,7 @@ function Editar() {
       {ajustando ? (
         <AjustarFoto
           src={ajustando}
-          formato="foto"
+          formato="fotoDoClube"
           onCancelar={largar}
           onPronto={(url) => {
             mudar({ foto: url, id: verSelo(false) });
@@ -190,8 +190,13 @@ function Editar() {
             <input value={emblema.texto} maxLength={4} onChange={(e) => usarSelo({ texto: e.target.value.toUpperCase() })} className="h-10 w-20 rounded-pill border border-linha bg-creme-quente text-center text-[15px] outline-none focus:border-bordo" />
           </label>
           <button type="button" onClick={() => escolherFoto.current?.click()} className="min-h-10 text-[13px] font-semibold text-bordo underline underline-offset-4">
-            usar uma foto
+            {comSelo ? "usar uma foto" : "trocar a foto"}
           </button>
+          {!comSelo ? (
+            <button type="button" onClick={() => setAjustando(v.foto!)} className="min-h-10 text-[13px] font-semibold text-bordo underline underline-offset-4">
+              ajustar o tamanho
+            </button>
+          ) : null}
           {!comSelo && v.id ? (
             <button type="button" onClick={() => mudar({ foto: null, id: verSelo(true) })} className="min-h-10 text-[13px] font-semibold text-cinza underline underline-offset-4">
               tirar a foto

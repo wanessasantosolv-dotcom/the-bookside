@@ -134,6 +134,11 @@ function Criar() {
           <div className="sticky top-0 z-10 -mx-6 mt-5 bg-creme px-6 pt-1 pb-3">
             <CapaPronta id={ident} nome={nome.trim()} foto={foto} aoTocarFoto={() => escolherFoto.current?.click()} />
             {foto ? (
+              <button type="button" onClick={() => setAjustando(foto)} className="min-h-11 text-[13px] font-semibold text-bordo">
+                ajustar o tamanho
+              </button>
+            ) : null}
+            {foto ? (
               <button type="button" onClick={() => setFoto(null)} className="min-h-11 text-[13px] font-semibold text-cinza">
                 voltar ao selo
               </button>
@@ -160,7 +165,7 @@ function Criar() {
           {ajustando ? (
             <AjustarFoto
               src={ajustando}
-              formato="foto"
+              formato="fotoDoClube"
               onCancelar={() => {
                 URL.revokeObjectURL(ajustando);
                 setAjustando(null);

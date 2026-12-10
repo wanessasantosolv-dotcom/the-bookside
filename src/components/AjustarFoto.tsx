@@ -23,14 +23,33 @@ type Formato = {
   redondo: boolean;
   qualidade: number;
   guia?: number;
+  /** a imagem pode ficar menor que o quadro; a sobra é preenchida com a cor do canto dela */
+  encolhe?: boolean;
 };
-const FORMATOS: Record<"foto" | "capa" | "clube" | "livro", Formato> = {
+const FORMATOS: Record<"foto" | "fotoDoClube" | "capa" | "clube" | "livro", Formato> = {
   // tamanhos de saída: as imagens ficam guardadas no perfil (base64) e descem pela rede a cada leitura
   foto: { qw: 260, qh: 260, sw: 320, sh: 320, titulo: "ajuste sua foto", redondo: true, qualidade: 0.8 },
+  fotoDoClube: { qw: 260, qh: 260, sw: 320, sh: 320, titulo: "ajuste a foto do clube", redondo: true, qualidade: 0.84, encolhe: true },
   capa: { qw: 300, qh: 150, sw: 1400, sh: 700, titulo: "ajuste a capa", redondo: false, qualidade: 0.76, guia: 0.47 },
   clube: { qw: 330, qh: 110, sw: 1200, sh: 400, titulo: "ajuste a capa do clube", redondo: false, qualidade: 0.76, guia: 0.6 },
   livro: { qw: 200, qh: 300, sw: 300, sh: 450, titulo: "ajuste a capa do livro", redondo: false, qualidade: 0.78 },
 };
+
+/** a cor do canto de cima: logo em fundo liso continua liso quando encolhe */
+function corDoCanto(img: HTMLImageElement) {
+  try {
+    const c = document.createElement("canvas");
+    c.width = c.height = 1;
+    const ctx = c.getContext("2d")!;
+    ctx.fillStyle = "#fdf9f3";
+    ctx.fillRect(0, 0, 1, 1);
+    ctx.drawImage(img, 0, 0, 1, 1, 0, 0, 1, 1);
+    const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data;
+    return `rgb(${r}, ${g}, ${b})`;
+  } catch {
+    return "#fdf9f3";
+  }
+}
 
 type Props = {
   /** endereço da imagem (object URL ou data URL) */
@@ -47,13 +66,14 @@ type Props = {
  * zoom pela barra, pelo gesto de pinça ou pela rodinha do mouse.
  */
 export function AjustarFoto({ src, formato = "foto", posY = 50, onCancelar, onPronto }: Props) {
-  const { qw: QW0, qh: QH0, sw: SW, sh: SH, titulo: textoTitulo, redondo, qualidade, guia } = FORMATOS[formato];
+  const { qw: QW0, qh: QH0, sw: SW, sh: SH, titulo: textoTitulo, redondo, qualidade, guia, encolhe } = FORMATOS[formato];
   // o quadro cabe na tela (no celular fica menor, na mesma proporção)
   const [QW] = useState(() => (typeof window === "undefined" ? QW0 : Math.min(QW0, window.innerWidth - 48)));
   const QH = Math.round((QW * QH0) / QW0);
   const [img, setImg] = useState<HTMLImageElement | null>(null);
   const [erro,setErro]=useState(false);
   const [zoom, setZoom] = useState(1);
+  const [fundo, setFundo] = useState<string | null>(null);
   const [pos, setPos] = useState({ x: 0, y: 0 });
   // centro da faixa "no computador", em fração da altura do quadro
   const [faixa, setFaixa] = useState(() => (guia ? (posY / 100) * (1 - guia) + guia / 2 : 0.5));
@@ -65,11 +85,14 @@ export function AjustarFoto({ src, formato = "foto", posY = 50, onCancelar, onPr
   useEffect(() => {
     const i = new Image();
     setErro(false);
-    i.onload = () => setImg(i);
+    i.onload = () => {
+      setImg(i);
+      if (encolhe) setFundo(corDoCanto(i));
+    };
     i.onerror = () => setErro(true);
     i.src = src;
     return ()=>{i.onload=null;i.onerror=null};
-  }, [src]);
+  }, [src, encolhe]);
 
   useEffect(() => {
     titulo.current?.focus();
@@ -79,18 +102,20 @@ export function AjustarFoto({ src, formato = "foto", posY = 50, onCancelar, onPr
   }, [onCancelar]);
 
   const base = img ? Math.max(QW / img.naturalWidth, QH / img.naturalHeight) : 1;
+  // até onde dá para encolher: a imagem inteira cabendo no círculo, com folga
+  const zoomMin = encolhe && img ? Math.min(0.5, (Math.min(QW / img.naturalWidth, QH / img.naturalHeight) / base) * 0.7) : 1;
   const largura = img ? img.naturalWidth * base * zoom : QW;
   const altura = img ? img.naturalHeight * base * zoom : QH;
 
-  /** a imagem sempre cobre o quadro inteiro */
+  /** maior que o quadro, cobre tudo; menor, fica dentro dele */
   function limitar(p: { x: number; y: number }, l = largura, a = altura) {
-    const mx = Math.max(0, (l - QW) / 2);
-    const my = Math.max(0, (a - QH) / 2);
+    const mx = Math.abs(l - QW) / 2;
+    const my = Math.abs(a - QH) / 2;
     return { x: Math.min(mx, Math.max(-mx, p.x)), y: Math.min(my, Math.max(-my, p.y)) };
   }
 
   function mudarZoom(z: number) {
-    const novo = Math.min(ZOOM_MAX, Math.max(1, z));
+    const novo = Math.min(ZOOM_MAX, Math.max(zoomMin, z));
     if (!img) return setZoom(novo);
     const l = img.naturalWidth * base * novo;
     const a = img.naturalHeight * base * novo;
@@ -156,7 +181,12 @@ export function AjustarFoto({ src, formato = "foto", posY = 50, onCancelar, onPr
     canvas.height = SH;
     const ctx = canvas.getContext("2d")!;
     ctx.imageSmoothingQuality = "high";
-    ctx.drawImage(img, -esquerda / k, -topo / k, QW / k, QH / k, 0, 0, SW, SH);
+    if (encolhe) {
+      ctx.fillStyle = fundo ?? "#fdf9f3";
+      ctx.fillRect(0, 0, SW, SH);
+      const s = SW / QW;
+      ctx.drawImage(img, esquerda * s, topo * s, img.naturalWidth * k * s, img.naturalHeight * k * s);
+    } else ctx.drawImage(img, -esquerda / k, -topo / k, QW / k, QH / k, 0, 0, SW, SH);
     onPronto(canvas.toDataURL("image/jpeg", qualidade), guia ? Math.round(((faixa - guia / 2) / (1 - guia)) * 100) : undefined);
   }
 
@@ -193,7 +223,7 @@ export function AjustarFoto({ src, formato = "foto", posY = 50, onCancelar, onPr
           onKeyDown={teclado}
           onWheel={rodinha}
           className={`relative mx-auto mt-5 max-w-full cursor-grab touch-none overflow-hidden bg-linha ${redondo ? "rounded-full" : "rounded-md"} outline-none select-none focus-visible:ring-2 focus-visible:ring-bordo focus-visible:ring-offset-4 focus-visible:ring-offset-creme active:cursor-grabbing`}
-          style={{ width: QW, height: QH }}
+          style={{ width: QW, height: QH, ...(fundo ? { background: fundo } : {}) }}
         >
           {img ? (
             // eslint-disable-next-line @next/next/no-img-element
@@ -238,7 +268,7 @@ export function AjustarFoto({ src, formato = "foto", posY = 50, onCancelar, onPr
           <span className="sr-only">zoom</span>
           <input
             type="range"
-            min={1}
+            min={zoomMin}
             max={ZOOM_MAX}
             step={0.01}
             value={zoom}
