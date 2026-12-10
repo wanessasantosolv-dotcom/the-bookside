@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useClube } from "@/components/clube/Contexto";
 import { ListaDeMensagens } from "@/components/clube/Mensagem";
+import { ResumoDoClube } from "@/components/clube/ResumoDoClube";
 import { Estrela } from "@/components/numeros/jornada/Pecas";
 import { ehAviso } from "@/lib/conversa";
 import { atividadesDoClube, publicarAtividade, useConsulta } from "@/lib/social";
@@ -76,6 +77,7 @@ export function Mural() {
       ) : lista.erro ? (
         <p className="py-10 text-center text-[14px] text-cinza">Não deu para carregar os recados.</p>
       ) : null}
+      <ResumoDoClube />
       <Escrever aoPublicar={() => lista.recarregar()} />
     </section>
   );

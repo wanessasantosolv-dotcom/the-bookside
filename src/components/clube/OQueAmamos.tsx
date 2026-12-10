@@ -6,9 +6,9 @@ import { useClube } from "@/components/clube/Contexto";
 import { fichasComAntigas, fichasDoClube, type Ficha } from "@/lib/clubes";
 import { useConsulta } from "@/lib/social";
 
-/** o que o clube amou: as maiores médias, sem escolha à mão */
-export function OQueAmamos() {
-  const { clube, membros, livros } = useClube();
+/** os três livros com as maiores médias: o que o clube amou: as maiores médias, sem escolha à mão */
+export function useAmados() {
+  const { membros, livros } = useClube();
   const lidos = livros.filter((l) => l.estado === "lido");
   const ids = lidos.map((l) => l.id);
   const fichas = useConsulta(() => (ids.length ? fichasDoClube(ids) : Promise.resolve([] as Ficha[])), [ids.join()]);
@@ -18,6 +18,12 @@ export function OQueAmamos() {
     return ns.length ? ns.reduce((a, b) => a + b, 0) / ns.length : 0;
   };
   const amados = lidos.filter((l) => media(l.id) > 0).sort((a, b) => media(b.id) - media(a.id)).slice(0, 3);
+  return amados;
+}
+
+export function OQueAmamos() {
+  const { clube } = useClube();
+  const amados = useAmados();
   if (!amados.length) return null;
   return (
     <section aria-label="o que a gente amou">

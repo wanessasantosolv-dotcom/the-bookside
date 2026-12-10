@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
 import { CapaAuto } from "@/components/CapaAuto";
-import { CartaoEncontro, FaseEscolher, FaseFechar, MeuProgresso } from "@/components/clube/Fases";
+import { AjustesDaLeitura, CartaoEncontro, FaseEscolher, FaseFechar, MeuProgresso } from "@/components/clube/Fases";
 import { Pista } from "@/components/clube/Pista";
 import { nomeCurto, useClube, type Fase } from "@/components/clube/Contexto";
 
@@ -200,11 +200,12 @@ function irPara(id: string) {
  * é a sua vez. O que ele abre (marcar página, votar, nota…) aparece logo abaixo.
  */
 export function BlocoDaFase() {
-  const { fase, lendo, membros, progresso, encontro, eu } = useClube();
+  const { fase, lendo, membros, progresso, encontro, eu, organizo } = useClube();
   const frases = useFrases();
   const medida = useMedida();
   const vez = useMinhaVez();
   const [aberto, setAberto] = useState(false);
+  const [ajustando, setAjustando] = useState(false);
   // links de fora (novidades, bem-vinda) chegam já com o painel aberto
   useEffect(() => {
     if (["#minha-acao", "#encontro"].includes(window.location.hash)) setAberto(true);
@@ -228,15 +229,20 @@ export function BlocoDaFase() {
   const feito = vez && "feito" in vez ? <p className="mb-1.5 text-[12px] font-semibold text-bordo">{vez.feito} ✓</p> : null;
   return (
     <>
-      <section aria-label="lendo agora" className="rounded-[22px] bg-creme-quente p-3.5 shadow-[0_14px_30px_-18px_rgba(40,20,28,.45)]">
+      <section aria-label="lendo agora" className="relative rounded-[22px] bg-creme-quente p-3.5 shadow-[0_14px_30px_-18px_rgba(40,20,28,.45)]">
         {livro ? (
           <>
+            {organizo ? (
+              <button type="button" aria-expanded={ajustando} aria-label="Ajustes da leitura" onClick={() => setAjustando((v) => !v)} className="absolute top-1.5 right-2 grid size-10 place-items-center text-[20px] leading-none text-cinza">
+                ⋯
+              </button>
+            ) : null}
             <div className="flex items-center gap-4">
               <Link href={`/clubes/${livro.clube_id}/livro/${livro.id}`} aria-label={livro.livro.titulo} className="flex-none">
                 <CapaAuto livro={livro.livro} className="h-[128px] w-[86px] rounded-[10px] shadow-md" />
               </Link>
               <div className="min-w-0 flex-1">
-                <p className="text-[12px] text-cinza">{["lendo agora", fase === "encontro" ? "encontro marcado" : medida?.legenda].filter(Boolean).join(" · ")}</p>
+                <p className="pr-8 text-[12px] text-cinza">{["lendo agora", fase === "encontro" ? "encontro marcado" : medida?.legenda].filter(Boolean).join(" · ")}</p>
                 <p style={{ fontStyle: "normal" }} className="nome-do-clube mt-0.5 mb-2.5 line-clamp-3 text-[19px] leading-[1.15] text-ameixa">{livro.livro.titulo}</p>
                 {feito}
                 {botao}
@@ -246,6 +252,7 @@ export function BlocoDaFase() {
             <div className="mt-4 border-t border-linha pt-3">
               <Pista corredores={pessoas} />
             </div>
+            {organizo && ajustando ? <AjustesDaLeitura /> : null}
           </>
         ) : (
           <div className="py-2 text-center">

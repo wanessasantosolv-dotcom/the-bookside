@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { CapaAuto } from "@/components/CapaAuto";
+import { useAmados } from "@/components/clube/OQueAmamos";
 import { nomeCurto, useClube } from "@/components/clube/Contexto";
 import { Emblema } from "@/components/clube/Emblema";
 import { emOrdem } from "@/components/clube/QuemFazOClube";
@@ -33,7 +35,9 @@ function Medalhao() {
   );
 }
 
-export function CartaDoClube() {
+/** `alta` é a versão da coluna do computador: com os números e os favoritos já na frente */
+export function CartaDoClube({ alta = false }: { alta?: boolean }) {
+  const amados = useAmados();
   const { clube, membros, livros, encontros, organizo, eu } = useClube();
   const [virada, setVirada] = useState(false);
   const lidos = livros.filter((l) => l.estado === "lido");
@@ -58,6 +62,16 @@ export function CartaDoClube() {
       {virada ? "voltar ↻" : "virar ↻"}
     </button>
   );
+  const placar = (
+    <dl className="grid w-full grid-cols-3 border-y border-creme/20 py-2.5 text-center">
+      {numeros.map(([n, rotulo]) => (
+        <div key={rotulo} className="flex flex-col-reverse">
+          <dt className="text-[12px] opacity-75">{rotulo}</dt>
+          <dd className="font-revista text-[22px] leading-tight">{n}</dd>
+        </div>
+      ))}
+    </dl>
+  );
   const topo = (
     <div className="flex items-center justify-between">
       <Link href="/comunidade" aria-label="Voltar para seus clubes" className={`${canto} -ml-2`}>←</Link>
@@ -65,7 +79,7 @@ export function CartaDoClube() {
     </div>
   );
   return (
-    <section aria-label={`carta do clube ${clube.nome}`} className="h-[360px] [perspective:1400px] lg:h-[420px]">
+    <section aria-label={`carta do clube ${clube.nome}`} className={`[perspective:1400px] ${alta ? (amados.length ? "h-[580px]" : "h-[460px]") : "h-[360px]"}`}>
       {/* tocar em qualquer parte vira; os links e o botão continuam funcionando sozinhos */}
       <div
         onClick={(e) => {
@@ -75,7 +89,8 @@ export function CartaDoClube() {
       >
         <div inert={virada} className={`${face} text-center`}>
           {topo}
-          <div className="flex min-h-0 flex-1 flex-col items-center justify-center">
+          <div className={`flex min-h-0 flex-1 flex-col items-center ${alta ? "justify-evenly" : "justify-center"}`}>
+            <div className="flex w-full flex-col items-center">
             <Medalhao />
             <h1 style={{ fontStyle: "normal" }} className="nome-do-clube mt-4 line-clamp-2 text-[26px] leading-tight break-words">{clube.nome}</h1>
             {clube.descricao ? (
@@ -83,20 +98,29 @@ export function CartaDoClube() {
             ) : organizo ? (
               <Link href={`/clubes/${clube.id}/ajustes`} className="mt-1 text-[13px] underline underline-offset-4 opacity-80">escrever a frase do clube</Link>
             ) : null}
+            </div>
+            {alta ? placar : null}
+            {alta && amados.length ? (
+              <div className="w-full">
+                <p className="font-revista text-[15px] italic">os favoritos</p>
+                <ul className="mt-2 flex justify-center gap-2">
+                  {amados.map((l) => (
+                    <li key={l.id}>
+                      <Link href={`/clubes/${clube.id}/livro/${l.id}`} aria-label={l.livro.titulo} className="block">
+                        <CapaAuto livro={l.livro} className="h-[102px] w-[68px] rounded-[5px] shadow-md" />
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
           </div>
           {virar}
         </div>
         <div inert={!virada} className={`${face} [transform:rotateY(180deg)]`}>
           <p className="font-revista text-[18px] italic">sobre o clube</p>
           <div className="flex min-h-0 flex-1 flex-col justify-center gap-4">
-            <dl className="grid grid-cols-3 border-y border-creme/20 py-2.5 text-center">
-              {numeros.map(([n, rotulo]) => (
-                <div key={rotulo} className="flex flex-col-reverse">
-                  <dt className="text-[12px] opacity-75">{rotulo}</dt>
-                  <dd className="font-revista text-[22px] leading-tight">{n}</dd>
-                </div>
-              ))}
-            </dl>
+            {placar}
             <Link href={`/clubes/${clube.id}/jornada#membros`} aria-label="Quem faz parte do clube" className="flex justify-center gap-3">
               {pessoas.slice(0, 4).map((m) => (
                 <span key={m.usuario_id} className="flex w-[52px] flex-col items-center gap-1 text-[11px]">

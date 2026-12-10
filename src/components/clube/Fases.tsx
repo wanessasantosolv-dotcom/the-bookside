@@ -1,16 +1,17 @@
 "use client";
 
-import { CapaDoClube } from "./CapaDoClube";
 import { Pista } from "./Pista";
 import Link from "next/link";
 import { useState } from "react";
 import { CapaAuto } from "@/components/CapaAuto";
+import { TrocarCapa } from "@/components/TrocarCapa";
 import { BuscarLivro } from "@/components/clube/BuscarLivro";
 import { Roleta } from "@/components/clube/Roleta";
 import { metasCom, useClube, nomeCurto } from "@/components/clube/Contexto";
 import { Avatares } from "@/components/clube/Pecas";
 import { Avatar } from "@/components/social/Pessoas";
 import {
+  trocarCapaNoClube,
   apagarLivroDoClube,
   comecarLeitura,
   desmarcarEncontro,
@@ -840,24 +841,41 @@ function MembrosDaLeitura({ l, modo = "progresso" }: { l: LivroDoClube; modo?: "
 }
 
 /** a conversa é o que liga quem lê sem se encontrar: uma carta leva até ela */
-export function FaseLendo() {
-  const { lendo, organizo } = useClube();
-  const [abrindo, setAbrindo] = useState<"prazo" | null>(null);
-  if (!lendo || !organizo) return null;
+/** o que quem organiza mexe na leitura em andamento: abre pelo ⋯ do cartão do livro */
+export function AjustesDaLeitura() {
+  const { lendo, recarregar } = useClube();
+  const [abrindo, setAbrindo] = useState<"prazo" | "capa" | null>(null);
+  const [erro, setErro] = useState(false);
+  if (!lendo) return null;
+  if (abrindo === "prazo") return <MudarPrazo l={lendo} aoFechar={() => setAbrindo(null)} />;
   return (
-    <section aria-label="a leitura">
-      {abrindo === "prazo" ? (
-        <MudarPrazo l={lendo} aoFechar={() => setAbrindo(null)} />
-      ) : (
-        <div className="flex flex-wrap items-center gap-x-5 rounded-[20px] bg-creme-quente p-4">
-          <CapaDoClube l={lendo} className="h-[60px] w-[40px] rounded-[4px]" />
-          <button type="button" onClick={() => setAbrindo("prazo")} className={link}>
-            {lendo.prazo ? "Mudar prazo" : "Colocar prazo"}
-          </button>
-          <EncerrarLeitura />
-        </div>
-      )}
-    </section>
+    <div className="mt-3 flex flex-wrap items-center gap-x-5 border-t border-linha pt-1">
+      <button type="button" onClick={() => setAbrindo("prazo")} className={link}>
+        {lendo.prazo ? "Mudar prazo" : "Colocar prazo"}
+      </button>
+      <button type="button" onClick={() => setAbrindo("capa")} className={link}>
+        Trocar capa
+      </button>
+      <EncerrarLeitura />
+      {erro ? <p role="alert" className="text-[13px] text-erro">A capa não salvou.</p> : null}
+      {abrindo === "capa" ? (
+        <TrocarCapa
+          titulo={lendo.livro.titulo}
+          autor={lendo.livro.autor}
+          atual={lendo.livro.capa}
+          onFechar={() => setAbrindo(null)}
+          onEscolher={async (nova) => {
+            setErro(false);
+            try {
+              await trocarCapaNoClube(lendo, nova);
+              recarregar();
+            } catch {
+              setErro(true);
+            }
+          }}
+        />
+      ) : null}
+    </div>
   );
 }
 
