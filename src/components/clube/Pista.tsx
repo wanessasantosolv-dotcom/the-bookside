@@ -1,3 +1,4 @@
+import { Lacre } from "@/components/clube/Lacre";
 import { Estrela } from "@/components/numeros/jornada/Pecas";
 import { Avatar } from "@/components/social/Pessoas";
 import type { PessoaResumo } from "@/lib/social";
@@ -12,7 +13,8 @@ export type Corredor = { id: string; pessoa: PessoaResumo; nome: string; pct: nu
 /** distância mínima (em %) para duas pessoas dividirem a mesma raia */
 const FOLGA = 17;
 
-export function Pista({ corredores }: { corredores: Corredor[] }) {
+/** `marcas` são as páginas onde há recado guardado para você */
+export function Pista({ corredores, marcas = [] }: { corredores: Corredor[]; marcas?: { pct: number; pagina: number }[] }) {
   const fimDaRaia: number[] = [];
   const postos = [...corredores]
     .sort((a, b) => a.pct - b.pct || Number(b.souEu) - Number(a.souEu))
@@ -24,10 +26,16 @@ export function Pista({ corredores }: { corredores: Corredor[] }) {
     });
   const raias = Math.max(1, fimDaRaia.length);
   return (
-    <div className="relative mx-6" style={{ height: 30 + raias * 50 }}>
+    <div className={`relative mx-6 ${marcas.length ? "mt-3" : ""}`} style={{ height: 30 + raias * 50 }}>
       {/* a pista */}
       <div className="absolute inset-x-0 top-[15px] h-1.5 -translate-y-1/2 rounded-full bg-linha" />
       <span aria-hidden title="chegada" className="absolute top-[15px] right-0 translate-x-1/2 -translate-y-1/2 text-bordo"><Estrela className="size-5" /></span>
+      {marcas.map((m) => (
+        <span key={m.pagina} title={`recado guardado na pág. ${m.pagina}`} className="absolute -top-3 flex w-8 -translate-x-1/2 flex-col items-center" style={{ left: `${m.pct}%` }}>
+          <span className="text-[10px] leading-3 font-semibold text-bordo">{m.pagina}</span>
+          <Lacre className="mt-[5px] size-5" />
+        </span>
+      ))}
       <ul>
         {postos.map((c) => {
           const marca = c.pct >= 100 ? "★ terminou" : c.pct ? `${c.pct}%` : c.pagina ? `pág. ${c.pagina}` : "0%";

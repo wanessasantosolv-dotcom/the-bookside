@@ -1,5 +1,6 @@
 "use client";
 
+import { Folhinha } from "@/components/clube/Folhinha";
 import { Pista } from "./Pista";
 import Link from "next/link";
 import { useState } from "react";
@@ -985,50 +986,44 @@ function Presencas({ e, compacto }: { e: Encontro; compacto?: boolean }) {
 
 /** O encontro, num cartão pequeno embaixo do livro: o livro continua sendo o principal. */
 /** Sem encontro marcado: um cartão leve, separado do livro, para quem organiza marcar se quiser. */
+const nomeDoMes = (d: Date) => d.toLocaleDateString("pt-BR", { month: "long" });
+
 function SemEncontro({ lateral }: { lateral?: boolean }) {
   const { organizo, modoEncontro } = useClube();
   const [abrindo, setAbrindo] = useState(false);
-  if (modoEncontro === "nunca") return null;
+  if (modoEncontro === "nunca" || (!organizo && !lateral && modoEncontro !== "sempre")) return null;
+  const titulo = modoEncontro === "sempre" ? "falta marcar o dia" : "vão se encontrar?";
+  const frase = organizo ? "escolham quando conversar" : "quem organiza ainda vai marcar";
+  const marcar = organizo && !abrindo;
   if (lateral)
     return (
       <section id="encontro" aria-label="Encontro" className={cartaoLateral}>
-        <p className={tituloLateral}>próximo encontro</p>
-        <div className="flex items-center justify-between gap-2">
-          <p className="text-[13px] text-cinza">{organizo ? "sem data ainda" : "quem organiza ainda vai marcar"}</p>
-          {organizo && !abrindo ? (
-            <button type="button" onClick={() => setAbrindo(true)} className="min-h-8 flex-none rounded-pill bg-bordo px-3.5 text-[12px] font-semibold text-creme">
-              marcar
-            </button>
-          ) : null}
+        <div className="flex items-center gap-3">
+          <Folhinha mes={nomeDoMes(new Date())} />
+          <div className="min-w-0 flex-1">
+            <p className={tituloLateral}>{titulo}</p>
+            <p className="text-[12px] leading-snug text-cinza">{frase}</p>
+            {marcar ? (
+              <button type="button" onClick={() => setAbrindo(true)} className="mt-1 min-h-8 rounded-pill bg-bordo px-3.5 text-[12px] font-semibold text-creme">
+                marcar
+              </button>
+            ) : null}
+          </div>
         </div>
         {abrindo ? <MarcarEncontro aoFechar={() => setAbrindo(false)} /> : null}
       </section>
     );
-  if (!organizo)
-    return modoEncontro === "sempre" ? (
-      <section aria-label="Encontro" className="rounded-2xl border border-dashed border-linha p-4 text-[13px] text-cinza">
-        O encontro ainda vai ser marcado por quem organiza.
-      </section>
-    ) : null;
   return (
-    <section aria-label="Encontro" id="encontro" className="scroll-mt-24 rounded-[20px] bg-creme-quente p-3.5">
-      <div className="flex flex-wrap items-center gap-3">
-        <span aria-hidden className="grid size-10 flex-none place-items-center rounded-xl bg-rosa-claro/70 text-bordo">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M4 6h16v14H4zM4 10.5h16M8 3.5V8M16 3.5V8" />
-          </svg>
-        </span>
-        <div className="min-w-[150px] flex-1">
-          <p className="text-[14px] font-semibold text-ameixa">{modoEncontro === "sempre" ? "falta marcar o encontro" : "vão se encontrar?"}</p>
-          <p className="text-[12px] text-cinza">{modoEncontro === "sempre" ? "Escolha o dia e o lugar da conversa." : "Opcional: um dia para conversar sobre o livro."}</p>
-        </div>
-        {!abrindo ? (
-          <button type="button" onClick={() => setAbrindo(true)} className="min-h-10 flex-none rounded-pill bg-bordo px-4 text-[13px] font-semibold text-creme">
-            Marcar
-          </button>
-        ) : null}
-      </div>
-      {abrindo ? <MarcarEncontro aoFechar={() => setAbrindo(false)} /> : null}
+    <section aria-label="Encontro" id="encontro" className="scroll-mt-24 rounded-[22px] bg-creme-quente px-4 py-5 text-center">
+      <Folhinha mes={nomeDoMes(new Date())} grande />
+      <p className="mt-3 font-revista text-[22px] text-ameixa italic">{titulo}</p>
+      <p className="text-[13px] text-cinza">{frase}</p>
+      {marcar ? (
+        <button type="button" onClick={() => setAbrindo(true)} className="mt-3 min-h-11 rounded-pill bg-bordo px-6 text-[14px] font-semibold text-creme">
+          marcar
+        </button>
+      ) : null}
+      {abrindo ? <div className="text-left"><MarcarEncontro aoFechar={() => setAbrindo(false)} /></div> : null}
     </section>
   );
 }
@@ -1047,9 +1042,12 @@ export function CartaoEncontro({ lateral }: { lateral?: boolean }) {
     return (
       <section id="encontro" aria-label="Encontro marcado" className={cartaoLateral}>
         <p className={tituloLateral}>próximo encontro</p>
-        <p className="text-[14px] font-semibold text-tinta">
-          {dia(encontro.quando, { weekday: "short" }).toLowerCase()} · {hora(encontro.quando)}
-        </p>
+        <div className="mt-1 mb-1 flex items-center gap-3">
+          <Folhinha mes={nomeDoMes(new Date(encontro.quando))} dia={new Date(encontro.quando).getDate()} />
+          <p className="text-[14px] font-semibold text-tinta">
+            {dia(encontro.quando, { weekday: "short" }).toLowerCase()} · {hora(encontro.quando)}
+          </p>
+        </div>
         {encontro.local ? (
           web ? (
             <a href={encontro.local.startsWith("http") ? encontro.local : `https://${encontro.local}`} target="_blank" rel="noreferrer" className="text-[13px] font-semibold text-bordo underline">
@@ -1076,11 +1074,7 @@ export function CartaoEncontro({ lateral }: { lateral?: boolean }) {
   return (
     <section id="encontro" aria-label="Encontro marcado" className="scroll-mt-24 rounded-2xl bg-rosa-claro/60 p-4">
       <div className="flex items-start gap-3">
-        <span aria-hidden className="grid size-10 flex-none place-items-center rounded-xl bg-creme text-bordo">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M4 6h16v14H4zM4 10.5h16M8 3.5V8M16 3.5V8" />
-          </svg>
-        </span>
+        <Folhinha mes={nomeDoMes(new Date(encontro.quando))} dia={new Date(encontro.quando).getDate()} />
         <div className="min-w-0 flex-1">
           <p className="text-[12px] font-semibold text-ameixa/80">Encontro</p>
           <p className="text-[16px] font-semibold text-ameixa first-letter:uppercase">

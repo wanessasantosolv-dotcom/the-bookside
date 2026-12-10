@@ -504,6 +504,18 @@ export async function curtir(atividadeId: string, sim: boolean) {
   if (r.error) throw r.error;
 }
 
+/** uma reação por pessoa em cada recado; `null` tira a que estava */
+export async function reagir(atividadeId: string, emoji: string | null) {
+  const eu = meuId();
+  if (!eu) return;
+  const tirar = await db().from("curtidas").delete().eq("atividade_id", atividadeId).eq("autor", eu);
+  if (tirar.error) throw tirar.error;
+  if (!emoji) return;
+  // o coração é o padrão da coluna: vale mesmo antes de ela existir
+  const { error } = await db().from("curtidas").insert({ atividade_id: atividadeId, autor: eu, ...(emoji === "♥" ? {} : { emoji }) });
+  if (error) throw error;
+}
+
 export async function comentariosDe(
   atividadeId: string,
 ): Promise<Comentario[]> {
@@ -517,15 +529,20 @@ export async function comentariosDe(
 }
 
 /** corações e respostas de várias mensagens de uma vez (a conversa do clube) */
-export async function reacoesDe(ids: string[]): Promise<{ curtidas: { atividade_id: string; autor: string }[]; respostas: Comentario[] }> {
-  if (!ids.length) return { curtidas: [], respostas: [] };
+export async function reacoesDe(ids: string[]): Promise<{ curtidas: { atividade_id: string; autor: string; emoji?: string }[]; respostas: Comentario[]; comEmoji: boolean }> {
+  if (!ids.length) return { curtidas: [], respostas: [], comEmoji: false };
+  // sem a coluna de emoji no banco (supabase/reacoes-2026-12-10.sql), fica só o coração
+  const buscar = async () => {
+    const r = await db().from("curtidas").select("atividade_id,autor,emoji").in("atividade_id", ids);
+    return r.error ? { ...(await db().from("curtidas").select("atividade_id,autor").in("atividade_id", ids)), comEmoji: false } : { ...r, comEmoji: true };
+  };
   const [curtidas, respostas] = await Promise.all([
-    db().from("curtidas").select("atividade_id,autor").in("atividade_id", ids),
+    buscar(),
     db().from("comentarios").select("id,atividade_id,autor,texto,criado_em").in("atividade_id", ids).order("criado_em"),
   ]);
   if (curtidas.error) throw curtidas.error;
   if (respostas.error) throw respostas.error;
-  return { curtidas: curtidas.data ?? [], respostas: respostas.data ?? [] };
+  return { curtidas: curtidas.data ?? [], respostas: respostas.data ?? [], comEmoji: curtidas.comEmoji };
 }
 
 export async function comentar(atividadeId: string, texto: string) {

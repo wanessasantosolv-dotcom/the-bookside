@@ -53,7 +53,7 @@ export function ranking(membros: Membro[], livros: LivroDoClube[], d: Dados, ano
   return linhas;
 }
 
-type SeloDoClube = {
+export type SeloDoClube = {
   id: string;
   nome: string;
   como: string;

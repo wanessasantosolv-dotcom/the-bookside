@@ -2,10 +2,12 @@
 
 import { useEffect, useState } from "react";
 import { nomeCurto, useClube } from "@/components/clube/Contexto";
+import { Lacre } from "@/components/clube/Lacre";
+import { Estrela } from "@/components/numeros/jornada/Pecas";
 import { Avatar } from "@/components/social/Pessoas";
 import type { Progresso } from "@/lib/clubes";
 import { marcaDe } from "@/lib/conversa";
-import { comentar, curtir, reacoesDe, useConsulta, type Atividade, type Comentario } from "@/lib/social";
+import { comentar, reacoesDe, reagir, useConsulta, type Atividade, type Comentario } from "@/lib/social";
 
 const quando = (iso: string) => {
   const d = new Date(iso);
@@ -25,32 +27,55 @@ export function ateOnde(p: Progresso | undefined): number | null {
   return null;
 }
 
-type Recado = { id: string; autor: string; pagina: number };
-type Reacoes = { coracoes: string[]; respostas: Comentario[] };
+export type Trancado = { id: string; autor: string; pagina: number };
+type Reacoes = { gente: { autor: string; emoji?: string }[]; respostas: Comentario[]; comEmoji: boolean };
+
+const EMOJIS = ["♥", "😭", "😂", "😮", "🔥"];
+
+/** os recados que passam da página em que você está: ficam guardados até você chegar lá */
+export function trancadosDe(mensagens: Atividade[], eu: string | null | undefined, meu: Progresso | undefined, abertas: string[] = []): Trancado[] {
+  const cheguei = ateOnde(meu);
+  return mensagens.flatMap((a) => {
+    const { marca } = marcaDe(a);
+    const pagina = marca?.tipo === "pagina" ? marca.pagina : null;
+    const trancada = !!pagina && a.autor !== eu && !abertas.includes(a.id) && (cheguei === null || cheguei < pagina);
+    return trancada ? [{ id: a.id, autor: a.autor, pagina }] : [];
+  });
+}
+
+const chip = (on: boolean) =>
+  `inline-flex min-h-8 items-center gap-1 rounded-pill border px-2.5 text-[12px] ${on ? "border-bordo bg-[color-mix(in_srgb,var(--color-bordo)_10%,var(--color-creme-quente))] text-bordo" : "border-linha text-cinza"}`;
 
 function Mensagem({ a, reacoes, aoMudar, rompida, corrido }: { a: Atividade; reacoes: Reacoes; aoMudar: () => void; rompida: boolean; corrido?: boolean }) {
   const { membros, eu } = useClube();
   const { marca, texto } = marcaDe(a);
-  const quem = (id: string) => (id === eu ? "Você" : nomeCurto(membros.find((m) => m.usuario_id === id)?.pessoa.nome) || "Alguém");
+  const quem = (id: string) => (id === eu ? "você" : (nomeCurto(membros.find((m) => m.usuario_id === id)?.pessoa.nome) || "alguém").toLowerCase());
   const pessoaDe = (id: string) => membros.find((m) => m.usuario_id === id)?.pessoa ?? null;
   const pagina = marca?.tipo === "pagina" ? marca.pagina : null;
   const [respondendo, setRespondendo] = useState(false);
   const [texto_, setTexto] = useState("");
-  const [meuCoracao, setMeuCoracao] = useState<boolean | null>(null);
+  const [escolha, setEscolha] = useState<string | null | undefined>(undefined);
+  const [abrindo, setAbrindo] = useState(false);
   const [erro, setErro] = useState(false);
 
-  const jaCurti = !!eu && reacoes.coracoes.includes(eu);
-  const curti = meuCoracao ?? jaCurti;
-  const quantos = reacoes.coracoes.length + (curti === jaCurti ? 0 : curti ? 1 : -1);
+  const doBanco = reacoes.gente.find((r) => r.autor === eu);
+  const noBanco = doBanco ? doBanco.emoji ?? "♥" : null;
+  const minha = escolha === undefined ? noBanco : escolha;
+  // as reações das outras pessoas mais a minha, contadas por emoji
+  const todas = [...reacoes.gente.filter((r) => r.autor !== eu).map((r) => ({ autor: r.autor, emoji: r.emoji ?? "♥" })), ...(minha && eu ? [{ autor: eu, emoji: minha }] : [])];
+  const grupos = EMOJIS.map((e) => ({ e, de: todas.filter((r) => r.emoji === e) })).filter((g) => g.de.length);
+  if (!grupos.some((g) => g.e === "♥")) grupos.unshift({ e: "♥", de: [] });
 
-  async function coracao() {
+  async function reagirCom(emoji: string) {
+    const nova = minha === emoji ? null : emoji;
     setErro(false);
-    setMeuCoracao(!curti);
+    setAbrindo(false);
+    setEscolha(nova);
     try {
-      await curtir(a.id, !curti);
+      await reagir(a.id, nova);
       aoMudar();
     } catch {
-      setMeuCoracao(null);
+      setEscolha(undefined);
       setErro(true);
     }
   }
@@ -68,30 +93,48 @@ function Mensagem({ a, reacoes, aoMudar, rompida, corrido }: { a: Atividade; rea
     }
   }
 
+  const caixa = rompida
+    ? "my-2 rounded-2xl border-[1.5px] border-bordo px-3 py-3 animate-subir"
+    : corrido
+      ? "border-t border-linha py-3"
+      : "rounded-[20px] bg-creme-quente p-3.5";
   return (
-    <li className={`flex gap-3 ${corrido ? "border-t border-linha py-3" : "rounded-[20px] bg-creme-quente p-3.5"} ${rompida ? "animate-subir" : ""}`}>
-      <Avatar pessoa={pessoaDe(a.autor)} tamanho={36} />
+    <li className={`flex gap-2.5 ${caixa}`}>
+      <Avatar pessoa={pessoaDe(a.autor)} tamanho={34} />
       <div className="min-w-0 flex-1">
-        <p className="flex min-h-9 flex-wrap items-center gap-x-2 text-[14px] lg:text-[15px]" title={quando(a.criado_em)}>
-          <b className="font-semibold text-tinta">{quem(a.autor).toLowerCase()}</b>
-          {pagina ? <span className="rounded-pill bg-[color-mix(in_srgb,var(--club-estrela,#ecaabb)_45%,transparent)] px-2.5 py-0.5 text-[12px] font-semibold text-bordo">pág. {pagina}</span> : null}
-          {rompida ? <span className="rounded-pill bg-bordo px-2 py-0.5 text-[11px] font-semibold text-creme">lacre aberto</span> : null}
+        <p className="flex flex-wrap items-baseline gap-x-1.5 text-[13px]">
+          <b className="font-semibold text-tinta">{quem(a.autor)}</b>
+          <span className="text-[12px] text-cinza">{[pagina ? `pág. ${pagina}` : null, quando(a.criado_em)].filter(Boolean).join(" · ")}</span>
+          {rompida ? <span className="text-[12px] font-semibold text-bordo">acabou de abrir</span> : null}
         </p>
-        <p className="mt-0.5 whitespace-pre-line text-[15px] leading-relaxed text-tinta lg:text-[16px]">{texto}</p>
-        <div className="flex items-center gap-4 text-[13px] font-semibold lg:text-[14px]">
-          <button type="button" onClick={coracao} aria-pressed={curti} aria-label={curti ? "Tirar o coração" : "Dar um coração"} title={reacoes.coracoes.map(quem).join(", ")} className={`min-h-9 ${curti ? "text-bordo" : "text-cinza"}`}>
-            <span className="text-[17px]">{curti ? "♥" : "♡"}</span>
-            {quantos > 0 ? <span className="ml-1 tabular-nums">{quantos}</span> : null}
-          </button>
-          <button type="button" onClick={() => setRespondendo(!respondendo)} aria-expanded={respondendo} className="min-h-9 text-cinza">
+        <p className="mt-0.5 text-[14px] leading-relaxed whitespace-pre-line text-tinta">{texto}</p>
+        <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+          {grupos.map((g) => (
+            <button key={g.e} type="button" aria-pressed={minha === g.e} aria-label={`Reagir com ${g.e}`} title={g.de.map((r) => quem(r.autor)).join(", ")} onClick={() => reagirCom(g.e)} className={chip(minha === g.e)}>
+              <span>{g.e === "♥" && !g.de.length ? "♡" : g.e}</span>
+              {g.de.length ? <span className="tabular-nums">{g.de.length}</span> : null}
+            </button>
+          ))}
+          {reacoes.comEmoji ? (
+            <button type="button" aria-expanded={abrindo} aria-label="Outra reação" onClick={() => setAbrindo((v) => !v)} className={chip(false)}>＋</button>
+          ) : null}
+          <button type="button" onClick={() => setRespondendo(!respondendo)} aria-expanded={respondendo} className="min-h-8 px-1.5 text-[12px] font-semibold text-cinza">
             responder
           </button>
         </div>
+        {abrindo ? (
+          <div className="mt-1.5 flex w-fit gap-1 rounded-pill border border-linha bg-creme p-1">
+            {EMOJIS.map((e) => (
+              <button key={e} type="button" onClick={() => reagirCom(e)} aria-label={`Reagir com ${e}`} className="grid size-8 place-items-center rounded-full text-[16px] hover:bg-creme-quente">{e}</button>
+            ))}
+          </div>
+        ) : null}
         {reacoes.respostas.length ? (
-          <ul className="space-y-2 border-l-2 border-linha pl-3">
+          <ul className="mt-2 space-y-2 border-l-2 border-linha pl-2.5">
             {reacoes.respostas.map((r) => (
-              <li key={r.id} className="text-[14px] leading-relaxed text-tinta lg:text-[15px]">
-                <b className="font-semibold">{quem(r.autor)}</b> <span className="whitespace-pre-line">{r.texto}</span>
+              <li key={r.id} className="flex gap-2 text-[13px] leading-relaxed text-tinta">
+                <span className="flex-none"><Avatar pessoa={pessoaDe(r.autor)} tamanho={22} /></span>
+                <p className="min-w-0"><b className="font-semibold">{quem(r.autor)}</b> <span className="whitespace-pre-line">{r.texto}</span></p>
               </li>
             ))}
           </ul>
@@ -104,7 +147,7 @@ function Mensagem({ a, reacoes, aoMudar, rompida, corrido }: { a: Atividade; rea
             }}
             className="mt-2 flex gap-2"
           >
-            <input autoFocus value={texto_} maxLength={1000} onChange={(e) => setTexto(e.target.value)} aria-label="Sua resposta" placeholder="responder…" className="min-h-10 min-w-0 flex-1 rounded-pill border border-linha bg-creme-quente px-4 text-[14px] outline-none focus:border-bordo" />
+            <input autoFocus value={texto_} maxLength={1000} onChange={(e) => setTexto(e.target.value)} aria-label="Sua resposta" placeholder="responder…" className="min-h-10 min-w-0 flex-1 rounded-pill border border-linha bg-creme px-4 text-[14px] outline-none focus:border-bordo" />
             <button type="submit" disabled={!texto_.trim()} className="min-h-10 flex-none rounded-pill bg-bordo px-4 text-[13px] font-semibold text-creme disabled:opacity-50">
               Enviar
             </button>
@@ -118,21 +161,18 @@ function Mensagem({ a, reacoes, aoMudar, rompida, corrido }: { a: Atividade; rea
 
 const GUARDADOS = "bookside-lacres";
 
-/** a conversa: o que passa da sua página fica lacrado no topo; o resto tem coração e respostas */
+/** a conversa: o que passa da sua página fica numa gaveta, em ordem de página; quando abre, vem para o topo */
 export function ListaDeMensagens({ mensagens, meu, className = "", corrido = false }: { mensagens: Atividade[]; meu: Progresso | undefined; className?: string; corrido?: boolean }) {
   const { membros, eu } = useClube();
   const ids = mensagens.map((m) => m.id);
   const reacoes = useConsulta(() => reacoesDe(ids), [ids.join()]);
   const [abertas, setAbertas] = useState<string[]>([]);
   const [rompidas, setRompidas] = useState<string[]>([]);
+  const [gaveta, setGaveta] = useState<boolean | null>(null);
+  const [porPagina, setPorPagina] = useState(false);
 
   const cheguei = ateOnde(meu);
-  const trancados: Recado[] = mensagens.flatMap((a) => {
-    const { marca } = marcaDe(a);
-    const pagina = marca?.tipo === "pagina" ? marca.pagina : null;
-    const trancada = !!pagina && a.autor !== eu && !abertas.includes(a.id) && (cheguei === null || cheguei < pagina);
-    return trancada ? [{ id: a.id, autor: a.autor, pagina }] : [];
-  });
+  const trancados = trancadosDe(mensagens, eu, meu, abertas);
   const fechados = trancados.map((r) => r.id).join();
 
   // lembra o que estava lacrado, para marcar o que abriu desde a última visita
@@ -151,47 +191,94 @@ export function ListaDeMensagens({ mensagens, meu, className = "", corrido = fal
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fechados, ids.join(), !!meu]);
 
-  const nome = (id: string) => nomeCurto(membros.find((m) => m.usuario_id === id)?.pessoa.nome) || "alguém";
-  // um cartão por pessoa: o recado mais perto de abrir e quantos vêm depois
-  const lacrados = new Map<string, typeof trancados>();
-  for (const r of [...trancados].sort((a, b) => a.pagina - b.pagina)) lacrados.set(r.autor, [...(lacrados.get(r.autor) ?? []), r]);
+  const nome = (id: string) => (nomeCurto(membros.find((m) => m.usuario_id === id)?.pessoa.nome) || "alguém").toLowerCase();
+  const pessoaDe = (id: string) => membros.find((m) => m.usuario_id === id)?.pessoa ?? null;
+  // uma linha por pessoa e página, da mais perto para a mais longe
+  const linhas = new Map<string, Trancado[]>();
+  for (const r of [...trancados].sort((a, b) => a.pagina - b.pagina)) linhas.set(`${r.pagina}-${r.autor}`, [...(linhas.get(`${r.pagina}-${r.autor}`) ?? []), r]);
+  const aberta = gaveta ?? linhas.size <= 3;
+
+  const paginaDe = (a: Atividade) => {
+    const { marca } = marcaDe(a);
+    return marca?.tipo === "pagina" ? marca.pagina : null;
+  };
+  const livres = mensagens.filter((a) => !trancados.some((t) => t.id === a.id));
+  const ordenadas = porPagina
+    ? [...livres].sort((a, b) => (paginaDe(a) ?? Infinity) - (paginaDe(b) ?? Infinity))
+    : [...livres].sort((a, b) => Number(rompidas.includes(b.id)) - Number(rompidas.includes(a.id)));
+  const abriram = livres.filter((a) => rompidas.includes(a.id)).length;
+  const comOrdem = livres.filter((a) => paginaDe(a)).length > 1;
 
   return (
     <div className={className}>
-      <ul className={corrido ? "" : "space-y-2.5"}>
-        {[...lacrados].map(([autor, dele]) => {
-          const pagina = dele[0].pagina;
-          return (
-            <li key={`lacre-${autor}`} className={`text-[13px] text-cinza lg:text-[14px] ${corrido ? "border-t border-linha py-3.5" : "rounded-[20px] border-[1.5px] border-dashed border-bordo/35 p-4"}`}>
-              <b className="font-semibold text-bordo">{nome(autor).toLowerCase()}</b> deixou {dele.length === 1 ? "um recado" : `${dele.length} recados`} · abre quando você chegar na pág. {pagina}
-              {cheguei === null ? (
-                <button
-                  type="button"
-                  onClick={() => {
-                    const ids = dele.filter((r) => r.pagina === pagina).map((r) => r.id);
-                    setAbertas((a) => [...a, ...ids]);
-                    setRompidas((r) => [...r, ...ids]);
-                  }}
-                  className="mt-1 block min-h-9 font-semibold text-bordo underline underline-offset-4"
-                >
-                  já passei da pág. {pagina}
-                </button>
-              ) : null}
-            </li>
-          );
-        })}
-        {mensagens
-          .filter((a) => !trancados.some((t) => t.id === a.id))
-          .map((a) => (
-            <Mensagem
-              key={a.id}
-              corrido={corrido}
-              a={a}
-              rompida={rompidas.includes(a.id)}
-              aoMudar={() => reacoes.recarregar()}
-              reacoes={{ coracoes: reacoes.dados?.curtidas.filter((c) => c.atividade_id === a.id).map((c) => c.autor) ?? [], respostas: reacoes.dados?.respostas.filter((c) => c.atividade_id === a.id) ?? [] }}
-            />
-          ))}
+      {abriram ? (
+        <p role="status" className="mt-3 flex items-center gap-2 rounded-2xl bg-bordo px-3.5 py-2.5 text-[13px] font-semibold text-creme">
+          <Estrela className="size-3.5 flex-none" /> {abriram === 1 ? "abriu 1 recado pra você" : `abriram ${abriram} recados pra você`}
+        </p>
+      ) : null}
+      {linhas.size ? (
+        <div className="mt-3 rounded-2xl bg-[color-mix(in_srgb,var(--color-bordo)_9%,var(--color-creme-quente))] px-3.5">
+          <button type="button" aria-expanded={aberta} onClick={() => setGaveta(!aberta)} className="flex min-h-11 w-full items-center justify-between gap-2 text-left text-[13px] font-semibold text-bordo">
+            <span className="flex items-center gap-2">
+              <Lacre className="size-7" />
+              <span>
+              {trancados.length === 1 ? "1 recado esperando você" : `${trancados.length} recados esperando você`}
+              {aberta ? "" : ` · próximo na pág. ${Math.min(...trancados.map((t) => t.pagina))}`}
+              </span>
+            </span>
+            <span aria-hidden>{aberta ? "⌃" : "⌄"}</span>
+          </button>
+          {aberta ? (
+            <ul className="pb-1">
+              {[...linhas.values()].map((dele) => (
+                <li key={dele[0].id} className="flex min-h-11 flex-wrap items-center gap-x-2 border-t border-linha py-1.5 text-[13px]">
+                  <b className="w-16 flex-none font-semibold text-bordo">pág. {dele[0].pagina}</b>
+                  <span className="flex-none"><Avatar pessoa={pessoaDe(dele[0].autor)} tamanho={22} /></span>
+                  <span className="min-w-0 flex-1 text-cinza">
+                    <b className="font-semibold text-tinta">{nome(dele[0].autor)}</b> deixou {dele.length === 1 ? "um recado" : `${dele.length} recados`}
+                  </span>
+                  {cheguei === null ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const ids = dele.map((r) => r.id);
+                        setAbertas((a) => [...a, ...ids]);
+                        setRompidas((r) => [...r, ...ids]);
+                      }}
+                      className="min-h-9 text-[12px] font-semibold text-bordo underline underline-offset-4"
+                    >
+                      já passei
+                    </button>
+                  ) : (
+                    <Lacre />
+                  )}
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </div>
+      ) : null}
+      {comOrdem ? (
+        <div className="mt-3 flex gap-1.5">
+          <button type="button" aria-pressed={!porPagina} onClick={() => setPorPagina(false)} className={chip(!porPagina)}>mais recentes</button>
+          <button type="button" aria-pressed={porPagina} onClick={() => setPorPagina(true)} className={chip(porPagina)}>por página</button>
+        </div>
+      ) : null}
+      <ul className={corrido ? "mt-2" : "mt-2 space-y-2.5"}>
+        {ordenadas.map((a) => (
+          <Mensagem
+            key={a.id}
+            a={a}
+            corrido={corrido}
+            rompida={rompidas.includes(a.id)}
+            aoMudar={() => reacoes.recarregar()}
+            reacoes={{
+              gente: reacoes.dados?.curtidas.filter((c) => c.atividade_id === a.id) ?? [],
+              respostas: reacoes.dados?.respostas.filter((c) => c.atividade_id === a.id) ?? [],
+              comEmoji: !!reacoes.dados?.comEmoji,
+            }}
+          />
+        ))}
       </ul>
     </div>
   );

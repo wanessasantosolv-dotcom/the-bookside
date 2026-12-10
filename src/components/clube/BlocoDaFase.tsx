@@ -4,7 +4,10 @@ import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
 import { CapaAuto } from "@/components/CapaAuto";
 import { AjustesDaLeitura, FaseEscolher, FaseFechar, MeuProgresso } from "@/components/clube/Fases";
+import { trancadosDe } from "@/components/clube/Mensagem";
 import { Pista } from "@/components/clube/Pista";
+import { ehAviso } from "@/lib/conversa";
+import { atividadesDoClube, useConsulta } from "@/lib/social";
 import { nomeCurto, useClube, type Fase } from "@/components/clube/Contexto";
 
 /** a estrela de sete pontas do i da marca */
@@ -200,7 +203,8 @@ function irPara(id: string) {
  * é a sua vez. O que ele abre (marcar página, votar, nota…) aparece logo abaixo.
  */
 export function BlocoDaFase() {
-  const { fase, lendo, membros, progresso, encontro, eu, organizo } = useClube();
+  const { clube, fase, lendo, membros, progresso, encontro, eu, organizo } = useClube();
+  const recados = useConsulta(() => atividadesDoClube(clube.id), [clube.id]);
   const frases = useFrases();
   const medida = useMedida();
   const vez = useMinhaVez();
@@ -220,13 +224,28 @@ export function BlocoDaFase() {
       return { id: m.usuario_id, pessoa: m.pessoa, nome: m.usuario_id === eu ? "você" : (nomeCurto(m.pessoa.nome) || "alguém").toLowerCase(), pct, pagina, souEu: m.usuario_id === eu };
     })
     .sort((a, b) => Number(b.id === eu) - Number(a.id === eu) || b.pct - a.pct);
+  // onde, na corrida, há recado esperando você
+  const guardados = livro && total
+    ? trancadosDe((recados.dados ?? []).filter((a) => !ehAviso(a) && a.livro.id === livro.livro.id), eu, progresso.find((p) => p.usuario_id === eu))
+    : [];
+  const marcas = [...new Set(guardados.map((g) => g.pagina))].map((pagina) => ({ pagina, pct: Math.min(96, Math.round((pagina / total) * 100)) }));
+  // a ficha: o que se quer saber do livro sem abrir nada
+  const dia = (iso: string) => new Date(iso.length === 10 ? `${iso}T12:00:00` : iso).toLocaleDateString("pt-BR", { day: "numeric", month: "short" }).replaceAll(".", "").replace(" de ", " ");
+  const escolheu = livro?.sugerido_por && !livro.livro.historico ? membros.find((m) => m.usuario_id === livro.sugerido_por) : undefined;
+  const ficha: [string, string][] = livro
+    ? [
+        ...(total ? [["páginas", String(total)] as [string, string]] : []),
+        ...(escolheu ? [["quem escolheu", escolheu.usuario_id === eu ? "você" : (nomeCurto(escolheu.pessoa.nome) || "alguém").toLowerCase()] as [string, string]] : []),
+        livro.prazo ? ["até", dia(livro.prazo)] : ["desde", dia(livro.iniciado_em ?? livro.criado_em)],
+      ]
+    : [];
   const texto = vez && !("feito" in vez) ? vez.texto.toLowerCase() : "ver detalhes";
   const botao = (
     <button type="button" aria-expanded={fase === "encontro" ? undefined : aberto} onClick={() => (fase === "encontro" ? irPara("encontro") : setAberto((v) => !v))} className="min-h-10 rounded-pill bg-bordo px-5 text-[14px] font-semibold text-creme">
       {texto}
     </button>
   );
-  const feito = vez && "feito" in vez ? <p className="mb-1.5 text-[12px] font-semibold text-bordo">{vez.feito} ✓</p> : null;
+  const feito = vez && "feito" in vez ? <p className="text-[12px] font-semibold text-bordo">{vez.feito} ✓</p> : null;
   return (
     <>
       <section aria-label="lendo agora" className="relative rounded-t-[22px] bg-creme-quente p-3.5">
@@ -237,20 +256,31 @@ export function BlocoDaFase() {
                 ⋯
               </button>
             ) : null}
-            <div className="flex items-center gap-4">
+            <div className="flex gap-4">
               <Link href={`/clubes/${livro.clube_id}/livro/${livro.id}`} aria-label={livro.livro.titulo} className="flex-none">
-                <CapaAuto livro={livro.livro} className="h-[128px] w-[86px] rounded-[10px] shadow-md" />
+                <CapaAuto livro={livro.livro} className="h-[144px] w-[96px] rounded-[10px] shadow-md lg:h-[168px] lg:w-[112px]" />
               </Link>
               <div className="min-w-0 flex-1">
                 <p className="pr-8 text-[12px] text-cinza">{["lendo agora", fase === "encontro" ? "encontro marcado" : medida?.legenda].filter(Boolean).join(" · ")}</p>
-                <p style={{ fontStyle: "normal" }} className="nome-do-clube mt-0.5 mb-2.5 line-clamp-3 text-[19px] leading-[1.15] text-ameixa">{livro.livro.titulo}</p>
-                {feito}
-                {botao}
+                <p style={{ fontStyle: "normal" }} className="nome-do-clube mt-0.5 line-clamp-3 text-[20px] leading-[1.15] text-ameixa lg:text-[23px]">{livro.livro.titulo}</p>
+                {livro.livro.autor ? <p className="mt-0.5 truncate text-[13px] text-cinza">{livro.livro.autor}</p> : null}
+                <dl className="mt-2.5 flex flex-wrap gap-x-6 gap-y-1.5">
+                  {ficha.map(([rotulo, valor]) => (
+                    <div key={rotulo}>
+                      <dt className="text-[11px] text-cinza">{rotulo}</dt>
+                      <dd className="text-[13px] font-semibold text-tinta">{valor}</dd>
+                    </div>
+                  ))}
+                </dl>
+                <div className="mt-3 flex flex-wrap items-center gap-x-3">
+                  {botao}
+                  {feito}
+                </div>
               </div>
             </div>
             {/* a corridinha: cada pessoa no ponto em que está, a estrela na chegada */}
             <div className="mt-4 border-t border-linha pt-3">
-              <Pista corredores={pessoas} />
+              <Pista corredores={pessoas} marcas={marcas} />
             </div>
             {organizo && ajustando ? <AjustesDaLeitura /> : null}
           </>
