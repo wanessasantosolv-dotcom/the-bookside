@@ -18,15 +18,32 @@ import { Estrela } from "@/components/numeros/jornada/Pecas";
 
 const acao = "flex min-h-11 items-center text-[13px] font-bold text-bordo";
 
-function Secao({ id, titulo, link, children }: { id: string; titulo: string; link: { href: string; nome: string }; children: React.ReactNode }) {
+function Secao({ id, titulo, link, children }: { id: string; titulo: string; link?: { href: string; nome: string }; children: React.ReactNode }) {
   return (
     <section aria-labelledby={id} className="min-w-0">
       <div className="flex items-center justify-between gap-3">
         <Titulo id={id}>{titulo}</Titulo>
-        <Link href={link.href} className={acao}>{link.nome}</Link>
+        {link ? <Link href={link.href} className={acao}>{link.nome}</Link> : null}
       </div>
       {children}
     </section>
+  );
+}
+
+/** o cartão de quem ainda não tem nada naquela seção (e o dos desafios) */
+function Convite({ cor, chamada, destaque, texto, href, botao }: { cor: "bordo" | "manteiga" | "rosa"; chamada: string; destaque: string; texto: string; href: string; botao: string }) {
+  const tom = {
+    bordo: { fundo: "bg-bordo text-creme", estrela: "text-manteiga opacity-20", botao: "bg-manteiga text-[#3b0716]" },
+    manteiga: { fundo: "bg-manteiga text-[#3b0716]", estrela: "text-bordo opacity-15", botao: "bg-bordo text-creme" },
+    rosa: { fundo: "bg-rosa-claro text-[#3b0716]", estrela: "text-bordo opacity-15", botao: "bg-bordo text-creme" },
+  }[cor];
+  return (
+    <div className={`relative overflow-hidden rounded-[22px] p-4 ${tom.fundo}`}>
+      <Estrela className={`absolute -top-5 -right-4 size-28 ${tom.estrela}`} />
+      <p className="relative font-revista text-[21px] leading-tight">{chamada} <i>{destaque}</i></p>
+      <p className="relative mt-1 text-[13px] opacity-80">{texto}</p>
+      <Link href={href} className={`relative mt-3 inline-flex min-h-11 items-center rounded-full px-5 text-[13px] font-bold ${tom.botao}`}>{botao}</Link>
+    </div>
   );
 }
 
@@ -75,14 +92,14 @@ function EmDupla() {
     return (consulta.dados?.recados ?? []).filter((m) => m.leitura_id === id && m.autor !== eu && (!visto || m.criado_em > visto)).length;
   };
   return (
-    <Secao id="em-dupla" titulo="em dupla" link={{ href: "/co-read/novo", nome: "convidar" }}>
+    <Secao id="em-dupla" titulo="em dupla" link={consulta.dados?.abertas.length ? { href: "/co-read/novo", nome: "convidar" } : undefined}>
       <ConvitesDoInicio className="mb-2" />
       {consulta.erro ? <ErroOuFalta erro={consulta.erro} onTentar={consulta.recarregar} /> : !consulta.dados || !eu ? (
         <div aria-busy className="h-[90px] animate-pulse rounded-[18px] bg-creme-quente" />
       ) : consulta.dados.abertas.length ? (
         <ul className="grid gap-2">{consulta.dados.abertas.slice(0, 3).map((l) => <Dupla key={l.id} l={l} eu={eu} recados={novos(l.id)} />)}</ul>
       ) : (
-        <Link href="/co-read/novo" className="block rounded-[18px] border border-dashed border-bege p-4 text-[14px] text-cinza">escolha um livro e chame alguém para ler com você.</Link>
+        <Convite cor="manteiga" chamada="leia em" destaque="dupla" texto="escolha um livro e chame alguém para ler com você" href="/co-read/novo" botao="convidar alguém" />
       )}
       <Link href="/co-read" className="flex min-h-11 items-center text-[12px] text-cinza">ver todas as leituras e códigos de convite</Link>
     </Secao>
@@ -110,13 +127,13 @@ function Clubes() {
   const consulta = useConsulta(meusClubes, [eu]);
   const clubes = consulta.dados ?? [];
   return (
-    <Secao id="clubes" titulo="clubes" link={{ href: "/clubes/novo", nome: "novo clube" }}>
+    <Secao id="clubes" titulo="clubes" link={clubes.length ? { href: "/clubes/novo", nome: "novo clube" } : undefined}>
       {consulta.erro ? <ErroOuFalta erro={consulta.erro} onTentar={consulta.recarregar} /> : consulta.carregando && !consulta.dados ? (
         <div aria-busy className="h-[160px] animate-pulse rounded-[18px] bg-creme-quente" />
       ) : clubes.length ? (
         <ul className="-mx-5 flex gap-3 overflow-x-auto px-5 [scrollbar-width:none] lg:mx-0 lg:grid lg:grid-cols-4 lg:px-0">{clubes.map((c) => <Clube key={c.id} c={c} />)}</ul>
       ) : (
-        <p className="text-[14px] text-cinza">você ainda não está em nenhum clube.</p>
+        <Convite cor="rosa" chamada="comece um" destaque="clube" texto="junte a sua turma para ler o mesmo livro" href="/clubes/novo" botao="criar um clube" />
       )}
       <Link href="/clubes/entrar" className="flex min-h-11 items-center text-[12px] text-cinza">entrar em um clube com convite</Link>
     </Secao>
@@ -126,12 +143,7 @@ function Clubes() {
 function Desafios() {
   return (
     <Secao id="desafios" titulo="desafios" link={{ href: "/desafios/novo", nome: "criar" }}>
-      <div className="relative overflow-hidden rounded-[22px] bg-bordo p-4 text-creme">
-        <Estrela className="absolute -top-5 -right-4 size-28 text-manteiga opacity-20" />
-        <p className="relative font-revista text-[21px] leading-tight">participe de <i>desafios</i></p>
-        <p className="relative mt-1 text-[13px] opacity-80">escolha um modelo e chame quem quiser</p>
-        <Link href="/desafios" className="relative mt-3 inline-flex min-h-11 items-center rounded-full bg-manteiga px-5 text-[13px] font-bold text-[#3b0716]">ver desafios</Link>
-      </div>
+      <Convite cor="bordo" chamada="participe de" destaque="desafios" texto="escolha um modelo e chame quem quiser" href="/desafios" botao="ver desafios" />
       <DesafioEmUmaLinha className="mt-2" />
     </Secao>
   );
