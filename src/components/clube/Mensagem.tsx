@@ -30,7 +30,9 @@ export function ateOnde(p: Progresso | undefined): number | null {
 export type Trancado = { id: string; autor: string; pagina: number };
 type Reacoes = { gente: { autor: string; emoji?: string }[]; respostas: Comentario[]; comEmoji: boolean };
 
-const EMOJIS = ["♥", "😭", "😂", "😮", "🔥"];
+/** no banco o coração é guardado como "♥" (o padrão da coluna); na tela vai o emoji vermelho */
+export const desenhoDaReacao = (e: string) => (e === "♥" ? "❤️" : e);
+const EMOJIS = ["♥", "🥹", "😍", "😂", "😭", "😮", "🤯", "😡", "👀", "🔥", "👏", "🫶"];
 
 /** os recados que passam da página em que você está: ficam guardados até você chegar lá */
 export function trancadosDe(mensagens: Atividade[], eu: string | null | undefined, meu: Progresso | undefined, abertas: string[] = []): Trancado[] {
@@ -64,7 +66,8 @@ function Mensagem({ a, reacoes, aoMudar, rompida, corrido }: { a: Atividade; rea
   // as reações das outras pessoas mais a minha, contadas por emoji
   const todas = [...reacoes.gente.filter((r) => r.autor !== eu).map((r) => ({ autor: r.autor, emoji: r.emoji ?? "♥" })), ...(minha && eu ? [{ autor: eu, emoji: minha }] : [])];
   const grupos = EMOJIS.map((e) => ({ e, de: todas.filter((r) => r.emoji === e) })).filter((g) => g.de.length);
-  if (!grupos.some((g) => g.e === "♥")) grupos.unshift({ e: "♥", de: [] });
+  // sem a coluna de emoji no banco só existe o coração, então ele fica sempre à mão
+  if (!reacoes.comEmoji && !grupos.length) grupos.push({ e: "♥", de: [] });
 
   async function reagirCom(emoji: string) {
     const nova = minha === emoji ? null : emoji;
@@ -75,6 +78,8 @@ function Mensagem({ a, reacoes, aoMudar, rompida, corrido }: { a: Atividade; rea
       await reagir(a.id, nova);
       aoMudar();
     } catch {
+      // emoji que o banco ainda não aceita: devolve a reação que estava
+      if (noBanco) await reagir(a.id, noBanco).catch(() => {});
       setEscolha(undefined);
       setErro(true);
     }
@@ -110,22 +115,27 @@ function Mensagem({ a, reacoes, aoMudar, rompida, corrido }: { a: Atividade; rea
         <p className="mt-0.5 text-[14px] leading-relaxed whitespace-pre-line text-tinta">{texto}</p>
         <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
           {grupos.map((g) => (
-            <button key={g.e} type="button" aria-pressed={minha === g.e} aria-label={`Reagir com ${g.e}`} title={g.de.map((r) => quem(r.autor)).join(", ")} onClick={() => reagirCom(g.e)} className={chip(minha === g.e)}>
-              <span>{g.e === "♥" && !g.de.length ? "♡" : g.e}</span>
+            <button key={g.e} type="button" aria-pressed={minha === g.e} aria-label={`Reagir com ${desenhoDaReacao(g.e)}`} title={g.de.map((r) => quem(r.autor)).join(", ")} onClick={() => reagirCom(g.e)} className={chip(minha === g.e)}>
+              <span>{desenhoDaReacao(g.e)}</span>
               {g.de.length ? <span className="tabular-nums">{g.de.length}</span> : null}
             </button>
           ))}
           {reacoes.comEmoji ? (
-            <button type="button" aria-expanded={abrindo} aria-label="Outra reação" onClick={() => setAbrindo((v) => !v)} className={chip(false)}>＋</button>
+            <button type="button" aria-expanded={abrindo} aria-label="Reagir" onClick={() => setAbrindo((v) => !v)} className={chip(abrindo)}>
+              {/* uma carinha com um "mais": reagir */}
+              <svg aria-hidden viewBox="0 0 24 24" className="size-[17px]" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round">
+                <path d="M20.5 12.5a8.5 8.5 0 1 1-9-8.98M8.5 14.5q3.5 3 7 0M9 9.8v.4M14 9.8v.4M18.5 2.5v6M15.500 5.500h6" />
+              </svg>
+            </button>
           ) : null}
           <button type="button" onClick={() => setRespondendo(!respondendo)} aria-expanded={respondendo} className="min-h-8 px-1.5 text-[12px] font-semibold text-cinza">
             responder
           </button>
         </div>
         {abrindo ? (
-          <div className="mt-1.5 flex w-fit gap-1 rounded-pill border border-linha bg-creme p-1">
+          <div className="mt-1.5 grid w-fit grid-cols-6 gap-0.5 rounded-[18px] border border-linha bg-creme p-1">
             {EMOJIS.map((e) => (
-              <button key={e} type="button" onClick={() => reagirCom(e)} aria-label={`Reagir com ${e}`} className="grid size-8 place-items-center rounded-full text-[16px] hover:bg-creme-quente">{e}</button>
+              <button key={e} type="button" onClick={() => reagirCom(e)} aria-label={`Reagir com ${desenhoDaReacao(e)}`} aria-pressed={minha === e} className={`grid size-9 place-items-center rounded-full text-[19px] ${minha === e ? "bg-rosa-fundo" : "hover:bg-creme-quente"}`}>{desenhoDaReacao(e)}</button>
             ))}
           </div>
         ) : null}

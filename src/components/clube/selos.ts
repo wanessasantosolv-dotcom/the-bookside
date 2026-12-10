@@ -103,7 +103,7 @@ export function calcularSelos(o: {
     doLivro({ id: "calhamaco", grupo: "leituras", nome: "calhamaço", como: "um livro de 500 páginas ou mais", centro: "", desenho: "traca", cor: TIJOLO }, (l) => (l.livro.paginas ?? 0) >= 500),
     doLivro({ id: "maratona", grupo: "leituras", nome: "maratona", como: "um livro em até 10 dias", centro: "", desenho: "foguete", cor: AZUL }, (l) => (diasDeLeitura(l) ?? 99) <= 10),
 
-    doLivro({ id: "todos", grupo: "a gente", nome: "todo mundo leu", como: "uma leitura que todas terminaram", centro: "♥", cor: ROSA }, (l) => juntas && o.d.progresso.filter((p) => p.clube_livro_id === l.id && p.status === "terminei").length >= o.membros.length),
+    doLivro({ id: "todos", grupo: "a gente", nome: "todo mundo leu", como: "uma leitura que todas terminaram", centro: "100%", cor: ROSA }, (l) => juntas && o.d.progresso.filter((p) => p.clube_livro_id === l.id && p.status === "terminei").length >= o.membros.length),
     doLivro({ id: "notas", grupo: "a gente", nome: "todas as notas", como: "um livro com a nota de todas", centro: "★", cor: OURO }, (l) => juntas && (o.notas.get(l.id)?.size ?? 0) >= o.membros.length),
     doLivro({ id: "unanimidade", grupo: "a gente", nome: "unanimidade", como: "todas darem 5 estrelas", centro: "5★", cor: ROSA }, (l) => {
       const n = [...(o.notas.get(l.id)?.values() ?? [])];

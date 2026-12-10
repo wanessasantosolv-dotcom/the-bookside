@@ -4,6 +4,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { CapaAuto } from "@/components/CapaAuto";
 import { nomeCurto, useClube } from "@/components/clube/Contexto";
+import { desenhoDaReacao } from "@/components/clube/Mensagem";
 import type { Conversa } from "@/components/clube/dadosDasConquistas";
 import { diasDeLeitura } from "@/components/clube/selos";
 import { Avatar } from "@/components/social/Pessoas";
@@ -139,7 +140,7 @@ export function MosaicoDoClube({ lidos, notas, paises, conversa, ano, encontros 
           <p className="mt-2 flex items-center gap-2 text-[12px] text-cinza">
             <Avatar pessoa={pessoa(recado.r.autor)} tamanho={24} />
             <span className="min-w-0 flex-1 truncate">{nome(recado.r.autor)}, em {idsLidos.get(recado.r.livro!)!.livro.titulo}</span>
-            <span>{[...new Set(recado.reacoes.map((x) => x.emoji))].join(" ")} {recado.reacoes.length}</span>
+            <span>{[...new Set(recado.reacoes.map((x) => desenhoDaReacao(x.emoji)))].join(" ")} {recado.reacoes.length}</span>
           </p>
         </Bloco>
       ) : null}
@@ -191,7 +192,7 @@ export function MosaicoDoClube({ lidos, notas, paises, conversa, ano, encontros 
       {recados.length || encontros ? (
         <Bloco rotulo="a nossa conversa" largo>
           <p className="flex text-center">
-            {([[recados.length, recados.length === 1 ? "recado" : "recados"], [reacoes.length, reacoes.length === 1 ? "reação" : "reações"], ...(emoji ? [[emoji, "o mais usado"] as const] : []), [encontros, encontros === 1 ? "encontro" : "encontros"]] as const).map(([n, r]) => (
+            {([[recados.length, recados.length === 1 ? "recado" : "recados"], [reacoes.length, reacoes.length === 1 ? "reação" : "reações"], ...(emoji ? [[desenhoDaReacao(emoji), "o mais usado"] as const] : []), [encontros, encontros === 1 ? "encontro" : "encontros"]] as const).map(([n, r]) => (
               <span key={r} className="flex-1">
                 <span className="block font-revista text-[26px] text-bordo">{n}</span>
                 <span className="block text-[11px] text-cinza">{r}</span>
