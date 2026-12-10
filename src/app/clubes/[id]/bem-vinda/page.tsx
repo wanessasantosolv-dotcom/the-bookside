@@ -26,11 +26,11 @@ function Passos({ atual, total }: { atual: number; total: number }) {
   );
 }
 
-const ABAS: { nome: keyof typeof ICONE_DA_ABA; texto: string }[] = [
-  { nome: "Leitura", texto: "O livro da vez e em que página cada pessoa está." },
-  { nome: "Conversa", texto: "Comente à vontade: o que vem depois da página de cada pessoa fica escondido." },
-  { nome: "Estante", texto: "Os livros que vocês já leram e a nota do clube para cada um." },
-  { nome: "Jornada", texto: "Os números de vocês, quem faz o clube e o convite para chamar mais gente." },
+const ABAS: { nome: string; icone: keyof typeof ICONE_DA_ABA; texto: string }[] = [
+  { nome: "Início", icone: "Leitura", texto: "O perfil do clube, o livro da vez e em que página cada pessoa está." },
+  { nome: "Mural", icone: "Conversa", texto: "Comente à vontade: o que vem depois da página de cada pessoa fica escondido." },
+  { nome: "Estante", icone: "Estante", texto: "Os livros que vocês já leram e a nota do clube para cada um." },
+  { nome: "Jornada", icone: "Jornada", texto: "Os números de vocês, quem faz o clube e o convite para chamar mais gente." },
 ];
 type Tela = "entrada" | "funciona" | "abas" | "lidos" | "agora";
 
@@ -170,7 +170,7 @@ export default function BemVindaPage() {
             {ABAS.map((a) => (
               <li key={a.nome} className="flex items-start gap-4 py-3.5">
                 <svg aria-hidden viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className="mt-0.5 flex-none text-bordo">
-                  <path d={ICONE_DA_ABA[a.nome]} />
+                  <path d={ICONE_DA_ABA[a.icone]} />
                 </svg>
                 <span>
                   <span className="block text-[15px] font-semibold text-tinta">{a.nome}</span>

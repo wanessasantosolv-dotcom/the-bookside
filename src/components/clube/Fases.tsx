@@ -1,8 +1,6 @@
 "use client";
 
 import { CapaDoClube } from "./CapaDoClube";
-import { Bilhete } from "./Lacres";
-import { ateOnde } from "./Mensagem";
 import { Pista } from "./Pista";
 import Link from "next/link";
 import { useState } from "react";
@@ -37,8 +35,7 @@ import {
 } from "@/lib/clubes";
 import { FichaDoClube } from "@/components/clube/FichaDoClube";
 import { usePerfil } from "@/lib/perfil-store";
-import { ehAviso, marcaDe } from "@/lib/conversa";
-import { atividadesDoClube, publicarAtividade, useConsulta } from "@/lib/social";
+import { publicarAtividade, useConsulta } from "@/lib/social";
 
 // ───────── peças pequenas ─────────
 
@@ -590,7 +587,7 @@ export function FaseEscolher() {
 
 // ───────── progresso (lendo e encontro) ─────────
 
-function MeuProgresso({ l }: { l: LivroDoClube }) {
+export function MeuProgresso({ l }: { l: LivroDoClube }) {
   const { progresso, fichasDaVez, membros, eu, recarregar } = useClube();
   const livros = usePerfil((s) => s.livros);
   const editarLivro = usePerfil((s) => s.editarLivro);
@@ -843,58 +840,22 @@ function MembrosDaLeitura({ l, modo = "progresso" }: { l: LivroDoClube; modo?: "
 }
 
 /** a conversa é o que liga quem lê sem se encontrar: uma carta leva até ela */
-function PreviaDaConversa() {
-  const { clube, membros, eu, progresso, lendo } = useClube();
-  const cheguei = ateOnde(progresso.find((p) => p.usuario_id === eu));
-  const lista = useConsulta(() => atividadesDoClube(clube.id), [clube.id]);
-  const mensagens = (lista.dados ?? []).filter((a) => !ehAviso(a));
-  const nome = (id: string) => nomeCurto(membros.find((m) => m.usuario_id === id)?.pessoa.nome) || "alguém";
-  const paginaDe = (a: (typeof mensagens)[number]) => {
-    const { marca } = marcaDe(a);
-    return marca?.tipo === "pagina" ? marca.pagina : null;
-  };
-  const trancada = (a: (typeof mensagens)[number]) => {
-    const pagina = paginaDe(a);
-    return !!pagina && a.autor !== eu && (cheguei === null || cheguei < pagina);
-  };
-  const href = `/clubes/${clube.id}/conversa`;
-  // primeiro o que está esperando você chegar lá
-  const aFrente = mensagens.filter((a) => a.livro.id === lendo?.livro.id && trancada(a)).sort((a, b) => paginaDe(a)! - paginaDe(b)!);
-  const proxima = aFrente[0];
-  if (proxima) {
-    const pagina = paginaDe(proxima)!;
-    const falta = cheguei === null ? `abre na pág. ${pagina}` : `faltam ${pagina - cheguei} ${pagina - cheguei === 1 ? "página" : "páginas"}`;
-    return <Bilhete href={href} marca={String(pagina)} titulo={`de ${nome(proxima.autor)}, pra você`} texto={aFrente.length > 1 ? `${falta} · mais ${aFrente.length - 1} à frente` : falta} />;
-  }
-  const ultima = mensagens.find((a) => !trancada(a));
-  if (!ultima) return <Bilhete href={href} aberto marca="+" titulo="deixe o primeiro recado" texto="conte o que está achando" />;
-  const meu = ultima.autor === eu;
-  return <Bilhete href={href} aberto marca={(meu ? "eu" : nome(ultima.autor).charAt(0)).toLowerCase()} titulo={meu ? "seu último recado" : `recado de ${nome(ultima.autor)}`} texto={marcaDe(ultima).texto} />;
-}
-
 export function FaseLendo() {
   const { lendo, organizo } = useClube();
   const [abrindo, setAbrindo] = useState<"prazo" | null>(null);
-  if (!lendo) return null;
+  if (!lendo || !organizo) return null;
   return (
-    <section aria-label="a leitura" className="border-t border-linha pt-1">
-      <MembrosDaLeitura l={lendo} />
-      <div id="minha-acao" className="mt-4 scroll-mt-24">
-        <MeuProgresso l={lendo} />
-      </div>
-      <PreviaDaConversa />
-      {organizo ? (
-        abrindo === "prazo" ? (
-          <MudarPrazo l={lendo} aoFechar={() => setAbrindo(null)} />
-        ) : (
-          <div className="mt-4 flex flex-wrap items-center gap-x-5 border-t border-linha pt-2">
-            <button type="button" onClick={() => setAbrindo("prazo")} className={link}>
-              {lendo.prazo ? "Mudar prazo" : "Colocar prazo"}
-            </button>
-            <EncerrarLeitura />
-          </div>
-        )
-      ) : null}
+    <section aria-label="a leitura">
+      {abrindo === "prazo" ? (
+        <MudarPrazo l={lendo} aoFechar={() => setAbrindo(null)} />
+      ) : (
+        <div className="flex flex-wrap items-center gap-x-5">
+          <button type="button" onClick={() => setAbrindo("prazo")} className={link}>
+            {lendo.prazo ? "Mudar prazo" : "Colocar prazo"}
+          </button>
+          <EncerrarLeitura />
+        </div>
+      )}
     </section>
   );
 }

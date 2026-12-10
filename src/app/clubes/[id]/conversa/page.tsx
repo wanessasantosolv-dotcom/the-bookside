@@ -75,14 +75,14 @@ export default function ConversaPage() {
   const pagina = progresso.find((p) => p.usuario_id === eu)?.numero;
   return (
     <div className="mx-auto w-full max-w-[760px] px-6 pt-5 pb-8 lg:px-0">
-      <Titulo nivel="tela" destaque={lendo?.livro.titulo} className="mb-3">{lendo ? `conversa sobre ${lendo.livro.titulo}` : "conversa do clube"}</Titulo>
+      <Titulo nivel="tela" destaque={lendo?.livro.titulo} className="mb-3">{lendo ? `mural de ${lendo.livro.titulo}` : "mural do clube"}</Titulo>
       <Escrever aoPublicar={() => lista.recarregar()} />
       {mensagens?.length ? (
         <ListaDeMensagens mensagens={mensagens} meu={progresso.find((p) => p.usuario_id === eu)} className="mt-4" />
       ) : mensagens ? (
         <p className="mt-8 text-center text-[14px] text-cinza">{!lendo ? "ninguém escreveu ainda." : pagina ? `o que você achou até a pág. ${pagina}?` : "o que você está achando do começo?"}</p>
       ) : lista.erro ? (
-        <p className="mt-8 text-center text-[14px] text-cinza">Não deu para carregar a conversa.</p>
+        <p className="mt-8 text-center text-[14px] text-cinza">Não deu para carregar o mural.</p>
       ) : null}
     </div>
   );

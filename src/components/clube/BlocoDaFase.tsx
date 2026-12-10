@@ -1,7 +1,9 @@
 "use client";
 
+import { useState } from "react";
 import { type ReactNode } from "react";
 import { CapaDoClube } from "@/components/clube/CapaDoClube";
+import { MeuProgresso } from "@/components/clube/Fases";
 import { nomeCurto, useClube, type Fase } from "@/components/clube/Contexto";
 import { Estrela as Marca } from "@/components/numeros/jornada/Pecas";
 
@@ -144,20 +146,7 @@ function useFrases(): { agora: string; depois: string } {
   };
 }
 
-const curta = (iso: string) => new Date(iso.length === 10 ? `${iso}T12:00:00` : iso).toLocaleDateString("pt-BR", { day: "numeric", month: "short" }).replace(".", "").replace(" de ", " ");
 const DIA = 86400000;
-
-/** A data que cada lombada mostra: quando aconteceu (para trás) ou quando deve acontecer (para frente). */
-function useDatas(): Partial<Record<Fase, string>> {
-  const { lendo, encontro, votacao } = useClube();
-  const d: Partial<Record<Fase, string>> = {};
-  if (lendo?.iniciado_em) d.escolher = curta(lendo.iniciado_em);
-  else if (votacao.ate) d.escolher = `vota até ${curta(votacao.ate)}`;
-  if (lendo?.prazo) d.lendo = `até ${curta(lendo.prazo)}`;
-  if (encontro) d.encontro = curta(encontro.quando);
-  if (lendo?.prazo) d.fechar = `notas ${curta(new Date(Date.parse(`${lendo.prazo.slice(0, 10)}T12:00:00`) + DIA).toISOString())}`;
-  return d;
-}
 
 /** A barra do meio: quanto do tempo (ou das notas) já foi, com uma legenda curta. */
 function useMedida(): { pct: number; legenda: string } | null {
@@ -207,39 +196,59 @@ function irPara(id: string) {
 }
 
 /**
- * O momento do clube, sem cartões: o livro da vez solto na página, o botão do
- * que é a sua vez e as fases numa linha de estrelas.
+ * O que o clube está lendo, fixado no perfil: capa, onde cada pessoa está e o
+ * botão do que é a sua vez. Marcar a página abre ali mesmo.
  */
 export function BlocoDaFase() {
-  const { fase, fasesDoClube: fases, lendo } = useClube();
+  const { fase, lendo, membros, progresso, eu } = useClube();
   const frases = useFrases();
-  const datas = useDatas();
   const medida = useMedida();
   const vez = useMinhaVez();
-  const atual = fases.findIndex((f) => f.id === fase);
+  const [marcando, setMarcando] = useState(false);
   const livro = fase === "lendo" || fase === "encontro" ? lendo : null;
+  const total = livro?.livro.paginas ?? 0;
+  const pessoas = membros
+    .map((m) => {
+      const p = progresso.find((x) => x.usuario_id === m.usuario_id);
+      const pagina = p?.unidade === "pagina" ? p.numero ?? 0 : 0;
+      const pct = p?.status === "terminei" ? 100 : total && pagina ? Math.min(99, Math.round((pagina / total) * 100)) : 0;
+      return { id: m.usuario_id, nome: m.usuario_id === eu ? "você" : nomeCurto(m.pessoa.nome) || "alguém", pct };
+    })
+    .sort((a, b) => Number(b.id === eu) - Number(a.id === eu) || b.pct - a.pct);
+  const media = pessoas.length ? Math.round(pessoas.reduce((t, p) => t + p.pct, 0) / pessoas.length) : 0;
+  const marca = fase === "lendo";
   const acao = vez ? (
     "feito" in vez ? (
       <p className="text-[13px] font-semibold text-bordo">{vez.feito} ✓</p>
     ) : (
-      <button type="button" onClick={() => irPara(vez.alvo)} className="inline-flex min-h-10 items-center gap-1.5 rounded-pill bg-bordo px-4 text-[13px] font-semibold text-creme">
+      <button type="button" aria-expanded={marca ? marcando : undefined} onClick={() => (marca ? setMarcando((v) => !v) : irPara(vez.alvo))} className="inline-flex min-h-10 items-center gap-1.5 rounded-pill bg-bordo px-4 text-[13px] font-semibold text-creme">
         <Marca className="size-3" />
         {vez.texto.toLowerCase()}
       </button>
     )
   ) : null;
   return (
-    <section aria-label="o momento do clube">
+    <section aria-label="lendo agora" className="rounded-[20px] border border-linha bg-creme-quente p-4 shadow-sm">
       {livro ? (
-        <div className="flex items-start gap-4">
-          <CapaDoClube l={livro} className="h-[144px] w-[96px] flex-none rounded-[5px] shadow-md" />
-          <div className="min-w-0 flex-1">
-            <p className="text-[12px] text-cinza">o livro da vez</p>
-            <p className="nome-do-clube mt-1 line-clamp-3 text-[23px] leading-tight text-ameixa">{livro.livro.titulo}</p>
-            <p className="mt-1 mb-3 truncate text-[13px] text-cinza">{livro.livro.autor}</p>
-            {acao}
+        <>
+          <div className="flex items-start gap-4">
+            <CapaDoClube l={livro} className="h-[150px] w-[100px] flex-none rounded-[6px] shadow-md" />
+            <div className="min-w-0 flex-1">
+              <p className="text-[12px] text-cinza">{["lendo agora", medida?.legenda].filter(Boolean).join(" · ")}</p>
+              <p className="nome-do-clube mt-1 line-clamp-3 text-[21px] leading-tight text-ameixa">{livro.livro.titulo}</p>
+              <div aria-hidden className="mt-2.5 h-1 overflow-hidden rounded-full bg-linha">
+                <div className="h-full rounded-full bg-bordo" style={{ width: `${media}%` }} />
+              </div>
+              <p className="mt-1.5 mb-2.5 line-clamp-2 text-[12px] text-cinza">{pessoas.slice(0, 4).map((p) => `${p.nome} ${p.pct}%`).join(" · ")}</p>
+              {acao}
+            </div>
           </div>
-        </div>
+          {marca && marcando ? (
+            <div className="mt-3">
+              <MeuProgresso l={livro} />
+            </div>
+          ) : null}
+        </>
       ) : (
         <div className="text-center">
           <p className="nome-do-clube text-[22px] leading-tight text-ameixa">{frases.agora}</p>
@@ -247,21 +256,6 @@ export function BlocoDaFase() {
           {acao}
         </div>
       )}
-      <ol aria-label="Fases do clube" className="mt-5 flex">
-        {fases.map((f, i) => (
-          <li key={f.id} aria-current={i === atual ? "step" : undefined} className="min-w-0 flex-1 text-center">
-            <span aria-hidden className="relative flex h-6 items-center justify-center">
-              {i > 0 ? <span className={`absolute top-1/2 right-1/2 left-[-50%] border-t-[1.5px] ${i <= atual ? "border-bordo" : "border-dashed border-cinza/40"}`} /> : null}
-              <span className={`relative grid place-items-center bg-creme px-1 ${i <= atual ? "text-bordo" : "text-cinza/45"}`}>
-                <Marca className={i === atual ? "size-[22px]" : "size-3.5"} />
-              </span>
-            </span>
-            <span className={`mt-1 block truncate text-[12px] ${i === atual ? "font-semibold text-bordo" : "text-cinza"}`}>{VISUAL[f.id].nome}</span>
-            {datas[f.id] ? <span className="block truncate text-[11px] text-cinza">{datas[f.id]}</span> : null}
-          </li>
-        ))}
-      </ol>
-      {livro ? <p className="mt-2 text-center text-[12.5px] text-cinza">{[medida?.legenda, frases.agora.toLowerCase()].filter(Boolean).join(" · ")}</p> : null}
     </section>
   );
 }

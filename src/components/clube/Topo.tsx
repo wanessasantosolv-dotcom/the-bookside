@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CartaoDoClube } from "@/components/clube/CartaoDoClube";
 import { useClube } from "@/components/clube/Contexto";
+import { PerfilDoClube } from "@/components/clube/PerfilDoClube";
 import { Emblema } from "@/components/clube/Emblema";
 import { emblemaDe, lerIdentidade, paletaDe } from "@/lib/identidade";
 
@@ -37,16 +37,16 @@ export function TopoDoClube() {
   const rota = usePathname();
   const base = `/clubes/${clube.id}`;
   const abas = [
-    { href: base, nome: "Leitura", ativa: rota === base, icone: ICONE_DA_ABA.Leitura },
-    { href: `${base}/conversa`, nome: "Conversa", ativa: rota.startsWith(`${base}/conversa`), icone: ICONE_DA_ABA.Conversa },
-    { href: `${base}/estante`, nome: "Estante", ativa: /\/(estante|livro)(\/|$)/.test(rota.slice(base.length)), icone: ICONE_DA_ABA.Estante },
-    { href: `${base}/jornada`, nome: "Jornada", ativa: /\/(jornada|conquistas|ano|pessoas)(\/|$)/.test(rota.slice(base.length)), icone: ICONE_DA_ABA.Jornada },
+    { href: base, nome: "início", ativa: rota === base, icone: ICONE_DA_ABA.Leitura },
+    { href: `${base}/conversa`, nome: "mural", ativa: rota.startsWith(`${base}/conversa`), icone: ICONE_DA_ABA.Conversa },
+    { href: `${base}/estante`, nome: "estante", ativa: /\/(estante|livro)(\/|$)/.test(rota.slice(base.length)), icone: ICONE_DA_ABA.Estante },
+    { href: `${base}/jornada`, nome: "jornada", ativa: /\/(jornada|conquistas|ano|pessoas)(\/|$)/.test(rota.slice(base.length)), icone: ICONE_DA_ABA.Jornada },
   ];
   return (
     <header className="bg-creme">
-      {/* na primeira aba, o cartão grande; nas outras, o mesmo cartão em uma faixa */}
+      {/* na primeira aba, o perfil do clube; nas outras, só uma faixa com o nome */}
       {rota === base ? (
-        <CartaoDoClube foto={<FotoDoClube tamanho={112} claro />} />
+        <PerfilDoClube foto={<FotoDoClube tamanho={92} />} />
       ) : (
         <div className="px-5 pt-3 lg:px-0 lg:pt-6">
           <div className="flex items-center gap-3 rounded-[20px] bg-bordo px-3 py-3 text-creme">
