@@ -59,11 +59,9 @@ export function JornadaDoClube() {
         )}
       </section>
 
-      <RetratoDoClube d={d} ano={ano} parte="curiosidades" />
+      <RetratoDoClube d={d} ano={ano} />
       {listaSelos.length ? <AlbumDoClube lista={listaSelos} /> : null}
-      {/* as pessoas */}
-      <QuemFazOClube />
-      <RetratoDoClube d={d} ano={ano} parte="pessoas" />
+      <QuemFazOClube ano={ano} />
     </div>
   );
 }
