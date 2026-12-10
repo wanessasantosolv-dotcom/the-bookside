@@ -576,23 +576,23 @@ export function verificarContraste(p: Paleta): Alerta[] {
 }
 
 /* ───────── tokens ───────── */
-/** fundo, cartões e texto de dentro do clube: sempre os mesmos, em qualquer tema */
+/** fundo, cartões e texto de dentro do clube: os mesmos do resto do app (globals.css), em qualquer tema */
 export const NEUTROS_DO_CLUBE = {
-  "--color-creme": "#F5EEE4",
-  "--color-jornal": "#F5EEE4",
-  "--color-mesa": "#EDE5D9",
-  "--color-papel": "#FDF9F3",
-  "--color-creme-quente": "#FDF9F3",
-  "--color-ameixa": "#38252C",
-  "--color-tinta": "#38252C",
-  "--color-tinta-suave": "#55434A",
-  "--color-cinza": "#776A6E",
-  "--color-grafite": "#776A6E",
-  "--color-linha": "#E5DACE",
-  "--color-fio": "#E5DACE",
-  "--color-bege": "#CFC0B2",
+  "--color-creme": "#f4f3ef",
+  "--color-jornal": "#f4f3ef",
+  "--color-mesa": "#e9e9e3",
+  "--color-papel": "#ebeae3",
+  "--color-creme-quente": "#fffefa",
+  "--color-ameixa": "#272725",
+  "--color-tinta": "#272725",
+  "--color-tinta-suave": "#51534d",
+  "--color-cinza": "#64665f",
+  "--color-grafite": "#64665f",
+  "--color-linha": "#deded6",
+  "--color-fio": "#deded6",
+  "--color-bege": "#c6c7bd",
   "--club-estrela": "#ECAABB",
-  color: "#38252C",
+  color: "#272725",
 } as CSSProperties;
 
 export function estiloDaIdentidade(id: Identidade, modoEscuro = modoEscuroAtual()): CSSProperties {
@@ -671,7 +671,7 @@ export function estiloDaIdentidade(id: Identidade, modoEscuro = modoEscuroAtual(
       : {
           ...NEUTROS_DO_CLUBE,
           "--club-estrela": perfil ? perfil.claro.acento : p.complementar,
-          "--color-rosa-fundo": misturar(p.primaria, "#F5EEE4", 0.1),
+          "--color-rosa-fundo": misturar(p.primaria, "#f4f3ef", 0.1),
         }),
   } as CSSProperties;
 }

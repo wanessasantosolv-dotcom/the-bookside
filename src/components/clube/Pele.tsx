@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, type CSSProperties, type ReactNode } from "react";
 import { useClube } from "@/components/clube/Contexto";
-import { estiloDaIdentidade, guardarIdentidadeEmCache, lerIdentidade, NEUTROS_DO_CLUBE } from "@/lib/identidade";
+import { estiloDaIdentidade, guardarIdentidadeEmCache, lerIdentidade } from "@/lib/identidade";
 
 /** Leva as cores do clube para o <main>: o menu, o degradê atrás dele e o fim da página acompanham. */
 export function useVestirPagina(estilo: CSSProperties | null) {
@@ -30,11 +30,11 @@ export function useVestirPagina(estilo: CSSProperties | null) {
 export function PeleDoClube({ children }: { children: ReactNode }) {
   const { clube } = useClube();
   const ident = useMemo(() => lerIdentidade(clube.identidade), [clube.identidade]);
-  const estilo = useMemo(() => (ident ? estiloDaIdentidade(ident) : NEUTROS_DO_CLUBE), [ident]);
+  const estilo = useMemo(() => (ident ? estiloDaIdentidade(ident) : null), [ident]);
   useEffect(() => guardarIdentidadeEmCache(clube.id, ident), [clube.id, ident]);
   useVestirPagina(estilo);
   return (
-    <div style={estilo} className="flex flex-1 flex-col bg-creme text-ameixa">
+    <div style={estilo ?? undefined} className="flex flex-1 flex-col bg-creme text-ameixa">
       {children}
     </div>
   );
