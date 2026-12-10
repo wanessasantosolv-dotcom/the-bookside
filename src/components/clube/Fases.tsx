@@ -143,7 +143,7 @@ function MudarPrazo({ l, aoFechar }: { l: LivroDoClube; aoFechar: () => void }) 
  * muda a ordem com as setas; serve na fase de escolher e ao lado da leitura,
  * para o clube saber os próximos livros.
  */
-export function OrdemDoRodizio({ titulo }: { titulo?: string }) {
+export function OrdemDoRodizio({ titulo, compacto }: { titulo?: string; compacto?: boolean }) {
   const { clube, rodizio, eu, organizo, recarregar, lendo } = useClube();
   const [ordem, setOrdem] = useState<string[] | null>(null);
   const [erro, setErro] = useState(false);
@@ -168,7 +168,7 @@ export function OrdemDoRodizio({ titulo }: { titulo?: string }) {
   if (!ids.length) return null;
   return (
     <div>
-      {titulo ? <p className={rotulo}>{titulo}</p> : null}
+      {titulo ? <p className={compacto ? tituloLateral : rotulo}>{compacto ? titulo.toLowerCase() : titulo}</p> : null}
       <ol className="mt-2 divide-y divide-linha">
         {ids.map((id, i) => {
           const m = pessoa(id);
@@ -179,18 +179,18 @@ export function OrdemDoRodizio({ titulo }: { titulo?: string }) {
           const livro = escolheuAtual ? lendo ?? undefined : proximo;
           const marca = escolheuAtual ? "livro atual" : rodizio.vez?.usuario_id === id ? (rodizio.lendo ? "escolhe depois" : "é a vez") : null;
           return (
-            <li key={id} className="flex items-center gap-3 py-2.5">
+            <li key={id} className={`flex items-center py-2.5 ${compacto ? "gap-2" : "gap-3"}`}>
               <span className={`grid size-6 flex-none place-items-center rounded-full text-[12px] font-semibold ${marca ? "bg-bordo text-creme" : "border border-linha text-cinza"}`}>{i + 1}</span>
-              <Avatar pessoa={m.pessoa} tamanho={32} />
+              <Avatar pessoa={m.pessoa} tamanho={compacto ? 28 : 32} />
               <div className="min-w-0 flex-1">
                 <p className="truncate text-[14px] font-semibold text-tinta">
                   {id === eu ? "você" : nomeCurto(m.pessoa.nome) || m.pessoa.usuario}
-                  {marca ? <span className="ml-2 text-[12px] font-semibold text-bordo">{marca}</span> : null}
+                  {marca ? <span className={`text-[12px] font-semibold text-bordo ${compacto ? "block" : "ml-2"}`}>{marca}</span> : null}
                 </p>
                 <p className="truncate text-[12px] text-cinza">{livro ? livro.livro.titulo : "ainda não escolheu"}</p>
                 {escolheuAtual && proximo ? <p className="truncate text-[12px] text-cinza">na próxima vez: {proximo.livro.titulo}</p> : null}
               </div>
-              {livro ? <CapaAuto livro={livro.livro} className="h-12 w-8 flex-none rounded-[2px]" /> : null}
+              {livro && !compacto ? <CapaAuto livro={livro.livro} className="h-12 w-8 flex-none rounded-[2px]" /> : null}
               {organizo && ids.length > 1 ? (
                 <span className="flex flex-none flex-col">
                   <button type="button" aria-label={`Subir ${nomeCurto(m.pessoa.nome)}`} disabled={i === 0} onClick={() => mover(i, i - 1)} className="grid h-6 w-9 place-items-center text-bordo disabled:opacity-25">
@@ -211,12 +211,12 @@ export function OrdemDoRodizio({ titulo }: { titulo?: string }) {
 }
 
 /** ao lado da leitura: quem escolhe depois, para o clube já saber os próximos livros */
-export function ProximasDoRodizio() {
+export function ProximasDoRodizio({ compacto }: { compacto?: boolean }) {
   const { jeito, rodizio } = useClube();
   if (jeito !== "rodizio" || rodizio.ordem.length < 2) return null;
   return (
-    <Cartao>
-      <OrdemDoRodizio titulo="Próximas leituras" />
+    <Cartao className={compacto ? "!rounded-[22px] !border-0 !p-4" : ""}>
+      <OrdemDoRodizio titulo="Próximas leituras" compacto={compacto} />
     </Cartao>
   );
 }
@@ -909,8 +909,12 @@ const respostas: { id: RespostaPresenca; nome: string }[] = [
   { id: "nao", nome: "Não vou" },
 ];
 
+/** os cartões da lateral têm todos o mesmo título */
+const tituloLateral = "font-revista text-[18px] text-ameixa italic";
+const cartaoLateral = "rounded-[22px] bg-creme-quente p-4";
+
 /** Você vai? Três botões e quem já respondeu. */
-function Presencas({ e }: { e: Encontro }) {
+function Presencas({ e, compacto }: { e: Encontro; compacto?: boolean }) {
   const { membros, eu } = useClube();
   const lista = useConsulta(() => presencasDe(e.id), [e.id]);
   const [enviando, setEnviando] = useState<RespostaPresenca | null>(null);
@@ -937,8 +941,8 @@ function Presencas({ e }: { e: Encontro }) {
   }
   const nomes = (ms: typeof vao) => ms.map((m) => (m.usuario_id === eu ? "você" : nomeCurto(m.pessoa.nome) || "alguém")).join(", ");
   return (
-    <div className="mt-4">
-      <p className="text-[13px] font-semibold text-tinta">Você vai?</p>
+    <div className={compacto ? "mt-3" : "mt-4"}>
+      <p className={compacto ? "sr-only" : "text-[13px] font-semibold text-tinta"}>Você vai?</p>
       <div role="radiogroup" aria-label="Você vai ao encontro?" className="mt-2 grid grid-cols-3 gap-2">
         {respostas.map((r) => (
           <button
@@ -948,7 +952,7 @@ function Presencas({ e }: { e: Encontro }) {
             aria-checked={minha === r.id}
             disabled={!!enviando}
             onClick={() => responder(r.id)}
-            className={`min-h-11 rounded-pill border text-[14px] font-semibold disabled:opacity-60 ${minha === r.id ? "border-bordo bg-bordo text-creme" : "border-bordo/40 text-bordo"}`}
+            className={`rounded-pill border font-semibold disabled:opacity-60 ${compacto ? "min-h-9 text-[13px]" : "min-h-11 text-[14px]"} ${minha === r.id ? "border-bordo bg-bordo text-creme" : "border-bordo/40 text-bordo"}`}
           >
             {enviando === r.id ? "…" : r.nome}
           </button>
@@ -981,10 +985,23 @@ function Presencas({ e }: { e: Encontro }) {
 
 /** O encontro, num cartão pequeno embaixo do livro: o livro continua sendo o principal. */
 /** Sem encontro marcado: um cartão leve, separado do livro, para quem organiza marcar se quiser. */
-function SemEncontro() {
+function SemEncontro({ lateral }: { lateral?: boolean }) {
   const { organizo, modoEncontro } = useClube();
   const [abrindo, setAbrindo] = useState(false);
   if (modoEncontro === "nunca") return null;
+  if (lateral)
+    return (
+      <section id="encontro" aria-label="Encontro" className={cartaoLateral}>
+        <p className={tituloLateral}>próximo encontro</p>
+        <p className="mt-1 text-[13px] text-cinza">{organizo ? "sem data ainda" : "quem organiza ainda vai marcar"}</p>
+        {organizo && !abrindo ? (
+          <button type="button" onClick={() => setAbrindo(true)} className="mt-2.5 min-h-9 rounded-pill bg-bordo px-4 text-[13px] font-semibold text-creme">
+            marcar
+          </button>
+        ) : null}
+        {abrindo ? <MarcarEncontro aoFechar={() => setAbrindo(false)} /> : null}
+      </section>
+    );
   if (!organizo)
     return modoEncontro === "sempre" ? (
       <section aria-label="Encontro" className="rounded-2xl border border-dashed border-linha p-4 text-[13px] text-cinza">
@@ -993,13 +1010,13 @@ function SemEncontro() {
     ) : null;
   return (
     <section aria-label="Encontro" id="encontro" className="scroll-mt-24 rounded-[20px] bg-creme-quente p-3.5">
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3">
         <span aria-hidden className="grid size-10 flex-none place-items-center rounded-xl bg-rosa-claro/70 text-bordo">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
             <path d="M4 6h16v14H4zM4 10.5h16M8 3.5V8M16 3.5V8" />
           </svg>
         </span>
-        <div className="min-w-0 flex-1">
+        <div className="min-w-[150px] flex-1">
           <p className="text-[14px] font-semibold text-ameixa">{modoEncontro === "sempre" ? "falta marcar o encontro" : "vão se encontrar?"}</p>
           <p className="text-[12px] text-cinza">{modoEncontro === "sempre" ? "Escolha o dia e o lugar da conversa." : "Opcional: um dia para conversar sobre o livro."}</p>
         </div>
@@ -1014,11 +1031,46 @@ function SemEncontro() {
   );
 }
 
-export function CartaoEncontro() {
+export function CartaoEncontro({ lateral }: { lateral?: boolean }) {
   const { encontro, organizo, recarregar } = useClube();
   const [mudando, setMudando] = useState(false);
-  if (!encontro) return <SemEncontro />;
+  if (!encontro) return <SemEncontro lateral={lateral} />;
   const web = encontro.local && ehLink(encontro.local);
+  const apagar = async () => {
+    await desmarcarEncontro(encontro.id).catch(() => {});
+    recarregar();
+  };
+  if (lateral) {
+    const pequeno = "min-h-9 text-[12px] font-semibold text-bordo";
+    return (
+      <section id="encontro" aria-label="Encontro marcado" className={cartaoLateral}>
+        <p className={tituloLateral}>próximo encontro</p>
+        <p className="mt-1 text-[15px] font-semibold text-tinta">
+          {dia(encontro.quando, { weekday: "short" }).toLowerCase()} · {hora(encontro.quando)}
+        </p>
+        {encontro.local ? (
+          web ? (
+            <a href={encontro.local.startsWith("http") ? encontro.local : `https://${encontro.local}`} target="_blank" rel="noreferrer" className="text-[13px] font-semibold text-bordo underline">
+              entrar na chamada
+            </a>
+          ) : (
+            <p className="truncate text-[13px] text-cinza">{encontro.local}</p>
+          )
+        ) : null}
+        <Presencas e={encontro} compacto />
+        {organizo && mudando ? <MarcarEncontro editar={encontro} aoFechar={() => setMudando(false)} /> : null}
+        <div className="mt-1 flex flex-wrap gap-x-4">
+          <a href={linkAgenda(encontro)} download="encontro-do-clube.ics" className={`${pequeno} inline-flex items-center`}>+ agenda</a>
+          {organizo && !mudando ? (
+            <>
+              <button type="button" onClick={() => setMudando(true)} className={pequeno}>mudar</button>
+              <button type="button" onClick={apagar} className={pequeno}>desmarcar</button>
+            </>
+          ) : null}
+        </div>
+      </section>
+    );
+  }
   return (
     <section id="encontro" aria-label="Encontro marcado" className="scroll-mt-24 rounded-2xl bg-rosa-claro/60 p-4">
       <div className="flex items-start gap-3">

@@ -72,13 +72,13 @@ function Mensagem({ a, reacoes, aoMudar, rompida, corrido }: { a: Atividade; rea
     <li className={`flex gap-3 ${corrido ? "border-t border-linha py-3" : "rounded-[20px] bg-creme-quente p-3.5"} ${rompida ? "animate-subir" : ""}`}>
       <Avatar pessoa={pessoaDe(a.autor)} tamanho={36} />
       <div className="min-w-0 flex-1">
-        <p className="flex min-h-9 flex-wrap items-center gap-x-2 text-[14px]" title={quando(a.criado_em)}>
+        <p className="flex min-h-9 flex-wrap items-center gap-x-2 text-[14px] lg:text-[15px]" title={quando(a.criado_em)}>
           <b className="font-semibold text-tinta">{quem(a.autor).toLowerCase()}</b>
           {pagina ? <span className="rounded-pill bg-[color-mix(in_srgb,var(--club-estrela,#ecaabb)_45%,transparent)] px-2.5 py-0.5 text-[12px] font-semibold text-bordo">pág. {pagina}</span> : null}
           {rompida ? <span className="rounded-pill bg-bordo px-2 py-0.5 text-[11px] font-semibold text-creme">lacre aberto</span> : null}
         </p>
-        <p className="mt-0.5 whitespace-pre-line text-[15px] leading-relaxed text-tinta">{texto}</p>
-        <div className="flex items-center gap-4 text-[13px] font-semibold">
+        <p className="mt-0.5 whitespace-pre-line text-[15px] leading-relaxed text-tinta lg:text-[16px]">{texto}</p>
+        <div className="flex items-center gap-4 text-[13px] font-semibold lg:text-[14px]">
           <button type="button" onClick={coracao} aria-pressed={curti} aria-label={curti ? "Tirar o coração" : "Dar um coração"} title={reacoes.coracoes.map(quem).join(", ")} className={`min-h-9 ${curti ? "text-bordo" : "text-cinza"}`}>
             <span className="text-[17px]">{curti ? "♥" : "♡"}</span>
             {quantos > 0 ? <span className="ml-1 tabular-nums">{quantos}</span> : null}
@@ -90,7 +90,7 @@ function Mensagem({ a, reacoes, aoMudar, rompida, corrido }: { a: Atividade; rea
         {reacoes.respostas.length ? (
           <ul className="space-y-2 border-l-2 border-linha pl-3">
             {reacoes.respostas.map((r) => (
-              <li key={r.id} className="text-[14px] leading-relaxed text-tinta">
+              <li key={r.id} className="text-[14px] leading-relaxed text-tinta lg:text-[15px]">
                 <b className="font-semibold">{quem(r.autor)}</b> <span className="whitespace-pre-line">{r.texto}</span>
               </li>
             ))}
@@ -162,7 +162,7 @@ export function ListaDeMensagens({ mensagens, meu, className = "", corrido = fal
         {[...lacrados].map(([autor, dele]) => {
           const pagina = dele[0].pagina;
           return (
-            <li key={`lacre-${autor}`} className={`text-[13px] text-cinza ${corrido ? "border-t border-linha py-3.5" : "rounded-[20px] border-[1.5px] border-dashed border-bordo/35 p-4"}`}>
+            <li key={`lacre-${autor}`} className={`text-[13px] text-cinza lg:text-[14px] ${corrido ? "border-t border-linha py-3.5" : "rounded-[20px] border-[1.5px] border-dashed border-bordo/35 p-4"}`}>
               <b className="font-semibold text-bordo">{nome(autor).toLowerCase()}</b> deixou {dele.length === 1 ? "um recado" : `${dele.length} recados`} · abre quando você chegar na pág. {pagina}
               {cheguei === null ? (
                 <button

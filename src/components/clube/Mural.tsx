@@ -5,6 +5,7 @@ import { useClube } from "@/components/clube/Contexto";
 import { ListaDeMensagens } from "@/components/clube/Mensagem";
 import { ResumoDoClube } from "@/components/clube/ResumoDoClube";
 import { Estrela } from "@/components/numeros/jornada/Pecas";
+import { useColuna } from "@/lib/coluna";
 import { ehAviso } from "@/lib/conversa";
 import { atividadesDoClube, publicarAtividade, useConsulta } from "@/lib/social";
 
@@ -52,7 +53,7 @@ function Escrever({ aoPublicar }: { aoPublicar: () => void }) {
         </label>
       ) : null}
       <div className="flex items-end gap-2 rounded-[26px] border border-linha bg-creme py-1.5 pr-1.5 pl-4 shadow-[0_10px_24px_-14px_rgba(40,20,28,.4)]">
-        <textarea value={texto} onChange={(e) => setTexto(e.target.value)} rows={texto.length > 40 || texto.includes("\n") ? 3 : 1} maxLength={2000} placeholder="o que você achou?" aria-label="Recado para o clube" className="min-h-10 min-w-0 flex-1 resize-none bg-transparent py-2 text-[14px] leading-relaxed outline-none placeholder:text-cinza" />
+        <textarea value={texto} onChange={(e) => setTexto(e.target.value)} rows={texto.length > 40 || texto.includes("\n") ? 3 : 1} maxLength={2000} placeholder="o que você achou?" aria-label="Recado para o clube" className="min-h-10 min-w-0 flex-1 resize-none bg-transparent py-2 text-[14px] leading-relaxed outline-none lg:text-[16px] placeholder:text-cinza" />
         <button type="submit" disabled={ocupado || !texto.trim()} aria-label="Publicar recado" className="grid size-10 flex-none place-items-center rounded-full bg-bordo text-creme disabled:opacity-70">
           <Estrela className="size-4" />
         </button>
@@ -64,6 +65,7 @@ function Escrever({ aoPublicar }: { aoPublicar: () => void }) {
 
 /** a conversa é a continuação do cartão da leitura; o resto (avisos, encontro, fila) vem depois dela */
 export function Mural({ children }: { children?: ReactNode }) {
+  const coluna = useColuna();
   const { clube, lendo, livros, progresso, eu } = useClube();
   const lista = useConsulta(() => atividadesDoClube(clube.id), [clube.id]);
   // a conversa de um livro já lido fica guardada na página dele
@@ -82,7 +84,7 @@ export function Mural({ children }: { children?: ReactNode }) {
         <Escrever aoPublicar={() => lista.recarregar()} />
       </section>
       <div className="mt-3 space-y-3 empty:hidden">{children}</div>
-      <ResumoDoClube />
+      {coluna === "estreito" ? <ResumoDoClube /> : null}
     </>
   );
 }

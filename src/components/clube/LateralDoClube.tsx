@@ -6,11 +6,12 @@ import { selos, useDadosDoClube } from "@/components/clube/Conquistas";
 import { nomeCurto, useClube } from "@/components/clube/Contexto";
 import { ConviteDoClube } from "@/components/clube/ConviteDoClube";
 import { emOrdem } from "@/components/clube/QuemFazOClube";
+import { ResumoDoClube } from "@/components/clube/ResumoDoClube";
 import { Avatar } from "@/components/social/Pessoas";
 import { Selo } from "@/components/desafios/Selo";
 import { conviteVencido, novoCodigo } from "@/lib/clubes";
 
-/* Os cartões pequenos da lateral, junto do calendário: quem faz o clube e os selos. */
+/* Os cartões pequenos da lateral, junto do calendário: encontro, próximas leituras, quem faz o clube e os selos. */
 
 const cartao = "rounded-[22px] bg-creme-quente p-4";
 const titulo = "font-revista text-[18px] text-ameixa italic";
@@ -84,6 +85,7 @@ function Selos() {
 export function LateralDoClube() {
   return (
     <>
+      <ResumoDoClube lateral />
       <Pessoas />
       <Selos />
     </>

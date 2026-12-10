@@ -10,11 +10,13 @@ import { LateralDoClube } from "@/components/clube/LateralDoClube";
 import { PeleDoClube } from "@/components/clube/Pele";
 import { TopoDoClube } from "@/components/clube/Topo";
 import { ComConta } from "@/components/social/Estados";
+import { useColuna } from "@/lib/coluna";
 
 /** Todas as telas de um clube carregam o clube uma vez só, aqui. */
 export default function ClubeLayout({ children }: { children: ReactNode }) {
   const { id } = useParams<{ id: string }>();
   const rota = usePathname();
+  const coluna = useColuna();
   // ajustes e boas-vindas têm topo próprio
   const comTopo = !/\/(ajustes|bem-vinda)$/.test(rota);
   // na jornada as pessoas e os selos já aparecem grandes, no meio
@@ -30,13 +32,14 @@ export default function ClubeLayout({ children }: { children: ReactNode }) {
               {comTopo ? (
                 /* no computador: a carta e o calendário ficam parados; só o meio rola */
                 <div className="flex flex-1 flex-col lg:grid lg:grid-cols-[300px_minmax(0,1fr)] lg:items-start lg:gap-6 lg:pt-3 xl:grid-cols-[320px_minmax(0,1fr)_290px]">
-                  <aside className="sticky top-3 hidden max-h-[calc(100dvh-24px)] space-y-3 overflow-y-auto lg:block">
-                    <CartaDoClube alta />
+                  <aside className="sticky top-3 hidden max-h-[calc(100dvh-24px)] space-y-3 overflow-y-auto [scrollbar-width:none] lg:block">
+                    {/* em tela média a carta é a baixa, para o que está embaixo aparecer */}
+                    <CartaDoClube alta={coluna === "largo"} />
                     <div className="xl:hidden">
                       <CalendarioDoClube />
                     </div>
-                    {comCartoes ? (
-                      <div className="space-y-3 xl:hidden">
+                    {comCartoes && coluna === "medio" ? (
+                      <div className="space-y-3">
                         <LateralDoClube />
                       </div>
                     ) : null}
@@ -45,9 +48,9 @@ export default function ClubeLayout({ children }: { children: ReactNode }) {
                     <TopoDoClube />
                     {children}
                   </div>
-                  <aside className="sticky top-3 hidden max-h-[calc(100dvh-24px)] space-y-3 overflow-y-auto xl:block">
+                  <aside className="sticky top-3 hidden max-h-[calc(100dvh-24px)] space-y-3 overflow-y-auto [scrollbar-width:none] xl:block">
                     <CalendarioDoClube />
-                    {comCartoes ? <LateralDoClube /> : null}
+                    {comCartoes && coluna === "largo" ? <LateralDoClube /> : null}
                   </aside>
                 </div>
               ) : (
