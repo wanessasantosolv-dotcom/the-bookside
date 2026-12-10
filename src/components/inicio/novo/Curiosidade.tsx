@@ -21,6 +21,8 @@ async function buscar(): Promise<Item[]> {
   });
 }
 
+const peso = (t: string) => [...t].reduce((n, c) => (Math.imul(n, 31) + c.charCodeAt(0)) | 0, 7);
+
 /** "harry potter" vale para todos os volumes da série */
 const falaDe = (livro: string, titulo: string) => `${chaveTitulo(titulo)} `.startsWith(`${chaveTitulo(livro)} `);
 
@@ -50,7 +52,8 @@ export function Curiosidade({ className = "" }: { className?: string }) {
   const escolha = useMemo(() => {
     // espera a busca para o texto não trocar na frente de quem está lendo
     if (consulta.carregando || achados?.de !== chaveLendo) return null;
-    const gerais = consulta.dados ?? [];
+    // embaralha sempre do mesmo jeito, para brasileiros, em alta e conhecidos se revezarem
+    const gerais = [...(consulta.dados ?? [])].sort((a, b) => peso(a.texto) - peso(b.texto));
     const agora = new Date();
     const dia = Math.floor((agora.getTime() - agora.getTimezoneOffset() * 60_000) / 86_400_000);
     const escritas = gerais.filter((c) => c.livro && lendo.some((l) => falaDe(c.livro!, l.titulo)));
