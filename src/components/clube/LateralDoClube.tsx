@@ -21,12 +21,12 @@ function Selos() {
   // os conquistados primeiro; o resto completa a fileira com o que vem pela frente
   const mostra = [...ganhos, ...lista.filter((s) => s.valor < s.meta)].slice(0, 4);
   return (
-    <section aria-label="selos do clube" className={cartao}>
+    <section aria-label="selos do clube" className={`${cartao} flex flex-col`}>
       <div className="flex items-baseline justify-between gap-2">
         <p className={titulo}>selos do clube</p>
         <Link href={`/clubes/${clube.id}/conquistas`} className="text-[12px] font-semibold text-bordo">{ganhos.length} de {lista.length} ›</Link>
       </div>
-      <ul className="mt-1.5 grid grid-cols-4 gap-1.5">
+      <ul className="mt-1.5 grid flex-1 grid-cols-4 content-center gap-1.5">
         {mostra.map((s) => {
           const ganhou = s.valor >= s.meta;
           return (

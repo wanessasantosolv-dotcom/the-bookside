@@ -12,13 +12,12 @@ import { Avatar } from "@/components/social/Pessoas";
 import { emblemaDe, lerIdentidade, paletaDe } from "@/lib/identidade";
 
 /*
- * A carta do clube. Na frente, quem ele é: a capa em cima, foto ou selo, nome e frase. No verso,
+ * A carta do clube. Na frente, quem ele é: foto ou selo, nome e frase. No verso,
  * os números e quem faz parte. No computador ela fica numa coluna ao lado.
  */
 
-const face = "absolute inset-0 flex flex-col overflow-hidden rounded-[24px] bg-creme-quente text-ameixa [backface-visibility:hidden]";
-// botões em bolinha clara, para aparecerem sobre qualquer capa
-const canto = "grid size-9 place-items-center rounded-full bg-creme-quente/90 text-[19px] leading-none text-ameixa";
+const face = "absolute inset-0 flex flex-col rounded-[24px] bg-[color-mix(in_srgb,var(--color-bordo)_12%,var(--color-creme-quente))] px-4 py-3 text-ameixa [backface-visibility:hidden]";
+const canto = "grid size-10 place-items-center text-[22px] leading-none text-bordo";
 
 /** a foto do clube; sem foto, o selo escolhido nos ajustes ou a estrela */
 function Medalhao() {
@@ -27,10 +26,11 @@ function Medalhao() {
   const e = ident ? emblemaDe(ident, clube.nome) : null;
   if (clube.foto && !ident?.emblema?.noAvatar)
     // eslint-disable-next-line @next/next/no-img-element
-    return <img src={clube.foto} alt="" className="size-[96px] rounded-full border-4 border-creme-quente bg-creme-quente object-cover" />;
+    return <img src={clube.foto} alt="" className="size-[128px] rounded-full border-4 border-creme-quente object-cover" />;
+  if (ident && e && e.formato !== "estrela") return <Emblema nome={clube.nome} e={e} paleta={paletaDe(ident)} tamanho={128} className="block" />;
   return (
-    <span aria-hidden className="grid size-[96px] place-items-center overflow-hidden rounded-full border-4 border-creme-quente bg-creme">
-      {ident && e && e.formato !== "estrela" ? <Emblema nome={clube.nome} e={e} paleta={paletaDe(ident)} tamanho={80} className="block" /> : <Estrela className="size-[66px] text-bordo" />}
+    <span aria-hidden className="grid size-[128px] place-items-center rounded-full bg-creme-quente">
+      <Estrela className="size-[92px] text-bordo" />
     </span>
   );
 }
@@ -64,7 +64,7 @@ export function CartaDoClube({ alta = false }: { alta?: boolean }) {
   );
   // os números em uma linha só, separados pela estrela da marca
   const placar = (
-    <ul className="flex w-full flex-wrap items-baseline justify-center gap-x-2 gap-y-1 text-[12px]">
+    <ul className="flex w-full flex-wrap items-baseline justify-center gap-x-2 gap-y-1 text-[12px] text-bordo">
       {numeros.map(([n, rotulo], i) => (
         <li key={rotulo} className="flex items-baseline gap-1 whitespace-nowrap">
           {i ? <Estrela className="mr-1 size-[10px] self-center text-bordo" /> : null}
@@ -75,27 +75,13 @@ export function CartaDoClube({ alta = false }: { alta?: boolean }) {
     </ul>
   );
   const topo = (
-    <div className="absolute inset-x-3 top-3 flex items-center justify-between">
-      <Link href="/comunidade" aria-label="Voltar para seus clubes" className={canto}>←</Link>
-      <Link href={`/clubes/${clube.id}/ajustes`} aria-label="Ajustes do clube" className={canto}>⋯</Link>
-    </div>
-  );
-  // sem foto de capa fica um tom bem claro do tema
-  const capa = (
-    <div className={`relative w-full flex-none bg-[color-mix(in_srgb,var(--color-bordo)_14%,var(--color-creme-quente))] ${alta ? "h-[170px]" : "h-[116px]"}`}>
-      {clube.capa ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={clube.capa} alt="" className="size-full object-cover" />
-      ) : organizo ? (
-        <Link href={`/clubes/${clube.id}/ajustes`} className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-[13px] font-semibold whitespace-nowrap text-bordo underline underline-offset-4">
-          pôr uma capa
-        </Link>
-      ) : null}
-      {topo}
+    <div className="flex items-center justify-between">
+      <Link href="/comunidade" aria-label="Voltar para seus clubes" className={`${canto} -ml-2`}>←</Link>
+      <Link href={`/clubes/${clube.id}/ajustes`} aria-label="Ajustes do clube" className={`${canto} -mr-2`}>⋯</Link>
     </div>
   );
   return (
-    <section aria-label={`carta do clube ${clube.nome}`} className={`[perspective:1400px] ${alta ? (amados.length ? "h-[clamp(580px,calc(100dvh-24px),760px)]" : "h-[clamp(460px,calc(100dvh-24px),640px)]") : "h-[300px]"}`}>
+    <section aria-label={`carta do clube ${clube.nome}`} className={`[perspective:1400px] ${alta ? (amados.length ? "h-[calc(100dvh-24px)] min-h-[600px]" : "h-[calc(100dvh-24px)] min-h-[520px]") : "h-[360px]"}`}>
       {/* tocar em qualquer parte vira; os links e o botão continuam funcionando sozinhos */}
       <div
         onClick={(e) => {
@@ -104,20 +90,29 @@ export function CartaDoClube({ alta = false }: { alta?: boolean }) {
         className={`relative h-full cursor-pointer transition-transform duration-500 [transform-style:preserve-3d] motion-reduce:transition-none ${virada ? "[transform:rotateY(180deg)]" : ""}`}
       >
         <div inert={virada} className={`${face} text-center`}>
-          {capa}
-          <div className="relative -mt-12 flex justify-center">
+          {topo}
+          <div className={`flex min-h-0 flex-1 flex-col items-center ${alta ? "justify-evenly" : "justify-center"}`}>
+            <div className="flex w-full flex-col items-center">
             <Medalhao />
-          </div>
-          <div className="flex flex-none flex-col items-center px-4 pt-2">
-            <h1 style={{ fontStyle: "normal" }} className="nome-do-clube mt-1 line-clamp-2 text-[26px] leading-tight break-words">{clube.nome}</h1>
+            <h1 style={{ fontStyle: "normal" }} className="nome-do-clube mt-4 line-clamp-2 text-[26px] leading-tight break-words text-bordo">{clube.nome}</h1>
             {clube.descricao ? (
               <p className="mt-1 line-clamp-2 text-[13px] opacity-80">{clube.descricao}</p>
             ) : organizo ? (
               <Link href={`/clubes/${clube.id}/ajustes`} className="mt-1 text-[13px] underline underline-offset-4 opacity-80">escrever a frase do clube</Link>
             ) : null}
-          </div>
-          <div className="flex min-h-0 flex-1 flex-col items-center justify-evenly px-4">
+            </div>
             {alta ? placar : null}
+            {alta ? (
+              <Link href={`/clubes/${clube.id}/jornada#membros`} aria-label="Quem faz parte do clube" className="flex w-full justify-center gap-2">
+                {pessoas.slice(0, 4).map((m) => (
+                  <span key={m.usuario_id} className="flex w-[54px] flex-col items-center gap-1 text-[11px]">
+                    <Avatar pessoa={m.pessoa} tamanho={40} />
+                    <span className="max-w-full truncate">{nome(m.usuario_id, m.pessoa.nome)}</span>
+                  </span>
+                ))}
+                {pessoas.length > 4 ? <span className="grid size-10 place-items-center rounded-full border border-bordo/30 text-[12px]">+{pessoas.length - 4}</span> : null}
+              </Link>
+            ) : null}
             {alta && amados.length ? (
               <div className="w-full">
                 <p className="font-revista text-[15px] italic">os favoritos</p>
@@ -133,9 +128,9 @@ export function CartaDoClube({ alta = false }: { alta?: boolean }) {
               </div>
             ) : null}
           </div>
-          <div className="flex pb-2">{virar}</div>
+          {virar}
         </div>
-        <div inert={!virada} className={`${face} px-4 py-3 [transform:rotateY(180deg)]`}>
+        <div inert={!virada} className={`${face} [transform:rotateY(180deg)]`}>
           <p className="font-revista text-[18px] italic">sobre o clube</p>
           <div className="flex min-h-0 flex-1 flex-col justify-center gap-4">
             {placar}
@@ -146,11 +141,11 @@ export function CartaDoClube({ alta = false }: { alta?: boolean }) {
                   <span className="max-w-full truncate">{nome(m.usuario_id, m.pessoa.nome)}</span>
                 </span>
               ))}
-              {pessoas.length > 4 ? <span className="grid size-[34px] place-items-center rounded-full border border-linha text-[12px]">+{pessoas.length - 4}</span> : null}
+              {pessoas.length > 4 ? <span className="grid size-[34px] place-items-center rounded-full border border-bordo/30 text-[12px]">+{pessoas.length - 4}</span> : null}
             </Link>
             <dl>
               {linhas.map(([rotulo, valor]) => (
-                <div key={rotulo} className="flex justify-between gap-3 border-b border-linha py-1.5 text-[12.5px]">
+                <div key={rotulo} className="flex justify-between gap-3 border-b border-bordo/20 py-1.5 text-[12.5px]">
                   <dt className="opacity-70">{rotulo}</dt>
                   <dd className="min-w-0 truncate">{valor}</dd>
                 </div>

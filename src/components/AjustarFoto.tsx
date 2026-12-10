@@ -26,11 +26,10 @@ type Formato = {
   /** a imagem pode ficar menor que o quadro; a sobra é preenchida com a cor do canto dela */
   encolhe?: boolean;
 };
-const FORMATOS: Record<"foto" | "fotoDoClube" | "capaDoClube" | "capa" | "clube" | "livro", Formato> = {
+const FORMATOS: Record<"foto" | "fotoDoClube" | "capa" | "clube" | "livro", Formato> = {
   // tamanhos de saída: as imagens ficam guardadas no perfil (base64) e descem pela rede a cada leitura
   foto: { qw: 260, qh: 260, sw: 320, sh: 320, titulo: "ajuste sua foto", redondo: true, qualidade: 0.8 },
   fotoDoClube: { qw: 260, qh: 260, sw: 320, sh: 320, titulo: "ajuste a foto do clube", redondo: true, qualidade: 0.84, encolhe: true },
-  capaDoClube: { qw: 320, qh: 170, sw: 960, sh: 510, titulo: "ajuste a capa do clube", redondo: false, qualidade: 0.78 },
   capa: { qw: 300, qh: 150, sw: 1400, sh: 700, titulo: "ajuste a capa", redondo: false, qualidade: 0.76, guia: 0.47 },
   clube: { qw: 330, qh: 110, sw: 1200, sh: 400, titulo: "ajuste a capa do clube", redondo: false, qualidade: 0.76, guia: 0.6 },
   livro: { qw: 200, qh: 300, sw: 300, sh: 450, titulo: "ajuste a capa do livro", redondo: false, qualidade: 0.78 },
@@ -287,7 +286,7 @@ export function AjustarFoto({ src, formato = "foto", posY = 50, onCancelar, onPr
             Cancelar
           </Botao>
           <Botao className="flex-1" onClick={pronto} disabled={!img}>
-            {formato==="capa"||formato==="clube"||formato==="capaDoClube"?"Usar capa":"Usar foto"}
+            {formato==="capa"||formato==="clube"?"Usar capa":"Usar foto"}
           </Botao>
         </div>
       </div>

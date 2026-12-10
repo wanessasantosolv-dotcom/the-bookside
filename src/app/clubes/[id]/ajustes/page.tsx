@@ -73,7 +73,6 @@ function Editar() {
     frase: clube.descricao ?? "",
     id: lerIdentidade(clube.identidade),
     foto: clube.foto ?? null,
-    capa: clube.capa ?? null,
     jeito: jeitoAtual,
     encontros: modoEncontroDe(clube),
     limite: clube.limite_sugestoes,
@@ -85,8 +84,6 @@ function Editar() {
   const [ajustando, setAjustando] = useState<string | null>(null);
   const [copiado, setCopiado] = useState(false);
   const escolherFoto = useRef<HTMLInputElement>(null);
-  const [ajustandoCapa, setAjustandoCapa] = useState<string | null>(null);
-  const escolherCapa = useRef<HTMLInputElement>(null);
 
   const mudou = JSON.stringify(v) !== JSON.stringify(inicial);
   const mudar = (x: Partial<typeof v>) => {
@@ -117,7 +114,6 @@ function Editar() {
         max_membros: v.lugares,
         metas: { ...((clube.metas as Record<string, unknown> | null) ?? {}), encontros: v.encontros },
         ...(v.foto !== inicial.foto ? { foto: v.foto } : {}),
-        ...(v.capa !== inicial.capa ? { capa: v.capa } : {}),
         ...(JSON.stringify(v.id) !== JSON.stringify(inicial.id) ? { identidade: v.id } : {}),
       });
       setInicial(v);
@@ -175,48 +171,6 @@ function Editar() {
           }}
         />
       ) : null}
-
-      <input
-        ref={escolherCapa}
-        type="file"
-        accept="image/*"
-        tabIndex={-1}
-        className="sr-only"
-        aria-label="Capa do clube"
-        onChange={(e) => {
-          const f = e.target.files?.[0];
-          if (f) setAjustandoCapa(URL.createObjectURL(f));
-          e.target.value = "";
-        }}
-      />
-      {ajustandoCapa ? (
-        <AjustarFoto
-          src={ajustandoCapa}
-          formato="capaDoClube"
-          onCancelar={() => setAjustandoCapa(null)}
-          onPronto={(url) => {
-            mudar({ capa: url });
-            setAjustandoCapa(null);
-          }}
-        />
-      ) : null}
-
-      <Bloco titulo="a capa">
-        {v.capa ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={v.capa} alt="" className="aspect-[32/17] w-full max-w-[320px] rounded-2xl object-cover" />
-        ) : null}
-        <div className="flex flex-wrap gap-x-4">
-          <button type="button" onClick={() => escolherCapa.current?.click()} className="min-h-10 text-[13px] font-semibold text-bordo underline underline-offset-4">
-            {v.capa ? "trocar a capa" : "pôr uma capa"}
-          </button>
-          {v.capa ? (
-            <button type="button" onClick={() => mudar({ capa: null })} className="min-h-10 text-[13px] font-semibold text-cinza underline underline-offset-4">
-              tirar a capa
-            </button>
-          ) : null}
-        </div>
-      </Bloco>
 
       <Bloco titulo="o selo">
         <div style={estilo} role="group" aria-label="Selo do clube" className="grid grid-cols-4 gap-2 sm:grid-cols-7">

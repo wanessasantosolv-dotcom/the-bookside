@@ -44,7 +44,7 @@ function Escrever({ aoPublicar }: { aoPublicar: () => void }) {
         void publicar();
       }}
       onFocus={() => setFocado(true)}
-      className="sticky bottom-[calc(var(--altura-menu)+8px)] z-10 pt-1 lg:bottom-4"
+      className="sticky bottom-[calc(var(--altura-menu)+8px)] z-10 pt-1 lg:bottom-3 lg:mt-auto"
     >
       {lendo && (focado || texto) ? (
         <label className="mb-1.5 ml-auto flex w-fit items-center gap-2 rounded-pill border border-linha bg-creme-quente py-1 pr-1 pl-3 text-[12px] text-cinza shadow-sm">
@@ -73,7 +73,7 @@ export function Mural({ children }: { children?: ReactNode }) {
   const mensagens = lista.dados?.filter((a) => !ehAviso(a) && !guardadas.has(a.livro.id));
   return (
     <>
-      <section aria-label="recados" className="rounded-b-[22px] bg-creme-quente px-3.5 pb-3.5">
+      <section aria-label="recados" className="rounded-b-[22px] bg-creme-quente px-3.5 pb-3.5 lg:flex lg:flex-1 lg:flex-col">
         {mensagens?.length ? (
           <ListaDeMensagens corrido mensagens={mensagens} meu={progresso.find((p) => p.usuario_id === eu)} />
         ) : mensagens ? (
