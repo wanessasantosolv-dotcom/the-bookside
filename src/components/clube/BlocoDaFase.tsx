@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
 import { CapaAuto } from "@/components/CapaAuto";
 import { CartaoEncontro, FaseEscolher, FaseFechar, MeuProgresso } from "@/components/clube/Fases";
+import { Pista } from "@/components/clube/Pista";
 import { nomeCurto, useClube, type Fase } from "@/components/clube/Contexto";
 
 /** a estrela de sete pontas do i da marca */
@@ -215,10 +216,9 @@ export function BlocoDaFase() {
       const p = progresso.find((x) => x.usuario_id === m.usuario_id);
       const pagina = p?.unidade === "pagina" ? p.numero ?? 0 : 0;
       const pct = p?.status === "terminei" ? 100 : total && pagina ? Math.min(99, Math.round((pagina / total) * 100)) : 0;
-      return { id: m.usuario_id, nome: m.usuario_id === eu ? "você" : (nomeCurto(m.pessoa.nome) || "alguém").toLowerCase(), pct };
+      return { id: m.usuario_id, pessoa: m.pessoa, nome: m.usuario_id === eu ? "você" : (nomeCurto(m.pessoa.nome) || "alguém").toLowerCase(), pct, pagina, souEu: m.usuario_id === eu };
     })
     .sort((a, b) => Number(b.id === eu) - Number(a.id === eu) || b.pct - a.pct);
-  const media = pessoas.length ? Math.round(pessoas.reduce((t, p) => t + p.pct, 0) / pessoas.length) : 0;
   const texto = vez && !("feito" in vez) ? vez.texto.toLowerCase() : "ver detalhes";
   const botao = (
     <button type="button" aria-expanded={aberto} onClick={() => setAberto((v) => !v)} className="min-h-10 rounded-pill bg-bordo px-5 text-[14px] font-semibold text-creme">
@@ -230,21 +230,23 @@ export function BlocoDaFase() {
     <>
       <section aria-label="lendo agora" className="rounded-[22px] bg-creme-quente p-3.5 shadow-[0_14px_30px_-18px_rgba(40,20,28,.45)]">
         {livro ? (
-          <div className="flex items-center gap-4">
-            <Link href={`/clubes/${livro.clube_id}/livro/${livro.id}`} aria-label={livro.livro.titulo} className="flex-none">
-              <CapaAuto livro={livro.livro} className="h-[128px] w-[86px] rounded-[10px] shadow-md" />
-            </Link>
-            <div className="min-w-0 flex-1">
-              <p className="text-[12px] text-cinza">{["lendo agora", fase === "encontro" ? "encontro marcado" : medida?.legenda].filter(Boolean).join(" · ")}</p>
-              <p style={{ fontStyle: "normal" }} className="nome-do-clube mt-0.5 line-clamp-3 text-[19px] leading-[1.15] text-ameixa">{livro.livro.titulo}</p>
-              <div aria-hidden className="mt-2 h-1 overflow-hidden rounded-full bg-linha">
-                <div className="h-full rounded-full bg-bordo" style={{ width: `${media}%` }} />
+          <>
+            <div className="flex items-center gap-4">
+              <Link href={`/clubes/${livro.clube_id}/livro/${livro.id}`} aria-label={livro.livro.titulo} className="flex-none">
+                <CapaAuto livro={livro.livro} className="h-[128px] w-[86px] rounded-[10px] shadow-md" />
+              </Link>
+              <div className="min-w-0 flex-1">
+                <p className="text-[12px] text-cinza">{["lendo agora", fase === "encontro" ? "encontro marcado" : medida?.legenda].filter(Boolean).join(" · ")}</p>
+                <p style={{ fontStyle: "normal" }} className="nome-do-clube mt-0.5 mb-2.5 line-clamp-3 text-[19px] leading-[1.15] text-ameixa">{livro.livro.titulo}</p>
+                {feito}
+                {botao}
               </div>
-              <p className="mt-1.5 mb-2 line-clamp-2 text-[12px] text-cinza">{pessoas.slice(0, 4).map((p) => `${p.nome} ${p.pct}%`).join(" · ")}</p>
-              {feito}
-              {botao}
             </div>
-          </div>
+            {/* a corridinha: cada pessoa no ponto em que está, a estrela na chegada */}
+            <div className="mt-4 border-t border-linha pt-3">
+              <Pista corredores={pessoas} />
+            </div>
+          </>
         ) : (
           <div className="py-2 text-center">
             <p style={{ fontStyle: "normal" }} className="nome-do-clube text-[21px] leading-tight text-ameixa">{frases.agora}</p>

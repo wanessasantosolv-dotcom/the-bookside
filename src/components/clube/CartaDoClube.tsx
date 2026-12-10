@@ -1,0 +1,123 @@
+"use client";
+
+import Link from "next/link";
+import { useState } from "react";
+import { nomeCurto, useClube } from "@/components/clube/Contexto";
+import { Emblema } from "@/components/clube/Emblema";
+import { emOrdem } from "@/components/clube/QuemFazOClube";
+import { Estrela } from "@/components/numeros/jornada/Pecas";
+import { Avatar } from "@/components/social/Pessoas";
+import { emblemaDe, lerIdentidade, paletaDe } from "@/lib/identidade";
+
+/*
+ * A carta do clube. Na frente, quem ele é: foto ou selo, nome e frase. No verso,
+ * os números e quem faz parte. No computador ela fica numa coluna ao lado.
+ */
+
+const face = "absolute inset-0 flex flex-col rounded-[24px] bg-bordo px-4 py-3 text-creme [backface-visibility:hidden]";
+const canto = "grid size-10 place-items-center text-[22px] leading-none";
+
+/** a foto do clube; sem foto, o selo escolhido nos ajustes ou a estrela */
+function Medalhao() {
+  const { clube } = useClube();
+  const ident = lerIdentidade(clube.identidade);
+  const e = ident ? emblemaDe(ident, clube.nome) : null;
+  if (clube.foto && !ident?.emblema?.noAvatar)
+    // eslint-disable-next-line @next/next/no-img-element
+    return <img src={clube.foto} alt="" className="size-[128px] rounded-full border-4 border-creme object-cover" />;
+  if (ident && e && e.formato !== "estrela") return <Emblema nome={clube.nome} e={{ ...e, fundo: e.tinta, tinta: e.fundo }} paleta={paletaDe(ident)} furo="var(--color-bordo)" tamanho={128} className="block" />;
+  return (
+    <span aria-hidden className="grid size-[128px] place-items-center rounded-full bg-creme">
+      <Estrela className="size-[92px] text-bordo" />
+    </span>
+  );
+}
+
+export function CartaDoClube() {
+  const { clube, membros, livros, encontros, organizo, eu } = useClube();
+  const [virada, setVirada] = useState(false);
+  const lidos = livros.filter((l) => l.estado === "lido");
+  const paginas = lidos.reduce((t, l) => t + (l.livro.paginas ?? 0), 0);
+  const pessoas = emOrdem(membros, eu);
+  const nome = (id: string, n: string | null | undefined) => (id === eu ? "você" : (nomeCurto(n) || "alguém").toLowerCase());
+  const desde = new Date(clube.criado_em).toLocaleDateString("pt-BR", { month: "short", year: "numeric" }).replace(".", "").replace(" de ", " ");
+  const organiza = pessoas.filter((m) => m.papel !== "membro").map((m) => nome(m.usuario_id, m.pessoa.nome)).join(", ");
+  const proximo = encontros.filter((e) => Date.parse(e.quando) > Date.now()).sort((a, b) => a.quando.localeCompare(b.quando))[0];
+  const numeros: [string, string][] = [
+    [String(lidos.length), lidos.length === 1 ? "livro" : "livros"],
+    [paginas.toLocaleString("pt-BR"), "páginas"],
+    [String(membros.length), membros.length === 1 ? "pessoa" : "pessoas"],
+  ];
+  const linhas: [string, string][] = [
+    ["desde", desde],
+    ...(organiza ? [["organiza", organiza] as [string, string]] : []),
+    ["encontro", proximo ? new Date(proximo.quando).toLocaleDateString("pt-BR", { day: "numeric", month: "long" }) : "nenhum marcado"],
+  ];
+  const virar = (
+    <button type="button" onClick={() => setVirada((v) => !v)} className="mx-auto inline-flex min-h-9 items-center px-3 text-[12px] opacity-75">
+      {virada ? "voltar ↻" : "virar ↻"}
+    </button>
+  );
+  const topo = (
+    <div className="flex items-center justify-between">
+      <Link href="/comunidade" aria-label="Voltar para seus clubes" className={`${canto} -ml-2`}>←</Link>
+      <Link href={`/clubes/${clube.id}/ajustes`} aria-label="Ajustes do clube" className={`${canto} -mr-2`}>⋯</Link>
+    </div>
+  );
+  return (
+    <section aria-label={`carta do clube ${clube.nome}`} className="h-[360px] [perspective:1400px] lg:h-[420px]">
+      {/* tocar em qualquer parte vira; os links e o botão continuam funcionando sozinhos */}
+      <div
+        onClick={(e) => {
+          if (!(e.target as HTMLElement).closest("a,button")) setVirada((v) => !v);
+        }}
+        className={`relative h-full cursor-pointer transition-transform duration-500 [transform-style:preserve-3d] motion-reduce:transition-none ${virada ? "[transform:rotateY(180deg)]" : ""}`}
+      >
+        <div inert={virada} className={`${face} text-center`}>
+          {topo}
+          <div className="flex min-h-0 flex-1 flex-col items-center justify-center">
+            <Medalhao />
+            <h1 style={{ fontStyle: "normal" }} className="nome-do-clube mt-4 line-clamp-2 text-[26px] leading-tight break-words">{clube.nome}</h1>
+            {clube.descricao ? (
+              <p className="mt-1 line-clamp-2 text-[13px] opacity-80">{clube.descricao}</p>
+            ) : organizo ? (
+              <Link href={`/clubes/${clube.id}/ajustes`} className="mt-1 text-[13px] underline underline-offset-4 opacity-80">escrever a frase do clube</Link>
+            ) : null}
+          </div>
+          {virar}
+        </div>
+        <div inert={!virada} className={`${face} [transform:rotateY(180deg)]`}>
+          <p className="font-revista text-[18px] italic">sobre o clube</p>
+          <div className="flex min-h-0 flex-1 flex-col justify-center gap-4">
+            <dl className="grid grid-cols-3 border-y border-creme/20 py-2.5 text-center">
+              {numeros.map(([n, rotulo]) => (
+                <div key={rotulo} className="flex flex-col-reverse">
+                  <dt className="text-[12px] opacity-75">{rotulo}</dt>
+                  <dd className="font-revista text-[22px] leading-tight">{n}</dd>
+                </div>
+              ))}
+            </dl>
+            <Link href={`/clubes/${clube.id}/jornada#membros`} aria-label="Quem faz parte do clube" className="flex justify-center gap-3">
+              {pessoas.slice(0, 4).map((m) => (
+                <span key={m.usuario_id} className="flex w-[52px] flex-col items-center gap-1 text-[11px]">
+                  <Avatar pessoa={m.pessoa} tamanho={34} />
+                  <span className="max-w-full truncate">{nome(m.usuario_id, m.pessoa.nome)}</span>
+                </span>
+              ))}
+              {pessoas.length > 4 ? <span className="grid size-[34px] place-items-center rounded-full border border-creme/40 text-[12px]">+{pessoas.length - 4}</span> : null}
+            </Link>
+            <dl>
+              {linhas.map(([rotulo, valor]) => (
+                <div key={rotulo} className="flex justify-between gap-3 border-b border-creme/20 py-1.5 text-[12.5px]">
+                  <dt className="opacity-70">{rotulo}</dt>
+                  <dd className="min-w-0 truncate">{valor}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+          {virar}
+        </div>
+      </div>
+    </section>
+  );
+}

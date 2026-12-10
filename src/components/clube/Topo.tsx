@@ -6,8 +6,7 @@ import { useClube } from "@/components/clube/Contexto";
 import { BlocoDaFase } from "@/components/clube/BlocoDaFase";
 import { Estrela } from "@/components/numeros/jornada/Pecas";
 import { Emblema } from "@/components/clube/Emblema";
-import { emOrdem } from "@/components/clube/QuemFazOClube";
-import { Avatar } from "@/components/social/Pessoas";
+import { CartaDoClube } from "@/components/clube/CartaDoClube";
 import { emblemaDe, lerIdentidade, paletaDe } from "@/lib/identidade";
 
 /** os desenhos das abas, usados também nas boas-vindas */
@@ -44,46 +43,6 @@ function SeloDoTopo() {
   return <Estrela className="size-[48px] text-[var(--club-estrela,#ecaabb)]" />;
 }
 
-/** os números do clube e quem faz parte; só na primeira tela */
-function SobreOClube() {
-  const { clube, membros, livros, eu } = useClube();
-  const lidos = livros.filter((l) => l.estado === "lido");
-  const paginas = lidos.reduce((t, l) => t + (l.livro.paginas ?? 0), 0);
-  const desde = new Date(clube.criado_em).toLocaleDateString("pt-BR", { month: "short", year: "numeric" }).replace(".", "").replace(" de ", " ");
-  const numeros: [string, string][] = [
-    [String(lidos.length), lidos.length === 1 ? "livro lido" : "livros lidos"],
-    [paginas.toLocaleString("pt-BR"), "páginas"],
-    [String(membros.length), membros.length === 1 ? "pessoa" : "pessoas"],
-  ];
-  return (
-    <div className="px-1">
-      <dl className="mt-4 grid grid-cols-3 border-y border-creme/20 py-3 text-center">
-        {numeros.map(([n, rotulo]) => (
-          <div key={rotulo} className="flex flex-col-reverse">
-            <dt className="text-[12px] opacity-80">{rotulo}</dt>
-            <dd className="font-revista text-[23px] leading-tight">{n}</dd>
-          </div>
-        ))}
-      </dl>
-      <div className="mt-3 flex items-center justify-between gap-3">
-        <Link href={`/clubes/${clube.id}/jornada#membros`} aria-label="Quem faz parte do clube" className="flex min-h-10 min-w-0 items-center gap-2.5">
-          <span className="flex flex-none -space-x-2">
-            {emOrdem(membros, eu).slice(0, 4).map((m) => (
-              <span key={m.usuario_id} className="rounded-full ring-2 ring-bordo">
-                <Avatar pessoa={m.pessoa} tamanho={30} />
-              </span>
-            ))}
-          </span>
-          <span className="text-[12.5px] opacity-80">desde {desde}</span>
-        </Link>
-        <Link href={`/clubes/${clube.id}/jornada#membros`} className="inline-flex min-h-10 flex-none items-center rounded-pill bg-creme px-4 text-[13px] font-semibold text-bordo">
-          chamar alguém
-        </Link>
-      </div>
-    </div>
-  );
-}
-
 /** Cabeçalho do clube: a cor do tema, o nome e as três abas. */
 export function TopoDoClube() {
   const { clube } = useClube();
@@ -99,7 +58,13 @@ export function TopoDoClube() {
   const icone = "grid size-10 place-items-center text-[22px] leading-none";
   return (
     <header>
-      <div className="mx-4 mt-3 rounded-[24px] bg-bordo px-4 pt-2 pb-4 text-creme lg:mx-auto lg:mt-6 lg:w-full lg:max-w-[720px]">
+      {/* no início a carta aparece inteira; nas outras abas, só a faixa. No computador a carta fica na coluna ao lado */}
+      {inicio ? (
+        <div className="px-4 pt-3 lg:hidden">
+          <CartaDoClube />
+        </div>
+      ) : (
+      <div className="mx-4 mt-3 rounded-[24px] bg-bordo px-4 pt-2 pb-4 text-creme lg:hidden">
         <div className="flex items-center justify-between">
           <Link href="/comunidade" aria-label="Voltar para seus clubes" className={`${icone} -ml-2`}>←</Link>
           <Link href={`${base}/ajustes`} aria-label="Ajustes do clube" className={`${icone} -mr-2`}>⋯</Link>
@@ -111,9 +76,9 @@ export function TopoDoClube() {
             {clube.descricao ? <p className="line-clamp-2 text-[13px] opacity-80">{clube.descricao}</p> : null}
           </div>
         </div>
-        {inicio ? <SobreOClube /> : null}
-      </div>
-      <nav aria-label="Seções do clube" className="mt-1 border-b border-linha lg:mx-auto lg:w-full lg:max-w-[720px]">
+              </div>
+      )}
+      <nav aria-label="Seções do clube" className="mt-1 border-b border-linha lg:mx-auto lg:mt-4 lg:w-full lg:max-w-[720px]">
         <div className="grid grid-cols-3">
           {abas.map((a) => (
             <Link key={a.href} href={a.href} aria-current={a.ativa ? "page" : undefined} className="flex min-h-11 items-center justify-center text-[14px]">
