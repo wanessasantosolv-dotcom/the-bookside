@@ -131,7 +131,7 @@ export function PainelReagir({ pessoa, livro, podeReagir, minha, segurando, aoEs
     <div className="fixed inset-0 z-50 flex items-center justify-center p-6 select-none [-webkit-touch-callout:none]">
       {/* o fundo só fecha com um toque novo, não ao soltar o dedo que abriu */}
       <button type="button" aria-label="Fechar" tabIndex={-1} onPointerDown={aoFechar} className="absolute inset-0 bg-ameixa/80 backdrop-blur-sm" />
-      <div ref={caixa} role="dialog" aria-modal="true" aria-label={`reagir à leitura de ${nomeDe(pessoa)}`} tabIndex={-1} className="surgir relative flex w-full max-w-[340px] flex-col items-center text-center text-creme-quente outline-none">
+      <div ref={caixa} style={{ outline: "none" }} role="dialog" aria-modal="true" aria-label={`reagir à leitura de ${nomeDe(pessoa)}`} tabIndex={-1} className="surgir relative flex w-full max-w-[340px] flex-col items-center text-center text-creme-quente outline-none">
         {podeReagir ? (
           <div role="group" aria-label="reações" className="mb-5 flex items-center gap-1 rounded-full bg-creme-quente p-2 shadow-xl">
             {EMOJIS.map((e) => (
