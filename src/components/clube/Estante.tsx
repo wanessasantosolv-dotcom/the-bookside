@@ -7,6 +7,8 @@ import { CapaAuto } from "@/components/CapaAuto";
 import { BuscarLivro } from "@/components/clube/BuscarLivro";
 import { GradeSelos, selos, useDadosDoClube } from "@/components/clube/Conquistas";
 import { useClube } from "@/components/clube/Contexto";
+import { PeriodoDoClube, useAnosDoClube } from "@/components/clube/Periodo";
+import { anoDe } from "@/components/clube/Conquistas";
 import { adicionarLidoAoClube, fichasDoClube, type Ficha, type LivroDoClube } from "@/lib/clubes";
 import { useConsulta } from "@/lib/social";
 
@@ -81,7 +83,10 @@ export function AdicionarLido({ rotulo = "+ Adicionar livro já lido", className
 }
 
 export function Lidos() {
-  const { lidos, organizo } = useClube();
+  const { lidos, livros, organizo } = useClube();
+  const anos = useAnosDoClube(livros);
+  const [ano, setAno] = useState<number | null>(null);
+  const doPeriodo = ano === null ? lidos : lidos.filter((l) => anoDe(l) === ano);
   const fichas = useConsulta(() => fichasDoClube(lidos.map((l) => l.id)), [lidos.map((l) => l.id).join()]);
   if (!lidos.length)
     return organizo ? (
@@ -99,12 +104,14 @@ export function Lidos() {
     <section aria-labelledby="lidos" className="mt-8">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4">
         <Titulo id="lidos">
-          já lemos <span className="text-[15px] text-cinza">· {lidos.length}</span>
+          já lemos <span className="text-[15px] text-cinza">· {doPeriodo.length}</span>
         </Titulo>
-        {organizo ? <AdicionarLido /> : null}
+        <PeriodoDoClube anos={anos} ano={ano} onMudar={setAno} />
       </div>
+      {organizo ? <AdicionarLido /> : null}
+      {!doPeriodo.length ? <p className="mt-3 text-[13px] text-cinza">Nenhum livro terminado em {ano}.</p> : null}
       <ul className="mt-3 grid grid-cols-3 gap-x-3 gap-y-5 sm:grid-cols-5 lg:grid-cols-6">
-        {lidos.map((l) => {
+        {doPeriodo.map((l) => {
           const m = mediaDe(l.id);
           return (
             <li key={l.id}>

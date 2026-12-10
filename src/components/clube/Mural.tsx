@@ -89,8 +89,7 @@ export function Mural({ children }: { children?: ReactNode }) {
   const mensagens = lista.dados?.filter((a) => !ehAviso(a) && !guardadas.has(a.livro.id));
   return (
     <>
-      <section aria-label="recados" className="rounded-b-[22px] bg-creme-quente px-3.5 pb-3.5 lg:flex-1">
-        <Escrever aoPublicar={() => lista.recarregar()} />
+      <section aria-label="recados" className="rounded-b-[22px] bg-creme-quente px-3.5 pb-3.5 lg:flex lg:flex-1 lg:flex-col">
         {mensagens?.length ? (
           <ListaDeMensagens corrido mensagens={mensagens} meu={progresso.find((p) => p.usuario_id === eu)} />
         ) : mensagens ? (
@@ -98,6 +97,10 @@ export function Mural({ children }: { children?: ReactNode }) {
         ) : lista.erro ? (
           <p className="py-8 text-center text-[14px] text-cinza">Não deu para carregar os recados.</p>
         ) : null}
+        {/* no computador a caixa fica sempre à mão, no pé da coluna */}
+        <div className="mt-3 lg:sticky lg:bottom-3 lg:z-10 lg:mt-auto lg:pt-3">
+          <Escrever aoPublicar={() => lista.recarregar()} />
+        </div>
       </section>
       <div className="mt-3 space-y-3 empty:hidden">{children}</div>
       {coluna === "estreito" ? <ResumoDoClube /> : null}

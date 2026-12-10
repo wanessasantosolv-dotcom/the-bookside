@@ -6,7 +6,9 @@ import { CapaAuto } from "@/components/CapaAuto";
 import { AjustesDaLeitura, FaseEscolher, FaseFechar, MeuProgresso } from "@/components/clube/Fases";
 import { trancadosDe } from "@/components/clube/Mensagem";
 import { Pista } from "@/components/clube/Pista";
+import type { Membro } from "@/lib/clubes";
 import { ehAviso } from "@/lib/conversa";
+import { Avatar } from "@/components/social/Pessoas";
 import { atividadesDoClube, useConsulta } from "@/lib/social";
 import { nomeCurto, useClube, type Fase } from "@/components/clube/Contexto";
 
@@ -232,10 +234,10 @@ export function BlocoDaFase() {
   // a ficha: o que se quer saber do livro sem abrir nada
   const dia = (iso: string) => new Date(iso.length === 10 ? `${iso}T12:00:00` : iso).toLocaleDateString("pt-BR", { day: "numeric", month: "short" }).replaceAll(".", "").replace(" de ", " ");
   const escolheu = livro?.sugerido_por && !livro.livro.historico ? membros.find((m) => m.usuario_id === livro.sugerido_por) : undefined;
-  const ficha: [string, string][] = livro
+  const ficha: [string, string, Membro["pessoa"]?][] = livro
     ? [
         ...(total ? [["páginas", String(total)] as [string, string]] : []),
-        ...(escolheu ? [["quem escolheu", escolheu.usuario_id === eu ? "você" : (nomeCurto(escolheu.pessoa.nome) || "alguém").toLowerCase()] as [string, string]] : []),
+        ...(escolheu ? [["quem escolheu", escolheu.usuario_id === eu ? "você" : (nomeCurto(escolheu.pessoa.nome) || "alguém").toLowerCase(), escolheu.pessoa] as [string, string, Membro["pessoa"]]] : []),
         livro.prazo ? ["até", dia(livro.prazo)] : ["desde", dia(livro.iniciado_em ?? livro.criado_em)],
       ]
     : [];
@@ -265,10 +267,13 @@ export function BlocoDaFase() {
                 <p style={{ fontStyle: "normal" }} className="nome-do-clube mt-0.5 line-clamp-3 text-[20px] leading-[1.15] text-ameixa lg:text-[23px]">{livro.livro.titulo}</p>
                 {livro.livro.autor ? <p className="mt-0.5 truncate text-[13px] text-cinza">{livro.livro.autor}</p> : null}
                 <dl className="mt-2.5 flex flex-wrap gap-x-6 gap-y-1.5">
-                  {ficha.map(([rotulo, valor]) => (
+                  {ficha.map(([rotulo, valor, rosto]) => (
                     <div key={rotulo}>
                       <dt className="text-[11px] text-cinza">{rotulo}</dt>
-                      <dd className="text-[13px] font-semibold text-tinta">{valor}</dd>
+                      <dd className="flex items-center gap-1.5 text-[13px] font-semibold text-tinta">
+                        {rosto ? <Avatar pessoa={rosto} tamanho={20} /> : null}
+                        {valor}
+                      </dd>
                     </div>
                   ))}
                 </dl>

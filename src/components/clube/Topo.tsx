@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { Fragment } from "react";
 import { usePathname } from "next/navigation";
 import { useClube } from "@/components/clube/Contexto";
 import { BlocoDaFase } from "@/components/clube/BlocoDaFase";
@@ -78,12 +79,21 @@ export function TopoDoClube() {
         </div>
               </div>
       )}
-      <nav aria-label="Seções do clube" className="mt-1 border-b border-linha lg:sticky lg:top-0 lg:z-20 lg:mt-0 lg:bg-creme lg:pt-2">
-        <div className="grid grid-cols-3">
-          {abas.map((a) => (
-            <Link key={a.href} href={a.href} aria-current={a.ativa ? "page" : undefined} className="flex min-h-11 items-center justify-center text-[14px]">
-              <span className={`-mb-px flex h-11 items-center border-b-[3px] px-1 ${a.ativa ? "border-bordo font-semibold text-bordo" : "border-transparent text-cinza"}`}>{a.nome}</span>
-            </Link>
+      {/* as abas no mesmo jeito dos cartões: letra de revista e a estrela marcando onde você está */}
+      <nav aria-label="Seções do clube" className="mx-4 mt-3 lg:sticky lg:top-0 lg:z-20 lg:mx-0 lg:mt-0 lg:bg-creme lg:pt-3">
+        <div className="flex items-center rounded-pill bg-creme-quente p-1">
+          {abas.map((a, i) => (
+            <Fragment key={a.href}>
+              {i ? <Estrela className="size-2 flex-none text-bordo/25" /> : null}
+              <Link
+                href={a.href}
+                aria-current={a.ativa ? "page" : undefined}
+                className={`flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-pill font-revista text-[17px] italic ${a.ativa ? "bg-[color-mix(in_srgb,var(--color-bordo)_12%,var(--color-creme-quente))] text-bordo" : "text-cinza"}`}
+              >
+                {a.ativa ? <Estrela className="size-3.5 flex-none" /> : null}
+                {a.nome}
+              </Link>
+            </Fragment>
           ))}
         </div>
       </nav>
