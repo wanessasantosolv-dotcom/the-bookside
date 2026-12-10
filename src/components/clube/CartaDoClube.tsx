@@ -11,7 +11,7 @@ import { emblemaDe, lerIdentidade, paletaDe } from "@/lib/identidade";
 
 /*
  * A carta do clube. Na frente, quem ele é: foto ou selo, nome e frase. No verso,
- * os números e quem faz parte. No computador ela fica numa coluna ao lado.
+ * os números e quem faz parte.
  */
 
 const face = "absolute inset-0 flex flex-col rounded-[24px] bg-bordo px-4 py-3 text-creme [backface-visibility:hidden]";
@@ -65,7 +65,7 @@ export function CartaDoClube() {
     </div>
   );
   return (
-    <section aria-label={`carta do clube ${clube.nome}`} className="h-[360px] [perspective:1400px] lg:h-[420px]">
+    <section aria-label={`carta do clube ${clube.nome}`} className="h-[360px] [perspective:1400px]">
       {/* tocar em qualquer parte vira; os links e o botão continuam funcionando sozinhos */}
       <div
         onClick={(e) => {
@@ -88,7 +88,7 @@ export function CartaDoClube() {
         </div>
         <div inert={!virada} className={`${face} [transform:rotateY(180deg)]`}>
           <p className="font-revista text-[18px] italic">sobre o clube</p>
-          <div className="flex min-h-0 flex-1 flex-col justify-center gap-4">
+          <div className="mx-auto flex min-h-0 w-full max-w-[440px] flex-1 flex-col justify-center gap-4">
             <dl className="grid grid-cols-3 border-y border-creme/20 py-2.5 text-center">
               {numeros.map(([n, rotulo]) => (
                 <div key={rotulo} className="flex flex-col-reverse">

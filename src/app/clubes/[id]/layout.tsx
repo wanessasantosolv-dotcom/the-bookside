@@ -3,7 +3,6 @@
 import { useParams, usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { AppShell } from "@/components/AppShell";
-import { CartaDoClube } from "@/components/clube/CartaDoClube";
 import { ClubeProvedor } from "@/components/clube/Contexto";
 import { PeleDoClube } from "@/components/clube/Pele";
 import { TopoDoClube } from "@/components/clube/Topo";
@@ -23,19 +22,8 @@ export default function ClubeLayout({ children }: { children: ReactNode }) {
         <ComConta>
           <ClubeProvedor id={id}>
             <PeleDoClube>
-              {comTopo ? (
-                <div className="flex flex-1 flex-col lg:grid lg:grid-cols-[260px_minmax(0,1fr)] lg:items-start lg:gap-6 lg:pt-3 xl:grid-cols-[290px_minmax(0,1fr)]">
-                  <aside className="sticky top-6 hidden lg:block">
-                    <CartaDoClube />
-                  </aside>
-                  <div className="flex min-w-0 flex-1 flex-col lg:self-stretch">
-                    <TopoDoClube />
-                    {children}
-                  </div>
-                </div>
-              ) : (
-                children
-              )}
+              {comTopo ? <TopoDoClube /> : null}
+              {children}
             </PeleDoClube>
           </ClubeProvedor>
         </ComConta>
