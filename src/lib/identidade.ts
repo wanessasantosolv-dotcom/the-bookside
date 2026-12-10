@@ -613,8 +613,7 @@ export function estiloDaIdentidade(id: Identidade, modoEscuro = modoEscuroAtual(
     "--club-heading-font": tipo.familia,
     "--club-heading-weight": String(tipo.peso),
     "--club-heading-style": (perfil ? perfil.italico : tipo.italico) ? "italic" : "normal",
-    // o fundo suave do cartão do clube, como a frente da carteirinha do perfil
-    "--club-capa": escura ? p.superficie : misturar(p.destaque, p.fundo, 0.55),
+
     "--club-card-radius": `${t.raio}px`,
     "--club-banner": bannerDe(id, p, modoEscuro),
     "--club-pattern": padraoCss(padraoDe(id).tipo, corDoPapel(p, padraoDe(id).cor), padraoDe(id).escala, padraoDe(id).intensidade) ?? "none",

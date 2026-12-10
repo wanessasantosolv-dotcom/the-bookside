@@ -136,15 +136,15 @@ function Editar() {
     <>
       {/* o clube como vai ficar */}
       <div style={estilo} className="mt-4">
-        <div className="flex flex-col items-center rounded-[20px] bg-[var(--club-capa,var(--color-rosa-fundo))] px-5 py-5 text-ameixa">
+        <div className="flex flex-col items-center rounded-[20px] bg-bordo px-5 py-5 text-creme">
           {!comSelo ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={v.foto!} alt="" className="block size-[104px] rounded-full border-4 border-creme object-cover" />
           ) : (
-            <Emblema nome={v.nome || clube.nome} e={emblema} paleta={paletaDe(id)} furo="var(--club-capa, var(--color-rosa-fundo))" tamanho={104} className="block" />
+            <Emblema nome={v.nome || clube.nome} e={{ ...emblema, fundo: emblema.tinta, tinta: emblema.fundo }} paleta={paletaDe(id)} furo="var(--color-bordo)" tamanho={104} className="block" />
           )}
-          <input aria-label="Nome do clube" value={v.nome} maxLength={60} onChange={(e) => mudar({ nome: e.target.value })} placeholder="nome do clube" className="nome-do-clube mt-3 block h-11 w-full border-b border-dashed border-ameixa/30 bg-transparent text-center text-[24px] outline-none placeholder:text-ameixa/50 focus:border-solid focus:border-ameixa" />
-          <input aria-label="Frase do clube" value={v.frase} maxLength={90} onChange={(e) => mudar({ frase: e.target.value })} placeholder="a frase do clube" className="block h-11 w-full border-b border-dashed border-ameixa/30 bg-transparent text-center font-revista text-[18px] italic outline-none placeholder:text-ameixa/50 focus:border-solid focus:border-ameixa" />
+          <input aria-label="Nome do clube" value={v.nome} maxLength={60} onChange={(e) => mudar({ nome: e.target.value })} placeholder="nome do clube" className="nome-do-clube mt-3 block h-11 w-full border-b border-dashed border-creme/40 bg-transparent text-center text-[24px] outline-none placeholder:text-creme/60 focus:border-solid focus:border-creme" />
+          <input aria-label="Frase do clube" value={v.frase} maxLength={90} onChange={(e) => mudar({ frase: e.target.value })} placeholder="a frase do clube" className="block h-11 w-full border-b border-dashed border-creme/40 bg-transparent text-center font-revista text-[18px] italic outline-none placeholder:text-creme/60 focus:border-solid focus:border-creme" />
         </div>
       </div>
       <input

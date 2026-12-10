@@ -31,17 +31,19 @@ function Cabeca({ titulo, children }: { titulo: string; children: React.ReactNod
 function CapaPronta({ id, nome, foto, aoTocarFoto }: { id: Identidade; nome: string; foto?: string | null; aoTocarFoto?: () => void }) {
   const Foto = aoTocarFoto ? "button" : "div";
   return (
-    <div style={estiloDaIdentidade(id)} className="flex items-center gap-3 rounded-[20px] bg-[var(--club-capa)] p-4 text-ameixa">
+    <div style={estiloDaIdentidade(id)} className="overflow-hidden rounded-[20px]">
+      <div className="flex items-center gap-3 bg-bordo p-4 text-creme">
       <Foto {...(aoTocarFoto ? { type: "button" as const, onClick: aoTocarFoto, "aria-label": foto ? "Trocar a foto do clube" : "Pôr uma foto do clube" } : {})} className="relative block flex-none">
         {foto ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={foto} alt="" className="block size-[76px] rounded-full border-4 border-creme object-cover" />
         ) : (
-          <Emblema nome={nome} e={emblemaDe(id, nome)} paleta={paletaDe(id)} furo="var(--club-capa)" tamanho={76} className="block" />
+          <Emblema nome={nome} e={{ ...emblemaDe(id, nome), fundo: emblemaDe(id, nome).tinta, tinta: emblemaDe(id, nome).fundo }} paleta={paletaDe(id)} furo="var(--color-bordo)" tamanho={76} className="block" />
         )}
         {aoTocarFoto ? <Mais pequeno /> : null}
       </Foto>
       <p className="nome-do-clube line-clamp-2 min-w-0 text-[24px] leading-tight break-words">{nome}</p>
+      </div>
     </div>
   );
 }
