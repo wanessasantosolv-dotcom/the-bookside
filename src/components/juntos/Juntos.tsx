@@ -97,7 +97,7 @@ function EmDupla() {
       {consulta.erro ? <ErroOuFalta erro={consulta.erro} onTentar={consulta.recarregar} /> : !consulta.dados || !eu ? (
         <div aria-busy className="h-[90px] animate-pulse rounded-[18px] bg-creme-quente" />
       ) : consulta.dados.abertas.length ? (
-        <ul className="grid gap-2">{consulta.dados.abertas.slice(0, 3).map((l) => <Dupla key={l.id} l={l} eu={eu} recados={novos(l.id)} />)}</ul>
+        <ul className="grid grid-cols-1 gap-2">{consulta.dados.abertas.slice(0, 3).map((l) => <Dupla key={l.id} l={l} eu={eu} recados={novos(l.id)} />)}</ul>
       ) : (
         <Convite cor="manteiga" chamada="leia em" destaque="dupla" texto="escolha um livro e chame alguém para ler com você" href="/co-read/novo" botao="convidar alguém" />
       )}

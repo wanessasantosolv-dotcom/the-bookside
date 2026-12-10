@@ -90,9 +90,9 @@ export function TopoDoClube() {
         {carta ? <div className="mt-2"><CartaDoClube semTopo /></div> : null}
       </div>
       <nav aria-label="Seções do clube" className="px-4 lg:sticky lg:top-0 lg:z-20 lg:bg-creme lg:px-0 lg:pt-3">
-        <div className="flex justify-center gap-7 max-[360px]:gap-4">
+        <div className="flex lg:justify-center lg:gap-7">
           {abas.map((a) => (
-            <Link key={a.href} href={a.href} aria-current={a.ativa ? "page" : undefined} className={`flex min-h-11 flex-col items-center justify-center gap-1 text-[14px] ${a.ativa ? "font-bold text-ameixa" : "text-cinza"}`}>
+            <Link key={a.href} href={a.href} aria-current={a.ativa ? "page" : undefined} className={`flex min-h-11 flex-col items-center justify-center gap-1 text-[14px] max-lg:flex-1 ${a.ativa ? "font-bold text-ameixa" : "text-cinza"}`}>
               {a.nome}
               <span aria-hidden className={`h-[3px] w-4 rounded-full ${a.ativa ? "bg-bordo" : ""}`} />
             </Link>

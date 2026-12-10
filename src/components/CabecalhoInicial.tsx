@@ -24,11 +24,11 @@ export function CabecalhoInicial({ ativa }: { ativa: (typeof ABAS)[number]["id"]
           <BotaoNovidades />
         </div>
       </div>
-      <nav aria-label="Seções" className="flex justify-center gap-6 px-3 max-[360px]:gap-4 lg:gap-11">
+      <nav aria-label="Seções" className="flex px-3 lg:justify-center lg:gap-11">
         {ABAS.map((a) => {
           const on = a.id === ativa;
           return (
-            <Link key={a.id} href={a.href} data-tour={`topo-${a.id}`} aria-current={on ? "page" : undefined} className={`flex min-h-11 flex-col items-center justify-center gap-0.5 text-[14px] ${on ? "font-bold text-ameixa" : "text-cinza"}`}>
+            <Link key={a.id} href={a.href} data-tour={`topo-${a.id}`} aria-current={on ? "page" : undefined} className={`flex min-h-11 flex-col items-center justify-center gap-0.5 text-[14px] max-lg:flex-1 ${on ? "font-bold text-ameixa" : "text-cinza"}`}>
               {a.nome}
               <span aria-hidden className={`h-[3px] w-4 rounded-full ${on ? "bg-bordo" : "invisible"}`} />
             </Link>
