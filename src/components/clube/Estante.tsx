@@ -2,10 +2,9 @@
 
 import { Titulo } from "@/components/ui/Titulo";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { CapaAuto } from "@/components/CapaAuto";
 import { BuscarLivro } from "@/components/clube/BuscarLivro";
-import { GradeSelos, selos, useDadosDoClube } from "@/components/clube/Conquistas";
 import { useClube } from "@/components/clube/Contexto";
 import { PeriodoDoClube, useAnosDoClube } from "@/components/clube/Periodo";
 import { anoDe } from "@/components/clube/Conquistas";
@@ -127,27 +126,6 @@ export function Lidos() {
           );
         })}
       </ul>
-    </section>
-  );
-}
-
-
-/** Os selos coletivos, na estante: o que o clube conquistou lendo junto. */
-export function SelosDaEstante() {
-  const { clube, membros, livros, encontros } = useClube();
-  const d = useDadosDoClube();
-  const lista = useMemo(() => (d ? selos(clube, membros, livros, encontros, d) : []), [d, clube, membros, livros, encontros]);
-  if (!d) return null;
-  const ganhos = lista.filter((s) => s.valor >= s.meta).length;
-  return (
-    <section aria-labelledby="selos" className="mt-10">
-      <Titulo id="selos">
-        selos do clube <span className="text-[15px] text-cinza">· {ganhos} de {lista.length}</span>
-      </Titulo>
-      <p className="mt-1 text-[13px] text-cinza">Conquistas de todo mundo junto.</p>
-      <div className="mt-4">
-        <GradeSelos lista={lista} />
-      </div>
     </section>
   );
 }
