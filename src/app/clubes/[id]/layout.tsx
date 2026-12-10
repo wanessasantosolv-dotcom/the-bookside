@@ -18,22 +18,28 @@ export default function ClubeLayout({ children }: { children: ReactNode }) {
   const comTopo = !/\/(ajustes|bem-vinda)$/.test(rota);
   return (
     <AppShell aba="clubes">
-      <div className="mx-auto flex w-full max-w-[720px] flex-1 flex-col pb-10 lg:max-w-[1120px] lg:px-10">
+      <div className={`mx-auto flex w-full max-w-[720px] flex-1 flex-col pb-10 ${comTopo ? "lg:max-w-[1600px] lg:px-8" : "lg:max-w-[1120px] lg:px-10"}`}>
         {/* o clube tem as próprias ações: sem o + flutuante por cima */}
         <span data-rodape-acao hidden />
         <ComConta>
           <ClubeProvedor id={id}>
             <PeleDoClube>
               {comTopo ? (
-                <div className="flex flex-1 flex-col lg:grid lg:grid-cols-[260px_minmax(0,1fr)] lg:items-start lg:gap-6 lg:pt-3 xl:grid-cols-[290px_minmax(0,1fr)]">
-                  <aside className="hidden space-y-3 lg:block">
+                /* no computador: a carta e o calendário ficam parados; só o meio rola */
+                <div className="flex flex-1 flex-col lg:grid lg:grid-cols-[300px_minmax(0,1fr)] lg:items-start lg:gap-6 lg:pt-3 xl:grid-cols-[320px_minmax(0,1fr)_290px]">
+                  <aside className="sticky top-3 hidden max-h-[calc(100dvh-24px)] space-y-3 overflow-y-auto lg:block">
                     <CartaDoClube alta />
-                    <CalendarioDoClube />
+                    <div className="xl:hidden">
+                      <CalendarioDoClube />
+                    </div>
                   </aside>
                   <div className="flex min-w-0 flex-1 flex-col lg:self-stretch">
                     <TopoDoClube />
                     {children}
                   </div>
+                  <aside className="sticky top-3 hidden xl:block">
+                    <CalendarioDoClube />
+                  </aside>
                 </div>
               ) : (
                 children

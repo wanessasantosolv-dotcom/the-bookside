@@ -57,7 +57,7 @@ export function TopoDoClube() {
   ];
   const icone = "grid size-10 place-items-center text-[22px] leading-none";
   return (
-    <header>
+    <header className="lg:contents">
       {/* no início a carta aparece inteira; nas outras abas, só a faixa. No computador a carta fica na coluna ao lado */}
       {inicio ? (
         <div className="px-4 pt-3 lg:hidden">
@@ -78,7 +78,7 @@ export function TopoDoClube() {
         </div>
               </div>
       )}
-      <nav aria-label="Seções do clube" className="mt-1 border-b border-linha lg:mx-auto lg:mt-4 lg:w-full lg:max-w-[720px]">
+      <nav aria-label="Seções do clube" className="mt-1 border-b border-linha lg:sticky lg:top-0 lg:z-20 lg:mt-0 lg:bg-creme lg:pt-2">
         <div className="grid grid-cols-3">
           {abas.map((a) => (
             <Link key={a.href} href={a.href} aria-current={a.ativa ? "page" : undefined} className="flex min-h-11 items-center justify-center text-[14px]">
@@ -88,7 +88,7 @@ export function TopoDoClube() {
         </div>
       </nav>
       {inicio ? (
-        <div className="mt-3 px-4 lg:mx-auto lg:w-full lg:max-w-[720px] lg:px-0">
+        <div className="mt-3 px-4 lg:mx-auto lg:w-full lg:px-0">
           <BlocoDaFase />
         </div>
       ) : null}

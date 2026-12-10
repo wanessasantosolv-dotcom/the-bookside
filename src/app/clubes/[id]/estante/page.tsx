@@ -9,7 +9,7 @@ import { useClube } from "@/components/clube/Contexto";
 export default function EstantePage() {
   const { lidos, organizo } = useClube();
   return (
-    <div className="space-y-4 px-4 pt-4 lg:mx-auto lg:w-full lg:max-w-[720px] lg:px-0">
+    <div className="space-y-4 px-4 pt-4 lg:mx-auto lg:w-full lg:max-w-none lg:px-0">
       {/* no computador os favoritos já estão na carta ao lado */}
       <div className="empty:hidden lg:hidden"><OQueAmamos /></div>
       <LidosSemMim />

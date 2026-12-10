@@ -62,15 +62,17 @@ export function CartaDoClube({ alta = false }: { alta?: boolean }) {
       {virada ? "voltar ↻" : "virar ↻"}
     </button>
   );
+  // os números em uma linha só, separados pela estrela da marca
   const placar = (
-    <dl className="grid w-full grid-cols-3 border-y border-creme/20 py-2.5 text-center">
-      {numeros.map(([n, rotulo]) => (
-        <div key={rotulo} className="flex flex-col-reverse">
-          <dt className="text-[12px] opacity-75">{rotulo}</dt>
-          <dd className="font-revista text-[22px] leading-tight">{n}</dd>
-        </div>
+    <ul className="flex w-full flex-wrap items-baseline justify-center gap-x-2 gap-y-1 text-[12px]">
+      {numeros.map(([n, rotulo], i) => (
+        <li key={rotulo} className="flex items-baseline gap-1 whitespace-nowrap">
+          {i ? <Estrela className="mr-1 size-[10px] self-center text-[var(--club-estrela,#ecaabb)]" /> : null}
+          <b className="font-revista text-[19px] font-normal">{n}</b>
+          <span className="opacity-80">{rotulo}</span>
+        </li>
       ))}
-    </dl>
+    </ul>
   );
   const topo = (
     <div className="flex items-center justify-between">
@@ -79,7 +81,7 @@ export function CartaDoClube({ alta = false }: { alta?: boolean }) {
     </div>
   );
   return (
-    <section aria-label={`carta do clube ${clube.nome}`} className={`[perspective:1400px] ${alta ? (amados.length ? "h-[580px]" : "h-[460px]") : "h-[360px]"}`}>
+    <section aria-label={`carta do clube ${clube.nome}`} className={`[perspective:1400px] ${alta ? (amados.length ? "h-[clamp(580px,calc(100dvh-24px),760px)]" : "h-[clamp(460px,calc(100dvh-24px),640px)]") : "h-[360px]"}`}>
       {/* tocar em qualquer parte vira; os links e o botão continuam funcionando sozinhos */}
       <div
         onClick={(e) => {
