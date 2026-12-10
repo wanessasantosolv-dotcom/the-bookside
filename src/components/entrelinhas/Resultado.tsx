@@ -11,10 +11,10 @@ import { compartilharCarta, type FormatoPeca } from "@/components/entrelinhas/co
 import { CapaLivro } from "@/components/CapaLivro";
 import { cartasDoClube, cartasDosAmigos, contagemDasCartas, type PessoaComCarta } from "@/lib/cartas-amigos";
 import { corDoLivro } from "@/lib/cores";
-import { criarDesafio, diaHoje } from "@/lib/desafios";
+import { criarDesafio, diaHoje, meusDesafios } from "@/lib/desafios";
 import { CARTAS, CATALOGO, ehCarta, nomeDaCarta, pontuar, type CartaId, type Forma } from "@/lib/entrelinhas";
 import { DESAFIO_DA_CARTA, FICHA, GENEROS_DA_CARTA, OPOSTA, PROXIMA, ROTULOS_FICHA, partesDoGrifo } from "@/lib/entrelinhas-conteudo";
-import { marcarVisibilidade } from "@/lib/entrelinhas-store";
+import { marcarVisibilidade, useEntrelinhas } from "@/lib/entrelinhas-store";
 import { generosValidosDoLivro } from "@/lib/genero-seguro";
 import { usePerfil } from "@/lib/perfil-store";
 import { useMeuId } from "@/lib/social";
@@ -36,6 +36,13 @@ function Avatar({ p, cor }: { p: PessoaComCarta["pessoa"]; cor: string }) {
       {p.foto ? <img src={p.foto} alt="" className="size-full object-cover" /> : (p.nome ?? p.usuario ?? "?").slice(0, 1).toUpperCase()}
     </span>
   );
+}
+
+/** os desafios de carta em que participo e que ainda valem */
+async function desafiosDeCarta(): Promise<Record<string, string>> {
+  const { desafios, participo } = await meusDesafios();
+  const hoje = diaHoje();
+  return Object.fromEntries(desafios.filter((x) => x.modelo?.startsWith("carta-") && participo.has(x.id) && x.fim >= hoje).map((x) => [x.modelo!, x.id]));
 }
 
 export function ResultadoCarta({
@@ -77,11 +84,14 @@ export function ResultadoCarta({
   const [aviso, setAviso] = useState<string | null>(null);
   const [formato, setFormato] = useState<FormatoPeca>("stories");
   const [gerando, setGerando] = useState(false);
-  const [desafio, setDesafio] = useState<{ carta: CartaId; id: string } | "criando" | null>(null);
+  const [criando, setCriando] = useState(false);
+  // os desafios de carta em que já estou (modelo → id); null enquanto consulta
+  const [meusDaCarta, setMeusDaCarta] = useState<Record<string, string> | null>(null);
   const [amigos, setAmigos] = useState<PessoaComCarta[]>([]);
   const [clube, setClube] = useState<{ nome: string; cartas: PessoaComCarta[] } | null>(null);
   const [geral, setGeral] = useState<Record<CartaId, number> | null>(null);
   const aberta = fase === "aberta";
+  const temCarta = useEntrelinhas((s) => !!s.resultado);
   const jaGuardada = noPerfil?.carta === minha;
 
   useEffect(() => {
@@ -90,6 +100,15 @@ export function ResultadoCarta({
     cartasDosAmigos().then((r) => vivo && setAmigos(r), () => {});
     cartasDoClube().then((r) => vivo && setClube(r), () => {});
     contagemDasCartas().then((r) => vivo && setGeral(r), () => {});
+    return () => {
+      vivo = false;
+    };
+  }, [eu, consulta]);
+
+  useEffect(() => {
+    if (!eu || consulta) return;
+    let vivo = true;
+    desafiosDeCarta().then((r) => vivo && setMeusDaCarta(r), () => vivo && setMeusDaCarta({}));
     return () => {
       vivo = false;
     };
@@ -130,13 +149,17 @@ export function ResultadoCarta({
   }
 
   async function comecarDesafio() {
-    setDesafio("criando");
+    setCriando(true);
+    const modelo = `carta-${k}`;
     try {
-      const id = await criarDesafio({ titulo: d.titulo, tipo: "livros", meta: d.meta, inicio: diaHoje(), fim: `${new Date().getFullYear()}-12-31`, modelo: `carta-${k}` });
-      setDesafio({ carta: k, id });
+      // confere de novo antes de criar (outra aba ou outro aparelho)
+      const ja = await desafiosDeCarta();
+      const id = ja[modelo] ?? (await criarDesafio({ titulo: d.titulo, tipo: "livros", meta: d.meta, inicio: diaHoje(), fim: `${new Date().getFullYear()}-12-31`, modelo }));
+      setMeusDaCarta({ ...ja, [modelo]: id });
     } catch {
-      setDesafio(null);
       setAviso("Não foi possível começar o desafio agora.");
+    } finally {
+      setCriando(false);
     }
   }
 
@@ -205,8 +228,8 @@ export function ResultadoCarta({
               ) : null}
 
               {consulta ? (
-                <Link href="/nas-entrelinhas" className="mt-6 inline-flex min-h-11 items-center rounded-full bg-bordo px-5 text-[15px] font-semibold text-creme">
-                  Descobrir minha carta
+                <Link href={temCarta ? "/nas-entrelinhas?ver=carta" : "/nas-entrelinhas"} className="mt-6 inline-flex min-h-11 items-center rounded-full bg-bordo px-5 text-[15px] font-semibold text-creme">
+                  {temCarta ? "Ver minha carta" : "Descobrir minha carta"}
                 </Link>
               ) : k !== minha ? (
                 <button type="button" onClick={() => espiar(minha)} className="mt-6 min-h-11 rounded-full bg-bordo px-5 text-[15px] font-semibold text-creme">
@@ -270,14 +293,15 @@ export function ResultadoCarta({
                     <Estrela cor={DESENHOS[k].g} tamanho={64} />
                     <div className="min-w-0">
                       <p className="text-[17px] font-semibold">{d.titulo}</p>
-                      <p className="mt-0.5 mb-2.5 text-[14px]">{d.texto} Até o fim do ano.</p>
-                      {typeof desafio === "object" && desafio?.carta === k ? (
-                        <Link href={`/desafios/${desafio.id}`} className="inline-flex min-h-10 items-center rounded-full bg-creme-quente px-4 text-[14px] font-semibold text-bordo">
-                          ✓ começou · ver desafio
+                      <p className="mt-0.5 text-[14px]">{d.texto} Até o fim do ano.</p>
+                      <p className="mt-1 mb-2.5 text-[12px] text-cinza">O app conta os livros concluídos; a regra é com você.</p>
+                      {meusDaCarta?.[`carta-${k}`] ? (
+                        <Link href={`/desafios/${meusDaCarta[`carta-${k}`]}`} className="inline-flex min-h-10 items-center rounded-full bg-creme-quente px-4 text-[14px] font-semibold text-bordo">
+                          ver desafio
                         </Link>
                       ) : eu ? (
-                        <button type="button" onClick={comecarDesafio} disabled={desafio === "criando"} className="min-h-10 rounded-full bg-bordo px-4 text-[14px] font-semibold text-creme disabled:opacity-60">
-                          {desafio === "criando" ? "começando…" : "começar desafio"}
+                        <button type="button" onClick={comecarDesafio} disabled={criando || !meusDaCarta} className="min-h-10 rounded-full bg-bordo px-4 text-[14px] font-semibold text-creme disabled:opacity-60">
+                          {criando ? "começando…" : "começar desafio"}
                         </button>
                       ) : (
                         <p className="text-[13px] text-cinza">Com uma conta, o desafio entra nos seus desafios.</p>
@@ -329,14 +353,14 @@ export function ResultadoCarta({
                         const pct = Math.round((pontos[x] / total) * 100);
                         return (
                           <div key={x} className={`${bloco} grid grid-cols-[54px_1fr] items-center gap-3.5 p-2.5`}>
-                            <ArteCarta carta={x} largura={54} decorativa />
+                            <ArteCarta carta={x} forma={forma} largura={54} decorativa />
                             <div>
                               <p className="flex justify-between text-[15px] font-semibold">
                                 <span>{nomeDaCarta(x, forma)}</span>
                                 <span>{pct}%</span>
                               </p>
                               <span className="mt-2 block h-2.5 overflow-hidden rounded-full bg-papel">
-                                <i className={css.barra} ref={(el) => void (el && requestAnimationFrame(() => (el.style.width = `${Math.min(100, pct * 2.2)}%`)))} style={{ "--c": DESENHOS[x].g } as CSSProperties} />
+                                <i className={css.barra} ref={(el) => void (el && requestAnimationFrame(() => (el.style.width = `${Math.min(100, pct)}%`)))} style={{ "--c": DESENHOS[x].g } as CSSProperties} />
                               </span>
                             </div>
                           </div>

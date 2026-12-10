@@ -17,8 +17,8 @@ Uma área por vez: investigar → propor → **esperar aprovação** → impleme
 | 7 | Perfil e aparência | P2 | Aguardando validação | testar no iPhone (virar carteirinha e salvar imagem), edição de favoritos e segundo aparelho; no “automático” a estante do visitante segue a cor do tema e a sua não | Baixa/média | — | persistência e Safari conferidos |
 | 8 | Temas dos clubes | P2 | Não analisada | seis temas distintos e completos | Média | — | temas aplicados em todas as telas |
 | 9 | Compartilhar e stories | P2 | Aguardando validação | testar no iPhone (compartilhar e salvar imagem, principalmente em conquistas e nas entrelinhas); convite do clube não analisado | Média | — | testado no iPhone |
-| 10 | Personalidade literária | P2 | Não analisada | revisar grifos e quadro final | Baixa | — | oito cartas conferidas |
-| 11 | Animações | P2 | Analisada em parte | a de sequência de leitura não é acionada | Baixa | 3 | seis eventos disparando uma vez |
+| 10 | Personalidade literária | P2 | Aguardando validação | testar na conta real o desafio da carta e a carta de outra pessoa; compartilhar no iPhone | Baixa | — | oito cartas conferidas |
+| 11 | Animações | P2 | Aguardando validação | meta comemorada uma vez e mascote de cada selo corrigidos; falta testar desafio, favorito e iPhone | Baixa | 3 | seis eventos disparando uma vez |
 | 12 | Design e responsividade | P2 | Analisada em parte | vazio no início do computador | Média | 4 | revisão em 390 e 1440 |
 | 13 | Journal | P3 | Em pausa | templates, filtros, capas, menu; `/caderno` x `/journal` | — | — | a definir |
 | 14 | Novas funcionalidades | P3 | Não analisada | — | — | — | — |

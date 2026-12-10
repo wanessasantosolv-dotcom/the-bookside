@@ -10,6 +10,7 @@ import { DESENHOS, estrela } from "@/components/entrelinhas/desenhos";
 import { movimentoReduzido, vibrar } from "@/components/entrelinhas/Baralho";
 import { ResultadoCarta } from "@/components/entrelinhas/Resultado";
 import { useHidratado } from "@/components/PerfilHidratacao";
+import { usePerfil } from "@/lib/perfil-store";
 import { afinidade, DESEMPATE, ehCarta, PERGUNTAS, respondidas, type Alternativa, type CartaId } from "@/lib/entrelinhas";
 import { retomarDaNuvem, useEntrelinhas } from "@/lib/entrelinhas-store";
 
@@ -51,7 +52,7 @@ export function Oraculo() {
 
   if (!pronto || !perfilPronto) return <div className="min-h-dvh bg-creme" />;
 
-  if (!revelada && ehCarta(deOutra) && deOutra !== resultado?.carta) {
+  if (!revelada && ehCarta(deOutra)) {
     return <ResultadoCarta key="consulta" carta={deOutra} afinidade={null} execucaoId="" consulta formaDaOutra={formaParam === "m" || formaParam === "f" ? formaParam : null} refazer={() => router.push("/nas-entrelinhas")} />;
   }
 
@@ -104,6 +105,7 @@ export function Oraculo() {
 /* ───────── abertura ───────── */
 
 function Abertura({ emAndamento, temResultado, comecar, continuar, recomecar }: { emAndamento: number | null; temResultado: boolean; comecar: () => void; continuar: () => void; recomecar: () => void }) {
+  const tratamento = usePerfil((s) => s.tratamento);
   return (
     <main className="flex min-h-dvh flex-col bg-creme font-sans text-ameixa">
       <header className="mx-auto flex h-14 w-full max-w-[600px] flex-none items-center px-3 pt-[env(safe-area-inset-top)]">
@@ -115,7 +117,7 @@ function Abertura({ emAndamento, temResultado, comecar, continuar, recomecar }: 
         <div aria-hidden className="relative mt-1.5 grid h-[250px] w-full place-items-center">
           {(["D", "W", "S", "E"] as const).map((c, n) => (
             <div key={c} className="shadow-[0_10px_22px_#2726252b] [grid-area:1/1]" style={{ transform: `rotate(${(n - 1.5) * 12}deg) translateY(${Math.abs(n - 1.5) * 10}px)`, transformOrigin: "50% 120%" }}>
-              <ArteCarta carta={c} largura={128} decorativa />
+              <ArteCarta carta={c} forma={tratamento} largura={128} decorativa />
             </div>
           ))}
         </div>
