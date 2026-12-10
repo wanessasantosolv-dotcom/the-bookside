@@ -30,8 +30,8 @@ export function AppShell({
   return (
     <div
       style={style}
-      className={`min-h-dvh lg:bg-creme lg:[--altura-menu:100px] lg:[--topo:76px] ${
-        menuCelular ? "[--altura-menu:calc(68px+env(safe-area-inset-bottom))]" : ""
+      className={`min-h-dvh lg:bg-creme lg:[--altura-menu:90px] lg:[--topo:76px] ${
+        menuCelular ? "[--altura-menu:calc(54px+max(0px,env(safe-area-inset-bottom)-12px))]" : ""
       } ${className}`}
     >
       <ExigeConta />

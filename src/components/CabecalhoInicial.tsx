@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { BotaoNovidades, IconeBusca } from "@/components/AppShell";
-import { Estrela } from "@/components/numeros/jornada/Pecas";
 
 const ABAS = [
   { id: "inicio", href: "/inicio", nome: "início" },
@@ -11,7 +10,7 @@ const ABAS = [
   { id: "listas", href: "/listas", nome: "listas" },
 ] as const;
 
-/** o topo das quatro telas do início: marca, busca, sino e o menu com a estrela, dentro da própria tela */
+/** o topo das quatro telas do início: marca, busca, sino e o menu, dentro da própria tela */
 export function CabecalhoInicial({ ativa }: { ativa: (typeof ABAS)[number]["id"] }) {
   return (
     <header data-topo-inicial className="mx-auto w-full max-w-[1120px] pt-[env(safe-area-inset-top)] font-sans lg:px-8 lg:pt-3">
@@ -31,7 +30,7 @@ export function CabecalhoInicial({ ativa }: { ativa: (typeof ABAS)[number]["id"]
           return (
             <Link key={a.id} href={a.href} data-tour={`topo-${a.id}`} aria-current={on ? "page" : undefined} className={`flex min-h-11 flex-col items-center justify-center gap-0.5 text-[14px] ${on ? "font-bold text-ameixa" : "text-cinza"}`}>
               {a.nome}
-              <Estrela className={`size-2.5 ${on ? "text-bordo" : "invisible"}`} />
+              <span aria-hidden className={`h-[3px] w-4 rounded-full ${on ? "bg-bordo" : "invisible"}`} />
             </Link>
           );
         })}

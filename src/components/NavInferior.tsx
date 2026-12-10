@@ -6,15 +6,29 @@ import { PontoNovidades } from "@/components/social/AvisoNovidades";
 import { Avatar } from "@/components/social/Pessoas";
 import { usePerfil } from "@/lib/perfil-store";
 
-const CASA = <path d="M3 10l9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z" />;
-const LOMBADAS = <path d="M4 4v16M8 8v12M12 6v14M16 6l4 14" />;
-const LIVRO_ABERTO = <path d="M12 6.5C10 5 7 4.5 3 4.5v14c4 0 7 .5 9 2 2-1.5 5-2 9-2v-14c-4 0-7 .5-9 2zM12 6.5v14" />;
+/* ícones da barra: contorno quando parado, cheio na tela em que você está */
+const CASA = <path d="M3.8 10.4 12 3.800l8.200 6.600V19a1.600 1.600 0 0 1-1.600 1.600h-3.900V15.400a2.500 2.500 0 0 0-5 0v5.200H5.400A1.600 1.600 0 0 1 3.800 19z" />;
+const LIVROS = (
+  <>
+    <rect x="3.2" y="4" width="4.8" height="16.400" rx="1.400" />
+    <rect x="9.6" y="6.600" width="4.8" height="13.800" rx="1.400" />
+    <rect x="16.100" y="5.200" width="4.4" height="15.200" rx="1.400" transform="rotate(-11 18.300 12.800)" />
+  </>
+);
+const DUAS = (
+  <>
+    <circle cx="9" cy="8.200" r="3.700" />
+    <path d="M2.8 19.900c0-3.600 2.700-5.900 6.200-5.900s6.200 2.300 6.200 5.900z" />
+    <circle cx="17" cy="9.300" r="2.700" />
+    <path d="M17.400 14.500c2.400.1 3.900 2 3.900 4.700h-3.200" />
+  </>
+);
 
 /** o menu do site: duas de cada lado e o + no meio. Comunidade, explorar e listas ficam no topo. */
 export const ITENS_DA_BARRA = [
   { id: "inicio", href: "/inicio", rotulo: "início", icone: CASA },
-  { id: "estantes", href: "/estantes", rotulo: "estantes", icone: LOMBADAS },
-  { id: "juntos", href: "/juntos", rotulo: "juntos", icone: LIVRO_ABERTO },
+  { id: "estantes", href: "/estantes", rotulo: "estantes", icone: LIVROS },
+  { id: "juntos", href: "/juntos", rotulo: "juntos", icone: DUAS },
   { id: "perfil", href: "/perfil", rotulo: "você", icone: null },
 ] as const;
 
@@ -41,13 +55,13 @@ function Item({ a, on }: { a: (typeof ITENS_DA_BARRA)[number]; on: boolean }) {
       className={`relative grid h-full min-w-0 flex-1 place-items-center ${on ? "text-bordo" : "text-cinza"}`}
     >
       {a.icone ? (
-        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={on ? 2.2 : 1.6} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+        <svg width="25" height="25" viewBox="0 0 24 24" fill={on ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
           {a.icone}
         </svg>
       ) : (
-        <Avatar pessoa={{ id: "eu", usuario, nome, foto }} tamanho={30} className={`border-2 ${on ? "border-bordo" : "border-transparent"}`} />
+        <Avatar pessoa={{ id: "eu", usuario, nome, foto }} tamanho={27} className={`border-2 ${on ? "border-bordo" : "border-transparent"}`} />
       )}
-      {a.id === "inicio" ? <PontoNovidades className="top-3 right-1/4" /> : null}
+      {a.id === "inicio" ? <PontoNovidades className="top-2.5 right-1/4" /> : null}
     </Link>
   );
 }
@@ -57,8 +71,8 @@ export function NavInferior({ ativa }: { ativa: Aba }) {
   const atual = NA_BARRA[ativa];
   const [inicio, estantes, juntos, voce] = ITENS_DA_BARRA;
   return (
-    <div className="fixed inset-x-0 bottom-0 z-30 mx-auto h-[var(--altura-menu)] w-full max-w-[720px] border-t border-linha bg-creme-quente pb-[env(safe-area-inset-bottom)] select-none [transform:translateZ(0)] lg:bottom-5 lg:h-[68px] lg:w-[430px] lg:rounded-full lg:border lg:pb-0 lg:shadow-[0_16px_30px_-18px_rgba(56,30,37,.45)] lg:[transform:none]">
-      <nav aria-label="Principal" className="relative mx-auto flex h-[67px] max-w-[460px] items-center px-2 lg:h-full lg:px-4">
+    <div className="fixed inset-x-0 bottom-0 z-30 mx-auto h-[var(--altura-menu)] w-full max-w-[720px] border-t border-linha bg-creme-quente pb-[max(0px,calc(env(safe-area-inset-bottom)-12px))] select-none [transform:translateZ(0)] lg:bottom-5 lg:h-[58px] lg:w-[430px] lg:rounded-full lg:border lg:pb-0 lg:shadow-[0_16px_30px_-18px_rgba(56,30,37,.45)] lg:[transform:none]">
+      <nav aria-label="Principal" className="relative mx-auto flex h-[53px] max-w-[460px] items-center px-2 lg:h-full lg:px-4">
         <Item a={inicio} on={atual === inicio.id} />
         <Item a={estantes} on={atual === estantes.id} />
         <div data-botao-mais className="flex-none"><BotaoMais /></div>
