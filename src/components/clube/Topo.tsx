@@ -58,13 +58,13 @@ export function TopoDoClube() {
   const icone = "grid size-10 place-items-center text-[22px] leading-none";
   return (
     <header>
-      {/* no início a carta aparece inteira; nas outras abas, só a faixa */}
+      {/* no início a carta aparece inteira; nas outras abas, só a faixa. No computador a carta fica na coluna ao lado */}
       {inicio ? (
-        <div className="px-4 pt-3 lg:mx-auto lg:w-full lg:max-w-[720px] lg:px-0 lg:pt-6">
+        <div className="px-4 pt-3 lg:hidden">
           <CartaDoClube />
         </div>
       ) : (
-      <div className="mx-4 mt-3 rounded-[24px] bg-bordo px-4 pt-2 pb-4 text-creme lg:mx-auto lg:mt-6 lg:w-full lg:max-w-[720px]">
+      <div className="mx-4 mt-3 rounded-[24px] bg-bordo px-4 pt-2 pb-4 text-creme lg:hidden">
         <div className="flex items-center justify-between">
           <Link href="/comunidade" aria-label="Voltar para seus clubes" className={`${icone} -ml-2`}>←</Link>
           <Link href={`${base}/ajustes`} aria-label="Ajustes do clube" className={`${icone} -mr-2`}>⋯</Link>
