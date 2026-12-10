@@ -77,6 +77,9 @@ let espera: ReturnType<typeof setTimeout> | undefined;
  * leitura tem data no ano vigente (sem data ou de outro ano não conta).
  */
 let pausadas = false;
+/** anos em que a meta já ganhou a própria comemoração: o selo dela não abre uma segunda janela */
+export const metasComemoradas = new Set<number>();
+
 /** durante uma importação em segundo plano, as conclusões não viram celebração (o resumo aparece no fim) */
 export function pausarCelebracoes(sim: boolean) {
   pausadas = sim;
@@ -101,6 +104,7 @@ export function celebrarTermino(livro: LivroLido, estado: EstadoEstante, opcoes:
       const meta = desteAno && e.meta ? { lidos: lidosNoAno, meta: e.meta, ano } : null;
       const bateu = !!meta && meta.lidos === meta.meta;
       const chamada = bateu ? "Meta alcançada" : releitura ? "Releitura concluída" : totalLidos === 1 ? "Primeira leitura concluída" : "Leitura concluída";
+      if (bateu) metasComemoradas.add(ano);
       celebrar({
         tipo: bateu ? "meta" : "livro",
         titulo: l.titulo,
@@ -109,7 +113,7 @@ export function celebrarTermino(livro: LivroLido, estado: EstadoEstante, opcoes:
         livroId: l.id,
         chamada,
         meta,
-        conquistas: bateu ? [{ tipo: "meta", titulo: `Meta de ${ano} alcançada`, detalhe: `${meta!.meta} livros` }] : [],
+        conquistas: bateu ? [{ tipo: "meta", titulo: "Selo Promessa cumprida", detalhe: `meta de ${ano}` }] : [],
         texto: !l.lidoEm ? "registrado nos lidos, sem data" : !desteAno ? `lido em ${l.lidoEm.slice(0, 4)}` : undefined,
       });
     }

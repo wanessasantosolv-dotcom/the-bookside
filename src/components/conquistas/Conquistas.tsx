@@ -5,9 +5,9 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { create } from "zustand";
-import { MascoteCelebracao } from "@/components/MascoteCelebracao";
+import { MascoteCelebracao, type MomentoMascote } from "@/components/MascoteCelebracao";
 import { SeloConquista } from "@/components/conquistas/SeloConquista";
-import { useCelebracao } from "@/lib/celebrar";
+import { metasComemoradas, useCelebracao } from "@/lib/celebrar";
 import { atualizarRegistro, calcularSelosLiterarios, montarSeries, SERIES_NO_PERFIL_ALHEIO, type SeloGuardado, type Serie, type TrilhaId } from "@/lib/conquistas";
 import { paisesDasAutoras, generosDasAutoras, type Pais, type GeneroAutoria } from "@/lib/nacionalidade";
 import { leiturasConcluidas } from "@/lib/leituras";
@@ -355,7 +355,7 @@ function NovaConquista({ c, fechar }: { c: Festa; fechar: () => void }) {
         </svg>
       ))}
       <p className="text-[14px] tracking-[.08em] text-manteiga uppercase">nova conquista</p>
-      <MascoteCelebracao momento={c.id === "seguidos" ? "sequencia" : c.id === "meta" ? "meta" : "conquista"} />
+      <MascoteCelebracao momento={c.momento} />
       <div ref={ref} className="mt-2 drop-shadow-[0_18px_30px_rgba(0,0,0,.35)] motion-safe:animate-[selo-chega_.6s_cubic-bezier(.2,1.4,.4,1)]">
         <SeloConquista id={c.id} nivel={c.nivel} tamanho={132} />
       </div>
@@ -398,16 +398,18 @@ async function concluirDesafios() {
   } catch {}
 }
 
-type Festa = { id: TrilhaId; nivel: number; nome: string; frase: string; proxima?: string };
+type Festa = { id: TrilhaId; momento: MomentoMascote; nivel: number; nome: string; frase: string; proxima?: string };
 
 /** um selo vira uma comemoração; vários de uma vez, uma só */
 function festaDe(novos: SeloGuardado[], series: Serie[]): Festa | null {
   const achar = (s: SeloGuardado) => series.find((c) => c.niveis.some((n) => n.id === s.id));
   const c = novos[0] && achar(novos[0]);
   if (!c) return null;
+  // o mascote segue o assunto do selo, não o desenho da medalha
+  const momento: MomentoMascote = c.id === "sequencia" ? "sequencia" : c.id.startsWith("meta-") ? "meta" : "conquista";
   if (novos.length > 1)
-    return { id: c.desenho, nivel: c.ganhos, nome: `${novos.length} selos novos`, frase: novos.map((s) => s.nome).join(" · ") };
-  return { id: c.desenho, nivel: c.ganhos, nome: novos[0].nome, frase: `Um selo novo em ${c.titulo}.`, proxima: c.proxima?.nome };
+    return { id: c.desenho, momento, nivel: c.ganhos, nome: `${novos.length} selos novos`, frase: novos.map((s) => s.nome).join(" · ") };
+  return { id: c.desenho, momento, nivel: c.ganhos, nome: novos[0].nome, frase: `Um selo novo em ${c.titulo}.`, proxima: c.proxima?.nome };
 }
 
 /**
@@ -469,7 +471,11 @@ export function AvisoConquista() {
     const t = setTimeout(() => setPronto(true), 1200);
     return () => clearTimeout(t);
   }, [novos]);
-  const festa = useMemo(() => (pronto ? festaDe(novos, montarSeries(calculados, perfil.selosLiterarios)) : null), [pronto, novos, calculados, perfil.selosLiterarios]);
+  const festa = useMemo(() => {
+    if (!pronto) return null;
+    const mostrar = novos.filter((s) => !metasComemoradas.has(Number(/^meta-(\d{4})$/.exec(s.id)?.[1])));
+    return festaDe(mostrar, montarSeries(calculados, perfil.selosLiterarios));
+  }, [pronto, novos, calculados, perfil.selosLiterarios]);
   if (!festa || celebrando || typeof document === "undefined") return null;
   return <NovaConquista c={festa} fechar={() => setNovos([])} />;
 }
