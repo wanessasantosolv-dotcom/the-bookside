@@ -13,6 +13,7 @@ import { concluidasNoAno } from "@/lib/leituras";
 import { usePerfil } from "@/lib/perfil-store";
 import { AmigosLendo } from "./AmigosLendo";
 import { Aniversario } from "./Aniversario";
+import { Curiosidade } from "./Curiosidade";
 import { DesafioEmUmaLinha } from "./DesafioEmUmaLinha";
 import { Lendo } from "./Lendo";
 import { Saudacao } from "./Saudacao";
@@ -92,12 +93,12 @@ export function InicioNovo() {
     <div className="mx-auto grid w-full max-w-[1040px] grid-cols-[minmax(0,1fr)_272px] items-start gap-10 px-8 pt-8 pb-16 font-sans">
       <Saudacao className="col-span-2 -mb-3" />
       <ConvitesDoInicio className="col-span-2" />
-      <div className="flex min-w-0 flex-col gap-8"><Aniversario /><Lendo /><ComConta><AmigosLendo /></ComConta><ComConta><DesafioEmUmaLinha /></ComConta><ParaLerDepois /></div>
+      <div className="flex min-w-0 flex-col gap-8"><Aniversario /><Lendo /><Curiosidade /><ComConta><AmigosLendo /></ComConta><ComConta><DesafioEmUmaLinha /></ComConta><ParaLerDepois /></div>
       <aside className="flex min-w-0 flex-col gap-8"><SeusDias sempreMes /><SeuAno /></aside>
     </div>
   );
   return <div className="flex min-w-0 flex-1 flex-col pb-6 font-sans">
     <CabecalhoInicial ativa="inicio" />
-    <div className="flex min-w-0 flex-col gap-5 pt-2"><Saudacao className="-mb-2 px-5" /><ConvitesDoInicio className="mx-4" /><Aniversario className="mx-4" /><Lendo /><ComConta><AmigosLendo /></ComConta><div className="flex min-w-0 flex-col gap-5 px-4"><SeusDias /><ComConta><DesafioEmUmaLinha /></ComConta><ParaLerDepois /></div></div>
+    <div className="flex min-w-0 flex-col gap-5 pt-2"><Saudacao className="-mb-2 px-5" /><ConvitesDoInicio className="mx-4" /><Aniversario className="mx-4" /><Lendo /><Curiosidade className="mx-4" /><ComConta><AmigosLendo /></ComConta><div className="flex min-w-0 flex-col gap-5 px-4"><SeusDias /><ComConta><DesafioEmUmaLinha /></ComConta><ParaLerDepois /></div></div>
   </div>;
 }
