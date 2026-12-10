@@ -1,4 +1,5 @@
 import { Aparencia } from "@/components/Aparencia";
+import { PerguntaSeTerminou } from "@/components/PerguntaSeTerminou";
 import { Celebracao } from "@/components/Celebracao";
 import { AvisoConquista } from "@/components/conquistas/Conquistas";
 import { scriptAparencia } from "@/lib/aparencia";
@@ -155,6 +156,7 @@ export default function RootLayout({
         <PerfilHidratacao />
         <Aparencia />
         <Celebracao />
+        <PerguntaSeTerminou />
         <AvisoConquista />
         <AvisoOffline />
         <RastroNavegacao />

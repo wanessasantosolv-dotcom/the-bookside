@@ -2,6 +2,7 @@
 
 import { diaLocal } from "@/lib/datas";
 import { ajusteDeStatus, fimDaLeitura } from "@/lib/leituras";
+import { terminoEmDuvida, useDuvidaDeTermino } from "@/lib/termino-duvida";
 import { unirFichas } from "@/lib/duplicatas-livros";
 import { livroNaEstante } from "@/lib/identidade-livro";
 import { celebrarAndamento, celebrarTermino } from "@/lib/celebrar";
@@ -279,6 +280,12 @@ type Acoes = {
   sair: () => void;
 };
 
+/** guarda a pergunta "você chegou a terminar?" quando a mudança pede */
+function perguntarSeTerminou(antigo: LivroSalvo | undefined, dados: Partial<LivroSalvo>) {
+  const duvida = terminoEmDuvida(antigo, dados);
+  if (duvida) queueMicrotask(() => useDuvidaDeTermino.setState({ duvida }));
+}
+
 /**
  * O livro acabou de virar "lido" (ou ganhou uma nova conclusão de releitura)
  * por uma ação da pessoa: depois de salvo, a celebração global aparece.
@@ -381,6 +388,7 @@ export const usePerfil = create<Perfil & Acoes>()(
             ? [...(antigo?.historicoStatus ?? []), { de: antigo?.status, para: livro.status, em: agora }]
             : antigo?.historicoStatus ?? livro.historicoStatus;
           const ajuste = ajusteDeStatus(antigo, livro, agora);
+          perguntarSeTerminou(antigo, livro);
           avisarTermino(antigo, { ...antigo, ...livro, ...ajuste } as LivroSalvo, get);
           return {
             livros: [
@@ -411,6 +419,7 @@ export const usePerfil = create<Perfil & Acoes>()(
             atualizadoEm: new Date().toISOString(),
           };
           const ajuste = ajusteDeStatus(antigo, dados, novo.atualizadoEm!);
+          perguntarSeTerminou(antigo, dados);
           Object.assign(novo, ajuste);
           // numa releitura, o avanço é contado do zero, não da leitura anterior
           const base0 = "paginaAtual" in ajuste ? undefined : antigo;

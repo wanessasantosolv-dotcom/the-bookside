@@ -74,3 +74,33 @@ test("retomar um abandonado tira a marca de abandono", () => {
   assert.equal(livro().paradoEm, undefined);
   assert.equal(livro().releituras, undefined);
 });
+
+const { terminoEmDuvida, respostaDoTermino } = require("../src/lib/termino-duvida.ts");
+const paradoComData = { ...base, status: "pausado", lidoEm: "2026-11-20T15:00:00Z" };
+
+test("retomar um pausado com data de término pergunta, e o não apaga a conclusão", () => {
+  usePerfil.setState({ livros: [paradoComData] });
+  const duvida = terminoEmDuvida(livro(), { status: "lendo" });
+  assert.equal(duvida.onde, "anterior");
+  editar({ status: "lendo" });
+  assert.equal(concluidasNoAno(usePerfil.getState().livros, 2026).length, 1);
+  editar(respostaDoTermino(livro(), duvida, false));
+  assert.equal(concluidasNoAno(usePerfil.getState().livros, 2026).length, 0);
+});
+
+test("tirar de lido pergunta: não descarta a data, sim guarda no histórico", () => {
+  for (const [terminou, total] of [[false, 0], [true, 1]]) {
+    usePerfil.setState({ livros: [{ ...base, status: "lido", lidoEm: "2026-11-20T15:00:00Z" }] });
+    const duvida = terminoEmDuvida(livro(), { status: "pausado" });
+    editar({ status: "pausado" });
+    editar(respostaDoTermino(livro(), duvida, terminou));
+    assert.equal(livro().lidoEm, undefined);
+    assert.equal(concluidasNoAno(usePerfil.getState().livros, 2026).length, total);
+    assert.equal(terminoEmDuvida(livro(), { status: "lendo" }), null);
+  }
+});
+
+test("releitura de um lido e livro sem data não perguntam", () => {
+  assert.equal(terminoEmDuvida({ ...paradoComData, status: "lido" }, { status: "lendo" }), null);
+  assert.equal(terminoEmDuvida({ ...base, status: "pausado" }, { status: "lendo" }), null);
+});
