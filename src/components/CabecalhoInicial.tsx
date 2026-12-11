@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { AlternarAparencia } from "@/components/Aparencia";
 import { BotaoNovidades, IconeBusca } from "@/components/AppShell";
 
 const ABAS = [
@@ -10,7 +11,7 @@ const ABAS = [
   { id: "listas", href: "/listas", nome: "listas" },
 ] as const;
 
-/** o topo das quatro telas do início: marca, busca, sino e o menu, dentro da própria tela */
+/** o topo das quatro telas do início: marca, claro/escuro, busca, sino e o menu, dentro da própria tela */
 export function CabecalhoInicial({ ativa }: { ativa: (typeof ABAS)[number]["id"] }) {
   return (
     <header data-topo-inicial className="mx-auto w-full max-w-[1120px] pt-[env(safe-area-inset-top)] font-sans lg:px-8 lg:pt-3">
@@ -20,6 +21,7 @@ export function CabecalhoInicial({ ativa }: { ativa: (typeof ABAS)[number]["id"]
           <img src="/brand/wordmark-bordo.png" alt="" width={114} height={26} className="h-auto w-[114px] lg:w-[128px]" />
         </Link>
         <div className="flex items-center">
+          <AlternarAparencia className="grid size-11 place-items-center rounded-full hover:bg-papel" />
           <Link href="/buscar" data-tour="buscar" aria-label="Buscar livro, autor ou pessoa" className="grid size-11 place-items-center rounded-full hover:bg-papel"><IconeBusca /></Link>
           <BotaoNovidades />
         </div>

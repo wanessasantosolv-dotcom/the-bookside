@@ -2,6 +2,7 @@ import { FaixaImportacao } from "@/components/importacao/FaixaImportacao";
 import { VigiaGeneros } from "@/components/VigiaGeneros";
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
+import { AlternarAparencia } from "@/components/Aparencia";
 import { ExigeConta } from "@/components/ExigeConta";
 import { NavInferior, type Aba } from "@/components/NavInferior";
 import { TourApp } from "@/components/TourApp";
@@ -40,11 +41,12 @@ export function AppShell({
       <VigiaGeneros />
       <main className="relative mx-auto flex min-h-dvh w-full max-w-[720px] flex-col bg-creme text-ameixa sm:border-x sm:border-linha lg:max-w-none lg:border-x-0">
         <FaixaImportacao />
-        <div data-marca-computador className="mx-auto hidden h-[76px] w-full max-w-[1120px] flex-none items-center px-8 lg:flex">
+        <div data-marca-computador className="mx-auto hidden h-[76px] w-full max-w-[1120px] flex-none items-center px-8 lg:flex lg:justify-between">
           <Link href="/inicio" aria-label="the bookside · início">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/brand/wordmark-bordo.png" alt="" width={128} height={29} className="h-auto w-[128px]" />
           </Link>
+          <AlternarAparencia className="grid size-11 place-items-center rounded-full hover:bg-papel" />
         </div>
         <div className="flex flex-1 flex-col">{children}</div>
         {/* respiro do tamanho do menu, para o fim da página não ficar escondido atrás dele */}
