@@ -14,10 +14,10 @@ import { contagemSeguidores, useConsulta, useMeuId } from "@/lib/social";
 import { estanteDoPerfil } from "@/lib/temas";
 import { estiloDoPerfil } from "@/lib/tema";
 
-const ABAS: AbaDoPerfil[] = ["geral", "estantes", "jornada", "conquistas", "resenhas"];
+const ABAS: AbaDoPerfil[] = ["geral", "estantes", "jornada", "conquistas", "resenhas", "caderninho"];
 const daUrl = (): AbaDoPerfil => {
   const a = new URLSearchParams(window.location.search).get("aba") as AbaDoPerfil | null;
-  return a && ABAS.includes(a) ? a : "geral";
+  return a && a !== "geral" && ABAS.includes(a) ? a : "jornada";
 };
 
 /** o seu perfil: perfil, estantes, jornada e conquistas (cada aba com endereço próprio) */
@@ -26,7 +26,7 @@ export default function PerfilPage() {
   const p = usePerfil();
   const eu = useMeuId();
   const modoEscuro = useModoEscuro();
-  const [aba, setAba] = useState<AbaDoPerfil>("geral");
+  const [aba, setAba] = useState<AbaDoPerfil>("jornada");
   // Preserva links antigos da Jornada, incluindo o ano e a seção selecionados.
   useEffect(() => {
     const voltar = () => {
@@ -52,7 +52,7 @@ export default function PerfilPage() {
 
   function mudarAba(a: AbaDoPerfil) {
     setAba(a);
-    window.history.pushState(null, "", a === "geral" ? "/perfil" : `/perfil?aba=${a}`);
+    window.history.pushState(null, "", a === "jornada" || a === "geral" ? "/perfil" : `/perfil?aba=${a}`);
   }
 
   return (
@@ -77,7 +77,7 @@ export default function PerfilPage() {
         conteudoAba={{
           resenhas: <ResenhasLista />,
           estantes: <EstantesDela p={p} base="" nome="" propria />,
-          jornada: <div className="-mx-5 -mt-5 lg:-mx-10 lg:-mt-8"><JornadaEmFaixas naAba /></div>,
+          jornada: <div className="-mx-5 lg:-mx-10"><JornadaEmFaixas naAba /></div>,
           conquistas: <AbaConquistas livros={p.livros} meta={p.meta} proprio />,
         }}
       />

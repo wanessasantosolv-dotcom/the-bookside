@@ -145,12 +145,12 @@ function SecaoMatch({
 const ABAS_DELA: AbaDoPerfil[] = ["geral", "estantes", "jornada", "conquistas", "resenhas"];
 const abaDaUrl = (): AbaDoPerfil => {
   const a = new URLSearchParams(window.location.search).get("aba") as AbaDoPerfil | null;
-  return a && ABAS_DELA.includes(a) ? a : "geral";
+  return a && a !== "geral" && ABAS_DELA.includes(a) ? a : "jornada";
 };
 
 function PerfilDela({ usuario }: { usuario: string }) {
   const router = useRouter();
-  const [aba, setAba] = useState<AbaDoPerfil>("geral");
+  const [aba, setAba] = useState<AbaDoPerfil>("jornada");
   useEffect(() => {
     setAba(abaDaUrl());
     const voltar = () => setAba(abaDaUrl());
@@ -159,7 +159,7 @@ function PerfilDela({ usuario }: { usuario: string }) {
   }, []);
   function mudarAba(a: AbaDoPerfil) {
     setAba(a);
-    window.history.pushState(null, "", a === "geral" ? `/u/${usuario}` : `/u/${usuario}?aba=${a}`);
+    window.history.pushState(null, "", a === "jornada" || a === "geral" ? `/u/${usuario}` : `/u/${usuario}?aba=${a}`);
   }
   const eu = useMeuId();
   const meuUsuario = usePerfil((s) => s.usuario);
@@ -266,7 +266,7 @@ function PerfilDela({ usuario }: { usuario: string }) {
         onAba={mudarAba}
         conteudoAba={{
           // a jornada já traz as próprias margens
-          jornada: <div className="-mx-5 -mt-5 lg:-mx-10 lg:-mt-8"><JornadaEmFaixas naAba de={{ livros: p.livros, meta: p.meta || null }} /></div>,
+          jornada: <div className="-mx-5 lg:-mx-10"><JornadaEmFaixas naAba de={{ livros: p.livros, meta: p.meta || null }} /></div>,
           conquistas: <AbaConquistas livros={p.livros} meta={p.meta} proprio={false} nome={nomeCurto} />,
           resenhas: <ResenhasDela livros={p.livros} fixada={p.resenhaFixada} />,
           estantes: <EstantesDela p={p} base={base} nome={nomeCurto} />,
