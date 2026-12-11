@@ -5,6 +5,8 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { ALTURA, Painel } from "@/components/compartilhar/Painel";
 import { coresDaCarteirinha } from "@/lib/carteirinha";
+import { ArteCarta } from "@/components/entrelinhas/Carta";
+import { nomeDaCarta, type CartaId, type Forma } from "@/lib/entrelinhas";
 import { CapaLivro } from "@/components/CapaLivro";
 import { corDoLivro } from "@/lib/cores";
 import type { LivroSalvo } from "@/lib/perfil-store";
@@ -72,40 +74,46 @@ export function Frente({ p, escuro, sub, proprio, estatica, toque, historico }: 
   const c = coresDaCarteirinha(p.tema, escuro);
   const cor = c.frente;
   const Nome = estatica ? "p" : "h1";
-  const largo = !estatica;
+  const favoritos = !estatica ? (p.favoritos ?? []).slice(0, 6) : [];
+  const temFavoritos = favoritos.length > 0;
   return (
     <div className="relative flex h-full flex-col overflow-hidden rounded-[20px]" style={{ background: cor.fundo, color: cor.texto }}>
-      <FaixaDaCapa p={p} cor={c.capa} className={estatica ? "h-[64px] flex-none" : "min-h-[92px] flex-1 lg:min-h-[110px]"} />
+      <FaixaDaCapa p={p} cor={c.capa} className={estatica ? "h-[64px] flex-none" : styles.capaPerfil} />
       {toque}
       {toque ? (
         <span aria-hidden className="pointer-events-none absolute top-3 right-3 flex h-8 items-center gap-1.5 rounded-full bg-black/45 px-3 text-[13px] font-semibold text-white"><IconeVirar tamanho={14} className="flex-none" />virar</span>
       ) : null}
-      <div className="pointer-events-none relative flex flex-none flex-col items-center px-5 pb-4 text-center [&_a]:pointer-events-auto">
-        <span className="-mt-10 block w-fit flex-none rounded-full p-1" style={{ background: cor.fundo }}>
-          <Foto foto={p.foto} nome={p.nome} tamanho={largo ? 80 : 64} />
-        </span>
-        <Nome className="mt-1.5 text-[22px] leading-[1.15] font-medium tracking-[-.025em] break-words">{p.nome || "seu nome"}</Nome>
-        <div className="text-[13px] opacity-80">{sub}</div>
-        <div className="mt-1.5" style={{ color: cor.acento }}>
-          {p.frase ? <p className="font-revista text-[17px] leading-[1.3] break-words">{p.frase}</p> : proprio && !estatica ? <Link href="/perfil/editar" className="inline-flex min-h-11 items-center text-[14px] font-semibold">escreva uma frase sua</Link> : null}
-        </div>
-        {historico ? (
-          <dl className="mt-3 grid w-full max-w-[420px] grid-cols-3 border-t pt-3" style={{ borderColor: `${cor.texto}1a` }}>
-            {indicadores(historico).map((x, i) => (
-              <div key={x.r} className="flex min-w-0 flex-col-reverse items-center px-1" style={i ? { borderLeft: `1px solid ${cor.texto}14` } : undefined}>
-                <dt className="text-[11px] tracking-wide opacity-60">{x.r}</dt>
-                <dd className="font-revista text-[22px] leading-none tabular-nums" style={{ color: cor.acento }}>{x.v}</dd>
+      <div className={estatica ? "pointer-events-none relative flex flex-none flex-col items-center px-5 pb-4 text-center [&_a]:pointer-events-auto" : `pointer-events-none relative flex-none ${styles.conteudoPerfil} ${temFavoritos ? styles.comFavoritos : ""} [&_a]:pointer-events-auto`}>
+        <div className={estatica ? "flex w-full flex-col items-center" : styles.identidadeHistorico}>
+          <div className={estatica ? "flex flex-col items-center" : styles.identidade}>
+            <span className={estatica ? "-mt-10 block w-fit flex-none rounded-full p-1" : styles.molduraFoto} style={{ background: cor.fundo }}>
+              <Foto foto={p.foto} nome={p.nome} tamanho={estatica ? 64 : 84} />
+            </span>
+            <div className={estatica ? "text-center" : styles.textosPerfil}>
+              <Nome className="mt-1.5 text-[22px] leading-[1.15] font-medium tracking-[-.025em] break-words">{p.nome || "seu nome"}</Nome>
+              <div className="text-[13px] opacity-80">{sub}</div>
+              <div className="mt-1.5" style={{ color: cor.acento }}>
+                {p.frase ? <p className="font-revista text-[17px] leading-[1.3] break-words">{p.frase}</p> : proprio && !estatica ? <Link href="/perfil/editar" className="inline-flex min-h-11 items-center text-[14px] font-semibold">escreva uma frase sua</Link> : null}
               </div>
-            ))}
-          </dl>
-        ) : null}
-        {/* favoritos: capas sempre do mesmo tamanho (1/6 da largura), centralizadas */}
-        {p.favoritos?.length && !estatica ? (
-          <div className="mt-3 w-full max-w-[420px]">
-            <p className="mb-1.5 text-[10px] tracking-[.2em] uppercase opacity-60">favoritos</p>
-            <ul className="flex justify-center gap-2">
-              {p.favoritos.slice(0, 6).map((l) => (
-                <li key={l.id} className="w-[calc((100%-2.5rem)/6)] min-w-0 flex-none"><CapaLivro titulo={l.titulo} capa={l.capa} cor={corDoLivro(l.id)} className="w-full" /></li>
+            </div>
+          </div>
+          {historico ? (
+            <dl className={`grid w-full grid-cols-3 border-t ${estatica ? "mt-3 max-w-[420px] pt-3" : styles.historico}`} style={{ borderColor: `${cor.texto}1a` }}>
+              {indicadores(historico).map((x, i) => (
+                <div key={x.r} className="flex min-w-0 flex-col-reverse items-center px-1 text-center" style={i ? { borderLeft: `1px solid ${cor.texto}14` } : undefined}>
+                  <dt className="text-[11px] tracking-wide opacity-60">{x.r}</dt>
+                  <dd className={`font-revista leading-none tabular-nums ${estatica ? "text-[22px]" : styles.numero}`} style={{ color: cor.acento }}>{x.v}</dd>
+                </div>
+              ))}
+            </dl>
+          ) : null}
+        </div>
+        {temFavoritos ? (
+          <div className={styles.favoritos} style={{ borderColor: `${cor.texto}1a` }}>
+            <p className="mb-2 text-[10px] tracking-[.2em] uppercase opacity-60">favoritos</p>
+            <ul className={styles.capas} data-colunas={favoritos.length > 4 ? 3 : favoritos.length === 1 ? 1 : 2}>
+              {favoritos.map((l) => (
+                <li key={l.id} aria-label={l.titulo} className={styles.livroFavorito}><CapaLivro titulo={l.titulo} capa={l.capa} cor={corDoLivro(l.id)} className="w-full" /></li>
               ))}
             </ul>
           </div>
@@ -115,13 +123,14 @@ export function Frente({ p, escuro, sub, proprio, estatica, toque, historico }: 
   );
 }
 
-export function Carteirinha({ p, escuro, proprio, sub, citacao, dados, historico, onCitacao }: {
+export function Carteirinha({ p, escuro, proprio, sub, citacao, dados, historico, onCitacao, carta }: {
   p: Pessoa;
   escuro: boolean;
   proprio: boolean;
   sub: ReactNode;
   citacao?: { texto: string; livro?: string; autor?: string } | null;
   historico: Historico;
+  carta?: { id: CartaId; forma?: Forma | null; href: string };
   /** as linhas do verso */
   dados: { rotulo: string; valor: ReactNode }[];
   /** no seu perfil: escolher ou trocar a citação */
@@ -131,7 +140,7 @@ export function Carteirinha({ p, escuro, proprio, sub, citacao, dados, historico
   const verso = coresDaCarteirinha(p.tema, escuro).verso;
   const toque = (rotulo: string) => <button type="button" aria-label={rotulo} onClick={() => setVirada((v) => !v)} className="absolute inset-0 z-0 rounded-[20px]" />;
   return (
-    <section aria-label={`carteirinha de ${p.nome}`} className="[perspective:1400px]">
+    <section aria-label={`carteirinha de ${p.nome}`} className={styles.perfilContainer}>
       <div className={styles.cartao} data-virada={virada}>
         <div inert={virada} className={`grid ${styles.lado} ${styles.frente}`}>
           <Frente p={p} escuro={escuro} sub={sub} proprio={proprio} historico={historico} toque={toque("ver o verso da carteirinha")} />
@@ -139,12 +148,12 @@ export function Carteirinha({ p, escuro, proprio, sub, citacao, dados, historico
         <div inert={!virada} className={`relative overflow-hidden ${face} ${styles.lado} ${styles.verso}`} style={{ background: verso.fundo, color: verso.texto }}>
           {toque("ver a frente da carteirinha")}
           <span aria-hidden className="pointer-events-none absolute top-3 right-3 flex h-8 items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold backdrop-blur-sm" style={{ background: `${verso.texto}1f` }}><IconeVirar tamanho={14} className="flex-none" />virar</span>
-          <div className="pointer-events-none relative flex flex-1 items-center justify-center py-1 [&_a]:pointer-events-auto [&_button]:pointer-events-auto">
-            {/* a carta: moldura dourada dupla, cantos, citação grande e os dados como legenda */}
-            <div className="flex min-h-[290px] w-full max-w-[320px] flex-col">
-              <div className="flex flex-1 flex-col items-center justify-between px-3 py-3 text-center">
+          <div className={`pointer-events-none relative flex flex-1 items-center justify-center [&_a]:pointer-events-auto [&_button]:pointer-events-auto ${styles.versoInterior}`}>
+            <div className={`${styles.versoConteudo} ${carta ? styles.versoComCarta : ""}`}>
+              <div className={styles.textosVerso}>
+              <div className={styles.citacao}>
                 <span className="text-[10px] tracking-[.34em] uppercase" style={{ color: verso.acento }}>a leitora</span>
-                <div className="my-2">
+                <div className="mt-3">
                   {citacao ? (
                     <blockquote>
                       <span aria-hidden className="block font-revista text-[44px] leading-[.6]" style={{ color: verso.acento }}>“</span>
@@ -156,17 +165,25 @@ export function Carteirinha({ p, escuro, proprio, sub, citacao, dados, historico
                   )}
                   {onCitacao ? <button type="button" onClick={onCitacao} className="min-h-9 text-[12px] font-semibold underline underline-offset-4" style={{ color: verso.acento }}>{citacao ? "trocar citação" : "escolher uma citação"}</button> : null}
                 </div>
-                {dados.length ? (
-                  <dl className="grid w-full grid-cols-2 gap-x-3 gap-y-1.5 border-t pt-2.5 text-left text-[12.5px] leading-snug" style={{ borderColor: `${verso.acento}55` }}>
-                    {dados.map((d) => (
-                      <div key={d.rotulo} className="min-w-0">
-                        <dt className="text-[10px] tracking-wide uppercase" style={{ color: verso.acento }}>{d.rotulo}</dt>
-                        <dd className="break-words">{d.valor}</dd>
-                      </div>
-                    ))}
-                  </dl>
-                ) : <span aria-hidden className="text-[12px] tracking-[.2em]" style={{ color: verso.acento }}>✦ ✦ ✦</span>}
               </div>
+              {dados.length ? (
+                <dl className={`${styles.dadosVerso} border-t pt-3 text-left text-[13px] leading-snug`} style={{ borderColor: `${verso.acento}55` }}>
+                  {dados.map((d) => (
+                    <div key={d.rotulo} className="min-w-0">
+                      <dt className="text-[10px] tracking-wide uppercase" style={{ color: verso.acento }}>{d.rotulo}</dt>
+                      <dd className="break-words">{d.valor}</dd>
+                    </div>
+                  ))}
+                </dl>
+              ) : null}
+              </div>
+              {carta ? (
+                <Link href={carta.href} aria-label={`ver carta literária: ${nomeDaCarta(carta.id, carta.forma)}`} className={styles.cartaLiteraria} style={{ borderColor: `${verso.acento}55` }}>
+                  <span className="text-[10px] tracking-[.2em] uppercase" style={{ color: verso.acento }}>carta literária</span>
+                  <ArteCarta carta={carta.id} forma={carta.forma} largura={200} decorativa className={styles.arteCarta} />
+                  <span className="text-[12px] underline underline-offset-4">ver carta</span>
+                </Link>
+              ) : null}
             </div>
           </div>
         </div>

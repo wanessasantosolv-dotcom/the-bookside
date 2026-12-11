@@ -22,3 +22,292 @@
 @media (prefers-reduced-motion: reduce) {
   .lado { transition: none; }
 }
+
+/* A frente se adapta à largura real da carteirinha, não à janela:
+   o mesmo componente é usado no perfil próprio e no de outros leitores. */
+.perfilContainer {
+  container-type: inline-size;
+  perspective: 1400px;
+}
+
+.capaPerfil {
+  min-height: 112px;
+  flex: 1 0 auto;
+}
+
+.conteudoPerfil {
+  display: grid;
+  gap: 16px;
+  padding: 16px 16px 20px;
+}
+
+.identidadeHistorico {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.identidade {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  min-width: 0;
+}
+
+.molduraFoto {
+  display: block;
+  flex: none;
+  border-radius: 50%;
+  padding: 4px;
+}
+
+.textosPerfil {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.textosPerfil h1 {
+  margin-top: 0;
+}
+
+.historico {
+  margin-top: 16px;
+  padding-top: 14px;
+}
+
+.numero {
+  font-size: clamp(18px, 5.2cqi, 25px);
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.favoritos {
+  min-width: 0;
+}
+
+.capas {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+
+.livroFavorito {
+  flex: 0 1 70px;
+  min-width: 0;
+}
+
+@container (min-width: 620px) {
+  .capaPerfil {
+    min-height: clamp(130px, 15cqi, 175px);
+  }
+
+  .conteudoPerfil {
+    gap: 24px;
+    padding: 24px 28px 28px;
+  }
+
+  .comFavoritos {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    align-items: stretch;
+  }
+
+  .identidade {
+    gap: 18px;
+  }
+
+  .textosPerfil h1 {
+    font-size: 26px;
+  }
+
+  .historico {
+    margin-top: 24px;
+    padding-top: 20px;
+  }
+
+  .numero {
+    font-size: clamp(22px, 3.1cqi, 32px);
+  }
+
+  .comFavoritos .favoritos {
+    border-left-width: 1px;
+    border-left-style: solid;
+    padding-left: 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .capas {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 96px));
+    gap: 10px;
+    justify-content: center;
+    width: 100%;
+  }
+
+  .capas[data-colunas="1"] {
+    grid-template-columns: minmax(0, 96px);
+  }
+
+  .capas[data-colunas="3"] {
+    grid-template-columns: repeat(3, minmax(0, 96px));
+  }
+}
+
+@container (min-width: 820px) {
+  .conteudoPerfil {
+    gap: 32px;
+    padding: 26px 32px 30px;
+  }
+
+  .comFavoritos .favoritos {
+    padding-left: 32px;
+  }
+
+  .capas {
+    grid-template-columns: repeat(2, minmax(0, 108px));
+    gap: 12px;
+  }
+
+  .capas[data-colunas="1"] {
+    grid-template-columns: minmax(0, 108px);
+  }
+
+  .capas[data-colunas="3"] {
+    grid-template-columns: repeat(3, minmax(0, 108px));
+  }
+}
+
+/* Verso: a carta original ao lado da citação e dos hábitos de leitura. */
+.versoInterior {
+  padding: 36px 0 8px;
+}
+
+.versoConteudo {
+  display: grid;
+  width: 100%;
+  max-width: 540px;
+  gap: 16px;
+  align-items: center;
+}
+
+.citacao {
+  min-width: 0;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.dadosVerso {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 14px;
+  min-width: 0;
+}
+
+.versoComCarta {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.versoComCarta .citacao {
+  grid-column: 1 / -1;
+}
+
+.versoComCarta .dadosVerso {
+  grid-column: 2;
+  grid-row: 2;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.cartaLiteraria {
+  grid-column: 1;
+  grid-row: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-align: center;
+  min-width: 0;
+  border-radius: 8px;
+}
+
+.arteCarta {
+  --w: clamp(96px, 33cqi, 128px) !important;
+  box-shadow: 0 7px 18px #0003;
+}
+
+@container (min-width: 620px) {
+  .versoInterior {
+    padding: 24px 16px;
+  }
+
+  .versoComCarta {
+    max-width: none;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    gap: 20px 32px;
+    grid-template-rows: auto auto;
+    align-content: center;
+  }
+
+  .versoComCarta .citacao {
+    grid-area: 1 / 1;
+    max-width: 500px;
+    justify-self: center;
+  }
+
+  .versoComCarta .dadosVerso {
+    grid-area: 2 / 1;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .cartaLiteraria {
+    grid-area: 1 / 2 / 3 / 3;
+    align-self: stretch;
+    border-left: 1px solid;
+    border-radius: 0;
+    padding-left: 24px;
+  }
+
+  .arteCarta {
+    --w: clamp(160px, 24cqi, 218px) !important;
+  }
+}
+
+.textosVerso {
+  display: contents;
+}
+
+@container (min-width: 620px) {
+  .versoComCarta {
+    grid-template-rows: auto;
+  }
+
+  .versoComCarta .textosVerso {
+    grid-column: 1;
+    grid-row: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 22px;
+  }
+
+  .versoComCarta .citacao {
+    align-self: center;
+  }
+
+  .versoComCarta .citacao blockquote p {
+    font-size: clamp(19px, 2.5cqi, 27px);
+  }
+
+  .versoComCarta .dadosVerso {
+    font-size: 15px;
+  }
+
+  .cartaLiteraria {
+    grid-area: 1 / 2;
+  }
+}

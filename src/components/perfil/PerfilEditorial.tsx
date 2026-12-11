@@ -18,7 +18,7 @@ import {generosSeguros,generosValidosDoLivro} from "@/lib/genero-seguro";
 import type { Match } from "@/lib/match";
 import { percentualDoLivro } from "@/lib/progresso-modelo";
 import { usePerfil, type LivroSalvo, type Perfil } from "@/lib/perfil-store";
-import { ehCarta, nomeDaCarta, type CartaId } from "@/lib/entrelinhas";
+import { ehCarta } from "@/lib/entrelinhas";
 
 /*
  * O perfil: a carteirinha no topo e quatro abas (perfil, estantes, jornada,
@@ -376,8 +376,11 @@ export function PerfilEditorial({
   const formato = formatos.map((f) => ({ f, n: concluidas.filter((l) => l.formato === f.id).length })).sort((a, b) => b.n - a.n)[0];
   const carta = p.cartaLiteraria;
   const pessoa = { nome, foto: p.foto, frase: p.frase, tema: p.tema, capaImagem: p.capaImagem, capaPosY: p.capaPosY, favoritos };
+  const cartaDoPerfil = ehCarta(carta?.carta) ? {
+    id: carta.carta, forma: carta.forma,
+    href: proprio ? "/nas-entrelinhas?ver=carta" : `/nas-entrelinhas?carta=${carta.carta}${carta.forma ? `&forma=${carta.forma}` : ""}`,
+  } : undefined;
   const dados = [
-    ...(ehCarta(carta?.carta) ? [{ rotulo: "carta literária", valor: <Link href={proprio ? "/nas-entrelinhas?ver=carta" : `/nas-entrelinhas?carta=${carta!.carta}${carta!.forma ? `&forma=${carta!.forma}` : ""}`} className="underline underline-offset-4">{nomeDaCarta(carta!.carta as CartaId, carta!.forma)}</Link> }] : []),
     ...(gostos ? [{ rotulo: "gêneros favoritos", valor: gostos }] : proprio ? [{ rotulo: "gêneros favoritos", valor: <Link href="/criar-perfil/gostos" className="underline underline-offset-4">contar o que gosta de ler</Link> }] : []),
     ...(autor ? [{ rotulo: "autor mais lido", valor: nomeDePessoa(autor) }] : []),
     ...(formato.n ? [{ rotulo: "lê mais", valor: formato.f.onde }] : []),
@@ -435,6 +438,7 @@ export function PerfilEditorial({
                 sub={<Identificacao usuario={p.usuario} numeros={numeros} base={base} />}
                 citacao={p.citacaoPerfil}
                 dados={dados}
+                carta={cartaDoPerfil}
                 historico={historico}
                 onCitacao={proprio ? () => setEscolhendo(true) : undefined}
               />
