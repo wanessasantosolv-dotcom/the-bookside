@@ -107,7 +107,7 @@ function Foco(){
   const visivel=`transition-opacity duration-700 ${visiveis?"":"pointer-events-none opacity-0 focus-within:opacity-100"}`;
   const perdido=<button type="button" onClick={()=>{if(window.confirm("descartar a sessão?"))descartar();}} className={cheio}>descartar a sessão</button>;
   return <div className="fixed inset-0 z-50 overflow-x-hidden overflow-y-auto font-sans text-[#fdf0e8]" onPointerDown={()=>{if(correndo&&!controles)setTimeout(()=>setControles(true),0);}}>
-    <CeuFoco pausado={fase==="pausa"}/>
+    <CeuFoco pose={fase==="lendo"?"lendo":"cafe"}/>
     <div className="relative mx-auto flex h-dvh min-h-[600px] w-full max-w-[440px] flex-col items-center px-6 pt-[max(8px,env(safe-area-inset-top))] pb-[max(24px,env(safe-area-inset-bottom))]">
       <h1 className="sr-only">foco</h1>
       <header className={`relative z-10 flex h-12 w-full flex-none items-center justify-between gap-3 ${visivel}`}>

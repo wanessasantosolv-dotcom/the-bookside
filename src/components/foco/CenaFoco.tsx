@@ -1,61 +1,58 @@
 import type { CSSProperties } from "react";
 import css from "./cena.module.css";
 
-const ARTE = "/foco/cena/";
-const ESTRELAS = [[10, 12, 0], [85, 9, 1.3], [77, 19, 2.1], [15, 27, .6], [91, 38, 2.8], [6, 46, 1.9], [52, 5, 3.2], [31, 16, 2.4], [86, 55, .9], [11, 66, 3.5]];
-const VAGALUMES = [[8, 17, 0], [22, 23, 7], [37, 20, 12], [58, 25, 3], [69, 18, 9], [81, 22, 15], [93, 19, 5], [48, 27, 18]];
-const PASSANTES = [["nuvem-lilas", 6, 300, 95, -30], ["nuvem-pessego", 46, 240, 130, -95], ["nuvem-lilas", 76, 360, 110, -60]] as const;
+const ARTE = "/foco/natal/";
+export type Pose = "lendo" | "cafe";
 
-/** o céu da tela inteira: luz de abajur, estrelas, nuvens que passam e vagalumes */
-export function CeuFoco({ pausado }: { pausado: boolean }) {
+// flocos soltos pela tela, bem de leve: [x%, duração s, atraso s, tamanho px]
+const LA_FORA = [[6, 19, -3, 3], [18, 26, -15, 2], [33, 22, -9, 2], [49, 29, -21, 3], [64, 21, -1, 2], [76, 25, -12, 3], [88, 18, -7, 2], [95, 27, -19, 3]];
+
+/** o fundo da tela inteira, na mesma cor da parede da ilustração */
+export function CeuFoco({ pose }: { pose: Pose }) {
   return (
-    <div aria-hidden className={`${css.ceu} ${pausado ? css.pausado : ""}`}>
-      <div className={css.quente} />
-      {PASSANTES.map(([nome, topo, largura, tempo, atraso]) => (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img key={topo} src={`${ARTE}${nome}.webp`} alt="" className={css.passa} style={{ top: topo + "%", width: largura, animationDuration: tempo + "s", animationDelay: atraso + "s" }} />
-      ))}
-      <div className={css.abajur} />
-      {ESTRELAS.map(([x, y, d]) => <span key={x} className={css.estrelinha} style={{ left: x + "%", top: y + "%", animationDelay: d + "s" }} />)}
-      <span className={css.cadente} />
-      {VAGALUMES.map(([x, t, d]) => <span key={x} className={css.vagalume} style={{ left: x + "%", animationDuration: t + "s", animationDelay: d + "s" }} />)}
+    <div aria-hidden className={`${css.ceu} ${pose === "cafe" ? css.cafe : ""}`}>
+      {LA_FORA.map(([x, t, d, r]) => <span key={x} className={css.floco} style={{ left: x + "%", width: r, height: r, animationDuration: t + "s", animationDelay: d + "s" }} />)}
     </div>
   );
 }
 
-// posições na medida das artes (800 de largura)
-const NUVENS_ATRAS = [["nuvem-lilas", -4, 9, 52, 13, 0], ["nuvem-pessego", 50, 12, 47, 17, -6], ["nuvem-pessego", -8, 25, 40, 15, -9], ["nuvem-lilas", 66, 27, 43, 12, -3], ["nuvem-lilas", -10, 46, 41, 19, -11], ["nuvem-pessego", 68, 50, 40, 14, -2]] as const;
-const NUVENS_FRENTE = [["nuvem-frente-pessego", 44, 70, 60, 11, -4], ["nuvem-frente", -9, 74, 63, 14, -8], ["nuvem-frente", 29, 83, 50, 16, -2]] as const;
-const nuvem = ([n, x, y, w, t, d]: readonly [string, number, number, number, number, number], i: number) => (
-  // eslint-disable-next-line @next/next/no-img-element
-  <img key={i} src={`${ARTE}${n}.webp`} alt="" className={css.nuvem} style={{ left: x + "%", top: y + "%", width: w + "%", animationDuration: t + "s", animationDelay: d + "s", animationDirection: i % 2 ? "alternate-reverse" : "alternate" }} />
-);
-const VAPOR = { lendo: [645, 400], cafe: [535, 300] };
-const BRILHOS = [[510, 104, 38], [122, 268, 30], [668, 848, 36], [268, 154, 13], [566, 58, 12], [72, 318, 11], [753, 376, 11], [622, 878, 12]];
-const quatroPontas = (x: number, y: number, r: number) => `M${x} ${y - r}Q${x + r * .12} ${y - r * .12} ${x + r * .72} ${y}Q${x + r * .12} ${y + r * .12} ${x} ${y + r}Q${x - r * .12} ${y + r * .12} ${x - r * .72} ${y}Q${x - r * .12} ${y - r * .12} ${x} ${y - r}z`;
+// daqui para baixo, as posições são as da própria ilustração (941 × 1670, recortada)
+const RECORTE = "0 150 941 1340";
+const LUZINHAS = [[108, 415], [108, 491], [158, 331], [207, 329], [272, 287], [482, 280], [527, 330], [572, 332], [631, 411], [653, 483]];
+const ESTRELAS = [[293, 513], [555, 449], [497, 522], [520, 395], [180, 607], [349, 616], [449, 607], [229, 652], [561, 653]];
+const NEVE = Array.from({ length: 34 }, (_, i) => ({ x: 140 + ((i * 83) % 470), r: 2 + (i % 3) * .9, t: 6 + (i % 5) * 1.4, d: -((i * 1.7) % 11), lado: (i % 2 ? 1 : -1) * (10 + (i % 4) * 7) }));
+const VIDRACA = "M140 550V495Q158 385 282 345L320 358H345L392 342L428 362L468 348Q590 392 610 495V550ZM140 573H388V672H215L190 690H140ZM407 573H610V672H470L440 705L407 690Z";
+const POSES = {
+  lendo: { vela: [817, 955], vapor: [750, 985] },
+  cafe: { vela: [768, 940], vapor: [578, 930] },
+} as const;
+const brilho = (x: number, y: number, r: number) => `M${x} ${y - r}Q${x} ${y} ${x + r} ${y}Q${x} ${y} ${x} ${y + r}Q${x} ${y} ${x - r} ${y}Q${x} ${y} ${x} ${y - r}z`;
 
-/** o gato na almofada de estrela, entre nuvens: lendo ou tomando café */
-export function CenaFoco({ pose }: { pose: "lendo" | "cafe" }) {
-  const alto = pose === "lendo" ? 978 : 964;
-  const [vx, vy] = VAPOR[pose];
+/** o cantinho de natal: o gato lendo, ou de olhos fechados tomando café */
+export function CenaFoco({ pose }: { pose: Pose }) {
+  const { vela, vapor } = POSES[pose];
   return (
     <div aria-hidden className={css.palco}>
       <div className={css.cena}>
-        <span className={css.luz} />
-        {NUVENS_ATRAS.map(nuvem)}
-        <div className={css.gato}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={`${ARTE}gato-${pose}.webp`} alt="" />
-          {/* os olhos fechados, por cima: é assim que ele pisca */}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={`${ARTE}pisca-${pose}.webp`} alt="" className={css.pisca} />
-          <svg viewBox={`0 0 800 ${alto}`}>
-            {[-16, 14].map((dx, i) => <path key={dx} className={css.vapor} style={{ animationDelay: i * 2 + "s" } as CSSProperties} d={`M${vx + dx} ${vy - 40}c-18 -20 18 -32 0 -56c-12 -18 4 -30 8 -38`} />)}
-          </svg>
-        </div>
-        {NUVENS_FRENTE.map(nuvem)}
-        <svg viewBox={`0 0 800 ${alto}`} style={{ inset: 0, width: "100%", height: "100%", overflow: "visible" }}>
-          {BRILHOS.map(([x, y, r], i) => <path key={x} className={css.brilho} style={{ animationDelay: -i * .7 + "s" }} fill={r > 20 ? "#ffcb45" : "#ffd9b0"} d={r > 20 ? quatroPontas(x, y, r) : `M${x - r} ${y}a${r} ${r} 0 1 0 ${r * 2} 0a${r} ${r} 0 1 0 ${-r * 2} 0`} />)}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={`${ARTE}${pose}.webp`} alt="" />
+        {/* os olhos fechados, por cima: é assim que ele pisca enquanto lê */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        {pose === "lendo" ? <img src={`${ARTE}pisca.webp`} alt="" className={css.pisca} /> : null}
+        <svg viewBox={RECORTE}>
+          <defs>
+            <radialGradient id="foco-quente"><stop offset="0" stopColor="#ffd08a" stopOpacity=".75" /><stop offset=".45" stopColor="#ffb866" stopOpacity=".28" /><stop offset="1" stopColor="#ffb866" stopOpacity="0" /></radialGradient>
+            <clipPath id="foco-janela"><path d={VIDRACA} /></clipPath>
+          </defs>
+          <g clipPath="url(#foco-janela)" fill="#fff8ee">
+            {NEVE.map((f, i) => <circle key={i} className={css.neve} cx={f.x} cy={320} r={f.r} style={{ animationDuration: f.t + "s", animationDelay: f.d + "s", "--lado": f.lado + "px" } as CSSProperties} />)}
+          </g>
+          <ellipse className={css.abajur} cx={672} cy={830} rx={190} ry={170} fill="url(#foco-quente)" />
+          {LUZINHAS.map(([x, y], i) => <circle key={`${x}-${y}`} className={css.luzinha} cx={x} cy={y} r={30} fill="url(#foco-quente)" style={{ animationDelay: -(i % 4) * .8 - (i % 3) * .35 + "s" }} />)}
+          {ESTRELAS.map(([x, y], i) => <path key={`${x}-${y}`} className={css.estrela} d={brilho(x, y, 15)} fill="#ffe3a3" style={{ animationDelay: -i * 1.3 + "s" }} />)}
+          <circle className={css.chama} cx={vela[0]} cy={vela[1]} r={52} fill="url(#foco-quente)" />
+          <circle className={css.chama} cx={160} cy={772} r={62} fill="url(#foco-quente)" style={{ animationDelay: "-.9s" }} />
+          {[-14, 16].map((dx, i) => <path key={dx} className={css.vapor} style={{ animationDelay: i * 2.1 + "s" }} d={`M${vapor[0] + dx} ${vapor[1]}c-18 -20 18 -32 0 -56c-12 -18 4 -30 8 -38`} />)}
         </svg>
       </div>
     </div>
