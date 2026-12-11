@@ -8,9 +8,9 @@ export type Pose = "lendo" | "cafe";
 const LA_FORA = [[6, 19, -3, 3], [18, 26, -15, 2], [33, 22, -9, 2], [49, 29, -21, 3], [64, 21, -1, 2], [76, 25, -12, 3], [88, 18, -7, 2], [95, 27, -19, 3]];
 
 /** o fundo da tela inteira, na mesma cor da parede da ilustração */
-export function CeuFoco({ pose }: { pose: Pose }) {
+export function CeuFoco() {
   return (
-    <div aria-hidden className={`${css.ceu} ${pose === "cafe" ? css.cafe : ""}`}>
+    <div aria-hidden className={css.ceu}>
       {LA_FORA.map(([x, t, d, r]) => <span key={x} className={css.floco} style={{ left: x + "%", width: r, height: r, animationDuration: t + "s", animationDelay: d + "s" }} />)}
     </div>
   );
@@ -28,17 +28,19 @@ const POSES = {
 } as const;
 const brilho = (x: number, y: number, r: number) => `M${x} ${y - r}Q${x} ${y} ${x + r} ${y}Q${x} ${y} ${x} ${y + r}Q${x} ${y} ${x - r} ${y}Q${x} ${y} ${x} ${y - r}z`;
 
-/** o cantinho de natal: o gato lendo, ou de olhos fechados tomando café */
+/** o cantinho de natal: o gato lendo, ou de olhos fechados tomando café; sempre do mesmo tamanho */
 export function CenaFoco({ pose }: { pose: Pose }) {
   const { vela, vapor } = POSES[pose];
   return (
     <div aria-hidden className={css.palco}>
       <div className={css.cena}>
+        {/* as duas poses ficam sempre carregadas, no mesmo lugar: a troca é só um esmaecer */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={`${ARTE}${pose}.webp`} alt="" />
-        {/* os olhos fechados, por cima: é assim que ele pisca enquanto lê */}
+        <img src={`${ARTE}lendo.webp?v=3`} alt="" fetchPriority="high" />
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        {pose === "lendo" ? <img src={`${ARTE}pisca.webp`} alt="" className={css.pisca} /> : null}
+        <img src={`${ARTE}pisca.webp?v=3`} alt="" className={pose === "lendo" ? css.pisca : css.some} />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={`${ARTE}cafe.webp?v=3`} alt="" fetchPriority="high" className={`${css.cafe} ${pose === "cafe" ? "" : css.some}`} />
         <svg viewBox={RECORTE}>
           <defs>
             <radialGradient id="foco-quente"><stop offset="0" stopColor="#ffd08a" stopOpacity=".75" /><stop offset=".45" stopColor="#ffb866" stopOpacity=".28" /><stop offset="1" stopColor="#ffb866" stopOpacity="0" /></radialGradient>
