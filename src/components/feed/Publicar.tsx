@@ -238,10 +238,10 @@ export function Janela({
               role="radio"
               aria-checked={tipo === id}
               onClick={() => setTipo(id)}
-              className={`flex h-9 items-center rounded-pill border px-4 text-xs font-semibold ${
+              className={`flex min-h-9 items-center rounded-pill px-4 text-[13px] transition-colors ${
                 tipo === id
-                  ? "border-bordo bg-bordo text-creme"
-                  : "border-bege text-ameixa"
+                  ? "bg-bordo font-semibold text-creme"
+                  : "bg-creme-quente font-medium text-cinza hover:text-ameixa"
               }`}
             >
               {r}
@@ -262,10 +262,8 @@ export function Janela({
                 ? "o que você está achando? sem spoiler, hein ✦"
                 : "copie aqui o trecho que ficou com você"
             }
-            className={`w-full resize-none rounded-[12px] border border-bege bg-creme-quente px-4 py-3 outline-none focus:border-bordo focus:ring-1 focus:ring-bordo ${
-              tipo === "trecho"
-                ? "font-accent text-[17px] italic text-bordo"
-                : "text-[15px]"
+            className={`w-full resize-none rounded-[16px] border border-linha bg-creme-quente px-4 py-3 text-[15px] leading-relaxed text-tinta outline-none placeholder:text-cinza focus:border-bordo ${
+              tipo === "trecho" ? "font-revista text-[17px] italic" : ""
             }`}
           />
           <span className="block text-right text-[11px] text-cinza">
