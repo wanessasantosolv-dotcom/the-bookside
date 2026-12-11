@@ -15,7 +15,7 @@ import { useNuvem } from "@/lib/nuvem";
 import { CampoUsuario } from "@/components/CampoUsuario";
 import type { SituacaoUsuario } from "@/lib/usuario";
 import { useHidratado } from "@/components/PerfilHidratacao";
-import { metas, temas } from "@/lib/dados";
+import { metas, pilhasDeGostos, temas } from "@/lib/dados";
 import { reduzirImagem } from "@/lib/imagem";
 import { coresDaCarteirinha } from "@/lib/carteirinha";
 import { TEMAS_APP, ehTemaLegado, temaApp, type EstiloEstante } from "@/lib/temas";
@@ -86,6 +86,7 @@ function Formulario({ inicial }: { inicial: Rascunho }) {
   const capaRef = useRef<HTMLInputElement>(null);
   const [capaParaAjustar, setCapaParaAjustar] = useState<string | null>(null);
   const [imagemOcupada,setImagemOcupada]=useState(false);
+  const [menuImagem, setMenuImagem] = useState(false);
   const [erroImagem,setErroImagem]=useState<string|null>(null);
   async function selecionarImagem(f:File, tipo:"foto"|"capa"="foto"){
     setErroImagem(null);setImagemOcupada(true);
@@ -157,7 +158,10 @@ function Formulario({ inicial }: { inicial: Rascunho }) {
         <Titulo nivel="tela" className="mt-1">editar perfil</Titulo>
 
         {/* a carteirinha como vai ficar: o nome e a frase mudam aqui mesmo */}
-        <div className="mt-4 overflow-hidden rounded-[20px]" style={{ background: cores.fundo, color: cores.texto }}>
+        <div className="relative mt-4 overflow-hidden rounded-[20px]" style={{ background: cores.fundo, color: cores.texto }}>
+          <button type="button" aria-label="editar capa e foto" aria-expanded={menuImagem} onClick={() => setMenuImagem((v) => !v)} className="absolute top-3 right-3 z-10 grid size-9 place-items-center rounded-full bg-black/40 text-white">
+            <svg aria-hidden width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M4 20l4.5-1 10-10a2.1 2.1 0 0 0-3-3l-10 10zM14 7l3 3" /></svg>
+          </button>
           {r.capaImagem ? <div className="h-24 bg-cover" style={{ backgroundImage: `url("${r.capaImagem}")`, backgroundPosition: `center ${r.capaPosY ?? 50}%` }} /> : null}
           <div className="flex flex-col items-center px-5 pb-4">
             <button type="button" onClick={abrirFoto} disabled={imagemOcupada} aria-label={r.foto ? "Trocar foto de perfil" : "Adicionar foto de perfil"} className={`relative size-[96px] rounded-full disabled:opacity-60 ${r.capaImagem ? "-mt-12" : "mt-5"}`}>
@@ -169,17 +173,19 @@ function Formulario({ inicial }: { inicial: Rascunho }) {
             </button>
             <input aria-label="Nome de exibição" value={r.nome} onChange={(e) => mudar({ nome: e.target.value })} placeholder="seu nome" className={`${linhaCampo} mt-3 text-[22px] font-bold`} />
             <input aria-label="Frase do perfil" value={r.frase} maxLength={LIMITE_FRASE} onChange={(e) => mudar({ frase: e.target.value })} placeholder="uma frase sua" className={`${linhaCampo} font-revista text-[18px] italic`} />
-            <div className="mt-2 flex flex-wrap justify-center gap-x-5">
-              <button type="button" onClick={abrirCapa} disabled={imagemOcupada} className={acaoImagem}>{imagemOcupada ? "abrindo…" : r.capaImagem ? "trocar capa" : "pôr uma capa"}</button>
-              {r.capaImagem ? <>
-                <button type="button" onClick={() => setCapaParaAjustar(r.capaImagem)} className={acaoImagem}>ajustar capa</button>
-                <button type="button" onClick={() => mudar({ capaImagem: null, capaPosY: 50 })} className={acaoImagem}>tirar capa</button>
-              </> : null}
-              {r.foto ? <>
-                <button type="button" onClick={() => setFotoParaAjustar(r.foto)} className={acaoImagem}>ajustar foto</button>
-                <button type="button" onClick={() => mudar({ foto: null })} className={acaoImagem}>tirar foto</button>
-              </> : null}
-            </div>
+            {menuImagem ? (
+              <div role="menu" className="mt-2 flex flex-wrap justify-center gap-1.5">
+                {[
+                  [r.capaImagem ? "trocar capa" : "pôr uma capa", abrirCapa, true],
+                  ["ajustar capa", () => setCapaParaAjustar(r.capaImagem), !!r.capaImagem],
+                  ["tirar capa", () => mudar({ capaImagem: null, capaPosY: 50 }), !!r.capaImagem],
+                  ["ajustar foto", () => setFotoParaAjustar(r.foto), !!r.foto],
+                  ["tirar foto", () => mudar({ foto: null }), !!r.foto],
+                ].filter((x) => x[2]).map(([nome, fn]) => (
+                  <button key={String(nome)} type="button" role="menuitem" disabled={imagemOcupada} onClick={() => { setMenuImagem(false); (fn as () => void)(); }} className="min-h-9 rounded-pill bg-white/55 px-3.5 text-[12.5px] font-semibold disabled:opacity-50">{String(nome)}</button>
+                ))}
+              </div>
+            ) : null}
           </div>
         </div>
         {erroImagem ? <p role="alert" className="mt-2 text-[13px] text-erro">{erroImagem}</p> : null}
@@ -200,19 +206,6 @@ function Formulario({ inicial }: { inicial: Rascunho }) {
             })}
           </div>
           {legado ? <p className="mt-2 text-[12.5px] text-cinza">você está usando {legado.nome}, de uma coleção anterior. ele vale até você escolher outro.</p> : null}
-          <div className="mt-4 rounded-2xl border border-linha bg-creme-quente px-4 py-3.5">
-            <p className="text-[14px] font-semibold text-ameixa">estante</p>
-            <div role="radiogroup" aria-label="Estilo da estante" className="mt-2 flex flex-wrap gap-2">
-              {ESTANTES.map(([idEstante, nome]) => {
-                const on = (r.estiloEstante ?? "auto") === idEstante;
-                return (
-                  <button key={idEstante} type="button" role="radio" aria-checked={on} onClick={() => mudar({ estiloEstante: idEstante })} className={`h-10 rounded-pill px-3.5 text-[13px] font-semibold ${on ? "bg-bordo text-creme" : "bg-linha/60 text-cinza"}`}>
-                    {nome}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
         </Bloco>
 
         <Bloco titulo="seu @">
@@ -241,8 +234,8 @@ function Formulario({ inicial }: { inicial: Rascunho }) {
                   className={`h-10 w-20 rounded-pill text-center text-[13px] font-semibold outline-none ${outra ? "bg-bordo text-creme" : "bg-linha/60 text-ameixa"}`} />
               </div>
             </fieldset>
-            <Linha href="/perfil/favoritos">livros favoritos</Linha>
-            <Linha href="/criar-perfil/gostos">gêneros favoritos</Linha>
+            <FavoritosAqui />
+            <GenerosAqui />
           </div>
         </Bloco>
 
@@ -384,5 +377,86 @@ export default function EditarPerfilPage() {
         cartaLiteraria: p.cartaLiteraria ?? null,
       }}
     />
+  );
+}
+
+
+const semAcentoE = (t: string) => t.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+
+/** os favoritos do perfil, escolhidos aqui mesmo (salvam na hora) */
+function FavoritosAqui() {
+  const livros = usePerfil((x) => x.livros);
+  const favoritos = usePerfil((x) => x.favoritos);
+  const atualizar = usePerfil((x) => x.atualizar);
+  const [aberto, setAberto] = useState(false);
+  const [termo, setTermo] = useState("");
+  const MAX = 6;
+  const porId = new Map(livros.map((l) => [l.id, l]));
+  const escolhidos = favoritos.filter((id) => porId.has(id));
+  const limpo = semAcentoE(termo.trim());
+  const lista = [...livros]
+    .sort((a, b) => Number(b.status === "lido") - Number(a.status === "lido") || (b.lidoEm ?? b.adicionadoEm ?? "").localeCompare(a.lidoEm ?? a.adicionadoEm ?? ""))
+    .filter((l) => !limpo || semAcentoE(`${l.titulo} ${l.autor}`).includes(limpo))
+    .slice(0, 40);
+  const alternar = (id: string) =>
+    atualizar({ favoritos: escolhidos.includes(id) ? escolhidos.filter((x) => x !== id) : escolhidos.length < MAX ? [...escolhidos, id] : escolhidos });
+  return (
+    <div className="py-3.5">
+      <div className="flex items-center justify-between gap-3">
+        <p className="text-[14px] font-semibold text-ameixa">livros favoritos <span className="font-normal text-cinza">· {escolhidos.length} de {MAX}</span></p>
+        <button type="button" aria-expanded={aberto} onClick={() => setAberto((v) => !v)} className="min-h-9 text-[13px] font-semibold text-bordo">{aberto ? "pronto" : "escolher"}</button>
+      </div>
+      {escolhidos.length ? (
+        <ul className="mt-2.5 flex flex-wrap gap-1.5">
+          {escolhidos.map((id) => (
+            <li key={id}><button type="button" onClick={() => alternar(id)} aria-label={`tirar ${porId.get(id)!.titulo} dos favoritos`} className="inline-flex min-h-8 max-w-[220px] items-center gap-1.5 rounded-pill bg-bordo px-3 text-[12.5px] font-semibold text-creme"><span className="truncate">{porId.get(id)!.titulo}</span><span aria-hidden>×</span></button></li>
+          ))}
+        </ul>
+      ) : null}
+      {aberto ? (
+        <div className="mt-3">
+          <input type="search" value={termo} onChange={(e) => setTermo(e.target.value)} placeholder="procurar na sua estante" aria-label="procurar na sua estante" className="h-10 w-full rounded-pill border border-linha bg-creme px-4 text-[16px] outline-none focus:border-bordo" />
+          <ul className="mt-2 max-h-64 divide-y divide-linha overflow-y-auto rounded-2xl bg-creme">
+            {lista.length ? lista.map((l) => {
+              const on = escolhidos.includes(l.id);
+              const cheio = !on && escolhidos.length >= MAX;
+              return (
+                <li key={l.id}>
+                  <button type="button" disabled={cheio} aria-pressed={on} onClick={() => alternar(l.id)} className="flex min-h-12 w-full items-center gap-3 px-3.5 text-left disabled:opacity-40">
+                    <span className="min-w-0 flex-1"><span className="block truncate text-[14px] font-semibold text-ameixa">{l.titulo}</span><span className="block truncate text-[12px] text-cinza">{l.autor}</span></span>
+                    <span aria-hidden className={`grid size-6 flex-none place-items-center rounded-full border text-[13px] ${on ? "border-bordo bg-bordo text-creme" : "border-linha text-transparent"}`}>✓</span>
+                  </button>
+                </li>
+              );
+            }) : <li className="px-3.5 py-4 text-[13px] text-cinza">nenhum livro da sua estante com esse nome.</li>}
+          </ul>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+/** os gêneros favoritos, escolhidos aqui mesmo (salvam na hora) */
+function GenerosAqui() {
+  const gostos = usePerfil((x) => x.gostos);
+  const alternarGosto = usePerfil((x) => x.alternarGosto);
+  const [aberto, setAberto] = useState(false);
+  return (
+    <div className="py-3.5">
+      <div className="flex items-center justify-between gap-3">
+        <p className="text-[14px] font-semibold text-ameixa">gêneros favoritos <span className="font-normal text-cinza">· {gostos.length}</span></p>
+        <button type="button" aria-expanded={aberto} onClick={() => setAberto((v) => !v)} className="min-h-9 text-[13px] font-semibold text-bordo">{aberto ? "pronto" : "escolher"}</button>
+      </div>
+      {aberto ? (
+        <div className="mt-2.5 flex flex-wrap gap-1.5">
+          {pilhasDeGostos.flat().map((g) => {
+            const on = gostos.includes(g.nome);
+            return <button key={g.nome} type="button" aria-pressed={on} onClick={() => alternarGosto(g.nome)} className={`min-h-9 rounded-pill px-3.5 text-[13px] font-semibold ${on ? "bg-bordo text-creme" : "bg-creme text-ameixa"}`}>{g.nome}</button>;
+          })}
+        </div>
+      ) : gostos.length ? (
+        <p className="mt-1.5 text-[13px] text-cinza">{gostos.join(" · ")}</p>
+      ) : null}
+    </div>
   );
 }
