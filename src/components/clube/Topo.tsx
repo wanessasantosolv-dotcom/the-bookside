@@ -5,11 +5,11 @@ import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { useClube } from "@/components/clube/Contexto";
 import { Estrela } from "@/components/numeros/jornada/Pecas";
-import { Emblema } from "@/components/clube/Emblema";
 import { Avatar } from "@/components/social/Pessoas";
 import { ABRIR_MEMBROS, emOrdem, MembrosDoClube } from "@/components/clube/MembrosDoClube";
-import { capaIlustrada, type Desenho } from "@/lib/artes-clube";
-import { emblemaDe, lerIdentidade, paletaDe, temaDoId } from "@/lib/identidade";
+import { SeloDoTema } from "@/components/clube/SeloDoTema";
+import { estampaDo } from "@/lib/clube-artes";
+import { lerIdentidade } from "@/lib/identidade";
 
 /** os desenhos das abas, usados também nas boas-vindas */
 export const ICONE_DA_ABA = {
@@ -21,56 +21,17 @@ export const ICONE_DA_ABA = {
   Pessoas: "M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Zm-6 9a6 6 0 0 1 12 0m1-9a3 3 0 1 0-1-5.8M17 14a5 5 0 0 1 4 6",
 };
 
-/** A foto redonda do clube; sem foto, o selo ou a inicial (mesma regra do cartão em Comunidade).
- * `claro` é para cima da cor do clube: o selo troca fundo e tinta para não sumir. */
-export function FotoDoClube({ tamanho = 72, claro = false }: { tamanho?: number; claro?: boolean }) {
+/** a foto do clube; sem foto (ou quando o clube prefere), o selo do tema */
+export function FotoDoClube({ tamanho = 72 }: { tamanho?: number }) {
   const { clube } = useClube();
   const ident = lerIdentidade(clube.identidade);
-  if (ident && (ident.emblema?.noAvatar || !clube.foto)) {
-    const e = emblemaDe(ident, clube.nome);
-    return <Emblema nome={clube.nome} e={claro ? { ...e, fundo: e.tinta, tinta: e.fundo } : e} paleta={paletaDe(ident)} furo={claro ? "var(--color-bordo)" : undefined} tamanho={tamanho} className="block" />;
-  }
-  if (clube.foto)
+  if (clube.foto && !ident?.emblema?.noAvatar)
     // eslint-disable-next-line @next/next/no-img-element
-    return <img src={clube.foto} alt="" style={{ width: tamanho, height: tamanho }} className="block rounded-full border-[3px] border-creme bg-creme object-cover" />;
-  return <span aria-hidden style={{ width: tamanho, height: tamanho, fontSize: tamanho * 0.4 }} className="grid place-items-center rounded-full border-4 border-creme bg-rosa-fundo font-revista text-bordo">{clube.nome.charAt(0)}</span>;
+    return <img src={clube.foto} alt="" style={{ width: tamanho, height: tamanho }} className="block rounded-full border-4 border-creme bg-creme object-cover" />;
+  return <SeloDoTema tema={ident?.tema} n={ident?.selo} nome={clube.nome} sigla={ident?.emblema?.texto} tamanho={tamanho} />;
 }
 
-/** o medalhão pequeno ao lado do nome; sem foto nem selo, a estrela da marca num círculo */
-function SeloDoTopo() {
-  const { clube } = useClube();
-  const ident = lerIdentidade(clube.identidade);
-  const formato = ident ? emblemaDe(ident, clube.nome).formato : "estrela";
-  const temFoto = clube.foto && !ident?.emblema?.noAvatar;
-  if (temFoto || (ident && formato !== "estrela")) return <FotoDoClube tamanho={56} />;
-  return (
-    <span aria-hidden className="grid size-14 place-items-center rounded-full bg-bordo">
-      <Estrela className="size-[30px] text-[var(--club-estrela,#ecaabb)]" />
-    </span>
-  );
-}
-
-/** o desenho de cada tema no card: as formas da marca, com as tintas claras sobre a cor do clube */
-const DESENHO_DO_TEMA: Record<string, Desenho> = {
-  "the-original": "livro",
-  "plot-twist": "estrelas",
-  "fine-print": "mesa",
-  "moon-chapter": "lua",
-  "paperback-72": "sol",
-  "between-the-leaves": "mesa",
-  daydream: "estrelas",
-  "red-prose": "livro",
-};
-const TINTAS = { capa: "none", claro: "#f6f0e5", a: "#8297d1", sobreA: "#d5dd76", b: "#ecaabb", sol: "#f1dfa0" };
-
-/** os temas ilustrados trazem a própria capa; os do app ganham o desenho do mesmo tipo */
-function arteDoClube(identidade: unknown) {
-  const ident = lerIdentidade(identidade);
-  if (ident && temaDoId(ident.tema).ilustrado) return "var(--club-banner)";
-  return capaIlustrada(DESENHO_DO_TEMA[ident?.tema ?? ""] ?? "livro", TINTAS);
-}
-
-/** Cabeçalho do clube: o card com o desenho do tema, o selo, o nome, os membros e a retrospectiva; depois as abas. */
+/** Cabeçalho do clube: o card com a estampa do tema, o selo, o nome, os membros e a retrospectiva; depois as abas. */
 export function TopoDoClube() {
   const { clube, membros, eu } = useClube();
   const rota = usePathname();
@@ -100,29 +61,34 @@ export function TopoDoClube() {
     { href: `${base}/jornada`, nome: "conquistas", ativa: /\/(jornada|conquistas|pessoas)(\/|$)/.test(resto) },
     { href: `${base}/ranking`, nome: "ranking", ativa: /\/ranking(\/|$)/.test(resto) },
   ];
-  const canto = "grid size-9 flex-none place-items-center text-[22px] leading-none";
-  const chip = "inline-flex min-h-9 items-center gap-1.5 rounded-pill bg-black/25 px-3 text-[12px] font-semibold whitespace-nowrap";
+  const canto = "grid size-9 flex-none place-items-center rounded-full bg-creme text-[20px] leading-none text-bordo shadow-sm";
+  const identidade = lerIdentidade(clube.identidade);
+  const chip = "inline-flex min-h-9 items-center gap-1.5 rounded-pill border border-linha px-3 text-ameixa text-[12px] font-semibold whitespace-nowrap";
   return (
     <header>
       <div className="px-4 pt-2 lg:px-0 lg:pt-0">
-        <div className="relative overflow-hidden rounded-[22px] bg-bordo text-creme">
-          {/* o desenho do tema fica no canto de baixo, longe do nome */}
-          <div aria-hidden className="absolute right-0 bottom-0 h-[50px] w-[21%] [mask-image:linear-gradient(90deg,transparent,#000_30%)] lg:h-full lg:w-[32%]" style={{ background: arteDoClube(clube.identidade) }} />
-          <div className="relative flex items-center gap-2.5 pt-3 pr-1.5 pl-1.5 lg:gap-4 lg:pt-5 lg:pr-[32%] lg:pl-6">
-            <Link href="/juntos" aria-label="Voltar para seus clubes" className={`${canto} -mr-1 lg:hidden`}>←</Link>
-            <span className="grid flex-none place-items-center rounded-full bg-creme p-1"><SeloDoTopo /></span>
-            <h1 style={{ fontStyle: "normal" }} className={`nome-do-clube line-clamp-3 min-w-0 flex-1 leading-[1.15] [overflow-wrap:anywhere] lg:text-[32px] ${clube.nome.length > 28 ? "text-[17px]" : "text-[21px]"}`}>{clube.nome}</h1>
-            <Link href={`${base}/ajustes`} aria-label="Ajustes do clube" className={`${canto} self-start lg:absolute lg:top-2 lg:right-2`}>⋯</Link>
+        <div className="overflow-hidden rounded-[22px] border border-linha bg-creme-quente text-ameixa">
+          {/* a estampa do tema em faixa, com o voltar e os ajustes em cima dela */}
+          <div className="flex h-[60px] items-start justify-between bg-[length:200px] bg-repeat p-2 lg:h-[84px] lg:bg-[length:240px]" style={{ backgroundImage: `url(${estampaDo(identidade?.tema, identidade?.estampa)})` }}>
+            <Link href="/juntos" aria-label="Voltar para seus clubes" className={`${canto} lg:invisible`}>←</Link>
+            <Link href={`${base}/ajustes`} aria-label="Ajustes do clube" className={canto}>⋯</Link>
           </div>
-          <div className="relative flex flex-wrap items-center gap-2 px-3 pt-2.5 pb-3 lg:px-6 lg:pb-5">
+          <div className="flex items-start gap-3 px-3 lg:gap-4 lg:px-5">
+            <span className="relative -mt-7 flex-none drop-shadow-[0_1px_3px_rgba(0,0,0,0.25)] lg:-mt-10">
+              <span className="block lg:hidden"><FotoDoClube tamanho={76} /></span>
+              <span className="hidden lg:block"><FotoDoClube tamanho={104} /></span>
+            </span>
+            <h1 style={{ fontStyle: "normal" }} className={`nome-do-clube line-clamp-3 min-w-0 flex-1 self-center pt-2 leading-[1.15] [overflow-wrap:anywhere] lg:text-[32px] ${clube.nome.length > 28 ? "text-[18px]" : "text-[22px]"}`}>{clube.nome}</h1>
+          </div>
+          <div className="flex flex-wrap items-center gap-2 px-3 pt-2 pb-3 lg:px-5 lg:pb-4">
             <button type="button" aria-haspopup="dialog" onClick={() => setVendoMembros(true)} className={chip}>
               <span aria-hidden className="flex -space-x-2">
-                {emOrdem(membros, eu).slice(0, 3).map((m) => <span key={m.usuario_id} className="rounded-full border border-creme bg-creme"><Avatar pessoa={m.pessoa} tamanho={20} /></span>)}
+                {emOrdem(membros, eu).slice(0, 3).map((m) => <span key={m.usuario_id} className="rounded-full border border-creme-quente bg-creme"><Avatar pessoa={m.pessoa} tamanho={20} /></span>)}
               </span>
               {membros.length} {membros.length === 1 ? "membro" : "membros"}
             </button>
             <Link href={`${base}/ano`} className={chip}>
-              <Estrela className="size-3" />
+              <Estrela className="size-3 text-bordo" />
               retrospectiva
             </Link>
           </div>

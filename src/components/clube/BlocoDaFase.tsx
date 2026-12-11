@@ -242,16 +242,16 @@ export function BlocoDaFase({ junto = false }: { junto?: boolean }) {
     : "";
   const texto = vez && !("feito" in vez) ? vez.texto.toLowerCase() : "ver detalhes";
   const botao = (
-    <button type="button" aria-expanded={fase === "encontro" ? undefined : aberto} onClick={() => (fase === "encontro" ? irPara("encontro") : setAberto((v) => !v))} className="inline-flex min-h-11 items-center gap-2 rounded-pill bg-[#f1dfa0] px-5 text-[14px] font-bold text-[#3a0f1c]">
+    <button type="button" aria-expanded={fase === "encontro" ? undefined : aberto} onClick={() => (fase === "encontro" ? irPara("encontro") : setAberto((v) => !v))} className="inline-flex min-h-11 items-center gap-2 rounded-pill bg-bordo px-5 text-[14px] font-bold text-creme">
       <Estrela7 className="size-3.5" />
       {texto}
     </button>
   );
-  const feito = vez && "feito" in vez ? <p className="text-[12px] font-semibold text-[var(--club-sobre,#f1dfa0)]">{vez.feito} ✓</p> : null;
+  const feito = vez && "feito" in vez ? <p className="text-[12px] font-semibold text-bordo">{vez.feito} ✓</p> : null;
   const painel = aberto && fase !== "encontro";
   return (
     <>
-      <section aria-label="lendo agora" className={`relative bg-bordo p-4 text-creme ${junto ? "" : "rounded-[24px]"}`}>
+      <section aria-label="lendo agora" className={`relative bg-creme-quente p-4 text-ameixa ${junto ? "border-b border-linha" : "rounded-[24px]"}`}>
         {livro ? (
           <>
             {organizo ? (
@@ -259,7 +259,7 @@ export function BlocoDaFase({ junto = false }: { junto?: boolean }) {
                 ⋯
               </button>
             ) : null}
-            <p className="flex items-center gap-1.5 pr-8 text-[12px] font-bold text-[var(--club-sobre,#f1dfa0)]">
+            <p className="flex items-center gap-1.5 pr-8 text-[12px] font-bold text-bordo">
               <Estrela7 className="size-3" />
               {["lendo agora", fase === "encontro" ? "encontro marcado" : medida?.legenda].filter(Boolean).join(" · ")}
             </p>
@@ -269,8 +269,8 @@ export function BlocoDaFase({ junto = false }: { junto?: boolean }) {
               </Link>
               <div className="min-w-0 flex-1">
                 <p style={{ fontStyle: "normal" }} className="nome-do-clube line-clamp-3 text-[24px] leading-[1.1] lg:text-[30px]">{livro.livro.titulo}</p>
-                {livro.livro.autor ? <p className="mt-1 truncate text-[13px] opacity-80">{livro.livro.autor}</p> : null}
-                {ficha ? <p className="mt-2 text-[12px] opacity-75">{ficha}</p> : null}
+                {livro.livro.autor ? <p className="mt-1 truncate text-[13px] text-cinza">{livro.livro.autor}</p> : null}
+                {ficha ? <p className="mt-2 text-[12px] text-cinza">{ficha}</p> : null}
                 <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1">
                   {botao}
                   {feito}
@@ -285,7 +285,7 @@ export function BlocoDaFase({ junto = false }: { junto?: boolean }) {
         ) : (
           <div className="py-3 text-center">
             <p style={{ fontStyle: "normal" }} className="nome-do-clube text-[22px] leading-tight">{frases.agora}</p>
-            <p className="mx-auto mt-1 mb-3 max-w-[36ch] text-[13px] opacity-80">{frases.depois}</p>
+            <p className="mx-auto mt-1 mb-3 max-w-[36ch] text-[13px] text-cinza">{frases.depois}</p>
             {feito}
             {botao}
           </div>

@@ -28,12 +28,12 @@ export function Pista({ corredores, marcas = [] }: { corredores: Corredor[]; mar
   return (
     <div className={`relative mx-6 ${marcas.length ? "mt-3" : ""}`} style={{ height: 30 + raias * 50 }}>
       {/* a pista */}
-      <div className="absolute inset-x-0 top-[15px] h-1 -translate-y-1/2 rounded-full bg-creme/25" />
-      <span aria-hidden title="chegada" className="absolute top-[15px] right-0 translate-x-1/2 -translate-y-1/2 text-[var(--club-sobre,#f1dfa0)]"><Estrela className="size-5" /></span>
+      <div className="absolute inset-x-0 top-[15px] h-1 -translate-y-1/2 rounded-full bg-linha" />
+      <span aria-hidden title="chegada" className="absolute top-[15px] right-0 translate-x-1/2 -translate-y-1/2 text-bordo"><Estrela className="size-5" /></span>
       {marcas.map((m) => (
         <span key={m.pagina} title={`recado guardado na pág. ${m.pagina}`} className="absolute -top-3 flex w-8 -translate-x-1/2 flex-col items-center" style={{ left: `${m.pct}%` }}>
-          <span className="text-[10px] leading-3 font-semibold text-[var(--club-sobre,#f1dfa0)]">{m.pagina}</span>
-          <span className="mt-[3px] grid size-6 place-items-center rounded-full bg-creme"><Lacre className="size-5" /></span>
+          <span className="text-[10px] leading-3 font-semibold text-bordo">{m.pagina}</span>
+          <span className="mt-[3px] grid size-6 place-items-center rounded-full bg-creme-quente"><Lacre className="size-5" /></span>
         </span>
       ))}
       <ul>
@@ -41,9 +41,9 @@ export function Pista({ corredores, marcas = [] }: { corredores: Corredor[]; mar
           const marca = c.pct >= 100 ? "★ terminou" : c.pct ? `${c.pct}%` : c.pagina ? `pág. ${c.pagina}` : "0%";
           return (
             <li key={c.id} className="absolute flex w-14 -translate-x-1/2 flex-col items-center" style={{ left: `${c.pct}%`, top: c.raia * 50, zIndex: postos.length - c.raia }}>
-              <span className={`rounded-full border-2 ${c.souEu ? "border-[var(--club-sobre,#f1dfa0)]" : "border-creme"}`}><Avatar pessoa={c.pessoa} tamanho={26} /></span>
-              <span className={`w-full truncate text-center text-[11px] leading-tight ${c.souEu ? "font-bold text-[var(--club-sobre,#f1dfa0)]" : "text-creme"}`}>{c.nome}</span>
-              <span className="text-[11px] leading-tight whitespace-nowrap text-creme/70">{marca}</span>
+              <span className={`rounded-full border-2 ${c.souEu ? "border-bordo" : "border-creme-quente"}`}><Avatar pessoa={c.pessoa} tamanho={26} /></span>
+              <span className={`w-full truncate text-center text-[11px] leading-tight ${c.souEu ? "font-bold text-bordo" : "text-ameixa"}`}>{c.nome}</span>
+              <span className="text-[11px] leading-tight whitespace-nowrap text-cinza">{marca}</span>
             </li>
           );
         })}

@@ -250,6 +250,8 @@ export const TITULOS = {
 } as const;
 export type ChaveTitulo = keyof typeof TITULOS;
 
+export type Opcao = 1 | 2 | 3;
+
 export type Identidade = {
   v: 1;
   tema: TemaClubeId;
@@ -259,6 +261,9 @@ export type Identidade = {
   cores?: Partial<Paleta>;
   tipografia?: TipografiaId;
   emblema?: Emblema;
+  /** qual das três estampas e qual dos três selos do tema o clube escolheu */
+  estampa?: Opcao;
+  selo?: Opcao;
   padrao?: ConfigPadrao;
   familia?: Familia;
   decoracao?: Decoracao;
@@ -370,6 +375,10 @@ export function lerIdentidade(x: unknown): Identidade | null {
   const um = <T extends string>(lista: readonly T[], v: unknown): T | undefined => (lista.includes(v as T) ? (v as T) : undefined);
   const limpar = (v: unknown, max: number) => (typeof v === "string" ? v.replace(/[<>{}]/g, "").slice(0, max).trim() : "");
 
+  const opcao = (v: unknown): Opcao | undefined => (v === 1 || v === 2 || v === 3 ? v : undefined);
+  const estampa = opcao(o.estampa);
+  const selo = opcao(o.selo);
+
   const e = o.emblema as Record<string, unknown> | undefined;
   const emblema: Emblema | undefined =
     e && um(FORMATOS_EMBLEMA, e.formato)
@@ -416,7 +425,7 @@ export function lerIdentidade(x: unknown): Identidade | null {
   if (!temaApp(tema)) {
     const corAntiga = corDoClube({ v: 1, tema, modo, simples })?.id;
     const novo = (corAntiga && TEMA_DA_COR[corAntiga]) || TEMA_DO_ANTIGO[tema] || "the-original";
-    return { v: 1, tema: novo, modo: "tema", emblema, titulos, modulos, semRanking: o.semRanking === true ? true : undefined };
+    return { v: 1, tema: novo, modo: "tema", emblema, estampa, selo, titulos, modulos, semRanking: o.semRanking === true ? true : undefined };
   }
   return {
     v: 1,
@@ -426,6 +435,8 @@ export function lerIdentidade(x: unknown): Identidade | null {
     cores,
     tipografia,
     emblema,
+    estampa,
+    selo,
     padrao,
     familia: um(FAMILIAS, o.familia),
     decoracao: um(["minimal", "balanced", "expressive"] as const, o.decoracao),

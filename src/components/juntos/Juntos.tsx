@@ -3,11 +3,13 @@
 import Link from "next/link";
 import { AppShell } from "@/components/AppShell";
 import { CapaAuto } from "@/components/CapaAuto";
+import { SeloDoTema } from "@/components/clube/SeloDoTema";
 import { totalDe, naLeitura, pctDe, encerrada, type Coread } from "@/components/coread/calculos";
 import { ConvitesDoInicio } from "@/components/coread/LerJunto";
 import { DesafioEmUmaLinha } from "@/components/inicio/novo/DesafioEmUmaLinha";
 import { ComConta, ErroOuFalta } from "@/components/social/Estados";
 import { Titulo } from "@/components/ui/Titulo";
+import { estampaDo } from "@/lib/clube-artes";
 import { meusClubes, type ResumoClube } from "@/lib/clubes";
 import { estiloDaIdentidade, lerIdentidade } from "@/lib/identidade";
 import { minhasLeiturasJuntas, recadosRecentes, vistoEm } from "@/lib/lerjunto";
@@ -47,10 +49,15 @@ function Convite({ cor, chamada, destaque, texto, href, botao }: { cor: "bordo" 
   );
 }
 
-function Ponto({ pct, letra, minha }: { pct: number; letra: string; minha?: boolean }) {
+/** uma linha por pessoa: nome, onde está e a barra, sem bolinhas por cima umas das outras */
+function Linha({ nome, pct, minha }: { nome: string; pct: number; minha?: boolean }) {
   return (
-    <span aria-hidden className={`absolute top-1/2 grid size-6 -translate-1/2 place-items-center rounded-full border-2 border-creme-quente text-[11px] font-bold ${minha ? "bg-bordo text-creme" : "bg-manteiga text-ameixa"}`} style={{ left: `${pct}%` }}>
-      {letra}
+    <span className="grid grid-cols-[64px_1fr_34px] items-center gap-2 text-[11px]">
+      <span className={`truncate ${minha ? "font-bold text-bordo" : "text-cinza"}`}>{nome}</span>
+      <span aria-hidden className="h-1.5 overflow-hidden rounded-full bg-linha">
+        <span className={`block h-full rounded-full ${minha ? "bg-bordo" : "bg-rosa-claro"}`} style={{ width: `${pct}%` }} />
+      </span>
+      <span className="text-right text-cinza tabular-nums">{pct}%</span>
     </span>
   );
 }
@@ -60,20 +67,22 @@ function Dupla({ l, eu, recados }: { l: Coread; eu: string; recados: number }) {
   const minha = l.pessoas.find((p) => p.usuario_id === eu)!;
   const outras = naLeitura(l).filter((p) => p.usuario_id !== eu);
   const primeiro = (p: (typeof outras)[number]) => nomeDe(p.pessoa).split(" ")[0];
-  const meuPct = pctDe(minha, total);
   const nomes = outras.length > 1 ? `${primeiro(outras[0])} e mais ${outras.length - 1}` : outras.length ? primeiro(outras[0]) : null;
   return (
     <li>
-      <Link href={`/co-read/${l.id}`} className="flex items-center gap-3 rounded-[18px] border border-linha bg-creme-quente p-3">
-        <CapaAuto livro={l.livro} className="w-11 flex-none [&>span:last-child]:hidden" />
-        <span className="min-w-0 flex-1">
-          <span className="block truncate text-[13px]"><span className="font-revista text-[16px]">{l.nome || l.livro.titulo}</span> {nomes ? `· com ${nomes}` : "· esperando alguém"}</span>
-          <span role="img" aria-label={`você em ${meuPct}%${outras.map((p) => `, ${primeiro(p)} em ${pctDe(p, total)}%`).join("")}`} className="relative mx-3 mt-4 mb-2 block h-1 rounded-full bg-linha">
-            {outras.slice(0, 3).map((p) => <Ponto key={p.usuario_id} pct={pctDe(p, total)} letra={primeiro(p).charAt(0).toUpperCase()} />)}
-            <Ponto pct={meuPct} letra="v" minha />
+      <Link href={`/co-read/${l.id}`} className="flex gap-3.5 rounded-[22px] border border-linha bg-creme-quente p-3.5">
+        <CapaAuto livro={l.livro} className="h-[96px] w-[64px] flex-none rounded-[6px] shadow-md [&>span:last-child]:hidden" />
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span className="flex items-start gap-2">
+            <span className="line-clamp-2 min-w-0 flex-1 font-revista text-[17px] leading-tight">{l.nome || l.livro.titulo}</span>
+            {recados ? <span className="grid h-6 min-w-6 flex-none place-items-center rounded-full bg-bordo px-1.5 text-[11px] font-bold text-creme" aria-label={`${recados} ${recados === 1 ? "recado novo" : "recados novos"}`}>{recados}</span> : null}
+          </span>
+          <span className="mt-0.5 text-[12px] text-cinza">{nomes ? `com ${nomes}` : "esperando alguém"}</span>
+          <span className="mt-auto block space-y-1 pt-2">
+            <Linha nome="você" pct={pctDe(minha, total)} minha />
+            {outras.slice(0, 2).map((p) => <Linha key={p.usuario_id} nome={primeiro(p)} pct={pctDe(p, total)} />)}
           </span>
         </span>
-        {recados ? <span className="grid h-6 min-w-6 flex-none place-items-center rounded-full bg-bordo px-1.5 text-[11px] font-bold text-creme" aria-label={`${recados} ${recados === 1 ? "recado novo" : "recados novos"}`}>{recados}</span> : <span aria-hidden className="flex-none text-cinza">›</span>}
       </Link>
     </li>
   );
@@ -106,17 +115,31 @@ function EmDupla() {
   );
 }
 
+/** o cartão do clube repete o cabeçalho dele: a estampa, o selo e o nome */
 function Clube({ c, encontro }: { c: ResumoClube; encontro?: string }) {
   const ident = lerIdentidade(c.identidade);
   const n = c.membros.length;
+  const comFoto = c.foto && !ident?.emblema?.noAvatar;
   return (
-    <li className="w-[150px] flex-none lg:w-auto" style={ident ? estiloDaIdentidade(ident) : undefined}>
-      <Link href={`/clubes/${c.id}`} className="block">
-        <span className="grid h-[112px] place-items-center rounded-[18px] bg-bordo text-creme">
-          {c.lendo ? <CapaAuto livro={c.lendo.livro} className="w-[50px] [&>span:last-child]:hidden" /> : <Estrela className="size-7" />}
+    <li className="w-[200px] flex-none lg:w-auto" style={ident ? estiloDaIdentidade(ident) : undefined}>
+      <Link href={`/clubes/${c.id}`} className="flex h-full flex-col overflow-hidden rounded-[22px] border border-linha bg-creme-quente">
+        <span aria-hidden className="block h-[56px] bg-[length:150px]" style={{ backgroundImage: `url(${estampaDo(ident?.tema, ident?.estampa)})` }} />
+        <span className="relative -mt-7 ml-3 block size-14 drop-shadow-[0_1px_3px_rgba(0,0,0,0.25)]">
+          {comFoto ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={c.foto!} alt="" className="block size-14 rounded-full border-[3px] border-creme-quente object-cover" />
+          ) : (
+            <SeloDoTema tema={ident?.tema} n={ident?.selo} nome={c.nome} sigla={ident?.emblema?.texto} tamanho={56} />
+          )}
         </span>
-        <span className="mt-2 block line-clamp-2 font-revista text-[16px] leading-tight">{c.nome}</span>
-        <span className="mt-0.5 block text-[12px] text-cinza">{encontro ?? `${n} ${n === 1 ? "pessoa" : "pessoas"}`}</span>
+        <span className="flex min-h-[92px] items-end gap-2 px-3 pt-1.5 pb-3">
+          <span className="min-w-0 flex-1 self-start">
+            <span className="line-clamp-2 font-revista text-[17px] leading-tight text-ameixa">{c.nome}</span>
+            <span className="mt-1 block text-[12px] text-cinza">{encontro ?? `${n} ${n === 1 ? "pessoa" : "pessoas"}`}</span>
+            {c.lendo ? <span className="mt-0.5 block truncate text-[12px] text-bordo">lendo agora</span> : null}
+          </span>
+          {c.lendo ? <CapaAuto livro={c.lendo.livro} className="w-[46px] flex-none rounded-[4px] shadow-md [&>span:last-child]:hidden" /> : null}
+        </span>
       </Link>
     </li>
   );
@@ -131,7 +154,7 @@ function Clubes() {
       {consulta.erro ? <ErroOuFalta erro={consulta.erro} onTentar={consulta.recarregar} /> : consulta.carregando && !consulta.dados ? (
         <div aria-busy className="h-[160px] animate-pulse rounded-[18px] bg-creme-quente" />
       ) : clubes.length ? (
-        <ul className="-mx-5 flex gap-3 overflow-x-auto px-5 [scrollbar-width:none] lg:mx-0 lg:grid lg:grid-cols-4 lg:px-0">{clubes.map((c) => <Clube key={c.id} c={c} />)}</ul>
+        <ul className="-mx-5 flex gap-3 overflow-x-auto px-5 [scrollbar-width:none] lg:mx-0 lg:grid lg:grid-cols-3 lg:px-0">{clubes.map((c) => <Clube key={c.id} c={c} />)}</ul>
       ) : (
         <Convite cor="rosa" chamada="comece um" destaque="clube" texto="junte a sua turma para ler o mesmo livro" href="/clubes/novo" botao="criar um clube" />
       )}

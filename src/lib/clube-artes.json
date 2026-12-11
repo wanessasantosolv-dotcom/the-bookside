@@ -1,0 +1,344 @@
+{
+ "the-original": {
+  "pasta": "essencia",
+  "selos": [
+   {
+    "modo": "initials",
+    "cor": "#F6F0E5",
+    "fonte": "var(--font-playfair), Georgia, serif",
+    "peso": 700,
+    "tamanho": 105,
+    "x": 120,
+    "y": 110,
+    "largura": 180,
+    "altura": 135,
+    "linhas": 1
+   },
+   {
+    "modo": "name",
+    "cor": "#692536",
+    "fonte": "var(--font-playfair), Georgia, serif",
+    "peso": 700,
+    "tamanho": 54,
+    "x": 120,
+    "y": 133,
+    "largura": 190,
+    "altura": 110,
+    "linhas": 3
+   },
+   {
+    "modo": "arc",
+    "cor": "#692536",
+    "fonte": "var(--font-playfair), Georgia, serif",
+    "peso": 700,
+    "tamanho": 29,
+    "x": 120,
+    "y": 120,
+    "largura": 218,
+    "altura": 135,
+    "linhas": 2,
+    "cima": "M44,120 A76,76 0 0 1 196,120",
+    "baixo": "M44,120 A76,76 0 0 0 196,120"
+   }
+  ]
+ },
+ "plot-twist": {
+  "pasta": "reviravolta",
+  "selos": [
+   {
+    "modo": "initials",
+    "cor": "#D5DD76",
+    "fonte": "var(--font-corben), Georgia, serif",
+    "peso": 700,
+    "tamanho": 106,
+    "x": 120,
+    "y": 112,
+    "largura": 180,
+    "altura": 135,
+    "linhas": 1
+   },
+   {
+    "modo": "name",
+    "cor": "#F6F0E5",
+    "fonte": "var(--font-nunito), system-ui, sans-serif",
+    "peso": 900,
+    "tamanho": 52,
+    "x": 120,
+    "y": 103,
+    "largura": 164,
+    "altura": 126,
+    "linhas": 3
+   },
+   {
+    "modo": "arc",
+    "cor": "#874C70",
+    "fonte": "var(--font-nunito), system-ui, sans-serif",
+    "peso": 900,
+    "tamanho": 27,
+    "x": 120,
+    "y": 120,
+    "largura": 218,
+    "altura": 135,
+    "linhas": 2,
+    "cima": "M44,120 A76,76 0 0 1 196,120",
+    "baixo": "M44,120 A76,76 0 0 0 196,120"
+   }
+  ]
+ },
+ "fine-print": {
+  "pasta": "letras-miudas",
+  "selos": [
+   {
+    "modo": "initials",
+    "cor": "#373532",
+    "fonte": "var(--font-nunito), system-ui, sans-serif",
+    "peso": 900,
+    "tamanho": 100,
+    "x": 135,
+    "y": 137,
+    "largura": 171,
+    "altura": 135,
+    "linhas": 1
+   },
+   {
+    "modo": "name",
+    "cor": "#F6F0E5",
+    "fonte": "var(--font-nunito), system-ui, sans-serif",
+    "peso": 900,
+    "tamanho": 52,
+    "x": 120,
+    "y": 130,
+    "largura": 173,
+    "altura": 135,
+    "linhas": 3
+   },
+   {
+    "modo": "name",
+    "cor": "#F6F0E5",
+    "fonte": "var(--font-playfair), Georgia, serif",
+    "peso": 900,
+    "tamanho": 45,
+    "x": 115,
+    "y": 110,
+    "largura": 160,
+    "altura": 125,
+    "linhas": 3
+   }
+  ]
+ },
+ "moon-chapter": {
+  "pasta": "capitulo-lunar",
+  "selos": [
+   {
+    "modo": "initials",
+    "cor": "#F6F0E5",
+    "fonte": "var(--font-nunito), system-ui, sans-serif",
+    "peso": 900,
+    "tamanho": 86,
+    "x": 120,
+    "y": 110,
+    "largura": 135,
+    "altura": 100,
+    "linhas": 1
+   },
+   {
+    "modo": "name",
+    "cor": "#414D70",
+    "fonte": "var(--font-nunito), system-ui, sans-serif",
+    "peso": 900,
+    "tamanho": 46,
+    "x": 120,
+    "y": 113,
+    "largura": 160,
+    "altura": 136,
+    "linhas": 3
+   },
+   {
+    "modo": "arc",
+    "cor": "#F6F0E5",
+    "fonte": "var(--font-playfair), Georgia, serif",
+    "peso": 700,
+    "tamanho": 29,
+    "x": 120,
+    "y": 120,
+    "largura": 218,
+    "altura": 135,
+    "linhas": 2,
+    "cima": "M44,120 A76,76 0 0 1 196,120",
+    "baixo": "M44,120 A76,76 0 0 0 196,120"
+   }
+  ]
+ },
+ "paperback-72": {
+  "pasta": "edicao-de-72",
+  "selos": [
+   {
+    "modo": "initials",
+    "cor": "#F6F0E5",
+    "fonte": "var(--font-corben), Georgia, serif",
+    "peso": 700,
+    "tamanho": 104,
+    "x": 120,
+    "y": 117,
+    "largura": 180,
+    "altura": 135,
+    "linhas": 1
+   },
+   {
+    "modo": "name",
+    "cor": "#8C523A",
+    "fonte": "var(--font-corben), Georgia, serif",
+    "peso": 900,
+    "tamanho": 54,
+    "x": 120,
+    "y": 111,
+    "largura": 172,
+    "altura": 142,
+    "linhas": 3
+   },
+   {
+    "modo": "arc",
+    "cor": "#F6F0E5",
+    "fonte": "var(--font-corben), Georgia, serif",
+    "peso": 900,
+    "tamanho": 28,
+    "x": 120,
+    "y": 120,
+    "largura": 218,
+    "altura": 135,
+    "linhas": 2,
+    "cima": "M44,120 A76,76 0 0 1 196,120",
+    "baixo": "M44,120 A76,76 0 0 0 196,120"
+   }
+  ]
+ },
+ "between-the-leaves": {
+  "pasta": "entre-folhas",
+  "selos": [
+   {
+    "modo": "initials",
+    "cor": "#F6F0E5",
+    "fonte": "var(--font-playfair), Georgia, serif",
+    "peso": 700,
+    "tamanho": 106,
+    "x": 120,
+    "y": 109,
+    "largura": 180,
+    "altura": 135,
+    "linhas": 1
+   },
+   {
+    "modo": "name",
+    "cor": "#52654B",
+    "fonte": "var(--font-playfair), Georgia, serif",
+    "peso": 700,
+    "tamanho": 54,
+    "x": 120,
+    "y": 106,
+    "largura": 165,
+    "altura": 140,
+    "linhas": 3
+   },
+   {
+    "modo": "arc",
+    "cor": "#52654B",
+    "fonte": "var(--font-corben), Georgia, serif",
+    "peso": 900,
+    "tamanho": 27,
+    "x": 120,
+    "y": 120,
+    "largura": 218,
+    "altura": 135,
+    "linhas": 2,
+    "cima": "M44,120 A76,76 0 0 1 196,120",
+    "baixo": "M44,120 A76,76 0 0 0 196,120"
+   }
+  ]
+ },
+ "daydream": {
+  "pasta": "devaneio",
+  "selos": [
+   {
+    "modo": "initials",
+    "cor": "#F6F0E5",
+    "fonte": "var(--font-corben), Georgia, serif",
+    "peso": 700,
+    "tamanho": 105,
+    "x": 120,
+    "y": 114,
+    "largura": 180,
+    "altura": 135,
+    "linhas": 1
+   },
+   {
+    "modo": "name",
+    "cor": "#6C5882",
+    "fonte": "var(--font-playfair), Georgia, serif",
+    "peso": 700,
+    "tamanho": 55,
+    "x": 120,
+    "y": 116,
+    "largura": 188,
+    "altura": 126,
+    "linhas": 3
+   },
+   {
+    "modo": "arc",
+    "cor": "#6C5882",
+    "fonte": "var(--font-corben), Georgia, serif",
+    "peso": 800,
+    "tamanho": 27,
+    "x": 120,
+    "y": 120,
+    "largura": 218,
+    "altura": 135,
+    "linhas": 2,
+    "cima": "M44,120 A76,76 0 0 1 196,120",
+    "baixo": "M44,120 A76,76 0 0 0 196,120"
+   }
+  ]
+ },
+ "red-prose": {
+  "pasta": "prosa-rubra",
+  "selos": [
+   {
+    "modo": "initials",
+    "cor": "#F6F0E5",
+    "fonte": "var(--font-playfair), Georgia, serif",
+    "peso": 700,
+    "tamanho": 106,
+    "x": 120,
+    "y": 117,
+    "largura": 180,
+    "altura": 135,
+    "linhas": 1
+   },
+   {
+    "modo": "name",
+    "cor": "#702A40",
+    "fonte": "var(--font-playfair), Georgia, serif",
+    "peso": 700,
+    "tamanho": 50,
+    "x": 120,
+    "y": 111,
+    "largura": 180,
+    "altura": 115,
+    "linhas": 3
+   },
+   {
+    "modo": "arc",
+    "cor": "#702A40",
+    "fonte": "var(--font-playfair), Georgia, serif",
+    "peso": 700,
+    "tamanho": 26,
+    "x": 120,
+    "y": 120,
+    "largura": 218,
+    "altura": 135,
+    "linhas": 2,
+    "cima": "M44,120 A76,76 0 0 1 196,120",
+    "baixo": "M44,120 A76,76 0 0 0 196,120"
+   }
+  ]
+ }
+}
