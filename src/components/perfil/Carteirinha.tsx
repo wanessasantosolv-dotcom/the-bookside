@@ -73,12 +73,12 @@ export function Frente({ p, escuro, sub, proprio, estatica, toque, historico }: 
   const largo = !estatica;
   return (
     <div className="relative flex h-full flex-col overflow-hidden rounded-[20px]" style={{ background: cor.fundo, color: cor.texto }}>
-      <FaixaDaCapa p={p} cor={c.capa} className={`flex-none ${estatica ? "h-[56px]" : "h-[64px] lg:h-[84px]"}`} />
+      <FaixaDaCapa p={p} cor={c.capa} className={estatica ? "h-[56px] flex-none" : "min-h-[64px] flex-1 lg:min-h-[84px]"} />
       {toque}
       {toque ? (
         <span aria-hidden className="pointer-events-none absolute top-3 right-3 flex h-8 items-center gap-1.5 rounded-full bg-black/45 px-3 text-[13px] font-semibold text-white"><IconeVirar tamanho={14} className="flex-none" />virar</span>
       ) : null}
-      <div className={`pointer-events-none relative flex flex-1 flex-col px-5 pb-4 [&_a]:pointer-events-auto ${largo ? "lg:flex-row lg:gap-10 lg:px-7 lg:pb-5" : ""}`}>
+      <div className={`pointer-events-none relative flex flex-none flex-col px-5 pb-4 [&_a]:pointer-events-auto ${largo ? "lg:flex-row lg:gap-10 lg:px-7 lg:pb-5" : ""}`}>
         <div className="min-w-0 lg:flex-1">
           <div className="flex items-start gap-3">
             <span className="-mt-8 block w-fit flex-none rounded-full p-1" style={{ background: cor.fundo }}>
@@ -94,7 +94,7 @@ export function Frente({ p, escuro, sub, proprio, estatica, toque, historico }: 
           </div>
         </div>
         {historico ? (
-          <dl className={`mt-auto grid grid-cols-3 pt-3 ${largo ? "lg:w-[360px] lg:flex-none lg:self-end lg:pt-0" : ""}`}>
+          <dl className={`grid grid-cols-3 pt-3 ${largo ? "lg:w-[360px] lg:flex-none lg:self-end lg:pt-0" : ""}`}>
             {indicadores(historico).map((x, i) => (
               <div key={x.r} className="flex min-w-0 flex-col-reverse items-center px-1" style={i ? { borderLeft: `1px solid ${cor.texto}26` } : undefined}>
                 <dt className="text-[11px] opacity-70">{x.r}</dt>
@@ -137,13 +137,13 @@ export function Carteirinha({ p, escuro, proprio, sub, citacao, dados, historico
               <svg aria-hidden width="22" height="17" viewBox="0 0 26 20" fill="currentColor" className="mb-1.5" style={{ color: verso.acento, opacity: 0.55 }}><path d="M0 20V11.6C0 7.6 1.1 4.6 3.3 2.6 5.5.9 8 0 10.9 0l.8 3.4c-2 .5-3.5 1.4-4.5 2.6-1 1.2-1.5 2.7-1.5 4.4h5v9.6H0Zm13.9 0V11.6c0-4 1.1-7 3.3-9C19.4.9 21.9 0 24.8 0l.8 3.4c-2 .5-3.5 1.4-4.5 2.6-1 1.2-1.5 2.7-1.5 4.4h5v9.6h-10.7Z" /></svg>
               {citacao ? (
                 <blockquote>
-                  <p className={`line-clamp-5 font-revista leading-[1.35] break-words ${citacao.texto.length > 130 ? "text-[17px]" : "text-[21px]"}`}>{citacao.texto.replace(/^["“”'«]+|["“”'»]+$/g, "")}</p>
-                  <footer className="mt-2 text-[13px]" style={{ color: verso.acento }}>{[citacao.autor, citacao.livro].filter(Boolean).join(", ")}</footer>
+                  <p className={`line-clamp-4 font-revista leading-[1.35] break-words ${citacao.texto.length > 60 ? "text-[17px]" : "text-[21px]"}`}>{citacao.texto.replace(/^["“”'«]+|["“”'»]+$/g, "")}</p>
+                  <footer className="mt-1.5 text-[13px]" style={{ color: verso.acento }}>{[citacao.autor, citacao.livro].filter(Boolean).join(", ")}</footer>
                 </blockquote>
               ) : (
                 <p className="font-revista text-[19px] leading-[1.35]" style={{ color: verso.acento }}>guarde aqui uma frase que marcou uma leitura sua</p>
               )}
-              {onCitacao ? <button type="button" onClick={onCitacao} className="mt-1 min-h-9 text-[13px] font-semibold" style={{ color: verso.acento }}>{citacao ? "trocar citação" : "escolher uma citação"}</button> : null}
+              {onCitacao ? <button type="button" onClick={onCitacao} className="min-h-9 text-[13px] font-semibold underline underline-offset-4" style={{ color: verso.acento }}>{citacao ? "trocar citação" : "escolher uma citação"}</button> : null}
             </div>
           </div>
           {dados.length ? (
