@@ -73,28 +73,22 @@ export function Frente({ p, escuro, sub, proprio, estatica, toque, historico }: 
   const largo = !estatica;
   return (
     <div className="relative flex h-full flex-col overflow-hidden rounded-[20px]" style={{ background: cor.fundo, color: cor.texto }}>
-      <FaixaDaCapa p={p} cor={c.capa} className={estatica ? "h-[44px] flex-none" : "min-h-[48px] flex-1 lg:min-h-[64px]"} />
+      <FaixaDaCapa p={p} cor={c.capa} className={estatica ? "h-[64px] flex-none" : "min-h-[92px] flex-1 lg:min-h-[110px]"} />
       {toque}
       {toque ? (
         <span aria-hidden className="pointer-events-none absolute top-3 right-3 flex h-8 items-center gap-1.5 rounded-full bg-black/45 px-3 text-[13px] font-semibold text-white"><IconeVirar tamanho={14} className="flex-none" />virar</span>
       ) : null}
-      <div className={`pointer-events-none relative flex flex-none flex-col px-5 pb-4 [&_a]:pointer-events-auto ${largo ? "lg:flex-row lg:gap-10 lg:px-7 lg:pb-5" : ""}`}>
-        <div className="min-w-0 lg:flex-1">
-          <div className="flex items-start gap-3">
-            <span className="-mt-8 block w-fit flex-none rounded-full p-1" style={{ background: cor.fundo }}>
-              <Foto foto={p.foto} nome={p.nome} tamanho={largo ? 72 : 60} />
-            </span>
-            <div className="min-w-0 pt-2">
-              <Nome className="text-[22px] leading-[1.15] font-medium tracking-[-.025em] break-words">{p.nome || "seu nome"}</Nome>
-              {sub}
-            </div>
-          </div>
-          <div className="mt-2" style={{ color: cor.acento }}>
-            {p.frase ? <p className="font-revista text-[17px] leading-[1.3] break-words">{p.frase}</p> : proprio && !estatica ? <Link href="/perfil/editar" className="inline-flex min-h-11 items-center text-[14px] font-semibold">escreva uma frase sua</Link> : null}
-          </div>
+      <div className="pointer-events-none relative flex flex-none flex-col items-center px-5 pb-4 text-center [&_a]:pointer-events-auto">
+        <span className="-mt-10 block w-fit flex-none rounded-full p-1" style={{ background: cor.fundo }}>
+          <Foto foto={p.foto} nome={p.nome} tamanho={largo ? 80 : 64} />
+        </span>
+        <Nome className="mt-1.5 text-[22px] leading-[1.15] font-medium tracking-[-.025em] break-words">{p.nome || "seu nome"}</Nome>
+        <div className="text-[13px] opacity-80">{sub}</div>
+        <div className="mt-1.5" style={{ color: cor.acento }}>
+          {p.frase ? <p className="font-revista text-[17px] leading-[1.3] break-words">{p.frase}</p> : proprio && !estatica ? <Link href="/perfil/editar" className="inline-flex min-h-11 items-center text-[14px] font-semibold">escreva uma frase sua</Link> : null}
         </div>
         {historico ? (
-          <dl className={`grid grid-cols-3 pt-3 ${largo ? "lg:w-[360px] lg:flex-none lg:self-end lg:pt-0" : ""}`}>
+          <dl className="mt-3 grid w-full max-w-[420px] grid-cols-3 border-t pt-3" style={{ borderColor: `${cor.texto}1a` }}>
             {indicadores(historico).map((x, i) => (
               <div key={x.r} className="flex min-w-0 flex-col-reverse items-center px-1" style={i ? { borderLeft: `1px solid ${cor.texto}14` } : undefined}>
                 <dt className="text-[11px] tracking-wide opacity-60">{x.r}</dt>
@@ -132,37 +126,39 @@ export function Carteirinha({ p, escuro, proprio, sub, citacao, dados, historico
         <div inert={!virada} className={`relative overflow-hidden ${face} ${styles.lado} ${styles.verso}`} style={{ background: verso.fundo, color: verso.texto }}>
           {toque("ver a frente da carteirinha")}
           <span aria-hidden className="pointer-events-none absolute top-3 right-3 flex h-8 items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold backdrop-blur-sm" style={{ background: `${verso.texto}1f` }}><IconeVirar tamanho={14} className="flex-none" />virar</span>
-          <div className="pointer-events-none relative flex flex-1 items-center justify-center py-2 [&_button]:pointer-events-auto">
-            {/* a carta: moldura dupla, um título miúdo, a citação no centro */}
-            <div className="flex h-full min-h-[220px] w-full max-w-[250px] flex-col items-center justify-between rounded-[16px] border p-[7px]" style={{ borderColor: `${verso.acento}66` }}>
-              <div className="flex h-full w-full flex-col items-center justify-between rounded-[11px] border px-4 py-4 text-center" style={{ borderColor: `${verso.acento}40` }}>
-                <span className="text-[10px] tracking-[.32em] uppercase" style={{ color: verso.acento }}>leitora</span>
-                <div className="flex flex-col items-center gap-2.5">
-                  <span aria-hidden className="font-revista text-[22px] leading-none" style={{ color: verso.acento }}>✦</span>
+          <div className="pointer-events-none relative flex flex-1 items-center justify-center py-1 [&_a]:pointer-events-auto [&_button]:pointer-events-auto">
+            {/* a carta: moldura dourada dupla, cantos, citação grande e os dados como legenda */}
+            <div className="relative flex min-h-[290px] w-full max-w-[300px] flex-col rounded-[18px] p-[7px] shadow-[0_14px_30px_-12px_rgba(0,0,0,.5)]" style={{ border: `1.5px solid ${verso.acento}`, background: `${verso.texto}0d` }}>
+              <div className="relative flex flex-1 flex-col items-center justify-between rounded-[12px] px-5 py-4 text-center" style={{ border: `1px solid ${verso.acento}80` }}>
+                {["top-1.5 left-2", "top-1.5 right-2", "bottom-1.5 left-2", "bottom-1.5 right-2"].map((pos) => (
+                  <span key={pos} aria-hidden className={`absolute text-[9px] ${pos}`} style={{ color: verso.acento }}>✦</span>
+                ))}
+                <span className="text-[10px] tracking-[.34em] uppercase" style={{ color: verso.acento }}>a leitora</span>
+                <div className="my-2">
                   {citacao ? (
                     <blockquote>
-                      <p className={`font-revista leading-[1.3] break-words ${citacao.texto.length > 90 ? "text-[15px]" : citacao.texto.length > 50 ? "text-[17px]" : "text-[20px]"}`}>{citacao.texto.replace(/^["“”'«]+|["“”'»]+$/g, "")}</p>
-                      <footer className="mt-2 text-[11.5px] leading-snug opacity-80" style={{ color: verso.acento }}>{[citacao.autor, citacao.livro].filter(Boolean).join(", ")}</footer>
+                      <span aria-hidden className="block font-revista text-[44px] leading-[.6]" style={{ color: verso.acento }}>“</span>
+                      <p className={`font-revista leading-[1.28] break-words ${citacao.texto.length > 110 ? "text-[17px]" : citacao.texto.length > 60 ? "text-[20px]" : "text-[25px]"}`}>{citacao.texto.replace(/^["“”'«]+|["“”'»]+$/g, "")}</p>
+                      <footer className="mt-2.5 text-[12px] leading-snug" style={{ color: verso.acento }}>{[citacao.autor, citacao.livro].filter(Boolean).join(" · ")}</footer>
                     </blockquote>
                   ) : (
-                    <p className="font-revista text-[16px] leading-[1.3]" style={{ color: verso.acento }}>guarde aqui uma frase que marcou uma leitura sua</p>
+                    <p className="font-revista text-[18px] leading-[1.3]" style={{ color: verso.acento }}>guarde aqui uma frase que marcou uma leitura sua</p>
                   )}
                   {onCitacao ? <button type="button" onClick={onCitacao} className="min-h-9 text-[12px] font-semibold underline underline-offset-4" style={{ color: verso.acento }}>{citacao ? "trocar citação" : "escolher uma citação"}</button> : null}
                 </div>
-                <span aria-hidden className="font-revista text-[12px] tracking-[.2em]" style={{ color: verso.acento }}>✦ ✦ ✦</span>
+                {dados.length ? (
+                  <dl className="grid w-full grid-cols-2 gap-x-3 gap-y-1.5 border-t pt-2.5 text-left text-[12.5px] leading-snug" style={{ borderColor: `${verso.acento}55` }}>
+                    {dados.map((d) => (
+                      <div key={d.rotulo} className="min-w-0">
+                        <dt className="text-[10px] tracking-wide uppercase" style={{ color: verso.acento }}>{d.rotulo}</dt>
+                        <dd className="break-words">{d.valor}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                ) : <span aria-hidden className="text-[12px] tracking-[.2em]" style={{ color: verso.acento }}>✦ ✦ ✦</span>}
               </div>
             </div>
           </div>
-          {dados.length ? (
-            <dl className="pointer-events-none relative grid grid-cols-2 gap-x-4 gap-y-2.5 border-t pt-3 text-[14px] leading-snug [&_a]:pointer-events-auto" style={{ borderColor: `${verso.texto}26` }}>
-              {dados.map((d) => (
-                <div key={d.rotulo} className="min-w-0">
-                  <dt className="text-[11px]" style={{ color: verso.acento }}>{d.rotulo}</dt>
-                  <dd className="break-words">{d.valor}</dd>
-                </div>
-              ))}
-            </dl>
-          ) : null}
         </div>
       </div>
     </section>
