@@ -65,7 +65,7 @@ function Cartao({ a, pessoa, reacoes: iniciais, respostas }: { a: Atividade; pes
         <Link href={perfil} aria-hidden tabIndex={-1}><Avatar pessoa={pessoa} tamanho={30} /></Link>
         <p className="min-w-0 flex-1 leading-tight">
           <b className="block truncate text-[13px]">{nome}</b>
-          <span className="block truncate text-[11px] text-cinza">{quandoFoi(a.criado_em)}{a.clube ? ` · ${a.clube.nome}` : ""}</span>
+          <span className="block truncate text-[11px] text-cinza">{quandoFoi(a.criado_em)}{a.clube ? ` · no clube ${a.clube.nome}` : ""}</span>
         </p>
         <Selo a={a} />
       </div>
@@ -100,13 +100,18 @@ function Cartao({ a, pessoa, reacoes: iniciais, respostas }: { a: Atividade; pes
         </Link>
       )}
       <div className="flex items-center justify-end gap-1">
-        {usados.length ? <span className="mr-1 text-[12px] text-cinza" aria-label={`${reacoes.length} ${reacoes.length === 1 ? "reação" : "reações"}`}>{usados.map(mostrar).join("")} {reacoes.length}</span> : null}
-        <button type="button" aria-label={minha ? `sua reação: ${mostrar(minha)}. trocar` : "reagir"} aria-expanded={escolhendo} onClick={() => setEscolhendo(!escolhendo)} className="flex h-10 min-w-10 items-center justify-center rounded-full px-2 text-cinza">
-          {minha ? <span className="text-[16px]">{mostrar(minha)}</span> : (
+        {/* uma só reação à mostra: a sua (ou a mais usada) com o total ao lado */}
+        <button type="button" aria-label={minha ? `sua reação: ${mostrar(minha)}. trocar` : "reagir"} aria-expanded={escolhendo} onClick={() => setEscolhendo(!escolhendo)} className="flex h-10 min-w-10 items-center justify-center gap-1 rounded-full px-2 text-cinza">
+          {minha || usados[0] ? (
+            <>
+              <span className="text-[16px]">{mostrar(minha ?? usados[0])}</span>
+              {reacoes.length ? <span className="text-[12px] font-bold tabular-nums">{reacoes.length}</span> : null}
+            </>
+          ) : (
             <svg aria-hidden width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"><circle cx="12" cy="12" r="9" /><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0M9 9.5h.01M15 9.5h.01" /></svg>
           )}
         </button>
-        <button type="button" onClick={() => setComentando((v) => !v)} aria-expanded={comentando} aria-label={resposta} className="-mr-2 flex h-10 min-w-10 items-center justify-center gap-1 rounded-full px-2 text-[12px] font-bold text-cinza">
+        <button type="button" onClick={() => { setEscolhendo(false); setComentando((v) => !v); }} aria-expanded={comentando} aria-label={resposta} className="-mr-2 flex h-10 min-w-10 items-center justify-center gap-1 rounded-full px-2 text-[12px] font-bold text-cinza">
           {respostas || null}
           <svg aria-hidden width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.2 7.5L3 21l2-5.6A8.4 8.4 0 1 1 21 11.5z" /></svg>
         </button>
@@ -178,10 +183,10 @@ export function Mural() {
     <div className="space-y-4">
       <h1 className="sr-only">comunidade</h1>
       <Compor onPublicado={() => setVersao((v) => v + 1)} />
-      <div className="flex items-center justify-between gap-3">
-        <div role="group" aria-label="de quem ver" className="inline-flex rounded-pill bg-creme-quente p-1 shadow-[inset_0_0_0_1px_var(--color-linha)]">
+      <div className="flex items-center gap-3">
+        <div role="group" aria-label="de quem ver" className="ml-auto inline-flex rounded-pill border border-linha bg-creme-quente p-1">
           {(["todos", "amigos"] as const).map((q) => (
-            <button key={q} type="button" aria-pressed={quem === q} onClick={() => escolher(q)} className={`min-h-9 rounded-pill px-5 text-[13px] capitalize transition-colors ${quem === q ? "bg-ameixa font-semibold text-creme shadow-sm" : "font-medium text-cinza hover:text-ameixa"}`}>{q}</button>
+            <button key={q} type="button" aria-pressed={quem === q} onClick={() => escolher(q)} className={`min-h-9 rounded-pill px-5 text-[13px] capitalize transition-colors ${quem === q ? "bg-tinta font-semibold text-creme" : "font-medium text-cinza hover:text-tinta"}`}>{q}</button>
           ))}
         </div>
       </div>

@@ -60,6 +60,7 @@ export function Compor({ onPublicado }: { onPublicado: () => void }) {
     }
   }
 
+  const icone = (ativa: boolean) => `grid size-9 place-items-center rounded-full border ${ativa ? "border-bordo bg-bordo text-creme" : "border-linha text-cinza hover:text-ameixa"}`;
   const ficha = (ativa: boolean) => `flex min-h-9 items-center rounded-full border px-3 text-[12px] font-bold ${ativa ? "border-bordo bg-bordo text-creme" : "border-linha text-cinza"}`;
 
   return (
@@ -77,8 +78,13 @@ export function Compor({ onPublicado }: { onPublicado: () => void }) {
         </div>
       ) : null}
       <div className="mt-2 flex flex-wrap items-center gap-1.5">
-        <button type="button" aria-pressed={formato === "enquete"} onClick={() => void escolher("enquete")} className={ficha(formato === "enquete")}>enquete</button>
-        <button type="button" aria-pressed={formato === "indicacao"} onClick={() => void escolher("indicacao")} className={ficha(formato === "indicacao")}>indicação</button>
+        {/* ícones no lugar dos nomes: o nome aparece ao passar o dedo/mouse e fica para leitores de tela */}
+        <button type="button" title="enquete" aria-label="enquete" aria-pressed={formato === "enquete"} onClick={() => void escolher("enquete")} className={icone(formato === "enquete")}>
+          <svg aria-hidden width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M5 20V12M12 20V5M19 20v-6" /></svg>
+        </button>
+        <button type="button" title="indicação" aria-label="indicação" aria-pressed={formato === "indicacao"} onClick={() => void escolher("indicacao")} className={icone(formato === "indicacao")}>
+          <svg aria-hidden width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round"><path d="M12 3.5l2.4 5.3 5.6.5-4.2 3.8 1.2 5.6L12 16l-5 2.7 1.2-5.6-4.2-3.8 5.6-.5z" /></svg>
+        </button>
         <button type="button" onClick={() => setLivro(true)} className={ficha(false)}>livro</button>
         <button type="button" disabled={!pode} onClick={() => void publicar()} className="ml-auto flex min-h-9 items-center rounded-full bg-bordo px-4 text-[12px] font-bold text-creme disabled:opacity-40">{enviando ? "publicando…" : "publicar"}</button>
       </div>
