@@ -43,7 +43,7 @@ function tempoJuntos(desde: string) {
   return { v: String(Math.floor(dias / 365.25)), r: "anos juntos" };
 }
 
-/** Cabeçalho do clube: um bloco na cor escolhida, com a foto, o nome e os números; depois as abas. */
+/** Cabeçalho do clube: um bloco na cor escolhida, com a foto, o nome, a frase e os números; depois as abas. */
 export function TopoDoClube() {
   const { clube, membros, livros, eu } = useClube();
   const lidos = livros.filter((l) => l.estado === "lido");
@@ -94,16 +94,13 @@ export function TopoDoClube() {
             <FotoDoClube tamanho={72} />
             <div className="mt-2.5 min-w-0 lg:mt-0">
               <h1 className={`nome-do-clube line-clamp-2 leading-[1.2] [overflow-wrap:anywhere] ${clube.nome.length > 28 ? "text-[17px]" : "text-[20px]"}`}>{clube.nome}</h1>
-              <div className="flex flex-wrap items-center justify-center gap-x-2 lg:justify-start">
-                <button type="button" aria-haspopup="dialog" onClick={() => setVendoMembros(true)} className={atalho}>
-                  <span aria-hidden className="flex -space-x-1.5">
-                    {emOrdem(membros, eu).slice(0, 3).map((m) => <span key={m.usuario_id} className="rounded-full border border-creme-quente bg-creme"><Avatar pessoa={m.pessoa} tamanho={18} /></span>)}
-                  </span>
-                  {membros.length} {membros.length === 1 ? "membro" : "membros"}
-                </button>
-                <span aria-hidden className="opacity-40">·</span>
-                <Link href={`${base}/ano`} className={atalho}>retrospectiva</Link>
-              </div>
+              {clube.descricao?.trim() ? <p className="mt-1 font-revista text-[15px] leading-snug italic opacity-80 [overflow-wrap:anywhere]">{clube.descricao.trim()}</p> : null}
+              <button type="button" aria-haspopup="dialog" onClick={() => setVendoMembros(true)} className={atalho}>
+                <span aria-hidden className="flex -space-x-1.5">
+                  {emOrdem(membros, eu).slice(0, 3).map((m) => <span key={m.usuario_id} className="rounded-full border border-creme-quente bg-creme"><Avatar pessoa={m.pessoa} tamanho={18} /></span>)}
+                </span>
+                {membros.length} {membros.length === 1 ? "membro" : "membros"}
+              </button>
             </div>
           </div>
           <dl className="mt-3 flex justify-center gap-8 lg:mt-0 lg:flex-none">

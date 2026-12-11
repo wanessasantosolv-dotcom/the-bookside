@@ -114,21 +114,19 @@ function EmDupla() {
   );
 }
 
-/** o cartão do clube, na cor dele */
-function Clube({ c, encontro }: { c: ResumoClube; encontro?: string }) {
+/** o clube numa linha, na cor dele: foto, nome, o que se lê e a capa */
+function Clube({ c }: { c: ResumoClube }) {
   const n = c.membros.length;
   return (
-    <li className="w-[200px] flex-none lg:w-auto" style={estiloDaIdentidade(lerIdentidade(c.identidade))}>
-      <Link href={`/clubes/${c.id}`} className="flex h-full flex-col rounded-[22px] bg-[var(--club-claro,var(--color-rosa-claro))] p-3.5 text-ameixa">
+    <li className="min-w-0" style={estiloDaIdentidade(lerIdentidade(c.identidade))}>
+      <Link href={`/clubes/${c.id}`} className="flex h-full min-h-[76px] items-center gap-3 rounded-[20px] bg-[var(--club-claro,var(--color-rosa-claro))] px-3.5 py-2.5 text-ameixa">
         <IconeDoClube foto={c.foto} nome={c.nome} tamanho={48} />
-        <span className="flex min-h-[84px] items-end gap-2 pt-2">
-          <span className="min-w-0 flex-1 self-start">
-            <span className="nome-do-clube line-clamp-2 text-[15px] leading-tight">{c.nome}</span>
-            <span className="mt-1 block text-[12px] opacity-70">{encontro ?? `${n} ${n === 1 ? "pessoa" : "pessoas"}`}</span>
-            {c.lendo ? <span className="mt-0.5 block truncate text-[12px] font-semibold text-bordo">lendo agora</span> : null}
-          </span>
-          {c.lendo ? <CapaAuto livro={c.lendo.livro} className="w-[46px] flex-none rounded-[4px] shadow-md [&>span:last-child]:hidden" /> : null}
+        <span className="min-w-0 flex-1">
+          <span className="nome-do-clube block truncate text-[16px] leading-tight">{c.nome}</span>
+          <span className="mt-0.5 block truncate text-[12px] opacity-70">{n} {n === 1 ? "pessoa" : "pessoas"}</span>
+          {c.lendo ? <span className="block truncate text-[12px] opacity-70">lendo {c.lendo.livro.titulo}</span> : null}
         </span>
+        {c.lendo ? <CapaAuto livro={c.lendo.livro} className="h-[56px] w-[38px] flex-none rounded-[4px] shadow-sm [&>span:last-child]:hidden" /> : null}
       </Link>
     </li>
   );
@@ -141,9 +139,9 @@ function Clubes() {
   return (
     <Secao id="clubes" titulo="clubes" link={clubes.length ? { href: "/clubes/novo", nome: "novo clube" } : undefined}>
       {consulta.erro ? <ErroOuFalta erro={consulta.erro} onTentar={consulta.recarregar} /> : consulta.carregando && !consulta.dados ? (
-        <div aria-busy className="h-[160px] animate-pulse rounded-[18px] bg-creme-quente" />
+        <div aria-busy className="h-[76px] animate-pulse rounded-[18px] bg-creme-quente" />
       ) : clubes.length ? (
-        <ul className="-mx-5 flex gap-3 overflow-x-auto px-5 [scrollbar-width:none] lg:mx-0 lg:grid lg:grid-cols-3 lg:px-0">{clubes.map((c) => <Clube key={c.id} c={c} />)}</ul>
+        <ul className="grid grid-cols-1 gap-2 lg:grid-cols-2">{clubes.map((c) => <Clube key={c.id} c={c} />)}</ul>
       ) : (
         <Convite cor="rosa" chamada="comece um" destaque="clube" texto="junte a sua turma para ler o mesmo livro" href="/clubes/novo" botao="criar um clube" />
       )}

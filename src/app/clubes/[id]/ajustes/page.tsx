@@ -14,8 +14,8 @@ import { estiloDaIdentidade, lerIdentidade, type CorEscolhida, type Identidade }
 
 /*
  * Ajustes do clube numa tela só: no topo, o clube como ele vai ficar (o nome e
- * a frase mudam ali); logo abaixo, a cor, a foto, como o clube funciona e o
- * convite. Um único salvar vale para tudo.
+ * a frase mudam ali); logo abaixo, a cor, como o clube funciona e o convite. A foto
+ * se troca no próprio cartão. Um único salvar vale para tudo.
  */
 
 const BASE: Identidade = { v: 1, tema: "the-original", modo: "tema" };
@@ -108,6 +108,8 @@ function Editar() {
       });
       setInicial(v);
       setEstado("salvo");
+      // o aviso some sozinho, para não ficar por cima das opções
+      setTimeout(() => setEstado((e) => (e === "salvo" ? "parado" : e)), 1800);
       recarregar();
     } catch {
       setEstado("erro");
@@ -123,9 +125,20 @@ function Editar() {
       {/* o clube como vai ficar */}
       <div style={estilo} className="mt-4">
         <div className="flex flex-col items-center rounded-[24px] bg-[var(--club-claro)] px-5 py-5 text-ameixa">
-          <button type="button" aria-label={v.foto ? "Trocar a foto do clube" : "Pôr uma foto do clube"} onClick={() => escolherFoto.current?.click()} className="rounded-full">
+          {/* a foto se troca aqui mesmo, no cartão */}
+          <button type="button" aria-label={v.foto ? "Trocar a foto do clube" : "Pôr uma foto do clube"} onClick={() => escolherFoto.current?.click()} className="relative rounded-full">
             <IconeDoClube foto={v.foto} nome={v.nome || clube.nome} tamanho={88} />
+            <span aria-hidden className="absolute -right-1 -bottom-0.5 grid size-8 place-items-center rounded-full bg-bordo text-creme shadow-md">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z" /><circle cx="12" cy="13" r="3.5" /></svg>
+            </span>
           </button>
+          {v.foto ? (
+            <div className="flex items-center gap-2 text-[12px] font-semibold">
+              <button type="button" onClick={() => setAjustando(v.foto!)} className="min-h-9 px-1 text-bordo">ajustar</button>
+              <span aria-hidden className="opacity-40">·</span>
+              <button type="button" onClick={() => mudar({ foto: null })} className="min-h-9 px-1 text-cinza">tirar a foto</button>
+            </div>
+          ) : null}
           <input aria-label="Nome do clube" value={v.nome} maxLength={60} onChange={(e) => mudar({ nome: e.target.value })} placeholder="nome do clube" className="nome-do-clube mt-2 block h-11 w-full border-b border-dashed border-ameixa/25 bg-transparent text-center text-[22px] outline-none placeholder:text-cinza focus:border-solid focus:border-bordo" />
           <input aria-label="Frase do clube" value={v.frase} maxLength={90} onChange={(e) => mudar({ frase: e.target.value })} placeholder="a frase do clube" className="block h-11 w-full border-b border-dashed border-ameixa/25 bg-transparent text-center font-revista text-[16px] italic outline-none placeholder:text-cinza focus:border-solid focus:border-bordo" />
         </div>
@@ -157,24 +170,6 @@ function Editar() {
 
       <Bloco titulo="a cor">
         <EscolherCor valor={cor} aoMudar={(c) => mudar({ id: { ...id, cor: c } })} />
-      </Bloco>
-
-      <Bloco titulo="a foto">
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-          <button type="button" onClick={() => escolherFoto.current?.click()} className="min-h-11 rounded-pill bg-bordo px-5 text-[14px] font-semibold text-creme">
-            {v.foto ? "trocar a foto" : "escolher uma foto"}
-          </button>
-          {v.foto ? (
-            <button type="button" onClick={() => setAjustando(v.foto!)} className="min-h-11 text-[13px] font-semibold text-bordo underline underline-offset-4">
-              ajustar o tamanho
-            </button>
-          ) : null}
-          {v.foto ? (
-            <button type="button" onClick={() => mudar({ foto: null })} className="min-h-11 text-[13px] font-semibold text-cinza underline underline-offset-4">
-              tirar a foto
-            </button>
-          ) : null}
-        </div>
       </Bloco>
 
       <Bloco titulo="como funciona">
