@@ -91,26 +91,30 @@ export function Mural({ children }: { children?: ReactNode }) {
   const guardadas = new Set(livros.filter((l) => l.estado === "lido" && l.livro.id !== lendo?.livro.id).map((l) => l.livro.id));
   const mensagens = lista.dados?.filter((a) => !ehAviso(a) && !guardadas.has(a.livro.id));
   return (
-    <div className="mx-auto mt-1 w-full space-y-3 lg:mt-4 lg:max-w-[720px]">
-      {destaque ? <EncontroEmDestaque e={destaque} /> : null}
-      <div className="mt-2 overflow-hidden rounded-[24px] bg-creme-quente lg:mt-0">
-        <BlocoDaFase junto />
-        <section aria-label="recados" className="px-3.5 pt-4 pb-3.5">
-          <h2 className="text-[15px] font-bold text-ameixa">{lendo ? "a conversa dessa leitura" : "nossa conversa"}</h2>
-          {mensagens?.length ? (
-            <ListaDeMensagens corrido mensagens={mensagens} meu={progresso.find((p) => p.usuario_id === eu)} />
-          ) : mensagens ? (
-            <p className="py-6 text-center text-[14px] text-cinza">o primeiro recado é seu.</p>
-          ) : lista.erro ? (
-            <p className="py-6 text-center text-[14px] text-cinza">Não deu para carregar os recados.</p>
-          ) : null}
-          <div className="mt-3">
-            <Escrever aoPublicar={() => lista.recarregar()} />
-          </div>
-        </section>
+    // no computador são duas colunas (o livro de um lado, a conversa do outro);
+    // no celular o livro e a conversa continuam sendo um cartão só
+    <div className="mt-3 flex flex-col lg:mt-5 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start lg:gap-5">
+      <div className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-4">
+        {destaque ? <div className="order-1 mb-3 lg:mb-0 lg:[&>*]:mt-0"><EncontroEmDestaque e={destaque} /></div> : null}
+        <div className="order-2 overflow-hidden rounded-t-[24px] bg-creme-quente lg:rounded-[24px] lg:[&>section]:border-b-0">
+          <BlocoDaFase junto />
+        </div>
+        {children ? <div className="order-4 mt-3 space-y-3 empty:hidden lg:mt-0">{children}</div> : null}
+        {destaque ? null : <div className="order-5 mt-3 empty:hidden lg:mt-0"><ResumoDoClube /></div>}
       </div>
-      {children}
-      {destaque ? null : <ResumoDoClube />}
+      <section aria-label="recados" className="order-3 min-w-0 rounded-b-[24px] bg-creme-quente px-3.5 pt-4 pb-3.5 lg:rounded-[24px] lg:px-5">
+        <h2 className="text-[15px] font-bold text-ameixa">{lendo ? "a conversa dessa leitura" : "nossa conversa"}</h2>
+        {mensagens?.length ? (
+          <ListaDeMensagens corrido mensagens={mensagens} meu={progresso.find((p) => p.usuario_id === eu)} />
+        ) : mensagens ? (
+          <p className="py-6 text-center text-[14px] text-cinza lg:py-16">o primeiro recado é seu.</p>
+        ) : lista.erro ? (
+          <p className="py-6 text-center text-[14px] text-cinza">Não deu para carregar os recados.</p>
+        ) : null}
+        <div className="mt-3">
+          <Escrever aoPublicar={() => lista.recarregar()} />
+        </div>
+      </section>
     </div>
   );
 }

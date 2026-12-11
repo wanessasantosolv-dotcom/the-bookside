@@ -175,12 +175,14 @@ function Desafios() {
 export function Juntos() {
   return (
     <AppShell aba="juntos">
-      <div className="mx-auto w-full max-w-[760px] px-5 pt-[calc(16px+env(safe-area-inset-top))] pb-8 lg:px-8 lg:pt-8">
+      <div className="mx-auto w-full max-w-[760px] px-5 pt-[calc(16px+env(safe-area-inset-top))] pb-8 lg:max-w-[1120px] lg:px-10 lg:pt-8">
         <Titulo nivel="tela" className="mb-3">juntos</Titulo>
         <ComConta>
-          <div className="space-y-5 lg:space-y-8">
-            <EmDupla />
-            <Clubes />
+          <div className="space-y-5 lg:grid lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:items-start lg:gap-x-10 lg:space-y-0">
+            <div className="min-w-0 space-y-5 lg:space-y-8">
+              <EmDupla />
+              <Clubes />
+            </div>
             <Desafios />
           </div>
         </ComConta>

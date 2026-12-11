@@ -73,14 +73,15 @@ export function TopoDoClube() {
             <Link href="/juntos" aria-label="Voltar para seus clubes" className={`${canto} lg:invisible`}>←</Link>
             <Link href={`${base}/ajustes`} aria-label="Ajustes do clube" className={canto}>⋯</Link>
           </div>
-          <div className="flex items-start gap-3 px-3 lg:gap-4 lg:px-5">
+          <div className="lg:flex lg:items-center lg:gap-4 lg:pr-5">
+          <div className="flex items-start gap-3 px-3 lg:min-w-0 lg:flex-1 lg:gap-4 lg:px-5 lg:pb-3">
             <span className="relative -mt-7 flex-none drop-shadow-[0_1px_3px_rgba(0,0,0,0.25)] lg:-mt-10">
               <span className="block lg:hidden"><FotoDoClube tamanho={76} /></span>
               <span className="hidden lg:block"><FotoDoClube tamanho={104} /></span>
             </span>
             <h1 style={{ fontStyle: "normal" }} className={`nome-do-clube line-clamp-3 min-w-0 flex-1 self-center pt-2 leading-[1.15] [overflow-wrap:anywhere] lg:text-[32px] ${clube.nome.length > 28 ? "text-[18px]" : "text-[22px]"}`}>{clube.nome}</h1>
           </div>
-          <div className="flex flex-wrap items-center gap-2 px-3 pt-2 pb-3 lg:px-5 lg:pb-4">
+          <div className="flex flex-wrap items-center gap-2 px-3 pt-2 pb-3 lg:flex-none lg:px-0 lg:pt-0 lg:pb-0">
             <button type="button" aria-haspopup="dialog" onClick={() => setVendoMembros(true)} className={chip}>
               <span aria-hidden className="flex -space-x-2">
                 {emOrdem(membros, eu).slice(0, 3).map((m) => <span key={m.usuario_id} className="rounded-full border border-creme-quente bg-creme"><Avatar pessoa={m.pessoa} tamanho={20} /></span>)}
@@ -91,6 +92,7 @@ export function TopoDoClube() {
               <Estrela className="size-3 text-bordo" />
               retrospectiva
             </Link>
+          </div>
           </div>
         </div>
       </div>
