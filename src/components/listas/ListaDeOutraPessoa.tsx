@@ -6,6 +6,7 @@ import { AppShell } from "@/components/AppShell";
 import { CapaAuto } from "@/components/CapaAuto";
 import { useHidratado } from "@/components/PerfilHidratacao";
 import { Pilha } from "@/components/listas/Pecas";
+import { QuemSalvou } from "@/components/listas/QuemSalvou";
 import { Voltar } from "@/components/Voltar";
 import { chaveTitulo, lembrarLivros } from "@/lib/catalogo";
 import { carregarListaPublica, chaveDaLista, curtidasDasListas, type Curtidas, type ListaDaComunidade } from "@/lib/listas-comunidade";
@@ -26,6 +27,7 @@ export function ListaDeOutraPessoa() {
   const [recado, setRecado] = useState("abrindo a lista…");
   const [curtidas, setCurtidas] = useState<Curtidas | null>(null);
   const [ocupado, setOcupado] = useState(false);
+  const [versao, setVersao] = useState(0);
   const [aviso, setAviso] = useState("");
 
   useEffect(() => {
@@ -68,10 +70,11 @@ export function ListaDeOutraPessoa() {
     const r = curti
       ? await supabase.from("curtidas_estantes").delete().eq("dono", lista.dono).eq("estante", lista.estante.id).eq("autor", eu)
       : await supabase.from("curtidas_estantes").insert({ dono: lista.dono, estante: lista.estante.id, autor: eu });
-    if (r.error) setAviso("não foi possível atualizar a curtida.");
+    if (r.error) setAviso("não foi possível salvar agora.");
     else {
       const minhas = new Set(curtidas.minhas);
       if (curti) minhas.delete(chave); else minhas.add(chave);
+      setVersao((v) => v + 1);
       setCurtidas({ total: { ...curtidas.total, [chave]: Math.max(0, (curtidas.total[chave] ?? 0) + (curti ? -1 : 1)) }, minhas });
     }
     setOcupado(false);
@@ -108,9 +111,10 @@ export function ListaDeOutraPessoa() {
             {lista.estante.descricao ? <p className="mx-auto mt-2 max-w-[420px] text-[13px]">{lista.estante.descricao}</p> : null}
             {eu && lista.dono !== eu ? (
               <button type="button" aria-pressed={curti} disabled={!curtidas || ocupado} onClick={() => void curtir()} className={`${botao} mt-3 border-bordo ${curti ? "bg-creme-quente text-bordo" : "bg-bordo text-creme"}`}>
-                {curti ? "♥ curtida" : "♡ curtir"}{curtidas?.total[chave] ? ` · ${curtidas.total[chave]}` : ""}
+                {curti ? "✓ salva" : "salvar lista"}
               </button>
             ) : null}
+            <QuemSalvou dono={lista.dono} estante={lista.estante.id} versao={versao} />
             <p role="status" className="mt-1 text-[12px] text-cinza">{aviso}</p>
           </div>
         ) : (

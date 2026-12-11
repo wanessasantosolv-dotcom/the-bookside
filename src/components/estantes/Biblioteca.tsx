@@ -1,5 +1,6 @@
 "use client";
 
+import { MarcaLido } from "@/components/listas/Lidos";
 import Link from "next/link";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { corDoLivro } from "@/lib/cores";
@@ -283,7 +284,7 @@ export function LivroNaPrateleira({
             </span>
           </span>
         ) : (
-          <CapaDoLivro livro={livro} altura={altura} />
+          <><MarcaLido titulo={livro.titulo} /><CapaDoLivro livro={livro} altura={altura} /></>
         )}
       </Link>
       <span
@@ -519,7 +520,8 @@ export function GradeDeLivros({ livros, hrefDe }: { livros: LivroSalvo[]; hrefDe
       {livros.map((l) => (
         <li key={l.id}>
           <Link href={hrefDe?.(l) ?? `/livro/${l.id}`} title={`${l.titulo} · ${l.autor}`} className="group block">
-            <span className="flex h-[150px] items-end justify-center sm:h-[200px]">
+            <span className="relative flex h-[150px] items-end justify-center sm:h-[200px]">
+              <MarcaLido titulo={l.titulo} />
               <CapaDoLivro livro={l} altura={200} className="!h-[150px] !max-w-full !min-w-0 transition-transform group-hover:-translate-y-1 motion-reduce:transition-none sm:!h-[200px]" />
             </span>
             {/* só a capa; a leitura em andamento ganha a barrinha de progresso */}
@@ -554,7 +556,8 @@ export function ListaDeLivros({
         const extras = estantesDoLivro(l);
         return (
           <li key={l.id} className="grid grid-cols-[44px_minmax(0,1fr)_auto] items-center gap-3 border-b border-linha py-3 sm:grid-cols-[48px_minmax(0,2fr)_110px_100px_120px_auto] sm:gap-4 lg:border-fio">
-            <Link href={`/livro/${l.id}`} className="flex justify-center" tabIndex={-1} aria-hidden>
+            <Link href={`/livro/${l.id}`} className="relative flex justify-center" tabIndex={-1} aria-hidden>
+              <MarcaLido titulo={l.titulo} />
               <CapaDoLivro livro={l} altura={68} className="!min-w-0" />
             </Link>
             <div className="min-w-0">

@@ -7,7 +7,7 @@ export function emAlta(lista: Atividade[]) {
     const desde = Date.now() - dias * 86_400_000;
     const m = new Map<string, { livro: Atividade["livro"]; gente: Set<string> }>();
     for (const a of lista) {
-      if (a.livro.id.startsWith("encontro-") || Date.parse(a.criado_em) < desde) continue;
+      if (a.livro.id.startsWith("encontro-") || a.livro.id.startsWith("solto-") || Date.parse(a.criado_em) < desde) continue;
       const k = chaveTitulo(a.livro.titulo);
       const x = m.get(k) ?? { livro: a.livro, gente: new Set<string>() };
       x.gente.add(a.autor);

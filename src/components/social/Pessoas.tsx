@@ -18,10 +18,12 @@ import {
   seguir,
   useMeuId,
   verbo,
+  ehSolto,
   type Atividade,
   type Comentario,
   type PessoaResumo,
 } from "@/lib/social";
+import { Enquete } from "@/components/comunidade/Enquete";
 
 /** Topo das telas internas: voltar à esquerda, rótulo à direita. */
 export function Topo({
@@ -212,7 +214,7 @@ export function CartaoAtividade({
         <p className="min-w-0 truncate text-xs font-semibold lg:text-[13px]">
           <Link href={perfil}>{a.autor === eu ? "você" : nomeDe(pessoa)}</Link>{" "}
           {a.tipo !== "clube" ? (
-            <span className="font-normal text-cinza">{verbo[a.tipo]}</span>
+            <span className="font-normal text-cinza">{ehSolto(a.livro) ? (a.livro.pedido === "enquete" ? "abriu uma enquete" : a.livro.pedido === "indicacao" ? "quer indicação" : "escreveu") : verbo[a.tipo]}</span>
           ) : null}
           {a.clube && clubeHref ? (
             <span className="font-normal text-cinza">
@@ -232,7 +234,7 @@ export function CartaoAtividade({
         </span>
       </div>
       <div className="mt-3 flex gap-3.5 lg:gap-4">
-        <Link
+        {ehSolto(a.livro) ? null : <Link
           href={livroHref}
           onClick={() => lembrarLivros([a.livro])}
           className="flex-none"
@@ -261,10 +263,10 @@ export function CartaoAtividade({
               className="w-[52px] lg:w-[58px] [&>span:last-child]:hidden"
             />
           )}
-        </Link>
+        </Link>}
         <div className="min-w-0 flex-1">
           {/* encontro sem livro da vez: só o texto do encontro */}
-          {a.livro.id.startsWith("encontro-") ? null : (
+          {a.livro.id.startsWith("encontro-") || ehSolto(a.livro) ? null : (
             <>
               <Link href={livroHref} onClick={() => lembrarLivros([a.livro])}>
                 <h3 className="font-display text-[17px] leading-[1.2] font-semibold italic text-ameixa lg:font-revista lg:text-lg lg:font-normal">
@@ -284,6 +286,7 @@ export function CartaoAtividade({
               )}
             </>
           )}
+          {a.livro.pedido === "enquete" && a.livro.opcoes ? <Enquete id={a.id} opcoes={a.livro.opcoes} /> : null}
           {a.nota ? (
             <p
               className="mt-1.5 text-[12px] font-semibold tracking-[1px] text-bordo"

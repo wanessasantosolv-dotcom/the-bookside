@@ -185,6 +185,8 @@ export type EstantePropria = {
   descricao?: string;
   /** livros que estão só na lista (sem entrar na estante pessoal nem ganhar status) */
   livros?: ItemDeLista[];
+  /** a ordem escolhida pela pessoa (títulos normalizados); sem ela, vale a data */
+  ordem?: string[];
 };
 
 export type ItemDeLista = { id: string; titulo: string; autor: string; capa?: string; paginas?: number; adicionadoEm: string };

@@ -1,5 +1,6 @@
 "use client";
 
+import { EMOJIS } from "@/lib/reacoes";
 import { useEffect, useState } from "react";
 import { nomeCurto, useClube } from "@/components/clube/Contexto";
 import { Lacre } from "@/components/clube/Lacre";
@@ -32,7 +33,6 @@ type Reacoes = { gente: { autor: string; emoji?: string }[]; respostas: Comentar
 
 /** no banco o coração é guardado como "♥" (o padrão da coluna); na tela vai o emoji vermelho */
 export const desenhoDaReacao = (e: string) => (e === "♥" ? "❤️" : e);
-const EMOJIS = ["♥", "🥹", "😍", "😂", "😭", "😮", "🤯", "😡", "👀", "🔥", "👏", "🫶"];
 
 /** os recados que passam da página em que você está: ficam guardados até você chegar lá */
 export function trancadosDe(mensagens: Atividade[], eu: string | null | undefined, meu: Progresso | undefined, abertas: string[] = []): Trancado[] {

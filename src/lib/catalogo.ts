@@ -87,7 +87,12 @@ function lembrar(livros: LivroBusca[]) {
       LivroBusca
     >;
     for (const l of livros) atual[l.id] = l;
-    sessionStorage.setItem(CACHE, JSON.stringify(atual));
+    try {
+      sessionStorage.setItem(CACHE, JSON.stringify(atual));
+    } catch {
+      // sem espaço (capas enviadas são grandes): guarda sem elas, para a página ainda abrir
+      sessionStorage.setItem(CACHE, JSON.stringify(atual, (k, v) => (typeof v === "string" && v.startsWith("data:") ? undefined : v)));
+    }
   } catch {
     /* sem sessionStorage: tudo bem */
   }

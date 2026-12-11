@@ -57,11 +57,11 @@ export function Listas() {
   const minhas = estantes.filter((e) => e.propria).map((e) => {
     const dentro = livrosDaEstante(e, livros);
     const n = eu ? curtidas?.total[chaveDaLista(eu, e.id)] ?? 0 : 0;
-    return { chave: e.id, href: `/estantes/${e.id}`, nome: e.nome, info: `${plural(dentro.length)}${e.propria?.publica ? n ? ` · ♡ ${n}` : "" : " · privada"}`, livros: dentro };
+    return { chave: e.id, href: `/estantes/${e.id}`, nome: e.nome, info: `${plural(dentro.length)}${e.propria?.publica ? n ? ` · salva por ${n}` : "" : " · privada"}`, livros: dentro };
   });
 
   const total = (l: ListaDaComunidade) => curtidas?.total[chaveDaLista(l.dono, l.estante.id)] ?? 0;
-  const item = (l: ListaDaComunidade) => ({ chave: chaveDaLista(l.dono, l.estante.id), href: enderecoDaLista(l.dono, l.estante.id), nome: l.estante.nome, info: `${l.criador}${total(l) ? ` · ♡ ${total(l)}` : ` · ${plural(l.livros.length)}`}`, livros: l.livros });
+  const item = (l: ListaDaComunidade) => ({ chave: chaveDaLista(l.dono, l.estante.id), href: enderecoDaLista(l.dono, l.estante.id), nome: l.estante.nome, info: `${l.criador}${total(l) ? ` · salva por ${total(l)}` : ` · ${plural(l.livros.length)}`}`, livros: l.livros });
   const deOutros = (publicas ?? []).filter((l) => l.dono !== eu).sort((a, b) => total(b) - total(a));
   const curti = deOutros.filter((l) => curtidas?.minhas.has(chaveDaLista(l.dono, l.estante.id)));
   const [destaque, ...resto] = deOutros;
@@ -85,7 +85,7 @@ export function Listas() {
             {minhas.length ? <GradeDeListas itens={minhas} /> : <p className="text-[14px] text-cinza">crie a sua primeira lista no botão +.</p>}
             {curti.length ? (
               <section aria-labelledby="curtiu">
-                <div className="mb-2 flex items-center justify-between"><Titulo id="curtiu">você curtiu</Titulo><button type="button" onClick={() => trocar("comunidade")} className="min-h-11 text-[13px] font-bold text-bordo">ver todas</button></div>
+                <div className="mb-2 flex items-center justify-between"><Titulo id="curtiu">você salvou</Titulo><button type="button" onClick={() => trocar("comunidade")} className="min-h-11 text-[13px] font-bold text-bordo">ver todas</button></div>
                 <GradeDeListas itens={curti.slice(0, 4).map(item)} />
               </section>
             ) : null}
@@ -94,10 +94,10 @@ export function Listas() {
           <p role="status" className="text-[14px] text-cinza">carregando…</p>
         ) : destaque ? (
           <div className="space-y-5">
-            <ListaGrande href={item(destaque).href} nome={destaque.estante.nome} info={`de ${destaque.criador} · ${plural(destaque.livros.length)}${total(destaque) ? ` · ♡ ${total(destaque)}` : ""}`} livros={destaque.livros} />
+            <ListaGrande href={item(destaque).href} nome={destaque.estante.nome} info={`de ${destaque.criador} · ${plural(destaque.livros.length)}${total(destaque) ? ` · salva por ${total(destaque)}` : ""}`} livros={destaque.livros} />
             {resto.length ? (
               <section aria-labelledby="curtidas">
-                <Titulo id="curtidas" className="mb-2">{resto.some(total) ? "mais curtidas" : "de outros leitores"}</Titulo>
+                <Titulo id="curtidas" className="mb-2">{resto.some(total) ? "mais salvas" : "de outros leitores"}</Titulo>
                 <GradeDeListas itens={resto.slice(0, 24).map(item)} />
               </section>
             ) : null}

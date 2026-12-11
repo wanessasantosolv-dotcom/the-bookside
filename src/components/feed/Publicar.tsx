@@ -35,7 +35,7 @@ export function Publicar({ onPublicado, discreto = false }: { onPublicado: () =>
   );
 }
 
-function Janela({
+export function Janela({
   onFechar,
   onPublicado,
 }: {

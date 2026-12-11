@@ -219,7 +219,9 @@ function SobreAObra({
 }
 
 export default function LivroPage() {
-  const { id } = useParams<{ id: string }>();
+  // endereços com espaço ou acento chegam codificados
+  const { id: noEndereco } = useParams<{ id: string }>();
+  const id = (() => { try { return decodeURIComponent(noEndereco); } catch { return noEndereco; } })();
   const hidratado = useHidratado();
   const livros = usePerfil((s) => s.livros);
   const proprias = usePerfil((s) => s.estantesProprias);
@@ -236,7 +238,9 @@ export default function LivroPage() {
   const [perguntarTermino, setPerguntarTermino] = useState(false);
   const [perguntarReleitura, setPerguntarReleitura] = useState(false);
 
-  const encontrado = hidratado ? infoDoLivro(id, livros, livroLembrado(id)) : null;
+  // livro que está só numa lista (fora da estante) também tem a sua página
+  const daLista = proprias?.flatMap((e) => e.livros ?? []).find((l) => l.id === id);
+  const encontrado = hidratado ? infoDoLivro(id, livros, livroLembrado(id) ?? (daLista as ReturnType<typeof livroLembrado>)) : null;
   const sinopsePt = useSinopseEmPortugues(encontrado);
   const ref = encontrado
     ? { id: encontrado.id, titulo: encontrado.titulo, autor: encontrado.autor }

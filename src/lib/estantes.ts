@@ -1,3 +1,4 @@
+import { naOrdem } from "@/lib/ordem-da-lista";
 import { livroDeCuradoria } from "@/lib/curadoria-visual";
 import { concluidasNoAno } from "@/lib/leituras";
 import { sugestoesDeLivros, type LivroCatalogo } from "@/lib/dados";
@@ -84,7 +85,7 @@ export function livrosDaEstante(estante: EstanteInfo, livros: LivroSalvo[]) {
   }
   const data = (l: LivroSalvo) =>
     l.lidoEm ?? l.iniciadoEm ?? l.adicionadoEm ?? "";
-  return [...lista].sort((a, b) => data(b).localeCompare(data(a)));
+  return naOrdem([...lista].sort((a, b) => data(b).localeCompare(data(a))), estante.propria?.ordem);
 }
 
 /** Junta o que a pessoa salvou com o que o catálogo sabe do livro. */

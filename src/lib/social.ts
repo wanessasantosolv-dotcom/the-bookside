@@ -22,7 +22,13 @@ export type PerfilPublico = PessoaResumo & { dados: Partial<Perfil> };
 export type LivroAtividade = Pick<
   LivroSalvo,
   "id" | "titulo" | "autor" | "capa"
->;
+> & {
+  /** publicação sem livro (id "solto-…"): enquete ou pedido de indicação */
+  pedido?: "enquete" | "indicacao";
+  opcoes?: string[];
+};
+/** publicação que não é sobre um livro */
+export const ehSolto = (l?: { id?: string } | null) => !!l?.id?.startsWith("solto-");
 export type TipoAtividade =
   | "comecou"
   | "terminou"
@@ -354,6 +360,7 @@ function semLivrosTirados(lista: Atividade[]): Atividade[] {
     (a) =>
       a.autor === eu &&
       !a.clube_id &&
+      !ehSolto(a.livro) &&
       !livros.some((l) => l.id === a.livro?.id),
   );
   if (tirados.length)
@@ -614,6 +621,8 @@ export async function publicarAtividade(a: {
       titulo: a.livro.titulo,
       autor: a.livro.autor,
       capa,
+      ...(a.livro.pedido ? { pedido: a.livro.pedido } : {}),
+      ...(a.livro.opcoes ? { opcoes: a.livro.opcoes } : {}),
     },
     nota: a.nota ?? null,
     texto: a.texto?.trim() || null,
@@ -895,7 +904,7 @@ export async function novidades(): Promise<Novidade[]> {
       id: `c-${a.id}-${c.autor}`,
       quando: c.criado_em,
       autor: c.autor,
-      texto: `${c.emoji && c.emoji !== "♥" ? `reagiu ${c.emoji} à` : "curtiu"} sua ${a.clube_id ? "ficha" : "leitura"} de ${a.livro.titulo}`,
+      texto: `${c.emoji && c.emoji !== "♥" ? `reagiu ${c.emoji} à` : "curtiu"} ${ehSolto(a.livro) ? "sua publicação" : `sua ${a.clube_id ? "ficha" : "leitura"} de ${a.livro.titulo}`}`,
       etiqueta: "curtida",
       href: `/atividade/${a.id}`,
     });
@@ -916,7 +925,7 @@ export async function novidades(): Promise<Novidade[]> {
       id: `m-${c.id}`,
       quando: c.criado_em,
       autor: c.autor,
-      texto: `comentou em ${a.livro.titulo}:`,
+      texto: ehSolto(a.livro) ? "comentou na sua publicação:" : `comentou em ${a.livro.titulo}:`,
       citacao: c.texto,
       etiqueta: "comentário",
       href: `/atividade/${a.id}`,
@@ -1083,4 +1092,22 @@ export function quandoFoi(iso: string) {
 
 export function nomeDe(p: PessoaResumo | null | undefined) {
   return p?.nome || (p?.usuario ? `@${p.usuario}` : "alguém");
+}
+
+/* enquetes do feed (supabase/falta-rodar-2026-12-11.sql). banco sem a tabela: devolve null */
+export async function votosDaEnquete(atividadeId: string): Promise<{ autor: string; opcao: number }[] | null> {
+  const { data, error } = await db().from("enquete_votos").select("autor,opcao").eq("atividade_id", atividadeId);
+  return error ? null : (data ?? []);
+}
+
+export async function enquetesProntas() {
+  const { error } = await db().from("enquete_votos").select("opcao").limit(1);
+  return !error;
+}
+
+export async function votar(atividadeId: string, opcao: number) {
+  const eu = meuId();
+  if (!eu) return;
+  const { error } = await db().from("enquete_votos").upsert({ atividade_id: atividadeId, autor: eu, opcao }, { onConflict: "atividade_id,autor" });
+  if (error) throw error;
 }

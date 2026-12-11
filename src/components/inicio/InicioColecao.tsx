@@ -482,7 +482,7 @@ function Clubes({ novo = false, somenteLeitura = false }: { novo?: boolean; some
 function Amigos({ vitrine = false }: { vitrine?: boolean }) {
   const eu = useMeuId();
   const feed = useConsulta(async () => {
-    const atividades = (await feedDeAmigas()).slice(0, vitrine ? 15 : 5);
+    const atividades = (await feedDeAmigas()).filter((a) => !a.livro.id.startsWith("solto-")).slice(0, vitrine ? 15 : 5);
     const pessoas = await pessoasPorId(atividades.map((a) => a.autor));
     lembrarLivros(atividades.map((a) => a.livro));
     return { atividades, pessoas };

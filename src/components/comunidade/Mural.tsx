@@ -3,33 +3,20 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { CapaAuto } from "@/components/CapaAuto";
-import { FileiraEmAlta } from "@/components/descobrir/EmAlta";
-import { Publicar } from "@/components/feed/Publicar";
+import { Compor } from "@/components/comunidade/Compor";
+import { Enquete } from "@/components/comunidade/Enquete";
+import { Selo } from "@/components/comunidade/Selo";
 import { Estrela } from "@/components/numeros/jornada/Pecas";
 import { Carregando, ErroOuFalta } from "@/components/social/Estados";
 import { Avatar } from "@/components/social/Pessoas";
 import { lembrarLivros } from "@/lib/catalogo";
 import { semMarca } from "@/lib/conversa";
-import { feedDeAmigas, feedDeTodos, nomeDe, pessoasPorId, quandoFoi, reacoesDe, reagir, useConsulta, useMeuId, type Atividade, type PessoaResumo } from "@/lib/social";
+import { EMOJIS, mostrar } from "@/lib/reacoes";
+import { ehSolto, feedDeAmigas, feedDeTodos, nomeDe, pessoasPorId, quandoFoi, reacoesDe, reagir, useConsulta, useMeuId, type Atividade, type PessoaResumo } from "@/lib/social";
 
-const EMOJIS = ["♥", "😭", "😂", "😮", "🔥"] as const;
-const mostrar = (e: string) => (e === "♥" ? "❤️" : e);
 const PORCAO = 12;
 
 type Reacao = { autor: string; emoji: string };
-
-/** o que a publicação é, em destaque no canto do cartão (tons claros, iguais no claro e no escuro) */
-const SELOS: Record<Atividade["tipo"], { nome: string; cor: string }> = {
-  avaliou: { nome: "avaliou", cor: "bg-[#f7e8ae] text-[#5f4508]" },
-  comecou: { nome: "abriu um livro", cor: "bg-[#f3d9de] text-[#75132c]" },
-  progresso: { nome: "progresso", cor: "bg-[#dae1f7] text-[#2f4378]" },
-  terminou: { nome: "terminou", cor: "bg-[#e5edb6] text-[#3f4a17]" },
-  quer: { nome: "quer ler", cor: "bg-[#e9e2f3] text-[#4a3a70]" },
-  trecho: { nome: "trecho", cor: "bg-[#e9e9e2] text-[#46473f]" },
-  ficha: { nome: "ficha", cor: "bg-[#e9e9e2] text-[#46473f]" },
-  post: { nome: "comentou", cor: "bg-[#e9e9e2] text-[#46473f]" },
-  clube: { nome: "no clube", cor: "bg-[#e3e8cd] text-[#3f4a17]" },
-};
 
 /** uma publicação: quem, o livro, o texto e uma linha só para responder e reagir */
 function Cartao({ a, pessoa, reacoes: iniciais, respostas }: { a: Atividade; pessoa: PessoaResumo | null; reacoes: Reacao[]; respostas: number }) {
@@ -67,7 +54,6 @@ function Cartao({ a, pessoa, reacoes: iniciais, respostas }: { a: Atividade; pes
   const perfil = pessoa?.usuario ? `/u/${pessoa.usuario}` : "/pessoas";
   const pct = total ? Math.min(100, Math.round((pagina / total) * 100)) : 0;
   const nota = a.tipo === "avaliou" || a.tipo === "terminou" ? Number(a.nota) || 0 : 0;
-  const selo = SELOS[a.tipo];
   const resposta = respostas ? `${respostas} ${respostas === 1 ? "comentário" : "comentários"}` : "comentar";
 
   // o cartão é o mesmo para tudo; o que muda é o selo e o que vai dentro da caixinha do livro
@@ -79,14 +65,16 @@ function Cartao({ a, pessoa, reacoes: iniciais, respostas }: { a: Atividade; pes
           <b className="block truncate text-[13px]">{nome}</b>
           <span className="block truncate text-[11px] text-cinza">{quandoFoi(a.criado_em)}{a.clube ? ` · ${a.clube.nome}` : ""}</span>
         </p>
-        <span className={`flex-none rounded-full px-2.5 py-1 text-[11px] font-bold ${selo.cor}`}>{selo.nome}</span>
+        <Selo a={a} />
       </div>
       {texto ? (
         <Link href={`/atividade/${a.id}`} className={`mt-2 line-clamp-4 text-[13px] leading-5 break-words whitespace-pre-line ${a.tipo === "trecho" ? "font-revista italic" : ""}`}>
           {a.tipo === "trecho" ? `“${texto}”` : texto}
         </Link>
       ) : null}
-      {encontro ? null : (
+      {a.livro.pedido === "enquete" && a.livro.opcoes ? <Enquete id={a.id} opcoes={a.livro.opcoes} /> : null}
+      {a.livro.pedido === "indicacao" ? <Link href={`/atividade/${a.id}`} className="mt-2 inline-flex min-h-9 items-center rounded-full border border-bordo px-3.5 text-[12px] font-bold text-bordo">indicar um livro</Link> : null}
+      {encontro || ehSolto(a.livro) ? null : (
         <Link href={`/livro/${a.livro.id}`} onClick={() => lembrarLivros([a.livro])} className="mt-2 flex items-center gap-2.5 rounded-[12px] border border-linha p-2">
           <CapaAuto livro={a.livro} className="w-10 flex-none [&>span:last-child]:hidden" />
           <span className="min-w-0 flex-1">
@@ -109,20 +97,20 @@ function Cartao({ a, pessoa, reacoes: iniciais, respostas }: { a: Atividade; pes
           </span>
         </Link>
       )}
-      <div className="flex items-center gap-1">
-        <Link href={`/atividade/${a.id}`} aria-label={resposta} className="-ml-2 flex h-10 min-w-10 items-center justify-center gap-1 rounded-full px-2 text-[12px] font-bold text-cinza">
-          <svg aria-hidden width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.2 7.5L3 21l2-5.6A8.4 8.4 0 1 1 21 11.5z" /></svg>
-          {respostas || null}
-        </Link>
+      <div className="flex items-center justify-end gap-1">
+        {usados.length ? <span className="mr-1 text-[12px] text-cinza" aria-label={`${reacoes.length} ${reacoes.length === 1 ? "reação" : "reações"}`}>{usados.map(mostrar).join("")} {reacoes.length}</span> : null}
         <button type="button" aria-label={minha ? `sua reação: ${mostrar(minha)}. trocar` : "reagir"} aria-expanded={escolhendo} onClick={() => setEscolhendo(!escolhendo)} className="flex h-10 min-w-10 items-center justify-center rounded-full px-2 text-cinza">
           {minha ? <span className="text-[16px]">{mostrar(minha)}</span> : (
             <svg aria-hidden width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"><circle cx="12" cy="12" r="9" /><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0M9 9.5h.01M15 9.5h.01" /></svg>
           )}
         </button>
-        {usados.length ? <span className="text-[12px] text-cinza" aria-label={`${reacoes.length} ${reacoes.length === 1 ? "reação" : "reações"}`}>{usados.map(mostrar).join("")} {reacoes.length}</span> : null}
+        <Link href={`/atividade/${a.id}`} aria-label={resposta} className="-mr-2 flex h-10 min-w-10 items-center justify-center gap-1 rounded-full px-2 text-[12px] font-bold text-cinza">
+          {respostas || null}
+          <svg aria-hidden width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.2 7.5L3 21l2-5.6A8.4 8.4 0 1 1 21 11.5z" /></svg>
+        </Link>
       </div>
       {escolhendo ? (
-        <div role="group" aria-label="escolher reação" className="surgir mb-2 flex w-fit gap-0.5 rounded-full bg-creme p-1 shadow-md">
+        <div role="group" aria-label="escolher reação" className="surgir mb-2 ml-auto grid w-fit grid-cols-6 gap-0.5 rounded-[22px] bg-creme p-1 shadow-md">
           {EMOJIS.map((e) => <button key={e} type="button" aria-pressed={minha === e} onClick={() => void escolher(e)} className={`size-11 rounded-full text-[20px] ${minha === e ? "bg-rosa-fundo" : ""}`}>{mostrar(e)}</button>)}
         </div>
       ) : null}
@@ -134,7 +122,15 @@ function Cartao({ a, pessoa, reacoes: iniciais, respostas }: { a: Atividade; pes
 /** a mesma novidade publicada duas vezes (ex.: nota ajustada) aparece uma só */
 function semRepetidas(lista: Atividade[]) {
   const vistas = new Set<string>();
-  return lista.filter((a) => {
+  // começar um livro na estante e no clube é a mesma novidade: fica uma, com o nome do clube
+  const chaveDeInicio = (a: Atividade) => `${a.autor}|${a.livro.titulo.trim().toLowerCase()}`;
+  const inicioNoClube = (a: Atividade) => a.tipo === "clube" && /^começou a leitura/i.test(semMarca(a.texto ?? ""));
+  const abertos = new Set(lista.filter((a) => a.tipo === "comecou").map(chaveDeInicio));
+  const doClube = new Map(lista.filter(inicioNoClube).map((a) => [chaveDeInicio(a), a.clube]));
+  const unidas = lista
+    .filter((a) => !(inicioNoClube(a) && abertos.has(chaveDeInicio(a))))
+    .map((a) => (a.tipo === "comecou" && doClube.get(chaveDeInicio(a)) ? { ...a, clube: doClube.get(chaveDeInicio(a)) } : a));
+  return unidas.filter((a) => {
     if (a.tipo === "post" || a.tipo === "clube" || a.tipo === "trecho" || a.tipo === "ficha") return true;
     const chave = `${a.autor}|${a.tipo}|${a.livro.id}`;
     if (vistas.has(chave)) return false;
@@ -178,13 +174,13 @@ export function Mural() {
   return (
     <div className="space-y-4">
       <h1 className="sr-only">comunidade</h1>
+      <Compor onPublicado={() => setVersao((v) => v + 1)} />
       <div className="flex items-center justify-between gap-3">
         <div role="group" aria-label="de quem ver" className="flex">
           {(["todos", "amigos"] as const).map((q) => (
             <button key={q} type="button" aria-pressed={quem === q} onClick={() => escolher(q)} className={`h-11 rounded-full px-4 text-[13px] font-bold ${quem === q ? "bg-ameixa text-creme" : "text-cinza"}`}>{q}</button>
           ))}
         </div>
-        <Publicar discreto onPublicado={() => setVersao((v) => v + 1)} />
       </div>
       {feed.erro ? <ErroOuFalta erro={feed.erro} onTentar={feed.recarregar} /> : !dados ? <Carregando /> : !dados.atividades.length ? (
         <p className="py-6 text-[15px] text-cinza">
@@ -192,7 +188,6 @@ export function Mural() {
         </p>
       ) : (
         <>
-          <FileiraEmAlta atividades={dados.atividades} />
           <ul className="space-y-2">
             {dados.atividades.slice(0, limite).map((a) => (
               <li key={a.id}>

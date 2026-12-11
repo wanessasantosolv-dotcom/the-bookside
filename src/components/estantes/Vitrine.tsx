@@ -4,6 +4,7 @@
  * As formas de ver uma estante — as MESMAS na estante pessoal e na biblioteca do
  * clube: prateleiras, leque de capas e estante de pé (lombadas).
  */
+import { MarcaLido } from "@/components/listas/Lidos";
 import { PrateleiraMadeira } from "@/components/estantes/Biblioteca";
 import Link from "next/link";
 import { useRef, useState, type ReactNode } from "react";
@@ -189,6 +190,7 @@ export function PilhaDeCapas({ livros, largura = 104 }: { livros: ItemVitrine[];
                 {l.titulo}, {l.autor}
               </span>
             </Link>
+            <MarcaLido titulo={l.titulo} />
             {l.acao ? <span className="absolute top-1 right-1">{l.acao}</span> : null}
           </li>
         );

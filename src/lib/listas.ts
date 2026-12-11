@@ -1,4 +1,5 @@
 import { chaveTitulo, type LivroBusca } from "@/lib/catalogo";
+import { naOrdem } from "@/lib/ordem-da-lista";
 import { usePerfil, type EstantePropria, type LivroSalvo } from "@/lib/perfil-store";
 
 /**
@@ -14,7 +15,7 @@ export function livrosDaLista(lista: EstantePropria, livros: LivroSalvo[]): Livr
     const k = chaveTitulo(l.titulo);
     if (!itens.has(k)) itens.set(k, l);
   }
-  return [...itens.values()];
+  return naOrdem([...itens.values()], lista.ordem);
 }
 
 export function chavesDaLista(lista: EstantePropria, livros: LivroSalvo[]) {

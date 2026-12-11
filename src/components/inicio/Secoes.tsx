@@ -395,7 +395,7 @@ function Atividade1({ a, pessoa, eu, comCapa }: { a: Atividade; pessoa: PessoaRe
 export function EntreLeitores({ proposta = false }: { proposta?: boolean } = {}) {
   const eu = useMeuId();
   const feed = useConsulta(async () => {
-    const atividades = (await feedDeAmigas()).slice(0, 5);
+    const atividades = (await feedDeAmigas()).filter((a) => !a.livro.id.startsWith("solto-")).slice(0, 5);
     const pessoas = await pessoasPorId(atividades.map((a) => a.autor));
     lembrarLivros(atividades.map((a) => a.livro));
     return { atividades, pessoas };

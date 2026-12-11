@@ -1,5 +1,9 @@
 "use client";
 
+import { chaveTitulo } from "@/lib/catalogo";
+import { leiturasConcluidas } from "@/lib/leituras";
+import { Lidos } from "@/components/listas/Lidos";
+import { QuemSalvou } from "@/components/listas/QuemSalvou";
 import { Voltar } from "@/components/Voltar";
 import Link from "next/link";
 import { notFound, useParams, useRouter } from "next/navigation";
@@ -31,7 +35,7 @@ import {
   todasAsEstantes,
   type EstanteInfo,
 } from "@/lib/estantes";
-import { excluirLista } from "@/lib/listas";
+import { excluirLista, adicionarNaLista, tirarDaLista } from "@/lib/listas";
 import { usePerfil, type LivroSalvo } from "@/lib/perfil-store";
 
 /** "todos", um ano ("2025"), "sem-data", "4mais" ou "amei" */
@@ -94,6 +98,9 @@ export default function EstanteAbertaPage() {
   const [filtro, setFiltro] = useState<Filtro>("todos");
   const [busca, setBusca] = useState("");
   const [adicionados, setAdicionados] = useState(0);
+  /** tirando livros da lista; "saiu" guarda o último, para desfazer */
+  const [editando, setEditando] = useState(false);
+  const [saiu, setSaiu] = useState<LivroSalvo | null>(null);
   useEffect(() => {
     const n = Number(new URLSearchParams(window.location.search).get("adicionados"));
     if (n > 0) {
@@ -138,6 +145,13 @@ export default function EstanteAbertaPage() {
   // abandonados aparecem como categoria dentro de lidos, sem contar como lidos
   const largados = ehLidos ? livros.filter((l) => l.status === "abandonado") : [];
   const verLargados = filtro === "abandonados" && largados.length > 0;
+  const lidos = estante.propria ? new Set(leiturasConcluidas(livros).map((l) => chaveTitulo(l.titulo))) : null;
+  const mover = (i: number, passo: -1 | 1) => {
+    const ordem = todos.map((l) => chaveTitulo(l.titulo));
+    [ordem[i], ordem[i + passo]] = [ordem[i + passo], ordem[i]];
+    setExtra((e) => ({ ...e, ordem: "padrao" }));
+    atualizar({ estantesProprias: (proprias ?? []).map((p) => (p.id === estante.id ? { ...p, ordem } : p)) });
+  };
   const emPausa = estante.status === "lendo" ? livros.filter((l) => l.status === "pausado") : [];
   const filtrada = (verLargados ? largados : todos).filter((l) => {
     if (
@@ -242,9 +256,16 @@ export default function EstanteAbertaPage() {
             </div>
           ) : null}
         </header>
-        <p className="mt-1 px-4 text-[12px] text-cinza lg:px-0">{subtitulo}</p>
+        <div className="mt-1 flex items-center justify-between gap-3 px-4 lg:px-0">
+          <p className="text-[12px] text-cinza">{subtitulo}</p>
+          {estante.propria && todos.length ? (
+            <button type="button" aria-pressed={editando} onClick={() => { setEditando((v) => !v); setSaiu(null); }} className="min-h-9 flex-none text-[13px] font-bold text-bordo">{editando ? "pronto" : "editar lista"}</button>
+          ) : null}
+        </div>
 
-        <div className="relative z-30 mt-3 px-4 lg:px-0">
+        {estante.propria?.publica && eu ? <div className="px-4 lg:px-0 [&_p]:justify-start"><QuemSalvou dono={eu} estante={estante.id} /></div> : null}
+
+        <div className={`relative z-30 mt-3 px-4 lg:px-0 ${editando ? "hidden" : ""}`}>
           {adicionados ? (
             <p role="status" className="mb-2 text-[13px] text-oliva">
               {adicionados === 1 ? "Livro adicionado à sua lista." : "Livros adicionados à sua lista."}
@@ -281,7 +302,30 @@ export default function EstanteAbertaPage() {
         </div>
         <div className="flex-1 px-6 pt-4 pb-8 lg:px-0 lg:pt-8">
           {verLargados ? <p className="mb-4 text-[13px] text-cinza">começou e não terminou. não contam nos lidos nem na meta.</p> : null}
-          {lista.length === 0 && emPausa.length ? (
+          <Lidos.Provider value={lidos}>
+          {editando && estante.propria ? (
+            <>
+              <p role="status" className="mb-3 flex min-h-9 items-center gap-2 text-[13px] text-cinza">
+                {saiu ? <>“{saiu.titulo}” saiu da lista. <button type="button" onClick={() => { adicionarNaLista(estante.id, [saiu]); setSaiu(null); }} className="min-h-9 font-bold text-bordo">desfazer</button></> : "use as setas para ordenar e o × para tirar da lista."}
+              </p>
+              <ul className="grid grid-cols-3 gap-x-3 gap-y-4 sm:grid-cols-5 lg:grid-cols-7">
+                {todos.map((l, i) => (
+                  <li key={l.id} className="relative flex flex-col">
+                    <CapaAuto livro={l} className="w-full [&>span:last-child]:hidden" />
+                    <p className="mt-1 line-clamp-2 flex-1 text-[12px] leading-tight">{l.titulo}</p>
+                    <div className="mt-1 flex justify-between">
+                      {([[-1, "‹", "antes"], [1, "›", "depois"]] as const).map(([passo, seta, para]) => (
+                        <button key={passo} type="button" aria-label={`mover ${l.titulo} para ${para}`} disabled={passo < 0 ? i === 0 : i === todos.length - 1} onClick={() => mover(i, passo)} className="grid h-9 w-[46%] place-items-center rounded-full border border-linha text-[18px] leading-none text-bordo disabled:opacity-30">{seta}</button>
+                      ))}
+                    </div>
+                    <button type="button" aria-label={`tirar ${l.titulo} da lista`} onClick={() => { tirarDaLista(estante.id, l); setSaiu(l); }} className="absolute -top-3 -right-3 grid size-11 place-items-center">
+                      <span aria-hidden className="grid size-7 place-items-center rounded-full bg-bordo text-[17px] leading-none text-creme shadow-md">×</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </>
+          ) : lista.length === 0 && emPausa.length ? (
             <p className="pt-2 text-[14px] text-cinza">nada em andamento agora.</p>
           ) : lista.length === 0 ? (
             <div className="pt-8 text-center">
@@ -320,6 +364,7 @@ export default function EstanteAbertaPage() {
               </section>
             ))
           )}
+          </Lidos.Provider>
           {emPausa.length ? (
             <section className="mt-10">
               <h2 className="font-revista text-[18px] text-ameixa">dando um tempo</h2>
