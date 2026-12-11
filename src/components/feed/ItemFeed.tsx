@@ -61,11 +61,11 @@ function Interacoes({ a, soComentarios = false }: { a: Atividade; soComentarios?
   useEffect(() => {
     vivo.current = true;
     // só busca quando há conversa para mostrar
-    if (a.comentarios[0]?.count) carregar().catch(() => {});
+    if (soComentarios || a.comentarios[0]?.count) carregar().catch(() => setErro("Não foi possível carregar os comentários."));
     return () => {
       vivo.current = false;
     };
-  }, [a.id, a.ultimoComentarioEm]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [a.id, a.ultimoComentarioEm, soComentarios]); // eslint-disable-line react-hooks/exhaustive-deps
 
   async function alternar() {
     const novo = !curtiu;
@@ -85,7 +85,9 @@ function Interacoes({ a, soComentarios = false }: { a: Atividade; soComentarios?
     setEnviando(true);
     setErro("");
     try {
-      await comentar(a.id, spoiler ? comPagina(texto, Number(paginaDoSpoiler)) : texto);
+      const novo = await comentar(a.id, spoiler ? comPagina(texto, Number(paginaDoSpoiler)) : texto);
+      setLista((atual) => [...(atual ?? []).filter((x) => x.c.id !== novo.id), { c: novo, pessoa: null }]);
+      setTotal((t) => t + 1);
       setTexto("");
       setSpoiler(false);
       await carregar().catch(() => {});
@@ -106,7 +108,7 @@ function Interacoes({ a, soComentarios = false }: { a: Atividade; soComentarios?
           <svg aria-hidden width="20" height="20" viewBox="0 0 24 24" fill={curtiu ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round"><path d="M12 20S4 15 4 9.2A4.2 4.2 0 0 1 12 7a4.2 4.2 0 0 1 8 2.2C20 15 12 20 12 20z" /></svg>
           {curtidas || null}
         </button>
-        <button type="button" onClick={() => setAberta((v) => !v)} aria-expanded={aberta} aria-label={total ? `comentários, ${total}` : "comentar"} className={`${acao} text-cinza hover:text-bordo`}>
+        <button type="button" onClick={() => { setAberta((v) => !v); if (!aberta) void carregar().catch(() => setErro("Não foi possível carregar os comentários.")); }} aria-expanded={aberta} aria-label={total ? `comentários, ${total}` : "comentar"} className={`${acao} text-cinza hover:text-bordo`}>
           <svg aria-hidden width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round"><path d="M20 12a7.5 7.5 0 0 1-7.5 7.5c-1.3 0-2.5-.3-3.5-.8L4 20l1.4-4.4A7.5 7.5 0 1 1 20 12z" /></svg>
           {total || null}
         </button>

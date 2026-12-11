@@ -40,20 +40,20 @@ function Conversa({ id }: { id: string }) {
       a.autor,
       ...comentarios.map((c) => c.autor),
       ...(eu ? [eu] : []),
-    ]);
+    ]).catch(() => new Map());
     return { a, comentarios, pessoas };
-  }, [id]);
+  }, [id, eu]);
 
   async function enviar(e: FormEvent) {
     e.preventDefault();
-    if (!texto.trim() || (spoiler && !Number(pagina))) return;
+    if (!texto.trim() || enviando || (spoiler && !Number(pagina))) return;
     setEnviando(true);
     setErro(null);
     try {
-      await comentar(id, spoiler ? comPagina(texto, Number(pagina)) : texto);
+      const novo = await comentar(id, spoiler ? comPagina(texto, Number(pagina)) : texto);
+      if (consulta.dados) consulta.definir({ ...consulta.dados, comentarios: [...consulta.dados.comentarios.filter((c) => c.id !== novo.id), novo] });
       setTexto("");
       setSpoiler(false);
-      consulta.recarregar();
     } catch {
       setErro("não deu para enviar. tente de novo.");
     } finally {
@@ -124,7 +124,7 @@ function Conversa({ id }: { id: string }) {
                 <Avatar pessoa={p} tamanho={30} />
               </Link>
               <div className="min-w-0 flex-1">
-                <p className="text-xs font-semibold">{nomeDe(p)}</p>
+                <p className="text-xs font-semibold">{c.autor === eu ? "você" : nomeDe(p)}</p>
                 <p className="mt-0.5 text-[14px] leading-[1.5] break-words whitespace-pre-line text-ameixa">
                   <TextoComSpoiler texto={c.texto} proprio={c.autor === eu} />
                 </p>
@@ -160,7 +160,7 @@ function Conversa({ id }: { id: string }) {
             onChange={(e) => setTexto(e.target.value)}
             maxLength={1000}
             placeholder="escreva um comentário…"
-            className="h-12 w-full rounded-pill border border-linha bg-creme-quente px-5 text-sm outline-none focus:border-bordo"
+            className="h-12 w-full rounded-pill border border-linha bg-creme-quente px-5 text-[16px] outline-none focus:border-bordo"
           />
         </label>
         <button
@@ -205,7 +205,7 @@ export default function AtividadePage() {
               className="-ml-2 flex min-h-11 items-center px-2 text-[13px] font-semibold text-bordo"
             />
             <span className="text-[11px] font-semibold tracking-[.16em] text-bordo uppercase">
-              comentários
+              publicação
             </span>
           </header>
           <ComConta>

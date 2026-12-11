@@ -574,13 +574,16 @@ export async function reacoesDe(ids: string[]): Promise<{ curtidas: { atividade_
   return { curtidas: curtidas.data ?? [], respostas: respostas.data ?? [], comEmoji: curtidas.comEmoji };
 }
 
-export async function comentar(atividadeId: string, texto: string) {
+export async function comentar(atividadeId: string, texto: string): Promise<Comentario> {
   const eu = meuId();
-  if (!eu) return;
-  const { error } = await db()
+  if (!eu) throw new Error("entre na sua conta para comentar");
+  const { data, error } = await db()
     .from("comentarios")
-    .insert({ atividade_id: atividadeId, autor: eu, texto: texto.trim() });
+    .insert({ atividade_id: atividadeId, autor: eu, texto: texto.trim() })
+    .select("id,atividade_id,autor,texto,criado_em")
+    .single();
   if (error) throw error;
+  return data as Comentario;
 }
 
 export async function apagarComentario(id: string) {

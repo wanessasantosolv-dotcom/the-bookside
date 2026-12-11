@@ -198,10 +198,10 @@ export function ResultadoCarta({
 
       {aberta ? (
         <div className={`flex-1 rounded-t-[32px] bg-creme ${revelar ? css.sobe : ""}`} style={revelar ? { animationDelay: movimentoReduzido() ? "0s" : "1s" } : undefined}>
-          <div className="mx-auto w-full max-w-[560px] space-y-9 px-5 pt-7 pb-[max(46px,env(safe-area-inset-bottom))]">
+          <div className="mx-auto w-full max-w-[560px] space-y-5 px-5 pt-4 pb-[max(28px,env(safe-area-inset-bottom))]">
             <section>
-              <div className="rounded-r-[24px] bg-creme-quente px-5 py-6 sm:px-7"><p className="font-revista text-[24px] leading-[1.3] font-semibold text-bordo italic">{c.assinatura}</p>
-              <p key={k} className="mt-3 text-[18px] leading-[1.75]">
+              <div className="rounded-r-[24px] bg-creme-quente px-4 py-4 sm:px-6"><p className="font-revista text-[21px] leading-[1.3] font-semibold text-bordo italic">{c.assinatura}</p>
+              <p key={k} className="mt-2 text-[15px] leading-[1.6]">
                 {partesDoGrifo(k).map((x, i) =>
                   x.grifo ? (
                     <mark key={i} className={css.grifo} style={{ "--m": MARCA[Math.floor(i / 2) % 4], "--d": `${(revelar ? 1.4 : 0.35) + Math.floor(i / 2) * 0.28}s` } as CSSProperties}>
@@ -212,18 +212,11 @@ export function ResultadoCarta({
                   ),
                 )}
               </p>
-              <div aria-hidden className="mt-6 flex items-center justify-center gap-2"><span className="h-px w-10 bg-[#e5d594]" /><Estrela cor="#e5d594" tamanho={13} /><span className="h-px w-10 bg-[#e5d594]" /></div></div>
-              <dl className="mt-6 grid grid-cols-2 gap-x-5 gap-y-5 px-1 sm:gap-x-8 sm:px-2">
-                {FICHA[k].map((x, n) => (
-                  <div key={n} className="min-w-0">
-                    <dt className="font-sans text-[12px] leading-snug font-semibold text-bordo">{ROTULOS_FICHA[n]}</dt>
-                    <dd className="mt-1 font-sans text-[14px] leading-[1.45] font-normal text-ameixa">{x}</dd>
-                  </div>
-                ))}
-              </dl>
+              <div aria-hidden className="mt-3 flex items-center justify-center gap-2"><span className="h-px w-10 bg-[#e5d594]" /><Estrela cor="#e5d594" tamanho={13} /><span className="h-px w-10 bg-[#e5d594]" /></div></div>
+              <p className="mt-3 text-[14px] leading-snug text-ameixa"><span className="font-semibold text-bordo">gênero de cabeceira:</span> {FICHA[k][1]}</p>
               {afinidade && k === minha ? (
-                <p className="mt-3 text-[15px]">
-                  Mas nenhuma alma é feita de um único arcano. Em você, também vive {pontos ? `${Math.round((pontos[afinidade] / total) * 100)}% de ` : "um pouco de "}<b className="font-semibold">{nomeDaCarta(afinidade, forma)}</b>.
+                <p className="mt-1.5 text-[14px]">
+                  Também tem um pouco de <b className="font-semibold">{nomeDaCarta(afinidade, forma)}</b> em você.
                 </p>
               ) : null}
 
@@ -286,7 +279,16 @@ export function ResultadoCarta({
             </section>
 
             {consulta ? null : (
-              <>
+              <details className="group rounded-[20px] border border-linha bg-creme-quente px-4">
+                <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 font-semibold text-[14px] text-bordo [&::-webkit-details-marker]:hidden">
+                  explorar mais sobre sua carta <span aria-hidden><span className="group-open:hidden">+</span><span className="hidden group-open:inline">−</span></span>
+                </summary>
+                <div className="space-y-6 border-t border-linha pt-4 pb-4">
+                <dl className="grid grid-cols-2 gap-3">
+                  {FICHA[k].map((x, n) => n === 1 ? null : (
+                    <div key={n}><dt className="text-[12px] font-semibold text-bordo">{ROTULOS_FICHA[n]}</dt><dd className="mt-1 text-[13px]">{x}</dd></div>
+                  ))}
+                </dl>
                 <section>
                   <h2 className={titulo}>o desafio da sua carta</h2>
                   <div className="flex items-center gap-3.5 rounded-[22px] p-4" style={{ background: `${DESENHOS[k].g}22` }}>
@@ -440,11 +442,20 @@ export function ResultadoCarta({
 
                 <Recomendacoes key={k} carta={k} />
 
-                <button type="button" onClick={refazer} className="-ml-2.5 min-h-11 px-2.5 text-[14px] font-semibold text-bordo">
-                  Refazer o teste
-                </button>
-              </>
+                </div>
+              </details>
             )}
+            <div className="flex flex-col gap-2">
+              <Link href={jaGuardada && !consulta ? "/perfil" : "/inicio"} className="flex min-h-12 items-center justify-center rounded-full bg-bordo px-5 text-[15px] font-semibold text-creme">
+                {jaGuardada && !consulta ? "ir para meu perfil" : "voltar ao início"}
+              </Link>
+              {!consulta ? (
+                <div className="flex items-center justify-center gap-4">
+                  {jaGuardada ? <Link href="/inicio" className="flex min-h-11 items-center text-[13px] font-semibold text-bordo">voltar ao início</Link> : null}
+                  <button type="button" onClick={refazer} className="min-h-11 text-[13px] text-cinza underline underline-offset-4">refazer o teste</button>
+                </div>
+              ) : null}
+            </div>
           </div>
         </div>
       ) : null}

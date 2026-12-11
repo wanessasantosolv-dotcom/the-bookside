@@ -125,7 +125,8 @@ export function ListaDeOutraPessoa() {
         <div className="mx-auto w-full max-w-[720px] px-5 pt-4 pb-8">
           <p className="text-[13px] font-bold">você já leu {quantos} de {lista.livros.length}</p>
           <span aria-hidden className="mt-1.5 block h-1.5 rounded-full bg-linha"><span className="block h-full rounded-full bg-bordo" style={{ width: `${(100 * quantos) / Math.max(1, lista.livros.length)}%` }} /></span>
-          <ul className="mt-4 grid grid-cols-3 gap-x-2.5 gap-y-3 sm:grid-cols-4 lg:grid-cols-5">
+          <p className="mt-2 text-[12px] text-cinza">Toque em “quero ler” para adicionar o livro à sua estante.</p>
+          <ul className="mt-4 grid grid-cols-3 gap-x-2.5 gap-y-4 sm:grid-cols-4 lg:grid-cols-5">
             {lista.livros.map((b) => {
               const k = chaveTitulo(b.titulo);
               const lido = lidos.has(k);
@@ -134,9 +135,12 @@ export function ListaDeOutraPessoa() {
                   <Link href={`/livro/${b.id}`} aria-label={b.titulo} className="block"><CapaAuto livro={b} className="w-full" /></Link>
                   {lido ? (
                     <span role="img" aria-label="você já leu" className="absolute top-1.5 right-1.5 grid size-6 place-items-center rounded-full bg-bordo text-[13px] font-bold text-creme">✓</span>
-                  ) : guardados.has(k) ? null : (
-                    <button type="button" aria-label={`quero ler ${b.titulo}`} onClick={() => guardar({ ...b, status: "quero" })} className="absolute right-0 bottom-0 grid size-11 place-items-center">
-                      <span aria-hidden className="grid size-7 place-items-center rounded-full bg-creme-quente text-[18px] font-bold text-bordo shadow-md">+</span>
+                  ) : null}
+                  {lido || guardados.has(k) ? (
+                    <span className="mt-1.5 flex min-h-10 items-center justify-center gap-1 text-center text-[11px] font-medium text-cinza">✓ {lido ? "lido" : "na sua estante"}</span>
+                  ) : (
+                    <button type="button" aria-label={`adicionar ${b.titulo} à estante quero ler`} onClick={() => guardar({ ...b, status: "quero" })} className="mt-1.5 flex min-h-11 w-full items-center justify-center gap-1 rounded-full border border-bordo/30 bg-creme-quente px-1.5 text-center text-[12px] font-bold text-bordo">
+                      <span aria-hidden className="text-[16px] leading-none">+</span> quero ler
                     </button>
                   )}
                 </li>

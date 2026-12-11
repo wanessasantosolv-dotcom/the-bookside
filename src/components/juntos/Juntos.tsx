@@ -49,24 +49,44 @@ function Convite({ cor, chamada, destaque, texto, href, botao }: { cor: "bordo" 
   );
 }
 
-/** a leitura a dois numa linha, como os clubes: capa, nome, com quem e onde cada um está */
+/** pequena ficha de leitura compartilhada, com o progresso de cada pessoa. */
 function Dupla({ l, eu, recados }: { l: Coread; eu: string; recados: number }) {
   const total = totalDe(l);
-  const minha = l.pessoas.find((p) => p.usuario_id === eu)!;
+  const minha = l.pessoas.find((p) => p.usuario_id === eu);
   const outras = naLeitura(l).filter((p) => p.usuario_id !== eu);
   const primeiro = (p: (typeof outras)[number]) => nomeDe(p.pessoa).split(" ")[0];
   const nomes = outras.length > 1 ? `${primeiro(outras[0])} e mais ${outras.length - 1}` : outras.length ? primeiro(outras[0]) : null;
-  const outra = outras.length === 1 ? pctDe(outras[0], total) : null;
+  if (!minha) return null;
+  const progresso = (p: typeof minha, nome: string, meu: boolean) => {
+    const pct = pctDe(p, total);
+    return (
+      <span key={p.usuario_id} className="flex items-center gap-2 text-[11px] tabular-nums">
+        <span className="w-[68px] flex-none truncate font-semibold text-ameixa">{nome}</span>
+        <span className="h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-linha" aria-hidden="true">
+          <span className={`block h-full rounded-full ${meu ? "bg-bordo" : "bg-ouro"}`} style={{ width: `${pct}%` }} />
+        </span>
+        <span className="w-9 flex-none text-right text-cinza">{total || p.terminou ? `${pct}%` : `p. ${p.pagina}`}</span>
+      </span>
+    );
+  };
   return (
     <li className="min-w-0">
-      <Link href={`/co-read/${l.id}`} className="flex h-full min-h-[76px] items-center gap-3 rounded-[20px] bg-creme-quente px-3.5 py-2.5">
-        <CapaAuto livro={l.livro} className="h-[56px] w-[38px] flex-none rounded-[4px] shadow-sm [&>span:last-child]:hidden" />
-        <span className="min-w-0 flex-1">
-          <span className="block truncate font-revista text-[16px] leading-tight">{l.nome || l.livro.titulo}</span>
-          <span className="mt-0.5 block truncate text-[12px] text-cinza">{nomes ? `com ${nomes}` : "esperando alguém"}</span>
-          <span className="block truncate text-[12px] text-cinza tabular-nums">você {pctDe(minha, total)}%{outra !== null ? ` · ${primeiro(outras[0])} ${outra}%` : ""}</span>
+      <Link href={`/co-read/${l.id}`} className="block h-full rounded-[20px] border border-linha bg-creme-quente p-3.5">
+        <span className="flex items-center gap-3">
+          <CapaAuto livro={l.livro} className="w-[42px] flex-none rounded-[4px] shadow-sm [&>span:last-child]:hidden" />
+          <span className="min-w-0 flex-1">
+            <span className="block text-[10px] font-bold tracking-[.09em] text-bordo uppercase">leitura em dupla</span>
+            <span className="mt-0.5 block line-clamp-2 font-revista text-[16px] leading-tight">{l.nome || l.livro.titulo}</span>
+            <span className="mt-0.5 block truncate text-[12px] text-cinza">{nomes ? `com ${nomes}` : "esperando alguém"}</span>
+          </span>
+          {recados ? <span className="grid h-6 min-w-6 flex-none place-items-center rounded-full bg-bordo px-1.5 text-[11px] font-bold text-creme" aria-label={`${recados} recados novos`}>{recados}</span> : null}
+          <span aria-hidden className="text-[20px] text-bordo">›</span>
         </span>
-        {recados ? <span className="grid h-6 min-w-6 flex-none place-items-center rounded-full bg-bordo px-1.5 text-[11px] font-bold text-creme" aria-label={`${recados} ${recados === 1 ? "recado novo" : "recados novos"}`}>{recados}</span> : null}
+        <span className="mt-3 block space-y-1.5 border-t border-linha pt-2.5">
+          {progresso(minha, "você", true)}
+          {outras.slice(0, 2).map((p) => progresso(p, primeiro(p), false))}
+          {outras.length > 2 ? <span className="block text-[11px] text-cinza">+ {outras.length - 2} leitores</span> : null}
+        </span>
       </Link>
     </li>
   );

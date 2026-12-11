@@ -1,6 +1,6 @@
 "use client";
 
-import { ComentariosNoFeed } from "@/components/feed/ItemFeed";
+import { TextoComSpoiler } from "@/components/Spoiler";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { CapaAuto } from "@/components/CapaAuto";
@@ -13,18 +13,17 @@ import { Avatar } from "@/components/social/Pessoas";
 import { lembrarLivros } from "@/lib/catalogo";
 import { semMarca } from "@/lib/conversa";
 import { EMOJIS, mostrar } from "@/lib/reacoes";
-import { ehSolto, feedDeAmigas, feedDeTodos, nomeDe, pessoasPorId, quandoFoi, reacoesDe, reagir, useConsulta, useMeuId, type Atividade, type PessoaResumo } from "@/lib/social";
+import { ehSolto, feedDeAmigas, feedDeTodos, nomeDe, pessoasPorId, quandoFoi, reacoesDe, reagir, useConsulta, useMeuId, type Atividade, type Comentario, type PessoaResumo } from "@/lib/social";
 
 const PORCAO = 12;
 
 type Reacao = { autor: string; emoji: string };
 
 /** uma publicação: quem, o livro, o texto e uma linha só para responder e reagir */
-function Cartao({ a, pessoa, reacoes: iniciais, respostas }: { a: Atividade; pessoa: PessoaResumo | null; reacoes: Reacao[]; respostas: number }) {
+function Cartao({ a, pessoa, reacoes: iniciais, respostas, pessoas }: { a: Atividade; pessoa: PessoaResumo | null; reacoes: Reacao[]; respostas: Comentario[]; pessoas: Map<string, PessoaResumo> }) {
   const eu = useMeuId();
   const [reacoes, setReacoes] = useState(iniciais);
   const [escolhendo, setEscolhendo] = useState(false);
-  const [comentando, setComentando] = useState(false);
   const [ocupado, setOcupado] = useState(false);
   const [erro, setErro] = useState(false);
   useEffect(() => setReacoes(iniciais), [iniciais]);
@@ -56,7 +55,9 @@ function Cartao({ a, pessoa, reacoes: iniciais, respostas }: { a: Atividade; pes
   const perfil = pessoa?.usuario ? `/u/${pessoa.usuario}` : "/pessoas";
   const pct = total ? Math.min(100, Math.round((pagina / total) * 100)) : 0;
   const nota = a.tipo === "avaliou" || a.tipo === "terminou" ? Number(a.nota) || 0 : 0;
-  const resposta = respostas ? `${respostas} ${respostas === 1 ? "comentário" : "comentários"}` : "comentar";
+  const n = respostas.length;
+  const post = `/atividade/${a.id}`;
+  const resposta = n ? `${n} ${n === 1 ? "comentário" : "comentários"}` : "comentar";
 
   // o cartão é o mesmo para tudo; o que muda é o selo e o que vai dentro da caixinha do livro
   return (
@@ -64,8 +65,8 @@ function Cartao({ a, pessoa, reacoes: iniciais, respostas }: { a: Atividade; pes
       <div className="flex items-center gap-2.5">
         <Link href={perfil} aria-hidden tabIndex={-1}><Avatar pessoa={pessoa} tamanho={30} /></Link>
         <p className="min-w-0 flex-1 leading-tight">
-          <b className="block truncate text-[13px]">{nome}</b>
-          <span className="block truncate text-[11px] text-cinza">{quandoFoi(a.criado_em)}{a.clube ? ` · no clube ${a.clube.nome}` : ""}</span>
+          <Link href={perfil} className="block truncate text-[13px] font-bold">{nome}</Link>
+          <Link href={post} className="block truncate text-[11px] text-cinza" aria-label="abrir publicação">{quandoFoi(a.criado_em)}{a.clube ? ` · no clube ${a.clube.nome}` : ""}</Link>
         </p>
         <Selo a={a} />
       </div>
@@ -100,6 +101,7 @@ function Cartao({ a, pessoa, reacoes: iniciais, respostas }: { a: Atividade; pes
         </Link>
       )}
       <div className="flex items-center justify-end gap-1">
+        <Link href={post} className="mr-auto flex min-h-11 items-center text-[12px] font-semibold text-bordo">ver publicação</Link>
         {/* uma só reação à mostra: a sua (ou a mais usada) com o total ao lado */}
         <button type="button" aria-label={minha ? `sua reação: ${mostrar(minha)}. trocar` : "reagir"} aria-expanded={escolhendo} onClick={() => setEscolhendo(!escolhendo)} className="flex h-10 min-w-10 items-center justify-center gap-1 rounded-full px-2 text-cinza">
           {minha || usados[0] ? (
@@ -111,17 +113,32 @@ function Cartao({ a, pessoa, reacoes: iniciais, respostas }: { a: Atividade; pes
             <svg aria-hidden width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"><circle cx="12" cy="12" r="9" /><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0M9 9.5h.01M15 9.5h.01" /></svg>
           )}
         </button>
-        <button type="button" onClick={() => { setEscolhendo(false); setComentando((v) => !v); }} aria-expanded={comentando} aria-label={resposta} className="-mr-2 flex h-10 min-w-10 items-center justify-center gap-1 rounded-full px-2 text-[12px] font-bold text-cinza">
-          {respostas || null}
+        <Link href={post} aria-label={resposta} className="-mr-2 flex h-11 min-w-11 items-center justify-center gap-1 rounded-full px-2 text-[12px] font-bold text-cinza">
+          {n || null}
           <svg aria-hidden width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.2 7.5L3 21l2-5.6A8.4 8.4 0 1 1 21 11.5z" /></svg>
-        </button>
+        </Link>
       </div>
       {escolhendo ? (
         <div role="group" aria-label="escolher reação" className="surgir mb-2 ml-auto grid w-fit grid-cols-6 gap-0.5 rounded-[22px] bg-creme p-1 shadow-md">
           {EMOJIS.map((e) => <button key={e} type="button" aria-pressed={minha === e} onClick={() => void escolher(e)} className={`size-11 rounded-full text-[20px] ${minha === e ? "bg-rosa-fundo" : ""}`}>{mostrar(e)}</button>)}
         </div>
       ) : null}
-      {comentando ? <div className="pb-2"><ComentariosNoFeed a={a} /></div> : null}
+      {n > 0 ? (
+        <div className="space-y-1.5 border-t border-linha pt-2 pb-2">
+          {respostas.slice(-2).map((c) => (
+            <div key={c.id} className="flex min-w-0 items-start gap-2">
+              <Avatar pessoa={pessoas.get(c.autor) ?? null} tamanho={22} />
+              <p className="min-w-0 flex-1 break-words text-[13px] leading-snug">
+                <b>{c.autor === eu ? "você" : nomeDe(pessoas.get(c.autor))}</b>{" "}
+                <TextoComSpoiler texto={c.texto} proprio={c.autor === eu} />
+              </p>
+            </div>
+          ))}
+          <Link href={post} className="inline-flex min-h-8 items-center text-[12px] font-semibold text-bordo">
+            {n > 2 ? `ver todos os ${n} comentários` : "ver conversa"}
+          </Link>
+        </div>
+      ) : null}
       {erro ? <p role="alert" className="pb-2 text-[12px] text-erro">não deu para reagir agora.</p> : null}
     </article>
   );
@@ -136,10 +153,10 @@ function semRepetidas(lista: Atividade[]) {
   const abertos = new Set(lista.filter((a) => a.tipo === "comecou").map(chaveDeInicio));
   const doClube = new Map(lista.filter(inicioNoClube).map((a) => [chaveDeInicio(a), a.clube]));
   const unidas = lista
-    .filter((a) => !(inicioNoClube(a) && abertos.has(chaveDeInicio(a))))
+    .filter((a) => !(inicioNoClube(a) && abertos.has(chaveDeInicio(a)) && !(a.comentarios[0]?.count)))
     .map((a) => (a.tipo === "comecou" && doClube.get(chaveDeInicio(a)) ? { ...a, clube: doClube.get(chaveDeInicio(a)) } : a));
   return unidas.filter((a) => {
-    if (a.tipo === "post" || a.tipo === "clube" || a.tipo === "trecho" || a.tipo === "ficha") return true;
+    if (a.tipo === "post" || a.tipo === "clube" || a.tipo === "trecho" || a.tipo === "ficha" || (a.comentarios[0]?.count ?? 0) > 0) return true;
     const chave = `${a.autor}|${a.tipo}|${a.livro.id}`;
     if (vistas.has(chave)) return false;
     vistas.add(chave);
@@ -171,10 +188,8 @@ export function Mural() {
     const atividades = quem === "todos" ? await feedDeTodos(60) : await feedDeAmigas(undefined, 60);
     lembrarLivros(atividades.map((a) => a.livro));
     const unicas = semRepetidas(atividades);
-    const [pessoas, conversa] = await Promise.all([
-      pessoasPorId(atividades.map((a) => a.autor)),
-      reacoesDe(atividades.map((a) => a.id)),
-    ]);
+    const conversa = await reacoesDe(atividades.map((a) => a.id));
+    const pessoas = await pessoasPorId([...new Set([...atividades.map((a) => a.autor), ...conversa.respostas.map((c) => c.autor)])]).catch(() => new Map<string, PessoaResumo>());
     return { eu, quem, atividades: unicas, pessoas, conversa };
   }, [eu, versao, quem]);
   const dados = feed.dados?.eu === eu && feed.dados.quem === quem ? feed.dados : undefined;
@@ -203,7 +218,8 @@ export function Mural() {
                   a={a}
                   pessoa={dados.pessoas.get(a.autor) ?? null}
                   reacoes={dados.conversa.curtidas.filter((c) => c.atividade_id === a.id).map((c) => ({ autor: c.autor, emoji: c.emoji ?? "♥" }))}
-                  respostas={dados.conversa.respostas.filter((r) => r.atividade_id === a.id).length}
+                  respostas={dados.conversa.respostas.filter((r) => r.atividade_id === a.id)}
+                  pessoas={dados.pessoas}
                 />
               </li>
             ))}
