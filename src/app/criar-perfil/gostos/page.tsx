@@ -9,19 +9,20 @@ export default function GostosPage() {
   const concluido = usePerfil((s) => s.onboardingConcluido);
   const gostos = usePerfil((s) => s.gostos);
   const alternarGosto = usePerfil((s) => s.alternarGosto);
+  const formatos = usePerfil((s) => s.formatos);
+  const atualizar = usePerfil((s) => s.atualizar);
 
   return (
     <Passo
-      voltar={concluido ? { href: "/perfil/editar", rotulo: "editar perfil" } : { href: "/criar-perfil/nome", rotulo: "nome" }}
-      passo={concluido ? undefined : 2}
-      totalPassos={2}
-      eyebrow="o que você lê"
-      frase="escolha seus gêneros favoritos"
-      titulo="do que você gosta?"
-      descricao="escolha o que você gosta de ler para receber sugestões. você pode escolher depois."
+      voltar={concluido ? { href: "/perfil/editar", rotulo: "editar perfil" } : { href: "/criar-perfil/objetivo", rotulo: "objetivo" }}
+      passo={concluido ? undefined : 3}
+      totalPassos={5}
+      titulo="o que te prende num *livro*?"
+      descricao="marque quantos quiser. isso muda o que a gente sugere."
+      pular={concluido ? undefined : "/criar-perfil/estante"}
       rodape={
-        <BotaoLink href={concluido ? "/perfil/editar" : "/bem-vinda/pronto"}>
-          {concluido ? "voltar ao perfil" : gostos.length ? "concluir perfil" : "pular e concluir"}
+        <BotaoLink href={concluido ? "/perfil/editar" : "/criar-perfil/estante"}>
+          {concluido ? "voltar ao perfil" : "continuar"}
         </BotaoLink>
       }
     >
@@ -52,8 +53,22 @@ export default function GostosPage() {
         </div>
       </fieldset>
 
-      <p className="mt-6 text-center font-accent text-[15px] leading-[1.3] italic text-cinza" aria-live="polite">
-        {gostos.length} {gostos.length === 1 ? "escolhido" : "escolhidos"}
+      <fieldset className="mt-7 border-t border-linha pt-5">
+        <legend className="text-[13px] font-bold">como você lê?</legend>
+        <div className="mt-3 flex flex-wrap gap-2">
+          {["físico", "e-book", "áudio"].map((f) => {
+            const on = formatos.includes(f);
+            return (
+              <label key={f} className={`flex h-10 cursor-pointer items-center rounded-pill border-[1.5px] px-4 text-[13px] font-semibold transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-bordo ${on ? "border-bordo bg-bordo text-creme" : "border-linha bg-creme-quente text-ameixa"}`}>
+                <input type="checkbox" className="sr-only" checked={on} onChange={() => atualizar({ formatos: on ? formatos.filter((x) => x !== f) : [...formatos, f] })} />
+                {f}
+              </label>
+            );
+          })}
+        </div>
+      </fieldset>
+      <p className="mt-6 text-center text-[13px] text-cinza" aria-live="polite">
+        {gostos.length} {gostos.length === 1 ? "gênero escolhido" : "gêneros escolhidos"}
       </p>
     </Passo>
   );

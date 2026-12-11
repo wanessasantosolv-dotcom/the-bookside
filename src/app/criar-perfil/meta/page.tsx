@@ -1,77 +1,46 @@
 "use client";
 
+import { ArteLombadas } from "@/components/cadastro/Arte";
 import { Passo } from "@/components/onboarding/Passo";
 import { BotaoLink } from "@/components/ui/Botao";
-import { metas } from "@/lib/dados";
+import { useEffect } from "react";
 import { usePerfil } from "@/lib/perfil-store";
+
+const redondo = "flex size-14 flex-none items-center justify-center rounded-full border border-linha bg-creme-quente text-[26px] text-bordo disabled:opacity-40";
 
 export default function MetaPage() {
   const meta = usePerfil((s) => s.meta);
   const atualizar = usePerfil((s) => s.atualizar);
-  const indice = Math.max(0, metas.findIndex((m) => m.valor === meta));
-  const atual = metas[indice] ?? metas[2];
-  const passo = (d: number) => atualizar({ meta: metas[Math.min(metas.length - 1, Math.max(0, indice + d))].valor });
-  const botaoPasso =
-    "absolute top-[58px] flex size-11 items-center justify-center rounded-full border text-lg font-semibold disabled:cursor-default";
+  const concluido = usePerfil((s) => s.onboardingConcluido);
+  const n = Math.min(52, Math.max(1, meta ?? 12));
   const ano = new Date().getFullYear();
+  // o app começa com 40; no cadastro, o ponto de partida é um livro por mês
+  useEffect(() => { if (!concluido && usePerfil.getState().meta === 40) atualizar({ meta: 12 }); }, [atualizar, concluido]);
+  const legenda = n === 12 ? "um livro por mês" : n < 12 ? "no seu tempo" : `cerca de ${Math.round(n / 12)} por mês`;
 
   return (
     <Passo
-      voltar={{ href: "/criar-perfil/frase", rotulo: "frase" }}
-      passo={5}
-      eyebrow="o ano que começa"
-      frase="quantos livros neste ano?"
-      titulo="quantos livros neste ano?"
-      descricao="sua meta aparece no perfil. dá para mudar quando quiser."
-      rodape={<BotaoLink href="/criar-perfil/tema">continuar</BotaoLink>}
+      voltar={concluido ? { href: "/perfil/editar", rotulo: "editar perfil" } : { href: "/criar-perfil/objetivo", rotulo: "objetivo" }}
+      passo={concluido ? undefined : 2}
+      totalPassos={5}
+      titulo={`quantos livros em *${ano}*?`}
+      descricao="sem cobrança: dá pra mudar quando quiser."
+      pular={concluido ? undefined : "/criar-perfil/gostos"}
+      rodape={<BotaoLink href={concluido ? "/perfil/editar" : "/criar-perfil/gostos"}>{concluido ? "voltar ao perfil" : "continuar"}</BotaoLink>}
     >
-      <div className="relative rounded-md border border-linha bg-creme-quente px-5 pt-5 pb-6 text-center" aria-live="polite">
-        <button
-          type="button"
-          aria-label="diminuir meta"
-          disabled={indice === 0}
-          onClick={() => passo(-1)}
-          className={`${botaoPasso} left-5 ${indice === 0 ? "border-linha text-bege" : "border-bege bg-creme-quente text-bordo"}`}
-        >
-          –
+      <ArteLombadas quantidade={n} />
+      <div className="mt-6 flex items-center justify-between px-2" aria-live="polite">
+        <button type="button" aria-label="diminuir a meta" disabled={n <= 1} onClick={() => atualizar({ meta: n - 1 })} className={redondo}>
+          −
         </button>
-        <button
-          type="button"
-          aria-label="aumentar meta"
-          disabled={indice === metas.length - 1}
-          onClick={() => passo(1)}
-          className={`${botaoPasso} right-5 ${indice === metas.length - 1 ? "border-linha text-bege" : "border-bege bg-creme-quente text-bordo"}`}
-        >
+        <div className="text-center">
+          <div className="font-revista text-[88px] leading-[92px] text-bordo">{n}</div>
+          <div className="text-[13px] text-cinza">{legenda}</div>
+        </div>
+        <button type="button" aria-label="aumentar a meta" disabled={n >= 52} onClick={() => atualizar({ meta: n + 1 })} className={redondo}>
           +
         </button>
-        <p className="eyebrow !text-[10px] text-cinza">livros · {ano}</p>
-        <p className="mt-1 font-display text-[88px] leading-none font-semibold italic text-bordo">{atual.valor ?? "—"}</p>
-        <p className="mt-3 font-accent text-[17px] leading-[1.3] italic text-cinza">{atual.legenda}</p>
       </div>
-
-      <fieldset className="mt-9 flex flex-wrap justify-center gap-2">
-        <legend className="sr-only">meta de livros</legend>
-        {metas.map((m) => {
-          const marcado = m.valor === meta;
-          return (
-            <label
-              key={String(m.valor)}
-              className={`inline-flex h-11 min-w-11 cursor-pointer items-center justify-center rounded-pill border px-4 text-sm font-medium has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-bordo ${
-                marcado ? "border-bordo bg-bordo text-creme" : "border-bege bg-creme-quente text-ameixa"
-              }`}
-            >
-              <input
-                type="radio"
-                name="meta"
-                className="sr-only"
-                checked={marcado}
-                onChange={() => atualizar({ meta: m.valor })}
-              />
-              {m.valor ?? "sem meta"}
-            </label>
-          );
-        })}
-      </fieldset>
     </Passo>
   );
 }

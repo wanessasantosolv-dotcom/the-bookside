@@ -230,6 +230,10 @@ export type Perfil = {
   /** compartilha as métricas pessoais de leitura com a liga dos leitores dos clubes */
   ligaPessoal: boolean;
   onboardingConcluido: boolean;
+  /** o que a pessoa quer do app, escolhido no cadastro */
+  objetivo: "organizar" | "juntos" | "descobrir" | "ler-mais" | null;
+  /** formatos em que lê (físico, e-book, áudio) */
+  formatos: string[];
   /** já viu o passo a passo mostrando onde fica cada coisa no app */
   tourVisto: boolean;
   /** última vez que abriu as novidades (para marcar o que é novo) */
@@ -332,6 +336,8 @@ export const perfilInicial: Perfil = {
   caderno: {},
   palavrasGuardadas: [],
   onboardingConcluido: false,
+  objetivo: null,
+  formatos: [],
   tourVisto: false,
   novidadesVistasEm: null,
   edicoes: {},

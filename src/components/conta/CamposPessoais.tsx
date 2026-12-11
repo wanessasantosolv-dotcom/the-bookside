@@ -3,7 +3,7 @@
 import { CampoGenero } from "@/components/conta/CampoGenero";
 import { erroNoNascimento, type DadosPessoais } from "@/lib/dados-pessoais";
 
-/** gênero, nascimento e cidade: no cadastro e em editar perfil */
+/** gênero e nascimento: no cadastro e em editar perfil */
 export function CamposPessoais({ valor, mudar, classeRotulo, classeCampo }: { valor: DadosPessoais; mudar: (d: Partial<DadosPessoais>) => void; classeRotulo: string; classeCampo: string }) {
   const erro = valor.nascimento ? erroNoNascimento(valor.nascimento) : null;
   return (
@@ -18,11 +18,7 @@ export function CamposPessoais({ valor, mudar, classeRotulo, classeCampo }: { va
           </span>
         ) : null}
       </label>
-      <label className="block">
-        <span className={classeRotulo}>cidade (opcional)</span>
-        <input autoComplete="address-level2" maxLength={80} value={valor.cidade} onChange={(e) => mudar({ cidade: e.target.value })} placeholder="onde você mora" className={classeCampo} />
-      </label>
-      <p className="text-[12px] text-cinza">gênero, nascimento e cidade não aparecem no seu perfil.</p>
+      <p className="text-[12px] text-cinza">a data só confere a idade e o gênero ajuda a falar com você do jeito certo. nenhum dos dois aparece no seu perfil.</p>
     </div>
   );
 }

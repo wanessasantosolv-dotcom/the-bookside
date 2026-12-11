@@ -133,9 +133,8 @@ function Formulario({ inicial }: { inicial: Rascunho }) {
       ...(forma ? { tratamento: forma, cartaLiteraria: r.cartaLiteraria ? { ...r.cartaLiteraria, forma } : null } : {}),
     });
     if (Object.keys(pessoaMudou).length) {
-      const dados = { ...pessoaMudou, ...(pessoaMudou.cidade === undefined ? {} : { cidade: pessoaMudou.cidade.trim() }) };
       setErroPessoa(false);
-      if (!(await guardarDadosPessoais(dados))) return setErroPessoa(true);
+      if (!(await guardarDadosPessoais(pessoaMudou))) return setErroPessoa(true);
     }
     router.push("/perfil");
   }

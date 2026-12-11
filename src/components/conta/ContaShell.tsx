@@ -1,56 +1,42 @@
-import { Titulo } from "@/components/ui/Titulo";
+import { comDestaque } from "@/components/cadastro/titulo";
 import { Voltar } from "@/components/Voltar";
 import type { ReactNode } from "react";
-import { PainelLateral } from "@/components/ui/PainelLateral";
 
-/** Topo bordô com a logo + folha creme: criar conta, confirmar e-mail e esqueci a senha. */
+/**
+ * Moldura das telas de conta (criar conta, confirmar e-mail, esqueci a senha, nova senha):
+ * folha creme, voltar no topo, título com uma palavra em destaque (*assim*) e o conteúdo.
+ */
 export function ContaShell({
   voltar,
   titulo,
   descricao,
   children,
-  eyebrow = "comece sua estante",
+  arte,
 }: {
   voltar: { href: string; rotulo: string };
-  /** texto pequeno do painel lateral no computador */
+  /** mantido por compatibilidade; o novo visual não usa o texto do painel lateral */
   eyebrow?: string;
   titulo: string;
   descricao: ReactNode;
   children: ReactNode;
+  arte?: ReactNode;
 }) {
   return (
-    <div className="lg:flex lg:min-h-dvh lg:bg-jornal">
-      <PainelLateral eyebrow={eyebrow} frase="a estante ao lado da cama" />
-      <main className="relative mx-auto flex min-h-dvh w-full max-w-[430px] flex-col bg-bordo-escuro lg:max-w-none lg:flex-1 lg:items-center lg:justify-center lg:bg-jornal">
-        <header className="relative h-[150px] flex-none lg:hidden">
-          <Voltar
-            padrao={voltar.href}
-            rotulo={voltar.rotulo}
-            className="absolute top-2 left-4 flex min-h-11 items-center px-2 text-[13px] font-semibold text-rosa-claro"
-          />
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/brand/wordmark-creme.png"
-            alt="bookside"
-            className="absolute top-[52px] left-1/2 h-auto w-[132px] -translate-x-1/2"
-          />
-          <p className="absolute inset-x-0 top-[110px] text-center font-accent text-[13px] italic text-rosa-claro">
-            a estante ao lado da cama
-          </p>
+    <div className="min-h-dvh bg-mesa">
+      <main className="relative mx-auto flex min-h-dvh w-full max-w-[430px] flex-col bg-creme px-6 pb-[max(28px,env(safe-area-inset-bottom))]">
+        <header className="pt-4">
+          <Voltar padrao={voltar.href} rotulo={voltar.rotulo} className="-ml-2 flex size-11 items-center justify-center text-ameixa">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <path d="M15 5l-7 7 7 7" />
+            </svg>
+            <span className="sr-only">voltar para {voltar.rotulo}</span>
+          </Voltar>
         </header>
-        <section className="flex-1 rounded-t-[36px] bg-creme px-7 pt-[34px] pb-[max(28px,env(safe-area-inset-bottom))] lg:w-full lg:max-w-[460px] lg:flex-none lg:rounded-none lg:bg-transparent lg:py-12">
-          <Voltar
-            padrao={voltar.href}
-            rotulo={voltar.rotulo}
-            className="mb-4 hidden text-[13px] font-semibold text-bordo lg:inline-block"
-          />
-          <Titulo nivel="tela" className="animate-subir">
-            {titulo}
-          </Titulo>
-          <p className="mt-2.5 animate-subir text-sm leading-normal text-cinza [animation-delay:.18s]">
-            {descricao}
-          </p>
-          <div className="animate-subir [animation-delay:.3s]">{children}</div>
+        {arte ? <div className="flex justify-center pt-1">{arte}</div> : null}
+        <section className="flex-1 pt-5">
+          <h1 className="font-revista animate-subir !text-[32px] !leading-[1.15] text-ameixa">{comDestaque(titulo)}</h1>
+          <p className="mt-2.5 animate-subir text-[14.5px] leading-[1.55] text-cinza [animation-delay:.12s]">{descricao}</p>
+          <div className="animate-subir [animation-delay:.2s]">{children}</div>
         </section>
       </main>
     </div>
@@ -58,5 +44,5 @@ export function ContaShell({
 }
 
 export const campoConta =
-  "h-12 w-full rounded-sm border border-bege bg-creme-quente px-3.5 text-[15px] text-ameixa outline-none placeholder:text-[#8A7E7A] focus:border-bordo focus:ring-1 focus:ring-bordo";
-export const rotuloConta = "eyebrow mb-1.5 block text-bordo";
+  "h-[54px] w-full rounded-[14px] border border-linha bg-creme-quente px-4 text-[15px] text-ameixa outline-none placeholder:text-cinza/70 focus:border-bordo focus:ring-1 focus:ring-bordo";
+export const rotuloConta = "mb-1.5 block text-[12px] font-bold text-ameixa";

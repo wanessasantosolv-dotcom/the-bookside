@@ -28,44 +28,31 @@ export default function NomePage() {
     !erroNoNascimento(pessoa.nascimento) &&
     (situacao === "ok" || situacao === "sem_internet");
 
+  const classeCampo = "mt-1.5 block h-[54px] w-full rounded-[14px] border border-linha bg-creme-quente px-4 text-[15px] text-ameixa outline-none placeholder:text-cinza/70 focus:border-bordo focus:ring-1 focus:ring-bordo";
   return (
     <Passo
-      voltar={{ href: "/entrar", rotulo: "entrar" }}
+      voltar={{ href: "/criar-conta", rotulo: "criar conta" }}
       passo={1}
-      totalPassos={2}
-      eyebrow="primeira página da sua ficha"
-      frase="ficha de leitor nº 0001"
-      titulo={
-        <>
-          conte quem
-          <br />
-          é você
-        </>
-      }
-      descricao="nome e usuário são como seus amigos vão te reconhecer nas fichas e no clube."
+      totalPassos={5}
+      titulo="como a gente te *chama*?"
+      descricao="é assim que seus amigos vão te achar."
       rodape={
         <BotaoLink
-          href="/criar-perfil/gostos"
+          href="/criar-perfil/objetivo"
           desabilitado={!podeContinuar}
           onClick={() => {
             if (!podeContinuar || !pessoa.genero) return;
             atualizar({ usuario: usuarioMostrado, tratamento: formaDoGenero(pessoa.genero) });
-            void guardarDadosPessoais({ ...pessoa, cidade: pessoa.cidade.trim() });
+            void guardarDadosPessoais(pessoa);
           }}
         >
           continuar
         </BotaoLink>
       }
     >
-      <div className="relative rounded-md border border-linha bg-creme-quente p-5">
-        <div className="flex justify-between">
-          <span className="eyebrow !text-[10px] text-bordo">ficha de leitor</span>
-          <span className="eyebrow !text-[10px] text-cinza">nº 0001</span>
-        </div>
-        <div className="mt-3.5 border-t border-linha" />
-
-        <label className="mt-4 block">
-          <span className="eyebrow !text-[10px] text-cinza">nome</span>
+      <div className="space-y-5">
+        <label className="block">
+          <span className="text-[12px] font-bold">nome</span>
           <input
             autoComplete="given-name"
             placeholder="como você quer ser chamado"
@@ -74,12 +61,11 @@ export default function NomePage() {
               atualizar({ nome: e.target.value });
               if (!usuarioEditado) atualizar({ usuario: sugerirUsuario(e.target.value) });
             }}
-            className="mt-2 h-12 w-full rounded-sm border border-bege bg-creme-quente px-3.5 font-accent text-lg italic text-ameixa outline-none placeholder:text-cinza focus:border-bordo focus:ring-1 focus:ring-bordo"
+            className={classeCampo}
           />
         </label>
-
-        <div className="mt-5">
-          <span className="eyebrow !text-[10px] text-cinza">usuário</span>
+        <div>
+          <span className="text-[12px] font-bold">@usuário</span>
           <CampoUsuario
             valor={usuarioMostrado}
             nome={nome}
@@ -88,19 +74,11 @@ export default function NomePage() {
               atualizar({ usuario: u });
             }}
             onSituacao={setSituacao}
-            className="mt-2"
-            classeCaixa="flex h-10 items-center border-b border-linha text-base font-medium focus-within:border-bordo"
+            className="mt-1.5"
+            classeCaixa="flex h-[54px] items-center rounded-[14px] border border-linha bg-creme-quente px-4 text-[15px] focus-within:border-bordo focus-within:ring-1 focus-within:ring-bordo"
           />
         </div>
-
-        <div className="mt-5">
-          <CamposPessoais
-            valor={pessoa}
-            mudar={(d) => setMudados((x) => ({ ...x, ...d }))}
-            classeRotulo="eyebrow !text-[10px] text-cinza"
-            classeCampo="mt-2 block h-12 w-full rounded-sm border border-bege bg-creme-quente px-3.5 text-base text-ameixa outline-none placeholder:text-cinza focus:border-bordo focus:ring-1 focus:ring-bordo"
-          />
-        </div>
+        <CamposPessoais valor={pessoa} mudar={(d) => setMudados((x) => ({ ...x, ...d }))} classeRotulo="text-[12px] font-bold" classeCampo={classeCampo} />
       </div>
     </Passo>
   );

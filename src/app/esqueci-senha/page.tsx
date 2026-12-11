@@ -57,7 +57,7 @@ export default function EsqueciSenhaPage() {
       )}
       <p className="mt-4 text-center text-[13px] font-medium">
         lembrou a senha?{" "}
-        <Link href="/entrar" className="inline-block py-2 font-bold text-bordo">
+        <Link href="/entrar/conta" className="inline-block py-2 font-bold text-bordo">
           entrar
         </Link>
       </p>

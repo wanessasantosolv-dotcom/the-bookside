@@ -2,7 +2,7 @@ import type { Perfil } from "@/lib/perfil-store";
 import { supabase } from "@/lib/supabase";
 
 /*
- * Quem é a pessoa: gênero, nascimento e cidade, perguntados no cadastro. Ficam
+ * Quem é a pessoa: gênero e nascimento, perguntados no cadastro. Ficam
  * nos dados privados da conta (Auth), nunca em perfis.dados, que outras pessoas
  * logadas podem ler. O perfil guarda só a forma (m/f) do nome da carta do teste.
  */
@@ -14,7 +14,7 @@ export const GENEROS_PESSOA = [
 ] as const;
 export type GeneroPessoa = (typeof GENEROS_PESSOA)[number][0];
 
-export type DadosPessoais = { genero: GeneroPessoa | null; nascimento: string; cidade: string };
+export type DadosPessoais = { genero: GeneroPessoa | null; nascimento: string };
 
 /** nascimento em AAAA-MM-DD; vazio quando a pessoa não informou */
 export function dadosDaConta(usuario: { user_metadata?: Record<string, unknown> } | null): DadosPessoais {
@@ -22,11 +22,10 @@ export function dadosDaConta(usuario: { user_metadata?: Record<string, unknown> 
   return {
     genero: GENEROS_PESSOA.find(([id]) => id === m.genero)?.[0] ?? null,
     nascimento: typeof m.nascimento === "string" ? m.nascimento : "",
-    cidade: typeof m.cidade === "string" ? m.cidade : "",
   };
 }
 
-export const IDADE_MINIMA = 13;
+export const IDADE_MINIMA = 18;
 
 /** o que há de errado com a data, ou null se está tudo certo */
 export function erroNoNascimento(data: string, hoje = new Date()): string | null {

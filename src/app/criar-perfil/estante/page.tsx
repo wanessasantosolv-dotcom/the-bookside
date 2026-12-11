@@ -31,7 +31,7 @@ const opcoes: { id: EscolhaEstante; href: string; rotulo: string; titulo: string
   },
   {
     id: "vazia",
-    href: "/criar-perfil/gostos",
+    href: "/criar-perfil/gente",
     rotulo: "só olhando",
     titulo: "a estante fica vazia por enquanto",
     icone: (
@@ -47,12 +47,12 @@ export default function EstantePage() {
 
   return (
     <Passo
-      voltar={{ href: "/criar-perfil/tema", rotulo: "tema" }}
-      passo={7}
-      eyebrow="sua estante"
-      frase="ela começa vazia, e tudo bem"
-      titulo={<span className="text-[30px]">o que você está lendo?</span>}
-      descricao="a gente monta sua estante a partir disso. ela começa vazia, e tudo bem."
+      voltar={{ href: "/criar-perfil/gostos", rotulo: "gostos" }}
+      passo={4}
+      totalPassos={5}
+      titulo="o que está na *cabeceira*?"
+      descricao="adicione o que você está lendo agora. a estante pode começar vazia, e tudo bem."
+      pular="/criar-perfil/gente"
     >
       <ul className="flex flex-col gap-3">
         {opcoes.map((o) => (
@@ -64,8 +64,8 @@ export default function EstantePage() {
             >
               <span className="flex size-[52px] flex-none items-center justify-center rounded-md bg-rosa-fundo">{o.icone}</span>
               <span className="min-w-0 flex-1">
-                <span className="eyebrow block !text-[10px] text-cinza">{o.rotulo}</span>
-                <span className="mt-1.5 block font-display text-lg leading-[1.2] font-semibold italic text-ameixa">
+                <span className="block text-[12px] text-cinza">{o.rotulo}</span>
+                <span className="mt-1 block text-[16px] leading-[1.25] font-bold text-ameixa">
                   {o.titulo}
                 </span>
               </span>

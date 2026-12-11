@@ -660,3 +660,8 @@ html[data-modo="escuro"] .tokens-app {
 /* no computador, nas telas do início o alto (marca e menu) vem da própria tela */
 main:has([data-topo-inicial]) > [data-marca-computador] { display: none; }
 div:has(> main [data-topo-inicial]) { --topo: 0px; }
+
+/* abrindo o app: as lombadas sobem uma a uma */
+@keyframes lombada-sobe { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+.lombada-sobe { animation: lombada-sobe .6s ease both; }
+@media (prefers-reduced-motion: reduce) { .lombada-sobe { animation: none; } }
