@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { CapaAuto } from "@/components/CapaAuto";
 import { useModoEscuro } from "@/components/Aparencia";
 import { juntar, nomeDePessoa } from "@/components/numeros/jornada/Pecas";
@@ -18,7 +18,9 @@ import {generosSeguros,generosValidosDoLivro} from "@/lib/genero-seguro";
 import type { Match } from "@/lib/match";
 import { percentualDoLivro } from "@/lib/progresso-modelo";
 import { usePerfil, type LivroSalvo, type Perfil } from "@/lib/perfil-store";
-import { ehCarta } from "@/lib/entrelinhas";
+import { ehCarta, type CartaId } from "@/lib/entrelinhas";
+import { useMeuId } from "@/lib/social";
+import { supabase } from "@/lib/supabase";
 
 /*
  * Carteirinha persistente e abas: jornada, conquistas, estantes e caderninho privado.
@@ -358,7 +360,23 @@ export function PerfilEditorial({
   const gostos = gostosDe(p);
   const autor = autorMaisLido(lidos);
   const formato = formatos.map((f) => ({ f, n: concluidas.filter((l) => l.formato === f.id).length })).sort((a, b) => b.n - a.n)[0];
-  const carta = p.cartaLiteraria;
+  // A carta pública continua opcional. No próprio perfil, o resultado privado
+  // da conta também pode ser exibido, inclusive em um aparelho novo.
+  const eu = useMeuId();
+  const [resultadoPrivado, setResultadoPrivado] = useState<{ dono: string; carta: CartaId } | null>(null);
+  useEffect(() => {
+    if (!proprio || !eu || p.cartaLiteraria || !supabase) return;
+    let vivo = true;
+    void supabase.from("entrelinhas_execucoes").select("carta")
+      .eq("usuario_id", eu).eq("estado", "concluida").not("carta", "is", null)
+      .order("concluida_em", { ascending: false }).limit(1).maybeSingle()
+      .then(({ data }) => {
+        if (vivo) setResultadoPrivado(ehCarta(data?.carta) ? { dono: eu, carta: data.carta } : null);
+      });
+    return () => { vivo = false; };
+  }, [proprio, eu, p.cartaLiteraria]);
+  const carta = p.cartaLiteraria ?? (proprio && eu && resultadoPrivado?.dono === eu
+    ? { carta: resultadoPrivado.carta, forma: p.tratamento ?? undefined } : null);
   const pessoa = { nome, foto: p.foto, frase: p.frase, tema: p.tema, capaImagem: p.capaImagem, capaPosY: p.capaPosY, favoritos };
   const cartaDoPerfil = ehCarta(carta?.carta) ? {
     id: carta.carta, forma: carta.forma,

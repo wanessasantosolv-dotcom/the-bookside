@@ -117,6 +117,10 @@ export function Frente({ p, escuro, sub, proprio, estatica, toque, historico }: 
               ))}
             </ul>
           </div>
+        ) : proprio && !estatica ? (
+          <div className="border-t pt-2 text-center" style={{ borderColor: `${cor.texto}1a` }}>
+            <Link href="/perfil/favoritos" className="inline-flex min-h-9 items-center gap-1 text-[12px] font-semibold" style={{ color: cor.acento }}>+ escolher livros favoritos</Link>
+          </div>
         ) : null}
       </div>
     </div>
@@ -183,6 +187,8 @@ export function Carteirinha({ p, escuro, proprio, sub, citacao, dados, historico
                   <ArteCarta carta={carta.id} forma={carta.forma} largura={200} decorativa className={styles.arteCarta} />
                   <span className="text-[12px] underline underline-offset-4">ver carta</span>
                 </Link>
+              ) : proprio ? (
+                <Link href="/nas-entrelinhas" className="mx-auto inline-flex min-h-10 items-center text-[12px] font-semibold underline underline-offset-4" style={{ color: verso.acento }}>descobrir minha carta literária</Link>
               ) : null}
             </div>
           </div>
