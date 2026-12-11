@@ -122,7 +122,7 @@ function Clube({ c, encontro }: { c: ResumoClube; encontro?: string }) {
   const comFoto = c.foto && !ident?.emblema?.noAvatar;
   return (
     <li className="w-[200px] flex-none lg:w-auto" style={ident ? estiloDaIdentidade(ident) : undefined}>
-      <Link href={`/clubes/${c.id}`} className="flex h-full flex-col overflow-hidden rounded-[22px] border border-linha bg-creme-quente">
+      <Link href={`/clubes/${c.id}`} className="flex h-full flex-col overflow-hidden rounded-[22px] border border-linha bg-[var(--club-claro,var(--color-rosa-claro))]">
         <span aria-hidden className="block h-[56px] bg-[length:150px]" style={{ backgroundImage: `url(${estampaDo(ident?.tema, ident?.estampa)})` }} />
         <span className="relative -mt-7 ml-3 block size-14 drop-shadow-[0_1px_3px_rgba(0,0,0,0.25)]">
           {comFoto ? (

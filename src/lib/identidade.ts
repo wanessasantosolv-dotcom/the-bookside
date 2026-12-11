@@ -608,6 +608,17 @@ export const NEUTROS_DO_CLUBE = {
 
 const LETRA_DO_APP = "var(--font-fraunces), Georgia, serif";
 
+/** a cor do clube bem clarinha (mesmo matiz, sem acinzentar), para o fundo do cartão dele */
+function clarinha(hex: string, claridade = 0.88) {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+  const max = Math.max(r, g, b);
+  const d = max - Math.min(r, g, b);
+  const l = max - d / 2;
+  const matiz = !d ? 0 : max === r ? ((g - b) / d + 6) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  const saturacao = d ? Math.max(0.55, d / (1 - Math.abs(2 * l - 1))) : 0;
+  return `hsl(${Math.round(matiz * 60)} ${Math.round(Math.min(1, saturacao) * 100)}% ${Math.round(claridade * 100)}%)`;
+}
+
 export function estiloDaIdentidade(id: Identidade, modoEscuro = modoEscuroAtual()): CSSProperties {
   const p = paletaDe(id, modoEscuro);
   const perfil = temaApp(id.tema);
@@ -687,6 +698,7 @@ export function estiloDaIdentidade(id: Identidade, modoEscuro = modoEscuroAtual(
           "--club-estrela": perfil ? perfil.claro.acento : p.complementar,
           "--color-rosa-fundo": misturar(p.primaria, "#f4f3ef", 0.1),
         }),
+    "--club-claro": clarinha(p.primaria, escura ? 0.22 : 0.88),
     "--font-revista": LETRA_DO_APP,
     "--font-display": LETRA_DO_APP,
   } as CSSProperties;

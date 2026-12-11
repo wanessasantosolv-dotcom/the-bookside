@@ -63,11 +63,11 @@ export function TopoDoClube() {
   ];
   const canto = "grid size-9 flex-none place-items-center rounded-full bg-creme text-[20px] leading-none text-bordo shadow-sm";
   const identidade = lerIdentidade(clube.identidade);
-  const chip = "inline-flex min-h-9 items-center gap-1.5 rounded-pill border border-linha px-3 text-ameixa text-[12px] font-semibold whitespace-nowrap";
+  const chip = "inline-flex min-h-9 items-center gap-1.5 rounded-pill border border-linha bg-creme-quente px-3 text-ameixa text-[12px] font-semibold whitespace-nowrap";
   return (
     <header>
       <div className="px-4 pt-2 lg:px-0 lg:pt-0">
-        <div className="overflow-hidden rounded-[22px] border border-linha bg-creme-quente text-ameixa">
+        <div className="overflow-hidden rounded-[22px] border border-linha bg-[var(--club-claro,var(--color-rosa-claro))] text-ameixa">
           {/* a estampa do tema em faixa, com o voltar e os ajustes em cima dela */}
           <div className="flex h-[60px] items-start justify-between bg-[length:200px] bg-repeat p-2 lg:h-[84px] lg:bg-[length:240px]" style={{ backgroundImage: `url(${estampaDo(identidade?.tema, identidade?.estampa)})` }}>
             <Link href="/juntos" aria-label="Voltar para seus clubes" className={`${canto} lg:invisible`}>←</Link>
