@@ -1,6 +1,6 @@
 import { capaIlustrada, type Desenho, type Tintas } from "@/lib/artes-clube";
 import type { CSSProperties } from "react";
-import { TEMAS_APP, temaApp, bannerDoTema, tokensDoTema, type TemaApp } from "@/lib/temas";
+import { TEMAS_APP, temaApp, bannerDoTema, type TemaApp } from "@/lib/temas";
 
 /**
  * club studio — a identidade visual de um clube.
@@ -252,8 +252,37 @@ export type ChaveTitulo = keyof typeof TITULOS;
 
 export type Opcao = 1 | 2 | 3;
 
+/**
+ * O que o clube escolhe hoje: uma de cinco cores da identidade do app (e a foto).
+ * `clara` é o fundo do cartão; `forte`, os botões e links; `noite` e `escura`, no modo escuro.
+ */
+export const CORES_ESCOLHA = [
+  { id: "bordo", nome: "bordô", forte: "#75132C", clara: "#F1D9DE", noite: "#E08FA2", escura: "#3D2229" },
+  { id: "rosa", nome: "rosa", forte: "#9C3F5C", clara: "#F7D5DE", noite: "#F0B4C3", escura: "#422A31" },
+  { id: "azul", nome: "azul", forte: "#344B89", clara: "#D9E0F5", noite: "#A9B9EA", escura: "#252C42" },
+  { id: "lima", nome: "limão", forte: "#4F5A22", clara: "#E9EDB8", noite: "#D5DD76", escura: "#30341F" },
+  { id: "manteiga", nome: "manteiga", forte: "#7A5A12", clara: "#F8ECBF", noite: "#F1DFA0", escura: "#3A3220" },
+] as const;
+export type CorEscolhida = (typeof CORES_ESCOLHA)[number]["id"];
+
+/** quem tinha um tema antigo cai na cor mais parecida com a principal dele */
+function corParecida(hex: string): CorEscolhida {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+  const max = Math.max(r, g, b);
+  const d = max - Math.min(r, g, b);
+  if (d < 0.08) return "bordo";
+  const h = 60 * (max === r ? ((g - b) / d + 6) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4);
+  if (h >= 200 && h < 290) return "azul";
+  if (h >= 290 && h < 340) return "rosa";
+  if (h >= 55 && h < 200) return "lima";
+  if (h >= 20 && h < 55) return "manteiga";
+  return "bordo";
+}
+
 export type Identidade = {
   v: 1;
+  /** uma das cinco cores; o resto abaixo é herança dos temas antigos */
+  cor?: CorEscolhida;
   tema: TemaClubeId;
   /** tema: só o tema; simples: principal + complementar + atmosfera; avancado: cada cor */
   modo: "tema" | "simples" | "avancado";
@@ -359,6 +388,12 @@ const TEMA_DO_ANTIGO: Partial<Record<TemaClubeId, TemaClubeId>> = {
 
 /** lê o que veio do banco, descartando tudo que não for válido */
 export function lerIdentidade(x: unknown): Identidade | null {
+  const lida = lerTema(x);
+  if (!lida) return null;
+  const guardada = CORES_ESCOLHA.find((c) => c.id === (x as { cor?: unknown }).cor)?.id;
+  return { ...lida, cor: guardada ?? corParecida(paletaDe(lida, false).primaria) };
+}
+function lerTema(x: unknown): Identidade | null {
   if (!x || typeof x !== "object") return null;
   const o = x as Record<string, unknown>;
   const tema = (TEMAS_CLUBE.find((t) => t.id === o.visual) ?? TEMAS_CLUBE.find((t) => t.id === o.tema))?.id;
@@ -606,111 +641,32 @@ export const NEUTROS_DO_CLUBE = {
   color: "#272725",
 } as CSSProperties;
 
-const LETRA_DO_APP = "var(--font-fraunces), Georgia, serif";
 
-/** a cor do clube bem clarinha (mesmo matiz, sem acinzentar), para o fundo do cartão dele */
-function clarinha(hex: string, claridade = 0.88) {
-  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
-  const max = Math.max(r, g, b);
-  const d = max - Math.min(r, g, b);
-  const l = max - d / 2;
-  const matiz = !d ? 0 : max === r ? ((g - b) / d + 6) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
-  const saturacao = d ? Math.max(0.55, d / (1 - Math.abs(2 * l - 1))) : 0;
-  return `hsl(${Math.round(matiz * 60)} ${Math.round(Math.min(1, saturacao) * 100)}% ${Math.round(claridade * 100)}%)`;
-}
 
-/**
- * A letra do nome do clube muda com o tema; o resto da tela segue o app. Nos temas
- * de letra sem serifa, o nome sai na serifada do app (a sem serifa ficava pesada).
- */
-export function letraDoNome(id: TipografiaId) {
-  const t = TIPOGRAFIAS.find((x) => x.id === id) ?? TIPOGRAFIAS[0];
-  if (t.id === "moderna" || t.id === "limpa") return { familia: TIPOGRAFIAS[0].familia, peso: 500 };
-  return { familia: t.familia, peso: t.id === "rascunho" ? 400 : Math.min(500, t.peso) };
-}
+const LETRA_DO_NOME = "var(--font-fraunces), Georgia, serif";
 
-export function estiloDaIdentidade(id: Identidade, modoEscuro = modoEscuroAtual()): CSSProperties {
-  const p = paletaDe(id, modoEscuro);
-  const perfil = temaApp(id.tema);
-  const t = temaDoId(id.tema);
-  const nome = letraDoNome(id.tipografia ?? t.tipografia);
-  const escura = ehEscura(p);
-  const hover = misturar(p.primaria, escura ? "#FFFFFF" : "#000000", 0.85);
-  const on = contraste(p.fundo, p.primaria) >= contraste("#FFFFFF", p.primaria) ? p.fundo : contraste("#FFFFFF", p.primaria) > contraste("#111111", p.primaria) ? "#FFFFFF" : "#111111";
-  const acento = misturar(p.complementar, p.fundo, escura ? 0.35 : 0.28);
+/** Veste as telas do clube com a cor escolhida; fundo, cartões e texto são os do app. */
+export function estiloDaIdentidade(id: Identidade | null, modoEscuro = modoEscuroAtual()): CSSProperties {
+  const c = CORES_ESCOLHA.find((x) => x.id === id?.cor) ?? CORES_ESCOLHA[0];
+  const forte = modoEscuro ? c.noite : c.forte;
+  const clara = modoEscuro ? c.escura : c.clara;
   return {
-    // semânticos (para componentes novos)
-    "--club-bg": p.fundo,
-    "--club-bg-secondary": p.fundo2,
-    "--club-surface": p.superficie,
-    "--club-surface-elevated": misturar(p.superficie, escura ? "#FFFFFF" : "#FFFFFF", escura ? 0.92 : 0.6),
-    "--club-surface-accent": acento,
-    "--club-primary": p.primaria,
-    "--club-primary-hover": hover,
-    "--club-on-primary": on,
-    "--club-secondary": p.complementar,
-    "--club-tertiary": p.destaque,
-    "--club-accent": p.destaque,
-    "--club-text": p.texto,
-    "--club-text-muted": p.textoSuave,
-    "--club-border": p.borda,
-    "--club-divider": p.borda,
-    "--club-input-bg": p.superficie,
-    "--club-progress-track": misturar(p.borda, p.fundo, 0.8),
-    "--club-progress-fill": p.primaria,
-    "--club-chart-1": p.primaria,
-    "--club-chart-2": ajustarContraste(p.complementar, p.fundo, 2),
-    "--club-chart-3": ajustarContraste(p.destaque, p.fundo, 2),
-    "--club-shelf-color": corDaEstante(id, p),
-    "--club-decoration-color": misturar(p.primaria, p.fundo, 0.35),
-    "--club-heading-font": nome.familia,
-    "--club-heading-weight": String(nome.peso),
+    ...(modoEscuro ? {} : NEUTROS_DO_CLUBE),
+    "--color-bordo": forte,
+    "--color-bordo-suave": forte,
+    "--color-bordo-escuro": forte,
+    "--color-vinho": forte,
+    "--color-rosa-antigo": forte,
+    "--color-rosa-fundo": clara,
+    "--color-rosa-claro": clara,
+    "--club-claro": clara,
+    "--club-primary": forte,
+    "--club-progress-fill": forte,
+    "--club-chart-1": forte,
+    "--club-estrela": forte,
+    "--club-heading-font": LETRA_DO_NOME,
+    "--club-heading-weight": "500",
     "--club-heading-style": "normal",
-
-    "--club-card-radius": `${t.raio}px`,
-    "--club-banner": bannerDe(id, p, modoEscuro),
-    "--club-pattern": padraoCss(padraoDe(id).tipo, corDoPapel(p, padraoDe(id).cor), padraoDe(id).escala, padraoDe(id).intensidade) ?? "none",
-    "--club-shelf-height": id.estante?.espessura === "fina" ? "18px" : id.estante?.espessura === "grossa" ? "34px" : "27px",
-    ...estiloDosCartoes(cartoesDe(id), p),
-    // os tokens do app, redefinidos dentro do clube (as telas existentes já usam esses)
-    "--color-creme": p.fundo,
-    "--color-jornal": p.fundo,
-    "--color-mesa": p.fundo2,
-    "--color-papel": p.superficie,
-    "--color-creme-quente": p.superficie,
-    "--color-rosa-fundo": acento,
-    "--color-rosa-claro": misturar(p.complementar, p.fundo, 0.6),
-    "--color-rosa-antigo": ajustarContraste(p.complementar, p.fundo, 2),
-    "--color-bordo": p.primaria,
-    // o realce em cima da cor principal segue o fundo do clube, para nunca sumir
-    "--club-sobre": p.fundo,
-    "--club-faixa": p.superficie,
-    "--color-bordo-escuro": hover,
-    "--color-bordo-suave": hover,
-    "--color-vinho": p.primaria,
-    "--color-ameixa": p.texto,
-    "--color-tinta": p.texto,
-    "--color-tinta-suave": p.textoSuave,
-    "--color-cinza": misturar(p.textoSuave, p.fundo, 0.85),
-    "--color-grafite": misturar(p.textoSuave, p.fundo, 0.85),
-    "--color-linha": p.borda,
-    "--color-fio": p.borda,
-    "--color-bege": misturar(p.borda, p.texto, 0.75),
-    "--color-ouro": p.destaque,
-    colorScheme: escura ? "dark" : "light",
-    color: p.texto,
-    ...(perfil && id.modo === "tema" ? tokensDoTema(perfil, modoEscuro) : {}),
-    "--club-estrela": perfil ? perfil.claro.acento : p.complementar,
-    ...(escura
-      ? {}
-      : {
-          ...NEUTROS_DO_CLUBE,
-          "--club-estrela": perfil ? perfil.claro.acento : p.complementar,
-          "--color-rosa-fundo": misturar(p.primaria, "#f4f3ef", 0.1),
-        }),
-    "--club-claro": clarinha(p.primaria, escura ? 0.22 : 0.88),
-    "--font-revista": LETRA_DO_APP,
-    "--font-display": LETRA_DO_APP,
   } as CSSProperties;
 }
 
@@ -728,32 +684,7 @@ export function capaEstampada(tipo: Padrao, t: Tintas) {
   return estampa ? `${estampa}, ${t.capa}` : t.capa;
 }
 
-function bannerDe(id: Identidade, p: Paleta, escuro = modoEscuroAtual()) {
-  const t = temaDoId(id.tema);
-  const pd = padraoDe(id);
-  if (t.ilustrado) {
-    const tintas = corDoClube(id)?.tintas ?? { ...cor("grafite").tintas, capa: id.simples?.principal ?? t.ilustrado.cor.tintas.capa };
-    return id.padrao?.onde.includes("banner") ? capaEstampada(id.padrao.tipo, tintas) : capaIlustrada(t.ilustrado.desenho, tintas);
-  }
-  if (id.tema === "caderninho") return `linear-gradient(90deg, transparent 0 12%, ${p.primaria}66 12% 12.4%, transparent 12.4%), repeating-linear-gradient(0deg, ${p.primaria}33 0 1px, transparent 1px 22px), ${p.fundo}`;
-  if (id.modo === "simples" && !id.padrao && ["the-editor", "botanical", "dark-academia", "cherry-club"].includes(id.tema)) {
-    if (id.tema === "the-editor") return `repeating-linear-gradient(0deg, ${p.primaria}22 0 1px, transparent 1px 32px), ${p.fundo}`;
-    if (id.tema === "dark-academia") return `repeating-linear-gradient(90deg, ${p.primaria}44 0 22px, ${p.fundo} 22px 25px), ${p.fundo}`;
-    const camada = padraoCss(pd.tipo, p.primaria, 3, .35);
-    return `${camada}, ${p.fundo}`;
-  }
-  if (!id.padrao || !pd.onde.includes("banner")) { const perfil = temaApp(id.tema); return perfil ? bannerDoTema(perfil, escuro ? perfil.escuro : perfil.claro) : t.banner; }
-  const camada = padraoCss(pd.tipo, corDoPapel(p, pd.cor), pd.escala, Math.min(0.6, pd.intensidade + 0.15));
-  return camada ? `${camada}, ${misturar(p.complementar, p.fundo, 0.35)}` : misturar(p.complementar, p.fundo, 0.35);
-}
 
-function estiloDosCartoes(e: EstiloCartao, p: Paleta): Record<string, string> {
-  const r = (v: string) => ({ "--club-card-border-style": v });
-  if (e === "paper") return { ...r("dashed"), "--club-card-shadow": `3px 3px 0 ${misturar(p.complementar, p.fundo, 0.55)}`, "--club-card-bg": p.superficie };
-  if (e === "minimal") return { ...r("solid"), "--club-card-shadow": "none", "--club-card-bg": "transparent", "--club-card-border-color": "transparent" };
-  if (e === "vintage") return { ...r("double"), "--club-card-shadow": "none", "--club-card-bg": p.superficie, "--club-card-border-width": "3px" };
-  return { ...r("solid"), "--club-card-shadow": "none", "--club-card-bg": p.superficie };
-}
 
 /** identidade inicial para quem abre o studio pela primeira vez (parte da cor atual do clube) */
 export function identidadeInicial(corAtual?: string | null): Identidade {

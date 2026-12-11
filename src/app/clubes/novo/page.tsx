@@ -7,13 +7,11 @@ import { AjustarFoto } from "@/components/AjustarFoto";
 import { AppShell } from "@/components/AppShell";
 import { ConviteDoClube } from "@/components/clube/ConviteDoClube";
 import { escolhaDoJeito, type Jeito, type ModoEncontro } from "@/components/clube/Contexto";
-import { EscolherEstampa, EscolherSelo } from "@/components/clube/EscolherArtes";
+import { EscolherCor } from "@/components/clube/EscolherCor";
 import { EscolherEncontros, EscolherJeito } from "@/components/clube/EscolherJeito";
-import { SeloDoTema } from "@/components/clube/SeloDoTema";
-import { Temas } from "@/components/clube/TemaECor";
+import { IconeDoClube } from "@/components/clube/Topo";
 import { ComConta } from "@/components/social/Estados";
 import { clube as buscarClube, criarClube, editarClube } from "@/lib/clubes";
-import { estampaDo } from "@/lib/clube-artes";
 import { estiloDaIdentidade, type Identidade } from "@/lib/identidade";
 
 const botao = "min-h-12 w-full rounded-pill bg-bordo text-[15px] font-semibold text-creme disabled:opacity-50";
@@ -28,24 +26,16 @@ function Cabeca({ titulo, children }: { titulo: string; children: React.ReactNod
   );
 }
 
-/** o topo do clube como ele vai ficar: o cartão no tom do tema, com selo ou foto e o nome na letra dele */
+/** o topo do clube como ele vai ficar: na cor escolhida, com a foto (ou a inicial) e o nome */
 function CapaPronta({ id, nome, foto, aoTocarFoto }: { id: Identidade; nome: string; foto?: string | null; aoTocarFoto?: () => void }) {
   const Foto = aoTocarFoto ? "button" : "div";
   return (
-    <div style={estiloDaIdentidade(id)} className="overflow-hidden rounded-[22px] border border-linha bg-creme-quente text-ameixa">
-      <div aria-hidden className="h-[48px] bg-[length:180px]" style={{ backgroundImage: `url(${estampaDo(id.tema, id.estampa)})` }} />
-      <div className="flex items-start gap-3 px-4 pb-3">
-        <Foto {...(aoTocarFoto ? { type: "button" as const, onClick: aoTocarFoto, "aria-label": foto ? "Trocar a foto do clube" : "Pôr uma foto do clube" } : {})} className="relative -mt-6 block flex-none drop-shadow-[0_1px_3px_rgba(0,0,0,0.25)]">
-          {foto ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={foto} alt="" className="block size-[76px] rounded-full border-4 border-creme object-cover" />
-          ) : (
-            <SeloDoTema tema={id.tema} n={id.selo} nome={nome} tamanho={76} />
-          )}
-          {aoTocarFoto ? <Mais pequeno /> : null}
-        </Foto>
-        <p className="nome-do-clube line-clamp-2 min-w-0 self-center pt-2 text-[22px] leading-tight break-words">{nome}</p>
-      </div>
+    <div style={estiloDaIdentidade(id)} className="flex flex-col items-center rounded-[24px] bg-[var(--club-claro)] px-4 py-5 text-center text-ameixa">
+      <Foto {...(aoTocarFoto ? { type: "button" as const, onClick: aoTocarFoto, "aria-label": foto ? "Trocar a foto do clube" : "Pôr uma foto do clube" } : {})} className="relative block flex-none rounded-full">
+        <IconeDoClube foto={foto} nome={nome} tamanho={76} />
+        {aoTocarFoto ? <Mais pequeno /> : null}
+      </Foto>
+      <p className="nome-do-clube mt-2.5 line-clamp-2 min-w-0 text-[20px] leading-tight break-words">{nome}</p>
     </div>
   );
 }
@@ -63,7 +53,7 @@ function Criar() {
   const router = useRouter();
   const [passo, setPasso] = useState(1);
   const [nome, setNome] = useState("");
-  const [ident, setIdent] = useState<Identidade>({ v: 1, tema: "the-original", modo: "tema" });
+  const [ident, setIdent] = useState<Identidade>({ v: 1, tema: "the-original", modo: "tema", cor: "bordo" });
   const [jeito, setJeito] = useState<Jeito>("votacao");
   const [encontros, setEncontros] = useState<ModoEncontro>("as_vezes");
   const [id, setId] = useState<string | null>(null);
@@ -114,7 +104,7 @@ function Criar() {
             if (nome.trim()) setPasso(2);
           }}
         >
-          <Cabeca titulo="primeiro, o nome do clube">Depois vocês escolhem um tema, combinam como vão ler juntos e chamam o pessoal.</Cabeca>
+          <Cabeca titulo="primeiro, o nome do clube">Depois vocês escolhem uma cor, combinam como vão ler juntos e chamam o pessoal.</Cabeca>
           <input
             autoFocus
             aria-label="Nome do clube"
@@ -130,7 +120,7 @@ function Criar() {
         </form>
       ) : passo === 2 ? (
         <section>
-          <Cabeca titulo="agora, a cara do clube">Toque no selo para pôr uma foto de vocês. Tudo isso dá para mudar depois.</Cabeca>
+          <Cabeca titulo="agora, a cara do clube">Escolham uma cor e, se quiserem, uma foto. Tudo isso dá para mudar depois.</Cabeca>
           <div className="sticky top-0 z-10 -mx-6 mt-5 bg-creme px-6 pt-1 pb-3">
             <CapaPronta id={ident} nome={nome.trim()} foto={foto} aoTocarFoto={() => escolherFoto.current?.click()} />
             {foto ? (
@@ -140,24 +130,12 @@ function Criar() {
             ) : null}
             {foto ? (
               <button type="button" onClick={() => setFoto(null)} className="min-h-11 text-[13px] font-semibold text-cinza">
-                voltar ao selo
+                tirar a foto
               </button>
             ) : null}
           </div>
-          <h2 className="mt-4 mb-2.5 text-[14px] font-semibold text-ameixa">o tema</h2>
-          <Temas id={ident} aoMudar={(tema) => setIdent({ ...ident, tema })} />
-          <h2 className="mt-5 mb-2.5 text-[14px] font-semibold text-ameixa">a estampa</h2>
-          <EscolherEstampa tema={ident.tema} valor={ident.estampa} aoMudar={(estampa) => setIdent({ ...ident, estampa })} />
-          <h2 className="mt-5 mb-2.5 text-[14px] font-semibold text-ameixa">o selo</h2>
-          <EscolherSelo
-            tema={ident.tema}
-            nome={nome.trim()}
-            valor={foto ? undefined : (ident.selo ?? 1)}
-            aoMudar={(selo) => {
-              setIdent({ ...ident, selo });
-              setFoto(null);
-            }}
-          />
+          <h2 className="mt-4 mb-3 text-[14px] font-semibold text-ameixa">a cor</h2>
+          <EscolherCor valor={ident.cor ?? "bordo"} aoMudar={(cor) => setIdent({ ...ident, cor })} />
           <button type="button" onClick={() => setPasso(3)} className={`${botao} mt-7`}>
             Continuar
           </button>

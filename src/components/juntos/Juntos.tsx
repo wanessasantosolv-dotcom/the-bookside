@@ -3,13 +3,12 @@
 import Link from "next/link";
 import { AppShell } from "@/components/AppShell";
 import { CapaAuto } from "@/components/CapaAuto";
-import { SeloDoTema } from "@/components/clube/SeloDoTema";
+import { IconeDoClube } from "@/components/clube/Topo";
 import { totalDe, naLeitura, pctDe, encerrada, type Coread } from "@/components/coread/calculos";
 import { ConvitesDoInicio } from "@/components/coread/LerJunto";
 import { DesafioEmUmaLinha } from "@/components/inicio/novo/DesafioEmUmaLinha";
 import { ComConta, ErroOuFalta } from "@/components/social/Estados";
 import { Titulo } from "@/components/ui/Titulo";
-import { estampaDo } from "@/lib/clube-artes";
 import { meusClubes, type ResumoClube } from "@/lib/clubes";
 import { estiloDaIdentidade, lerIdentidade } from "@/lib/identidade";
 import { minhasLeiturasJuntas, recadosRecentes, vistoEm } from "@/lib/lerjunto";
@@ -115,28 +114,18 @@ function EmDupla() {
   );
 }
 
-/** o cartão do clube repete o cabeçalho dele: a estampa, o selo e o nome */
+/** o cartão do clube, na cor dele */
 function Clube({ c, encontro }: { c: ResumoClube; encontro?: string }) {
-  const ident = lerIdentidade(c.identidade);
   const n = c.membros.length;
-  const comFoto = c.foto && !ident?.emblema?.noAvatar;
   return (
-    <li className="w-[200px] flex-none lg:w-auto" style={ident ? estiloDaIdentidade(ident) : undefined}>
-      <Link href={`/clubes/${c.id}`} className="flex h-full flex-col overflow-hidden rounded-[22px] border border-linha bg-[var(--club-claro,var(--color-rosa-claro))]">
-        <span aria-hidden className="block h-[56px] bg-[length:150px]" style={{ backgroundImage: `url(${estampaDo(ident?.tema, ident?.estampa)})` }} />
-        <span className="relative -mt-7 ml-3 block size-14 drop-shadow-[0_1px_3px_rgba(0,0,0,0.25)]">
-          {comFoto ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={c.foto!} alt="" className="block size-14 rounded-full border-[3px] border-creme-quente object-cover" />
-          ) : (
-            <SeloDoTema tema={ident?.tema} n={ident?.selo} nome={c.nome} sigla={ident?.emblema?.texto} tamanho={56} />
-          )}
-        </span>
-        <span className="flex min-h-[92px] items-end gap-2 px-3 pt-1.5 pb-3">
+    <li className="w-[200px] flex-none lg:w-auto" style={estiloDaIdentidade(lerIdentidade(c.identidade))}>
+      <Link href={`/clubes/${c.id}`} className="flex h-full flex-col rounded-[22px] bg-[var(--club-claro,var(--color-rosa-claro))] p-3.5 text-ameixa">
+        <IconeDoClube foto={c.foto} nome={c.nome} tamanho={48} />
+        <span className="flex min-h-[84px] items-end gap-2 pt-2">
           <span className="min-w-0 flex-1 self-start">
-            <span className="nome-do-clube line-clamp-2 text-[15px] leading-tight text-ameixa">{c.nome}</span>
-            <span className="mt-1 block text-[12px] text-cinza">{encontro ?? `${n} ${n === 1 ? "pessoa" : "pessoas"}`}</span>
-            {c.lendo ? <span className="mt-0.5 block truncate text-[12px] text-bordo">lendo agora</span> : null}
+            <span className="nome-do-clube line-clamp-2 text-[15px] leading-tight">{c.nome}</span>
+            <span className="mt-1 block text-[12px] opacity-70">{encontro ?? `${n} ${n === 1 ? "pessoa" : "pessoas"}`}</span>
+            {c.lendo ? <span className="mt-0.5 block truncate text-[12px] font-semibold text-bordo">lendo agora</span> : null}
           </span>
           {c.lendo ? <CapaAuto livro={c.lendo.livro} className="w-[46px] flex-none rounded-[4px] shadow-md [&>span:last-child]:hidden" /> : null}
         </span>

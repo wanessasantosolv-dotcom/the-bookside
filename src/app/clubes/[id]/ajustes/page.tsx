@@ -5,19 +5,17 @@ import { useRouter } from "next/navigation";
 import { useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { AjustarFoto } from "@/components/AjustarFoto";
 import { escolhaDoJeito, modoEncontroDe, useClube, type Jeito, type ModoEncontro } from "@/components/clube/Contexto";
-import { EscolherEstampa, EscolherSelo } from "@/components/clube/EscolherArtes";
-import { SeloDoTema } from "@/components/clube/SeloDoTema";
+import { EscolherCor } from "@/components/clube/EscolherCor";
+import { IconeDoClube } from "@/components/clube/Topo";
 import { GerirPessoas } from "@/components/clube/GerirPessoas";
-import { Temas } from "@/components/clube/TemaECor";
 import { Titulo } from "@/components/ui/Titulo";
 import { apagarClube, editarClube, novoCodigo, tirarMembro, conviteVencido } from "@/lib/clubes";
-import { estampaDo, siglaDe } from "@/lib/clube-artes";
-import { emblemaDe, estiloDaIdentidade, lerIdentidade, type Emblema as Selo, type Identidade } from "@/lib/identidade";
+import { estiloDaIdentidade, lerIdentidade, type CorEscolhida, type Identidade } from "@/lib/identidade";
 
 /*
  * Ajustes do clube numa tela só: no topo, o clube como ele vai ficar (o nome e
- * a frase mudam ali); logo abaixo, o selo, a estampa, o tema, como o
- * clube funciona e o convite. Um único salvar vale para tudo.
+ * a frase mudam ali); logo abaixo, a cor, a foto, como o clube funciona e o
+ * convite. Um único salvar vale para tudo.
  */
 
 const BASE: Identidade = { v: 1, tema: "the-original", modo: "tema" };
@@ -92,16 +90,8 @@ function Editar() {
   };
 
   const id = v.id ?? BASE;
-  const emblema = emblemaDe(id, v.nome || clube.nome);
-  const comSelo = !v.foto || (!!v.id && !!emblema.noAvatar);
-  const estilo: CSSProperties = v.id ? estiloDaIdentidade(v.id) : {};
-
-  /** trocar o tema troca cores e letra; o selo e a foto de vocês ficam */
-  const usarTema = (tema: Identidade["tema"]) => {
-    const novo: Identidade = { ...id, tema, modo: "tema", simples: undefined, cores: undefined, tipografia: undefined, padrao: undefined, familia: undefined, cartoes: undefined };
-    mudar({ id: { ...novo, emblema: id.emblema ?? { ...emblemaDe(novo, v.nome || clube.nome), noAvatar: !v.foto } } });
-  };
-  const verSelo = (noAvatar: boolean) => (v.id ? { ...v.id, emblema: { ...emblemaDe(v.id, v.nome || clube.nome), noAvatar } } : v.id);
+  const cor: CorEscolhida = v.id?.cor ?? "bordo";
+  const estilo: CSSProperties = estiloDaIdentidade(v.id);
 
   async function salvar() {
     setEstado("salvando");
@@ -128,28 +118,16 @@ function Editar() {
     if (ajustando) URL.revokeObjectURL(ajustando);
     setAjustando(null);
   };
-  const doSelo = new Date(clube.criado_em).getFullYear();
-  /** escolher um selo desliga a foto; a sigla acompanha */
-  const usarSelo = (x: Partial<Selo>) => mudar({ id: { ...id, emblema: { ...emblema, ano: doSelo, noAvatar: true, ...x } } });
-
   return (
     <>
       {/* o clube como vai ficar */}
       <div style={estilo} className="mt-4">
-        <div className="overflow-hidden rounded-[22px] border border-linha bg-creme-quente text-ameixa">
-          <div aria-hidden className="h-[72px] bg-[length:200px]" style={{ backgroundImage: `url(${estampaDo(id.tema, id.estampa)})` }} />
-          <div className="flex flex-col items-center px-5 pb-5">
-            <span className="relative -mt-12 block drop-shadow-[0_1px_3px_rgba(0,0,0,0.25)]">
-              {!comSelo ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={v.foto!} alt="" className="block size-[104px] rounded-full border-4 border-creme object-cover" />
-              ) : (
-                <SeloDoTema tema={id.tema} n={id.selo} nome={v.nome || clube.nome} sigla={id.emblema?.texto} tamanho={104} />
-              )}
-            </span>
-            <input aria-label="Nome do clube" value={v.nome} maxLength={60} onChange={(e) => mudar({ nome: e.target.value })} placeholder="nome do clube" className="nome-do-clube mt-3 block h-11 w-full border-b border-dashed border-linha bg-transparent text-center text-[24px] outline-none placeholder:text-cinza focus:border-solid focus:border-bordo" />
-            <input aria-label="Frase do clube" value={v.frase} maxLength={90} onChange={(e) => mudar({ frase: e.target.value })} placeholder="a frase do clube" className="block h-11 w-full border-b border-dashed border-linha bg-transparent text-center font-revista text-[18px] italic outline-none placeholder:text-cinza focus:border-solid focus:border-bordo" />
-          </div>
+        <div className="flex flex-col items-center rounded-[24px] bg-[var(--club-claro)] px-5 py-5 text-ameixa">
+          <button type="button" aria-label={v.foto ? "Trocar a foto do clube" : "Pôr uma foto do clube"} onClick={() => escolherFoto.current?.click()} className="rounded-full">
+            <IconeDoClube foto={v.foto} nome={v.nome || clube.nome} tamanho={88} />
+          </button>
+          <input aria-label="Nome do clube" value={v.nome} maxLength={60} onChange={(e) => mudar({ nome: e.target.value })} placeholder="nome do clube" className="nome-do-clube mt-2 block h-11 w-full border-b border-dashed border-ameixa/25 bg-transparent text-center text-[22px] outline-none placeholder:text-cinza focus:border-solid focus:border-bordo" />
+          <input aria-label="Frase do clube" value={v.frase} maxLength={90} onChange={(e) => mudar({ frase: e.target.value })} placeholder="a frase do clube" className="block h-11 w-full border-b border-dashed border-ameixa/25 bg-transparent text-center font-revista text-[16px] italic outline-none placeholder:text-cinza focus:border-solid focus:border-bordo" />
         </div>
       </div>
       <input
@@ -171,37 +149,28 @@ function Editar() {
           formato="fotoDoClube"
           onCancelar={largar}
           onPronto={(url) => {
-            mudar({ foto: url, id: verSelo(false) });
+            mudar({ foto: url });
             largar();
           }}
         />
       ) : null}
 
-      <Bloco titulo="o tema">
-        <Temas id={v.id} aoMudar={usarTema} />
+      <Bloco titulo="a cor">
+        <EscolherCor valor={cor} aoMudar={(c) => mudar({ id: { ...id, cor: c } })} />
       </Bloco>
 
-      <Bloco titulo="a estampa">
-        <EscolherEstampa tema={id.tema} valor={id.estampa} aoMudar={(estampa) => mudar({ id: { ...id, estampa } })} />
-      </Bloco>
-
-      <Bloco titulo="o selo">
-        <EscolherSelo tema={id.tema} nome={v.nome || clube.nome} sigla={id.emblema?.texto} valor={comSelo ? (id.selo ?? 1) : undefined} aoMudar={(selo) => mudar({ id: { ...id, selo, emblema: { ...emblema, ano: doSelo, noAvatar: true } } })} />
-        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
-          <label className="flex items-center gap-2 text-[13px] font-semibold text-ameixa">
-            sigla
-            <input value={id.emblema?.texto ?? ""} placeholder={siglaDe(v.nome || clube.nome)} maxLength={4} onChange={(e) => usarSelo({ texto: e.target.value.toUpperCase() })} className="h-10 w-20 rounded-pill border border-linha bg-creme-quente text-center text-[15px] outline-none focus:border-bordo" />
-          </label>
-          <button type="button" onClick={() => escolherFoto.current?.click()} className="min-h-10 text-[13px] font-semibold text-bordo underline underline-offset-4">
-            {comSelo ? "usar uma foto" : "trocar a foto"}
+      <Bloco titulo="a foto">
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+          <button type="button" onClick={() => escolherFoto.current?.click()} className="min-h-11 rounded-pill bg-bordo px-5 text-[14px] font-semibold text-creme">
+            {v.foto ? "trocar a foto" : "escolher uma foto"}
           </button>
-          {!comSelo ? (
-            <button type="button" onClick={() => setAjustando(v.foto!)} className="min-h-10 text-[13px] font-semibold text-bordo underline underline-offset-4">
+          {v.foto ? (
+            <button type="button" onClick={() => setAjustando(v.foto!)} className="min-h-11 text-[13px] font-semibold text-bordo underline underline-offset-4">
               ajustar o tamanho
             </button>
           ) : null}
-          {!comSelo && v.id ? (
-            <button type="button" onClick={() => mudar({ foto: null, id: verSelo(true) })} className="min-h-10 text-[13px] font-semibold text-cinza underline underline-offset-4">
+          {v.foto ? (
+            <button type="button" onClick={() => mudar({ foto: null })} className="min-h-11 text-[13px] font-semibold text-cinza underline underline-offset-4">
               tirar a foto
             </button>
           ) : null}

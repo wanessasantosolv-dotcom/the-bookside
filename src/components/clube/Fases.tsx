@@ -36,8 +36,6 @@ import {
   type LivroDoClube,
 } from "@/lib/clubes";
 import { FichaDoClube } from "@/components/clube/FichaDoClube";
-import { estampaDo } from "@/lib/clube-artes";
-import { lerIdentidade } from "@/lib/identidade";
 import { usePerfil } from "@/lib/perfil-store";
 import { publicarAtividade, useConsulta } from "@/lib/social";
 
@@ -218,7 +216,7 @@ export function OrdemDoRodizio({ titulo, compacto }: { titulo?: string; compacto
  * próximos livros ficam virados até a pessoa tocar.
  */
 export function ProximasDoRodizio() {
-  const { clube, jeito, rodizio, eu } = useClube();
+  const { jeito, rodizio, eu } = useClube();
   const [aberto, setAberto] = useState(false);
   if (jeito !== "rodizio" || rodizio.ordem.length < 2) return null;
   const vez = rodizio.vez;
@@ -228,15 +226,13 @@ export function ProximasDoRodizio() {
     : rodizio.lendo
       ? vez.usuario_id === eu ? "você escolhe depois" : `${quem} escolhe depois`
       : vez.usuario_id === eu ? "é a sua vez de escolher" : `é a vez de ${quem}`;
-  const identidade = lerIdentidade(clube.identidade);
-  const estampa = estampaDo(identidade?.tema, identidade?.estampa);
   return (
     <section aria-label="próximas leituras" className="overflow-hidden rounded-[16px] bg-[#e3e8cd] text-[#272725]">
       <button type="button" aria-expanded={aberto} onClick={() => setAberto((v) => !v)} className="flex min-h-[64px] w-full items-center gap-3 px-3.5 py-2.5 text-left">
-        {/* três livros virados, com a estampa do tema */}
+        {/* três livros virados, na cor do clube */}
         <span aria-hidden className="flex flex-none items-center">
           {["-rotate-8", "z-10 -mx-3 -translate-y-0.5", "rotate-8"].map((giro) => (
-            <span key={giro} className={`grid h-[40px] w-[28px] place-items-center rounded-[4px] border border-creme-quente bg-[length:70px] shadow-sm ${giro}`} style={{ backgroundImage: `url(${estampa})` }}>
+            <span key={giro} className={`grid h-[40px] w-[28px] place-items-center rounded-[4px] border border-creme-quente bg-bordo shadow-sm ${giro}`}>
               <span className="grid size-4 place-items-center rounded-full bg-creme-quente text-[10px] font-bold text-bordo">?</span>
             </span>
           ))}

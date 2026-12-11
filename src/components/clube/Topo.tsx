@@ -4,12 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { useClube } from "@/components/clube/Contexto";
-import { Estrela } from "@/components/numeros/jornada/Pecas";
 import { Avatar } from "@/components/social/Pessoas";
 import { ABRIR_MEMBROS, emOrdem, MembrosDoClube } from "@/components/clube/MembrosDoClube";
-import { SeloDoTema } from "@/components/clube/SeloDoTema";
-import { estampaDo } from "@/lib/clube-artes";
-import { lerIdentidade } from "@/lib/identidade";
 
 /** os desenhos das abas, usados também nas boas-vindas */
 export const ICONE_DA_ABA = {
@@ -21,14 +17,21 @@ export const ICONE_DA_ABA = {
   Pessoas: "M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Zm-6 9a6 6 0 0 1 12 0m1-9a3 3 0 1 0-1-5.8M17 14a5 5 0 0 1 4 6",
 };
 
-/** a foto do clube; sem foto (ou quando o clube prefere), o selo do tema */
+/** o ícone do clube: a foto; sem foto, a inicial do nome */
+export function IconeDoClube({ foto, nome, tamanho }: { foto: string | null | undefined; nome: string; tamanho: number }) {
+  if (foto)
+    // eslint-disable-next-line @next/next/no-img-element
+    return <img src={foto} alt="" style={{ width: tamanho, height: tamanho }} className="block flex-none rounded-full bg-creme-quente object-cover" />;
+  return (
+    <span aria-hidden style={{ width: tamanho, height: tamanho, fontSize: tamanho * 0.44 }} className="grid flex-none place-items-center rounded-full bg-creme-quente font-revista leading-none text-bordo">
+      {(nome.trim() || "?").charAt(0).toLowerCase()}
+    </span>
+  );
+}
+
 export function FotoDoClube({ tamanho = 72 }: { tamanho?: number }) {
   const { clube } = useClube();
-  const ident = lerIdentidade(clube.identidade);
-  if (clube.foto && !ident?.emblema?.noAvatar)
-    // eslint-disable-next-line @next/next/no-img-element
-    return <img src={clube.foto} alt="" style={{ width: tamanho, height: tamanho }} className="block rounded-full border-4 border-creme bg-creme object-cover" />;
-  return <SeloDoTema tema={ident?.tema} n={ident?.selo} nome={clube.nome} sigla={ident?.emblema?.texto} tamanho={tamanho} />;
+  return <IconeDoClube foto={clube.foto} nome={clube.nome} tamanho={tamanho} />;
 }
 
 /** há quanto tempo o clube existe, na maior medida que faz sentido */
@@ -40,7 +43,7 @@ function tempoJuntos(desde: string) {
   return { v: String(Math.floor(dias / 365.25)), r: "anos juntos" };
 }
 
-/** Cabeçalho do clube: o card com a estampa do tema, o selo, o nome, os membros e a retrospectiva; depois as abas. */
+/** Cabeçalho do clube: um bloco na cor escolhida, com a foto, o nome e os números; depois as abas. */
 export function TopoDoClube() {
   const { clube, membros, livros, eu } = useClube();
   const lidos = livros.filter((l) => l.estado === "lido");
@@ -77,47 +80,41 @@ export function TopoDoClube() {
     { href: `${base}/jornada`, nome: "conquistas", ativa: /\/(jornada|conquistas|pessoas)(\/|$)/.test(resto) },
     { href: `${base}/ranking`, nome: "ranking", ativa: /\/ranking(\/|$)/.test(resto) },
   ];
-  const canto = "grid size-9 flex-none place-items-center rounded-full bg-creme text-[20px] leading-none text-bordo shadow-sm";
-  const identidade = lerIdentidade(clube.identidade);
-  const chip = "inline-flex min-h-9 items-center gap-1.5 rounded-pill border border-linha bg-creme-quente px-3 text-ameixa text-[12px] font-semibold whitespace-nowrap";
+  const canto = "grid size-9 flex-none place-items-center rounded-full text-[20px] leading-none text-bordo";
+  const atalho = "inline-flex min-h-9 items-center gap-1.5 text-[13px] font-semibold text-ameixa";
   return (
     <header>
       <div className="px-4 pt-2 lg:px-0 lg:pt-0">
-        <div className="overflow-hidden rounded-[22px] border border-linha bg-[var(--club-claro,var(--color-rosa-claro))] text-ameixa">
-          {/* a estampa do tema em faixa, com o voltar e os ajustes em cima dela */}
-          <div className="flex h-[60px] items-start justify-between bg-[length:200px] bg-repeat p-2 lg:h-[84px] lg:bg-[length:240px]" style={{ backgroundImage: `url(${estampaDo(identidade?.tema, identidade?.estampa)})` }}>
-            <Link href="/juntos" aria-label="Voltar para seus clubes" className={`${canto} lg:invisible`}>←</Link>
-            <Link href={`${base}/ajustes`} aria-label="Ajustes do clube" className={canto}>⋯</Link>
+        <div className="relative rounded-[24px] bg-[var(--club-claro,var(--color-rosa-claro))] px-4 pt-2 pb-4 text-ameixa lg:flex lg:items-center lg:gap-5 lg:px-6 lg:py-5">
+          <div className="flex items-center justify-between lg:hidden">
+            <Link href="/juntos" aria-label="Voltar para seus clubes" className={`${canto} -ml-2`}>←</Link>
+            <Link href={`${base}/ajustes`} aria-label="Ajustes do clube" className={`${canto} -mr-2`}>⋯</Link>
           </div>
-          <div className="lg:flex lg:items-center lg:gap-4 lg:pr-5">
-          <div className="flex items-start gap-3 px-3 lg:min-w-0 lg:flex-1 lg:gap-4 lg:px-5 lg:pb-3">
-            <span className="relative -mt-7 flex-none drop-shadow-[0_1px_3px_rgba(0,0,0,0.25)] lg:-mt-10">
-              <span className="block lg:hidden"><FotoDoClube tamanho={68} /></span>
-              <span className="hidden lg:block"><FotoDoClube tamanho={88} /></span>
-            </span>
-            <h1 style={{ fontStyle: "normal" }} className={`nome-do-clube line-clamp-3 min-w-0 flex-1 self-center pt-2 leading-[1.15] [overflow-wrap:anywhere] lg:text-[22px] ${clube.nome.length > 28 ? "text-[16px]" : "text-[18px]"}`}>{clube.nome}</h1>
+          <div className="-mt-4 flex flex-col items-center text-center lg:mt-0 lg:min-w-0 lg:flex-1 lg:flex-row lg:gap-4 lg:text-left">
+            <FotoDoClube tamanho={72} />
+            <div className="mt-2.5 min-w-0 lg:mt-0">
+              <h1 className={`nome-do-clube line-clamp-2 leading-[1.2] [overflow-wrap:anywhere] ${clube.nome.length > 28 ? "text-[17px]" : "text-[20px]"}`}>{clube.nome}</h1>
+              <div className="flex flex-wrap items-center justify-center gap-x-2 lg:justify-start">
+                <button type="button" aria-haspopup="dialog" onClick={() => setVendoMembros(true)} className={atalho}>
+                  <span aria-hidden className="flex -space-x-1.5">
+                    {emOrdem(membros, eu).slice(0, 3).map((m) => <span key={m.usuario_id} className="rounded-full border border-creme-quente bg-creme"><Avatar pessoa={m.pessoa} tamanho={18} /></span>)}
+                  </span>
+                  {membros.length} {membros.length === 1 ? "membro" : "membros"}
+                </button>
+                <span aria-hidden className="opacity-40">·</span>
+                <Link href={`${base}/ano`} className={atalho}>retrospectiva</Link>
+              </div>
+            </div>
           </div>
-          <div className="flex flex-wrap items-center gap-2 px-3 pt-2 pb-3 lg:flex-none lg:px-0 lg:pt-0 lg:pb-0">
-            <button type="button" aria-haspopup="dialog" onClick={() => setVendoMembros(true)} className={chip}>
-              <span aria-hidden className="flex -space-x-2">
-                {emOrdem(membros, eu).slice(0, 3).map((m) => <span key={m.usuario_id} className="rounded-full border border-creme-quente bg-creme"><Avatar pessoa={m.pessoa} tamanho={20} /></span>)}
-              </span>
-              {membros.length} {membros.length === 1 ? "membro" : "membros"}
-            </button>
-            <Link href={`${base}/ano`} className={chip}>
-              <Estrela className="size-3 text-bordo" />
-              retrospectiva
-            </Link>
-          </div>
-          </div>
-          <dl className="mx-3 grid grid-cols-3 border-t border-ameixa/15 py-2.5 lg:mx-5">
-            {numeros.map((n, i) => (
-              <div key={n.r} className={`flex min-w-0 flex-col-reverse items-center px-1 ${i ? "border-l border-ameixa/15" : ""}`}>
+          <dl className="mt-3 flex justify-center gap-8 lg:mt-0 lg:flex-none">
+            {numeros.map((n) => (
+              <div key={n.r} className="flex flex-col-reverse items-center">
                 <dt className="text-[11px] opacity-70">{n.r}</dt>
-                <dd className="font-revista text-[20px] leading-none tabular-nums">{n.v}</dd>
+                <dd className="font-revista text-[22px] leading-none text-bordo tabular-nums">{n.v}</dd>
               </div>
             ))}
           </dl>
+          <Link href={`${base}/ajustes`} aria-label="Ajustes do clube" className={`${canto} hidden lg:grid`}>⋯</Link>
         </div>
       </div>
       <nav aria-label="Seções do clube" className="mt-1 border-b border-linha px-4 lg:sticky lg:top-0 lg:z-20 lg:bg-creme lg:px-0">

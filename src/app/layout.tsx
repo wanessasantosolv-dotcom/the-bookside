@@ -98,8 +98,6 @@ const manrope = localFont({
 });
 
 // as letras dos selos dos clubes: só baixam quando um selo usa
-const corben = localFont({ src: "../fonts/corben-latin-700-normal.woff2", weight: "700", variable: "--font-corben", display: "swap", preload: false });
-const nunito = localFont({ src: "../fonts/nunito-latin-900-normal.woff2", weight: "700 900", variable: "--font-nunito", display: "swap", preload: false });
 
 const spaceMono = localFont({
   src: [
@@ -150,7 +148,7 @@ export default function RootLayout({
     <html
       lang="pt-BR"
       suppressHydrationWarning
-      className={`${playfair.variable} ${dmSerif.variable} ${inter.variable} ${specialElite.variable} ${fraunces.variable} ${manrope.variable} ${spaceMono.variable} ${corben.variable} ${nunito.variable}`}
+      className={`${playfair.variable} ${dmSerif.variable} ${inter.variable} ${specialElite.variable} ${fraunces.variable} ${manrope.variable} ${spaceMono.variable}`}
     >
       <head>
         {/* aplica o modo escuro antes de pintar a página */}
