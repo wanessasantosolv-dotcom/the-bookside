@@ -1,14 +1,14 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
+import { BlocoDaFase } from "@/components/clube/BlocoDaFase";
 import { useClube } from "@/components/clube/Contexto";
 import { EncontroEmDestaque } from "@/components/clube/Fases";
 import { ListaDeMensagens } from "@/components/clube/Mensagem";
+import { CorridaResumo } from "@/components/clube/RankingDoClube";
 import { ResumoDoClube } from "@/components/clube/ResumoDoClube";
 import { Avatar } from "@/components/social/Pessoas";
-import { Titulo } from "@/components/ui/Titulo";
 import { Estrela } from "@/components/numeros/jornada/Pecas";
-import { useColuna } from "@/lib/coluna";
 import { ehAviso } from "@/lib/conversa";
 import { atividadesDoClube, publicarAtividade, useConsulta } from "@/lib/social";
 
@@ -83,35 +83,42 @@ function Escrever({ aoPublicar }: { aoPublicar: () => void }) {
   );
 }
 
-/** a conversa é a continuação do cartão da leitura; o resto (avisos, encontro, fila) vem depois dela */
+/** o início do clube: a leitura e a conversa dela num cartão só; o encontro e o que vem depois em volta */
 export function Mural({ children }: { children?: ReactNode }) {
-  const coluna = useColuna();
   const { clube, lendo, livros, progresso, eu, fase, encontro } = useClube();
-  // no celular o encontro marcado sobe para junto do livro; no computador fica na lateral
-  const destaque = coluna === "estreito" && (fase === "lendo" || fase === "encontro") ? encontro : null;
+  const destaque = fase === "lendo" || fase === "encontro" ? encontro : null;
   const lista = useConsulta(() => atividadesDoClube(clube.id), [clube.id]);
   // a conversa de um livro já lido fica guardada na página dele
   const guardadas = new Set(livros.filter((l) => l.estado === "lido" && l.livro.id !== lendo?.livro.id).map((l) => l.livro.id));
   const mensagens = lista.dados?.filter((a) => !ehAviso(a) && !guardadas.has(a.livro.id));
   return (
-    <>
-      {destaque ? <EncontroEmDestaque e={destaque} /> : null}
-      <section aria-label="recados" className="mt-5 lg:flex lg:flex-1 lg:flex-col">
-        <Titulo>nossa conversa</Titulo>
-        {mensagens?.length ? (
-          <ListaDeMensagens corrido mensagens={mensagens} meu={progresso.find((p) => p.usuario_id === eu)} />
-        ) : mensagens ? (
-          <p className="py-8 text-center text-[14px] text-cinza">o primeiro recado é seu.</p>
-        ) : lista.erro ? (
-          <p className="py-8 text-center text-[14px] text-cinza">Não deu para carregar os recados.</p>
-        ) : null}
-        {/* no computador a caixa fica sempre à mão, no pé da coluna */}
-        <div className="mt-3 lg:sticky lg:bottom-[var(--altura-menu)] lg:z-10 lg:mt-auto lg:pt-3">
-          <Escrever aoPublicar={() => lista.recarregar()} />
+    <div className="mt-1 grid gap-3 lg:mt-4 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:items-start lg:gap-5">
+      <div className="min-w-0 empty:hidden lg:col-start-2 lg:row-start-1">
+        {destaque ? <EncontroEmDestaque e={destaque} /> : null}
+      </div>
+      <div className="min-w-0 lg:col-start-1 lg:row-span-2 lg:row-start-1">
+        <div className="mt-2 overflow-hidden rounded-[24px] bg-creme-quente lg:mt-0">
+          <BlocoDaFase junto />
+          <section aria-label="recados" className="px-3.5 pt-4 pb-3.5">
+            <h2 className="text-[15px] font-bold text-ameixa">{lendo ? "a conversa dessa leitura" : "nossa conversa"}</h2>
+            {mensagens?.length ? (
+              <ListaDeMensagens corrido mensagens={mensagens} meu={progresso.find((p) => p.usuario_id === eu)} />
+            ) : mensagens ? (
+              <p className="py-6 text-center text-[14px] text-cinza">o primeiro recado é seu.</p>
+            ) : lista.erro ? (
+              <p className="py-6 text-center text-[14px] text-cinza">Não deu para carregar os recados.</p>
+            ) : null}
+            <div className="mt-3">
+              <Escrever aoPublicar={() => lista.recarregar()} />
+            </div>
+          </section>
         </div>
-      </section>
-      <div className="mt-3 space-y-3 empty:hidden">{children}</div>
-      {coluna === "estreito" ? <ResumoDoClube semEncontro={!!destaque} /> : null}
-    </>
+      </div>
+      <div className="min-w-0 space-y-3 lg:col-start-2 lg:row-start-2">
+        {children}
+        <ResumoDoClube semEncontro={!!destaque} />
+        <div className="hidden lg:block"><CorridaResumo /></div>
+      </div>
+    </div>
   );
 }

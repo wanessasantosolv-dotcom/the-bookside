@@ -203,7 +203,7 @@ function irPara(id: string) {
  * O cartão que encaixa no topo: o livro, onde cada pessoa está e o botão do que
  * é a sua vez. O que ele abre (marcar página, votar, nota…) aparece logo abaixo.
  */
-export function BlocoDaFase() {
+export function BlocoDaFase({ junto = false }: { junto?: boolean }) {
   const { clube, fase, lendo, membros, progresso, encontro, eu, organizo } = useClube();
   const recados = useConsulta(() => atividadesDoClube(clube.id), [clube.id]);
   const frases = useFrases();
@@ -251,7 +251,7 @@ export function BlocoDaFase() {
   const painel = aberto && fase !== "encontro";
   return (
     <>
-      <section aria-label="lendo agora" className="relative rounded-[24px] bg-bordo p-4 text-creme">
+      <section aria-label="lendo agora" className={`relative bg-bordo p-4 text-creme ${junto ? "" : "rounded-[24px]"}`}>
         {livro ? (
           <>
             {organizo ? (
@@ -291,10 +291,10 @@ export function BlocoDaFase() {
           </div>
         )}
       </section>
-      {organizo && ajustando ? <div className="mt-3 rounded-[22px] bg-creme-quente p-3.5"><AjustesDaLeitura /></div> : null}
+      {organizo && ajustando ? <div className="border-b border-linha p-3.5"><AjustesDaLeitura /></div> : null}
       {/* o que o botão abre vem num cartão claro, logo abaixo do livro */}
       {painel ? (
-        <div id="minha-acao" className="mt-3 scroll-mt-24 space-y-3 rounded-[22px] bg-creme-quente p-3.5">
+        <div id="minha-acao" className="scroll-mt-24 space-y-3 border-b border-linha p-3.5">
           {fase === "escolher" ? <FaseEscolher /> : null}
           {fase === "lendo" && lendo ? <MeuProgresso l={lendo} /> : null}
           {fase === "fechar" ? <FaseFechar /> : null}

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { useDadosDoClube } from "@/components/clube/Conquistas";
 import { nomeCurto, useClube } from "@/components/clube/Contexto";
@@ -58,6 +59,36 @@ const TROFEUS: Trofeu[] = [
   { rotulo: "crítica", desenho: "faro", valor: (p) => p.resenhas, texto: (n) => plural(n, "resenha", "resenhas") },
 ];
 
+/** a lateral do computador: quem está na frente nesta semana */
+export function CorridaResumo() {
+  const { clube, membros, livros, eu } = useClube();
+  const d = useDadosDoClube();
+  const fontes = useFontesDoRanking();
+  const placar = d && fontes ? calcularPlacar({ periodo: "semana", membros, livros, progresso: d.progresso, fichas: d.fichas, fontes }).filter((p) => p.pontos > 0).slice(0, 3) : [];
+  if (!placar.length) return null;
+  return (
+    <section aria-label="na frente da corrida" className="rounded-[22px] bg-creme-quente px-4 py-3.5">
+      <div className="flex items-baseline justify-between gap-2">
+        <p className="text-[12px] font-bold text-bordo">na frente · corrida da semana</p>
+        <Link href={`/clubes/${clube.id}/jornada`} className="text-[12px] font-semibold text-bordo">ver ›</Link>
+      </div>
+      <ol className="mt-1">
+        {placar.map((p) => {
+          const m = membros.find((x) => x.usuario_id === p.id);
+          return (
+            <li key={p.id} className="flex items-center gap-2.5 py-1.5">
+              <span className="w-5 text-[12px] text-cinza">{p.posicao}º</span>
+              {m ? <Avatar pessoa={m.pessoa} tamanho={28} /> : null}
+              <span className="min-w-0 flex-1 truncate text-[13px] text-tinta">{p.id === eu ? "você" : (nomeCurto(m?.pessoa.nome) || "alguém").toLowerCase()}</span>
+              <span className="font-revista text-[18px] text-bordo">{p.pontos}</span>
+            </li>
+          );
+        })}
+      </ol>
+    </section>
+  );
+}
+
 /** três troféus por vez, entre os que têm uma dona só; quais aparecem muda a cada semana */
 function trofeusDa(placar: Placar[]) {
   const ganhos = TROFEUS.flatMap((t) => {
@@ -69,8 +100,9 @@ function trofeusDa(placar: Placar[]) {
   return Array.from({ length: Math.min(3, ganhos.length) }, (_, i) => ganhos[(semana + i) % ganhos.length]);
 }
 
-export function RankingDoClube() {
-  const { membros, livros, eu } = useClube();
+/** `resumo` é a versão da aba "a gente": só a corrida, com o caminho para os detalhes */
+export function RankingDoClube({ resumo = false }: { resumo?: boolean }) {
+  const { clube, membros, livros, eu } = useClube();
   const d = useDadosDoClube();
   const fontes = useFontesDoRanking();
   const [periodo, setPeriodo] = useState<Periodo>("semana");
@@ -82,10 +114,13 @@ export function RankingDoClube() {
   const trofeus = placar ? trofeusDa(placar) : [];
 
   return (
-    <div className="mx-auto w-full max-w-[760px] px-4 pt-4 pb-8 lg:px-0">
-      <header className="px-1">
-        <Titulo nivel="tela">ranking do clube</Titulo>
-      </header>
+    <div className={resumo ? "" : "mx-auto w-full max-w-[760px] px-4 pt-4 pb-8 lg:px-0"}>
+      {resumo ? null : (
+        <header className="px-1">
+          <Link href={`/clubes/${clube.id}/jornada`} className="inline-flex min-h-9 items-center text-[13px] font-semibold text-bordo">← a gente</Link>
+          <Titulo nivel="tela">corrida de cometas</Titulo>
+        </header>
+      )}
       <div className="mt-2.5 flex items-center gap-1.5">
         {PERIODOS.map(([p, rotulo]) => (
           <button key={p} type="button" aria-pressed={periodo === p} onClick={() => setPeriodo(p)} className={`min-h-9 rounded-pill px-4 text-[13px] ${periodo === p ? "bg-bordo font-semibold text-creme" : "bg-creme-quente text-cinza"}`}>
@@ -99,7 +134,7 @@ export function RankingDoClube() {
         <svg aria-hidden className="absolute inset-0 size-full" viewBox="0 0 360 330" preserveAspectRatio="xMidYMid slice">
           {Array.from({ length: 28 }, (_, i) => <path key={i} d={estrela((i * 89) % 350 + 5, (i * 53) % 270 + 58, 2 + (i % 3))} fill="#fffefa" opacity={0.15 + (i % 4) * 0.08} />)}
         </svg>
-        <p className="relative text-center font-revista text-[22px] italic">corrida de cometas</p>
+        {resumo ? <p className="relative text-center font-revista text-[22px] italic">corrida de cometas</p> : null}
         {!placar ? <p className="relative py-16 text-center text-[13px] opacity-70">preparando a largada…</p> : null}
         <ul className="relative mt-1">
           {placar?.map((p, i) => {
@@ -125,7 +160,10 @@ export function RankingDoClube() {
         {placar && !lider ? <p className="relative px-4 pt-1 text-center text-[12.5px] opacity-80">ninguém pontuou ainda. um recado já tira você da largada.</p> : null}
       </section>
 
-      {trofeus.length ? (
+      {resumo ? (
+        <Link href={`/clubes/${clube.id}/ranking`} className="flex min-h-11 items-center justify-center text-[13px] font-semibold text-bordo">ver de onde vêm os pontos ›</Link>
+      ) : null}
+      {!resumo && trofeus.length ? (
         <ul className="mt-2.5 flex gap-2">
           {trofeus.map(({ t, id, n }) => (
             <li key={t.rotulo} className="flex min-w-0 flex-1 flex-col items-center rounded-[18px] bg-creme-quente px-1.5 py-3 text-center">
@@ -138,7 +176,7 @@ export function RankingDoClube() {
         </ul>
       ) : null}
 
-      {placar && lider ? (
+      {!resumo && placar && lider ? (
         <section aria-label="de onde vieram os pontos" className="mt-2.5 rounded-[22px] bg-creme-quente px-4 pt-3.5 pb-1">
           <p className="pb-2 font-revista text-[19px] text-ameixa">de onde vieram os pontos</p>
           <ul>
@@ -149,14 +187,13 @@ export function RankingDoClube() {
                   <p className="text-[13px] font-semibold text-tinta">{nome(p.id)}</p>
                   <p className="text-[12px] leading-snug text-cinza">{feitos(p)}</p>
                 </div>
-                <p className="font-revista text-[20px] text-bordo">{p.pontos}</p>
               </li>
             ))}
           </ul>
         </section>
       ) : null}
 
-      <details className="mt-2.5 rounded-[22px] bg-creme-quente px-4 py-3.5">
+      {resumo ? null : <details className="mt-2.5 rounded-[22px] bg-creme-quente px-4 py-3.5">
         <summary className="cursor-pointer font-revista text-[19px] text-ameixa">como ganhar pontos</summary>
         {REGRAS.map((g) => (
           <div key={g.titulo} className="mt-3">
@@ -172,7 +209,7 @@ export function RankingDoClube() {
           </div>
         ))}
         <p className="mt-2 text-[11px] text-cinza">a semana vai de segunda a domingo.</p>
-      </details>
+      </details>}
     </div>
   );
 }

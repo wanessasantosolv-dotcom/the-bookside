@@ -9,7 +9,8 @@ import { useClube } from "@/components/clube/Contexto";
 import { PeriodoDoClube, useAnosDoClube } from "@/components/clube/Periodo";
 import { anoDe } from "@/components/clube/Conquistas";
 import { adicionarLidoAoClube, fichasDoClube, type Ficha, type LivroDoClube } from "@/lib/clubes";
-import { useConsulta } from "@/lib/social";
+import { ehAviso } from "@/lib/conversa";
+import { atividadesDoClube, useConsulta } from "@/lib/social";
 
 /** Quem organiza monta o histórico: um livro que o clube leu antes de usar o app. */
 export function AdicionarLido({ rotulo = "+ Adicionar livro já lido", className = "min-h-11 text-[13px] font-semibold text-bordo", aoAdicionar }: { rotulo?: string; className?: string; aoAdicionar?: (l: LivroDoClube["livro"]) => void }) {
@@ -82,11 +83,12 @@ export function AdicionarLido({ rotulo = "+ Adicionar livro já lido", className
 }
 
 export function Lidos() {
-  const { lidos, livros, organizo } = useClube();
+  const { clube, lidos, livros, organizo } = useClube();
   const anos = useAnosDoClube(livros);
   const [ano, setAno] = useState<number | null>(null);
   const doPeriodo = ano === null ? lidos : lidos.filter((l) => anoDe(l) === ano);
   const fichas = useConsulta(() => fichasDoClube(lidos.map((l) => l.id)), [lidos.map((l) => l.id).join()]);
+  const recados = useConsulta(() => atividadesDoClube(clube.id), [clube.id]);
   if (!lidos.length)
     return organizo ? (
       <section aria-label="Livros já lidos" className="mt-8">
@@ -95,6 +97,7 @@ export function Lidos() {
         <AdicionarLido />
       </section>
     ) : null;
+  const nRecados = (livroId: string) => (recados.dados ?? []).filter((a) => !ehAviso(a) && a.livro.id === livroId).length;
   const mediaDe = (id: string) => {
     const ns = (fichas.dados ?? []).filter((f: Ficha) => f.clube_livro_id === id && f.nota).map((f) => f.nota as number);
     return ns.length ? ns.reduce((a, b) => a + b, 0) / ns.length : null;
@@ -108,19 +111,22 @@ export function Lidos() {
         <PeriodoDoClube anos={anos} ano={ano} onMudar={setAno} />
       </div>
       {organizo ? <AdicionarLido /> : null}
+      <p className="mt-1 text-[12px] text-cinza">toque no livro para ver a conversa dele</p>
       {!doPeriodo.length ? <p className="mt-3 text-[13px] text-cinza">Nenhum livro terminado em {ano}.</p> : null}
       <ul className="mt-3 grid grid-cols-3 gap-x-3 gap-y-5 sm:grid-cols-5 lg:grid-cols-6">
         {doPeriodo.map((l) => {
           const m = mediaDe(l.id);
+          const n = nRecados(l.livro.id);
           return (
             <li key={l.id}>
               <Link href={`/clubes/${l.clube_id}/livro/${l.id}`} className="block">
               <CapaAuto livro={l.livro} className="aspect-[2/3] w-full rounded-[4px] shadow-sm" />
               <p className="mt-1.5 line-clamp-2 text-[12px] font-semibold leading-snug text-tinta">{l.livro.titulo}</p>
               <p className="text-[11px] text-cinza">
-                {m !== null ? `${m.toLocaleString("pt-BR", { maximumFractionDigits: 1 })} ★` : "sem notas"}
+                {m !== null ? `★ ${m.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}` : "sem notas"}
                 {l.encerrado_em ? ` · ${new Date(l.encerrado_em).toLocaleDateString("pt-BR", { month: "short", year: "2-digit" }).replace(".", "")}` : ""}
               </p>
+              {n ? <p className="text-[11px] text-bordo">{n} {n === 1 ? "recado" : "recados"}</p> : null}
               </Link>
             </li>
           );

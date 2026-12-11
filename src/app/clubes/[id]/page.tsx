@@ -42,7 +42,7 @@ function PrimeirosPassos() {
 
 export default function ClubePage() {
   return (
-    <div className="mx-auto flex w-full max-w-[720px] flex-1 flex-col px-4 lg:max-w-none lg:px-0">
+    <div className="mx-auto flex w-full max-w-[720px] flex-1 flex-col px-4 pt-2 lg:max-w-none lg:px-0 lg:pt-0">
       <Mural>
         <NotaPendente />
         <PrimeirosPassos />
