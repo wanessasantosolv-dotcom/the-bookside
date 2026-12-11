@@ -102,8 +102,8 @@ export function estantesDela(p: Perfil, incluirPrivadas = false): EstanteDela[] 
   const favoritos = (p.favoritos ?? []).map((id) => p.livros.find((l) => l.id === id)).filter((l): l is LivroSalvo => !!l);
   const de = (s: string) => p.livros.filter((l) => (l.status ?? "lendo") === s);
   return [
-    { id: "lendo", nome: "lendo agora", livros: de("lendo") },
     { id: "favoritos", nome: "favoritos", livros: favoritos },
+    { id: "lendo", nome: "lendo agora", livros: de("lendo") },
     { id: "lidos", nome: "lidos", livros: de("lido").sort(porDataDeLeitura) },
     { id: "quero-ler", nome: "quero ler", livros: de("quero") },
     // só as estantes que ela deixou públicas
@@ -115,13 +115,13 @@ export function estantesDela(p: Perfil, incluirPrivadas = false): EstanteDela[] 
 
 export function EstantesDela({ p, base, nome, propria }: { p: Perfil; base: string; nome: string; propria?: boolean }) {
   const lista = estantesDela(p, propria);
-  if (!lista.length) return null;
+  if (!lista.length) return <p className="text-[15px] text-[var(--suave)]">{propria ? "suas estantes aparecem aqui quando você guardar o primeiro livro." : "nenhuma estante à mostra."}</p>;
   return (
-    <section aria-labelledby="estantes-dela" className="mt-8">
+    <section aria-labelledby="estantes-dela">
       <h2 id="estantes-dela" className="sr-only">
         {propria ? "suas estantes" : `estantes de ${nome}`}
       </h2>
-      <ul className="space-y-9">
+      <ul className="space-y-9 lg:grid lg:grid-cols-2 lg:gap-x-10 lg:gap-y-10 lg:space-y-0 [&>li]:min-w-0">
         {lista.map((e) => (
           <li key={e.id} className="group">
             <Link href={`${base}/estantes/${e.id}`} className="block">

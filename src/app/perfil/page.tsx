@@ -4,6 +4,8 @@ import { useEffect, useState, type CSSProperties } from "react";
 import { AppShell } from "@/components/AppShell";
 import { useModoEscuro } from "@/components/Aparencia";
 import { useHidratado } from "@/components/PerfilHidratacao";
+import { AbaConquistas } from "@/components/conquistas/Conquistas";
+import { JornadaEmFaixas } from "@/components/numeros/jornada/JornadaEmFaixas";
 import { EstantesDela } from "@/components/perfil/DaAmiga";
 import { PerfilEditorial, type AbaDoPerfil } from "@/components/perfil/PerfilEditorial";
 import { ResenhasLista } from "@/components/perfil/ResenhasLista";
@@ -12,13 +14,13 @@ import { contagemSeguidores, useConsulta, useMeuId } from "@/lib/social";
 import { estanteDoPerfil } from "@/lib/temas";
 import { estiloDoPerfil } from "@/lib/tema";
 
-const ABAS: AbaDoPerfil[] = ["geral", "resenhas"];
+const ABAS: AbaDoPerfil[] = ["geral", "estantes", "jornada", "conquistas", "resenhas"];
 const daUrl = (): AbaDoPerfil => {
   const a = new URLSearchParams(window.location.search).get("aba") as AbaDoPerfil | null;
   return a && ABAS.includes(a) ? a : "geral";
 };
 
-/** o seu perfil: identidade literária + jornada, resenhas e estantes (cada aba com endereço próprio) */
+/** o seu perfil: perfil, estantes, jornada e conquistas (cada aba com endereço próprio) */
 export default function PerfilPage() {
   const hidratado = useHidratado();
   const p = usePerfil();
@@ -29,7 +31,8 @@ export default function PerfilPage() {
   useEffect(() => {
     const voltar = () => {
       const q = new URLSearchParams(window.location.search);
-      if (q.get("aba") === "jornada") {
+      // links antigos que apontavam para uma seção da jornada continuam valendo
+      if (q.get("aba") === "jornada" && (q.has("secao") || window.location.hash)) {
         if (window.location.hash === "#desafios") { window.location.replace("/desafios"); return; }
         const secao = q.get("secao");
         q.delete("aba"); q.delete("secao");
@@ -74,6 +77,8 @@ export default function PerfilPage() {
         conteudoAba={{
           resenhas: <ResenhasLista />,
           estantes: <EstantesDela p={p} base="" nome="" propria />,
+          jornada: <div className="-mx-5 -mt-5 lg:-mx-10 lg:-mt-8"><JornadaEmFaixas naAba /></div>,
+          conquistas: <AbaConquistas livros={p.livros} meta={p.meta} proprio />,
         }}
       />
       </div>

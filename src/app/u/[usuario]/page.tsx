@@ -8,6 +8,7 @@ import { AppShell } from "@/components/AppShell";
 import { CapaLivro } from "@/components/CapaLivro";
 import { PerfilEditorial, type AbaDoPerfil } from "@/components/perfil/PerfilEditorial";
 import { EstantesDela } from "@/components/perfil/DaAmiga";
+import { AbaConquistas } from "@/components/conquistas/Conquistas";
 import { JornadaEmFaixas } from "@/components/numeros/jornada/JornadaEmFaixas";
 import { ResenhasDela } from "@/components/perfil/ResenhasDela";
 import {
@@ -141,7 +142,7 @@ function SecaoMatch({
   );
 }
 
-const ABAS_DELA: AbaDoPerfil[] = ["geral", "estantes", "jornada", "resenhas"];
+const ABAS_DELA: AbaDoPerfil[] = ["geral", "estantes", "jornada", "conquistas", "resenhas"];
 const abaDaUrl = (): AbaDoPerfil => {
   const a = new URLSearchParams(window.location.search).get("aba") as AbaDoPerfil | null;
   return a && ABAS_DELA.includes(a) ? a : "geral";
@@ -265,7 +266,8 @@ function PerfilDela({ usuario }: { usuario: string }) {
         onAba={mudarAba}
         conteudoAba={{
           // a jornada já traz as próprias margens
-          jornada: <div className="-mx-5 -mt-5 lg:-mx-10 lg:-mt-8"><JornadaEmFaixas de={{ livros: p.livros, meta: p.meta || null }} /></div>,
+          jornada: <div className="-mx-5 -mt-5 lg:-mx-10 lg:-mt-8"><JornadaEmFaixas naAba de={{ livros: p.livros, meta: p.meta || null }} /></div>,
+          conquistas: <AbaConquistas livros={p.livros} meta={p.meta} proprio={false} nome={nomeCurto} />,
           resenhas: <ResenhasDela livros={p.livros} fixada={p.resenhaFixada} />,
           estantes: <EstantesDela p={p} base={base} nome={nomeCurto} />,
         }}

@@ -97,7 +97,30 @@ const proximas = (lista: Serie[], quantas: number) =>
 
 // ───────── detalhe (toque num selo) ─────────
 
-function Detalhe({ c, fechar }: { c: Serie; fechar: () => void }) {
+function Detalhe({ c, fechar, proprio }: { c: Serie; fechar: () => void; proprio: boolean }) {
+  const selo = useRef<HTMLDivElement>(null);
+  const [enviando, setEnviando] = useState(false);
+  async function compartilhar() {
+    const svg = selo.current?.querySelector("svg");
+    if (!svg || enviando) return;
+    setEnviando(true);
+    try {
+      const png = await imagemDoSelo(svg, { id: c.desenho, momento: "conquista", nivel: c.ganhos, nome: c.nome, frase: c.texto }, "CONQUISTA");
+      const arquivo = new File([png], "bookside-conquista.png", { type: "image/png" });
+      if (navigator.canShare?.({ files: [arquivo] })) await navigator.share({ files: [arquivo] });
+      else {
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(png);
+        a.download = arquivo.name;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+      }
+    } catch {
+      /* a pessoa desistiu de compartilhar */
+    } finally {
+      setEnviando(false);
+    }
+  }
   useEffect(() => {
     const t = (e: KeyboardEvent) => e.key === "Escape" && fechar();
     document.addEventListener("keydown", t);
@@ -107,7 +130,7 @@ function Detalhe({ c, fechar }: { c: Serie; fechar: () => void }) {
     <div className="fixed inset-0 z-[80]">
       <button type="button" aria-label="Fechar" onClick={fechar} className="absolute inset-0 size-full bg-[#27272566]" />
       <section role="dialog" aria-modal aria-label={c.titulo} className="absolute inset-x-0 bottom-0 mx-auto max-h-[85dvh] max-w-[480px] overflow-y-auto rounded-t-[28px] bg-creme-quente px-5 pt-7 pb-[max(28px,env(safe-area-inset-bottom))] text-center text-ameixa">
-        <div className="flex justify-center"><SeloConquista id={c.desenho} nivel={c.ganhos} progresso={c.progresso} tamanho={120} /></div>
+        <div ref={selo} className="flex justify-center"><SeloConquista id={c.desenho} nivel={c.ganhos} progresso={c.progresso} tamanho={120} /></div>
         <p className="mt-3.5 font-revista text-[24px] leading-tight">{c.titulo}</p>
         <p className="mt-1.5 text-[15px] text-cinza">{c.texto}</p>
         <ul className="mt-4 divide-y divide-linha text-left">
@@ -129,119 +152,99 @@ function Detalhe({ c, fechar }: { c: Serie; fechar: () => void }) {
             </ul>
           </details>
         ) : null}
-        <button type="button" onClick={fechar} className="mt-5 min-h-11 w-full rounded-full border border-linha text-[15px] font-semibold">Fechar</button>
+        {proprio && c.ganhos ? <button type="button" disabled={enviando} onClick={compartilhar} className="mt-5 min-h-11 w-full rounded-full bg-bordo text-[15px] font-semibold text-creme">compartilhar</button> : null}
+        <button type="button" onClick={fechar} className="mt-2 min-h-11 w-full rounded-full border border-linha text-[15px] font-semibold">fechar</button>
       </section>
     </div>,
     document.body,
   );
 }
 
-// ───────── no perfil ─────────
+// ───────── a coleção (aba do perfil e /conquistas) ─────────
 
-export function ConquistasNoPerfil({ livros, meta, proprio, nome }: { livros: LivroSalvo[]; meta: number | null; proprio: boolean; nome?: string }) {
-  const lista = useColecao(proprio, livros, meta);
-  const [aberta, setAberta] = useState<string | null>(null);
-  const ganhas = lista.filter((c) => c.ganhos);
-  const prox = proprio ? proximas(lista, 1)[0] : undefined;
-  if (!proprio && !ganhas.length) return null;
-  const c = lista.find((x) => x.id === aberta);
+function Selo({ c, abrir }: { c: Serie; abrir: () => void }) {
   return (
-    <section aria-labelledby="conquistas" className="rounded-[24px] bg-[var(--cartao,var(--color-creme-quente))] py-4 shadow-[0_0_0_1px_var(--linha,#deded6)]">
-      <div className="mb-2 flex min-h-9 items-center justify-between gap-3 px-4">
-        <h2 id="conquistas" className="text-[15px] leading-tight font-semibold text-[var(--tinta)]">conquistas</h2>
-        {proprio ? <Link href="/conquistas" className="flex min-h-9 items-center text-[13px] font-semibold text-[var(--acc)] hover:underline">ver todas</Link> : null}
-      </div>
-      {ganhas.length ? (
-        <div className="flex gap-1.5 overflow-x-auto px-2.5 [scrollbar-width:none]">
-          {ganhas.map((g) => (
-            <button key={g.id} type="button" onClick={() => setAberta(g.id)} className="flex w-[84px] flex-none flex-col items-center gap-1.5 text-center text-[12px] leading-tight font-medium text-[var(--tinta)]">
-              <SeloConquista id={g.desenho} nivel={g.ganhos} tamanho={68} />
-              <span>{g.nome}</span>
-            </button>
-          ))}
-        </div>
-      ) : (
-        <p className="px-4 text-[14px] text-[var(--suave)]">Os selos chegam sozinhos, conforme você lê.</p>
-      )}
-      {proprio ? (
-        <p className="mt-2.5 px-4 text-[14px] text-[var(--suave)]">
-          {ganhas.length} de {lista.length}
-          {prox?.proxima ? <> · a próxima: <b className="font-semibold text-[var(--tinta)]">{prox.proxima.nome}</b>, {prox.proxima.falta}</> : null}
-        </p>
-      ) : (
-        <p className="mt-2.5 px-4 text-[14px] text-[var(--suave)]">{ganhas.length === 1 ? `1 conquista de ${nome ?? "leitura"}` : `${ganhas.length} conquistas`}</p>
-      )}
-      {c ? <Detalhe c={c} fechar={() => setAberta(null)} /> : null}
-    </section>
-  );
-}
-
-// ───────── a coleção (/conquistas) ─────────
-
-function Linha({ c, abrir }: { c: Serie; abrir: () => void }) {
-  return (
-    <button type="button" onClick={abrir} className="flex min-h-[84px] w-full items-center gap-3.5 border-b border-linha py-1.5 text-left">
-      <SeloConquista id={c.desenho} nivel={c.ganhos} progresso={c.progresso} tamanho={64} />
-      <span className="min-w-0 flex-1">
-        <span className={`block text-[15px] font-semibold ${c.ganhos ? "" : "text-cinza"}`}>{c.titulo}</span>
-        <span className="mt-0.5 block text-[13px] leading-snug text-cinza">{c.texto}</span>
-      </span>
-      {c.niveis.length > 1 ? <span className="text-[12px] text-cinza">{c.ganhos}/{c.niveis.length}</span> : null}
+    <button type="button" onClick={abrir} className="flex min-w-0 flex-col items-center gap-1.5 text-center">
+      <SeloConquista id={c.desenho} nivel={c.ganhos} progresso={c.progresso} tamanho={76} />
+      <span className={`line-clamp-2 text-[12px] leading-tight font-semibold ${c.ganhos ? "" : "text-cinza"}`}>{c.ganhos ? c.nome : c.titulo}</span>
+      {c.niveis.length > 1 ? <span className="text-[11px] text-cinza">nível {c.ganhos} de {c.niveis.length}</span> : null}
     </button>
   );
 }
 
-/** o restante, recolhido por assunto */
-const GRUPOS: [string, TrilhaId[]][] = [
-  ["leituras e páginas", ["livros", "paginas", "tijolo", "maratona"]],
-  ["ritmo e metas", ["seguidos", "foco", "meta"]],
-  ["resenhas e gêneros", ["resenhas", "generos"]],
-  ["pelo mundo", ["paises"]],
-  ["com outras pessoas", ["amigos"]],
-];
+function Grade({ titulo, itens, abrir }: { titulo: string; itens: Serie[]; abrir: (id: string) => void }) {
+  if (!itens.length) return null;
+  return (
+    <section>
+      <Titulo>{titulo}</Titulo>
+      <div className="mt-3 grid grid-cols-3 gap-x-2 gap-y-5 sm:grid-cols-4 lg:grid-cols-5">
+        {itens.map((x) => <Selo key={x.id} c={x} abrir={() => abrir(x.id)} />)}
+      </div>
+    </section>
+  );
+}
 
-export function ColecaoConquistas() {
+/** os selos de quem é o perfil: no seu, com o que falta; no de outra pessoa, só os já ganhos */
+export function AbaConquistas({ livros, meta, proprio, nome }: { livros: LivroSalvo[]; meta: number | null; proprio: boolean; nome?: string }) {
   const email = usePerfil((s) => s.email);
-  const livros = usePerfil((s) => s.livros);
-  const meta = usePerfil((s) => s.meta);
-  useEffect(() => { if (email) void consultarSocial(email); }, [email]);
-  const lista = useColecao(true, livros, meta);
+  useEffect(() => { if (proprio && email) void consultarSocial(email); }, [proprio, email]);
+  const lista = useColecao(proprio, livros, meta);
   const [aberta, setAberta] = useState<string | null>(null);
   const ganhas = lista.filter((c) => c.ganhos);
-  const perto = proximas(lista.filter((c) => !c.ganhos), 4);
-  const resto = lista.filter((c) => !c.ganhos && !perto.includes(c));
+  const faltam = proprio ? lista.filter((c) => !c.ganhos) : [];
+  const perto = proprio ? proximas(lista, 3) : [];
+  const niveis = lista.reduce((n, c) => n + c.niveis.length, 0);
+  const meus = lista.reduce((n, c) => n + c.ganhos, 0);
   const c = lista.find((x) => x.id === aberta);
-  const linha = (x: Serie) => <Linha key={x.id} c={x} abrir={() => setAberta(x.id)} />;
+  if (!proprio && !ganhas.length) return <p className="text-[15px] text-[var(--suave)]">{nome ?? "este leitor"} ainda não tem conquistas à mostra.</p>;
   return (
-    <div className="mx-auto w-full max-w-[640px] pb-10 text-ameixa">
-      <p className="px-5 text-[15px] leading-relaxed text-cinza">{ganhas.length} de {lista.length}. Elas chegam sozinhas, conforme você lê; as estrelinhas mostram os níveis.</p>
-      {ganhas.length ? (
-        <section className="px-5 pt-5">
-          <Titulo>suas</Titulo>
-          <div className="mt-1">{ganhas.map(linha)}</div>
-        </section>
-      ) : null}
-      {perto.length ? (
-        <section className="px-5 pt-7">
-          <Titulo>quase lá</Titulo>
-          <div className="mt-1">{perto.map(linha)}</div>
-        </section>
-      ) : null}
-      {resto.length ? (
-        <section className="px-5 pt-7">
-          <Titulo>para conquistar</Titulo>
-          {GRUPOS.map(([nome, desenhos]) => {
-            const itens = resto.filter((x) => desenhos.includes(x.desenho));
-            return itens.length ? (
-              <details key={nome} className="border-b border-linha">
-                <summary className="flex min-h-12 cursor-pointer items-center justify-between gap-3 text-[15px] font-semibold">{nome}<span className="text-[12px] font-normal text-cinza">{itens.length}</span></summary>
-                <div className="pl-1">{itens.map(linha)}</div>
-              </details>
-            ) : null;
-          })}
-        </section>
-      ) : null}
-      {c ? <Detalhe c={c} fechar={() => setAberta(null)} /> : null}
+    <div className="space-y-7 lg:grid lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start lg:gap-10 lg:space-y-0">
+      <aside className="space-y-5 lg:order-2">
+        <div className="rounded-[22px] border border-linha bg-creme-quente p-4 text-ameixa">
+          <p className="text-[13px] text-cinza">a coleção</p>
+          <p className="mt-0.5 text-[15px]"><b className="mr-1.5 font-revista text-[30px] leading-none font-medium text-bordo">{ganhas.length}</b>{proprio ? `de ${lista.length} selos` : ganhas.length === 1 ? "selo" : "selos"}</p>
+          {proprio && niveis ? (
+            <>
+              <span aria-hidden className="mt-3 block h-1.5 overflow-hidden rounded-full bg-linha"><span className="block h-full rounded-full bg-bordo" style={{ width: `${(meus / niveis) * 100}%` }} /></span>
+              <p className="mt-1.5 text-[12px] text-cinza">{meus} de {niveis} níveis</p>
+            </>
+          ) : null}
+        </div>
+        {perto.length ? (
+          <section>
+            <Titulo>próximas</Titulo>
+            <ul className="mt-2 divide-y divide-linha">
+              {perto.map((x) => (
+                <li key={x.id}>
+                  <button type="button" onClick={() => setAberta(x.id)} className="flex w-full items-center gap-3 py-2.5 text-left">
+                    <SeloConquista id={x.desenho} nivel={x.ganhos} progresso={x.progresso} tamanho={48} />
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-[14px] font-semibold">{x.proxima?.nome ?? x.titulo}</span>
+                      {x.proxima ? <span className="block text-[12px] text-cinza">{x.proxima.falta}</span> : null}
+                      <span aria-hidden className="mt-1.5 block h-1 overflow-hidden rounded-full bg-linha"><span className="block h-full rounded-full bg-bordo" style={{ width: `${(x.progresso ?? 0) * 100}%` }} /></span>
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
+      </aside>
+      <div className="space-y-8 lg:order-1">
+        <Grade titulo="conquistados" itens={ganhas} abrir={setAberta} />
+        <Grade titulo="a conquistar" itens={faltam} abrir={setAberta} />
+      </div>
+      {c ? <Detalhe c={c} proprio={proprio} fechar={() => setAberta(null)} /> : null}
+    </div>
+  );
+}
+
+export function ColecaoConquistas() {
+  const livros = usePerfil((s) => s.livros);
+  const meta = usePerfil((s) => s.meta);
+  return (
+    <div className="mx-auto w-full max-w-[1000px] px-5 pb-10 text-ameixa">
+      <AbaConquistas livros={livros} meta={meta} proprio />
     </div>
   );
 }
@@ -267,7 +270,7 @@ const carregar = (src: string) =>
   });
 
 /** a imagem para os stories: fundo bordô, o selo, o nome e a marca */
-async function imagemDoSelo(svg: SVGSVGElement, c: Festa): Promise<Blob> {
+async function imagemDoSelo(svg: SVGSVGElement, c: Festa, rotulo = "NOVA CONQUISTA"): Promise<Blob> {
   const W = 1080, H = 1920;
   const cv = document.createElement("canvas");
   cv.width = W;
@@ -290,7 +293,7 @@ async function imagemDoSelo(svg: SVGSVGElement, c: Festa): Promise<Blob> {
   ctx.fillStyle = "#f1dfa0";
   ctx.font = `600 34px ${sans}`;
   ctx.letterSpacing = "6px";
-  ctx.fillText("NOVA CONQUISTA", W / 2, 420);
+  ctx.fillText(rotulo, W / 2, 420);
   ctx.letterSpacing = "0px";
   ctx.shadowColor = "rgba(0,0,0,.35)";
   ctx.shadowBlur = 60;

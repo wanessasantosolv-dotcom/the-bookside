@@ -4,12 +4,13 @@ import Link from "next/link";
 import { useCallback, useMemo, useState, type ReactNode } from "react";
 import { CapaAuto } from "@/components/CapaAuto";
 import { useModoEscuro } from "@/components/Aparencia";
-import { contar, juntar, nomeDePessoa } from "@/components/numeros/jornada/Pecas";
+import { juntar, nomeDePessoa } from "@/components/numeros/jornada/Pecas";
 import { Voltar } from "@/components/Voltar";
 import { Carteirinha, CompartilharCarteirinha } from "./Carteirinha";
-import { ConquistasNoPerfil } from "@/components/conquistas/Conquistas";
 import { autoriaConhecida } from "@/lib/autores";
-import { calcularNumeros } from "@/lib/numeros";
+import { paginasDoLivro } from "@/lib/numeros";
+import { leiturasConcluidas } from "@/lib/leituras";
+import { formatos } from "@/lib/formatos";
 import { capaDe, leiturasDoAno } from "@/lib/caderno";
 import { estrelas, porDataDeLeitura } from "@/lib/estantes";
 import { generoGenerico, generosDoCatalogo } from "@/lib/generos";
@@ -20,13 +21,14 @@ import { usePerfil, type LivroSalvo, type Perfil } from "@/lib/perfil-store";
 import { ehCarta, nomeDaCarta, type CartaId } from "@/lib/entrelinhas";
 
 /*
- * O perfil: a carteirinha no topo e, embaixo, tudo corrido numa página só
- * (lendo agora, últimas leituras, resenhas). O mesmo componente serve o seu
- * perfil e o de outra pessoa; jornada, estantes e a lista de resenhas abrem
- * a partir daqui, com volta para o perfil.
+ * O perfil: a carteirinha no topo e quatro abas (perfil, estantes, jornada,
+ * conquistas). O mesmo componente serve o seu perfil e o de outra pessoa; a
+ * lista de resenhas abre a partir do perfil e das estantes.
  */
 
-export type AbaDoPerfil = "geral" | "jornada" | "resenhas" | "estantes";
+export type AbaDoPerfil = "geral" | "estantes" | "jornada" | "conquistas" | "resenhas";
+
+const ABAS: { id: AbaDoPerfil; nome: string }[] = [{ id: "geral", nome: "perfil" }, { id: "estantes", nome: "estantes" }, { id: "jornada", nome: "jornada" }, { id: "conquistas", nome: "conquistas" }];
 
 const titulo = "text-[15px] leading-tight font-semibold text-[var(--tinta)] ";
 const linhaSecao = "mb-2 flex min-h-9 items-center justify-between gap-3";
@@ -117,6 +119,23 @@ function LendoAgora({ lendo, proprio }: { lendo: LivroSalvo[]; proprio: boolean 
   );
 }
 
+function Favoritos({ favoritos, proprio, base }: { favoritos: LivroSalvo[]; proprio: boolean; base: string }) {
+  if (!favoritos.length) return proprio ? <Secao id="t-favoritos" nome="favoritos"><Convite href="/perfil/favoritos" texto="escolher seus favoritos" /></Secao> : null;
+  return (
+    <Secao id="t-favoritos" nome="favoritos" acao={<Link href={proprio ? "/perfil/favoritos" : `${base}/estantes/favoritos`} className={linkSecao}>{proprio ? "escolher" : "ver"}</Link>}>
+      <ul className={`grid gap-2.5 sm:grid-cols-6 lg:gap-3 ${favoritos.length > 4 ? "grid-cols-3" : "grid-cols-4"}`}>
+        {favoritos.map((l) => (
+          <li key={l.id}>
+            <Link href={`/livro/${l.id}`} aria-label={`${l.titulo}, de ${l.autor}`} className="block">
+              <CapaAuto livro={l} className="aspect-[2/3] w-full shadow-md [&>span:last-child]:hidden" />
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </Secao>
+  );
+}
+
 function UltimasLeituras({ lidos, href }: { lidos: LivroSalvo[]; href: string }) {
   if (!lidos.length) return null;
   return (
@@ -195,25 +214,24 @@ function Afinidade({ match, favoritosDela }: { match: Match; favoritosDela: Livr
   const temAlgo = match.emComum.length || match.generos.length || match.autorias.length || favEmComum.length;
   if (!temAlgo) return null;
   const capas = [...match.amaram, ...match.emComum].filter((l, i, t) => t.findIndex((x) => x.id === l.id) === i);
+  const linhas = [
+    match.emComum.length ? { r: match.emComum.length === 1 ? "livro lido em comum" : "livros lidos em comum", v: String(match.emComum.length) } : null,
+    favEmComum.length ? { r: favEmComum.length === 1 ? "favorito em comum" : "favoritos em comum", v: favEmComum.map((l) => l.titulo).join(", ") } : null,
+    match.generos.length ? { r: "gêneros", v: match.generos.slice(0, 3).join(", ") } : null,
+    match.autorias.length ? { r: "autorias", v: match.autorias.slice(0, 3).join(", ") } : null,
+  ].filter((x): x is { r: string; v: string } => !!x);
   return (
-    <details className="group">
-      <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 [&::-webkit-details-marker]:hidden">
-        <span className="min-w-0 text-[15px]">
-          {suficiente ? <><span className="mr-2 text-[24px] leading-none font-medium text-[var(--acc)] tabular-nums">{match.pontos}%</span>vocês combinam</> : "o que vocês têm em comum"}
-        </span>
-        <span className="flex flex-none items-center gap-1.5">
-          {capas.slice(0, 3).map((l) => <span key={l.id} className="w-[30px]"><CapaAuto livro={l} className="w-full [&>span:last-child]:hidden" /></span>)}
-          <svg aria-hidden width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="ml-1 text-[var(--suave)] transition-transform group-open:rotate-180"><path d="m6 9 6 6 6-6" /></svg>
-        </span>
-      </summary>
-      <ul className="space-y-1 pt-1 pb-2 text-[14px]">
-        {match.emComum.length ? <li>{match.emComum.length} {match.emComum.length === 1 ? "livro lido em comum" : "livros lidos em comum"}</li> : null}
-        {favEmComum.length ? <li>{favEmComum.length} {favEmComum.length === 1 ? "favorito em comum" : "favoritos em comum"}</li> : null}
-        {match.concordam ? <li>{match.concordam} com notas quase iguais</li> : null}
-        {match.generos.length ? <li>gêneros em comum: {match.generos.slice(0, 3).join(", ")}</li> : null}
-        {match.autorias.length ? <li>autorias em comum: {match.autorias.slice(0, 3).join(", ")}</li> : null}
-      </ul>
-    </details>
+    <Secao id="t-comum" nome="em comum">
+      {suficiente ? <p className="text-[15px]"><span className="mr-2 font-revista text-[28px] leading-none text-[var(--acc)] tabular-nums">{match.pontos}%</span>vocês combinam</p> : null}
+      <dl className="mt-1.5 space-y-1 text-[14px]">
+        {linhas.map((x) => <div key={x.r} className="flex gap-2"><dt className="flex-none text-[var(--suave)]">{x.r}</dt><dd className="min-w-0 break-words">{x.v}</dd></div>)}
+      </dl>
+      {capas.length ? (
+        <ul className="mt-2.5 flex gap-2">
+          {capas.slice(0, 6).map((l) => <li key={l.id} className="w-[44px]"><Link href={`/livro/${l.id}`} aria-label={l.titulo} className="block"><CapaAuto livro={l} className="w-full [&>span:last-child]:hidden" /></Link></li>)}
+        </ul>
+      ) : null}
+    </Secao>
   );
 }
 
@@ -341,54 +359,35 @@ export function PerfilEditorial({
   const modoEscuro = useModoEscuro();
   const base = `/u/${p.usuario}`;
   const nome = p.nome || p.usuario || "leitor";
-  const ano = new Date().getFullYear();
   const favoritos = (p.favoritos ?? []).map((id) => p.livros.find((l) => l.id === id)).filter((l): l is LivroSalvo => !!l).slice(0, 6);
   const lendo = p.livros.filter((l) => !l.status || l.status === "lendo");
   const lidos = p.livros.filter((l) => l.status === "lido").sort(porDataDeLeitura);
-  const noAno = useMemo(() => calcularNumeros(p.livros, null, ano).total, [p.livros, ano]);
   const abrir = (a: AbaDoPerfil) => { onAba(a); window.scrollTo(0, 0); };
-
-  const abasPublicas = (["geral", "estantes", "jornada", "resenhas"] as const);
-  const navegacaoPublica = !proprio ? (
-    <nav aria-label="Seções do perfil" className="mt-4 grid grid-cols-4 border-y border-[var(--linha)]">
-      {abasPublicas.map((a) => (
-        <button key={a} type="button" aria-current={aba === a ? "page" : undefined} onClick={() => abrir(a)} className={`min-h-12 border-b-2 px-1 font-revista text-[15px] sm:text-[17px] ${aba === a ? "border-[var(--acc)] font-semibold text-[var(--acc)]" : "border-transparent text-[var(--suave)] hover:text-[var(--acc)]"}`}>
-          {a === "geral" ? "perfil" : a}
-        </button>
-      ))}
-    </nav>
-  ) : null;
-
-  if (proprio && aba !== "geral")
-    return (
-      <div className="min-h-dvh bg-[var(--papel)] pb-12 text-[var(--tinta)]">
-        <div className="mx-auto w-full max-w-[980px] lg:px-10">
-          <header className="flex items-center gap-3 px-5 pt-3 lg:px-2 lg:pt-8">
-            <button type="button" onClick={() => abrir("geral")} className="flex min-h-11 min-w-0 items-center gap-2.5 text-[15px] font-semibold">
-              <span aria-hidden className="text-[20px] leading-none text-[var(--acc)]">‹</span>
-              <span className="sr-only">voltar para o perfil</span>
-              {proprio ? <span className="text-[var(--acc)]">perfil</span> : <><Foto p={p} tamanho={32} /><span className="truncate">{nome}</span></>}
-            </button>
-          </header>
-          <div className="px-5 pt-5 lg:px-2 lg:pt-8">{conteudoAba[aba]}</div>
-        </div>
-      </div>
-    );
+  // os números da carteirinha contam todo o histórico, releituras inclusive
+  const concluidas = useMemo(() => leiturasConcluidas(p.livros), [p.livros]);
+  const historico = {
+    livros: concluidas.length,
+    paginas: concluidas.reduce((n, l) => n + (paginasDoLivro(l) ?? 0), 0),
+    resenhas: p.livros.filter((l) => l.resenha?.trim()).length,
+  };
 
   const gostos = gostosDe(p);
   const autor = autorMaisLido(lidos);
+  const formato = formatos.map((f) => ({ f, n: concluidas.filter((l) => l.formato === f.id).length })).sort((a, b) => b.n - a.n)[0];
   const carta = p.cartaLiteraria;
   const pessoa = { nome, foto: p.foto, frase: p.frase, tema: p.tema, capaImagem: p.capaImagem, capaPosY: p.capaPosY, favoritos };
   const dados = [
-    ...(gostos ? [{ rotulo: "gosta de", valor: gostos }] : proprio ? [{ rotulo: "gosta de", valor: <Link href="/criar-perfil/gostos" className="underline underline-offset-4">contar o que gosta de ler</Link> }] : []),
-    ...(autor ? [{ rotulo: "mais leu", valor: nomeDePessoa(autor) }] : []),
-    ...(noAno ? [{ rotulo: `em ${ano}`, valor: contar(noAno) }] : []),
-    ...(ehCarta(carta?.carta) ? [{ rotulo: "carta", valor: <Link href={proprio ? "/nas-entrelinhas?ver=carta" : `/nas-entrelinhas?carta=${carta!.carta}${carta!.forma ? `&forma=${carta!.forma}` : ""}`} className="underline underline-offset-4">{nomeDaCarta(carta!.carta as CartaId, carta!.forma)}</Link> }] : []),
+    ...(ehCarta(carta?.carta) ? [{ rotulo: "carta literária", valor: <Link href={proprio ? "/nas-entrelinhas?ver=carta" : `/nas-entrelinhas?carta=${carta!.carta}${carta!.forma ? `&forma=${carta!.forma}` : ""}`} className="underline underline-offset-4">{nomeDaCarta(carta!.carta as CartaId, carta!.forma)}</Link> }] : []),
+    ...(gostos ? [{ rotulo: "gêneros favoritos", valor: gostos }] : proprio ? [{ rotulo: "gêneros favoritos", valor: <Link href="/criar-perfil/gostos" className="underline underline-offset-4">contar o que gosta de ler</Link> }] : []),
+    ...(autor ? [{ rotulo: "autor mais lido", valor: nomeDePessoa(autor) }] : []),
+    ...(formato.n ? [{ rotulo: "lê mais", valor: formato.f.onde }] : []),
   ];
+  // a lista de resenhas faz parte das estantes
+  const marcada: AbaDoPerfil = aba === "resenhas" ? "estantes" : aba;
 
   return (
     <div className="min-h-dvh bg-[var(--papel)] pb-12 text-[var(--tinta)]">
-      <div className="mx-auto w-full max-w-[1080px] lg:px-10">
+      <div className="mx-auto w-full max-w-[1120px] lg:px-10">
         <header className="flex h-14 items-center justify-between pr-2 pl-5 lg:h-20 lg:px-0">
           {proprio ? <span className="text-[20px] font-medium tracking-[-.02em] lg:text-[26px]">perfil</span> : <Voltar padrao="/comunidade" className="-ml-2 flex min-h-11 items-center px-2 text-[15px] font-semibold text-[var(--acc)]" />}
           {proprio ? (
@@ -405,49 +404,64 @@ export function PerfilEditorial({
         </header>
 
         <div className="px-5 lg:px-0">
-          <div>
-            <Carteirinha
-              p={pessoa}
-              escuro={modoEscuro}
-              proprio={proprio}
-              sub={<Identificacao usuario={p.usuario} numeros={numeros} base={base} />}
-              citacao={p.citacaoPerfil}
-              dados={dados}
-              onCitacao={proprio ? () => setEscolhendo(true) : undefined}
-            />
-            {proprio ? null : <div className="mt-3 lg:max-w-[320px]">{acoesDela}</div>}
-            {!proprio && match ? <div className="mt-2 lg:max-w-[520px]"><Afinidade match={match} favoritosDela={favoritos} /></div> : null}
-          </div>
-          {navegacaoPublica}
-          {!proprio && aba !== "geral" ? (
-            <div className="pt-5 lg:pt-8">{conteudoAba[aba]}</div>
-          ) : <>
-          <div className="mt-6 lg:mt-9"><ConquistasNoPerfil livros={p.livros} meta={p.meta} proprio={proprio} nome={nome} /></div>
-          {proprio ? (
-            <Link href="/numeros" className="mt-3 flex min-h-14 items-center gap-3 border-y border-[var(--linha)]">
+          {aba === "geral" ? (
+            <>
+              <Carteirinha
+                p={pessoa}
+                escuro={modoEscuro}
+                proprio={proprio}
+                sub={<Identificacao usuario={p.usuario} numeros={numeros} base={base} />}
+                citacao={p.citacaoPerfil}
+                dados={dados}
+                historico={historico}
+                onCitacao={proprio ? () => setEscolhendo(true) : undefined}
+              />
+              {proprio ? null : <div className="mt-3 lg:max-w-[320px]">{acoesDela}</div>}
+            </>
+          ) : (
+            <div className="flex items-center gap-3">
+              <Foto p={p} tamanho={48} />
               <span className="min-w-0 flex-1">
-                <span className={`block ${titulo}`}>jornada</span>
-                <span className="block text-[13px] text-[var(--suave)]">seus números, calendário e retrospectivas</span>
+                <span className="block truncate text-[17px] leading-tight font-medium">{nome}</span>
+                <span className="block truncate text-[13px] text-[var(--suave)]">@{p.usuario}</span>
               </span>
-              <span aria-hidden className="text-[var(--acc)]">→</span>
-            </Link>
-          ) : null}
-          <div className="mt-6 min-w-0 space-y-7 lg:mt-9 lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-14 lg:space-y-0 [&>*]:min-w-0">
-            <div className="space-y-7">
-              <LendoAgora lendo={lendo} proprio={proprio} />
-              <UltimasLeituras lidos={lidos} href={proprio ? "/estantes/lidos" : `${base}/estantes/lidos`} />
+              {proprio ? null : <span className="flex-none">{acoesDela}</span>}
             </div>
-            <div className="space-y-7">
-            <Resenhas p={p} onTodas={() => abrir("resenhas")} />
-            {proprio ? <MeuCaderninho p={p} /> : null}
+          )}
+
+          <nav aria-label="Seções do perfil" className="mt-3 grid grid-cols-4 border-b border-[var(--linha)]">
+            {ABAS.map((a) => (
+              <button key={a.id} type="button" aria-current={marcada === a.id ? "page" : undefined} onClick={() => abrir(a.id)} className={`min-h-12 border-b-2 px-1 text-[14px] ${marcada === a.id ? "border-[var(--acc)] font-bold text-[var(--tinta)]" : "border-transparent text-[var(--suave)] hover:text-[var(--acc)]"}`}>
+                {a.nome}
+              </button>
+            ))}
+          </nav>
+
+          {aba !== "geral" ? (
+            <div className="pt-5 lg:pt-8">
+              {aba === "estantes" ? <button type="button" onClick={() => abrir("resenhas")} className="mb-5 flex min-h-11 w-full items-center justify-between border-y border-[var(--linha)] text-[15px] font-semibold">resenhas<span aria-hidden className="text-[var(--acc)]">→</span></button> : null}
+              {conteudoAba[aba]}
             </div>
-          </div>
-          </>}
+          ) : (
+            // no computador: capas de um lado, o resto numa coluna mais estreita
+            <div className="mt-6 flex flex-col gap-7 lg:mt-8 lg:grid lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-start lg:gap-x-12 [&>*]:min-w-0">
+              <div className="contents lg:flex lg:flex-col lg:gap-8">
+                <div className="order-1 empty:hidden"><Favoritos favoritos={favoritos} proprio={proprio} base={base} /></div>
+                <div className="order-3 empty:hidden"><UltimasLeituras lidos={lidos} href={proprio ? "/estantes/lidos" : `${base}/estantes/lidos`} /></div>
+              </div>
+              <div className="contents lg:flex lg:flex-col lg:gap-7">
+                {!proprio && match ? <div className="order-1 empty:hidden"><Afinidade match={match} favoritosDela={favoritos} /></div> : null}
+                <div className="order-2 empty:hidden"><LendoAgora lendo={lendo} proprio={proprio} /></div>
+                <div className="order-4 empty:hidden"><Resenhas p={p} onTodas={() => abrir("resenhas")} /></div>
+                {proprio ? <div className="order-5"><MeuCaderninho p={p} /></div> : null}
+              </div>
+            </div>
+          )}
         </div>
       </div>
 
       {escolhendo ? <EscolherCitacao onFechar={() => setEscolhendo(false)} /> : null}
-      {compartilhando ? <CompartilharCarteirinha p={pessoa} usuario={p.usuario} fechar={fecharCompartilhar} /> : null}
+      {compartilhando ? <CompartilharCarteirinha p={pessoa} usuario={p.usuario} historico={historico} fechar={fecharCompartilhar} /> : null}
     </div>
   );
 }

@@ -3,16 +3,14 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { CapaAuto } from "@/components/CapaAuto";
 import { ALTURA, Painel } from "@/components/compartilhar/Painel";
-import { Capa } from "@/components/story/Stories";
 import { coresDaCarteirinha } from "@/lib/carteirinha";
 import type { LivroSalvo } from "@/lib/perfil-store";
 import styles from "./carteirinha.module.css";
 
 /*
- * A carteirinha do leitor, no topo do perfil. Na frente: foto, nome, frase e
- * favoritos. Tocar vira: a citação, os gostos e os números do ano.
+ * A carteirinha do leitor, no topo do perfil. Na frente: foto, nome, frase e os
+ * números de todo o histórico. Tocar vira: a citação e os gostos.
  */
 
 function Foto({ foto, nome, tamanho }: { foto: string | null; nome: string; tamanho: number }) {
@@ -51,73 +49,72 @@ function FaixaDaCapa({ p, cor, className }: { p: Pessoa; cor: string; className:
   );
 }
 
+export type Historico = { livros: number; paginas: number; resenhas: number };
+
+const indicadores = (h: Historico) => [
+  { v: h.livros.toLocaleString("pt-BR"), r: h.livros === 1 ? "livro lido" : "livros lidos" },
+  { v: h.paginas.toLocaleString("pt-BR"), r: "páginas" },
+  { v: h.resenhas.toLocaleString("pt-BR"), r: h.resenhas === 1 ? "resenha" : "resenhas" },
+];
+
 /** o conteúdo da frente; serve também de prévia ao escolher a cor */
-export function Frente({ p, escuro, sub, proprio, estatica, toque, dados }: {
+export function Frente({ p, escuro, sub, proprio, estatica, toque, historico }: {
   p: Pessoa;
   escuro: boolean;
   sub?: ReactNode;
   proprio?: boolean;
   estatica?: boolean;
   toque?: ReactNode;
-  /** no computador, os gostos aparecem já na frente */
-  dados?: { rotulo: string; valor: ReactNode }[];
+  historico?: Historico;
 }) {
   const c = coresDaCarteirinha(p.tema, escuro);
   const cor = c.frente;
   const Nome = estatica ? "p" : "h1";
   const largo = !estatica;
-  // até quatro, capas grandes; com cinco ou seis, elas diminuem para caber na mesma linha
-  const vagas = Math.max(4, p.favoritos.length);
   return (
-    <div className="relative overflow-hidden rounded-[20px]" style={{ background: cor.fundo, color: cor.texto }}>
-      <FaixaDaCapa p={p} cor={c.capa} className={estatica ? "h-[84px]" : "h-[120px] lg:h-[170px]"} />
+    <div className="relative flex h-full flex-col overflow-hidden rounded-[20px]" style={{ background: cor.fundo, color: cor.texto }}>
+      <FaixaDaCapa p={p} cor={c.capa} className={`flex-none ${estatica ? "h-[56px]" : "h-[64px] lg:h-[84px]"}`} />
       {toque}
       {toque ? (
-        <span aria-hidden className="pointer-events-none absolute top-3 right-3 flex h-8 items-center gap-1.5 rounded-full bg-black/35 px-3 text-[13px] font-semibold text-white backdrop-blur-sm"><IconeVirar tamanho={14} className="flex-none" />virar</span>
+        <span aria-hidden className="pointer-events-none absolute top-3 right-3 flex h-8 items-center gap-1.5 rounded-full bg-black/45 px-3 text-[13px] font-semibold text-white"><IconeVirar tamanho={14} className="flex-none" />virar</span>
       ) : null}
-      <div className={`pointer-events-none relative px-5 pb-5 [&_a]:pointer-events-auto ${largo ? "lg:flex lg:items-end lg:gap-10 lg:px-8 lg:pb-7" : ""}`}>
-        <div className="min-w-0 flex-1">
-          <span className={`-mt-10 block w-fit rounded-full p-1 ${largo ? "lg:-mt-12" : ""}`} style={{ background: cor.fundo }}>
-            <Foto foto={p.foto} nome={p.nome} tamanho={largo ? 72 : 64} />
-          </span>
-          <Nome className={`mt-1.5 text-[24px] leading-[1.15] font-medium tracking-[-.025em] break-words ${largo ? "lg:text-[30px]" : ""}`}>{p.nome || "seu nome"}</Nome>
-          {sub}
-          <div className="mt-3" style={{ color: cor.acento }}>
-            {p.frase ? <p className={`font-revista text-[20px] leading-[1.3] break-words ${largo ? "lg:text-[24px]" : ""}`}>{p.frase}</p> : proprio && !estatica ? <Link href="/perfil/editar" className="inline-flex min-h-11 items-center text-[15px] font-semibold">escreva uma frase sua</Link> : null}
+      <div className={`pointer-events-none relative flex flex-1 flex-col px-5 pb-4 [&_a]:pointer-events-auto ${largo ? "lg:flex-row lg:gap-10 lg:px-7 lg:pb-5" : ""}`}>
+        <div className="min-w-0 lg:flex-1">
+          <div className="flex items-start gap-3">
+            <span className="-mt-8 block w-fit flex-none rounded-full p-1" style={{ background: cor.fundo }}>
+              <Foto foto={p.foto} nome={p.nome} tamanho={largo ? 72 : 60} />
+            </span>
+            <div className="min-w-0 pt-2">
+              <Nome className="text-[22px] leading-[1.15] font-medium tracking-[-.025em] break-words">{p.nome || "seu nome"}</Nome>
+              {sub}
+            </div>
           </div>
-          {dados?.length && largo ? (
-            <dl className="mt-4 hidden flex-wrap gap-x-8 gap-y-2 text-[14px] lg:flex">
-              {dados.map((d) => <div key={d.rotulo}><dt style={{ color: cor.acento }}>{d.rotulo}</dt><dd className="mt-0.5">{d.valor}</dd></div>)}
-            </dl>
-          ) : null}
+          <div className="mt-2" style={{ color: cor.acento }}>
+            {p.frase ? <p className="font-revista text-[17px] leading-[1.3] break-words">{p.frase}</p> : proprio && !estatica ? <Link href="/perfil/editar" className="inline-flex min-h-11 items-center text-[14px] font-semibold">escreva uma frase sua</Link> : null}
+          </div>
         </div>
-        <div className={`mt-5 ${largo ? "lg:mt-0 lg:w-[440px] lg:flex-none" : ""}`}>
-          {p.favoritos.length || proprio ? <p className="mb-2 text-[12px] font-semibold tracking-[.02em] uppercase" style={{ color: cor.acento }}>favoritos</p> : null}
-        <ul aria-label="favoritos" className="grid gap-2.5" style={{ gridTemplateColumns: `repeat(${vagas}, minmax(0, 1fr))` }}>
-          {p.favoritos.map((l) => {
-            const capa = <CapaAuto livro={l} className="aspect-[2/3] w-full [&>span:last-child]:hidden" />;
-            return <li key={l.id}>{estatica ? capa : <Link href={`/livro/${l.id}`} aria-label={`${l.titulo}, de ${l.autor}`} className="block">{capa}</Link>}</li>;
-          })}
-          {proprio && !p.favoritos.length
-            ? Array.from({ length: 4 }, (_, i) => (
-                <li key={i} aria-hidden={i > 0 || estatica}>
-                  <Link href="/perfil/favoritos" tabIndex={i || estatica ? -1 : undefined} aria-label="escolher seus favoritos" className="grid aspect-[2/3] place-items-center rounded-[3px] border border-dashed border-current text-[20px]">+</Link>
-                </li>
-              ))
-            : null}
-        </ul>
-        </div>
+        {historico ? (
+          <dl className={`mt-auto grid grid-cols-3 pt-3 ${largo ? "lg:w-[360px] lg:flex-none lg:self-end lg:pt-0" : ""}`}>
+            {indicadores(historico).map((x, i) => (
+              <div key={x.r} className="flex min-w-0 flex-col-reverse items-center px-1" style={i ? { borderLeft: `1px solid ${cor.texto}26` } : undefined}>
+                <dt className="text-[11px] opacity-70">{x.r}</dt>
+                <dd className="font-revista text-[24px] leading-none tabular-nums" style={{ color: cor.acento }}>{x.v}</dd>
+              </div>
+            ))}
+          </dl>
+        ) : null}
       </div>
     </div>
   );
 }
 
-export function Carteirinha({ p, escuro, proprio, sub, citacao, dados, onCitacao }: {
+export function Carteirinha({ p, escuro, proprio, sub, citacao, dados, historico, onCitacao }: {
   p: Pessoa;
   escuro: boolean;
   proprio: boolean;
   sub: ReactNode;
   citacao?: { texto: string; livro?: string; autor?: string } | null;
+  historico: Historico;
   /** as linhas do verso */
   dados: { rotulo: string; valor: ReactNode }[];
   /** no seu perfil: escolher ou trocar a citação */
@@ -130,30 +127,30 @@ export function Carteirinha({ p, escuro, proprio, sub, citacao, dados, onCitacao
     <section aria-label={`carteirinha de ${p.nome}`} className="[perspective:1400px]">
       <div className={styles.cartao} data-virada={virada}>
         <div inert={virada} className={`grid ${styles.lado} ${styles.frente}`}>
-          <Frente p={p} escuro={escuro} sub={sub} proprio={proprio} dados={dados} toque={toque("ver o verso da carteirinha")} />
+          <Frente p={p} escuro={escuro} sub={sub} proprio={proprio} historico={historico} toque={toque("ver o verso da carteirinha")} />
         </div>
         <div inert={!virada} className={`relative overflow-hidden ${face} ${styles.lado} ${styles.verso}`} style={{ background: verso.fundo, color: verso.texto }}>
           {toque("ver a frente da carteirinha")}
           <span aria-hidden className="pointer-events-none absolute top-3 right-3 flex h-8 items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold backdrop-blur-sm" style={{ background: `${verso.texto}1f` }}><IconeVirar tamanho={14} className="flex-none" />virar</span>
-          <div className="pointer-events-none relative flex flex-1 flex-col justify-center gap-2 py-8 [&_button]:pointer-events-auto">
+          <div className="pointer-events-none relative flex flex-1 flex-col justify-center gap-2 pt-3 pb-2 [&_button]:pointer-events-auto">
             <div className="min-w-0 pr-9">
-              <svg aria-hidden width="26" height="20" viewBox="0 0 26 20" fill="currentColor" className="mb-2" style={{ color: verso.acento, opacity: 0.55 }}><path d="M0 20V11.6C0 7.6 1.1 4.6 3.3 2.6 5.5.9 8 0 10.9 0l.8 3.4c-2 .5-3.5 1.4-4.5 2.6-1 1.2-1.5 2.7-1.5 4.4h5v9.6H0Zm13.9 0V11.6c0-4 1.1-7 3.3-9C19.4.9 21.9 0 24.8 0l.8 3.4c-2 .5-3.5 1.4-4.5 2.6-1 1.2-1.5 2.7-1.5 4.4h5v9.6h-10.7Z" /></svg>
+              <svg aria-hidden width="22" height="17" viewBox="0 0 26 20" fill="currentColor" className="mb-1.5" style={{ color: verso.acento, opacity: 0.55 }}><path d="M0 20V11.6C0 7.6 1.1 4.6 3.3 2.6 5.5.9 8 0 10.9 0l.8 3.4c-2 .5-3.5 1.4-4.5 2.6-1 1.2-1.5 2.7-1.5 4.4h5v9.6H0Zm13.9 0V11.6c0-4 1.1-7 3.3-9C19.4.9 21.9 0 24.8 0l.8 3.4c-2 .5-3.5 1.4-4.5 2.6-1 1.2-1.5 2.7-1.5 4.4h5v9.6h-10.7Z" /></svg>
               {citacao ? (
                 <blockquote>
-                  <p className={`line-clamp-6 font-revista leading-[1.35] break-words ${citacao.texto.length > 130 ? "text-[17px]" : "text-[22px]"}`}>{citacao.texto.replace(/^["“”'«]+|["“”'»]+$/g, "")}</p>
+                  <p className={`line-clamp-5 font-revista leading-[1.35] break-words ${citacao.texto.length > 130 ? "text-[17px]" : "text-[21px]"}`}>{citacao.texto.replace(/^["“”'«]+|["“”'»]+$/g, "")}</p>
                   <footer className="mt-2 text-[13px]" style={{ color: verso.acento }}>{[citacao.autor, citacao.livro].filter(Boolean).join(", ")}</footer>
                 </blockquote>
               ) : (
                 <p className="font-revista text-[19px] leading-[1.35]" style={{ color: verso.acento }}>guarde aqui uma frase que marcou uma leitura sua</p>
               )}
-              {onCitacao ? <button type="button" onClick={onCitacao} className="mt-3 min-h-11 text-[14px] font-semibold" style={{ color: verso.acento }}>{citacao ? "trocar citação" : "escolher uma citação"}</button> : null}
+              {onCitacao ? <button type="button" onClick={onCitacao} className="mt-1 min-h-9 text-[13px] font-semibold" style={{ color: verso.acento }}>{citacao ? "trocar citação" : "escolher uma citação"}</button> : null}
             </div>
           </div>
           {dados.length ? (
-            <dl className="pointer-events-none relative grid grid-cols-[auto_minmax(0,1fr)] gap-x-[18px] gap-y-2 border-t pt-4 text-[15px] leading-snug [&_a]:pointer-events-auto" style={{ borderColor: `${verso.texto}26` }}>
+            <dl className="pointer-events-none relative grid grid-cols-2 gap-x-4 gap-y-2.5 border-t pt-3 text-[14px] leading-snug [&_a]:pointer-events-auto" style={{ borderColor: `${verso.texto}26` }}>
               {dados.map((d) => (
-                <div key={d.rotulo} className="contents">
-                  <dt style={{ color: verso.acento }}>{d.rotulo}</dt>
+                <div key={d.rotulo} className="min-w-0">
+                  <dt className="text-[11px]" style={{ color: verso.acento }}>{d.rotulo}</dt>
                   <dd className="break-words">{d.valor}</dd>
                 </div>
               ))}
@@ -166,7 +163,7 @@ export function Carteirinha({ p, escuro, proprio, sub, citacao, dados, onCitacao
 }
 
 /** a carteirinha como imagem, para o story ou o post */
-export function CompartilharCarteirinha({ p, usuario, fechar }: { p: Pessoa; usuario: string; fechar: () => void }) {
+export function CompartilharCarteirinha({ p, usuario, historico, fechar }: { p: Pessoa; usuario: string; historico: Historico; fechar: () => void }) {
   const caixa = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const antes = document.activeElement as HTMLElement | null;
@@ -180,7 +177,6 @@ export function CompartilharCarteirinha({ p, usuario, fechar }: { p: Pessoa; usu
       antes?.focus({ preventScroll: true });
     };
   }, [fechar]);
-  const livros = p.favoritos.slice(0, 4);
   return createPortal(
     <div className="fixed inset-0 z-50 flex flex-col justify-end font-sans lg:flex-row">
       <button type="button" aria-label="Fechar compartilhar" tabIndex={-1} onClick={fechar} className="absolute inset-0 bg-black/40" />
@@ -191,7 +187,7 @@ export function CompartilharCarteirinha({ p, usuario, fechar }: { p: Pessoa; usu
         </header>
         <Painel
           nome="carteirinha"
-          versao={[p.nome, p.frase, p.tema, p.capaImagem?.length, ...livros.map((l) => l.id)].join("|")}
+          versao={[p.nome, p.frase, p.tema, p.capaImagem?.length, historico.livros, historico.paginas, historico.resenhas].join("|")}
           corInicial="capa"
           corDaCapa={coresDaCarteirinha(p.tema, false).primaria}
           escala={0.94}
@@ -199,7 +195,6 @@ export function CompartilharCarteirinha({ p, usuario, fechar }: { p: Pessoa; usu
             const story = formato === "story";
             const cc = coresDaCarteirinha(p.tema, false);
             const c = cc.frente;
-            const largura = story ? 66 : 54;
             return (
               <div ref={ref} style={{ width: 360, height: ALTURA[formato], boxSizing: "border-box", padding: story ? "64px 26px 58px" : "24px 26px 22px", overflow: "hidden", background: pal.fundo, color: pal.texto, fontFamily: "var(--font-sans)", textAlign: "left", display: "flex", flexDirection: "column", justifyContent: story ? "space-between" : "flex-start", gap: 16 }}>
                 {story ? <div className="font-revista" style={{ fontSize: 24, lineHeight: 1.2, color: pal.acento }}>minha carteirinha de leitor</div> : null}
@@ -210,7 +205,14 @@ export function CompartilharCarteirinha({ p, usuario, fechar }: { p: Pessoa; usu
                     <div style={{ marginTop: 6, fontSize: story ? 27 : 23, fontWeight: 500, letterSpacing: "-.025em", lineHeight: 1.15 }}>{p.nome}</div>
                     <div style={{ fontSize: 13 }}>@{usuario}</div>
                     {p.frase ? <div className="font-revista" style={{ marginTop: 10, fontSize: p.frase.length > 70 ? 17 : story ? 22 : 19, lineHeight: 1.3, color: c.acento }}>{p.frase}</div> : null}
-                    <div style={{ marginTop: story ? 20 : 14, display: "flex", gap: 8 }}>{livros.map((l) => <Capa key={l.id} l={l} largura={largura} sombra={false} />)}</div>
+                    <div style={{ marginTop: story ? 22 : 14, display: "flex" }}>
+                      {indicadores(historico).map((x, i) => (
+                        <div key={x.r} style={{ flex: 1, textAlign: "center", borderLeft: i ? `1px solid ${c.texto}26` : undefined }}>
+                          <div className="font-revista" style={{ fontSize: story ? 28 : 24, lineHeight: 1, color: c.acento }}>{x.v}</div>
+                          <div style={{ marginTop: 4, fontSize: 11 }}>{x.r}</div>
+                        </div>
+                      ))}
+                    </div>
                   </div>
                 </div>
                 <div style={{ marginTop: story ? 0 : "auto", display: "flex", alignItems: "center", justifyContent: "space-between", height: 22, color: pal.acento }}>

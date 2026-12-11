@@ -119,7 +119,7 @@ const PAIS_DE_HOJE: [RegExp, Pais][] = [
 const paisDeHoje = (p: Pais) => PAIS_DE_HOJE.find(([r]) => r.test(p.nome))?.[1] ?? p;
 
 /** sem `de`, a sua jornada; com `de`, a de outra pessoa, dentro do perfil dela e só para ver */
-export function JornadaEmFaixas({ de }: { de?: { livros: LivroSalvo[]; meta: number | null } } = {}) {
+export function JornadaEmFaixas({ de, naAba = false }: { de?: { livros: LivroSalvo[]; meta: number | null }; naAba?: boolean } = {}) {
   const hidratado = useHidratado();
   const meusLivros = usePerfil((s) => s.livros);
   const minhaMeta = usePerfil((s) => s.meta);
@@ -340,7 +340,7 @@ export function JornadaEmFaixas({ de }: { de?: { livros: LivroSalvo[]; meta: num
     <>
       <div inert={travada} className="flex flex-1 flex-col font-sans">
         <header className="flex h-[54px] flex-none items-center justify-between px-5 lg:h-20 lg:px-10">
-          {alheia ? <Titulo>jornada</Titulo> : <Titulo nivel="tela">jornada</Titulo>}
+          {naAba ? <span /> : alheia ? <Titulo>jornada</Titulo> : <Titulo nivel="tela">jornada</Titulo>}
           <span className="flex items-center gap-3">
             {alheia ? null : <Link href="/journal" className="flex h-9 items-center gap-1.5 rounded-full border border-bege px-3.5 text-[14px] font-semibold text-bordo hover:border-bordo">
               {novidade ? <Estrela className="size-3" /> : null}
