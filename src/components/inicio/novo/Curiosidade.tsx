@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useState } from "react";
 import { CapaAuto } from "@/components/CapaAuto";
 import { curiosidadeDoDia, type Escolha, type Item } from "@/lib/curiosidade-do-dia";
 import { guardado } from "@/lib/estantes-publicas";
@@ -18,27 +18,29 @@ async function buscar(): Promise<Item[]> {
   });
 }
 
-/** a que a pessoa já abriu hoje continua aberta */
-const ABERTA = "bookside-curiosidade-aberta";
+/** recolher vale apenas para a curiosidade do dia */
+const RECOLHIDA = "bookside-curiosidade-recolhida";
 
-/** uma por dia, fechada até a pessoa querer ver; a ordem de prioridade está em lib/curiosidade-do-dia */
+/** uma por dia, aberta por padrão; a ordem de prioridade está em lib/curiosidade-do-dia */
 export function Curiosidade({ className = "" }: { className?: string }) {
   const livros = usePerfil((s) => s.livros);
   const lendo = useMemo(() => livros.filter((l) => l.status === "lendo"), [livros]);
   const chaveLendo = lendo.map((l) => `${l.titulo}|${l.autor}`).join(";");
   const [escolha, setEscolha] = useState<Escolha | null>(null);
-  const [aberta, setAberta] = useState(false);
+  const [aberta, setAberta] = useState(true);
+  const conteudoId = useId();
   useEffect(() => {
     try {
-      setAberta(localStorage.getItem(ABERTA) === new Date().toDateString());
+      setAberta(localStorage.getItem(RECOLHIDA) !== new Date().toDateString());
     } catch {
       /* sem armazenamento */
     }
   }, []);
-  const abrir = () => {
-    setAberta(true);
+  const alternar = () => {
+    setAberta(!aberta);
     try {
-      localStorage.setItem(ABERTA, new Date().toDateString());
+      if (aberta) localStorage.setItem(RECOLHIDA, new Date().toDateString());
+      else localStorage.removeItem(RECOLHIDA);
     } catch {
       /* sem armazenamento */
     }
@@ -63,30 +65,31 @@ export function Curiosidade({ className = "" }: { className?: string }) {
   const meu = lendo.find((l) => l.titulo === obra);
   const de = escolha.rotulo.startsWith("em alta") ? "um livro em alta no mundo" : meu ? "do livro que você está lendo" : "curiosidade literária";
   const cabeca = (
-    <span className="flex items-center gap-3 text-left">
-      {meu ? <CapaAuto livro={meu} className="w-11 flex-none -rotate-3 shadow-md [&>span:last-child]:hidden" /> : <span aria-hidden className="grid size-11 flex-none place-items-center rounded-full bg-manteiga text-[22px] text-[#3b0716]">✸</span>}
+    <span className="flex items-center gap-2.5 text-left">
+      {meu ? <CapaAuto livro={meu} className="w-8 flex-none -rotate-3 shadow-md [&>span:last-child]:hidden" /> : <span aria-hidden className="grid size-8 flex-none place-items-center rounded-full bg-manteiga text-[17px] text-[#3b0716]">✸</span>}
       <span className="min-w-0 flex-1">
         <span className="block text-[11px] font-bold text-cinza">{de}</span>
-        <span className="line-clamp-2 font-revista text-[20px] leading-tight text-bordo italic">{obra ?? "do mundo dos livros"}</span>
+        <span className="line-clamp-2 font-revista text-[17px] leading-tight text-bordo italic">{obra ?? "do mundo dos livros"}</span>
       </span>
     </span>
   );
   return (
-    <section aria-label="curiosidade literária" className={`rounded-[22px] bg-manteiga/25 p-4 ${className}`}>
-      {aberta ? (
-        <div className="surgir">
-          {cabeca}
-          <p className="mt-3 font-revista text-[17px] leading-snug">{escolha.texto}</p>
-          <p className="mt-2 text-[12px] text-cinza">
-            fonte: {escolha.link ? <a href={escolha.link} target="_blank" rel="noreferrer" className="underline underline-offset-2">{escolha.fonte}</a> : escolha.fonte}
-          </p>
-        </div>
-      ) : (
-        <button type="button" onClick={abrir} aria-expanded={false} className="block w-full">
-          {cabeca}
-          <span className="mt-3 flex min-h-11 items-center justify-center gap-2 rounded-full border border-bordo/30 bg-creme-quente text-[14px] font-bold text-bordo">ver a curiosidade de hoje?</span>
-        </button>
-      )}
+    <section aria-label="curiosidade literária" className={`lg:self-start rounded-[18px] bg-manteiga/25 px-3.5 py-2.5 ${className}`}>
+      <button type="button" onClick={alternar} aria-expanded={aberta} aria-controls={conteudoId} className="flex min-h-11 w-full items-center gap-2 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bordo rounded-lg">
+        <span className="min-w-0 flex-1">{cabeca}</span>
+        <span className="grid size-8 flex-none place-items-center text-bordo" aria-hidden="true">
+          <svg viewBox="0 0 20 20" fill="none" width="18" height="18" className={`transition-transform motion-reduce:transition-none ${aberta ? "rotate-180" : ""}`}>
+            <path d="m5 8 5 5 5-5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </span>
+        <span className="sr-only">{aberta ? "recolher curiosidade" : "expandir curiosidade"}</span>
+      </button>
+      <div id={conteudoId} hidden={!aberta}>
+        <p className="mt-1.5 font-revista text-[15px] leading-snug">{escolha.texto}</p>
+        <p className="mt-1.5 text-[11px] text-cinza">
+          fonte: {escolha.link ? <a href={escolha.link} target="_blank" rel="noreferrer" className="underline underline-offset-2">{escolha.fonte}</a> : escolha.fonte}
+        </p>
+      </div>
     </section>
   );
 }

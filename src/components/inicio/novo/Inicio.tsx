@@ -97,10 +97,10 @@ export function InicioNovo() {
       <Saudacao className="-mb-3" />
       <ConvitesDoInicio />
       <Aniversario />
-      {/* o livro e a curiosidade lado a lado, da mesma altura; sem curiosidade, o livro ocupa tudo */}
+      {/* o livro e a curiosidade lado a lado; sem curiosidade, o livro ocupa tudo */}
       <div className="grid grid-cols-[minmax(0,1fr)_360px] gap-5 [&>*:only-child]:col-span-2">
         <Lendo />
-        <Curiosidade className="flex flex-col justify-center !rounded-[24px] !p-6" />
+        <Curiosidade />
       </div>
       <ComConta><AmigosLendo /></ComConta>
       <div className="grid grid-cols-[330px_minmax(0,1fr)] items-start gap-8">
