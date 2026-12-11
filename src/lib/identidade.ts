@@ -619,10 +619,21 @@ function clarinha(hex: string, claridade = 0.88) {
   return `hsl(${Math.round(matiz * 60)} ${Math.round(Math.min(1, saturacao) * 100)}% ${Math.round(claridade * 100)}%)`;
 }
 
+/**
+ * A letra do nome do clube muda com o tema; o resto da tela segue o app. Nos temas
+ * de letra sem serifa, o nome sai na serifada do app (a sem serifa ficava pesada).
+ */
+export function letraDoNome(id: TipografiaId) {
+  const t = TIPOGRAFIAS.find((x) => x.id === id) ?? TIPOGRAFIAS[0];
+  if (t.id === "moderna" || t.id === "limpa") return { familia: TIPOGRAFIAS[0].familia, peso: 500 };
+  return { familia: t.familia, peso: t.id === "rascunho" ? 400 : Math.min(500, t.peso) };
+}
+
 export function estiloDaIdentidade(id: Identidade, modoEscuro = modoEscuroAtual()): CSSProperties {
   const p = paletaDe(id, modoEscuro);
   const perfil = temaApp(id.tema);
   const t = temaDoId(id.tema);
+  const nome = letraDoNome(id.tipografia ?? t.tipografia);
   const escura = ehEscura(p);
   const hover = misturar(p.primaria, escura ? "#FFFFFF" : "#000000", 0.85);
   const on = contraste(p.fundo, p.primaria) >= contraste("#FFFFFF", p.primaria) ? p.fundo : contraste("#FFFFFF", p.primaria) > contraste("#111111", p.primaria) ? "#FFFFFF" : "#111111";
@@ -652,9 +663,8 @@ export function estiloDaIdentidade(id: Identidade, modoEscuro = modoEscuroAtual(
     "--club-chart-3": ajustarContraste(p.destaque, p.fundo, 2),
     "--club-shelf-color": corDaEstante(id, p),
     "--club-decoration-color": misturar(p.primaria, p.fundo, 0.35),
-    // os temas mudam cor, estampa e selo; a letra é sempre a do app
-    "--club-heading-font": "var(--font-manrope), system-ui, sans-serif",
-    "--club-heading-weight": "550",
+    "--club-heading-font": nome.familia,
+    "--club-heading-weight": String(nome.peso),
     "--club-heading-style": "normal",
 
     "--club-card-radius": `${t.raio}px`,

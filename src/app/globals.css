@@ -642,12 +642,12 @@ html[data-modo="escuro"] .tokens-app {
   to { transform: none; opacity: 1; }
 }
 
-/* o nome do clube e o do livro saem como os títulos do resto do app */
+/* o nome do clube sai na letra do tema (sem tema, a serifada do app) */
 .nome-do-clube {
-  font-family: var(--club-heading-font, inherit);
+  font-family: var(--club-heading-font, var(--font-fraunces), Georgia, serif);
   font-weight: var(--club-heading-weight, 500);
   font-style: var(--club-heading-style, normal);
-  letter-spacing: -.025em;
+  letter-spacing: -.01em;
 }
 
 /* reagir à leitura de um amigo */

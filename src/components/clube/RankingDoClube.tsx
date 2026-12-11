@@ -4,13 +4,10 @@ import { useState } from "react";
 import { useDadosDoClube } from "@/components/clube/Conquistas";
 import { nomeCurto, useClube } from "@/components/clube/Contexto";
 import { useFontesDoRanking } from "@/components/clube/dadosDoRanking";
-import { DesenhoDoPremio } from "@/components/clube/DesenhoDoPremio";
-import { calcularPlacar, REGRAS, type Periodo, type Placar } from "@/components/clube/pontos";
-import type { PremioId } from "@/components/clube/retrato";
+import { calcularPlacar, type Periodo } from "@/components/clube/pontos";
 import { Avatar } from "@/components/social/Pessoas";
-import { Titulo } from "@/components/ui/Titulo";
 
-/** Ranking do clube: a corrida de cometas, os troféus e de onde vieram os pontos. */
+/** Ranking do clube: a corrida de cometas, por semana, mês ou ano. */
 
 const PERIODOS: [Periodo, string][] = [["semana", "semana"], ["mes", "mês"], ["ano", "ano"]];
 const CORES = ["#d3ac5c", "#e9b8c2", "#b98a98", "#8297d1", "#c9785a", "#9db08a"];
@@ -23,50 +20,11 @@ const estrela = (cx: number, cy: number, r: number) =>
     return `${i ? "L" : "M"}${(cx + k * Math.cos(a)).toFixed(1)} ${(cy + k * Math.sin(a)).toFixed(1)}`;
   }).join("") + "Z";
 
-const plural = (n: number, um: string, mais: string) => `${n} ${n === 1 ? um : mais}`;
-
 function quandoZera(p: Periodo) {
   const hoje = new Date();
   if (p === "ano") return "até 31 de dez";
   const dias = p === "semana" ? 7 - ((hoje.getDay() + 6) % 7) : new Date(hoje.getFullYear(), hoje.getMonth() + 1, 0).getDate() - hoje.getDate() + 1;
   return dias === 1 ? "zera à meia-noite" : `zera em ${dias} dias`;
-}
-
-const feitos = (p: Placar) =>
-  [
-    p.terminou ? `terminou ${plural(p.terminou, "livro", "livros")}` : null,
-    p.dias ? `${plural(p.dias, "dia", "dias")} lendo` : null,
-    p.recados ? plural(p.recados, "recado", "recados") : null,
-    p.reacoes ? plural(p.reacoes, "reação", "reações") : null,
-    p.notas ? plural(p.notas, "nota", "notas") : null,
-    p.resenhas ? plural(p.resenhas, "resenha", "resenhas") : null,
-    p.sugestoes ? plural(p.sugestoes, "sugestão", "sugestões") : null,
-    p.encontros ? "vai ao encontro" : null,
-    p.votos ? plural(p.votos, "voto", "votos") : null,
-    p.sequencia >= 3 ? "bônus de sequência" : null,
-    p.calhamacos ? "bônus de calhamaço" : null,
-  ]
-    .filter(Boolean)
-    .join(" · ") || "ainda na largada";
-
-type Trofeu = { rotulo: string; desenho: PremioId; valor: (p: Placar) => number; texto: (n: number) => string };
-const TROFEUS: Trofeu[] = [
-  { rotulo: "mais falante", desenho: "matraca", valor: (p) => p.recados, texto: (n) => plural(n, "recado", "recados") },
-  { rotulo: "mais carinhosa", desenho: "pe-quente", valor: (p) => p.reacoes, texto: (n) => plural(n, "reação", "reações") },
-  { rotulo: "leu mais dias", desenho: "traca", valor: (p) => p.dias, texto: (n) => plural(n, "dia", "dias") },
-  { rotulo: "devoradora", desenho: "foguete", valor: (p) => p.terminou, texto: (n) => plural(n, "livro", "livros") },
-  { rotulo: "crítica", desenho: "faro", valor: (p) => p.resenhas, texto: (n) => plural(n, "resenha", "resenhas") },
-];
-
-/** três troféus por vez, entre os que têm uma dona só; quais aparecem muda a cada semana */
-function trofeusDa(placar: Placar[]) {
-  const ganhos = TROFEUS.flatMap((t) => {
-    const maior = Math.max(0, ...placar.map(t.valor));
-    const donas = placar.filter((p) => t.valor(p) === maior);
-    return maior && donas.length === 1 ? [{ t, id: donas[0].id, n: maior }] : [];
-  });
-  const semana = Math.floor((Date.now() / 86400000 + 3) / 7);
-  return Array.from({ length: Math.min(3, ganhos.length) }, (_, i) => ganhos[(semana + i) % ganhos.length]);
 }
 
 export function RankingDoClube() {
@@ -79,14 +37,10 @@ export function RankingDoClube() {
   const pessoa = (id: string) => membros.find((m) => m.usuario_id === id)?.pessoa ?? null;
   const nome = (id: string) => (id === eu ? "você" : (nomeCurto(pessoa(id)?.nome) || "alguém").toLowerCase());
   const lider = placar?.[0]?.pontos ?? 0;
-  const trofeus = placar ? trofeusDa(placar) : [];
 
   return (
     <div className="mx-auto w-full max-w-[760px] px-4 pt-4 pb-8 lg:px-0">
-      <header className="px-1">
-        <Titulo nivel="tela">ranking do clube</Titulo>
-      </header>
-      <div className="mt-2.5 flex items-center gap-1.5">
+      <div className="flex items-center gap-1.5">
         {PERIODOS.map(([p, rotulo]) => (
           <button key={p} type="button" aria-pressed={periodo === p} onClick={() => setPeriodo(p)} className={`min-h-9 rounded-pill px-4 text-[13px] ${periodo === p ? "bg-bordo font-semibold text-creme" : "bg-creme-quente text-cinza"}`}>
             {rotulo}
@@ -125,53 +79,6 @@ export function RankingDoClube() {
         {placar && !lider ? <p className="relative px-4 pt-1 text-center text-[12.5px] opacity-80">ninguém pontuou ainda. um recado já tira você da largada.</p> : null}
       </section>
 
-      {trofeus.length ? (
-        <ul className="mt-2.5 flex gap-2">
-          {trofeus.map(({ t, id, n }) => (
-            <li key={t.rotulo} className="flex min-w-0 flex-1 flex-col items-center rounded-[18px] bg-creme-quente px-1.5 py-3 text-center">
-              <DesenhoDoPremio id={t.desenho} className="size-[58px]" />
-              <span className="mt-1 text-[11px] text-cinza">{t.rotulo}</span>
-              <span className="max-w-full truncate font-revista text-[17px] leading-tight text-ameixa">{nome(id)}</span>
-              <span className="text-[11px] text-bordo">{t.texto(n)}</span>
-            </li>
-          ))}
-        </ul>
-      ) : null}
-
-      {placar && lider ? (
-        <section aria-label="de onde vieram os pontos" className="mt-2.5 rounded-[22px] bg-creme-quente px-4 pt-3.5 pb-1">
-          <p className="pb-2 font-revista text-[19px] text-ameixa">de onde vieram os pontos</p>
-          <ul>
-            {placar.map((p) => (
-              <li key={p.id} className="flex items-center gap-3 border-t border-linha py-2.5">
-                <Avatar pessoa={pessoa(p.id)} tamanho={34} />
-                <div className="min-w-0 flex-1">
-                  <p className="text-[13px] font-semibold text-tinta">{nome(p.id)}</p>
-                  <p className="text-[12px] leading-snug text-cinza">{feitos(p)}</p>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ) : null}
-
-      <details className="mt-2.5 rounded-[22px] bg-creme-quente px-4 py-3.5">
-        <summary className="cursor-pointer font-revista text-[19px] text-ameixa">como ganhar pontos</summary>
-        {REGRAS.map((g) => (
-          <div key={g.titulo} className="mt-3">
-            <p className="text-[12px] text-cinza">{g.titulo}</p>
-            <ul>
-              {g.itens.map(([t, v, teto]) => (
-                <li key={t} className="flex items-center gap-3 border-t border-linha py-2">
-                  <span className="flex-1 text-[13px] text-tinta">{t}{teto ? <span className="block text-[11px] text-cinza">{teto}</span> : null}</span>
-                  <span className="font-revista text-[18px] text-bordo">+{v}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
-        <p className="mt-2 text-[11px] text-cinza">a semana vai de segunda a domingo.</p>
-      </details>
     </div>
   );
 }

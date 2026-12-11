@@ -231,25 +231,21 @@ export function ProximasDoRodizio() {
   const identidade = lerIdentidade(clube.identidade);
   const estampa = estampaDo(identidade?.tema, identidade?.estampa);
   return (
-    <section aria-label="próximas leituras" className="overflow-hidden rounded-[18px] bg-[#e3e8cd] text-[#272725]">
-      <button type="button" aria-expanded={aberto} onClick={() => setAberto((v) => !v)} className="flex w-full items-center gap-3 p-4 text-left lg:px-6">
-        <span className="min-w-0 flex-1">
-          <span className="block text-[13px] font-semibold">próximas leituras</span>
-          <span className="mt-2 block font-revista text-[22px] leading-[1.15] font-medium">descubra a próxima leitura</span>
-          <span className="mt-1.5 block text-[12px] opacity-75">{frase}</span>
-          <span className="mt-2 inline-flex min-h-8 items-center gap-1.5 text-[13px] font-semibold">
-            {aberto ? "fechar" : "descobrir"}
-            <svg aria-hidden width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={aberto ? "rotate-180" : ""}><path d="m6 9 6 6 6-6" /></svg>
-          </span>
-        </span>
+    <section aria-label="próximas leituras" className="overflow-hidden rounded-[16px] bg-[#e3e8cd] text-[#272725]">
+      <button type="button" aria-expanded={aberto} onClick={() => setAberto((v) => !v)} className="flex min-h-[64px] w-full items-center gap-3 px-3.5 py-2.5 text-left">
         {/* três livros virados, com a estampa do tema */}
-        <span aria-hidden className="flex flex-none items-center pr-1">
-          {["-rotate-8", "z-10 -mx-4 -translate-y-1.5", "rotate-8"].map((giro) => (
-            <span key={giro} className={`grid h-[84px] w-[56px] place-items-center rounded-[6px] border-2 border-creme-quente bg-[length:110px] shadow-md ${giro}`} style={{ backgroundImage: `url(${estampa})` }}>
-              <span className="grid size-7 place-items-center rounded-full bg-creme-quente font-revista text-[17px] font-semibold text-bordo">?</span>
+        <span aria-hidden className="flex flex-none items-center">
+          {["-rotate-8", "z-10 -mx-3 -translate-y-0.5", "rotate-8"].map((giro) => (
+            <span key={giro} className={`grid h-[40px] w-[28px] place-items-center rounded-[4px] border border-creme-quente bg-[length:70px] shadow-sm ${giro}`} style={{ backgroundImage: `url(${estampa})` }}>
+              <span className="grid size-4 place-items-center rounded-full bg-creme-quente text-[10px] font-bold text-bordo">?</span>
             </span>
           ))}
         </span>
+        <span className="min-w-0 flex-1">
+          <span className="block font-revista text-[16px] leading-tight font-medium">descubra a próxima leitura</span>
+          <span className="mt-0.5 block truncate text-[12px] opacity-75">{frase}</span>
+        </span>
+        <svg aria-hidden width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={`flex-none ${aberto ? "rotate-180" : ""}`}><path d="m6 9 6 6 6-6" /></svg>
       </button>
       {aberto ? (
         <div className="mx-2 mb-2 rounded-[14px] bg-creme-quente px-3 pb-1 text-ameixa">

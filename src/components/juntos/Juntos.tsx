@@ -134,7 +134,7 @@ function Clube({ c, encontro }: { c: ResumoClube; encontro?: string }) {
         </span>
         <span className="flex min-h-[92px] items-end gap-2 px-3 pt-1.5 pb-3">
           <span className="min-w-0 flex-1 self-start">
-            <span className="line-clamp-2 font-revista text-[17px] leading-tight text-ameixa">{c.nome}</span>
+            <span className="nome-do-clube line-clamp-2 text-[15px] leading-tight text-ameixa">{c.nome}</span>
             <span className="mt-1 block text-[12px] text-cinza">{encontro ?? `${n} ${n === 1 ? "pessoa" : "pessoas"}`}</span>
             {c.lendo ? <span className="mt-0.5 block truncate text-[12px] text-bordo">lendo agora</span> : null}
           </span>

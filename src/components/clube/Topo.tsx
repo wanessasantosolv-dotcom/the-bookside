@@ -31,9 +31,25 @@ export function FotoDoClube({ tamanho = 72 }: { tamanho?: number }) {
   return <SeloDoTema tema={ident?.tema} n={ident?.selo} nome={clube.nome} sigla={ident?.emblema?.texto} tamanho={tamanho} />;
 }
 
+/** há quanto tempo o clube existe, na maior medida que faz sentido */
+function tempoJuntos(desde: string) {
+  const dias = Math.max(1, Math.floor((Date.now() - Date.parse(desde)) / 86400000));
+  if (dias < 60) return { v: String(dias), r: dias === 1 ? "dia juntos" : "dias juntos" };
+  const meses = Math.floor(dias / 30.44);
+  if (meses < 24) return { v: String(meses), r: "meses juntos" };
+  return { v: String(Math.floor(dias / 365.25)), r: "anos juntos" };
+}
+
 /** Cabeçalho do clube: o card com a estampa do tema, o selo, o nome, os membros e a retrospectiva; depois as abas. */
 export function TopoDoClube() {
-  const { clube, membros, eu } = useClube();
+  const { clube, membros, livros, eu } = useClube();
+  const lidos = livros.filter((l) => l.estado === "lido");
+  const paginas = lidos.reduce((t, l) => t + (l.livro.paginas ?? 0), 0);
+  const numeros = [
+    { v: lidos.length.toLocaleString("pt-BR"), r: lidos.length === 1 ? "livro lido" : "livros lidos" },
+    { v: paginas.toLocaleString("pt-BR"), r: "páginas" },
+    tempoJuntos(clube.criado_em),
+  ];
   const rota = usePathname();
   const base = `/clubes/${clube.id}`;
   const resto = rota.slice(base.length);
@@ -79,7 +95,7 @@ export function TopoDoClube() {
               <span className="block lg:hidden"><FotoDoClube tamanho={68} /></span>
               <span className="hidden lg:block"><FotoDoClube tamanho={88} /></span>
             </span>
-            <h1 style={{ fontStyle: "normal" }} className={`nome-do-clube line-clamp-3 min-w-0 flex-1 self-center pt-2 leading-[1.15] [overflow-wrap:anywhere] lg:text-[28px] ${clube.nome.length > 28 ? "text-[18px]" : "text-[22px]"}`}>{clube.nome}</h1>
+            <h1 style={{ fontStyle: "normal" }} className={`nome-do-clube line-clamp-3 min-w-0 flex-1 self-center pt-2 leading-[1.15] [overflow-wrap:anywhere] lg:text-[22px] ${clube.nome.length > 28 ? "text-[16px]" : "text-[18px]"}`}>{clube.nome}</h1>
           </div>
           <div className="flex flex-wrap items-center gap-2 px-3 pt-2 pb-3 lg:flex-none lg:px-0 lg:pt-0 lg:pb-0">
             <button type="button" aria-haspopup="dialog" onClick={() => setVendoMembros(true)} className={chip}>
@@ -94,6 +110,14 @@ export function TopoDoClube() {
             </Link>
           </div>
           </div>
+          <dl className="mx-3 grid grid-cols-3 border-t border-ameixa/15 py-2.5 lg:mx-5">
+            {numeros.map((n, i) => (
+              <div key={n.r} className={`flex min-w-0 flex-col-reverse items-center px-1 ${i ? "border-l border-ameixa/15" : ""}`}>
+                <dt className="text-[11px] opacity-70">{n.r}</dt>
+                <dd className="font-revista text-[20px] leading-none tabular-nums">{n.v}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
       </div>
       <nav aria-label="Seções do clube" className="mt-1 border-b border-linha px-4 lg:sticky lg:top-0 lg:z-20 lg:bg-creme lg:px-0">
