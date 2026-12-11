@@ -9,16 +9,16 @@ import { lembrarLivros } from "@/lib/catalogo";
 import type { LivroSalvo } from "@/lib/perfil-store";
 import { mostrar, PainelReagir, useSegurar } from "@/components/inicio/novo/Reagir";
 import { percentualDoLivro } from "@/lib/progresso-pessoal";
-import { atividadesDe, lendoEntreAmigas, nomeDe, reacoesDe, reagir, useConsulta, useMeuId, type PessoaResumo } from "@/lib/social";
+import { atividadesDe, lendoEntreAmigas, nomeDe, reacoesDe, reagir, reagirLeitura, minhasReacoesDeLeitura, useConsulta, useMeuId, type PessoaResumo } from "@/lib/social";
 
 /*
  * Quem os amigos estão lendo, numa linha só que se arrasta. Segurar a capa abre
  * as reações por cima da tela, como num story: dá para deslizar o dedo até uma e
  * soltar. Um toque simples abre o mesmo painel. A reação vai para a publicação da pessoa sobre o
- * livro, e ela fica sabendo pelas novidades.
+ * livro (ou, se não houver, para a própria leitura), e ela fica sabendo pelas novidades.
  */
 
-type Leitura = { pessoa: PessoaResumo; livro: LivroSalvo; atividade?: string; minha?: string };
+type Leitura = { pessoa: PessoaResumo; livro: LivroSalvo; atividade?: string; minha?: string; /** a reação está guardada na leitura, não numa publicação */ naLeitura?: boolean };
 const DICA = "bookside-dica-reagir";
 
 export function AmigosLendo() {
@@ -26,14 +26,16 @@ export function AmigosLendo() {
   const consulta = useConsulta(async () => {
     const lendo = await lendoEntreAmigas();
     lembrarLivros(lendo.map((x) => x.livro));
-    // a reação precisa de uma publicação da pessoa sobre o livro
+    // com publicação sobre o livro, a reação vai nela; sem, vai na leitura
     const comAtividade: Leitura[] = await Promise.all(
       lendo.slice(0, 20).map(async (x) => ({ ...x, atividade: (await atividadesDe(x.pessoa.id).catch(() => [])).find((a) => a.livro.id === x.livro.id)?.id })),
     );
     const { curtidas } = await reacoesDe(comAtividade.map((x) => x.atividade).filter((x): x is string => !!x)).catch(() => ({ curtidas: [] as { atividade_id: string; autor: string; emoji?: string }[] }));
+    const nasLeituras = await minhasReacoesDeLeitura(comAtividade.map((x) => x.pessoa.id)).catch(() => []);
     return comAtividade.map((x) => {
+      const l = nasLeituras.find((r) => r.dono === x.pessoa.id && r.livro === x.livro.id);
       const c = curtidas.find((c) => c.atividade_id === x.atividade && c.autor === eu);
-      return { ...x, minha: c ? c.emoji ?? "♥" : undefined };
+      return { ...x, minha: l ? l.emoji : c ? c.emoji ?? "♥" : undefined, naLeitura: !!l || !x.atividade };
     });
   }, [eu]);
   const [escolhas, setEscolhas] = useState<Record<string, string | null>>({});
@@ -66,13 +68,13 @@ export function AmigosLendo() {
   const escolhida = lista.find((x) => x.pessoa.id === aberta);
 
   async function escolher(x: Leitura, e: string) {
-    if (!x.atividade) return;
     const antes = minha(x);
     const nova = antes === e ? null : e;
     setEscolhas((m) => ({ ...m, [x.pessoa.id]: nova }));
     setAviso("");
     try {
-      await reagir(x.atividade, nova);
+      if (x.naLeitura || !x.atividade) await reagirLeitura(x.pessoa.id, x.livro, nova);
+      else await reagir(x.atividade, nova);
     } catch {
       setEscolhas((m) => ({ ...m, [x.pessoa.id]: antes ?? null }));
       setAviso("não deu para reagir agora.");
@@ -97,7 +99,7 @@ export function AmigosLendo() {
               const nome = nomeDe(x.pessoa).split(" ")[0];
               return (
                 <li key={x.pessoa.id} className="w-[68px] flex-none text-center lg:w-auto">
-                  <button type="button" aria-expanded={aberta === x.pessoa.id} aria-label={`${nomeDe(x.pessoa)} está lendo ${x.livro.titulo}${e ? `. sua reação: ${mostrar(e)}` : ""}`} {...segurar.alvo(x.pessoa.id)} className="relative block w-full lg:mx-auto lg:w-[96px] select-none [-webkit-touch-callout:none] transition-transform active:scale-95">
+                  <button type="button" aria-expanded={aberta === x.pessoa.id} aria-label={`${nomeDe(x.pessoa)} está lendo ${x.livro.titulo}${e ? `. sua reação: ${mostrar(e)}` : ""}`} {...segurar.alvo(x.pessoa.id)} className="relative block w-full lg:mx-auto lg:w-[96px] select-none [-webkit-touch-callout:none] transition-transform active:scale-95 [&_img]:pointer-events-none">
                     <CapaAuto livro={x.livro} className={`w-full [&>span:last-child]:hidden`} />
                     {e ? (
                       <span aria-hidden className="absolute -right-1.5 -bottom-1.5 grid size-7 place-items-center rounded-full border border-linha bg-creme-quente text-[14px] text-cinza shadow-sm">
@@ -119,7 +121,6 @@ export function AmigosLendo() {
             <PainelReagir
               pessoa={escolhida.pessoa}
               livro={escolhida.livro}
-              podeReagir={!!escolhida.atividade}
               minha={minha(escolhida)}
               segurando={segurar.segurando}
               aoEscolher={(e) => void escolher(escolhida, e)}

@@ -516,6 +516,28 @@ export async function reagir(atividadeId: string, emoji: string | null) {
   if (error) throw error;
 }
 
+/*
+ * Reação à leitura de alguém que ainda não tem publicação sobre o livro
+ * (supabase/reacoes-leituras-2026-12-11.sql).
+ */
+export async function reagirLeitura(dono: string, livro: { id: string; titulo: string }, emoji: string | null) {
+  const eu = meuId();
+  if (!eu) return;
+  const tirar = await db().from("reacoes_leituras").delete().eq("dono", dono).eq("livro", livro.id).eq("autor", eu);
+  if (tirar.error) throw tirar.error;
+  if (!emoji) return;
+  const { error } = await db().from("reacoes_leituras").insert({ dono, livro: livro.id, titulo: livro.titulo, autor: eu, emoji });
+  if (error) throw error;
+}
+
+/** as minhas reações a leituras dessas pessoas; banco sem a tabela: nenhuma */
+export async function minhasReacoesDeLeitura(donos: string[]): Promise<{ dono: string; livro: string; emoji: string }[]> {
+  const eu = meuId();
+  if (!eu || !donos.length) return [];
+  const { data, error } = await db().from("reacoes_leituras").select("dono,livro,emoji").eq("autor", eu).in("dono", donos);
+  return error ? [] : (data ?? []);
+}
+
 export async function comentariosDe(
   atividadeId: string,
 ): Promise<Comentario[]> {
@@ -847,6 +869,8 @@ export async function novidades(): Promise<Novidade[]> {
       .limit(20),
   ]);
   for (const r of [curt, coment, seg, enc]) if (r.error) throw r.error;
+  // banco sem a tabela das leituras: essas reações só não aparecem
+  const leituras = await db().from("reacoes_leituras").select("criado_em,autor,livro,titulo,emoji").eq("dono", eu).order("criado_em", { ascending: false }).limit(30);
 
   type AtivMin = {
     id: string;
@@ -874,6 +898,16 @@ export async function novidades(): Promise<Novidade[]> {
       texto: `${c.emoji && c.emoji !== "♥" ? `reagiu ${c.emoji} à` : "curtiu"} sua ${a.clube_id ? "ficha" : "leitura"} de ${a.livro.titulo}`,
       etiqueta: "curtida",
       href: `/atividade/${a.id}`,
+    });
+  }
+  for (const r of leituras.data ?? []) {
+    lista.push({
+      id: `l-${r.livro}-${r.autor}`,
+      quando: r.criado_em,
+      autor: r.autor,
+      texto: `${r.emoji === "♥" ? "curtiu" : `reagiu ${r.emoji} à`} sua leitura de ${r.titulo}`,
+      etiqueta: "curtida",
+      href: `/livro/${encodeURIComponent(r.livro)}`,
     });
   }
   for (const c of coment.data ?? []) {
@@ -958,9 +992,10 @@ export async function contarNovidades(desde: string | null): Promise<number> {
       .neq("criado_por", eu)
       .gt("criado_em", corte),
   ]);
+  const leituras = await db().from("reacoes_leituras").select("autor", conta).eq("dono", eu).gt("criado_em", corte);
   // convite sem resposta continua contando, mesmo depois de visto
   const convites = (await convitesPendentes()).length;
-  return [curt, coment, seg, enc].reduce((t, r) => t + (r.count ?? 0), convites);
+  return [curt, coment, seg, enc, leituras].reduce((t, r) => t + (r.count ?? 0), convites);
 }
 
 // ───────── utilidades de tela ─────────

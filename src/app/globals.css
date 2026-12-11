@@ -140,19 +140,19 @@ html[data-modo="escuro"] {
   --color-linha: #4a3134; /* border */
   --color-fio: #4a3134;
   --color-bege: #6e5155;
-  /* fundo vinho bem fechado e destaque manteiga: sem o rosa, que deixava o modo escuro com cara de outro app */
-  --color-bordo: #f1dfa0; /* primary */
-  --color-bordo-escuro: #f7ebc0; /* primary-hover */
-  --color-bordo-suave: #f7ebc0;
-  --color-vinho: #f1dfa0;
-  --color-rosa-antigo: #d9c483;
+  /* fundo vinho bem fechado e destaque manteiga, mais apagado para não brilhar à noite: sem o rosa, que deixava o modo escuro com cara de outro app */
+  --color-bordo: #e4d2a6; /* primary */
+  --color-bordo-escuro: #eeddb4; /* primary-hover */
+  --color-bordo-suave: #eeddb4;
+  --color-vinho: #e4d2a6;
+  --color-rosa-antigo: #cbb88a;
   --color-rosa-claro: #4f3f2c;
   --color-rosa-fundo: #43292d; /* selected */
   --color-oliva: #a8b397; /* success */
   --color-ouro: #e5c17d; /* warning */
   --color-azul: #a3b3e0;
   --color-citrico: #d5dd76;
-  --color-manteiga: #f1dfa0;
+  --color-manteiga: #e4d2a6;
   --color-erro: #ea8c9d;
   --color-alerta: #e5c17d;
   --color-sucesso: #a8b397;
@@ -162,21 +162,21 @@ html[data-modo="escuro"] {
   --color-meta: #d5dd76;
   --color-meta-suave: #3a2f22;
   --color-meta-tinta: #d5dd76;
-  --color-diario: #f1dfa0;
+  --color-diario: #e4d2a6;
   --color-diario-suave: #3d2f22;
-  --color-diario-tinta: #f1dfa0;
+  --color-diario-tinta: #e4d2a6;
   --color-descoberta: #86a2ff;
   --color-descoberta-suave: #2f3045;
   --color-descoberta-tinta: #a7bbff;
   --color-citacao: #f4c429;
   --color-citacao-suave: #3f3428;
-  --color-citacao-tinta: #f1dfa0;
-  --color-grafico-1: #f1dfa0;
+  --color-citacao-tinta: #e4d2a6;
+  --color-grafico-1: #e4d2a6;
   --color-grafico-2: #a3b3e0;
   --color-grafico-3: #a8b397;
-  --color-grafico-4: #d9c483;
+  --color-grafico-4: #cbb88a;
   --color-grafico-5: #d5dd76;
-  --color-grafico-6: #f1dfa0;
+  --color-grafico-6: #e4d2a6;
 }
 
 /* no modo escuro, os blocos "de destaque" (vinho/ameixa com texto claro) continuam como no claro */
