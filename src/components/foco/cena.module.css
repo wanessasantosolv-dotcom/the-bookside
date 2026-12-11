@@ -1,5 +1,7 @@
 /* o cantinho do foco: só transform e opacity se mexem, para pesar pouco no celular */
 .ceu { position: fixed; inset: 0; overflow: hidden; pointer-events: none; background: #382520; }
+.ceuDia { background: #fcf7f3; }
+.ceuDia .floco { background: #e9b84a; opacity: .34; }
 .floco { position: absolute; top: -8px; border-radius: 50%; background: #fff6ea; opacity: .28; animation: cai linear infinite; }
 
 /* a mesma altura em todas as etapas, para a cena não pular nem mudar de tamanho */
@@ -16,6 +18,20 @@
 .chama { mix-blend-mode: screen; transform-box: fill-box; transform-origin: center; animation: chama 2.3s ease-in-out infinite; }
 .vapor { fill: none; stroke: #fff1e2; stroke-width: 8; stroke-linecap: round; opacity: 0; animation: vapor 4.2s ease-in-out infinite; }
 
+/* de dia: janela com nuvens, feixes de sol, poeira no ar e as luzinhas da guirlanda */
+.cenaDia { aspect-ratio: 880 / 1157; }
+.nuvemA { animation: nuvem-a 78s linear infinite; }
+.nuvemB { animation: nuvem-b 104s linear infinite; animation-delay: -46s; }
+.feixe { mix-blend-mode: normal; animation: respira 8.5s ease-in-out infinite; }
+.poeira { fill: #fffdf3; opacity: 0; animation: poeira 11s ease-in-out infinite; }
+.bulbo { animation: acende 3s ease-in-out infinite; }
+.chamaDia { transform-box: fill-box; transform-origin: center; animation: chama 2.3s ease-in-out infinite; }
+.dia .estrela { filter: none; }
+@keyframes nuvem-a { from { transform: translate(40px, 262px); } to { transform: translate(690px, 262px); } }
+@keyframes nuvem-b { from { transform: translate(60px, 440px) scale(.9); } to { transform: translate(700px, 440px) scale(.9); } }
+@keyframes respira { 0%, 100% { opacity: .45; transform: translateX(-4px); } 50% { opacity: 1; transform: translateX(6px); } }
+@keyframes poeira { 0% { opacity: 0; transform: translate(0, 18px); } 25%, 70% { opacity: .85; } 100% { opacity: 0; transform: translate(14px, -70px); } }
+
 @keyframes cai { to { transform: translate3d(24px, 102vh, 0); } }
 @keyframes neva { from { transform: translate(0, 0); } to { transform: translate(var(--lado), 400px); } }
 @keyframes pisco { 0% { opacity: 0; } 92% { opacity: 1; } 95% { opacity: 0; } }
@@ -24,4 +40,4 @@
 @keyframes cintila { 0%, 70%, 100% { opacity: 0; transform: scale(.3) rotate(0deg); } 84% { opacity: 1; transform: scale(1.1) rotate(45deg); } }
 @keyframes chama { 0%, 100% { opacity: .55; transform: scale(.92); } 28% { opacity: .95; transform: scale(1.1); } 46% { opacity: .6; transform: scale(.97); } 70% { opacity: .85; transform: scale(1.05); } }
 @keyframes vapor { 0% { opacity: 0; transform: translateY(14px); } 40% { opacity: .5; } 100% { opacity: 0; transform: translate(10px, -64px); } }
-@media (prefers-reduced-motion: reduce) { .pisca, .abajur, .luzinha, .chama { animation: none; } .floco, .neve, .estrela, .vapor { display: none; } }
+@media (prefers-reduced-motion: reduce) { .pisca, .abajur, .luzinha, .chama, .nuvemA, .nuvemB, .feixe, .bulbo, .chamaDia { animation: none; } .floco, .neve, .estrela, .vapor, .poeira { display: none; } }
