@@ -49,6 +49,6 @@ export default function AnoDoClubePage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [d, ano, ids.join(), fichas, encontrosDoAno.length, membros]);
 
-  const jornada = `/clubes/${clube.id}/jornada`;
-  return <Historia telas={telas} nome={`clube-${ano}`} periodo={`o ${ano} do clube`} vazio={`nenhuma leitura terminada em ${ano}.`} aoFechar={() => router.push(jornada)} />;
+  const inicio = `/clubes/${clube.id}`;
+  return <Historia telas={telas} nome={`clube-${ano}`} periodo={`o ${ano} do clube`} vazio={`nenhuma leitura terminada em ${ano}.`} aoFechar={() => router.push(inicio)} />;
 }

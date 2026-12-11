@@ -7,12 +7,11 @@ import { anoDe } from "@/components/clube/Conquistas";
 import { useClube } from "@/components/clube/Contexto";
 import { MosaicoDoClube } from "@/components/clube/MosaicoDoClube";
 import { PeriodoDoClube, useAnosDoClube } from "@/components/clube/Periodo";
-import { QuemFazOClube } from "@/components/clube/QuemFazOClube";
 import { emOrdemDeSelos, type Grupo, type SeloDoClube } from "@/components/clube/selos";
 import { useSelosDoClube } from "@/components/clube/useSelosDoClube";
 import { Titulo } from "@/components/ui/Titulo";
 
-/** Conquistas do clube: os carimbos na frente, depois as figurinhas e o resumo do ano. */
+/** Conquistas do clube: os carimbos na frente, depois o resumo do ano. */
 
 const GRUPOS: Grupo[] = ["leituras", "a gente", "volta ao mundo"];
 const GIRO = ["-rotate-6", "rotate-3", "-rotate-2", "rotate-6", "-rotate-3", "rotate-2"];
@@ -85,8 +84,6 @@ export function JornadaDoClube() {
             );
           })
         : <p className="mt-6 text-center text-[13px] text-cinza">carregando os selos…</p>}
-
-      <QuemFazOClube ano={ano} />
 
       <section aria-label="o resumo do ano" className="mt-6">
         <div className="flex items-center justify-between gap-3 px-1">

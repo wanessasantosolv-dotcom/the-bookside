@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { nomeCurto, useClube } from "@/components/clube/Contexto";
-import { emOrdem } from "@/components/clube/QuemFazOClube";
+import { emOrdem } from "@/components/clube/MembrosDoClube";
 import { Avatar } from "@/components/social/Pessoas";
 import { cargos, mudarPapel, tirarMembro, type Papel } from "@/lib/clubes";
 
