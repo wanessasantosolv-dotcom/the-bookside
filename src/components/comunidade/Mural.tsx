@@ -10,13 +10,26 @@ import { Carregando, ErroOuFalta } from "@/components/social/Estados";
 import { Avatar } from "@/components/social/Pessoas";
 import { lembrarLivros } from "@/lib/catalogo";
 import { semMarca } from "@/lib/conversa";
-import { feedDeAmigas, feedDeTodos, nomeDe, pessoasPorId, quandoFoi, reacoesDe, reagir, useConsulta, useMeuId, verbo, type Atividade, type PessoaResumo } from "@/lib/social";
+import { feedDeAmigas, feedDeTodos, nomeDe, pessoasPorId, quandoFoi, reacoesDe, reagir, useConsulta, useMeuId, type Atividade, type PessoaResumo } from "@/lib/social";
 
 const EMOJIS = ["♥", "😭", "😂", "😮", "🔥"] as const;
 const mostrar = (e: string) => (e === "♥" ? "❤️" : e);
 const PORCAO = 12;
 
 type Reacao = { autor: string; emoji: string };
+
+/** o que a publicação é, em destaque no canto do cartão (tons claros, iguais no claro e no escuro) */
+const SELOS: Record<Atividade["tipo"], { nome: string; cor: string }> = {
+  avaliou: { nome: "avaliou", cor: "bg-[#f7e8ae] text-[#5f4508]" },
+  comecou: { nome: "abriu um livro", cor: "bg-[#f3d9de] text-[#75132c]" },
+  progresso: { nome: "progresso", cor: "bg-[#dae1f7] text-[#2f4378]" },
+  terminou: { nome: "terminou", cor: "bg-[#e5edb6] text-[#3f4a17]" },
+  quer: { nome: "quer ler", cor: "bg-[#e9e2f3] text-[#4a3a70]" },
+  trecho: { nome: "trecho", cor: "bg-[#e9e9e2] text-[#46473f]" },
+  ficha: { nome: "ficha", cor: "bg-[#e9e9e2] text-[#46473f]" },
+  post: { nome: "comentou", cor: "bg-[#e9e9e2] text-[#46473f]" },
+  clube: { nome: "no clube", cor: "bg-[#e3e8cd] text-[#3f4a17]" },
+};
 
 /** uma publicação: quem, o livro, o texto e uma linha só para responder e reagir */
 function Cartao({ a, pessoa, reacoes: iniciais, respostas }: { a: Atividade; pessoa: PessoaResumo | null; reacoes: Reacao[]; respostas: number }) {
@@ -52,104 +65,68 @@ function Cartao({ a, pessoa, reacoes: iniciais, respostas }: { a: Atividade; pes
   }
 
   const perfil = pessoa?.usuario ? `/u/${pessoa.usuario}` : "/pessoas";
-  const livro = `/livro/${a.livro.id}`;
-  const lembrar = () => lembrarLivros([a.livro]);
-  const capa = (classe: string) => (encontro ? null : (
-    <Link href={livro} onClick={lembrar} aria-label={a.livro.titulo} className={`block flex-none ${classe}`}><CapaAuto livro={a.livro} className="w-full shadow-lg [&>span:last-child]:hidden" /></Link>
-  ));
-  const nomeDoLivro = (classe = "text-[19px]") => (encontro ? null : (
-    <Link href={livro} onClick={lembrar} className="block min-w-0">
-      <span className={`line-clamp-2 font-revista leading-tight ${classe}`}>{a.livro.titulo}</span>
-      <span className="mt-0.5 block truncate text-[12px] opacity-70">{a.livro.autor}</span>
-    </Link>
-  ));
-  const escrito = (classe = "text-[14px] leading-[21px]") => (texto ? <Link href={`/atividade/${a.id}`} className={`line-clamp-4 break-words whitespace-pre-line ${classe}`}>{texto}</Link> : null);
   const pct = total ? Math.min(100, Math.round((pagina / total) * 100)) : 0;
-  const nota = Number(a.nota) || 0;
+  const nota = a.tipo === "avaliou" || a.tipo === "terminou" ? Number(a.nota) || 0 : 0;
+  const selo = SELOS[a.tipo];
+  const resposta = respostas ? `${respostas} ${respostas === 1 ? "comentário" : "comentários"}` : "comentar";
 
-  // cada tipo de publicação tem o seu desenho
-  const tom = a.tipo === "comecou" ? "inverso bg-bordo text-creme" : a.tipo === "avaliou" || a.tipo === "terminou" ? "bg-manteiga/20" : a.tipo === "quer" ? "bg-rosa-fundo" : "bg-creme-quente";
-  const acao = a.tipo === "clube" ? "no clube" : a.tipo === "progresso" ? "está lendo" : a.tipo === "comecou" ? "abriu um livro novo" : verbo[a.tipo];
-
-  const miolo =
-    a.tipo === "progresso" ? (
-      <>
-        <div className="flex gap-3">{capa("w-14")}<div className="min-w-0 self-center">{nomeDoLivro()}</div></div>
-        <div className="mt-4 flex items-center gap-3">
-          <div role="img" aria-label={`página ${pagina}${total ? ` de ${total}` : ""}`} className="relative h-6 min-w-0 flex-1">
-            <span className="absolute inset-x-0 top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-linha" />
-            <span className="absolute top-1/2 left-0 h-1.5 -translate-y-1/2 rounded-full bg-bordo" style={{ width: `${pct}%` }} />
-            <span className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2" style={{ left: `${Math.max(3, Math.min(97, pct))}%` }}><Estrela className="block size-5 text-bordo" /></span>
-          </div>
-          {total ? <span className="flex-none font-revista text-[24px] leading-none text-bordo tabular-nums">{pct}%</span> : null}
-        </div>
-        <p className="mt-1 text-[12px] text-cinza">página {pagina}{total ? ` de ${total}` : ""}</p>
-      </>
-    ) : a.tipo === "avaliou" || a.tipo === "terminou" ? (
-      <>
-        <div className="flex gap-4">
-          {capa("w-[76px] -rotate-3")}
-          <div className="min-w-0 self-center">
-            {nota ? <span role="img" aria-label={`nota ${String(nota).replace(".", ",")} de 5`} className="mb-1 flex items-center gap-1 text-bordo">{Array.from({ length: 5 }, (_, i) => <Estrela key={i} className={`size-[18px] ${i < Math.round(nota) ? "" : "opacity-20"}`} />)}{nota % 1 ? <span className="ml-1 text-[12px] font-bold">{String(nota).replace(".", ",")}</span> : null}</span> : <span className="mb-1.5 inline-block -rotate-2 rounded-md border-2 border-bordo px-2 text-[11px] font-bold tracking-[.12em] text-bordo uppercase">lido</span>}
-            {nomeDoLivro("text-[20px]")}
-          </div>
-        </div>
-        {texto ? <div className="mt-3">{escrito("font-revista text-[17px] leading-snug italic")}</div> : null}
-      </>
-    ) : a.tipo === "comecou" ? (
-      <div className="relative flex items-end gap-4">
-        <div className="min-w-0 flex-1">{nomeDoLivro("text-[24px]")}</div>
-        <Estrela className="absolute -top-8 right-1 size-7 text-manteiga" />
-        <Estrela className="absolute top-0 right-[104px] size-3 text-manteiga opacity-70" />
-        {capa("w-[84px] rotate-3")}
-      </div>
-    ) : a.tipo === "trecho" ? (
-      <>
-        <span aria-hidden className="block h-6 font-revista text-[56px] leading-none text-bordo">“</span>
-        {escrito("font-revista text-[20px] leading-snug italic")}
-        <div className="mt-3 flex items-center gap-2.5">{capa("w-9")}{nomeDoLivro("text-[15px]")}</div>
-      </>
-    ) : a.tipo === "quer" ? (
-      <div className="flex items-center gap-4">
-        {capa("w-14")}
-        <div className="min-w-0 flex-1">{nomeDoLivro()}</div>
-        <svg aria-hidden width="26" height="40" viewBox="0 0 26 40" className="-mt-10 flex-none self-start text-bordo"><path fill="currentColor" d="M2 0h22v38l-11-8-11 8z" /></svg>
-      </div>
-    ) : (
-      <>
-        {escrito("text-[15px] leading-[22px]")}
-        {encontro ? null : <div className={`flex items-center gap-3 ${texto ? "mt-3" : ""}`}>{capa("w-11")}{nomeDoLivro("text-[16px]")}</div>}
-      </>
-    );
-
+  // o cartão é o mesmo para tudo; o que muda é o selo e o que vai dentro da caixinha do livro
   return (
-    <article className={`overflow-hidden rounded-[24px] p-4 ${tom}`}>
-      <div className="mb-4 flex items-center gap-2.5">
-        <Link href={perfil} aria-hidden tabIndex={-1}><Avatar pessoa={pessoa} tamanho={34} /></Link>
-        <p className="min-w-0 flex-1 text-[14px] leading-tight">
-          <b>{nome}</b> {acao}
-          <span className="block text-[12px] opacity-65">{quandoFoi(a.criado_em)}{a.clube ? ` · ${a.clube.nome}` : ""}</span>
+    <article className="rounded-[18px] bg-creme-quente px-3 pt-3 pb-1">
+      <div className="flex items-center gap-2.5">
+        <Link href={perfil} aria-hidden tabIndex={-1}><Avatar pessoa={pessoa} tamanho={30} /></Link>
+        <p className="min-w-0 flex-1 leading-tight">
+          <b className="block truncate text-[13px]">{nome}</b>
+          <span className="block truncate text-[11px] text-cinza">{quandoFoi(a.criado_em)}{a.clube ? ` · ${a.clube.nome}` : ""}</span>
         </p>
+        <span className={`flex-none rounded-full px-2.5 py-1 text-[11px] font-bold ${selo.cor}`}>{selo.nome}</span>
       </div>
-      {miolo}
-      <div className="mt-3 flex items-center gap-1">
-        <Link href={`/atividade/${a.id}`} aria-label={respostas ? `${respostas} ${respostas === 1 ? "comentário" : "comentários"}` : "comentar"} className="-ml-2 flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-full px-2 text-[13px] font-bold">
-          <svg aria-hidden width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.2 7.5L3 21l2-5.6A8.4 8.4 0 1 1 21 11.5z" /></svg>
+      {texto ? (
+        <Link href={`/atividade/${a.id}`} className={`mt-2 line-clamp-4 text-[13px] leading-5 break-words whitespace-pre-line ${a.tipo === "trecho" ? "font-revista italic" : ""}`}>
+          {a.tipo === "trecho" ? `“${texto}”` : texto}
+        </Link>
+      ) : null}
+      {encontro ? null : (
+        <Link href={`/livro/${a.livro.id}`} onClick={() => lembrarLivros([a.livro])} className="mt-2 flex items-center gap-2.5 rounded-[12px] border border-linha p-2">
+          <CapaAuto livro={a.livro} className="w-10 flex-none [&>span:last-child]:hidden" />
+          <span className="min-w-0 flex-1">
+            <span className="line-clamp-2 font-revista text-[14px] leading-tight">{a.livro.titulo}</span>
+            <span className="block truncate text-[11px] text-cinza">{a.livro.autor}</span>
+            {nota ? (
+              <span role="img" aria-label={`nota ${String(nota).replace(".", ",")} de 5`} className="mt-1 flex items-center gap-0.5 text-bordo">
+                {Array.from({ length: 5 }, (_, i) => <Estrela key={i} className={`size-3.5 ${i < Math.round(nota) ? "" : "opacity-20"}`} />)}
+                <span className="ml-1 text-[11px] font-bold">{String(nota).replace(".", ",")}</span>
+              </span>
+            ) : null}
+            {pagina ? (
+              <span className="mt-1 block">
+                {total ? (
+                  <span aria-hidden className="block h-1.5 overflow-hidden rounded-full bg-linha"><span className="block h-full rounded-full bg-bordo" style={{ width: `${pct}%` }} /></span>
+                ) : null}
+                <span className="mt-0.5 block text-[11px] text-cinza tabular-nums">{total ? <><b className="text-bordo">{pct}%</b> · </> : null}página {pagina}{total ? ` de ${total}` : ""}</span>
+              </span>
+            ) : null}
+          </span>
+        </Link>
+      )}
+      <div className="flex items-center gap-1">
+        <Link href={`/atividade/${a.id}`} aria-label={resposta} className="-ml-2 flex h-10 min-w-10 items-center justify-center gap-1 rounded-full px-2 text-[12px] font-bold text-cinza">
+          <svg aria-hidden width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.2 7.5L3 21l2-5.6A8.4 8.4 0 1 1 21 11.5z" /></svg>
           {respostas || null}
         </Link>
-        <button type="button" aria-label={minha ? `sua reação: ${mostrar(minha)}. trocar` : "reagir"} aria-expanded={escolhendo} onClick={() => setEscolhendo(!escolhendo)} className="flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-full px-2 text-[13px] font-bold">
-          {minha ? <span className="text-[20px]">{mostrar(minha)}</span> : (
-            <svg aria-hidden width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"><circle cx="12" cy="12" r="9" /><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0M9 9.5h.01M15 9.5h.01" /></svg>
+        <button type="button" aria-label={minha ? `sua reação: ${mostrar(minha)}. trocar` : "reagir"} aria-expanded={escolhendo} onClick={() => setEscolhendo(!escolhendo)} className="flex h-10 min-w-10 items-center justify-center rounded-full px-2 text-cinza">
+          {minha ? <span className="text-[16px]">{mostrar(minha)}</span> : (
+            <svg aria-hidden width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"><circle cx="12" cy="12" r="9" /><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0M9 9.5h.01M15 9.5h.01" /></svg>
           )}
         </button>
-        {usados.length ? <span className="text-[13px] opacity-75" aria-label={`${reacoes.length} ${reacoes.length === 1 ? "reação" : "reações"}`}>{usados.map(mostrar).join("")} {reacoes.length}</span> : null}
+        {usados.length ? <span className="text-[12px] text-cinza" aria-label={`${reacoes.length} ${reacoes.length === 1 ? "reação" : "reações"}`}>{usados.map(mostrar).join("")} {reacoes.length}</span> : null}
       </div>
       {escolhendo ? (
-        <div role="group" aria-label="escolher reação" className="surgir mt-1 flex w-fit gap-0.5 rounded-full bg-creme p-1 text-ameixa shadow-md">
-          {EMOJIS.map((e) => <button key={e} type="button" aria-pressed={minha === e} onClick={() => void escolher(e)} className={`size-11 rounded-full text-[22px] ${minha === e ? "bg-rosa-fundo" : ""}`}>{mostrar(e)}</button>)}
+        <div role="group" aria-label="escolher reação" className="surgir mb-2 flex w-fit gap-0.5 rounded-full bg-creme p-1 shadow-md">
+          {EMOJIS.map((e) => <button key={e} type="button" aria-pressed={minha === e} onClick={() => void escolher(e)} className={`size-11 rounded-full text-[20px] ${minha === e ? "bg-rosa-fundo" : ""}`}>{mostrar(e)}</button>)}
         </div>
       ) : null}
-      {erro ? <p role="alert" className="mt-1 text-[12px] text-erro">não deu para reagir agora.</p> : null}
+      {erro ? <p role="alert" className="pb-2 text-[12px] text-erro">não deu para reagir agora.</p> : null}
     </article>
   );
 }
@@ -216,7 +193,7 @@ export function Mural() {
       ) : (
         <>
           <FileiraEmAlta atividades={dados.atividades} />
-          <ul className="space-y-4">
+          <ul className="space-y-2">
             {dados.atividades.slice(0, limite).map((a) => (
               <li key={a.id}>
                 <Cartao
