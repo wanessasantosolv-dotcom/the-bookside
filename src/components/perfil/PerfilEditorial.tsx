@@ -439,14 +439,21 @@ export function PerfilEditorial({
                 onCitacao={proprio ? () => setEscolhendo(true) : undefined}
               />
               {proprio ? null : <div className="mt-3 lg:max-w-[320px]">{acoesDela}</div>}
-              {/* as abas ficam embaixo do cartão */}
-              <div className="mt-5">          <nav aria-label="Seções do perfil" className="sticky top-[env(safe-area-inset-top)] z-10 -mx-5 grid grid-cols-4 border-b border-[var(--linha)] bg-[var(--papel,var(--color-creme))] px-5 lg:static lg:mx-0 lg:px-0">
-            {ABAS.map((a) => (
-              <button key={a.id} type="button" aria-current={marcada === a.id ? "page" : undefined} onClick={() => abrir(a.id)} className={`min-h-12 border-b-2 px-1 text-[14px] ${marcada === a.id ? "border-[var(--acc)] font-bold text-[var(--tinta)]" : "border-transparent text-[var(--suave)] hover:text-[var(--acc)]"}`}>
-                {a.nome}
-              </button>
-            ))}
-          </nav></div>
+              {/* atalhos embaixo do cartão: três quadradinhos iguais */}
+              <ul className="mt-3 grid grid-cols-3 gap-2.5">
+                {([
+                  ["jornada", "🧭", () => abrir("jornada")],
+                  ["conquistas", "🏆", () => abrir("conquistas")],
+                  ...(proprio ? [["caderninho", "📓", null] as const] : []),
+                ] as const).map(([nome, emoji, ir]) => {
+                  const cls = "flex h-[84px] w-full flex-col items-center justify-center gap-1 rounded-[18px] bg-[var(--cartao,var(--color-creme-quente))] text-[13px] text-[var(--tinta)]";
+                  return (
+                    <li key={nome} className="min-w-0">
+                      {ir ? <button type="button" onClick={ir} className={cls}><span aria-hidden className="text-[24px] leading-none">{emoji}</span>{nome}</button> : <Link href="/caderno" className={cls}><span aria-hidden className="text-[24px] leading-none">{emoji}</span>{nome}</Link>}
+                    </li>
+                  );
+                })}
+              </ul>
           </div> : null}
 
           {aba !== "geral" ? (
@@ -458,7 +465,6 @@ export function PerfilEditorial({
             // no computador: capas de um lado, o resto numa coluna mais estreita
             <div className="mt-6 flex flex-col gap-7 lg:mt-8 lg:grid lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-start lg:gap-x-12 [&>*]:min-w-0">
               <div className="contents lg:flex lg:flex-col lg:gap-8">
-                <div className="order-1 empty:hidden"><Favoritos favoritos={favoritos} proprio={proprio} base={base} /></div>
                 <div className="order-3 empty:hidden"><UltimasLeituras lidos={lidos} href={proprio ? "/estantes/lidos" : `${base}/estantes/lidos`} /></div>
               </div>
               <div className="contents lg:flex lg:flex-col lg:gap-7">

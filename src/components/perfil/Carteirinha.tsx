@@ -5,6 +5,8 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { ALTURA, Painel } from "@/components/compartilhar/Painel";
 import { coresDaCarteirinha } from "@/lib/carteirinha";
+import { CapaLivro } from "@/components/CapaLivro";
+import { corDoLivro } from "@/lib/cores";
 import type { LivroSalvo } from "@/lib/perfil-store";
 import styles from "./carteirinha.module.css";
 
@@ -96,6 +98,17 @@ export function Frente({ p, escuro, sub, proprio, estatica, toque, historico }: 
               </div>
             ))}
           </dl>
+        ) : null}
+        {/* favoritos: sempre 6 colunas iguais, então todas as capas têm a mesma largura */}
+        {p.favoritos?.length && !estatica ? (
+          <div className="mt-3 w-full max-w-[420px]">
+            <p className="mb-1.5 text-[10px] tracking-[.2em] uppercase opacity-60">favoritos</p>
+            <ul className="grid grid-cols-6 gap-2">
+              {p.favoritos.slice(0, 6).map((l) => (
+                <li key={l.id} className="min-w-0"><CapaLivro titulo={l.titulo} capa={l.capa} cor={corDoLivro(l.id)} className="w-full" /></li>
+              ))}
+            </ul>
+          </div>
         ) : null}
       </div>
     </div>
