@@ -606,11 +606,12 @@ export const NEUTROS_DO_CLUBE = {
   color: "#272725",
 } as CSSProperties;
 
+const LETRA_DO_APP = "var(--font-fraunces), Georgia, serif";
+
 export function estiloDaIdentidade(id: Identidade, modoEscuro = modoEscuroAtual()): CSSProperties {
   const p = paletaDe(id, modoEscuro);
   const perfil = temaApp(id.tema);
   const t = temaDoId(id.tema);
-  const tipo = TIPOGRAFIAS.find((x) => x.id === (id.tipografia ?? t.tipografia)) ?? TIPOGRAFIAS[0];
   const escura = ehEscura(p);
   const hover = misturar(p.primaria, escura ? "#FFFFFF" : "#000000", 0.85);
   const on = contraste(p.fundo, p.primaria) >= contraste("#FFFFFF", p.primaria) ? p.fundo : contraste("#FFFFFF", p.primaria) > contraste("#111111", p.primaria) ? "#FFFFFF" : "#111111";
@@ -640,9 +641,10 @@ export function estiloDaIdentidade(id: Identidade, modoEscuro = modoEscuroAtual(
     "--club-chart-3": ajustarContraste(p.destaque, p.fundo, 2),
     "--club-shelf-color": corDaEstante(id, p),
     "--club-decoration-color": misturar(p.primaria, p.fundo, 0.35),
-    "--club-heading-font": tipo.familia,
-    "--club-heading-weight": String(tipo.peso),
-    "--club-heading-style": (perfil ? perfil.italico : tipo.italico) ? "italic" : "normal",
+    // os temas mudam cor, estampa e selo; a letra é sempre a do app
+    "--club-heading-font": "var(--font-manrope), system-ui, sans-serif",
+    "--club-heading-weight": "550",
+    "--club-heading-style": "normal",
 
     "--club-card-radius": `${t.raio}px`,
     "--club-banner": bannerDe(id, p, modoEscuro),
@@ -674,8 +676,6 @@ export function estiloDaIdentidade(id: Identidade, modoEscuro = modoEscuroAtual(
     "--color-fio": p.borda,
     "--color-bege": misturar(p.borda, p.texto, 0.75),
     "--color-ouro": p.destaque,
-    "--font-revista": tipo.familia,
-    "--font-display": tipo.familia,
     colorScheme: escura ? "dark" : "light",
     color: p.texto,
     ...(perfil && id.modo === "tema" ? tokensDoTema(perfil, modoEscuro) : {}),
@@ -687,6 +687,8 @@ export function estiloDaIdentidade(id: Identidade, modoEscuro = modoEscuroAtual(
           "--club-estrela": perfil ? perfil.claro.acento : p.complementar,
           "--color-rosa-fundo": misturar(p.primaria, "#f4f3ef", 0.1),
         }),
+    "--font-revista": LETRA_DO_APP,
+    "--font-display": LETRA_DO_APP,
   } as CSSProperties;
 }
 

@@ -268,7 +268,7 @@ export function BlocoDaFase({ junto = false }: { junto?: boolean }) {
                 <CapaAuto livro={livro.livro} className="h-[144px] w-[96px] rounded-[8px] shadow-lg lg:h-[168px] lg:w-[112px]" />
               </Link>
               <div className="min-w-0 flex-1">
-                <p style={{ fontStyle: "normal" }} className="nome-do-clube line-clamp-3 text-[24px] leading-[1.1] lg:text-[30px]">{livro.livro.titulo}</p>
+                <p style={{ fontStyle: "normal" }} className="nome-do-clube line-clamp-3 text-[20px] leading-[1.2] lg:text-[24px]">{livro.livro.titulo}</p>
                 {livro.livro.autor ? <p className="mt-1 truncate text-[13px] text-cinza">{livro.livro.autor}</p> : null}
                 {ficha ? <p className="mt-2 text-[12px] text-cinza">{ficha}</p> : null}
                 <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1">

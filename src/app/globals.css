@@ -493,11 +493,6 @@ main {
 }
 
 /* ───────── club studio: a identidade do clube ───────── */
-/* tipografias sem itálico próprio não ganham itálico falso nos títulos */
-.clube-identidade[data-titulo="reto"] .font-revista,
-.clube-identidade[data-titulo="reto"] .font-display { font-style: normal; }
-.clube-identidade .font-revista,
-.clube-identidade .font-display { font-weight: var(--club-heading-weight, inherit); }
 /* a estante ganha a cor do clube, mantendo a textura da madeira */
 .clube-identidade .prateleira-madeira::after {
   content: ""; position: absolute; inset: 0; background: var(--club-shelf-color);
@@ -647,15 +642,13 @@ html[data-modo="escuro"] .tokens-app {
   to { transform: none; opacity: 1; }
 }
 
-/* o nome do clube sai na letra do tema escolhido (sem tema, a letra do app) */
+/* o nome do clube e o do livro saem como os títulos do resto do app */
 .nome-do-clube {
   font-family: var(--club-heading-font, inherit);
   font-weight: var(--club-heading-weight, 500);
   font-style: var(--club-heading-style, normal);
+  letter-spacing: -.025em;
 }
-
-/* o mural tem o próprio campo no rodapé: o + flutuante sai da frente */
-main:has([data-compositor]) [data-botao-mais] { display: none; }
 
 /* reagir à leitura de um amigo */
 .surgir { animation: surgir 0.22s ease-out both; }

@@ -99,7 +99,7 @@ export function Mural({ children }: { children?: ReactNode }) {
           <BlocoDaFase junto />
         </div>
         <section aria-label="recados" className="min-w-0 px-3.5 pt-4 pb-3.5 lg:px-5">
-          <h2 className="text-[15px] font-bold text-ameixa">{lendo ? "a conversa dessa leitura" : "nossa conversa"}</h2>
+          <h2 className="font-revista text-ameixa">{lendo ? "a conversa dessa leitura" : "nossa conversa"}</h2>
           {mensagens?.length ? (
             <ListaDeMensagens corrido mensagens={mensagens} meu={progresso.find((p) => p.usuario_id === eu)} />
           ) : mensagens ? (

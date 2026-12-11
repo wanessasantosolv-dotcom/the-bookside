@@ -2,14 +2,13 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { AjustarFoto } from "@/components/AjustarFoto";
 import { AppShell } from "@/components/AppShell";
 import { ConviteDoClube } from "@/components/clube/ConviteDoClube";
 import { escolhaDoJeito, type Jeito, type ModoEncontro } from "@/components/clube/Contexto";
 import { EscolherEstampa, EscolherSelo } from "@/components/clube/EscolherArtes";
 import { EscolherEncontros, EscolherJeito } from "@/components/clube/EscolherJeito";
-import { useVestirPagina } from "@/components/clube/Pele";
 import { SeloDoTema } from "@/components/clube/SeloDoTema";
 import { Temas } from "@/components/clube/TemaECor";
 import { ComConta } from "@/components/social/Estados";
@@ -76,8 +75,6 @@ function Criar() {
   const [foto, setFoto] = useState<string | null>(null);
   const [ajustando, setAjustando] = useState<string | null>(null);
   const escolherFoto = useRef<HTMLInputElement>(null);
-  const estilo = useMemo(() => (passo > 1 ? estiloDaIdentidade(ident) : null), [passo, ident]);
-  useVestirPagina(estilo);
 
   async function criar() {
     setOcupado(true);

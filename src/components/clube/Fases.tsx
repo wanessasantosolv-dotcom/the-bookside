@@ -36,6 +36,8 @@ import {
   type LivroDoClube,
 } from "@/lib/clubes";
 import { FichaDoClube } from "@/components/clube/FichaDoClube";
+import { estampaDo } from "@/lib/clube-artes";
+import { lerIdentidade } from "@/lib/identidade";
 import { usePerfil } from "@/lib/perfil-store";
 import { publicarAtividade, useConsulta } from "@/lib/social";
 
@@ -211,14 +213,50 @@ export function OrdemDoRodizio({ titulo, compacto }: { titulo?: string; compacto
   );
 }
 
-/** ao lado da leitura: quem escolhe depois, para o clube já saber os próximos livros */
-export function ProximasDoRodizio({ compacto }: { compacto?: boolean }) {
-  const { jeito, rodizio } = useClube();
+/**
+ * Quem escolhe depois, num cartão de descoberta (como o dos desafios): os
+ * próximos livros ficam virados até a pessoa tocar.
+ */
+export function ProximasDoRodizio() {
+  const { clube, jeito, rodizio, eu } = useClube();
+  const [aberto, setAberto] = useState(false);
   if (jeito !== "rodizio" || rodizio.ordem.length < 2) return null;
+  const vez = rodizio.vez;
+  const quem = !vez ? "" : nomeCurto(vez.pessoa.nome) || vez.pessoa.usuario || "alguém";
+  const frase = !vez
+    ? "veja a ordem de quem escolhe"
+    : rodizio.lendo
+      ? vez.usuario_id === eu ? "você escolhe depois" : `${quem} escolhe depois`
+      : vez.usuario_id === eu ? "é a sua vez de escolher" : `é a vez de ${quem}`;
+  const identidade = lerIdentidade(clube.identidade);
+  const estampa = estampaDo(identidade?.tema, identidade?.estampa);
   return (
-    <Cartao className={compacto ? "!rounded-[18px] !border-0 !px-3.5 !py-3" : ""}>
-      <OrdemDoRodizio titulo="Próximas leituras" compacto={compacto} />
-    </Cartao>
+    <section aria-label="próximas leituras" className="overflow-hidden rounded-[18px] bg-[#e3e8cd] text-[#272725]">
+      <button type="button" aria-expanded={aberto} onClick={() => setAberto((v) => !v)} className="flex w-full items-center gap-3 p-4 text-left lg:px-6">
+        <span className="min-w-0 flex-1">
+          <span className="block text-[13px] font-semibold">próximas leituras</span>
+          <span className="mt-2 block font-revista text-[22px] leading-[1.15] font-medium">descubra a próxima leitura</span>
+          <span className="mt-1.5 block text-[12px] opacity-75">{frase}</span>
+          <span className="mt-2 inline-flex min-h-8 items-center gap-1.5 text-[13px] font-semibold">
+            {aberto ? "fechar" : "descobrir"}
+            <svg aria-hidden width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={aberto ? "rotate-180" : ""}><path d="m6 9 6 6 6-6" /></svg>
+          </span>
+        </span>
+        {/* três livros virados, com a estampa do tema */}
+        <span aria-hidden className="flex flex-none items-center pr-1">
+          {["-rotate-8", "z-10 -mx-4 -translate-y-1.5", "rotate-8"].map((giro) => (
+            <span key={giro} className={`grid h-[84px] w-[56px] place-items-center rounded-[6px] border-2 border-creme-quente bg-[length:110px] shadow-md ${giro}`} style={{ backgroundImage: `url(${estampa})` }}>
+              <span className="grid size-7 place-items-center rounded-full bg-creme-quente font-revista text-[17px] font-semibold text-bordo">?</span>
+            </span>
+          ))}
+        </span>
+      </button>
+      {aberto ? (
+        <div className="mx-2 mb-2 rounded-[14px] bg-creme-quente px-3 pb-1 text-ameixa">
+          <OrdemDoRodizio />
+        </div>
+      ) : null}
+    </section>
   );
 }
 

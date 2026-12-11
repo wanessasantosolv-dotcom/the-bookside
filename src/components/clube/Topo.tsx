@@ -76,10 +76,10 @@ export function TopoDoClube() {
           <div className="lg:flex lg:items-center lg:gap-4 lg:pr-5">
           <div className="flex items-start gap-3 px-3 lg:min-w-0 lg:flex-1 lg:gap-4 lg:px-5 lg:pb-3">
             <span className="relative -mt-7 flex-none drop-shadow-[0_1px_3px_rgba(0,0,0,0.25)] lg:-mt-10">
-              <span className="block lg:hidden"><FotoDoClube tamanho={76} /></span>
-              <span className="hidden lg:block"><FotoDoClube tamanho={104} /></span>
+              <span className="block lg:hidden"><FotoDoClube tamanho={68} /></span>
+              <span className="hidden lg:block"><FotoDoClube tamanho={88} /></span>
             </span>
-            <h1 style={{ fontStyle: "normal" }} className={`nome-do-clube line-clamp-3 min-w-0 flex-1 self-center pt-2 leading-[1.15] [overflow-wrap:anywhere] lg:text-[32px] ${clube.nome.length > 28 ? "text-[18px]" : "text-[22px]"}`}>{clube.nome}</h1>
+            <h1 style={{ fontStyle: "normal" }} className={`nome-do-clube line-clamp-3 min-w-0 flex-1 self-center pt-2 leading-[1.15] [overflow-wrap:anywhere] lg:text-[28px] ${clube.nome.length > 28 ? "text-[18px]" : "text-[22px]"}`}>{clube.nome}</h1>
           </div>
           <div className="flex flex-wrap items-center gap-2 px-3 pt-2 pb-3 lg:flex-none lg:px-0 lg:pt-0 lg:pb-0">
             <button type="button" aria-haspopup="dialog" onClick={() => setVendoMembros(true)} className={chip}>
