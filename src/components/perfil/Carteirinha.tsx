@@ -99,13 +99,13 @@ export function Frente({ p, escuro, sub, proprio, estatica, toque, historico }: 
             ))}
           </dl>
         ) : null}
-        {/* favoritos: sempre 6 colunas iguais, então todas as capas têm a mesma largura */}
+        {/* favoritos: capas sempre do mesmo tamanho (1/6 da largura), centralizadas */}
         {p.favoritos?.length && !estatica ? (
           <div className="mt-3 w-full max-w-[420px]">
             <p className="mb-1.5 text-[10px] tracking-[.2em] uppercase opacity-60">favoritos</p>
-            <ul className="grid grid-cols-6 gap-2">
+            <ul className="flex justify-center gap-2">
               {p.favoritos.slice(0, 6).map((l) => (
-                <li key={l.id} className="min-w-0"><CapaLivro titulo={l.titulo} capa={l.capa} cor={corDoLivro(l.id)} className="w-full" /></li>
+                <li key={l.id} className="w-[calc((100%-2.5rem)/6)] min-w-0 flex-none"><CapaLivro titulo={l.titulo} capa={l.capa} cor={corDoLivro(l.id)} className="w-full" /></li>
               ))}
             </ul>
           </div>

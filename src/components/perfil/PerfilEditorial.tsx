@@ -442,14 +442,15 @@ export function PerfilEditorial({
               {/* atalhos embaixo do cartão: três quadradinhos iguais */}
               <ul className="mt-3 grid grid-cols-3 gap-2.5">
                 {([
-                  ["jornada", "🧭", () => abrir("jornada")],
-                  ["conquistas", "🏆", () => abrir("conquistas")],
-                  ...(proprio ? [["caderninho", "📓", null] as const] : []),
-                ] as const).map(([nome, emoji, ir]) => {
-                  const cls = "flex h-[84px] w-full flex-col items-center justify-center gap-1 rounded-[18px] bg-[var(--cartao,var(--color-creme-quente))] text-[13px] text-[var(--tinta)]";
+                  ["jornada", <svg key="j" viewBox="0 0 48 48" className="size-10" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="24" cy="24" r="17" /><circle cx="24" cy="24" r="1.6" fill="currentColor" /><path d="M31 17l-4.5 9.5L17 31l4.5-9.5z" /><path d="M24 7v3M24 38v3M7 24h3M38 24h3" /></svg>, () => abrir("jornada")],
+                  ["conquistas", <svg key="c" viewBox="0 0 48 48" className="size-10" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M15 8h18v9a9 9 0 0 1-18 0zM15 11H8c0 5 2.500 8 7 9M33 11h7c0 5-2.500 8-7 9M24 26v7M17 40h14M19 33h10" /><path d="M24 12.500l1.500 3 3.300.4-2.400 2.300.6 3.300-3-1.600-3 1.600.6-3.300-2.400-2.300 3.300-.4z" /></svg>, () => abrir("conquistas")],
+                  ...(proprio ? [["caderninho", <svg key="n" viewBox="0 0 48 48" className="size-10" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="11" y="6" width="26" height="36" rx="3" /><path d="M16 6v36M21 15h11M21 21h11M21 27h7" /><path d="M32 33l5-5 3 3-5 5-4 1z" /></svg>, null] as const] : []),
+                ] as const).map(([nome, icone, ir]) => {
+                  const cls = "flex h-[92px] w-full flex-col items-center justify-center gap-1.5 rounded-[18px] bg-[var(--cartao,var(--color-creme-quente))] text-[13px] text-[var(--tinta)]";
+                  const dentro = <><span aria-hidden className="text-[var(--acc)]">{icone}</span>{nome}</>;
                   return (
                     <li key={nome} className="min-w-0">
-                      {ir ? <button type="button" onClick={ir} className={cls}><span aria-hidden className="text-[24px] leading-none">{emoji}</span>{nome}</button> : <Link href="/caderno" className={cls}><span aria-hidden className="text-[24px] leading-none">{emoji}</span>{nome}</Link>}
+                      {ir ? <button type="button" onClick={ir} className={cls}>{dentro}</button> : <Link href="/caderno" className={cls}>{dentro}</Link>}
                     </li>
                   );
                 })}
