@@ -188,9 +188,14 @@ export function JornadaEmFaixas({ de, naAba = false }: { de?: { livros: LivroSal
     const marcante = marcantesDoAno(n)[0];
     if (marcante)
       lista.push({
-        id: "marcantes", tela: "os que marcaram", categoria: marcante.rotulo, titulo: tituloLimpo(marcante.livro.titulo),
+        id: "marcantes", tela: "os que marcaram", categoria: marcante.rotulo,
+        titulo: (marcante.livros?.length ?? 0) > 1 ? `${marcante.livros!.length} livros empatados` : tituloLimpo(marcante.livro.titulo),
         sub: marcante.valor,
-        visual: <span aria-hidden className="absolute right-5 -bottom-7 lg:right-7"><CapaLivro titulo={marcante.livro.titulo} capa={marcante.livro.capa} cor={corDoLivro(marcante.livro.id)} className="w-[68px] rotate-[5deg] lg:w-[96px]" /></span>,
+        visual: (marcante.livros?.length ?? 0) > 1 ? (
+          <span aria-hidden className="mt-3 flex flex-wrap gap-1.5">
+            {marcante.livros!.map((l) => <span key={l.id} className="block w-12 lg:w-16"><CapaLivro titulo={l.titulo} capa={l.capa} cor={corDoLivro(l.id)} className="w-full [&>span:last-child]:hidden" /></span>)}
+          </span>
+        ) : <span aria-hidden className="absolute right-5 -bottom-7 lg:right-7"><CapaLivro titulo={marcante.livro.titulo} capa={marcante.livro.capa} cor={corDoLivro(marcante.livro.id)} className="w-[68px] rotate-[5deg] lg:w-[96px]" /></span>,
         detalhe: <DetalheMarcantes key={visivel} n={n} alheia={alheia} />,
       });
 
@@ -360,10 +365,11 @@ export function JornadaEmFaixas({ de, naAba = false }: { de?: { livros: LivroSal
         <div className="mx-5 mb-5 flex flex-none flex-wrap gap-2 lg:mx-10 lg:mb-10 lg:gap-3">
           {linhas.map((f) => {
             const largo = f.id === "marcantes";
+            const aoLado = largo && !((marcantesDoAno(n)[0]?.livros?.length ?? 0) > 1); // uma capa só: no canto
             return (
               <button key={f.id} ref={guardar(f.id)} type="button" onClick={() => abrir(f.id)} className={`${bloco(largo)} ${css[f.id]}`}>
-                <span className={`block text-[13px] leading-5 opacity-80 lg:text-[14px] ${largo ? "pr-24 lg:pr-32" : ""}`}>{largo && f.sub ? `${f.categoria} · ${f.sub}` : f.categoria}</span>
-                <span className={`line-clamp-2 text-[20px] leading-[1.2] tracking-[-.03em] break-words text-[var(--acento)] lg:text-[25px] ${largo ? "pr-24 lg:pr-32" : ""}`}>{f.titulo}</span>
+                <span className={`block text-[13px] leading-5 opacity-80 lg:text-[14px] ${aoLado ? "pr-24 lg:pr-32" : ""}`}>{largo && f.sub ? `${f.categoria} · ${f.sub}` : f.categoria}</span>
+                <span className={`line-clamp-2 text-[20px] leading-[1.2] tracking-[-.03em] break-words text-[var(--acento)] lg:text-[25px] ${aoLado ? "pr-24 lg:pr-32" : ""}`}>{f.titulo}</span>
                 {largo ? f.visual : <span className="mt-auto flex pt-2.5">{f.visual}</span>}
               </button>
             );
@@ -407,7 +413,7 @@ export function JornadaEmFaixas({ de, naAba = false }: { de?: { livros: LivroSal
             className={`absolute inset-0 flex flex-col pb-[var(--altura-menu)] outline-none! ${css.cor} ${css[faixaAberta.id]} ${fechando ? css.fecha : css.abre}`}
           >
             <div className={`flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto overscroll-contain ${fechando ? "" : css.surge}`}>
-              <header className="flex h-16 flex-none items-center pr-2 pl-5 lg:h-20 lg:px-10">
+              <header className="box-content flex h-16 flex-none items-center pt-[env(safe-area-inset-top)] pr-2 pl-5 lg:box-border lg:h-20 lg:px-10 lg:pt-0">
                 <h2 className="min-w-0 flex-1 text-[24px] leading-tight font-bold tracking-[-.03em] lg:text-[32px]">{faixaAberta.tela}</h2>
                 {n.total && !alheia ? ([["compartilhar", "M12 15V3m0 0L7.5 7.5M12 3l4.5 4.5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"], ["corrigir", "M4 20h4L19 9l-4-4L4 16v4Zm9-13 4 4"]] as const).filter(([p]) => temImagem || p !== "compartilhar").map(([p, d]) => (
                   // no celular só o ícone; no computador, com o nome

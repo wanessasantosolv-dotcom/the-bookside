@@ -388,10 +388,25 @@ export function PerfilEditorial({
   return (
     <div className="min-h-dvh bg-[var(--papel)] pb-12 text-[var(--tinta)]">
       <div className="mx-auto w-full max-w-[1120px] lg:px-10">
-        <header className="flex h-14 items-center justify-between pr-2 pl-5 lg:h-20 lg:px-0">
-          {proprio ? <span className="text-[20px] font-medium tracking-[-.02em] lg:text-[26px]">perfil</span> : <Voltar padrao="/comunidade" className="-ml-2 flex min-h-11 items-center px-2 text-[15px] font-semibold text-[var(--acc)]" />}
+        <header className="box-content flex h-14 items-center justify-between gap-2 pt-[env(safe-area-inset-top)] pr-2 pl-5 lg:box-border lg:h-20 lg:px-0 lg:pt-0">
+          {/* o topo tem sempre a mesma altura; fora da primeira aba, mostra de quem é o perfil */}
+          <span className="flex min-w-0 flex-1 items-center gap-2.5">
+            {proprio ? null : <Voltar padrao="/comunidade" className="-ml-2 flex min-h-11 flex-none items-center px-2 text-[15px] font-semibold text-[var(--acc)]" />}
+            {aba === "geral" ? (
+              proprio ? <span className="text-[20px] font-medium tracking-[-.02em] lg:text-[26px]">perfil</span> : null
+            ) : (
+              <>
+                <Foto p={p} tamanho={36} />
+                <span className="min-w-0">
+                  <span className="block truncate text-[16px] leading-tight font-medium">{nome}</span>
+                  <span className="block truncate text-[12px] text-[var(--suave)]">@{p.usuario}</span>
+                </span>
+              </>
+            )}
+          </span>
+          {!proprio && aba !== "geral" ? <span className="flex-none">{acoesDela}</span> : null}
           {proprio ? (
-            <span className="flex items-center">
+            <span className="flex flex-none items-center">
               <Link href="/perfil/editar" className="flex min-h-11 items-center px-2 text-[14px] font-semibold text-[var(--acc)]">editar</Link>
               <button type="button" aria-label="compartilhar a carteirinha" title="compartilhar" onClick={() => setCompartilhando(true)} className={icone}>
                 <svg aria-hidden width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M12 15V4M8 8l4-4 4 4M5 12v8h14v-8" /></svg>
@@ -404,8 +419,15 @@ export function PerfilEditorial({
         </header>
 
         <div className="px-5 lg:px-0">
-          {aba === "geral" ? (
-            <>
+          <nav aria-label="Seções do perfil" className="sticky top-[env(safe-area-inset-top)] z-10 -mx-5 grid grid-cols-4 border-b border-[var(--linha)] bg-[var(--papel,var(--color-creme))] px-5 lg:static lg:mx-0 lg:px-0">
+            {ABAS.map((a) => (
+              <button key={a.id} type="button" aria-current={marcada === a.id ? "page" : undefined} onClick={() => abrir(a.id)} className={`min-h-12 border-b-2 px-1 text-[14px] ${marcada === a.id ? "border-[var(--acc)] font-bold text-[var(--tinta)]" : "border-transparent text-[var(--suave)] hover:text-[var(--acc)]"}`}>
+                {a.nome}
+              </button>
+            ))}
+          </nav>
+
+          {aba === "geral" ? <div className="mt-4">
               <Carteirinha
                 p={pessoa}
                 escuro={modoEscuro}
@@ -417,25 +439,7 @@ export function PerfilEditorial({
                 onCitacao={proprio ? () => setEscolhendo(true) : undefined}
               />
               {proprio ? null : <div className="mt-3 lg:max-w-[320px]">{acoesDela}</div>}
-            </>
-          ) : (
-            <div className="flex items-center gap-3">
-              <Foto p={p} tamanho={48} />
-              <span className="min-w-0 flex-1">
-                <span className="block truncate text-[17px] leading-tight font-medium">{nome}</span>
-                <span className="block truncate text-[13px] text-[var(--suave)]">@{p.usuario}</span>
-              </span>
-              {proprio ? null : <span className="flex-none">{acoesDela}</span>}
-            </div>
-          )}
-
-          <nav aria-label="Seções do perfil" className="mt-3 grid grid-cols-4 border-b border-[var(--linha)]">
-            {ABAS.map((a) => (
-              <button key={a.id} type="button" aria-current={marcada === a.id ? "page" : undefined} onClick={() => abrir(a.id)} className={`min-h-12 border-b-2 px-1 text-[14px] ${marcada === a.id ? "border-[var(--acc)] font-bold text-[var(--tinta)]" : "border-transparent text-[var(--suave)] hover:text-[var(--acc)]"}`}>
-                {a.nome}
-              </button>
-            ))}
-          </nav>
+          </div> : null}
 
           {aba !== "geral" ? (
             <div className="pt-5 lg:pt-8">

@@ -319,14 +319,18 @@ const diaPorExtenso = (iso: string) => `${Number(iso.slice(8, 10))} de ${MESES[N
 export function marcantesDoAno(n: Numeros) {
   const recente = n.lidos.filter((l) => l.lidoEm && !l.lidoSoAno && !l.lidoSoMes).sort((a, b) => b.lidoEm!.localeCompare(a.lidoEm!))[0];
   const menor = n.menosAmados[0];
+  // nota empatada: entram todos os livros com ela
+  const comNota = n.lidos.filter((l) => l.nota);
+  const maiores = n.livroDoAno ? [n.livroDoAno, ...comNota.filter((l) => l.nota === n.livroDoAno!.nota && l !== n.livroDoAno)] : [];
+  const menores = menor ? [menor, ...comNota.filter((l) => l.nota === menor.nota && l !== menor)] : [];
   return [
-    n.livroDoAno ? { rotulo: "maior nota", valor: `${nota(n.livroDoAno.nota!)} ★`, livro: n.livroDoAno } : null,
+    n.livroDoAno ? { rotulo: "maior nota", valor: `${nota(n.livroDoAno.nota!)} ★`, livro: n.livroDoAno, livros: maiores } : null,
     n.maisLongo ? { rotulo: "mais longo", valor: `${numero(n.maisLongoPaginas ?? 0)} páginas`, livro: n.maisLongo } : null,
     n.maisRapido ? { rotulo: "mais rápido", valor: textoDias(n.maisRapido.dias), livro: n.maisRapido.l } : null,
     n.maisDemorado ? { rotulo: "mais demorado", valor: textoDias(n.maisDemorado.dias), livro: n.maisDemorado.l } : null,
-    menor ? { rotulo: "menor nota", valor: `${nota(menor.nota!)} ★`, livro: menor } : null,
+    menor ? { rotulo: "menor nota", valor: `${nota(menor.nota!)} ★`, livro: menor, livros: menores } : null,
     recente ? { rotulo: "mais recente", valor: diaPorExtenso(recente.lidoEm!), livro: recente } : null,
-  ].filter((d): d is { rotulo: string; valor: string; livro: LivroSalvo } => !!d);
+  ].filter((d): d is { rotulo: string; valor: string; livro: LivroSalvo; livros?: LivroSalvo[] } => !!d);
 }
 
 export function DetalheMarcantes({ n, alheia }: { n: Numeros; alheia?: boolean }) {
@@ -338,11 +342,22 @@ export function DetalheMarcantes({ n, alheia }: { n: Numeros; alheia?: boolean }
       <div aria-live="polite" className={`${palco} flex flex-col items-center text-center lg:hidden`}>
         <h3 className="text-[17px] font-medium">{d.rotulo}</h3>
         <p className="mb-4 text-[40px] leading-tight font-medium tracking-tight text-[var(--acento)]">{d.valor}</p>
-        <Link key={d.livro.id} href={`/livro/${d.livro.id}`} className={`flex flex-col items-center ${css.surge}`}>
+        {d.livros && d.livros.length > 1 ? (
+          <ul key={d.rotulo} className={`grid w-full max-w-[360px] grid-cols-3 gap-x-3 gap-y-4 ${css.surge}`}>
+            {d.livros.map((l) => (
+              <li key={l.id} className="min-w-0">
+                <Link href={`/livro/${l.id}`} className="block">
+                  <CapaLivro titulo={l.titulo} capa={l.capa} cor={corDoLivro(l.id)} className="w-full" />
+                  <span className="mt-1.5 line-clamp-2 font-revista text-[13px] leading-tight break-words">{tituloLimpo(l.titulo)}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        ) : <Link key={d.livro.id} href={`/livro/${d.livro.id}`} className={`flex flex-col items-center ${css.surge}`}>
           <CapaLivro titulo={d.livro.titulo} capa={d.livro.capa} cor={corDoLivro(d.livro.id)} className="w-[168px]" />
           <span className="mt-3 max-w-[300px] font-revista text-[20px] leading-tight break-words">{tituloLimpo(d.livro.titulo)}</span>
           <span className="mt-0.5 text-[14px]">{nomeDePessoa(d.livro.autor)}</span>
-        </Link>
+        </Link>}
       </div>
       {/* no computador cabem todos: um ao lado do outro, sem precisar escolher */}
       <ul className="hidden gap-7 px-10 pt-2 pb-12 lg:col-span-2 lg:flex">
@@ -355,6 +370,11 @@ export function DetalheMarcantes({ n, alheia }: { n: Numeros; alheia?: boolean }
               <span className="mt-3 line-clamp-2 font-revista text-[17px] leading-tight break-words">{tituloLimpo(x.livro.titulo)}</span>
               <span className="mt-0.5 block text-[14px] leading-snug">{nomeDePessoa(x.livro.autor)}</span>
             </Link>
+            {x.livros && x.livros.length > 1 ? (
+              <ul className="mt-2 flex flex-wrap gap-1.5" aria-label="com a mesma nota">
+                {x.livros.slice(1).map((l) => <li key={l.id}><Link href={`/livro/${l.id}`} aria-label={tituloLimpo(l.titulo)} title={tituloLimpo(l.titulo)} className="block w-11"><CapaLivro titulo={l.titulo} capa={l.capa} cor={corDoLivro(l.id)} className="w-full [&>span:last-child]:hidden" /></Link></li>)}
+              </ul>
+            ) : null}
           </li>
         ))}
       </ul>

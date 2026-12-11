@@ -51,46 +51,119 @@ function Cartao({ a, pessoa, reacoes: iniciais, respostas }: { a: Atividade; pes
     }
   }
 
+  const perfil = pessoa?.usuario ? `/u/${pessoa.usuario}` : "/pessoas";
+  const livro = `/livro/${a.livro.id}`;
+  const lembrar = () => lembrarLivros([a.livro]);
+  const capa = (classe: string) => (encontro ? null : (
+    <Link href={livro} onClick={lembrar} aria-label={a.livro.titulo} className={`block flex-none ${classe}`}><CapaAuto livro={a.livro} className="w-full shadow-lg [&>span:last-child]:hidden" /></Link>
+  ));
+  const nomeDoLivro = (classe = "text-[19px]") => (encontro ? null : (
+    <Link href={livro} onClick={lembrar} className="block min-w-0">
+      <span className={`line-clamp-2 font-revista leading-tight ${classe}`}>{a.livro.titulo}</span>
+      <span className="mt-0.5 block truncate text-[12px] opacity-70">{a.livro.autor}</span>
+    </Link>
+  ));
+  const escrito = (classe = "text-[14px] leading-[21px]") => (texto ? <Link href={`/atividade/${a.id}`} className={`line-clamp-4 break-words whitespace-pre-line ${classe}`}>{texto}</Link> : null);
+  const pct = total ? Math.min(100, Math.round((pagina / total) * 100)) : 0;
+  const nota = Number(a.nota) || 0;
+
+  // cada tipo de publicação tem o seu desenho
+  const tom = a.tipo === "comecou" ? "inverso bg-bordo text-creme" : a.tipo === "avaliou" || a.tipo === "terminou" ? "bg-manteiga/20" : a.tipo === "quer" ? "bg-rosa-fundo" : "bg-creme-quente";
+  const acao = a.tipo === "clube" ? "no clube" : a.tipo === "progresso" ? "está lendo" : a.tipo === "comecou" ? "abriu um livro novo" : verbo[a.tipo];
+
+  const miolo =
+    a.tipo === "progresso" ? (
+      <>
+        <div className="flex gap-3">{capa("w-14")}<div className="min-w-0 self-center">{nomeDoLivro()}</div></div>
+        <div className="mt-4 flex items-center gap-3">
+          <div role="img" aria-label={`página ${pagina}${total ? ` de ${total}` : ""}`} className="relative h-6 min-w-0 flex-1">
+            <span className="absolute inset-x-0 top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-linha" />
+            <span className="absolute top-1/2 left-0 h-1.5 -translate-y-1/2 rounded-full bg-bordo" style={{ width: `${pct}%` }} />
+            <span className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2" style={{ left: `${Math.max(3, Math.min(97, pct))}%` }}><Estrela className="block size-5 text-bordo" /></span>
+          </div>
+          {total ? <span className="flex-none font-revista text-[24px] leading-none text-bordo tabular-nums">{pct}%</span> : null}
+        </div>
+        <p className="mt-1 text-[12px] text-cinza">página {pagina}{total ? ` de ${total}` : ""}</p>
+      </>
+    ) : a.tipo === "avaliou" || a.tipo === "terminou" ? (
+      <>
+        <div className="flex gap-4">
+          {capa("w-[76px] -rotate-3")}
+          <div className="min-w-0 self-center">
+            {nota ? <span role="img" aria-label={`nota ${String(nota).replace(".", ",")} de 5`} className="mb-1 flex items-center gap-1 text-bordo">{Array.from({ length: 5 }, (_, i) => <Estrela key={i} className={`size-[18px] ${i < Math.round(nota) ? "" : "opacity-20"}`} />)}{nota % 1 ? <span className="ml-1 text-[12px] font-bold">{String(nota).replace(".", ",")}</span> : null}</span> : <span className="mb-1.5 inline-block -rotate-2 rounded-md border-2 border-bordo px-2 text-[11px] font-bold tracking-[.12em] text-bordo uppercase">lido</span>}
+            {nomeDoLivro("text-[20px]")}
+          </div>
+        </div>
+        {texto ? <div className="mt-3">{escrito("font-revista text-[17px] leading-snug italic")}</div> : null}
+      </>
+    ) : a.tipo === "comecou" ? (
+      <div className="relative flex items-end gap-4">
+        <div className="min-w-0 flex-1">{nomeDoLivro("text-[24px]")}</div>
+        <Estrela className="absolute -top-8 right-1 size-7 text-manteiga" />
+        <Estrela className="absolute top-0 right-[104px] size-3 text-manteiga opacity-70" />
+        {capa("w-[84px] rotate-3")}
+      </div>
+    ) : a.tipo === "trecho" ? (
+      <>
+        <span aria-hidden className="block h-6 font-revista text-[56px] leading-none text-bordo">“</span>
+        {escrito("font-revista text-[20px] leading-snug italic")}
+        <div className="mt-3 flex items-center gap-2.5">{capa("w-9")}{nomeDoLivro("text-[15px]")}</div>
+      </>
+    ) : a.tipo === "quer" ? (
+      <div className="flex items-center gap-4">
+        {capa("w-14")}
+        <div className="min-w-0 flex-1">{nomeDoLivro()}</div>
+        <svg aria-hidden width="26" height="40" viewBox="0 0 26 40" className="-mt-10 flex-none self-start text-bordo"><path fill="currentColor" d="M2 0h22v38l-11-8-11 8z" /></svg>
+      </div>
+    ) : (
+      <>
+        {escrito("text-[15px] leading-[22px]")}
+        {encontro ? null : <div className={`flex items-center gap-3 ${texto ? "mt-3" : ""}`}>{capa("w-11")}{nomeDoLivro("text-[16px]")}</div>}
+      </>
+    );
+
   return (
-    <article className="rounded-[20px] border border-linha bg-creme-quente p-3.5">
-      <div className="flex items-center gap-2.5">
-        <Link href={pessoa?.usuario ? `/u/${pessoa.usuario}` : "/pessoas"} aria-hidden tabIndex={-1}><Avatar pessoa={pessoa} tamanho={34} /></Link>
+    <article className={`overflow-hidden rounded-[24px] p-4 ${tom}`}>
+      <div className="mb-4 flex items-center gap-2.5">
+        <Link href={perfil} aria-hidden tabIndex={-1}><Avatar pessoa={pessoa} tamanho={34} /></Link>
         <p className="min-w-0 flex-1 text-[14px] leading-tight">
-          <b>{nome}</b> {a.tipo === "clube" ? "no clube" : a.tipo === "progresso" ? "está lendo" : verbo[a.tipo]}
-          <span className="block text-[12px] text-cinza">{quandoFoi(a.criado_em)}{a.clube ? ` · ${a.clube.nome}` : ""}</span>
+          <b>{nome}</b> {acao}
+          <span className="block text-[12px] opacity-65">{quandoFoi(a.criado_em)}{a.clube ? ` · ${a.clube.nome}` : ""}</span>
         </p>
       </div>
-      {encontro ? null : (
-        <Link href={`/livro/${a.livro.id}`} onClick={() => lembrarLivros([a.livro])} className="mt-3 flex gap-3">
-          <CapaAuto livro={a.livro} className="w-14 flex-none [&>span:last-child]:hidden" />
-          <span className="min-w-0 self-center">
-            <span className="line-clamp-2 font-revista text-[18px] leading-tight">{a.livro.titulo}</span>
-            <span className="mt-0.5 block truncate text-[12px] text-cinza">{a.livro.autor}</span>
-            {a.nota ? <span role="img" aria-label={`nota ${String(a.nota).replace(".", ",")} de 5`} className="mt-1 block text-[14px] text-bordo">{"★".repeat(Math.floor(Number(a.nota)))}{Number(a.nota) % 1 ? "½" : ""}</span> : null}
-            {pagina ? <span className="mt-1 block text-[12px] text-cinza">página {pagina}{total ? ` de ${total}` : ""}</span> : null}
-          </span>
+      {miolo}
+      <div className="mt-3 flex items-center gap-1">
+        <Link href={`/atividade/${a.id}`} aria-label={respostas ? `${respostas} ${respostas === 1 ? "comentário" : "comentários"}` : "comentar"} className="-ml-2 flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-full px-2 text-[13px] font-bold">
+          <svg aria-hidden width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.2 7.5L3 21l2-5.6A8.4 8.4 0 1 1 21 11.5z" /></svg>
+          {respostas || null}
         </Link>
-      )}
-      {texto ? <Link href={`/atividade/${a.id}`} className="mt-2.5 line-clamp-4 text-[14px] leading-[21px] break-words whitespace-pre-line">{texto}</Link> : null}
-      {escolhendo ? (
-        <div role="group" aria-label="escolher reação" className="mt-2.5 flex justify-end gap-1">
-          {EMOJIS.map((e) => <button key={e} type="button" aria-pressed={minha === e} onClick={() => void escolher(e)} className={`size-11 rounded-full text-[20px] ${minha === e ? "bg-papel ring-1 ring-bordo" : ""}`}>{mostrar(e)}</button>)}
-        </div>
-      ) : null}
-      <div className="mt-2.5 flex items-center gap-2 border-t border-linha pt-2">
-        <Link href={`/atividade/${a.id}`} className="flex h-11 min-w-0 flex-1 items-center rounded-full bg-creme px-4 text-[13px] text-cinza">
-          <span className="truncate">{a.autor === eu ? "responder" : `responder ${nome.split(" ")[0]}`}{respostas ? ` · ${respostas}` : ""}</span>
-        </Link>
-        {usados.length ? <span className="flex-none text-[13px] text-cinza" aria-label={`${reacoes.length} ${reacoes.length === 1 ? "reação" : "reações"}`}>{usados.map(mostrar).join("")} {reacoes.length}</span> : null}
-        <button type="button" aria-label={minha ? `sua reação: ${mostrar(minha)}. trocar` : "reagir"} aria-expanded={escolhendo} onClick={() => setEscolhendo(!escolhendo)} className="grid size-11 flex-none place-items-center rounded-full text-[20px] text-cinza hover:bg-papel">
-          {minha ? mostrar(minha) : (
-            <svg aria-hidden width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><circle cx="12" cy="12" r="9" /><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0M9 9.5h.01M15 9.5h.01" /></svg>
+        <button type="button" aria-label={minha ? `sua reação: ${mostrar(minha)}. trocar` : "reagir"} aria-expanded={escolhendo} onClick={() => setEscolhendo(!escolhendo)} className="flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-full px-2 text-[13px] font-bold">
+          {minha ? <span className="text-[20px]">{mostrar(minha)}</span> : (
+            <svg aria-hidden width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"><circle cx="12" cy="12" r="9" /><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0M9 9.5h.01M15 9.5h.01" /></svg>
           )}
         </button>
+        {usados.length ? <span className="text-[13px] opacity-75" aria-label={`${reacoes.length} ${reacoes.length === 1 ? "reação" : "reações"}`}>{usados.map(mostrar).join("")} {reacoes.length}</span> : null}
       </div>
+      {escolhendo ? (
+        <div role="group" aria-label="escolher reação" className="surgir mt-1 flex w-fit gap-0.5 rounded-full bg-creme p-1 text-ameixa shadow-md">
+          {EMOJIS.map((e) => <button key={e} type="button" aria-pressed={minha === e} onClick={() => void escolher(e)} className={`size-11 rounded-full text-[22px] ${minha === e ? "bg-rosa-fundo" : ""}`}>{mostrar(e)}</button>)}
+        </div>
+      ) : null}
       {erro ? <p role="alert" className="mt-1 text-[12px] text-erro">não deu para reagir agora.</p> : null}
     </article>
   );
+}
+
+/** a mesma novidade publicada duas vezes (ex.: nota ajustada) aparece uma só */
+function semRepetidas(lista: Atividade[]) {
+  const vistas = new Set<string>();
+  return lista.filter((a) => {
+    if (a.tipo === "post" || a.tipo === "clube" || a.tipo === "trecho" || a.tipo === "ficha") return true;
+    const chave = `${a.autor}|${a.tipo}|${a.livro.id}`;
+    if (vistas.has(chave)) return false;
+    vistas.add(chave);
+    return true;
+  });
 }
 
 export function Mural() {
@@ -116,11 +189,12 @@ export function Mural() {
   const feed = useConsulta(async () => {
     const atividades = quem === "todos" ? await feedDeTodos(60) : await feedDeAmigas(undefined, 60);
     lembrarLivros(atividades.map((a) => a.livro));
+    const unicas = semRepetidas(atividades);
     const [pessoas, conversa] = await Promise.all([
       pessoasPorId(atividades.map((a) => a.autor)),
       reacoesDe(atividades.map((a) => a.id)),
     ]);
-    return { eu, quem, atividades, pessoas, conversa };
+    return { eu, quem, atividades: unicas, pessoas, conversa };
   }, [eu, versao, quem]);
   const dados = feed.dados?.eu === eu && feed.dados.quem === quem ? feed.dados : undefined;
 
@@ -142,7 +216,7 @@ export function Mural() {
       ) : (
         <>
           <FileiraEmAlta atividades={dados.atividades} />
-          <ul className="space-y-3">
+          <ul className="space-y-4">
             {dados.atividades.slice(0, limite).map((a) => (
               <li key={a.id}>
                 <Cartao

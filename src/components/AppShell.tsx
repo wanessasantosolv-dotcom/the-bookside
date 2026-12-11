@@ -35,6 +35,8 @@ export function AppShell({
         menuCelular ? "[--altura-menu:calc(54px+max(0px,env(safe-area-inset-bottom)-12px))]" : ""
       } ${className}`}
     >
+      {/* o conteúdo rola por baixo do relógio do celular: uma faixa lisa segura */}
+      {aba === "perfil" || aba === "comunidade" ? <div aria-hidden className="pointer-events-none fixed inset-x-0 top-0 z-[15] h-[env(safe-area-inset-top)] bg-[var(--papel,var(--color-creme))] lg:hidden" /> : null}
       <ExigeConta />
       <TourApp />
       <VigiaNovidades />

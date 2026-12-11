@@ -211,7 +211,75 @@ export function serieDe(id: string) {
   return /^(.*)-\d+$/.exec(id)?.[1] ?? id;
 }
 
-export type Nivel = { id: string; nome: string; alvo: number; ganho: boolean; registradoEm?: string };
+const vezes = (n: number, um: string, varios: string) => (n === 1 ? um : `${varios.replace("#", n.toLocaleString("pt-BR"))}`);
+
+/** como se ganha cada selo, em uma frase */
+export function comoGanhar(id: string, alvo: number): string {
+  if (/^meta-extra-/.test(id)) return `passar da meta do ano em 50% (${vezes(alvo, "1 livro", "# livros")})`;
+  if (/^meta-/.test(id)) return `bater a sua meta do ano (${vezes(alvo, "1 livro", "# livros")})`;
+  if (id === "maratona-3") return "terminar um livro de 100 páginas ou mais em até 3 dias";
+  if (id === "maratona-1") return "terminar um livro de 100 páginas ou mais num único dia";
+  if (id === "calhamaco") return `terminar um livro com ${alvo} páginas ou mais`;
+  const genero: Record<string, string> = { fantasia: "fantasia", romance: "romance", "ficcao-cientifica": "ficção científica", classicos: "clássicos", "nao-ficcao": "não ficção", poesia: "poesia", terror: "terror", biografia: "biografia", suspense: "suspense ou mistério" };
+  const s = serieDe(id);
+  if (genero[s]) return `terminar ${alvo} livros de ${genero[s]}`;
+  const frases: Record<string, string> = {
+    lidos: `terminar ${vezes(alvo, "o seu primeiro livro", "# livros")}`,
+    releituras: vezes(alvo, "reler um livro", "reler # vezes"),
+    tijolo: `terminar um livro com ${alvo.toLocaleString("pt-BR")} páginas ou mais`,
+    "primeiro-progresso": "registrar a leitura pela primeira vez",
+    sequencia: `ler ${alvo} dias seguidos`,
+    paginas: `somar ${alvo.toLocaleString("pt-BR")} páginas em livros terminados`,
+    retomada: "retomar um livro que ficou pausado por 30 dias ou mais",
+    foco: `somar ${alvo} horas no modo foco`,
+    resenhas: vezes(alvo, "escrever a primeira resenha", "escrever # resenhas"),
+    trechos: vezes(alvo, "guardar o primeiro trecho", "guardar # trechos"),
+    fichas: vezes(alvo, "preencher uma ficha com nota e resenha", "preencher # fichas com nota e resenha"),
+    canon: "escolher 4 livros favoritos",
+    estantes: vezes(alvo, "criar a primeira lista", "criar # listas"),
+    "estante-publica": "deixar uma lista pública",
+    fisico: vezes(alvo, "terminar um livro no papel", "terminar # livros no papel"),
+    ebook: vezes(alvo, "terminar um e-book", "terminar # e-books"),
+    audio: vezes(alvo, "terminar um audiolivro", "terminar # audiolivros"),
+    "horas-audio": `ouvir ${alvo} horas de audiolivro`,
+    "todos-formatos": vezes(alvo, "terminar um livro no papel, um e-book e um audiolivro", "terminar # livros em cada formato: papel, e-book e áudio"),
+    "nova-chance": "terminar um livro que você tinha abandonado",
+    "pequenos-gigantes": "terminar 5 livros de até 150 páginas",
+    "nota-maxima": "dar 5 estrelas a um livro",
+    "meu-bookside": "fazer o teste das entrelinhas",
+    "foi-amor": "reler um livro favorito",
+    "fora-bolha": "terminar um livro de um gênero fora dos seus gostos",
+    "favorito-inesperado": "amar um livro de um gênero fora dos seus gostos",
+    generos: `ler ${alvo} gêneros diferentes`,
+    "autor-coracao": "ler 3 livros da mesma autoria",
+    mulheres: `ler ${alvo} autoras diferentes`,
+    "mulheres-mundo": "ler autoras de 5 países diferentes",
+    paises: `ler autorias de ${alvo} países diferentes`,
+    brasileiros: "ler 5 autorias brasileiras diferentes",
+    latinoamericanos: "ler 5 autorias latino-americanas diferentes",
+    africa: "ler 5 autorias africanas diferentes",
+    asia: "ler 5 autorias asiáticas diferentes",
+    continentes: "ler autorias dos 6 continentes (as Américas contam duas vezes: norte e sul)",
+    lusofonos: "ler autorias de 3 países de língua portuguesa",
+    "primeiro-clube": "entrar num clube do livro",
+    "criar-clube": "criar um clube do livro",
+    "iniciar-coread": "começar uma leitura junto com alguém",
+    juntas: vezes(alvo, "terminar uma leitura junto", "terminar # leituras junto"),
+    "saiu-estante": "terminar um livro que esperou 1 ano ou mais no quero ler",
+    reencontro: "reler um livro um ano ou mais depois",
+  };
+  return frases[s] ?? "continue lendo para descobrir";
+}
+
+/** "faltam 3 livros", e não só "faltam 3" */
+function quantoFalta(n: number, unidade?: string) {
+  const u = (unidade ?? "").replace(" no maior livro", "").replace("de cada formato", "de cada formato");
+  const um: Record<string, string> = { livros: "livro", releituras: "releitura", páginas: "página", dias: "dia", horas: "hora", resenhas: "resenha", trechos: "trecho", fichas: "ficha", favoritos: "favorito", listas: "lista", gêneros: "gênero", autoras: "autora", países: "país", autores: "autor", continentes: "continente", leituras: "leitura" };
+  const palavra = n === 1 ? um[u] ?? u : u;
+  return `${n === 1 ? "falta" : "faltam"} ${n.toLocaleString("pt-BR")}${palavra ? " " + palavra : ""}`;
+}
+
+export type Nivel = { id: string; nome: string; alvo: number; ganho: boolean; como: string; registradoEm?: string };
 export type Serie = {
   id: string;
   /** o assunto ("livros lidos") */
@@ -224,7 +292,7 @@ export type Serie = {
   /** 0 a 1 até o próximo nível */
   progresso?: number;
   texto: string;
-  proxima?: { nome: string; falta: string };
+  proxima?: { nome: string; falta: string; como: string };
   livros: SeloLiterario["livros"];
   segredo: boolean;
 };
@@ -246,7 +314,7 @@ export function montarSeries(calculados: SeloLiterario[], guardados?: Guardados)
     const niveis: Nivel[] = ordem.map((x) => {
       const g = guardados?.[x.id];
       const registrado = g && !g.retiradoEm ? g.registradoEm : undefined;
-      return { id: x.id, nome: x.nome, alvo: x.alvo, ganho: !!registrado || x.valor >= x.alvo, registradoEm: registrado };
+      return { id: x.id, nome: x.nome, alvo: x.alvo, ganho: !!registrado || x.valor >= x.alvo, como: comoGanhar(x.id, x.alvo), registradoEm: registrado };
     });
     const ganhos = niveis.filter((n) => n.ganho).length;
     const topo = [...niveis].reverse().find((n) => n.ganho);
@@ -262,7 +330,7 @@ export function montarSeries(calculados: SeloLiterario[], guardados?: Guardados)
       nome: (topo ?? niveis[0]).nome,
       progresso: prox && atual.alvo > 1 && valor > 0 ? valor / atual.alvo : undefined,
       texto: [topo?.nome ?? "", prox ? contagem || (topo ? `próximo: ${prox.nome}` : "ainda não") : ""].filter(Boolean).join(" · "),
-      proxima: prox ? { nome: prox.nome, falta: atual.alvo > 1 ? `${falta === 1 ? "falta" : "faltam"} ${numero(falta)}` : "ainda não" } : undefined,
+      proxima: prox ? { nome: prox.nome, como: comoGanhar(prox.id, prox.alvo), falta: atual.alvo > 1 ? quantoFalta(falta, unidade) : "ainda não" } : undefined,
       livros: [...new Map(ordem.flatMap((x) => x.livros).map((l) => [l.id, l])).values()],
       segredo: ordem.some((x) => x.categoria === "Entre segredos"),
     };

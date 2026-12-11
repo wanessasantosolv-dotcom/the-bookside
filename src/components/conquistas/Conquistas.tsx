@@ -132,13 +132,14 @@ function Detalhe({ c, fechar, proprio }: { c: Serie; fechar: () => void; proprio
       <section role="dialog" aria-modal aria-label={c.titulo} className="absolute inset-x-0 bottom-0 mx-auto max-h-[85dvh] max-w-[480px] overflow-y-auto rounded-t-[28px] bg-creme-quente px-5 pt-7 pb-[max(28px,env(safe-area-inset-bottom))] text-center text-ameixa">
         <div ref={selo} className="flex justify-center"><SeloConquista id={c.desenho} nivel={c.ganhos} progresso={c.progresso} tamanho={120} /></div>
         <p className="mt-3.5 font-revista text-[24px] leading-tight">{c.titulo}</p>
-        <p className="mt-1.5 text-[15px] text-cinza">{c.texto}</p>
+        <p className="mt-1.5 text-[16px] leading-snug">{c.proxima ? `para ganhar: ${c.proxima.como}.` : `o que precisava: ${c.niveis.at(-1)?.como ?? ""}.`}</p>
+        {c.proxima && c.proxima.falta !== "ainda não" ? <p className="mt-1 text-[14px] text-cinza">{c.proxima.falta}</p> : null}
         <ul className="mt-4 divide-y divide-linha text-left">
           {c.niveis.map((n) => (
             <li key={n.id} className="flex items-center gap-3 py-2.5">
               <span aria-hidden className={`grid size-6 flex-none place-items-center rounded-full text-[12px] ${n.ganho ? "bg-bordo text-[#f6f0e5]" : "bg-[#edeae1] text-cinza"}`}>{n.ganho ? "✓" : ""}</span>
-              <span className={`min-w-0 flex-1 text-[14px] ${n.ganho ? "font-semibold" : "text-cinza"}`}>{n.nome}</span>
-              <span className="text-[12px] text-cinza">{n.registradoEm ? new Date(n.registradoEm).toLocaleDateString("pt-BR") : n.alvo > 1 ? n.alvo.toLocaleString("pt-BR") : ""}</span>
+              <span className="min-w-0 flex-1"><span className={`block text-[14px] ${n.ganho ? "font-semibold" : ""}`}>{n.nome}</span><span className="block text-[12px] leading-snug text-cinza">{n.como}</span></span>
+              <span className="text-[12px] text-cinza">{n.registradoEm ? new Date(n.registradoEm).toLocaleDateString("pt-BR") : ""}</span>
             </li>
           ))}
         </ul>
@@ -220,7 +221,7 @@ export function AbaConquistas({ livros, meta, proprio, nome }: { livros: LivroSa
                     <SeloConquista id={x.desenho} nivel={x.ganhos} progresso={x.progresso} tamanho={48} />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-[14px] font-semibold">{x.proxima?.nome ?? x.titulo}</span>
-                      {x.proxima ? <span className="block text-[12px] text-cinza">{x.proxima.falta}</span> : null}
+                      {x.proxima ? <span className="block text-[12px] leading-snug text-cinza">{x.proxima.como} · {x.proxima.falta}</span> : null}
                       <span aria-hidden className="mt-1.5 block h-1 overflow-hidden rounded-full bg-linha"><span className="block h-full rounded-full bg-bordo" style={{ width: `${(x.progresso ?? 0) * 100}%` }} /></span>
                     </span>
                   </button>
@@ -231,6 +232,7 @@ export function AbaConquistas({ livros, meta, proprio, nome }: { livros: LivroSa
         ) : null}
       </aside>
       <div className="space-y-8 lg:order-1">
+        <p className="text-[13px] text-cinza">toque num selo para ver o que ele é e como ganhar.</p>
         <Grade titulo="conquistados" itens={ganhas} abrir={setAberta} />
         <Grade titulo="a conquistar" itens={faltam} abrir={setAberta} />
       </div>
