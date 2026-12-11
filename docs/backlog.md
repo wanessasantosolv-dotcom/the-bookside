@@ -22,7 +22,7 @@ Uma área por vez: investigar → propor → **esperar aprovação** → impleme
 | 12 | Design e responsividade | P2 | Analisada em parte | vazio no início do computador | Média | 4 | revisão em 390 e 1440 |
 | 13 | Journal | P3 | Em pausa | templates, filtros, capas, menu; `/caderno` x `/journal` | — | — | a definir |
 | 14 | Novas funcionalidades | P3 | Não analisada | — | — | — | — |
-| 15 | Tela do clube (repaginação) | P1 | Pronta no código, não publicada | publicar com autorização; testar na conta real (votar, sugerir, spoiler); patterns de cada tema entram no card | Média | 8 | três abas aprovadas, no celular e no computador |
+| 15 | Tela do clube (repaginação) | P1 | Pronta no código, não publicada | publicar com autorização; testar na conta real (votar, sugerir, spoiler); patterns de cada tema entram no card | Média | 8 | quatro abas aprovadas, no celular e no computador |
 
 Impacto principal: 2, 3, 5 e 6 afetam o ciclo adicionar → ler → avaliar → conquistar.
 

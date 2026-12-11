@@ -77,7 +77,8 @@ export function TopoDoClube() {
   const abas = [
     { href: base, nome: "início", ativa: rota === base || /^\/conversa(\/|$)/.test(resto) },
     { href: `${base}/estante`, nome: "estante", ativa: /\/(estante|livro)(\/|$)/.test(resto) },
-    { href: `${base}/jornada`, nome: "a gente", ativa: /\/(jornada|conquistas|ano|pessoas|ranking)(\/|$)/.test(resto) },
+    { href: `${base}/jornada`, nome: "conquistas", ativa: /\/(jornada|conquistas|ano|pessoas)(\/|$)/.test(resto) },
+    { href: `${base}/ranking`, nome: "ranking", ativa: /\/ranking(\/|$)/.test(resto) },
   ];
   const icone = "grid size-11 place-items-center text-[22px] leading-none";
   return (

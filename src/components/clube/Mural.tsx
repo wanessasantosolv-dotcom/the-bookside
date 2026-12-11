@@ -5,7 +5,6 @@ import { BlocoDaFase } from "@/components/clube/BlocoDaFase";
 import { useClube } from "@/components/clube/Contexto";
 import { EncontroEmDestaque } from "@/components/clube/Fases";
 import { ListaDeMensagens } from "@/components/clube/Mensagem";
-import { CorridaResumo } from "@/components/clube/RankingDoClube";
 import { ResumoDoClube } from "@/components/clube/ResumoDoClube";
 import { Avatar } from "@/components/social/Pessoas";
 import { Estrela } from "@/components/numeros/jornada/Pecas";
@@ -83,7 +82,7 @@ function Escrever({ aoPublicar }: { aoPublicar: () => void }) {
   );
 }
 
-/** o início do clube: a leitura e a conversa dela num cartão só; o encontro e o que vem depois em volta */
+/** o início do clube é só sobre a leitura: o encontro dela, e o livro com a conversa num cartão só */
 export function Mural({ children }: { children?: ReactNode }) {
   const { clube, lendo, livros, progresso, eu, fase, encontro } = useClube();
   const destaque = fase === "lendo" || fase === "encontro" ? encontro : null;
@@ -92,33 +91,26 @@ export function Mural({ children }: { children?: ReactNode }) {
   const guardadas = new Set(livros.filter((l) => l.estado === "lido" && l.livro.id !== lendo?.livro.id).map((l) => l.livro.id));
   const mensagens = lista.dados?.filter((a) => !ehAviso(a) && !guardadas.has(a.livro.id));
   return (
-    <div className="mt-1 grid gap-3 lg:mt-4 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:items-start lg:gap-5">
-      <div className="min-w-0 empty:hidden lg:col-start-2 lg:row-start-1">
-        {destaque ? <EncontroEmDestaque e={destaque} /> : null}
+    <div className="mx-auto mt-1 w-full space-y-3 lg:mt-4 lg:max-w-[720px]">
+      {destaque ? <EncontroEmDestaque e={destaque} /> : null}
+      <div className="mt-2 overflow-hidden rounded-[24px] bg-creme-quente lg:mt-0">
+        <BlocoDaFase junto />
+        <section aria-label="recados" className="px-3.5 pt-4 pb-3.5">
+          <h2 className="text-[15px] font-bold text-ameixa">{lendo ? "a conversa dessa leitura" : "nossa conversa"}</h2>
+          {mensagens?.length ? (
+            <ListaDeMensagens corrido mensagens={mensagens} meu={progresso.find((p) => p.usuario_id === eu)} />
+          ) : mensagens ? (
+            <p className="py-6 text-center text-[14px] text-cinza">o primeiro recado é seu.</p>
+          ) : lista.erro ? (
+            <p className="py-6 text-center text-[14px] text-cinza">Não deu para carregar os recados.</p>
+          ) : null}
+          <div className="mt-3">
+            <Escrever aoPublicar={() => lista.recarregar()} />
+          </div>
+        </section>
       </div>
-      <div className="min-w-0 lg:col-start-1 lg:row-span-2 lg:row-start-1">
-        <div className="mt-2 overflow-hidden rounded-[24px] bg-creme-quente lg:mt-0">
-          <BlocoDaFase junto />
-          <section aria-label="recados" className="px-3.5 pt-4 pb-3.5">
-            <h2 className="text-[15px] font-bold text-ameixa">{lendo ? "a conversa dessa leitura" : "nossa conversa"}</h2>
-            {mensagens?.length ? (
-              <ListaDeMensagens corrido mensagens={mensagens} meu={progresso.find((p) => p.usuario_id === eu)} />
-            ) : mensagens ? (
-              <p className="py-6 text-center text-[14px] text-cinza">o primeiro recado é seu.</p>
-            ) : lista.erro ? (
-              <p className="py-6 text-center text-[14px] text-cinza">Não deu para carregar os recados.</p>
-            ) : null}
-            <div className="mt-3">
-              <Escrever aoPublicar={() => lista.recarregar()} />
-            </div>
-          </section>
-        </div>
-      </div>
-      <div className="min-w-0 space-y-3 lg:col-start-2 lg:row-start-2">
-        {children}
-        <ResumoDoClube semEncontro={!!destaque} />
-        <div className="hidden lg:block"><CorridaResumo /></div>
-      </div>
+      {children}
+      {destaque ? null : <ResumoDoClube />}
     </div>
   );
 }
