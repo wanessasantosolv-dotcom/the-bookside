@@ -85,7 +85,9 @@ export function Compor({ onPublicado }: { onPublicado: () => void }) {
         <button type="button" title="indicação" aria-label="indicação" aria-pressed={formato === "indicacao"} onClick={() => void escolher("indicacao")} className={icone(formato === "indicacao")}>
           <svg aria-hidden width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round"><path d="M12 3.5l2.4 5.3 5.6.5-4.2 3.8 1.2 5.6L12 16l-5 2.7 1.2-5.6-4.2-3.8 5.6-.5z" /></svg>
         </button>
-        <button type="button" onClick={() => setLivro(true)} className={ficha(false)}>livro</button>
+        <button type="button" title="livro" aria-label="livro" onClick={() => setLivro(true)} className={icone(false)}>
+          <svg aria-hidden width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round"><path d="M12 6.5C10 5 7.5 4.5 4 4.5v13c3.5 0 6 .5 8 2 2-1.5 4.5-2 8-2v-13c-3.5 0-6 .5-8 2zM12 6.5v13" /></svg>
+        </button>
         <button type="button" disabled={!pode} onClick={() => void publicar()} className="ml-auto flex min-h-9 items-center rounded-full bg-bordo px-4 text-[12px] font-bold text-creme disabled:opacity-40">{enviando ? "publicando…" : "publicar"}</button>
       </div>
       {aviso ? <p role="status" className="mt-1.5 text-[12px] text-erro">{aviso}</p> : null}
