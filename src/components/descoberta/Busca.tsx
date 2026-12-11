@@ -83,7 +83,10 @@ export function Busca({
   }, [chaveSessao]);
 
   const ativa = !!(consulta.trim() || filtros.length);
-  useEffect(() => onAtiva?.(ativa), [ativa, onAtiva]);
+  // o retorno do aviso não pode virar "limpeza" do efeito (um false quebrava a tela)
+  useEffect(() => {
+    onAtiva?.(ativa);
+  }, [ativa, onAtiva]);
 
   useEffect(() => {
     if (!restaurado.current) return;
@@ -145,7 +148,9 @@ export function Busca({
     setFiltros([]);
     setIgnorados([]);
   }, []);
-  useEffect(() => controle?.({ pesquisar, limpar }), [controle, pesquisar, limpar]);
+  useEffect(() => {
+    controle?.({ pesquisar, limpar });
+  }, [controle, pesquisar, limpar]);
 
   const reconhecidos = (resposta?.interpretacao.criterios ?? []).filter((c) => !ignorados.includes(c.id));
   const escolhidos = filtros.map((id) => PORID.get(id)).filter((x): x is Caracteristica => !!x);
