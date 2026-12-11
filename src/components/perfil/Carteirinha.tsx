@@ -111,7 +111,7 @@ export function Frente({ p, escuro, sub, proprio, estatica, toque, historico }: 
         {temFavoritos ? (
           <div className={styles.favoritos} style={{ borderColor: `${cor.texto}1a` }}>
             <p className="mb-2 text-[10px] tracking-[.2em] uppercase opacity-60">favoritos</p>
-            <ul className={styles.capas} data-colunas={favoritos.length > 4 ? 3 : favoritos.length === 1 ? 1 : 2}>
+            <ul className={styles.capas} data-quantidade={favoritos.length}>
               {favoritos.map((l) => (
                 <li key={l.id} aria-label={l.titulo} className={styles.livroFavorito}><CapaLivro titulo={l.titulo} capa={l.capa} cor={corDoLivro(l.id)} className="w-full" /></li>
               ))}
@@ -185,7 +185,7 @@ export function Carteirinha({ p, escuro, proprio, sub, citacao, dados, historico
                 <Link href={carta.href} aria-label={`ver carta literária: ${nomeDaCarta(carta.id, carta.forma)}`} className={styles.cartaLiteraria} style={{ borderColor: `${verso.acento}55` }}>
                   <span className="text-[10px] tracking-[.2em] uppercase" style={{ color: verso.acento }}>carta literária</span>
                   <ArteCarta carta={carta.id} forma={carta.forma} largura={200} decorativa className={styles.arteCarta} />
-                  <span className="text-[12px] underline underline-offset-4">ver carta</span>
+                  <span className="text-[12px] underline underline-offset-4">{nomeDaCarta(carta.id, carta.forma)}</span>
                 </Link>
               ) : proprio ? (
                 <Link href="/nas-entrelinhas" className="mx-auto inline-flex min-h-10 items-center text-[12px] font-semibold underline underline-offset-4" style={{ color: verso.acento }}>descobrir minha carta literária</Link>

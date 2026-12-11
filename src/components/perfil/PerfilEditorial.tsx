@@ -4,13 +4,11 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { CapaAuto } from "@/components/CapaAuto";
 import { useModoEscuro } from "@/components/Aparencia";
-import { juntar, nomeDePessoa } from "@/components/numeros/jornada/Pecas";
+import { juntar } from "@/components/numeros/jornada/Pecas";
 import { Voltar } from "@/components/Voltar";
 import { Carteirinha, CompartilharCarteirinha } from "./Carteirinha";
-import { autoriaConhecida } from "@/lib/autores";
 import { paginasDoLivro } from "@/lib/numeros";
 import { leiturasConcluidas } from "@/lib/leituras";
-import { formatos } from "@/lib/formatos";
 import { capaDe, leiturasDoAno } from "@/lib/caderno";
 import { estrelas, porDataDeLeitura } from "@/lib/estantes";
 import { generoGenerico, generosDoCatalogo } from "@/lib/generos";
@@ -179,14 +177,6 @@ function gostosDe(p: Perfil) {
     .filter((g) => !declaradas.some((d) => d.toLowerCase() === g))
     .slice(0, 5);
   return juntar([...declaradas, ...lidos].slice(0, 3).map((g) => g.toLowerCase()));
-}
-
-/** quem a pessoa mais leu, só quando repetiu o autor */
-function autorMaisLido(lidos: LivroSalvo[]) {
-  const conta = new Map<string, number>();
-  for (const l of lidos) if (l.autor && autoriaConhecida(l.autor)) conta.set(l.autor, (conta.get(l.autor) ?? 0) + 1);
-  const [autor, vezes] = [...conta].sort((a, b) => b[1] - a[1])[0] ?? [];
-  return autor && vezes! > 1 ? autor : null;
 }
 
 function Afinidade({ match, favoritosDela }: { match: Match; favoritosDela: LivroSalvo[] }) {
@@ -358,8 +348,6 @@ export function PerfilEditorial({
   };
 
   const gostos = gostosDe(p);
-  const autor = autorMaisLido(lidos);
-  const formato = formatos.map((f) => ({ f, n: concluidas.filter((l) => l.formato === f.id).length })).sort((a, b) => b.n - a.n)[0];
   // A carta pública continua opcional. No próprio perfil, o resultado privado
   // da conta também pode ser exibido, inclusive em um aparelho novo.
   const eu = useMeuId();
@@ -384,8 +372,6 @@ export function PerfilEditorial({
   } : undefined;
   const dados = [
     ...(gostos ? [{ rotulo: "gêneros favoritos", valor: gostos }] : proprio ? [{ rotulo: "gêneros favoritos", valor: <Link href="/criar-perfil/gostos" className="underline underline-offset-4">contar o que gosta de ler</Link> }] : []),
-    ...(autor ? [{ rotulo: "autor mais lido", valor: nomeDePessoa(autor) }] : []),
-    ...(formato.n ? [{ rotulo: "lê mais", valor: formato.f.onde }] : []),
   ];
   // a lista completa de resenhas pertence à jornada
   const marcada: AbaDoPerfil = aba === "resenhas" || aba === "geral" ? "jornada" : aba;
