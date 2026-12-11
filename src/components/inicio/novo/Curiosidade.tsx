@@ -63,12 +63,12 @@ export function Curiosidade({ className = "" }: { className?: string }) {
   // de que obra ela fala, e a capa, se for um dos livros em leitura
   const obra = escolha.rotulo.replace(/^sobre |^em alta no mundo: /, "") === "curiosidade literária" ? escolha.livro : escolha.rotulo.replace(/^sobre |^em alta no mundo: /, "");
   const meu = lendo.find((l) => l.titulo === obra);
-  const de = escolha.rotulo.startsWith("em alta") ? "um livro em alta no mundo" : meu ? "do livro que você está lendo" : "curiosidade literária";
+  const de = escolha.rotulo.startsWith("em alta") ? "em alta no mundo" : meu ? "da sua leitura atual" : null;
   const cabeca = (
     <span className="flex items-center gap-2.5 text-left">
       {meu ? <CapaAuto livro={meu} className="w-8 flex-none -rotate-3 shadow-md [&>span:last-child]:hidden" /> : <span aria-hidden className="grid size-8 flex-none place-items-center rounded-full bg-manteiga text-[17px] text-[#3b0716]">✸</span>}
       <span className="min-w-0 flex-1">
-        <span className="block text-[11px] font-bold text-cinza">{de}</span>
+        <span className="block text-[10px] font-bold tracking-[.08em] text-bordo uppercase">curiosidade do dia</span>
         <span className="line-clamp-2 font-revista text-[17px] leading-tight text-bordo italic">{obra ?? "do mundo dos livros"}</span>
       </span>
     </span>
@@ -87,7 +87,7 @@ export function Curiosidade({ className = "" }: { className?: string }) {
       <div id={conteudoId} hidden={!aberta}>
         <p className="mt-1.5 font-revista text-[15px] leading-snug">{escolha.texto}</p>
         <p className="mt-1.5 text-[11px] text-cinza">
-          fonte: {escolha.link ? <a href={escolha.link} target="_blank" rel="noreferrer" className="underline underline-offset-2">{escolha.fonte}</a> : escolha.fonte}
+          {de && `${de} · `}fonte: {escolha.link ? <a href={escolha.link} target="_blank" rel="noreferrer" className="underline underline-offset-2">{escolha.fonte}</a> : escolha.fonte}
         </p>
       </div>
     </section>
