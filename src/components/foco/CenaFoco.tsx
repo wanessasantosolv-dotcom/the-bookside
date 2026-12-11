@@ -68,7 +68,7 @@ const VIDRO_DIA = "M138 330Q144 196 264 134L300 122H385L470 122Q574 164 580 330V
 const BULBOS = [[263, 98], [165, 143], [205, 138], [115, 226], [100, 292], [480, 98], [522, 138], [562, 142], [605, 225], [617, 291]];
 const BRILHOS_DIA = [[222, 652], [604, 694], [142, 832], [332, 962], [566, 986], [470, 760]];
 const NEVE_DIA = Array.from({ length: 26 }, (_, i) => ({ x: 150 + ((i * 97) % 420), r: 1.6 + (i % 3) * 0.8, t: 7 + (i % 5) * 1.6, d: -((i * 1.9) % 12), lado: (i % 2 ? 1 : -1) * (10 + (i % 4) * 8) }));
-const POEIRA = Array.from({ length: 14 }, (_, i) => ({ x: 210 + ((i * 131) % 470), y: 420 + ((i * 197) % 560), r: 1.8 + (i % 3) * 0.7, t: 9 + (i % 5) * 2.2, d: -((i * 2.3) % 14) }));
+const POEIRA = Array.from({ length: 12 }, (_, i) => ({ x: 170 + ((i * 131) % 400), y: 250 + ((i * 97) % 200), r: 1.6 + (i % 3) * 0.6, t: 9 + (i % 5) * 2.2, d: -((i * 2.3) % 14) }));
 const POSES_DIA = {
   lendo: { chama: [751, 679], vapor: [672, 736], tom: "#d9c2ae" },
   cafe: { chama: [730, 689], vapor: [543, 626], tom: "#fff4e6" },
@@ -80,29 +80,30 @@ function CenaDia({ pose }: { pose: Pose }) {
     <div aria-hidden className={`${css.palco} ${css.dia}`}>
       <div className={`${css.cena} ${css.cenaDia}`}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={`${ARTE_DIA}lendo.webp?v=1`} alt="" fetchPriority="high" />
+        <img src={`${ARTE_DIA}lendo.webp?v=2`} alt="" fetchPriority="high" />
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={`${ARTE_DIA}pisca.webp?v=1`} alt="" className={pose === "lendo" ? css.pisca : css.some} />
+        <img src={`${ARTE_DIA}pisca.webp?v=2`} alt="" className={pose === "lendo" ? css.pisca : css.some} />
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={`${ARTE_DIA}cafe.webp?v=1`} alt="" fetchPriority="high" className={`${css.cafe} ${pose === "cafe" ? "" : css.some}`} />
+        <img src={`${ARTE_DIA}cafe.webp?v=2`} alt="" fetchPriority="high" className={`${css.cafe} ${pose === "cafe" ? "" : css.some}`} />
         <svg viewBox="0 0 880 1157">
           <defs>
             <radialGradient id="dia-quente"><stop offset="0" stopColor="#ffd36b" stopOpacity=".85" /><stop offset=".5" stopColor="#ffc15a" stopOpacity=".3" /><stop offset="1" stopColor="#ffc15a" stopOpacity="0" /></radialGradient>
-            <linearGradient id="dia-feixe" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fff6d8" stopOpacity=".5" /><stop offset=".7" stopColor="#fff6d8" stopOpacity=".12" /><stop offset="1" stopColor="#fff6d8" stopOpacity="0" /></linearGradient>
+            <linearGradient id="dia-feixe" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fff6d8" stopOpacity="0" /><stop offset=".25" stopColor="#fff6d8" stopOpacity=".42" /><stop offset=".75" stopColor="#fff6d8" stopOpacity=".18" /><stop offset="1" stopColor="#fff6d8" stopOpacity="0" /></linearGradient>
+            <filter id="dia-suave" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="12" /></filter>
             <clipPath id="dia-janela"><path d={VIDRO_DIA} /></clipPath>
           </defs>
           <g clipPath="url(#dia-janela)">
-            <g className={css.nuvemA}><g fill="#fff" opacity=".55"><ellipse cx="0" cy="0" rx="58" ry="13" /><circle cx="-20" cy="-10" r="18" /><circle cx="8" cy="-15" r="23" /><circle cx="36" cy="-5" r="15" /></g></g>
-            <g className={css.nuvemB}><g fill="#fff" opacity=".5"><ellipse cx="0" cy="0" rx="46" ry="11" /><circle cx="-14" cy="-8" r="14" /><circle cx="10" cy="-12" r="18" /><circle cx="30" cy="-4" r="11" /></g></g>
             <g fill="#fff">
               {NEVE_DIA.map((f, i) => <circle key={i} className={css.neve} cx={f.x} cy={126} r={f.r} style={{ animationDuration: f.t + "s", animationDelay: f.d + "s", "--lado": f.lado + "px" } as CSSProperties} />)}
             </g>
           </g>
-          <g className={css.feixes}>
-            <polygon className={css.feixe} points="150,300 258,300 590,1010 400,1010" fill="url(#dia-feixe)" />
-            <polygon className={css.feixe} style={{ animationDelay: "-3.5s" }} points="338,300 392,300 720,990 650,990" fill="url(#dia-feixe)" />
+          <g clipPath="url(#dia-janela)">
+            <g filter="url(#dia-suave)">
+              <polygon className={css.feixe} points="170,110 250,110 470,480 340,480" fill="url(#dia-feixe)" />
+              <polygon className={css.feixe} style={{ animationDelay: "-4s" }} points="400,110 440,110 580,400 520,400" fill="url(#dia-feixe)" />
+            </g>
+            {POEIRA.map((p, i) => <circle key={i} className={css.poeira} cx={p.x} cy={p.y} r={p.r} style={{ animationDuration: p.t + "s", animationDelay: p.d + "s" }} />)}
           </g>
-          {POEIRA.map((p, i) => <circle key={i} className={css.poeira} cx={p.x} cy={p.y} r={p.r} style={{ animationDuration: p.t + "s", animationDelay: p.d + "s" }} />)}
           {BULBOS.map(([x, y], i) => <circle key={`${x}-${y}`} className={css.bulbo} cx={x} cy={y} r={30} fill="url(#dia-quente)" style={{ animationDelay: -(i % 4) * 0.8 - (i % 3) * 0.35 + "s" }} />)}
           {BRILHOS_DIA.map(([x, y], i) => <path key={`${x}-${y}`} className={css.estrela} d={brilho(x, y, 15)} fill="#fffbea" style={{ animationDelay: -i * 1.3 + "s" }} />)}
           <circle className={css.chamaDia} cx={chama[0]} cy={chama[1]} r={46} fill="url(#dia-quente)" />
