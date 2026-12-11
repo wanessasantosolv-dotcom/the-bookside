@@ -50,7 +50,8 @@ function Foco(){
   const progresso=progressoDe(livro), p=Number(valor);
   const invalido=!!valor.trim()&&(!Number.isInteger(p)||p<progresso.atual||p<0||(!!progresso.max&&p>progresso.max));
   const curta=!!sessao&&ms<60000;
-  const {tocar: tocarSom,bloqueado: somBloqueado}=useSomFoco(sessao?.desde?som:"silencio");
+  // toca lendo e também antes de começar, para dar pra escutar na hora de escolher
+  const {tocar: tocarSom,destravar,bloqueado: somBloqueado}=useSomFoco(sessao?.desde||(!sessao&&!resultado&&!sessoes)?som:"silencio");
   useEffect(()=>{if(!sessao?.desde)return;const t=setInterval(()=>setTique(x=>x+1),1000);return()=>clearInterval(t);},[sessao?.desde]);
   useEffect(()=>{if(!sessao?.desde||!("wakeLock" in navigator))return;let trava:WakeLockSentinel|null=null,ativo=true;const pedir=()=>{if(document.visibilityState==="visible")navigator.wakeLock.request("screen").then(w=>{if(ativo)trava=w;else void w.release();}).catch(()=>{});};pedir();document.addEventListener("visibilitychange",pedir);return()=>{ativo=false;document.removeEventListener("visibilitychange",pedir);void trava?.release();};},[sessao?.desde]);
   useEffect(()=>{if(chegou&&!avisou.current){avisou.current=true;navigator.vibrate?.([120,80,120]);}},[chegou]);
@@ -59,7 +60,7 @@ function Foco(){
   function pausar(){if(sessao?.desde)mudar({...sessao,acumulado:decorrido(sessao),desde:null});}
   function continuar(){if(sessao&&!sessao.desde){tocarSom(som);mudar({...sessao,desde:Date.now()});}}
   function maisTempo(){if(sessao&&sessao.meta>0){avisou.current=false;mudar({...sessao,meta:Math.max(sessao.meta,Math.ceil(ms/60000))+5});}}
-  function escolherSom(v:SomFoco){if(sessao?.desde)tocarSom(v);setSom(v);if(sessao)mudar({...sessao,som:v});}
+  function escolherSom(v:SomFoco){if(!sessao||sessao.desde)tocarSom(v);setSom(v);if(sessao)mudar({...sessao,som:v});}
   function finalizar(){pausar();setControles(true);setTerminando(true);}
   function descartar(){mudar(null);setTerminando(false);setValor("");}
   function salvar(){
@@ -129,7 +130,7 @@ function Foco(){
             </>}
           </div>
           <div role="radiogroup" aria-label="Tempo da sessão" className="mt-3 flex w-full items-end justify-between border-t border-white/10 pt-2">{[15,25,45,0].map(m=><button key={m} type="button" role="radio" aria-checked={meta===m} aria-label={m?m+" minutos":"sem limite"} onClick={()=>setMeta(m)} className={`flex h-14 flex-1 flex-col items-center justify-center transition-colors ${meta===m?"text-[#f1dfa0]":"text-[#fdf0e8]/45"}`}><span className={`text-[30px] ${numeros}`}>{m||"∞"}</span><span className="mt-1 text-[10px]">{m?"min":"livre"}</span></button>)}</div>
-          <label className={`relative mt-1 flex min-h-11 items-center gap-2 text-[13px] ${suave} has-[:focus-visible]:outline-2`}><Icone d={SOM_ICONE}/><span>{som==="silencio"?"silêncio":SONS.find(x=>x.id===som)?.nome.toLowerCase()}</span><span aria-hidden>⌄</span><select aria-label="Som ambiente" value={som} onChange={e=>setSom(e.target.value as SomFoco)} className="absolute inset-0 size-full cursor-pointer text-[16px] text-[#272725] opacity-0">{SONS.map(x=><option key={x.id} value={x.id}>{x.id==="silencio"?"silêncio":x.nome.toLowerCase()}</option>)}</select></label>
+          <label className={`relative mt-1 flex min-h-11 items-center gap-2 rounded-full px-4 text-[13px] ${suave} has-[:focus-visible]:bg-white/[.07]`}><Icone d={SOM_ICONE}/><span>{som==="silencio"?"silêncio":SONS.find(x=>x.id===som)?.nome.toLowerCase()}</span><span aria-hidden>⌄</span><select aria-label="Som ambiente" value={som} onClick={destravar} onChange={e=>escolherSom(e.target.value as SomFoco)} className="absolute inset-0 size-full cursor-pointer text-[16px] text-[#272725] opacity-0">{SONS.map(x=><option key={x.id} value={x.id}>{x.id==="silencio"?"silêncio":x.nome.toLowerCase()}</option>)}</select></label>
           <button type="button" onClick={iniciar} className={cheio+" mt-2"}>começar a ler</button>
         </div>:<div className="relative z-10 w-full flex-none text-center"><p className={`mb-4 text-[14px] ${suave}`}>marque um livro como lendo na estante e volte aqui.</p><Link href="/estantes" className={cheio}>escolher um livro</Link></div>}
         </>:fase==="lendo"?<>
@@ -138,7 +139,7 @@ function Foco(){
           <p className={`mt-1 flex items-center gap-3 text-[13px] ${suave}`} aria-live="polite">{!livro?"esse livro não está mais na estante":chegou?"tempo cumprido, pode continuar":sessao?.meta?"de "+sessao.meta+" minutos":"sem limite"}{livro&&sessao?.meta?<button type="button" onClick={maisTempo} className={`min-h-8 font-semibold text-[#f1dfa0] ${visivel}`}>+5 min</button>:null}</p>
         </div>
         {livro?<div className={`relative z-10 flex flex-none items-center gap-6 ${visivel}`}>
-          {somBloqueado&&som!=="silencio"?<button type="button" aria-label="Ligar o som" onClick={()=>tocarSom(som)} className={redondo+" opacity-50"}><Icone d={SOM_ICONE}/></button>:<label className={`relative ${redondo} has-[:focus-visible]:outline-2`}><Icone d={som==="silencio"?"M4 10v4h4l5 4V6l-5 4zM17 10l4 4m0-4-4 4":SOM_ICONE}/><select aria-label="Som ambiente" value={som} onChange={e=>escolherSom(e.target.value as SomFoco)} className="absolute inset-0 size-full cursor-pointer text-[16px] text-[#272725] opacity-0">{SONS.map(x=><option key={x.id} value={x.id}>{x.id==="silencio"?"silêncio":x.nome.toLowerCase()}</option>)}</select></label>}
+          {somBloqueado&&som!=="silencio"?<button type="button" aria-label="Ligar o som" onClick={()=>tocarSom(som)} className={redondo+" opacity-50"}><Icone d={SOM_ICONE}/></button>:<label className={`relative ${redondo} has-[:focus-visible]:bg-white/[.07]`}><Icone d={som==="silencio"?"M4 10v4h4l5 4V6l-5 4zM17 10l4 4m0-4-4 4":SOM_ICONE}/><select aria-label="Som ambiente" value={som} onClick={destravar} onChange={e=>escolherSom(e.target.value as SomFoco)} className="absolute inset-0 size-full cursor-pointer text-[16px] text-[#272725] opacity-0">{SONS.map(x=><option key={x.id} value={x.id}>{x.id==="silencio"?"silêncio":x.nome.toLowerCase()}</option>)}</select></label>}
           <button type="button" aria-label="Pausar" onClick={pausar} className="grid size-[68px] place-items-center rounded-full bg-[#f1dfa0] text-[#3b0716]"><Icone grande d="M9 6v12M15 6v12"/></button>
           <button type="button" aria-label="Terminar" onClick={finalizar} className={redondo}><Icone d="M5 13l4 4L19 7"/></button>
         </div>:<div className="relative z-10 w-full">{perdido}</div>}

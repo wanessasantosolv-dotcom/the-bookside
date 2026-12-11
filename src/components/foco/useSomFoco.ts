@@ -1,41 +1,59 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-export type SomFoco="silencio"|"chuva"|"lareira"|"biblioteca"|"marrom";
-export const SONS:{id:SomFoco;nome:string;icone:string}[]=[{id:"chuva",nome:"Chuva",icone:"☂"},{id:"lareira",nome:"Lareira",icone:"♨"},{id:"biblioteca",nome:"Biblioteca",icone:"▥"},{id:"marrom",nome:"Ruído marrom",icone:"≋"},{id:"silencio",nome:"Sem som",icone:"∅"}];
+import { gerarLofi } from "./lofi";
+export type SomFoco="silencio"|"lofi"|"chuva"|"lareira"|"biblioteca"|"marrom";
+export const SONS:{id:SomFoco;nome:string;icone:string}[]=[{id:"lofi",nome:"Lo-fi",icone:"♫"},{id:"chuva",nome:"Chuva",icone:"☂"},{id:"lareira",nome:"Lareira",icone:"♨"},{id:"biblioteca",nome:"Biblioteca",icone:"▥"},{id:"marrom",nome:"Ruído marrom",icone:"≋"},{id:"silencio",nome:"Sem som",icone:"∅"}];
+const TAXA_LOFI=22050;
+let lofiPronto:Float32Array|null=null;
 export function useSomFoco(som:SomFoco){
  const ctx=useRef<AudioContext|null>(null);
  const fonte=useRef<AudioBufferSourceNode|null>(null);
  const atual=useRef<SomFoco>("silencio");
  const desejado=useRef(som);desejado.current=som;
  const [bloqueado,setBloqueado]=useState(false);
+ // o celular só libera áudio num toque: este é chamado já no toque que abre a lista de sons
+ const destravar=useCallback(()=>{
+  const AC=window.AudioContext??(window as unknown as {webkitAudioContext?:typeof AudioContext}).webkitAudioContext;
+  if(!AC)return;
+  try{
+   // no iPhone, toca mesmo com a chavinha do silencioso ligada
+   const sessaoDeAudio=(navigator as unknown as {audioSession?:{type:string}}).audioSession;
+   if(sessaoDeAudio)sessaoDeAudio.type="playback";
+   if(!ctx.current||ctx.current.state==="closed"){ctx.current=new AC();atual.current="silencio";}
+   void ctx.current.resume().catch(()=>{});
+  }catch{}
+ },[]);
  const tocar=useCallback((v:SomFoco)=>{
   if(v==="silencio"){try{fonte.current?.stop();}catch{}fonte.current=null;atual.current=v;setBloqueado(false);return;}
   const AC=window.AudioContext??(window as unknown as {webkitAudioContext?:typeof AudioContext}).webkitAudioContext;
   if(!AC){setBloqueado(true);return;}
   try{
-   if(!ctx.current||ctx.current.state==="closed"){ctx.current=new AC();atual.current="silencio";}
-   const c=ctx.current;
+   destravar();
+   const c=ctx.current!;
    // resume must be requested synchronously in the click handler on iOS.
    void c.resume().then(()=>setBloqueado(c.state!=="running")).catch(()=>setBloqueado(true));
    if(atual.current===v&&fonte.current)return;
    try{fonte.current?.stop();}catch{}
-   const n=c.sampleRate*8,buf=c.createBuffer(1,n,c.sampleRate),data=buf.getChannelData(0);
+   // a música é desenhada uma vez só, em taxa menor para não segurar o toque
+   const musica=v==="lofi"?(lofiPronto??=gerarLofi(TAXA_LOFI)):null;
+   const n=musica?.length??c.sampleRate*8,buf=c.createBuffer(1,n,musica?TAXA_LOFI:c.sampleRate),data=buf.getChannelData(0);
+   if(musica)data.set(musica);
    let anterior=0,estalido=0;
-   for(let i=0;i<n;i++){const ruido=Math.random()*2-1;anterior=(anterior+.02*ruido)/1.02;
+   for(let i=0;!musica&&i<n;i++){const ruido=Math.random()*2-1;anterior=(anterior+.02*ruido)/1.02;
     if(v==="marrom")data[i]=anterior*3.5;
     else if(v==="chuva")data[i]=ruido*.40+anterior*1.1;
     else if(v==="lareira"){if(Math.random()<.0006)estalido=.6*Math.random();estalido*=.995;data[i]=anterior*2.8+ruido*estalido;}
     else data[i]=anterior*2.8+ruido*.10;
    }
    const f=c.createBufferSource();f.buffer=buf;f.loop=true;
-   const filtro=c.createBiquadFilter();filtro.type="lowpass";filtro.frequency.value=v==="chuva"?4600:v==="lareira"?1600:v==="biblioteca"?550:900;
-   const ganho=c.createGain();ganho.gain.value=.55;
+   const filtro=c.createBiquadFilter();filtro.type="lowpass";filtro.frequency.value=v==="lofi"?3800:v==="chuva"?4600:v==="lareira"?1600:v==="biblioteca"?550:900;
+   const ganho=c.createGain();ganho.gain.value=v==="biblioteca"||v==="lofi"?.9:.55;
    f.connect(filtro);filtro.connect(ganho);ganho.connect(c.destination);f.start();
    fonte.current=f;atual.current=v;
    setBloqueado(c.state!=="running");
   }catch{setBloqueado(true);}
- },[]);
+ },[destravar]);
  useEffect(()=>{tocar(som);},[som,tocar]);
  useEffect(()=>{const retomar=()=>{if(desejado.current!=="silencio"&&ctx.current?.state!=="running")tocar(desejado.current);};document.addEventListener("click",retomar);return()=>{document.removeEventListener("click",retomar);try{fonte.current?.stop();}catch{}fonte.current=null;atual.current="silencio";const c=ctx.current;ctx.current=null;if(c&&c.state!=="closed")void c.close().catch(()=>{});};},[tocar]);
- return {tocar,bloqueado};
+ return {tocar,destravar,bloqueado};
 }
