@@ -472,7 +472,6 @@ export function PerfilEditorial({
                 {!proprio && match ? <div className="order-1 empty:hidden"><Afinidade match={match} favoritosDela={favoritos} /></div> : null}
                 <div className="order-2 empty:hidden"><LendoAgora lendo={lendo} proprio={proprio} /></div>
                 <div className="order-4 empty:hidden"><Resenhas p={p} onTodas={() => abrir("resenhas")} /></div>
-                {proprio ? <div className="order-5"><MeuCaderninho p={p} /></div> : null}
               </div>
             </div>
           )}
