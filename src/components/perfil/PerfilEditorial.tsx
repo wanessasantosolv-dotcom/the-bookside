@@ -419,13 +419,13 @@ export function PerfilEditorial({
         </header>
 
         <div className="px-5 lg:px-0">
-          <nav aria-label="Seções do perfil" className="sticky top-[env(safe-area-inset-top)] z-10 -mx-5 grid grid-cols-4 border-b border-[var(--linha)] bg-[var(--papel,var(--color-creme))] px-5 lg:static lg:mx-0 lg:px-0">
+          {aba !== "geral" ?           <nav aria-label="Seções do perfil" className="sticky top-[env(safe-area-inset-top)] z-10 -mx-5 grid grid-cols-4 border-b border-[var(--linha)] bg-[var(--papel,var(--color-creme))] px-5 lg:static lg:mx-0 lg:px-0">
             {ABAS.map((a) => (
               <button key={a.id} type="button" aria-current={marcada === a.id ? "page" : undefined} onClick={() => abrir(a.id)} className={`min-h-12 border-b-2 px-1 text-[14px] ${marcada === a.id ? "border-[var(--acc)] font-bold text-[var(--tinta)]" : "border-transparent text-[var(--suave)] hover:text-[var(--acc)]"}`}>
                 {a.nome}
               </button>
             ))}
-          </nav>
+          </nav> : null}
 
           {aba === "geral" ? <div className="mt-4">
               <Carteirinha
@@ -439,6 +439,14 @@ export function PerfilEditorial({
                 onCitacao={proprio ? () => setEscolhendo(true) : undefined}
               />
               {proprio ? null : <div className="mt-3 lg:max-w-[320px]">{acoesDela}</div>}
+              {/* as abas ficam embaixo do cartão */}
+              <div className="mt-5">          <nav aria-label="Seções do perfil" className="sticky top-[env(safe-area-inset-top)] z-10 -mx-5 grid grid-cols-4 border-b border-[var(--linha)] bg-[var(--papel,var(--color-creme))] px-5 lg:static lg:mx-0 lg:px-0">
+            {ABAS.map((a) => (
+              <button key={a.id} type="button" aria-current={marcada === a.id ? "page" : undefined} onClick={() => abrir(a.id)} className={`min-h-12 border-b-2 px-1 text-[14px] ${marcada === a.id ? "border-[var(--acc)] font-bold text-[var(--tinta)]" : "border-transparent text-[var(--suave)] hover:text-[var(--acc)]"}`}>
+                {a.nome}
+              </button>
+            ))}
+          </nav></div>
           </div> : null}
 
           {aba !== "geral" ? (

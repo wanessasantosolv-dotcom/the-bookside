@@ -10,6 +10,7 @@ import { IconeDoClube } from "@/components/clube/Topo";
 import { GerirPessoas } from "@/components/clube/GerirPessoas";
 import { Titulo } from "@/components/ui/Titulo";
 import { apagarClube, editarClube, novoCodigo, tirarMembro, conviteVencido } from "@/lib/clubes";
+import { useModoEscuro } from "@/lib/modo-escuro";
 import { estiloDaIdentidade, lerIdentidade, type CorEscolhida, type Identidade } from "@/lib/identidade";
 
 /*
@@ -66,6 +67,7 @@ function Bloco({ titulo, children }: { titulo: string; children: ReactNode }) {
 
 function Editar() {
   const { clube, livros, jeito: jeitoAtual, recarregar } = useClube();
+  const escuro = useModoEscuro();
   const montar = () => ({
     nome: clube.nome,
     frase: clube.descricao ?? "",
@@ -91,7 +93,7 @@ function Editar() {
 
   const id = v.id ?? BASE;
   const cor: CorEscolhida = v.id?.cor ?? "bordo";
-  const estilo: CSSProperties = estiloDaIdentidade(v.id);
+  const estilo: CSSProperties = estiloDaIdentidade(v.id, escuro);
 
   async function salvar() {
     setEstado("salvando");
@@ -218,9 +220,9 @@ function Editar() {
 
       {/* um salvar para tudo, só quando há o que salvar */}
       {mudou || estado === "salvo" ? (
-        <div className="sticky bottom-[calc(80px+env(safe-area-inset-bottom))] z-20 mt-6 mr-[60px] lg:bottom-[var(--altura-menu)] lg:mr-0">
+        <div className="pointer-events-none sticky bottom-[calc(80px+env(safe-area-inset-bottom))] z-20 mt-6 flex flex-col items-end [&>*]:pointer-events-auto lg:bottom-[var(--altura-menu)]">
           {estado === "erro" ? <p role="alert" className="mb-2 rounded-xl bg-creme px-4 py-2 text-[13px] font-semibold text-erro shadow">não deu para salvar. tente de novo.</p> : null}
-          <button type="button" disabled={!mudou || !v.nome.trim() || estado === "salvando"} onClick={salvar} className="min-h-12 w-full rounded-pill bg-bordo text-[15px] font-semibold text-creme shadow-lg disabled:opacity-60">
+          <button type="button" disabled={!mudou || !v.nome.trim() || estado === "salvando"} onClick={salvar} className="min-h-11 rounded-pill bg-bordo px-6 text-[14px] font-semibold text-creme shadow-lg disabled:opacity-60">
             {estado === "salvando" ? "salvando…" : estado === "salvo" && !mudou ? "salvo" : "salvar"}
           </button>
         </div>

@@ -88,27 +88,6 @@ export function JornadaDoClube() {
         </section>
       ) : <p className="mt-6 text-center text-[13px] text-cinza">carregando os selos…</p>}
 
-      {/* o resumo do ano fica recolhido */}
-      <section aria-label="o resumo do ano" className="mt-2 rounded-[18px] bg-creme-quente px-3.5">
-        <button type="button" aria-expanded={vendoAno} onClick={() => setVendoAno((v) => !v)} className="flex min-h-14 w-full items-center gap-3 text-left">
-          <span className="min-w-0 flex-1">
-            <span className="block text-[14px] font-semibold text-ameixa">{ano === null ? "o clube até aqui" : "o ano do clube"}</span>
-            <span className="block text-[12px] text-cinza">{doPeriodo.length} {doPeriodo.length === 1 ? "livro" : "livros"} · {num(paginas)} páginas</span>
-          </span>
-          <svg aria-hidden width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={`flex-none text-bordo ${vendoAno ? "rotate-180" : ""}`}><path d="m6 9 6 6 6-6" /></svg>
-        </button>
-        {vendoAno ? (
-          <div className="border-t border-linha pt-3 pb-3.5">
-            <div className="flex items-center justify-between gap-3">
-              <PeriodoDoClube anos={anos} ano={ano} onMudar={setAno} />
-              {doPeriodo.length ? (
-                <Link href={`/clubes/${clube.id}/ano${ano === null ? "" : `?ano=${ano}`}`} className="text-[13px] font-semibold text-bordo underline underline-offset-4">ver retrospectiva</Link>
-              ) : null}
-            </div>
-            <MosaicoDoClube lidos={doPeriodo} notas={notas} paises={paises} conversa={conversa} ano={ano} encontros={nEncontros} />
-          </div>
-        ) : null}
-      </section>
     </div>
   );
 }

@@ -13,6 +13,7 @@ import { IconeDoClube } from "@/components/clube/Topo";
 import { ComConta } from "@/components/social/Estados";
 import { clube as buscarClube, criarClube, editarClube } from "@/lib/clubes";
 import { estiloDaIdentidade, type Identidade } from "@/lib/identidade";
+import { useModoEscuro } from "@/lib/modo-escuro";
 
 const botao = "min-h-12 w-full rounded-pill bg-bordo text-[15px] font-semibold text-creme disabled:opacity-50";
 const TOTAL = 5;
@@ -29,8 +30,9 @@ function Cabeca({ titulo, children }: { titulo: string; children: React.ReactNod
 /** o topo do clube como ele vai ficar: na cor escolhida, com a foto (ou a inicial) e o nome */
 function CapaPronta({ id, nome, foto, aoTocarFoto }: { id: Identidade; nome: string; foto?: string | null; aoTocarFoto?: () => void }) {
   const Foto = aoTocarFoto ? "button" : "div";
+  const escuro = useModoEscuro();
   return (
-    <div style={estiloDaIdentidade(id)} className="flex flex-col items-center rounded-[24px] bg-[var(--club-claro)] px-4 py-5 text-center text-ameixa">
+    <div style={estiloDaIdentidade(id, escuro)} className="flex flex-col items-center rounded-[24px] bg-[var(--club-claro)] px-4 py-5 text-center text-ameixa">
       <Foto {...(aoTocarFoto ? { type: "button" as const, onClick: aoTocarFoto, "aria-label": foto ? "Trocar a foto do clube" : "Pôr uma foto do clube" } : {})} className="relative block flex-none rounded-full">
         <IconeDoClube foto={foto} nome={nome} tamanho={76} />
         {aoTocarFoto ? <Mais pequeno /> : null}

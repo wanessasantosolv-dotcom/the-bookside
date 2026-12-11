@@ -51,6 +51,7 @@ import {
   nomeDaReacao,
   ordemDasLeitoras,
 } from "@/components/coread/Marca";
+import { EscolhaDeSpoiler } from "@/components/Spoiler";
 import {
   type Coread,
   concluidaPorTodas,
@@ -185,7 +186,7 @@ function Leitura() {
         <Envelope tamanho={70} />
         <p className="mt-4 font-revista text-[22px] text-bordo italic">essa leitura não está disponível.</p>
         <p className="mt-1 text-[14px] text-tinta-suave">ela pode ter sido apagada, ou você não faz parte dela.</p>
-        <Link href="/co-read" className={`${botaoSecundario} mt-5`}>
+        <Link href="/juntos" className={`${botaoSecundario} mt-5`}>
           voltar à leitura compartilhada
         </Link>
       </div>
@@ -336,7 +337,7 @@ function Cabecalho({ l, eu, recarregar }: { l: Coread; eu: string | null; recarr
                       setMenu(false);
                       if (!confirm("sair desta leitura compartilhada? suas mensagens continuam na conversa.")) return;
                       await sairDaLeitura(l.id);
-                      router.push("/co-read");
+                      router.push("/juntos");
                     }}
                   >
                     sair da leitura compartilhada
@@ -350,7 +351,7 @@ function Cabecalho({ l, eu, recarregar }: { l: Coread; eu: string | null; recarr
                         setMenu(false);
                         if (!confirm("excluir esta leitura compartilhada para todo mundo? a conversa, o progresso e as reações somem e não dá para desfazer.")) return;
                         await apagarLeitura(l.id);
-                        router.push("/co-read");
+                        router.push("/juntos");
                       }}
                     >
                       excluir leitura compartilhada
@@ -480,7 +481,9 @@ function Conversa({
   const minha = l.pessoas.find((p) => p.usuario_id === eu)!;
   const protegida = l.sem_spoiler !== false;
   const [texto, setTexto] = useState("");
-  const [paginaRef, setPaginaRef] = useState("");
+  // leitura protegida já começa com spoiler marcado, na página em que a pessoa está
+  const [spoiler, setSpoiler] = useState(protegida);
+  const [paginaRef, setPaginaRef] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
   const [reagindoEm, setReagindoEm] = useState<string | null>(null);
   const fim = useRef<HTMLDivElement>(null);
@@ -494,14 +497,19 @@ function Conversa({
     fim.current?.scrollIntoView({ block: "nearest" });
   }, [recados.length]);
 
+  const paginaDoSpoiler = paginaRef ?? (minhaPag ? String(minhaPag) : "");
+  // com página 0 a pessoa ainda não começou: precisa dizer a partir de onde vale
+  const faltaPagina = spoiler && paginaDoSpoiler === "";
+
   async function enviar() {
-    if (!texto.trim()) return;
+    if (!texto.trim() || faltaPagina) return;
     setEnviando(true);
-    const ref = paginaRef ? Math.max(minhaPag, Number(paginaRef)) : protegida ? minhaPag : null;
+    const ref = spoiler ? Number(paginaDoSpoiler) : null;
     try {
       await mandarRecado(l.id, texto, ref);
       setTexto("");
-      setPaginaRef("");
+      setPaginaRef(null);
+      setSpoiler(protegida);
       recarregar();
     } finally {
       setEnviando(false);
@@ -568,16 +576,11 @@ function Conversa({
           <div className="flex items-end gap-2">
             <label className="sr-only" htmlFor="msg">mensagem</label>
             <textarea id="msg" value={texto} onChange={(e) => setTexto(e.target.value.slice(0, 1000))} rows={1} placeholder="o que está achando?" className="[field-sizing:content] max-h-32 min-h-12 min-w-0 flex-1 resize-none rounded-[24px] border border-linha bg-creme-quente px-4 py-3 text-[16px] outline-none focus:border-bordo" />
-            <button type="button" aria-label="enviar" onClick={enviar} disabled={!texto.trim() || enviando} className="grid size-12 flex-none place-items-center rounded-full bg-bordo text-creme disabled:opacity-40">
+            <button type="button" aria-label="enviar" onClick={enviar} disabled={!texto.trim() || enviando || faltaPagina} className="grid size-12 flex-none place-items-center rounded-full bg-bordo text-creme disabled:opacity-40">
               <svg aria-hidden width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 19V5M6 11l6-6 6 6" /></svg>
             </button>
           </div>
-          {protegida ? (
-            <label className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[11px] text-cinza">
-              sem spoiler: só lê quem passou da pág.
-              <input inputMode="numeric" value={paginaRef} onChange={(e) => setPaginaRef(e.target.value.replace(/\D/g, "").slice(0, 5))} placeholder={String(minhaPag)} aria-label="página do comentário" className="h-8 w-16 rounded-full border border-linha bg-transparent text-center !text-[16px] outline-none focus:border-bordo" />
-            </label>
-          ) : null}
+          <EscolhaDeSpoiler ativo={spoiler} aoAtivar={setSpoiler} pagina={paginaDoSpoiler} aoMudarPagina={setPaginaRef} />
         </div>
       ) : null}
     </section>
@@ -590,7 +593,7 @@ export default function CoreadLeituraPage() {
       <div className="flex flex-1 flex-col px-5 pt-2 pb-10 lg:px-12 lg:pt-6">
         <div className="mx-auto w-full max-w-[680px]">
           <div className="mb-3 flex items-center justify-between">
-            <Voltar padrao="/co-read" rotulo="leituras compartilhadas" className="-ml-2 flex min-h-11 w-fit items-center px-2 text-[13px] font-semibold text-bordo" />
+            <Voltar padrao="/juntos" rotulo="juntos" className="-ml-2 flex min-h-11 w-fit items-center px-2 text-[13px] font-semibold text-bordo" />
           </div>
           <ComConta>
             <Leitura />

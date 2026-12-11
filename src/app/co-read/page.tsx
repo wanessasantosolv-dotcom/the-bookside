@@ -11,16 +11,14 @@ import { ComConta, ErroOuFalta } from "@/components/social/Estados";
 import { Avatar } from "@/components/social/Pessoas";
 import { botaoPrincipal } from "@/components/coread/Convite";
 import { ConviteEnviado, ConviteRecebido } from "@/components/coread/Convites";
-import { LerJunto } from "@/components/coread/LerJunto";
 import { Carimbo, Envelope } from "@/components/coread/Marca";
 import { type Coread, dataCurta, encerrada, concluidaPorTodas, fimDe, naLeitura } from "@/components/coread/calculos";
 import { corDoLivro } from "@/lib/cores";
 import { entrarComCodigo, minhasLeiturasJuntas, recadosGuardados, recadosRecentes, vistoEm } from "@/lib/lerjunto";
 import { nomeDe, pessoasPorId, useConsulta, useMeuId, type PessoaResumo } from "@/lib/social";
 
-type Aba = "andamento" | "convites" | "nossas";
+type Aba = "convites" | "nossas";
 const ABAS: { id: Aba; nome: string }[] = [
-  { id: "andamento", nome: "em andamento" },
   { id: "convites", nome: "convites" },
   { id: "nossas", nome: "nossas leituras" },
 ];
@@ -139,7 +137,7 @@ function Vazio({ frase, texto, acao = false }: { frase: string; texto: string; a
 function Conteudo() {
   const eu = useMeuId();
   const router = useRouter();
-  const [aba, setAba] = useState<Aba>("andamento");
+  const [aba, setAba] = useState<Aba>("convites");
   const [codigo, setCodigo] = useState("");
   const [erroCodigo, setErroCodigo] = useState<string | null>(null);
 
@@ -151,17 +149,18 @@ function Conteudo() {
       if (c) {
         setCodigo(c.toUpperCase().slice(0, 6));
         setAba("convites");
-      } else setAba(a === "convites" || a === "nossas" ? a : "andamento");
+      } else if (a === "convites" || a === "nossas") setAba(a);
+      // sem aba pedida, as leituras em andamento ficam em "juntos"
+      else router.replace("/juntos");
     };
     ler();
     window.addEventListener("popstate", ler);
     return () => window.removeEventListener("popstate", ler);
-  }, []);
+  }, [router]);
   function irPara(a: Aba) {
     setAba(a);
     const u = new URL(window.location.href);
-    if (a === "andamento") u.searchParams.delete("aba");
-    else u.searchParams.set("aba", a);
+    u.searchParams.set("aba", a);
     u.searchParams.delete("codigo");
     window.history.pushState(null, "", u);
   }
@@ -249,8 +248,6 @@ function Conteudo() {
           <ErroOuFalta erro={consulta.erro} onTentar={consulta.recarregar} />
         ) : !dados ? (
           <p className="font-accent text-sm text-cinza italic">abrindo as leituras…</p>
-        ) : aba === "andamento" ? (
-          <LerJunto semTitulo aoMudar={consulta.recarregar} />
         ) : aba === "convites" ? (
           <div className="space-y-10">
             <section aria-labelledby="t-recebidos">

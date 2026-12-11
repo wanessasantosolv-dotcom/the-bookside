@@ -11,6 +11,7 @@ import { ComConta, ErroOuFalta } from "@/components/social/Estados";
 import { Titulo } from "@/components/ui/Titulo";
 import { meusClubes, type ResumoClube } from "@/lib/clubes";
 import { estiloDaIdentidade, lerIdentidade } from "@/lib/identidade";
+import { useModoEscuro } from "@/lib/modo-escuro";
 import { minhasLeiturasJuntas, recadosRecentes, vistoEm } from "@/lib/lerjunto";
 import { nomeDe, useConsulta, useMeuId } from "@/lib/social";
 import { Estrela } from "@/components/numeros/jornada/Pecas";
@@ -48,40 +49,24 @@ function Convite({ cor, chamada, destaque, texto, href, botao }: { cor: "bordo" 
   );
 }
 
-/** uma linha por pessoa: nome, onde está e a barra, sem bolinhas por cima umas das outras */
-function Linha({ nome, pct, minha }: { nome: string; pct: number; minha?: boolean }) {
-  return (
-    <span className="grid grid-cols-[64px_1fr_34px] items-center gap-2 text-[11px]">
-      <span className={`truncate ${minha ? "font-bold text-bordo" : "text-cinza"}`}>{nome}</span>
-      <span aria-hidden className="h-1.5 overflow-hidden rounded-full bg-linha">
-        <span className={`block h-full rounded-full ${minha ? "bg-bordo" : "bg-rosa-claro"}`} style={{ width: `${pct}%` }} />
-      </span>
-      <span className="text-right text-cinza tabular-nums">{pct}%</span>
-    </span>
-  );
-}
-
+/** a leitura a dois numa linha, como os clubes: capa, nome, com quem e onde cada um está */
 function Dupla({ l, eu, recados }: { l: Coread; eu: string; recados: number }) {
   const total = totalDe(l);
   const minha = l.pessoas.find((p) => p.usuario_id === eu)!;
   const outras = naLeitura(l).filter((p) => p.usuario_id !== eu);
   const primeiro = (p: (typeof outras)[number]) => nomeDe(p.pessoa).split(" ")[0];
   const nomes = outras.length > 1 ? `${primeiro(outras[0])} e mais ${outras.length - 1}` : outras.length ? primeiro(outras[0]) : null;
+  const outra = outras.length === 1 ? pctDe(outras[0], total) : null;
   return (
-    <li>
-      <Link href={`/co-read/${l.id}`} className="flex gap-3.5 rounded-[22px] border border-linha bg-creme-quente p-3.5">
-        <CapaAuto livro={l.livro} className="h-[96px] w-[64px] flex-none rounded-[6px] shadow-md [&>span:last-child]:hidden" />
-        <span className="flex min-w-0 flex-1 flex-col">
-          <span className="flex items-start gap-2">
-            <span className="line-clamp-2 min-w-0 flex-1 font-revista text-[17px] leading-tight">{l.nome || l.livro.titulo}</span>
-            {recados ? <span className="grid h-6 min-w-6 flex-none place-items-center rounded-full bg-bordo px-1.5 text-[11px] font-bold text-creme" aria-label={`${recados} ${recados === 1 ? "recado novo" : "recados novos"}`}>{recados}</span> : null}
-          </span>
-          <span className="mt-0.5 text-[12px] text-cinza">{nomes ? `com ${nomes}` : "esperando alguém"}</span>
-          <span className="mt-auto block space-y-1 pt-2">
-            <Linha nome="você" pct={pctDe(minha, total)} minha />
-            {outras.slice(0, 2).map((p) => <Linha key={p.usuario_id} nome={primeiro(p)} pct={pctDe(p, total)} />)}
-          </span>
+    <li className="min-w-0">
+      <Link href={`/co-read/${l.id}`} className="flex h-full min-h-[76px] items-center gap-3 rounded-[20px] bg-creme-quente px-3.5 py-2.5">
+        <CapaAuto livro={l.livro} className="h-[56px] w-[38px] flex-none rounded-[4px] shadow-sm [&>span:last-child]:hidden" />
+        <span className="min-w-0 flex-1">
+          <span className="block truncate font-revista text-[16px] leading-tight">{l.nome || l.livro.titulo}</span>
+          <span className="mt-0.5 block truncate text-[12px] text-cinza">{nomes ? `com ${nomes}` : "esperando alguém"}</span>
+          <span className="block truncate text-[12px] text-cinza tabular-nums">você {pctDe(minha, total)}%{outra !== null ? ` · ${primeiro(outras[0])} ${outra}%` : ""}</span>
         </span>
+        {recados ? <span className="grid h-6 min-w-6 flex-none place-items-center rounded-full bg-bordo px-1.5 text-[11px] font-bold text-creme" aria-label={`${recados} ${recados === 1 ? "recado novo" : "recados novos"}`}>{recados}</span> : null}
       </Link>
     </li>
   );
@@ -103,22 +88,23 @@ function EmDupla() {
     <Secao id="em-dupla" titulo="em dupla" link={consulta.dados?.abertas.length ? { href: "/co-read/novo", nome: "convidar" } : undefined}>
       <ConvitesDoInicio className="mb-2" />
       {consulta.erro ? <ErroOuFalta erro={consulta.erro} onTentar={consulta.recarregar} /> : !consulta.dados || !eu ? (
-        <div aria-busy className="h-[90px] animate-pulse rounded-[18px] bg-creme-quente" />
+        <div aria-busy className="h-[76px] animate-pulse rounded-[18px] bg-creme-quente" />
       ) : consulta.dados.abertas.length ? (
-        <ul className="grid grid-cols-1 gap-2">{consulta.dados.abertas.slice(0, 3).map((l) => <Dupla key={l.id} l={l} eu={eu} recados={novos(l.id)} />)}</ul>
+        <ul className="grid grid-cols-1 gap-2 lg:grid-cols-2">{consulta.dados.abertas.map((l) => <Dupla key={l.id} l={l} eu={eu} recados={novos(l.id)} />)}</ul>
       ) : (
         <Convite cor="manteiga" chamada="leia em" destaque="dupla" texto="escolha um livro e chame alguém para ler com você" href="/co-read/novo" botao="convidar alguém" />
       )}
-      <Link href="/co-read" className="flex min-h-11 items-center text-[12px] text-cinza">ver todas as leituras e códigos de convite</Link>
+      <Link href="/co-read?aba=convites" className="flex min-h-11 items-center text-[12px] text-cinza">entrar numa leitura com código</Link>
     </Secao>
   );
 }
 
 /** o clube numa linha, na cor dele: foto, nome, o que se lê e a capa */
 function Clube({ c }: { c: ResumoClube }) {
+  const escuro = useModoEscuro();
   const n = c.membros.length;
   return (
-    <li className="min-w-0" style={estiloDaIdentidade(lerIdentidade(c.identidade))}>
+    <li className="min-w-0" style={estiloDaIdentidade(lerIdentidade(c.identidade), escuro)}>
       <Link href={`/clubes/${c.id}`} className="flex h-full min-h-[76px] items-center gap-3 rounded-[20px] bg-[var(--club-claro,var(--color-rosa-claro))] px-3.5 py-2.5 text-ameixa">
         <IconeDoClube foto={c.foto} nome={c.nome} tamanho={48} />
         <span className="min-w-0 flex-1">

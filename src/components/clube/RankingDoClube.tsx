@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useDadosDoClube } from "@/components/clube/Conquistas";
 import { nomeCurto, useClube } from "@/components/clube/Contexto";
 import { useFontesDoRanking } from "@/components/clube/dadosDoRanking";
-import { calcularPlacar, type Periodo } from "@/components/clube/pontos";
+import { calcularPlacar, REGRAS, type Periodo } from "@/components/clube/pontos";
 import { Avatar } from "@/components/social/Pessoas";
 
 /** Ranking do clube: a corrida de cometas, por semana, mês ou ano. */
@@ -79,6 +79,73 @@ export function RankingDoClube() {
         {placar && !lider ? <p className="relative px-4 pt-1 text-center text-[12.5px] opacity-80">ninguém pontuou ainda. um recado já tira você da largada.</p> : null}
       </section>
 
+      {/* os pontos de cada uma, de onde vieram */}
+      {placar?.length ? (
+        <section aria-label="pontos de cada uma" className="mt-4 rounded-[20px] border border-linha bg-creme-quente p-4">
+          <h2 className="font-revista text-[18px] text-ameixa">quem pontuou</h2>
+          <ol className="mt-3 divide-y divide-linha">
+            {placar.map((p) => {
+              const origens: [string, number][] = [
+                ["dias lendo", p.dias],
+                ["recados", p.recados],
+                ["reações", p.reacoes],
+                ["livros terminados", p.terminou],
+                ["notas", p.notas],
+                ["resenhas", p.resenhas],
+                ["sugestões", p.sugestoes],
+                ["encontros", p.encontros],
+                ["votos", p.votos],
+                ["sequência", p.sequencia],
+                ["calhamaços", p.calhamacos],
+              ];
+              return (
+                <li key={p.id} className="flex gap-3 py-3">
+                  <span className="w-5 flex-none pt-1 text-right font-revista text-[15px] text-cinza">{p.posicao}</span>
+                  <Avatar pessoa={pessoa(p.id)} tamanho={34} />
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-baseline justify-between gap-3">
+                      <p className="truncate text-[14px] font-semibold text-tinta">{nome(p.id)}</p>
+                      <p className="flex-none font-revista text-[20px] text-bordo tabular-nums">{p.pontos}<span className="ml-0.5 text-[11px] text-cinza">pts</span></p>
+                    </div>
+                    {origens.some(([, n]) => n > 0) ? (
+                      <div className="mt-1.5 flex flex-wrap gap-1.5">
+                        {origens.filter(([, n]) => n > 0).map(([rotulo, n]) => (
+                          <span key={rotulo} className="rounded-pill bg-creme px-2.5 py-0.5 text-[11.5px] text-cinza">{n} {rotulo}</span>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="mt-1 text-[12px] text-cinza">ainda sem pontos neste período</p>
+                    )}
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
+        </section>
+      ) : null}
+
+      {/* como ganhar pontos */}
+      <section aria-label="como ganhar pontos" className="mt-4">
+        <h2 className="px-1 font-revista text-[18px] text-ameixa">como ganhar pontos</h2>
+        <div className="mt-3 grid gap-3 sm:grid-cols-2">
+          {REGRAS.map((grupo) => (
+            <div key={grupo.titulo} className="rounded-[20px] border border-linha bg-creme-quente p-4">
+              <p className="text-[11px] font-bold tracking-[.14em] text-bordo uppercase">{grupo.titulo}</p>
+              <ul className="mt-2.5 space-y-2">
+                {grupo.itens.map(([texto, pontos, limite]) => (
+                  <li key={texto} className="flex items-start justify-between gap-3 text-[13.5px] leading-snug text-tinta">
+                    <span className="min-w-0">
+                      {texto}
+                      {limite ? <span className="block text-[11.5px] text-cinza">{limite}</span> : null}
+                    </span>
+                    <span className="flex-none rounded-pill bg-bordo px-2.5 py-0.5 font-revista text-[13px] text-creme tabular-nums">+{pontos}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </section>
     </div>
   );
 }

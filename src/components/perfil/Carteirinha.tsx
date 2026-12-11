@@ -73,7 +73,7 @@ export function Frente({ p, escuro, sub, proprio, estatica, toque, historico }: 
   const largo = !estatica;
   return (
     <div className="relative flex h-full flex-col overflow-hidden rounded-[20px]" style={{ background: cor.fundo, color: cor.texto }}>
-      <FaixaDaCapa p={p} cor={c.capa} className={estatica ? "h-[56px] flex-none" : "min-h-[64px] flex-1 lg:min-h-[84px]"} />
+      <FaixaDaCapa p={p} cor={c.capa} className={estatica ? "h-[44px] flex-none" : "min-h-[48px] flex-1 lg:min-h-[64px]"} />
       {toque}
       {toque ? (
         <span aria-hidden className="pointer-events-none absolute top-3 right-3 flex h-8 items-center gap-1.5 rounded-full bg-black/45 px-3 text-[13px] font-semibold text-white"><IconeVirar tamanho={14} className="flex-none" />virar</span>
@@ -96,9 +96,9 @@ export function Frente({ p, escuro, sub, proprio, estatica, toque, historico }: 
         {historico ? (
           <dl className={`grid grid-cols-3 pt-3 ${largo ? "lg:w-[360px] lg:flex-none lg:self-end lg:pt-0" : ""}`}>
             {indicadores(historico).map((x, i) => (
-              <div key={x.r} className="flex min-w-0 flex-col-reverse items-center px-1" style={i ? { borderLeft: `1px solid ${cor.texto}26` } : undefined}>
-                <dt className="text-[11px] opacity-70">{x.r}</dt>
-                <dd className="font-revista text-[24px] leading-none tabular-nums" style={{ color: cor.acento }}>{x.v}</dd>
+              <div key={x.r} className="flex min-w-0 flex-col-reverse items-center px-1" style={i ? { borderLeft: `1px solid ${cor.texto}14` } : undefined}>
+                <dt className="text-[11px] tracking-wide opacity-60">{x.r}</dt>
+                <dd className="font-revista text-[22px] leading-none tabular-nums" style={{ color: cor.acento }}>{x.v}</dd>
               </div>
             ))}
           </dl>
@@ -132,18 +132,25 @@ export function Carteirinha({ p, escuro, proprio, sub, citacao, dados, historico
         <div inert={!virada} className={`relative overflow-hidden ${face} ${styles.lado} ${styles.verso}`} style={{ background: verso.fundo, color: verso.texto }}>
           {toque("ver a frente da carteirinha")}
           <span aria-hidden className="pointer-events-none absolute top-3 right-3 flex h-8 items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold backdrop-blur-sm" style={{ background: `${verso.texto}1f` }}><IconeVirar tamanho={14} className="flex-none" />virar</span>
-          <div className="pointer-events-none relative flex flex-1 flex-col justify-center gap-2 pt-3 pb-2 [&_button]:pointer-events-auto">
-            <div className="min-w-0 pr-9">
-              <svg aria-hidden width="22" height="17" viewBox="0 0 26 20" fill="currentColor" className="mb-1.5" style={{ color: verso.acento, opacity: 0.55 }}><path d="M0 20V11.6C0 7.6 1.1 4.6 3.3 2.6 5.5.9 8 0 10.9 0l.8 3.4c-2 .5-3.5 1.4-4.5 2.6-1 1.2-1.5 2.7-1.5 4.4h5v9.6H0Zm13.9 0V11.6c0-4 1.1-7 3.3-9C19.4.9 21.9 0 24.8 0l.8 3.4c-2 .5-3.5 1.4-4.5 2.6-1 1.2-1.5 2.7-1.5 4.4h5v9.6h-10.7Z" /></svg>
-              {citacao ? (
-                <blockquote>
-                  <p className={`line-clamp-4 font-revista leading-[1.35] break-words ${citacao.texto.length > 60 ? "text-[17px]" : "text-[21px]"}`}>{citacao.texto.replace(/^["“”'«]+|["“”'»]+$/g, "")}</p>
-                  <footer className="mt-1.5 text-[13px]" style={{ color: verso.acento }}>{[citacao.autor, citacao.livro].filter(Boolean).join(", ")}</footer>
-                </blockquote>
-              ) : (
-                <p className="font-revista text-[19px] leading-[1.35]" style={{ color: verso.acento }}>guarde aqui uma frase que marcou uma leitura sua</p>
-              )}
-              {onCitacao ? <button type="button" onClick={onCitacao} className="min-h-9 text-[13px] font-semibold underline underline-offset-4" style={{ color: verso.acento }}>{citacao ? "trocar citação" : "escolher uma citação"}</button> : null}
+          <div className="pointer-events-none relative flex flex-1 items-center justify-center py-2 [&_button]:pointer-events-auto">
+            {/* a carta: moldura dupla, um título miúdo, a citação no centro */}
+            <div className="flex h-full min-h-[220px] w-full max-w-[250px] flex-col items-center justify-between rounded-[16px] border p-[7px]" style={{ borderColor: `${verso.acento}66` }}>
+              <div className="flex h-full w-full flex-col items-center justify-between rounded-[11px] border px-4 py-4 text-center" style={{ borderColor: `${verso.acento}40` }}>
+                <span className="text-[10px] tracking-[.32em] uppercase" style={{ color: verso.acento }}>leitora</span>
+                <div className="flex flex-col items-center gap-2.5">
+                  <span aria-hidden className="font-revista text-[22px] leading-none" style={{ color: verso.acento }}>✦</span>
+                  {citacao ? (
+                    <blockquote>
+                      <p className={`font-revista leading-[1.3] break-words ${citacao.texto.length > 90 ? "text-[15px]" : citacao.texto.length > 50 ? "text-[17px]" : "text-[20px]"}`}>{citacao.texto.replace(/^["“”'«]+|["“”'»]+$/g, "")}</p>
+                      <footer className="mt-2 text-[11.5px] leading-snug opacity-80" style={{ color: verso.acento }}>{[citacao.autor, citacao.livro].filter(Boolean).join(", ")}</footer>
+                    </blockquote>
+                  ) : (
+                    <p className="font-revista text-[16px] leading-[1.3]" style={{ color: verso.acento }}>guarde aqui uma frase que marcou uma leitura sua</p>
+                  )}
+                  {onCitacao ? <button type="button" onClick={onCitacao} className="min-h-9 text-[12px] font-semibold underline underline-offset-4" style={{ color: verso.acento }}>{citacao ? "trocar citação" : "escolher uma citação"}</button> : null}
+                </div>
+                <span aria-hidden className="font-revista text-[12px] tracking-[.2em]" style={{ color: verso.acento }}>✦ ✦ ✦</span>
+              </div>
             </div>
           </div>
           {dados.length ? (

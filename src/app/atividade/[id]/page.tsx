@@ -2,6 +2,8 @@
 
 import { Voltar } from "@/components/Voltar";
 import { Animacao } from "@/components/Animacao";
+import { EscolhaDeSpoiler, TextoComSpoiler } from "@/components/Spoiler";
+import { comPagina } from "@/lib/conversa";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState, type FormEvent } from "react";
@@ -23,6 +25,8 @@ import {
 function Conversa({ id }: { id: string }) {
   const eu = useMeuId();
   const [texto, setTexto] = useState("");
+  const [spoiler, setSpoiler] = useState(false);
+  const [pagina, setPagina] = useState("");
   const [enviando, setEnviando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
 
@@ -42,12 +46,13 @@ function Conversa({ id }: { id: string }) {
 
   async function enviar(e: FormEvent) {
     e.preventDefault();
-    if (!texto.trim()) return;
+    if (!texto.trim() || (spoiler && !Number(pagina))) return;
     setEnviando(true);
     setErro(null);
     try {
-      await comentar(id, texto);
+      await comentar(id, spoiler ? comPagina(texto, Number(pagina)) : texto);
       setTexto("");
+      setSpoiler(false);
       consulta.recarregar();
     } catch {
       setErro("não deu para enviar. tente de novo.");
@@ -121,7 +126,7 @@ function Conversa({ id }: { id: string }) {
               <div className="min-w-0 flex-1">
                 <p className="text-xs font-semibold">{nomeDe(p)}</p>
                 <p className="mt-0.5 text-[14px] leading-[1.5] break-words whitespace-pre-line text-ameixa">
-                  {c.texto}
+                  <TextoComSpoiler texto={c.texto} proprio={c.autor === eu} />
                 </p>
                 <p className="mt-1 flex items-center gap-3 text-[10px] font-semibold tracking-[.1em] text-cinza uppercase">
                   {quandoFoi(c.criado_em)}
@@ -141,6 +146,9 @@ function Conversa({ id }: { id: string }) {
         })}
       </ul>
 
+      <div className="px-6 pb-2 lg:px-0">
+        <EscolhaDeSpoiler ativo={spoiler} aoAtivar={setSpoiler} pagina={pagina} aoMudarPagina={setPagina} />
+      </div>
       <form
         onSubmit={enviar}
         className="sticky bottom-[var(--altura-menu)] flex items-center gap-2.5 border-t border-linha bg-creme px-6 pt-3 pb-[max(16px,env(safe-area-inset-bottom))] lg:static lg:border-0 lg:bg-transparent lg:px-0"

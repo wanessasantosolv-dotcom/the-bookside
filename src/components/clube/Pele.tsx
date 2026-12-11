@@ -3,6 +3,7 @@
 import { useEffect, useMemo, type ReactNode } from "react";
 import { useClube } from "@/components/clube/Contexto";
 import { estiloDaIdentidade, guardarIdentidadeEmCache, lerIdentidade } from "@/lib/identidade";
+import { useModoEscuro } from "@/lib/modo-escuro";
 
 /**
  * A pele do clube: aplica a cor dele em todas as telas
@@ -13,7 +14,8 @@ import { estiloDaIdentidade, guardarIdentidadeEmCache, lerIdentidade } from "@/l
 export function PeleDoClube({ children }: { children: ReactNode }) {
   const { clube } = useClube();
   const ident = useMemo(() => lerIdentidade(clube.identidade), [clube.identidade]);
-  const estilo = useMemo(() => estiloDaIdentidade(ident), [ident]);
+  const escuro = useModoEscuro();
+  const estilo = useMemo(() => estiloDaIdentidade(ident, escuro), [ident, escuro]);
   useEffect(() => guardarIdentidadeEmCache(clube.id, ident), [clube.id, ident]);
   return (
     <div style={estilo} className="flex flex-1 flex-col bg-creme text-ameixa">

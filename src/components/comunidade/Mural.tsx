@@ -1,5 +1,6 @@
 "use client";
 
+import { ComentariosNoFeed } from "@/components/feed/ItemFeed";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { CapaAuto } from "@/components/CapaAuto";
@@ -23,6 +24,7 @@ function Cartao({ a, pessoa, reacoes: iniciais, respostas }: { a: Atividade; pes
   const eu = useMeuId();
   const [reacoes, setReacoes] = useState(iniciais);
   const [escolhendo, setEscolhendo] = useState(false);
+  const [comentando, setComentando] = useState(false);
   const [ocupado, setOcupado] = useState(false);
   const [erro, setErro] = useState(false);
   useEffect(() => setReacoes(iniciais), [iniciais]);
@@ -104,16 +106,17 @@ function Cartao({ a, pessoa, reacoes: iniciais, respostas }: { a: Atividade; pes
             <svg aria-hidden width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"><circle cx="12" cy="12" r="9" /><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0M9 9.5h.01M15 9.5h.01" /></svg>
           )}
         </button>
-        <Link href={`/atividade/${a.id}`} aria-label={resposta} className="-mr-2 flex h-10 min-w-10 items-center justify-center gap-1 rounded-full px-2 text-[12px] font-bold text-cinza">
+        <button type="button" onClick={() => setComentando((v) => !v)} aria-expanded={comentando} aria-label={resposta} className="-mr-2 flex h-10 min-w-10 items-center justify-center gap-1 rounded-full px-2 text-[12px] font-bold text-cinza">
           {respostas || null}
           <svg aria-hidden width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.2 7.5L3 21l2-5.6A8.4 8.4 0 1 1 21 11.5z" /></svg>
-        </Link>
+        </button>
       </div>
       {escolhendo ? (
         <div role="group" aria-label="escolher reação" className="surgir mb-2 ml-auto grid w-fit grid-cols-6 gap-0.5 rounded-[22px] bg-creme p-1 shadow-md">
           {EMOJIS.map((e) => <button key={e} type="button" aria-pressed={minha === e} onClick={() => void escolher(e)} className={`size-11 rounded-full text-[20px] ${minha === e ? "bg-rosa-fundo" : ""}`}>{mostrar(e)}</button>)}
         </div>
       ) : null}
+      {comentando ? <div className="pb-2"><ComentariosNoFeed a={a} /></div> : null}
       {erro ? <p role="alert" className="pb-2 text-[12px] text-erro">não deu para reagir agora.</p> : null}
     </article>
   );
@@ -176,9 +179,9 @@ export function Mural() {
       <h1 className="sr-only">comunidade</h1>
       <Compor onPublicado={() => setVersao((v) => v + 1)} />
       <div className="flex items-center justify-between gap-3">
-        <div role="group" aria-label="de quem ver" className="flex">
+        <div role="group" aria-label="de quem ver" className="inline-flex rounded-pill bg-creme-quente p-1 shadow-[inset_0_0_0_1px_var(--color-linha)]">
           {(["todos", "amigos"] as const).map((q) => (
-            <button key={q} type="button" aria-pressed={quem === q} onClick={() => escolher(q)} className={`h-11 rounded-full px-4 text-[13px] font-bold ${quem === q ? "bg-ameixa text-creme" : "text-cinza"}`}>{q}</button>
+            <button key={q} type="button" aria-pressed={quem === q} onClick={() => escolher(q)} className={`min-h-9 rounded-pill px-5 text-[13px] capitalize transition-colors ${quem === q ? "bg-ameixa font-semibold text-creme shadow-sm" : "font-medium text-cinza hover:text-ameixa"}`}>{q}</button>
           ))}
         </div>
       </div>

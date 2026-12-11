@@ -227,24 +227,17 @@ export function ProximasDoRodizio() {
       ? vez.usuario_id === eu ? "você escolhe depois" : `${quem} escolhe depois`
       : vez.usuario_id === eu ? "é a sua vez de escolher" : `é a vez de ${quem}`;
   return (
-    <section aria-label="próximas leituras" className="overflow-hidden rounded-[16px] bg-[#e3e8cd] text-[#272725]">
-      <button type="button" aria-expanded={aberto} onClick={() => setAberto((v) => !v)} className="flex min-h-[64px] w-full items-center gap-3 px-3.5 py-2.5 text-left">
-        {/* três livros virados, na cor do clube */}
-        <span aria-hidden className="flex flex-none items-center">
-          {["-rotate-8", "z-10 -mx-3 -translate-y-0.5", "rotate-8"].map((giro) => (
-            <span key={giro} className={`grid h-[40px] w-[28px] place-items-center rounded-[4px] border border-creme-quente bg-bordo shadow-sm ${giro}`}>
-              <span className="grid size-4 place-items-center rounded-full bg-creme-quente text-[10px] font-bold text-bordo">?</span>
-            </span>
-          ))}
-        </span>
+    <section aria-label="próximas leituras" className="overflow-hidden rounded-[18px] border border-linha bg-creme-quente text-ameixa">
+      <button type="button" aria-expanded={aberto} onClick={() => setAberto((v) => !v)} className="flex min-h-[60px] w-full items-center gap-3.5 px-4 py-3 text-left">
+        <span aria-hidden className="grid size-10 flex-none place-items-center rounded-full bg-bordo text-[15px] font-bold text-creme">?</span>
         <span className="min-w-0 flex-1">
-          <span className="block font-revista text-[16px] leading-tight font-medium">descubra a próxima leitura</span>
-          <span className="mt-0.5 block truncate text-[12px] opacity-75">{frase}</span>
+          <span className="block text-[14px] font-semibold text-ameixa">descubra a próxima leitura</span>
+          <span className="mt-0.5 block truncate text-[12px] text-cinza">{frase}</span>
         </span>
         <svg aria-hidden width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={`flex-none ${aberto ? "rotate-180" : ""}`}><path d="m6 9 6 6 6-6" /></svg>
       </button>
       {aberto ? (
-        <div className="mx-2 mb-2 rounded-[14px] bg-creme-quente px-3 pb-1 text-ameixa">
+        <div className="mx-3 mb-3 rounded-[14px] bg-creme px-3 pb-1 text-ameixa">
           <OrdemDoRodizio />
         </div>
       ) : null}

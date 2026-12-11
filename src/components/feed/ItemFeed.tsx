@@ -1,12 +1,13 @@
 "use client";
 
+import { EscolhaDeSpoiler, TextoComSpoiler } from "@/components/Spoiler";
 import Link from "next/link";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { CapaAuto } from "@/components/CapaAuto";
 import { Estrela } from "@/components/numeros/jornada/Pecas";
 import { Avatar } from "@/components/social/Pessoas";
 import { lembrarLivros } from "@/lib/catalogo";
-import { semMarca } from "@/lib/conversa";
+import { comPagina, semMarca } from "@/lib/conversa";
 import { comentar, comentariosDe, curtir, nomeDe, pessoasPorId, quandoFoi, useMeuId, verbo, type Atividade, type Comentario, type LivroAtividade, type PessoaResumo } from "@/lib/social";
 
 /*
@@ -37,13 +38,13 @@ function Nota({ nota }: { nota: number }) {
   );
 }
 
-function Interacoes({ a }: { a: Atividade }) {
+function Interacoes({ a, soComentarios = false }: { a: Atividade; soComentarios?: boolean }) {
   const eu = useMeuId();
   const campo = useId();
   const [curtiu, setCurtiu] = useState(a.curtidas.some((c) => c.autor === eu));
   const [curtidas, setCurtidas] = useState(a.curtidas.length);
   const [total, setTotal] = useState(a.comentarios[0]?.count ?? 0);
-  const [aberta, setAberta] = useState(false);
+  const [aberta, setAberta] = useState(soComentarios);
   const [lista, setLista] = useState<{ c: Comentario; pessoa: PessoaResumo | null }[] | null>(null);
   const [texto, setTexto] = useState("");
   const [enviando, setEnviando] = useState(false);
@@ -77,13 +78,16 @@ function Interacoes({ a }: { a: Atividade }) {
       setCurtidas((t) => t + (novo ? -1 : 1));
     }
   }
+  const [spoiler, setSpoiler] = useState(false);
+  const [paginaDoSpoiler, setPaginaDoSpoiler] = useState("");
   async function enviar() {
-    if (!texto.trim() || enviando) return;
+    if (!texto.trim() || enviando || (spoiler && !Number(paginaDoSpoiler))) return;
     setEnviando(true);
     setErro("");
     try {
-      await comentar(a.id, texto);
+      await comentar(a.id, spoiler ? comPagina(texto, Number(paginaDoSpoiler)) : texto);
       setTexto("");
+      setSpoiler(false);
       await carregar().catch(() => {});
     } catch {
       setErro("Não deu para enviar. Tente de novo.");
@@ -93,11 +97,11 @@ function Interacoes({ a }: { a: Atividade }) {
 
   const ultimo = lista?.at(-1);
   const linha = ({ c, pessoa }: { c: Comentario; pessoa: PessoaResumo | null }) => (
-    <><b className="font-semibold">{c.autor === eu ? "você" : nomeDe(pessoa)}</b> {c.texto}</>
+    <><b className="font-semibold">{c.autor === eu ? "você" : nomeDe(pessoa)}</b> <TextoComSpoiler texto={c.texto} proprio={c.autor === eu} /></>
   );
   return (
     <>
-      <div className="col-start-1 mt-0.5 flex items-center">
+      {soComentarios ? null : <div className="col-start-1 mt-0.5 flex items-center">
         <button type="button" onClick={alternar} aria-pressed={curtiu} aria-label={`curtir${curtidas ? `, ${curtidas}` : ""}`} className={`${acao} ${curtiu ? "text-bordo" : "text-cinza hover:text-bordo"}`}>
           <svg aria-hidden width="20" height="20" viewBox="0 0 24 24" fill={curtiu ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round"><path d="M12 20S4 15 4 9.2A4.2 4.2 0 0 1 12 7a4.2 4.2 0 0 1 8 2.2C20 15 12 20 12 20z" /></svg>
           {curtidas || null}
@@ -106,7 +110,7 @@ function Interacoes({ a }: { a: Atividade }) {
           <svg aria-hidden width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round"><path d="M20 12a7.5 7.5 0 0 1-7.5 7.5c-1.3 0-2.5-.3-3.5-.8L4 20l1.4-4.4A7.5 7.5 0 1 1 20 12z" /></svg>
           {total || null}
         </button>
-      </div>
+      </div>}
       {!aberta && ultimo ? (
         <button type="button" onClick={() => setAberta(true)} className="col-span-2 -mt-1 mb-2.5 block w-full text-left text-[14px] leading-5">
           <span className="line-clamp-2 break-words">{linha(ultimo)}</span>
@@ -129,11 +133,17 @@ function Interacoes({ a }: { a: Atividade }) {
             <input id={campo} value={texto} onChange={(e) => setTexto(e.target.value)} maxLength={1000} autoFocus placeholder="escreva um comentário" className="min-w-0 flex-1 bg-transparent text-[16px] outline-none! placeholder:text-cinza" />
             <button type="submit" disabled={!texto.trim() || enviando} className="h-11 px-3 text-[14px] font-semibold text-bordo disabled:opacity-40">Enviar</button>
           </form>
+          <EscolhaDeSpoiler ativo={spoiler} aoAtivar={setSpoiler} pagina={paginaDoSpoiler} aoMudarPagina={setPaginaDoSpoiler} />
           {erro ? <p role="alert" className="mt-1.5 text-[13px] text-erro">{erro}</p> : null}
         </div>
       ) : null}
     </>
   );
+}
+
+/** a conversa da publicação direto no feed, sem trocar de página */
+export function ComentariosNoFeed({ a }: { a: Atividade }) {
+  return <Interacoes a={a} soComentarios />;
 }
 
 function Moldura({ a, pessoa, frase, capa, children, interage = true }: { a: Atividade; pessoa: PessoaResumo | null; frase: ReactNode; capa?: ReactNode; children?: ReactNode; interage?: boolean }) {

@@ -7,7 +7,8 @@ import { Lacre } from "@/components/clube/Lacre";
 import { Estrela } from "@/components/numeros/jornada/Pecas";
 import { Avatar } from "@/components/social/Pessoas";
 import type { Progresso } from "@/lib/clubes";
-import { marcaDe } from "@/lib/conversa";
+import { comPagina, marcaDe } from "@/lib/conversa";
+import { EscolhaDeSpoiler, TextoComSpoiler } from "@/components/Spoiler";
 import { comentar, reacoesDe, reagir, useConsulta, type Atividade, type Comentario } from "@/lib/social";
 
 const quando = (iso: string) => {
@@ -48,13 +49,15 @@ export function trancadosDe(mensagens: Atividade[], eu: string | null | undefine
 const chip = (on: boolean) =>
   `inline-flex min-h-8 items-center gap-1 rounded-pill border px-2.5 text-[12px] ${on ? "border-bordo bg-[color-mix(in_srgb,var(--color-bordo)_10%,var(--color-creme-quente))] text-bordo" : "border-linha text-cinza"}`;
 
-function Mensagem({ a, reacoes, aoMudar, rompida, corrido }: { a: Atividade; reacoes: Reacoes; aoMudar: () => void; rompida: boolean; corrido?: boolean }) {
+function Mensagem({ a, reacoes, aoMudar, rompida, corrido, cheguei }: { a: Atividade; reacoes: Reacoes; aoMudar: () => void; rompida: boolean; corrido?: boolean; cheguei: number | null }) {
   const { membros, eu } = useClube();
   const { marca, texto } = marcaDe(a);
   const quem = (id: string) => (id === eu ? "você" : (nomeCurto(membros.find((m) => m.usuario_id === id)?.pessoa.nome) || "alguém").toLowerCase());
   const pessoaDe = (id: string) => membros.find((m) => m.usuario_id === id)?.pessoa ?? null;
   const pagina = marca?.tipo === "pagina" ? marca.pagina : null;
   const [respondendo, setRespondendo] = useState(false);
+  const [spoiler, setSpoiler] = useState(false);
+  const [paginaDaResposta, setPaginaDaResposta] = useState("");
   const [texto_, setTexto] = useState("");
   const [escolha, setEscolha] = useState<string | null | undefined>(undefined);
   const [abrindo, setAbrindo] = useState(false);
@@ -86,11 +89,12 @@ function Mensagem({ a, reacoes, aoMudar, rompida, corrido }: { a: Atividade; rea
   }
 
   async function responder() {
-    if (!texto_.trim()) return;
+    if (!texto_.trim() || (spoiler && !Number(paginaDaResposta))) return;
     setErro(false);
     try {
-      await comentar(a.id, texto_);
+      await comentar(a.id, spoiler ? comPagina(texto_, Number(paginaDaResposta)) : texto_);
       setTexto("");
+      setSpoiler(false);
       setRespondendo(false);
       aoMudar();
     } catch {
@@ -144,7 +148,7 @@ function Mensagem({ a, reacoes, aoMudar, rompida, corrido }: { a: Atividade; rea
             {reacoes.respostas.map((r) => (
               <li key={r.id} className="flex gap-2 text-[13px] leading-relaxed text-tinta">
                 <span className="flex-none"><Avatar pessoa={pessoaDe(r.autor)} tamanho={22} /></span>
-                <p className="min-w-0"><b className="font-semibold">{quem(r.autor)}</b> <span className="whitespace-pre-line">{r.texto}</span></p>
+                <p className="min-w-0"><b className="font-semibold">{quem(r.autor)}</b> <span className="whitespace-pre-line"><TextoComSpoiler texto={r.texto} proprio={r.autor === eu} cheguei={cheguei} /></span></p>
               </li>
             ))}
           </ul>
@@ -155,12 +159,15 @@ function Mensagem({ a, reacoes, aoMudar, rompida, corrido }: { a: Atividade; rea
               e.preventDefault();
               void responder();
             }}
-            className="mt-2 flex gap-2"
+            className="mt-2"
           >
-            <input autoFocus value={texto_} maxLength={1000} onChange={(e) => setTexto(e.target.value)} aria-label="Sua resposta" placeholder="responder…" className="min-h-10 min-w-0 flex-1 rounded-pill border border-linha bg-creme px-4 text-[14px] outline-none focus:border-bordo" />
-            <button type="submit" disabled={!texto_.trim()} className="min-h-10 flex-none rounded-pill bg-bordo px-4 text-[13px] font-semibold text-creme disabled:opacity-50">
+            <div className="flex gap-2">
+            <input autoFocus value={texto_} maxLength={990} onChange={(e) => setTexto(e.target.value)} aria-label="Sua resposta" placeholder="responder…" className="min-h-10 min-w-0 flex-1 rounded-pill border border-linha bg-creme px-4 text-[14px] outline-none focus:border-bordo" />
+            <button type="submit" disabled={!texto_.trim() || (spoiler && !Number(paginaDaResposta))} className="min-h-10 flex-none rounded-pill bg-bordo px-4 text-[13px] font-semibold text-creme disabled:opacity-50">
               Enviar
             </button>
+            </div>
+            <EscolhaDeSpoiler ativo={spoiler} aoAtivar={(v) => { setSpoiler(v); if (v && !paginaDaResposta) setPaginaDaResposta(String(pagina ?? (typeof cheguei === "number" && Number.isFinite(cheguei) && cheguei > 0 ? cheguei : ""))); }} pagina={paginaDaResposta} aoMudarPagina={setPaginaDaResposta} />
           </form>
         ) : null}
         {erro ? <p role="alert" className="text-[12px] text-erro">Não deu certo. Tente de novo.</p> : null}
@@ -280,6 +287,7 @@ export function ListaDeMensagens({ mensagens, meu, className = "", corrido = fal
             key={a.id}
             a={a}
             corrido={corrido}
+            cheguei={cheguei}
             rompida={rompidas.includes(a.id)}
             aoMudar={() => reacoes.recarregar()}
             reacoes={{

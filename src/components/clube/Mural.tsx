@@ -6,13 +6,11 @@ import { useClube } from "@/components/clube/Contexto";
 import { EncontroEmDestaque } from "@/components/clube/Fases";
 import { ListaDeMensagens } from "@/components/clube/Mensagem";
 import { ResumoDoClube } from "@/components/clube/ResumoDoClube";
+import { EscolhaDeSpoiler } from "@/components/Spoiler";
 import { Avatar } from "@/components/social/Pessoas";
 import { Estrela } from "@/components/numeros/jornada/Pecas";
 import { ehAviso } from "@/lib/conversa";
 import { atividadesDoClube, publicarAtividade, useConsulta } from "@/lib/social";
-
-const opcao = (on: boolean) =>
-  `inline-flex min-h-8 items-center gap-1 rounded-pill border px-3 text-[12px] ${on ? "border-bordo bg-[color-mix(in_srgb,var(--color-bordo)_10%,var(--color-creme-quente))] font-semibold text-bordo" : "border-linha bg-creme-quente text-cinza"}`;
 
 /** o campo de escrever: recado para todo mundo, ou spoiler que só abre para quem chegou na página */
 function Escrever({ aoPublicar }: { aoPublicar: () => void }) {
@@ -26,9 +24,6 @@ function Escrever({ aoPublicar }: { aoPublicar: () => void }) {
   const [erro, setErro] = useState(false);
   const pagina = escolhida ?? (minha?.numero && (minha.unidade ?? "pagina") === "pagina" ? String(minha.numero) : "");
   const faltaPagina = spoiler && !Number(pagina);
-  // as opções só aparecem quando a pessoa começa a escrever
-  const [focado, setFocado] = useState(false);
-  const aberto = focado || !!texto || spoiler;
   async function publicar() {
     if (!texto.trim() || ocupado || faltaPagina) return;
     setOcupado(true);
@@ -50,7 +45,6 @@ function Escrever({ aoPublicar }: { aoPublicar: () => void }) {
   return (
     <form
       data-compositor
-      onFocus={() => setFocado(true)}
       onSubmit={(e) => {
         e.preventDefault();
         void publicar();
@@ -64,19 +58,7 @@ function Escrever({ aoPublicar }: { aoPublicar: () => void }) {
           <Estrela className="size-4" />
         </button>
       </div>
-      {lendo && aberto ? (
-        <div className="mt-1.5 flex flex-wrap items-center gap-1.5 px-1 pb-0.5">
-          <button type="button" aria-pressed={!spoiler} onClick={() => setSpoiler(false)} className={opcao(!spoiler)}>recado</button>
-          {spoiler ? (
-            <label className={opcao(true)}>
-              spoiler na pág.
-              <input autoFocus inputMode="numeric" value={pagina} onChange={(e) => setPagina(e.target.value.replace(/\D/g, ""))} placeholder="—" aria-label="Página do spoiler" className="h-6 w-11 rounded-pill bg-creme-quente text-center text-tinta outline-none" />
-            </label>
-          ) : (
-            <button type="button" aria-pressed={false} onClick={() => setSpoiler(true)} className={opcao(false)}>spoiler{pagina ? ` na pág. ${pagina}` : ""}</button>
-          )}
-        </div>
-      ) : null}
+      {lendo ? <div className="px-1 pb-0.5"><EscolhaDeSpoiler ativo={spoiler} aoAtivar={setSpoiler} pagina={pagina} aoMudarPagina={setPagina} /></div> : null}
       {erro ? <p role="alert" className="mt-1 text-[13px] text-erro">Não deu para enviar. Tente de novo.</p> : null}
     </form>
   );
