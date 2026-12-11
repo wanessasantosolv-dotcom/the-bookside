@@ -36,11 +36,11 @@ function CenaNoite({ pose }: { pose: Pose }) {
       <div className={css.cena}>
         {/* as duas poses ficam sempre carregadas, no mesmo lugar: a troca é só um esmaecer */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={`${ARTE}lendo.webp?v=3`} alt="" fetchPriority="high" />
+        <img src={`${ARTE}lendo.webp?v=4`} alt="" fetchPriority="high" />
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={`${ARTE}pisca.webp?v=3`} alt="" className={pose === "lendo" ? css.pisca : css.some} />
+        <img src={`${ARTE}pisca.webp?v=4`} alt="" className={pose === "lendo" ? css.pisca : css.some} />
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={`${ARTE}cafe.webp?v=3`} alt="" fetchPriority="high" className={`${css.cafe} ${pose === "cafe" ? "" : css.some}`} />
+        <img src={`${ARTE}cafe.webp?v=4`} alt="" fetchPriority="high" className={`${css.cafe} ${pose === "cafe" ? "" : css.some}`} />
         <svg viewBox={RECORTE}>
           <defs>
             <radialGradient id="foco-quente"><stop offset="0" stopColor="#ffd08a" stopOpacity=".75" /><stop offset=".45" stopColor="#ffb866" stopOpacity=".28" /><stop offset="1" stopColor="#ffb866" stopOpacity="0" /></radialGradient>
@@ -80,11 +80,11 @@ function CenaDia({ pose }: { pose: Pose }) {
     <div aria-hidden className={`${css.palco} ${css.dia}`}>
       <div className={`${css.cena} ${css.cenaDia}`}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={`${ARTE_DIA}lendo.webp?v=3`} alt="" fetchPriority="high" />
+        <img src={`${ARTE_DIA}lendo.webp?v=4`} alt="" fetchPriority="high" />
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={`${ARTE_DIA}pisca.webp?v=3`} alt="" className={pose === "lendo" ? css.pisca : css.some} />
+        <img src={`${ARTE_DIA}pisca.webp?v=4`} alt="" className={pose === "lendo" ? css.pisca : css.some} />
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={`${ARTE_DIA}cafe.webp?v=3`} alt="" fetchPriority="high" className={`${css.cafe} ${pose === "cafe" ? "" : css.some}`} />
+        <img src={`${ARTE_DIA}cafe.webp?v=4`} alt="" fetchPriority="high" className={`${css.cafe} ${pose === "cafe" ? "" : css.some}`} />
         <svg viewBox="0 0 880 1157">
           <defs>
             <radialGradient id="dia-quente"><stop offset="0" stopColor="#ffd36b" stopOpacity=".85" /><stop offset=".5" stopColor="#ffc15a" stopOpacity=".3" /><stop offset="1" stopColor="#ffc15a" stopOpacity="0" /></radialGradient>
