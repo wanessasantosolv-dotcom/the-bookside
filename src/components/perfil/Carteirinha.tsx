@@ -128,11 +128,8 @@ export function Carteirinha({ p, escuro, proprio, sub, citacao, dados, historico
           <span aria-hidden className="pointer-events-none absolute top-3 right-3 flex h-8 items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold backdrop-blur-sm" style={{ background: `${verso.texto}1f` }}><IconeVirar tamanho={14} className="flex-none" />virar</span>
           <div className="pointer-events-none relative flex flex-1 items-center justify-center py-1 [&_a]:pointer-events-auto [&_button]:pointer-events-auto">
             {/* a carta: moldura dourada dupla, cantos, citação grande e os dados como legenda */}
-            <div className="relative flex min-h-[290px] w-full max-w-[300px] flex-col rounded-[18px] p-[7px] shadow-[0_14px_30px_-12px_rgba(0,0,0,.5)]" style={{ border: `1.5px solid ${verso.acento}`, background: `${verso.texto}0d` }}>
-              <div className="relative flex flex-1 flex-col items-center justify-between rounded-[12px] px-5 py-4 text-center" style={{ border: `1px solid ${verso.acento}80` }}>
-                {["top-1.5 left-2", "top-1.5 right-2", "bottom-1.5 left-2", "bottom-1.5 right-2"].map((pos) => (
-                  <span key={pos} aria-hidden className={`absolute text-[9px] ${pos}`} style={{ color: verso.acento }}>✦</span>
-                ))}
+            <div className="flex min-h-[290px] w-full max-w-[320px] flex-col">
+              <div className="flex flex-1 flex-col items-center justify-between px-3 py-3 text-center">
                 <span className="text-[10px] tracking-[.34em] uppercase" style={{ color: verso.acento }}>a leitora</span>
                 <div className="my-2">
                   {citacao ? (
