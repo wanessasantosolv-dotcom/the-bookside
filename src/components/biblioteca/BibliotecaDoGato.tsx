@@ -1,22 +1,20 @@
 "use client";
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CapaLivro } from "@/components/CapaLivro";
-import { useHidratado } from "@/components/PerfilHidratacao";
 import { lembrarLivros } from "@/lib/catalogo";
 import { chaveTitulo } from "@/lib/chave-titulo";
 import { corDoLivro } from "@/lib/cores";
 import { livroDaObra } from "@/lib/curadoria-visual";
 import type { LivroCatalogo } from "@/lib/dados";
 import type { LivroDescoberto } from "@/lib/descoberta-servidor";
-import { focoDe, lerPedido, novoRoteiro, ordenar, seguir, semContradicao, somar, tresLivros, type Escolha, type Opcao, type Pergunta } from "@/lib/livreiro";
+import { focoDe, lerPedido, novoRoteiro, seguir, semContradicao, somar, tresLivros, type Escolha, type Genero, type Opcao, type Pergunta } from "@/lib/livreiro";
 import type { Obra, Tag } from "@/lib/livreiro-acervo";
 import { usePerfil } from "@/lib/perfil-store";
 import { supabase } from "@/lib/supabase";
-import { Olhos } from "./Olhos";
 import styles from "./biblioteca.module.css";
 
-type Pose = "ouvindo" | "buscando" | "lendo";
+type Pose = "ouvindo" | "buscando" | "lendo" | "salvo";
 type Fase = "pergunta" | "achados";
 type Achado = LivroCatalogo & { pista: string; fonte?: { titulo: string; url: string } };
 /** o que o gato está atendendo agora */
@@ -46,33 +44,37 @@ const AJUSTES: { rotulo: string; texto: string; escolha: Escolha }[] = [
   { rotulo: "Menos óbvio", texto: "menos conhecido, fora das listas de mais vendidos", escolha: { rotulo: "Menos óbvio", pesos: { estranho: 4 } } },
 ];
 
-/** centro e base de cada vaga da estante, em % da arte */
-const VAGAS = {
-  desktop: [33.7, 50.3, 66.7].flatMap((y) => [40.1, 47.5, 55, 62.4, 69.9, 77.4].map((x) => [x, y])),
-  celular: [34.2, 47.9].flatMap((y) => [44.3, 65.1, 86].map((x) => [x, y])),
+/** Cada gênero tem uma pequena ilustração e uma cor constantes, também nas perguntas seguintes. */
+const GENERO_ARTE: Record<Genero, { arte: string; tom: string }> = {
+  amor: { arte: "coracao", tom: "rosa" },
+  suspense: { arte: "chave", tom: "azul" },
+  fantasia: { arte: "livro", tom: "rosa" },
+  futuro: { arte: "planeta", tom: "azul" },
+  medo: { arte: "vela", tom: "rose" },
+  drama: { arte: "carta", tom: "rose" },
+  leve: { arte: "folha", tom: "manteiga" },
+  real: { arte: "caderno", tom: "oliva" },
 };
-/** lombadas entre as capas: [largura, altura, cor], em % do nicho */
-const CORES_LOMBADA = ["#8e4f78", "#7d7a35", "#c9793f", "#f0d9b0", "#a3324a", "#5b5a2c", "#d9a253", "#6b3a5c"];
-const LOMBADAS = [
-  [[17, 92], [13, 80], [20, 98], [15, 86], [18, 74]],
-  [[14, 84], [20, 96], [16, 78], [13, 90], [20, 88]],
-  [[19, 76], [15, 94], [14, 86], [20, 100], [15, 82]],
-];
-const REACOES_GATO = ["Pois não.", "Isso foi um carinho ou um acidente?", "Atrás da orelha. Isso.", "Prrr. Não conte a ninguém.", "Chega. Eu tenho uma reputação."];
-const REACOES_XICARA = ["Está quente. Eu derrubaria, mas hoje estou de bom humor.", "Não empurre da mesa. Esse é o meu trabalho.", "É leite com uma gota de café. Não espalhe."];
-const REACOES_ESTATUA = ["Minha avó. Também era livreira.", "Ela só se mexe quando você não está olhando."];
-const VIAGENS: { tag: Tag; lugar: string; fala: string }[] = [
-  { tag: "asia", lugar: "literatura japonesa, coreana ou chinesa", fala: "Parou na Ásia. Estes vieram de lá." },
-  { tag: "latina", lugar: "literatura latino-americana", fala: "Parou na América Latina. Cuidado com os fantasmas." },
-  { tag: "brasil", lugar: "literatura brasileira", fala: "Deu a volta e parou no Brasil." },
-  { tag: "africa", lugar: "literatura africana", fala: "Parou na África. Bela escolha, globo." },
-];
+const ARTE_NEUTRA = { arte: "estrela", tom: "manteiga" };
+function arteOpcao(o: Opcao): { arte: string; tom: string } {
+  if (o.genero) return GENERO_ARTE[o.genero];
+  const p = o.pesos;
+  if ((p.medo ?? 0) >= 4) return GENERO_ARTE.medo;
+  if ((p.futuro ?? 0) >= 4) return GENERO_ARTE.futuro;
+  if ((p.magia ?? 0) >= 3 || (p.aventura ?? 0) >= 3) return GENERO_ARTE.fantasia;
+  if ((p.misterio ?? 0) >= 2 || (p.segredos ?? 0) >= 3) return GENERO_ARTE.suspense;
+  if ((p.amor ?? 0) >= 3) return GENERO_ARTE.amor;
+  if ((p.conforto ?? 0) >= 2 || (p.riso ?? 0) >= 3) return GENERO_ARTE.leve;
+  if ((p.triste ?? 0) >= 2 || (p.familia ?? 0) >= 3) return GENERO_ARTE.drama;
+  if ((p.real ?? 0) >= 2 || (p.pensar ?? 0) >= 2) return GENERO_ARTE.real;
+  return ARTE_NEUTRA;
+}
+const REACOES_GATO = ["Pois não.", "Atrás da orelha. Isso.", "Prrr. Não conte a ninguém.", "Chega. Eu tenho uma reputação."];
+const POR_PAGINA = 6;
 
 export function BibliotecaDoGato() {
-  const hidratado = useHidratado();
   const meus = usePerfil((s) => s.livros);
   const editar = usePerfil((s) => s.editarLivro);
-  const [desktop, setDesktop] = useState(false);
   const [pose, setPose] = useState<Pose>("ouvindo");
   const [fase, setFase] = useState<Fase>("pergunta");
   const [roteiro, setRoteiro] = useState<Pergunta[]>([]);
@@ -85,9 +87,9 @@ export function BibliotecaDoGato() {
   const [pedido, setPedido] = useState<Pedido | null>(null);
   const [chegando, setChegando] = useState(false);
   const [entrada, setEntrada] = useState("");
-  const [escuro, setEscuro] = useState(false);
-  const [fechada, setFechada] = useState(false);
-  const [chuva, setChuva] = useState(false);
+  const [detalhe, setDetalhe] = useState(false);
+  const tituloDetalhe = useRef<HTMLHeadingElement>(null);
+  const capaAberta = useRef<HTMLButtonElement | null>(null);
   const relogio = useRef<ReturnType<typeof setTimeout> | null>(null);
   const busca = useRef<AbortController | null>(null);
   const mostrados = useRef<Set<string>>(new Set());
@@ -96,56 +98,32 @@ export function BibliotecaDoGato() {
   const respostas = useRef<string[]>([]);
   const toques = useRef<Record<string, number>>({});
 
-  /** os livros aparecem na hora; o gato só volta para a poltrona depois de mexer um pouco na estante */
+  /** dá tempo para a pose de busca aparecer sem atrasar as recomendações */
   const foiBuscar = useRef(0);
   const volta = useRef<ReturnType<typeof setTimeout> | null>(null);
   const voltar = useCallback(() => {
     if (volta.current) clearTimeout(volta.current);
-    volta.current = setTimeout(() => setPose("ouvindo"), Math.max(0, 1700 - (Date.now() - foiBuscar.current)));
+    volta.current = setTimeout(() => setPose((p) => p === "salvo" ? p : "lendo"), Math.max(0, 950 - (Date.now() - foiBuscar.current)));
   }, []);
 
   const pergunta = useMemo(() => (roteiro[passo] ? semContradicao(roteiro[passo], somar(escolhas)) : undefined), [roteiro, passo, escolhas]);
-  /** a luz apagada e a chuva também contam na escolha */
-  const clima = useMemo<Escolha[]>(() => [
-    ...(escuro ? [{ rotulo: "luz apagada", pesos: { medo: 4, pesado: 1 } }] : []),
-    ...(chuva ? [{ rotulo: "chuva na janela", pesos: { triste: 2, lento: 2 } }] : []),
-  ], [escuro, chuva]);
-
   const depois = useCallback((ms: number, fazer: () => void) => {
     if (relogio.current) clearTimeout(relogio.current);
     relogio.current = setTimeout(fazer, ms);
   }, []);
 
   useEffect(() => {
-    const media = window.matchMedia("(min-width: 1024px)");
-    const mudar = () => setDesktop(media.matches);
-    mudar();
-    media.addEventListener("change", mudar);
     mostrados.current = new Set(lerHistorico().livros);
     setRoteiro(novoRoteiro());
     return () => {
-      media.removeEventListener("change", mudar);
       if (relogio.current) clearTimeout(relogio.current);
       if (volta.current) clearTimeout(volta.current);
       busca.current?.abort();
     };
   }, []);
 
-  // sem ninguém mexer, ele volta a ler
-  useEffect(() => {
-    if (pose !== "ouvindo") return;
-    const t = setTimeout(() => setPose("lendo"), 25000);
-    return () => clearTimeout(t);
-  }, [pose, fala, passo, fase, atual]);
-
   const naEstante = useMemo(() => new Set(meus.map((l) => chaveTitulo(l.titulo))), [meus]);
   const tenho = (l: { titulo: string }) => naEstante.has(chaveTitulo(l.titulo));
-
-  // a estante do fundo é arrumada uma vez por visita e fica quieta
-  const [estante, setEstante] = useState<LivroCatalogo[]>([]);
-  useEffect(() => {
-    if (hidratado) setEstante((atual) => (atual.length ? atual : ordenar({}, naEstante).map(livroDaObra).filter((l) => l.capa).slice(0, 9)));
-  }, [hidratado, naEstante]);
 
   const preparar = (obras: Obra[]): Achado[] => obras.map((o) => ({ ...livroDaObra(o), pista: o.pista }));
 
@@ -265,7 +243,7 @@ export function BibliotecaDoGato() {
     foiBuscar.current = Date.now();
     setPose("buscando");
     setChegando(true);
-    setFechada(false);
+    setDetalhe(false);
     naTela.current = false;
     // pedido escrito pode ser qualquer coisa: espera a busca, em vez de chutar com o acervo
     if (!p.escrito) depois(450, () => { if (doAcervo(p)) { naTela.current = true; voltar(); } });
@@ -277,6 +255,10 @@ export function BibliotecaDoGato() {
     busca.current = ctrl;
     selecionarNovos.current = true;
     setChegando(true);
+    setDetalhe(false);
+    if (volta.current) clearTimeout(volta.current);
+    foiBuscar.current = Date.now();
+    setPose("buscando");
     void buscar(pedido, ctrl, true, pedido.escrito ? 0 : doAcervo(pedido));
   }
   function ajustar(a: (typeof AJUSTES)[number]) {
@@ -301,13 +283,16 @@ export function BibliotecaDoGato() {
     });
   }
   function concluir(base: Escolha[]) {
-    atender({ texto: [...respostas.current, ...clima.map((c) => c.rotulo === "luz apagada" ? "Puxar para o terror" : "Puxar para o melancólico")].join(" / "), escolhas: [...base, ...clima], foco: focoDe(base) }, "Eu começaria por estes.");
+    atender({ texto: respostas.current.join(" / "), escolhas: base, foco: focoDe(base) }, "Eu começaria por estes.");
   }
   function recomecar() {
     busca.current?.abort();
     if (relogio.current) clearTimeout(relogio.current);
     if (volta.current) clearTimeout(volta.current);
-    setFechada(false);
+    setDetalhe(false);
+    setEntrada("");
+    naTela.current = false;
+    capaAberta.current = null;
     respostas.current = [];
     setRoteiro(novoRoteiro());
     setPasso(0);
@@ -328,7 +313,7 @@ export function BibliotecaDoGato() {
     const frase = entrada.trim().slice(0, 300);
     if (!frase) return;
     const local = lerPedido(frase);
-    const complemento = /^(mais|menos|sem|mas|com|e|nada de|outro|outros)\s/i.test(frase) && pedido;
+    const complemento = fase === "achados" && pedido && /^(mais|menos|sem|mas|com|e|nada de|outro|outros)\s/i.test(frase);
     const escolha = local ? [{ rotulo: frase, pesos: local.pesos }] : [];
     setEntrada("");
     // pedido novo e explícito pode trazer de volta o que já apareceu
@@ -341,209 +326,187 @@ export function BibliotecaDoGato() {
     );
   }
 
-  function mexer(objeto: "gato" | "luz" | "janela" | "xicara" | "globo" | "estrela" | "estatua") {
-    if (estourada !== null) return;
-    const n = toques.current[objeto] ?? 0;
-    toques.current[objeto] = n + 1;
-    if (!chegando) setPose("ouvindo");
-    if (objeto === "gato" && fechada) {
-      setFechada(false);
-      return;
-    }
-    if (objeto === "gato") setFala(REACOES_GATO[n % REACOES_GATO.length]);
-    if (objeto === "xicara") setFala(REACOES_XICARA[n % REACOES_XICARA.length]);
-    if (objeto === "estatua") setFala(REACOES_ESTATUA[n % REACOES_ESTATUA.length]);
-    if (objeto === "luz") {
-      setEscuro(!escuro);
-      setFala(escuro ? "Melhor. Eu enxergava, mas você estava piscando muito." : "No escuro eu puxo os de terror. Regra da casa.");
-    }
-    if (objeto === "janela") {
-      setChuva(!chuva);
-      setFala(chuva ? "Parou. Podemos voltar aos alegres." : "Chuva. Agora eu puxo os melancólicos.");
-    }
-    if (objeto === "globo") {
-      const v = VIAGENS[n % VIAGENS.length];
-      atender({ texto: `Ficção de ${v.lugar}, variada`, escolhas: [{ rotulo: "o que o globo sorteou", pesos: { [v.tag]: 9 } }], foco: v.tag }, v.fala);
-    }
-    if (objeto === "estrela") atender({ texto: "Me surpreenda com livros excelentes de gêneros bem diferentes entre si", escolhas: [] }, "A estrela escolheu. Eu não me responsabilizo.");
+  function carinho() {
+    if (estourada !== null || chegando) return;
+    const n = toques.current.gato ?? 0;
+    toques.current.gato = n + 1;
+    setFala(REACOES_GATO[n % REACOES_GATO.length]);
   }
-
-  /** capa da estante: abre aquele livro e traz outros na mesma linha */
-  function pegar(l: LivroCatalogo) {
-    if (estourada !== null) return;
-    const obra = ordenar({}).find((o) => livroDaObra(o).id === l.id);
-    if (!obra) return;
-    const k = chaveTitulo(obra.titulo);
-    const base = [{ rotulo: `Parecido com ${obra.titulo}`, pesos: lerPedido(`parecido com ${obra.titulo}`)?.pesos ?? {} }];
-    atender({ texto: `Parecido com ${obra.titulo}, de ${obra.autor}`, escolhas: base, foco: focoDe(base), citados: [k] }, "Olho bom. E, na mesma linha, tenho estes.");
-    mostrados.current.delete(k);
-    acrescentar(preparar([obra]));
+  function surpreender() {
+    mostrados.current = new Set(lerHistorico().livros);
+    atender({ texto: "Me surpreenda com livros excelentes de gêneros variados", escolhas: [] }, "Vou escolher um pouco de tudo.");
   }
   function guardar(l: Achado) {
-    if (!tenho(l)) editar(l, { status: "quero", paginas: l.paginas, sinopse: l.sinopse });
+    if (tenho(l)) return;
+    editar(l, { status: "quero", paginas: l.paginas, sinopse: l.sinopse });
+    if (volta.current) clearTimeout(volta.current);
+    setPose("salvo");
     setFala("Guardado em Quero ler. Vou cobrar.");
   }
 
   const livro = achados.find((l) => l.id === atual) ?? null;
-  const tamanho = desktop ? "desktop" : "celular";
-  const vagas = VAGAS[tamanho];
-  const porPagina = vagas.length;
   const indiceAtual = Math.max(0, achados.findIndex((l) => l.id === atual));
-  const paginaEstante = Math.floor(indiceAtual / porPagina);
-  const inicioEstante = paginaEstante * porPagina;
-  const livrosDaVez = achados.slice(inicioEstante, inicioEstante + porPagina);
-  const escolherLivro = (id: string) => { setAtual(id); setFechada(false); };
-  const falaDoLivreiro = roteiro.length ? (
-    <div key={`${fase}-${passo}-${fala}`} className={styles.fala}>
-      {fase === "pergunta" ? (
-        <>
-          {fala ? <p className={styles.reacao}>{fala}</p> : null}
-          <p className={styles.pergunta}>{pergunta?.texto}</p>
-        </>
-      ) : (
-        <p className={fala.length > 60 ? styles.reacao : styles.pergunta}>{fala}</p>
-      )}
-    </div>
-  ) : null;
-  const prefixo = desktop ? "/biblioteca/sala-" : "/biblioteca/";
-  const ponto = (id: "gato" | "luz" | "janela" | "xicara" | "globo" | "estrela" | "estatua", nome: string) => (
-    <button type="button" data-objeto={id} className={styles.objeto} aria-label={nome} title={nome} onClick={() => mexer(id)} />
-  );
+  const paginaEstante = Math.floor(indiceAtual / POR_PAGINA);
+  const inicioEstante = paginaEstante * POR_PAGINA;
+  const livrosDaVez = achados.slice(inicioEstante, inicioEstante + POR_PAGINA);
+  const paginas = Math.ceil(achados.length / POR_PAGINA);
+  const mascote: Pose = fase === "pergunta" ? "ouvindo" : pose === "salvo" ? "salvo" : chegando && pose === "buscando" ? "buscando" : "lendo";
+
+  function abrirLivro(id: string, gatilho?: HTMLButtonElement) {
+    if (gatilho) capaAberta.current = gatilho;
+    setAtual(id);
+    setDetalhe(true);
+    if (!chegando) setPose("lendo");
+  }
+  function fecharLivro() {
+    setDetalhe(false);
+    requestAnimationFrame(() => capaAberta.current?.isConnected && capaAberta.current.focus());
+  }
+  function mudarPagina(pagina: number) {
+    const l = achados[pagina * POR_PAGINA];
+    if (l) {
+      setAtual(l.id);
+      setDetalhe(false);
+    }
+  }
+  useEffect(() => {
+    if (detalhe) tituloDetalhe.current?.focus();
+  }, [detalhe, atual]);
+
+  const painelPergunta = pergunta ? (
+    <>
+      <div className={styles.opcoes} data-muitas={pergunta.opcoes.length > 4 ? "sim" : "nao"} key={passo}>
+        {pergunta.opcoes.map((o, i) => {
+          const visual = arteOpcao(o);
+          return (
+            <button key={o.texto} type="button" data-tom={visual.tom} data-estourada={estourada === i ? "sim" : "nao"}
+              disabled={estourada !== null} className={styles.opcao} onClick={() => responder(o, i)}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={`/biblioteca/editorial/${visual.arte}.webp`} alt="" className={styles.iconeOpcao} />
+              <span>{o.texto}</span>
+              <span aria-hidden className={styles.setaOpcao}>›</span>
+            </button>
+          );
+        })}
+      </div>
+      <div className={styles.passos}>
+        <span className={styles.trilha} aria-label={`Pergunta ${passo + 1} de ${roteiro.length}`}>
+          {roteiro.map((p, i) => <i key={p.id} data-feito={i <= passo ? "sim" : "nao"} />)}
+        </span>
+        {escolhas.length ? <button type="button" disabled={estourada !== null} onClick={() => concluir(escolhas)}>indicar já</button> : <button type="button" disabled={estourada !== null} onClick={surpreender}>surpreenda-me</button>}
+      </div>
+    </>
+  ) : <div className={styles.preparando} role="status">Arrumando os livros…</div>;
+
+  const titulo = fase === "pergunta" ? pergunta?.texto ?? "O que você quer ler?" :
+    achados.length ? `separei ${achados.length} ${achados.length === 1 ? "livro" : "livros"} para você.` :
+      chegando ? "deixa eu olhar na estante…" : "vamos tentar outra busca?";
 
   return (
-    <div className={styles.mundo} data-fase={fase} data-aberto={livro && !fechada ? "sim" : "nao"} data-fechada={fechada ? "sim" : "nao"}>
-      <h1 className="sr-only">O livreiro</h1>
-      <div className={styles.palco} data-escuro={escuro ? "sim" : "nao"} data-procurando={pose === "buscando" ? "sim" : "nao"}>
-        {(["ouvindo", "buscando", "lendo"] as const).map((p) => (
-          <picture key={p}>
-            <source media="(min-width: 1024px)" srcSet={`/biblioteca/sala-${p}.webp`} />
-            <img src={`/biblioteca/${p}.webp`} alt="" className={styles.arte} data-ativa={pose === p ? "sim" : "nao"} fetchPriority={p === "ouvindo" ? "high" : "low"} />
-          </picture>
-        ))}
-        {chuva ? <span aria-hidden className={styles.chuva} /> : null}
-        {vagas.map(([x, y], i) => {
-          const coluna = i % (desktop ? 6 : 3);
-          const linha = Math.floor(i / (desktop ? 6 : 3));
-          const lugar = { left: `${x}%`, top: `${y}%`, "--i": coluna + linha } as CSSProperties;
-          // Nas recomendações, cada espaço da estante é uma capa real e selecionável.
-          if (fase === "achados") {
-            const l = livrosDaVez[i];
-            return l ? (
-              <button key={l.id} type="button" className={styles.capa} style={lugar}
-                aria-pressed={atual === l.id} onClick={() => escolherLivro(l.id)}
-                aria-label={`${l.titulo}, de ${l.autor}`} title={l.titulo}>
-                <CapaLivro titulo={l.titulo} capa={l.capa} cor={l.cor} className="w-full" carregarLogo />
-              </button>
-            ) : chegando && i < livrosDaVez.length + 3 ? (
-              <span key={i} aria-hidden className={`${styles.capa} ${styles.capaChegando}`} style={lugar} />
-            ) : null;
-          }
-          // Antes de escolher, capas e lombadas se alternam, como xadrez.
-          if ((coluna + linha) % 2)
-            return (
-              <span key={i} aria-hidden className={styles.lombadas} style={lugar}>
-                {LOMBADAS[i % 3].map(([w, h], n) => <i key={n} style={{ width: `${w}%`, height: `${h}%`, background: CORES_LOMBADA[(i * 3 + n * 5) % 8], "--n": n } as CSSProperties} />)}
-              </span>
-            );
-          const l = estante[Math.floor(i / 2) % 9];
-          return l ? (
-            <button key={i} type="button" className={styles.capa} style={lugar} onClick={() => pegar(l)} aria-label={`Ver ${l.titulo}`} title={l.titulo}>
-              <CapaLivro titulo={l.titulo} capa={l.capa} cor={l.cor} className="w-full" />
-            </button>
-          ) : null;
-        })}
-        <span aria-hidden className={styles.penumbra} />
-        {pose === "ouvindo" ? <Olhos desktop={desktop} /> : null}
-        {ponto("janela", chuva ? "Parar a chuva" : "Fazer chover")}
-        {ponto("luz", escuro ? "Acender a luz" : "Apagar a luz")}
-        {ponto("globo", "Girar o globo")}
-        {ponto("estatua", "Estátua")}
-        {ponto("xicara", "Xícara")}
-        {ponto("estrela", "Deixar a estrela escolher")}
-        {ponto("gato", "Fazer carinho no livreiro")}
-        {fase === "pergunta" && !fechada ? <div className={styles.balao} role="status">{falaDoLivreiro}</div> : null}
-      </div>
+    <div className={styles.mundo} data-fase={fase} data-detalhe={detalhe && livro ? "sim" : "nao"}>
+      <header className={styles.topo}>
+        <Link href="/descobrir" aria-label="Voltar a Descobrir" className={styles.botaoIcone}>
+          <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="m15 5-7 7 7 7" /></svg>
+        </Link>
+        <h1>o livreiro</h1>
+        <button type="button" onClick={recomecar} className={styles.botaoIcone} aria-label="Recomeçar a conversa" title="Recomeçar a conversa">
+          <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M5 4v6h6M5.5 9a8 8 0 1 1-.3 6" /></svg>
+        </button>
+      </header>
 
-      <div className={styles.topo}>
-        <Link href="/descobrir" aria-label="Voltar a Descobrir">‹</Link>
-        <button type="button" onClick={recomecar} aria-label="Recomeçar a conversa" title="Recomeçar a conversa">↻</button>
-      </div>
+      <div className={styles.gavetas}>
+        <section className={styles.intro} aria-label="O livreiro">
+          <div className={styles.fala} role="status" aria-live="polite">
+            {fase === "pergunta" && fala ? <p className={styles.reacao}>{fala}</p> : null}
+            <h2>{titulo}</h2>
+            {fase === "achados" && fala ? <p className={styles.reacao}>{fala}</p> : null}
+          </div>
+          <button type="button" className={styles.mascote} onClick={carinho} disabled={chegando || estourada !== null} aria-label="Fazer carinho no livreiro">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img key={mascote} src={`/biblioteca/editorial/${mascote}.webp`} alt="" fetchPriority="high" width={520} height={420} />
+          </button>
+        </section>
 
-      {fechada ? <button type="button" className={styles.reabrir} onClick={() => setFechada(false)}>Voltar à conversa</button> : null}
-      <section className={styles.mesa} aria-label="Sua vez" hidden={fechada}>
-        <button type="button" className={styles.fechar} onClick={() => setFechada(true)} aria-label="Fechar a conversa" title="Fechar a conversa"><span aria-hidden>×</span></button>
-        <div className={styles.falaMesa} role="status">{falaDoLivreiro}</div>
-        {fase === "pergunta" && pergunta ? (
+        {fase === "pergunta" ? (
+          <section aria-label="Responda ao livreiro" className={styles.controles}>{painelPergunta}</section>
+        ) : (
           <>
-            <div key={passo} className={styles.opcoes} data-muitas={pergunta.opcoes.length > 4 ? "sim" : "nao"}>
-              {pergunta.opcoes.map((o, i) => (
-                <button key={o.texto} type="button" data-estourada={estourada === i ? "sim" : estourada === null ? "nao" : "outra"} className={styles.opcao} style={{ "--i": i } as CSSProperties} onClick={() => responder(o, i)}>
-                  <span>{o.texto}</span>
-                </button>
-              ))}
-            </div>
-            <div className={styles.passos}>
-              <span aria-label={`Pergunta ${passo + 1} de ${roteiro.length}`}>{roteiro.map((p, i) => <i key={p.id} data-feito={i <= passo ? "sim" : "nao"} />)}</span>
-              {escolhas.length ? <button type="button" onClick={() => concluir(escolhas)}>Indicar já</button> : null}
-            </div>
-          </>
-        ) : null}
-
-        {fase === "achados" ? (
-          <>
-            <div className={styles.cabecaEstante}>
-              <div>
-                <p className={styles.rotuloEstante}>a estante do livreiro</p>
-                <p className={styles.contagemEstante} role="status">{chegando ? "procurando mais livros…" : achados.length ? `${achados.length} ${achados.length === 1 ? "indicação" : "indicações"}` : "nenhuma indicação ainda"}</p>
-              </div>
-              {achados.length > porPagina ? (
-                <div className={styles.paginasEstante} aria-label="Páginas da estante">
-                  <button type="button" disabled={inicioEstante === 0} onClick={() => escolherLivro(achados[inicioEstante - porPagina].id)} aria-label="Prateleiras anteriores">‹</button>
-                  <span>{paginaEstante + 1}/{Math.ceil(achados.length / porPagina)}</span>
-                  <button type="button" disabled={inicioEstante + porPagina >= achados.length} onClick={() => escolherLivro(achados[inicioEstante + porPagina].id)} aria-label="Próximas prateleiras">›</button>
+            <section className={styles.estante} aria-label="Indicações do livreiro" hidden={detalhe && !!livro} aria-busy={chegando}>
+              {achados.length ? (
+                <div className={styles.cabecaEstante}>
+                  <p>toque numa capa para conhecer</p>
+                  {paginas > 1 ? <div className={styles.paginasEstante} aria-label="Páginas da estante">
+                    <button type="button" disabled={paginaEstante === 0} onClick={() => mudarPagina(paginaEstante - 1)} aria-label="Prateleiras anteriores">‹</button>
+                    <span>{paginaEstante + 1}/{paginas}</span>
+                    <button type="button" disabled={paginaEstante + 1 >= paginas} onClick={() => mudarPagina(paginaEstante + 1)} aria-label="Próximas prateleiras">›</button>
+                  </div> : null}
                 </div>
               ) : null}
-            </div>
-            {livro ? (
-              <article key={livro.id} className={styles.ficha}>
-                <div className={styles.fichaCabeca}>
-                  <CapaLivro titulo={livro.titulo} capa={livro.capa} cor={livro.cor} className={styles.fichaCapa} carregarLogo />
-                  <div className="min-w-0">
-                    <h2>{livro.titulo}</h2>
-                    <p className={styles.autor}>{livro.autor}{livro.paginas ? <span> · {livro.paginas} páginas</span> : null}</p>
-                    <div className={styles.navegarLivro}>
-                      <button type="button" disabled={indiceAtual === 0} onClick={() => escolherLivro(achados[indiceAtual - 1].id)} aria-label="Livro anterior">‹</button>
-                      <span>{indiceAtual + 1} de {achados.length}</span>
-                      <button type="button" disabled={indiceAtual + 1 >= achados.length} onClick={() => escolherLivro(achados[indiceAtual + 1].id)} aria-label="Próximo livro">›</button>
+              <div className={styles.prateleiras}>
+                {[0, 1].map((linha) => {
+                  const livros = livrosDaVez.slice(linha * 3, linha * 3 + 3);
+                  if (!livros.length && !chegando) return null;
+                  return (
+                    <div className={styles.prateleira} key={linha} data-linha={linha}>
+                      <div className={styles.capas}>
+                        {livros.map((l) => (
+                          <button key={l.id} type="button" className={styles.capa} onClick={(e) => abrirLivro(l.id, e.currentTarget)} aria-label={`Conhecer ${l.titulo}, de ${l.autor}`} title={l.titulo}>
+                            <CapaLivro titulo={l.titulo} capa={l.capa} cor={l.cor} className="w-full" carregarLogo />
+                            {tenho(l) ? <span aria-label="Na sua estante" className={styles.salvo}>✓</span> : null}
+                          </button>
+                        ))}
+                        {chegando ? Array.from({ length: 3 - livros.length }, (_, i) => <span key={`vaga-${i}`} aria-hidden className={styles.chegando} />) : null}
+                      </div>
+                      <div aria-hidden className={styles.madeira} />
+                    </div>
+                  );
+                })}
+              </div>
+              {!achados.length && !chegando ? <p className={styles.vazio}>Não encontrei nenhum livro confirmado. Tente pedir de outro jeito.</p> : null}
+            </section>
+
+            {detalhe && livro ? (
+              <section className={styles.detalhe} aria-label="Detalhes da indicação" onKeyDown={(e) => { if (e.key === "Escape") fecharLivro(); }}>
+                <button type="button" className={styles.voltarEstante} onClick={fecharLivro}>‹ voltar às indicações</button>
+                <article className={styles.ficha} key={livro.id}>
+                  <div className={styles.fichaCabeca}>
+                    <CapaLivro titulo={livro.titulo} capa={livro.capa} cor={livro.cor} className={styles.fichaCapa} carregarLogo />
+                    <div className={styles.fichaTexto}>
+                      <h2 ref={tituloDetalhe} tabIndex={-1}>{livro.titulo}</h2>
+                      <p className={styles.autor}>{livro.autor}{livro.paginas ? ` · ${livro.paginas} páginas` : ""}</p>
+                      <div className={styles.paginasEstante} aria-label="Navegar entre as indicações">
+                        <button type="button" disabled={indiceAtual === 0} onClick={() => abrirLivro(achados[indiceAtual - 1].id)} aria-label="Livro anterior">‹</button>
+                        <span>{indiceAtual + 1} de {achados.length}</span>
+                        <button type="button" disabled={indiceAtual + 1 >= achados.length} onClick={() => abrirLivro(achados[indiceAtual + 1].id)} aria-label="Próximo livro">›</button>
+                      </div>
                     </div>
                   </div>
-                </div>
-                {livro.pista ? <p>{livro.pista}</p> : null}
-                {livro.fonte ? <a href={livro.fonte.url} target="_blank" rel="noopener noreferrer" className={styles.puxado}>Fonte: {livro.fonte.titulo} ↗</a> : null}
-                <div className={styles.acoes}>
-                  <button type="button" disabled={tenho(livro)} onClick={() => guardar(livro)}>{tenho(livro) ? "Na sua estante" : "Quero ler"}</button>
-                  <Link href={`/livro/${encodeURIComponent(livro.id)}`}>Ver livro</Link>
-                </div>
-              </article>
+                  {livro.pista ? <div className={styles.motivo}><h3>por que escolhi este</h3><p>{livro.pista}</p></div> : null}
+                  {livro.fonte ? <a href={livro.fonte.url} target="_blank" rel="noopener noreferrer" className={styles.puxado}>Fonte: {livro.fonte.titulo} ↗</a> : null}
+                  <div className={styles.acoes}>
+                    <button type="button" disabled={tenho(livro)} onClick={() => guardar(livro)}>{tenho(livro) ? "✓ na sua estante" : "quero ler"}</button>
+                    <Link href={`/livro/${encodeURIComponent(livro.id)}`}>ver livro</Link>
+                  </div>
+                </article>
+              </section>
             ) : null}
-            {achados.length ? (
-              <button type="button" className={styles.maisIndicacoes} onClick={mais} disabled={chegando}>{chegando ? "procurando…" : "mais indicações"}</button>
-            ) : null}
-            {achados.length ? (
-              <div className={styles.ajustes} role="group" aria-label="Ajustar as indicações">
-                {AJUSTES.map((a) => <button key={a.rotulo} type="button" onClick={() => ajustar(a)}>{a.rotulo}</button>)}
-              </div>
-            ) : null}
-          </>
-        ) : null}
 
+            <section className={styles.controles} aria-label="Refinar as indicações">
+              {achados.length ? <button type="button" className={styles.maisIndicacoes} onClick={mais} disabled={chegando}>{chegando ? "procurando mais livros…" : "mais indicações"}<span aria-hidden> →</span></button> : null}
+              {achados.length ? <div className={styles.ajustes} role="group" aria-label="Refinar a busca">
+                {AJUSTES.map((a, i) => <button type="button" data-tom={["azul", "manteiga", "rosa"][i]} key={a.rotulo} onClick={() => ajustar(a)} disabled={chegando}>{a.rotulo.toLowerCase()}</button>)}
+              </div> : null}
+              {pedido ? <details className={styles.resumo}><summary>sua busca</summary><p>{pedido.texto}</p></details> : null}
+            </section>
+          </>
+        )}
         <form className={styles.escrever} onSubmit={(e) => { e.preventDefault(); escrever(); }}>
-          <input value={entrada} onChange={(e) => setEntrada(e.target.value)} maxLength={300} placeholder={fase === "achados" ? "Peça outra coisa" : "Ou peça do seu jeito"} aria-label="Seu pedido ao livreiro" />
-          <button type="submit" disabled={!entrada.trim()} aria-label="Enviar">↑</button>
+          <input value={entrada} onChange={(e) => setEntrada(e.target.value)} maxLength={300} placeholder="me conta o que procura…" aria-label="Seu pedido ao livreiro" />
+          <button type="submit" disabled={!entrada.trim()} aria-label="Enviar">
+            <svg aria-hidden viewBox="0 0 24 24" stroke="currentColor" fill="none" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M4 12h15m-6-6 6 6-6 6" /></svg>
+          </button>
         </form>
-      </section>
-      {/* a outra pose já fica em cache para a troca ser imediata */}
-      <link rel="prefetch" as="image" href={`${prefixo}buscando.webp`} />
+      </div>
     </div>
   );
 }
