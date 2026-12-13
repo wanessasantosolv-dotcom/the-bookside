@@ -99,6 +99,23 @@ export function BibliotecaDoGato() {
   /** os livros aparecem na hora; o gato só volta para a poltrona depois de mexer um pouco na estante */
   const foiBuscar = useRef(0);
   const volta = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const mundoRef = useRef<HTMLDivElement | null>(null);
+  // no celular a conversa sobe sobre a arte: empurra a ilustração para cima o quanto ela cobriria (até 30%), para o gato e a mesinha ficarem à vista
+  useEffect(() => {
+    const mundo = mundoRef.current;
+    const mesa = mundo?.querySelector<HTMLElement>("section[aria-label='Sua vez']");
+    const palco = mundo?.querySelector<HTMLElement>(":scope > div");
+    if (!mundo || !mesa || !palco) return;
+    const medir = () => {
+      const celular = window.matchMedia("(max-width: 1023px)").matches;
+      const sobra = celular && !mesa.hidden ? Math.min(Math.max(0, palco.offsetHeight - mesa.offsetTop), palco.offsetHeight * 0.3) : 0;
+      mundo.style.setProperty("--sobra", `${Math.round(sobra)}px`);
+    };
+    medir();
+    const ro = new ResizeObserver(medir);
+    ro.observe(mesa); ro.observe(palco); ro.observe(mundo);
+    return () => ro.disconnect();
+  }, []);
   const voltar = useCallback(() => {
     if (volta.current) clearTimeout(volta.current);
     volta.current = setTimeout(() => setPose("ouvindo"), Math.max(0, 1700 - (Date.now() - foiBuscar.current)));
@@ -411,7 +428,7 @@ export function BibliotecaDoGato() {
   );
 
   return (
-    <div className={styles.mundo} data-fase={fase} data-aberto={livro && !fechada ? "sim" : "nao"} data-fechada={fechada ? "sim" : "nao"}>
+    <div ref={mundoRef} className={styles.mundo} data-fase={fase} data-aberto={livro && !fechada ? "sim" : "nao"} data-fechada={fechada ? "sim" : "nao"}>
       <h1 className="sr-only">O livreiro</h1>
       <div className={styles.palco} data-escuro={escuro ? "sim" : "nao"} data-procurando={pose === "buscando" ? "sim" : "nao"}>
         {(["ouvindo", "buscando", "lendo"] as const).map((p) => (
