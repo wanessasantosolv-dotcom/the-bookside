@@ -1,46 +1,12 @@
-/* o cantinho do foco: só transform e opacity se mexem, para pesar pouco no celular */
-.ceu { position: fixed; inset: 0; overflow: hidden; pointer-events: none; background: #382520; }
-.ceuDia { background: #fcf7f3; }
-.ceuDia .floco { background: #e9b84a; opacity: .34; }
-.floco { position: absolute; top: -8px; border-radius: 50%; background: #fff6ea; opacity: .28; animation: cai linear infinite; }
-
-/* a mesma altura em todas as etapas, para a cena não pular nem mudar de tamanho */
-.palco { position: relative; flex: none; width: 100%; height: clamp(240px, min(100dvh - 300px - max(8px, env(safe-area-inset-top)) - max(16px, env(safe-area-inset-bottom)), min(100vw, 440px) * 1.42), 580px); }
-.cena { position: absolute; left: 50%; top: 0; height: 100%; aspect-ratio: 941 / 1340; transform: translateX(-50%); }
-.cena > * { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; user-select: none; }
-.cafe { transition: opacity .9s ease; }
-.pisca { opacity: 0; animation: pisco 6.4s step-end infinite; }
+.ceu { position: fixed; inset: 0; pointer-events: none; background: #3a211c; }
+.ceuDia { background: #fcf5f1; }
+.palco { position: relative; flex: none; width: 100%; height: clamp(240px, calc(100dvh - 325px), 430px); display: grid; place-items: center; overflow: hidden; }
+.cena { position: relative; width: min(100%, 430px); height: 100%; max-height: 100%; overflow: hidden; }
+.cena > img { position: absolute; left: 50%; bottom: 0; width: auto; height: 138%; max-width: 100%; object-fit: contain; object-position: bottom; transform: translateX(-50%); pointer-events: none; user-select: none; mask-image: linear-gradient(to right, transparent, #000 2%, #000 98%, transparent), linear-gradient(to bottom, transparent, #000 6%, #000 96%, transparent); mask-composite: intersect; }
+.dia .cena > img { bottom: -12%; height: 150%; }
+.cafe { transition: opacity .6s ease; }
 .some { opacity: 0; }
-.neve { opacity: .85; animation: neva linear infinite; }
-.abajur { mix-blend-mode: screen; opacity: .5; animation: abajur 6s ease-in-out infinite; }
-.luzinha { mix-blend-mode: screen; animation: acende 2.8s ease-in-out infinite; }
-.estrela { transform-box: fill-box; transform-origin: center; opacity: 0; animation: cintila 6s ease-in-out infinite; }
-.chama { mix-blend-mode: screen; transform-box: fill-box; transform-origin: center; animation: chama 2.3s ease-in-out infinite; }
-.vapor { fill: none; stroke: #fff1e2; stroke-width: 8; stroke-linecap: round; opacity: 0; animation: vapor 4.2s ease-in-out infinite; }
-
-/* de dia: janela com nuvens, feixes de sol, poeira no ar e as luzinhas da guirlanda */
-.cenaDia { aspect-ratio: 880 / 1157; }
-.nuvemA { animation: nuvem-a 78s linear infinite; }
-.nuvemB { animation: nuvem-b 104s linear infinite; animation-delay: -46s; }
-.feixe { mix-blend-mode: normal; animation: respira 8.5s ease-in-out infinite; }
-.poeira { fill: #fffdf3; opacity: 0; animation: poeira 11s ease-in-out infinite; }
-.bulbo { animation: acende 3s ease-in-out infinite; }
-.chamaDia { transform-box: fill-box; transform-origin: center; animation: chama 2.3s ease-in-out infinite; }
-.dia .estrela { filter: none; }
-@keyframes nuvem-a { from { transform: translate(40px, 262px); } to { transform: translate(690px, 262px); } }
-@keyframes nuvem-b { from { transform: translate(60px, 440px) scale(.9); } to { transform: translate(700px, 440px) scale(.9); } }
-@keyframes respira { 0%, 100% { opacity: .45; transform: translateX(-4px); } 50% { opacity: 1; transform: translateX(6px); } }
-@keyframes poeira { 0% { opacity: 0; transform: translate(0, 18px); } 25%, 70% { opacity: .85; } 100% { opacity: 0; transform: translate(14px, -70px); } }
-
-@keyframes cai { to { transform: translate3d(24px, 102vh, 0); } }
-@keyframes neva { from { transform: translate(0, 0); } to { transform: translate(var(--lado), 400px); } }
+.pisca { opacity: 0; animation: pisco 6.4s step-end infinite; }
 @keyframes pisco { 0% { opacity: 0; } 92% { opacity: 1; } 95% { opacity: 0; } }
-@keyframes abajur { 0%, 100% { opacity: .3; } 50% { opacity: .75; } 63% { opacity: .55; } 70% { opacity: .68; } }
-@keyframes acende { 0%, 100% { opacity: .15; } 50% { opacity: 1; } }
-@keyframes cintila { 0%, 70%, 100% { opacity: 0; transform: scale(.3) rotate(0deg); } 84% { opacity: 1; transform: scale(1.1) rotate(45deg); } }
-@keyframes chama { 0%, 100% { opacity: .55; transform: scale(.92); } 28% { opacity: .95; transform: scale(1.1); } 46% { opacity: .6; transform: scale(.97); } 70% { opacity: .85; transform: scale(1.05); } }
-@keyframes vapor { 0% { opacity: 0; transform: translateY(14px); } 40% { opacity: .5; } 100% { opacity: 0; transform: translate(10px, -64px); } }
-@media (prefers-reduced-motion: reduce) { .pisca, .abajur, .luzinha, .chama, .nuvemA, .nuvemB, .feixe, .bulbo, .chamaDia { animation: none; } .floco, .neve, .estrela, .vapor, .poeira { display: none; } }
-
-/* No desktop, a cena fica ao lado do relógio, sem distorcer a ilustração. */
-@media (min-width: 1024px) { .palco { height: min(68dvh, 640px, 50vw); } }
+@media (prefers-reduced-motion: reduce) { .pisca { animation: none; } .cafe { transition: none; } }
+@media (min-width: 1024px) { .palco { height: min(68dvh, 620px, 50vw); } .cena { width: 100%; } }
