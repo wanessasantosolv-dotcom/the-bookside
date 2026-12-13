@@ -47,29 +47,8 @@ function LivroDeitado({ x, y, w, h, cor, fita }: { x: number; y: number; w: numb
 /** mesa de cabeceira com livros, caneca e abajur (boas-vindas) */
 export function ArteCabeceira({ className }: { className?: string }) {
   return (
-    <svg role="img" aria-label="mesa de cabeceira com uma pilha de livros, uma caneca e um abajur" viewBox="0 0 330 300" className={className}>
-      <path d="M45 262V122a120 108 0 01240 0v140z" fill="#8b2440" />
-      <path d="M214 66a30 30 0 1030 40 25 25 0 01-30-40z" fill={MANTEIGA} />
-      <Ponta x={100} y={78} r={11} cor={MANTEIGA} />
-      <Ponta x={160} y={52} r={6} cor="#ecaabb" />
-      <Ponta x={122} y={120} r={5} cor={AZUL} />
-      <Ponta x={62} y={40} r={9} cor="#ecaabb" />
-      <Ponta x={292} y={66} r={7} cor={AZUL} />
-      <path d="M276 220V116c0-34-46-34-46-2" fill="none" stroke={MADEIRA} strokeWidth={7} strokeLinecap="round" />
-      <path d="M200 142c0-38 60-38 60 0q-10 8-20 0-10 8-20 0-10 8-20 0z" fill="#ecaabb" />
-      <circle cx={230} cy={149} r={6} fill={MANTEIGA} />
-      <ellipse cx={276} cy={222} rx={17} ry={6} fill={MADEIRA2} />
-      <LivroDeitado x={70} y={200} w={132} h={26} cor={OLIVA} fita={MANTEIGA} />
-      <LivroDeitado x={80} y={176} w={112} h={24} cor={ROSA} />
-      <LivroDeitado x={74} y={150} w={120} h={26} cor={AZUL} />
-      <path d="M232 196h12a10 10 0 010 20h-12" fill="none" stroke={PAPEL} strokeWidth={6} />
-      <path d="M204 190h34v28a8 8 0 01-8 8h-18a8 8 0 01-8-8z" fill={PAPEL} />
-      <Ponta x={221} y={208} r={9} cor={BORDO} />
-      <path d="M214 182c-7-9 7-12 0-22M228 180c-6-8 6-10 0-18" fill="none" stroke={PAPEL} strokeWidth={3} strokeLinecap="round" opacity={0.6} />
-      <rect x={34} y={226} width={262} height={14} rx={6} fill={MADEIRA} />
-      <path d="M56 240l-8 56M274 240l8 56" stroke={MADEIRA2} strokeWidth={10} strokeLinecap="round" />
-      <rect x={62} y={248} width={206} height={8} rx={4} fill={MADEIRA2} />
-    </svg>
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src="/brand/cabeceira-gato.webp" alt="Gatinho dormindo sobre livros, ao lado de uma caneca e um abajur" width={960} height={877} className={className} />
   );
 }
 
