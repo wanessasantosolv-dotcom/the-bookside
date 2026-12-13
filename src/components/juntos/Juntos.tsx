@@ -1,8 +1,14 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { CapaAuto } from "@/components/CapaAuto";
+import { CapaLivro } from "@/components/CapaLivro";
+import { Avatar } from "@/components/social/Pessoas";
+import { useCapaDoLivro } from "@/lib/catalogo";
+import { tom, useCorDaCapa } from "@/lib/corDaCapa";
+import { corDoLivro } from "@/lib/cores";
 import { IconeDoClube } from "@/components/clube/Topo";
 import { totalDe, naLeitura, pctDe, encerrada, type Coread } from "@/components/coread/calculos";
 import { ConvitesDoInicio } from "@/components/coread/LerJunto";
@@ -49,44 +55,77 @@ function Convite({ cor, chamada, destaque, texto, href, botao }: { cor: "bordo" 
   );
 }
 
-/** pequena ficha de leitura compartilhada, com o progresso de cada pessoa. */
+/** A pista usa a porcentagem real de cada leitor, com espaço para avatares próximos. */
 function Dupla({ l, eu, recados }: { l: Coread; eu: string; recados: number }) {
+  const escuro = useModoEscuro();
+  const [quebrada, setQuebrada] = useState<string>();
+  const capa = useCapaDoLivro(l.livro, quebrada);
+  const corExtraida = useCorDaCapa(capa);
+  const cor = capa ? corExtraida : null;
+  const fundo = cor ? tom(cor, escuro ? -0.76 : 0.68) : escuro ? "#453B26" : "#F1DFA0";
+  const tinta = escuro ? "#F6F0E5" : "#75132C";
+  const corCompanhia = cor ? tom(cor, escuro ? 0.55 : -0.45) : escuro ? "#A9B9EA" : "#4B6091";
   const total = totalDe(l);
   const minha = l.pessoas.find((p) => p.usuario_id === eu);
   const outras = naLeitura(l).filter((p) => p.usuario_id !== eu);
   const primeiro = (p: (typeof outras)[number]) => nomeDe(p.pessoa).split(" ")[0];
   const nomes = outras.length > 1 ? `${primeiro(outras[0])} e mais ${outras.length - 1}` : outras.length ? primeiro(outras[0]) : null;
   if (!minha) return null;
-  const progresso = (p: typeof minha, nome: string, meu: boolean) => {
-    const pct = pctDe(p, total);
-    return (
-      <span key={p.usuario_id} className="flex items-center gap-2 text-[11px] tabular-nums">
-        <span className="w-[68px] flex-none truncate font-semibold text-ameixa">{nome}</span>
-        <span className="h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-linha" aria-hidden="true">
-          <span className={`block h-full rounded-full ${meu ? "bg-bordo" : "bg-ouro"}`} style={{ width: `${pct}%` }} />
-        </span>
-        <span className="w-9 flex-none text-right text-cinza">{total || p.terminou ? `${pct}%` : `p. ${p.pagina}`}</span>
-      </span>
-    );
-  };
+
+  const leitores = [minha, ...outras.slice(0, 2)].map((p, i) => ({
+    pessoa: p,
+    nome: i === 0 ? "você" : primeiro(p),
+    pct: pctDe(p, total),
+    cor: i === 0 ? tinta : i === 1 ? corCompanhia : escuro ? "#D5DD76" : "#51623E",
+    rotulo: total || p.terminou ? `${pctDe(p, total)}%` : `p. ${p.pagina}`,
+  }));
+  // Se dois leitores estão na mesma página (ou muito próximos), distribui os
+  // avatares verticalmente, preservando a posição horizontal de cada um.
+  const marcadores: (typeof leitores[number] & { faixa: number })[] = [];
+  for (const leitor of leitores) {
+    const faixa = [0, -1, 1].find((f) => !marcadores.some((m) => m.faixa === f && Math.abs(m.pct - leitor.pct) < 15)) ?? 0;
+    marcadores.push({ ...leitor, faixa });
+  }
+  const acima = marcadores.some((m) => m.faixa === -1);
+  const abaixo = marcadores.some((m) => m.faixa === 1);
+  const eixo = acima ? 38 : 14;
+  const altura = eixo + (abaixo ? 38 : 14);
+  const maior = Math.max(...leitores.map((p) => p.pct));
+
   return (
     <li className="min-w-0">
-      <Link href={`/co-read/${l.id}`} className="block h-full rounded-[20px] border border-linha bg-creme-quente p-3.5">
-        <span className="flex items-center gap-3">
-          <CapaAuto livro={l.livro} className="w-[42px] flex-none rounded-[4px] shadow-sm [&>span:last-child]:hidden" />
+      <Link href={`/co-read/${l.id}`} className="block h-full rounded-[20px] p-3.5 transition-colors" style={{ backgroundColor: fundo, color: tinta }}>
+        <div className="flex items-center gap-3">
+          <CapaLivro key={capa} titulo={l.livro.titulo} capa={capa} cor={corDoLivro(l.livro.id)} className="w-[52px] flex-none rounded-[4px] [&>span:last-child]:hidden" onFalha={setQuebrada} />
           <span className="min-w-0 flex-1">
-            <span className="block text-[10px] font-bold tracking-[.09em] text-bordo uppercase">leitura em dupla</span>
-            <span className="mt-0.5 block line-clamp-2 font-revista text-[16px] leading-tight">{l.nome || l.livro.titulo}</span>
-            <span className="mt-0.5 block truncate text-[12px] text-cinza">{nomes ? `com ${nomes}` : "esperando alguém"}</span>
+            <span className="block line-clamp-2 font-revista text-[18px] leading-tight">{l.nome || l.livro.titulo}</span>
+            <span className="mt-0.5 block truncate text-[11px] opacity-75">{l.nome && l.nome !== l.livro.titulo ? `${l.livro.titulo} · ` : ""}{l.livro.autor}</span>
+            <span className="mt-1 block truncate text-[12px] font-medium">{nomes ? `lendo com ${nomes}` : "esperando alguém"}</span>
           </span>
-          {recados ? <span className="grid h-6 min-w-6 flex-none place-items-center rounded-full bg-bordo px-1.5 text-[11px] font-bold text-creme" aria-label={`${recados} recados novos`}>{recados}</span> : null}
-          <span aria-hidden className="text-[20px] text-bordo">›</span>
-        </span>
-        <span className="mt-3 block space-y-1.5 border-t border-linha pt-2.5">
-          {progresso(minha, "você", true)}
-          {outras.slice(0, 2).map((p) => progresso(p, primeiro(p), false))}
-          {outras.length > 2 ? <span className="block text-[11px] text-cinza">+ {outras.length - 2} leitores</span> : null}
-        </span>
+          {recados ? <span className="grid h-6 min-w-6 flex-none place-items-center rounded-full px-1.5 text-[11px] font-bold" style={{ backgroundColor: tinta, color: fundo }} aria-label={`${recados} recados novos`}>{recados}</span> : null}
+          <span aria-hidden className="text-[20px]">›</span>
+        </div>
+        <div className="mt-3 border-t pt-2.5" style={{ borderColor: `${tinta}26` }}>
+          {total > 0 ? (
+            <div aria-hidden="true" className="mb-2">
+              <div className="relative mx-3 mr-8" style={{ height: altura }}>
+                <span className="absolute inset-x-0 border-t border-dashed opacity-40" style={{ top: eixo, borderColor: tinta }} />
+                <span className="absolute left-0 h-0.5 rounded-full transition-[width] duration-500 motion-reduce:transition-none" style={{ top: eixo - 1, width: `${maior}%`, backgroundColor: tinta }} />
+                {marcadores.map((m) => (
+                  <span key={m.pessoa.usuario_id} className="absolute -translate-x-1/2 -translate-y-1/2 transition-[left,top] duration-500 motion-reduce:transition-none" style={{ left: `${m.pct}%`, top: eixo + m.faixa * 24 }}>
+                    <span className="block rounded-full border-2" style={{ borderColor: m.cor, backgroundColor: fundo }}><Avatar pessoa={m.pessoa.pessoa} tamanho={22} /></span>
+                  </span>
+                ))}
+                <span className="absolute -right-5 -translate-y-1/2" style={{ top: eixo }}><Estrela className="size-4" cor={tinta} /></span>
+              </div>
+              <div className="flex justify-between text-[10px] opacity-70"><span>início</span><span>final</span></div>
+            </div>
+          ) : null}
+          <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 text-[11px] tabular-nums">
+            {leitores.map((leitor) => <span key={leitor.pessoa.usuario_id} className="flex min-w-0 items-center gap-1.5"><span className="size-2 flex-none rounded-full" style={{ backgroundColor: leitor.cor }} /><span className="max-w-[100px] truncate">{leitor.nome}</span><b>{leitor.rotulo}</b></span>)}
+            {outras.length > 2 ? <span className="opacity-75">+ {outras.length - 2} leitores</span> : null}
+          </div>
+        </div>
       </Link>
     </li>
   );
