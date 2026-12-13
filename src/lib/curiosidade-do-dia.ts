@@ -1,27 +1,39 @@
 import { chaveTitulo } from "@/lib/chave-titulo";
 import { curiosidadesDoLivro, type Achado } from "@/lib/curiosidade-do-livro";
+import { diaLocal } from "@/lib/datas";
 
 export type Item = { texto: string; livro: string | null; fonte: string; link: string | null };
 export type Escolha = Item & { rotulo: string };
 type Lido = { titulo: string; autor: string };
 type Buscar = (titulo: string, autor: string) => Promise<Achado[]>;
+export type RegistroCuriosidade = { dia: number; contexto: string; escolha: Escolha };
 
+const DIA = 86_400_000;
+export const numeroDiaLocal = (data = new Date()) => Date.parse(diaLocal(data)) / DIA;
 const peso = (t: string) => [...t].reduce((n, c) => (Math.imul(n, 31) + c.charCodeAt(0)) | 0, 7);
-
-/** "harry potter" vale para todos os volumes da série */
+const identidade = (i: Item) => i.texto.normalize("NFC").trim().replace(/\s+/g, " ").toLowerCase();
 const falaDe = (livro: string, titulo: string) => `${chaveTitulo(titulo)} `.startsWith(`${chaveTitulo(livro)} `);
-
+const escritasSobre = (l: Lido, gerais: Item[]) => gerais.filter((c) => c.livro && falaDe(c.livro, l.titulo));
 const daWiki = (achados: Achado[], livro: string): Item[] => achados.map((a) => ({ ...a, livro, fonte: "wikipédia" }));
+const nomeDe = (i: Item) => i.fonte === "wikipédia" && i.link ? decodeURIComponent(i.link.split("/wiki/")[1] ?? "").replace(/_/g, " ").replace(/\s*\(.*\)$/, "") : i.livro;
+const sobre = (itens: Item[], titulo: string): Escolha[] => itens.map((i) => ({ ...i, rotulo: `sobre ${titulo}` }));
 
-/** o que há sobre um livro: primeiro o que escrevemos, depois a wikipédia */
-async function sobre(l: Lido, gerais: Item[], buscar: Buscar): Promise<Item[]> {
-  const escritas = gerais.filter((c) => c.livro && falaDe(c.livro, l.titulo));
-  return escritas.length ? escritas : daWiki(await buscar(l.titulo, l.autor), l.titulo);
+/** A escolha e o histórico ficam no navegador, separados por conta, não no cache das fontes. */
+const memoria = new Map<string, RegistroCuriosidade[]>();
+const chaveHistorico = (conta: string) => `bookside:curiosidade:historico:v1:${conta}`;
+export function lerHistoricoCuriosidades(conta: string): RegistroCuriosidade[] {
+  try {
+    const dados = JSON.parse(localStorage.getItem(chaveHistorico(conta)) ?? "null");
+    if (Array.isArray(dados)) return dados.filter((r) => Number.isFinite(r?.dia) && typeof r.contexto === "string" && typeof r.escolha?.texto === "string" && typeof r.escolha?.rotulo === "string");
+  } catch { /* armazenamento indisponível */ }
+  return memoria.get(conta) ?? [];
 }
-
-/** o nome do livro como está na fonte (a lista em alta vem em inglês) */
-const nomeDe = (i: Item) =>
-  i.fonte === "wikipédia" && i.link ? decodeURIComponent(i.link.split("/wiki/")[1] ?? "").replace(/_/g, " ").replace(/\s*\(.*\)$/, "") : i.livro;
+export function guardarCuriosidade(conta: string, registro: RegistroCuriosidade) {
+  const anteriores = lerHistoricoCuriosidades(conta);
+  const novos = [...anteriores.filter((r) => !(r.dia === registro.dia && identidade(r.escolha) === identidade(registro.escolha))), registro].slice(-500);
+  memoria.set(conta, novos);
+  try { localStorage.setItem(chaveHistorico(conta), JSON.stringify(novos)); } catch { /* mantém na sessão */ }
+}
 
 /** os livros em alta no mundo neste mês (Open Library, gratuita); a lista muda sozinha */
 export async function livrosEmAlta(): Promise<Lido[]> {
@@ -30,50 +42,65 @@ export async function livrosEmAlta(): Promise<Lido[]> {
     if (!r.ok) return [];
     const { works = [] } = (await r.json()) as { works?: { title?: string; author_name?: string[] }[] };
     return works.flatMap((w) => (w.title && w.author_name?.[0] ? [{ titulo: w.title, autor: w.author_name[0] }] : []));
-  } catch {
-    return [];
-  }
+  } catch { return []; }
 }
 
-/**
- * Uma por dia, nesta ordem:
- * 1. sobre o que a pessoa está lendo (com mais de um livro, eles se revezam);
- * 2. dia sim, dia não: sobre um livro em alta no mundo;
- * 3. uma geral, escrita à mão.
- */
+/** Prioriza fatos inéditos da leitura atual, depois a biblioteca e os demais fatos.
+ * Só recicla quando não há novidades; nesse caso, escolhe o menos recente. */
 export async function curiosidadeDoDia(
   dia: number,
   lendo: Lido[],
   gerais: Item[],
   buscar: Buscar = curiosidadesDoLivro,
   emAlta: () => Promise<Lido[]> = livrosEmAlta,
+  historico: RegistroCuriosidade[] = [],
+  biblioteca: Lido[] = [],
 ): Promise<Escolha | null> {
-  const porLivro = (
-    await Promise.all(
-      lendo.slice(0, 5).map(async (l) => ({ titulo: l.titulo, itens: await sobre(l, gerais, buscar) })),
-    )
-  ).filter((x) => x.itens.length);
+  const vistas = new Map<string, number>();
+  for (const r of historico) {
+    const id = identidade(r.escolha);
+    vistas.set(id, Math.max(vistas.get(id) ?? -Infinity, r.dia));
+  }
+  const candidatas: Escolha[] = [];
+  const escolher = (itens: Escolha[]) => {
+    const unicos = [...new Map(itens.map((i) => [identidade(i), i])).values()];
+    candidatas.push(...unicos);
+    const novas = unicos.filter((i) => !vistas.has(identidade(i)));
+    return novas.length ? novas[dia % novas.length] : null;
+  };
+  const livros = lendo.slice(0, 5);
+  const curadas = escolher(livros.flatMap((l) => sobre(escritasSobre(l, gerais), l.titulo)));
+  if (curadas) return curadas;
+  // Mesmo quando existe uma curiosidade curada, procura outros bastidores do livro após exibi-la.
+  const wiki = escolher((await Promise.all(livros.map(async (l) => sobre(daWiki(await buscar(l.titulo, l.autor).catch(() => []), l.titulo), l.titulo)))).flat());
+  if (wiki) return wiki;
 
-  if (porLivro.length) {
-    const vez = porLivro[dia % porLivro.length];
-    const volta = Math.floor(dia / porLivro.length);
-    return { ...vez.itens[volta % vez.itens.length], rotulo: `sobre ${vez.titulo}` };
+  // Outros livros da mesma autoria têm preferência entre os livros da biblioteca.
+  const autores = new Set(livros.map((l) => chaveTitulo(l.autor)).filter(Boolean));
+  const outros = biblioteca.filter((l) => !livros.some((atual) => chaveTitulo(atual.titulo) === chaveTitulo(l.titulo)));
+  for (const grupo of [outros.filter((l) => autores.has(chaveTitulo(l.autor))), outros.filter((l) => !autores.has(chaveTitulo(l.autor)))]) {
+    const escolha = escolher(grupo.flatMap((l) => sobre(escritasSobre(l, gerais), l.titulo)));
+    if (escolha) return escolha;
   }
 
+  // Mantém a alternância com os livros em alta, mas limita a busca à lista curada quando disponível.
   if (dia % 2 === 0) {
-    const lista = await emAlta();
-    // tenta até 6 livros da lista, começando num diferente a cada vez
-    for (let i = 0; i < Math.min(lista.length, 6); i++) {
-      const l = lista[(dia / 2 + i) % lista.length];
-      const itens = await sobre(l, gerais, buscar);
-      if (itens.length) {
-        const item = itens[dia % itens.length];
-        return { ...item, rotulo: `em alta no mundo: ${nomeDe(item) || l.titulo}` };
+    const lista = await emAlta().catch(() => []);
+    const ordem = lista.map((_, i) => lista[(dia / 2 + i) % lista.length]);
+    const alta = (itens: Item[], l: Lido): Escolha[] => itens.map((item) => ({ ...item, rotulo: `em alta no mundo: ${nomeDe(item) || l.titulo}` }));
+    const curada = escolher(ordem.flatMap((l) => alta(escritasSobre(l, gerais), l)));
+    if (curada) return curada;
+    // A pesquisa externa pode demorar; só é necessária se não houver fatos gerais inéditos.
+    if (!gerais.some((i) => !vistas.has(identidade(i)))) {
+      for (const l of ordem.slice(0, 3)) {
+        const achados = escolher(alta(daWiki(await buscar(l.titulo, l.autor).catch(() => []), l.titulo), l));
+        if (achados) return achados;
       }
     }
   }
-
-  // embaralha sempre do mesmo jeito, para brasileiros, em alta e conhecidos se revezarem
   const ordem = [...gerais].sort((a, b) => peso(a.texto) - peso(b.texto));
-  return ordem.length ? { ...ordem[Math.floor(dia / 2) % ordem.length], rotulo: "curiosidade literária" } : null;
+  const geral = escolher(ordem.map((i) => ({ ...i, rotulo: "curiosidade literária" })));
+  if (geral) return geral;
+  // Preserva a prioridade em empates e evita repetir o último fato quando existe outro.
+  return candidatas.sort((a, b) => (vistas.get(identidade(a)) ?? -Infinity) - (vistas.get(identidade(b)) ?? -Infinity))[0] ?? null;
 }

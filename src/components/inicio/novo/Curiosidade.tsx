@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useMemo, useState } from "react";
 import { CapaAuto } from "@/components/CapaAuto";
-import { curiosidadeDoDia, type Escolha, type Item } from "@/lib/curiosidade-do-dia";
+import { curiosidadeDoDia, guardarCuriosidade, lerHistoricoCuriosidades, numeroDiaLocal, type Escolha, type Item } from "@/lib/curiosidade-do-dia";
 import { guardado } from "@/lib/estantes-publicas";
 import { usePerfil } from "@/lib/perfil-store";
 import { supabase } from "@/lib/supabase";
@@ -11,8 +11,10 @@ import { supabase } from "@/lib/supabase";
 async function buscar(): Promise<Item[]> {
   if (!supabase) return [];
   const db = supabase;
-  return guardado("curiosidades", 6 * 3_600_000, async () => {
-    const { data, error } = await db.from("curiosidades").select("texto,livro,fonte,link").order("id").limit(500);
+  const meiaNoite = new Date();
+  meiaNoite.setHours(0, 0, 0, 0);
+  return guardado("curiosidades", Math.min(6 * 3_600_000, Date.now() - meiaNoite.getTime()), async () => {
+    const { data, error } = await db.from("curiosidades").select("texto,livro,fonte,link").eq("ativo", true).order("id").limit(500);
     if (error) throw error;
     return (data ?? []) as Item[];
   });
@@ -25,22 +27,47 @@ const RECOLHIDA = "bookside-curiosidade-recolhida";
 export function Curiosidade({ className = "" }: { className?: string }) {
   const livros = usePerfil((s) => s.livros);
   const lendo = useMemo(() => livros.filter((l) => l.status === "lendo"), [livros]);
-  const chaveLendo = lendo.map((l) => `${l.titulo}|${l.autor}`).join(";");
+  const email = usePerfil((s) => s.email);
+  const usuario = usePerfil((s) => s.usuario);
+  const conta = email?.trim().toLowerCase() || usuario || "local";
+  const chaveLendo = JSON.stringify(lendo.map((l) => [l.titulo, l.autor]).sort());
+  const [dia, setDia] = useState(numeroDiaLocal);
+  const recolhida = `${RECOLHIDA}:${conta}`;
   const [escolha, setEscolha] = useState<Escolha | null>(null);
   const [aberta, setAberta] = useState(true);
   const conteudoId = useId();
   useEffect(() => {
-    try {
-      setAberta(localStorage.getItem(RECOLHIDA) !== new Date().toDateString());
-    } catch {
-      /* sem armazenamento */
-    }
+    let timer: ReturnType<typeof setTimeout>;
+    const atualizarDia = () => {
+      clearTimeout(timer);
+      setDia(numeroDiaLocal());
+      const amanha = new Date();
+      amanha.setHours(24, 0, 0, 0);
+      timer = setTimeout(atualizarDia, Math.min(60_000, Math.max(50, amanha.getTime() - Date.now() + 50)));
+    };
+    atualizarDia();
+    window.addEventListener("focus", atualizarDia);
+    window.addEventListener("pageshow", atualizarDia);
+    document.addEventListener("visibilitychange", atualizarDia);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("focus", atualizarDia);
+      window.removeEventListener("pageshow", atualizarDia);
+      document.removeEventListener("visibilitychange", atualizarDia);
+    };
   }, []);
+  useEffect(() => {
+    try {
+      setAberta(localStorage.getItem(recolhida) !== String(dia));
+    } catch {
+      setAberta(true);
+    }
+  }, [dia, recolhida]);
   const alternar = () => {
     setAberta(!aberta);
     try {
-      if (aberta) localStorage.setItem(RECOLHIDA, new Date().toDateString());
-      else localStorage.removeItem(RECOLHIDA);
+      if (aberta) localStorage.setItem(recolhida, String(dia));
+      else localStorage.removeItem(recolhida);
     } catch {
       /* sem armazenamento */
     }
@@ -48,16 +75,29 @@ export function Curiosidade({ className = "" }: { className?: string }) {
 
   useEffect(() => {
     let vivo = true;
+    setEscolha(null);
     (async () => {
+      const historico = lerHistoricoCuriosidades(conta);
+      const salvo = historico.at(-1);
+      if (salvo?.dia === dia && salvo.contexto === chaveLendo) {
+        if (vivo) setEscolha(salvo.escolha);
+        return;
+      }
       const gerais = await buscar().catch(() => []);
-      const agora = new Date();
-      const dia = Math.floor((agora.getTime() - agora.getTimezoneOffset() * 60_000) / 86_400_000);
-      const nova = await curiosidadeDoDia(dia, lendo, gerais);
-      if (vivo) setEscolha(nova);
+      const nova = await curiosidadeDoDia(dia, lendo, gerais, undefined, undefined, historico, livros);
+      if (!vivo || dia !== numeroDiaLocal()) return;
+      // Uma segunda aba pode ter escolhido enquanto as fontes eram carregadas.
+      const recente = lerHistoricoCuriosidades(conta).at(-1);
+      if (recente?.dia === dia && recente.contexto === chaveLendo) {
+        setEscolha(recente.escolha);
+        return;
+      }
+      if (nova) guardarCuriosidade(conta, { dia, contexto: chaveLendo, escolha: nova });
+      setEscolha(nova);
     })();
     return () => { vivo = false; };
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- a chave resume os livros em leitura
-  }, [chaveLendo]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- o dia e a chave resumem o contexto da escolha
+  }, [dia, conta, chaveLendo]);
 
   if (!escolha) return null;
   // de que obra ela fala, e a capa, se for um dos livros em leitura

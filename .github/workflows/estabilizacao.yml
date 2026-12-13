@@ -38,6 +38,8 @@ jobs:
         run: node scripts/testar-status-leitura.cjs
       - name: Testes das conquistas
         run: node scripts/testar-conquistas.cjs
+      - name: Testes das curiosidades diárias
+        run: node scripts/testar-curiosidades.cjs
       - name: Lint
         run: npm run lint
       - name: Verificar TypeScript

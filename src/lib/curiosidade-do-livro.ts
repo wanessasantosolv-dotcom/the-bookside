@@ -90,12 +90,12 @@ export async function procurarNaWikipedia(titulo: string, autor: string): Promis
   return [];
 }
 
-/** guarda no aparelho por 7 dias, inclusive quando não achou nada */
+/** guarda achados por 7 dias; resultados vazios só por 24h */
 export async function curiosidadesDoLivro(titulo: string, autor: string): Promise<Achado[]> {
-  const chave = `bookside:curiosidade:${chaveTitulo(titulo)}`;
+  const chave = `bookside:curiosidade:wiki:v2:${JSON.stringify([chaveTitulo(titulo), chaveTitulo(autor)])}`;
   try {
     const salvo = JSON.parse(localStorage.getItem(chave) ?? "null");
-    if (salvo && Date.now() - salvo.em < 7 * 86_400_000) return salvo.itens;
+    if (salvo && Array.isArray(salvo.itens) && Date.now() - salvo.em < (salvo.itens.length ? 7 : 1) * 86_400_000) return salvo.itens;
   } catch { /* sem armazenamento, busca de novo */ }
   let itens: Achado[];
   try {
