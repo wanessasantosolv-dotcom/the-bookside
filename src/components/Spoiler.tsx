@@ -1,5 +1,6 @@
 "use client";
 
+import { TextoComMencoes } from "@/components/comunidade/Mencoes";
 import { useState } from "react";
 import { lerMarca } from "@/lib/conversa";
 
@@ -32,9 +33,9 @@ export function TextoComSpoiler({ texto, proprio, cheguei }: { texto: string; pr
   const [aberto, setAberto] = useState(false);
   const { marca, texto: limpo } = lerMarca(texto);
   const pagina = marca?.tipo === "pagina" ? marca.pagina : null;
-  if (!pagina) return <>{limpo}</>;
+  if (!pagina) return <TextoComMencoes texto={limpo} />;
   const passou = typeof cheguei === "number" && cheguei >= pagina;
-  if (proprio || passou || aberto) return <><span className="mr-1 text-[11px] font-bold text-bordo">pág. {pagina}</span>{limpo}</>;
+  if (proprio || passou || aberto) return <><span className="mr-1 text-[11px] font-bold text-bordo">pág. {pagina}</span><TextoComMencoes texto={limpo} /></>;
   const chip = "inline-flex min-h-7 items-center rounded-full bg-linha/60 px-2.5 align-middle text-[12px] font-bold text-bordo";
   if (typeof cheguei === "number") return <span className={chip}>spoiler · abre na pág. {pagina}</span>;
   return (

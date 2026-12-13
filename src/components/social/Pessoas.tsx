@@ -1,5 +1,7 @@
 "use client";
 
+import { TextoComMencoes } from "@/components/comunidade/Mencoes";
+
 import { semMarca } from "@/lib/conversa";
 import { Voltar } from "@/components/Voltar";
 import { CapaAuto } from "@/components/CapaAuto";
@@ -320,7 +322,7 @@ export function CartaoAtividade({
               <p
                 className={`mt-2 text-[14px] leading-[1.5] break-words whitespace-pre-line text-tinta-suave ${linkComentarios ? "line-clamp-6" : ""}`}
               >
-                {a.texto}
+                <TextoComMencoes texto={a.texto} />
               </p>
             )
           ) : null}

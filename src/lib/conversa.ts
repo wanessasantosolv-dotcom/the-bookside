@@ -36,3 +36,27 @@ export function marcaDe(a: { texto: string | null; pagina?: number | null; sorte
 
 /** movimentos automáticos (começou a leitura, marcou encontro…) não são conversa */
 export const ehAviso = (a: Parameters<typeof marcaDe>[0]) => /^(começou a leitura|marcou um encontro|sorteou a próxima|abriu a votação)/i.test(marcaDe(a).texto);
+
+/** Ordem de leitura da conversa, sem perder respostas cujo pai já foi apagado. */
+export function ordenarRespostas<T extends { id: string; resposta_a?: string | null }>(itens: T[]): { c: T; nivel: number }[] {
+  const ids = new Set(itens.map(c => c.id));
+  const filhos = new Map<string | null, T[]>();
+  for (const c of itens) {
+    const pai = c.resposta_a && ids.has(c.resposta_a) ? c.resposta_a : null;
+    filhos.set(pai, [...(filhos.get(pai) ?? []), c]);
+  }
+  const vistos = new Set<string>();
+  const ordem: { c: T; nivel: number }[] = [];
+  function grupo(raiz: T[]) {
+    const pilha = raiz.slice().reverse().map(c => ({ c, nivel: 0 }));
+    while (pilha.length) {
+      const item = pilha.pop()!;
+      if (vistos.has(item.c.id)) continue;
+      vistos.add(item.c.id); ordem.push(item);
+      for (const f of (filhos.get(item.c.id) ?? []).slice().reverse()) pilha.push({ c: f, nivel: item.nivel + 1 });
+    }
+  }
+  grupo(filhos.get(null) ?? []);
+  grupo(itens.filter(c => !vistos.has(c.id)));
+  return ordem;
+}

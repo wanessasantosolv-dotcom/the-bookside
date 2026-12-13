@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { CampoComMencoes } from "@/components/comunidade/Mencoes";
+import { useMemo, useState, type ReactNode } from "react";
 import { BlocoDaFase } from "@/components/clube/BlocoDaFase";
 import { useClube } from "@/components/clube/Contexto";
 import { EncontroEmDestaque } from "@/components/clube/Fases";
@@ -18,6 +19,7 @@ function Escrever({ aoPublicar }: { aoPublicar: () => void }) {
   const minha = progresso.find((p) => p.usuario_id === eu);
   const eus = membros.find((m) => m.usuario_id === eu)?.pessoa ?? null;
   const [texto, setTexto] = useState("");
+  const participantes = useMemo(() => membros.map(m => m.pessoa).filter(p => !!p?.usuario), [membros]);
   const [spoiler, setSpoiler] = useState(false);
   const [escolhida, setPagina] = useState<string | null>(null);
   const [ocupado, setOcupado] = useState(false);
@@ -53,7 +55,7 @@ function Escrever({ aoPublicar }: { aoPublicar: () => void }) {
     >
       <div className="flex items-center gap-2.5">
         {eus ? <span className="flex-none pl-1"><Avatar pessoa={eus} tamanho={30} /></span> : null}
-        <textarea value={texto} onChange={(e) => setTexto(e.target.value)} rows={texto.length > 40 || texto.includes("\n") ? 3 : 1} maxLength={2000} placeholder="o que você achou?" aria-label="Recado para o clube" className="min-h-10 min-w-0 flex-1 resize-none bg-transparent py-2 text-[14px] leading-relaxed outline-none placeholder:text-cinza focus-visible:outline-none!" />
+        <CampoComMencoes participantes={participantes} value={texto} onChange={setTexto} rows={texto.length > 40 || texto.includes("\n") ? 3 : 1} maxLength={2000} placeholder="o que você achou?" className="min-h-10 min-w-0 flex-1 resize-none bg-transparent py-2 text-[14px] leading-relaxed outline-none placeholder:text-cinza focus-visible:outline-none!" />
         <button type="submit" disabled={ocupado || !texto.trim() || faltaPagina} aria-label="Publicar recado" className="grid size-10 flex-none place-items-center self-end rounded-full bg-bordo text-creme disabled:opacity-60">
           <Estrela className="size-4" />
         </button>

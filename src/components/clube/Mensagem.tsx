@@ -1,15 +1,17 @@
 "use client";
 
 import { EMOJIS } from "@/lib/reacoes";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { nomeCurto, useClube } from "@/components/clube/Contexto";
 import { Lacre } from "@/components/clube/Lacre";
 import { Estrela } from "@/components/numeros/jornada/Pecas";
 import { Avatar } from "@/components/social/Pessoas";
 import type { Progresso } from "@/lib/clubes";
-import { comPagina, marcaDe } from "@/lib/conversa";
+import { comPagina, marcaDe, lerMarca, ordenarRespostas } from "@/lib/conversa";
 import { EscolhaDeSpoiler, TextoComSpoiler } from "@/components/Spoiler";
-import { comentar, reacoesDe, reagir, useConsulta, type Atividade, type Comentario } from "@/lib/social";
+import { comentar, reacoesDe, reagir, useConsulta, curtidasComentarios, curtirComentario, type CurtidaComentario, type Atividade, type Comentario } from "@/lib/social";
+
+import { CampoComMencoes, TextoComMencoes } from "@/components/comunidade/Mencoes";
 
 const quando = (iso: string) => {
   const d = new Date(iso);
@@ -30,7 +32,7 @@ export function ateOnde(p: Progresso | undefined): number | null {
 }
 
 export type Trancado = { id: string; autor: string; pagina: number };
-type Reacoes = { gente: { autor: string; emoji?: string }[]; respostas: Comentario[]; comEmoji: boolean };
+type Reacoes = { gente: { autor: string; emoji?: string }[]; respostas: Comentario[]; curtidas: CurtidaComentario[]; comEmoji: boolean };
 
 /** no banco o coração é guardado como "♥" (o padrão da coluna); na tela vai o emoji vermelho */
 export const desenhoDaReacao = (e: string) => (e === "♥" ? "❤️" : e);
@@ -56,6 +58,24 @@ function Mensagem({ a, reacoes, aoMudar, rompida, corrido, cheguei }: { a: Ativi
   const pessoaDe = (id: string) => membros.find((m) => m.usuario_id === id)?.pessoa ?? null;
   const pagina = marca?.tipo === "pagina" ? marca.pagina : null;
   const [respondendo, setRespondendo] = useState(false);
+  const [respostaA, setRespostaA] = useState<Comentario | null>(null);
+  const [enviando, setEnviando] = useState(false);
+  const [curtindo, setCurtindo] = useState(false);
+  const participantes = useMemo(() => membros.map(m => m.pessoa).filter(p => !!p?.usuario), [membros]);
+  const marcaPai = lerMarca(respostaA?.texto).marca;
+  const minimo = Math.max(pagina ?? 0, marcaPai?.tipo === "pagina" ? marcaPai.pagina : 0);
+  function abrirResposta(r: Comentario | null) {
+    setRespostaA(r); setRespondendo(true);
+    const m = lerMarca(r?.texto).marca;
+    const p = Math.max(pagina ?? 0, m?.tipo === "pagina" ? m.pagina : 0);
+    if (p) { setSpoiler(true); setPaginaDaResposta(String(p)); }
+  }
+  async function gostar(r: Comentario) {
+    if (curtindo || !eu) return;
+    setCurtindo(true);
+    try { await curtirComentario(r.id, !reacoes.curtidas.some(c => c.comentario_id === r.id && c.autor === eu)); aoMudar(); }
+    catch { setErro(true); } finally { setCurtindo(false); }
+  }
   const [spoiler, setSpoiler] = useState(false);
   const [paginaDaResposta, setPaginaDaResposta] = useState("");
   const [texto_, setTexto] = useState("");
@@ -89,17 +109,20 @@ function Mensagem({ a, reacoes, aoMudar, rompida, corrido, cheguei }: { a: Ativi
   }
 
   async function responder() {
-    if (!texto_.trim() || (spoiler && !Number(paginaDaResposta))) return;
+    if (!texto_.trim() || enviando || (spoiler && !Number(paginaDaResposta))) return;
+    setEnviando(true);
     setErro(false);
     try {
-      await comentar(a.id, spoiler ? comPagina(texto_, Number(paginaDaResposta)) : texto_);
+      const p = Math.max(minimo, spoiler ? Number(paginaDaResposta) : 0);
+      await comentar(a.id, p ? comPagina(texto_, p) : texto_, respostaA?.id);
       setTexto("");
       setSpoiler(false);
       setRespondendo(false);
+      setRespostaA(null);
       aoMudar();
     } catch {
       setErro(true);
-    }
+    } finally { setEnviando(false); }
   }
 
   const caixa = rompida
@@ -108,7 +131,7 @@ function Mensagem({ a, reacoes, aoMudar, rompida, corrido, cheguei }: { a: Ativi
       ? "border-t border-linha py-3"
       : "rounded-[20px] bg-creme-quente p-3.5";
   return (
-    <li className={`flex gap-2.5 ${caixa}`}>
+    <li id={`atividade-${a.id}`} className={`flex scroll-mt-24 gap-2.5 ${caixa}`}>
       <Avatar pessoa={pessoaDe(a.autor)} tamanho={34} />
       <div className="min-w-0 flex-1">
         <p className="flex flex-wrap items-baseline gap-x-1.5 text-[13px]">
@@ -116,7 +139,7 @@ function Mensagem({ a, reacoes, aoMudar, rompida, corrido, cheguei }: { a: Ativi
           <span className="text-[12px] text-cinza">{[pagina ? `pág. ${pagina}` : null, quando(a.criado_em)].filter(Boolean).join(" · ")}</span>
           {rompida ? <span className="text-[12px] font-semibold text-bordo">acabou de abrir</span> : null}
         </p>
-        <p className="mt-0.5 text-[14px] leading-relaxed whitespace-pre-line text-tinta">{texto}</p>
+        <p className="mt-0.5 text-[14px] leading-relaxed whitespace-pre-line text-tinta"><TextoComMencoes texto={texto} /></p>
         <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
           {grupos.map((g) => (
             <button key={g.e} type="button" aria-pressed={minha === g.e} aria-label={`Reagir com ${desenhoDaReacao(g.e)}`} title={g.de.map((r) => quem(r.autor)).join(", ")} onClick={() => reagirCom(g.e)} className={chip(minha === g.e)}>
@@ -132,7 +155,7 @@ function Mensagem({ a, reacoes, aoMudar, rompida, corrido, cheguei }: { a: Ativi
               </svg>
             </button>
           ) : null}
-          <button type="button" onClick={() => setRespondendo(!respondendo)} aria-expanded={respondendo} className="min-h-8 px-1.5 text-[12px] font-semibold text-cinza">
+          <button type="button" onClick={() => respondendo && !respostaA ? setRespondendo(false) : abrirResposta(null)} aria-expanded={respondendo} className="min-h-8 px-1.5 text-[12px] font-semibold text-cinza">
             responder
           </button>
         </div>
@@ -145,12 +168,24 @@ function Mensagem({ a, reacoes, aoMudar, rompida, corrido, cheguei }: { a: Ativi
         ) : null}
         {reacoes.respostas.length ? (
           <ul className="mt-2 space-y-2 border-l-2 border-linha pl-2.5">
-            {reacoes.respostas.map((r) => (
-              <li key={r.id} className="flex gap-2 text-[13px] leading-relaxed text-tinta">
+            {ordenarRespostas(reacoes.respostas).map(({ c: r, nivel }) => {
+              const pai = reacoes.respostas.find(c => c.id === r.resposta_a);
+              const curtidas = reacoes.curtidas.filter(c => c.comentario_id === r.id);
+              const gostei = curtidas.some(c => c.autor === eu);
+              const m = lerMarca(r.texto).marca;
+              const bloqueada = m?.tipo === "pagina" && r.autor !== eu && (cheguei === null || cheguei < m.pagina);
+              return <li key={r.id} id={`comentario-${r.id}`} style={{ marginLeft: Math.min(nivel, 2) * 12 }} className="flex scroll-mt-24 gap-2 text-[13px] leading-relaxed text-tinta">
                 <span className="flex-none"><Avatar pessoa={pessoaDe(r.autor)} tamanho={22} /></span>
-                <p className="min-w-0"><b className="font-semibold">{quem(r.autor)}</b> <span className="whitespace-pre-line"><TextoComSpoiler texto={r.texto} proprio={r.autor === eu} cheguei={cheguei} /></span></p>
-              </li>
-            ))}
+                <div className="min-w-0 flex-1">
+                  <p><b>{quem(r.autor)}</b>{pai ? <span className="ml-2 text-[11px] text-cinza">respondendo a {quem(pai.autor)}</span> : null}</p>
+                  <p className="whitespace-pre-line break-words"><TextoComSpoiler texto={r.texto} proprio={r.autor === eu} cheguei={cheguei} /></p>
+                  {!bloqueada ? <div className="flex items-center gap-3 text-[11px] text-cinza">
+                    <button type="button" disabled={curtindo} aria-pressed={gostei} aria-label={gostei ? "descurtir resposta" : "curtir resposta"} onClick={() => void gostar(r)} className={`min-h-8 ${gostei ? "text-bordo" : ""}`}>{gostei ? "♥" : "♡"} {curtidas.length || ""}</button>
+                    <button type="button" className="min-h-8 hover:text-bordo" onClick={() => abrirResposta(r)}>responder</button>
+                  </div> : null}
+                </div>
+              </li>;
+            })}
           </ul>
         ) : null}
         {respondendo ? (
@@ -161,13 +196,14 @@ function Mensagem({ a, reacoes, aoMudar, rompida, corrido, cheguei }: { a: Ativi
             }}
             className="mt-2"
           >
+            {respostaA ? <div className="mb-1 flex items-center justify-between text-xs text-cinza">respondendo a {quem(respostaA.autor)} <button type="button" onClick={() => { setRespostaA(null); setRespondendo(false); }} className="text-bordo">cancelar</button></div> : null}
             <div className="flex gap-2">
-            <input autoFocus value={texto_} maxLength={990} onChange={(e) => setTexto(e.target.value)} aria-label="Sua resposta" placeholder="responder…" className="min-h-10 min-w-0 flex-1 rounded-pill border border-linha bg-creme px-4 text-[14px] outline-none focus:border-bordo" />
-            <button type="submit" disabled={!texto_.trim() || (spoiler && !Number(paginaDaResposta))} className="min-h-10 flex-none rounded-pill bg-bordo px-4 text-[13px] font-semibold text-creme disabled:opacity-50">
+            <CampoComMencoes participantes={participantes} value={texto_} maxLength={990} onChange={setTexto} rows={1} placeholder="responder…" className="min-h-10 min-w-0 flex-1 rounded-pill border border-linha bg-creme px-4 text-[14px] outline-none focus:border-bordo" />
+            <button type="submit" disabled={enviando || !texto_.trim() || (spoiler && !Number(paginaDaResposta))} className="min-h-10 flex-none rounded-pill bg-bordo px-4 text-[13px] font-semibold text-creme disabled:opacity-50">
               Enviar
             </button>
             </div>
-            <EscolhaDeSpoiler ativo={spoiler} aoAtivar={(v) => { setSpoiler(v); if (v && !paginaDaResposta) setPaginaDaResposta(String(pagina ?? (typeof cheguei === "number" && Number.isFinite(cheguei) && cheguei > 0 ? cheguei : ""))); }} pagina={paginaDaResposta} aoMudarPagina={setPaginaDaResposta} />
+            <EscolhaDeSpoiler ativo={spoiler || minimo > 0} aoAtivar={(v) => { if (minimo && !v) return; setSpoiler(v); if (v && !paginaDaResposta) setPaginaDaResposta(String(pagina ?? (typeof cheguei === "number" && Number.isFinite(cheguei) && cheguei > 0 ? cheguei : ""))); }} pagina={paginaDaResposta} aoMudarPagina={setPaginaDaResposta} />
           </form>
         ) : null}
         {erro ? <p role="alert" className="text-[12px] text-erro">Não deu certo. Tente de novo.</p> : null}
@@ -182,12 +218,13 @@ const GUARDADOS = "bookside-lacres";
 export function ListaDeMensagens({ mensagens, meu, className = "", corrido = false }: { mensagens: Atividade[]; meu: Progresso | undefined; className?: string; corrido?: boolean }) {
   const { membros, eu } = useClube();
   const ids = mensagens.map((m) => m.id);
-  const reacoes = useConsulta(() => reacoesDe(ids), [ids.join()]);
+  const reacoes = useConsulta(async () => { const r = await reacoesDe(ids); return { ...r, curtidasComentarios: await curtidasComentarios(r.respostas.map(c => c.id)) }; }, [ids.join()]);
   const [abertas, setAbertas] = useState<string[]>([]);
   const [rompidas, setRompidas] = useState<string[]>([]);
   const [gaveta, setGaveta] = useState<boolean | null>(null);
   const [porPagina, setPorPagina] = useState(false);
 
+  useEffect(() => { if (!reacoes.dados) return; const h = window.location.hash; if (h.startsWith("#comentario-") || h.startsWith("#atividade-")) requestAnimationFrame(() => document.getElementById(h.slice(1))?.scrollIntoView({ block: "center" })); }, [reacoes.dados]);
   const cheguei = ateOnde(meu);
   const trancados = trancadosDe(mensagens, eu, meu, abertas);
   const fechados = trancados.map((r) => r.id).join();
@@ -293,6 +330,7 @@ export function ListaDeMensagens({ mensagens, meu, className = "", corrido = fal
             reacoes={{
               gente: reacoes.dados?.curtidas.filter((c) => c.atividade_id === a.id) ?? [],
               respostas: reacoes.dados?.respostas.filter((c) => c.atividade_id === a.id) ?? [],
+              curtidas: reacoes.dados?.curtidasComentarios ?? [],
               comEmoji: !!reacoes.dados?.comEmoji,
             }}
           />

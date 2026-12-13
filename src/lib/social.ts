@@ -63,6 +63,7 @@ export type Atividade = {
   sorteio?: { ids: string[]; escolhido: string } | null;
 };
 export type Comentario = {
+  resposta_a?: string | null;
   id: string;
   atividade_id: string;
   autor: string;
@@ -550,7 +551,7 @@ export async function comentariosDe(
 ): Promise<Comentario[]> {
   const { data, error } = await db()
     .from("comentarios")
-    .select("id,atividade_id,autor,texto,criado_em")
+    .select("id,atividade_id,autor,texto,criado_em,resposta_a")
     .eq("atividade_id", atividadeId)
     .order("criado_em");
   if (error) throw error;
@@ -567,25 +568,40 @@ export async function reacoesDe(ids: string[]): Promise<{ curtidas: { atividade_
   };
   const [curtidas, respostas] = await Promise.all([
     buscar(),
-    db().from("comentarios").select("id,atividade_id,autor,texto,criado_em").in("atividade_id", ids).order("criado_em"),
+    db().from("comentarios").select("id,atividade_id,autor,texto,criado_em,resposta_a").in("atividade_id", ids).order("criado_em"),
   ]);
   if (curtidas.error) throw curtidas.error;
   if (respostas.error) throw respostas.error;
   return { curtidas: curtidas.data ?? [], respostas: respostas.data ?? [], comEmoji: curtidas.comEmoji };
 }
 
-export async function comentar(atividadeId: string, texto: string): Promise<Comentario> {
+export async function comentar(atividadeId: string, texto: string, respostaA?: string | null): Promise<Comentario> {
   const eu = meuId();
   if (!eu) throw new Error("entre na sua conta para comentar");
   const { data, error } = await db()
     .from("comentarios")
-    .insert({ atividade_id: atividadeId, autor: eu, texto: texto.trim() })
-    .select("id,atividade_id,autor,texto,criado_em")
+    .insert({ atividade_id: atividadeId, autor: eu, texto: texto.trim(), ...(respostaA ? { resposta_a: respostaA } : {}) })
+    .select("id,atividade_id,autor,texto,criado_em,resposta_a")
     .single();
   if (error) throw error;
   return data as Comentario;
 }
 
+export type CurtidaComentario = { comentario_id: string; autor: string };
+export async function curtidasComentarios(ids: string[]): Promise<CurtidaComentario[]> {
+  if (!ids.length) return [];
+  const { data, error } = await db().from("curtidas_comentarios").select("comentario_id,autor").in("comentario_id", ids);
+  if (error) throw error;
+  return data ?? [];
+}
+export async function curtirComentario(id: string, sim: boolean) {
+  const eu = meuId();
+  if (!eu) throw new Error("entre na sua conta");
+  const { error } = sim
+    ? await db().from("curtidas_comentarios").insert({ comentario_id: id, autor: eu })
+    : await db().from("curtidas_comentarios").delete().eq("comentario_id", id).eq("autor", eu);
+  if (error) throw error;
+}
 export async function apagarComentario(id: string) {
   const { error } = await db().from("comentarios").delete().eq("id", id);
   if (error) throw error;
@@ -859,7 +875,7 @@ export async function novidades(): Promise<Novidade[]> {
     db()
       .from("comentarios")
       .select(
-        "id,criado_em,autor,texto,atividade:atividades!inner(id,livro,autor)",
+        "id,criado_em,autor,texto,atividade:atividades!inner(id,livro,autor,clube_id)",
       )
       .eq("atividade.autor", eu)
       .neq("autor", eu)
@@ -929,9 +945,9 @@ export async function novidades(): Promise<Novidade[]> {
       quando: c.criado_em,
       autor: c.autor,
       texto: ehSolto(a.livro) ? "comentou na sua publicação:" : `comentou em ${a.livro.titulo}:`,
-      citacao: c.texto,
+      citacao: a.clube_id ? undefined : /^\[p:/i.test(c.texto) ? "comentário com spoiler" : c.texto,
       etiqueta: "comentário",
-      href: `/atividade/${a.id}`,
+      href: `${a.clube_id ? "/clubes/" + a.clube_id : "/atividade/" + a.id}#comentario-${c.id}`,
     });
   }
   for (const s of seg.data ?? []) {
@@ -954,6 +970,22 @@ export async function novidades(): Promise<Novidade[]> {
       etiqueta: clube?.nome ?? "clube",
       href: `/clubes/${e.clube_id}/agenda`,
     });
+  }
+  const desde = new Date(Date.now() - 30 * 86_400_000).toISOString();
+  const [conversa, coread] = await Promise.all([db().rpc("novidades_conversa", { desde, limite: 60 }), db().rpc("novidades_coread", { desde, limite: 60 })]);
+  const idsConversa: string[] = (conversa.data ?? []).map((c: { atividade_id: string }) => c.atividade_id);
+  const metas = idsConversa.length ? await db().from("atividades").select("id,clube_id").in("id", idsConversa) : { data: [] };
+  const clubes = new Map((metas.data ?? []).map(c => [c.id, c.clube_id]));
+  for (const c of (conversa.data ?? []) as { id: string; criado_em: string; autor: string; tipo: string; atividade_id: string; comentario_id: string | null }[]) {
+    lista.push({ id: c.id, quando: c.criado_em, autor: c.autor,
+      texto: c.tipo === "curtida" ? "curtiu sua resposta" : c.tipo === "resposta" ? "respondeu seu comentário" : "mencionou você",
+      etiqueta: c.tipo === "curtida" ? "curtida" : c.tipo === "resposta" ? "resposta" : "menção",
+      href: clubes.get(c.atividade_id) ? `/clubes/${clubes.get(c.atividade_id)}#${c.comentario_id ? "comentario-" + c.comentario_id : "atividade-" + c.atividade_id}` : `/atividade/${c.atividade_id}${c.comentario_id ? "#comentario-" + c.comentario_id : ""}` });
+  }
+  for (const c of (coread.data ?? []) as { id: string; criado_em: string; autor: string; tipo: string; leitura_id: string; recado_id: string }[]) {
+    lista.push({ id: c.id, quando: c.criado_em, autor: c.autor,
+      texto: c.tipo === "curtida" ? "curtiu seu recado no ler junto" : c.tipo === "resposta" ? "respondeu seu recado no ler junto" : "mencionou você no ler junto",
+      etiqueta: "ler junto", href: `/co-read/${c.leitura_id}#recado-${c.recado_id}` });
   }
   const pessoas = await pessoasPorId(
     lista.map((n) => n.autor).filter((a): a is string => !!a),
@@ -1007,7 +1039,8 @@ export async function contarNovidades(desde: string | null): Promise<number> {
   const leituras = await db().from("reacoes_leituras").select("autor", conta).eq("dono", eu).gt("criado_em", corte);
   // convite sem resposta continua contando, mesmo depois de visto
   const convites = (await convitesPendentes()).length;
-  return [curt, coment, seg, enc, leituras].reduce((t, r) => t + (r.count ?? 0), convites);
+  const [conversa, coread] = await Promise.all([db().rpc("novidades_conversa", { desde: corte, limite: 1000 }), db().rpc("novidades_coread", { desde: corte, limite: 1000 })]);
+  return [curt, coment, seg, enc, leituras].reduce((t, r) => t + (r.count ?? 0), convites + (conversa.data?.length ?? 0) + (coread.data?.length ?? 0));
 }
 
 // ───────── utilidades de tela ─────────

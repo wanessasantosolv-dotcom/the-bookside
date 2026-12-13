@@ -1,5 +1,6 @@
 "use client";
 
+import { CampoComMencoes } from "./Mencoes";
 import { useState } from "react";
 import { Janela } from "@/components/feed/Publicar";
 import { Avatar } from "@/components/social/Pessoas";
@@ -67,7 +68,7 @@ export function Compor({ onPublicado }: { onPublicado: () => void }) {
     <div className="rounded-[18px] bg-creme-quente p-3">
       <div className="flex gap-2.5">
         <span className="flex-none"><Avatar pessoa={{ id: "", usuario: "", nome, foto: foto ?? null }} tamanho={30} /></span>
-        <textarea value={texto} onChange={(e) => setTexto(e.target.value)} maxLength={600} rows={texto.length > 40 ? 3 : 1} aria-label={CONVITE[formato]} placeholder={CONVITE[formato]} className="min-w-0 flex-1 resize-none bg-transparent pt-1 text-[16px] leading-[22px] outline-none placeholder:text-cinza" />
+        <CampoComMencoes value={texto} onChange={setTexto} maxLength={600} rows={texto.length > 40 ? 3 : 1} placeholder={CONVITE[formato]} className="min-w-0 flex-1 resize-none bg-transparent pt-1 text-[16px] leading-[22px] outline-none placeholder:text-cinza" />
       </div>
       {formato === "enquete" ? (
         <div className="mt-2 space-y-1.5 pl-10">

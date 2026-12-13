@@ -1,5 +1,7 @@
 "use client";
 
+import { CampoComMencoes, TextoComMencoes } from "@/components/comunidade/Mencoes";
+
 import {
   Titulo,
 } from "@/components/ui/Titulo";
@@ -18,6 +20,7 @@ import {
 } from "next/navigation";
 import {
   useEffect,
+  useMemo,
   useRef,
   useState,
 } from "react";
@@ -486,6 +489,10 @@ function Conversa({
   const [paginaRef, setPaginaRef] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
   const [reagindoEm, setReagindoEm] = useState<string | null>(null);
+  const [respostaA, setRespostaA] = useState<Recado | null>(null);
+  const [erroConversa, setErroConversa] = useState("");
+  const [ocupadoReacao, setOcupadoReacao] = useState(false);
+  const participantes = useMemo(() => l.pessoas.filter(p => p.estado !== "convidada").flatMap(p => p.pessoa ? [p.pessoa] : []), [l.pessoas]);
   const fim = useRef<HTMLDivElement>(null);
   const totalGuardadas = guardados.reduce((s, g) => s + g.quantas, 0);
   const fechada = encerrada(l);
@@ -494,35 +501,41 @@ function Conversa({
   const reacoesDe = (rid: string) => reacoes.filter((r) => r.recado_id === rid);
 
   useEffect(() => {
-    fim.current?.scrollIntoView({ block: "nearest" });
+    const alvo = window.location.hash.startsWith("#recado-") ? document.getElementById(window.location.hash.slice(1)) : null;
+    if (alvo) alvo.scrollIntoView({ block: "center" }); else fim.current?.scrollIntoView({ block: "nearest" });
   }, [recados.length]);
 
-  const paginaDoSpoiler = paginaRef ?? (minhaPag ? String(minhaPag) : "");
+  const minimo = respostaA?.pagina ?? 0;
+  const paginaDoSpoiler = paginaRef ?? (minhaPag ? String(Math.max(minhaPag, minimo)) : minimo ? String(minimo) : "");
   // com página 0 a pessoa ainda não começou: precisa dizer a partir de onde vale
   const faltaPagina = spoiler && paginaDoSpoiler === "";
 
   async function enviar() {
-    if (!texto.trim() || faltaPagina) return;
+    if (!texto.trim() || faltaPagina || enviando) return;
     setEnviando(true);
-    const ref = spoiler ? Number(paginaDoSpoiler) : null;
+    setErroConversa("");
+    const ref = Math.max(minimo, spoiler ? Number(paginaDoSpoiler) : 0) || null;
     try {
-      await mandarRecado(l.id, texto, ref);
+      await mandarRecado(l.id, texto, ref, respostaA?.id);
       setTexto("");
       setPaginaRef(null);
       setSpoiler(protegida);
+      setRespostaA(null);
       recarregar();
-    } finally {
+    } catch { setErroConversa("não deu para enviar. tente de novo."); } finally {
       setEnviando(false);
     }
   }
   async function alternarReacao(r: Recado, t: TipoReacao) {
+    if (ocupadoReacao) return;
+    setOcupadoReacao(true); setErroConversa("");
     const minhaR = reacoes.find((x) => x.recado_id === r.id && x.autor === eu && x.tipo === t);
     try {
       if (minhaR) await desfazerReacao(minhaR.id);
       else await reagir(l.id, t, r.pagina, r.id);
     } catch {
-      alert("o banco ainda não tem as reações: rode o arquivo supabase/atualizacao-2026-11-coread.sql.");
-    }
+      setErroConversa("não deu para reagir. tente de novo.");
+    } finally { setOcupadoReacao(false); }
     recarregar();
   }
   const nome = (u: string) => (u === eu ? "você" : nomeDe(l.pessoas.find((p) => p.usuario_id === u)?.pessoa));
@@ -539,16 +552,21 @@ function Conversa({
             const meu = r.autor === eu;
             const autor = l.pessoas.find((p) => p.usuario_id === r.autor)?.pessoa ?? null;
             const rs = reacoesDe(r.id);
-            const tipos = [...new Set(rs.map((x) => x.tipo))];
+            const tipos = [...new Set(rs.map((x) => x.tipo))].filter(t => t !== "amei");
+            const pai = r.resposta_a ? recados.find(c => c.id === r.resposta_a) : null;
+            const amei = rs.some(x => x.tipo === "amei" && x.autor === eu);
             return (
-              <li key={r.id} className={`flex items-end gap-2 ${meu ? "flex-row-reverse" : ""}`}>
+              <li key={r.id} id={`recado-${r.id}`} className={`flex scroll-mt-24 items-end gap-2 ${meu ? "flex-row-reverse" : ""}`}>
                 {meu ? null : <Avatar pessoa={autor} tamanho={28} />}
                 <div className={`relative flex min-w-0 max-w-[82%] flex-col ${meu ? "items-end" : "items-start"}`}>
                   <div className={`rounded-[20px] px-3.5 py-2.5 ${meu ? "rounded-br-[6px] bg-rosa-fundo" : "rounded-bl-[6px] bg-creme-quente"}`}>
-                    <p className="text-[15px] leading-snug break-words whitespace-pre-wrap">{r.texto}</p>
+                    {pai ? <a href={`#recado-${pai.id}`} className="mb-1 block border-l-2 border-bordo pl-2 text-[11px] text-cinza">respondendo a {nome(pai.autor)}</a> : null}
+                    <p className="text-[15px] leading-snug break-words whitespace-pre-wrap"><TextoComMencoes texto={r.texto} /></p>
                   </div>
                   <div className="mt-0.5 flex flex-wrap items-center gap-2 px-1 text-[11px] text-cinza">
                     <span>{r.pagina !== null ? `pág. ${r.pagina} · ` : ""}{quandoFoi(r.criado_em)}</span>
+                    <button type="button" disabled={ocupadoReacao} aria-pressed={amei} aria-label={amei ? "descurtir mensagem" : "curtir mensagem"} onClick={() => void alternarReacao(r,"amei")} className={`inline-flex min-h-8 items-center gap-1 px-1 ${amei ? "text-bordo" : ""}`}>{amei ? "♥" : "♡"} {rs.filter(x => x.tipo === "amei").length || ""}</button>
+                    {!fechada ? <button type="button" className="min-h-8 hover:text-bordo" onClick={() => { setRespostaA(r); if (r.pagina) { setSpoiler(true); setPaginaRef(String(Math.max(r.pagina, minhaPag))); } requestAnimationFrame(() => document.getElementById("msg")?.focus()); }}>responder</button> : null}
                     {tipos.map((t) => (
                       <button key={t} type="button" title={nomeDaReacao(t)} aria-pressed={rs.some((x) => x.tipo === t && x.autor === eu)} onClick={() => alternarReacao(r, t)} className="inline-flex h-7 items-center gap-1 rounded-full bg-creme-quente px-2">
                         <IconeReacao tipo={t} tamanho={14} />{rs.filter((x) => x.tipo === t).length}<span className="sr-only">{nomeDaReacao(t)}</span>
@@ -570,17 +588,18 @@ function Conversa({
       ) : (
         <p className="mt-3 rounded-[22px] bg-creme-quente px-4 py-6 text-center text-[14px] text-cinza">ninguém falou nada ainda. puxa o assunto.</p>
       )}
+      {erroConversa ? <p role="alert" className="mt-2 text-xs text-bordo">{erroConversa}</p> : null}
       <div ref={fim} />
       {!fechada ? (
         <div className="sticky bottom-[var(--altura-menu,0px)] z-10 -mx-5 mt-4 bg-creme/95 px-5 py-3 backdrop-blur lg:static lg:mx-0 lg:px-0">
+          {respostaA ? <div className="mb-2 flex items-center justify-between rounded-xl bg-creme-quente px-3 py-2 text-xs text-cinza">respondendo a {nome(respostaA.autor)} <button type="button" onClick={() => { setRespostaA(null); setPaginaRef(null); setSpoiler(protegida); }} className="min-h-8 text-bordo">cancelar</button></div> : null}
           <div className="flex items-end gap-2">
-            <label className="sr-only" htmlFor="msg">mensagem</label>
-            <textarea id="msg" value={texto} onChange={(e) => setTexto(e.target.value.slice(0, 1000))} rows={1} placeholder="o que está achando?" className="[field-sizing:content] max-h-32 min-h-12 min-w-0 flex-1 resize-none rounded-[24px] border border-linha bg-creme-quente px-4 py-3 text-[16px] outline-none focus:border-bordo" />
+            <CampoComMencoes acima participantes={participantes} id="msg" value={texto} onChange={setTexto} maxLength={1000} rows={1} placeholder={respostaA ? "escreva sua resposta…" : "o que está achando?"} className="[field-sizing:content] max-h-32 min-h-12 min-w-0 flex-1 resize-none rounded-[24px] border border-linha bg-creme-quente px-4 py-3 text-[16px] outline-none focus:border-bordo" />
             <button type="button" aria-label="enviar" onClick={enviar} disabled={!texto.trim() || enviando || faltaPagina} className="grid size-12 flex-none place-items-center rounded-full bg-bordo text-creme disabled:opacity-40">
               <svg aria-hidden width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 19V5M6 11l6-6 6 6" /></svg>
             </button>
           </div>
-          <EscolhaDeSpoiler ativo={spoiler} aoAtivar={setSpoiler} pagina={paginaDoSpoiler} aoMudarPagina={setPaginaRef} />
+          <EscolhaDeSpoiler ativo={spoiler || minimo > 0} aoAtivar={v => { if (!minimo || v) setSpoiler(v); }} pagina={paginaDoSpoiler} aoMudarPagina={setPaginaRef} />
         </div>
       ) : null}
     </section>

@@ -113,7 +113,7 @@ function Cartao({ a, pessoa, reacoes: iniciais, respostas, pessoas }: { a: Ativi
             <svg aria-hidden width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"><circle cx="12" cy="12" r="9" /><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0M9 9.5h.01M15 9.5h.01" /></svg>
           )}
         </button>
-        <Link href={post} aria-label={resposta} className="-mr-2 flex h-11 min-w-11 items-center justify-center gap-1 rounded-full px-2 text-[12px] font-bold text-cinza">
+        <Link href={post + "#escrever-resposta"} aria-label={resposta} className="-mr-2 flex h-11 min-w-11 items-center justify-center gap-1 rounded-full px-2 text-[12px] font-bold text-cinza">
           {n || null}
           <svg aria-hidden width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.2 7.5L3 21l2-5.6A8.4 8.4 0 1 1 21 11.5z" /></svg>
         </Link>
@@ -130,7 +130,7 @@ function Cartao({ a, pessoa, reacoes: iniciais, respostas, pessoas }: { a: Ativi
               <Avatar pessoa={pessoas.get(c.autor) ?? null} tamanho={22} />
               <p className="min-w-0 flex-1 break-words text-[13px] leading-snug">
                 <b>{c.autor === eu ? "você" : nomeDe(pessoas.get(c.autor))}</b>{" "}
-                <TextoComSpoiler texto={c.texto} proprio={c.autor === eu} />
+                <TextoComSpoiler texto={c.texto} proprio={c.autor === eu} /> <Link href={post + "#comentario-" + c.id} className="ml-1 text-[11px] text-bordo hover:underline">responder</Link>
               </p>
             </div>
           ))}

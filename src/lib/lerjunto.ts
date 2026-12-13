@@ -43,6 +43,7 @@ export type PessoaNaLeitura = {
   pessoa: PessoaResumo | null;
 };
 export type Recado = {
+  resposta_a?: string | null;
   id: string;
   autor: string;
   texto: string;
@@ -244,10 +245,11 @@ export async function mandarRecado(
   id: string,
   texto: string,
   pagina: number | null,
+  respostaA?: string | null,
 ) {
   const { error } = await db()
     .from("leitura_junta_recados")
-    .insert({ leitura_id: id, texto: texto.trim(), pagina });
+    .insert({ leitura_id: id, texto: texto.trim(), pagina, ...(respostaA ? { resposta_a: respostaA } : {}) });
   if (error) throw error;
 }
 
@@ -339,7 +341,8 @@ export async function reagir(id: string, tipo: TipoReacao, pagina: number | null
 }
 
 export async function desfazerReacao(reacaoId: string) {
-  await db().from("leitura_junta_reacoes").delete().eq("id", reacaoId);
+  const { error } = await db().from("leitura_junta_reacoes").delete().eq("id", reacaoId);
+  if (error) throw error;
 }
 
 /** última vez que abri cada co-read (para saber o que é novo) */

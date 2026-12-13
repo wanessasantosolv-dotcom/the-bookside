@@ -5,8 +5,9 @@ import { Animacao } from "@/components/Animacao";
 import { EscolhaDeSpoiler, TextoComSpoiler } from "@/components/Spoiler";
 import { comPagina } from "@/lib/conversa";
 import Link from "next/link";
-import { useParams } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useParams, useRouter } from "next/navigation";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { CampoComMencoes } from "@/components/comunidade/Mencoes";
 import { AppShell } from "@/components/AppShell";
 import { ComConta, ErroOuFalta, Vazio } from "@/components/social/Estados";
 import { Avatar, CartaoAtividade } from "@/components/social/Pessoas";
@@ -15,6 +16,9 @@ import {
   atividade,
   comentar,
   comentariosDe,
+  curtidasComentarios,
+  curtirComentario,
+  type Comentario,
   nomeDe,
   pessoasPorId,
   quandoFoi,
@@ -24,7 +28,10 @@ import {
 
 function Conversa({ id }: { id: string }) {
   const eu = useMeuId();
+  const router = useRouter();
   const [texto, setTexto] = useState("");
+  const [respostaA, setRespostaA] = useState<string | null>(null);
+  const [curtindo, setCurtindo] = useState<string | null>(null);
   const [spoiler, setSpoiler] = useState(false);
   const [pagina, setPagina] = useState("");
   const [enviando, setEnviando] = useState(false);
@@ -41,8 +48,31 @@ function Conversa({ id }: { id: string }) {
       ...comentarios.map((c) => c.autor),
       ...(eu ? [eu] : []),
     ]).catch(() => new Map());
-    return { a, comentarios, pessoas };
+    const curtidas = await curtidasComentarios(comentarios.map(c => c.id));
+    return { a, comentarios, pessoas, curtidas };
   }, [id, eu]);
+
+  useEffect(() => {
+    const a = consulta.dados?.a;
+    if (a?.tipo === "clube" && a.clube_id) router.replace(`/clubes/${a.clube_id}${window.location.hash || "#atividade-" + a.id}`);
+  }, [consulta.dados, router]);
+  const rolou = useRef(false);
+  useEffect(() => {
+    if (rolou.current || !consulta.dados || !(window.location.hash.startsWith("#comentario-") || window.location.hash === "#escrever-resposta")) return;
+    requestAnimationFrame(() => { const item = document.getElementById(window.location.hash.slice(1)); if (item) { item.scrollIntoView({ block: "center" }); rolou.current = true; } });
+  }, [consulta.dados]);
+
+  async function alternarCurtida(c: Comentario) {
+    if (!eu || curtindo || consulta.carregando || !consulta.dados) return;
+    const tinha = consulta.dados.curtidas.some(l => l.comentario_id === c.id && l.autor === eu);
+    setCurtindo(c.id);
+    setErro(null);
+    try {
+      await curtirComentario(c.id, !tinha);
+      consulta.recarregar();
+    } catch { setErro("não deu para curtir agora. tente de novo."); }
+    finally { setCurtindo(null); }
+  }
 
   async function enviar(e: FormEvent) {
     e.preventDefault();
@@ -50,9 +80,10 @@ function Conversa({ id }: { id: string }) {
     setEnviando(true);
     setErro(null);
     try {
-      const novo = await comentar(id, spoiler ? comPagina(texto, Number(pagina)) : texto);
+      const novo = await comentar(id, spoiler ? comPagina(texto, Number(pagina)) : texto, respostaA);
       if (consulta.dados) consulta.definir({ ...consulta.dados, comentarios: [...consulta.dados.comentarios.filter((c) => c.id !== novo.id), novo] });
       setTexto("");
+      setRespostaA(null);
       setSpoiler(false);
     } catch {
       setErro("não deu para enviar. tente de novo.");
@@ -66,10 +97,12 @@ function Conversa({ id }: { id: string }) {
     const antes = consulta.dados;
     consulta.definir({
       ...antes,
-      comentarios: antes.comentarios.filter((c) => c.id !== cid),
+      comentarios: antes.comentarios.filter((c) => c.id !== cid).map(c => c.resposta_a === cid ? { ...c, resposta_a: null } : c),
+      curtidas: antes.curtidas.filter(c => c.comentario_id !== cid),
     });
     try {
       await apagarComentario(cid);
+      if (respostaA === cid) setRespostaA(null);
     } catch {
       consulta.definir(antes);
     }
@@ -94,7 +127,28 @@ function Conversa({ id }: { id: string }) {
         acao={{ href: "/inicio", rotulo: "voltar ao início" }}
       />
     );
-  const { a, comentarios, pessoas } = consulta.dados;
+  const { a, comentarios, pessoas, curtidas } = consulta.dados;
+  if (a.tipo === "clube" && a.clube_id) return <p className="p-4 text-sm text-cinza">abrindo a conversa do clube…</p>;
+  const porId = new Map(comentarios.map(c => [c.id, c]));
+  const filhos = new Map<string | null, Comentario[]>();
+  for (const c of comentarios) {
+    const pai = c.resposta_a && porId.has(c.resposta_a) ? c.resposta_a : null;
+    filhos.set(pai, [...(filhos.get(pai) ?? []), c]);
+  }
+  const vistos = new Set<string>();
+  const ordem: { c: Comentario; nivel: number }[] = [];
+  function grupo(raiz: Comentario[], nivel: number) {
+    const pilha = raiz.slice().reverse().map(c => ({ c, nivel }));
+    while (pilha.length) {
+      const item = pilha.pop()!;
+      if (vistos.has(item.c.id)) continue;
+      vistos.add(item.c.id); ordem.push(item);
+      for (const f of (filhos.get(item.c.id) ?? []).slice().reverse()) pilha.push({ c: f, nivel: item.nivel + 1 });
+    }
+  }
+  grupo(filhos.get(null) ?? [], 0);
+  grupo(comentarios.filter(c => !vistos.has(c.id)), 0);
+  const alvo = respostaA ? porId.get(respostaA) : null;
   const n = comentarios.length;
 
   return (
@@ -112,24 +166,36 @@ function Conversa({ id }: { id: string }) {
           : "nenhum comentário ainda"}
       </h2>
       <ul className="mt-1 flex-1 px-6 pb-4 lg:px-0">
-        {comentarios.map((c) => {
+        {ordem.map(({ c, nivel }) => {
           const p = pessoas.get(c.autor) ?? null;
           const posso = c.autor === eu || a.autor === eu;
+          const pai = c.resposta_a ? porId.get(c.resposta_a) : null;
+          const curtidasDaResposta = curtidas.filter(l => l.comentario_id === c.id);
+          const curtiu = curtidasDaResposta.some(l => l.autor === eu);
           return (
             <li
-              key={c.id}
-              className="flex gap-3 border-t border-linha py-3.5 lg:border-fio"
+              key={c.id} id={`comentario-${c.id}`}
+              style={{ marginLeft: Math.min(nivel, 2) * 18 }}
+              className={`flex scroll-mt-24 gap-3 border-t border-linha py-3.5 lg:border-fio ${nivel ? "border-l pl-2" : ""}`}
             >
               <Link href={p?.usuario ? `/u/${p.usuario}` : "#"}>
                 <Avatar pessoa={p} tamanho={30} />
               </Link>
               <div className="min-w-0 flex-1">
-                <p className="text-xs font-semibold">{c.autor === eu ? "você" : nomeDe(p)}</p>
+                <p className="flex flex-wrap items-baseline gap-x-2 text-xs font-semibold">{c.autor === eu ? "você" : nomeDe(p)}{p?.usuario ? <Link href={`/u/${p.usuario}`} className="font-normal text-cinza">@{p.usuario}</Link> : null}</p>
+                {pai ? <a className="mt-1 block text-[11px] text-cinza hover:text-bordo" href={`#comentario-${pai.id}`}>respondendo a {pessoas.get(pai.autor)?.usuario ? "@" + pessoas.get(pai.autor)?.usuario : nomeDe(pessoas.get(pai.autor))}</a> : null}
                 <p className="mt-0.5 text-[14px] leading-[1.5] break-words whitespace-pre-line text-ameixa">
                   <TextoComSpoiler texto={c.texto} proprio={c.autor === eu} />
                 </p>
                 <p className="mt-1 flex items-center gap-3 text-[10px] font-semibold tracking-[.1em] text-cinza uppercase">
                   {quandoFoi(c.criado_em)}
+                  <button type="button" aria-label={curtiu ? "descurtir resposta" : "curtir resposta"} aria-pressed={curtiu} disabled={!!curtindo || consulta.carregando} onClick={() => void alternarCurtida(c)} className={`flex min-h-9 items-center gap-1 rounded-full px-1 ${curtiu ? "text-bordo" : "hover:text-bordo"}`}>
+                    <svg aria-hidden width="17" height="17" viewBox="0 0 24 24" fill={curtiu ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.7"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/></svg>{curtidasDaResposta.length || ""}
+                  </button>
+                  <button type="button" onClick={() => { setRespostaA(c.id); requestAnimationFrame(() => document.getElementById("escrever-resposta")?.focus()); }} className="flex min-h-9 items-center gap-1 tracking-normal normal-case hover:text-bordo">
+                    <svg aria-hidden width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.2 7.5L3 21l2-5.6A8.4 8.4 0 1 1 21 11.5z"/></svg>
+                    responder{filhos.get(c.id)?.length ? ` · ${filhos.get(c.id)!.length}` : ""}
+                  </button>
                   {posso ? (
                     <button
                       type="button"
@@ -147,25 +213,19 @@ function Conversa({ id }: { id: string }) {
       </ul>
 
       <div className="px-6 pb-2 lg:px-0">
+        {alvo ? <div className="mb-2 flex items-center justify-between rounded-xl bg-creme-quente px-3 py-2 text-xs text-cinza"><span>respondendo a <b className="text-bordo">{pessoas.get(alvo.autor)?.usuario ? "@" + pessoas.get(alvo.autor)?.usuario : nomeDe(pessoas.get(alvo.autor))}</b></span><button type="button" aria-label="cancelar resposta" onClick={() => setRespostaA(null)} className="min-h-8 px-2 text-bordo">cancelar</button></div> : null}
         <EscolhaDeSpoiler ativo={spoiler} aoAtivar={setSpoiler} pagina={pagina} aoMudarPagina={setPagina} />
       </div>
       <form
         onSubmit={enviar}
-        className="sticky bottom-[var(--altura-menu)] flex items-center gap-2.5 border-t border-linha bg-creme px-6 pt-3 pb-[max(16px,env(safe-area-inset-bottom))] lg:static lg:border-0 lg:bg-transparent lg:px-0"
+        className="sticky bottom-[var(--altura-menu)] flex items-end gap-2.5 border-t border-linha bg-creme px-6 pt-3 pb-[max(16px,env(safe-area-inset-bottom))] lg:static lg:border-0 lg:bg-transparent lg:px-0"
       >
-        <label className="min-w-0 flex-1">
-          <span className="sr-only">escreva um comentário</span>
-          <input
-            value={texto}
-            onChange={(e) => setTexto(e.target.value)}
-            maxLength={1000}
-            placeholder="escreva um comentário…"
-            className="h-12 w-full rounded-pill border border-linha bg-creme-quente px-5 text-[16px] outline-none focus:border-bordo"
-          />
-        </label>
+        <CampoComMencoes acima id="escrever-resposta" value={texto} onChange={setTexto} maxLength={spoiler ? 990 : 1000}
+          rows={2} placeholder={alvo ? "escreva sua resposta…" : "escreva um comentário…"}
+          className="min-h-12 resize-none rounded-2xl border border-linha bg-creme-quente px-4 py-2 text-[16px] outline-none focus:border-bordo" />
         <button
           type="submit"
-          disabled={enviando || !texto.trim()}
+          disabled={enviando || !texto.trim() || (spoiler && !Number(pagina))}
           aria-label="enviar comentário"
           className="flex size-12 flex-none items-center justify-center rounded-full bg-bordo text-creme disabled:opacity-50"
         >
