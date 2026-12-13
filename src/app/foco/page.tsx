@@ -122,7 +122,7 @@ function Foco(){
         {fase==="preparar"&&registros.length?<button type="button" onClick={()=>setSessoes(true)} aria-label={resumo.semana?"Suas sessões, "+fmt(resumo.semana).trim()+" esta semana":"Suas sessões"} className="grid size-10 flex-none place-items-center rounded-full bg-[var(--fc-vel)]"><Icone d="M6 20v-6M12 20V5M18 20v-9"/></button>:<span className="w-10 flex-none"/>}
       </header>
       {/* a cena é uma só, grande e parada; o que muda é o que está embaixo dela */}
-      <CenaFoco dia={dia} pose={fase==="lendo"?"lendo":"cafe"}/>
+      <CenaFoco dia={dia} pose={fase==="pausa"?"cafe":fase==="lendo"||fase==="terminar"?"lendo":"inicio"}/>
       <div role={fase==="terminar"?"dialog":undefined} aria-label={fase==="terminar"?"Terminar a sessão":undefined} aria-live={fase==="fim"?"polite":undefined} className="relative z-10 flex min-h-[216px] w-full flex-1 flex-col items-center justify-end lg:max-w-[420px] lg:justify-center lg:self-center">
         {fase==="preparar"?<>
         {livro?<div className="relative z-10 flex w-full flex-none flex-col items-center">
