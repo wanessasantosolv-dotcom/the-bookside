@@ -51,6 +51,8 @@ function Criador() {
     return ids.map((id) => pessoas.get(id)).filter((p): p is PessoaResumo => !!p);
   }, []);
   const [amigas, setAmigas] = useState<string[]>([]);
+  const [publica, setPublica] = useState(params.get("publica") === "1");
+  const [limitePessoas, setLimitePessoas] = useState(6);
   const [filtro, setFiltro] = useState("");
 
   // 3 · combinados
@@ -67,7 +69,7 @@ function Criador() {
   const [erro, setErro] = useState<string | null>(null);
 
   const totalPaginas = livro?.paginas ?? (Number(paginas) > 0 ? Math.round(Number(paginas)) : undefined);
-  const podeCriar = !!livro && !!inicio && (!comPrazo || (!!prazo && prazo >= inicio));
+  const podeCriar = !!livro && !!inicio && (!comPrazo || (!!prazo && prazo >= inicio)) && (!publica || amigas.length + 1 <= limitePessoas);
 
   const escolhidas = (sigo.dados ?? []).filter((p) => amigas.includes(p.id));
   const previa: Coread = {
@@ -90,7 +92,7 @@ function Criador() {
     try {
       const id = await criarLeituraJunta(
         { ...livro, paginas: totalPaginas },
-        { prazo: comPrazo ? prazo || null : null, inicio, nome, estilo, sem_spoiler: semSpoiler },
+        { prazo: comPrazo ? prazo || null : null, inicio, nome, estilo, sem_spoiler: semSpoiler, publica, limite_pessoas: limitePessoas },
         amigas,
       );
       router.push(`/co-read/${id}?criada=1`);
@@ -180,7 +182,22 @@ function Criador() {
 
         {passo === 2 ? (
           <section aria-labelledby="t-companhia">
-            <Cabeca titulo="quem lê com você?">Pessoas que você segue. Também dá para mandar o link depois de criar.</Cabeca>
+            <Cabeca titulo="quem lê com você?">Escolha como encontrar companhia para este livro.</Cabeca>
+            <fieldset className="mb-5 space-y-2">
+              <legend className={rotulo}>visibilidade</legend>
+              <div className="grid grid-cols-2 gap-2">
+                <button type="button" aria-pressed={!publica} onClick={() => setPublica(false)} className={chip(!publica)}>privada</button>
+                <button type="button" aria-pressed={publica} onClick={() => { setPublica(true); setSemSpoiler(true); }} className={chip(publica)}>pública</button>
+              </div>
+              <p className="text-[13px] text-tinta-suave">{publica ? "Outros leitores poderão encontrar este livro em Juntos e participar enquanto houver vagas." : "Apenas quem receber um convite ou o código poderá entrar."}</p>
+              {publica ? <label className="block text-[13px] font-semibold text-ameixa">total de leitores, incluindo você
+                <select value={limitePessoas} onChange={(e) => setLimitePessoas(Number(e.target.value))} className={`${campo} mt-1`}>
+                  {Array.from({ length: 19 }, (_, i) => i + 2).map((v) => <option key={v} value={v}>{v} leitores</option>)}
+                </select>
+              </label> : null}
+              {publica && amigas.length + 1 > limitePessoas ? <p role="alert" className="text-sm text-bordo">Aumente o limite ou desmarque alguns convites.</p> : null}
+            </fieldset>
+            <p className="mb-3 text-[13px] font-semibold text-ameixa">convidar quem você segue (opcional)</p>
             {(sigo.dados?.length ?? 0) > 8 ? (
               <input value={filtro} onChange={(e) => setFiltro(e.target.value)} placeholder="procurar entre quem você segue" className={`mb-4 ${campo}`} />
             ) : null}
@@ -210,8 +227,8 @@ function Criador() {
                 {sigo.carregando ? "procurando quem você segue…" : "Você ainda não segue ninguém. Sem problema: depois de criar, mande o link do convite."}
               </p>
             )}
-            <button type="button" onClick={() => setPasso(3)} className={`${botaoPasso} mt-7`}>
-              {escolhidas.length ? `Continuar com ${escolhidas.length} ${escolhidas.length === 1 ? "pessoa" : "pessoas"}` : "Continuar sem convidar agora"}
+            <button type="button" disabled={publica && amigas.length + 1 > limitePessoas} onClick={() => setPasso(3)} className={`${botaoPasso} mt-7`}>
+              {publica ? "Continuar" : escolhidas.length ? `Continuar com ${escolhidas.length} ${escolhidas.length === 1 ? "pessoa" : "pessoas"}` : "Continuar sem convidar agora"}
             </button>
           </section>
         ) : null}
@@ -292,7 +309,7 @@ function Criador() {
             ) : null}
             {erro ? <p role="alert" className="text-sm text-bordo">{erro}</p> : null}
             <button type="button" disabled={!podeCriar || enviando} onClick={criar} className={botaoPasso}>
-              {enviando ? "Criando…" : "Criar leitura compartilhada"}
+              {enviando ? "Criando…" : publica ? "Publicar leitura" : "Criar leitura compartilhada"}
             </button>
           </section>
         ) : null}

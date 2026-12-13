@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { LeiturasPublicas } from "@/components/coread/LeiturasPublicas";
 import { AppShell } from "@/components/AppShell";
 import { CapaAuto } from "@/components/CapaAuto";
 import { CapaLivro } from "@/components/CapaLivro";
@@ -144,14 +145,14 @@ function EmDupla() {
     return (consulta.dados?.recados ?? []).filter((m) => m.leitura_id === id && m.autor !== eu && (!visto || m.criado_em > visto)).length;
   };
   return (
-    <Secao id="em-dupla" titulo="em dupla" link={consulta.dados?.abertas.length ? { href: "/co-read/novo", nome: "convidar" } : undefined}>
+    <Secao id="em-dupla" titulo="ler juntos" link={consulta.dados?.abertas.length ? { href: "/co-read/novo", nome: "nova leitura" } : undefined}>
       <ConvitesDoInicio className="mb-2" />
       {consulta.erro ? <ErroOuFalta erro={consulta.erro} onTentar={consulta.recarregar} /> : !consulta.dados || !eu ? (
         <div aria-busy className="h-[76px] animate-pulse rounded-[18px] bg-creme-quente" />
       ) : consulta.dados.abertas.length ? (
         <ul className="grid grid-cols-1 gap-2 lg:grid-cols-2">{consulta.dados.abertas.map((l) => <Dupla key={l.id} l={l} eu={eu} recados={novos(l.id)} />)}</ul>
       ) : (
-        <Convite cor="manteiga" chamada="leia em" destaque="dupla" texto="escolha um livro e chame alguém para ler com você" href="/co-read/novo" botao="convidar alguém" />
+        <Convite cor="manteiga" chamada="leia" destaque="junto" texto="escolha um livro e chame alguém para ler com você" href="/co-read/novo" botao="convidar alguém" />
       )}
       <Link href="/co-read?aba=convites" className="flex min-h-11 items-center text-[12px] text-cinza">entrar numa leitura com código</Link>
     </Secao>
@@ -213,6 +214,7 @@ export function Juntos() {
           <div className="space-y-5 lg:grid lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:items-start lg:gap-x-10 lg:space-y-0">
             <div className="min-w-0 space-y-5 lg:space-y-8">
               <EmDupla />
+              <LeiturasPublicas />
               <Clubes />
             </div>
             <Desafios />

@@ -27,6 +27,8 @@ export type LeituraJunta = {
   inicio?: string | null;
   sem_spoiler?: boolean;
   encerrada_em?: string | null;
+  publica?: boolean;
+  limite_pessoas?: number;
 };
 export type EstadoNaLeitura = "convidada" | "lendo" | "pausou";
 export type PessoaNaLeitura = {
@@ -79,7 +81,23 @@ export type Combinados = {
   nome?: string | null;
   estilo?: string | null;
   sem_spoiler?: boolean;
+  publica?: boolean;
+  limite_pessoas?: number;
 };
+
+export type LeituraPublica = Pick<LeituraJunta, "id" | "livro" | "nome" | "inicio" | "prazo"> & { limite_pessoas: number; participantes: number };
+
+export async function leiturasPublicas(): Promise<LeituraPublica[]> {
+  const { data, error } = await db().rpc("coread_publicas");
+  if (error) throw error;
+  return ((data ?? []) as LeituraPublica[]).map((l) => ({ ...l, livro: { ...l.livro, capa: l.livro.capa || undefined } }));
+}
+
+export async function entrarNaLeituraPublica(id: string): Promise<string | null> {
+  const { data, error } = await db().rpc("coread_entrar_publica", { p_id: id });
+  if (error) throw error;
+  return (data as string | null) ?? null;
+}
 
 export async function criarLeituraJunta(
   livro: LivroJunto,
@@ -100,6 +118,16 @@ export async function criarLeituraJunta(
     inicio: c.inicio || null,
     sem_spoiler: c.sem_spoiler ?? true,
   };
+  if (c.publica) {
+    const { data, error } = await db().rpc("coread_criar_publica", {
+      p_livro: base.livro,
+      p_combinados: { ...extra, prazo: c.prazo, limite_pessoas: c.limite_pessoas ?? 6 },
+      p_amigos: amigos,
+      p_codigo: base.codigo,
+    });
+    if (error) throw error;
+    return data as string;
+  }
   let r = await db().from("leituras_juntas").insert({ ...base, ...extra }).select("id").single();
   // banco ainda sem as colunas do co-read: cria do jeito antigo
   if (r.error && faltaNoBanco(r.error)) r = await db().from("leituras_juntas").insert(base).select("id").single();
