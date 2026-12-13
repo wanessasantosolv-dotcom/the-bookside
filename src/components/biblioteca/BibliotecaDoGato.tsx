@@ -49,7 +49,7 @@ const AJUSTES: { rotulo: string; texto: string; escolha: Escolha }[] = [
 /** centro e base de cada vaga da estante, em % da arte */
 const VAGAS = {
   desktop: [33.7, 50.3, 66.7].flatMap((y) => [40.1, 47.5, 55, 62.4, 69.9, 77.4].map((x) => [x, y])),
-  celular: [34.2, 47.9].flatMap((y) => [44.3, 55.5, 66.7].map((x) => [x, y])),
+  celular: [34.2, 47.9].flatMap((y) => [44.3, 65.1, 86].map((x) => [x, y])),
 };
 /** lombadas entre as capas: [largura, altura, cor], em % do nicho */
 const CORES_LOMBADA = ["#8e4f78", "#7d7a35", "#c9793f", "#f0d9b0", "#a3324a", "#5b5a2c", "#d9a253", "#6b3a5c"];
@@ -92,6 +92,7 @@ export function BibliotecaDoGato() {
   const busca = useRef<AbortController | null>(null);
   const mostrados = useRef<Set<string>>(new Set());
   const naTela = useRef(false);
+  const selecionarNovos = useRef(false);
   const respostas = useRef<string[]>([]);
   const toques = useRef<Record<string, number>>({});
 
@@ -160,7 +161,10 @@ export function BibliotecaDoGato() {
     lembrarLivros(ineditos);
     lembrarVisita({ livros: ineditos.map((l) => chaveTitulo(l.titulo)) });
     setAchados((xs) => [...xs, ...ineditos]);
-    setAtual((a) => a ?? ineditos[0].id);
+    if (selecionarNovos.current) {
+      selecionarNovos.current = false;
+      setAtual(ineditos[0].id);
+    } else setAtual((a) => a ?? ineditos[0].id);
     return ineditos.length;
   }
   function doAcervo(p: Pedido, aproximado = false) {
@@ -239,6 +243,7 @@ export function BibliotecaDoGato() {
         else if (!naTela.current) setFase("pergunta");
       }
     }
+    selecionarNovos.current = false;
     setChegando(false);
     voltar();
   }
@@ -251,6 +256,7 @@ export function BibliotecaDoGato() {
     busca.current = ctrl;
     setEstourada(null);
     setPedido(p);
+    selecionarNovos.current = false;
     setAchados([]);
     setAtual(null);
     setFala(texto);
@@ -269,6 +275,7 @@ export function BibliotecaDoGato() {
     if (!pedido || chegando) return;
     const ctrl = new AbortController();
     busca.current = ctrl;
+    selecionarNovos.current = true;
     setChegando(true);
     void buscar(pedido, ctrl, true, pedido.escrito ? 0 : doAcervo(pedido));
   }
@@ -306,6 +313,7 @@ export function BibliotecaDoGato() {
     setPasso(0);
     setEscolhas([]);
     setPedido(null);
+    selecionarNovos.current = false;
     setChegando(false);
     setFala("");
     setEstourada(null);
@@ -378,6 +386,25 @@ export function BibliotecaDoGato() {
 
   const livro = achados.find((l) => l.id === atual) ?? null;
   const tamanho = desktop ? "desktop" : "celular";
+  const vagas = VAGAS[tamanho];
+  const porPagina = vagas.length;
+  const indiceAtual = Math.max(0, achados.findIndex((l) => l.id === atual));
+  const paginaEstante = Math.floor(indiceAtual / porPagina);
+  const inicioEstante = paginaEstante * porPagina;
+  const livrosDaVez = achados.slice(inicioEstante, inicioEstante + porPagina);
+  const escolherLivro = (id: string) => { setAtual(id); setFechada(false); };
+  const falaDoLivreiro = roteiro.length ? (
+    <div key={`${fase}-${passo}-${fala}`} className={styles.fala}>
+      {fase === "pergunta" ? (
+        <>
+          {fala ? <p className={styles.reacao}>{fala}</p> : null}
+          <p className={styles.pergunta}>{pergunta?.texto}</p>
+        </>
+      ) : (
+        <p className={fala.length > 60 ? styles.reacao : styles.pergunta}>{fala}</p>
+      )}
+    </div>
+  ) : null;
   const prefixo = desktop ? "/biblioteca/sala-" : "/biblioteca/";
   const ponto = (id: "gato" | "luz" | "janela" | "xicara" | "globo" | "estrela" | "estatua", nome: string) => (
     <button type="button" data-objeto={id} className={styles.objeto} aria-label={nome} title={nome} onClick={() => mexer(id)} />
@@ -394,11 +421,24 @@ export function BibliotecaDoGato() {
           </picture>
         ))}
         {chuva ? <span aria-hidden className={styles.chuva} /> : null}
-        {VAGAS[tamanho].map(([x, y], i) => {
+        {vagas.map(([x, y], i) => {
           const coluna = i % (desktop ? 6 : 3);
           const linha = Math.floor(i / (desktop ? 6 : 3));
           const lugar = { left: `${x}%`, top: `${y}%`, "--i": coluna + linha } as CSSProperties;
-          // capas e lombadas se alternam, como xadrez
+          // Nas recomendações, cada espaço da estante é uma capa real e selecionável.
+          if (fase === "achados") {
+            const l = livrosDaVez[i];
+            return l ? (
+              <button key={l.id} type="button" className={styles.capa} style={lugar}
+                aria-pressed={atual === l.id} onClick={() => escolherLivro(l.id)}
+                aria-label={`${l.titulo}, de ${l.autor}`} title={l.titulo}>
+                <CapaLivro titulo={l.titulo} capa={l.capa} cor={l.cor} className="w-full" carregarLogo />
+              </button>
+            ) : chegando && i < livrosDaVez.length + 3 ? (
+              <span key={i} aria-hidden className={`${styles.capa} ${styles.capaChegando}`} style={lugar} />
+            ) : null;
+          }
+          // Antes de escolher, capas e lombadas se alternam, como xadrez.
           if ((coluna + linha) % 2)
             return (
               <span key={i} aria-hidden className={styles.lombadas} style={lugar}>
@@ -421,20 +461,7 @@ export function BibliotecaDoGato() {
         {ponto("xicara", "Xícara")}
         {ponto("estrela", "Deixar a estrela escolher")}
         {ponto("gato", "Fazer carinho no livreiro")}
-        {roteiro.length && !fechada ? (
-          <div className={styles.balao} role="status">
-            <div key={`${fase}-${passo}-${fala}`} className={styles.fala}>
-              {fase === "pergunta" ? (
-                <>
-                  {fala ? <p className={styles.reacao}>{fala}</p> : null}
-                  <p className={styles.pergunta}>{pergunta?.texto}</p>
-                </>
-              ) : (
-                <p className={fala.length > 60 ? styles.reacao : styles.pergunta}>{fala}</p>
-              )}
-            </div>
-          </div>
-        ) : null}
+        {fase === "pergunta" && !fechada ? <div className={styles.balao} role="status">{falaDoLivreiro}</div> : null}
       </div>
 
       <div className={styles.topo}>
@@ -445,6 +472,7 @@ export function BibliotecaDoGato() {
       {fechada ? <button type="button" className={styles.reabrir} onClick={() => setFechada(false)}>Voltar à conversa</button> : null}
       <section className={styles.mesa} aria-label="Sua vez" hidden={fechada}>
         <button type="button" className={styles.fechar} onClick={() => setFechada(true)} aria-label="Fechar a conversa" title="Fechar a conversa"><span aria-hidden>×</span></button>
+        <div className={styles.falaMesa} role="status">{falaDoLivreiro}</div>
         {fase === "pergunta" && pergunta ? (
           <>
             <div key={passo} className={styles.opcoes} data-muitas={pergunta.opcoes.length > 4 ? "sim" : "nao"}>
@@ -463,20 +491,33 @@ export function BibliotecaDoGato() {
 
         {fase === "achados" ? (
           <>
-            {achados.length || chegando ? (
-              <div className={styles.fileira} aria-busy={chegando}>
-                {achados.map((l) => (
-                  <button key={l.id} type="button" className={styles.achado} aria-pressed={atual === l.id} onClick={() => setAtual(l.id)} aria-label={`${l.titulo}, de ${l.autor}`}>
-                    <CapaLivro titulo={l.titulo} capa={l.capa} cor={l.cor} className="w-full" carregarLogo />
-                  </button>
-                ))}
-                {chegando ? [0, 1, 2].slice(0, achados.length ? 2 : 3).map((i) => <span key={i} aria-hidden className={styles.vindo} />) : <button type="button" className={styles.maisLivros} onClick={mais}>Ver mais</button>}
+            <div className={styles.cabecaEstante}>
+              <div>
+                <p className={styles.rotuloEstante}>a estante do livreiro</p>
+                <p className={styles.contagemEstante} role="status">{chegando ? "procurando mais livros…" : achados.length ? `${achados.length} ${achados.length === 1 ? "indicação" : "indicações"}` : "nenhuma indicação ainda"}</p>
               </div>
-            ) : null}
+              {achados.length > porPagina ? (
+                <div className={styles.paginasEstante} aria-label="Páginas da estante">
+                  <button type="button" disabled={inicioEstante === 0} onClick={() => escolherLivro(achados[inicioEstante - porPagina].id)} aria-label="Prateleiras anteriores">‹</button>
+                  <span>{paginaEstante + 1}/{Math.ceil(achados.length / porPagina)}</span>
+                  <button type="button" disabled={inicioEstante + porPagina >= achados.length} onClick={() => escolherLivro(achados[inicioEstante + porPagina].id)} aria-label="Próximas prateleiras">›</button>
+                </div>
+              ) : null}
+            </div>
             {livro ? (
               <article key={livro.id} className={styles.ficha}>
-                <h2>{livro.titulo}</h2>
-                <p className={styles.autor}>{livro.autor}{livro.paginas ? <span> · {livro.paginas} páginas</span> : null}</p>
+                <div className={styles.fichaCabeca}>
+                  <CapaLivro titulo={livro.titulo} capa={livro.capa} cor={livro.cor} className={styles.fichaCapa} carregarLogo />
+                  <div className="min-w-0">
+                    <h2>{livro.titulo}</h2>
+                    <p className={styles.autor}>{livro.autor}{livro.paginas ? <span> · {livro.paginas} páginas</span> : null}</p>
+                    <div className={styles.navegarLivro}>
+                      <button type="button" disabled={indiceAtual === 0} onClick={() => escolherLivro(achados[indiceAtual - 1].id)} aria-label="Livro anterior">‹</button>
+                      <span>{indiceAtual + 1} de {achados.length}</span>
+                      <button type="button" disabled={indiceAtual + 1 >= achados.length} onClick={() => escolherLivro(achados[indiceAtual + 1].id)} aria-label="Próximo livro">›</button>
+                    </div>
+                  </div>
+                </div>
                 {livro.pista ? <p>{livro.pista}</p> : null}
                 {livro.fonte ? <a href={livro.fonte.url} target="_blank" rel="noopener noreferrer" className={styles.puxado}>Fonte: {livro.fonte.titulo} ↗</a> : null}
                 <div className={styles.acoes}>
@@ -484,6 +525,9 @@ export function BibliotecaDoGato() {
                   <Link href={`/livro/${encodeURIComponent(livro.id)}`}>Ver livro</Link>
                 </div>
               </article>
+            ) : null}
+            {achados.length ? (
+              <button type="button" className={styles.maisIndicacoes} onClick={mais} disabled={chegando}>{chegando ? "procurando…" : "mais indicações"}</button>
             ) : null}
             {achados.length ? (
               <div className={styles.ajustes} role="group" aria-label="Ajustar as indicações">
