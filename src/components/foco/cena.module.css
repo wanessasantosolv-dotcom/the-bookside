@@ -1,12 +1,11 @@
-.ceu { position: fixed; inset: 0; pointer-events: none; background: #3a211c; }
-.ceuDia { background: #fcf5f1; }
-.palco { position: relative; flex: none; width: 100%; height: clamp(240px, calc(100dvh - 325px), 430px); display: grid; place-items: center; overflow: hidden; }
-.cena { position: relative; width: min(100%, 430px); height: 100%; max-height: 100%; overflow: hidden; }
-.cena > img { position: absolute; left: 50%; bottom: 0; width: auto; height: 138%; max-width: 100%; object-fit: contain; object-position: bottom; transform: translateX(-50%); pointer-events: none; user-select: none; mask-image: linear-gradient(to right, transparent, #000 2%, #000 98%, transparent), linear-gradient(to bottom, transparent, #000 6%, #000 96%, transparent); mask-composite: intersect; }
-.dia .cena > img { bottom: -12%; height: 150%; }
+.ceu { position: fixed; inset: 0; pointer-events: none; background: #292123; }
+.ceuDia { background: #fbf0e3; }
+.palco { position: relative; flex: none; width: 100%; height: clamp(240px, calc(100dvh - 325px), 460px); display: grid; place-items: center; overflow: hidden; }
+.cena { position: relative; height: 100%; width: min(100%, 430px); overflow: hidden; }
+.cena > img { position: absolute; top: 50%; left: 50%; width: auto; height: 118%; max-width: 100%; object-fit: contain; transform: translate(-50%, -50%); pointer-events: none; user-select: none; mask-image: linear-gradient(to right, transparent, #000 1%, #000 99%, transparent), linear-gradient(to bottom, transparent, #000 6%, #000 94%, transparent); mask-composite: intersect; }
 .cafe { transition: opacity .6s ease; }
 .some { opacity: 0; }
 .pisca { opacity: 0; animation: pisco 6.4s step-end infinite; }
 @keyframes pisco { 0% { opacity: 0; } 92% { opacity: 1; } 95% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .pisca { animation: none; } .cafe { transition: none; } }
-@media (min-width: 1024px) { .palco { height: min(68dvh, 620px, 50vw); } .cena { width: 100%; } }
+@media (min-width: 1024px) { .palco { height: min(76dvh, 730px, 55vw); } .cena { width: 100%; } }
