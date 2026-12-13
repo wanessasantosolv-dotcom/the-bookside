@@ -108,9 +108,9 @@ function Foco(){
   const perdido=<button type="button" onClick={()=>{if(window.confirm("descartar a sessão?"))descartar();}} className={cheio}>descartar a sessão</button>;
   return <div style={(dia?VARS_DIA:VARS_NOITE) as React.CSSProperties} className="fixed inset-0 z-50 overflow-x-hidden overflow-y-auto font-sans text-[color:var(--fc-texto)]" onPointerDown={()=>{if(correndo&&!controles)setTimeout(()=>setControles(true),0);}}>
     <CeuFoco dia={dia}/>
-    <div className="relative mx-auto flex h-dvh min-h-[600px] w-full max-w-[440px] flex-col items-center px-6 pt-[max(8px,env(safe-area-inset-top))] pb-[max(16px,env(safe-area-inset-bottom))]">
+    <div className="relative mx-auto flex h-dvh min-h-[600px] w-full max-w-[440px] flex-col items-center px-6 pt-[max(8px,env(safe-area-inset-top))] pb-[max(16px,env(safe-area-inset-bottom))] lg:grid lg:max-w-[1160px] lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:gap-x-12 lg:px-12 lg:py-8">
       <h1 className="sr-only">foco</h1>
-      <header className={`relative z-10 flex h-14 w-full flex-none items-center justify-between gap-2 ${visivel}`}>
+      <header className={`relative z-10 flex h-14 w-full flex-none items-center justify-between gap-2 lg:col-span-2 ${visivel}`}>
         <div className="flex flex-none items-center gap-1.5"><Link href="/inicio" aria-label="Sair do foco" className="grid size-10 flex-none place-items-center rounded-full bg-[var(--fc-vel)]"><Icone d="M6 6l12 12M18 6 6 18"/></Link><button type="button" aria-label={dia?"Cena de noite":"Cena de dia"} onClick={()=>atualizarPerfil({aparencia:dia?"escuro":"claro"})} className="grid size-10 flex-none place-items-center rounded-full bg-[var(--fc-vel)]"><Icone d={dia?"M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z":"M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"}/></button></div>
         <div className="min-w-0 flex-1 text-center">
           {fase==="preparar"?<h2 className={titulo}>{livro?<>hora de se <span className="text-[color:var(--fc-acento)]">aconchegar</span></>:"nenhum livro em andamento"}</h2>
@@ -123,7 +123,7 @@ function Foco(){
       </header>
       {/* a cena é uma só, grande e parada; o que muda é o que está embaixo dela */}
       <CenaFoco dia={dia} pose={fase==="lendo"?"lendo":"cafe"}/>
-      <div role={fase==="terminar"?"dialog":undefined} aria-label={fase==="terminar"?"Terminar a sessão":undefined} aria-live={fase==="fim"?"polite":undefined} className="relative z-10 flex min-h-[216px] w-full flex-1 flex-col items-center justify-end">
+      <div role={fase==="terminar"?"dialog":undefined} aria-label={fase==="terminar"?"Terminar a sessão":undefined} aria-live={fase==="fim"?"polite":undefined} className="relative z-10 flex min-h-[216px] w-full flex-1 flex-col items-center justify-end lg:max-w-[420px] lg:justify-center lg:self-center">
         {fase==="preparar"?<>
         {livro?<div className="relative z-10 flex w-full flex-none flex-col items-center">
           <div className="flex w-full items-center gap-3">

@@ -33,8 +33,8 @@ export function Passo({ voltar, passo, totalPassos = 6, titulo, descricao, child
   const texto = escuro ? "text-[#E8DCCB]" : "text-ameixa";
   const suave = escuro ? "text-[#C9B8A8]" : "text-cinza";
   return (
-    <div className="min-h-dvh bg-mesa">
-      <main style={estilo} className={`relative mx-auto flex min-h-dvh w-full max-w-[430px] flex-col bg-[var(--fundo)] transition-colors duration-300 ${texto}`}>
+    <div style={estilo} className="min-h-dvh bg-mesa lg:bg-[var(--fundo)]">
+      <main style={estilo} className={`relative mx-auto flex min-h-dvh w-full max-w-[430px] flex-col bg-[var(--fundo)] transition-colors duration-300 lg:max-w-[820px] lg:px-12 lg:py-8 ${texto}`}>
         {faixa ? <div aria-hidden className="absolute inset-x-0 top-0 z-10 h-[5px]" style={{ background: faixa }} /> : null}
         <header className="flex items-center gap-3 px-5 pt-4">
           <Voltar padrao={voltar.href} rotulo={voltar.rotulo} className="-ml-2.5 flex size-11 flex-none items-center justify-center">
@@ -61,16 +61,16 @@ export function Passo({ voltar, passo, totalPassos = 6, titulo, descricao, child
           )}
         </header>
 
-        <div className="animate-subir px-6 pt-6">
+        <div className="animate-subir px-6 pt-6 lg:pt-10">
           {arte ? <div className="mb-4 flex justify-center">{arte}</div> : null}
-          <h1 className={`font-revista !text-[32px] !leading-[1.15] ${escuro ? "text-[#F6E7D8]" : "text-ameixa"}`}>{comDestaque(titulo)}</h1>
+          <h1 className={`font-revista !text-[32px] !leading-[1.15] lg:!text-[42px] ${escuro ? "text-[#F6E7D8]" : "text-ameixa"}`}>{comDestaque(titulo)}</h1>
           {descricao ? <p className={`mt-3 text-[14.5px] leading-[1.55] ${suave}`}>{descricao}</p> : null}
         </div>
 
         <div className="flex-1 animate-subir px-6 pt-6 pb-6 [animation-delay:.15s]">{children}</div>
 
         {rodape ? (
-          <footer className="sticky bottom-0 bg-gradient-to-t from-[var(--fundo)] from-70% to-transparent px-6 pt-4 pb-[max(24px,env(safe-area-inset-bottom))]">{rodape}</footer>
+          <footer className="sticky bottom-0 lg:mx-auto lg:w-full lg:max-w-[420px] bg-gradient-to-t from-[var(--fundo)] from-70% to-transparent px-6 pt-4 pb-[max(24px,env(safe-area-inset-bottom))]">{rodape}</footer>
         ) : null}
       </main>
     </div>

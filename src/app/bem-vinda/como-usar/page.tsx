@@ -134,23 +134,23 @@ export default function ComoUsarPage() {
   const terminar = () => router.replace("/inicio");
 
   return (
-    <div className="min-h-dvh bg-mesa">
-      <main className="mx-auto flex min-h-dvh w-full max-w-[430px] flex-col bg-creme">
-        <div className="flex items-center justify-between px-6 pt-3.5">
+    <div className="min-h-dvh bg-mesa lg:bg-creme">
+      <main className="mx-auto flex min-h-dvh w-full max-w-[430px] flex-col bg-creme lg:grid lg:max-w-[1040px] lg:grid-cols-2 lg:grid-rows-[auto_1fr_auto_auto] lg:items-center lg:gap-x-10 lg:px-10 lg:py-8">
+        <div className="flex items-center justify-between px-6 pt-3.5 lg:col-span-2">
           <div role="img" aria-label={`passo ${i + 1} de ${PASSOS.length}`} className="flex gap-1.5">
             {PASSOS.map((_, k) => <span key={k} className={`h-2 rounded-full ${k === i ? "w-[22px] bg-bordo" : "w-2 bg-linha"}`} />)}
           </div>
           <button type="button" onClick={terminar} className="flex h-11 items-center text-[13px] font-bold text-cinza">pular</button>
         </div>
-        <div key={i} className="animate-subir mx-6 mt-2 flex h-[356px] flex-col justify-center gap-3 rounded-[28px] bg-[#e9e6dd] p-5">{passo.mock}</div>
-        <div key={`t${i}`} className="animate-subir px-6 pt-6">
-          <h1 className="font-revista !text-[32px] !leading-[1.15]">{comDestaque(passo.titulo)}</h1>
+        <div key={i} className="animate-subir mx-6 mt-2 flex h-[356px] flex-col justify-center gap-3 rounded-[28px] bg-[#e9e6dd] p-5 lg:row-span-2 lg:mx-0 lg:h-[440px] lg:p-8">{passo.mock}</div>
+        <div key={`t${i}`} className="animate-subir px-6 pt-6 lg:self-end lg:px-0 lg:pb-8">
+          <h1 className="font-revista !text-[32px] !leading-[1.15] lg:!text-[44px]">{comDestaque(passo.titulo)}</h1>
           <p className="mt-2.5 text-[14.5px] leading-[1.55] text-cinza">{passo.texto}</p>
         </div>
-        <div className="mt-auto px-6 pt-4 pb-3.5">
+        <div className="mt-auto px-6 pt-4 pb-3.5 lg:mt-0 lg:self-start lg:px-0">
           <Botao onClick={() => (ultimo ? terminar() : setI(i + 1))}>{ultimo ? "começar a ler" : "próximo"}</Botao>
         </div>
-        <nav aria-hidden className="flex border-t border-linha bg-creme-quente px-2 pt-2 pb-[max(10px,env(safe-area-inset-bottom))]">
+        <nav aria-hidden className="flex border-t border-linha lg:col-span-2 lg:rounded-2xl bg-creme-quente px-2 pt-2 pb-[max(10px,env(safe-area-inset-bottom))]">
           {ABAS.map((a) => (
             <span key={a.nome} className={`flex flex-1 flex-col items-center gap-[3px] text-[11px] font-bold ${a.nome === passo.aba ? "text-bordo" : "text-[#8a8c84]"}`}>
               <span className={`flex h-7 w-11 items-center justify-center rounded-full ${a.nome === passo.aba ? "bg-[#f3e3e6]" : ""}`}>

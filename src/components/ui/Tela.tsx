@@ -8,7 +8,7 @@ export function Tela({ children, className = "", style }: { children: ReactNode;
   return (
     <main
       style={style}
-      className={`relative mx-auto flex min-h-dvh w-full max-w-[430px] flex-col overflow-x-hidden bg-creme text-ameixa sm:shadow-[0_0_60px_-30px_rgba(43,20,32,.35)] ${className}`}
+      className={`relative mx-auto flex min-h-dvh w-full max-w-[430px] flex-col overflow-x-hidden bg-creme text-ameixa sm:shadow-[0_0_60px_-30px_rgba(43,20,32,.35)] lg:max-w-none lg:shadow-none ${className}`}
     >
       {children}
     </main>

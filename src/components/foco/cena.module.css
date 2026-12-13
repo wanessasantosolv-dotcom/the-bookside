@@ -41,3 +41,6 @@
 @keyframes chama { 0%, 100% { opacity: .55; transform: scale(.92); } 28% { opacity: .95; transform: scale(1.1); } 46% { opacity: .6; transform: scale(.97); } 70% { opacity: .85; transform: scale(1.05); } }
 @keyframes vapor { 0% { opacity: 0; transform: translateY(14px); } 40% { opacity: .5; } 100% { opacity: 0; transform: translate(10px, -64px); } }
 @media (prefers-reduced-motion: reduce) { .pisca, .abajur, .luzinha, .chama, .nuvemA, .nuvemB, .feixe, .bulbo, .chamaDia { animation: none; } .floco, .neve, .estrela, .vapor, .poeira { display: none; } }
+
+/* No desktop, a cena fica ao lado do relógio, sem distorcer a ilustração. */
+@media (min-width: 1024px) { .palco { height: min(68dvh, 640px, 50vw); } }

@@ -1,3 +1,4 @@
+import { ArteCabeceira } from "@/components/cadastro/Arte";
 import { comDestaque } from "@/components/cadastro/titulo";
 import { Voltar } from "@/components/Voltar";
 import type { ReactNode } from "react";
@@ -22,9 +23,9 @@ export function ContaShell({
   arte?: ReactNode;
 }) {
   return (
-    <div className="min-h-dvh bg-mesa">
-      <main className="relative mx-auto flex min-h-dvh w-full max-w-[430px] flex-col bg-creme px-6 pb-[max(28px,env(safe-area-inset-bottom))]">
-        <header className="pt-4">
+    <div className="min-h-dvh bg-mesa lg:bg-creme">
+      <main className="relative mx-auto flex min-h-dvh w-full max-w-[430px] flex-col bg-creme px-6 pb-[max(28px,env(safe-area-inset-bottom))] lg:max-w-[1080px] lg:px-14 lg:pb-12">
+        <header className="pt-4 lg:pt-8">
           <Voltar padrao={voltar.href} rotulo={voltar.rotulo} className="-ml-2 flex size-11 items-center justify-center text-ameixa">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
               <path d="M15 5l-7 7 7 7" />
@@ -32,12 +33,21 @@ export function ContaShell({
             <span className="sr-only">voltar para {voltar.rotulo}</span>
           </Voltar>
         </header>
-        {arte ? <div className="flex justify-center pt-1">{arte}</div> : null}
+        <div className="flex flex-1 flex-col lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,440px)] lg:items-center lg:gap-16">
+        <div className="hidden lg:flex lg:flex-col lg:items-center lg:gap-10">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/brand/wordmark-bordo.png" alt="bookside" className="h-auto w-52" />
+          <ArteCabeceira className="h-auto w-full max-w-[340px]" />
+        </div>
+        <div>
+        {arte ? <div className="flex justify-center pt-1 lg:hidden">{arte}</div> : null}
         <section className="flex-1 pt-5">
-          <h1 className="font-revista animate-subir !text-[32px] !leading-[1.15] text-ameixa">{comDestaque(titulo)}</h1>
+          <h1 className="font-revista animate-subir !text-[32px] !leading-[1.15] text-ameixa lg:!text-[42px]">{comDestaque(titulo)}</h1>
           <p className="mt-2.5 animate-subir text-[14.5px] leading-[1.55] text-cinza [animation-delay:.12s]">{descricao}</p>
           <div className="animate-subir [animation-delay:.2s]">{children}</div>
         </section>
+        </div>
+        </div>
       </main>
     </div>
   );

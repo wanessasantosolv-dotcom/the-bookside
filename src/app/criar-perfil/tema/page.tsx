@@ -25,7 +25,7 @@ export default function TemaPage() {
       descricao="cada tema é uma edição do bookside: cores, tipografia e detalhes próprios. dá para trocar depois."
       rodape={<BotaoLink href="/criar-perfil/estante">concluir perfil</BotaoLink>}
     >
-      <fieldset className="grid grid-cols-2 gap-3">
+      <fieldset className="grid grid-cols-2 gap-3 lg:grid-cols-3">
         <legend className="sr-only">tema do perfil</legend>
         {TEMAS_APP.map((t) => {
           const marcado = t.id === atual.id;

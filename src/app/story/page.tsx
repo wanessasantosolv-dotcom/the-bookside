@@ -110,7 +110,7 @@ function Compartilhar() {
   }
 
   return (
-    <div data-rodape-acao className="mx-auto flex w-full max-w-[460px] flex-1 flex-col px-5 pt-2 pb-6 font-sans text-ameixa lg:pt-6">
+    <div data-rodape-acao className="mx-auto flex w-full max-w-[460px] flex-1 flex-col px-5 pt-2 pb-6 font-sans text-ameixa lg:max-w-[760px] lg:pt-6">
       <header className="flex items-center justify-between gap-3">
         <Voltar padrao="/numeros" className="flex min-h-11 items-center text-[15px] font-semibold text-bordo" />
         <h1 className="text-[20px] font-bold tracking-[-.02em]">compartilhar</h1>
