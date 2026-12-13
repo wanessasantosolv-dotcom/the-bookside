@@ -24,11 +24,57 @@ export function resumoFoco(registros:RegistroFoco[],agora=new Date()){
  ];
  return {total,hoje:porDia.get(chaveDia(agora))??0,semana:ultimos.reduce((v,d)=>v+d.minutos,0),ultimos,dias:dias.length,sequencia,selos:definicoes.map(s=>({...s,conquistado:s.valor>=s.limite}))};
 }
+const PALETA_FOCO = ["#F1DFA0", "#D5DD76", "#8297D1", "#ECAABB", "#F1DFA0", "#8297D1", "#D5DD76", "#ECAABB", "#75132C"];
+const VINHO = "#75132C", PAPEL = "#F6F0E5";
+const estrela = "12,.5 14.73,6.32 20.99,4.83 18.14,10.6 23.21,14.56 16.93,15.93 16.99,22.36 12,18.3 7.01,22.36 7.07,15.93 .79,14.56 5.86,10.6 3.01,4.83 9.27,6.32";
+
+function SeloFoco({ selo, indice }: { selo: ReturnType<typeof resumoFoco>["selos"][number]; indice: number }) {
+  const fundo = PALETA_FOCO[indice];
+  const tinta = indice === 8 ? PAPEL : VINHO;
+  const progresso = Math.min(1, selo.valor / selo.limite);
+  const borda = Array.from({ length: 40 }, (_, i) => {
+    const r = i % 2 ? 43 : 47;
+    const a = i * Math.PI / 20;
+    return `${50 + r * Math.sin(a)},${50 - r * Math.cos(a)}`;
+  }).join(" ");
+  return (
+    <svg aria-hidden viewBox="0 0 100 100" className="block w-full max-w-[104px]">
+      <polygon points={borda} fill={selo.conquistado ? fundo : "var(--selo-apagado, #E9E6DD)"} stroke={selo.conquistado ? fundo : "#B9B7AD"} strokeWidth="1" strokeDasharray={selo.conquistado ? undefined : "3 2"} />
+      <circle cx="50" cy="50" r="37" fill="none" stroke={selo.conquistado ? tinta : "#B9B7AD"} strokeOpacity=".45" strokeDasharray="2 2" />
+      {!selo.conquistado && progresso > 0 ? <circle cx="50" cy="50" r="46" fill="none" stroke={VINHO} strokeWidth="2.5" pathLength="100" strokeDasharray={`${progresso * 100} 100`} strokeLinecap="round" transform="rotate(-90 50 50)" /> : null}
+      <g opacity={selo.conquistado ? 1 : .45}>
+        <polygon points={estrela} fill={selo.conquistado ? tinta : "#8B8279"} transform="translate(44 9) scale(.5)" />
+        <circle cx="50" cy="51" r="25" fill={selo.conquistado ? (indice === 8 ? "#ECAABB" : PAPEL) : "#D7D3C9"} />
+        <g transform="translate(32 33) scale(1.5)" fill="none" stroke={VINHO} strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d={selo.icone} /></g>
+        <polygon points={estrela} fill={selo.conquistado ? tinta : "#8B8279"} transform="translate(45 77) scale(.42)" />
+      </g>
+    </svg>
+  );
+}
+
 export function SelosFoco({resumo}:{resumo:ReturnType<typeof resumoFoco>}){
  const qtd=resumo.selos.filter(s=>s.conquistado).length;
- // conquistados primeiro; depois, os que estão mais perto de sair
  const fracao=(x:typeof resumo.selos[number])=>x.conquistado?2:Math.min(1,x.valor/x.limite);
  const ordem=[...resumo.selos].sort((a,b)=>fracao(b)-fracao(a));
  const proximo=ordem.find(x=>!x.conquistado&&x.valor>0);
- return <section><h2 className="text-[17px] font-semibold text-ameixa">selos, {qtd} de {resumo.selos.length}</h2>{proximo?<p className="mt-1 text-[14px] text-cinza">mais perto de sair: <span className="font-semibold text-bordo">{proximo.nome.toLowerCase()}</span></p>:null}<div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:gap-6">{ordem.map(s=><article key={s.id} className="flex min-w-0 flex-col items-center gap-2 text-center"><div className="relative grid aspect-square w-full max-w-[120px] place-items-center rounded-lg border-[5px] border-dotted border-[#F6F0E5] p-2 shadow-sm" style={{background:s.cor,filter:s.conquistado?"none":s.valor>0?`grayscale(${1-Math.min(1,s.valor/s.limite)*.7})`:"grayscale(1)",opacity:s.conquistado?1:s.valor>0?.8:.5}}><div className="absolute inset-2 rounded border border-[#F6F0E5]/65"/><span className="absolute top-3 text-xs text-[#F6F0E5]">✦</span><svg viewBox="0 0 24 24" className="size-11 text-[#F6F0E5]" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={s.icone}/></svg><span className="absolute bottom-3 text-[8px] tracking-widest text-[#F6F0E5]">BOOKSIDE</span></div><h3 className="text-sm font-semibold text-ameixa">{s.nome}</h3><p className="text-xs text-cinza">{s.unidade==="min"?(s.limite>=60?(s.limite/60===1?"1 hora":s.limite/60+" horas"):s.limite+" min"):s.limite===1?s.limite+" "+s.unidade.replace("sessões","sessão").replace("dias seguidos","dia"):s.limite+" "+s.unidade}</p><span className="text-[11px] font-semibold text-bordo">{s.conquistado?"Conquistado":s.unidade==="min"&&s.limite>=60?Math.floor(Math.min(s.valor,s.limite)/60)+" h / "+s.limite/60+" h":Math.min(s.valor,s.limite)+" / "+s.limite}</span><div role="progressbar" aria-label={s.nome} aria-valuemin={0} aria-valuemax={s.limite} aria-valuenow={Math.min(s.valor,s.limite)} className="h-1 w-full max-w-[120px] overflow-hidden rounded-full bg-linha"><div className="h-full rounded-full bg-bordo" style={{width:Math.min(100,s.valor/s.limite*100)+"%"}}/></div></article>)}</div><p className="mt-6 text-xs text-cinza">Selos calculados a partir das sessões salvas. Sequências usam dias consecutivos, inclusive os de sessões antigas.</p></section>;
+ return (
+  <section>
+   <div className="flex items-baseline justify-between gap-2">
+    <h2 className="font-revista text-[23px] text-ameixa">selos de foco</h2>
+    <span className="text-xs font-semibold text-bordo">{qtd} de {resumo.selos.length}</span>
+   </div>
+   {proximo?<p className="mt-1 text-[13px] text-cinza">quase lá: <span className="font-semibold text-bordo">{proximo.nome.toLowerCase()}</span></p>:null}
+   <div className="mt-4 grid grid-cols-3 gap-x-3 gap-y-5 sm:gap-x-5 lg:gap-6">
+    {ordem.map(s=>(
+     <article key={s.id} className="flex min-w-0 flex-col items-center gap-1.5 text-center">
+      <SeloFoco selo={s} indice={resumo.selos.indexOf(s)} />
+      <h3 className="font-revista text-[14px] leading-tight text-ameixa">{s.nome.toLowerCase()}</h3>
+      <p className="text-[11px] text-cinza">{s.unidade==="min"?(s.limite>=60?(s.limite/60===1?"1 hora":s.limite/60+" horas"):s.limite+" min"):s.limite===1?s.limite+" "+s.unidade.replace("sessões","sessão").replace("dias seguidos","dia"):s.limite+" "+s.unidade}</p>
+      <span className="text-[10px] font-semibold text-bordo">{s.conquistado?"conquistado":s.unidade==="min"&&s.limite>=60?Math.floor(Math.min(s.valor,s.limite)/60)+" h / "+s.limite/60+" h":Math.min(s.valor,s.limite)+" / "+s.limite}</span>
+      <div role="progressbar" aria-label={s.nome} aria-valuemin={0} aria-valuemax={s.limite} aria-valuenow={Math.min(s.valor,s.limite)} className="h-1 w-full max-w-[92px] overflow-hidden rounded-full bg-linha"><div className="h-full rounded-full bg-bordo" style={{width:Math.min(100,s.valor/s.limite*100)+"%"}}/></div>
+     </article>
+    ))}
+   </div>
+  </section>
+ );
 }
