@@ -16,8 +16,8 @@ import { sincronizarProgressoNosClubes } from "@/lib/clubes";
 import { sincronizarProgressoNosCoreads } from "@/lib/lerjunto";
 
 const CHAVE = "bookside-foco";
-const VARS_NOITE = {"--fc-texto":"#fdf0e8","--fc-acento":"#f1dfa0","--fc-suave":"#cdb3ad","--fc-vel":"rgba(255,255,255,.07)","--fc-lin":"rgba(255,255,255,.1)","--fc-lin2":"rgba(255,255,255,.3)"};
-const VARS_DIA = {"--fc-texto":"#38252c","--fc-acento":"#75132c","--fc-suave":"#7d6a6e","--fc-vel":"rgba(117,19,44,.08)","--fc-lin":"rgba(56,37,44,.14)","--fc-lin2":"rgba(56,37,44,.35)"};
+const VARS_NOITE = {"--fc-texto":"#fdf0e8","--fc-acento":"#f1dfa0","--fc-suave":"#cdb3ad","--fc-vel":"rgba(255,255,255,.07)","--fc-lin":"rgba(255,255,255,.1)","--fc-lin2":"rgba(255,255,255,.3)","--fc-card":"#35282b","--fc-bg":"#292123","--fc-button":"#F1DFA0","--fc-on-button":"#3b0716","--fc-chip":"#493239"};
+const VARS_DIA = {"--fc-texto":"#38252c","--fc-acento":"#75132c","--fc-suave":"#7d6a6e","--fc-vel":"rgba(117,19,44,.08)","--fc-lin":"rgba(56,37,44,.14)","--fc-lin2":"rgba(56,37,44,.35)","--fc-card":"#fffaf2","--fc-bg":"#fbf0e3","--fc-button":"#75132C","--fc-on-button":"#F6F0E5","--fc-chip":"#F1DFA0"};
 type Sessao = { livroId:string; desde:number|null; acumulado:number; meta:number; paginaInicial?:number; inicio?:number; som?:SomFoco };
 const ler = ():Sessao|null => { try { const s=JSON.parse(localStorage.getItem(CHAVE)??"null"); return s&&typeof s.livroId==="string"&&Number.isFinite(s.acumulado)&&Number.isFinite(s.meta)?s:null; } catch {return null;} };
 const gravar=(s:Sessao|null)=>{try{if(s)localStorage.setItem(CHAVE,JSON.stringify(s));else localStorage.removeItem(CHAVE);}catch{/* sem armazenamento */}};
@@ -45,6 +45,7 @@ function Foco(){
   const [som,setSom]=useState<SomFoco>(sessao?.som??"silencio");
   const [terminando,setTerminando]=useState(false),[valor,setValor]=useState("");
   const [sessoes,setSessoes]=useState(false),[trocando,setTrocando]=useState(false);
+  const [abaSessoes,setAbaSessoes]=useState<"atividade"|"selos">("atividade"),[maisRegistros,setMaisRegistros]=useState(false);
   const [resultado,setResultado]=useState<{minutos:number;titulo:string;paginas?:number;id:string;selos:string[];dias:number;estrela:boolean}|null>(null);
   const [controles,setControles]=useState(true),[,setTique]=useState(0);
   const salvando=useRef(false),avisou=useRef(false);
@@ -97,64 +98,73 @@ function Foco(){
   const visiveis=controles||!correndo;
   const fase=resultado?"fim":terminando?"terminar":sessao?(sessao.desde?"lendo":"pausa"):"preparar";
   const paginasAgora=resultado?resultado.paginas:valor.trim()&&!invalido&&progresso.unidade==="pagina"&&sessao?.paginaInicial!==undefined?Math.max(0,p-sessao.paginaInicial):undefined;
-  const cheio="flex h-[54px] w-full flex-none items-center justify-center gap-2 rounded-full bg-[#f1dfa0] text-[15px] font-semibold text-[#3b0716] disabled:opacity-40";
+  const cheio="flex h-12 w-full flex-none items-center justify-center gap-2 rounded-full bg-[var(--fc-button)] text-[14px] font-bold text-[var(--fc-on-button)] disabled:opacity-40";
   const texto="inline-flex min-h-11 items-center justify-center text-[14px] font-medium";
-  const redondo="grid size-[52px] flex-none place-items-center rounded-full text-[color:var(--fc-texto)]/80";
-  const titulo="!font-sans !text-[18px] !leading-tight !font-light !tracking-[-.01em] text-center";
+  const redondo="grid size-12 flex-none place-items-center rounded-full border border-[var(--fc-lin)] bg-[var(--fc-card)] text-[color:var(--fc-texto)]";
+  const titulo="font-revista !text-[clamp(27px,7vw,40px)] !leading-[1.04] !font-normal !tracking-[-.04em]";
   const suave="text-[color:var(--fc-suave)]";
-  const numeros="font-sans font-extralight leading-none tracking-[-.04em] tabular-nums";
-  const placar=(min:number,dias:number)=><div className="flex w-full">{[[min,min===1?"minuto":"minutos"],[paginasAgora??"–",paginasAgora===1?"página":"páginas"],[dias,dias===1?"dia seguido":"dias seguidos"]].map(([n,r])=><div key={r} className="flex-1 text-center"><div className={`text-[28px] text-[color:var(--fc-acento)] ${numeros}`}>{n}</div><div className={`mt-1 text-[11px] ${suave}`}>{r}</div></div>)}</div>;
+  const numeros="font-revista font-normal leading-none tracking-[-.045em] tabular-nums";
+  const cartao="rounded-[24px] border border-[var(--fc-lin)] bg-[var(--fc-card)]";
+  const placar=(min:number,dias:number)=><div className={`flex w-full divide-x divide-[var(--fc-lin)] ${cartao} py-4`}>{[[min,min===1?"minuto":"minutos"],[paginasAgora??"–",paginasAgora===1?"página":"páginas"],[dias,dias===1?"dia seguido":"dias seguidos"]].map(([n,r])=><div key={r} className="flex-1 text-center"><div className={`text-[28px] text-[color:var(--fc-acento)] ${numeros}`}>{n}</div><div className={`mt-1 text-[11px] ${suave}`}>{r}</div></div>)}</div>;
   const visivel=`transition-opacity duration-700 ${visiveis?"":"pointer-events-none opacity-0 focus-within:opacity-100"}`;
   const perdido=<button type="button" onClick={()=>{if(window.confirm("descartar a sessão?"))descartar();}} className={cheio}>descartar a sessão</button>;
   return <div style={(dia?VARS_DIA:VARS_NOITE) as React.CSSProperties} className="fixed inset-0 z-50 overflow-x-hidden overflow-y-auto font-sans text-[color:var(--fc-texto)]" onPointerDown={()=>{if(correndo&&!controles)setTimeout(()=>setControles(true),0);}}>
     <CeuFoco dia={dia}/>
-    <div className="relative mx-auto flex h-dvh min-h-[600px] w-full max-w-[440px] flex-col items-center px-6 pt-[max(8px,env(safe-area-inset-top))] pb-[max(16px,env(safe-area-inset-bottom))] lg:grid lg:max-w-[1160px] lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:gap-x-12 lg:px-12 lg:py-8">
-      <h1 className="sr-only">foco</h1>
-      <header className={`relative z-10 flex h-14 w-full flex-none items-center justify-between gap-2 lg:col-span-2 ${visivel}`}>
-        <div className="flex flex-none items-center gap-1.5"><Link href="/inicio" aria-label="Sair do foco" className="grid size-10 flex-none place-items-center rounded-full bg-[var(--fc-vel)]"><Icone d="M6 6l12 12M18 6 6 18"/></Link><button type="button" aria-label={dia?"Cena de noite":"Cena de dia"} onClick={()=>atualizarPerfil({aparencia:dia?"escuro":"claro"})} className="grid size-10 flex-none place-items-center rounded-full bg-[var(--fc-vel)]"><Icone d={dia?"M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z":"M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"}/></button></div>
-        <div className="min-w-0 flex-1 text-center">
-          {fase==="preparar"?<h2 className={titulo}>{livro?<>hora de se <span className="text-[color:var(--fc-acento)]">aconchegar</span></>:"nenhum livro em andamento"}</h2>
-          :fase==="lendo"?<p className={`truncate text-[13px] ${suave}`}>{livro?.titulo}</p>
-          :fase==="pausa"?<h2 className={titulo}><span className="text-[color:var(--fc-acento)]">pausa</span> pro café</h2>
-          :fase==="terminar"?<h2 className={titulo}>{curta?"menos de um minuto":<>que leitura <span className="text-[color:var(--fc-acento)]">gostosa</span></>}</h2>
-          :<h2 className={titulo}>sessão <span className="text-[color:var(--fc-acento)]">guardada</span></h2>}
-        </div>
-        {fase==="preparar"&&registros.length?<button type="button" onClick={()=>setSessoes(true)} aria-label={resumo.semana?"Suas sessões, "+fmt(resumo.semana).trim()+" esta semana":"Suas sessões"} className="grid size-10 flex-none place-items-center rounded-full bg-[var(--fc-vel)]"><Icone d="M6 20v-6M12 20V5M18 20v-9"/></button>:<span className="w-10 flex-none"/>}
+    <div className="relative mx-auto flex min-h-dvh w-full max-w-[480px] flex-col px-5 pt-[max(8px,env(safe-area-inset-top))] pb-[max(16px,env(safe-area-inset-bottom))] lg:grid lg:max-w-[1120px] lg:grid-cols-[minmax(0,1.12fr)_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:gap-x-12 lg:px-10 lg:py-8">
+      <header className={`relative z-10 flex h-12 w-full flex-none items-center justify-between gap-2 lg:col-span-2 lg:mb-5 ${visivel}`}>
+        <Link href="/inicio" aria-label="Sair do foco" className="grid size-10 flex-none place-items-center rounded-full border border-[var(--fc-lin)] bg-[var(--fc-card)]"><Icone d="M15 18l-6-6 6-6"/></Link>
+        <h1 className="flex flex-1 items-center gap-2 font-revista text-[23px] italic tracking-tight text-[var(--fc-acento)]">modo foco <svg aria-hidden viewBox="0 0 24 24" className="size-4" fill="currentColor"><polygon points="12,.5 14.73,6.32 20.99,4.83 18.14,10.6 23.21,14.56 16.93,15.93 16.99,22.36 12,18.3 7.01,22.36 7.07,15.93 .79,14.56 5.86,10.6 3.01,4.83 9.27,6.32"/></svg></h1>
+        <button type="button" aria-label={dia?"Cena de noite":"Cena de dia"} onClick={()=>atualizarPerfil({aparencia:dia?"escuro":"claro"})} className="grid size-10 flex-none place-items-center rounded-full border border-[var(--fc-lin)] bg-[var(--fc-card)]"><Icone d={dia?"M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z":"M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"}/></button>
       </header>
-      {/* a cena é uma só, grande e parada; o que muda é o que está embaixo dela */}
-      <CenaFoco dia={dia} pose={fase==="fim"?"apagado":fase==="pausa"?"cafe":fase==="lendo"||fase==="terminar"?"lendo":"inicio"}/>
-      <div role={fase==="terminar"?"dialog":undefined} aria-label={fase==="terminar"?"Terminar a sessão":undefined} aria-live={fase==="fim"?"polite":undefined} className="relative z-10 flex min-h-[216px] w-full flex-1 flex-col items-center justify-end lg:max-w-[420px] lg:justify-center lg:self-center">
+      <div className="relative flex min-w-0 flex-none flex-col lg:justify-center">
+        <div className="relative z-10 pt-3 lg:pt-0">
+          {fase==="preparar"?<h2 className={titulo}>{livro?<>um tempo <em className="font-normal text-[var(--fc-acento)]">pra ler.</em></>:"escolha sua leitura"}</h2>
+          :fase==="lendo"?<p className={`truncate font-revista text-[20px] ${suave}`}>{livro?.titulo}</p>
+          :fase==="pausa"?<h2 className={titulo}>uma pequena <em className="text-[var(--fc-acento)]">pausa.</em></h2>
+          :fase==="terminar"?<h2 className={titulo}>{curta?"menos de um minuto":<>mais um capítulo <em className="text-[var(--fc-acento)]">do dia.</em></>}</h2>
+          :<h2 className={titulo}>tempo bem <em className="text-[var(--fc-acento)]">guardado.</em></h2>}
+        </div>
+        <div className={`relative -mx-2 flex flex-1 items-center justify-center overflow-hidden lg:mx-0 lg:[&>div]:!h-[min(66dvh,620px)] ${fase==="lendo"||fase==="pausa"?"[&>div]:!h-[clamp(280px,calc(100dvh-340px),540px)]":"[&>div]:!h-[clamp(200px,calc(100dvh-510px),380px)]"}`}>
+          <CenaFoco dia={dia} pose={fase==="fim"?"apagado":fase==="pausa"?"cafe":fase==="lendo"||fase==="terminar"?"lendo":"inicio"}/>
+        </div>
+      </div>
+      <div role={fase==="terminar"?"dialog":undefined} aria-label={fase==="terminar"?"Terminar a sessão":undefined} aria-live={fase==="fim"?"polite":undefined} className="relative z-10 flex min-w-0 flex-1 flex-col items-center justify-end lg:w-full lg:max-w-[460px] lg:justify-center lg:self-center">
         {fase==="preparar"?<>
-        {livro?<div className="relative z-10 flex w-full flex-none flex-col items-center">
+        {livro?<div className={`relative z-10 flex w-full flex-none flex-col items-center p-3.5 sm:p-5 ${cartao}`}>
           <div className="flex w-full items-center gap-3">
             {trocando?<div role="radiogroup" aria-label="Livro da sessão" className="flex min-w-0 flex-1 gap-2.5 overflow-x-auto p-0.5">{lendo.map(l=><button key={l.id} type="button" role="radio" aria-checked={l.id===livro.id} aria-label={l.titulo} onClick={()=>{setLivroId(l.id);setTrocando(false);}} className={`flex-none rounded-[4px] p-0.5 ${l.id===livro.id?"ring-2 ring-[#f1dfa0]":"opacity-60"}`}><CapaLivro titulo={l.titulo} capa={l.capa} cor={corDoLivro(l.id)} className="w-10"/></button>)}</div>:<>
-              <CapaLivro key={livro.id} titulo={livro.titulo} capa={livro.capa} cor={corDoLivro(livro.id)} carregarLogo className="w-10 [&>span:last-child]:!text-[6px]"/>
-              <div className="min-w-0 flex-1"><div className="truncate text-[15px] font-medium">{livro.titulo}</div><div className={`truncate text-[12px] ${suave}`}>{progresso.unidade==="pagina"&&progresso.atual?"você parou na página "+progresso.atual:livro.autor}</div></div>
-              {lendo.length>1?<button type="button" onClick={()=>setTrocando(true)} className={`min-h-11 flex-none text-[12px] ${suave}`}>trocar</button>:null}
+              <CapaLivro key={livro.id} titulo={livro.titulo} capa={livro.capa} cor={corDoLivro(livro.id)} carregarLogo className="w-11 [&>span:last-child]:!text-[6px]"/>
+              <div className="min-w-0 flex-1"><div className="mb-0.5 text-[10px] font-bold lowercase tracking-wide text-[var(--fc-acento)]">lendo agora</div><div className="truncate font-revista text-[18px] leading-tight">{livro.titulo}</div><div className={`truncate text-[12px] ${suave}`}>{progresso.unidade==="pagina"&&progresso.atual?"você parou na página "+progresso.atual:livro.autor}</div></div>
+              {lendo.length>1?<button type="button" onClick={()=>setTrocando(true)} className="min-h-10 flex-none rounded-full bg-[var(--fc-vel)] px-3 text-[12px] font-semibold text-[var(--fc-acento)]">trocar</button>:null}
             </>}
           </div>
-          <div role="radiogroup" aria-label="Tempo da sessão" className="mt-3 flex w-full items-end justify-between border-t border-[color:var(--fc-lin)] pt-2">{[15,25,45,0].map(m=><button key={m} type="button" role="radio" aria-checked={meta===m} aria-label={m?m+" minutos":"sem limite"} onClick={()=>setMeta(m)} className={`flex h-14 flex-1 flex-col items-center justify-center transition-colors ${meta===m?"text-[color:var(--fc-acento)]":"text-[color:var(--fc-texto)]/45"}`}><span className={`text-[30px] ${numeros}`}>{m||"∞"}</span><span className="mt-1 text-[10px]">{m?"min":"livre"}</span></button>)}</div>
-          <label className={`relative mt-1 flex min-h-11 items-center gap-2 rounded-full px-4 text-[13px] ${suave} has-[:focus-visible]:bg-[var(--fc-vel)]`}><Icone d={SOM_ICONE}/><span>{som==="silencio"?"silêncio":SONS.find(x=>x.id===som)?.nome.toLowerCase()}</span><span aria-hidden>⌄</span><select aria-label="Som ambiente" value={som} onClick={destravar} onChange={e=>escolherSom(e.target.value as SomFoco)} className="absolute inset-0 size-full cursor-pointer text-[16px] text-[#272725] opacity-0">{SONS.map(x=><option key={x.id} value={x.id}>{x.id==="silencio"?"silêncio":x.nome.toLowerCase()}</option>)}</select></label>
-          <button type="button" onClick={iniciar} className={cheio+" mt-2"}>começar a ler</button>
-        </div>:<div className="relative z-10 w-full flex-none text-center"><p className={`mb-4 text-[14px] ${suave}`}>marque um livro como lendo na estante e volte aqui.</p><Link href="/estantes" className={cheio}>escolher um livro</Link></div>}
+          <div className="mt-3 w-full border-t border-[var(--fc-lin)] pt-3">
+            <p className="mb-2 text-[12px] font-semibold">quanto tempo vamos ler?</p>
+            <div role="radiogroup" aria-label="Tempo da sessão" className="grid grid-cols-4 gap-1.5">{[15,25,45,0].map(m=><button key={m} type="button" role="radio" aria-checked={meta===m} aria-label={m?m+" minutos":"sem limite"} onClick={()=>setMeta(m)} className={`flex h-[57px] min-w-0 flex-col items-center justify-center rounded-[13px] border transition-colors ${meta===m?"border-transparent bg-[var(--fc-chip)] text-[var(--fc-texto)]":"border-[var(--fc-lin)] text-[var(--fc-suave)]"}`}><span className={`text-[26px] ${numeros}`}>{m||"∞"}</span><span className="mt-0.5 text-[10px] font-semibold">{m?"min":"livre"}</span></button>)}</div>
+          </div>
+          <label className="relative mt-3 flex min-h-11 w-full items-center gap-2.5 rounded-[13px] bg-[var(--fc-vel)] px-3 text-[12px] has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-[var(--fc-acento)]"><Icone d={SOM_ICONE}/><span className="flex-1 font-semibold">som ambiente</span><span className={suave}>{som==="silencio"?"silêncio":SONS.find(x=>x.id===som)?.nome.toLowerCase()}</span><span aria-hidden>⌄</span><select aria-label="Som ambiente" value={som} onClick={destravar} onChange={e=>escolherSom(e.target.value as SomFoco)} className="absolute inset-0 size-full cursor-pointer text-[16px] text-[#272725] opacity-0">{SONS.map(x=><option key={x.id} value={x.id}>{x.id==="silencio"?"silêncio":x.nome.toLowerCase()}</option>)}</select></label>
+          <button type="button" onClick={iniciar} className={cheio+" mt-3"}>começar a ler</button>
+        </div>:<div className={`relative z-10 w-full flex-none p-5 text-center ${cartao}`}><p className={`mb-4 text-[14px] ${suave}`}>marque um livro como lendo na estante e volte aqui.</p><Link href="/estantes" className={cheio}>escolher um livro</Link></div>}
+        <button type="button" onClick={()=>{setAbaSessoes("atividade");setSessoes(true);}} className="mt-3 flex w-full items-center justify-between gap-2 rounded-[17px] border border-[var(--fc-lin)] px-3.5 py-2.5 text-left text-[12px]"><span className="font-semibold text-[var(--fc-acento)]">seu tempo de leitura</span><span className={suave}>{fmt(resumo.hoje).trim()} hoje <span aria-hidden> ›</span></span></button>
         </>:fase==="lendo"?<>
         <div className="relative z-10 mb-5 flex flex-none flex-col items-center">
-          <p aria-live="off" className={`text-[clamp(56px,18vw,72px)] ${numeros}`}>{alvo&&ms>alvo?"+":""}{relogio(alvo?Math.abs(alvo-ms):ms)}</p>
+          <p aria-live="off" className={`text-[clamp(64px,21vw,104px)] text-[var(--fc-acento)] ${numeros}`}>{alvo&&ms>alvo?"+":""}{relogio(alvo?Math.abs(alvo-ms):ms)}</p>
           <p className={`mt-1 flex items-center gap-3 text-[13px] ${suave}`} aria-live="polite">{!livro?"esse livro não está mais na estante":chegou?"tempo cumprido, pode continuar":sessao?.meta?"de "+sessao.meta+" minutos":"sem limite"}{livro&&sessao?.meta?<button type="button" onClick={maisTempo} className={`min-h-8 font-semibold text-[color:var(--fc-acento)] ${visivel}`}>+5 min</button>:null}</p>
+          {alvo>0?<div role="progressbar" aria-label="Tempo da sessão" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.min(100,Math.round(ms/alvo*100))} className="mt-4 h-1.5 w-48 overflow-hidden rounded-full bg-[var(--fc-vel)]"><div className="h-full rounded-full bg-[var(--fc-acento)]" style={{width:Math.min(100,ms/alvo*100)+"%"}}/></div>:null}
         </div>
         {livro?<div className={`relative z-10 flex flex-none items-center gap-6 ${visivel}`}>
           {somBloqueado&&som!=="silencio"?<button type="button" aria-label="Ligar o som" onClick={()=>tocarSom(som)} className={redondo+" opacity-50"}><Icone d={SOM_ICONE}/></button>:<label className={`relative ${redondo} has-[:focus-visible]:bg-[var(--fc-vel)]`}><Icone d={som==="silencio"?"M4 10v4h4l5 4V6l-5 4zM17 10l4 4m0-4-4 4":SOM_ICONE}/><select aria-label="Som ambiente" value={som} onClick={destravar} onChange={e=>escolherSom(e.target.value as SomFoco)} className="absolute inset-0 size-full cursor-pointer text-[16px] text-[#272725] opacity-0">{SONS.map(x=><option key={x.id} value={x.id}>{x.id==="silencio"?"silêncio":x.nome.toLowerCase()}</option>)}</select></label>}
-          <button type="button" aria-label="Pausar" onClick={pausar} className="grid size-[68px] place-items-center rounded-full bg-[#f1dfa0] text-[#3b0716]"><Icone grande d="M9 6v12M15 6v12"/></button>
+          <button type="button" aria-label="Pausar" onClick={pausar} className="grid size-[68px] place-items-center rounded-full bg-[var(--fc-button)] text-[var(--fc-on-button)]"><Icone grande d="M9 6v12M15 6v12"/></button>
           <button type="button" aria-label="Terminar" onClick={finalizar} className={redondo}><Icone d="M5 13l4 4L19 7"/></button>
         </div>:<div className="relative z-10 w-full">{perdido}</div>}
         </>:fase==="pausa"?<>
-        <p className={`relative z-10 flex-none text-[52px] opacity-80 ${numeros}`}>{alvo&&ms>alvo?"+":""}{relogio(alvo?Math.abs(alvo-ms):ms)}</p>
+        <p className={`relative z-10 flex-none text-[72px] text-[var(--fc-acento)] ${numeros}`}>{alvo&&ms>alvo?"+":""}{relogio(alvo?Math.abs(alvo-ms):ms)}</p>
         <div className="relative z-10 mt-5 w-full flex-none text-center">{livro?<><button type="button" onClick={continuar} className={cheio}><Icone d="M8 5l11 7-11 7z"/>voltar a ler</button><button type="button" onClick={finalizar} className={texto+" mt-2 font-bold"}>terminar por hoje</button></>:perdido}</div>
         </>:fase==="terminar"?<>
 
         {curta?<p className={`mt-2 flex-none text-[14px] ${suave}`}>sessões tão curtas não são guardadas.</p>:<>
           {placar(Math.floor(ms/60000),seguidos(registros))}
-          <label className="mt-2 flex w-full flex-none items-center justify-between gap-3 border-t border-[color:var(--fc-lin)] pt-1 text-[13px]">{progresso.unidade==="pagina"?"parei na página":progresso.unidade==="capitulo"?"parei no capítulo":progresso.unidade==="tempo"?"minutos do áudio ouvidos":"por cento lido"}<input type="number" inputMode="numeric" min={progresso.atual} max={progresso.max||undefined} step={1} value={valor} onChange={e=>setValor(e.target.value)} placeholder={String(progresso.atual)} className="w-24 rounded-none border-b border-[color:var(--fc-lin2)] bg-transparent text-right font-sans !text-[24px] !font-extralight text-[color:var(--fc-acento)] !outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none placeholder:text-[color:var(--fc-suave)] focus:border-[color:var(--fc-acento)]"/></label>
+          <label className={`mt-3 flex w-full flex-none items-center justify-between gap-3 px-4 py-2 text-[13px] ${cartao}`}>{progresso.unidade==="pagina"?"parei na página":progresso.unidade==="capitulo"?"parei no capítulo":progresso.unidade==="tempo"?"minutos do áudio ouvidos":"por cento lido"}<input type="number" inputMode="numeric" min={progresso.atual} max={progresso.max||undefined} step={1} value={valor} onChange={e=>setValor(e.target.value)} placeholder={String(progresso.atual)} className="w-24 rounded-lg border border-[color:var(--fc-lin2)] bg-[var(--fc-vel)] px-2 py-1 text-right font-revista !text-[24px] !font-normal text-[color:var(--fc-acento)] !outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none placeholder:text-[color:var(--fc-suave)] focus:border-[color:var(--fc-acento)]"/></label>
           {invalido?<p role="alert" className="mt-1 flex-none text-[13px]">use um número inteiro a partir de {progresso.atual}{progresso.max?" e até "+progresso.max:""}.</p>:null}
           <button type="button" onClick={salvar} disabled={invalido||!livro} className={cheio+" mt-3"}>guardar</button>
         </>}
@@ -164,19 +174,44 @@ function Foco(){
         {placar(resultado!.minutos,resultado!.dias)}
         <p className={`mt-3 flex flex-none items-center gap-2 text-center text-[12.5px] ${suave}`}>{resultado!.selos.length?"selo novo: "+resultado!.selos.join(", ").toLowerCase():resultado!.estrela?"você acendeu mais uma estrela esta semana":"sua estrela de hoje segue acesa"}</p>
         <Link href={`/livro/${encodeURIComponent(resultado!.id)}`} className={cheio+" mt-4"}>abrir o livro</Link>
-        <div className="flex w-full flex-none justify-between"><button type="button" onClick={()=>setResultado(null)} className={texto}>ler mais</button><button type="button" onClick={()=>{setResultado(null);setSessoes(true);}} className={texto}>ver suas sessões</button></div>
+        <div className="flex w-full flex-none justify-between"><button type="button" onClick={()=>setResultado(null)} className={texto}>ler mais</button><button type="button" onClick={()=>{setResultado(null);setAbaSessoes("atividade");setSessoes(true);}} className={texto}>ver suas sessões</button></div>
         </>}
       </div>
     </div>
-    {sessoes?<div className="fixed inset-0 z-10 overflow-y-auto bg-creme text-ameixa"><div className="mx-auto max-w-[720px] space-y-8 px-5 pt-[max(8px,env(safe-area-inset-top))] pb-16">
-      <header className="flex h-14 items-center justify-between"><h2 className="text-[26px] font-medium tracking-[-.02em]">suas sessões</h2><button type="button" autoFocus onClick={()=>setSessoes(false)} className="min-h-11 text-[15px] font-semibold text-bordo">fechar</button></header>
-      <section><p className="text-[44px] leading-none font-medium tracking-[-.04em] text-bordo">{fmt(resumo.semana)}</p><p className="mt-2 text-[15px]">nos últimos 7 dias, {fmt(resumo.total)} ao todo</p>
-        <div className="mt-5 flex h-32 items-end gap-2">{resumo.ultimos.map(d=><div key={d.chave} className="flex min-w-0 flex-1 flex-col items-center justify-end gap-1 text-[12px]"><span>{d.minutos||""}</span><span className="w-full rounded-[2px] bg-bordo" style={{height:Math.max(2,d.minutos/Math.max(1,...resumo.ultimos.map(x=>x.minutos))*72)}}/><span className="text-cinza">{d.dia}</span></div>)}</div></section>
-      <SelosFoco resumo={resumo}/>
-      <section><h2 className="mb-2 text-[17px] font-semibold text-ameixa">sessões</h2>
-        <ul className="divide-y divide-linha border-y border-linha">{registros.slice(0,100).map((s,i)=><li key={s.em+"-"+i}><Link href={`/livro/${encodeURIComponent(s.id)}`} className="flex items-center gap-3 py-3"><span className="min-w-0 flex-1"><span className="block truncate text-[15px] font-semibold">{s.titulo}</span><span className="text-[13px] text-cinza">{new Date(s.em).toLocaleDateString("pt-BR",{day:"numeric",month:"long"})}{s.paginas?", "+s.paginas+(s.paginas===1?" página":" páginas"):""}</span></span><span className="flex-none text-[15px] text-bordo">{fmt(s.minutos)}</span></Link></li>)}</ul>
-      </section>
-    </div></div>:null}
+    {sessoes?<div role="dialog" aria-label="Suas sessões" className="fixed inset-0 z-20 overflow-y-auto bg-[var(--fc-bg)] text-[var(--fc-texto)]">
+      <div className="mx-auto max-w-[940px] px-5 pt-[max(8px,env(safe-area-inset-top))] pb-[max(32px,env(safe-area-inset-bottom))] lg:px-10 lg:pt-8">
+        <header className="mb-4 flex min-h-12 items-center justify-between gap-3">
+          <button type="button" autoFocus aria-label="Voltar ao foco" onClick={()=>setSessoes(false)} className="grid size-10 flex-none place-items-center rounded-full border border-[var(--fc-lin)] bg-[var(--fc-card)]"><Icone d="M15 18l-6-6 6-6"/></button>
+          <h2 className="flex-1 font-revista text-[26px] italic text-[var(--fc-acento)]">meu tempo de leitura</h2>
+        </header>
+        <div role="tablist" aria-label="Seu tempo de leitura" className="mb-5 flex gap-2 border-b border-[var(--fc-lin)]">
+          {(["atividade","selos"] as const).map(aba=><button key={aba} type="button" role="tab" id={`foco-tab-${aba}`} aria-controls={`foco-panel-${aba}`} aria-selected={abaSessoes===aba} onClick={()=>setAbaSessoes(aba)} className={`min-h-11 flex-1 border-b-2 px-3 text-[14px] font-semibold lg:flex-none lg:px-8 ${abaSessoes===aba?"border-[var(--fc-acento)] text-[var(--fc-acento)]":"border-transparent text-[var(--fc-suave)]"}`}>{aba==="atividade"?"atividade":"selos"}</button>)}
+        </div>
+        {abaSessoes==="atividade"?<div role="tabpanel" id="foco-panel-atividade" aria-labelledby="foco-tab-atividade" className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+          <div className="space-y-3">
+            <section className={`${cartao} p-5`}>
+              <div className="flex items-start justify-between gap-3">
+                <div><h3 className="font-revista text-[22px] leading-tight">últimos 7 dias</h3><p className={`mt-2 text-[42px] text-[var(--fc-acento)] ${numeros}`}>{fmt(resumo.semana).trim()}</p></div>
+                <svg aria-hidden viewBox="0 0 24 24" className="size-10 shrink-0 text-[var(--fc-acento)]" fill="currentColor"><polygon points="12,.5 14.73,6.32 20.99,4.83 18.14,10.6 23.21,14.56 16.93,15.93 16.99,22.36 12,18.3 7.01,22.36 7.07,15.93 .79,14.56 5.86,10.6 3.01,4.83 9.27,6.32"/></svg>
+              </div>
+              <div className="mt-5 grid grid-cols-7 gap-1.5 sm:gap-3">{resumo.ultimos.map((d,i)=><div key={d.chave} title={d.dia+": "+d.minutos+" min"} className="flex min-w-0 flex-col items-center gap-1.5 text-[11px]">
+                <div className="flex h-[104px] w-full flex-col items-center justify-end gap-1"><span className="font-semibold tabular-nums">{d.minutos||"–"}</span><div className="flex h-[78px] w-full max-w-10 items-end overflow-hidden rounded-[10px] bg-[var(--fc-vel)]"><div className={`w-full rounded-[10px] ${i===6?"bg-[var(--fc-acento)]":dia?"bg-[#ECAABB]":"bg-[#946479]"}`} style={{height:d.minutos?Math.max(5,d.minutos/Math.max(1,...resumo.ultimos.map(x=>x.minutos))*100)+"%":"0%"}}/></div></div>
+                <span className={i===6?"font-bold text-[var(--fc-acento)]":suave}>{i===6?"hoje":d.dia}</span>
+              </div>)}</div>
+            </section>
+            <div className="grid grid-cols-2 gap-3">
+              <div className={`rounded-[20px] p-4 ${dia?"bg-[#F1DFA0] text-[#75132C]":"bg-[#453729] text-[#F1DFA0]"}`}><p className={`text-[30px] ${numeros}`}>{fmt(resumo.total).trim()}</p><p className="mt-2 text-[12px] font-medium">tempo total</p></div>
+              <div className={`rounded-[20px] p-4 ${dia?"bg-[#D5DD76] text-[#383C20]":"bg-[#3B422C] text-[#D5DD76]"}`}><p className={`text-[30px] ${numeros}`}>{resumo.dias}</p><p className="mt-2 text-[12px] font-medium">{resumo.dias===1?"dia de leitura":"dias de leitura"}</p></div>
+            </div>
+            <button type="button" onClick={()=>setAbaSessoes("selos")} className={`flex w-full items-center justify-between gap-2 px-4 py-3 text-left ${cartao}`}><span className="font-revista text-[19px]">seus selos de foco</span><span className="text-[12px] font-bold text-[var(--fc-acento)]">{resumo.selos.filter(x=>x.conquistado).length}/{resumo.selos.length} ›</span></button>
+          </div>
+          <section className={`${cartao} p-4 sm:p-5`}><h3 className="mb-3 font-revista text-[23px]">sessões de leitura</h3>
+            {registros.length?<ul className="divide-y divide-[var(--fc-lin)]">{registros.slice(0,maisRegistros?100:6).map((s,i)=>{const l=livros.find(l=>l.id===s.id);return <li key={s.em+"-"+i}><Link href={`/livro/${encodeURIComponent(s.id)}`} className="flex min-h-[66px] items-center gap-3 py-2.5"><CapaLivro titulo={s.titulo} capa={l?.capa} cor={corDoLivro(s.id)} className="w-8 shrink-0"/><span className="min-w-0 flex-1"><span className="block truncate font-revista text-[16px] leading-tight">{s.titulo}</span><span className={`mt-1 block text-[11px] ${suave}`}>{new Date(s.em).toLocaleDateString("pt-BR",{day:"numeric",month:"short"})}{s.paginas?", "+s.paginas+(s.paginas===1?" página":" páginas"):""}</span></span><span className="flex-none rounded-full bg-[var(--fc-vel)] px-2.5 py-1.5 text-[11px] font-bold text-[var(--fc-acento)]">{fmt(s.minutos).trim()}</span></Link></li>})}</ul>:<p className={`py-5 text-[13px] ${suave}`}>suas sessões vão aparecer aqui depois da primeira leitura.</p>}
+            {registros.length>6?<button type="button" className="mt-2 min-h-11 w-full rounded-full border border-[var(--fc-lin)] text-[13px] font-semibold text-[var(--fc-acento)]" onClick={()=>setMaisRegistros(v=>!v)}>{maisRegistros?"mostrar menos":"ver mais sessões"}</button>:null}
+          </section>
+        </div>:<div role="tabpanel" id="foco-panel-selos" aria-labelledby="foco-tab-selos" className={`mx-auto max-w-[620px] p-4 sm:p-7 ${cartao}`}><SelosFoco resumo={resumo}/></div>}
+      </div>
+    </div>:null}
   </div>;
 }
 export default function FocoPage(){const hidratado=useHidratado();return <AppShell aba="foco" menuCelular={false}>{hidratado?<Suspense fallback={null}><Foco/></Suspense>:null}</AppShell>;}
