@@ -45,7 +45,7 @@ function Foco(){
   const [som,setSom]=useState<SomFoco>(sessao?.som??"silencio");
   const [terminando,setTerminando]=useState(false),[valor,setValor]=useState("");
   const [sessoes,setSessoes]=useState(false),[trocando,setTrocando]=useState(false);
-  const [abaSessoes,setAbaSessoes]=useState<"atividade"|"selos">("atividade"),[maisRegistros,setMaisRegistros]=useState(false);
+  const [maisRegistros,setMaisRegistros]=useState(false);
   const [resultado,setResultado]=useState<{minutos:number;titulo:string;paginas?:number;id:string;selos:string[];dias:number;estrela:boolean}|null>(null);
   const [controles,setControles]=useState(true),[,setTique]=useState(0);
   const salvando=useRef(false),avisou=useRef(false);
@@ -115,6 +115,7 @@ function Foco(){
         <Link href="/inicio" aria-label="Sair do foco" className="grid size-10 flex-none place-items-center rounded-full border border-[var(--fc-lin)] bg-[var(--fc-card)]"><Icone d="M15 18l-6-6 6-6"/></Link>
         <h1 className="flex flex-1 items-center gap-2 font-revista text-[23px] italic tracking-tight text-[var(--fc-acento)]">modo foco <svg aria-hidden viewBox="0 0 24 24" className="size-4" fill="currentColor"><polygon points="12,.5 14.73,6.32 20.99,4.83 18.14,10.6 23.21,14.56 16.93,15.93 16.99,22.36 12,18.3 7.01,22.36 7.07,15.93 .79,14.56 5.86,10.6 3.01,4.83 9.27,6.32"/></svg></h1>
         <button type="button" aria-label={dia?"Cena de noite":"Cena de dia"} onClick={()=>atualizarPerfil({aparencia:dia?"escuro":"claro"})} className="grid size-10 flex-none place-items-center rounded-full border border-[var(--fc-lin)] bg-[var(--fc-card)]"><Icone d={dia?"M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z":"M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"}/></button>
+        {fase==="preparar"?<button type="button" onClick={()=>setSessoes(true)} aria-label="Ver histórico e selos de foco" title="Histórico e selos" className="grid size-10 flex-none place-items-center rounded-full border border-[var(--fc-lin)] bg-[var(--fc-card)]"><Icone d="M4 19h16M7 15v-4M12 15V5M17 15V8"/></button>:null}
       </header>
       <div className="relative flex min-w-0 flex-none flex-col lg:justify-center">
         <div className="relative z-10 pt-3 lg:pt-0">
@@ -145,7 +146,7 @@ function Foco(){
           <label className="relative mt-3 flex min-h-11 w-full items-center gap-2.5 rounded-[13px] bg-[var(--fc-vel)] px-3 text-[12px] has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-[var(--fc-acento)]"><Icone d={SOM_ICONE}/><span className="flex-1 font-semibold">som ambiente</span><span className={suave}>{som==="silencio"?"silêncio":SONS.find(x=>x.id===som)?.nome.toLowerCase()}</span><span aria-hidden>⌄</span><select aria-label="Som ambiente" value={som} onClick={destravar} onChange={e=>escolherSom(e.target.value as SomFoco)} className="absolute inset-0 size-full cursor-pointer text-[16px] text-[#272725] opacity-0">{SONS.map(x=><option key={x.id} value={x.id}>{x.id==="silencio"?"silêncio":x.nome.toLowerCase()}</option>)}</select></label>
           <button type="button" onClick={iniciar} className={cheio+" mt-3"}>começar a ler</button>
         </div>:<div className={`relative z-10 w-full flex-none p-5 text-center ${cartao}`}><p className={`mb-4 text-[14px] ${suave}`}>marque um livro como lendo na estante e volte aqui.</p><Link href="/estantes" className={cheio}>escolher um livro</Link></div>}
-        <button type="button" onClick={()=>{setAbaSessoes("atividade");setSessoes(true);}} className="mt-3 flex w-full items-center justify-between gap-2 rounded-[17px] border border-[var(--fc-lin)] px-3.5 py-2.5 text-left text-[12px]"><span className="font-semibold text-[var(--fc-acento)]">seu tempo de leitura</span><span className={suave}>{fmt(resumo.hoje).trim()} hoje <span aria-hidden> ›</span></span></button>
+
         </>:fase==="lendo"?<>
         <div className="relative z-10 mb-5 flex flex-none flex-col items-center">
           <p aria-live="off" className={`text-[clamp(64px,21vw,104px)] text-[var(--fc-acento)] ${numeros}`}>{alvo&&ms>alvo?"+":""}{relogio(alvo?Math.abs(alvo-ms):ms)}</p>
@@ -174,7 +175,7 @@ function Foco(){
         {placar(resultado!.minutos,resultado!.dias)}
         <p className={`mt-3 flex flex-none items-center gap-2 text-center text-[12.5px] ${suave}`}>{resultado!.selos.length?"selo novo: "+resultado!.selos.join(", ").toLowerCase():resultado!.estrela?"você acendeu mais uma estrela esta semana":"sua estrela de hoje segue acesa"}</p>
         <Link href={`/livro/${encodeURIComponent(resultado!.id)}`} className={cheio+" mt-4"}>abrir o livro</Link>
-        <div className="flex w-full flex-none justify-between"><button type="button" onClick={()=>setResultado(null)} className={texto}>ler mais</button><button type="button" onClick={()=>{setResultado(null);setAbaSessoes("atividade");setSessoes(true);}} className={texto}>ver suas sessões</button></div>
+        <div className="flex w-full flex-none justify-between"><button type="button" onClick={()=>setResultado(null)} className={texto}>ler mais</button><button type="button" onClick={()=>{setResultado(null);setSessoes(true);}} className={texto}>ver suas sessões</button></div>
         </>}
       </div>
     </div>
@@ -184,10 +185,7 @@ function Foco(){
           <button type="button" autoFocus aria-label="Voltar ao foco" onClick={()=>setSessoes(false)} className="grid size-10 flex-none place-items-center rounded-full border border-[var(--fc-lin)] bg-[var(--fc-card)]"><Icone d="M15 18l-6-6 6-6"/></button>
           <h2 className="flex-1 font-revista text-[26px] italic text-[var(--fc-acento)]">meu tempo de leitura</h2>
         </header>
-        <div role="tablist" aria-label="Seu tempo de leitura" className="mb-5 flex gap-2 border-b border-[var(--fc-lin)]">
-          {(["atividade","selos"] as const).map(aba=><button key={aba} type="button" role="tab" id={`foco-tab-${aba}`} aria-controls={`foco-panel-${aba}`} aria-selected={abaSessoes===aba} onClick={()=>setAbaSessoes(aba)} className={`min-h-11 flex-1 border-b-2 px-3 text-[14px] font-semibold lg:flex-none lg:px-8 ${abaSessoes===aba?"border-[var(--fc-acento)] text-[var(--fc-acento)]":"border-transparent text-[var(--fc-suave)]"}`}>{aba==="atividade"?"atividade":"selos"}</button>)}
-        </div>
-        {abaSessoes==="atividade"?<div role="tabpanel" id="foco-panel-atividade" aria-labelledby="foco-tab-atividade" className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+        <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-5">
           <div className="space-y-3">
             <section className={`${cartao} p-5`}>
               <div className="flex items-start justify-between gap-3">
@@ -203,13 +201,13 @@ function Foco(){
               <div className={`rounded-[20px] p-4 ${dia?"bg-[#F1DFA0] text-[#75132C]":"bg-[#453729] text-[#F1DFA0]"}`}><p className={`text-[30px] ${numeros}`}>{fmt(resumo.total).trim()}</p><p className="mt-2 text-[12px] font-medium">tempo total</p></div>
               <div className={`rounded-[20px] p-4 ${dia?"bg-[#D5DD76] text-[#383C20]":"bg-[#3B422C] text-[#D5DD76]"}`}><p className={`text-[30px] ${numeros}`}>{resumo.dias}</p><p className="mt-2 text-[12px] font-medium">{resumo.dias===1?"dia de leitura":"dias de leitura"}</p></div>
             </div>
-            <button type="button" onClick={()=>setAbaSessoes("selos")} className={`flex w-full items-center justify-between gap-2 px-4 py-3 text-left ${cartao}`}><span className="font-revista text-[19px]">seus selos de foco</span><span className="text-[12px] font-bold text-[var(--fc-acento)]">{resumo.selos.filter(x=>x.conquistado).length}/{resumo.selos.length} ›</span></button>
           </div>
-          <section className={`${cartao} p-4 sm:p-5`}><h3 className="mb-3 font-revista text-[23px]">sessões de leitura</h3>
+          <section className={`min-w-0 p-4 sm:p-5 lg:col-start-2 lg:row-start-1 lg:row-span-2 ${cartao}`}><SelosFoco resumo={resumo}/></section>
+          <section className={`${cartao} p-4 sm:p-5 lg:col-start-1`}><h3 className="mb-3 font-revista text-[23px]">sessões de leitura</h3>
             {registros.length?<ul className="divide-y divide-[var(--fc-lin)]">{registros.slice(0,maisRegistros?100:6).map((s,i)=>{const l=livros.find(l=>l.id===s.id);return <li key={s.em+"-"+i}><Link href={`/livro/${encodeURIComponent(s.id)}`} className="flex min-h-[66px] items-center gap-3 py-2.5"><CapaLivro titulo={s.titulo} capa={l?.capa} cor={corDoLivro(s.id)} className="w-8 shrink-0"/><span className="min-w-0 flex-1"><span className="block truncate font-revista text-[16px] leading-tight">{s.titulo}</span><span className={`mt-1 block text-[11px] ${suave}`}>{new Date(s.em).toLocaleDateString("pt-BR",{day:"numeric",month:"short"})}{s.paginas?", "+s.paginas+(s.paginas===1?" página":" páginas"):""}</span></span><span className="flex-none rounded-full bg-[var(--fc-vel)] px-2.5 py-1.5 text-[11px] font-bold text-[var(--fc-acento)]">{fmt(s.minutos).trim()}</span></Link></li>})}</ul>:<p className={`py-5 text-[13px] ${suave}`}>suas sessões vão aparecer aqui depois da primeira leitura.</p>}
             {registros.length>6?<button type="button" className="mt-2 min-h-11 w-full rounded-full border border-[var(--fc-lin)] text-[13px] font-semibold text-[var(--fc-acento)]" onClick={()=>setMaisRegistros(v=>!v)}>{maisRegistros?"mostrar menos":"ver mais sessões"}</button>:null}
           </section>
-        </div>:<div role="tabpanel" id="foco-panel-selos" aria-labelledby="foco-tab-selos" className={`mx-auto max-w-[620px] p-4 sm:p-7 ${cartao}`}><SelosFoco resumo={resumo}/></div>}
+        </div>
       </div>
     </div>:null}
   </div>;
