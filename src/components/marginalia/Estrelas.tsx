@@ -2,6 +2,9 @@
 
 import { useId } from "react";
 
+// Mesmo desenho da estrela de sete pontas da assinatura visual (Pecas.tsx).
+const PONTOS_MARCA = "12,.5 14.73,6.32 20.99,4.83 18.14,10.6 23.21,14.56 16.93,15.93 16.99,22.36 12,18.3 7.01,22.36 7.07,15.93 .79,14.56 5.86,10.6 3.01,4.83 9.27,6.32";
+
 /** uma estrela em SVG, cheia, meia ou vazia (nas cores do tema) */
 export function Estrela({ cheio, tamanho }: { cheio: 0 | 0.5 | 1; tamanho: number }) {
   const id = useId();
@@ -12,19 +15,21 @@ export function Estrela({ cheio, tamanho }: { cheio: 0 | 0.5 | 1; tamanho: numbe
           <rect x="0" y="0" width={24 * cheio} height="24" />
         </clipPath>
       </defs>
-      <path
-        d="M12 2.8l2.75 5.9 6.45.75-4.78 4.4 1.28 6.37L12 17.05 6.3 20.22l1.28-6.37L2.8 9.45l6.45-.75z"
-        fill="none"
-        stroke="var(--color-bege)"
-        strokeWidth="1.3"
+      <polygon
+        points={PONTOS_MARCA}
+        fill="var(--color-bordo)"
+        fillOpacity=".13"
+        stroke="var(--color-bordo)"
+        strokeOpacity=".38"
+        strokeWidth=".55"
         strokeLinejoin="round"
       />
-      <path
+      <polygon
         clipPath={`url(#${id})`}
-        d="M12 2.8l2.75 5.9 6.45.75-4.78 4.4 1.28 6.37L12 17.05 6.3 20.22l1.28-6.37L2.8 9.45l6.45-.75z"
+        points={PONTOS_MARCA}
         fill="var(--color-bordo)"
         stroke="var(--color-bordo)"
-        strokeWidth="1.3"
+        strokeWidth=".55"
         strokeLinejoin="round"
       />
     </svg>
