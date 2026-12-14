@@ -1,4 +1,5 @@
 "use client";
+import { useEffect, useRef, useState } from "react";
 import type { LivroSalvo } from "@/lib/perfil-store";
 export type RegistroFoco={id:string;titulo:string;em:string;minutos:number;paginas?:number};
 export function historicoFoco(livros:LivroSalvo[]):RegistroFoco[]{return livros.flatMap(l=>(l.sessoes??[]).filter(s=>Number.isFinite(s.minutos)&&s.minutos>=1&&Number.isFinite(Date.parse(s.em))).map(s=>({...s,id:l.id,titulo:l.titulo}))).sort((a,b)=>b.em.localeCompare(a.em));}
@@ -38,7 +39,7 @@ function SeloFoco({ selo, indice }: { selo: ReturnType<typeof resumoFoco>["selos
     return `${50 + r * Math.sin(a)},${50 - r * Math.cos(a)}`;
   }).join(" ");
   return (
-    <svg aria-hidden viewBox="0 0 100 100" className="block w-full max-w-[104px]">
+    <svg aria-hidden viewBox="0 0 100 100" className="block size-[74px] shrink-0">
       <polygon points={borda} fill={selo.conquistado ? fundo : "var(--selo-apagado, #E9E6DD)"} stroke={selo.conquistado ? fundo : "#B9B7AD"} strokeWidth="1" strokeDasharray={selo.conquistado ? undefined : "3 2"} />
       <circle cx="50" cy="50" r="37" fill="none" stroke={selo.conquistado ? tinta : "#B9B7AD"} strokeOpacity=".45" strokeDasharray="2 2" />
       {!selo.conquistado && progresso > 0 ? <circle cx="50" cy="50" r="46" fill="none" stroke={VINHO} strokeWidth="2.5" pathLength="100" strokeDasharray={`${progresso * 100} 100`} strokeLinecap="round" transform="rotate(-90 50 50)" /> : null}
@@ -53,25 +54,39 @@ function SeloFoco({ selo, indice }: { selo: ReturnType<typeof resumoFoco>["selos
 }
 
 export function SelosFoco({resumo}:{resumo:ReturnType<typeof resumoFoco>}){
+ const faixa=useRef<HTMLDivElement>(null);
+ const [limites,setLimites]=useState({inicio:true,fim:false});
+ useEffect(()=>{
+  const el=faixa.current;if(!el)return;
+  const atualizar=()=>setLimites({inicio:el.scrollLeft<=2,fim:el.scrollLeft+el.clientWidth>=el.scrollWidth-2});
+  atualizar();el.addEventListener("scroll",atualizar,{passive:true});
+  const observar=typeof ResizeObserver!=="undefined"?new ResizeObserver(atualizar):null;
+  observar?.observe(el);
+  return()=>{el.removeEventListener("scroll",atualizar);observar?.disconnect();};
+ },[]);
+ const navegar=(direcao:number)=>faixa.current?.scrollBy({left:direcao*124});
  const qtd=resumo.selos.filter(s=>s.conquistado).length;
  const fracao=(x:typeof resumo.selos[number])=>x.conquistado?2:Math.min(1,x.valor/x.limite);
  const ordem=[...resumo.selos].sort((a,b)=>fracao(b)-fracao(a));
  const proximo=ordem.find(x=>!x.conquistado&&x.valor>0);
  return (
   <section>
-   <div className="flex items-baseline justify-between gap-2">
-    <h2 className="font-revista text-[23px] text-ameixa">selos de foco</h2>
-    <span className="text-xs font-semibold text-bordo">{qtd} de {resumo.selos.length}</span>
+   <div className="flex items-center justify-between gap-2">
+    <div className="min-w-0"><h2 className="font-revista text-[21px] leading-tight text-ameixa">selos de foco</h2><p className="mt-1 text-[11px] font-semibold text-bordo">{qtd} de {resumo.selos.length} conquistados</p></div>
+    <div className="flex shrink-0 gap-1.5">
+     <button type="button" disabled={limites.inicio} onClick={()=>navegar(-1)} aria-label="Selos anteriores" className="grid size-9 place-items-center rounded-full border border-linha text-bordo disabled:opacity-30"><svg aria-hidden className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
+     <button type="button" disabled={limites.fim} onClick={()=>navegar(1)} aria-label="Próximos selos" className="grid size-9 place-items-center rounded-full border border-linha text-bordo disabled:opacity-30"><svg aria-hidden className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m9 18 6-6-6-6"/></svg></button>
+    </div>
    </div>
    {proximo?<p className="mt-1 text-[13px] text-cinza">quase lá: <span className="font-semibold text-bordo">{proximo.nome.toLowerCase()}</span></p>:null}
-   <div className="mt-4 grid grid-cols-3 gap-x-3 gap-y-5 sm:gap-x-5 lg:gap-6">
+   <div ref={faixa} tabIndex={0} aria-label="Coleção de selos, deslize para ver todos" className="mt-3 flex min-w-0 snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain scroll-smooth pb-2 motion-reduce:scroll-auto">
     {ordem.map(s=>(
-     <article key={s.id} className="flex min-w-0 flex-col items-center gap-1.5 text-center">
+     <article key={s.id} className="grid w-28 shrink-0 snap-start grid-rows-[74px_36px_20px_16px_4px] justify-items-center items-center gap-1 text-center">
       <SeloFoco selo={s} indice={resumo.selos.indexOf(s)} />
-      <h3 className="font-revista text-[14px] leading-tight text-ameixa">{s.nome.toLowerCase()}</h3>
-      <p className="text-[11px] text-cinza">{s.unidade==="min"?(s.limite>=60?(s.limite/60===1?"1 hora":s.limite/60+" horas"):s.limite+" min"):s.limite===1?s.limite+" "+s.unidade.replace("sessões","sessão").replace("dias seguidos","dia"):s.limite+" "+s.unidade}</p>
-      <span className="text-[10px] font-semibold text-bordo">{s.conquistado?"conquistado":s.unidade==="min"&&s.limite>=60?Math.floor(Math.min(s.valor,s.limite)/60)+" h / "+s.limite/60+" h":Math.min(s.valor,s.limite)+" / "+s.limite}</span>
-      <div role="progressbar" aria-label={s.nome} aria-valuemin={0} aria-valuemax={s.limite} aria-valuenow={Math.min(s.valor,s.limite)} className="h-1 w-full max-w-[92px] overflow-hidden rounded-full bg-linha"><div className="h-full rounded-full bg-bordo" style={{width:Math.min(100,s.valor/s.limite*100)+"%"}}/></div>
+      <h3 className="flex h-9 items-center justify-center px-1 text-[12px] font-semibold leading-[15px] text-ameixa">{s.nome.toLowerCase()}</h3>
+      <p className="flex h-5 items-center text-[10px] leading-tight text-cinza">{s.unidade==="min"?(s.limite>=60?(s.limite/60===1?"1 hora":s.limite/60+" horas"):s.limite+" min"):s.limite===1?s.limite+" "+s.unidade.replace("sessões","sessão").replace("dias seguidos","dia"):s.limite+" "+s.unidade}</p>
+      <span className="flex h-4 items-center text-[10px] font-semibold text-bordo">{s.conquistado?"conquistado":s.unidade==="min"&&s.limite>=60?Math.floor(Math.min(s.valor,s.limite)/60)+" h / "+s.limite/60+" h":Math.min(s.valor,s.limite)+" / "+s.limite}</span>
+      <div role="progressbar" aria-label={s.nome} aria-valuemin={0} aria-valuemax={s.limite} aria-valuenow={Math.min(s.valor,s.limite)} className="h-1 w-[86px] overflow-hidden rounded-full bg-linha"><div className="h-full rounded-full bg-bordo" style={{width:Math.min(100,s.valor/s.limite*100)+"%"}}/></div>
      </article>
     ))}
    </div>
