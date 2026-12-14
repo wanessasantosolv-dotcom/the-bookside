@@ -1,15 +1,11 @@
-import Link from "next/link";
 import { TelaAviso } from "@/components/ui/TelaAviso";
+import { BotaoLink } from "@/components/ui/Botao";
 
 export default function NaoEncontrada() {
   return (
-    <TelaAviso selo="página não encontrada" titulo="essa página saiu da estante." texto="o endereço pode estar errado, ou a página foi removida.">
-      <Link href="/inicio" className="flex h-12 items-center rounded-[6px] bg-bordo px-6 text-[14px] font-semibold text-creme hover:bg-bordo-suave">
-        Voltar ao início
-      </Link>
-      <Link href="/descobrir" className="flex h-12 items-center rounded-[6px] border border-bege px-6 text-[14px] font-semibold text-ameixa hover:border-bordo">
-        Descobrir livros
-      </Link>
+    <TelaAviso titulo="página não encontrada." texto="o endereço pode estar incorreto ou a página pode ter sido removida.">
+      <BotaoLink href="/inicio">voltar ao início</BotaoLink>
+      <BotaoLink href="/descobrir" variante="contorno">descobrir livros</BotaoLink>
     </TelaAviso>
   );
 }

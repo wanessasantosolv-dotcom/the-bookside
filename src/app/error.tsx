@@ -1,27 +1,24 @@
 "use client";
 
-import Link from "next/link";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { TelaAviso } from "@/components/ui/TelaAviso";
+import { Botao, BotaoLink } from "@/components/ui/Botao";
 
-/** Quando uma tela quebra: aviso em tela cheia (celular e computador), com tentar de novo. */
 export default function ErroGlobal({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
+  const [offline, setOffline] = useState(false);
+  useEffect(() => { console.error(error); }, [error]);
   useEffect(() => {
-    console.error(error);
-  }, [error]);
-  const offline = typeof navigator !== "undefined" && !navigator.onLine;
+    const atualizar = () => setOffline(!navigator.onLine);
+    atualizar();
+    window.addEventListener("online", atualizar);
+    window.addEventListener("offline", atualizar);
+    return () => { window.removeEventListener("online", atualizar); window.removeEventListener("offline", atualizar); };
+  }, []);
   return (
-    <TelaAviso
-      selo="algo deu errado"
-      titulo={offline ? "sem conexão agora." : "uma página ficou pelo caminho."}
-      texto={offline ? "confira a internet e tente de novo. nada do que você registrou se perdeu." : "não conseguimos abrir esta tela agora. pode ser um problema nosso: tente de novo daqui a pouco."}
-    >
-      <button type="button" onClick={reset} className="flex h-12 items-center rounded-[6px] bg-bordo px-6 text-[14px] font-semibold text-creme hover:bg-bordo-suave">
-        Tentar de novo
-      </button>
-      <Link href="/inicio" className="flex h-12 items-center rounded-[6px] border border-bege px-6 text-[14px] font-semibold text-ameixa hover:border-bordo">
-        Voltar ao início
-      </Link>
+    <TelaAviso titulo={offline ? "você está sem conexão." : "não conseguimos abrir esta tela."}
+      texto={offline ? "confira sua conexão com a internet e tente novamente." : "tente novamente ou volte ao início para continuar navegando."}>
+      <Botao onClick={reset}>tentar de novo</Botao>
+      <BotaoLink href="/inicio" variante="contorno">voltar ao início</BotaoLink>
     </TelaAviso>
   );
 }

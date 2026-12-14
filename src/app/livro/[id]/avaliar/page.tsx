@@ -1,5 +1,6 @@
 "use client";
 
+import { Carregamento } from "@/components/ui/EstadoVisual";
 import Link from "next/link";
 import { notFound, useParams, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -313,7 +314,7 @@ function Avaliar({ livro }: { livro: LivroSalvo }) {
   const perguntar = !leu && !contexto && !temFichaClube && !jaTemAlgo && (!salvo || salvo.status === "quero" || (salvo.status ?? "lendo") === "lendo");
   return <>
     <Cabecalho livro={livro} voltar={voltar} />
-    {vinculos === undefined && !falhou ? <p role="status" className="mt-7 text-[14px] text-cinza">Carregando sua ficha…</p>
+    {vinculos === undefined && !falhou ? <Carregamento texto="abrindo sua ficha…" className="mt-7" />
       : perguntar ? <JaLeu livro={livro} salvo={salvo} aoDizerQueLeu={() => setLeu(true)} />
       : <Ficha livro={livro} salvo={salvo} vinculos={vinculos ?? []} semClubes={falhou} contexto={contexto?.l.id} terminou={leu || !!temFichaClube || !!contexto} voltar={voltar} />}
   </>;

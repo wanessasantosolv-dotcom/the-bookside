@@ -1,5 +1,6 @@
 "use client";
 
+import { Carregamento } from "@/components/ui/EstadoVisual";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { AppShell } from "@/components/AppShell";
@@ -91,7 +92,7 @@ export function Listas() {
             ) : null}
           </div>
         ) : publicas === null ? (
-          <p role="status" className="text-[14px] text-cinza">carregando…</p>
+          <Carregamento texto="abrindo listas…" />
         ) : destaque ? (
           <div className="space-y-5">
             <ListaGrande href={item(destaque).href} nome={destaque.estante.nome} info={`de ${destaque.criador} · ${plural(destaque.livros.length)}${total(destaque) ? ` · salva por ${total(destaque)}` : ""}`} livros={destaque.livros} />

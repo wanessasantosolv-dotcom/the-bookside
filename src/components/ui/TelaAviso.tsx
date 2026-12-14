@@ -1,21 +1,17 @@
-import { Titulo } from "@/components/ui/Titulo";
 import type { ReactNode } from "react";
+import { MarcaEstado } from "@/components/ui/EstadoVisual";
 
-/**
- * Telas de aviso (erro, página não encontrada): ocupam a janela inteira em
- * qualquer tamanho, com o conteúdo centralizado (sem a moldura de celular).
- */
-export function TelaAviso({ selo, titulo, texto, children }: { selo: string; titulo: string; texto: string; children: ReactNode }) {
+export function TelaAviso({ titulo, texto, children }: { titulo: string; texto: string; children: ReactNode }) {
   return (
-    <main className="flex min-h-dvh w-full items-center justify-center bg-creme px-6 py-12 text-ameixa">
-      <div className="w-full max-w-[520px] text-center">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/brand/simbolo-rosa.png" alt="" className="mx-auto h-10 w-auto" />
-        <p className="mt-6 text-[12px] font-semibold text-bordo">{selo}</p>
-        <Titulo nivel="tela" className="mt-2">{titulo}</Titulo>
-        <p className="mx-auto mt-3 max-w-[40ch] text-[15px] text-tinta-suave">{texto}</p>
-        <div className="mt-7 flex flex-wrap justify-center gap-3">{children}</div>
-      </div>
+    <main className="flex min-h-dvh w-full items-center justify-center bg-creme px-6 pt-[max(32px,env(safe-area-inset-top))] pb-[max(32px,env(safe-area-inset-bottom))] text-ameixa">
+      <section aria-labelledby="titulo-aviso" className="w-full max-w-[390px] text-center">
+        <div className="mx-auto grid size-[84px] place-items-center rounded-[26px] bg-papel">
+          <MarcaEstado className="!size-12" />
+        </div>
+        <h1 id="titulo-aviso" className="mt-6 font-revista !text-[28px] !leading-[1.15] lg:!text-[32px]">{titulo}</h1>
+        <p className="mx-auto mt-3 max-w-[34ch] text-[14px] leading-relaxed text-cinza">{texto}</p>
+        <div className="mx-auto mt-6 flex max-w-[300px] flex-col gap-2.5">{children}</div>
+      </section>
     </main>
   );
 }

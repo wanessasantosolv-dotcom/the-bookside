@@ -1,5 +1,6 @@
 "use client";
 
+import { Carregamento } from "@/components/ui/EstadoVisual";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { CapaAuto } from "@/components/CapaAuto";
@@ -89,7 +90,7 @@ export function AmigosLendo() {
         <Link href="/pessoas" className="flex min-h-9 items-center text-[13px] font-bold text-bordo">ver todos</Link>
       </div>
       {consulta.carregando && !lista.length ? (
-        <p role="status" className="h-[132px] px-5 pt-3 text-[14px] text-cinza lg:px-0">Carregando</p>
+        <Carregamento texto="buscando leituras…" className="h-[132px]" />
       ) : lista.length ? (
         <>
           <ul className="mt-1 flex gap-3 overflow-x-auto px-5 pt-1 pb-1 [scrollbar-width:none] lg:gap-4 lg:px-0 lg:pt-2 lg:pb-2">

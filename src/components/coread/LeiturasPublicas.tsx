@@ -1,5 +1,6 @@
 "use client";
 
+import { Carregamento } from "@/components/ui/EstadoVisual";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -55,7 +56,7 @@ export function LeiturasPublicas() {
       </div>
       <p className="mb-3 text-[13px] text-tinta-suave">Encontre livros que outras pessoas estão lendo e participe.</p>
       <input value={busca} onChange={(e) => { setBusca(e.target.value); setExpandida(false); }} placeholder="buscar por livro ou autor" aria-label="buscar leituras públicas" className="mb-3 h-11 w-full rounded-xl border border-linha bg-creme px-4 text-[13px] outline-none focus:border-bordo" />
-      {consulta.carregando && !consulta.dados ? <p role="status" className="text-sm text-cinza">buscando leituras…</p> : consulta.erro ? <button type="button" onClick={consulta.recarregar} className="text-sm text-bordo">Não foi possível carregar. Tentar novamente.</button> : lista.length ? (
+      {consulta.carregando && !consulta.dados ? <Carregamento texto="buscando leituras…" /> : consulta.erro ? <button type="button" onClick={consulta.recarregar} className="text-sm text-bordo">Não foi possível carregar. Tentar novamente.</button> : lista.length ? (
         <ul className="grid gap-2 lg:grid-cols-2">
           {(expandida ? lista : lista.slice(0, 4)).map((l) => (
             <li key={l.id} className="flex min-w-0 items-start gap-3 rounded-[20px] border border-linha bg-creme-quente p-3">

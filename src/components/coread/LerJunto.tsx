@@ -1,5 +1,6 @@
 "use client";
 
+import { Carregamento } from "@/components/ui/EstadoVisual";
 import Link from "next/link";
 import { useState } from "react";
 import { Estrela } from "@/components/numeros/jornada/Pecas";
@@ -234,7 +235,7 @@ export function LerJunto({ semTitulo = false, aoMudar }: { semTitulo?: boolean; 
         </div>
       )}
       {!dados || !eu ? (
-        <p role="status" className="py-6 text-[14px] text-cinza">Carregando</p>
+        <Carregamento texto="buscando suas leituras…" />
       ) : (
         <>
           {recebidos.length || sozinhas.length ? (

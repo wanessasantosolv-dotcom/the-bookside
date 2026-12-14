@@ -1,5 +1,6 @@
 "use client";
 
+import { Carregamento } from "@/components/ui/EstadoVisual";
 import { useEffect, useState, type CSSProperties } from "react";
 import { AppShell } from "@/components/AppShell";
 import { useModoEscuro } from "@/components/Aparencia";
@@ -48,7 +49,7 @@ export default function PerfilPage() {
   }, []);
   const numeros = useConsulta(async () => (eu ? contagemSeguidores(eu) : null), [eu]);
 
-  if (!hidratado) return <AppShell aba="perfil">{null}</AppShell>;
+  if (!hidratado) return <AppShell aba="perfil"><Carregamento texto="abrindo seu perfil…" className="min-h-[40dvh]" /></AppShell>;
 
   function mudarAba(a: AbaDoPerfil) {
     setAba(a);

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Carregamento } from "@/components/ui/EstadoVisual";
 
 /** Linha de status da busca: procurando, sem conexão ou nada encontrado. */
 export function EstadoBusca({
@@ -15,20 +16,18 @@ export function EstadoBusca({
 }) {
   if (estado === "carregando")
     return (
-      <p role="status" className="py-6 text-center font-accent text-sm italic text-cinza">
-        procurando na estante do mundo… ✦
-      </p>
+      <Carregamento texto="buscando livros…" />
     );
   if (estado === "erro")
     return (
-      <p role="status" className="mb-1 rounded-sm bg-rosa-fundo px-3 py-2 text-xs text-bordo">
+      <p role="status" className="mb-1 rounded-[14px] border border-linha bg-creme-quente px-4 py-3 text-[13px] text-cinza">
         não conseguimos falar com o catálogo agora. mostrando o que temos por aqui.
       </p>
     );
   if (estado === "pronto" && vazio)
     return (
       <div role="status" className="py-6 text-center">
-        <p className="font-accent text-sm italic text-cinza">
+        <p className="text-[13px] text-cinza">
           nenhum livro encontrado. tente o título ou o nome do autor.
         </p>
         {termo !== undefined ? <LinkCadastrar termo={termo} volta={volta} destaque /> : null}
