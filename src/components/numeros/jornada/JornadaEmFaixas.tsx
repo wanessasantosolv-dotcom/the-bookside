@@ -23,8 +23,8 @@ import { contar, Estrela, juntar, mesDe, tituloLimpo } from "./Pecas";
 import css from "./Jornada.module.css";
 
 /*
- * A jornada: abre com o total e as capas dos livros do ano; os outros dados vêm
- * em blocos claros, com um desenho pequeno cada. Tocar num bloco faz a cor do
+ * A jornada: o total, a meta e as capas ficam no mesmo cartão; os outros dados
+ * vêm em blocos que acompanham o tema do perfil. Tocar num bloco faz a cor do
  * assunto crescer até tomar a tela, com o detalhe dentro; no pé aparece o
  * próximo. Assunto sem dado não aparece.
  */
@@ -33,19 +33,30 @@ type Id = "ano" | "meses" | "generos" | "marcantes" | "paises" | "formatos";
 type Faixa = { id: Id; categoria: string; titulo: string; sub: string; tela: string; visual?: ReactNode; detalhe: ReactNode };
 type Aberta = { id: Id; recorte: string; seguindo?: boolean; fechando?: boolean };
 
-/** os livros do ano lado a lado: no celular rolam de lado; no computador se sobrepõem quando são muitos */
+/** Capas inteiras, em uma fileira rolável, sem limitar a coleção nem sobrepor livros. */
 function CapasDoAno({ livros }: { livros: LivroSalvo[] }) {
   return (
-    <ul className="flex flex-none overflow-x-auto px-5 pt-3 pb-4 [scrollbar-width:none] lg:overflow-visible lg:px-10 lg:pt-5 lg:pb-6">
+    <ul aria-label="Livros lidos no ano" data-jornada-capas className="flex w-full min-w-0 gap-2 overflow-x-auto pb-1 [scrollbar-width:thin] lg:gap-3">
       {livros.map((l, i) => (
-        <li key={`${l.id}-${i}`} className={i < livros.length - 1 ? `${livros.length < 4 ? "w-[102px]" : "w-12"} flex-none lg:w-[88px] lg:min-w-0 lg:shrink` : "flex-none"}>
-          <Link href={`/livro/${l.id}`} title={l.titulo} aria-label={l.titulo} className="relative block w-[92px] transition-transform hover:z-10 focus-visible:z-10 lg:w-[76px] lg:hover:-translate-y-2">
+        <li key={`${l.id}-${i}`} className="w-[clamp(52px,15vw,72px)] flex-none lg:w-[84px]">
+          <Link href={`/livro/${l.id}`} title={l.titulo} aria-label={l.titulo} className="block w-full rounded-sm focus-visible:outline-offset-2">
             <CapaLivro titulo={l.titulo} capa={l.capa} cor={corDoLivro(l.id)} className="w-full" />
           </Link>
         </li>
       ))}
     </ul>
   );
+}
+
+function ProgressoAnual({ total, meta }: { total: number; meta: number }) {
+  const pct = Math.min(100, Math.max(0, Math.floor(total * 100 / meta)));
+  return <span aria-hidden className="relative grid size-[62px] flex-none place-items-center lg:size-[76px]">
+    <svg viewBox="0 0 64 64" className="absolute inset-0 size-full -rotate-90" fill="none">
+      <circle cx="32" cy="32" r="27" stroke="currentColor" strokeOpacity=".16" strokeWidth="4" />
+      <circle cx="32" cy="32" r="27" stroke="currentColor" strokeWidth="4" strokeLinecap="round" pathLength="100" strokeDasharray={`${pct} 100`} strokeOpacity={pct ? 1 : 0} />
+    </svg>
+    <span className="text-[12px] font-semibold tabular-nums lg:text-[14px]">{pct}%</span>
+  </span>;
 }
 
 const CORES_DOS_GENEROS = ["#b0526b", "#8297d1", "#e3c766", "#9aa648"];
@@ -142,16 +153,9 @@ export function JornadaEmFaixas({ de, naAba = false }: { de?: { livros: LivroSal
 
   const faixas = useMemo(() => {
     const lista: Faixa[] = [];
-    const estrelas = n.meta ? Math.min(30, n.meta) : 0;
-    const cheias = n.meta ? Math.min(estrelas, Math.floor((n.total / n.meta) * estrelas)) : 0;
     lista.push({
       id: "ano", tela: alheia ? "o ano" : "o seu ano", categoria: alheia ? "o ano" : "seu ano", titulo: contar(n.total),
       sub: !n.meta ? `em ${visivel}` : n.faltam ? `${n.faltam === 1 ? "falta 1" : `faltam ${numero(n.faltam)}`} para a meta de ${numero(n.meta)}` : `meta de ${numero(n.meta)} alcançada`,
-      visual: estrelas ? (
-        <span aria-hidden className="flex flex-wrap gap-1 text-[var(--acento)]">
-          {Array.from({ length: estrelas }, (_, i) => <Estrela key={i} className={`w-4 ${i < cheias ? "" : "opacity-20"}`} />)}
-        </span>
-      ) : null,
       detalhe: <DetalheAno n={n} atual={!alheia && visivel === atual} dias={diasDeLeituraNoAno(livros, visivel)} semData={alheia ? 0 : concluidas.filter((l) => !l.lidoEm).length} />,
     });
 
@@ -164,8 +168,8 @@ export function JornadaEmFaixas({ de, naAba = false }: { de?: { livros: LivroSal
         titulo: cheios.length > 2 ? `${MESES[cheios[0]].toLowerCase()} e mais ${cheios.length - 1}` : cheios.map((m) => MESES[m].toLowerCase()).join(" e "),
         sub: contar(max),
         visual: (
-          <span aria-hidden className="flex h-[30px] flex-none items-end gap-[3px] lg:h-11">
-            {porMes.map((q, m) => <span key={m} style={{ height: q ? `${(q / max) * 100}%` : 2 }} className={`w-[5px] rounded-[2px] lg:w-2 ${q === max ? "bg-[var(--acento)]" : q ? "bg-[#8297d1]" : "bg-[var(--texto)] opacity-15"}`} />)}
+          <span aria-hidden className="flex h-[30px] max-w-full flex-none items-end gap-[3px] lg:h-10">
+            {porMes.map((q, m) => <span key={m} style={{ height: q ? `${(q / max) * 100}%` : 2 }} className={`w-[5px] rounded-[2px] lg:w-2 ${q === max ? "bg-[var(--j-acc)]" : q ? "bg-[var(--j-acc)] opacity-45" : "bg-[var(--j-texto)] opacity-15"}`} />)}
           </span>
         ),
         detalhe: <DetalheMeses key={visivel} n={n} inicial={cheios[0]} />,
@@ -178,7 +182,7 @@ export function JornadaEmFaixas({ de, naAba = false }: { de?: { livros: LivroSal
         id: "generos", tela: "gêneros e autoria", categoria: genero ? "gênero mais lido" : "autoria", titulo: genero ? genero.nome : alheia ? "quem leu" : "quem você leu",
         sub: genero ? contar(genero.livros.length) : "",
         visual: genero ? (
-          <span aria-hidden className="flex h-2.5 w-full max-w-[200px] overflow-hidden rounded-full bg-[color-mix(in_srgb,var(--texto)_14%,transparent)]">
+          <span aria-hidden className="flex h-2.5 w-full max-w-[200px] overflow-hidden rounded-full bg-[color-mix(in_srgb,var(--j-texto)_14%,transparent)]">
             {generos.slice(0, 4).map((g, i) => <span key={g.nome} style={{ width: `${(g.livros.length / n.total) * 100}%`, background: CORES_DOS_GENEROS[i] }} />)}
           </span>
         ) : null,
@@ -195,7 +199,7 @@ export function JornadaEmFaixas({ de, naAba = false }: { de?: { livros: LivroSal
           <span aria-hidden className="mt-3 flex flex-wrap gap-1.5">
             {marcante.livros!.map((l) => <span key={l.id} className="block w-12 lg:w-16"><CapaLivro titulo={l.titulo} capa={l.capa} cor={corDoLivro(l.id)} className="w-full [&>span:last-child]:hidden" /></span>)}
           </span>
-        ) : <span aria-hidden className="absolute right-5 -bottom-7 lg:right-7"><CapaLivro titulo={marcante.livro.titulo} capa={marcante.livro.capa} cor={corDoLivro(marcante.livro.id)} className="w-[68px] rotate-[5deg] lg:w-[96px]" /></span>,
+        ) : <span aria-hidden className="absolute right-4 top-1/2 -translate-y-1/2 lg:right-5"><CapaLivro titulo={marcante.livro.titulo} capa={marcante.livro.capa} cor={corDoLivro(marcante.livro.id)} className="w-[56px] lg:w-[72px]" /></span>,
         detalhe: <DetalheMarcantes key={visivel} n={n} alheia={alheia} />,
       });
 
@@ -337,58 +341,56 @@ export function JornadaEmFaixas({ de, naAba = false }: { de?: { livros: LivroSal
   const guardar = (id: Id) => (el: HTMLButtonElement | null) => { if (el) lugares.current.set(id, el); else lugares.current.delete(id); };
   // dois blocos por fileira no celular; os largos valem por dois, e o que sobra cresce para não deixar buraco
   const bloco = (largo: boolean) =>
-    `relative flex min-w-0 flex-col overflow-hidden rounded-2xl px-3.5 py-3 text-left lg:min-h-[156px] lg:px-5 lg:py-4 ${largo ? "min-h-[92px] grow-[2] basis-full lg:basis-[45%]" : "min-h-[116px] grow basis-[40%] lg:basis-[20%]"} ${css.bloquinho}`;
+    `relative flex min-w-0 flex-col overflow-hidden rounded-[18px] px-3.5 py-3 text-left lg:min-h-[128px] lg:px-5 lg:py-4 ${largo ? "col-span-2 min-h-[108px]" : "min-h-[112px]"} ${css.bloquinho}`;
   const proxima = faixaAberta && faixas.length > 1 ? faixas[(faixas.indexOf(faixaAberta) + 1) % faixas.length] : null;
   const faixaAnterior = faixas.find((f) => f.id === anterior);
 
   return (
     <>
-      <div inert={travada} className="flex flex-1 flex-col font-sans">
-        <header className="flex h-[54px] flex-none items-center justify-between px-5 lg:h-20 lg:px-10">
-          {naAba ? <span /> : alheia ? <Titulo>jornada</Titulo> : <Titulo nivel="tela">jornada</Titulo>}
-          <span className="flex items-center gap-3">
-            {alheia ? null : <Link href="/journal" className="flex h-9 items-center gap-1.5 rounded-full border border-bege px-3.5 text-[14px] font-semibold text-bordo hover:border-bordo">
+      <div inert={travada} className={`flex flex-1 flex-col font-sans ${css.resumo}`}>
+        <header className="flex min-h-[54px] flex-none flex-wrap items-center justify-between gap-2 px-5 py-2 lg:min-h-[68px] lg:px-10">
+          {naAba ? <span className="font-revista text-[19px] text-[var(--j-texto)] lg:text-[23px]">{alheia ? "o ano" : "meu ano"}</span> : alheia ? <Titulo>jornada</Titulo> : <Titulo nivel="tela">jornada</Titulo>}
+          <span className="ml-auto flex items-center gap-2">
+            {alheia ? null : <Link href="/journal" className="flex min-h-10 items-center gap-1.5 rounded-full border border-[var(--j-linha)] px-3 text-[12px] font-medium text-[var(--j-acc)] hover:border-[var(--j-acc)] lg:text-[13px]">
               {novidade ? <Estrela className="size-3" /> : null}
               retrospectivas
               {novidade ? <span className="sr-only">, tem uma nova</span> : null}
             </Link>}
-          <select aria-label="Ano da jornada" value={visivel} onChange={(e) => trocarAno(Number(e.target.value))} className="h-11 bg-creme text-[16px] font-semibold text-bordo">
+          <select aria-label="Ano da jornada" value={visivel} onChange={(e) => trocarAno(Number(e.target.value))} className="h-11 rounded-lg bg-transparent px-1 text-[14px] font-semibold text-[var(--j-acc)] lg:text-[16px]">
             {anos.map((y) => <option key={y} value={y}>{y}</option>)}
           </select>
           </span>
         </header>
-        <button ref={guardar("ano")} type="button" onClick={() => abrir("ano")} className="flex flex-none items-end justify-between gap-4 px-5 pb-1 text-left -outline-offset-4 lg:px-10">
-          <span className="flex-none text-[50px] leading-[1.1] font-light tracking-[-.055em] text-bordo lg:text-[76px]">{doAno.titulo}</span>
-          {n.meta ? <span className="pb-2 text-right text-[13px] leading-[1.4] text-cinza lg:pb-4 lg:text-[15px]">{doAno.sub}</span> : null}
-        </button>
-        {n.total ? <CapasDoAno livros={doMaisNovo} /> : null}
-        <div className="mx-5 mb-5 flex flex-none flex-wrap gap-2 lg:mx-10 lg:mb-10 lg:gap-3">
+        <section data-jornada-ano className={`mx-5 mb-5 min-w-0 rounded-[20px] p-3.5 lg:mx-10 lg:mb-6 lg:p-5 ${css.cartaoAno}`}>
+          <button ref={guardar("ano")} type="button" onClick={() => abrir("ano")} className="flex w-full items-center justify-between gap-3 rounded-lg text-left text-[var(--j-acc)]">
+            <span className="min-w-0">
+              <span className="block font-revista text-[clamp(26px,8vw,36px)] leading-tight tracking-[-.025em] lg:text-[42px]">{n.meta ? `${numero(n.total)} de ${numero(n.meta)}` : doAno.titulo}</span>
+              {n.meta ? <><span className="mt-1 block text-[13px] text-[var(--j-texto)] lg:text-[14px]">livros lidos neste ano</span><span className="mt-1 block text-[12px] text-[var(--j-sec)]">{doAno.sub}</span></> : <span className="mt-1 block text-[13px] text-[var(--j-sec)]">{doAno.sub}</span>}
+            </span>
+            {n.meta ? <ProgressoAnual total={n.total} meta={n.meta} /> : <span aria-hidden className="text-xl">›</span>}
+          </button>
+          {n.total ? <div className="mt-4"><CapasDoAno livros={doMaisNovo} /></div> : null}
+        </section>
+        {linhas.length || cumpridos.length ? <h2 className="mx-5 mb-2.5 font-revista text-[19px] text-[var(--j-texto)] lg:mx-10 lg:text-[22px]">destaques</h2> : null}
+        <div className="mx-5 mb-5 grid min-w-0 grid-cols-2 gap-2.5 lg:mx-10 lg:mb-10 lg:gap-3">
           {linhas.map((f) => {
             const largo = f.id === "marcantes";
             const aoLado = largo && !((marcantesDoAno(n)[0]?.livros?.length ?? 0) > 1); // uma capa só: no canto
             return (
               <button key={f.id} ref={guardar(f.id)} type="button" onClick={() => abrir(f.id)} className={`${bloco(largo)} ${css[f.id]}`}>
-                <span className={`block text-[13px] leading-5 opacity-80 lg:text-[14px] ${aoLado ? "pr-24 lg:pr-32" : ""}`}>{largo && f.sub ? `${f.categoria} · ${f.sub}` : f.categoria}</span>
-                <span className={`line-clamp-2 text-[20px] leading-[1.2] tracking-[-.03em] break-words text-[var(--acento)] lg:text-[25px] ${aoLado ? "pr-24 lg:pr-32" : ""}`}>{f.titulo}</span>
+                <span className={`block text-[12px] leading-5 text-[var(--j-sec)] lg:text-[13px] ${aoLado ? "pr-[68px] lg:pr-[88px]" : ""}`}>{largo && f.sub ? `${f.categoria} · ${f.sub}` : f.categoria}</span>
+                <span className={`mt-1 block break-words font-revista text-[20px] leading-[1.2] tracking-[-.02em] text-[var(--j-acc)] lg:text-[25px] ${aoLado ? "pr-[68px] lg:pr-[88px]" : ""}`}>{f.titulo}</span>
                 {largo ? f.visual : <span className="mt-auto flex pt-2.5">{f.visual}</span>}
               </button>
             );
           })}
-          {/* a meta em estrelas fecha a grade do computador; no celular ela já está no topo */}
-          {n.total && doAno.visual ? (
-            <button type="button" onClick={() => abrir("ano")} className={`${bloco(true)} max-lg:hidden ${css.ano}`}>
-              <span className="block text-[14px] leading-5 opacity-80">meta de {numero(n.meta ?? 0)}</span>
-              <span className="text-[25px] leading-[1.2] tracking-[-.03em] text-[var(--acento)]">{n.faltam ? `${n.faltam === 1 ? "falta" : "faltam"} ${numero(n.faltam)}` : "alcançada"}</span>
-              <span className="mt-auto flex pt-2.5">{doAno.visual}</span>
-            </button>
-          ) : null}
           {/* só o que já foi cumprido; começar um desafio é na comunidade */}
           {cumpridos.length ? (
             <Link href="/desafios?concluidos=1" className={`${bloco(true)} lg:!min-h-[92px] ${css.desafios}`}>
-              <span className="block pr-44 text-[13px] leading-5 opacity-80 lg:text-[14px]">{cumpridos.length === 1 ? "desafio cumprido" : "desafios cumpridos"}</span>
-              <span className="line-clamp-2 pr-44 text-[20px] leading-[1.2] tracking-[-.03em] break-words text-[var(--acento)] lg:text-[25px]">{cumpridos.length === 1 ? cumpridos[0].titulo : numero(cumpridos.length)}</span>
+              <span className="block pr-32 text-[12px] leading-5 text-[var(--j-sec)] lg:pr-44 lg:text-[13px]">{cumpridos.length === 1 ? "desafio cumprido" : "desafios cumpridos"}</span>
+              <span className="mt-1 break-words pr-32 font-revista text-[20px] leading-[1.2] text-[var(--j-acc)] lg:pr-44 lg:text-[25px]">{cumpridos.length === 1 ? cumpridos[0].titulo : numero(cumpridos.length)}</span>
               <span aria-hidden className="absolute top-1/2 right-4 flex -translate-y-1/2 gap-1.5">
-                {cumpridos.slice(0, 3).map((d) => <SeloIlustrado key={d.id} d={d} className="w-[52px]" />)}
+                {cumpridos.slice(0, 3).map((d) => <SeloIlustrado key={d.id} d={d} className="w-[36px] lg:w-[52px]" />)}
               </span>
             </Link>
           ) : null}
@@ -409,7 +411,7 @@ export function JornadaEmFaixas({ de, naAba = false }: { de?: { livros: LivroSal
             tabIndex={-1}
             key={`${aberta.id}-${fechando}`}
             aria-label={faixaAberta.tela}
-            style={{ "--recorte": aberta.recorte, ...(aberta.seguindo ? { "--canto": "0px", "--inicio": "var(--tela)" } : {}) } as CSSProperties}
+            style={{ "--recorte": aberta.recorte, ...(aberta.seguindo ? { "--canto": "0px", "--inicio": "var(--tela)" } : { "--inicio": aberta.id === "ano" ? "color-mix(in srgb, var(--acc, var(--color-bordo)) 12%, var(--papel, var(--color-creme)))" : "color-mix(in srgb, var(--acc, var(--color-bordo)) 6%, var(--papel, var(--color-creme)))", "--canto": "18px" }) } as CSSProperties}
             className={`absolute inset-0 flex flex-col pb-[var(--altura-menu)] outline-none! ${css.cor} ${css[faixaAberta.id]} ${fechando ? css.fecha : css.abre}`}
           >
             <div className={`flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto overscroll-contain ${fechando ? "" : css.surge}`}>

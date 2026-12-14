@@ -29,6 +29,31 @@ const base = `http://127.0.0.1:${process.env.BOOKSIDE_TEST_PORT ?? 4317}`;
     await page.getByText("Piranesi",{exact:true}).first().waitFor();
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     console.log("OK descoberta direta no celular (catálogo fictício)");
+    // Jornada: ano escolhido, livros sem sobreposição e acesso ao detalhe.
+    await page.goto(`${base}/numeros?ano=2025`);
+    const resumo = page.locator("[data-jornada-ano]");
+    await resumo.getByText("2 livros",{exact:true}).waitFor();
+    const capas = resumo.locator("[data-jornada-capas] li");
+    assert.equal(await capas.count(),2);
+    for (const largura of [320,390,1280]) {
+      await page.setViewportSize({width:largura,height:844});
+      assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      const [a,b] = await Promise.all([capas.nth(0).boundingBox(),capas.nth(1).boundingBox()]);
+      assert(a && b && a.x+a.width<=b.x+1);
+    }
+    await page.setViewportSize({width:390,height:844});
+    await resumo.getByRole("button").click();
+    await page.locator("[data-jornada-aberta]").waitFor();
+    await page.getByRole("button",{name:"Voltar para a jornada"}).click();
+    await page.locator("[data-jornada-aberta]").waitFor({state:"hidden"});
+    assert.equal(await page.getByLabel("Ano da jornada").inputValue(),"2025");
+    const atual = String(new Date().getFullYear());
+    if (atual !== "2025") {
+      await page.getByLabel("Ano da jornada").selectOption(atual);
+      await resumo.getByText("0 livros",{exact:true}).waitFor();
+    }
+    console.log("OK jornada: capas sem sobreposição, ano e detalhe mantidos");
+
     await page.goto(`${base}/journal/2025-02`);
     await page.getByRole("button",{name:"compartilhar",exact:true}).first().click();
     const modal=page.getByRole("dialog",{name:"compartilhar a edição"});

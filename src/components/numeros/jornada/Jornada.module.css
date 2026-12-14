@@ -44,3 +44,26 @@
   }
   .bloco { background: color-mix(in srgb, var(--texto) 8%, transparent); }
 }
+
+/* Apenas o resumo: uma paleta única, conforme o tema que já envolve o perfil.
+   O detalhe de cada assunto continua com sua paleta e suas animações originais. */
+.resumo {
+  --j-papel: var(--papel, var(--color-creme));
+  --j-texto: var(--tinta, var(--color-ameixa));
+  --j-acc: var(--acc, var(--color-bordo));
+  --j-sec: color-mix(in srgb, var(--j-texto) 78%, var(--j-papel));
+  --j-linha: var(--linha, var(--color-linha));
+  --j-card: color-mix(in srgb, var(--j-acc) 6%, var(--j-papel));
+  --j-ano: color-mix(in srgb, var(--j-acc) 12%, var(--j-papel));
+}
+.cartaoAno { background: var(--j-ano); border: 1px solid var(--j-linha); }
+.resumo .bloquinho {
+  background: var(--j-card);
+  color: var(--j-texto);
+  border: 1px solid var(--j-linha);
+  transition: border-color .15s ease;
+}
+.resumo .bloquinho:hover { border-color: var(--j-acc); }
+@media (prefers-reduced-motion: reduce) {
+  .abre, .fecha, .surge { animation-duration: .01ms; animation-delay: 0ms; }
+}
