@@ -420,8 +420,8 @@ export function BibliotecaDoGato() {
         <div className={styles.palco} data-escuro={escuro ? "sim" : "nao"} data-procurando={pose === "buscando" ? "sim" : "nao"}>
           {(["ouvindo", "buscando", "lendo"] as const).map((p) => (
             <picture key={p}>
-              <source media="(min-width: 1024px)" srcSet={`/biblioteca/sala-granulada-${p}.webp`} />
-              <img src={`/biblioteca/sala-mobile-granulada-${p}.webp`} alt="" className={styles.arte} data-ativa={pose === p ? "sim" : "nao"} fetchPriority={p === "ouvindo" ? "high" : "low"} />
+              <source media="(min-width: 1024px)" srcSet={`/biblioteca/sala-granulada-${p === "lendo" ? "lendo-v2" : p}.webp`} />
+              <img src={`/biblioteca/sala-mobile-granulada-${p === "lendo" ? "lendo-v2" : p}.webp`} alt="" className={styles.arte} data-ativa={pose === p ? "sim" : "nao"} fetchPriority={p === "ouvindo" ? "high" : "low"} />
             </picture>
           ))}
           {chuva ? <span aria-hidden className={styles.chuva} /> : null}
