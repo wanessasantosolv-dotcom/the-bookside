@@ -13,6 +13,7 @@ import { corDoLivro } from "@/lib/cores";
 import { IconeDoClube } from "@/components/clube/Topo";
 import { totalDe, naLeitura, pctDe, encerrada, type Coread } from "@/components/coread/calculos";
 import { ConvitesDoInicio } from "@/components/coread/LerJunto";
+import { FileiraLeituras } from "@/components/coread/FileiraLeituras";
 import { CartaoDesafio } from "@/components/desafios/CartaoDesafio";
 import { diasRestantes, meusDesafios } from "@/lib/desafios";
 import { usePerfil } from "@/lib/perfil-store";
@@ -148,11 +149,11 @@ function MinhasLeituras() {
   };
   return (
     <Secao id="minhas-leituras" titulo="suas leituras" link={consulta.dados?.abertas.length ? { href: "/co-read/novo", nome: "nova leitura" } : undefined}>
-      <ConvitesDoInicio className="mb-2" />
+      <ConvitesDoInicio className="mb-2" horizontal />
       {consulta.erro ? <ErroOuFalta erro={consulta.erro} onTentar={consulta.recarregar} /> : !consulta.dados || !eu ? (
         <div aria-busy className="h-[76px] animate-pulse rounded-[18px] bg-creme-quente" />
       ) : consulta.dados.abertas.length ? (
-        <ul className="grid grid-cols-1 gap-2 lg:grid-cols-2">{consulta.dados.abertas.map((l) => <Dupla key={l.id} l={l} eu={eu} recados={novos(l.id)} />)}</ul>
+        <FileiraLeituras quantidade={consulta.dados.abertas.length} label="Suas leituras em andamento">{consulta.dados.abertas.map((l) => <Dupla key={l.id} l={l} eu={eu} recados={novos(l.id)} />)}</FileiraLeituras>
       ) : (
         <Convite cor="manteiga" chamada="leia" destaque="junto" texto="escolha um livro, convide amigos ou abra a leitura para a comunidade" href="/co-read/novo" botao="nova leitura" />
       )}
@@ -161,20 +162,41 @@ function MinhasLeituras() {
   );
 }
 
-/** o clube numa linha, na cor dele: foto, nome, o que se lê e a capa */
+/** Cartão compacto: identidade do clube no cabeçalho e a leitura atual em uma faixa própria. */
 function Clube({ c }: { c: ResumoClube }) {
   const escuro = useModoEscuro();
   const n = c.membros.length;
   return (
     <li className="min-w-0" style={estiloDaIdentidade(lerIdentidade(c.identidade), escuro)}>
-      <Link href={`/clubes/${c.id}`} className="flex h-full min-h-[76px] items-center gap-3 rounded-[20px] bg-[var(--club-claro,var(--color-rosa-claro))] px-3.5 py-2.5 text-ameixa">
-        <IconeDoClube foto={c.foto} nome={c.nome} tamanho={48} />
-        <span className="min-w-0 flex-1">
-          <span className="nome-do-clube block truncate text-[16px] leading-tight">{c.nome}</span>
-          <span className="mt-0.5 block truncate text-[12px] opacity-70">{n} {n === 1 ? "pessoa" : "pessoas"}</span>
-          {c.lendo ? <span className="block truncate text-[12px] opacity-70">lendo {c.lendo.livro.titulo}</span> : null}
-        </span>
-        {c.lendo ? <CapaAuto livro={c.lendo.livro} className="h-[56px] w-[38px] flex-none rounded-[4px] shadow-sm [&>span:last-child]:hidden" /> : null}
+      <Link href={`/clubes/${c.id}`} className="group flex h-full min-h-[132px] flex-col overflow-hidden rounded-[17px] border border-[color:color-mix(in_srgb,var(--club-primary)_19%,transparent)] bg-creme-quente text-ameixa transition-shadow hover:shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bordo">
+        <div className="flex items-center gap-2.5 bg-[var(--club-claro)] px-3 py-2.5">
+          <span className="flex-none rounded-full p-0.5 ring-1 ring-[color:color-mix(in_srgb,var(--club-primary)_30%,transparent)]">
+            <IconeDoClube foto={c.foto} nome={c.nome} tamanho={38} />
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="nome-do-clube truncate text-[17px] leading-tight">{c.nome}</p>
+            <p className="mt-0.5 flex items-center gap-1 text-[11px] text-ameixa/75">
+              <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" className="size-3.5 flex-none"><path strokeLinecap="round" strokeLinejoin="round" d="M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM3 20v-2a6 6 0 0 1 12 0v2M17 5a3 3 0 0 1 0 6m1 3a5 5 0 0 1 3 4v2" /></svg>
+              {n} {n === 1 ? "pessoa" : "pessoas"}
+            </p>
+          </div>
+          <span aria-hidden className="grid size-7 flex-none place-items-center rounded-full bg-creme-quente/65 text-[19px] leading-none text-bordo transition-transform group-hover:translate-x-0.5">›</span>
+        </div>
+        <div className="flex min-h-[70px] flex-1 items-center gap-2.5 px-3 py-2">
+          {c.lendo ? <>
+            <CapaAuto livro={c.lendo.livro} className="h-[51px] w-[34px] flex-none rounded-[3px] shadow-sm" />
+            <div className="min-w-0 flex-1">
+              <p className="mb-0.5 flex items-center gap-1.5 text-[10px] font-bold text-bordo"><Estrela className="size-2.5" /> leitura atual</p>
+              <p className="line-clamp-2 text-[13px] font-semibold leading-snug">{c.lendo.livro.titulo}</p>
+            </div>
+          </> : <>
+            <span aria-hidden className="grid h-[45px] w-[34px] flex-none place-items-center rounded-[4px] bg-[var(--club-claro)] text-bordo"><Estrela className="size-4" /></span>
+            <div className="min-w-0 flex-1">
+              <p className="text-[12px] font-semibold leading-snug">{c.sugestoes ? "escolhendo a próxima leitura" : "nenhuma leitura atual"}</p>
+              <p className="mt-0.5 text-[11px] text-cinza">{c.sugestoes ? `${c.sugestoes} ${c.sugestoes === 1 ? "sugestão" : "sugestões"}` : "ver clube"}</p>
+            </div>
+          </>}
+        </div>
       </Link>
     </li>
   );
@@ -189,7 +211,7 @@ function Clubes() {
       {consulta.erro ? <ErroOuFalta erro={consulta.erro} onTentar={consulta.recarregar} /> : consulta.carregando && !consulta.dados ? (
         <div aria-busy className="h-[76px] animate-pulse rounded-[18px] bg-creme-quente" />
       ) : clubes.length ? (
-        <ul className="grid grid-cols-1 gap-2 lg:grid-cols-2">{clubes.map((c) => <Clube key={c.id} c={c} />)}</ul>
+        <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">{clubes.map((c) => <Clube key={c.id} c={c} />)}</ul>
       ) : (
         <Convite cor="rosa" chamada="comece um" destaque="clube" texto="junte a sua turma para ler o mesmo livro" href="/clubes/novo" botao="criar um clube" />
       )}

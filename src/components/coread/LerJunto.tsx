@@ -1,6 +1,7 @@
 "use client";
 
 import { Carregamento } from "@/components/ui/EstadoVisual";
+import { FileiraLeituras } from "./FileiraLeituras";
 import Link from "next/link";
 import { useState } from "react";
 import { Estrela } from "@/components/numeros/jornada/Pecas";
@@ -175,7 +176,7 @@ function Recebido({ l, quem, depois }: { l: Coread; quem: string; depois: () => 
 }
 
 /** o convite também aparece no início, para não depender de abrir a comunidade */
-export function ConvitesDoInicio({ className = "" }: { className?: string }) {
+export function ConvitesDoInicio({ className = "", horizontal = false }: { className?: string; horizontal?: boolean }) {
   const eu = useMeuId();
   const consulta = useConsulta(async () => {
     if (!(await convitesPendentes()).length) return [];
@@ -187,6 +188,9 @@ export function ConvitesDoInicio({ className = "" }: { className?: string }) {
     consulta.recarregar();
     void recontarNovidades();
   };
+  if (horizontal) return <FileiraLeituras label="Convites para ler junto" quantidade={chamados.length} className={className}>
+    {chamados.map((l) => <Recebido key={l.id} l={l} quem={quemChamou(l, eu!)} depois={depois} />)}
+  </FileiraLeituras>;
   return (
     <ul aria-label="convites para ler junto" className={`grid gap-3 ${className}`}>
       {chamados.map((l) => <Recebido key={l.id} l={l} quem={quemChamou(l, eu!)} depois={depois} />)}
