@@ -58,10 +58,15 @@ function Convite({ href, texto }: { href: string; texto: string }) {
 // ───────── cabeçalho ─────────
 
 /** "@usuario" e, embaixo, "12 seguidores · 8 seguindo" */
-function Identificacao({ usuario, numeros, base }: { usuario?: string; numeros: { seguidores: number; seguindo: number } | null; base: string }) {
+function Identificacao({ usuario, numeros, base, seguir }: { usuario?: string; numeros: { seguidores: number; seguindo: number } | null; base: string; seguir?: ReactNode }) {
   return (
     <p className="mt-0.5 text-[13px] leading-snug">
-      <span className="break-all">@{usuario}</span>
+      {seguir ? (
+        <span className="inline-flex max-w-full flex-wrap items-center gap-x-2 gap-y-1 align-middle">
+          <span className="min-w-0 break-all">@{usuario}</span>
+          {seguir}
+        </span>
+      ) : <span className="break-all">@{usuario}</span>}
       {numeros ? (
         <>
           <br />
@@ -376,14 +381,13 @@ export function PerfilEditorial({
               p={pessoa}
               escuro={modoEscuro}
               proprio={proprio}
-              sub={<Identificacao usuario={p.usuario} numeros={numeros} base={base} />}
+              sub={<Identificacao usuario={p.usuario} numeros={numeros} base={base} seguir={proprio ? undefined : acoesDela} />}
               citacao={p.citacaoPerfil}
               dados={dados}
               carta={cartaDoPerfil}
               historico={historico}
               onCitacao={proprio ? () => setEscolhendo(true) : undefined}
             />
-            {!proprio ? <div className="mx-auto mt-3 lg:max-w-[320px]">{acoesDela}</div> : null}
           </div>
 
           <MenuSecoes navRef={menu} rotulo="Seções do perfil" ativa={marcada}

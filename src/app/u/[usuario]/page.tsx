@@ -21,6 +21,7 @@ import { BotaoSeguir, CartaoAtividade } from "@/components/social/Pessoas";
 import { lembrarLivros } from "@/lib/catalogo";
 import { corDoLivro } from "@/lib/cores";
 import { estiloDoPerfil } from "@/lib/tema";
+import { coresDaCarteirinha } from "@/lib/carteirinha";
 import { estanteDoPerfil } from "@/lib/temas";
 import { calcularMatch, rotuloDoMatch, type Match } from "@/lib/match";
 import { linkDaAutoria } from "@/lib/autores";
@@ -269,7 +270,7 @@ function PerfilDela({ usuario }: { usuario: string }) {
         p={p}
         proprio={false}
         numeros={numeros}
-        acoesDela={<BotaoSeguir id={pessoa.id} seguindo={seguindo} largo onMudar={consulta.recarregar} />}
+        acoesDela={<BotaoSeguir key={pessoa.id} id={pessoa.id} seguindo={seguindo} carteirinha={coresDaCarteirinha(p.tema, modoEscuro).frente} onMudar={consulta.recarregar} />}
         match={match}
         aba={aba}
         onAba={mudarAba}

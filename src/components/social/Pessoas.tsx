@@ -93,13 +93,16 @@ export function BotaoSeguir({
   onMudar,
   escuro = false,
   largo = false,
+  carteirinha,
 }: {
   id: string;
   seguindo: boolean;
   onMudar?: (sim: boolean) => void;
   escuro?: boolean;
-  /** ocupa a linha toda (perfil) */
+  /** ocupa a linha toda (quando solicitado) */
   largo?: boolean;
+  /** variante compacta dentro do cartão, na paleta da própria carteirinha */
+  carteirinha?: { fundo: string; texto: string; acento: string };
 }) {
   const [sim, setSim] = useState(seguindo);
   const [ocupado, setOcupado] = useState(false);
@@ -120,6 +123,21 @@ export function BotaoSeguir({
     }
   }
 
+  if (carteirinha) {
+    return (
+      <button
+        type="button"
+        onClick={alternar}
+        disabled={ocupado}
+        aria-pressed={sim}
+        data-seguir-carteirinha
+        className="pointer-events-auto relative inline-flex h-5 min-w-[82px] flex-none items-center justify-center gap-1 whitespace-nowrap rounded-full border px-2 text-[11px] leading-none font-semibold transition-colors before:absolute before:inset-x-0 before:-inset-y-0.5 before:content-[''] focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-60"
+        style={{ background: sim ? "transparent" : carteirinha.acento, borderColor: carteirinha.acento, color: sim ? carteirinha.acento : carteirinha.fundo }}
+      >
+        {sim ? <><svg aria-hidden width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="m3 8 3 3 7-7" /></svg>seguindo</> : "+ seguir"}
+      </button>
+    );
+  }
   return (
     <button
       type="button"
