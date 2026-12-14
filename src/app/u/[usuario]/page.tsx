@@ -3,7 +3,7 @@
 import { Voltar } from "@/components/Voltar";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useState, type CSSProperties } from "react";
 import { AppShell } from "@/components/AppShell";
 import { CapaLivro } from "@/components/CapaLivro";
 import { PerfilEditorial, type AbaDoPerfil } from "@/components/perfil/PerfilEditorial";
@@ -21,7 +21,6 @@ import { BotaoSeguir, CartaoAtividade } from "@/components/social/Pessoas";
 import { lembrarLivros } from "@/lib/catalogo";
 import { corDoLivro } from "@/lib/cores";
 import { estiloDoPerfil } from "@/lib/tema";
-import { coresDaCarteirinha } from "@/lib/carteirinha";
 import { estanteDoPerfil } from "@/lib/temas";
 import { calcularMatch, rotuloDoMatch, type Match } from "@/lib/match";
 import { linkDaAutoria } from "@/lib/autores";
@@ -158,7 +157,7 @@ const abaDaUrl = (): AbaDoPerfil => {
   return "geral";
 };
 
-function PerfilDela({ usuario }: { usuario: string }) {
+function PerfilDela({ usuario, onPapel }: { usuario: string; onPapel: (papel?: string) => void }) {
   const router = useRouter();
   const [aba, setAba] = useState<AbaDoPerfil>("geral");
   useEffect(() => {
@@ -186,6 +185,15 @@ function PerfilDela({ usuario }: { usuario: string }) {
     lembrarLivros([...(pessoa.dados.livros ?? []), ...(pessoa.dados.estantesProprias ?? []).flatMap((e) => e.livros ?? [])]);
     return { pessoa, numeros, seguindo: sigo.has(pessoa.id), atividades };
   }, [usuario]);
+
+  // A casca fica fora do conteúdo temático. Sincroniza só o papel do
+  // perfil visitado, antes da pintura, sem mudar as cores do menu global.
+  const papel = consulta.dados && !consulta.erro && consulta.dados.pessoa.usuario === usuario
+    ? (estiloDoPerfil(consulta.dados.pessoa.dados.tema ?? perfilInicial.tema, modoEscuro) as Record<string, string>)["--papel"]
+    : undefined;
+  useLayoutEffect(() => {
+    onPapel(papel);
+  }, [papel, onPapel]);
 
   useEffect(() => {
     if (consulta.dados?.pessoa.id && consulta.dados.pessoa.id === eu)
@@ -270,7 +278,7 @@ function PerfilDela({ usuario }: { usuario: string }) {
         p={p}
         proprio={false}
         numeros={numeros}
-        acoesDela={<BotaoSeguir key={pessoa.id} id={pessoa.id} seguindo={seguindo} carteirinha={coresDaCarteirinha(p.tema, modoEscuro).frente} onMudar={consulta.recarregar} />}
+        acoesDela={<BotaoSeguir key={pessoa.id} id={pessoa.id} seguindo={seguindo} compactoPerfil={{ fundo: "var(--papel)", acento: "var(--acc)" }} onMudar={consulta.recarregar} />}
         match={match}
         aba={aba}
         onAba={mudarAba}
@@ -288,10 +296,15 @@ function PerfilDela({ usuario }: { usuario: string }) {
 
 export default function PerfilDeOutraPage() {
   const { usuario } = useParams<{ usuario: string }>();
+  const nomeUsuario = decodeURIComponent(usuario);
+  const [fundo, setFundo] = useState<{ usuario: string; papel?: string } | null>(null);
+  const onPapel = useCallback((papel?: string) => setFundo({ usuario: nomeUsuario, papel }), [nomeUsuario]);
   return (
-    <AppShell aba="inicio" className="[&_main]:!bg-[var(--papel,#F6F0E5)]">
+    <AppShell aba="inicio"
+      className="[&_main]:!bg-[var(--papel,var(--color-creme))]"
+      style={{ "--papel": fundo?.usuario === nomeUsuario ? fundo.papel : undefined } as CSSProperties}>
       <ComConta>
-        <PerfilDela usuario={decodeURIComponent(usuario)} />
+        <PerfilDela usuario={nomeUsuario} onPapel={onPapel} />
       </ComConta>
     </AppShell>
   );

@@ -93,7 +93,7 @@ export function BotaoSeguir({
   onMudar,
   escuro = false,
   largo = false,
-  carteirinha,
+  compactoPerfil,
 }: {
   id: string;
   seguindo: boolean;
@@ -101,8 +101,8 @@ export function BotaoSeguir({
   escuro?: boolean;
   /** ocupa a linha toda (quando solicitado) */
   largo?: boolean;
-  /** variante compacta dentro do cartão, na paleta da própria carteirinha */
-  carteirinha?: { fundo: string; texto: string; acento: string };
+  /** variante compacta abaixo do cartão, na paleta do perfil */
+  compactoPerfil?: { fundo: string; acento: string };
 }) {
   const [sim, setSim] = useState(seguindo);
   const [ocupado, setOcupado] = useState(false);
@@ -123,16 +123,16 @@ export function BotaoSeguir({
     }
   }
 
-  if (carteirinha) {
+  if (compactoPerfil) {
     return (
       <button
         type="button"
         onClick={alternar}
         disabled={ocupado}
         aria-pressed={sim}
-        data-seguir-carteirinha
-        className="pointer-events-auto relative inline-flex h-5 min-w-[82px] flex-none items-center justify-center gap-1 whitespace-nowrap rounded-full border px-2 text-[11px] leading-none font-semibold transition-colors before:absolute before:inset-x-0 before:-inset-y-0.5 before:content-[''] focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-60"
-        style={{ background: sim ? "transparent" : carteirinha.acento, borderColor: carteirinha.acento, color: sim ? carteirinha.acento : carteirinha.fundo }}
+        data-seguir-perfil
+        className="inline-flex h-8 min-w-[92px] flex-none items-center justify-center gap-1 whitespace-nowrap rounded-full border px-3 text-[12px] leading-none font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-60"
+        style={{ background: sim ? "transparent" : compactoPerfil.acento, borderColor: compactoPerfil.acento, color: sim ? compactoPerfil.acento : compactoPerfil.fundo }}
       >
         {sim ? <><svg aria-hidden width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="m3 8 3 3 7-7" /></svg>seguindo</> : "+ seguir"}
       </button>
