@@ -7,8 +7,11 @@ import { CapaLivro } from "@/components/CapaLivro";
 import { Estrela } from "@/components/numeros/jornada/Pecas";
 import { PainelContextual } from "@/components/PainelContextual";
 import { PerguntaTermino, type Termino } from "@/components/PerguntaTermino";
+import { DestinoDaLeitura } from "@/components/leituras/DestinoDaLeitura";
 import { corDoLivro } from "@/lib/cores";
 import { minhasLeiturasJuntas } from "@/lib/lerjunto";
+import { meusClubes } from "@/lib/clubes";
+import { livroNaEstante } from "@/lib/identidade-livro";
 import { usePerfil, type LivroSalvo } from "@/lib/perfil-store";
 import { atualizarValor, percentualDoLivro, registroDoLivro, rotuloDoProgresso, salvarRegistro } from "@/lib/progresso-pessoal";
 import { nomeDe, useConsulta, useMeuId } from "@/lib/social";
@@ -114,17 +117,14 @@ function usePassos(l: LivroSalvo) {
         </div>
       </PainelContextual>
     ) : passo === "pausado" || passo === "abandonado" ? (
-      <PainelContextual titulo={passo === "pausado" ? "pausar leitura?" : "abandonar leitura?"} aoFechar={() => setPasso(null)}>
-        <p className="mt-3 text-[15px]">Seu progresso, trechos e anotações serão preservados. Você pode retomar quando quiser pela sua estante.</p>
-        <button type="button" className="mt-5 h-[52px] w-full rounded-full bg-bordo font-semibold text-creme" onClick={() => { editar(l, { status: passo, paradoEm: new Date().toISOString() }); setPasso(null); }}>Confirmar</button>
-        <button type="button" className="min-h-11 w-full text-bordo" onClick={() => setPasso("opcoes")}>Voltar</button>
-      </PainelContextual>
+      <DestinoDaLeitura livro={l} acao={passo === "pausado" ? "pausar leitura?" : "abandonar leitura?"} executar={async () => {}} aoFechar={() => setPasso("opcoes")} aoConcluir={() => setPasso(null)} />
     ) : null;
   return { registrar: () => setPasso("registrar"), opcoes: () => setPasso("opcoes"), folha };
 }
 
 /** um livro em andamento: cartão baixo, com a capa, um fio de progresso e as ações de compartilhar, foco e registro */
-function Cartao({ l, cor, junto }: { l: LivroSalvo; cor: string; junto?: { id: string; nomes: string } }) {
+type ContextoLeitura = { href: string; nome: string };
+function Cartao({ l, cor, junto }: { l: LivroSalvo; cor: string; junto?: ContextoLeitura[] }) {
   const { registrar, opcoes, folha } = usePassos(l);
   const bruto = percentualDoLivro(l);
   const p = bruto !== null && Number.isFinite(bruto) ? Math.max(0, Math.min(100, Math.round(bruto))) : null;
@@ -136,7 +136,8 @@ function Cartao({ l, cor, junto }: { l: LivroSalvo; cor: string; junto?: { id: s
       </Link>
       <div className="flex min-w-0 flex-1 flex-col">
         <div className="flex items-start gap-1"><Link href={`/livro/${l.id}`} className={`min-w-0 flex-1 line-clamp-2 font-revista leading-[1.15] ${l.titulo.length > 24 ? "text-[16px] lg:text-[26px]" : "text-[18px] lg:text-[32px]"}`}>{l.titulo}</Link><button type="button" onClick={opcoes} aria-label={`opções de leitura de ${l.titulo}`} className="grid size-10 -mt-2 -mr-2 shrink-0 place-items-center rounded-full hover:bg-white/15"><svg aria-hidden width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button></div>
-        {junto ? <Link href={`/co-read/${junto.id}`} className="mt-1.5 truncate text-[13px] underline underline-offset-4">com {junto.nomes}</Link> : <p className="mt-1.5 truncate text-[13px] opacity-85 lg:text-[16px]">{l.autor}</p>}
+        <p className="mt-1.5 truncate text-[13px] opacity-85 lg:text-[16px]">{l.autor}</p>
+        {junto?.length ? <div className="mt-1.5 flex flex-wrap gap-1.5">{junto.map((c) => <Link key={c.href} href={c.href} className="max-w-full truncate rounded-full border border-current px-2 py-1 text-[11px] opacity-90">{c.nome}</Link>)}</div> : null}
         <div className="mt-auto pt-5 lg:pt-6">
           {p !== null ? (
             <span role="progressbar" aria-label="progresso da leitura" aria-valuenow={p} aria-valuemin={0} aria-valuemax={100} className="relative mx-[7px] block h-[3px] rounded-full bg-white/20">
@@ -146,7 +147,7 @@ function Cartao({ l, cor, junto }: { l: LivroSalvo; cor: string; junto?: { id: s
             </span>
           ) : null}
           <div className="-mb-1.5 mt-2 flex min-h-11 flex-wrap lg:mt-3 items-center gap-x-1 text-[12px] font-semibold max-lg:gap-y-0">
-            <p className="shrink-0 whitespace-nowrap font-normal tabular-nums lg:flex-1" title={rotulo}>{p !== null ? <span className="text-[15px]" style={{ color: MANTEIGA }}>{p}%</span> : rotulo.startsWith("sem ") ? null : rotulo}</p>
+            <p className="shrink-0 whitespace-nowrap font-normal tabular-nums lg:flex-1" title={rotulo}>{rotulo === "ainda não iniciado" ? rotulo : p !== null ? <span className="text-[15px]" style={{ color: MANTEIGA }}>{p}%</span> : rotulo.startsWith("sem ") ? null : rotulo}</p>
             <div className="ml-auto flex max-w-full flex-wrap items-center justify-end gap-1.5 whitespace-nowrap lg:gap-2.5">
               <Link
                 href={`/story?tipo=lendo&livro=${encodeURIComponent(l.id)}`}
@@ -183,20 +184,29 @@ function Cartao({ l, cor, junto }: { l: LivroSalvo; cor: string; junto?: { id: s
 export function Lendo() {
   const livros = usePerfil((s) => s.livros);
   const eu = useMeuId();
-  const juntas = useConsulta(() => minhasLeiturasJuntas().catch(() => []), []);
+  const juntas = useConsulta(() => eu ? minhasLeiturasJuntas().catch(() => []) : Promise.resolve([]), [eu]);
+  const clubes = useConsulta(() => eu ? meusClubes().catch(() => []) : Promise.resolve([]), [eu]);
   const lendo = useMemo(
     () => livros.filter((l) => l.status === "lendo").sort((a, b) => (b.iniciadoEm ?? b.adicionadoEm ?? "").localeCompare(a.iniciadoEm ?? a.adicionadoEm ?? "")),
     [livros],
   );
   const junto = useMemo(() => {
-    const m = new Map<string, { id: string; nomes: string }>();
+    const m = new Map<string, ContextoLeitura[]>();
+    const incluir = (id: string, item: ContextoLeitura) => m.set(id, [...(m.get(id) ?? []), item]);
     for (const j of juntas.dados ?? []) {
-      if (j.encerrada_em || j.pessoas.find((p) => p.usuario_id === eu)?.estado === "convidada") continue;
+      const minha = j.pessoas.find((p) => p.usuario_id === eu);
+      if (j.encerrada_em || !minha || minha.terminou || minha.estado === "convidada") continue;
       const outras = j.pessoas.filter((p) => p.usuario_id !== eu && p.estado !== "convidada");
-      if (outras.length) m.set(j.livro.id, { id: j.id, nomes: outras.map((p) => nomeDe(p.pessoa)).join(", ") });
+      const pessoal = livroNaEstante(livros, j.livro);
+      if (pessoal) incluir(pessoal.id, { href: `/co-read/${j.id}`, nome: outras.length ? `Com ${outras.map((p) => nomeDe(p.pessoa).split(" ")[0]).join(", ")}` : "Ler juntos" });
+    }
+    for (const c of clubes.dados ?? []) {
+      if (!c.lendo) continue;
+      const pessoal = livroNaEstante(livros, c.lendo.livro);
+      if (pessoal) incluir(pessoal.id, { href: `/clubes/${c.id}`, nome: c.nome });
     }
     return m;
-  }, [juntas.dados, eu]);
+  }, [juntas.dados, clubes.dados, eu, livros]);
 
   if (!lendo.length)
     return (
@@ -210,7 +220,7 @@ export function Lendo() {
 }
 
 /** um livro por vez: desliza com o dedo; as bolinhas e, no computador, as setas também passam */
-function Carrossel({ lendo, junto }: { lendo: LivroSalvo[]; junto: Map<string, { id: string; nomes: string }> }) {
+function Carrossel({ lendo, junto }: { lendo: LivroSalvo[]; junto: Map<string, ContextoLeitura[]> }) {
   const trilho = useRef<HTMLUListElement>(null);
   const [posicao, setPosicao] = useState(0);
   const atual = Math.min(posicao, lendo.length - 1);

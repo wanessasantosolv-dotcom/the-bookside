@@ -2,6 +2,8 @@
 
 import { diaLocal } from "@/lib/datas";
 import { ajusteDeStatus, fimDaLeitura } from "@/lib/leituras";
+import { mudancaDeProgresso } from "@/lib/jornada-leitura";
+import { registroDoLivro, percentualDoLivro } from "@/lib/progresso-modelo";
 import { terminoEmDuvida, useDuvidaDeTermino } from "@/lib/termino-duvida";
 import { unirFichas } from "@/lib/duplicatas-livros";
 import { livroNaEstante } from "@/lib/identidade-livro";
@@ -297,15 +299,44 @@ function perguntarSeTerminou(antigo: LivroSalvo | undefined, dados: Partial<Livr
  * por uma ação da pessoa: depois de salvo, a celebração global aparece.
  * A sincronização da nuvem grava com set() direto e não passa por aqui.
  */
+const filasDeProgresso = new Map<string, Promise<unknown>>();
+let atualizarDesafios: ReturnType<typeof setTimeout> | undefined;
 function avisarTermino(antigo: LivroSalvo | undefined, novo: LivroSalvo, get: () => Perfil & Acoes) {
+  if (mudancaDeProgresso(antigo, novo) || antigo?.status !== novo.status || antigo?.sessoes !== novo.sessoes) {
+    const conta = get().email;
+    if (atualizarDesafios) clearTimeout(atualizarDesafios);
+    atualizarDesafios = setTimeout(() => {
+      void import("@/lib/desafios").then((d) => { if (get().email === conta) return d.sincronizarDesafiosDaEstante(get().livros); }).catch(() => {});
+    }, 400);
+  }
+  if (mudancaDeProgresso(antigo, novo)) {
+    const conta = get().email;
+    queueMicrotask(() => {
+      const anterior = filasDeProgresso.get(novo.id) ?? Promise.resolve();
+      const tarefa = anterior.catch(() => {}).then(async () => {
+        const valido = () => {
+          const atual = get().livros.find((l) => l.id === novo.id);
+          return get().email === conta && !!atual && atual.status === novo.status && !mudancaDeProgresso(novo, atual);
+        };
+        if (!valido()) return;
+        const [clubes, coread] = await Promise.all([import("@/lib/clubes"), import("@/lib/lerjunto")]);
+        if (!valido()) return;
+        const r = registroDoLivro(novo), terminou = novo.status === "lido", pct = percentualDoLivro(novo);
+        await Promise.all([
+          clubes.sincronizarProgressoNosClubes(novo, r.valor, terminou, r.unidade, pct),
+          terminou || r.unidade === "pagina" || pct != null ? coread.sincronizarProgressoNosCoreads(novo, r.valor, terminou, r.unidade === "pagina" ? undefined : pct ?? undefined) : Promise.resolve(),
+        ]);
+      }).catch(() => {});
+      filasDeProgresso.set(novo.id, tarefa);
+      void tarefa.finally(() => { if (filasDeProgresso.get(novo.id) === tarefa) filasDeProgresso.delete(novo.id); });
+    });
+  }
   if (novo.status !== "lido") {
     queueMicrotask(() => celebrarAndamento(antigo, novo));
     return;
   }
   const releitura = (novo.releituras?.length ?? 0) > (antigo?.releituras?.length ?? 0);
   if (antigo?.status === "lido" && !releitura) return;
-  // import tardio: clubes.ts já depende desta estante
-  void import("@/lib/clubes").then((c) => c.avisarChegada(novo)).catch(() => {});
   queueMicrotask(() => {
     const estado = get();
     celebrarTermino({ id: novo.id, titulo: novo.titulo, autor: novo.autor, capa: novo.capa, lidoEm: novo.lidoEm, lidoSoAno: novo.lidoSoAno }, { livros: estado.livros, meta: estado.meta }, { releitura: releitura || !!novo.releituras?.length });

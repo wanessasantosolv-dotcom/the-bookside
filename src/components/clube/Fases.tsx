@@ -1,6 +1,8 @@
 "use client";
 
 import { Folhinha } from "@/components/clube/Folhinha";
+import { PerguntaTermino, dadosDoTermino, type Termino } from "@/components/PerguntaTermino";
+import { paginaNaEdicao } from "@/lib/jornada-leitura";
 import { Pista } from "./Pista";
 import Link from "next/link";
 import { useState } from "react";
@@ -619,32 +621,32 @@ export function MeuProgresso({ l }: { l: LivroDoClube }) {
   const meu = progresso.find((p) => p.usuario_id === eu);
   const pessoal = livroPessoalDoClube(livros, l.livro);
   const total = l.livro.paginas ?? pessoal?.paginas ?? 0;
-  const atual = meu?.unidade === "pagina" ? meu.numero ?? 0 : pessoal?.paginaAtual ?? 0;
+  const atual = meu?.unidade === "pagina" ? meu.numero ?? 0 : pessoal?.status === "lendo" ? paginaNaEdicao(pessoal.paginaAtual ?? 0, pessoal.paginas, total) : 0;
   const terminei = meu?.status === "terminei";
   const [pagina, setPagina] = useState(atual ? String(atual) : "");
   const [ocupado, setOcupado] = useState(false);
   const [salvo, setSalvo] = useState(false);
   const [erro, setErro] = useState(false);
+  const [perguntarTermino, setPerguntarTermino] = useState(false);
 
-  async function salvar(fim: boolean) {
-    const n = fim ? total || Number(pagina) || 0 : Number(pagina);
+  async function salvar(fim: boolean, termino?: Termino) {
+    const n = fim ? total || Number(pagina) || 0 : paginaNaEdicao(Number(pagina), total, total);
     if (!fim && !(n > 0)) return;
     setOcupado(true);
     setErro(false);
     try {
       if (fim) await marcarProgresso(l.id, "terminei");
       else await marcarMarca(l.id, "pagina", n);
-      // a estante pessoal anda junto
       const agora = new Date().toISOString();
+      const paginas = pessoal?.paginas ?? (total || undefined);
+      const naMinha = paginaNaEdicao(n, total, paginas);
       editarLivro(
         { id: pessoal?.id ?? l.livro.id, titulo: pessoal?.titulo ?? l.livro.titulo, autor: pessoal?.autor ?? l.livro.autor, capa: pessoal?.capa ?? l.livro.capa },
-        // já constava como lido: a data que a pessoa guardou não muda
-        fim && pessoal?.status === "lido"
-          ? { paginas: total || undefined }
-          : fim
-          ? { status: "lido", paginaAtual: n || undefined, paginas: total || undefined, lidoEm: agora, iniciadoEm: pessoal?.iniciadoEm ?? agora }
-          : { status: "lendo", paginaAtual: n, paginas: total || undefined, iniciadoEm: pessoal?.iniciadoEm ?? agora },
+        fim && termino
+          ? { status: "lido", ...dadosDoTermino(termino), paginaAtual: paginas ?? naMinha, paginas }
+          : { status: "lendo", paginaAtual: naMinha, paginas, iniciadoEm: pessoal?.status === "lido" ? agora : pessoal?.iniciadoEm ?? agora },
       );
+      setPerguntarTermino(false);
       setSalvo(true);
       setTimeout(() => setSalvo(false), 2500);
       recarregar();
@@ -699,9 +701,10 @@ export function MeuProgresso({ l }: { l: LivroDoClube }) {
           {salvo ? "Salvo" : "Salvar"}
         </button>
       </div>
-      <button type="button" disabled={ocupado} onClick={() => salvar(true)} className={`${link} mt-1`}>
+      <button type="button" disabled={ocupado} onClick={() => setPerguntarTermino(true)} className={`${link} mt-1`}>
         Terminei o livro
       </button>
+      {perguntarTermino ? <PerguntaTermino titulo={l.livro.titulo} autor={l.livro.autor} capa={l.livro.capa} anterior={pessoal} onCancelar={() => setPerguntarTermino(false)} onConfirmar={(t) => void salvar(true, t)} /> : null}
       {erro ? <p role="alert" className="text-[13px] text-erro">Não deu para salvar. Tente de novo.</p> : null}
     </div>
   );

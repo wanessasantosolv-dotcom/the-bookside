@@ -453,8 +453,11 @@ export async function sincronizarMeuProgresso(
   livros: LivroSalvo[],
   jaConcluidos: Set<string>,
 ) {
+  const eu = meuId();
   const concluidosAgora: Desafio[] = [];
+  if (!eu) return concluidosAgora;
   for (const d of desafios) {
+    if (meuId() !== eu) return concluidosAgora;
     if (!participo.has(d.id)) continue;
     const { progresso, bingo } = calcularProgresso(d, livros);
     const concluiu = progressoTotal(d, progresso) >= d.meta;
@@ -464,13 +467,14 @@ export async function sincronizarMeuProgresso(
         progresso,
         detalhe: bingo ? { bingo } : {},
         atualizado_em: new Date().toISOString(),
-        ...(concluiu && !jaConcluidos.has(d.id)
-          ? { concluido_em: new Date().toISOString() }
-          : {}),
       })
       .eq("desafio_id", d.id)
-      .eq("usuario_id", meuId() ?? "");
-    if (concluiu && !jaConcluidos.has(d.id)) concluidosAgora.push(d);
+      .eq("usuario_id", eu);
+    if (concluiu && !jaConcluidos.has(d.id)) {
+      await db().from("desafio_participantes").update({ concluido_em: new Date().toISOString() })
+        .eq("desafio_id", d.id).eq("usuario_id", eu).is("concluido_em", null);
+      concluidosAgora.push(d);
+    }
   }
   return concluidosAgora;
 }
@@ -504,3 +508,13 @@ export const marcarConcluidos = (ids: string[]) => {
     /* sem armazenamento */
   }
 };
+
+/** Desafios usam a mesma estante, mesmo que a pessoa nunca abra a tela do desafio. */
+export async function sincronizarDesafiosDaEstante(livros: LivroSalvo[]) {
+  const eu = meuId();
+  if (!eu) return;
+  const r = await meusDesafios();
+  if (meuId() !== eu) return;
+  const concluidos = new Set(r.participantes.filter((p) => p.usuario_id === eu && p.concluido_em).map((p) => p.desafio_id));
+  await sincronizarMeuProgresso(r.desafios, r.participo, livros, concluidos);
+}

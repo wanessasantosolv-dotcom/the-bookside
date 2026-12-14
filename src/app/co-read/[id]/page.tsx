@@ -6,6 +6,8 @@ import {
   Titulo,
 } from "@/components/ui/Titulo";
 import Link from "next/link";
+import { DestinoDaLeitura } from "@/components/leituras/DestinoDaLeitura";
+import { paginaNaEdicao } from "@/lib/jornada-leitura";
 import {
   livroNaEstante,
 } from "@/lib/identidade-livro";
@@ -82,6 +84,7 @@ import {
   mandarRecado,
   marcarVisto,
   minhasLeiturasJuntas,
+  sincronizarInscricoesCoread,
   pausar,
   reacoesDe,
   reagir,
@@ -133,7 +136,6 @@ function Leitura() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
   const eu = useMeuId();
-  const editarLivro = usePerfil((s) => s.editarLivro);
   const meusLivros = usePerfil((s) => s.livros);
   const [criada,setCriada] = useState(false);
   useEffect(()=>{setCriada(new URLSearchParams(window.location.search).get("criada")==="1")},[]);
@@ -153,33 +155,16 @@ function Leitura() {
 
   const l = consulta.dados?.l ?? null;
   const minha = l?.pessoas.find((p) => p.usuario_id === eu);
-  const daEstante = l ? meusLivros.find((x) => x.id === l.livro.id) : undefined;
-  const sincronizou = useRef(false);
+  const daEstante = l ? livroNaEstante(meusLivros, l.livro) : undefined;
 
   useEffect(() => {
     if (l) marcarVisto(l.id);
   }, [l]);
 
-  // a estante pessoal entra sozinha aqui (sem segundo registro de leitura)
+  const estadoMinha = minha?.estado;
   useEffect(() => {
-    if (!l || !minha || minha.estado === "convidada" || sincronizou.current || encerrada(l)) return;
-    sincronizou.current = true;
-    const total = l.livro.paginas ?? 0;
-    if (!daEstante && !minha.terminou)
-      editarLivro(
-        { id: l.livro.id, titulo: l.livro.titulo, autor: l.livro.autor, capa: l.livro.capa },
-        { status: "lendo", iniciadoEm: new Date().toISOString(), paginaAtual: minha.pagina, paginas: l.livro.paginas },
-      );
-    if (!daEstante) return;
-    const lido = daEstante.status === "lido";
-    const minhaEd = daEstante.paginas;
-    const pag = daEstante.paginaAtual ?? 0;
-    const conv = total && minhaEd && minhaEd !== total ? Math.round((pag / minhaEd) * total) : pag;
-    if ((lido && !minha.terminou) || conv > minha.pagina)
-      atualizarMinhaPagina(l.id, lido ? total || conv : conv, lido)
-        .then(() => consulta.recarregar())
-        .catch(() => {});
-  }, [l, minha, daEstante, consulta, editarLivro]);
+    if (id && eu && estadoMinha !== "convidada") void sincronizarInscricoesCoread(id).catch(() => {});
+  }, [id, eu, estadoMinha]);
 
   if (consulta.erro) return <ErroOuFalta erro={consulta.erro} onTentar={consulta.recarregar} />;
   if (!consulta.dados) return <p className="font-accent text-sm text-cinza italic">abrindo a leitura…</p>;
@@ -269,15 +254,16 @@ function Cabecalho({ l, eu, recarregar }: { l: Coread; eu: string | null; recarr
   const juntas = concluidaPorTodas(l);
   const fechada = encerrada(l);
   const [menu, setMenu] = useState(false);
+  const [destino, setDestino] = useState<"pausar" | "sair" | "excluir" | null>(null);
+  const pessoalId = usePerfil((s) => livroNaEstante(s.livros, l.livro)?.id) ?? l.livro.id;
   const convite = useCompartilharConvite(l);
   const prazo = l.prazo ? diasAte(l.prazo) : null;
 
   const item = "block w-full px-3.5 py-2.5 text-left text-[13px] hover:bg-black/5";
-  return (
-    // sem overflow-hidden no cabeçalho: o menu de opções não pode ser cortado (a decoração é que fica recortada)
+  return (<>
     <header className="inverso relative rounded-[26px] bg-bordo p-4 text-creme">
       <div className="relative grid grid-cols-[84px_minmax(0,1fr)] gap-3.5">
-        <Link href={`/livro/${l.livro.id}`} className="relative block">
+        <Link href={`/livro/${pessoalId}`} className="relative block">
           <CapaLivro titulo={l.livro.titulo} capa={l.livro.capa} cor={corDoLivro(l.livro.id)} className="w-full -rotate-3 shadow-lg [&>span:last-child]:hidden" />
         </Link>
         <div className="min-w-0">
@@ -310,7 +296,8 @@ function Cabecalho({ l, eu, recarregar }: { l: Coread; eu: string | null; recarr
                       className={item}
                       onClick={async () => {
                         setMenu(false);
-                        await pausar(l.id, minha.estado !== "pausou").catch(() => {});
+                        if (minha.estado !== "pausou") { setDestino("pausar"); return; }
+                        await pausar(l.id, false).catch(() => alert("Não foi possível retomar. Tente novamente."));
                         recarregar();
                       }}
                     >
@@ -338,9 +325,7 @@ function Cabecalho({ l, eu, recarregar }: { l: Coread; eu: string | null; recarr
                     className={item}
                     onClick={async () => {
                       setMenu(false);
-                      if (!confirm("sair desta leitura compartilhada? suas mensagens continuam na conversa.")) return;
-                      await sairDaLeitura(l.id);
-                      router.push("/juntos");
+                      setDestino("sair");
                     }}
                   >
                     sair da leitura compartilhada
@@ -353,8 +338,7 @@ function Cabecalho({ l, eu, recarregar }: { l: Coread; eu: string | null; recarr
                       onClick={async () => {
                         setMenu(false);
                         if (!confirm("excluir esta leitura compartilhada para todo mundo? a conversa, o progresso e as reações somem e não dá para desfazer.")) return;
-                        await apagarLeitura(l.id);
-                        router.push("/juntos");
+                        setDestino("excluir");
                       }}
                     >
                       excluir leitura compartilhada
@@ -374,7 +358,7 @@ function Cabecalho({ l, eu, recarregar }: { l: Coread; eu: string | null; recarr
         {gente.map((p) => {
           const pct = pctDe(p, total);
           const nomeP = p.usuario_id === eu ? "você" : nomeDe(p.pessoa).split(" ")[0];
-          const onde = p.estado === "convidada" ? "convite enviado" : p.terminou ? "terminou ✸" : total ? `${pct}% · pág. ${p.pagina}` : p.pagina ? `pág. ${p.pagina}` : "ainda não começou";
+          const onde = p.estado === "convidada" ? "convite enviado" : p.terminou ? "terminou ✸" : p.estado === "pausou" ? `pausou · pág. ${p.pagina}` : !p.pagina ? "ainda não começou" : total ? `${pct}% · pág. ${p.pagina}` : `pág. ${p.pagina}`;
           return (
             <li key={p.usuario_id}>
               <p className="flex justify-between gap-3 text-[12px]"><b className="min-w-0 truncate">{nomeP}</b><span className="flex-none opacity-75 tabular-nums">{onde}</span></p>
@@ -390,6 +374,8 @@ function Cabecalho({ l, eu, recarregar }: { l: Coread; eu: string | null; recarr
       </ul>
       {!fechada && l.codigo ? <button type="button" onClick={convite.compartilhar} className="mt-3 min-h-9 text-[12px] font-bold text-manteiga">{convite.copiado ? "convite copiado" : "+ convidar alguém"}</button> : null}
     </header>
+    {destino ? <DestinoDaLeitura livro={l.livro} acao={destino === "pausar" ? "Pausar leitura compartilhada" : destino === "excluir" ? "Excluir leitura compartilhada" : "Sair da leitura compartilhada"} executar={() => destino === "pausar" ? pausar(l.id, true) : destino === "excluir" ? apagarLeitura(l.id) : sairDaLeitura(l.id)} aoFechar={() => setDestino(null)} aoConcluir={() => { setDestino(null); if (destino === "pausar") recarregar(); else router.push("/juntos"); }} /> : null}
+    </>
   );
 }
 
@@ -420,12 +406,12 @@ function MeuProgresso({ l, eu, recarregar, edicao }: { l: Coread; eu: string | n
     try {
       await atualizarMinhaPagina(l.id, p, terminou);
       // a estante pessoal acompanha (na minha edição, se for outra)
-      const naMinha = edicao && t && edicao !== t ? Math.round((p / t) * edicao) : p;
+      const naMinha = paginaNaEdicao(p, t, edicao);
       editarLivro(
         { id: l.livro.id, titulo: l.livro.titulo, autor: l.livro.autor, capa: l.livro.capa },
         terminou
           ? { status: "lido", ...(anterior?.status === "lido" && !termino?.releituras ? {} : dadosDoTermino(termino!)), paginaAtual: edicao || t || undefined, paginas: edicao || t || undefined }
-          : { status: "lendo", paginaAtual: naMinha, paginas: edicao || t || undefined },
+          : { status: "lendo", paginaAtual: naMinha, paginas: edicao || t || undefined, iniciadoEm: anterior?.status === "lido" ? new Date().toISOString() : anterior?.iniciadoEm ?? new Date().toISOString() },
       );
       if (terminou)
         celebrar({ tipo: "livro", titulo: l.livro.titulo, capa: l.livro.capa ?? "", texto: "você terminou a leitura compartilhada. as outras pessoas continuam no ritmo delas.", livroId: l.livro.id });

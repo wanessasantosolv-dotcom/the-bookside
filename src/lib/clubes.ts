@@ -1,6 +1,7 @@
 "use client";
 
 import type { LivroSalvo } from "@/lib/perfil-store";
+import { dadosDaEntrada, mesmaObra, paginaNaEdicao } from "@/lib/jornada-leitura";
 import { livrosDe } from "@/lib/estantes-publicas";
 import { identidadeParaGravar } from "@/lib/identidade";
 import { pausarCelebracoes } from "@/lib/celebrar";
@@ -389,6 +390,7 @@ export async function entrarNoClube(codigo: string): Promise<string | null> {
       );
     throw error;
   }
+  if (data) await sincronizarMinhaEstante(true, data as string);
   return (data as string | null) ?? null;
 }
 
@@ -691,26 +693,35 @@ export async function marcarMarca(livroId: string, unidade: UnidadeMarca, numero
  * O progresso é um só: quando a pessoa atualiza a página (ou termina) um livro
  * na estante dela, a leitura do mesmo livro nos clubes acompanha.
  */
-export async function sincronizarProgressoNosClubes(livro: { id: string; titulo: string }, pagina: number, terminou: boolean, unidade: UnidadeMarca|"tempo"="pagina") {
+export async function sincronizarProgressoNosClubes(livro: { id: string; titulo: string; autor?: string; paginas?: number; idsAlternativos?: string[] }, pagina: number, terminou: boolean, unidade: UnidadeMarca|"tempo"="pagina", percentual?: number | null) {
   try {
+    const eu = meuId();
+    if (!eu) return;
     const clubes = await meusClubes();
-    const chave = chaveLivro(livro.titulo);
-    await Promise.all(
-      (await Promise.all(clubes.map(c=>livrosDoClube(c.id)))).flat()
-        .filter(l=>l.estado==="lendo" && (l.livro.id===livro.id || chaveLivro(l.livro.titulo)===chave))
-        .map(l=>terminou?marcarProgresso(l.id,"terminei"):unidade==="tempo"?marcarProgresso(l.id,"lendo",true):marcarMarca(l.id,unidade,pagina)),
-    );
-  } catch {
-    /* sem conta ou sem rede: fica só na estante pessoal */
-  }
+    const ativos = clubes.flatMap((c) => c.lendo && mesmaObra(c.lendo.livro, livro) ? [c.lendo] : []);
+    const marcas = await progressoDoClube(ativos.map((l) => l.id));
+    await Promise.all(ativos.map(async (l) => {
+      const minha = marcas.find((m) => m.clube_livro_id === l.id && m.usuario_id === eu);
+      if (minha?.status === "terminei") return;
+      if (terminou) return marcarProgresso(l.id, "terminei");
+      if (unidade === "tempo" && (percentual == null || !l.livro.paginas)) {
+        if (!minha) await marcarProgresso(l.id, "lendo");
+        return;
+      }
+      const u = unidade === "tempo" ? "pagina" : unidade;
+      const n = unidade === "tempo" ? paginaNaEdicao(percentual!, 100, l.livro.paginas) : unidade === "pagina" ? paginaNaEdicao(pagina, livro.paginas, l.livro.paginas) : pagina;
+      if (minha?.status === "lendo" && minha.unidade === u && minha.numero === n) return;
+      await marcarMarca(l.id, u, n);
+    }));
+  } catch { /* registro pessoal permanece salvo */ }
 }
 
-let chegadas: { id: string; titulo: string }[] = [];
+let chegadas: { id: string; titulo: string; autor?: string }[] = [];
 
 /** terminou um livro por qualquer tela: a leitura da vez dos clubes fica sabendo. Junta vários de uma vez (importação). */
-export function avisarChegada(livro: { id: string; titulo: string }) {
+export function avisarChegada(livro: { id: string; titulo: string; autor?: string }) {
   if (!meuId()) return;
-  chegadas.push({ id: livro.id, titulo: livro.titulo });
+  chegadas.push({ id: livro.id, titulo: livro.titulo, autor: livro.autor });
   if (chegadas.length > 1) return;
   setTimeout(async () => {
     const lote = chegadas;
@@ -721,7 +732,7 @@ export function avisarChegada(livro: { id: string; titulo: string }) {
       const { data: lendo } = await db().from("clube_livros").select("id,livro").in("clube_id", minhas.map((m) => m.clube_id as string)).eq("estado", "lendo");
       await Promise.all(
         ((lendo ?? []) as Pick<LivroDoClube, "id" | "livro">[])
-          .filter((l) => lote.some((x) => x.id === l.livro.id || chaveLivro(x.titulo) === chaveLivro(l.livro.titulo)))
+          .filter((l) => lote.some((x) => mesmaObra(x, l.livro)))
           .map((l) => marcarProgresso(l.id, "terminei")),
       );
     } catch {
@@ -1023,7 +1034,7 @@ const chaveLivro = (t: string) =>
 export function livroPessoalDoClube<T extends { id: string; titulo: string; autor?: string }>(
   livros: T[], obra: { id: string; titulo: string; autor?: string },
 ): T | undefined {
-  const exato = livros.find((livro) => livro.id === obra.id);
+  const exato = livros.find((livro) => livro.id === obra.id || (livro as { idsAlternativos?: string[] }).idsAlternativos?.includes(obra.id));
   if (exato || !obra.autor) return exato;
   const candidatos = livros.filter((livro) => chaveLivro(livro.titulo) === chaveLivro(obra.titulo)
     && chaveLivro(livro.autor ?? "") === chaveLivro(obra.autor!));
@@ -1041,13 +1052,14 @@ let ultimaSincronizacao = 0;
  */
 export async function sincronizarEstanteComClubes(
   estante: {
-    livros: { id: string; titulo: string; status?: string; nota?: number; lidoEm?: string; releituras?: unknown[] }[];
+    livros: LivroSalvo[];
     editar: (
       base: { id: string; titulo: string; autor: string; capa?: string },
       dados: Record<string, unknown>,
     ) => void;
   },
   forcar = false,
+  retomarClube?: string,
 ) {
   const eu = meuId();
   if (!supabase || !eu) return;
@@ -1086,7 +1098,7 @@ export async function sincronizarEstanteComClubes(
   for (const l of (livros.data ?? []) as LivroDoClube[]) {
     const ficha = minhaFicha.get(l.id);
     const chave = `${l.id}:${l.estado === "lido" && ficha ? "lido" : "lendo"}`;
-    if (feitos.includes(chave)) continue;
+    if (feitos.includes(chave) && l.estado !== "lendo") continue;
     // só leva o "lido" de quem escreveu ficha (não dá para saber se as outras terminaram)
     if (l.estado === "lido" && !ficha) continue;
     const meu = livroPessoalDoClube(estante.livros, l.livro);
@@ -1097,12 +1109,21 @@ export async function sincronizarEstanteComClubes(
       capa: l.livro.capa,
     };
     if (l.estado === "lendo") {
-      if (!meu || meu.status === "quero")
-        estante.editar(base, {
-          status: "lendo",
-          iniciadoEm: l.iniciado_em ?? new Date().toISOString(),
-          paginas: l.livro.paginas,
-        });
+      const retomar = retomarClube === l.clube_id;
+      if (!meu && feitos.includes(chave) && !retomar) continue;
+      const marca = (await progressoDe(l.id).catch(() => [])).find((p) => p.usuario_id === eu);
+      if (marca?.status === "terminei") {
+        if (!meu?.lidoEm && meu?.status !== "lido" && (!meu?.iniciadoEm || (marca.atualizado_em && meu.iniciadoEm <= marca.atualizado_em)))
+          estante.editar(base, { status: "lido", lidoEm: marca.atualizado_em, paginas: meu?.paginas ?? l.livro.paginas, paginaAtual: meu?.paginas ?? l.livro.paginas });
+        continue;
+      }
+      const dados = dadosDaEntrada(meu, l.livro, retomar, marca?.unidade === "pagina" ? marca.numero ?? 0 : 0, marca?.atualizado_em);
+      if (dados) estante.editar(base, dados);
+      const atual = livroPessoalDoClube(estante.livros, l.livro);
+      if (atual?.status === "lendo" && (atual.paginaAtual ?? 0) > 0 && (!atual.unidadeProgresso || atual.unidadeProgresso === "pagina")) {
+        const n = paginaNaEdicao(atual.paginaAtual ?? 0, atual.paginas, l.livro.paginas);
+        if (!marca || (marca.unidade === "pagina" && (marca.numero ?? 0) < n)) await marcarMarca(l.id, "pagina", n).catch(() => {});
+      }
     } else if (ficha && (!meu || (meu.status !== "lido" && meu.status !== "pausado" && meu.status !== "abandonado" && !meu.lidoEm && !meu.releituras?.length))) {
       estante.editar(base, {
         status: "lido",
@@ -1126,7 +1147,8 @@ export async function sincronizarEstanteComClubes(
 }
 
 /** Sincroniza a estante com os clubes usando o perfil local (sem publicar no feed: o clube já avisou). */
-export function sincronizarMinhaEstante(forcar = false) {
+export function sincronizarMinhaEstante(forcar = false, retomarClube?: string) {
+  if (!nuvemPronta()) return Promise.resolve();
   return sincronizarEstanteComClubes(
     {
       get livros() { return usePerfil.getState().livros; },
@@ -1141,6 +1163,7 @@ export function sincronizarMinhaEstante(forcar = false) {
       },
     },
     forcar,
+    retomarClube,
   ).catch(() => {});
 }
 
@@ -1152,6 +1175,7 @@ export function iniciarSincronizacaoClubes() {
     if (nuvemPronta() && meuId()) {
       clearInterval(t);
       void sincronizarMinhaEstante(true);
+      void import("@/lib/lerjunto").then((m) => m.sincronizarInscricoesCoread()).catch(() => {});
     } else if (tentativas > 30) clearInterval(t);
   }, 2000);
   return () => clearInterval(t);

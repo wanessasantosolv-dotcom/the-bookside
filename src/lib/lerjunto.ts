@@ -1,6 +1,8 @@
 "use client";
 
 import { supabase } from "@/lib/supabase";
+import { dadosDaEntrada, mesmaObra, paginaNaEdicao } from "@/lib/jornada-leitura";
+import { livroNaEstante } from "@/lib/identidade-livro";
 import { meuId, pessoasPorId, type PessoaResumo } from "@/lib/social";
 
 /**
@@ -97,6 +99,7 @@ export async function leiturasPublicas(): Promise<LeituraPublica[]> {
 export async function entrarNaLeituraPublica(id: string): Promise<string | null> {
   const { data, error } = await db().rpc("coread_entrar_publica", { p_id: id });
   if (error) throw error;
+  if (data) await sincronizarInscricoesCoread(data as string, true).catch(() => {});
   return (data as string | null) ?? null;
 }
 
@@ -127,6 +130,7 @@ export async function criarLeituraJunta(
       p_codigo: base.codigo,
     });
     if (error) throw error;
+    await sincronizarInscricoesCoread(data as string, true).catch(() => {});
     return data as string;
   }
   let r = await db().from("leituras_juntas").insert({ ...base, ...extra }).select("id").single();
@@ -137,6 +141,7 @@ export async function criarLeituraJunta(
   const { error: e1 } = await db().from("leitura_junta_pessoas").insert({ leitura_id: id, usuario_id: eu });
   if (e1) throw e1;
   if (amigos.length) await convidar(id, amigos);
+  await sincronizarInscricoesCoread(id, true).catch(() => {});
   return id;
 }
 
@@ -159,6 +164,7 @@ export async function aceitarConvite(id: string) {
     .eq("leitura_id", id)
     .eq("usuario_id", eu);
   if (error) throw error;
+  await sincronizarInscricoesCoread(id, true).catch(() => {});
 }
 
 export async function recusarConvite(id: string) {
@@ -180,6 +186,7 @@ export async function pausar(id: string, sim: boolean) {
     .eq("leitura_id", id)
     .eq("usuario_id", eu);
   if (error) throw error;
+  if (!sim) await sincronizarInscricoesCoread(id, true).catch(() => {});
 }
 
 export async function encerrarLeitura(id: string, sim = true) {
@@ -200,6 +207,7 @@ export async function entrarComCodigo(codigo: string) {
     p_codigo: codigo,
   });
   if (error) throw error;
+  if (data) await sincronizarInscricoesCoread(data as string, true).catch(() => {});
   return (data as string | null) ?? null;
 }
 
@@ -302,15 +310,17 @@ export async function chamarAmigo(id: string, usuarioId: string) {
 export async function sairDaLeitura(id: string) {
   const eu = meuId();
   if (!eu) return;
-  await db()
+  const { error } = await db()
     .from("leitura_junta_pessoas")
     .delete()
     .eq("leitura_id", id)
     .eq("usuario_id", eu);
+  if (error) throw error;
 }
 
 export async function apagarLeitura(id: string) {
-  await db().from("leituras_juntas").delete().eq("id", id);
+  const { error } = await db().from("leituras_juntas").delete().eq("id", id);
+  if (error) throw error;
 }
 
 /** mensagens que ainda estão guardadas para mim: só quantas e de que página (nunca o texto) */
@@ -381,28 +391,63 @@ export async function recadosRecentes(ids: string[]): Promise<{ leitura_id: stri
  * minha edição tem outro número de páginas, converte pela porcentagem.
  */
 export async function sincronizarProgressoNosCoreads(
-  livro: { id: string; titulo: string; paginas?: number },
+  livro: { id: string; titulo: string; autor?: string; paginas?: number; idsAlternativos?: string[] },
   pagina: number,
   terminou: boolean,
+  percentual?: number,
 ) {
   try {
     const eu = meuId();
     if (!eu) return;
-    const chave = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
     const todas = await minhasLeiturasJuntas();
     await Promise.all(
       todas
-        .filter((l) => !l.encerrada_em && (l.livro.id === livro.id || chave(l.livro.titulo) === chave(livro.titulo)))
+        .filter((l) => !l.encerrada_em && mesmaObra(l.livro, livro))
         .map((l) => {
           const minha = l.pessoas.find((p) => p.usuario_id === eu);
           if (!minha || minha.estado === "convidada" || minha.terminou) return null;
           const total = l.livro.paginas ?? 0;
-          const conv = total && livro.paginas && livro.paginas !== total ? Math.round((pagina / livro.paginas) * total) : pagina;
-          if (!terminou && conv <= minha.pagina) return null;
+          if (!terminou && percentual !== undefined && !total) return null;
+          const conv = percentual !== undefined && total ? paginaNaEdicao(percentual, 100, total) : paginaNaEdicao(pagina, livro.paginas, total);
+          if (!terminou && conv === minha.pagina) return null;
           return atualizarMinhaPagina(l.id, terminou ? total || conv : conv, terminou);
         }),
     );
   } catch {
     /* sem conta ou sem rede: fica só na estante pessoal */
+  }
+}
+
+/** Concilia inscrições aceitas, inclusive após recarregar ou trocar de aparelho. */
+export async function sincronizarInscricoesCoread(id?: string, retomar = false) {
+  const eu = meuId();
+  if (!eu) return;
+  const { usePerfil } = await import("@/lib/perfil-store");
+  const { nuvemPronta } = await import("@/lib/nuvem");
+  if (!nuvemPronta()) return;
+  const todas = await minhasLeiturasJuntas();
+  if (meuId() !== eu) return;
+  for (const l of todas) {
+    if (id && l.id !== id) continue;
+    const minha = l.pessoas.find((p) => p.usuario_id === eu);
+    if (!minha || minha.estado === "convidada") continue;
+    const perfil = usePerfil.getState();
+    const atual = livroNaEstante(perfil.livros, l.livro);
+    if (!atual && !retomar && perfil.removidos?.some((r) => r.id === l.livro.id)) continue;
+    if (minha.terminou) {
+      const fim = minha.terminou_em;
+      if (fim && !atual?.lidoEm && atual?.status !== "lido" && (!atual?.iniciadoEm || atual.iniciadoEm <= fim)) {
+        perfil.editarLivro(l.livro, { status: "lido", lidoEm: fim, paginas: atual?.paginas ?? l.livro.paginas, paginaAtual: atual?.paginas ?? l.livro.paginas });
+      }
+      continue;
+    }
+    if (l.encerrada_em || (minha.estado === "pausou" && !retomar)) continue;
+    const dados = dadosDaEntrada(atual, l.livro, retomar, minha.pagina, minha.atualizado_em);
+    if (dados) perfil.editarLivro(l.livro, dados);
+    const daqui = livroNaEstante(usePerfil.getState().livros, l.livro);
+    if (daqui?.status === "lendo" && (!daqui.unidadeProgresso || daqui.unidadeProgresso === "pagina")) {
+      const p = paginaNaEdicao(daqui.paginaAtual ?? 0, daqui.paginas, l.livro.paginas);
+      if (p > minha.pagina) await atualizarMinhaPagina(l.id, p, false).catch(() => {});
+    }
   }
 }

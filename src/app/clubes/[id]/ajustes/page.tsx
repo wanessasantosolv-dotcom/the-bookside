@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { DestinoDaLeitura } from "@/components/leituras/DestinoDaLeitura";
 import { useRouter } from "next/navigation";
 import { useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { AjustarFoto } from "@/components/AjustarFoto";
@@ -232,14 +233,16 @@ function Editar() {
 }
 
 function Sair() {
-  const { clube, eu } = useClube();
+  const { clube, eu, lendo } = useClube();
   const router = useRouter();
   const criei = clube.criado_por === eu;
   const [certeza, setCerteza] = useState(false);
+  const [destino, setDestino] = useState(false);
   const [ocupado, setOcupado] = useState(false);
   const [erro, setErro] = useState(false);
   async function confirmar() {
     if (!eu) return;
+    if (lendo) { setDestino(true); return; }
     setOcupado(true);
     setErro(false);
     try {
@@ -253,6 +256,7 @@ function Sair() {
   }
   return (
     <section className="mt-10 border-t border-linha pt-5">
+      {destino && lendo ? <DestinoDaLeitura livro={lendo.livro} acao={criei ? "Apagar clube" : "Sair do clube"} executar={async () => { if (!eu) throw new Error("sem conta"); if (criei) await apagarClube(clube.id); else await tirarMembro(clube.id, eu); }} aoFechar={() => setDestino(false)} aoConcluir={() => router.replace("/juntos")} /> : null}
       {!certeza ? (
         <button type="button" onClick={() => setCerteza(true)} className="min-h-11 text-[14px] font-semibold text-erro">
           {criei ? "Apagar o clube" : "Sair do clube"}

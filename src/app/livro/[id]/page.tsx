@@ -22,6 +22,7 @@ import {
   PerguntaTermino,
   type Termino,
 } from "@/components/PerguntaTermino";
+import { DestinoDaLeitura } from "@/components/leituras/DestinoDaLeitura";
 import { useHidratado } from "@/components/PerfilHidratacao";
 import { AcoesDoLivro } from "@/components/livro/AcoesDoLivro";
 import { MeuCapitulo } from "@/components/livro/MeuCapitulo";
@@ -236,6 +237,7 @@ export default function LivroPage() {
   // saindo da página depois de tirar o livro: não mostra "não encontrado" no meio do caminho
   const [saindo, setSaindo] = useState(false);
   const [perguntarTermino, setPerguntarTermino] = useState(false);
+  const [destinoPessoal, setDestinoPessoal] = useState<"pausado" | "abandonado" | null>(null);
   const [perguntarReleitura, setPerguntarReleitura] = useState(false);
 
   // livro que está só numa lista (fora da estante) também tem a sua página
@@ -320,15 +322,12 @@ export default function LivroPage() {
     // "já li" sempre pergunta quando a pessoa terminou
     if (s === "lido" && !termino) return setPerguntarTermino(true);
     if (s === "lendo" && livro!.status === "lido" && !correcao) return setPerguntarReleitura(true);
-    if (s === "abandonado" && !confirm("marcar como abandonado? ele sai do lendo agora e vai para os abandonados."))
-      return;
+    if (s === "abandonado" || s === "pausado") return setDestinoPessoal(s);
     const agora = new Date().toISOString();
     editarLivro(base, {
       status: s,
       paginas: livro!.paginas,
       ...(s === "lendo" ? { iniciadoEm: livro!.iniciadoEm ?? agora } : {}),
-      ...(s === "pausado" ? { paradoEm: agora } : {}),
-      ...(s === "abandonado" ? { paradoEm: agora, reacao: "abandonei" as const } : {}),
       ...(s === "lido" && termino
         ? { ...dadosDoTermino(termino), paginaAtual: livro!.paginas }
         : {}),
@@ -614,6 +613,7 @@ export default function LivroPage() {
           onCorrigir={() => { setPerguntarReleitura(false); marcar("lendo", undefined, correcaoDeLido(livro)); }}
         />
       ) : null}
+      {destinoPessoal ? <DestinoDaLeitura livro={livro} acao={destinoPessoal === "pausado" ? "pausar leitura?" : "abandonar leitura?"} executar={async () => {}} aoFechar={() => setDestinoPessoal(null)} aoConcluir={() => setDestinoPessoal(null)} /> : null}
       {perguntarTermino ? (
         <PerguntaTermino
           titulo={livro.titulo}

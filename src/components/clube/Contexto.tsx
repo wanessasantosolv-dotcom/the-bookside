@@ -9,6 +9,7 @@ import {
   membrosDe,
   organiza,
   progressoDe,
+  sincronizarMinhaEstante,
   tirarImagensDoClube,
   type Clube,
   type Encontro,
@@ -168,6 +169,10 @@ export function ClubeProvedor({ id, children }: { id: string; children: ReactNod
       vivo = false;
     };
   }, [id, versao]);
+
+  const lendoId = dados?.livros.find((l) => l.estado === "lendo")?.id;
+  const membroLocal = !!dados?.membros.some((m) => m.usuario_id === eu);
+  useEffect(() => { if (lendoId && membroLocal) void sincronizarMinhaEstante(true); }, [lendoId, membroLocal]);
 
   const valor = useMemo<Valor | null>(() => {
     if (!dados?.clube) return null;
