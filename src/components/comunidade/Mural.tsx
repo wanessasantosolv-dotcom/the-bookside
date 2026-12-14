@@ -2,8 +2,9 @@
 
 import { TextoComSpoiler } from "@/components/Spoiler";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CapaAuto } from "@/components/CapaAuto";
+import { ConversaPublicacao, type RespostasAtualizadas } from "@/components/comunidade/ConversaPublicacao";
 import { Compor } from "@/components/comunidade/Compor";
 import { Enquete } from "@/components/comunidade/Enquete";
 import { Selo } from "@/components/comunidade/Selo";
@@ -16,16 +17,27 @@ import { EMOJIS, mostrar } from "@/lib/reacoes";
 import { ehSolto, feedDeAmigas, feedDeTodos, nomeDe, pessoasPorId, quandoFoi, reacoesDe, reagir, useConsulta, useMeuId, type Atividade, type Comentario, type PessoaResumo } from "@/lib/social";
 
 const PORCAO = 12;
+const CHAVE_RETORNO = "bookside-comunidade-retorno";
+type Retorno = { id: string; quem: "todos" | "amigos"; limite: number; topo: number };
 
 type Reacao = { autor: string; emoji: string };
 
 /** uma publicação: quem, o livro, o texto e uma linha só para responder e reagir */
-function Cartao({ a, pessoa, reacoes: iniciais, respostas, pessoas }: { a: Atividade; pessoa: PessoaResumo | null; reacoes: Reacao[]; respostas: Comentario[]; pessoas: Map<string, PessoaResumo> }) {
+function Cartao({ a, pessoa, reacoes: iniciais, respostas: iniciaisRespostas, pessoas: iniciaisPessoas, aoAbrir }: { a: Atividade; pessoa: PessoaResumo | null; reacoes: Reacao[]; respostas: Comentario[]; pessoas: Map<string, PessoaResumo>; aoAbrir: () => void }) {
   const eu = useMeuId();
   const [reacoes, setReacoes] = useState(iniciais);
   const [escolhendo, setEscolhendo] = useState(false);
   const [ocupado, setOcupado] = useState(false);
   const [erro, setErro] = useState(false);
+  const [aberta, setAberta] = useState(false);
+  const [respostaInicial, setRespostaInicial] = useState<string | null>(null);
+  const [atualizadas, setAtualizadas] = useState<RespostasAtualizadas | null>(null);
+  const respostas = atualizadas?.comentarios ?? iniciaisRespostas;
+  const pessoas = atualizadas?.pessoas ?? iniciaisPessoas;
+  function abrirConversa(cid: string | null = null) {
+    setRespostaInicial(cid);
+    setAberta(true);
+  }
   useEffect(() => setReacoes(iniciais), [iniciais]);
   const minha = reacoes.find((r) => r.autor === eu)?.emoji;
   const usados = [...new Set(reacoes.map((r) => r.emoji))].slice(0, 3);
@@ -56,7 +68,7 @@ function Cartao({ a, pessoa, reacoes: iniciais, respostas, pessoas }: { a: Ativi
   const pct = total ? Math.min(100, Math.round((pagina / total) * 100)) : 0;
   const nota = a.tipo === "avaliou" || a.tipo === "terminou" ? Number(a.nota) || 0 : 0;
   const n = respostas.length;
-  const post = `/atividade/${a.id}`;
+  const post = `/atividade/${a.id}?de=comunidade`;
   const resposta = n ? `${n} ${n === 1 ? "comentário" : "comentários"}` : "comentar";
 
   // o cartão é o mesmo para tudo; o que muda é o selo e o que vai dentro da caixinha do livro
@@ -66,17 +78,17 @@ function Cartao({ a, pessoa, reacoes: iniciais, respostas, pessoas }: { a: Ativi
         <Link href={perfil} aria-hidden tabIndex={-1}><Avatar pessoa={pessoa} tamanho={30} /></Link>
         <p className="min-w-0 flex-1 leading-tight">
           <Link href={perfil} className="block truncate text-[13px] font-bold">{nome}</Link>
-          <Link href={post} className="block truncate text-[11px] text-cinza" aria-label="abrir publicação">{quandoFoi(a.criado_em)}{a.clube ? ` · no clube ${a.clube.nome}` : ""}</Link>
+          <Link href={post} onClick={aoAbrir} className="block truncate text-[11px] text-cinza" aria-label="abrir publicação">{quandoFoi(a.criado_em)}{a.clube ? ` · no clube ${a.clube.nome}` : ""}</Link>
         </p>
         <Selo a={a} />
       </div>
       {texto ? (
-        <Link href={`/atividade/${a.id}`} className={`mt-2 line-clamp-4 text-[13px] leading-5 break-words whitespace-pre-line ${a.tipo === "trecho" ? "font-revista italic" : ""}`}>
+        <Link href={post} onClick={aoAbrir} className={`mt-2 line-clamp-4 text-[13px] leading-5 break-words whitespace-pre-line ${a.tipo === "trecho" ? "font-revista italic" : ""}`}>
           {a.tipo === "trecho" ? `“${texto}”` : texto}
         </Link>
       ) : null}
       {a.livro.pedido === "enquete" && a.livro.opcoes ? <Enquete id={a.id} opcoes={a.livro.opcoes} /> : null}
-      {a.livro.pedido === "indicacao" ? <Link href={`/atividade/${a.id}`} className="mt-2 inline-flex min-h-9 items-center rounded-full border border-bordo px-3.5 text-[12px] font-bold text-bordo">indicar um livro</Link> : null}
+      {a.livro.pedido === "indicacao" ? <Link href={post} onClick={aoAbrir} className="mt-2 inline-flex min-h-9 items-center rounded-full border border-bordo px-3.5 text-[12px] font-bold text-bordo">indicar um livro</Link> : null}
       {encontro || ehSolto(a.livro) ? null : (
         <Link href={`/livro/${a.livro.id}`} onClick={() => lembrarLivros([a.livro])} className="mt-2 flex items-center gap-2.5 rounded-[12px] border border-linha p-2">
           <CapaAuto livro={a.livro} className="w-10 flex-none [&>span:last-child]:hidden" />
@@ -101,7 +113,7 @@ function Cartao({ a, pessoa, reacoes: iniciais, respostas, pessoas }: { a: Ativi
         </Link>
       )}
       <div className="flex items-center justify-end gap-1">
-        <Link href={post} className="mr-auto flex min-h-11 items-center text-[12px] font-semibold text-bordo">ver publicação</Link>
+        <Link href={post} onClick={aoAbrir} className="mr-auto flex min-h-11 items-center text-[12px] font-semibold text-bordo">ver publicação</Link>
         {/* uma só reação à mostra: a sua (ou a mais usada) com o total ao lado */}
         <button type="button" aria-label={minha ? `sua reação: ${mostrar(minha)}. trocar` : "reagir"} aria-expanded={escolhendo} onClick={() => setEscolhendo(!escolhendo)} className="flex h-10 min-w-10 items-center justify-center gap-1 rounded-full px-2 text-cinza">
           {minha || usados[0] ? (
@@ -113,31 +125,37 @@ function Cartao({ a, pessoa, reacoes: iniciais, respostas, pessoas }: { a: Ativi
             <svg aria-hidden width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"><circle cx="12" cy="12" r="9" /><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0M9 9.5h.01M15 9.5h.01" /></svg>
           )}
         </button>
-        <Link href={post + "#escrever-resposta"} aria-label={resposta} className="-mr-2 flex h-11 min-w-11 items-center justify-center gap-1 rounded-full px-2 text-[12px] font-bold text-cinza">
+        <button type="button" onClick={() => aberta ? setAberta(false) : abrirConversa()} aria-expanded={aberta} aria-controls={`conversa-${a.id}`} aria-label={aberta ? "fechar comentários" : resposta} className="-mr-2 flex h-11 min-w-11 items-center justify-center gap-1 rounded-full px-2 text-[12px] font-bold text-cinza">
           {n || null}
           <svg aria-hidden width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.2 7.5L3 21l2-5.6A8.4 8.4 0 1 1 21 11.5z" /></svg>
-        </Link>
+        </button>
       </div>
       {escolhendo ? (
         <div role="group" aria-label="escolher reação" className="surgir mb-2 ml-auto grid w-fit grid-cols-6 gap-0.5 rounded-[22px] bg-creme p-1 shadow-md">
           {EMOJIS.map((e) => <button key={e} type="button" aria-pressed={minha === e} onClick={() => void escolher(e)} className={`size-11 rounded-full text-[20px] ${minha === e ? "bg-rosa-fundo" : ""}`}>{mostrar(e)}</button>)}
         </div>
       ) : null}
-      {n > 0 ? (
+      {!aberta && n > 0 ? (
         <div className="space-y-1.5 border-t border-linha pt-2 pb-2">
           {respostas.slice(-2).map((c) => (
             <div key={c.id} className="flex min-w-0 items-start gap-2">
               <Avatar pessoa={pessoas.get(c.autor) ?? null} tamanho={22} />
               <p className="min-w-0 flex-1 break-words text-[13px] leading-snug">
                 <b>{c.autor === eu ? "você" : nomeDe(pessoas.get(c.autor))}</b>{" "}
-                <TextoComSpoiler texto={c.texto} proprio={c.autor === eu} /> <Link href={post + "#comentario-" + c.id} className="ml-1 text-[11px] text-bordo hover:underline">responder</Link>
+                <TextoComSpoiler texto={c.texto} proprio={c.autor === eu} /> <button type="button" onClick={() => abrirConversa(c.id)} className="ml-1 text-[11px] text-bordo hover:underline">responder</button>
               </p>
             </div>
           ))}
-          <Link href={post} className="inline-flex min-h-8 items-center text-[12px] font-semibold text-bordo">
+          <button type="button" onClick={() => abrirConversa()} className="inline-flex min-h-8 items-center text-[12px] font-semibold text-bordo">
             {n > 2 ? `ver todos os ${n} comentários` : "ver conversa"}
-          </Link>
+          </button>
         </div>
+      ) : null}
+      {aberta ? (
+        <section id={`conversa-${a.id}`} aria-label="comentários da publicação" className="border-t border-linha">
+          <ConversaPublicacao id={a.id} inline respostaInicial={respostaInicial} aoAtualizar={setAtualizadas} />
+          <button type="button" onClick={() => setAberta(false)} className="mb-1 min-h-9 text-[12px] font-semibold text-bordo">recolher comentários</button>
+        </section>
       ) : null}
       {erro ? <p role="alert" className="pb-2 text-[12px] text-erro">não deu para reagir agora.</p> : null}
     </article>
@@ -168,6 +186,8 @@ export function Mural() {
   const eu = useMeuId();
   const [versao, setVersao] = useState(0);
   const [limite, setLimite] = useState(PORCAO);
+  const [retorno, setRetorno] = useState<Retorno | null>(null);
+  const restaurado = useRef(false);
   const [quem, setQuem] = useState<"todos" | "amigos">(() => {
     try {
       return localStorage.getItem("bookside-feed-quem") === "amigos" ? "amigos" : "todos";
@@ -175,6 +195,25 @@ export function Mural() {
       return "todos";
     }
   });
+  useEffect(() => {
+    try {
+      const salvo = JSON.parse(sessionStorage.getItem(CHAVE_RETORNO) ?? "null") as Retorno | null;
+      const alvo = window.location.hash.startsWith("#publicacao-") ? window.location.hash.slice(12) : "";
+      if (salvo && (!alvo || salvo.id === alvo) && (salvo.quem === "todos" || salvo.quem === "amigos")) {
+        setRetorno(salvo);
+        setQuem(salvo.quem);
+        setLimite(Math.max(PORCAO, salvo.limite));
+      } else if (alvo) {
+        setRetorno({ id: alvo, quem, limite: PORCAO, topo: 100 });
+      }
+    } catch { /* armazenamento indisponível */ }
+    // restaura somente na montagem da comunidade
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  function guardarRetorno(id: string) {
+    const topo = document.getElementById(`publicacao-${id}`)?.getBoundingClientRect().top ?? 100;
+    try { sessionStorage.setItem(CHAVE_RETORNO, JSON.stringify({ id, quem, limite, topo })); } catch { /* sem armazenamento */ }
+  }
   const escolher = (q: "todos" | "amigos") => {
     setQuem(q);
     setLimite(PORCAO);
@@ -193,6 +232,22 @@ export function Mural() {
     return { eu, quem, atividades: unicas, pessoas, conversa };
   }, [eu, versao, quem]);
   const dados = feed.dados?.eu === eu && feed.dados.quem === quem ? feed.dados : undefined;
+
+  useEffect(() => {
+    if (!retorno || restaurado.current || !dados || feed.carregando || retorno.quem !== quem) return;
+    const indice = dados.atividades.findIndex((a) => a.id === retorno.id);
+    if (indice >= limite) {
+      setLimite(Math.ceil((indice + 1) / PORCAO) * PORCAO);
+      return;
+    }
+    const frame = requestAnimationFrame(() => {
+      const card = document.getElementById(`publicacao-${retorno.id}`);
+      if (card) window.scrollTo({ top: window.scrollY + card.getBoundingClientRect().top - retorno.topo, behavior: "instant" });
+      restaurado.current = true;
+      try { sessionStorage.removeItem(CHAVE_RETORNO); } catch { /* sem armazenamento */ }
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [retorno, dados, feed.carregando, quem, limite]);
 
   return (
     <div className="space-y-4">
@@ -213,9 +268,10 @@ export function Mural() {
         <>
           <ul className="space-y-2">
             {dados.atividades.slice(0, limite).map((a) => (
-              <li key={a.id}>
+              <li key={a.id} id={`publicacao-${a.id}`} className="scroll-mt-24">
                 <Cartao
                   a={a}
+                  aoAbrir={() => guardarRetorno(a.id)}
                   pessoa={dados.pessoas.get(a.autor) ?? null}
                   reacoes={dados.conversa.curtidas.filter((c) => c.atividade_id === a.id).map((c) => ({ autor: c.autor, emoji: c.emoji ?? "♥" }))}
                   respostas={dados.conversa.respostas.filter((r) => r.atividade_id === a.id)}
