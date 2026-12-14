@@ -1,7 +1,7 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
-import { fimDaFicha, soComNota, temConteudo, type Quando, type Trecho, type ValoresDaFicha } from "@/components/ficha/valores";
+import { useRef, useState, type ReactNode } from "react";
+import { type Quando, type Trecho, type ValoresDaFicha } from "@/components/ficha/valores";
 import { EstrelasEscolha } from "@/components/marginalia/Estrelas";
 import { diaLocal } from "@/lib/datas";
 import { formatos } from "@/lib/formatos";
@@ -14,7 +14,7 @@ export const campoDaFicha = "block w-full min-w-0 rounded-xl border border-linha
 
 function Escolha({ on, onClick, children }: { on: boolean; onClick: () => void; children: ReactNode }) {
   return (
-    <button type="button" aria-pressed={on} onClick={onClick} className={`${on ? "inverso border-rosa-claro bg-rosa-claro font-semibold" : "border-linha bg-creme-quente"} min-h-10 rounded-pill border px-3.5 text-[13px] text-ameixa`}>
+    <button type="button" aria-pressed={on} onClick={onClick} className={`${on ? "inverso border-rosa-claro bg-rosa-claro font-semibold" : "border-linha bg-creme-quente"} inline-flex min-h-10 items-center justify-center gap-1.5 rounded-pill border px-3.5 text-[13px] text-ameixa`}>
       {children}
     </button>
   );
@@ -34,10 +34,14 @@ export function ParteDaFicha({ nome, resumo, aberta: inicial = false, children }
   );
 }
 
-/**
- * A ficha do app, a mesma em todo lugar. Começa só com as estrelas (e o coração);
- * depois da nota aparecem as outras partes, fechadas, para quem quiser contar mais.
- */
+function Secao({ nome, children }: { nome: string; children: ReactNode }) {
+  return <section className="space-y-3">
+    <h3 className="text-[17px] font-semibold tracking-tight text-ameixa">{nome}</h3>
+    {children}
+  </section>;
+}
+
+/** Uma ficha compartilhada: o essencial fica visível e os detalhes são opcionais. */
 export function CamposDaFicha({
   v,
   onMudar,
@@ -62,60 +66,53 @@ export function CamposDaFicha({
   children?: ReactNode;
 }) {
   const mudar = (d: Partial<ValoresDaFicha>) => onMudar({ ...v, ...d });
-  const [cresceu, setCresceu] = useState(() => temConteudo(v));
+  const abasRef = useRef<HTMLDivElement>(null);
+  const [aba, setAba] = useState<"essencial" | "detalhes">("essencial");
   const [maisSensacoes, setMaisSensacoes] = useState(() => v.sensacoes.some((s) => !PRINCIPAIS.includes(min(s))));
-  const aberta = cresceu || v.nota > 0;
-  const aspectos = Object.keys(soComNota(v.notas)).length;
   const trechos = v.trechos.filter((t) => t.texto.trim()).length;
   const opcoes = [...(maisSensacoes ? TODAS : PRINCIPAIS), ...v.sensacoes.map(min).filter((s) => !TODAS.includes(s))];
-  const fim = fimDaFicha(v);
   const hoje = diaLocal();
   const fora = anotacoes.filter((t) => !v.trechos.some((x) => x.texto.trim() === t.texto.trim())).slice(0, 12);
-  const resumoDoFim = !fim
-    ? v.formato
-      ? formatos.find((f) => f.id === v.formato)?.nome
-      : undefined
-    : v.quando === "ano"
-      ? fim.slice(0, 4)
-      : new Date(`${fim}T12:00:00`).toLocaleDateString("pt-BR", v.quando === "mes" ? { month: "long", year: "numeric" } : { day: "numeric", month: "short", year: "numeric" });
-
   return (
     <div>
-      <div className="flex flex-col items-center">
-        <EstrelasEscolha valor={v.nota} onMudar={(nota) => mudar({ nota })} rotulo="Sua nota" tamanho={44} />
+      <div className="inverso rounded-2xl bg-manteiga px-4 py-4 text-bordo sm:px-5">
+        <div className="flex items-center justify-between gap-2">
+          <p className="text-[15px] font-semibold">sua nota</p>
+          {naEstante ? (
+            <button type="button" aria-label={v.favorito ? "Tirar dos favoritos" : "Favoritar"} aria-pressed={v.favorito}
+              onClick={() => mudar({ favorito: !v.favorito })}
+              className={`grid size-11 shrink-0 place-items-center rounded-full border ${v.favorito ? "border-bordo bg-bordo text-manteiga" : "border-bordo/40 text-bordo"}`}>
+              <svg aria-hidden width="21" height="21" viewBox="0 0 24 24" fill={v.favorito ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round">
+                <path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z" />
+              </svg>
+            </button>
+          ) : null}
+        </div>
+        <div className="mt-1 flex flex-wrap items-center justify-between gap-x-2">
+          <EstrelasEscolha valor={v.nota} onMudar={(nota) => mudar({ nota })} rotulo="Sua nota" tamanho={30} />
+          <span className="font-medium text-[32px] leading-tight tracking-tight tabular-nums">{v.nota ? v.nota.toLocaleString("pt-BR") : "–"}</span>
+        </div>
         {v.nota ? (
-          <button type="button" onClick={() => (setCresceu(true), mudar({ nota: 0 }))} className="min-h-10 text-[13px] text-cinza">
-            {v.nota.toLocaleString("pt-BR")} de 5 · <span className="underline">limpar</span>
-          </button>
+          <button type="button" onClick={() => mudar({ nota: 0 })} className="min-h-10 text-[12px] text-bordo/80 underline">limpar nota</button>
         ) : (
-          <p className="flex min-h-10 items-center text-[13px] text-cinza">Toque para dar a nota</p>
-        )}
-        {naEstante ? (
-          <button
-            type="button"
-            aria-pressed={v.favorito}
-            onClick={() => mudar({ favorito: !v.favorito })}
-            className={`mt-1 inline-flex min-h-11 items-center gap-2 rounded-pill border px-4 text-[14px] font-semibold ${v.favorito ? "border-bordo bg-bordo text-creme" : "border-bordo/40 text-bordo"}`}
-          >
-            <svg aria-hidden width="17" height="17" viewBox="0 0 24 24" fill={v.favorito ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round">
-              <path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z" />
-            </svg>
-            {v.favorito ? "Favorito" : "Favoritar"}
-          </button>
-        ) : null}
-        {v.favorito ? aoFavoritar : null}
-        {aberta ? null : (
-          <button type="button" onClick={() => setCresceu(true)} className="mt-1 min-h-11 text-[13px] font-semibold text-cinza">
-            Escrever sem dar nota
-          </button>
+          <p className="py-2 text-[12px] text-bordo/80">Toque para avaliar, ou escreva sem dar nota.</p>
         )}
       </div>
+      {naEstante && v.favorito ? aoFavoritar : null}
 
-      {aberta ? (
-        <div className="mt-5">
-          <p className="pb-2 text-[13px] text-cinza">Quer contar mais? É tudo opcional.</p>
+      <div ref={abasRef} role="group" aria-label="Partes da ficha" className="my-5 flex scroll-mt-6 gap-1 rounded-pill bg-linha/60 p-1">
+        {(["essencial", "detalhes"] as const).map((parte) => (
+          <button key={parte} type="button" aria-pressed={aba === parte} onClick={() => setAba(parte)}
+            className={`min-h-11 flex-1 rounded-pill px-3 text-[14px] ${aba === parte ? "bg-creme-quente font-semibold text-bordo" : "text-cinza"}`}>
+            {parte === "essencial" ? "Essencial" : "Detalhes"}
+          </button>
+        ))}
+      </div>
+
+      <div hidden={aba !== "essencial"}>
+        <div className="space-y-6">
           {naEstante ? (
-            <ParteDaFicha nome="Como foi a leitura" resumo={v.sensacoes.map(min).join(", ")}>
+            <Secao nome="como foi a leitura?">
               <div className="flex flex-wrap gap-2">
                 {opcoes.map((s) => {
                   const on = v.sensacoes.some((x) => min(x) === s);
@@ -126,42 +123,46 @@ export function CamposDaFicha({
                   );
                 })}
               </div>
-              <button type="button" onClick={() => setMaisSensacoes((x) => !x)} className="mt-1 min-h-10 text-[13px] font-semibold text-bordo">
-                {maisSensacoes ? "Ver menos" : "Ver mais"}
+              <button type="button" onClick={() => setMaisSensacoes((x) => !x)} className="min-h-10 text-[13px] font-semibold text-bordo">
+                {maisSensacoes ? "− menos" : "+ mais"}
               </button>
-            </ParteDaFicha>
+            </Secao>
           ) : null}
 
-          <ParteDaFicha nome="Resenha" resumo={v.texto.trim()} aberta={!!v.texto.trim()}>
-            <textarea value={v.texto} onChange={(e) => mudar({ texto: e.target.value })} maxLength={8000} rows={5} placeholder="O que você achou?" aria-label="Resenha" className={`${campoDaFicha} resize-y leading-relaxed`} />
+          <Secao nome="minha resenha">
+            <p className="text-right text-[11px] text-cinza">{v.texto.length.toLocaleString("pt-BR")} caracteres</p>
+            <textarea value={v.texto} onChange={(e) => mudar({ texto: e.target.value })} maxLength={8000} rows={5} placeholder="O que ficou com você depois da última página?" aria-label="Resenha" className={`${campoDaFicha} resize-y leading-relaxed`} />
             {v.texto.trim() ? (
               <label className="flex min-h-11 items-center gap-3 text-[14px] text-tinta">
                 <input type="checkbox" checked={v.spoiler} onChange={(e) => mudar({ spoiler: e.target.checked })} className="size-5 accent-bordo" />
-                Tem spoiler
+                Minha resenha contém spoilers
               </label>
             ) : null}
             {v.texto.trim() ? depoisDoTexto : null}
-          </ParteDaFicha>
+          </Secao>
+          <button type="button" onClick={() => { setAba("detalhes"); abasRef.current?.scrollIntoView({ block: "start" }); }} className="min-h-11 w-full border-b border-linha pb-3 text-left text-[13px] font-semibold text-bordo">+ adicionar detalhes à ficha</button>
+        </div>
+      </div>
 
-          {children}
-
-          <ParteDaFicha nome="Aspectos" resumo={aspectos ? `${aspectos} de 4` : undefined}>
-            <ul>
+      <div hidden={aba !== "detalhes"}>
+        <div className="space-y-6">
+          <Secao nome="aspectos da obra">
+            <ul className="divide-y divide-linha rounded-xl border border-linha bg-creme-quente px-3">
               {CRITERIOS.map((c) => (
-                <li key={c.id} className="flex items-center justify-between text-[14px] text-ameixa">
+                <li key={c.id} className="flex flex-wrap items-center justify-between gap-x-2 py-1 text-[14px] text-ameixa capitalize">
                   {c.nome}
                   <EstrelasEscolha limpavel tamanho={22} valor={v.notas[c.id] ?? 0} onMudar={(n) => mudar({ notas: { ...v.notas, [c.id]: n } })} rotulo={`Nota para ${c.nome}`} />
                 </li>
               ))}
             </ul>
-          </ParteDaFicha>
+          </Secao>
 
-          <ParteDaFicha nome="Personagem favorito" resumo={v.personagem.trim()}>
-            <input value={v.personagem} onChange={(e) => mudar({ personagem: e.target.value })} maxLength={80} aria-label="Personagem favorito" className={campoDaFicha} />
-          </ParteDaFicha>
+          <Secao nome="personagem favorito">
+            <input value={v.personagem} onChange={(e) => mudar({ personagem: e.target.value })} maxLength={80} aria-label="Personagem favorito" placeholder="Quem conquistou você?" className={campoDaFicha} />
+          </Secao>
 
-          <ParteDaFicha nome={naEstante ? "Trechos" : "Trecho"} resumo={trechos ? (trechos === 1 ? "1 trecho" : `${trechos} trechos`) : undefined}>
-            <div className="space-y-3">
+          <Secao nome={naEstante ? "trechos favoritos" : "trecho favorito"}>
+            <div className="inverso space-y-3 rounded-xl bg-manteiga/70 p-3">
               {(v.trechos.length ? v.trechos : [{ texto: "", naFicha: true } as Trecho]).map((t, i, lista) => {
                 const trocar = (d: Partial<Trecho>) => mudar({ trechos: lista.map((x, k) => (k === i ? { ...x, ...d } : x)) });
                 return (
@@ -202,10 +203,10 @@ export function CamposDaFicha({
                 </ul>
               </div>
             ) : null}
-          </ParteDaFicha>
+          </Secao>
 
           {datas ? (
-            <ParteDaFicha nome="Datas e formato" resumo={resumoDoFim}>
+            <Secao nome="datas e formato">
               <p className="text-[13px] font-semibold text-tinta">{datas === "parei" ? "Quando parou?" : "Quando terminou?"}</p>
               <div className="mt-2 flex flex-wrap gap-2">
                 {(
@@ -249,18 +250,16 @@ export function CamposDaFicha({
               <div className="mt-2 flex flex-wrap gap-2">
                 {formatos.map((f) => (
                   <Escolha key={f.id} on={v.formato === f.id} onClick={() => mudar({ formato: v.formato === f.id ? undefined : f.id })}>
-                    {f.nome}
+                    <svg aria-hidden viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d={f.icone} /></svg>
+                    {f.id === "ebook" ? "digital" : f.id === "fisico" ? "físico" : f.nome}
                   </Escolha>
                 ))}
               </div>
-            </ParteDaFicha>
+            </Secao>
           ) : null}
 
           {naEstante ? (
-            <ParteDaFicha
-              nome="Recomendaria? Releria?"
-              resumo={[v.recomendaria && `recomendo: ${RECOMENDARIA.find((x) => x.id === v.recomendaria)?.nome}`, v.releria && `releria: ${RELERIA.find((x) => x.id === v.releria)?.nome}`].filter(Boolean).join(" · ")}
-            >
+            <Secao nome="minha experiência">
               <p className="text-[13px] font-semibold text-tinta">Recomendaria?</p>
               <div className="mt-2 flex flex-wrap gap-2">
                 {RECOMENDARIA.map((o) => (
@@ -277,10 +276,12 @@ export function CamposDaFicha({
                   </Escolha>
                 ))}
               </div>
-            </ParteDaFicha>
+            </Secao>
           ) : null}
         </div>
-      ) : null}
+      </div>
+
+      {children ? <div className="mt-5">{children}</div> : null}
     </div>
   );
 }
