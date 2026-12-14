@@ -49,10 +49,11 @@ function Cabecalho({ livro, voltar }: { livro: LivroSalvo; voltar: string }) {
       <Link href={voltar} className="-ml-1 inline-flex min-h-11 items-center px-1 text-[13px] font-semibold text-bordo">
         ← Voltar
       </Link>
-      <div className="mt-1 flex items-center gap-4">
+      <h1 className="mt-1 mb-5 text-[26px] font-semibold tracking-tight text-ameixa">ficha de <em className="font-revista font-medium text-bordo">leitura</em></h1>
+      <div className="flex items-center gap-4">
         <CapaAuto livro={livro} className="h-[96px] w-16 flex-none rounded-[4px] shadow-sm" />
         <div className="min-w-0">
-          <h1 className="font-revista text-[24px] leading-tight break-words text-ameixa">{livro.titulo}</h1>
+          <h2 className="text-[21px] font-semibold tracking-tight leading-tight break-words text-ameixa">{livro.titulo}</h2>
           <p className="mt-0.5 text-[13px] text-cinza">{livro.autor}</p>
         </div>
       </div>
@@ -242,6 +243,7 @@ function Ficha({ livro, salvo, vinculos, semClubes, contexto, terminou, voltar }
           </label>
         }
       >
+        {vinculos.length > 0 ? <p className="mb-2 text-[13px] font-semibold text-cinza">Onde minha ficha aparece</p> : null}
         {vinculos.map(({l, nome, perguntas}) => <ParteDaFicha key={l.id} nome={`Clube · ${nome}`} aberta>
           <label className="flex min-h-11 items-center justify-between gap-3 text-[14px] font-semibold text-ameixa">
             Mostrar minha ficha no clube
