@@ -4,6 +4,8 @@
 .arte{position:absolute;inset:0;width:100%;height:100%;opacity:0;pointer-events:none}
 .arte[data-ativa="sim"]{opacity:1}
 .olhos{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}
+@media(min-width:1024px){.olhos[data-tamanho="celular"]{visibility:hidden}}
+@media(max-width:1023px){.olhos[data-tamanho="desktop"]{visibility:hidden}}
 .pupila{transform:translate(var(--ox,0),var(--oy,0));transition:transform .12s ease-out}
 .palpebra{opacity:0;animation:piscar 5.2s infinite}
 @keyframes piscar{0%,94.9%,98%,100%{opacity:0}95%,97.9%{opacity:1}}

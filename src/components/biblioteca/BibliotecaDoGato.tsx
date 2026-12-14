@@ -422,7 +422,7 @@ export function BibliotecaDoGato() {
       )}
     </div>
   ) : null;
-  const prefixo = desktop ? "/biblioteca/sala-" : "/biblioteca/";
+  const prefixo = desktop ? "/biblioteca/sala-granulada-" : "/biblioteca/";
   const ponto = (id: "gato" | "luz" | "janela" | "xicara" | "globo" | "estrela" | "estatua", nome: string) => (
     <button type="button" data-objeto={id} className={styles.objeto} aria-label={nome} title={nome} onClick={() => mexer(id)} />
   );
@@ -433,7 +433,7 @@ export function BibliotecaDoGato() {
       <div className={styles.palco} data-escuro={escuro ? "sim" : "nao"} data-procurando={pose === "buscando" ? "sim" : "nao"}>
         {(["ouvindo", "buscando", "lendo"] as const).map((p) => (
           <picture key={p}>
-            <source media="(min-width: 1024px)" srcSet={`/biblioteca/sala-${p}.webp`} />
+            <source media="(min-width: 1024px)" srcSet={`/biblioteca/sala-granulada-${p}.webp`} />
             <img src={`/biblioteca/${p}.webp`} alt="" className={styles.arte} data-ativa={pose === p ? "sim" : "nao"} fetchPriority={p === "ouvindo" ? "high" : "low"} />
           </picture>
         ))}
