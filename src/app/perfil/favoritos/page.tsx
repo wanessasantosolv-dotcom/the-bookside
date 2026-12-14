@@ -70,7 +70,7 @@ function Escolha({ inicial }: { inicial: string[] }) {
   function alternar(id: string) {
     setSalvo(false);
     if (!escolhidos.includes(id) && escolhidos.length < MAXIMO)
-      celebrar({ tipo: "favorito", titulo: "favorito" });
+      celebrar({ tipo: "favorito", titulo: "favorito", livroId: id });
     setEscolhidos((e) =>
       e.includes(id)
         ? e.filter((x) => x !== id)

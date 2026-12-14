@@ -71,7 +71,7 @@ function Detalhe() {
     const d = consulta.dados?.novos?.[0];
     if (!d) return;
     marcarConcluidos([d.id]);
-    celebrar({ tipo: "desafio", chamada: "Desafio concluído", titulo: d.titulo, texto: "você completou o desafio ✦" });
+    celebrar({ tipo: "desafio", titulo: d.titulo, desafioId: d.id, desafioMeta: d.meta, desafioUnidade: d.tipo === "minutos" ? "minutos" : d.tipo === "dias" ? "dias" : d.tipo === "paginas" ? "páginas" : d.tipo === "bingo" ? "casas" : "livros" });
   }, [consulta.dados]);
 
   if (consulta.erro) return <div className="p-5"><ErroOuFalta erro={consulta.erro} onTentar={consulta.recarregar} /></div>;

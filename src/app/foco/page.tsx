@@ -11,6 +11,7 @@ import { corDoLivro } from "@/lib/cores";
 import { useModoEscuro } from "@/components/Aparencia";
 import { usePerfil, type LivroSalvo } from "@/lib/perfil-store";
 import { MascoteCelebracao } from "@/components/MascoteCelebracao";
+import festaCss from "@/components/Celebracao.module.css";
 import { CenaFoco, CeuFoco } from "@/components/foco/CenaFoco";
 import { SelosFoco, historicoFoco, resumoFoco } from "@/components/foco/ExperienciaFoco";
 import { useSomFoco, SONS, type SomFoco } from "@/components/foco/useSomFoco";
@@ -213,10 +214,20 @@ function Foco(){
         <div className="flex w-full flex-none justify-between"><button type="button" onClick={()=>{setTerminando(false);continuar();}} className={texto}>continuar lendo</button><button type="button" onClick={()=>{if(curta||window.confirm("descartar esta sessão?"))descartar();}} className={texto}>descartar</button></div>
         </>:<>
 
-        {placar(resultado!.minutos,resultado!.dias)}
-        <div className={`mt-3 flex flex-none items-center gap-2 text-center text-[12.5px] ${suave}`}><MascoteCelebracao momento="focoFim" discreto />{resultado!.selos.length?"selo novo: "+resultado!.selos.join(", ").toLowerCase():resultado!.estrela?"você acendeu mais uma estrela esta semana":"sua estrela de hoje segue acesa"}</div>
-        <Link href={`/livro/${encodeURIComponent(resultado!.id)}`} className={cheio+" mt-4"}>abrir o livro</Link>
-        <div className="flex w-full flex-none justify-between"><button type="button" onClick={()=>setResultado(null)} className={texto}>ler mais</button><button type="button" onClick={()=>{setResultado(null);setSessoes(true);}} className={texto}>ver suas sessões</button></div>
+        <section className={`${festaCss.focoResultado} celebra-cartao`}>
+          <div className="flex items-center gap-2"><MascoteCelebracao momento="focoFim" compacto /><div className="min-w-0 flex-1"><h3 className={`${festaCss.titulo} !text-xl`}>sessão concluída!</h3><p className={`${festaCss.detalhe} truncate`}>{resultado!.titulo}</p></div></div>
+          <div className={festaCss.focoStats}>
+            <div><strong>{resultado!.minutos}</strong><small>{resultado!.minutos === 1 ? "minuto" : "minutos"}</small></div>
+            <div><strong>{resultado!.paginas ?? "–"}</strong><small>{resultado!.paginas === 1 ? "página" : "páginas"}</small></div>
+            <div><strong>{resultado!.dias}</strong><small>{resultado!.dias === 1 ? "dia seguido" : "dias seguidos"}</small></div>
+          </div>
+          <p className={festaCss.detalhe}>{resultado!.selos.length ? "selo novo: "+resultado!.selos.join(", ").toLowerCase() : resultado!.estrela ? "você acendeu mais uma estrela esta semana" : "sua estrela de hoje segue acesa"}</p>
+          <div className={festaCss.acoes}>
+            <Link href={`/livro/${encodeURIComponent(resultado!.id)}`} className={festaCss.primario}>voltar ao livro</Link>
+            <button type="button" onClick={()=>{setResultado(null);setSessoes(true);}} className={festaCss.secundario}>ver minhas sessões</button>
+            <button type="button" onClick={()=>setResultado(null)} className={festaCss.terciario}>ler mais</button>
+          </div>
+        </section>
         </>}
       </div>
     </div>

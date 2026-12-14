@@ -84,7 +84,7 @@ export function ListaDeDesafios() {
     const d = consulta.dados?.novos?.[0];
     if (!d) return;
     marcarConcluidos(consulta.dados!.novos.map((x) => x.id));
-    celebrar({ tipo: "desafio", chamada: "Desafio concluído", titulo: d.titulo, texto: "você completou o desafio ✦" });
+    for (const d of consulta.dados!.novos) celebrar({ tipo: "desafio", titulo: d.titulo, desafioId: d.id, desafioMeta: d.meta, desafioUnidade: d.tipo === "minutos" ? "minutos" : d.tipo === "dias" ? "dias" : d.tipo === "paginas" ? "páginas" : d.tipo === "bingo" ? "casas" : "livros" });
   }, [consulta.dados]);
 
   // veio da jornada: desce até os concluídos

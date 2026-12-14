@@ -1,7 +1,7 @@
 .cena {
-  --tom: var(--color-rosa-claro);
-  width: min(100%, 172px);
-  height: 145px;
+  --tom: #F8E9C3;
+  width: min(100%, 112px);
+  height: 96px;
   position: relative;
   isolation: isolate;
   display: grid;
@@ -9,12 +9,12 @@
   margin-inline: auto;
   flex: none;
 }
-.cena[data-momento="inicio"] { --tom: var(--color-rosa-claro); }
-.cena[data-momento="progresso"] { --tom: var(--color-progresso); }
-.cena[data-momento="desafio"], .cena[data-momento="conquista"] { --tom: var(--color-manteiga); }
-.cena[data-momento="sequencia"] { --tom: var(--color-manteiga); }
-.cena[data-momento="meta"] { --tom: var(--color-citrico); }
-.compacto { width: 76px; height: 72px; margin-inline: 0; }
+.cena[data-momento="inicio"] { --tom: #F8E9C3; }
+.cena[data-momento="progresso"] { --tom: #F8E9C3; }
+.cena[data-momento="desafio"], .cena[data-momento="conquista"] { --tom: #F8E9C3; }
+.cena[data-momento="sequencia"] { --tom: #F8E9C3; }
+.cena[data-momento="meta"] { --tom: #F8E9C3; }
+.compacto { width: 60px; height: 60px; margin-inline: 0; }
 .discreto { width: 42px; height: 42px; margin: 0; }
 .discreto .mascote { animation: none; }
 .mascote {
@@ -43,10 +43,10 @@
 .estrela svg { display:block; width:100%; }
 .compacto .estrela { width:10px; }
 .estrela[data-posicao="0"] { top: 8%; left: 4%; }
-.estrela[data-posicao="1"] { top: 12%; right: 0; color:var(--color-rosa-claro); }
-.estrela[data-posicao="2"] { bottom: 8%; left: 0; color:var(--color-manteiga); }
+.estrela[data-posicao="1"] { top: 12%; right: 0; color:#F8E9C3; }
+.estrela[data-posicao="2"] { bottom: 8%; left: 0; color:#F8E9C3; }
 .estrela[data-posicao="3"] { bottom: 5%; right: 7%; }
-.estrela[data-posicao="4"] { top: 1%; left: 48%; color:var(--color-azul); }
+.estrela[data-posicao="4"] { top: 1%; left: 48%; color:#F8E9C3; }
 @keyframes chegada { from { transform:translateY(8px) scale(.85); opacity:0; } to { transform:none; opacity:1; } }
 @keyframes abrir { 0% { transform:scale(.8) rotate(-7deg); opacity:0; } 55% { transform:scale(1.04) rotate(2deg); opacity:1; } 100% { transform:none; opacity:1; } }
 @keyframes avancar { 0% { transform:translateX(-5px) rotate(-4deg); opacity:0; } 55% { transform:translateX(2px) rotate(2deg); opacity:1; } 100% { transform:none; opacity:1; } }
@@ -58,4 +58,13 @@
 @media(prefers-reduced-motion: reduce) {
   .cena * { animation:none !important; }
   .estrela { opacity:0; }
+}
+/* Contraste delicado para o mascote bordô em superfícies vinho. */
+.cena:not(.discreto)::before {
+  content: "";
+  position: absolute;
+  inset: 13% 10%;
+  border-radius: 50%;
+  background: rgb(248 233 195 / 13%);
+  pointer-events: none;
 }

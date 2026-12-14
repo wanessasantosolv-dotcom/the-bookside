@@ -5,7 +5,8 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { create } from "zustand";
-import { pontosDaEstrela } from "@/components/cadastro/Arte";
+import { FecharFesta, useFocoFesta } from "@/components/Celebracao";
+import festaCss from "@/components/Celebracao.module.css";
 import { MascoteCelebracao, type MomentoMascote } from "@/components/MascoteCelebracao";
 import { SeloConquista } from "@/components/conquistas/SeloConquista";
 import { metasComemoradas, useCelebracao } from "@/lib/celebrar";
@@ -321,20 +322,13 @@ async function imagemDoSelo(svg: SVGSVGElement, c: Festa, rotulo = "NOVA CONQUIS
   return new Promise((ok, erro) => cv.toBlob((b) => (b ? ok(b) : erro(new Error("sem imagem"))), "image/png"));
 }
 
-const CONFETE = [[14, 16, 10, 18, "#f1dfa0", 0.9], [80, 12, -20, 14, "#ecaabb", 0.9], [24, 40, 30, 10, "#f6f0e5", 0.6], [86, 36, 5, 20, "#f1dfa0", 0.8], [10, 60, -12, 12, "#ecaabb", 0.7], [74, 58, 22, 10, "#f6f0e5", 0.6], [50, 8, 0, 12, "#f6f0e5", 0.5]] as const;
-
 function NovaConquista({ c, fechar }: { c: Festa; fechar: () => void }) {
   const [selecionada, setSelecionada] = useState(0);
   const seloAtual = c.itens?.[selecionada] ?? c;
   const ref = useRef<HTMLDivElement>(null);
   const [enviando, setEnviando] = useState(false);
-  useEffect(() => {
-    const antes = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    const t = (e: KeyboardEvent) => e.key === "Escape" && fechar();
-    document.addEventListener("keydown", t);
-    return () => { document.body.style.overflow = antes; document.removeEventListener("keydown", t); };
-  }, [fechar]);
+  const caixa = useRef<HTMLDivElement>(null);
+  useFocoFesta(true, fechar, caixa);
   async function compartilhar() {
     const svg = ref.current?.querySelector("svg");
     if (!svg) return;
@@ -356,28 +350,26 @@ function NovaConquista({ c, fechar }: { c: Festa; fechar: () => void }) {
     }
   }
   return createPortal(
-    <div role="dialog" aria-modal aria-label={`nova conquista: ${c.nome}`} className="fixed inset-0 z-[95] flex flex-col items-center justify-start overflow-y-auto bg-[#711427] px-7 pt-[max(24px,env(safe-area-inset-top))] pb-6 text-center text-[#f6f0e5]">
-      {CONFETE.map(([x, y, r, s, cor, o], i) => (
-        <svg key={i} aria-hidden viewBox="0 0 24 24" width={s} height={s} className="absolute" style={{ left: `${x}%`, top: `${y}%`, transform: `rotate(${r}deg)`, opacity: o }}>
-          <polygon points={pontosDaEstrela(12, 12, 11)} fill={cor} />
-        </svg>
-      ))}
-      <p className="text-[14px] tracking-[.08em] text-manteiga uppercase">nova conquista</p>
-      <p className="mt-3 font-revista text-[32px] leading-[1.1]">{c.nome}</p>
-      <div className="mt-4 flex shrink-0 items-center justify-center gap-3"><MascoteCelebracao momento={seloAtual.momento} variante={seloAtual.nivel - 1} compacto /><div ref={ref} className="shrink-0 motion-safe:animate-[selo-chega_.6s_cubic-bezier(.2,1.4,.4,1)]"><SeloConquista id={seloAtual.id} nivel={seloAtual.nivel} tamanho={148} /></div></div>
-      {c.itens?.length ? <>
-        <p className="mt-2 font-revista text-[22px]">{seloAtual.nome}</p>
-        <div className="mt-4 grid w-full max-w-[420px] grid-cols-3 gap-2 sm:grid-cols-4" aria-label="Selos conquistados">
-          {c.itens.map((item, i) => <button type="button" key={i} aria-pressed={selecionada === i} onClick={() => setSelecionada(i)} className={`flex min-w-0 flex-col items-center rounded-xl border px-1 py-2 ${selecionada === i ? "border-manteiga bg-manteiga/10" : "border-white/15"}`}><SeloConquista id={item.id} nivel={item.nivel} tamanho={48} /><span className="text-[11px] leading-tight">{item.nome}</span></button>)}
+    <div className={`${festaCss.fundo} celebra-fundo`} style={{ zIndex: 95 }} onClick={(e) => e.target === e.currentTarget && fechar()}>
+      <div ref={caixa} role="dialog" aria-modal="true" aria-label={`nova conquista: ${c.nome}`} className={`${festaCss.cartao} celebra-cartao`}>
+        <FecharFesta fechar={fechar} />
+        <div className="flex items-center justify-center gap-1 py-2">
+          <MascoteCelebracao momento={seloAtual.momento} variante={seloAtual.nivel - 1} compacto />
+          <div ref={ref} className="shrink-0 motion-safe:animate-[selo-chega_.6s_cubic-bezier(.2,1.4,.4,1)]"><SeloConquista id={seloAtual.id} nivel={seloAtual.nivel} tamanho={110} /></div>
         </div>
-      </> : <p className="mt-2.5 max-w-[320px] text-[16px] leading-snug">{c.frase}</p>}
-      {c.proxima ? <p className="mt-3.5 text-[14px] opacity-85">próximo nível: {c.proxima}</p> : null}
-      <div className="relative mt-6 mb-[env(safe-area-inset-bottom)] mx-auto flex w-full max-w-[420px] flex-col gap-2.5">
-        <button type="button" onClick={compartilhar} disabled={enviando} className="min-h-12 rounded-full bg-manteiga text-[15px] font-semibold text-[#711427] disabled:opacity-70">{enviando ? "Preparando a imagem" : "Compartilhar selo nos stories"}</button>
-        <button type="button" onClick={fechar} className="min-h-12 rounded-full border border-[#f6f0e5]/40 text-[15px] font-semibold">Continuar</button>
+        <h2 className={festaCss.titulo}>{c.itens?.length ? c.nome : seloAtual.momento === "sequencia" ? "sequência de leitura!" : "nova conquista!"}</h2>
+        <div className={festaCss.painel}><p className="text-base font-bold">{seloAtual.nome}</p><p className={festaCss.detalhe}>{seloAtual.frase}</p></div>
+        {c.itens?.length ? <div className={festaCss.seloscards} aria-label="Selos conquistados">
+          {c.itens.map((item,i) => <button type="button" key={i} aria-pressed={selecionada === i} onClick={() => setSelecionada(i)}><SeloConquista id={item.id} nivel={item.nivel} tamanho={42} /><span>{item.nome}</span></button>)}
+        </div> : null}
+        {c.proxima ? <p className={festaCss.detalhe}>Próximo nível: {c.proxima}</p> : null}
+        <div className={festaCss.acoes}>
+          <button type="button" data-foco onClick={compartilhar} disabled={enviando} className={festaCss.primario}>{enviando ? "Preparando a imagem" : "compartilhar selo"}</button>
+          <Link href="/perfil?aba=conquistas" onClick={fechar} className={festaCss.secundario}>ver minhas conquistas</Link>
+          <button type="button" onClick={fechar} className={festaCss.terciario}>continuar</button>
+        </div>
       </div>
-    </div>,
-    document.body,
+    </div>, document.body,
   );
 }
 
@@ -404,7 +396,7 @@ async function concluirDesafios() {
     const novos = await d.sincronizarMeuProgresso(r.desafios, r.participo, usePerfil.getState().livros, jaConcluidos);
     if (!novos.length) return;
     d.marcarConcluidos(novos.map((x) => x.id));
-    celebrar({ tipo: "desafio", chamada: "Desafio concluído", titulo: novos[0].titulo, texto: "você completou o desafio ✦" });
+    for (const d of novos) celebrar({ tipo: "desafio", titulo: d.titulo, desafioId: d.id, desafioMeta: d.meta, desafioUnidade: d.tipo === "minutos" ? "minutos" : d.tipo === "dias" ? "dias" : d.tipo === "paginas" ? "páginas" : d.tipo === "bingo" ? "casas" : "livros" });
   } catch {}
 }
 
@@ -418,7 +410,7 @@ function festaDe(novos: SeloGuardado[], series: Serie[]): Festa | null {
   // o mascote segue o assunto do selo, não o desenho da medalha
   const momento: MomentoMascote = c.id === "sequencia" ? "sequencia" : c.id.startsWith("meta-") ? "meta" : "conquista";
   if (novos.length > 1)
-    return { id: c.desenho, momento, nivel: c.ganhos, nome: `${novos.length} selos novos`, frase: "", itens: novos.flatMap((s) => { const serie = achar(s); return serie ? [{ id: serie.desenho, momento, nivel: Math.max(1, serie.niveis.findIndex((n) => n.id === s.id) + 1), nome: s.nome, frase: `Um selo novo em ${serie.titulo}.` }] : []; }) };
+    return { id: c.desenho, momento, nivel: c.ganhos, nome: `${novos.length} selos novos`, frase: "", itens: novos.flatMap((s) => { const serie = achar(s); return serie ? [{ id: serie.desenho, momento: serie.id === "sequencia" ? "sequencia" : serie.id.startsWith("meta-") ? "meta" : "conquista", nivel: Math.max(1, serie.niveis.findIndex((n) => n.id === s.id) + 1), nome: s.nome, frase: `Um selo novo em ${serie.titulo}.` }] : []; }) };
   return { id: c.desenho, momento, nivel: c.ganhos, nome: novos[0].nome, frase: `Um selo novo em ${c.titulo}.`, proxima: c.proxima?.nome };
 }
 

@@ -33,6 +33,10 @@ export type Celebracao = {
   quantos?: number;
   percentual?: number;
   percentualAnterior?: number;
+  marco?: number;
+  desafioId?: string;
+  desafioMeta?: number;
+  desafioUnidade?: string;
   momento?: MomentoMascote;
   variante?: number;
 };
@@ -65,7 +69,7 @@ export const useCelebracao = create<Estado>((set) => ({
 // o mesmo evento nunca abre duas celebrações (ex.: duas telas reagindo à mesma conclusão)
 const recentes = new Map<string, number>();
 export const celebrar = (c: Omit<Celebracao, "id">) => {
-  const chave = `${c.tipo}|${c.livroId ?? c.titulo}${c.tipo === "progresso" ? `|${c.texto}|${c.percentual}` : ""}`;
+  const chave = `${c.tipo}|${c.livroId ?? c.desafioId ?? c.titulo}${c.tipo === "progresso" ? `|${c.texto}|${c.percentual}` : ""}`;
   const agora = Date.now();
   if (agora - (recentes.get(chave) ?? -Infinity) < 8000) return;
   for (const [k, em] of recentes) if (agora - em >= 8000) recentes.delete(k);
@@ -140,8 +144,16 @@ export function celebrarAndamento(antigo: LivroSalvo | undefined, novo: LivroSal
     : antes && antigo.unidadeProgresso !== "percentual" && antes.unidade === depois.unidade && depois.valor > antes.valor);
   if (!inicio && !avanco) return;
   const pct = percentualDoLivro(novo);
+  const anterior = antigo ? percentualDoLivro(antigo) : null;
+  const comparar = !inicio && antigo && (novo.unidadeProgresso === "percentual"
+    ? antigo.unidadeProgresso === "percentual"
+    : antigo.unidadeProgresso !== "percentual" && antes?.unidade === depois.unidade && antes?.total === depois.total);
+  const marco = comparar && anterior !== null && pct !== null
+    ? [75, 50, 25].find(m => anterior < m && pct >= m) : undefined;
+  const delta = !inicio && avanco && antes ? (novo.unidadeProgresso === "percentual" ? (novo.percentualAtual ?? 0) - (antigo?.percentualAtual ?? 0) : depois.valor - antes.valor) : 0;
+  const unidade = novo.unidadeProgresso === "percentual" ? "p.p." : depois.unidade === "pagina" ? (delta === 1 ? "página" : "páginas") : depois.unidade === "capitulo" ? (delta === 1 ? "capítulo" : "capítulos") : (delta === 1 ? "minuto" : "minutos");
   celebrar({ tipo: inicio ? "inicio" : "progresso", titulo: novo.titulo,
-    chamada: inicio ? "Uma nova história começa!" : "Mais um capítulo da sua jornada",
+    chamada: inicio ? "nova leitura!" : delta > 0 ? `+${delta} ${unidade}` : "progresso registrado!",
     texto: inicio ? "Boa leitura!" : rotuloDoProgresso(novo),
-    percentual: pct ?? undefined, percentualAnterior: antigo ? percentualDoLivro(antigo) ?? undefined : undefined, livroId: novo.id });
+    percentual: pct ?? undefined, percentualAnterior: comparar ? anterior ?? undefined : undefined, marco, livroId: novo.id });
 }
