@@ -6,7 +6,7 @@ try {
   const ts = require("typescript"), fs = require("fs");
   require.extensions[".ts"] = (mod, file) => mod._compile(ts.transpileModule(fs.readFileSync(file,"utf8"),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText,file);
 } catch {}
-const { mesmaObra, paginaNaEdicao, dadosDaEntrada, temAvanco, mudancaDeProgresso } = require("../src/lib/jornada-leitura.ts");
+const { mesmaObra, paginaNaEdicao, dadosDaEntrada, temAvanco, dadosDeVoltaAoQuero, podeRetirarSemAbandono, mudancaDeProgresso } = require("../src/lib/jornada-leitura.ts");
 const obra = { id: "edicao-a", titulo: "O livro", autor: "Autora", paginas: 200 };
 const outraEdicao = { ...obra, id: "edicao-b", paginas: 300 };
 const pessoal = (dados) => ({ ...obra, ...dados });
@@ -69,4 +69,20 @@ test("a conclusão única deve alimentar os contextos; repetição não conta ou
 test("capítulo, percentual e áudio contam como progresso real", () => {
  for(const dado of [{capituloAtual:3},{percentualAtual:5},{minutosOuvidos:20}]) assert.equal(temAvanco(dado),true);
  assert.equal(temAvanco({paginaAtual:0}),false);
+});
+
+test("retirar leitura inscrita sem abandonar limpa início indevido e não volta por sincronização", () => {
+ const l = pessoal({status:"lendo",paginaAtual:0,iniciadoEm:"2026-12-10",resenha:"uma nota"});
+ const dados = dadosDeVoltaAoQuero(l);
+ assert.deepEqual(dados,{status:"quero",iniciadoEm:undefined,paradoEm:undefined});
+ const salvo = {...l,...dados,historicoStatus:[{de:"lendo",para:"quero",em:"2026-12-14"}]};
+ assert.equal(salvo.resenha,"uma nota"); assert.equal(dadosDaEntrada(salvo,outraEdicao),null);
+ assert.equal(mudancaDeProgresso(l,salvo),false);
+ assert.equal(dadosDaEntrada(salvo,obra,true)?.status,"lendo");
+});
+test("não oferece retirar sem abandono quando há leitura real ou conclusão", () => {
+ for (const dados of [{paginaAtual:2},{capituloAtual:1},{minutosOuvidos:1},{percentualAtual:1},{diasLeitura:["2026-12-01"]},{sessoes:[{em:"2026-12-01",minutos:3}]},{status:"lido"},{lidoEm:"2026-12-01"}]) {
+   assert.equal(podeRetirarSemAbandono(pessoal({status:"lendo",...dados})),false);
+   assert.equal(dadosDeVoltaAoQuero(pessoal({status:"lendo",...dados})),null);
+ }
 });

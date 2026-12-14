@@ -26,6 +26,18 @@ export function dadosDaEntrada(atual: LivroSalvo | undefined, livro: Obra, retom
 export function temAvanco(l: Pick<LivroSalvo, "paginaAtual" | "capituloAtual" | "minutosOuvidos" | "percentualAtual">) {
   return [l.paginaAtual,l.capituloAtual,l.minutosOuvidos,l.percentualAtual].some(n => (n ?? 0) > 0);
 }
+/** Pode retirar uma inscrição sem transformar o livro em um abandono. Uma data de
+ * início automática não é prova de leitura; esses registros reais são. */
+export function podeRetirarSemAbandono(l: LivroSalvo | null | undefined) {
+  return !l || (l.status !== "lido" && !l.lidoEm && !temAvanco(l) && !l.diasLeitura?.length &&
+    !l.sessoes?.some(s => s.minutos > 0 || (s.paginas ?? 0) > 0));
+}
+/** Mantém capa, edição, notas e histórico; não apaga a participação no grupo. */
+export function dadosDeVoltaAoQuero(l: LivroSalvo | null | undefined): Partial<LivroSalvo> | null {
+  if (!podeRetirarSemAbandono(l)) return null;
+  return { status: "quero", iniciadoEm: undefined, paradoEm: undefined,
+    ...(l?.reacao === "abandonei" ? { reacao: undefined } : {}) };
+}
 export function mudancaDeProgresso(antes: LivroSalvo | undefined, depois: LivroSalvo) {
   if (depois.status === "lido" && (antes?.status !== "lido" || depois.lidoEm !== antes?.lidoEm || (depois.releituras?.length ?? 0) !== (antes?.releituras?.length ?? 0))) return true;
   return depois.status === "lendo" && (temAvanco(depois) || (!!antes && temAvanco(antes))) &&

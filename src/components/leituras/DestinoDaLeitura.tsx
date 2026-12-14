@@ -4,7 +4,7 @@ import { useState } from "react";
 import { PainelContextual } from "@/components/PainelContextual";
 import { PerguntaTermino, dadosDoTermino, type Termino } from "@/components/PerguntaTermino";
 import { livroNaEstante } from "@/lib/identidade-livro";
-import { temAvanco } from "@/lib/jornada-leitura";
+import { dadosDeVoltaAoQuero, podeRetirarSemAbandono } from "@/lib/jornada-leitura";
 import { usePerfil, type LivroSalvo } from "@/lib/perfil-store";
 
 type Livro = Pick<LivroSalvo, "id" | "titulo" | "autor" | "capa" | "paginas">;
@@ -21,12 +21,16 @@ export function DestinoDaLeitura({ livro, acao, executar, aoFechar, aoConcluir }
     if (ocupado) return;
     setOcupado(true); setErro("");
     try {
+      if (escolha === "quero" && !podeRetirarSemAbandono(livroNaEstante(usePerfil.getState().livros, livro))) { setErro("Já há progresso registrado. Escolha manter ou pausar a leitura."); return; }
       await executar();
       const perfil = usePerfil.getState(), atual = livroNaEstante(perfil.livros, livro);
       if (escolha === "manter") {
         if (atual?.status !== "lido" && atual?.status !== "lendo") perfil.editarLivro(livro, { status: "lendo", paginas: atual?.paginas ?? livro.paginas });
       } else if (escolha === "lido" && t) {
         perfil.editarLivro(livro, { status: "lido", ...dadosDoTermino(t), paginas: atual?.paginas ?? livro.paginas, paginaAtual: atual?.paginas ?? livro.paginas });
+      } else if (escolha === "quero") {
+        const dados = dadosDeVoltaAoQuero(atual);
+        if (dados) perfil.editarLivro(livro, dados);
       } else if (escolha !== "lido") {
         perfil.editarLivro(livro, { status: escolha, ...((escolha === "pausado" || escolha === "abandonado") ? { paradoEm: new Date().toISOString() } : {}), ...(escolha === "abandonado" ? { reacao: "abandonei" as const } : {}) });
       }
@@ -46,7 +50,7 @@ export function DestinoDaLeitura({ livro, acao, executar, aoFechar, aoConcluir }
           <button type="button" disabled={ocupado} className={botao} onClick={() => setTermino(true)}>Já terminei o livro</button>
           <button type="button" disabled={ocupado} className={botao} onClick={() => void confirmar("pausado")}>Pausar minha leitura pessoal</button>
           <button type="button" disabled={ocupado} className={botao} onClick={() => void confirmar("abandonado")}>Abandonar o livro</button>
-          {(!pessoal || (!pessoal.iniciadoEm && !temAvanco(pessoal))) ? <button type="button" disabled={ocupado} className={botao} onClick={() => void confirmar("quero")}>Ainda não comecei · voltar para Quero ler</button> : null}
+          {podeRetirarSemAbandono(pessoal) ? <button type="button" disabled={ocupado} className={botao} onClick={() => void confirmar("quero")}>Tirar do Lendo agora · voltar para Quero ler</button> : null}
         </> : null}
       </div>
       {erro ? <p role="alert" className="mt-2 text-sm text-bordo">{erro}</p> : null}
