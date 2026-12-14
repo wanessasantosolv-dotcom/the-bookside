@@ -123,9 +123,15 @@ export default function EstantesPage() {
       <div className="mx-auto w-full max-w-[1240px] px-5 pt-4 pb-16 text-ameixa sm:px-8 lg:px-14 lg:pt-10">
         <header className="flex flex-wrap items-center justify-between gap-4">
           <Titulo nivel="tela">estantes</Titulo>
-          <Link href="/estantes/importar" className="inline-flex min-h-11 items-center text-[13px] font-semibold text-bordo">
-            importar livros
-          </Link>
+          <div className="flex flex-wrap items-center gap-x-4">
+            <Link href="/caderno" className="inline-flex min-h-11 items-center gap-1.5 text-[13px] font-semibold text-bordo">
+              <svg aria-hidden viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><rect x="5" y="3" width="15" height="18" rx="2" /><path d="M9 3v18M3 7h4M3 12h4M3 17h4" /></svg>
+              caderninho
+            </Link>
+            <Link href="/estantes/importar" className="inline-flex min-h-11 items-center text-[13px] font-semibold text-bordo">
+              importar livros
+            </Link>
+          </div>
         </header>
 
         <RevisarDuplicatas livros={livros} />

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { MenuSecoes } from "@/components/ui/MenuSecoes";
 import { AlternarAparencia } from "@/components/Aparencia";
 import { BotaoNovidades, IconeBusca } from "@/components/AppShell";
 
@@ -26,17 +27,7 @@ export function CabecalhoInicial({ ativa }: { ativa: (typeof ABAS)[number]["id"]
           <BotaoNovidades />
         </div>
       </div>
-      <nav aria-label="Seções" className="flex px-3 lg:justify-center lg:gap-11">
-        {ABAS.map((a) => {
-          const on = a.id === ativa;
-          return (
-            <Link key={a.id} href={a.href} data-tour={`topo-${a.id}`} aria-current={on ? "page" : undefined} className={`flex min-h-11 flex-col items-center justify-center gap-0.5 text-[14px] max-lg:flex-1 ${on ? "font-bold text-ameixa" : "text-cinza"}`}>
-              {a.nome}
-              <span aria-hidden className={`h-[3px] w-4 rounded-full ${on ? "bg-bordo" : "invisible"}`} />
-            </Link>
-          );
-        })}
-      </nav>
+      <MenuSecoes itens={ABAS.map(a => ({ ...a, tour: `topo-${a.id}` }))} ativa={ativa} />
     </header>
   );
 }

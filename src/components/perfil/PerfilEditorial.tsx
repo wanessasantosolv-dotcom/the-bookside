@@ -9,7 +9,7 @@ import { Voltar } from "@/components/Voltar";
 import { Carteirinha, CompartilharCarteirinha } from "./Carteirinha";
 import { paginasDoLivro } from "@/lib/numeros";
 import { leiturasConcluidas } from "@/lib/leituras";
-import { capaDe, leiturasDoAno } from "@/lib/caderno";
+import { MenuSecoes } from "@/components/ui/MenuSecoes";
 import { estrelas, porDataDeLeitura } from "@/lib/estantes";
 import { generoGenerico, generosDoCatalogo } from "@/lib/generos";
 import {generosSeguros,generosValidosDoLivro} from "@/lib/genero-seguro";
@@ -25,7 +25,7 @@ import { supabase } from "@/lib/supabase";
  * O mesmo componente serve o seu perfil e o de outra pessoa.
  */
 
-export type AbaDoPerfil = "geral" | "estantes" | "jornada" | "conquistas" | "resenhas" | "caderninho";
+export type AbaDoPerfil = "geral" | "estantes" | "jornada" | "conquistas" | "resenhas";
 
 const ABAS: { id: AbaDoPerfil; nome: string }[] = [{ id: "geral", nome: "perfil" }, { id: "estantes", nome: "estantes" }, { id: "jornada", nome: "jornada" }, { id: "conquistas", nome: "conquistas" }];
 
@@ -272,38 +272,6 @@ function EscolherCitacao({ onFechar }: { onFechar: () => void }) {
   );
 }
 
-/** o caderno de leitura, fechado; só o dono vê */
-function MeuCaderninho({ p }: { p: Perfil }) {
-  const capa = capaDe(p.caderno?.capa);
-  const ano = new Date().getFullYear();
-  const leituras = useMemo(() => leiturasDoAno(p.livros, String(ano)), [p.livros, ano]);
-  const anotacoes = useMemo(() => Object.values(p.caderno?.anotacoes ?? {}).reduce((n, xs) => n + xs.length, 0), [p.caderno?.anotacoes]);
-  const legenda = leituras.length
-    ? `${leituras.length} ${leituras.length === 1 ? "livro guardado" : "livros guardados"} neste ano${anotacoes ? ` · ${anotacoes} ${anotacoes === 1 ? "anotação" : "anotações"}` : ""}`
-    : "seus meses, lidos e próximos. só você vê";
-  return (
-    <Secao id="t-caderno" nome="meu caderninho">
-      <Link href="/caderno" className="group flex w-fit items-center gap-4">
-        <span aria-hidden className="relative block h-[100px] w-[72px] flex-none transition-transform group-hover:-rotate-2">
-          <span className="absolute -top-2 left-[22%] h-4 w-[13%] rounded-b-[2px]" style={{ background: "#B4BFDC", boxShadow: "0 1px 2px rgba(42,11,21,.3)" }} />
-          <span className="absolute inset-y-[3%] right-0 w-[12%] rounded-r-[2px]" style={{ backgroundImage: "repeating-linear-gradient(180deg, #fff9 0 1px, #cfc8b6 1px 2px)" }} />
-          <span
-            className="absolute inset-y-0 left-0 w-[88%] rounded-[2px_7px_7px_2px] shadow-[0_3px_8px_rgba(42,11,21,.28)]"
-            style={{ backgroundColor: capa.fundo, backgroundImage: "url(/caderno/pano.webp)", backgroundBlendMode: "soft-light" }}
-          >
-            <span className="absolute inset-y-0 left-0 w-[7px]" style={{ background: "linear-gradient(90deg, rgba(0,0,0,.26), transparent)" }} />
-            <span className="absolute top-6 left-2.5 rounded-[2px] bg-[#f4f3ef] px-1.5 text-[11px] leading-5 font-semibold text-[#4d1526] shadow-sm">{ano}</span>
-          </span>
-        </span>
-        <span className="min-w-0">
-          <span className="block text-[15px] leading-tight font-medium">{p.caderno?.nome?.trim() || `caderno de ${ano}`}</span>
-          <span className="mt-1 block text-[13px] text-[var(--suave)]">{legenda}</span>
-        </span>
-      </Link>
-    </Secao>
-  );
-}
-
 // ───────── a página ─────────
 
 const icone = "grid size-11 place-items-center text-[var(--tinta)]";
@@ -379,8 +347,8 @@ export function PerfilEditorial({
   const dados = [
     ...(gostos ? [{ rotulo: "gêneros favoritos", valor: gostos }] : proprio ? [{ rotulo: "gêneros favoritos", valor: <Link href="/criar-perfil/gostos" className="underline underline-offset-4">contar o que gosta de ler</Link> }] : []),
   ];
-  // Resenhas e caderninho são páginas secundárias da aba perfil.
-  const marcada: AbaDoPerfil = aba === "resenhas" || aba === "caderninho" ? "geral" : aba;
+  // Resenhas é uma página secundária da aba perfil.
+  const marcada: AbaDoPerfil = aba === "resenhas" ? "geral" : aba;
 
   return (
     <div className="min-h-dvh bg-[var(--papel)] pb-12 text-[var(--tinta)]">
@@ -418,14 +386,9 @@ export function PerfilEditorial({
             {!proprio ? <div className="mx-auto mt-3 lg:max-w-[320px]">{acoesDela}</div> : null}
           </div>
 
-          <nav ref={menu} aria-label="Seções do perfil" className="mx-auto mt-4 grid max-w-[900px] grid-cols-4 gap-2 sm:gap-4">
-            {ABAS.map(a => (
-              <button key={a.id} type="button" aria-current={marcada === a.id ? "page" : undefined} onClick={() => abrir(a.id)}
-                className={`min-h-11 min-w-0 whitespace-nowrap border-b px-0 text-center text-[12px] leading-tight transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--acc)] motion-reduce:transition-none min-[360px]:text-[13px] sm:text-[15px] ${marcada === a.id ? "border-[var(--acc)] font-semibold text-[var(--acc)]" : "border-[var(--linha)] font-normal text-[var(--suave)] hover:text-[var(--acc)]"}`}>
-                {a.nome}
-              </button>
-            ))}
-          </nav>
+          <MenuSecoes navRef={menu} rotulo="Seções do perfil" ativa={marcada}
+            itens={ABAS.map(a => ({ ...a, onClick: () => abrir(a.id) }))}
+            className="mx-auto mt-4 max-w-[900px] [--menu-secao-texto:var(--tinta)] [--menu-secao-suave:var(--suave)] [--menu-secao-acento:var(--acc)]" />
 
           {aba === "geral" ? (
             <div className="pt-5">
@@ -434,13 +397,10 @@ export function PerfilEditorial({
                 <div className="lg:col-span-2"><UltimasLeituras lidos={lidos} href={proprio ? "/estantes/lidos" : `${base}/estantes/lidos`} /></div>
                 <div className="empty:hidden"><LendoAgora lendo={lendo} proprio={proprio} /></div>
                 <div className="empty:hidden"><Resenhas p={p} onTodas={() => abrir("resenhas")} /></div>
-                {proprio ? <button type="button" onClick={() => abrir("caderninho")} className="flex min-h-11 items-center justify-between border-b border-[var(--linha)] text-[14px] font-semibold lg:col-span-2">meu caderninho<span aria-hidden className="text-[var(--acc)]">→</span></button> : null}
               </div>
             </div>
           ) : aba === "jornada" ? (
             <div className="mx-auto max-w-[900px] pt-2 lg:pt-3">{conteudoAba.jornada}</div>
-          ) : aba === "caderninho" ? (
-            proprio ? <div className="mx-auto max-w-[900px] pt-4"><button type="button" onClick={() => abrir("geral")} className="mb-3 min-h-10 text-[14px] font-semibold text-[var(--acc)]">← voltar ao perfil</button><MeuCaderninho p={p} /></div> : null
           ) : (
             <div className="mx-auto max-w-[900px] pt-5 lg:pt-6">
               {aba === "resenhas" ? <button type="button" onClick={() => abrir("geral")} className="mb-3 min-h-10 text-[14px] font-semibold text-[var(--acc)]">← voltar ao perfil</button> : null}

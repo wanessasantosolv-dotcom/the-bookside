@@ -257,7 +257,7 @@ export function DetalheGeneros({ n, generos, alheia }: { n: Numeros; generos: Ge
               const q = g.livros.length;
               return (
                 <li key={g.nome} className="max-w-full">
-                  <h3 style={{ fontSize: 17 + Math.round((15 * q) / maior) }} className={`mb-2 font-revista leading-tight ${q === maior ? "text-[var(--acento)]" : ""}`}>
+                  <h3 style={{ fontSize: 17 + Math.round((15 * q) / maior) }} className={`mb-2 font-sans font-medium leading-tight ${q === maior ? "text-[var(--acento)]" : ""}`}>
                     {g.nome} <span className="font-sans text-[13px] font-semibold">{q}</span>
                   </h3>
                   <div className="@container max-w-full" style={{ width: 64 + (q - 1) * 34 }}><ul className="flex">
@@ -297,7 +297,7 @@ export function DetalheGeneros({ n, generos, alheia }: { n: Numeros; generos: Ge
                 <li key={a.nome}>
                   <Link href={linkDaAutoria(a.nome)} className="flex min-h-12 items-center justify-between gap-3 py-2">
                     <span className="min-w-0">
-                      <span className={`block font-revista leading-tight break-words ${i ? "text-[18px]" : "text-[26px]"}`}>{nomeDePessoa(a.nome)}</span>
+                      <span className={`block font-sans font-medium leading-tight break-words ${i ? "text-[18px]" : "text-[26px]"}`}>{nomeDePessoa(a.nome)}</span>
                       <span className="block text-[14px] text-cinza">{contar(a.qtd)}{a.media ? ` · ${nota(a.media)} ★` : ""}</span>
                     </span>
                     <Leque links={false} livros={a.livros.slice(0, 5)} largura={i ? 36 : 54} passo={i ? 18 : 24} />
@@ -348,14 +348,14 @@ export function DetalheMarcantes({ n, alheia }: { n: Numeros; alheia?: boolean }
               <li key={l.id} className="min-w-0">
                 <Link href={`/livro/${l.id}`} className="block">
                   <CapaLivro titulo={l.titulo} capa={l.capa} cor={corDoLivro(l.id)} className="w-full" />
-                  <span className="mt-1.5 line-clamp-2 font-revista text-[13px] leading-tight break-words">{tituloLimpo(l.titulo)}</span>
+                  <span className="mt-1.5 line-clamp-2 font-sans font-medium text-[13px] leading-tight break-words">{tituloLimpo(l.titulo)}</span>
                 </Link>
               </li>
             ))}
           </ul>
         ) : <Link key={d.livro.id} href={`/livro/${d.livro.id}`} className={`flex flex-col items-center ${css.surge}`}>
           <CapaLivro titulo={d.livro.titulo} capa={d.livro.capa} cor={corDoLivro(d.livro.id)} className="w-[168px]" />
-          <span className="mt-3 max-w-[300px] font-revista text-[20px] leading-tight break-words">{tituloLimpo(d.livro.titulo)}</span>
+          <span className="mt-3 max-w-[300px] font-sans font-medium text-[20px] leading-tight break-words">{tituloLimpo(d.livro.titulo)}</span>
           <span className="mt-0.5 text-[14px]">{nomeDePessoa(d.livro.autor)}</span>
         </Link>}
       </div>
@@ -367,7 +367,7 @@ export function DetalheMarcantes({ n, alheia }: { n: Numeros; alheia?: boolean }
               <span className="block text-[clamp(14px,1.25vw,17px)] leading-tight font-bold whitespace-nowrap">{x.rotulo}</span>
               <span className="mt-0.5 mb-4 block text-[clamp(16px,1.7vw,28px)] leading-tight font-medium tracking-tight whitespace-nowrap text-[var(--acento)]">{x.valor}</span>
               <span className="block transition-transform group-hover:-translate-y-1.5"><CapaLivro titulo={x.livro.titulo} capa={x.livro.capa} cor={corDoLivro(x.livro.id)} className="w-full" /></span>
-              <span className="mt-3 line-clamp-2 font-revista text-[17px] leading-tight break-words">{tituloLimpo(x.livro.titulo)}</span>
+              <span className="mt-3 line-clamp-2 font-sans font-medium text-[17px] leading-tight break-words">{tituloLimpo(x.livro.titulo)}</span>
               <span className="mt-0.5 block text-[14px] leading-snug">{nomeDePessoa(x.livro.autor)}</span>
             </Link>
             {x.livros && x.livros.length > 1 ? (
@@ -417,7 +417,7 @@ export function DetalhePaises({ lista, total, alheia }: { lista: PaisLido[]; tot
       <Folha className="lg:pt-4! lg:pb-0!">
         <div className="flex flex-wrap gap-x-4 lg:gap-x-6">
           {lista.map((x) => (
-            <button key={x.pais.nome} type="button" aria-pressed={x === p} onClick={() => setNome(x.pais.nome)} className={`min-h-11 text-left font-revista text-[19px] underline-offset-[5px] ${x === p ? "text-bordo underline" : ""}`}>
+            <button key={x.pais.nome} type="button" aria-pressed={x === p} onClick={() => setNome(x.pais.nome)} className={`min-h-11 text-left font-sans font-medium text-[19px] underline-offset-[5px] ${x === p ? "text-bordo underline" : ""}`}>
               {x.pais.nome} <span className="font-sans text-[13px] font-semibold">{x.qtd}</span>
             </button>
           ))}

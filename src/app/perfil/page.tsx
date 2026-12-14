@@ -15,7 +15,7 @@ import { contagemSeguidores, useConsulta, useMeuId } from "@/lib/social";
 import { estanteDoPerfil } from "@/lib/temas";
 import { estiloDoPerfil } from "@/lib/tema";
 
-const ABAS: AbaDoPerfil[] = ["geral", "estantes", "jornada", "conquistas", "resenhas", "caderninho"];
+const ABAS: AbaDoPerfil[] = ["geral", "estantes", "jornada", "conquistas", "resenhas"];
 const daUrl = (): AbaDoPerfil => {
   const q = new URLSearchParams(window.location.search);
   const a = q.get("aba") as AbaDoPerfil | null;
@@ -41,6 +41,7 @@ export default function PerfilPage() {
   useEffect(() => {
     const voltar = () => {
       const q = new URLSearchParams(window.location.search);
+      if (q.get("aba") === "caderninho") { window.location.replace("/caderno"); return; }
       // links antigos que apontavam para uma seção da jornada continuam valendo
       if (q.get("aba") === "jornada" && (q.has("secao") || window.location.hash)) {
         if (window.location.hash === "#desafios") { window.location.replace("/desafios"); return; }

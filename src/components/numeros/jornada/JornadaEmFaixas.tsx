@@ -1,6 +1,5 @@
 "use client";
 
-import { Titulo } from "@/components/ui/Titulo";
 import { diaDaData } from "@/lib/datas";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
@@ -349,7 +348,7 @@ export function JornadaEmFaixas({ de, naAba = false }: { de?: { livros: LivroSal
     <>
       <div inert={travada} className={`flex flex-1 flex-col font-sans ${css.resumo}`}>
         <header className="flex min-h-[54px] flex-none flex-wrap items-center justify-between gap-2 px-5 py-2 lg:min-h-[68px] lg:px-10">
-          {naAba ? <span className="font-revista text-[19px] text-[var(--j-texto)] lg:text-[23px]">{alheia ? "jornada" : "minha jornada"}</span> : alheia ? <Titulo>jornada</Titulo> : <Titulo nivel="tela">jornada</Titulo>}
+          {naAba ? <h2 className="font-sans text-[17px] font-semibold tracking-[-.02em] text-[var(--j-texto)] lg:text-[20px]">{alheia ? "jornada" : "minha jornada"}</h2> : <h1 className="font-sans text-[25px] font-semibold tracking-[-.025em] text-[var(--j-texto)] lg:text-[28px]">jornada</h1>}
           <span className="ml-auto flex items-center gap-2">
             {alheia ? null : <Link href="/journal" className="flex min-h-10 items-center gap-1.5 rounded-full border border-[var(--j-linha)] px-3 text-[12px] font-medium text-[var(--j-acc)] hover:border-[var(--j-acc)] lg:text-[13px]">
               {novidade ? <Estrela className="size-3" /> : null}
@@ -364,14 +363,14 @@ export function JornadaEmFaixas({ de, naAba = false }: { de?: { livros: LivroSal
         <section data-jornada-ano className={`mx-5 mb-5 min-w-0 rounded-[20px] p-3.5 lg:mx-10 lg:mb-6 lg:p-5 ${css.cartaoAno}`}>
           <button ref={guardar("ano")} type="button" onClick={() => abrir("ano")} className="flex w-full items-center justify-between gap-3 rounded-lg text-left text-[var(--j-acc)]">
             <span className="min-w-0">
-              <span className="block font-revista text-[clamp(26px,8vw,36px)] leading-tight tracking-[-.025em] lg:text-[42px]">{n.meta ? `${numero(n.total)} de ${numero(n.meta)}` : doAno.titulo}</span>
+              <span className="block font-sans text-[clamp(26px,8vw,36px)] font-medium leading-tight tracking-[-.045em] tabular-nums lg:text-[42px]">{n.meta ? `${numero(n.total)} de ${numero(n.meta)}` : doAno.titulo}</span>
               {n.meta ? <><span className="mt-1 block text-[13px] text-[var(--j-texto)] lg:text-[14px]">livros lidos neste ano</span><span className="mt-1 block text-[12px] text-[var(--j-sec)]">{doAno.sub}</span></> : <span className="mt-1 block text-[13px] text-[var(--j-sec)]">{doAno.sub}</span>}
             </span>
             {n.meta ? <ProgressoAnual total={n.total} meta={n.meta} /> : <span aria-hidden className="text-xl">›</span>}
           </button>
           {n.total ? <div className="mt-4"><CapasDoAno livros={doMaisNovo} /></div> : null}
         </section>
-        {linhas.length || cumpridos.length ? <h2 className="mx-5 mb-2.5 font-revista text-[19px] text-[var(--j-texto)] lg:mx-10 lg:text-[22px]">destaques</h2> : null}
+        {linhas.length || cumpridos.length ? <h2 className="mx-5 mb-2.5 font-sans text-[17px] font-semibold text-[var(--j-texto)] lg:mx-10 lg:text-[20px]">destaques</h2> : null}
         <div className="mx-5 mb-5 grid min-w-0 grid-cols-2 gap-2.5 lg:mx-10 lg:mb-10 lg:gap-3">
           {linhas.map((f) => {
             const largo = f.id === "marcantes";
@@ -379,7 +378,7 @@ export function JornadaEmFaixas({ de, naAba = false }: { de?: { livros: LivroSal
             return (
               <button key={f.id} ref={guardar(f.id)} type="button" onClick={() => abrir(f.id)} className={`${bloco(largo)} ${css[f.id]}`}>
                 <span className={`block text-[12px] leading-5 text-[var(--j-sec)] lg:text-[13px] ${aoLado ? "pr-[68px] lg:pr-[88px]" : ""}`}>{largo && f.sub ? `${f.categoria} · ${f.sub}` : f.categoria}</span>
-                <span className={`mt-1 block break-words font-revista text-[20px] leading-[1.2] tracking-[-.02em] text-[var(--j-acc)] lg:text-[25px] ${aoLado ? "pr-[68px] lg:pr-[88px]" : ""}`}>{f.titulo}</span>
+                <span className={`mt-1 block break-words font-sans text-[20px] font-medium leading-[1.2] tracking-[-.02em] text-[var(--j-acc)] lg:text-[25px] ${aoLado ? "pr-[68px] lg:pr-[88px]" : ""}`}>{f.titulo}</span>
                 {largo ? f.visual : <span className="mt-auto flex pt-2.5">{f.visual}</span>}
               </button>
             );
@@ -388,7 +387,7 @@ export function JornadaEmFaixas({ de, naAba = false }: { de?: { livros: LivroSal
           {cumpridos.length ? (
             <Link href="/desafios?concluidos=1" className={`${bloco(true)} lg:!min-h-[92px] ${css.desafios}`}>
               <span className="block pr-32 text-[12px] leading-5 text-[var(--j-sec)] lg:pr-44 lg:text-[13px]">{cumpridos.length === 1 ? "desafio cumprido" : "desafios cumpridos"}</span>
-              <span className="mt-1 break-words pr-32 font-revista text-[20px] leading-[1.2] text-[var(--j-acc)] lg:pr-44 lg:text-[25px]">{cumpridos.length === 1 ? cumpridos[0].titulo : numero(cumpridos.length)}</span>
+              <span className="mt-1 break-words pr-32 font-sans text-[20px] font-medium leading-[1.2] text-[var(--j-acc)] lg:pr-44 lg:text-[25px]">{cumpridos.length === 1 ? cumpridos[0].titulo : numero(cumpridos.length)}</span>
               <span aria-hidden className="absolute top-1/2 right-4 flex -translate-y-1/2 gap-1.5">
                 {cumpridos.slice(0, 3).map((d) => <SeloIlustrado key={d.id} d={d} className="w-[36px] lg:w-[52px]" />)}
               </span>
