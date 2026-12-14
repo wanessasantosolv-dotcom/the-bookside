@@ -37,20 +37,8 @@ export function AberturaApp() {
   return (
     <div data-abertura-app role="status" aria-live="polite" className={`${css.tela} ${saindo ? css.saindo : ""}`}>
       <div className={css.conteudo}>
-        <div aria-hidden className={css.cena}>
-          <span className={css.estrela}/>
-          <span className={css.livro}>
-            <span className={css.capa}/>
-            <span className={css.esquerda}><i/><i/><i/></span>
-            <span className={css.direita}><i/><i/><i/></span>
-            <span className={css.folha}><i/><i/></span>
-            <span className={css.marcador}/>
-          </span>
-          <span className={css.brilho}/>
-        </div>
         <span aria-hidden className={css.marca}/>
         <span className={css.sr}>Abrindo o Bookside…</span>
-        <span aria-hidden className={css.pontos}><i/><i/><i/></span>
       </div>
     </div>
   );
