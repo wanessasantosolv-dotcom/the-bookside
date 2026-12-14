@@ -25,7 +25,7 @@ export function ContaShell({
   return (
     <div className="min-h-dvh bg-mesa lg:bg-creme">
       <main className="relative mx-auto flex min-h-dvh w-full max-w-[430px] flex-col bg-creme px-6 pb-[max(28px,env(safe-area-inset-bottom))] lg:max-w-[1080px] lg:px-14 lg:pb-12">
-        <header className="pt-4 lg:pt-8">
+        <header className="pt-[max(12px,env(safe-area-inset-top))] lg:pt-8">
           <Voltar padrao={voltar.href} rotulo={voltar.rotulo} className="-ml-2 flex size-11 items-center justify-center text-ameixa">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
               <path d="M15 5l-7 7 7 7" />

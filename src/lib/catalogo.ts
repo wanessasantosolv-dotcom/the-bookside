@@ -928,7 +928,7 @@ export function naEstante(livros: { id: string; titulo: string }[]) {
  * Sugestões que mudam: começam com a lista local (sem os livros que a pessoa
  * já tem) e trocam pelas sugestões dos gostos dela assim que chegam.
  */
-export function useSugestoesVivas(tirarOsQueTenho = true): LivroBusca[] {
+export function useSugestoesVivas(tirarOsQueTenho = true, ativo = true): LivroBusca[] {
   const locais = useSugestoes();
   const gostos = usePerfil((s) => s.gostos);
   const livros = usePerfil((s) => s.livros);
@@ -936,6 +936,7 @@ export function useSugestoesVivas(tirarOsQueTenho = true): LivroBusca[] {
   const titulos = livros.map((l) => l.titulo);
   const chaveTitulos = titulos.join("|");
   useEffect(() => {
+    if (!ativo) return;
     let vivo = true;
     sugestoesPorGosto(gostos, chaveTitulos ? chaveTitulos.split("|") : []).then(
       (l) => vivo && l.length && setVivas(l),
@@ -943,7 +944,7 @@ export function useSugestoesVivas(tirarOsQueTenho = true): LivroBusca[] {
     return () => {
       vivo = false;
     };
-  }, [gostos, chaveTitulos]);
+  }, [ativo, gostos, chaveTitulos]);
   const tenho = naEstante(livros);
   const lista = vivas ?? locais;
   return tirarOsQueTenho ? lista.filter((l) => !tenho(l)) : lista;
@@ -995,7 +996,7 @@ export async function buscaDoApp(
 }
 
 export function useBuscaLivros(termo: string, opcoes: { sugerir?: boolean } = {}) {
-  const sugestoes = useSugestoesVivas();
+  const sugestoes = useSugestoesVivas(true, opcoes.sugerir !== false);
   const [estado, setEstado] = useState<Estado>("sugestoes");
   const [resultados, setResultados] = useState<LivroBusca[]>(sugestoesDeLivros);
   const limpo = termo.trim();

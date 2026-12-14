@@ -15,8 +15,8 @@ export default function GostosPage() {
   return (
     <Passo
       voltar={concluido ? { href: "/perfil/editar", rotulo: "editar perfil" } : { href: "/criar-perfil/objetivo", rotulo: "objetivo" }}
-      passo={concluido ? undefined : 3}
-      totalPassos={5}
+      passo={concluido ? undefined : 4}
+      totalPassos={7}
       titulo="o que te prende num *livro*?"
       descricao="marque quantos quiser. isso muda o que a gente sugere."
       pular={concluido ? undefined : "/criar-perfil/estante"}

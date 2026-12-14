@@ -27,11 +27,11 @@ export default function ObjetivoPage() {
   const atualizar = usePerfil((s) => s.atualizar);
   return (
     <Passo
-      voltar={{ href: "/criar-perfil/nome", rotulo: "nome" }}
-      passo={2}
-      totalPassos={5}
+      voltar={{ href: "/criar-perfil/dados", rotulo: "dados" }}
+      passo={3}
+      totalPassos={7}
       titulo="o que te *trouxe* aqui?"
-      descricao="escolha o que mais importa agora. a gente arruma o início do seu jeito."
+      descricao="escolha o que mais importa agora. você pode mudar suas preferências depois."
       pular="/criar-perfil/gostos"
       rodape={
         <Botao onClick={() => router.push(objetivo === "ler-mais" ? "/criar-perfil/meta" : "/criar-perfil/gostos")}>continuar</Botao>

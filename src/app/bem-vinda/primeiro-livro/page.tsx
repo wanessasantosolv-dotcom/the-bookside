@@ -15,7 +15,7 @@ export default function PrimeiroLivroPage() {
       eyebrow="sua estante"
       frase="sua estante"
       titulo={temLivro ? "sua estante já começou" : "adicione seu primeiro livro"}
-      descricao="busque o que você está lendo ou escolha uma sugestão."
+      descricao="busque o que você está lendo, ou deixe para depois."
       rodape={
         <>
           <p className="mb-3 text-center">
@@ -27,7 +27,7 @@ export default function PrimeiroLivroPage() {
         </>
       }
     >
-      {temLivro ? null : <BuscaLivros status="lendo" />}
+      {temLivro ? null : <BuscaLivros status="lendo" volta="/bem-vinda/primeiro-livro" />}
     </Passo>
   );
 }

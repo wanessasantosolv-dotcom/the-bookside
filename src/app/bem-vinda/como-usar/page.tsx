@@ -1,7 +1,8 @@
 "use client";
 
+import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { useEffect, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { comDestaque } from "@/components/cadastro/titulo";
 import { Estrela } from "@/components/cadastro/Arte";
 import { Botao } from "@/components/ui/Botao";
@@ -16,13 +17,6 @@ function Capa({ titulo, cor, w = 60 }: { titulo: string; cor: string; w?: number
     </div>
   );
 }
-
-const ABAS = [
-  { nome: "início", d: "M4 11l8-7 8 7v9h-5v-6H9v6H4z" },
-  { nome: "estantes", d: "M5 4h4v16H5zM11 4h4v16h-4zM17 5l3 .8-3 14-2.500-.6" },
-  { nome: "juntos", d: "M8 11a3 3 0 100-6 3 3 0 000 6zM2 20c0-3 3-5 6-5s6 2 6 5M17 11a3 3 0 100-6M18 15c2 .5 4 2.500 4 5" },
-  { nome: "você", d: "M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c0-4 4-6 8-6s8 2 8 6" },
-];
 
 function Carteirinha() {
   const nome = usePerfil((s) => s.nome);
@@ -39,7 +33,7 @@ const PASSOS: { aba: string; titulo: string; texto: string; mock: ReactNode }[] 
   {
     aba: "início",
     titulo: "atualize onde *parou*.",
-    texto: "no início fica o livro de agora. anote a página ou abra o modo foco.",
+    texto: "acompanhe o livro atual, registre a página, compartilhe seu avanço ou finalize a leitura.",
     mock: (
       <>
         <div className={cartao}>
@@ -63,7 +57,7 @@ const PASSOS: { aba: string; titulo: string; texto: string; mock: ReactNode }[] 
   {
     aba: "estantes",
     titulo: "cada livro no seu *lugar*.",
-    texto: "lendo, quero ler, lidos e as estantes que você inventar. toque no + pra guardar um.",
+    texto: "organize lendo, quero ler e lidos, crie estantes, importe seu histórico do Goodreads e use o + para adicionar livros.",
     mock: (
       <>
         {[
@@ -84,7 +78,7 @@ const PASSOS: { aba: string; titulo: string; texto: string; mock: ReactNode }[] 
   {
     aba: "juntos",
     titulo: "leia *junto*, sem spoiler.",
-    texto: "leia em dupla ou em clube. no clube, spoiler marcado só abre pra quem já chegou na página.",
+    texto: "convide amigos ou encontre uma leitura conjunta pública. acompanhe o progresso e converse com proteção contra spoilers.",
     mock: (
       <>
         <div className={cartao}>
@@ -106,8 +100,8 @@ const PASSOS: { aba: string; titulo: string; texto: string; mock: ReactNode }[] 
   },
   {
     aba: "você",
-    titulo: "sua carteirinha de *leitora*.",
-    texto: "meta do ano, favoritos, resenhas e conquistas ficam no seu perfil.",
+    titulo: "sua identidade *literária*.",
+    texto: "sua jornada, favoritos e conquistas ficam no perfil. descubra sua carta literária no teste nas entrelinhas.",
     mock: (
       <>
         <Carteirinha />
@@ -119,47 +113,68 @@ const PASSOS: { aba: string; titulo: string; texto: string; mock: ReactNode }[] 
       </>
     ),
   },
+  {
+    aba: "modo foco", titulo: "um momento só seu.", texto: "abra o modo foco, leia com o mascote e registre o tempo da sua sessão. pause quando precisar.",
+    mock: <div className="overflow-hidden rounded-[20px] bg-creme-quente"><div className="relative mx-auto h-44 w-full overflow-hidden bg-creme"><Image src="/foco/sem-janela/dia/lendo.webp" alt="mascote lendo no modo foco" fill className="object-contain" sizes="(max-width: 640px) 90vw, 420px" /></div><div className="flex items-center justify-between p-4"><span className="font-revista text-2xl tabular-nums">25:00</span><span className="rounded-pill bg-bordo px-4 py-2 text-xs text-creme">iniciar foco</span></div></div>,
+  },
+  {
+    aba: "explorar", titulo: "encontre novas *histórias*.", texto: "receba indicações pelos seus gostos, descubra estantes públicas e explore as sugestões do livreiro.",
+    mock: <><div className={cartao}><p className="mb-2 text-xs font-bold text-cinza">para sua próxima leitura</p><div className="flex justify-center gap-3"><Capa titulo="Piranesi" cor="#52664e" w={66}/><Capa titulo="O avesso da pele" cor="#b75a6b" w={66}/><Capa titulo="A biblioteca da meia-noite" cor="#35466c" w={66}/></div></div><div className={cartao}><p className="font-revista text-base">estantes da comunidade</p><p className="mt-1 text-xs text-cinza">livros para viajar sem sair de casa</p></div></>,
+  },
+  {
+    aba: "comunidade", titulo: "a leitura rende *conversa*.", texto: "compartilhe pensamentos e atualizações, acompanhe amigos, curta, responda e converse sobre livros.",
+    mock: <><div className={cartao}><div className="flex items-center gap-2"><span className="flex size-9 items-center justify-center rounded-full bg-rosa-fundo text-bordo">a</span><span className="text-xs font-bold">@amiga.leitora</span></div><p className="mt-3 text-sm">terminei esse livro e ainda estou pensando no final!</p><div className="mt-3 flex gap-4 text-xs text-bordo">♡ curtir <span>↳ responder</span></div></div><div className={cartao}><p className="text-xs text-cinza">seu próximo post</p><p className="mt-1 text-sm">o que você está lendo?</p></div></>,
+  },
+  {
+    aba: "clubes", titulo: "um clube, muitas *histórias*.", texto: "escolham o próximo livro, votem, combinem encontros e acompanhem a leitura e as resenhas do grupo.",
+    mock: <><div className={cartao}><div className="flex items-center gap-3"><Estrela tamanho={40} cor="#b75a6b"/><div><p className="font-revista text-lg">clube das entrelinhas</p><p className="text-xs text-cinza">leitura do mês · 4 participantes</p></div></div></div><div className={cartao}><p className="text-sm font-bold">próximo encontro</p><p className="mt-1 text-xs text-cinza">sábado · 16h</p><div className="mt-3 flex gap-2"><span className="rounded-pill bg-manteiga px-3 py-2 text-xs">eu vou</span><span className="rounded-pill border border-linha px-3 py-2 text-xs">votar no próximo livro</span></div></div></>,
+  },
+  {
+    aba: "resenhas e grifos", titulo: "guarde o que te *marcou*.", texto: "registre frases e anotações, faça sua ficha de leitura e avalie o livro. suas resenhas ajudam a formar sua jornada.",
+    mock: <><div className={cartao}><p className="text-xs font-bold text-cinza">grifos · página 42</p><p className="mt-2 font-revista text-lg leading-snug"><span className="bg-manteiga/60">uma frase para voltar depois.</span></p></div><div className={cartao}><p className="font-revista text-base">minha ficha de leitura</p><p className="mt-1 text-xl tracking-widest text-bordo">★★★★☆</p><p className="mt-2 text-xs text-cinza">minhas impressões sobre a história</p></div></>,
+  },
+  {
+    aba: "desafios", titulo: "cada página é uma *conquista*.", texto: "participe de desafios, acompanhe seu ritmo, desbloqueie selos e celebre cada livro finalizado.",
+    mock: <><div className={cartao}><div className="flex justify-between text-xs font-bold"><span>desafio de leitura</span><span className="text-bordo">3 de 5</span></div><div className="mt-3 h-2 rounded-full bg-linha"><div className="h-2 w-3/5 rounded-full bg-oliva"/></div></div><div className="flex justify-center gap-4"><Estrela tamanho={56} cor="#e9b84a"/><Estrela tamanho={56} cor="#d9839a"/><Estrela tamanho={56} cor="#8297d1"/></div></>,
+  },
+  {
+    aba: "journal", titulo: "do seu *jeito*.", texto: "personalize seu caderninho, registre memórias da leitura e compartilhe a sua jornada literária. explore o restante quando quiser.",
+    mock: <div className="mx-auto w-full max-w-[280px] -rotate-2 rounded-[6px_20px_20px_6px] border-l-8 border-bordo bg-creme-quente p-5 shadow-sm"><p className="font-accent text-xs italic text-bordo">meu journal</p><p className="mt-3 font-revista text-xl">memórias de leitura</p><div className="mt-4 flex items-end gap-3"><Capa titulo="Hamnet" cor="#52664e"/><Capa titulo="Torto arado" cor="#35466c"/><Estrela tamanho={32} cor="#e9b84a"/></div><div className="mt-4 space-y-2"><div className="h-px bg-linha"/><div className="h-px bg-linha"/><div className="h-px bg-linha"/></div></div>,
+  },
+
 ];
 
-/** Passo a passo da primeira abertura: uma tela para cada aba do app. */
+const TOUR = [0, 4, 1, 5, 6, 2, 7, 8, 9, 3, 10].map((i) => PASSOS[i]);
+
+/** Passeio opcional pelas ferramentas, sem navegação falsa. */
 export default function ComoUsarPage() {
   const router = useRouter();
   const atualizar = usePerfil((s) => s.atualizar);
   const [i, setI] = useState(0);
-  const passo = PASSOS[i];
-  const ultimo = i === PASSOS.length - 1;
-
-  // quem já passou por aqui não vê o passo a passo antigo, em cima das telas
-  useEffect(() => { atualizar({ tourVisto: true }); }, [atualizar]);
-  const terminar = () => router.replace("/inicio");
+  const passo = TOUR[i];
+  const ultimo = i === TOUR.length - 1;
+  const terminar = () => { atualizar({ tourVisto: true }); router.replace("/inicio"); };
 
   return (
     <div className="min-h-dvh bg-mesa lg:bg-creme">
-      <main className="mx-auto flex min-h-dvh w-full max-w-[430px] flex-col bg-creme lg:grid lg:max-w-[1040px] lg:grid-cols-2 lg:grid-rows-[auto_1fr_auto_auto] lg:items-center lg:gap-x-10 lg:px-10 lg:py-8">
-        <div className="flex items-center justify-between px-6 pt-3.5 lg:col-span-2">
-          <div role="img" aria-label={`passo ${i + 1} de ${PASSOS.length}`} className="flex gap-1.5">
-            {PASSOS.map((_, k) => <span key={k} className={`h-2 rounded-full ${k === i ? "w-[22px] bg-bordo" : "w-2 bg-linha"}`} />)}
+      <main className="mx-auto flex min-h-dvh w-full max-w-[430px] flex-col bg-creme lg:grid lg:max-w-[1000px] lg:grid-cols-2 lg:grid-rows-[auto_1fr_auto] lg:items-center lg:gap-x-12 lg:px-12">
+        <header className="sticky top-0 z-20 bg-creme px-5 pt-[max(12px,env(safe-area-inset-top))] pb-3 lg:col-span-2 lg:px-0">
+          <div className="flex items-center justify-between gap-3">
+            <button type="button" className="min-h-11 text-[13px] font-semibold text-bordo disabled:opacity-40" disabled={i === 0} onClick={() => setI(i - 1)}>voltar</button>
+            <span className="text-xs text-cinza">{i + 1} de {TOUR.length}</span>
+            <button type="button" onClick={terminar} className="min-h-11 text-[13px] font-semibold text-cinza">pular passeio</button>
           </div>
-          <button type="button" onClick={terminar} className="flex h-11 items-center text-[13px] font-bold text-cinza">pular</button>
+          <div role="progressbar" aria-label="progresso do passeio" aria-valuemin={1} aria-valuemax={TOUR.length} aria-valuenow={i + 1} className="h-1 rounded-full bg-linha"><div className="h-1 rounded-full bg-bordo transition-[width]" style={{ width: `${(i+1)/TOUR.length*100}%` }}/></div>
+        </header>
+        <div key={i} className="animate-subir mx-5 mt-3 flex min-h-[240px] flex-col justify-center gap-3 rounded-[24px] bg-[#e9e6dd] p-4 lg:row-span-2 lg:mx-0 lg:min-h-[390px] lg:p-8">{passo.mock}</div>
+        <div key={`t${i}`} className="animate-subir px-5 pt-5 pb-5 lg:self-end lg:px-0">
+          <p className="mb-2 text-xs font-bold text-bordo">{passo.aba}</p>
+          <h1 className="font-revista !text-[28px] !leading-[1.15] lg:!text-[40px]">{comDestaque(passo.titulo)}</h1>
+          <p className="mt-2.5 text-[14px] leading-relaxed text-cinza lg:text-[16px]">{passo.texto}</p>
         </div>
-        <div key={i} className="animate-subir mx-6 mt-2 flex h-[356px] flex-col justify-center gap-3 rounded-[28px] bg-[#e9e6dd] p-5 lg:row-span-2 lg:mx-0 lg:h-[440px] lg:p-8">{passo.mock}</div>
-        <div key={`t${i}`} className="animate-subir px-6 pt-6 lg:self-end lg:px-0 lg:pb-8">
-          <h1 className="font-revista !text-[32px] !leading-[1.15] lg:!text-[44px]">{comDestaque(passo.titulo)}</h1>
-          <p className="mt-2.5 text-[14.5px] leading-[1.55] text-cinza">{passo.texto}</p>
-        </div>
-        <div className="mt-auto px-6 pt-4 pb-3.5 lg:mt-0 lg:self-start lg:px-0">
-          <Botao onClick={() => (ultimo ? terminar() : setI(i + 1))}>{ultimo ? "começar a ler" : "próximo"}</Botao>
-        </div>
-        <nav aria-hidden className="flex border-t border-linha lg:col-span-2 lg:rounded-2xl bg-creme-quente px-2 pt-2 pb-[max(10px,env(safe-area-inset-bottom))]">
-          {ABAS.map((a) => (
-            <span key={a.nome} className={`flex flex-1 flex-col items-center gap-[3px] text-[11px] font-bold ${a.nome === passo.aba ? "text-bordo" : "text-[#8a8c84]"}`}>
-              <span className={`flex h-7 w-11 items-center justify-center rounded-full ${a.nome === passo.aba ? "bg-[#f3e3e6]" : ""}`}>
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={a.d} /></svg>
-              </span>
-              {a.nome}
-            </span>
-          ))}
-        </nav>
+        <footer className="sticky bottom-0 z-10 mt-auto bg-creme px-5 pt-3 pb-[max(16px,env(safe-area-inset-bottom))] lg:static lg:mt-0 lg:self-start lg:px-0">
+          <Botao onClick={() => { if (ultimo) terminar(); else { setI(i + 1); window.scrollTo(0, 0); } }}>{ultimo ? "começar a ler" : "próximo"}</Botao>
+        </footer>
       </main>
     </div>
   );

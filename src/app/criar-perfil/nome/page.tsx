@@ -1,12 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { CamposPessoais } from "@/components/conta/CamposPessoais";
 import { Passo } from "@/components/onboarding/Passo";
 import { BotaoLink } from "@/components/ui/Botao";
 import { CampoUsuario } from "@/components/CampoUsuario";
-import { dadosDaConta, erroNoNascimento, formaDoGenero, guardarDadosPessoais, type DadosPessoais } from "@/lib/dados-pessoais";
-import { useNuvem } from "@/lib/nuvem";
 import { sugerirUsuario, usePerfil } from "@/lib/perfil-store";
 import type { SituacaoUsuario } from "@/lib/usuario";
 
@@ -14,9 +11,6 @@ export default function NomePage() {
   const nome = usePerfil((s) => s.nome);
   const usuario = usePerfil((s) => s.usuario);
   const atualizar = usePerfil((s) => s.atualizar);
-  const daConta = dadosDaConta(useNuvem((s) => s.usuario));
-  const [mudados, setMudados] = useState<Partial<DadosPessoais>>({});
-  const pessoa = { ...daConta, ...mudados };
   const [usuarioEditado, setUsuarioEditado] = useState(false);
 
   const usuarioMostrado = usuario || sugerirUsuario(nome);
@@ -24,38 +18,35 @@ export default function NomePage() {
   const podeContinuar =
     nome.trim().length > 0 &&
     usuarioMostrado.length > 0 &&
-    !!pessoa.genero &&
-    !erroNoNascimento(pessoa.nascimento) &&
     (situacao === "ok" || situacao === "sem_internet");
 
-  const classeCampo = "mt-1.5 block h-[54px] w-full rounded-[14px] border border-linha bg-creme-quente px-4 text-[15px] text-ameixa outline-none placeholder:text-cinza/70 focus:border-bordo focus:ring-1 focus:ring-bordo";
+  const classeCampo = "mt-1.5 block h-12 w-full rounded-[14px] border border-linha bg-creme-quente px-4 text-[15px] text-ameixa outline-none placeholder:text-cinza/70 focus:border-bordo focus:ring-1 focus:ring-bordo";
   return (
     <Passo
       voltar={{ href: "/criar-conta", rotulo: "criar conta" }}
       passo={1}
-      totalPassos={5}
-      titulo="como a gente te *chama*?"
-      descricao="é assim que seus amigos vão te achar."
+      totalPassos={7}
+      titulo="vamos criar seu *perfil*."
+      descricao="escolha o nome e o @ que aparecem para outros leitores."
       rodape={
         <BotaoLink
-          href="/criar-perfil/objetivo"
+          href="/criar-perfil/dados"
           desabilitado={!podeContinuar}
           onClick={() => {
-            if (!podeContinuar || !pessoa.genero) return;
-            atualizar({ usuario: usuarioMostrado, tratamento: formaDoGenero(pessoa.genero) });
-            void guardarDadosPessoais(pessoa);
+            if (!podeContinuar) return;
+            atualizar({ usuario: usuarioMostrado });
           }}
         >
           continuar
         </BotaoLink>
       }
     >
-      <div className="space-y-5">
+      <div className="space-y-4">
         <label className="block">
           <span className="text-[12px] font-bold">nome</span>
           <input
             autoComplete="given-name"
-            placeholder="como você quer ser chamado"
+            placeholder="seu nome"
             value={nome}
             onChange={(e) => {
               atualizar({ nome: e.target.value });
@@ -75,10 +66,13 @@ export default function NomePage() {
             }}
             onSituacao={setSituacao}
             className="mt-1.5"
-            classeCaixa="flex h-[54px] items-center rounded-[14px] border border-linha bg-creme-quente px-4 text-[15px] focus-within:border-bordo focus-within:ring-1 focus-within:ring-bordo"
+            classeCaixa="flex h-12 items-center rounded-[14px] border border-linha bg-creme-quente px-4 text-[15px] focus-within:border-bordo focus-within:ring-1 focus-within:ring-bordo"
           />
         </div>
-        <CamposPessoais valor={pessoa} mudar={(d) => setMudados((x) => ({ ...x, ...d }))} classeRotulo="text-[12px] font-bold" classeCampo={classeCampo} />
+        <div className="flex items-center gap-3 rounded-[18px] bg-rosa-fundo/60 p-3.5">
+          <span className="grid size-12 flex-none place-items-center rounded-full bg-bordo font-revista text-[22px] text-creme">{nome.trim()[0]?.toUpperCase() || "✦"}</span>
+          <div className="min-w-0"><p className="truncate font-revista text-[18px]">{nome.trim() || "seu nome"}</p><p className="truncate text-[12px] text-cinza">@{usuarioMostrado || "seu.usuario"}</p></div>
+        </div>
       </div>
     </Passo>
   );

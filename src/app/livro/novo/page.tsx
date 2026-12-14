@@ -38,7 +38,8 @@ function Cadastro() {
   const [dados, setDados] = useState<DadosDoLivro>(
     livroEmBranco(params.get("titulo") ?? ""),
   );
-  const [status, setStatus] = useState<StatusLivro>("quero");
+  const voltaCadastro = ["/criar-perfil/estante/buscar", "/bem-vinda/primeiro-livro"].find((v) => v === params.get("volta"));
+  const [status, setStatus] = useState<StatusLivro>(voltaCadastro ? "lendo" : "quero");
   const [lidoEm, setLidoEm] = useState(hoje());
   // "só sei o ano" e "sem data"
   const [quando, setQuando] = useState<"dia" | "ano" | "sem">("dia");
@@ -87,7 +88,7 @@ function Cadastro() {
           : {}),
       },
     );
-    router.push(`/livro/${l.id}`);
+    router.push(voltaCadastro ?? `/livro/${l.id}`);
   }
 
   const pilula = (on: boolean) =>

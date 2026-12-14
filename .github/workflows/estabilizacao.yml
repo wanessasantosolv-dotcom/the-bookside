@@ -42,6 +42,8 @@ jobs:
         run: node scripts/testar-conquistas.cjs
       - name: Testes das curiosidades diárias
         run: node scripts/testar-curiosidades.cjs
+      - name: Testes de cadastro e recomendações iniciais
+        run: node scripts/testar-cadastro.cjs
       - name: Lint
         run: npm run lint
       - name: Verificar TypeScript

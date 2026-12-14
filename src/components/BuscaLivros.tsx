@@ -8,21 +8,23 @@ import { useBuscaLivros } from "@/lib/catalogo";
 import { usePerfil, type StatusLivro } from "@/lib/perfil-store";
 
 /**
- * Campo de busca + lista de livros com botão "+ estante".
- * Busca no Google Books e na Open Library; sem termo, mostra as sugestões locais.
+ * Campo de busca + lista de livros com botão "adicionar".
+ * Busca no catálogo apenas quando é digitado um termo válido.
  */
 export function BuscaLivros({
   status,
-  rotuloInicial = "sugestões para começar",
+  volta,
 }: {
   status: StatusLivro;
-  rotuloInicial?: string;
+  volta?: string;
 }) {
   const livros = usePerfil((s) => s.livros);
   const guardarLivro = usePerfil((s) => s.guardarLivro);
   const [busca, setBusca] = useState("");
 
-  const { estado, resultados } = useBuscaLivros(busca);
+  const { estado, resultados } = useBuscaLivros(busca, { sugerir: false });
+  const digitou = busca.trim().length >= 2;
+  const adicionados = livros.filter((l) => l.status === status);
 
   return (
     <>
@@ -51,26 +53,37 @@ export function BuscaLivros({
         />
       </label>
 
-      <p className="eyebrow mt-6 mb-1.5 !text-[10px] text-cinza">
-        {estado === "sugestoes" ? rotuloInicial : "resultados"}
-      </p>
-      <EstadoBusca estado={estado} vazio={!resultados.length} termo={busca} />
+      {!digitou ? (
+        <div className="mt-4 rounded-[18px] border border-dashed border-linha bg-creme-quente/60 p-4">
+          <p className="font-revista text-[17px] text-ameixa">qual livro está aberto hoje?</p>
+          <p className="mt-1.5 text-[13px] leading-relaxed text-cinza">digite ao menos duas letras do título ou da autoria. Se não estiver lendo nada, pode continuar sem adicionar.</p>
+        </div>
+      ) : (
+        <p className="mt-5 mb-1 text-[12px] font-bold text-cinza">resultados da busca</p>
+      )}
+      {adicionados.length ? (
+        <div className="mt-3 rounded-[14px] bg-manteiga/25 px-3 py-2.5 text-[13px] text-ameixa" role="status">
+          <span className="font-semibold">{adicionados.length} {adicionados.length === 1 ? "livro adicionado" : "livros adicionados"}</span>
+          <span className="ml-1 text-cinza">· {adicionados.map((l) => l.titulo).join(", ")}</span>
+        </div>
+      ) : null}
+      {digitou ? <EstadoBusca estado={estado} vazio={!resultados.length} termo={busca} volta={volta} /> : null}
       <ul>
-        {(estado === "carregando" ? [] : resultados).map((l) => {
+        {(!digitou || estado === "carregando" || estado === "sugestoes" ? [] : resultados).map((l) => {
           const naEstante = !!livroNaEstante(livros, l);
           return (
             <li
               key={l.id}
-              className="flex items-center gap-3.5 border-b border-linha py-3"
+              className="flex items-center gap-3 border-b border-linha py-2.5"
             >
               <CapaLivro
                 titulo={l.titulo}
                 capa={l.capa}
                 cor={l.cor}
-                className="w-12"
+                className="w-10"
               />
               <div className="min-w-0">
-                <h3 className="font-display text-[17px] leading-[1.2] font-semibold italic text-ameixa">
+                <h3 className="font-revista text-[15px] leading-tight font-semibold text-ameixa">
                   {l.titulo}
                 </h3>
                 <small className="mt-1 block text-xs text-cinza">
@@ -98,14 +111,14 @@ export function BuscaLivros({
                     : "border-bordo text-bordo hover:bg-rosa-fundo"
                 }`}
               >
-                {naEstante ? "na estante" : "+ estante"}
+                {naEstante ? "na estante" : "adicionar"}
               </button>
             </li>
           );
         })}
       </ul>
-      {(estado === "pronto" && resultados.length) || estado === "sugestoes" ? (
-        <LinkCadastrar termo={busca} />
+      {!digitou || (estado === "pronto" && resultados.length) || estado === "erro" ? (
+        <LinkCadastrar termo={busca} volta={volta} />
       ) : null}
     </>
   );

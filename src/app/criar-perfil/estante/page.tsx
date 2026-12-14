@@ -21,7 +21,7 @@ const opcoes: { id: EscolhaEstante; href: string; rotulo: string; titulo: string
     id: "quero",
     href: "/criar-perfil/estante/descobrir",
     rotulo: "quero ler",
-    titulo: "quero começar um agora",
+    titulo: "quero descobrir meu próximo livro",
     icone: (
       <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--color-bordo)" strokeWidth="1.7" strokeLinejoin="round" aria-hidden>
         <path d="M12 6c-2-2-5-2-8-1v13c3-1 6-1 8 1 2-2 5-2 8-1V5c-3-1-6-1-8 1z" />
@@ -48,10 +48,10 @@ export default function EstantePage() {
   return (
     <Passo
       voltar={{ href: "/criar-perfil/gostos", rotulo: "gostos" }}
-      passo={4}
-      totalPassos={5}
+      passo={5}
+      totalPassos={7}
       titulo="o que está na *cabeceira*?"
-      descricao="adicione o que você está lendo agora. a estante pode começar vazia, e tudo bem."
+      descricao="adicione o que você está lendo agora. se preferir, você pode importar sua biblioteca depois."
       pular="/criar-perfil/gente"
     >
       <ul className="flex flex-col gap-3">

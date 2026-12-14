@@ -34,9 +34,9 @@ export function Passo({ voltar, passo, totalPassos = 6, titulo, descricao, child
   const suave = escuro ? "text-[#C9B8A8]" : "text-cinza";
   return (
     <div style={estilo} className="min-h-dvh bg-mesa lg:bg-[var(--fundo)]">
-      <main style={estilo} className={`relative mx-auto flex min-h-dvh w-full max-w-[430px] flex-col bg-[var(--fundo)] transition-colors duration-300 lg:max-w-[820px] lg:px-12 lg:py-8 ${texto}`}>
+      <main style={estilo} className={`relative mx-auto flex min-h-dvh w-full max-w-[430px] flex-col bg-[var(--fundo)] transition-colors duration-300 lg:max-w-[650px] lg:px-8 lg:py-5 ${texto}`}>
         {faixa ? <div aria-hidden className="absolute inset-x-0 top-0 z-10 h-[5px]" style={{ background: faixa }} /> : null}
-        <header className="flex items-center gap-3 px-5 pt-4">
+        <header className="sticky top-0 z-20 flex items-center gap-3 bg-[var(--fundo)] px-5 pt-[max(12px,env(safe-area-inset-top))] pb-2 lg:pt-2">
           <Voltar padrao={voltar.href} rotulo={voltar.rotulo} className="-ml-2.5 flex size-11 flex-none items-center justify-center">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
               <path d="M15 5l-7 7 7 7" />
@@ -61,16 +61,16 @@ export function Passo({ voltar, passo, totalPassos = 6, titulo, descricao, child
           )}
         </header>
 
-        <div className="animate-subir px-6 pt-6 lg:pt-10">
+        <div className="animate-subir px-5 pt-4 lg:px-6 lg:pt-5">
           {arte ? <div className="mb-4 flex justify-center">{arte}</div> : null}
-          <h1 className={`font-revista !text-[32px] !leading-[1.15] lg:!text-[42px] ${escuro ? "text-[#F6E7D8]" : "text-ameixa"}`}>{comDestaque(titulo)}</h1>
-          {descricao ? <p className={`mt-3 text-[14.5px] leading-[1.55] ${suave}`}>{descricao}</p> : null}
+          <h1 className={`font-revista !text-[28px] !leading-[1.15] lg:!text-[36px] ${escuro ? "text-[#F6E7D8]" : "text-ameixa"}`}>{comDestaque(titulo)}</h1>
+          {descricao ? <p className={`mt-2 text-[14px] leading-[1.5] ${suave}`}>{descricao}</p> : null}
         </div>
 
-        <div className="flex-1 animate-subir px-6 pt-6 pb-6 [animation-delay:.15s]">{children}</div>
+        <div className="flex-1 animate-subir px-5 pt-5 pb-5 lg:px-6 [animation-delay:.1s]">{children}</div>
 
         {rodape ? (
-          <footer className="sticky bottom-0 lg:mx-auto lg:w-full lg:max-w-[420px] bg-gradient-to-t from-[var(--fundo)] from-70% to-transparent px-6 pt-4 pb-[max(24px,env(safe-area-inset-bottom))]">{rodape}</footer>
+          <footer className="sticky bottom-0 z-10 lg:mx-auto lg:w-full bg-[var(--fundo)] border-t border-linha/60 px-5 pt-3 pb-[max(16px,env(safe-area-inset-bottom))] lg:px-6">{rodape}</footer>
         ) : null}
       </main>
     </div>

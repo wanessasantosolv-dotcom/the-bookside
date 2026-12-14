@@ -34,8 +34,10 @@ export default function CaraPage() {
   return (
     <Passo
       voltar={{ href: "/criar-perfil/gente", rotulo: "gente" }}
+      passo={7}
+      totalPassos={7}
       titulo="deixe com a *sua cara*."
-      descricao="é só um começo. dá pra mudar tudo depois no seu perfil."
+      descricao="foto, cor e frase são opcionais. você pode mudar tudo depois."
       pular="/bem-vinda/abrindo"
       rodape={<BotaoLink href="/bem-vinda/abrindo">ficou lindo</BotaoLink>}
     >
@@ -74,7 +76,7 @@ export default function CaraPage() {
 
       <section className="mt-6">
         <h2 className="text-[13px] font-bold">sua cor</h2>
-        <div role="radiogroup" aria-label="tema" className="mt-3 grid grid-cols-8 gap-0">
+        <div role="radiogroup" aria-label="tema" className="mt-3 grid grid-cols-6 gap-1 sm:grid-cols-8">
           {TEMAS_APP.map((t) => {
             const on = t.id === atual.id;
             return (

@@ -46,8 +46,8 @@ export default function GentePage() {
   return (
     <Passo
       voltar={{ href: "/criar-perfil/estante", rotulo: "estante" }}
-      passo={5}
-      totalPassos={5}
+      passo={6}
+      totalPassos={7}
       titulo="ler junto é mais *gostoso*."
       descricao="chame alguém agora ou deixe pra depois."
       pular="/criar-perfil/cara"
@@ -61,7 +61,7 @@ export default function GentePage() {
             </svg>
           </span>
           <span>
-            <span className="block text-[15px] font-bold">convidar uma amiga</span>
+            <span className="block text-[15px] font-bold">convidar alguém</span>
             <span className="block text-[13px] text-[#f6dfe3]">mande o link do bookside pra quem você quiser</span>
           </span>
         </button>
@@ -89,7 +89,7 @@ export default function GentePage() {
         </form>
       </div>
       <p role="status" className="mt-4 min-h-5 text-center text-[13px] text-cinza">{aviso}</p>
-      <p className="mt-2 text-center text-[13px] text-cinza">achar gente pelo @ e criar clubes ficam na aba juntos.</p>
+      <p className="mt-2 text-center text-[13px] text-cinza">encontre pessoas e clubes na aba juntos, quando quiser.</p>
     </Passo>
   );
 }

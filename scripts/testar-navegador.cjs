@@ -74,6 +74,23 @@ const base = `http://127.0.0.1:${process.env.BOOKSIDE_TEST_PORT ?? 4317}`;
     await cadastro.getByRole("button", { name: "continuar", exact: true }).click();
     await cadastro.waitForURL("**/criar-perfil/nome");
     console.log("OK confirmação local explica a falta de Supabase e continua sem código");
+    await cadastro.setViewportSize({width:390,height:844});
+    await cadastro.goto(`${base}/criar-perfil/estante/buscar`);
+    await cadastro.getByRole("searchbox").waitFor();
+    assert.equal(await cadastro.getByText("resultados da busca",{exact:true}).count(),0);
+    assert.equal(await cadastro.getByRole("button",{name:"adicionar",exact:true}).count(),0);
+    assert(await cadastro.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await cadastro.goto(`${base}/bem-vinda/como-usar`);
+    for (let i=1;i<=11;i++) {
+      await cadastro.getByText(`${i} de 11`,{exact:true}).waitFor();
+      assert(await cadastro.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      if (i<11) await cadastro.getByRole("button",{name:"próximo",exact:true}).click();
+    }
+    await cadastro.getByRole("button",{name:"voltar",exact:true}).click();
+    await cadastro.getByText("10 de 11",{exact:true}).waitFor();
+    await cadastro.getByRole("button",{name:"pular passeio"}).click();
+    await cadastro.waitForURL("**/inicio");
+    console.log("OK busca vazia e onze telas do passeio no celular");
     assert.deepEqual(erros,[]);
   } finally { await browser.close(); }
 })().catch(e=>{console.error(e);process.exitCode=1});

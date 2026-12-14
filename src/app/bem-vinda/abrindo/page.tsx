@@ -29,7 +29,7 @@ export default function AbrindoPage() {
 
   return (
     <div className="min-h-dvh bg-mesa lg:bg-bordo">
-      <main className="mx-auto flex min-h-dvh w-full max-w-[430px] flex-col bg-bordo px-6 pb-[max(28px,env(safe-area-inset-bottom))] text-creme lg:max-w-[980px] lg:justify-center lg:py-16">
+      <main className="mx-auto flex min-h-dvh w-full max-w-[430px] flex-col bg-bordo px-6 pt-[env(safe-area-inset-top)] pb-[max(28px,env(safe-area-inset-bottom))] text-creme lg:max-w-[980px] lg:justify-center lg:py-16">
         <div className="flex flex-1 flex-col items-center justify-center gap-9 lg:flex-none lg:gap-14">
           <div aria-hidden className="flex h-[132px] items-end gap-[5px] rounded-[5px] border-b-[10px] border-[#c98a5e] px-[18px]">
             {LOMBADAS.map(([w, h, c], i) => (
@@ -40,7 +40,7 @@ export default function AbrindoPage() {
             <h1 className="font-revista !text-[34px] !leading-[1.15] text-creme lg:!text-[52px]">
               arrumando a sua <em className="font-accent font-semibold text-manteiga italic">estante</em>…
             </h1>
-            <p role="status" className="mt-3.5 text-[14px] text-[#f6dfe3]">guardando seus gostos e seu primeiro livro.</p>
+            <p role="status" className="mt-3.5 text-[14px] text-[#f6dfe3]">preparando seu perfil e sua biblioteca.</p>
           </div>
         </div>
         <Link href="/bem-vinda/como-usar" className="inline-flex h-[54px] items-center justify-center rounded-pill bg-manteiga text-[15px] font-bold text-[#3b0716] lg:mx-auto lg:mt-12 lg:w-[360px]">

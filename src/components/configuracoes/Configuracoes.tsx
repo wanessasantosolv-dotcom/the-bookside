@@ -210,7 +210,7 @@ function AppCelular() {
         type="button"
         onClick={() => {
           atualizar({ tourVisto: false });
-          router.push("/inicio");
+          router.push("/bem-vinda/como-usar");
         }}
         className="min-h-10 text-[13px] font-semibold text-bordo"
       >
