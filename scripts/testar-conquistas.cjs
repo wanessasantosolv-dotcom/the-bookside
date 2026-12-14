@@ -20,7 +20,7 @@ const guardado = {};
 global.localStorage = { getItem: (k) => guardado[k] ?? null, setItem: (k, v) => (guardado[k] = v), removeItem: (k) => delete guardado[k] };
 
 
-const { calcularSelosLiterarios, montarSeries, atualizarRegistro, serieDe, SERIES_NO_PERFIL_ALHEIO } = require("../src/lib/conquistas.ts");
+const { calcularSelosLiterarios, montarSeries, classificarSeries, agruparSeries, atualizarRegistro, serieDe, SERIES_NO_PERFIL_ALHEIO } = require("../src/lib/conquistas.ts");
 const { mesclarPerfis } = require("../src/lib/mesclar.ts");
 
 const livro = (i, extra = {}) => ({ id: "l" + i, titulo: "Livro " + i, autor: "Autora " + i, status: "lido", paginas: 300, lidoEm: "2026-03-10T12:00:00Z", ...extra });
@@ -71,4 +71,45 @@ test("a junção com a nuvem não traz de volta um selo retirado", () => {
   const juntar = (remoto, local) => mesclarPerfis({ selosLiterarios: remoto }, { selosLiterarios: local }, new Set(), []).selosLiterarios["lidos-1"];
   assert.ok(juntar(selos, retirado).retiradoEm);
   assert.ok(juntar(retirado, selos).retiradoEm);
+});
+
+
+test("níveis pendentes de séries já desbloqueadas têm contagem explícita", () => {
+  const serie = montarSeries(calcular(lidos(12))).find(s => s.id === "lidos");
+  assert.equal(serie.categoria, "Uma vida entre livros");
+  assert.equal(serie.ganhos, 3);
+  assert.equal(serie.proxima.indice, 4);
+  assert.equal(serie.proxima.valor, 12);
+  assert.equal(serie.proxima.alvo, 25);
+  assert.equal(serie.proxima.contagem, "12 de 25 livros");
+  assert.equal(serie.proxima.falta, "faltam 13 livros");
+  assert.equal(serie.niveis[0].ganho, true);
+  assert.equal(serie.niveis[3].ganho, false);
+});
+
+test("classificação separa próximos, em andamento, não iniciados e completos sem repetir selos", () => {
+  const series = montarSeries(calcular(lidos(12), 20));
+  const { proximas, emAndamento, aConquistar, completas } = classificarSeries(series);
+  const todos = [...proximas, ...emAndamento, ...aConquistar, ...completas];
+  assert.equal(todos.length, series.filter(s => !s.segredo || s.ganhos).length);
+  assert.equal(new Set(todos.map(s => s.id)).size, todos.length);
+  assert.ok(proximas.length <= 3);
+  assert.ok(proximas.every((s,i) => s.proxima && s.progresso > 0 && (!i || proximas[i-1].progresso >= s.progresso)));
+  assert.ok([...proximas, ...emAndamento].some(s => s.id === "lidos"));
+  assert.ok(aConquistar.every(s => s.proxima && s.ganhos === 0 && !s.progresso));
+  assert.ok(completas.every(s => !s.proxima && s.ganhos === s.niveis.length));
+  assert.ok(!todos.some(s => s.segredo && !s.ganhos));
+  const grupos = agruparSeries(todos);
+  assert.equal(grupos.flatMap(g => g.itens).length, todos.length);
+  assert.ok(grupos.every(g => g.itens.every(s => s.categoria === g.categoria)));
+});
+
+test("zero progresso continua visível e critérios de objetivo único não inventam números", () => {
+  const series = montarSeries(calcular([]));
+  const livros = series.find(s => s.id === "lidos");
+  const clube = series.find(s => s.id === "primeiro-clube");
+  assert.equal(livros.proxima.valor, 0);
+  assert.equal(clube.proxima.contagem, "");
+  assert.equal(clube.proxima.como, "entrar num clube do livro");
+  assert.ok(classificarSeries(series).aConquistar.includes(clube));
 });

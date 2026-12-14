@@ -273,17 +273,19 @@ export function comoGanhar(id: string, alvo: number): string {
 
 /** "faltam 3 livros", e não só "faltam 3" */
 function quantoFalta(n: number, unidade?: string) {
-  const u = (unidade ?? "").replace(" no maior livro", "").replace("de cada formato", "de cada formato");
-  const um: Record<string, string> = { livros: "livro", releituras: "releitura", páginas: "página", dias: "dia", horas: "hora", resenhas: "resenha", trechos: "trecho", fichas: "ficha", favoritos: "favorito", listas: "lista", gêneros: "gênero", autoras: "autora", países: "país", autores: "autor", continentes: "continente", leituras: "leitura" };
+  if (unidade === "de cada formato") return `${n === 1 ? "falta" : "faltam"} ${n.toLocaleString("pt-BR")} ${n === 1 ? "livro" : "livros"} no formato com menos leituras`;
+  const u = unidade ?? "";
+  const um: Record<string, string> = { livros: "livro", releituras: "releitura", páginas: "página", "páginas no maior livro": "página no maior livro", dias: "dia", horas: "hora", resenhas: "resenha", trechos: "trecho", fichas: "ficha", favoritos: "favorito", listas: "lista", gêneros: "gênero", autoras: "autora", países: "país", autores: "autor", continentes: "continente", leituras: "leitura" };
   const palavra = n === 1 ? um[u] ?? u : u;
   return `${n === 1 ? "falta" : "faltam"} ${n.toLocaleString("pt-BR")}${palavra ? " " + palavra : ""}`;
 }
 
-export type Nivel = { id: string; nome: string; alvo: number; ganho: boolean; como: string; registradoEm?: string };
+export type Nivel = { id: string; nome: string; alvo: number; valor: number; ganho: boolean; como: string; contagem: string; falta: string; registradoEm?: string };
 export type Serie = {
   id: string;
   /** o assunto ("livros lidos") */
   titulo: string;
+  categoria: string;
   desenho: TrilhaId;
   /** o nome do selo mais alto já ganho, ou do primeiro a ganhar */
   nome: string;
@@ -292,7 +294,7 @@ export type Serie = {
   /** 0 a 1 até o próximo nível */
   progresso?: number;
   texto: string;
-  proxima?: { nome: string; falta: string; como: string };
+  proxima?: { id: string; indice: number; nome: string; falta: string; como: string; contagem: string; valor: number; alvo: number };
   livros: SeloLiterario["livros"];
   segredo: boolean;
 };
@@ -311,30 +313,63 @@ export function montarSeries(calculados: SeloLiterario[], guardados?: Guardados)
   }
   return [...porSerie].map(([id, itens]) => {
     const ordem = [...itens].sort((a, b) => a.alvo - b.alvo);
+    const ano = id.startsWith("meta-") ? id.slice(5) : null;
+    const [titulo, desenho, unidade] = ano ? ([`meta de ${ano}`, "meta", "livros"] as const) : (SERIES[id] ?? [ordem[0].nome, "livros" as TrilhaId]);
     const niveis: Nivel[] = ordem.map((x) => {
       const g = guardados?.[x.id];
       const registrado = g && !g.retiradoEm ? g.registradoEm : undefined;
-      return { id: x.id, nome: x.nome, alvo: x.alvo, ganho: !!registrado || x.valor >= x.alvo, como: comoGanhar(x.id, x.alvo), registradoEm: registrado };
+      const ganho = !!registrado || x.valor >= x.alvo;
+      const valor = ganho ? x.alvo : Math.max(0, Math.min(x.valor, x.alvo));
+      return { id: x.id, nome: x.nome, alvo: x.alvo, valor, ganho, como: comoGanhar(x.id, x.alvo), contagem: x.alvo > 1 ? `${numero(valor)} de ${numero(x.alvo)}${unidade ? " " + unidade : ""}` : "", falta: !ganho && x.alvo > 1 ? quantoFalta(x.alvo - valor, unidade) : "", registradoEm: registrado };
     });
     const ganhos = niveis.filter((n) => n.ganho).length;
     const topo = [...niveis].reverse().find((n) => n.ganho);
     const prox = niveis.find((n) => !n.ganho);
-    const atual = prox ? ordem.find((x) => x.id === prox.id)! : ordem[ordem.length - 1];
-    const ano = id.startsWith("meta-") ? id.slice(5) : null;
-    const [titulo, desenho, unidade] = ano ? ([`meta de ${ano}`, "meta", "livros"] as const) : (SERIES[id] ?? [ordem[0].nome, "livros" as TrilhaId]);
-    const valor = Math.min(atual.valor, atual.alvo);
-    const contagem = prox && atual.alvo > 1 ? `${numero(valor)} de ${numero(atual.alvo)}${unidade ? " " + unidade : ""}` : "";
-    const falta = prox ? atual.alvo - valor : 0;
+    const contagem = prox?.contagem ?? "";
     return {
-      id, titulo, desenho, niveis, ganhos,
+      id, titulo, categoria: ordem[0].categoria, desenho, niveis, ganhos,
       nome: (topo ?? niveis[0]).nome,
-      progresso: prox && atual.alvo > 1 && valor > 0 ? valor / atual.alvo : undefined,
+      progresso: prox && prox.alvo > 1 && prox.valor > 0 ? prox.valor / prox.alvo : undefined,
       texto: [topo?.nome ?? "", prox ? contagem || (topo ? `próximo: ${prox.nome}` : "ainda não") : ""].filter(Boolean).join(" · "),
-      proxima: prox ? { nome: prox.nome, como: comoGanhar(prox.id, prox.alvo), falta: atual.alvo > 1 ? quantoFalta(falta, unidade) : "ainda não" } : undefined,
+      proxima: prox ? { id: prox.id, indice: niveis.indexOf(prox) + 1, nome: prox.nome, como: prox.como, falta: prox.falta, contagem: prox.contagem, valor: prox.valor, alvo: prox.alvo } : undefined,
       livros: [...new Map(ordem.flatMap((x) => x.livros).map((l) => [l.id, l])).values()],
       segredo: ordem.some((x) => x.categoria === "Entre segredos"),
     };
   });
+}
+
+/** Categorias de exibição, sem alterar as categorias gravadas no histórico. */
+export const CATEGORIAS_SELOS: Record<string, string> = {
+  "Uma vida entre livros": "livros e releituras",
+  "Pequenos rituais": "hábitos e metas",
+  "Nas margens": "resenhas e registros",
+  "Histórias de todas as formas": "formatos de leitura",
+  "Além das páginas": "gêneros e descobertas",
+  "Vozes que merecem ser ouvidas": "autoras",
+  "O mundo em páginas": "literatura pelo mundo",
+  "Histórias compartilhadas": "leitura em comunidade",
+  "Entre segredos": "surpresas literárias",
+};
+
+export function agruparSeries(lista: Serie[]) {
+  const categorias = [...new Set(lista.map(c => c.categoria))];
+  return [...Object.keys(CATEGORIAS_SELOS).filter(c => categorias.includes(c)), ...categorias.filter(c => !(c in CATEGORIAS_SELOS))]
+    .map(categoria => ({ categoria, titulo: CATEGORIAS_SELOS[categoria] ?? categoria, itens: lista.filter(c => c.categoria === categoria) }));
+}
+
+/** Partições exclusivas: mesmo um selo já desbloqueado pode ter níveis pendentes. */
+export function classificarSeries(lista: Serie[]) {
+  const visiveis = lista.filter(c => !c.segredo || c.ganhos > 0);
+  const pendentes = visiveis.filter(c => c.proxima);
+  const porProgresso = (a: Serie, b: Serie) => (b.progresso ?? 0) - (a.progresso ?? 0) || a.titulo.localeCompare(b.titulo, "pt-BR");
+  const proximas = pendentes.filter(c => (c.progresso ?? 0) > 0).sort(porProgresso).slice(0, 3);
+  const outras = pendentes.filter(c => !proximas.includes(c));
+  return {
+    proximas,
+    emAndamento: outras.filter(c => c.ganhos > 0 || (c.progresso ?? 0) > 0).sort(porProgresso),
+    aConquistar: outras.filter(c => !c.ganhos && !(c.progresso ?? 0)),
+    completas: visiveis.filter(c => !c.proxima),
+  };
 }
 
 /* ───────── o que entra e o que sai do registro ───────── */

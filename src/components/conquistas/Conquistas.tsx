@@ -10,7 +10,7 @@ import festaCss from "@/components/Celebracao.module.css";
 import { MascoteCelebracao, type MomentoMascote } from "@/components/MascoteCelebracao";
 import { SeloConquista } from "@/components/conquistas/SeloConquista";
 import { metasComemoradas, useCelebracao } from "@/lib/celebrar";
-import { atualizarRegistro, calcularSelosLiterarios, montarSeries, SERIES_NO_PERFIL_ALHEIO, type SeloGuardado, type Serie, type TrilhaId } from "@/lib/conquistas";
+import { agruparSeries, classificarSeries, CATEGORIAS_SELOS, atualizarRegistro, calcularSelosLiterarios, montarSeries, SERIES_NO_PERFIL_ALHEIO, type SeloGuardado, type Serie, type TrilhaId } from "@/lib/conquistas";
 import { paisesDasAutoras, generosDasAutoras, type Pais, type GeneroAutoria } from "@/lib/nacionalidade";
 import { leiturasConcluidas } from "@/lib/leituras";
 import { ultimaAcaoNaEstante, usePerfil, type LivroSalvo } from "@/lib/perfil-store";
@@ -93,10 +93,6 @@ function useColecao(proprio: boolean, livrosDela: LivroSalvo[], meta: number | n
   }, [proprio, meus.calculados, meus.perfil.selosLiterarios, livrosDela, meta]);
 }
 
-/** as próximas a chegar: as que já andaram mais */
-const proximas = (lista: Serie[], quantas: number) =>
-  lista.filter((c) => c.progresso).sort((a, b) => (b.progresso ?? 0) - (a.progresso ?? 0)).slice(0, quantas);
-
 // ───────── detalhe (toque num selo) ─────────
 
 function Detalhe({ c, fechar, proprio }: { c: Serie; fechar: () => void; proprio: boolean }) {
@@ -132,16 +128,23 @@ function Detalhe({ c, fechar, proprio }: { c: Serie; fechar: () => void; proprio
     <div className="fixed inset-0 z-[80]">
       <button type="button" aria-label="Fechar" onClick={fechar} className="absolute inset-0 size-full bg-[#27272566]" />
       <section role="dialog" aria-modal aria-label={c.titulo} className="absolute inset-x-0 bottom-0 mx-auto max-h-[85dvh] max-w-[480px] overflow-y-auto rounded-t-[28px] bg-creme-quente px-5 pt-7 pb-[max(28px,env(safe-area-inset-bottom))] text-center text-ameixa">
-        <div ref={selo} className="flex justify-center"><SeloConquista id={c.desenho} nivel={c.ganhos} progresso={c.progresso} tamanho={120} /></div>
+        <div ref={selo} className="flex justify-center"><SeloConquista id={c.desenho} nivel={c.ganhos} progresso={proprio ? c.progresso : undefined} tamanho={120} /></div>
         <p className="mt-3.5 font-revista text-[24px] leading-tight">{c.titulo}</p>
-        <p className="mt-1.5 text-[16px] leading-snug">{c.proxima ? `para ganhar: ${c.proxima.como}.` : `o que precisava: ${c.niveis.at(-1)?.como ?? ""}.`}</p>
-        {c.proxima && c.proxima.falta !== "ainda não" ? <p className="mt-1 text-[14px] text-cinza">{c.proxima.falta}</p> : null}
+        <p className="mt-1 text-[13px] text-cinza">{CATEGORIAS_SELOS[c.categoria] ?? c.categoria} · {proprio ? `${c.ganhos} de ${c.niveis.length} níveis conquistados` : `${c.ganhos} ${c.ganhos === 1 ? "nível conquistado" : "níveis conquistados"}`}</p>
+        {proprio && c.proxima ? (
+          <div className="mt-4 rounded-2xl border border-linha bg-creme-quente p-4 text-left">
+            <p className="text-xs font-semibold text-bordo">próximo nível · {c.proxima.indice} de {c.niveis.length}</p>
+            <p className="mt-1 text-[16px] font-semibold">{c.proxima.nome}</p>
+            <p className="mt-1 text-sm text-cinza">{c.proxima.como}</p>
+            {c.proxima.contagem && <><Barra valor={c.proxima.valor} alvo={c.proxima.alvo} /><p className="mt-1.5 text-xs text-cinza">{c.proxima.contagem} · {c.proxima.falta}</p></>}
+          </div>
+        ) : proprio ? <p className="mt-3 text-sm font-semibold text-bordo">✓ todos os níveis concluídos</p> : null}
         <ul className="mt-4 divide-y divide-linha text-left">
-          {c.niveis.map((n) => (
-            <li key={n.id} className="flex items-center gap-3 py-2.5">
-              <span aria-hidden className={`grid size-6 flex-none place-items-center rounded-full text-[12px] ${n.ganho ? "bg-bordo text-[#f6f0e5]" : "bg-[#edeae1] text-cinza"}`}>{n.ganho ? "✓" : ""}</span>
-              <span className="min-w-0 flex-1"><span className={`block text-[14px] ${n.ganho ? "font-semibold" : ""}`}>{n.nome}</span><span className="block text-[12px] leading-snug text-cinza">{n.como}</span></span>
-              <span className="text-[12px] text-cinza">{n.registradoEm ? new Date(n.registradoEm).toLocaleDateString("pt-BR") : ""}</span>
+          {c.niveis.map((n, i) => (!proprio && !n.ganho) ? null : (
+            <li key={n.id} className="flex items-start gap-3 py-3">
+              <span aria-hidden className={`mt-0.5 grid size-7 flex-none place-items-center rounded-full text-[12px] ${n.ganho ? "bg-bordo text-creme" : n.id === c.proxima?.id ? "border border-bordo text-bordo" : "bg-linha text-cinza"}`}>{n.ganho ? "✓" : i+1}</span>
+              <span className="min-w-0 flex-1"><span className="block text-[14px] font-semibold">{n.nome}</span><span className="block text-[12px] leading-snug text-cinza">{n.como}</span><span className="mt-1 block text-[11px] font-medium text-bordo">{n.ganho ? `nível ${i+1} · conquistado` : n.id === c.proxima?.id ? `nível ${i+1} · próximo` : `nível ${i+1} · pendente`}</span></span>
+              {n.registradoEm && <span className="shrink-0 text-[11px] text-cinza">{new Date(n.registradoEm).toLocaleDateString("pt-BR")}</span>}
             </li>
           ))}
         </ul>
@@ -165,24 +168,63 @@ function Detalhe({ c, fechar, proprio }: { c: Serie; fechar: () => void; proprio
 
 // ───────── a coleção (aba do perfil e /conquistas) ─────────
 
-function Selo({ c, abrir }: { c: Serie; abrir: () => void }) {
+function Barra({ valor, alvo }: { valor: number; alvo: number }) {
+  return <span aria-hidden className="mt-2 block h-1.5 overflow-hidden rounded-full bg-linha"><span className="block h-full rounded-full bg-bordo" style={{ width: `${alvo > 0 ? Math.min(100, Math.max(0, valor / alvo * 100)) : 0}%` }} /></span>;
+}
+
+function SeloPendente({ c, abrir, categoria = false }: { c: Serie; abrir: () => void; categoria?: boolean }) {
+  const p = c.proxima;
+  if (!p) return null;
   return (
-    <button type="button" onClick={abrir} className="flex min-w-0 flex-col items-center gap-1.5 text-center">
-      <SeloConquista id={c.desenho} nivel={c.ganhos} progresso={c.progresso} tamanho={76} />
-      <span className={`line-clamp-2 text-[12px] leading-tight font-semibold ${c.ganhos ? "" : "text-cinza"}`}>{c.ganhos ? c.nome : c.titulo}</span>
-      {c.niveis.length > 1 ? <span className="text-[11px] text-cinza">nível {c.ganhos} de {c.niveis.length}</span> : null}
+    <button type="button" onClick={abrir} className="flex w-full min-w-0 items-center gap-3 rounded-2xl border border-linha bg-creme-quente p-3 text-left text-ameixa">
+      <span className="shrink-0"><SeloConquista id={c.desenho} nivel={c.ganhos} progresso={c.progresso} tamanho={58} /></span>
+      <span className="min-w-0 flex-1">
+        {categoria && <span className="mb-0.5 block text-[11px] text-cinza">{CATEGORIAS_SELOS[c.categoria] ?? c.categoria}</span>}
+        <span className="block text-[14px] font-semibold leading-snug">{c.titulo}</span>
+        <span className="mt-0.5 block text-xs leading-snug text-cinza">{c.niveis.length > 1 ? `nível ${p.indice} de ${c.niveis.length} · ${p.nome}` : p.nome}</span>
+        {p.contagem ? <><Barra valor={p.valor} alvo={p.alvo} /><span className="mt-1.5 block text-[12px] leading-snug text-cinza">{p.contagem}</span><span className="mt-0.5 block text-[12px] font-semibold text-bordo">{p.falta}</span></> : <span className="mt-1.5 block text-[12px] leading-snug text-cinza">{p.como}</span>}
+      </span>
+      <span aria-hidden className="shrink-0 text-lg text-cinza">›</span>
     </button>
   );
 }
 
-function Grade({ titulo, itens, abrir }: { titulo: string; itens: Serie[]; abrir: (id: string) => void }) {
+function Pendentes({ titulo, itens, abrir, destaque = false, recolher = false }: { titulo: string; itens: Serie[]; abrir: (id: string) => void; destaque?: boolean; recolher?: boolean }) {
   if (!itens.length) return null;
   return (
     <section>
-      <Titulo>{titulo}</Titulo>
-      <div className="mt-3 grid grid-cols-3 gap-x-2 gap-y-5 sm:grid-cols-4 lg:grid-cols-5">
-        {itens.map((x) => <Selo key={x.id} c={x} abrir={() => abrir(x.id)} />)}
-      </div>
+      <div className="flex items-baseline justify-between gap-3"><Titulo>{titulo}</Titulo><span className="text-xs text-cinza">{itens.length} {itens.length === 1 ? "selo" : "selos"}</span></div>
+      {destaque ? (
+        <div className="mt-3 grid gap-2 sm:grid-cols-2 xl:grid-cols-3">{itens.map(c => <SeloPendente key={c.id} c={c} categoria abrir={() => abrir(c.id)} />)}</div>
+      ) : (
+        <div className="mt-3 space-y-3">{agruparSeries(itens).map(grupo => (
+          <details key={grupo.categoria} open={!recolher || undefined} className="rounded-2xl border border-linha px-3.5 py-1">
+            <summary className="cursor-pointer py-3 text-sm font-semibold text-ameixa"><span>{grupo.titulo}</span><span className="float-right font-normal text-cinza">{grupo.itens.length}</span></summary>
+            <div className="grid gap-2 pb-3 sm:grid-cols-2">{grupo.itens.map(c => <SeloPendente key={c.id} c={c} abrir={() => abrir(c.id)} />)}</div>
+          </details>
+        ))}</div>
+      )}
+    </section>
+  );
+}
+
+function Grade({ titulo, itens, abrir, proprio }: { titulo: string; itens: Serie[]; abrir: (id: string) => void; proprio: boolean }) {
+  if (!itens.length) return null;
+  return (
+    <section>
+      <div className="flex items-baseline justify-between gap-3"><Titulo>{titulo}</Titulo><span className="text-xs text-cinza">{itens.length} {itens.length === 1 ? "selo" : "selos"}</span></div>
+      <div className="mt-4 space-y-5">{agruparSeries(itens).map(grupo => (
+        <div key={grupo.categoria}>
+          <p className="border-b border-linha pb-2 text-[13px] font-semibold text-cinza">{grupo.titulo}</p>
+          <div className="mt-3 grid grid-cols-3 gap-x-2 gap-y-5 sm:grid-cols-4 lg:grid-cols-5">
+            {grupo.itens.map(c => <button key={c.id} type="button" onClick={() => abrir(c.id)} className="flex min-w-0 flex-col items-center gap-1.5 text-center">
+              <SeloConquista id={c.desenho} nivel={c.ganhos} tamanho={76} />
+              <span className="text-[12px] font-semibold leading-tight">{c.nome}</span>
+              <span className="text-[11px] leading-tight text-cinza">{proprio ? (c.niveis.length > 1 ? `${c.ganhos}/${c.niveis.length} níveis · ✓` : "✓ concluído") : `${c.ganhos} ${c.ganhos === 1 ? "nível" : "níveis"}`}</span>
+            </button>)}
+          </div>
+        </div>
+      ))}</div>
     </section>
   );
 }
@@ -193,51 +235,40 @@ export function AbaConquistas({ livros, meta, proprio, nome }: { livros: LivroSa
   useEffect(() => { if (proprio && email) void consultarSocial(email); }, [proprio, email]);
   const lista = useColecao(proprio, livros, meta);
   const [aberta, setAberta] = useState<string | null>(null);
-  const ganhas = lista.filter((c) => c.ganhos);
-  const faltam = proprio ? lista.filter((c) => !c.ganhos) : [];
-  const perto = proprio ? proximas(lista, 3) : [];
+  const [categoria, setCategoria] = useState("");
+  const ganhas = lista.filter(c => c.ganhos);
+  const visiveis = proprio ? lista : ganhas;
+  const grupos = agruparSeries(visiveis);
+  const filtro = grupos.some(g => g.categoria === categoria) ? categoria : "";
+  const filtradas = visiveis.filter(c => !filtro || c.categoria === filtro);
+  const { proximas, emAndamento, aConquistar, completas } = classificarSeries(filtradas);
   const niveis = lista.reduce((n, c) => n + c.niveis.length, 0);
   const meus = lista.reduce((n, c) => n + c.ganhos, 0);
-  const c = lista.find((x) => x.id === aberta);
+  const concluidos = lista.filter(c => !c.proxima).length;
+  const c = visiveis.find(x => x.id === aberta);
   if (!proprio && !ganhas.length) return <p className="text-[15px] text-[var(--suave)]">{nome ?? "este leitor"} ainda não tem conquistas à mostra.</p>;
   return (
-    <div className="space-y-7 lg:grid lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start lg:gap-10 lg:space-y-0">
-      <aside className="space-y-5 lg:order-2">
-        <div className="rounded-[22px] border border-linha bg-creme-quente p-4 text-ameixa">
-          <p className="text-[13px] text-cinza">a coleção</p>
-          <p className="mt-0.5 text-[15px]"><b className="mr-1.5 font-revista text-[30px] leading-none font-medium text-bordo">{ganhas.length}</b>{proprio ? `de ${lista.length} selos` : ganhas.length === 1 ? "selo" : "selos"}</p>
-          {proprio && niveis ? (
-            <>
-              <span aria-hidden className="mt-3 block h-1.5 overflow-hidden rounded-full bg-linha"><span className="block h-full rounded-full bg-bordo" style={{ width: `${(meus / niveis) * 100}%` }} /></span>
-              <p className="mt-1.5 text-[12px] text-cinza">{meus} de {niveis} níveis</p>
-            </>
-          ) : null}
+    <div className="space-y-7 text-ameixa">
+      <div className="rounded-[22px] border border-linha bg-creme-quente p-4 sm:p-5">
+        <div className={`grid divide-x divide-linha text-center ${proprio ? "grid-cols-3" : "grid-cols-2"}`}>
+          <div className="px-1"><p className="font-revista text-[27px] leading-none text-bordo">{ganhas.length}{proprio && <span className="text-[16px] text-cinza">/{lista.length}</span>}</p><p className="mt-1.5 text-[11px] leading-snug text-cinza">selos desbloqueados</p></div>
+          <div className="px-1"><p className="font-revista text-[27px] leading-none text-bordo">{meus}{proprio && <span className="text-[16px] text-cinza">/{niveis}</span>}</p><p className="mt-1.5 text-[11px] leading-snug text-cinza">níveis conquistados</p></div>
+          {proprio && <div className="px-1"><p className="font-revista text-[27px] leading-none text-bordo">{concluidos}</p><p className="mt-1.5 text-[11px] leading-snug text-cinza">selos completos</p></div>}
         </div>
-        {perto.length ? (
-          <section>
-            <Titulo>próximas</Titulo>
-            <ul className="mt-2 divide-y divide-linha">
-              {perto.map((x) => (
-                <li key={x.id}>
-                  <button type="button" onClick={() => setAberta(x.id)} className="flex w-full items-center gap-3 py-2.5 text-left">
-                    <SeloConquista id={x.desenho} nivel={x.ganhos} progresso={x.progresso} tamanho={48} />
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate text-[14px] font-semibold">{x.proxima?.nome ?? x.titulo}</span>
-                      {x.proxima ? <span className="block text-[12px] leading-snug text-cinza">{x.proxima.como} · {x.proxima.falta}</span> : null}
-                      <span aria-hidden className="mt-1.5 block h-1 overflow-hidden rounded-full bg-linha"><span className="block h-full rounded-full bg-bordo" style={{ width: `${(x.progresso ?? 0) * 100}%` }} /></span>
-                    </span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ) : null}
-      </aside>
-      <div className="space-y-8 lg:order-1">
-        <p className="text-[13px] text-cinza">toque num selo para ver o que ele é e como ganhar.</p>
-        <Grade titulo="conquistados" itens={ganhas} abrir={setAberta} />
-        <Grade titulo="a conquistar" itens={faltam} abrir={setAberta} />
+        {proprio && niveis > 0 && <Barra valor={meus} alvo={niveis} />}
       </div>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="text-xs text-cinza">toque em um selo para ver os níveis.</p>
+        <select aria-label="Filtrar selos por categoria" value={filtro} onChange={e => setCategoria(e.target.value)} className="min-h-10 max-w-full rounded-full border border-linha bg-creme-quente px-3 py-2 text-[13px] text-ameixa">
+          <option value="">todas as categorias</option>{grupos.map(g => <option key={g.categoria} value={g.categoria}>{g.titulo}</option>)}
+        </select>
+      </div>
+      {proprio && <>
+        <Pendentes titulo="próximos níveis" itens={proximas} abrir={setAberta} destaque />
+        <Pendentes titulo="em andamento" itens={emAndamento} abrir={setAberta} />
+        <Pendentes titulo="a conquistar" itens={aConquistar} abrir={setAberta} recolher={!filtro} />
+      </>}
+      <Grade titulo={proprio ? "concluídos" : "conquistados"} itens={proprio ? completas : filtradas} abrir={setAberta} proprio={proprio} />
       {c ? <Detalhe c={c} proprio={proprio} fechar={() => setAberta(null)} /> : null}
     </div>
   );
