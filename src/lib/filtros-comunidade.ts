@@ -6,8 +6,6 @@ export const FILTROS_COMUNIDADE = [
   { id: "leituras", nome: "leituras" },
   { id: "resenhas", nome: "resenhas" },
   { id: "trechos", nome: "trechos" },
-  { id: "indicacoes", nome: "indicações" },
-  { id: "enquetes", nome: "enquetes" },
 ] as const;
 
 export type FiltroComunidade = (typeof FILTROS_COMUNIDADE)[number]["id"];
@@ -23,20 +21,14 @@ export const TIPOS_DO_FILTRO: Record<Exclude<FiltroComunidade, "todas">, TipoAti
   leituras: ["comecou", "progresso", "terminou", "quer", "clube"],
   resenhas: ["avaliou", "ficha"],
   trechos: ["trecho"],
-  indicacoes: ["post"],
-  enquetes: ["post"],
 };
 
-export function pedidoDoFiltro(filtro: FiltroComunidade): "enquete" | "indicacao" | null | undefined {
-  if (filtro === "enquetes") return "enquete";
-  if (filtro === "indicacoes") return "indicacao";
-  if (filtro === "publicacoes") return null;
-  return undefined;
+/** Compatibilidade com o retorno de publicações salvo antes da simplificação. */
+export function normalizarFiltro(v: unknown): FiltroComunidade {
+  if (v === "indicacoes" || v === "enquetes") return "publicacoes";
+  return filtroValido(v) ? v : "todas";
 }
 
 export function atendeFiltro(a: { tipo: TipoAtividade; livro: { pedido?: string | null } }, filtro: FiltroComunidade) {
-  if (filtro === "todas") return true;
-  if (!TIPOS_DO_FILTRO[filtro].includes(a.tipo)) return false;
-  const pedido = pedidoDoFiltro(filtro);
-  return pedido === undefined || (a.livro.pedido ?? null) === pedido;
+  return filtro === "todas" || TIPOS_DO_FILTRO[filtro].includes(a.tipo);
 }

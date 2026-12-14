@@ -1,13 +1,14 @@
 const {test}=require("node:test");
 const assert=require("node:assert/strict");
-const {atendeFiltro,pedidoDoFiltro,filtroValido,FILTROS_COMUNIDADE}=require("../src/lib/filtros-comunidade.ts");
+const {atendeFiltro,normalizarFiltro,filtroValido,FILTROS_COMUNIDADE}=require("../src/lib/filtros-comunidade.ts");
 const a=(tipo,pedido)=>({tipo,livro:{pedido}});
-test("publicações, enquetes e indicações não se misturam",()=>{
- assert.equal(atendeFiltro(a("post"),"publicacoes"),true);
- assert.equal(atendeFiltro(a("post","enquete"),"publicacoes"),false);
- assert.equal(atendeFiltro(a("post","indicacao"),"indicacoes"),true);
- assert.equal(atendeFiltro(a("post","enquete"),"enquetes"),true);
- assert.equal(pedidoDoFiltro("publicacoes"),null);
+test("publicações reúne posts livres, enquetes e indicações",()=>{
+ for(const pedido of [undefined,null,"enquete","indicacao"]) {
+   assert.equal(atendeFiltro(a("post",pedido),"publicacoes"),true);
+   for(const filtro of ["leituras","resenhas","trechos"]) assert.equal(atendeFiltro(a("post",pedido),filtro),false);
+ }
+ assert.equal(atendeFiltro(a("trecho"),"publicacoes"),false);
+ assert.equal(atendeFiltro(a("ficha"),"publicacoes"),false);
 });
 test("leituras, resenhas e trechos são separados",()=>{
  for(const t of ["comecou","terminou","progresso","quer","clube"]) assert.equal(atendeFiltro(a(t),"leituras"),true);
@@ -16,8 +17,17 @@ test("leituras, resenhas e trechos são separados",()=>{
  assert.equal(atendeFiltro(a("ficha"),"leituras"),false);
  assert.equal(atendeFiltro(a("progresso"),"resenhas"),false);
 });
-test("todos os filtros são válidos e todas preserva qualquer tipo",()=>{
- for(const f of FILTROS_COMUNIDADE) assert.equal(filtroValido(f.id),true);
- assert.equal(filtroValido("invalido"),false);
+test("quatro categorias mais todas; restaura filtros antigos na categoria agrupada",()=>{
+ assert.deepEqual(FILTROS_COMUNIDADE.map(f=>f.id),["todas","publicacoes","leituras","resenhas","trechos"]);
+ for(const f of FILTROS_COMUNIDADE) {
+   assert.equal(filtroValido(f.id),true);
+   assert.equal(normalizarFiltro(f.id),f.id);
+ }
+ for(const f of ["indicacoes","enquetes"]) {
+   assert.equal(filtroValido(f),false);
+   assert.equal(normalizarFiltro(f),"publicacoes");
+ }
+ assert.equal(normalizarFiltro("invalido"),"todas");
+ assert.equal(normalizarFiltro(undefined),"todas");
  assert.equal(atendeFiltro(a("post","enquete"),"todas"),true);
 });

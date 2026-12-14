@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { CapaAuto } from "@/components/CapaAuto";
 import { useModoEscuro } from "@/components/Aparencia";
 import { juntar } from "@/components/numeros/jornada/Pecas";
@@ -276,17 +276,6 @@ function EscolherCitacao({ onFechar }: { onFechar: () => void }) {
 
 const icone = "grid size-11 place-items-center text-[var(--tinta)]";
 
-// A carteirinha larga tem espaço livre ao lado da identificação.
-// No celular, o botão continua logo abaixo para não espremer nome e foto.
-const mediaDesktop = "(min-width: 1024px)";
-const observarDesktop = (mudou: () => void) => {
-  const media = window.matchMedia(mediaDesktop);
-  media.addEventListener("change", mudou);
-  return () => media.removeEventListener("change", mudou);
-};
-const lerDesktop = () => window.matchMedia(mediaDesktop).matches;
-const desktopServidor = () => false;
-
 export function PerfilEditorial({
   p,
   proprio,
@@ -312,7 +301,6 @@ export function PerfilEditorial({
   const [compartilhando, setCompartilhando] = useState(false);
   const fecharCompartilhar = useCallback(() => setCompartilhando(false), []);
   const modoEscuro = useModoEscuro();
-  const desktop = useSyncExternalStore(observarDesktop, lerDesktop, desktopServidor);
   const base = `/u/${p.usuario}`;
   const nome = p.nome || p.usuario || "leitor";
   const favoritos = (p.favoritos ?? []).map((id) => p.livros.find((l) => l.id === id)).filter((l): l is LivroSalvo => !!l).slice(0, 6);
@@ -389,14 +377,13 @@ export function PerfilEditorial({
               escuro={modoEscuro}
               proprio={proprio}
               sub={<Identificacao usuario={p.usuario} numeros={numeros} base={base} />}
-              acao={!proprio && desktop ? acoesDela : undefined}
+              acao={!proprio ? acoesDela : undefined}
               citacao={p.citacaoPerfil}
               dados={dados}
               carta={cartaDoPerfil}
               historico={historico}
               onCitacao={proprio ? () => setEscolhendo(true) : undefined}
             />
-            {!proprio && !desktop && acoesDela ? <div data-acao-seguir-perfil className="mx-auto mt-2 flex max-w-[900px] justify-end">{acoesDela}</div> : null}
           </div>
 
           <MenuSecoes navRef={menu} rotulo="Seções do perfil" ativa={marcada}

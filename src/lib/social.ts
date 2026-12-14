@@ -1,6 +1,6 @@
 "use client";
 
-import { atendeFiltro, pedidoDoFiltro, TIPOS_DO_FILTRO, type FiltroComunidade } from "@/lib/filtros-comunidade";
+import { atendeFiltro, TIPOS_DO_FILTRO, type FiltroComunidade } from "@/lib/filtros-comunidade";
 
 import { chaveDeTitulo, guardado, livrosDe, resumoDe } from "@/lib/estantes-publicas";
 import { useCallback, useEffect, useState } from "react";
@@ -280,9 +280,6 @@ export async function feedDeAmigas(autor?: string, limite = 60, filtro: FiltroCo
     .or(filtros.join(","));
   if (autor) consulta.eq("autor", autor);
   if (filtro !== "todas") consulta.in("tipo", TIPOS_DO_FILTRO[filtro]);
-  const pedido = pedidoDoFiltro(filtro);
-  if (pedido === null) consulta.is("livro->>pedido", null);
-  else if (pedido !== undefined) consulta.eq("livro->>pedido", pedido);
   const { data, error } = await consulta.order("criado_em", { ascending: false })
     .limit(limite);
   if (error) throw error;
@@ -297,9 +294,6 @@ export async function feedDeTodos(limite = 40, filtro: FiltroComunidade = "todas
     .select(CAMPOS_ATIVIDADE)
     .is("clube_id", null);
   if (filtro !== "todas") consulta.in("tipo", TIPOS_DO_FILTRO[filtro]);
-  const pedido = pedidoDoFiltro(filtro);
-  if (pedido === null) consulta.is("livro->>pedido", null);
-  else if (pedido !== undefined) consulta.eq("livro->>pedido", pedido);
   const { data, error } = await consulta.order("criado_em", { ascending: false }).limit(limite);
   if (error) throw error;
   return semLivrosTirados(((data ?? []) as unknown as Atividade[]).filter(a => atendeFiltro(a, filtro)));

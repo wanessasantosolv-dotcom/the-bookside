@@ -1,6 +1,6 @@
 "use client";
 
-import { FILTROS_COMUNIDADE, filtroValido, type FiltroComunidade } from "@/lib/filtros-comunidade";
+import { FILTROS_COMUNIDADE, normalizarFiltro, type FiltroComunidade } from "@/lib/filtros-comunidade";
 import { TextoComSpoiler } from "@/components/Spoiler";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
@@ -16,6 +16,14 @@ import { lembrarLivros } from "@/lib/catalogo";
 import { semMarca } from "@/lib/conversa";
 import { EMOJIS, mostrar } from "@/lib/reacoes";
 import { ehSolto, feedDeAmigas, feedDeTodos, nomeDe, pessoasPorId, quandoFoi, reacoesDe, reagir, useConsulta, useMeuId, type Atividade, type Comentario, type PessoaResumo } from "@/lib/social";
+
+const ICONES_FILTRO: Record<FiltroComunidade, string> = {
+  todas: "M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z",
+  publicacoes: "M4 4h16v12H9l-5 4V4z M8 8h8 M8 12h5",
+  leituras: "M12 5v15 M12 5C9 3 5 3 2 4v15c3-1 7-1 10 1 3-2 7-2 10-1V4c-3-1-7-1-10 1z",
+  resenhas: "m12 3 2.8 5.8 6.4.9-4.6 4.5 1.1 6.4-5.7-3-5.7 3 1.1-6.4-4.6-4.5 6.4-.9z",
+  trechos: "M3 6h7v8H6l-2 4 M14 6h7v8h-4l-2 4",
+};
 
 const PORCAO = 12;
 const CHAVE_RETORNO = "bookside-comunidade-retorno";
@@ -202,9 +210,10 @@ export function Mural() {
       const salvo = JSON.parse(sessionStorage.getItem(CHAVE_RETORNO) ?? "null") as Retorno | null;
       const alvo = window.location.hash.startsWith("#publicacao-") ? window.location.hash.slice(12) : "";
       if (salvo && (!alvo || salvo.id === alvo) && (salvo.quem === "todos" || salvo.quem === "amigos")) {
-        setRetorno(salvo);
+        const filtroSalvo = normalizarFiltro(salvo.filtro);
+        setRetorno({ ...salvo, filtro: filtroSalvo });
         setQuem(salvo.quem);
-        setFiltro(filtroValido(salvo.filtro) ? salvo.filtro : "todas");
+        setFiltro(filtroSalvo);
         setLimite(Math.max(PORCAO, salvo.limite));
       } else if (alvo) {
         setRetorno({ id: alvo, quem, limite: PORCAO, topo: 100 });
@@ -265,8 +274,14 @@ export function Mural() {
           ))}
         </div>
       </div>
-      <div role="group" aria-label="Tipo de publicação" className="flex gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        {FILTROS_COMUNIDADE.map(f => <button key={f.id} type="button" aria-pressed={filtro === f.id} onClick={() => { setFiltro(f.id); setLimite(PORCAO); }} className={`min-h-10 flex-none whitespace-nowrap rounded-full border px-3.5 text-[13px] font-semibold transition-colors ${filtro === f.id ? "border-bordo bg-rosa-fundo text-bordo" : "border-linha bg-creme-quente text-cinza hover:text-bordo"}`}>{f.nome}</button>)}
+      <div role="group" aria-label="Tipo de publicação" className="grid grid-cols-5 gap-1">
+        {FILTROS_COMUNIDADE.map(f => (
+          <button key={f.id} type="button" aria-pressed={filtro === f.id} onClick={() => { setFiltro(f.id); setLimite(PORCAO); }}
+            className={`flex min-h-12 min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-0.5 py-1.5 text-[10px] min-[375px]:text-[11px] sm:text-[13px] leading-tight transition-colors focus-visible:outline-2 ${filtro === f.id ? "bg-rosa-fundo font-semibold text-bordo" : "font-medium text-cinza hover:text-bordo"}`}>
+            <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round"><path d={ICONES_FILTRO[f.id]} /></svg>
+            {f.nome}
+          </button>
+        ))}
       </div>
       </div>
       {feed.erro ? <ErroOuFalta erro={feed.erro} onTentar={feed.recarregar} /> : !dados ? <Carregando /> : !dados.atividades.length ? (

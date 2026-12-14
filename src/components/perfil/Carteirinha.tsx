@@ -78,6 +78,7 @@ export function Frente({ p, escuro, sub, proprio, estatica, toque, historico, ac
   const Nome = estatica ? "p" : "h1";
   const favoritos = !estatica ? (p.favoritos ?? []).slice(0, 6) : [];
   const temFavoritos = favoritos.length > 0;
+  const temAcao = !proprio && !estatica && !!acao;
   return (
     <div className="relative flex h-full flex-col overflow-hidden rounded-[20px]" style={{ background: cor.fundo, color: cor.texto }}>
       <FaixaDaCapa p={p} cor={c.capa} className={estatica ? "h-[64px] flex-none" : styles.capaPerfil} />
@@ -91,14 +92,14 @@ export function Frente({ p, escuro, sub, proprio, estatica, toque, historico, ac
             <span className={estatica ? "-mt-10 block w-fit flex-none rounded-full p-1" : styles.molduraFoto} style={{ background: cor.fundo }}>
               <Foto foto={p.foto} nome={p.nome} tamanho={estatica ? 64 : 84} />
             </span>
-            <div className={estatica ? "text-center" : styles.textosPerfil}>
+            <div className={estatica ? "text-center" : `${styles.textosPerfil} ${temAcao ? styles.textosComAcao : ""}`}>
               <Nome className="mt-1.5 text-[22px] leading-[1.15] font-medium tracking-[-.025em] break-words">{p.nome || "seu nome"}</Nome>
+              {temAcao ? <span data-acao-seguir-na-frente className="pointer-events-auto flex flex-none self-start">{acao}</span> : null}
               <div className="text-[13px] opacity-80">{sub}</div>
               <div className="mt-1.5" style={{ color: cor.acento }}>
                 {p.frase ? <p className="font-revista text-[17px] leading-[1.3] break-words">{p.frase}</p> : proprio && !estatica ? <Link href="/perfil/editar" className="inline-flex min-h-11 items-center text-[14px] font-semibold">escreva uma frase sua</Link> : null}
               </div>
             </div>
-            {!proprio && !estatica && acao ? <span data-acao-seguir-na-frente className="pointer-events-auto ml-auto flex flex-none self-start pt-1">{acao}</span> : null}
           </div>
           {historico ? (
             <dl className={`grid w-full grid-cols-3 border-t ${estatica ? "mt-3 max-w-[420px] pt-3" : styles.historico}`} style={{ borderColor: `${cor.texto}1a` }}>
