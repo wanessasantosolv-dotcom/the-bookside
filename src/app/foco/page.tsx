@@ -19,9 +19,12 @@ const CHAVE = "bookside-foco";
 const VARS_NOITE = {"--fc-texto":"#fdf0e8","--fc-acento":"#f1dfa0","--fc-suave":"#cdb3ad","--fc-vel":"rgba(255,255,255,.07)","--fc-lin":"rgba(255,255,255,.1)","--fc-lin2":"rgba(255,255,255,.3)","--fc-card":"#35282b","--fc-bg":"#292123","--fc-button":"#F1DFA0","--fc-on-button":"#3b0716","--fc-chip":"#493239"};
 const VARS_DIA = {"--fc-texto":"#38252c","--fc-acento":"#75132c","--fc-suave":"#7d6a6e","--fc-vel":"rgba(117,19,44,.08)","--fc-lin":"rgba(56,37,44,.14)","--fc-lin2":"rgba(56,37,44,.35)","--fc-card":"#fffaf2","--fc-bg":"#fbf0e3","--fc-button":"#75132C","--fc-on-button":"#F6F0E5","--fc-chip":"#F1DFA0"};
 type Sessao = { livroId:string; desde:number|null; acumulado:number; meta:number; paginaInicial?:number; inicio?:number; som?:SomFoco };
-const ler = ():Sessao|null => { try { const s=JSON.parse(localStorage.getItem(CHAVE)??"null"); return s&&typeof s.livroId==="string"&&Number.isFinite(s.acumulado)&&Number.isFinite(s.meta)?s:null; } catch {return null;} };
-const gravar=(s:Sessao|null)=>{try{if(s)localStorage.setItem(CHAVE,JSON.stringify(s));else localStorage.removeItem(CHAVE);}catch{/* sem armazenamento */}};
+const ler = ():Sessao|null => { try { const s=JSON.parse(localStorage.getItem(CHAVE)??"null"); return s&&typeof s.livroId==="string"&&Number.isFinite(s.acumulado)&&Number.isFinite(s.meta)?{...s,desde:null}:null; } catch {return null;} };
 const decorrido=(s:Sessao)=>Math.max(0,s.acumulado+(s.desde?Date.now()-s.desde:0));
+// No armazenamento, uma sessão é sempre um checkpoint pausado, nunca um relógio
+// correndo. Se o sistema encerrar a página sem aviso, não conta o tempo fora dela.
+const congelar=(s:Sessao):Sessao=>({...s,acumulado:decorrido(s),desde:null});
+const gravar=(s:Sessao|null)=>{try{if(s)localStorage.setItem(CHAVE,JSON.stringify(congelar(s)));else localStorage.removeItem(CHAVE);}catch{/* sem armazenamento */}};
 const relogio=(ms:number)=>{const t=Math.max(0,Math.floor(ms/1000));const h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60;return (h?h+":"+String(m).padStart(2,"0"):String(m).padStart(2,"0"))+":"+String(s).padStart(2,"0");};
 const fmt=(min:number)=>min>=60?Math.floor(min/60)+"h "+(min%60?min%60+"min":""):min+" min";
 // dias seguidos até hoje, contando a sessão de agora
@@ -40,6 +43,8 @@ function Foco(){
   const escuro=useModoEscuro(), dia=!escuro, atualizarPerfil=usePerfil(s=>s.atualizar);
   const lendo=livros.filter(l=>l.status==="lendo");
   const [sessao,setSessao]=useState<Sessao|null>(ler);
+  const sessaoAtual=useRef(sessao);
+  const [pausaAutomatica,setPausaAutomatica]=useState(false);
   const [livroId,setLivroId]=useState(()=>sessao?.livroId??params.get("livro")??lendo[0]?.id??"");
   const [meta,setMeta]=useState(sessao?.meta??25);
   const [som,setSom]=useState<SomFoco>(sessao?.som??"silencio");
@@ -57,13 +62,46 @@ function Foco(){
   const curta=!!sessao&&ms<60000;
   // toca lendo e também antes de começar, para dar pra escutar na hora de escolher
   const {tocar: tocarSom,destravar,bloqueado: somBloqueado}=useSomFoco(sessao?.desde||(!sessao&&!resultado&&!sessoes)?som:"silencio");
-  useEffect(()=>{if(!sessao?.desde)return;const t=setInterval(()=>setTique(x=>x+1),1000);return()=>clearInterval(t);},[sessao?.desde]);
+  useEffect(()=>{
+    if(!sessao?.desde)return;
+    const t=setInterval(()=>{
+      const atual=sessaoAtual.current;
+      if(atual?.desde&&document.visibilityState==="visible"){
+        gravar(atual);setTique(x=>x+1);
+      }
+    },1000);
+    return()=>clearInterval(t);
+  },[sessao?.desde]);
+  useEffect(()=>{
+    const pausarAoSair=()=>{
+      const atual=sessaoAtual.current;
+      if(!atual?.desde)return;
+      const pausada=congelar(atual);
+      sessaoAtual.current=pausada;
+      gravar(pausada);
+      tocarSom("silencio");
+      setPausaAutomatica(true);
+      setSessao(pausada);
+    };
+    const visibilidade=()=>{if(document.visibilityState!=="visible")pausarAoSair();};
+    document.addEventListener("visibilitychange",visibilidade);
+    window.addEventListener("pagehide",pausarAoSair);
+    window.addEventListener("blur",pausarAoSair);
+    return()=>{
+      document.removeEventListener("visibilitychange",visibilidade);
+      window.removeEventListener("pagehide",pausarAoSair);
+      window.removeEventListener("blur",pausarAoSair);
+      // Também cobre navegação interna do Next, que não dispara pagehide.
+      const atual=sessaoAtual.current;
+      if(atual?.desde){sessaoAtual.current=congelar(atual);gravar(sessaoAtual.current);}
+    };
+  },[tocarSom]);
   useEffect(()=>{if(!sessao?.desde||!("wakeLock" in navigator))return;let trava:WakeLockSentinel|null=null,ativo=true;const pedir=()=>{if(document.visibilityState==="visible")navigator.wakeLock.request("screen").then(w=>{if(ativo)trava=w;else void w.release();}).catch(()=>{});};pedir();document.addEventListener("visibilitychange",pedir);return()=>{ativo=false;document.removeEventListener("visibilitychange",pedir);void trava?.release();};},[sessao?.desde]);
   useEffect(()=>{if(chegou&&!avisou.current){avisou.current=true;navigator.vibrate?.([120,80,120]);}},[chegou]);
-  function mudar(s:Sessao|null){gravar(s);setSessao(s);}
-  function iniciar(){if(!livro)return;tocarSom(som);const agora=Date.now();salvando.current=false;avisou.current=false;setControles(true);setResultado(null);mudar({livroId:livro.id,desde:agora,inicio:agora,acumulado:0,meta,paginaInicial:livro.paginaAtual,som});}
-  function pausar(){if(sessao?.desde)mudar({...sessao,acumulado:decorrido(sessao),desde:null});}
-  function continuar(){if(sessao&&!sessao.desde){tocarSom(som);mudar({...sessao,desde:Date.now()});}}
+  function mudar(s:Sessao|null){sessaoAtual.current=s;gravar(s);setSessao(s);}
+  function iniciar(){if(!livro)return;setPausaAutomatica(false);tocarSom(som);const agora=Date.now();salvando.current=false;avisou.current=false;setControles(true);setResultado(null);mudar({livroId:livro.id,desde:agora,inicio:agora,acumulado:0,meta,paginaInicial:livro.paginaAtual,som});}
+  function pausar(){const atual=sessaoAtual.current;if(atual?.desde){mudar(congelar(atual));tocarSom("silencio");}}
+  function continuar(){const atual=sessaoAtual.current;if(atual&&!atual.desde){setPausaAutomatica(false);tocarSom(som);mudar({...atual,desde:Date.now()});}}
   function maisTempo(){if(sessao&&sessao.meta>0){avisou.current=false;mudar({...sessao,meta:Math.max(sessao.meta,Math.ceil(ms/60000))+5});}}
   function escolherSom(v:SomFoco){if(!sessao||sessao.desde)tocarSom(v);setSom(v);if(sessao)mudar({...sessao,som:v});}
   function finalizar(){pausar();setControles(true);setTerminando(true);}
@@ -112,7 +150,7 @@ function Foco(){
     <CeuFoco dia={dia}/>
     <div className="relative mx-auto flex min-h-dvh w-full max-w-[480px] flex-col px-5 pt-[max(8px,env(safe-area-inset-top))] pb-[max(16px,env(safe-area-inset-bottom))] lg:grid lg:max-w-[1120px] lg:grid-cols-[minmax(0,1.12fr)_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:gap-x-12 lg:px-10 lg:py-8">
       <header className={`relative z-10 flex h-12 w-full flex-none items-center justify-between gap-2 lg:col-span-2 lg:mb-5 ${visivel}`}>
-        <Link href="/inicio" aria-label="Sair do foco" className="grid size-10 flex-none place-items-center rounded-full border border-[var(--fc-lin)] bg-[var(--fc-card)]"><Icone d="M15 18l-6-6 6-6"/></Link>
+        <Link href="/inicio" onClick={pausar} aria-label="Sair do foco" className="grid size-10 flex-none place-items-center rounded-full border border-[var(--fc-lin)] bg-[var(--fc-card)]"><Icone d="M15 18l-6-6 6-6"/></Link>
         <h1 className="flex flex-1 items-center gap-2 font-revista text-[23px] italic tracking-tight text-[var(--fc-acento)]">modo foco <svg aria-hidden viewBox="0 0 24 24" className="size-4" fill="currentColor"><polygon points="12,.5 14.73,6.32 20.99,4.83 18.14,10.6 23.21,14.56 16.93,15.93 16.99,22.36 12,18.3 7.01,22.36 7.07,15.93 .79,14.56 5.86,10.6 3.01,4.83 9.27,6.32"/></svg></h1>
         <button type="button" aria-label={dia?"Cena de noite":"Cena de dia"} onClick={()=>atualizarPerfil({aparencia:dia?"escuro":"claro"})} className="grid size-10 flex-none place-items-center rounded-full border border-[var(--fc-lin)] bg-[var(--fc-card)]"><Icone d={dia?"M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z":"M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"}/></button>
         {fase==="preparar"?<button type="button" onClick={()=>setSessoes(true)} aria-label="Ver histórico e selos de foco" title="Histórico e selos" className="grid size-10 flex-none place-items-center rounded-full border border-[var(--fc-lin)] bg-[var(--fc-card)]"><Icone d="M4 19h16M7 15v-4M12 15V5M17 15V8"/></button>:null}
@@ -160,6 +198,7 @@ function Foco(){
         </div>:<div className="relative z-10 w-full">{perdido}</div>}
         </>:fase==="pausa"?<>
         <p className={`relative z-10 flex-none text-[72px] text-[var(--fc-acento)] ${numeros}`}>{alvo&&ms>alvo?"+":""}{relogio(alvo?Math.abs(alvo-ms):ms)}</p>
+        {pausaAutomatica?<p className={`mt-2 text-center text-[12px] ${suave}`} role="status">sessão pausada porque você saiu do foco.</p>:null}
         <div className="relative z-10 mt-5 w-full flex-none text-center">{livro?<><button type="button" onClick={continuar} className={cheio}><Icone d="M8 5l11 7-11 7z"/>voltar a ler</button><button type="button" onClick={finalizar} className={texto+" mt-2 font-bold"}>terminar por hoje</button></>:perdido}</div>
         </>:fase==="terminar"?<>
 
