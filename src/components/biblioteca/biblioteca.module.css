@@ -1,6 +1,7 @@
 /* O mundo do livreiro. Celular primeiro; o palco mantém a proporção da arte e tudo dentro dele usa %. */
 .mundo{--creme:#fff6e6;--tinta:#4d1526;--vinho:#75132c;--mesa:#f7e8d2;position:fixed;inset:0 0 var(--altura-menu,62px);z-index:20;overflow:hidden;background:var(--mesa);color:var(--tinta);color-scheme:light;isolation:isolate}
-.palco{--h:max(calc(100dvh - var(--altura-menu,62px) - 130px),133.4vw);position:absolute;top:0;left:calc((100vw - var(--h) * .75) * .12);height:var(--h);width:calc(var(--h) * .75);transition:transform .35s ease}
+.cenario{display:contents}
+.palco{position:absolute;transition:transform .35s ease}
 .arte{position:absolute;inset:0;width:100%;height:100%;opacity:0;pointer-events:none}
 .arte[data-ativa="sim"]{opacity:1}
 .olhos{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}
@@ -113,13 +114,6 @@
 .ajustes button{flex:1;min-height:38px;border-radius:99px;border:1px solid #cfb092;font-size:13px;font-weight:500;color:var(--tinta)}
 .ajustes button:hover{border-color:var(--vinho);color:var(--vinho)}
 
-@media(max-width:1023px){
- .mundo[data-fechada="sim"] .palco{--h:max(calc(100dvh - var(--altura-menu,62px)),133.4vw);transform:none!important}
- .mundo[data-fase="achados"] .palco{transform:translateY(-9%)}
- .mundo[data-fase="achados"][data-aberto="sim"] .palco{transform:translateY(-27%)}
- .mundo[data-fase="achados"] .balao{bottom:50%}
- .mundo[data-aberto="sim"] .balao{width:41%}
-}
 @media(min-width:1024px){
  .mundo{position:relative;inset:auto;height:calc(100dvh - var(--topo));width:100%;container-type:inline-size;background:#5a0f22}
  .palco{--w:max(100cqw,calc((100dvh - var(--topo)) * 1.777));width:var(--w);height:calc(var(--w) * .5628);top:calc((100dvh - var(--topo) - var(--w) * .5628) * .75);left:calc((100cqw - var(--w)) * .35);transform:none}
@@ -185,19 +179,31 @@
 .mundo[data-fase="achados"] .ficha{background:#fffaf0;border:1px solid #e1c9b4;border-radius:14px;padding:14px}
 .maisIndicacoes{min-height:44px;border:1px solid #b98f72;border-radius:99px;font-size:14px;font-weight:600;color:var(--vinho)}
 .maisIndicacoes:disabled{opacity:.5}
+/* No celular, o cenário quadrado cabe inteiro na área restante; o chat tem sua própria linha. */
 @media(max-width:1023px){
-  .palco,.mundo[data-fechada="sim"] .palco{--h:133.333vw;width:100%;height:auto;aspect-ratio:3/4;left:0;top:0}
-  .mundo[data-fase="achados"] .palco,.mundo[data-fase="achados"][data-aberto="sim"] .palco{transform:none}
-  .mundo[data-fase="achados"]:not([data-fechada="sim"]) .palco{width:min(100%,calc((100dvh - var(--altura-menu,62px)) * .88));left:50%;transform:translateX(-50%)}
+  .mundo{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
+  .cenario{display:grid;grid-area:1/1;min-width:0;min-height:0;container-type:size;place-items:center;overflow:hidden;background:var(--mesa)}
+  .palco{position:relative;left:auto;top:auto;width:min(100cqw,100cqh);height:min(100cqw,100cqh);aspect-ratio:1;transition:none}
+  .mundo[data-fechada="sim"] .cenario{grid-row:1/3}
   .capa,.lombadas{width:12%}
   .balao{display:none}
   .falaMesa{display:block;padding-right:24px}
   .falaMesa .fala{background:none;box-shadow:none;padding:0 0 4px;animation:none}
   .falaMesa .fala::after{display:none}
-  .mundo[data-fase="achados"] .mesa{top:min(133.333vw,57%);bottom:0;max-height:none;align-content:start;padding:16px 14px 14px}
+  .mesa,.mundo[data-fase="achados"] .mesa{position:relative;grid-area:2/1;inset:auto;min-width:0;min-height:0;max-height:calc((100dvh - var(--altura-menu,62px)) * .54);align-content:start;overflow-y:auto}
+  .mundo[data-fase="achados"] .mesa{padding:16px 14px 14px}
   .mundo[data-fase="achados"] .fechar{top:3px}
   .mundo[data-fase="achados"] .falaMesa{padding-right:30px}
   .mundo[data-fase="achados"] .reabrir{bottom:max(18px,env(safe-area-inset-bottom))}
+  .objeto[data-objeto="gato"]{left:20%;top:37%;width:18%;height:34%}
+  .objeto[data-objeto="luz"]{left:1%;top:29%;width:15%;height:19%}
+  .objeto[data-objeto="janela"]{left:6%;top:8%;width:20%;height:20%}
+  .objeto[data-objeto="globo"]{left:66%;top:5%;width:14%;height:16%}
+  .objeto[data-objeto="xicara"]{display:block;left:2%;top:77%;width:10%;height:9%}
+  .objeto[data-objeto="estrela"]{left:12%;top:77%;width:9%;height:10%}
+  .penumbra{background:radial-gradient(circle at 15% 82%,#2a0d2a35 0,#12051ad9 38%)}
+  .palco[data-escuro="sim"] .olhos{z-index:2}
+  .chuva{clip-path:polygon(5% 9%,12% 6%,22% 10%,26.8% 23%,26.8% 37.5%,20% 37.5%,17% 30%,5% 29%)}
 }
 @media(min-width:1024px){
   .mundo[data-fase="achados"]:not([data-fechada="sim"]){--painel:clamp(340px,32cqw,470px)}
@@ -216,20 +222,13 @@
   .mundo[data-fase="achados"] .fichaCapa{width:78px}
 }
 
-/* O painel continua acessível em celulares deitados, sem cobrir a estante. */
+/* Em celulares deitados, conversa e cena ficam lado a lado, também sem sobreposição. */
 @media(max-width:1023px) and (orientation:landscape) and (max-height:550px){
-  .mundo[data-fase="achados"]:not([data-fechada="sim"]){--painel:min(48vw,380px)}
-  .mundo[data-fase="achados"]:not([data-fechada="sim"]) .palco{width:min(calc(100% - var(--painel)),calc((100dvh - var(--altura-menu,62px)) * .75));height:auto;left:calc((100% - var(--painel) - min(calc(100% - var(--painel)),calc((100dvh - var(--altura-menu,62px)) * .75))) / 2);top:0;transform:none}
-  .mundo[data-fase="achados"] .mesa{top:0;bottom:0;right:0;left:auto;width:var(--painel,380px);border-radius:0}
-  .mundo[data-fase="achados"] .topo{right:calc(var(--painel,0px) + 12px)}
+  .mundo:not([data-fechada="sim"]){--painel:min(48vw,380px);grid-template-columns:minmax(0,1fr) var(--painel);grid-template-rows:minmax(0,1fr)}
+  .mundo:not([data-fechada="sim"]) .mesa{grid-area:1/2;max-height:none;height:100%;border-radius:0}
+  .mundo:not([data-fechada="sim"]) .topo{right:calc(var(--painel,0px) + 12px)}
 }
 .ficha h2,.ficha p,.puxado{overflow-wrap:anywhere}
-
-/* celular: a conversa não cobre a ilustração; a arte sobe o que a conversa ocuparia */
-@media(max-width:1023px){
-  .palco{transform:translateY(calc(var(--sobra,0px) * -1))!important}
-  .mundo[data-fase="achados"]:not([data-fechada="sim"]) .palco{transform:translate(-50%,calc(var(--sobra,0px) * -1))!important}
-}
 
 /* Conversa compacta do Bookside: cenário e prateleiras continuam independentes. */
 .mesa {
@@ -280,8 +279,8 @@
 .mesa .ajustes { flex-wrap:wrap; }
 .mesa .ajustes button,.mesa .maisIndicacoes,.mesa .paginasEstante button,.mesa .navegarLivro button { border-color:var(--chat-linha); background:var(--chat-branco); color:var(--chat-tinta); }
 @media(max-width:1023px){
-  .mundo[data-fase="pergunta"] .mesa { max-height:55%; border-radius:24px 24px 0 0; }
-  .mundo[data-fase="pergunta"] .mesa[data-expandida="sim"] { max-height:70%; }
+  .mundo[data-fase="pergunta"] .mesa { max-height:calc((100dvh - var(--altura-menu,62px)) * .54); border-radius:24px 24px 0 0; }
+  .mundo[data-fase="pergunta"] .mesa[data-expandida="sim"] { max-height:calc((100dvh - var(--altura-menu,62px)) * .60); }
   .mundo[data-fase="pergunta"] .mesa .fechar { top:0; left:50%; right:auto; translate:-50% 0; width:52px; height:24px; }
   .mundo[data-fase="pergunta"] .mesa .fechar span { display:none; }
   .mundo[data-fase="pergunta"] .mesa .fechar::after { content:""; width:32px; height:4px; border-radius:99px; background:var(--chat-linha); }
@@ -294,5 +293,5 @@
   .mundo[data-fase="achados"] .mesa { background:var(--chat-papel); }
 }
 @media(max-width:1023px) and (orientation:landscape) and (max-height:550px){
-  .mundo[data-fase="pergunta"] .mesa { max-height:85%; }
+  .mundo[data-fase="pergunta"] .mesa, .mundo[data-fase="pergunta"] .mesa[data-expandida="sim"] { max-height:none; border-radius:0; }
 }

@@ -49,7 +49,7 @@ const AJUSTES: { rotulo: string; texto: string; escolha: Escolha }[] = [
 /** centro e base de cada vaga da estante, em % da arte */
 const VAGAS = {
   desktop: [33.7, 50.3, 66.7].flatMap((y) => [40.1, 47.5, 55, 62.4, 69.9, 77.4].map((x) => [x, y])),
-  celular: [34.2, 47.9].flatMap((y) => [44.3, 65.1, 86].map((x) => [x, y])),
+  celular: [44.8, 68.3].flatMap((y) => [50.7, 68.4, 86.1].map((x) => [x, y])),
 };
 /** lombadas entre as capas: [largura, altura, cor], em % do nicho */
 const CORES_LOMBADA = ["#8e4f78", "#7d7a35", "#c9793f", "#f0d9b0", "#a3324a", "#5b5a2c", "#d9a253", "#6b3a5c"];
@@ -100,23 +100,6 @@ export function BibliotecaDoGato() {
   /** os livros aparecem na hora; o gato só volta para a poltrona depois de mexer um pouco na estante */
   const foiBuscar = useRef(0);
   const volta = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const mundoRef = useRef<HTMLDivElement | null>(null);
-  // no celular a conversa sobe sobre a arte: empurra a ilustração para cima o quanto ela cobriria (até 30%), para o gato e a mesinha ficarem à vista
-  useEffect(() => {
-    const mundo = mundoRef.current;
-    const mesa = mundo?.querySelector<HTMLElement>("section[aria-label='Sua vez']");
-    const palco = mundo?.querySelector<HTMLElement>(":scope > div");
-    if (!mundo || !mesa || !palco) return;
-    const medir = () => {
-      const celular = window.matchMedia("(max-width: 1023px)").matches;
-      const sobra = celular && !mesa.hidden ? Math.min(Math.max(0, palco.offsetHeight - mesa.offsetTop), palco.offsetHeight * 0.3) : 0;
-      mundo.style.setProperty("--sobra", `${Math.round(sobra)}px`);
-    };
-    medir();
-    const ro = new ResizeObserver(medir);
-    ro.observe(mesa); ro.observe(palco); ro.observe(mundo);
-    return () => ro.disconnect();
-  }, []);
   const voltar = useCallback(() => {
     if (volta.current) clearTimeout(volta.current);
     volta.current = setTimeout(() => setPose("ouvindo"), Math.max(0, 1700 - (Date.now() - foiBuscar.current)));
@@ -425,62 +408,64 @@ export function BibliotecaDoGato() {
       )}
     </div>
   ) : null;
-  const prefixo = desktop ? "/biblioteca/sala-granulada-" : "/biblioteca/";
+  const prefixo = desktop ? "/biblioteca/sala-granulada-" : "/biblioteca/sala-mobile-granulada-";
   const ponto = (id: "gato" | "luz" | "janela" | "xicara" | "globo" | "estrela" | "estatua", nome: string) => (
     <button type="button" data-objeto={id} className={styles.objeto} aria-label={nome} title={nome} onClick={() => mexer(id)} />
   );
 
   return (
-    <div ref={mundoRef} className={styles.mundo} data-fase={fase} data-aberto={livro && !fechada ? "sim" : "nao"} data-fechada={fechada ? "sim" : "nao"}>
+    <div className={styles.mundo} data-fase={fase} data-aberto={livro && !fechada ? "sim" : "nao"} data-fechada={fechada ? "sim" : "nao"}>
       <h1 className="sr-only">O livreiro</h1>
-      <div className={styles.palco} data-escuro={escuro ? "sim" : "nao"} data-procurando={pose === "buscando" ? "sim" : "nao"}>
-        {(["ouvindo", "buscando", "lendo"] as const).map((p) => (
-          <picture key={p}>
-            <source media="(min-width: 1024px)" srcSet={`/biblioteca/sala-granulada-${p}.webp`} />
-            <img src={`/biblioteca/${p}.webp`} alt="" className={styles.arte} data-ativa={pose === p ? "sim" : "nao"} fetchPriority={p === "ouvindo" ? "high" : "low"} />
-          </picture>
-        ))}
-        {chuva ? <span aria-hidden className={styles.chuva} /> : null}
-        {vagas.map(([x, y], i) => {
-          const coluna = i % (desktop ? 6 : 3);
-          const linha = Math.floor(i / (desktop ? 6 : 3));
-          const lugar = { left: `${x}%`, top: `${y}%`, "--i": coluna + linha } as CSSProperties;
-          // Nas recomendações, cada espaço da estante é uma capa real e selecionável.
-          if (fase === "achados") {
-            const l = livrosDaVez[i];
+      <div className={styles.cenario}>
+        <div className={styles.palco} data-escuro={escuro ? "sim" : "nao"} data-procurando={pose === "buscando" ? "sim" : "nao"}>
+          {(["ouvindo", "buscando", "lendo"] as const).map((p) => (
+            <picture key={p}>
+              <source media="(min-width: 1024px)" srcSet={`/biblioteca/sala-granulada-${p}.webp`} />
+              <img src={`/biblioteca/sala-mobile-granulada-${p}.webp`} alt="" className={styles.arte} data-ativa={pose === p ? "sim" : "nao"} fetchPriority={p === "ouvindo" ? "high" : "low"} />
+            </picture>
+          ))}
+          {chuva ? <span aria-hidden className={styles.chuva} /> : null}
+          {vagas.map(([x, y], i) => {
+            const coluna = i % (desktop ? 6 : 3);
+            const linha = Math.floor(i / (desktop ? 6 : 3));
+            const lugar = { left: `${x}%`, top: `${y}%`, "--i": coluna + linha } as CSSProperties;
+            // Nas recomendações, cada espaço da estante é uma capa real e selecionável.
+            if (fase === "achados") {
+              const l = livrosDaVez[i];
+              return l ? (
+                <button key={l.id} type="button" className={styles.capa} style={lugar}
+                  aria-pressed={atual === l.id} onClick={() => escolherLivro(l.id)}
+                  aria-label={`${l.titulo}, de ${l.autor}`} title={l.titulo}>
+                  <CapaLivro titulo={l.titulo} capa={l.capa} cor={l.cor} className="w-full" carregarLogo />
+                </button>
+              ) : chegando && i < livrosDaVez.length + 3 ? (
+                <span key={i} aria-hidden className={`${styles.capa} ${styles.capaChegando}`} style={lugar} />
+              ) : null;
+            }
+            // Antes de escolher, capas e lombadas se alternam, como xadrez.
+            if ((coluna + linha) % 2)
+              return (
+                <span key={i} aria-hidden className={styles.lombadas} style={lugar}>
+                  {LOMBADAS[i % 3].map(([w, h], n) => <i key={n} style={{ width: `${w}%`, height: `${h}%`, background: CORES_LOMBADA[(i * 3 + n * 5) % 8], "--n": n } as CSSProperties} />)}
+                </span>
+              );
+            const l = estante[Math.floor(i / 2) % 9];
             return l ? (
-              <button key={l.id} type="button" className={styles.capa} style={lugar}
-                aria-pressed={atual === l.id} onClick={() => escolherLivro(l.id)}
-                aria-label={`${l.titulo}, de ${l.autor}`} title={l.titulo}>
-                <CapaLivro titulo={l.titulo} capa={l.capa} cor={l.cor} className="w-full" carregarLogo />
+              <button key={i} type="button" className={styles.capa} style={lugar} onClick={() => pegar(l)} aria-label={`Ver ${l.titulo}`} title={l.titulo}>
+                <CapaLivro titulo={l.titulo} capa={l.capa} cor={l.cor} className="w-full" />
               </button>
-            ) : chegando && i < livrosDaVez.length + 3 ? (
-              <span key={i} aria-hidden className={`${styles.capa} ${styles.capaChegando}`} style={lugar} />
             ) : null;
-          }
-          // Antes de escolher, capas e lombadas se alternam, como xadrez.
-          if ((coluna + linha) % 2)
-            return (
-              <span key={i} aria-hidden className={styles.lombadas} style={lugar}>
-                {LOMBADAS[i % 3].map(([w, h], n) => <i key={n} style={{ width: `${w}%`, height: `${h}%`, background: CORES_LOMBADA[(i * 3 + n * 5) % 8], "--n": n } as CSSProperties} />)}
-              </span>
-            );
-          const l = estante[Math.floor(i / 2) % 9];
-          return l ? (
-            <button key={i} type="button" className={styles.capa} style={lugar} onClick={() => pegar(l)} aria-label={`Ver ${l.titulo}`} title={l.titulo}>
-              <CapaLivro titulo={l.titulo} capa={l.capa} cor={l.cor} className="w-full" />
-            </button>
-          ) : null;
-        })}
-        <span aria-hidden className={styles.penumbra} />
-        {pose === "ouvindo" ? <Olhos desktop={desktop} /> : null}
-        {ponto("janela", chuva ? "Parar a chuva" : "Fazer chover")}
-        {ponto("luz", escuro ? "Acender a luz" : "Apagar a luz")}
-        {ponto("globo", "Girar o globo")}
-        {ponto("estatua", "Estátua")}
-        {ponto("xicara", "Xícara")}
-        {ponto("estrela", "Deixar a estrela escolher")}
-        {ponto("gato", "Fazer carinho no livreiro")}
+          })}
+          <span aria-hidden className={styles.penumbra} />
+          {pose === "ouvindo" ? <Olhos desktop={desktop} /> : null}
+          {ponto("janela", chuva ? "Parar a chuva" : "Fazer chover")}
+          {ponto("luz", escuro ? "Acender a luz" : "Apagar a luz")}
+          {ponto("globo", "Girar o globo")}
+          {ponto("estatua", "Estátua")}
+          {ponto("xicara", "Xícara")}
+          {ponto("estrela", "Deixar a estrela escolher")}
+          {ponto("gato", "Fazer carinho no livreiro")}
+        </div>
       </div>
 
       <div className={styles.topo}>
