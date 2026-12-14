@@ -6,42 +6,25 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { CapaLivro } from "@/components/CapaLivro";
 import { AdicionarALista } from "@/components/descoberta/AdicionarALista";
 import { daSemana } from "@/components/descoberta/Selecoes";
-import { chaveTitulo, livrosDoGoogle, sinopseDaObra } from "@/lib/catalogo";
+import { chaveTitulo } from "@/lib/catalogo";
+import { useSinopseEmPortugues } from "@/lib/sinopse";
 import { CURADORIAS } from "@/lib/curadorias";
 import { livrosDaCuradoria } from "@/lib/curadoria-visual";
 import { pistaDe } from "@/lib/livreiro-acervo";
 import { usePerfil } from "@/lib/perfil-store";
 
-const limpar = (t?: string) => (t ?? "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
-
-/**
- * O que contar sobre um livro: a frase do livreiro, quando ele conhece o livro,
- * ou a sinopse. Sem nenhuma das duas, não mostra nada (nada de "indisponível").
- */
-export function TextoDoLivro({ livro, grande = false }: { livro: { id: string; titulo: string; autor: string; sinopse?: string }; grande?: boolean }) {
+/** Prioriza a sinopse em português. A pista editorial fica como último recurso. */
+export function TextoDoLivro({ livro, grande = false }: { livro: { id: string; titulo: string; autor: string; isbn?: string; sinopse?: string }; grande?: boolean }) {
   const pista = pistaDe(livro.titulo);
-  const [buscada, setBuscada] = useState<string | null>(null);
+  const {texto: sinopse, buscando} = useSinopseEmPortugues(livro);
   const [aberta, setAberta] = useState(false);
-  const original = limpar(livro.sinopse);
-  useEffect(() => {
-    if (pista || original) return;
-    const c = new AbortController();
-    (async () => {
-      const daObra = await sinopseDaObra(livro.id, c.signal).catch(() => undefined);
-      if (daObra) return setBuscada(limpar(daObra));
-      const titulo = livro.titulo.replace(/"/g, "");
-      const autor = livro.autor.split(" ").pop()?.replace(/"/g, "") ?? "";
-      const lista = await livrosDoGoogle(`intitle:"${titulo}" inauthor:"${autor}"`, "pt").catch(() => []);
-      const achado = lista.find((l) => chaveTitulo(l.titulo) === chaveTitulo(livro.titulo) && l.sinopse?.trim() && l.idioma === "pt");
-      if (!c.signal.aborted) setBuscada(limpar(achado?.sinopse));
-    })();
-    return () => c.abort();
-  }, [pista, original, livro.id, livro.titulo, livro.autor]);
-  if (pista) return <p className={`font-revista text-ameixa ${grande ? "text-[19px] leading-[1.35] lg:text-[16px] lg:leading-[1.45]" : "text-[16px] leading-[1.4]"}`}>{pista}</p>;
-  const sinopse = original || buscada;
-  if (!sinopse) return null;
+  if (!sinopse) {
+    if (buscando) return <p className="text-[12px] text-cinza" role="status">buscando sinopse…</p>;
+    return pista ? <div><p className="mb-1 text-[11px] font-semibold text-cinza">pista do livreiro</p><p className={`font-revista text-ameixa ${grande ? "text-[19px] leading-[1.35] lg:text-[16px]" : "text-[16px] leading-[1.4]"}`}>{pista}</p></div> : <p className="text-[12px] text-cinza">sinopse ainda não disponível</p>;
+  }
   return (
     <div>
+      <p className="mb-1 text-[11px] font-semibold text-cinza">sinopse</p>
       <p className={`text-[14px] leading-[1.6] text-tinta-suave ${aberta ? "" : "line-clamp-4"}`}>{sinopse}</p>
       {sinopse.length > 200 ? (
         <button type="button" aria-expanded={aberta} onClick={() => setAberta(!aberta)} className="min-h-9 text-[13px] font-semibold text-bordo">

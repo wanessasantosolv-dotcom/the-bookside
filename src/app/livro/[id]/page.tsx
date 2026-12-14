@@ -39,7 +39,7 @@ import {
   ClubesDoLivro,
   useClubesDoLivro,
 } from "@/components/livro/ClubesEAlem";
-import { chaveTitulo, livroLembrado } from "@/lib/catalogo";
+import { chaveTitulo, livroLembrado, useCapaDoLivro } from "@/lib/catalogo";
 import { useSinopseEmPortugues } from "@/lib/sinopse";
 import { corDoLivro } from "@/lib/cores";
 import {
@@ -153,7 +153,7 @@ function SobreAObra({
   return (
     <div>
       <Titulo>
-        sobre a obra
+        sinopse
       </Titulo>
       {livro.sinopse ? (
         <>
@@ -244,6 +244,8 @@ export default function LivroPage() {
   const daLista = proprias?.flatMap((e) => e.livros ?? []).find((l) => l.id === id);
   const encontrado = hidratado ? infoDoLivro(id, livros, livroLembrado(id) ?? (daLista as ReturnType<typeof livroLembrado>)) : null;
   const sinopsePt = useSinopseEmPortugues(encontrado);
+  const [capaQuebrada, setCapaQuebrada] = useState<string>();
+  const capaEncontrada = useCapaDoLivro(encontrado ?? {id, titulo: "", autor: ""}, capaQuebrada);
   const ref = encontrado
     ? { id: encontrado.id, titulo: encontrado.titulo, autor: encontrado.autor }
     : { id, titulo: "", autor: "" };
@@ -265,6 +267,7 @@ export default function LivroPage() {
   const daBusca = encontrado as typeof encontrado & { idioma?: string; isbn?: string };
   const livro = {
     ...encontrado,
+    capa: capaEncontrada,
     idioma: daBusca.idioma,
     isbn: daBusca.isbn,
     sinopse: sinopsePt.texto,
@@ -433,6 +436,8 @@ export default function LivroPage() {
                       key={livro.capa}
                       titulo={livro.titulo}
                       capa={livro.capa}
+                      onFalha={setCapaQuebrada}
+                      carregarLogo
                       cor={corDoLivro(livro.id)}
                       className="w-full shadow-[0_22px_40px_-22px_rgba(43,20,32,.55)] [&>span:last-child]:text-sm lg:[&>span:last-child]:text-lg"
                     />
@@ -442,6 +447,8 @@ export default function LivroPage() {
                     key={livro.capa}
                     titulo={livro.titulo}
                     capa={livro.capa}
+                    onFalha={setCapaQuebrada}
+                    carregarLogo
                     cor={corDoLivro(livro.id)}
                     className="w-full shadow-[0_22px_40px_-22px_rgba(43,20,32,.55)] [&>span:last-child]:text-sm lg:[&>span:last-child]:text-lg"
                   />

@@ -12,7 +12,7 @@ import { corDoLivro } from "@/lib/cores";
 import { ESTANTES, estanteDe, resolverItem, resumo, useImportacao, type ItemFila } from "@/lib/importacao";
 import { normalizar, type EstanteImport, type ItemImport } from "@/lib/importar";
 import { usePerfil } from "@/lib/perfil-store";
-import { lerComoTexto, lerCsv, lerTextoQualquer, lerXlsx, planilhaParaItens } from "@/lib/planilha";
+import { lerComoTexto, lerCsv, lerTextoQualquer, lerXlsx, planilhaParaItens, planilhaPessoal, listaPessoal } from "@/lib/planilha";
 
 /*
  * Importar livros, no estilo dos apps que já fazem isso bem:
@@ -33,7 +33,7 @@ const PASSOS: Record<Origem, string[]> = {
   goodreads: ["No site do Goodreads, abra My Books e depois Import and export.", "Toque em Export Library e baixe o arquivo .csv quando ficar pronto.", "Envie o arquivo aqui. Lidos, quero ler, lendo e abandonados entram com notas, datas e resenhas."],
   storygraph: ["No StoryGraph, abra Manage Account e depois Export StoryGraph Library.", "Baixe o arquivo .csv que chega por e-mail ou fica disponível na página.", "Envie o arquivo aqui."],
   skoob: ["O Skoob não tem exportação própria. No computador, instale uma extensão gratuita que exporta a estante do Skoob em formato Goodreads (procure “Skoob para Goodreads” na Chrome Web Store).", "Com o Skoob aberto e logado, use a extensão para gerar o arquivo .csv.", "Envie o arquivo aqui."],
-  lista: ["Planilha do Excel (.xlsx) ou .csv com colunas como título, autor, data, nota e estante.", "Ou cole uma lista com um livro por linha, como “Torto arado - 14/04 ★★★★”.", "A data é quando você terminou e é opcional."],
+  lista: ["Use Excel (.xlsx) ou CSV com quatro colunas: título, data de início, data de fim e estrelas. Autor e ISBN são opcionais e ajudam a encontrar a edição correta.", "Use datas completas (DD/MM/AAAA) e notas de 0,5 a 5, por exemplo 4,5. Se não souber a data ou a nota, deixe vazio. Sem fim nem nota, o livro entra em lendo (com início) ou quero ler (sem início).", "Para colar uma lista, use um livro por linha e separe os quatro campos com |, exatamente como no exemplo abaixo."],
 };
 
 function Ic({ d, tamanho = 20 }: { d: string; tamanho?: number }) {
@@ -69,16 +69,19 @@ function Escolher({ aoLer }: { aoLer: (itens: ItemImport[], arquivo: string, ori
       let itens: ItemImport[];
       const cabeca = new Uint8Array(await f.slice(0, 4).arrayBuffer());
       if (/\.xls$/.test(nome)) throw new Error("xls");
-      if (/\.(xlsx|xlsm)$/.test(nome) || (cabeca[0] === 0x50 && cabeca[1] === 0x4b)) itens = planilhaParaItens(await lerXlsx(await f.arrayBuffer()), { todasEstantes: true });
+      if (/\.(xlsx|xlsm)$/.test(nome) || (cabeca[0] === 0x50 && cabeca[1] === 0x4b)) {
+        const linhas = await lerXlsx(await f.arrayBuffer());
+        itens = origem === "lista" ? planilhaPessoal(linhas) : planilhaParaItens(linhas, { todasEstantes: true });
+      }
       else {
         const conteudo = await lerComoTexto(f);
-        itens = /\.(csv|tsv)$/.test(nome) ? planilhaParaItens(lerCsv(conteudo), { todasEstantes: true }) : lerTextoQualquer(conteudo, { todasEstantes: true });
+        itens = origem === "lista" ? (/\.(csv|tsv)$/.test(nome) ? planilhaPessoal(lerCsv(conteudo)) : listaPessoal(conteudo)) : /\.(csv|tsv)$/.test(nome) ? planilhaParaItens(lerCsv(conteudo), { todasEstantes: true }) : lerTextoQualquer(conteudo, { todasEstantes: true });
       }
       if (!itens.length) throw new Error("vazio");
       aoLer(itens, f.name, nomeOrigem);
     } catch (e) {
       setErro(
-        (e as Error).message === "xls"
+        (e as Error).message.startsWith("revisar:") ? (e as Error).message.replace("revisar:", "Revise") : (e as Error).message === "xls"
           ? "Esse é o formato antigo do Excel (.xls). No Excel, use “Salvar como” .xlsx ou .csv e tente de novo."
           : (e as Error).message === "vazio"
             ? "Não encontramos livros nesse arquivo. Confira se é o arquivo exportado e tente de novo."
@@ -131,6 +134,7 @@ function Escolher({ aoLer }: { aoLer: (itens: ItemImport[], arquivo: string, ori
               )}
               {ativa ? (
                 <div className="mt-2 rounded-[16px] bg-papel p-4">
+                  {o.id === "lista" ? <div className="mb-3 rounded-xl bg-citacao-suave p-3 text-[13px] leading-relaxed text-citacao-tinta"><strong className="block">método menos confiável</strong> Planilhas e listas são mais propensas a erros de identificação e datas. Prefira o arquivo exportado pelo app de origem e revise os dados e as correspondências antes de finalizar.</div> : null}
                   <ol className="space-y-2 text-[14px] leading-snug text-tinta-suave">
                     {PASSOS[o.id as Origem].map((p, i) => (
                       <li key={i} className="flex gap-3">
@@ -149,14 +153,16 @@ function Escolher({ aoLer }: { aoLer: (itens: ItemImport[], arquivo: string, ori
                       <label htmlFor="lista" className="text-[13px] font-semibold text-ameixa">
                         Ou cole a lista
                       </label>
-                      <textarea id="lista" value={texto} onChange={(e) => setTexto(e.target.value)} rows={6} placeholder={"Torto arado - 14/04 ★★★★\nKindred - 20/05\nA hora da estrela"} className="mt-1.5 w-full resize-y rounded-[12px] border border-bege bg-creme-quente p-3 font-mono text-[13px] text-ameixa outline-none focus:border-bordo" />
+                      <textarea id="lista" value={texto} onChange={(e) => setTexto(e.target.value)} rows={6} placeholder={"Torto arado | 01/04/2026 | 14/04/2026 | 4\nKindred | 10/05/2026 | 20/05/2026 | 4,5"} className="mt-1.5 w-full resize-y rounded-[12px] border border-bege bg-creme-quente p-3 font-mono text-[13px] text-ameixa outline-none focus:border-bordo" />
                       <button
                         type="button"
                         disabled={!texto.trim()}
                         onClick={() => {
-                          const itens = lerTextoQualquer(texto, { todasEstantes: true });
-                          if (!itens.length) return setErro("Não encontramos livros na lista. Escreva um por linha.");
-                          aoLer(itens, "Lista colada", "Lista");
+                          try {
+                            const itens = listaPessoal(texto);
+                            if (!itens.length) return setErro("Não encontramos livros na lista.");
+                            aoLer(itens, "Lista colada", "Planilha ou lista");
+                          } catch (e) { setErro((e as Error).message.replace("revisar:", "Revise")); }
                         }}
                         className={`mt-2 ${botaoLinha}`}
                       >
@@ -256,6 +262,7 @@ function Resumo({ itens, arquivo, origem, voltar }: { itens: ItemImport[]; arqui
         </fieldset>
       ) : null}
 
+      {origem === "Planilha ou lista" ? <details className="mt-5 rounded-xl border border-linha p-3" open><summary className="cursor-pointer text-[14px] font-semibold text-bordo">conferir dados da planilha ({escolhidos.length})</summary><p className="mt-2 text-[12px] text-cinza">Confira título, datas e estrelas. Se houver algo errado, volte para corrigir o arquivo ou a lista.</p><div className="mt-2 max-h-64 overflow-y-auto divide-y divide-linha">{escolhidos.map((i,k)=><div key={k} className="py-2"><p className="text-[13px] font-semibold">{i.titulo}</p><p className="text-[11px] text-cinza">início: {i.iniciadoEm?.split("-").reverse().join("/")??"—"} · fim: {i.lidoEm?.split("-").reverse().join("/")??"—"} · estrelas: {i.nota??"—"}</p></div>)}</div></details> : null}
       <button type="button" disabled={!escolhidos.length} onClick={() => iniciar({ itens: escolhidos, arquivo, origem, duplicados })} className={`mt-7 ${botao}`}>
         Importar {escolhidos.length} {escolhidos.length === 1 ? "livro" : "livros"}
       </button>
@@ -292,6 +299,7 @@ function Revisar({ x }: { x: ItemFila }) {
           <span className="mt-1 block text-[12px] text-tinta-suave">
             {x.estado === "nao-achado" && !buscou ? "Não encontrado no catálogo" : opcoes.length > 1 ? "Escolha a edição abaixo" : opcoes.length ? "Confirme se é este" : ""}
             {x.item.nota ? ` · nota ${String(x.item.nota).replace(".", ",")}` : ""}
+            {x.item.iniciadoEm ? ` · começou em ${x.item.iniciadoEm.split("-").reverse().join("/")}` : ""}
             {x.item.lidoEm ? ` · lido em ${x.item.lidoEm.split("-").reverse().join("/")}` : ""}
           </span>
         </span>

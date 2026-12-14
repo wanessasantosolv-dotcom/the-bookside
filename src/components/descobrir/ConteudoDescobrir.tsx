@@ -13,7 +13,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CapaAuto } from "@/components/CapaAuto";
 import { AdicionarALista } from "@/components/descoberta/AdicionarALista";
 import { PeloClima, TextoDoLivro } from "@/components/descobrir/PeloClima";
-import { pistaDe } from "@/lib/livreiro-acervo";
 import { Busca, type BuscaControle } from "@/components/descoberta/Busca";
 import { useClassificacoes } from "@/lib/generos";
 import { useHidratado } from "@/components/PerfilHidratacao";
@@ -181,8 +180,8 @@ function UmaPorVez({ estantes }: { estantes: Awaited<ReturnType<typeof estantesD
   useEffect(() => {
     const pedidoDisponivel = pedido && indicacoes.lista.some((livro) => livro.id === pedido);
     if (fila === null && (!indicacoes.carregando || (indicacoes.lista.length && (!pedido || pedidoDisponivel)))) {
-      // primeiro os que o livreiro conhece, depois os que têm sinopse
-      const peso = (l: Indicacao) => (pistaDe(l.titulo) ? 2 : l.sinopse ? 1 : 0);
+      // prioriza os que já têm sinopse disponível
+      const peso = (l: Indicacao) => (l.sinopse ? 1 : 0);
       const ordenada = [...indicacoes.lista].sort((a, b) => peso(b) - peso(a));
       const i = pedido ? ordenada.findIndex((l) => l.id === pedido) : -1;
       setFila(
@@ -291,19 +290,18 @@ function UmaPorVez({ estantes }: { estantes: Awaited<ReturnType<typeof estantesD
         <div key={livro.id} className="mt-3 animate-subir rounded-3xl p-4 sm:p-6 lg:row-start-2 lg:grid lg:grid-cols-[104px_minmax(0,1fr)] lg:items-start lg:gap-x-4 lg:rounded-2xl lg:p-4 xl:grid-cols-[120px_minmax(0,1fr)] xl:p-5" style={{ background: `color-mix(in srgb, ${livro.cor ?? "var(--color-bordo)"} 17%, var(--color-creme-quente))` }}>
           <p className="inline-flex max-w-full rounded-pill bg-creme/85 px-3 py-1 text-[12px] font-semibold text-bordo lg:col-span-2 lg:mb-3 lg:justify-self-start"><span className="truncate">{livro.motivo || tipos[0] || "seleção do the bookside"}</span></p>
           <div className="mt-4 grid grid-cols-[120px_minmax(0,1fr)] items-start gap-x-4 sm:grid-cols-[170px_minmax(0,1fr)] lg:contents">
-            <Link href={`/livro/${livro.id}`} className="block min-w-0 lg:col-start-1 lg:row-start-2 lg:row-end-7">
+            <Link href={`/livro/${livro.id}`} className="block min-w-0 lg:col-start-1 lg:row-start-2 lg:row-end-8">
               <CapaAuto livro={livro} cor={livro.cor} className="w-full shadow-[0_18px_30px_-14px_rgba(43,20,32,.6)] [&>span:last-child]:hidden" />
             </Link>
             <div className="min-w-0 lg:col-start-2 lg:row-start-2">
               <Link href={`/livro/${livro.id}`} className="block break-words font-revista text-[26px] leading-[1.1] text-bordo sm:text-[34px] lg:text-[24px] lg:leading-[1.2]">{livro.titulo}</Link>
               <Link href={`/autor/${encodeURIComponent(livro.autor)}`} className="mt-1 block text-[13px] text-tinta-suave">{livro.autor}</Link>
               <p className="mt-0.5 text-xs text-cinza">{[tipos[0], livro.paginas ? `${livro.paginas} páginas` : ""].filter(Boolean).join(" · ")}</p>
-              <div className="mt-3 hidden sm:block lg:mt-2"><TextoDoLivro livro={livro} grande /></div>
             </div>
           </div>
-          <div className="mt-4 sm:hidden"><TextoDoLivro livro={livro} grande /></div>
+          <div className="mt-4 lg:col-start-2 lg:row-start-3 lg:mt-2"><TextoDoLivro key={livro.id} livro={livro} grande /></div>
           {leram.length ? (
-            <p className="mt-3 flex items-center gap-1.5 text-[12px] text-tinta-suave lg:col-start-2 lg:row-start-3">
+            <p className="mt-3 flex items-center gap-1.5 text-[12px] text-tinta-suave lg:col-start-2 lg:row-start-4">
               <span className="flex -space-x-1.5">
                 {leram.slice(0, 3).map((p) =>
                   p.foto ? (
@@ -317,13 +315,13 @@ function UmaPorVez({ estantes }: { estantes: Awaited<ReturnType<typeof estantesD
               {leram.length === 1 ? `${nomeDe(leram[0])} leu` : `${nomeDe(leram[0])} e mais ${leram.length - 1} leram`}
             </p>
           ) : null}
-          <div className="contents lg:col-start-2 lg:row-start-4 lg:block"><OQueAcharam livro={livro} /></div>
-          <div className="mt-4 flex items-center gap-2.5 lg:col-start-2 lg:row-start-5 lg:mt-3 lg:gap-2">
+          <div className="contents lg:col-start-2 lg:row-start-5 lg:block"><OQueAcharam livro={livro} /></div>
+          <div className="mt-4 flex items-center gap-2.5 lg:col-start-2 lg:row-start-6 lg:mt-3 lg:gap-2">
             <button type="button" onClick={() => responder("quero")} className="min-h-12 flex-1 rounded-pill bg-bordo px-5 text-[15px] font-semibold text-creme sm:max-w-[240px] lg:min-h-10 lg:max-w-[168px] lg:text-[14px]">Quero ler</button>
             <button type="button" aria-label="Já li" title="Já li" className={botao} onClick={() => responder("lido")}>{icone("M5 12.5l4.5 4.5L19 7.5")}</button>
             <button type="button" aria-label="Passar para a próxima indicação" title="Próxima" className={botao} onClick={() => responder(null)}>{icone("M5 12h14M13 6l6 6-6 6")}</button>
           </div>
-          <div className="mt-2 flex flex-wrap items-center gap-x-4 lg:col-start-2 lg:row-start-6 lg:mt-1">
+          <div className="mt-2 flex flex-wrap items-center gap-x-4 lg:col-start-2 lg:row-start-7 lg:mt-1">
             <Link href={`/livro/${livro.id}`} className="min-h-10 content-center text-[12px] font-semibold text-cinza lg:min-h-8">ver a página do livro</Link>
             <AdicionarALista livro={livro} />
           </div>

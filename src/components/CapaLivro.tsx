@@ -37,6 +37,12 @@ export function CapaLivro({
           src={capa}
           alt=""
           loading={carregarLogo ? "eager" : "lazy"}
+          onLoad={(e) => {
+            if (e.currentTarget.naturalWidth < 20 || e.currentTarget.naturalHeight < 20) {
+              setFalhou(capa);
+              if (capa) onFalha?.(capa);
+            }
+          }}
           onError={() => {
             setFalhou(capa);
             if (capa) onFalha?.(capa);

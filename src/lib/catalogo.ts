@@ -591,6 +591,7 @@ export async function pareceCapa(url: string): Promise<boolean> {
 async function procurarCapa(
   tituloCompleto: string,
   autorCompleto: string,
+  ignorar?: string,
 ): Promise<string> {
   const titulo = tituloCurto(tituloCompleto);
   const autor =
@@ -610,7 +611,7 @@ async function procurarCapa(
   const vistas = new Set<string>();
   const testar = async (urls: string[]) => {
     for (const u of urls.slice(0, 6)) {
-      if (vistas.has(u)) continue;
+      if (vistas.has(u) || u === ignorar) continue;
       vistas.add(u);
       if (await pareceCapa(u)) return u;
     }
@@ -723,8 +724,8 @@ export async function completarCapas() {
     if (achada === undefined || achada === l.capa) return l.capa;
     if (!l.capa) return achada || undefined;
     if (!capaAutomatica(l)) return l.capa;
-    // capa automática revista: usa a nova; sem nova, só tira a foto do Google
-    return achada || (l.capa.includes("books.google") ? undefined : l.capa);
+    // preserva a capa existente se nenhuma alternativa foi encontrada
+    return achada || l.capa;
   };
   if (livros.some((l) => nova(l) !== l.capa)) {
     usePerfil.setState({
@@ -774,8 +775,8 @@ export function useCapaDoLivro(
   const propria = l.capa && l.capa !== quebrada ? l.capa : undefined;
   const daEstante =
     daEstanteBruta && daEstanteBruta !== quebrada ? daEstanteBruta : undefined;
-  const guardada = guardadaBruta === quebrada ? undefined : guardadaBruta;
-  const falta = !propria && !daEstante && guardada === undefined;
+  const guardada = guardadaBruta && guardadaBruta !== quebrada ? guardadaBruta : undefined;
+  const falta = !!l.titulo.trim() && !propria && !daEstante && !guardada;
   const pedido = `${l.id}|${quebrada ?? ""}`;
   useEffect(() => {
     if (!falta || pedidosCapa.has(pedido)) return;
@@ -787,7 +788,8 @@ export function useCapaDoLivro(
         try {
           useCapas
             .getState()
-            .definir(l.id, await procurarCapa(l.titulo, l.autor));
+            .definir(l.id, await procurarCapa(l.titulo, l.autor, quebrada));
+          setTimeout(() => pedidosCapa.delete(pedido), 60000);
           return;
         } catch {
           await new Promise((ok) => setTimeout(ok, 4000));
@@ -795,7 +797,7 @@ export function useCapaDoLivro(
       }
       pedidosCapa.delete(pedido);
     });
-  }, [falta, pedido, l.id, l.titulo, l.autor]);
+  }, [falta, pedido, l.id, l.titulo, l.autor, quebrada]);
   return propria || daEstante || guardada || undefined;
 }
 

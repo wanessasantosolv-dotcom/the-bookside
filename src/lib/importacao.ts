@@ -237,7 +237,7 @@ export async function executarFila() {
           const { certo, opcoes } = await buscarItem(x.item).catch(() => ({ certo: undefined, opcoes: [] as LivroBusca[] }));
           const agora = useImportacao.getState();
           if (agora.atual?.id !== imp.id || agora.atual.situacao !== "importando") return;
-          if (!certo) return agora.mudarItem(x.chave, { estado: opcoes.length ? "revisar" : "nao-achado", opcoes: opcoes.slice(0, 6) });
+          if (!certo || (imp.origem === "Planilha ou lista" && !x.item.autor && !x.item.isbn)) return agora.mudarItem(x.chave, { estado: opcoes.length ? "revisar" : "nao-achado", opcoes: opcoes.slice(0, 6) });
           const r = gravarItem(x.item, certo, imp.duplicados);
           if (r.mudou) agora.guardarAntes(r.id, r.antes);
           agora.mudarItem(x.chave, { estado: r.mudou ? "importado" : "mantido", livroId: r.id, opcoes: undefined });

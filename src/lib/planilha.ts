@@ -6,7 +6,7 @@
  * O .xlsx é um zip com XML dentro: lemos o índice do zip, abrimos as partes
  * com o DecompressionStream do navegador e o XML com o DOMParser.
  */
-import { dataDoExcel, lerAnoSolto, lerArquivo, lerDataSolta, lerLista, ordemDaColuna, type EstanteImport, type ItemImport, type OrdemData } from "@/lib/importar";
+import { dataDoExcel, lerData, lerAnoSolto, lerArquivo, lerDataSolta, lerLista, ordemDaColuna, type EstanteImport, type ItemImport, type OrdemData } from "@/lib/importar";
 import type { FormatoLivro, Reacao } from "@/lib/perfil-store";
 
 // ───────── zip mínimo ─────────
@@ -206,9 +206,9 @@ const sem = (t: string) =>
 const colunas: Record<string, string[]> = {
   titulo: ["titulo", "title", "livro", "nome", "obra", "book", "book title", "nome do livro", "titulo do livro", "name"],
   autor: ["autor", "autora", "autoria", "author", "autores", "authors", "escritor", "escritora", "author name", "nome do autor", "creator"],
-  lidoEm: ["data", "lido em", "lidoem", "lida em", "read date", "data da leitura", "finished on", "finished at", "date completed", "completed", "terminei", "terminei em", "data de leitura", "date read", "data lido", "data de termino", "fim", "termino", "lido", "last date read", "dates read", "data leitura", "dt leitura", "date finished", "finished", "read at", "data fim", "data de conclusao", "concluido em"],
+  lidoEm: ["data", "lido em", "lidoem", "lida em", "read date", "data da leitura", "finished on", "finished at", "date completed", "completed", "terminei", "terminei em", "data de leitura", "date read", "data lido", "data de termino", "fim", "termino", "lido", "last date read", "dates read", "data leitura", "dt leitura", "date finished", "finished", "read at", "data fim", "data de fim", "data de conclusao", "concluido em"],
   iniciadoEm: ["comecei", "comecei em", "iniciadoem", "iniciado", "started on", "started at", "start date", "data de inicio da leitura", "inicio", "data de inicio", "date started", "iniciado em", "started", "data inicio", "dt inicio"],
-  nota: ["nota", "my rating", "rating", "estrelas", "avaliacao", "minha nota", "star rating", "stars", "minha avaliacao", "ranking", "score"],
+  nota: ["nota", "my rating", "rating", "numero de estrelas", "estrelas", "avaliacao", "minha nota", "star rating", "stars", "minha avaliacao", "ranking", "score"],
   paginas: ["paginas", "pages", "number of pages", "n paginas", "num paginas", "qtd paginas", "page count", "num pages", "numero de paginas"],
   resenha: ["resenha", "my review", "review", "comentario", "o que achei", "opiniao", "notes", "anotacoes"],
   personagem: ["personagem", "personagem favorita", "personagem favorito"],
@@ -405,6 +405,49 @@ export function planilhaParaItens(linhas: string[][], opcoes: { todasEstantes?: 
     });
   }
   return itens;
+}
+
+/**
+ * Formato pessoal, sem adivinhar colunas, datas, escalas de nota ou títulos.
+ * As exportações de outros apps continuam usando o importador tolerante.
+ */
+export function planilhaPessoal(linhas: string[][]): ItemImport[] {
+  const cab = linhas[0] ?? [];
+  const coluna = (campo: string) => cab.findIndex(h => colunas[campo].includes(sem(h)));
+  const [titulo, inicio, fim, estrelas] = ["titulo","iniciadoEm","lidoEm","nota"].map(coluna);
+  if ([titulo,inicio,fim,estrelas].some(i=>i<0)) throw new Error("revisar: use as colunas título, data de início, data de fim e estrelas na primeira linha.");
+  const autor=coluna("autor"), isbn=coluna("isbn"), isbn13=coluna("isbn13");
+  const erros:string[]=[];
+  const itens:ItemImport[]=[];
+  const data=(v:string)=>{
+    const br=v.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+    if(br)return lerData(br[1],br[2],br[3]);
+    const iso=v.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    return iso?lerData(iso[3],iso[2],iso[1]):undefined;
+  };
+  for(let i=1;i<linhas.length;i++){
+    const l=linhas[i];if(!l.some(x=>x.trim()))continue;
+    const v=(c:number)=>l[c]?.trim()??"";
+    const t=v(titulo),di=v(inicio),df=v(fim),n=v(estrelas);
+    const iniciadoEm=data(di),lidoEm=data(df);
+    const nota=n?(/^★{1,5}½?$/.test(n)?n.replace("½","").length+(n.endsWith("½")?.5:0):/^[0-5](?:[.,][05])?$/.test(n)?Number(n.replace(",",".")):NaN):undefined;
+    const problemas:string[]=[];
+    if(!t)problemas.push("título vazio");
+    if(di&&!iniciadoEm)problemas.push("data de início inválida");
+    if(df&&!lidoEm)problemas.push("data de fim inválida");
+    if(iniciadoEm&&lidoEm&&iniciadoEm>lidoEm)problemas.push("início depois do fim");
+    if(nota!==undefined&&(!Number.isFinite(nota)||nota<.5||nota>5))problemas.push("estrelas fora de 0,5 a 5");
+    if(problemas.length){erros.push(`linha ${i+1}: ${problemas.join(", ")}`);continue;}
+    itens.push({titulo:t.slice(0,200),autor:v(autor)||undefined,isbn:limparIsbn(v(isbn13))??limparIsbn(v(isbn)),iniciadoEm,lidoEm,nota,estante:lidoEm||nota?"lido":iniciadoEm?"lendo":"quero"});
+  }
+  if(erros.length)throw new Error("revisar: "+erros.slice(0,5).join("; ")+(erros.length>5?` e mais ${erros.length-5} linha(s)`:"")+". Corrija os dados e tente novamente.");
+  return itens;
+}
+
+export function listaPessoal(texto:string):ItemImport[]{
+  const linhas=texto.split(/\r?\n/).filter(l=>l.trim()).map(l=>l.split("|").map(c=>c.trim()));
+  if(linhas.some(l=>l.length!==4))throw new Error("revisar: cada linha precisa ter quatro campos separados por | (título | início | fim | estrelas).");
+  return planilhaPessoal([["título","data de início","data de fim","estrelas"],...linhas]);
 }
 
 // ───────── qualquer arquivo de texto (json de outros apps, csv sem extensão, lista) ─────────
