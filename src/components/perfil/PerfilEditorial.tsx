@@ -412,10 +412,10 @@ export function PerfilEditorial({
             {!proprio ? <div className="mx-auto mt-3 lg:max-w-[320px]">{acoesDela}</div> : null}
           </div>
 
-          <nav aria-label="Seções do perfil" className="mx-auto mt-4 flex max-w-[900px] border-b border-[var(--linha)]">
+          <nav aria-label="Seções do perfil" className="mx-auto mt-5 grid max-w-[900px] auto-cols-fr grid-flow-col gap-0.5 rounded-full border border-[var(--linha)] bg-[color-mix(in_srgb,var(--acc)_5%,var(--papel))] p-1 sm:gap-1 sm:p-1.5">
             {ABAS.filter(a => proprio || a.id !== "caderninho").map(a => (
               <button key={a.id} type="button" aria-current={marcada === a.id ? "page" : undefined} onClick={() => abrir(a.id)}
-                className={`min-h-12 min-w-0 flex-1 border-b-2 px-1 text-[12px] sm:text-[14px] ${marcada === a.id ? "border-[var(--acc)] font-semibold text-[var(--acc)]" : "border-transparent text-[var(--suave)] hover:text-[var(--acc)]"}`}>
+                className={`min-h-11 min-w-0 rounded-full px-0.5 text-center text-[11px] leading-tight font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--acc)] motion-reduce:transition-none min-[360px]:text-[12px] sm:px-4 sm:text-[14px] ${marcada === a.id ? "bg-[var(--acc)] text-[var(--papel)]" : "text-[var(--suave)] hover:bg-[color-mix(in_srgb,var(--acc)_8%,var(--papel))] hover:text-[var(--acc)]"}`}>
                 {a.nome}
               </button>
             ))}
