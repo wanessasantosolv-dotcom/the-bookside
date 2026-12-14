@@ -838,6 +838,7 @@ export type Novidade = {
   citacao?: string;
   etiqueta: string;
   href: string;
+  contexto?: "juntos";
 };
 
 /** convites do ler junto esperando a minha resposta (os de clube chegam por código) */
@@ -914,7 +915,7 @@ export async function novidades(): Promise<Novidade[]> {
       autor: c.convidada_por,
       texto: "te chamou pra ler junto",
       etiqueta: "convite",
-      href: "/juntos",
+      href: `/co-read/${c.leitura_id}`,
     });
   type CurtidaMin = { criado_em: string; autor: string; emoji?: string; atividade: AtivMin | AtivMin[] };
   for (const c of (curt.data ?? []) as unknown as CurtidaMin[]) {
@@ -925,6 +926,7 @@ export async function novidades(): Promise<Novidade[]> {
       autor: c.autor,
       texto: `${c.emoji && c.emoji !== "♥" ? `reagiu ${c.emoji} à` : "curtiu"} ${ehSolto(a.livro) ? "sua publicação" : `sua ${a.clube_id ? "ficha" : "leitura"} de ${a.livro.titulo}`}`,
       etiqueta: "curtida",
+      contexto: a.clube_id ? "juntos" : undefined,
       href: `/atividade/${a.id}`,
     });
   }
@@ -968,7 +970,7 @@ export async function novidades(): Promise<Novidade[]> {
       autor: e.criado_por,
       texto: `marcou "${e.titulo}" para ${new Date(e.quando).toLocaleDateString("pt-BR", { day: "numeric", month: "long" })}`,
       etiqueta: clube?.nome ?? "clube",
-      href: `/clubes/${e.clube_id}/agenda`,
+      href: `/clubes/${e.clube_id}`,
     });
   }
   const desde = new Date(Date.now() - 30 * 86_400_000).toISOString();
