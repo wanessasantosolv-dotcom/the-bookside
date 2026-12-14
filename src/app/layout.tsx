@@ -1,3 +1,4 @@
+import { AberturaApp } from "@/components/AberturaApp";
 import { Aparencia } from "@/components/Aparencia";
 import { PerguntaSeTerminou } from "@/components/PerguntaSeTerminou";
 import { Celebracao } from "@/components/Celebracao";
@@ -155,6 +156,7 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: scriptAparencia }} />
       </head>
       <body>
+        <AberturaApp />
         <PerfilHidratacao />
         <Aparencia />
         <Celebracao />

@@ -1,0 +1,49 @@
+/* Abertura institucional: as cores fixas combinam com o splash nativo do app instalado. */
+.tela {
+  --fundo: #721426;
+  --papel: #f6f0e5;
+  --manteiga: #f1dfa0;
+  --rosa: #ecaabb;
+  position: fixed; inset: 0; z-index: 1000;
+  display: grid; place-items: center;
+  padding: max(24px, env(safe-area-inset-top)) 24px max(24px, env(safe-area-inset-bottom));
+  background: var(--fundo); color: var(--papel);
+  transition: opacity .24s ease;
+  animation: seguranca 7s step-end forwards;
+}
+.saindo { opacity: 0; pointer-events: none; }
+.conteudo { display: flex; flex-direction: column; align-items: center; gap: 26px; }
+.cena { position: relative; width: 176px; height: 150px; transform-origin: center bottom; animation: surgir .55s cubic-bezier(.2,.8,.2,1) both; }
+.estrela {
+  position: absolute; z-index: 3; top: 2px; left: calc(50% - 24px); width: 48px; height: 48px;
+  background: var(--manteiga);
+  mask: url('/brand/simbolo-bordo.png') center/contain no-repeat;
+  -webkit-mask: url('/brand/simbolo-bordo.png') center/contain no-repeat;
+  animation: estrela .75s cubic-bezier(.22,.8,.2,1) both;
+}
+.livro { position: absolute; display: block; left: 7px; right: 7px; bottom: 10px; height: 79px; perspective: 300px; }
+.capa { position: absolute; inset: 7px -3px -3px; background: var(--rosa); border-radius: 7px 7px 13px 13px; transform: rotate(-1deg); }
+.esquerda, .direita, .folha { position: absolute; top: 0; bottom: 2px; width: 50%; background: var(--papel); display: flex; flex-direction: column; justify-content: center; gap: 7px; padding: 13px; }
+.esquerda { left: 0; border-radius: 8px 22px 8px 7px; transform: skewY(5deg); }
+.direita { right: 0; border-radius: 22px 8px 7px 8px; transform: skewY(-5deg); background: #e9e1ce; }
+.folha { right: 0; z-index: 2; background: var(--papel); border-radius: 22px 8px 7px 8px; transform-origin: left center; animation: virar .8s .12s ease-in-out both; backface-visibility: visible; }
+.esquerda i, .direita i, .folha i { display: block; height: 2px; border-radius: 6px; background: #721426; opacity: .42; }
+.esquerda i:last-child, .direita i:last-child, .folha i:last-child { width: 65%; }
+.marcador { position: absolute; top: -4px; right: 21px; width: 11px; height: 35px; z-index: 3; background: var(--manteiga); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 82%, 0 100%); }
+.brilho { position: absolute; top: 43px; right: 13px; width: 13px; height: 13px; background: var(--rosa); clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%); animation: surgir .45s .25s both; }
+.marca { width: clamp(185px, 44vw, 244px); height: 62px; background: var(--papel); mask: url('/brand/wordmark-creme.png') center/contain no-repeat; -webkit-mask: url('/brand/wordmark-creme.png') center/contain no-repeat; animation: surgir .45s .16s both; }
+.pontos { display: flex; gap: 7px; align-items: center; }
+.pontos i { width: 5px; height: 5px; border-radius: 50%; background: var(--manteiga); animation: pulso 1.15s ease-in-out infinite; }
+.pontos i:nth-child(2) { animation-delay: .15s; }
+.pontos i:nth-child(3) { animation-delay: .3s; }
+.sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+@keyframes surgir { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes estrela { from { opacity: 0; transform: translateY(24px) rotate(-35deg) scale(.45); } to { opacity: 1; transform: none; } }
+@keyframes virar { 0% { transform: skewY(-5deg) rotateY(0); } 65% { transform: rotateY(-148deg); } 100% { transform: skewY(5deg) rotateY(-180deg); opacity: 0; } }
+@keyframes pulso { 0%, 100% { opacity: .4; } 50% { opacity: 1; } }
+@keyframes seguranca { to { visibility: hidden; pointer-events: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .tela { transition: none; }
+  .cena, .estrela, .brilho, .marca, .pontos i { animation: none; }
+  .folha { display: none; }
+}
