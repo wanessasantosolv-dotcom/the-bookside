@@ -87,6 +87,7 @@ export function BibliotecaDoGato() {
   const [entrada, setEntrada] = useState("");
   const [escuro, setEscuro] = useState(false);
   const [fechada, setFechada] = useState(false);
+  const [opcoesAbertas, setOpcoesAbertas] = useState(false);
   const [chuva, setChuva] = useState(false);
   const relogio = useRef<ReturnType<typeof setTimeout> | null>(null);
   const busca = useRef<AbortController | null>(null);
@@ -310,6 +311,7 @@ export function BibliotecaDoGato() {
     setPose("ouvindo");
     depois(230, () => {
       setEstourada(null);
+      setOpcoesAbertas(false);
       setEscolhas(base);
       setFala(o.reacao);
       setRoteiro(seguir(roteiro, passo, o, lerHistorico().perguntas));
@@ -325,6 +327,7 @@ export function BibliotecaDoGato() {
     if (relogio.current) clearTimeout(relogio.current);
     if (volta.current) clearTimeout(volta.current);
     setFechada(false);
+    setOpcoesAbertas(false);
     respostas.current = [];
     setRoteiro(novoRoteiro());
     setPasso(0);
@@ -478,7 +481,6 @@ export function BibliotecaDoGato() {
         {ponto("xicara", "Xícara")}
         {ponto("estrela", "Deixar a estrela escolher")}
         {ponto("gato", "Fazer carinho no livreiro")}
-        {fase === "pergunta" && !fechada ? <div className={styles.balao} role="status">{falaDoLivreiro}</div> : null}
       </div>
 
       <div className={styles.topo}>
@@ -487,14 +489,22 @@ export function BibliotecaDoGato() {
       </div>
 
       {fechada ? <button type="button" className={styles.reabrir} onClick={() => setFechada(false)}>Voltar à conversa</button> : null}
-      <section className={styles.mesa} aria-label="Sua vez" hidden={fechada}>
+      <section className={styles.mesa} aria-label="Sua vez" hidden={fechada} data-expandida={opcoesAbertas ? "sim" : "nao"}>
         <button type="button" className={styles.fechar} onClick={() => setFechada(true)} aria-label="Fechar a conversa" title="Fechar a conversa"><span aria-hidden>×</span></button>
-        <div className={styles.falaMesa} role="status">{falaDoLivreiro}</div>
+        <div className={styles.cabecaConversa}>
+          <div className={styles.falaMesa} role="status">{falaDoLivreiro}</div>
+          {fase === "pergunta" && pergunta && pergunta.opcoes.length > 2 ? (
+            <button type="button" className={styles.expandirOpcoes} aria-expanded={opcoesAbertas}
+              aria-controls="livreiro-opcoes" onClick={() => setOpcoesAbertas(v => !v)}>
+              {opcoesAbertas ? "menos opções" : "mais opções"}
+            </button>
+          ) : null}
+        </div>
         {fase === "pergunta" && pergunta ? (
           <>
-            <div key={passo} className={styles.opcoes} data-muitas={pergunta.opcoes.length > 4 ? "sim" : "nao"}>
+            <div key={passo} id="livreiro-opcoes" className={styles.opcoes} data-muitas={pergunta.opcoes.length > 4 ? "sim" : "nao"}>
               {pergunta.opcoes.map((o, i) => (
-                <button key={o.texto} type="button" data-estourada={estourada === i ? "sim" : estourada === null ? "nao" : "outra"} className={styles.opcao} style={{ "--i": i } as CSSProperties} onClick={() => responder(o, i)}>
+                <button key={o.texto} type="button" data-estourada={estourada === i ? "sim" : estourada === null ? "nao" : "outra"} className={styles.opcao} style={{ "--i": i } as CSSProperties} disabled={estourada !== null} onClick={() => responder(o, i)}>
                   <span>{o.texto}</span>
                 </button>
               ))}
@@ -556,7 +566,7 @@ export function BibliotecaDoGato() {
 
         <form className={styles.escrever} onSubmit={(e) => { e.preventDefault(); escrever(); }}>
           <input value={entrada} onChange={(e) => setEntrada(e.target.value)} maxLength={300} placeholder={fase === "achados" ? "Peça outra coisa" : "Ou peça do seu jeito"} aria-label="Seu pedido ao livreiro" />
-          <button type="submit" disabled={!entrada.trim()} aria-label="Enviar">↑</button>
+          <button type="submit" disabled={!entrada.trim()} aria-label="Enviar"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="m4 4 16 8-16 8 3-8-3-8Zm3 8h13" /></svg></button>
         </form>
       </section>
       {/* a outra pose já fica em cache para a troca ser imediata */}

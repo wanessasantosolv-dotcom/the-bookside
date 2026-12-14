@@ -230,3 +230,69 @@
   .palco{transform:translateY(calc(var(--sobra,0px) * -1))!important}
   .mundo[data-fase="achados"]:not([data-fechada="sim"]) .palco{transform:translate(-50%,calc(var(--sobra,0px) * -1))!important}
 }
+
+/* Conversa compacta do Bookside: cenário e prateleiras continuam independentes. */
+.mesa {
+  --chat-papel: #f4f3ef;
+  --chat-branco: #fffefa;
+  --chat-tinta: #272725;
+  --chat-cinza: #64635f;
+  --chat-linha: #c9c5bc;
+  --vinho: #711427;
+  --mesa: var(--chat-papel);
+  color: var(--chat-tinta);
+  font-family: var(--font-sans);
+  background: var(--chat-papel);
+  border: 1px solid var(--chat-linha);
+  box-shadow: 0 -3px 18px #39221c18;
+  gap: 8px;
+  padding: 25px 16px 10px;
+  min-width: 0;
+  grid-template-columns: minmax(0,1fr);
+}
+.cabecaConversa { display:flex; align-items:center; justify-content:space-between; gap:10px; min-width:0; }
+.mesa .falaMesa { display:block; padding:0; flex:1; min-width:0; }
+.mesa .falaMesa .fala { background:none; box-shadow:none; padding:0; animation:none; }
+.mesa .falaMesa .fala::after { display:none; }
+.mesa .pergunta { font:600 16px/1.4 var(--font-sans); color:var(--chat-tinta); text-transform:lowercase; text-wrap:pretty; }
+.mesa .reacao, .mesa .reacao:only-child { font:400 13px/1.4 var(--font-sans); color:var(--chat-cinza); }
+.expandirOpcoes { color:var(--vinho); font-size:12px; font-weight:600; text-decoration:underline; text-underline-offset:3px; flex:none; min-height:44px; }
+.mesa .opcoes, .mesa .opcoes[data-muitas="sim"] { display:flex; gap:7px; flex-wrap:nowrap; overflow-x:auto; min-width:0; padding:3px 2px 5px; scrollbar-width:thin; scrollbar-color:var(--chat-linha) transparent; overscroll-behavior-x:contain; scroll-snap-type:x proximity; }
+.mesa[data-expandida="sim"] .opcoes { flex-wrap:wrap; overflow:visible; }
+.mesa .opcoes .opcao, .mesa .opcoes[data-muitas="sim"] .opcao { flex:0 0 auto; display:flex; justify-content:center; align-items:center; min-height:44px; max-width:100%; padding:7px 16px; border-radius:99px; border:1px solid var(--chat-linha); background:var(--chat-branco); box-shadow:none; color:var(--chat-tinta); font:500 14px/1.3 var(--font-sans); text-align:center; text-transform:lowercase; text-wrap:wrap; scroll-snap-align:start; }
+.mesa .opcoes .opcao[data-estourada="sim"] { background:var(--vinho); color:#fffefa; border-color:var(--vinho); }
+.mesa .opcao[data-estourada="outra"] { opacity:.6; }
+@media(hover:hover){.mesa .opcoes .opcao:hover:not(:disabled){border-color:var(--vinho);color:var(--vinho);background:#f5e4e9}}
+.mesa .passos { order:0; background:none; margin:0; width:100%; padding:0; min-height:12px; justify-content:space-between; }
+.mesa .passos i { height:3px; width:13px; background:var(--chat-linha); }
+.mesa .passos i[data-feito="sim"] { background:var(--vinho); }
+.mesa .passos button { min-height:30px; font-size:12px; }
+.mesa .escrever { width:100%; margin:0; gap:6px; }
+.mesa .escrever input { background:var(--chat-branco); border:1px solid var(--chat-linha); color:var(--chat-tinta); font:400 16px/1.2 var(--font-sans); }
+.mesa .escrever input::placeholder { color:var(--chat-cinza); text-transform:lowercase; }
+.mesa .escrever button { display:grid; place-items:center; }
+.mesa .escrever button svg { width:21px; height:21px; }
+.mesa .fechar { color:var(--chat-cinza); box-shadow:none; background:none; }
+.mesa .fechar:focus-visible, .mesa button:focus-visible, .mesa a:focus-visible, .mesa input:focus-visible { outline:2px solid var(--vinho); outline-offset:2px; }
+.mundo[data-fase="achados"] .mesa .ficha { background:var(--chat-branco); border-color:var(--chat-linha); }
+.mesa .ficha h2 { font:600 19px/1.25 var(--font-sans); color:var(--chat-tinta); }
+.mesa .autor,.mesa .contagemEstante { color:var(--chat-cinza); }
+.mesa .ajustes { flex-wrap:wrap; }
+.mesa .ajustes button,.mesa .maisIndicacoes,.mesa .paginasEstante button,.mesa .navegarLivro button { border-color:var(--chat-linha); background:var(--chat-branco); color:var(--chat-tinta); }
+@media(max-width:1023px){
+  .mundo[data-fase="pergunta"] .mesa { max-height:55%; border-radius:24px 24px 0 0; }
+  .mundo[data-fase="pergunta"] .mesa[data-expandida="sim"] { max-height:70%; }
+  .mundo[data-fase="pergunta"] .mesa .fechar { top:0; left:50%; right:auto; translate:-50% 0; width:52px; height:24px; }
+  .mundo[data-fase="pergunta"] .mesa .fechar span { display:none; }
+  .mundo[data-fase="pergunta"] .mesa .fechar::after { content:""; width:32px; height:4px; border-radius:99px; background:var(--chat-linha); }
+  .mundo[data-fase="achados"] .mesa .cabecaConversa { padding-right:30px; }
+}
+@media(min-width:1024px){
+  .mundo[data-fase="pergunta"] .mesa { left:36%; right:3%; bottom:20px; width:auto; padding:14px 16px; border-radius:18px; max-height:50%; overflow-y:auto; }
+  .mundo[data-fase="pergunta"] .mesa .cabecaConversa { padding-right:34px; }
+  .mundo[data-fase="pergunta"] .mesa .fechar { top:10px; right:8px; }
+  .mundo[data-fase="achados"] .mesa { background:var(--chat-papel); }
+}
+@media(max-width:1023px) and (orientation:landscape) and (max-height:550px){
+  .mundo[data-fase="pergunta"] .mesa { max-height:85%; }
+}
