@@ -60,3 +60,22 @@ export function ordenarRespostas<T extends { id: string; resposta_a?: string | n
   grupo(itens.filter(c => !vistos.has(c.id)));
   return ordem;
 }
+
+/** Agrupa uma conversa em tópicos, preservando respostas órfãs e evitando ciclos. */
+export function topicosDaConversa<T extends { id: string; resposta_a?: string | null }>(itens: T[]): { raiz: T; respostas: { c: T; nivel: number }[] }[] {
+  const grupos: { raiz: T; respostas: { c: T; nivel: number }[] }[] = [];
+  for (const item of ordenarRespostas(itens)) {
+    if (!item.nivel || !grupos.length) grupos.push({ raiz: item.c, respostas: [] });
+    else grupos[grupos.length - 1].respostas.push(item);
+  }
+  return grupos;
+}
+
+export function agruparBloqueadas(itens: { pagina: number; quantas: number }[]) {
+  const porPagina = new Map<number, number>();
+  for (const { pagina, quantas } of itens) {
+    if (Number.isFinite(pagina) && pagina > 0 && Number.isFinite(quantas) && quantas > 0)
+      porPagina.set(pagina, (porPagina.get(pagina) ?? 0) + quantas);
+  }
+  return [...porPagina].sort(([a], [b]) => a - b).map(([pagina, quantas]) => ({ pagina, quantas }));
+}

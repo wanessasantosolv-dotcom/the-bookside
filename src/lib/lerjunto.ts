@@ -324,9 +324,9 @@ export async function apagarLeitura(id: string) {
 }
 
 /** mensagens que ainda estão guardadas para mim: só quantas e de que página (nunca o texto) */
-export async function recadosGuardados(id: string): Promise<{ pagina: number; quantas: number }[]> {
+export async function recadosGuardados(id: string, avisarErro = false): Promise<{ pagina: number; quantas: number }[]> {
   const { data, error } = await db().rpc("recados_guardados", { l: id });
-  if (error) return [];
+  if (error) { if (avisarErro) throw error; return []; }
   return ((data ?? []) as { pagina: number; quantas: number | string }[]).map((x) => ({ pagina: x.pagina, quantas: Number(x.quantas) }));
 }
 

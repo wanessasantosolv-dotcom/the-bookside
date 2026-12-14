@@ -8,6 +8,7 @@ import { EncontroEmDestaque } from "@/components/clube/Fases";
 import { ListaDeMensagens } from "@/components/clube/Mensagem";
 import { ResumoDoClube } from "@/components/clube/ResumoDoClube";
 import { EscolhaDeSpoiler } from "@/components/Spoiler";
+import { useAtualizarConversa } from "@/components/leituras/ConversaLeitura";
 import { Avatar } from "@/components/social/Pessoas";
 import { Estrela } from "@/components/numeros/jornada/Pecas";
 import { ehAviso } from "@/lib/conversa";
@@ -71,6 +72,7 @@ export function Mural({ children }: { children?: ReactNode }) {
   const { clube, lendo, livros, progresso, eu, fase, encontro } = useClube();
   const destaque = fase === "lendo" || fase === "encontro" ? encontro : null;
   const lista = useConsulta(() => atividadesDoClube(clube.id), [clube.id]);
+  useAtualizarConversa(lista.recarregar);
   // a conversa de um livro já lido fica guardada na página dele
   const guardadas = new Set(livros.filter((l) => l.estado === "lido" && l.livro.id !== lendo?.livro.id).map((l) => l.livro.id));
   const mensagens = lista.dados?.filter((a) => !ehAviso(a) && !guardadas.has(a.livro.id));

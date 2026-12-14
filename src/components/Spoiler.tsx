@@ -3,6 +3,7 @@
 import { TextoComMencoes } from "@/components/comunidade/Mencoes";
 import { useState } from "react";
 import { lerMarca } from "@/lib/conversa";
+import { Cadeado } from "@/components/leituras/ConversaLeitura";
 
 /** a mesma escolha em toda conversa: tem spoiler ou não e, se tiver, a partir de que página aparece */
 export function EscolhaDeSpoiler({ ativo, aoAtivar, pagina, aoMudarPagina }: { ativo: boolean; aoAtivar: (v: boolean) => void; pagina: string; aoMudarPagina: (v: string) => void }) {
@@ -10,16 +11,16 @@ export function EscolhaDeSpoiler({ ativo, aoAtivar, pagina, aoMudarPagina }: { a
     <div className="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-[12px] text-cinza">
       <div role="radiogroup" aria-label="a mensagem tem spoiler?" className="flex rounded-full bg-linha/60 p-0.5">
         {([[false, "sem spoiler"], [true, "com spoiler"]] as const).map(([v, nome]) => (
-          <button key={nome} type="button" role="radio" aria-checked={ativo === v} onClick={() => aoAtivar(v)} className={`min-h-8 rounded-full px-3 text-[12px] font-bold ${ativo === v ? "bg-bordo text-creme" : "text-cinza"}`}>{nome}</button>
+          <button key={nome} type="button" role="radio" aria-checked={ativo === v} onClick={() => aoAtivar(v)} className={`min-h-8 rounded-full px-3 text-[12px] font-bold ${ativo === v ? "bg-bordo text-creme" : "text-cinza"}`}>{v ? <Cadeado className="mr-1 inline size-3.5" /> : null}{nome}</button>
         ))}
       </div>
       {ativo ? (
         <label className="flex items-center gap-1.5">
-          aparece a partir da pág.
+          Libera na pág.
           <input inputMode="numeric" value={pagina} onChange={(e) => aoMudarPagina(e.target.value.replace(/\D/g, "").slice(0, 5))} placeholder="?" aria-label="a partir de que página a mensagem aparece" className="h-8 w-14 rounded-full border border-linha bg-transparent text-center !text-[16px] text-ameixa outline-none focus:border-bordo" />
         </label>
       ) : (
-        <span>todo mundo vê</span>
+        <span>Visível para todos</span>
       )}
     </div>
   );
@@ -36,11 +37,11 @@ export function TextoComSpoiler({ texto, proprio, cheguei }: { texto: string; pr
   if (!pagina) return <TextoComMencoes texto={limpo} />;
   const passou = typeof cheguei === "number" && cheguei >= pagina;
   if (proprio || passou || aberto) return <><span className="mr-1 text-[11px] font-bold text-bordo">pág. {pagina}</span><TextoComMencoes texto={limpo} /></>;
-  const chip = "inline-flex min-h-7 items-center rounded-full bg-linha/60 px-2.5 align-middle text-[12px] font-bold text-bordo";
-  if (typeof cheguei === "number") return <span className={chip}>spoiler · abre na pág. {pagina}</span>;
+  const chip = "inline-flex min-h-8 items-center gap-1.5 rounded-lg bg-rosa-fundo/60 px-2.5 align-middle text-[12px] font-bold text-bordo";
+  if (typeof cheguei === "number") return <span className={chip}><Cadeado /> Bloqueado até a pág. {pagina}</span>;
   return (
     <span role="button" tabIndex={0} className={`${chip} cursor-pointer`} onClick={(e) => { e.preventDefault(); e.stopPropagation(); setAberto(true); }} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); e.stopPropagation(); setAberto(true); } }}>
-      spoiler da pág. {pagina} · toque para ver
+      <Cadeado /> Spoiler da pág. {pagina} · toque para ver
     </span>
   );
 }

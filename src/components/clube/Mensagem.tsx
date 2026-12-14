@@ -2,8 +2,8 @@
 
 import { EMOJIS } from "@/lib/reacoes";
 import { useEffect, useMemo, useState } from "react";
-import { nomeCurto, useClube } from "@/components/clube/Contexto";
-import { Lacre } from "@/components/clube/Lacre";
+import { useClube } from "@/components/clube/Contexto";
+import { Cadeado, ConversaBloqueada, OrdemConversa, useAtualizarConversa } from "@/components/leituras/ConversaLeitura";
 import { Estrela } from "@/components/numeros/jornada/Pecas";
 import { Avatar } from "@/components/social/Pessoas";
 import type { Progresso } from "@/lib/clubes";
@@ -54,10 +54,12 @@ const chip = (on: boolean) =>
 function Mensagem({ a, reacoes, aoMudar, rompida, corrido, cheguei }: { a: Atividade; reacoes: Reacoes; aoMudar: () => void; rompida: boolean; corrido?: boolean; cheguei: number | null }) {
   const { membros, eu } = useClube();
   const { marca, texto } = marcaDe(a);
-  const quem = (id: string) => (id === eu ? "você" : (nomeCurto(membros.find((m) => m.usuario_id === id)?.pessoa.nome) || "alguém").toLowerCase());
+  const quem = (id: string) => (id === eu ? "você" : (membros.find((m) => m.usuario_id === id)?.pessoa.nome || "alguém"));
   const pessoaDe = (id: string) => membros.find((m) => m.usuario_id === id)?.pessoa ?? null;
   const pagina = marca?.tipo === "pagina" ? marca.pagina : null;
   const [respondendo, setRespondendo] = useState(false);
+  const [mostrarRespostas, setMostrarRespostas] = useState(false);
+  const [limiteRespostas, setLimiteRespostas] = useState(10);
   const [respostaA, setRespostaA] = useState<Comentario | null>(null);
   const [enviando, setEnviando] = useState(false);
   const [curtindo, setCurtindo] = useState(false);
@@ -65,10 +67,10 @@ function Mensagem({ a, reacoes, aoMudar, rompida, corrido, cheguei }: { a: Ativi
   const marcaPai = lerMarca(respostaA?.texto).marca;
   const minimo = Math.max(pagina ?? 0, marcaPai?.tipo === "pagina" ? marcaPai.pagina : 0);
   function abrirResposta(r: Comentario | null) {
-    setRespostaA(r); setRespondendo(true);
+    setRespostaA(r); setRespondendo(true); setMostrarRespostas(true);
     const m = lerMarca(r?.texto).marca;
     const p = Math.max(pagina ?? 0, m?.tipo === "pagina" ? m.pagina : 0);
-    if (p) { setSpoiler(true); setPaginaDaResposta(String(p)); }
+    setSpoiler(p > 0); setPaginaDaResposta(p ? String(p) : "");
   }
   async function gostar(r: Comentario) {
     if (curtindo || !eu) return;
@@ -82,6 +84,10 @@ function Mensagem({ a, reacoes, aoMudar, rompida, corrido, cheguei }: { a: Ativi
   const [escolha, setEscolha] = useState<string | null | undefined>(undefined);
   const [abrindo, setAbrindo] = useState(false);
   const [erro, setErro] = useState(false);
+  useEffect(() => {
+    const hash = window.location.hash;
+    if (reacoes.respostas.some(r => hash === "#comentario-" + r.id)) { setMostrarRespostas(true); setLimiteRespostas(reacoes.respostas.length); }
+  }, [reacoes.respostas.length]);
 
   const doBanco = reacoes.gente.find((r) => r.autor === eu);
   const noBanco = doBanco ? doBanco.emoji ?? "♥" : null;
@@ -136,7 +142,8 @@ function Mensagem({ a, reacoes, aoMudar, rompida, corrido, cheguei }: { a: Ativi
       <div className="min-w-0 flex-1">
         <p className="flex flex-wrap items-baseline gap-x-1.5 text-[13px]">
           <b className="font-semibold text-tinta">{quem(a.autor)}</b>
-          <span className="text-[12px] text-cinza">{[pagina ? `pág. ${pagina}` : null, quando(a.criado_em)].filter(Boolean).join(" · ")}</span>
+          <span className="text-[12px] text-cinza">{quando(a.criado_em)}</span>
+          {pagina ? <span className="inline-flex items-center gap-1 rounded-lg bg-rosa-fundo/60 px-2 py-1 text-[11px] font-semibold text-bordo"><Cadeado className="size-3"/> spoiler · pág. {pagina}</span> : null}
           {rompida ? <span className="text-[12px] font-semibold text-bordo">acabou de abrir</span> : null}
         </p>
         <p className="mt-0.5 text-[14px] leading-relaxed whitespace-pre-line text-tinta"><TextoComMencoes texto={texto} /></p>
@@ -166,15 +173,16 @@ function Mensagem({ a, reacoes, aoMudar, rompida, corrido, cheguei }: { a: Ativi
             ))}
           </div>
         ) : null}
-        {reacoes.respostas.length ? (
+        {reacoes.respostas.length ? <button type="button" aria-expanded={mostrarRespostas} onClick={() => setMostrarRespostas(v => !v)} className="mt-1 min-h-9 text-xs font-semibold text-bordo">{mostrarRespostas ? "Ocultar" : "Ver"} {reacoes.respostas.length} {reacoes.respostas.length === 1 ? "resposta" : "respostas"}</button> : null}
+        {mostrarRespostas && reacoes.respostas.length ? (
           <ul className="mt-2 space-y-2 border-l-2 border-linha pl-2.5">
-            {ordenarRespostas(reacoes.respostas).map(({ c: r, nivel }) => {
+            {ordenarRespostas(reacoes.respostas).slice(0, limiteRespostas).map(({ c: r, nivel }) => {
               const pai = reacoes.respostas.find(c => c.id === r.resposta_a);
               const curtidas = reacoes.curtidas.filter(c => c.comentario_id === r.id);
               const gostei = curtidas.some(c => c.autor === eu);
               const m = lerMarca(r.texto).marca;
               const bloqueada = m?.tipo === "pagina" && r.autor !== eu && (cheguei === null || cheguei < m.pagina);
-              return <li key={r.id} id={`comentario-${r.id}`} style={{ marginLeft: Math.min(nivel, 2) * 12 }} className="flex scroll-mt-24 gap-2 text-[13px] leading-relaxed text-tinta">
+              return <li key={r.id} id={`comentario-${r.id}`} style={{ marginLeft: Math.min(nivel, 1) * 8 }} className="flex scroll-mt-24 gap-2 text-[13px] leading-relaxed text-tinta">
                 <span className="flex-none"><Avatar pessoa={pessoaDe(r.autor)} tamanho={22} /></span>
                 <div className="min-w-0 flex-1">
                   <p><b>{quem(r.autor)}</b>{pai ? <span className="ml-2 text-[11px] text-cinza">respondendo a {quem(pai.autor)}</span> : null}</p>
@@ -188,6 +196,7 @@ function Mensagem({ a, reacoes, aoMudar, rompida, corrido, cheguei }: { a: Ativi
             })}
           </ul>
         ) : null}
+        {mostrarRespostas && reacoes.respostas.length > limiteRespostas ? <button type="button" onClick={() => setLimiteRespostas(v => v + 10)} className="min-h-9 text-xs font-semibold text-bordo">Ver mais respostas</button> : null}
         {respondendo ? (
           <form
             onSubmit={(e) => {
@@ -216,18 +225,23 @@ const GUARDADOS = "bookside-lacres";
 
 /** a conversa: o que passa da sua página fica numa gaveta, em ordem de página; quando abre, vem para o topo */
 export function ListaDeMensagens({ mensagens, meu, className = "", corrido = false }: { mensagens: Atividade[]; meu: Progresso | undefined; className?: string; corrido?: boolean }) {
-  const { membros, eu } = useClube();
+  const { eu } = useClube();
   const ids = mensagens.map((m) => m.id);
   const reacoes = useConsulta(async () => { const r = await reacoesDe(ids); return { ...r, curtidasComentarios: await curtidasComentarios(r.respostas.map(c => c.id)) }; }, [ids.join()]);
   const [abertas, setAbertas] = useState<string[]>([]);
   const [rompidas, setRompidas] = useState<string[]>([]);
-  const [gaveta, setGaveta] = useState<boolean | null>(null);
+  const [limite, setLimite] = useState(20);
   const [porPagina, setPorPagina] = useState(false);
 
-  useEffect(() => { if (!reacoes.dados) return; const h = window.location.hash; if (h.startsWith("#comentario-") || h.startsWith("#atividade-")) requestAnimationFrame(() => document.getElementById(h.slice(1))?.scrollIntoView({ block: "center" })); }, [reacoes.dados]);
+  useAtualizarConversa(reacoes.recarregar, ids.length > 0);
+  useEffect(() => { if (!reacoes.dados) return; const h = window.location.hash; if (h.startsWith("#comentario-") || h.startsWith("#atividade-")) { setLimite(mensagens.length); requestAnimationFrame(() => requestAnimationFrame(() => document.getElementById(h.slice(1))?.scrollIntoView({ block: "center" }))); } }, [!!reacoes.dados]);
   const cheguei = ateOnde(meu);
   const trancados = trancadosDe(mensagens, eu, meu, abertas);
   const fechados = trancados.map((r) => r.id).join();
+  const respostasBloqueadas = (reacoes.dados?.respostas ?? []).flatMap(r => {
+    const marca = lerMarca(r.texto).marca;
+    return marca?.tipo === "pagina" && r.autor !== eu && (cheguei === null || cheguei < marca.pagina) ? [{pagina: marca.pagina, quantas: 1}] : [];
+  });
 
   // lembra o que estava lacrado, para marcar o que abriu desde a última visita
   useEffect(() => {
@@ -245,13 +259,6 @@ export function ListaDeMensagens({ mensagens, meu, className = "", corrido = fal
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fechados, ids.join(), !!meu]);
 
-  const nome = (id: string) => (nomeCurto(membros.find((m) => m.usuario_id === id)?.pessoa.nome) || "alguém").toLowerCase();
-  const pessoaDe = (id: string) => membros.find((m) => m.usuario_id === id)?.pessoa ?? null;
-  // uma linha por pessoa e página, da mais perto para a mais longe
-  const linhas = new Map<string, Trancado[]>();
-  for (const r of [...trancados].sort((a, b) => a.pagina - b.pagina)) linhas.set(`${r.pagina}-${r.autor}`, [...(linhas.get(`${r.pagina}-${r.autor}`) ?? []), r]);
-  const aberta = gaveta ?? linhas.size <= 3;
-
   const paginaDe = (a: Atividade) => {
     const { marca } = marcaDe(a);
     return marca?.tipo === "pagina" ? marca.pagina : null;
@@ -261,7 +268,7 @@ export function ListaDeMensagens({ mensagens, meu, className = "", corrido = fal
     ? [...livres].sort((a, b) => (paginaDe(a) ?? Infinity) - (paginaDe(b) ?? Infinity))
     : [...livres].sort((a, b) => Number(rompidas.includes(b.id)) - Number(rompidas.includes(a.id)));
   const abriram = livres.filter((a) => rompidas.includes(a.id)).length;
-  const comOrdem = livres.filter((a) => paginaDe(a)).length > 1;
+  const comOrdem = livres.length > 1;
 
   return (
     <div className={className}>
@@ -270,56 +277,13 @@ export function ListaDeMensagens({ mensagens, meu, className = "", corrido = fal
           <Estrela className="size-3.5 flex-none" /> {abriram === 1 ? "abriu 1 recado pra você" : `abriram ${abriram} recados pra você`}
         </p>
       ) : null}
-      {linhas.size ? (
-        <div className="mt-3 rounded-2xl bg-[color-mix(in_srgb,var(--color-bordo)_9%,var(--color-creme-quente))] px-3.5">
-          <button type="button" aria-expanded={aberta} onClick={() => setGaveta(!aberta)} className="flex min-h-11 w-full items-center justify-between gap-2 text-left text-[13px] font-semibold text-bordo">
-            <span className="flex items-center gap-2">
-              <Lacre className="size-7" />
-              <span>
-              {trancados.length === 1 ? "1 recado esperando você" : `${trancados.length} recados esperando você`}
-              {aberta ? "" : ` · próximo na pág. ${Math.min(...trancados.map((t) => t.pagina))}`}
-              </span>
-            </span>
-            <span aria-hidden>{aberta ? "⌃" : "⌄"}</span>
-          </button>
-          {aberta ? (
-            <ul className="pb-1">
-              {[...linhas.values()].map((dele) => (
-                <li key={dele[0].id} className="flex min-h-11 flex-wrap items-center gap-x-2 border-t border-linha py-1.5 text-[13px]">
-                  <b className="w-16 flex-none font-semibold text-bordo">pág. {dele[0].pagina}</b>
-                  <span className="flex-none"><Avatar pessoa={pessoaDe(dele[0].autor)} tamanho={22} /></span>
-                  <span className="min-w-0 flex-1 text-cinza">
-                    <b className="font-semibold text-tinta">{nome(dele[0].autor)}</b> deixou {dele.length === 1 ? "um recado" : `${dele.length} recados`}
-                  </span>
-                  {cheguei === null ? (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const ids = dele.map((r) => r.id);
-                        setAbertas((a) => [...a, ...ids]);
-                        setRompidas((r) => [...r, ...ids]);
-                      }}
-                      className="min-h-9 text-[12px] font-semibold text-bordo underline underline-offset-4"
-                    >
-                      já passei
-                    </button>
-                  ) : (
-                    <Lacre />
-                  )}
-                </li>
-              ))}
-            </ul>
-          ) : null}
-        </div>
-      ) : null}
-      {comOrdem ? (
-        <div className="mt-3 flex gap-1.5">
-          <button type="button" aria-pressed={!porPagina} onClick={() => setPorPagina(false)} className={chip(!porPagina)}>mais recentes</button>
-          <button type="button" aria-pressed={porPagina} onClick={() => setPorPagina(true)} className={chip(porPagina)}>por página</button>
-        </div>
-      ) : null}
+      <ConversaBloqueada itens={[...trancados.map(t => ({ pagina: t.pagina, quantas: 1 })), ...respostasBloqueadas]} paginaAtual={cheguei}/>
+      {cheguei === null && trancados.length ? <div className="mb-3 text-xs text-cinza">Seu progresso está em capítulos. Registre a página equivalente para liberar mensagens ou confirme que já passou pelo trecho:
+        {[...new Set(trancados.map(t => t.pagina))].sort((a,b)=>a-b).map(p => <button key={p} type="button" className="block min-h-9 font-semibold text-bordo" onClick={() => { const ids = trancados.filter(t=>t.pagina<=p).map(t=>t.id); setAbertas(v=>[...new Set([...v,...ids])]); setRompidas(v=>[...new Set([...v,...ids])]); }}>Já passei da pág. {p}</button>)}
+      </div> : null}
+      {comOrdem ? <OrdemConversa porPagina={porPagina} mudar={v => { setPorPagina(v); setLimite(20); }} /> : null}
       <ul className={corrido ? "mt-2" : "mt-2 space-y-2.5"}>
-        {ordenadas.map((a) => (
+        {ordenadas.slice(0, limite).map((a) => (
           <Mensagem
             key={a.id}
             a={a}
@@ -336,6 +300,7 @@ export function ListaDeMensagens({ mensagens, meu, className = "", corrido = fal
           />
         ))}
       </ul>
+      {ordenadas.length > limite ? <button type="button" className="mt-2 min-h-10 w-full text-sm font-semibold text-bordo" onClick={() => setLimite(v => v+20)}>Ver mais conversas</button> : null}
     </div>
   );
 }

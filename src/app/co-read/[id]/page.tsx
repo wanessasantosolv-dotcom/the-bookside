@@ -23,7 +23,6 @@ import {
 import {
   useEffect,
   useMemo,
-  useRef,
   useState,
 } from "react";
 import {
@@ -52,11 +51,12 @@ import {
   Envelope,
   IconeReacao,
   REACOES,
-  coresDasLeitoras,
   nomeDaReacao,
   ordemDasLeitoras,
 } from "@/components/coread/Marca";
 import { EscolhaDeSpoiler } from "@/components/Spoiler";
+import { Cadeado, ConversaBloqueada, OrdemConversa, useAtualizarConversa } from "@/components/leituras/ConversaLeitura";
+import { topicosDaConversa, agruparBloqueadas } from "@/lib/conversa";
 import {
   type Coread,
   concluidaPorTodas,
@@ -111,7 +111,7 @@ import {
 /* ───────── pequenos pedaços ───────── */
 function SeletorReacao({ onEscolher, fechar }: { onEscolher: (t: TipoReacao) => void; fechar: () => void }) {
   return (
-    <div role="menu" className="absolute z-30 mt-2 w-[250px] rounded-[6px] border border-linha bg-papel p-1.5 shadow-[0_12px_30px_-14px_rgba(43,20,32,.4)]">
+    <div role="menu" className="absolute z-30 mt-2 w-[min(220px,65vw)] rounded-[6px] border border-linha bg-papel p-1.5 shadow-[0_12px_30px_-14px_rgba(43,20,32,.4)]">
       {REACOES.map((r) => (
         <button
           key={r.id}
@@ -149,11 +149,12 @@ function Leitura() {
       const c = await pessoasPorId([minha.convidada_por ?? l.criado_por]);
       return { l, recados: [], reacoes: [], guardados: [], convidante: c.get(minha.convidada_por ?? l.criado_por) ?? null };
     }
-    const [recados, reacoes, guardados] = await Promise.all([recadosDe(id), reacoesDe(id), recadosGuardados(id)]);
+    const [recados, reacoes, guardados] = await Promise.all([recadosDe(id), reacoesDe(id), recadosGuardados(id, true).catch(() => null)]);
     return { l, recados, reacoes, guardados, convidante: null };
   }, [id, eu]);
 
   const l = consulta.dados?.l ?? null;
+  useAtualizarConversa(consulta.recarregar, !!l);
   const minha = l?.pessoas.find((p) => p.usuario_id === eu);
   const daEstante = l ? livroNaEstante(meusLivros, l.livro) : undefined;
 
@@ -465,11 +466,10 @@ function Conversa({
   eu: string | null;
   recados: Recado[];
   reacoes: Reacao[];
-  guardados: { pagina: number; quantas: number }[];
+  guardados: { pagina: number; quantas: number }[] | null;
   recarregar: () => void;
 }) {
   const total = totalDe(l);
-  const cores = coresDasLeitoras(l.pessoas);
   const minha = l.pessoas.find((p) => p.usuario_id === eu)!;
   const protegida = l.sem_spoiler !== false;
   const [texto, setTexto] = useState("");
@@ -482,22 +482,43 @@ function Conversa({
   const [erroConversa, setErroConversa] = useState("");
   const [ocupadoReacao, setOcupadoReacao] = useState(false);
   const participantes = useMemo(() => l.pessoas.filter(p => p.estado !== "convidada").flatMap(p => p.pessoa ? [p.pessoa] : []), [l.pessoas]);
-  const fim = useRef<HTMLDivElement>(null);
-  const totalGuardadas = guardados.reduce((s, g) => s + g.quantas, 0);
+  const [porPagina, setPorPagina] = useState(false);
+  const [limite, setLimite] = useState(20);
+  const [abertos, setAbertos] = useState<string[]>([]);
+  const [limitesRespostas, setLimitesRespostas] = useState<Record<string, number>>({});
   const fechada = encerrada(l);
 
   const minhaPag = minha.terminou ? total || minha.pagina : minha.pagina;
   const reacoesDe = (rid: string) => reacoes.filter((r) => r.recado_id === rid);
 
+  // Proteção adicional na interface mesmo quando há uma versão antiga das políticas do banco.
+  const bloqueados = recados.filter(r => r.autor !== eu && !minha.terminou && r.pagina != null && r.pagina > minhaPag);
+  const livres = recados.filter(r => !bloqueados.some(b => b.id === r.id));
+  const porPaginaLocal = agruparBloqueadas(bloqueados.map(r => ({ pagina: r.pagina!, quantas: 1 })));
+  const paginasBloqueadas = new Map((guardados ?? []).map(g => [g.pagina, g.quantas]));
+  for (const g of porPaginaLocal) paginasBloqueadas.set(g.pagina, Math.max(g.quantas, paginasBloqueadas.get(g.pagina) ?? 0));
+  const topicos = topicosDaConversa(livres).sort((a,b) => {
+    const recente = (t: typeof a) => Math.max(Date.parse(t.raiz.criado_em), ...t.respostas.map(r => Date.parse(r.c.criado_em)));
+    return (porPagina ? (a.raiz.pagina ?? Infinity) - (b.raiz.pagina ?? Infinity) : 0) || recente(b) - recente(a);
+  });
   useEffect(() => {
-    const alvo = window.location.hash.startsWith("#recado-") ? document.getElementById(window.location.hash.slice(1)) : null;
-    if (alvo) alvo.scrollIntoView({ block: "center" }); else fim.current?.scrollIntoView({ block: "nearest" });
-  }, [recados.length]);
+    const hash = window.location.hash;
+    if (!hash.startsWith("#recado-")) return;
+    const alvo = hash.slice(8);
+    const topico = topicos.find(t => t.raiz.id === alvo || t.respostas.some(r => r.c.id === alvo));
+    if (!topico) return;
+    setLimite(v => Math.max(v, topicos.indexOf(topico)+1));
+    setAbertos(v => v.includes(topico.raiz.id) ? v : [...v, topico.raiz.id]);
+    setLimitesRespostas(v => ({...v, [topico.raiz.id]: topico.respostas.length}));
+    requestAnimationFrame(() => requestAnimationFrame(() => document.getElementById(hash.slice(1))?.scrollIntoView({ block: "center" })));
+    // somente ao abrir o link, nunca ao chegar um recado novo
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [l.id, recados.some(r => typeof window !== "undefined" && window.location.hash === "#recado-" + r.id)]);
 
   const minimo = respostaA?.pagina ?? 0;
   const paginaDoSpoiler = paginaRef ?? (minhaPag ? String(Math.max(minhaPag, minimo)) : minimo ? String(minimo) : "");
   // com página 0 a pessoa ainda não começou: precisa dizer a partir de onde vale
-  const faltaPagina = spoiler && paginaDoSpoiler === "";
+  const faltaPagina = (spoiler || minimo > 0) && (!Number(paginaDoSpoiler) || Number(paginaDoSpoiler) < minimo);
 
   async function enviar() {
     if (!texto.trim() || faltaPagina || enviando) return;
@@ -530,32 +551,39 @@ function Conversa({
   const nome = (u: string) => (u === eu ? "você" : nomeDe(l.pessoas.find((p) => p.usuario_id === u)?.pessoa));
 
   return (
-    <section aria-label="conversa" className="min-w-0">
+    <section aria-label="conversa" className="min-w-0 rounded-3xl border border-linha bg-creme-quente p-3 sm:p-5">
       <div className="flex items-baseline justify-between gap-3">
         <Titulo>conversa</Titulo>
-        {totalGuardadas ? <p className="text-[12px] text-cinza">✉ {totalGuardadas} {totalGuardadas === 1 ? "guardada para você" : "guardadas para você"}</p> : null}
+        <span className="text-xs text-cinza">{livres.length} {livres.length === 1 ? "mensagem" : "mensagens"} visíveis</span>
       </div>
-      {recados.length ? (
+      {guardados === null ? <p role="status" className="my-2 text-xs text-cinza">Não foi possível consultar todas as mensagens bloqueadas. Seus spoilers continuam protegidos.</p> : null}
+      <ConversaBloqueada itens={[...paginasBloqueadas].map(([pagina, quantas]) => ({pagina, quantas}))} paginaAtual={minha.terminou ? Infinity : minhaPag}/>
+      {topicos.length ? <OrdemConversa porPagina={porPagina} mudar={v => { setPorPagina(v); setLimite(20); }} /> : null}
+      {topicos.length ? (
         <ul className="mt-3 space-y-3">
-          {recados.map((r) => {
+          {topicos.slice(0, limite).map(t => {
+            const expandido = abertos.includes(t.raiz.id);
+            const linha = (r: Recado) => {
             const meu = r.autor === eu;
             const autor = l.pessoas.find((p) => p.usuario_id === r.autor)?.pessoa ?? null;
             const rs = reacoesDe(r.id);
             const tipos = [...new Set(rs.map((x) => x.tipo))].filter(t => t !== "amei");
-            const pai = r.resposta_a ? recados.find(c => c.id === r.resposta_a) : null;
+            const pai = r.resposta_a ? livres.find(c => c.id === r.resposta_a) : null;
             const amei = rs.some(x => x.tipo === "amei" && x.autor === eu);
             return (
-              <li key={r.id} id={`recado-${r.id}`} className={`flex scroll-mt-24 items-end gap-2 ${meu ? "flex-row-reverse" : ""}`}>
-                {meu ? null : <Avatar pessoa={autor} tamanho={28} />}
-                <div className={`relative flex min-w-0 max-w-[82%] flex-col ${meu ? "items-end" : "items-start"}`}>
-                  <div className={`rounded-[20px] px-3.5 py-2.5 ${meu ? "rounded-br-[6px] bg-rosa-fundo" : "rounded-bl-[6px] bg-creme-quente"}`}>
+              <li key={r.id} id={`recado-${r.id}`} className="flex scroll-mt-24 items-start gap-2">
+                <Avatar pessoa={autor} tamanho={32} />
+                <div className="relative min-w-0 flex-1">
+                  <div className="min-w-0">
+                    <p className="mb-1 flex flex-wrap items-baseline gap-x-2 text-xs"><b className="text-[13px] text-tinta">{nome(r.autor)}</b><span className="text-cinza">{quandoFoi(r.criado_em)}</span></p>
+                    {r.pagina ? <span className="mb-1 inline-flex items-center gap-1 rounded-lg bg-rosa-fundo/60 px-2 py-1 text-[11px] font-semibold text-bordo"><Cadeado className="size-3"/> spoiler · pág. {r.pagina}</span> : null}
                     {pai ? <a href={`#recado-${pai.id}`} className="mb-1 block border-l-2 border-bordo pl-2 text-[11px] text-cinza">respondendo a {nome(pai.autor)}</a> : null}
                     <p className="text-[15px] leading-snug break-words whitespace-pre-wrap"><TextoComMencoes texto={r.texto} /></p>
                   </div>
                   <div className="mt-0.5 flex flex-wrap items-center gap-2 px-1 text-[11px] text-cinza">
-                    <span>{r.pagina !== null ? `pág. ${r.pagina} · ` : ""}{quandoFoi(r.criado_em)}</span>
+                    
                     <button type="button" disabled={ocupadoReacao} aria-pressed={amei} aria-label={amei ? "descurtir mensagem" : "curtir mensagem"} onClick={() => void alternarReacao(r,"amei")} className={`inline-flex min-h-8 items-center gap-1 px-1 ${amei ? "text-bordo" : ""}`}>{amei ? "♥" : "♡"} {rs.filter(x => x.tipo === "amei").length || ""}</button>
-                    {!fechada ? <button type="button" className="min-h-8 hover:text-bordo" onClick={() => { setRespostaA(r); if (r.pagina) { setSpoiler(true); setPaginaRef(String(Math.max(r.pagina, minhaPag))); } requestAnimationFrame(() => document.getElementById("msg")?.focus()); }}>responder</button> : null}
+                    {!fechada ? <button type="button" className="min-h-8 hover:text-bordo" onClick={() => { setRespostaA(r); setSpoiler(!!r.pagina || protegida); setPaginaRef(r.pagina ? String(Math.max(r.pagina, minhaPag)) : null); requestAnimationFrame(() => document.getElementById("msg")?.focus()); }}>responder</button> : null}
                     {tipos.map((t) => (
                       <button key={t} type="button" title={nomeDaReacao(t)} aria-pressed={rs.some((x) => x.tipo === t && x.autor === eu)} onClick={() => alternarReacao(r, t)} className="inline-flex h-7 items-center gap-1 rounded-full bg-creme-quente px-2">
                         <IconeReacao tipo={t} tamanho={14} />{rs.filter((x) => x.tipo === t).length}<span className="sr-only">{nomeDaReacao(t)}</span>
@@ -566,21 +594,28 @@ function Conversa({
                         <svg aria-hidden width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><circle cx="12" cy="12" r="9" /><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0M9 9.5h.01M15 9.5h.01" /></svg>
                       </button>
                     ) : null}
-                    {meu ? <button type="button" onClick={async () => { if (!confirm("apagar esta mensagem?")) return; await apagarRecado(r.id); recarregar(); }} className="min-h-8">apagar</button> : null}
+                    {meu ? <button type="button" onClick={async () => { if (!confirm("apagar esta mensagem?")) return; await apagarRecado(r.id); recarregar(); }} className="min-h-8" aria-label="Apagar mensagem">apagar</button> : null}
                   </div>
-                  {reagindoEm === r.id ? <div className={`absolute top-full z-20 ${meu ? "right-0" : "left-0"}`}><SeletorReacao fechar={() => setReagindoEm(null)} onEscolher={(t) => alternarReacao(r, t)} /></div> : null}
+                  {reagindoEm === r.id ? <div className="absolute left-0 top-full z-20"><SeletorReacao fechar={() => setReagindoEm(null)} onEscolher={(t) => alternarReacao(r, t)} /></div> : null}
                 </div>
               </li>
             );
+            };
+            return <li key={t.raiz.id} className="rounded-2xl border border-linha bg-creme p-3">
+              <ul>{linha(t.raiz)}</ul>
+              {t.respostas.length ? <button type="button" aria-expanded={expandido} onClick={() => setAbertos(v => expandido ? v.filter(id => id !== t.raiz.id) : [...v, t.raiz.id])} className="ml-10 mt-1 min-h-9 text-xs font-semibold text-bordo">{expandido ? "Ocultar" : "Ver"} {t.respostas.length} {t.respostas.length === 1 ? "resposta" : "respostas"}</button> : null}
+              {expandido ? <ul className="ml-3 mt-2 space-y-3 border-l-2 border-linha pl-3">{t.respostas.slice(0, limitesRespostas[t.raiz.id] ?? 10).map(({c}) => linha(c))}</ul> : null}
+              {expandido && t.respostas.length > (limitesRespostas[t.raiz.id] ?? 10) ? <button type="button" className="ml-6 min-h-9 text-xs font-semibold text-bordo" onClick={() => setLimitesRespostas(v => ({...v,[t.raiz.id]:(v[t.raiz.id] ?? 10)+10}))}>Ver mais respostas</button> : null}
+            </li>;
           })}
         </ul>
       ) : (
-        <p className="mt-3 rounded-[22px] bg-creme-quente px-4 py-6 text-center text-[14px] text-cinza">ninguém falou nada ainda. puxa o assunto.</p>
+        <p className="mt-3 rounded-2xl bg-creme px-4 py-6 text-center text-[14px] text-cinza">{paginasBloqueadas.size ? "Ainda não há mensagens liberadas. Você já pode conversar sem spoiler." : "Ninguém falou nada ainda. Puxe o assunto."}</p>
       )}
       {erroConversa ? <p role="alert" className="mt-2 text-xs text-bordo">{erroConversa}</p> : null}
-      <div ref={fim} />
+      {topicos.length > limite ? <button type="button" onClick={() => setLimite(v => v+20)} className="mt-2 min-h-10 w-full text-sm font-semibold text-bordo">Ver mais conversas</button> : null}
       {!fechada ? (
-        <div className="sticky bottom-[var(--altura-menu,0px)] z-10 -mx-5 mt-4 bg-creme/95 px-5 py-3 backdrop-blur lg:static lg:mx-0 lg:px-0">
+        <div className="sticky bottom-[var(--altura-menu,0px)] z-10 mt-4 rounded-2xl border border-linha bg-creme p-3 lg:static">
           {respostaA ? <div className="mb-2 flex items-center justify-between rounded-xl bg-creme-quente px-3 py-2 text-xs text-cinza">respondendo a {nome(respostaA.autor)} <button type="button" onClick={() => { setRespostaA(null); setPaginaRef(null); setSpoiler(protegida); }} className="min-h-8 text-bordo">cancelar</button></div> : null}
           <div className="flex items-end gap-2">
             <CampoComMencoes acima participantes={participantes} id="msg" value={texto} onChange={setTexto} maxLength={1000} rows={1} placeholder={respostaA ? "escreva sua resposta…" : "o que está achando?"} className="[field-sizing:content] max-h-32 min-h-12 min-w-0 flex-1 resize-none rounded-[24px] border border-linha bg-creme-quente px-4 py-3 text-[16px] outline-none focus:border-bordo" />
