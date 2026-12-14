@@ -13,7 +13,9 @@ import { corDoLivro } from "@/lib/cores";
 import { IconeDoClube } from "@/components/clube/Topo";
 import { totalDe, naLeitura, pctDe, encerrada, type Coread } from "@/components/coread/calculos";
 import { ConvitesDoInicio } from "@/components/coread/LerJunto";
-import { DesafioEmUmaLinha } from "@/components/inicio/novo/DesafioEmUmaLinha";
+import { CartaoDesafio } from "@/components/desafios/CartaoDesafio";
+import { diasRestantes, meusDesafios } from "@/lib/desafios";
+import { usePerfil } from "@/lib/perfil-store";
 import { ComConta, ErroOuFalta } from "@/components/social/Estados";
 import { Titulo } from "@/components/ui/Titulo";
 import { meusClubes, type ResumoClube } from "@/lib/clubes";
@@ -132,7 +134,7 @@ function Dupla({ l, eu, recados }: { l: Coread; eu: string; recados: number }) {
   );
 }
 
-function EmDupla() {
+function MinhasLeituras() {
   const eu = useMeuId();
   const consulta = useConsulta(async () => {
     const todas = (await minhasLeiturasJuntas()) as Coread[];
@@ -145,14 +147,14 @@ function EmDupla() {
     return (consulta.dados?.recados ?? []).filter((m) => m.leitura_id === id && m.autor !== eu && (!visto || m.criado_em > visto)).length;
   };
   return (
-    <Secao id="em-dupla" titulo="ler juntos" link={consulta.dados?.abertas.length ? { href: "/co-read/novo", nome: "nova leitura" } : undefined}>
+    <Secao id="minhas-leituras" titulo="suas leituras" link={consulta.dados?.abertas.length ? { href: "/co-read/novo", nome: "nova leitura" } : undefined}>
       <ConvitesDoInicio className="mb-2" />
       {consulta.erro ? <ErroOuFalta erro={consulta.erro} onTentar={consulta.recarregar} /> : !consulta.dados || !eu ? (
         <div aria-busy className="h-[76px] animate-pulse rounded-[18px] bg-creme-quente" />
       ) : consulta.dados.abertas.length ? (
         <ul className="grid grid-cols-1 gap-2 lg:grid-cols-2">{consulta.dados.abertas.map((l) => <Dupla key={l.id} l={l} eu={eu} recados={novos(l.id)} />)}</ul>
       ) : (
-        <Convite cor="manteiga" chamada="leia" destaque="junto" texto="escolha um livro e chame alguém para ler com você" href="/co-read/novo" botao="convidar alguém" />
+        <Convite cor="manteiga" chamada="leia" destaque="junto" texto="escolha um livro, convide amigos ou abra a leitura para a comunidade" href="/co-read/novo" botao="nova leitura" />
       )}
       <Link href="/co-read?aba=convites" className="flex min-h-11 items-center text-[12px] text-cinza">entrar numa leitura com código</Link>
     </Secao>
@@ -197,14 +199,20 @@ function Clubes() {
 }
 
 function Desafios() {
-  return (
-    <Secao id="desafios" titulo="desafios" link={{ href: "/desafios/novo", nome: "criar" }}>
-      <Convite cor="bordo" chamada="participe de" destaque="desafios" texto="escolha um modelo e chame quem quiser" href="/desafios" botao="ver desafios" />
-      <DesafioEmUmaLinha className="mt-2" />
-    </Secao>
-  );
+  const eu = useMeuId(), livros = usePerfil(s => s.livros);
+  const consulta = useConsulta(meusDesafios, [eu]), dados = consulta.dados;
+  const disponiveis = (dados?.desafios ?? []).filter(d => diasRestantes(d.fim) >= 0);
+  const meus = disponiveis.filter(d => dados?.participo.has(d.id) && !dados.participantes.some(p => p.desafio_id === d.id && p.usuario_id === eu && p.concluido_em));
+  const clubes = disponiveis.filter(d => !dados?.participo.has(d.id) && d.clube_id);
+  const card = (d: typeof disponiveis[number]) => <li key={d.id}><CartaoDesafio d={d} pessoas={dados?.participantes.filter(p => p.desafio_id === d.id) ?? []} livros={livros} eu={eu} participo={!!dados?.participo.has(d.id)} /></li>;
+  return <Secao id="desafios" titulo="desafios" link={{ href: "/desafios/novo", nome: "criar" }}>
+    {consulta.erro ? <ErroOuFalta erro={consulta.erro} onTentar={consulta.recarregar} /> : !dados ? <div aria-busy className="h-24 animate-pulse rounded-[20px] bg-creme-quente" /> : <>
+      <p className="mb-2 text-[13px] font-semibold text-cinza">seus desafios</p>{meus.length ? <ul className="grid gap-2">{meus.map(card)}</ul> : <Convite cor="bordo" chamada="participe de" destaque="desafios" texto="escolha um modelo e chame seus amigos" href="/desafios/novo" botao="criar desafio" />}
+      {clubes.length ? <><p className="mt-4 mb-2 text-[13px] font-semibold text-cinza">dos seus clubes</p><ul className="grid gap-2">{clubes.map(card)}</ul></> : null}
+      <Link href="/desafios" className="flex min-h-11 items-center text-[13px] font-semibold text-bordo">ver todos os desafios e entrar com código ›</Link>
+    </>}
+  </Secao>;
 }
-
 export function Juntos() {
   return (
     <AppShell aba="juntos">
@@ -213,8 +221,7 @@ export function Juntos() {
         <ComConta>
           <div className="space-y-5 lg:grid lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:items-start lg:gap-x-10 lg:space-y-0">
             <div className="min-w-0 space-y-5 lg:space-y-8">
-              <EmDupla />
-              <LeiturasPublicas />
+              <div className="space-y-4"><Titulo>ler com amigos</Titulo><MinhasLeituras /><LeiturasPublicas /></div>
               <Clubes />
             </div>
             <Desafios />

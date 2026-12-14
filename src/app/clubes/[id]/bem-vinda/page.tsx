@@ -4,7 +4,6 @@ import { Titulo } from "@/components/ui/Titulo";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { CapaAuto } from "@/components/CapaAuto";
-import { VISUAL } from "@/components/clube/BlocoDaFase";
 import { BuscarLivro } from "@/components/clube/BuscarLivro";
 import { nomeCurto, useClube } from "@/components/clube/Contexto";
 import { Avatares } from "@/components/clube/Pecas";
@@ -36,7 +35,7 @@ type Tela = "entrada" | "funciona" | "abas" | "lidos" | "agora";
 
 /** Quem acabou de entrar: conhece o clube, entende como funciona e já faz a primeira coisa. */
 export default function BemVindaPage() {
-  const { clube, membros, lendo, jeito, modoEncontro, fase, encontro, eu, fasesDoClube: fases, recarregar } = useClube();
+  const { clube, membros, lendo, jeito, modoEncontro, fase, encontro, eu, progresso, recarregar } = useClube();
   const router = useRouter();
   const [passo, setPasso] = useState(1);
   const [pagina, setPagina] = useState("");
@@ -47,7 +46,6 @@ export default function BemVindaPage() {
   const quemOrganiza = membros.filter((m) => m.papel !== "membro" && m.usuario_id !== eu);
   const nomes = outros.map((m) => nomeCurto(m.pessoa.nome) || m.pessoa.usuario || "alguém");
   const listaNomes = nomes.length <= 3 ? nomes.join(", ").replace(/, ([^,]*)$/, " e $1") : `${nomes.slice(0, 2).join(", ")} e mais ${nomes.length - 2}`;
-  const atual = fases.findIndex((f) => f.id === fase);
   const ir = () => {
     recarregar();
     router.replace(base);
@@ -66,7 +64,7 @@ export default function BemVindaPage() {
     setOcupado(true);
     try {
       if (comecei && Number(pagina) > 0) await marcarMarca(lendo.id, "pagina", Number(pagina));
-      else await marcarProgresso(lendo.id, "nao_comecei");
+      else if (!progresso.some(p => p.usuario_id === eu && (p.status === "terminei" || (p.numero ?? 0) > 0))) await marcarProgresso(lendo.id, "nao_comecei");
     } catch {
       /* segue: dá para marcar depois na tela do clube */
     }
@@ -128,36 +126,12 @@ export default function BemVindaPage() {
       ) : tela === "funciona" ? (
         <section className="mt-6">
           <Titulo nivel="tela">como o clube funciona</Titulo>
-          <p className="mt-1.5 text-[14px] leading-relaxed text-cinza">Cada livro passa por {fases.length === 4 ? "quatro" : "três"} fases. Quando uma leitura fecha, começa a próxima.</p>
-          <ol className="mt-5 space-y-2">
-            {fases.map((f, i) => {
-              const v = VISUAL[f.id];
-              return (
-                <li key={f.id} className={`inverso flex items-center gap-3 rounded-2xl py-2.5 pr-3 pl-4 ${v.cor}`}>
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-[17px] leading-tight font-medium">
-                      {i + 1}. {v.nome}
-                    </span>
-                    <span className="mt-0.5 block text-[13px] leading-snug">{v.espiar}</span>
-                    {i === atual ? <span className="mt-1 block text-[12px] font-semibold">o clube está aqui</span> : null}
-                  </span>
-                  <svg viewBox="0 0 148 96" aria-hidden className="h-[58px] w-[90px] flex-none">
-                    {v.arte}
-                  </svg>
-                </li>
-              );
-            })}
-          </ol>
-          <p className="mt-4 text-[13px] leading-relaxed text-cinza">
-            {jeito === "votacao"
-              ? "Para escolher a próxima leitura, todo mundo sugere e vota."
-              : jeito === "sorteio"
-                ? "Para escolher a próxima leitura, todo mundo sugere e a roleta decide."
-                : jeito === "rodizio"
-                  ? "Cada vez uma pessoa escolhe o livro, numa ordem combinada. Escolha o seu quando quiser."
-                : "Para escolher a próxima leitura, todo mundo sugere e quem organiza decide."}
-          </p>
-          {fases.length === 3 && modoEncontro === "as_vezes" ? <p className="mt-1 text-[13px] leading-relaxed text-cinza">Se quiserem se encontrar, dá para marcar durante a leitura.</p> : null}
+          <p className="mt-1.5 text-[14px] leading-relaxed text-cinza">Acompanhe a leitura, converse com o grupo e combine o próximo livro.</p>
+          <ul className="mt-5 space-y-2">{[
+              { nome: "leitura e conversa", texto: "Veja o livro atual, marque seu progresso e converse com proteção contra spoilers.", icone: "Leitura", cor: "bg-manteiga text-[#75132c]" },
+              { nome: "próxima leitura", texto: jeito === "votacao" ? "Sugiram livros e votem na próxima escolha." : jeito === "sorteio" ? "Sugiram livros e deixem a roleta escolher." : jeito === "rodizio" ? "Cada pessoa escolhe um livro na sua vez." : "Sugiram livros para quem organiza escolher.", icone: "Estante", cor: "bg-rosa-claro text-[#75132c]" },
+              { nome: "encontros e avaliações", texto: modoEncontro === "nunca" ? "Avalie os livros que vocês leram e acompanhe a opinião do grupo." : "Combinem encontros e avaliem os livros na estante.", icone: "Conversa", cor: "bg-creme-quente text-ameixa border border-linha" }
+            ].map(item => <li key={item.nome} className={`flex items-center gap-4 rounded-2xl p-4 ${item.cor}`}><div className="min-w-0 flex-1"><p className="font-revista text-[21px] leading-tight">{item.nome}</p><p className="mt-1 text-[13px] leading-snug">{item.texto}</p></div><svg aria-hidden viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="currentColor" strokeWidth="1.4" className="shrink-0"><path d={ICONE_DA_ABA[item.icone as keyof typeof ICONE_DA_ABA]} /></svg></li>)}</ul>
           <button type="button" onClick={seguir} className={`${botao} mt-7`}>
             Continuar
           </button>

@@ -4,6 +4,7 @@ import { Titulo } from "@/components/ui/Titulo";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { CartaoDesafio } from "@/components/desafios/CartaoDesafio";
 import { SeloIlustrado } from "@/components/desafios/SeloIlustrado";
 import { contar } from "@/components/numeros/jornada/Pecas";
 import { ErroOuFalta } from "@/components/social/Estados";
@@ -117,33 +118,15 @@ export function ListaDeDesafios() {
   const ano = new Date().getFullYear();
   const lidosAno = lidosNoAno(livros, ano);
 
-  /** com mais gente: quem está na frente */
-  const placar = (d: Desafio, meu: number) => {
-    const outros = psDe(d).filter((p) => p.usuario_id !== eu);
-    if (!outros.length) return "";
-    if (d.config?.juntos) return `${outros.length + 1} pessoas somando`;
-    const frente = [...outros].sort((a, b) => b.progresso - a.progresso)[0];
-    if (frente.progresso > meu) return `${nomeDe(frente.pessoa).split(" ")[0]} está na frente`;
-    return frente.progresso === meu ? "empate na frente" : "você está na frente";
-  };
   const livres = modelos.filter((m) => !ativos.some((d) => d.modelo === m.id));
   const fileira = "-mx-5 flex gap-3.5 overflow-x-auto px-5 pt-1 pb-2 [scrollbar-width:none] lg:mx-0 lg:grid lg:grid-cols-8 lg:gap-5 lg:overflow-visible lg:px-0";
   const naFileira = "w-[104px] flex-none lg:w-auto";
 
   return (
     <div className="space-y-7 lg:space-y-10">
+      <section aria-label="Seus desafios"><Titulo className="mb-3">seus desafios</Titulo>
+      {ativos.length ? <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">{ativos.map(d => <li key={d.id}><CartaoDesafio d={d} pessoas={psDe(d)} livros={livros} eu={eu} participo /></li>)}</ul> : <p className="text-sm text-cinza">Nenhum desafio em andamento. Escolha um modelo ou crie o seu.</p>}</section>
       <ul className="grid grid-cols-2 gap-x-6 gap-y-6 pt-1 sm:grid-cols-3 lg:grid-cols-5 lg:gap-x-8">
-        {ativos.map((d) => {
-          const meu = calcularProgresso(d, livros);
-          const total = progressoTotal(d, meu.progresso);
-          return (
-            <li key={d.id}>
-              <Item href={`/desafios/${d.id}`} nome={d.titulo} texto={`${num(total)} de ${num(d.meta)}, ${placar(d, meu.progresso) || prazo(diasRestantes(d.fim))}`}>
-                <SeloIlustrado d={d} progresso={total} marcadas={meu.bingo} />
-              </Item>
-            </li>
-          );
-        })}
         {!dados && consulta.carregando ? <li aria-busy className="aspect-[100/124] animate-pulse bg-linha/40" /> : null}
         <li>
           <Item href={meta ? "/numeros" : "/perfil/editar"} nome={`meta de ${ano}`} texto={!meta ? "definir a meta do ano" : lidosAno >= meta ? "meta alcançada" : `${meta - lidosAno === 1 ? "falta" : "faltam"} ${contar(meta - lidosAno)}`}>

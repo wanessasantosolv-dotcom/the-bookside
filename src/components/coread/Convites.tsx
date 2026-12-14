@@ -29,6 +29,7 @@ export function ConviteEnviado({ l, eu }: { l: Coread; eu: string | null }) {
         </button>
         <LinkDetalhes id={l.id} />
       </CartaoConvite>
+      {c.painel}
     </li>
   );
 }

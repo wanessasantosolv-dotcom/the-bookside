@@ -50,10 +50,10 @@ export function LeiturasPublicas() {
   return (
     <section className="min-w-0" aria-labelledby="leituras-publicas">
       <div className="flex items-center justify-between gap-2">
-        <Titulo id="leituras-publicas">encontre companhia</Titulo>
+        <Titulo id="leituras-publicas">leituras públicas</Titulo>
         <Link href="/co-read/novo?publica=1" className="flex min-h-11 items-center text-[13px] font-bold text-bordo">abrir leitura</Link>
       </div>
-      <p className="mb-3 text-[13px] text-tinta-suave">Leituras abertas para qualquer leitor do Bookside.</p>
+      <p className="mb-3 text-[13px] text-tinta-suave">Encontre livros que outras pessoas estão lendo e participe.</p>
       <input value={busca} onChange={(e) => { setBusca(e.target.value); setExpandida(false); }} placeholder="buscar por livro ou autor" aria-label="buscar leituras públicas" className="mb-3 h-11 w-full rounded-xl border border-linha bg-creme px-4 text-[13px] outline-none focus:border-bordo" />
       {consulta.carregando && !consulta.dados ? <p role="status" className="text-sm text-cinza">buscando leituras…</p> : consulta.erro ? <button type="button" onClick={consulta.recarregar} className="text-sm text-bordo">Não foi possível carregar. Tentar novamente.</button> : lista.length ? (
         <ul className="grid gap-2 lg:grid-cols-2">

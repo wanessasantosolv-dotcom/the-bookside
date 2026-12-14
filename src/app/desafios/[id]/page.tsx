@@ -175,8 +175,8 @@ function Detalhe() {
           </ul>
         ) : null}
 
-        {ps.length > 1 ? (
-          <ol className="mt-4">
+        {ps.length ? (
+          <section className="mt-5" aria-label="Participantes"><h2 className="mb-1 font-revista text-[20px]">quem está no desafio <span className="text-[14px] font-sans opacity-70">· {ps.length}</span></h2><ol>
             {ps.map((p) => {
               const valor = p.progresso;
               return (
@@ -186,13 +186,13 @@ function Detalhe() {
                     <b className="min-w-0 flex-1 truncate text-[16px] font-semibold">{p.usuario_id === eu ? "você" : nomeDe(p.pessoa)}</b>
                     <span className="flex-none text-[14px]">{num(valor)} {d.tipo === "bingo" ? "casas" : unidade[d.tipo][valor === 1 ? 0 : 1]}</span>
                   </span>
-                  <span aria-hidden className="block h-3.5 overflow-hidden rounded-[2px]" style={{ background: `color-mix(in srgb, ${pal.acento} 18%, transparent)` }}>
+                  <span aria-hidden className="block h-2 overflow-hidden rounded-full" style={{ background: `color-mix(in srgb, ${pal.acento} 18%, transparent)` }}>
                     <span className="block h-full" style={{ width: `${Math.min(100, (valor / d.meta) * 100)}%`, background: pal.acento }} />
                   </span>
                 </li>
               );
             })}
-          </ol>
+          </ol></section>
         ) : null}
 
         <div className="mt-3 flex flex-wrap gap-x-5" style={{ color: pal.acento }}>

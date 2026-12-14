@@ -127,7 +127,7 @@ const canhoto = `${botao} gap-1.5 bg-[#f1dfa0] text-[#2c1f3d] disabled:opacity-5
 
 /** quem criou e ainda está só */
 function ACaminho({ l, eu }: { l: Coread; eu: string }) {
-  const { copiado, compartilhar } = useCompartilharConvite(l);
+  const { copiado, compartilhar, painel } = useCompartilharConvite(l);
   const minha = l.pessoas.find((p) => p.usuario_id === eu)!;
   const chamada = l.pessoas.find((p) => p.estado === "convidada");
   return (
@@ -136,12 +136,13 @@ function ACaminho({ l, eu }: { l: Coread; eu: string }) {
       de="você"
       para={chamada?.pessoa ? nomeDe(chamada.pessoa).split(" ")[0] : "quem?"}
       livro={l.nome || l.livro.titulo}
-      nota={`${chamada ? "esperando embarcar" : "falta a outra estrela"} · você em ${pctDe(minha, totalDe(l))}%`}
+      nota={`${chamada ? "esperando embarcar" : "convide mais leitores"} · você em ${pctDe(minha, totalDe(l))}%`}
     >
       <button type="button" onClick={compartilhar} className={canhoto}>
         <Estrela className="size-3" />
         {copiado ? "copiado" : chamada ? "reenviar" : "convidar"}
       </button>
+      {painel}
     </Embarque>
   );
 }
@@ -255,7 +256,7 @@ export function LerJunto({ semTitulo = false, aoMudar }: { semTitulo?: boolean; 
               </p>
               <p className="mt-3 font-revista text-[22px] italic">o céu está esperando</p>
               <p className="mt-1 text-[13px] opacity-75">chame alguém e acendam a primeira constelação.</p>
-              <Link href="/co-read/novo" className={`${botao} mt-4 bg-[#f1dfa0] text-[#2c1f3d]`}>ler com alguém</Link>
+              <Link href="/co-read/novo" className={`${botao} mt-4 bg-[#f1dfa0] text-[#2c1f3d]`}>ler com amigos</Link>
             </div>
           ) : null}
           <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-dashed border-cinza/35 pt-4">

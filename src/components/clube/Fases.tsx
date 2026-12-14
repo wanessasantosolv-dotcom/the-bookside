@@ -5,7 +5,8 @@ import { PerguntaTermino, dadosDoTermino, type Termino } from "@/components/Perg
 import { paginaNaEdicao } from "@/lib/jornada-leitura";
 import { Pista } from "./Pista";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { PainelContextual } from "@/components/PainelContextual";
 import { CapaAuto } from "@/components/CapaAuto";
 import { TrocarCapa } from "@/components/TrocarCapa";
 import { BuscarLivro } from "@/components/clube/BuscarLivro";
@@ -869,43 +870,27 @@ function MembrosDaLeitura({ l, modo = "progresso" }: { l: LivroDoClube; modo?: "
 
 /** a conversa é o que liga quem lê sem se encontrar: uma carta leva até ela */
 /** o que quem organiza mexe na leitura em andamento: abre pelo ⋯ do cartão do livro */
-export function AjustesDaLeitura() {
+export function AjustesDaLeitura({ aoFechar }: { aoFechar: () => void }) {
   const { lendo, recarregar } = useClube();
-  const [abrindo, setAbrindo] = useState<"prazo" | "capa" | null>(null);
+  const [abrindo, setAbrindo] = useState<"prazo" | "capa" | "encerrar" | null>(null);
   const [erro, setErro] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (abrindo) return;
+    const fora = (e: PointerEvent) => { if (!ref.current?.parentElement?.contains(e.target as Node)) aoFechar(); };
+    const tecla = (e: KeyboardEvent) => { if (e.key === "Escape") aoFechar(); };
+    document.addEventListener("pointerdown", fora); document.addEventListener("keydown", tecla);
+    return () => { document.removeEventListener("pointerdown", fora); document.removeEventListener("keydown", tecla); };
+  }, [aoFechar, abrindo]);
   if (!lendo) return null;
-  if (abrindo === "prazo") return <MudarPrazo l={lendo} aoFechar={() => setAbrindo(null)} />;
-  return (
-    <div className="mt-3 flex flex-wrap items-center gap-x-5 border-t border-linha pt-1">
-      <button type="button" onClick={() => setAbrindo("prazo")} className={link}>
-        {lendo.prazo ? "Mudar prazo" : "Colocar prazo"}
-      </button>
-      <button type="button" onClick={() => setAbrindo("capa")} className={link}>
-        Trocar capa
-      </button>
-      <EncerrarLeitura />
-      {erro ? <p role="alert" className="text-[13px] text-erro">A capa não salvou.</p> : null}
-      {abrindo === "capa" ? (
-        <TrocarCapa
-          titulo={lendo.livro.titulo}
-          autor={lendo.livro.autor}
-          atual={lendo.livro.capa}
-          onFechar={() => setAbrindo(null)}
-          onEscolher={async (nova) => {
-            setErro(false);
-            try {
-              await trocarCapaNoClube(lendo, nova);
-              recarregar();
-            } catch {
-              setErro(true);
-            }
-          }}
-        />
-      ) : null}
-    </div>
-  );
+  const item = "block min-h-11 w-full px-3 text-left text-[14px] text-ameixa hover:bg-creme-quente focus-visible:bg-creme-quente";
+  if (abrindo === "prazo") return <PainelContextual titulo="prazo da leitura" aoFechar={aoFechar}><MudarPrazo l={lendo} aoFechar={aoFechar} /></PainelContextual>;
+  if (abrindo === "encerrar") return <PainelContextual titulo="encerrar leitura" aoFechar={aoFechar}><EncerrarLeitura /></PainelContextual>;
+  if (abrindo === "capa") return <TrocarCapa titulo={lendo.livro.titulo} autor={lendo.livro.autor} atual={lendo.livro.capa} onFechar={aoFechar} onEscolher={async nova => { try { await trocarCapaNoClube(lendo, nova); recarregar(); aoFechar(); } catch { setErro(true); setAbrindo(null); } }} />;
+  return <div ref={ref} role="group" aria-label="Opções da leitura" className="absolute right-0 top-full z-30 w-[220px] overflow-hidden rounded-xl border border-linha bg-papel py-1 shadow-lg">
+    <button type="button" className={item} onClick={() => setAbrindo("prazo")}>{lendo.prazo ? "Mudar prazo" : "Colocar prazo"}</button><button type="button" className={item} onClick={() => setAbrindo("capa")}>Trocar capa</button><button type="button" className={`${item} border-t border-linha !text-bordo`} onClick={() => setAbrindo("encerrar")}>Encerrar leitura</button>{erro ? <p role="alert" className="px-3 py-2 text-xs text-erro">A capa não salvou.</p> : null}
+  </div>;
 }
-
 // ───────── 3 · encontro ─────────
 
 function linkAgenda(e: Encontro) {

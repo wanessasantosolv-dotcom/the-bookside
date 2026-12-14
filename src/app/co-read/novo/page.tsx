@@ -7,8 +7,8 @@ import { CapaLivro } from "@/components/CapaLivro";
 import { ComConta } from "@/components/social/Estados";
 import { Avatar } from "@/components/social/Pessoas";
 import { Voltar } from "@/components/Voltar";
-import { CartaoConvite, botaoPrincipal, botaoSecundario, botaoTexto } from "@/components/coread/Convite";
-import { COR, ESTILOS, MarcadorLeitora, Marcadores, Wordmark, CORES_LEITORAS, type Estilo } from "@/components/coread/Marca";
+import { CartaoConvite } from "@/components/coread/Convite";
+
 import type { Coread } from "@/components/coread/calculos";
 import { useBuscaLivros, type LivroBusca } from "@/lib/catalogo";
 import { corDoLivro } from "@/lib/cores";
@@ -62,7 +62,7 @@ function Criador() {
   const [semSpoiler, setSemSpoiler] = useState(true);
 
   // 4 · personalizar
-  const [estilo, setEstilo] = useState<Estilo>("rosa");
+  const estilo = "rosa" as const;
   const [nome, setNome] = useState("");
 
   const [enviando, setEnviando] = useState(false);
@@ -113,7 +113,6 @@ function Criador() {
     `inline-flex h-10 flex-none items-center rounded-pill px-4 text-[13px] font-semibold ${on ? "bg-bordo text-creme" : "bg-creme-quente text-ameixa ring-1 ring-linha hover:ring-bordo"}`;
   const [passo, setPasso] = useState(1);
   const TOTAL = 3;
-  const cor = ESTILOS[estilo];
 
   function escolher(l: { id: string; titulo: string; autor: string; capa?: string; paginas?: number }) {
     setLivro({ id: l.id, titulo: l.titulo, autor: l.autor, capa: l.capa, paginas: l.paginas });
@@ -133,7 +132,7 @@ function Criador() {
       <div className="min-w-0">
         <div role="img" aria-label={`Passo ${passo} de ${TOTAL}`} className="mb-6 flex gap-1.5">
           {Array.from({ length: TOTAL }, (_, i) => (
-            <span key={i} className="h-1.5 flex-1 rounded-full" style={{ background: i < passo ? cor.destaque : "var(--color-linha)" }} />
+            <span key={i} className="h-1.5 flex-1 rounded-full" style={{ background: i < passo ? "var(--color-bordo)" : "var(--color-linha)" }} />
           ))}
         </div>
 
@@ -235,7 +234,7 @@ function Criador() {
 
         {passo === 3 ? (
           <section aria-labelledby="t-combinados" className="space-y-6">
-            <Cabeca titulo="como vai ser?">Ritmo, spoilers e a cara da leitura.</Cabeca>
+            <Cabeca titulo="como vai ser?">Defina as datas e combine como vocês vão ler.</Cabeca>
             <label className="block max-w-[260px]">
               <span className={rotulo}>começa em</span>
               <input type="date" value={inicio} onChange={(e) => setInicio(e.target.value)} className={campo} />
@@ -267,40 +266,7 @@ function Criador() {
                 <span className={`absolute top-1 size-5 rounded-full bg-creme transition-[left] ${semSpoiler ? "left-6" : "left-1"}`} />
               </span>
             </button>
-            <details className="rounded-2xl bg-creme-quente px-4 py-3 ring-1 ring-linha">
-              <summary className="min-h-8 cursor-pointer text-[14px] font-semibold text-ameixa">personalizar cores e nome</summary>
-              <div className="mt-4 space-y-5">
-                <fieldset>
-                  <legend className={rotulo}>cores</legend>
-                  <div className="grid grid-cols-2 gap-2.5">
-                    {(Object.keys(ESTILOS) as Estilo[]).map((k) => {
-                      const e = ESTILOS[k];
-                      const on = estilo === k;
-                      return (
-                        <button key={k} type="button" aria-pressed={on} onClick={() => setEstilo(k)} className={`flex items-center gap-2.5 rounded-xl py-2 pr-3 pl-2 text-[13px] ${on ? "bg-creme text-bordo ring-2 ring-bordo" : "bg-creme text-ameixa ring-1 ring-linha"}`}>
-                          <span className="flex size-8 items-center justify-center rounded-[6px]" style={{ background: e.fundo }}>
-                            <Marcadores tamanho={30} cores={[e.tinta, e.destaque]} linha={false} />
-                          </span>
-                          {e.nome}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </fieldset>
-                <label className="block">
-                  <span className={rotulo}>nome da leitura (opcional)</span>
-                  <input value={nome} maxLength={60} onChange={(e) => setNome(e.target.value)} placeholder="ex.: leitura de verão" className={campo} />
-                </label>
-                <p className="flex flex-wrap items-center gap-3 text-[13px] text-tinta-suave">
-                  {["você", ...escolhidas.map((p) => nomeDe(p))].slice(0, 8).map((n, i) => (
-                    <span key={i} className="inline-flex items-center gap-1.5">
-                      <MarcadorLeitora cor={CORES_LEITORAS[i % CORES_LEITORAS.length]} tamanho={16} />
-                      {n}
-                    </span>
-                  ))}
-                </p>
-              </div>
-            </details>
+            <label className="block"><span className={rotulo}>nome da leitura (opcional)</span><input value={nome} maxLength={60} onChange={(e) => setNome(e.target.value)} placeholder="ex.: leitura de verão" className={campo} /></label>
             {livro ? (
               <div className="lg:hidden">
                 <p className="mb-2 text-[13px] font-semibold text-cinza">como o convite vai ficar</p>

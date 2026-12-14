@@ -1,12 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
-import { CapaLivro } from "@/components/CapaLivro";
-import { corDoLivro } from "@/lib/cores";
+import { useCallback, useState } from "react";
 import type { PessoaResumo } from "@/lib/social";
 import { nomeDe } from "@/lib/social";
-import { COR, ESTILOS, estiloDe, Fita, Wordmark } from "./Marca";
+import { CapaAuto } from "@/components/CapaAuto";
+import { Estrela } from "@/components/numeros/jornada/Pecas";
+import { PainelContextual } from "@/components/PainelContextual";
+import { ALTURA, Painel } from "@/components/compartilhar/Painel";
 import { dataLonga, type Coread } from "./calculos";
 
 export const linkDoConvite = (l: Pick<Coread, "codigo">) =>
@@ -14,6 +15,8 @@ export const linkDoConvite = (l: Pick<Coread, "codigo">) =>
 
 /** compartilha (ou copia) o convite — só livro, período e código; nada de dados de terceiros */
 export function useCompartilharConvite(l: Coread) {
+  const [aberto, setAberto] = useState(false);
+  const fechar = useCallback(() => setAberto(false), []);
   const [copiado, setCopiado] = useState<"" | "link" | "convite">("");
   const link = linkDoConvite(l);
   const texto = `vamos ler "${l.livro.titulo}" no the bookside? código: ${l.codigo}`;
@@ -21,9 +24,7 @@ export function useCompartilharConvite(l: Coread) {
     setCopiado(q);
     setTimeout(() => setCopiado(""), 2000);
   };
-  return {
-    copiado,
-    async compartilhar() {
+  async function mandarLink() {
       try {
         if (navigator.share) await navigator.share({ title: `ler junto · ${l.livro.titulo}`, text: texto, url: link });
         else {
@@ -33,16 +34,16 @@ export function useCompartilharConvite(l: Coread) {
       } catch {
         /* cancelou */
       }
-    },
-    async copiarLink() {
+    }
+  async function copiarLink() {
       try {
         await navigator.clipboard.writeText(link);
         marcar("link");
       } catch {
         /* sem permissão */
       }
-    },
-  };
+    }
+  return { copiado, compartilhar: () => setAberto(true), copiarLink, painel: aberto ? <ConviteVisual l={l} fechar={fechar} mandarLink={mandarLink} copiarLink={copiarLink} copiado={copiado} /> : null };
 }
 
 /**
@@ -60,65 +61,38 @@ export function CartaoConvite({
   children?: React.ReactNode;
   compacto?: boolean;
 }) {
-  const e = ESTILOS[estiloDe(l)];
+  
   const periodo = l.prazo ? `${l.inicio ? `de ${dataLonga(l.inicio)} ` : ""}até ${dataLonga(l.prazo)}` : "no ritmo de cada um";
   return (
     <article className="relative">
-      <div
-        className="relative grid grid-cols-[minmax(0,1fr)_auto] gap-4 border px-5 pt-5 pb-4 sm:gap-6 sm:px-6"
-        style={{ background: COR.creme, borderColor: `${COR.vinho}33` }}
-      >
-        <Fita cor={e.destaque} className="-top-2 left-8 -rotate-3" />
-        {/* lado da mensagem */}
-        <div className="min-w-0">
-          <Wordmark tamanho={compacto ? 22 : 26} assinatura={false} />
-          <p className="mt-3 font-revista text-[26px] leading-[1.05] italic sm:text-[30px]" style={{ color: e.tinta }}>
-            vamos ler juntas?
-          </p>
-          <p className="mt-2 text-[14px] text-ameixa">
-            vamos ler <b className="font-semibold">{l.livro.titulo}</b> juntas?
-          </p>
-          <dl className="mt-4 space-y-1 border-t border-dashed pt-3 text-[12px] text-tinta-suave" style={{ borderColor: `${COR.vinho}40` }}>
-            {deQuem ? (
-              <div className="flex gap-1.5">
-                <dt className="font-mono text-[10px] tracking-[.12em] uppercase opacity-70">de</dt>
-                <dd>{nomeDe(deQuem)}</dd>
-              </div>
-            ) : null}
-            <div className="flex gap-1.5">
-              <dt className="font-mono text-[10px] tracking-[.12em] uppercase opacity-70">quando</dt>
-              <dd>{periodo}</dd>
-            </div>
-            {l.nome ? (
-              <div className="flex gap-1.5">
-                <dt className="font-mono text-[10px] tracking-[.12em] uppercase opacity-70">nome</dt>
-                <dd className="italic">{l.nome}</dd>
-              </div>
-            ) : null}
-          </dl>
-        </div>
-        {/* o selo, com a capa */}
-        <div className="flex flex-col items-center">
-          <div
-            className="p-[7px]"
-            style={{
-              background: e.fundo,
-              WebkitMask: "radial-gradient(circle 3.5px at 50% 50%, transparent 98%, #000) -3.5px -3.5px / 10px 10px",
-              mask: "radial-gradient(circle 3.5px at 50% 50%, transparent 98%, #000) -3.5px -3.5px / 10px 10px",
-            }}
-          >
-            <div className="border p-1" style={{ borderColor: `${e.tinta}55` }}>
-              <CapaLivro titulo={l.livro.titulo} capa={l.livro.capa} cor={corDoLivro(l.livro.id)} className={`${compacto ? "w-[62px]" : "w-[78px] sm:w-[92px]"} [&>span:last-child]:hidden`} />
-            </div>
-          </div>
-          <span className="mt-2 max-w-[100px] truncate text-center text-[11px] text-cinza">{l.livro.autor}</span>
-        </div>
+      <div className="relative overflow-hidden rounded-[22px] bg-manteiga p-4 text-[#75132c] sm:p-5">
+        <div className="absolute -top-5 -right-6 opacity-15"><Estrela className="size-32" cor="#75132c" /></div>
+        <div className="relative flex items-center justify-between gap-4"><div className="min-w-0 flex-1">
+          <p className="text-[11px] font-semibold tracking-wider uppercase">the bookside · ler juntos</p><p className="mt-2 font-revista text-[24px] leading-tight italic">vem ler com a gente?</p><p className="mt-2 text-[16px] font-semibold leading-tight">{l.livro.titulo}</p><p className="mt-1 text-[12px] opacity-80">{l.livro.autor}</p><p className="mt-3 text-[12px]">{periodo}</p>{deQuem ? <p className="mt-1 text-[12px]">convite de {nomeDe(deQuem)}</p> : null}{l.nome ? <p className="mt-1 text-[12px] italic">{l.nome}</p> : null}
+        </div><CapaAuto livro={l.livro} className={`${compacto ? "w-[72px]" : "w-[92px]"} flex-none rounded-[5px] -rotate-3`} /></div>
+        {l.codigo ? <div className="relative mt-4 flex items-center justify-between border-t border-dashed border-[#75132c]/35 pt-3 text-[12px]"><span>código da leitura</span><strong className="font-mono tracking-[.15em]">{l.codigo}</strong></div> : null}
       </div>
       {children ? <div className="mt-3 flex flex-wrap items-center gap-2">{children}</div> : null}
     </article>
   );
 }
 
+function ConviteVisual({ l, fechar, mandarLink, copiarLink, copiado }: { l: Coread; fechar: () => void; mandarLink: () => Promise<void>; copiarLink: () => Promise<void>; copiado: string }) {
+  return <PainelContextual titulo="convite de leitura" aoFechar={fechar}>
+    <Painel nome="convite-leitura" versao={`${l.id}|${l.codigo}|${l.livro.capa}`} corInicial="amarelo" mostrarCores={false} escala={0.9} arte={({ ref, pal, formato }) => (
+      <div ref={ref} style={{ width: 360, height: ALTURA[formato], background: pal.fundo, color: pal.texto, padding: 24, display: "flex", flexDirection: "column", justifyContent: "center", alignItems: "center", gap: 12 }}>
+        <div style={{ width: "100%", borderRadius: "140px 140px 14px 14px", background: pal.acento, color: pal.fundo, padding: formato === "story" ? "24px 18px" : "12px 18px", textAlign: "center" }}>
+          <div style={{ margin: "0 auto 12px", width: 20, height: 20, background: pal.fundo, borderRadius: "50%" }} />
+          <div style={{ fontSize: 13 }}>tem um lugar pra você</div><div className="font-revista" style={{ fontSize: formato === "story" ? 32 : 25, fontStyle: "italic", lineHeight: 1.15 }}>vamos ler juntos?</div>
+          <div style={{ width: formato === "story" ? 100 : 64, margin: "14px auto 8px", transform: "rotate(-3deg)" }}><CapaAuto livro={l.livro} className="w-full rounded-[4px]" /></div>
+          <div className="font-revista" style={{ fontSize: 20, lineHeight: 1.15, overflowWrap: "anywhere" }}>{l.livro.titulo}</div><div style={{ fontSize: 12, marginTop: 4 }}>{l.livro.autor}</div>
+          <div style={{ fontSize: 12, marginTop: 10 }}>{l.prazo ? `até ${dataLonga(l.prazo)}` : "ritmo livre"}</div>
+          <div style={{ borderTop: `1px dashed ${pal.fundo}`, paddingTop: 9, marginTop: 12 }}><div style={{ fontSize: 11 }}>código da leitura</div><strong style={{ fontFamily: "monospace", letterSpacing: ".19em", fontSize: 22 }}>{l.codigo}</strong></div>
+        </div><div className="font-revista" style={{ fontSize: 20, fontStyle: "italic", color: pal.acento }}>the bookside</div>
+      </div>
+    )}><div className="flex flex-wrap gap-2"><button type="button" className={botaoPrincipal} onClick={mandarLink}>{copiado === "convite" ? "Convite copiado" : "Compartilhar link"}</button><button type="button" className={botaoSecundario} onClick={copiarLink}>{copiado === "link" ? "Link copiado" : "Copiar link"}</button></div></Painel>
+  </PainelContextual>;
+}
 export const botaoPrincipal =
   "inline-flex h-10 items-center rounded-[6px] bg-bordo px-4 font-texto text-[13px] font-semibold text-creme hover:bg-bordo-suave disabled:opacity-45";
 export const botaoSecundario =

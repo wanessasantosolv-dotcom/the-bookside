@@ -33,7 +33,7 @@ const opcao = (on: boolean) => `min-h-11 text-[15px] font-semibold decoration-2 
  * A prévia, as cores e os botões de qualquer arte. A imagem é feita antes do
  * toque: o iPhone só abre o compartilhar se a resposta for imediata.
  */
-export function Painel({ nome, versao, corInicial, corDaCapa, impedido, arrastar, escala = 1, naPagina, adesivo, topo, children, arte, slides, atual, escolher }: {
+export function Painel({ nome, versao, corInicial, corDaCapa, impedido, arrastar, escala = 1, mostrarCores = true, naPagina, adesivo, topo, children, arte, slides, atual, escolher }: {
   /** nome do arquivo */
   nome: string;
   /** muda quando o conteúdo da arte muda */
@@ -46,6 +46,7 @@ export function Painel({ nome, versao, corInicial, corDaCapa, impedido, arrastar
   /** passar o dedo na prévia: 1 = próximo, -1 = anterior */
   arrastar?: (d: 1 | -1) => void;
   escala?: number;
+  mostrarCores?: boolean;
   /** numa página (acima do menu fixo), e não dentro de uma folha */
   naPagina?: boolean;
   /** PNG só do cartão, com fundo transparente, para colar num story */
@@ -236,7 +237,7 @@ export function Painel({ nome, versao, corInicial, corDaCapa, impedido, arrastar
         </div>
       ) : null}
       {children}
-      <div role="group" aria-label="Cor" className="mt-2 flex flex-wrap justify-center">
+      {mostrarCores ? <div role="group" aria-label="Cor" className="mt-2 flex flex-wrap justify-center">
         {([...(corDaCapa ? ["capa"] : []), ...CORES_DO_TEMA] as IdCor[]).map((c) => (
           <button key={c} type="button" aria-pressed={usada === c} aria-label={c === "capa" ? "cor da capa" : CORES[c].nome} title={c === "capa" ? "cor da capa" : CORES[c].nome} onClick={() => setCor(c)} className="grid size-9 place-items-center">
             <span style={{ background: paletaDe(c, modo, corDaCapa).fundo }} className={`grid size-7 place-items-center rounded-full border border-black/20 ${usada === c ? "ring-2 ring-bordo ring-offset-2 ring-offset-creme" : ""}`}>
@@ -245,6 +246,7 @@ export function Painel({ nome, versao, corInicial, corDaCapa, impedido, arrastar
           </button>
         ))}
       </div>
+      : null}
       {/* os botões ficam sempre à mão, acima do menu */}
       <div className={`sticky z-10 -mx-5 mt-1 flex-none bg-creme px-5 pt-2 pb-2 ${naPagina ? "bottom-[var(--altura-menu,0px)]" : "bottom-0"}`}>
       <div className="flex gap-2.5">

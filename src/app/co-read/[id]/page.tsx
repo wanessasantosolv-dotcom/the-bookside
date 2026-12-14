@@ -196,6 +196,8 @@ function ConviteCriado({l,fechar}:{l:Coread;fechar:()=>void}) {
   const convite=useCompartilharConvite(l);
   return <section className="mb-5 rounded-xl border border-linha bg-creme-quente p-4" aria-label="Leitura criada">
     <div className="flex items-start justify-between gap-3"><div><Titulo>leitura criada</Titulo><p className="mt-1 text-sm text-cinza">Compartilhe o convite para {l.livro.titulo}.</p></div><button type="button" onClick={fechar} className="text-sm text-bordo" aria-label="Fechar aviso">×</button></div>
+    {l.codigo ? <div className="mt-3"><CartaoConvite l={l} compacto /></div> : null}
+    {convite.painel}
     {l.codigo?<div className="mt-3 flex flex-wrap gap-2"><button type="button" className={botaoPrincipal} onClick={convite.compartilhar}>{convite.copiado==="convite"?"Convite copiado":"Compartilhar convite"}</button><button type="button" className={botaoSecundario} onClick={convite.copiarLink}>{convite.copiado==="link"?"Link copiado":"Copiar link"}</button></div>:null}
   </section>;
 }
@@ -374,6 +376,7 @@ function Cabecalho({ l, eu, recarregar }: { l: Coread; eu: string | null; recarr
       </ul>
       {!fechada && l.codigo ? <button type="button" onClick={convite.compartilhar} className="mt-3 min-h-9 text-[12px] font-bold text-manteiga">{convite.copiado ? "convite copiado" : "+ convidar alguém"}</button> : null}
     </header>
+    {convite.painel}
     {destino ? <DestinoDaLeitura livro={l.livro} acao={destino === "pausar" ? "Pausar leitura compartilhada" : destino === "excluir" ? "Excluir leitura compartilhada" : "Sair da leitura compartilhada"} executar={() => destino === "pausar" ? pausar(l.id, true) : destino === "excluir" ? apagarLeitura(l.id) : sairDaLeitura(l.id)} aoFechar={() => setDestino(null)} aoConcluir={() => { setDestino(null); if (destino === "pausar") recarregar(); else router.push("/juntos"); }} /> : null}
     </>
   );

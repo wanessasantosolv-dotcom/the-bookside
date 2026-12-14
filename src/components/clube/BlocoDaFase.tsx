@@ -255,9 +255,9 @@ export function BlocoDaFase({ junto = false }: { junto?: boolean }) {
         {livro ? (
           <>
             {organizo ? (
-              <button type="button" aria-expanded={ajustando} aria-label="Ajustes da leitura" onClick={() => setAjustando((v) => !v)} className="absolute top-1.5 right-2 grid size-10 place-items-center text-[20px] leading-none opacity-80">
+              <div className="absolute top-1.5 right-2 z-30"><button type="button" aria-expanded={ajustando} aria-label="Ajustes da leitura" onClick={() => setAjustando((v) => !v)} className="grid size-10 place-items-center text-[20px] leading-none opacity-80">
                 ⋯
-              </button>
+              </button>{ajustando ? <AjustesDaLeitura aoFechar={() => setAjustando(false)} /> : null}</div>
             ) : null}
             <p className="flex items-center gap-1.5 pr-8 text-[12px] font-bold text-bordo">
               <Estrela7 className="size-3" />
@@ -291,7 +291,6 @@ export function BlocoDaFase({ junto = false }: { junto?: boolean }) {
           </div>
         )}
       </section>
-      {organizo && ajustando ? <div className="border-b border-linha p-3.5"><AjustesDaLeitura /></div> : null}
       {/* o que o botão abre vem num cartão claro, logo abaixo do livro */}
       {painel ? (
         <div id="minha-acao" className="scroll-mt-24 space-y-3 border-b border-linha p-3.5">

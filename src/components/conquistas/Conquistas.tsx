@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { create } from "zustand";
-import { MascoteCelebracao, type MomentoMascote } from "@/components/MascoteCelebracao";
+import { type MomentoMascote } from "@/components/MascoteCelebracao";
 import { SeloConquista } from "@/components/conquistas/SeloConquista";
 import { metasComemoradas, useCelebracao } from "@/lib/celebrar";
 import { atualizarRegistro, calcularSelosLiterarios, montarSeries, SERIES_NO_PERFIL_ALHEIO, type SeloGuardado, type Serie, type TrilhaId } from "@/lib/conquistas";
@@ -323,6 +323,8 @@ async function imagemDoSelo(svg: SVGSVGElement, c: Festa, rotulo = "NOVA CONQUIS
 const CONFETE = [[14, 16, 10, 18, "#f1dfa0", 0.9], [80, 12, -20, 14, "#ecaabb", 0.9], [24, 40, 30, 10, "#f6f0e5", 0.6], [86, 36, 5, 20, "#f1dfa0", 0.8], [10, 60, -12, 12, "#ecaabb", 0.7], [74, 58, 22, 10, "#f6f0e5", 0.6], [50, 8, 0, 12, "#f6f0e5", 0.5]] as const;
 
 function NovaConquista({ c, fechar }: { c: Festa; fechar: () => void }) {
+  const [selecionada, setSelecionada] = useState(0);
+  const seloAtual = c.itens?.[selecionada] ?? c;
   const ref = useRef<HTMLDivElement>(null);
   const [enviando, setEnviando] = useState(false);
   useEffect(() => {
@@ -337,10 +339,10 @@ function NovaConquista({ c, fechar }: { c: Festa; fechar: () => void }) {
     if (!svg) return;
     setEnviando(true);
     try {
-      const blob = await imagemDoSelo(svg, c);
-      const arquivo = new File([blob], `conquista-${c.id}.png`, { type: "image/png" });
+      const blob = await imagemDoSelo(svg, seloAtual);
+      const arquivo = new File([blob], `conquista-${seloAtual.id}.png`, { type: "image/png" });
       if (navigator.canShare?.({ files: [arquivo] })) {
-        try { await navigator.share({ files: [arquivo], title: c.nome }); return; } catch (e) { if ((e as Error).name === "AbortError") return; }
+        try { await navigator.share({ files: [arquivo], title: seloAtual.nome }); return; } catch (e) { if ((e as Error).name === "AbortError") return; }
       }
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
@@ -360,15 +362,17 @@ function NovaConquista({ c, fechar }: { c: Festa; fechar: () => void }) {
         </svg>
       ))}
       <p className="text-[14px] tracking-[.08em] text-manteiga uppercase">nova conquista</p>
-      <MascoteCelebracao momento={c.momento} />
-      <div ref={ref} className="mt-2 drop-shadow-[0_18px_30px_rgba(0,0,0,.35)] motion-safe:animate-[selo-chega_.6s_cubic-bezier(.2,1.4,.4,1)]">
-        <SeloConquista id={c.id} nivel={c.nivel} tamanho={132} />
-      </div>
-      <p className="mt-6 font-revista text-[32px] leading-[1.1]">{c.nome}</p>
-      <p className="mt-2.5 max-w-[320px] text-[16px] leading-snug">{c.frase}</p>
+      <p className="mt-3 font-revista text-[32px] leading-[1.1]">{c.nome}</p>
+      <div ref={ref} className="mt-4 motion-safe:animate-[selo-chega_.6s_cubic-bezier(.2,1.4,.4,1)]"><SeloConquista id={seloAtual.id} nivel={seloAtual.nivel} tamanho={148} /></div>
+      {c.itens?.length ? <>
+        <p className="mt-2 font-revista text-[22px]">{seloAtual.nome}</p>
+        <div className="mt-4 grid w-full max-w-[420px] grid-cols-3 gap-2 sm:grid-cols-4" aria-label="Selos conquistados">
+          {c.itens.map((item, i) => <button type="button" key={i} aria-pressed={selecionada === i} onClick={() => setSelecionada(i)} className={`flex min-w-0 flex-col items-center rounded-xl border px-1 py-2 ${selecionada === i ? "border-manteiga bg-manteiga/10" : "border-white/15"}`}><SeloConquista id={item.id} nivel={item.nivel} tamanho={48} /><span className="text-[11px] leading-tight">{item.nome}</span></button>)}
+        </div>
+      </> : <p className="mt-2.5 max-w-[320px] text-[16px] leading-snug">{c.frase}</p>}
       {c.proxima ? <p className="mt-3.5 text-[14px] opacity-85">próximo nível: {c.proxima}</p> : null}
       <div className="relative mt-6 mb-[env(safe-area-inset-bottom)] mx-auto flex w-full max-w-[420px] flex-col gap-2.5">
-        <button type="button" onClick={compartilhar} disabled={enviando} className="min-h-12 rounded-full bg-manteiga text-[15px] font-semibold text-bordo disabled:opacity-70">{enviando ? "Preparando a imagem" : "Compartilhar nos stories"}</button>
+        <button type="button" onClick={compartilhar} disabled={enviando} className="min-h-12 rounded-full bg-manteiga text-[15px] font-semibold text-bordo disabled:opacity-70">{enviando ? "Preparando a imagem" : "Compartilhar selo nos stories"}</button>
         <button type="button" onClick={fechar} className="min-h-12 rounded-full border border-[#f6f0e5]/40 text-[15px] font-semibold">Continuar</button>
       </div>
     </div>,
@@ -403,7 +407,7 @@ async function concluirDesafios() {
   } catch {}
 }
 
-type Festa = { id: TrilhaId; momento: MomentoMascote; nivel: number; nome: string; frase: string; proxima?: string };
+type Festa = { id: TrilhaId; momento: MomentoMascote; nivel: number; nome: string; frase: string; proxima?: string; itens?: Omit<Festa, "itens">[] };
 
 /** um selo vira uma comemoração; vários de uma vez, uma só */
 function festaDe(novos: SeloGuardado[], series: Serie[]): Festa | null {
@@ -413,7 +417,7 @@ function festaDe(novos: SeloGuardado[], series: Serie[]): Festa | null {
   // o mascote segue o assunto do selo, não o desenho da medalha
   const momento: MomentoMascote = c.id === "sequencia" ? "sequencia" : c.id.startsWith("meta-") ? "meta" : "conquista";
   if (novos.length > 1)
-    return { id: c.desenho, momento, nivel: c.ganhos, nome: `${novos.length} selos novos`, frase: novos.map((s) => s.nome).join(" · ") };
+    return { id: c.desenho, momento, nivel: c.ganhos, nome: `${novos.length} selos novos`, frase: "", itens: novos.flatMap((s) => { const serie = achar(s); return serie ? [{ id: serie.desenho, momento, nivel: Math.max(1, serie.niveis.findIndex((n) => n.id === s.id) + 1), nome: s.nome, frase: `Um selo novo em ${serie.titulo}.` }] : []; }) };
   return { id: c.desenho, momento, nivel: c.ganhos, nome: novos[0].nome, frase: `Um selo novo em ${c.titulo}.`, proxima: c.proxima?.nome };
 }
 
