@@ -349,7 +349,7 @@ export function JornadaEmFaixas({ de, naAba = false }: { de?: { livros: LivroSal
     <>
       <div inert={travada} className={`flex flex-1 flex-col font-sans ${css.resumo}`}>
         <header className="flex min-h-[54px] flex-none flex-wrap items-center justify-between gap-2 px-5 py-2 lg:min-h-[68px] lg:px-10">
-          {naAba ? <span className="font-revista text-[19px] text-[var(--j-texto)] lg:text-[23px]">{alheia ? "o ano" : "meu ano"}</span> : alheia ? <Titulo>jornada</Titulo> : <Titulo nivel="tela">jornada</Titulo>}
+          {naAba ? <span className="font-revista text-[19px] text-[var(--j-texto)] lg:text-[23px]">{alheia ? "jornada" : "minha jornada"}</span> : alheia ? <Titulo>jornada</Titulo> : <Titulo nivel="tela">jornada</Titulo>}
           <span className="ml-auto flex items-center gap-2">
             {alheia ? null : <Link href="/journal" className="flex min-h-10 items-center gap-1.5 rounded-full border border-[var(--j-linha)] px-3 text-[12px] font-medium text-[var(--j-acc)] hover:border-[var(--j-acc)] lg:text-[13px]">
               {novidade ? <Estrela className="size-3" /> : null}

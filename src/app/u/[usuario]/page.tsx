@@ -144,13 +144,22 @@ function SecaoMatch({
 
 const ABAS_DELA: AbaDoPerfil[] = ["geral", "estantes", "jornada", "conquistas", "resenhas"];
 const abaDaUrl = (): AbaDoPerfil => {
-  const a = new URLSearchParams(window.location.search).get("aba") as AbaDoPerfil | null;
-  return a && a !== "geral" && ABAS_DELA.includes(a) ? a : "jornada";
+  const q = new URLSearchParams(window.location.search);
+  const a = q.get("aba") as AbaDoPerfil | null;
+  if (a && ABAS_DELA.includes(a)) return a;
+  if (q.has("ano") || q.has("ver")) {
+    // Links antigos sem aba explícita continuam na jornada ao trocar de ano.
+    const url = new URL(window.location.href);
+    url.searchParams.set("aba", "jornada");
+    window.history.replaceState(null, "", url);
+    return "jornada";
+  }
+  return "geral";
 };
 
 function PerfilDela({ usuario }: { usuario: string }) {
   const router = useRouter();
-  const [aba, setAba] = useState<AbaDoPerfil>("jornada");
+  const [aba, setAba] = useState<AbaDoPerfil>("geral");
   useEffect(() => {
     setAba(abaDaUrl());
     const voltar = () => setAba(abaDaUrl());
@@ -159,7 +168,7 @@ function PerfilDela({ usuario }: { usuario: string }) {
   }, []);
   function mudarAba(a: AbaDoPerfil) {
     setAba(a);
-    window.history.pushState(null, "", a === "jornada" || a === "geral" ? `/u/${usuario}` : `/u/${usuario}?aba=${a}`);
+    window.history.pushState(null, "", a === "geral" ? `/u/${usuario}` : `/u/${usuario}?aba=${a}`);
   }
   const eu = useMeuId();
   const meuUsuario = usePerfil((s) => s.usuario);
