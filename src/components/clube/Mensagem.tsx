@@ -7,7 +7,7 @@ import { Cadeado, ConversaBloqueada, OrdemConversa, useAtualizarConversa } from 
 import { Estrela } from "@/components/numeros/jornada/Pecas";
 import { Avatar } from "@/components/social/Pessoas";
 import type { Progresso } from "@/lib/clubes";
-import { comPagina, marcaDe, lerMarca, ordenarRespostas } from "@/lib/conversa";
+import { comPagina, marcaDe, lerMarca, ordenarRespostas, marcosDeSpoiler, type MarcoSpoiler, type AlvoSpoiler } from "@/lib/conversa";
 import { EscolhaDeSpoiler, TextoComSpoiler } from "@/components/Spoiler";
 import { comentar, reacoesDe, reagir, useConsulta, curtidasComentarios, curtirComentario, type CurtidaComentario, type Atividade, type Comentario } from "@/lib/social";
 
@@ -51,7 +51,7 @@ export function trancadosDe(mensagens: Atividade[], eu: string | null | undefine
 const chip = (on: boolean) =>
   `inline-flex min-h-8 items-center gap-1 rounded-pill border px-2.5 text-[12px] ${on ? "border-bordo bg-[color-mix(in_srgb,var(--color-bordo)_10%,var(--color-creme-quente))] text-bordo" : "border-linha text-cinza"}`;
 
-function Mensagem({ a, reacoes, aoMudar, rompida, corrido, cheguei }: { a: Atividade; reacoes: Reacoes; aoMudar: () => void; rompida: boolean; corrido?: boolean; cheguei: number | null }) {
+function Mensagem({ a, reacoes, aoMudar, rompida, corrido, cheguei, alvo }: { a: Atividade; reacoes: Reacoes; aoMudar: () => void; rompida: boolean; corrido?: boolean; cheguei: number | null; alvo?: AlvoSpoiler | null }) {
   const { membros, eu } = useClube();
   const { marca, texto } = marcaDe(a);
   const quem = (id: string) => (id === eu ? "você" : (membros.find((m) => m.usuario_id === id)?.pessoa.nome || "alguém"));
@@ -88,6 +88,15 @@ function Mensagem({ a, reacoes, aoMudar, rompida, corrido, cheguei }: { a: Ativi
     const hash = window.location.hash;
     if (reacoes.respostas.some(r => hash === "#comentario-" + r.id)) { setMostrarRespostas(true); setLimiteRespostas(reacoes.respostas.length); }
   }, [reacoes.respostas.length]);
+
+  useEffect(() => {
+    if (alvo && !alvo.bloqueado && reacoes.respostas.length && (pagina === alvo.pagina || reacoes.respostas.some(r => {
+      const m = lerMarca(r.texto).marca;
+      return m?.tipo === "pagina" && m.pagina === alvo.pagina;
+    }))) { setMostrarRespostas(true); setLimiteRespostas(reacoes.respostas.length); }
+    // somente quando um marco é selecionado ou as respostas chegam
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [alvo, reacoes.respostas.length]);
 
   const doBanco = reacoes.gente.find((r) => r.autor === eu);
   const noBanco = doBanco ? doBanco.emoji ?? "♥" : null;
@@ -224,7 +233,7 @@ function Mensagem({ a, reacoes, aoMudar, rompida, corrido, cheguei }: { a: Ativi
 const GUARDADOS = "bookside-lacres";
 
 /** a conversa: o que passa da sua página fica numa gaveta, em ordem de página; quando abre, vem para o topo */
-export function ListaDeMensagens({ mensagens, meu, className = "", corrido = false }: { mensagens: Atividade[]; meu: Progresso | undefined; className?: string; corrido?: boolean }) {
+export function ListaDeMensagens({ mensagens, meu, className = "", corrido = false, livroAtual, aoMarcos, alvo, limparAlvo }: { mensagens: Atividade[]; meu: Progresso | undefined; className?: string; corrido?: boolean; livroAtual?: string; aoMarcos?: (m: MarcoSpoiler[]) => void; alvo?: AlvoSpoiler | null; limparAlvo?: () => void }) {
   const { eu } = useClube();
   const ids = mensagens.map((m) => m.id);
   const reacoes = useConsulta(async () => { const r = await reacoesDe(ids); return { ...r, curtidasComentarios: await curtidasComentarios(r.respostas.map(c => c.id)) }; }, [ids.join()]);
@@ -242,6 +251,29 @@ export function ListaDeMensagens({ mensagens, meu, className = "", corrido = fal
     const marca = lerMarca(r.texto).marca;
     return marca?.tipo === "pagina" && r.autor !== eu && (cheguei === null || cheguei < marca.pagina) ? [{pagina: marca.pagina, quantas: 1}] : [];
   });
+
+  const marcos = useMemo(() => {
+    const doLivro = mensagens.filter(a => a.livro.id === livroAtual);
+    const porId = new Map(doLivro.map(a => [a.id, a]));
+    const bloqueados: { pagina: number; quantas: number }[] = [];
+    const liberados: { pagina: number; quantas: number }[] = [];
+    const adicionar = (pagina: number, bloqueado: boolean) => (bloqueado ? bloqueados : liberados).push({ pagina, quantas: 1 });
+    for (const a of doLivro) {
+      const m = marcaDe(a).marca;
+      if (a.autor !== eu && m?.tipo === "pagina") adicionar(m.pagina, !abertas.includes(a.id) && (cheguei === null || cheguei < m.pagina));
+    }
+    for (const r of reacoes.dados?.respostas ?? []) {
+      const a = porId.get(r.atividade_id);
+      const m = lerMarca(r.texto).marca;
+      if (!a || r.autor === eu || m?.tipo !== "pagina") continue;
+      const raiz = marcaDe(a).marca;
+      const pagina = raiz?.tipo === "pagina" && a.autor !== eu && !abertas.includes(a.id) ? Math.max(m.pagina, raiz.pagina) : m.pagina;
+      adicionar(pagina, cheguei === null || cheguei < pagina);
+    }
+    return marcosDeSpoiler(bloqueados, liberados);
+  }, [mensagens, livroAtual, reacoes.dados, eu, abertas, cheguei]);
+  useEffect(() => { aoMarcos?.(marcos); }, [marcos, aoMarcos]);
+  useEffect(() => { if (alvo) setLimite(20); }, [alvo]);
 
   // lembra o que estava lacrado, para marcar o que abriu desde a última visita
   useEffect(() => {
@@ -264,9 +296,10 @@ export function ListaDeMensagens({ mensagens, meu, className = "", corrido = fal
     return marca?.tipo === "pagina" ? marca.pagina : null;
   };
   const livres = mensagens.filter((a) => !trancados.some((t) => t.id === a.id));
+  const filtradas = alvo && !alvo.bloqueado ? livres.filter(a => a.livro.id === livroAtual && (paginaDe(a) === alvo.pagina || (reacoes.dados?.respostas ?? []).some(r => r.atividade_id === a.id && (() => { const m = lerMarca(r.texto).marca; return m?.tipo === "pagina" && m.pagina === alvo.pagina; })()))) : livres;
   const ordenadas = porPagina
-    ? [...livres].sort((a, b) => (paginaDe(a) ?? Infinity) - (paginaDe(b) ?? Infinity))
-    : [...livres].sort((a, b) => Number(rompidas.includes(b.id)) - Number(rompidas.includes(a.id)));
+    ? [...filtradas].sort((a, b) => (paginaDe(a) ?? Infinity) - (paginaDe(b) ?? Infinity))
+    : [...filtradas].sort((a, b) => Number(rompidas.includes(b.id)) - Number(rompidas.includes(a.id)));
   const abriram = livres.filter((a) => rompidas.includes(a.id)).length;
   const comOrdem = livres.length > 1;
 
@@ -277,10 +310,12 @@ export function ListaDeMensagens({ mensagens, meu, className = "", corrido = fal
           <Estrela className="size-3.5 flex-none" /> {abriram === 1 ? "abriu 1 recado pra você" : `abriram ${abriram} recados pra você`}
         </p>
       ) : null}
-      <ConversaBloqueada itens={[...trancados.map(t => ({ pagina: t.pagina, quantas: 1 })), ...respostasBloqueadas]} paginaAtual={cheguei}/>
+      <ConversaBloqueada itens={[...trancados.map(t => ({ pagina: t.pagina, quantas: 1 })), ...respostasBloqueadas]} paginaAtual={cheguei} selecionada={alvo?.bloqueado ? alvo.pagina : undefined}/>
       {cheguei === null && trancados.length ? <div className="mb-3 text-xs text-cinza">Seu progresso está em capítulos. Registre a página equivalente para liberar mensagens ou confirme que já passou pelo trecho:
         {[...new Set(trancados.map(t => t.pagina))].sort((a,b)=>a-b).map(p => <button key={p} type="button" className="block min-h-9 font-semibold text-bordo" onClick={() => { const ids = trancados.filter(t=>t.pagina<=p).map(t=>t.id); setAbertas(v=>[...new Set([...v,...ids])]); setRompidas(v=>[...new Set([...v,...ids])]); }}>Já passei da pág. {p}</button>)}
       </div> : null}
+      {alvo ? <div className="my-2 flex items-center justify-between gap-2 rounded-xl border border-linha px-3 py-2 text-xs"><b className="text-bordo">pág. {alvo.pagina} · {alvo.bloqueado ? "recados guardados" : "mensagens liberadas"}</b><button type="button" onClick={limparAlvo} className="min-h-8 text-bordo underline">ver toda conversa</button></div> : null}
+      {alvo && !alvo.bloqueado && !ordenadas.length ? <p className="py-3 text-xs text-cinza">Não há recados visíveis nessa página.</p> : null}
       {comOrdem ? <OrdemConversa porPagina={porPagina} mudar={v => { setPorPagina(v); setLimite(20); }} /> : null}
       <ul className={corrido ? "mt-2" : "mt-2 space-y-2.5"}>
         {ordenadas.slice(0, limite).map((a) => (
@@ -289,6 +324,7 @@ export function ListaDeMensagens({ mensagens, meu, className = "", corrido = fal
             a={a}
             corrido={corrido}
             cheguei={cheguei}
+            alvo={alvo}
             rompida={rompidas.includes(a.id)}
             aoMudar={() => reacoes.recarregar()}
             reacoes={{

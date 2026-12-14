@@ -1,7 +1,7 @@
 "use client";
 
 import { CampoComMencoes } from "@/components/comunidade/Mencoes";
-import { useMemo, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { BlocoDaFase } from "@/components/clube/BlocoDaFase";
 import { useClube } from "@/components/clube/Contexto";
 import { EncontroEmDestaque } from "@/components/clube/Fases";
@@ -11,7 +11,7 @@ import { EscolhaDeSpoiler } from "@/components/Spoiler";
 import { useAtualizarConversa } from "@/components/leituras/ConversaLeitura";
 import { Avatar } from "@/components/social/Pessoas";
 import { Estrela } from "@/components/numeros/jornada/Pecas";
-import { ehAviso } from "@/lib/conversa";
+import { ehAviso, type MarcoSpoiler, type AlvoSpoiler } from "@/lib/conversa";
 import { atividadesDoClube, publicarAtividade, useConsulta } from "@/lib/social";
 
 /** o campo de escrever: recado para todo mundo, ou spoiler que só abre para quem chegou na página */
@@ -72,6 +72,17 @@ export function Mural({ children }: { children?: ReactNode }) {
   const { clube, lendo, livros, progresso, eu, fase, encontro } = useClube();
   const destaque = fase === "lendo" || fase === "encontro" ? encontro : null;
   const lista = useConsulta(() => atividadesDoClube(clube.id), [clube.id]);
+  const [marcos, setMarcos] = useState<{ livro: string; itens: MarcoSpoiler[] } | null>(null);
+  const [alvo, setAlvo] = useState<AlvoSpoiler | null>(null);
+  const livroAtual = lendo?.livro.id;
+  useEffect(() => setAlvo(null), [livroAtual]);
+  const atualizarMarcos = useCallback((itens: MarcoSpoiler[]) => {
+    if (livroAtual) setMarcos(v => v?.livro === livroAtual && JSON.stringify(v.itens) === JSON.stringify(itens) ? v : { livro: livroAtual, itens });
+  }, [livroAtual]);
+  function escolherMarco(m: MarcoSpoiler) {
+    setAlvo(v => ({ pagina: m.pagina, bloqueado: m.bloqueado, vez: (v?.vez ?? 0) + 1 }));
+    requestAnimationFrame(() => document.getElementById("conversa-leitura")?.scrollIntoView({ block: "start", behavior: "smooth" }));
+  }
   useAtualizarConversa(lista.recarregar);
   // a conversa de um livro já lido fica guardada na página dele
   const guardadas = new Set(livros.filter((l) => l.estado === "lido" && l.livro.id !== lendo?.livro.id).map((l) => l.livro.id));
@@ -82,12 +93,12 @@ export function Mural({ children }: { children?: ReactNode }) {
       {destaque ? <EncontroEmDestaque e={destaque} /> : null}
       <div className="overflow-hidden rounded-[24px] bg-creme-quente lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <div className="min-w-0 lg:border-r lg:border-linha lg:[&>section]:border-b-0">
-          <BlocoDaFase junto />
+          <BlocoDaFase junto marcos={mensagens?.length && marcos && marcos.livro === livroAtual ? marcos.itens : []} aoMarco={escolherMarco} />
         </div>
-        <section aria-label="recados" className="min-w-0 px-3.5 pt-4 pb-3.5 lg:px-5">
+        <section id="conversa-leitura" aria-label="recados" className="scroll-mt-24 min-w-0 px-3.5 pt-4 pb-3.5 lg:px-5">
           <h2 className="font-revista text-ameixa">{lendo ? "a conversa dessa leitura" : "nossa conversa"}</h2>
           {mensagens?.length ? (
-            <ListaDeMensagens corrido mensagens={mensagens} meu={progresso.find((p) => p.usuario_id === eu)} />
+            <ListaDeMensagens corrido mensagens={mensagens} meu={progresso.find((p) => p.usuario_id === eu)} livroAtual={livroAtual} aoMarcos={atualizarMarcos} alvo={alvo} limparAlvo={() => setAlvo(null)} />
           ) : mensagens ? (
             <p className="py-6 text-center text-[14px] text-cinza lg:py-16">o primeiro recado é seu.</p>
           ) : lista.erro ? (

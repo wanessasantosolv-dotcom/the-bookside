@@ -56,8 +56,10 @@ import {
   ordemDasLeitoras,
 } from "@/components/coread/Marca";
 import { EscolhaDeSpoiler } from "@/components/Spoiler";
+import { MarcadoresSpoiler, ResumoSpoiler } from "@/components/leituras/SpoilersNaPista";
+import { marcosCoread, type AlvoSpoiler, type MarcoSpoiler } from "@/lib/conversa";
 import { Cadeado, ConversaBloqueada, OrdemConversa, useAtualizarConversa } from "@/components/leituras/ConversaLeitura";
-import { topicosDaConversa, agruparBloqueadas } from "@/lib/conversa";
+import { topicosDaConversa } from "@/lib/conversa";
 import {
   type Coread,
   concluidaPorTodas,
@@ -139,6 +141,12 @@ function Leitura() {
   const eu = useMeuId();
   const meusLivros = usePerfil((s) => s.livros);
   const [criada,setCriada] = useState(false);
+  const [alvo, setAlvo] = useState<AlvoSpoiler | null>(null);
+  useEffect(() => setAlvo(null), [id]);
+  const escolherMarco = (m: MarcoSpoiler) => {
+    setAlvo(v => ({ pagina: m.pagina, bloqueado: m.bloqueado, vez: (v?.vez ?? 0) + 1 }));
+    requestAnimationFrame(() => document.getElementById("conversa-leitura")?.scrollIntoView({ block: "start", behavior: "smooth" }));
+  };
   useEffect(()=>{setCriada(new URLSearchParams(window.location.search).get("criada")==="1")},[]);
 
   const consulta = useConsulta(async () => {
@@ -186,11 +194,12 @@ function Leitura() {
     return <ConvitePendente l={l} deQuem={consulta.dados.convidante} onAceitou={consulta.recarregar} onRecusou={() => router.push("/co-read?aba=convites")} />;
 
   const { recados, reacoes, guardados } = consulta.dados;
+  const marcos = marcosCoread(recados, guardados, eu, minha.terminou ? Infinity : minha.pagina);
   return <div className="space-y-5">
     {criada?<ConviteCriado l={l} fechar={()=>{setCriada(false);const u=new URL(window.location.href);u.searchParams.delete("criada");window.history.replaceState(null,"",u)}}/>:null}
-    <Cabecalho l={l} eu={eu} recarregar={consulta.recarregar}/>
+    <Cabecalho l={l} eu={eu} recarregar={consulta.recarregar} marcos={marcos} aoMarco={escolherMarco}/>
     <MeuProgresso l={l} eu={eu} recarregar={consulta.recarregar} edicao={daEstante?.paginas}/>
-    <Conversa l={l} eu={eu} recados={recados} reacoes={reacoes} guardados={guardados} recarregar={consulta.recarregar}/>
+    <Conversa l={l} eu={eu} recados={recados} reacoes={reacoes} guardados={guardados} recarregar={consulta.recarregar} alvo={alvo} limparAlvo={() => setAlvo(null)}/>
   </div>;
 }
 
@@ -249,7 +258,7 @@ function ConvitePendente({ l, deQuem, onAceitou, onRecusou }: { l: Coread; deQue
 }
 
 /* ───────── cabeçalho compartilhado ───────── */
-function Cabecalho({ l, eu, recarregar }: { l: Coread; eu: string | null; recarregar: () => void }) {
+function Cabecalho({ l, eu, recarregar, marcos, aoMarco }: { l: Coread; eu: string | null; recarregar: () => void; marcos: MarcoSpoiler[]; aoMarco: (m: MarcoSpoiler) => void }) {
   const router = useRouter();
   const total = totalDe(l);
   const gente = ordemDasLeitoras(l.pessoas.filter((p) => p.estado !== "recusou" as string));
@@ -366,6 +375,7 @@ function Cabecalho({ l, eu, recarregar }: { l: Coread; eu: string | null; recarr
           return (
             <li key={p.usuario_id}>
               <p className="flex justify-between gap-3 text-[12px]"><b className="min-w-0 truncate">{nomeP}</b><span className="flex-none opacity-75 tabular-nums">{onde}</span></p>
+              {p.usuario_id === eu && marcos.length && total ? <div className="mx-3 mt-1"><MarcadoresSpoiler marcos={marcos} total={total} aoEscolher={aoMarco} /></div> : null}
               <span aria-hidden className="relative mt-1 block h-7">
                 <span className="absolute inset-x-0 top-1/2 h-1 -translate-y-1/2 rounded-full bg-creme/20" />
                 <span className={`absolute top-1/2 left-0 h-1 -translate-y-1/2 rounded-full ${p.usuario_id === eu ? "bg-manteiga" : "bg-rosa-claro"}`} style={{ width: `${pct}%` }} />
@@ -376,6 +386,7 @@ function Cabecalho({ l, eu, recarregar }: { l: Coread; eu: string | null; recarr
           );
         })}
       </ul>
+      <ResumoSpoiler marcos={marcos} paginaAtual={minha.terminou ? Infinity : minha.pagina} chave={l.id + ":" + eu} aoEscolher={aoMarco} />
       {!fechada && l.codigo ? <button type="button" onClick={convite.compartilhar} className="mt-3 min-h-9 text-[12px] font-bold text-manteiga">{convite.copiado ? "convite copiado" : "+ convidar alguém"}</button> : null}
     </header>
     {convite.painel}
@@ -462,6 +473,8 @@ function Conversa({
   reacoes,
   guardados,
   recarregar,
+  alvo,
+  limparAlvo,
 }: {
   l: Coread;
   eu: string | null;
@@ -469,6 +482,8 @@ function Conversa({
   reacoes: Reacao[];
   guardados: { pagina: number; quantas: number }[] | null;
   recarregar: () => void;
+  alvo: AlvoSpoiler | null;
+  limparAlvo: () => void;
 }) {
   const total = totalDe(l);
   const minha = l.pessoas.find((p) => p.usuario_id === eu)!;
@@ -495,10 +510,9 @@ function Conversa({
   // Proteção adicional na interface mesmo quando há uma versão antiga das políticas do banco.
   const bloqueados = recados.filter(r => r.autor !== eu && !minha.terminou && r.pagina != null && r.pagina > minhaPag);
   const livres = recados.filter(r => !bloqueados.some(b => b.id === r.id));
-  const porPaginaLocal = agruparBloqueadas(bloqueados.map(r => ({ pagina: r.pagina!, quantas: 1 })));
-  const paginasBloqueadas = new Map((guardados ?? []).map(g => [g.pagina, g.quantas]));
-  for (const g of porPaginaLocal) paginasBloqueadas.set(g.pagina, Math.max(g.quantas, paginasBloqueadas.get(g.pagina) ?? 0));
-  const topicos = topicosDaConversa(livres).sort((a,b) => {
+  const paginasBloqueadas = new Map(marcosCoread(recados, guardados, eu, minha.terminou ? Infinity : minhaPag).filter(m => m.bloqueado).map(m => [m.pagina, m.quantas]));
+  const paginaFiltro = alvo && !alvo.bloqueado ? alvo.pagina : null;
+  const topicos = topicosDaConversa(livres).filter(t => paginaFiltro === null || t.raiz.pagina === paginaFiltro || t.respostas.some(r => r.c.pagina === paginaFiltro)).sort((a,b) => {
     const recente = (t: typeof a) => Math.max(Date.parse(t.raiz.criado_em), ...t.respostas.map(r => Date.parse(r.c.criado_em)));
     return (porPagina ? (a.raiz.pagina ?? Infinity) - (b.raiz.pagina ?? Infinity) : 0) || recente(b) - recente(a);
   });
@@ -515,6 +529,15 @@ function Conversa({
     // somente ao abrir o link, nunca ao chegar um recado novo
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [l.id, recados.some(r => typeof window !== "undefined" && window.location.hash === "#recado-" + r.id)]);
+
+  useEffect(() => {
+    if (!alvo || alvo.bloqueado) return;
+    setLimite(20);
+    setAbertos(v => [...new Set([...v, ...topicos.filter(t => t.respostas.some(r => r.c.pagina === alvo.pagina)).map(t => t.raiz.id)])]);
+    setLimitesRespostas(v => ({...v, ...Object.fromEntries(topicos.map(t => [t.raiz.id, t.respostas.length]))}));
+    // somente na seleção de um marco
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [alvo]);
 
   const minimo = respostaA?.pagina ?? 0;
   const paginaDoSpoiler = paginaRef ?? (minhaPag ? String(Math.max(minhaPag, minimo)) : minimo ? String(minimo) : "");
@@ -552,13 +575,14 @@ function Conversa({
   const nome = (u: string) => (u === eu ? "você" : nomeDe(l.pessoas.find((p) => p.usuario_id === u)?.pessoa));
 
   return (
-    <section aria-label="conversa" className="min-w-0 rounded-3xl border border-linha bg-creme-quente p-3 sm:p-5">
+    <section id="conversa-leitura" aria-label="conversa" className="scroll-mt-24 min-w-0 rounded-3xl border border-linha bg-creme-quente p-3 sm:p-5">
       <div className="flex items-baseline justify-between gap-3">
         <Titulo>conversa</Titulo>
         <span className="text-xs text-cinza">{livres.length} {livres.length === 1 ? "mensagem" : "mensagens"} visíveis</span>
       </div>
       {guardados === null ? <p role="status" className="my-2 text-xs text-cinza">Não foi possível consultar todas as mensagens bloqueadas. Seus spoilers continuam protegidos.</p> : null}
-      <ConversaBloqueada itens={[...paginasBloqueadas].map(([pagina, quantas]) => ({pagina, quantas}))} paginaAtual={minha.terminou ? Infinity : minhaPag}/>
+      <ConversaBloqueada itens={[...paginasBloqueadas].map(([pagina, quantas]) => ({pagina, quantas}))} paginaAtual={minha.terminou ? Infinity : minhaPag} selecionada={alvo?.bloqueado ? alvo.pagina : undefined}/>
+      {alvo ? <div className="my-2 flex items-center justify-between gap-2 rounded-xl border border-linha px-3 py-2 text-xs"><b className="text-bordo">pág. {alvo.pagina} · {alvo.bloqueado ? "recados guardados" : "mensagens liberadas"}</b><button type="button" onClick={limparAlvo} className="min-h-8 text-bordo underline">ver toda conversa</button></div> : null}
       {topicos.length ? <OrdemConversa porPagina={porPagina} mudar={v => { setPorPagina(v); setLimite(20); }} /> : null}
       {topicos.length ? (
         <ul className="mt-3 space-y-3">
@@ -611,7 +635,7 @@ function Conversa({
           })}
         </ul>
       ) : (
-        <p className="mt-3 rounded-2xl bg-creme px-4 py-6 text-center text-[14px] text-cinza">{paginasBloqueadas.size ? "Ainda não há mensagens liberadas. Você já pode conversar sem spoiler." : "Ninguém falou nada ainda. Puxe o assunto."}</p>
+        <p className="mt-3 rounded-2xl bg-creme px-4 py-6 text-center text-[14px] text-cinza">{paginaFiltro !== null ? "Não há recados visíveis nessa página." : paginasBloqueadas.size ? "Ainda não há mensagens liberadas. Você já pode conversar sem spoiler." : "Ninguém falou nada ainda. Puxe o assunto."}</p>
       )}
       {erroConversa ? <p role="alert" className="mt-2 text-xs text-bordo">{erroConversa}</p> : null}
       {topicos.length > limite ? <button type="button" onClick={() => setLimite(v => v+20)} className="mt-2 min-h-10 w-full text-sm font-semibold text-bordo">Ver mais conversas</button> : null}

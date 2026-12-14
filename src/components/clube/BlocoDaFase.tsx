@@ -4,11 +4,11 @@ import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
 import { CapaAuto } from "@/components/CapaAuto";
 import { AjustesDaLeitura, FaseEscolher, FaseFechar, MeuProgresso } from "@/components/clube/Fases";
-import { trancadosDe } from "@/components/clube/Mensagem";
+import { ateOnde } from "@/components/clube/Mensagem";
+import { ResumoSpoiler } from "@/components/leituras/SpoilersNaPista";
+import type { MarcoSpoiler } from "@/lib/conversa";
 import { Pista } from "@/components/clube/Pista";
-import { ehAviso } from "@/lib/conversa";
 import { Estrela as Estrela7 } from "@/components/numeros/jornada/Pecas";
-import { atividadesDoClube, useConsulta } from "@/lib/social";
 import { nomeCurto, useClube, type Fase } from "@/components/clube/Contexto";
 
 /** a estrela de sete pontas do i da marca */
@@ -203,9 +203,8 @@ function irPara(id: string) {
  * O cartão que encaixa no topo: o livro, onde cada pessoa está e o botão do que
  * é a sua vez. O que ele abre (marcar página, votar, nota…) aparece logo abaixo.
  */
-export function BlocoDaFase({ junto = false }: { junto?: boolean }) {
-  const { clube, fase, lendo, membros, progresso, encontro, eu, organizo } = useClube();
-  const recados = useConsulta(() => atividadesDoClube(clube.id), [clube.id]);
+export function BlocoDaFase({ junto = false, marcos = [], aoMarco }: { junto?: boolean; marcos?: MarcoSpoiler[]; aoMarco?: (m: MarcoSpoiler) => void }) {
+  const { fase, lendo, membros, progresso, eu, organizo } = useClube();
   const frases = useFrases();
   const medida = useMedida();
   const vez = useMinhaVez();
@@ -225,11 +224,6 @@ export function BlocoDaFase({ junto = false }: { junto?: boolean }) {
       return { id: m.usuario_id, pessoa: m.pessoa, nome: m.usuario_id === eu ? "você" : (nomeCurto(m.pessoa.nome) || "alguém").toLowerCase(), pct, pagina, souEu: m.usuario_id === eu };
     })
     .sort((a, b) => Number(b.id === eu) - Number(a.id === eu) || b.pct - a.pct);
-  // onde, na corrida, há recado esperando você
-  const guardados = livro && total
-    ? trancadosDe((recados.dados ?? []).filter((a) => !ehAviso(a) && a.livro.id === livro.livro.id), eu, progresso.find((p) => p.usuario_id === eu))
-    : [];
-  const marcas = [...new Set(guardados.map((g) => g.pagina))].map((pagina) => ({ pagina, pct: Math.min(96, Math.round((pagina / total) * 100)) }));
   // o que se quer saber do livro sem abrir nada
   const dia = (iso: string) => new Date(iso.length === 10 ? `${iso}T12:00:00` : iso).toLocaleDateString("pt-BR", { day: "numeric", month: "short" }).replaceAll(".", "").replace(" de ", " ");
   const escolheu = livro?.sugerido_por && !livro.livro.historico ? membros.find((m) => m.usuario_id === livro.sugerido_por) : undefined;
@@ -279,7 +273,8 @@ export function BlocoDaFase({ junto = false }: { junto?: boolean }) {
             </div>
             {/* a corridinha: cada pessoa no ponto em que está, a estrela na chegada */}
             <div className="mt-5">
-              <Pista corredores={pessoas} marcas={marcas} />
+              <Pista corredores={pessoas} marcas={marcos} total={total} aoMarco={aoMarco} />
+              {aoMarco ? <ResumoSpoiler marcos={marcos} paginaAtual={ateOnde(progresso.find(p => p.usuario_id === eu))} chave={livro.id + ":" + eu} aoEscolher={aoMarco} /> : null}
             </div>
           </>
         ) : (

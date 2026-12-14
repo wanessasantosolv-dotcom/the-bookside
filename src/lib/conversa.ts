@@ -79,3 +79,23 @@ export function agruparBloqueadas(itens: { pagina: number; quantas: number }[]) 
   }
   return [...porPagina].sort(([a], [b]) => a - b).map(([pagina, quantas]) => ({ pagina, quantas }));
 }
+
+/** Somente página, quantidade e estado; nunca o texto do spoiler. */
+export type MarcoSpoiler = { pagina: number; quantas: number; bloqueado: boolean };
+export type AlvoSpoiler = { pagina: number; bloqueado: boolean; vez: number };
+
+export function marcosDeSpoiler(bloqueados: { pagina: number; quantas: number }[], liberados: { pagina: number; quantas: number }[]): MarcoSpoiler[] {
+  return [
+    ...agruparBloqueadas(bloqueados).map(m => ({ ...m, bloqueado: true })),
+    ...agruparBloqueadas(liberados).map(m => ({ ...m, bloqueado: false })),
+  ].sort((a, b) => a.pagina - b.pagina || Number(b.bloqueado) - Number(a.bloqueado));
+}
+
+/** Os totais do servidor podem incluir mensagens invisíveis; não os somamos de novo. */
+export function marcosCoread<T extends { autor: string; pagina?: number | null }>(recados: T[], guardados: { pagina: number; quantas: number }[] | null, eu: string | null, paginaAtual: number): MarcoSpoiler[] {
+  const outros = recados.filter(r => r.autor !== eu && r.pagina && r.pagina > 0);
+  const locais = agruparBloqueadas(outros.filter(r => r.pagina! > paginaAtual).map(r => ({ pagina: r.pagina!, quantas: 1 })));
+  const bloqueados = new Map(agruparBloqueadas(guardados ?? []).map(g => [g.pagina, g.quantas]));
+  for (const m of locais) bloqueados.set(m.pagina, Math.max(m.quantas, bloqueados.get(m.pagina) ?? 0));
+  return marcosDeSpoiler([...bloqueados].filter(([pagina]) => pagina > paginaAtual).map(([pagina, quantas]) => ({ pagina, quantas })), outros.filter(r => r.pagina! <= paginaAtual).map(r => ({ pagina: r.pagina!, quantas: 1 })));
+}

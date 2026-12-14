@@ -20,3 +20,20 @@ test("respostas sem pai visível e ciclos não desaparecem", () => {
 test("bloqueios agrupados por página, do mais próximo para o mais distante", () => {
   assert.deepEqual(agruparBloqueadas([{pagina:100,quantas:2},{pagina:50,quantas:1},{pagina:100,quantas:3},{pagina:0,quantas:4},{pagina:20,quantas:0}]),[{pagina:50,quantas:1},{pagina:100,quantas:5}]);
 });
+
+const { marcosDeSpoiler, marcosCoread } = require("../src/lib/conversa.ts");
+test("marcos do spoiler agrupam por página e preservam o estado", () => {
+  assert.deepEqual(marcosDeSpoiler([{pagina:120,quantas:1},{pagina:120,quantas:2}], [{pagina:70,quantas:1}]), [
+    {pagina:70,quantas:1,bloqueado:false},{pagina:120,quantas:3,bloqueado:true}
+  ]);
+});
+test("corrida do Ler junto não duplica contagem do servidor e não conta recados próprios", () => {
+  const r = [{autor:"outra",pagina:120},{autor:"outra",pagina:120},{autor:"eu",pagina:120},{autor:"outra",pagina:210}];
+  assert.deepEqual(marcosCoread(r,[{pagina:120,quantas:2},{pagina:210,quantas:3}],"eu",92), [
+    {pagina:120,quantas:2,bloqueado:true},{pagina:210,quantas:3,bloqueado:true}
+  ]);
+  assert.deepEqual(marcosCoread(r,[{pagina:120,quantas:2},{pagina:210,quantas:3}],"eu",126), [
+    {pagina:120,quantas:2,bloqueado:false},{pagina:210,quantas:3,bloqueado:true}
+  ]);
+  assert.equal(marcosCoread(r,[],"eu",Infinity).some(m=>m.bloqueado),false);
+});
