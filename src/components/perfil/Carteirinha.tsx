@@ -62,7 +62,7 @@ const indicadores = (h: Historico) => [
 ];
 
 /** o conteúdo da frente; serve também de prévia ao escolher a cor */
-export function Frente({ p, escuro, sub, proprio, estatica, toque, historico }: {
+export function Frente({ p, escuro, sub, proprio, estatica, toque, historico, acao }: {
   p: Pessoa;
   escuro: boolean;
   sub?: ReactNode;
@@ -70,6 +70,8 @@ export function Frente({ p, escuro, sub, proprio, estatica, toque, historico }: 
   estatica?: boolean;
   toque?: ReactNode;
   historico?: Historico;
+  /** ação da frente interativa, nunca da prévia estática */
+  acao?: ReactNode;
 }) {
   const c = coresDaCarteirinha(p.tema, escuro);
   const cor = c.frente;
@@ -96,6 +98,7 @@ export function Frente({ p, escuro, sub, proprio, estatica, toque, historico }: 
                 {p.frase ? <p className="font-revista text-[17px] leading-[1.3] break-words">{p.frase}</p> : proprio && !estatica ? <Link href="/perfil/editar" className="inline-flex min-h-11 items-center text-[14px] font-semibold">escreva uma frase sua</Link> : null}
               </div>
             </div>
+            {!proprio && !estatica && acao ? <span data-acao-seguir-na-frente className="pointer-events-auto ml-auto flex flex-none self-start pt-1">{acao}</span> : null}
           </div>
           {historico ? (
             <dl className={`grid w-full grid-cols-3 border-t ${estatica ? "mt-3 max-w-[420px] pt-3" : styles.historico}`} style={{ borderColor: `${cor.texto}1a` }}>
@@ -127,11 +130,12 @@ export function Frente({ p, escuro, sub, proprio, estatica, toque, historico }: 
   );
 }
 
-export function Carteirinha({ p, escuro, proprio, sub, citacao, dados, historico, onCitacao, carta }: {
+export function Carteirinha({ p, escuro, proprio, sub, citacao, dados, historico, onCitacao, carta, acao }: {
   p: Pessoa;
   escuro: boolean;
   proprio: boolean;
   sub: ReactNode;
+  acao?: ReactNode;
   citacao?: { texto: string; livro?: string; autor?: string } | null;
   historico: Historico;
   carta?: { id: CartaId; forma?: Forma | null; href: string };
@@ -147,7 +151,7 @@ export function Carteirinha({ p, escuro, proprio, sub, citacao, dados, historico
     <section aria-label={`carteirinha de ${p.nome}`} className={styles.perfilContainer}>
       <div className={styles.cartao} data-virada={virada}>
         <div inert={virada} className={`grid ${styles.lado} ${styles.frente}`}>
-          <Frente p={p} escuro={escuro} sub={sub} proprio={proprio} historico={historico} toque={toque("ver o verso da carteirinha")} />
+          <Frente p={p} escuro={escuro} sub={sub} proprio={proprio} historico={historico} acao={acao} toque={toque("ver o verso da carteirinha")} />
         </div>
         <div inert={!virada} className={`relative overflow-hidden ${face} ${styles.lado} ${styles.verso}`} style={{ background: verso.fundo, color: verso.texto }}>
           {toque("ver a frente da carteirinha")}
