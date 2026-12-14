@@ -58,14 +58,14 @@ export function Wordmark({ tamanho = 56, assinatura = true, className = "" }: { 
         className="font-revista font-semibold tracking-[-.035em] italic"
         style={{ fontSize: tamanho, color: COR.vinho, lineHeight: 0.9 }}
       >
-        co-read<span style={{ color: COR.rosa }}>.</span>
+        ler juntos<span style={{ color: COR.rosa }}>.</span>
       </span>
       {assinatura ? (
         <span
           className="mt-1.5 font-mono tracking-[.18em] uppercase"
           style={{ fontSize: Math.max(9, tamanho * 0.17), color: COR.vinho, opacity: 0.75 }}
         >
-          by the bookside
+          the bookside
         </span>
       ) : null}
     </span>

@@ -355,7 +355,7 @@ function NovaConquista({ c, fechar }: { c: Festa; fechar: () => void }) {
     }
   }
   return createPortal(
-    <div role="dialog" aria-modal aria-label={`nova conquista: ${c.nome}`} className="fixed inset-0 z-[95] flex flex-col items-center justify-start overflow-y-auto bg-bordo px-7 py-6 [@media(min-height:740px)]:justify-center text-center text-[#f6f0e5]">
+    <div role="dialog" aria-modal aria-label={`nova conquista: ${c.nome}`} className="fixed inset-0 z-[95] flex flex-col items-center justify-start overflow-y-auto bg-bordo px-7 pt-[max(24px,env(safe-area-inset-top))] pb-6 text-center text-[#f6f0e5]">
       {CONFETE.map(([x, y, r, s, cor, o], i) => (
         <svg key={i} aria-hidden viewBox="0 0 24 24" width={s} height={s} className="absolute" style={{ left: `${x}%`, top: `${y}%`, transform: `rotate(${r}deg)`, opacity: o }}>
           <path d="M12 1.5c.6 4.9 2.6 8.2 10.5 10.5-7.9 2.3-9.9 5.6-10.5 10.5-.6-4.9-2.6-8.2-10.5-10.5C9.4 9.7 11.4 6.4 12 1.5z" fill={cor} />
@@ -363,7 +363,7 @@ function NovaConquista({ c, fechar }: { c: Festa; fechar: () => void }) {
       ))}
       <p className="text-[14px] tracking-[.08em] text-manteiga uppercase">nova conquista</p>
       <p className="mt-3 font-revista text-[32px] leading-[1.1]">{c.nome}</p>
-      <div ref={ref} className="mt-4 motion-safe:animate-[selo-chega_.6s_cubic-bezier(.2,1.4,.4,1)]"><SeloConquista id={seloAtual.id} nivel={seloAtual.nivel} tamanho={148} /></div>
+      <div ref={ref} className="mt-4 shrink-0 motion-safe:animate-[selo-chega_.6s_cubic-bezier(.2,1.4,.4,1)]"><SeloConquista id={seloAtual.id} nivel={seloAtual.nivel} tamanho={148} /></div>
       {c.itens?.length ? <>
         <p className="mt-2 font-revista text-[22px]">{seloAtual.nome}</p>
         <div className="mt-4 grid w-full max-w-[420px] grid-cols-3 gap-2 sm:grid-cols-4" aria-label="Selos conquistados">

@@ -21,7 +21,7 @@ const PASSOS: Passo[] = [
     alvo: "lendo",
     titulo: "o que você está lendo",
     texto:
-      "atualize a página em que parou, abra o modo foco (⏱) para ler com cronômetro e marque “terminei” quando acabar. dá para ler o mesmo livro com um amigo, cada um na sua página, sem precisar de clube: é o co-read, em comunidade.",
+      "atualize a página em que parou, abra o modo foco (⏱) para ler com cronômetro e marque “terminei” quando acabar. em Juntos, convide vários amigos ou participe de uma leitura pública. cada pessoa lê no seu ritmo.",
   },
   {
     alvo: "publicar",
@@ -69,7 +69,7 @@ const PASSOS: Passo[] = [
     alvo: "aba-juntos",
     titulo: "juntos",
     texto:
-      "leia junto: sugestões, votação, agenda dos encontros, fichas e a revista do clube.",
+      "no clube, acompanhe a leitura e a conversa, escolha o próximo livro, combine encontros e veja estante, conquistas e ranking.",
   },
   {
     alvo: "aba-perfil",
