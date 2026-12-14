@@ -42,6 +42,12 @@ export function Baralho({ carta: k, forma, revelar, aoMudar }: { carta: CartaId;
     aoMudar?.(f);
   };
   useEffect(() => () => prazos.current.forEach(clearTimeout), []);
+  // No modo de movimento reduzido a carta nasce pronta, sem embaralhar.
+  useEffect(() => {
+    if (faseRef.current === "pronta") aoMudar?.("pronta");
+    // apenas a montagem, para sincronizar o título da revelação
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const luz = (x: number, y: number) => {
     mesa.current?.style.setProperty("--x", x.toFixed(1));

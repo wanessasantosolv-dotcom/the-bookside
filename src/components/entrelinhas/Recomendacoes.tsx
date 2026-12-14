@@ -2,11 +2,10 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { CapaLivro } from "@/components/CapaLivro";
 import { dadosDoTermino, PerguntaTermino } from "@/components/PerguntaTermino";
 import { buscarLivros, chaveTitulo, type LivroBusca } from "@/lib/catalogo";
-import { corDoLivro } from "@/lib/cores";
-import { CATALOGO, type CartaId } from "@/lib/entrelinhas";
+import { type CartaId } from "@/lib/entrelinhas";
+import { curadoriaDaCarta } from "@/lib/entrelinhas-conteudo";
 import { usePerfil, type StatusLivro } from "@/lib/perfil-store";
 
 const norm = (s: string) =>
@@ -29,10 +28,10 @@ async function resolver(titulo: string, autor: string, signal: AbortSignal): Pro
 
 /**
  * As dicas de livros da carta, cada uma com o porquê, resolvidas no catálogo
- * de verdade (capa oficial). Quero ler e Já li usam a estante de sempre (sem duplicar).
+ * de verdade. Quero ler e Já li usam a estante de sempre (sem duplicar).
  */
 export function Recomendacoes({ carta }: { carta: CartaId }) {
-  const c = CATALOGO[carta];
+  const curadoria = useMemo(() => curadoriaDaCarta(carta), [carta]);
   const livros = usePerfil((s) => s.livros);
   const guardarLivro = usePerfil((s) => s.guardarLivro);
   const [achados, setAchados] = useState<(LivroBusca | null)[] | null>(null);
@@ -41,11 +40,11 @@ export function Recomendacoes({ carta }: { carta: CartaId }) {
   useEffect(() => {
     const ctrl = new AbortController();
     setAchados(null);
-    Promise.all(c.curadoria.map((x) => resolver(x.titulo, x.autor, ctrl.signal).catch(() => null)))
+    Promise.all(curadoria.map((x) => resolver(x.titulo, x.autor, ctrl.signal).catch(() => null)))
       .then((r) => !ctrl.signal.aborted && setAchados(r))
       .catch(() => {});
     return () => ctrl.abort();
-  }, [c]);
+  }, [curadoria]);
 
   const naEstante = useMemo(() => new Map(livros.map((l) => [chaveTitulo(l.titulo), l])), [livros]);
 
@@ -55,42 +54,32 @@ export function Recomendacoes({ carta }: { carta: CartaId }) {
     guardarLivro({ ...(existente ?? {}), id: existente?.id ?? l.id, titulo: existente?.titulo ?? l.titulo, autor: existente?.autor ?? l.autor, capa: existente?.capa ?? l.capa, paginas: existente?.paginas ?? l.paginas, status, ...extra });
   }
 
-  // o que a pessoa ainda não tem vem primeiro; sem registro no catálogo, a dica aparece assim mesmo
-  const dicas = c.curadoria
+  // mantém a ordem das três indicações, também no template; sem registro, a dica continua disponível
+  const dicas = curadoria
     .map((x, i) => {
       const l = achados?.[i] ?? null;
       return { ...x, l, meu: naEstante.get(chaveTitulo(l?.titulo ?? x.titulo)) ?? naEstante.get(chaveTitulo(x.titulo)) };
-    })
-    .sort((a, b) => Number(!!a.meu) - Number(!!b.meu));
+    });
 
   return (
     <section aria-labelledby="t-livros-carta">
-      <h2 id="t-livros-carta" className="mb-3.5 text-[21px] leading-tight font-medium tracking-[-.025em]">
-        livros para começar
-      </h2>
-      <ul className="-mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pt-1 pb-3.5 [scrollbar-width:none]">
+      <h2 id="t-livros-carta" className="mb-3 font-revista text-[24px] leading-tight text-bordo">livros que combinam com você</h2>
+      <ul className="divide-y divide-linha border-y border-linha">
         {dicas.map(({ titulo, autor, porque, l, meu }) => {
           const href = meu || l ? `/livro/${meu?.id ?? l!.id}` : `/buscar?q=${encodeURIComponent(`${titulo} ${autor}`)}`;
           return (
-            <li key={titulo} className="w-[164px] flex-none snap-start">
-              <Link href={href} aria-label={`${titulo}, de ${autor}`} className="block">
-                {achados === null ? <span className="block aspect-[2/3] w-full animate-pulse rounded-[4px] bg-linha" /> : <CapaLivro titulo={titulo} cor={l?.cor ?? corDoLivro(l?.id ?? titulo)} capa={l?.capa ?? meu?.capa} className="!w-[164px]" />}
-              </Link>
-              <p className="mt-2.5 text-[15px] leading-tight font-semibold">{titulo}</p>
-              <p className="mt-0.5 text-[13px] text-cinza">{autor}</p>
-              <p className="mt-1.5 text-[14px] leading-[1.35] text-tinta-suave">{porque}</p>
-              {meu ? (
-                <p className="mt-2 text-[13px] font-semibold text-oliva">{meu.status === "lido" ? "Você já leu" : meu.status === "quero" ? "Já está no seu quero ler" : "Já está na sua estante"}</p>
-              ) : l ? (
-                <div className="mt-2 flex items-center gap-1">
-                  <button type="button" onClick={() => marcar(l, "quero")} className="min-h-10 rounded-full bg-papel px-3.5 text-[14px] font-semibold hover:bg-linha">
-                    + quero ler
-                  </button>
-                  <button type="button" onClick={() => setTerminando(l)} className="min-h-10 px-2 text-[14px] font-semibold text-cinza hover:text-bordo">
-                    já li
-                  </button>
-                </div>
-              ) : null}
+            <li key={titulo} className="grid gap-2 py-3 sm:grid-cols-2 sm:items-start sm:gap-5">
+              <div className="min-w-0">
+                <Link href={href} className="block text-[15px] leading-snug font-semibold hover:text-bordo">{titulo}</Link>
+                <p className="mt-0.5 text-[13px] text-cinza">{autor}</p>
+                {meu ? <p className="mt-1 text-[12px] font-semibold text-oliva">{meu.status === "lido" ? "você já leu" : meu.status === "quero" ? "no seu quero ler" : "na sua estante"}</p> : l ? (
+                  <div className="flex flex-wrap items-center gap-3">
+                    <button type="button" onClick={() => marcar(l, "quero")} className="min-h-10 text-[13px] font-semibold text-bordo">+ quero ler</button>
+                    <button type="button" onClick={() => setTerminando(l)} className="min-h-10 text-[13px] font-semibold text-cinza">já li</button>
+                  </div>
+                ) : null}
+              </div>
+              <p className="font-revista text-[15px] leading-relaxed italic text-cinza">{porque}</p>
             </li>
           );
         })}

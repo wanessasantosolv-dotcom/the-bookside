@@ -50,6 +50,7 @@
 @keyframes sobe { from { opacity: 0; transform: translateY(20px); } }
 .grifo { -webkit-box-decoration-break: clone; box-decoration-break: clone; padding: 0 1px; background: linear-gradient(var(--m), var(--m)) 0 92% / 0% 52% no-repeat; color: inherit; animation: grifa .6s var(--d) both cubic-bezier(.4, 0, .2, 1); }
 @keyframes grifa { to { background-size: 100% 52%; } }
+:global(html[data-modo="escuro"]) .grifo { background-image: linear-gradient(color-mix(in srgb, var(--m) 26%, var(--color-creme)), color-mix(in srgb, var(--m) 26%, var(--color-creme))); }
 .rolo { scrollbar-width: none; }
 .rolo::-webkit-scrollbar { display: none; }
 .barra { display: block; width: 0; height: 100%; background: var(--c); transition: width 1s .3s cubic-bezier(.3, .9, .3, 1); }

@@ -1,5 +1,6 @@
-import { DESENHOS, tomDoFundo } from "@/components/entrelinhas/desenhos";
+import { DESENHOS } from "@/components/entrelinhas/desenhos";
 import { CATALOGO, nomeDaCarta, type CartaId, type Forma } from "@/lib/entrelinhas";
+import { curadoriaDaCarta, DESAFIO_DA_CARTA, duplaDaCarta, FICHA } from "@/lib/entrelinhas-conteudo";
 
 export type FormatoPeca = "stories" | "quadrado" | "vertical";
 const TAMANHOS: Record<FormatoPeca, [number, number]> = { stories: [1080, 1920], quadrado: [1080, 1080], vertical: [1080, 1350] };
@@ -35,89 +36,164 @@ function familia(classe: string, reserva: string) {
   return f;
 }
 
-/**
- * A carta como peça colecionável: o desenho, o nome,
- * assinatura e a marca. Nada pessoal (sem nome, @ ou respostas).
- */
-export async function gerarPeca(carta: CartaId, formato: FormatoPeca, forma?: Forma | null): Promise<Blob> {
-  const c = CATALOGO[carta];
-  const nomeCarta = nomeDaCarta(carta, forma);
-  const [W, H] = TAMANHOS[formato];
-  const cv = document.createElement("canvas");
-  cv.width = W;
-  cv.height = H;
-  const ctx = cv.getContext("2d")!;
-  await document.fonts?.ready;
-  const revista = familia("font-revista", "Georgia, serif");
-  const sans = familia("font-sans", "system-ui, sans-serif");
-  const [arte, marca] = await Promise.all([carregar(cartaEmSvg(carta)), carregar("/brand/wordmark-bordo.png")]);
+/** Layout do resumo aprovado. Todas as dimensões são em pixels do PNG. */
+const MEDIDAS = {
+  stories: { p: 82, hero: 245, carta: 365, titulo: 61, frase: 38, resumo: 31, perfil: 890, livros: 1120, desafio: 1480, rodape: 1740 },
+  vertical: { p: 72, hero: 155, carta: 295, titulo: 51, frase: 32, resumo: 27, perfil: 665, livros: 850, desafio: 1065, rodape: 1250 },
+  quadrado: { p: 58, hero: 115, carta: 240, titulo: 43, frase: 28, resumo: 24, perfil: 505, livros: 645, desafio: 840, rodape: 995 },
+} satisfies Record<FormatoPeca, Record<string, number>>;
 
-  // o fundo claro do app com um toque da cor da carta
+type Fontes = { revista: string; sans: string };
+const TINTA = "#272725", BORDO = "#75132c", SUAVE = "#625d54";
+function linhas(ctx: CanvasRenderingContext2D, texto: string, largura: number) {
+  const arr: string[] = [];
+  let linha = "";
+  for (const palavra of texto.split(/\s+/)) {
+    const junto = linha ? `${linha} ${palavra}` : palavra;
+    if (linha && ctx.measureText(junto).width > largura) { arr.push(linha); linha = palavra; }
+    else linha = junto;
+  }
+  if (linha) arr.push(linha);
+  return arr;
+}
+
+/** Reduz a fonte apenas se necessário, sem cortar palavras ou linhas. */
+function texto(ctx: CanvasRenderingContext2D, t: string, x: number, y: number, w: number, tamanho: number, fonte: string, cor = TINTA, peso = 500, italico = false, limite = 2, passo = 1.2) {
+  let ll: string[];
+  do {
+    ctx.font = `${italico ? "italic " : ""}${peso} ${tamanho}px ${fonte}`;
+    ll = linhas(ctx, t, w);
+    if (ll.length <= limite && ll.every(l => ctx.measureText(l).width <= w)) break;
+    tamanho--;
+  } while (tamanho > 15);
+  ctx.textAlign = "left";
+  ctx.textBaseline = "alphabetic";
+  ctx.fillStyle = cor;
+  ll.forEach((l, i) => ctx.fillText(l, x, y + i * tamanho * passo, w));
+  return y + ll.length * tamanho * passo;
+}
+
+function linha(ctx: CanvasRenderingContext2D, y: number, p: number) {
+  ctx.beginPath();
+  ctx.moveTo(p, y);
+  ctx.lineTo(1080 - p, y);
+  ctx.strokeStyle = "#b9afa2";
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+}
+
+function estrelaDaMarca(ctx: CanvasRenderingContext2D, x: number, y: number, r: number) {
+  // a mesma geometria de sete pontas das cartas
+  ctx.beginPath();
+  for (let i = 0; i < 14; i++) {
+    const a = -Math.PI / 2 + i * Math.PI / 7;
+    const rr = i % 2 ? r * .5 : r;
+    const px = x + Math.cos(a) * rr, py = y + Math.sin(a) * rr;
+    if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+  }
+  ctx.closePath();
+  ctx.fillStyle = BORDO;
+  ctx.fill();
+}
+
+/** Desenho puro usado tanto na prévia quanto na imagem compartilhada. */
+export function desenharPeca(ctx: CanvasRenderingContext2D, carta: CartaId, formato: FormatoPeca, forma: Forma | null | undefined, dupla: CartaId, arte: CanvasImageSource, marca: HTMLImageElement, fontes: Fontes) {
+  const c = CATALOGO[carta], d = DESENHOS[carta], z = MEDIDAS[formato];
+  const [W, H] = TAMANHOS[formato], s = formato === "stories", q = formato === "quadrado", p = z.p, inner = W - 2 * p;
+  const { sans, revista } = fontes;
+  const t = (...args: Parameters<typeof texto> extends [CanvasRenderingContext2D, ...infer R] ? R : never) => texto(ctx, ...args);
   ctx.fillStyle = "#f4f3ef";
   ctx.fillRect(0, 0, W, H);
-  ctx.globalAlpha = tomDoFundo(carta);
-  ctx.fillStyle = DESENHOS[carta].g;
-  ctx.fillRect(0, 0, W, H);
-  ctx.globalAlpha = 1;
+  ctx.globalAlpha = .10; ctx.fillStyle = d.g; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1;
 
-  const alturaCarta = formato === "stories" ? 1150 : formato === "vertical" ? 850 : 680;
-  const larguraCarta = (alturaCarta * 2) / 3;
-  const topoTexto = formato === "stories" ? 210 : formato === "vertical" ? 120 : 92;
+  const top = s ? 145 : q ? 55 : 83;
+  estrelaDaMarca(ctx, p + 15, top - 10, 15);
+  t("nas entrelinhas", p + 42, top, inner - 42, s ? 39 : q ? 30 : 34, revista, BORDO, 500, true, 1);
+  linha(ctx, top + (s ? 48 : 29), p);
 
-  ctx.textAlign = "center";
-  ctx.fillStyle = "#272725";
-  ctx.font = `500 ${formato === "quadrado" ? 42 : 54}px ${sans}`;
-  ctx.letterSpacing = "-1.5px";
-  ctx.fillText("nas entrelinhas", W / 2, topoTexto);
-
-  const x = (W - larguraCarta) / 2;
-  const y = topoTexto + (formato === "quadrado" ? 44 : 80);
-  ctx.save();
-  ctx.shadowColor = "rgba(56,37,44,.28)";
-  ctx.shadowBlur = 40;
-  ctx.shadowOffsetY = 18;
+  const aw = z.carta, ah = aw * 1.5, y = z.hero, nome = nomeDaCarta(carta, forma);
   ctx.imageSmoothingQuality = "high";
-  ctx.drawImage(arte, x, y, larguraCarta, alturaCarta);
-  ctx.restore();
-
-  // o nome no pé da carta, em uma ou duas linhas, e o número
-  const d = DESENHOS[carta];
-  const f = larguraCarta * 0.079;
-  const borda = larguraCarta * 0.075;
-  const pe = y + alturaCarta - larguraCarta * 0.085;
-  ctx.textAlign = "left";
+  ctx.drawImage(arte, p, y, aw, ah);
+  const f = aw * .075;
+  ctx.font = `600 ${f}px ${sans}`;
+  const nomeLinhas = linhas(ctx, nome, aw * .71);
   ctx.fillStyle = d.n ?? d.k;
-  ctx.font = `500 ${f}px ${sans}`;
-  ctx.letterSpacing = `${-f * 0.025}px`;
-  const linhas: string[] = [];
-  for (const palavra of nomeCarta.split(" ")) {
-    const junto = linhas.length ? `${linhas[linhas.length - 1]} ${palavra}` : palavra;
-    if (linhas.length && ctx.measureText(junto).width <= larguraCarta * 0.72) linhas[linhas.length - 1] = junto;
-    else linhas.push(palavra);
-  }
-  linhas.forEach((l, i) => ctx.fillText(l, x + borda, pe - (linhas.length - 1 - i) * f * 1.08));
-  ctx.textAlign = "right";
-  ctx.letterSpacing = "0px";
-  ctx.font = `500 ${f * 0.62}px ${sans}`;
-  ctx.fillText(c.numero, x + larguraCarta - borda, pe);
+  ctx.textAlign = "left";
+  nomeLinhas.forEach((l, i) => ctx.fillText(l, p + aw * .075, y + ah - aw * .075 - (nomeLinhas.length - 1 - i) * f * 1.12));
+  ctx.font = `500 ${f * .67}px ${sans}`;
+  ctx.textAlign = "right"; ctx.fillText(c.numero, p + aw * .925, y + ah - aw * .075); ctx.textAlign = "left";
+  const tx = p + aw + (s ? 45 : 35), tw = W - p - tx;
+  let ty = y + (s ? 37 : 25);
+  ty = t("minha carta literária", tx, ty, tw, s ? 25 : q ? 19 : 22, sans, SUAVE, 600, false, 1) + 10;
+  ty = t(nome, tx, ty + z.titulo * .72, tw, z.titulo, revista, BORDO, 500, false, 3, 1.06) + 5;
+  ty = t(c.assinatura, tx, ty + 10, tw, z.frase, revista, BORDO, 400, true, 3, 1.19) + 10;
+  const resumo = c.descricao[0].split(/(?<=[.!?])\s+/)[0];
+  // O texto fica na altura do herói, mesmo com títulos de cartas longos.
+  const espaco = z.perfil - 42 - ty;
+  const tamanhoResumo = Math.max(16, Math.min(z.resumo, Math.floor(espaco / (s ? 5 : 4) / 1.37)));
+  t(resumo, tx, ty + 8, tw, tamanhoResumo, sans, TINTA, 500, false, s ? 5 : 4, 1.37);
 
-  ctx.textAlign = "center";
-  ctx.fillStyle = "#75132c";
-  const depois = formato === "stories" ? [110, 44] : formato === "vertical" ? [84, 38] : [66, 32];
-  ctx.font = `italic 400 ${depois[1]}px ${revista}`;
-  ctx.fillText(c.assinatura, W / 2, y + alturaCarta + depois[0], W - 120);
+  linha(ctx, z.perfil - 32, p);
+  const fs = s ? 31 : q ? 23 : 25, col = (inner - 35) / 2, rx = p + col + 35;
+  t("gênero de cabeceira", p, z.perfil, col, fs - 5, sans, SUAVE, 600, false, 1);
+  t(FICHA[carta][1], p, z.perfil + (s ? 48 : 35), col, fs + 5, revista, BORDO, 500, false, 2, 1.12);
+  t("minha dupla literária", rx, z.perfil, col, fs - 5, sans, SUAVE, 600, false, 1);
+  t(nomeDaCarta(dupla, forma), rx, z.perfil + (s ? 48 : 35), col, fs + 5, revista, BORDO, 500, false, 2, 1.12);
+  if (s) t(c.tracos.slice(0, 3).join(" · "), p, z.perfil + 145, inner, 27, sans, SUAVE, 500, false, 2);
 
-  const lm = formato === "quadrado" ? 150 : 190;
-  ctx.drawImage(marca, (W - lm) / 2, H - 72 - (lm * marca.height) / marca.width - 20, lm, (lm * marca.height) / marca.width);
+  linha(ctx, z.livros - 38, p);
+  t("livros que combinam comigo", p, z.livros, inner, s ? 42 : q ? 30 : 34, revista, BORDO, 500, false, 1);
+  // Uma linha por livro para não invadir a área do desafio no quadrado.
+  const inicio = z.livros + (s ? 65 : q ? 44 : 50);
+  const intervalo = s ? 62 : q ? 38 : 41;
+  curadoriaDaCarta(carta).forEach((b, i) => {
+    const by = inicio + i * intervalo;
+    estrelaDaMarca(ctx, p + 8, by - 9, s ? 11 : 8);
+    t(`${b.titulo} · ${b.autor}`, p + 30, by, inner - 30, s ? 30 : q ? 23 : 26, sans, TINTA, 500, false, 1);
+  });
 
+  linha(ctx, z.desafio - 32, p);
+  const desafio = DESAFIO_DA_CARTA[carta];
+  t("meu desafio de leitura", p, z.desafio, inner, s ? 40 : q ? 28 : 33, revista, BORDO, 500, false, 1);
+  const cy = t(desafio.titulo, p, z.desafio + (s ? 62 : q ? 42 : 50), inner, s ? 34 : q ? 25 : 28, sans, TINTA, 650, false, 1, 1.1);
+  t(desafio.texto, p, cy + (s ? 10 : 5), inner, s ? 29 : q ? 21 : 24, sans, SUAVE, 500, false, 2, 1.25);
+  linha(ctx, z.rodape - 42, p);
+  const lw = s ? 220 : q ? 165 : 175;
+  ctx.drawImage(marca, p, z.rodape, lw, lw * marca.height / marca.width);
+  ctx.font = `600 ${s ? 28 : q ? 19 : 22}px ${sans}`;
+  ctx.fillStyle = BORDO; ctx.textAlign = "right";
+  ctx.fillText("descubra a sua carta", W - p, z.rodape + (s ? 39 : 30));
+  ctx.textAlign = "left";
+}
+
+/** Resumo sem nome, @, respostas ou estatísticas privadas. */
+export async function gerarPeca(carta: CartaId, formato: FormatoPeca, forma?: Forma | null, dupla = duplaDaCarta(carta)): Promise<Blob> {
+  const [W, H] = TAMANHOS[formato];
+  const cv = document.createElement("canvas");
+  cv.width = W; cv.height = H;
+  const ctx = cv.getContext("2d");
+  if (!ctx) throw new Error("sem canvas");
+  const revista = familia("font-revista", "Georgia, serif");
+  const sans = familia("font-sans", "system-ui, sans-serif");
+  await document.fonts?.ready;
+  await Promise.all([document.fonts.load(`500 30px ${sans}`), document.fonts.load(`500 40px ${revista}`), document.fonts.load(`italic 400 34px ${revista}`)]);
+  const [arte, marca] = await Promise.all([carregar(cartaEmSvg(carta)), carregar("/brand/wordmark-bordo.png")]);
+  desenharPeca(ctx, carta, formato, forma, dupla, arte, marca, { revista, sans });
   return new Promise((ok, erro) => cv.toBlob((b) => (b ? ok(b) : erro(new Error("sem imagem"))), "image/png"));
 }
 
-/** compartilha pelo celular (quando dá) ou baixa a imagem */
-export async function compartilharCarta(carta: CartaId, formato: FormatoPeca, forma?: Forma | null): Promise<"compartilhado" | "baixado" | "cancelado"> {
-  const blob = await gerarPeca(carta, formato, forma);
-  const nome = `nas-entrelinhas-${CATALOGO[carta].slug}-${formato}.png`;
-  const arquivo = new File([blob], nome, { type: "image/png" });
+export function arquivoDaCarta(blob: Blob, carta: CartaId, formato: FormatoPeca) {
+  return new File([blob], `nas-entrelinhas-${CATALOGO[carta].slug}-${formato}.png`, { type: "image/png" });
+}
+
+export function salvarArquivo(arquivo: File) {
+  const url = URL.createObjectURL(arquivo);
+  const a = document.createElement("a"); a.href = url; a.download = arquivo.name; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+
+/** O arquivo já está pronto, para preservar o gesto do usuário no Safari. */
+export async function compartilharArquivo(arquivo: File, carta: CartaId, forma?: Forma | null): Promise<"compartilhado" | "baixado" | "cancelado"> {
   if (navigator.canShare?.({ files: [arquivo] })) {
     try {
       await navigator.share({ files: [arquivo], title: nomeDaCarta(carta, forma), text: `${nomeDaCarta(carta, forma)} · nas entrelinhas.` });
@@ -126,11 +202,10 @@ export async function compartilharCarta(carta: CartaId, formato: FormatoPeca, fo
       if ((e as Error).name === "AbortError") return "cancelado";
     }
   }
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = nome;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 2000);
+  salvarArquivo(arquivo);
   return "baixado";
+}
+
+export async function compartilharCarta(carta: CartaId, formato: FormatoPeca, forma?: Forma | null, dupla = duplaDaCarta(carta)) {
+  return compartilharArquivo(arquivoDaCarta(await gerarPeca(carta, formato, forma, dupla), carta, formato), carta, forma);
 }

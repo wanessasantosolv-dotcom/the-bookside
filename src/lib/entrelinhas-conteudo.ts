@@ -1,4 +1,4 @@
-import type { CartaId } from "@/lib/entrelinhas";
+import { CARTAS, CATALOGO, pontuar, type CartaId } from "@/lib/entrelinhas";
 
 /*
  * O que o resultado de nas entrelinhas diz de cada carta, além da descrição:
@@ -32,6 +32,15 @@ export const FICHA: Record<CartaId, [string, string, string, string]> = {
 export const OPOSTA: Record<CartaId, CartaId> = { D: "X", X: "D", R: "S", S: "R", W: "N", N: "W", C: "E", E: "C" };
 /** quando as pontuações empatam, a dupla é a carta mais próxima */
 export const PROXIMA: Record<CartaId, CartaId> = { D: "E", X: "N", R: "C", S: "W", W: "S", N: "X", C: "R", E: "D" };
+
+/** A dupla exibida no resultado e no compartilhamento usa a mesma regra. */
+export function duplaDaCarta(carta: CartaId, respostas?: Record<string, string>): CartaId {
+  const pontos = respostas ? pontuar(respostas) : null;
+  return CARTAS.filter((x) => x !== carta && x !== OPOSTA[carta]).sort((a, b) => (pontos ? pontos[b] - pontos[a] : 0) || Number(b === PROXIMA[carta]) - Number(a === PROXIMA[carta]))[0];
+}
+
+/** Mesma curadoria de três livros no resultado e na imagem. */
+export const curadoriaDaCarta = (carta: CartaId) => CATALOGO[carta].curadoria.slice(0, 3);
 
 /** o desafio da carta: uma pequena missão literária, que vira um desafio de livros até o fim do ano */
 export const DESAFIO_DA_CARTA: Record<CartaId, { titulo: string; texto: string; meta: number }> = {
