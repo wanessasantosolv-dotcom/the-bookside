@@ -1,5 +1,6 @@
 "use client";
 
+import { Carregamento } from "@/components/ui/EstadoVisual";
 import { Titulo } from "@/components/ui/Titulo";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -134,7 +135,7 @@ export default function NovoDesafioPage() {
   return (
     <AppShell aba="clubes" menuCelular={false}>
       <div className="flex flex-1 flex-col font-sans lg:bg-jornal lg:px-12 lg:py-8">
-        <div className="mx-auto flex w-full max-w-[1080px] flex-1 flex-col lg:flex-none"><ComConta><Suspense fallback={null}><Formulario /></Suspense></ComConta></div>
+        <div className="mx-auto flex w-full max-w-[1080px] flex-1 flex-col lg:flex-none"><ComConta><Suspense fallback={<Carregamento painel texto="abrindo novo desafio…"/>}><Formulario /></Suspense></ComConta></div>
       </div>
     </AppShell>
   );

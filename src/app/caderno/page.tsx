@@ -1,5 +1,6 @@
 "use client";
 
+import { Carregamento } from "@/components/ui/EstadoVisual";
 import { AppShell } from "@/components/AppShell";
 import { Caderno } from "@/components/caderno/Caderno";
 import { useHidratado } from "@/components/PerfilHidratacao";
@@ -12,7 +13,7 @@ export default function CadernoPage() {
   return (
     <AppShell aba="perfil">
       <div className="flex-1 bg-[#e4e1d8]">
-        {!hidratado ? <p className="p-6 text-[14px] text-cinza">Abrindo o caderno</p> : !email ? <p className="p-6 text-[14px] text-cinza">Entre na sua conta para abrir seu caderno de leitura.</p> : <Caderno />}
+        {!hidratado ? <Carregamento painel texto="abrindo seu caderno…"/> : !email ? <p className="p-6 text-[14px] text-cinza">Entre na sua conta para abrir seu caderno de leitura.</p> : <Caderno />}
       </div>
     </AppShell>
   );

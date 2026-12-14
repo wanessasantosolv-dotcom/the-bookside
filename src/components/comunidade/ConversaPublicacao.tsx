@@ -1,5 +1,6 @@
 "use client";
 
+import { Carregamento } from "@/components/ui/EstadoVisual";
 import { Animacao } from "@/components/Animacao";
 import { EscolhaDeSpoiler, TextoComSpoiler } from "@/components/Spoiler";
 import { comPagina } from "@/lib/conversa";
@@ -135,7 +136,7 @@ export function ConversaPublicacao({ id, inline = false, daComunidade = false, r
   }
 
   if (consulta.carregando && !consulta.dados)
-    return inline ? <p role="status" className="py-4 text-center text-xs text-cinza">carregando comentários…</p> : (
+    return inline ? <Carregamento texto="abrindo comentários…"/> : (
       <Animacao
         tipo="escrevendo"
         titulo="abrindo a conversa"
@@ -154,7 +155,7 @@ export function ConversaPublicacao({ id, inline = false, daComunidade = false, r
       />
     );
   const { a, comentarios, pessoas, curtidas } = consulta.dados;
-  if (!inline && !daComunidade && a.tipo === "clube" && a.clube_id) return <p className="p-4 text-sm text-cinza">abrindo a conversa do clube…</p>;
+  if (!inline && !daComunidade && a.tipo === "clube" && a.clube_id) return <Carregamento painel texto="abrindo a conversa do clube…"/>;
   const porId = new Map(comentarios.map(c => [c.id, c]));
   const filhos = new Map<string | null, Comentario[]>();
   for (const c of comentarios) {

@@ -1,5 +1,6 @@
 "use client";
 
+import { Carregamento } from "@/components/ui/EstadoVisual";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { Carimbo } from "@/components/clube/Carimbo";
@@ -86,7 +87,7 @@ export function JornadaDoClube() {
             ))}
           </ul>
         </section>
-      ) : <p className="mt-6 text-center text-[13px] text-cinza">carregando os selos…</p>}
+      ) : <Carregamento texto="buscando os selos…" className="mt-6"/>}
 
     </div>
   );

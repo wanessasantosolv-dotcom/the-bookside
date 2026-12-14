@@ -1,5 +1,6 @@
 "use client";
 
+import { Carregamento } from "@/components/ui/EstadoVisual";
 import { useEffect, useState } from "react";
 import { CapaLivro } from "@/components/CapaLivro";
 import { useBuscaLivros } from "@/lib/catalogo";
@@ -205,9 +206,7 @@ export function Janela({
                 </li>
               ))}
               {busca.estado === "carregando" ? (
-                <li className="px-4 py-3 font-accent text-sm italic text-cinza">
-                  procurando…
-                </li>
+                <li><Carregamento texto="buscando livros…"/></li>
               ) : null}
               {!daEstante.length &&
               !deFora.length &&

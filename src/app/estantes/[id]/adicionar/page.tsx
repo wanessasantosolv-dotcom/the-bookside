@@ -1,5 +1,6 @@
 "use client";
 
+import { Carregamento } from "@/components/ui/EstadoVisual";
 import { Titulo } from "@/components/ui/Titulo";
 import { notFound, useParams, useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -65,7 +66,7 @@ export default function AdicionarNaListaPage() {
     return () => clearTimeout(t);
   }, [hidratado, proposta, id]);
 
-  if (!hidratado) return <AppShell aba="estantes">{null}</AppShell>;
+  if (!hidratado) return <AppShell aba="estantes"><Carregamento painel texto="abrindo sua biblioteca…"/></AppShell>;
   if (!lista) notFound();
 
   const alternar = (l: LivroBusca) =>

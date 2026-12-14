@@ -1,5 +1,6 @@
 "use client";
 
+import { Carregamento } from "@/components/ui/EstadoVisual";
 import Link from "next/link";
 import { Suspense } from "react";
 import { useParams, useSearchParams } from "next/navigation";
@@ -32,5 +33,5 @@ function Publicacao() {
 }
 
 export default function AtividadePage() {
-  return <Suspense fallback={null}><Publicacao /></Suspense>;
+  return <Suspense fallback={<Carregamento painel texto="abrindo a publicação…"/>}><Publicacao /></Suspense>;
 }

@@ -59,7 +59,7 @@ export default function PerfilPage() {
   }, []);
   const numeros = useConsulta(async () => (eu ? contagemSeguidores(eu) : null), [eu]);
 
-  if (!hidratado) return <AppShell aba="perfil"><Carregamento texto="abrindo seu perfil…" className="min-h-[40dvh]" /></AppShell>;
+  if (!hidratado) return <AppShell aba="perfil"><Carregamento painel texto="abrindo seu perfil…" /></AppShell>;
 
   function mudarAba(a: AbaDoPerfil) {
     setAba(a);

@@ -1,5 +1,6 @@
 "use client";
 
+import { Carregamento } from "@/components/ui/EstadoVisual";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
@@ -251,4 +252,4 @@ function Foco(){
     </div>:null}
   </div>;
 }
-export default function FocoPage(){const hidratado=useHidratado();return <AppShell aba="foco" menuCelular={false}>{hidratado?<Suspense fallback={null}><Foco/></Suspense>:null}</AppShell>;}
+export default function FocoPage(){const hidratado=useHidratado();return <AppShell aba="foco" menuCelular={false}>{hidratado?<Suspense fallback={<Carregamento painel texto="abrindo o foco…"/>}><Foco/></Suspense>:<Carregamento painel texto="abrindo o foco…"/>}</AppShell>;}

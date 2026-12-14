@@ -1,5 +1,6 @@
 "use client";
 
+import { Carregamento } from "@/components/ui/EstadoVisual";
 import { Titulo } from "@/components/ui/Titulo";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -72,7 +73,7 @@ export default function EstantesPage() {
     if (new URLSearchParams(window.location.search).get("aba") === "listas") router.replace("/listas");
   }, [router]);
 
-  if (!hidratado) return <AppShell aba="estantes">{null}</AppShell>;
+  if (!hidratado) return <AppShell aba="estantes"><Carregamento painel texto="abrindo sua biblioteca…"/></AppShell>;
 
   const estantes = todasAsEstantes(proprias ?? []);
   const fixa = (id: string) => estantes.find((e) => e.id === id)!;

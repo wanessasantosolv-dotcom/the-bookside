@@ -1,5 +1,6 @@
 "use client";
 
+import { Carregamento } from "@/components/ui/EstadoVisual";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import {
   clube as buscarClube,
@@ -238,7 +239,7 @@ export function ClubeProvedor({ id, children }: { id: string; children: ReactNod
         </button>
       </div>
     );
-  if (!dados) return <div aria-busy className="min-h-[60vh]" />;
+  if (!dados) return <Carregamento painel texto="abrindo o clube…" className="min-h-[60vh]"/>;
   if (!valor)
     return (
       <div className="px-6 py-16 text-center">

@@ -1,5 +1,6 @@
 "use client";
 
+import { Carregamento } from "@/components/ui/EstadoVisual";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
@@ -50,7 +51,7 @@ export function Oraculo() {
     if (pronto && perfilPronto) void retomarDaNuvem();
   }, [pronto, perfilPronto]);
 
-  if (!pronto || !perfilPronto) return <div className="min-h-dvh bg-creme" />;
+  if (!pronto || !perfilPronto) return <Carregamento tela texto="abrindo nas entrelinhas…"/>;
 
   if (!revelada && ehCarta(deOutra)) {
     return <ResultadoCarta key="consulta" carta={deOutra} afinidade={null} execucaoId="" consulta formaDaOutra={formaParam === "m" || formaParam === "f" ? formaParam : null} refazer={() => router.push("/nas-entrelinhas")} />;

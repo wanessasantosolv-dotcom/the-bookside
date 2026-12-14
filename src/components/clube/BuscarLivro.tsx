@@ -1,5 +1,6 @@
 "use client";
 
+import { Carregamento } from "@/components/ui/EstadoVisual";
 import { useState } from "react";
 import { CapaAuto } from "@/components/CapaAuto";
 import { useBuscaLivros, type LivroBusca } from "@/lib/catalogo";
@@ -61,7 +62,7 @@ export function BuscarLivro({
       />
       {erro ? <p role="alert" className="mt-2 text-[13px] text-erro">{erro}</p> : null}
       <ul className="mt-3 max-h-[360px] space-y-1 overflow-y-auto">
-        {busca.estado === "carregando" ? <li className="px-1 py-3 text-[13px] text-cinza">Buscando…</li> : null}
+        {busca.estado === "carregando" ? <li><Carregamento texto="buscando livros…"/></li> : null}
         {busca.resultados.slice(0, 8).map((l) => (
           <li key={l.id}>
             <button

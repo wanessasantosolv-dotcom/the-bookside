@@ -1,4 +1,5 @@
 "use client";
+import { Carregamento } from "@/components/ui/EstadoVisual";
 import { Titulo } from "@/components/ui/Titulo";
 import { apagarFichaUnificada } from "@/lib/ficha-unificada";
 import { soAno } from "@/lib/estantes";
@@ -174,9 +175,7 @@ function SobreAObra({
           ) : null}
         </>
       ) : (
-        <p className="mt-3 font-accent text-sm italic text-cinza">
-          {livro.buscandoSinopse ? "Buscando sinopse em português…" : "Ainda não encontramos uma sinopse em português."}
-        </p>
+        livro.buscandoSinopse ? <Carregamento texto="buscando sinopse em português…"/> : <p className="mt-3 text-sm text-cinza">Ainda não encontramos uma sinopse em português.</p>
       )}
       <div className="mt-4">
         <button
@@ -200,7 +199,7 @@ function SobreAObra({
               </dl>
             ) : null}
             {critica === undefined ? (
-              <p className="text-[12px] text-cinza">procurando o que a crítica disse…</p>
+              <Carregamento texto="buscando a crítica…"/>
             ) : critica ? (
               <div>
                 <p className="text-[11px] text-cinza">o que a crítica disse</p>
@@ -261,7 +260,7 @@ export default function LivroPage() {
     }
   }, [encontrado, id, router]);
 
-  if (!hidratado || saindo || (encontrado && encontrado.id !== id)) return <AppShell aba="estantes">{null}</AppShell>;
+  if (!hidratado || saindo || (encontrado && encontrado.id !== id)) return <AppShell aba="estantes"><Carregamento painel texto="abrindo o livro…"/></AppShell>;
   if (!encontrado) notFound();
   // o que veio da busca pode trazer idioma e ISBN da edição
   const daBusca = encontrado as typeof encontrado & { idioma?: string; isbn?: string };

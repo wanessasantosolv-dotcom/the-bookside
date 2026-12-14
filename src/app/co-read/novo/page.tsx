@@ -1,5 +1,6 @@
 "use client";
 
+import { Carregamento } from "@/components/ui/EstadoVisual";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useMemo, useState } from "react";
 import { AppShell } from "@/components/AppShell";
@@ -163,7 +164,7 @@ function Criador() {
                 );
               })}
             </ul>
-            {fonte === "buscar" && estado === "carregando" ? <p className="mt-3 text-sm text-cinza">procurando…</p> : null}
+            {fonte === "buscar" && estado === "carregando" ? <Carregamento texto="buscando livros…"/> : null}
             {fonte === "buscar" && busca.trim().length < 2 ? <p className="mt-3 text-sm text-cinza">digite pelo menos duas letras.</p> : null}
             {fonte !== "buscar" && !daBiblioteca.length ? <p className="mt-3 text-sm text-cinza">nada por aqui ainda. tente buscar pelo título.</p> : null}
             {livro && !livro.paginas ? (
@@ -222,9 +223,7 @@ function Criador() {
                   })}
               </ul>
             ) : (
-              <p className="rounded-2xl bg-creme-quente p-4 text-sm text-tinta-suave">
-                {sigo.carregando ? "procurando quem você segue…" : "Você ainda não segue ninguém. Sem problema: depois de criar, mande o link do convite."}
-              </p>
+              sigo.carregando ? <Carregamento texto="buscando pessoas…"/> : <p className="rounded-2xl bg-creme-quente p-4 text-sm text-tinta-suave">Você ainda não segue ninguém. Sem problema: depois de criar, mande o link do convite.</p>
             )}
             <button type="button" disabled={publica && amigas.length + 1 > limitePessoas} onClick={() => setPasso(3)} className={`${botaoPasso} mt-7`}>
               {publica ? "Continuar" : escolhidas.length ? `Continuar com ${escolhidas.length} ${escolhidas.length === 1 ? "pessoa" : "pessoas"}` : "Continuar sem convidar agora"}
@@ -295,7 +294,7 @@ export default function NovoCoreadPage() {
         <div className="mx-auto w-full max-w-[560px] lg:max-w-[1080px]">
           <Voltar padrao="/co-read" rotulo="ler junto" className="mb-3 -ml-2 flex min-h-11 w-fit items-center px-2 text-[13px] font-semibold text-bordo" />
           <ComConta>
-            <Suspense fallback={null}>
+            <Suspense fallback={<Carregamento painel texto="abrindo nova leitura…"/>}>
               <Criador />
             </Suspense>
           </ComConta>

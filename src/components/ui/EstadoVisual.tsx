@@ -5,17 +5,19 @@ export function MarcaEstado({ className = "" }: { className?: string }) {
   return <span aria-hidden className={`inline-block size-10 flex-none bg-current text-bordo [mask-image:url('/brand/simbolo-bordo.png')] [mask-size:contain] [mask-position:center] [mask-repeat:no-repeat] ${className}`} />;
 }
 
-export function PontosEstado() {
-  return <span aria-hidden className="inline-flex items-center gap-1.5 text-bordo">
+export function PontosEstado({ className = "text-bordo" }: { className?: string } = {}) {
+  return <span aria-hidden className={`inline-flex items-center gap-1.5 ${className}`}>
     {[0, 1, 2].map((i) => <span key={i} className="size-1.5 rounded-full bg-current motion-safe:animate-pulse" style={{ animationDelay: `${i * 180}ms`, opacity: .55 + i * .2 }} />)}
   </span>;
 }
 
-export function Carregamento({ texto = "carregando…", className = "", tela = false }: { texto?: string; className?: string; tela?: boolean }) {
-  return <div role="status" aria-live="polite" className={`flex items-center justify-center text-center text-cinza ${tela ? "min-h-dvh flex-col gap-4 bg-creme px-6 pt-[max(24px,env(safe-area-inset-top))] pb-[max(24px,env(safe-area-inset-bottom))]" : "min-h-14 gap-3 py-3"} ${className}`}>
-    {tela ? <MarcaEstado className="!size-12" /> : null}
-    <span className={tela ? "font-revista text-[21px] text-ameixa" : "text-[13px]"}>{texto}</span>
-    <PontosEstado />
+export function Carregamento({ texto = "carregando…", className = "", tela = false, painel = false, herdarCor = false, sub }: { texto?: string; className?: string; tela?: boolean; painel?: boolean; herdarCor?: boolean; sub?: string }) {
+  const amplo = tela || painel;
+  return <div role="status" aria-live="polite" className={`flex items-center justify-center text-center ${herdarCor ? "" : "text-cinza"} ${tela ? "min-h-dvh flex-col gap-4 bg-creme px-6 pt-[max(24px,env(safe-area-inset-top))] pb-[max(24px,env(safe-area-inset-bottom))]" : painel ? "min-h-[40dvh] flex-col gap-3 px-5 py-8" : "min-h-14 gap-3 py-3"} ${className}`}>
+    {amplo ? <MarcaEstado className={`!size-12 ${herdarCor ? "!text-current" : ""}`} /> : null}
+    <span className={amplo ? `font-revista text-[21px] ${herdarCor ? "" : "text-ameixa"}` : "text-[13px]"}>{texto}</span>
+    <PontosEstado className={herdarCor ? "text-current" : "text-bordo"} />
+    {sub ? <span className="max-w-[32ch] text-[13px]">{sub}</span> : null}
   </div>;
 }
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { Carregamento } from "@/components/ui/EstadoVisual";
 import { useEffect, useRef, useState } from "react";
 import { AjustarFoto } from "@/components/AjustarFoto";
 import { Botao } from "@/components/ui/Botao";
@@ -91,7 +92,7 @@ export function TrocarCapa({
 
         <div className="mt-4 min-h-[120px] flex-1 overflow-y-auto">
           {opcoes === null ? (
-            <p className="py-8 text-center font-accent text-sm italic text-cinza">procurando edições…</p>
+            <Carregamento texto="buscando edições…" className="py-8"/>
           ) : visiveis.length ? (
             <ul className="grid grid-cols-3 gap-3 sm:grid-cols-4">
               {visiveis.map((u) => {

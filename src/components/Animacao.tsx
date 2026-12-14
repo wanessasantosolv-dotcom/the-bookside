@@ -28,7 +28,6 @@ export function Animacao({ titulo, sub, tela = false }: {
   const visivel = useDepoisDe(350, !tela);
   if (!visivel) return <div aria-hidden className="min-h-[40dvh]" />;
   return <div className={`flex flex-col items-center justify-center bg-creme px-5 ${tela ? "fixed inset-0 z-50 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]" : "min-h-[40dvh]"}`}>
-    <Carregamento texto={titulo} className="flex-col gap-3 !min-h-0" />
-    {sub ? <p className="mt-1 max-w-[32ch] text-center text-[13px] text-cinza">{sub}</p> : null}
+    <Carregamento painel texto={titulo} sub={sub} className="!min-h-0 !py-0" />
   </div>;
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { Carregamento } from "@/components/ui/EstadoVisual";
 import { Titulo } from "@/components/ui/Titulo";
 import { CapaLivro } from "@/components/CapaLivro";
 import { corDoLivro } from "@/lib/cores";
@@ -360,7 +361,7 @@ function CartaVisivel({ r, mudar }: { r: Rascunho; mudar: (d: Partial<Rascunho>)
 export default function EditarPerfilPage() {
   const hidratado = useHidratado();
   const p = usePerfil();
-  if (!hidratado) return <AppShell aba="perfil">{null}</AppShell>;
+  if (!hidratado) return <AppShell aba="perfil"><Carregamento painel texto="abrindo seus dados…"/></AppShell>;
   return (
     <Formulario
       inicial={{

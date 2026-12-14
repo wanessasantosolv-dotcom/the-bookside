@@ -1,11 +1,12 @@
 "use client";
 
+import { Carregamento } from "@/components/ui/EstadoVisual";
 import { BarraLink, Filete, PaginaRevista, Rotulo } from "@/components/teste/Revista";
 import { useResultado } from "@/components/teste/useResultado";
 
 export default function FrasePage() {
   const { pronto, resultado } = useResultado();
-  if (!pronto) return <main className="min-h-dvh bg-jornal" />;
+  if (!pronto) return <main><Carregamento tela texto="abrindo seu perfil leitor…"/></main>;
   const { frase } = resultado.principal;
 
   return (

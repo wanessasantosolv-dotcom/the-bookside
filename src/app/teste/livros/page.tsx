@@ -1,5 +1,6 @@
 "use client";
 
+import { Carregamento } from "@/components/ui/EstadoVisual";
 import { BarraLink, Filete, PaginaRevista, Rotulo } from "@/components/teste/Revista";
 import { useResultado } from "@/components/teste/useResultado";
 import { usePerfil } from "@/lib/perfil-store";
@@ -16,7 +17,7 @@ export default function LivrosPage() {
   const { pronto, resultado } = useResultado();
   const livros = usePerfil((s) => s.livros);
   const alternarLivro = usePerfil((s) => s.alternarLivro);
-  if (!pronto) return <main className="min-h-dvh bg-jornal" />;
+  if (!pronto) return <main><Carregamento tela texto="abrindo seu perfil leitor…"/></main>;
 
   return (
     <PaginaRevista

@@ -1,5 +1,6 @@
 "use client";
 
+import { Carregamento } from "@/components/ui/EstadoVisual";
 import { diaLocal } from "@/lib/datas";
 import Link from "next/link";
 import { PerguntaTermino, type Termino } from "@/components/PerguntaTermino";
@@ -312,7 +313,7 @@ function DesafiosSelos({ novo = false, vitrine = false }: { novo?: boolean; vitr
     (d) => dados?.participo.has(d.id) && d.fim >= hoje && !dados.participantes.find((p) => p.desafio_id === d.id && p.usuario_id === eu)?.concluido_em,
   );
   const fundo = "border border-linha border-t-2 border-t-citacao bg-creme-quente text-ameixa";
-  if (consulta.carregando && !dados) return novo ? <p className={estilos.estado} role="status">Carregando desafios</p> : <div aria-busy className="h-[132px] animate-pulse rounded-md bg-creme-quente" />;
+  if (consulta.carregando && !dados) return novo ? <Carregamento texto="buscando desafios…"/> : <div aria-busy className="h-[132px] animate-pulse rounded-md bg-creme-quente" />;
   if (novo && consulta.erro && !dados) return <p className={estilos.estado}>Não foi possível carregar os desafios. <button type="button" onClick={consulta.recarregar}>Tentar novamente</button></p>;
 
   if (vitrine) {
@@ -428,7 +429,7 @@ function ClubeVitrine({c}: {c: Awaited<ReturnType<typeof clubesComEncontro>>[num
 function Clubes({ novo = false, somenteLeitura = false }: { novo?: boolean; somenteLeitura?: boolean }) {
   const consulta = useConsulta(clubesComEncontro, []);
   const clubes = (consulta.dados ?? []).filter((c) => !somenteLeitura || !!c.lendo);
-  if (consulta.carregando && !consulta.dados) return novo ? <p className={estilos.estado} role="status">Carregando seus clubes</p> : null;
+  if (consulta.carregando && !consulta.dados) return novo ? <Carregamento texto="buscando seus clubes…"/> : null;
   if (novo && consulta.erro && !clubes.length) return <p className={estilos.estado}>Não foi possível carregar os clubes. <button type="button" onClick={consulta.recarregar}>Tentar novamente</button></p>;
   if (somenteLeitura && !clubes.length) return null;
   if (consulta.erro || !clubes.length)

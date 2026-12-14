@@ -1,5 +1,6 @@
 "use client";
 
+import { Carregamento } from "@/components/ui/EstadoVisual";
 import { Titulo } from "@/components/ui/Titulo";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -247,7 +248,7 @@ function Conteudo() {
         {consulta.erro ? (
           <ErroOuFalta erro={consulta.erro} onTentar={consulta.recarregar} />
         ) : !dados ? (
-          <p className="font-accent text-sm text-cinza italic">abrindo as leituras…</p>
+          <Carregamento painel texto="abrindo suas leituras…"/>
         ) : aba === "convites" ? (
           <div className="space-y-10">
             <section aria-labelledby="t-recebidos">

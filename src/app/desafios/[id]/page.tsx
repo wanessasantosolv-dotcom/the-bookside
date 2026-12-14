@@ -1,5 +1,6 @@
 "use client";
 
+import { Carregamento } from "@/components/ui/EstadoVisual";
 import { Titulo } from "@/components/ui/Titulo";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
@@ -74,7 +75,7 @@ function Detalhe() {
   }, [consulta.dados]);
 
   if (consulta.erro) return <div className="p-5"><ErroOuFalta erro={consulta.erro} onTentar={consulta.recarregar} /></div>;
-  if (!consulta.dados) return <div aria-busy className="h-[320px] animate-pulse bg-linha/40" />;
+  if (!consulta.dados) return <Carregamento painel texto="abrindo o desafio…"/>;
   const d = consulta.dados.desafios.find((x) => x.id === id);
   if (!d) return <p className="p-5 text-[16px] text-ameixa">esse desafio não existe mais ou você não tem acesso a ele. <Link href="/desafios" className="font-semibold text-bordo">ver desafios</Link></p>;
 

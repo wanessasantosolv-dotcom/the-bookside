@@ -1,5 +1,6 @@
 "use client";
 
+import { Carregamento } from "@/components/ui/EstadoVisual";
 import { Titulo } from "@/components/ui/Titulo";
 import { livroNaEstante } from "@/lib/identidade-livro";
 import { celebrar } from "@/lib/celebrar";
@@ -276,9 +277,7 @@ function Escolha({ inicial }: { inicial: string[] }) {
                 escolha o livro: ele entra nos seus lidos e já vira favorito.
               </p>
               {busca.estado === "carregando" ? (
-                <p className="mt-3 font-accent text-sm italic text-cinza">
-                  procurando…
-                </p>
+                <Carregamento texto="buscando livros…"/>
               ) : (
                 <ul className="mt-3 divide-y divide-linha/70 rounded-[12px] border border-linha lg:rounded-[4px]">
                   {daInternet.map((l) => (
@@ -367,6 +366,6 @@ function Escolha({ inicial }: { inicial: string[] }) {
 export default function FavoritosPage() {
   const hidratado = useHidratado();
   const favoritos = usePerfil((s) => s.favoritos);
-  if (!hidratado) return <TelaApp aba="perfil">{null}</TelaApp>;
+  if (!hidratado) return <TelaApp aba="perfil"><Carregamento painel texto="abrindo seus favoritos…"/></TelaApp>;
   return <Escolha inicial={favoritos ?? []} />;
 }

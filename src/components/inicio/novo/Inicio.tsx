@@ -63,7 +63,7 @@ export function InicioNovo() {
     const url = new URL(window.location.href);
     if (url.searchParams.get("aba") === "descobrir") { url.pathname="/descobrir"; url.searchParams.delete("aba"); window.location.replace(url.toString()); }
   },[]);
-  if (desktop === null) return <Carregamento texto="abrindo seu início…" className="min-h-[40dvh]" />;
+  if (desktop === null) return <Carregamento painel texto="abrindo seu início…" />;
   if (desktop) return (<>
     <CabecalhoInicial ativa="inicio" />
     <div className="mx-auto flex w-full max-w-[1120px] flex-col gap-6 px-8 pt-5 pb-10 font-sans">

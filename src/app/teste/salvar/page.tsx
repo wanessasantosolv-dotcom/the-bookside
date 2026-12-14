@@ -1,5 +1,6 @@
 "use client";
 
+import { Carregamento } from "@/components/ui/EstadoVisual";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -12,7 +13,7 @@ export default function SalvarPage() {
   const { pronto, resultado, respostas } = useResultado();
   const atualizar = usePerfil((s) => s.atualizar);
   const [aceito, setAceito] = useState(false);
-  if (!pronto) return <main className="min-h-dvh bg-jornal" />;
+  if (!pronto) return <main><Carregamento tela texto="abrindo seu perfil leitor…"/></main>;
 
   function salvar() {
     atualizar({

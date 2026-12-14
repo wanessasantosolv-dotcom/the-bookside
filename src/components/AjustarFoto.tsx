@@ -1,5 +1,7 @@
 "use client";
 
+import { Carregamento } from "@/components/ui/EstadoVisual";
+
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type WheelEvent } from "react";
 import { Botao } from "@/components/ui/Botao";
 
@@ -239,9 +241,9 @@ export function AjustarFoto({ src, formato = "foto", posY = 50, onCancelar, onPr
               }}
             />
           ) : (
-            <span className="absolute inset-0 flex items-center justify-center font-accent text-sm italic text-cinza">
-              {erro?"Não foi possível abrir a imagem":"Abrindo imagem…"}
-            </span>
+            <div className="absolute inset-0 flex items-center justify-center">
+              {erro ? <span role="alert" className="text-sm text-cinza">Não foi possível abrir a imagem</span> : <Carregamento texto="abrindo imagem…"/>}
+            </div>
           )}
           <span
             aria-hidden

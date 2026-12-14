@@ -1,5 +1,6 @@
 "use client";
 
+import { Carregamento } from "@/components/ui/EstadoVisual";
 import { BarraLink, Filete, PaginaRevista, Rotulo } from "@/components/teste/Revista";
 import { useResultado } from "@/components/teste/useResultado";
 import { usePerfil } from "@/lib/perfil-store";
@@ -8,7 +9,7 @@ import { nomeDoArquetipo } from "@/lib/teste";
 export default function DnaPage() {
   const { pronto, resultado } = useResultado();
   const tratamento = usePerfil((s) => s.tratamento);
-  if (!pronto) return <main className="min-h-dvh bg-jornal" />;
+  if (!pronto) return <main><Carregamento tela texto="abrindo seu perfil leitor…"/></main>;
   const { principal, dna } = resultado;
 
   return (

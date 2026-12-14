@@ -1,5 +1,6 @@
 "use client";
 
+import { Carregamento } from "@/components/ui/EstadoVisual";
 import { CampoComMencoes, TextoComMencoes } from "@/components/comunidade/Mencoes";
 
 import {
@@ -168,7 +169,7 @@ function Leitura() {
   }, [id, eu, estadoMinha]);
 
   if (consulta.erro) return <ErroOuFalta erro={consulta.erro} onTentar={consulta.recarregar} />;
-  if (!consulta.dados) return <p className="font-accent text-sm text-cinza italic">abrindo a leitura…</p>;
+  if (!consulta.dados) return <Carregamento painel texto="abrindo a leitura…"/>;
   if (!l || !minha)
     return (
       <div className="flex flex-col items-center py-16 text-center">

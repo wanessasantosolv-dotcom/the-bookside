@@ -1,5 +1,6 @@
 "use client";
 
+import { Carregamento } from "@/components/ui/EstadoVisual";
 import Link from "next/link";
 import { AppShell } from "@/components/AppShell";
 import { useHidratado } from "@/components/PerfilHidratacao";
@@ -22,7 +23,7 @@ export function InicioComparador({ direcao, comparar }: { direcao: DirecaoInicio
         </nav>
       ) : null}
       {hidratado ? direcao === "vivo" ? <InicioNovo /> : <InicioColecao direcao={direcao} /> : (
-        <p className={estilos.carregando} role="status">Carregando seu Início</p>
+        <Carregamento painel texto="abrindo seu início…"/>
       )}
     </AppShell>
   );

@@ -1,5 +1,6 @@
 "use client";
 
+import { Carregamento } from "@/components/ui/EstadoVisual";
 import { useRouter } from "next/navigation";
 import { BarraLink, Filete, PaginaRevista, Rotulo } from "@/components/teste/Revista";
 import { useResultado } from "@/components/teste/useResultado";
@@ -23,7 +24,7 @@ export default function ResultadoPage() {
     router.push("/teste/pergunta/1");
   }
 
-  if (!pronto) return <main className="min-h-dvh bg-jornal" />;
+  if (!pronto) return <main><Carregamento tela texto="abrindo seu perfil leitor…"/></main>;
   if (respondidas === 0) {
     return (
       <PaginaRevista voltar={{ href: "/inicio", rotulo: "início" }} rotulo="resultado" rodape={<BarraLink href="/teste">fazer o teste →</BarraLink>}>

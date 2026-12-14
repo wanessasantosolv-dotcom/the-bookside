@@ -1,5 +1,7 @@
 "use client";
 
+import { Carregamento } from "@/components/ui/EstadoVisual";
+
 import { Titulo } from "@/components/ui/Titulo";
 import Link from "next/link";
 import { generosDoCatalogo, LIMITE_DE_GENEROS_EXIBIDOS } from "@/lib/generos";
@@ -352,7 +354,7 @@ function Resultados({
             </span>
           </li>
         ))}
-        <li className="text-[12px] text-cinza">Procurando histórias…</li>
+        <li><Carregamento texto="buscando histórias…"/></li>
       </ul>
     );
   if (erro)

@@ -1,5 +1,6 @@
 "use client";
 
+import { Carregamento } from "@/components/ui/EstadoVisual";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { CapaLivro } from "@/components/CapaLivro";
@@ -276,7 +277,7 @@ export function DetalheGeneros({ n, generos, alheia }: { n: Numeros; generos: Ge
       </div>
       <Folha>
         <h3 className={titulo}>quem escreveu</h3>
-        {!autorias ? <p role="status" className="mt-3 text-[14px] text-cinza">Consultando autorias…</p> : (
+        {!autorias ? <Carregamento texto="consultando autorias…"/> : (
           <>
             {n.total <= 60 ? (
               <div aria-hidden className="mt-3.5 grid grid-cols-12 gap-x-1.5 gap-y-2">

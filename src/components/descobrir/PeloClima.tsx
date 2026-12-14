@@ -1,5 +1,6 @@
 "use client";
 
+import { Carregamento } from "@/components/ui/EstadoVisual";
 import { Titulo } from "@/components/ui/Titulo";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -19,7 +20,7 @@ export function TextoDoLivro({ livro, grande = false }: { livro: { id: string; t
   const {texto: sinopse, buscando} = useSinopseEmPortugues(livro);
   const [aberta, setAberta] = useState(false);
   if (!sinopse) {
-    if (buscando) return <p className="text-[12px] text-cinza" role="status">buscando sinopse…</p>;
+    if (buscando) return <Carregamento texto="buscando sinopse…"/>;
     return pista ? <div><p className="mb-1 text-[11px] font-semibold text-cinza">pista do livreiro</p><p className={`font-revista text-ameixa ${grande ? "text-[19px] leading-[1.35] lg:text-[16px]" : "text-[16px] leading-[1.4]"}`}>{pista}</p></div> : <p className="text-[12px] text-cinza">sinopse ainda não disponível</p>;
   }
   return (

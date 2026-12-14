@@ -1,5 +1,6 @@
 "use client";
 
+import { Carregamento } from "@/components/ui/EstadoVisual";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Avatar } from "@/components/social/Pessoas";
@@ -83,9 +84,7 @@ export function OpinioesDoLivro({
           </p>
         ) : null}
         {notas === null ? (
-          <p className="font-accent text-[13px] italic text-cinza">
-            procurando as notas…
-          </p>
+          <Carregamento texto="buscando avaliações…"/>
         ) : (
           notas.map((n) => (
             <p key={n.fonte} className="text-[13px]">
@@ -110,9 +109,7 @@ export function OpinioesDoLivro({
       <div className="mt-5">
         <p className={rotuloSecao}>no the bookside</p>
         {doApp === null ? (
-          <p className="mt-2 font-accent text-[13px] italic text-cinza">
-            carregando…
-          </p>
+          <Carregamento texto="buscando avaliações da comunidade…"/>
         ) : doApp.length ? (
           <>
             <ul className="mt-3 space-y-3.5">

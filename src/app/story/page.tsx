@@ -1,5 +1,6 @@
 "use client";
 
+import { Carregamento } from "@/components/ui/EstadoVisual";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useMemo, useRef, useState, type ChangeEvent } from "react";
 import { AppShell } from "@/components/AppShell";
@@ -173,7 +174,7 @@ export default function StoryPage() {
   return (
     <AppShell aba="perfil">
       {hidratado ? (
-        <Suspense fallback={null}>
+        <Suspense fallback={<Carregamento painel texto="preparando seu story…"/>}>
           <Compartilhar />
         </Suspense>
       ) : null}

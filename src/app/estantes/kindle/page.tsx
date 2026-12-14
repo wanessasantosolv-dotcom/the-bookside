@@ -1,5 +1,6 @@
 "use client";
 
+import { Carregamento } from "@/components/ui/EstadoVisual";
 import { Titulo } from "@/components/ui/Titulo";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -132,7 +133,7 @@ export default function KindlePage() {
     router.push("/perfil/resenhas");
   }
 
-  if (!hidratado) return <AppShell aba="estantes">{null}</AppShell>;
+  if (!hidratado) return <AppShell aba="estantes"><Carregamento painel texto="abrindo suas anotações…"/></AppShell>;
   const mudar = (i: number, destino: Destino) =>
     setLinhas(
       (ls) => ls && ls.map((l, k) => (k === i ? { ...l, destino } : l)),

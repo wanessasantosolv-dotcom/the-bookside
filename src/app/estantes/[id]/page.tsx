@@ -1,5 +1,6 @@
 "use client";
 
+import { Carregamento } from "@/components/ui/EstadoVisual";
 import { chaveTitulo } from "@/lib/catalogo";
 import { leiturasConcluidas } from "@/lib/leituras";
 import { Lidos } from "@/components/listas/Lidos";
@@ -109,7 +110,7 @@ export default function EstanteAbertaPage() {
     }
   }, []);
 
-  if (!hidratado || excluir === "feito") return <AppShell aba="estantes">{null}</AppShell>;
+  if (!hidratado || excluir === "feito") return <AppShell aba="estantes"><Carregamento painel texto="abrindo a estante…"/></AppShell>;
   // além das estantes, "todos os livros" e "meus favoritos" também abrem aqui
   const etiqueta = { fundo: "#692536", texto: "#F6F0E5" };
   const estante: EstanteInfo | undefined =

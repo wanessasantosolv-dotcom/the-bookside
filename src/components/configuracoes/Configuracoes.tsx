@@ -1,5 +1,6 @@
 "use client";
 
+import { Carregamento } from "@/components/ui/EstadoVisual";
 import { Titulo } from "@/components/ui/Titulo";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -52,7 +53,7 @@ export function Configuracoes({ secao }: { secao?: Secao }) {
       document.getElementById("publicacoes")?.scrollIntoView();
     }
   }, [hidratado, secao]);
-  if (!hidratado) return <AppShell aba="perfil">{null}</AppShell>;
+  if (!hidratado) return <AppShell aba="perfil"><Carregamento painel texto="abrindo configurações…"/></AppShell>;
 
   async function sair() {
     if (!confirm("sair da conta neste aparelho?")) return;

@@ -1,5 +1,6 @@
 "use client";
 
+import { Carregamento } from "@/components/ui/EstadoVisual";
 import { useState } from "react";
 import { useDadosDoClube } from "@/components/clube/Conquistas";
 import { nomeCurto, useClube } from "@/components/clube/Contexto";
@@ -54,7 +55,7 @@ export function RankingDoClube() {
           {Array.from({ length: 28 }, (_, i) => <path key={i} d={estrela((i * 89) % 350 + 5, (i * 53) % 270 + 58, 2 + (i % 3))} fill="#fffefa" opacity={0.15 + (i % 4) * 0.08} />)}
         </svg>
         <p className="relative text-center font-revista text-[22px] italic">corrida de cometas</p>
-        {!placar ? <p className="relative py-16 text-center text-[13px] opacity-70">preparando a largada…</p> : null}
+        {!placar ? <Carregamento herdarCor texto="preparando a largada…" className="relative py-16"/> : null}
         <ul className="relative mt-1">
           {placar?.map((p, i) => {
             const cor = CORES[i % CORES.length];
