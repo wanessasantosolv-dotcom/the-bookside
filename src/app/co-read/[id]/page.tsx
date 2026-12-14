@@ -70,9 +70,6 @@ import {
   totalDe,
 } from "@/components/coread/calculos";
 import {
-  celebrar,
-} from "@/lib/celebrar";
-import {
   corDoLivro,
 } from "@/lib/cores";
 import {
@@ -428,9 +425,8 @@ function MeuProgresso({ l, eu, recarregar, edicao }: { l: Coread; eu: string | n
         terminou
           ? { status: "lido", ...(anterior?.status === "lido" && !termino?.releituras ? {} : dadosDoTermino(termino!)), paginaAtual: edicao || t || undefined, paginas: edicao || t || undefined }
           : { status: "lendo", paginaAtual: naMinha, paginas: edicao || t || undefined, iniciadoEm: anterior?.status === "lido" ? new Date().toISOString() : anterior?.iniciadoEm ?? new Date().toISOString() },
+        { coletivo: terminou },
       );
-      if (terminou)
-        celebrar({ tipo: "livro", titulo: l.livro.titulo, capa: l.livro.capa ?? "", texto: "você terminou a leitura compartilhada. as outras pessoas continuam no ritmo delas.", livroId: l.livro.id });
       setPagina("");
       setAberto(false);
       recarregar();

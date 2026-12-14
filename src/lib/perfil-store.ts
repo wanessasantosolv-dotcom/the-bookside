@@ -7,7 +7,7 @@ import { registroDoLivro, percentualDoLivro } from "@/lib/progresso-modelo";
 import { terminoEmDuvida, useDuvidaDeTermino } from "@/lib/termino-duvida";
 import { unirFichas } from "@/lib/duplicatas-livros";
 import { livroNaEstante } from "@/lib/identidade-livro";
-import { celebrarAndamento, celebrarTermino } from "@/lib/celebrar";
+import { celebrar, celebrarAndamento, celebrarTermino } from "@/lib/celebrar";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 
@@ -279,6 +279,7 @@ type Acoes = {
   editarLivro: (
     base: Pick<LivroSalvo, "id" | "titulo" | "autor" | "capa" | "genero">,
     dados: Partial<LivroSalvo>,
+    opcoes?: { coletivo?: boolean; silenciarProgresso?: boolean },
   ) => void;
   removerLivro: (id: string) => void;
   unirLivros: (primario: string, duplicado: string) => void;
@@ -301,7 +302,7 @@ function perguntarSeTerminou(antigo: LivroSalvo | undefined, dados: Partial<Livr
  */
 const filasDeProgresso = new Map<string, Promise<unknown>>();
 let atualizarDesafios: ReturnType<typeof setTimeout> | undefined;
-function avisarTermino(antigo: LivroSalvo | undefined, novo: LivroSalvo, get: () => Perfil & Acoes) {
+function avisarTermino(antigo: LivroSalvo | undefined, novo: LivroSalvo, get: () => Perfil & Acoes, opcoes: { coletivo?: boolean; silenciarProgresso?: boolean } = {}) {
   if (mudancaDeProgresso(antigo, novo) || antigo?.status !== novo.status || antigo?.sessoes !== novo.sessoes) {
     const conta = get().email;
     if (atualizarDesafios) clearTimeout(atualizarDesafios);
@@ -332,14 +333,17 @@ function avisarTermino(antigo: LivroSalvo | undefined, novo: LivroSalvo, get: ()
     });
   }
   if (novo.status !== "lido") {
-    queueMicrotask(() => celebrarAndamento(antigo, novo));
+    if (!opcoes.silenciarProgresso) queueMicrotask(() => celebrarAndamento(antigo, novo));
     return;
   }
   const releitura = (novo.releituras?.length ?? 0) > (antigo?.releituras?.length ?? 0);
-  if (antigo?.status === "lido" && !releitura) return;
+  if (antigo?.status === "lido" && !releitura) {
+    if (opcoes.coletivo) queueMicrotask(() => celebrar({ tipo: "livro", momento: "coletivo", titulo: novo.titulo, autor: novo.autor, capa: novo.capa, livroId: novo.id, texto: "você terminou a leitura compartilhada. as outras pessoas continuam no ritmo delas." }));
+    return;
+  }
   queueMicrotask(() => {
     const estado = get();
-    celebrarTermino({ id: novo.id, titulo: novo.titulo, autor: novo.autor, capa: novo.capa, lidoEm: novo.lidoEm, lidoSoAno: novo.lidoSoAno }, { livros: estado.livros, meta: estado.meta }, { releitura: releitura || !!novo.releituras?.length });
+    celebrarTermino({ id: novo.id, titulo: novo.titulo, autor: novo.autor, capa: novo.capa, lidoEm: novo.lidoEm, lidoSoAno: novo.lidoSoAno }, { livros: estado.livros, meta: estado.meta }, { releitura: releitura || !!novo.releituras?.length, coletivo: opcoes.coletivo });
   });
 }
 
@@ -444,7 +448,7 @@ export const usePerfil = create<Perfil & Acoes>()(
             removidos: (s.removidos ?? []).filter((r) => r.id !== livro.id),
           };
         }),
-      editarLivro: (base, dados) =>
+      editarLivro: (base, dados, opcoes) =>
         set((s) => {
           acao();
           const antigo = livroNaEstante(s.livros, base);
@@ -472,7 +476,7 @@ export const usePerfil = create<Perfil & Acoes>()(
             novo.diasLeitura = [...new Set([...(antigo?.diasLeitura ?? []), ...(novo.diasLeitura ?? []), dia])].sort();
           }
           if(dados.paginaAtual!==undefined && dados.unidadeProgresso===undefined && novo.status==="lendo" && dados.paginaAtual!==(antigo?.paginaAtual??0)) novo.unidadeProgresso="pagina";
-          avisarTermino(antigo, novo, get);
+          avisarTermino(antigo, novo, get, opcoes);
           return {
             livros: antigo
               ? s.livros.map((l) => (l.id === id ? novo : l))

@@ -1,7 +1,7 @@
 .cena {
   --tom: var(--color-rosa-claro);
-  width: min(100%, 184px);
-  height: 160px;
+  width: min(100%, 172px);
+  height: 145px;
   position: relative;
   isolation: isolate;
   display: grid;
@@ -14,23 +14,15 @@
 .cena[data-momento="desafio"], .cena[data-momento="conquista"] { --tom: var(--color-manteiga); }
 .cena[data-momento="sequencia"] { --tom: var(--color-manteiga); }
 .cena[data-momento="meta"] { --tom: var(--color-citrico); }
-.compacto { width: 82px; height: 78px; margin-inline: 0; }
-.halo {
-  position:absolute;
-  inset: 10%;
-  border-radius:50%;
-  background: var(--tom);
-  opacity:.22;
-  animation: halo 1s ease-out both;
-}
+.compacto { width: 76px; height: 72px; margin-inline: 0; }
+.discreto { width: 42px; height: 42px; margin: 0; }
+.discreto .mascote { animation: none; }
 .mascote {
   z-index: 1;
   width: 90%;
   height: auto;
   max-height: 90%;
   object-fit: contain;
-  border-radius: 50%;
-  clip-path: ellipse(49% 48% at 50% 50%);
   animation: chegada .95s cubic-bezier(.2,.8,.3,1) both;
 }
 .cena[data-momento="inicio"] .mascote { animation-name: abrir; }

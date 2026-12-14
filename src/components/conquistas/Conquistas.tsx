@@ -5,7 +5,8 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { create } from "zustand";
-import { type MomentoMascote } from "@/components/MascoteCelebracao";
+import { pontosDaEstrela } from "@/components/cadastro/Arte";
+import { MascoteCelebracao, type MomentoMascote } from "@/components/MascoteCelebracao";
 import { SeloConquista } from "@/components/conquistas/SeloConquista";
 import { metasComemoradas, useCelebracao } from "@/lib/celebrar";
 import { atualizarRegistro, calcularSelosLiterarios, montarSeries, SERIES_NO_PERFIL_ALHEIO, type SeloGuardado, type Serie, type TrilhaId } from "@/lib/conquistas";
@@ -355,15 +356,15 @@ function NovaConquista({ c, fechar }: { c: Festa; fechar: () => void }) {
     }
   }
   return createPortal(
-    <div role="dialog" aria-modal aria-label={`nova conquista: ${c.nome}`} className="fixed inset-0 z-[95] flex flex-col items-center justify-start overflow-y-auto bg-bordo px-7 pt-[max(24px,env(safe-area-inset-top))] pb-6 text-center text-[#f6f0e5]">
+    <div role="dialog" aria-modal aria-label={`nova conquista: ${c.nome}`} className="fixed inset-0 z-[95] flex flex-col items-center justify-start overflow-y-auto bg-[#711427] px-7 pt-[max(24px,env(safe-area-inset-top))] pb-6 text-center text-[#f6f0e5]">
       {CONFETE.map(([x, y, r, s, cor, o], i) => (
         <svg key={i} aria-hidden viewBox="0 0 24 24" width={s} height={s} className="absolute" style={{ left: `${x}%`, top: `${y}%`, transform: `rotate(${r}deg)`, opacity: o }}>
-          <path d="M12 1.5c.6 4.9 2.6 8.2 10.5 10.5-7.9 2.3-9.9 5.6-10.5 10.5-.6-4.9-2.6-8.2-10.5-10.5C9.4 9.7 11.4 6.4 12 1.5z" fill={cor} />
+          <polygon points={pontosDaEstrela(12, 12, 11)} fill={cor} />
         </svg>
       ))}
       <p className="text-[14px] tracking-[.08em] text-manteiga uppercase">nova conquista</p>
       <p className="mt-3 font-revista text-[32px] leading-[1.1]">{c.nome}</p>
-      <div ref={ref} className="mt-4 shrink-0 motion-safe:animate-[selo-chega_.6s_cubic-bezier(.2,1.4,.4,1)]"><SeloConquista id={seloAtual.id} nivel={seloAtual.nivel} tamanho={148} /></div>
+      <div className="mt-4 flex shrink-0 items-center justify-center gap-3"><MascoteCelebracao momento={seloAtual.momento} variante={seloAtual.nivel - 1} compacto /><div ref={ref} className="shrink-0 motion-safe:animate-[selo-chega_.6s_cubic-bezier(.2,1.4,.4,1)]"><SeloConquista id={seloAtual.id} nivel={seloAtual.nivel} tamanho={148} /></div></div>
       {c.itens?.length ? <>
         <p className="mt-2 font-revista text-[22px]">{seloAtual.nome}</p>
         <div className="mt-4 grid w-full max-w-[420px] grid-cols-3 gap-2 sm:grid-cols-4" aria-label="Selos conquistados">
@@ -372,7 +373,7 @@ function NovaConquista({ c, fechar }: { c: Festa; fechar: () => void }) {
       </> : <p className="mt-2.5 max-w-[320px] text-[16px] leading-snug">{c.frase}</p>}
       {c.proxima ? <p className="mt-3.5 text-[14px] opacity-85">próximo nível: {c.proxima}</p> : null}
       <div className="relative mt-6 mb-[env(safe-area-inset-bottom)] mx-auto flex w-full max-w-[420px] flex-col gap-2.5">
-        <button type="button" onClick={compartilhar} disabled={enviando} className="min-h-12 rounded-full bg-manteiga text-[15px] font-semibold text-bordo disabled:opacity-70">{enviando ? "Preparando a imagem" : "Compartilhar selo nos stories"}</button>
+        <button type="button" onClick={compartilhar} disabled={enviando} className="min-h-12 rounded-full bg-manteiga text-[15px] font-semibold text-[#711427] disabled:opacity-70">{enviando ? "Preparando a imagem" : "Compartilhar selo nos stories"}</button>
         <button type="button" onClick={fechar} className="min-h-12 rounded-full border border-[#f6f0e5]/40 text-[15px] font-semibold">Continuar</button>
       </div>
     </div>,

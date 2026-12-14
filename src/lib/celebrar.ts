@@ -4,6 +4,7 @@ import type { LivroSalvo } from "@/lib/perfil-store";
 import { concluidasNoAno } from "@/lib/leituras";
 import { percentualDoLivro, registroDoLivro, rotuloDoProgresso } from "@/lib/progresso-modelo";
 import { create } from "zustand";
+import type { MomentoMascote } from "@/lib/artes-celebracao";
 
 /*
  * As celebrações do app, num mecanismo só (o componente <Celebracao/> fica no
@@ -31,6 +32,9 @@ export type Celebracao = {
   /** "lote": quantos livros entraram de uma vez */
   quantos?: number;
   percentual?: number;
+  percentualAnterior?: number;
+  momento?: MomentoMascote;
+  variante?: number;
 };
 
 type Estado = {
@@ -41,11 +45,15 @@ type Estado = {
 };
 
 let sequencia = 0;
+const variantes = new Map<string, number>();
 export const useCelebracao = create<Estado>((set) => ({
   atual: null,
   pendentes: [],
   celebrar: (c) => set((s) => {
-    const evento = { ...c, id: ++sequencia };
+    const chave = c.momento ?? c.tipo;
+    const variante = variantes.get(chave) ?? 0;
+    variantes.set(chave, variante + 1);
+    const evento = { ...c, id: ++sequencia, variante };
     return s.atual ? { pendentes: [...s.pendentes, evento] } : { atual: evento };
   }),
   fechar: () => set((s) => ({
@@ -57,7 +65,7 @@ export const useCelebracao = create<Estado>((set) => ({
 // o mesmo evento nunca abre duas celebrações (ex.: duas telas reagindo à mesma conclusão)
 const recentes = new Map<string, number>();
 export const celebrar = (c: Omit<Celebracao, "id">) => {
-  const chave = `${c.tipo}|${c.livroId ?? c.titulo}`;
+  const chave = `${c.tipo}|${c.livroId ?? c.titulo}${c.tipo === "progresso" ? `|${c.texto}|${c.percentual}` : ""}`;
   const agora = Date.now();
   if (agora - (recentes.get(chave) ?? -Infinity) < 8000) return;
   for (const [k, em] of recentes) if (agora - em >= 8000) recentes.delete(k);
@@ -69,7 +77,7 @@ type LivroLido = { id: string; titulo: string; autor?: string; capa?: string; li
 type EstadoEstante = { livros: LivroSalvo[]; meta: number | null };
 
 // conclusões que chegam juntas (importação, cadastro em lote) viram uma celebração coletiva
-let fila: { livro: LivroLido; estado: EstadoEstante; releitura: boolean }[] = [];
+let fila: { livro: LivroLido; estado: EstadoEstante; releitura: boolean; coletivo?: boolean }[] = [];
 let espera: ReturnType<typeof setTimeout> | undefined;
 
 /**
@@ -85,9 +93,9 @@ export function pausarCelebracoes(sim: boolean) {
   pausadas = sim;
 }
 
-export function celebrarTermino(livro: LivroLido, estado: EstadoEstante, opcoes: { releitura?: boolean } = {}) {
+export function celebrarTermino(livro: LivroLido, estado: EstadoEstante, opcoes: { releitura?: boolean; coletivo?: boolean } = {}) {
   if (pausadas) return;
-  fila.push({ livro, estado, releitura: !!opcoes.releitura });
+  fila.push({ livro, estado, releitura: !!opcoes.releitura, coletivo: opcoes.coletivo });
   clearTimeout(espera);
   espera = setTimeout(() => {
     const itens = fila;
@@ -96,7 +104,7 @@ export function celebrarTermino(livro: LivroLido, estado: EstadoEstante, opcoes:
       celebrar({ tipo: "lote", titulo: `${itens.length} livros na estante`, chamada: "Livros registrados", quantos: itens.length, texto: "Registrados como lidos, com as datas que você informou." });
       return;
     }
-    for (const { livro: l, estado: e, releitura } of itens) {
+    for (const { livro: l, estado: e, releitura, coletivo } of itens) {
       const ano = new Date().getFullYear();
       const desteAno = !!l.lidoEm && l.lidoEm.startsWith(String(ano));
       const lidosNoAno = concluidasNoAno(e.livros, ano).length;
@@ -107,6 +115,7 @@ export function celebrarTermino(livro: LivroLido, estado: EstadoEstante, opcoes:
       if (bateu) metasComemoradas.add(ano);
       celebrar({
         tipo: bateu ? "meta" : "livro",
+        momento: coletivo && !bateu ? "coletivo" : undefined,
         titulo: l.titulo,
         autor: l.autor,
         capa: l.capa ?? "",
@@ -114,7 +123,7 @@ export function celebrarTermino(livro: LivroLido, estado: EstadoEstante, opcoes:
         chamada,
         meta,
         conquistas: bateu ? [{ tipo: "meta", titulo: "Selo Promessa cumprida", detalhe: `meta de ${ano}` }] : [],
-        texto: !l.lidoEm ? "registrado nos lidos, sem data" : !desteAno ? `lido em ${l.lidoEm.slice(0, 4)}` : undefined,
+        texto: coletivo ? "você terminou a leitura compartilhada. as outras pessoas continuam no ritmo delas." : !l.lidoEm ? "registrado nos lidos, sem data" : !desteAno ? `lido em ${l.lidoEm.slice(0, 4)}` : undefined,
       });
     }
   }, 350);
@@ -134,5 +143,5 @@ export function celebrarAndamento(antigo: LivroSalvo | undefined, novo: LivroSal
   celebrar({ tipo: inicio ? "inicio" : "progresso", titulo: novo.titulo,
     chamada: inicio ? "Uma nova história começa!" : "Mais um capítulo da sua jornada",
     texto: inicio ? "Boa leitura!" : rotuloDoProgresso(novo),
-    percentual: pct ?? undefined, livroId: novo.id });
+    percentual: pct ?? undefined, percentualAnterior: antigo ? percentualDoLivro(antigo) ?? undefined : undefined, livroId: novo.id });
 }

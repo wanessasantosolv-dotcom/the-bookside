@@ -458,7 +458,10 @@ body {
 .celebra-brilho { animation: celebra-brilho .6s .35s cubic-bezier(.2,.8,.2,1) both; }
 @keyframes celebra-barra { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 .celebra-barra { transform-origin: left; animation: celebra-barra .9s .4s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes celebra-avanco { from { transform: scaleX(var(--de, 0)); } to { transform: scaleX(1); } }
+.celebra-avanco { transform-origin: left; animation: celebra-avanco .8s ease-out both; }
 @media (prefers-reduced-motion: reduce) {
+  .celebra-avanco { animation: none; }
   .celebra-cai, .celebra-estouro { display: none; }
   .celebra-cartao, .pulo-coracao, .celebra-fundo, .celebra-capa, .celebra-brilho, .celebra-barra { animation: none; }
 }
