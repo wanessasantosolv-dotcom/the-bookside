@@ -1,5 +1,6 @@
 "use client";
 
+import { FILTROS_COMUNIDADE, filtroValido, type FiltroComunidade } from "@/lib/filtros-comunidade";
 import { TextoComSpoiler } from "@/components/Spoiler";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
@@ -18,7 +19,7 @@ import { ehSolto, feedDeAmigas, feedDeTodos, nomeDe, pessoasPorId, quandoFoi, re
 
 const PORCAO = 12;
 const CHAVE_RETORNO = "bookside-comunidade-retorno";
-type Retorno = { id: string; quem: "todos" | "amigos"; limite: number; topo: number };
+type Retorno = { id: string; quem: "todos" | "amigos"; limite: number; topo: number; filtro?: FiltroComunidade };
 
 type Reacao = { autor: string; emoji: string };
 
@@ -186,6 +187,7 @@ export function Mural() {
   const eu = useMeuId();
   const [versao, setVersao] = useState(0);
   const [limite, setLimite] = useState(PORCAO);
+  const [filtro, setFiltro] = useState<FiltroComunidade>("todas");
   const [retorno, setRetorno] = useState<Retorno | null>(null);
   const restaurado = useRef(false);
   const [quem, setQuem] = useState<"todos" | "amigos">(() => {
@@ -202,6 +204,7 @@ export function Mural() {
       if (salvo && (!alvo || salvo.id === alvo) && (salvo.quem === "todos" || salvo.quem === "amigos")) {
         setRetorno(salvo);
         setQuem(salvo.quem);
+        setFiltro(filtroValido(salvo.filtro) ? salvo.filtro : "todas");
         setLimite(Math.max(PORCAO, salvo.limite));
       } else if (alvo) {
         setRetorno({ id: alvo, quem, limite: PORCAO, topo: 100 });
@@ -212,7 +215,7 @@ export function Mural() {
   }, []);
   function guardarRetorno(id: string) {
     const topo = document.getElementById(`publicacao-${id}`)?.getBoundingClientRect().top ?? 100;
-    try { sessionStorage.setItem(CHAVE_RETORNO, JSON.stringify({ id, quem, limite, topo })); } catch { /* sem armazenamento */ }
+    try { sessionStorage.setItem(CHAVE_RETORNO, JSON.stringify({ id, quem, limite, topo, filtro })); } catch { /* sem armazenamento */ }
   }
   const escolher = (q: "todos" | "amigos") => {
     setQuem(q);
@@ -224,17 +227,17 @@ export function Mural() {
     }
   };
   const feed = useConsulta(async () => {
-    const atividades = quem === "todos" ? await feedDeTodos(60) : await feedDeAmigas(undefined, 60);
+    const atividades = quem === "todos" ? await feedDeTodos(60, filtro) : await feedDeAmigas(undefined, 60, filtro);
     lembrarLivros(atividades.map((a) => a.livro));
     const unicas = semRepetidas(atividades);
     const conversa = await reacoesDe(atividades.map((a) => a.id));
     const pessoas = await pessoasPorId([...new Set([...atividades.map((a) => a.autor), ...conversa.respostas.map((c) => c.autor)])]).catch(() => new Map<string, PessoaResumo>());
-    return { eu, quem, atividades: unicas, pessoas, conversa };
-  }, [eu, versao, quem]);
-  const dados = feed.dados?.eu === eu && feed.dados.quem === quem ? feed.dados : undefined;
+    return { eu, quem, filtro, atividades: unicas, pessoas, conversa };
+  }, [eu, versao, quem, filtro]);
+  const dados = feed.dados?.eu === eu && feed.dados.quem === quem && feed.dados.filtro === filtro ? feed.dados : undefined;
 
   useEffect(() => {
-    if (!retorno || restaurado.current || !dados || feed.carregando || retorno.quem !== quem) return;
+    if (!retorno || restaurado.current || !dados || feed.carregando || retorno.quem !== quem || (retorno.filtro ?? "todas") !== filtro) return;
     const indice = dados.atividades.findIndex((a) => a.id === retorno.id);
     if (indice >= limite) {
       setLimite(Math.ceil((indice + 1) / PORCAO) * PORCAO);
@@ -247,22 +250,28 @@ export function Mural() {
       try { sessionStorage.removeItem(CHAVE_RETORNO); } catch { /* sem armazenamento */ }
     });
     return () => cancelAnimationFrame(frame);
-  }, [retorno, dados, feed.carregando, quem, limite]);
+  }, [retorno, dados, feed.carregando, quem, limite, filtro]);
 
   return (
     <div className="space-y-4">
       <h1 className="sr-only">comunidade</h1>
       <Compor onPublicado={() => setVersao((v) => v + 1)} />
-      <div className="flex items-center gap-3">
+      <div className="space-y-2.5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="font-revista text-[19px] italic text-bordo">publicações</span>
         <div role="group" aria-label="de quem ver" className="ml-auto inline-flex rounded-pill border border-linha bg-creme-quente p-1">
           {(["todos", "amigos"] as const).map((q) => (
-            <button key={q} type="button" aria-pressed={quem === q} onClick={() => escolher(q)} className={`min-h-9 rounded-pill px-5 text-[13px] capitalize transition-colors ${quem === q ? "bg-tinta font-semibold text-creme" : "font-medium text-cinza hover:text-tinta"}`}>{q}</button>
+            <button key={q} type="button" aria-pressed={quem === q} onClick={() => escolher(q)} className={`min-h-9 rounded-pill px-5 text-[13px] capitalize transition-colors ${quem === q ? "bg-bordo font-semibold text-creme" : "font-medium text-cinza hover:text-tinta"}`}>{q}</button>
           ))}
         </div>
       </div>
+      <div role="group" aria-label="Tipo de publicação" className="flex gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        {FILTROS_COMUNIDADE.map(f => <button key={f.id} type="button" aria-pressed={filtro === f.id} onClick={() => { setFiltro(f.id); setLimite(PORCAO); }} className={`min-h-10 flex-none whitespace-nowrap rounded-full border px-3.5 text-[13px] font-semibold transition-colors ${filtro === f.id ? "border-bordo bg-rosa-fundo text-bordo" : "border-linha bg-creme-quente text-cinza hover:text-bordo"}`}>{f.nome}</button>)}
+      </div>
+      </div>
       {feed.erro ? <ErroOuFalta erro={feed.erro} onTentar={feed.recarregar} /> : !dados ? <Carregando /> : !dados.atividades.length ? (
         <p className="py-6 text-[15px] text-cinza">
-          {quem === "todos" ? "ninguém publicou nada ainda. que tal começar?" : <>quando seus amigos publicarem, aparece aqui. <Link href="/pessoas" className="font-bold text-bordo">encontrar pessoas</Link></>}
+          {filtro !== "todas" ? <>nenhuma publicação desse tipo por aqui ainda. <button type="button" onClick={() => {setFiltro("todas"); setLimite(PORCAO);}} className="font-bold text-bordo">ver todas</button></> : quem === "todos" ? "ninguém publicou nada ainda. que tal começar?" : <>quando seus amigos publicarem, aparece aqui. <Link href="/pessoas" className="font-bold text-bordo">encontrar pessoas</Link></>}
         </p>
       ) : (
         <>

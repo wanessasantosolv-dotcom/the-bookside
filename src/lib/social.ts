@@ -1,5 +1,7 @@
 "use client";
 
+import { atendeFiltro, pedidoDoFiltro, TIPOS_DO_FILTRO, type FiltroComunidade } from "@/lib/filtros-comunidade";
+
 import { chaveDeTitulo, guardado, livrosDe, resumoDe } from "@/lib/estantes-publicas";
 import { useCallback, useEffect, useState } from "react";
 import { nuvemPronta, useNuvem } from "@/lib/nuvem";
@@ -250,7 +252,7 @@ const CAMPOS_ATIVIDADE =
   "id,autor,tipo,livro,nota,texto,clube_id,criado_em,clube:clubes(id,nome),curtidas(autor),comentarios(count)";
 
 /** O feed: o que as amigas e você mesma andam lendo. */
-export async function feedDeAmigas(autor?: string, limite = 60): Promise<Atividade[]> {
+export async function feedDeAmigas(autor?: string, limite = 60, filtro: FiltroComunidade = "todas"): Promise<Atividade[]> {
   const eu = meuId();
   const [sigoIds, meusClubes] = await Promise.all([
     idsQueSigo(),
@@ -277,23 +279,30 @@ export async function feedDeAmigas(autor?: string, limite = 60): Promise<Ativida
     .select(CAMPOS_ATIVIDADE)
     .or(filtros.join(","));
   if (autor) consulta.eq("autor", autor);
+  if (filtro !== "todas") consulta.in("tipo", TIPOS_DO_FILTRO[filtro]);
+  const pedido = pedidoDoFiltro(filtro);
+  if (pedido === null) consulta.is("livro->>pedido", null);
+  else if (pedido !== undefined) consulta.eq("livro->>pedido", pedido);
   const { data, error } = await consulta.order("criado_em", { ascending: false })
     .limit(limite);
   if (error) throw error;
   const lista = (data ?? []) as unknown as Atividade[];
-  return semLivrosTirados(await comConversaRecente(lista, !autor || autor === eu));
+  return semLivrosTirados((await comConversaRecente(lista, !autor || autor === eu)).filter(a => atendeFiltro(a, filtro)));
 }
 
 /** o feed de todo mundo: o que é público no app (nada de dentro dos clubes), do mais novo ao mais antigo */
-export async function feedDeTodos(limite = 40): Promise<Atividade[]> {
-  const { data, error } = await db()
+export async function feedDeTodos(limite = 40, filtro: FiltroComunidade = "todas"): Promise<Atividade[]> {
+  const consulta = db()
     .from("atividades")
     .select(CAMPOS_ATIVIDADE)
-    .is("clube_id", null)
-    .order("criado_em", { ascending: false })
-    .limit(limite);
+    .is("clube_id", null);
+  if (filtro !== "todas") consulta.in("tipo", TIPOS_DO_FILTRO[filtro]);
+  const pedido = pedidoDoFiltro(filtro);
+  if (pedido === null) consulta.is("livro->>pedido", null);
+  else if (pedido !== undefined) consulta.eq("livro->>pedido", pedido);
+  const { data, error } = await consulta.order("criado_em", { ascending: false }).limit(limite);
   if (error) throw error;
-  return semLivrosTirados((data ?? []) as unknown as Atividade[]);
+  return semLivrosTirados(((data ?? []) as unknown as Atividade[]).filter(a => atendeFiltro(a, filtro)));
 }
 
 /**
