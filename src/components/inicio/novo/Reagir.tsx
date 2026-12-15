@@ -127,11 +127,12 @@ export function PainelReagir({ pessoa, livro, minha, segurando, aoEscolher, aoFe
 
   const nome = nomeDe(pessoa).split(" ")[0];
   return createPortal(
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-6 select-none [-webkit-touch-callout:none]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto p-3 sm:p-6 select-none [-webkit-touch-callout:none]">
       {/* o fundo só fecha com um toque novo, não ao soltar o dedo que abriu */}
-      <button type="button" aria-label="Fechar" tabIndex={-1} onPointerDown={aoFechar} className="absolute inset-0 bg-ameixa/80 backdrop-blur-sm" />
-      <div ref={caixa} style={{ outline: "none" }} role="dialog" aria-modal="true" aria-label={`reagir à leitura de ${nomeDe(pessoa)}`} tabIndex={-1} className="surgir relative flex w-full max-w-[340px] flex-col items-center text-center text-creme-quente outline-none">
-        <div role="group" aria-label="reações" className="mb-5 grid grid-cols-6 gap-0.5 rounded-[28px] bg-creme-quente p-2 shadow-xl">
+      <button type="button" aria-label="Fechar" tabIndex={-1} onPointerDown={aoFechar} className="absolute inset-0 bg-[#28151f]/90 backdrop-blur-sm" />
+      <div ref={caixa} style={{ outline: "none" }} role="dialog" aria-modal="true" aria-label={`reagir à leitura de ${nomeDe(pessoa)}`} tabIndex={-1} className="surgir relative flex w-full max-w-[340px] max-h-[85dvh] overflow-y-auto flex-col items-center text-center text-[#F6F0E5] outline-none">
+        <button type="button" onClick={aoFechar} aria-label="Fechar reações" className="mb-2 self-end min-h-11 min-w-11 rounded-full border border-[#F6F0E5]/50 text-xl">×</button>
+        <div role="group" aria-label="reações" className="mb-5 grid grid-cols-3 sm:grid-cols-6 gap-0.5 rounded-[28px] bg-creme-quente p-2 shadow-xl">
           {EMOJIS.map((e) => (
             <button key={e} type="button" data-emoji={e} aria-pressed={minha === e} aria-label={`reagir com ${mostrar(e)}`} onClick={() => escolher(e)} className={`grid size-12 place-items-center rounded-full text-[28px] leading-none transition-transform duration-150 hover:-translate-y-2 hover:scale-125 ${sobre === e ? "-translate-y-3 scale-150" : ""} ${minha === e ? "bg-rosa-claro/50" : ""}`}>
               {mostrar(e)}
@@ -145,8 +146,8 @@ export function PainelReagir({ pessoa, livro, minha, segurando, aoEscolher, aoFe
         <span className="mt-4 flex items-center gap-2 text-[15px]"><Avatar pessoa={pessoa} tamanho={28} /><b>{nome}</b> está lendo</span>
         <p className="mt-1 font-revista text-[19px] leading-snug">{livro.titulo}</p>
         <div className="mt-4 flex gap-3 text-[13px] font-bold">
-          <Link href={`/livro/${livro.id}`} className="flex min-h-10 items-center rounded-full border border-creme-quente/40 px-4">ver o livro</Link>
-          <Link href={pessoa.usuario ? `/u/${pessoa.usuario}` : "/pessoas"} className="flex min-h-10 items-center rounded-full border border-creme-quente/40 px-4">ver o perfil</Link>
+          <Link href={`/livro/${livro.id}`} onClick={aoFechar} className="flex min-h-10 items-center rounded-full border border-[#F6F0E5]/50 px-4">ver o livro</Link>
+          <Link href={pessoa.usuario ? `/u/${pessoa.usuario}` : "/pessoas"} onClick={aoFechar} className="flex min-h-10 items-center rounded-full border border-[#F6F0E5]/50 px-4">ver o perfil</Link>
         </div>
       </div>
     </div>,
