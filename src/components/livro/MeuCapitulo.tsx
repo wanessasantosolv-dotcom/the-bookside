@@ -4,6 +4,7 @@ import { dataParcial } from "@/lib/estantes";
 import Link from "next/link";
 import { useState } from "react";
 import { formatos } from "@/lib/formatos";
+import { percentualDoLivro, rotuloDoProgresso } from "@/lib/progresso-modelo";
 import { diasDeLeitura } from "@/lib/numeros";
 import type {
   FormatoLivro,
@@ -83,7 +84,7 @@ function TrocaFormato({
 }
 
 const botaoClaro =
-  "flex h-12 w-full items-center justify-center rounded-[12px] bg-creme px-5 text-[14px] font-semibold text-bordo hover:bg-rosa-claro";
+  "flex h-12 w-full items-center justify-center rounded-[12px] bg-[#F4E5B5] px-5 text-[14px] font-semibold text-[#75132c] hover:brightness-95";
 const linkPequeno =
   "text-[12px] font-semibold text-rosa-claro underline-offset-4 hover:text-creme hover:underline";
 
@@ -112,10 +113,7 @@ export function MeuCapitulo({
   onCorrigirDuplicata: (indice: number, manterAnterior: boolean) => void;
 }) {
   const [historico, setHistorico] = useState(false);
-  const progresso =
-    livro.paginas && livro.paginaAtual
-      ? Math.min(100, Math.round((livro.paginaAtual / livro.paginas) * 100))
-      : null;
+  const progresso = percentualDoLivro(livro);
   const formato = formatos.find((f) => f.id === livro.formato)?.nome;
   const releituras = livro.releituras ?? [];
 
@@ -131,30 +129,21 @@ export function MeuCapitulo({
   return (
     <section
       aria-label="meu capítulo"
-      className="inverso rounded-[18px] bg-bordo px-6 py-6 text-creme lg:rounded-[14px] lg:px-7 lg:py-7"
+      className="inverso rounded-[18px] bg-bordo px-4 py-5 text-creme sm:px-6 lg:rounded-[14px] lg:px-7 lg:py-7"
     >
       <p className="font-display text-[17px] font-semibold lg:font-revista lg:text-[19px] lg:font-normal">
         Meu capítulo
       </p>
-      <h2 className="mt-1 font-display text-[26px] leading-tight font-semibold italic lg:font-revista lg:text-[30px] lg:font-normal">
+      <h2 className="mt-1 font-display text-[22px] leading-tight font-semibold italic lg:font-revista lg:text-[30px] lg:font-normal">
         {titulo[status ?? "nenhum"]}
       </h2>
 
       {/* lendo, pausado e abandonado: o progresso */}
       {status === "lendo" || status === "pausado" || status === "abandonado" ? (
         <div className="mt-4">
-          <div className="flex items-baseline justify-between gap-3">
-            <p className="flex items-baseline gap-1.5">
-              <b className="font-display text-[30px] leading-none font-semibold tabular-nums lg:font-revista lg:font-normal">
-                {livro.paginaAtual ?? 0}
-              </b>
-              <span className="text-[14px] text-rosa-claro">
-                {livro.paginas ? `/ ${livro.paginas} páginas` : "páginas"}
-              </span>
-            </p>
-            {progresso !== null ? (
-              <span className="text-[15px] font-semibold tabular-nums">{progresso}%</span>
-            ) : null}
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <span className="text-sm font-medium text-rosa-claro">{rotuloDoProgresso(livro)}</span>
+            {progresso !== null ? <span className="font-display text-[30px] font-semibold tabular-nums">{progresso}%</span> : null}
           </div>
           <div
             className="mt-3 h-[8px] overflow-hidden rounded-full bg-creme/20"
@@ -165,7 +154,7 @@ export function MeuCapitulo({
             aria-label="progresso da leitura"
           >
             <span
-              className="block h-full rounded-full bg-rosa-claro"
+              className="block h-full rounded-full bg-[#F4E5B5]"
               style={{ width: `${progresso ?? 0}%` }}
             />
           </div>
