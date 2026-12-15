@@ -31,11 +31,14 @@ export function AmigosLendo() {
     return lista.map(x => ({ ...x, minha: reacoes.find(r => r.dono === x.pessoa.id && r.livro === x.livro.id)?.emoji }));
   }, [eu]);
   const [escolhas, setEscolhas] = useState<Record<string, string | null>>({});
+  const chave = (x: Leitura) => `${x.pessoa.id}:${x.livro.id}`;
   const recarregar = consulta.recarregar;
   useEffect(() => {
     const atualizar = () => { setEscolhas({}); recarregar(); };
     const timer = window.setInterval(atualizar, 60_000);
-    return () => window.clearInterval(timer);
+    const voltar = () => { if (document.visibilityState === "visible") atualizar(); };
+    document.addEventListener("visibilitychange", voltar);
+    return () => { window.clearInterval(timer); document.removeEventListener("visibilitychange", voltar); };
   }, [recarregar]);
   const [aberta, setAberta] = useState<string | null>(null);
   const [aviso, setAviso] = useState("");
@@ -62,18 +65,18 @@ export function AmigosLendo() {
   });
 
   const lista = consulta.dados ?? [];
-  const minha = (x: Leitura) => (x.pessoa.id in escolhas ? escolhas[x.pessoa.id] ?? undefined : x.minha);
+  const minha = (x: Leitura) => (chave(x) in escolhas ? escolhas[chave(x)] ?? undefined : x.minha);
   const escolhida = lista.find((x) => x.pessoa.id === aberta);
 
   async function escolher(x: Leitura, e: string) {
     const antes = minha(x);
     const nova = antes === e ? null : e;
-    setEscolhas((m) => ({ ...m, [x.pessoa.id]: nova }));
+    setEscolhas((m) => ({ ...m, [chave(x)]: nova }));
     setAviso("");
     try {
       await reagirLeitura(x.pessoa.id, x.livro, nova);
     } catch {
-      setEscolhas((m) => ({ ...m, [x.pessoa.id]: antes ?? null }));
+      setEscolhas((m) => ({ ...m, [chave(x)]: antes ?? null }));
       setAviso("não deu para reagir agora.");
     }
   }
