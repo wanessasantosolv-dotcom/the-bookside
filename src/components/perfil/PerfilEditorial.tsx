@@ -400,7 +400,17 @@ export function PerfilEditorial({
               </div>
             </div>
           ) : aba === "jornada" ? (
-            <div className="mx-auto max-w-[900px] pt-2 lg:pt-3">{proprio && p.livros.some(l => l.amei) ? <div className="mb-6"><Secao id="t-amei" nome="livros que amei" acao={<Link href="/estantes/todos?filtro=amei" className={linkSecao}>ver todos</Link>}><ul className="flex gap-2.5 overflow-x-auto pb-2">{p.livros.filter(l => l.amei).slice(0, 8).map(l => <li key={l.id} className="w-[76px] flex-none"><Link href={`/livro/${l.id}`} aria-label={l.titulo}><CapaAuto livro={l} className="aspect-[2/3] w-full [&>span:last-child]:hidden" /></Link></li>)}</ul></Secao></div> : null}{conteudoAba.jornada}</div>
+            <div className="mx-auto max-w-[900px] pt-2 lg:pt-3">{proprio && p.livros.some(l => l.amei) ? <div className="mb-6"><Secao id="t-amei" nome="livros que amei" acao={<Link href="/estantes/todos?filtro=amei" className={linkSecao}>ver todos</Link>}><ul className="flex gap-2.5 overflow-x-auto pb-2">{p.livros.filter(l => l.amei).slice(0, 8).map(l => <li key={l.id} className="w-[76px] flex-none"><Link href={`/livro/${l.id}`} aria-label={l.titulo}><CapaAuto livro={l} className="aspect-[2/3] w-full [&>span:last-child]:hidden" /></Link></li>)}</ul></Secao></div> : null}{proprio ? conteudoAba.jornada : <div className="space-y-5">
+              <Secao id="t-resumo-jornada" nome="jornada literária">
+                <dl className="grid grid-cols-3 gap-2 rounded-xl border border-[var(--linha)] p-3 text-center">
+                  {[{r:"livros lidos",v:historico.livros},{r:"páginas",v:historico.paginas},{r:"resenhas",v:historico.resenhas}].map(d => <div key={d.r} className="min-w-0"><dt className="text-xs text-[var(--suave)]">{d.r}</dt><dd className="mt-1 font-display text-xl font-semibold tabular-nums">{d.v.toLocaleString("pt-BR")}</dd></div>)}
+                </dl>
+              </Secao>
+              <Favoritos favoritos={favoritos} proprio={false} base={base} />
+              <UltimasLeituras lidos={lidos.slice(0, 5)} href={`${base}/estantes/lidos`} />
+              <Resenhas p={p} onTodas={() => abrir("resenhas")} />
+              <button type="button" onClick={() => abrir("conquistas")} className="flex min-h-11 w-full items-center justify-between rounded-xl border border-[var(--linha)] px-4 text-sm font-semibold text-[var(--acc)]">Ver conquistas <span aria-hidden>→</span></button>
+            </div>}</div>
           ) : (
             <div className="mx-auto max-w-[900px] pt-5 lg:pt-6">
               {aba === "resenhas" ? <button type="button" onClick={() => abrir("geral")} className="mb-3 min-h-10 text-[14px] font-semibold text-[var(--acc)]">← voltar ao perfil</button> : null}
