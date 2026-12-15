@@ -16,14 +16,14 @@ export default function ClubeLayout({ children }: { children: ReactNode }) {
   const comTopo = !/\/(ajustes|bem-vinda)$/.test(rota);
   return (
     <AppShell aba="clubes">
-      <div className={"mx-auto flex w-full max-w-[720px] flex-1 flex-col pb-10 lg:max-w-[1120px] lg:px-10"}>
+      <div className={"mx-auto flex w-full min-w-0 max-w-[720px] flex-1 flex-col pb-10 lg:max-w-[1120px] lg:px-10"}>
         {/* o clube tem as próprias ações: sem o + flutuante por cima */}
         <span data-rodape-acao hidden />
         <ComConta>
           <ClubeProvedor id={id}>
             <PeleDoClube>
               {comTopo ? (
-                <div className="flex flex-1 flex-col lg:pt-3">
+                <div className="flex min-w-0 flex-1 flex-col lg:pt-3">
                   <TopoDoClube />
                   {children}
                 </div>
