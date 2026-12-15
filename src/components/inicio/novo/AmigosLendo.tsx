@@ -10,13 +10,12 @@ import { lembrarLivros } from "@/lib/catalogo";
 import type { LivroSalvo } from "@/lib/perfil-store";
 import { mostrar, PainelReagir, useSegurar } from "@/components/inicio/novo/Reagir";
 import { percentualDoLivro } from "@/lib/progresso-pessoal";
-import { atividadesDe, lendoEntreAmigas, nomeDe, reacoesDe, reagir, reagirLeitura, minhasReacoesDeLeitura, useConsulta, useMeuId, type PessoaResumo } from "@/lib/social";
+import { lendoEntreAmigas, nomeDe, reagirLeitura, minhasReacoesDeLeitura, useConsulta, useMeuId, type PessoaResumo } from "@/lib/social";
 
 /*
  * Quem os amigos estão lendo, numa linha só que se arrasta. Segurar a capa abre
  * as reações por cima da tela, como num story: dá para deslizar o dedo até uma e
- * soltar. Um toque simples abre o mesmo painel. A reação vai para a publicação da pessoa sobre o
- * livro (ou, se não houver, para a própria leitura), e ela fica sabendo pelas novidades.
+ * soltar. Um toque simples abre o mesmo painel. A reação temporária vai para a leitura, separada das publicações.
  */
 
 type Leitura = { pessoa: PessoaResumo; livro: LivroSalvo; atividade?: string; minha?: string; /** a reação está guardada na leitura, não numa publicação */ naLeitura?: boolean };
@@ -27,19 +26,17 @@ export function AmigosLendo() {
   const consulta = useConsulta(async () => {
     const lendo = await lendoEntreAmigas();
     lembrarLivros(lendo.map((x) => x.livro));
-    // com publicação sobre o livro, a reação vai nela; sem, vai na leitura
-    const comAtividade: Leitura[] = await Promise.all(
-      lendo.slice(0, 20).map(async (x) => ({ ...x, atividade: (await atividadesDe(x.pessoa.id).catch(() => [])).find((a) => a.livro.id === x.livro.id)?.id })),
-    );
-    const { curtidas } = await reacoesDe(comAtividade.map((x) => x.atividade).filter((x): x is string => !!x)).catch(() => ({ curtidas: [] as { atividade_id: string; autor: string; emoji?: string }[] }));
-    const nasLeituras = await minhasReacoesDeLeitura(comAtividade.map((x) => x.pessoa.id)).catch(() => []);
-    return comAtividade.map((x) => {
-      const l = nasLeituras.find((r) => r.dono === x.pessoa.id && r.livro === x.livro.id);
-      const c = curtidas.find((c) => c.atividade_id === x.atividade && c.autor === eu);
-      return { ...x, minha: l ? l.emoji : c ? c.emoji ?? "♥" : undefined, naLeitura: !!l || !x.atividade };
-    });
+    const lista = lendo.slice(0, 20);
+    const reacoes = await minhasReacoesDeLeitura(lista.map(x => x.pessoa.id));
+    return lista.map(x => ({ ...x, minha: reacoes.find(r => r.dono === x.pessoa.id && r.livro === x.livro.id)?.emoji }));
   }, [eu]);
   const [escolhas, setEscolhas] = useState<Record<string, string | null>>({});
+  const recarregar = consulta.recarregar;
+  useEffect(() => {
+    const atualizar = () => { setEscolhas({}); recarregar(); };
+    const timer = window.setInterval(atualizar, 60_000);
+    return () => window.clearInterval(timer);
+  }, [recarregar]);
   const [aberta, setAberta] = useState<string | null>(null);
   const [aviso, setAviso] = useState("");
   const [dica, setDica] = useState(false);
@@ -74,8 +71,7 @@ export function AmigosLendo() {
     setEscolhas((m) => ({ ...m, [x.pessoa.id]: nova }));
     setAviso("");
     try {
-      if (x.naLeitura || !x.atividade) await reagirLeitura(x.pessoa.id, x.livro, nova);
-      else await reagir(x.atividade, nova);
+      await reagirLeitura(x.pessoa.id, x.livro, nova);
     } catch {
       setEscolhas((m) => ({ ...m, [x.pessoa.id]: antes ?? null }));
       setAviso("não deu para reagir agora.");
