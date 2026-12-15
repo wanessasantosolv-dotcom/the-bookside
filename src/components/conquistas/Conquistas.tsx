@@ -247,6 +247,19 @@ export function AbaConquistas({ livros, meta, proprio, nome }: { livros: LivroSa
   const concluidos = lista.filter(c => !c.proxima).length;
   const c = visiveis.find(x => x.id === aberta);
   if (!proprio && !ganhas.length) return <p className="text-[15px] text-[var(--suave)]">{nome ?? "este leitor"} ainda não tem conquistas à mostra.</p>;
+  if (!proprio) return (
+    <div className="space-y-4 text-ameixa">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-linha bg-creme-quente px-4 py-3">
+        <div><p className="font-revista text-xl text-bordo">{ganhas.length} selos</p><p className="text-xs text-cinza">{meus} níveis conquistados</p></div>
+        <select aria-label="Filtrar selos por categoria" value={filtro} onChange={e => setCategoria(e.target.value)} className="min-h-10 max-w-full rounded-full border border-linha bg-creme px-3 text-xs text-ameixa"><option value="">Todas as categorias</option>{grupos.map(g => <option key={g.categoria} value={g.categoria}>{g.titulo}</option>)}</select>
+      </div>
+      {agruparSeries(filtradas).map(grupo => <section key={grupo.categoria} className="rounded-xl border border-linha p-3 sm:p-4">
+        <div className="flex items-center justify-between gap-2"><h3 className="text-sm font-semibold">{grupo.titulo}</h3><span className="text-xs text-cinza">{grupo.itens.length}</span></div>
+        <div className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-5 lg:grid-cols-6">{grupo.itens.map(selo => <button key={selo.id} type="button" onClick={() => setAberta(selo.id)} className="flex min-w-0 flex-col items-center rounded-lg bg-creme-quente px-1 py-3 text-center hover:bg-bege/30"><SeloConquista id={selo.desenho} nivel={selo.ganhos} tamanho={58} /><span className="mt-1 break-words text-xs font-semibold leading-tight">{selo.nome}</span>{selo.niveis.length > 1 && <span className="mt-1 text-[10px] text-cinza">Nível {selo.ganhos}/{selo.niveis.length}</span>}</button>)}</div>
+      </section>)}
+      {c ? <Detalhe c={c} proprio={false} fechar={() => setAberta(null)} /> : null}
+    </div>
+  );
   return (
     <div className="space-y-7 text-ameixa">
       <div className="rounded-[22px] border border-linha bg-creme-quente p-4 sm:p-5">
