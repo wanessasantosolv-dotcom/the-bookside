@@ -132,9 +132,9 @@ export function PainelReagir({ pessoa, livro, minha, segurando, aoEscolher, aoFe
       <button type="button" aria-label="Fechar" tabIndex={-1} onPointerDown={aoFechar} className="absolute inset-0 bg-[#28151f]/90 backdrop-blur-sm" />
       <div ref={caixa} style={{ outline: "none" }} role="dialog" aria-modal="true" aria-label={`reagir à leitura de ${nomeDe(pessoa)}`} tabIndex={-1} className="surgir relative flex w-full max-w-[340px] max-h-[85dvh] overflow-y-auto flex-col items-center text-center text-[#F6F0E5] outline-none">
         <button type="button" onClick={aoFechar} aria-label="Fechar reações" className="mb-2 self-end min-h-11 min-w-11 rounded-full border border-[#F6F0E5]/50 text-xl">×</button>
-        <div role="group" aria-label="reações" className="mb-5 grid grid-cols-3 sm:grid-cols-6 gap-0.5 rounded-[28px] bg-creme-quente p-2 shadow-xl">
+        <div role="group" aria-label="reações" className="mb-5 grid max-w-full grid-flow-col grid-rows-2 auto-cols-[44px] overflow-x-auto gap-1 rounded-[28px] bg-creme-quente p-2 shadow-xl">
           {EMOJIS.map((e) => (
-            <button key={e} type="button" data-emoji={e} aria-pressed={minha === e} aria-label={`reagir com ${mostrar(e)}`} onClick={() => escolher(e)} className={`grid size-12 place-items-center rounded-full text-[28px] leading-none transition-transform duration-150 hover:-translate-y-2 hover:scale-125 ${sobre === e ? "-translate-y-3 scale-150" : ""} ${minha === e ? "bg-rosa-claro/50" : ""}`}>
+            <button key={e} type="button" data-emoji={e} aria-pressed={minha === e} aria-label={`reagir com ${mostrar(e)}`} onClick={() => escolher(e)} className={`grid size-11 place-items-center rounded-full text-[28px] leading-none transition-transform duration-150 hover:-translate-y-2 hover:scale-125 ${sobre === e ? "-translate-y-3 scale-150" : ""} ${minha === e ? "bg-rosa-claro/50" : ""}`}>
               {mostrar(e)}
             </button>
           ))}
