@@ -8,7 +8,7 @@ import { usePerfil, type LivroSalvo } from "@/lib/perfil-store";
 
 const chave = (texto: string) => texto.normalize("NFD").replace(/\p{M}/gu, "").toLocaleLowerCase("pt-BR");
 
-export function ClassificacaoDoLivro({ livro, editavel = true }: { livro: LivroSalvo; editavel?: boolean }) {
+export function ClassificacaoDoLivro({ livro, editavel = true, aoAlterar }: { livro: LivroSalvo; editavel?: boolean; aoAlterar?: (valor: LivroSalvo["classificacao"]) => void }) {
   const editarLivro = usePerfil((s) => s.editarLivro);
   const classificacao = useClassificacoes([livro], generoDoLivro)(livro);
   const [aberto, setAberto] = useState(false);
@@ -39,7 +39,8 @@ export function ClassificacaoDoLivro({ livro, editavel = true }: { livro: LivroS
     evento.preventDefault();
     const [genero, ...secundarios] = selecionados;
     if (!genero) return;
-    editarLivro(livro, { classificacao: { genero, secundarios, tags: livro.classificacao?.tags ?? [] } });
+    const valor = { genero, secundarios, tags: livro.classificacao?.tags ?? [] };
+    if (aoAlterar) aoAlterar(valor); else editarLivro(livro, { classificacao: valor });
     setAberto(false);
   }
 
@@ -74,11 +75,12 @@ export function ClassificacaoDoLivro({ livro, editavel = true }: { livro: LivroS
           </div>
           <div className="flex flex-wrap gap-2 text-xs font-semibold">
             {entrada.trim() && !generosParaClassificar.some((nome) => chave(nome) === filtro) ? <button type="button" onClick={adicionar} className="min-h-10 rounded-full border border-linha px-3 text-bordo disabled:opacity-50">Adicionar “{entrada.trim()}”</button> : null}
-            <button type="submit" disabled={!selecionados.length} className="min-h-10 rounded-full bg-bordo px-3 text-creme disabled:opacity-50">Salvar gêneros</button>
+            <button type="submit" disabled={!selecionados.length} className="min-h-10 rounded-full bg-bordo px-3 text-creme disabled:opacity-50">{aoAlterar ? "Aplicar seleção" : "Salvar gêneros"}</button>
             <button type="button" className="min-h-10 px-2 text-bordo" onClick={() => setAberto(false)}>Cancelar</button>
             {livro.classificacao?.genero ? <button type="button" className="min-h-10 px-2 text-tinta-suave hover:underline" onClick={() => {
               const tags = livro.classificacao?.tags ?? [];
-              editarLivro(livro, { classificacao: tags.length ? { genero: "", tags } : undefined });
+              const valor = tags.length ? { genero: "", tags } : undefined;
+              if (aoAlterar) aoAlterar(valor); else editarLivro(livro, { classificacao: valor });
               setAberto(false);
             }}>Usar gêneros do catálogo</button> : null}
           </div>
