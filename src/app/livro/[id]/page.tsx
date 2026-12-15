@@ -410,8 +410,9 @@ export default function LivroPage() {
 
   return (
     <AppShell aba="estantes">
-      <div className="flex flex-1 flex-col lg:bg-jornal">
-        <div className="mx-auto w-full max-w-[1180px] px-6 pb-12 lg:px-12 lg:pt-6">
+      <div aria-hidden className="pointer-events-none fixed inset-x-0 top-0 z-[15] h-[env(safe-area-inset-top)] bg-creme lg:hidden" />
+      <div className="flex min-w-0 flex-1 flex-col pt-[env(safe-area-inset-top)] lg:bg-jornal lg:pt-0">
+        <div className="mx-auto w-full min-w-0 max-w-[1180px] px-4 pb-12 sm:px-6 lg:px-12 lg:pt-6">
           <header className="flex items-center justify-between pt-2 lg:pt-0">
             {/* volta para a tela de onde a pessoa veio; aberto direto pelo link, vai para a estante */}
             <Voltar
@@ -421,7 +422,7 @@ export default function LivroPage() {
           </header>
 
           {/* ───── linha 1: capa · o livro · meu capítulo ───── */}
-          <div className="mt-2 grid animate-subir gap-6 lg:mt-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)_minmax(0,2fr)] lg:gap-10">
+          <div className="mt-2 grid min-w-0 grid-cols-[minmax(0,1fr)] animate-subir gap-6 lg:mt-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)_minmax(0,2fr)] lg:gap-10">
             <div className="flex gap-4 lg:contents">
               <div className="w-[116px] flex-none sm:w-[140px] lg:w-full">
                 {salvo ? (
@@ -468,7 +469,7 @@ export default function LivroPage() {
               </div>
               <div className="min-w-0 flex-1 lg:pt-1">
                 <h1
-                  className={`mt-1 font-display leading-[1.05] font-semibold text-bordo lg:font-revista lg:font-normal lg:text-tinta ${
+                  className={`mt-1 break-words font-display leading-[1.05] font-semibold text-bordo lg:font-revista lg:font-normal lg:text-tinta ${
                     livro.titulo.length > 50 ? "text-[22px] lg:text-[34px]" : "text-[28px] lg:text-[44px]"
                   }`}
                 >
