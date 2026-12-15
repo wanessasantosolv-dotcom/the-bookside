@@ -2,7 +2,7 @@
 
 import { Titulo } from "@/components/ui/Titulo";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { useModoEscuro } from "@/components/Aparencia";
 import { CapaLivro } from "@/components/CapaLivro";
@@ -11,9 +11,8 @@ import { useHidratado } from "@/components/PerfilHidratacao";
 import { contar, Estrela } from "@/components/numeros/jornada/Pecas";
 import { Voltar } from "@/components/Voltar";
 import { corDoLivro } from "@/lib/cores";
-import { estadoDaEdicao, lerChave, livrosDoMes, mesesComLeitura, MESES } from "@/lib/journal";
+import { estadoDaEdicao, lerChave, livrosDoMes, mesesComLeitura, MESES, chaveDoMes } from "@/lib/journal";
 import { concluidasNoAno } from "@/lib/leituras";
-import { anoLiberado, inicioDaRetrospectiva } from "@/lib/numeros";
 import { usePerfil } from "@/lib/perfil-store";
 
 const CORES: IdCor[] = ["azul", "oliva", "areia", "amarelo"];
@@ -24,25 +23,28 @@ function Colecao() {
   const edicoes = usePerfil((s) => s.edicoes);
   const escuro = useModoEscuro();
   const atual = new Date().getFullYear();
-  const meses = useMemo(() => mesesComLeitura(livros), [livros]);
-  const anos = useMemo(() => [...new Set([atual, ...meses.map((m) => Number(m.slice(0, 4)))])].sort((a, b) => b - a), [meses, atual]);
-  // em janeiro, enquanto o ano novo está vazio, a lista abre no que passou
-  const [ano, setAno] = useState(() => (meses[0] ? Number(meses[0].slice(0, 4)) : atual));
+  const chaveAtual = chaveDoMes(atual, new Date().getMonth());
+  const meses = useMemo(() => [...new Set([chaveAtual, ...mesesComLeitura(livros), ...Object.keys(edicoes ?? {}).filter(m => lerChave(m) && m <= chaveAtual)])].sort().reverse(), [livros, edicoes, chaveAtual]);
+  const anos = useMemo(() => [...new Set([atual, ...meses.map(m => Number(m.slice(0, 4))), ...livros.flatMap(l => [l.lidoEm, ...(l.releituras ?? []).map(r => r.lidoEm)].flatMap(d => d ? [Number(d.slice(0, 4))] : []))])].filter(a => a >= 1900 && a <= atual).sort((a,b) => b-a), [meses, livros, atual]);
+  const [ano, setAno] = useState(atual);
+  useEffect(() => {
+    const escolhido = Number(new URLSearchParams(window.location.search).get("ano"));
+    if (anos.includes(escolhido)) setAno(escolhido);
+  }, [anos]);
   const total = useMemo(() => concluidasNoAno(livros, ano).length, [livros, ano]);
-  const aberto = anoLiberado(ano);
   const doAno = meses.filter((m) => m.startsWith(String(ano)));
-  const abertura = inicioDaRetrospectiva(ano).toLocaleDateString("pt-BR", { day: "numeric", month: "long" });
 
   const cartaz = (
     <>
       <span>
         <span className="block text-[64px] leading-[.9] font-medium tracking-[-.05em] lg:text-[96px]">{ano}</span>
-        <span className="mt-3 block text-[16px]">{!aberto ? `seu ano abre em ${abertura}` : total ? "abrir a retrospectiva do ano →" : "nenhuma leitura concluída"}</span>
+        <span className="mt-3 block text-[16px]">{ano === atual ? "seu ano até agora" : "seu ano em livros"}</span>
       </span>
       <span className="flex items-end justify-between gap-4 text-[14px]">
-        <span className="flex-none">{contar(total)}{ano === atual && !aberto ? " até agora" : ""}</span>
-        <span aria-hidden className="flex max-w-[200px] flex-wrap justify-end gap-1 text-[#ecaabb]">{Array.from({ length: Math.min(30, total) }, (_, i) => <Estrela key={i} className="size-[14px]" />)}</span>
+        <span className="flex-none">{contar(total)}{ano === atual ? " até agora" : ""}</span>
+        <span aria-hidden className="flex max-w-[200px] flex-wrap justify-end gap-1 text-[#f1dfa0]">{Array.from({ length: Math.min(30, total) }, (_, i) => <Estrela key={i} className="size-[14px]" />)}</span>
       </span>
+      <span className="flex min-h-11 items-center justify-between rounded-full bg-[#f1dfa0] px-4 text-[14px] font-semibold text-[#75132c]">ver retrospectiva e criar story <span aria-hidden>→</span></span>
     </>
   );
   const classeCartaz = "inverso flex min-h-[236px] flex-col justify-between gap-6 rounded-lg bg-[#75132c] px-5 py-6 text-[#f6f0e5] lg:sticky lg:top-[calc(var(--topo)+32px)] lg:min-h-[420px] lg:p-8";
@@ -58,7 +60,7 @@ function Colecao() {
         ) : null}
       </header>
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-10">
-        {aberto && total ? <Link href={`/retrospectivas/${ano}`} className={classeCartaz}>{cartaz}</Link> : <div className={classeCartaz}>{cartaz}</div>}
+        <Link href={`/retrospectivas/${ano}`} className={classeCartaz}>{cartaz}</Link>
         <section aria-labelledby="t-meses">
           <Titulo id="t-meses" className="mb-3">mês a mês</Titulo>
           {doAno.length ? (
@@ -76,7 +78,7 @@ function Colecao() {
                     <Link href={`/retrospectivas/${chave}`} className="group flex h-[132px] flex-col justify-between overflow-hidden rounded-lg px-4 pt-3.5" style={{ background: pal.fundo, color: pal.texto }}>
                       <span>
                         <span className="block text-[19px] leading-tight font-semibold">{MESES[mes].toLowerCase()}</span>
-                        <span className="text-[13px]">{lidos.length ? contar(lidos.length) : `${todos.length} em andamento`}{previa ? ", prévia" : ""}</span>
+                        <span className="text-[13px]">{lidos.length ? contar(lidos.length) : todos.length ? `${todos.length} em andamento` : "sem leituras"}{previa ? ", prévia" : ""}</span>
                       </span>
                       <span className="-mb-5 flex transition-transform group-hover:-translate-y-1 motion-reduce:transition-none">
                         {capas.map((l, i) => <CapaLivro key={`${l.id}-${i}`} titulo={l.titulo} capa={l.capa} cor={corDoLivro(l.id)} className={`w-12 ${i ? "-ml-4" : ""}`} />)}
@@ -87,7 +89,7 @@ function Colecao() {
               })}
             </ul>
           ) : (
-            <p className="text-[15px] leading-relaxed text-cinza">as leituras de cada mês viram uma retrospectiva no penúltimo dia dele.</p>
+            <p className="text-[15px] leading-relaxed text-cinza">Nenhuma leitura registrada nos meses deste ano.</p>
           )}
         </section>
       </div>
