@@ -66,7 +66,7 @@ export function AmigosLendo() {
 
   const lista = consulta.dados ?? [];
   const minha = (x: Leitura) => (chave(x) in escolhas ? escolhas[chave(x)] ?? undefined : x.minha);
-  const escolhida = lista.find((x) => x.pessoa.id === aberta);
+  const escolhida = lista.find((x) => chave(x) === aberta);
 
   async function escolher(x: Leitura, e: string) {
     const antes = minha(x);
@@ -98,8 +98,8 @@ export function AmigosLendo() {
               const pct = percentualDoLivro(x.livro);
               const nome = nomeDe(x.pessoa).split(" ")[0];
               return (
-                <li key={x.pessoa.id} className="w-[68px] flex-none text-center lg:w-[94px] xl:w-[100px]">
-                  <button type="button" aria-expanded={aberta === x.pessoa.id} aria-label={`${nomeDe(x.pessoa)} está lendo ${x.livro.titulo}${e ? `. sua reação: ${mostrar(e)}` : ""}`} {...segurar.alvo(x.pessoa.id)} className="relative block w-full lg:mx-auto select-none [-webkit-touch-callout:none] transition-transform active:scale-95 [&_img]:pointer-events-none">
+                <li key={chave(x)} className="w-[68px] flex-none text-center lg:w-[94px] xl:w-[100px]">
+                  <button type="button" aria-expanded={aberta === chave(x)} aria-label={`${nomeDe(x.pessoa)} está lendo ${x.livro.titulo}${e ? `. sua reação: ${mostrar(e)}` : ""}`} {...segurar.alvo(chave(x))} className="relative block w-full lg:mx-auto select-none [-webkit-touch-callout:none] transition-transform active:scale-95 [&_img]:pointer-events-none">
                     <CapaAuto livro={x.livro} className={`w-full [&>span:last-child]:hidden`} />
                     {e ? (
                       <span aria-hidden className="absolute -right-1.5 -bottom-1.5 grid size-7 place-items-center rounded-full border border-linha bg-creme-quente text-[14px] text-cinza shadow-sm">
