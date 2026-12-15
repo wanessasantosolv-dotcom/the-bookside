@@ -155,7 +155,7 @@ function Mensagem({ a, reacoes, aoMudar, rompida, corrido, cheguei, alvo }: { a:
           {pagina ? <span className="inline-flex items-center gap-1 rounded-lg bg-rosa-fundo/60 px-2 py-1 text-[11px] font-semibold text-bordo"><Cadeado className="size-3"/> spoiler · pág. {pagina}</span> : null}
           {rompida ? <span className="text-[12px] font-semibold text-bordo">acabou de abrir</span> : null}
         </p>
-        <p className="mt-0.5 text-[14px] leading-relaxed whitespace-pre-line text-tinta"><TextoComMencoes texto={texto} /></p>
+        <p className="mt-0.5 text-[14px] leading-relaxed whitespace-pre-line [overflow-wrap:anywhere] text-tinta"><TextoComMencoes texto={texto} /></p>
         <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
           {grupos.map((g) => (
             <button key={g.e} type="button" aria-pressed={minha === g.e} aria-label={`Reagir com ${desenhoDaReacao(g.e)}`} title={g.de.map((r) => quem(r.autor)).join(", ")} onClick={() => reagirCom(g.e)} className={chip(minha === g.e)}>
@@ -176,7 +176,7 @@ function Mensagem({ a, reacoes, aoMudar, rompida, corrido, cheguei, alvo }: { a:
           </button>
         </div>
         {abrindo ? (
-          <div className="mt-1.5 grid w-fit grid-cols-6 gap-0.5 rounded-[18px] border border-linha bg-creme p-1">
+          <div className="mt-1.5 grid w-fit max-w-full grid-cols-3 gap-0.5 sm:grid-cols-6 rounded-[18px] border border-linha bg-creme p-1">
             {EMOJIS.map((e) => (
               <button key={e} type="button" onClick={() => reagirCom(e)} aria-label={`Reagir com ${desenhoDaReacao(e)}`} aria-pressed={minha === e} className={`grid size-9 place-items-center rounded-full text-[19px] ${minha === e ? "bg-rosa-fundo" : "hover:bg-creme-quente"}`}>{desenhoDaReacao(e)}</button>
             ))}
@@ -195,7 +195,7 @@ function Mensagem({ a, reacoes, aoMudar, rompida, corrido, cheguei, alvo }: { a:
                 <span className="flex-none"><Avatar pessoa={pessoaDe(r.autor)} tamanho={22} /></span>
                 <div className="min-w-0 flex-1">
                   <p><b>{quem(r.autor)}</b>{pai ? <span className="ml-2 text-[11px] text-cinza">respondendo a {quem(pai.autor)}</span> : null}</p>
-                  <p className="whitespace-pre-line break-words"><TextoComSpoiler texto={r.texto} proprio={r.autor === eu} cheguei={cheguei} /></p>
+                  <p className="whitespace-pre-line [overflow-wrap:anywhere]"><TextoComSpoiler texto={r.texto} proprio={r.autor === eu} cheguei={cheguei} /></p>
                   {!bloqueada ? <div className="flex items-center gap-3 text-[11px] text-cinza">
                     <button type="button" disabled={curtindo} aria-pressed={gostei} aria-label={gostei ? "descurtir resposta" : "curtir resposta"} onClick={() => void gostar(r)} className={`min-h-8 ${gostei ? "text-bordo" : ""}`}>{gostei ? "♥" : "♡"} {curtidas.length || ""}</button>
                     <button type="button" className="min-h-8 hover:text-bordo" onClick={() => abrirResposta(r)}>responder</button>
@@ -214,9 +214,9 @@ function Mensagem({ a, reacoes, aoMudar, rompida, corrido, cheguei, alvo }: { a:
             }}
             className="mt-2"
           >
-            {respostaA ? <div className="mb-1 flex items-center justify-between text-xs text-cinza">respondendo a {quem(respostaA.autor)} <button type="button" onClick={() => { setRespostaA(null); setRespondendo(false); }} className="text-bordo">cancelar</button></div> : null}
+            {respostaA ? <div className="mb-1 flex flex-wrap items-center justify-between gap-1 text-xs text-cinza">respondendo a {quem(respostaA.autor)} <button type="button" onClick={() => { setRespostaA(null); setRespondendo(false); }} className="text-bordo">cancelar</button></div> : null}
             <div className="flex gap-2">
-            <CampoComMencoes participantes={participantes} value={texto_} maxLength={990} onChange={setTexto} rows={1} placeholder="responder…" className="min-h-10 min-w-0 flex-1 rounded-pill border border-linha bg-creme px-4 text-[14px] outline-none focus:border-bordo" />
+            <CampoComMencoes participantes={participantes} value={texto_} maxLength={990} onChange={setTexto} rows={1} placeholder="responder…" className="min-h-10 min-w-0 flex-1 rounded-pill border border-linha bg-creme px-3 text-[16px] sm:text-[14px] outline-none focus:border-bordo" />
             <button type="submit" disabled={enviando || !texto_.trim() || (spoiler && !Number(paginaDaResposta))} className="min-h-10 flex-none rounded-pill bg-bordo px-4 text-[13px] font-semibold text-creme disabled:opacity-50">
               Enviar
             </button>
