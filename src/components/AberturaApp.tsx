@@ -5,24 +5,77 @@ import { useHidratado } from "@/components/PerfilHidratacao";
 import { useNuvem } from "@/lib/nuvem";
 import css from "./AberturaApp.module.css";
 
-const MINIMO = 700;
-const MAXIMO = 2800;
+// A estrela leva 1,30 s incluindo o atraso; deixa uma pequena folga antes da saída.
+const MINIMO = 1450;
+const MAXIMO = 4200;
+const LIMITE_ARTES = 1800;
 const SAIDA = 240;
+const ARTES = ["/brand/wordmark-creme-base.png", "/brand/wordmark-creme-estrela.png"];
+
+function prepararArte(src: string) {
+  const img = new Image();
+  return new Promise<void>((resolve) => {
+    img.onload = () => {
+      if (typeof img.decode === "function") img.decode().then(() => resolve(), () => resolve());
+      else resolve();
+    };
+    img.onerror = () => resolve();
+    img.src = src;
+  });
+}
 
 /** Uma vez por abertura do documento. O layout raiz permanece montado na navegação interna. */
 export function AberturaApp() {
   const hidratado = useHidratado();
   const estado = useNuvem(s => s.estado);
+  const [animando, setAnimando] = useState(false);
   const [esperaMinima, setEsperaMinima] = useState(false);
   const [limite, setLimite] = useState(false);
   const [saindo, setSaindo] = useState(false);
   const [terminou, setTerminou] = useState(false);
+
   useEffect(() => {
+    let ativo = true;
+    let iniciou = false;
+    let quadro1 = 0;
+    let quadro2 = 0;
+    const reduzido = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const maximo = window.setTimeout(() => setLimite(true), MAXIMO);
+
+    const iniciar = () => {
+      if (!ativo || iniciou) return;
+      iniciou = true;
+      // Dá ao navegador um quadro para pintar o estado inicial antes de animar.
+      quadro1 = window.requestAnimationFrame(() => {
+        quadro2 = window.requestAnimationFrame(() => {
+          if (ativo) setAnimando(true);
+        });
+      });
+    };
+    const artes = window.setTimeout(iniciar, LIMITE_ARTES);
+    if (reduzido) {
+      setAnimando(true);
+      setEsperaMinima(true);
+    } else {
+      void Promise.all(ARTES.map(prepararArte)).then(iniciar, iniciar);
+    }
+    return () => {
+      ativo = false;
+      window.clearTimeout(artes);
+      window.clearTimeout(maximo);
+      window.cancelAnimationFrame(quadro1);
+      window.cancelAnimationFrame(quadro2);
+    };
+  }, []);
+
+  // Só conta o tempo mínimo quando a animação foi efetivamente disparada.
+  useEffect(() => {
+    if (!animando) return;
     const reduzido = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const minimo = window.setTimeout(() => setEsperaMinima(true), reduzido ? 0 : MINIMO);
-    const maximo = window.setTimeout(() => setLimite(true), MAXIMO);
-    return () => { window.clearTimeout(minimo); window.clearTimeout(maximo); };
-  }, []);
+    return () => window.clearTimeout(minimo);
+  }, [animando]);
+
   useEffect(() => {
     if (limite || (esperaMinima && hidratado && estado !== "carregando")) setSaindo(true);
   }, [limite, esperaMinima, hidratado, estado]);
@@ -37,7 +90,7 @@ export function AberturaApp() {
   return (
     <div data-abertura-app role="status" aria-live="polite" className={`${css.tela} ${saindo ? css.saindo : ""}`}>
       <div className={css.conteudo}>
-        <span aria-hidden className={css.marca}/>
+        <span aria-hidden className={`${css.marca} ${animando ? "" : css.aguardando}`}/>
         <span className={css.sr}>Abrindo o Bookside…</span>
       </div>
     </div>
