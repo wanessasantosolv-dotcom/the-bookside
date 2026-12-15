@@ -97,6 +97,7 @@ export default function EstanteAbertaPage() {
   const { acoesDoLivro, estantesDoLivro, janela } = useAcoesDoLivro();
   const { porAndar, alturaCapa } = usePorAndar(face);
   const [filtro, setFiltro] = useState<Filtro>("todos");
+  useEffect(() => { if (new URLSearchParams(window.location.search).get("filtro") === "amei") setFiltro("amei"); }, [id]);
   const [busca, setBusca] = useState("");
   const [adicionados, setAdicionados] = useState(0);
   /** tirando livros da lista; "saiu" guarda o último, para desfazer */
@@ -273,13 +274,13 @@ export default function EstanteAbertaPage() {
             </p>
           ) : null}
           <BarraCompacta
-            filtrosVisiveis={ehLidos}
+            filtrosVisiveis={ehLidos || todos.some((l) => l.amei)}
             filtros={[
               { id: "todos", nome: `Todos · ${todos.length}` },
               ...anos.map((a) => ({ id: String(a), nome: ehLidos ? `${a} · ${todos.filter((livro) => dataDoLivro(livro)?.startsWith(a)).length}` : String(a) })),
               ...(temSemData && estante.status === "lido" ? [{ id: "sem-data", nome: "Sem data" }] : []),
               ...(estante.status === "lido" ? [{ id: "4mais", nome: "Nota 4 ou mais" }] : []),
-              ...(todos.some((l) => l.amei) ? [{ id: "amei", nome: "Favoritos" }] : []),
+              ...(todos.some((l) => l.amei) ? [{ id: "amei", nome: "Amei" }] : []),
               ...(largados.length ? [{ id: "abandonados", nome: `Abandonados · ${largados.length}` }] : []),
             ]}
             filtro={filtro}
