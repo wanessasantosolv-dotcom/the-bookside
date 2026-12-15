@@ -1101,9 +1101,10 @@ export function useConsulta<T>(buscar: () => Promise<T>, deps: unknown[]) {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fn, versao]);
+  const recarregar = useCallback(() => setVersao((v) => v + 1), []);
   return {
     ...estado,
-    recarregar: () => setVersao((v) => v + 1),
+    recarregar,
     /** troca os dados na hora (para respostas otimistas) */
     definir: (d: T) => {
       if (chave) consultas.set(chave, d);
