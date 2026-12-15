@@ -405,6 +405,7 @@ export default function LivroPage() {
       onAmei={alternarAmei}
       onEstante={alternarEstante}
       onTrocarCapa={() => setTrocandoCapa(true)}
+      onEditarInfo={() => { setTituloEditado(livro.titulo); setAutorEditado(livro.autor ?? ""); setPaginasEditadas(String(livro.paginas ?? "")); setEditandoInfo(true); }}
       onTirar={tirarDaEstante}
     />
   );
@@ -485,7 +486,6 @@ export default function LivroPage() {
                     livro.autor
                   )}
                 </p>
-                {salvo ? <button type="button" onClick={() => { setTituloEditado(livro.titulo); setAutorEditado(livro.autor ?? ""); setPaginasEditadas(String(livro.paginas ?? "")); setEditandoInfo(true); }} className="mt-2 inline-flex min-h-9 items-center gap-1.5 text-xs font-medium text-bordo hover:underline"><svg aria-hidden width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20h9M16 4l4 4-11 11-5 1 1-5z"/></svg>Editar informações</button> : null}
                 {livro.ano ? <p className="mt-1 text-xs text-tinta-suave">{livro.ano}</p> : null}
                 {mediaApp !== null ? (
                   <p className="mt-3 flex items-baseline gap-1.5">
@@ -499,7 +499,7 @@ export default function LivroPage() {
                 {biblio.length ? (
                   <p className="mt-2.5 text-[13px] text-tinta-suave">{biblio.join(" · ")}</p>
                 ) : null}
-                <ClassificacaoDoLivro key={livro.id} livro={livro} editavel={salvo} />
+                <ClassificacaoDoLivro key={livro.id} livro={livro} editavel={false} />
                 <div className="mt-5 hidden lg:block">{acoes}</div>
               </div>
             </div>
@@ -604,6 +604,8 @@ export default function LivroPage() {
             {paginasEditadas && Number(paginasEditadas) < (livro.paginaAtual ?? 0) ? <p role="alert" className="text-xs text-bordo">O total não pode ser menor que a página atual. Ajuste seu progresso primeiro.</p> : null}
             <p className="text-xs text-cinza">As alterações ficam na sua estante pessoal.</p>
           </div>
+          <ClassificacaoDoLivro key={livro.id} livro={livro} />
+          <button type="button" className="min-h-11 text-sm font-semibold text-bordo" onClick={() => { setEditandoInfo(false); setTrocandoCapa(true); }}>Trocar capa</button>
           <footer><button type="button" onClick={() => setEditandoInfo(false)}>Cancelar</button><button type="button" disabled={!tituloEditado.trim() || (!!paginasEditadas && (!Number.isInteger(Number(paginasEditadas)) || Number(paginasEditadas) < Math.max(1, livro.paginaAtual ?? 0) || Number(paginasEditadas) > 100000))} onClick={() => { editarLivro(base, { titulo: tituloEditado.trim(), autor: autorEditado.trim(), ...(paginasEditadas ? { paginas: Number(paginasEditadas) } : {}) }); setEditandoInfo(false); }}>Salvar alterações</button></footer>
         </PainelContextual>
       ) : null}
