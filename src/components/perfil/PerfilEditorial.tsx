@@ -154,7 +154,7 @@ function Resenhas({ p, onTodas }: { p: Perfil; onTodas: () => void }) {
             <div className="min-w-0 flex-1">
               <h3 className="!text-[16px] !leading-tight !font-medium"><Link href={`/livro/${l.id}`} className="hover:text-[var(--acc)]">{l.titulo}</Link></h3>
               <p className="mt-0.5 text-[13px] text-[var(--suave)]">{l.autor}{l.nota ? <span className="ml-2 text-[var(--acc)]" aria-label={`nota ${l.nota}`}>{estrelas(l.nota)}</span> : null}</p>
-              <p className="mt-1.5 line-clamp-3 text-[15px] leading-[1.5] whitespace-pre-line">{l.resenhaSpoiler ? <Link href={`/livro/${l.id}`} className="text-[var(--suave)] underline underline-offset-4">contém spoiler, ver no livro</Link> : l.resenha}</p>
+              <p className="mt-1.5 line-clamp-3 text-[15px] leading-[1.5] whitespace-pre-line [overflow-wrap:anywhere]">{l.resenhaSpoiler ? <Link href={`/livro/${l.id}`} className="text-[var(--suave)] underline underline-offset-4">contém spoiler, ver no livro</Link> : l.resenha}</p>
             </div>
           </article>
         ))}
@@ -200,10 +200,10 @@ function Afinidade({ match, favoritosDela }: { match: Match; favoritosDela: Livr
     <Secao id="t-comum" nome="em comum">
       {suficiente ? <p className="text-[15px]"><span className="mr-2 font-revista text-[28px] leading-none text-[var(--acc)] tabular-nums">{match.pontos}%</span>vocês combinam</p> : null}
       <dl className="mt-1.5 space-y-1 text-[14px]">
-        {linhas.map((x) => <div key={x.r} className="flex gap-2"><dt className="flex-none text-[var(--suave)]">{x.r}</dt><dd className="min-w-0 break-words">{x.v}</dd></div>)}
+        {linhas.map((x) => <div key={x.r} className="flex flex-wrap gap-x-2 gap-y-1"><dt className="flex-none text-[var(--suave)]">{x.r}</dt><dd className="min-w-0 break-words">{x.v}</dd></div>)}
       </dl>
       {capas.length ? (
-        <ul className="mt-2.5 flex gap-2">
+        <ul className="mt-2.5 flex flex-wrap gap-2">
           {capas.slice(0, 6).map((l) => <li key={l.id} className="w-[44px]"><Link href={`/livro/${l.id}`} aria-label={l.titulo} className="block"><CapaAuto livro={l} className="w-full [&>span:last-child]:hidden" /></Link></li>)}
         </ul>
       ) : null}
@@ -232,7 +232,7 @@ function EscolherCitacao({ onFechar }: { onFechar: () => void }) {
         if (e.key === "Escape") onFechar();
       }}
     >
-      <div className="max-h-[85dvh] w-full max-w-[560px] overflow-y-auto rounded-t-[18px] bg-[var(--papel,#F6F0E5)] px-5 pt-5 pb-8 sm:rounded-[14px]">
+      <div className="max-h-[85dvh] w-full max-w-[560px] overflow-y-auto rounded-t-[18px] bg-[var(--papel,#F6F0E5)] px-5 pt-5 pb-[max(32px,env(safe-area-inset-bottom))] sm:rounded-[14px]">
         <div className="flex items-baseline justify-between">
           <p className="font-revista text-[22px] text-[var(--acc)] italic">sua citação favorita</p>
           <button type="button" onClick={onFechar} className="min-h-10 text-[13px] font-semibold text-[var(--suave)]">
