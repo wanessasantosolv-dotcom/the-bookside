@@ -55,8 +55,7 @@ const mesDe = (iso?: string) => chaveLocal(iso)?.slice(0, 7);
 /**
  * O estado de uma edição:
  * - "fechada": o mês já acabou (pode ser colecionada);
- * - "previa": é o mês atual e já estamos na janela da revista (do penúltimo
- *   dia em diante) — ainda podem entrar leituras;
+ * - "previa": é o mês atual — ainda podem entrar leituras;
  * - "futura": ainda não é hora.
  */
 export function estadoDaEdicao(chave: string, hoje = new Date()) {
@@ -65,8 +64,7 @@ export function estadoDaEdicao(chave: string, hoje = new Date()) {
   const atual = chaveDoMes(hoje.getFullYear(), hoje.getMonth());
   if (chave < atual) return "fechada" as const;
   if (chave > atual) return "futura" as const;
-  const ultimo = new Date(e.ano, e.mes + 1, 0).getDate();
-  return hoje.getDate() >= ultimo - 1 ? ("previa" as const) : ("futura" as const);
+  return "previa" as const;
 }
 
 /** a edição em destaque na Jornada agora (penúltimo dia do mês até o dia 5 do seguinte) */
