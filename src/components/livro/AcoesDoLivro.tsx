@@ -135,7 +135,6 @@ export function AcoesDoLivro({
   onMarcar,
   onAmei,
   onEstante,
-  onTrocarCapa,
   onTirar,
 }: {
   id: string;
@@ -290,39 +289,13 @@ export function AcoesDoLivro({
             <Link href={`/livro/${id}/avaliar`} onClick={fechar} className={itemMenu}>
               escrever ou editar a ficha
             </Link>
-            {status === "lendo" ? (
-              <>
-                <Link href={`/livro/${id}/progresso`} onClick={fechar} className={itemMenu}>
-                  registrar progresso
-                </Link>
-              </>
-            ) : null}
             {status === "lendo" || status === "quero" ? (
               <Link href={`/co-read/novo?livro=${id}`} onClick={fechar} className={itemMenu}>
                 começar a ler junto
               </Link>
             ) : null}
-            {status === "lido" || status === "lendo" ? (
-              <Link
-                href={`/story?tipo=${status === "lido" ? "terminei" : "lendo"}&livro=${id}`}
-                onClick={fechar}
-                className={itemMenu}
-              >
-                compartilhar leitura
-              </Link>
-            ) : null}
             {salvo ? (
               <>
-                <button
-                  type="button"
-                  onClick={() => {
-                    fechar();
-                    onTrocarCapa();
-                  }}
-                  className={itemMenu}
-                >
-                  trocar capa
-                </button>
                 <button
                   type="button"
                   onClick={() => {
