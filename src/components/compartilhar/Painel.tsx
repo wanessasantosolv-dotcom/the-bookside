@@ -33,7 +33,7 @@ const opcao = (on: boolean) => `min-h-11 text-[15px] font-semibold decoration-2 
  * A prévia, as cores e os botões de qualquer arte. A imagem é feita antes do
  * toque: o iPhone só abre o compartilhar se a resposta for imediata.
  */
-export function Painel({ nome, versao, corInicial, corDaCapa, impedido, arrastar, escala = 1, mostrarCores = true, naPagina, adesivo, topo, children, arte, slides, atual, escolher }: {
+export function Painel({ nome, versao, corInicial, corDaCapa, impedido, arrastar, escala = 1, mostrarCores = true, permitirCopiar = false, naPagina, adesivo, topo, children, arte, slides, atual, escolher }: {
   /** nome do arquivo */
   nome: string;
   /** muda quando o conteúdo da arte muda */
@@ -47,6 +47,8 @@ export function Painel({ nome, versao, corInicial, corDaCapa, impedido, arrastar
   arrastar?: (d: 1 | -1) => void;
   escala?: number;
   mostrarCores?: boolean;
+  /** Permite copiar a arte inteira como PNG. */
+  permitirCopiar?: boolean;
   /** numa página (acima do menu fixo), e não dentro de uma folha */
   naPagina?: boolean;
   /** PNG só do cartão, com fundo transparente, para colar num story */
@@ -83,7 +85,7 @@ export function Painel({ nome, versao, corInicial, corDaCapa, impedido, arrastar
   const trilho = useRef<HTMLDivElement>(null);
   const parada = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const inicio = useRef<number | null>(null);
-  const chave = [versao, formato, pal.fundo, tentativa].join("|");
+  const chave = [versao, ativo.id, formato, pal.fundo, tentativa].join("|");
 
   useEffect(() => {
     if (impedido) return;
@@ -249,7 +251,7 @@ export function Painel({ nome, versao, corInicial, corDaCapa, impedido, arrastar
       : null}
       {/* os botões ficam sempre à mão, acima do menu */}
       <div className={`sticky z-10 -mx-5 mt-1 flex-none bg-creme px-5 pt-2 pb-2 ${naPagina ? "bottom-[var(--altura-menu,0px)]" : "bottom-0"}`}>
-      <div className="flex gap-2.5">
+      <div className={`flex gap-2.5 ${permitirCopiar ? "flex-wrap" : ""}`}>
         {impedido ? (
           <button type="button" disabled className={`${cheio} bg-bordo text-creme-quente opacity-60`}>{impedido}</button>
         ) : erro === chave ? (
@@ -259,6 +261,7 @@ export function Painel({ nome, versao, corInicial, corDaCapa, impedido, arrastar
         ) : (
           <>
             {ehAdesivo ? <button type="button" onClick={copiar} className={`${cheio} bg-bordo text-creme-quente`}>Copiar adesivo</button> : podeCompartilhar ? <button type="button" onClick={compartilhar} className={`${cheio} bg-bordo text-creme-quente`}>Compartilhar</button> : null}
+            {permitirCopiar && !ehAdesivo ? <button type="button" onClick={copiar} className={`${cheio} min-w-[100px] border border-linha text-bordo`}>Copiar imagem</button> : null}
             <a href={imagem.url} download={imagem.arquivo.name} className={`grid place-items-center ${cheio} ${ehAdesivo || podeCompartilhar ? "border border-linha text-bordo" : "bg-bordo text-creme-quente"}`}>{ehAdesivo ? "Salvar" : "Salvar imagem"}</a>
           </>
         )}
