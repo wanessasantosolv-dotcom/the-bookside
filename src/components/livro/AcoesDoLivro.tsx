@@ -213,7 +213,7 @@ export function AcoesDoLivro({
         }
       </Menu>
 
-      {status === "lendo" ? <Link href={`/foco?livro=${encodeURIComponent(id)}`} className="flex h-11 items-center gap-2 rounded-pill bg-descoberta-suave px-4 text-[13px] font-semibold text-descoberta-tinta hover:underline"><Icone d="M12 9v4l3 2 M9 2h6 M12 2v3 M12 5a8 8 0 1 0 0 16 8 8 0 0 0 0-16z"/> Ler agora</Link> : null}
+      {status === "lendo" ? <Link href={`/foco?livro=${encodeURIComponent(id)}`} className="flex h-11 items-center gap-2 rounded-pill border border-bordo/20 bg-creme-quente px-4 text-[13px] font-semibold text-bordo hover:underline"><Icone d="M12 9v4l3 2 M9 2h6 M12 2v3 M12 5a8 8 0 1 0 0 16 8 8 0 0 0 0-16z"/> Ler agora</Link> : null}
       {/* estantes */}
       <Menu
         rotulo="listas"
@@ -299,7 +299,7 @@ export function AcoesDoLivro({
             ) : null}
             {status === "lendo" || status === "quero" ? (
               <Link href={`/co-read/novo?livro=${id}`} onClick={fechar} className={itemMenu}>
-                começar um co-read
+                começar a ler junto
               </Link>
             ) : null}
             {status === "lido" || status === "lendo" ? (
