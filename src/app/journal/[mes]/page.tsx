@@ -69,7 +69,7 @@ function Leitura({ chave }: { chave: string }) {
           esta edição ainda não saiu.
         </p>
         <p className="mt-2 text-[14px] text-cinza">
-          a revista de {edicao.nome} chega no penúltimo dia do mês, como prévia.
+          a revista de {edicao.nome} fica disponível quando o mês começar.
         </p>
         <Link href="/journal" className="mt-6 inline-block text-[13px] font-semibold text-bordo underline underline-offset-4">
           ver retrospectivas
