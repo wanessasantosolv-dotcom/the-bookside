@@ -4,6 +4,7 @@ import { MarcaLido } from "@/components/listas/Lidos";
 import Link from "next/link";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { corDoLivro } from "@/lib/cores";
+import { useCapaDoLivro } from "@/lib/catalogo";
 import { tintaSobre, useCorDaCapa } from "@/lib/corDaCapa";
 import { estrelas } from "@/lib/estantes";
 import type { LivroSalvo, StatusLivro } from "@/lib/perfil-store";
@@ -133,16 +134,19 @@ export function CapaDoLivro({
   altura: number;
   className?: string;
 }) {
-  const [falhou, setFalhou] = useState(false);
-  if (livro.capa && !falhou) {
+  const [falhou, setFalhou] = useState<string[]>([]);
+  const capa = useCapaDoLivro(livro, falhou);
+  if (capa) {
     return (
       // eslint-disable-next-line @next/next/no-img-element
       <img
-        src={livro.capa}
+        key={capa}
+        src={capa}
         alt=""
         loading="lazy"
         decoding="async"
-        onError={() => setFalhou(true)}
+        onError={() => setFalhou(v => v.includes(capa) ? v : [...v, capa])}
+        onLoad={e => { if (e.currentTarget.naturalWidth < 20 || e.currentTarget.naturalHeight < 20) setFalhou(v => v.includes(capa) ? v : [...v, capa]); }}
         style={{ height: altura, maxWidth: altura * 0.82, minWidth: altura * 0.5 }}
         className={`block w-auto rounded-[2px] object-contain object-bottom shadow-[2px_3px_6px_-2px_rgba(59,37,27,.35)] ${className}`}
       />
