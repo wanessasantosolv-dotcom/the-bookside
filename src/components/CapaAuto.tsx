@@ -15,7 +15,7 @@ export function CapaAuto({
   className?: ComponentProps<typeof CapaLivro>["className"];
   cor?: string;
 }) {
-  const [quebrada, setQuebrada] = useState<string>();
+  const [quebrada, setQuebrada] = useState<string[]>([]);
   const capa = useCapaDoLivro(livro, quebrada);
   return (
     <CapaLivro
@@ -24,7 +24,7 @@ export function CapaAuto({
       capa={capa}
       cor={cor ?? corDoLivro(livro.id)}
       className={className}
-      onFalha={setQuebrada}
+      onFalha={url => setQuebrada(v => v.includes(url) ? v : [...v, url])}
     />
   );
 }

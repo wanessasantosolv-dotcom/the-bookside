@@ -2,7 +2,7 @@
 
 import { Carregamento } from "@/components/ui/EstadoVisual";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CapaAuto } from "@/components/CapaAuto";
 import { Avatar } from "@/components/social/Pessoas";
 import { Titulo } from "@/components/ui/Titulo";
@@ -18,8 +18,9 @@ import { lendoEntreAmigas, nomeDe, reagirLeitura, minhasReacoesDeLeitura, useCon
  * soltar. Um toque simples abre o mesmo painel. A reação temporária vai para a leitura, separada das publicações.
  */
 
-type Leitura = { pessoa: PessoaResumo; livro: LivroSalvo; atividade?: string; minha?: string; /** a reação está guardada na leitura, não numa publicação */ naLeitura?: boolean };
+type Leitura = { pessoa: PessoaResumo; livro: LivroSalvo; atividade?: string; minha?: string; minhaAte?: number; /** a reação está guardada na leitura, não numa publicação */ naLeitura?: boolean };
 const DICA = "bookside-dica-reagir";
+const chave = (x: Leitura) => `${x.pessoa.id}:${x.livro.id}`;
 
 export function AmigosLendo() {
   const eu = useMeuId();
@@ -28,14 +29,21 @@ export function AmigosLendo() {
     lembrarLivros(lendo.map((x) => x.livro));
     const lista = lendo.slice(0, 20);
     const reacoes = await minhasReacoesDeLeitura(lista.map(x => x.pessoa.id));
-    return lista.map(x => ({ ...x, minha: reacoes.find(r => r.dono === x.pessoa.id && r.livro === x.livro.id)?.emoji }));
+    return lista.map(x => {
+      const r = reacoes.find(r => r.dono === x.pessoa.id && r.livro === x.livro.id);
+      return { ...x, minha: r?.emoji, minhaAte: r ? Date.parse(r.criado_em) + 86_400_000 : undefined };
+    });
   }, [eu]);
-  const [escolhas, setEscolhas] = useState<Record<string, string | null>>({});
+  const [escolhas, setEscolhas] = useState<Record<string, { emoji: string | null; ate: number }>>({});
+  const [agora, setAgora] = useState(() => Date.now());
+  const enviando = useRef(new Set<string>());
   const recarregar = consulta.recarregar;
   useEffect(() => {
-    const atualizar = () => { setEscolhas({}); recarregar(); };
+    const atualizar = () => { setAgora(Date.now()); recarregar(); };
     const timer = window.setInterval(atualizar, 60_000);
-    return () => window.clearInterval(timer);
+    const voltar = () => { if (document.visibilityState === "visible") atualizar(); };
+    document.addEventListener("visibilitychange", voltar);
+    return () => { window.clearInterval(timer); document.removeEventListener("visibilitychange", voltar); };
   }, [recarregar]);
   const [aberta, setAberta] = useState<string | null>(null);
   const [aviso, setAviso] = useState("");
@@ -62,19 +70,47 @@ export function AmigosLendo() {
   });
 
   const lista = consulta.dados ?? [];
-  const minha = (x: Leitura) => (x.pessoa.id in escolhas ? escolhas[x.pessoa.id] ?? undefined : x.minha);
-  const escolhida = lista.find((x) => x.pessoa.id === aberta);
+  useEffect(() => {
+    const prazos = [...Object.values(escolhas).map(x => x.ate), ...(consulta.dados ?? []).map(x => x.minhaAte ?? 0)];
+    const proximo = Math.min(...prazos.filter(t => t > agora));
+    if (!Number.isFinite(proximo)) return;
+    const id = window.setTimeout(() => setAgora(Date.now()), Math.max(0, proximo - Date.now()));
+    return () => window.clearTimeout(id);
+  }, [agora, escolhas, consulta.dados]);
+  useEffect(() => {
+    if (consulta.carregando || !consulta.dados || consulta.erro) return;
+    const dados = consulta.dados;
+    setEscolhas(m => {
+      const atual = { ...m };
+      for (const x of dados) {
+        const k = chave(x);
+        if (!enviando.current.has(k) && atual[k] && (atual[k].emoji ?? undefined) === x.minha) delete atual[k];
+      }
+      return Object.keys(atual).length === Object.keys(m).length ? m : atual;
+    });
+  }, [consulta.dados, consulta.carregando, consulta.erro]);
+  const minha = (x: Leitura) => {
+    const local = escolhas[chave(x)];
+    return local ? (local.ate > agora ? local.emoji ?? undefined : undefined) : (x.minhaAte && x.minhaAte > agora ? x.minha : undefined);
+  };
+  const escolhida = lista.find((x) => chave(x) === aberta);
 
   async function escolher(x: Leitura, e: string) {
+    const k = chave(x);
+    if (enviando.current.has(k)) return;
+    enviando.current.add(k);
     const antes = minha(x);
     const nova = antes === e ? null : e;
-    setEscolhas((m) => ({ ...m, [x.pessoa.id]: nova }));
+    setEscolhas((m) => ({ ...m, [k]: { emoji: nova, ate: Date.now() + 86_400_000 } }));
     setAviso("");
     try {
       await reagirLeitura(x.pessoa.id, x.livro, nova);
     } catch {
-      setEscolhas((m) => ({ ...m, [x.pessoa.id]: antes ?? null }));
+      setEscolhas(m => { const atual = { ...m }; delete atual[k]; return atual; });
       setAviso("não deu para reagir agora.");
+    } finally {
+      enviando.current.delete(k);
+      recarregar();
     }
   }
 
@@ -95,8 +131,8 @@ export function AmigosLendo() {
               const pct = percentualDoLivro(x.livro);
               const nome = nomeDe(x.pessoa).split(" ")[0];
               return (
-                <li key={x.pessoa.id} className="w-[68px] flex-none text-center lg:w-[94px] xl:w-[100px]">
-                  <button type="button" aria-expanded={aberta === x.pessoa.id} aria-label={`${nomeDe(x.pessoa)} está lendo ${x.livro.titulo}${e ? `. sua reação: ${mostrar(e)}` : ""}`} {...segurar.alvo(x.pessoa.id)} className="relative block w-full lg:mx-auto select-none [-webkit-touch-callout:none] transition-transform active:scale-95 [&_img]:pointer-events-none">
+                <li key={chave(x)} className="w-[68px] flex-none text-center lg:w-[94px] xl:w-[100px]">
+                  <button type="button" aria-expanded={aberta === chave(x)} aria-label={`${nomeDe(x.pessoa)} está lendo ${x.livro.titulo}${e ? `. sua reação: ${mostrar(e)}` : ""}`} {...segurar.alvo(chave(x))} className="relative block w-full lg:mx-auto select-none [-webkit-touch-callout:none] transition-transform active:scale-95 [&_img]:pointer-events-none">
                     <CapaAuto livro={x.livro} className={`w-full [&>span:last-child]:hidden`} />
                     {e ? (
                       <span aria-hidden className="absolute -right-1.5 -bottom-1.5 grid size-7 place-items-center rounded-full border border-linha bg-creme-quente text-[14px] text-cinza shadow-sm">

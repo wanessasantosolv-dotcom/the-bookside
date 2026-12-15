@@ -76,19 +76,26 @@ function Lista() {
   const desde = useRef(vistasEm);
   const [filtro, setFiltro] = useState<CategoriaNovidade>("todas");
   const [limite, setLimite] = useState(30);
-  const lista = useConsulta(() => novidades(), []);
+  const lista = useConsulta(async () => {
+    // Marca apenas até o início da busca, para não perder avisos que chegam durante a consulta.
+    const consultadoEm = new Date().toISOString();
+    return { itens: await novidades(), consultadoEm };
+  }, []);
   const marcou = useRef<unknown>(null);
 
   useEffect(() => {
     if (!lista.dados || lista.carregando || lista.erro || marcou.current === lista.dados) return;
     marcou.current = lista.dados;
-    atualizar({ novidadesVistasEm: new Date().toISOString() });
-    zerarNovidades();
+    const anterior = usePerfil.getState().novidadesVistasEm;
+    if (!anterior || lista.dados.consultadoEm > anterior) {
+      atualizar({ novidadesVistasEm: lista.dados.consultadoEm });
+      zerarNovidades();
+    }
   }, [lista.dados, lista.carregando, lista.erro, atualizar]);
 
   if (lista.carregando && !lista.dados) return <Esqueleto/>;
   if (lista.erro && !lista.dados) return <ErroOuFalta erro={lista.erro} onTentar={lista.recarregar}/>;
-  const itens = lista.dados ?? [];
+  const itens = lista.dados?.itens ?? [];
   const ehNova = (n: Novidade) => !desde.current || n.quando > desde.current;
   const novas = itens.filter(ehNova).length;
   const visiveis = itens.filter(n => filtro === "todas" || categoriaDaNovidade(n) === filtro);

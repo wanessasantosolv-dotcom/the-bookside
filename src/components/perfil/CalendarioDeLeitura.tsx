@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { CapaLivro } from "@/components/CapaLivro";
 import { corDoLivro } from "@/lib/cores";
+import { diaDaData } from "@/lib/datas";
 import { leiturasConcluidas, registrosUnicos } from "@/lib/leituras";
 import type { LivroSalvo } from "@/lib/perfil-store";
 
@@ -26,7 +27,7 @@ const SEMANA = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
 /** "AAAA-MM-DD" do jeito local (sem fuso bagunçar o dia) */
 const dia = (d: Date) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-const diaDe = (iso?: string) => (iso ? dia(new Date(iso)) : undefined);
+const diaDe = diaDaData;
 
 export function CalendarioDeLeitura({ livros, anoSelecionado, compacto = false }: {
   livros: LivroSalvo[];
@@ -137,13 +138,13 @@ export function CalendarioDeLeitura({ livros, anoSelecionado, compacto = false }
         return (
           <div key={d} className={`relative aspect-[2/3] min-w-0 overflow-hidden rounded-md border bg-creme-quente ${ehHoje(d) ? "border-bordo ring-1 ring-bordo" : "border-linha"} ${futuro(d) ? "opacity-40" : ""}`}>
             {exibidos.length === 1 ? (
-              <Link href={`/livro/${exibidos[0].id}`} title={exibidos[0].titulo} className="absolute inset-0">
+              <Link href={`/livro/${exibidos[0].id}`} title={exibidos[0].titulo} aria-label={exibidos[0].titulo} className="absolute inset-0">
                 <CapaLivro titulo={exibidos[0].titulo} capa={exibidos[0].capa} cor={corDoLivro(exibidos[0].id)} className="!h-full !w-full !rounded-none !shadow-none [&_img]:!object-cover"/>
               </Link>
             ) : exibidos.length > 1 ? (
-              <div className="absolute inset-0 grid grid-cols-2 gap-px">
-                {exibidos.slice(0,2).map((l,i) => (
-                  <Link key={`${l.id}-${i}`} href={`/livro/${l.id}`} title={l.titulo} className="h-full min-w-0 overflow-hidden">
+              <div className="absolute inset-0 grid gap-px" style={{gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gridTemplateRows: `repeat(${Math.ceil(exibidos.length / 2)}, minmax(0, 1fr))`}}>
+                {exibidos.map((l,i) => (
+                  <Link key={`${l.id}-${i}`} href={`/livro/${l.id}`} title={l.titulo} aria-label={l.titulo} className={`h-full min-h-0 min-w-0 overflow-hidden ${exibidos.length > 2 && exibidos.length % 2 === 1 && i === exibidos.length - 1 ? "col-span-2" : ""}`}>
                     <CapaLivro titulo={l.titulo} capa={l.capa} cor={corDoLivro(l.id)} className="!h-full !w-full !rounded-none !shadow-none [&_img]:!object-cover"/>
                   </Link>
                 ))}
@@ -151,7 +152,7 @@ export function CalendarioDeLeitura({ livros, anoSelecionado, compacto = false }
             ) : null}
             <span className={`pointer-events-none absolute left-0.5 top-0.5 rounded px-1 text-[10px] font-medium tabular-nums ${exibidos.length ? "bg-creme/90 text-ameixa" : "text-cinza"}`}>{d}</span>
             {terminou.length ? <span aria-label="Leitura concluída" className="pointer-events-none absolute bottom-0.5 right-0.5 grid size-4 place-items-center rounded-full bg-bordo text-[9px] text-creme">✓</span> : null}
-            {exibidos.length > 2 ? <span className="pointer-events-none absolute bottom-0.5 left-0.5 rounded bg-creme/90 px-1 text-[9px] text-cinza">+{exibidos.length-2}</span> : null}
+
           </div>
         );
       })}

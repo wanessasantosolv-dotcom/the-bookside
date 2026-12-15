@@ -176,9 +176,9 @@ function Mensagem({ a, reacoes, aoMudar, rompida, corrido, cheguei, alvo }: { a:
           </button>
         </div>
         {abrindo ? (
-          <div className="mt-1.5 grid w-fit max-w-full grid-cols-3 gap-0.5 sm:grid-cols-6 rounded-[18px] border border-linha bg-creme p-1">
+          <div className="mt-1.5 grid w-full max-w-full grid-flow-col grid-rows-2 auto-cols-[44px] gap-1 overflow-x-auto rounded-[18px] border border-linha bg-creme p-1">
             {EMOJIS.map((e) => (
-              <button key={e} type="button" onClick={() => reagirCom(e)} aria-label={`Reagir com ${desenhoDaReacao(e)}`} aria-pressed={minha === e} className={`grid size-9 place-items-center rounded-full text-[19px] ${minha === e ? "bg-rosa-fundo" : "hover:bg-creme-quente"}`}>{desenhoDaReacao(e)}</button>
+              <button key={e} type="button" onClick={() => reagirCom(e)} aria-label={`Reagir com ${desenhoDaReacao(e)}`} aria-pressed={minha === e} className={`grid size-11 place-items-center rounded-full text-[19px] ${minha === e ? "bg-rosa-fundo" : "hover:bg-creme-quente"}`}>{desenhoDaReacao(e)}</button>
             ))}
           </div>
         ) : null}

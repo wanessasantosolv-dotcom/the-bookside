@@ -50,7 +50,7 @@ function Menu({
   }, [aberto, mobile]);
   const fechar = () => setAberto(false);
   return (
-    <div ref={caixa} className="relative">
+    <div ref={caixa} className="relative min-w-0">
       <button type="button" aria-haspopup={mobile ? "dialog" : "menu"} aria-expanded={aberto}
         aria-label={rotulo} onClick={() => setAberto(v => !v)} className={classeBotao}>
         {botao}
@@ -118,7 +118,7 @@ const rotuloStatus: Record<string, string> = {
 };
 
 const redondo =
-  "flex min-h-12 min-w-12 flex-col items-center justify-center gap-1 rounded-xl px-1 text-ameixa hover:text-bordo";
+  "flex min-h-12 w-full min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 text-ameixa hover:text-bordo";
 
 /**
  * A linha de ações do livro: o status (o único botão cheio), as estantes,
@@ -222,7 +222,19 @@ export function AcoesDoLivro({
 
       {status === "lendo" ? <Link href={`/foco?livro=${encodeURIComponent(id)}`} className="flex h-11 items-center gap-2 rounded-pill bg-manteiga px-4 text-[13px] font-semibold text-[#75132c] hover:underline"><Icone d="M12 9v4l3 2 M9 2h6 M12 2v3 M12 5a8 8 0 1 0 0 16 8 8 0 0 0 0-16z"/> Ler agora</Link> : null}
     </div>
-    <div className="flex flex-wrap items-start justify-between gap-2">
+    <div className="grid grid-cols-4 items-start gap-1">
+      <button
+        type="button"
+        aria-pressed={amei}
+        aria-label={amei ? "tirar dos favoritos" : "favoritar"}
+        title={amei ? "favorito" : "favoritar"}
+        onClick={onAmei}
+        key={amei ? "amei" : "nao"}
+        className={`${redondo} ${amei ? "pulo-coracao !border-bordo bg-bordo !text-creme" : ""}`}
+      >
+        <Icone d={ICONE.coracao} cheio={amei} /><span className="text-[10px]">{amei ? "Amei" : "Favoritar"}</span>
+      </button>
+
       {/* estantes */}
       <Menu
         rotulo="listas"
@@ -266,17 +278,6 @@ export function AcoesDoLivro({
         )}
       </Menu>
 
-      <button
-        type="button"
-        aria-pressed={amei}
-        aria-label={amei ? "tirar dos favoritos" : "favoritar"}
-        title={amei ? "favorito" : "favoritar"}
-        onClick={onAmei}
-        key={amei ? "amei" : "nao"}
-        className={`${redondo} ${amei ? "pulo-coracao !border-bordo bg-bordo !text-creme" : ""}`}
-      >
-        <Icone d={ICONE.coracao} cheio={amei} /><span className="text-[10px]">{amei ? "Amei" : "Favoritar"}</span>
-      </button>
 
       <button
         type="button"
@@ -284,13 +285,8 @@ export function AcoesDoLivro({
         aria-label={copiado ? "link copiado" : status === "lido" || status === "lendo" ? "compartilhar como story" : "compartilhar o livro"}
         className={redondo}
       >
-        <Icone d={ICONE.compartilhar} /><span className="text-[10px]">Compartilhar</span>
+        <Icone d={ICONE.compartilhar} /><span className="text-[10px] leading-tight [overflow-wrap:anywhere]">Compartilhar</span>
       </button>
-      {copiado ? (
-        <span role="status" className="text-[12px] text-cinza">
-          link copiado ✓
-        </span>
-      ) : null}
 
       {/* o resto */}
       <Menu rotulo="mais ações" classeBotao={redondo} botao={<><Icone d={ICONE.mais} /><span className="text-[10px]">Mais</span></>} alinhar="direita">
@@ -322,6 +318,11 @@ export function AcoesDoLivro({
           </>
         )}
       </Menu>
+      {copiado ? (
+        <span role="status" className="col-span-4 text-center text-[12px] text-cinza">
+          link copiado ✓
+        </span>
+      ) : null}
     </div>
     </div>
   );

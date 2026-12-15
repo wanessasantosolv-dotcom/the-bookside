@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { create } from "zustand";
 import { usePerfil } from "@/lib/perfil-store";
+import { useNuvem } from "@/lib/nuvem";
 import { contarNovidades, useMeuId } from "@/lib/social";
 
 /** quantas novidades ainda não vistas (um só contador para o app todo) */
@@ -10,19 +11,27 @@ const useContador = create<{ n: number }>(() => ({ n: 0 }));
 
 let ultimaBusca = 0;
 let buscando = false;
+let versao = 0;
+let pendente = false;
 
 async function atualizarContador(desde: string | null, forcar = false) {
-  if (buscando) return;
+  const usuario = useNuvem.getState().usuario?.id;
+  if (!usuario) return;
+  if (buscando) { if (forcar) pendente = true; return; }
   if (!forcar && Date.now() - ultimaBusca < 60_000) return;
   buscando = true;
+  const atual = versao;
   try {
     const n = await contarNovidades(desde);
-    ultimaBusca = Date.now();
-    useContador.setState({ n });
+    if (atual === versao && useNuvem.getState().usuario?.id === usuario) {
+      ultimaBusca = Date.now();
+      useContador.setState({ n });
+    }
   } catch {
     /* sem rede ou sem nuvem: o sininho só não acende */
   } finally {
     buscando = false;
+    if (pendente) { pendente = false; void atualizarContador(usePerfil.getState().novidadesVistasEm, true); }
   }
 }
 
@@ -40,7 +49,15 @@ export function VigiaNovidades() {
   const n = useContador((s) => s.n);
 
   useEffect(() => {
+    versao++;
+    ultimaBusca = 0;
+    useContador.setState({ n: 0 });
+  }, [eu]);
+
+  useEffect(() => {
+    versao++;
     if (!eu) {
+      pendente = false;
       useContador.setState({ n: 0 });
       return;
     }
@@ -82,6 +99,9 @@ export function useNovidadesNovas() {
 
 /** zera o contador na hora (ao abrir a tela de novidades) */
 export function zerarNovidades() {
+  versao++;
+  ultimaBusca = 0;
+  pendente = false;
   useContador.setState({ n: 0 });
 }
 

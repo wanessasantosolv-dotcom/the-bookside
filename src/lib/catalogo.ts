@@ -315,15 +315,13 @@ export async function buscarLivros(
     ...(google.status === "fulfilled" ? google.value : []),
     ...(openLibrary.status === "fulfilled" ? openLibrary.value : []),
   ];
-  const vistos = new Set<string>();
-  const livros = emPortuguesPrimeiro(
-    todos.filter((l) => {
-      const k = chave(l);
-      if (vistos.has(k)) return false;
-      vistos.add(k);
-      return true;
-    }),
-  );
+  const vistos = new Map<string, LivroBusca>();
+  for (const l of emPortuguesPrimeiro(todos)) {
+    const k = chave(l);
+    const anterior = vistos.get(k);
+    if (!anterior || (!anterior.capa && !!l.capa && anterior.idioma === l.idioma)) vistos.set(k, l);
+  }
+  const livros = [...vistos.values()];
   lembrar(livros);
   return livros;
 }
@@ -363,6 +361,7 @@ export async function buscarPorAutoria(
 }
 
 type EntidadeWD = {
+  aliases?: Record<string, { value: string }[]>;
   labels?: Record<string, { value: string }>;
   claims?: Record<
     string,
@@ -375,10 +374,22 @@ type EntidadeWD = {
  * título em português e devolve o título original/em inglês e a autoria.
  * Ex.: "a biblioteca da meia-noite" → "The Midnight Library", Matt Haig.
  */
+/** Títulos conhecidos, inclusive quando a fonte de traduções está temporariamente indisponível. */
+const TITULOS_CONHECIDOS = [
+  { pt: "Um teto todo seu", en: "A Room of One's Own", autor: "Virginia Woolf" },
+  { pt: "A biblioteca da meia-noite", en: "The Midnight Library", autor: "Matt Haig" },
+  { pt: "Jogos vorazes", en: "The Hunger Games", autor: "Suzanne Collins" },
+];
 export async function traducoesDoTitulo(
   titulo: string,
   signal?: AbortSignal,
 ): Promise<{ titulo: string; autor?: string }[]> {
+  const q = chaveTitulo(titulo);
+  const conhecidas = TITULOS_CONHECIDOS.flatMap(({ pt, en, autor }) => {
+    const coincide = (t: string) => q === chaveTitulo(t) || q === chaveTitulo(t + " " + autor);
+    return coincide(pt) ? [{ titulo: en, autor }] : coincide(en) ? [{ titulo: pt, autor }] : [];
+  });
+  if (conhecidas.length) return conhecidas;
   const base = "https://www.wikidata.org/w/api.php?format=json&origin=*";
   const busca = (await fetch(
     `${base}&action=wbsearchentities&type=item&limit=7&language=pt&uselang=pt&search=${encodeURIComponent(titulo)}`,
@@ -387,13 +398,23 @@ export async function traducoesDoTitulo(
   const ids = (busca.search ?? []).map((x) => x.id);
   if (!ids.length) return [];
   const { entities } = (await fetch(
-    `${base}&action=wbgetentities&props=labels|claims&languages=en|pt&ids=${ids.join("|")}`,
+    `${base}&action=wbgetentities&props=labels|aliases|claims&languages=en|pt&ids=${ids.join("|")}`,
     { signal },
   ).then((r) => r.json())) as { entities: Record<string, EntidadeWD> };
   // só obras com autoria (P50) ou título (P1476): livros, não pessoas ou lugares
+  const consulta = chaveTitulo(titulo);
   const obras = ids
     .map((id) => entities[id])
-    .filter((e) => e?.claims?.P50 || e?.claims?.P1476);
+    .filter((e) => {
+      if (!e?.claims?.P50) return false;
+      const nomes = [
+        e.labels?.pt?.value, e.labels?.en?.value,
+        e.claims?.P1476?.[0]?.mainsnak?.datavalue?.value?.text,
+        ...(e.aliases?.pt ?? []).map((a) => a.value),
+        ...(e.aliases?.en ?? []).map((a) => a.value),
+      ].filter((t): t is string => !!t);
+      return nomes.some((t) => chaveTitulo(t) === consulta || (chaveTitulo(t).length > 4 && consulta.startsWith(chaveTitulo(t) + " ")));
+    });
   const idsAutoria = [
     ...new Set(
       obras
@@ -420,7 +441,7 @@ export async function traducoesDoTitulo(
           autorias[idAutor]?.labels?.pt?.value)
         : undefined;
       const original = e.claims?.P1476?.[0]?.mainsnak?.datavalue?.value?.text;
-      return [e.labels?.en?.value, original, e.labels?.pt?.value]
+      return [e.labels?.en?.value, original, e.labels?.pt?.value, ...(e.aliases?.pt ?? []).map((a) => a.value)]
         .filter((t): t is string => !!t)
         .map((t) => ({ titulo: t, autor }));
     })
@@ -483,29 +504,43 @@ const useCapas = create<{
 );
 
 let buscandoCapas = false;
+const tentativasCapas = new Map<string, number>();
+const podeProcurar = (id: string) => !useCapas.getState().capas[id] && Date.now() - (tentativasCapas.get(id) ?? 0) > 300_000;
 
 /** Tira subtítulo e pontuação para a busca achar mais edições. */
 function tituloCurto(titulo: string) {
   return titulo.split(/[:(\[]/)[0].trim();
 }
 
+function titulosCompativeis(a: string, b: string) {
+  const x = chaveTitulo(tituloCurto(a));
+  const y = chaveTitulo(tituloCurto(b));
+  return !!x && x === y;
+}
+function autoresCompativeis(a: string | undefined, b: string | undefined) {
+  if (!b) return true;
+  if (!a) return false;
+  const x = chaveTitulo(a).split(" ").filter(Boolean);
+  const y = chaveTitulo(b).split(" ").filter(Boolean);
+  return y.length > 0 && y.every((p) => x.includes(p));
+}
 type Fonte = (titulo: string, autor?: string) => Promise<string[]>;
 
-async function urlsDaOpenLibrary(params: string): Promise<string[]> {
+async function urlsDaOpenLibrary(params: string, titulo: string, autor?: string): Promise<string[]> {
   const r = await fetch(
-    `https://openlibrary.org/search.json?${params}&limit=8&fields=cover_i`,
+    `https://openlibrary.org/search.json?${params}&limit=12&fields=cover_i,title,author_name`,
   );
   if (!r.ok) throw new Error(String(r.status));
-  const { docs } = (await r.json()) as { docs: { cover_i?: number }[] };
+  const { docs } = (await r.json()) as { docs: { cover_i?: number; title: string; author_name?: string[] }[] };
   return docs
-    .filter((d) => d.cover_i)
+    .filter((d) => d.cover_i && titulosCompativeis(d.title, titulo) && autoresCompativeis(d.author_name?.join(" "), autor))
     .map((d) => `https://covers.openlibrary.org/b/id/${d.cover_i}-M.jpg`);
 }
 
 /** Edições com esse título (e autoria) na Open Library. */
 const naOpenLibrary: Fonte = (titulo, autor) =>
   urlsDaOpenLibrary(
-    `title=${encodeURIComponent(titulo)}${autor ? `&author=${encodeURIComponent(autor)}` : ""}`,
+    `title=${encodeURIComponent(titulo)}${autor ? `&author=${encodeURIComponent(autor)}` : ""}`, titulo, autor,
   );
 
 /**
@@ -514,7 +549,7 @@ const naOpenLibrary: Fonte = (titulo, autor) =>
  */
 const daObraOriginal: Fonte = (titulo, autor) =>
   urlsDaOpenLibrary(
-    `q=${encodeURIComponent(`${titulo}${autor ? ` ${autor}` : ""}`)}`,
+    `q=${encodeURIComponent(`${titulo}${autor ? ` ${autor}` : ""}`)}`, titulo, autor,
   );
 
 /** Google Books: cobre bem as edições brasileiras (títulos em português). */
@@ -522,6 +557,7 @@ const noGoogleBooks: Fonte = async (titulo, autor) => {
   const q = `intitle:${titulo}${autor ? ` inauthor:${autor}` : ""}`;
   const items = await volumesDoGoogle(q, 12);
   return items
+    .filter((i) => !!i.volumeInfo?.title && titulosCompativeis(i.volumeInfo.title, titulo) && autoresCompativeis(i.volumeInfo.authors?.join(" "), autor))
     .map((i) => i.volumeInfo?.imageLinks?.thumbnail)
     .filter((u): u is string => !!u)
     .map((u) => u.replace(/^http:/, "https:").replace("&edge=curl", ""));
@@ -538,43 +574,15 @@ function carregar(url: string, cors: boolean) {
   });
 }
 
-/** Fundo branco/claro nas bordas: é foto do livro (mockup), não a capa. */
-function bordaClara(img: HTMLImageElement) {
-  try {
-    const w = 40;
-    const h = Math.round((img.naturalHeight / img.naturalWidth) * w);
-    const c = document.createElement("canvas");
-    c.width = w;
-    c.height = h;
-    const ctx = c.getContext("2d")!;
-    ctx.drawImage(img, 0, 0, w, h);
-    const d = ctx.getImageData(0, 0, w, h).data;
-    let claros = 0;
-    let total = 0;
-    for (let y = 0; y < h; y++)
-      for (let x = 0; x < w; x++) {
-        if (x > 1 && x < w - 2 && y > 1 && y < h - 2) continue;
-        const k = (y * w + x) * 4;
-        total++;
-        if (d[k] > 228 && d[k + 1] > 228 && d[k + 2] > 228) claros++;
-      }
-    return claros / total > 0.6;
-  } catch {
-    return false; // imagem sem permissão de leitura: confia na proporção
-  }
-}
-
 /**
  * A imagem parece uma capa de verdade? Precisa existir, ter proporção de
- * livro (em pé, ~2:3) e não ser uma foto do livro sobre fundo branco.
+ * livro em pé. Capas claras também são válidas.
  */
 export async function pareceCapa(url: string): Promise<boolean> {
   let img: HTMLImageElement;
-  let legivel = true;
   try {
     img = await carregar(url, true);
   } catch {
-    legivel = false;
     try {
       img = await carregar(url, false);
     } catch {
@@ -584,14 +592,15 @@ export async function pareceCapa(url: string): Promise<boolean> {
   const { naturalWidth: w, naturalHeight: h } = img;
   if (w < 40 || h < 40) return false;
   const proporcao = h / w;
-  if (proporcao < 1.3 || proporcao > 1.75) return false;
-  return !(legivel && bordaClara(img));
+  if (proporcao < 1.15 || proporcao > 2.05) return false;
+  // Capas claras são edições válidas; não confundir a cor da capa com ausência de imagem.
+  return true;
 }
 
 async function procurarCapa(
   tituloCompleto: string,
   autorCompleto: string,
-  ignorar?: string,
+  ignorar?: string | readonly string[],
 ): Promise<string> {
   const titulo = tituloCurto(tituloCompleto);
   const autor =
@@ -602,18 +611,20 @@ async function procurarCapa(
     // primeiro as edições brasileiras (Google Books), depois a Open Library
     [noGoogleBooks, autor],
     [naOpenLibrary, autor],
-    [noGoogleBooks, undefined],
     // sem edição em português com capa: usa a capa da obra original (ex.: em inglês)
     [daObraOriginal, autor],
-    [naOpenLibrary, undefined],
   ];
   let falhas = 0;
   const vistas = new Set<string>();
   const testar = async (urls: string[]) => {
-    for (const u of urls.slice(0, 6)) {
-      if (vistas.has(u) || u === ignorar) continue;
-      vistas.add(u);
-      if (await pareceCapa(u)) return u;
+    const excluidas = typeof ignorar === "string" ? [ignorar] : ignorar ?? [];
+    const candidatas = urls.filter((u) => !vistas.has(u) && !excluidas.includes(u)).slice(0, 6);
+    candidatas.forEach((u) => vistas.add(u));
+    for (let i = 0; i < candidatas.length; i += 3) {
+      const lote = candidatas.slice(i, i + 3);
+      const boas = await Promise.all(lote.map(pareceCapa));
+      const achada = lote.find((_, j) => boas[j]);
+      if (achada) return achada;
     }
     return "";
   };
@@ -627,7 +638,7 @@ async function procurarCapa(
   }
   // último recurso: o título traduzido/original pelo Wikidata (ex.: em inglês)
   try {
-    for (const t of (await traducoesDoTitulo(titulo)).slice(0, 2)) {
+    for (const t of (await traducoesDoTitulo(titulo)).filter(t => !autor || autoresCompativeis(t.autor, autor)).slice(0, 2)) {
       for (const fonte of [noGoogleBooks, daObraOriginal]) {
         try {
           const achada = await testar(await fonte(t.titulo, t.autor ?? autor));
@@ -664,7 +675,11 @@ export async function opcoesDeCapa(
       f(titulo, autor).catch(() => [] as string[]),
     ),
   );
-  const todas = [...new Set(listas.flat())].slice(0, 30);
+  const traducoes = await traducoesDoTitulo(titulo).catch(() => []);
+  const originais = await Promise.all(traducoes.filter(t => !autor || autoresCompativeis(t.autor, autor)).slice(0, 2).flatMap(t =>
+    [noGoogleBooks, naOpenLibrary].map(f => f(t.titulo, t.autor ?? autor).catch(() => [] as string[])),
+  ));
+  const todas = [...new Set([...listas, ...originais].flat())].slice(0, 30);
   const boas = await Promise.all(todas.map(pareceCapa));
   return todas.filter((_, i) => boas[i]);
 }
@@ -692,26 +707,22 @@ export async function completarCapas() {
   try {
     await useCapas.persist.rehydrate();
     const pendentes = [
-      ...sugestoesDeLivros.map((l) => ({
-        id: l.id,
-        titulo: l.titulo,
-        autor: l.autor,
-      })),
-      ...usePerfil
-        .getState()
-        .livros.filter((l) => !l.capa || capaAutomatica(l)),
+      ...usePerfil.getState().livros.filter((l) => !l.capa && !l.capaEscolhida),
+      ...sugestoesDeLivros.map((l) => ({ id: l.id, titulo: l.titulo, autor: l.autor })),
     ].filter(
       (l, i, todos) =>
         todos.findIndex((x) => x.id === l.id) === i &&
-        useCapas.getState().capas[l.id] === undefined,
+        podeProcurar(l.id),
     );
     for (const l of pendentes) {
+      if (!podeProcurar(l.id)) continue;
+      tentativasCapas.set(l.id, Date.now());
       try {
         useCapas
           .getState()
           .definir(l.id, await procurarCapa(l.titulo, l.autor));
       } catch {
-        break; // sem internet: tenta de novo outra hora
+        continue; // uma falha não impede os livros seguintes
       }
     }
   } finally {
@@ -745,8 +756,7 @@ export function iniciarCapas() {
       s.livros === antes.livros ||
       !s.livros.some(
         (l) =>
-          (!l.capa || capaAutomatica(l)) &&
-          useCapas.getState().capas[l.id] === undefined,
+          !l.capa && !l.capaEscolhida && podeProcurar(l.id),
       )
     )
       return;
@@ -765,30 +775,36 @@ const pedidosCapa = new Set<string>();
  */
 export function useCapaDoLivro(
   l: { id: string; titulo: string; autor: string; capa?: string },
-  quebrada?: string,
+  quebrada?: string | readonly string[],
 ) {
   const daEstanteBruta = usePerfil(
     (s) => s.livros.find((x) => x.id === l.id)?.capa,
   );
   const guardadaBruta = useCapas((s) => s.capas[l.id]);
   // uma capa que não carregou (link quebrado) conta como ausente
-  const propria = l.capa && l.capa !== quebrada ? l.capa : undefined;
-  const daEstante =
-    daEstanteBruta && daEstanteBruta !== quebrada ? daEstanteBruta : undefined;
-  const guardada = guardadaBruta && guardadaBruta !== quebrada ? guardadaBruta : undefined;
+  const quebradas = typeof quebrada === "string" ? [quebrada] : quebrada ?? [];
+  const propria = l.capa && !quebradas.includes(l.capa) ? l.capa : undefined;
+  const daEstante = daEstanteBruta && !quebradas.includes(daEstanteBruta) ? daEstanteBruta : undefined;
+  const guardada = guardadaBruta && !quebradas.includes(guardadaBruta) ? guardadaBruta : undefined;
   const falta = !!l.titulo.trim() && !propria && !daEstante && !guardada;
+  const temQuebrada = quebradas.length > 0;
   const pedido = `${l.id}|${quebrada ?? ""}`;
   useEffect(() => {
-    if (!falta || pedidosCapa.has(pedido)) return;
+    if (!falta || pedidosCapa.has(pedido) || (!temQuebrada && !podeProcurar(l.id))) return;
     pedidosCapa.add(pedido);
+    tentativasCapas.set(l.id, Date.now());
     // uma busca por vez, para não ser bloqueada por excesso de pedidos
     filaCapas = filaCapas.then(async () => {
-      // até 3 tentativas, com uma pausa entre elas (a busca pode estar limitada)
-      for (let vez = 0; vez < 3; vez++) {
+      // até 2 tentativas, com uma pausa entre elas (a busca pode estar limitada)
+      for (let vez = 0; vez < 2; vez++) {
         try {
-          useCapas
-            .getState()
-            .definir(l.id, await procurarCapa(l.titulo, l.autor, quebrada));
+          const capa = await procurarCapa(l.titulo, l.autor, quebrada);
+          useCapas.getState().definir(l.id, capa);
+          if (capa) {
+            const precisa = (x: LivroSalvo) => x.id === l.id && !x.capaEscolhida && (!x.capa || (typeof quebrada === "string" ? x.capa === quebrada : !!x.capa && quebrada?.includes(x.capa)));
+            const livros = usePerfil.getState().livros;
+            if (livros.some(precisa)) usePerfil.setState({ livros: livros.map(x => precisa(x) ? { ...x, capa } : x) });
+          }
           setTimeout(() => pedidosCapa.delete(pedido), 60000);
           return;
         } catch {
@@ -797,7 +813,7 @@ export function useCapaDoLivro(
       }
       pedidosCapa.delete(pedido);
     });
-  }, [falta, pedido, l.id, l.titulo, l.autor, quebrada]);
+  }, [falta, pedido, l.id, l.titulo, l.autor, quebrada, temQuebrada]);
   return propria || daEstante || guardada || undefined;
 }
 
@@ -975,26 +991,31 @@ export async function buscaDoApp(
   termo: string,
   signal?: AbortSignal,
 ): Promise<LivroBusca[]> {
-  let livros = await buscarLivros(termo, signal);
-  if (livros.length < 3) {
-    try {
-      const [t] = await traducoesDoTitulo(termo, signal);
-      if (t) {
-        const mais = await buscarLivros(
-          `${t.titulo} ${t.autor ?? ""}`.trim(),
-          signal,
-        );
-        livros = [
-          ...livros,
-          ...mais.filter((m) => !livros.some((l) => l.id === m.id)),
-        ];
-      }
-    } catch (e) {
-      if ((e as Error).name === "AbortError") throw e;
-      /* sem tradução: fica o que achou */
-    }
-  }
-  return livros;
+  const [diretos, traducoes] = await Promise.allSettled([
+    buscarLivros(termo, signal),
+    termo.trim().length >= 4 ? traducoesDoTitulo(termo, signal) : Promise.resolve([]),
+  ]);
+  signal?.throwIfAborted();
+  const livros = diretos.status === "fulfilled" ? diretos.value : [];
+  const alternativas = traducoes.status === "fulfilled" ? traducoes.value : [];
+  const buscas = await Promise.allSettled(alternativas.slice(0, 2).map(async (t) => {
+    const achados = await buscarLivros((t.titulo + " " + (t.autor ?? "")).trim(), signal);
+    return achados.filter((l) => titulosCompativeis(l.titulo, t.titulo) && autoresCompativeis(l.autor, t.autor));
+  }));
+  signal?.throwIfAborted();
+  const originais = buscas.flatMap((b) => b.status === "fulfilled" ? b.value : []);
+  if (diretos.status === "rejected" && !originais.length) throw diretos.reason;
+  // A edição original não fica escondida atrás de resultados pouco pertinentes.
+  const relevantes = livros.filter((l) => titulosCompativeis(l.titulo, termo) || chaveTitulo(termo) === chaveTitulo(l.titulo + " " + l.autor));
+  const demais = livros.filter((l) => !relevantes.includes(l));
+  const vistos = new Set<string>();
+  const resultado = [...emPortuguesPrimeiro([...relevantes, ...originais]), ...demais].filter((l) => {
+    if (vistos.has(l.id)) return false;
+    vistos.add(l.id);
+    return true;
+  });
+  lembrar(resultado);
+  return resultado;
 }
 
 export function useBuscaLivros(termo: string, opcoes: { sugerir?: boolean } = {}) {

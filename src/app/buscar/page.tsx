@@ -8,7 +8,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { AppShell } from "@/components/AppShell";
-import { CapaLivro } from "@/components/CapaLivro";
+import { CapaAuto } from "@/components/CapaAuto";
 import { ConvidarAmigos } from "@/components/busca/ConvidarAmigos";
 import { PessoasDaBusca } from "@/components/busca/Pessoas";
 import { ComConta } from "@/components/social/Estados";
@@ -170,9 +170,8 @@ function Busca() {
                 href={`/livro/${livroNaEstante(livros, l)?.id ?? l.id}`}
                 className="flex min-w-0 flex-1 items-center gap-3.5"
               >
-                <CapaLivro
-                  titulo={l.titulo}
-                  capa={l.capa}
+                <CapaAuto
+                  livro={l}
                   cor={l.cor}
                   className="w-[52px] [&>span:last-child]:hidden"
                 />
