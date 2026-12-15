@@ -118,7 +118,7 @@ const rotuloStatus: Record<string, string> = {
 };
 
 const redondo =
-  "flex size-11 items-center justify-center rounded-full border border-bege text-ameixa hover:border-bordo hover:text-bordo";
+  "flex min-h-12 min-w-12 flex-col items-center justify-center gap-1 rounded-xl px-1 text-ameixa hover:text-bordo";
 
 /**
  * A linha de ações do livro: o status (o único botão cheio), as estantes,
@@ -136,6 +136,7 @@ export function AcoesDoLivro({
   onAmei,
   onEstante,
   onTirar,
+  onEditarInfo,
 }: {
   id: string;
   titulo: string;
@@ -150,6 +151,7 @@ export function AcoesDoLivro({
   onAmei: () => void;
   onEstante: (id: string) => void;
   onTrocarCapa: () => void;
+  onEditarInfo: () => void;
   onTirar: () => void;
 }) {
   const [copiado, setCopiado] = useState(false);
@@ -180,6 +182,7 @@ export function AcoesDoLivro({
   }
 
   return (
+    <div className="space-y-3">
     <div className="flex flex-wrap items-center gap-2">
       {/* o status: o botão principal */}
       <Menu
@@ -217,12 +220,14 @@ export function AcoesDoLivro({
         }
       </Menu>
 
-      {status === "lendo" ? <Link href={`/foco?livro=${encodeURIComponent(id)}`} className="flex h-11 items-center gap-2 rounded-pill border border-bordo/20 bg-creme-quente px-4 text-[13px] font-semibold text-bordo hover:underline"><Icone d="M12 9v4l3 2 M9 2h6 M12 2v3 M12 5a8 8 0 1 0 0 16 8 8 0 0 0 0-16z"/> Ler agora</Link> : null}
+      {status === "lendo" ? <Link href={`/foco?livro=${encodeURIComponent(id)}`} className="flex h-11 items-center gap-2 rounded-pill bg-manteiga px-4 text-[13px] font-semibold text-[#75132c] hover:underline"><Icone d="M12 9v4l3 2 M9 2h6 M12 2v3 M12 5a8 8 0 1 0 0 16 8 8 0 0 0 0-16z"/> Ler agora</Link> : null}
+    </div>
+    <div className="flex flex-wrap items-start justify-between gap-2">
       {/* estantes */}
       <Menu
         rotulo="listas"
         classeBotao={redondo}
-        botao={<Icone d={ICONE.marcador} cheio={naEstante.length > 0} />}
+        botao={<><Icone d={ICONE.marcador} cheio={naEstante.length > 0} /><span className="text-[10px]">Estantes</span></>}
       >
         {(fechar) => (
           <>
@@ -270,7 +275,7 @@ export function AcoesDoLivro({
         key={amei ? "amei" : "nao"}
         className={`${redondo} ${amei ? "pulo-coracao !border-bordo bg-bordo !text-creme" : ""}`}
       >
-        <Icone d={ICONE.coracao} cheio={amei} />
+        <Icone d={ICONE.coracao} cheio={amei} /><span className="text-[10px]">{amei ? "Amei" : "Favoritar"}</span>
       </button>
 
       <button
@@ -279,7 +284,7 @@ export function AcoesDoLivro({
         aria-label={copiado ? "link copiado" : status === "lido" || status === "lendo" ? "compartilhar como story" : "compartilhar o livro"}
         className={redondo}
       >
-        <Icone d={ICONE.compartilhar} />
+        <Icone d={ICONE.compartilhar} /><span className="text-[10px]">Compartilhar</span>
       </button>
       {copiado ? (
         <span role="status" className="text-[12px] text-cinza">
@@ -288,9 +293,10 @@ export function AcoesDoLivro({
       ) : null}
 
       {/* o resto */}
-      <Menu rotulo="mais ações" classeBotao={redondo} botao={<Icone d={ICONE.mais} />} alinhar="direita">
+      <Menu rotulo="mais ações" classeBotao={redondo} botao={<><Icone d={ICONE.mais} /><span className="text-[10px]">Mais</span></>} alinhar="direita">
         {(fechar) => (
           <>
+            {salvo ? <button type="button" className={itemMenu} onClick={() => { fechar(); onEditarInfo(); }}>Editar informações e gêneros</button> : null}
             <Link href={`/livro/${id}/avaliar`} onClick={fechar} className={itemMenu}>
               escrever ou editar a ficha
             </Link>
@@ -316,6 +322,7 @@ export function AcoesDoLivro({
           </>
         )}
       </Menu>
+    </div>
     </div>
   );
 }
