@@ -1,109 +1,37 @@
 "use client";
 
 import Link from "next/link";
-import { CapaLivro } from "@/components/CapaLivro";
-import { corDoLivro } from "@/lib/cores";
+import { Estrela } from "@/components/numeros/jornada/Pecas";
 import { anoDaRetrospectiva, mesDoReview } from "@/lib/numeros";
 import { concluidasNoAno } from "@/lib/leituras";
-import { livrosDoMes } from "@/lib/journal";
 import { usePerfil } from "@/lib/perfil-store";
 
 const MESES = [
-  "janeiro",
-  "fevereiro",
-  "março",
-  "abril",
-  "maio",
-  "junho",
-  "julho",
-  "agosto",
-  "setembro",
-  "outubro",
-  "novembro",
-  "dezembro",
+  "janeiro", "fevereiro", "março", "abril", "maio", "junho",
+  "julho", "agosto", "setembro", "outubro", "novembro", "dezembro",
 ];
 
-/**
- * No feed, um destaque quando algo fica pronto: a retrospectiva do ano
- * (penúltima semana do ano até janeiro) e o review do mês (penúltimo dia + uma semana).
- */
+/** Uma única chamada editorial, sem competir com a leitura em andamento. */
 export function ProntoPraVoce() {
   const livros = usePerfil((s) => s.livros);
-  const review = mesDoReview();
   const agora = new Date();
   const ano = anoDaRetrospectiva(agora) ?? (agora.getMonth() === 11 ? agora.getFullYear() : null);
-  if (!review && ano === null) return null;
-  const cartoes = [];
-  if (ano !== null) {
-    const lidos = concluidasNoAno(livros, ano);
-    if (lidos.length) cartoes.push(
-      <Link key="ano" href={`/retrospectivas/${ano}`} className="inverso block rounded-2xl bg-[#75132c] p-5 text-[#f6f0e5]">
-        <span className="block text-[12px] font-semibold text-[#f1dfa0]">{ano === agora.getFullYear() ? "retrospectiva · até agora" : "retrospectiva anual"}</span>
-        <span className="mt-1 block font-revista text-[26px] leading-tight italic">seu {ano} em livros</span>
-        <span className="mt-1 block text-[13px]">{lidos.length} {lidos.length === 1 ? "livro lido" : "livros lidos"}</span>
-        <Capas livros={lidos} />
-        <span className="mt-4 inline-block text-[14px] font-semibold text-[#f1dfa0]">ver retrospectiva e criar story →</span>
-      </Link>
-    );
-  }
+  const review = mesDoReview(agora);
 
-  if (review) {
-    const chave = `${review.ano}-${String(review.mes + 1).padStart(2, "0")}`;
-    const doMes = livrosDoMes(livros, chave).filter(l => l.concluido);
-    cartoes.push(
-      <Link
-        key="mes"
-        href={`/retrospectivas/${chave}`}
-        className="group block rounded-xl border border-bordo/30 bg-rosa-fundo p-5 lg:rounded-[6px]"
-      >
-        <span className="block text-[10px] font-semibold tracking-[.2em] text-bordo uppercase">
-          pronto ✦ review do mês
-        </span>
-        <span className="mt-1 block font-display text-[22px] leading-tight font-semibold italic text-ameixa lg:font-revista lg:font-normal">
-          seu {MESES[review.mes]} em revista
-        </span>
-        <span className="mt-0.5 block text-[13px] text-cinza">
-          {doMes.length
-            ? `${doMes.length} ${doMes.length === 1 ? "livro terminado" : "livros terminados"} · vire um story`
-            : "nenhum livro terminado neste mês — ainda dá tempo ✦"}
-        </span>
-        <Capas livros={doMes} clara />
-        <span className="mt-3 inline-block text-[12px] font-bold tracking-[.1em] text-bordo uppercase">
-          ver e criar story →
-        </span>
-      </Link>,
-    );
-  }
+  // Na temporada do ano, prioriza a retrospectiva anual; as mensais
+  // continuam disponíveis na Jornada e no Journal.
+  const anual = ano !== null && concluidasNoAno(livros, ano).length > 0;
+  if (!anual && !review) return null;
+  const href = anual ? `/retrospectivas/${ano}` : `/retrospectivas/${review!.ano}-${String(review!.mes + 1).padStart(2, "0")}`;
+  const titulo = anual ? `seu ${ano} em livros` : `seu ${MESES[review!.mes]} em livros`;
 
-  return cartoes.length ? <div className="space-y-3">{cartoes}</div> : null;
-}
-
-function Capas({
-  livros,
-  clara,
-}: {
-  livros: { id: string; titulo: string; capa?: string }[];
-  clara?: boolean;
-}) {
-  if (!livros.length) return null;
   return (
-    <span className="relative mt-3 flex gap-1.5">
-      {livros.slice(0, 7).map((l, i) => (
-        <CapaLivro
-          key={`${l.id}-${i}`}
-          titulo={l.titulo}
-          capa={l.capa}
-          cor={corDoLivro(l.id)}
-          className={`w-9 flex-none [&>span:last-child]:hidden ${i % 2 ? "rotate-2" : "-rotate-2"} ${clara ? "" : "shadow-[0_6px_12px_-6px_rgba(0,0,0,.6)]"}`}
-        />
-      ))}
-      {livros.length > 7 ? (
-        <span
-          className={`self-center text-xs font-semibold ${clara ? "text-bordo" : "text-rosa-claro"}`}
-        >
-          +{livros.length - 7}
-        </span>
-      ) : null}
-    </span>
+    <Link href={href} aria-label={`Ver retrospectiva: ${titulo}`}
+      className="group flex min-h-11 w-full min-w-0 items-center gap-2.5 rounded-xl bg-[#f1dfa0] px-3.5 py-2 text-[#75132c] transition-colors hover:bg-[#ead58c] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bordo">
+      <Estrela className="size-[19px] shrink-0" />
+      <span className="min-w-0 flex-1 truncate font-revista text-[17px] leading-tight italic">{titulo}</span>
+      <span className="shrink-0 whitespace-nowrap text-[12px] font-semibold">retrospectiva</span>
+      <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="size-4 shrink-0"><path d="M4 12h15m-6-6 6 6-6 6" /></svg>
+    </Link>
   );
 }
