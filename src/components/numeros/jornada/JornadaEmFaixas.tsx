@@ -12,7 +12,7 @@ import { diasDeLeituraNoAno, MESES } from "@/lib/jornada";
 import { leiturasConcluidas } from "@/lib/leituras";
 import { paisesDasAutoras, type Pais } from "@/lib/nacionalidade";
 import { useClassificacoes } from "@/lib/generos";
-import { anoDaRetrospectiva, calcularNumeros, generoDoLivro, mesDoReview, numero } from "@/lib/numeros";
+import { calcularNumeros, generoDoLivro, numero } from "@/lib/numeros";
 import { usePerfil, type LivroSalvo } from "@/lib/perfil-store";
 import { useConsulta, useMeuId } from "@/lib/social";
 import { Compartilhar } from "./Compartilhar";
@@ -333,8 +333,6 @@ export function JornadaEmFaixas({ de, naAba = false }: { de?: { livros: LivroSal
   }
 
   if (!hidratado) return null;
-  // a estrela no botão: saiu a do mês ou a do ano
-  const novidade = !!mesDoReview() || anoDaRetrospectiva() !== null;
   const [doAno, ...linhas] = faixas;
   const doMaisNovo = [...n.lidos].sort((a, b) => (b.lidoEm ?? "").localeCompare(a.lidoEm ?? ""));
   const guardar = (id: Id) => (el: HTMLButtonElement | null) => { if (el) lugares.current.set(id, el); else lugares.current.delete(id); };
@@ -350,16 +348,25 @@ export function JornadaEmFaixas({ de, naAba = false }: { de?: { livros: LivroSal
         <header className="flex min-h-[54px] flex-none flex-wrap items-center justify-between gap-2 px-5 py-2 lg:min-h-[68px] lg:px-10">
           {naAba ? <h2 className="font-sans text-[17px] font-semibold tracking-[-.02em] text-[var(--j-texto)] lg:text-[20px]">{alheia ? "jornada" : "minha jornada"}</h2> : <h1 className="font-sans text-[25px] font-semibold tracking-[-.025em] text-[var(--j-texto)] lg:text-[28px]">jornada</h1>}
           <span className="ml-auto flex items-center gap-2">
-            {alheia ? null : <Link href="/journal" className="flex min-h-10 items-center gap-1.5 rounded-full border border-[var(--j-linha)] px-3 text-[12px] font-medium text-[var(--j-acc)] hover:border-[var(--j-acc)] lg:text-[13px]">
-              {novidade ? <Estrela className="size-3" /> : null}
-              retrospectivas
-              {novidade ? <span className="sr-only">, tem uma nova</span> : null}
-            </Link>}
           <select aria-label="Ano da jornada" value={visivel} onChange={(e) => trocarAno(Number(e.target.value))} className="h-11 rounded-lg bg-transparent px-1 text-[14px] font-semibold text-[var(--j-acc)] lg:text-[16px]">
             {anos.map((y) => <option key={y} value={y}>{y}</option>)}
           </select>
           </span>
         </header>
+        {!alheia ? <section aria-label="Retrospectivas" className="mx-5 mb-5 lg:mx-10">
+          <div className="inverso relative overflow-hidden rounded-[20px] bg-[#75132c] px-4 py-4 text-[#f6f0e5] lg:px-6 lg:py-5">
+            <Estrela cor="#f1dfa0" className="pointer-events-none absolute -right-5 -top-7 size-[128px] opacity-[.13] lg:size-[176px]" />
+            <Link href={`/retrospectivas/${visivel}`} className="relative flex min-h-16 items-center justify-between gap-3">
+              <span className="min-w-0">
+                <span className="block text-[12px] font-medium text-[#f1dfa0]">retrospectiva{visivel === atual ? " · até agora" : ""}</span>
+                <span className="mt-1 block font-revista text-[26px] leading-tight italic lg:text-[34px]">seu {visivel} em livros</span>
+                <span className="mt-1 block text-[13px]">{contar(n.total)} · ver e compartilhar</span>
+              </span>
+              <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-full bg-[#f1dfa0] text-[22px] text-[#75132c]">→</span>
+            </Link>
+            <Link href={`/journal?ano=${visivel}`} className="relative mt-3 flex min-h-11 items-center justify-between border-t border-[#f6f0e5]/25 pt-2 text-[14px] font-semibold">retrospectivas mês a mês <span aria-hidden>›</span></Link>
+          </div>
+        </section> : null}
         <section data-jornada-ano className={`mx-5 mb-5 min-w-0 rounded-[20px] p-3.5 lg:mx-10 lg:mb-6 lg:p-5 ${css.cartaoAno}`}>
           <button ref={guardar("ano")} type="button" onClick={() => abrir("ano")} className="flex w-full items-center justify-between gap-3 rounded-lg text-left text-[var(--j-acc)]">
             <span className="min-w-0">
