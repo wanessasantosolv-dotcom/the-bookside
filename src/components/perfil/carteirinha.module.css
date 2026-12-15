@@ -271,7 +271,7 @@
   .versoComCarta .citacao { border-bottom: 1px solid currentColor; border-color: color-mix(in srgb, currentColor 24%, transparent); }
   .versoComCarta .dadosVerso dt { margin-bottom: 5px; }
   .versoComCarta .dadosVerso dd { font-size: 15px; }
-  .capas[data-quantidade="1"], .capas[data-quantidade="2"], .capas[data-quantidade="3"] { justify-content: flex-start; }
+  .capas[data-quantidade="1"], .capas[data-quantidade="2"], .capas[data-quantidade="3"] { justify-content: center; }
 }
 
 @container (max-width: 619px) {
