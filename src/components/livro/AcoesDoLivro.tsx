@@ -21,9 +21,23 @@ function Menu({
   classeBotao: string;
 }) {
   const [aberto, setAberto] = useState(false);
+  const [mobile, setMobile] = useState(false);
   const caixa = useRef<HTMLDivElement>(null);
+  const dialogo = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const media = window.matchMedia("(max-width: 1023px)");
+    const atualizar = () => { setMobile(media.matches); setAberto(false); };
+    atualizar();
+    media.addEventListener("change", atualizar);
+    return () => media.removeEventListener("change", atualizar);
+  }, []);
   useEffect(() => {
     if (!aberto) return;
+    if (mobile) {
+      const d = dialogo.current;
+      d?.showModal();
+      return () => d?.close();
+    }
     const fora = (e: MouseEvent) =>
       caixa.current && !caixa.current.contains(e.target as Node) && setAberto(false);
     const esc = (e: KeyboardEvent) => e.key === "Escape" && setAberto(false);
@@ -33,27 +47,30 @@ function Menu({
       document.removeEventListener("mousedown", fora);
       document.removeEventListener("keydown", esc);
     };
-  }, [aberto]);
+  }, [aberto, mobile]);
+  const fechar = () => setAberto(false);
   return (
     <div ref={caixa} className="relative">
-      <button
-        type="button"
-        aria-haspopup="menu"
-        aria-expanded={aberto}
-        aria-label={rotulo}
-        onClick={() => setAberto((v) => !v)}
-        className={classeBotao}
-      >
+      <button type="button" aria-haspopup={mobile ? "dialog" : "menu"} aria-expanded={aberto}
+        aria-label={rotulo} onClick={() => setAberto(v => !v)} className={classeBotao}>
         {botao}
       </button>
-      {aberto ? (
-        <div
-          role="menu"
-          className={`absolute top-full z-30 mt-2 min-w-[220px] overflow-hidden rounded-[12px] border border-linha bg-creme-quente py-1.5 shadow-[0_18px_40px_-20px_rgba(43,20,32,.45)] ${
-            alinhar === "direita" ? "right-0" : "left-0"
-          }`}
-        >
-          {children(() => setAberto(false))}
+      {aberto && mobile ? (
+        <dialog ref={dialogo} aria-label={rotulo}
+          onCancel={e => { e.preventDefault(); fechar(); }}
+          onClick={e => { if (e.target === e.currentTarget) fechar(); }}
+          className="fixed inset-x-0 top-auto bottom-0 m-0 max-h-[80dvh] w-full max-w-none overflow-y-auto overscroll-contain rounded-t-[20px] border border-linha bg-creme-quente p-0 text-ameixa backdrop:bg-black/40">
+          <div className="pb-[max(16px,env(safe-area-inset-bottom))]">
+            <div className="flex items-center justify-between border-b border-linha px-4 py-2">
+              <span className="text-sm font-semibold">{rotulo}</span>
+              <button type="button" aria-label="Fechar menu" onClick={fechar} className="size-11 rounded-full text-bordo">✕</button>
+            </div>
+            <div role="menu">{children(fechar)}</div>
+          </div>
+        </dialog>
+      ) : aberto ? (
+        <div role="menu" className={`absolute top-full z-30 mt-2 min-w-[220px] overflow-hidden rounded-[12px] border border-linha bg-creme-quente py-1.5 shadow-[0_18px_40px_-20px_rgba(43,20,32,.45)] ${alinhar === "direita" ? "right-0" : "left-0"}`}>
+          {children(fechar)}
         </div>
       ) : null}
     </div>
