@@ -92,7 +92,7 @@ function SecaoMatch({
           <p className="mt-0.5 text-[12px] text-[var(--suave)]">{m.resumo}</p>
         </div>
       </div>
-      <dl className="mt-4 grid grid-cols-3 border-y border-[var(--linha)] text-center">
+      <dl className="mt-4 grid grid-cols-[repeat(3,minmax(0,1fr))] border-y border-[var(--linha)] text-center">
         {[
           { n: m.emComum.length, r: "em comum" },
           { n: m.concordam, r: "notas iguais" },
@@ -107,7 +107,7 @@ function SecaoMatch({
               <b className="block font-display text-xl leading-none font-semibold text-[var(--acc)]">
                 {x.n}
               </b>
-              <span className="mt-1 block text-[9px] font-semibold tracking-[.1em] text-[var(--suave)] uppercase">
+              <span className="mt-1 block text-[9px] [overflow-wrap:anywhere] font-semibold tracking-[.1em] text-[var(--suave)] uppercase">
                 {x.r}
               </span>
             </dd>
@@ -256,7 +256,7 @@ function PerfilDela({ usuario, onPapel }: { usuario: string; onPapel: (papel?: s
   const estilo = estiloDoPerfil(p.tema, modoEscuro);
 
   const seguidores = (
-    <span className="flex gap-3">
+    <span className="flex flex-wrap gap-x-3 gap-y-1">
       <Link href={`${base}/seguidores`} className="hover:underline">
         <b className="font-semibold">{numeros.seguidores}</b>{" "}
         {numeros.seguidores === 1 ? "seguidor" : "seguidores"}
