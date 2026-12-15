@@ -163,14 +163,19 @@ export function AcoesDoLivro({
     }
     const url = `${window.location.origin}/livro/${encodeURIComponent(id)}`;
     try {
-      if (navigator.share) await navigator.share({ title: `${titulo} · the bookside`, url });
-      else {
-        await navigator.clipboard.writeText(url);
-        setCopiado(true);
-        setTimeout(() => setCopiado(false), 2000);
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: `${titulo} · the bookside`, url });
+          return;
+        } catch (erro) {
+          if (erro instanceof Error && erro.name === "AbortError") return;
+        }
       }
+      await navigator.clipboard.writeText(url);
+      setCopiado(true);
+      setTimeout(() => setCopiado(false), 2000);
     } catch {
-      /* a pessoa cancelou */
+      window.prompt("Copie o link do livro:", url);
     }
   }
 
