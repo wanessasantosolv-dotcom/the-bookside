@@ -119,6 +119,7 @@ export function ConversaPublicacao({ id, inline = false, daComunidade = false, r
   }
 
   async function apagar(cid: string) {
+    if (!window.confirm("Apagar este comentário? Essa ação não pode ser desfeita.")) return;
     if (!consulta.dados) return;
     const antes = consulta.dados;
     consulta.definir({
