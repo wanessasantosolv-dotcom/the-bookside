@@ -25,6 +25,7 @@ function corpo(t: string, w: number, max: number) {
 
 /** o miolo de uma tela: o mesmo na retrospectiva aberta e na imagem compartilhada */
 export function Miolo({ t, pal, w, h }: { t: Tela; pal: Paleta; w: number; h: number }) {
+  if (t.resumo) return <Resumo t={t} pal={pal} w={w} h={h} />;
   const tam = t.titulo ? corpo(t.titulo, w, h > 400 ? 72 : 48) : 0;
   const linhas = t.titulo ? Math.ceil((t.titulo.length * tam * 0.56) / w) + (t.titulo.includes(" ") && t.titulo.length * tam * 0.56 > w * 0.8 ? 1 : 0) : 0;
   const areaCapas = h - 40 - linhas * tam - (t.texto ? 34 : 0) - (t.nota ? 44 : 0) - 24;
@@ -55,6 +56,35 @@ export function Miolo({ t, pal, w, h }: { t: Tela; pal: Paleta; w: number; h: nu
       ) : null}
     </div>
   );
+}
+
+/** Arte editorial: a síntese compartilhável dos números do período. */
+function Resumo({ t, pal, w, h }: { t: Tela; pal: Paleta; w: number; h: number }) {
+  const r = t.resumo!;
+  const compacto = h < 385;
+  const livros = (t.livros ?? []).slice(0, compacto ? 3 : 5);
+  const colunas = r.indicadores.length === 3 ? 3 : 2;
+  const largura = Math.min(compacto ? 40 : 65, Math.floor((w - 8 * (livros.length - 1)) / Math.max(1, livros.length)));
+  return <div style={{ height: h, display: "flex", flexDirection: "column", justifyContent: "space-between", gap: compacto ? 6 : 14, textAlign: "left", color: pal.texto }}>
+    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
+      <div><p style={{ fontSize: compacto ? 12 : 16, fontWeight: 600, margin: "0 0 4px" }}>{t.sobre}</p>
+      <h2 style={{ fontFamily: "var(--font-fraunces), Georgia, serif", fontStyle: "italic", fontWeight: 500, fontSize: compacto ? 31 : 48, color: pal.acento, margin: 0, lineHeight: 1, textTransform: "lowercase" }}>{t.titulo}</h2></div>
+      <Estrela cor={pal.acento} className={compacto ? "size-8" : "size-12"} />
+    </div>
+    <div style={{ display: "grid", gridTemplateColumns: `repeat(${colunas},minmax(0,1fr))`, borderBlock: `1px solid ${pal.texto}33`, gap: compacto ? 7 : 14, paddingBlock: compacto ? 8 : 14 }}>
+      {r.indicadores.map(x => <div key={x.rotulo} style={{ minWidth: 0 }}>
+        <p style={{ margin: 0, color: pal.acento, fontSize: Math.min(compacto ? 25 : 35, Math.floor((w / colunas - 12) / Math.max(1, x.valor.length * .56))), lineHeight: 1.12, fontWeight: 650, letterSpacing: "-.04em", overflowWrap: "anywhere" }}>{x.valor}</p>
+        <p style={{ margin: "3px 0 0", fontSize: compacto ? 11 : 13, lineHeight: 1.2 }}>{x.rotulo}</p>
+      </div>)}
+    </div>
+    {r.destaques.length ? <div style={{ display: "grid", gap: compacto ? 5 : 9 }}>
+      {r.destaques.slice(0, 3).map(d => <div key={d.rotulo} style={{ display: "grid", gridTemplateColumns: compacto ? "95px 1fr" : "116px 1fr", alignItems: "baseline", gap: 8 }}>
+        <span style={{ fontSize: compacto ? 10 : 12 }}>{d.rotulo}</span>
+        <span style={{ fontWeight: 650, fontSize: compacto ? 12 : 15, lineHeight: 1.25, overflowWrap: "anywhere" }}>{d.valor.length > 48 ? d.valor.slice(0, 45) + "…" : d.valor}</span>
+      </div>)}
+    </div> : null}
+    {livros.length && h >= 300 ? <div style={{ display: "flex", alignItems: "end", gap: 8, justifyContent: "center" }}>{livros.map((l, i) => <Capa key={`${l.id}-${i}`} l={l} largura={largura} sombra={false} />)}</div> : null}
+  </div>;
 }
 
 /** a tela como imagem, com o período em cima e a marca embaixo */
