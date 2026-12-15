@@ -3,7 +3,9 @@
 import Link from "next/link";
 import { CapaLivro } from "@/components/CapaLivro";
 import { corDoLivro } from "@/lib/cores";
-import { mesDoReview } from "@/lib/numeros";
+import { anoDaRetrospectiva, mesDoReview } from "@/lib/numeros";
+import { concluidasNoAno } from "@/lib/leituras";
+import { livrosDoMes } from "@/lib/journal";
 import { usePerfil } from "@/lib/perfil-store";
 
 const MESES = [
@@ -28,15 +30,26 @@ const MESES = [
 export function ProntoPraVoce() {
   const livros = usePerfil((s) => s.livros);
   const review = mesDoReview();
-  if (!review) return null;
-
-  const lidosDe = (prefixo: string) =>
-    livros.filter((l) => l.status === "lido" && l.lidoEm?.startsWith(prefixo));
+  const agora = new Date();
+  const ano = anoDaRetrospectiva(agora) ?? (agora.getMonth() === 11 ? agora.getFullYear() : null);
+  if (!review && ano === null) return null;
   const cartoes = [];
+  if (ano !== null) {
+    const lidos = concluidasNoAno(livros, ano);
+    if (lidos.length) cartoes.push(
+      <Link key="ano" href={`/retrospectivas/${ano}`} className="inverso block rounded-2xl bg-[#75132c] p-5 text-[#f6f0e5]">
+        <span className="block text-[12px] font-semibold text-[#f1dfa0]">{ano === agora.getFullYear() ? "retrospectiva · até agora" : "retrospectiva anual"}</span>
+        <span className="mt-1 block font-revista text-[26px] leading-tight italic">seu {ano} em livros</span>
+        <span className="mt-1 block text-[13px]">{lidos.length} {lidos.length === 1 ? "livro lido" : "livros lidos"}</span>
+        <Capas livros={lidos} />
+        <span className="mt-4 inline-block text-[14px] font-semibold text-[#f1dfa0]">ver retrospectiva e criar story →</span>
+      </Link>
+    );
+  }
 
   if (review) {
     const chave = `${review.ano}-${String(review.mes + 1).padStart(2, "0")}`;
-    const doMes = lidosDe(chave);
+    const doMes = livrosDoMes(livros, chave).filter(l => l.concluido);
     cartoes.push(
       <Link
         key="mes"
@@ -62,7 +75,7 @@ export function ProntoPraVoce() {
     );
   }
 
-  return <div className="space-y-3">{cartoes}</div>;
+  return cartoes.length ? <div className="space-y-3">{cartoes}</div> : null;
 }
 
 function Capas({
@@ -77,7 +90,7 @@ function Capas({
     <span className="relative mt-3 flex gap-1.5">
       {livros.slice(0, 7).map((l, i) => (
         <CapaLivro
-          key={l.id}
+          key={`${l.id}-${i}`}
           titulo={l.titulo}
           capa={l.capa}
           cor={corDoLivro(l.id)}
