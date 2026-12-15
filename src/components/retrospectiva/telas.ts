@@ -1,6 +1,6 @@
 import type { IdCor } from "@/components/compartilhar/paletas";
 import { margensDoMes, type Edicao } from "@/lib/journal";
-import { generoDoLivro, numero, type Numeros } from "@/lib/numeros";
+import { numero, type Numeros } from "@/lib/numeros";
 import type { LivroSalvo } from "@/lib/perfil-store";
 import { contar, juntar, nomeDePessoa, tituloLimpo } from "@/components/numeros/jornada/Pecas";
 
@@ -16,6 +16,14 @@ export type Tela = {
   nota?: number;
   resumo?: { indicadores: { valor: string; rotulo: string }[]; destaques: { valor: string; rotulo: string }[] };
   livros?: Pick<LivroSalvo, "id" | "titulo" | "capa">[];
+  /** dados estruturados das artes anuais, independentes da formatação de texto */
+  celeste?: {
+    ano?: number; total?: number; meta?: number | null; paginas?: number;
+    meses?: { mes: string; livros: number }[];
+    generos?: { nome: string; qtd: number }[];
+    formatos?: { nome: string; qtd: number }[];
+    selos?: number; desafios?: number;
+  };
 };
 
 const paginas = (n: number) => `${numero(n)} ${n === 1 ? "página" : "páginas"}`;
@@ -69,15 +77,15 @@ export function telasDoMes(ed: Edicao, todos: LivroSalvo[]): Tela[] {
 }
 
 /** o que vem de fora dos números de livros: o tempo no foco */
-export type ExtrasDoAno = { minutosFoco?: number; sessoesFoco?: number };
+export type ExtrasDoAno = { minutosFoco?: number; sessoesFoco?: number; selos?: number; desafios?: number };
 const horas = (min: number) => (min < 60 ? `${min} min` : `${numero(Math.round(min / 60))} ${Math.round(min / 60) === 1 ? "hora" : "horas"}`);
 
 function resumoAno(n: Numeros, extras: ExtrasDoAno): Tela {
   const indicadores = [{ valor: numero(n.total), rotulo: "livros lidos" }];
   if (n.paginasConhecidas) indicadores.push({ valor: numero(n.paginas), rotulo: n.paginasConhecidas < n.total ? "páginas conhecidas" : "páginas" });
   if (n.media !== null) indicadores.push({ valor: n1(n.media), rotulo: "nota média" });
-  if (extras.minutosFoco) indicadores.push({ valor: horas(extras.minutosFoco), rotulo: "tempo no foco" });
-  else if (n.meta) indicadores.push({ valor: `${numero(n.total)}/${numero(n.meta)}`, rotulo: "meta anual" });
+  if (n.meta) indicadores.push({ valor: `${numero(Math.round(n.total / n.meta * 100))}%`, rotulo: "da meta anual" });
+  else if (extras.minutosFoco) indicadores.push({ valor: horas(extras.minutosFoco), rotulo: "tempo no foco" });
   const destaques = [];
   if (n.livroDoAno) {
     const empates = n.lidos.filter(l => l.nota === n.livroDoAno!.nota);
@@ -97,25 +105,47 @@ function resumoAno(n: Numeros, extras: ExtrasDoAno): Tela {
 /** as telas do ano: abre com o ano, passa pelos assuntos que têm dado e fecha olhando para o próximo */
 export function telasDoAno(n: Numeros, extras: ExtrasDoAno = {}): Tela[] {
   if (!n.total) return [];
-  const telas: Tela[] = [{ id: "abertura", cor: "bordo", sobre: "a retrospectiva", titulo: `seu ${n.ano} em livros`, texto: "toque para passar", livros: n.lidos.slice(0, 5) }, {
-    id: "livros", cor: "amarelo", sobre: `em ${n.ano}, você terminou`, titulo: contar(n.total), livros: n.lidos,
-    texto: n.meta ? (n.total >= n.meta ? `a meta era ${numero(n.meta)}` : `de ${numero(n.meta)} da meta`) : undefined,
-  }];
-  if (n.paginas) telas.push({ id: "paginas", cor: "areia", sobre: "foram", titulo: paginas(n.paginas), texto: n.paginasConhecidas < n.total ? `contando ${n.paginasConhecidas} dos ${n.total} livros` : n.paginasPorLivro ? `${numero(n.paginasPorLivro)} por livro` : undefined, livros: n.maisLongo ? [n.maisLongo] : undefined });
+  const telas: Tela[] = [
+    { id: "abertura", cor: "bordo", sobre: "a retrospectiva", titulo: `seu ${n.ano} em livros`, livros: n.lidos.slice(0, 5), celeste: { ano: n.ano } },
+    { id: "livros", cor: "amarelo", sobre: `em ${n.ano}, você terminou`, titulo: contar(n.total), livros: n.lidos, celeste: { total: n.total, meta: n.meta } },
+  ];
+  if (n.paginas) telas.push({
+    id: "paginas", cor: "azul", sobre: "foram", titulo: paginas(n.paginas),
+    texto: n.paginasConhecidas < n.total ? `contando ${n.paginasConhecidas} dos ${n.total} livros` : n.paginasPorLivro ? `${numero(n.paginasPorLivro)} páginas por livro, em média` : undefined,
+    livros: n.maisLongo ? [n.maisLongo] : undefined, celeste: { paginas: n.paginas },
+  });
   if (n.maisForte?.livros) {
-    const cheios = n.porMes.filter((m) => m.livros === n.maisForte!.livros).map((m) => m.mes.toLowerCase());
-    const doMes = n.lidos.filter((l) => !l.lidoSoAno && l.lidoEm && cheios.includes(n.porMes[new Date(l.lidoEm).getMonth()]?.mes.toLowerCase()));
-    if (cheios.length <= 3) telas.push({ id: "mes", cor: "azul", sobre: cheios.length > 1 ? "os meses mais cheios" : "o mês mais cheio", titulo: juntar(cheios), texto: `${contar(n.maisForte.livros)}${cheios.length > 1 ? " em cada" : ""}`, livros: doMes });
+    const cheios = n.porMes.filter(m=>m.livros === n.maisForte!.livros).map(m=>m.mes);
+    telas.push({ id: "mes", cor: "verde", sobre: "o ritmo de leitura",
+      titulo: cheios.length === 1 ? `${cheios[0]} foi seu mês.` : cheios.length <= 3 ? juntar(cheios) : "seu ritmo mês a mês",
+      texto: cheios.length <= 3 ? `${contar(n.maisForte.livros)}${cheios.length > 1 ? " em cada" : " nesse mês"}` : undefined,
+      celeste: { meses: n.porMes, total: n.total },
+    });
   }
-  const generos = n.generos.filter((g) => g.nome !== "sem gênero");
-  if (generos[0] && generos[0].qtd > 1 && generos[0].qtd > (generos[1]?.qtd ?? 0)) telas.push({ id: "genero", cor: "verde", sobre: "o gênero do ano", titulo: generos[0].nome, texto: contar(generos[0].qtd), livros: n.lidos.filter((l) => generoDoLivro(l) === generos[0].nome) });
+  const generos = n.generos.filter(g => g.nome !== "sem gênero");
+  if (generos.length) {
+    const primeiro = lider(generos);
+    const dados = generos.slice(0, 4);
+    const resto = generos.slice(4).reduce((s,g)=>s+g.qtd,0);
+    if (resto) dados.push({nome:"outros gêneros",qtd:resto});
+    telas.push({ id: "genero", cor: "rosa", sobre: "os gêneros do ano", titulo: primeiro ?? "seus gêneros",
+      texto: primeiro ? contar(generos[0].qtd) : undefined,
+      celeste: {generos: dados},
+    });
+  }
   const autor = n.autores[0];
-  if (autor?.qtd > 1 && autor.nome) telas.push({ id: "autor", cor: "oliva", sobre: "quem você mais leu", titulo: nomeDePessoa(autor.nome), texto: contar(autor.qtd), livros: n.lidos.filter((l) => l.autor === autor.nome) });
+  if (autor?.qtd > 1 && autor.nome && autor.qtd > (n.autores[1]?.qtd ?? 0)) telas.push({ id: "autor", cor: "neutro", sobre: "quem você mais leu", titulo: nomeDePessoa(autor.nome), texto: contar(autor.qtd) + " da mesma autoria", livros: n.lidos.filter(l=>l.autor===autor.nome), celeste: {total:autor.qtd} });
   if (n.livroDoAno) {
-    const empate = n.lidos.filter((l) => l.nota === n.livroDoAno!.nota);
-    telas.push({ id: "favorito", cor: "rosa", sobre: "a maior nota do ano", titulo: empate.length > 1 ? contar(empate.length) : tituloLimpo(n.livroDoAno.titulo), nota: n.livroDoAno.nota, livros: empate });
+    const empate = n.lidos.filter(l=>l.nota===n.livroDoAno!.nota);
+    telas.push({ id: "favorito", cor: "azul", sobre: empate.length > 1 ? "a maior nota do ano, empatados" : "o livro de maior nota", titulo: empate.length > 1 ? contar(empate.length) : tituloLimpo(n.livroDoAno.titulo), nota: n.livroDoAno.nota, livros: empate, texto: empate.length > 1 ? "com a mesma nota" : nomeDePessoa(n.livroDoAno.autor) });
   }
-  if (extras.minutosFoco && extras.minutosFoco >= 30) telas.push({ id: "foco", cor: "areia", sobre: "no foco, você leu por", titulo: horas(extras.minutosFoco), texto: extras.sessoesFoco ? `em ${numero(extras.sessoesFoco)} ${extras.sessoesFoco === 1 ? "sessão" : "sessões"}` : undefined });
+  if (extras.minutosFoco && extras.minutosFoco > 0) telas.push({ id: "foco", cor: "areia", sobre: "no foco, você leu por", titulo: horas(extras.minutosFoco), texto: extras.sessoesFoco ? `${numero(extras.sessoesFoco)} ${extras.sessoesFoco === 1 ? "sessão registrada" : "sessões registradas"}` : undefined });
+  const formatos = n.porFormato.filter(f=>f.qtd>0).map(f=>({nome:f.nome,qtd:f.qtd}));
+  if (formatos.length) {
+    if (n.semFormato) formatos.push({nome:"sem formato registrado",qtd:n.semFormato});
+    telas.push({id:"formatos",cor:"oliva",sobre:"os formatos do ano",titulo:"histórias em todo formato",texto:contar(n.total),celeste:{formatos}});
+  }
+  if (extras.selos || extras.desafios) telas.push({id:"conquistas",cor:"rosa",sobre:"pequenas grandes vitórias",titulo:"suas conquistas",celeste:{selos:extras.selos,desafios:extras.desafios}});
   telas.push(resumoAno(n, extras));
   return telas;
 }
@@ -172,3 +202,4 @@ export function telasDoClube(d: DadosDoClubeNoAno): Tela[] {
   return telas;
 }
 const contarNotas = (n: number) => `${numero(n)} ${n === 1 ? "nota" : "notas"}`;
+

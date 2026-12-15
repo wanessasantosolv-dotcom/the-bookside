@@ -6,13 +6,14 @@ import { useModoEscuro } from "@/components/Aparencia";
 import { Painel, type Slide } from "@/components/compartilhar/Painel";
 import { paletaDe } from "@/components/compartilhar/paletas";
 import { ArteTela, Miolo } from "./ArteTela";
+import { ArteCelestial, paletaCelestial } from "./Celestial";
 import type { Tela } from "./telas";
 
 /*
  * A retrospectiva aberta: um assunto por tela, que passa com um toque, com as
  * setas ou arrastando. Serve para o mês e para o ano.
  */
-export function Historia({ telas, periodo, nome, edicao, vazio, fechar = "/journal", aoFechar }: { telas: Tela[]; periodo: string; nome: string; edicao?: string; vazio: string; fechar?: string; aoFechar?: () => void }) {
+export function Historia({ telas, periodo, nome, edicao, vazio, fechar = "/journal", aoFechar, celestial = false }: { telas: Tela[]; periodo: string; nome: string; edicao?: string; vazio: string; fechar?: string; aoFechar?: () => void; celestial?: boolean }) {
   const escuro = useModoEscuro();
   const [i, setI] = useState(0);
   const [compartilhando, setCompartilhando] = useState(false);
@@ -24,11 +25,11 @@ export function Historia({ telas, periodo, nome, edicao, vazio, fechar = "/journ
   const t = telas[indice] as Tela | undefined;
   const ultima = indice >= telas.length - 1;
   const resumo = telas.findIndex(x => x.id === "resumo");
-  const nomes: Record<string, string> = { resumo: "resumo completo", livros: "livros lidos", paginas: "páginas", favorito: "maior nota", genero: "gênero", andamento: "em andamento", mes: "melhor mês", autor: "autoria", foco: "tempo de foco" };
-  const modelos = resumo >= 0 ? [...telas.filter(x => x.id === "resumo"), ...telas.filter(x => x.id !== "resumo" && !!nomes[x.id]).slice(0, 6)] : [];
+  const nomes: Record<string, string> = { resumo: "resumo completo", livros: "livros lidos", paginas: "páginas", favorito: "maior nota", genero: "gênero", andamento: "em andamento", mes: "melhor mês", autor: "autoria", foco: "tempo de foco", abertura: "abertura", formatos: "formatos", conquistas: "conquistas" };
+  const modelos = resumo >= 0 ? [...telas.filter(x => x.id === "resumo"), ...telas.filter(x => x.id !== "resumo" && !!nomes[x.id]).slice(0, celestial ? telas.length : 6)] : [];
   if (t && !modelos.some(x => x.id === t.id)) modelos.push(t);
   const escolhido = modelos.find(x => x.id === modelo) ?? modelos[0] ?? t;
-  const slides: Slide[] = modelos.map(x => ({ id: x.id, nome: nomes[x.id] ?? x.sobre, arte: ({ ref, pal, formato }) => <ArteTela ref={ref} t={x} periodo={periodo} pal={pal} formato={formato} /> }));
+  const slides: Slide[] = modelos.map(x => ({ id: x.id, nome: nomes[x.id] ?? x.sobre, arte: ({ ref, pal, formato, modo }) => celestial ? <ArteCelestial ref={ref} t={x} periodo={periodo} pal={paletaCelestial(x.id, modo === "escuro")} formato={formato} /> : <ArteTela ref={ref} t={x} periodo={periodo} pal={pal} formato={formato} /> }));
   const passar = useCallback((d: 1 | -1) => setI((x) => Math.max(0, Math.min(telas.length - 1, Math.min(x, telas.length - 1) + d))), [telas.length]);
 
   useEffect(() => {
@@ -54,7 +55,8 @@ export function Historia({ telas, periodo, nome, edicao, vazio, fechar = "/journ
     return () => window.removeEventListener("keydown", tecla);
   }, [compartilhando, passar, aoFechar]);
 
-  const pal = paletaDe(t?.cor ?? "neutro", escuro ? "escuro" : "claro");
+  const pal = celestial && t ? paletaCelestial(t.id, escuro) : paletaDe(t?.cor ?? "neutro", escuro ? "escuro" : "claro");
+  const escalaArte = Math.min(area.w / 360, area.h / 640);
   return (
     <div className="fixed inset-0 z-50 flex justify-center font-sans transition-colors duration-300 motion-reduce:transition-none" style={{ background: pal.fundo, color: pal.texto }}>
       <div inert={compartilhando} className="flex h-full w-full max-w-[520px] flex-col px-6 pt-[max(14px,env(safe-area-inset-top))] pb-[max(20px,env(safe-area-inset-bottom))]">
@@ -87,8 +89,8 @@ export function Historia({ telas, periodo, nome, edicao, vazio, fechar = "/journ
             else if (telas.length > 1) passar(e.clientX - e.currentTarget.getBoundingClientRect().left < area.w * 0.3 ? -1 : 1);
           }}
         >
-          <div aria-live="polite">
-            {t && area.h ? <Miolo key={t.id} t={t} pal={pal} w={area.w} h={area.h} /> : null}
+          <div aria-live="polite" style={celestial && t ? {height: area.h, display: "flex", alignItems: "center", justifyContent: "center"} : undefined}>
+            {t && area.h ? celestial ? <div style={{width:360*escalaArte,height:640*escalaArte,flex:"none"}}><div style={{width:360, transform: `scale(${escalaArte})`,transformOrigin:"top left"}}><ArteCelestial key={t.id} t={t} periodo={periodo} pal={pal} formato="story"/></div></div> : <Miolo key={t.id} t={t} pal={pal} w={area.w} h={area.h} /> : null}
             {!t ? <p className="text-[22px] leading-snug font-medium">{vazio}</p> : null}
           </div>
         </div>
@@ -103,7 +105,7 @@ export function Historia({ telas, periodo, nome, edicao, vazio, fechar = "/journ
               )) : null}
               {edicao ? <Link href={edicao} className="flex min-h-11 items-center text-[15px] font-semibold">ler a edição</Link> : null}
             </span>
-            <button type="button" onClick={() => { setModelo(resumo >= 0 ? "resumo" : t.id); setCompartilhando(true); }} className="h-12 rounded-full px-6 text-[15px] font-semibold" style={{ background: pal.acento, color: pal.fundo }}>compartilhar</button>
+            <button type="button" onClick={() => { setModelo(celestial ? t.id : resumo >= 0 ? "resumo" : t.id); setCompartilhando(true); }} className="h-12 rounded-full px-6 text-[15px] font-semibold" style={{ background: pal.acento, color: pal.fundo }}>compartilhar</button>
           </footer>
         ) : null}
       </div>
@@ -115,10 +117,11 @@ export function Historia({ telas, periodo, nome, edicao, vazio, fechar = "/journ
               <h2 className="text-[22px] font-bold tracking-[-.02em]">compartilhar</h2>
               <button type="button" autoFocus onClick={() => setCompartilhando(false)} className="min-h-11 text-[15px] font-semibold text-bordo">fechar</button>
             </header>
-            <Painel nome={`retrospectiva-${nome}-${escolhido.id}`} versao={JSON.stringify([nome, periodo, escolhido.id, escolhido.titulo, escolhido.texto, escolhido.escrito, escolhido.nota, escolhido.resumo, escolhido.livros?.map(l => [l.id, l.titulo, l.capa])])} corInicial={escolhido.cor} escala={0.94} slides={slides} atual={escolhido.id} escolher={setModelo} permitirCopiar />
+            <Painel nome={`retrospectiva-${nome}-${escolhido.id}`} versao={JSON.stringify([nome, periodo, escolhido.id, escolhido.titulo, escolhido.texto, escolhido.escrito, escolhido.nota, escolhido.resumo, escolhido.celeste, escolhido.livros?.map(l => [l.id, l.titulo, l.capa])])} corInicial={escolhido.cor} escala={0.94} mostrarCores={!celestial} slides={slides} atual={escolhido.id} escolher={setModelo} permitirCopiar />
           </div>
         </div>
       ) : null}
     </div>
   );
 }
+

@@ -1,7 +1,7 @@
 "use client";
 
 import { useParams } from "next/navigation";
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { useEdicao } from "@/components/journal/useEdicao";
 import { useHidratado } from "@/components/PerfilHidratacao";
@@ -10,6 +10,8 @@ import { telasDoAno, telasDoMes } from "@/components/retrospectiva/telas";
 import { lerChave } from "@/lib/journal";
 import { calcularNumeros } from "@/lib/numeros";
 import { usePerfil } from "@/lib/perfil-store";
+import { useMeuId } from "@/lib/social";
+import { supabase } from "@/lib/supabase";
 
 function DoMes({ chave }: { chave: string }) {
   const livros = usePerfil((s) => s.livros);
@@ -22,6 +24,21 @@ function DoMes({ chave }: { chave: string }) {
 function DoAno({ ano }: { ano: number }) {
   const livros = usePerfil((s) => s.livros);
   const meta = usePerfil((s) => s.meta);
+  const selosGuardados = usePerfil((s) => s.selosLiterarios);
+  const eu = useMeuId();
+  const [contagemDesafios, setContagemDesafios] = useState<{ eu: string; ano: number; qtd: number } | null>(null);
+  const selos = useMemo(() => Object.values(selosGuardados ?? {}).filter(s => !s.retiradoEm && new Date(s.registradoEm).getFullYear() === ano).length, [selosGuardados, ano]);
+  useEffect(() => {
+    if (!eu || !supabase || ano < 1900 || ano > new Date().getFullYear()) return;
+    let ativo = true;
+    const inicio = new Date(ano, 0, 1).toISOString();
+    const fim = new Date(ano + 1, 0, 1).toISOString();
+    void supabase.from("desafio_participantes").select("desafio_id", { count: "exact", head: true }).eq("usuario_id", eu).gte("concluido_em", inicio).lt("concluido_em", fim).then(({ count, error }) => {
+      if (ativo && !error && count !== null) setContagemDesafios({ eu, ano, qtd: count });
+    });
+    return () => { ativo = false; };
+  }, [eu, ano]);
+  const desafios = contagemDesafios?.eu === eu && contagemDesafios?.ano === ano ? contagemDesafios.qtd : undefined;
   const atual = new Date().getFullYear();
   const aberto = ano <= atual && ano >= 1900;
   // o tempo no foco no ano, somando as sessões guardadas nos livros
@@ -30,8 +47,8 @@ function DoAno({ ano }: { ano: number }) {
     return { minutosFoco: sessoes.reduce((t, x) => t + (x.minutos ?? 0), 0), sessoesFoco: sessoes.length };
   }, [livros, ano]);
   // a meta guardada é a do ano corrente
-  const telas = useMemo(() => (aberto ? telasDoAno(calcularNumeros(livros, ano === new Date().getFullYear() ? meta : null, ano), foco) : []), [aberto, livros, meta, ano, foco]);
-  return <Historia telas={telas} nome={String(ano)} periodo={`seu ${ano}${ano === atual ? " · até agora" : ""}`} fechar={`/journal?ano=${ano}`} vazio={aberto ? `nenhuma leitura concluída em ${ano}.` : `a retrospectiva de ${ano} ainda não abriu.`} />;
+  const telas = useMemo(() => (aberto ? telasDoAno(calcularNumeros(livros, ano === new Date().getFullYear() ? meta : null, ano), { ...foco, selos, desafios }) : []), [aberto, livros, meta, ano, foco, selos, desafios]);
+  return <Historia celestial telas={telas} nome={String(ano)} periodo={`seu ${ano}${ano === atual ? " · até agora" : ""}`} fechar={`/journal?ano=${ano}`} vazio={aberto ? `nenhuma leitura concluída em ${ano}.` : `a retrospectiva de ${ano} ainda não abriu.`} />;
 }
 
 /** /retrospectivas/2026 (o ano) e /retrospectivas/2026-11 (o mês) */
@@ -44,3 +61,4 @@ export default function RetrospectivaPage() {
     </AppShell>
   );
 }
+

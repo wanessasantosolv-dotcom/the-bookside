@@ -16,7 +16,7 @@ export type Slide = {
   nome: string;
   /** PNG só do cartão, com fundo transparente */
   adesivo?: boolean;
-  arte: (p: { ref: RefObject<HTMLDivElement | null>; pal: Paleta; formato: Formato }) => ReactNode;
+  arte: (p: { ref: RefObject<HTMLDivElement | null>; pal: Paleta; formato: Formato; modo?: Modo }) => ReactNode;
 };
 /** a setinha que mostra que tem mais modelos para o lado */
 function Seta({ lado, aoClicar }: { lado: "esquerda" | "direita"; aoClicar: () => void }) {
@@ -85,7 +85,7 @@ export function Painel({ nome, versao, corInicial, corDaCapa, impedido, arrastar
   const trilho = useRef<HTMLDivElement>(null);
   const parada = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const inicio = useRef<number | null>(null);
-  const chave = [versao, ativo.id, formato, pal.fundo, tentativa].join("|");
+  const chave = [versao, ativo.id, formato, modo, pal.fundo, tentativa].join("|");
 
   useEffect(() => {
     if (impedido) return;
@@ -214,10 +214,10 @@ export function Painel({ nome, versao, corInicial, corDaCapa, impedido, arrastar
             >
               {s.adesivo ? (
                 <div inert style={{ position: "absolute", left: "50%", top: "50%", width: 316, transform: `translate(-50%, -50%) scale(${Math.min(0.92, (larg - 24) / 316)})` }}>
-                  {s.arte({ ref: noMeio ? ref : sobra, pal, formato })}
+                  {s.arte({ ref: noMeio ? ref : sobra, pal, formato, modo })}
                 </div>
               ) : (
-                <div inert style={{ width: 360, transform: `scale(${e})`, transformOrigin: "top left" }}>{s.arte({ ref: noMeio ? ref : sobra, pal, formato })}</div>
+                <div inert style={{ width: 360, transform: `scale(${e})`, transformOrigin: "top left" }}>{s.arte({ ref: noMeio ? ref : sobra, pal, formato, modo })}</div>
               )}
             </div>
           );
@@ -271,3 +271,4 @@ export function Painel({ nome, versao, corInicial, corDaCapa, impedido, arrastar
     </>
   );
 }
+
