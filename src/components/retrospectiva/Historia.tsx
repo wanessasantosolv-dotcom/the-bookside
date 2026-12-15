@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useModoEscuro } from "@/components/Aparencia";
-import { Painel } from "@/components/compartilhar/Painel";
+import { Painel, type Slide } from "@/components/compartilhar/Painel";
 import { paletaDe } from "@/components/compartilhar/paletas";
 import { ArteTela, Miolo } from "./ArteTela";
 import type { Tela } from "./telas";
@@ -16,12 +16,19 @@ export function Historia({ telas, periodo, nome, edicao, vazio, fechar = "/journ
   const escuro = useModoEscuro();
   const [i, setI] = useState(0);
   const [compartilhando, setCompartilhando] = useState(false);
+  const [modelo, setModelo] = useState("");
   const [area, setArea] = useState({ w: 0, h: 0 });
   const palco = useRef<HTMLDivElement>(null);
   const toque = useRef<number | null>(null);
   const indice = Math.min(i, Math.max(0, telas.length - 1));
   const t = telas[indice] as Tela | undefined;
   const ultima = indice >= telas.length - 1;
+  const resumo = telas.findIndex(x => x.id === "resumo");
+  const nomes: Record<string, string> = { resumo: "resumo completo", livros: "livros lidos", paginas: "páginas", favorito: "maior nota", genero: "gênero", andamento: "em andamento", mes: "melhor mês", autor: "autoria", foco: "tempo de foco" };
+  const modelos = resumo >= 0 ? [...telas.filter(x => x.id === "resumo"), ...telas.filter(x => x.id !== "resumo" && !!nomes[x.id]).slice(0, 6)] : [];
+  if (t && !modelos.some(x => x.id === t.id)) modelos.push(t);
+  const escolhido = modelos.find(x => x.id === modelo) ?? modelos[0] ?? t;
+  const slides: Slide[] = modelos.map(x => ({ id: x.id, nome: nomes[x.id] ?? x.sobre, arte: ({ ref, pal, formato }) => <ArteTela ref={ref} t={x} periodo={periodo} pal={pal} formato={formato} /> }));
   const passar = useCallback((d: 1 | -1) => setI((x) => Math.max(0, Math.min(telas.length - 1, Math.min(x, telas.length - 1) + d))), [telas.length]);
 
   useEffect(() => {
@@ -57,7 +64,8 @@ export function Historia({ telas, periodo, nome, edicao, vazio, fechar = "/journ
           </div>
         ) : null}
         <header className="flex h-14 flex-none items-center justify-between">
-          <h1 className="text-[15px] font-semibold">{periodo}</h1>
+          <h1 className="min-w-0 truncate text-[15px] font-semibold">{periodo}</h1>
+          {resumo >= 0 && t?.id !== "resumo" ? <button type="button" onClick={() => setI(resumo)} className="ml-auto min-h-11 px-3 text-[13px] font-semibold underline underline-offset-4">resumo</button> : null}
           {aoFechar ? (
             <button type="button" onClick={aoFechar} aria-label="Fechar retrospectiva" className="-mr-3 grid size-11 place-items-center">
               <svg aria-hidden width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg>
@@ -95,11 +103,11 @@ export function Historia({ telas, periodo, nome, edicao, vazio, fechar = "/journ
               )) : null}
               {edicao ? <Link href={edicao} className="flex min-h-11 items-center text-[15px] font-semibold">ler a edição</Link> : null}
             </span>
-            <button type="button" onClick={() => setCompartilhando(true)} className="h-12 rounded-full px-6 text-[15px] font-semibold" style={{ background: pal.acento, color: pal.fundo }}>compartilhar</button>
+            <button type="button" onClick={() => { setModelo(resumo >= 0 ? "resumo" : t.id); setCompartilhando(true); }} className="h-12 rounded-full px-6 text-[15px] font-semibold" style={{ background: pal.acento, color: pal.fundo }}>compartilhar</button>
           </footer>
         ) : null}
       </div>
-      {compartilhando && t ? (
+      {compartilhando && escolhido ? (
         <div className="absolute inset-0 z-10 flex flex-col justify-end lg:flex-row">
           <button type="button" aria-label="Fechar compartilhar" tabIndex={-1} onClick={() => setCompartilhando(false)} className="absolute inset-0 bg-black/40" />
           <div role="dialog" aria-modal="true" aria-label="Compartilhar" className="relative flex max-h-full w-full animate-subir flex-col overflow-y-auto rounded-t-3xl bg-creme px-5 text-ameixa lg:h-full lg:max-w-[440px] lg:rounded-none">
@@ -107,7 +115,7 @@ export function Historia({ telas, periodo, nome, edicao, vazio, fechar = "/journ
               <h2 className="text-[22px] font-bold tracking-[-.02em]">compartilhar</h2>
               <button type="button" autoFocus onClick={() => setCompartilhando(false)} className="min-h-11 text-[15px] font-semibold text-bordo">fechar</button>
             </header>
-            <Painel nome={`retrospectiva-${nome}-${t.id}`} versao={`${nome}-${t.id}-${t.titulo ?? t.escrito}-${t.livros?.length ?? 0}`} corInicial={t.cor} escala={0.94} arte={({ ref, pal: p, formato }) => <ArteTela ref={ref} t={t} periodo={periodo} pal={p} formato={formato} />} />
+            <Painel nome={`retrospectiva-${nome}-${escolhido.id}`} versao={JSON.stringify([nome, periodo, escolhido.id, escolhido.titulo, escolhido.texto, escolhido.escrito, escolhido.nota, escolhido.resumo, escolhido.livros?.map(l => [l.id, l.titulo, l.capa])])} corInicial={escolhido.cor} escala={0.94} slides={slides} atual={escolhido.id} escolher={setModelo} permitirCopiar />
           </div>
         </div>
       ) : null}
