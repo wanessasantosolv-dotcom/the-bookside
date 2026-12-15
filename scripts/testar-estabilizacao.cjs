@@ -244,3 +244,64 @@ test("clubes: validade dos convites e avaliações ausentes", () => {
   assert.equal(media([null, undefined, 0]), null);
   assert.equal(media([4, null, 0, 5]), 4.5);
 });
+
+
+test("catálogo: título em português encontra o original mesmo com muitos resultados", async (t) => {
+  const { buscaDoApp, traducoesDoTitulo } = require("../src/lib/catalogo.ts");
+  assert.deepEqual(await traducoesDoTitulo("Um Teto Todo Seu"), [{ titulo: "A Room of One's Own", autor: "Virginia Woolf" }]);
+  const volume = (id, title, authors, language, thumbnail) => ({ id, volumeInfo: { title, authors, language, imageLinks: thumbnail ? { thumbnail } : undefined }});
+  const buscadas = [];
+  t.mock.method(globalThis, "fetch", async (entrada) => {
+    const url = new URL(entrada, "https://bookside.example");
+    if (url.hostname === "openlibrary.org") return Response.json({ docs: [] });
+    assert.equal(url.pathname, "/api/livros");
+    const q = url.searchParams.get("q");
+    buscadas.push(q);
+    if (q.includes("A Room of One's Own")) return Response.json({ items: [
+      volume("errado", "A Room of One's Own", ["Outra Autora"], "en", "https://capas.example/errada.jpg"),
+      volume("original", "A Room of One's Own", ["Virginia Woolf"], "en", "https://capas.example/original.jpg"),
+    ] });
+    return Response.json({ items: [
+      volume("pt", "Um Teto Todo Seu", ["Virginia Woolf"], "pt"),
+      volume("pt-capa", "Um Teto Todo Seu", ["Virginia Woolf"], "pt", "https://capas.example/pt.jpg"),
+      ...[1,2,3,4].map(i => volume("outro"+i, "Outro livro "+i, ["Outra Autora"], "pt")),
+    ] });
+  });
+  const livros = await buscaDoApp("Um Teto Todo Seu");
+  assert.equal(livros[0].id, "gb-pt-capa");
+  assert.equal(livros[1].id, "gb-original");
+  assert(!livros.some(l => l.id === "gb-errado"));
+  assert(buscadas.some(q => q.includes("A Room of One's Own")));
+});
+
+test("catálogo: as traduções também são descobertas por apelidos do Wikidata", async (t) => {
+  const { traducoesDoTitulo } = require("../src/lib/catalogo.ts");
+  t.mock.method(globalThis, "fetch", async (entrada) => {
+    const url = new URL(entrada);
+    assert.equal(url.hostname, "www.wikidata.org");
+    if (url.searchParams.get("action") === "wbsearchentities") return Response.json({search:[{id:"Q1"}]});
+    if (url.searchParams.get("ids") === "Q1") return Response.json({entities:{Q1:{
+      labels:{pt:{value:"Título alternativo"},en:{value:"Original title"}},
+      aliases:{pt:[{value:"Título pesquisado"}]},
+      claims:{P50:[{mainsnak:{datavalue:{value:{id:"Q2"}}}}]},
+    }}});
+    return Response.json({entities:{Q2:{labels:{en:{value:"Example Author"}}}}});
+  });
+  const alternativas = await traducoesDoTitulo("Título pesquisado");
+  assert.deepEqual(alternativas[0], {titulo:"Original title",autor:"Example Author"});
+});
+
+test("catálogo: aceita capas claras em proporções válidas e rejeita imagens minúsculas", async (t) => {
+  const { pareceCapa } = require("../src/lib/catalogo.ts");
+  const original = globalThis.Image;
+  t.after(() => { if (original === undefined) delete globalThis.Image; else globalThis.Image = original; });
+  globalThis.Image = class {
+    set src(url) {
+      this.naturalWidth = url.includes("minima") ? 1 : 100;
+      this.naturalHeight = url.includes("minima") ? 1 : 125;
+      queueMicrotask(() => this.onload());
+    }
+  };
+  assert(await pareceCapa("https://capas.example/clara.jpg"));
+  assert.equal(await pareceCapa("https://capas.example/minima.jpg"), false);
+});
