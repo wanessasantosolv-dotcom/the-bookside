@@ -14,18 +14,38 @@ export type Tela = {
   /** o que a pessoa escreveu (resenha), no lugar do título */
   escrito?: string;
   nota?: number;
+  resumo?: { indicadores: { valor: string; rotulo: string }[]; destaques: { valor: string; rotulo: string }[] };
   livros?: Pick<LivroSalvo, "id" | "titulo" | "capa">[];
 };
 
 const paginas = (n: number) => `${numero(n)} ${n === 1 ? "página" : "páginas"}`;
 const cortar = (t: string, max: number) => (t.length <= max ? t : `${t.slice(0, t.lastIndexOf(" ", max) > max / 2 ? t.lastIndexOf(" ", max) : max).replace(/[\s,.;:]+$/, "")}…`);
 
+const n1 = (n: number) => n.toLocaleString("pt-BR", { maximumFractionDigits: 1, minimumFractionDigits: 1 });
+const lider = (itens: { nome: string; qtd: number }[]) => itens[0] && itens[0].qtd > (itens[1]?.qtd ?? 0) ? itens[0].nome : undefined;
+function resumoMes(ed: Edicao): Tela {
+  const n = ed.numeros;
+  const fav = ed.favoritos.filter(l => !!l.nota);
+  const indicadores = [{ valor: numero(n.livros), rotulo: "livros lidos" }];
+  if (n.paginasConhecidas) indicadores.push({ valor: numero(n.paginas), rotulo: n.paginasConhecidas < n.livros ? "páginas conhecidas" : "páginas" });
+  if (n.media !== null) indicadores.push({ valor: n1(n.media), rotulo: "nota média" });
+  if (ed.ritmo.confiavel) indicadores.push({ valor: numero(n.diasLeitura), rotulo: "dias de leitura" });
+  else if (ed.andamento.length) indicadores.push({ valor: numero(ed.andamento.length), rotulo: "em andamento" });
+  const destaques = [];
+  if (fav.length) destaques.push({ rotulo: "maior nota", valor: fav.length > 1 ? `${n1(fav[0].nota!)} · ${contar(fav.length)}` : tituloLimpo(fav[0].titulo) });
+  const genero = lider(ed.generos);
+  if (genero) destaques.push({ rotulo: "gênero mais lido", valor: genero });
+  const autor = lider(ed.autores.map(a => ({ nome: a.nome, qtd: a.livros.length })).sort((a,b) => b.qtd-a.qtd));
+  if (autor) destaques.push({ rotulo: "autoria mais lida", valor: autor });
+  return { id: "resumo", cor: "vinho", sobre: "meu mês em livros", titulo: ed.nome, resumo: { indicadores, destaques }, livros: [...fav, ...ed.concluidos.filter(l => !fav.includes(l)), ...ed.andamento].slice(0, 5) };
+}
+
 /** as telas de um mês; assunto sem dado não vira tela */
 export function telasDoMes(ed: Edicao, todos: LivroSalvo[]): Tela[] {
   const n = ed.numeros;
   if (!n.livros)
     return ed.andamento.length
-      ? [{ id: "andamento", cor: "azul", sobre: `em ${ed.nome.toLowerCase()}, você seguiu lendo`, titulo: contar(ed.andamento.length), livros: ed.andamento }]
+      ? [{ id: "andamento", cor: "azul", sobre: `em ${ed.nome.toLowerCase()}, você seguiu lendo`, titulo: contar(ed.andamento.length), livros: ed.andamento }, resumoMes(ed)]
       : [];
   const telas: Tela[] = [{ id: "livros", cor: "azul", sobre: `em ${ed.nome.toLowerCase()}, você terminou`, titulo: contar(n.livros), livros: ed.concluidos }];
   if (n.paginas) {
@@ -44,12 +64,35 @@ export function telasDoMes(ed: Edicao, todos: LivroSalvo[]): Tela[] {
   const resenhas = margensDoMes(todos, ed).resenhas.filter((r) => !r.livro.resenhaSpoiler);
   const escolhida = resenhas.find((r) => favoritos.some((f) => f.id === r.livro.id)) ?? resenhas[0];
   if (escolhida) telas.push({ id: "escrito", cor: "neutro", sobre: "o que você escreveu", escrito: cortar(escolhida.texto, 180), texto: `sobre ${tituloLimpo(escolhida.livro.titulo)}` });
+  telas.push(resumoMes(ed));
   return telas;
 }
 
 /** o que vem de fora dos números de livros: o tempo no foco */
 export type ExtrasDoAno = { minutosFoco?: number; sessoesFoco?: number };
 const horas = (min: number) => (min < 60 ? `${min} min` : `${numero(Math.round(min / 60))} ${Math.round(min / 60) === 1 ? "hora" : "horas"}`);
+
+function resumoAno(n: Numeros, extras: ExtrasDoAno): Tela {
+  const indicadores = [{ valor: numero(n.total), rotulo: "livros lidos" }];
+  if (n.paginasConhecidas) indicadores.push({ valor: numero(n.paginas), rotulo: n.paginasConhecidas < n.total ? "páginas conhecidas" : "páginas" });
+  if (n.media !== null) indicadores.push({ valor: n1(n.media), rotulo: "nota média" });
+  if (extras.minutosFoco) indicadores.push({ valor: horas(extras.minutosFoco), rotulo: "tempo no foco" });
+  else if (n.meta) indicadores.push({ valor: `${numero(n.total)}/${numero(n.meta)}`, rotulo: "meta anual" });
+  const destaques = [];
+  if (n.livroDoAno) {
+    const empates = n.lidos.filter(l => l.nota === n.livroDoAno!.nota);
+    destaques.push({ rotulo: "maior nota", valor: empates.length > 1 ? `${n1(n.livroDoAno.nota!)} · ${contar(empates.length)}` : tituloLimpo(n.livroDoAno.titulo) });
+  }
+  const genero = lider(n.generos.filter(g => g.nome !== "sem gênero"));
+  if (genero) destaques.push({ rotulo: "gênero mais lido", valor: genero });
+  const meses = n.porMes.filter(m => m.livros && m.livros === n.maisForte?.livros);
+  if (meses.length === 1) destaques.push({ rotulo: "mês mais lido", valor: meses[0].mes });
+  else {
+    const autor = lider(n.autores);
+    if (autor) destaques.push({ rotulo: "autoria mais lida", valor: autor });
+  }
+  return { id: "resumo", cor: "vinho", sobre: "meu ano em livros", titulo: String(n.ano), resumo: { indicadores, destaques }, livros: [...n.maisAmados, ...n.lidos.filter(l => !n.maisAmados.includes(l))].slice(0, 5) };
+}
 
 /** as telas do ano: abre com o ano, passa pelos assuntos que têm dado e fecha olhando para o próximo */
 export function telasDoAno(n: Numeros, extras: ExtrasDoAno = {}): Tela[] {
@@ -73,7 +116,7 @@ export function telasDoAno(n: Numeros, extras: ExtrasDoAno = {}): Tela[] {
     telas.push({ id: "favorito", cor: "rosa", sobre: "a maior nota do ano", titulo: empate.length > 1 ? contar(empate.length) : tituloLimpo(n.livroDoAno.titulo), nota: n.livroDoAno.nota, livros: empate });
   }
   if (extras.minutosFoco && extras.minutosFoco >= 30) telas.push({ id: "foco", cor: "areia", sobre: "no foco, você leu por", titulo: horas(extras.minutosFoco), texto: extras.sessoesFoco ? `em ${numero(extras.sessoesFoco)} ${extras.sessoesFoco === 1 ? "sessão" : "sessões"}` : undefined });
-  telas.push({ id: "fim", cor: "bordo", sobre: `${contar(n.total)}${n.paginas ? `, ${paginas(n.paginas)}` : ""}`, titulo: `que ${n.ano + 1} venha com mais livros`, texto: "que bom ler com você" });
+  telas.push(resumoAno(n, extras));
   return telas;
 }
 
