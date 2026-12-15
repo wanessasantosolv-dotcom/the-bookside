@@ -142,9 +142,9 @@ export function CalendarioDeLeitura({ livros, anoSelecionado, compacto = false }
                 <CapaLivro titulo={exibidos[0].titulo} capa={exibidos[0].capa} cor={corDoLivro(exibidos[0].id)} className="!h-full !w-full !rounded-none !shadow-none [&_img]:!object-cover"/>
               </Link>
             ) : exibidos.length > 1 ? (
-              <div className="absolute inset-0 grid gap-px" style={{gridTemplateColumns: `repeat(${exibidos.length}, minmax(0, 1fr))`}}>
+              <div className="absolute inset-0 grid gap-px" style={{gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gridTemplateRows: `repeat(${Math.ceil(exibidos.length / 2)}, minmax(0, 1fr))`}}>
                 {exibidos.map((l,i) => (
-                  <Link key={`${l.id}-${i}`} href={`/livro/${l.id}`} title={l.titulo} aria-label={l.titulo} className="h-full min-w-0 overflow-hidden">
+                  <Link key={`${l.id}-${i}`} href={`/livro/${l.id}`} title={l.titulo} aria-label={l.titulo} className={`h-full min-h-0 min-w-0 overflow-hidden ${exibidos.length > 2 && exibidos.length % 2 === 1 && i === exibidos.length - 1 ? "col-span-2" : ""}`}>
                     <CapaLivro titulo={l.titulo} capa={l.capa} cor={corDoLivro(l.id)} className="!h-full !w-full !rounded-none !shadow-none [&_img]:!object-cover"/>
                   </Link>
                 ))}
