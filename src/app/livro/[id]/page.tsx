@@ -233,6 +233,7 @@ export default function LivroPage() {
   const [editandoInfo, setEditandoInfo] = useState(false);
   const [tituloEditado, setTituloEditado] = useState("");
   const [autorEditado, setAutorEditado] = useState("");
+  const [paginasEditadas, setPaginasEditadas] = useState("");
   // saindo da página depois de tirar o livro: não mostra "não encontrado" no meio do caminho
   const [saindo, setSaindo] = useState(false);
   const [perguntarTermino, setPerguntarTermino] = useState(false);
@@ -484,7 +485,7 @@ export default function LivroPage() {
                     livro.autor
                   )}
                 </p>
-                {salvo ? <button type="button" onClick={() => { setTituloEditado(livro.titulo); setAutorEditado(livro.autor ?? ""); setEditandoInfo(true); }} className="mt-2 inline-flex min-h-9 items-center gap-1.5 text-xs font-medium text-bordo hover:underline"><svg aria-hidden width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20h9M16 4l4 4-11 11-5 1 1-5z"/></svg>Editar informações</button> : null}
+                {salvo ? <button type="button" onClick={() => { setTituloEditado(livro.titulo); setAutorEditado(livro.autor ?? ""); setPaginasEditadas(String(livro.paginas ?? "")); setEditandoInfo(true); }} className="mt-2 inline-flex min-h-9 items-center gap-1.5 text-xs font-medium text-bordo hover:underline"><svg aria-hidden width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20h9M16 4l4 4-11 11-5 1 1-5z"/></svg>Editar informações</button> : null}
                 {livro.ano ? <p className="mt-1 text-xs text-tinta-suave">{livro.ano}</p> : null}
                 {mediaApp !== null ? (
                   <p className="mt-3 flex items-baseline gap-1.5">
@@ -599,9 +600,11 @@ export default function LivroPage() {
           <div className="grid gap-4">
             <label className="grid gap-1.5 text-sm">Título<input autoFocus className="min-h-11 w-full rounded-md border border-linha bg-creme px-3 text-sm" value={tituloEditado} onChange={(e) => setTituloEditado(e.target.value)} maxLength={300}/></label>
             <label className="grid gap-1.5 text-sm">Autor<input className="min-h-11 w-full rounded-md border border-linha bg-creme px-3 text-sm" value={autorEditado} onChange={(e) => setAutorEditado(e.target.value)} maxLength={200}/></label>
+            <label className="grid gap-1.5 text-sm">Páginas da minha edição<input type="number" inputMode="numeric" min={1} max={100000} step={1} className="min-h-11 w-full rounded-md border border-linha bg-creme px-3 text-sm" value={paginasEditadas} onChange={(e) => setPaginasEditadas(e.target.value)} /></label>
+            {paginasEditadas && Number(paginasEditadas) < (livro.paginaAtual ?? 0) ? <p role="alert" className="text-xs text-bordo">O total não pode ser menor que a página atual. Ajuste seu progresso primeiro.</p> : null}
             <p className="text-xs text-cinza">As alterações ficam na sua estante pessoal.</p>
           </div>
-          <footer><button type="button" onClick={() => setEditandoInfo(false)}>Cancelar</button><button type="button" disabled={!tituloEditado.trim()} onClick={() => { editarLivro(base, { titulo: tituloEditado.trim(), autor: autorEditado.trim() }); setEditandoInfo(false); }}>Salvar alterações</button></footer>
+          <footer><button type="button" onClick={() => setEditandoInfo(false)}>Cancelar</button><button type="button" disabled={!tituloEditado.trim() || (!!paginasEditadas && (!Number.isInteger(Number(paginasEditadas)) || Number(paginasEditadas) < Math.max(1, livro.paginaAtual ?? 0) || Number(paginasEditadas) > 100000))} onClick={() => { editarLivro(base, { titulo: tituloEditado.trim(), autor: autorEditado.trim(), ...(paginasEditadas ? { paginas: Number(paginasEditadas) } : {}) }); setEditandoInfo(false); }}>Salvar alterações</button></footer>
         </PainelContextual>
       ) : null}
       {trocandoCapa ? (
