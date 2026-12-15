@@ -545,7 +545,7 @@ export async function reagirLeitura(dono: string, livro: { id: string; titulo: s
 export async function minhasReacoesDeLeitura(donos: string[]): Promise<{ dono: string; livro: string; emoji: string }[]> {
   const eu = meuId();
   if (!eu || !donos.length) return [];
-  const { data, error } = await db().from("reacoes_leituras").select("dono,livro,emoji").eq("autor", eu).in("dono", donos);
+  const { data, error } = await db().from("reacoes_leituras").select("dono,livro,emoji").eq("autor", eu).in("dono", donos).gte("criado_em", new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString());
   return error ? [] : (data ?? []);
 }
 
