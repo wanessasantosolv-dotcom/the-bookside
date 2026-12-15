@@ -10,19 +10,23 @@ const useContador = create<{ n: number }>(() => ({ n: 0 }));
 
 let ultimaBusca = 0;
 let buscando = false;
+let versao = 0;
+let pendente = false;
 
 async function atualizarContador(desde: string | null, forcar = false) {
-  if (buscando) return;
+  if (buscando) { if (forcar) pendente = true; return; }
   if (!forcar && Date.now() - ultimaBusca < 60_000) return;
   buscando = true;
+  const atual = versao;
   try {
     const n = await contarNovidades(desde);
     ultimaBusca = Date.now();
-    useContador.setState({ n });
+    if (atual === versao) useContador.setState({ n });
   } catch {
     /* sem rede ou sem nuvem: o sininho só não acende */
   } finally {
     buscando = false;
+    if (pendente) { pendente = false; void atualizarContador(usePerfil.getState().novidadesVistasEm, true); }
   }
 }
 
@@ -82,6 +86,7 @@ export function useNovidadesNovas() {
 
 /** zera o contador na hora (ao abrir a tela de novidades) */
 export function zerarNovidades() {
+  versao++;
   useContador.setState({ n: 0 });
 }
 
