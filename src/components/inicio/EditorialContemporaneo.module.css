@@ -823,3 +823,11 @@
 .painel footer { margin-top:8px; padding-top:12px; }
 .painel footer button:last-child { min-height:44px; font-size:13px; }
 @media(min-width:760px) { .painel { width:min(416px,calc(100vw - 32px)); padding:20px; } }
+
+@media (max-width: 759px) {
+  .painel { bottom: var(--painel-base, 0px); max-height: var(--painel-altura, 92dvh); }
+  .painel header h2 { min-width: 0; overflow-wrap: anywhere; }
+  .painel header > button { flex-shrink: 0; }
+  .painel footer { flex-wrap: wrap; }
+  .painel :is(input, textarea, select) { max-width: 100%; font-size: 16px; }
+}
