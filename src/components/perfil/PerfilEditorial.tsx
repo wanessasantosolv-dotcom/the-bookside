@@ -400,7 +400,7 @@ export function PerfilEditorial({
               </div>
             </div>
           ) : aba === "jornada" ? (
-            <div className="mx-auto max-w-[900px] pt-2 lg:pt-3">{conteudoAba.jornada}</div>
+            <div className="mx-auto max-w-[900px] pt-2 lg:pt-3">{proprio && p.livros.some(l => l.amei) ? <div className="mb-6"><Secao id="t-amei" nome="livros que amei" acao={<Link href="/estantes/todos?filtro=amei" className={linkSecao}>ver todos</Link>}><ul className="flex gap-2.5 overflow-x-auto pb-2">{p.livros.filter(l => l.amei).slice(0, 8).map(l => <li key={l.id} className="w-[76px] flex-none"><Link href={`/livro/${l.id}`} aria-label={l.titulo}><CapaAuto livro={l} className="aspect-[2/3] w-full [&>span:last-child]:hidden" /></Link></li>)}</ul></Secao></div> : null}{conteudoAba.jornada}</div>
           ) : (
             <div className="mx-auto max-w-[900px] pt-5 lg:pt-6">
               {aba === "resenhas" ? <button type="button" onClick={() => abrir("geral")} className="mb-3 min-h-10 text-[14px] font-semibold text-[var(--acc)]">← voltar ao perfil</button> : null}
