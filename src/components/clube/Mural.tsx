@@ -56,8 +56,8 @@ function Escrever({ aoPublicar }: { aoPublicar: () => void }) {
     >
       <div className="flex items-center gap-2.5">
         {eus ? <span className="flex-none pl-1"><Avatar pessoa={eus} tamanho={30} /></span> : null}
-        <CampoComMencoes participantes={participantes} value={texto} onChange={setTexto} rows={texto.length > 40 || texto.includes("\n") ? 3 : 1} maxLength={2000} placeholder="o que você achou?" className="min-h-10 min-w-0 flex-1 resize-none bg-transparent py-2 text-[14px] leading-relaxed outline-none placeholder:text-cinza focus-visible:outline-none!" />
-        <button type="submit" disabled={ocupado || !texto.trim() || faltaPagina} aria-label="Publicar recado" className="grid size-10 flex-none place-items-center self-end rounded-full bg-bordo text-creme disabled:opacity-60">
+        <CampoComMencoes participantes={participantes} value={texto} onChange={setTexto} rows={texto.length > 40 || texto.includes("\n") ? 3 : 1} maxLength={2000} placeholder="o que você achou?" className="min-h-10 min-w-0 flex-1 resize-none bg-transparent py-2 text-[16px] sm:text-[14px] leading-relaxed outline-none placeholder:text-cinza focus-visible:outline-none!" />
+        <button type="submit" disabled={ocupado || !texto.trim() || faltaPagina} aria-label="Publicar recado" className="grid size-11 flex-none place-items-center self-end rounded-full bg-bordo text-creme disabled:opacity-60">
           <Estrela className="size-4" />
         </button>
       </div>
@@ -89,7 +89,7 @@ export function Mural({ children }: { children?: ReactNode }) {
   const mensagens = lista.dados?.filter((a) => !ehAviso(a) && !guardadas.has(a.livro.id));
   return (
     // um cartão só: no computador o livro fica de um lado e a conversa do outro; no celular, um embaixo do outro
-    <div className="mx-auto mt-3 w-full space-y-3 lg:mt-5">
+    <div className="mx-auto mt-3 w-full min-w-0 space-y-3 lg:mt-5">
       {destaque ? <EncontroEmDestaque e={destaque} /> : null}
       <div className="overflow-hidden rounded-[24px] bg-creme-quente lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <div className="min-w-0 lg:border-r lg:border-linha lg:[&>section]:border-b-0">
