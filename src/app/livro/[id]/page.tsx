@@ -234,6 +234,9 @@ export default function LivroPage() {
   const [tituloEditado, setTituloEditado] = useState("");
   const [autorEditado, setAutorEditado] = useState("");
   const [paginasEditadas, setPaginasEditadas] = useState("");
+  const [classificacaoEditada, setClassificacaoEditada] = useState<NonNullable<ReturnType<typeof usePerfil.getState>["livros"][number]>["classificacao"]>(undefined);
+  const [capaEditada, setCapaEditada] = useState<string | undefined>(undefined);
+  const [capaNoEditor, setCapaNoEditor] = useState(false);
   // saindo da página depois de tirar o livro: não mostra "não encontrado" no meio do caminho
   const [saindo, setSaindo] = useState(false);
   const [perguntarTermino, setPerguntarTermino] = useState(false);
@@ -405,7 +408,7 @@ export default function LivroPage() {
       onAmei={alternarAmei}
       onEstante={alternarEstante}
       onTrocarCapa={() => setTrocandoCapa(true)}
-      onEditarInfo={() => { setTituloEditado(livro.titulo); setAutorEditado(livro.autor ?? ""); setPaginasEditadas(String(livro.paginas ?? "")); setEditandoInfo(true); }}
+      onEditarInfo={() => { setTituloEditado(livro.titulo); setAutorEditado(livro.autor ?? ""); setPaginasEditadas(String(livro.paginas ?? "")); setClassificacaoEditada(livro.classificacao); setCapaEditada(livro.capa); setEditandoInfo(true); }}
       onTirar={tirarDaEstante}
     />
   );
@@ -604,18 +607,18 @@ export default function LivroPage() {
             {paginasEditadas && Number(paginasEditadas) < (livro.paginaAtual ?? 0) ? <p role="alert" className="text-xs text-bordo">O total não pode ser menor que a página atual. Ajuste seu progresso primeiro.</p> : null}
             <p className="text-xs text-cinza">As alterações ficam na sua estante pessoal.</p>
           </div>
-          <ClassificacaoDoLivro key={livro.id} livro={livro} />
-          <button type="button" className="min-h-11 text-sm font-semibold text-bordo" onClick={() => { setEditandoInfo(false); setTrocandoCapa(true); }}>Trocar capa</button>
-          <footer><button type="button" onClick={() => setEditandoInfo(false)}>Cancelar</button><button type="button" disabled={!tituloEditado.trim() || (!!paginasEditadas && (!Number.isInteger(Number(paginasEditadas)) || Number(paginasEditadas) < Math.max(1, livro.paginaAtual ?? 0) || Number(paginasEditadas) > 100000))} onClick={() => { editarLivro(base, { titulo: tituloEditado.trim(), autor: autorEditado.trim(), ...(paginasEditadas ? { paginas: Number(paginasEditadas) } : {}) }); setEditandoInfo(false); }}>Salvar alterações</button></footer>
+          <ClassificacaoDoLivro key={livro.id} livro={{ ...livro, classificacao: classificacaoEditada }} aoAlterar={setClassificacaoEditada} />
+          <button type="button" className="min-h-11 text-sm font-semibold text-bordo" onClick={() => { setCapaNoEditor(true); setEditandoInfo(false); setTrocandoCapa(true); }}>Trocar capa</button>
+          <footer><button type="button" onClick={() => setEditandoInfo(false)}>Cancelar</button><button type="button" disabled={!tituloEditado.trim() || (!!paginasEditadas && (!Number.isInteger(Number(paginasEditadas)) || Number(paginasEditadas) < Math.max(1, livro.paginaAtual ?? 0) || Number(paginasEditadas) > 100000))} onClick={() => { editarLivro(base, { titulo: tituloEditado.trim(), autor: autorEditado.trim(), classificacao: classificacaoEditada, ...(capaEditada !== livro.capa ? { capa: capaEditada, capaEscolhida: true } : {}), ...(paginasEditadas ? { paginas: Number(paginasEditadas) } : {}) }); setEditandoInfo(false); }}>Salvar alterações</button></footer>
         </PainelContextual>
       ) : null}
       {trocandoCapa ? (
         <TrocarCapa
           titulo={livro.titulo}
           autor={livro.autor}
-          atual={livro.capa}
-          onFechar={() => setTrocandoCapa(false)}
-          onEscolher={(capa) => editarLivro(base, { capa, capaEscolhida: true })}
+          atual={capaNoEditor ? capaEditada : livro.capa}
+          onFechar={() => { setTrocandoCapa(false); if (capaNoEditor) { setCapaNoEditor(false); setEditandoInfo(true); } }}
+          onEscolher={(capa) => { if (capaNoEditor) setCapaEditada(capa); else editarLivro(base, { capa, capaEscolhida: true }); }}
         />
       ) : null}
       {perguntarReleitura ? (
