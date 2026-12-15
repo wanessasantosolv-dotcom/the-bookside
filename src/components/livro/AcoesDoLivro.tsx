@@ -285,13 +285,8 @@ export function AcoesDoLivro({
         aria-label={copiado ? "link copiado" : status === "lido" || status === "lendo" ? "compartilhar como story" : "compartilhar o livro"}
         className={redondo}
       >
-        <Icone d={ICONE.compartilhar} /><span className="text-[10px] break-all">Compartilhar</span>
+        <Icone d={ICONE.compartilhar} /><span className="text-[10px] leading-tight [overflow-wrap:anywhere]">Compartilhar</span>
       </button>
-      {copiado ? (
-        <span role="status" className="col-span-4 row-start-2 text-center text-[12px] text-cinza">
-          link copiado ✓
-        </span>
-      ) : null}
 
       {/* o resto */}
       <Menu rotulo="mais ações" classeBotao={redondo} botao={<><Icone d={ICONE.mais} /><span className="text-[10px]">Mais</span></>} alinhar="direita">
@@ -323,6 +318,11 @@ export function AcoesDoLivro({
           </>
         )}
       </Menu>
+      {copiado ? (
+        <span role="status" className="col-span-4 text-center text-[12px] text-cinza">
+          link copiado ✓
+        </span>
+      ) : null}
     </div>
     </div>
   );
