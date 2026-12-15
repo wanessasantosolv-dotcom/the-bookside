@@ -27,25 +27,30 @@
 }
 .marca::before {
   background-image: url('/brand/wordmark-creme-base.png');
-  animation: surgir .3s ease-out both;
+  animation: surgir .45s ease-out both;
 }
 .marca::after {
   background-image: url('/brand/wordmark-creme-estrela.png');
   transform-origin: 70.875% 14.7059%;
-  animation: brilhar .48s .16s cubic-bezier(.2,.7,.2,1) both;
+  animation: brilhar 1.18s .12s cubic-bezier(.2,.7,.2,1) both;
 }
+/* Enquanto a página hidrata e as artes decodificam, não gasta a animação. */
+.aguardando::before { animation: none; }
+.aguardando::after { animation: none; opacity: 0; }
 .sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
 @keyframes surgir {
-  from { opacity: 0; transform: translateY(4px); }
+  from { opacity: .65; transform: translateY(3px); }
   to { opacity: 1; transform: translateY(0); }
 }
 @keyframes brilhar {
   0% { opacity: 0; transform: scale(.25) rotate(-35deg); }
-  58% { opacity: 1; transform: scale(1.2) rotate(8deg); }
+  38% { opacity: 1; transform: scale(1.35) rotate(12deg); }
+  62% { opacity: 1; transform: scale(1) rotate(0); }
+  80% { opacity: 1; transform: scale(1.22) rotate(-8deg); }
   100% { opacity: 1; transform: scale(1) rotate(0); }
 }
 @keyframes seguranca { to { visibility: hidden; pointer-events: none; } }
 @media (prefers-reduced-motion: reduce) {
   .tela { transition: none; }
-  .marca::before, .marca::after { animation: none; }
+  .marca::before, .marca::after { animation: none; opacity: 1; }
 }
