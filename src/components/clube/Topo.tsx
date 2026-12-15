@@ -64,7 +64,7 @@ export function TopoDoClube() {
     const doEndereco = () => {
       if (window.location.hash !== "#membros") return;
       abrir();
-      window.history.replaceState(null, "", window.location.pathname);
+      window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
     };
     // o redirecionamento põe o endereço logo depois de a tela trocar
     const espera = setTimeout(doEndereco, 50);
@@ -103,11 +103,11 @@ export function TopoDoClube() {
               </button>
             </div>
           </div>
-          <dl className="mt-3 flex justify-center gap-8 lg:mt-0 lg:flex-none">
+          <dl className="mt-3 grid grid-cols-3 gap-2 sm:gap-8 lg:mt-0 lg:flex lg:flex-none">
             {numeros.map((n) => (
-              <div key={n.r} className="flex flex-col-reverse items-center">
-                <dt className="text-[11px] opacity-70">{n.r}</dt>
-                <dd className="font-revista text-[22px] leading-none text-bordo tabular-nums">{n.v}</dd>
+              <div key={n.r} className="flex min-w-0 flex-col-reverse items-center text-center">
+                <dt className="text-[11px] leading-tight [overflow-wrap:anywhere]">{n.r}</dt>
+                <dd className="font-revista text-[18px] leading-none text-bordo tabular-nums [overflow-wrap:anywhere] sm:text-[22px]">{n.v}</dd>
               </div>
             ))}
           </dl>
@@ -117,7 +117,7 @@ export function TopoDoClube() {
       <nav aria-label="Seções do clube" className="mt-1 border-b border-linha px-4 lg:sticky lg:top-0 lg:z-20 lg:bg-creme lg:px-0">
         <div className="flex">
           {abas.map((a) => (
-            <Link key={a.href} href={a.href} aria-current={a.ativa ? "page" : undefined} className={`flex min-h-11 flex-1 flex-col items-center justify-end gap-1.5 text-[14px] ${a.ativa ? "font-bold text-ameixa" : "text-cinza"}`}>
+            <Link key={a.href} href={a.href} aria-current={a.ativa ? "page" : undefined} className={`flex min-h-11 min-w-0 flex-1 flex-col items-center justify-end gap-1.5 text-center text-[12px] sm:text-[14px] ${a.ativa ? "font-bold text-ameixa" : "text-cinza"}`}>
               {a.nome}
               <span aria-hidden className={`h-[3px] w-6 rounded-full lg:w-full ${a.ativa ? "bg-bordo" : ""}`} />
             </Link>
