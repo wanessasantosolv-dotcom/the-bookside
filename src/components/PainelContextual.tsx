@@ -9,7 +9,27 @@ export function PainelContextual({ titulo, children, aoFechar }: { titulo: strin
   useEffect(() => {
     const dialogo = ref.current;
     dialogo?.showModal();
-    return () => dialogo?.close();
+    const viewport = window.visualViewport;
+    const ajustar = () => {
+      if (!dialogo) return;
+      if (!viewport || window.innerWidth >= 760 || viewport.scale !== 1) {
+        dialogo.style.removeProperty("--painel-altura");
+        dialogo.style.removeProperty("--painel-base");
+        return;
+      }
+      dialogo.style.setProperty("--painel-altura", Math.floor(viewport.height * .92) + "px");
+      dialogo.style.setProperty("--painel-base", Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop) + "px");
+    };
+    ajustar();
+    viewport?.addEventListener("resize", ajustar);
+    viewport?.addEventListener("scroll", ajustar);
+    window.addEventListener("resize", ajustar);
+    return () => {
+      viewport?.removeEventListener("resize", ajustar);
+      viewport?.removeEventListener("scroll", ajustar);
+      window.removeEventListener("resize", ajustar);
+      dialogo?.close();
+    };
   }, []);
 
   return (
