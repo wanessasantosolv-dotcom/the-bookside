@@ -53,7 +53,7 @@ function Item({ a, on }: { a: (typeof ITENS_DA_BARRA)[number]; on: boolean }) {
       aria-current={on ? "page" : undefined}
       aria-label={a.rotulo}
       title={a.rotulo}
-      className={`relative grid h-11 min-w-0 flex-1 place-items-center rounded-full transition-colors ${on ? "bg-[#F1E2E4] text-[#711427] [html[data-modo=escuro]_&]:bg-[#F5C9C5] [html[data-modo=escuro]_&]:text-[#591020]" : "text-cinza hover:bg-papel hover:text-ameixa"}`}
+      className={`relative grid h-11 min-w-0 flex-1 place-items-center rounded-full transition-colors ${on ? "bg-[#F1E2E4] text-[#711427] [html[data-modo=escuro]_&]:bg-[#E3A4B3] [html[data-modo=escuro]_&]:text-[#39212C]" : "text-cinza hover:bg-papel hover:text-ameixa [html[data-modo=escuro]_&]:text-[#E3A4B3]"}`}
     >
       {a.icone ? (
         <svg width="24" height="24" viewBox="0 0 24 24" fill={on ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
