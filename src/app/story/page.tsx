@@ -18,7 +18,7 @@ import { usePerfil } from "@/lib/perfil-store";
 import { tituloLimpo } from "@/lib/titulo-limpo";
 
 const TIPOS: [Tipo, string][] = [["lendo", "Lendo"], ["terminei", "Lido"], ["mes", "Meu mês"]];
-const campo = "h-11 w-full rounded-xl border border-linha bg-creme-quente px-3 text-[16px] font-medium text-ameixa";
+const campo = "h-10 min-w-0 w-full rounded-xl border border-linha bg-creme-quente px-2.5 text-[13px] font-medium text-ameixa";
 const chaveMes = (a: number, m: number) => `${a}-${String(m + 1).padStart(2, "0")}`;
 
 /** abre a foto já no tamanho da arte, sem sair do aparelho */
@@ -112,34 +112,26 @@ function Compartilhar() {
   }
 
   return (
-    <div data-rodape-acao data-sem-mais className="mx-auto flex w-full max-w-[460px] flex-1 flex-col px-5 pt-2 pb-6 font-sans text-ameixa lg:max-w-[760px] lg:pt-6">
-      <header className="flex items-center justify-between gap-3">
+    <div data-rodape-acao data-sem-mais className="mx-auto flex h-[calc(100dvh-var(--altura-menu,0px))] min-h-0 w-full max-w-[460px] flex-none flex-col px-4 pt-[max(8px,env(safe-area-inset-top))] pb-2 font-sans text-ameixa lg:h-[calc(100dvh-var(--altura-menu,0px)-76px)] lg:max-w-[760px] lg:pt-2">
+      <header className="flex shrink-0 items-center justify-between gap-3">
         <Voltar padrao="/numeros" className="flex min-h-11 items-center text-[15px] font-semibold text-bordo" />
         <h1 className="text-[20px] font-bold tracking-[-.02em]">compartilhar</h1>
         <span aria-hidden className="w-14" />
       </header>
-      <div role="group" aria-label="O que compartilhar" className="mt-1 grid grid-cols-3 rounded-full bg-papel p-1">
-        {TIPOS.map(([t, n]) => <button key={t} type="button" aria-pressed={tipo === t} onClick={() => setTipo(t)} className={`h-10 rounded-full text-[15px] font-semibold ${tipo === t ? "bg-bordo text-creme-quente" : "text-tinta-suave"}`}>{n}</button>)}
+      <div className="mt-1 grid shrink-0 grid-cols-[minmax(0,105px)_minmax(0,1fr)] gap-2">
+        <select aria-label="O que compartilhar" value={tipo} onChange={e=>setTipo(e.target.value as Tipo)} className={campo}>{TIPOS.map(([t,n])=><option key={t} value={t}>{n}</option>)}</select>
+        {tipo === "mes" ? <select aria-label="Mês" value={chave ?? ""} disabled={!meses.length} onChange={e=>setMesSel(e.target.value)} className={campo}>{meses.length ? meses.map(m=><option key={m} value={m}>{MESES[Number(m.slice(5,7))-1].toLowerCase()} de {m.slice(0,4)}</option>) : <option value="">Sem meses disponíveis</option>}</select> : <select aria-label="Livro" value={livro?.id ?? ""} disabled={!opcoes.length} onChange={e=>setLivroId(e.target.value)} className={campo}>{opcoes.length ? opcoes.map(l=><option key={l.id} value={l.id}>{tituloLimpo(l.titulo)}</option>) : <option value="">Nenhum livro</option>}</select>}
       </div>
       {vazio ? (
         <p className="py-16 text-center text-[15px] text-cinza">{tipo === "lendo" ? "Você não tem uma leitura em andamento." : tipo === "terminei" ? "Nenhum livro concluído ainda." : "Seu mês aparece aqui quando ele terminar."}</p>
       ) : (
         <>
-          <div className="my-2">
-            {tipo === "mes" ? (
-              <select aria-label="Mês" value={chave} onChange={(e) => setMesSel(e.target.value)} className={campo}>{meses.map((m) => <option key={m} value={m}>{MESES[Number(m.slice(5, 7)) - 1].toLowerCase()} de {m.slice(0, 4)}</option>)}</select>
-            ) : (
-              <select aria-label="Livro" value={livro!.id} onChange={(e) => setLivroId(e.target.value)} className={campo}>{opcoes.map((l) => <option key={l.id} value={l.id}>{tituloLimpo(l.titulo)}</option>)}</select>
-            )}
-          </div>
           <Painel
             key={tipo}
             nome={tipo === "mes" ? `${chave}-${modelo}` : `${tipo}-${modelo}`}
             versao={[tipo, modelo, chave, livro?.id, livro?.atualizadoEm, progresso.pct, progresso.texto, modelo === "resenha" ? resenha : "", modelo === "foto" ? `${versaoFoto}-${posicao}` : ""].join("|")}
             naPagina
-            miniaturas
-            // no celular a prévia diminui para os modelos e as cores caberem na tela
-            escala={window.innerHeight < 800 ? 0.86 : 1}
+            compacto
             corInicial="neutro"
             corDaCapa={tipo === "mes" ? undefined : corCapa}
             impedido={impedido}

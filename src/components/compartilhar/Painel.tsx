@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
+import { Children, useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { fotografarPng } from "@/lib/fotografar";
 import { CORES, CORES_DO_TEMA, COR_PARECIDA, paletaDe, type IdCor, type Modo, type Paleta } from "./paletas";
 
@@ -33,7 +33,7 @@ const opcao = (on: boolean) => `min-h-11 text-[15px] font-semibold decoration-2 
  * A prévia, as cores e os botões de qualquer arte. A imagem é feita antes do
  * toque: o iPhone só abre o compartilhar se a resposta for imediata.
  */
-export function Painel({ nome, versao, corInicial, corDaCapa, impedido, arrastar, escala = 1, mostrarCores = true, modoInicial = "claro", permitirCopiar = false, naPagina, miniaturas = false, adesivo, topo, children, arte, slides, atual, escolher }: {
+export function Painel({ nome, versao, corInicial, corDaCapa, impedido, arrastar, escala = 1, mostrarCores = true, modoInicial = "claro", permitirCopiar = false, naPagina, miniaturas = false, compacto = false, adesivo, topo, children, arte, slides, atual, escolher }: {
   /** nome do arquivo */
   nome: string;
   /** muda quando o conteúdo da arte muda */
@@ -55,6 +55,8 @@ export function Painel({ nome, versao, corInicial, corDaCapa, impedido, arrastar
   naPagina?: boolean;
   /** prévia grande no meio e os modelos em miniaturas embaixo, em vez do carrossel */
   miniaturas?: boolean;
+  /** Estúdio de tela única, com a prévia adaptada ao espaço disponível. */
+  compacto?: boolean;
   /** PNG só do cartão, com fundo transparente, para colar num story */
   adesivo?: boolean;
   /** escolha que vem antes de tudo (os modelos, por exemplo) */
@@ -137,7 +139,25 @@ export function Painel({ nome, versao, corInicial, corDaCapa, impedido, arrastar
     }
   }
 
-  const e = (formato === "story" ? (miniaturas ? 0.72 : 0.62) : miniaturas ? 0.9 : 0.8) * escala;
+  const [ferramenta,setFerramenta] = useState<"modelos" | "cores" | "formato" | "editar" | null>(null);
+  const palco = useRef<HTMLDivElement>(null);
+  const [espaco,setEspaco] = useState({w: 280,h: 240});
+  useEffect(() => {
+    if (!compacto || !palco.current) return;
+    const el = palco.current;
+    const medir = () => setEspaco({w: el.clientWidth,h: el.clientHeight});
+    medir();
+    const ro = new ResizeObserver(medir);ro.observe(el);
+    return () => ro.disconnect();
+  },[compacto]);
+  useEffect(() => {
+    if (!ferramenta) return;
+    const fechar = (ev: KeyboardEvent) => { if (ev.key === "Escape") setFerramenta(null); };
+    document.addEventListener("keydown", fechar);
+    return () => document.removeEventListener("keydown", fechar);
+  },[ferramenta]);
+  const escalaCompacta = Math.max(0.12,Math.min(1,(espaco.w - 16)/360,(espaco.h - 16)/ALTURA[formato]));
+  const e = compacto ? escalaCompacta : (formato === "story" ? (miniaturas ? 0.72 : 0.62) : miniaturas ? 0.9 : 0.8) * escala;
   const larg = 360 * e;
   const alt = ALTURA[formato] * e;
   const passo = larg + VAO;
@@ -177,6 +197,53 @@ export function Painel({ nome, versao, corInicial, corDaCapa, impedido, arrastar
   }
 
   const cheio = "h-12 flex-1 rounded-full text-[16px] font-semibold";
+  const acoes = <>
+      <div className={`flex gap-2.5 ${permitirCopiar ? "flex-wrap" : ""}`}>
+        {impedido ? (
+          <button type="button" disabled={!compacto || !Children.toArray(children).length} onClick={() => setFerramenta("editar")} className={`${cheio} bg-bordo text-creme-quente ${compacto ? "" : "opacity-60"}`}>{impedido}</button>
+        ) : erro === chave ? (
+          <button type="button" onClick={() => setTentativa((t) => t + 1)} className={`${cheio} border border-linha text-bordo`}>Não deu certo. Tentar de novo</button>
+        ) : !imagem ? (
+          <button type="button" disabled className={`${cheio} bg-bordo text-creme-quente opacity-60`}>Preparando imagem…</button>
+        ) : (
+          <>
+            {ehAdesivo ? <button type="button" onClick={copiar} className={`${cheio} bg-bordo text-creme-quente`}>Copiar adesivo</button> : podeCompartilhar ? <button type="button" onClick={compartilhar} className={`${cheio} bg-bordo text-creme-quente`}>Compartilhar</button> : null}
+            {permitirCopiar && !ehAdesivo ? <button type="button" onClick={copiar} className={`${cheio} min-w-[100px] border border-linha text-bordo`}>Copiar imagem</button> : null}
+            <a href={imagem.url} download={imagem.arquivo.name} className={`grid place-items-center ${cheio} ${ehAdesivo || podeCompartilhar ? "border border-linha text-bordo" : "bg-bordo text-creme-quente"}`}>{ehAdesivo ? "Salvar" : "Salvar imagem"}</a>
+          </>
+        )}
+      </div>
+      <p role="status" className="text-center text-[13px] text-cinza">{aviso}</p>
+
+  </>;
+  if (compacto) {
+    const itens = [
+      {id:"modelos" as const,nome:"Modelos",d:"M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"},
+      ...(mostrarCores ? [{id:"cores" as const,nome:"Cores",d:"M12 3a9 9 0 1 0 0 18h1a2 2 0 0 0 1-3.7 1.5 1.5 0 0 1 .8-2.8h2.7A3.5 3.5 0 0 0 21 11a9 9 0 0 0-9-8zM8 8h.01M12 6h.01M16 8h.01M6 12h.01"}] : []),
+      {id:"formato" as const,nome:"Formato",d:"M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM10 18h4"},
+      ...(Children.toArray(children).length ? [{id:"editar" as const,nome:"Ajustes",d:"M4 7h16M4 17h16M9 4v6M15 14v6"}] : []),
+    ];
+    return <div className="flex min-h-0 flex-1 flex-col">
+      {topo}
+      <div ref={palco} className="relative flex min-h-0 flex-1 items-center justify-center">
+        <div className="flex touch-pan-y justify-center" onPointerDown={ev=>{inicio.current=ev.clientX}} onPointerUp={ev=>{const d=inicio.current===null?0:ev.clientX-inicio.current;inicio.current=null;if(Math.abs(d)>40){const j=idx+(d<0?1:-1);if(j>=0&&j<lista.length)ir(j)}}}>
+          <div className="relative flex-none overflow-hidden rounded-md shadow-lg" style={{width:larg,height:alt,...(ehAdesivo?{background:XADREZ}:{})}}>
+            {ehAdesivo ? <div inert style={{position:"absolute",left:"50%",top:"50%",width:316,transform:`translate(-50%,-50%) scale(${Math.min(.92,Math.max(.1,(larg-12)/316))})`}}>{ativo.arte({ref,pal,formato,modo})}</div> : <div inert style={{width:360,transform:`scale(${e})`,transformOrigin:"top left"}}>{ativo.arte({ref,pal,formato,modo})}</div>}
+          </div>
+        </div>
+        {ferramenta ? <section aria-label={itens.find(i=>i.id===ferramenta)?.nome} className="absolute inset-x-0 bottom-1 z-20 max-h-full overflow-y-auto rounded-2xl border border-linha bg-creme-quente p-3 shadow-xl">
+          <header className="mb-2 flex items-center justify-between gap-2"><h2 className="font-semibold text-bordo">{itens.find(i=>i.id===ferramenta)?.nome}</h2><button type="button" onClick={()=>setFerramenta(null)} className="min-h-9 px-2 text-xs font-semibold text-bordo">Concluir</button></header>
+          {ferramenta==="modelos" ? <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">{lista.map((s,i)=><button key={s.id} type="button" aria-pressed={i===idx} onClick={()=>{ir(i);setFerramenta(null)}} className={`flex min-h-11 items-center gap-2 rounded-lg border p-2 text-left text-xs font-semibold ${i===idx?"border-bordo bg-bordo/5 text-bordo":"border-linha"}`}><span className="relative block h-[54px] w-[32px] shrink-0 overflow-hidden rounded-sm bg-papel" style={s.adesivo?{background:XADREZ}:{}}>{s.adesivo ? <span inert style={{position:"absolute",left:"50%",top:"50%",width:316,transform:"translate(-50%,-50%) scale(.08)"}}>{s.arte({ref:sobra,pal,formato,modo})}</span> : <span inert style={{position:"absolute",width:360,transform:"scale(.089)",transformOrigin:"top left"}}>{s.arte({ref:sobra,pal,formato,modo})}</span>}</span>{s.nome}</button>)}</div> : null}
+          {ferramenta==="cores" ? <div className="flex flex-wrap justify-center">{([...(corDaCapa?["capa"]:[]),...CORES_DO_TEMA] as IdCor[]).map(c=><button key={c} type="button" aria-pressed={usada===c} aria-label={c==="capa"?"cor da capa":CORES[c].nome} onClick={()=>setCor(c)} className="grid size-10 place-items-center"><span className={`grid size-7 place-items-center rounded-full border border-linha ${usada===c?"ring-2 ring-bordo ring-offset-2":""}`} style={{background:paletaDe(c,modo,corDaCapa).fundo}}><span className="size-3 rounded-full" style={{background:paletaDe(c,modo,corDaCapa).acento}}/></span></button>)}</div> : null}
+          {ferramenta==="formato" ? <div className="space-y-2">{!ehAdesivo && <div className="grid grid-cols-2 gap-2">{FORMATOS.map(([f,n])=><button key={f} type="button" aria-pressed={formato===f} onClick={()=>setFormato(f)} className={`min-h-10 rounded-xl border text-sm ${formato===f?"border-bordo text-bordo font-semibold":"border-linha"}`}>{n}</button>)}</div>}<div className="grid grid-cols-2 gap-2">{(["claro","escuro"] as const).map(m=><button key={m} type="button" aria-pressed={modo===m} onClick={()=>setModo(m)} className={`min-h-10 rounded-xl border text-sm ${modo===m?"border-bordo text-bordo font-semibold":"border-linha"}`}>{m==="claro"?"Claro":"Escuro"}</button>)}</div></div> : null}
+          {ferramenta==="editar" ? children : null}
+        </section> : null}
+      </div>
+      <div className="shrink-0 py-1 text-center text-xs font-semibold text-cinza">{ativo.nome}{!ehAdesivo?` · ${formato==="story"?"Story":"Post"}`:""}</div>
+      <div className="flex shrink-0 justify-center gap-2 border-t border-linha py-1" aria-label="Ferramentas do estúdio">{itens.map(i=><button key={i.id} type="button" aria-pressed={ferramenta===i.id} onClick={()=>setFerramenta(ferramenta===i.id?null:i.id)} className={`flex min-h-11 min-w-[66px] flex-col items-center justify-center gap-0.5 rounded-xl px-2 text-[10px] font-semibold ${ferramenta===i.id?"bg-bordo/10 text-bordo":"text-cinza"}`}><svg aria-hidden viewBox="0 0 24 24" className="size-5 text-bordo" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d={i.d}/></svg>{i.nome}</button>)}</div>
+      <div className="shrink-0 pt-1">{acoes}</div>
+    </div>;
+  }
   return (
     <>
       {topo}
@@ -298,22 +365,7 @@ export function Painel({ nome, versao, corInicial, corDaCapa, impedido, arrastar
       : null}
       {/* os botões ficam sempre à mão, acima do menu */}
       <div className={`sticky z-10 -mx-5 mt-1 flex-none bg-creme px-5 pt-2 pb-2 ${naPagina ? "bottom-[var(--altura-menu,0px)]" : "bottom-0"}`}>
-      <div className={`flex gap-2.5 ${permitirCopiar ? "flex-wrap" : ""}`}>
-        {impedido ? (
-          <button type="button" disabled className={`${cheio} bg-bordo text-creme-quente opacity-60`}>{impedido}</button>
-        ) : erro === chave ? (
-          <button type="button" onClick={() => setTentativa((t) => t + 1)} className={`${cheio} border border-linha text-bordo`}>Não deu certo. Tentar de novo</button>
-        ) : !imagem ? (
-          <button type="button" disabled className={`${cheio} bg-bordo text-creme-quente opacity-60`}>Preparando imagem…</button>
-        ) : (
-          <>
-            {ehAdesivo ? <button type="button" onClick={copiar} className={`${cheio} bg-bordo text-creme-quente`}>Copiar adesivo</button> : podeCompartilhar ? <button type="button" onClick={compartilhar} className={`${cheio} bg-bordo text-creme-quente`}>Compartilhar</button> : null}
-            {permitirCopiar && !ehAdesivo ? <button type="button" onClick={copiar} className={`${cheio} min-w-[100px] border border-linha text-bordo`}>Copiar imagem</button> : null}
-            <a href={imagem.url} download={imagem.arquivo.name} className={`grid place-items-center ${cheio} ${ehAdesivo || podeCompartilhar ? "border border-linha text-bordo" : "bg-bordo text-creme-quente"}`}>{ehAdesivo ? "Salvar" : "Salvar imagem"}</a>
-          </>
-        )}
-      </div>
-      <p role="status" className="text-center text-[13px] text-cinza">{aviso}</p>
+      {acoes}
       </div>
     </>
   );

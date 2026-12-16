@@ -554,9 +554,9 @@ export function JornadaEmFaixas({ de, naAba = false }: { de?: { livros: LivroSal
             key={`${aberta.id}-${fechando}`}
             aria-label={faixaAberta.tela}
             style={{ "--recorte": aberta.recorte, ...(aberta.seguindo ? { "--canto": "0px", "--inicio": "var(--tela)" } : { "--inicio": aberta.id === "ano" ? "color-mix(in srgb, var(--acc, var(--color-bordo)) 12%, var(--papel, var(--color-creme)))" : "color-mix(in srgb, var(--acc, var(--color-bordo)) 6%, var(--papel, var(--color-creme)))", "--canto": "18px" }) } as CSSProperties}
-            className={`absolute inset-0 flex flex-col pb-[var(--altura-menu)] outline-none! ${css.cor} ${css[faixaAberta.id]} ${fechando ? css.fecha : css.abre}`}
+            className={`absolute inset-0 flex flex-col pb-[var(--altura-menu)] outline-none! ${css.cor} ${css[faixaAberta.id]} ${faixaAberta.id === "ano" ? css.anoAberto : ""} ${fechando ? css.fecha : css.abre}`}
           >
-            <div className={`flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto overscroll-contain ${fechando ? "" : css.surge}`}>
+            <div className={`flex min-h-0 flex-1 flex-col overflow-x-hidden ${faixaAberta.id === "ano" ? "overflow-hidden" : "overflow-y-auto overscroll-contain"} ${fechando ? "" : css.surge}`}>
               <header className="box-content flex h-16 flex-none items-center pt-[env(safe-area-inset-top)] pr-2 pl-5 lg:box-border lg:h-20 lg:px-10 lg:pt-0">
                 <h2 className="min-w-0 flex-1 text-[24px] leading-tight font-bold tracking-[-.03em] lg:text-[32px]">{faixaAberta.tela}</h2>
                 {n.total && !alheia ? ([["compartilhar", "M12 15V3m0 0L7.5 7.5M12 3l4.5 4.5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"], ["corrigir", "M4 20h4L19 9l-4-4L4 16v4Zm9-13 4 4"]] as const).filter(([p]) => temImagem || p !== "compartilhar").map(([p, d]) => (
@@ -570,9 +570,9 @@ export function JornadaEmFaixas({ de, naAba = false }: { de?: { livros: LivroSal
                   <svg aria-hidden viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg>
                 </button>
               </header>
-              <div className="flex flex-1 flex-col lg:grid lg:grid-cols-2 lg:content-start [&>*]:min-w-0">{faixaAberta.detalhe}</div>
+              <div className={faixaAberta.id === "ano" ? "flex min-h-0 flex-1 flex-col" : "flex flex-1 flex-col lg:grid lg:grid-cols-2 lg:content-start [&>*]:min-w-0"}>{faixaAberta.detalhe}</div>
             </div>
-            {proxima ? (
+            {proxima && faixaAberta.id !== "ano" ? (
               <button type="button" onClick={() => seguir(proxima.id)} className={`flex h-[52px] flex-none items-center justify-between gap-3 lg:justify-start border-t border-black/15 px-5 text-[16px] font-semibold -outline-offset-4 lg:px-10 ${css.cor} ${css[proxima.id]}`}>
                 <span className="truncate"><strong className="font-bold">{proxima.categoria}</strong><span className="font-medium"> · {proxima.titulo}</span></span>
                 <svg aria-hidden viewBox="0 0 24 24" className="size-5 flex-none" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m6 15 6-6 6 6" /></svg>

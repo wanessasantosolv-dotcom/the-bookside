@@ -29,52 +29,44 @@ function GradeCapas({ livros }: { livros: LivroSalvo[] }) {
 
 /** `alheia` nos detalhes: é a jornada de outra pessoa, vista no perfil dela */
 export function DetalheAno({ n, dias, semData, atual }: { n: Numeros; dias: number; semData: number; atual: boolean }) {
-  const grupos = [...MESES.keys(), -1].map((m) => ({ m, livros: n.lidos.filter((l) => mesDe(l) === m) })).filter(g => g.m >= 0 || g.livros.length);
+  const grupos = [...MESES.keys(), -1].map(m => ({ m, livros: n.lidos.filter(l => mesDe(l) === m) })).filter(g => g.m >= 0 || g.livros.length);
   const maiorMes = Math.max(1, ...grupos.map(g => g.livros.length));
-  const resumo = juntar([
-    n.paginasConhecidas ? `${n.paginasConhecidas < n.total ? "pelo menos " : ""}${numero(n.paginas)} páginas` : "",
-    dias ? `cerca de ${numero(dias)} ${dias === 1 ? "dia" : "dias"} de leitura` : "",
-    n.media != null ? `nota média ${nota(n.media)}` : "",
-  ].filter(Boolean));
-  const faltam = n.faltam ?? 0;
+  const [aberto, setAberto] = useState<number | null>(null);
+  const mes = grupos.find(g => g.m === aberto);
   return (
-    <>
-      <div className={`${palco} flex items-center gap-5 lg:col-span-2 lg:gap-8 lg:pb-8`}>
-        <p className="flex-none text-[88px] leading-[.9] font-medium tracking-[-.06em] text-[var(--acento)] tabular-nums lg:text-[136px]">{numero(n.total)}</p>
-        <div className="min-w-0">
-          <p className="text-[17px] leading-snug font-semibold lg:text-[24px]">{n.total === 1 ? "livro" : "livros"} em {n.ano}</p>
-          {n.total ? <p className="mt-0.5 text-[15px] leading-snug lg:text-[18px]">{resumo}</p> : null}
-          <p className="text-[15px] leading-snug lg:text-[18px]">
-            {n.meta ? (faltam ? `${faltam === 1 ? "falta 1" : `faltam ${numero(faltam)}`} para a meta de ${numero(n.meta)}, cerca de ${n.porSemana.toLocaleString("pt-BR")} por semana` : `meta de ${numero(n.meta)} alcançada`) : null}
-          </p>
-          {atual ? <Link href="/perfil/editar" className="inline-flex min-h-11 items-center text-[15px] font-semibold text-[var(--acento)]">{n.meta ? "editar meta" : "definir meta"}</Link> : null}
-        </div>
+    <div className="relative mx-auto flex min-h-0 w-full max-w-[840px] flex-1 flex-col gap-2 px-4 pb-3 lg:px-8">
+      <div className="inverso flex shrink-0 items-center justify-between gap-3 rounded-xl bg-bordo px-3 py-2.5 text-creme">
+        <div className="flex min-w-0 items-baseline gap-2"><span className="font-revista text-[34px] leading-none tabular-nums">{numero(n.total)}</span><span className="text-sm font-medium">{n.total === 1 ? "livro" : "livros"} em {n.ano}</span></div>
+        {n.meta ? <span className="shrink-0 text-right text-xs font-medium">{n.total >= n.meta ? "Meta alcançada ✓" : `Meta: ${n.meta} livros`}</span> : null}
       </div>
-      <Folha className="lg:col-span-2">
-        <h3 className="mb-1 font-revista text-[22px] text-bordo">seu ano em capas</h3>
-        <p className="mb-4 text-xs text-cinza">Toque em um mês para abrir os livros.</p>
-        <div className="divide-y divide-linha">
-          {grupos.map(g => (
-            <details key={g.m} className="group py-1.5">
-              <summary className="grid min-h-10 cursor-pointer list-none grid-cols-[34px_minmax(0,1fr)_24px] items-center gap-2 [&::-webkit-details-marker]:hidden">
-                <span className="text-xs font-semibold text-bordo">{g.m < 0 ? "s/m" : MESES[g.m].slice(0,3).toLowerCase()}</span>
-                <span className="relative flex h-10 overflow-hidden rounded-md bg-linha/55">
-                  {g.livros.length ? <span className="flex min-w-0 items-stretch overflow-hidden rounded-md" style={{ width: `${g.livros.length / maiorMes * 100}%` }}>
-                    {g.livros.map((l,i) => <span key={`${l.id}-${i}`} className="min-w-0 flex-1 overflow-hidden" title={tituloLimpo(l.titulo)}><CapaLivro titulo={tituloLimpo(l.titulo)} capa={l.capa} cor={corDoLivro(l.id)} className="!size-full !rounded-none !p-0" /></span>)}
-                  </span> : null}
-                </span>
-                <span className="text-right text-xs font-semibold tabular-nums">{g.livros.length}</span>
-              </summary>
-              <div className="pt-3 pb-2">
-                <p className="mb-2 text-sm font-semibold">{g.m < 0 ? "Sem mês registrado" : MESES[g.m]}</p>
-                {g.livros.length ? <GradeCapas livros={g.livros} /> : <p className="text-xs text-cinza">Nenhuma leitura concluída neste mês.</p>}
-              </div>
-            </details>
-          ))}
-        </div>
-        {semData ? <p className="mt-5 text-[14px] text-cinza">{contar(semData)} sem data. <Link href="/estantes/lidos" className="font-semibold text-bordo">Preencher datas</Link></p> : null}
-      </Folha>
-    </>
+      <div className="grid shrink-0 grid-cols-3 divide-x divide-linha text-center text-ameixa">
+        <div><b className="block text-sm tabular-nums">{n.paginasConhecidas ? numero(n.paginas) : "—"}</b><span className="text-[10px] text-cinza">páginas{n.paginasConhecidas < n.total ? " registradas" : ""}</span></div>
+        <div><b className="block text-sm tabular-nums">{dias || "—"}</b><span className="text-[10px] text-cinza">dias de leitura</span></div>
+        <div><b className="block text-sm tabular-nums">{n.media != null ? nota(n.media) : "—"}</b><span className="text-[10px] text-cinza">nota média</span></div>
+      </div>
+      <div className="flex shrink-0 items-center justify-between gap-2 pt-1"><h3 className="font-revista text-lg text-bordo">mês a mês</h3><span className="text-[10px] text-cinza">toque para abrir</span></div>
+      <div className="grid min-h-0 flex-1 gap-1" style={{ gridTemplateRows: `repeat(${grupos.length}, minmax(0,1fr))` }}>
+        {grupos.map(g => (
+          <button key={g.m} type="button" onClick={() => setAberto(g.m)} aria-label={`${g.m < 0 ? "Sem mês" : MESES[g.m]}: ${contar(g.livros.length)}`} className="grid min-h-0 grid-cols-[30px_minmax(0,1fr)_20px] items-center gap-2 text-left focus-visible:outline-2 focus-visible:outline-bordo">
+            <span className="text-xs font-semibold text-bordo">{g.m < 0 ? "s/m" : MESES[g.m].slice(0,3).toLowerCase()}</span>
+            <span className="flex h-full max-h-12 min-h-0 items-stretch overflow-hidden rounded-md bg-linha/50">
+              {g.livros.length ? <span className="flex min-w-0 items-stretch overflow-hidden rounded-md border-r-2 border-bordo" style={{ width: `${g.livros.length / maiorMes * 100}%` }}>
+                {g.livros.map((l,i) => <span key={`${l.id}-${i}`} className="min-w-0 flex-1 overflow-hidden"><CapaLivro titulo={tituloLimpo(l.titulo)} capa={l.capa} cor={corDoLivro(l.id)} className="!size-full !rounded-none !p-0" /></span>)}
+              </span> : null}
+            </span>
+            <span className="text-right text-xs font-bold tabular-nums text-ameixa">{g.livros.length}</span>
+          </button>
+        ))}
+      </div>
+      {(atual || semData > 0) ? <div className="flex shrink-0 items-center justify-between gap-2 text-[11px] text-cinza">
+        {atual ? <Link href="/perfil/editar" className="font-semibold text-bordo">{n.meta ? "Editar meta" : "Definir meta"}</Link> : <span/>}
+        {semData > 0 ? <Link href="/estantes/lidos" className="font-semibold text-bordo">{contar(semData)} sem data ›</Link> : null}
+      </div> : null}
+      {mes ? <section role="dialog" aria-label={mes.m < 0 ? "Sem mês" : MESES[mes.m]} className="absolute inset-0 z-10 flex min-h-0 flex-col bg-creme-quente px-4 pb-3 lg:px-8">
+        <header className="flex shrink-0 items-center justify-between border-b border-linha py-2"><div><h3 className="font-revista text-2xl text-bordo">{mes.m < 0 ? "sem mês" : MESES[mes.m].toLowerCase()}</h3><p className="text-xs text-cinza">{contar(mes.livros.length)}</p></div><button type="button" onClick={() => setAberto(null)} className="min-h-11 px-3 text-sm font-semibold text-bordo">Voltar aos meses</button></header>
+        <div className="min-h-0 flex-1 overflow-y-auto py-4">{mes.livros.length ? <GradeCapas livros={mes.livros}/> : <p className="text-sm text-cinza">Nenhuma leitura concluída neste mês.</p>}</div>
+      </section> : null}
+    </div>
   );
 }
 
@@ -237,7 +229,6 @@ export function DetalheGeneros({ n, generos, alheia }: { n: Numeros; generos: Ge
   const classificados = new Set(generos.flatMap(g => g.livros));
   const sem = n.lidos.filter(l => !classificados.has(l));
   const grupos = [...generos, ...(sem.length ? [{ nome: "sem gênero registrado", livros: sem }] : [])];
-  const maior = Math.max(1, ...grupos.map(g => g.livros.length));
   const chave = [...new Set(n.lidos.flatMap((l) => autoresDoLivro(l.autor)))].sort().join("|");
   const [autorias, setAutorias] = useState<Record<string, GeneroAutoria | null> | null>(null);
   useEffect(() => {
@@ -250,32 +241,32 @@ export function DetalheGeneros({ n, generos, alheia }: { n: Numeros; generos: Ge
   // o que a pessoa corrigiu vale mais que o Wikidata
   const corrigidas = new Map(n.lidos.flatMap((l) => (l.autoriaGenero ? [[l.autor.trim().toLowerCase(), l.autoriaGenero] as const] : [])));
   const partes = autorias ? diversidadeDeAutoria(n.lidos, (a) => corrigidas.get(a.toLowerCase()) ?? autorias[a.toLowerCase()]).filter((p) => p.qtd) : [];
-  const ranking = rankingDeAutores(n.lidos).filter((a) => autoriaConhecida(a.nome));
+  const ranking = rankingDeAutores(n.lidos).filter((a) => autoriaConhecida(a.nome) && a.qtd > 1).slice(0, 5);
   return (
-    <Folha className="lg:col-span-2">
-      <div className="mb-5 grid grid-cols-2 gap-1 rounded-full bg-linha/60 p-1" aria-label="Explorar gêneros e autoria">
-        {(["generos","autoria"] as const).map(a => <button key={a} type="button" aria-pressed={aba === a} onClick={() => setAba(a)} className={`min-h-10 rounded-full px-3 text-sm font-semibold ${aba === a ? "bg-bordo text-creme" : "text-cinza"}`}>{a === "generos" ? "Gêneros" : "Autoria"}</button>)}
+    <div className="min-w-0 px-5 pb-6 lg:col-span-2 lg:px-10">
+      <div className="mb-5 grid grid-cols-2 border-b border-current/20" aria-label="Explorar gêneros e autoria">
+        {(["generos","autoria"] as const).map(a => <button key={a} type="button" aria-pressed={aba === a} onClick={() => setAba(a)} className={`min-h-11 border-b-2 px-3 text-[15px] font-semibold ${aba === a ? "border-[var(--acento)] text-[var(--acento)]" : "border-transparent opacity-65"}`}>{a === "generos" ? "Gêneros" : "Autoria"}</button>)}
       </div>
-      {aba === "generos" ? <div className="space-y-3">
-        {grupos.length ? grupos.map(g => <details key={g.nome} className="group rounded-xl border border-linha bg-creme-quente p-3">
-          <summary className="cursor-pointer list-none [&::-webkit-details-marker]:hidden">
-            <span className="flex items-baseline justify-between gap-2"><span className="font-semibold capitalize">{g.nome}</span><span className="shrink-0 text-xs text-cinza">{contar(g.livros.length)} <span aria-hidden>⌄</span></span></span>
-            <span className="mt-2 block h-1.5 overflow-hidden rounded-full bg-linha"><span className="block h-full rounded-full bg-bordo" style={{width: `${100*g.livros.length/maior}%`}}/></span>
-          </summary>
-          <div className="mt-3"><GradeCapas livros={g.livros}/></div>
-        </details>) : <p className="text-sm text-cinza">Nenhum gênero registrado.</p>}
+      {aba === "generos" ? <div className="space-y-6 lg:grid lg:grid-cols-2 lg:gap-6 lg:space-y-0">
+        {grupos.length ? grupos.map((g,i) => <section key={g.nome} className={i === 0 ? "rounded-[22px] bg-[color-mix(in_srgb,var(--acento)_10%,var(--tela))] p-4 lg:col-span-2" : "border-b border-current/15 pb-5"}>
+          {i === 0 && <div className="mb-1 flex items-center gap-1.5 text-xs font-semibold text-[var(--acento)]"><Estrela className="size-3.5"/> gênero mais lido</div>}
+          <div className="mb-3 flex items-baseline justify-between gap-2"><h3 className={`font-revista leading-tight text-[var(--acento)] ${i === 0 ? "text-[30px]" : "text-[23px]"}`}>{g.nome}</h3><span className="shrink-0 text-xs font-semibold opacity-80">{contar(g.livros.length)}</span></div>
+          <ul className="flex gap-2 overflow-x-auto pb-2 [scrollbar-width:thin]">
+            {g.livros.map((l,k) => <li key={`${l.id}-${k}`} className="shrink-0"><Link href={`/livro/${l.id}`} aria-label={tituloLimpo(l.titulo)} title={tituloLimpo(l.titulo)} className="block"><CapaLivro titulo={tituloLimpo(l.titulo)} capa={l.capa} cor={corDoLivro(l.id)} className={i === 0 ? "w-[70px] lg:w-[90px]" : "w-[60px] lg:w-[76px]"}/></Link></li>)}
+          </ul>
+        </section>) : <p className="text-sm opacity-70">Nenhum gênero registrado.</p>}
       </div> : <div className="space-y-5">
-        <section className="rounded-xl bg-creme-quente p-4">
+        <section className="rounded-[22px] bg-[color-mix(in_srgb,var(--acento)_8%,var(--tela))] p-4">
           <h3 className="font-revista text-xl">quem escreveu</h3>
           {!autorias ? <Carregamento texto="consultando autorias…"/> : <>
-            <div className="mt-3 flex h-3 overflow-hidden rounded-full bg-linha" aria-hidden>{partes.map(p => <span key={p.categoria} style={{width: `${100*p.qtd/Math.max(1,n.total)}%`,background: COR_AUTORIA[p.categoria]}}/>)}</div>
+            {n.total <= 60 ? <div className="mt-3 grid grid-cols-12 gap-1.5" aria-hidden>{partes.flatMap(p => Array.from({length:p.qtd}, (_,i)=><Estrela key={`${p.categoria}-${i}`} cor={COR_AUTORIA[p.categoria]} className="w-full max-w-6"/>))}</div> : <div className="mt-3 flex h-3 overflow-hidden rounded-full bg-linha" aria-hidden>{partes.map(p => <span key={p.categoria} style={{width: `${100*p.qtd/Math.max(1,n.total)}%`,background: COR_AUTORIA[p.categoria]}}/>)}</div>}
             <ul className="mt-3 space-y-2 text-sm">{partes.map(p => <li key={p.categoria} className="flex items-center gap-2"><Estrela cor={COR_AUTORIA[p.categoria]} className="size-4"/><span className="flex-1">{rotuloAutoria[p.categoria]}</span><b>{p.qtd}</b></li>)}</ul>
             <p className="mt-3 text-xs text-cinza">{alheia ? "Pelo Wikidata." : "Pelo Wikidata e pelas suas correções."}</p>
           </>}
         </section>
         {ranking.length ? <section>
           <h3 className="mb-3 font-revista text-xl">{alheia ? "quem mais leu" : "quem você mais leu"}</h3>
-          <ol className="space-y-3">{ranking.map((a,i) => <li key={a.nome} className="rounded-xl border border-linha p-3">
+          <ol className="space-y-3">{ranking.map((a,i) => <li key={a.nome} className="border-b border-current/15 pb-3">
             <details open={i === 0 || undefined}>
               <summary className="flex cursor-pointer list-none items-center justify-between gap-3 [&::-webkit-details-marker]:hidden"><span className="min-w-0"><span className="block font-semibold">{nomeDePessoa(a.nome)}</span><span className="text-xs text-cinza">{contar(a.qtd)}{a.media ? ` · ${nota(a.media)} ★` : ""}</span></span><span aria-hidden>⌄</span></summary>
               <div className="mt-3"><GradeCapas livros={a.livros}/><Link href={linkDaAutoria(a.nome)} className="mt-3 inline-block text-xs font-semibold text-bordo">Ver autor ›</Link></div>
@@ -283,7 +274,7 @@ export function DetalheGeneros({ n, generos, alheia }: { n: Numeros; generos: Ge
           </li>)}</ol>
         </section> : null}
       </div>}
-    </Folha>
+    </div>
   );
 }
 
