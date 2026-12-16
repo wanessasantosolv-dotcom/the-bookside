@@ -18,6 +18,7 @@ import {
   quandoFoi,
   useMeuId,
   verbo,
+  ehSolto,
   type Atividade,
   type Comentario,
   type PessoaResumo,
@@ -32,19 +33,21 @@ const perfilDe = (p: PessoaResumo | null) => (p?.usuario ? `/u/${p.usuario}` : "
  * Os comentários de uma publicação numa folha que sobe de baixo: a publicação no
  * topo, a conversa no meio e o campo de escrever sempre à mão, sem sair da tela.
  */
-export function FolhaComentarios({ a, pessoa, aoFechar, aoMudar }: {
+export function FolhaComentarios({ a, pessoa, aoFechar, aoMudar, respostaInicial = null, aoAtualizar }: {
   a: Atividade;
   pessoa: PessoaResumo | null;
   aoFechar: () => void;
   /** avisa quantos comentários a publicação tem agora */
   aoMudar?: (total: number) => void;
+  respostaInicial?: string | null;
+  aoAtualizar?: (dados: { comentarios: Comentario[]; pessoas: Map<string, PessoaResumo> }) => void;
 }) {
   const eu = useMeuId();
   const [comentarios, setComentarios] = useState<Comentario[] | null>(null);
   const [pessoas, setPessoas] = useState<Map<string, PessoaResumo>>(new Map());
   const [curtidas, setCurtidas] = useState<Curtida[]>([]);
   const [texto, setTexto] = useState("");
-  const [respostaA, setRespostaA] = useState<string | null>(null);
+  const [respostaA, setRespostaA] = useState<string | null>(respostaInicial);
   const [spoiler, setSpoiler] = useState(false);
   const [pagina, setPagina] = useState("");
   const [enviando, setEnviando] = useState(false);
@@ -60,6 +63,7 @@ export function FolhaComentarios({ a, pessoa, aoFechar, aoMudar }: {
     setPessoas(gente);
     setCurtidas(likes);
     aoMudar?.(lista.length);
+    aoAtualizar?.({ comentarios: lista, pessoas: gente });
   }
 
   useEffect(() => {
@@ -69,6 +73,12 @@ export function FolhaComentarios({ a, pessoa, aoFechar, aoMudar }: {
       vivo = false;
     };
   }, [a.id, eu]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    if (!respostaInicial) return;
+    const id = requestAnimationFrame(() => document.getElementById("folha-comentar")?.focus());
+    return () => cancelAnimationFrame(id);
+  }, [respostaInicial]);
 
   // a página de trás não rola enquanto a folha está aberta; Esc fecha
   useEffect(() => {
@@ -103,8 +113,8 @@ export function FolhaComentarios({ a, pessoa, aoFechar, aoMudar }: {
   const alvo = respostaA ? comentarios?.find((c) => c.id === respostaA) ?? null : null;
   const minhaPessoa = eu ? pessoas.get(eu) ?? null : null;
   const livro = tituloLimpo(a.livro.titulo);
-  const frase = a.tipo === "clube" && a.texto ? null : a.tipo === "progresso" ? `está lendo ${livro}` : `${verbo[a.tipo]} ${livro}`;
-  const corpo = a.tipo === "progresso" || a.tipo === "clube" ? null : a.texto;
+  const frase = ehSolto(a.livro) || (a.tipo === "clube" && a.texto) ? null : a.tipo === "progresso" ? `está lendo ${livro}` : `${verbo[a.tipo]} ${livro}`;
+  const corpo = a.tipo === "progresso" ? null : a.texto;
 
   async function alternarCurtida(c: Comentario) {
     if (!eu) return;
@@ -145,6 +155,10 @@ export function FolhaComentarios({ a, pessoa, aoFechar, aoMudar }: {
     try {
       await apagarComentario(c.id);
       aoMudar?.(Math.max(0, (antes?.length ?? 1) - 1));
+      const atual = (antes ?? []).filter(x => x.id !== c.id).map(x => x.resposta_a === c.id ? { ...x, resposta_a: null } : x);
+      setComentarios(atual);
+      aoAtualizar?.({ comentarios: atual, pessoas });
+      if (respostaA === c.id) setRespostaA(null);
     } catch {
       setComentarios(antes);
       setErro("Não deu para apagar. Tente de novo.");
@@ -154,11 +168,12 @@ export function FolhaComentarios({ a, pessoa, aoFechar, aoMudar }: {
   return createPortal(
     <div className="fixed inset-0 z-[90]">
       <button type="button" aria-label="Fechar os comentários" onClick={aoFechar} className="absolute inset-0 size-full bg-[#27272566]" />
-      <section role="dialog" aria-modal aria-label="Comentários" className="absolute inset-x-0 bottom-0 mx-auto flex h-[82dvh] max-h-[760px] w-full max-w-[560px] flex-col overflow-hidden rounded-t-[28px] bg-creme text-ameixa shadow-[0_-10px_40px_-12px_rgba(43,20,32,.4)]">
+      <section role="dialog" aria-modal aria-label="Comentários" className="absolute inset-x-0 bottom-0 mx-auto flex h-[82dvh] max-h-[760px] w-full max-w-[560px] flex-col overflow-hidden rounded-t-[28px] bg-creme-quente text-tinta shadow-[0_-10px_40px_-12px_rgba(43,20,32,.4)]">
         <button type="button" aria-label="Fechar" onClick={aoFechar} className="mx-auto grid h-7 w-24 flex-none place-items-center pt-2">
           <span className="block h-1 w-10 rounded-full bg-linha" />
         </button>
 
+        <div className="flex flex-none items-center justify-between px-5 pb-2"><h2 className="text-[15px] font-semibold text-bordo">Comentários {comentarios?.length ? `· ${comentarios.length}` : ""}</h2><button type="button" onClick={aoFechar} aria-label="Fechar comentários" className="grid size-9 place-items-center rounded-full text-cinza text-xl">×</button></div>
         <div className="flex-none px-5 pb-3">
           <div className="flex items-start gap-3">
             <Link href={perfilDe(pessoa)} onClick={aoFechar} className="flex-none"><Avatar pessoa={pessoa} tamanho={40} /></Link>
@@ -173,7 +188,7 @@ export function FolhaComentarios({ a, pessoa, aoFechar, aoMudar }: {
           </div>
         </div>
 
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain border-t border-linha px-5 pb-2">
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain border-t border-linha px-4 pb-3">
           {comentarios === null && !erro ? <p className="py-10 text-center text-[14px] text-cinza">abrindo a conversa…</p> : null}
           {comentarios && !comentarios.length ? (
             <div className="py-12 text-center">
@@ -188,17 +203,17 @@ export function FolhaComentarios({ a, pessoa, aoFechar, aoMudar }: {
               const curtiu = likes.some((l) => l.autor === eu);
               const posso = c.autor === eu || a.autor === eu;
               return (
-                <li key={c.id} className={`flex gap-3 pt-4 ${resposta ? "ml-11" : ""}`}>
-                  <Link href={perfilDe(p)} onClick={aoFechar} className="flex-none"><Avatar pessoa={p} tamanho={resposta ? 28 : 36} /></Link>
+                <li key={c.id} className={`flex gap-2.5 pt-3 ${resposta ? "ml-8" : ""}`}>
+                  <Link href={perfilDe(p)} onClick={aoFechar} className="flex-none"><Avatar pessoa={p} tamanho={resposta ? 26 : 32} /></Link>
                   <div className="min-w-0 flex-1">
                     <p className="flex flex-wrap items-baseline gap-x-2 text-[13px]">
                       <Link href={perfilDe(p)} onClick={aoFechar} className="font-semibold">{c.autor === eu ? "você" : p?.usuario ?? nomeDe(p)}</Link>
                       <span className="text-cinza">{quandoFoi(c.criado_em)}</span>
                     </p>
                     <p className="mt-0.5 text-[15px] leading-[21px] break-words whitespace-pre-line"><TextoComSpoiler texto={c.texto} proprio={c.autor === eu} /></p>
-                    <p className="mt-0.5 flex items-center gap-4 text-[13px] font-semibold text-cinza">
-                      <button type="button" onClick={() => { setRespostaA(c.id); document.getElementById("folha-comentar")?.focus(); }} className="min-h-9 hover:text-bordo">Responder</button>
-                      {posso ? <button type="button" onClick={() => void apagar(c)} className="min-h-9 font-normal underline underline-offset-2 hover:text-bordo">apagar</button> : null}
+                    <p className="flex flex-wrap items-center gap-3 text-[12px] font-medium text-cinza">
+                      <button type="button" onClick={() => { setRespostaA(c.id); document.getElementById("folha-comentar")?.focus(); }} className="min-h-8 hover:text-bordo">Responder</button>
+                      {posso ? <button type="button" onClick={() => void apagar(c)} className="min-h-8 font-normal hover:text-bordo">apagar</button> : null}
                     </p>
                   </div>
                   <button type="button" aria-pressed={curtiu} aria-label={curtiu ? "descurtir" : "curtir"} onClick={() => void alternarCurtida(c)} className={`-mr-2 flex h-11 w-11 flex-none flex-col items-center justify-center gap-0.5 ${curtiu ? "text-bordo" : "text-cinza hover:text-bordo"}`}>
@@ -211,25 +226,25 @@ export function FolhaComentarios({ a, pessoa, aoFechar, aoMudar }: {
           </ul>
         </div>
 
-        <div className="flex-none border-t border-linha bg-creme px-4 pt-2.5 pb-[max(12px,env(safe-area-inset-bottom))]">
+        <div className="flex-none border-t border-linha bg-creme-quente px-4 pt-2 pb-[max(12px,env(safe-area-inset-bottom))]">
           {alvo ? (
             <div className="mb-2 flex items-center justify-between rounded-xl bg-creme-quente px-3 py-1.5 text-[13px] text-cinza">
               <span>respondendo a <b className="text-bordo">{alvo.autor === eu ? "você" : pessoas.get(alvo.autor)?.usuario ? "@" + pessoas.get(alvo.autor)!.usuario : nomeDe(pessoas.get(alvo.autor) ?? null)}</b></span>
               <button type="button" aria-label="cancelar a resposta" onClick={() => setRespostaA(null)} className="grid size-8 place-items-center text-[18px]">×</button>
             </div>
           ) : null}
+          <EscolhaDeSpoiler compacto ativo={spoiler} aoAtivar={setSpoiler} pagina={pagina} aoMudarPagina={setPagina} />
           <form onSubmit={enviar} className="flex items-center gap-2.5">
             <span className="flex-none"><Avatar pessoa={minhaPessoa} tamanho={36} /></span>
             <div className="flex min-h-11 min-w-0 flex-1 items-center rounded-full border border-linha bg-creme-quente pr-1.5 pl-4 focus-within:border-bordo">
               <CampoComMencoes acima id="folha-comentar" value={texto} onChange={setTexto} maxLength={spoiler ? 990 : 1000} rows={1}
-                placeholder="Participe da conversa…"
-                className="max-h-24 min-h-9 resize-none bg-transparent py-2 text-[16px] leading-5 outline-none! placeholder:text-cinza" />
+                placeholder={alvo ? "Escreva sua resposta…" : "Escreva um comentário…"}
+                className="block max-h-24 min-h-9 resize-none bg-transparent py-2 text-[16px] leading-5 outline-none! placeholder:text-cinza" />
               <button type="submit" disabled={enviando || !texto.trim() || (spoiler && !Number(pagina))} aria-label="enviar comentário" className="grid size-9 flex-none place-items-center rounded-full bg-bordo text-creme disabled:opacity-35">
                 <svg aria-hidden width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 19V5M5 12l7-7 7 7" /></svg>
               </button>
             </div>
           </form>
-          {texto.trim() || spoiler ? <EscolhaDeSpoiler ativo={spoiler} aoAtivar={setSpoiler} pagina={pagina} aoMudarPagina={setPagina} /> : null}
           {erro ? <p role="alert" className="mt-1.5 text-[13px] text-erro">{erro}</p> : null}
         </div>
       </section>
