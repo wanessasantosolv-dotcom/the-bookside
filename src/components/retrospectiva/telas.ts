@@ -265,9 +265,9 @@ export function telasDoAno(n: Numeros, extras: ExtrasDoAno = {}): Tela[] {
     const [antes, depois] = [pico < 5 ? 0 : pico < 12 ? 1 : pico < 18 ? 2 : 3, 0];
     void depois;
   }
-  // todas as citações guardadas: uma tela para cada frase que ficou
+  // até cinco citações, priorizando os livros mais bem avaliados
   const KICKER_FRASE = ["a frase que ficou", "outra que ficou", "mais um trecho guardado", "palavras que valeram o marca-página", "para reler depois", "ficou sublinhada na memória", "mais uma para guardar", "um trecho a mais"];
-  const frases = n.lidos.filter(l => l.citacao?.trim()).slice(0, 12);
+  const frases = n.lidos.filter(l => l.citacao?.trim() && (l.nota ?? 0) > 0).sort((a, b) => (b.nota ?? 0) - (a.nota ?? 0)).slice(0, 5);
   frases.forEach((l, i) => telas.push({ id: i ? `frase${i + 1}` : "frase", cor: "neutro", sobre: KICKER_FRASE[i % KICKER_FRASE.length], escrito: `“${l.citacao!.trim().replace(/^[“"]+|[”"]+$/g, "")}”`, texto: `${tituloLimpo(l.titulo)}, ${nomeDePessoa(l.autor)}`, livros: [l] }));
   const formatos = n.porFormato.filter(f=>f.qtd>0).map(f=>({nome:f.nome,qtd:f.qtd}));
   if (formatos.length) {
