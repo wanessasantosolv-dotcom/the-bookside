@@ -14,11 +14,11 @@ import { diasRestantes, meusDesafios } from "@/lib/desafios";
 import { usePerfil } from "@/lib/perfil-store";
 import { ComConta, ErroOuFalta } from "@/components/social/Estados";
 import { Titulo } from "@/components/ui/Titulo";
-import { meusClubes, type ResumoClube } from "@/lib/clubes";
+import { meusClubes, progressoDoClube, type Progresso, type ResumoClube } from "@/lib/clubes";
 import { estiloDaIdentidade, lerIdentidade } from "@/lib/identidade";
 import { useModoEscuro } from "@/lib/modo-escuro";
 import { minhasLeiturasJuntas, recadosRecentes, vistoEm } from "@/lib/lerjunto";
-import { nomeDe, useConsulta, useMeuId } from "@/lib/social";
+import { nomeDe, pessoasPorId, useConsulta, useMeuId, type PessoaResumo } from "@/lib/social";
 import { Estrela } from "@/components/numeros/jornada/Pecas";
 import { tituloLimpo } from "@/lib/titulo-limpo";
 
@@ -59,6 +59,50 @@ function Convite({ cor, chamada, destaque, texto, href, botao }: { cor: "bordo" 
   );
 }
 
+type CorredorResumo = { id: string; pessoa: PessoaResumo | null; nome: string; pct: number | null; rotulo: string; souEu: boolean };
+
+/** A mesma ideia da pista de dentro, em duas raias no máximo. */
+function PistaCompacta({ corredores }: { corredores: CorredorResumo[] }) {
+  const conhecidos = corredores.filter((p): p is CorredorResumo & { pct: number } => p.pct !== null)
+    .sort((a, b) => a.pct - b.pct || Number(b.souEu) - Number(a.souEu));
+  type Posto = { pct: number; raia: number; pessoas: typeof conhecidos };
+  const postos: Posto[] = [];
+  for (const p of conhecidos) {
+    const raias = [0, 1];
+    const livre = raias.find(r => !postos.some(x => x.raia === r && Math.abs(x.pct - p.pct) < 19));
+    if (livre !== undefined) postos.push({ pct: p.pct, raia: livre, pessoas: [p] });
+    else {
+      const perto = postos.reduce((a, b) => Math.abs(a.pct - p.pct) <= Math.abs(b.pct - p.pct) ? a : b);
+      perto.pessoas.push(p);
+    }
+  }
+  const minha = corredores.find(p => p.souEu);
+  const outros = corredores.filter(p => !p.souEu);
+  const duas = postos.some(p => p.raia === 1);
+  const altura = duas ? 49 : 26;
+  return (
+    <div className="min-w-0">
+      <div className="relative mx-5 mr-6" style={{ height: altura }} aria-hidden="true">
+        <span className="absolute inset-x-0 top-[12px] border-t-2 border-dashed border-linha" />
+        <span className="absolute left-0 top-[12px] h-0.5 rounded-full bg-bordo" style={{ width: `${minha?.pct ?? 0}%` }} />
+        {postos.map((posto, i) => {
+          const representante = posto.pessoas.find(p => p.souEu) ?? posto.pessoas[0];
+          return <span key={i} title={posto.pessoas.map(p => `${p.nome}: ${p.rotulo}`).join(" · ")} className="absolute flex -translate-x-1/2 items-center" style={{ left: `${posto.pct}%`, top: posto.raia * 23 }}>
+            <span className={`rounded-full border-2 bg-creme-quente ${representante.souEu ? "border-bordo" : "border-linha"}`}><Avatar pessoa={representante.pessoa} tamanho={20} /></span>
+            {posto.pessoas.length > 1 ? <span className="-ml-1 grid min-w-5 place-items-center rounded-full border border-linha bg-creme-quente px-0.5 text-[10px] font-semibold text-bordo">+{posto.pessoas.length - 1}</span> : null}
+          </span>;
+        })}
+        <span className="absolute -right-4 top-[13px] -translate-y-1/2 text-bordo"><Estrela className="size-3.5" /></span>
+      </div>
+      <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-[12px] tabular-nums">
+        {[...(minha ? [minha] : []), ...outros.slice(0, 2)].map(p => <span key={p.id} className="flex min-w-0 items-center gap-1"><span className="max-w-20 truncate text-cinza">{p.nome}</span><b className="whitespace-nowrap font-semibold">{p.rotulo}</b></span>)}
+        {outros.length > 2 ? <span className="text-cinza">+{outros.length - 2} {outros.length - 2 === 1 ? "pessoa" : "pessoas"}</span> : null}
+      </div>
+      <span className="sr-only">{corredores.map(p => `${p.nome}: ${p.rotulo}`).join("; ")}</span>
+    </div>
+  );
+}
+
 /** Resumo de leitura: o acompanhamento completo e a conversa ficam dentro. */
 function Dupla({ l, eu, recados }: { l: Coread; eu: string; recados: number }) {
   const total = totalDe(l);
@@ -68,7 +112,10 @@ function Dupla({ l, eu, recados }: { l: Coread; eu: string; recados: number }) {
   const nomes = outras.length > 1 ? `${primeiro(outras[0])} e mais ${outras.length - 1}` : outras.length ? primeiro(outras[0]) : null;
   const titulo = tituloLimpo(l.livro.titulo);
   if (!minha) return null;
-  const leitores = [minha, ...outras.slice(0, 1)];
+  const leitores: CorredorResumo[] = [minha, ...outras].map((p, i) => {
+    const pct = p.terminou || total > 0 || p.pagina === 0 ? pctDe(p, total) : null;
+    return { id: p.usuario_id, pessoa: p.pessoa, nome: i === 0 ? "você" : primeiro(p), pct, souEu: i === 0, rotulo: pct === null ? `p. ${p.pagina}` : `${pct}%` };
+  });
   const [primeira] = outras;
 
   return (
@@ -86,19 +133,7 @@ function Dupla({ l, eu, recados }: { l: Coread; eu: string; recados: number }) {
           </div>
           <span aria-hidden className="flex-none text-lg leading-none text-bordo">›</span>
         </div>
-        <div className={`grid gap-2.5 ${leitores.length > 1 ? "grid-cols-2" : "grid-cols-1"}`}>
-          {leitores.map((p, i) => {
-            const pct = pctDe(p, total);
-            const rotulo = p.terminou ? "100%" : total > 0 ? `${pct}%` : `p. ${p.pagina}`;
-            return <div key={p.usuario_id} className="min-w-0">
-              <div className="flex items-center justify-between gap-1 text-[12px] tabular-nums">
-                <span className="truncate text-cinza">{i === 0 ? "você" : primeiro(p)}{p.estado === "pausou" && !p.terminou ? " · pausou" : ""}</span>
-                <b className="flex-none font-semibold">{rotulo}</b>
-              </div>
-              {total > 0 ? <div className="mt-1 h-1 overflow-hidden rounded-full bg-linha" role="progressbar" aria-label={i === 0 ? "Seu progresso" : `Progresso de ${primeiro(p)}`} aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}><span className={`block h-full rounded-full ${i === 0 ? "bg-bordo" : "bg-rosa-antigo"}`} style={{ width: `${pct}%` }} /></div> : null}
-            </div>;
-          })}
-        </div>
+        <PistaCompacta corredores={leitores} />
         <div className="mt-auto flex min-w-0 flex-wrap items-center justify-between gap-x-2 gap-y-1 border-t border-linha pt-2 text-[12px] leading-tight">
           <span className="font-semibold text-bordo">{recados > 0 ? `${recados} ${recados === 1 ? "recado novo" : "recados novos"}` : "abrir leitura"}</span>
           {l.prazo ? <span className="text-cinza">até {dataCurta(l.prazo)}</span> : null}
@@ -136,17 +171,26 @@ function MinhasLeituras() {
 }
 
 /** Resumo do clube — o tema aparece no ícone, sem competir com o conteúdo. */
-function Clube({ c }: { c: ResumoClube }) {
+function Clube({ c, eu, marcas, pessoas }: { c: ResumoClube; eu: string | null | undefined; marcas: Progresso[] | null; pessoas: Map<string, PessoaResumo> }) {
   const escuro = useModoEscuro();
   const n = c.membros.length;
   const identidade = estiloDaIdentidade(lerIdentidade(c.identidade), escuro);
   const atual = c.lendo;
   const sugestoes = c.sugestoes;
   const tituloLivro = atual ? tituloLimpo(atual.livro.titulo) : null;
+  const corredores: CorredorResumo[] = atual && marcas ? c.membros.map(id => {
+    const p = marcas.find(m => m.clube_livro_id === atual.id && m.usuario_id === id);
+    const total = atual.livro.paginas ?? 0;
+    const pct = p?.status === "terminei" ? 100 : !p || p.status === "nao_comecei" ? 0 : p.unidade === "pagina" && p.numero != null && total > 0 ? Math.max(0, Math.min(99, Math.round(p.numero / total * 100))) : null;
+    const pessoa = pessoas.get(id) ?? null;
+    const rotulo = pct !== null ? `${pct}%` : p?.numero != null ? `${p.unidade === "capitulo" ? "cap." : "p."} ${p.numero}` : "lendo";
+    return { id, pessoa, nome: id === eu ? "você" : nomeDe(pessoa).split(" ")[0], pct, rotulo, souEu: id === eu };
+  }).sort((a, b) => Number(b.souEu) - Number(a.souEu) || (b.pct ?? -1) - (a.pct ?? -1)) : [];
   const chamada = atual ? "abrir clube" : sugestoes ? (c.escolha === "votacao" ? "ver votação" : "ver sugestões") : "abrir clube";
   return (
     <li className="min-w-0">
-      <Link href={`/clubes/${c.id}`} className="flex h-full min-w-0 items-center gap-3 rounded-[16px] border border-linha bg-creme-quente p-3 text-ameixa transition-colors hover:border-bordo focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bordo">
+      <Link href={`/clubes/${c.id}`} className="flex h-full min-w-0 flex-col gap-2.5 rounded-[16px] border border-linha bg-creme-quente p-3 text-ameixa transition-colors hover:border-bordo focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bordo">
+        <div className="flex min-w-0 items-center gap-3">
         <div className="min-w-0 flex-1">
           <div className="flex min-w-0 items-center gap-2">
             <span style={identidade} className="shrink-0 rounded-full p-0.5 ring-1 ring-[var(--club-primary)]"><IconeDoClube foto={c.foto} nome={c.nome} tamanho={28} /></span>
@@ -158,10 +202,13 @@ function Clube({ c }: { c: ResumoClube }) {
           <div className="mt-2 min-w-0">
             {atual ? <><p className="line-clamp-2 font-sans text-[13px] font-semibold leading-snug [overflow-wrap:anywhere]">{tituloLivro}</p><p className="mt-0.5 text-[12px] text-cinza">{atual.prazo ? `leitura até ${dataCurta(atual.prazo)}` : "leitura em andamento"}</p></> : <><p className="text-[13px] font-semibold leading-snug">{sugestoes ? `${sugestoes} ${sugestoes === 1 ? "sugestão" : "sugestões"} de leitura` : "sem livro escolhido"}</p>{sugestoes > 0 && c.escolha === "votacao" ? <p className="mt-0.5 text-[12px] text-cinza">{c.votaram} de {n} votaram</p> : null}</>}
           </div>
-          <p className="mt-2 text-[12px] font-semibold text-bordo">{chamada}</p>
         </div>
         {atual ? <CapaAuto livro={atual.livro} className="w-[44px] rounded-[4px]" /> : null}
         <span aria-hidden className="flex-none text-lg leading-none text-bordo">›</span>
+        </div>
+        {corredores.length ? <PistaCompacta corredores={corredores} /> : null}
+        {atual && marcas === null ? <p className="text-[12px] text-cinza">progresso indisponível</p> : null}
+        <p className="mt-auto border-t border-linha pt-2 text-[12px] font-semibold text-bordo">{chamada}</p>
       </Link>
     </li>
   );
@@ -169,14 +216,22 @@ function Clube({ c }: { c: ResumoClube }) {
 
 function Clubes() {
   const eu = useMeuId();
-  const consulta = useConsulta(meusClubes, [eu]);
-  const clubes = consulta.dados ?? [];
+  const consulta = useConsulta(async () => {
+    const clubes = await meusClubes();
+    const ativos = clubes.filter(c => c.lendo);
+    const [marcas, pessoas] = await Promise.all([
+      progressoDoClube(ativos.flatMap(c => c.lendo ? [c.lendo.id] : [])).catch(() => null),
+      ativos.length ? pessoasPorId([...new Set(ativos.flatMap(c => c.membros))]).catch(() => new Map<string, PessoaResumo>()) : Promise.resolve(new Map<string, PessoaResumo>()),
+    ]);
+    return { clubes, marcas, pessoas };
+  }, [eu]);
+  const clubes = consulta.dados?.clubes ?? [];
   return (
     <Secao id="clubes" titulo="clubes" link={clubes.length ? { href: "/clubes/novo", nome: "novo clube" } : undefined}>
       {consulta.erro ? <ErroOuFalta erro={consulta.erro} onTentar={consulta.recarregar} /> : consulta.carregando && !consulta.dados ? (
         <div aria-busy className="h-[76px] animate-pulse rounded-[18px] bg-creme-quente" />
       ) : clubes.length ? (
-        <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">{clubes.map((c) => <Clube key={c.id} c={c} />)}</ul>
+        <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">{clubes.map((c) => <Clube key={c.id} c={c} eu={eu} marcas={consulta.dados?.marcas ?? null} pessoas={consulta.dados?.pessoas ?? new Map<string, PessoaResumo>()} />)}</ul>
       ) : (
         <Convite cor="rosa" chamada="comece um" destaque="clube" texto="junte a sua turma para ler o mesmo livro" href="/clubes/novo" botao="criar um clube" />
       )}
