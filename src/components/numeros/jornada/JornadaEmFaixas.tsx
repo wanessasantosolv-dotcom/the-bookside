@@ -349,6 +349,10 @@ export function JornadaEmFaixas({ de, naAba = false }: { de?: { livros: LivroSal
         <header className="flex min-h-[54px] flex-none flex-wrap items-center justify-between gap-2 px-5 py-2 lg:min-h-[68px] lg:px-10">
           {naAba ? <h2 className="font-sans text-[17px] font-semibold tracking-[-.02em] text-[var(--j-texto)] lg:text-[20px]">{alheia ? "jornada" : "minha jornada"}</h2> : <h1 className="font-sans text-[25px] font-semibold tracking-[-.025em] text-[var(--j-texto)] lg:text-[28px]">jornada</h1>}
           <span className="ml-auto flex items-center gap-2">
+          {!alheia && !naAba ? <Link href="/caderno" className="inline-flex min-h-11 items-center gap-1.5 text-[13px] font-semibold text-[var(--j-texto)]">
+              <svg aria-hidden viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><rect x="5" y="3" width="15" height="18" rx="2" /><path d="M9 3v18M3 7h4M3 12h4M3 17h4" /></svg>
+              caderninho
+            </Link> : null}
           <select aria-label="Ano da jornada" value={visivel} onChange={(e) => trocarAno(Number(e.target.value))} className="h-11 rounded-lg bg-transparent px-1 text-[14px] font-semibold text-[var(--j-acc)] lg:text-[16px]">
             {anos.map((y) => <option key={y} value={y}>{y}</option>)}
           </select>

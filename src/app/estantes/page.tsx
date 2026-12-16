@@ -162,10 +162,7 @@ export default function EstantesPage() {
           <Titulo nivel="tela">estantes</Titulo>
           <div className="flex flex-wrap items-center gap-x-4">
             <button type="button" onClick={() => setEditor("geral")} className="min-h-11 text-[13px] font-semibold text-bordo">personalizar</button>
-            <Link href="/caderno" className="inline-flex min-h-11 items-center gap-1.5 text-[13px] font-semibold text-bordo">
-              <svg aria-hidden viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><rect x="5" y="3" width="15" height="18" rx="2" /><path d="M9 3v18M3 7h4M3 12h4M3 17h4" /></svg>
-              caderninho
-            </Link>
+            
             <Link href="/estantes/importar" className="inline-flex min-h-11 items-center text-[13px] font-semibold text-bordo">
               importar livros
             </Link>
