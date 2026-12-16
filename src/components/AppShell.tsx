@@ -32,7 +32,7 @@ export function AppShell({
     <div
       style={style}
       className={`min-h-dvh lg:bg-creme lg:[--altura-menu:90px] lg:[--topo:76px] ${
-        menuCelular ? "[--altura-menu:calc(54px+env(safe-area-inset-bottom,0px))]" : ""
+        menuCelular ? "[--altura-menu:calc(72px+env(safe-area-inset-bottom,0px))]" : ""
       } ${className}`}
     >
       {/* o conteúdo rola por baixo do relógio do celular: uma faixa lisa segura */}
