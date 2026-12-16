@@ -13,12 +13,21 @@ export function misturar(a: string, b: string, parte: number) {
   return `#${[0, 1, 2].map((i) => Math.round(n(a, i) * (1 - parte) + n(b, i) * parte).toString(16).padStart(2, "0")).join("")}`;
 }
 
+const FRENTES_FIXAS: Record<string, { frente: Lado; capa: string }> = {
+  "the-original": { frente: { fundo: "#75132C", texto: "#F4F3EF", acento: "#F1DFA0" }, capa: "#5E0F23" },
+  "fine-print": { frente: { fundo: "#262523", texto: "#F2EFE9", acento: "#D98B80" }, capa: "#181716" },
+};
+
 export function coresDaCarteirinha(tema: string | null | undefined, escuro: boolean) {
   const t = temaApp(tema) ?? TEMAS_APP[0];
   const v = escuro ? t.escuro : t.claro;
-  const frente: Lado = escuro
-    ? { fundo: v.superficie, texto: v.texto, acento: v.primaria }
-    : { fundo: misturar(v.fundo, v.acento, 0.6), texto: v.texto, acento: v.primaria };
+  // na essência o cartão é vinho; em letras miúdas, preto (no claro; no escuro vale a superfície do tema)
+  const fixo = !escuro ? FRENTES_FIXAS[t.id] : undefined;
+  const frente: Lado = fixo
+    ? fixo.frente
+    : escuro
+      ? { fundo: v.superficie, texto: v.texto, acento: v.primaria }
+      : { fundo: misturar(v.fundo, v.acento, 0.6), texto: v.texto, acento: v.primaria };
   const verso: Lado = { fundo: v.bloco, texto: v.sobreBloco, acento: escuro ? v.primaria : v.acento };
-  return { frente, verso, capa: misturar(frente.fundo, v.primaria, 0.28), primaria: t.claro.primaria };
+  return { frente, verso, capa: fixo?.capa ?? misturar(frente.fundo, v.primaria, 0.28), primaria: t.claro.primaria };
 }
