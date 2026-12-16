@@ -6,7 +6,7 @@ import { useModoEscuro } from "@/components/Aparencia";
 import { Painel, type Slide } from "@/components/compartilhar/Painel";
 import { paletaDe } from "@/components/compartilhar/paletas";
 import { ArteTela, Miolo } from "./ArteTela";
-import { ArteCelestial, paletaCelestial } from "./Celestial";
+import { ArteCelestial, FUNDOS_RESUMO, paletaCelestial, paletaResumo, type FundoResumo } from "./Celestial";
 import { ArteMensal, paletaMensal } from "./MensalPop";
 import type { Tela } from "./telas";
 
@@ -23,6 +23,12 @@ export function Historia({ telas, periodo, nome, edicao, vazio, fechar = "/journ
   const [iniciada, setIniciada] = useState(false);
   const [automatico, setAutomatico] = useState(false);
   const [som, setSom] = useState(false);
+  // o fundo do resumo (vermelho, azul ou preto) fica guardado neste aparelho
+  const [fundoResumo, setFundoResumo] = useState<FundoResumo>("vinho");
+  useEffect(() => {
+    try { const v = localStorage.getItem("bookside-retro-fundo"); if (v === "vinho" || v === "azul" || v === "preto") setFundoResumo(v); } catch { /* sem armazenamento */ }
+  }, []);
+  function escolherFundo(f: FundoResumo) { setFundoResumo(f); try { localStorage.setItem("bookside-retro-fundo", f); } catch { /* sem armazenamento */ } }
   const [oculta, setOculta] = useState(false);
   const audio = useRef<HTMLAudioElement>(null);
   const barra = useRef<HTMLSpanElement>(null);
@@ -40,7 +46,7 @@ export function Historia({ telas, periodo, nome, edicao, vazio, fechar = "/journ
   const modelos = resumo >= 0 ? [...telas.filter(x => x.id === "resumo"), ...telas.filter(x => x.id !== "resumo" && (mensal || !!nomes[x.id])).slice(0, celestial || mensal ? telas.length : 6)] : [];
   if (t && !modelos.some(x => x.id === t.id)) modelos.push(t);
   const escolhido = modelos.find(x => x.id === modelo) ?? modelos[0] ?? t;
-  const slides: Slide[] = modelos.map(x => ({ id: x.id, nome: nomes[x.id] ?? x.sobre, arte: ({ ref, pal, formato, modo }) => celestial ? <ArteCelestial ref={ref} t={x} periodo={periodo} pal={paletaCelestial(x.id, modo === "escuro")} formato={formato} /> : x.mensal ? <ArteMensal ref={ref} t={x} formato={formato} previa={previa} /> : <ArteTela ref={ref} t={x} periodo={periodo} pal={pal} formato={formato} editorial={editorial} /> }));
+  const slides: Slide[] = modelos.map(x => ({ id: x.id, nome: nomes[x.id] ?? x.sobre, arte: ({ ref, pal, formato, modo }) => celestial ? <ArteCelestial ref={ref} t={x} periodo={periodo} pal={x.id === "resumo" ? paletaResumo(fundoResumo) : paletaCelestial(x.id, modo === "escuro")} formato={formato} /> : x.mensal ? <ArteMensal ref={ref} t={x} formato={formato} previa={previa} /> : <ArteTela ref={ref} t={x} periodo={periodo} pal={pal} formato={formato} editorial={editorial} /> }));
   const ir = useCallback((n: number) => {
     decorrido.current = 0;
     if (barra.current) barra.current.style.transform = "scaleX(0)";
@@ -137,7 +143,7 @@ export function Historia({ telas, periodo, nome, edicao, vazio, fechar = "/journ
     return () => window.removeEventListener("keydown", tecla);
   }, [compartilhando, passar, aoFechar]);
 
-  const pal = celestial ? paletaCelestial(t?.id ?? "abertura", true) : mensal ? paletaMensal(t) : paletaDe(t?.cor ?? "neutro", escuro ? "escuro" : "claro");
+  const pal = celestial ? (t?.id === "resumo" ? paletaResumo(fundoResumo) : paletaCelestial(t?.id ?? "abertura", true)) : mensal ? paletaMensal(t) : paletaDe(t?.cor ?? "neutro", escuro ? "escuro" : "claro");
   const escalaArte = celestial ? area.w / 360 : Math.min(area.w / 360, area.h / 640);
   return (
     <div className="fixed inset-0 z-50 flex justify-center font-sans transition-colors duration-300 motion-reduce:transition-none" style={{ background: pal.fundo, color: pal.texto }}>
@@ -196,6 +202,7 @@ export function Historia({ telas, periodo, nome, edicao, vazio, fechar = "/journ
                 </button>
               )) : null}
               {celestial && telas.length > 1 ? <button type="button" aria-label={automatico ? "Pausar avanço automático" : "Reproduzir automaticamente"} aria-pressed={automatico} onClick={alternarAutomatico} className="grid size-11 place-items-center rounded-full" style={{ background: pal.acento + "22" }}><svg aria-hidden width="19" height="19" viewBox="0 0 24 24" fill="currentColor">{automatico ? <><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></> : <path d="M7 4l14 8-14 8z"/>}</svg></button> : null}
+              {celestial && t.id === "resumo" ? <span role="group" aria-label="Fundo do resumo" className="ml-1 flex items-center">{FUNDOS_RESUMO.map((f) => <button key={f.id} type="button" aria-pressed={fundoResumo === f.id} aria-label={`Fundo ${f.nome}`} title={f.nome} onClick={() => escolherFundo(f.id)} className="grid size-9 place-items-center"><span className="block size-6 rounded-full border" style={{ background: f.cor, borderColor: fundoResumo === f.id ? pal.acento : pal.texto + "66", boxShadow: fundoResumo === f.id ? `0 0 0 2px ${pal.fundo}, 0 0 0 3.5px ${pal.acento}` : undefined }} /></button>)}</span> : null}
               {edicao ? <Link href={edicao} className="flex min-h-11 items-center text-[15px] font-semibold">ler a edição</Link> : null}
             </span>
             <button type="button" onClick={() => { setAutomatico(false); setModelo(celestial ? t.id : resumo >= 0 ? "resumo" : t.id); setCompartilhando(true); }} className="h-12 rounded-full px-6 text-[15px] font-semibold" style={{ background: pal.acento, color: pal.fundo }}>compartilhar</button>

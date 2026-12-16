@@ -6,7 +6,7 @@ import { corDoLivro } from "@/lib/cores";
 import { Estrela } from "@/components/numeros/jornada/Pecas";
 import { ALTURA, type Formato } from "@/components/compartilhar/Painel";
 import type { Paleta } from "@/components/compartilhar/paletas";
-import type { GrupoDeCapas, Tela } from "./telas";
+import type { FichaAno, GrupoDeCapas, Tela } from "./telas";
 import styles from "./Celestial.module.css";
 import mapaMundi from "./mapa-mundi.json";
 
@@ -14,6 +14,7 @@ const creme = "#f6f0e5";
 const manteiga = "#f1dfa0";
 const vinho = "#75132c";
 const serif = "var(--font-fraunces), Georgia, serif";
+const sans = "var(--font-manrope), sans-serif";
 const n = (v: number) => v.toLocaleString("pt-BR");
 const pares: Record<string, [string, string, string]> = {
   abertura: ["#59172a", creme, manteiga],
@@ -50,6 +51,13 @@ export function paletaCelestial(id: string, escuro = false): Paleta {
   if (escuro) { const [fundo, acento] = noites[id.replace(/\d+$/, "")] ?? noites.abertura; return { fundo, texto: "#fff1de", acento, escura: true }; }
   const [fundo, texto, acento] = pares[id.replace(/\d+$/, "")] ?? pares.abertura;
   return { fundo, texto, acento, escura: texto === creme };
+}
+/** os três fundos do resumo: vermelho (o da marca), azul noturno e preto */
+export type FundoResumo = "vinho" | "azul" | "preto";
+export const FUNDOS_RESUMO: { id: FundoResumo; nome: string; cor: string }[] = [{ id: "vinho", nome: "vermelho", cor: "#59172a" }, { id: "azul", nome: "azul", cor: "#26314c" }, { id: "preto", nome: "preto", cor: "#16131a" }];
+export function paletaResumo(f: FundoResumo): Paleta {
+  const cor = FUNDOS_RESUMO.find(x => x.id === f)?.cor ?? "#59172a";
+  return { fundo: cor, texto: "#fff1de", acento: f === "preto" ? "#f1d58a" : "#f7d78d", escura: true };
 }
 function Astro({ size, cor = "currentColor", style }: { size: number; cor?: string; style?: CSSProperties }) {
   return <span aria-hidden style={{ display: "inline-block", width: size, height: size, flex: "none", color: cor, ...style }}><Estrela cor={cor} className="block size-full" /></span>;
@@ -360,7 +368,44 @@ function Lombadas({ itens, pal, compacta }: { itens: { id: string; titulo: strin
     </span>)}
   </div>;
 }
-function Resumo({ t, pal, compacta }: { t: Tela; pal: Paleta; compacta: boolean }) {
+/** o resumo do ano como uma ficha editorial: números, melhores leituras, recordes e destaques */
+function FichaDoAno({ f, pal, compacta, alturaUtil }: { f: FichaAno; pal: Paleta; compacta: boolean; alturaUtil: number }) {
+  // o desenho natural pede uns 520px de altura; se a tela for mais baixa, tudo encolhe junto
+  const k = Math.max(0.55, Math.min(compacta ? 0.74 : 1, alturaUtil / 520));
+  const nota = (v: number) => v.toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const rotulo = (txt: string) => <p style={{ margin: 0, fontSize: 12 * k, fontWeight: 750, color: pal.acento === pal.texto ? undefined : "#f5b8cc" }}>{txt}</p>;
+  const linha = { borderTop: `1px solid ${pal.texto}38` };
+  return <div data-h={Math.round(alturaUtil)} style={{ display: "grid", gap: 9 * k, width: "100%", fontFamily: sans }}>
+    <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: 8, paddingBottom: 8 * k, borderBottom: `1px solid ${pal.texto}38` }}>
+      <span style={{ display: "grid", gap: 2 * k, fontSize: 15 * k, fontWeight: 700, lineHeight: 1.1 }}><span style={{ fontSize: 9 * k, letterSpacing: ".24em", textTransform: "uppercase", opacity: .75 }}>retrospectiva</span>meu ano<br />literário</span>
+      <span style={{ fontSize: 64 * k, fontWeight: 800, lineHeight: .82, letterSpacing: "-.07em", color: pal.acento }}>{f.ano}</span>
+    </div>
+    <div style={{ display: "grid", gridTemplateColumns: `repeat(${f.metricas.length}, 1fr)` }}>
+      {f.metricas.map((m, i) => <div key={m.rotulo} style={{ padding: `0 ${6 * k}px`, borderLeft: i ? `1px solid ${pal.texto}38` : undefined, minWidth: 0 }}>
+        <b style={{ display: "block", fontFamily: sans, fontSize: (m.valor.length > 5 ? 22 : 27) * k, fontWeight: 500, lineHeight: 1, letterSpacing: "-.05em", color: pal.acento }}>{m.valor}</b>
+        <span style={{ display: "block", fontSize: 10.5 * k, fontWeight: 650, marginTop: 3 }}>{m.rotulo}</span>
+      </div>)}
+    </div>
+    {f.melhores.length ? <div style={{ ...linha, paddingTop: 7 * k, display: "grid", gap: 6 * k }}>
+      {rotulo("Melhores leituras")}
+      <div style={{ display: "flex", justifyContent: "space-evenly", alignItems: "flex-start" }}>
+        {f.melhores.map(({ livro, nota: nt }) => <div key={livro.id} style={{ display: "grid", justifyItems: "center", gap: 4 * k }}>
+          <Capa l={livro} largura={Math.round(54 * k)} sombra={false} />
+          <span style={{ fontSize: 10.5 * k, fontWeight: 750, color: pal.acento }}>★ {nota(nt)}</span>
+        </div>)}
+      </div>
+    </div> : null}
+    {f.destaques.length ? <div style={{ ...linha, paddingTop: 7 * k, display: "grid", gridTemplateColumns: "1fr 1fr", gap: `${8 * k}px ${14 * k}px` }}>
+      {f.destaques.map(d => <div key={d.rotulo} style={{ minWidth: 0, borderBottom: `1px solid ${pal.texto}22`, paddingBottom: 5 * k }}>
+        <span style={{ display: "block", fontSize: 9.5 * k, fontWeight: 650, opacity: .85 }}>{d.rotulo}</span>
+        <b style={{ display: "block", fontFamily: sans, fontSize: (d.valor.length > 14 ? 15 : 19) * k, fontWeight: 500, lineHeight: 1.05, letterSpacing: "-.03em", marginTop: 2 }}>{d.valor}</b>
+        {d.sub ? <span style={{ display: "block", fontSize: 9.5 * k, fontWeight: 650, opacity: .8, marginTop: 1 }}>{d.sub}</span> : null}
+      </div>)}
+    </div> : null}
+  </div>;
+}
+function Resumo({ t, pal, compacta, alturaUtil }: { t: Tela; pal: Paleta; compacta: boolean; alturaUtil: number }) {
+  if (t.celeste?.ficha) return <FichaDoAno f={t.celeste.ficha} pal={pal} compacta={compacta} alturaUtil={alturaUtil} />;
   const r = t.resumo!;
   const linhas = [...r.indicadores.slice(0, 4), ...r.destaques.slice(0, 3)];
   const curto = (v: string) => (v.length > 26 ? v.slice(0, 24) + "…" : v);
@@ -420,7 +465,7 @@ function Conteudo({ t, pal, compacta, alturaUtil }: { t: Tela; pal: Paleta; comp
     case "foco": return <>{kicker("o tempo que você guardou para ler")}<Numero valor={t.titulo ?? ""} compacta={compacta} size={118} cor={pal.acento}/><Titulo compacta={compacta} size={59}>em foco.</Titulo>{detalhe}</>;
     case "formatos": return <>{kicker("de todos os jeitos, você leu")}<Titulo compacta={compacta} size={47}>histórias em todo formato.</Titulo>{d.formatos?.length ? <Linhas dados={d.formatos} pal={pal} compacta={compacta}/> : null}{detalhe}</>;
     case "conquistas": return <>{kicker("pequenas grandes vitórias")}<Titulo compacta={compacta} size={54}>suas conquistas.</Titulo><div style={{ display: "grid", gridTemplateColumns: compacta ? "repeat(2,minmax(0,1fr))" : "1fr", gap: compacta ? 12 : 20, borderBlock: "1px solid "+pal.texto+"55", padding: compacta ? "10px 0" : "17px 0" }}>{d.selos ? <div><Numero valor={n(d.selos)} compacta={compacta} size={86} cor={pal.acento}/><Texto size={compacta?11:14}>{d.selos===1?"selo conquistado":"selos conquistados"}</Texto></div> : null}{d.desafios ? <div><Numero valor={n(d.desafios)} compacta={compacta} size={86} cor={pal.acento}/><Texto size={compacta?11:14}>{d.desafios===1?"desafio concluído":"desafios concluídos"}</Texto></div> : null}</div></>;
-    case "resumo": if (t.resumo) return <Resumo t={t} pal={pal} compacta={compacta}/>; break;
+    case "resumo": if (t.resumo) return <Resumo t={t} pal={pal} compacta={compacta} alturaUtil={alturaUtil}/>; break;
   }
   return <>{kicker()}<Titulo compacta={compacta}>{t.titulo ?? t.escrito ?? ""}</Titulo>{detalhe}<Capas t={t} largura={compacta?38:58}/></>;
 }
@@ -432,8 +477,8 @@ export const ArteCelestial = forwardRef<HTMLDivElement, { t: Tela; pal: Paleta; 
   const alturaUtil = (altura ?? ALTURA[formato]) - (reservaTopo ?? (formato === "post" ? 18 : 29)) - (reservaBase ?? (formato === "post" ? 18 : 29)) - 65;
   const compacta = formato === "post" || ((grupos || frase) && altura !== undefined && alturaUtil < 335);
   return <Anima.Provider value={animar}><div ref={ref} className={animar ? styles.movimento : undefined} style={{ width: 360, height: altura ?? ALTURA[formato], background: pal.escura ? `radial-gradient(ellipse at 50% 55%, ${pal.acento}13 0, transparent 70%), ${pal.fundo}` : pal.fundo, color: pal.texto, position: "relative", overflow: "hidden", boxSizing: "border-box", fontFamily: "var(--font-manrope), sans-serif", padding: reservaTopo !== undefined ? `${reservaTopo}px 25px ${reservaBase ?? 29}px` : compacta ? "18px 23px" : "29px 25px", display: "flex", flexDirection: "column" }}>
-    <Fundo pal={pal} id={t.id}/>
-    <div style={{ position: "relative", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 9, paddingBottom: 9, borderBottom: "1px solid "+pal.texto+"55", flex: "none", fontSize: 11, fontWeight: 750 }}><span>{periodo}</span><Astro size={19}/></div>
+    {t.id === "resumo" ? null : <Fundo pal={pal} id={t.id}/>}
+    {t.id === "resumo" ? null : <div style={{ position: "relative", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 9, paddingBottom: 9, borderBottom: "1px solid "+pal.texto+"55", flex: "none", fontSize: 11, fontWeight: 750 }}><span>{periodo}</span><Astro size={19}/></div>}
     <div data-retro-conteudo style={{ position: "relative", flex: 1, minHeight: 0, display: "flex", flexDirection: "column", justifyContent: "center", gap: compacta ? 8 : (t.id === "livros" || t.id === "resumo" || grupos ? 12 : 18), padding: compacta ? "10px 0" : grupos ? "10px 0" : "17px 0" }}><Conteudo t={t} pal={pal} compacta={compacta} alturaUtil={alturaUtil - (compacta || grupos ? 20 : 34)}/></div>
     <div style={{ position: "relative", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 9, paddingTop: 9, borderTop: "1px solid "+pal.texto+"55", flex: "none", fontSize: 10, fontWeight: 650 }}>
       {/* eslint-disable-next-line @next/next/no-img-element */}

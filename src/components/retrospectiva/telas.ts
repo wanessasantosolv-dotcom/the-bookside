@@ -2,11 +2,22 @@ import type { IdCor } from "@/components/compartilhar/paletas";
 import { margensDoMes, type Edicao } from "@/lib/journal";
 import { diasDeLeitura, generoDoLivro, numero, paginasDoLivro, type Numeros } from "@/lib/numeros";
 import type { LivroSalvo } from "@/lib/perfil-store";
+import { marcantesDoAno } from "@/components/numeros/jornada/Detalhes";
 import countries from "i18n-iso-countries";
 import pt from "i18n-iso-countries/langs/pt.json";
 import { contar, juntar, nomeDePessoa, tituloLimpo } from "@/components/numeros/jornada/Pecas";
 
 export type GrupoDeCapas = { nome: string; qtd: number; livros: Pick<LivroSalvo, "id" | "titulo" | "capa">[] };
+
+type CapaMin = Pick<LivroSalvo, "id" | "titulo" | "capa">;
+/** o resumo do ano, no desenho de ficha: números, melhores leituras, recordes e destaques */
+export type FichaAno = {
+  ano: number;
+  metricas: { valor: string; rotulo: string }[];
+  melhores: { livro: CapaMin; nota: number }[];
+  recordes: { rotulo: string; livro: CapaMin; valor: string }[];
+  destaques: { rotulo: string; valor: string; sub?: string }[];
+};
 
 /** uma tela da retrospectiva: um assunto só, com a cor dele */
 export type Tela = {
@@ -23,6 +34,7 @@ export type Tela = {
   /** dados estruturados das artes anuais, independentes da formatação de texto */
   mensal?: DadosMensais;
   celeste?: {
+    ficha?: FichaAno;
     ano?: number; total?: number; meta?: number | null; paginas?: number;
     meses?: { mes: string; livros: number }[];
     generos?: GrupoDeCapas[];
@@ -137,7 +149,27 @@ function resumoAno(n: Numeros, extras: ExtrasDoAno): Tela {
     const autor = lider(n.autores);
     if (autor) destaques.push({ rotulo: "autoria mais lida", valor: autor });
   }
-  return { id: "resumo", cor: "vinho", sobre: "meu ano em livros", titulo: String(n.ano), resumo: { indicadores, destaques }, livros: [...n.maisAmados, ...n.lidos.filter(l => !n.maisAmados.includes(l))].slice(0, 5), celeste: { lombadas: [...n.maisAmados, ...n.lidos.filter(l => !n.maisAmados.includes(l))].slice(0, 24).map(l => ({ id: l.id, titulo: tituloLimpo(l.titulo), paginas: l.paginas })) } };
+  // a ficha do ano (o resumo editorial)
+  const metricas = [{ valor: numero(n.total), rotulo: n.total === 1 ? "livro lido" : "livros lidos" }];
+  if (n.paginasConhecidas) metricas.push({ valor: numero(n.paginas), rotulo: "páginas" });
+  if (n.media !== null) metricas.push({ valor: n1(n.media), rotulo: "nota média" });
+  metricas.push({ valor: numero(n.autores.length), rotulo: n.autores.length === 1 ? "autoria" : "autorias" });
+  const melhores = [...n.lidos].filter(l => l.nota).sort((a, b) => (b.nota ?? 0) - (a.nota ?? 0)).slice(0, 3).map(l => ({ livro: l, nota: l.nota! }));
+  // os mesmos marcantes da Jornada (a maior nota já aparece nas melhores leituras)
+  const recordes: FichaAno["recordes"] = marcantesDoAno(n).filter(d => d.rotulo !== "maior nota").map(d => ({ rotulo: d.rotulo.charAt(0).toUpperCase() + d.rotulo.slice(1), livro: d.livro, valor: d.valor }));
+  const fd: FichaAno["destaques"] = [];
+  const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+  if (meses.length === 1) fd.push({ rotulo: "melhor mês", valor: cap(meses[0].mes), sub: contar(meses[0].livros) });
+  else if (meses.length > 1) fd.push({ rotulo: "melhores meses", valor: meses.length <= 2 ? `${cap(meses[0].mes)} e ${meses[1].mes}` : meses.length === 3 ? meses.map(m => m.mes.slice(0, 3)).join(" · ") : `${meses.slice(0, 3).map(m => m.mes.slice(0, 3)).join(" · ")} e +${meses.length - 3}`, sub: `${contar(meses[0].livros)} em cada` });
+  const gTop = n.generos.filter(g => g.nome !== "sem gênero")[0];
+  if (gTop) fd.push({ rotulo: "gênero do ano", valor: gTop.nome.charAt(0).toUpperCase() + gTop.nome.slice(1), sub: contar(gTop.qtd) });
+  const aTop = n.autores[0];
+  if (aTop?.nome && aTop.qtd > 1) fd.push({ rotulo: "autoria mais lida", valor: nomeDePessoa(aTop.nome), sub: contar(aTop.qtd) });
+  const comPais = n.lidos.filter(l => l.autoriaPais?.nome);
+  const nPaises = new Set(comPais.map(l => (/Grã-Bretanha|^Reino Unido/i.test(l.autoriaPais!.nome) ? "GB" : (l.autoriaPais!.codigo || l.autoriaPais!.nome).toUpperCase()))).size;
+  if (nPaises >= 1) fd.push({ rotulo: "países de origem", valor: `${nPaises} ${nPaises === 1 ? "país" : "países"}`, sub: `${comPais.length} ${comPais.length === 1 ? "livro identificado" : "livros identificados"}` });
+  const ficha: FichaAno = { ano: n.ano, metricas, melhores, recordes, destaques: fd.slice(0, 4) };
+  return { id: "resumo", cor: "vinho", sobre: "meu ano em livros", titulo: String(n.ano), resumo: { indicadores, destaques }, livros: [...n.maisAmados, ...n.lidos.filter(l => !n.maisAmados.includes(l))].slice(0, 5), celeste: { ficha, lombadas: [...n.maisAmados, ...n.lidos.filter(l => !n.maisAmados.includes(l))].slice(0, 24).map(l => ({ id: l.id, titulo: tituloLimpo(l.titulo), paginas: l.paginas })) } };
 }
 
 /** as telas do ano: abre com o ano, passa pelos assuntos que têm dado e fecha olhando para o próximo */
