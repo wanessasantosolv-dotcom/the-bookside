@@ -53,7 +53,7 @@ function Item({ a, on }: { a: (typeof ITENS_DA_BARRA)[number]; on: boolean }) {
       aria-current={on ? "page" : undefined}
       aria-label={a.rotulo}
       title={a.rotulo}
-      className={`relative grid h-full min-w-0 flex-1 place-items-center ${on ? "text-bordo" : "text-cinza"}`}
+      className={`relative grid h-full min-w-0 flex-1 place-items-center ${on ? "text-[#FBDB91]" : "text-[#FEE8D6]"}`}
     >
       {a.icone ? (
         <svg width="25" height="25" viewBox="0 0 24 24" fill={on ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
@@ -73,7 +73,7 @@ export function NavInferior({ ativa }: { ativa: Aba }) {
   const [inicio, estantes, jornada, juntos, voce] = ITENS_DA_BARRA;
   return (
     <>
-    <div className="fixed inset-x-0 bottom-0 z-30 mx-auto h-[var(--altura-menu)] w-full max-w-[720px] border-t border-linha bg-creme-quente pb-[env(safe-area-inset-bottom,0px)] select-none [transform:translateZ(0)] lg:bottom-5 lg:h-[58px] lg:w-[430px] lg:rounded-full lg:border lg:pb-0 lg:shadow-[0_16px_30px_-18px_rgba(56,30,37,.45)] lg:[transform:none]">
+    <div className="fixed inset-x-0 bottom-0 z-30 mx-auto h-[var(--altura-menu)] w-full max-w-[720px] border-t border-linha bg-[#410C17] pb-[env(safe-area-inset-bottom,0px)] select-none [transform:translateZ(0)] lg:bottom-5 lg:h-[58px] lg:w-[430px] lg:rounded-full lg:border lg:pb-0 lg:shadow-[0_16px_30px_-18px_rgba(56,30,37,.45)] lg:[transform:none]">
       <nav aria-label="Principal" className="relative mx-auto flex h-[53px] max-w-[460px] items-center px-2 lg:h-full lg:px-4">
         <Item a={inicio} on={atual === inicio.id} />
         <Item a={estantes} on={atual === estantes.id} />
@@ -82,7 +82,7 @@ export function NavInferior({ ativa }: { ativa: Aba }) {
         <Item a={voce} on={atual === voce.id} />
       </nav>
     </div>
-    <div data-botao-mais className="fixed bottom-[calc(var(--altura-menu)+16px)] right-[max(16px,calc((100vw-720px)/2+16px))] z-40 lg:bottom-24 lg:right-8"><BotaoMais /></div>
+    <div data-botao-mais className="fixed bottom-[calc(var(--altura-menu)_+_16px)] right-[max(16px,calc((100vw_-_720px)/2_+_16px))] z-40 lg:bottom-24 lg:right-8"><BotaoMais /></div>
     </>
   );
 }

@@ -7,7 +7,7 @@
 @theme {
   /*
    * Essência — a identidade institucional (fixa) do app.
-   * Paleta: bordô #692536 · creme #F6F0E5 · rosa antigo #ECAABB · azul vintage #8297D1
+   * Paleta: bordô #711427 · creme #F6F0E5 · rosa antigo #ECAABB · azul vintage #8297D1
    * verde cítrico #D5DD76 · amarelo manteiga #F1DFA0 · verde oliva #59634F · marrom vinho #38252C
    * Os nomes dos tokens continuam os mesmos (todo o app já usa); só os valores mudaram.
    */
@@ -37,7 +37,7 @@
   --color-dourado-envelhecido: #c5a36a;
   --color-cognac-claro: #e8d1ae;
   --color-citrico-moderado: #b9c36d;
-  --color-tinta-sobre-profundo: #f6f0e5;
+  --color-tinta-sobre-profundo: #FEE8D6;
 
   /* cores expressivas, só em aplicações pontuais */
   --color-azul: #8297d1; /* curadorias e descobertas */
@@ -68,7 +68,7 @@
   --color-citacao-suave: #ede8df;
   --color-citacao-tinta: #6e500b;
   /* gráficos: paleta categórica (a mesma categoria, a mesma cor, em todo o app) */
-  --color-grafico-1: #692536;
+  --color-grafico-1: #711427;
   --color-grafico-2: #8297d1;
   --color-grafico-3: #59634f;
   /* 4–6 em tons mais firmes: rosa, cítrico e manteiga puros somem sobre o creme */
@@ -88,7 +88,7 @@
   --color-tinta: #272725;
   --color-tinta-suave: #51534d;
   --color-jornal: #f4f3ef;
-  --color-vinho: #692536;
+  --color-vinho: #711427;
   --color-fio: #deded6;
   --color-grafite: #64665f;
 
@@ -127,66 +127,65 @@ html {
  */
 html[data-modo="escuro"] {
   color-scheme: dark;
-  --color-creme: #211416; /* background */
-  --color-creme-quente: #2d1c1f; /* surface */
-  --color-papel: #3a2629; /* surface-secondary */
-  --color-jornal: #211416;
-  --color-mesa: #190f11;
-  --color-ameixa: #f5efe8; /* text-primary */
-  --color-tinta: #f5efe8;
-  --color-tinta-suave: #dccfc9;
-  --color-cinza: #c4b2ad; /* text-secondary */
-  --color-grafite: #c4b2ad;
-  --color-linha: #4a3134; /* border */
-  --color-fio: #4a3134;
-  --color-bege: #6e5155;
-  /* fundo vinho bem fechado e destaque manteiga, mais apagado para não brilhar à noite: sem o rosa, que deixava o modo escuro com cara de outro app */
-  --color-bordo: #e4d2a6; /* primary */
-  --color-bordo-escuro: #eeddb4; /* primary-hover */
-  --color-bordo-suave: #eeddb4;
-  --color-vinho: #e4d2a6;
-  --color-rosa-antigo: #cbb88a;
-  --color-rosa-claro: #4f3f2c;
-  --color-rosa-fundo: #43292d; /* selected */
-  --color-oliva: #a8b397; /* success */
-  --color-ouro: #e5c17d; /* warning */
-  --color-azul: #a3b3e0;
-  --color-citrico: #d5dd76;
-  --color-manteiga: #e4d2a6;
-  --color-erro: #ea8c9d;
-  --color-alerta: #e5c17d;
-  --color-sucesso: #a8b397;
-  --color-rosa-editorial: #3a2a24;
-  --color-progresso: #a8b397;
-  --color-progresso-suave: #33282a;
-  --color-meta: #d5dd76;
-  --color-meta-suave: #3a2f22;
-  --color-meta-tinta: #d5dd76;
-  --color-diario: #e4d2a6;
-  --color-diario-suave: #3d2f22;
-  --color-diario-tinta: #e4d2a6;
-  --color-descoberta: #86a2ff;
-  --color-descoberta-suave: #2f3045;
-  --color-descoberta-tinta: #a7bbff;
-  --color-citacao: #f4c429;
-  --color-citacao-suave: #3f3428;
-  --color-citacao-tinta: #e4d2a6;
-  --color-grafico-1: #e4d2a6;
-  --color-grafico-2: #a3b3e0;
-  --color-grafico-3: #a8b397;
-  --color-grafico-4: #cbb88a;
-  --color-grafico-5: #d5dd76;
-  --color-grafico-6: #e4d2a6;
+  --color-creme: #591020;
+  --color-creme-quente: #711427;
+  --color-papel: #671528;
+  --color-jornal: #591020;
+  --color-mesa: #591020;
+  --color-ameixa: #FEE8D6;
+  --color-tinta: #FEE8D6;
+  --color-tinta-suave: #F5C9C5;
+  --color-cinza: #F5C9C5;
+  --color-grafite: #F5C9C5;
+  --color-linha: #934657;
+  --color-fio: #934657;
+  --color-bege: #B36B79;
+  --color-bordo: #FBDB91;
+  --color-bordo-escuro: #FEE8D6;
+  --color-bordo-suave: #FEE8D6;
+  --color-vinho: #FBDB91;
+  --color-rosa-antigo: #F5A5C6;
+  --color-rosa-claro: #934657;
+  --color-rosa-fundo: #711427;
+  --color-oliva: #DFDC51;
+  --color-ouro: #FBDB91;
+  --color-azul: #96BFE4;
+  --color-citrico: #DFDC51;
+  --color-manteiga: #FBDB91;
+  --color-erro: #FFAA9B;
+  --color-alerta: #FBDB91;
+  --color-sucesso: #DFDC51;
+  --color-rosa-editorial: #711427;
+  --color-progresso: #FBDB91;
+  --color-progresso-suave: #934657;
+  --color-meta: #DFDC51;
+  --color-meta-suave: #711427;
+  --color-meta-tinta: #DFDC51;
+  --color-diario: #F5A5C6;
+  --color-diario-suave: #711427;
+  --color-diario-tinta: #F5A5C6;
+  --color-descoberta: #96BFE4;
+  --color-descoberta-suave: #711427;
+  --color-descoberta-tinta: #96BFE4;
+  --color-citacao: #FBDB91;
+  --color-citacao-suave: #711427;
+  --color-citacao-tinta: #FBDB91;
+  --color-grafico-1: #FBDB91;
+  --color-grafico-2: #96BFE4;
+  --color-grafico-3: #DFDC51;
+  --color-grafico-4: #F47861;
+  --color-grafico-5: #F5A5C6;
+  --color-grafico-6: #C17F41;
 }
 
 /* no modo escuro, os blocos "de destaque" (vinho/ameixa com texto claro) continuam como no claro */
 html[data-modo="escuro"] .inverso {
-  --color-creme: var(--inverso-texto, #f6f0e5);
+  --color-creme: var(--inverso-texto, #FEE8D6);
   /* com tema, a cor forte do tema (vem de coresDoTema); sem tema, o bordô do app */
-  --color-bordo: var(--inverso-bordo, #692536);
+  --color-bordo: var(--inverso-bordo, #711427);
   --color-bordo-escuro: var(--inverso-bordo-escuro, #54202f);
   --color-bordo-suave: var(--inverso-bordo-suave, #54202f);
-  --color-vinho: var(--inverso-bordo, #692536);
+  --color-vinho: var(--inverso-bordo, #711427);
   --color-ameixa: #38252c;
   --color-creme-quente: #fbf7ef;
   --color-cinza: #64665f;
@@ -311,7 +310,7 @@ body {
 .lombada-livro span { font: 400 13px/1 var(--font-maquina); letter-spacing: 0.02em; color: #38252c; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color 0.25s; }
 .lombada-livro:has(input:checked) { background: var(--c); border-color: var(--c); transform: translateX(-12px); box-shadow: inset -4px 0 0 rgba(0, 0, 0, 0.12), 0 6px 8px -6px rgba(43, 20, 32, 0.5); }
 .lombada-livro:has(input:checked)::before { background: #c9a46a; }
-.lombada-livro:has(input:checked) span { color: #f6f0e5; }
+.lombada-livro:has(input:checked) span { color: #FEE8D6; }
 .lombada-livro:has(input:focus-visible) { outline: 2px solid var(--color-bordo); outline-offset: 2px; }
 .prateleira { height: 8px; margin-top: 6px; border-radius: 3px; background: linear-gradient(#dccdc8, #cdbab3); }
 
@@ -587,7 +586,7 @@ html[data-modo="escuro"] .grao::before { mix-blend-mode: screen; opacity: .08; }
 
 /* volta às cores institucionais dentro de um clube (ex.: a estante, igual à de todo o app) */
 .tokens-app {
-  --color-bordo: #851b35; --color-bordo-escuro: #54202f; --color-bordo-suave: #681429; --color-vinho: #692536;
+  --color-bordo: #851b35; --color-bordo-escuro: #54202f; --color-bordo-suave: #681429; --color-vinho: #711427;
   --color-creme: #f8f4ee; --color-creme-quente: #fcfaf6; --color-papel: #ede1d9; --color-jornal: #f8f4ee;
   --color-ameixa: #38252c; --color-tinta: #38252c; --color-tinta-suave: #56444b; --color-cinza: #715f65;
   --color-linha: #e7ddd6; --color-fio: #e7ddd6; --color-bege: #cdbab3; --color-rosa-fundo: #edd3dc;

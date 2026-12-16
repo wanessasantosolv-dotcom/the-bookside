@@ -148,34 +148,10 @@ export function Configuracoes({ secao }: { secao?: Secao }) {
 
 /* ───────── aparência: direto na lista ───────── */
 function ModoDireto() {
-  const aparencia = usePerfil((s) => s.aparencia ?? "claro");
-  const atualizar = usePerfil((s) => s.atualizar);
-  const segmento = (on: boolean) =>
-    `flex min-h-9 flex-1 items-center justify-center rounded-[5px] text-[13px] font-semibold ${on ? "bg-creme text-ameixa shadow-[0_1px_3px_rgba(0,0,0,.12)]" : "text-tinta-suave hover:text-ameixa"}`;
   return (
-    <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-linha py-3">
-      <span>
-        <span id="c-modo" className="block text-[14px] font-semibold text-ameixa">Aparência</span>
-        <span className="block text-[12px] text-cinza">
-          o tema do seu perfil fica em{" "}
-          <Link href="/perfil/editar?aba=identidade" className="text-bordo hover:underline">
-            editar perfil
-          </Link>
-        </span>
-      </span>
-      <div role="radiogroup" aria-labelledby="c-modo" className="flex w-full max-w-[280px] gap-1 rounded-[7px] bg-papel p-1">
-        {(
-          [
-            ["claro", "Claro"],
-            ["escuro", "Escuro"],
-            ["sistema", "Sistema"],
-          ] as const
-        ).map(([id, nome]) => (
-          <button key={id} type="button" role="radio" aria-checked={aparencia === id} onClick={() => atualizar({ aparencia: id })} className={segmento(aparencia === id)}>
-            {nome}
-          </button>
-        ))}
-      </div>
+    <div className="border-t border-linha py-3">
+      <span className="block text-[14px] font-semibold text-ameixa">Aparência</span>
+      <span className="block text-[12px] text-cinza">Identidade Burgundy do Bookside. Personalize seu tema em <Link href="/perfil/editar?aba=identidade" className="text-bordo hover:underline">editar perfil</Link>.</span>
     </div>
   );
 }

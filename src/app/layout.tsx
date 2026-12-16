@@ -123,7 +123,7 @@ export const metadata: Metadata = {
     "read ✦ track ✦ belong — sua estante, suas leituras e seus clubes.",
   applicationName: "the bookside",
   // no iPhone, "Adicionar à Tela de Início" abre em tela cheia, com este nome e ícone
-  appleWebApp: { capable: true, title: "bookside", statusBarStyle: "default" },
+  appleWebApp: { capable: true, title: "bookside", statusBarStyle: "black-translucent" },
   icons: {
     icon: [
       { url: "/icons/favicon-32.png", sizes: "32x32", type: "image/png" },
@@ -135,7 +135,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#692536",
+  themeColor: "#591020",
   width: "device-width",
   initialScale: 1,
   // usa a tela toda no iPhone (o menu de baixo já respeita a barrinha do home)
