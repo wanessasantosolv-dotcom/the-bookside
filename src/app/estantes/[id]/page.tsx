@@ -348,7 +348,7 @@ export default function EstanteAbertaPage() {
               ) : null}
             </div>
           ) : vista === "estante" || vista === "leque" ? (
-            <div><div className={interior.movel?"border-[7px] rounded-sm pt-3":interior.compacto?"space-y-3":"space-y-7 sm:space-y-10"} style={interior.movel?{borderColor:material[2],background:material[1]+"35",boxShadow:"inset 0 3px 12px "+material[3]+"44"}:undefined}>
+            <div><div className={interior.movel?"border-[7px] rounded-sm pt-3":interior.compacto?"space-y-3":"space-y-7 sm:space-y-10"} style={interior.movel?{borderColor:material[2],background:material[3],boxShadow:"inset 0 4px 16px #00000035"}:undefined}>
               {Array.from({length:Math.ceil(lista.length/porAndar)},(_,k)=><FilaDaPrateleira key={k} livros={lista.slice(k*porAndar,(k+1)*porAndar)} altura={alturaCapa} face={face} acabamento={[material[1],material[2],material[3]]} integral />)}
             </div></div>
           ) : vista === "grade" ? (
