@@ -15,6 +15,7 @@ export function misturar(a: string, b: string, parte: number) {
 
 const FRENTES_FIXAS: Record<string, { frente: Lado; capa: string }> = {
   "the-original": { frente: { fundo: "#75132C", texto: "#F4F3EF", acento: "#F1DFA0" }, capa: "#5E0F23" },
+  "red-prose": { frente: { fundo: "#EEB4C5", texto: "#492D36", acento: "#A52A55" }, capa: "#E39AB2" },
   "fine-print": { frente: { fundo: "#262523", texto: "#F2EFE9", acento: "#D98B80" }, capa: "#181716" },
 };
 
