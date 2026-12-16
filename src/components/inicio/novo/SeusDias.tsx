@@ -1,6 +1,6 @@
 "use client";
 
-import { EstrelaCalendario, useEstrela } from "@/components/numeros/MinhaEstrela";
+import { EstrelaCalendario } from "@/components/numeros/MinhaEstrela";
 import { Titulo } from "@/components/ui/Titulo";
 import Link from "next/link";
 import { useMemo, useState } from "react";
@@ -16,7 +16,6 @@ const SEMANA = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
 
 export function SeusDias({ sempreMes = false }: { sempreMes?: boolean }) {
   const livros = usePerfil((s) => s.livros);
-  const { protegidos } = useEstrela();
   const [aberto, setAberto] = useState(false);
   const [salto, setSalto] = useState(0);
   const mes = sempreMes || aberto;
@@ -30,8 +29,8 @@ export function SeusDias({ sempreMes = false }: { sempreMes?: boolean }) {
       const lista = m.get(k) ?? [];
       if (!lista.some((x) => x.id === l.id)) m.set(k, [...lista, l]);
     };
-    for (const l of leiturasConcluidas(livros)) if (l.lidoEm && !l.lidoSoAno && !l.lidoSoMes) por(chave(new Date(l.lidoEm)), l);
-    for (const l of registrosUnicos(livros)) for (const d of l.diasLeitura ?? []) por(d, l);
+    for (const l of leiturasConcluidas(livros)) if (l.lidoEm && !l.lidoSoAno && !l.lidoSoMes) por(l.lidoEm.length===10?l.lidoEm:chave(new Date(l.lidoEm)), l);
+    for (const l of registrosUnicos(livros)) { for (const d of l.diasLeitura ?? []) por(d, l); for(const s of l.sessoes ?? []) if(s.minutos>=1 && Number.isFinite(Date.parse(s.em))) por(chave(new Date(s.em)),l); }
     return m;
   }, [livros]);
 
@@ -49,7 +48,6 @@ export function SeusDias({ sempreMes = false }: { sempreMes?: boolean }) {
           {mes ? <p className="text-[13px] text-cinza">{lidos ? `${lidos} ${lidos === 1 ? "dia" : "dias"} de leitura` : "nenhum dia marcado"}</p> : null}
         </div>
         <div className="flex flex-none items-center">
-          <EstrelaCalendario />
           {mes ? (
             <>
               <button type="button" aria-label="mês anterior" onClick={() => setSalto((s) => s - 1)} className={seta}>
@@ -80,8 +78,6 @@ export function SeusDias({ sempreMes = false }: { sempreMes?: boolean }) {
                   <CapaLivro titulo={lista[0].titulo} capa={lista[0].capa} cor={corDoLivro(lista[0].id)} className="w-[31px] lg:w-[24px] !rounded-[2px] !p-0 !shadow-none [&>span:last-child]:hidden" />
                   {lista.length > 1 ? <span className="absolute -right-2 -bottom-1 grid h-[17px] min-w-[17px] place-items-center rounded-full bg-bordo px-1 text-[10px] font-semibold text-creme">+{lista.length - 1}</span> : null}
                 </Link>
-              ) : protegidos.has(chave(d)) ? (
-                <span title="Dia protegido pela estrela guardiã" aria-label={`dia ${d.getDate()}: protegido`} className="flex flex-col items-center gap-0.5"><svg aria-hidden viewBox="0 0 32 32" className="size-5" fill="#96BFE4" stroke="#711427" strokeWidth=".7"><polygon points={Array.from({length:14},(_,i)=>{const a=i*Math.PI/7-Math.PI/2,r=i%2===0?15:6;return `${16+Math.cos(a)*r},${16+Math.sin(a)*r}`}).join(" ")}/></svg><span className="text-[10px] text-cinza">{d.getDate()}</span></span>
               ) : ehHoje ? (
                 <span className="grid size-8 place-items-center rounded-full bg-bordo lg:size-7 font-semibold text-creme">{d.getDate()}</span>
               ) : (
@@ -91,6 +87,7 @@ export function SeusDias({ sempreMes = false }: { sempreMes?: boolean }) {
           );
         })}
       </div>
+      <EstrelaCalendario />
     </section>
   );
 }
