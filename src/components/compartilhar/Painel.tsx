@@ -33,7 +33,7 @@ const opcao = (on: boolean) => `min-h-11 text-[15px] font-semibold decoration-2 
  * A prévia, as cores e os botões de qualquer arte. A imagem é feita antes do
  * toque: o iPhone só abre o compartilhar se a resposta for imediata.
  */
-export function Painel({ nome, versao, corInicial, corDaCapa, impedido, arrastar, escala = 1, mostrarCores = true, permitirCopiar = false, naPagina, adesivo, topo, children, arte, slides, atual, escolher }: {
+export function Painel({ nome, versao, corInicial, corDaCapa, impedido, arrastar, escala = 1, mostrarCores = true, modoInicial = "claro", permitirCopiar = false, naPagina, adesivo, topo, children, arte, slides, atual, escolher }: {
   /** nome do arquivo */
   nome: string;
   /** muda quando o conteúdo da arte muda */
@@ -47,6 +47,8 @@ export function Painel({ nome, versao, corInicial, corDaCapa, impedido, arrastar
   arrastar?: (d: 1 | -1) => void;
   escala?: number;
   mostrarCores?: boolean;
+  /** Versão inicial da arte; o usuário pode alternar. */
+  modoInicial?: Modo;
   /** Permite copiar a arte inteira como PNG. */
   permitirCopiar?: boolean;
   /** numa página (acima do menu fixo), e não dentro de uma folha */
@@ -66,7 +68,7 @@ export function Painel({ nome, versao, corInicial, corDaCapa, impedido, arrastar
   escolher?: (id: string) => void;
 }) {
   const [formato, setFormato] = useState<Formato>("story");
-  const [modo, setModo] = useState<Modo>("claro");
+  const [modo, setModo] = useState<Modo>(modoInicial);
   const [cor, setCor] = useState<IdCor>(COR_PARECIDA[corInicial] ?? corInicial);
   const usada = cor === "capa" && !corDaCapa ? "neutro" : cor;
   const pal = paletaDe(usada, modo, corDaCapa);
