@@ -21,8 +21,26 @@ import { minhasLeiturasJuntas, recadosRecentes, vistoEm } from "@/lib/lerjunto";
 import { nomeDe, pessoasPorId, useConsulta, useMeuId, type PessoaResumo } from "@/lib/social";
 import { Estrela } from "@/components/numeros/jornada/Pecas";
 import { tituloLimpo } from "@/lib/titulo-limpo";
+import { useCorDaCapa } from "@/lib/corDaCapa";
 
 /* juntos: o que se faz com mais gente. em dupla, clubes e desafios. */
+
+/** Cores da capa traduzidas para a paleta Bookside, sem mudar a cor do texto. */
+function acentoDaCapa(cor: string | null) {
+  if (!cor || !/^#[0-9a-f]{6}$/i.test(cor)) return "#ECAABB";
+  const [r, g, b] = [1, 3, 5].map(i => parseInt(cor.slice(i, i + 2), 16));
+  const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min;
+  if (d < 24) return "#ECAABB";
+  const h = 60 * (max === r ? ((g - b) / d + 6) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4);
+  return h >= 45 && h < 85 ? "#F1DFA0" : h >= 85 && h < 170 ? "#59634F" : h >= 170 && h < 275 ? "#8297D1" : h >= 15 && h < 45 ? "#F1DFA0" : "#ECAABB";
+}
+
+function AvataresDoResumo({ pessoas }: { pessoas: (PessoaResumo | null)[] }) {
+  return <span aria-hidden className="flex shrink-0 items-center -space-x-1.5">
+    {pessoas.slice(0, 3).map((p, i) => <span key={i} className="rounded-full border-2 border-creme-quente bg-creme-quente"><Avatar pessoa={p} tamanho={20} /></span>)}
+    {pessoas.length > 3 ? <span className="grid h-6 min-w-6 place-items-center rounded-full border-2 border-creme-quente bg-creme-quente px-1 text-[10px] font-bold text-bordo">+{pessoas.length - 3}</span> : null}
+  </span>;
+}
 
 const acao = "flex min-h-11 items-center text-[13px] font-bold text-bordo";
 
@@ -78,25 +96,24 @@ function PistaCompacta({ corredores }: { corredores: CorredorResumo[] }) {
   }
   const minha = corredores.find(p => p.souEu);
   const outros = corredores.filter(p => !p.souEu);
-  const duas = postos.some(p => p.raia === 1);
-  const altura = duas ? 49 : 26;
   return (
-    <div className="min-w-0">
-      <div className="relative mx-5 mr-6" style={{ height: altura }} aria-hidden="true">
-        <span className="absolute inset-x-0 top-[12px] border-t-2 border-dashed border-linha" />
-        <span className="absolute left-0 top-[12px] h-0.5 rounded-full bg-bordo" style={{ width: `${minha?.pct ?? 0}%` }} />
+    <div className="min-w-0 rounded-[13px] bg-creme-quente/80 px-3 pt-1 pb-2">
+      <div className="relative mx-3 mr-6 h-[57px]" aria-hidden="true">
+        <span className="absolute inset-x-0 top-[27px] border-t-2 border-dashed border-linha" />
+        <span className="absolute left-0 top-[27px] h-0.5 rounded-full bg-bordo" style={{ width: `${minha?.pct ?? 0}%` }} />
         {postos.map((posto, i) => {
           const representante = posto.pessoas.find(p => p.souEu) ?? posto.pessoas[0];
-          return <span key={i} title={posto.pessoas.map(p => `${p.nome}: ${p.rotulo}`).join(" · ")} className="absolute flex -translate-x-1/2 items-center" style={{ left: `${posto.pct}%`, top: posto.raia * 23 }}>
-            <span className={`rounded-full border-2 bg-creme-quente ${representante.souEu ? "border-bordo" : "border-linha"}`}><Avatar pessoa={representante.pessoa} tamanho={20} /></span>
-            {posto.pessoas.length > 1 ? <span className="-ml-1 grid min-w-5 place-items-center rounded-full border border-linha bg-creme-quente px-0.5 text-[10px] font-semibold text-bordo">+{posto.pessoas.length - 1}</span> : null}
+          return <span key={i} title={posto.pessoas.map(p => `${p.nome}: ${p.rotulo}`).join(" · ")} className="absolute -translate-x-1/2" style={{ left: `${representante.pct}%`, top: posto.raia ? 32 : 0 }}>
+            <span className={`absolute left-1/2 h-1.5 w-px -translate-x-1/2 bg-bordo/50 ${posto.raia ? "-top-1.5" : "-bottom-1.5"}`} />
+            <span className={`relative block rounded-full border-2 bg-creme-quente shadow-sm ${representante.souEu ? "border-bordo" : "border-linha"}`}><Avatar pessoa={representante.pessoa} tamanho={22} /></span>
+            {posto.pessoas.length > 1 ? <span className="absolute -right-2.5 -top-1 grid min-w-4 place-items-center rounded-full border border-linha bg-creme-quente px-0.5 text-[9px] font-bold leading-4 text-bordo">+${posto.pessoas.length - 1}</span> : null}
           </span>;
         })}
-        <span className="absolute -right-4 top-[13px] -translate-y-1/2 text-bordo"><Estrela className="size-3.5" /></span>
+        <span className="absolute -right-6 top-[28px] -translate-y-1/2 text-bordo"><Estrela className="size-4" /></span>
       </div>
-      <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-[12px] tabular-nums">
-        {[...(minha ? [minha] : []), ...outros.slice(0, 2)].map(p => <span key={p.id} className="flex min-w-0 items-center gap-1"><span className="max-w-20 truncate text-cinza">{p.nome}</span><b className="whitespace-nowrap font-semibold">{p.rotulo}</b></span>)}
-        {outros.length > 2 ? <span className="text-cinza">+{outros.length - 2} {outros.length - 2 === 1 ? "pessoa" : "pessoas"}</span> : null}
+      <div className="grid min-h-[32px] grid-cols-2 content-start gap-x-3 gap-y-1 text-[11px] leading-tight tabular-nums">
+        {[...(minha ? [minha] : []), ...outros.slice(0, 2)].map(p => <span key={p.id} className="flex min-w-0 items-center gap-1"><span className="truncate text-cinza">{p.nome}</span><b className="ml-auto whitespace-nowrap font-semibold text-bordo">{p.rotulo}</b></span>)}
+        {outros.length > 2 ? <span className="text-right text-cinza">+${outros.length - 2} ${outros.length - 2 === 1 ? "pessoa" : "pessoas"}</span> : null}
       </div>
       <span className="sr-only">{corredores.map(p => `${p.nome}: ${p.rotulo}`).join("; ")}</span>
     </div>
@@ -105,6 +122,7 @@ function PistaCompacta({ corredores }: { corredores: CorredorResumo[] }) {
 
 /** Resumo de leitura: o acompanhamento completo e a conversa ficam dentro. */
 function Dupla({ l, eu, recados }: { l: Coread; eu: string; recados: number }) {
+  const cor = acentoDaCapa(useCorDaCapa(l.livro.capa));
   const total = totalDe(l);
   const minha = l.pessoas.find(p => p.usuario_id === eu);
   const outras = naLeitura(l).filter(p => p.usuario_id !== eu);
@@ -116,27 +134,26 @@ function Dupla({ l, eu, recados }: { l: Coread; eu: string; recados: number }) {
     const pct = p.terminou || total > 0 || p.pagina === 0 ? pctDe(p, total) : null;
     return { id: p.usuario_id, pessoa: p.pessoa, nome: i === 0 ? "você" : primeiro(p), pct, souEu: i === 0, rotulo: pct === null ? `p. ${p.pagina}` : `${pct}%` };
   });
-  const [primeira] = outras;
 
   return (
     <li className="min-w-0">
-      <Link href={`/co-read/${l.id}`} className="flex h-full flex-col gap-2.5 rounded-[16px] border border-linha bg-creme-quente p-3 text-ameixa transition-colors hover:border-bordo focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bordo">
-        <div className="flex min-w-0 items-center gap-2.5">
-          <CapaAuto livro={l.livro} className="w-12 rounded-[4px]" />
+      <Link href={`/co-read/${l.id}`} style={{ backgroundColor: `color-mix(in srgb, ${cor} 15%, var(--color-creme-quente))`, borderColor: `color-mix(in srgb, ${cor} 42%, var(--color-linha))` }} className="group flex h-full min-h-[250px] flex-col gap-3 rounded-[22px] border p-3.5 text-ameixa transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bordo">
+        <div className="flex min-w-0 items-center gap-3">
+          <CapaAuto livro={l.livro} className="w-[68px] rounded-[5px] sm:w-[76px]" />
           <div className="min-w-0 flex-1">
-            <p className="line-clamp-2 font-sans text-[15px] font-bold leading-snug [overflow-wrap:anywhere]">{titulo}</p>
-            {l.nome?.trim() && l.nome !== l.livro.titulo ? <p className="mt-0.5 truncate text-[12px] text-cinza">{l.nome}</p> : null}
-            <div className="mt-1.5 flex min-w-0 items-center gap-1.5 text-[12px] text-cinza">
-              {primeira ? <Avatar pessoa={primeira.pessoa} tamanho={16} /> : null}
-              <span className="truncate">{nomes ? `com ${nomes}` : "aguardando companhia"}</span>
+            <p className="line-clamp-2 font-revista text-[19px] leading-[1.15] [overflow-wrap:anywhere]">{titulo}</p>
+            {l.nome?.trim() && l.nome !== l.livro.titulo ? <p className="mt-1 truncate text-[11px] text-cinza">{l.nome}</p> : null}
+            <div className="mt-2 flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1 text-[11px] text-cinza">
+              {outras.length ? <AvataresDoResumo pessoas={outras.map(p => p.pessoa)} /> : null}
+              <span className="min-w-0 truncate">{nomes ? `com ${nomes}` : "aguardando companhia"}</span>
             </div>
           </div>
-          <span aria-hidden className="flex-none text-lg leading-none text-bordo">›</span>
         </div>
         <PistaCompacta corredores={leitores} />
-        <div className="mt-auto flex min-w-0 flex-wrap items-center justify-between gap-x-2 gap-y-1 border-t border-linha pt-2 text-[12px] leading-tight">
-          <span className="font-semibold text-bordo">{recados > 0 ? `${recados} ${recados === 1 ? "recado novo" : "recados novos"}` : "abrir leitura"}</span>
-          {l.prazo ? <span className="text-cinza">até {dataCurta(l.prazo)}</span> : null}
+        <div className="mt-auto flex min-w-0 items-center justify-between gap-2 text-[12px] leading-tight">
+          <span className="font-bold text-bordo">{recados > 0 ? `${recados} ${recados === 1 ? "recado novo" : "recados novos"}` : "abrir leitura"}</span>
+          <span className="ml-auto text-right text-cinza">{l.prazo ? `até ${dataCurta(l.prazo)}` : null}</span>
+          <span aria-hidden className="grid size-7 shrink-0 place-items-center rounded-full bg-bordo text-[19px] leading-none [color:var(--color-creme-quente)]">›</span>
         </div>
       </Link>
     </li>
@@ -170,7 +187,7 @@ function MinhasLeituras() {
   );
 }
 
-/** Resumo do clube — o tema aparece no ícone, sem competir com o conteúdo. */
+/** Resumo do clube — a cor escolhida no clube veste o cartão inteiro. */
 function Clube({ c, eu, marcas, pessoas }: { c: ResumoClube; eu: string | null | undefined; marcas: Progresso[] | null; pessoas: Map<string, PessoaResumo> }) {
   const escuro = useModoEscuro();
   const n = c.membros.length;
@@ -189,26 +206,39 @@ function Clube({ c, eu, marcas, pessoas }: { c: ResumoClube; eu: string | null |
   const chamada = atual ? "abrir clube" : sugestoes ? (c.escolha === "votacao" ? "ver votação" : "ver sugestões") : "abrir clube";
   return (
     <li className="min-w-0">
-      <Link href={`/clubes/${c.id}`} className="flex h-full min-w-0 flex-col gap-2.5 rounded-[16px] border border-linha bg-creme-quente p-3 text-ameixa transition-colors hover:border-bordo focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bordo">
-        <div className="flex min-w-0 items-center gap-3">
-        <div className="min-w-0 flex-1">
-          <div className="flex min-w-0 items-center gap-2">
-            <span style={identidade} className="shrink-0 rounded-full p-0.5 ring-1 ring-[var(--club-primary)]"><IconeDoClube foto={c.foto} nome={c.nome} tamanho={28} /></span>
-            <div className="min-w-0">
-              <p className="truncate font-sans text-[15px] font-bold leading-snug">{c.nome}</p>
-              <p className="text-[12px] text-cinza">{n} {n === 1 ? "membro" : "membros"}</p>
+      <Link href={`/clubes/${c.id}`} style={identidade} className="flex h-full min-h-[290px] min-w-0 flex-col overflow-hidden rounded-[22px] border border-[color-mix(in_srgb,var(--club-primary)_30%,var(--color-linha))] bg-creme-quente text-ameixa transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bordo">
+        <div className="flex min-w-0 items-center gap-2.5 bg-[var(--club-claro)] px-3.5 py-3">
+          <span className="shrink-0 rounded-full border-2 border-creme-quente bg-creme-quente shadow-sm"><IconeDoClube foto={c.foto} nome={c.nome} tamanho={40} /></span>
+          <div className="min-w-0 flex-1">
+            <p className="truncate font-revista text-[19px] leading-tight text-bordo">{c.nome}</p>
+            <p className="text-[11px] text-cinza">{n} {n === 1 ? "membro" : "membros"}</p>
+          </div>
+          <span aria-hidden className="grid size-7 shrink-0 place-items-center rounded-full bg-creme-quente text-[19px] leading-none text-bordo">›</span>
+        </div>
+        <div className="flex flex-1 flex-col gap-2.5 p-3.5">
+          {atual ? (
+            <div className="flex min-w-0 items-center gap-3">
+              <CapaAuto livro={atual.livro} className="w-[64px] rounded-[5px] sm:w-[70px]" />
+              <div className="min-w-0 flex-1">
+                <p className="line-clamp-2 font-revista text-[18px] leading-[1.15] [overflow-wrap:anywhere]">{tituloLivro}</p>
+                <p className="mt-1 text-[11px] text-cinza">{atual.prazo ? `leitura até ${dataCurta(atual.prazo)}` : "leitura em andamento"}</p>
+              </div>
             </div>
-          </div>
-          <div className="mt-2 min-w-0">
-            {atual ? <><p className="line-clamp-2 font-sans text-[13px] font-semibold leading-snug [overflow-wrap:anywhere]">{tituloLivro}</p><p className="mt-0.5 text-[12px] text-cinza">{atual.prazo ? `leitura até ${dataCurta(atual.prazo)}` : "leitura em andamento"}</p></> : <><p className="text-[13px] font-semibold leading-snug">{sugestoes ? `${sugestoes} ${sugestoes === 1 ? "sugestão" : "sugestões"} de leitura` : "sem livro escolhido"}</p>{sugestoes > 0 && c.escolha === "votacao" ? <p className="mt-0.5 text-[12px] text-cinza">{c.votaram} de {n} votaram</p> : null}</>}
-          </div>
+          ) : (
+            <div className="flex flex-1 items-center gap-3 rounded-[13px] bg-[color-mix(in_srgb,var(--club-claro)_42%,var(--color-creme-quente))] p-3">
+              <span aria-hidden className="grid size-12 shrink-0 place-items-center rounded-full bg-[var(--club-claro)] text-bordo">
+                <svg viewBox="0 0 24 24" className="size-7" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"><path d="M12 6C9.5 4.3 6.6 4 4 4.6v13.2c2.6-.6 5.5-.3 8 1.4 2.5-1.7 5.4-2 8-1.4V4.6C17.4 4 14.5 4.3 12 6ZM12 6v13.2"/></svg>
+              </span>
+              <div className="min-w-0">
+                <p className="font-revista text-[18px] leading-tight">{sugestoes ? `${sugestoes} ${sugestoes === 1 ? "sugestão" : "sugestões"} de leitura` : "sem livro escolhido"}</p>
+                {sugestoes > 0 && c.escolha === "votacao" ? <p className="mt-1 text-[12px] text-cinza">{c.votaram} de {n} votaram</p> : null}
+              </div>
+            </div>
+          )}
+          {corredores.length ? <div className="rounded-[14px] bg-[color-mix(in_srgb,var(--club-claro)_55%,var(--color-creme-quente))] p-1"><PistaCompacta corredores={corredores} /></div> : null}
+          {atual && marcas === null ? <p className="text-[12px] text-cinza">progresso indisponível</p> : null}
+          <p className="mt-auto text-[12px] font-bold text-bordo">{chamada}</p>
         </div>
-        {atual ? <CapaAuto livro={atual.livro} className="w-[44px] rounded-[4px]" /> : null}
-        <span aria-hidden className="flex-none text-lg leading-none text-bordo">›</span>
-        </div>
-        {corredores.length ? <PistaCompacta corredores={corredores} /> : null}
-        {atual && marcas === null ? <p className="text-[12px] text-cinza">progresso indisponível</p> : null}
-        <p className="mt-auto border-t border-linha pt-2 text-[12px] font-semibold text-bordo">{chamada}</p>
       </Link>
     </li>
   );
