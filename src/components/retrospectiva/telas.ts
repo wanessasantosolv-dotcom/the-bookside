@@ -154,7 +154,8 @@ function resumoAno(n: Numeros, extras: ExtrasDoAno): Tela {
   const metricas = [{ valor: numero(n.total), rotulo: n.total === 1 ? "livro lido" : "livros lidos" }];
   if (n.paginasConhecidas) metricas.push({ valor: numero(n.paginas), rotulo: "páginas" });
   if (n.media !== null) metricas.push({ valor: n1(n.media), rotulo: "nota média" });
-  metricas.push({ valor: numero(n.autores.length), rotulo: n.autores.length === 1 ? "autoria" : "autorias" });
+  const totalAutorias = new Set(n.lidos.map(l => l.autor.trim().toLocaleLowerCase("pt-BR")).filter(Boolean)).size;
+  metricas.push({ valor: numero(totalAutorias), rotulo: totalAutorias === 1 ? "autoria" : "autorias" });
   const maiorNota = Math.max(0, ...n.lidos.map(l => l.nota ?? 0));
   const empatados = maiorNota > 0 ? n.lidos.filter(l => l.nota === maiorNota) : [];
   const melhores = empatados.slice().sort((a, b) => tituloLimpo(a.titulo).localeCompare(tituloLimpo(b.titulo), "pt-BR")).slice(0, 3).map(l => ({ livro: l, nota: maiorNota }));
