@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import Image from "next/image";
 
 /* Artes do cadastro: desenhos próprios em SVG, só com as cores da marca. */
 const PAPEL = "#fbf3e6";
@@ -47,8 +48,7 @@ function LivroDeitado({ x, y, w, h, cor, fita }: { x: number; y: number; w: numb
 /** mesa de cabeceira com livros, caneca e abajur (boas-vindas) */
 export function ArteCabeceira({ className }: { className?: string }) {
   return (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img src="/brand/cabeceira-gato.webp" alt="Gatinho dormindo sobre livros, ao lado de uma caneca e um abajur" width={960} height={877} className={className} />
+    <Image src="/brand/cabeceira-gato.webp" alt="Gatinho dormindo sobre livros, ao lado de uma caneca e um abajur" width={960} height={877} sizes="(min-width: 1024px) 490px, 300px" priority className={className} />
   );
 }
 
