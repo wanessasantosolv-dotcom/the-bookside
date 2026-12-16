@@ -288,23 +288,23 @@ export function AbaConquistas({ livros, meta, proprio, nome }: { livros: LivroSa
 function CartoesLiterarios({ itens, abrir }: { itens: Serie[]; abrir: (id: string) => void }) {
   const [virados, setVirados] = useState<string[]>([]);
   const estilos = [
-    ["#f3e8da","#801e35"], ["#f2c6c8","#801e35"], ["#b7bfdf","#493344"],
-    ["#e9d5e7","#79223b"], ["#e9dfb1","#5b5635"], ["#f2c6c8","#801e35"],
-    ["#c4d4e7","#493344"], ["#e6e6c7","#525b39"], ["#ead8e4","#79223b"],
+    ["#f3e8da","#781c36"], ["#f4c9cd","#781c36"], ["#b9c4df","#781c36"],
+    ["#f2dfaa","#781c36"], ["#eac3a4","#781c36"], ["#e9c6d8","#781c36"],
+    ["#c2d1df","#781c36"], ["#d0d8b8","#781c36"], ["#e2cce2","#781c36"],
   ];
   return <section className="space-y-3">
     <Titulo>meus cartões literários</Titulo>
     <p className="text-xs text-cinza">Uma coleção de pequenos momentos literários.</p>
-    <div className="grid gap-4 md:grid-cols-2">
+    <div className="grid gap-[18px] md:grid-cols-2">
       {agruparSeries(itens).map(g => {
         const i = Math.max(0, Object.keys(CATEGORIAS_SELOS).indexOf(g.categoria));
         const [background, color] = estilos[i % estilos.length];
         const marcas = g.itens.flatMap(c => c.niveis.map(n => ({ c, n })));
         const ganhos = marcas.filter(m => m.n.ganho).length;
         const verso = virados.includes(g.categoria);
-        return <article key={g.categoria} style={{background,color}} className="min-w-0 rounded-[22px] p-4 sm:p-5">
+        return <article key={g.categoria} style={{background,color}} className="min-w-0 rounded-[18px] p-5">
           <div className="flex items-center justify-between gap-2 text-[10px] font-semibold uppercase tracking-widest"><span>The Bookside</span><span>{String(i+1).padStart(2,"0")}</span></div>
-          <h3 className={`mt-3 text-[clamp(24px,4vw,34px)] leading-tight ${i%3===1?"font-sans":i%3===2?"font-mono":"font-revista"}`}>{g.categoria.toLocaleLowerCase("pt-BR")}</h3>
+          <h3 className={`mt-3 text-[clamp(24px,4vw,34px)] leading-tight ${i%3===1?"font-sans":i%3===2?"font-mono uppercase":"font-revista"}`}>{g.categoria.toLocaleLowerCase("pt-BR")}</h3>
           <p className="mt-1 text-xs">{g.titulo}</p>
           {verso ? <ul className="mt-4 space-y-2">{g.itens.map(c => <li key={c.id}><button type="button" onClick={()=>abrir(c.id)} className="flex min-h-11 w-full items-center justify-between gap-2 rounded-lg border border-current px-3 text-left text-xs"><span>{c.titulo}</span><span>{c.ganhos}/{c.niveis.length}</span></button></li>)}</ul> :
           <div className="mt-4 flex flex-wrap gap-1.5">{marcas.map(({c,n}) => <button key={n.id} type="button" aria-label={n.nome + (n.ganho ? " — conquistado" : " — pendente")} title={n.nome} onClick={()=>abrir(c.id)} className="grid size-11 place-items-center rounded-full focus-visible:outline focus-visible:outline-2"><span className="grid size-7 place-items-center border border-current" style={{borderRadius:i%3===2?"5px":"50%",background:n.ganho?color:"transparent",color:n.ganho?background:color}}>{n.ganho?(i%3===2?"▰":i%3===1?"✿":"✦"):""}</span></button>)}</div>}
