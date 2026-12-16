@@ -384,12 +384,12 @@ export function FilaDaPrateleira({
         ) : null}
       </ul>
       {acabamento ? <div aria-hidden><div className="h-[6px]" style={{background:acabamento[0],clipPath:"polygon(3% 0,97% 0,100% 100%,0 100%)"}}/><div className="h-[12px] rounded-b-sm" style={{background:"linear-gradient("+acabamento[1]+","+acabamento[2]+")",boxShadow:"0 5px 7px -4px #38251b66"}}/></div> : <PrateleiraMadeira className="-mt-[5px]" />}
-      {setas.esq ? (
+      {!integral && setas.esq ? (
         <button type="button" onClick={() => rolar(-1)} aria-label="ver livros anteriores" className="absolute top-1/2 left-0 grid size-8 -translate-y-1/2 place-items-center rounded-full border border-linha bg-papel/95 text-bordo shadow-sm hover:bg-papel">
           <Icone d={ICONES.esq} />
         </button>
       ) : null}
-      {setas.dir ? (
+      {!integral && setas.dir ? (
         <button type="button" onClick={() => rolar(1)} aria-label="ver mais livros" className="absolute top-1/2 right-0 grid size-8 -translate-y-1/2 place-items-center rounded-full border border-linha bg-papel/95 text-bordo shadow-sm hover:bg-papel">
           <Icone d={ICONES.dir} />
         </button>
