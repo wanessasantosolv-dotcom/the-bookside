@@ -112,7 +112,7 @@ function Compartilhar() {
   }
 
   return (
-    <div data-rodape-acao className="mx-auto flex w-full max-w-[460px] flex-1 flex-col px-5 pt-2 pb-6 font-sans text-ameixa lg:max-w-[760px] lg:pt-6">
+    <div data-rodape-acao data-sem-mais className="mx-auto flex w-full max-w-[460px] flex-1 flex-col px-5 pt-2 pb-6 font-sans text-ameixa lg:max-w-[760px] lg:pt-6">
       <header className="flex items-center justify-between gap-3">
         <Voltar padrao="/numeros" className="flex min-h-11 items-center text-[15px] font-semibold text-bordo" />
         <h1 className="text-[20px] font-bold tracking-[-.02em]">compartilhar</h1>
@@ -137,8 +137,9 @@ function Compartilhar() {
             nome={tipo === "mes" ? `${chave}-${modelo}` : `${tipo}-${modelo}`}
             versao={[tipo, modelo, chave, livro?.id, livro?.atualizadoEm, progresso.pct, progresso.texto, modelo === "resenha" ? resenha : "", modelo === "foto" ? `${versaoFoto}-${posicao}` : ""].join("|")}
             naPagina
+            miniaturas
             // no celular a prévia diminui para os modelos e as cores caberem na tela
-            escala={window.innerHeight < 860 ? 0.78 : 1}
+            escala={window.innerHeight < 800 ? 0.86 : 1}
             corInicial="neutro"
             corDaCapa={tipo === "mes" ? undefined : corCapa}
             impedido={impedido}

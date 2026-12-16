@@ -13,11 +13,11 @@ import type { Paleta } from "./paletas";
  */
 
 export type Tipo = "lendo" | "terminei" | "mes";
-export type IdModelo = "minima" | "resenha" | "calendario" | "capas" | "foto" | "adesivo";
+export type IdModelo = "minima" | "destaque" | "resenha" | "calendario" | "capas" | "revista" | "foto" | "adesivo";
 export const MODELOS: Record<Tipo, [IdModelo, string][]> = {
-  lendo: [["minima", "Mínima"], ["foto", "Foto"], ["adesivo", "Adesivo"]],
-  terminei: [["minima", "Mínima"], ["resenha", "Resenha"], ["foto", "Foto"], ["adesivo", "Adesivo"]],
-  mes: [["capas", "Capas"], ["calendario", "Calendário"], ["foto", "Foto"], ["adesivo", "Adesivo"]],
+  lendo: [["minima", "Mínima"], ["destaque", "Destaque"], ["foto", "Foto"], ["adesivo", "Adesivo"]],
+  terminei: [["minima", "Mínima"], ["destaque", "Destaque"], ["resenha", "Resenha"], ["foto", "Foto"], ["adesivo", "Adesivo"]],
+  mes: [["capas", "Capas"], ["revista", "Revista"], ["calendario", "Calendário"], ["foto", "Foto"], ["adesivo", "Adesivo"]],
 };
 
 export type Mes = { ano: number; numero: number; nome: string; livros: LivroSalvo[]; paginas: string; media: string };
@@ -160,6 +160,53 @@ function Capas({ livros, w, h, vao, max, notas, pal }: { livros: LivroSalvo[]; w
   );
 }
 
+
+const rotuloMini: CSSProperties = { margin: 0, fontSize: 11, fontWeight: 700, letterSpacing: ".18em", textTransform: "uppercase" };
+
+/** capa grande no meio, com o título em letra de revista */
+function Destaque(p: P) {
+  const { d, pal, story } = p;
+  const l = d.livro!;
+  const lendo = l.status !== "lido";
+  const w = story ? 168 : 112;
+  const linha = lendo ? [d.progresso !== undefined ? `${d.progresso}%` : "", d.pagina].filter(Boolean).join(" · ") : d.detalhe ?? "";
+  return (
+    <Base p={p}>
+      <div style={{ ...centro, height: "100%", justifyContent: story ? "flex-start" : "center", paddingTop: story ? 8 : 0 }}>
+        <p style={{ ...rotuloMini, color: pal.acento }}>{lendo ? "lendo agora" : "terminei"}</p>
+        <div style={{ marginTop: story ? 30 : 16 }}><Capa l={l} largura={w} /></div>
+        {lendo ? (
+          d.progresso !== undefined ? <div style={{ width: "100%", height: 5, marginTop: story ? 26 : 16, borderRadius: 3, background: `${pal.texto}2b` }}><div style={{ width: `${d.progresso}%`, height: 5, borderRadius: 3, background: pal.acento }} /></div> : null
+        ) : l.nota ? <div style={{ marginTop: story ? 26 : 16 }}><Nota n={l.nota} cor={pal.acento} t={story ? 22 : 18} /></div> : null}
+        <Titulo3Linhas texto={tituloLimpo(l.titulo)} tam={story ? 30 : 22} style={{ margin: story ? "16px 0 0" : "10px 0 0", fontFamily: serif, fontWeight: 500, letterSpacing: "-.02em", textAlign: "center", color: pal.acento, flexShrink: 0, width: "100%" }} />
+        {l.autor ? <p style={{ margin: "6px 0 0", fontSize: 14 }}>{l.autor}</p> : null}
+        {linha ? <p style={{ margin: story ? "14px 0 0" : "8px 0 0", fontSize: 13, opacity: 0.85 }}>{linha}</p> : null}
+      </div>
+    </Base>
+  );
+}
+
+/** o mês em letra grande, as capas e os números do mês */
+function Revista(p: P) {
+  const { d, pal, story } = p;
+  const m = d.mes!;
+  const fav = [...m.livros].filter((l) => l.nota).sort((a, b) => (b.nota ?? 0) - (a.nota ?? 0))[0];
+  const numeros = [{ v: String(m.livros.length), r: m.livros.length === 1 ? "livro" : "livros" }, ...(m.paginas ? [{ v: m.paginas, r: "páginas" }] : []), ...(m.media ? [{ v: m.media, r: "nota média" }] : [])];
+  return (
+    <Base p={p} marca="esquerda">
+      <div style={{ display: "flex", flexDirection: "column", height: "100%" }}>
+        <p style={{ ...rotuloMini, color: pal.acento }}>meu mês</p>
+        <p style={{ margin: "2px 0 0", fontFamily: serif, fontStyle: "italic", fontWeight: 500, fontSize: story ? 58 : 44, lineHeight: 1.02, letterSpacing: "-.03em", color: pal.acento }}>{m.nome}</p>
+        <div style={{ flex: 1, minHeight: 0, display: "flex", alignItems: "center", padding: "8px 0" }}><Capas livros={m.livros} w={300} h={story ? 330 : 170} vao={10} max={story ? 132 : 92} pal={pal} /></div>
+        <div style={{ display: "flex", borderTop: `1px solid ${pal.texto}`, paddingTop: 12 }}>
+          {numeros.map((n, i) => <div key={n.r} style={{ flex: 1, minWidth: 0, paddingLeft: i ? 10 : 0, borderLeft: i ? `1px solid ${pal.texto}33` : "none" }}><p style={{ margin: 0, fontFamily: serif, fontSize: 26, lineHeight: 1, color: pal.acento }}>{n.v}</p><p style={{ margin: "3px 0 0", fontSize: 11, opacity: 0.8 }}>{n.r}</p></div>)}
+        </div>
+        {fav ? <p style={{ margin: "12px 0 0", fontSize: 12, opacity: 0.85, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>favorito do mês: <b>{tituloLimpo(fav.titulo)}</b></p> : null}
+      </div>
+    </Base>
+  );
+}
+
 const SEMANA = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
 
 function Grade({ m, alto, cel }: { m: Mes; alto: number; cel: (dia: number, h: number) => ReactNode }) {
@@ -248,7 +295,7 @@ function Foto(p: P) {
   );
 }
 
-const ARTES: Record<IdModelo, (p: P) => ReactNode> = { minima: Minima, resenha: Resenha, calendario: Calendario, capas: SoCapas, foto: Foto, adesivo: Cartao };
+const ARTES: Record<IdModelo, (p: P) => ReactNode> = { minima: Minima, destaque: Destaque, resenha: Resenha, calendario: Calendario, capas: SoCapas, revista: Revista, foto: Foto, adesivo: Cartao };
 
 export const ArteLeitura = forwardRef<HTMLDivElement, { modelo: IdModelo; d: Dados; pal: Paleta; formato: Formato }>(function ArteLeitura({ modelo, ...p }, ref) {
   const Conteudo = ARTES[modelo];

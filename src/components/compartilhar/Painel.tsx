@@ -33,7 +33,7 @@ const opcao = (on: boolean) => `min-h-11 text-[15px] font-semibold decoration-2 
  * A prévia, as cores e os botões de qualquer arte. A imagem é feita antes do
  * toque: o iPhone só abre o compartilhar se a resposta for imediata.
  */
-export function Painel({ nome, versao, corInicial, corDaCapa, impedido, arrastar, escala = 1, mostrarCores = true, modoInicial = "claro", permitirCopiar = false, naPagina, adesivo, topo, children, arte, slides, atual, escolher }: {
+export function Painel({ nome, versao, corInicial, corDaCapa, impedido, arrastar, escala = 1, mostrarCores = true, modoInicial = "claro", permitirCopiar = false, naPagina, miniaturas = false, adesivo, topo, children, arte, slides, atual, escolher }: {
   /** nome do arquivo */
   nome: string;
   /** muda quando o conteúdo da arte muda */
@@ -53,6 +53,8 @@ export function Painel({ nome, versao, corInicial, corDaCapa, impedido, arrastar
   permitirCopiar?: boolean;
   /** numa página (acima do menu fixo), e não dentro de uma folha */
   naPagina?: boolean;
+  /** prévia grande no meio e os modelos em miniaturas embaixo, em vez do carrossel */
+  miniaturas?: boolean;
   /** PNG só do cartão, com fundo transparente, para colar num story */
   adesivo?: boolean;
   /** escolha que vem antes de tudo (os modelos, por exemplo) */
@@ -135,7 +137,7 @@ export function Painel({ nome, versao, corInicial, corDaCapa, impedido, arrastar
     }
   }
 
-  const e = (formato === "story" ? 0.62 : 0.8) * escala;
+  const e = (formato === "story" ? (miniaturas ? 0.72 : 0.62) : miniaturas ? 0.9 : 0.8) * escala;
   const larg = 360 * e;
   const alt = ALTURA[formato] * e;
   const passo = larg + VAO;
@@ -183,6 +185,48 @@ export function Painel({ nome, versao, corInicial, corDaCapa, impedido, arrastar
         <span aria-hidden className="my-3 w-px bg-bege" /></>}
         <div role="group" aria-label="Versão" className="flex gap-5">{(["claro", "escuro"] as const).map((m) => <button key={m} type="button" aria-pressed={modo === m} onClick={() => setModo(m)} className={opcao(modo === m)}>{m === "claro" ? "Claro" : "Escuro"}</button>)}</div>
       </div>
+      {miniaturas ? (
+        <>
+          <div
+            className="mt-2 flex touch-pan-y justify-center pb-1"
+            onPointerDown={(ev) => { inicio.current = ev.clientX; }}
+            onPointerUp={(ev) => {
+              const d = inicio.current === null ? 0 : ev.clientX - inicio.current;
+              inicio.current = null;
+              if (Math.abs(d) <= 40) return;
+              if (varios) { const j = idx + (d < 0 ? 1 : -1); if (j >= 0 && j < lista.length) ir(j); } else arrastar?.(d < 0 ? 1 : -1);
+            }}
+          >
+            <div className="relative flex-none overflow-hidden rounded-lg shadow-[0_12px_24px_-10px_rgba(43,20,32,.4)]" style={{ width: larg, height: alt, ...(ehAdesivo ? { background: XADREZ } : {}) }}>
+              {ehAdesivo ? (
+                <div inert style={{ position: "absolute", left: "50%", top: "50%", width: 316, transform: `translate(-50%, -50%) scale(${Math.min(0.92, (larg - 24) / 316)})` }}>{ativo.arte({ ref, pal, formato, modo })}</div>
+              ) : (
+                <div inert style={{ width: 360, transform: `scale(${e})`, transformOrigin: "top left" }}>{ativo.arte({ ref, pal, formato, modo })}</div>
+              )}
+            </div>
+          </div>
+          {varios ? (
+            <div role="group" aria-label="Modelos" className="mt-3 flex justify-center gap-3.5">
+              {lista.map((s, i) => {
+                const tw = 48;
+                const th = Math.round((tw * ALTURA[formato]) / 360);
+                return (
+                  <button key={s.id} type="button" aria-label={s.nome} aria-pressed={i === idx} onClick={() => ir(i)} className="flex min-h-11 flex-col items-center gap-1.5">
+                    <span className={`relative block overflow-hidden rounded-md ${i === idx ? "outline outline-2 outline-offset-2 outline-bordo" : "opacity-80"}`} style={{ width: tw, height: th, ...(s.adesivo ? { background: XADREZ } : {}) }}>
+                      {s.adesivo ? (
+                        <span inert style={{ position: "absolute", left: "50%", top: "50%", width: 316, transform: `translate(-50%, -50%) scale(${(tw - 6) / 316})` }}>{s.arte({ ref: sobra, pal, formato, modo })}</span>
+                      ) : (
+                        <span inert style={{ position: "absolute", left: 0, top: 0, width: 360, transform: `scale(${tw / 360})`, transformOrigin: "top left" }}>{s.arte({ ref: sobra, pal, formato, modo })}</span>
+                      )}
+                    </span>
+                    <span className={`text-[12px] font-semibold ${i === idx ? "text-bordo" : "text-cinza"}`}>{s.nome}</span>
+                  </button>
+                );
+              })}
+            </div>
+          ) : null}
+        </>
+      ) : <>
       <div className={`relative ${varios ? "-mx-5" : ""}`}>
       <div
         ref={trilho}
@@ -240,6 +284,7 @@ export function Painel({ nome, versao, corInicial, corDaCapa, impedido, arrastar
           </div>
         </div>
       ) : null}
+      </>}
       {children}
       {mostrarCores ? <div role="group" aria-label="Cor" className="mt-2 flex flex-wrap justify-center">
         {([...(corDaCapa ? ["capa"] : []), ...CORES_DO_TEMA] as IdCor[]).map((c) => (

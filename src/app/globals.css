@@ -686,3 +686,6 @@ html[data-modo="escuro"] img[src*="/brand/wordmark-"]:not([data-fixa]) {
   font-style: normal;
   letter-spacing: -.025em;
 }
+
+/* telas que precisam do espaço do botão + (ex.: compartilhar) */
+body:has([data-sem-mais]) [data-botao-mais] { display: none; }
