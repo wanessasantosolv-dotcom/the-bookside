@@ -279,6 +279,35 @@ const ARTES_CARTOES: Record<string, string> = {
   "Entre segredos": "entre-segredos",
 };
 
+// Identidade visual de cada cartão: uma textura desenhada só para ele.
+function texturaDoCartao(i: number, cor: string) {
+  const c = encodeURIComponent(cor);
+  const f: Record<number, [number, string]> = {
+    0: [36, `<rect x='4' y='14' width='5' height='22' fill='${cor}'/><rect x='11' y='10' width='5' height='26' fill='${cor}'/><rect x='18' y='16' width='5' height='20' fill='${cor}'/><rect x='25' y='12' width='5' height='24' fill='${cor}'/>`],
+    1: [34, `<path d='M10 22c0 6 10 6 10 0v-7H10z' fill='${cor}'/><path d='M14 11c0-3 3-3 3-6' stroke='${cor}' fill='none' stroke-width='1.4' stroke-linecap='round'/><circle cx='27' cy='27' r='1.6' fill='${cor}'/>`],
+    2: [28, `<path d='M0 20h28' stroke='${cor}' stroke-width='1'/><path d='M0 6h28' stroke='${cor}' stroke-width='1' opacity='.5'/><path d='M6 0v28' stroke='#c44' stroke-width='.8' opacity='.5'/>`],
+    3: [40, `<circle cx='8' cy='9' r='4' fill='${cor}'/><rect x='24' y='6' width='8' height='8' fill='${cor}' transform='rotate(18 28 10)'/><path d='M10 30l5-9 5 9z' fill='${cor}'/><circle cx='31' cy='31' r='2' fill='${cor}'/>`],
+    4: [44, `<path d='M4 22q9-12 18 0t18 0' stroke='${cor}' fill='none' stroke-width='1.5' stroke-linecap='round'/><circle cx='22' cy='38' r='1.4' fill='${cor}'/>`],
+    5: [38, `<g fill='${cor}'><circle cx='12' cy='10' r='3'/><circle cx='18' cy='13' r='3'/><circle cx='17' cy='19' r='3'/><circle cx='11' cy='19' r='3'/><circle cx='8' cy='14' r='3'/></g><circle cx='13' cy='15' r='2' fill='white'/><circle cx='31' cy='31' r='1.8' fill='${cor}'/>`],
+    6: [44, `<ellipse cx='22' cy='22' rx='18' ry='7' fill='none' stroke='${cor}' stroke-width='1'/><ellipse cx='22' cy='22' rx='7' ry='18' fill='none' stroke='${cor}' stroke-width='1'/><circle cx='22' cy='22' r='1.6' fill='${cor}'/>`],
+    7: [36, `<path d='M12 24c-7-5-8-10-4-12 2-1 4 0 4 2 0-2 2-3 4-2 4 2 3 7-4 12z' fill='${cor}'/><circle cx='30' cy='8' r='1.6' fill='${cor}'/>`],
+    8: [42, `<path d='M21 8l2 5 5 .4-4 3.4 1.3 5L21 19l-4.3 2.8L18 16.8l-4-3.4 5-.4z' fill='${cor}'/><circle cx='6' cy='34' r='1.6' fill='${cor}'/><circle cx='37' cy='36' r='1.2' fill='${cor}'/>`],
+  };
+  const [t, corpo] = f[i % 9];
+  void c;
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='${t}' height='${t}'>${corpo}</svg>`;
+  return { backgroundImage: `url("data:image/svg+xml,${encodeURIComponent(svg)}")`, backgroundSize: `${t}px ${t}px` };
+}
+const NIVEL_ACABAMENTO = [
+  { nome: "bronze", cor: "#C17F41" },
+  { nome: "prata", cor: "#A7ADBA" },
+  { nome: "ouro", cor: "#DDAE3C" },
+  { nome: "rubi", cor: "#B3203F" },
+];
+function Cadeado() {
+  return <svg aria-hidden viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><rect x="5" y="11" width="14" height="9" rx="2" fill="currentColor" fillOpacity=".15"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>;
+}
+
 function CartoesLiterarios({ itens, abrir, todos }: { itens: Serie[]; abrir: (id: string) => void; todos: Serie[] }) {
   const [virados, setVirados] = useState<string[]>([]);
   const [ativo, setAtivo] = useState(0);
@@ -391,24 +420,32 @@ function CartoesLiterarios({ itens, abrir, todos }: { itens: Serie[]; abrir: (id
           <div className="grid h-[330px] grid-cols-1 grid-rows-1 sm:h-[360px]" style={{transformStyle:"preserve-3d"}}>
             <div inert={verso} className={`relative col-start-1 row-start-1 flex min-h-0 min-w-0 flex-col overflow-hidden p-4 sm:p-5 motion-safe:transition-[transform,opacity] motion-safe:duration-500 ${estilo.moldura} ${completo?"ring-2 ring-inset ring-[#b18a36]":""}`} style={{background,color,borderColor:color+"55",backfaceVisibility:"hidden",transform:verso?"rotateY(180deg)":"rotateY(0deg)",opacity:verso?0:1}}>
               <div className="flex items-center justify-between gap-2 border-b border-current/20 pb-2 text-[9px] font-semibold uppercase tracking-[.18em]"><span>The Bookside · {estilo.detalhe}</span><span>{estilo.ornamento} {String(i+1).padStart(2,"0")}</span></div>
-              <div className={`flex min-h-0 flex-1 items-center justify-center gap-3 py-3 ${estilo.cabeca}`}>
-                <div className="min-w-0 flex-1"><h3 className={`${estilo.fonte} text-[clamp(26px,5vw,38px)] font-semibold leading-[1.05] tracking-tight`}>{g.categoria}</h3><p className="mt-2 text-[10px] uppercase tracking-widest">{g.titulo}</p></div>
-                {ARTES_CARTOES[g.categoria] && <img src={`/conquistas/${ARTES_CARTOES[g.categoria]}.png`} alt="" className={`h-[150px] shrink-0 object-contain ${estilo.cabeca.includes("col")?"w-[65%]":"w-[45%]"}`} loading="lazy"/>}
+              <div aria-hidden className="pointer-events-none absolute inset-0 opacity-[.045]" style={texturaDoCartao(i,color)}/>
+              <div className="relative min-h-0 flex-1">
+                <div className="max-w-[58%] pt-3"><h3 className={`${estilo.fonte} text-[clamp(25px,5vw,34px)] font-semibold leading-[1.05] tracking-tight`}>{g.categoria}</h3><p className="mt-2 text-[10px] uppercase tracking-widest opacity-80">{g.titulo}</p></div>
+                {ARTES_CARTOES[g.categoria] && <><span aria-hidden className="absolute -bottom-2 -right-3 size-[190px] rounded-full bg-white/35"/><span aria-hidden className="absolute -bottom-2 -right-3 size-[190px] rounded-full border border-dashed border-current/25 scale-[1.12]"/><img src={`/conquistas/${ARTES_CARTOES[g.categoria]}.png`} alt="" className="absolute -bottom-1 -right-2 size-[178px] object-contain drop-shadow-[0_6px_8px_rgba(0,0,0,.12)]" loading="lazy"/></>}
+                <p className="absolute bottom-0 left-0 max-w-[42%] text-[11px] leading-snug opacity-80">toque para ver<br/>seus selos →</p>
               </div>
               <button type="button" aria-label={"Virar cartão "+g.categoria} className="absolute inset-0 rounded-[inherit] focus-visible:outline focus-visible:outline-2" onClick={()=>setVirados(v=>[...v,g.categoria])}/>
-              <span aria-hidden="true" className="pointer-events-none absolute bottom-3 right-4 text-lg">↻</span>
             </div>
             <div inert={!verso} className={`relative col-start-1 row-start-1 flex min-h-0 min-w-0 flex-col overflow-hidden p-4 sm:p-5 motion-safe:transition-[transform,opacity] motion-safe:duration-500 ${estilo.moldura}`} style={{background,color,borderColor:color+"55",backfaceVisibility:"hidden",transform:verso?"rotateY(0deg)":"rotateY(-180deg)",opacity:verso?1:0}}>
               <button type="button" aria-label={"Voltar à frente de "+g.categoria} onClick={()=>setVirados(v=>v.filter(k=>k!==g.categoria))} className="absolute right-2 top-2 grid size-10 place-items-center rounded-full text-lg">↻</button>
-              <h4 className={`${estilo.fonte} shrink-0 pr-9 text-lg font-semibold leading-tight`}>{g.categoria}</h4>
+              <div aria-hidden className="pointer-events-none absolute inset-0 opacity-[.035]" style={texturaDoCartao(i,color)}/>
+              <h4 className={`${estilo.fonte} relative shrink-0 pr-9 text-lg font-semibold leading-tight`}>{g.categoria}</h4>
               <p className="mt-1 shrink-0 text-[10px] uppercase tracking-widest">{ganhos} de {marcas.length} níveis conquistados</p>
               <div className="mt-3 min-h-0 flex-1 overflow-y-auto overscroll-y-contain pr-1"><div className="grid grid-cols-[repeat(auto-fit,minmax(88px,1fr))] content-start gap-2">
-                {g.itens.map(c=><button key={c.id} type="button" onClick={()=>abrir(c.id)} className="flex min-w-0 flex-col items-center gap-1 rounded-xl bg-white/25 p-2 text-center">
-                  <span className={`grid size-16 place-items-center ${c.niveis.some(n=>novos.includes(n.id))?"motion-safe:animate-[selo-chega_.6s_cubic-bezier(.2,1.4,.4,1)]":""}`} style={{opacity:c.ganhos?1:.4}}><SeloConquista id={c.desenho} nivel={Math.max(1,c.ganhos)} tamanho={58}/></span>
-                  <span className="text-[11px] font-semibold leading-tight">{c.titulo}</span>
-                  <span className="mt-auto text-[10px]">{c.ganhos}/{c.niveis.length} níveis</span>
-                  <span className="block h-1 w-full overflow-hidden rounded-full bg-black/10"><span className="block h-full rounded-full bg-current" style={{width:(c.niveis.length?100*c.ganhos/c.niveis.length:0)+"%"}}/></span>
-                </button>)}
+                {g.itens.map(c=>{
+                  const acab = c.ganhos ? NIVEL_ACABAMENTO[Math.min(c.ganhos,NIVEL_ACABAMENTO.length)-1] : null;
+                  return <button key={c.id} type="button" onClick={()=>abrir(c.id)} className="relative flex min-w-0 flex-col items-center gap-1 rounded-2xl bg-white/30 p-2 pb-2.5 text-center">
+                    <span className={`relative grid size-[68px] place-items-center rounded-full ${c.niveis.some(n=>novos.includes(n.id))?"motion-safe:animate-[selo-chega_.6s_cubic-bezier(.2,1.4,.4,1)]":""}`} style={acab?{boxShadow:`0 0 0 3px ${acab.cor}, 0 0 0 5px ${background}, 0 0 0 6.5px ${acab.cor}66`}:{border:"2px dashed currentColor",opacity:.45}}>
+                      <SeloConquista id={c.desenho} nivel={c.ganhos} tamanho={58}/>
+                      {!c.ganhos && <span className="absolute -bottom-1 -right-1 grid size-5 place-items-center rounded-full bg-white/90"><Cadeado/></span>}
+                    </span>
+                    <span className="mt-1 text-[11px] font-semibold leading-tight">{c.titulo}</span>
+                    <span className="text-[9px] uppercase tracking-wider opacity-70">{acab?acab.nome:"bloqueado"}</span>
+                    <span aria-label={c.ganhos+" de "+c.niveis.length+" níveis"} className="flex gap-1">{c.niveis.map((n,k)=><span key={k} className="size-1.5 rounded-full" style={{background:n.ganho?(NIVEL_ACABAMENTO[Math.min(k,NIVEL_ACABAMENTO.length-1)].cor):"currentColor",opacity:n.ganho?1:.2}}/>)}</span>
+                  </button>;
+                })}
               </div></div>
               <div aria-hidden="true" className="pointer-events-none absolute h-0 w-0 overflow-hidden">{g.itens.map(c=>c.ganhos>0?<span key={c.id} data-selo-exportacao={c.id}><SeloConquista id={c.desenho} nivel={c.ganhos} tamanho={76}/></span>:null)}</div>
               <button type="button" className="mt-2 min-h-9 shrink-0 self-start text-[11px] underline underline-offset-4" onClick={e=>{const artigo=e.currentTarget.closest("article");const desenhos=Array.from(artigo?.querySelectorAll<HTMLElement>("[data-selo-exportacao]")??[]);void compartilhar(g.categoria,background,color,g.itens.map(c=>({ganho:c.ganhos>0,svg:desenhos.find(d=>d.dataset.seloExportacao===c.id)?.querySelector("svg")??undefined})),i);}}>compartilhar cartão</button>
