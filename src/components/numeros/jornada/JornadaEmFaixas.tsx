@@ -3,13 +3,16 @@
 import { diaDaData } from "@/lib/datas";
 import Link from "next/link";
 import { MinhaEstrela } from "@/components/numeros/MinhaEstrela";
+import { useModoEscuro } from "@/components/Aparencia";
+import { paletaDe, type IdCor } from "@/components/compartilhar/paletas";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { CapaLivro } from "@/components/CapaLivro";
 import { useHidratado } from "@/components/PerfilHidratacao";
 import { SeloIlustrado } from "@/components/desafios/SeloIlustrado";
 import { corDoLivro } from "@/lib/cores";
 import { meusDesafios, type Desafio } from "@/lib/desafios";
-import { diasDeLeituraNoAno, MESES } from "@/lib/jornada";
+import { autoresDoLivro, diasDeLeituraNoAno, MESES } from "@/lib/jornada";
+import { chaveDoMes, estadoDaEdicao, lerChave, livrosDoMes, mesesComLeitura } from "@/lib/journal";
 import { leiturasConcluidas } from "@/lib/leituras";
 import { paisesDasAutoras, type Pais } from "@/lib/nacionalidade";
 import { useClassificacoes } from "@/lib/generos";
@@ -30,6 +33,78 @@ import css from "./Jornada.module.css";
  */
 
 type Id = "ano" | "meses" | "generos" | "marcantes" | "paises" | "formatos";
+type AbaJornada = "ano" | "ritmo" | "memorias";
+const ABAS_JORNADA = [{ id: "ano", nome: "Meu ano" }, { id: "ritmo", nome: "Meu ritmo" }, { id: "memorias", nome: "Memórias" }] as const;
+const ROTULOS: Record<Id, string> = { ano: "Livros do ano", meses: "Mês a mês", generos: "Gêneros e autoria", marcantes: "Livros marcantes", paises: "Nacionalidades", formatos: "Formatos de leitura" };
+const ICONES: Record<Exclude<Id, "ano"> | "desafios" | "caderno" | "calendario", string> = {
+  meses: "M4 19v-5m5 5V9m6 10V5m5 14V11",
+  generos: "M12 5v15M3 4h4a5 5 0 0 1 5 3 5 5 0 0 1 5-3h4v15h-4a5 5 0 0 0-5 2 5 5 0 0 0-5-2H3z",
+  marcantes: "M20.8 8.5c0 4.5-8.8 10.5-8.8 10.5S3.2 13 3.2 8.5a4.8 4.8 0 0 1 8.8-2.6 4.8 4.8 0 0 1 8.8 2.6Z",
+  paises: "M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM3 12h18M12 3c5 5 5 13 0 18-5-5-5-13 0-18Z",
+  formatos: "M3 14v-2a9 9 0 0 1 18 0v2m-18 0h4v7H5a2 2 0 0 1-2-2zm18 0h-4v7h2a2 2 0 0 0 2-2z",
+  desafios: "M8 14l-2 7 6-3 6 3-2-7M18 9a6 6 0 1 1-12 0 6 6 0 0 1 12 0Z",
+  caderno: "M6 3h13a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6zM9 3v18M3 7h3M3 12h3M3 17h3",
+  calendario: "M4 6h16v15H4zM8 3v6M16 3v6M4 11h16M8 15h2m4 0h2",
+};
+function IconeJornada({ id }: { id: keyof typeof ICONES }) {
+  return <svg aria-hidden viewBox="0 0 24 24" className="size-[21px] flex-none text-[var(--j-acc)]" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d={ICONES[id]} /></svg>;
+}
+function SetaJornada() {
+  return <svg aria-hidden viewBox="0 0 24 24" className="size-4 flex-none text-[var(--j-sec)]" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="m9 6 6 6-6 6" /></svg>;
+}
+const LINHA_JORNADA = "flex min-h-[60px] w-full min-w-0 items-center gap-3 border-b border-[var(--j-linha)] py-3 text-left transition-colors hover:bg-[var(--j-card)]";
+const CORES_REVISTAS: IdCor[] = ["azul", "oliva", "areia", "amarelo"];
+
+function MemoriasDaJornada({ ano, atual, total, livros, meses }: { ano: number; atual: number; total: number; livros: LivroSalvo[]; meses: string[] }) {
+  const edicoes = usePerfil((s) => s.edicoes);
+  const escuro = useModoEscuro();
+  const revistas = meses.filter((m) => m.startsWith(String(ano))).slice(0, 3);
+  return (
+    <div className="grid min-w-0 gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-8">
+      <Link href={`/retrospectivas/${ano}`} className="inverso relative flex min-h-[172px] flex-col justify-between overflow-hidden rounded-[18px] bg-[#711427] p-5 text-[#FEE8D6] lg:min-h-[280px] lg:p-7">
+        <Estrela cor="#FBDB91" className="pointer-events-none absolute -right-8 -top-10 size-[170px] opacity-20 lg:size-[220px]" />
+        <span className="relative text-[13px] font-semibold text-[#FBDB91]">Retrospectiva anual{ano === atual ? " · até agora" : ""}</span>
+        <span className="relative">
+          <span className="block font-revista text-[32px] leading-tight italic lg:text-[42px]">Seu {ano} em livros</span>
+          <span className="mt-1 block text-[14px]">{contar(total)}</span>
+        </span>
+        <span className="relative mt-4 flex items-center justify-between text-[14px] font-semibold text-[#FBDB91]">Ver e compartilhar <span aria-hidden>→</span></span>
+      </Link>
+      <div className="min-w-0">
+        <div className="mb-3 flex items-center justify-between gap-2">
+          <h2 className="text-[17px] font-semibold text-[var(--j-texto)] lg:text-[20px]">Revistas literárias</h2>
+          <Link href={`/journal?ano=${ano}`} className="flex min-h-11 shrink-0 items-center gap-1 text-[13px] font-semibold text-[var(--j-acc)]">Ver todas <SetaJornada /></Link>
+        </div>
+        {revistas.length ? <ul className="grid grid-cols-3 gap-2 sm:gap-3">
+          {revistas.map((chave) => {
+            const e = lerChave(chave)!;
+            const previa = estadoDaEdicao(chave) === "previa";
+            const todos = (!previa && edicoes?.[chave]?.livros) || livrosDoMes(livros, chave);
+            const lidos = todos.filter((l) => l.concluido);
+            const pal = paletaDe(CORES_REVISTAS[e.mes % CORES_REVISTAS.length], escuro ? "escuro" : "claro");
+            return <li key={chave} className="min-w-0">
+              <Link href={`/retrospectivas/${chave}`} className="group flex aspect-[3/4] min-h-[116px] max-h-[220px] flex-col justify-between overflow-hidden rounded-md p-2.5 pb-0 sm:p-3 sm:pb-0" style={{ background: pal.fundo, color: pal.texto }}>
+                <span className="text-[10px] font-semibold">bookside</span>
+                <span className="min-w-0">
+                  <span className="block break-words font-revista text-[clamp(13px,4vw,23px)] leading-tight italic">{e.nome}</span>
+                  <span className="block text-[11px] opacity-80">{previa ? "Prévia" : contar(lidos.length)}</span>
+                </span>
+                <span aria-hidden className="flex min-h-6 items-end -mb-3">
+                  {(lidos.length ? lidos : todos).slice(0, 3).map((l, i) => <CapaLivro key={`${l.id}-${i}`} titulo={l.titulo} capa={l.capa} cor={corDoLivro(l.id)} className={`w-[38%] shrink-0 ${i ? "-ml-2" : ""}`} />)}
+                </span>
+              </Link>
+            </li>;
+          })}
+        </ul> : <p className="py-4 text-sm text-[var(--j-sec)]">Nenhuma edição registrada neste ano.</p>}
+        <Link href={`/caderno?ano=${ano}`} className="mt-6 flex min-h-[76px] items-center gap-3 rounded-xl border border-[var(--j-linha)] px-3 py-3 hover:bg-[var(--j-card)]">
+          <span className="grid size-11 flex-none place-items-center rounded-lg bg-[var(--j-ano)]"><IconeJornada id="caderno" /></span>
+          <span className="min-w-0 flex-1"><span className="block font-semibold text-[var(--j-texto)]">Meu caderninho</span><span className="block text-[13px] text-[var(--j-sec)]">Anotações e memórias de leitura</span></span>
+          <SetaJornada />
+        </Link>
+      </div>
+    </div>
+  );
+}
 type Faixa = { id: Id; categoria: string; titulo: string; sub: string; tela: string; visual?: ReactNode; detalhe: ReactNode };
 type Aberta = { id: Id; recorte: string; seguindo?: boolean; fechando?: boolean };
 
@@ -135,14 +210,22 @@ export function JornadaEmFaixas({ de, naAba = false }: { de?: { livros: LivroSal
   const meusLivros = usePerfil((s) => s.livros);
   const minhaMeta = usePerfil((s) => s.meta);
   const alheia = !!de;
+  const organizada = !alheia && !naAba;
+  const [aba, setAba] = useState<AbaJornada>("ano");
+  const edicoes = usePerfil((s) => s.edicoes);
   const livros = de ? de.livros : meusLivros;
   const meta = de ? de.meta : minhaMeta;
   const atual = new Date().getFullYear();
   const [ano, setAno] = useState(atual);
   const concluidas = useMemo(() => leiturasConcluidas(livros), [livros]);
+  const meses = useMemo(() => {
+    if (!organizada) return [];
+    const chaveAtual = chaveDoMes(atual, new Date().getMonth());
+    return [...new Set([chaveAtual, ...mesesComLeitura(livros), ...Object.keys(edicoes ?? {}).filter((m) => lerChave(m) && m <= chaveAtual)])].sort().reverse();
+  }, [organizada, atual, livros, edicoes]);
   const anos = useMemo(
-    () => [...new Set([atual, ...concluidas.map((l) => Number(diaDaData(l.lidoEm)?.slice(0, 4))).filter((a) => a >= 1900 && a <= atual)])].sort((a, b) => b - a),
-    [concluidas, atual],
+    () => [...new Set([atual, ...meses.map((m) => Number(m.slice(0, 4))), ...concluidas.map((l) => Number(diaDaData(l.lidoEm)?.slice(0, 4)))].filter((a) => a >= 1900 && a <= atual))].sort((a, b) => b - a),
+    [concluidas, atual, meses],
   );
   const visivel = anos.includes(ano) ? ano : atual;
   const n = useMemo(() => calcularNumeros(livros, visivel === atual ? meta : null, visivel), [livros, meta, visivel, atual]);
@@ -283,6 +366,8 @@ export function JornadaEmFaixas({ de, naAba = false }: { de?: { livros: LivroSal
       const y = Number(q.get("ano"));
       setAno(y >= 1900 && y <= atual ? y : atual);
       const ver = q.get("ver") as Id | null;
+      const secao = q.get("aba");
+      if (organizada) setAba(ver ? "ano" : window.location.hash === "#minha-estrela" || secao === "ritmo" ? "ritmo" : secao === "memorias" ? "memorias" : "ano");
       if (ver) setAberta({ id: ver, recorte: "0" });
       else if (evento) {
         empurrou.current = false;
@@ -291,8 +376,9 @@ export function JornadaEmFaixas({ de, naAba = false }: { de?: { livros: LivroSal
     };
     ler();
     window.addEventListener("popstate", ler);
-    return () => window.removeEventListener("popstate", ler);
-  }, [atual, recolher]);
+    window.addEventListener("hashchange", ler);
+    return () => { window.removeEventListener("popstate", ler); window.removeEventListener("hashchange", ler); };
+  }, [atual, recolher, organizada]);
 
   const idAberta = aberta?.id;
   const fechando = !!aberta?.fechando;
@@ -333,6 +419,15 @@ export function JornadaEmFaixas({ de, naAba = false }: { de?: { livros: LivroSal
     window.history.replaceState(null, "", u);
   }
 
+  function trocarAba(proxima: AbaJornada) {
+    setAba(proxima);
+    const u = new URL(window.location.href);
+    if (proxima === "ano") u.searchParams.delete("aba");
+    else u.searchParams.set("aba", proxima);
+    if (u.hash === "#minha-estrela") u.hash = "";
+    window.history.replaceState(null, "", u);
+  }
+
   if (!hidratado) return null;
   const [doAno, ...linhas] = faixas;
   const doMaisNovo = [...n.lidos].sort((a, b) => (b.lidoEm ?? "").localeCompare(a.lidoEm ?? ""));
@@ -346,18 +441,68 @@ export function JornadaEmFaixas({ de, naAba = false }: { de?: { livros: LivroSal
   return (
     <>
       <div inert={travada} className={`flex flex-1 flex-col font-sans ${css.resumo}`}>
-        <header className="flex min-h-[54px] flex-none flex-wrap items-center justify-between gap-2 px-5 py-2 lg:min-h-[68px] lg:px-10">
+        <header className={`flex min-h-[54px] flex-none items-center justify-between gap-2 px-5 py-2 lg:min-h-[68px] lg:px-10 ${organizada ? "mx-auto w-full max-w-[1080px]" : ""}`}>
           {naAba ? <h2 className="font-sans text-[17px] font-semibold tracking-[-.02em] text-[var(--j-texto)] lg:text-[20px]">{alheia ? "jornada" : "minha jornada"}</h2> : <h1 className="font-sans text-[25px] font-semibold tracking-[-.025em] text-[var(--j-texto)] lg:text-[28px]">jornada</h1>}
-          <span className="ml-auto flex items-center gap-2">
-          {!alheia && !naAba ? <Link href="/caderno" className="inline-flex min-h-11 items-center gap-1.5 text-[13px] font-semibold text-[var(--j-texto)]">
-              <svg aria-hidden viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><rect x="5" y="3" width="15" height="18" rx="2" /><path d="M9 3v18M3 7h4M3 12h4M3 17h4" /></svg>
-              caderninho
-            </Link> : null}
-          <select aria-label="Ano da jornada" value={visivel} onChange={(e) => trocarAno(Number(e.target.value))} className="h-11 rounded-lg bg-transparent px-1 text-[14px] font-semibold text-[var(--j-acc)] lg:text-[16px]">
+          {organizada && aba === "ritmo" ? <span className="text-[14px] font-semibold text-[var(--j-sec)]">{atual}</span> : <select aria-label="Ano da jornada" value={visivel} onChange={(e) => trocarAno(Number(e.target.value))} className="h-11 rounded-lg bg-transparent px-1 text-[14px] font-semibold text-[var(--j-acc)] lg:text-[16px]">
             {anos.map((y) => <option key={y} value={y}>{y}</option>)}
-          </select>
-          </span>
+          </select>}
         </header>
+        {organizada ? (
+          <div className="mx-auto w-full max-w-[1080px] min-w-0 px-5 pb-8 lg:px-10">
+            <nav aria-label="Seções da jornada" className="mb-5 flex border-b border-[var(--j-linha)] lg:mb-7 lg:gap-8">
+              {ABAS_JORNADA.map((a) => <button key={a.id} type="button" aria-pressed={aba === a.id} onClick={() => trocarAba(a.id)} className={`-mb-px min-h-11 flex-1 whitespace-nowrap border-b-2 px-1 text-[13px] lg:flex-none lg:px-5 lg:text-[15px] ${aba === a.id ? "border-[var(--j-acc)] font-semibold text-[var(--j-acc)]" : "border-transparent font-medium text-[var(--j-sec)]"}`}>{a.nome}</button>)}
+            </nav>
+            {aba === "ano" ? (
+              <div className="grid min-w-0 items-start gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-8">
+                <div className="min-w-0">
+                  <section data-jornada-ano className="inverso rounded-[18px] bg-[#711427] p-4 text-[#FEE8D6] lg:p-6">
+                    <button ref={guardar("ano")} type="button" onClick={() => abrir("ano")} className="flex w-full min-w-0 items-center justify-between gap-3 text-left">
+                      <span className="min-w-0">
+                        <span className="block text-[13px] font-semibold text-[#FEE8D6]">{n.meta ? "Minha meta de leitura" : "Livros lidos no ano"}</span>
+                        <span className="mt-2 block text-[clamp(26px,8vw,36px)] font-medium leading-tight tracking-[-.04em] text-[#FBDB91] tabular-nums lg:text-[42px]">{n.meta ? `${numero(n.total)} de ${numero(n.meta)}` : numero(n.total)}</span>
+                        <span className="mt-1 block text-[13px] text-[#FEE8D6]">{doAno.sub}</span>
+                      </span>
+                      {n.meta ? <span className="text-[#FBDB91]"><ProgressoAnual total={n.total} meta={n.meta} /></span> : <span aria-hidden className="text-xl text-[#FBDB91]">›</span>}
+                    </button>
+                  </section>
+                  <div className="mt-4 grid grid-cols-3 divide-x divide-[var(--j-linha)] border-b border-[var(--j-linha)] pb-4 text-center">
+                    {[
+                      { valor: numero(n.total), nome: "livros" },
+                      { valor: n.paginasConhecidas ? numero(n.paginas) : "—", nome: n.paginasConhecidas < n.total ? "páginas registradas" : "páginas" },
+                      { valor: numero(new Set(n.lidos.flatMap((l) => autoresDoLivro(l.autor ?? "").map((a) => a.toLocaleLowerCase("pt-BR")))).size), nome: "autores" },
+                    ].map((d) => <div key={d.nome} className="min-w-0 px-1"><span className="block text-[21px] font-semibold tracking-[-.035em] text-[var(--j-acc)] tabular-nums lg:text-[25px]">{d.valor}</span><span className="block text-[11px] leading-tight text-[var(--j-sec)] lg:text-[12px]">{d.nome}</span></div>)}
+                  </div>
+                  {n.total ? <section aria-label="Últimas leituras" className="mt-4 min-w-0">
+                    <div className="mb-2 flex items-center justify-between gap-2">
+                      <h2 className="text-[17px] font-semibold text-[var(--j-texto)]">Últimas leituras</h2>
+                      <button type="button" onClick={() => abrir("ano")} className="flex min-h-11 items-center gap-1 text-[13px] font-semibold text-[var(--j-acc)]">Ver todas <SetaJornada /></button>
+                    </div>
+                    <CapasDoAno livros={doMaisNovo} />
+                  </section> : <p className="mt-4 text-[14px] text-[var(--j-sec)]">Nenhuma leitura concluída em {visivel}. <Link href="/estantes" className="font-semibold text-[var(--j-acc)]">Ir para as estantes</Link></p>}
+                </div>
+                {linhas.length || cumpridos.length ? <section aria-label="Seu ano em detalhes" className="min-w-0">
+                  <h2 className="mb-1 text-[17px] font-semibold text-[var(--j-texto)] lg:text-[20px]">Seu ano em detalhes</h2>
+                  {linhas.map((f) => <button key={f.id} ref={guardar(f.id)} type="button" onClick={() => abrir(f.id)} className={LINHA_JORNADA}>
+                    <IconeJornada id={f.id as Exclude<Id, "ano">} />
+                    <span className="min-w-0 flex-1"><span className="block text-[14px] font-semibold text-[var(--j-texto)] lg:text-[15px]">{ROTULOS[f.id]}</span><span className="mt-0.5 block truncate text-[12px] text-[var(--j-sec)]">{f.titulo}{f.sub ? ` · ${f.sub}` : ""}</span></span>
+                    <SetaJornada />
+                  </button>)}
+                  {cumpridos.length ? <Link href="/desafios?concluidos=1" className={LINHA_JORNADA}>
+                    <IconeJornada id="desafios" />
+                    <span className="min-w-0 flex-1"><span className="block text-[14px] font-semibold text-[var(--j-texto)] lg:text-[15px]">Desafios concluídos</span><span className="mt-0.5 block truncate text-[12px] text-[var(--j-sec)]">{cumpridos.length === 1 ? cumpridos[0].titulo : numero(cumpridos.length) + " desafios"}</span></span>
+                    <span aria-hidden className="flex flex-none gap-1">{cumpridos.slice(0, 2).map((d) => <SeloIlustrado key={d.id} d={d} className="w-7" />)}</span>
+                    <SetaJornada />
+                  </Link> : null}
+                </section> : null}
+              </div>
+            ) : aba === "ritmo" ? (
+              <div className="mx-auto grid w-full max-w-[800px] min-w-0 items-start gap-4">
+                <MinhaEstrela />
+                <Link href={`/numeros/calendario?ano=${atual}`} className={LINHA_JORNADA}><IconeJornada id="calendario" /><span className="min-w-0 flex-1 font-semibold text-[var(--j-texto)]">Calendário de leitura</span><SetaJornada /></Link>
+              </div>
+            ) : <MemoriasDaJornada ano={visivel} atual={atual} total={n.total} livros={livros} meses={meses} />}
+          </div>
+        ) : <>
         {!alheia ? <section aria-label="Retrospectivas" className="mx-5 mb-5 lg:mx-10">
           <div className="inverso relative overflow-hidden rounded-[20px] bg-[#75132c] px-4 py-4 text-[#f6f0e5] lg:px-6 lg:py-5">
             <Estrela cor="#f1dfa0" className="pointer-events-none absolute -right-5 -top-7 size-[128px] opacity-[.13] lg:size-[176px]" />
@@ -412,6 +557,7 @@ export function JornadaEmFaixas({ de, naAba = false }: { de?: { livros: LivroSal
             Nenhuma leitura concluída em {visivel}. {alheia ? null : <Link href="/estantes" className="font-semibold text-bordo">Ir para as estantes</Link>}
           </p>
         ) : null}
+        </>}
       </div>
 
       {faixaAberta && aberta ? (
