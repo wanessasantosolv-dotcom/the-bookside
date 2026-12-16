@@ -204,7 +204,7 @@ export function ConversaPublicacao({ id, inline = false, daComunidade = false, r
             <li
               key={c.id} id={comentarioId(c.id)}
               style={{ marginLeft: Math.min(nivel, 2) * 18 }}
-              className={`flex scroll-mt-24 gap-3 border-t border-linha ${inline ? "py-2.5" : "py-3.5 lg:border-fio"} ${nivel ? "border-l pl-2" : ""}`}
+              className={`flex scroll-mt-24 gap-2.5 ${inline ? "py-2" : "py-3"} ${nivel ? "pl-1" : ""}`}
             >
               <Link href={p?.usuario ? `/u/${p.usuario}` : "#"}>
                 <Avatar pessoa={p} tamanho={30} />
@@ -215,7 +215,7 @@ export function ConversaPublicacao({ id, inline = false, daComunidade = false, r
                 <p className="mt-0.5 text-[14px] leading-[1.5] break-words whitespace-pre-line text-ameixa">
                   <TextoComSpoiler texto={c.texto} proprio={c.autor === eu} />
                 </p>
-                <p className="mt-1 flex flex-wrap items-center gap-x-3 text-[10px] font-semibold tracking-[.1em] text-cinza uppercase">
+                <p className="mt-1 flex flex-wrap items-center gap-x-3 text-[11px] font-medium text-cinza">
                   {quandoFoi(c.criado_em)}
                   <button type="button" aria-label={curtiu ? "descurtir resposta" : "curtir resposta"} aria-pressed={curtiu} disabled={!!curtindo || consulta.carregando} onClick={() => void alternarCurtida(c)} className={`flex min-h-9 items-center gap-1 rounded-full px-1 ${curtiu ? "text-bordo" : "hover:text-bordo"}`}>
                     <svg aria-hidden width="17" height="17" viewBox="0 0 24 24" fill={curtiu ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.7"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/></svg>{curtidasDaResposta.length || ""}
@@ -242,20 +242,20 @@ export function ConversaPublicacao({ id, inline = false, daComunidade = false, r
 
       <div className={inline ? "pb-2" : "px-6 pb-2 lg:px-0"}>
         {alvo ? <div className="mb-2 flex items-center justify-between rounded-xl bg-creme-quente px-3 py-2 text-xs text-cinza"><span>respondendo a <b className="text-bordo">{pessoas.get(alvo.autor)?.usuario ? "@" + pessoas.get(alvo.autor)?.usuario : nomeDe(pessoas.get(alvo.autor))}</b></span><button type="button" aria-label="cancelar resposta" onClick={() => setRespostaA(null)} className="min-h-8 px-2 text-bordo">cancelar</button></div> : null}
-        <EscolhaDeSpoiler ativo={spoiler} aoAtivar={setSpoiler} pagina={pagina} aoMudarPagina={setPagina} />
+        <EscolhaDeSpoiler compacto ativo={spoiler} aoAtivar={setSpoiler} pagina={pagina} aoMudarPagina={setPagina} />
       </div>
       <form
         onSubmit={enviar}
         className={inline ? "flex items-end gap-2.5 pb-3" : "sticky bottom-[var(--altura-menu)] flex items-end gap-2.5 border-t border-linha bg-creme px-6 pt-3 pb-[max(16px,env(safe-area-inset-bottom))] lg:static lg:border-0 lg:bg-transparent lg:px-0"}
       >
         <CampoComMencoes acima id={campoId} value={texto} onChange={setTexto} maxLength={spoiler ? 990 : 1000}
-          rows={2} placeholder={alvo ? "escreva sua resposta…" : "escreva um comentário…"}
-          className="min-h-12 resize-none rounded-2xl border border-linha bg-creme-quente px-4 py-2 text-[16px] outline-none focus:border-bordo" />
+          rows={1} placeholder={alvo ? "escreva sua resposta…" : "escreva um comentário…"}
+          className="block min-h-11 resize-none rounded-full border border-linha bg-creme-quente px-4 py-2.5 text-[16px] leading-5 outline-none focus:border-bordo" />
         <button
           type="submit"
           disabled={enviando || !texto.trim() || (spoiler && !Number(pagina))}
           aria-label="enviar comentário"
-          className="flex size-12 flex-none items-center justify-center rounded-full bg-bordo text-creme disabled:opacity-50"
+          className="flex size-11 flex-none items-center justify-center rounded-full bg-bordo text-creme disabled:opacity-35"
         >
           <svg
             width="18"
