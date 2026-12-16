@@ -392,7 +392,26 @@ function CartoesLiterarios({ itens, abrir, todos }: { itens: Serie[]; abrir: (id
           <div className="flex items-center justify-between gap-2 border-b border-current/20 pb-2 text-[9px] font-semibold uppercase tracking-[.22em]"><span>The Bookside · {estilo.detalhe}</span><span>{estilo.ornamento} {String(i+1).padStart(2,"0")}</span></div>
           <div className={`mt-3 flex items-center gap-3 ${estilo.cabeca}`}><div className="min-w-0 flex-1"><h3 className={`${estilo.fonte} text-[clamp(23px,4vw,32px)] font-semibold leading-[1.05] tracking-tight`}>{g.categoria}</h3><p className="mt-2 text-[10px] uppercase tracking-widest opacity-80">{g.titulo}</p></div>
           {ARTES_CARTOES[g.categoria] && <div className={`flex h-[112px] shrink-0 items-center justify-center sm:h-[128px] ${estilo.cabeca.includes("col")?"w-[60%]":"w-[36%]"}`}><img src={`/conquistas/${ARTES_CARTOES[g.categoria]}.png`} alt="" width={220} height={140} className="h-full w-full object-contain" loading="lazy" /></div>}</div>
-          {verso ? <ul className="mt-4 space-y-2">{g.itens.map(c => <li key={c.id}><button type="button" onClick={()=>abrir(c.id)} className="flex min-h-11 w-full items-center justify-between gap-2 rounded-lg border border-current px-3 text-left text-xs"><span>{c.titulo}</span><span>{c.ganhos}/{c.niveis.length}</span></button></li>)}</ul> :
+          {verso ? <div className="mt-4 rounded-xl bg-white/25 p-3">
+            <h4 className={`${estilo.fonte} text-center text-lg font-semibold`}>Catálogo de selos</h4>
+            <p className="mb-3 mt-1 text-center text-[10px] uppercase tracking-widest">Sua coleção literária</p>
+            <ul className="divide-y divide-current/15">{marcas.map(({c,n}) => <li key={n.id}>
+              <button type="button" onClick={()=>abrir(c.id)} className="flex w-full items-start gap-3 py-3 text-left">
+                <span className="grid size-12 shrink-0 place-items-center" style={{opacity:n.ganho?1:.55}}>
+                  {c.segredo&&!n.ganho ? <span aria-hidden="true">?</span> : <SeloConquista id={c.desenho} nivel={c.niveis.findIndex(v=>v.id===n.id)+1} tamanho={46}/>}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[13px] font-semibold leading-tight">{c.segredo&&!n.ganho?"Selo secreto":n.nome}</span>
+                  <span className="mt-1 block text-[11px] leading-snug">{c.segredo&&!n.ganho?"Requisito secreto":n.como}</span>
+                  {n.ganho ? <span className="mt-1 block text-[10px] font-medium">✓ Conquistado{n.registradoEm && !Number.isNaN(new Date(n.registradoEm).getTime()) ? " · "+new Date(n.registradoEm).toLocaleDateString("pt-BR") : ""}</span> : !c.segredo ? <span className="mt-2 block">
+                    <span className="block text-[10px]">{n.contagem || n.falta || "A conquistar"}</span>
+                    <span className="mt-1 block h-1 overflow-hidden rounded-full bg-black/10"><span className="block h-full rounded-full bg-current" style={{width:Math.max(0,Math.min(100,n.alvo>0?n.valor/n.alvo*100:0))+"%"}}/></span>
+                  </span> : <span className="mt-1 block text-[10px]">A descobrir</span>}
+                </span>
+                <span aria-hidden="true" className="pt-1 text-xs opacity-60">›</span>
+              </button>
+            </li>)}</ul>
+          </div> :
           <div className={`mt-3 grid grid-cols-[repeat(auto-fit,minmax(44px,1fr))] justify-items-center gap-y-1 p-2 ${estilo.selos}`}>{marcas.map(({c,n}) => <button key={n.id} type="button" aria-label={n.nome + (n.ganho ? " — conquistado" : " — pendente")} title={n.nome} onClick={()=>abrir(c.id)} className="grid size-11 place-items-center rounded-full focus-visible:outline focus-visible:outline-2"><span className={`grid size-9 place-items-center ${n.ganho ? "border-transparent" : "border border-dashed border-current/40"} ${n.ganho && novos.includes(n.id) ? "motion-safe:animate-[selo-chega_.6s_cubic-bezier(.2,1.4,.4,1)]" : ""}`} style={{borderRadius:estilo.forma,background:"transparent",color}}>{n.ganho ? <SeloConquista id={c.desenho} nivel={c.niveis.findIndex(v => v.id === n.id)+1} tamanho={36} /> : null}</span></button>)}</div>}
           <div className="mt-3 flex items-center justify-between gap-2 border-t border-current/20 pt-1 text-[11px]"><span>{ganhos} de {marcas.length} carimbos {completo?"· completo!":""}</span><button type="button" className="min-h-9 rounded-full border border-current/30 px-3" onClick={()=>setVirados(v=>verso?v.filter(x=>x!==g.categoria):[...v,g.categoria])}>{verso?"ver frente":"ver verso"}</button></div>
         <div aria-hidden="true" className="pointer-events-none absolute h-0 w-0 overflow-hidden">{marcas.map(({c,n}) => n.ganho ? <span key={n.id} data-selo-exportacao={n.id}><SeloConquista id={c.desenho} nivel={c.niveis.findIndex(v=>v.id===n.id)+1} tamanho={76}/></span> : null)}</div>
