@@ -4,8 +4,9 @@ import { Carregamento } from "@/components/ui/EstadoVisual";
 import { Titulo } from "@/components/ui/Titulo";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { AppShell } from "@/components/AppShell";
+import { BibliotecaExperimental } from "@/components/estantes/BibliotecaExperimental";
 import { SuaEstante } from "@/components/estantes/SuaEstante";
 import { AvisoRemovido } from "@/components/AvisoRemovido";
 import { useHidratado } from "@/components/PerfilHidratacao";
@@ -64,6 +65,7 @@ function BlocoDaEstante({ b, menu }: { b: Bloco; menu?: ReactNode }) {
 
 /** /estantes: em que pé está cada leitura. as listas por tema têm a própria aba, em /listas */
 export default function EstantesPage() {
+  const [nova,setNova] = useState(true);
   const hidratado = useHidratado();
   const router = useRouter();
   const livros = usePerfil((s) => s.livros);
@@ -135,6 +137,7 @@ export default function EstantesPage() {
           </div>
         </header>
 
+        <div className="mt-3 flex justify-end"><button type="button" onClick={()=>setNova(v=>!v)} className="text-xs text-bordo underline underline-offset-4">{nova?"ver estante clássica":"experimentar nova biblioteca"}</button></div>
         <RevisarDuplicatas livros={livros} />
           {livros.length === 0 ? (
             <div className="py-14 text-center">
@@ -144,7 +147,7 @@ export default function EstantesPage() {
                 buscar um livro
               </Link>
             </div>
-          ) : (
+          ) : nova ? <BibliotecaExperimental livros={livros} favoritos={favoritos.map(l=>l.id)} /> : (
             <ul className="mt-5 grid gap-y-8 sm:mt-6 sm:grid-cols-2 sm:gap-x-10 xl:grid-cols-3">
               {blocos.map((b) => (
                 <BlocoDaEstante key={b.id} b={b} menu={menuDe(b)} />
