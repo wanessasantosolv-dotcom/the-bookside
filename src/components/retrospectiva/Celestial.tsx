@@ -16,6 +16,7 @@ const n = (v: number) => v.toLocaleString("pt-BR");
 const pares: Record<string, [string, string, string]> = {
   abertura: ["#59172a", creme, manteiga],
   livros: ["#f1dfa0", vinho, vinho],
+  mosaico: ["#59172a", creme, manteiga],
   paginas: ["#dbe1ec", "#35466c", "#35466c"],
   mes: ["#d4dba0", "#404b37", "#404b37"],
   genero: ["#e6b9c3", vinho, vinho],
@@ -27,7 +28,7 @@ const pares: Record<string, [string, string, string]> = {
   resumo: ["#59172a", creme, manteiga],
 };
 const noites: Record<string, [string, string]> = {
-  abertura: ["#232b48", "#f6d17f"], livros: ["#482b40", "#f8d88d"],
+  abertura: ["#232b48", "#f6d17f"], livros: ["#482b40", "#f8d88d"], mosaico: ["#2b2140", "#f6d17f"],
   paginas: ["#293950", "#b9d5f3"], mes: ["#283f3d", "#d8e3a1"],
   genero: ["#513346", "#f3bfd0"], autor: ["#3d304c", "#f2d08a"],
   favorito: ["#26314c", "#f8d98d"], foco: ["#46313c", "#f7cd82"],
@@ -55,13 +56,13 @@ function Capas({ t, max = 4, largura = 70, leque = false }: { t: Tela; max?: num
   const livros = (t.livros ?? []).slice(0, max);
   if (!livros.length) return null;
   return <div style={{ position: "relative", display: "flex", justifyContent: "center", alignItems: "center", gap: leque ? 0 : 7, flex: "none" }}>
-    {livros.map((l,i) => <span key={l.id + "-" + i} style={{ display: "block", marginLeft: leque && i ? -12 : 0 }}><Capa l={l} largura={largura} girar={leque ? (i - (livros.length - 1) / 2) * 8 : 0} sombra={false}/></span>)}
+    {livros.map((l,i) => <span key={l.id + "-" + i} data-retro-capa style={{ display: "block", marginLeft: leque && i ? -12 : 0, animationDelay: `${450 + i * 120}ms` }}><Capa l={l} largura={largura} girar={leque ? (i - (livros.length - 1) / 2) * 8 : 0} sombra={false}/></span>)}
   </div>;
 }
 function OrbitaCapas({ t, compacta, favorito = false }: {t: Tela; compacta: boolean; favorito?: boolean}) {
   const qtd = Math.min(favorito ? 3 : 3, t.livros?.length ?? 0);
   if (!qtd) return null;
-  const largura = favorito && qtd === 1 ? (compacta ? 86 : 132) : (compacta ? 62 : 82);
+  const largura = favorito && qtd === 1 ? (compacta ? 104 : 158) : (compacta ? 62 : 82);
   return <div style={{ position: "relative", height: largura * 1.5 + 18, display: "grid", placeItems: "center", flex: "none" }}>
     <div aria-hidden style={{ position: "absolute", inset: "8% 8%", border: "1px solid currentColor", borderRadius: "50%", transform: "rotate(-20deg)", opacity: .35 }}><div style={{ position: "absolute", inset: 12, border: "1px solid currentColor", borderRadius: "50%" }}/></div>
     <Capas t={t} max={qtd} largura={largura} leque={qtd > 1}/>
@@ -125,6 +126,15 @@ function Meses({ dados, pal, compacta }: { dados: { mes: string; livros: number 
     </div>)}
   </div>;
 }
+function Mosaico({ t, pal, compacta }: { t: Tela; pal: Paleta; compacta: boolean }) {
+  const livros = (t.livros ?? []).slice(0, compacta ? 24 : 40);
+  const colunas = livros.length <= 12 ? 4 : livros.length <= 24 ? 5 : 8;
+  const vao = compacta ? 4 : 5;
+  const largura = Math.floor(((compacta ? 314 : 310) - vao * (colunas - 1)) / colunas);
+  return <div aria-label={`${livros.length} capas`} style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: vao }}>
+    {livros.map((l, i) => <span key={l.id + i} data-retro-capa style={{ display: "block", animationDelay: `${250 + i * 35}ms` }}><Capa l={l} largura={largura} sombra={false}/></span>)}
+  </div>;
+}
 function Resumo({ t, pal, compacta }: { t: Tela; pal: Paleta; compacta: boolean }) {
   const r = t.resumo!;
   return <>
@@ -141,7 +151,7 @@ function Resumo({ t, pal, compacta }: { t: Tela; pal: Paleta; compacta: boolean 
         <span style={{ flex: "0 0 95px" }}>{d.rotulo}</span><b style={{ textAlign: "right", overflowWrap: "anywhere", minWidth: 0 }}>{d.valor.length > 55 ? d.valor.slice(0,52) + "…" : d.valor}</b>
       </div>)}
     </div>
-    <Capas t={t} max={5} largura={compacta ? 37 : 48}/>
+    <div style={{ paddingBottom: compacta ? 4 : 12 }}><Capas t={t} max={5} largura={compacta ? 44 : 64} leque/></div>
     {!compacta ? <Texto size={12}>que venha o próximo capítulo. ✦</Texto> : null}
   </>;
 }
@@ -161,6 +171,7 @@ function Conteudo({ t, pal, compacta }: { t: Tela; pal: Paleta; compacta: boolea
         {meta > 0 ? <><div style={{ display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center", fontSize: 11, fontWeight: 700 }}>{estrelas ? <><Astro size={12}/><span>{n(Math.min(total,meta))} da meta</span>{total>meta ? <><Astro size={12} cor={extra}/><span>{n(total-meta)} a mais</span></> : null}</> : <span>meta: {n(meta)} livros</span>}</div><div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", borderTop: "1px solid "+pal.texto+"55", paddingTop: 9 }}><Texto size={12}>da meta anual</Texto><Numero valor={n(Math.round(total/meta*100))+"%"} compacta={compacta} size={36}/></div></> : null}
       </>;
     }
+    case "mosaico": return <>{kicker(t.sobre)}<Titulo compacta={compacta} size={40}>{t.titulo ?? ""}</Titulo><Mosaico t={t} pal={pal} compacta={compacta}/></>;
     case "paginas": return <>{kicker("página por página")}<Numero valor={n(d.paginas ?? 0)} compacta={compacta} size={106} cor={pal.acento}/><Titulo compacta={compacta} size={59}>{d.paginas===1?"página lida.":"páginas lidas."}</Titulo>{detalhe}</>;
     case "mes": return <>{kicker("a sua órbita de leitura")}<Titulo compacta={compacta} size={47}>{t.titulo ?? ""}</Titulo>{detalhe}{d.meses?.length ? <Meses dados={d.meses} pal={pal} compacta={compacta}/> : null}{d.meses && d.meses.reduce((a,b)=>a+b.livros,0)<(d.total??0) ? <Texto size={10}>apenas livros com mês registrado</Texto> : null}</>;
     case "genero": return <>{kicker("as histórias que mais apareceram")}<Titulo compacta={compacta} size={47}>{t.titulo ?? "seus gêneros"}</Titulo>{detalhe}{d.generos?.length ? <Generos dados={d.generos} pal={pal} compacta={compacta}/> : null}</>;

@@ -33,7 +33,7 @@ export function Historia({ telas, periodo, nome, edicao, vazio, fechar = "/journ
   const ultima = indice >= telas.length - 1;
   const temTela = !!t;
   const resumo = telas.findIndex(x => x.id === "resumo");
-  const nomes: Record<string, string> = { resumo: "resumo completo", livros: "livros lidos", paginas: "páginas", favorito: "maior nota", genero: "gênero", andamento: "em andamento", mes: "melhor mês", autor: "autoria", foco: "tempo de foco", abertura: "abertura", formatos: "formatos", conquistas: "conquistas" };
+  const nomes: Record<string, string> = { resumo: "resumo completo", livros: "livros lidos", paginas: "páginas", favorito: "maior nota", genero: "gênero", andamento: "em andamento", mes: "melhor mês", autor: "autoria", foco: "tempo de foco", abertura: "abertura", mosaico: "o ano em capas", formatos: "formatos", conquistas: "conquistas" };
   const modelos = resumo >= 0 ? [...telas.filter(x => x.id === "resumo"), ...telas.filter(x => x.id !== "resumo" && !!nomes[x.id]).slice(0, celestial ? telas.length : 6)] : [];
   if (t && !modelos.some(x => x.id === t.id)) modelos.push(t);
   const escolhido = modelos.find(x => x.id === modelo) ?? modelos[0] ?? t;

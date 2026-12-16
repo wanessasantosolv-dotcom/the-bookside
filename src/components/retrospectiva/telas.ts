@@ -114,6 +114,8 @@ export function telasDoAno(n: Numeros, extras: ExtrasDoAno = {}): Tela[] {
     texto: n.paginasConhecidas < n.total ? `contando ${n.paginasConhecidas} dos ${n.total} livros` : n.paginasPorLivro ? `${numero(n.paginasPorLivro)} páginas por livro, em média` : undefined,
     livros: n.maisLongo ? [n.maisLongo] : undefined, celeste: { paginas: n.paginas },
   });
+  // o ano em capas: só vale quando dá mosaico (6 ou mais livros)
+  if (n.lidos.length >= 6) telas.push({ id: "mosaico", cor: "rosa", sobre: "o seu ano, capa por capa", titulo: "tudo o que você leu.", livros: n.lidos });
   if (n.maisForte?.livros) {
     const cheios = n.porMes.filter(m=>m.livros === n.maisForte!.livros).map(m=>m.mes);
     telas.push({ id: "mes", cor: "verde", sobre: "o ritmo de leitura",
