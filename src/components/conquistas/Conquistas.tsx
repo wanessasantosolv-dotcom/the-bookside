@@ -237,7 +237,7 @@ export function AbaConquistas({ livros, meta, proprio, nome }: { livros: LivroSa
   const [aberta, setAberta] = useState<string | null>(null);
   const [categoria, setCategoria] = useState("");
   const ganhas = lista.filter(c => c.ganhos);
-  const visiveis = proprio ? lista : ganhas;
+  const visiveis = proprio ? lista.filter(c => !c.segredo || c.ganhos > 0) : ganhas;
   const grupos = agruparSeries(visiveis);
   const filtro = grupos.some(g => g.categoria === categoria) ? categoria : "";
   const filtradas = visiveis.filter(c => !filtro || c.categoria === filtro);
@@ -276,7 +276,7 @@ export function AbaConquistas({ livros, meta, proprio, nome }: { livros: LivroSa
           <option value="">todas as categorias</option>{grupos.map(g => <option key={g.categoria} value={g.categoria}>{g.titulo}</option>)}
         </select>
       </div>
-      <CartoesLiterarios itens={filtradas} abrir={setAberta} />
+      <CartoesLiterarios itens={filtradas} abrir={setAberta} todos={visiveis} />
       <details><summary className="cursor-pointer text-sm text-bordo">ver conquistas em lista</summary><div className="mt-4 space-y-5"><Pendentes titulo="próximos níveis" itens={proximas} abrir={setAberta} destaque /><Pendentes titulo="em andamento" itens={emAndamento} abrir={setAberta} /><Pendentes titulo="a conquistar" itens={aConquistar} abrir={setAberta} recolher={!filtro} /><Grade titulo="concluídos" itens={completas} abrir={setAberta} proprio /></div></details>
       {c ? <Detalhe c={c} proprio={proprio} fechar={() => setAberta(null)} /> : null}
     </div>
@@ -285,13 +285,13 @@ export function AbaConquistas({ livros, meta, proprio, nome }: { livros: LivroSa
 
 
 // Cartões: cada carimbo corresponde a um nível real, sem alterar o registro.
-function CartoesLiterarios({ itens, abrir }: { itens: Serie[]; abrir: (id: string) => void }) {
+function CartoesLiterarios({ itens, abrir, todos }: { itens: Serie[]; abrir: (id: string) => void; todos: Serie[] }) {
   const [virados, setVirados] = useState<string[]>([]);
   const [novos, setNovos] = useState<string[]>([]);
   const [aviso, setAviso] = useState("");
   const email = usePerfil(s => s.email);
   const anteriores = useRef<{ email: string | null; ids: Set<string> } | null>(null);
-  const ids = itens.flatMap(c => c.niveis.filter(n => n.ganho).map(n => n.id)).sort().join("|");
+  const ids = todos.flatMap(c => c.niveis.filter(n => n.ganho).map(n => n.id)).sort().join("|");
   useEffect(() => {
     const atuais = new Set(ids.split("|").filter(Boolean));
     const antes = anteriores.current;
@@ -363,12 +363,12 @@ function CartoesLiterarios({ itens, abrir }: { itens: Serie[]; abrir: (id: strin
         const ganhos = marcas.filter(m => m.n.ganho).length;
         const verso = virados.includes(g.categoria);
         const completo = marcas.length > 0 && ganhos === marcas.length;
-        return <article key={g.categoria} style={{background,color}} className={`min-w-0 rounded-[18px] p-5 ${completo ? "ring-2 ring-inset ring-[#b18a36] shadow-sm" : ""}`}>
+        return <article key={g.categoria} style={{background,color}} className={`relative min-w-0 rounded-[18px] p-3 sm:p-5 ${completo ? "ring-2 ring-inset ring-[#b18a36] shadow-sm" : ""}`}>
           <div className="flex items-center justify-between gap-2 text-[10px] font-semibold uppercase tracking-widest"><span>The Bookside</span><span>{String(i+1).padStart(2,"0")}</span></div>
           <h3 className={`mt-3 text-[clamp(24px,4vw,34px)] leading-tight ${i%3===1?"font-sans":i%3===2?"font-mono uppercase":"font-revista"}`}>{g.categoria.toLocaleLowerCase("pt-BR")}</h3>
           <p className="mt-1 text-xs">{g.titulo}</p>
           {verso ? <ul className="mt-4 space-y-2">{g.itens.map(c => <li key={c.id}><button type="button" onClick={()=>abrir(c.id)} className="flex min-h-11 w-full items-center justify-between gap-2 rounded-lg border border-current px-3 text-left text-xs"><span>{c.titulo}</span><span>{c.ganhos}/{c.niveis.length}</span></button></li>)}</ul> :
-          <div className="mt-4 flex flex-wrap gap-1.5">{marcas.map(({c,n}) => <button key={n.id} type="button" aria-label={n.nome + (n.ganho ? " — conquistado" : " — pendente")} title={n.nome} onClick={()=>abrir(c.id)} className="grid size-11 place-items-center rounded-full focus-visible:outline focus-visible:outline-2"><span className={`grid size-10 place-items-center ${n.ganho ? "border-transparent" : "border border-current"} ${n.ganho && novos.includes(n.id) ? "motion-safe:animate-[selo-chega_.6s_cubic-bezier(.2,1.4,.4,1)]" : ""}`} style={{borderRadius:i%3===2?"5px":"50%",background:"transparent",color}}>{n.ganho ? <SeloConquista id={c.desenho} nivel={c.niveis.findIndex(v => v.id === n.id)+1} tamanho={38} /> : null}</span></button>)}</div>}
+          <div className="mt-4 grid grid-cols-[repeat(auto-fill,minmax(44px,1fr))] justify-items-center gap-y-2">{marcas.map(({c,n}) => <button key={n.id} type="button" aria-label={n.nome + (n.ganho ? " — conquistado" : " — pendente")} title={n.nome} onClick={()=>abrir(c.id)} className="grid size-11 place-items-center rounded-full focus-visible:outline focus-visible:outline-2"><span className={`grid size-10 place-items-center ${n.ganho ? "border-transparent" : "border border-current"} ${n.ganho && novos.includes(n.id) ? "motion-safe:animate-[selo-chega_.6s_cubic-bezier(.2,1.4,.4,1)]" : ""}`} style={{borderRadius:i%3===2?"5px":"50%",background:"transparent",color}}>{n.ganho ? <SeloConquista id={c.desenho} nivel={c.niveis.findIndex(v => v.id === n.id)+1} tamanho={38} /> : null}</span></button>)}</div>}
           <div className="mt-3 flex items-center justify-between gap-2 text-xs"><span>{ganhos} de {marcas.length} carimbos {completo?"· completo!":""}</span><button type="button" className="min-h-11 underline underline-offset-4" onClick={()=>setVirados(v=>verso?v.filter(x=>x!==g.categoria):[...v,g.categoria])}>{verso?"ver frente":"ver verso"}</button></div>
         <div aria-hidden="true" className="pointer-events-none absolute h-0 w-0 overflow-hidden">{marcas.map(({c,n}) => n.ganho ? <span key={n.id} data-selo-exportacao={n.id}><SeloConquista id={c.desenho} nivel={c.niveis.findIndex(v=>v.id===n.id)+1} tamanho={76}/></span> : null)}</div>
           <button type="button" className="min-h-11 text-xs underline underline-offset-4" onClick={e=>{const artigo=e.currentTarget.closest("article"); const desenhos=Array.from(artigo?.querySelectorAll<HTMLElement>("[data-selo-exportacao]") ?? []); void compartilhar(g.categoria,background,color,marcas.map(m=>({ganho:m.n.ganho,svg:desenhos.find(d=>d.dataset.seloExportacao===m.n.id)?.querySelector("svg") ?? undefined})),i);}}>compartilhar cartão</button>
