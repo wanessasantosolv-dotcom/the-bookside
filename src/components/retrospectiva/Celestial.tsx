@@ -6,7 +6,7 @@ import { corDoLivro } from "@/lib/cores";
 import { Estrela } from "@/components/numeros/jornada/Pecas";
 import { ALTURA, type Formato } from "@/components/compartilhar/Painel";
 import type { Paleta } from "@/components/compartilhar/paletas";
-import type { Tela } from "./telas";
+import type { GrupoDeCapas, Tela } from "./telas";
 import styles from "./Celestial.module.css";
 import mapaMundi from "./mapa-mundi.json";
 
@@ -208,19 +208,31 @@ function Nomes({ nomes, pal, compacta }: { nomes: string[]; pal: Paleta; compact
   </p>;
 }
 /** uma citação guardada, com o livro de onde veio */
-function Frase({ t, pal, compacta, kicker }: { t: Tela; pal: Paleta; compacta: boolean; kicker: ReactNode }) {
-  const texto = t.escrito ?? "";
-  const k = compacta ? 0.78 : 1;
-  const tam = (texto.length <= 70 ? 32 : texto.length <= 140 ? 27 : texto.length <= 230 ? 22 : texto.length <= 320 ? 19 : 16) * k;
+function Frase({ t, pal, compacta, kicker, alturaUtil }: { t: Tela; pal: Paleta; compacta: boolean; kicker: ReactNode; alturaUtil: number }) {
+  const texto = (t.escrito ?? "").replace(/^[“]|[”]$/g, "");
+  // Estima as linhas pela largura real da arte e reserva espaço para a capa e autoria.
+  const linhas = (tam: number) => {
+    const largura = compacta ? 310 : 305;
+    let usadas = 1, ocupada = 0;
+    for (const palavra of texto.split(/\s+/)) {
+      const w = (palavra.length + .7) * tam * .59;
+      if (ocupada && ocupada + w > largura) { usadas++; ocupada = 0; }
+      if (w > largura) { usadas += Math.ceil(w / largura) - 1; ocupada = w % largura; } else ocupada += w;
+    }
+    return usadas + (texto.match(/\n/g)?.length ?? 0);
+  };
+  const limite = Math.max(55, alturaUtil - (compacta ? 91 : 127));
+  let tam = Math.min(compacta ? 26 : 34, texto.length < 100 ? 34 : texto.length < 180 ? 28 : 22);
+  while (tam > 8 && linhas(tam) * tam * 1.25 > limite) tam -= .5;
   const l = t.livros?.[0];
-  return <>{kicker}
-    <span aria-hidden style={{ fontFamily: serif, fontSize: 84 * k, lineHeight: .6, color: pal.acento, opacity: .55, marginBottom: -6 * k }}>“</span>
-    <p style={{ margin: 0, fontFamily: serif, fontStyle: "italic", fontSize: tam, lineHeight: 1.24, letterSpacing: "-.02em", color: pal.acento, overflowWrap: "break-word" }}>{texto.replace(/^[“]|[”]$/g, "")}</p>
-    <div style={{ display: "flex", alignItems: "center", gap: 12, marginTop: 6 }}>
-      {l ? <span data-retro-capa style={{ display: "block", flex: "none" }}><Capa l={l} largura={compacta ? 34 : 44} sombra={false} /></span> : null}
-      <Texto size={compacta ? 12 : 14} strength={700}>{t.texto}</Texto>
+  return <div style={{ display: "flex", flexDirection: "column", gap: compacta ? 7 : 12, minHeight: 0 }}>
+    {kicker}
+    <p style={{ margin: 0, fontFamily: serif, fontStyle: "italic", fontSize: tam, lineHeight: 1.25, letterSpacing: "-.015em", color: pal.acento, overflowWrap: "anywhere", whiteSpace: "pre-line" }}>“{texto}”</p>
+    <div style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 2, flex: "none" }}>
+      {l ? <span data-retro-capa style={{ display: "block", flex: "none" }}><Capa l={l} largura={compacta ? 28 : 38} sombra={false} /></span> : null}
+      <Texto size={compacta ? 11 : 12} strength={700}>{t.texto}</Texto>
     </div>
-  </>;
+  </div>;
 }
 function Linhas({ dados, pal, compacta }: { dados: { nome: string; qtd: number }[]; pal: Paleta; compacta: boolean }) {
   const total = Math.max(1, dados.reduce((s,d)=>s+d.qtd,0));
@@ -231,20 +243,31 @@ function Linhas({ dados, pal, compacta }: { dados: { nome: string; qtd: number }
     </div>)}
   </div>;
 }
-function Generos({ dados, pal, compacta }: { dados: { nome: string; qtd: number }[]; pal: Paleta; compacta: boolean }) {
-  const maior = Math.max(1, ...dados.map(d => d.qtd));
-  if (!dados.length) return null;
-  const cores = pal.escura ? ["#ea98b6", "#9ebded", "#b9d39a", "#f8d88d", "#dcb7e7"] : ["#75132c", "#506f9f", "#59634f", "#b98b35", "#a86f7f"];
-  const topo = compacta ? 96 : 124, piso = compacta ? 54 : 70;
-  // bolhas: a área de cada uma acompanha quantos livros o gênero tem
-  const ordem = [0, 2, 4, 3, 1].filter(i => i < dados.length);
-  return <div data-retro-grafico role="img" aria-label={dados.map(d => d.nome + ": " + n(d.qtd)).join(", ")} style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", alignItems: "center", gap: compacta ? 6 : 10, padding: "4px 0", width: "100%" }}>
-    {ordem.map((i, k) => {
-      const d = dados[i], lado = Math.round(piso + (topo - piso) * Math.sqrt(d.qtd / maior));
-      return <span key={d.nome} style={{ width: lado, height: lado, borderRadius: "50%", background: cores[i % cores.length], color: pal.escura ? "#2a1824" : "#fff8ec", display: "grid", placeContent: "center", textAlign: "center", padding: 6, boxSizing: "border-box", marginTop: k % 2 ? (compacta ? 14 : 22) : 0 }}>
-        <b style={{ fontFamily: serif, fontSize: Math.max(18, lado * 0.3), lineHeight: 1, letterSpacing: "-.05em", fontWeight: 500 }}>{n(d.qtd)}</b>
-        <span style={{ fontSize: Math.max(9, Math.min(12, lado * 0.105)), fontWeight: 700, lineHeight: 1.15, marginTop: 3, hyphens: "none" }}>{d.nome}</span>
-      </span>;
+/** Pequenas estantes: cada fileira mostra os livros reais, com contagem completa. */
+function EstantesDeGrupos({ dados, pal, compacta, genero = false }: { dados: GrupoDeCapas[]; pal: Paleta; compacta: boolean; genero?: boolean }) {
+  const cores = ["#ECAABB", "#8297D1", "#D5DD76", "#F1DFA0", "#C9B9D9"];
+  const maior = Math.max(0, ...dados.map(d => d.qtd));
+  const destacado = genero ? (dados[0] && dados[0].nome !== "outros gêneros" && dados[0].qtd > (dados[1]?.nome === "outros gêneros" ? 0 : dados[1]?.qtd ?? 0) ? dados[0].nome : undefined) : dados.find(d => d.qtd === maior)?.nome;
+  const largura = compacta ? 23 : 29;
+  const limite = compacta ? 5 : 6;
+  return <div data-retro-grafico style={{ display: "grid", gap: compacta ? 5 : 8, width: "100%", flex: "none" }}>
+    {dados.map((d, i) => {
+      const forte = d.nome === destacado;
+      const cor = genero ? cores[i % cores.length] : pal.escura ? pal.acento : manteiga;
+      const fundo = forte ? cor : pal.escura ? "#ffffff0d" : "#ffffff60";
+      const tinta = forte ? "#35202c" : pal.texto;
+      const capas = d.livros.slice(0, limite);
+      const restantes = Math.max(0, d.qtd - capas.length);
+      return <div key={d.nome} style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) 158px", alignItems: "center", gap: 6, minHeight: compacta ? 39 : 52, borderRadius: 8, border: "1px solid " + (forte ? cor : pal.texto + "28"), background: fundo, padding: compacta ? "3px 6px 3px 9px" : "4px 7px 4px 10px", color: tinta, boxSizing: "border-box" }}>
+        <div style={{ minWidth: 0, borderLeft: "3px solid " + (forte ? "#35202c80" : cor), paddingLeft: 7 }}>
+          <div style={{ fontSize: compacta ? 10 : 11, lineHeight: 1.1, fontWeight: 750, overflowWrap: "anywhere" }}>{d.nome}</div>
+          <div style={{ display: "flex", gap: 4, alignItems: "baseline", marginTop: 2 }}><b style={{ fontFamily: serif, fontWeight: 500, fontSize: compacta ? 17 : 23, lineHeight: 1, letterSpacing: "-.045em" }}>{n(d.qtd)}</b><span style={{ fontSize: 9, fontWeight: 650 }}>{d.qtd === 1 ? "livro" : "livros"}</span>{forte ? <Astro size={compacta ? 9 : 11} cor={tinta}/> : null}</div>
+        </div>
+        <div aria-label={capas.map(l => l.titulo).join(", ") + (restantes ? ` e mais ${restantes} livros` : "")} style={{ display: "flex", alignItems: "center", justifyContent: "flex-end", minWidth: 0 }}>
+          {capas.map((l,j) => <span key={l.id + "-" + j} data-retro-capa title={l.titulo} style={{ display: "block", position: "relative", marginLeft: j ? -(compacta ? 6 : 9) : 0, animationDelay: `${300 + i * 75 + j * 35}ms` }}><Capa l={l} largura={largura} sombra={false}/></span>)}
+          {restantes ? <span style={{ zIndex: 1, marginLeft: 3, flex: "none", padding: "3px 4px", borderRadius: 4, background: forte ? "#35202c" : pal.texto, color: forte ? cor : pal.fundo, fontWeight: 750, fontSize: 10, lineHeight: 1.2 }}>+{n(restantes)}</span> : null}
+        </div>
+      </div>;
     })}
   </div>;
 }
@@ -361,11 +384,11 @@ function Resumo({ t, pal, compacta }: { t: Tela; pal: Paleta; compacta: boolean 
     {!compacta ? <p style={{ margin: 0, fontFamily: serif, fontStyle: "italic", fontSize: 14, opacity: .85 }}>fim de ano. o próximo capítulo já começou. ✦</p> : null}
   </>;
 }
-function Conteudo({ t, pal, compacta }: { t: Tela; pal: Paleta; compacta: boolean }) {
+function Conteudo({ t, pal, compacta, alturaUtil }: { t: Tela; pal: Paleta; compacta: boolean; alturaUtil: number }) {
   const d = t.celeste ?? {};
   const kicker = (s = t.sobre) => <Texto size={compacta ? 12 : 14} strength={750}>{s}</Texto>;
   const detalhe = t.texto ? <Texto size={compacta ? 12 : 14}>{t.texto}</Texto> : null;
-  switch (t.id) {
+  switch (t.id.replace(/^frase\d+$/, "frase")) {
     case "abertura": return <>{kicker("o almanaque de suas leituras")}<Numero valor={String(d.ano ?? t.titulo ?? "")} compacta={compacta} size={137} cor={pal.acento}/><Titulo compacta={compacta} size={63}>um ano de histórias.</Titulo>{!compacta ? <Texto>cada livro, uma nova estrela.</Texto> : null}</>;
     case "livros": {
       const total = d.total ?? 0, meta = d.meta ?? 0;
@@ -383,17 +406,17 @@ function Conteudo({ t, pal, compacta }: { t: Tela; pal: Paleta; compacta: boolea
     case "meta": return <>{kicker(t.sobre)}<Anel pct={d.pct ?? 0} pal={pal} compacta={compacta}/><Numero valor={t.titulo ?? ""} compacta={compacta} size={84} cor={pal.acento}/>{detalhe}</>;
     case "mulheres": return <>{kicker(t.sobre)}<Numero valor={String(d.mulheres ?? "")} compacta={compacta} size={128} cor={pal.acento}/><Titulo compacta={compacta} size={38}>{d.mulheres === 1 ? "livro escrito por mulheres." : "livros escritos por mulheres."}</Titulo><div aria-hidden style={{ height: 14, borderRadius: 9, background: pal.texto + "22", overflow: "hidden" }}><div data-retro-barra-h style={{ width: `${d.pct ?? 0}%`, height: "100%", background: pal.acento, borderRadius: 9 }}/></div>{detalhe}</>;
     case "novasvozes": return <>{kicker(t.sobre)}<Numero valor={String(d.novas ?? "")} compacta={compacta} size={(d.nomes?.length ?? 0) > 12 ? 92 : 120} cor={pal.acento}/><Titulo compacta={compacta} size={38}>{d.novas === 1 ? "nova voz." : "novas vozes."}</Titulo><Nomes nomes={d.nomes ?? []} pal={pal} compacta={compacta}/>{detalhe}</>;
-    case "decadas": return <>{kicker(t.sobre)}<Titulo compacta={compacta} size={44}>{t.titulo ?? ""}</Titulo>{d.decadas ? <Linhas dados={d.decadas} pal={pal} compacta={compacta}/> : null}{detalhe}</>;
+    case "decadas": return <><Titulo compacta={compacta} size={38}>suas épocas favoritas.</Titulo>{d.decadas ? <EstantesDeGrupos dados={d.decadas} pal={pal} compacta={compacta}/> : null}{detalhe}</>;
     case "relogio": return <>{kicker(t.sobre)}<Titulo compacta={compacta} size={47}>{t.titulo ?? ""}</Titulo>{detalhe}{d.horas ? <Relogio horas={d.horas} pal={pal} compacta={compacta}/> : null}</>;
     case "sequencia": return <>{kicker(t.sobre)}<Numero valor={String(d.sequencia ?? "")} compacta={compacta} size={130} cor={pal.acento}/><Titulo compacta={compacta} size={50}>dias seguidos lendo.</Titulo><Pontos n={d.sequencia ?? 0} pal={pal} compacta={compacta}/>{detalhe}</>;
     case "devorado": return <>{kicker(t.sobre)}<Capas t={t} max={1} largura={compacta ? 76 : 100}/>{(d.dias ?? 0) <= 1 ? <Titulo compacta={compacta} size={46}>lido de uma só vez.</Titulo> : <><Numero valor={String(d.dias)} compacta={compacta} size={96} cor={pal.acento}/><Titulo compacta={compacta} size={44}>dias sem soltar o livro.</Titulo></>}<Texto size={compacta ? 13 : 16} strength={750}>{(d.dias ?? 0) <= 1 ? `Você abriu ${t.titulo ?? ""} e só voltou à tona na última página.` : `${t.titulo ?? ""} foi companhia até a última página.`}</Texto>{detalhe}</>;
     case "paises": return <>{kicker(t.sobre)}<Titulo compacta={compacta} size={52}>{t.titulo ?? ""}</Titulo>{detalhe}<Mapa paises={d.paises ?? []} pal={pal} compacta={compacta}/><div style={{ display: "flex", flexWrap: "wrap", gap: compacta ? 5 : 7 }}>{(d.paises ?? []).map(x => <span key={x.nome} style={{ border: "1px solid " + pal.texto + "55", borderRadius: 99, padding: compacta ? "3px 8px" : "5px 11px", fontSize: compacta ? 10 : 12, fontWeight: 650 }}>{x.nome}{x.qtd > 1 ? ` · ${x.qtd}` : ""}</span>)}</div></>;
-    case "frase": return <Frase t={t} pal={pal} compacta={compacta} kicker={kicker(t.sobre)} />;
+    case "frase": return <Frase t={t} pal={pal} compacta={compacta} kicker={kicker(t.sobre)} alturaUtil={alturaUtil} />;
     case "paginas": return <>{kicker("página por página")}<Numero valor={n(d.paginas ?? 0)} compacta={compacta} size={106} cor={pal.acento}/><Titulo compacta={compacta} size={59}>{d.paginas===1?"página lida.":"páginas lidas."}</Titulo>{detalhe}</>;
     case "mes": return <>{kicker("a sua órbita de leitura")}<Titulo compacta={compacta} size={47}>{t.titulo ?? ""}</Titulo>{detalhe}{d.meses?.length ? <Meses dados={d.meses} pal={pal} compacta={compacta}/> : null}{d.meses && d.meses.reduce((a,b)=>a+b.livros,0)<(d.total??0) ? <Texto size={10}>apenas livros com mês registrado</Texto> : null}</>;
-    case "genero": return <>{kicker("as histórias que mais apareceram")}<Titulo compacta={compacta} size={47}>{t.titulo ?? "seus gêneros"}</Titulo>{detalhe}{d.generos?.length ? <Generos dados={d.generos} pal={pal} compacta={compacta}/> : null}</>;
+    case "genero": return <><Titulo compacta={compacta} size={37}>os gêneros do ano.</Titulo>{d.generos?.length ? <EstantesDeGrupos dados={d.generos} pal={pal} compacta={compacta} genero/> : null}</>;
     case "autor": return <>{kicker()}<Titulo compacta={compacta} size={49}>{t.titulo ?? ""}</Titulo><Capas t={t} max={12} largura={(t.livros?.length ?? 0) > 8 ? (compacta ? 36 : 46) : (t.livros?.length ?? 0) > 6 ? (compacta ? 42 : 54) : (t.livros?.length ?? 0) > 4 ? (compacta ? 46 : 60) : (compacta ? 52 : 67)}/>{d.total ? <Numero valor={n(d.total)} compacta={compacta} size={85}/> : null}{detalhe}</>;
-    case "favorito": return <>{kicker()}<OrbitaCapas t={t} compacta={compacta} favorito/><Titulo compacta={compacta} size={40}>{t.titulo ?? ""}</Titulo>{t.nota ? <div style={{ display: "flex", gap: 5, alignItems: "center" }} aria-label={t.nota.toLocaleString("pt-BR") + " de 5 estrelas"}>{[1,2,3,4,5].map(i=><span key={i} style={{ position: "relative", width: 20, height: 20 }}><Astro size={20} style={{ opacity: .22 }}/><span aria-hidden style={{ position: "absolute", inset: 0, overflow: "hidden", width: Math.max(0,Math.min(1,t.nota!-i+1))*100+"%" }}><Astro size={20} cor={pal.acento}/></span></span>)}<Texto size={13}>{t.nota.toLocaleString("pt-BR",{maximumFractionDigits:1})}</Texto></div> : null}{detalhe}</>;
+    case "favorito": return <>{kicker()}<OrbitaCapas t={t} compacta={compacta} favorito/><div style={{ display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center", gap: compacta ? 8 : 14 }}><Titulo compacta={compacta} size={40}>{t.titulo ?? ""}</Titulo>{t.nota ? <div style={{ display: "flex", gap: 5, alignItems: "center" }} aria-label={t.nota.toLocaleString("pt-BR") + " de 5 estrelas"}>{[1,2,3,4,5].map(i=><span key={i} style={{ position: "relative", width: 20, height: 20 }}><Astro size={20} style={{ opacity: .22 }}/><span aria-hidden style={{ position: "absolute", inset: 0, overflow: "hidden", width: Math.max(0,Math.min(1,t.nota!-i+1))*100+"%" }}><Astro size={20} cor={pal.acento}/></span></span>)}<Texto size={13}>{t.nota.toLocaleString("pt-BR",{maximumFractionDigits:1})}</Texto></div> : null}{detalhe}</div></>;
     case "foco": return <>{kicker("o tempo que você guardou para ler")}<Numero valor={t.titulo ?? ""} compacta={compacta} size={118} cor={pal.acento}/><Titulo compacta={compacta} size={59}>em foco.</Titulo>{detalhe}</>;
     case "formatos": return <>{kicker("de todos os jeitos, você leu")}<Titulo compacta={compacta} size={47}>histórias em todo formato.</Titulo>{d.formatos?.length ? <Linhas dados={d.formatos} pal={pal} compacta={compacta}/> : null}{detalhe}</>;
     case "conquistas": return <>{kicker("pequenas grandes vitórias")}<Titulo compacta={compacta} size={54}>suas conquistas.</Titulo><div style={{ display: "grid", gridTemplateColumns: compacta ? "repeat(2,minmax(0,1fr))" : "1fr", gap: compacta ? 12 : 20, borderBlock: "1px solid "+pal.texto+"55", padding: compacta ? "10px 0" : "17px 0" }}>{d.selos ? <div><Numero valor={n(d.selos)} compacta={compacta} size={86} cor={pal.acento}/><Texto size={compacta?11:14}>{d.selos===1?"selo conquistado":"selos conquistados"}</Texto></div> : null}{d.desafios ? <div><Numero valor={n(d.desafios)} compacta={compacta} size={86} cor={pal.acento}/><Texto size={compacta?11:14}>{d.desafios===1?"desafio concluído":"desafios concluídos"}</Texto></div> : null}</div></>;
@@ -404,11 +427,14 @@ function Conteudo({ t, pal, compacta }: { t: Tela; pal: Paleta; compacta: boolea
 
 /** Mesma arte na experiência anual e no PNG, sem dados fictícios. */
 export const ArteCelestial = forwardRef<HTMLDivElement, { t: Tela; pal: Paleta; formato: Formato; periodo: string; animar?: boolean; altura?: number; reservaTopo?: number; reservaBase?: number}>(function ArteCelestial({ t, pal, formato, periodo, animar = false, altura, reservaTopo, reservaBase }, ref) {
-  const compacta = formato === "post";
+  const grupos = t.id === "genero" || t.id === "decadas";
+  const frase = /^frase\d*$/.test(t.id);
+  const alturaUtil = (altura ?? ALTURA[formato]) - (reservaTopo ?? (formato === "post" ? 18 : 29)) - (reservaBase ?? (formato === "post" ? 18 : 29)) - 65;
+  const compacta = formato === "post" || ((grupos || frase) && altura !== undefined && alturaUtil < 335);
   return <Anima.Provider value={animar}><div ref={ref} className={animar ? styles.movimento : undefined} style={{ width: 360, height: altura ?? ALTURA[formato], background: pal.escura ? `radial-gradient(ellipse at 50% 55%, ${pal.acento}13 0, transparent 70%), ${pal.fundo}` : pal.fundo, color: pal.texto, position: "relative", overflow: "hidden", boxSizing: "border-box", fontFamily: "var(--font-manrope), sans-serif", padding: reservaTopo !== undefined ? `${reservaTopo}px 25px ${reservaBase ?? 29}px` : compacta ? "18px 23px" : "29px 25px", display: "flex", flexDirection: "column" }}>
     <Fundo pal={pal} id={t.id}/>
     <div style={{ position: "relative", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 9, paddingBottom: 9, borderBottom: "1px solid "+pal.texto+"55", flex: "none", fontSize: 11, fontWeight: 750 }}><span>{periodo}</span><Astro size={19}/></div>
-    <div data-retro-conteudo style={{ position: "relative", flex: 1, minHeight: 0, display: "flex", flexDirection: "column", justifyContent: "center", gap: compacta ? 8 : (t.id === "livros" || t.id === "resumo" || t.id === "genero" ? 12 : 18), padding: compacta ? "10px 0" : "17px 0" }}><Conteudo t={t} pal={pal} compacta={compacta}/></div>
+    <div data-retro-conteudo style={{ position: "relative", flex: 1, minHeight: 0, display: "flex", flexDirection: "column", justifyContent: "center", gap: compacta ? 8 : (t.id === "livros" || t.id === "resumo" || grupos ? 12 : 18), padding: compacta ? "10px 0" : grupos ? "10px 0" : "17px 0" }}><Conteudo t={t} pal={pal} compacta={compacta} alturaUtil={alturaUtil - (compacta || grupos ? 20 : 34)}/></div>
     <div style={{ position: "relative", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 9, paddingTop: 9, borderTop: "1px solid "+pal.texto+"55", flex: "none", fontSize: 10, fontWeight: 650 }}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img data-fixa src={pal.escura ? "/brand/wordmark-creme.png" : "/brand/wordmark-bordo.png"} alt="bookside" style={{ height: 19, width: "auto", maxWidth: 120 }}/>
