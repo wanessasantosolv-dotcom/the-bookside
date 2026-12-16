@@ -459,7 +459,7 @@ export function JornadaEmFaixas({ de, naAba = false }: { de?: { livros: LivroSal
                     <button ref={guardar("ano")} type="button" onClick={() => abrir("ano")} aria-label={`${doAno.titulo} em ${visivel}. Ver detalhes do ano`} className="flex w-full min-w-0 items-center justify-between gap-3 text-left">
                       <span className="min-w-0">
                         <span className="block text-[13px] font-semibold text-[#FEE8D6]">{n.meta ? "Minha meta de leitura" : "Livros lidos no ano"}</span>
-                        <span data-jornada-total className="mt-2 block text-[clamp(26px,8vw,36px)] font-medium leading-tight tracking-[-.04em] text-[#FBDB91] tabular-nums lg:text-[42px]">{n.meta ? `${numero(n.total)} de ${numero(n.meta)}` : numero(n.total)}</span>
+                        <span data-jornada-total className="mt-2 block text-[clamp(26px,8vw,36px)] font-medium leading-tight tracking-[-.04em] text-[#FBDB91] tabular-nums lg:text-[42px]">{n.meta ? `${numero(n.total)} de ${numero(n.meta)}` : doAno.titulo}</span>
                         <span className="mt-1 block text-[13px] text-[#FEE8D6]">{doAno.sub}</span>
                       </span>
                       {n.meta ? <span className="text-[#FBDB91]"><ProgressoAnual total={n.total} meta={n.meta} /></span> : <span aria-hidden className="text-xl text-[#FBDB91]">›</span>}

@@ -35,7 +35,7 @@ const base = `http://127.0.0.1:${process.env.BOOKSIDE_TEST_PORT ?? 4317}`;
     const total = resumo.locator("[data-jornada-total]");
     const detalhesAno = resumo.getByRole("button", { name: "2 livros em 2025. Ver detalhes do ano" });
     await detalhesAno.waitFor();
-    await total.filter({hasText:/^2$/}).waitFor();
+    await total.filter({hasText:/^2 livros$/}).waitFor();
     assert.equal(await page.getByLabel("Ano da jornada").inputValue(),"2025");
     // No layout em abas, as capas ficam na seção Últimas leituras, fora do card.
     const capas = page.getByRole("list", { name: "Livros lidos no ano" }).locator("li");
@@ -57,7 +57,7 @@ const base = `http://127.0.0.1:${process.env.BOOKSIDE_TEST_PORT ?? 4317}`;
     if (atual !== "2025") {
       await page.getByLabel("Ano da jornada").selectOption(atual);
       await resumo.getByRole("button", {name:`0 livros em ${atual}. Ver detalhes do ano`}).waitFor();
-      await total.filter({hasText:/^0$/}).waitFor();
+      await total.filter({hasText:/^0 livros$/}).waitFor();
       assert.equal(await page.getByRole("list", {name:"Livros lidos no ano"}).count(),0);
     }
     console.log("OK jornada: capas sem sobreposição, ano e detalhe mantidos");
