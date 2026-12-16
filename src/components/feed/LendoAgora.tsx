@@ -8,6 +8,7 @@ import { corDoLivro } from "@/lib/cores";
 import { minhasLeiturasJuntas } from "@/lib/lerjunto";
 import { usePerfil, type LivroSalvo } from "@/lib/perfil-store";
 import { nomeDe, useConsulta, useMeuId } from "@/lib/social";
+import { tituloLimpo } from "@/lib/titulo-limpo";
 
 /**
  * Todos os livros que a pessoa está lendo, com a página de agora — atualizável ali mesmo.
@@ -143,7 +144,7 @@ function Linha({
         className={`flex-none shadow-md shadow-ameixa/20 lg:rotate-0 lg:shadow-none ${indice % 2 === 0 ? "rotate-[-3deg]" : "rotate-[3deg]"}`}
       >
         <CapaLivro
-          titulo={l.titulo}
+          titulo={tituloLimpo(l.titulo)}
           capa={l.capa}
           cor={corDoLivro(l.id)}
           className="w-12 rounded-[3px] [&>span:last-child]:hidden"
@@ -154,7 +155,7 @@ function Linha({
           href={`/livro/${l.id}`}
           className={`block truncate font-display text-[17px] leading-tight font-semibold italic lg:font-revista lg:font-normal ${escura ? "text-creme" : ""}`}
         >
-          {l.titulo}
+          {tituloLimpo(l.titulo)}
         </Link>
         <p className={`truncate text-xs ${escura ? "text-rosa-claro/80" : "text-cinza"}`}>
           {l.autor}
@@ -289,7 +290,7 @@ function Linha({
       </div>
       {perguntarTermino ? (
         <PerguntaTermino
-          titulo={l.titulo}
+          titulo={tituloLimpo(l.titulo)}
           autor={l.autor}
           capa={l.capa}
           anterior={usePerfil.getState().livros.find((x) => x.id === l.id)}

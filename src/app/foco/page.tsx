@@ -17,6 +17,7 @@ import { SelosFoco, historicoFoco, resumoFoco } from "@/components/foco/Experien
 import { useSomFoco, SONS, type SomFoco } from "@/components/foco/useSomFoco";
 import { sincronizarProgressoNosClubes } from "@/lib/clubes";
 import { sincronizarProgressoNosCoreads } from "@/lib/lerjunto";
+import { tituloLimpo } from "@/lib/titulo-limpo";
 
 const CHAVE = "bookside-foco";
 const VARS_NOITE = {"--fc-texto":"#fdf0e8","--fc-acento":"#f1dfa0","--fc-suave":"#cdb3ad","--fc-vel":"rgba(255,255,255,.07)","--fc-lin":"rgba(255,255,255,.1)","--fc-lin2":"rgba(255,255,255,.3)","--fc-card":"#35282b","--fc-bg":"#292123","--fc-button":"#F1DFA0","--fc-on-button":"#3b0716","--fc-chip":"#493239"};
@@ -174,9 +175,9 @@ function Foco(){
         {fase==="preparar"?<>
         {livro?<div className={`relative z-10 flex w-full flex-none flex-col items-center p-3.5 sm:p-5 ${cartao}`}>
           <div className="flex w-full items-center gap-3">
-            {trocando?<div role="radiogroup" aria-label="Livro da sessão" className="flex min-w-0 flex-1 gap-2.5 overflow-x-auto p-0.5">{lendo.map(l=><button key={l.id} type="button" role="radio" aria-checked={l.id===livro.id} aria-label={l.titulo} onClick={()=>{setLivroId(l.id);setTrocando(false);}} className={`flex-none rounded-[4px] p-0.5 ${l.id===livro.id?"ring-2 ring-[#f1dfa0]":"opacity-60"}`}><CapaLivro titulo={l.titulo} capa={l.capa} cor={corDoLivro(l.id)} className="w-10"/></button>)}</div>:<>
-              <CapaLivro key={livro.id} titulo={livro.titulo} capa={livro.capa} cor={corDoLivro(livro.id)} carregarLogo className="w-11 [&>span:last-child]:!text-[6px]"/>
-              <div className="min-w-0 flex-1"><div className="mb-0.5 text-[10px] font-bold lowercase tracking-wide text-[var(--fc-acento)]">lendo agora</div><div className="truncate font-revista text-[18px] leading-tight">{livro.titulo}</div><div className={`truncate text-[12px] ${suave}`}>{progresso.unidade==="pagina"&&progresso.atual?"você parou na página "+progresso.atual:livro.autor}</div></div>
+            {trocando?<div role="radiogroup" aria-label="Livro da sessão" className="flex min-w-0 flex-1 gap-2.5 overflow-x-auto p-0.5">{lendo.map(l=><button key={l.id} type="button" role="radio" aria-checked={l.id===livro.id} aria-label={tituloLimpo(l.titulo)} onClick={()=>{setLivroId(l.id);setTrocando(false);}} className={`flex-none rounded-[4px] p-0.5 ${l.id===livro.id?"ring-2 ring-[#f1dfa0]":"opacity-60"}`}><CapaLivro titulo={tituloLimpo(l.titulo)} capa={l.capa} cor={corDoLivro(l.id)} className="w-10"/></button>)}</div>:<>
+              <CapaLivro key={livro.id} titulo={tituloLimpo(livro.titulo)} capa={livro.capa} cor={corDoLivro(livro.id)} carregarLogo className="w-11 [&>span:last-child]:!text-[6px]"/>
+              <div className="min-w-0 flex-1"><div className="mb-0.5 text-[10px] font-bold lowercase tracking-wide text-[var(--fc-acento)]">lendo agora</div><div className="truncate font-revista text-[18px] leading-tight">{tituloLimpo(livro.titulo)}</div><div className={`truncate text-[12px] ${suave}`}>{progresso.unidade==="pagina"&&progresso.atual?"você parou na página "+progresso.atual:livro.autor}</div></div>
               {lendo.length>1?<button type="button" onClick={()=>setTrocando(true)} className="min-h-10 flex-none rounded-full bg-[var(--fc-vel)] px-3 text-[12px] font-semibold text-[var(--fc-acento)]">trocar</button>:null}
             </>}
           </div>

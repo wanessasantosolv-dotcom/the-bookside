@@ -8,6 +8,7 @@ import { Avatar } from "@/components/social/Pessoas";
 import type { LivroSalvo } from "@/lib/perfil-store";
 import { EMOJIS, mostrar } from "@/lib/reacoes";
 import { nomeDe, type PessoaResumo } from "@/lib/social";
+import { tituloLimpo } from "@/lib/titulo-limpo";
 
 export { EMOJIS, mostrar };
 
@@ -148,7 +149,7 @@ export function PainelReagir({ pessoa, livro, minha, segurando, aoEscolher, aoFe
           {voando ? <span aria-hidden className="subir-emoji pointer-events-none absolute inset-x-0 top-1/3 text-[64px]">{mostrar(voando)}</span> : null}
         </div>
         <span className="mt-4 flex items-center gap-2 text-[15px]"><Avatar pessoa={pessoa} tamanho={28} /><b>{nome}</b> está lendo</span>
-        <p className="mt-1 font-revista text-[19px] leading-snug">{livro.titulo}</p>
+        <p className="mt-1 font-revista text-[19px] leading-snug">{tituloLimpo(livro.titulo)}</p>
         <div className="mt-4 flex gap-3 text-[13px] font-bold">
           <Link href={`/livro/${livro.id}`} onClick={aoFechar} className="flex min-h-10 items-center rounded-full border border-[#F6F0E5]/50 px-4">ver o livro</Link>
           <Link href={pessoa.usuario ? `/u/${pessoa.usuario}` : "/pessoas"} onClick={aoFechar} className="flex min-h-10 items-center rounded-full border border-[#F6F0E5]/50 px-4">ver o perfil</Link>

@@ -8,6 +8,7 @@ import { buscarLivros, chaveTitulo, type LivroBusca } from "@/lib/catalogo";
 import { corDoLivro } from "@/lib/cores";
 import { usePerfil } from "@/lib/perfil-store";
 import { nomeDe, type estantesDasAmigas, type PessoaResumo } from "@/lib/social";
+import { tituloLimpo } from "@/lib/titulo-limpo";
 
 /*
  * As seções de Descobrir abaixo da próxima leitura. Tudo vem de dados reais:
@@ -54,9 +55,9 @@ export function Fileira({ itens, prefetch }: { itens: Item[]; prefetch?: false }
         <li key={l.id} className="w-[92px] flex-none snap-start sm:w-[108px] lg:w-[104px]">
           <Link href={`/livro/${l.id}`} prefetch={prefetch} className="group block">
             <span className="block aspect-[2/3] overflow-hidden rounded-[3px] shadow-[0_6px_14px_-8px_rgba(43,20,32,.45)] transition-transform group-hover:-translate-y-0.5 motion-reduce:transition-none">
-              <CapaLivro titulo={l.titulo} cor={l.cor ?? corDoLivro(l.id)} capa={l.capa} className="!h-full !w-full" />
+              <CapaLivro titulo={tituloLimpo(l.titulo)} cor={l.cor ?? corDoLivro(l.id)} capa={l.capa} className="!h-full !w-full" />
             </span>
-            <span className="mt-1.5 block line-clamp-2 text-[12px] leading-tight font-semibold text-ameixa">{l.titulo}</span>
+            <span className="mt-1.5 block line-clamp-2 text-[12px] leading-tight font-semibold text-ameixa">{tituloLimpo(l.titulo)}</span>
             <span className="block truncate text-[11px] text-cinza">{l.extra ?? l.autor}</span>
           </Link>
         </li>

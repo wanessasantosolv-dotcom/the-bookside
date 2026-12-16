@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { CapaLivro } from "@/components/CapaLivro";
 import { corDoLivro } from "@/lib/cores";
 import { usePerfil } from "@/lib/perfil-store";
+import { tituloLimpo } from "@/lib/titulo-limpo";
 
 const ACOES: { href: string; nome: string; icone: string }[] = [
   { href: "/foco", nome: "iniciar foco", icone: "M12 9v4l3 2 M9 2h6 M12 2v3 M18 6l2-2 M12 5a8 8 0 1 0 0 16 8 8 0 0 0 0-16z" },
@@ -65,9 +66,9 @@ export function BotaoMais() {
                 {lendo.map((l) => (
                   <li key={l.id}>
                     <Link href={`/livro/${l.id}/progresso`} role="menuitem" onClick={() => setAberto(false)} className="flex min-h-[52px] items-center gap-3 hover:text-bordo">
-                      <CapaLivro titulo={l.titulo} capa={l.capa} cor={corDoLivro(l.id)} className="w-7" />
+                      <CapaLivro titulo={tituloLimpo(l.titulo)} capa={l.capa} cor={corDoLivro(l.id)} className="w-7" />
                       <span className="min-w-0 flex-1">
-                        <span className="block truncate text-[15px]">{l.titulo}</span>
+                        <span className="block truncate text-[15px]">{tituloLimpo(l.titulo)}</span>
                         {l.paginas && l.paginaAtual ? <span className="block text-[12px] text-cinza">página {l.paginaAtual} de {l.paginas}</span> : null}
                       </span>
                     </Link>

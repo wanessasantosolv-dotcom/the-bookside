@@ -9,6 +9,7 @@ import { livroNaEstante } from "@/lib/identidade-livro";
 import { useIndicacoes } from "@/lib/indicacoes";
 import { selecionarSugestoes } from "@/lib/sugestoes-cadastro";
 import { chaveTitulo } from "@/lib/catalogo";
+import { tituloLimpo } from "@/lib/titulo-limpo";
 
 export default function DescobrirPage() {
   const gostos = usePerfil((s) => s.gostos);
@@ -31,9 +32,9 @@ export default function DescobrirPage() {
           const id = edicao?.id ?? "reserva-" + chaveTitulo(l.titulo).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
           const livro = { ...edicao, id, titulo: l.titulo, autor: l.autor, genero: l.generos.find((x) => gostos.includes(x)) ?? l.generos[0] };
           const salvo = !!livroNaEstante(livros, livro);
-          return <article key={l.titulo} className="flex flex-col items-center rounded-[18px] border border-linha bg-creme-quente p-3 text-center">
+          return <article key={tituloLimpo(l.titulo)} className="flex flex-col items-center rounded-[18px] border border-linha bg-creme-quente p-3 text-center">
             <CapaAuto livro={{ id, titulo: l.titulo, autor: l.autor, capa: edicao?.capa }} className="w-[64px]" />
-            <h2 className="mt-2 text-[13px] font-semibold leading-tight">{l.titulo}</h2>
+            <h2 className="mt-2 text-[13px] font-semibold leading-tight">{tituloLimpo(l.titulo)}</h2>
             <p className="mt-1 text-[11px] text-cinza">{l.autor}</p>
             <p className="mt-1 mb-3 text-[10px] text-oliva">{livro.genero}</p>
             <button type="button" disabled={salvo} className="mt-auto min-h-10 w-full rounded-pill border border-bordo px-2 text-[11px] font-semibold text-bordo disabled:border-linha disabled:text-cinza" onClick={() => guardar({ ...livro, status: "quero" })}>{salvo ? "na estante" : "+ quero ler"}</button>

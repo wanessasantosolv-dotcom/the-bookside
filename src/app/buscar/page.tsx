@@ -17,6 +17,7 @@ import { EstadoBusca, LinkCadastrar } from "@/components/EstadoBusca";
 import { useBuscaLivros, type LivroBusca } from "@/lib/catalogo";
 import { todasAsEstantes } from "@/lib/estantes";
 import { usePerfil } from "@/lib/perfil-store";
+import { tituloLimpo } from "@/lib/titulo-limpo";
 
 const FILTROS = ["tudo", "livros", "pessoas"] as const;
 type Filtro = (typeof FILTROS)[number];
@@ -177,7 +178,7 @@ function Busca() {
                 />
                 <span className="min-w-0">
                   <h3 className="font-display text-[17px] leading-[1.2] font-semibold italic">
-                    {l.titulo}
+                    {tituloLimpo(l.titulo)}
                   </h3>
                   <small className="mt-1 block text-xs text-cinza">
                     {l.autor}

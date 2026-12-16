@@ -14,6 +14,7 @@ import { Avatar } from "@/components/social/Pessoas";
 import { ehAviso } from "@/lib/conversa";
 import { apagarLivroDoClube, fichasComAntigas, fichasDe, pessoaDaFicha, type Ficha } from "@/lib/clubes";
 import { atividadesDoClube, useConsulta } from "@/lib/social";
+import { tituloLimpo } from "@/lib/titulo-limpo";
 
 const num = (n: number) => n.toLocaleString("pt-BR", { maximumFractionDigits: 1 });
 
@@ -146,7 +147,7 @@ export default function LivroDoClubePage() {
           <p className="text-[12px] font-semibold text-cinza">
             {l.estado === "lido" ? `Lido${l.encerrado_em ? ` em ${new Date(l.encerrado_em).toLocaleDateString("pt-BR", { month: "long", year: "numeric" })}` : ""}` : l.estado === "lendo" ? "Lendo agora" : "Sugestão"}
           </p>
-          <h2 className="mt-0.5 font-revista text-[26px] leading-tight text-ameixa">{l.livro.titulo}</h2>
+          <h2 className="mt-0.5 font-revista text-[26px] leading-tight text-ameixa">{tituloLimpo(l.livro.titulo)}</h2>
           <p className="text-[13px] text-cinza">{l.livro.autor}</p>
           {media !== null ? (
             <p className="mt-1 text-[14px] text-tinta">
@@ -176,7 +177,7 @@ export default function LivroDoClubePage() {
       {l.estado === "lido" ? <ConversaDoLivro livro={l.livro.id} leitura={l.id} /> : null}
       {organizo && l.estado === "lido" ? (
         <div className="mt-10 border-t border-linha pt-4">
-          <TirarDoClube id={l.id} titulo={l.livro.titulo} />
+          <TirarDoClube id={l.id} titulo={tituloLimpo(l.livro.titulo)} />
         </div>
       ) : null}
     </div>

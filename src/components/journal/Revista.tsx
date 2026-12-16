@@ -8,6 +8,7 @@ import { linkDaAutoria } from "@/lib/autores";
 import { corDoLivro } from "@/lib/cores";
 import { maiuscula, type Edicao, type Paleta } from "@/lib/journal";
 import type { LivroDaEdicao, LivroSalvo, TextosEdicao } from "@/lib/perfil-store";
+import { tituloLimpo } from "@/lib/titulo-limpo";
 
 export const num = (n: number) => n.toLocaleString("pt-BR");
 export const nota1 = (n: number) =>
@@ -37,7 +38,7 @@ export function Capa({
   const exportando = useContext(ImagemSegura);
   return (
     <CapaLivro
-      titulo={l.titulo}
+      titulo={tituloLimpo(l.titulo)}
       capa={seguro || exportando ? capaSegura(l.capa) : l.capa}
       cor={corDoLivro(l.id)}
       className={className}
@@ -247,7 +248,7 @@ export function AsHistorias({ ed, cor }: { ed: Edicao; cor: string }) {
             <li key={`${l.id}-${i}`}>
               <Link href={`/livro/${l.id}`} className="group block">
                 <Capa l={l} className="w-full !rounded-[3px] shadow-[0_16px_26px_-16px_rgba(43,20,32,.55)] transition-transform group-hover:-translate-y-1 [&>span:last-child]:text-[11px]" />
-                <p className="mt-3 line-clamp-2 font-display text-[17px] leading-tight font-semibold text-ameixa lg:font-revista lg:font-normal">{l.titulo}</p>
+                <p className="mt-3 line-clamp-2 font-display text-[17px] leading-tight font-semibold text-ameixa lg:font-revista lg:font-normal">{tituloLimpo(l.titulo)}</p>
               </Link>
               <Link href={linkDaAutoria(l.autor)} className="mt-0.5 block truncate text-[12px] text-cinza hover:text-bordo">{l.autor}</Link>
               <p className="mt-1.5 font-maquina text-[11px] text-tinta-suave">
@@ -283,7 +284,7 @@ export function HistoriaDoMes({ ed, cor, todos }: { ed: Edicao; cor: string; tod
                 <Capa l={l} className="w-full !rounded-[4px] shadow-[0_30px_50px_-26px_rgba(43,20,32,.6)] [&>span:last-child]:text-sm" />
               </Link>
               <div className="min-w-0">
-                <p className="font-display text-[30px] leading-[1.05] font-semibold text-ameixa lg:font-revista lg:text-[44px] lg:font-normal">{l.titulo}</p>
+                <p className="font-display text-[30px] leading-[1.05] font-semibold text-ameixa lg:font-revista lg:text-[44px] lg:font-normal">{tituloLimpo(l.titulo)}</p>
                 <Link href={linkDaAutoria(l.autor)} className="mt-1 block text-[15px] text-tinta-suave hover:text-bordo">{l.autor}</Link>
                 <p className="mt-3 font-maquina text-[12px]" style={{ color: cor }}>
                   {[l.nota ? `${nota1(l.nota)} ★` : null, d ? `lido em ${d} ${d === 1 ? "dia" : "dias"}` : null, l.paginas ? `${num(l.paginas)} páginas` : null]
@@ -326,7 +327,7 @@ export function EntreExtremos({ ed, cor }: { ed: Edicao; cor: string }) {
                 {x.valor}
               </p>
               <p className="mt-1 line-clamp-2 text-[12px] text-tinta-suave">
-                {l.titulo}
+                {tituloLimpo(l.titulo)}
                 {x.livros.length > 1 ? ` e mais ${x.livros.length - 1}` : ""}
               </p>
             </li>
@@ -401,9 +402,9 @@ export function OQueVoceLeu({ ed, textos, cor }: { ed: Edicao; textos: TextosEdi
             <span className="font-display text-[26px] tabular-nums lg:font-revista" style={{ color: cor }}>{Math.round(g.parte * 100)}%</span>
             <span className="flex w-[96px] justify-end gap-1">
               {g.livros.slice(0, 3).map((l, i) => (
-                <Link key={`${l.id}-${i}`} href={`/livro/${l.id}`} className="w-[28px]" title={l.titulo}>
+                <Link key={`${l.id}-${i}`} href={`/livro/${l.id}`} className="w-[28px]" title={tituloLimpo(l.titulo)}>
                   <Capa l={l} className="w-full !rounded-[2px] [&>span:last-child]:hidden" />
-                  <span className="sr-only">{l.titulo}</span>
+                  <span className="sr-only">{tituloLimpo(l.titulo)}</span>
                 </Link>
               ))}
             </span>
@@ -513,7 +514,7 @@ export function NasMargens({
               {t.texto.length > 360 ? `${t.texto.slice(0, 360).trim()}…` : t.texto}
             </blockquote>
             <p className="mt-2 text-[11px] text-cinza">
-              {t.tipo} · {t.livro.titulo}
+              {t.tipo} · {tituloLimpo(t.livro.titulo)}
               {t.pagina ? ` · página ${t.pagina}` : ""}
             </p>
           </li>

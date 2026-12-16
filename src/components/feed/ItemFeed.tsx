@@ -9,6 +9,7 @@ import { Avatar } from "@/components/social/Pessoas";
 import { lembrarLivros } from "@/lib/catalogo";
 import { comPagina, semMarca } from "@/lib/conversa";
 import { comentar, comentariosDe, curtir, nomeDe, pessoasPorId, quandoFoi, useMeuId, verbo, type Atividade, type Comentario, type LivroAtividade, type PessoaResumo } from "@/lib/social";
+import { tituloLimpo } from "@/lib/titulo-limpo";
 
 /*
  * Uma publicação do feed. Lê-se como frase e ocupa só o que precisa: mudar de página
@@ -176,7 +177,7 @@ export function ItemFeed({ a, pessoa }: { a: Atividade; pessoa: PessoaResumo | n
   const encontro = a.livro.id.startsWith("encontro-");
   // movimento do clube leva ao clube; o resto, ao livro
   const href = a.tipo === "clube" && a.clube ? `/clubes/${a.clube.id}` : undefined;
-  const livro = <LinkLivro livro={a.livro} href={href} className="font-semibold hover:text-bordo">{a.livro.titulo}</LinkLivro>;
+  const livro = <LinkLivro livro={a.livro} href={href} className="font-semibold hover:text-bordo">{tituloLimpo(a.livro.titulo)}</LinkLivro>;
   const [pagina, total] = a.tipo === "progresso" ? (a.texto ?? "").split("/").map(Number) : [0, 0];
   const frase = a.tipo === "clube" ? (a.texto ? semMarca(a.texto) : livro) : a.tipo === "progresso" && pagina ? <>está na página {pagina}{total ? ` de ${total}` : ""} de {livro}</> : <>{verbo[a.tipo]} {livro}</>;
   const texto = a.tipo === "progresso" || a.tipo === "clube" ? null : a.texto;
@@ -207,7 +208,7 @@ export function GrupoFeed({ itens, pessoa }: { itens: Atividade[]; pessoa: Pesso
     <Moldura a={itens[0]} pessoa={pessoa} frase={<>{FRASES[itens[0].tipo]} <b className="font-semibold">{itens.length} livros</b></>} interage={false}>
       <ul className="mt-2.5 flex gap-1.5 overflow-x-auto [scrollbar-width:none]">
         {itens.map((x) => (
-          <li key={x.id} className="flex-none"><LinkLivro livro={x.livro}><span className="sr-only">{x.livro.titulo}</span><CapaAuto livro={x.livro} className="w-11 [&>span:last-child]:hidden" /></LinkLivro></li>
+          <li key={x.id} className="flex-none"><LinkLivro livro={x.livro}><span className="sr-only">{tituloLimpo(x.livro.titulo)}</span><CapaAuto livro={x.livro} className="w-11 [&>span:last-child]:hidden" /></LinkLivro></li>
         ))}
       </ul>
     </Moldura>

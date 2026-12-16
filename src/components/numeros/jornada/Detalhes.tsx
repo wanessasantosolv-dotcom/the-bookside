@@ -50,8 +50,8 @@ export function DetalheAno({ n, dias, semData, atual }: { n: Numeros; dias: numb
               <ul className="flex flex-wrap gap-2.5">
                 {g.livros.map((l, k) => (
                   <li key={`${l.id}-${k}`} className={css.surge} style={{ animationDelay: `${Math.min(k, 8) * 60}ms` }}>
-                    <Link href={`/livro/${l.id}`} aria-label={l.titulo} title={l.titulo} className="block">
-                      <CapaLivro titulo={l.titulo} capa={l.capa} cor={corDoLivro(l.id)} className="w-[64px] lg:w-[84px]" />
+                    <Link href={`/livro/${l.id}`} aria-label={tituloLimpo(l.titulo)} title={tituloLimpo(l.titulo)} className="block">
+                      <CapaLivro titulo={tituloLimpo(l.titulo)} capa={l.capa} cor={corDoLivro(l.id)} className="w-[64px] lg:w-[84px]" />
                     </Link>
                   </li>
                 ))}
@@ -96,8 +96,8 @@ function LivrosDoMes({ livros }: { livros: LivroSalvo[] }) {
           <ul className="flex flex-wrap gap-2.5">
             {g.livros.map((l, k) => (
               <li key={`${l.id}-${k}`}>
-                <Link href={`/livro/${l.id}`} aria-label={l.titulo} title={l.titulo} className="block">
-                  <CapaLivro titulo={l.titulo} capa={l.capa} cor={corDoLivro(l.id)} className="w-[66px] lg:w-20" />
+                <Link href={`/livro/${l.id}`} aria-label={tituloLimpo(l.titulo)} title={tituloLimpo(l.titulo)} className="block">
+                  <CapaLivro titulo={tituloLimpo(l.titulo)} capa={l.capa} cor={corDoLivro(l.id)} className="w-[66px] lg:w-20" />
                 </Link>
               </li>
             ))}
@@ -252,7 +252,7 @@ export function DetalheGeneros({ n, generos, alheia }: { n: Numeros; generos: Ge
                   <div className="@container max-w-full" style={{ width: 64 + (q - 1) * 34 }}><ul className="flex">
                     {g.livros.map((l, i) => (
                       <li key={`${l.id}-${i}`} className="relative w-16 flex-none transition-transform hover:z-10 hover:-translate-y-2 focus-within:z-10" style={{ marginLeft: i ? `calc(min(34px, (100cqw - 64px) / ${q - 1}) - 64px)` : 0 }}>
-                        <Link href={`/livro/${l.id}`} aria-label={l.titulo} title={l.titulo} className="block"><CapaLivro titulo={l.titulo} capa={l.capa} cor={corDoLivro(l.id)} className="w-full" /></Link>
+                        <Link href={`/livro/${l.id}`} aria-label={tituloLimpo(l.titulo)} title={tituloLimpo(l.titulo)} className="block"><CapaLivro titulo={tituloLimpo(l.titulo)} capa={l.capa} cor={corDoLivro(l.id)} className="w-full" /></Link>
                       </li>
                     ))}
                   </ul></div>
@@ -345,7 +345,7 @@ export function DetalheMarcantes({ n, alheia }: { n: Numeros; alheia?: boolean }
               <Link href={`/livro/${x.livro.id}`} className="block rounded-[26px] bg-[var(--faixa)] p-4 text-center text-[var(--texto)]">
                 <span className="text-[12px] font-extrabold tracking-[.04em] text-[var(--acento)]">{x.rotulo.toUpperCase()}</span>
                 <span className="mt-0.5 block text-[24px] leading-tight font-medium tracking-tight text-[var(--acento)]">{x.valor}</span>
-                <span className={`mt-3 flex justify-center ${k === i ? css.surge : ""}`}><CapaLivro titulo={x.livro.titulo} capa={x.livro.capa} cor={corDoLivro(x.livro.id)} className="w-[132px]" /></span>
+                <span className={`mt-3 flex justify-center ${k === i ? css.surge : ""}`}><CapaLivro titulo={tituloLimpo(x.livro.titulo)} capa={x.livro.capa} cor={corDoLivro(x.livro.id)} className="w-[132px]" /></span>
                 <span className="mt-3 line-clamp-2 block font-sans text-[17px] leading-tight font-medium break-words">{tituloLimpo(x.livro.titulo)}</span>
                 <span className="mt-0.5 block text-[13px]">{nomeDePessoa(x.livro.autor)}</span>
                 {x.livros && x.livros.length > 1 ? <span className="mt-2 block text-[12px] font-semibold opacity-80">+{x.livros.length - 1} com a mesma nota</span> : null}
@@ -362,13 +362,13 @@ export function DetalheMarcantes({ n, alheia }: { n: Numeros; alheia?: boolean }
             <Link href={`/livro/${x.livro.id}`} className="group block">
               <span className="block text-[clamp(14px,1.25vw,17px)] leading-tight font-bold whitespace-nowrap">{x.rotulo}</span>
               <span className="mt-0.5 mb-4 block text-[clamp(16px,1.7vw,28px)] leading-tight font-medium tracking-tight whitespace-nowrap text-[var(--acento)]">{x.valor}</span>
-              <span className="block transition-transform group-hover:-translate-y-1.5"><CapaLivro titulo={x.livro.titulo} capa={x.livro.capa} cor={corDoLivro(x.livro.id)} className="w-full" /></span>
+              <span className="block transition-transform group-hover:-translate-y-1.5"><CapaLivro titulo={tituloLimpo(x.livro.titulo)} capa={x.livro.capa} cor={corDoLivro(x.livro.id)} className="w-full" /></span>
               <span className="mt-3 line-clamp-2 font-sans font-medium text-[17px] leading-tight break-words">{tituloLimpo(x.livro.titulo)}</span>
               <span className="mt-0.5 block text-[14px] leading-snug">{nomeDePessoa(x.livro.autor)}</span>
             </Link>
             {x.livros && x.livros.length > 1 ? (
               <ul className="mt-2 flex flex-wrap gap-1.5" aria-label="com a mesma nota">
-                {x.livros.slice(1).map((l) => <li key={l.id}><Link href={`/livro/${l.id}`} aria-label={tituloLimpo(l.titulo)} title={tituloLimpo(l.titulo)} className="block w-11"><CapaLivro titulo={l.titulo} capa={l.capa} cor={corDoLivro(l.id)} className="w-full [&>span:last-child]:hidden" /></Link></li>)}
+                {x.livros.slice(1).map((l) => <li key={l.id}><Link href={`/livro/${l.id}`} aria-label={tituloLimpo(l.titulo)} title={tituloLimpo(l.titulo)} className="block w-11"><CapaLivro titulo={tituloLimpo(l.titulo)} capa={l.capa} cor={corDoLivro(l.id)} className="w-full [&>span:last-child]:hidden" /></Link></li>)}
               </ul>
             ) : null}
           </li>
@@ -380,7 +380,7 @@ export function DetalheMarcantes({ n, alheia }: { n: Numeros; alheia?: boolean }
             <button key={x.rotulo} type="button" aria-pressed={k === i} onClick={() => ir(k)} className={`flex min-h-[112px] flex-col justify-between gap-2 rounded-2xl p-3 text-left text-[14px] leading-tight font-semibold ${k === i ? "bg-bordo text-creme-quente" : css.bloco}`}>
               {x.rotulo}
               {/* capa num tamanho em que dá para ver o desenho (32px virava um borrão) */}
-              <CapaLivro titulo={x.livro.titulo} capa={x.livro.capa} cor={corDoLivro(x.livro.id)} className="w-12" />
+              <CapaLivro titulo={tituloLimpo(x.livro.titulo)} capa={x.livro.capa} cor={corDoLivro(x.livro.id)} className="w-12" />
             </button>
           ))}
         </div>
@@ -453,7 +453,7 @@ export function DetalheFormatos({ n }: { n: Numeros }) {
             <ul className="mt-4 grid grid-cols-[repeat(auto-fill,minmax(60px,1fr))] gap-2.5 lg:grid-cols-[repeat(auto-fill,80px)]">
               {n.lidos.filter((l) => l.formato === f.id).map((l, i) => (
                 <li key={`${l.id}-${i}`}>
-                  <Link href={`/livro/${l.id}`} aria-label={l.titulo} title={l.titulo} className="block transition-transform hover:-translate-y-1"><CapaLivro titulo={l.titulo} capa={l.capa} cor={corDoLivro(l.id)} className="w-full" /></Link>
+                  <Link href={`/livro/${l.id}`} aria-label={tituloLimpo(l.titulo)} title={tituloLimpo(l.titulo)} className="block transition-transform hover:-translate-y-1"><CapaLivro titulo={tituloLimpo(l.titulo)} capa={l.capa} cor={corDoLivro(l.id)} className="w-full" /></Link>
                 </li>
               ))}
             </ul>

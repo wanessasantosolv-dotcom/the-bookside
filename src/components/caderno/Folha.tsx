@@ -7,6 +7,7 @@ import { MESES, BINGO_JOURNAL, dataAMao, diaDe, diasDoMes, sugestaoDoMes, type C
 import { corDoLivro } from "@/lib/cores";
 import type { LivroSalvo } from "@/lib/perfil-store";
 import css from "./caderno.module.css";
+import { tituloLimpo } from "@/lib/titulo-limpo";
 
 /* As folhas do journal. O impresso usa a letra do app; o que é da pessoa vem à mão, colado ou pintado. */
 
@@ -46,7 +47,7 @@ function Estrelas({ nota, tamanho }: { nota: number; tamanho: string }) {
   );
 }
 
-const Capa = ({ l, className = "w-full" }: { l: LivroSalvo; className?: string }) => <CapaLivro titulo={l.titulo} capa={l.capa} cor={corDoLivro(l.id)} className={className} carregarLogo />;
+const Capa = ({ l, className = "w-full" }: { l: LivroSalvo; className?: string }) => <CapaLivro titulo={tituloLimpo(l.titulo)} capa={l.capa} cor={corDoLivro(l.id)} className={className} carregarLogo />;
 
 /** foto instantânea: a que a pessoa tirou ou o livro pousado na mesa */
 function Foto({ l, foto, legenda, estilo, abrir }: { l: LivroSalvo; foto?: string; legenda: string; estilo: CSSProperties; abrir?: () => void }) {
@@ -59,7 +60,7 @@ function Foto({ l, foto, legenda, estilo, abrir }: { l: LivroSalvo; foto?: strin
       <em className={css.mao}>{legenda}</em>
     </>
   );
-  return abrir ? <button type="button" aria-label={`Abrir ${l.titulo}`} className={css.foto} style={estilo} onClick={abrir}>{dentro}</button> : <span className={css.foto} style={estilo}>{dentro}</span>;
+  return abrir ? <button type="button" aria-label={`Abrir ${tituloLimpo(l.titulo)}`} className={css.foto} style={estilo} onClick={abrir}>{dentro}</button> : <span className={css.foto} style={estilo}>{dentro}</span>;
 }
 const Fita = ({ cor = "#d8a8b6", estilo }: { cor?: string; estilo?: CSSProperties }) => <span aria-hidden className={css.fita} style={{ backgroundColor: cor, ...estilo }} />;
 
@@ -125,7 +126,7 @@ function conteudo(f: Folha, ctx: Contexto): ReactNode {
         {p.modelo === "meta" && <><p className={css.mao} style={{fontSize:"9cqw"}}>{progressoMeta} de {p.meta??30} livros</p><div style={{display:"grid",gridTemplateColumns:"repeat(10,1fr)",gap:"1cqw",margin:"5cqw 0"}}>{Array.from({length:Math.min(p.meta??30,100)},(_,i)=><span key={i} style={{height:"7cqw",border:"1px solid #9b8876",borderRadius:"1px",background:i<progressoMeta?["#d898a9","#59634f","#5f73ad"][i%3]:"transparent"}}/>)}</div></>}
         {p.modelo === "bingo" && <div style={{display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:"1cqw",marginBottom:"4cqw"}}>{(p.desafios??BINGO_JOURNAL).map((t,i)=><div key={i} style={{display:"grid",placeItems:"center",textAlign:"center",padding:"1cqw",height:"24cqw",fontSize:"3.5cqw",border:"1px solid #b9ad98",background:p.marcados?.includes(i)?"#d5dd76":"transparent"}}>{p.marcados?.includes(i)?"✓ ":""}{t}</div>)}</div>}
         {p.modelo==="mes"&&<p style={{fontSize:"5cqw",color:"#75132c",borderBottom:"1px solid #b9ad98",marginBottom:"4cqw"}}>{MESES[p.mes??0]} · {livros.length} livros</p>}
-{["prioridades","favoritos","sagas","mes"].includes(p.modelo)&&<div style={{display:"grid",gridTemplateColumns:"repeat("+(p.colunas??3)+",minmax(0,1fr))",gap:"3cqw",marginBottom:"4cqw"}}>{Array.from({length:Math.max(1,Math.min(6,p.quantidade??6))},(_,i)=>{const l=livros[i];return <div key={i} style={{textAlign:"center",minWidth:0}}>{l?<button type="button" disabled={!acoes} onClick={()=>acoes?.livro(l)} aria-label={l.titulo} style={{width:"19cqw"}}><Capa l={l}/></button>:<div style={{width:"19cqw",height:"28cqw",margin:"auto",border:"1px dashed #b9ad98",display:"grid",placeItems:"center",color:"#9b8876",fontSize:"7cqw"}}>+</div>}<div style={{fontSize:"3.3cqw",color:"#75132c"}}>{p.modelo==="prioridades"?String(i+1).padStart(2,"0"):p.modelo==="favoritos"?"★★★★★":p.modelo==="sagas"?l?.status==="lido"?"✓ Lido":"□ A ler":l?.titulo??""}</div></div>})}</div>}
+{["prioridades","favoritos","sagas","mes"].includes(p.modelo)&&<div style={{display:"grid",gridTemplateColumns:"repeat("+(p.colunas??3)+",minmax(0,1fr))",gap:"3cqw",marginBottom:"4cqw"}}>{Array.from({length:Math.max(1,Math.min(6,p.quantidade??6))},(_,i)=>{const l=livros[i];return <div key={i} style={{textAlign:"center",minWidth:0}}>{l?<button type="button" disabled={!acoes} onClick={()=>acoes?.livro(l)} aria-label={tituloLimpo(l.titulo)} style={{width:"19cqw"}}><Capa l={l}/></button>:<div style={{width:"19cqw",height:"28cqw",margin:"auto",border:"1px dashed #b9ad98",display:"grid",placeItems:"center",color:"#9b8876",fontSize:"7cqw"}}>+</div>}<div style={{fontSize:"3.3cqw",color:"#75132c"}}>{p.modelo==="prioridades"?String(i+1).padStart(2,"0"):p.modelo==="favoritos"?"★★★★★":p.modelo==="sagas"?l?.status==="lido"?"✓ Lido":"□ A ler":l?.titulo??""}</div></div>})}</div>}
 {p.modelo==="livre"&&livros.length>0&&<div style={{display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:"3cqw"}}>{livros.slice(0,6).map(l=><Capa key={l.id} l={l}/>)}</div>}
 {p.modelo==="frases"&&<div>{(p.texto.trim()?p.texto.split("\n").filter(Boolean):["Sua primeira frase favorita…","Outra passagem que ficou…","Uma frase para guardar…"]).slice(0,5).map((t,i)=><div key={i} style={{borderLeft:"2px solid "+["#ecaabb","#a9b593","#8fa3d8"][i%3],padding:"2cqw 3cqw",marginBottom:"5cqw",background:"#fffaf077",color:"#75132c"}}><span style={{fontSize:"8cqw",lineHeight:1}}>“</span><p className={css.mao} style={{fontSize:"5.5cqw",lineHeight:1.25,opacity:p.texto.trim()?1:.55}}>{t}</p></div>)}</div>}
         <p className={css.mao} style={{fontSize:"6cqw",lineHeight:1.3,whiteSpace:"pre-wrap",overflowWrap:"anywhere"}}>{p.modelo!=="frases"?p.texto:""}</p>
@@ -212,7 +213,7 @@ function conteudo(f: Folha, ctx: Contexto): ReactNode {
         <div className={css.grade}>
           {f.leituras.map((x) => (
             <div key={x.chave}>
-              <button type="button" disabled={!acoes} aria-label={`Abrir ${x.livro.titulo}`} onClick={() => acoes?.livro(x.livro)} style={{ rotate: `${torto(x.chave, 2.5)}deg` }}><span className={css.recorte}><Capa l={x.livro} /></span></button>
+              <button type="button" disabled={!acoes} aria-label={`Abrir ${tituloLimpo(x.livro.titulo)}`} onClick={() => acoes?.livro(x.livro)} style={{ rotate: `${torto(x.chave, 2.5)}deg` }}><span className={css.recorte}><Capa l={x.livro} /></span></button>
               {x.nota ? <div style={{ marginTop: "1.2cqw", display: "flex", justifyContent: "center" }}><Estrelas nota={x.nota} tamanho="3.1cqw" /></div> : null}
             </div>
           ))}
@@ -229,7 +230,7 @@ function conteudo(f: Folha, ctx: Contexto): ReactNode {
           <li key={l.id} style={{ display: "flex", alignItems: "center", gap: "4cqw", height: "17cqw", borderBottom: "1px solid #b9ad9899" }}>
             <span className={css.mao} style={{ width: "7cqw", fontSize: "8cqw" }}>{f.de + i}</span>
             <span style={{ width: "9.4cqw", flex: "none", rotate: `${torto(l.id, 4)}deg` }}><Capa l={l} /></span>
-            <span className={css.mao} style={{ minWidth: 0, flex: 1, fontSize: "6.2cqw", lineHeight: 1.05, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{l.titulo}</span>
+            <span className={css.mao} style={{ minWidth: 0, flex: 1, fontSize: "6.2cqw", lineHeight: 1.05, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{tituloLimpo(l.titulo)}</span>
           </li>
         ))}
       </ol>

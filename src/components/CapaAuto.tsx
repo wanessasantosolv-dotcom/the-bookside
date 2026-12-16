@@ -4,6 +4,7 @@ import { useState, type ComponentProps } from "react";
 import { CapaLivro } from "@/components/CapaLivro";
 import { useCapaDoLivro } from "@/lib/catalogo";
 import { corDoLivro } from "@/lib/cores";
+import { tituloLimpo } from "@/lib/titulo-limpo";
 
 /** CapaLivro que procura a capa sozinha quando o livro chegou sem ela (feed, clube, amigas). */
 export function CapaAuto({
@@ -20,7 +21,7 @@ export function CapaAuto({
   return (
     <CapaLivro
       key={capa}
-      titulo={livro.titulo}
+      titulo={tituloLimpo(livro.titulo)}
       capa={capa}
       cor={cor ?? corDoLivro(livro.id)}
       className={className}

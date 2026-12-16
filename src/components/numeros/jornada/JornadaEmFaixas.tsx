@@ -92,7 +92,7 @@ function MemoriasDaJornada({ ano, atual, total, livros, meses }: { ano: number; 
                   <span className="block text-[11px] opacity-80">{previa ? "Prévia" : contar(lidos.length)}</span>
                 </span>
                 <span aria-hidden className="flex min-h-6 items-end -mb-3">
-                  {(lidos.length ? lidos : todos).slice(0, 3).map((l, i) => <CapaLivro key={`${l.id}-${i}`} titulo={l.titulo} capa={l.capa} cor={corDoLivro(l.id)} className={`w-[38%] shrink-0 ${i ? "-ml-2" : ""}`} />)}
+                  {(lidos.length ? lidos : todos).slice(0, 3).map((l, i) => <CapaLivro key={`${l.id}-${i}`} titulo={tituloLimpo(l.titulo)} capa={l.capa} cor={corDoLivro(l.id)} className={`w-[38%] shrink-0 ${i ? "-ml-2" : ""}`} />)}
                 </span>
               </Link>
             </li>;
@@ -116,8 +116,8 @@ function CapasDoAno({ livros }: { livros: LivroSalvo[] }) {
     <ul aria-label="Livros lidos no ano" data-jornada-capas className="flex w-full min-w-0 gap-2 overflow-x-auto pb-1 [scrollbar-width:thin] lg:gap-3">
       {livros.map((l, i) => (
         <li key={`${l.id}-${i}`} className="w-[clamp(52px,15vw,72px)] flex-none lg:w-[84px]">
-          <Link href={`/livro/${l.id}`} title={l.titulo} aria-label={l.titulo} className="block w-full rounded-sm focus-visible:outline-offset-2">
-            <CapaLivro titulo={l.titulo} capa={l.capa} cor={corDoLivro(l.id)} className="w-full" />
+          <Link href={`/livro/${l.id}`} title={tituloLimpo(l.titulo)} aria-label={tituloLimpo(l.titulo)} className="block w-full rounded-sm focus-visible:outline-offset-2">
+            <CapaLivro titulo={tituloLimpo(l.titulo)} capa={l.capa} cor={corDoLivro(l.id)} className="w-full" />
           </Link>
         </li>
       ))}
@@ -282,9 +282,9 @@ export function JornadaEmFaixas({ de, naAba = false }: { de?: { livros: LivroSal
         sub: marcante.valor,
         visual: (marcante.livros?.length ?? 0) > 1 ? (
           <span aria-hidden className="mt-3 flex flex-wrap gap-1.5">
-            {marcante.livros!.map((l) => <span key={l.id} className="block w-12 lg:w-16"><CapaLivro titulo={l.titulo} capa={l.capa} cor={corDoLivro(l.id)} className="w-full [&>span:last-child]:hidden" /></span>)}
+            {marcante.livros!.map((l) => <span key={l.id} className="block w-12 lg:w-16"><CapaLivro titulo={tituloLimpo(l.titulo)} capa={l.capa} cor={corDoLivro(l.id)} className="w-full [&>span:last-child]:hidden" /></span>)}
           </span>
-        ) : <span aria-hidden className="absolute right-4 top-1/2 -translate-y-1/2 lg:right-5"><CapaLivro titulo={marcante.livro.titulo} capa={marcante.livro.capa} cor={corDoLivro(marcante.livro.id)} className="w-[56px] lg:w-[72px]" /></span>,
+        ) : <span aria-hidden className="absolute right-4 top-1/2 -translate-y-1/2 lg:right-5"><CapaLivro titulo={tituloLimpo(marcante.livro.titulo)} capa={marcante.livro.capa} cor={corDoLivro(marcante.livro.id)} className="w-[56px] lg:w-[72px]" /></span>,
         detalhe: <DetalheMarcantes key={visivel} n={n} alheia={alheia} />,
       });
 
@@ -457,7 +457,7 @@ export function JornadaEmFaixas({ de, naAba = false }: { de?: { livros: LivroSal
             {aba === "ano" ? (
               <div className="grid min-w-0 items-start gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-8">
                 <div className="min-w-0">
-                  <EstanteDoAno lidos={n.lidos} total={n.total} meta={n.meta} ano={visivel} alheia={alheia} rotulo={doAno.titulo} botao={guardar("ano")} abrir={() => abrir("ano")} />
+                  <EstanteDoAno lidos={n.lidos} total={n.total} meta={n.meta} ano={visivel} alheia={alheia} rotulo={tituloLimpo(doAno.titulo)} botao={guardar("ano")} abrir={() => abrir("ano")} />
                   <div className="mt-4 grid grid-cols-3 divide-x divide-[var(--j-linha)] border-b border-[var(--j-linha)] pb-4 text-center">
                     {[
                       { valor: numero(n.total), nome: "livros" },
@@ -509,7 +509,7 @@ export function JornadaEmFaixas({ de, naAba = false }: { de?: { livros: LivroSal
             <Link href={`/journal?ano=${visivel}`} className="relative mt-3 flex min-h-11 items-center justify-between border-t border-[#f6f0e5]/25 pt-2 text-[14px] font-semibold">retrospectivas mês a mês <span aria-hidden>›</span></Link>
           </div>
         </section> : null}
-        <div className="mx-5 mb-5 min-w-0 lg:mx-10 lg:mb-6"><EstanteDoAno lidos={n.lidos} total={n.total} meta={n.meta} ano={visivel} alheia={alheia} rotulo={doAno.titulo} botao={guardar("ano")} abrir={() => abrir("ano")} />{n.total ? <div className="mt-4"><CapasDoAno livros={doMaisNovo} /></div> : null}</div>
+        <div className="mx-5 mb-5 min-w-0 lg:mx-10 lg:mb-6"><EstanteDoAno lidos={n.lidos} total={n.total} meta={n.meta} ano={visivel} alheia={alheia} rotulo={tituloLimpo(doAno.titulo)} botao={guardar("ano")} abrir={() => abrir("ano")} />{n.total ? <div className="mt-4"><CapasDoAno livros={doMaisNovo} /></div> : null}</div>
         {!alheia && visivel === atual ? <div className="mx-5 mb-5 lg:mx-10"><MinhaEstrela /></div> : null}
         {linhas.length || cumpridos.length ? <h2 className="mx-5 mb-2.5 font-sans text-[17px] font-semibold text-[var(--j-texto)] lg:mx-10 lg:text-[20px]">destaques</h2> : null}
         <div className="mx-5 mb-5 grid min-w-0 grid-cols-2 gap-2.5 lg:mx-10 lg:mb-10 lg:gap-3">

@@ -6,6 +6,7 @@ import { PerguntaTermino, dadosDoTermino, type Termino } from "@/components/Perg
 import { livroNaEstante } from "@/lib/identidade-livro";
 import { dadosDeVoltaAoQuero, podeRetirarSemAbandono } from "@/lib/jornada-leitura";
 import { usePerfil, type LivroSalvo } from "@/lib/perfil-store";
+import { tituloLimpo } from "@/lib/titulo-limpo";
 
 type Livro = Pick<LivroSalvo, "id" | "titulo" | "autor" | "capa" | "paginas">;
 type Escolha = "manter" | "pausado" | "abandonado" | "quero" | "lido";
@@ -38,11 +39,11 @@ export function DestinoDaLeitura({ livro, acao, executar, aoFechar, aoConcluir }
     } catch { setErro("Não foi possível concluir. Tente novamente."); setTermino(false); }
     finally { setOcupado(false); }
   }
-  if (termino) return <PerguntaTermino titulo={livro.titulo} autor={livro.autor} capa={livro.capa} anterior={pessoal} formatoInicial={pessoal?.formato} onCancelar={() => setTermino(false)} onConfirmar={(t) => void confirmar("lido", t)} />;
+  if (termino) return <PerguntaTermino titulo={tituloLimpo(livro.titulo)} autor={livro.autor} capa={livro.capa} anterior={pessoal} formatoInicial={pessoal?.formato} onCancelar={() => setTermino(false)} onConfirmar={(t) => void confirmar("lido", t)} />;
   const botao = "min-h-12 rounded-xl border border-linha bg-creme-quente px-4 text-left text-[14px] font-semibold text-ameixa disabled:opacity-50";
   return (
     <PainelContextual titulo={acao} aoFechar={() => { if (!ocupado) aoFechar(); }}>
-      <p className="mt-2 font-revista text-xl text-ameixa">{livro.titulo}</p>
+      <p className="mt-2 font-revista text-xl text-ameixa">{tituloLimpo(livro.titulo)}</p>
       <p className="mt-2 text-[14px] text-tinta-suave">Como fica esse livro na sua biblioteca? Seu progresso, anotações e participação nos outros grupos serão preservados.</p>
       <div className="mt-4 grid gap-2">
         <button type="button" disabled={ocupado} className={botao} onClick={() => void confirmar("manter")}>{pessoal?.status === "lido" ? "Manter como lido" : "Continuar lendo"}</button>

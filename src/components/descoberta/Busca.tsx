@@ -15,6 +15,7 @@ import { corDoLivro } from "@/lib/cores";
 import { buscarDescoberta, surpresa, type Contexto, type Resposta, type Resultado } from "@/lib/descoberta";
 import { usePerfil, type StatusLivro } from "@/lib/perfil-store";
 import { CARACTERISTICAS, NOMES_CATEGORIA, PORID, type Caracteristica, type Categoria } from "@/lib/taxonomia";
+import { tituloLimpo } from "@/lib/titulo-limpo";
 
 /*
  * A busca única: título, autor, ISBN e pesquisas por temas e sensações no
@@ -417,11 +418,11 @@ function Resultados({
           return (
             <li key={l.id} className={`flex gap-3.5 py-3.5 ${selecionado ? "bg-rosa-fundo/50" : ""}`}>
               <Link href={`/livro/${meu?.id ?? l.id}`} className="w-[56px] flex-none">
-                <CapaLivro titulo={l.titulo} cor={l.cor ?? corDoLivro(l.id)} capa={l.capa} className="!w-[56px]" />
+                <CapaLivro titulo={tituloLimpo(l.titulo)} cor={l.cor ?? corDoLivro(l.id)} capa={l.capa} className="!w-[56px]" />
               </Link>
               <div className="min-w-0 flex-1">
                 <Link href={`/livro/${meu?.id ?? l.id}`} className="block text-[15px] leading-snug font-semibold text-ameixa hover:text-bordo">
-                  {l.titulo}
+                  {tituloLimpo(l.titulo)}
                 </Link>
                 <p className="text-[13px] text-cinza">
                   {l.autor}
@@ -492,7 +493,7 @@ function Resultados({
       </ul>
       {terminando ? (
         <PerguntaTermino
-          titulo={terminando.titulo}
+          titulo={tituloLimpo(terminando.titulo)}
           autor={terminando.autor}
           capa={terminando.capa}
           onCancelar={() => setTerminando(null)}

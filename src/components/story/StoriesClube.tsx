@@ -12,6 +12,7 @@ import {
   tituloStyle,
   type EstiloStory,
 } from "@/components/story/Stories";
+import { tituloLimpo } from "@/lib/titulo-limpo";
 
 /** uma avaliação do clube: quem leu, a nota que deu e (quando tem) um trechinho da ficha */
 export type AvaliacaoClube = {
@@ -125,7 +126,7 @@ export const StoryClubeFicha = forwardRef<HTMLDivElement, Props>(
             marginTop: 16,
           }}
         >
-          {livro.titulo}
+          {tituloLimpo(livro.titulo)}
         </p>
         <p
           style={{
@@ -276,7 +277,7 @@ export const StoryClubeCarimbo = forwardRef<HTMLDivElement, Props>(
             marginTop: 18,
           }}
         >
-          {livro.titulo}
+          {tituloLimpo(livro.titulo)}
         </p>
         <p
           style={{
@@ -351,7 +352,7 @@ export const StoryClubeMural = forwardRef<HTMLDivElement, Props>(
             marginTop: 6,
           }}
         >
-          {livro.titulo}
+          {tituloLimpo(livro.titulo)}
         </p>
         <div
           style={{

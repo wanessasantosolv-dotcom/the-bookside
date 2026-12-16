@@ -17,6 +17,7 @@ import { type Coread, dataCurta, encerrada, concluidaPorTodas, fimDe, naLeitura 
 import { corDoLivro } from "@/lib/cores";
 import { entrarComCodigo, minhasLeiturasJuntas, recadosGuardados, recadosRecentes, vistoEm } from "@/lib/lerjunto";
 import { nomeDe, pessoasPorId, useConsulta, useMeuId, type PessoaResumo } from "@/lib/social";
+import { tituloLimpo } from "@/lib/titulo-limpo";
 
 type Aba = "convites" | "nossas";
 const ABAS: { id: Aba; nome: string }[] = [
@@ -90,7 +91,7 @@ function Acervo({ lista, eu }: { lista: Coread[]; eu: string | null }) {
               <Link href={`/co-read/${l.id}`} className="group block">
                 <div className="relative px-2 pt-2">
                   <CapaLivro
-                    titulo={l.livro.titulo}
+                    titulo={tituloLimpo(l.livro.titulo)}
                     capa={l.livro.capa}
                     cor={corDoLivro(l.livro.id)}
                     className={`w-full transition-transform duration-300 group-hover:-translate-y-1 motion-reduce:transition-none ${i % 2 ? "rotate-[1.2deg]" : "-rotate-[1.2deg]"} ${juntas ? "" : "saturate-[.55]"} [&>span:last-child]:hidden`}
@@ -99,7 +100,7 @@ function Acervo({ lista, eu }: { lista: Coread[]; eu: string | null }) {
                     <Carimbo texto="lemos juntas" sub="juntas" tamanho={70} className="absolute -right-2 -bottom-3 rotate-[-14deg] drop-shadow-[0_1px_0_rgba(248,243,233,.9)]" />
                   ) : null}
                 </div>
-                <p className="mt-3 line-clamp-2 font-revista text-[16px] leading-tight text-ameixa italic group-hover:underline">{l.livro.titulo}</p>
+                <p className="mt-3 line-clamp-2 font-revista text-[16px] leading-tight text-ameixa italic group-hover:underline">{tituloLimpo(l.livro.titulo)}</p>
                 <p className="mt-1 flex items-center gap-1">
                   {gente.slice(0, 4).map((p) => (
                     <Avatar key={p.usuario_id} pessoa={p.pessoa} tamanho={18} />
@@ -215,12 +216,12 @@ function Conteudo() {
   const avisos: { id: string; texto: string; quando: string }[] = [];
   andamento.forEach((l) => {
     const n = novasDe(l.id);
-    if (n) avisos.push({ id: l.id, texto: `${n === 1 ? "nova mensagem" : `${n} novas mensagens`} em ${l.livro.titulo}`, quando: msgsDe(l.id)[0].criado_em });
+    if (n) avisos.push({ id: l.id, texto: `${n === 1 ? "nova mensagem" : `${n} novas mensagens`} em ${tituloLimpo(l.livro.titulo)}`, quando: msgsDe(l.id)[0].criado_em });
     const g = guardadas.dados?.get(l.id) ?? 0;
-    if (g) avisos.push({ id: l.id, texto: `${g === 1 ? "uma mensagem está esperando" : `${g} mensagens estão esperando`} por você em ${l.livro.titulo}`, quando: "" });
+    if (g) avisos.push({ id: l.id, texto: `${g === 1 ? "uma mensagem está esperando" : `${g} mensagens estão esperando`} por você em ${tituloLimpo(l.livro.titulo)}`, quando: "" });
     l.pessoas
       .filter((p) => p.usuario_id !== eu && p.terminou && p.terminou_em && Date.now() - +new Date(p.terminou_em) < 14 * 86400000)
-      .forEach((p) => avisos.push({ id: l.id, texto: `${nomeDe(p.pessoa)} concluiu ${l.livro.titulo}`, quando: p.terminou_em! }));
+      .forEach((p) => avisos.push({ id: l.id, texto: `${nomeDe(p.pessoa)} concluiu ${tituloLimpo(l.livro.titulo)}`, quando: p.terminou_em! }));
   });
 
   return (

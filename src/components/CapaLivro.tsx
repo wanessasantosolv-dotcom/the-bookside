@@ -1,5 +1,6 @@
 "use client";
 
+import { tituloLimpo } from "@/lib/titulo-limpo";
 import { useState } from "react";
 
 /**
@@ -58,7 +59,7 @@ export function CapaLivro({
       <span
         className={`line-clamp-3 font-display text-[8px] leading-[1.15] font-semibold italic text-creme ${comImagem ? "sr-only" : ""}`}
       >
-        {titulo}
+        {tituloLimpo(titulo)}
       </span>
     </div>
   );

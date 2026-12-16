@@ -23,6 +23,7 @@ import { reduzirImagem } from "@/lib/imagem";
 import { coresDaCarteirinha } from "@/lib/carteirinha";
 import { TEMAS_APP, ehTemaLegado, temaApp, type EstiloEstante } from "@/lib/temas";
 import { usePerfil, type Perfil } from "@/lib/perfil-store";
+import { tituloLimpo } from "@/lib/titulo-limpo";
 
 const LIMITE_FRASE = 120;
 const rotulo = "mb-1.5 block text-[11px] leading-[14px] font-semibold tracking-[.12em] text-bordo uppercase";
@@ -398,7 +399,7 @@ function FavoritosAqui() {
   const limpo = semAcentoE(termo.trim());
   const lista = [...livros]
     .sort((a, b) => Number(b.status === "lido") - Number(a.status === "lido") || (b.lidoEm ?? b.adicionadoEm ?? "").localeCompare(a.lidoEm ?? a.adicionadoEm ?? ""))
-    .filter((l) => !limpo || semAcentoE(`${l.titulo} ${l.autor}`).includes(limpo))
+    .filter((l) => !limpo || semAcentoE(`${tituloLimpo(l.titulo)} ${l.autor}`).includes(limpo))
     .slice(0, 40);
   const alternar = (id: string) =>
     atualizar({ favoritos: escolhidos.includes(id) ? escolhidos.filter((x) => x !== id) : escolhidos.length < MAX ? [...escolhidos, id] : escolhidos });
@@ -414,12 +415,12 @@ function FavoritosAqui() {
             const livro = porId.get(id)!;
             return (
               <li key={id} className="w-[64px] min-w-0 sm:w-[76px]">
-                <button type="button" onClick={() => alternar(id)} aria-label={`tirar ${livro.titulo} dos favoritos`} title={livro.titulo} className="block w-full rounded-[5px] text-left focus-visible:outline-2 focus-visible:outline-bordo">
+                <button type="button" onClick={() => alternar(id)} aria-label={`tirar ${tituloLimpo(livro.titulo)} dos favoritos`} title={tituloLimpo(livro.titulo)} className="block w-full rounded-[5px] text-left focus-visible:outline-2 focus-visible:outline-bordo">
                   <div className="relative">
-                    <CapaLivro titulo={livro.titulo} capa={livro.capa} cor={corDoLivro(id)} className="w-full" />
+                    <CapaLivro titulo={tituloLimpo(livro.titulo)} capa={livro.capa} cor={corDoLivro(id)} className="w-full" />
                     <span aria-hidden className="absolute -top-1 -right-1 grid size-6 place-items-center rounded-full border border-creme bg-bordo text-[16px] leading-none text-creme">×</span>
                   </div>
-                  <span className="mt-1 block truncate text-[11px] leading-snug text-ameixa">{livro.titulo}</span>
+                  <span className="mt-1 block truncate text-[11px] leading-snug text-ameixa">{tituloLimpo(livro.titulo)}</span>
                 </button>
               </li>
             );
@@ -436,8 +437,8 @@ function FavoritosAqui() {
               return (
                 <li key={l.id}>
                   <button type="button" disabled={cheio} aria-pressed={on} onClick={() => alternar(l.id)} className="flex min-h-16 w-full items-center gap-3 px-3.5 py-2 text-left disabled:opacity-40">
-                    <CapaLivro titulo={l.titulo} capa={l.capa} cor={corDoLivro(l.id)} className="w-9" />
-                    <span className="min-w-0 flex-1"><span className="block truncate text-[14px] font-semibold text-ameixa">{l.titulo}</span><span className="block truncate text-[12px] text-cinza">{l.autor}</span></span>
+                    <CapaLivro titulo={tituloLimpo(l.titulo)} capa={l.capa} cor={corDoLivro(l.id)} className="w-9" />
+                    <span className="min-w-0 flex-1"><span className="block truncate text-[14px] font-semibold text-ameixa">{tituloLimpo(l.titulo)}</span><span className="block truncate text-[12px] text-cinza">{l.autor}</span></span>
                     <span aria-hidden className={`grid size-6 flex-none place-items-center rounded-full border text-[13px] ${on ? "border-bordo bg-bordo text-creme" : "border-linha text-transparent"}`}>✓</span>
                   </button>
                 </li>

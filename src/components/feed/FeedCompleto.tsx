@@ -23,6 +23,7 @@ import {
   type Atividade,
   type PessoaResumo,
 } from "@/lib/social";
+import { tituloLimpo } from "@/lib/titulo-limpo";
 
 /* O feed inteiro das pessoas que você segue (antes ficava no início). */
 
@@ -103,7 +104,7 @@ function Destaques({
         className={cartao}
       >
         <CapaLivro
-          titulo={lembranca.l.titulo}
+          titulo={tituloLimpo(lembranca.l.titulo)}
           capa={lembranca.l.capa}
           cor={corDoLivro(lembranca.l.id)}
           className="w-10 flex-none [&>span:last-child]:hidden"
@@ -112,7 +113,7 @@ function Destaques({
           <span className={rotulo}>lembrança ✦</span>
           <span className="mt-0.5 block text-[13px]">
             há {anos === 1 ? "1 ano" : `${anos} anos`} você terminou{" "}
-            <i className="font-accent">{lembranca.l.titulo}</i>
+            <i className="font-accent">{tituloLimpo(lembranca.l.titulo)}</i>
             {lembranca.l.nota ? (
               <span className="ml-1 text-bordo">
                 {"★".repeat(Math.floor(lembranca.l.nota))}{lembranca.l.nota % 1 ? "½" : ""}
@@ -135,7 +136,7 @@ function Destaques({
           <span className={rotulo}>lendo junto</span>
           <span className="mt-0.5 block text-[13px]">
             <b className="font-semibold">{nomeDe(pessoa)}</b> também está lendo{" "}
-            <i className="font-accent">{livro.titulo}</i>
+            <i className="font-accent">{tituloLimpo(livro.titulo)}</i>
           </span>
         </span>
       </Link>,
@@ -200,7 +201,7 @@ export function FeedCompleto({ versao = 0, compacto = false }: { versao?: number
         {lendo.map(({ pessoa, livro }, i) => {
           const percentual = livro.paginas && livro.paginaAtual != null ? Math.min(100, Math.max(0, Math.round(livro.paginaAtual / livro.paginas * 100))) : null;
           return <li key={pessoa.id} className="w-[84px] flex-none snap-start sm:w-[94px]">
-            <Link href={`/livro/${livro.id}`} aria-label={`${nomeDe(pessoa)} está lendo ${livro.titulo}`} title={livro.titulo} className="relative block rounded-[12px] border p-[3px]" style={{borderColor:["#52664e","#75132c","#8196ce"][i%3]}}>
+            <Link href={`/livro/${livro.id}`} aria-label={`${nomeDe(pessoa)} está lendo ${tituloLimpo(livro.titulo)}`} title={tituloLimpo(livro.titulo)} className="relative block rounded-[12px] border p-[3px]" style={{borderColor:["#52664e","#75132c","#8196ce"][i%3]}}>
               <span className="block overflow-hidden rounded-[8px]"><CapaAuto livro={livro} className="w-full [&>span:last-child]:hidden"/></span>
             </Link>
             <Link href={pessoa.usuario ? `/u/${pessoa.usuario}` : "/pessoas"} className="mt-1.5 flex items-center gap-1.5">

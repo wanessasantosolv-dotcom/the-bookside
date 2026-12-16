@@ -14,6 +14,7 @@ import { agruparSeries, classificarSeries, CATEGORIAS_SELOS, atualizarRegistro, 
 import { paisesDasAutoras, generosDasAutoras, type Pais, type GeneroAutoria } from "@/lib/nacionalidade";
 import { leiturasConcluidas } from "@/lib/leituras";
 import { ultimaAcaoNaEstante, usePerfil, type LivroSalvo } from "@/lib/perfil-store";
+import { tituloLimpo } from "@/lib/titulo-limpo";
 
 // ───────── os dados ─────────
 
@@ -163,7 +164,7 @@ function Detalhe({ c, fechar, proprio }: { c: Serie; fechar: () => void; proprio
             <summary className="flex min-h-11 cursor-pointer items-center text-[14px] font-semibold">livros que contaram ({c.livros.length})</summary>
             <ul className="divide-y divide-current/15">
               {c.livros.map((l) => (
-                <li key={l.id} className="py-2"><Link href={`/livro/${l.id}`} className="text-sm font-semibold">{l.titulo}</Link><p className="text-xs opacity-70">{l.autor}</p></li>
+                <li key={l.id} className="py-2"><Link href={`/livro/${l.id}`} className="text-sm font-semibold">{tituloLimpo(l.titulo)}</Link><p className="text-xs opacity-70">{l.autor}</p></li>
               ))}
             </ul>
           </details>

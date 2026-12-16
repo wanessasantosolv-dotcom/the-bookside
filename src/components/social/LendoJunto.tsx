@@ -6,6 +6,7 @@ import { Avatar } from "@/components/social/Pessoas";
 import { corDoLivro } from "@/lib/cores";
 import { usePerfil } from "@/lib/perfil-store";
 import { lendoJunto, nomeDe, useConsulta } from "@/lib/social";
+import { tituloLimpo } from "@/lib/titulo-limpo";
 
 /** "lendo junto": os livros que estou lendo ao mesmo tempo que alguém que eu sigo. */
 export function LendoJunto() {
@@ -38,12 +39,12 @@ export function LendoJunto() {
           const pessoas = mapa!.get(l.id)!;
           return (
             <li key={l.id} className="flex flex-none items-center gap-2.5">
-              <Link href={`/livro/${l.id}`} className="w-[26px] flex-none" aria-label={l.titulo}>
-                <CapaLivro titulo={l.titulo} capa={l.capa} cor={corDoLivro(l.id)} className="w-full [&>span:last-child]:hidden" />
+              <Link href={`/livro/${l.id}`} className="w-[26px] flex-none" aria-label={tituloLimpo(l.titulo)}>
+                <CapaLivro titulo={tituloLimpo(l.titulo)} capa={l.capa} cor={corDoLivro(l.id)} className="w-full [&>span:last-child]:hidden" />
               </Link>
               <span className="max-w-[160px] truncate text-[12px] text-ameixa">
                 <Link href={`/livro/${l.id}`} className="font-semibold hover:text-bordo">
-                  {l.titulo}
+                  {tituloLimpo(l.titulo)}
                 </Link>
                 <span className="block truncate text-[11px] text-cinza">com {pessoas.map(nomeDe).join(", ")}</span>
               </span>

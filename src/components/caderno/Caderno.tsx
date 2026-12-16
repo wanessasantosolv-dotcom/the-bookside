@@ -11,6 +11,7 @@ import { corDoLivro } from "@/lib/cores";
 import { reduzirImagem } from "@/lib/imagem";
 import { usePerfil, type LivroSalvo } from "@/lib/perfil-store";
 import css from "./caderno.module.css";
+import { tituloLimpo } from "@/lib/titulo-limpo";
 
 /*
  * O caderno de leitura como um journal de papel: abre sozinho, as folhas dobram
@@ -468,7 +469,7 @@ export function Caderno() {
   );
 }
 
-const Mini = ({ l, w }: { l: LivroSalvo; w: string }) => <CapaLivro titulo={l.titulo} capa={l.capa} cor={corDoLivro(l.id)} className={w} />;
+const Mini = ({ l, w }: { l: LivroSalvo; w: string }) => <CapaLivro titulo={tituloLimpo(l.titulo)} capa={l.capa} cor={corDoLivro(l.id)} className={w} />;
 
 /* ───────── painéis ───────── */
 
@@ -517,7 +518,7 @@ function DoLivro({ l, prefs, salvar, fechar }: { l: LivroSalvo; prefs: Preferenc
     setFoto("");
   }
   return (
-    <Gaveta titulo={l.titulo} fechar={fechar}>
+    <Gaveta titulo={tituloLimpo(l.titulo)} fechar={fechar}>
       <form onSubmit={(ev) => { ev.preventDefault(); const t = texto.trim(); if (!t) return; const p = Number(pagina); gravar([{ id: novoId(), texto: t, pagina: Number.isInteger(p) && p > 0 ? p : undefined, em: new Date().toISOString() }, ...minhas]); fechar(); }}>
         <textarea autoFocus value={texto} onChange={(ev) => setTexto(ev.target.value)} maxLength={1200} rows={4} aria-label="Anotação" placeholder="O que ficou dessa leitura?" className={`${CAMPO} resize-none py-3`} />
         <div className="mt-2 flex items-center justify-between gap-3">
@@ -622,7 +623,7 @@ function Prioridades({ prefs, salvar, fechar }: { prefs: PreferenciasCaderno; sa
               <span className="w-5 text-center text-[12px] text-cinza tabular-nums">{i + 1}</span>
               <Mini l={l} w="w-7" />
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-[13px] font-semibold text-ameixa">{l.titulo}</span>
+                <span className="block truncate text-[13px] font-semibold text-ameixa">{tituloLimpo(l.titulo)}</span>
                 <span className="block truncate text-[11px] text-cinza">{l.autor}{l.status === "lido" ? " · lido" : ""}</span>
               </span>
               <button type="button" aria-label="Subir" onClick={() => mover(i, -1)} className="grid size-10 place-items-center text-ameixa disabled:opacity-30" disabled={i === 0}>↑</button>
@@ -639,7 +640,7 @@ function Prioridades({ prefs, salvar, fechar }: { prefs: PreferenciasCaderno; sa
           <li key={l.id}>
             <button type="button" onClick={() => salvar({ prioridades: [...escolhidos, l.id] })} className="flex w-full items-center gap-3 py-2 text-left hover:text-bordo">
               <Mini l={l} w="w-6" />
-              <span className="min-w-0 flex-1 truncate text-[13px] text-ameixa">{l.titulo}</span>
+              <span className="min-w-0 flex-1 truncate text-[13px] text-ameixa">{tituloLimpo(l.titulo)}</span>
               <span className="text-[12px] font-semibold text-bordo">+ adicionar</span>
             </button>
           </li>
@@ -659,7 +660,7 @@ function EscolherFavorito({ mes, ano, opcoes, atual, salvar, fechar }: { mes: nu
             <button type="button" onClick={() => salvar(l.id)} aria-pressed={atual === l.id} className={`flex w-full items-center gap-3 py-2.5 text-left ${atual === l.id ? "text-bordo" : "text-ameixa"}`}>
               <Mini l={l} w="w-8" />
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-[14px] font-semibold">{l.titulo}</span>
+                <span className="block truncate text-[14px] font-semibold">{tituloLimpo(l.titulo)}</span>
                 <span className="block truncate text-[12px] text-cinza">{l.autor}</span>
               </span>
               {atual === l.id ? <span className="text-[12px] font-semibold">escolhido</span> : null}
@@ -717,7 +718,7 @@ function Procurar({ leituras, folhas, prefs, ir, fechar }: { leituras: Leitura[]
             <button type="button" onClick={() => ir(r.indice)} className="flex w-full items-start gap-3 py-2.5 text-left">
               <Mini l={r.livro} w="w-8" />
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-[14px] font-semibold text-ameixa">{r.livro.titulo}</span>
+                <span className="block truncate text-[14px] font-semibold text-ameixa">{tituloLimpo(r.livro.titulo)}</span>
                 <span className="block truncate text-[12px] text-cinza">{r.livro.autor}{r.sub ? ` · ${r.sub}` : ""}</span>
                 {r.trecho ? <span className="mt-1 block text-[13px] text-ameixa line-clamp-2">&ldquo;{r.trecho}&rdquo;</span> : null}
               </span>
@@ -750,7 +751,7 @@ function GerenciarJournal({ano,folhas,prefs,livros,salvar,fechar,abrir,inicial}:
  {p?<div className="space-y-4">
  <button className="text-bordo text-sm" onClick={()=>{setEdit(null);setAba("paginas");setQ("");}}>‹ Todas as páginas</button>
  <label className="block text-sm">Título<input className={CAMPO+" h-11 mt-1"} value={p.titulo} maxLength={60} onChange={e=>alterar(p.id,{titulo:e.target.value})}/></label>
- {p.modelo==="frases"&&<div className="rounded-xl border border-linha p-3 space-y-3"><h3 className="font-semibold text-sm">Importar da sua estante</h3><input className={CAMPO+" h-10"} placeholder="Buscar livro ou autor" value={q} onChange={e=>setQ(e.target.value)}/><div className="max-h-64 overflow-y-auto space-y-3">{livros.filter(l=>(l.titulo+" "+l.autor).toLowerCase().includes(q.toLowerCase())).flatMap(l=>[...new Set([l.citacao,...(l.trechos??[]).filter(t=>!t.spoiler).map(t=>t.texto)].filter((t):t is string=>!!t?.trim()))].map((t,i)=><button key={l.id+":"+i} className="block w-full text-left rounded-lg bg-[#f9f6ee] p-3 text-sm" onClick={()=>{const novo=[p.texto,t.replace(/\s+/g," ").trim()+" — "+l.titulo].filter(Boolean).join("\n");if(novo.length>500){window.alert("Esta página está cheia. Crie outra página de frases.");return;}alterar(p.id,{texto:novo})}}><span className="flex gap-2 items-center mb-2"><Mini l={l} w="w-7"/><span className="font-semibold text-xs">{l.titulo}</span></span><span className="block italic">{t}</span><span className="block text-bordo text-xs mt-2">+ Colar frase</span></button>))}</div><p className="text-xs text-cinza">Você também pode escrever suas próprias frases abaixo, uma por linha.</p></div>}
+ {p.modelo==="frases"&&<div className="rounded-xl border border-linha p-3 space-y-3"><h3 className="font-semibold text-sm">Importar da sua estante</h3><input className={CAMPO+" h-10"} placeholder="Buscar livro ou autor" value={q} onChange={e=>setQ(e.target.value)}/><div className="max-h-64 overflow-y-auto space-y-3">{livros.filter(l=>(l.titulo+" "+l.autor).toLowerCase().includes(q.toLowerCase())).flatMap(l=>[...new Set([l.citacao,...(l.trechos??[]).filter(t=>!t.spoiler).map(t=>t.texto)].filter((t):t is string=>!!t?.trim()))].map((t,i)=><button key={l.id+":"+i} className="block w-full text-left rounded-lg bg-[#f9f6ee] p-3 text-sm" onClick={()=>{const novo=[p.texto,t.replace(/\s+/g," ").trim()+" — "+l.titulo].filter(Boolean).join("\n");if(novo.length>500){window.alert("Esta página está cheia. Crie outra página de frases.");return;}alterar(p.id,{texto:novo})}}><span className="flex gap-2 items-center mb-2"><Mini l={l} w="w-7"/><span className="font-semibold text-xs">{tituloLimpo(l.titulo)}</span></span><span className="block italic">{t}</span><span className="block text-bordo text-xs mt-2">+ Colar frase</span></button>))}</div><p className="text-xs text-cinza">Você também pode escrever suas próprias frases abaixo, uma por linha.</p></div>}
  <label className="block text-sm">{p.modelo==="frases"?"Frases da página":"Seu texto"}<textarea className={CAMPO+" py-3 mt-1"} rows={5} maxLength={500} value={p.texto} onChange={e=>alterar(p.id,{texto:e.target.value})}/></label>
  <label className="block text-sm">Papel<select className={CAMPO+" h-11 mt-1"} value={p.papel??"liso"} onChange={e=>alterar(p.id,{papel:e.target.value as PaginaJournal["papel"]})}><option value="liso">Liso</option><option value="pautado">Pautado</option><option value="pontilhado">Pontilhado</option></select></label>
  {p.modelo==="meta"&&<div className="space-y-2"><label className="block text-sm">Período<select className={CAMPO+" h-10"} value={p.periodoMeta??"ano"} onChange={e=>alterar(p.id,{periodoMeta:e.target.value as "ano"|"mes",mes:p.mes??new Date().getMonth()})}><option value="ano">Anual</option><option value="mes">Mensal</option></select></label>{p.periodoMeta==="mes"&&<select aria-label="Mês da meta" className={CAMPO+" h-10"} value={p.mes??0} onChange={e=>alterar(p.id,{mes:Number(e.target.value)})}>{MESES.map((m,i)=><option key={m} value={i}>{m}</option>)}</select>}</div>}
@@ -759,9 +760,9 @@ function GerenciarJournal({ano,folhas,prefs,livros,salvar,fechar,abrir,inicial}:
  {p.modelo==="bingo"&&<div className="space-y-2"><p className="text-sm font-semibold">Seus desafios</p>{(p.desafios??BINGO_JOURNAL).map((t,i)=><div key={i} className="flex items-center gap-2"><input type="checkbox" aria-label={"Concluir desafio "+(i+1)} checked={p.marcados?.includes(i)??false} onChange={()=>alterar(p.id,{marcados:p.marcados?.includes(i)?p.marcados.filter(n=>n!==i):[...(p.marcados??[]),i]})}/><input aria-label={"Desafio "+(i+1)} className={CAMPO+" h-10"} maxLength={45} value={t} onChange={e=>alterar(p.id,{desafios:(p.desafios??BINGO_JOURNAL).map((v,j)=>j===i?e.target.value:v)})}/></div>)}<button className="text-xs text-bordo" onClick={()=>alterar(p.id,{desafios:undefined,marcados:[]})}>Restaurar desafios originais</button></div>}
  {["prioridades","favoritos","sagas","mes"].includes(p.modelo)&&<div className="grid grid-cols-2 gap-3"><label className="text-sm">Espaços para livros<select className={CAMPO+" h-10"} value={p.quantidade??6} onChange={e=>alterar(p.id,{quantidade:Number(e.target.value)})}>{[1,2,3,4,5,6].map(n=><option key={n} value={n}>{n}</option>)}</select></label><label className="text-sm">Colunas<select className={CAMPO+" h-10"} value={p.colunas??3} onChange={e=>alterar(p.id,{colunas:Number(e.target.value) as 2|3})}><option value={2}>2</option><option value={3}>3</option></select></label></div>}
  {!["meta","bingo","mes","frases"].includes(p.modelo)&&<><p className="text-sm font-semibold">Livros da sua estante ({p.livros.length}/6)</p>
- {p.livros.length>0&&<div className="space-y-2"><p className="text-xs text-cinza">Ordem dos livros na página</p>{p.livros.map((id,i)=>{const l=livros.find(x=>x.id===id);return l?<div key={id} className="flex items-center gap-2 text-xs"><span>{i+1}</span><Mini l={l} w="w-7"/><span className="flex-1">{l.titulo}</span>{[-1,1].map(d=><button key={d} type="button" aria-label={d<0?"Mover para cima":"Mover para baixo"} disabled={i+d<0||i+d>=p.livros.length} className="p-2 disabled:opacity-30" onClick={()=>{const ids=[...p.livros];[ids[i],ids[i+d]]=[ids[i+d],ids[i]];alterar(p.id,{livros:ids})}}>{d<0?"↑":"↓"}</button>)}</div>:null})}</div>}
+ {p.livros.length>0&&<div className="space-y-2"><p className="text-xs text-cinza">Ordem dos livros na página</p>{p.livros.map((id,i)=>{const l=livros.find(x=>x.id===id);return l?<div key={id} className="flex items-center gap-2 text-xs"><span>{i+1}</span><Mini l={l} w="w-7"/><span className="flex-1">{tituloLimpo(l.titulo)}</span>{[-1,1].map(d=><button key={d} type="button" aria-label={d<0?"Mover para cima":"Mover para baixo"} disabled={i+d<0||i+d>=p.livros.length} className="p-2 disabled:opacity-30" onClick={()=>{const ids=[...p.livros];[ids[i],ids[i+d]]=[ids[i+d],ids[i]];alterar(p.id,{livros:ids})}}>{d<0?"↑":"↓"}</button>)}</div>:null})}</div>}
  <input className={CAMPO+" h-11"} placeholder="Buscar livro" value={q} onChange={e=>setQ(e.target.value)}/>
- <div className="flex flex-wrap gap-2">{[["todos","Todos"],["quero","Quero ler"],["lendo","Lendo"],["lido","Lidos"],["5 estrelas","5 estrelas"],["selecionados","Selecionados"]].map(([id,t])=><button key={id} aria-pressed={filtro===id} className={`rounded-full px-3 py-2 text-xs border ${filtro===id?"bg-bordo text-white":"border-linha"}`} onClick={()=>setFiltro(id)}>{t}</button>)}</div><div className="max-h-72 overflow-y-auto grid grid-cols-3 gap-3">{livros.filter(l=>(filtro==="todos"||filtro==="selecionados"&&p.livros.includes(l.id)||filtro==="5 estrelas"&&l.nota===5||l.status===filtro)&&(l.titulo+" "+l.autor).toLowerCase().includes(q.toLowerCase())).map(l=><label key={l.id} className={`relative flex flex-col items-center gap-2 p-2 rounded-lg border text-xs text-center ${p.livros.includes(l.id)?"border-bordo bg-[#ecaabb33]":"border-linha"}`}><input className="absolute top-2 right-2 accent-bordo" type="checkbox" checked={p.livros.includes(l.id)} disabled={!p.livros.includes(l.id)&&p.livros.length>=6} onChange={()=>alterar(p.id,{livros:p.livros.includes(l.id)?p.livros.filter(id=>id!==l.id):[...p.livros,l.id]})}/><Mini l={l} w="w-14"/>{l.titulo}</label>)}</div></>}
+ <div className="flex flex-wrap gap-2">{[["todos","Todos"],["quero","Quero ler"],["lendo","Lendo"],["lido","Lidos"],["5 estrelas","5 estrelas"],["selecionados","Selecionados"]].map(([id,t])=><button key={id} aria-pressed={filtro===id} className={`rounded-full px-3 py-2 text-xs border ${filtro===id?"bg-bordo text-white":"border-linha"}`} onClick={()=>setFiltro(id)}>{t}</button>)}</div><div className="max-h-72 overflow-y-auto grid grid-cols-3 gap-3">{livros.filter(l=>(filtro==="todos"||filtro==="selecionados"&&p.livros.includes(l.id)||filtro==="5 estrelas"&&l.nota===5||l.status===filtro)&&(l.titulo+" "+l.autor).toLowerCase().includes(q.toLowerCase())).map(l=><label key={l.id} className={`relative flex flex-col items-center gap-2 p-2 rounded-lg border text-xs text-center ${p.livros.includes(l.id)?"border-bordo bg-[#ecaabb33]":"border-linha"}`}><input className="absolute top-2 right-2 accent-bordo" type="checkbox" checked={p.livros.includes(l.id)} disabled={!p.livros.includes(l.id)&&p.livros.length>=6} onChange={()=>alterar(p.id,{livros:p.livros.includes(l.id)?p.livros.filter(id=>id!==l.id):[...p.livros,l.id]})}/><Mini l={l} w="w-14"/>{tituloLimpo(l.titulo)}</label>)}</div></>}
  <button className={BOTAO} onClick={()=>abrir(p.id)}>Ver página e decorar</button>
  </div>:<>
  <p className="text-sm text-cinza">Monte seu caderno do seu jeito. As alterações são salvas automaticamente.</p>

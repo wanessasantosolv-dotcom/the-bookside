@@ -26,6 +26,7 @@ import {
   type StatusLivro,
   type FormatoLivro,
 } from "@/lib/perfil-store";
+import { tituloLimpo } from "@/lib/titulo-limpo";
 
 const hoje = () => diaLocal();
 
@@ -57,7 +58,7 @@ function Cadastro() {
     if (
       repetido &&
       !confirm(
-        `"${repetido.titulo}" já está na sua estante. cadastrar mesmo assim?`,
+        `"${tituloLimpo(repetido.titulo)}" já está na sua estante. cadastrar mesmo assim?`,
       )
     )
       return;

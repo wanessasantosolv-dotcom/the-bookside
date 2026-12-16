@@ -56,7 +56,7 @@ export function Corrigir({ lidos, paises, fechar }: { lidos: LivroSalvo[]; paise
   });
   const aberto = lista.find((x) => x.l.id === id);
   const termo = simples(busca);
-  const visiveis = lista.filter((x) => simples(`${x.l.titulo} ${x.l.autor}`).includes(termo)).sort((a, b) => b.faltam.length - a.faltam.length);
+  const visiveis = lista.filter((x) => simples(`${tituloLimpo(x.l.titulo)} ${x.l.autor}`).includes(termo)).sort((a, b) => b.faltam.length - a.faltam.length);
 
   return (
     <div className="absolute inset-0 z-10 flex flex-col justify-end lg:flex-row">
@@ -76,7 +76,7 @@ export function Corrigir({ lidos, paises, fechar }: { lidos: LivroSalvo[]; paise
                 {visiveis.map(({ l, genero, pais, formato, faltam }) => (
                   <li key={l.id} className="border-b border-linha last:border-0">
                     <button type="button" onClick={() => setId(l.id)} className="flex w-full items-center gap-3 py-2.5 text-left">
-                      <CapaLivro titulo={l.titulo} capa={l.capa} cor={corDoLivro(l.id)} className="w-10 flex-none" />
+                      <CapaLivro titulo={tituloLimpo(l.titulo)} capa={l.capa} cor={corDoLivro(l.id)} className="w-10 flex-none" />
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-[16px] font-semibold">{tituloLimpo(l.titulo)}</span>
                         <span className="block text-[13px] leading-snug text-cinza">{[genero, pais, formato].filter(Boolean).join(" · ")}</span>
@@ -143,7 +143,7 @@ function Formulario({ livro, genero, generos, pais, pronto }: { livro: LivroSalv
   return (
     <form onSubmit={salvar} className="space-y-4">
       <div className="flex items-center gap-3">
-        <CapaLivro titulo={livro.titulo} capa={livro.capa} cor={corDoLivro(livro.id)} className="w-12 flex-none" />
+        <CapaLivro titulo={tituloLimpo(livro.titulo)} capa={livro.capa} cor={corDoLivro(livro.id)} className="w-12 flex-none" />
         <p className="min-w-0"><span className="block text-[17px] leading-tight font-semibold break-words">{tituloLimpo(livro.titulo)}</span><span className="text-[14px] text-cinza">{quem}</span></p>
       </div>
       <Campo rotulo="Gênero principal">

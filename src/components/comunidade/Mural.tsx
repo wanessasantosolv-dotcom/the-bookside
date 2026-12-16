@@ -16,6 +16,7 @@ import { lembrarLivros } from "@/lib/catalogo";
 import { semMarca } from "@/lib/conversa";
 import { EMOJIS, mostrar } from "@/lib/reacoes";
 import { ehSolto, feedDeAmigas, feedDeTodos, nomeDe, pessoasPorId, quandoFoi, reacoesDe, reagir, useConsulta, useMeuId, type Atividade, type Comentario, type PessoaResumo } from "@/lib/social";
+import { tituloLimpo } from "@/lib/titulo-limpo";
 
 const ICONES_FILTRO: Record<FiltroComunidade, string> = {
   todas: "M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z",
@@ -102,7 +103,7 @@ function Cartao({ a, pessoa, reacoes: iniciais, respostas: iniciaisRespostas, pe
         <Link href={`/livro/${a.livro.id}`} onClick={() => lembrarLivros([a.livro])} className="mt-2 flex items-center gap-2.5 rounded-[12px] border border-linha p-2">
           <CapaAuto livro={a.livro} className="w-10 flex-none [&>span:last-child]:hidden" />
           <span className="min-w-0 flex-1">
-            <span className="line-clamp-2 font-revista text-[14px] leading-tight">{a.livro.titulo}</span>
+            <span className="line-clamp-2 font-revista text-[14px] leading-tight">{tituloLimpo(a.livro.titulo)}</span>
             <span className="block truncate text-[11px] text-cinza">{a.livro.autor}</span>
             {nota ? (
               <span role="img" aria-label={`nota ${String(nota).replace(".", ",")} de 5`} className="mt-1 flex items-center gap-0.5 text-bordo">

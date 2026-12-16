@@ -32,6 +32,7 @@ import {
   type Atividade,
   type PessoaResumo,
 } from "@/lib/social";
+import { tituloLimpo } from "@/lib/titulo-limpo";
 
 /*
  * As seções do início. Web e celular usam os mesmos componentes e os mesmos
@@ -82,12 +83,12 @@ function CartaoLeitura({ l, junto, grande, proposta }: { l: LivroSalvo; junto?: 
   const p = pct(l);
   return (
     <article className="flex gap-4">
-      <Link href={`/livro/${l.id}`} aria-label={proposta ? `Abrir ${l.titulo}` : undefined} className={`flex-none ${grande ? "w-[96px]" : "w-[68px]"}`}>
-        <CapaLivro titulo={l.titulo} capa={l.capa} cor={corDoLivro(l.id)} className={proposta ? "w-full" : "w-full [&>span:last-child]:hidden"} />
+      <Link href={`/livro/${l.id}`} aria-label={proposta ? `Abrir ${tituloLimpo(l.titulo)}` : undefined} className={`flex-none ${grande ? "w-[96px]" : "w-[68px]"}`}>
+        <CapaLivro titulo={tituloLimpo(l.titulo)} capa={l.capa} cor={corDoLivro(l.id)} className={proposta ? "w-full" : "w-full [&>span:last-child]:hidden"} />
       </Link>
       <div className="flex min-w-0 flex-1 flex-col">
         <Link href={`/livro/${l.id}`} className="line-clamp-2 font-revista text-[18px] leading-[1.15] text-ameixa hover:text-bordo">
-          {l.titulo}
+          {tituloLimpo(l.titulo)}
         </Link>
         <span className="mt-0.5 truncate text-[12px] text-cinza">{l.autor}</span>
         {junto ? (
@@ -167,7 +168,7 @@ function RegistrarAqui({ l, proposta }: { l: LivroSalvo; proposta?: boolean }) {
           cancelar
         </button>
       </div>
-      {concluindo ? <PerguntaTermino titulo={l.titulo} autor={l.autor} capa={l.capa} anterior={l}
+      {concluindo ? <PerguntaTermino titulo={tituloLimpo(l.titulo)} autor={l.autor} capa={l.capa} anterior={l}
         formatoInicial={registro.unidade==="tempo"?"audio":l.formato} onCancelar={() => setConcluindo(false)} onConfirmar={salvar} /> : null}
     </div>
   );
@@ -210,7 +211,7 @@ export function LendoAgoraHome({ proposta = false }: { proposta?: boolean } = {}
                 {lendo.slice(1, 3).map((l) => (
                   <li key={l.id} className="min-w-0">
                     <Link href={`/livro/${l.id}/progresso`} className="flex min-h-11 min-w-0 items-center justify-between gap-2 text-[13px] font-semibold text-bordo hover:underline">
-                      <span className="truncate">{l.titulo}</span>
+                      <span className="truncate">{tituloLimpo(l.titulo)}</span>
                       <span aria-hidden>↗</span>
                     </Link>
                   </li>
@@ -363,7 +364,7 @@ function Atividade1({ a, pessoa, eu, comCapa }: { a: Atividade; pessoa: PessoaRe
           {a.tipo === "clube" && a.clube ? <>no {a.clube.nome}: </> : <>{verbo[a.tipo]} </>}
           {!ehEncontro ? (
             <Link href={livroHref} onClick={() => lembrarLivros([a.livro])} className="font-revista text-[14px] text-ameixa italic hover:text-bordo">
-              {a.livro.titulo}
+              {tituloLimpo(a.livro.titulo)}
             </Link>
           ) : null}
         </p>
@@ -538,7 +539,7 @@ export function ParaVoce() {
             <li key={l.id} className="w-[30%] min-w-[104px] flex-none snap-start lg:w-auto lg:min-w-0">
               <div className="relative">
                 <Link href={`/descobrir?livro=${encodeURIComponent(l.id)}`} className="block">
-                  <CapaLivro titulo={l.titulo} capa={l.capa} cor={l.cor} className="w-full [&>span:last-child]:hidden" />
+                  <CapaLivro titulo={tituloLimpo(l.titulo)} capa={l.capa} cor={l.cor} className="w-full [&>span:last-child]:hidden" />
                 </Link>
                 <button
                   type="button"
@@ -547,7 +548,7 @@ export function ParaVoce() {
                     guardarLivro({ id: l.id, titulo: l.titulo, autor: l.autor, capa: l.capa, status: "quero" });
                     setGuardados((s) => new Set(s).add(l.id));
                   }}
-                  aria-label={ja ? `${l.titulo} está no quero ler` : `adicionar ${l.titulo} ao quero ler`}
+                  aria-label={ja ? `${tituloLimpo(l.titulo)} está no quero ler` : `adicionar ${tituloLimpo(l.titulo)} ao quero ler`}
                   className="absolute right-1.5 bottom-1.5 grid size-9 place-items-center rounded-full bg-papel/95 text-descoberta-tinta shadow-sm hover:bg-papel disabled:text-progresso"
                 >
                   <svg aria-hidden width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -556,7 +557,7 @@ export function ParaVoce() {
                 </button>
               </div>
               <Link href={`/descobrir?livro=${encodeURIComponent(l.id)}`} className="mt-2 block">
-                <span className="line-clamp-2 font-revista text-[14px] leading-tight text-ameixa">{l.titulo}</span>
+                <span className="line-clamp-2 font-revista text-[14px] leading-tight text-ameixa">{tituloLimpo(l.titulo)}</span>
                 <span className="mt-0.5 block truncate text-[11px] text-cinza">{l.autor}</span>
               </Link>
             </li>

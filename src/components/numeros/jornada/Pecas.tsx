@@ -7,6 +7,7 @@ import { CapaLivro } from "@/components/CapaLivro";
 import { corDoLivro } from "@/lib/cores";
 import type { LivroSalvo } from "@/lib/perfil-store";
 import css from "./Jornada.module.css";
+import { tituloLimpo } from "@/lib/titulo-limpo";
 
 export const contar = (n: number) => `${n.toLocaleString("pt-BR")} ${n === 1 ? "livro" : "livros"}`;
 export const nota = (n: number) => n.toLocaleString("pt-BR", { maximumFractionDigits: 1 });
@@ -30,8 +31,8 @@ export function Capas({ livros, largura = "w-20" }: { livros: LivroSalvo[]; larg
     <ul className="-mx-5 flex gap-2.5 overflow-x-auto px-5 pt-1 pb-3 [scrollbar-width:none] lg:mx-0 lg:flex-wrap lg:px-0">
       {livros.map((l, i) => (
         <li key={`${l.id}-${i}`} className="flex-none">
-          <Link href={`/livro/${l.id}`} aria-label={l.titulo} className="block">
-            <CapaLivro titulo={l.titulo} capa={l.capa} cor={corDoLivro(l.id)} className={largura} />
+          <Link href={`/livro/${l.id}`} aria-label={tituloLimpo(l.titulo)} className="block">
+            <CapaLivro titulo={tituloLimpo(l.titulo)} capa={l.capa} cor={corDoLivro(l.id)} className={largura} />
           </Link>
         </li>
       ))}
@@ -39,9 +40,7 @@ export function Capas({ livros, largura = "w-20" }: { livros: LivroSalvo[]; larg
   );
 }
 
-/** o título sem o que é da edição: "(Vol. 4 …)", "– Edição comemorativa", "[capa dura]" */
-export const tituloLimpo = (t: string) =>
-  t.replace(/\s+[([][^)\]]*(?:[)\]]|$)/g, "").replace(/(?:\s+[-–—]+|\s*[:,])\s*(?:(?:nova|\d+ª)\s+)?(?:edi[cç][aã]o|capa dura|box).*$/i, "").trim() || t;
+export { tituloLimpo } from "@/lib/titulo-limpo";
 
 /** nomes guardados todos em minúsculas ganham as maiúsculas só na hora de mostrar */
 export const nomeDePessoa = (n: string) =>
@@ -52,10 +51,10 @@ export function Leque({ livros, largura, passo, links = true }: { livros: LivroS
   return (
     <span className="flex max-w-full">
       {livros.map((l, i) => {
-        const capa = <CapaLivro titulo={l.titulo} capa={l.capa} cor={corDoLivro(l.id)} className="w-full" />;
+        const capa = <CapaLivro titulo={tituloLimpo(l.titulo)} capa={l.capa} cor={corDoLivro(l.id)} className="w-full" />;
         const estilo = { width: largura, marginLeft: i ? passo - largura : 0 };
         return links ? (
-          <Link key={`${l.id}-${i}`} href={`/livro/${l.id}`} title={l.titulo} aria-label={l.titulo} style={estilo} className="relative block flex-none transition-transform hover:z-10 hover:-translate-y-2 focus-visible:z-10">{capa}</Link>
+          <Link key={`${l.id}-${i}`} href={`/livro/${l.id}`} title={tituloLimpo(l.titulo)} aria-label={tituloLimpo(l.titulo)} style={estilo} className="relative block flex-none transition-transform hover:z-10 hover:-translate-y-2 focus-visible:z-10">{capa}</Link>
         ) : <span key={`${l.id}-${i}`} style={estilo} className="relative block flex-none">{capa}</span>;
       })}
     </span>

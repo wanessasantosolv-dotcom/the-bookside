@@ -33,6 +33,7 @@ import {
 import { nuvemPronta } from "@/lib/nuvem";
 import { estantesDasAmigas, nomeDe, type PessoaResumo } from "@/lib/social";
 import { usePerfil, type StatusLivro } from "@/lib/perfil-store";
+import { tituloLimpo } from "@/lib/titulo-limpo";
 
 /**
  * Descobrir livros: um lugar fixo no menu, com uma indicação por vez —
@@ -294,7 +295,7 @@ function UmaPorVez({ estantes }: { estantes: Awaited<ReturnType<typeof estantesD
               <CapaAuto livro={livro} cor={livro.cor} className="w-full shadow-[0_18px_30px_-14px_rgba(43,20,32,.6)] [&>span:last-child]:hidden" />
             </Link>
             <div className="min-w-0 lg:col-start-2 lg:row-start-2">
-              <Link href={`/livro/${livro.id}`} className="block break-words font-revista text-[26px] leading-[1.1] text-bordo sm:text-[34px] lg:text-[24px] lg:leading-[1.2]">{livro.titulo}</Link>
+              <Link href={`/livro/${livro.id}`} className="block break-words font-revista text-[26px] leading-[1.1] text-bordo sm:text-[34px] lg:text-[24px] lg:leading-[1.2]">{tituloLimpo(livro.titulo)}</Link>
               <Link href={`/autor/${encodeURIComponent(livro.autor)}`} className="mt-1 block text-[13px] text-tinta-suave">{livro.autor}</Link>
               <p className="mt-0.5 text-xs text-cinza">{[tipos[0], livro.paginas ? `${livro.paginas} páginas` : ""].filter(Boolean).join(" · ")}</p>
             </div>
@@ -358,7 +359,7 @@ function UmaPorVez({ estantes }: { estantes: Awaited<ReturnType<typeof estantesD
 
       {perguntarTermino && livro ? (
         <PerguntaTermino
-          titulo={livro.titulo}
+          titulo={tituloLimpo(livro.titulo)}
           autor={livro.autor}
           capa={livro.capa}
           onCancelar={() => setPerguntarTermino(false)}

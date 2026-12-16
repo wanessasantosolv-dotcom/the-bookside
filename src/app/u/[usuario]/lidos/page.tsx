@@ -12,6 +12,7 @@ import { corDoLivro } from "@/lib/cores";
 import { estrelas } from "@/lib/estantes";
 import { usePerfil, type LivroSalvo } from "@/lib/perfil-store";
 import { idsQueSigo, perfilPorUsuario, useConsulta } from "@/lib/social";
+import { tituloLimpo } from "@/lib/titulo-limpo";
 
 const estantes = [
   { id: "lido", rotulo: "lidos" },
@@ -158,8 +159,8 @@ function Estante({ usuario }: { usuario: string }) {
             {livros.map((l) => (
               <li key={l.id}>
                 <Link href={`/livro/${l.id}`}>
-                  <CapaLivro titulo={l.titulo} capa={l.capa} cor={corDoLivro(l.id)} className="w-full" />
-                  <p className="mt-2 line-clamp-2 font-display text-sm leading-tight font-semibold italic lg:font-revista lg:font-normal">{l.titulo}</p>
+                  <CapaLivro titulo={tituloLimpo(l.titulo)} capa={l.capa} cor={corDoLivro(l.id)} className="w-full" />
+                  <p className="mt-2 line-clamp-2 font-display text-sm leading-tight font-semibold italic lg:font-revista lg:font-normal">{tituloLimpo(l.titulo)}</p>
                   {l.nota ? <p className="mt-1 text-[10px] text-bordo">{estrelas(l.nota)}</p> : null}
                   <p className="mt-0.5 text-[9px] font-semibold tracking-[.06em] text-cinza uppercase">
                     {quandoNaEstante(l, estante)}
@@ -173,13 +174,13 @@ function Estante({ usuario }: { usuario: string }) {
             {livros.map((l) => (
               <li key={l.id} className="border-t border-linha lg:border-fio">
                 <Link href={`/livro/${l.id}`} className="flex gap-3.5 py-3">
-                  <CapaLivro titulo={l.titulo} capa={l.capa} cor={corDoLivro(l.id)} className="w-[54px] [&>span:last-child]:hidden" />
+                  <CapaLivro titulo={tituloLimpo(l.titulo)} capa={l.capa} cor={corDoLivro(l.id)} className="w-[54px] [&>span:last-child]:hidden" />
                   <span className="min-w-0 flex-1">
                     <span className="block text-[9px] font-semibold tracking-[.12em] text-cinza uppercase">
                       {l.autor}
                       {meusLidos.has(l.id) ? " · você também leu" : ""}
                     </span>
-                    <span className="mt-1 block font-display text-base leading-tight font-semibold italic lg:font-revista lg:font-normal">{l.titulo}</span>
+                    <span className="mt-1 block font-display text-base leading-tight font-semibold italic lg:font-revista lg:font-normal">{tituloLimpo(l.titulo)}</span>
                     <span className="mt-1 flex flex-wrap items-center gap-x-2 text-xs">
                       {l.nota ? <span className="text-bordo">{estrelas(l.nota)}</span> : null}
                       {quandoNaEstante(l, estante) ? (

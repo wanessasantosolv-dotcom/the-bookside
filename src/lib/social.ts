@@ -1,5 +1,6 @@
 "use client";
 
+import { tituloLimpo } from "./titulo-limpo";
 import { atendeFiltro, TIPOS_DO_FILTRO, type FiltroComunidade } from "@/lib/filtros-comunidade";
 
 import { chaveDeTitulo, guardado, livrosDe, resumoDe } from "@/lib/estantes-publicas";
@@ -927,7 +928,7 @@ export async function novidades(): Promise<Novidade[]> {
       id: `c-${a.id}-${c.autor}`,
       quando: c.criado_em,
       autor: c.autor,
-      texto: `${c.emoji && c.emoji !== "♥" ? `reagiu ${c.emoji} à` : "curtiu"} ${ehSolto(a.livro) ? "sua publicação" : `sua ${a.clube_id ? "ficha" : "leitura"} de ${a.livro.titulo}`}`,
+      texto: `${c.emoji && c.emoji !== "♥" ? `reagiu ${c.emoji} à` : "curtiu"} ${ehSolto(a.livro) ? "sua publicação" : `sua ${a.clube_id ? "ficha" : "leitura"} de ${tituloLimpo(a.livro.titulo)}`}`,
       etiqueta: "curtida",
       contexto: a.clube_id ? "juntos" : undefined,
       href: `/atividade/${a.id}`,
@@ -949,7 +950,7 @@ export async function novidades(): Promise<Novidade[]> {
       id: `m-${c.id}`,
       quando: c.criado_em,
       autor: c.autor,
-      texto: ehSolto(a.livro) ? "comentou na sua publicação:" : `comentou em ${a.livro.titulo}:`,
+      texto: ehSolto(a.livro) ? "comentou na sua publicação:" : `comentou em ${tituloLimpo(a.livro.titulo)}:`,
       citacao: a.clube_id ? undefined : /^\[p:/i.test(c.texto) ? "comentário com spoiler" : c.texto,
       etiqueta: "comentário",
       href: `${a.clube_id ? "/clubes/" + a.clube_id : "/atividade/" + a.id}#comentario-${c.id}`,

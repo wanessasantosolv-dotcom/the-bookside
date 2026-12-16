@@ -7,6 +7,7 @@ import { corDoLivro } from "@/lib/cores";
 import { diaDaData } from "@/lib/datas";
 import { leiturasConcluidas, registrosUnicos } from "@/lib/leituras";
 import type { LivroSalvo } from "@/lib/perfil-store";
+import { tituloLimpo } from "@/lib/titulo-limpo";
 
 const MESES = [
   "janeiro",
@@ -144,8 +145,8 @@ export function CalendarioDeLeitura({ livros, anoSelecionado, compacto = false }
             ) : exibidos.length > 1 ? (
               <div className="absolute inset-0 grid gap-px" style={{gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gridTemplateRows: `repeat(${Math.ceil(exibidos.length / 2)}, minmax(0, 1fr))`}}>
                 {exibidos.map((l,i) => (
-                  <Link key={`${l.id}-${i}`} href={`/livro/${l.id}`} title={l.titulo} aria-label={l.titulo} className={`h-full min-h-0 min-w-0 overflow-hidden ${exibidos.length > 2 && exibidos.length % 2 === 1 && i === exibidos.length - 1 ? "col-span-2" : ""}`}>
-                    <CapaLivro titulo={l.titulo} capa={l.capa} cor={corDoLivro(l.id)} className="!h-full !w-full !rounded-none !shadow-none [&_img]:!object-cover"/>
+                  <Link key={`${l.id}-${i}`} href={`/livro/${l.id}`} title={tituloLimpo(l.titulo)} aria-label={tituloLimpo(l.titulo)} className={`h-full min-h-0 min-w-0 overflow-hidden ${exibidos.length > 2 && exibidos.length % 2 === 1 && i === exibidos.length - 1 ? "col-span-2" : ""}`}>
+                    <CapaLivro titulo={tituloLimpo(l.titulo)} capa={l.capa} cor={corDoLivro(l.id)} className="!h-full !w-full !rounded-none !shadow-none [&_img]:!object-cover"/>
                   </Link>
                 ))}
               </div>

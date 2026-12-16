@@ -26,6 +26,7 @@ import {
   type PessoaResumo,
 } from "@/lib/social";
 import { Enquete } from "@/components/comunidade/Enquete";
+import { tituloLimpo } from "@/lib/titulo-limpo";
 
 /** Topo das telas internas: voltar à esquerda, rótulo à direita. */
 export function Topo({
@@ -290,7 +291,7 @@ export function CartaoAtividade({
             <>
               <Link href={livroHref} onClick={() => lembrarLivros([a.livro])}>
                 <h3 className="font-display text-[17px] leading-[1.2] font-semibold italic text-ameixa lg:font-revista lg:text-lg lg:font-normal">
-                  {a.livro.titulo}
+                  {tituloLimpo(a.livro.titulo)}
                 </h3>
               </Link>
 

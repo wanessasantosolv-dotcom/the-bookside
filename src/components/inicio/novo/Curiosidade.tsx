@@ -1,5 +1,6 @@
 "use client";
 
+import { tituloLimpo } from "@/lib/titulo-limpo";
 import { useEffect, useId, useMemo, useState } from "react";
 import { CapaAuto } from "@/components/CapaAuto";
 import { curiosidadeDoDia, guardarCuriosidade, lerHistoricoCuriosidades, numeroDiaLocal, type Escolha, type Item } from "@/lib/curiosidade-do-dia";
@@ -102,14 +103,14 @@ export function Curiosidade({ className = "" }: { className?: string }) {
   if (!escolha) return null;
   // de que obra ela fala, e a capa, se for um dos livros em leitura
   const obra = escolha.rotulo.replace(/^sobre |^em alta no mundo: /, "") === "curiosidade literária" ? escolha.livro : escolha.rotulo.replace(/^sobre |^em alta no mundo: /, "");
-  const meu = lendo.find((l) => l.titulo === obra);
+  const meu = lendo.find((l) => l.titulo === obra || (!!obra && tituloLimpo(l.titulo) === tituloLimpo(obra)));
   const de = escolha.rotulo.startsWith("em alta") ? "em alta no mundo" : meu ? "da sua leitura atual" : null;
   const cabeca = (
     <span className="flex items-center gap-2.5 text-left">
       {meu ? <CapaAuto livro={meu} className="w-8 flex-none -rotate-3 shadow-md [&>span:last-child]:hidden" /> : <span aria-hidden className="grid size-8 flex-none place-items-center rounded-full bg-manteiga text-[17px] text-[#3b0716]">✸</span>}
       <span className="min-w-0 flex-1">
         <span className="block text-[10px] font-bold tracking-[.08em] text-bordo uppercase">curiosidade do dia</span>
-        <span className="line-clamp-2 font-revista text-[17px] leading-tight text-bordo italic">{obra ?? "do mundo dos livros"}</span>
+        <span className="line-clamp-2 font-revista text-[17px] leading-tight text-bordo italic">{obra ? tituloLimpo(obra) : "do mundo dos livros"}</span>
       </span>
     </span>
   );

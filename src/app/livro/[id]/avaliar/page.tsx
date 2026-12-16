@@ -21,6 +21,7 @@ import { semFichaNaEstante } from "@/lib/review-clube";
 import { completarFicha, conflitosFicha, usarFichaDoClube, mostrarNoClube, sincronizarFicha, vinculosDaFicha, type VinculoFicha } from "@/lib/ficha-unificada";
 import { type RespostaDaFicha } from "@/lib/clubes";
 import { useNuvem } from "@/lib/nuvem";
+import { tituloLimpo } from "@/lib/titulo-limpo";
 
 const primaria = "flex min-h-12 w-full items-center justify-center rounded-pill bg-bordo px-5 text-[15px] font-semibold text-creme disabled:opacity-50";
 const secundaria = "flex min-h-12 w-full items-center justify-center rounded-pill border border-bordo/40 px-5 text-[15px] font-semibold text-bordo";
@@ -53,7 +54,7 @@ function Cabecalho({ livro, voltar }: { livro: LivroSalvo; voltar: string }) {
       <div className="flex items-center gap-4">
         <CapaAuto livro={livro} className="h-[96px] w-16 flex-none rounded-[4px] shadow-sm" />
         <div className="min-w-0">
-          <h2 className="text-[21px] font-semibold tracking-tight leading-tight break-words text-ameixa">{livro.titulo}</h2>
+          <h2 className="text-[21px] font-semibold tracking-tight leading-tight break-words text-ameixa">{tituloLimpo(livro.titulo)}</h2>
           <p className="mt-0.5 text-[13px] text-cinza">{livro.autor}</p>
         </div>
       </div>

@@ -7,6 +7,7 @@ import { buscarLivros, chaveTitulo, type LivroBusca } from "@/lib/catalogo";
 import { type CartaId } from "@/lib/entrelinhas";
 import { curadoriaDaCarta } from "@/lib/entrelinhas-conteudo";
 import { usePerfil, type StatusLivro } from "@/lib/perfil-store";
+import { tituloLimpo } from "@/lib/titulo-limpo";
 
 const norm = (s: string) =>
   s
@@ -86,7 +87,7 @@ export function Recomendacoes({ carta }: { carta: CartaId }) {
       </ul>
       {terminando ? (
         <PerguntaTermino
-          titulo={terminando.titulo}
+          titulo={tituloLimpo(terminando.titulo)}
           autor={terminando.autor}
           capa={terminando.capa}
           onCancelar={() => setTerminando(null)}

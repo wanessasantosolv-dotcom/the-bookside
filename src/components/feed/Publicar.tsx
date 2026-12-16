@@ -7,6 +7,7 @@ import { useBuscaLivros } from "@/lib/catalogo";
 import { corDoLivro } from "@/lib/cores";
 import { usePerfil } from "@/lib/perfil-store";
 import { publicarAtividade, type LivroAtividade } from "@/lib/social";
+import { tituloLimpo } from "@/lib/titulo-limpo";
 
 type Tipo = "post" | "trecho";
 
@@ -79,7 +80,7 @@ export function Janela({
     .filter(
       (l) =>
         !termo.trim() ||
-        `${l.titulo} ${l.autor}`.toLowerCase().includes(termo.toLowerCase()),
+        `${tituloLimpo(l.titulo)} ${l.autor}`.toLowerCase().includes(termo.toLowerCase()),
     )
     .slice(0, 6);
   const deFora =
@@ -149,14 +150,14 @@ export function Janela({
         {livro && !trocando ? (
           <div className="mt-2 flex items-center gap-3 rounded-[12px] border border-bordo bg-rosa-fundo/40 p-3">
             <CapaLivro
-              titulo={livro.titulo}
+              titulo={tituloLimpo(livro.titulo)}
               capa={livro.capa}
               cor={corDoLivro(livro.id)}
               className="w-10 [&>span:last-child]:hidden"
             />
             <span className="min-w-0 flex-1">
               <span className="block truncate font-display text-base font-semibold italic">
-                {livro.titulo}
+                {tituloLimpo(livro.titulo)}
               </span>
               <span className="block truncate text-xs text-cinza">
                 {livro.autor}
@@ -189,14 +190,14 @@ export function Janela({
                     className="flex w-full items-center gap-3 px-3 py-2 text-left hover:bg-rosa-fundo/50"
                   >
                     <CapaLivro
-                      titulo={l.titulo}
+                      titulo={tituloLimpo(l.titulo)}
                       capa={l.capa}
                       cor={corDoLivro(l.id)}
                       className="w-8 flex-none [&>span:last-child]:hidden"
                     />
                     <span className="min-w-0">
                       <span className="block truncate text-sm font-semibold">
-                        {l.titulo}
+                        {tituloLimpo(l.titulo)}
                       </span>
                       <span className="block truncate text-xs text-cinza">
                         {l.autor}

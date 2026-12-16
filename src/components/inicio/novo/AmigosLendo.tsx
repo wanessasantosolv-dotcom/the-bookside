@@ -11,6 +11,7 @@ import type { LivroSalvo } from "@/lib/perfil-store";
 import { mostrar, PainelReagir, useSegurar } from "@/components/inicio/novo/Reagir";
 import { percentualDoLivro } from "@/lib/progresso-pessoal";
 import { lendoEntreAmigas, nomeDe, reagirLeitura, minhasReacoesDeLeitura, useConsulta, useMeuId, type PessoaResumo } from "@/lib/social";
+import { tituloLimpo } from "@/lib/titulo-limpo";
 
 /*
  * Quem os amigos estão lendo, numa linha só que se arrasta. Segurar a capa abre
@@ -132,7 +133,7 @@ export function AmigosLendo() {
               const nome = nomeDe(x.pessoa).split(" ")[0];
               return (
                 <li key={chave(x)} className="w-[68px] flex-none text-center lg:w-[94px] xl:w-[100px]">
-                  <button type="button" aria-expanded={aberta === chave(x)} aria-label={`${nomeDe(x.pessoa)} está lendo ${x.livro.titulo}${e ? `. sua reação: ${mostrar(e)}` : ""}`} {...segurar.alvo(chave(x))} className="relative block w-full lg:mx-auto select-none [-webkit-touch-callout:none] transition-transform active:scale-95 [&_img]:pointer-events-none">
+                  <button type="button" aria-expanded={aberta === chave(x)} aria-label={`${nomeDe(x.pessoa)} está lendo ${tituloLimpo(x.livro.titulo)}${e ? `. sua reação: ${mostrar(e)}` : ""}`} {...segurar.alvo(chave(x))} className="relative block w-full lg:mx-auto select-none [-webkit-touch-callout:none] transition-transform active:scale-95 [&_img]:pointer-events-none">
                     <CapaAuto livro={x.livro} className={`w-full [&>span:last-child]:hidden`} />
                     {e ? (
                       <span aria-hidden className="absolute -right-1.5 -bottom-1.5 grid size-7 place-items-center rounded-full border border-linha bg-creme-quente text-[14px] text-cinza shadow-sm">

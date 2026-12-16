@@ -17,6 +17,7 @@ import { chaveTitulo, type LivroBusca } from "@/lib/catalogo";
 import { corDoLivro } from "@/lib/cores";
 import { estrelas } from "@/lib/estantes";
 import { usePerfil, type LivroSalvo } from "@/lib/perfil-store";
+import { tituloLimpo } from "@/lib/titulo-limpo";
 
 const rotuloStatus: Record<string, string> = {
   lido: "lido",
@@ -182,13 +183,13 @@ function Conteudo({ nome }: { nome: string }) {
               <li key={l.id}>
                 <Link href={`/livro/${l.id}`} className="block">
                   <CapaLivro
-                    titulo={l.titulo}
+                    titulo={tituloLimpo(l.titulo)}
                     capa={l.capa}
                     cor={corDoLivro(l.id)}
                     className="w-full [&>span:last-child]:text-[10px]"
                   />
                   <p className="mt-2 line-clamp-2 font-display text-sm leading-tight font-semibold italic">
-                    {l.titulo}
+                    {tituloLimpo(l.titulo)}
                   </p>
                   <p className="mt-0.5 text-[10px] font-semibold tracking-[.06em] text-cinza uppercase">
                     {rotuloStatus[l.status ?? "lendo"] ?? ""}
@@ -221,13 +222,13 @@ function Conteudo({ nome }: { nome: string }) {
               <li key={l.id}>
                 <Link href={`/livro/${l.id}`} className="block">
                   <CapaLivro
-                    titulo={l.titulo}
+                    titulo={tituloLimpo(l.titulo)}
                     capa={l.capa}
                     cor={l.cor ?? corDoLivro(l.id)}
                     className="w-full [&>span:last-child]:text-[10px]"
                   />
                   <p className="mt-2 line-clamp-2 font-display text-sm leading-tight font-semibold italic">
-                    {l.titulo}
+                    {tituloLimpo(l.titulo)}
                   </p>
                   <p className="mt-0.5 text-[10px] text-cinza">
                     {l.ano ?? ""}

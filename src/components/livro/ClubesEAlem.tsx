@@ -11,6 +11,7 @@ import { clubesComLivro, type ClubeDoLivro } from "@/lib/clubes";
 import { corDoLivro } from "@/lib/cores";
 import { useMeuId } from "@/lib/social";
 import { emPortugues } from "@/lib/indicacoes";
+import { tituloLimpo } from "@/lib/titulo-limpo";
 
 const nota1 = (n: number) =>
   n.toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
@@ -162,13 +163,13 @@ function Estante({
             <li key={l.id} className="w-[112px] flex-none snap-start lg:w-[124px]">
               <Link href={`/livro/${l.id}`} className="group block">
                 <CapaLivro
-                  titulo={l.titulo}
+                  titulo={tituloLimpo(l.titulo)}
                   capa={l.capa}
                   cor={l.cor ?? corDoLivro(l.id)}
                   className="w-full !rounded-[4px] shadow-[0_12px_20px_-14px_rgba(43,20,32,.5)] transition-transform group-hover:-translate-y-1 [&>span:last-child]:text-[10px]"
                 />
                 <p className="mt-2 line-clamp-2 font-display text-[14px] leading-tight font-semibold text-ameixa lg:font-revista lg:font-normal">
-                  {l.titulo}
+                  {tituloLimpo(l.titulo)}
                 </p>
                 <p className="mt-0.5 line-clamp-2 text-[12px] text-cinza">{l.autor}</p>
               </Link>

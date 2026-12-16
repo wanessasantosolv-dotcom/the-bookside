@@ -13,6 +13,7 @@ import { mesmaObra } from "@/lib/mesma-obra";
 import { usePerfil, type LivroSalvo } from "@/lib/perfil-store";
 import { useMeuId } from "@/lib/social";
 import { minhasReviewsDoClube, reviewDoLivro, reviewsParaTrazer, semFichaNaEstante, type ReviewDoClube } from "@/lib/review-clube";
+import { tituloLimpo } from "@/lib/titulo-limpo";
 
 type Item = { id: string; titulo: string; autor: string; capa?: string; paginas?: number; genero?: string };
 const NOMES: Record<NonNullable<LivroSalvo["status"]>, string> = { lido: "lido", lendo: "lendo", quero: "quero ler", pausado: "pausado", abandonado: "abandonado" };
@@ -34,7 +35,7 @@ export default function EscolherLivroParaAvaliar() {
   }, [hidratado, eu]);
 
   const daEstante = useMemo(() => {
-    const contem = (l: Item) => chaveTitulo(`${l.titulo} ${l.autor}`).includes(termo);
+    const contem = (l: Item) => chaveTitulo(`${tituloLimpo(l.titulo)} ${l.autor}`).includes(termo);
     return procurando
       ? livros.filter(contem).slice(0, 8)
       : livros
@@ -44,7 +45,7 @@ export default function EscolherLivroParaAvaliar() {
   }, [livros, termo, procurando]);
   const doClube = useMemo(() => {
     const faltam: Item[] = reviewsParaTrazer(reviews, livros).map((r) => livros.find((l) => mesmaObra(l, r.livro)) ?? r.livro);
-    return procurando ? faltam.filter((l) => chaveTitulo(`${l.titulo} ${l.autor}`).includes(termo)) : faltam;
+    return procurando ? faltam.filter((l) => chaveTitulo(`${tituloLimpo(l.titulo)} ${l.autor}`).includes(termo)) : faltam;
   }, [reviews, livros, termo, procurando]);
   const semRepetir = (lista: Item[], vistos: Item[]) => lista.filter((l) => !vistos.some((v) => mesmaObra(v, l)));
   const estante = semRepetir(daEstante, doClube);
@@ -74,7 +75,7 @@ export default function EscolherLivroParaAvaliar() {
                 <button type="button" onClick={() => abrir(l)} className="flex w-full items-center gap-4 py-3 text-left">
                   <CapaAuto livro={l} className="h-[66px] w-11 flex-none rounded-[3px]" />
                   <span className="min-w-0 flex-1">
-                    <span className="line-clamp-2 text-[15px] leading-snug text-ameixa">{l.titulo}</span>
+                    <span className="line-clamp-2 text-[15px] leading-snug text-ameixa">{tituloLimpo(l.titulo)}</span>
                     <span className="block truncate text-[12px] text-cinza">{l.autor}</span>
                     <span className={`block text-[12px] ${s.destaque ? "font-semibold text-bordo" : "text-cinza"}`}>{s.texto}</span>
                   </span>

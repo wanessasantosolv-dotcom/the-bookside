@@ -11,6 +11,7 @@ import { destaqueWebDoTema } from "@/lib/tema";
 import { dataCurta, numerosDoPerfil } from "@/lib/estantes";
 import type { LivroSalvo, Perfil } from "@/lib/perfil-store";
 import type { Arquetipo } from "@/lib/teste";
+import { tituloLimpo } from "@/lib/titulo-limpo";
 
 const rotulo =
   "text-[9px] leading-[1.2] font-semibold tracking-[.14em] uppercase text-grafite";
@@ -52,7 +53,7 @@ function Coluna({
             <li key={l.id} className="min-w-0">
               <Link href={`/livro/${l.id}`} className="block">
                 <CapaLivro
-                  titulo={l.titulo}
+                  titulo={tituloLimpo(l.titulo)}
                   capa={l.capa}
                   cor={corDoLivro(l.id)}
                   className="w-full"
@@ -340,14 +341,14 @@ export function PerfilWeb({
                           className="group flex gap-4"
                         >
                           <CapaLivro
-                            titulo={l.titulo}
+                            titulo={tituloLimpo(l.titulo)}
                             capa={l.capa}
                             cor={corDoLivro(l.id)}
                             className="w-[72px] flex-none transition-transform group-hover:-translate-y-1 [&>span:last-child]:text-[9px]"
                           />
                           <div className="min-w-0 flex-1 pt-1">
                             <h3 className="line-clamp-2 font-revista text-[17px] leading-[1.15] italic">
-                              {l.titulo}
+                              {tituloLimpo(l.titulo)}
                             </h3>
                             <p className="mt-1 truncate text-[11px] text-grafite">
                               {l.autor}

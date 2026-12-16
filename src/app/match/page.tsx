@@ -17,6 +17,7 @@ import { corDoLivro } from "@/lib/cores";
 import { melhoresMatches, rotuloDoMatch, type Candidata } from "@/lib/match";
 import { usePerfil } from "@/lib/perfil-store";
 import { idsQueSigo, nomeDe, useConsulta } from "@/lib/social";
+import { tituloLimpo } from "@/lib/titulo-limpo";
 
 function Cartao({ c, seguindo }: { c: Candidata; seguindo: boolean }) {
   const m = c.match;
@@ -44,7 +45,7 @@ function Cartao({ c, seguindo }: { c: Candidata; seguindo: boolean }) {
             <li key={l.id} className="w-[46px]">
               <Link href={`/livro/${l.id}`}>
                 <CapaLivro
-                  titulo={l.titulo}
+                  titulo={tituloLimpo(l.titulo)}
                   capa={l.capa}
                   cor={corDoLivro(l.id)}
                   className="w-full [&>span:last-child]:hidden"

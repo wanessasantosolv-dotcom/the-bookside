@@ -19,6 +19,7 @@ import { Lendo } from "./Lendo";
 import { Saudacao } from "./Saudacao";
 import { MetaEstante } from "./MetaEstante";
 import { SeusDias } from "./SeusDias";
+import { tituloLimpo } from "@/lib/titulo-limpo";
 
 /*
  * O início. No celular: o que você está lendo, os amigos, os seus dias, o desafio
@@ -52,7 +53,7 @@ function ParaLerDepois() {
       {/* arrasta para o lado; a próxima capa aparece pela metade para avisar */}
       <ul className="-mx-4 mt-1 flex snap-x scroll-px-4 gap-2.5 overflow-x-auto overscroll-x-contain px-4 pb-1 [scrollbar-width:none] lg:mx-0 lg:scroll-px-0 lg:gap-4 lg:px-0 [&::-webkit-scrollbar]:hidden">
         {lista.map((l) => (
-          <li key={l.id} className="w-[21.5%] max-w-[104px] flex-none snap-start lg:w-[94px] xl:w-[100px]"><Link href={`/livro/${l.id}`} aria-label={l.titulo}><CapaLivro titulo={l.titulo} capa={l.capa} cor={corDoLivro(l.id)} className="w-full [&>span:last-child]:hidden" /></Link></li>
+          <li key={l.id} className="w-[21.5%] max-w-[104px] flex-none snap-start lg:w-[94px] xl:w-[100px]"><Link href={`/livro/${l.id}`} aria-label={tituloLimpo(l.titulo)}><CapaLivro titulo={tituloLimpo(l.titulo)} capa={l.capa} cor={corDoLivro(l.id)} className="w-full [&>span:last-child]:hidden" /></Link></li>
         ))}
       </ul>
     </section>

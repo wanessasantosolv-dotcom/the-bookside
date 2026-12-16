@@ -15,6 +15,7 @@ import { usePerfil } from "@/lib/perfil-store";
 import { supabase } from "@/lib/supabase";
 import { Olhos } from "./Olhos";
 import styles from "./biblioteca.module.css";
+import { tituloLimpo } from "@/lib/titulo-limpo";
 
 type Pose = "ouvindo" | "buscando" | "lendo";
 type Fase = "pergunta" | "achados";
@@ -377,8 +378,8 @@ export function BibliotecaDoGato() {
     const obra = ordenar({}).find((o) => livroDaObra(o).id === l.id);
     if (!obra) return;
     const k = chaveTitulo(obra.titulo);
-    const base = [{ rotulo: `Parecido com ${obra.titulo}`, pesos: lerPedido(`parecido com ${obra.titulo}`)?.pesos ?? {} }];
-    atender({ texto: `Parecido com ${obra.titulo}, de ${obra.autor}`, escolhas: base, foco: focoDe(base), citados: [k] }, "Olho bom. E, na mesma linha, tenho estes.");
+    const base = [{ rotulo: `Parecido com ${tituloLimpo(obra.titulo)}`, pesos: lerPedido(`parecido com ${tituloLimpo(obra.titulo)}`)?.pesos ?? {} }];
+    atender({ texto: `Parecido com ${tituloLimpo(obra.titulo)}, de ${obra.autor}`, escolhas: base, foco: focoDe(base), citados: [k] }, "Olho bom. E, na mesma linha, tenho estes.");
     mostrados.current.delete(k);
     acrescentar(preparar([obra]));
   }
@@ -435,8 +436,8 @@ export function BibliotecaDoGato() {
               return l ? (
                 <button key={l.id} type="button" className={styles.capa} style={lugar}
                   aria-pressed={atual === l.id} onClick={() => escolherLivro(l.id)}
-                  aria-label={`${l.titulo}, de ${l.autor}`} title={l.titulo}>
-                  <CapaLivro titulo={l.titulo} capa={l.capa} cor={l.cor} className="w-full" carregarLogo />
+                  aria-label={`${tituloLimpo(l.titulo)}, de ${l.autor}`} title={tituloLimpo(l.titulo)}>
+                  <CapaLivro titulo={tituloLimpo(l.titulo)} capa={l.capa} cor={l.cor} className="w-full" carregarLogo />
                 </button>
               ) : chegando && i < livrosDaVez.length + 3 ? (
                 <span key={i} aria-hidden className={`${styles.capa} ${styles.capaChegando}`} style={lugar} />
@@ -451,8 +452,8 @@ export function BibliotecaDoGato() {
               );
             const l = estante[Math.floor(i / 2) % 9];
             return l ? (
-              <button key={i} type="button" className={styles.capa} style={lugar} onClick={() => pegar(l)} aria-label={`Ver ${l.titulo}`} title={l.titulo}>
-                <CapaLivro titulo={l.titulo} capa={l.capa} cor={l.cor} className="w-full" />
+              <button key={i} type="button" className={styles.capa} style={lugar} onClick={() => pegar(l)} aria-label={`Ver ${tituloLimpo(l.titulo)}`} title={tituloLimpo(l.titulo)}>
+                <CapaLivro titulo={tituloLimpo(l.titulo)} capa={l.capa} cor={l.cor} className="w-full" />
               </button>
             ) : null;
           })}
@@ -519,9 +520,9 @@ export function BibliotecaDoGato() {
             {livro ? (
               <article key={livro.id} className={styles.ficha}>
                 <div className={styles.fichaCabeca}>
-                  <CapaLivro titulo={livro.titulo} capa={livro.capa} cor={livro.cor} className={styles.fichaCapa} carregarLogo />
+                  <CapaLivro titulo={tituloLimpo(livro.titulo)} capa={livro.capa} cor={livro.cor} className={styles.fichaCapa} carregarLogo />
                   <div className="min-w-0">
-                    <h2>{livro.titulo}</h2>
+                    <h2>{tituloLimpo(livro.titulo)}</h2>
                     <p className={styles.autor}>{livro.autor}{livro.paginas ? <span> · {livro.paginas} páginas</span> : null}</p>
                     <div className={styles.navegarLivro}>
                       <button type="button" disabled={indiceAtual === 0} onClick={() => escolherLivro(achados[indiceAtual - 1].id)} aria-label="Livro anterior">‹</button>

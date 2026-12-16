@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Capa, CapaJournal, linhaDaCapa, nota1, num, plural } from "@/components/journal/Revista";
 import { maiuscula, type Edicao, type Paleta } from "@/lib/journal";
 import type { TextosEdicao } from "@/lib/perfil-store";
+import { tituloLimpo } from "@/lib/titulo-limpo";
 
 /*
  * As peças para compartilhar, desenhadas em tamanho real (1080 px de largura)
@@ -122,7 +123,7 @@ function Post({ ed, textos, paleta }: Props) {
           <div className="flex w-[380px] flex-none flex-col justify-end">
             <Capa l={fav} seguro className="w-full shadow-[0_40px_60px_-30px_rgba(0,0,0,.7)] [&>span:last-child]:text-[28px]" />
             <p className="mt-5 text-[24px] tracking-[.12em] uppercase" style={{ color: paleta.destaque }}>favorito do mês</p>
-            <p className="mt-1 font-revista text-[34px] leading-tight">{fav.titulo}</p>
+            <p className="mt-1 font-revista text-[34px] leading-tight">{tituloLimpo(fav.titulo)}</p>
           </div>
         ) : null}
       </div>
@@ -198,7 +199,7 @@ function slides(p: Props): { nome: string; el: ReactNode }[] {
                 <div className="mt-12 flex flex-1 items-end gap-12">
                   <Capa l={fav} seguro className="w-[440px] flex-none shadow-[0_40px_60px_-30px_rgba(0,0,0,.7)] [&>span:last-child]:text-[30px]" />
                   <div className="min-w-0 pb-4">
-                    <p className="font-revista text-[64px] leading-[1.02]">{fav.titulo}</p>
+                    <p className="font-revista text-[64px] leading-[1.02]">{tituloLimpo(fav.titulo)}</p>
                     <p className="mt-4 text-[32px] opacity-90">{fav.autor}</p>
                     {fav.nota ? <p className="mt-6 font-maquina text-[40px]" style={{ color: paleta.destaque }}>{nota1(fav.nota)} ★</p> : null}
                   </div>

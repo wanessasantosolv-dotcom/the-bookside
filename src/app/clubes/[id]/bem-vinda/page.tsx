@@ -11,6 +11,7 @@ import { AdicionarLido } from "@/components/clube/Estante";
 import { FotoDoClube, ICONE_DA_ABA } from "@/components/clube/Topo";
 import { marcarMarca, marcarProgresso, sugerir } from "@/lib/clubes";
 import { lerIdentidade } from "@/lib/identidade";
+import { tituloLimpo } from "@/lib/titulo-limpo";
 
 const botao = "min-h-12 w-full rounded-pill bg-bordo text-[15px] font-semibold text-creme disabled:opacity-50";
 const botaoLeve = "min-h-12 w-full rounded-pill text-[15px] font-semibold text-bordo disabled:opacity-50";
@@ -114,7 +115,7 @@ export default function BemVindaPage() {
               <CapaAuto livro={lendo.livro} className="h-24 w-16 flex-none rounded-[4px] shadow-sm" />
               <div className="min-w-0">
                 <p className="text-[12px] font-semibold text-cinza">Lendo agora</p>
-                <p className="font-revista text-[22px] leading-tight text-ameixa">{lendo.livro.titulo}</p>
+                <p className="font-revista text-[22px] leading-tight text-ameixa">{tituloLimpo(lendo.livro.titulo)}</p>
                 <p className="text-[13px] text-cinza">{lendo.livro.autor}</p>
               </div>
             </div>

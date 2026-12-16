@@ -41,6 +41,7 @@ import {
   useConsulta,
   useMeuId,
 } from "@/lib/social";
+import { tituloLimpo } from "@/lib/titulo-limpo";
 
 /** "vocês duas": o match com essa leitora, no perfil dela */
 function SecaoMatch({
@@ -64,7 +65,7 @@ function SecaoMatch({
             <li key={l.id} className="w-[52px] flex-none">
               <Link href={`/livro/${l.id}`}>
                 <CapaLivro
-                  titulo={l.titulo}
+                  titulo={tituloLimpo(l.titulo)}
                   capa={l.capa}
                   cor={corDoLivro(l.id)}
                   className="w-full [&>span:last-child]:hidden"

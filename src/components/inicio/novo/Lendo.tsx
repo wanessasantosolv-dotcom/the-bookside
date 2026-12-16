@@ -16,6 +16,7 @@ import { livroNaEstante } from "@/lib/identidade-livro";
 import { usePerfil, type LivroSalvo } from "@/lib/perfil-store";
 import { atualizarValor, percentualDoLivro, registroDoLivro, rotuloDoProgresso, salvarRegistro } from "@/lib/progresso-pessoal";
 import { nomeDe, useConsulta, useMeuId } from "@/lib/social";
+import { tituloLimpo } from "@/lib/titulo-limpo";
 
 /* O que a pessoa está lendo: um cartão de cor forte por livro, com foco e registro à mão. */
 
@@ -37,8 +38,8 @@ function Registrar({ l, aoFechar, aoTerminar }: { l: LivroSalvo; aoFechar: () =>
   return (
     <PainelContextual titulo={simples ? "em que página você parou?" : "registrar leitura"} aoFechar={aoFechar}>
       <div className="mt-3 flex items-center gap-3">
-        <CapaLivro titulo={l.titulo} capa={l.capa} cor={corDoLivro(l.id)} className={`w-12 ${capaLisa}`} />
-        <p className="min-w-0 font-revista text-[21px] leading-tight">{l.titulo}</p>
+        <CapaLivro titulo={tituloLimpo(l.titulo)} capa={l.capa} cor={corDoLivro(l.id)} className={`w-12 ${capaLisa}`} />
+        <p className="min-w-0 font-revista text-[21px] leading-tight">{tituloLimpo(l.titulo)}</p>
       </div>
       {simples ? (
         <div className="pt-5">
@@ -101,7 +102,7 @@ function usePassos(l: LivroSalvo) {
       <Registrar l={l} aoFechar={() => setPasso(null)} aoTerminar={() => setPasso("terminei")} />
     ) : passo === "terminei" ? (
       <PerguntaTermino
-        titulo={l.titulo}
+        titulo={tituloLimpo(l.titulo)}
         autor={l.autor}
         capa={l.capa}
         anterior={l}
@@ -133,11 +134,11 @@ function Cartao({ l, cor, junto }: { l: LivroSalvo; cor: string; junto?: Context
   const rotulo = rotuloDoProgresso(l).replace(/^./, (c) => c.toLowerCase());
   return (
     <article className="flex w-full gap-3.5 rounded-[20px] p-4 max-[380px]:gap-2.5 max-[380px]:p-3 lg:gap-[26px] lg:rounded-[24px] lg:p-[26px]" style={{ background: cor, color: CREME }}>
-      <Link href={`/livro/${l.id}`} aria-label={`abrir ${l.titulo}`} className="w-[72px] flex-none self-start max-[380px]:w-14 lg:w-[138px]">
-        <CapaLivro titulo={l.titulo} capa={l.capa} cor={corDoLivro(l.id)} carregarLogo className={`w-full ${capaLisa}`} />
+      <Link href={`/livro/${l.id}`} aria-label={`abrir ${tituloLimpo(l.titulo)}`} className="w-[72px] flex-none self-start max-[380px]:w-14 lg:w-[138px]">
+        <CapaLivro titulo={tituloLimpo(l.titulo)} capa={l.capa} cor={corDoLivro(l.id)} carregarLogo className={`w-full ${capaLisa}`} />
       </Link>
       <div className="flex min-w-0 flex-1 flex-col">
-        <div className="flex items-start gap-1"><Link href={`/livro/${l.id}`} className={`min-w-0 flex-1 line-clamp-2 font-revista leading-[1.15] ${l.titulo.length > 24 ? "text-[16px] lg:text-[26px]" : "text-[18px] lg:text-[32px]"}`}>{l.titulo}</Link><button type="button" onClick={opcoes} aria-label={`opções de leitura de ${l.titulo}`} className="grid size-10 -mt-2 -mr-2 shrink-0 place-items-center rounded-full hover:bg-white/15"><svg aria-hidden width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button></div>
+        <div className="flex items-start gap-1"><Link href={`/livro/${l.id}`} className={`min-w-0 flex-1 line-clamp-2 font-revista leading-[1.15] ${l.titulo.length > 24 ? "text-[16px] lg:text-[26px]" : "text-[18px] lg:text-[32px]"}`}>{tituloLimpo(l.titulo)}</Link><button type="button" onClick={opcoes} aria-label={`opções de leitura de ${tituloLimpo(l.titulo)}`} className="grid size-10 -mt-2 -mr-2 shrink-0 place-items-center rounded-full hover:bg-white/15"><svg aria-hidden width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button></div>
         <p className="mt-1.5 truncate text-[13px] opacity-85 lg:text-[16px]">{l.autor}</p>
         {junto?.length ? <div className="mt-1.5 flex flex-wrap gap-1.5">{junto.map((c) => <Link key={c.href} href={c.href} className="max-w-full truncate rounded-full border border-current px-2 py-1 text-[11px] opacity-90">{c.nome}</Link>)}</div> : null}
         <div className="mt-auto pt-5 lg:pt-6">
@@ -153,7 +154,7 @@ function Cartao({ l, cor, junto }: { l: LivroSalvo; cor: string; junto?: Context
             <div className="ml-auto flex max-w-full flex-wrap items-center justify-end gap-1.5 whitespace-nowrap lg:gap-2.5">
               <Link
                 href={`/story?tipo=lendo&livro=${encodeURIComponent(l.id)}`}
-                aria-label={`compartilhar progresso de ${l.titulo}`}
+                aria-label={`compartilhar progresso de ${tituloLimpo(l.titulo)}`}
                 title="compartilhar progresso"
                 className="group grid size-9 flex-none place-items-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2"
                 style={{ color: MANTEIGA }}
@@ -162,13 +163,13 @@ function Cartao({ l, cor, junto }: { l: LivroSalvo; cor: string; junto?: Context
                   <svg aria-hidden width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M13 5h6v6M19 5l-9 9M10 5H7a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3" /></svg>
                 </span>
               </Link>
-              <Link href={`/foco?livro=${encodeURIComponent(l.id)}`} aria-label={`iniciar foco com ${l.titulo}`} className="group flex h-11 items-center">
+              <Link href={`/foco?livro=${encodeURIComponent(l.id)}`} aria-label={`iniciar foco com ${tituloLimpo(l.titulo)}`} className="group flex h-11 items-center">
                 <span className="flex h-[30px] items-center gap-1 rounded-full bg-white/15 pr-2.5 pl-2 max-lg:gap-1 max-lg:px-2 max-lg:text-xs transition-colors group-hover:bg-white/25 group-active:bg-white/30">
                   <svg aria-hidden width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.2c0-.8.9-1.3 1.6-.9l12 7.8c.6.4.6 1.4 0 1.8l-12 7.8c-.7.4-1.6 0-1.6-.9z" /></svg>
                   foco
                 </span>
               </Link>
-              <button type="button" onClick={registrar} aria-label={`registrar leitura de ${l.titulo}, ${rotulo}`} className="group flex h-11 items-center">
+              <button type="button" onClick={registrar} aria-label={`registrar leitura de ${tituloLimpo(l.titulo)}, ${rotulo}`} className="group flex h-11 items-center">
                 <span className="flex h-[30px] items-center gap-1 rounded-full pr-3 pl-2.5 max-[380px]:gap-1 max-[380px]:px-2 max-[380px]:text-xs" style={{ background: MANTEIGA, color: cor }}>
                   <Estrela className="size-3.5 transition-transform duration-500 group-hover:rotate-[103deg] group-active:rotate-[103deg] motion-reduce:transition-none" />
                   registrar
@@ -252,7 +253,7 @@ function Carrossel({ lendo, junto }: { lendo: LivroSalvo[]; junto: Map<string, C
         <div className="-mb-2 flex items-center justify-center">
           {seta(-1)}
           {lendo.map((l, i) => (
-            <button key={l.id} type="button" onClick={() => ir(i)} aria-label={`mostrar ${l.titulo}`} aria-current={i === atual ? "true" : undefined} className="grid h-7 min-w-6 place-items-center">
+            <button key={l.id} type="button" onClick={() => ir(i)} aria-label={`mostrar ${tituloLimpo(l.titulo)}`} aria-current={i === atual ? "true" : undefined} className="grid h-7 min-w-6 place-items-center">
               <span className={`block h-1.5 rounded-full transition-all motion-reduce:transition-none ${i === atual ? "w-5 bg-bordo" : "w-1.5 bg-bege"}`} />
             </button>
           ))}

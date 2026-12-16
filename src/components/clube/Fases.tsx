@@ -41,6 +41,7 @@ import {
 import { FichaDoClube } from "@/components/clube/FichaDoClube";
 import { usePerfil } from "@/lib/perfil-store";
 import { publicarAtividade, useConsulta } from "@/lib/social";
+import { tituloLimpo } from "@/lib/titulo-limpo";
 
 // ───────── peças pequenas ─────────
 
@@ -71,7 +72,7 @@ function LivroGrande({ l, sobre }: { l: LivroDoClube; sobre?: string }) {
       <CapaAuto livro={l.livro} className="h-[108px] w-[72px] flex-none rounded-[4px] shadow-sm" />
       <div className="min-w-0">
         {sobre ? <p className={rotulo}>{sobre}</p> : null}
-        <h2 className="mt-0.5 font-revista text-[24px] leading-tight text-ameixa">{l.livro.titulo}</h2>
+        <h2 className="mt-0.5 font-revista text-[24px] leading-tight text-ameixa">{tituloLimpo(l.livro.titulo)}</h2>
         <p className="mt-0.5 text-[13px] text-cinza">{l.livro.autor}</p>
       </div>
     </div>
@@ -192,7 +193,7 @@ export function OrdemDoRodizio({ titulo, compacto }: { titulo?: string; compacto
                   {marca ? <span className={`text-[12px] font-semibold text-bordo ${compacto ? "ml-1.5 !text-[11px]" : "ml-2"}`}>{marca}</span> : null}
                 </p>
                 <p className="truncate text-[12px] text-cinza">{livro ? livro.livro.titulo : "ainda não escolheu"}</p>
-                {escolheuAtual && proximo && !compacto ? <p className="truncate text-[12px] text-cinza">na próxima vez: {proximo.livro.titulo}</p> : null}
+                {escolheuAtual && proximo && !compacto ? <p className="truncate text-[12px] text-cinza">na próxima vez: {tituloLimpo(proximo.livro.titulo)}</p> : null}
               </div>
               {livro && !compacto ? <CapaAuto livro={livro.livro} className="h-12 w-8 flex-none rounded-[2px]" /> : null}
               {organizo && ids.length > 1 ? (
@@ -313,7 +314,7 @@ export function FaseEscolher() {
         await publicarAtividade({
           tipo: "clube",
           livro: l.livro,
-          texto: `sorteou a próxima leitura: ${l.livro.titulo}`,
+          texto: `sorteou a próxima leitura: ${tituloLimpo(l.livro.titulo)}`,
           clube_id: clube.id,
           sorteio: { ids: sugeridos.map((x) => x.id), escolhido: l.id },
         }).catch(() => {});
@@ -409,7 +410,7 @@ export function FaseEscolher() {
           </div>
         ) : naRoda ? (
           <button type="button" onClick={() => setBuscando("meu")} className={`${botaoLeve} mt-4 w-full`}>
-            {minha ? `Trocar o meu livro · ${minha.livro.titulo}` : "Escolher o meu livro"}
+            {minha ? `Trocar o meu livro · ${tituloLimpo(minha.livro.titulo)}` : "Escolher o meu livro"}
           </button>
         ) : null}
 
@@ -461,7 +462,7 @@ export function FaseEscolher() {
               <li key={l.id} className="flex items-center gap-3 py-3">
                 <CapaAuto livro={l.livro} className="h-14 w-10 flex-none rounded-[3px]" />
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-[14px] font-semibold text-tinta">{l.livro.titulo}</p>
+                  <p className="truncate text-[14px] font-semibold text-tinta">{tituloLimpo(l.livro.titulo)}</p>
                   <p className="truncate text-[12px] text-cinza">
                     {l.livro.autor}
                     {l.sugerido_por ? ` · por ${l.sugerido_por === eu ? "você" : nome(l.sugerido_por)}` : ""}
@@ -475,7 +476,7 @@ export function FaseEscolher() {
                   <button
                     type="button"
                     aria-pressed={votei}
-                    aria-label={`${votei ? "Tirar voto de" : "Votar em"} ${l.livro.titulo}`}
+                    aria-label={`${votei ? "Tirar voto de" : "Votar em"} ${tituloLimpo(l.livro.titulo)}`}
                     onClick={() => alternarVoto(l)}
                     className={`min-h-10 min-w-[64px] rounded-pill border px-3 text-[13px] font-semibold ${votei ? "border-bordo bg-bordo text-creme" : "border-bordo/40 text-bordo"}`}
                   >
@@ -578,7 +579,7 @@ export function FaseEscolher() {
                     onClick={() => setEscolhido(l.id)}
                     className={`min-h-10 rounded-pill border px-3 text-[13px] font-semibold ${alvo.id === l.id ? "border-bordo bg-bordo text-creme" : "border-bordo/40 text-bordo"}`}
                   >
-                    {l.livro.titulo}
+                    {tituloLimpo(l.livro.titulo)}
                   </button>
                 ))}
               </div>
@@ -586,7 +587,7 @@ export function FaseEscolher() {
           ) : null}
           <p className="text-[13px] text-tinta">
             {jeito === "votacao" ? "Mais votado: " : jeito === "sorteio" ? (sorteado ? "A roleta escolheu: " : "Única sugestão: ") : "Escolhido: "}
-            <b className="font-semibold">{alvo.livro.titulo}</b>
+            <b className="font-semibold">{tituloLimpo(alvo.livro.titulo)}</b>
           </p>
           <div className="mt-3">
             <AteQuando valor={prazo} aoMudar={setPrazo} />
@@ -705,7 +706,7 @@ export function MeuProgresso({ l }: { l: LivroDoClube }) {
       <button type="button" disabled={ocupado} onClick={() => setPerguntarTermino(true)} className={`${link} mt-1`}>
         Terminei o livro
       </button>
-      {perguntarTermino ? <PerguntaTermino titulo={l.livro.titulo} autor={l.livro.autor} capa={l.livro.capa} anterior={pessoal} onCancelar={() => setPerguntarTermino(false)} onConfirmar={(t) => void salvar(true, t)} /> : null}
+      {perguntarTermino ? <PerguntaTermino titulo={tituloLimpo(l.livro.titulo)} autor={l.livro.autor} capa={l.livro.capa} anterior={pessoal} onCancelar={() => setPerguntarTermino(false)} onConfirmar={(t) => void salvar(true, t)} /> : null}
       {erro ? <p role="alert" className="text-[13px] text-erro">Não deu para salvar. Tente de novo.</p> : null}
     </div>
   );
@@ -732,7 +733,7 @@ function MarcarEncontro({ aoFechar, editar }: { aoFechar: () => void; editar?: E
     setErro(false);
     try {
       if (editar) await desmarcarEncontro(editar.id);
-      await marcarEncontro(clube.id, { titulo: lendo ? `Encontro: ${lendo.livro.titulo}` : "Encontro do clube", quando: new Date(`${data}T${h}:00`).toISOString(), local });
+      await marcarEncontro(clube.id, { titulo: lendo ? `Encontro: ${tituloLimpo(lendo.livro.titulo)}` : "Encontro do clube", quando: new Date(`${data}T${h}:00`).toISOString(), local });
       recarregar();
       aoFechar();
     } catch {
@@ -783,7 +784,7 @@ function EncerrarLeitura({ texto = "Encerrar leitura" }: { texto?: string }) {
     );
   return (
     <div className="mt-2 rounded-xl bg-creme p-3 text-[13px] text-tinta">
-      <p>{lendo.livro.titulo} vai para os lidos e o clube volta a escolher.</p>
+      <p>{tituloLimpo(lendo.livro.titulo)} vai para os lidos e o clube volta a escolher.</p>
       <div className="mt-2 flex gap-2">
         <button
           type="button"
@@ -886,7 +887,7 @@ export function AjustesDaLeitura({ aoFechar }: { aoFechar: () => void }) {
   const item = "block min-h-11 w-full px-3 text-left text-[14px] text-ameixa hover:bg-creme-quente focus-visible:bg-creme-quente";
   if (abrindo === "prazo") return <PainelContextual titulo="prazo da leitura" aoFechar={aoFechar}><MudarPrazo l={lendo} aoFechar={aoFechar} /></PainelContextual>;
   if (abrindo === "encerrar") return <PainelContextual titulo="encerrar leitura" aoFechar={aoFechar}><EncerrarLeitura /></PainelContextual>;
-  if (abrindo === "capa") return <TrocarCapa titulo={lendo.livro.titulo} autor={lendo.livro.autor} atual={lendo.livro.capa} onFechar={aoFechar} onEscolher={async nova => { try { await trocarCapaNoClube(lendo, nova); recarregar(); aoFechar(); } catch { setErro(true); setAbrindo(null); } }} />;
+  if (abrindo === "capa") return <TrocarCapa titulo={tituloLimpo(lendo.livro.titulo)} autor={lendo.livro.autor} atual={lendo.livro.capa} onFechar={aoFechar} onEscolher={async nova => { try { await trocarCapaNoClube(lendo, nova); recarregar(); aoFechar(); } catch { setErro(true); setAbrindo(null); } }} />;
   return <div ref={ref} role="group" aria-label="Opções da leitura" className="absolute right-0 top-full z-30 w-[220px] overflow-hidden rounded-xl border border-linha bg-papel py-1 shadow-lg">
     <button type="button" className={item} onClick={() => setAbrindo("prazo")}>{lendo.prazo ? "Mudar prazo" : "Colocar prazo"}</button><button type="button" className={item} onClick={() => setAbrindo("capa")}>Trocar capa</button><button type="button" className={`${item} border-t border-linha !text-bordo`} onClick={() => setAbrindo("encerrar")}>Encerrar leitura</button>{erro ? <p role="alert" className="px-3 py-2 text-xs text-erro">A capa não salvou.</p> : null}
   </div>;
@@ -1233,7 +1234,7 @@ export function NotaPendente() {
     <Cartao className="bg-creme">
       <div className="flex items-start justify-between gap-3">
         <p className="text-[14px] text-tinta">
-          Como foi <b className="font-semibold">{ultimo.livro.titulo}</b>?
+          Como foi <b className="font-semibold">{tituloLimpo(ultimo.livro.titulo)}</b>?
         </p>
         <button type="button" onClick={() => setFechado(true)} aria-label="Agora não" className="-mt-1 min-h-9 px-1 text-[13px] font-semibold text-cinza">
           Agora não

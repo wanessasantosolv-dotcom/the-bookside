@@ -11,6 +11,7 @@ import { Icone, MenuDeAcoes, type AcaoDoMenu } from "@/components/estantes/Bibli
 import { corDoLivro } from "@/lib/cores";
 import { traduzirGenero } from "@/lib/generos";
 import { usePerfil, type LivroSalvo } from "@/lib/perfil-store";
+import { tituloLimpo } from "@/lib/titulo-limpo";
 
 // ───────── regras ─────────
 
@@ -80,9 +81,9 @@ function Nota({ nota, grande }: { nota?: number; grande?: boolean }) {
 
 function Capa({ l, largura }: { l: LivroSalvo; largura: string }) {
   return (
-    <Link href={`/livro/${l.id}`} aria-label={`abrir ${l.titulo}`} className={`block flex-none ${largura}`}>
+    <Link href={`/livro/${l.id}`} aria-label={`abrir ${tituloLimpo(l.titulo)}`} className={`block flex-none ${largura}`}>
       <CapaLivro
-        titulo={l.titulo}
+        titulo={tituloLimpo(l.titulo)}
         capa={l.capa}
         cor={corDoLivro(l.id)}
         className="w-full !rounded-[2px] !shadow-[1px_2px_5px_-2px_rgba(43,20,32,.3)] [&>span:last-child]:hidden"
@@ -158,7 +159,7 @@ function Resenha({ l, modo, acoes }: { l: LivroSalvo; modo: Modo; acoes: AcaoDoM
         <div className="min-w-0">
           <div className="flex flex-wrap items-baseline gap-x-3">
             <Link href={`/livro/${l.id}`} className="font-revista text-[18px] leading-tight text-bordo hover:underline">
-              {l.titulo}
+              {tituloLimpo(l.titulo)}
             </Link>
             <span className="text-[12px] text-cinza">{l.autor}</span>
           </div>
@@ -168,7 +169,7 @@ function Resenha({ l, modo, acoes }: { l: LivroSalvo; modo: Modo; acoes: AcaoDoM
           </div>
           <ComSpoiler spoiler={l.resenhaSpoiler}><p className="mt-1.5 line-clamp-2 text-[13px] leading-relaxed text-tinta-suave">{l.resenha}</p></ComSpoiler>
         </div>
-        <MenuDeAcoes semTexto rotulo={`ações da resenha de ${l.titulo}`} acoes={acoes} />
+        <MenuDeAcoes semTexto rotulo={`ações da resenha de ${tituloLimpo(l.titulo)}`} acoes={acoes} />
       </li>
     );
   }
@@ -179,7 +180,7 @@ function Resenha({ l, modo, acoes }: { l: LivroSalvo; modo: Modo; acoes: AcaoDoM
         <Capa l={l} largura="w-[72px] lg:col-start-1 lg:w-[100px]" />
         <div className="min-w-0 lg:col-start-2">
           <Link href={`/livro/${l.id}`} className="block font-revista text-[21px] leading-[1.15] text-bordo hover:underline lg:text-[24px]">
-            {l.titulo}
+            {tituloLimpo(l.titulo)}
           </Link>
           <p className="mt-1.5 text-[13px] text-tinta-suave">{l.autor}</p>
           {l.paginas ? <p className="mt-1 hidden text-[12px] text-cinza lg:block">{l.paginas} páginas</p> : null}
@@ -204,7 +205,7 @@ function Resenha({ l, modo, acoes }: { l: LivroSalvo; modo: Modo; acoes: AcaoDoM
           </div>
         </div>
         <div className="col-start-3 row-start-1 justify-self-end lg:col-start-4">
-          <MenuDeAcoes semTexto rotulo={`ações da resenha de ${l.titulo}`} acoes={acoes} />
+          <MenuDeAcoes semTexto rotulo={`ações da resenha de ${tituloLimpo(l.titulo)}`} acoes={acoes} />
         </div>
       </div>
     </li>
@@ -219,7 +220,7 @@ function Destaque({ l, acoes }: { l: LivroSalvo; acoes: AcaoDoMenu[] }) {
         <div className="min-w-0">
           <p className="text-[11px] font-bold tracking-[.14em] text-bordo uppercase">Em destaque</p>
           <Link href={`/livro/${l.id}`} className="mt-1.5 block font-revista text-[24px] leading-[1.1] text-bordo hover:underline lg:text-[30px]">
-            {l.titulo}
+            {tituloLimpo(l.titulo)}
           </Link>
           <p className="mt-1 text-[13px] text-tinta-suave">{l.autor}</p>
           <div className="mt-2">
@@ -229,7 +230,7 @@ function Destaque({ l, acoes }: { l: LivroSalvo; acoes: AcaoDoMenu[] }) {
             <ComSpoiler spoiler={l.resenhaSpoiler}><Texto texto={l.resenha ?? ""} linhas={3} /></ComSpoiler>
           </div>
         </div>
-        <MenuDeAcoes semTexto rotulo={`ações da resenha de ${l.titulo}`} acoes={acoes} />
+        <MenuDeAcoes semTexto rotulo={`ações da resenha de ${tituloLimpo(l.titulo)}`} acoes={acoes} />
         <div className="col-span-3 mt-4 lg:hidden">
           <ComSpoiler spoiler={l.resenhaSpoiler}><Texto texto={l.resenha ?? ""} linhas={3} /></ComSpoiler>
         </div>
@@ -316,7 +317,7 @@ export function ResenhasLista() {
   const filtradas = resenhas
     .filter(
       (l) =>
-        (!q || semAcento(`${l.titulo} ${l.autor} ${l.resenha ?? ""}`).includes(q)) &&
+        (!q || semAcento(`${tituloLimpo(l.titulo)} ${l.autor} ${l.resenha ?? ""}`).includes(q)) &&
         passaNota(l, nota) &&
         (genero === "todos" || generoDe(l) === genero) &&
         (ano === "todos" || l.lidoEm?.startsWith(ano)),
@@ -342,7 +343,7 @@ export function ResenhasLista() {
 
   const compartilhar = async (l: LivroSalvo) => {
     const url = `${window.location.origin}/livro/${l.id}`;
-    const texto = `Minha resenha de ${l.titulo}, de ${l.autor}${l.nota ? ` · ${numero(l.nota)}★` : ""}`;
+    const texto = `Minha resenha de ${tituloLimpo(l.titulo)}, de ${l.autor}${l.nota ? ` · ${numero(l.nota)}★` : ""}`;
     try {
       if (navigator.share) await navigator.share({ title: l.titulo, text: texto, url });
       else {
@@ -460,7 +461,7 @@ export function ResenhasLista() {
                 <Capa l={l} largura="w-[36px]" />
                 <div className="min-w-0">
                   <Link href={`/livro/${l.id}`} className="block truncate font-revista text-[16px] text-bordo hover:underline">
-                    {l.titulo}
+                    {tituloLimpo(l.titulo)}
                   </Link>
                   <span className="flex flex-wrap items-center gap-x-3 text-[12px] text-cinza">
                     {l.autor}

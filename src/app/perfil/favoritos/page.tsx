@@ -21,6 +21,7 @@ import { corDoLivro } from "@/lib/cores";
 import { useVoltar } from "@/lib/navegacao";
 import { usePerfil, type LivroSalvo } from "@/lib/perfil-store";
 import { semPublicar } from "@/lib/social";
+import { tituloLimpo } from "@/lib/titulo-limpo";
 
 const MAXIMO = 6;
 
@@ -57,7 +58,7 @@ function Escolha({ inicial }: { inicial: string[] }) {
           ),
       )
       .filter(
-        (l) => !limpo || semAcento(`${l.titulo} ${l.autor}`).includes(limpo),
+        (l) => !limpo || semAcento(`${tituloLimpo(l.titulo)} ${l.autor}`).includes(limpo),
       );
   }, [livros, limpo]);
 
@@ -141,7 +142,7 @@ function Escolha({ inicial }: { inicial: string[] }) {
                   {l ? (
                     <>
                       <CapaLivro
-                        titulo={l.titulo}
+                        titulo={tituloLimpo(l.titulo)}
                         capa={l.capa}
                         cor={corDoLivro(l.id)}
                         className="w-full"
@@ -149,7 +150,7 @@ function Escolha({ inicial }: { inicial: string[] }) {
                       <button
                         type="button"
                         onClick={() => alternar(l.id)}
-                        aria-label={`tirar ${l.titulo} dos favoritos`}
+                        aria-label={`tirar ${tituloLimpo(l.titulo)} dos favoritos`}
                         className="absolute -top-2 -right-2 flex size-7 items-center justify-center rounded-full border-2 border-creme bg-bordo text-sm leading-none text-creme"
                       >
                         ×
@@ -227,7 +228,7 @@ function Escolha({ inicial }: { inicial: string[] }) {
                         onChange={() => alternar(l.id)}
                       />
                       <CapaLivro
-                        titulo={l.titulo}
+                        titulo={tituloLimpo(l.titulo)}
                         capa={l.capa}
                         cor={corDoLivro(l.id)}
                         className={`w-full ${on ? "ring-2 ring-bordo ring-offset-2 ring-offset-creme" : ""}`}
@@ -243,7 +244,7 @@ function Escolha({ inicial }: { inicial: string[] }) {
                         ✓
                       </span>
                       <span className="mt-1.5 block truncate text-[12px] font-medium">
-                        {l.titulo}
+                        {tituloLimpo(l.titulo)}
                       </span>
                       <span className="block truncate text-[11px] text-cinza">
                         {l.status === "lido"
@@ -288,14 +289,14 @@ function Escolha({ inicial }: { inicial: string[] }) {
                         className="flex w-full items-center gap-3 px-3 py-2.5 text-left hover:bg-rosa-fundo/50"
                       >
                         <CapaLivro
-                          titulo={l.titulo}
+                          titulo={tituloLimpo(l.titulo)}
                           capa={l.capa}
                           cor={l.cor}
                           className="w-9 flex-none [&>span:last-child]:hidden"
                         />
                         <span className="min-w-0 flex-1">
                           <span className="block truncate text-sm font-semibold">
-                            {l.titulo}
+                            {tituloLimpo(l.titulo)}
                           </span>
                           <span className="block truncate text-xs text-cinza">
                             {l.autor}

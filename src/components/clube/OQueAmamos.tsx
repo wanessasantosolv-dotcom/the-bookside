@@ -5,6 +5,7 @@ import { CapaAuto } from "@/components/CapaAuto";
 import { useClube } from "@/components/clube/Contexto";
 import { fichasComAntigas, fichasDoClube, type Ficha } from "@/lib/clubes";
 import { useConsulta } from "@/lib/social";
+import { tituloLimpo } from "@/lib/titulo-limpo";
 
 /** os três livros com as maiores médias: o que o clube amou: as maiores médias, sem escolha à mão */
 export function useAmados() {
@@ -31,7 +32,7 @@ export function OQueAmamos() {
       <ul className="grid max-w-[360px] grid-cols-3 gap-3">
         {amados.map((l) => (
           <li key={l.id}>
-            <Link href={`/clubes/${clube.id}/livro/${l.id}`} aria-label={l.livro.titulo} className="block">
+            <Link href={`/clubes/${clube.id}/livro/${l.id}`} aria-label={tituloLimpo(l.livro.titulo)} className="block">
               <CapaAuto livro={l.livro} className="aspect-[2/3] w-full rounded-[5px] shadow-sm" />
             </Link>
           </li>

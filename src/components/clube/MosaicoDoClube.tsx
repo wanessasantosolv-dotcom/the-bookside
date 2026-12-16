@@ -12,6 +12,7 @@ import type { LivroDoClube } from "@/lib/clubes";
 import { generoGenerico, useClassificacoes } from "@/lib/generos";
 import type { Pais } from "@/lib/nacionalidade";
 import type { LivroSalvo } from "@/lib/perfil-store";
+import { tituloLimpo } from "@/lib/titulo-limpo";
 
 const semGeneroBase = () => undefined;
 const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
@@ -149,7 +150,7 @@ export function MosaicoDoClube({ lidos, notas, paises, conversa, ano, encontros 
           <ul>
             {comNota.slice(-8).map((x) => (
               <li key={x.l.id} className="flex h-7 items-center gap-3">
-                <Link href={href(x.l)} className="w-[96px] flex-none truncate text-[12px] text-tinta">{x.l.livro.titulo}</Link>
+                <Link href={href(x.l)} className="w-[96px] flex-none truncate text-[12px] text-tinta">{tituloLimpo(x.l.livro.titulo)}</Link>
                 <span className="relative h-full flex-1">
                   <span aria-hidden className="absolute inset-x-0 top-1/2 h-px bg-linha" />
                   {x.n.map(([id, v], i) => (

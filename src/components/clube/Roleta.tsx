@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { CapaAuto } from "@/components/CapaAuto";
 import type { LivroDoClube } from "@/lib/clubes";
+import { tituloLimpo } from "@/lib/titulo-limpo";
 
 const FATIAS = ["#ECAABB", "#D5DD76", "#8297D1", "#F1DFA0", "#692536", "#59634F"];
 
@@ -58,7 +59,7 @@ export function Roleta({ livros, aoSortear }: { livros: LivroDoClube[]; aoSortea
                 {comCapa ? (
                   <CapaAuto livro={l.livro} className="w-full shadow-[0_3px_8px_-3px_rgba(56,37,44,.55)] [&>span:last-child]:hidden" />
                 ) : (
-                  <span className="block truncate text-center font-revista text-[10px] text-ameixa">{l.livro.titulo}</span>
+                  <span className="block truncate text-center font-revista text-[10px] text-ameixa">{tituloLimpo(l.livro.titulo)}</span>
                 )}
               </span>
             </span>
@@ -71,7 +72,7 @@ export function Roleta({ livros, aoSortear }: { livros: LivroDoClube[]; aoSortea
       <p aria-live="polite" className="mt-5 min-h-6 text-[14px] text-tinta">
         {saiu ? (
           <>
-            Saiu <span className="font-revista text-[18px] text-ameixa">{saiu.livro.titulo}</span>
+            Saiu <span className="font-revista text-[18px] text-ameixa">{tituloLimpo(saiu.livro.titulo)}</span>
           </>
         ) : girando ? (
           "Girando…"

@@ -11,6 +11,7 @@ import { anoDe } from "@/components/clube/Conquistas";
 import { adicionarLidoAoClube, fichasDoClube, type Ficha, type LivroDoClube } from "@/lib/clubes";
 import { ehAviso } from "@/lib/conversa";
 import { atividadesDoClube, useConsulta } from "@/lib/social";
+import { tituloLimpo } from "@/lib/titulo-limpo";
 
 /** Quem organiza monta o histórico: um livro que o clube leu antes de usar o app. */
 export function AdicionarLido({ rotulo = "+ Adicionar livro já lido", className = "min-h-11 text-[13px] font-semibold text-bordo", aoAdicionar }: { rotulo?: string; className?: string; aoAdicionar?: (l: LivroDoClube["livro"]) => void }) {
@@ -56,7 +57,7 @@ export function AdicionarLido({ rotulo = "+ Adicionar livro já lido", className
   return (
     <div className="mt-3 rounded-2xl border border-linha bg-creme-quente p-4">
       <p className="text-[14px] text-tinta">
-        <b className="font-semibold">{livro.titulo}</b> <span className="text-cinza">· {livro.autor}</span>
+        <b className="font-semibold">{tituloLimpo(livro.titulo)}</b> <span className="text-cinza">· {livro.autor}</span>
       </p>
       <label className="mt-3 block">
         <span className="text-[12px] font-semibold text-cinza">Quando o clube terminou</span>
@@ -121,7 +122,7 @@ export function Lidos() {
             <li key={l.id}>
               <Link href={`/clubes/${l.clube_id}/livro/${l.id}`} className="block">
               <CapaAuto livro={l.livro} className="aspect-[2/3] w-full rounded-[4px] shadow-sm" />
-              <p className="mt-1.5 line-clamp-2 text-[12px] font-semibold leading-snug text-tinta">{l.livro.titulo}</p>
+              <p className="mt-1.5 line-clamp-2 text-[12px] font-semibold leading-snug text-tinta">{tituloLimpo(l.livro.titulo)}</p>
               <p className="text-[11px] text-cinza">
                 {m !== null ? `★ ${m.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}` : "sem notas"}
                 {l.encerrado_em ? ` · ${new Date(l.encerrado_em).toLocaleDateString("pt-BR", { month: "short", year: "2-digit" }).replace(".", "")}` : ""}

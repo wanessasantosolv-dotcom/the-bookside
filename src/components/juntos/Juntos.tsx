@@ -25,6 +25,7 @@ import { useModoEscuro } from "@/lib/modo-escuro";
 import { minhasLeiturasJuntas, recadosRecentes, vistoEm } from "@/lib/lerjunto";
 import { nomeDe, useConsulta, useMeuId } from "@/lib/social";
 import { Estrela } from "@/components/numeros/jornada/Pecas";
+import { tituloLimpo } from "@/lib/titulo-limpo";
 
 /* juntos: o que se faz com mais gente. em dupla, clubes e desafios. */
 
@@ -100,10 +101,10 @@ function Dupla({ l, eu, recados }: { l: Coread; eu: string; recados: number }) {
     <li className="min-w-0">
       <Link href={`/co-read/${l.id}`} className="block h-full rounded-[20px] p-3.5 transition-colors" style={{ backgroundColor: fundo, color: tinta }}>
         <div className="flex items-center gap-3">
-          <CapaLivro key={capa} titulo={l.livro.titulo} capa={capa} cor={corDoLivro(l.livro.id)} className="w-[52px] flex-none rounded-[4px] [&>span:last-child]:hidden" onFalha={setQuebrada} />
+          <CapaLivro key={capa} titulo={tituloLimpo(l.livro.titulo)} capa={capa} cor={corDoLivro(l.livro.id)} className="w-[52px] flex-none rounded-[4px] [&>span:last-child]:hidden" onFalha={setQuebrada} />
           <span className="min-w-0 flex-1">
             <span className="block line-clamp-2 font-revista text-[18px] leading-tight">{l.nome || l.livro.titulo}</span>
-            <span className="mt-0.5 block truncate text-[11px] opacity-75">{l.nome && l.nome !== l.livro.titulo ? `${l.livro.titulo} · ` : ""}{l.livro.autor}</span>
+            <span className="mt-0.5 block truncate text-[11px] opacity-75">{l.nome && l.nome !== l.livro.titulo ? `${tituloLimpo(l.livro.titulo)} · ` : ""}{l.livro.autor}</span>
             <span className="mt-1 block truncate text-[12px] font-medium">{nomes ? `lendo com ${nomes}` : "esperando alguém"}</span>
           </span>
           {recados ? <span className="grid h-6 min-w-6 flex-none place-items-center rounded-full px-1.5 text-[11px] font-bold" style={{ backgroundColor: tinta, color: fundo }} aria-label={`${recados} recados novos`}>{recados}</span> : null}

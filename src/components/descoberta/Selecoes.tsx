@@ -10,6 +10,7 @@ import { Fileira } from "@/components/descobrir/Secoes";
 import { CURADORIAS, type Curadoria } from "@/lib/curadorias";
 import { livrosDaCuradoria } from "@/lib/curadoria-visual";
 import { usePerfil } from "@/lib/perfil-store";
+import { tituloLimpo } from "@/lib/titulo-limpo";
 
 /** A seleção troca toda segunda. */
 export const daSemana = () => {
@@ -38,13 +39,13 @@ export function SelecaoDoMomento({ explorar }: { explorar: (q: string) => void }
           const ja = meus.has(chaveTitulo(l.titulo));
           return (
             <li key={l.id} className="flex w-[88px] shrink-0 snap-start flex-col gap-1.5 sm:w-[100px]">
-              <Link href={`/livro/${l.id}`} prefetch={false} aria-label={l.titulo} className="group block">
+              <Link href={`/livro/${l.id}`} prefetch={false} aria-label={tituloLimpo(l.titulo)} className="group block">
                 <span className="block aspect-[2/3] overflow-hidden rounded-[3px] shadow-[0_8px_16px_-10px_rgba(56,37,44,.5)] transition-transform group-hover:-translate-y-0.5 motion-reduce:transition-none">
-                  <CapaLivro titulo={l.titulo} capa={l.capa} cor={l.cor} carregarLogo={indice < 3} className="!h-full !w-full" />
+                  <CapaLivro titulo={tituloLimpo(l.titulo)} capa={l.capa} cor={l.cor} carregarLogo={indice < 3} className="!h-full !w-full" />
                 </span>
               </Link>
               <div className="min-w-0">
-                <Link href={`/livro/${l.id}`} prefetch={false} className="line-clamp-2 text-[12px] font-medium leading-snug text-[#354331] hover:underline">{l.titulo}</Link>
+                <Link href={`/livro/${l.id}`} prefetch={false} className="line-clamp-2 text-[12px] font-medium leading-snug text-[#354331] hover:underline">{tituloLimpo(l.titulo)}</Link>
                 <p className="line-clamp-1 text-[11px] text-[#46543d]">{l.autor}</p>
               </div>
               <div className="flex flex-wrap items-center gap-x-2">

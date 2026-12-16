@@ -19,6 +19,7 @@ import { usePerfil, type LivroSalvo, type Perfil } from "@/lib/perfil-store";
 import { ehCarta, type CartaId } from "@/lib/entrelinhas";
 import { useMeuId } from "@/lib/social";
 import { supabase } from "@/lib/supabase";
+import { tituloLimpo } from "@/lib/titulo-limpo";
 
 /*
  * Carteirinha persistente e quatro abas: perfil, estantes, jornada e conquistas.
@@ -86,10 +87,10 @@ function LendoAgora({ lendo, proprio }: { lendo: LivroSalvo[]; proprio: boolean 
           const pct = percentualDoLivro(l);
           return (
             <li key={l.id}>
-              <Link href={proprio ? `/livro/${l.id}/progresso` : `/livro/${l.id}`} aria-label={proprio ? `registrar leitura de ${l.titulo}` : undefined} className="flex items-center gap-3.5">
+              <Link href={proprio ? `/livro/${l.id}/progresso` : `/livro/${l.id}`} aria-label={proprio ? `registrar leitura de ${tituloLimpo(l.titulo)}` : undefined} className="flex items-center gap-3.5">
                 <span className="w-[48px] flex-none"><CapaAuto livro={l} className="w-full [&>span:last-child]:hidden" /></span>
                 <span className="min-w-0 flex-1">
-                  <span className="line-clamp-2 text-[16px] leading-tight font-medium">{l.titulo}</span>
+                  <span className="line-clamp-2 text-[16px] leading-tight font-medium">{tituloLimpo(l.titulo)}</span>
                   <span className="mt-0.5 block truncate text-[13px] text-[var(--suave)]">{l.autor}</span>
                   {pct !== null ? <span aria-hidden className="mt-2 block h-[3px] rounded-full bg-[var(--linha)]"><span className="block h-full rounded-full bg-[var(--acc)]" style={{ width: `${pct}%` }} /></span> : null}
                 </span>
@@ -110,7 +111,7 @@ function Favoritos({ favoritos, proprio, base }: { favoritos: LivroSalvo[]; prop
       <ul className={`grid gap-2.5 sm:grid-cols-6 lg:gap-3 ${favoritos.length > 4 ? "grid-cols-3" : "grid-cols-4"}`}>
         {favoritos.map((l) => (
           <li key={l.id}>
-            <Link href={`/livro/${l.id}`} aria-label={`${l.titulo}, de ${l.autor}`} className="block">
+            <Link href={`/livro/${l.id}`} aria-label={`${tituloLimpo(l.titulo)}, de ${l.autor}`} className="block">
               <CapaAuto livro={l} className="aspect-[2/3] w-full shadow-md [&>span:last-child]:hidden" />
             </Link>
           </li>
@@ -127,7 +128,7 @@ function UltimasLeituras({ lidos, href }: { lidos: LivroSalvo[]; href: string })
       <ul className="-mx-5 flex snap-x scroll-px-5 gap-2.5 overflow-x-auto px-5 pb-1 [scrollbar-width:none] lg:mx-0 lg:overflow-visible lg:px-0">
         {lidos.slice(0, 12).map((l, i) => (
           <li key={l.id} className={`w-[80px] flex-none snap-start lg:w-[88px] ${i > 5 ? "lg:hidden" : ""}`}>
-            <Link href={`/livro/${l.id}`} aria-label={`${l.titulo}${l.nota ? `, nota ${l.nota}` : ""}`} className="block">
+            <Link href={`/livro/${l.id}`} aria-label={`${tituloLimpo(l.titulo)}${l.nota ? `, nota ${l.nota}` : ""}`} className="block">
               <CapaAuto livro={l} className="aspect-[2/3] w-full [&>span:last-child]:hidden" />
               {l.nota ? <span aria-hidden className="mt-1.5 block text-[12px] whitespace-nowrap text-[var(--acc)]">{estrelas(l.nota)}</span> : null}
             </Link>
@@ -152,7 +153,7 @@ function Resenhas({ p, onTodas }: { p: Perfil; onTodas: () => void }) {
               <CapaAuto livro={l} className="w-full [&>span:last-child]:hidden" />
             </Link>
             <div className="min-w-0 flex-1">
-              <h3 className="!text-[16px] !leading-tight !font-medium"><Link href={`/livro/${l.id}`} className="hover:text-[var(--acc)]">{l.titulo}</Link></h3>
+              <h3 className="!text-[16px] !leading-tight !font-medium"><Link href={`/livro/${l.id}`} className="hover:text-[var(--acc)]">{tituloLimpo(l.titulo)}</Link></h3>
               <p className="mt-0.5 text-[13px] text-[var(--suave)]">{l.autor}{l.nota ? <span className="ml-2 text-[var(--acc)]" aria-label={`nota ${l.nota}`}>{estrelas(l.nota)}</span> : null}</p>
               <p className="mt-1.5 line-clamp-3 text-[15px] leading-[1.5] whitespace-pre-line [overflow-wrap:anywhere]">{l.resenhaSpoiler ? <Link href={`/livro/${l.id}`} className="text-[var(--suave)] underline underline-offset-4">contém spoiler, ver no livro</Link> : l.resenha}</p>
             </div>
@@ -207,7 +208,7 @@ function Afinidade({ match, favoritosDela, pessoa }: { match: Match; favoritosDe
       </div>
       <p className="mt-2 text-center font-revista text-[20px] italic">{suficiente && match.pontos >= 70 ? "Na mesma página." : "Histórias que nos aproximam."}</p>
       <div className="mt-2 flex flex-wrap justify-center gap-2">{match.emComum.length > 0 && <span className="rounded-full border border-current px-2.5 py-1 text-xs">{match.emComum.length} {match.emComum.length === 1 ? "livro em comum" : "livros em comum"}</span>}{match.generos.length > 0 && <span className="rounded-full border border-current px-2.5 py-1 text-xs">{match.generos.length} {match.generos.length === 1 ? "gênero" : "gêneros"}</span>}</div>
-      <details className="mt-2 border-t border-[color-mix(in_srgb,currentColor_40%,transparent)] pt-1"><summary className="cursor-pointer py-2 text-center text-xs font-semibold text-[var(--inverso-texto,#F4E5B5)]">Ver afinidades</summary><dl className="space-y-2 text-sm">{linhas.map(x => <div key={x.r} className="flex flex-wrap gap-x-2"><dt className="text-[var(--inverso-texto,#F4E5B5)]">{x.r}</dt><dd className="min-w-0 break-words">{x.v}</dd></div>)}</dl>{capas.length > 0 && <ul className="mt-3 flex flex-wrap justify-center gap-2">{capas.slice(0,6).map(l => <li key={l.id} className="w-[44px]"><Link href={`/livro/${l.id}`} aria-label={l.titulo}><CapaAuto livro={l} className="w-full [&>span:last-child]:hidden"/></Link></li>)}</ul>}</details>
+      <details className="mt-2 border-t border-[color-mix(in_srgb,currentColor_40%,transparent)] pt-1"><summary className="cursor-pointer py-2 text-center text-xs font-semibold text-[var(--inverso-texto,#F4E5B5)]">Ver afinidades</summary><dl className="space-y-2 text-sm">{linhas.map(x => <div key={x.r} className="flex flex-wrap gap-x-2"><dt className="text-[var(--inverso-texto,#F4E5B5)]">{x.r}</dt><dd className="min-w-0 break-words">{x.v}</dd></div>)}</dl>{capas.length > 0 && <ul className="mt-3 flex flex-wrap justify-center gap-2">{capas.slice(0,6).map(l => <li key={l.id} className="w-[44px]"><Link href={`/livro/${l.id}`} aria-label={tituloLimpo(l.titulo)}><CapaAuto livro={l} className="w-full [&>span:last-child]:hidden"/></Link></li>)}</ul>}</details>
     </section>
   );
 }
@@ -401,7 +402,7 @@ export function PerfilEditorial({
               </div>
             </div>
           ) : aba === "jornada" ? (
-            <div className="mx-auto max-w-[900px] pt-2 lg:pt-3">{proprio && p.livros.some(l => l.amei) ? <div className="mb-6"><Secao id="t-amei" nome="livros que amei" acao={<Link href="/estantes/todos?filtro=amei" className={linkSecao}>ver todos</Link>}><ul className="flex gap-2.5 overflow-x-auto pb-2">{p.livros.filter(l => l.amei).slice(0, 8).map(l => <li key={l.id} className="w-[76px] flex-none"><Link href={`/livro/${l.id}`} aria-label={l.titulo}><CapaAuto livro={l} className="aspect-[2/3] w-full [&>span:last-child]:hidden" /></Link></li>)}</ul></Secao></div> : null}{proprio ? conteudoAba.jornada : <div className="space-y-5">
+            <div className="mx-auto max-w-[900px] pt-2 lg:pt-3">{proprio && p.livros.some(l => l.amei) ? <div className="mb-6"><Secao id="t-amei" nome="livros que amei" acao={<Link href="/estantes/todos?filtro=amei" className={linkSecao}>ver todos</Link>}><ul className="flex gap-2.5 overflow-x-auto pb-2">{p.livros.filter(l => l.amei).slice(0, 8).map(l => <li key={l.id} className="w-[76px] flex-none"><Link href={`/livro/${l.id}`} aria-label={tituloLimpo(l.titulo)}><CapaAuto livro={l} className="aspect-[2/3] w-full [&>span:last-child]:hidden" /></Link></li>)}</ul></Secao></div> : null}{proprio ? conteudoAba.jornada : <div className="space-y-5">
               <Secao id="t-resumo-jornada" nome="jornada literária">
                 <dl className="grid grid-cols-3 gap-2 rounded-xl border border-[var(--linha)] p-3 text-center">
                   {[{r:"livros lidos",v:historico.livros},{r:"páginas",v:historico.paginas},{r:"resenhas",v:historico.resenhas}].map(d => <div key={d.r} className="min-w-0"><dt className="text-xs text-[var(--suave)]">{d.r}</dt><dd className="mt-1 font-display text-xl font-semibold tabular-nums">{d.v.toLocaleString("pt-BR")}</dd></div>)}

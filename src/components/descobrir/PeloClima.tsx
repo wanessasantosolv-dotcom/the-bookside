@@ -13,6 +13,7 @@ import { CURADORIAS } from "@/lib/curadorias";
 import { livrosDaCuradoria } from "@/lib/curadoria-visual";
 import { pistaDe } from "@/lib/livreiro-acervo";
 import { usePerfil } from "@/lib/perfil-store";
+import { tituloLimpo } from "@/lib/titulo-limpo";
 
 /** Prioriza a sinopse em português. A pista editorial fica como último recurso. */
 export function TextoDoLivro({ livro, grande = false }: { livro: { id: string; titulo: string; autor: string; isbn?: string; sinopse?: string }; grande?: boolean }) {
@@ -161,7 +162,7 @@ export function PeloClima({ explorar }: { explorar: (q: string) => void }) {
                 <span aria-hidden className="pointer-events-none absolute right-3 bottom-4 flex items-end">
                   {tres.map((l, k) => (
                     <span key={l.id} className="block w-[56px] sm:w-[62px] lg:w-[49px]" style={{ marginLeft: k ? -20 : 0, transform: k === 1 ? "translateY(-9px)" : `rotate(${k ? 8 : -8}deg)`, zIndex: k === 1 ? 2 : 1 }}>
-                      <CapaLivro titulo={l.titulo} capa={l.capa} cor={l.cor} carregarLogo={i < 2} className="!w-full" />
+                      <CapaLivro titulo={tituloLimpo(l.titulo)} capa={l.capa} cor={l.cor} carregarLogo={i < 2} className="!w-full" />
                     </span>
                   ))}
                 </span>
@@ -180,9 +181,9 @@ export function PeloClima({ explorar }: { explorar: (q: string) => void }) {
           <ul aria-label={`Os livros de ${clima.nome.toLowerCase()}`} className="grid grid-cols-4 gap-2.5 sm:grid-cols-5">
             {itens.map((l) => (
               <li key={l.id}>
-                <button type="button" aria-expanded={aberto === l.id} aria-label={l.titulo} onClick={() => setAberto(aberto === l.id ? null : l.id)} className={`block w-full overflow-hidden rounded-[4px] ${aberto === l.id ? "ring-2 ring-bordo ring-offset-2 ring-offset-creme" : ""}`}>
+                <button type="button" aria-expanded={aberto === l.id} aria-label={tituloLimpo(l.titulo)} onClick={() => setAberto(aberto === l.id ? null : l.id)} className={`block w-full overflow-hidden rounded-[4px] ${aberto === l.id ? "ring-2 ring-bordo ring-offset-2 ring-offset-creme" : ""}`}>
                   <span className="block aspect-[2/3]">
-                    <CapaLivro titulo={l.titulo} capa={l.capa} cor={l.cor} className="!h-full !w-full" />
+                    <CapaLivro titulo={tituloLimpo(l.titulo)} capa={l.capa} cor={l.cor} className="!h-full !w-full" />
                   </span>
                 </button>
               </li>
@@ -192,7 +193,7 @@ export function PeloClima({ explorar }: { explorar: (q: string) => void }) {
             <div className="mt-4 animate-subir rounded-2xl bg-creme-quente p-4">
               <div className="flex items-start justify-between gap-3">
                 <Link href={`/livro/${livro.id}`} prefetch={false} className="min-w-0 font-revista text-[20px] leading-tight text-bordo">
-                  {livro.titulo}
+                  {tituloLimpo(livro.titulo)}
                 </Link>
                 <button type="button" aria-label="Fechar" onClick={() => setAberto(null)} className="-mt-1 -mr-2 grid size-9 flex-none place-items-center text-[18px] text-cinza">
                   ×
@@ -205,7 +206,7 @@ export function PeloClima({ explorar }: { explorar: (q: string) => void }) {
                   type="button"
                   onClick={() => {
                     guardarLivro({ id: livro.id, titulo: livro.titulo, autor: livro.autor, capa: livro.capa, paginas: livro.paginas, genero: livro.genero, status: "quero" });
-                    setAviso(`${livro.titulo} está no seu quero ler.`);
+                    setAviso(`${tituloLimpo(livro.titulo)} está no seu quero ler.`);
                     setAberto(null);
                   }}
                   className="min-h-11 rounded-pill bg-bordo px-6 text-[14px] font-semibold text-creme"

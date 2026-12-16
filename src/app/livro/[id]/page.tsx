@@ -57,6 +57,7 @@ import {
   type LivroSalvo,
   type StatusLivro,
 } from "@/lib/perfil-store";
+import { tituloLimpo } from "@/lib/titulo-limpo";
 
 /** A ficha de leitura já preenchida, na página do livro. */
 function FichaNoLivro({ livro, onExcluir }: { livro: LivroSalvo; onExcluir: () => void }) {
@@ -399,7 +400,7 @@ export default function LivroPage() {
   const acoes = (
     <AcoesDoLivro
       id={livro.id}
-      titulo={livro.titulo}
+      titulo={tituloLimpo(livro.titulo)}
       status={status}
       amei={!!livro.amei}
       estantes={estantesProprias}
@@ -440,7 +441,7 @@ export default function LivroPage() {
                   >
                     <CapaLivro
                       key={livro.capa}
-                      titulo={livro.titulo}
+                      titulo={tituloLimpo(livro.titulo)}
                       capa={livro.capa}
                       onFalha={setCapaQuebrada}
                       carregarLogo
@@ -451,7 +452,7 @@ export default function LivroPage() {
                 ) : (
                   <CapaLivro
                     key={livro.capa}
-                    titulo={livro.titulo}
+                    titulo={tituloLimpo(livro.titulo)}
                     capa={livro.capa}
                     onFalha={setCapaQuebrada}
                     carregarLogo
@@ -479,7 +480,7 @@ export default function LivroPage() {
                     livro.titulo.length > 50 ? "text-[22px] lg:text-[34px]" : "text-[28px] lg:text-[44px]"
                   }`}
                 >
-                  {livro.titulo}
+                  {tituloLimpo(livro.titulo)}
                 </h1>
                 <p className="mt-1.5 text-[14px] text-tinta-suave lg:text-[15px]">
                   {autoriaConhecida(livro.autor) ? (
@@ -616,7 +617,7 @@ export default function LivroPage() {
       ) : null}
       {trocandoCapa ? (
         <TrocarCapa
-          titulo={livro.titulo}
+          titulo={tituloLimpo(livro.titulo)}
           autor={livro.autor}
           atual={capaNoEditor ? capaEditada : livro.capa}
           onFechar={() => { setTrocandoCapa(false); if (capaNoEditor) { setCapaNoEditor(false); setEditandoInfo(true); } }}
@@ -633,7 +634,7 @@ export default function LivroPage() {
       {destinoPessoal ? <DestinoDaLeitura livro={livro} acao={destinoPessoal === "pausado" ? "pausar leitura?" : "abandonar leitura?"} executar={async () => {}} aoFechar={() => setDestinoPessoal(null)} aoConcluir={() => setDestinoPessoal(null)} /> : null}
       {perguntarTermino ? (
         <PerguntaTermino
-          titulo={livro.titulo}
+          titulo={tituloLimpo(livro.titulo)}
           autor={livro.autor}
           capa={livro.capa}
           anterior={usePerfil.getState().livros.find((x) => x.id === livro.id)}

@@ -15,6 +15,7 @@ import { leiturasConcluidas } from "@/lib/leituras";
 import { progressoParaCompartilhar } from "@/lib/progresso-modelo";
 import { diasDeLeitura, mesDoReview, numero, paginasDoLivro } from "@/lib/numeros";
 import { usePerfil } from "@/lib/perfil-store";
+import { tituloLimpo } from "@/lib/titulo-limpo";
 
 const TIPOS: [Tipo, string][] = [["lendo", "Lendo"], ["terminei", "Lido"], ["mes", "Meu mês"]];
 const campo = "h-11 w-full rounded-xl border border-linha bg-creme-quente px-3 text-[16px] font-medium text-ameixa";
@@ -128,7 +129,7 @@ function Compartilhar() {
             {tipo === "mes" ? (
               <select aria-label="Mês" value={chave} onChange={(e) => setMesSel(e.target.value)} className={campo}>{meses.map((m) => <option key={m} value={m}>{MESES[Number(m.slice(5, 7)) - 1].toLowerCase()} de {m.slice(0, 4)}</option>)}</select>
             ) : (
-              <select aria-label="Livro" value={livro!.id} onChange={(e) => setLivroId(e.target.value)} className={campo}>{opcoes.map((l) => <option key={l.id} value={l.id}>{l.titulo}</option>)}</select>
+              <select aria-label="Livro" value={livro!.id} onChange={(e) => setLivroId(e.target.value)} className={campo}>{opcoes.map((l) => <option key={l.id} value={l.id}>{tituloLimpo(l.titulo)}</option>)}</select>
             )}
           </div>
           <Painel

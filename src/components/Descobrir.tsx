@@ -20,6 +20,7 @@ import {
 } from "@/lib/indicacoes";
 import { useSinopseEmPortugues } from "@/lib/sinopse";
 import { usePerfil, type StatusLivro } from "@/lib/perfil-store";
+import { tituloLimpo } from "@/lib/titulo-limpo";
 
 /** "guardei esta pra você": um livro por vez — passar, quero ler ou já li. */
 type Destino = { href: string; r: string };
@@ -144,7 +145,7 @@ export function Descobrir({
               ✦
             </span>
             <CapaLivro
-              titulo={livro.titulo}
+              titulo={tituloLimpo(livro.titulo)}
               capa={livro.capa}
               cor={livro.cor}
               className="w-[166px] rotate-[1.5deg] !rounded-[3px_7px_7px_3px] !p-3 shadow-[inset_7px_0_8px_-6px_rgba(43,20,32,.55),0_16px_28px_-12px_rgba(43,20,32,.5)] lg:w-[280px] [&>span:last-child]:text-lg"
@@ -157,7 +158,7 @@ export function Descobrir({
                 {livro.motivo}
               </p>
               <p className="mt-2 font-display text-[23px] leading-[1.15] font-semibold italic text-ameixa lg:font-revista lg:text-[40px] lg:font-normal lg:text-tinta">
-                {livro.titulo}
+                {tituloLimpo(livro.titulo)}
               </p>
               <p className="eyebrow mt-1.5 !text-[10px] text-cinza">
                 {livro.autor}
@@ -230,7 +231,7 @@ export function Descobrir({
       )}
       {perguntarTermino && livro ? (
         <PerguntaTermino
-          titulo={livro.titulo}
+          titulo={tituloLimpo(livro.titulo)}
           autor={livro.autor}
           capa={livro.capa}
           onCancelar={() => setPerguntarTermino(false)}

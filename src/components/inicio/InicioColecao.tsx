@@ -30,6 +30,7 @@ import { progressoDe } from "./Edicao";
 import { JournalTemporario, clubesComEncontro, dataDoEncontro } from "./Secoes";
 import { CamposProgresso } from "@/components/CamposProgresso";
 import { registroDoLivro, salvarRegistro, percentualDoLivro, rotuloDoProgresso } from "@/lib/progresso-pessoal";
+import { tituloLimpo } from "@/lib/titulo-limpo";
 
 /*
  * Início em blocos: cada tipo de informação tem um tom suave e um lugar fixos.
@@ -119,7 +120,7 @@ function Progresso({ l, contextual }: { l: LivroSalvo; contextual: boolean }) {
     setTimeout(() => setAviso(""), 2200);
   };
   const fichaTermino = concluir ? (
-    <PerguntaTermino titulo={l.titulo} autor={l.autor} capa={l.capa} anterior={l}
+    <PerguntaTermino titulo={tituloLimpo(l.titulo)} autor={l.autor} capa={l.capa} anterior={l}
       formatoInicial={registro.unidade==="tempo"?"audio":l.formato} onCancelar={fechar} onConfirmar={salvar} />
   ) : null;
   if (contextual) return (
@@ -129,7 +130,7 @@ function Progresso({ l, contextual }: { l: LivroSalvo; contextual: boolean }) {
         setRegistro(registroDoLivro(l));
         setAberto(true);
       }}>Registrar progresso ↗</button>
-      <button ref={opcoes} type="button" aria-label={`Concluir leitura de ${l.titulo}`} onClick={() => {
+      <button ref={opcoes} type="button" aria-label={`Concluir leitura de ${tituloLimpo(l.titulo)}`} onClick={() => {
         setRegistro(registroDoLivro(l));
         setConcluir(true);
       }}>Concluir livro</button>
@@ -137,7 +138,7 @@ function Progresso({ l, contextual }: { l: LivroSalvo; contextual: boolean }) {
       {fichaTermino}
       {aberto ? (
         <PainelContextual titulo="Registrar progresso" aoFechar={fechar}>
-          <div className="mb-1 mt-2 flex items-center gap-3 border-b border-linha pb-3"><CapaLivro titulo={l.titulo} capa={l.capa} cor={corDoLivro(l.id)} className="w-9 shrink-0 [&>span:last-child]:hidden"/><div className="min-w-0"><p className="font-revista text-base leading-tight text-ameixa">{l.titulo}</p><p className="mt-1 text-xs text-cinza">{l.autor}</p></div></div>
+          <div className="mb-1 mt-2 flex items-center gap-3 border-b border-linha pb-3"><CapaLivro titulo={tituloLimpo(l.titulo)} capa={l.capa} cor={corDoLivro(l.id)} className="w-9 shrink-0 [&>span:last-child]:hidden"/><div className="min-w-0"><p className="font-revista text-base leading-tight text-ameixa">{tituloLimpo(l.titulo)}</p><p className="mt-1 text-xs text-cinza">{l.autor}</p></div></div>
           <CamposProgresso livro={l} registro={registro} onChange={setRegistro}/>
           <footer>
             <button type="button" onClick={fechar}>Cancelar</button>
@@ -188,16 +189,16 @@ function CartaoLeitura({ l, junto, novo }: { l: LivroSalvo; junto: { id: string;
   return (
     <div className={novo ? estilos.cartaoLeitura : "flex h-full gap-4 rounded-md bg-creme-quente border border-linha p-4 text-ameixa sm:gap-5 sm:p-5"}>
       {/* a capa como objeto: sombra curta e marcador de página */}
-      <Link href={`/livro/${l.id}`} aria-label={`Abrir ${l.titulo}`} className="relative w-[84px] flex-none self-start sm:w-[100px]">
+      <Link href={`/livro/${l.id}`} aria-label={`Abrir ${tituloLimpo(l.titulo)}`} className="relative w-[84px] flex-none self-start sm:w-[100px]">
         <span className="block overflow-hidden rounded-sm shadow-sm">
-          <CapaLivro titulo={l.titulo} capa={l.capa} cor={corDoLivro(l.id)} className="w-full [&>span:last-child]:hidden" />
+          <CapaLivro titulo={tituloLimpo(l.titulo)} capa={l.capa} cor={corDoLivro(l.id)} className="w-full [&>span:last-child]:hidden" />
         </span>
         {!novo ? <span aria-hidden className="absolute -top-1 right-3 h-8 w-[10px] bg-bordo" style={{ clipPath: "polygon(0 0,100% 0,100% 100%,50% 80%,0 100%)" }} /> : null}
       </Link>
       <div className="flex min-w-0 flex-1 flex-col">
         <p className="text-[12px] text-descoberta-tinta">Lendo agora{!novo && p !== null ? ` · ${p}%` : ""}</p>
         <Link href={`/livro/${l.id}`} className="mt-0.5 line-clamp-2 font-revista text-[20px] leading-[1.15] hover:text-bordo sm:text-[22px]">
-          {l.titulo}
+          {tituloLimpo(l.titulo)}
         </Link>
         <p className="truncate text-[13px] text-cinza">{l.autor}</p>
         {junto ? (
@@ -281,7 +282,7 @@ function LeituraAtual({ novo = false }: { novo?: boolean }) {
       {lendo.length > 1 ? (
         <div className="mt-2 flex items-center justify-center gap-1">
           {lendo.map((l, i) => (
-            <button key={l.id} type="button" onClick={() => ir(i)} aria-label={`Mostrar ${l.titulo}`} aria-current={i === atual ? "true" : undefined} className="grid h-6 min-w-6 place-items-center">
+            <button key={l.id} type="button" onClick={() => ir(i)} aria-label={`Mostrar ${tituloLimpo(l.titulo)}`} aria-current={i === atual ? "true" : undefined} className="grid h-6 min-w-6 place-items-center">
               <span className={`block h-1.5 rounded-full transition-all ${i === atual ? "w-5 bg-bordo" : "w-1.5 bg-bege"}`} />
             </button>
           ))}
@@ -416,7 +417,7 @@ function ClubeVitrine({c}: {c: Awaited<ReturnType<typeof clubesComEncontro>>[num
     <Link href={`/clubes/${c.id}`} className={estilos.clubeCapa} aria-label={`Abrir ${c.nome}`}><CapaAuto livro={l.livro} className="w-full [&>span:last-child]:hidden"/></Link>
     <div className={estilos.clubeDados}>
       <Link href={`/clubes/${c.id}`} className={estilos.clubeNome}>{c.nome}<span aria-hidden>↗</span></Link>
-      <Link href={`/clubes/${c.id}`} className={estilos.clubeTitulo}>{l.livro.titulo}</Link><small>{l.livro.autor}</small>
+      <Link href={`/clubes/${c.id}`} className={estilos.clubeTitulo}>{tituloLimpo(l.livro.titulo)}</Link><small>{l.livro.autor}</small>
       <div className={estilos.aneis}>{dados?.map(({m,p,terminou}) => <button key={m.usuario_id} type="button" aria-pressed={selecionado===m.usuario_id} aria-label={`${nomeDe(m.pessoa)}: ${terminou?"concluiu":p===null?"sem percentual":p+"%"}`} onClick={()=>setSelecionado(selecionado===m.usuario_id?null:m.usuario_id)} style={{background:`conic-gradient(#dce59d ${p??0}%, #687b9e 0)`}}><Avatar pessoa={m.pessoa} tamanho={25}/></button>)}</div>
       {pessoa ? <small role="status">{nomeDe(pessoa.m.pessoa)} · {pessoa.terminou?"Concluiu":pessoa.p===null?"Sem percentual":pessoa.p+"%"}{pessoa.pagina!=null?` · pág. ${pessoa.pagina}`:""}</small> : null}
       <div className={estilos.clubeProgresso}><span>Seu progresso</span><span>{meu?.p!=null?`${meu.p}%`:"—"}</span></div>
@@ -527,7 +528,7 @@ function Amigos({ vitrine = false }: { vitrine?: boolean }) {
                     <Link href={pessoa?.usuario ? `/u/${pessoa.usuario}` : "/pessoas"} aria-label={`Perfil de ${nomeDe(pessoa)}`}><Avatar pessoa={pessoa} tamanho={36} /></Link>
                     <div><p className="font-semibold text-ameixa">{a.autor === eu ? "Você" : nomeDe(pessoa)}</p><p className="text-xs text-cinza">{a.tipo === "clube" && a.clube ? a.clube.nome : verbo[a.tipo]} · {quandoFoi(a.criado_em)}</p></div>
                   </div>
-                  {!encontro ? <Link href={href} className={estilos.feedLivro}><span className="w-[64px] flex-none sm:w-[82px]"><CapaAuto livro={a.livro} className="w-full [&>span:last-child]:hidden" /></span><span className="min-w-0 flex-1 font-display text-xl leading-tight">{a.livro.titulo}</span><span aria-hidden>↗</span></Link> : <Link href={href} className="text-sm text-bordo">Ver atividade ↗</Link>}
+                  {!encontro ? <Link href={href} className={estilos.feedLivro}><span className="w-[64px] flex-none sm:w-[82px]"><CapaAuto livro={a.livro} className="w-full [&>span:last-child]:hidden" /></span><span className="min-w-0 flex-1 font-display text-xl leading-tight">{tituloLimpo(a.livro.titulo)}</span><span aria-hidden>↗</span></Link> : <Link href={href} className="text-sm text-bordo">Ver atividade ↗</Link>}
                 </li>
               );
               return (
@@ -540,7 +541,7 @@ function Amigos({ vitrine = false }: { vitrine?: boolean }) {
                     {a.tipo === "clube" && a.clube ? <>no {a.clube.nome}: </> : <>{verbo[a.tipo]} </>}
                     {!encontro ? (
                       <Link href={href} className="font-revista text-ameixa italic hover:text-bordo">
-                        {a.livro.titulo}
+                        {tituloLimpo(a.livro.titulo)}
                       </Link>
                     ) : null}
                     <span className="block text-[12px] text-cinza">{quandoFoi(a.criado_em)}</span>

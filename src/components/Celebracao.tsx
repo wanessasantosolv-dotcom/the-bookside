@@ -9,6 +9,7 @@ import { CapaLivro } from "@/components/CapaLivro";
 import { corDoLivro } from "@/lib/cores";
 import { useCelebracao } from "@/lib/celebrar";
 import css from "./Celebracao.module.css";
+import { tituloLimpo } from "@/lib/titulo-limpo";
 
 export function EstrelaFesta({ className }: { className?: string }) {
   return <svg aria-hidden viewBox="0 0 24 24" className={className}><polygon points={pontosDaEstrela(12,12,11)} fill="currentColor" /></svg>;
@@ -64,7 +65,7 @@ export function Celebracao() {
       <MascoteCelebracao momento={atual.tipo === "inicio" ? "inicio" : "progresso"} variante={atual.variante} compacto />
       <div className="min-w-0 flex-1" role="status">
         <div className="flex flex-wrap items-center gap-1"><p className={css.chamada}>{atual.chamada}</p>{atual.marco ? <span className={css.marco}><EstrelaFesta className="size-3" />{atual.marco}%</span> : null}</div>
-        <p className={css.livroNome}>{atual.titulo}</p>
+        <p className={css.livroNome}>{tituloLimpo(atual.titulo)}</p>
         {atual.texto ? <div className={css.medidor}><div className={css.info}><span>{atual.texto}</span>{pct !== undefined && atual.tipo === "progresso" ? <b>{Math.round(pct)}%</b> : null}</div>
         {pct !== undefined && atual.tipo === "progresso" ? <div className={css.trilho} role="progressbar" aria-label="Progresso da leitura" aria-valuenow={pct}><span className="celebra-avanco" style={{ width: `${pct}%`, "--de": String(Math.min(1, (atual.percentualAnterior ?? 0) / Math.max(1, pct))) } as CSSProperties} /></div> : null}</div> : null}
       </div>
@@ -85,9 +86,9 @@ export function Celebracao() {
       <h2 id="celebra-titulo" className={css.titulo}>{nome}</h2>
       <p className={css.sub}>{atual.tipo === "meta" ? "Sua meta de leitura foi alcançada." : atual.tipo === "desafio" ? "Você completou o desafio." : atual.tipo === "lote" ? "Suas leituras foram registradas." : "Mais uma história na sua estante."}</p>
       {atual.tipo === "lote" && atual.quantos ? <div className={css.painel}><div className={css.numero}>{atual.quantos}</div><p className={css.detalhe}>livros registrados</p></div> : null}
-      {atual.tipo === "desafio" ? <div className={css.painel}><strong className="text-sm">{atual.titulo}</strong><div className={css.medidor}><div className={css.info}><span>{atual.desafioMeta ? `${atual.desafioMeta} ${atual.desafioUnidade ?? ""}` : "Concluído"}</span><b>100%</b></div><div className={css.trilho} role="progressbar" aria-valuenow={100} aria-label="Desafio concluído"><span className="celebra-barra" style={{width:"100%"}} /></div></div></div> : null}
+      {atual.tipo === "desafio" ? <div className={css.painel}><strong className="text-sm">{tituloLimpo(atual.titulo)}</strong><div className={css.medidor}><div className={css.info}><span>{atual.desafioMeta ? `${atual.desafioMeta} ${atual.desafioUnidade ?? ""}` : "Concluído"}</span><b>100%</b></div><div className={css.trilho} role="progressbar" aria-valuenow={100} aria-label="Desafio concluído"><span className="celebra-barra" style={{width:"100%"}} /></div></div></div> : null}
       {atual.tipo === "meta" && meta ? <div className={css.painel}><div className={css.numero}>{meta.lidos}<span className="text-2xl"> / {meta.meta}</span></div><p className={css.detalhe}>livros na meta de {meta.ano}</p><div className={css.trilho} role="progressbar" aria-label="Meta anual" aria-valuenow={pct}><span className="celebra-barra" style={{width:`${pct}%`}} /></div></div> : null}
-      {comLivro ? <div className={css.livro}><CapaLivro titulo={atual.titulo} capa={atual.capa} cor={corDoLivro(atual.livroId ?? atual.titulo)} className="w-10 [&>span:last-child]:text-[6px]" /><div className="min-w-0 flex-1"><strong>{atual.titulo}</strong>{atual.autor ? <small>{atual.autor}</small> : null}</div></div> : null}
+      {comLivro ? <div className={css.livro}><CapaLivro titulo={tituloLimpo(atual.titulo)} capa={atual.capa} cor={corDoLivro(atual.livroId ?? atual.titulo)} className="w-10 [&>span:last-child]:text-[6px]" /><div className="min-w-0 flex-1"><strong>{tituloLimpo(atual.titulo)}</strong>{atual.autor ? <small>{atual.autor}</small> : null}</div></div> : null}
       {atual.texto && atual.tipo !== "desafio" ? <p className={css.detalhe}>{atual.texto}</p> : null}
       {meta && atual.tipo !== "meta" ? <div className={css.painel}><div className={css.info}><span>{meta.lidos} de {meta.meta} livros na meta</span><b>{pct}%</b></div><div className={css.trilho} role="progressbar" aria-label="Meta anual" aria-valuenow={pct}><span className="celebra-barra" style={{width:`${pct}%`}} /></div><p className={`${css.detalhe} mt-1 text-left`}>{faltam ? `Faltam ${faltam} ${faltam === 1 ? "livro" : "livros"}.` : "Meta do ano alcançada."}</p></div> : null}
       {atual.conquistas?.map(c => <div key={c.titulo} className={css.linhaSelo}><EstrelaFesta className="size-6 shrink-0 text-[#F8E9C3]" /><div><strong>{c.titulo}</strong>{c.detalhe ? <small>{c.detalhe}</small> : null}</div></div>)}

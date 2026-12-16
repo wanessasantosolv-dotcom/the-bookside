@@ -8,6 +8,7 @@ import { useCapaDoLivro } from "@/lib/catalogo";
 import { tintaSobre, useCorDaCapa } from "@/lib/corDaCapa";
 import { estrelas } from "@/lib/estantes";
 import type { LivroSalvo, StatusLivro } from "@/lib/perfil-store";
+import { tituloLimpo } from "@/lib/titulo-limpo";
 
 // ───────── tipos e utilidades ─────────
 
@@ -74,7 +75,7 @@ export function filtrarLivros(
   const lista = livros.filter(
     (l) =>
       (status === "todos" || statusDe(l) === status) &&
-      (!q || semAcento(`${l.titulo} ${l.autor}`).includes(q)),
+      (!q || semAcento(`${tituloLimpo(l.titulo)} ${l.autor}`).includes(q)),
   );
   if (ordem === "personalizada") return lista;
   const data = (l: LivroSalvo) => l.lidoEm ?? l.iniciadoEm ?? l.adicionadoEm ?? "";
@@ -158,7 +159,7 @@ export function CapaDoLivro({
       className={`flex flex-none flex-col justify-between overflow-hidden rounded-[2px] p-2 text-left text-creme shadow-[inset_3px_0_0_rgba(0,0,0,.12),2px_3px_6px_-2px_rgba(59,37,27,.35)] ${className}`}
     >
       <span className="line-clamp-5 font-display text-[clamp(10px,1.1vw,14px)] leading-tight font-semibold break-words">
-        {livro.titulo}
+        {tituloLimpo(livro.titulo)}
       </span>
       <span className="line-clamp-2 text-[9px] leading-tight opacity-80">{livro.autor}</span>
     </span>
@@ -169,7 +170,7 @@ function Detalhes({ l }: { l: LivroSalvo }) {
   const p = progressoDe(l);
   return (
     <>
-      <span className="block line-clamp-2 text-[13px] leading-tight font-semibold text-ameixa">{l.titulo}</span>
+      <span className="block line-clamp-2 text-[13px] leading-tight font-semibold text-ameixa">{tituloLimpo(l.titulo)}</span>
       <span className="mt-0.5 block truncate text-[11px] text-cinza">{l.autor}</span>
       <span className="mt-1.5 flex items-center gap-2 text-[11px] text-tinta-suave">
         <span>{l.soNaLista ? "só na lista" : NOME_STATUS[statusDe(l)]}</span>
@@ -238,7 +239,7 @@ export function Lombada({ livro, altura }: { livro: LivroSalvo; altura: number }
           style={{ fontSize: tamanhoLetra, maxWidth: w - 6 }}
           className="block max-h-full overflow-hidden text-center font-texto leading-[1.12] font-semibold tracking-[.14em] break-words whitespace-normal uppercase [writing-mode:vertical-rl] rotate-180"
         >
-          {livro.titulo}
+          {tituloLimpo(livro.titulo)}
         </span>
       </span>
     </span>
@@ -269,7 +270,7 @@ export function LivroNaPrateleira({
     >
       <Link
         href={href ?? `/livro/${livro.id}`}
-        aria-label={`${livro.titulo}, de ${livro.autor} · ${NOME_STATUS[statusDe(livro)]}${livro.nota ? ` · nota ${livro.nota}` : ""}`}
+        aria-label={`${tituloLimpo(livro.titulo)}, de ${livro.autor} · ${NOME_STATUS[statusDe(livro)]}${livro.nota ? ` · nota ${livro.nota}` : ""}`}
         className={`block origin-bottom rounded-[2px] transition-[transform,filter] duration-300 ease-out group-hover:-translate-y-2 group-hover:drop-shadow-[0_10px_10px_rgba(59,37,27,.25)] focus-visible:-translate-y-2 motion-reduce:transition-none motion-reduce:group-hover:translate-y-0 ${
           face === "lombadas" ? "" : "group-hover:rotate-[-1.5deg]"
         }`}
@@ -288,7 +289,7 @@ export function LivroNaPrateleira({
             </span>
           </span>
         ) : (
-          <><MarcaLido titulo={livro.titulo} /><CapaDoLivro livro={livro} altura={altura} /></>
+          <><MarcaLido titulo={tituloLimpo(livro.titulo)} /><CapaDoLivro livro={livro} altura={altura} /></>
         )}
       </Link>
       <span
@@ -532,9 +533,9 @@ export function GradeDeLivros({ livros, hrefDe, tamanho = "normal", mostrarTitul
     <ul className={`grid gap-x-3 gap-y-6 sm:gap-x-4 sm:gap-y-7 ${estilos.grade}`}>
       {livros.map((l) => (
         <li key={l.id}>
-          <Link href={hrefDe?.(l) ?? `/livro/${l.id}`} title={`${l.titulo} · ${l.autor}`} className="group block">
+          <Link href={hrefDe?.(l) ?? `/livro/${l.id}`} title={`${tituloLimpo(l.titulo)} · ${l.autor}`} className="group block">
             <span className={`relative flex items-end justify-center ${estilos.caixa}`}>
-              <MarcaLido titulo={l.titulo} />
+              <MarcaLido titulo={tituloLimpo(l.titulo)} />
               <CapaDoLivro livro={l} altura={estilos.altura} className={`${estilos.capa} !max-w-full !min-w-0 transition-transform group-hover:-translate-y-1 motion-reduce:transition-none`} />
             </span>
             {/* só a capa; a leitura em andamento ganha a barrinha de progresso */}
@@ -543,7 +544,7 @@ export function GradeDeLivros({ livros, hrefDe, tamanho = "normal", mostrarTitul
                 <span className="block h-full rounded-full bg-progresso" style={{ width: `${Math.round((progressoDe(l) ?? 0) * 100)}%` }} />
               </span>
             ) : null}
-            {mostrarTitulo ? <span className="mt-2 block min-w-0 text-center"><span className="line-clamp-2 text-xs font-semibold leading-tight text-ameixa">{l.titulo}</span><span className="mt-1 block truncate text-[11px] text-cinza">{l.autor}</span></span> : <span className="sr-only">{l.titulo}, {l.autor}</span>}
+            {mostrarTitulo ? <span className="mt-2 block min-w-0 text-center"><span className="line-clamp-2 text-xs font-semibold leading-tight text-ameixa">{tituloLimpo(l.titulo)}</span><span className="mt-1 block truncate text-[11px] text-cinza">{l.autor}</span></span> : <span className="sr-only">{tituloLimpo(l.titulo)}, {l.autor}</span>}
           </Link>
         </li>
       ))}
@@ -569,16 +570,16 @@ export function ListaDeLivros({
       {livros.map((l) => {
         const p = progressoDe(l);
         const extras = estantesDoLivro(l);
-        if (compacta) return <li key={l.id} className="grid grid-cols-[30px_minmax(0,1fr)_auto] items-center gap-3 border-b border-linha py-2 lg:border-fio"><Link href={`/livro/${l.id}`} tabIndex={-1} aria-hidden className="relative flex justify-center"><MarcaLido titulo={l.titulo} /><CapaDoLivro livro={l} altura={44} className="!min-w-0" /></Link><Link href={`/livro/${l.id}`} className="min-w-0"><span className="block truncate text-[14px] font-semibold text-ameixa">{l.titulo}</span><span className="block truncate text-[12px] text-cinza">{l.autor}</span></Link>{acoesDoLivro(l).length ? <MenuDeAcoes rotulo={`ações de ${l.titulo}`} acoes={acoesDoLivro(l)} /> : <span />}</li>;
+        if (compacta) return <li key={l.id} className="grid grid-cols-[30px_minmax(0,1fr)_auto] items-center gap-3 border-b border-linha py-2 lg:border-fio"><Link href={`/livro/${l.id}`} tabIndex={-1} aria-hidden className="relative flex justify-center"><MarcaLido titulo={tituloLimpo(l.titulo)} /><CapaDoLivro livro={l} altura={44} className="!min-w-0" /></Link><Link href={`/livro/${l.id}`} className="min-w-0"><span className="block truncate text-[14px] font-semibold text-ameixa">{tituloLimpo(l.titulo)}</span><span className="block truncate text-[12px] text-cinza">{l.autor}</span></Link>{acoesDoLivro(l).length ? <MenuDeAcoes rotulo={`ações de ${tituloLimpo(l.titulo)}`} acoes={acoesDoLivro(l)} /> : <span />}</li>;
         return (
           <li key={l.id} className="grid grid-cols-[44px_minmax(0,1fr)_auto] items-center gap-3 border-b border-linha py-3 sm:grid-cols-[48px_minmax(0,2fr)_110px_100px_120px_auto] sm:gap-4 lg:border-fio">
             <Link href={`/livro/${l.id}`} className="relative flex justify-center" tabIndex={-1} aria-hidden>
-              <MarcaLido titulo={l.titulo} />
+              <MarcaLido titulo={tituloLimpo(l.titulo)} />
               <CapaDoLivro livro={l} altura={68} className="!min-w-0" />
             </Link>
             <div className="min-w-0">
               <Link href={`/livro/${l.id}`} className="block truncate text-[14px] font-semibold text-ameixa hover:text-bordo">
-                {l.titulo}
+                {tituloLimpo(l.titulo)}
               </Link>
               <span className="block truncate text-[12px] text-cinza">{l.autor}</span>
               <span className="mt-0.5 block truncate text-[11px] text-cinza sm:hidden">
@@ -607,7 +608,7 @@ export function ListaDeLivros({
                 "—"
               )}
             </span>
-            {acoesDoLivro(l).length ? <MenuDeAcoes rotulo={`ações de ${l.titulo}`} acoes={acoesDoLivro(l)} /> : <span />}
+            {acoesDoLivro(l).length ? <MenuDeAcoes rotulo={`ações de ${tituloLimpo(l.titulo)}`} acoes={acoesDoLivro(l)} /> : <span />}
           </li>
         );
       })}

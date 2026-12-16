@@ -10,6 +10,7 @@ import Link from "next/link";
 import { useRef, useState, type ReactNode } from "react";
 import { CapaAuto } from "@/components/CapaAuto";
 import { corDoLivro } from "@/lib/cores";
+import { tituloLimpo } from "@/lib/titulo-limpo";
 
 export type Visualizacao = "prateleira" | "leque" | "estante";
 
@@ -107,7 +108,7 @@ export function PrateleiraCapas({
             <Link
               href={l.href ?? `/livro/${l.id}`}
               className={`block select-none ${l.segurar ? "transition-transform active:scale-[.94]" : ""}`}
-              title={l.titulo}
+              title={tituloLimpo(l.titulo)}
               onPointerDown={() => iniciarToque(l)}
               onPointerUp={() => cancelarToque(l.id)}
               onPointerLeave={() => cancelarToque(l.id)}
@@ -184,13 +185,13 @@ export function PilhaDeCapas({ livros, largura = 104 }: { livros: ItemVitrine[];
             className="group relative flex-none transition-transform duration-200 hover:z-50 hover:-translate-y-2 hover:rotate-0 focus-within:z-50 motion-reduce:transition-none"
             style={{ width: largura, marginLeft: i ? -encaixe : 0, marginTop: desce, transform: `rotate(${giro}deg)`, zIndex: (h >>> 3) % 20 }}
           >
-            <Link href={l.href ?? `/livro/${l.id}`} title={`${l.titulo} · ${l.autor}`} className="block">
+            <Link href={l.href ?? `/livro/${l.id}`} title={`${tituloLimpo(l.titulo)} · ${l.autor}`} className="block">
               <CapaAuto livro={l} className="w-full shadow-[3px_8px_16px_-6px_rgba(43,20,32,.45)] [&>span:last-child]:hidden" />
               <span className="sr-only">
-                {l.titulo}, {l.autor}
+                {tituloLimpo(l.titulo)}, {l.autor}
               </span>
             </Link>
-            <MarcaLido titulo={l.titulo} />
+            <MarcaLido titulo={tituloLimpo(l.titulo)} />
             {l.acao ? <span className="absolute top-1 right-1">{l.acao}</span> : null}
           </li>
         );
@@ -231,7 +232,7 @@ function LombadaLivro({
   return (
     <Link
       href={l.href ?? `/livro/${l.id}`}
-      title={l.titulo}
+      title={tituloLimpo(l.titulo)}
       className="relative flex-none self-end overflow-hidden rounded-t-[2px] transition-transform hover:-translate-y-1.5"
       style={{ width: largura, height: altura, background: cor }}
     >
@@ -257,7 +258,7 @@ function LombadaLivro({
               className="font-texto text-[10px] font-bold whitespace-nowrap text-white [text-shadow:0_1px_3px_rgba(0,0,0,.7)]"
               style={{ writingMode: "vertical-rl", transform: "rotate(180deg)" }}
             >
-              {l.titulo}
+              {tituloLimpo(l.titulo)}
             </span>
           </span>
         </>
@@ -270,7 +271,7 @@ function LombadaLivro({
             className="font-revista text-[10px] font-semibold whitespace-nowrap text-creme italic"
             style={{ writingMode: "vertical-rl", transform: "rotate(180deg)" }}
           >
-            {l.titulo}
+            {tituloLimpo(l.titulo)}
           </span>
         </span>
       )}

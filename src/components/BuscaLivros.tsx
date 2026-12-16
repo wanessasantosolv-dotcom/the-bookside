@@ -6,6 +6,7 @@ import { EstadoBusca, LinkCadastrar } from "@/components/EstadoBusca";
 import { livroNaEstante } from "@/lib/identidade-livro";
 import { useBuscaLivros } from "@/lib/catalogo";
 import { usePerfil, type StatusLivro } from "@/lib/perfil-store";
+import { tituloLimpo } from "@/lib/titulo-limpo";
 
 /**
  * Campo de busca + lista de livros com botão "adicionar".
@@ -77,14 +78,14 @@ export function BuscaLivros({
               className="flex items-center gap-3 border-b border-linha py-2.5"
             >
               <CapaLivro
-                titulo={l.titulo}
+                titulo={tituloLimpo(l.titulo)}
                 capa={l.capa}
                 cor={l.cor}
                 className="w-10"
               />
               <div className="min-w-0">
                 <h3 className="font-revista text-[15px] leading-tight font-semibold text-ameixa">
-                  {l.titulo}
+                  {tituloLimpo(l.titulo)}
                 </h3>
                 <small className="mt-1 block text-xs text-cinza">
                   {l.autor}

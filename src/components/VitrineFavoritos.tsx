@@ -4,6 +4,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { CapaLivro } from "@/components/CapaLivro";
 import { corDoLivro } from "@/lib/cores";
+import { tituloLimpo } from "@/lib/titulo-limpo";
 
 export type ItemFavorito = {
   id: string;
@@ -68,7 +69,7 @@ export function VitrineFavoritos({
                 {l ? (
                   <Link href={l.href} className="group block">
                     <CapaLivro
-                      titulo={l.titulo}
+                      titulo={tituloLimpo(l.titulo)}
                       capa={l.capa}
                       cor={corDoLivro(l.id)}
                       className={`w-full shadow-[0_14px_22px_-12px_rgba(43,20,32,.55)] transition-transform group-hover:-translate-y-1.5 [&>span:last-child]:text-[10px] ${

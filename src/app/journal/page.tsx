@@ -14,6 +14,7 @@ import { corDoLivro } from "@/lib/cores";
 import { estadoDaEdicao, lerChave, livrosDoMes, mesesComLeitura, MESES, chaveDoMes } from "@/lib/journal";
 import { concluidasNoAno } from "@/lib/leituras";
 import { usePerfil } from "@/lib/perfil-store";
+import { tituloLimpo } from "@/lib/titulo-limpo";
 
 const CORES: IdCor[] = ["azul", "oliva", "areia", "amarelo"];
 
@@ -81,7 +82,7 @@ function Colecao() {
                         <span className="text-[13px]">{lidos.length ? contar(lidos.length) : todos.length ? `${todos.length} em andamento` : "sem leituras"}{previa ? ", prévia" : ""}</span>
                       </span>
                       <span className="-mb-5 flex transition-transform group-hover:-translate-y-1 motion-reduce:transition-none">
-                        {capas.map((l, i) => <CapaLivro key={`${l.id}-${i}`} titulo={l.titulo} capa={l.capa} cor={corDoLivro(l.id)} className={`w-12 ${i ? "-ml-4" : ""}`} />)}
+                        {capas.map((l, i) => <CapaLivro key={`${l.id}-${i}`} titulo={tituloLimpo(l.titulo)} capa={l.capa} cor={corDoLivro(l.id)} className={`w-12 ${i ? "-ml-4" : ""}`} />)}
                       </span>
                     </Link>
                   </li>

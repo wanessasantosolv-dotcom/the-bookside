@@ -11,6 +11,7 @@ import { CapaLivro } from "@/components/CapaLivro";
 import { corDoLivro } from "@/lib/cores";
 import type { LivroSalvo } from "@/lib/perfil-store";
 import styles from "./carteirinha.module.css";
+import { tituloLimpo } from "@/lib/titulo-limpo";
 
 /*
  * A carteirinha do leitor, no topo do perfil. Na frente: foto, nome, frase e os
@@ -117,7 +118,7 @@ export function Frente({ p, escuro, sub, proprio, estatica, toque, historico, ac
             <p className="mb-2 text-[10px] tracking-[.2em] uppercase opacity-60">favoritos</p>
             <ul className={styles.capas} data-quantidade={favoritos.length}>
               {favoritos.map((l) => (
-                <li key={l.id} aria-label={l.titulo} className={styles.livroFavorito}><CapaLivro titulo={l.titulo} capa={l.capa} cor={corDoLivro(l.id)} className="w-full" /></li>
+                <li key={l.id} aria-label={tituloLimpo(l.titulo)} className={styles.livroFavorito}><CapaLivro titulo={tituloLimpo(l.titulo)} capa={l.capa} cor={corDoLivro(l.id)} className="w-full" /></li>
               ))}
             </ul>
           </div>

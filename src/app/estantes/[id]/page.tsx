@@ -38,6 +38,7 @@ import {
 } from "@/lib/estantes";
 import { excluirLista, adicionarNaLista, tirarDaLista } from "@/lib/listas";
 import { usePerfil, type LivroSalvo } from "@/lib/perfil-store";
+import { tituloLimpo } from "@/lib/titulo-limpo";
 
 /** "todos", um ano ("2025"), "sem-data", "4mais" ou "amei" */
 type Filtro = string;
@@ -159,15 +160,15 @@ function PrateleirasArrumadas({ livros, altura, acabamento, composicao, movel }:
                 const m = medidasDaLombada(livro, a);
                 const escala = Math.min(1, 22 / m.w);
                 return <li key={j}>
-                  <Link href={`/livro/${livro.id}`} title={livro.titulo} aria-label={livro.titulo} className="relative block rounded-sm hover:brightness-110 focus-visible:outline-offset-2" style={{ width: m.h, height: m.w * escala }}>
+                  <Link href={`/livro/${livro.id}`} title={tituloLimpo(livro.titulo)} aria-label={tituloLimpo(livro.titulo)} className="relative block rounded-sm hover:brightness-110 focus-visible:outline-offset-2" style={{ width: m.h, height: m.w * escala }}>
                     <span className="absolute left-0 top-0" style={{ transformOrigin: "top left", transform: `translateY(${m.w * escala}px) rotate(-90deg) scaleX(${escala})` }}><Lombada livro={livro} altura={a} /></span>
                   </Link>
                 </li>;
               })}
             </ul>
           </li> : <li key={i} className="flex-none">
-            <Link href={`/livro/${l.id}`} title={l.titulo} aria-label={`${l.titulo}, de ${l.autor}`} className="relative block origin-bottom rounded-sm transition-transform hover:-translate-y-1 focus-visible:outline-offset-2 motion-reduce:transition-none">
-              {g.tipo === "capa" ? <><MarcaLido titulo={l.titulo} /><CapaDoLivro livro={l} altura={alt} className="mx-auto !max-w-full" /></> : <Lombada livro={l} altura={altura} />}
+            <Link href={`/livro/${l.id}`} title={tituloLimpo(l.titulo)} aria-label={`${tituloLimpo(l.titulo)}, de ${l.autor}`} className="relative block origin-bottom rounded-sm transition-transform hover:-translate-y-1 focus-visible:outline-offset-2 motion-reduce:transition-none">
+              {g.tipo === "capa" ? <><MarcaLido titulo={tituloLimpo(l.titulo)} /><CapaDoLivro livro={l} altura={alt} className="mx-auto !max-w-full" /></> : <Lombada livro={l} altura={altura} />}
             </Link>
           </li>;
         })}
@@ -280,7 +281,7 @@ export default function EstanteAbertaPage() {
   const filtrada = (verLargados ? largados : todos).filter((l) => {
     if (
       termo &&
-      !`${l.titulo} ${l.autor}`
+      !`${tituloLimpo(l.titulo)} ${l.autor}`
         .normalize("NFD")
         .replace(/[\u0300-\u036f]/g, "")
         .toLowerCase()
@@ -413,19 +414,19 @@ export default function EstanteAbertaPage() {
           {editando && estante.propria ? (
             <>
               <p role="status" className="mb-3 flex min-h-9 items-center gap-2 text-[13px] text-cinza">
-                {saiu ? <>“{saiu.titulo}” saiu da lista. <button type="button" onClick={() => { adicionarNaLista(estante.id, [saiu]); setSaiu(null); }} className="min-h-9 font-bold text-bordo">desfazer</button></> : "use as setas para ordenar e o × para tirar da lista."}
+                {saiu ? <>“{tituloLimpo(saiu.titulo)}” saiu da lista. <button type="button" onClick={() => { adicionarNaLista(estante.id, [saiu]); setSaiu(null); }} className="min-h-9 font-bold text-bordo">desfazer</button></> : "use as setas para ordenar e o × para tirar da lista."}
               </p>
               <ul className="grid grid-cols-3 gap-x-3 gap-y-4 sm:grid-cols-5 lg:grid-cols-7">
                 {todos.map((l, i) => (
                   <li key={l.id} className="relative flex flex-col">
                     <CapaAuto livro={l} className="w-full [&>span:last-child]:hidden" />
-                    <p className="mt-1 line-clamp-2 flex-1 text-[12px] leading-tight">{l.titulo}</p>
+                    <p className="mt-1 line-clamp-2 flex-1 text-[12px] leading-tight">{tituloLimpo(l.titulo)}</p>
                     <div className="mt-1 flex justify-between">
                       {([[-1, "‹", "antes"], [1, "›", "depois"]] as const).map(([passo, seta, para]) => (
-                        <button key={passo} type="button" aria-label={`mover ${l.titulo} para ${para}`} disabled={passo < 0 ? i === 0 : i === todos.length - 1} onClick={() => mover(i, passo)} className="grid h-9 w-[46%] place-items-center rounded-full border border-linha text-[18px] leading-none text-bordo disabled:opacity-30">{seta}</button>
+                        <button key={passo} type="button" aria-label={`mover ${tituloLimpo(l.titulo)} para ${para}`} disabled={passo < 0 ? i === 0 : i === todos.length - 1} onClick={() => mover(i, passo)} className="grid h-9 w-[46%] place-items-center rounded-full border border-linha text-[18px] leading-none text-bordo disabled:opacity-30">{seta}</button>
                       ))}
                     </div>
-                    <button type="button" aria-label={`tirar ${l.titulo} da lista`} onClick={() => { tirarDaLista(estante.id, l); setSaiu(l); }} className="absolute -top-3 -right-3 grid size-11 place-items-center">
+                    <button type="button" aria-label={`tirar ${tituloLimpo(l.titulo)} da lista`} onClick={() => { tirarDaLista(estante.id, l); setSaiu(l); }} className="absolute -top-3 -right-3 grid size-11 place-items-center">
                       <span aria-hidden className="grid size-7 place-items-center rounded-full bg-bordo text-[17px] leading-none text-creme shadow-md">×</span>
                     </button>
                   </li>
@@ -479,7 +480,7 @@ export default function EstanteAbertaPage() {
                         <CapaAuto livro={l} className="w-full" />
                       </span>
                       <span className="min-w-0">
-                        <span className="block truncate text-[14px] font-semibold text-ameixa">{l.titulo}</span>
+                        <span className="block truncate text-[14px] font-semibold text-ameixa">{tituloLimpo(l.titulo)}</span>
                         <span className="block truncate text-[12px] text-cinza">{l.autor}</span>
                       </span>
                     </Link>

@@ -1,3 +1,4 @@
+import { tituloLimpo } from "@/lib/titulo-limpo";
 import { chaveTitulo } from "@/lib/chave-titulo";
 import { curiosidadesDoLivro, type Achado } from "@/lib/curiosidade-do-livro";
 import { diaLocal } from "@/lib/datas";
@@ -24,7 +25,7 @@ const DESTAQUES = [
   "A cachorra Baleia veio primeiro", "caixas de chocolate da Cadbury", "O Último Homem da Europa", "queda de avião no deserto", "doze dias", "seis dias",
 ];
 const ehDestaque = (i: Item) => DESTAQUES.some((d) => i.texto.includes(d));
-const sobre = (itens: Item[], titulo: string): Escolha[] => itens.map((i) => ({ ...i, rotulo: `sobre ${titulo}` }));
+const sobre = (itens: Item[], titulo: string): Escolha[] => itens.map((i) => ({ ...i, rotulo: `sobre ${tituloLimpo(titulo)}` }));
 
 /** A escolha e o histórico ficam no navegador, separados por conta, não no cache das fontes. */
 const memoria = new Map<string, RegistroCuriosidade[]>();
@@ -103,7 +104,7 @@ export async function curiosidadeDoDia(
   if (dia % 2 === 0) {
     const lista = await emAlta().catch(() => []);
     const ordem = lista.map((_, i) => lista[(dia / 2 + i) % lista.length]);
-    const alta = (itens: Item[], l: Lido): Escolha[] => itens.map((item) => ({ ...item, rotulo: `em alta no mundo: ${nomeDe(item) || l.titulo}` }));
+    const alta = (itens: Item[], l: Lido): Escolha[] => itens.map((item) => ({ ...item, rotulo: `em alta no mundo: ${nomeDe(item) || tituloLimpo(l.titulo)}` }));
     const curada = escolher(ordem.flatMap((l) => alta(escritasSobre(l, gerais), l)));
     if (curada) return curada;
     // A pesquisa externa pode demorar; só é necessária se não houver fatos gerais inéditos.

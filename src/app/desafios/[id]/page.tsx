@@ -139,7 +139,7 @@ function Detalhe() {
           <>
             <ul className={`mt-5 grid gap-2.5 ${d.meta <= 3 ? "max-w-[330px] grid-cols-3" : d.meta === 5 ? "max-w-[440px] grid-cols-5" : "max-w-[440px] grid-cols-4"}`}>
               {naConta.map((l, i) => (
-                <li key={`${l.id}-${i}`}><Link href={`/livro/${l.id}`} aria-label={l.titulo} className="block"><CapaLivro titulo={l.titulo} capa={l.capa} cor={corDoLivro(l.id)} className="w-full" /></Link></li>
+                <li key={`${l.id}-${i}`}><Link href={`/livro/${l.id}`} aria-label={tituloLimpo(l.titulo)} className="block"><CapaLivro titulo={tituloLimpo(l.titulo)} capa={l.capa} cor={corDoLivro(l.id)} className="w-full" /></Link></li>
               ))}
               {Array.from({ length: vagos }, (_, i) => (
                 <li key={i} aria-hidden className="grid aspect-[2/3] place-items-center rounded-[3px] border-[1.5px] border-dashed" style={{ borderColor: `color-mix(in srgb, ${pal.acento} 60%, transparent)` }}>
@@ -163,7 +163,7 @@ function Detalhe() {
               return (
                 <li key={c.id}>
                   {l ? (
-                    <Link href={`/livro/${l.id}`} aria-label={`${c.texto}: ${l.titulo}`} className="relative block h-[116px] overflow-hidden rounded-[4px]">
+                    <Link href={`/livro/${l.id}`} aria-label={`${c.texto}: ${tituloLimpo(l.titulo)}`} className="relative block h-[116px] overflow-hidden rounded-[4px]">
                       <CapaLivro titulo="" capa={l.capa} cor={corDoLivro(l.id)} className="!aspect-auto size-full !rounded-none !shadow-none" />
                       <span className="absolute inset-x-0 bottom-0 bg-[#272725]/85 px-2 py-1.5 text-[11px] leading-tight text-[#f6f0e5]">{l.capa ? c.texto : `${tituloLimpo(l.titulo)}, ${c.texto}`}</span>
                     </Link>

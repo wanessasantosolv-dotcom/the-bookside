@@ -107,6 +107,7 @@ import {
   useMeuId,
   type PessoaResumo,
 } from "@/lib/social";
+import { tituloLimpo } from "@/lib/titulo-limpo";
 
 /* ───────── pequenos pedaços ───────── */
 function SeletorReacao({ onEscolher, fechar }: { onEscolher: (t: TipoReacao) => void; fechar: () => void }) {
@@ -203,7 +204,7 @@ function Leitura() {
 function ConviteCriado({l,fechar}:{l:Coread;fechar:()=>void}) {
   const convite=useCompartilharConvite(l);
   return <section className="mb-5 rounded-xl border border-linha bg-creme-quente p-4" aria-label="Leitura criada">
-    <div className="flex items-start justify-between gap-3"><div><Titulo>leitura criada</Titulo><p className="mt-1 text-sm text-cinza">Compartilhe o convite para {l.livro.titulo}.</p></div><button type="button" onClick={fechar} className="text-sm text-bordo" aria-label="Fechar aviso">×</button></div>
+    <div className="flex items-start justify-between gap-3"><div><Titulo>leitura criada</Titulo><p className="mt-1 text-sm text-cinza">Compartilhe o convite para {tituloLimpo(l.livro.titulo)}.</p></div><button type="button" onClick={fechar} className="text-sm text-bordo" aria-label="Fechar aviso">×</button></div>
     {l.codigo ? <div className="mt-3"><CartaoConvite l={l} compacto /></div> : null}
     {convite.painel}
     {l.codigo?<div className="mt-3 flex flex-wrap gap-2"><button type="button" className={botaoPrincipal} onClick={convite.compartilhar}>{convite.copiado==="convite"?"Convite copiado":"Compartilhar convite"}</button><button type="button" className={botaoSecundario} onClick={convite.copiarLink}>{convite.copiado==="link"?"Link copiado":"Copiar link"}</button></div>:null}
@@ -274,7 +275,7 @@ function Cabecalho({ l, eu, recarregar, marcos, aoMarco }: { l: Coread; eu: stri
     <header className="inverso relative rounded-[26px] bg-bordo p-4 text-creme">
       <div className="relative grid grid-cols-[84px_minmax(0,1fr)] gap-3.5">
         <Link href={`/livro/${pessoalId}`} className="relative block">
-          <CapaLivro titulo={l.livro.titulo} capa={l.livro.capa} cor={corDoLivro(l.livro.id)} className="w-full -rotate-3 shadow-lg [&>span:last-child]:hidden" />
+          <CapaLivro titulo={tituloLimpo(l.livro.titulo)} capa={l.livro.capa} cor={corDoLivro(l.livro.id)} className="w-full -rotate-3 shadow-lg [&>span:last-child]:hidden" />
         </Link>
         <div className="min-w-0">
           <div className="flex items-start justify-between gap-3">
@@ -358,7 +359,7 @@ function Cabecalho({ l, eu, recarregar, marcos, aoMarco }: { l: Coread; eu: stri
               ) : null}
             </div>
           </div>
-          <h1 className="line-clamp-3 font-revista text-[24px] leading-tight">{l.livro.titulo}</h1>
+          <h1 className="line-clamp-3 font-revista text-[24px] leading-tight">{tituloLimpo(l.livro.titulo)}</h1>
           <p className="mt-1 text-[13px] opacity-70">{l.livro.autor}</p>
           {l.prazo && !fechada && prazo !== null ? <p className="mt-2 text-[12px] font-bold text-manteiga">{prazo > 0 ? `${prazo} ${prazo === 1 ? "dia" : "dias"} para terminar` : prazo === 0 ? "é hoje o prazo" : "o prazo passou"}</p> : null}
         </div>
@@ -454,7 +455,7 @@ function MeuProgresso({ l, eu, recarregar, edicao }: { l: Coread; eu: string | n
         <button type="button" onClick={() => setAberto(true)} className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-manteiga text-[15px] font-bold text-[#3b0716]">✸ registrar onde parei</button>
       )}
       {erro ? <p role="alert" className="mt-1 text-sm text-bordo">{erro}</p> : null}
-      {concluindo ? <PerguntaTermino titulo={l.livro.titulo} autor={l.livro.autor} capa={l.livro.capa}
+      {concluindo ? <PerguntaTermino titulo={tituloLimpo(l.livro.titulo)} autor={l.livro.autor} capa={l.livro.capa}
         anterior={anterior} onCancelar={() => setConcluindo(false)}
         onConfirmar={(termino) => { setConcluindo(false); void salvar(termino); }} /> : null}
     </section>

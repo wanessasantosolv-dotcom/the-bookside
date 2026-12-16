@@ -17,6 +17,7 @@ import {
   type StatusLivro,
 } from "@/lib/perfil-store";
 import { semPublicar } from "@/lib/social";
+import { tituloLimpo } from "@/lib/titulo-limpo";
 
 type Destino = StatusLivro | "nao";
 type Linha = {
@@ -214,11 +215,11 @@ export default function KindlePage() {
               </p>
               <ul className="mt-3 divide-y divide-linha border-y border-linha">
                 {linhas.map((l, i) => (
-                  <li key={`${l.k.titulo}-${i}`} className="py-3.5">
+                  <li key={`${tituloLimpo(l.k.titulo)}-${i}`} className="py-3.5">
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div className="min-w-0 flex-1">
                         <p className="font-display text-[17px] leading-tight font-semibold italic text-ameixa lg:font-revista lg:font-normal">
-                          {l.k.titulo}
+                          {tituloLimpo(l.k.titulo)}
                         </p>
                         <p className="mt-0.5 text-xs text-cinza">
                           {l.k.autor || "autoria desconhecida"} ·{" "}

@@ -6,6 +6,7 @@ import { corDoLivro } from "@/lib/cores";
 import { formatoDe } from "@/lib/formatos";
 import { diasDeLeitura } from "@/lib/numeros";
 import type { LivroSalvo } from "@/lib/perfil-store";
+import { tituloLimpo } from "@/lib/titulo-limpo";
 
 /** o que entra no story (cada um liga/desliga; ausente = aparece) */
 export type Mostrar = Partial<
@@ -187,7 +188,7 @@ export function Capa({
               lineHeight: 1.1,
             }}
           >
-            {l.titulo}
+            {tituloLimpo(l.titulo)}
           </div>
         )}
         {sombra ? (
@@ -370,7 +371,7 @@ export const StoryTerminei = forwardRef<
           marginTop: 22,
         }}
       >
-        {livro.titulo}
+        {tituloLimpo(livro.titulo)}
       </p>
       <p
         style={{
@@ -482,7 +483,7 @@ export const StoryLendo = forwardRef<
                     ...tituloQueCabe(l.titulo, lista.length === 1 ? 26 : 19, 2),
                   }}
                 >
-                  {l.titulo}
+                  {tituloLimpo(l.titulo)}
                 </p>
                 <p
                   style={{
