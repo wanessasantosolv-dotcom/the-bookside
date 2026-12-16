@@ -89,11 +89,18 @@ test("cache da Wikipédia distingue autor e expira os vazios após um dia", asyn
     assert.equal(chamadas, 1);
   } finally { global.fetch = fetchOriginal; }
 });
-test("as curiosidades mais legais vêm antes das comuns e antes dos bastidores da Wikipédia", async () => {
+test("lendo dois livros, cada um tem a sua vez; sem novidades dos lidos, as mais legais de qualquer livro", async () => {
+  const outro = { titulo: "Orgulho e Preconceito", autor: "Jane Austen" };
+  const a = item("Fato do Frankenstein", "Frankenstein"), b = item("Fato do Orgulho e Preconceito", "Orgulho e Preconceito");
+  const d0 = await curiosidadeDoDia(40, [livro, outro], [a, b], vazio, vazio);
+  const d1 = await curiosidadeDoDia(41, [livro, outro], [a, b], vazio, vazio);
+  assert.notEqual(d0.texto, d1.texto);
+});
+test("as mais legais de qualquer livro entram quando os livros lidos não têm novidade", async () => {
   const legal = item("Em 1937, 808 exemplares de Capitães da Areia foram queimados em praça pública, em Salvador.", "Capitães da Areia");
-  const comum = item("Fato comum sobre outro livro", "Frankenstein");
-  const escolha = await curiosidadeDoDia(30, [livro], [comum, legal], async () => [wiki], vazio);
+  const comum = item("Fato comum sobre outro livro", "Dom Casmurro");
+  const escolha = await curiosidadeDoDia(30, [livro], [comum, legal], vazio, vazio);
   assert.equal(escolha.texto, legal.texto);
-  const seguinte = await curiosidadeDoDia(31, [livro], [comum, legal], async () => [wiki], vazio, [registro(30, escolha)]);
+  const seguinte = await curiosidadeDoDia(31, [livro], [comum, legal], vazio, vazio, [registro(30, escolha)]);
   assert.notEqual(seguinte.texto, legal.texto);
 });

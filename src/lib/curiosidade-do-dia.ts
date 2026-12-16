@@ -77,15 +77,19 @@ export async function curiosidadeDoDia(
     return novas.length ? novas[dia % novas.length] : null;
   };
   const livros = lendo.slice(0, 5);
-  const dosLivros = livros.flatMap((l) => sobre(escritasSobre(l, gerais), l.titulo));
-  // as mais legais primeiro: do livro atual e, depois, de qualquer livro
-  const legal = escolher(dosLivros.filter(ehDestaque)) ?? escolher(gerais.filter(ehDestaque).map((i) => ({ ...i, rotulo: "curiosidade literária" })));
-  if (legal) return legal;
-  const curadas = escolher(dosLivros);
-  if (curadas) return curadas;
+  // lendo mais de um livro: o livro do dia gira, então cada um tem a sua vez; em cada livro, as mais legais primeiro
+  const giro = livros.length ? dia % livros.length : 0;
+  for (const l of [...livros.slice(giro), ...livros.slice(0, giro)]) {
+    const doLivro = sobre(escritasSobre(l, gerais), l.titulo);
+    const curada = escolher(doLivro.filter(ehDestaque)) ?? escolher(doLivro);
+    if (curada) return curada;
+  }
   // Mesmo quando existe uma curiosidade curada, procura outros bastidores do livro após exibi-la.
   const wiki = escolher((await Promise.all(livros.map(async (l) => sobre(daWiki(await buscar(l.titulo, l.autor).catch(() => []), l.titulo), l.titulo)))).flat());
   if (wiki) return wiki;
+  // sem nada novo dos livros lidos, as mais legais de qualquer livro
+  const legal = escolher(gerais.filter(ehDestaque).map((i) => ({ ...i, rotulo: "curiosidade literária" })));
+  if (legal) return legal;
 
   // Outros livros da mesma autoria têm preferência entre os livros da biblioteca.
   const autores = new Set(livros.map((l) => chaveTitulo(l.autor)).filter(Boolean));
