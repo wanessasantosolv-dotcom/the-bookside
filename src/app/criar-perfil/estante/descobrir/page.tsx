@@ -3,8 +3,7 @@
 import { useMemo, useState } from "react";
 import { Passo } from "@/components/onboarding/Passo";
 import { BotaoLink } from "@/components/ui/Botao";
-import { CapaLivro } from "@/components/CapaLivro";
-import { corDoLivro } from "@/lib/cores";
+import { CapaAuto } from "@/components/CapaAuto";
 import { usePerfil } from "@/lib/perfil-store";
 import { livroNaEstante } from "@/lib/identidade-livro";
 import { useIndicacoes } from "@/lib/indicacoes";
@@ -33,7 +32,7 @@ export default function DescobrirPage() {
           const livro = { ...edicao, id, titulo: l.titulo, autor: l.autor, genero: l.generos.find((x) => gostos.includes(x)) ?? l.generos[0] };
           const salvo = !!livroNaEstante(livros, livro);
           return <article key={l.titulo} className="flex flex-col items-center rounded-[18px] border border-linha bg-creme-quente p-3 text-center">
-            <CapaLivro titulo={l.titulo} capa={edicao?.capa} cor={corDoLivro(id)} className="w-[64px]" />
+            <CapaAuto livro={{ id, titulo: l.titulo, autor: l.autor, capa: edicao?.capa }} className="w-[64px]" />
             <h2 className="mt-2 text-[13px] font-semibold leading-tight">{l.titulo}</h2>
             <p className="mt-1 text-[11px] text-cinza">{l.autor}</p>
             <p className="mt-1 mb-3 text-[10px] text-oliva">{livro.genero}</p>
