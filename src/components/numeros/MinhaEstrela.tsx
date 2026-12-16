@@ -44,7 +44,7 @@ function Ceu({dias,mes}:{dias:string[];mes:string}){
 const nomeMes=(m:string)=>new Date(Number(m.slice(0,4)),Number(m.slice(5))-1,1).toLocaleDateString("pt-BR",{month:"long",year:"numeric"});
 const MESES=["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
 const SEMANA=[{n:"seg",d:1},{n:"ter",d:2},{n:"qua",d:3},{n:"qui",d:4},{n:"sex",d:5},{n:"sáb",d:6},{n:"dom",d:0}];
-const SEMANA_EXTENSO:Record<number,string>={0:"domingos",1:"segundas",2:"terças",3:"quartas",4:"quintas",5:"sextas",6:"sábados"};
+const SEMANA_EXTENSO:Record<number,string>={0:"aos domingos",1:"às segundas",2:"às terças",3:"às quartas",4:"às quintas",5:"às sextas",6:"aos sábados"};
 const diasEm=(n:number)=>`${n} ${n===1?"dia":"dias"}`;
 const diaDaSemana=(d:string)=>new Date(Number(d.slice(0,4)),Number(d.slice(5,7))-1,Number(d.slice(8,10))).getDay();
 const FRASES=["Cada página acende uma luz.","Seu céu está ficando cheio de histórias.","Ler no seu jeito também é brilhar.","Hoje é um bom dia para acender mais uma.","Uma página por vez e a estrela cresce.","Quem lê, nunca está sozinha no escuro.","Seu próximo capítulo já está esperando."];
@@ -109,7 +109,7 @@ export function MinhaEstrela(){
  <section aria-label="números do ano" className="-mt-2 flex border-b border-[var(--j-linha)] pb-4 text-center">
   {[{v:String(dias.length),r:"dias neste mês"},{v:String(concluidos),r:concluidos===1?"livro lido no ano":"livros lidos no ano"},{v:horas+" h",r:"em foco no ano"}].map((x,i)=><div key={x.r} className={`min-w-0 flex-1 px-1 ${i?"border-l border-[var(--j-linha)]":""}`}><p className="font-revista text-[28px] leading-none text-[var(--j-acc)]">{x.v}</p><p className="mt-1 text-[12px] text-[var(--j-sec)]">{x.r}</p></div>)}
  </section>
- {maxSemana>0?<section><Titulo>quando você lê</Titulo><p className="mb-4 mt-1 text-[14px] text-[var(--j-sec)]">Você lê mais nas <b className="text-[var(--j-texto)]">{SEMANA_EXTENSO[lider!.d]}</b>{periodo?<>, {periodo.forte?"quase sempre ":"geralmente "}<b className="text-[var(--j-texto)]">{periodo.txt}</b></>:null}.</p>
+ {maxSemana>0?<section><Titulo>quando você lê</Titulo><p className="mb-4 mt-1 text-[14px] text-[var(--j-sec)]">Você lê mais <b className="text-[var(--j-texto)]">{SEMANA_EXTENSO[lider!.d]}</b>{periodo?<>, {periodo.forte?"quase sempre ":"geralmente "}<b className="text-[var(--j-texto)]">{periodo.txt}</b></>:null}.</p>
   <div className="flex h-[112px] items-end gap-2">{porSemana.map(x=><span key={x.n} className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1.5"><span className="w-full rounded-lg bg-[var(--j-acc)]" style={{height:Math.max(4,Math.round(80*x.q/maxSemana))+"px",opacity:x.q===maxSemana?1:.45}}/><span className="text-[12px] text-[var(--j-sec)]">{x.n}</span></span>)}</div></section>:null}
  <section><Titulo extra={<Link href={`/numeros/calendario?ano=${ano}`} className="flex min-h-11 items-center text-[14px] font-semibold text-[var(--j-acc)]">calendário ›</Link>}>seu ano em dias</Titulo>
   <p className="mb-3 text-[14px] text-[var(--j-sec)]">Cada quadradinho é um dia em que você leu: <b className="text-[var(--j-texto)]">{diasEm(total)}</b> em {ano}.</p>
