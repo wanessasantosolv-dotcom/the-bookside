@@ -7,6 +7,7 @@ import { Painel, type Slide } from "@/components/compartilhar/Painel";
 import { paletaDe } from "@/components/compartilhar/paletas";
 import { ArteTela, Miolo } from "./ArteTela";
 import { ArteCelestial, paletaCelestial } from "./Celestial";
+import { ArteMensal, paletaMensal } from "./MensalPop";
 import type { Tela } from "./telas";
 
 /*
@@ -32,12 +33,14 @@ export function Historia({ telas, periodo, nome, edicao, vazio, fechar = "/journ
   const t = telas[indice] as Tela | undefined;
   const ultima = indice >= telas.length - 1;
   const temTela = !!t;
+  const mensal = !celestial && !!t?.mensal;
+  const previa = periodo.includes("prévia");
   const resumo = telas.findIndex(x => x.id === "resumo");
-  const nomes: Record<string, string> = { resumo: "resumo completo", livros: "livros lidos", paginas: "páginas", favorito: "maior nota", genero: "gênero", andamento: "em andamento", mes: "melhor mês", autor: "autoria", foco: "tempo de foco", abertura: "abertura", mosaico: "o ano em capas", meses: "mês a mês", devorado: "livro devorado", paises: "países", relogio: "hora do dia", sequencia: "sequência", frase: "frase do ano", formatos: "formatos", conquistas: "conquistas" };
-  const modelos = resumo >= 0 ? [...telas.filter(x => x.id === "resumo"), ...telas.filter(x => x.id !== "resumo" && !!nomes[x.id]).slice(0, celestial ? telas.length : 6)] : [];
+  const nomes: Record<string, string> = { resumo: "resumo completo", escrito: "nas margens", livros: "livros lidos", paginas: "páginas", favorito: "maior nota", genero: "gênero", andamento: "em andamento", mes: "melhor mês", autor: "autoria", foco: "tempo de foco", abertura: "abertura", mosaico: "o ano em capas", meses: "mês a mês", devorado: "livro devorado", paises: "países", relogio: "hora do dia", sequencia: "sequência", frase: "frase do ano", formatos: "formatos", conquistas: "conquistas" };
+  const modelos = resumo >= 0 ? [...telas.filter(x => x.id === "resumo"), ...telas.filter(x => x.id !== "resumo" && (mensal || !!nomes[x.id])).slice(0, celestial || mensal ? telas.length : 6)] : [];
   if (t && !modelos.some(x => x.id === t.id)) modelos.push(t);
   const escolhido = modelos.find(x => x.id === modelo) ?? modelos[0] ?? t;
-  const slides: Slide[] = modelos.map(x => ({ id: x.id, nome: nomes[x.id] ?? x.sobre, arte: ({ ref, pal, formato, modo }) => celestial ? <ArteCelestial ref={ref} t={x} periodo={periodo} pal={paletaCelestial(x.id, modo === "escuro")} formato={formato} /> : <ArteTela ref={ref} t={x} periodo={periodo} pal={pal} formato={formato} editorial={editorial} /> }));
+  const slides: Slide[] = modelos.map(x => ({ id: x.id, nome: nomes[x.id] ?? x.sobre, arte: ({ ref, pal, formato, modo }) => celestial ? <ArteCelestial ref={ref} t={x} periodo={periodo} pal={paletaCelestial(x.id, modo === "escuro")} formato={formato} /> : x.mensal ? <ArteMensal ref={ref} t={x} formato={formato} previa={previa} /> : <ArteTela ref={ref} t={x} periodo={periodo} pal={pal} formato={formato} editorial={editorial} /> }));
   const ir = useCallback((n: number) => {
     decorrido.current = 0;
     if (barra.current) barra.current.style.transform = "scaleX(0)";
@@ -134,7 +137,7 @@ export function Historia({ telas, periodo, nome, edicao, vazio, fechar = "/journ
     return () => window.removeEventListener("keydown", tecla);
   }, [compartilhando, passar, aoFechar]);
 
-  const pal = celestial ? paletaCelestial(t?.id ?? "abertura", true) : paletaDe(t?.cor ?? "neutro", escuro ? "escuro" : "claro");
+  const pal = celestial ? paletaCelestial(t?.id ?? "abertura", true) : mensal ? paletaMensal(t) : paletaDe(t?.cor ?? "neutro", escuro ? "escuro" : "claro");
   const escalaArte = celestial ? area.w / 360 : Math.min(area.w / 360, area.h / 640);
   return (
     <div className="fixed inset-0 z-50 flex justify-center font-sans transition-colors duration-300 motion-reduce:transition-none" style={{ background: pal.fundo, color: pal.texto }}>
@@ -173,8 +176,8 @@ export function Historia({ telas, periodo, nome, edicao, vazio, fechar = "/journ
             else if (telas.length > 1) passar(e.clientX - e.currentTarget.getBoundingClientRect().left < area.w * 0.3 ? -1 : 1);
           }}
         >
-          <div aria-live="polite" style={celestial && t ? {height: area.h, display: "flex", alignItems: "center", justifyContent: "center"} : undefined}>
-            {t && area.h ? celestial ? <div style={{width:area.w,height:area.h,overflow:"hidden"}}><div style={{width:360, height:area.h/escalaArte, transform: `scale(${escalaArte})`,transformOrigin:"top left"}}><ArteCelestial key={t.id} t={t} periodo={periodo} pal={pal} formato="story" animar altura={area.h/escalaArte} reservaTopo={96/escalaArte} reservaBase={96/escalaArte}/></div></div> : <Miolo key={t.id} t={t} pal={pal} w={area.w} h={area.h} editorial={editorial} /> : null}
+          <div aria-live="polite" style={(celestial || mensal) && t ? {height: area.h, display: "flex", alignItems: "center", justifyContent: "center"} : undefined}>
+            {t && area.h ? celestial ? <div style={{width:area.w,height:area.h,overflow:"hidden"}}><div style={{width:360, height:area.h/escalaArte, transform: `scale(${escalaArte})`,transformOrigin:"top left"}}><ArteCelestial key={t.id} t={t} periodo={periodo} pal={pal} formato="story" animar altura={area.h/escalaArte} reservaTopo={96/escalaArte} reservaBase={96/escalaArte}/></div></div> : mensal && escalaArte > 0 ? <div style={{width:360*escalaArte,height:640*escalaArte,overflow:"hidden"}}><div style={{width:360,height:640,transform:`scale(${escalaArte})`,transformOrigin:"top left"}}><ArteMensal key={t.id} t={t} formato="story" previa={previa} animar/></div></div> : <Miolo key={t.id} t={t} pal={pal} w={area.w} h={area.h} editorial={editorial} /> : null}
             {!t ? <p className="text-[22px] leading-snug font-medium">{vazio}</p> : null}
           </div>
         </div>
@@ -207,7 +210,7 @@ export function Historia({ telas, periodo, nome, edicao, vazio, fechar = "/journ
               <h2 className="text-[22px] font-bold tracking-[-.02em]">compartilhar</h2>
               <button type="button" autoFocus onClick={() => setCompartilhando(false)} className="min-h-11 text-[15px] font-semibold text-bordo">fechar</button>
             </header>
-            <Painel nome={`retrospectiva-${nome}-${escolhido.id}`} versao={JSON.stringify([nome, periodo, escolhido.id, escolhido.titulo, escolhido.texto, escolhido.escrito, escolhido.nota, escolhido.resumo, escolhido.celeste, escolhido.livros?.map(l => [l.id, l.titulo, l.capa])])} corInicial={escolhido.cor} escala={0.94} mostrarCores={!celestial} modoInicial={celestial ? "escuro" : "claro"} slides={slides} atual={escolhido.id} escolher={setModelo} permitirCopiar />
+            <Painel nome={`retrospectiva-${nome}-${escolhido.id}`} versao={JSON.stringify([nome, periodo, escolhido.id, escolhido.titulo, escolhido.texto, escolhido.escrito, escolhido.nota, escolhido.resumo, escolhido.celeste, escolhido.mensal, escolhido.livros?.map(l => [l.id, l.titulo, l.capa])])} corInicial={escolhido.cor} escala={0.94} mostrarCores={!celestial && !mensal} modoInicial={celestial ? "escuro" : "claro"} slides={slides} atual={escolhido.id} escolher={setModelo} permitirCopiar />
           </div>
         </div>
       ) : null}
