@@ -81,6 +81,10 @@ export type LivroSalvo = {
   paradoEm?: string;
   /** Mudanças de status registradas a partir desta versão; não inventa datas antigas. */
   historicoStatus?: { de?: StatusLivro; para: StatusLivro; em: string }[];
+  /** a pessoa tem este livro (físico ou e-book) */
+  possuido?: boolean;
+  /** emprestado a alguém: nome e dia do empréstimo (AAAA-MM-DD) */
+  emprestado?: { para: string; em: string };
   /** o coraçãozinho de "amei" (diferente dos 4 favoritos do perfil) */
   amei?: boolean;
   notas?: NotasDetalhe;

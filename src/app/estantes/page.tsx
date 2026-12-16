@@ -10,7 +10,7 @@ import { SuaEstante } from "@/components/estantes/SuaEstante";
 import { AvisoRemovido } from "@/components/AvisoRemovido";
 import { useHidratado } from "@/components/PerfilHidratacao";
 import { CapaDoLivro, MenuDeAcoes, type AcaoDoMenu } from "@/components/estantes/Biblioteca";
-import { livrosDaEstante, todasAsEstantes, type EstanteInfo } from "@/lib/estantes";
+import { livrosDaEstante, todasAsEstantes, ESTANTES_DO_ACERVO, type EstanteInfo } from "@/lib/estantes";
 import { livrosDuplicados, unirFichas } from "@/lib/duplicatas-livros";
 import { usePerfil, type LivroSalvo } from "@/lib/perfil-store";
 
@@ -135,6 +135,7 @@ export default function EstantesPage() {
       estante: fixa("lidos"),
     },
     { id: "quero-ler", nome: "quero ler", livros: livrosDaEstante(fixa("quero-ler"), livros), estante: fixa("quero-ler") },
+    ...ESTANTES_DO_ACERVO.map((e) => ({ id: e.id, nome: e.nome, livros: livrosDaEstante(e, livros), estante: e, info: e.acervo === "emprestados" ? "com outras pessoas" : "na sua casa" })).filter((b) => b.id === "meus-livros" || b.livros.length),
     {
       id: "todos",
       nome: "todos os livros",
@@ -146,7 +147,7 @@ export default function EstantesPage() {
     const acoes: AcaoDoMenu[] =
       b.id === "favoritos"
         ? [{ tipo: "link", nome: "escolher favoritos", href: "/perfil/favoritos" }]
-        : [{ tipo: "link", nome: "adicionar livro", href: b.id === "todos" ? "/buscar" : `/buscar?estante=${b.id}` }];
+        : [{ tipo: "link", nome: "adicionar livro", href: b.id === "todos" || b.estante?.acervo ? "/buscar" : `/buscar?estante=${b.id}` }];
     acoes.push({ tipo: "botao", nome: "personalizar", onClick: () => setEditor(b.id) });
     return <MenuDeAcoes semTexto rotulo={`gerenciar ${b.nome}`} acoes={acoes} />;
   };

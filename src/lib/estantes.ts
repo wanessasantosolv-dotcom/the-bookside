@@ -17,6 +17,8 @@ export type EstanteInfo = {
   etiqueta: { fundo: string; texto: string };
   status?: StatusLivro;
   propria?: EstantePropria;
+  /** estante montada pelo que a pessoa marcou no livro (não pelo status) */
+  acervo?: "meus" | "emprestados";
 };
 
 export const ESTANTES_FIXAS: EstanteInfo[] = [
@@ -52,6 +54,12 @@ export const ESTANTES_FIXAS: EstanteInfo[] = [
   },
 ];
 
+/** "meus livros" e "emprestados": montadas pelas marcas de cada livro. */
+export const ESTANTES_DO_ACERVO: EstanteInfo[] = [
+  { id: "meus-livros", nome: "meus livros", acervo: "meus", etiqueta: { fundo: "#8A5A3C", texto: "#F6F0E5" } },
+  { id: "emprestados", nome: "emprestados", acervo: "emprestados", etiqueta: { fundo: "#B9724A", texto: "#FFFFFF" } },
+];
+
 export function todasAsEstantes(proprias: EstantePropria[]): EstanteInfo[] {
   return [
     ...ESTANTES_FIXAS,
@@ -70,6 +78,12 @@ export function statusDoLivro(l: LivroSalvo): StatusLivro {
 
 /** Livros de uma estante, do mais recente ao mais antigo. */
 export function livrosDaEstante(estante: EstanteInfo, livros: LivroSalvo[]) {
+  if (estante.acervo) {
+    const dia = (l: LivroSalvo) => l.emprestado?.em ?? l.adicionadoEm ?? "";
+    return livros
+      .filter((l) => (estante.acervo === "emprestados" ? !!l.emprestado : l.possuido || !!l.emprestado))
+      .sort((a, b) => dia(b).localeCompare(dia(a)));
+  }
   let lista = estante.status
     ? livros.filter((l) => statusDoLivro(l) === estante.status)
     : livros.filter((l) => l.estantes?.includes(estante.id));

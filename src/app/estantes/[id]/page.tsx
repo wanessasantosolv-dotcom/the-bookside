@@ -33,6 +33,7 @@ import {
   livrosDaEstante,
   mesDe,
   todasAsEstantes,
+  ESTANTES_DO_ACERVO,
   type EstanteInfo,
 } from "@/lib/estantes";
 import { excluirLista, adicionarNaLista, tirarDaLista } from "@/lib/listas";
@@ -240,7 +241,7 @@ export default function EstanteAbertaPage() {
       ? { id: "todos", nome: "todos os livros", etiqueta }
       : id === "favoritos"
         ? { id: "favoritos", nome: "meus favoritos", etiqueta }
-        : todasAsEstantes(proprias ?? []).find((e) => e.id === id);
+        : [...todasAsEstantes(proprias ?? []), ...ESTANTES_DO_ACERVO].find((e) => e.id === id);
   if (!estante) notFound();
   const ehLidos = estante.status === "lido";
 

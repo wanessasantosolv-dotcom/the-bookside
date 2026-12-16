@@ -27,6 +27,7 @@ import { DestinoDaLeitura } from "@/components/leituras/DestinoDaLeitura";
 import { useHidratado } from "@/components/PerfilHidratacao";
 import { AcoesDoLivro } from "@/components/livro/AcoesDoLivro";
 import { MeuCapitulo } from "@/components/livro/MeuCapitulo";
+import { MeuExemplar } from "@/components/livro/MeuExemplar";
 import { Margens } from "@/components/livro/Margens";
 import {
   EntreLeitores,
@@ -528,6 +529,7 @@ export default function LivroPage() {
                 });
               }}
             />
+            {status !== null ? <MeuExemplar livro={livro} onMudar={(d) => editarLivro(base, d)} /> : null}
           </div>
 
           {/* ───── linha 2: sobre a obra · nas suas margens ───── */}
