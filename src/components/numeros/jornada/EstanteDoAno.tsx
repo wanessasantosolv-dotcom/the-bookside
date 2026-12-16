@@ -1,0 +1,59 @@
+"use client";
+
+import type { Ref } from "react";
+import type { LivroSalvo } from "@/lib/perfil-store";
+import { corDoLivro } from "@/lib/cores";
+import { Estrela, contar, mesDe } from "./Pecas";
+import css from "./Jornada.module.css";
+
+const MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
+const medida = (id: string, mod: number) => { let h = 7; for (const c of id) h = (h * 33 + c.charCodeAt(0)) >>> 0; return h % mod; };
+
+/** o topo da jornada: uma lombada por livro lido, em fila por mês, sobre uma prateleira */
+export function EstanteDoAno({ lidos, total, meta, ano, alheia, rotulo, botao, abrir }: {
+  lidos: LivroSalvo[]; total: number; meta?: number | null; ano: number; alheia: boolean; rotulo: string;
+  botao?: Ref<HTMLButtonElement>; abrir: () => void;
+}) {
+  const grupos: { mes: number; livros: LivroSalvo[] }[] = [];
+  const sem: LivroSalvo[] = [];
+  for (const l of lidos) { const m = mesDe(l); if (m < 0) sem.push(l); }
+  for (let m = 0; m < 12; m++) { const livros = lidos.filter((l) => mesDe(l) === m); if (livros.length) grupos.push({ mes: m, livros }); }
+  if (sem.length) grupos.push({ mes: -1, livros: sem });
+  const muitos = lidos.length > 22;
+  const pct = meta ? Math.min(100, Math.round((total / meta) * 100)) : 0;
+  let k = 0;
+  return (
+    <section data-jornada-ano className="inverso relative overflow-hidden rounded-[22px] bg-[#75132c] text-[#f4f3ef]">
+      <Estrela cor="#f1dfa0" className="pointer-events-none absolute -right-6 -top-8 size-[150px] opacity-[.12]" />
+      <Estrela cor="#f1dfa0" className={`pointer-events-none absolute right-6 top-[74px] size-3.5 ${css.cintila}`} />
+      <Estrela cor="#ecaabb" className={`pointer-events-none absolute left-[46%] top-5 size-2.5 ${css.cintila}`} />
+      <button ref={botao} type="button" onClick={abrir} aria-label={`${rotulo} em ${ano}. Ver detalhes do ano`} className="relative block w-full px-5 pt-5 text-left">
+        <span className="block text-[12px] font-semibold text-[#f6dfe3]">{alheia ? "o ano" : "seu ano"} · {ano}</span>
+        <span data-jornada-total className="mt-2 block font-sans text-[clamp(28px,8.6vw,38px)] font-medium leading-[1.1] tracking-[-.035em]">
+          {total ? <>{alheia ? "leu" : "você leu"} <em className="font-accent font-semibold text-[#f1dfa0] italic">{contar(total)}</em>{meta ? <> de {meta}</> : null}.</> : <>nenhuma leitura concluída ainda.</>}
+        </span>
+        {meta ? (
+          <span className="mt-3 block h-2 rounded-full bg-[#f4f3ef]/25"><span className={`block h-2 rounded-full bg-[#f1dfa0] ${css.enche}`} style={{ ["--w" as string]: `${pct}%` }} /></span>
+        ) : null}
+      </button>
+      {total ? (
+        <div aria-hidden className="relative mt-5 px-5 pb-5">
+          <div className="flex items-end justify-between gap-1 border-b-[9px] border-[#c98a5e] px-1">
+            {grupos.map((g) => (
+              <div key={g.mes} className="relative">
+                <div className="flex items-end gap-[2px]">
+                  {g.livros.map((l) => {
+                    const i = k++;
+                    return <span key={`${l.id}-${i}`} className={`block rounded-t-[3px] ${css.lombada}`} style={{ width: muitos ? 9 : 14 + medida(l.id, 8), height: 54 + medida(l.id + "h", 40), background: corDoLivro(l.id), animationDelay: `${Math.min(i, 30) * 70}ms` }} />;
+                  })}
+                </div>
+                <span className="absolute left-1/2 top-full mt-[14px] -translate-x-1/2 text-[10px] font-bold leading-none text-[#f6dfe3]/85">{g.mes < 0 ? "?" : MESES[g.mes]}</span>
+              </div>
+            ))}
+          </div>
+          <div className="h-6" />
+        </div>
+      ) : <div className="h-5" />}
+    </section>
+  );
+}

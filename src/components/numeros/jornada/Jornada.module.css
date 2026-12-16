@@ -58,12 +58,22 @@
 }
 .cartaoAno { background: var(--j-ano); border: 1px solid var(--j-linha); }
 .resumo .bloquinho {
-  background: var(--j-card);
-  color: var(--j-texto);
-  border: 1px solid var(--j-linha);
-  transition: border-color .15s ease;
+  background: var(--faixa, var(--j-card));
+  color: var(--texto, var(--j-texto));
+  border: 1px solid transparent;
+  transition: transform .15s ease;
 }
-.resumo .bloquinho:hover { border-color: var(--j-acc); }
+:global(html[data-modo="escuro"]) .resumo .bloquinho { background: var(--suave, var(--j-card)); }
+.resumo .bloquinho:hover { transform: translateY(-2px); }
 @media (prefers-reduced-motion: reduce) {
   .abre, .fecha, .surge { animation-duration: .01ms; animation-delay: 0ms; }
 }
+
+/* a estante do ano: as lombadas crescem uma a uma, a barra da meta enche e as estrelinhas piscam */
+.lombada { transform-origin: 50% 100%; animation: lombada-sobe .55s cubic-bezier(.2, .9, .3, 1.15) both; }
+@keyframes lombada-sobe { from { opacity: 0; transform: scaleY(.3); } }
+.enche { width: var(--w); animation: enche 1.2s ease-out .25s both; }
+@keyframes enche { from { width: 0; } }
+.cintila { animation: cintila 2.8s ease-in-out infinite; }
+@keyframes cintila { 0%, 100% { opacity: .35; transform: scale(.7); } 50% { opacity: 1; transform: scale(1.15); } }
+@media (prefers-reduced-motion: reduce) { .lombada, .enche, .cintila { animation: none; } }
