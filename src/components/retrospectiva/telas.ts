@@ -1,6 +1,6 @@
 import type { IdCor } from "@/components/compartilhar/paletas";
 import { margensDoMes, type Edicao } from "@/lib/journal";
-import { numero, type Numeros } from "@/lib/numeros";
+import { diasDeLeitura, numero, paginasDoLivro, type Numeros } from "@/lib/numeros";
 import type { LivroSalvo } from "@/lib/perfil-store";
 import { contar, juntar, nomeDePessoa, tituloLimpo } from "@/components/numeros/jornada/Pecas";
 
@@ -23,6 +23,12 @@ export type Tela = {
     generos?: { nome: string; qtd: number }[];
     formatos?: { nome: string; qtd: number }[];
     selos?: number; desafios?: number;
+    mesesCapas?: { mes: string; livros: { id: string; titulo: string; capa?: string }[] }[];
+    lombadas?: { id: string; titulo: string; paginas?: number }[];
+    horas?: number[]; sequencia?: number; paises?: { nome: string; qtd: number }[]; dias?: number;
+    /** telas de perfil: a ilustração, o que vem antes do título e a frase de baixo */
+    perfil?: { arte: string; antes: string; extra?: string };
+    pct?: number; mulheres?: number; media?: number; total2?: number; alem?: number;
   };
 };
 
@@ -77,8 +83,18 @@ export function telasDoMes(ed: Edicao, todos: LivroSalvo[]): Tela[] {
 }
 
 /** o que vem de fora dos números de livros: o tempo no foco */
-export type ExtrasDoAno = { minutosFoco?: number; sessoesFoco?: number; selos?: number; desafios?: number };
+export type ExtrasDoAno = { minutosFoco?: number; sessoesFoco?: number; selos?: number; desafios?: number; horas?: number[]; sequencia?: number };
 const horas = (min: number) => (min < 60 ? `${min} min` : `${numero(Math.round(min / 60))} ${Math.round(min / 60) === 1 ? "hora" : "horas"}`);
+
+
+/** nomes de perfil por gênero: sempre substantivos, para servir a qualquer pessoa */
+const PERFIS_GENERO: [RegExp, string][] = [
+  [/romanc/i, "Coração"], [/fantas/i, "Portal"], [/fic[cç][aã]o cient|sci/i, "Cometa"], [/suspense|thriller|policial|mist[eé]rio/i, "Enigma"],
+  [/terror|horror/i, "Sombra"], [/poesia|poema/i, "Versos"], [/biograf|mem[oó]ria/i, "Memória"], [/hist[oó]ri/i, "Relíquia"],
+  [/aventura/i, "Bússola"], [/autoajuda|desenvolvimento/i, "Farol"], [/cl[aá]ssic/i, "Biblioteca"],
+];
+const perfilDoGenero = (g: string) => PERFIS_GENERO.find(([r]) => r.test(g))?.[1] ?? "Constelação";
+const PERIODOS = ["Madrugada", "Manhã", "Tarde", "Noite"];
 
 function resumoAno(n: Numeros, extras: ExtrasDoAno): Tela {
   const indicadores = [{ valor: numero(n.total), rotulo: "livros lidos" }];
@@ -87,6 +103,8 @@ function resumoAno(n: Numeros, extras: ExtrasDoAno): Tela {
   if (n.meta) indicadores.push({ valor: `${numero(Math.round(n.total / n.meta * 100))}%`, rotulo: "da meta anual" });
   else if (extras.minutosFoco) indicadores.push({ valor: horas(extras.minutosFoco), rotulo: "tempo no foco" });
   const destaques = [];
+  const comPag = n.lidos.map(l => ({ l, p: paginasDoLivro(l) })).filter((x): x is { l: LivroSalvo; p: number } => !!x.p).sort((a, b) => a.p - b.p);
+  if (comPag.length >= 2) destaques.push({ rotulo: "mais longo e mais curto", valor: `${numero(comPag[comPag.length - 1].p)} e ${numero(comPag[0].p)} págs` });
   if (n.livroDoAno) {
     const empates = n.lidos.filter(l => l.nota === n.livroDoAno!.nota);
     destaques.push({ rotulo: "maior nota", valor: empates.length > 1 ? `${n1(n.livroDoAno.nota!)} · ${contar(empates.length)}` : tituloLimpo(n.livroDoAno.titulo) });
@@ -99,7 +117,7 @@ function resumoAno(n: Numeros, extras: ExtrasDoAno): Tela {
     const autor = lider(n.autores);
     if (autor) destaques.push({ rotulo: "autoria mais lida", valor: autor });
   }
-  return { id: "resumo", cor: "vinho", sobre: "meu ano em livros", titulo: String(n.ano), resumo: { indicadores, destaques }, livros: [...n.maisAmados, ...n.lidos.filter(l => !n.maisAmados.includes(l))].slice(0, 5) };
+  return { id: "resumo", cor: "vinho", sobre: "meu ano em livros", titulo: String(n.ano), resumo: { indicadores, destaques }, livros: [...n.maisAmados, ...n.lidos.filter(l => !n.maisAmados.includes(l))].slice(0, 5), celeste: { lombadas: [...n.maisAmados, ...n.lidos.filter(l => !n.maisAmados.includes(l))].slice(0, 24).map(l => ({ id: l.id, titulo: tituloLimpo(l.titulo), paginas: l.paginas })) } };
 }
 
 /** as telas do ano: abre com o ano, passa pelos assuntos que têm dado e fecha olhando para o próximo */
@@ -109,6 +127,10 @@ export function telasDoAno(n: Numeros, extras: ExtrasDoAno = {}): Tela[] {
     { id: "abertura", cor: "bordo", sobre: "a retrospectiva", titulo: `seu ${n.ano} em livros`, livros: n.lidos.slice(0, 5), celeste: { ano: n.ano } },
     { id: "livros", cor: "amarelo", sobre: `em ${n.ano}, você terminou`, titulo: contar(n.total), livros: n.lidos, celeste: { total: n.total, meta: n.meta } },
   ];
+  if (n.meta) {
+    const pct = Math.round(n.total / n.meta * 100);
+    telas.push({ id: "meta", cor: "rosa", sobre: pct >= 100 ? "você foi além da meta" : "a sua meta de leitura", titulo: `${pct}%`, texto: pct >= 100 ? `${numero(n.total - n.meta)} ${n.total - n.meta === 1 ? "livro" : "livros"} a mais que os ${numero(n.meta)} que você planejou` : `${numero(n.total)} de ${numero(n.meta)} livros`, celeste: { total: n.total, meta: n.meta, pct, alem: Math.max(0, n.total - n.meta) } });
+  }
   if (n.paginas) telas.push({
     id: "paginas", cor: "azul", sobre: "foram", titulo: paginas(n.paginas),
     texto: n.paginasConhecidas < n.total ? `contando ${n.paginasConhecidas} dos ${n.total} livros` : n.paginasPorLivro ? `${numero(n.paginasPorLivro)} páginas por livro, em média` : undefined,
@@ -124,27 +146,72 @@ export function telasDoAno(n: Numeros, extras: ExtrasDoAno = {}): Tela[] {
       celeste: { meses: n.porMes, total: n.total },
     });
   }
+  if (n.lidos.length >= 4) {
+    const porMesCapas = n.porMes.map((m, i) => ({ mes: m.mes, livros: n.lidos.filter(l => !l.lidoSoAno && l.lidoEm && new Date(l.lidoEm).getMonth() === i).map(l => ({ id: l.id, titulo: l.titulo, capa: l.capa })) }));
+    const hoje = new Date();
+    const ultimo = n.ano === hoje.getFullYear() ? hoje.getMonth() : 11;
+    const ate = Math.max(ultimo, porMesCapas.reduce((u, m, i) => (m.livros.length ? i : u), 0));
+    if (porMesCapas.some(m => m.livros.length)) telas.push({ id: "meses", cor: "azul", sobre: "mês a mês, capa por capa", titulo: n.ano === hoje.getFullYear() && hoje.getMonth() < 11 ? `seus ${numero(n.total)} até agora` : `seus ${numero(n.total)} em ${n.ano}`, celeste: { mesesCapas: porMesCapas.slice(0, ate + 1) } });
+  }
+  const comDias = n.lidos.map(l => ({ l, d: diasDeLeitura(l) })).filter((x): x is { l: LivroSalvo; d: number } => x.d !== null).sort((a, b) => a.d - b.d);
+  if (comDias.length >= 2 && comDias[0].d < comDias[comDias.length - 1].d) {
+    const rapido = comDias[0], lento = comDias[comDias.length - 1];
+    telas.push({ id: "devorado", cor: "amarelo", sobre: "o livro que você devorou", titulo: tituloLimpo(rapido.l.titulo), texto: `o mais lento levou ${numero(lento.d)} dias: ${tituloLimpo(lento.l.titulo)}`, livros: [rapido.l], celeste: { dias: rapido.d } });
+  }
   const generos = n.generos.filter(g => g.nome !== "sem gênero");
   if (generos.length) {
     const primeiro = lider(generos);
     const dados = generos.slice(0, 4);
     const resto = generos.slice(4).reduce((s,g)=>s+g.qtd,0);
     if (resto) dados.push({nome:"outros gêneros",qtd:resto});
+    if (primeiro) telas.push({ id: "perfilgenero", cor: "rosa", sobre: "seu gênero favorito", titulo: perfilDoGenero(primeiro), texto: `${contar(generos[0].qtd)} de ${primeiro}`, celeste: { perfil: { arte: perfilDoGenero(primeiro) === "Coração" ? "coracao" : "constelacao", antes: "Seu gênero favorito te torna…" } } });
     telas.push({ id: "genero", cor: "rosa", sobre: "os gêneros do ano", titulo: primeiro ?? "seus gêneros",
       texto: primeiro ? contar(generos[0].qtd) : undefined,
       celeste: {generos: dados},
     });
   }
   const autor = n.autores[0];
+  if (autor?.qtd > 1 && autor.nome && autor.qtd > (n.autores[1]?.qtd ?? 0)) telas.push({ id: "perfilautor", cor: "neutro", sobre: "sua relação com autorias", titulo: `Fã de ${nomeDePessoa(autor.nome)}`, texto: `${contar(autor.qtd)} da mesma autoria`, celeste: { perfil: { arte: "pilha", antes: "Pelas autorias que te acompanharam, você é…" } } });
   if (autor?.qtd > 1 && autor.nome && autor.qtd > (n.autores[1]?.qtd ?? 0)) telas.push({ id: "autor", cor: "neutro", sobre: "quem você mais leu", titulo: nomeDePessoa(autor.nome), texto: contar(autor.qtd) + " da mesma autoria", livros: n.lidos.filter(l=>l.autor===autor.nome), celeste: {total:autor.qtd} });
+  const mapaPaises = new Map<string, number>();
+  for (const l of n.lidos) if (l.autoriaPais?.nome) mapaPaises.set(l.autoriaPais.nome, (mapaPaises.get(l.autoriaPais.nome) ?? 0) + 1);
+  if (mapaPaises.size >= 2) telas.push({ id: "perfilmundo", cor: "azul", sobre: "seu passaporte literário", titulo: mapaPaises.size >= 6 ? "Pelo mundo" : "Viajante", texto: `${mapaPaises.size} países em ${contar(n.total)}`, celeste: { perfil: { arte: "globo", antes: "Pelas histórias que cruzaram fronteiras, você é…" } } });
+  if (mapaPaises.size >= 2) telas.push({ id: "paises", cor: "azul", sobre: "a volta ao mundo em livros", titulo: `${mapaPaises.size} países`, texto: "de onde vieram as autorias que você leu", celeste: { paises: [...mapaPaises].map(([nome, qtd]) => ({ nome, qtd })).sort((a, b) => b.qtd - a.qtd).slice(0, 8) } });
+  const comGenero = n.lidos.filter(l => l.autoriaGenero);
+  if (comGenero.length >= 3) {
+    const mulheres = comGenero.filter(l => l.autoriaGenero === "feminina").length;
+    if (mulheres > 0) {
+      const pct = Math.round(mulheres / comGenero.length * 100);
+      telas.push({ id: "perfilvozes", cor: "rosa", sobre: "as vozes do seu ano", titulo: pct >= 50 ? "Vozes femininas" : "Vozes plurais", texto: `${numero(mulheres)} de ${contar(comGenero.length)} com autoria feminina`, celeste: { perfil: { arte: "fogos", antes: "As vozes que mais te acompanharam revelam…" } } });
+      telas.push({ id: "mulheres", cor: "rosa", sobre: "por quê: autoras", titulo: `${numero(mulheres)} ${mulheres === 1 ? "livro escrito" : "livros escritos"} por mulheres.`, texto: `${pct}% das leituras com autoria identificada`, celeste: { pct, mulheres, total2: comGenero.length } });
+    }
+  }
   if (n.livroDoAno) {
     const empate = n.lidos.filter(l=>l.nota===n.livroDoAno!.nota);
     telas.push({ id: "favorito", cor: "azul", sobre: empate.length > 1 ? "a maior nota do ano, empatados" : "o livro de maior nota", titulo: empate.length > 1 ? contar(empate.length) : tituloLimpo(n.livroDoAno.titulo), nota: n.livroDoAno.nota, livros: empate, texto: empate.length > 1 ? "com a mesma nota" : nomeDePessoa(n.livroDoAno.autor) });
   }
+  const horasDia = extras.horas ?? [];
+  const totalSessoes = horasDia.reduce((a, b) => a + b, 0);
+  if (totalSessoes >= 3) {
+    const pico = horasDia.indexOf(Math.max(...horasDia));
+    const periodo = pico < 5 ? "de madrugada" : pico < 12 ? "de manhã" : pico < 18 ? "à tarde" : "à noite";
+    const [antes, depois] = [pico < 5 ? 0 : pico < 12 ? 1 : pico < 18 ? 2 : 3, 0];
+    void depois;
+    telas.push({ id: "perfilhora", cor: "areia", sobre: "seu jeito de ler", titulo: PERIODOS[antes] === "Noite" || PERIODOS[antes] === "Madrugada" ? `Coruja da ${PERIODOS[antes].toLowerCase()}` : `Leitura de ${PERIODOS[antes].toLowerCase()}`, texto: `a hora de ler preferida: ${pico}h`, celeste: { perfil: { arte: "ampulheta", antes: "Pelo horário em que você mais lê, você é…" } } });
+    telas.push({ id: "relogio", cor: "areia", sobre: "a hora do seu livro", titulo: `você lê ${periodo}.`, texto: `seu horário favorito é por volta das ${pico}h`, celeste: { horas: horasDia } });
+  }
+  if ((extras.sequencia ?? 0) >= 3) telas.push({ id: "sequencia", cor: "verde", sobre: "sem largar o livro", titulo: `${extras.sequencia} dias`, texto: "foi a sua maior sequência de dias lendo", celeste: { sequencia: extras.sequencia } });
+  const frase = n.lidos.find(l => l.citacao && !l.resenhaSpoiler && l.citacao.length <= 220);
+  if (frase) telas.push({ id: "frase", cor: "neutro", sobre: "a frase que ficou", escrito: `“${frase.citacao!.trim()}”`, texto: `${tituloLimpo(frase.titulo)}, ${nomeDePessoa(frase.autor)}`, livros: [frase] });
   if (extras.minutosFoco && extras.minutosFoco > 0) telas.push({ id: "foco", cor: "areia", sobre: "no foco, você leu por", titulo: horas(extras.minutosFoco), texto: extras.sessoesFoco ? `${numero(extras.sessoesFoco)} ${extras.sessoesFoco === 1 ? "sessão registrada" : "sessões registradas"}` : undefined });
   const formatos = n.porFormato.filter(f=>f.qtd>0).map(f=>({nome:f.nome,qtd:f.qtd}));
   if (formatos.length) {
     if (n.semFormato) formatos.push({nome:"sem formato registrado",qtd:n.semFormato});
+    const top = n.porFormato.filter(f=>f.qtd>0).sort((a,b)=>b.qtd-a.qtd);
+    if (top.length && (top.length === 1 || top[0].qtd > top[1].qtd)) {
+      const id = top[0].id;
+      telas.push({ id: "perfilformato", cor: "oliva", sobre: "seu formato favorito", titulo: id === "audio" ? "Do time áudio" : id === "ebook" ? "Do time digital" : "Do time papel", texto: `${contar(top[0].qtd)} em ${top[0].nome}`, celeste: { perfil: { arte: id === "audio" ? "fones" : id === "ebook" ? "tablet" : "constelacao", antes: "Pelo seu jeito de ler, você é…" } } });
+    }
     telas.push({id:"formatos",cor:"oliva",sobre:"os formatos do ano",titulo:"histórias em todo formato",texto:contar(n.total),celeste:{formatos}});
   }
   if (extras.selos || extras.desafios) telas.push({id:"conquistas",cor:"rosa",sobre:"pequenas grandes vitórias",titulo:"suas conquistas",celeste:{selos:extras.selos,desafios:extras.desafios}});

@@ -33,7 +33,7 @@ export function Historia({ telas, periodo, nome, edicao, vazio, fechar = "/journ
   const ultima = indice >= telas.length - 1;
   const temTela = !!t;
   const resumo = telas.findIndex(x => x.id === "resumo");
-  const nomes: Record<string, string> = { resumo: "resumo completo", livros: "livros lidos", paginas: "páginas", favorito: "maior nota", genero: "gênero", andamento: "em andamento", mes: "melhor mês", autor: "autoria", foco: "tempo de foco", abertura: "abertura", mosaico: "o ano em capas", formatos: "formatos", conquistas: "conquistas" };
+  const nomes: Record<string, string> = { resumo: "resumo completo", livros: "livros lidos", paginas: "páginas", favorito: "maior nota", genero: "gênero", andamento: "em andamento", mes: "melhor mês", autor: "autoria", foco: "tempo de foco", abertura: "abertura", mosaico: "o ano em capas", meses: "mês a mês", devorado: "livro devorado", paises: "países", relogio: "hora do dia", sequencia: "sequência", frase: "frase do ano", formatos: "formatos", conquistas: "conquistas" };
   const modelos = resumo >= 0 ? [...telas.filter(x => x.id === "resumo"), ...telas.filter(x => x.id !== "resumo" && !!nomes[x.id]).slice(0, celestial ? telas.length : 6)] : [];
   if (t && !modelos.some(x => x.id === t.id)) modelos.push(t);
   const escolhido = modelos.find(x => x.id === modelo) ?? modelos[0] ?? t;
@@ -135,17 +135,17 @@ export function Historia({ telas, periodo, nome, edicao, vazio, fechar = "/journ
   }, [compartilhando, passar, aoFechar]);
 
   const pal = celestial ? paletaCelestial(t?.id ?? "abertura", true) : paletaDe(t?.cor ?? "neutro", escuro ? "escuro" : "claro");
-  const escalaArte = Math.min(area.w / 360, area.h / 640);
+  const escalaArte = celestial ? area.w / 360 : Math.min(area.w / 360, area.h / 640);
   return (
     <div className="fixed inset-0 z-50 flex justify-center font-sans transition-colors duration-300 motion-reduce:transition-none" style={{ background: pal.fundo, color: pal.texto }}>
       {celestial ? <audio ref={audio} src="/retrospectiva/trilha-anual.mp3" loop preload="none" aria-hidden /> : null}
-      <div inert={compartilhando} className="flex h-full w-full max-w-[520px] flex-col px-6 pt-[max(14px,env(safe-area-inset-top))] pb-[max(20px,env(safe-area-inset-bottom))]">
+      <div inert={compartilhando} className="relative flex h-full w-full max-w-[520px] flex-col px-6 pt-[max(14px,env(safe-area-inset-top))] pb-[max(20px,env(safe-area-inset-bottom))]">
         {telas.length > 1 ? (
-          <div aria-hidden={!celestial} className="-mx-2 flex flex-none gap-1">
+          <div aria-hidden={!celestial} className="relative z-10 -mx-2 flex flex-none gap-1">
             {telas.map((x, n) => celestial ? <button key={x.id} type="button" aria-label={`Ir para ${nomes[x.id] ?? x.sobre}`} aria-current={n === indice ? "step" : undefined} className="relative h-3 flex-1 rounded-full" onClick={() => ir(n)}><span className="absolute inset-x-0 top-1 h-[3px] overflow-hidden rounded-full" style={{ background: pal.acento + (n === indice ? "70" : "35") }}><span ref={n === indice ? barra : undefined} className="block h-full origin-left rounded-full" style={{ background: pal.acento, transform: n < indice ? "scaleX(1)" : "scaleX(0)" }}/></span></button> : <span key={x.id} className="h-[3px] flex-1 rounded-full" style={{ background: pal.acento, opacity: n <= indice ? 1 : 0.22 }} />)}
           </div>
         ) : null}
-        <header className="flex h-14 flex-none items-center justify-between">
+        <header className="relative z-10 flex h-14 flex-none items-center justify-between">
           <h1 className="min-w-0 truncate text-[15px] font-semibold">{periodo}</h1>
           {resumo >= 0 && t?.id !== "resumo" ? <button type="button" onClick={() => { setAutomatico(false); ir(resumo); }} className="ml-auto min-h-11 px-3 text-[13px] font-semibold underline underline-offset-4">resumo</button> : null}
           {celestial && t && iniciada ? <button type="button" aria-label={som ? "Desligar música" : "Ligar música"} aria-pressed={som} onClick={alternarSom} className="grid size-11 flex-none place-items-center rounded-full" style={{ background: som ? pal.acento + "33" : "transparent" }}><svg aria-hidden width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/>{som ? <><path d="M15 9a4 4 0 0 1 0 6"/><path d="M18 6a8 8 0 0 1 0 12"/></> : <path d="m16 9 5 6m0-6-5 6"/>}</svg></button> : null}
@@ -159,9 +159,10 @@ export function Historia({ telas, periodo, nome, edicao, vazio, fechar = "/journ
             </Link>
           )}
         </header>
+        {celestial ? <div aria-hidden className="flex-1" /> : null}
         <div
           ref={palco}
-          className="relative my-3 min-h-0 flex-1 touch-pan-y select-none"
+          className={celestial ? "absolute inset-0 touch-pan-y select-none" : "relative my-3 min-h-0 flex-1 touch-pan-y select-none"}
           onPointerDown={(e) => { toque.current = e.clientX; }}
           onPointerCancel={() => { toque.current = null; }}
           onPointerUp={(e) => {
@@ -173,17 +174,17 @@ export function Historia({ telas, periodo, nome, edicao, vazio, fechar = "/journ
           }}
         >
           <div aria-live="polite" style={celestial && t ? {height: area.h, display: "flex", alignItems: "center", justifyContent: "center"} : undefined}>
-            {t && area.h ? celestial ? <div style={{width:360*escalaArte,height:640*escalaArte,flex:"none",boxShadow:"0 14px 55px #0b102344",borderRadius:5,overflow:"hidden"}}><div style={{width:360, transform: `scale(${escalaArte})`,transformOrigin:"top left"}}><ArteCelestial key={t.id} t={t} periodo={periodo} pal={pal} formato="story" animar/></div></div> : <Miolo key={t.id} t={t} pal={pal} w={area.w} h={area.h} /> : null}
+            {t && area.h ? celestial ? <div style={{width:area.w,height:area.h,overflow:"hidden"}}><div style={{width:360, height:area.h/escalaArte, transform: `scale(${escalaArte})`,transformOrigin:"top left"}}><ArteCelestial key={t.id} t={t} periodo={periodo} pal={pal} formato="story" animar altura={area.h/escalaArte} reservaTopo={96/escalaArte} reservaBase={96/escalaArte}/></div></div> : <Miolo key={t.id} t={t} pal={pal} w={area.w} h={area.h} /> : null}
             {!t ? <p className="text-[22px] leading-snug font-medium">{vazio}</p> : null}
           </div>
         </div>
         {celestial && t && !iniciada ? (
-          <footer className="flex flex-none items-center justify-center gap-3">
+          <footer className="relative z-10 flex flex-none items-center justify-center gap-3">
             <button type="button" onClick={() => comecar(true)} className="min-h-12 flex-1 rounded-full px-3 text-[14px] font-semibold" style={{ background: pal.acento, color: pal.fundo }}>reviver meu ano com som ♪</button>
             <button type="button" onClick={() => comecar(false)} className="min-h-12 rounded-full border px-3 text-[14px] font-semibold" style={{ borderColor: pal.texto + "88" }}>sem som</button>
           </footer>
         ) : t ? (
-          <footer className="flex flex-none items-center justify-between gap-3">
+          <footer className="relative z-10 flex flex-none items-center justify-between gap-3">
             <span className="flex items-center gap-1">
               {/* as setas são o caminho de quem usa teclado ou leitor de tela */}
               {telas.length > 1 ? ([-1, 1] as const).map((d) => (

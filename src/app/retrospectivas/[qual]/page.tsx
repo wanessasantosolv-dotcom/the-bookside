@@ -44,7 +44,18 @@ function DoAno({ ano }: { ano: number }) {
   // o tempo no foco no ano, somando as sessões guardadas nos livros
   const foco = useMemo(() => {
     const sessoes = livros.flatMap((l) => l.sessoes ?? []).filter((x) => new Date(x.em).getFullYear() === ano);
-    return { minutosFoco: sessoes.reduce((t, x) => t + (x.minutos ?? 0), 0), sessoesFoco: sessoes.length };
+    const horas = Array<number>(24).fill(0);
+    for (const x of sessoes) horas[new Date(x.em).getHours()]++;
+    const dias = [...new Set(livros.flatMap((l) => l.diasLeitura ?? []).filter((d) => d.startsWith(String(ano))))].sort();
+    let sequencia = 0, atual = 0, anterior = 0;
+    for (const d of dias) {
+      const [a, m, dd] = d.split("-").map(Number);
+      const t = Date.UTC(a, m - 1, dd);
+      atual = anterior && t - anterior === 864e5 ? atual + 1 : 1;
+      sequencia = Math.max(sequencia, atual);
+      anterior = t;
+    }
+    return { minutosFoco: sessoes.reduce((t, x) => t + (x.minutos ?? 0), 0), sessoesFoco: sessoes.length, horas, sequencia };
   }, [livros, ano]);
   // a meta guardada é a do ano corrente
   const telas = useMemo(() => (aberto ? telasDoAno(calcularNumeros(livros, ano === new Date().getFullYear() ? meta : null, ano), { ...foco, selos, desafios }) : []), [aberto, livros, meta, ano, foco, selos, desafios]);
