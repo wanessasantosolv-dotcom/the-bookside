@@ -53,28 +53,28 @@ function Item({ a, on }: { a: (typeof ITENS_DA_BARRA)[number]; on: boolean }) {
       aria-current={on ? "page" : undefined}
       aria-label={a.rotulo}
       title={a.rotulo}
-      className={`relative grid h-full min-w-0 flex-1 place-items-center transition-colors ${on ? "text-bordo" : "text-cinza hover:text-ameixa"}`}
+      className={`relative grid h-11 min-w-0 flex-1 place-items-center rounded-full transition-colors ${on ? "bg-[#F1E2E4] text-[#711427] [html[data-modo=escuro]_&]:bg-[#F5C9C5] [html[data-modo=escuro]_&]:text-[#591020]" : "text-cinza hover:bg-papel hover:text-ameixa"}`}
     >
       {a.icone ? (
         <svg width="24" height="24" viewBox="0 0 24 24" fill={on ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
           {a.icone}
         </svg>
       ) : (
-        <Avatar pessoa={{ id: "eu", usuario, nome, foto }} tamanho={26} className={`border-2 ${on ? "border-bordo" : "border-transparent"}`} />
+        <Avatar pessoa={{ id: "eu", usuario, nome, foto }} tamanho={26} className={`border-2 ${on ? "border-current" : "border-transparent"}`} />
       )}
-      {a.id === "inicio" ? <PontoNovidades className="top-2.5 right-1/4" /> : null}
+      {a.id === "inicio" ? <PontoNovidades className="top-1.5 right-1/4" /> : null}
     </Link>
   );
 }
 
-/** Menu do app: só ícones, com o + no meio. No computador vira uma pílula solta embaixo. */
+/** Menu do app: cinco ícones em uma pílula flutuante, com seleção individual e o + separado. */
 export function NavInferior({ ativa }: { ativa: Aba }) {
   const atual = NA_BARRA[ativa];
   const [inicio, estantes, jornada, juntos, voce] = ITENS_DA_BARRA;
   return (
     <>
-    <div className="fixed inset-x-0 bottom-0 z-30 mx-auto h-[var(--altura-menu)] w-full max-w-[720px] border-t border-linha bg-creme-quente [html[data-modo=escuro]_&]:bg-[#2d1c1f] pb-[env(safe-area-inset-bottom,0px)] select-none [transform:translateZ(0)] lg:bottom-5 lg:h-[58px] lg:w-[430px] lg:rounded-full lg:border lg:pb-0 lg:shadow-[0_16px_30px_-18px_rgba(56,30,37,.25)] lg:[transform:none]">
-      <nav aria-label="Principal" className="relative mx-auto flex h-[53px] max-w-[460px] items-center px-2 lg:h-full lg:px-4">
+    <div className="fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom,0px)+8px)] z-30 mx-auto h-14 max-w-[430px] rounded-full border border-linha bg-creme-quente shadow-[0_8px_24px_-12px_rgba(56,30,37,.35)] select-none [transform:translateZ(0)] lg:bottom-5 lg:h-[58px] lg:w-[430px] lg:[transform:none]">
+      <nav aria-label="Principal" className="relative mx-auto flex h-full items-center gap-1 px-2 lg:px-3">
         <Item a={inicio} on={atual === inicio.id} />
         <Item a={estantes} on={atual === estantes.id} />
         <Item a={jornada} on={atual === jornada.id} />
