@@ -6,8 +6,6 @@ import { AppShell } from "@/components/AppShell";
 import { useModoEscuro } from "@/components/Aparencia";
 import { useHidratado } from "@/components/PerfilHidratacao";
 import { AbaConquistas } from "@/components/conquistas/Conquistas";
-import { JornadaEmFaixas } from "@/components/numeros/jornada/JornadaEmFaixas";
-import { EstantesDela } from "@/components/perfil/DaAmiga";
 import { PerfilEditorial, type AbaDoPerfil } from "@/components/perfil/PerfilEditorial";
 import { ResenhasLista } from "@/components/perfil/ResenhasLista";
 import { usePerfil } from "@/lib/perfil-store";
@@ -15,18 +13,11 @@ import { contagemSeguidores, useConsulta, useMeuId } from "@/lib/social";
 import { estanteDoPerfil } from "@/lib/temas";
 import { estiloDoPerfil } from "@/lib/tema";
 
-const ABAS: AbaDoPerfil[] = ["geral", "estantes", "jornada", "conquistas", "resenhas"];
+const ABAS: AbaDoPerfil[] = ["geral", "conquistas", "resenhas"];
 const daUrl = (): AbaDoPerfil => {
   const q = new URLSearchParams(window.location.search);
   const a = q.get("aba") as AbaDoPerfil | null;
   if (a && ABAS.includes(a)) return a;
-  if (q.has("ano") || q.has("ver")) {
-    // Links antigos sem aba explícita continuam na jornada ao trocar de ano.
-    const url = new URL(window.location.href);
-    url.searchParams.set("aba", "jornada");
-    window.history.replaceState(null, "", url);
-    return "jornada";
-  }
   return "geral";
 };
 
@@ -43,7 +34,8 @@ export default function PerfilPage() {
       const q = new URLSearchParams(window.location.search);
       if (q.get("aba") === "caderninho") { window.location.replace("/caderno"); return; }
       // links antigos que apontavam para uma seção da jornada continuam valendo
-      if (q.get("aba") === "jornada" && (q.has("secao") || window.location.hash)) {
+      if (q.get("aba") === "estantes") { window.location.replace("/estantes"); return; }
+      if (q.get("aba") === "jornada" || (!q.has("aba") && (q.has("ano") || q.has("ver")))) {
         if (window.location.hash === "#desafios") { window.location.replace("/desafios"); return; }
         const secao = q.get("secao");
         q.delete("aba"); q.delete("secao");
@@ -62,6 +54,7 @@ export default function PerfilPage() {
   if (!hidratado) return <AppShell aba="perfil"><Carregamento painel texto="abrindo seu perfil…" /></AppShell>;
 
   function mudarAba(a: AbaDoPerfil) {
+    if (a === "jornada" || a === "estantes") { window.location.assign(a === "jornada" ? "/numeros" : "/estantes"); return; }
     setAba(a);
     window.history.pushState(null, "", a === "geral" ? "/perfil" : `/perfil?aba=${a}`);
   }
@@ -87,8 +80,6 @@ export default function PerfilPage() {
         onAba={mudarAba}
         conteudoAba={{
           resenhas: <ResenhasLista />,
-          estantes: <EstantesDela p={p} base="" nome="" propria />,
-          jornada: <div className="-mx-5 lg:-mx-10"><JornadaEmFaixas naAba /></div>,
           conquistas: <AbaConquistas livros={p.livros} meta={p.meta} proprio />,
         }}
       />
