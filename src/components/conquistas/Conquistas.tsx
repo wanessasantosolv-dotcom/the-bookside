@@ -308,6 +308,85 @@ function Cadeado() {
   return <svg aria-hidden viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><rect x="5" y="11" width="14" height="9" rx="2" fill="currentColor" fillOpacity=".15"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>;
 }
 
+// Enfeites de papel: cada cartão é um objeto diferente. "borda" aparece nas duas faces; "miolo" só na frente.
+function Enfeites({ i, verso }: { i: number; verso: boolean }) {
+  const A = (cls: string, style?: React.CSSProperties, children?: React.ReactNode) => <span aria-hidden className={`pointer-events-none absolute ${cls}`} style={style}>{children}</span>;
+  const pag = "bg-[#f4f2ee]";
+  switch (i % 9) {
+    case 0: return <>
+      {A("inset-[7px] border border-[#c9a0a0]")}
+      {A("right-6 -top-1 h-[60px] w-5 bg-[#F5A5C6]", { clipPath: "polygon(0 0,100% 0,100% 100%,50% 80%,0 100%)" })}
+      {A("left-4 top-4 text-lg text-[#c9a0a0]", undefined, "❦")}
+      {A("bottom-4 right-4 rotate-180 text-lg text-[#c9a0a0]", undefined, "❦")}
+      {!verso && A("left-8 bottom-9 text-xs italic opacity-80 font-revista", undefined, "pertence a quem lê")}
+    </>;
+    case 1: return <>
+      {A("-top-1.5 left-7 h-[22px] w-[70px] -rotate-[4deg] bg-[#FBDB91] opacity-85")}
+      {A("-top-1.5 right-8 h-[22px] w-[60px] rotate-[5deg] bg-[#99BFE4] opacity-80")}
+      {!verso && <>
+        {A("right-6 top-12 text-xl text-white", undefined, "♡")}
+        {A("left-5 bottom-14 text-base text-white", undefined, "✦")}
+        {A("left-16 bottom-8 text-xs text-white", undefined, "♡")}
+        {A("left-5 top-[140px] -rotate-3 text-xs italic opacity-80 font-revista", undefined, <>querido diário,<br/>hoje li um pouquinho...</>)}
+      </>}
+    </>;
+    case 2: return <>
+      {A("inset-0", { backgroundImage: "repeating-linear-gradient(transparent 0 23px,rgba(255,255,255,.45) 23px 24px)" })}
+      {A("bottom-0 left-[38px] top-0 border-l-[1.5px] border-[#d66]")}
+      {[36, 150, 264].map(t => A(`left-2.5 size-3 rounded-full ${pag}`, { top: t }))}
+      {A("-top-2 right-8 h-[50px] w-4 rounded-lg border-[2.5px] border-[#8a8f9c]")}
+      {!verso && <>
+        {A("left-[120px] top-[170px] size-[46px] rounded-full border-[3px] border-[#8b5a3c]/20")}
+        {A("left-12 top-[158px] -rotate-[4deg] text-xs italic text-[#d66] font-revista", undefined, "← anotar aqui!")}
+      </>}
+    </>;
+    case 3: return <>
+      {!verso && A("left-1/2 top-[170px] size-[400px] -translate-x-1/2 rounded-full", { background: "repeating-conic-gradient(rgba(255,255,255,.4) 0 8deg,transparent 8deg 16deg)" })}
+      {!verso && A("left-4 bottom-16 size-14 rounded-full bg-[#DDAE3C] text-[8px] text-white grid place-items-center text-center leading-tight tracking-wider", { boxShadow: "0 0 0 3px #f2dfaa,0 0 0 4px #DDAE3C" }, <>EDIÇÃO<br/>ÚNICA</>)}
+    </>;
+    case 4: return <>
+      {A(`-left-3.5 top-1/2 -mt-3.5 size-7 rounded-full ${pag}`)}
+      {A(`-right-3.5 top-1/2 -mt-3.5 size-7 rounded-full ${pag}`)}
+      {!verso && <>
+        {A("left-4 right-4 top-10 border-t-2 border-dashed border-current/30")}
+        {A("right-4 top-4 font-mono text-[9px] font-bold", undefined, "ADMIT ONE")}
+        {A("bottom-4 left-4 h-[26px] w-[90px]", { background: "repeating-linear-gradient(90deg,currentColor 0 2px,transparent 2px 4px,currentColor 4px 7px,transparent 7px 9px)" })}
+      </>}
+    </>;
+    case 5: return <>
+      {A("left-1/2 top-2 -ml-[7px] size-3.5 rounded-full bg-[#f4f2ee]")}
+      {A("inset-x-0 top-10 border-t-2 border-[#b4457a]/50")}
+      {!verso && <>
+        {A("inset-x-0 bottom-0 top-10", { backgroundImage: "repeating-linear-gradient(transparent 0 27px,rgba(255,255,255,.55) 27px 28px)" })}
+        {A("left-4 bottom-12 font-mono text-[9px] leading-[2.2]", undefined, <>DEVOLVER ATÉ<br/>__ / __ / __</>)}
+        {A("left-4 bottom-4 text-lg text-[#b4457a]", undefined, "✿ ❀ ✿")}
+      </>}
+    </>;
+    case 6: return <>
+      {A("inset-x-0 top-10 border-t-[1.5px] border-dashed border-current/50")}
+      {!verso && A("left-4 bottom-[52px] grid size-11 -rotate-[14deg] place-items-center rounded-full border-2 border-current/50 text-center font-mono text-[7px]", undefined, <>LISBOA<br/>ENTRADA</>)}
+      {!verso && A("left-[68px] bottom-16 grid h-[34px] w-[50px] rotate-[8deg] place-items-center border-2 border-[#b4457a]/60 font-mono text-[7px] text-[#b4457a]", undefined, "TÓQUIO")}
+      {A("inset-x-3 bottom-2.5 overflow-hidden whitespace-nowrap font-mono text-[8px] tracking-[.12em] opacity-55", undefined, "P<BRA<LEITORA<<<<<<<<<<<<<<<<<<<<<<")}
+    </>;
+    case 7: return <>
+      {!verso && A("right-[18px] top-[18px] grid size-9 rotate-[10deg] place-items-center rounded-full bg-[#F5A5C6] text-base text-white", undefined, "♡")}
+      {!verso && <>
+        {A("left-4 bottom-[88px] w-[110px] border-t-[1.5px] border-current/50")}
+        {A("left-4 bottom-[76px] font-mono text-[8px] tracking-[.14em]", undefined, "NOME DO LEITOR")}
+        {A("left-4 bottom-[56px] w-[110px] border-t-[1.5px] border-current/50")}
+        {A("left-4 bottom-[44px] font-mono text-[8px] tracking-[.14em]", undefined, "MEMBRO DESDE")}
+        {A("left-4 bottom-3 text-sm tracking-[6px] opacity-70", undefined, "✦ ✦ ✦")}
+      </>}
+    </>;
+    default: return <>
+      {A("-left-2.5 top-10 h-[18px] w-[70px] -rotate-[35deg] bg-[#FBDB91] opacity-80")}
+      {A("-right-2.5 top-10 h-[18px] w-[70px] rotate-[35deg] bg-[#FBDB91] opacity-80")}
+      {A("bottom-5 right-6 grid size-10 place-items-center rounded-full bg-[#b3204f] text-white", { boxShadow: "inset 0 0 0 3px #d9667f" }, "✦")}
+      {!verso && A("left-3 top-[176px] -rotate-[14deg] border-2 border-[#b3204f] px-1.5 py-0.5 font-mono text-[11px] font-bold tracking-[.14em] text-[#b3204f]", undefined, "CONFIDENCIAL")}
+    </>;
+  }
+}
+
 function CartoesLiterarios({ itens, abrir, todos }: { itens: Serie[]; abrir: (id: string) => void; todos: Serie[] }) {
   const [virados, setVirados] = useState<string[]>([]);
   const [ativo, setAtivo] = useState(0);
@@ -386,15 +465,15 @@ function CartoesLiterarios({ itens, abrir, todos }: { itens: Serie[]; abrir: (id
     } catch { setAviso("Não foi possível preparar o cartão. Tente novamente."); }
   }
   const estilos = [
-    { fundo:"#f3e8da", cor:"#781c36", fonte:"font-revista", moldura:"rounded-[8px] border-double border-4", cabeca:"flex-row", selos:"rounded-sm border-y border-current/25", forma:"50%", detalhe:"EX LIBRIS", ornamento:"✦" },
-    { fundo:"#f4c9cd", cor:"#781c36", fonte:"font-sans", moldura:"rounded-[24px] border", cabeca:"flex-row-reverse", selos:"rounded-[20px] bg-white/25", forma:"50%", detalhe:"DIÁRIO DE LEITURA", ornamento:"♡" },
-    { fundo:"#b9c4df", cor:"#283d65", fonte:"font-mono", moldura:"rounded-[5px] border-2 border-dashed", cabeca:"flex-row", selos:"border-t-2 border-dashed border-current/40", forma:"5px", detalhe:"NOTAS DE MARGEM", ornamento:"✎" },
-    { fundo:"#f2dfaa", cor:"#781c36", fonte:"font-revista", moldura:"rounded-t-[32px] rounded-b-lg border", cabeca:"flex-col text-center", selos:"rounded-full border border-current/20", forma:"50%", detalhe:"EDIÇÃO ESPECIAL", ornamento:"✷" },
-    { fundo:"#eac3a4", cor:"#713b30", fonte:"font-mono", moldura:"rounded-lg border-2", cabeca:"flex-row-reverse", selos:"border-y border-dashed border-current/40", forma:"3px", detalhe:"PASSAPORTE DE GÊNEROS", ornamento:"↗" },
-    { fundo:"#e9c6d8", cor:"#781c36", fonte:"font-revista", moldura:"rounded-[20px] border", cabeca:"flex-col text-center", selos:"rounded-2xl bg-white/25", forma:"50%", detalhe:"BIBLIOTECA DE VOZES", ornamento:"✿" },
-    { fundo:"#c2d1df", cor:"#29455b", fonte:"font-mono", moldura:"rounded-md border-2 border-dashed", cabeca:"flex-row", selos:"border-y-2 border-dashed border-current/30", forma:"4px", detalhe:"PASSAPORTE LITERÁRIO", ornamento:"◎" },
-    { fundo:"#d0d8b8", cor:"#435332", fonte:"font-sans", moldura:"rounded-[26px] border", cabeca:"flex-row-reverse", selos:"rounded-2xl bg-white/30", forma:"50%", detalhe:"CLUBE DE LEITURA", ornamento:"♡" },
-    { fundo:"#e2cce2", cor:"#59314f", fonte:"font-revista", moldura:"rounded-t-[40px] rounded-b-xl border-double border-4", cabeca:"flex-col text-center", selos:"rounded-xl border border-dashed border-current/30", forma:"9px", detalhe:"ARQUIVO RESERVADO", ornamento:"✧" },
+    { fundo:"#f3e8da", cor:"#781c36", fonte:"font-revista", moldura:"rounded-[8px] border-double border-4", detalhe:"ex libris", recuo:"pl-6", centro:false },
+    { fundo:"#f4c9cd", cor:"#781c36", fonte:"font-revista italic", moldura:"rounded-[26px] outline outline-[3px] -outline-offset-[9px] outline-dotted outline-white/60", detalhe:"diário de leitura", recuo:"", centro:false },
+    { fundo:"#b9c4df", cor:"#283d65", fonte:"font-mono", moldura:"rounded-[6px]", detalhe:"notas de margem", recuo:"pl-8", centro:false },
+    { fundo:"#f2dfaa", cor:"#781c36", fonte:"font-revista", moldura:"rounded-t-[120px] rounded-b-[10px] border border-[#d9b25a]", detalhe:"edição especial", recuo:"", centro:true },
+    { fundo:"#eac3a4", cor:"#713b30", fonte:"font-mono", moldura:"rounded-md", detalhe:"bilhete de leitura", recuo:"", centro:false },
+    { fundo:"#e9c6d8", cor:"#781c36", fonte:"font-revista", moldura:"rounded-lg", detalhe:"ficha da biblioteca", recuo:"", centro:false },
+    { fundo:"#c2d1df", cor:"#29455b", fonte:"font-mono", moldura:"rounded-t-[14px] rounded-b-[4px]", detalhe:"passaporte literário", recuo:"", centro:false },
+    { fundo:"#d0d8b8", cor:"#435332", fonte:"font-sans", moldura:"rounded-[26px] border-2 border-dashed", detalhe:"carteirinha do clube", recuo:"", centro:false },
+    { fundo:"#e2cce2", cor:"#59314f", fonte:"font-revista", moldura:"rounded-t-[100px] rounded-b-[10px] border-double border-4", detalhe:"arquivo reservado", recuo:"", centro:true },
   ];
   return <section className="space-y-3">
     <header className="mx-auto w-full max-w-[480px]">
@@ -419,20 +498,21 @@ function CartoesLiterarios({ itens, abrir, todos }: { itens: Serie[]; abrir: (id
         return <article key={g.categoria} className="relative w-full min-w-0 shrink-0 snap-start px-1" style={{perspective:1400}}>
           <div className="grid h-[330px] grid-cols-1 grid-rows-1 sm:h-[360px]" style={{transformStyle:"preserve-3d"}}>
             <div inert={verso} className={`relative col-start-1 row-start-1 flex min-h-0 min-w-0 flex-col overflow-hidden p-4 sm:p-5 motion-safe:transition-[transform,opacity] motion-safe:duration-500 ${estilo.moldura} ${completo?"ring-2 ring-inset ring-[#b18a36]":""}`} style={{background,color,borderColor:color+"55",backfaceVisibility:"hidden",transform:verso?"rotateY(180deg)":"rotateY(0deg)",opacity:verso?0:1}}>
-              <div className="flex items-center justify-between gap-2 border-b border-current/20 pb-2 text-[9px] font-semibold uppercase tracking-[.18em]"><span>The Bookside · {estilo.detalhe}</span><span>{estilo.ornamento} {String(i+1).padStart(2,"0")}</span></div>
-              <div aria-hidden className="pointer-events-none absolute inset-0 opacity-[.045]" style={texturaDoCartao(i,color)}/>
-              <div className="relative min-h-0 flex-1">
-                <div className="max-w-[58%] pt-3"><h3 className={`${estilo.fonte} text-[clamp(25px,5vw,34px)] font-semibold leading-[1.05] tracking-tight`}>{g.categoria}</h3><p className="mt-2 text-[10px] uppercase tracking-widest opacity-80">{g.titulo}</p></div>
-                {ARTES_CARTOES[g.categoria] && <><span aria-hidden className="absolute -bottom-2 -right-3 size-[190px] rounded-full bg-white/35"/><span aria-hidden className="absolute -bottom-2 -right-3 size-[190px] rounded-full border border-dashed border-current/25 scale-[1.12]"/><img src={`/conquistas/${ARTES_CARTOES[g.categoria]}.png`} alt="" className="absolute -bottom-1 -right-2 size-[178px] object-contain drop-shadow-[0_6px_8px_rgba(0,0,0,.12)]" loading="lazy"/></>}
-                <p className="absolute bottom-0 left-0 max-w-[42%] text-[11px] leading-snug opacity-80">toque para ver<br/>seus selos →</p>
+              <Enfeites i={i} verso={false}/>
+              <div className={`relative min-h-0 flex-1 ${estilo.recuo}`}>
+                <p className={`relative text-[9px] font-semibold uppercase tracking-[.18em] ${estilo.centro?"text-center":""}`}>{estilo.detalhe} · {String(i+1).padStart(2,"0")}</p>
+                <h3 className={`${estilo.fonte} relative mt-3 font-semibold tracking-tight ${estilo.centro?"mx-auto max-w-[85%] text-center":"max-w-[66%]"}`} style={{fontSize:estilo.fonte.includes("revista")?"clamp(32px,8.5vw,40px)":"clamp(26px,6.8vw,34px)",lineHeight:1.02}}>{g.categoria}</h3>
+                <p className={`relative mt-2 text-[10px] uppercase tracking-widest opacity-80 ${estilo.centro?"text-center":"max-w-[50%]"}`}>{g.titulo}</p>
+                {ARTES_CARTOES[g.categoria] && <img src={`/conquistas/${ARTES_CARTOES[g.categoria]}.png`} alt="" className={`absolute bottom-0 size-[168px] object-contain drop-shadow-[0_6px_8px_rgba(0,0,0,.12)] ${estilo.centro?"left-1/2 -translate-x-1/2":"-right-1"}`} loading="lazy"/>}
               </div>
+              <p className="relative pl-1 text-[10px] opacity-80">toque para virar →</p>
               <button type="button" aria-label={"Virar cartão "+g.categoria} className="absolute inset-0 rounded-[inherit] focus-visible:outline focus-visible:outline-2" onClick={()=>setVirados(v=>[...v,g.categoria])}/>
             </div>
             <div inert={!verso} className={`relative col-start-1 row-start-1 flex min-h-0 min-w-0 flex-col overflow-hidden p-4 sm:p-5 motion-safe:transition-[transform,opacity] motion-safe:duration-500 ${estilo.moldura}`} style={{background,color,borderColor:color+"55",backfaceVisibility:"hidden",transform:verso?"rotateY(0deg)":"rotateY(-180deg)",opacity:verso?1:0}}>
-              <button type="button" aria-label={"Voltar à frente de "+g.categoria} onClick={()=>setVirados(v=>v.filter(k=>k!==g.categoria))} className="absolute right-2 top-2 grid size-10 place-items-center rounded-full text-lg">↻</button>
-              <div aria-hidden className="pointer-events-none absolute inset-0 opacity-[.035]" style={texturaDoCartao(i,color)}/>
-              <h4 className={`${estilo.fonte} relative shrink-0 pr-9 text-lg font-semibold leading-tight`}>{g.categoria}</h4>
-              <p className="mt-1 shrink-0 text-[10px] uppercase tracking-widest">{ganhos} de {marcas.length} níveis conquistados</p>
+              <button type="button" aria-label={"Voltar à frente de "+g.categoria} onClick={()=>setVirados(v=>v.filter(k=>k!==g.categoria))} className="absolute right-2 top-2 z-10 grid size-10 place-items-center rounded-full text-lg">↻</button>
+              <Enfeites i={i} verso/>
+              <h4 className={`${estilo.fonte} relative shrink-0 pr-9 text-lg font-semibold leading-tight ${estilo.recuo} ${estilo.centro?"pt-8 text-center":""}`}>{g.categoria}</h4>
+              <p className={`relative mt-1 shrink-0 text-[10px] uppercase tracking-widest ${estilo.recuo} ${estilo.centro?"text-center":""}`}>{ganhos} de {marcas.length} níveis conquistados</p>
               <div className="mt-3 min-h-0 flex-1 overflow-y-auto overscroll-y-contain pr-1"><div className="grid grid-cols-[repeat(auto-fit,minmax(88px,1fr))] content-start gap-2">
                 {g.itens.map(c=>{
                   const acab = c.ganhos ? NIVEL_ACABAMENTO[Math.min(c.ganhos,NIVEL_ACABAMENTO.length)-1] : null;
