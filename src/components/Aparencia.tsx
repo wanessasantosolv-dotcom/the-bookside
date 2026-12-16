@@ -36,7 +36,7 @@ export function Aparencia() {
       void s;
       document
         .querySelector('meta[name="theme-color"]')
-        ?.setAttribute("content", t ? (escuro ? t.escuro.fundo : t.claro.fundo) : escuro ? "#591020" : "#F7F4ED");
+        ?.setAttribute("content", t ? (escuro ? t.escuro.fundo : t.claro.fundo) : escuro ? "#241A20" : "#F7F4ED");
     };
     aplicar();
     mq.addEventListener("change", aplicar);
