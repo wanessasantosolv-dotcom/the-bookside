@@ -1,10 +1,12 @@
 import type { IdCor } from "@/components/compartilhar/paletas";
 import { margensDoMes, type Edicao } from "@/lib/journal";
-import { diasDeLeitura, numero, paginasDoLivro, type Numeros } from "@/lib/numeros";
+import { diasDeLeitura, generoDoLivro, numero, paginasDoLivro, type Numeros } from "@/lib/numeros";
 import type { LivroSalvo } from "@/lib/perfil-store";
 import countries from "i18n-iso-countries";
 import pt from "i18n-iso-countries/langs/pt.json";
 import { contar, juntar, nomeDePessoa, tituloLimpo } from "@/components/numeros/jornada/Pecas";
+
+export type GrupoDeCapas = { nome: string; qtd: number; livros: Pick<LivroSalvo, "id" | "titulo" | "capa">[] };
 
 /** uma tela da retrospectiva: um assunto só, com a cor dele */
 export type Tela = {
@@ -23,7 +25,7 @@ export type Tela = {
   celeste?: {
     ano?: number; total?: number; meta?: number | null; paginas?: number;
     meses?: { mes: string; livros: number }[];
-    generos?: { nome: string; qtd: number }[];
+    generos?: GrupoDeCapas[];
     formatos?: { nome: string; qtd: number }[];
     selos?: number; desafios?: number;
     mesesCapas?: { mes: string; livros: { id: string; titulo: string; capa?: string }[] }[];
@@ -31,7 +33,7 @@ export type Tela = {
     horas?: number[]; sequencia?: number; paises?: { nome: string; qtd: number; codigo?: string }[]; dias?: number;
     /** telas de perfil: a ilustração, o que vem antes do título e a frase de baixo */
     perfil?: { arte: string; antes: string; extra?: string };
-    decadas?: { nome: string; qtd: number }[]; nomes?: string[]; novas?: number; autorias?: number;
+    decadas?: GrupoDeCapas[]; nomes?: string[]; novas?: number; autorias?: number;
     pct?: number; mulheres?: number; media?: number; total2?: number; alem?: number;
   };
 };
@@ -179,9 +181,12 @@ export function telasDoAno(n: Numeros, extras: ExtrasDoAno = {}): Tela[] {
   const generos = n.generos.filter(g => g.nome !== "sem gênero");
   if (generos.length) {
     const primeiro = lider(generos);
-    const dados = generos.slice(0, 4);
+    const principais = generos.slice(0, 4);
+    const outros = new Set(generos.slice(4).map(g => g.nome));
+    const mini = ({ id, titulo, capa }: LivroSalvo) => ({ id, titulo, capa });
+    const dados: GrupoDeCapas[] = principais.map(g => ({ ...g, livros: n.lidos.filter(l => generoDoLivro(l) === g.nome).map(mini) }));
     const resto = generos.slice(4).reduce((s,g)=>s+g.qtd,0);
-    if (resto) dados.push({nome:"outros gêneros",qtd:resto});
+    if (resto) dados.push({ nome: "outros gêneros", qtd: resto, livros: n.lidos.filter(l => outros.has(generoDoLivro(l) ?? "")).map(mini) });
     if (primeiro) telas.push({ id: "perfilgenero", cor: "rosa", sobre: "seu gênero favorito", titulo: perfilDoGenero(primeiro), texto: `${contar(generos[0].qtd)} de ${primeiro}`, celeste: { perfil: { arte: perfilDoGenero(primeiro) === "Coração à flor da pele" ? "coracao" : "constelacao", antes: "Seu gênero favorito te torna…" } } });
     telas.push({ id: "genero", cor: "rosa", sobre: "os gêneros do ano", titulo: primeiro ?? "seus gêneros",
       texto: primeiro ? contar(generos[0].qtd) : undefined,
@@ -231,11 +236,16 @@ export function telasDoAno(n: Numeros, extras: ExtrasDoAno = {}): Tela[] {
   // épocas: o ano de publicação de cada livro, em décadas
   const comAno = n.lidos.filter(l => l.ano && l.ano > 1000);
   if (comAno.length >= 4 && comAno.length >= n.lidos.length / 2) {
-    const mapa = new Map<string, number>();
+    const mapa = new Map<string, GrupoDeCapas["livros"]>();
     const rotulo = (y: number) => y < 2000 ? "antes de 2000" : y < 2010 ? "2000–2009" : y < 2020 ? "2010–2019" : `2020–${Math.max(2026, n.ano)}`;
-    for (const l of comAno) mapa.set(rotulo(l.ano!), (mapa.get(rotulo(l.ano!)) ?? 0) + 1);
+    for (const l of comAno) {
+      const nome = rotulo(l.ano!);
+      const lista = mapa.get(nome) ?? [];
+      lista.push({ id: l.id, titulo: l.titulo, capa: l.capa });
+      mapa.set(nome, lista);
+    }
     const ordem = ["antes de 2000", "2000–2009", "2010–2019"];
-    const decadas = [...mapa].map(([nome, qtd]) => ({ nome, qtd })).sort((a, b) => (ordem.indexOf(a.nome) === -1 ? 9 : ordem.indexOf(a.nome)) - (ordem.indexOf(b.nome) === -1 ? 9 : ordem.indexOf(b.nome)));
+    const decadas = [...mapa].map(([nome, livros]) => ({ nome, qtd: livros.length, livros })).sort((a, b) => (ordem.indexOf(a.nome) === -1 ? 9 : ordem.indexOf(a.nome)) - (ordem.indexOf(b.nome) === -1 ? 9 : ordem.indexOf(b.nome)));
     const top = [...decadas].sort((a, b) => b.qtd - a.qtd)[0];
     const velho = Math.min(...comAno.map(l => l.ano!));
     telas.push(
@@ -255,7 +265,6 @@ export function telasDoAno(n: Numeros, extras: ExtrasDoAno = {}): Tela[] {
     const [antes, depois] = [pico < 5 ? 0 : pico < 12 ? 1 : pico < 18 ? 2 : 3, 0];
     void depois;
   }
-  if ((extras.sequencia ?? 0) >= 3) telas.push({ id: "sequencia", cor: "verde", sobre: "sem largar o livro", titulo: `${extras.sequencia} dias`, texto: "foi a sua maior sequência de dias lendo", celeste: { sequencia: extras.sequencia } });
   // todas as citações guardadas: uma tela para cada frase que ficou
   const KICKER_FRASE = ["a frase que ficou", "outra que ficou", "mais um trecho guardado", "palavras que valeram o marca-página", "para reler depois", "ficou sublinhada na memória", "mais uma para guardar", "um trecho a mais"];
   const frases = n.lidos.filter(l => l.citacao?.trim()).slice(0, 12);
