@@ -154,15 +154,13 @@ export default function EstantesPage() {
       <div className="mx-auto w-full max-w-[1240px] px-5 pt-4 pb-16 text-ameixa sm:px-8 lg:px-14 lg:pt-10">
         <header className="flex flex-wrap items-center justify-between gap-4">
           <Titulo nivel="tela">estantes</Titulo>
-          <div className="flex flex-wrap items-center gap-x-4">
-            <button type="button" onClick={() => setEditor("geral")} className="inline-flex min-h-11 items-center gap-1.5 text-[13px] font-semibold text-bordo">
-              <svg aria-hidden width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>
-              personalizar
+          <div className="flex items-center gap-1">
+            <button type="button" onClick={() => setEditor("geral")} aria-label="personalizar" title="personalizar" className="inline-flex size-11 items-center justify-center text-bordo">
+              <svg aria-hidden width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>
             </button>
             
-            <Link href="/estantes/importar" className="inline-flex min-h-11 items-center gap-1.5 text-[13px] font-semibold text-bordo">
-              <svg aria-hidden width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 20h14"/></svg>
-              importar livros
+            <Link href="/estantes/importar" aria-label="importar livros" title="importar livros" className="inline-flex size-11 items-center justify-center text-bordo">
+              <svg aria-hidden width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 20h14"/></svg>
             </Link>
           </div>
         </header>
