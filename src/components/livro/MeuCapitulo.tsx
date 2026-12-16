@@ -30,7 +30,7 @@ function Dado({ r, v }: { r: string; v: string | null | undefined }) {
   if (!v) return null;
   return (
     <div className="min-w-0">
-      <dt className="text-[11px] text-rosa-claro">{r}</dt>
+      <dt className="text-[11px] text-manteiga">{r}</dt>
       <dd className="mt-0.5 truncate text-[14px] font-semibold">{v}</dd>
     </div>
   );
@@ -86,7 +86,7 @@ function TrocaFormato({
 const botaoClaro =
   "flex h-12 w-full items-center justify-center rounded-[12px] bg-[#F4E5B5] px-5 text-[14px] font-semibold text-[#75132c] hover:brightness-95";
 const linkPequeno =
-  "text-[12px] font-semibold text-rosa-claro underline-offset-4 hover:text-creme hover:underline";
+  "text-[12px] font-semibold text-manteiga underline-offset-4 hover:text-creme hover:underline";
 
 /**
  * "Meu capítulo": tudo o que é pessoal sobre a leitura, num bloco só, que
@@ -142,7 +142,7 @@ export function MeuCapitulo({
       {status === "lendo" || status === "pausado" || status === "abandonado" ? (
         <div className="mt-4">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <span className="text-sm font-medium text-rosa-claro">{rotuloDoProgresso(livro)}</span>
+            <span className="text-sm font-medium text-manteiga">{rotuloDoProgresso(livro)}</span>
             {progresso !== null ? <span className="font-display text-[30px] font-semibold tabular-nums">{progresso}%</span> : null}
           </div>
           <div
@@ -169,20 +169,20 @@ export function MeuCapitulo({
               <b className="font-display text-[34px] leading-none font-semibold tabular-nums lg:font-revista lg:font-normal">
                 {nota1(livro.nota)}
               </b>
-              <span className="text-[17px] tracking-[2px] text-rosa-claro" aria-label={`nota ${livro.nota} de 5`}>
+              <span className="text-[17px] tracking-[2px] text-manteiga" aria-label={`nota ${livro.nota} de 5`}>
                 {estrelas(livro.nota)}
               </span>
             </>
           ) : (
-            <span className="text-[14px] text-rosa-claro">sem nota ainda</span>
+            <span className="text-[14px] text-manteiga">sem nota ainda</span>
           )}
         </p>
       ) : null}
 
       {/* os dados de cada status */}
-      <dl className="mt-5 grid grid-cols-2 gap-x-4 gap-y-3 border-t border-creme/20 pt-4">
+      <dl className="mt-5 grid grid-cols-2 gap-x-4 gap-y-3 border-t border-manteiga/25 pt-4">
         {status === null ? (
-          <div className="col-span-2 text-[13px] text-rosa-claro">
+          <div className="col-span-2 text-[13px] text-manteiga">
             guarde na estante para acompanhar a leitura, registrar trechos e
             escrever a sua ficha.
           </div>
@@ -316,7 +316,7 @@ export function MeuCapitulo({
               <span>
                 {i + 1}ª leitura · {data(r.iniciadoEm) ?? "?"} → {dataParcial(r) ?? data(r.lidoEm) ?? "sem data"}
               </span>
-              <span className="text-rosa-claro">{r.nota ? `${nota1(r.nota)} ★` : ""}</span>
+              <span className="text-manteiga">{r.nota ? `${nota1(r.nota)} ★` : ""}</span>
               {status === "lido" && <details className="basis-full">
                 <summary className="w-fit cursor-pointer underline">Corrigir registro duplicado</summary>
                 <p className="mt-2">Qual conclusão quer manter para esta leitura?</p>

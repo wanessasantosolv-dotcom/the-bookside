@@ -8,7 +8,7 @@ import { CapaAuto } from "@/components/CapaAuto";
 import { CapaLivro } from "@/components/CapaLivro";
 import { Avatar } from "@/components/social/Pessoas";
 import { useCapaDoLivro } from "@/lib/catalogo";
-import { tom, useCorDaCapa } from "@/lib/corDaCapa";
+import { fundoEscuroSuave, tom, useCorDaCapa } from "@/lib/corDaCapa";
 import { corDoLivro } from "@/lib/cores";
 import { IconeDoClube } from "@/components/clube/Topo";
 import { totalDe, naLeitura, pctDe, encerrada, type Coread } from "@/components/coread/calculos";
@@ -45,11 +45,15 @@ function Secao({ id, titulo, link, children }: { id: string; titulo: string; lin
 
 /** o cartão de quem ainda não tem nada naquela seção (e o dos desafios) */
 function Convite({ cor, chamada, destaque, texto, href, botao }: { cor: "bordo" | "manteiga" | "rosa"; chamada: string; destaque: string; texto: string; href: string; botao: string }) {
-  const tom = {
+  const escuro = useModoEscuro();
+  const tons = {
     bordo: { fundo: "inverso bg-bordo text-creme", estrela: "text-manteiga opacity-20", botao: "bg-manteiga text-[#3b0716]" },
     manteiga: { fundo: "bg-manteiga text-[#3b0716]", estrela: "text-bordo opacity-15", botao: "bg-bordo text-creme" },
     rosa: { fundo: "bg-rosa-claro text-[#3b0716]", estrela: "text-bordo opacity-15", botao: "bg-bordo text-creme" },
-  }[cor];
+    manteigaEscuro: { fundo: "bg-[#33202b] text-[#F6F0E5]", estrela: "text-manteiga opacity-20", botao: "bg-manteiga text-[#3b0716]" },
+    rosaEscuro: { fundo: "bg-[#31222f] text-[#F6F0E5]", estrela: "text-rosa-claro opacity-20", botao: "bg-rosa-claro text-[#3b0716]" },
+  } as Record<string, { fundo: string; estrela: string; botao: string }>;
+  const tom = tons[escuro && cor !== "bordo" ? (cor === "manteiga" ? "manteigaEscuro" : "rosaEscuro") : cor];
   return (
     <div className={`relative overflow-hidden rounded-[22px] p-4 ${tom.fundo}`}>
       <Estrela className={`absolute -top-5 -right-4 size-28 ${tom.estrela}`} />
@@ -67,9 +71,9 @@ function Dupla({ l, eu, recados }: { l: Coread; eu: string; recados: number }) {
   const capa = useCapaDoLivro(l.livro, quebrada);
   const corExtraida = useCorDaCapa(capa);
   const cor = capa ? corExtraida : null;
-  const fundo = cor ? tom(cor, escuro ? -0.76 : 0.68) : escuro ? "#453B26" : "#F1DFA0";
+  const fundo = cor ? (escuro ? fundoEscuroSuave(cor) : tom(cor, 0.68)) : escuro ? "#2D2533" : "#F1DFA0";
   const tinta = escuro ? "#F6F0E5" : "#75132C";
-  const corCompanhia = cor ? tom(cor, escuro ? 0.55 : -0.45) : escuro ? "#A9B9EA" : "#4B6091";
+  const corCompanhia = escuro ? "#F5A5C6" : cor ? tom(cor, -0.45) : "#4B6091";
   const total = totalDe(l);
   const minha = l.pessoas.find((p) => p.usuario_id === eu);
   const outras = naLeitura(l).filter((p) => p.usuario_id !== eu);
@@ -81,7 +85,7 @@ function Dupla({ l, eu, recados }: { l: Coread; eu: string; recados: number }) {
     pessoa: p,
     nome: i === 0 ? "você" : primeiro(p),
     pct: pctDe(p, total),
-    cor: i === 0 ? tinta : i === 1 ? corCompanhia : escuro ? "#D5DD76" : "#51623E",
+    cor: i === 0 ? tinta : i === 1 ? corCompanhia : escuro ? "#99BFE4" : "#51623E",
     rotulo: total || p.terminou ? `${pctDe(p, total)}%` : `p. ${p.pagina}`,
   }));
   // Se dois leitores estão na mesma página (ou muito próximos), distribui os
@@ -103,7 +107,7 @@ function Dupla({ l, eu, recados }: { l: Coread; eu: string; recados: number }) {
         <div className="flex items-center gap-3">
           <CapaLivro key={capa} titulo={tituloLimpo(l.livro.titulo)} capa={capa} cor={corDoLivro(l.livro.id)} className="w-[52px] flex-none rounded-[4px] [&>span:last-child]:hidden" onFalha={setQuebrada} />
           <span className="min-w-0 flex-1">
-            <span className="block line-clamp-2 font-revista text-[18px] leading-tight">{l.nome || l.livro.titulo}</span>
+            <span className="block line-clamp-2 font-revista text-[18px] leading-tight">{l.nome || tituloLimpo(l.livro.titulo)}</span>
             <span className="mt-0.5 block truncate text-[11px] opacity-75">{l.nome && l.nome !== l.livro.titulo ? `${tituloLimpo(l.livro.titulo)} · ` : ""}{l.livro.autor}</span>
             <span className="mt-1 block truncate text-[12px] font-medium">{nomes ? `lendo com ${nomes}` : "esperando alguém"}</span>
           </span>
@@ -179,7 +183,7 @@ function Clube({ c }: { c: ResumoClube }) {
           <p className="mt-1 text-[12px] text-ameixa/70">{n} {n === 1 ? "pessoa" : "pessoas"}</p>
           <p className="mt-auto inline-flex w-fit max-w-full items-center gap-1.5 rounded-full bg-creme/85 px-3 py-1.5 pt-1.5 text-[12px] font-semibold">
             <Estrela className="size-3 flex-none text-[var(--club-primary)]" />
-            <span className="truncate">{c.lendo ? c.lendo.livro.titulo : c.sugestoes ? `${c.sugestoes} ${c.sugestoes === 1 ? "sugestão" : "sugestões"} na mesa` : "sem leitura ainda"}</span>
+            <span className="truncate">{c.lendo ? tituloLimpo(c.lendo.livro.titulo) : c.sugestoes ? `${c.sugestoes} ${c.sugestoes === 1 ? "sugestão" : "sugestões"} na mesa` : "sem leitura ainda"}</span>
           </p>
         </div>
         <div className="relative z-10 flex items-center">

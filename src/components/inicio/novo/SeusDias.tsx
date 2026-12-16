@@ -1,5 +1,6 @@
 "use client";
 
+import { tituloLimpo } from "@/lib/titulo-limpo";
 import { EstrelaCalendario } from "@/components/numeros/MinhaEstrela";
 import { Titulo } from "@/components/ui/Titulo";
 import Link from "next/link";
@@ -74,10 +75,21 @@ export function SeusDias({ sempreMes = false }: { sempreMes?: boolean }) {
           return (
             <span key={chave(d)} className="grid h-[54px] place-items-center text-[14px] lg:h-[42px] lg:text-[12px] tabular-nums">
               {lista.length ? (
-                <Link href={`/livro/${lista[0].id}`} aria-label={`dia ${d.getDate()}: ${lista.map((l) => l.titulo).join(", ")}`} className={`relative block rounded-[3px] ${ehHoje ? "outline-2 outline-offset-2 outline-bordo" : ""}`}>
-                  <CapaLivro titulo={lista[0].titulo} capa={lista[0].capa} cor={corDoLivro(lista[0].id)} className="w-[31px] lg:w-[24px] !rounded-[2px] !p-0 !shadow-none [&>span:last-child]:hidden" />
-                  {lista.length > 1 ? <span className="absolute -right-2 -bottom-1 grid h-[17px] min-w-[17px] place-items-center rounded-full bg-bordo px-1 text-[10px] font-semibold text-creme">+{lista.length - 1}</span> : null}
-                </Link>
+                <span className={`relative block h-[46px] w-[31px] overflow-hidden rounded-[3px] lg:h-[36px] lg:w-[24px] ${ehHoje ? "outline-2 outline-offset-2 outline-bordo" : ""}`}>
+                  {lista.length === 1 ? (
+                    <Link href={`/livro/${lista[0].id}`} aria-label={`dia ${d.getDate()}: ${tituloLimpo(lista[0].titulo)}`} className="absolute inset-0">
+                      <CapaLivro titulo={tituloLimpo(lista[0].titulo)} capa={lista[0].capa} cor={corDoLivro(lista[0].id)} className="!h-full !w-full !rounded-none !p-0 !shadow-none [&_img]:!object-cover [&>span:last-child]:hidden" />
+                    </Link>
+                  ) : (
+                    <span className="absolute inset-0 grid gap-px" style={{ gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gridTemplateRows: `repeat(${Math.ceil(Math.min(lista.length, 4) / 2)}, minmax(0, 1fr))` }}>
+                      {lista.slice(0, 4).map((l, i, v) => (
+                        <Link key={`${l.id}-${i}`} href={`/livro/${l.id}`} aria-label={`dia ${d.getDate()}: ${tituloLimpo(l.titulo)}`} className={`h-full min-h-0 min-w-0 overflow-hidden ${v.length > 2 && v.length % 2 === 1 && i === v.length - 1 ? "col-span-2" : ""}`}>
+                          <CapaLivro titulo={tituloLimpo(l.titulo)} capa={l.capa} cor={corDoLivro(l.id)} className="!h-full !w-full !rounded-none !p-0 !shadow-none [&_img]:!object-cover [&>span:last-child]:hidden" />
+                        </Link>
+                      ))}
+                    </span>
+                  )}
+                </span>
               ) : ehHoje ? (
                 <span className="grid size-8 place-items-center rounded-full bg-bordo lg:size-7 font-semibold text-creme">{d.getDate()}</span>
               ) : (

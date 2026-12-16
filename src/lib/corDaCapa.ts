@@ -133,3 +133,17 @@ export function tom(cor: string, q: number) {
   const ajusta = (v: number) => (q < 0 ? v * (1 + q) : v + (255 - v) * q);
   return hex(ajusta((n >> 16) & 255), ajusta((n >> 8) & 255), ajusta(n & 255));
 }
+
+/** no modo escuro: a cor da capa vira um fundo fundo e calmo (pouca saturação), sem lama amarelada */
+export function fundoEscuroSuave(cor: string) {
+  const n = parseInt(cor.slice(1), 16);
+  const r = ((n >> 16) & 255) / 255, g = ((n >> 8) & 255) / 255, b = (n & 255) / 255;
+  const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min;
+  let h = 0;
+  if (d) h = max === r ? ((g - b) / d + (g < b ? 6 : 0)) : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  h /= 6;
+  const s = 0.22, l = 0.2;
+  const q = l + s - l * s, p = 2 * l - q;
+  const f = (t: number) => { t = (t + 1) % 1; return t < 1 / 6 ? p + (q - p) * 6 * t : t < 1 / 2 ? q : t < 2 / 3 ? p + (q - p) * (2 / 3 - t) * 6 : p; };
+  return hex(f(h + 1 / 3) * 255, f(h) * 255, f(h - 1 / 3) * 255);
+}

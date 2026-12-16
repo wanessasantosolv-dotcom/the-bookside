@@ -433,20 +433,22 @@ function TopoColecao({ grupos, itens, ativo, ir, abrir }: { grupos: ReturnType<t
       <p className="mt-3 text-[11px] opacity-85">{noMes ? `${noMes} ${noMes === 1 ? "novo" : "novos"} este mês · ` : ""}{grupos.length} cartões · {completos} {completos === 1 ? "completo" : "completos"}</p>
       <img src="/conquistas/catalogo-de-selos.webp" alt="" width={720} height={480} className="pointer-events-none absolute -bottom-2 -right-3 h-auto w-[44%] max-w-[190px]" decoding="async"/>
     </div>
-    {quase && <button type="button" onClick={() => abrir(quase.id)} className="flex w-full items-center gap-3 rounded-[20px] bg-creme-quente p-3.5 text-left text-ameixa">
-      <span className="grid size-[64px] flex-none place-items-center"><SeloConquista id={quase.desenho} nivel={quase.ganhos} progresso={quase.progresso} tamanho={60}/></span>
-      <span className="min-w-0 flex-1"><span className="block text-[10px] font-bold uppercase tracking-[.14em] text-bordo">quase lá</span><span className="block truncate text-[15px] font-semibold">{quase.proxima!.nome}</span><span className="block text-[12px] text-cinza">{quase.proxima!.falta || quase.proxima!.como}</span><Barra valor={quase.proxima!.valor} alvo={quase.proxima!.alvo}/></span>
-    </button>}
-    {ultimos.length > 0 && <div className="px-1"><p className="text-[10px] font-semibold uppercase tracking-[.14em] text-cinza">últimas conquistas</p><div className="mt-2 flex gap-3">{ultimos.map(({ c }) => { const ac = NIVEL_ACABAMENTO[Math.min(c.ganhos, NIVEL_ACABAMENTO.length) - 1]; return <button key={c.id} type="button" aria-label={c.titulo} onClick={() => abrir(c.id)} className="grid size-[58px] place-items-center rounded-full" style={{ boxShadow: `0 0 0 3px ${ac.cor}, 0 0 0 5px var(--fundo, #f4f2ee)` }}><SeloConquista id={c.desenho} nivel={c.ganhos} tamanho={52}/></button>; })}</div></div>}
-    <div>
-      <div className="flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="tablist" aria-label="Cartões">
+    {(quase || ultimos.length > 0) && <div className="divide-y divide-linha rounded-[20px] bg-creme-quente px-4 text-ameixa">
+      {quase && <button type="button" onClick={() => abrir(quase.id)} className="flex w-full items-center gap-3 py-3.5 text-left">
+        <span className="grid size-[60px] flex-none place-items-center"><SeloConquista id={quase.desenho} nivel={quase.ganhos} progresso={quase.progresso} tamanho={56}/></span>
+        <span className="min-w-0 flex-1"><span className="block text-[10px] font-bold uppercase tracking-[.14em] text-bordo">quase lá</span><span className="block truncate text-[15px] font-semibold">{quase.proxima!.nome}</span><span className="block text-[12px] text-cinza">{quase.proxima!.falta || quase.proxima!.como}</span><Barra valor={quase.proxima!.valor} alvo={quase.proxima!.alvo}/></span>
+      </button>}
+      {ultimos.length > 0 && <div className="py-3.5"><p className="text-[10px] font-bold uppercase tracking-[.14em] text-bordo">últimas conquistas</p><div className="mt-2.5 grid grid-cols-4 gap-2">{ultimos.map(({ c }) => <button key={c.id} type="button" onClick={() => abrir(c.id)} className="flex min-w-0 flex-col items-center gap-1"><SeloConquista id={c.desenho} nivel={c.ganhos} tamanho={54}/><span className="w-full truncate text-center text-[10px] leading-tight text-cinza">{c.titulo}</span></button>)}</div></div>}
+    </div>}
+    <div className="pt-1">
+      <div className="flex items-baseline justify-between px-1"><p className="text-[10px] font-bold uppercase tracking-[.14em] text-bordo">seus cartões</p><p className="text-[11px] text-cinza">{completos} de {grupos.length} completos</p></div>
+      <div className="mt-2 grid grid-cols-[repeat(9,minmax(0,1fr))] gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="tablist" aria-label="Cartões" style={{ gridTemplateColumns: `repeat(${grupos.length}, minmax(52px, 1fr))` }}>
         {grupos.map((g, j) => { const e = ESTILOS_CARTAO[Math.max(0, Object.keys(CATEGORIAS_SELOS).indexOf(g.categoria)) % ESTILOS_CARTAO.length]; const arte = ARTES_CARTOES[g.categoria];
-          return <button key={g.categoria} type="button" role="tab" aria-selected={ativo === j} onClick={() => ir(j)} className="flex w-[52px] flex-none flex-col items-center gap-1 text-ameixa">
-            <span className="grid size-[48px] place-items-center rounded-[15px]" style={{ background: e.fundo, outline: ativo === j ? "2px solid #711427" : "none", outlineOffset: 1 }}>{arte && <img src={`/conquistas/${arte}.png`} alt="" className="size-[34px] object-contain" loading="lazy"/>}</span>
-            <span className={`text-[9px] ${ativo === j ? "font-bold text-bordo" : "text-cinza"}`}>{ROTULO_CURTO[g.categoria] ?? g.categoria}</span>
+          return <button key={g.categoria} type="button" role="tab" aria-selected={ativo === j} onClick={() => ir(j)} className="flex min-w-0 flex-col items-center gap-1 text-ameixa">
+            <span className="grid aspect-square w-full place-items-center rounded-[14px] border-2" style={{ background: e.fundo, borderColor: ativo === j ? "#711427" : "transparent" }}>{arte && <img src={`/conquistas/${arte}.png`} alt="" className="size-[72%] object-contain" loading="lazy"/>}</span>
+            <span className={`truncate text-[10px] ${ativo === j ? "font-bold text-bordo" : "text-cinza"}`}>{ROTULO_CURTO[g.categoria] ?? g.categoria}</span>
           </button>; })}
       </div>
-      <p className="mt-1 px-1 text-[11px] text-cinza">{completos} de {grupos.length} cartões completos · toque para virar · deslize para a próxima página →</p>
     </div>
   </header>;
 }

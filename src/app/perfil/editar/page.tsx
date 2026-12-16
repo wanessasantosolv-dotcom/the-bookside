@@ -200,8 +200,8 @@ function Formulario({ inicial }: { inicial: Rascunho }) {
               const on = atual?.id === t.id;
               return (
                 <button key={t.id} type="button" role="radio" aria-checked={on} aria-label={`${t.nome} ${t.descricao}`} onClick={() => mudar({ tema: t.id })} className="min-w-0 text-center">
-                  <span aria-hidden className={`flex h-11 overflow-hidden rounded-xl border border-linha ${on ? "ring-2 ring-bordo ring-offset-2 ring-offset-creme" : ""}`}>
-                    {[v.fundo, v.acento, v.primaria].map((c, i) => <span key={i} className="flex-1" style={{ background: c }} />)}
+                  <span aria-hidden className={`grid h-11 grid-cols-3 overflow-hidden rounded-xl ${on ? "outline outline-2 outline-offset-2 outline-bordo" : "border border-linha"}`}>
+                    {[v.fundo, v.acento, v.primaria].map((c, i) => <span key={i} className="block h-full w-full" style={{ background: c }} />)}
                   </span>
                   <span className={`mt-1.5 line-clamp-2 block text-[13px] leading-tight ${on ? "font-semibold text-ameixa" : "text-cinza"}`}>{t.nome}</span>
                 </button>

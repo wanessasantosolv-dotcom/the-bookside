@@ -118,7 +118,7 @@ const rotuloStatus: Record<string, string> = {
 };
 
 const redondo =
-  "flex min-h-12 w-full min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 text-ameixa hover:text-bordo";
+  "flex size-11 flex-none items-center justify-center rounded-full text-ameixa hover:text-bordo";
 
 /**
  * A linha de ações do livro: o status (o único botão cheio), as estantes,
@@ -222,7 +222,7 @@ export function AcoesDoLivro({
 
       {status === "lendo" ? <Link href={`/foco?livro=${encodeURIComponent(id)}`} className="flex h-11 items-center gap-2 rounded-pill bg-manteiga px-4 text-[13px] font-semibold text-[#75132c] hover:underline"><Icone d="M12 9v4l3 2 M9 2h6 M12 2v3 M12 5a8 8 0 1 0 0 16 8 8 0 0 0 0-16z"/> Ler agora</Link> : null}
     </div>
-    <div className="grid grid-cols-4 items-start gap-1">
+    <div className="flex items-center justify-end gap-1">
       <button
         type="button"
         aria-pressed={amei}
@@ -232,14 +232,14 @@ export function AcoesDoLivro({
         key={amei ? "amei" : "nao"}
         className={`${redondo} ${amei ? "pulo-coracao !border-bordo bg-bordo !text-creme" : ""}`}
       >
-        <Icone d={ICONE.coracao} cheio={amei} /><span className="text-[10px]">{amei ? "Amei" : "Favoritar"}</span>
+        <Icone d={ICONE.coracao} cheio={amei} /><span className="sr-only">{amei ? "Amei" : "Favoritar"}</span>
       </button>
 
       {/* estantes */}
       <Menu
         rotulo="listas"
         classeBotao={redondo}
-        botao={<><Icone d={ICONE.marcador} cheio={naEstante.length > 0} /><span className="text-[10px]">Estantes</span></>}
+        botao={<><Icone d={ICONE.marcador} cheio={naEstante.length > 0} /><span className="sr-only">Estantes</span></>}
       >
         {(fechar) => (
           <>
@@ -285,11 +285,11 @@ export function AcoesDoLivro({
         aria-label={copiado ? "link copiado" : status === "lido" || status === "lendo" ? "compartilhar como story" : "compartilhar o livro"}
         className={redondo}
       >
-        <Icone d={ICONE.compartilhar} /><span className="text-[10px] leading-tight [overflow-wrap:anywhere]">Compartilhar</span>
+        <Icone d={ICONE.compartilhar} /><span className="sr-only">Compartilhar</span>
       </button>
 
       {/* o resto */}
-      <Menu rotulo="mais ações" classeBotao={redondo} botao={<><Icone d={ICONE.mais} /><span className="text-[10px]">Mais</span></>} alinhar="direita">
+      <Menu rotulo="mais ações" classeBotao={redondo} botao={<><Icone d={ICONE.mais} /><span className="sr-only">Mais</span></>} alinhar="direita">
         {(fechar) => (
           <>
             {salvo ? <button type="button" className={itemMenu} onClick={() => { fechar(); onEditarInfo(); }}>Editar informações e gêneros</button> : null}
