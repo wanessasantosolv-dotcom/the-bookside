@@ -144,6 +144,13 @@ export function Historia({ telas, periodo, nome, edicao, vazio, fechar = "/journ
   }, [compartilhando, passar, aoFechar]);
 
   const pal = celestial ? (t?.id === "resumo" ? paletaResumo(fundoResumo) : paletaCelestial(t?.id ?? "abertura", true)) : mensal ? paletaMensal(t) : paletaDe(t?.cor ?? "neutro", escuro ? "escuro" : "claro");
+  useEffect(() => {
+    if (!celestial) return;
+    const meta = document.querySelector('meta[name="theme-color"]');
+    const anterior = meta?.getAttribute("content");
+    meta?.setAttribute("content", pal.fundo);
+    return () => { if (anterior !== null && anterior !== undefined) meta?.setAttribute("content", anterior); };
+  }, [celestial, pal.fundo]);
   const escalaArte = celestial ? area.w / 360 : Math.min(area.w / 360, area.h / 640);
   return (
     <div className="fixed inset-0 z-50 flex justify-center font-sans transition-colors duration-300 motion-reduce:transition-none" style={{ background: pal.fundo, color: pal.texto }}>
@@ -183,7 +190,7 @@ export function Historia({ telas, periodo, nome, edicao, vazio, fechar = "/journ
           }}
         >
           <div aria-live="polite" style={(celestial || mensal) && t ? {height: area.h, display: "flex", alignItems: "center", justifyContent: "center"} : undefined}>
-            {t && area.h ? celestial ? <div style={{width:area.w,height:area.h,overflow:"hidden"}}><div style={{width:360, height:area.h/escalaArte, transform: `scale(${escalaArte})`,transformOrigin:"top left"}}><ArteCelestial key={t.id} t={t} periodo={periodo} pal={pal} formato="story" animar altura={area.h/escalaArte} reservaTopo={96/escalaArte} reservaBase={96/escalaArte}/></div></div> : mensal && escalaArte > 0 ? <div style={{width:360*escalaArte,height:640*escalaArte,overflow:"hidden"}}><div style={{width:360,height:640,transform:`scale(${escalaArte})`,transformOrigin:"top left"}}><ArteMensal key={t.id} t={t} formato="story" previa={previa} animar/></div></div> : <Miolo key={t.id} t={t} pal={pal} w={area.w} h={area.h} editorial={editorial} /> : null}
+            {t && area.h ? celestial ? <div style={{width:area.w,height:area.h,overflow:"hidden"}}><div style={{width:360, height:area.h/escalaArte, transform: `scale(${escalaArte})`,transformOrigin:"top left"}}><ArteCelestial key={t.id} t={t} periodo={periodo} pal={pal} formato="story" animar altura={area.h/escalaArte} reservaTopo={78/escalaArte} reservaBase={(t.id === "resumo" ? 126 : 96)/escalaArte}/></div></div> : mensal && escalaArte > 0 ? <div style={{width:360*escalaArte,height:640*escalaArte,overflow:"hidden"}}><div style={{width:360,height:640,transform:`scale(${escalaArte})`,transformOrigin:"top left"}}><ArteMensal key={t.id} t={t} formato="story" previa={previa} animar/></div></div> : <Miolo key={t.id} t={t} pal={pal} w={area.w} h={area.h} editorial={editorial} /> : null}
             {!t ? <p className="text-[22px] leading-snug font-medium">{vazio}</p> : null}
           </div>
         </div>
@@ -193,8 +200,8 @@ export function Historia({ telas, periodo, nome, edicao, vazio, fechar = "/journ
             <button type="button" onClick={() => comecar(false)} className="min-h-12 rounded-full border px-3 text-[14px] font-semibold" style={{ borderColor: pal.texto + "88" }}>sem som</button>
           </footer>
         ) : t ? (
-          <footer className="relative z-10 flex flex-none items-center justify-between gap-3">
-            <span className="flex items-center gap-1">
+          <footer className="relative z-10 flex flex-none flex-wrap items-center justify-between gap-1.5">
+            <span className="flex shrink-0 items-center gap-0.5">
               {/* as setas são o caminho de quem usa teclado ou leitor de tela */}
               {telas.length > 1 ? ([-1, 1] as const).map((d) => (
                 <button key={d} type="button" aria-label={d < 0 ? "Tela anterior" : "Próxima tela"} disabled={d < 0 ? indice === 0 : ultima} onClick={() => passar(d)} className={`grid size-11 place-items-center disabled:opacity-30 ${d < 0 ? "-ml-3" : ""}`}>
@@ -202,10 +209,10 @@ export function Historia({ telas, periodo, nome, edicao, vazio, fechar = "/journ
                 </button>
               )) : null}
               {celestial && telas.length > 1 ? <button type="button" aria-label={automatico ? "Pausar avanço automático" : "Reproduzir automaticamente"} aria-pressed={automatico} onClick={alternarAutomatico} className="grid size-11 place-items-center rounded-full" style={{ background: pal.acento + "22" }}><svg aria-hidden width="19" height="19" viewBox="0 0 24 24" fill="currentColor">{automatico ? <><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></> : <path d="M7 4l14 8-14 8z"/>}</svg></button> : null}
-              {celestial && t.id === "resumo" ? <span role="group" aria-label="Fundo do resumo" className="ml-1 flex items-center">{FUNDOS_RESUMO.map((f) => <button key={f.id} type="button" aria-pressed={fundoResumo === f.id} aria-label={`Fundo ${f.nome}`} title={f.nome} onClick={() => escolherFundo(f.id)} className="grid size-9 place-items-center"><span className="block size-6 rounded-full border" style={{ background: f.cor, borderColor: fundoResumo === f.id ? pal.acento : pal.texto + "66", boxShadow: fundoResumo === f.id ? `0 0 0 2px ${pal.fundo}, 0 0 0 3.5px ${pal.acento}` : undefined }} /></button>)}</span> : null}
+              {celestial && t.id === "resumo" ? <span role="group" aria-label="Fundo do resumo" className="ml-1 flex items-center">{FUNDOS_RESUMO.map((f) => <button key={f.id} type="button" aria-pressed={fundoResumo === f.id} aria-label={`Fundo ${f.nome}`} title={f.nome} onClick={() => escolherFundo(f.id)} className="grid size-8 place-items-center"><span className="block size-5 rounded-full border" style={{ background: f.cor, borderColor: fundoResumo === f.id ? pal.acento : pal.texto + "66", boxShadow: fundoResumo === f.id ? `0 0 0 2px ${pal.fundo}, 0 0 0 3.5px ${pal.acento}` : undefined }} /></button>)}</span> : null}
               {edicao ? <Link href={edicao} className="flex min-h-11 items-center text-[15px] font-semibold">ler a edição</Link> : null}
             </span>
-            <button type="button" onClick={() => { setAutomatico(false); setModelo(celestial ? t.id : resumo >= 0 ? "resumo" : t.id); setCompartilhando(true); }} className="h-12 rounded-full px-6 text-[15px] font-semibold" style={{ background: pal.acento, color: pal.fundo }}>compartilhar</button>
+            <button type="button" onClick={() => { setAutomatico(false); setModelo(celestial ? t.id : resumo >= 0 ? "resumo" : t.id); setCompartilhando(true); }} className="ml-auto h-11 shrink-0 rounded-full px-4 text-[13px] font-semibold" style={{ background: pal.acento, color: pal.fundo }}>compartilhar</button>
           </footer>
         ) : null}
       </div>
