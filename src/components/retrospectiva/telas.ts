@@ -17,6 +17,7 @@ export type Tela = {
   resumo?: { indicadores: { valor: string; rotulo: string }[]; destaques: { valor: string; rotulo: string }[] };
   livros?: Pick<LivroSalvo, "id" | "titulo" | "capa">[];
   /** dados estruturados das artes anuais, independentes da formatação de texto */
+  mensal?: DadosMensais;
   celeste?: {
     ano?: number; total?: number; meta?: number | null; paginas?: number;
     meses?: { mes: string; livros: number }[];
@@ -38,48 +39,61 @@ const cortar = (t: string, max: number) => (t.length <= max ? t : `${t.slice(0, 
 
 const n1 = (n: number) => n.toLocaleString("pt-BR", { maximumFractionDigits: 1, minimumFractionDigits: 1 });
 const lider = (itens: { nome: string; qtd: number }[]) => itens[0] && itens[0].qtd > (itens[1]?.qtd ?? 0) ? itens[0].nome : undefined;
-function resumoMes(ed: Edicao): Tela {
+type LivroMensal = Pick<LivroSalvo, "id" | "titulo" | "capa"> & { autor?: string };
+export type DadosMensais = {
+  mes: string; ano: number; indice: number;
+  total: number; andamento: number; paginas?: number; paginasConhecidas: number; media?: number; paginasPorLivro?: number;
+  dias?: number; calendario?: { dia: number; leitura: boolean }[]; foco?: number;
+  generos: { nome: string; qtd: number; parte: number }[];
+  autor?: { nome: string; qtd: number; livros: LivroMensal[] };
+  favoritos: LivroMensal[]; nota?: number;
+  parte?: number; partes?: number;
+};
+function resumoMes(ed: Edicao, mensal: DadosMensais): Tela {
   const n = ed.numeros;
-  const fav = ed.favoritos.filter(l => !!l.nota);
-  const indicadores = [{ valor: numero(n.livros), rotulo: "livros lidos" }];
-  if (n.paginasConhecidas) indicadores.push({ valor: numero(n.paginas), rotulo: n.paginasConhecidas < n.livros ? "páginas conhecidas" : "páginas" });
+  const indicadores = [{ valor: numero(n.livros), rotulo: "livros concluídos" }];
+  if (n.paginasConhecidas) indicadores.push({ valor: numero(n.paginas), rotulo: n.paginasConhecidas < n.livros ? "páginas registradas" : "páginas" });
   if (n.media !== null) indicadores.push({ valor: n1(n.media), rotulo: "nota média" });
-  if (ed.ritmo.confiavel) indicadores.push({ valor: numero(n.diasLeitura), rotulo: "dias de leitura" });
-  else if (ed.andamento.length) indicadores.push({ valor: numero(ed.andamento.length), rotulo: "em andamento" });
-  const destaques = [];
-  if (fav.length) destaques.push({ rotulo: "maior nota", valor: fav.length > 1 ? `${n1(fav[0].nota!)} · ${contar(fav.length)}` : tituloLimpo(fav[0].titulo) });
-  const genero = lider(ed.generos);
-  if (genero) destaques.push({ rotulo: "gênero mais lido", valor: genero });
-  const autor = lider(ed.autores.map(a => ({ nome: a.nome, qtd: a.livros.length })).sort((a,b) => b.qtd-a.qtd));
-  if (autor) destaques.push({ rotulo: "autoria mais lida", valor: autor });
-  return { id: "resumo", cor: "vinho", sobre: "meu mês em livros", titulo: ed.nome, resumo: { indicadores, destaques }, livros: [...fav, ...ed.concluidos.filter(l => !fav.includes(l)), ...ed.andamento].slice(0, 5) };
+  if (mensal.dias !== undefined) indicadores.push({ valor: numero(mensal.dias), rotulo: "dias de leitura estimados" });
+  if (mensal.andamento) indicadores.push({ valor: numero(mensal.andamento), rotulo: "em andamento" });
+  const destaques = mensal.favoritos.length ? [{ rotulo: "maior nota", valor: mensal.favoritos.length > 1 ? `${contar(mensal.favoritos.length)} empatados` : tituloLimpo(mensal.favoritos[0].titulo) }] : [];
+  return { id: "resumo", cor: "azul", sobre: "meu mês em livros", titulo: ed.nome, resumo: { indicadores, destaques }, livros: ed.concluidos.length ? ed.concluidos : ed.andamento, mensal };
 }
 
-/** as telas de um mês; assunto sem dado não vira tela */
+/** Edição mensal: as artes são feitas apenas com os dados disponíveis; empates e
+ * meses com leituras em andamento também têm uma edição, sem fabricar números. */
 export function telasDoMes(ed: Edicao, todos: LivroSalvo[]): Tela[] {
   const n = ed.numeros;
-  if (!n.livros)
-    return ed.andamento.length
-      ? [{ id: "andamento", cor: "azul", sobre: `em ${ed.nome.toLowerCase()}, você seguiu lendo`, titulo: contar(ed.andamento.length), livros: ed.andamento }, resumoMes(ed)]
-      : [];
-  const telas: Tela[] = [{ id: "livros", cor: "azul", sobre: `em ${ed.nome.toLowerCase()}, você terminou`, titulo: contar(n.livros), livros: ed.concluidos }];
-  if (n.paginas) {
-    const detalhes = [
-      n.livros > 1 && n.paginasPorLivro ? `${numero(n.paginasPorLivro)} por livro` : "",
-      n.paginasConhecidas < n.livros ? `contando ${n.paginasConhecidas} dos ${n.livros} livros` : "",
-    ].filter(Boolean);
-    telas.push({ id: "paginas", cor: "amarelo", sobre: "foram", titulo: paginas(n.paginas), texto: detalhes.join(", ") || undefined, livros: [...ed.concluidos].sort((a, b) => (b.paginas ?? 0) - (a.paginas ?? 0)).slice(0, 1) });
+  if (!n.livros && !ed.andamento.length) return [];
+  const favoritos = ed.favoritos.filter(l => !!l.nota);
+  const autor = ed.autores.find(a => new Set(a.livros.map(l => l.id)).size > 1);
+  const minutos = todos.flatMap(l => l.sessoes ?? []).filter(s => {
+    const d = new Date(s.em);
+    return d.getFullYear() === ed.ano && d.getMonth() === ed.mes;
+  }).reduce((s, l) => s + Math.max(0, l.minutos ?? 0), 0);
+  const mensal: DadosMensais = {
+    mes: ed.nome.toLowerCase(), ano: ed.ano, indice: ed.mes, total: n.livros, andamento: ed.andamento.length,
+    paginas: n.paginasConhecidas ? n.paginas : undefined, paginasConhecidas: n.paginasConhecidas,
+    media: n.media ?? undefined, paginasPorLivro: n.paginasPorLivro ?? undefined,
+    dias: ed.ritmo.confiavel ? n.diasLeitura : undefined, calendario: ed.ritmo.confiavel ? ed.ritmo.dias : undefined,
+    foco: minutos > 0 ? Math.round(minutos) : undefined,
+    generos: ed.generos.map(g => ({ nome: g.nome, qtd: g.qtd, parte: g.parte })),
+    autor: autor ? { nome: autor.nome, qtd: new Set(autor.livros.map(l => l.id)).size, livros: autor.livros } : undefined,
+    favoritos, nota: favoritos[0]?.nota,
+  };
+  const todosMes = [...ed.concluidos, ...ed.andamento];
+  const telas: Tela[] = [{ id: "abertura", cor: "azul", sobre: "sua retrospectiva mensal", titulo: ed.nome, livros: todosMes.slice(0, 2), mensal }];
+  for (const [id, livros] of [["livros", ed.concluidos], ["andamento", ed.andamento]] as const) {
+    const partes = Math.ceil(livros.length / 12);
+    for (let i = 0; i < partes; i++) telas.push({ id: i ? `${id}-${i+1}` : id, cor: "vinho", sobre: id === "livros" ? "histórias concluídas" : "leituras em andamento", titulo: contar(livros.length), livros: livros.slice(i*12, (i+1)*12), mensal: { ...mensal, parte: i+1, partes } });
   }
-  const genero = ed.generos[0];
-  if (genero && genero.qtd > 1 && genero.qtd > (ed.generos[1]?.qtd ?? 0)) telas.push({ id: "genero", cor: "verde", sobre: "o que você mais leu", titulo: genero.nome, texto: contar(genero.qtd), livros: genero.livros });
-  // a maior nota do mês; sem nota não há favorito
-  const favoritos = ed.favoritos.filter((l) => l.nota);
-  if (favoritos.length) telas.push({ id: "favorito", cor: "rosa", sobre: favoritos.length > 1 ? "a maior nota do mês, empatados" : "a maior nota do mês", titulo: favoritos.length > 2 ? contar(favoritos.length) : juntar(favoritos.map((l) => tituloLimpo(l.titulo))), nota: favoritos[0].nota, livros: favoritos });
-  // só resenhas sem spoiler: anotações são privadas
-  const resenhas = margensDoMes(todos, ed).resenhas.filter((r) => !r.livro.resenhaSpoiler);
-  const escolhida = resenhas.find((r) => favoritos.some((f) => f.id === r.livro.id)) ?? resenhas[0];
-  if (escolhida) telas.push({ id: "escrito", cor: "neutro", sobre: "o que você escreveu", escrito: cortar(escolhida.texto, 180), texto: `sobre ${tituloLimpo(escolhida.livro.titulo)}` });
-  telas.push(resumoMes(ed));
+  if (mensal.paginas !== undefined || mensal.dias !== undefined || mensal.foco) telas.push({ id: "paginas", cor: "amarelo", sobre: "entre páginas", titulo: mensal.paginas !== undefined ? paginas(mensal.paginas) : "no seu ritmo", mensal });
+  if (favoritos.length) telas.push({ id: "favorito", cor: "vinho", sobre: favoritos.length > 1 ? "maior nota · empate" : "a história do mês", titulo: favoritos.length > 1 ? contar(favoritos.length) : tituloLimpo(favoritos[0].titulo), nota: favoritos[0].nota, livros: favoritos, mensal });
+  if (mensal.generos.length || mensal.autor) telas.push({ id: "genero", cor: "rosa", sobre: "entre gêneros e autorias", mensal });
+  const resenhas = margensDoMes(todos, ed).resenhas.filter(r => !r.livro.resenhaSpoiler);
+  const escolhida = resenhas.find(r => favoritos.some(f => f.id === r.livro.id)) ?? resenhas[0];
+  if (escolhida) telas.push({ id: "escrito", cor: "neutro", sobre: "nas margens", escrito: cortar(escolhida.texto, 180), texto: tituloLimpo(escolhida.livro.titulo), livros: [escolhida.livro], mensal });
+  telas.push(resumoMes(ed, mensal));
   return telas;
 }
 
