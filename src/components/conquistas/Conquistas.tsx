@@ -287,6 +287,62 @@ export function AbaConquistas({ livros, meta, proprio, nome }: { livros: LivroSa
 // Cartões: cada carimbo corresponde a um nível real, sem alterar o registro.
 function CartoesLiterarios({ itens, abrir }: { itens: Serie[]; abrir: (id: string) => void }) {
   const [virados, setVirados] = useState<string[]>([]);
+  const [novos, setNovos] = useState<string[]>([]);
+  const [aviso, setAviso] = useState("");
+  const email = usePerfil(s => s.email);
+  const anteriores = useRef<{ email: string | null; ids: Set<string> } | null>(null);
+  const ids = itens.flatMap(c => c.niveis.filter(n => n.ganho).map(n => n.id)).sort().join("|");
+  useEffect(() => {
+    const atuais = new Set(ids.split("|").filter(Boolean));
+    const antes = anteriores.current;
+    anteriores.current = { email, ids: atuais };
+    if (!antes || antes.email !== email) return;
+    const chegaram = [...atuais].filter(id => !antes.ids.has(id));
+    if (chegaram.length) setNovos(chegaram);
+  }, [ids, email]);
+  useEffect(() => {
+    if (!novos.length) return;
+    const t = setTimeout(() => setNovos([]), 1100);
+    return () => clearTimeout(t);
+  }, [novos]);
+  async function compartilhar(titulo: string, fundo: string, cor: string, marcas: boolean[], indice: number) {
+    try {
+      await document.fonts?.ready;
+      const cv = document.createElement("canvas");
+      cv.width = 1080;
+      cv.height = Math.max(740, 470 + Math.ceil(marcas.length / 10) * 84);
+      const ctx = cv.getContext("2d");
+      if (!ctx) throw new Error("canvas");
+      ctx.fillStyle = fundo; ctx.fillRect(0, 0, cv.width, cv.height);
+      ctx.fillStyle = cor;
+      ctx.font = "600 28px " + familia("font-sans", "sans-serif");
+      ctx.fillText("THE BOOKSIDE", 65, 80);
+      ctx.font = "54px " + familia("font-revista", "Georgia");
+      ctx.fillText(titulo, 65, 175, 950);
+      marcas.forEach((ganho, j) => {
+        const x = 100 + j % 10 * 96, y = 270 + Math.floor(j / 10) * 84;
+        ctx.beginPath();
+        if (indice % 3 === 2) ctx.rect(x-29,y-29,58,58);
+        else ctx.arc(x,y,29,0,Math.PI*2);
+        ctx.strokeStyle = cor; ctx.lineWidth = 3; ctx.stroke();
+        if (ganho) {
+          ctx.fillStyle = cor; ctx.fill();
+          ctx.fillStyle = fundo; ctx.font = "34px sans-serif"; ctx.textAlign = "center";
+          ctx.fillText(indice%3===2?"▰":indice%3===1?"✿":"✦",x,y+12); ctx.textAlign = "start";
+        }
+      });
+      ctx.fillStyle = cor; ctx.font = "32px " + familia("font-sans", "sans-serif");
+      ctx.fillText(marcas.filter(Boolean).length + " de " + marcas.length + " carimbos",65,cv.height-80);
+      const blob = await new Promise<Blob>((ok, erro) => cv.toBlob(b => b ? ok(b) : erro(new Error("imagem")), "image/png"));
+      const arquivo = new File([blob], "bookside-cartao-" + (indice+1) + ".png", {type:"image/png"});
+      if (navigator.canShare?.({files:[arquivo]})) {
+        try { await navigator.share({files:[arquivo],title:titulo}); return; } catch(e) { if ((e as Error).name === "AbortError") return; }
+      }
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a"); link.href=url; link.download=arquivo.name; link.click();
+      setTimeout(()=>URL.revokeObjectURL(url),2000);
+    } catch { setAviso("Não foi possível preparar o cartão. Tente novamente."); }
+  }
   const estilos = [
     ["#f3e8da","#781c36"], ["#f4c9cd","#781c36"], ["#b9c4df","#781c36"],
     ["#f2dfaa","#781c36"], ["#eac3a4","#781c36"], ["#e9c6d8","#781c36"],
@@ -302,16 +358,19 @@ function CartoesLiterarios({ itens, abrir }: { itens: Serie[]; abrir: (id: strin
         const marcas = g.itens.flatMap(c => c.niveis.map(n => ({ c, n })));
         const ganhos = marcas.filter(m => m.n.ganho).length;
         const verso = virados.includes(g.categoria);
-        return <article key={g.categoria} style={{background,color}} className="min-w-0 rounded-[18px] p-5">
+        const completo = marcas.length > 0 && ganhos === marcas.length;
+        return <article key={g.categoria} style={{background,color}} className={`min-w-0 rounded-[18px] p-5 ${completo ? "ring-2 ring-inset ring-[#b18a36] shadow-sm" : ""}`}>
           <div className="flex items-center justify-between gap-2 text-[10px] font-semibold uppercase tracking-widest"><span>The Bookside</span><span>{String(i+1).padStart(2,"0")}</span></div>
           <h3 className={`mt-3 text-[clamp(24px,4vw,34px)] leading-tight ${i%3===1?"font-sans":i%3===2?"font-mono uppercase":"font-revista"}`}>{g.categoria.toLocaleLowerCase("pt-BR")}</h3>
           <p className="mt-1 text-xs">{g.titulo}</p>
           {verso ? <ul className="mt-4 space-y-2">{g.itens.map(c => <li key={c.id}><button type="button" onClick={()=>abrir(c.id)} className="flex min-h-11 w-full items-center justify-between gap-2 rounded-lg border border-current px-3 text-left text-xs"><span>{c.titulo}</span><span>{c.ganhos}/{c.niveis.length}</span></button></li>)}</ul> :
-          <div className="mt-4 flex flex-wrap gap-1.5">{marcas.map(({c,n}) => <button key={n.id} type="button" aria-label={n.nome + (n.ganho ? " — conquistado" : " — pendente")} title={n.nome} onClick={()=>abrir(c.id)} className="grid size-11 place-items-center rounded-full focus-visible:outline focus-visible:outline-2"><span className="grid size-7 place-items-center border border-current" style={{borderRadius:i%3===2?"5px":"50%",background:n.ganho?color:"transparent",color:n.ganho?background:color}}>{n.ganho?(i%3===2?"▰":i%3===1?"✿":"✦"):""}</span></button>)}</div>}
-          <div className="mt-3 flex items-center justify-between gap-2 text-xs"><span>{ganhos} de {marcas.length} carimbos {ganhos===marcas.length?"· completo!":""}</span><button type="button" className="min-h-11 underline underline-offset-4" onClick={()=>setVirados(v=>verso?v.filter(x=>x!==g.categoria):[...v,g.categoria])}>{verso?"ver frente":"ver verso"}</button></div>
+          <div className="mt-4 flex flex-wrap gap-1.5">{marcas.map(({c,n}) => <button key={n.id} type="button" aria-label={n.nome + (n.ganho ? " — conquistado" : " — pendente")} title={n.nome} onClick={()=>abrir(c.id)} className="grid size-11 place-items-center rounded-full focus-visible:outline focus-visible:outline-2"><span className={`grid size-7 place-items-center border border-current ${n.ganho && novos.includes(n.id) ? "motion-safe:animate-[selo-chega_.6s_cubic-bezier(.2,1.4,.4,1)]" : ""}`} style={{borderRadius:i%3===2?"5px":"50%",background:n.ganho?color:"transparent",color:n.ganho?background:color}}>{n.ganho?(i%3===2?"▰":i%3===1?"✿":"✦"):""}</span></button>)}</div>}
+          <div className="mt-3 flex items-center justify-between gap-2 text-xs"><span>{ganhos} de {marcas.length} carimbos {completo?"· completo!":""}</span><button type="button" className="min-h-11 underline underline-offset-4" onClick={()=>setVirados(v=>verso?v.filter(x=>x!==g.categoria):[...v,g.categoria])}>{verso?"ver frente":"ver verso"}</button></div>
+        <button type="button" className="min-h-11 text-xs underline underline-offset-4" onClick={()=>void compartilhar(g.categoria,background,color,marcas.map(m=>m.n.ganho),i)}>compartilhar cartão</button>
         </article>;
       })}
     </div>
+  {aviso && <p role="status" className="text-xs text-bordo">{aviso}</p>}
   </section>;
 }
 
