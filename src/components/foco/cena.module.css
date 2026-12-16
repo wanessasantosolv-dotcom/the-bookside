@@ -13,15 +13,3 @@
 @media (prefers-reduced-motion: reduce) { .pisca { animation: none; } .cafe { transition: none; } }
 @media (min-width: 1024px) { .palco { height: min(76dvh, 730px, 55vw); } .cena { width: 100%; } }
 
-/* efeitos leves por cima da arte: só opacidade e transform, nada de redesenhar */
-.fx { position: absolute; pointer-events: none; transition: opacity .6s ease; }
-.vapor { width: 2.4%; height: 5.5%; border-radius: 999px; background: var(--vapor); filter: blur(3px); opacity: 0; animation: sobe 4.6s ease-in-out infinite; }
-@keyframes sobe { 0% { opacity: 0; transform: translateY(0) scaleX(.8); } 25% { opacity: 1; } 100% { opacity: 0; transform: translateY(-190%) translateX(25%) scaleX(1.5); } }
-.luz { left: 52%; top: 36%; width: 36%; height: 22%; background: radial-gradient(ellipse at 38% 0%, rgba(255,205,90,.55), rgba(255,205,90,0) 70%); animation: respira 5.2s ease-in-out infinite; }
-@keyframes respira { 0%, 100% { opacity: .25; } 50% { opacity: .85; } }
-.poeira { width: 0.9%; aspect-ratio: 1; border-radius: 50%; background: #fff3c4; filter: blur(.4px); opacity: 0; animation: flutua 7s ease-in-out infinite; }
-@keyframes flutua { 0% { opacity: 0; transform: translate(0, 0); } 30% { opacity: .9; } 100% { opacity: 0; transform: translate(-30%, -260%); } }
-.brilho { width: 3.4%; aspect-ratio: 1; background: var(--brilho); clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); opacity: 0; animation: pisca-brilho 3.8s ease-in-out infinite; }
-.brilhoPequeno { width: 2%; }
-@keyframes pisca-brilho { 0%, 100% { opacity: 0; transform: scale(.5) rotate(0deg); } 45%, 55% { opacity: .95; transform: scale(1) rotate(20deg); } }
-@media (prefers-reduced-motion: reduce) { .vapor, .poeira, .brilho { animation: none; opacity: 0; } .luz { animation: none; opacity: .5; } }
