@@ -3,8 +3,9 @@
 import { tituloLimpo } from "@/lib/titulo-limpo";
 import { useEffect, useId, useMemo, useState } from "react";
 import { CapaAuto } from "@/components/CapaAuto";
-import { curiosidadeDoDia, guardarCuriosidade, lerHistoricoCuriosidades, numeroDiaLocal, type Escolha, type Item } from "@/lib/curiosidade-do-dia";
+import { curiosidadeDoDia, guardarCuriosidade, lerHistoricoCuriosidades, numeroDiaLocal, sincronizarCuriosidade, type Escolha, type Item, type RegistroCuriosidade } from "@/lib/curiosidade-do-dia";
 import { guardado } from "@/lib/estantes-publicas";
+import { useNuvem } from "@/lib/nuvem";
 import { usePerfil } from "@/lib/perfil-store";
 import { supabase } from "@/lib/supabase";
 
@@ -30,11 +31,17 @@ export function Curiosidade({ className = "" }: { className?: string }) {
   const lendo = useMemo(() => livros.filter((l) => l.status === "lendo"), [livros]);
   const email = usePerfil((s) => s.email);
   const usuario = usePerfil((s) => s.usuario);
-  const conta = email?.trim().toLowerCase() || usuario || "local";
+  const id = useNuvem((s) => s.usuario?.id);
+  const emailNuvem = useNuvem((s) => s.usuario?.email);
+  const estado = useNuvem((s) => s.estado);
+  const aguardando = !!supabase && (estado === "carregando" || (!id && estado !== "sem-conta" && estado !== "desligada"));
+  const conta = id ? (emailNuvem?.trim().toLowerCase() || id) : (email?.trim().toLowerCase() || usuario || "local");
+  const chaveConta = id ?? conta;
   const chaveLendo = JSON.stringify(lendo.map((l) => [l.titulo, l.autor]).sort());
   const [dia, setDia] = useState(numeroDiaLocal);
   const recolhida = `${RECOLHIDA}:${conta}`;
-  const [escolha, setEscolha] = useState<Escolha | null>(null);
+  const [resultado, setResultado] = useState<{ conta: string; dia: number; escolha: Escolha } | null>(null);
+  const escolha = resultado?.conta === chaveConta && resultado.dia === dia && !aguardando ? resultado.escolha : null;
   const [aberta, setAberta] = useState(true);
   const conteudoId = useId();
   useEffect(() => {
@@ -75,30 +82,71 @@ export function Curiosidade({ className = "" }: { className?: string }) {
   };
 
   useEffect(() => {
+    if (aguardando) return;
     let vivo = true;
-    setEscolha(null);
-    (async () => {
-      const historico = lerHistoricoCuriosidades(conta);
-      const salvo = historico.at(-1);
-      if (salvo?.dia === dia && salvo.contexto === chaveLendo) {
-        if (vivo) setEscolha(salvo.escolha);
-        return;
-      }
+    let executando = false;
+    let concluido = false;
+    const db = supabase;
+    const cache = id ? `nuvem:${id}` : conta;
+    const ativo = () => vivo && dia === numeroDiaLocal() && (!db || useNuvem.getState().usuario?.id === id);
+    const exibir = (registro: RegistroCuriosidade) => {
+      if (!ativo()) return;
+      guardarCuriosidade(cache, registro);
+      setResultado({ conta: chaveConta, dia, escolha: registro.escolha });
+      concluido = true;
+    };
+    const gerar = async (historico: RegistroCuriosidade[]) => {
       const gerais = await buscar().catch(() => []);
-      const nova = await curiosidadeDoDia(dia, lendo, gerais, undefined, undefined, historico, livros);
-      if (!vivo || dia !== numeroDiaLocal()) return;
-      // Uma segunda aba pode ter escolhido enquanto as fontes eram carregadas.
-      const recente = lerHistoricoCuriosidades(conta).at(-1);
-      if (recente?.dia === dia && recente.contexto === chaveLendo) {
-        setEscolha(recente.escolha);
-        return;
+      return curiosidadeDoDia(dia, lendo, gerais, undefined, undefined, historico, livros);
+    };
+    const atualizar = async () => {
+      if (!ativo() || executando || concluido) return;
+      executando = true;
+      try {
+        const confirmado = [...lerHistoricoCuriosidades(cache)].reverse().find((r) => r.dia === dia);
+        if (confirmado) { exibir(confirmado); return; }
+        if (db && id) {
+          const ler = async () => {
+            const { data, error } = await db.from("curiosidades_diarias")
+              .select("dia,contexto,escolha").eq("usuario_id", id).lte("dia", dia).order("dia", { ascending: false }).limit(500);
+            if (error) throw error;
+            return (data ?? []) as RegistroCuriosidade[];
+          };
+          const inserir = async (registros: RegistroCuriosidade[]) => {
+            if (!ativo()) throw new Error("conta ou dia mudou");
+            const { error } = await db.from("curiosidades_diarias")
+              .upsert(registros.map(({ dia, contexto, escolha }) => ({ usuario_id: id, dia, contexto, escolha })), { onConflict: "usuario_id,dia", ignoreDuplicates: true });
+            if (error) throw error;
+          };
+          const registro = await sincronizarCuriosidade(dia, chaveLendo, lerHistoricoCuriosidades(conta), ler, inserir, gerar, ativo);
+          if (registro) exibir(registro);
+        } else {
+          const historico = lerHistoricoCuriosidades(conta);
+          const nova = await gerar(historico);
+          if (!ativo()) return;
+          const recente = [...lerHistoricoCuriosidades(conta)].reverse().find((r) => r.dia === dia);
+          if (recente) exibir(recente);
+          else if (nova) exibir({ dia, contexto: chaveLendo, escolha: nova });
+        }
+      } catch {
+        // Sem conexão, nunca inventa uma segunda escolha para uma conta sincronizada.
+        // A curiosidade confirmada fica disponível offline; o restante tenta novamente.
+      } finally {
+        executando = false;
       }
-      if (nova) guardarCuriosidade(conta, { dia, contexto: chaveLendo, escolha: nova });
-      setEscolha(nova);
-    })();
-    return () => { vivo = false; };
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- o dia e a chave resumem o contexto da escolha
-  }, [dia, conta, chaveLendo]);
+    };
+    void atualizar();
+    const timer = setInterval(atualizar, 30_000);
+    window.addEventListener("online", atualizar);
+    window.addEventListener("focus", atualizar);
+    return () => {
+      vivo = false;
+      clearInterval(timer);
+      window.removeEventListener("online", atualizar);
+      window.removeEventListener("focus", atualizar);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- dia/conta e chave resumem o contexto
+  }, [dia, conta, chaveConta, chaveLendo, aguardando, id]);
 
   if (!escolha) return null;
   // de que obra ela fala, e a capa, se for um dos livros em leitura

@@ -27,7 +27,7 @@ const DESTAQUES = [
 const ehDestaque = (i: Item) => DESTAQUES.some((d) => i.texto.includes(d));
 const sobre = (itens: Item[], titulo: string): Escolha[] => itens.map((i) => ({ ...i, rotulo: `sobre ${tituloLimpo(titulo)}` }));
 
-/** A escolha e o histórico ficam no navegador, separados por conta, não no cache das fontes. */
+/** Cache local por conta; a escolha autenticada é confirmada no banco. */
 const memoria = new Map<string, RegistroCuriosidade[]>();
 const chaveHistorico = (conta: string) => `bookside:curiosidade:historico:v1:${conta}`;
 export function lerHistoricoCuriosidades(conta: string): RegistroCuriosidade[] {
@@ -42,6 +42,41 @@ export function guardarCuriosidade(conta: string, registro: RegistroCuriosidade)
   const novos = [...anteriores.filter((r) => !(r.dia === registro.dia && identidade(r.escolha) === identidade(registro.escolha))), registro].slice(-500);
   memoria.set(conta, novos);
   try { localStorage.setItem(chaveHistorico(conta), JSON.stringify(novos)); } catch { /* mantém na sessão */ }
+}
+
+/** Escolha compartilhada: a primeira gravação do dia vence, inclusive entre aparelhos. */
+export async function sincronizarCuriosidade(
+  dia: number,
+  contexto: string,
+  local: RegistroCuriosidade[],
+  ler: () => Promise<RegistroCuriosidade[]>,
+  inserir: (registros: RegistroCuriosidade[]) => Promise<void>,
+  escolher: (historico: RegistroCuriosidade[]) => Promise<Escolha | null>,
+  ativo: () => boolean,
+): Promise<RegistroCuriosidade | null> {
+  let historico = await ler();
+  if (!ativo()) return null;
+  const hoje = historico.find((r) => r.dia === dia);
+  if (hoje) return hoje;
+
+  // Recupera o histórico antigo deste navegador sem substituir dias já sincronizados.
+  const dias = new Set(historico.map((r) => r.dia));
+  const antigos = [...new Map(local.filter((r) => r.dia < dia && !dias.has(r.dia)).map((r) => [r.dia, r])).values()];
+  if (antigos.length) {
+    await inserir(antigos);
+    historico = await ler();
+    if (!ativo()) return null;
+    const concorrente = historico.find((r) => r.dia === dia);
+    if (concorrente) return concorrente;
+  }
+
+  const anterior = [...local].reverse().find((r) => r.dia === dia);
+  const escolha = anterior?.escolha ?? await escolher(historico);
+  if (!ativo() || !escolha) return null;
+  await inserir([{ dia, contexto: anterior?.contexto ?? contexto, escolha }]);
+  // Nunca exibe a proposta local antes de consultar o vencedor no banco.
+  if (!ativo()) return null;
+  return (await ler()).find((r) => r.dia === dia) ?? null;
 }
 
 /** os livros em alta no mundo neste mês (Open Library, gratuita); a lista muda sozinha */

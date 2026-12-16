@@ -15,7 +15,7 @@ require.extensions[".ts"] = (modulo, arquivo) => {
 };
 const dados = new Map();
 global.localStorage = { getItem: (k) => dados.get(k) ?? null, setItem: (k, v) => dados.set(k, v) };
-const { curiosidadeDoDia, numeroDiaLocal, guardarCuriosidade, lerHistoricoCuriosidades } = require("../src/lib/curiosidade-do-dia.ts");
+const { curiosidadeDoDia, numeroDiaLocal, guardarCuriosidade, lerHistoricoCuriosidades, sincronizarCuriosidade } = require("../src/lib/curiosidade-do-dia.ts");
 const livro = { titulo: "Frankenstein", autor: "Mary Shelley" };
 const item = (texto, livro = null) => ({ texto, livro, fonte: "fonte", link: null });
 const curada = item("Primeiro fato", livro.titulo);
@@ -103,4 +103,35 @@ test("as mais legais de qualquer livro entram quando os livros lidos não têm n
   assert.equal(escolha.texto, legal.texto);
   const seguinte = await curiosidadeDoDia(31, [livro], [comum, legal], vazio, vazio, [registro(30, escolha)]);
   assert.notEqual(seguinte.texto, legal.texto);
+});
+
+test("dois aparelhos concorrentes recebem a mesma escolha, sem trocar durante o dia", async () => {
+  const banco = new Map();
+  const ler = async () => [...banco.values()];
+  const inserir = async (registros) => {
+    for (const r of registros) if (!banco.has(r.dia)) banco.set(r.dia, r);
+  };
+  const a = {...curada, rotulo: "sobre Frankenstein"};
+  const b = {...geral, rotulo: "curiosidade literária"};
+  const selecionar = (dia, escolha, contexto, local = []) => sincronizarCuriosidade(dia, contexto, local, ler, inserir, async () => escolha, () => true);
+  const [celular, desktop] = await Promise.all([selecionar(20, a, "A"), selecionar(20, b, "B")]);
+  assert.deepEqual(celular, desktop);
+  assert.deepEqual(await selecionar(20, b, "C"), celular);
+  assert.equal(banco.size, 1);
+  const diaSeguinte = await sincronizarCuriosidade(21, "C", [], ler, inserir, async (historico) => {
+    assert.deepEqual(historico, [celular]);
+    return celular.escolha.texto === a.texto ? b : a;
+  }, () => true);
+  assert.notEqual(diaSeguinte.escolha.texto, celular.escolha.texto);
+});
+test("migra histórico antigo sem sobrescrever escolhas compartilhadas", async () => {
+  const a = {...curada, rotulo: "sobre Frankenstein"};
+  const b = {...geral, rotulo: "curiosidade literária"};
+  const banco = new Map([[19, registro(19, a)]]);
+  const ler = async () => [...banco.values()];
+  const inserir = async (registros) => { for (const r of registros) if (!banco.has(r.dia)) banco.set(r.dia, r); };
+  const hoje = await sincronizarCuriosidade(20, "C", [registro(18, b), registro(19, b), registro(20, b)], ler, inserir, async () => { throw Error("já escolhida"); }, () => true);
+  assert.equal(banco.get(19).escolha.texto, a.texto);
+  assert.equal(banco.get(18).escolha.texto, b.texto);
+  assert.equal(hoje.escolha.texto, b.texto);
 });
