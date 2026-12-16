@@ -6,6 +6,7 @@ import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { CapaAuto } from "@/components/CapaAuto";
 import { Estrela } from "@/components/numeros/jornada/Pecas";
 import { Avatar } from "@/components/social/Pessoas";
+import { FolhaComentarios } from "@/components/feed/FolhaComentarios";
 import { lembrarLivros } from "@/lib/catalogo";
 import { comPagina, semMarca } from "@/lib/conversa";
 import { comentar, comentariosDe, curtir, nomeDe, pessoasPorId, quandoFoi, useMeuId, verbo, type Atividade, type Comentario, type LivroAtividade, type PessoaResumo } from "@/lib/social";
@@ -39,13 +40,14 @@ function Nota({ nota }: { nota: number }) {
   );
 }
 
-function Interacoes({ a, soComentarios = false }: { a: Atividade; soComentarios?: boolean }) {
+function Interacoes({ a, pessoa, soComentarios = false }: { a: Atividade; pessoa: PessoaResumo | null; soComentarios?: boolean }) {
   const eu = useMeuId();
   const campo = useId();
   const [curtiu, setCurtiu] = useState(a.curtidas.some((c) => c.autor === eu));
   const [curtidas, setCurtidas] = useState(a.curtidas.length);
   const [total, setTotal] = useState(a.comentarios[0]?.count ?? 0);
   const [aberta, setAberta] = useState(soComentarios);
+  const [folha, setFolha] = useState(false);
   const [lista, setLista] = useState<{ c: Comentario; pessoa: PessoaResumo | null }[] | null>(null);
   const [texto, setTexto] = useState("");
   const [enviando, setEnviando] = useState(false);
@@ -109,16 +111,17 @@ function Interacoes({ a, soComentarios = false }: { a: Atividade; soComentarios?
           <svg aria-hidden width="20" height="20" viewBox="0 0 24 24" fill={curtiu ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round"><path d="M12 20S4 15 4 9.2A4.2 4.2 0 0 1 12 7a4.2 4.2 0 0 1 8 2.2C20 15 12 20 12 20z" /></svg>
           {curtidas || null}
         </button>
-        <button type="button" onClick={() => { setAberta((v) => !v); if (!aberta) void carregar().catch(() => setErro("Não foi possível carregar os comentários.")); }} aria-expanded={aberta} aria-label={total ? `comentários, ${total}` : "comentar"} className={`${acao} text-cinza hover:text-bordo`}>
+        <button type="button" onClick={() => setFolha(true)} aria-haspopup="dialog" aria-label={total ? `comentários, ${total}` : "comentar"} className={`${acao} text-cinza hover:text-bordo`}>
           <svg aria-hidden width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round"><path d="M20 12a7.5 7.5 0 0 1-7.5 7.5c-1.3 0-2.5-.3-3.5-.8L4 20l1.4-4.4A7.5 7.5 0 1 1 20 12z" /></svg>
           {total || null}
         </button>
       </div>}
       {!aberta && ultimo ? (
-        <button type="button" onClick={() => setAberta(true)} className="col-span-2 -mt-1 mb-2.5 block w-full text-left text-[14px] leading-5">
+        <button type="button" onClick={() => (soComentarios ? setAberta(true) : setFolha(true))} className="col-span-2 -mt-1 mb-2.5 block w-full text-left text-[14px] leading-5">
           <span className="line-clamp-2 break-words">{linha(ultimo)}</span>
         </button>
       ) : null}
+      {folha ? <FolhaComentarios a={a} pessoa={pessoa} aoFechar={() => { setFolha(false); carregar().catch(() => {}); }} aoMudar={setTotal} /> : null}
       {aberta ? (
         <div className="col-span-2 min-w-0 pb-3">
           <ul>
@@ -146,7 +149,7 @@ function Interacoes({ a, soComentarios = false }: { a: Atividade; soComentarios?
 
 /** a conversa da publicação direto no feed, sem trocar de página */
 export function ComentariosNoFeed({ a }: { a: Atividade }) {
-  return <Interacoes a={a} soComentarios />;
+  return <Interacoes a={a} pessoa={null} soComentarios />;
 }
 
 function Moldura({ a, pessoa, frase, capa, children, interage = true }: { a: Atividade; pessoa: PessoaResumo | null; frase: ReactNode; capa?: ReactNode; children?: ReactNode; interage?: boolean }) {
@@ -167,7 +170,7 @@ function Moldura({ a, pessoa, frase, capa, children, interage = true }: { a: Ati
             {children}
           </div>
           {capa ? <div className="row-span-2 ml-3">{capa}</div> : null}
-        {interage ? <Interacoes a={a} /> : null}
+        {interage ? <Interacoes a={a} pessoa={pessoa} /> : null}
       </div>
     </article>
   );

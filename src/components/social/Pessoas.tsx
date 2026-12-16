@@ -1,5 +1,6 @@
 "use client";
 
+import { FolhaComentarios } from "@/components/feed/FolhaComentarios";
 import { TextoComMencoes } from "@/components/comunidade/Mencoes";
 
 import { semMarca } from "@/lib/conversa";
@@ -200,7 +201,8 @@ export function CartaoAtividade({
   const eu = useMeuId();
   const [curtiu, setCurtiu] = useState(a.curtidas.some((c) => c.autor === eu));
   const [total, setTotal] = useState(a.curtidas.length);
-  const comentarios = a.comentarios[0]?.count ?? 0;
+  const [comentarios, setComentarios] = useState(a.comentarios[0]?.count ?? 0);
+  const [folha, setFolha] = useState(false);
 
   async function alternarCurtida() {
     const novo = !curtiu;
@@ -355,14 +357,16 @@ export function CartaoAtividade({
               {curtiu ? "♥" : "♡"} {total ? total : "curtir"}
             </button>
             {linkComentarios ? (
-              <Link
-                href={`/atividade/${a.id}`}
+              <button
+                type="button"
+                aria-haspopup="dialog"
+                onClick={() => setFolha(true)}
                 className="flex min-h-9 items-center rounded-pill px-2 hover:text-bordo"
               >
                 {comentarios
                   ? `${comentarios} ${comentarios === 1 ? "comentário" : "comentários"}`
                   : "comentar"}
-              </Link>
+              </button>
             ) : null}
           </div>
         </div>
@@ -372,8 +376,10 @@ export function CartaoAtividade({
           atividadeId={a.id}
           total={comentarios}
           versao={a.ultimoComentarioEm ?? ""}
+          aoAbrir={() => setFolha(true)}
         />
       ) : null}
+      {folha ? <FolhaComentarios a={a} pessoa={pessoa} aoFechar={() => setFolha(false)} aoMudar={setComentarios} /> : null}
     </article>
   );
 }
@@ -386,10 +392,12 @@ function PreviaComentarios({
   atividadeId,
   total,
   versao,
+  aoAbrir,
 }: {
   atividadeId: string;
   total: number;
   versao: string;
+  aoAbrir: () => void;
 }) {
   const [lista, setLista] = useState<
     { c: Comentario; pessoa: PessoaResumo | null }[] | null
@@ -414,12 +422,13 @@ function PreviaComentarios({
   return (
     <div className="mt-3 border-t border-linha pt-3 lg:border-fio">
       {total > lista.length ? (
-        <Link
-          href={`/atividade/${atividadeId}`}
-          className="mb-2 block text-[11px] font-semibold text-cinza hover:text-bordo"
+        <button
+          type="button"
+          onClick={aoAbrir}
+          className="mb-2 block text-left text-[11px] font-semibold text-cinza hover:text-bordo"
         >
           ver os {total} comentários
-        </Link>
+        </button>
       ) : null}
       <ul className="space-y-2.5">
         {lista.map(({ c, pessoa }) => (
@@ -440,12 +449,13 @@ function PreviaComentarios({
           </li>
         ))}
       </ul>
-      <Link
-        href={`/atividade/${atividadeId}`}
+      <button
+        type="button"
+        onClick={aoAbrir}
         className="mt-2 inline-flex min-h-8 items-center text-[11px] font-semibold text-bordo hover:underline"
       >
         responder →
-      </Link>
+      </button>
     </div>
   );
 }
