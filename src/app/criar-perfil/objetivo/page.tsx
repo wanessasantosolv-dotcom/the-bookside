@@ -32,9 +32,9 @@ export default function ObjetivoPage() {
       totalPassos={7}
       titulo="o que te *trouxe* aqui?"
       descricao="escolha o que mais importa agora. você pode mudar suas preferências depois."
-      pular="/criar-perfil/gostos"
+      pular="/criar-perfil/meta"
       rodape={
-        <Botao onClick={() => router.push(objetivo === "ler-mais" ? "/criar-perfil/meta" : "/criar-perfil/gostos")}>continuar</Botao>
+        <Botao onClick={() => router.push("/criar-perfil/meta")}>continuar</Botao>
       }
     >
       <div role="radiogroup" aria-label="o que te trouxe aqui" className="flex flex-col gap-3">
