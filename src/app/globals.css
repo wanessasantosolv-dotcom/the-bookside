@@ -674,5 +674,5 @@ div:has(> main [data-topo-inicial]) { --topo: 0px; }
 
 /* Wordmark institucional: preserva o desenho e a transparência da marca. */
 html[data-modo="escuro"] img[src*="/brand/wordmark-"]:not([data-fixa]) {
-  filter: brightness(0) saturate(100%) invert(89%) sepia(32%) saturate(677%) hue-rotate(333deg) brightness(104%) contrast(97%);
+  filter: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='butter' color-interpolation-filters='sRGB'%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 1 0 0 0 0 .91372549 0 0 0 0 .70980392 0 0 0 1 0'/%3E%3C/filter%3E%3C/svg%3E#butter");
 }
