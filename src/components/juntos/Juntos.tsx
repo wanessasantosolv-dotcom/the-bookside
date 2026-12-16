@@ -19,7 +19,7 @@ import { diasRestantes, meusDesafios } from "@/lib/desafios";
 import { usePerfil } from "@/lib/perfil-store";
 import { ComConta, ErroOuFalta } from "@/components/social/Estados";
 import { Titulo } from "@/components/ui/Titulo";
-import { meusClubes, type ResumoClube } from "@/lib/clubes";
+import { linkDeConvite, meusClubes, type ResumoClube } from "@/lib/clubes";
 import { estiloDaIdentidade, lerIdentidade } from "@/lib/identidade";
 import { useModoEscuro } from "@/lib/modo-escuro";
 import { minhasLeiturasJuntas, recadosRecentes, vistoEm } from "@/lib/lerjunto";
@@ -166,8 +166,14 @@ function MinhasLeituras() {
 function Clube({ c }: { c: ResumoClube }) {
   const escuro = useModoEscuro();
   const n = c.membros.length;
+  const [menu, setMenu] = useState(false);
+  const [copiado, setCopiado] = useState(false);
+  async function copiar() {
+    try { await navigator.clipboard.writeText(linkDeConvite(c.codigo)); setCopiado(true); setTimeout(() => { setCopiado(false); setMenu(false); }, 1200); } catch { setMenu(false); }
+  }
+  const item = "flex min-h-11 w-full items-center px-4 text-left text-[14px] text-ameixa hover:bg-[var(--club-claro)]";
   return (
-    <li className="min-w-0" style={estiloDaIdentidade(lerIdentidade(c.identidade), escuro)}>
+    <li className="relative min-w-0" style={estiloDaIdentidade(lerIdentidade(c.identidade), escuro)}>
       <Link href={`/clubes/${c.id}`} className="group flex h-full min-h-[132px] flex-col overflow-hidden rounded-[17px] border border-[color:color-mix(in_srgb,var(--club-primary)_19%,transparent)] bg-creme-quente text-ameixa transition-shadow hover:shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bordo">
         <div className="flex items-center gap-2.5 bg-[var(--club-claro)] px-3 py-2.5">
           <span className="flex-none rounded-full p-0.5 ring-1 ring-[color:color-mix(in_srgb,var(--club-primary)_30%,transparent)]">
@@ -180,7 +186,7 @@ function Clube({ c }: { c: ResumoClube }) {
               {n} {n === 1 ? "pessoa" : "pessoas"}
             </p>
           </div>
-          <span aria-hidden className="grid size-7 flex-none place-items-center rounded-full bg-creme-quente/65 text-[19px] leading-none text-bordo transition-transform group-hover:translate-x-0.5">›</span>
+          <span aria-hidden className="size-9 flex-none" />
         </div>
         <div className="flex min-h-[70px] flex-1 items-center gap-2.5 px-3 py-2">
           {c.lendo ? <>
@@ -198,6 +204,17 @@ function Clube({ c }: { c: ResumoClube }) {
           </>}
         </div>
       </Link>
+      <button type="button" aria-label={`Opções do clube ${c.nome}`} aria-expanded={menu} onClick={() => setMenu((m) => !m)} className="absolute top-2 right-2 grid size-9 place-items-center rounded-full bg-creme-quente/70 text-[20px] leading-none text-bordo hover:bg-creme-quente">⋯</button>
+      {menu ? (
+        <>
+          <button type="button" aria-label="Fechar opções" tabIndex={-1} onClick={() => setMenu(false)} className="fixed inset-0 z-30 cursor-default" />
+          <div role="menu" className="absolute top-12 right-2 z-40 w-[210px] overflow-hidden rounded-2xl bg-creme py-1 shadow-lg ring-1 ring-linha">
+            <Link role="menuitem" href={`/clubes/${c.id}`} className={item}>abrir o clube</Link>
+            <Link role="menuitem" href={`/clubes/${c.id}/ajustes`} className={item}>visual e ajustes</Link>
+            <button role="menuitem" type="button" onClick={copiar} className={item}>{copiado ? "link copiado ✓" : "copiar link do convite"}</button>
+          </div>
+        </>
+      ) : null}
     </li>
   );
 }
