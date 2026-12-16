@@ -89,3 +89,11 @@ test("cache da Wikipédia distingue autor e expira os vazios após um dia", asyn
     assert.equal(chamadas, 1);
   } finally { global.fetch = fetchOriginal; }
 });
+test("as curiosidades mais legais vêm antes das comuns e antes dos bastidores da Wikipédia", async () => {
+  const legal = item("Em 1937, 808 exemplares de Capitães da Areia foram queimados em praça pública, em Salvador.", "Capitães da Areia");
+  const comum = item("Fato comum sobre outro livro", "Frankenstein");
+  const escolha = await curiosidadeDoDia(30, [livro], [comum, legal], async () => [wiki], vazio);
+  assert.equal(escolha.texto, legal.texto);
+  const seguinte = await curiosidadeDoDia(31, [livro], [comum, legal], async () => [wiki], vazio, [registro(30, escolha)]);
+  assert.notEqual(seguinte.texto, legal.texto);
+});

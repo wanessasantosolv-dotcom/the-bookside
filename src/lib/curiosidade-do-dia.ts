@@ -16,6 +16,14 @@ const falaDe = (livro: string, titulo: string) => `${chaveTitulo(titulo)} `.star
 const escritasSobre = (l: Lido, gerais: Item[]) => gerais.filter((c) => c.livro && falaDe(c.livro, l.titulo));
 const daWiki = (achados: Achado[], livro: string): Item[] => achados.map((a) => ({ ...a, livro, fonte: "wikipédia" }));
 const nomeDe = (i: Item) => i.fonte === "wikipédia" && i.link ? decodeURIComponent(i.link.split("/wiki/")[1] ?? "").replace(/_/g, " ").replace(/\s*\(.*\)$/, "") : i.livro;
+/** as mais legais, escolhidas a dedo: histórias curiosas vêm antes dos fatos secos (trechos do texto de cada uma) */
+const DESTAQUES = [
+  "808 exemplares de Capitães da Areia", "recusado por 12 editoras", "ditou o livro a uma estenógrafa", "trancou as roupas no armário",
+  "corvo falante", "ficou cinco", "sumiu por 11 dias", "cachorro de Steinbeck", "fotos de fadas", "anagrama de América",
+  "recusou o manuscrito sem nem ler", "folha em branco", "seguiu uma boiada", "congresso de bruxaria", "desafio: numa temporada de chuva",
+  "A cachorra Baleia veio primeiro", "caixas de chocolate da Cadbury", "O Último Homem da Europa", "queda de avião no deserto", "doze dias", "seis dias",
+];
+const ehDestaque = (i: Item) => DESTAQUES.some((d) => i.texto.includes(d));
 const sobre = (itens: Item[], titulo: string): Escolha[] => itens.map((i) => ({ ...i, rotulo: `sobre ${titulo}` }));
 
 /** A escolha e o histórico ficam no navegador, separados por conta, não no cache das fontes. */
@@ -69,7 +77,11 @@ export async function curiosidadeDoDia(
     return novas.length ? novas[dia % novas.length] : null;
   };
   const livros = lendo.slice(0, 5);
-  const curadas = escolher(livros.flatMap((l) => sobre(escritasSobre(l, gerais), l.titulo)));
+  const dosLivros = livros.flatMap((l) => sobre(escritasSobre(l, gerais), l.titulo));
+  // as mais legais primeiro: do livro atual e, depois, de qualquer livro
+  const legal = escolher(dosLivros.filter(ehDestaque)) ?? escolher(gerais.filter(ehDestaque).map((i) => ({ ...i, rotulo: "curiosidade literária" })));
+  if (legal) return legal;
+  const curadas = escolher(dosLivros);
   if (curadas) return curadas;
   // Mesmo quando existe uma curiosidade curada, procura outros bastidores do livro após exibi-la.
   const wiki = escolher((await Promise.all(livros.map(async (l) => sobre(daWiki(await buscar(l.titulo, l.autor).catch(() => []), l.titulo), l.titulo)))).flat());
