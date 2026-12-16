@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { CapaLivro } from "@/components/CapaLivro";
-import { corDoLivro } from "@/lib/cores";
+import { CapaAuto } from "@/components/CapaAuto";
+import { urlCapaCache } from "@/components/CapaLivro";
 import { usePerfil } from "@/lib/perfil-store";
 import { tituloLimpo } from "@/lib/titulo-limpo";
 
@@ -39,6 +39,15 @@ export function BotaoMais() {
   const [aberto, setAberto] = useState(false);
   const livros = usePerfil((s) => s.livros);
   const lendo = livros.filter((l) => l.status === "lendo").slice(0, 2);
+
+  // A capa de quem está lendo já fica pronta antes de abrir o menu.
+  const capasAtuais = lendo.map(l => l.capa ?? "").join("\n");
+  useEffect(() => {
+    for (const capa of capasAtuais.split("\n").filter(Boolean)) {
+      const url = urlCapaCache(capa);
+      if (url) { const img = new Image(); img.src = url; }
+    }
+  }, [capasAtuais]);
 
   useEffect(() => {
     if (!aberto) return;
@@ -81,7 +90,7 @@ export function BotaoMais() {
                   {lendo.map((l) => (
                     <li key={l.id}>
                       <Link href={`/livro/${l.id}/progresso`} role="menuitem" onClick={() => setAberto(false)} className="flex min-h-[54px] items-center gap-3 hover:text-bordo">
-                        <CapaLivro titulo={tituloLimpo(l.titulo)} capa={l.capa} cor={corDoLivro(l.id)} className="w-8" />
+                        <CapaAuto livro={l} className="w-8" carregarLogo />
                         <span className="min-w-0 flex-1">
                           <span className="block truncate text-[15px] font-semibold">{tituloLimpo(l.titulo)}</span>
                           <span className="block text-[12px] text-cinza">{l.paginas && l.paginaAtual ? `página ${l.paginaAtual} de ${l.paginas}` : "atualizar onde parou"}</span>
