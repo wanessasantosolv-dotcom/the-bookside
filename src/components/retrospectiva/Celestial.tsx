@@ -381,13 +381,14 @@ function FichaDoAno({ f, pal, compacta, alturaUtil }: { f: FichaAno; pal: Paleta
       <span style={{ fontSize: 64 * k, fontWeight: 800, lineHeight: .82, letterSpacing: "-.07em", color: pal.acento }}>{f.ano}</span>
     </div>
     <div style={{ display: "grid", gridTemplateColumns: `repeat(${f.metricas.length}, 1fr)` }}>
-      {f.metricas.map((m, i) => <div key={m.rotulo} style={{ padding: `0 ${6 * k}px`, borderLeft: i ? `1px solid ${pal.texto}38` : undefined, minWidth: 0 }}>
-        <b style={{ display: "block", fontFamily: sans, fontSize: (m.valor.length > 5 ? 22 : 27) * k, fontWeight: 500, lineHeight: 1, letterSpacing: "-.05em", color: pal.acento }}>{m.valor}</b>
-        <span style={{ display: "block", fontSize: 10.5 * k, fontWeight: 650, marginTop: 3 }}>{m.rotulo}</span>
+      {f.metricas.map((m, i) => <div key={m.rotulo} style={{ display: "grid", gridTemplateRows: `${30 * k}px auto`, alignItems: "end", padding: `0 ${6 * k}px`, borderLeft: i ? `1px solid ${pal.texto}38` : undefined, minWidth: 0 }}>
+        <b style={{ display: "block", alignSelf: "end", fontFamily: sans, fontVariantNumeric: "tabular-nums", fontSize: (m.valor.length > 5 ? 22 : 27) * k, fontWeight: 500, lineHeight: 1, letterSpacing: "-.05em", color: pal.acento }}>{m.valor}</b>
+        <span style={{ display: "block", fontSize: 10.5 * k, fontWeight: 650, marginTop: 3, alignSelf: "start" }}>{m.rotulo}</span>
       </div>)}
     </div>
     {f.melhores.length ? <div style={{ ...linha, paddingTop: 7 * k, display: "grid", gap: 6 * k }}>
       {rotulo("Melhores leituras")}
+      {f.totalMelhores && f.totalMelhores > f.melhores.length ? <p style={{ margin: 0, fontSize: 10 * k, opacity: .85 }}>{f.totalMelhores} livros empatados na maior nota · {f.melhores.length} capas</p> : null}
       <div style={{ display: "flex", justifyContent: "space-evenly", alignItems: "flex-start" }}>
         {f.melhores.map(({ livro, nota: nt }) => <div key={livro.id} style={{ display: "grid", justifyItems: "center", gap: 4 * k }}>
           <Capa l={livro} largura={Math.round(54 * k)} sombra={false} />
@@ -478,7 +479,7 @@ export const ArteCelestial = forwardRef<HTMLDivElement, { t: Tela; pal: Paleta; 
   const compacta = formato === "post" || ((grupos || frase) && altura !== undefined && alturaUtil < 335);
   return <Anima.Provider value={animar}><div ref={ref} className={animar ? styles.movimento : undefined} style={{ width: 360, height: altura ?? ALTURA[formato], background: pal.escura ? `radial-gradient(ellipse at 50% 55%, ${pal.acento}13 0, transparent 70%), ${pal.fundo}` : pal.fundo, color: pal.texto, position: "relative", overflow: "hidden", boxSizing: "border-box", fontFamily: "var(--font-manrope), sans-serif", padding: reservaTopo !== undefined ? `${reservaTopo}px 25px ${reservaBase ?? 29}px` : compacta ? "18px 23px" : "29px 25px", display: "flex", flexDirection: "column" }}>
     {t.id === "resumo" ? null : <Fundo pal={pal} id={t.id}/>}
-    {t.id === "resumo" ? null : <div style={{ position: "relative", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 9, paddingBottom: 9, borderBottom: "1px solid "+pal.texto+"55", flex: "none", fontSize: 11, fontWeight: 750 }}><span>{periodo}</span><Astro size={19}/></div>}
+    {t.id === "resumo" || reservaTopo !== undefined ? null : <div style={{ position: "relative", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 9, paddingBottom: 9, borderBottom: "1px solid "+pal.texto+"55", flex: "none", fontSize: 11, fontWeight: 750 }}><span>{periodo}</span><Astro size={19}/></div>}
     <div data-retro-conteudo style={{ position: "relative", flex: 1, minHeight: 0, display: "flex", flexDirection: "column", justifyContent: "center", gap: compacta ? 8 : (t.id === "livros" || t.id === "resumo" || grupos ? 12 : 18), padding: compacta ? "10px 0" : grupos ? "10px 0" : "17px 0" }}><Conteudo t={t} pal={pal} compacta={compacta} alturaUtil={alturaUtil - (compacta || grupos ? 20 : 34)}/></div>
     <div style={{ position: "relative", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 9, paddingTop: 9, borderTop: "1px solid "+pal.texto+"55", flex: "none", fontSize: 10, fontWeight: 650 }}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
