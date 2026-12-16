@@ -1,13 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { CapaLivro } from "@/components/CapaLivro";
+import { Titulo } from "@/components/ui/Titulo";
 import { dadosDoTermino, PerguntaTermino } from "@/components/PerguntaTermino";
 import { buscarLivros, chaveTitulo, type LivroBusca } from "@/lib/catalogo";
 import { type CartaId } from "@/lib/entrelinhas";
 import { curadoriaDaCarta } from "@/lib/entrelinhas-conteudo";
 import { usePerfil, type StatusLivro } from "@/lib/perfil-store";
 import { tituloLimpo } from "@/lib/titulo-limpo";
+
+const LOMBADAS = ["#75132c", "#3f5179", "#5d6b3a", "#a2475e", "#8a6a2f"];
 
 const norm = (s: string) =>
   s
@@ -31,8 +35,8 @@ async function resolver(titulo: string, autor: string, signal: AbortSignal): Pro
  * As dicas de livros da carta, cada uma com o porquê, resolvidas no catálogo
  * de verdade. Quero ler e Já li usam a estante de sempre (sem duplicar).
  */
-export function Recomendacoes({ carta }: { carta: CartaId }) {
-  const curadoria = useMemo(() => curadoriaDaCarta(carta), [carta]);
+export function Recomendacoes({ carta, extra }: { carta: CartaId; extra?: ReactNode }) {
+  const curadoria = useMemo(() => curadoriaDaCarta(carta, 5), [carta]);
   const livros = usePerfil((s) => s.livros);
   const guardarLivro = usePerfil((s) => s.guardarLivro);
   const [achados, setAchados] = useState<(LivroBusca | null)[] | null>(null);
@@ -64,26 +68,27 @@ export function Recomendacoes({ carta }: { carta: CartaId }) {
 
   return (
     <section aria-labelledby="t-livros-carta">
-      <h2 id="t-livros-carta" className="mb-3 font-revista text-[24px] leading-tight text-bordo">livros que combinam com você</h2>
-      <ul className="divide-y divide-linha border-y border-linha">
-        {dicas.map(({ titulo, autor, porque, l, meu }) => {
+      <Titulo id="t-livros-carta">para ler agora</Titulo>
+      <ul aria-label="Livros da sua carta, deslize para ver todos" className="-mx-5 mt-3 flex snap-x snap-mandatory scroll-px-5 gap-3.5 overflow-x-auto overscroll-x-contain px-5 pb-2 [scrollbar-width:none] sm:mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden">
+        {dicas.map(({ titulo, autor, l, meu }, i) => {
           const href = meu || l ? `/livro/${meu?.id ?? l!.id}` : `/buscar?q=${encodeURIComponent(`${titulo} ${autor}`)}`;
           return (
-            <li key={titulo} className="grid gap-2 py-3 sm:grid-cols-2 sm:items-start sm:gap-5">
-              <div className="min-w-0">
-                <Link href={href} className="block text-[15px] leading-snug font-semibold hover:text-bordo">{titulo}</Link>
-                <p className="mt-0.5 text-[13px] text-cinza">{autor}</p>
-                {meu ? <p className="mt-1 text-[12px] font-semibold text-oliva">{meu.status === "lido" ? "você já leu" : meu.status === "quero" ? "no seu quero ler" : "na sua estante"}</p> : l ? (
-                  <div className="flex flex-wrap items-center gap-3">
-                    <button type="button" onClick={() => marcar(l, "quero")} className="min-h-10 text-[13px] font-semibold text-bordo">+ quero ler</button>
-                    <button type="button" onClick={() => setTerminando(l)} className="min-h-10 text-[13px] font-semibold text-cinza">já li</button>
-                  </div>
-                ) : null}
-              </div>
-              <p className="font-revista text-[15px] leading-relaxed italic text-cinza">{porque}</p>
+            <li key={titulo} className="w-[124px] flex-none snap-start">
+              <Link href={href} className="block">
+                <CapaLivro titulo={titulo} capa={meu?.capa ?? l?.capa} cor={LOMBADAS[i % LOMBADAS.length]} className="w-full" />
+                <span className="mt-2 line-clamp-2 block text-[13px] leading-snug font-semibold">{tituloLimpo(titulo)}</span>
+                <span className="mt-0.5 line-clamp-1 block text-[12px] text-cinza">{autor}</span>
+              </Link>
+              {meu ? <p className="mt-1.5 text-[12px] font-semibold text-oliva">{meu.status === "lido" ? "você já leu" : meu.status === "quero" ? "no quero ler" : "na estante"}</p> : l ? (
+                <div className="mt-1 flex items-center gap-3">
+                  <button type="button" onClick={() => marcar(l, "quero")} className="min-h-9 text-[12px] font-semibold text-bordo">+ quero ler</button>
+                  <button type="button" onClick={() => setTerminando(l)} className="min-h-9 text-[12px] font-semibold text-cinza">já li</button>
+                </div>
+              ) : null}
             </li>
           );
         })}
+        {extra ? <li className="w-[200px] flex-none snap-start">{extra}</li> : null}
       </ul>
       {terminando ? (
         <PerguntaTermino

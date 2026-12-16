@@ -40,7 +40,7 @@ export function duplaDaCarta(carta: CartaId, respostas?: Record<string, string>)
 }
 
 /** Mesma curadoria de três livros no resultado e na imagem. */
-export const curadoriaDaCarta = (carta: CartaId) => CATALOGO[carta].curadoria.slice(0, 3);
+export const curadoriaDaCarta = (carta: CartaId, n = 3) => CATALOGO[carta].curadoria.slice(0, n);
 
 /** o desafio da carta: uma pequena missão literária, que vira um desafio de livros até o fim do ano */
 export const DESAFIO_DA_CARTA: Record<CartaId, { titulo: string; texto: string; meta: number }> = {
