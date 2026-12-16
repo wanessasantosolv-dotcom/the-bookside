@@ -11,10 +11,11 @@ export function PontosEstado({ className = "text-bordo" }: { className?: string 
   </span>;
 }
 
-export function Carregamento({ texto = "carregando…", className = "", tela = false, painel = false, herdarCor = false, sub }: { texto?: string; className?: string; tela?: boolean; painel?: boolean; herdarCor?: boolean; sub?: string }) {
+export function Carregamento({ texto = "carregando…", className = "", tela = false, painel = false, herdarCor = false, sub, marca = false }: { texto?: string; className?: string; tela?: boolean; painel?: boolean; herdarCor?: boolean; sub?: string; marca?: boolean }) {
+  // a marca só aparece quando pedida (momentos de entrada); nas esperas comuns ficam só o texto e os pontinhos
   const amplo = tela || painel;
   return <div role="status" aria-live="polite" className={`flex items-center justify-center text-center ${herdarCor ? "" : "text-cinza"} ${tela ? "min-h-dvh flex-col gap-4 bg-creme px-6 pt-[max(24px,env(safe-area-inset-top))] pb-[max(24px,env(safe-area-inset-bottom))]" : painel ? "min-h-[40dvh] flex-col gap-3 px-5 py-8" : "min-h-14 gap-3 py-3"} ${className}`}>
-    {amplo ? <MarcaEstado className={`!size-12 ${herdarCor ? "!text-current" : ""}`} /> : null}
+    {marca ? <MarcaEstado className={`!size-12 ${herdarCor ? "!text-current" : ""}`} /> : null}
     <span className={amplo ? `font-revista text-[21px] ${herdarCor ? "" : "text-ameixa"}` : "text-[13px]"}>{texto}</span>
     <PontosEstado className={herdarCor ? "text-current" : "text-bordo"} />
     {sub ? <span className="max-w-[32ch] text-[13px]">{sub}</span> : null}

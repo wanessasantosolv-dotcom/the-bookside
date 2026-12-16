@@ -51,7 +51,7 @@ export function Oraculo() {
     if (pronto && perfilPronto) void retomarDaNuvem();
   }, [pronto, perfilPronto]);
 
-  if (!pronto || !perfilPronto) return <Carregamento tela texto="abrindo nas entrelinhas…"/>;
+  if (!pronto || !perfilPronto) return <Carregamento tela marca texto="abrindo nas entrelinhas…"/>;
 
   if (!revelada && ehCarta(deOutra)) {
     return <ResultadoCarta key="consulta" carta={deOutra} afinidade={null} execucaoId="" consulta formaDaOutra={formaParam === "m" || formaParam === "f" ? formaParam : null} refazer={() => router.push("/nas-entrelinhas")} />;
