@@ -241,10 +241,7 @@ export function AbaConquistas({ livros, meta, proprio, nome }: { livros: LivroSa
   const grupos = agruparSeries(visiveis);
   const filtro = grupos.some(g => g.categoria === categoria) ? categoria : "";
   const filtradas = visiveis.filter(c => !filtro || c.categoria === filtro);
-  const { proximas, emAndamento, aConquistar, completas } = classificarSeries(filtradas);
-  const niveis = lista.reduce((n, c) => n + c.niveis.length, 0);
   const meus = lista.reduce((n, c) => n + c.ganhos, 0);
-  const concluidos = lista.filter(c => !c.proxima).length;
   const c = visiveis.find(x => x.id === aberta);
   if (!proprio && !ganhas.length) return <p className="text-[15px] text-[var(--suave)]">{nome ?? "este leitor"} ainda não tem conquistas à mostra.</p>;
   if (!proprio) return (
@@ -261,23 +258,8 @@ export function AbaConquistas({ livros, meta, proprio, nome }: { livros: LivroSa
     </div>
   );
   return (
-    <div className="space-y-7 text-ameixa">
-      <div className="rounded-[22px] border border-linha bg-creme-quente p-4 sm:p-5">
-        <div className={`grid divide-x divide-linha text-center ${proprio ? "grid-cols-3" : "grid-cols-2"}`}>
-          <div className="px-1"><p className="font-revista text-[27px] leading-none text-bordo">{ganhas.length}{proprio && <span className="text-[16px] text-cinza">/{lista.length}</span>}</p><p className="mt-1.5 text-[11px] leading-snug text-cinza">selos desbloqueados</p></div>
-          <div className="px-1"><p className="font-revista text-[27px] leading-none text-bordo">{meus}{proprio && <span className="text-[16px] text-cinza">/{niveis}</span>}</p><p className="mt-1.5 text-[11px] leading-snug text-cinza">níveis conquistados</p></div>
-          {proprio && <div className="px-1"><p className="font-revista text-[27px] leading-none text-bordo">{concluidos}</p><p className="mt-1.5 text-[11px] leading-snug text-cinza">selos completos</p></div>}
-        </div>
-        {proprio && niveis > 0 && <Barra valor={meus} alvo={niveis} />}
-      </div>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-xs text-cinza">toque em um selo para ver os níveis.</p>
-        <select aria-label="Filtrar selos por categoria" value={filtro} onChange={e => setCategoria(e.target.value)} className="min-h-10 max-w-full rounded-full border border-linha bg-creme-quente px-3 py-2 text-[13px] text-ameixa">
-          <option value="">todas as categorias</option>{grupos.map(g => <option key={g.categoria} value={g.categoria}>{g.titulo}</option>)}
-        </select>
-      </div>
-      <CartoesLiterarios itens={filtradas} abrir={setAberta} todos={visiveis} />
-      <details><summary className="cursor-pointer text-sm text-bordo">ver conquistas em lista</summary><div className="mt-4 space-y-5"><Pendentes titulo="próximos níveis" itens={proximas} abrir={setAberta} destaque /><Pendentes titulo="em andamento" itens={emAndamento} abrir={setAberta} /><Pendentes titulo="a conquistar" itens={aConquistar} abrir={setAberta} recolher={!filtro} /><Grade titulo="concluídos" itens={completas} abrir={setAberta} proprio /></div></details>
+    <div className="space-y-4 text-ameixa">
+      <CartoesLiterarios itens={visiveis} abrir={setAberta} todos={visiveis} />
       {c ? <Detalhe c={c} proprio={proprio} fechar={() => setAberta(null)} /> : null}
     </div>
   );
@@ -299,6 +281,15 @@ const ARTES_CARTOES: Record<string, string> = {
 
 function CartoesLiterarios({ itens, abrir, todos }: { itens: Serie[]; abrir: (id: string) => void; todos: Serie[] }) {
   const [virados, setVirados] = useState<string[]>([]);
+  const [ativo, setAtivo] = useState(0);
+  const trilho = useRef<HTMLDivElement>(null);
+  const grupos = agruparSeries(itens);
+  function ir(indice: number) {
+    const el = trilho.current;
+    if (!el) return;
+    const destino = Math.max(0, Math.min(grupos.length-1, indice));
+    el.scrollTo({left:destino*el.clientWidth,behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
+  }
   const [novos, setNovos] = useState<string[]>([]);
   const [aviso, setAviso] = useState("");
   const email = usePerfil(s => s.email);
@@ -377,10 +368,9 @@ function CartoesLiterarios({ itens, abrir, todos }: { itens: Serie[]; abrir: (id
     { fundo:"#e2cce2", cor:"#59314f", fonte:"font-revista", moldura:"rounded-t-[40px] rounded-b-xl border-double border-4", cabeca:"flex-col text-center", selos:"rounded-xl border border-dashed border-current/30", forma:"9px", detalhe:"ARQUIVO RESERVADO", ornamento:"✧" },
   ];
   return <section className="space-y-3">
-    <Titulo>meus cartões literários</Titulo>
-    <p className="text-xs text-cinza">Uma coleção de pequenos momentos literários.</p>
-    <div className="grid gap-[18px] md:grid-cols-2">
-      {agruparSeries(itens).map(g => {
+    <div className="text-center"><Titulo>minha coleção literária</Titulo><p className="mt-1 text-[11px] text-cinza">toque para virar · deslize para explorar</p></div>
+    <div ref={trilho} onScroll={()=>{const el=trilho.current;if(el?.clientWidth)setAtivo(Math.round(el.scrollLeft/el.clientWidth));}} className="mx-auto flex w-full max-w-[480px] snap-x snap-mandatory items-start overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-label="Cartões literários">
+      {grupos.map(g => {
         const i = Math.max(0, Object.keys(CATEGORIAS_SELOS).indexOf(g.categoria));
         const estilo = estilos[i % estilos.length];
         const { fundo: background, cor: color } = estilo;
@@ -388,7 +378,7 @@ function CartoesLiterarios({ itens, abrir, todos }: { itens: Serie[]; abrir: (id
         const ganhos = marcas.filter(m => m.n.ganho).length;
         const verso = virados.includes(g.categoria);
         const completo = marcas.length > 0 && ganhos === marcas.length;
-        return <article key={g.categoria} className="relative min-w-0" style={{perspective:1400}}>
+        return <article key={g.categoria} className="relative w-full min-w-0 shrink-0 snap-start px-1" style={{perspective:1400}}>
           <div className="grid" style={{transformStyle:"preserve-3d"}}>
             <div inert={verso} className={`relative col-start-1 row-start-1 flex min-h-[270px] flex-col overflow-hidden p-4 sm:p-5 motion-safe:transition-[transform,opacity] motion-safe:duration-500 ${estilo.moldura} ${completo?"ring-2 ring-inset ring-[#b18a36]":""}`} style={{background,color,borderColor:color+"55",backfaceVisibility:"hidden",transform:verso?"rotateY(180deg)":"rotateY(0deg)",opacity:verso?0:1}}>
               <div className="flex items-center justify-between gap-2 border-b border-current/20 pb-2 text-[9px] font-semibold uppercase tracking-[.18em]"><span>The Bookside · {estilo.detalhe}</span><span>{estilo.ornamento} {String(i+1).padStart(2,"0")}</span></div>
@@ -418,6 +408,7 @@ function CartoesLiterarios({ itens, abrir, todos }: { itens: Serie[]; abrir: (id
         </article>;
       })}
     </div>
+    {grupos.length>1 && <div className="mx-auto flex max-w-[480px] items-center justify-between px-2"><button type="button" aria-label="Cartão anterior" disabled={ativo<=0} onClick={()=>ir(ativo-1)} className="grid size-11 place-items-center rounded-full border border-linha text-xl disabled:opacity-30">‹</button><div className="flex flex-col items-center gap-2"><span className="font-mono text-xs tabular-nums">{String(Math.min(ativo+1,grupos.length)).padStart(2,"0")} / {String(grupos.length).padStart(2,"0")}</span><div className="flex gap-1">{grupos.map((g,j)=><button key={g.categoria} type="button" aria-label={g.categoria} aria-current={ativo===j?"true":undefined} onClick={()=>ir(j)} className="grid size-5 place-items-center"><span className={`size-1.5 rounded-full bg-current ${ativo===j?"opacity-100":"opacity-25"}`}/></button>)}</div></div><button type="button" aria-label="Próximo cartão" disabled={ativo>=grupos.length-1} onClick={()=>ir(ativo+1)} className="grid size-11 place-items-center rounded-full border border-linha text-xl disabled:opacity-30">›</button></div>}
   {aviso && <p role="status" className="text-xs text-bordo">{aviso}</p>}
   </section>;
 }
