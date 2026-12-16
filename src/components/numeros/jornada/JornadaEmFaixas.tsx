@@ -53,6 +53,7 @@ function IconeJornada({ id }: { id: keyof typeof ICONES }) {
 function SetaJornada() {
   return <svg aria-hidden viewBox="0 0 24 24" className="size-4 flex-none text-[var(--j-sec)]" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="m9 6 6 6-6 6" /></svg>;
 }
+const CARTAO_JORNADA = (id: string) => `mt-2.5 flex min-h-[64px] w-full min-w-0 items-center gap-3 rounded-[18px] px-4 py-3 text-left ${css.bloquinho} ${css[id] ?? ""}`;
 const LINHA_JORNADA = "flex min-h-[60px] w-full min-w-0 items-center gap-3 border-b border-[var(--j-linha)] py-3 text-left transition-colors hover:bg-[var(--j-card)]";
 const CORES_REVISTAS: IdCor[] = ["azul", "oliva", "areia", "amarelo"];
 
@@ -474,9 +475,9 @@ export function JornadaEmFaixas({ de, naAba = false }: { de?: { livros: LivroSal
                 </div>
                 {linhas.length || cumpridos.length ? <section aria-label="Seu ano em detalhes" className="min-w-0">
                   <h2 className="mb-1 text-[17px] font-semibold text-[var(--j-texto)] lg:text-[20px]">Seu ano em detalhes</h2>
-                  {linhas.map((f) => <button key={f.id} ref={guardar(f.id)} type="button" onClick={() => abrir(f.id)} className={LINHA_JORNADA}>
+                  {linhas.map((f) => <button key={f.id} ref={guardar(f.id)} type="button" onClick={() => abrir(f.id)} className={CARTAO_JORNADA(f.id)}>
                     <IconeJornada id={f.id as Exclude<Id, "ano">} />
-                    <span className="min-w-0 flex-1"><span className="block text-[14px] font-semibold text-[var(--j-texto)] lg:text-[15px]">{ROTULOS[f.id]}</span><span className="mt-0.5 block truncate text-[12px] text-[var(--j-sec)]">{f.titulo}{f.sub ? ` · ${f.sub}` : ""}</span></span>
+                    <span className="min-w-0 flex-1"><span className="block text-[14px] font-semibold text-[var(--acento)] lg:text-[15px]">{ROTULOS[f.id]}</span><span className="mt-0.5 block truncate text-[12px] text-[var(--texto)]">{f.titulo}{f.sub ? ` · ${f.sub}` : ""}</span></span>
                     <SetaJornada />
                   </button>)}
                   {cumpridos.length ? <Link href="/desafios?concluidos=1" className={LINHA_JORNADA}>
