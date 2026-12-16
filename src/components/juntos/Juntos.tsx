@@ -1,17 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
 import { LeiturasPublicas } from "@/components/coread/LeiturasPublicas";
 import { AppShell } from "@/components/AppShell";
 import { CapaAuto } from "@/components/CapaAuto";
-import { CapaLivro } from "@/components/CapaLivro";
 import { Avatar } from "@/components/social/Pessoas";
-import { useCapaDoLivro } from "@/lib/catalogo";
-import { fundoEscuroSuave, tom, useCorDaCapa } from "@/lib/corDaCapa";
-import { corDoLivro } from "@/lib/cores";
 import { IconeDoClube } from "@/components/clube/Topo";
-import { totalDe, naLeitura, pctDe, encerrada, type Coread } from "@/components/coread/calculos";
+import { totalDe, naLeitura, pctDe, encerrada, dataCurta, type Coread } from "@/components/coread/calculos";
 import { ConvitesDoInicio } from "@/components/coread/LerJunto";
 import { FileiraLeituras } from "@/components/coread/FileiraLeituras";
 import { CartaoDesafio } from "@/components/desafios/CartaoDesafio";
@@ -64,76 +59,49 @@ function Convite({ cor, chamada, destaque, texto, href, botao }: { cor: "bordo" 
   );
 }
 
-/** A pista usa a porcentagem real de cada leitor, com espaço para avatares próximos. */
+/** Resumo de leitura: o acompanhamento completo e a conversa ficam dentro. */
 function Dupla({ l, eu, recados }: { l: Coread; eu: string; recados: number }) {
-  const escuro = useModoEscuro();
-  const [quebrada, setQuebrada] = useState<string>();
-  const capa = useCapaDoLivro(l.livro, quebrada);
-  const corExtraida = useCorDaCapa(capa);
-  const cor = capa ? corExtraida : null;
-  const fundo = cor ? (escuro ? fundoEscuroSuave(cor) : tom(cor, 0.68)) : escuro ? "#2D2533" : "#F1DFA0";
-  const tinta = escuro ? "#F6F0E5" : "#75132C";
-  const corCompanhia = escuro ? "#F5A5C6" : cor ? tom(cor, -0.45) : "#4B6091";
   const total = totalDe(l);
-  const minha = l.pessoas.find((p) => p.usuario_id === eu);
-  const outras = naLeitura(l).filter((p) => p.usuario_id !== eu);
+  const minha = l.pessoas.find(p => p.usuario_id === eu);
+  const outras = naLeitura(l).filter(p => p.usuario_id !== eu);
   const primeiro = (p: (typeof outras)[number]) => nomeDe(p.pessoa).split(" ")[0];
   const nomes = outras.length > 1 ? `${primeiro(outras[0])} e mais ${outras.length - 1}` : outras.length ? primeiro(outras[0]) : null;
+  const titulo = tituloLimpo(l.livro.titulo);
   if (!minha) return null;
-
-  const leitores = [minha, ...outras.slice(0, 2)].map((p, i) => ({
-    pessoa: p,
-    nome: i === 0 ? "você" : primeiro(p),
-    pct: pctDe(p, total),
-    cor: i === 0 ? tinta : i === 1 ? corCompanhia : escuro ? "#99BFE4" : "#51623E",
-    rotulo: total || p.terminou ? `${pctDe(p, total)}%` : `p. ${p.pagina}`,
-  }));
-  // Se dois leitores estão na mesma página (ou muito próximos), distribui os
-  // avatares verticalmente, preservando a posição horizontal de cada um.
-  const marcadores: (typeof leitores[number] & { faixa: number })[] = [];
-  for (const leitor of leitores) {
-    const faixa = [0, -1, 1].find((f) => !marcadores.some((m) => m.faixa === f && Math.abs(m.pct - leitor.pct) < 15)) ?? 0;
-    marcadores.push({ ...leitor, faixa });
-  }
-  const acima = marcadores.some((m) => m.faixa === -1);
-  const abaixo = marcadores.some((m) => m.faixa === 1);
-  const eixo = acima ? 38 : 14;
-  const altura = eixo + (abaixo ? 38 : 14);
-  const maior = Math.max(...leitores.map((p) => p.pct));
+  const leitores = [minha, ...outras.slice(0, 1)];
+  const [primeira] = outras;
 
   return (
     <li className="min-w-0">
-      <Link href={`/co-read/${l.id}`} className="block h-full rounded-[20px] p-3.5 transition-colors" style={{ backgroundColor: fundo, color: tinta }}>
-        <div className="flex items-center gap-3">
-          <CapaLivro key={capa} titulo={tituloLimpo(l.livro.titulo)} capa={capa} cor={corDoLivro(l.livro.id)} className="w-[52px] flex-none rounded-[4px] [&>span:last-child]:hidden" onFalha={setQuebrada} />
-          <span className="min-w-0 flex-1">
-            <span className="block line-clamp-2 font-revista text-[18px] leading-tight">{l.nome || tituloLimpo(l.livro.titulo)}</span>
-            <span className="mt-0.5 block truncate text-[11px] opacity-75">{l.nome && l.nome !== l.livro.titulo ? `${tituloLimpo(l.livro.titulo)} · ` : ""}{l.livro.autor}</span>
-            <span className="mt-1 block truncate text-[12px] font-medium">{nomes ? `lendo com ${nomes}` : "esperando alguém"}</span>
-          </span>
-          {recados ? <span className="grid h-6 min-w-6 flex-none place-items-center rounded-full px-1.5 text-[11px] font-bold" style={{ backgroundColor: tinta, color: fundo }} aria-label={`${recados} recados novos`}>{recados}</span> : null}
-          <span aria-hidden className="text-[20px]">›</span>
-        </div>
-        <div className="mt-3 border-t pt-2.5" style={{ borderColor: `${tinta}26` }}>
-          {total > 0 ? (
-            <div aria-hidden="true" className="mb-2">
-              <div className="relative mx-3 mr-8" style={{ height: altura }}>
-                <span className="absolute inset-x-0 border-t border-dashed opacity-40" style={{ top: eixo, borderColor: tinta }} />
-                <span className="absolute left-0 h-0.5 rounded-full transition-[width] duration-500 motion-reduce:transition-none" style={{ top: eixo - 1, width: `${maior}%`, backgroundColor: tinta }} />
-                {marcadores.map((m) => (
-                  <span key={m.pessoa.usuario_id} className="absolute -translate-x-1/2 -translate-y-1/2 transition-[left,top] duration-500 motion-reduce:transition-none" style={{ left: `${m.pct}%`, top: eixo + m.faixa * 24 }}>
-                    <span className="block rounded-full border-2" style={{ borderColor: m.cor, backgroundColor: fundo }}><Avatar pessoa={m.pessoa.pessoa} tamanho={22} /></span>
-                  </span>
-                ))}
-                <span className="absolute -right-5 -translate-y-1/2" style={{ top: eixo }}><Estrela className="size-4" cor={tinta} /></span>
-              </div>
-              <div className="flex justify-between text-[10px] opacity-70"><span>início</span><span>final</span></div>
+      <Link href={`/co-read/${l.id}`} className="flex h-full flex-col gap-2.5 rounded-[16px] border border-linha bg-creme-quente p-3 text-ameixa transition-colors hover:border-bordo focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bordo">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <CapaAuto livro={l.livro} className="w-12 rounded-[4px]" />
+          <div className="min-w-0 flex-1">
+            <p className="line-clamp-2 font-sans text-[15px] font-bold leading-snug [overflow-wrap:anywhere]">{titulo}</p>
+            {l.nome?.trim() && l.nome !== l.livro.titulo ? <p className="mt-0.5 truncate text-[12px] text-cinza">{l.nome}</p> : null}
+            <div className="mt-1.5 flex min-w-0 items-center gap-1.5 text-[12px] text-cinza">
+              {primeira ? <Avatar pessoa={primeira.pessoa} tamanho={16} /> : null}
+              <span className="truncate">{nomes ? `com ${nomes}` : "aguardando companhia"}</span>
             </div>
-          ) : null}
-          <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 text-[11px] tabular-nums">
-            {leitores.map((leitor) => <span key={leitor.pessoa.usuario_id} className="flex min-w-0 items-center gap-1.5"><span className="size-2 flex-none rounded-full" style={{ backgroundColor: leitor.cor }} /><span className="max-w-[100px] truncate">{leitor.nome}</span><b>{leitor.rotulo}</b></span>)}
-            {outras.length > 2 ? <span className="opacity-75">+ {outras.length - 2} leitores</span> : null}
           </div>
+          <span aria-hidden className="flex-none text-lg leading-none text-bordo">›</span>
+        </div>
+        <div className={`grid gap-2.5 ${leitores.length > 1 ? "grid-cols-2" : "grid-cols-1"}`}>
+          {leitores.map((p, i) => {
+            const pct = pctDe(p, total);
+            const rotulo = p.terminou ? "100%" : total > 0 ? `${pct}%` : `p. ${p.pagina}`;
+            return <div key={p.usuario_id} className="min-w-0">
+              <div className="flex items-center justify-between gap-1 text-[12px] tabular-nums">
+                <span className="truncate text-cinza">{i === 0 ? "você" : primeiro(p)}{p.estado === "pausou" && !p.terminou ? " · pausou" : ""}</span>
+                <b className="flex-none font-semibold">{rotulo}</b>
+              </div>
+              {total > 0 ? <div className="mt-1 h-1 overflow-hidden rounded-full bg-linha" role="progressbar" aria-label={i === 0 ? "Seu progresso" : `Progresso de ${primeiro(p)}`} aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}><span className={`block h-full rounded-full ${i === 0 ? "bg-bordo" : "bg-rosa-antigo"}`} style={{ width: `${pct}%` }} /></div> : null}
+            </div>;
+          })}
+        </div>
+        <div className="mt-auto flex min-w-0 flex-wrap items-center justify-between gap-x-2 gap-y-1 border-t border-linha pt-2 text-[12px] leading-tight">
+          <span className="font-semibold text-bordo">{recados > 0 ? `${recados} ${recados === 1 ? "recado novo" : "recados novos"}` : "abrir leitura"}</span>
+          {l.prazo ? <span className="text-cinza">até {dataCurta(l.prazo)}</span> : null}
         </div>
       </Link>
     </li>
@@ -167,32 +135,33 @@ function MinhasLeituras() {
   );
 }
 
-/** Cartão do clube: a cor clara do tema por inteiro, a estrela grande de marca-d'água e o livro da vez inclinado, saltando do canto. */
+/** Resumo do clube — o tema aparece no ícone, sem competir com o conteúdo. */
 function Clube({ c }: { c: ResumoClube }) {
   const escuro = useModoEscuro();
   const n = c.membros.length;
+  const identidade = estiloDaIdentidade(lerIdentidade(c.identidade), escuro);
+  const atual = c.lendo;
+  const sugestoes = c.sugestoes;
+  const tituloLivro = atual ? tituloLimpo(atual.livro.titulo) : null;
+  const chamada = atual ? "abrir clube" : sugestoes ? (c.escolha === "votacao" ? "ver votação" : "ver sugestões") : "abrir clube";
   return (
-    <li className="min-w-0" style={estiloDaIdentidade(lerIdentidade(c.identidade), escuro)}>
-      <Link href={`/clubes/${c.id}`} className="group relative grid h-full min-h-[168px] grid-cols-[minmax(0,1fr)_auto] gap-3 overflow-hidden rounded-[22px] bg-[var(--club-claro)] p-4 text-ameixa transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bordo">
-        <Estrela className="pointer-events-none absolute -right-7 -bottom-9 size-40 text-[var(--club-primary)] opacity-[.13]" />
-        <div className="relative z-10 flex min-w-0 flex-col">
-          <span className="w-fit rounded-full p-0.5 ring-2 ring-[var(--club-primary)]/35">
-            <IconeDoClube foto={c.foto} nome={c.nome} tamanho={44} />
-          </span>
-          <p className="nome-do-clube mt-3 line-clamp-2 text-[22px] leading-[1.08]">{c.nome}</p>
-          <p className="mt-1 text-[12px] text-ameixa/70">{n} {n === 1 ? "pessoa" : "pessoas"}</p>
-          <p className="mt-auto inline-flex w-fit max-w-full items-center gap-1.5 rounded-full bg-creme/85 px-3 py-1.5 pt-1.5 text-[12px] font-semibold">
-            <Estrela className="size-3 flex-none text-[var(--club-primary)]" />
-            <span className="truncate">{c.lendo ? tituloLimpo(c.lendo.livro.titulo) : c.sugestoes ? `${c.sugestoes} ${c.sugestoes === 1 ? "sugestão" : "sugestões"} na mesa` : "sem leitura ainda"}</span>
-          </p>
+    <li className="min-w-0">
+      <Link href={`/clubes/${c.id}`} className="flex h-full min-w-0 items-center gap-3 rounded-[16px] border border-linha bg-creme-quente p-3 text-ameixa transition-colors hover:border-bordo focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bordo">
+        <div className="min-w-0 flex-1">
+          <div className="flex min-w-0 items-center gap-2">
+            <span style={identidade} className="shrink-0 rounded-full p-0.5 ring-1 ring-[var(--club-primary)]"><IconeDoClube foto={c.foto} nome={c.nome} tamanho={28} /></span>
+            <div className="min-w-0">
+              <p className="truncate font-sans text-[15px] font-bold leading-snug">{c.nome}</p>
+              <p className="text-[12px] text-cinza">{n} {n === 1 ? "membro" : "membros"}</p>
+            </div>
+          </div>
+          <div className="mt-2 min-w-0">
+            {atual ? <><p className="line-clamp-2 font-sans text-[13px] font-semibold leading-snug [overflow-wrap:anywhere]">{tituloLivro}</p><p className="mt-0.5 text-[12px] text-cinza">{atual.prazo ? `leitura até ${dataCurta(atual.prazo)}` : "leitura em andamento"}</p></> : <><p className="text-[13px] font-semibold leading-snug">{sugestoes ? `${sugestoes} ${sugestoes === 1 ? "sugestão" : "sugestões"} de leitura` : "sem livro escolhido"}</p>{sugestoes > 0 && c.escolha === "votacao" ? <p className="mt-0.5 text-[12px] text-cinza">{c.votaram} de {n} votaram</p> : null}</>}
+          </div>
+          <p className="mt-2 text-[12px] font-semibold text-bordo">{chamada}</p>
         </div>
-        <div className="relative z-10 flex items-center">
-          {c.lendo ? (
-            <CapaAuto livro={c.lendo.livro} className="h-[104px] w-[70px] rotate-[4deg] rounded-[4px] shadow-[0_10px_20px_-6px_rgba(40,20,20,.5)] transition-transform group-hover:rotate-[1deg]" />
-          ) : (
-            <span aria-hidden className="grid h-[104px] w-[70px] rotate-[4deg] place-items-center rounded-[4px] border-[1.5px] border-dashed border-[var(--club-primary)]/50 text-[var(--club-primary)]"><Estrela className="size-6" /></span>
-          )}
-        </div>
+        {atual ? <CapaAuto livro={atual.livro} className="w-[44px] rounded-[4px]" /> : null}
+        <span aria-hidden className="flex-none text-lg leading-none text-bordo">›</span>
       </Link>
     </li>
   );
