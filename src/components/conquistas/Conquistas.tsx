@@ -388,30 +388,30 @@ function CartoesLiterarios({ itens, abrir, todos }: { itens: Serie[]; abrir: (id
         const verso = virados.includes(g.categoria);
         const completo = marcas.length > 0 && ganhos === marcas.length;
         return <article key={g.categoria} className="relative w-full min-w-0 shrink-0 snap-start px-1" style={{perspective:1400}}>
-          <div className="grid" style={{transformStyle:"preserve-3d"}}>
-            <div inert={verso} className={`relative col-start-1 row-start-1 flex min-h-[270px] flex-col overflow-hidden p-4 sm:p-5 motion-safe:transition-[transform,opacity] motion-safe:duration-500 ${estilo.moldura} ${completo?"ring-2 ring-inset ring-[#b18a36]":""}`} style={{background,color,borderColor:color+"55",backfaceVisibility:"hidden",transform:verso?"rotateY(180deg)":"rotateY(0deg)",opacity:verso?0:1}}>
+          <div className="grid h-[330px] grid-cols-1 grid-rows-1 sm:h-[360px]" style={{transformStyle:"preserve-3d"}}>
+            <div inert={verso} className={`relative col-start-1 row-start-1 flex min-h-0 min-w-0 flex-col overflow-hidden p-4 sm:p-5 motion-safe:transition-[transform,opacity] motion-safe:duration-500 ${estilo.moldura} ${completo?"ring-2 ring-inset ring-[#b18a36]":""}`} style={{background,color,borderColor:color+"55",backfaceVisibility:"hidden",transform:verso?"rotateY(180deg)":"rotateY(0deg)",opacity:verso?0:1}}>
               <div className="flex items-center justify-between gap-2 border-b border-current/20 pb-2 text-[9px] font-semibold uppercase tracking-[.18em]"><span>The Bookside · {estilo.detalhe}</span><span>{estilo.ornamento} {String(i+1).padStart(2,"0")}</span></div>
-              <div className={`flex flex-1 items-center justify-center gap-3 py-4 ${estilo.cabeca}`}>
+              <div className={`flex min-h-0 flex-1 items-center justify-center gap-3 py-3 ${estilo.cabeca}`}>
                 <div className="min-w-0 flex-1"><h3 className={`${estilo.fonte} text-[clamp(26px,5vw,38px)] font-semibold leading-[1.05] tracking-tight`}>{g.categoria}</h3><p className="mt-2 text-[10px] uppercase tracking-widest">{g.titulo}</p></div>
                 {ARTES_CARTOES[g.categoria] && <img src={`/conquistas/${ARTES_CARTOES[g.categoria]}.png`} alt="" className={`h-[150px] shrink-0 object-contain ${estilo.cabeca.includes("col")?"w-[65%]":"w-[45%]"}`} loading="lazy"/>}
               </div>
               <button type="button" aria-label={"Virar cartão "+g.categoria} className="absolute inset-0 rounded-[inherit] focus-visible:outline focus-visible:outline-2" onClick={()=>setVirados(v=>[...v,g.categoria])}/>
               <span aria-hidden="true" className="pointer-events-none absolute bottom-3 right-4 text-lg">↻</span>
             </div>
-            <div inert={!verso} className={`relative col-start-1 row-start-1 overflow-hidden p-4 sm:p-5 motion-safe:transition-[transform,opacity] motion-safe:duration-500 ${estilo.moldura}`} style={{background,color,borderColor:color+"55",backfaceVisibility:"hidden",transform:verso?"rotateY(0deg)":"rotateY(-180deg)",opacity:verso?1:0}}>
+            <div inert={!verso} className={`relative col-start-1 row-start-1 flex min-h-0 min-w-0 flex-col overflow-hidden p-4 sm:p-5 motion-safe:transition-[transform,opacity] motion-safe:duration-500 ${estilo.moldura}`} style={{background,color,borderColor:color+"55",backfaceVisibility:"hidden",transform:verso?"rotateY(0deg)":"rotateY(-180deg)",opacity:verso?1:0}}>
               <button type="button" aria-label={"Voltar à frente de "+g.categoria} onClick={()=>setVirados(v=>v.filter(k=>k!==g.categoria))} className="absolute right-2 top-2 grid size-10 place-items-center rounded-full text-lg">↻</button>
-              <h4 className={`${estilo.fonte} pr-9 text-lg font-semibold`}>{g.categoria}</h4>
-              <p className="mt-1 text-[10px] uppercase tracking-widest">{ganhos} de {marcas.length} níveis conquistados</p>
-              <div className="mt-4 grid grid-cols-[repeat(auto-fit,minmax(88px,1fr))] gap-2">
+              <h4 className={`${estilo.fonte} shrink-0 pr-9 text-lg font-semibold leading-tight`}>{g.categoria}</h4>
+              <p className="mt-1 shrink-0 text-[10px] uppercase tracking-widest">{ganhos} de {marcas.length} níveis conquistados</p>
+              <div className="mt-3 min-h-0 flex-1 overflow-y-auto overscroll-y-contain pr-1"><div className="grid grid-cols-[repeat(auto-fit,minmax(88px,1fr))] content-start gap-2">
                 {g.itens.map(c=><button key={c.id} type="button" onClick={()=>abrir(c.id)} className="flex min-w-0 flex-col items-center gap-1 rounded-xl bg-white/25 p-2 text-center">
                   <span className={`grid size-16 place-items-center ${c.niveis.some(n=>novos.includes(n.id))?"motion-safe:animate-[selo-chega_.6s_cubic-bezier(.2,1.4,.4,1)]":""}`} style={{opacity:c.ganhos?1:.4}}><SeloConquista id={c.desenho} nivel={Math.max(1,c.ganhos)} tamanho={58}/></span>
                   <span className="text-[11px] font-semibold leading-tight">{c.titulo}</span>
                   <span className="mt-auto text-[10px]">{c.ganhos}/{c.niveis.length} níveis</span>
                   <span className="block h-1 w-full overflow-hidden rounded-full bg-black/10"><span className="block h-full rounded-full bg-current" style={{width:(c.niveis.length?100*c.ganhos/c.niveis.length:0)+"%"}}/></span>
                 </button>)}
-              </div>
+              </div></div>
               <div aria-hidden="true" className="pointer-events-none absolute h-0 w-0 overflow-hidden">{g.itens.map(c=>c.ganhos>0?<span key={c.id} data-selo-exportacao={c.id}><SeloConquista id={c.desenho} nivel={c.ganhos} tamanho={76}/></span>:null)}</div>
-              <button type="button" className="mt-2 min-h-9 text-[11px] underline underline-offset-4" onClick={e=>{const artigo=e.currentTarget.closest("article");const desenhos=Array.from(artigo?.querySelectorAll<HTMLElement>("[data-selo-exportacao]")??[]);void compartilhar(g.categoria,background,color,g.itens.map(c=>({ganho:c.ganhos>0,svg:desenhos.find(d=>d.dataset.seloExportacao===c.id)?.querySelector("svg")??undefined})),i);}}>compartilhar cartão</button>
+              <button type="button" className="mt-2 min-h-9 shrink-0 self-start text-[11px] underline underline-offset-4" onClick={e=>{const artigo=e.currentTarget.closest("article");const desenhos=Array.from(artigo?.querySelectorAll<HTMLElement>("[data-selo-exportacao]")??[]);void compartilhar(g.categoria,background,color,g.itens.map(c=>({ganho:c.ganhos>0,svg:desenhos.find(d=>d.dataset.seloExportacao===c.id)?.querySelector("svg")??undefined})),i);}}>compartilhar cartão</button>
             </div>
           </div>
         </article>;
