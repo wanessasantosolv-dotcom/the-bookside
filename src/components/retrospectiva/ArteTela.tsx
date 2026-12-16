@@ -23,9 +23,16 @@ function corpo(t: string, w: number, max: number) {
   return Math.max(24, Math.floor(Math.min(max, w / (palavra * 0.6), (w * 4) / (t.length * 0.62))));
 }
 
+/** separa "846 páginas" em ["846", "páginas"]; null quando o título não começa com número */
+function splitNumero(titulo: string): [string, string] | null {
+  const m = /^([\d.,]+)\s+(.+)$/.exec(titulo);
+  return m ? [m[1], m[2]] : null;
+}
+
 /** o miolo de uma tela: o mesmo na retrospectiva aberta e na imagem compartilhada */
-export function Miolo({ t, pal, w, h }: { t: Tela; pal: Paleta; w: number; h: number }) {
-  if (t.resumo) return <Resumo t={t} pal={pal} w={w} h={h} />;
+export function Miolo({ t, pal, w, h, editorial }: { t: Tela; pal: Paleta; w: number; h: number; editorial?: boolean }) {
+  if (t.resumo) return editorial ? <ResumoEditorial t={t} pal={pal} w={w} h={h} /> : <Resumo t={t} pal={pal} w={w} h={h} />;
+  if (editorial) return <MioloEditorial t={t} pal={pal} w={w} h={h} />;
   const tam = t.titulo ? corpo(t.titulo, w, h > 400 ? 72 : 48) : 0;
   const linhas = t.titulo ? Math.ceil((t.titulo.length * tam * 0.56) / w) + (t.titulo.includes(" ") && t.titulo.length * tam * 0.56 > w * 0.8 ? 1 : 0) : 0;
   const areaCapas = h - 40 - linhas * tam - (t.texto ? 34 : 0) - (t.nota ? 44 : 0) - 24;
@@ -51,6 +58,85 @@ export function Miolo({ t, pal, w, h }: { t: Tela; pal: Paleta; w: number; h: nu
       </div>
       {livros.length && areaCapas > 50 ? (
         <div style={{ display: "flex", flexWrap: "wrap", alignItems: "flex-end", gap: 10 }}>
+          {livros.map((l, i) => <Capa key={`${l.id}-${i}`} l={l} largura={largura} sombra={false} />)}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+/** o miolo das telas do mês na estética editorial: selo, título serifado e capas */
+function MioloEditorial({ t, pal, w, h }: { t: Tela; pal: Paleta; w: number; h: number }) {
+  const partes = t.titulo ? splitNumero(t.titulo) : null;
+  const tam = !partes && t.titulo ? corpo(t.titulo, w, h > 400 ? 56 : 40) : 0;
+  const numeroTam = h > 400 ? 92 : 60;
+  const linhasTitulo = partes ? 2 : t.titulo ? Math.ceil((t.titulo.length * tam * 0.56) / w) + 1 : 0;
+  const alturaTitulo = partes ? numeroTam + (h > 400 ? 36 : 28) : linhasTitulo * tam;
+  const areaCapas = h - 40 - alturaTitulo - (t.texto ? 30 : 0) - (t.nota ? 40 : 0) - 24;
+  const livros = (t.livros ?? []).slice(0, 60);
+  const largura = livros.length ? larguraQueCabe(livros.length, w, areaCapas, 10) : 0;
+  return (
+    <div style={{ display: "flex", height: h, flexDirection: "column", justifyContent: "center", gap: 28, color: pal.texto, textAlign: "left" }}>
+      <div>
+        <p style={{ margin: "0 0 10px", fontSize: 12, fontWeight: 800, letterSpacing: ".08em", textTransform: "uppercase", color: pal.acento }}>{t.sobre}</p>
+        {partes ? (
+          <>
+            <div style={{ fontFamily: "var(--font-fraunces), Georgia, serif", fontWeight: 500, fontSize: numeroTam, lineHeight: 0.9, letterSpacing: "-.03em" }}>{partes[0]}</div>
+            <p style={{ margin: "8px 0 0", fontFamily: "var(--font-fraunces), Georgia, serif", fontStyle: "italic", fontWeight: 400, fontSize: h > 400 ? 27 : 21, lineHeight: 1.1 }}>{partes[1]}</p>
+          </>
+        ) : t.titulo ? (
+          <h2 style={{ margin: 0, fontFamily: "var(--font-fraunces), Georgia, serif", fontStyle: "italic", fontWeight: 500, fontSize: tam, lineHeight: 1.08, letterSpacing: "-.025em", overflowWrap: "anywhere" }}>{t.titulo}</h2>
+        ) : null}
+        {t.escrito ? <p style={{ margin: 0, color: pal.acento, fontFamily: "var(--font-fraunces), Georgia, serif", fontSize: h > 400 ? 29 : 21, lineHeight: 1.28 }}>{t.escrito}</p> : null}
+        {t.nota ? (
+          <div role="img" aria-label={`${t.nota.toLocaleString("pt-BR")} de 5 estrelas`} style={{ display: "flex", gap: 5, marginTop: 14, color: pal.acento }}>
+            {[1, 2, 3, 4, 5].map((i) => (
+              <span key={i} style={{ position: "relative", width: 24, height: 24 }}>
+                <span style={{ position: "absolute", inset: 0, opacity: 0.22 }}><Estrela /></span>
+                <span style={{ position: "absolute", inset: 0, width: `${Math.max(0, Math.min(1, t.nota! - i + 1)) * 100}%`, overflow: "hidden" }}><span style={{ display: "block", width: 24 }}><Estrela /></span></span>
+              </span>
+            ))}
+          </div>
+        ) : null}
+        {t.texto ? <p style={{ margin: "12px 0 0", fontSize: 14, fontWeight: 650, opacity: 0.82 }}>{t.texto}</p> : null}
+      </div>
+      {livros.length && areaCapas > 50 ? (
+        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "flex-end", gap: 10 }}>
+          {livros.map((l, i) => <Capa key={`${l.id}-${i}`} l={l} largura={largura} sombra={false} />)}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+/** o resumo do mês na estética editorial: cartela de números, uma linha por indicador */
+function ResumoEditorial({ t, pal, w, h }: { t: Tela; pal: Paleta; w: number; h: number }) {
+  const r = t.resumo!;
+  const compacto = h < 385;
+  const livros = (t.livros ?? []).slice(0, compacto ? 3 : 4);
+  const largura = Math.min(compacto ? 40 : 62, Math.floor((w - 8 * (livros.length - 1)) / Math.max(1, livros.length)));
+  const linha = `1px solid ${pal.texto}33`;
+  return (
+    <div style={{ height: h, display: "flex", flexDirection: "column", justifyContent: "center", gap: compacto ? 14 : 22, color: pal.texto, textAlign: "left" }}>
+      <div>
+        <p style={{ margin: "0 0 6px", fontSize: compacto ? 11 : 13, fontWeight: 800, letterSpacing: ".08em", textTransform: "uppercase", color: pal.acento }}>{t.sobre}</p>
+        <h2 style={{ margin: 0, fontFamily: "var(--font-fraunces), Georgia, serif", fontWeight: 500, fontSize: compacto ? 34 : 48, lineHeight: 0.95, letterSpacing: "-.03em" }}>{t.titulo}</h2>
+      </div>
+      <div style={{ borderTop: linha }}>
+        {r.indicadores.map((x) => (
+          <div key={x.rotulo} style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 10, borderBottom: linha, padding: compacto ? "7px 0" : "10px 0" }}>
+            <span style={{ fontFamily: "var(--font-fraunces), Georgia, serif", fontWeight: 500, fontSize: compacto ? 26 : 38, color: pal.acento, letterSpacing: "-.02em", flex: "none" }}>{x.valor}</span>
+            <span style={{ fontSize: compacto ? 11 : 13, fontWeight: 700, textAlign: "right", opacity: 0.85 }}>{x.rotulo}</span>
+          </div>
+        ))}
+      </div>
+      {r.destaques.length ? (
+        <p style={{ margin: 0, fontFamily: "var(--font-fraunces), Georgia, serif", fontStyle: "italic", fontSize: compacto ? 13 : 15, lineHeight: 1.4, opacity: 0.9 }}>
+          {r.destaques.map((d) => `${d.rotulo}: ${d.valor}`).join(" · ")}
+        </p>
+      ) : null}
+      {livros.length && h >= 300 ? (
+        <div style={{ display: "flex", alignItems: "end", gap: 8, justifyContent: "center" }}>
           {livros.map((l, i) => <Capa key={`${l.id}-${i}`} l={l} largura={largura} sombra={false} />)}
         </div>
       ) : null}
@@ -88,13 +174,13 @@ function Resumo({ t, pal, w, h }: { t: Tela; pal: Paleta; w: number; h: number }
 }
 
 /** a tela como imagem, com o período em cima e a marca embaixo */
-export const ArteTela = forwardRef<HTMLDivElement, { t: Tela; periodo: string; pal: Paleta; formato: Formato }>(function ArteTela({ t, periodo, pal, formato }, ref) {
+export const ArteTela = forwardRef<HTMLDivElement, { t: Tela; periodo: string; pal: Paleta; formato: Formato; editorial?: boolean }>(function ArteTela({ t, periodo, pal, formato, editorial }, ref) {
   const topo = formato === "story" ? 58 : 24;
   const pe = formato === "story" ? 56 : 22;
   return (
     <div ref={ref} style={{ position: "relative", width: 360, height: ALTURA[formato], boxSizing: "border-box", padding: `${topo}px 26px ${pe}px`, overflow: "hidden", background: pal.fundo, color: pal.texto, fontFamily: "var(--font-sans)" }}>
       <p style={{ height: 24, margin: "0 0 18px", fontSize: 15, fontWeight: 700 }}>{periodo}</p>
-      <Miolo t={t.id === "escrito" ? { ...t, sobre: "o que eu escrevi" } : { ...t, sobre: t.sobre.replace("você terminou", "eu terminei").replace("você seguiu", "eu segui").replace("você mais leu", "eu mais li") }} pal={pal} w={308} h={ALTURA[formato] - topo - pe - 42 - 40} />
+      <Miolo t={t.id === "escrito" ? { ...t, sobre: "o que eu escrevi" } : { ...t, sobre: t.sobre.replace("você terminou", "eu terminei").replace("você seguiu", "eu segui").replace("você mais leu", "eu mais li") }} pal={pal} w={308} h={ALTURA[formato] - topo - pe - 42 - 40} editorial={editorial} />
       <div style={{ position: "absolute", left: 26, right: 26, bottom: pe, display: "flex", alignItems: "center", justifyContent: "space-between", height: 22, color: pal.acento }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img data-fixa src={pal.escura ? "/brand/wordmark-creme.png" : "/brand/wordmark-bordo.png"} alt="bookside" style={{ height: 20, width: "auto" }} />

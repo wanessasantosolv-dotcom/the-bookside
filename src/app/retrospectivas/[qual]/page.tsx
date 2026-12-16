@@ -19,7 +19,7 @@ function DoMes({ chave }: { chave: string }) {
   const { edicao, estado } = useEdicao(chave);
   const telas = useMemo(() => (estado === "futura" ? [] : telasDoMes(edicao, livros)), [edicao, estado, livros]);
   const mes = edicao.nome.toLowerCase();
-  return <Historia telas={telas} nome={chave} periodo={`${mes} de ${edicao.ano}${estado === "previa" ? ", prévia" : ""}`} edicao={`/journal/${chave}`} fechar={`/journal?ano=${edicao.ano}`} vazio={estado === "futura" ? `a retrospectiva de ${mes} abre quando o mês começar.` : `nenhuma leitura registrada em ${mes}.`} />;
+  return <Historia editorial telas={telas} nome={chave} periodo={`${mes} de ${edicao.ano}${estado === "previa" ? ", prévia" : ""}`} edicao={`/journal/${chave}`} fechar={`/journal?ano=${edicao.ano}`} vazio={estado === "futura" ? `a retrospectiva de ${mes} abre quando o mês começar.` : `nenhuma leitura registrada em ${mes}.`} />;
 }
 
 function DoAno({ ano }: { ano: number }) {

@@ -13,7 +13,7 @@ import type { Tela } from "./telas";
  * A retrospectiva aberta: um assunto por tela, que passa com um toque, com as
  * setas ou arrastando. Serve para o mês e para o ano.
  */
-export function Historia({ telas, periodo, nome, edicao, vazio, fechar = "/journal", aoFechar, celestial = false }: { telas: Tela[]; periodo: string; nome: string; edicao?: string; vazio: string; fechar?: string; aoFechar?: () => void; celestial?: boolean }) {
+export function Historia({ telas, periodo, nome, edicao, vazio, fechar = "/journal", aoFechar, celestial = false, editorial = false }: { telas: Tela[]; periodo: string; nome: string; edicao?: string; vazio: string; fechar?: string; aoFechar?: () => void; celestial?: boolean; editorial?: boolean }) {
   const escuro = useModoEscuro();
   const [i, setI] = useState(0);
   const [compartilhando, setCompartilhando] = useState(false);
@@ -37,7 +37,7 @@ export function Historia({ telas, periodo, nome, edicao, vazio, fechar = "/journ
   const modelos = resumo >= 0 ? [...telas.filter(x => x.id === "resumo"), ...telas.filter(x => x.id !== "resumo" && !!nomes[x.id]).slice(0, celestial ? telas.length : 6)] : [];
   if (t && !modelos.some(x => x.id === t.id)) modelos.push(t);
   const escolhido = modelos.find(x => x.id === modelo) ?? modelos[0] ?? t;
-  const slides: Slide[] = modelos.map(x => ({ id: x.id, nome: nomes[x.id] ?? x.sobre, arte: ({ ref, pal, formato, modo }) => celestial ? <ArteCelestial ref={ref} t={x} periodo={periodo} pal={paletaCelestial(x.id, modo === "escuro")} formato={formato} /> : <ArteTela ref={ref} t={x} periodo={periodo} pal={pal} formato={formato} /> }));
+  const slides: Slide[] = modelos.map(x => ({ id: x.id, nome: nomes[x.id] ?? x.sobre, arte: ({ ref, pal, formato, modo }) => celestial ? <ArteCelestial ref={ref} t={x} periodo={periodo} pal={paletaCelestial(x.id, modo === "escuro")} formato={formato} /> : <ArteTela ref={ref} t={x} periodo={periodo} pal={pal} formato={formato} editorial={editorial} /> }));
   const ir = useCallback((n: number) => {
     decorrido.current = 0;
     if (barra.current) barra.current.style.transform = "scaleX(0)";
@@ -174,7 +174,7 @@ export function Historia({ telas, periodo, nome, edicao, vazio, fechar = "/journ
           }}
         >
           <div aria-live="polite" style={celestial && t ? {height: area.h, display: "flex", alignItems: "center", justifyContent: "center"} : undefined}>
-            {t && area.h ? celestial ? <div style={{width:area.w,height:area.h,overflow:"hidden"}}><div style={{width:360, height:area.h/escalaArte, transform: `scale(${escalaArte})`,transformOrigin:"top left"}}><ArteCelestial key={t.id} t={t} periodo={periodo} pal={pal} formato="story" animar altura={area.h/escalaArte} reservaTopo={96/escalaArte} reservaBase={96/escalaArte}/></div></div> : <Miolo key={t.id} t={t} pal={pal} w={area.w} h={area.h} /> : null}
+            {t && area.h ? celestial ? <div style={{width:area.w,height:area.h,overflow:"hidden"}}><div style={{width:360, height:area.h/escalaArte, transform: `scale(${escalaArte})`,transformOrigin:"top left"}}><ArteCelestial key={t.id} t={t} periodo={periodo} pal={pal} formato="story" animar altura={area.h/escalaArte} reservaTopo={96/escalaArte} reservaBase={96/escalaArte}/></div></div> : <Miolo key={t.id} t={t} pal={pal} w={area.w} h={area.h} editorial={editorial} /> : null}
             {!t ? <p className="text-[22px] leading-snug font-medium">{vazio}</p> : null}
           </div>
         </div>
