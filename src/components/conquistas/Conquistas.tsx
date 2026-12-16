@@ -285,6 +285,17 @@ export function AbaConquistas({ livros, meta, proprio, nome }: { livros: LivroSa
 
 
 // Cartões: cada carimbo corresponde a um nível real, sem alterar o registro.
+const ARTES_CARTOES: Record<string, string> = {
+  "Uma vida entre livros": "uma-vida-entre-livros",
+  "Pequenos rituais": "pequenos-rituais",
+  "Nas margens": "nas-margens",
+  "Histórias de todas as formas": "historias-de-todas-as-formas",
+  "Além das páginas": "alem-das-paginas",
+  "Vozes que merecem ser ouvidas": "vozes-que-merecem-ser-ouvidas",
+  "O mundo em páginas": "o-mundo-em-paginas",
+  "Histórias compartilhadas": "historias-compartilhadas",
+};
+
 function CartoesLiterarios({ itens, abrir, todos }: { itens: Serie[]; abrir: (id: string) => void; todos: Serie[] }) {
   const [virados, setVirados] = useState<string[]>([]);
   const [novos, setNovos] = useState<string[]>([]);
@@ -310,7 +321,7 @@ function CartoesLiterarios({ itens, abrir, todos }: { itens: Serie[]; abrir: (id
       await document.fonts?.ready;
       const cv = document.createElement("canvas");
       cv.width = 1080;
-      cv.height = Math.max(740, 470 + Math.ceil(marcas.length / 10) * 84);
+      cv.height = Math.max(740, 700 + Math.ceil(marcas.length / 10) * 84);
       const ctx = cv.getContext("2d");
       if (!ctx) throw new Error("canvas");
       ctx.fillStyle = fundo; ctx.fillRect(0, 0, cv.width, cv.height);
@@ -319,9 +330,15 @@ function CartoesLiterarios({ itens, abrir, todos }: { itens: Serie[]; abrir: (id
       ctx.fillText("THE BOOKSIDE", 65, 80);
       ctx.font = "54px " + familia("font-revista", "Georgia");
       ctx.fillText(titulo, 65, 175, 950);
+      const arte = ARTES_CARTOES[titulo];
+      if (arte) {
+        const im = await carregar(`/conquistas/${arte}.png`);
+        const escala = Math.min(360/im.width, 230/im.height);
+        ctx.drawImage(im, (1080-im.width*escala)/2, 205, im.width*escala, im.height*escala);
+      }
       for (const [j, marca] of marcas.entries()) {
         const ganho = marca.ganho;
-        const x = 100 + j % 10 * 96, y = 270 + Math.floor(j / 10) * 84;
+        const x = 100 + j % 10 * 96, y = 490 + Math.floor(j / 10) * 84;
         ctx.beginPath();
         if (indice % 3 === 2) ctx.rect(x-29,y-29,58,58);
         else ctx.arc(x,y,29,0,Math.PI*2);
@@ -367,6 +384,7 @@ function CartoesLiterarios({ itens, abrir, todos }: { itens: Serie[]; abrir: (id
           <div className="flex items-center justify-between gap-2 text-[10px] font-semibold uppercase tracking-widest"><span>The Bookside</span><span>{String(i+1).padStart(2,"0")}</span></div>
           <h3 className={`mt-3 text-[clamp(24px,4vw,34px)] leading-tight ${i%3===1?"font-sans":i%3===2?"font-mono uppercase":"font-revista"}`}>{g.categoria.toLocaleLowerCase("pt-BR")}</h3>
           <p className="mt-1 text-xs">{g.titulo}</p>
+          {ARTES_CARTOES[g.categoria] && <div className="mt-2 flex h-[112px] items-center justify-center sm:h-[140px]"><img src={`/conquistas/${ARTES_CARTOES[g.categoria]}.png`} alt="" width={220} height={140} className="h-full w-full object-contain" loading="lazy" /></div>}
           {verso ? <ul className="mt-4 space-y-2">{g.itens.map(c => <li key={c.id}><button type="button" onClick={()=>abrir(c.id)} className="flex min-h-11 w-full items-center justify-between gap-2 rounded-lg border border-current px-3 text-left text-xs"><span>{c.titulo}</span><span>{c.ganhos}/{c.niveis.length}</span></button></li>)}</ul> :
           <div className="mt-4 grid grid-cols-[repeat(auto-fill,minmax(44px,1fr))] justify-items-center gap-y-2">{marcas.map(({c,n}) => <button key={n.id} type="button" aria-label={n.nome + (n.ganho ? " — conquistado" : " — pendente")} title={n.nome} onClick={()=>abrir(c.id)} className="grid size-11 place-items-center rounded-full focus-visible:outline focus-visible:outline-2"><span className={`grid size-10 place-items-center ${n.ganho ? "border-transparent" : "border border-current"} ${n.ganho && novos.includes(n.id) ? "motion-safe:animate-[selo-chega_.6s_cubic-bezier(.2,1.4,.4,1)]" : ""}`} style={{borderRadius:i%3===2?"5px":"50%",background:"transparent",color}}>{n.ganho ? <SeloConquista id={c.desenho} nivel={c.niveis.findIndex(v => v.id === n.id)+1} tamanho={38} /> : null}</span></button>)}</div>}
           <div className="mt-3 flex items-center justify-between gap-2 text-xs"><span>{ganhos} de {marcas.length} carimbos {completo?"· completo!":""}</span><button type="button" className="min-h-11 underline underline-offset-4" onClick={()=>setVirados(v=>verso?v.filter(x=>x!==g.categoria):[...v,g.categoria])}>{verso?"ver frente":"ver verso"}</button></div>
