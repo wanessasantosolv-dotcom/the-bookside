@@ -1,263 +1,905 @@
 "use client";
-
-import { Carregamento } from "@/components/ui/EstadoVisual";
-import { Titulo } from "@/components/ui/Titulo";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { useModoEscuro } from "@/components/Aparencia";
 import { CapaLivro } from "@/components/CapaLivro";
-import { paletaDe } from "@/components/compartilhar/paletas";
-import { COR_DO_DESAFIO } from "@/components/desafios/Desenho";
 import { SeloIlustrado } from "@/components/desafios/SeloIlustrado";
-import { Capas, tituloLimpo } from "@/components/numeros/jornada/Pecas";
+import { COR_DO_DESAFIO } from "@/components/desafios/Desenho";
+import { paletaDe } from "@/components/compartilhar/paletas";
+import { Carregamento } from "@/components/ui/EstadoVisual";
+import { Titulo } from "@/components/ui/Titulo";
 import { ComConta, ErroOuFalta } from "@/components/social/Estados";
 import { Avatar } from "@/components/social/Pessoas";
-import { celebrar } from "@/lib/celebrar";
+import { tituloLimpo } from "@/components/numeros/jornada/Pecas";
+import { temaApp } from "@/lib/temas";
 import { corDoLivro } from "@/lib/cores";
+import { celebrar } from "@/lib/celebrar";
 import {
   apagarDesafio,
+  cancelarDesafio,
   calcularProgresso,
-  casasDoBingo,
+  casasPara,
   concluidosVistos,
+  detalheDesafio,
+  diaHoje,
   diasRestantes,
   entrarNoDesafio,
+  livrosParaCasa,
   livrosQueServem,
+  marcarCasaDoBingo,
   marcarConcluidos,
-  meusDesafios,
+  mensagemEntrada,
+  nomesDeVisibilidade,
+  porQueConta,
+  prazoDoDesafio,
   progressoTotal,
+  responderSolicitacao,
+  retirarSolicitacao,
   ritmoPara,
   sairDoDesafio,
   sincronizarMeuProgresso,
+  solicitacoesDoDesafio,
   sugestoesPara,
   unidade,
+  visibilidadeDe,
   type Desafio,
 } from "@/lib/desafios";
 import { usePerfil } from "@/lib/perfil-store";
 import { nomeDe, useConsulta, useMeuId } from "@/lib/social";
 
-const dia = (d: string) => new Date(`${d}T12:00`).toLocaleDateString("pt-BR", { day: "numeric", month: "long" });
+const dia = (d: string) => d.split("-").reverse().join("/");
 const num = (n: number) => n.toLocaleString("pt-BR");
-
-/** a regra de verdade do cálculo, em uma frase */
-const regra = (d: Desafio) =>
-  d.config?.filtro === "autor-novo" ? "conta cada autor que você ainda não tinha lido."
-  : d.config?.filtro === "classico" ? "conta cada livro terminado que esteja classificado como clássico."
-  : {
-      livros: "conta cada livro terminado no período.",
-      paginas: "conta os livros terminados no período, o que você já leu dos que começou nele e as páginas lidas no foco.",
-      pilha: "conta cada livro terminado que já estava na sua estante antes do começo.",
-      minutos: "conta o tempo lido no foco.",
-      dias: "conta cada dia com leitura registrada, com ou sem o foco.",
-      bingo: "cada casa se marca sozinha quando um livro terminado no período serve para ela.",
-    }[d.tipo];
-
-function Detalhe() {
-  const { id } = useParams<{ id: string }>();
-  const router = useRouter();
-  const eu = useMeuId();
-  const livros = usePerfil((s) => s.livros);
-  const escuro = useModoEscuro();
-  const [copiado, setCopiado] = useState("");
-  const [casa, setCasa] = useState<string | null>(null);
-  const consulta = useConsulta(async () => {
-    const r = await meusDesafios();
-    const novos = await sincronizarMeuProgresso(r.desafios.filter((d) => d.id === id), r.participo, usePerfil.getState().livros, concluidosVistos()).catch(() => []);
-    return { ...(await meusDesafios()), novos };
-  }, [id, livros]);
-
-  useEffect(() => {
-    const d = consulta.dados?.novos?.[0];
-    if (!d) return;
-    marcarConcluidos([d.id]);
-    celebrar({ tipo: "desafio", titulo: d.titulo, desafioId: d.id, desafioMeta: d.meta, desafioUnidade: d.tipo === "minutos" ? "minutos" : d.tipo === "dias" ? "dias" : d.tipo === "paginas" ? "páginas" : d.tipo === "bingo" ? "casas" : "livros" });
-  }, [consulta.dados]);
-
-  if (consulta.erro) return <div className="p-5"><ErroOuFalta erro={consulta.erro} onTentar={consulta.recarregar} /></div>;
-  if (!consulta.dados) return <Carregamento painel texto="abrindo o desafio…"/>;
-  const d = consulta.dados.desafios.find((x) => x.id === id);
-  if (!d) return <p className="p-5 text-[16px] text-ameixa">esse desafio não existe mais ou você não tem acesso a ele. <Link href="/desafios" className="font-semibold text-bordo">ver desafios</Link></p>;
-
-  const participo = consulta.dados.participo.has(d.id);
-  const meu = calcularProgresso(d, livros);
-  const total = progressoTotal(d, meu.progresso);
-  const ps = consulta.dados.participantes
-    .filter((p) => p.desafio_id === d.id)
-    .map((p) => (p.usuario_id === eu ? { ...p, progresso: meu.progresso } : p))
-    .sort((a, b) => b.progresso - a.progresso);
-  const resta = diasRestantes(d.fim);
-  const completo = total >= d.meta;
-  const ritmo = participo && !completo ? ritmoPara(d, total, livros) : null;
-  const pal = paletaDe(COR_DO_DESAFIO[d.tipo], escuro ? "escuro" : "claro");
-  const casaAberta = casa && !meu.casas?.[casa] ? casasDoBingo.find((c) => c.id === casa) : null;
-  const sugestoes = casaAberta ? sugestoesPara(casaAberta.id, livros).slice(0, 4) : [];
-  // desafio de poucos livros: as capas que já contaram e o lugar das que faltam
-  const emLugares = (d.tipo === "livros" || d.tipo === "pilha") && d.meta <= 12 && !d.config?.juntos;
-  const naConta = d.config?.filtro === "autor-novo" ? meu.contaram.filter((l, i, xs) => xs.findIndex((x) => x.autor.trim().toLowerCase() === l.autor.trim().toLowerCase()) === i) : meu.contaram;
-  const vagos = emLugares ? Math.max(0, d.meta - naConta.length) : 0;
-  const serve = vagos && participo && resta >= 0 ? livrosQueServem(d, livros)[0] : undefined;
-  const fimMeu = ps.find((p) => p.usuario_id === eu)?.concluido_em;
-  const botaoTexto = "min-h-11 text-[15px] font-semibold";
-
-  async function mandar(chave: string, texto: string, link: string) {
-    try {
-      if (navigator.share) await navigator.share({ text: texto, url: link });
-      else {
-        await navigator.clipboard.writeText(`${texto}\n${link}`);
-        setCopiado(chave);
-        setTimeout(() => setCopiado(""), 2000);
-      }
-    } catch {
-      /* cancelou */
-    }
-  }
-  const convidar = () => mandar("convite", `bora fazer o desafio "${d.titulo}" comigo no bookside? o código é ${d.codigo}`, `${location.origin}/desafios?codigo=${d.codigo}`);
-  // quem ficou mais para trás, sem contar quem já terminou
-  const atras = !completo && resta >= 0 ? [...ps].reverse().find((p) => p.usuario_id !== eu && !p.concluido_em) : undefined;
-
+const botao =
+  "min-h-11 rounded-full bg-bordo px-5 text-sm font-semibold text-creme disabled:opacity-50";
+const secundario =
+  "min-h-11 rounded-full border border-linha px-4 text-sm font-semibold text-bordo disabled:opacity-50";
+function Secao({
+  titulo,
+  children,
+}: {
+  titulo: string;
+  children: React.ReactNode;
+}) {
   return (
-    <div className="flex flex-1 flex-col lg:grid lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:overflow-hidden lg:rounded-2xl" style={{ background: pal.fundo, color: pal.texto }}>
-      <div className="px-5 pb-6 lg:p-8">
-        <header className="flex min-h-[60px] items-center justify-between gap-3">
-          <h1 className="text-[18px] leading-tight font-semibold">{d.titulo}</h1>
-          <Link href="/desafios" aria-label="Voltar para desafios" className="-mr-2.5 grid size-11 flex-none place-items-center">
-            <svg aria-hidden width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg>
-          </Link>
-        </header>
-        <div className="flex items-start justify-between gap-4">
-          <div className="min-w-0">
-        <p className="text-[52px] leading-none font-medium tracking-[-.045em]" style={{ color: pal.acento }}>{num(total)} de {num(d.meta)}</p>
-        <p className="mt-2 text-[15px]">
-          {d.tipo === "bingo" ? "casas" : d.config?.filtro === "autor-novo" ? "autores novos" : unidade[d.tipo][d.meta === 1 ? 0 : 1]}, {completo ? "desafio completo" : resta < 0 ? `terminou em ${dia(d.fim)}` : resta === 0 ? "último dia" : `até ${dia(d.fim)}`}
-        </p>
-          </div>
-          <SeloIlustrado d={d} progresso={fimMeu ? undefined : total} marcadas={fimMeu ? undefined : meu.bingo} carimbo={fimMeu ? new Date(fimMeu).toLocaleDateString("pt-BR", { month: "short" }).replace(".", "") : undefined} apagado={!fimMeu && resta < 0} className="-mt-1 w-[92px] flex-none rotate-3 lg:w-[132px]" />
+    <section className="rounded-2xl border border-linha bg-creme-quente p-4 lg:p-5">
+      <Titulo className="mb-3">{titulo}</Titulo>
+      {children}
+    </section>
+  );
+}
+function Regras({ d }: { d: Desafio }) {
+  return (
+    <Secao titulo="regulamento">
+      <p className="text-sm leading-relaxed text-cinza">{porQueConta(d)}</p>
+      <dl className="mt-3 space-y-2 text-sm">
+        <div className="flex justify-between gap-3 border-b border-linha pb-2">
+          <dt>Período</dt>
+          <dd>
+            {dia(d.inicio)} a {dia(d.fim)}
+          </dd>
         </div>
-
-        {emLugares ? (
+        <div className="flex justify-between gap-3 border-b border-linha pb-2">
+          <dt>Visibilidade</dt>
+          <dd>{nomesDeVisibilidade[visibilidadeDe(d)]}</dd>
+        </div>
+        <div className="flex justify-between gap-3 border-b border-linha pb-2">
+          <dt>Participação</dt>
+          <dd>{d.entrada === "aprovacao" ? "por aprovação" : "livre"}</dd>
+        </div>
+        {d.limite_participantes ? (
+          <div className="flex justify-between gap-3 border-b border-linha pb-2">
+            <dt>Vagas</dt>
+            <dd>
+              {d.numeroParticipantes ?? 0} de {d.limite_participantes}
+            </dd>
+          </div>
+        ) : null}
+        <div className="flex justify-between gap-3 border-b border-linha pb-2">
+          <dt>Entrada após início</dt>
+          <dd>{d.aceitar_apos_inicio === false ? "não" : "sim"}</dd>
+        </div>
+        {d.tipo === "bingo" ? (
           <>
-            <ul className={`mt-5 grid gap-2.5 ${d.meta <= 3 ? "max-w-[330px] grid-cols-3" : d.meta === 5 ? "max-w-[440px] grid-cols-5" : "max-w-[440px] grid-cols-4"}`}>
-              {naConta.map((l, i) => (
-                <li key={`${l.id}-${i}`}><Link href={`/livro/${l.id}`} aria-label={tituloLimpo(l.titulo)} className="block"><CapaLivro titulo={tituloLimpo(l.titulo)} capa={l.capa} cor={corDoLivro(l.id)} className="w-full" /></Link></li>
-              ))}
-              {Array.from({ length: vagos }, (_, i) => (
-                <li key={i} aria-hidden className="grid aspect-[2/3] place-items-center rounded-[3px] border-[1.5px] border-dashed" style={{ borderColor: `color-mix(in srgb, ${pal.acento} 60%, transparent)` }}>
-                  {i === 0 && serve ? <CapaLivro titulo="" capa={serve.capa} cor={corDoLivro(serve.id)} className="w-[62%] opacity-50 !shadow-none" /> : null}
-                </li>
-              ))}
-            </ul>
-            {serve ? (
-              <Link href={`/livro/${serve.id}`} className="mt-3 flex min-h-11 items-center justify-between gap-4 text-[15px] leading-snug">
-                <span className="min-w-0"><b className="font-semibold">{tituloLimpo(serve.titulo)}</b> {serve.status === "lendo" ? "conta, e você já está lendo" : "conta, e já está na sua estante"}</span>
-                <span className="flex-none font-semibold" style={{ color: pal.acento }}>abrir</span>
-              </Link>
-            ) : null}
+            <div className="flex justify-between gap-3 border-b border-linha pb-2">
+              <dt>Registro</dt>
+              <dd>
+                {d.config?.registro === "misto"
+                  ? "por confirmação"
+                  : "automático + casas livres"}
+              </dd>
+            </div>
+            <div className="flex justify-between gap-3 border-b border-linha pb-2">
+              <dt>Reutilizar livro</dt>
+              <dd>{d.config?.permitirRepetir === false ? "não" : "sim"}</dd>
+            </div>
           </>
         ) : null}
-
-        {d.tipo === "bingo" ? (
-          <ul className="mt-5 grid max-w-[460px] grid-cols-3 gap-1.5">
-            {casasDoBingo.map((c) => {
-              const l = meu.casas?.[c.id];
-              return (
-                <li key={c.id}>
-                  {l ? (
-                    <Link href={`/livro/${l.id}`} aria-label={`${c.texto}: ${tituloLimpo(l.titulo)}`} className="relative block h-[116px] overflow-hidden rounded-[4px]">
-                      <CapaLivro titulo="" capa={l.capa} cor={corDoLivro(l.id)} className="!aspect-auto size-full !rounded-none !shadow-none" />
-                      <span className="absolute inset-x-0 bottom-0 bg-[#272725]/85 px-2 py-1.5 text-[11px] leading-tight text-[#f6f0e5]">{l.capa ? c.texto : `${tituloLimpo(l.titulo)}, ${c.texto}`}</span>
-                    </Link>
-                  ) : (
-                    <button type="button" aria-pressed={casa === c.id} disabled={!participo || resta < 0} onClick={() => setCasa(casa === c.id ? null : c.id)} className={`flex h-[116px] w-full items-end rounded-[4px] p-2 text-left text-[13px] leading-tight font-semibold ${casa === c.id ? "border-[3px]" : "border-[1.5px]"}`} style={{ borderColor: pal.acento }}>{c.texto}</button>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-        ) : null}
-
-        {ps.length ? (
-          <section className="mt-5" aria-label="Participantes"><h2 className="mb-1 font-revista text-[20px]">quem está no desafio <span className="text-[14px] font-sans opacity-70">· {ps.length}</span></h2><ol>
-            {ps.map((p) => {
-              const valor = p.progresso;
-              return (
-                <li key={p.usuario_id} className="border-b py-3.5" style={{ borderColor: `color-mix(in srgb, ${pal.texto} 18%, transparent)` }}>
-                  <span className="mb-2.5 flex items-center gap-2.5">
-                    <Avatar pessoa={p.pessoa ?? { id: p.usuario_id, usuario: null, nome: "?", foto: null }} tamanho={34} />
-                    <b className="min-w-0 flex-1 truncate text-[16px] font-semibold">{p.usuario_id === eu ? "você" : nomeDe(p.pessoa)}</b>
-                    <span className="flex-none text-[14px]">{num(valor)} {d.tipo === "bingo" ? "casas" : unidade[d.tipo][valor === 1 ? 0 : 1]}</span>
-                  </span>
-                  <span aria-hidden className="block h-2 overflow-hidden rounded-full" style={{ background: `color-mix(in srgb, ${pal.acento} 18%, transparent)` }}>
-                    <span className="block h-full" style={{ width: `${Math.min(100, (valor / d.meta) * 100)}%`, background: pal.acento }} />
-                  </span>
-                </li>
-              );
-            })}
-          </ol></section>
-        ) : null}
-
-        <div className="mt-3 flex flex-wrap gap-x-5" style={{ color: pal.acento }}>
-          {participo && atras ? <button type="button" className={botaoTexto} onClick={() => mandar("toque", `como vai o desafio "${d.titulo}"? ${d.config?.juntos ? `faltam ${num(Math.max(0, d.meta - total))} para o grupo` : `${resta <= 0 ? "é o último dia" : resta === 1 ? "falta 1 dia" : `faltam ${resta} dias`}`}. bora ler um pouco hoje?`, `${location.origin}/desafios/${d.id}`)}>{copiado === "toque" ? "mensagem copiada" : `dar um toque em ${nomeDe(atras.pessoa).split(" ")[0]}`}</button> : null}
-          {participo && d.codigo && resta >= 0 ? <button type="button" className={botaoTexto} onClick={convidar}>{copiado === "convite" ? "convite copiado" : `convidar, código ${d.codigo}`}</button> : null}
-        </div>
-        {!participo && resta >= 0 ? <button type="button" onClick={async () => { await entrarNoDesafio(d.id); consulta.recarregar(); }} className="mt-3 h-12 rounded-full px-6 text-[15px] font-semibold" style={{ background: pal.acento, color: pal.fundo }}>entrar no desafio</button> : null}
+      </dl>
+      {d.config?.lista?.length ? (
+        <ul className="mt-3 space-y-1 text-sm">
+          {d.config.lista.map((l) => (
+            <li key={l} className="border-b border-linha pb-1">
+              • {l}
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      <Link
+        href="/desafios/ajuda"
+        className="mt-3 block text-sm font-semibold text-bordo"
+      >
+        Como funcionam os desafios? →
+      </Link>
+    </Secao>
+  );
+}
+function Detalhe() {
+  const { id } = useParams<{ id: string }>(),
+    router = useRouter(),
+    eu = useMeuId(),
+    livros = usePerfil((s) => s.livros),
+    escuro = useModoEscuro();
+  const [casa, setCasa] = useState<string | null>(null),
+    [feedback, setFeedback] = useState(""),
+    [ocupado, setOcupado] = useState(false),
+    [copiado, setCopiado] = useState(false);
+  const consulta = useConsulta(async () => {
+    const r = await detalheDesafio(id);
+    const novos = await sincronizarMeuProgresso(
+      r.desafios,
+      r.participo,
+      usePerfil.getState().livros,
+      concluidosVistos(),
+    );
+    return { ...(await detalheDesafio(id)), novos };
+  }, [id, eu, livros]);
+  const d = consulta.dados?.desafios.find((x) => x.id === id);
+  const dono = !!d && d.criado_por === eu;
+  const solicitacoes = useConsulta(
+    () => (dono ? solicitacoesDoDesafio(id) : Promise.resolve([])),
+    [dono, id, eu],
+  );
+  useEffect(() => {
+    const x = consulta.dados?.novos?.[0];
+    if (!x) return;
+    marcarConcluidos([x.id]);
+    celebrar({
+      tipo: "desafio",
+      titulo: x.titulo,
+      desafioId: x.id,
+      desafioMeta: x.meta,
+      desafioUnidade:
+        x.tipo === "minutos"
+          ? "minutos"
+          : x.tipo === "dias"
+            ? "dias"
+            : x.tipo === "paginas"
+              ? "páginas"
+              : x.tipo === "bingo"
+                ? "casas"
+                : "livros",
+    });
+  }, [consulta.dados]);
+  if (consulta.erro)
+    return (
+      <div className="p-5">
+        <ErroOuFalta erro={consulta.erro} onTentar={consulta.recarregar} />
       </div>
+    );
+  if (!consulta.dados) return <Carregamento painel texto="abrindo desafio…" />;
+  if (!d)
+    return (
+      <div className="mx-auto max-w-lg p-6">
+        <h1 className="font-revista text-2xl">desafio indisponível</h1>
+        <p className="mt-2 text-sm text-cinza">
+          Ele pode ser privado ou você precisa de um convite para entrar.
+        </p>
+        <Link href="/desafios" className="mt-4 block font-semibold text-bordo">
+          voltar aos desafios
+        </Link>
+      </div>
+    );
+  const participo = consulta.dados.participo.has(id),
+    estado = prazoDoDesafio(d),
+    ativo = estado === "ativo",
+    aberto = ativo || estado === "agendado",
+    concluido = !!d.meuParticipante?.concluido_em;
+  const meu = calcularProgresso(d, livros),
+    total = participo ? progressoTotal(d, meu.progresso) : 0,
+    ritmo =
+      participo && ativo && !concluido ? ritmoPara(d, total, livros) : null;
+  const pessoas = consulta.dados.participantes
+    .filter((p) => p.desafio_id === id)
+    .map((p) => (p.usuario_id === eu ? { ...p, progresso: meu.progresso } : p))
+    .sort((a, b) => b.progresso - a.progresso);
+  const variante = temaApp(d.config?.tema)?.[escuro ? "escuro" : "claro"],
+    base = paletaDe(COR_DO_DESAFIO[d.tipo], escuro ? "escuro" : "claro"),
+    pal = variante
+      ? {
+          fundo: variante.fundo,
+          texto: variante.texto,
+          acento: variante.primaria,
+        }
+      : base;
+  const casas = casasPara(d.config),
+    selecionada = casas.find((c) => c.id === casa),
+    candidatos =
+      selecionada && participo ? livrosParaCasa(d, selecionada.id, livros) : [],
+    sugeridos =
+      selecionada && participo
+        ? sugestoesPara(selecionada.id, livros, d.config).slice(0, 4)
+        : [];
+  const sugestoes =
+    participo && ativo ? livrosQueServem(d, livros).slice(0, 4) : [];
+  const livrosContados =
+    d.config?.filtro === "autor-novo"
+      ? meu.contaram.filter(
+          (l, i, a) =>
+            a.findIndex(
+              (x) =>
+                x.autor.trim().toLowerCase() === l.autor.trim().toLowerCase(),
+            ) === i,
+        )
+      : meu.contaram;
 
-      <div className="flex-1 space-y-7 rounded-t-3xl bg-creme px-5 pt-6 pb-28 text-ameixa lg:rounded-none lg:p-8">
-        {casaAberta ? (
-          <section aria-live="polite">
-            <h2 className="mb-3 text-[17px] font-semibold">{sugestoes.length ? `da sua estante, para "${casaAberta.texto}"` : `nenhum livro da sua estante serve para "${casaAberta.texto}"`}</h2>
-            {sugestoes.length ? (
-              <ul className="space-y-3">
-                {sugestoes.map((l) => (
-                  <li key={l.id}>
-                    <Link href={`/livro/${l.id}`} className="flex items-center gap-3">
-                      <CapaLivro titulo="" capa={l.capa} cor={corDoLivro(l.id)} className="w-10" />
-                      <span className="min-w-0 flex-1"><span className="line-clamp-2 font-revista text-[17px] leading-tight">{tituloLimpo(l.titulo)}</span><span className="block truncate text-[13px] text-cinza">{l.autor}{l.paginas ? `, ${l.paginas} páginas` : ""}</span></span>
-                      <span className="flex-none text-[14px] font-semibold text-bordo">{l.status === "lendo" ? "lendo" : "abrir"}</span>
+  async function acao(f: () => Promise<void>) {
+    if (ocupado) return;
+    setOcupado(true);
+    setFeedback("");
+    try {
+      await f();
+      consulta.recarregar();
+      solicitacoes.recarregar();
+    } catch (e) {
+      setFeedback(
+        e instanceof Error
+          ? e.message
+          : "Não foi possível realizar a ação. Tente novamente.",
+      );
+    } finally {
+      setOcupado(false);
+    }
+  }
+  function entrar() {
+    void acao(async () => {
+      const r = await entrarNoDesafio(id);
+      setFeedback(mensagemEntrada(r));
+    });
+  }
+  function marcar(c: string, l: string | null) {
+    if (!d) return;
+    void acao(async () => {
+      await marcarCasaDoBingo(d, c, l, livros);
+      setFeedback(l ? "Livro associado à casa." : "Associação removida.");
+    });
+  }
+  async function compartilhar() {
+    if (!d) return;
+    const url = d.codigo
+      ? `${location.origin}/desafios?codigo=${d.codigo}`
+      : `${location.origin}/desafios/${d.id}`;
+    try {
+      if (navigator.share)
+        await navigator.share({
+          title: d.titulo,
+          text: "bora ler junto no bookside?",
+          url,
+        });
+      else {
+        await navigator.clipboard.writeText(url);
+        setCopiado(true);
+        setTimeout(() => setCopiado(false), 2500);
+      }
+    } catch {
+      /* cancelamento */
+    }
+  }
+  const podeEntrar =
+    aberto &&
+    (d.aceitar_apos_inicio !== false ||
+      estado === "agendado" ||
+      d.inicio === diaHoje()) &&
+    (!d.limite_participantes ||
+      (d.numeroParticipantes ?? 0) < d.limite_participantes);
+  return (
+    <main className="mx-auto w-full max-w-[1150px] px-5 pb-20 pt-5 lg:px-8 lg:pt-8">
+      <header className="mb-4 flex items-center justify-between">
+        <Link
+          href="/desafios"
+          className="min-h-10 text-sm font-semibold text-bordo"
+        >
+          ← desafios
+        </Link>
+        {dono && !d.cancelado_em ? (
+          <Link
+            href={`/desafios/${id}/editar`}
+            className="min-h-10 text-sm font-semibold text-bordo"
+          >
+            editar desafio
+          </Link>
+        ) : null}
+      </header>
+      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+        <div className="min-w-0 space-y-5">
+          <section
+            className="rounded-3xl p-5 lg:p-7"
+            style={{ background: pal.fundo, color: pal.texto }}
+          >
+            <div className="flex items-center gap-2 text-xs font-semibold">
+              <span className="rounded-full border border-current/30 px-3 py-1">
+                {nomesDeVisibilidade[visibilidadeDe(d)]}
+              </span>
+              <span>
+                {d.config?.juntos
+                  ? "meta coletiva"
+                  : d.visibilidade === "privado"
+                    ? "pessoal"
+                    : "meta individual"}
+              </span>
+            </div>
+            <div className="mt-5 flex items-start justify-between gap-4">
+              <div className="min-w-0">
+                <h1 className="break-words font-revista text-[32px] leading-tight lg:text-[42px]">
+                  {d.titulo}
+                </h1>
+                {d.descricao ? (
+                  <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-relaxed">
+                    {d.descricao}
+                  </p>
+                ) : null}
+                <p className="mt-3 text-sm">
+                  {estado === "cancelado"
+                    ? "cancelado"
+                    : estado === "agendado"
+                      ? `começa em ${dia(d.inicio)}`
+                      : estado === "encerrado"
+                        ? `terminou em ${dia(d.fim)}`
+                        : diasRestantes(d.fim) === 0
+                          ? "último dia"
+                          : `até ${dia(d.fim)}`}
+                </p>
+              </div>
+              <SeloIlustrado
+                d={d}
+                progresso={concluido ? undefined : total}
+                marcadas={participo ? meu.bingo : undefined}
+                carimbo={
+                  concluido
+                    ? new Date(d.meuParticipante!.concluido_em!)
+                        .toLocaleDateString("pt-BR", { month: "short" })
+                        .replace(".", "")
+                    : undefined
+                }
+                apagado={!concluido && !aberto}
+                className="w-[80px] flex-none rotate-3 lg:w-[105px]"
+              />
+            </div>
+            <div className="mt-5 border-t border-current/20 pt-4">
+              <p
+                className="text-[40px] leading-none font-medium tracking-tight"
+                style={{ color: pal.acento }}
+              >
+                {participo ? `${num(total)} de ${num(d.meta)}` : num(d.meta)}
+              </p>
+              <p className="mt-1 text-sm">
+                {d.config?.filtro === "autor-novo"
+                  ? "autores novos"
+                  : unidade[d.tipo][d.meta === 1 ? 0 : 1]}{" "}
+                · {d.numeroParticipantes ?? pessoas.length} participante(s)
+                {concluido ? " · concluído" : ""}
+              </p>
+              {participo ? (
+                <div
+                  role="progressbar"
+                  aria-label="Progresso"
+                  aria-valuenow={Math.min(
+                    100,
+                    Math.round((total / d.meta) * 100),
+                  )}
+                  className="mt-3 h-2 overflow-hidden rounded-full"
+                  style={{
+                    background: `color-mix(in srgb, ${pal.acento} 18%, transparent)`,
+                  }}
+                >
+                  <div
+                    className="h-full rounded-full"
+                    style={{
+                      background: pal.acento,
+                      width: `${Math.min(100, (100 * total) / d.meta)}%`,
+                    }}
+                  />
+                </div>
+              ) : null}
+            </div>
+            {!participo ? (
+              <div className="mt-5">
+                {d.solicitacaoPendente ? (
+                  <>
+                    <p className="text-sm font-semibold">
+                      Sua solicitação está aguardando aprovação.
+                    </p>
+                    <button
+                      type="button"
+                      disabled={ocupado}
+                      onClick={() =>
+                        void acao(async () => retirarSolicitacao(id))
+                      }
+                      className="mt-2 min-h-10 text-sm font-semibold underline"
+                    >
+                      retirar solicitação
+                    </button>
+                  </>
+                ) : podeEntrar ? (
+                  <button
+                    type="button"
+                    disabled={ocupado}
+                    onClick={entrar}
+                    className="min-h-12 w-full rounded-full px-4 font-semibold disabled:opacity-50"
+                    style={{ background: pal.acento, color: pal.fundo }}
+                  >
+                    {d.entrada === "aprovacao"
+                      ? "solicitar participação"
+                      : "participar do desafio"}
+                  </button>
+                ) : (
+                  <p className="text-sm font-semibold">
+                    Inscrições indisponíveis.
+                  </p>
+                )}
+              </div>
+            ) : null}
+          </section>
+          {feedback ? (
+            <p
+              role="status"
+              className="rounded-xl border border-linha bg-creme-quente p-3 text-sm text-bordo"
+            >
+              {feedback}
+            </p>
+          ) : null}
+          {participo && d.tipo === "bingo" ? (
+            <Secao titulo="a sua cartela">
+              <p className="mb-3 text-sm text-cinza">
+                Toque em uma casa para ver o critério, livros elegíveis e
+                sugestões.
+              </p>
+              <ul className="grid grid-cols-3 gap-2">
+                {casas.map((c) => {
+                  const l = meu.casas?.[c.id];
+                  return (
+                    <li key={c.id}>
+                      <button
+                        type="button"
+                        aria-pressed={casa === c.id}
+                        onClick={() =>
+                          setCasa((x) => (x === c.id ? null : c.id))
+                        }
+                        className={`relative flex aspect-[.84] w-full flex-col justify-end overflow-hidden rounded-lg border-2 text-left ${casa === c.id ? "border-bordo" : "border-linha"}`}
+                      >
+                        {l ? (
+                          <>
+                            <CapaLivro
+                              titulo=""
+                              capa={l.capa}
+                              cor={corDoLivro(l.id)}
+                              className="absolute inset-0 !aspect-auto size-full !rounded-none !shadow-none"
+                            />
+                            <span className="relative w-full bg-[#272725]/90 p-2 text-[11px] leading-snug text-white">
+                              ✓ {c.texto}
+                            </span>
+                          </>
+                        ) : (
+                          <>
+                            <span className="absolute inset-0 grid place-items-center text-2xl text-bordo/50">
+                              +
+                            </span>
+                            <span className="relative p-2 text-[12px] font-semibold leading-snug text-ameixa">
+                              {c.texto}
+                            </span>
+                          </>
+                        )}
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+              {selecionada ? (
+                <div className="mt-4 rounded-xl border border-linha p-3">
+                  <h3 className="font-revista text-xl">{selecionada.texto}</h3>
+                  {meu.casas?.[selecionada.id] ? (
+                    <p className="mt-1 text-sm text-cinza">
+                      Registrado:{" "}
+                      {tituloLimpo(meu.casas[selecionada.id].titulo)}
+                    </p>
+                  ) : null}
+                  {ativo ? (
+                    <>
+                      <p className="mt-2 text-sm text-cinza">
+                        {selecionada.manual
+                          ? "Confirme um livro que atende a esse critério."
+                          : "Selecione uma leitura concluída que atende à regra."}
+                      </p>
+                      {candidatos.length ? (
+                        <ul className="mt-2 divide-y divide-linha">
+                          {candidatos.map((l) => (
+                            <li
+                              key={l.id}
+                              className="flex items-center gap-2 py-2"
+                            >
+                              <CapaLivro
+                                titulo=""
+                                capa={l.capa}
+                                cor={corDoLivro(l.id)}
+                                className="w-9 flex-none"
+                              />
+                              <span className="min-w-0 flex-1 text-sm">
+                                {tituloLimpo(l.titulo)}
+                              </span>
+                              <button
+                                type="button"
+                                disabled={ocupado}
+                                onClick={() => marcar(selecionada.id, l.id)}
+                                className="min-h-10 text-xs font-semibold text-bordo"
+                              >
+                                {meu.casas?.[selecionada.id]?.id === l.id
+                                  ? "confirmado"
+                                  : "confirmar"}
+                              </button>
+                            </li>
+                          ))}
+                        </ul>
+                      ) : (
+                        <p className="mt-2 text-sm text-cinza">
+                          Ainda não há uma leitura concluída que possa preencher
+                          esta casa.
+                        </p>
+                      )}
+                      {d.meuParticipante?.detalhe?.bingoManual?.[
+                        selecionada.id
+                      ] ? (
+                        <button
+                          type="button"
+                          disabled={ocupado}
+                          onClick={() => marcar(selecionada.id, null)}
+                          className="mt-2 min-h-10 text-sm font-semibold text-bordo"
+                        >
+                          remover associação manual
+                        </button>
+                      ) : null}
+                      {sugeridos.length ? (
+                        <div className="mt-3">
+                          <p className="text-xs font-semibold text-cinza">
+                            da sua estante
+                          </p>
+                          {sugeridos.map((l) => (
+                            <Link
+                              key={l.id}
+                              href={`/livro/${l.id}`}
+                              className="flex min-h-11 items-center gap-2 text-sm text-bordo"
+                            >
+                              <CapaLivro
+                                titulo=""
+                                capa={l.capa}
+                                cor={corDoLivro(l.id)}
+                                className="w-7"
+                              />
+                              <span className="flex-1">
+                                {tituloLimpo(l.titulo)}
+                              </span>
+                              ›
+                            </Link>
+                          ))}
+                        </div>
+                      ) : null}
+                      <Link
+                        href="/buscar"
+                        className="mt-2 block text-sm font-semibold text-bordo"
+                      >
+                        buscar outro livro →
+                      </Link>
+                    </>
+                  ) : null}
+                </div>
+              ) : null}
+            </Secao>
+          ) : d.tipo === "bingo" && !participo ? (
+            <Secao titulo="a cartela do desafio">
+              <div className="grid grid-cols-3 gap-2">
+                {casas.map((c) => (
+                  <p
+                    key={c.id}
+                    className="grid min-h-20 place-items-center rounded-lg border border-linha p-2 text-center text-xs"
+                  >
+                    {c.texto}
+                  </p>
+                ))}
+              </div>
+            </Secao>
+          ) : null}
+          {participo && d.tipo !== "bingo" ? (
+            <Secao titulo="o que já contou">
+              {livrosContados.length ? (
+                <ul className="grid grid-cols-4 gap-2 sm:grid-cols-6">
+                  {livrosContados.map((l, i) => (
+                    <li key={`${l.id}-${i}`}>
+                      <Link
+                        href={`/livro/${l.id}`}
+                        aria-label={tituloLimpo(l.titulo)}
+                      >
+                        <CapaLivro
+                          titulo={tituloLimpo(l.titulo)}
+                          capa={l.capa}
+                          cor={corDoLivro(l.id)}
+                          className="w-full"
+                        />
+                        <p className="mt-1 line-clamp-2 text-xs text-cinza">
+                          {tituloLimpo(l.titulo)}
+                        </p>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-sm text-cinza">
+                  {d.tipo === "dias" || d.tipo === "minutos"
+                    ? "Suas sessões de leitura registradas alimentam este progresso."
+                    : "As leituras elegíveis aparecem aqui conforme você registra."}
+                </p>
+              )}
+            </Secao>
+          ) : null}
+          {participo && ativo ? (
+            <Secao titulo="registrar progresso">
+              <p className="text-sm leading-relaxed text-cinza">
+                Registre na estante ou no foco; a Bookside atualiza o desafio
+                com os dados que atendem às regras.{" "}
+                {d.tipo === "bingo"
+                  ? "As casas personalizadas são confirmadas na cartela."
+                  : ""}
+              </p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <Link
+                  href="/estantes"
+                  className="inline-flex min-h-11 items-center rounded-full bg-bordo px-4 text-sm font-semibold text-creme"
+                >
+                  abrir estante
+                </Link>
+                <Link
+                  href="/foco"
+                  className="inline-flex min-h-11 items-center rounded-full border border-linha px-4 text-sm font-semibold text-bordo"
+                >
+                  modo foco
+                </Link>
+                <button
+                  type="button"
+                  disabled={ocupado}
+                  onClick={() => void acao(async () => {})}
+                  className={secundario}
+                >
+                  atualizar progresso
+                </button>
+              </div>
+              {sugestoes.length ? (
+                <div className="mt-4">
+                  <p className="text-xs font-semibold text-cinza">
+                    livros da sua estante que podem contar
+                  </p>
+                  {sugestoes.map((l) => (
+                    <Link
+                      key={l.id}
+                      href={`/livro/${l.id}`}
+                      className="mt-2 flex items-center gap-3 text-sm font-semibold text-bordo"
+                    >
+                      <CapaLivro
+                        titulo=""
+                        capa={l.capa}
+                        cor={corDoLivro(l.id)}
+                        className="w-10"
+                      />
+                      <span className="flex-1">{tituloLimpo(l.titulo)}</span>›
                     </Link>
+                  ))}
+                </div>
+              ) : null}
+            </Secao>
+          ) : null}
+        </div>
+        <aside className="min-w-0 space-y-5">
+          {ritmo ? (
+            <Secao titulo="para terminar a tempo">
+              <p className="font-revista text-2xl text-bordo">{ritmo.ritmo}</p>
+              <p className="mt-1 text-sm text-cinza">{ritmo.como}</p>
+            </Secao>
+          ) : null}
+          <Regras d={d} />
+          {participo && d.config?.juntos ? (
+            <Secao titulo="sua contribuição">
+              <p className="font-revista text-2xl text-bordo">
+                {num(meu.progresso)}
+              </p>
+              <p className="text-sm text-cinza">
+                Outras pessoas contribuíram com {num(d.outros ?? 0)}.
+              </p>
+            </Secao>
+          ) : null}
+          {participo || dono ? (
+            <Secao
+              titulo={
+                d.mostrar_ranking === false
+                  ? "participantes"
+                  : "quem está lendo junto"
+              }
+            >
+              {d.mostrar_ranking === false && !dono ? (
+                <p className="text-sm text-cinza">
+                  O progresso individual dos outros participantes é privado.
+                </p>
+              ) : (
+                <ul className="divide-y divide-linha">
+                  {pessoas.map((p) => (
+                    <li
+                      key={p.usuario_id}
+                      className="flex items-center gap-2 py-2"
+                    >
+                      <Avatar pessoa={p.pessoa ?? null} tamanho={30} />
+                      <span className="min-w-0 flex-1 truncate text-sm font-semibold">
+                        {p.usuario_id === eu ? "você" : nomeDe(p.pessoa)}
+                      </span>
+                      <span className="text-xs text-cinza">
+                        {num(p.progresso)} {p.concluido_em ? "✓" : ""}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {aberto &&
+              ((d.codigo && dono) ||
+                visibilidadeDe(d) === "publico" ||
+                visibilidadeDe(d) === "clube") ? (
+                <button
+                  type="button"
+                  onClick={() => void compartilhar()}
+                  className={secundario + " mt-3 w-full"}
+                >
+                  {copiado ? "link copiado" : "compartilhar convite"}
+                  {d.codigo && dono ? ` · ${d.codigo}` : ""}
+                </button>
+              ) : null}
+            </Secao>
+          ) : null}
+          {dono && solicitacoes.erro ? (
+            <ErroOuFalta
+              erro={solicitacoes.erro}
+              onTentar={solicitacoes.recarregar}
+            />
+          ) : null}
+          {dono && !!solicitacoes.dados?.length ? (
+            <Secao titulo="solicitações de entrada">
+              <ul className="space-y-3">
+                {solicitacoes.dados.map((s) => (
+                  <li
+                    key={s.usuario_id}
+                    className="rounded-xl border border-linha p-3"
+                  >
+                    <div className="flex items-center gap-2">
+                      <Avatar pessoa={s.pessoa ?? null} tamanho={30} />
+                      <b className="text-sm">{nomeDe(s.pessoa)}</b>
+                    </div>
+                    <div className="mt-2 flex gap-2">
+                      <button
+                        type="button"
+                        disabled={ocupado || !aberto}
+                        onClick={() =>
+                          void acao(async () =>
+                            responderSolicitacao(id, s.usuario_id, true),
+                          )
+                        }
+                        className={botao + " flex-1"}
+                      >
+                        aceitar
+                      </button>
+                      <button
+                        type="button"
+                        disabled={ocupado}
+                        onClick={() =>
+                          void acao(async () =>
+                            responderSolicitacao(id, s.usuario_id, false),
+                          )
+                        }
+                        className={secundario + " flex-1"}
+                      >
+                        recusar
+                      </button>
+                    </div>
                   </li>
                 ))}
               </ul>
-            ) : <Link href="/buscar" className="flex min-h-11 w-fit items-center text-[15px] font-semibold text-bordo">procurar um livro</Link>}
-          </section>
-        ) : d.tipo === "bingo" && participo && !completo && resta >= 0 ? <p className="text-[15px]">toque numa casa vazia para ver o que da sua estante serve.</p> : null}
-
-        {ritmo ? (
-          <section>
-            <Titulo>para terminar a tempo</Titulo>
-            <p className="mt-1.5 text-[26px] leading-tight font-medium tracking-[-.02em] text-bordo">{ritmo.ritmo}</p>
-            <p className="mt-1.5 text-[14px] leading-relaxed text-cinza">{ritmo.como}</p>
-          </section>
-        ) : null}
-
-        {meu.contaram.length && d.tipo !== "bingo" && !emLugares ? (
-          <section>
-            <Titulo className="mb-2">{ps.length > 1 ? "seus livros que contaram" : "livros que contaram"}</Titulo>
-            <Capas livros={meu.contaram} largura="w-16" />
-          </section>
-        ) : null}
-
-        <div>
-          <p className="text-[14px] leading-relaxed text-cinza">{regra(d)}{d.config?.juntos ? " o que cada pessoa lê soma numa meta só." : ps.length > 1 ? " cada pessoa tem a própria meta." : ""} de {dia(d.inicio)} a {dia(d.fim)}.</p>
-          {participo ? (
-            <p className="mt-2 flex gap-5 text-[13px] font-semibold text-bordo">
-              <button type="button" className="min-h-11" onClick={async () => { if (!confirm("sair deste desafio?")) return; await sairDoDesafio(d.id); router.push("/desafios"); }}>sair</button>
-              {d.criado_por === eu ? <button type="button" className="min-h-11" onClick={async () => { if (!confirm("apagar o desafio para todo mundo?")) return; await apagarDesafio(d.id); router.push("/desafios"); }}>apagar desafio</button> : null}
-            </p>
+            </Secao>
           ) : null}
-        </div>
+          {participo || dono ? (
+            <Secao titulo="gerenciar desafio">
+              <div className="flex flex-col gap-2">
+                {dono && !d.cancelado_em ? (
+                  <Link
+                    href={`/desafios/${id}/editar`}
+                    className="inline-flex min-h-11 items-center font-semibold text-bordo"
+                  >
+                    editar informações e permissões →
+                  </Link>
+                ) : null}
+                {participo && !dono ? (
+                  <button
+                    type="button"
+                    disabled={ocupado}
+                    onClick={() => {
+                      if (
+                        confirm(
+                          "Sair do desafio? Sua participação e selo serão removidos.",
+                        )
+                      )
+                        void acao(async () => {
+                          await sairDoDesafio(id);
+                          router.push("/desafios");
+                        });
+                    }}
+                    className="min-h-11 text-left text-sm font-semibold text-bordo"
+                  >
+                    sair do desafio
+                  </button>
+                ) : null}
+                {dono && aberto ? (
+                  <button
+                    type="button"
+                    disabled={ocupado}
+                    onClick={() => {
+                      if (
+                        confirm(
+                          "Cancelar o desafio para todos? O histórico será preservado.",
+                        )
+                      )
+                        void acao(async () => cancelarDesafio(id));
+                    }}
+                    className="min-h-11 text-left text-sm font-semibold text-bordo"
+                  >
+                    cancelar desafio
+                  </button>
+                ) : null}
+                {dono ? (
+                  <button
+                    type="button"
+                    disabled={ocupado}
+                    onClick={() => {
+                      if (
+                        confirm(
+                          "Apagar este desafio e todo o histórico de todos os participantes? Esta ação não pode ser desfeita.",
+                        )
+                      )
+                        void acao(async () => {
+                          await apagarDesafio(id);
+                          router.push("/desafios");
+                        });
+                    }}
+                    className="min-h-11 text-left text-sm font-semibold text-bordo"
+                  >
+                    apagar definitivamente
+                  </button>
+                ) : null}
+              </div>
+            </Secao>
+          ) : null}
+        </aside>
       </div>
-    </div>
+    </main>
   );
 }
-
 export default function DesafioPage() {
   return (
-    <AppShell aba="clubes">
-      <div className="flex flex-1 flex-col font-sans lg:bg-jornal lg:px-12 lg:py-8">
-        <div className="mx-auto flex w-full max-w-[1080px] flex-1 flex-col lg:flex-none"><ComConta><Detalhe /></ComConta></div>
-      </div>
+    <AppShell aba="inicio" menuCelular={false}>
+      <ComConta>
+        <Detalhe />
+      </ComConta>
     </AppShell>
   );
 }

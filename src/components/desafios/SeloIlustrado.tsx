@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, type ReactNode } from "react";
-import { casasDoBingo, type ConfigDesafio, type TipoDesafio } from "@/lib/desafios";
+import { casasPara, type ConfigDesafio, type TipoDesafio } from "@/lib/desafios";
 
 /*
  * Os selos ilustrados dos desafios. Cada tipo tem um desenho que se completa
@@ -31,7 +31,7 @@ function Peca({ feita, proxima, cor, traco, children }: { feita: boolean; proxim
   return feita ? <g fill={cor}>{children}</g> : <g fill="none" stroke={traco} strokeWidth="1.2" strokeDasharray="3 2.2" className={proxima ? "motion-safe:animate-pulse" : "opacity-70"}>{children}</g>;
 }
 
-function Desenho({ arte, meta, feito, marcadas, id }: { arte: Arte; meta: number; feito: number; marcadas?: string[]; id: string }) {
+function Desenho({ arte, meta, feito, marcadas, id, config }: { arte: Arte; meta: number; feito: number; marcadas?: string[]; id: string; config?: ConfigDesafio | null }) {
   const parte = meta ? Math.min(1, feito / meta) : 0;
   // metas pequenas têm uma peça por unidade; nas grandes, o desenho é proporcional
   const pecas = (max: number) => {
@@ -73,7 +73,7 @@ function Desenho({ arte, meta, feito, marcadas, id }: { arte: Arte; meta: number
   }
   if (arte === "bingo") {
     const cores = [BORDO, PAPEL, AZUL, PAPEL, MANTEIGA, BORDO, CITRICO, PAPEL, BORDO];
-    return casasDoBingo.map((c, i) => {
+    return casasPara(config).map((c, i) => {
       const x = 17 + (i % 3) * 23, y = 28 + Math.floor(i / 3) * 23;
       const ok = marcadas ? marcadas.includes(c.id) : i < feito;
       return (
@@ -182,7 +182,7 @@ export function SeloIlustrado({ d, progresso, marcadas, carimbo, apagado, classN
       <rect width="100" height="124" fill="#fffdf8" mask={`url(#${id})`} />
       <svg x="7" y="7" width="86" height="110" viewBox="4 8 92 108" preserveAspectRatio="xMidYMid slice">
         <rect x="-20" y="-20" width="140" height="170" fill={FUNDO[arte]} />
-        <Desenho arte={arte} meta={d.meta} feito={progresso ?? d.meta} marcadas={marcadas} id={id} />
+        <Desenho arte={arte} meta={d.meta} feito={progresso ?? d.meta} marcadas={marcadas} id={id} config={d.config} />
       </svg>
       {carimbo ? (
         <g transform="translate(72 97) rotate(-14)" fill="none" stroke={tinta} opacity=".9">

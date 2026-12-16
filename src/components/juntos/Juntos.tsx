@@ -10,7 +10,7 @@ import { totalDe, naLeitura, pctDe, encerrada, dataCurta, type Coread } from "@/
 import { ConvitesDoInicio } from "@/components/coread/LerJunto";
 import { FileiraLeituras } from "@/components/coread/FileiraLeituras";
 import { CartaoDesafio } from "@/components/desafios/CartaoDesafio";
-import { diasRestantes, meusDesafios } from "@/lib/desafios";
+import { prazoDoDesafio, meusDesafios } from "@/lib/desafios";
 import { usePerfil } from "@/lib/perfil-store";
 import { ComConta, ErroOuFalta } from "@/components/social/Estados";
 import { Titulo } from "@/components/ui/Titulo";
@@ -273,7 +273,7 @@ function Clubes() {
 function Desafios() {
   const eu = useMeuId(), livros = usePerfil(s => s.livros);
   const consulta = useConsulta(meusDesafios, [eu]), dados = consulta.dados;
-  const disponiveis = (dados?.desafios ?? []).filter(d => diasRestantes(d.fim) >= 0);
+  const disponiveis = (dados?.desafios ?? []).filter(d => ["ativo","agendado"].includes(prazoDoDesafio(d)));
   const meus = disponiveis.filter(d => dados?.participo.has(d.id) && !dados.participantes.some(p => p.desafio_id === d.id && p.usuario_id === eu && p.concluido_em));
   const clubes = disponiveis.filter(d => !dados?.participo.has(d.id) && d.clube_id);
   const card = (d: typeof disponiveis[number]) => <li key={d.id}><CartaoDesafio d={d} pessoas={dados?.participantes.filter(p => p.desafio_id === d.id) ?? []} livros={livros} eu={eu} participo={!!dados?.participo.has(d.id)} /></li>;

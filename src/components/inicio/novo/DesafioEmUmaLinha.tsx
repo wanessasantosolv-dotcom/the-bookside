@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { calcularProgresso, diasRestantes, meusDesafios, progressoTotal, unidade } from "@/lib/desafios";
+import { calcularProgresso, diasRestantes, prazoDoDesafio, meusDesafios, progressoTotal, unidade } from "@/lib/desafios";
 import { usePerfil } from "@/lib/perfil-store";
 import { useConsulta, useMeuId } from "@/lib/social";
 
@@ -12,7 +12,7 @@ export function DesafioEmUmaLinha({ className = "" }: { className?: string }) {
   const consulta = useConsulta(meusDesafios, [eu]);
   const dados = consulta.dados;
   // já vêm ordenados pelo fim do prazo
-  const d = dados?.desafios.find((x) => dados.participo.has(x.id) && diasRestantes(x.fim) >= 0 && !dados.participantes.some((p) => p.desafio_id === x.id && p.usuario_id === eu && p.concluido_em));
+  const d = dados?.desafios.find((x) => dados.participo.has(x.id) && prazoDoDesafio(x) === "ativo" && !dados.participantes.some((p) => p.desafio_id === x.id && p.usuario_id === eu && p.concluido_em));
   if (!d) return null;
   const total = progressoTotal(d, calcularProgresso(d, livros).progresso);
   const dias = diasRestantes(d.fim);
