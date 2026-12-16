@@ -21,6 +21,7 @@ import { calcularNumeros, generoDoLivro, numero } from "@/lib/numeros";
 import { usePerfil, type LivroSalvo } from "@/lib/perfil-store";
 import { useConsulta, useMeuId } from "@/lib/social";
 import { Titulo } from "@/components/ui/Titulo";
+import { MenuSecoes } from "@/components/ui/MenuSecoes";
 import { Compartilhar } from "./Compartilhar";
 import { Corrigir } from "./Corrigir";
 import { DetalhePaises, marcantesDoAno, type GeneroLido, type PaisLido } from "./Detalhes";
@@ -66,14 +67,26 @@ function MemoriasDaJornada({ ano, atual, total, livros, meses }: { ano: number; 
   const escuro = useModoEscuro();
   const revistas = meses.filter((m) => m.startsWith(String(ano))).slice(0, 3);
   return (
-    <div className="grid min-w-0 gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-8">
-      <BannerAno href={`/retrospectivas/${ano}`} inicio={`seu ${ano}`} rotulo={ano === atual ? "ver retrospectiva · até agora" : "ver retrospectiva"} className="min-h-[72px] self-start lg:min-h-[96px]" />
-      <div className="min-w-0">
-        <div className="mb-3 flex items-center justify-between gap-2">
+    <div className="grid min-w-0 gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:grid-rows-[minmax(0,1fr)_auto] lg:gap-x-8 lg:gap-y-4">
+      <BannerAno href={`/retrospectivas/${ano}`} inicio={`seu ${ano}`} rotulo={ano === atual ? "ver retrospectiva · até agora" : "ver retrospectiva"} className="min-h-[72px] self-start lg:hidden" />
+      <Link href={`/retrospectivas/${ano}`} className="group relative hidden min-h-[228px] min-w-0 flex-col justify-between overflow-hidden rounded-[20px] bg-[#232b48] p-6 text-[#f6f0e5] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f1dfa0] lg:col-start-1 lg:row-start-1 lg:flex">
+        <Estrela cor="#f1dfa0" className="pointer-events-none absolute -right-8 -top-8 size-[178px] opacity-[.12]" />
+        <span aria-hidden className="pointer-events-none absolute inset-0">
+          {[[78,48],[91,74],[55,10],[92,29],[67,85],[37,69]].map(([x,y],i) => <span key={i} className="absolute rounded-full bg-[#f1dfa0]" style={{left:`${x}%`,top:`${y}%`,width:i%2?2:4,height:i%2?2:4,opacity:.45}} />)}
+        </span>
+        <span className="relative flex items-center gap-2 text-[13px] text-[#f1dfa0]"><Estrela className="size-4 shrink-0" /> Retrospectiva {ano === atual ? "· até agora" : ano}</span>
+        <span className="relative my-4 block font-revista text-[clamp(29px,3.6vw,42px)] leading-[1.08] tracking-tight">seu {ano}<br /><i className="text-[#f1dfa0]">em livros.</i></span>
+        <span className="relative flex flex-wrap items-center justify-between gap-2">
+          <span className="text-[13px] text-[#f6f0e5]/85">{contar(total)}</span>
+          <span className="flex items-center gap-2 text-[13px] font-semibold text-[#f1dfa0]">ver retrospectiva <span aria-hidden className="grid size-9 place-items-center rounded-full bg-[#f1dfa0] text-[20px] text-[#232b48] transition-transform group-hover:translate-x-0.5">→</span></span>
+        </span>
+      </Link>
+      <section aria-label="Revistas literárias" className="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1">
+        <div className="mb-3 flex items-center justify-between gap-2 lg:mb-4">
           <h2 className="text-[17px] font-semibold text-[var(--j-texto)] lg:text-[20px]">Revistas literárias</h2>
           <Link href={`/journal?ano=${ano}`} className="flex min-h-11 shrink-0 items-center gap-1 text-[13px] font-semibold text-[var(--j-acc)]">Ver todas <SetaJornada /></Link>
         </div>
-        {revistas.length ? <ul className="grid grid-cols-3 gap-2 sm:gap-3">
+        {revistas.length ? <ul className="grid grid-cols-3 gap-2 sm:gap-3 lg:gap-4">
           {revistas.map((chave) => {
             const e = lerChave(chave)!;
             const previa = estadoDaEdicao(chave) === "previa";
@@ -81,25 +94,25 @@ function MemoriasDaJornada({ ano, atual, total, livros, meses }: { ano: number; 
             const lidos = todos.filter((l) => l.concluido);
             const pal = paletaDe(CORES_REVISTAS[e.mes % CORES_REVISTAS.length], escuro ? "escuro" : "claro");
             return <li key={chave} className="min-w-0">
-              <Link href={`/retrospectivas/${chave}`} className="group flex aspect-[3/4] min-h-[116px] max-h-[220px] flex-col justify-between overflow-hidden rounded-md p-2.5 pb-0 sm:p-3 sm:pb-0" style={{ background: pal.fundo, color: pal.texto }}>
+              <Link href={`/retrospectivas/${chave}`} className="group flex aspect-[3/4] min-h-[116px] max-h-[220px] flex-col justify-between overflow-hidden rounded-md p-2.5 pb-0 sm:p-3 sm:pb-0 lg:max-h-none lg:rounded-[10px] lg:p-4 lg:shadow-[0_6px_16px_-10px_#2b142066] lg:transition-transform lg:hover:-translate-y-1 lg:focus-visible:-translate-y-1" style={{ background: pal.fundo, color: pal.texto }}>
                 <span className="text-[10px] font-semibold">bookside</span>
                 <span className="min-w-0">
-                  <span className="block break-words font-revista text-[clamp(13px,4vw,23px)] leading-tight italic">{e.nome}</span>
+                  <span className="block break-words font-revista text-[clamp(13px,4vw,23px)] leading-tight italic lg:text-[clamp(19px,2.1vw,28px)]">{e.nome}</span>
                   <span className="block text-[11px] opacity-80">{previa ? "Prévia" : contar(lidos.length)}</span>
                 </span>
-                <span aria-hidden className="flex min-h-6 items-end -mb-3">
-                  {(lidos.length ? lidos : todos).slice(0, 3).map((l, i) => <CapaLivro key={`${l.id}-${i}`} titulo={tituloLimpo(l.titulo)} capa={l.capa} cor={corDoLivro(l.id)} className={`w-[38%] shrink-0 ${i ? "-ml-2" : ""}`} />)}
+                <span aria-hidden className="flex min-h-6 items-end -mb-3 lg:mb-0 lg:justify-start">
+                  {(lidos.length ? lidos : todos).slice(0, 3).map((l, i) => <CapaLivro key={`${l.id}-${i}`} titulo={tituloLimpo(l.titulo)} capa={l.capa} cor={corDoLivro(l.id)} className={`w-[38%] shrink-0 lg:w-[35%] ${i ? "-ml-2 lg:-ml-1.5" : ""}`} />)}
                 </span>
               </Link>
             </li>;
           })}
         </ul> : <p className="py-4 text-sm text-[var(--j-sec)]">Nenhuma edição registrada neste ano.</p>}
-        <Link href={`/caderno?ano=${ano}`} className="mt-6 flex min-h-[76px] items-center gap-3 rounded-xl border border-[var(--j-linha)] px-3 py-3 hover:bg-[var(--j-card)]">
-          <span className="grid size-11 flex-none place-items-center rounded-lg bg-[var(--j-ano)]"><IconeJornada id="caderno" /></span>
-          <span className="min-w-0 flex-1"><span className="block font-semibold text-[var(--j-texto)]">Meu caderninho</span><span className="block text-[13px] text-[var(--j-sec)]">Anotações e memórias de leitura</span></span>
-          <SetaJornada />
-        </Link>
-      </div>
+      </section>
+      <Link href={`/caderno?ano=${ano}`} className="flex min-h-[76px] items-center gap-3 rounded-xl border border-[var(--j-linha)] px-3 py-3 hover:bg-[var(--j-card)] lg:col-start-1 lg:row-start-2 lg:rounded-[16px] lg:bg-[var(--j-card)] lg:px-4 lg:py-4">
+        <span className="grid size-11 flex-none place-items-center rounded-lg bg-[var(--j-ano)] lg:size-12 lg:rounded-xl"><IconeJornada id="caderno" /></span>
+        <span className="min-w-0 flex-1"><span className="block font-semibold text-[var(--j-texto)]">Meu caderninho</span><span className="block text-[13px] text-[var(--j-sec)]">Anotações e memórias de leitura</span></span>
+        <SetaJornada />
+      </Link>
     </div>
   );
 }
@@ -447,9 +460,9 @@ export function JornadaEmFaixas({ de, naAba = false }: { de?: { livros: LivroSal
         </header>
         {organizada ? (
           <div className="mx-auto w-full max-w-[1080px] min-w-0 px-5 pb-8 lg:px-10">
-            <nav aria-label="Seções da jornada" className="mb-5 flex border-b border-[var(--j-linha)] lg:mb-7 lg:gap-8">
-              {ABAS_JORNADA.map((a) => <button key={a.id} type="button" aria-pressed={aba === a.id} onClick={() => trocarAba(a.id)} className={`-mb-px min-h-11 flex-1 whitespace-nowrap border-b-2 px-1 text-[13px] lg:flex-none lg:px-5 lg:text-[15px] ${aba === a.id ? "border-[var(--j-acc)] font-semibold text-[var(--j-acc)]" : "border-transparent font-medium text-[var(--j-sec)]"}`}>{a.nome}</button>)}
-            </nav>
+            <MenuSecoes rotulo="Seções da jornada" ativa={aba}
+              itens={ABAS_JORNADA.map(a => ({ ...a, onClick: () => trocarAba(a.id) }))}
+              className="mx-auto mb-5 max-w-[900px] [--menu-secao-texto:var(--j-texto)] [--menu-secao-suave:var(--j-sec)] [--menu-secao-acento:var(--j-acc)] lg:mb-7" />
             {aba === "ano" ? (
               <div className="grid min-w-0 items-start gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-8">
                 <div className="min-w-0">
