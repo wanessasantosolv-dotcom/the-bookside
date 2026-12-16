@@ -249,7 +249,7 @@ export default function EstanteAbertaPage() {
     <AppShell aba={estante.propria ? "listas" : "estantes"}>
       <SuaEstante>
       <AvisoRemovido />
-      <div className="flex flex-1 flex-col lg:px-14 lg:pt-10">
+      <div className="flex flex-1 flex-col lg:bg-jornal lg:px-14 lg:pt-10">
         <header className="flex items-center gap-2 px-4 pt-1 lg:px-0 lg:pt-0">
           <Voltar padrao={estante.propria ? "/listas" : "/estantes"} className="-ml-2 grid size-11 flex-none place-items-center text-bordo">
             <span className="sr-only">voltar</span>
@@ -387,7 +387,7 @@ export default function EstanteAbertaPage() {
               ) : null}
             </div>
           ) : vista === "estante" || vista === "leque" ? (
-            <div><div className={interior.movel?"border-[7px] rounded-sm pt-3":interior.compacto?"space-y-3":"space-y-7 sm:space-y-10"} style={interior.movel?{borderColor:material[2]}:undefined}>
+            <div><div className={interior.movel?"border-[7px] rounded-sm pt-3":interior.compacto?"space-y-3":"space-y-7 sm:space-y-10"} style={interior.movel?{borderColor:material[2],background:material[1]+"35",boxShadow:"inset 0 3px 12px "+material[3]+"44"}:undefined}>
               {Array.from({length:Math.ceil(visiveis.length/porAndar)},(_,k)=><FilaDaPrateleira key={k} livros={visiveis.slice(k*porAndar,(k+1)*porAndar)} altura={alturaCapa} face={face} acabamento={[material[1],material[2],material[3]]} integral />)}
             </div>{interior.paginas&&<div className="mt-4 flex justify-center items-center gap-4 text-sm"><button disabled={atual===0} onClick={()=>setPagina(atual-1)} className="min-h-11 disabled:opacity-30">‹ anterior</button>{atual+1} / {totalPaginas}<button disabled={atual+1>=totalPaginas} onClick={()=>setPagina(atual+1)} className="min-h-11 disabled:opacity-30">próxima ›</button></div>}</div>
           ) : vista === "grade" ? (
