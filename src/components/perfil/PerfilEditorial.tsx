@@ -388,7 +388,7 @@ export function PerfilEditorial({
           </div>
 
           <MenuSecoes navRef={menu} rotulo="Seções do perfil" ativa={marcada}
-            itens={ABAS.map(a => ({ ...a, onClick: () => abrir(a.id) }))}
+            itens={ABAS.filter(a => !proprio || (a.id !== "jornada" && a.id !== "estantes")).map(a => ({ ...a, onClick: () => abrir(a.id) }))}
             className="mx-auto mt-4 max-w-[900px] [--menu-secao-texto:var(--tinta)] [--menu-secao-suave:var(--suave)] [--menu-secao-acento:var(--acc)]" />
 
           {aba === "geral" ? (
