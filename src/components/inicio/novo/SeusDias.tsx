@@ -1,5 +1,6 @@
 "use client";
 
+import { EstrelaCalendario } from "@/components/numeros/MinhaEstrela";
 import { Titulo } from "@/components/ui/Titulo";
 import Link from "next/link";
 import { useMemo, useState } from "react";
@@ -47,6 +48,7 @@ export function SeusDias({ sempreMes = false }: { sempreMes?: boolean }) {
           {mes ? <p className="text-[13px] text-cinza">{lidos ? `${lidos} ${lidos === 1 ? "dia" : "dias"} de leitura` : "nenhum dia marcado"}</p> : null}
         </div>
         <div className="flex flex-none items-center">
+          <EstrelaCalendario />
           {mes ? (
             <>
               <button type="button" aria-label="mês anterior" onClick={() => setSalto((s) => s - 1)} className={seta}>

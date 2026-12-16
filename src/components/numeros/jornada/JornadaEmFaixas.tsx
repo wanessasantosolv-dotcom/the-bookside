@@ -2,6 +2,7 @@
 
 import { diaDaData } from "@/lib/datas";
 import Link from "next/link";
+import { MinhaEstrela } from "@/components/numeros/MinhaEstrela";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { CapaLivro } from "@/components/CapaLivro";
 import { useHidratado } from "@/components/PerfilHidratacao";
@@ -377,6 +378,7 @@ export function JornadaEmFaixas({ de, naAba = false }: { de?: { livros: LivroSal
           </button>
           {n.total ? <div className="mt-4"><CapasDoAno livros={doMaisNovo} /></div> : null}
         </section>
+        {!alheia && visivel === atual ? <div className="mx-5 mb-5 lg:mx-10"><MinhaEstrela /></div> : null}
         {linhas.length || cumpridos.length ? <h2 className="mx-5 mb-2.5 font-sans text-[17px] font-semibold text-[var(--j-texto)] lg:mx-10 lg:text-[20px]">destaques</h2> : null}
         <div className="mx-5 mb-5 grid min-w-0 grid-cols-2 gap-2.5 lg:mx-10 lg:mb-10 lg:gap-3">
           {linhas.map((f) => {
