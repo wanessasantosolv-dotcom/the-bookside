@@ -19,18 +19,97 @@ export function Historia({ telas, periodo, nome, edicao, vazio, fechar = "/journ
   const [compartilhando, setCompartilhando] = useState(false);
   const [modelo, setModelo] = useState("");
   const [area, setArea] = useState({ w: 0, h: 0 });
+  const [iniciada, setIniciada] = useState(false);
+  const [automatico, setAutomatico] = useState(false);
+  const [som, setSom] = useState(false);
+  const [oculta, setOculta] = useState(false);
+  const audio = useRef<HTMLAudioElement>(null);
+  const barra = useRef<HTMLSpanElement>(null);
+  const decorrido = useRef(0);
   const palco = useRef<HTMLDivElement>(null);
   const toque = useRef<number | null>(null);
   const indice = Math.min(i, Math.max(0, telas.length - 1));
   const t = telas[indice] as Tela | undefined;
   const ultima = indice >= telas.length - 1;
+  const temTela = !!t;
   const resumo = telas.findIndex(x => x.id === "resumo");
   const nomes: Record<string, string> = { resumo: "resumo completo", livros: "livros lidos", paginas: "páginas", favorito: "maior nota", genero: "gênero", andamento: "em andamento", mes: "melhor mês", autor: "autoria", foco: "tempo de foco", abertura: "abertura", formatos: "formatos", conquistas: "conquistas" };
   const modelos = resumo >= 0 ? [...telas.filter(x => x.id === "resumo"), ...telas.filter(x => x.id !== "resumo" && !!nomes[x.id]).slice(0, celestial ? telas.length : 6)] : [];
   if (t && !modelos.some(x => x.id === t.id)) modelos.push(t);
   const escolhido = modelos.find(x => x.id === modelo) ?? modelos[0] ?? t;
   const slides: Slide[] = modelos.map(x => ({ id: x.id, nome: nomes[x.id] ?? x.sobre, arte: ({ ref, pal, formato, modo }) => celestial ? <ArteCelestial ref={ref} t={x} periodo={periodo} pal={paletaCelestial(x.id, modo === "escuro")} formato={formato} /> : <ArteTela ref={ref} t={x} periodo={periodo} pal={pal} formato={formato} /> }));
-  const passar = useCallback((d: 1 | -1) => setI((x) => Math.max(0, Math.min(telas.length - 1, Math.min(x, telas.length - 1) + d))), [telas.length]);
+  const ir = useCallback((n: number) => {
+    decorrido.current = 0;
+    if (barra.current) barra.current.style.transform = "scaleX(0)";
+    setI(Math.max(0, Math.min(telas.length - 1, n)));
+    if (celestial) setIniciada(true);
+  }, [telas.length, celestial]);
+  const passar = useCallback((d: 1 | -1) => ir(indice + d), [ir, indice]);
+  const duracao = ({ abertura: 7800, livros: 8500, paginas: 7200, mes: 8500, genero: 8500, autor: 7000, favorito: 7500, foco: 7300, formatos: 7800, conquistas: 7400, resumo: 10500 } as Record<string,number>)[t?.id ?? ""] ?? 8000;
+
+  function ligarSom() {
+    const a = audio.current;
+    if (!a) return;
+    a.volume = .46;
+    // play() no gesto explícito também funciona nas políticas de áudio do iOS.
+    void a.play().catch(() => {});
+    setSom(true);
+  }
+  function comecar(musica: boolean) {
+    setIniciada(true);
+    setAutomatico(!window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    decorrido.current = 0;
+    if (musica) ligarSom();
+  }
+  function alternarSom() {
+    if (som) { audio.current?.pause(); setSom(false); }
+    else ligarSom();
+  }
+  function alternarAutomatico() {
+    if (automatico) { setAutomatico(false); return; }
+    if (ultima && decorrido.current >= duracao) ir(0);
+    setAutomatico(true);
+    setIniciada(true);
+  }
+
+  useEffect(() => {
+    if (!celestial) return;
+    const atualizar = () => setOculta(document.hidden);
+    atualizar();
+    document.addEventListener("visibilitychange", atualizar);
+    return () => document.removeEventListener("visibilitychange", atualizar);
+  }, [celestial]);
+  useEffect(() => {
+    const a = audio.current;
+    if (!a) return;
+    let ativo = true;
+    if (celestial && temTela && som && !oculta && !compartilhando) {
+      a.volume = .46;
+      void a.play().catch(() => { if (ativo) setSom(false); });
+    } else a.pause();
+    return () => { ativo = false; };
+  }, [celestial, temTela, som, oculta, compartilhando]);
+  useEffect(() => {
+    const a = audio.current;
+    return () => { a?.pause(); };
+  }, [celestial]);
+  useEffect(() => {
+    if (!celestial || !iniciada || !automatico || oculta || compartilhando || !t) return;
+    let frame = 0, anterior = 0;
+    const tick = (agora: number) => {
+      if (anterior) decorrido.current += Math.min(agora - anterior, 200);
+      anterior = agora;
+      if (barra.current) barra.current.style.transform = `scaleX(${Math.min(1, decorrido.current / duracao)})`;
+      if (decorrido.current >= duracao) {
+        if (ultima) { setAutomatico(false); return; }
+        ir(indice + 1);
+        return;
+      }
+      frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [celestial, iniciada, automatico, oculta, compartilhando, t, duracao, ultima, ir, indice]);
 
   useEffect(() => {
     const el = palco.current;
@@ -55,19 +134,21 @@ export function Historia({ telas, periodo, nome, edicao, vazio, fechar = "/journ
     return () => window.removeEventListener("keydown", tecla);
   }, [compartilhando, passar, aoFechar]);
 
-  const pal = celestial && t ? paletaCelestial(t.id, escuro) : paletaDe(t?.cor ?? "neutro", escuro ? "escuro" : "claro");
+  const pal = celestial ? paletaCelestial(t?.id ?? "abertura", true) : paletaDe(t?.cor ?? "neutro", escuro ? "escuro" : "claro");
   const escalaArte = Math.min(area.w / 360, area.h / 640);
   return (
     <div className="fixed inset-0 z-50 flex justify-center font-sans transition-colors duration-300 motion-reduce:transition-none" style={{ background: pal.fundo, color: pal.texto }}>
+      {celestial ? <audio ref={audio} src="/retrospectiva/trilha-anual.mp3" loop preload="none" aria-hidden /> : null}
       <div inert={compartilhando} className="flex h-full w-full max-w-[520px] flex-col px-6 pt-[max(14px,env(safe-area-inset-top))] pb-[max(20px,env(safe-area-inset-bottom))]">
         {telas.length > 1 ? (
-          <div aria-hidden className="-mx-2 flex flex-none gap-1">
-            {telas.map((x, n) => <span key={x.id} className="h-[3px] flex-1 rounded-full" style={{ background: pal.acento, opacity: n <= indice ? 1 : 0.22 }} />)}
+          <div aria-hidden={!celestial} className="-mx-2 flex flex-none gap-1">
+            {telas.map((x, n) => celestial ? <button key={x.id} type="button" aria-label={`Ir para ${nomes[x.id] ?? x.sobre}`} aria-current={n === indice ? "step" : undefined} className="relative h-3 flex-1 rounded-full" onClick={() => ir(n)}><span className="absolute inset-x-0 top-1 h-[3px] overflow-hidden rounded-full" style={{ background: pal.acento + (n === indice ? "70" : "35") }}><span ref={n === indice ? barra : undefined} className="block h-full origin-left rounded-full" style={{ background: pal.acento, transform: n < indice ? "scaleX(1)" : "scaleX(0)" }}/></span></button> : <span key={x.id} className="h-[3px] flex-1 rounded-full" style={{ background: pal.acento, opacity: n <= indice ? 1 : 0.22 }} />)}
           </div>
         ) : null}
         <header className="flex h-14 flex-none items-center justify-between">
           <h1 className="min-w-0 truncate text-[15px] font-semibold">{periodo}</h1>
-          {resumo >= 0 && t?.id !== "resumo" ? <button type="button" onClick={() => setI(resumo)} className="ml-auto min-h-11 px-3 text-[13px] font-semibold underline underline-offset-4">resumo</button> : null}
+          {resumo >= 0 && t?.id !== "resumo" ? <button type="button" onClick={() => { setAutomatico(false); ir(resumo); }} className="ml-auto min-h-11 px-3 text-[13px] font-semibold underline underline-offset-4">resumo</button> : null}
+          {celestial && t && iniciada ? <button type="button" aria-label={som ? "Desligar música" : "Ligar música"} aria-pressed={som} onClick={alternarSom} className="grid size-11 flex-none place-items-center rounded-full" style={{ background: som ? pal.acento + "33" : "transparent" }}><svg aria-hidden width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/>{som ? <><path d="M15 9a4 4 0 0 1 0 6"/><path d="M18 6a8 8 0 0 1 0 12"/></> : <path d="m16 9 5 6m0-6-5 6"/>}</svg></button> : null}
           {aoFechar ? (
             <button type="button" onClick={aoFechar} aria-label="Fechar retrospectiva" className="-mr-3 grid size-11 place-items-center">
               <svg aria-hidden width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg>
@@ -82,19 +163,26 @@ export function Historia({ telas, periodo, nome, edicao, vazio, fechar = "/journ
           ref={palco}
           className="relative my-3 min-h-0 flex-1 touch-pan-y select-none"
           onPointerDown={(e) => { toque.current = e.clientX; }}
+          onPointerCancel={() => { toque.current = null; }}
           onPointerUp={(e) => {
-            const d = toque.current === null ? 0 : e.clientX - toque.current;
+            if (toque.current === null) return;
+            const d = e.clientX - toque.current;
             toque.current = null;
             if (Math.abs(d) > 40) passar(d < 0 ? 1 : -1);
             else if (telas.length > 1) passar(e.clientX - e.currentTarget.getBoundingClientRect().left < area.w * 0.3 ? -1 : 1);
           }}
         >
           <div aria-live="polite" style={celestial && t ? {height: area.h, display: "flex", alignItems: "center", justifyContent: "center"} : undefined}>
-            {t && area.h ? celestial ? <div style={{width:360*escalaArte,height:640*escalaArte,flex:"none"}}><div style={{width:360, transform: `scale(${escalaArte})`,transformOrigin:"top left"}}><ArteCelestial key={t.id} t={t} periodo={periodo} pal={pal} formato="story"/></div></div> : <Miolo key={t.id} t={t} pal={pal} w={area.w} h={area.h} /> : null}
+            {t && area.h ? celestial ? <div style={{width:360*escalaArte,height:640*escalaArte,flex:"none",boxShadow:"0 14px 55px #0b102344",borderRadius:5,overflow:"hidden"}}><div style={{width:360, transform: `scale(${escalaArte})`,transformOrigin:"top left"}}><ArteCelestial key={t.id} t={t} periodo={periodo} pal={pal} formato="story" animar/></div></div> : <Miolo key={t.id} t={t} pal={pal} w={area.w} h={area.h} /> : null}
             {!t ? <p className="text-[22px] leading-snug font-medium">{vazio}</p> : null}
           </div>
         </div>
-        {t ? (
+        {celestial && t && !iniciada ? (
+          <footer className="flex flex-none items-center justify-center gap-3">
+            <button type="button" onClick={() => comecar(true)} className="min-h-12 flex-1 rounded-full px-3 text-[14px] font-semibold" style={{ background: pal.acento, color: pal.fundo }}>reviver meu ano com som ♪</button>
+            <button type="button" onClick={() => comecar(false)} className="min-h-12 rounded-full border px-3 text-[14px] font-semibold" style={{ borderColor: pal.texto + "88" }}>sem som</button>
+          </footer>
+        ) : t ? (
           <footer className="flex flex-none items-center justify-between gap-3">
             <span className="flex items-center gap-1">
               {/* as setas são o caminho de quem usa teclado ou leitor de tela */}
@@ -103,9 +191,10 @@ export function Historia({ telas, periodo, nome, edicao, vazio, fechar = "/journ
                   <svg aria-hidden width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d={d < 0 ? "M15 5l-7 7 7 7" : "M9 5l7 7-7 7"} /></svg>
                 </button>
               )) : null}
+              {celestial && telas.length > 1 ? <button type="button" aria-label={automatico ? "Pausar avanço automático" : "Reproduzir automaticamente"} aria-pressed={automatico} onClick={alternarAutomatico} className="grid size-11 place-items-center rounded-full" style={{ background: pal.acento + "22" }}><svg aria-hidden width="19" height="19" viewBox="0 0 24 24" fill="currentColor">{automatico ? <><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></> : <path d="M7 4l14 8-14 8z"/>}</svg></button> : null}
               {edicao ? <Link href={edicao} className="flex min-h-11 items-center text-[15px] font-semibold">ler a edição</Link> : null}
             </span>
-            <button type="button" onClick={() => { setModelo(celestial ? t.id : resumo >= 0 ? "resumo" : t.id); setCompartilhando(true); }} className="h-12 rounded-full px-6 text-[15px] font-semibold" style={{ background: pal.acento, color: pal.fundo }}>compartilhar</button>
+            <button type="button" onClick={() => { setAutomatico(false); setModelo(celestial ? t.id : resumo >= 0 ? "resumo" : t.id); setCompartilhando(true); }} className="h-12 rounded-full px-6 text-[15px] font-semibold" style={{ background: pal.acento, color: pal.fundo }}>compartilhar</button>
           </footer>
         ) : null}
       </div>
@@ -117,7 +206,7 @@ export function Historia({ telas, periodo, nome, edicao, vazio, fechar = "/journ
               <h2 className="text-[22px] font-bold tracking-[-.02em]">compartilhar</h2>
               <button type="button" autoFocus onClick={() => setCompartilhando(false)} className="min-h-11 text-[15px] font-semibold text-bordo">fechar</button>
             </header>
-            <Painel nome={`retrospectiva-${nome}-${escolhido.id}`} versao={JSON.stringify([nome, periodo, escolhido.id, escolhido.titulo, escolhido.texto, escolhido.escrito, escolhido.nota, escolhido.resumo, escolhido.celeste, escolhido.livros?.map(l => [l.id, l.titulo, l.capa])])} corInicial={escolhido.cor} escala={0.94} mostrarCores={!celestial} slides={slides} atual={escolhido.id} escolher={setModelo} permitirCopiar />
+            <Painel nome={`retrospectiva-${nome}-${escolhido.id}`} versao={JSON.stringify([nome, periodo, escolhido.id, escolhido.titulo, escolhido.texto, escolhido.escrito, escolhido.nota, escolhido.resumo, escolhido.celeste, escolhido.livros?.map(l => [l.id, l.titulo, l.capa])])} corInicial={escolhido.cor} escala={0.94} mostrarCores={!celestial} modoInicial={celestial ? "escuro" : "claro"} slides={slides} atual={escolhido.id} escolher={setModelo} permitirCopiar />
           </div>
         </div>
       ) : null}
