@@ -126,7 +126,7 @@ export default function EstantesPage() {
       info: emPausa ? `${emPausa} dando um tempo` : undefined,
       estante: fixa("lendo"),
     },
-    { id: "favoritos", nome: "meus favoritos", livros: favoritos, info: "no seu perfil" },
+    { id: "favoritos", nome: "favoritos", livros: favoritos, info: "no seu perfil" },
     {
       id: "lidos",
       nome: "lidos",

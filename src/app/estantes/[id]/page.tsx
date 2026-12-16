@@ -241,7 +241,7 @@ export default function EstanteAbertaPage() {
     id === "todos"
       ? { id: "todos", nome: "todos os livros", etiqueta }
       : id === "favoritos"
-        ? { id: "favoritos", nome: "meus favoritos", etiqueta }
+        ? { id: "favoritos", nome: "favoritos", etiqueta }
         : [...todasAsEstantes(proprias ?? []), ...ESTANTES_DO_ACERVO].find((e) => e.id === id);
   if (!estante) notFound();
   const ehLidos = estante.status === "lido";
