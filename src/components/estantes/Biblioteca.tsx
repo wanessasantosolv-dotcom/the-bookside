@@ -324,16 +324,20 @@ export function FilaDaPrateleira({
   altura,
   face = "capas",
   hrefDe,
+  acabamento,
+  integral = false,
 }: {
   livros: LivroSalvo[];
   link?: string;
   altura: number;
   face?: Face;
   hrefDe?: (l: LivroSalvo) => string;
+  acabamento?: readonly [string,string,string];
+  integral?: boolean;
 }) {
   const trilho = useRef<HTMLUListElement>(null);
   const [setas, setSetas] = useState({ esq: false, dir: false });
-  const visiveis = livros.slice(0, face === "lombadas" ? LIMITE_NA_LINHA * 2 : LIMITE_NA_LINHA);
+  const visiveis = integral ? livros : livros.slice(0, face === "lombadas" ? LIMITE_NA_LINHA * 2 : LIMITE_NA_LINHA);
   const resto = livros.length - visiveis.length;
 
   useEffect(() => {
@@ -379,7 +383,7 @@ export function FilaDaPrateleira({
           </li>
         ) : null}
       </ul>
-      <PrateleiraMadeira className="-mt-[5px]" />
+      {acabamento ? <div aria-hidden><div className="h-[6px]" style={{background:acabamento[0],clipPath:"polygon(3% 0,97% 0,100% 100%,0 100%)"}}/><div className="h-[12px] rounded-b-sm" style={{background:"linear-gradient("+acabamento[1]+","+acabamento[2]+")",boxShadow:"0 5px 7px -4px #38251b66"}}/></div> : <PrateleiraMadeira className="-mt-[5px]" />}
       {setas.esq ? (
         <button type="button" onClick={() => rolar(-1)} aria-label="ver livros anteriores" className="absolute top-1/2 left-0 grid size-8 -translate-y-1/2 place-items-center rounded-full border border-linha bg-papel/95 text-bordo shadow-sm hover:bg-papel">
           <Icone d={ICONES.esq} />
