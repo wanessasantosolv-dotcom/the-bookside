@@ -28,9 +28,7 @@ const MADEIRAS = [
   ["Rosa", "#E5B3BE", "#C77D7C", "#96545C"],
   ["Ébano", "#64605C", "#3B3633", "#211D1B"],
 ] as const;
-const CORES = ["#711427","#F5A5C6","#FEE8D6","#FBDB91","#96BFE4","#DFDC51","#9A8C41","#C17F41","#C77D7C","#F47861"];
-const MARCAS: Record<string,string> = { lendo: "#FBDB91", favoritos: "#C77D7C", lidos: "#9A8C41", "quero-ler": "#96BFE4", todos: "#F47861" };
-type Preferencias = { madeira: number; individuais: Record<string, { madeira?: number; cor?: string }> };
+type Preferencias = { madeira: number; individuais: Record<string, { madeira?: number }> };
 const PADRAO: Preferencias = { madeira: 0, individuais: {} };
 const CHAVE = "bookside-estantes-indice-v1";
 function Madeira({ indice }: { indice: number }) {
@@ -42,12 +40,11 @@ function Madeira({ indice }: { indice: number }) {
 }
 
 /** uma estante no índice: mini prateleira de madeira com as primeiras capas, nome e quantidade (celular e computador) */
-function BlocoDaEstante({ b, menu, madeira, cor }: { b: Bloco; menu?: ReactNode; madeira: number; cor: string }) {
+function BlocoDaEstante({ b, menu, madeira }: { b: Bloco; menu?: ReactNode; madeira: number }) {
   const capas = b.livros.slice(0, 4);
   return (
     <li className="group min-w-0 rounded-lg p-2.5 sm:p-4">
-      <div className="mb-1 flex items-center justify-between"><span aria-hidden className="h-[5px] w-6 rounded-full" style={{ background: cor }} />{menu}</div>
-      <div className="mb-2 flex min-h-[48px] items-start justify-between gap-1">
+      <div className="mb-2 flex min-h-[64px] items-start justify-between gap-1 sm:min-h-[48px]">
         <Link href={`/estantes/${b.id}`} className="min-w-0 flex-1">
           <span className="block text-[19px] leading-tight font-medium tracking-[-.025em] text-ameixa decoration-1 underline-offset-4 group-hover:underline sm:text-[20px]">
             {b.nome}
@@ -57,6 +54,7 @@ function BlocoDaEstante({ b, menu, madeira, cor }: { b: Bloco; menu?: ReactNode;
             {b.info ? ` · ${b.info}` : ""}
           </span>
         </Link>
+        <div className="-mt-1 shrink-0">{menu}</div>
       </div>
       <Link href={`/estantes/${b.id}`} className="block outline-offset-4" aria-label={`${b.nome}, ${plural(b.livros.length, "livro", "livros")}`}>
         <div className="flex h-[84px] items-end gap-1 overflow-hidden px-1 sm:h-[112px] sm:gap-2">
@@ -180,7 +178,6 @@ export default function EstantesPage() {
                 </button>
               ))}
             </div>
-            {editor !== "geral" && <div className="mt-4"><p className="mb-2 text-xs text-cinza">cor do marcador</p><div className="flex flex-wrap gap-2">{CORES.map(cor => <button type="button" key={cor} aria-label={`Cor ${cor}`} aria-pressed={(prefs.individuais[editor]?.cor ?? MARCAS[editor]) === cor} onClick={() => salvar({ ...prefs, individuais: { ...prefs.individuais, [editor]: { ...prefs.individuais[editor], cor } } })} className="h-9 w-9 rounded-full border border-linha aria-pressed:ring-2 aria-pressed:ring-bordo" style={{ background: cor }} />)}</div></div>}
             <button type="button" className="mt-3 min-h-11 text-sm text-bordo underline" onClick={() => { if (editor === "geral") salvar(PADRAO); else { const individuais = { ...prefs.individuais }; delete individuais[editor]; salvar({ ...prefs, individuais }); } }}>restaurar padrão</button>
           </section>
         )}
@@ -196,7 +193,7 @@ export default function EstantesPage() {
           ) : (
             <ul className="mt-5 grid grid-cols-2 gap-3 sm:mt-6 sm:gap-5">
               {blocos.map((b) => (
-                <BlocoDaEstante key={b.id} b={b} menu={menuDe(b)} madeira={prefs.individuais[b.id]?.madeira ?? prefs.madeira} cor={prefs.individuais[b.id]?.cor ?? MARCAS[b.id] ?? "#711427"} />
+                <BlocoDaEstante key={b.id} b={b} menu={menuDe(b)} madeira={prefs.individuais[b.id]?.madeira ?? prefs.madeira} />
               ))}
             </ul>
           )}
