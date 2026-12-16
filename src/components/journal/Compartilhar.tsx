@@ -27,7 +27,7 @@ function Marca({ ed, paleta }: { ed: Edicao; paleta: Paleta }) {
 
 function Fundo({ paleta, w, h, children }: { paleta: Paleta; w: number; h: number; children: ReactNode }) {
   return (
-    <div
+    <div data-arte
       className="relative flex flex-col overflow-hidden font-texto"
       style={{ width: w, height: h, background: paleta.fundo, color: paleta.texto, padding: 80 }}
     >

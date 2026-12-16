@@ -174,7 +174,7 @@ export const Arte = forwardRef<HTMLDivElement, Props>(function Arte({ id, format
   const pe = story ? 56 : 22;
   const Conteudo = MIOLO[id];
   return (
-    <div ref={ref} style={{ position: "relative", width: 360, height: ALTURA[formato], boxSizing: "border-box", padding: `${topo}px 26px ${pe}px`, overflow: "hidden", background: pal.fundo, color: pal.texto, fontFamily: "var(--font-sans)", textAlign: "left" }}>
+    <div data-arte ref={ref} style={{ position: "relative", width: 360, height: ALTURA[formato], boxSizing: "border-box", padding: `${topo}px 26px ${pe}px`, overflow: "hidden", background: pal.fundo, color: pal.texto, fontFamily: "var(--font-sans)", textAlign: "left" }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", height: 24, marginBottom: 18, fontSize: 18, fontWeight: 700, letterSpacing: "-.02em" }}>
         <span>{TITULO[id]}</span><span style={{ color: pal.acento }}>{dados.n.ano}</span>
       </div>
