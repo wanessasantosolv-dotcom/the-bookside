@@ -112,6 +112,8 @@ export function Caderno() {
   const [abrindo, setAbrindo] = useState(false);
   const [verCapa,setVerCapa]=useState(true);
   const [aba,setAba]=useState<"estrelas"|"fitas"|"adesivos"|"bilhetes"|"texto"|"fotos">("estrelas");
+  const [bandeja,setBandeja]=useState(true);
+  const [pena,setPena]=useState(false);
   const abrirCaderno=()=>{setAbrindo(!semMovimento());setVerCapa(false);};
   const [colando, setColando] = useState(false);
   const [novo, setNovo] = useState<string>();
@@ -411,13 +413,18 @@ export function Caderno() {
       </div>
 
       <input ref={fotoJournalRef} type="file" accept="image/*" hidden onChange={async e=>{const file=e.target.files?.[0];e.target.value="";if(!file||enviandoFoto)return;setEnviandoFoto(true);try{const url=await reduzirImagem(file,900).then(subirImagem);if(url)colar({tipo:"foto",cor:"#fffaf0",imagem:url});else throw new Error("upload");}catch{window.alert("Não foi possível adicionar a foto.");}finally{setEnviandoFoto(false);}}}/>
+      {colando&&!verCapa?<div className="fixed right-4 z-30 flex items-center gap-2" style={{bottom:bandeja?"calc(var(--altura-menu,0px) + 190px)":"calc(var(--altura-menu,0px) + 84px)"}}>
+        {pena?<>{([["estrela","★","Colar estrela",()=>colar({tipo:"estrela",cor:"#FBDB91"})],["fita","▭","Colar fita",()=>colar({tipo:"fita",cor:"#F5A5C6",texto:"pontos"})],["adesivo","♡","Colar coração",()=>colar({tipo:"adesivo",cor:"#F47861",texto:"coracao"})],["texto","T","Colar texto",()=>colar({tipo:"texto",cor:"#75132c",texto:"Seu texto aqui"})],["foto","▣","Colar foto",()=>fotoJournalRef.current?.click()]] as const).map(([id,ico,nome,fn])=><button key={id} type="button" aria-label={nome} onClick={()=>{fn();setPena(false);}} className="grid size-11 place-items-center rounded-full bg-white text-lg text-bordo shadow-[0_3px_8px_#0003]">{ico}</button>)}
+          <button type="button" aria-label={bandeja?"Recolher a bandeja":"Mostrar a bandeja"} onClick={()=>{setBandeja(b=>!b);setPena(false);}} className="grid size-11 place-items-center rounded-full bg-white text-xs font-bold text-bordo shadow-[0_3px_8px_#0003]">{bandeja?"▾":"▴"}</button></>:null}
+        <button type="button" aria-label="Caneta: colar rápido" aria-expanded={pena} onClick={()=>setPena(v=>!v)} className="grid size-14 place-items-center rounded-full bg-bordo text-xl text-[#fbeee0] shadow-[0_6px_14px_#0004]">✎</button>
+      </div>:null}
       <div data-rodape-acao className={css.barra} style={verCapa?{display:"none"}:undefined} hidden={verCapa}>
         {colando ? (
           <>
             <button type="button" className={css.p} onClick={() => setColando(false)}>pronto</button>
             <div className="flex gap-2" data-revisao={revisao}><button type="button" aria-label="Desfazer" title="Desfazer" disabled={!historico.current.antes.length} className="disabled:opacity-30" onClick={()=>voltarEdicao()}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M9 5 4 10l5 5M4 10h10a5 5 0 0 1 0 10"/></svg></button><button type="button" aria-label="Refazer" title="Refazer" disabled={!historico.current.depois.length} className="disabled:opacity-30" onClick={()=>voltarEdicao(true)}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="m15 5 5 5-5 5m5-5H10a5 5 0 0 0 0 10"/></svg></button></div>
             {duplo && pag+1<total && <select aria-label="Página para decorar" value={ladoEdicao} onChange={e=>setLadoEdicao(e.target.value as "e"|"d")} className="text-xs bg-transparent"><option value="e">Esquerda</option><option value="d">Direita</option></select>}
-            <div className="w-full min-w-0 basis-full order-last rounded-t-2xl bg-[#fbf7ee] px-3 pb-3 pt-2 shadow-[0_-6px_16px_#0002]">
+            <div hidden={!bandeja} className="w-full min-w-0 basis-full order-last rounded-t-2xl bg-[#fbf7ee] px-3 pb-3 pt-2 shadow-[0_-6px_16px_#0002]">
               <div className="mb-2 flex gap-1.5 overflow-x-auto" role="tablist" aria-label="Papelaria">
                 {([["estrelas","estrelas"],["fitas","fitas"],["adesivos","adesivos"],["bilhetes","bilhetes"],["texto","texto"],["fotos","fotos"]] as const).map(([id,t])=><button key={id} type="button" role="tab" aria-selected={aba===id} onClick={()=>setAba(id)} className={`h-8 flex-none rounded-full px-3 text-xs font-semibold ${aba===id?"bg-bordo text-[#fbeee0]":"bg-black/5 text-bordo"}`}>{t}</button>)}
                 <button type="button" className="h-8 flex-none rounded-full bg-black/5 px-3 text-xs font-semibold text-bordo" onClick={()=>setPainel({tipo:"modelos"})}>modelos</button>
