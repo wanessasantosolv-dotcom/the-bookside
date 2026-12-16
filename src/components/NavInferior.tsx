@@ -28,6 +28,7 @@ const DUAS = (
 export const ITENS_DA_BARRA = [
   { id: "inicio", href: "/inicio", rotulo: "início", icone: CASA },
   { id: "estantes", href: "/estantes", rotulo: "estantes", icone: LIVROS },
+  { id: "jornada", href: "/numeros", rotulo: "jornada", icone: <path d="M4 20h16M6 16v-5m6 5V7m6 9V4" fill="none" /> },
   { id: "juntos", href: "/juntos", rotulo: "juntos", icone: DUAS },
   { id: "perfil", href: "/perfil", rotulo: "você", icone: null },
 ] as const;
@@ -38,7 +39,7 @@ export type Aba = "inicio" | "estantes" | "juntos" | "perfil" | "comunidade" | "
 const NA_BARRA: Record<Aba, string> = {
   inicio: "inicio", comunidade: "inicio", descobrir: "inicio", listas: "inicio",
   estantes: "estantes", juntos: "juntos", clubes: "juntos",
-  perfil: "perfil", jornada: "perfil", foco: "",
+  perfil: "perfil", jornada: "jornada", foco: "",
 };
 
 function Item({ a, on }: { a: (typeof ITENS_DA_BARRA)[number]; on: boolean }) {
@@ -69,16 +70,19 @@ function Item({ a, on }: { a: (typeof ITENS_DA_BARRA)[number]; on: boolean }) {
 /** Menu do app: só ícones, com o + no meio. No computador vira uma pílula solta embaixo. */
 export function NavInferior({ ativa }: { ativa: Aba }) {
   const atual = NA_BARRA[ativa];
-  const [inicio, estantes, juntos, voce] = ITENS_DA_BARRA;
+  const [inicio, estantes, jornada, juntos, voce] = ITENS_DA_BARRA;
   return (
+    <>
     <div className="fixed inset-x-0 bottom-0 z-30 mx-auto h-[var(--altura-menu)] w-full max-w-[720px] border-t border-linha bg-creme-quente pb-[env(safe-area-inset-bottom,0px)] select-none [transform:translateZ(0)] lg:bottom-5 lg:h-[58px] lg:w-[430px] lg:rounded-full lg:border lg:pb-0 lg:shadow-[0_16px_30px_-18px_rgba(56,30,37,.45)] lg:[transform:none]">
       <nav aria-label="Principal" className="relative mx-auto flex h-[53px] max-w-[460px] items-center px-2 lg:h-full lg:px-4">
         <Item a={inicio} on={atual === inicio.id} />
         <Item a={estantes} on={atual === estantes.id} />
-        <div data-botao-mais className="flex-none"><BotaoMais /></div>
+        <Item a={jornada} on={atual === jornada.id} />
         <Item a={juntos} on={atual === juntos.id} />
         <Item a={voce} on={atual === voce.id} />
       </nav>
     </div>
+    <div data-botao-mais className="fixed bottom-[calc(var(--altura-menu)+16px)] right-[max(16px,calc((100vw-720px)/2+16px))] z-40 lg:bottom-24 lg:right-8"><BotaoMais /></div>
+    </>
   );
 }

@@ -46,7 +46,7 @@ export function BotaoMais() {
         aria-expanded={aberto}
         aria-label={aberto ? "fechar" : "adicionar ou registrar leitura"}
         onClick={() => setAberto((v) => !v)}
-        className="mx-1.5 flex size-[42px] items-center justify-center rounded-full bg-bordo text-creme hover:bg-bordo-suave active:scale-95"
+        className="flex size-[52px] shadow-lg items-center justify-center rounded-full bg-bordo text-creme hover:bg-bordo-suave active:scale-95"
       >
         <svg aria-hidden width={22} height={22} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className={`transition-transform duration-200 motion-reduce:transition-none ${aberto ? "rotate-45" : ""}`}>
           <path d="M12 5v14M5 12h14" />
@@ -56,7 +56,7 @@ export function BotaoMais() {
         <div
           role="menu"
           aria-label="adicionar"
-          className="absolute bottom-[calc(100%+4px)] left-1/2 max-h-[calc(100dvh-var(--altura-menu)-100px)] w-[min(320px,calc(100vw-40px))] -translate-x-1/2 overflow-y-auto overscroll-contain rounded-[28px] bg-creme-quente py-2 text-left shadow-[0_18px_40px_-16px_rgba(0,0,0,.45)]"
+          className="absolute bottom-[calc(100%+4px)] right-0 max-h-[calc(100dvh-var(--altura-menu)-100px)] w-[min(320px,calc(100vw-40px))] overflow-y-auto overscroll-contain rounded-[28px] bg-creme-quente py-2 text-left shadow-[0_18px_40px_-16px_rgba(0,0,0,.45)]"
         >
           {lendo.length ? (
             <div className="border-b border-linha px-5 pt-2 pb-2">
