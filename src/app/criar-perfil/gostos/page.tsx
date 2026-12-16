@@ -14,7 +14,7 @@ export default function GostosPage() {
 
   return (
     <Passo
-      voltar={concluido ? { href: "/perfil/editar", rotulo: "editar perfil" } : { href: "/criar-perfil/objetivo", rotulo: "objetivo" }}
+      voltar={concluido ? { href: "/perfil/editar", rotulo: "editar perfil" } : { href: "/criar-perfil/meta", rotulo: "meta anual" }}
       passo={concluido ? undefined : 4}
       totalPassos={7}
       titulo="o que te prende num *livro*?"
