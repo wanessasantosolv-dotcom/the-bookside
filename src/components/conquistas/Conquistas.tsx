@@ -368,7 +368,16 @@ function CartoesLiterarios({ itens, abrir, todos }: { itens: Serie[]; abrir: (id
     { fundo:"#e2cce2", cor:"#59314f", fonte:"font-revista", moldura:"rounded-t-[40px] rounded-b-xl border-double border-4", cabeca:"flex-col text-center", selos:"rounded-xl border border-dashed border-current/30", forma:"9px", detalhe:"ARQUIVO RESERVADO", ornamento:"✧" },
   ];
   return <section className="space-y-3">
-    <div className="text-center"><Titulo>minha coleção literária</Titulo><p className="mt-1 text-[11px] text-cinza">toque para virar · deslize para explorar</p></div>
+    <header className="mx-auto w-full max-w-[480px]">
+      <div className="flex min-h-[128px] items-center gap-1 rounded-[24px] bg-creme-quente py-2 pl-4 pr-1 sm:gap-3 sm:pl-5">
+        <div className="min-w-0 flex-1 py-2">
+          <h2 className="font-revista text-[25px] leading-[1.05] text-ameixa sm:text-[30px]">catálogo de <em className="font-normal text-bordo">selos</em></h2>
+          <p className="mt-2 text-[12px] leading-relaxed text-cinza sm:text-[13px]">Uma coleção de conquistas para guardar sua história entre livros.</p>
+        </div>
+        <img src="/conquistas/catalogo-de-selos.webp" alt="" width={720} height={480} className="h-auto w-[46%] max-w-[218px] shrink-0 object-contain" decoding="async" />
+      </div>
+      <p className="mt-3 text-center text-[11px] text-cinza">toque para virar · deslize para explorar</p>
+    </header>
     <div ref={trilho} onScroll={()=>{const el=trilho.current;if(el?.clientWidth)setAtivo(Math.round(el.scrollLeft/el.clientWidth));}} className="mx-auto flex w-full max-w-[480px] snap-x snap-mandatory items-start overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-label="Cartões literários">
       {grupos.map(g => {
         const i = Math.max(0, Object.keys(CATEGORIAS_SELOS).indexOf(g.categoria));
