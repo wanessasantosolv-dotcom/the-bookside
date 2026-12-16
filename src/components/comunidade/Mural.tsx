@@ -266,11 +266,10 @@ export function Mural() {
       <h1 className="sr-only">comunidade</h1>
       <Compor onPublicado={() => setVersao((v) => v + 1)} />
       <div className="space-y-2.5">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="font-revista text-[19px] italic text-bordo">publicações</span>
-        <div role="group" aria-label="de quem ver" className="ml-auto inline-flex rounded-pill border border-linha bg-creme-quente p-1">
+      <div className="flex items-center justify-end">
+        <div role="group" aria-label="de quem ver" className="inline-flex rounded-pill border border-linha bg-creme-quente p-0.5">
           {(["todos", "amigos"] as const).map((q) => (
-            <button key={q} type="button" aria-pressed={quem === q} onClick={() => escolher(q)} className={`min-h-9 rounded-pill px-5 text-[13px] capitalize transition-colors ${quem === q ? "bg-bordo font-semibold text-creme" : "font-medium text-cinza hover:text-tinta"}`}>{q}</button>
+            <button key={q} type="button" aria-pressed={quem === q} onClick={() => escolher(q)} className={`min-h-7 rounded-pill px-3 text-[12px] capitalize transition-colors ${quem === q ? "bg-bordo font-semibold text-creme" : "font-medium text-cinza hover:text-tinta"}`}>{q}</button>
           ))}
         </div>
       </div>
