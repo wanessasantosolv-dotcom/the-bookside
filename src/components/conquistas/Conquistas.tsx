@@ -305,7 +305,7 @@ function CartoesLiterarios({ itens, abrir }: { itens: Serie[]; abrir: (id: strin
     const t = setTimeout(() => setNovos([]), 1100);
     return () => clearTimeout(t);
   }, [novos]);
-  async function compartilhar(titulo: string, fundo: string, cor: string, marcas: boolean[], indice: number) {
+  async function compartilhar(titulo: string, fundo: string, cor: string, marcas: { ganho: boolean; svg?: SVGSVGElement }[], indice: number) {
     try {
       await document.fonts?.ready;
       const cv = document.createElement("canvas");
@@ -319,20 +319,24 @@ function CartoesLiterarios({ itens, abrir }: { itens: Serie[]; abrir: (id: strin
       ctx.fillText("THE BOOKSIDE", 65, 80);
       ctx.font = "54px " + familia("font-revista", "Georgia");
       ctx.fillText(titulo, 65, 175, 950);
-      marcas.forEach((ganho, j) => {
+      for (const [j, marca] of marcas.entries()) {
+        const ganho = marca.ganho;
         const x = 100 + j % 10 * 96, y = 270 + Math.floor(j / 10) * 84;
         ctx.beginPath();
         if (indice % 3 === 2) ctx.rect(x-29,y-29,58,58);
         else ctx.arc(x,y,29,0,Math.PI*2);
         ctx.strokeStyle = cor; ctx.lineWidth = 3; ctx.stroke();
-        if (ganho) {
-          ctx.fillStyle = cor; ctx.fill();
-          ctx.fillStyle = fundo; ctx.font = "34px sans-serif"; ctx.textAlign = "center";
-          ctx.fillText(indice%3===2?"▰":indice%3===1?"✿":"✦",x,y+12); ctx.textAlign = "start";
+        if (ganho && marca.svg) {
+          const copia = marca.svg.cloneNode(true) as SVGSVGElement;
+          copia.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+          copia.setAttribute("width", "76"); copia.setAttribute("height", "76");
+          const imagem = await carregar("data:image/svg+xml," + encodeURIComponent(new XMLSerializer().serializeToString(copia)));
+          ctx.fillStyle = fundo; ctx.fillRect(x-39,y-39,78,78);
+          ctx.drawImage(imagem,x-38,y-38,76,76);
         }
-      });
+      }
       ctx.fillStyle = cor; ctx.font = "32px " + familia("font-sans", "sans-serif");
-      ctx.fillText(marcas.filter(Boolean).length + " de " + marcas.length + " carimbos",65,cv.height-80);
+      ctx.fillText(marcas.filter(m => m.ganho).length + " de " + marcas.length + " carimbos",65,cv.height-80);
       const blob = await new Promise<Blob>((ok, erro) => cv.toBlob(b => b ? ok(b) : erro(new Error("imagem")), "image/png"));
       const arquivo = new File([blob], "bookside-cartao-" + (indice+1) + ".png", {type:"image/png"});
       if (navigator.canShare?.({files:[arquivo]})) {
@@ -366,7 +370,8 @@ function CartoesLiterarios({ itens, abrir }: { itens: Serie[]; abrir: (id: strin
           {verso ? <ul className="mt-4 space-y-2">{g.itens.map(c => <li key={c.id}><button type="button" onClick={()=>abrir(c.id)} className="flex min-h-11 w-full items-center justify-between gap-2 rounded-lg border border-current px-3 text-left text-xs"><span>{c.titulo}</span><span>{c.ganhos}/{c.niveis.length}</span></button></li>)}</ul> :
           <div className="mt-4 flex flex-wrap gap-1.5">{marcas.map(({c,n}) => <button key={n.id} type="button" aria-label={n.nome + (n.ganho ? " — conquistado" : " — pendente")} title={n.nome} onClick={()=>abrir(c.id)} className="grid size-11 place-items-center rounded-full focus-visible:outline focus-visible:outline-2"><span className={`grid size-10 place-items-center ${n.ganho ? "border-transparent" : "border border-current"} ${n.ganho && novos.includes(n.id) ? "motion-safe:animate-[selo-chega_.6s_cubic-bezier(.2,1.4,.4,1)]" : ""}`} style={{borderRadius:i%3===2?"5px":"50%",background:"transparent",color}}>{n.ganho ? <SeloConquista id={c.desenho} nivel={c.niveis.findIndex(v => v.id === n.id)+1} tamanho={38} /> : null}</span></button>)}</div>}
           <div className="mt-3 flex items-center justify-between gap-2 text-xs"><span>{ganhos} de {marcas.length} carimbos {completo?"· completo!":""}</span><button type="button" className="min-h-11 underline underline-offset-4" onClick={()=>setVirados(v=>verso?v.filter(x=>x!==g.categoria):[...v,g.categoria])}>{verso?"ver frente":"ver verso"}</button></div>
-        <button type="button" className="min-h-11 text-xs underline underline-offset-4" onClick={()=>void compartilhar(g.categoria,background,color,marcas.map(m=>m.n.ganho),i)}>compartilhar cartão</button>
+        <div aria-hidden="true" className="pointer-events-none absolute h-0 w-0 overflow-hidden">{marcas.map(({c,n}) => n.ganho ? <span key={n.id} data-selo-exportacao={n.id}><SeloConquista id={c.desenho} nivel={c.niveis.findIndex(v=>v.id===n.id)+1} tamanho={76}/></span> : null)}</div>
+          <button type="button" className="min-h-11 text-xs underline underline-offset-4" onClick={e=>{const artigo=e.currentTarget.closest("article"); const desenhos=Array.from(artigo?.querySelectorAll<HTMLElement>("[data-selo-exportacao]") ?? []); void compartilhar(g.categoria,background,color,marcas.map(m=>({ganho:m.n.ganho,svg:desenhos.find(d=>d.dataset.seloExportacao===m.n.id)?.querySelector("svg") ?? undefined})),i);}}>compartilhar cartão</button>
         </article>;
       })}
     </div>
