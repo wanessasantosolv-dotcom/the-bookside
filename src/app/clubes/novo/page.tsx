@@ -55,7 +55,7 @@ function Criar() {
   const router = useRouter();
   const [passo, setPasso] = useState(1);
   const [nome, setNome] = useState("");
-  const [ident, setIdent] = useState<Identidade>({ v: 1, tema: "the-original", modo: "tema", cor: "bordo" });
+  const [ident, setIdent] = useState<Identidade>({ v: 1, tema: "the-original", modo: "tema", cor: "the-original" });
   const [jeito, setJeito] = useState<Jeito>("votacao");
   const [encontros, setEncontros] = useState<ModoEncontro>("as_vezes");
   const [id, setId] = useState<string | null>(null);
@@ -137,7 +137,7 @@ function Criar() {
             ) : null}
           </div>
           <h2 className="mt-4 mb-3 text-[14px] font-semibold text-ameixa">a cor</h2>
-          <EscolherCor valor={ident.cor ?? "bordo"} aoMudar={(cor) => setIdent({ ...ident, cor })} />
+          <EscolherCor valor={ident.cor ?? "the-original"} aoMudar={(cor) => setIdent({ ...ident, cor })} />
           <button type="button" onClick={() => setPasso(3)} className={`${botao} mt-7`}>
             Continuar
           </button>
