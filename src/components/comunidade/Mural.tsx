@@ -5,7 +5,8 @@ import { TextoComSpoiler } from "@/components/Spoiler";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { CapaAuto } from "@/components/CapaAuto";
-import { ConversaPublicacao, type RespostasAtualizadas } from "@/components/comunidade/ConversaPublicacao";
+import type { RespostasAtualizadas } from "@/components/comunidade/ConversaPublicacao";
+import { FolhaComentarios } from "@/components/feed/FolhaComentarios";
 import { Compor } from "@/components/comunidade/Compor";
 import { Enquete } from "@/components/comunidade/Enquete";
 import { Selo } from "@/components/comunidade/Selo";
@@ -135,7 +136,7 @@ function Cartao({ a, pessoa, reacoes: iniciais, respostas: iniciaisRespostas, pe
             <svg aria-hidden width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"><circle cx="12" cy="12" r="9" /><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0M9 9.5h.01M15 9.5h.01" /></svg>
           )}
         </button>
-        <button type="button" onClick={() => aberta ? setAberta(false) : abrirConversa()} aria-expanded={aberta} aria-controls={`conversa-${a.id}`} aria-label={aberta ? "fechar comentários" : resposta} className="-mr-2 flex h-11 min-w-11 items-center justify-center gap-1 rounded-full px-2 text-[12px] font-bold text-cinza">
+        <button type="button" onClick={() => aberta ? setAberta(false) : abrirConversa()} aria-expanded={aberta} aria-label={aberta ? "fechar comentários" : resposta} className="-mr-2 flex h-11 min-w-11 items-center justify-center gap-1 rounded-full px-2 text-[12px] font-bold text-cinza">
           {n || null}
           <svg aria-hidden width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.2 7.5L3 21l2-5.6A8.4 8.4 0 1 1 21 11.5z" /></svg>
         </button>
@@ -161,12 +162,7 @@ function Cartao({ a, pessoa, reacoes: iniciais, respostas: iniciaisRespostas, pe
           </button>
         </div>
       ) : null}
-      {aberta ? (
-        <section id={`conversa-${a.id}`} aria-label="comentários da publicação" className="border-t border-linha">
-          <ConversaPublicacao id={a.id} inline respostaInicial={respostaInicial} aoAtualizar={setAtualizadas} />
-          <button type="button" onClick={() => setAberta(false)} className="mb-1 min-h-9 text-[12px] font-semibold text-bordo">recolher comentários</button>
-        </section>
-      ) : null}
+      {aberta ? <FolhaComentarios a={a} pessoa={pessoa} respostaInicial={respostaInicial} aoFechar={() => setAberta(false)} aoAtualizar={setAtualizadas} /> : null}
       {erro ? <p role="alert" className="pb-2 text-[12px] text-erro">não deu para reagir agora.</p> : null}
     </article>
   );
