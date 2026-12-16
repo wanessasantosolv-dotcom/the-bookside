@@ -147,7 +147,7 @@ export default function EstantesPage() {
                 buscar um livro
               </Link>
             </div>
-          ) : nova ? <BibliotecaExperimental livros={livros} favoritos={favoritos.map(l=>l.id)} /> : (
+          ) : nova ? <BibliotecaExperimental colecoes={[...blocos, {id:"cinco",nome:"cinco estrelas",livros:livros.filter(l=>(l.nota??0)>=5)}, ...estantes.filter(e=>e.propria).map(e=>({id:e.id,nome:e.nome,livros:livrosDaEstante(e,livros)}))]} /> : (
             <ul className="mt-5 grid gap-y-8 sm:mt-6 sm:grid-cols-2 sm:gap-x-10 xl:grid-cols-3">
               {blocos.map((b) => (
                 <BlocoDaEstante key={b.id} b={b} menu={menuDe(b)} />
