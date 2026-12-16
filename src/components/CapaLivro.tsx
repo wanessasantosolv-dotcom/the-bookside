@@ -3,6 +3,19 @@
 import { tituloLimpo } from "@/lib/titulo-limpo";
 import { useState } from "react";
 
+/** As fontes de catálogo usam o cache de imagens do próprio Bookside. */
+export function urlCapaCache(capa?: string) {
+  if (!capa || capa.startsWith("/") || capa.startsWith("data:") || capa.startsWith("blob:")) return capa;
+  try {
+    const u = new URL(capa);
+    if (!["http:", "https:"].includes(u.protocol)) return capa;
+    const hosts = ["books.google.com", "books.googleusercontent.com", "covers.openlibrary.org", "archive.org"];
+    if (!hosts.some(h => u.hostname === h || u.hostname.endsWith("." + h))) return capa;
+    u.protocol = "https:";
+    return "/api/imagem?url=" + encodeURIComponent(u.href);
+  } catch { return capa; }
+}
+
 /**
  * Capa do livro. Com `capa` (URL da Open Library) mostra a capa real;
  * sem capa, ou se a imagem falhar, mostra a lombada colorida com o título.
@@ -25,7 +38,15 @@ export function CapaLivro({
 }) {
   // guarda qual endereço falhou: quando a capa muda, tenta de novo
   const [falhou, setFalhou] = useState<string>();
-  const comImagem = !!capa && falhou !== capa;
+  const [usarDireta, setUsarDireta] = useState<string>();
+  const [carregada, setCarregada] = useState<string>();
+  const src = usarDireta === capa ? capa : urlCapaCache(capa);
+  const comImagem = !!src && falhou !== capa;
+  function falha() {
+    if (src !== capa && capa) { setUsarDireta(capa); return; }
+    setFalhou(capa);
+    if (capa) onFalha?.(capa);
+  }
   return (
     <div
       aria-hidden
@@ -35,20 +56,16 @@ export function CapaLivro({
       {comImagem ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img
-          src={capa}
+          src={src}
           alt=""
           loading={carregarLogo ? "eager" : "lazy"}
+          decoding="async"
           onLoad={(e) => {
-            if (e.currentTarget.naturalWidth < 20 || e.currentTarget.naturalHeight < 20) {
-              setFalhou(capa);
-              if (capa) onFalha?.(capa);
-            }
+            if (e.currentTarget.naturalWidth < 20 || e.currentTarget.naturalHeight < 20) falha();
+            else setCarregada(src);
           }}
-          onError={() => {
-            setFalhou(capa);
-            if (capa) onFalha?.(capa);
-          }}
-          className="absolute inset-0 size-full object-cover"
+          onError={falha}
+          className={`absolute inset-0 size-full object-cover ${carregada === src ? "opacity-100" : "opacity-0"}`}
         />
       ) : null}
       {comImagem ? (
@@ -57,7 +74,7 @@ export function CapaLivro({
         <span className="absolute inset-x-1.5 top-2 h-px bg-ouro/70" />
       )}
       <span
-        className={`line-clamp-3 font-display text-[8px] leading-[1.15] font-semibold italic text-creme ${comImagem ? "sr-only" : ""}`}
+        className={`line-clamp-3 font-display text-[8px] leading-[1.15] font-semibold italic text-creme ${comImagem && carregada === src ? "sr-only" : ""}`}
       >
         {tituloLimpo(titulo)}
       </span>
