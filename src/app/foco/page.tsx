@@ -162,7 +162,7 @@ function Foco(){
       <div className="relative flex min-w-0 flex-none flex-col lg:justify-center">
         <div className="relative z-10 pt-3 lg:pt-0">
           {fase==="preparar"?<h2 className={titulo}>{livro?<>um tempo <em className="font-normal text-[var(--fc-acento)]">pra ler.</em></>:"escolha sua leitura"}</h2>
-          :fase==="lendo"?<p className={`truncate font-revista text-[20px] ${suave}`}>{livro?.titulo}</p>
+          :fase==="lendo"?<p className={`truncate font-revista text-[20px] ${suave}`}>{tituloLimpo(livro?.titulo ?? "")}</p>
           :fase==="pausa"?<h2 className={titulo}>uma pequena <em className="text-[var(--fc-acento)]">pausa.</em></h2>
           :fase==="terminar"?<h2 className={titulo}>{curta?"menos de um minuto":<>mais um capítulo <em className="text-[var(--fc-acento)]">do dia.</em></>}</h2>
           :<h2 className={titulo}>tempo bem <em className="text-[var(--fc-acento)]">guardado.</em></h2>}
