@@ -522,15 +522,20 @@ export function MenuDeAcoes({
 
 // ───────── grade (BookGrid) ─────────
 
-export function GradeDeLivros({ livros, hrefDe }: { livros: LivroSalvo[]; hrefDe?: (l: LivroSalvo) => string }) {
+export function GradeDeLivros({ livros, hrefDe, tamanho = "normal", mostrarTitulo = false }: { livros: LivroSalvo[]; hrefDe?: (l: LivroSalvo) => string; tamanho?: "grande" | "normal" | "compacta"; mostrarTitulo?: boolean }) {
+  const estilos = tamanho === "grande"
+    ? { grade: "grid-cols-2 sm:grid-cols-[repeat(auto-fill,minmax(180px,1fr))]", caixa: "h-[210px] sm:h-[250px]", capa: "!h-[210px] sm:!h-[250px]", altura: 250 }
+    : tamanho === "compacta"
+      ? { grade: "grid-cols-4 sm:grid-cols-[repeat(auto-fill,minmax(95px,1fr))]", caixa: "h-[112px] sm:h-[145px]", capa: "!h-[112px] sm:!h-[145px]", altura: 145 }
+      : { grade: "grid-cols-3 sm:grid-cols-[repeat(auto-fill,minmax(128px,1fr))]", caixa: "h-[150px] sm:h-[200px]", capa: "!h-[150px] sm:!h-[200px]", altura: 200 };
   return (
-    <ul className="grid grid-cols-3 gap-x-3 gap-y-6 sm:grid-cols-[repeat(auto-fill,minmax(128px,1fr))] sm:gap-x-4 sm:gap-y-7">
+    <ul className={`grid gap-x-3 gap-y-6 sm:gap-x-4 sm:gap-y-7 ${estilos.grade}`}>
       {livros.map((l) => (
         <li key={l.id}>
           <Link href={hrefDe?.(l) ?? `/livro/${l.id}`} title={`${l.titulo} · ${l.autor}`} className="group block">
-            <span className="relative flex h-[150px] items-end justify-center sm:h-[200px]">
+            <span className={`relative flex items-end justify-center ${estilos.caixa}`}>
               <MarcaLido titulo={l.titulo} />
-              <CapaDoLivro livro={l} altura={200} className="!h-[150px] !max-w-full !min-w-0 transition-transform group-hover:-translate-y-1 motion-reduce:transition-none sm:!h-[200px]" />
+              <CapaDoLivro livro={l} altura={estilos.altura} className={`${estilos.capa} !max-w-full !min-w-0 transition-transform group-hover:-translate-y-1 motion-reduce:transition-none`} />
             </span>
             {/* só a capa; a leitura em andamento ganha a barrinha de progresso */}
             {statusDe(l) === "lendo" && progressoDe(l) !== null ? (
@@ -538,7 +543,7 @@ export function GradeDeLivros({ livros, hrefDe }: { livros: LivroSalvo[]; hrefDe
                 <span className="block h-full rounded-full bg-progresso" style={{ width: `${Math.round((progressoDe(l) ?? 0) * 100)}%` }} />
               </span>
             ) : null}
-            <span className="sr-only">{l.titulo}, {l.autor}</span>
+            {mostrarTitulo ? <span className="mt-2 block min-w-0 text-center"><span className="line-clamp-2 text-xs font-semibold leading-tight text-ameixa">{l.titulo}</span><span className="mt-1 block truncate text-[11px] text-cinza">{l.autor}</span></span> : <span className="sr-only">{l.titulo}, {l.autor}</span>}
           </Link>
         </li>
       ))}
@@ -552,16 +557,19 @@ export function ListaDeLivros({
   livros,
   acoesDoLivro,
   estantesDoLivro,
+  compacta = false,
 }: {
   livros: LivroSalvo[];
   acoesDoLivro: (l: LivroSalvo) => AcaoDoMenu[];
   estantesDoLivro: (l: LivroSalvo) => string[];
+  compacta?: boolean;
 }) {
   return (
     <ul className="border-t border-linha lg:border-fio">
       {livros.map((l) => {
         const p = progressoDe(l);
         const extras = estantesDoLivro(l);
+        if (compacta) return <li key={l.id} className="grid grid-cols-[30px_minmax(0,1fr)_auto] items-center gap-3 border-b border-linha py-2 lg:border-fio"><Link href={`/livro/${l.id}`} tabIndex={-1} aria-hidden className="relative flex justify-center"><MarcaLido titulo={l.titulo} /><CapaDoLivro livro={l} altura={44} className="!min-w-0" /></Link><Link href={`/livro/${l.id}`} className="min-w-0"><span className="block truncate text-[14px] font-semibold text-ameixa">{l.titulo}</span><span className="block truncate text-[12px] text-cinza">{l.autor}</span></Link>{acoesDoLivro(l).length ? <MenuDeAcoes rotulo={`ações de ${l.titulo}`} acoes={acoesDoLivro(l)} /> : <span />}</li>;
         return (
           <li key={l.id} className="grid grid-cols-[44px_minmax(0,1fr)_auto] items-center gap-3 border-b border-linha py-3 sm:grid-cols-[48px_minmax(0,2fr)_110px_100px_120px_auto] sm:gap-4 lg:border-fio">
             <Link href={`/livro/${l.id}`} className="relative flex justify-center" tabIndex={-1} aria-hidden>
