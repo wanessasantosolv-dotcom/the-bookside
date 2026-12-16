@@ -671,3 +671,8 @@ div:has(> main [data-topo-inicial]) { --topo: 0px; }
 @keyframes lombada-sobe { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
 .lombada-sobe { animation: lombada-sobe .6s ease both; }
 @media (prefers-reduced-motion: reduce) { .lombada-sobe { animation: none; } }
+
+/* Wordmark institucional: preserva o desenho e a transparência da marca. */
+html[data-modo="escuro"] img[src*="/brand/wordmark-"]:not([data-fixa]) {
+  filter: brightness(0) saturate(100%) invert(89%) sepia(32%) saturate(677%) hue-rotate(333deg) brightness(104%) contrast(97%);
+}
