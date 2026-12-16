@@ -35,9 +35,10 @@ export function EstanteDoAno({ lidos, total, meta, ano, alheia, rotulo, botao, a
         {meta ? (
           <span className="mt-3 block h-2 rounded-full bg-[#f4f3ef]/25"><span className={`block h-2 rounded-full bg-[#f1dfa0] ${css.enche}`} style={{ ["--w" as string]: `${pct}%` }} /></span>
         ) : null}
+        <span className="mt-3 inline-flex items-center gap-1 text-[12px] font-bold text-[#f1dfa0]">ver detalhes do ano <span aria-hidden>›</span></span>
       </button>
       {total ? (
-        <div aria-hidden className="relative mt-5 px-5 pb-5">
+        <div aria-hidden onClick={abrir} className="relative mt-5 cursor-pointer px-5 pb-5">
           <div className="flex items-end justify-between gap-1 border-b-[9px] border-[#c98a5e] px-1">
             {grupos.map((g) => (
               <div key={g.mes} className="relative">

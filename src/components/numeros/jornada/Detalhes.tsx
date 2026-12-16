@@ -18,38 +18,7 @@ import css from "./Jornada.module.css";
 const palco = "px-5 pb-6 lg:px-10 lg:pb-10";
 const titulo = "text-[17px] font-semibold";
 
-// ───────── o ano: os livros em pé, com as mesmas lombadas das estantes ─────────
-
-const VAGAS = [0.92, 0.84, 1, 0.88, 0.96];
-
-/** de janeiro a dezembro, em quantas tábuas precisar; o que falta para a meta fica como lugar vago no fim */
-function Estante({ grupos, faltam, altura, className }: { grupos: { m: number; livros: LivroSalvo[] }[]; faltam: number; altura: number; className: string }) {
-  // cada livro leva o seu pedaço de tábua; o primeiro do mês abre um espaço e traz o nome dele
-  const lugar = (primeiro: boolean) => `relative flex-none ${primeiro ? "pl-3.5" : "pl-[3px]"}`;
-  const mesEmbaixo = "absolute top-full mt-5 text-[14px] leading-5 font-semibold whitespace-nowrap";
-  return (
-    <ol className={`-ml-3.5 flex-wrap items-end gap-y-14 pb-11 ${className}`}>
-      {grupos.flatMap((g) => g.livros.map((l, k) => (
-        <li key={`${g.m}-${l.id}-${k}`} className={lugar(!k)}>
-          <span aria-hidden className="absolute inset-x-0 bottom-0 h-[6px] bg-[var(--acento)]" />
-          {/* a capa abre por cima dos vizinhos, sem empurrar a fila */}
-          <ul className="pb-[6px] [&_[role=tooltip]]:hidden! [&>li]:pr-0!">
-            <LivroNaPrateleira livro={{ ...l, titulo: tituloLimpo(l.titulo) }} altura={altura} face="lombadas" ordem={k} />
-          </ul>
-          {l.nota ? <span aria-hidden className={`absolute top-full right-0 mt-1 text-center text-[12px] leading-4 ${k ? "left-[3px]" : "left-3.5"}`}>{nota(l.nota)}</span> : null}
-          {k ? null : <span className={mesEmbaixo}>{g.m < 0 ? "sem mês" : MESES[g.m].slice(0, 3).toLowerCase()}</span>}
-        </li>
-      )))}
-      {faltam > 0 && faltam <= 24 ? Array.from({ length: faltam }, (_, i) => (
-        <li key={`vaga-${i}`} aria-hidden className={lugar(!i)}>
-          <span className="absolute inset-x-0 bottom-0 h-[6px] bg-[var(--acento)]" />
-          <span className="block pb-[6px]"><span style={{ height: Math.round(altura * VAGAS[i % 5]) }} className="block w-7 rounded-t-[2px] border-[1.5px] border-b-0 border-dashed border-current opacity-40" /></span>
-          {i ? null : <span className={mesEmbaixo}>{faltam === 1 ? "falta 1" : `faltam ${faltam}`}</span>}
-        </li>
-      )) : null}
-    </ol>
-  );
-}
+// ───────── o ano: números e os livros de cada mês ─────────
 
 /** `alheia` nos detalhes: é a jornada de outra pessoa, vista no perfil dela */
 export function DetalheAno({ n, dias, semData, atual }: { n: Numeros; dias: number; semData: number; atual: boolean }) {
@@ -74,8 +43,23 @@ export function DetalheAno({ n, dias, semData, atual }: { n: Numeros; dias: numb
         </div>
       </div>
       <Folha className="lg:col-span-2">
-        <Estante grupos={grupos} faltam={faltam} altura={190} className="flex lg:hidden" />
-        <Estante grupos={grupos} faltam={faltam} altura={200} className="hidden lg:flex lg:pr-20" />
+        <div className="flex flex-col gap-6 lg:gap-8">
+          {grupos.map((g) => (
+            <section key={g.m} aria-label={g.m < 0 ? "sem mês" : MESES[g.m]}>
+              <h3 className="mb-2.5 flex items-baseline gap-2 text-[15px] font-semibold text-[var(--j-acc,var(--color-bordo))]">{g.m < 0 ? "sem mês" : MESES[g.m].toLowerCase()}<span className="text-[12px] font-bold opacity-60">{g.livros.length}</span></h3>
+              <ul className="flex flex-wrap gap-2.5">
+                {g.livros.map((l, k) => (
+                  <li key={`${l.id}-${k}`} className={css.surge} style={{ animationDelay: `${Math.min(k, 8) * 60}ms` }}>
+                    <Link href={`/livro/${l.id}`} aria-label={l.titulo} title={l.titulo} className="block">
+                      <CapaLivro titulo={l.titulo} capa={l.capa} cor={corDoLivro(l.id)} className="w-[64px] lg:w-[84px]" />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
+          {faltam > 0 ? <p className="rounded-[16px] border border-dashed border-current/30 px-4 py-3 text-[14px] opacity-80">{faltam === 1 ? "falta 1 livro" : `faltam ${numero(faltam)} livros`} para a meta de {numero(n.meta ?? 0)}.</p> : null}
+        </div>
         {semData ? <p className="mt-5 text-[14px] text-cinza">{contar(semData)} sem data. <Link href="/estantes/lidos" className="font-semibold text-bordo">Preencher datas</Link></p> : null}
       </Folha>
     </>
