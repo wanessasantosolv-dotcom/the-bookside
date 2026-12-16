@@ -135,7 +135,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#591020",
+  themeColor: "#F7F4ED",
   width: "device-width",
   initialScale: 1,
   // usa a tela toda no iPhone (o menu de baixo já respeita a barrinha do home)

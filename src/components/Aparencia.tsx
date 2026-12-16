@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { usePerfil } from "@/lib/perfil-store";
 import { temas } from "@/lib/dados";
 import { coresDoTema } from "@/lib/tema";
@@ -8,15 +8,40 @@ import { atributosDoTema, corDaEstanteApp, estanteClareia, temaApp } from "@/lib
 
 /** o app está no modo escuro? (a escolha da pessoa ou o sistema, no "automático") */
 export function useModoEscuro() {
-  return true;
+  const aparencia = usePerfil((s) => s.aparencia ?? "claro");
+  const [doSistema, setDoSistema] = useState(false);
+  useEffect(() => {
+    const mq = matchMedia("(prefers-color-scheme: dark)");
+    const ler = () => setDoSistema(mq.matches);
+    ler();
+    mq.addEventListener("change", ler);
+    return () => mq.removeEventListener("change", ler);
+  }, []);
+  return aparencia === "escuro" || (aparencia === "sistema" && doSistema);
 }
 
 /** Mantém o modo escuro/claro do app em dia com a escolha da pessoa (e com o sistema, no "automático"). */
 export function Aparencia() {
+  const aparencia = usePerfil((s) => s.aparencia ?? "claro");
   useEffect(() => {
-    document.documentElement.dataset.modo = "escuro";
-    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", "#591020");
-  }, []);
+    const mq = matchMedia("(prefers-color-scheme: dark)");
+    const aplicar = () => {
+      const escuro =
+        aparencia === "escuro" || (aparencia === "sistema" && mq.matches);
+      if (escuro) document.documentElement.dataset.modo = "escuro";
+      else delete document.documentElement.dataset.modo;
+      const s = usePerfil.getState();
+      // o app é sempre institucional; os temas são só do perfil
+      const t = undefined as ReturnType<typeof temaApp>;
+      void s;
+      document
+        .querySelector('meta[name="theme-color"]')
+        ?.setAttribute("content", t ? (escuro ? t.escuro.fundo : t.claro.fundo) : escuro ? "#591020" : "#F7F4ED");
+    };
+    aplicar();
+    mq.addEventListener("change", aplicar);
+    return () => mq.removeEventListener("change", aplicar);
+  }, [aparencia]);
   // o tema do perfil no app todo (se a pessoa ligou em configurações)
   // os temas valem só no perfil (escopo da página): a interface fica com a identidade do the bookside
   const tema = usePerfil((s) => s.tema);
@@ -90,6 +115,63 @@ export function aplicarExtrasDoTema(
  * Um toque pra trocar entre claro e escuro — sem precisar entrar em
  * configurações. Se a pessoa estava em "sistema", o toque assume o controle.
  */
-export function AlternarAparencia(_props: { className?: string }) {
-  return null;
+export function AlternarAparencia({
+  className = "flex size-11 items-center justify-center rounded-pill text-bordo hover:bg-rosa-fundo",
+}: {
+  className?: string;
+}) {
+  const aparencia = usePerfil((s) => s.aparencia ?? "claro");
+  const atualizar = usePerfil((s) => s.atualizar);
+  const [escuroDoSistema, setEscuroDoSistema] = useState(false);
+  useEffect(() => {
+    const mq = matchMedia("(prefers-color-scheme: dark)");
+    const ler = () => setEscuroDoSistema(mq.matches);
+    ler();
+    mq.addEventListener("change", ler);
+    return () => mq.removeEventListener("change", ler);
+  }, []);
+  const escuro =
+    aparencia === "escuro" || (aparencia === "sistema" && escuroDoSistema);
+
+  return (
+    <button
+      type="button"
+      aria-label={
+        escuro ? "trocar para o modo claro" : "trocar para o modo escuro"
+      }
+      onClick={() => atualizar({ aparencia: escuro ? "claro" : "escuro" })}
+      className={className}
+    >
+      {escuro ? (
+        <svg
+          width="19"
+          height="19"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden
+        >
+          <circle cx="12" cy="12" r="4.5" />
+          <path d="M12 2.5v2.5M12 19v2.5M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M2.5 12h2.5M19 12h2.5M4.6 19.4l1.8-1.8M17.6 6.4l1.8-1.8" />
+        </svg>
+      ) : (
+        <svg
+          width="19"
+          height="19"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden
+        >
+          <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" />
+        </svg>
+      )}
+    </button>
+  );
 }

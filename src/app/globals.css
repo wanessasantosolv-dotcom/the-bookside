@@ -11,22 +11,22 @@
    * verde cítrico #D5DD76 · amarelo manteiga #F1DFA0 · verde oliva #59634F · marrom vinho #38252C
    * Os nomes dos tokens continuam os mesmos (todo o app já usa); só os valores mudaram.
    */
-  --color-bordo: #75132c; /* primary: ações principais, identidade, nas entrelinhas */
-  --color-bordo-escuro: #54202f; /* primary-hover */
-  --color-bordo-suave: #681429; /* hover dos botões preenchidos */
-  --color-rosa-antigo: #d8a8b6; /* acento decorativo (não usar em texto pequeno) */
-  --color-rosa-claro: #ecaabb; /* rosa da marca: texto sobre bordô, diário literário, destaques afetivos */
-  --color-rosa-fundo: #e9e9e2; /* selected */
-  --color-creme: #f4f3ef; /* background */
-  --color-creme-quente: #fffefa; /* surface */
-  --color-papel: #ebeae3; /* surface-secondary */
-  --color-bege: #c6c7bd; /* borda mais firme (botões secundários, tracejados) */
-  --color-ameixa: #272725; /* text-primary */
+  --color-bordo: #711427; /* primary: ações principais, identidade, nas entrelinhas */
+  --color-bordo-escuro: #591020; /* primary-hover */
+  --color-bordo-suave: #671528; /* hover dos botões preenchidos */
+  --color-rosa-antigo: #C77D7C; /* acento decorativo (não usar em texto pequeno) */
+  --color-rosa-claro: #F5A5C6; /* rosa da marca: texto sobre bordô, diário literário, destaques afetivos */
+  --color-rosa-fundo: #F1E2E4; /* selected */
+  --color-creme: #F7F4ED; /* background */
+  --color-creme-quente: #FFFCF8; /* surface */
+  --color-papel: #EDE8DF; /* surface-secondary */
+  --color-bege: #C7B8AA; /* borda mais firme (botões secundários, tracejados) */
+  --color-ameixa: #711427; /* text-primary */
   --color-oliva: #52664e; /* success */
-  --color-linha: #deded6; /* border */
-  --color-cinza: #64665f; /* text-secondary (ajustado de #79686D para passar AA sobre surface-secondary) */
+  --color-linha: #DED4C8; /* border */
+  --color-cinza: #76565A; /* text-secondary (ajustado de #79686D para passar AA sobre surface-secondary) */
   --color-ouro: #8a5a21; /* warning (ajustado de #986326 para AA) e estrelas sobre fundo claro */
-  --color-mesa: #e9e9e3; /* atrás da coluna do app */
+  --color-mesa: #F7F4ED; /* atrás da coluna do app */
 
   /* Editorial Modular: tons profundos para composições intencionais.
    * Preservar pares de contraste; não distribuir uma cor por campo.
@@ -40,9 +40,9 @@
   --color-tinta-sobre-profundo: #FEE8D6;
 
   /* cores expressivas, só em aplicações pontuais */
-  --color-azul: #8297d1; /* curadorias e descobertas */
-  --color-citrico: #d5dd76; /* metas e conquistas */
-  --color-manteiga: #f1dfa0; /* citações, avaliações e recomendações */
+  --color-azul: #96BFE4; /* curadorias e descobertas */
+  --color-citrico: #DFDC51; /* metas e conquistas */
+  --color-manteiga: #FBDB91; /* citações, avaliações e recomendações */
   --color-erro: #a33d4e;
   --color-alerta: #8a5a21;
   --color-sucesso: #59634f;
@@ -53,8 +53,8 @@
    * a resposta padrão de tudo. "-tinta" é a versão para texto (AA sobre as
    * superfícies); "-suave" é para fundos, trilhos e seleção.
    */
-  --color-progresso: #667255; /* só progresso e metas */
-  --color-progresso-suave: #e4e6dc;
+  --color-progresso: #711427; /* só progresso e metas */
+  --color-progresso-suave: #EDE8DF;
   --color-meta: #d5dd76; /* metas e conquistas */
   --color-meta-suave: #e7e9d5;
   --color-meta-tinta: #565f24;
@@ -85,12 +85,12 @@
   --font-revista: var(--font-fraunces), Georgia, serif;
   --font-texto: var(--font-manrope), system-ui, sans-serif;
   --font-mono: var(--font-space-mono), ui-monospace, monospace;
-  --color-tinta: #272725;
-  --color-tinta-suave: #51534d;
-  --color-jornal: #f4f3ef;
+  --color-tinta: #711427;
+  --color-tinta-suave: #70454D;
+  --color-jornal: #F7F4ED;
   --color-vinho: #711427;
-  --color-fio: #deded6;
-  --color-grafite: #64665f;
+  --color-fio: #DED4C8;
+  --color-grafite: #76565A;
 
   --radius-sm: 6px;
   --radius-md: 6px;
