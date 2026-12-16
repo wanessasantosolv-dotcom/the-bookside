@@ -84,7 +84,7 @@ function Fundo({ pal, id }: { pal: Paleta; id: string }) {
 function Capas({ t, max = 4, largura = 70, leque = false }: { t: Tela; max?: number; largura?: number; leque?: boolean }) {
   const livros = (t.livros ?? []).slice(0, max);
   if (!livros.length) return null;
-  return <div style={{ position: "relative", display: "flex", justifyContent: "center", alignItems: "center", gap: leque ? 0 : 7, flex: "none" }}>
+  return <div style={{ position: "relative", display: "flex", flexWrap: leque ? "nowrap" : "wrap", justifyContent: "center", alignItems: "center", gap: leque ? 0 : 7, flex: "none", maxWidth: 320 }}>
     {livros.map((l,i) => <span key={l.id + "-" + i} data-retro-capa style={{ display: "block", marginLeft: leque && i ? -12 : 0, animationDelay: `${450 + i * 120}ms` }}><Capa l={l} largura={largura} girar={leque ? (i - (livros.length - 1) / 2) * 8 : 0} sombra={false}/></span>)}
   </div>;
 }
@@ -107,8 +107,11 @@ const Anima = createContext(false);
 /** o título entra palavra por palavra, subindo e saindo do desfoque */
 function Titulo({ children, compacta, size = 44, cor }: { children: string; compacta: boolean; size?: number; cor?: string }) {
   const anima = useContext(Anima);
-  const tam = Math.max(compacta ? 21 : 26, Math.min(compacta ? size * .75 : size, children.length > 50 ? 28 : children.length > 33 ? 35 : size));
-  return <h2 aria-label={children} style={{ margin: 0, fontFamily: serif, fontWeight: 500, fontSize: tam, lineHeight: 1.02, letterSpacing: "-.045em", color: cor, overflowWrap: "anywhere" }}>
+  const base = Math.max(compacta ? 21 : 26, Math.min(compacta ? size * .75 : size, children.length > 50 ? 28 : children.length > 33 ? 35 : size));
+  // a maior palavra tem que caber na linha: se for grande, a letra diminui (nunca quebra no meio)
+  const maior = Math.max(1, ...children.split(/\s+/).map((w) => w.length));
+  const tam = Math.max(compacta ? 17 : 20, Math.min(base, Math.floor((compacta ? 286 : 306) / (maior * 0.56))));
+  return <h2 aria-label={children} style={{ margin: 0, fontFamily: serif, fontWeight: 500, fontSize: tam, lineHeight: 1.02, letterSpacing: "-.045em", color: cor, overflowWrap: "normal", wordBreak: "keep-all" }}>
     {anima ? children.split(" ").map((w, i) => <span key={i} aria-hidden data-retro-palavra style={{ display: "inline-block", marginRight: ".24em", animationDelay: `${180 + i * 95}ms` }}>{w}</span>) : children}
   </h2>;
 }
@@ -144,7 +147,6 @@ function Ilustracao({ arte, largura, pal }: { arte: string; largura: number; pal
   const faiscas = [[8, 18, 15], [92, 12, 11], [96, 58, 9], [4, 70, 10], [50, 2, 8], [78, 92, 8]];
   return <div aria-hidden style={{ position: "relative", width: largura, height: alt, alignSelf: "center", flex: "none" }}>
     <span data-retro-halo style={{ position: "absolute", inset: "-14%", borderRadius: "50%", background: `radial-gradient(circle, ${pal.acento}${pal.escura ? "40" : "30"}, transparent 66%)` }} />
-    <span data-retro-anel style={{ position: "absolute", inset: "-4%", borderRadius: "50%", border: `1px dashed ${pal.acento}${pal.escura ? "88" : "77"}`, transform: "rotate(-14deg) scaleY(.82)" }} />
     <span data-retro-flutua style={{ position: "absolute", inset: 0, display: "block" }}>
       <span data-retro-surge style={{ position: "absolute", inset: 0, display: "block" }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -357,13 +359,13 @@ function Conteudo({ t, pal, compacta }: { t: Tela; pal: Paleta; compacta: boolea
     case "decadas": return <>{kicker(t.sobre)}<Titulo compacta={compacta} size={44}>{t.titulo ?? ""}</Titulo>{d.decadas ? <Linhas dados={d.decadas} pal={pal} compacta={compacta}/> : null}{detalhe}</>;
     case "relogio": return <>{kicker(t.sobre)}<Titulo compacta={compacta} size={47}>{t.titulo ?? ""}</Titulo>{detalhe}{d.horas ? <Relogio horas={d.horas} pal={pal} compacta={compacta}/> : null}</>;
     case "sequencia": return <>{kicker(t.sobre)}<Numero valor={String(d.sequencia ?? "")} compacta={compacta} size={130} cor={pal.acento}/><Titulo compacta={compacta} size={50}>dias seguidos lendo.</Titulo><Pontos n={d.sequencia ?? 0} pal={pal} compacta={compacta}/>{detalhe}</>;
-    case "devorado": return <>{kicker(t.sobre)}<Capas t={t} max={1} largura={compacta ? 84 : 118}/><Numero valor={String(d.dias ?? "")} compacta={compacta} size={96} cor={pal.acento}/><Titulo compacta={compacta} size={50}>{d.dias === 1 ? "dia." : "dias."}</Titulo><Texto size={compacta ? 14 : 17} strength={750}>{`para ler ${t.titulo ?? ""}`}</Texto>{detalhe}</>;
+    case "devorado": return <>{kicker(t.sobre)}<Capas t={t} max={1} largura={compacta ? 76 : 100}/>{(d.dias ?? 0) <= 1 ? <Titulo compacta={compacta} size={54}>de uma sentada.</Titulo> : <><Numero valor={String(d.dias)} compacta={compacta} size={96} cor={pal.acento}/><Titulo compacta={compacta} size={50}>dias de entrega.</Titulo></>}<Texto size={compacta ? 13 : 16} strength={750}>{(d.dias ?? 0) <= 1 ? `${t.titulo ?? ""} foi lido em um só dia` : `${t.titulo ?? ""} te prendeu até a última linha`}</Texto>{detalhe}</>;
     case "paises": return <>{kicker(t.sobre)}<Titulo compacta={compacta} size={56}>{t.titulo ?? ""}</Titulo>{detalhe}<div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>{(d.paises ?? []).map(x => <span key={x.nome} style={{ border: "1px solid " + pal.texto + "66", borderRadius: 99, padding: "6px 12px", fontSize: compacta ? 11 : 13, fontWeight: 650 }}>{x.nome}{x.qtd > 1 ? ` · ${x.qtd}` : ""}</span>)}</div></>;
     case "frase": return <>{kicker(t.sobre)}<p style={{ margin: 0, fontFamily: serif, fontStyle: "italic", fontSize: compacta ? 21 : (t.escrito ?? "").length > 120 ? 26 : 32, lineHeight: 1.22, letterSpacing: "-.02em", color: pal.acento }}>{t.escrito}</p>{detalhe}</>;
     case "paginas": return <>{kicker("página por página")}<Numero valor={n(d.paginas ?? 0)} compacta={compacta} size={106} cor={pal.acento}/><Titulo compacta={compacta} size={59}>{d.paginas===1?"página lida.":"páginas lidas."}</Titulo>{detalhe}</>;
     case "mes": return <>{kicker("a sua órbita de leitura")}<Titulo compacta={compacta} size={47}>{t.titulo ?? ""}</Titulo>{detalhe}{d.meses?.length ? <Meses dados={d.meses} pal={pal} compacta={compacta}/> : null}{d.meses && d.meses.reduce((a,b)=>a+b.livros,0)<(d.total??0) ? <Texto size={10}>apenas livros com mês registrado</Texto> : null}</>;
     case "genero": return <>{kicker("as histórias que mais apareceram")}<Titulo compacta={compacta} size={47}>{t.titulo ?? "seus gêneros"}</Titulo>{detalhe}{d.generos?.length ? <Generos dados={d.generos} pal={pal} compacta={compacta}/> : null}</>;
-    case "autor": return <>{kicker()}<Titulo compacta={compacta} size={49}>{t.titulo ?? ""}</Titulo><Capas t={t} max={4} largura={compacta ? 52 : 67}/>{d.total ? <Numero valor={n(d.total)} compacta={compacta} size={85}/> : null}{detalhe}</>;
+    case "autor": return <>{kicker()}<Titulo compacta={compacta} size={49}>{t.titulo ?? ""}</Titulo><Capas t={t} max={12} largura={(t.livros?.length ?? 0) > 8 ? (compacta ? 36 : 46) : (t.livros?.length ?? 0) > 6 ? (compacta ? 42 : 54) : (t.livros?.length ?? 0) > 4 ? (compacta ? 46 : 60) : (compacta ? 52 : 67)}/>{d.total ? <Numero valor={n(d.total)} compacta={compacta} size={85}/> : null}{detalhe}</>;
     case "favorito": return <>{kicker()}<OrbitaCapas t={t} compacta={compacta} favorito/><Titulo compacta={compacta} size={40}>{t.titulo ?? ""}</Titulo>{t.nota ? <div style={{ display: "flex", gap: 5, alignItems: "center" }} aria-label={t.nota.toLocaleString("pt-BR") + " de 5 estrelas"}>{[1,2,3,4,5].map(i=><span key={i} style={{ position: "relative", width: 20, height: 20 }}><Astro size={20} style={{ opacity: .22 }}/><span aria-hidden style={{ position: "absolute", inset: 0, overflow: "hidden", width: Math.max(0,Math.min(1,t.nota!-i+1))*100+"%" }}><Astro size={20} cor={pal.acento}/></span></span>)}<Texto size={13}>{t.nota.toLocaleString("pt-BR",{maximumFractionDigits:1})}</Texto></div> : null}{detalhe}</>;
     case "foco": return <>{kicker("o tempo que você guardou para ler")}<Numero valor={t.titulo ?? ""} compacta={compacta} size={118} cor={pal.acento}/><Titulo compacta={compacta} size={59}>em foco.</Titulo>{detalhe}</>;
     case "formatos": return <>{kicker("de todos os jeitos, você leu")}<Titulo compacta={compacta} size={47}>histórias em todo formato.</Titulo>{d.formatos?.length ? <Linhas dados={d.formatos} pal={pal} compacta={compacta}/> : null}{detalhe}</>;

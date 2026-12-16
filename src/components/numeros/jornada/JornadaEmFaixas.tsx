@@ -27,6 +27,7 @@ import { DetalhePaises, marcantesDoAno, type GeneroLido, type PaisLido } from ".
 import { DetalheAno, DetalheFormatos, DetalheGeneros, DetalheMarcantes, DetalheMeses } from "./Composicoes";
 import { contar, Estrela, juntar, mesDe, tituloLimpo } from "./Pecas";
 import { EstanteDoAno } from "./EstanteDoAno";
+import { SemPaginas } from "./SemPaginas";
 import css from "./Jornada.module.css";
 
 /*
@@ -460,6 +461,7 @@ export function JornadaEmFaixas({ de, naAba = false }: { de?: { livros: LivroSal
                       { valor: numero(new Set(n.lidos.flatMap((l) => autoresDoLivro(l.autor ?? "").map((a) => a.toLocaleLowerCase("pt-BR")))).size), nome: "autores" },
                     ].map((d) => <div key={d.nome} className="min-w-0 px-1"><span className="block text-[21px] font-semibold tracking-[-.035em] text-[var(--j-acc)] tabular-nums lg:text-[25px]">{d.valor}</span><span className="block text-[11px] leading-tight text-[var(--j-sec)] lg:text-[12px]">{d.nome}</span></div>)}
                   </div>
+                  {!alheia ? <SemPaginas lidos={n.lidos} /> : null}
                   {n.total ? <section aria-label="Últimas leituras" className="mt-4 min-w-0">
                     <div className="mb-2 flex items-center justify-between gap-2">
                       <h2 className="text-[17px] font-semibold text-[var(--j-texto)]">Últimas leituras</h2>
