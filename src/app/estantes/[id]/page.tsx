@@ -12,7 +12,6 @@ import { useEffect, useState } from "react";
 import {
   FilaDaPrateleira,
   GradeDeLivros,
-  MODOS_ESTANTE,
   useFaceSalva,
   ListaDeLivros,
   MenuDeAcoes,
@@ -20,9 +19,8 @@ import {
 } from "@/components/estantes/Biblioteca";
 import { Janela, useAcoesDoLivro } from "@/components/estantes/AcoesDoLivro";
 import { useMeuId } from "@/lib/social";
-import { BarraCompacta } from "@/components/estantes/BarraCompacta";
 import { ExcluirEstante } from "@/components/estantes/ExcluirEstante";
-import { BotaoFiltros, PainelFiltros } from "@/components/estantes/PainelFiltros";
+import { PainelFiltros } from "@/components/estantes/PainelFiltros";
 import { AppShell } from "@/components/AppShell";
 import { SuaEstante } from "@/components/estantes/SuaEstante";
 import { AvisoRemovido } from "@/components/AvisoRemovido";
@@ -49,12 +47,14 @@ function dataDoLivro(l: LivroSalvo) {
 
 /** quantos livros cabem em cada andar da estante, pela largura da tela */
 /** as formas de ver, com as lombadas como uma delas (e não um botão à parte) */
-const MODOS_COM_LOMBADAS = [
-  { ...MODOS_ESTANTE[0], nome: "Capas na prateleira" },
-  { id: "lombadas", nome: "Lombadas", icone: "M5 4h3v16H5z M10 4h3v16h-3z M15 5l3-1 3 15-3 1z" },
-  ...MODOS_ESTANTE.filter(m => m.id !== "estante" && m.id !== "leque"),
-];
-
+const MODELOS = ["Prateleiras","Móvel","Lombadas","Grade","Lista"] as const;
+function Miniatura({ modelo }: { modelo: number }) {
+ const cores=["#711427","#9A8C41","#C77D7C","#96BFE4","#C17F41","#FBDB91"];
+ return <svg aria-hidden viewBox="0 0 90 54" className="w-full h-12">
+ {modelo===1&&<><rect x="8" y="3" width="74" height="47" rx="1" fill="#80563C"/><rect x="13" y="8" width="64" height="37" fill="#D5C3AC"/></>}
+ {modelo<3?<>{Array.from({length:modelo===2?7:4},(_,i)=><rect key={i} x={15+i*(modelo===2?9:15)} y={13+i%2*4} width={modelo===2?8:13} height={29-i%2*4} rx="1" fill={cores[i%6]}/>)}<rect x="9" y="42" width="72" height="5" rx="1" fill="#80563C"/></>:modelo===3?Array.from({length:6},(_,i)=><rect key={i} x={22+i%3*17} y={3+Math.floor(i/3)*25} width="14" height="22" rx="1" fill={cores[i]}/>):Array.from({length:3},(_,i)=><g key={i}><rect x="15" y={3+i*17} width="10" height="14" rx="1" fill={cores[i]}/><path d={`M32 ${7+i*17}h40 M32 ${12+i*17}h27`} stroke="currentColor" strokeWidth="1.5"/></g>)}
+ </svg>;
+}
 const MADEIRAS = [["Nogueira","#AC805C","#80563C","#573723"],["Carvalho","#E6C9A5","#C6A17A","#98734E"],["Bordô","#A65560","#711427","#410C17"],["Oliva","#A0A77B","#68704B","#454B32"],["Creme","#FFF2DC","#DCCDB6","#AC9A80"],["Azul","#B6D3EB","#7195B1","#4D708D"],["Rosa","#E5B3BE","#C77D7C","#96545C"],["Ébano","#64605C","#3B3633","#211D1B"]] as const;
 type Interior = { movel:boolean; madeira?:number; tamanho:number; compacto:boolean; paginas:boolean };
 const PADRAO:Interior = {movel:false,tamanho:1,compacto:false,paginas:false};
@@ -96,20 +96,18 @@ export default function EstanteAbertaPage() {
   const [face, setFace] = useFaceSalva();
   const [interior, setInterior] = useState<Interior>(PADRAO);
   const [herdada,setHerdada] = useState(0);
-  const [painel,setPainel] = useState(false);
-  const [contemplar,setContemplar] = useState(false);
-  const [pagina,setPagina] = useState(0);
+  const [menuModelos,setMenuModelos] = useState(false);
   const [buscar,setBuscar] = useState(false);
   useEffect(()=>{
-    setInterior(PADRAO);setPagina(0);
+    setInterior(PADRAO);
     try {
       const p=JSON.parse(localStorage.getItem("bookside-estantes-indice-v1")??"{}");
       setHerdada(p.individuais?.[id]?.madeira??p.madeira??0);
       const v=JSON.parse(localStorage.getItem("bookside-interior-v1:"+id)??"null");
-      if(v)setInterior({...PADRAO,...v});
+      if(v)setInterior({...PADRAO,movel:!!v.movel});
     } catch {}
   },[id]);
-  const salvarInterior=(p:Interior)=>{setInterior(p);setPagina(0);try{localStorage.setItem("bookside-interior-v1:"+id,JSON.stringify(p));}catch{}};
+  const salvarInterior=(p:Interior)=>{setInterior(p);try{localStorage.setItem("bookside-interior-v1:"+id,JSON.stringify(p));}catch{}};
   useEffect(()=>{if(vista==="leque"){setVista("estante");setFace("capas");}},[vista,setVista,setFace]);
   const material=MADEIRAS[interior.madeira??herdada]??MADEIRAS[0];
   const [extra, setExtra] = useState<{ ordem: string; autor?: string; notaMin?: number }>({ ordem: "padrao" });
@@ -207,13 +205,10 @@ export default function EstanteAbertaPage() {
             ? (b.nota ?? 0) - (a.nota ?? 0)
             : extra.ordem === "antigos"
               ? (dataDoLivro(a) ?? "9").localeCompare(dataDoLivro(b) ?? "9")
-              : extra.ordem === "recentes"
+              : (extra.ordem === "recentes" || (extra.ordem === "padrao" && ehLidos))
                 ? (dataDoLivro(b) ?? "").localeCompare(dataDoLivro(a) ?? "")
                 : 0,
     );
-  const totalPaginas=Math.max(1,Math.ceil(lista.length/(porAndar*3)));
-  const atual=Math.min(pagina,totalPaginas-1);
-  const visiveis=interior.paginas?lista.slice(atual*porAndar*3,(atual+1)*porAndar*3):lista;
   const extrasAtivos = [extra.autor, extra.notaMin, extra.ordem !== "padrao" ? extra.ordem : null].filter(Boolean).length;
   const grupos = lista.reduce<{ mes: string; livros: LivroSalvo[] }[]>(
     (acc, l) => {
@@ -229,22 +224,13 @@ export default function EstanteAbertaPage() {
   grupos.sort(
     (a, b) => Number(a.mes === "sem data") - Number(b.mes === "sem data"),
   );
-  const subtitulo =
-    estante.id === "todos"
-      ? "sua biblioteca inteira"
-      : estante.id === "favoritos"
-        ? "em destaque no seu perfil"
-        :
-    estante.status === "lido"
-      ? "do mais recente ao mais antigo"
-      : estante.status === "quero"
-        ? "na ordem em que entraram"
-        : estante.status === "lendo"
-          ? "leituras em andamento"
-          : estante.propria?.publica
-            ? "amigos também veem"
-            : "só você vê";
-
+  const modelo = vista==="grade"?3:vista==="lista"?4:face==="lombadas"?2:interior.movel?1:0;
+  const escolherModelo=(i:number)=>{
+    salvarInterior({...PADRAO,movel:i===1});
+    if(i<3)setFace(i===2?"lombadas":"capas");
+    setVista(i===3?"grade":i===4?"lista":"estante");
+    setMenuModelos(false);
+  };
   return (
     <AppShell aba={estante.propria ? "listas" : "estantes"}>
       <SuaEstante>
@@ -257,9 +243,9 @@ export default function EstanteAbertaPage() {
               <path d="M15 5l-7 7 7 7" />
             </svg>
           </Voltar>
-          <div className="flex min-w-0 flex-1 items-baseline gap-2.5">
+          <div className="min-w-0 flex-1">
             <h1 className="truncate font-medium text-[25px] leading-none text-ameixa lg:text-[30px]">{estante.nome}</h1>
-            <span className="flex-none text-[13px] text-cinza">
+            <span className="block text-[13px] text-cinza">
               {todos.length} {todos.length === 1 ? "livro" : "livros"}
             </span>
           </div>
@@ -283,21 +269,7 @@ export default function EstanteAbertaPage() {
             </div>
           ) : null}
         </header>
-        <div className="flex flex-wrap gap-4 px-4 py-2 lg:px-0">
-          <button type="button" className="min-h-9 text-sm text-bordo" onClick={()=>{setPainel(v=>!v);setContemplar(false);}}>personalizar</button>
-          <button type="button" className="min-h-9 text-sm text-bordo" onClick={()=>{setContemplar(v=>!v);setPainel(false);}}>{contemplar?"sair da contemplação":"contemplar"}</button>
-          {!contemplar&&todos.length>4&&<button type="button" className="min-h-9 text-sm text-bordo" onClick={()=>{setBuscar(v=>!v);setBusca("");}}>buscar</button>}
-        </div>
-        {painel&&<section className="mx-4 mb-3 space-y-3 rounded-lg border border-linha p-4 lg:mx-0">
-          <label className="block text-sm">Estrutura <select className="rounded border border-linha bg-papel p-2" value={interior.movel?"movel":"flutuante"} onChange={e=>salvarInterior({...interior,movel:e.target.value==="movel"})}><option value="flutuante">Flutuante</option><option value="movel">Móvel</option></select></label>
-          <div className="grid grid-cols-4 gap-2">{MADEIRAS.map(([nome,topo,frente],i)=><button type="button" key={nome} aria-pressed={(interior.madeira??herdada)===i} className="rounded border border-linha p-1 text-xs aria-pressed:ring-2 aria-pressed:ring-bordo" onClick={()=>salvarInterior({...interior,madeira:i})}><span className="mb-1 block h-7 rounded" style={{background:frente,borderTop:"5px solid "+topo}}/>{nome}</button>)}</div>
-          <label className="block text-sm">Tamanho <select className="rounded border border-linha bg-papel p-2" value={interior.tamanho} onChange={e=>salvarInterior({...interior,tamanho:Number(e.target.value)})}><option value=".8">Pequeno</option><option value="1">Médio</option><option value="1.2">Grande</option></select></label>
-          <label className="flex gap-2 text-sm"><input type="checkbox" checked={interior.compacto} onChange={e=>salvarInterior({...interior,compacto:e.target.checked})}/> Espaçamento compacto</label>
-          <label className="flex gap-2 text-sm"><input type="checkbox" checked={interior.paginas} onChange={e=>salvarInterior({...interior,paginas:e.target.checked})}/> Navegar por páginas</label>
-          <button type="button" className="text-sm underline text-bordo" onClick={()=>salvarInterior(PADRAO)}>restaurar padrão</button>
-        </section>}
-        <div className="mt-1 flex items-center justify-between gap-3 px-4 lg:px-0">
-          <p className="text-[12px] text-cinza">{subtitulo}</p>
+        <div className="flex justify-end px-4 lg:px-0">
           {estante.propria && todos.length ? (
             <button type="button" aria-pressed={editando} onClick={() => { setEditando((v) => !v); setSaiu(null); }} className="min-h-9 flex-none text-[13px] font-bold text-bordo">{editando ? "pronto" : "editar lista"}</button>
           ) : null}
@@ -305,40 +277,29 @@ export default function EstanteAbertaPage() {
 
         {estante.propria?.publica && eu ? <div className="px-4 lg:px-0 [&_p]:justify-start"><QuemSalvou dono={eu} estante={estante.id} /></div> : null}
 
-        <div className={`relative z-30 mt-3 px-4 lg:px-0 ${editando || contemplar ? "hidden" : ""}`}>
+        <div className={`relative z-30 mt-3 px-4 lg:px-0 ${editando ? "hidden" : ""}`}>
           {adicionados ? (
             <p role="status" className="mb-2 text-[13px] text-oliva">
               {adicionados === 1 ? "Livro adicionado à sua lista." : "Livros adicionados à sua lista."}
             </p>
           ) : null}
-          <BarraCompacta
-            filtrosVisiveis={ehLidos || todos.some((l) => l.amei)}
-            filtros={[
-              { id: "todos", nome: `Todos · ${todos.length}` },
-              ...anos.map((a) => ({ id: String(a), nome: ehLidos ? `${a} · ${todos.filter((livro) => dataDoLivro(livro)?.startsWith(a)).length}` : String(a) })),
-              ...(temSemData && estante.status === "lido" ? [{ id: "sem-data", nome: "Sem data" }] : []),
-              ...(estante.status === "lido" ? [{ id: "4mais", nome: "Nota 4 ou mais" }] : []),
-              ...(todos.some((l) => l.amei) ? [{ id: "amei", nome: "Amei" }] : []),
-              ...(largados.length ? [{ id: "abandonados", nome: `Abandonados · ${largados.length}` }] : []),
-            ]}
-            filtro={filtro}
-            onFiltro={(f) => setFiltro(f as Filtro)}
-            busca={busca}
-            onBusca={buscar ? setBusca : undefined}
-            placeholder={estante.propria ? "Buscar nesta lista" : "Buscar nesta estante"}
-            modos={MODOS_COM_LOMBADAS}
-            modo={vista === "estante" && face === "lombadas" ? "lombadas" : vista}
-            onModo={(v) => {
-              // lombadas é a prateleira com os livros de lado
-              if (v === "lombadas" || v === "estante") setFace(v === "lombadas" ? "lombadas" : "capas");
-              setVista((v === "lombadas" ? "estante" : v) as typeof vista);
-            }}
-            extra={
-              <>
-                {todos.length > 1 ? <BotaoFiltros ativos={extrasAtivos} onAbrir={() => setFiltrosAbertos(true)} /> : null}
-              </>
-            }
-          />
+          <div className="flex items-center gap-2">
+            {(ehLidos||todos.some(l=>l.amei))&&<select aria-label="Filtrar livros" value={filtro} onChange={e=>setFiltro(e.target.value)} className="min-h-10 max-w-[55%] bg-transparent text-sm text-bordo">
+              <option value="todos">Todos os anos</option>
+              {anos.map(a=><option key={a} value={a}>{a}</option>)}
+              {temSemData&&ehLidos&&<option value="sem-data">Sem data</option>}
+              {ehLidos&&<option value="4mais">Nota 4 ou mais</option>}
+              {todos.some(l=>l.amei)&&<option value="amei">Amei</option>}
+              {!!largados.length&&<option value="abandonados">Abandonados</option>}
+            </select>}
+            <div className="flex-1"/>
+            {todos.length>4&&<button type="button" aria-label="Buscar" aria-expanded={buscar} onClick={()=>{setBuscar(v=>!v);setBusca("");}} className="grid size-10 place-items-center text-bordo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></svg></button>}
+            {todos.length>1&&<button type="button" aria-label="Filtros" onClick={()=>setFiltrosAbertos(true)} className="relative grid size-10 place-items-center text-bordo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M3 6h18M3 12h18M3 18h18"/><circle cx="8" cy="6" r="2" fill="var(--color-papel)"/><circle cx="16" cy="12" r="2" fill="var(--color-papel)"/><circle cx="10" cy="18" r="2" fill="var(--color-papel)"/></svg>{extrasAtivos>0&&<span className="absolute right-0 top-0 text-xs">{extrasAtivos}</span>}</button>}
+            <button type="button" aria-label="Visualização" aria-expanded={menuModelos} onClick={()=>setMenuModelos(v=>!v)} className="grid size-10 place-items-center text-bordo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><rect x="3" y="4" width="7" height="7" rx="1"/><rect x="14" y="4" width="7" height="7" rx="1"/><rect x="3" y="15" width="7" height="6" rx="1"/><rect x="14" y="15" width="7" height="6" rx="1"/></svg></button>
+          </div>
+          {buscar&&<input autoFocus value={busca} onChange={e=>setBusca(e.target.value)} placeholder="Buscar nesta estante" className="mt-2 w-full rounded-md border border-linha bg-transparent p-2 text-sm"/>}
+          {menuModelos&&<div className="absolute right-4 top-full z-40 grid w-[min(300px,90vw)] grid-cols-3 gap-1 rounded-lg border border-linha bg-papel p-2 shadow-lg lg:right-0">{MODELOS.map((nome,i)=><button type="button" key={nome} aria-pressed={modelo===i} onClick={()=>escolherModelo(i)} className="rounded-md p-1 text-xs text-bordo aria-pressed:bg-linha/60"><Miniatura modelo={i}/>{nome}</button>)}</div>}
+
         </div>
         <div className="flex-1 px-6 pt-4 pb-8 lg:px-0 lg:pt-8">
           {verLargados ? <p className="mb-4 text-[13px] text-cinza">começou e não terminou. não contam nos lidos nem na meta.</p> : null}
@@ -388,8 +349,8 @@ export default function EstanteAbertaPage() {
             </div>
           ) : vista === "estante" || vista === "leque" ? (
             <div><div className={interior.movel?"border-[7px] rounded-sm pt-3":interior.compacto?"space-y-3":"space-y-7 sm:space-y-10"} style={interior.movel?{borderColor:material[2],background:material[1]+"35",boxShadow:"inset 0 3px 12px "+material[3]+"44"}:undefined}>
-              {Array.from({length:Math.ceil(visiveis.length/porAndar)},(_,k)=><FilaDaPrateleira key={k} livros={visiveis.slice(k*porAndar,(k+1)*porAndar)} altura={alturaCapa} face={face} acabamento={[material[1],material[2],material[3]]} integral />)}
-            </div>{interior.paginas&&<div className="mt-4 flex justify-center items-center gap-4 text-sm"><button disabled={atual===0} onClick={()=>setPagina(atual-1)} className="min-h-11 disabled:opacity-30">‹ anterior</button>{atual+1} / {totalPaginas}<button disabled={atual+1>=totalPaginas} onClick={()=>setPagina(atual+1)} className="min-h-11 disabled:opacity-30">próxima ›</button></div>}</div>
+              {Array.from({length:Math.ceil(lista.length/porAndar)},(_,k)=><FilaDaPrateleira key={k} livros={lista.slice(k*porAndar,(k+1)*porAndar)} altura={alturaCapa} face={face} acabamento={[material[1],material[2],material[3]]} integral />)}
+            </div></div>
           ) : vista === "grade" ? (
             <GradeDeLivros livros={lista} />
           ) : (
