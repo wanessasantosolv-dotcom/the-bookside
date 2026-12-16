@@ -19,7 +19,7 @@ export function CompartilharResultado({ carta, forma, dupla, aoFechar }: { carta
   useEffect(() => {
     let vivo = true;
     let url = "";
-    gerarPeca(carta, formato, forma, dupla).then((blob) => {
+    gerarPeca(carta, formato, forma).then((blob) => {
       if (!vivo) return;
       const arquivo = arquivoDaCarta(blob, carta, formato);
       url = URL.createObjectURL(blob);
