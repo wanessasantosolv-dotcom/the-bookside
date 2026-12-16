@@ -143,8 +143,8 @@ export const TEMAS_APP: TemaApp[] = [
     decoracao: "editorial",
     banner: "arcos",
     claro: {
-      fundo: "#F5EEE1", superficie: "#ECE0CB", primaria: "#8C523A", secundaria: "#84876C", acento: "#C9A36C",
-      texto: "#4C3E32", borda: "#DAD2C5", sobrePrimaria: "#F5EEE1", bloco: "#8C523A", sobreBloco: "#F5EEE1", estante: "#8A5A2B",
+      fundo: "#FAF4DC", superficie: "#F1E6BC", primaria: "#8A6208", secundaria: "#84876C", acento: "#F1DFA0",
+      texto: "#4A3A12", borda: "#E3D8A8", sobrePrimaria: "#FAF4DC", bloco: "#F1DFA0", sobreBloco: "#3B0716", estante: "#C9A36C",
     },
     escuro: {
       fundo: "#29231E", superficie: "#48382C", primaria: "#D3AF89", secundaria: "#5B5A49", acento: "#89704D",
