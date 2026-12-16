@@ -456,10 +456,10 @@ export function JornadaEmFaixas({ de, naAba = false }: { de?: { livros: LivroSal
               <div className="grid min-w-0 items-start gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-8">
                 <div className="min-w-0">
                   <section data-jornada-ano className="inverso rounded-[18px] bg-[#711427] p-4 text-[#FEE8D6] lg:p-6">
-                    <button ref={guardar("ano")} type="button" onClick={() => abrir("ano")} className="flex w-full min-w-0 items-center justify-between gap-3 text-left">
+                    <button ref={guardar("ano")} type="button" onClick={() => abrir("ano")} aria-label={`${doAno.titulo} em ${visivel}. Ver detalhes do ano`} className="flex w-full min-w-0 items-center justify-between gap-3 text-left">
                       <span className="min-w-0">
                         <span className="block text-[13px] font-semibold text-[#FEE8D6]">{n.meta ? "Minha meta de leitura" : "Livros lidos no ano"}</span>
-                        <span className="mt-2 block text-[clamp(26px,8vw,36px)] font-medium leading-tight tracking-[-.04em] text-[#FBDB91] tabular-nums lg:text-[42px]">{n.meta ? `${numero(n.total)} de ${numero(n.meta)}` : numero(n.total)}</span>
+                        <span data-jornada-total className="mt-2 block text-[clamp(26px,8vw,36px)] font-medium leading-tight tracking-[-.04em] text-[#FBDB91] tabular-nums lg:text-[42px]">{n.meta ? `${numero(n.total)} de ${numero(n.meta)}` : numero(n.total)}</span>
                         <span className="mt-1 block text-[13px] text-[#FEE8D6]">{doAno.sub}</span>
                       </span>
                       {n.meta ? <span className="text-[#FBDB91]"><ProgressoAnual total={n.total} meta={n.meta} /></span> : <span aria-hidden className="text-xl text-[#FBDB91]">›</span>}
@@ -518,9 +518,9 @@ export function JornadaEmFaixas({ de, naAba = false }: { de?: { livros: LivroSal
           </div>
         </section> : null}
         <section data-jornada-ano className={`mx-5 mb-5 min-w-0 rounded-[20px] p-3.5 lg:mx-10 lg:mb-6 lg:p-5 ${css.cartaoAno}`}>
-          <button ref={guardar("ano")} type="button" onClick={() => abrir("ano")} className="flex w-full items-center justify-between gap-3 rounded-lg text-left text-[var(--j-acc)]">
+          <button ref={guardar("ano")} type="button" onClick={() => abrir("ano")} aria-label={`${doAno.titulo} em ${visivel}. Ver detalhes do ano`} className="flex w-full items-center justify-between gap-3 rounded-lg text-left text-[var(--j-acc)]">
             <span className="min-w-0">
-              <span className="block font-sans text-[clamp(26px,8vw,36px)] font-medium leading-tight tracking-[-.045em] tabular-nums lg:text-[42px]">{n.meta ? `${numero(n.total)} de ${numero(n.meta)}` : doAno.titulo}</span>
+              <span data-jornada-total className="block font-sans text-[clamp(26px,8vw,36px)] font-medium leading-tight tracking-[-.045em] tabular-nums lg:text-[42px]">{n.meta ? `${numero(n.total)} de ${numero(n.meta)}` : doAno.titulo}</span>
               {n.meta ? <><span className="mt-1 block text-[13px] text-[var(--j-texto)] lg:text-[14px]">livros lidos neste ano</span><span className="mt-1 block text-[12px] text-[var(--j-sec)]">{doAno.sub}</span></> : <span className="mt-1 block text-[13px] text-[var(--j-sec)]">{doAno.sub}</span>}
             </span>
             {n.meta ? <ProgressoAnual total={n.total} meta={n.meta} /> : <span aria-hidden className="text-xl">›</span>}

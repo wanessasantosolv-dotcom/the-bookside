@@ -32,8 +32,14 @@ const base = `http://127.0.0.1:${process.env.BOOKSIDE_TEST_PORT ?? 4317}`;
     // Jornada: ano escolhido, livros sem sobreposição e acesso ao detalhe.
     await page.goto(`${base}/numeros?ano=2025`);
     const resumo = page.locator("[data-jornada-ano]");
-    await resumo.getByText("2 livros",{exact:true}).waitFor();
-    const capas = resumo.locator("[data-jornada-capas] li");
+    const total = resumo.locator("[data-jornada-total]");
+    const detalhesAno = resumo.getByRole("button", { name: "2 livros em 2025. Ver detalhes do ano" });
+    await detalhesAno.waitFor();
+    await total.filter({hasText:/^2$/}).waitFor();
+    assert.equal(await page.getByLabel("Ano da jornada").inputValue(),"2025");
+    // No layout em abas, as capas ficam na seção Últimas leituras, fora do card.
+    const capas = page.getByRole("list", { name: "Livros lidos no ano" }).locator("li");
+    await capas.first().waitFor();
     assert.equal(await capas.count(),2);
     for (const largura of [320,390,1280]) {
       await page.setViewportSize({width:largura,height:844});
@@ -42,7 +48,7 @@ const base = `http://127.0.0.1:${process.env.BOOKSIDE_TEST_PORT ?? 4317}`;
       assert(a && b && a.x+a.width<=b.x+1);
     }
     await page.setViewportSize({width:390,height:844});
-    await resumo.getByRole("button").click();
+    await detalhesAno.click();
     await page.locator("[data-jornada-aberta]").waitFor();
     await page.getByRole("button",{name:"Voltar para a jornada"}).click();
     await page.locator("[data-jornada-aberta]").waitFor({state:"hidden"});
@@ -50,7 +56,9 @@ const base = `http://127.0.0.1:${process.env.BOOKSIDE_TEST_PORT ?? 4317}`;
     const atual = String(new Date().getFullYear());
     if (atual !== "2025") {
       await page.getByLabel("Ano da jornada").selectOption(atual);
-      await resumo.getByText("0 livros",{exact:true}).waitFor();
+      await resumo.getByRole("button", {name:`0 livros em ${atual}. Ver detalhes do ano`}).waitFor();
+      await total.filter({hasText:/^0$/}).waitFor();
+      assert.equal(await page.getByRole("list", {name:"Livros lidos no ano"}).count(),0);
     }
     console.log("OK jornada: capas sem sobreposição, ano e detalhe mantidos");
 
