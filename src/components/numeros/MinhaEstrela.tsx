@@ -39,7 +39,7 @@ function Ceu({dias,mes}:{dias:string[];mes:string}){
  const id=useId(),[selecionado,setSelecionado]=useState<string|null>(null);
  const seed=Number(mes.replace("-",""))||0;
  const pts=dias.map(d=>{const n=Number(d.slice(-2))-1;const a=(n*2.399963+seed*.17),r=24+Math.sqrt((n+1)/31)*112;return {x:160+Math.cos(a)*r,y:105+Math.sin(a)*r*.64,d}});
- return <div><svg role="group" aria-label={`${dias.length} dias de leitura`} viewBox="0 0 320 210" className="mt-2 w-full"><defs><radialGradient id={id}><stop stopColor="#a75366" stopOpacity=".35"/><stop offset="1" stopColor="#591020" stopOpacity="0"/></radialGradient></defs><ellipse cx="160" cy="105" rx="155" ry="100" fill={`url(#${id})`}/>{Array.from({length:60},(_,i)=><circle key={i} cx={(i*73.13+seed)%320} cy={(i*41.79+seed)%210} r={i%7===0?1:.5} fill="#f7d6b4" opacity={.12+i%5*.06}/>)}<polyline points={pts.map(p=>p.x+","+p.y).join(" ")} fill="none" stroke="#e7ba83" strokeWidth=".75" opacity=".55"/>{pts.map((p,i)=><g key={p.d} role="button" tabIndex={0} aria-label={p.d.split("-").reverse().join("/")} onClick={()=>setSelecionado(p.d)} onKeyDown={e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();setSelecionado(p.d)}}} transform={`translate(${p.x} ${p.y})`} className="cursor-pointer"><circle r="11" fill="transparent"/><circle r={i===pts.length-1?8:5} fill="#ffdf99" opacity=".16"/><g transform={`scale(${i===pts.length-1?.23:.15}) translate(-32 -32)`}><polygon points={pontos} fill="#ffe9b5"/></g></g>)}</svg>{selecionado?<p className="text-center text-xs" aria-live="polite">Leitura registrada em {selecionado.split("-").reverse().join("/")}</p>:null}</div>
+ return <div><svg role="group" aria-label={`${dias.length} dias de leitura`} viewBox="0 0 320 210" className="mt-2 w-full"><defs><radialGradient id={id}><stop stopColor="#a75366" stopOpacity=".35"/><stop offset="1" stopColor="#591020" stopOpacity="0"/></radialGradient></defs><ellipse cx="160" cy="105" rx="155" ry="100" fill={`url(#${id})`}/>{Array.from({length:60},(_,i)=><circle key={i} cx={(i*73.13+seed)%320} cy={(i*41.79+seed)%210} r={i%7===0?1:.5} fill="#f7d6b4" opacity={.12+i%5*.06}/>)}<polyline points={pts.map(p=>p.x+","+p.y).join(" ")} fill="none" stroke="#e7ba83" strokeWidth=".75" opacity=".55"/>{pts.map((p,i)=><g key={p.d} role="button" tabIndex={0} aria-label={p.d.split("-").reverse().join("/")} onClick={()=>setSelecionado(p.d)} onKeyDown={e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();setSelecionado(p.d)}}} transform={`translate(${p.x} ${p.y})`} className="cursor-pointer"><circle r="14" fill="transparent"/><circle r={i===pts.length-1?12:8} fill="#ffdf99" opacity=".18"/><g transform={`scale(${i===pts.length-1?.34:.24}) translate(-32 -32)`}><polygon points={pontos} fill="#ffe9b5"/></g></g>)}</svg>{selecionado?<p className="text-center text-[13px] font-semibold text-[#f1dfa0]" aria-live="polite">você leu em {Number(selecionado.slice(8))} de {new Date(Number(selecionado.slice(0,4)),Number(selecionado.slice(5,7))-1,1).toLocaleDateString("pt-BR",{month:"long"})}</p>:null}</div>
 }
 const nomeMes=(m:string)=>new Date(Number(m.slice(0,4)),Number(m.slice(5))-1,1).toLocaleDateString("pt-BR",{month:"long",year:"numeric"});
 const MESES=["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
@@ -47,9 +47,29 @@ const SEMANA=[{n:"seg",d:1},{n:"ter",d:2},{n:"qua",d:3},{n:"qui",d:4},{n:"sex",d
 const SEMANA_EXTENSO:Record<number,string>={0:"domingos",1:"segundas",2:"terças",3:"quartas",4:"quintas",5:"sextas",6:"sábados"};
 const diasEm=(n:number)=>`${n} ${n===1?"dia":"dias"}`;
 const diaDaSemana=(d:string)=>new Date(Number(d.slice(0,4)),Number(d.slice(5,7))-1,Number(d.slice(8,10))).getDay();
+const FRASES=["Cada página acende uma luz.","Seu céu está ficando cheio de histórias.","Ler no seu jeito também é brilhar.","Hoje é um bom dia para acender mais uma.","Uma página por vez e a estrela cresce.","Quem lê, nunca está sozinha no escuro.","Seu próximo capítulo já está esperando."];
+const fraseDoDia=(total:number,hoje:string)=>{if(!total)return "Sua primeira estrela está esperando por uma página.";const n=Number(hoje.replace(/-/g,""));return FRASES[n%FRASES.length]};
+const PERIODOS=[{id:"madrugada",ate:5,txt:"de madrugada"},{id:"manha",ate:12,txt:"de manhã"},{id:"tarde",ate:18,txt:"à tarde"},{id:"noite",ate:24,txt:"à noite"}];
+const periodoDe=(h:number)=>PERIODOS.find(p=>h<p.ate)!;
 function IconeVirar(){return <svg aria-hidden width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M4 12a8 8 0 0 1 13.700-5.600L20 9M20 4v5h-5M20 12a8 8 0 0 1-13.700 5.600L4 15M4 20v-5h5"/></svg>}
 function Titulo({children,extra}:{children:React.ReactNode;extra?:React.ReactNode}){return <div className="flex items-baseline justify-between gap-3"><h2 className="text-[17px] font-semibold text-[var(--j-acc)]">{children}</h2>{extra}</div>}
 
+function CeuDoMes({meses,mesAtual}:{meses:Record<string,string[]>;mesAtual:string}){
+ const lista=useMemo(()=>[...new Set([...Object.keys(meses),mesAtual])].sort(),[meses,mesAtual]);
+ const [i,setI]=useState(lista.length-1);
+ const idx=Math.min(i,lista.length-1),mes=lista[idx],dias=meses[mes]??[],anterior=lista[idx-1],qAnt=anterior?(meses[anterior]?.length??0):null;
+ const nome=new Date(Number(mes.slice(0,4)),Number(mes.slice(5))-1,1).toLocaleDateString("pt-BR",{month:"long"});
+ const seta="grid size-11 place-items-center rounded-full bg-white/10 text-lg disabled:opacity-25";
+ let frase="Cada encontro com um livro ilumina o seu céu.";
+ if(dias.length&&qAnt!==null&&dias.length>qAnt)frase=`${dias.length-qAnt} ${dias.length-qAnt===1?"estrela a mais":"estrelas a mais"} que em ${new Date(Number(anterior!.slice(0,4)),Number(anterior!.slice(5))-1,1).toLocaleDateString("pt-BR",{month:"long"})}. Esse céu está brilhando.`;
+ else if(dias.length)frase=dias.length===1?"Uma estrela já acesa. O resto do céu é seu pra preencher.":"Cada ponto é um dia em que você abriu um livro.";
+ return <section aria-label="céu do mês" className="overflow-hidden rounded-[24px] bg-[#591020] p-4 text-[#FEE8D6]">
+  <div className="flex items-center justify-between gap-2"><button type="button" aria-label="mês anterior" disabled={idx===0} onClick={()=>setI(idx-1)} className={seta}>‹</button><div className="text-center"><p className="text-[13px] font-semibold text-[#f1dfa0]">seu céu em</p><h3 className="font-revista text-[26px] leading-tight">{nome} <span className="text-[16px] opacity-70">{mes.slice(0,4)}</span></h3></div><button type="button" aria-label="próximo mês" disabled={idx>=lista.length-1} onClick={()=>setI(idx+1)} className={seta}>›</button></div>
+  <p className="mt-1 text-center text-[13px] opacity-85">{dias.length} {dias.length===1?"estrela acesa":"estrelas acesas"}</p>
+  {dias.length?<Ceu key={mes} dias={dias} mes={mes}/>:<div className="grid h-[150px] place-items-center text-center text-[13px] opacity-80">um céu esperando a primeira estrela</div>}
+  <p className="mx-auto mt-1 max-w-[290px] text-center font-revista text-[16px] leading-snug text-[#f1dfa0]">{frase}</p>
+ </section>
+}
 export function MinhaEstrela(){
  const s=useEstrela(),livros=usePerfil(x=>x.livros);
  const ano=s.mesAtual.slice(0,4),total=anual(s,ano),nivel=nivelDe(total),proximo=niveis.find(n=>n.dias>total);
@@ -62,6 +82,7 @@ export function MinhaEstrela(){
  const porSemana=useMemo(()=>{const c=SEMANA.map(x=>({...x,q:0}));for(const d of diasDoAno){const w=diaDaSemana(d);const item=c.find(x=>x.d===w);if(item)item.q++}return c},[diasDoAno]);
  const maxSemana=Math.max(...porSemana.map(x=>x.q),0),lider=porSemana.find(x=>x.q===maxSemana);
  const horas=useMemo(()=>{let min=0;for(const l of livros)for(const x of l.sessoes??[])if(x.em?.startsWith(ano)&&x.minutos>0)min+=x.minutos;return Math.round(min/60)},[livros,ano]);
+ const periodo=useMemo(()=>{const c:Record<string,number>={};let n=0;for(const l of livros)for(const x of l.sessoes??[]){if(!x.em?.startsWith(ano)||!(x.minutos>0))continue;const t=new Date(x.em);if(!Number.isFinite(t.getTime()))continue;const p=periodoDe(t.getHours());c[p.id]=(c[p.id]??0)+1;n++}if(n<3)return null;const top=PERIODOS.map(p=>({...p,q:c[p.id]??0})).sort((a,b)=>b.q-a.q)[0];const parte=top.q/n;return parte>=.4?{txt:top.txt,forte:parte>=.7}:null},[livros,ano]);
  const concluidos=useMemo(()=>concluidasNoAno(livros,Number(ano)).length,[livros,ano]);
  const progresso=proximo?Math.max(0,Math.min(100,100*(total-nivel.dias)/(proximo.dias-nivel.dias))):100;
  const falta=proximo?proximo.dias-total:0;
@@ -76,7 +97,8 @@ export function MinhaEstrela(){
    <p className="mt-1 font-revista text-[40px] leading-[1.05] tracking-[-.02em]" style={{color:nivel.cor}}>{nivel.nome}</p>
    <p className="mt-2 text-[15px]"><b>{diasEm(total)}</b> entre páginas neste ano</p>
    {proximo?<><div className="mx-2 mt-5 h-1.5 overflow-hidden rounded-full bg-white/15"><div className="h-full rounded-full transition-all" style={{background:nivel.cor,width:progresso+"%"}}/></div>
-   <p className="mt-2.5 text-[13px] opacity-90">faltam {diasEm(falta)} para <b style={{color:proximo.cor}}>{proximo.nome}</b> · sem pressa, os dias não vencem</p></>:<p className="mt-4 text-[13px] opacity-90">você chegou ao brilho mais alto do ano</p>}
+   <p className="mt-2.5 text-[13px] opacity-90">{falta<=7?"falta pouco: ":""}mais <b>{diasEm(falta)}</b> de leitura e ela vira <b style={{color:proximo.cor}}>{proximo.nome}</b></p></>:<p className="mt-4 text-[13px] opacity-90">você chegou ao brilho mais alto do ano</p>}
+   <p className="mx-auto mt-4 max-w-[280px] font-revista text-[17px] leading-snug text-[#f1dfa0]">{fraseDoDia(total,s.mesAtual+"-"+String(new Date().getDate()))}</p>
   </div>
   <div inert={!virada} className={`relative overflow-hidden px-4 pb-5 pt-5 ${face} ${styles.lado} ${styles.verso}`}>
    <div className="flex items-center justify-between gap-3 pl-1"><div><p className="text-[13px] font-semibold text-[#f1dfa0]">coleção de estrelas</p><p className="text-[13px] opacity-85">{niveis.filter(n=>n.dias>0&&n.dias<=total).length} de {niveis.length-1} brilhos</p></div>
@@ -87,13 +109,12 @@ export function MinhaEstrela(){
  <section aria-label="números do ano" className="-mt-2 flex border-b border-[var(--j-linha)] pb-4 text-center">
   {[{v:String(dias.length),r:"dias neste mês"},{v:String(concluidos),r:concluidos===1?"livro lido no ano":"livros lidos no ano"},{v:horas+" h",r:"em foco no ano"}].map((x,i)=><div key={x.r} className={`min-w-0 flex-1 px-1 ${i?"border-l border-[var(--j-linha)]":""}`}><p className="font-revista text-[28px] leading-none text-[var(--j-acc)]">{x.v}</p><p className="mt-1 text-[12px] text-[var(--j-sec)]">{x.r}</p></div>)}
  </section>
- {maxSemana>0?<section><Titulo>quando você lê</Titulo><p className="mb-4 mt-1 text-[14px] text-[var(--j-sec)]">Você lê mais nas <b className="text-[var(--j-texto)]">{SEMANA_EXTENSO[lider!.d]}</b>.</p>
+ {maxSemana>0?<section><Titulo>quando você lê</Titulo><p className="mb-4 mt-1 text-[14px] text-[var(--j-sec)]">Você lê mais nas <b className="text-[var(--j-texto)]">{SEMANA_EXTENSO[lider!.d]}</b>{periodo?<>, {periodo.forte?"quase sempre ":"geralmente "}<b className="text-[var(--j-texto)]">{periodo.txt}</b></>:null}.</p>
   <div className="flex h-[112px] items-end gap-2">{porSemana.map(x=><span key={x.n} className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1.5"><span className="w-full rounded-lg bg-[var(--j-acc)]" style={{height:Math.max(4,Math.round(80*x.q/maxSemana))+"px",opacity:x.q===maxSemana?1:.45}}/><span className="text-[12px] text-[var(--j-sec)]">{x.n}</span></span>)}</div></section>:null}
  <section><Titulo extra={<Link href={`/numeros/calendario?ano=${ano}`} className="flex min-h-11 items-center text-[14px] font-semibold text-[var(--j-acc)]">calendário ›</Link>}>seu ano em dias</Titulo>
   <p className="mb-3 text-[14px] text-[var(--j-sec)]">Cada quadradinho é um dia em que você leu: <b className="text-[var(--j-texto)]">{diasEm(total)}</b> em {ano}.</p>
   <div role="img" aria-label={`${diasEm(total)} de leitura em ${ano}`} className="grid gap-[3px]">{MESES.map((m,i)=>{const n=new Date(Number(ano),i+1,0).getDate();return <div key={m} className="flex items-center gap-1.5"><span className="w-[26px] text-[11px] text-[var(--j-sec)]">{m}</span><span className="grid min-w-0 flex-1 grid-cols-[repeat(31,minmax(0,1fr))] gap-[2px]">{Array.from({length:31},(_,d)=>d>=n?<i key={d}/>:<i key={d} className={`aspect-square rounded-[2px] ${marcados.has(`${ano}-${String(i+1).padStart(2,"0")}-${String(d+1).padStart(2,"0")}`)?"bg-[var(--j-acc)]":"bg-[var(--j-texto)] opacity-[.1]"}`}/>)}</span></div>})}</div></section>
- <section className="rounded-[20px] bg-[#591020] p-4 text-[#FEE8D6]"><div className="flex justify-between gap-2"><h3 className="font-revista text-lg">meu céu de {nomeMes(s.mesAtual)}</h3><span className="text-xs">{diasEm(dias.length)}</span></div>{dias.length?<Ceu dias={dias} mes={s.mesAtual}/>:<p className="mt-3 text-xs">Cada encontro com um livro ilumina seu céu.</p>}
-  {anteriores.length?<details className="mt-3 border-t border-[#FEE8D6]/25 pt-3"><summary className="cursor-pointer text-sm">constelações anteriores</summary><div className="mt-3 space-y-4">{anteriores.map(m=><div key={m}><div className="flex justify-between text-xs"><span>{nomeMes(m)}</span><span>{diasEm(s.meses[m].length)}</span></div><Ceu dias={s.meses[m]} mes={m}/></div>)}</div></details>:null}</section>
+ <CeuDoMes meses={s.meses} mesAtual={s.mesAtual}/>
  {celebracao?<div role="dialog" aria-modal="true" aria-label="nova estrela" className="fixed inset-0 z-[80] grid place-items-center bg-black/60 p-6"><div className="w-full max-w-[340px] rounded-[28px] bg-[#591020] p-6 text-center text-[#FEE8D6]"><Estrela nivel={celebracao} dias={30} classe="mx-auto size-40"/><p className="mt-2 text-[13px] font-semibold text-[#f1dfa0]">um novo brilho no seu céu</p><p className="mt-1 font-revista text-[34px] leading-tight" style={{color:celebracao.cor}}>{celebracao.nome}</p><p className="mt-2 text-sm">{diasEm(celebracao.dias)} entre páginas. Cada história deixa uma luz.</p><button type="button" autoFocus className="mt-5 min-h-11 rounded-full bg-[#f1dfa0] px-6 text-sm font-semibold text-[#591020]" onClick={()=>setCelebracao(null)}>guardar este momento</button></div></div>:null}
  </div>
 }
