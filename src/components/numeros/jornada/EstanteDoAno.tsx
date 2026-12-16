@@ -17,9 +17,8 @@ export function EstanteDoAno({ lidos, total, meta, ano, alheia, rotulo, botao, a
   const grupos: { mes: number; livros: LivroSalvo[] }[] = [];
   const sem: LivroSalvo[] = [];
   for (const l of lidos) { const m = mesDe(l); if (m < 0) sem.push(l); }
-  for (let m = 0; m < 12; m++) { const livros = lidos.filter((l) => mesDe(l) === m); if (livros.length) grupos.push({ mes: m, livros }); }
+  for (let m = 0; m < 12; m++) { const livros = lidos.filter((l) => mesDe(l) === m); grupos.push({ mes: m, livros }); }
   if (sem.length) grupos.push({ mes: -1, livros: sem });
-  const muitos = lidos.length > 22;
   const pct = meta ? Math.min(100, Math.round((total / meta) * 100)) : 0;
   let k = 0;
   return (
@@ -39,20 +38,19 @@ export function EstanteDoAno({ lidos, total, meta, ano, alheia, rotulo, botao, a
       </button>
       {total ? (
         <div aria-hidden onClick={abrir} className="relative mt-5 cursor-pointer px-5 pb-5">
-          <div className="flex items-end justify-between gap-1 border-b-[9px] border-[#c98a5e] px-1">
+          <div className="grid items-end gap-px" style={{ gridTemplateColumns: `repeat(${grupos.length}, minmax(0, 1fr))` }}>
             {grupos.map((g) => (
-              <div key={g.mes} className="relative">
-                <div className="flex items-end gap-[2px]">
+              <div key={g.mes} className="min-w-0">
+                <div className="flex h-[96px] min-w-0 items-end justify-center border-b-[7px] border-[#c98a5e]" style={{ gap: g.livros.length > 3 ? 0 : 1 }}>
                   {g.livros.map((l) => {
                     const i = k++;
-                    return <span key={`${l.id}-${i}`} className={`block rounded-t-[3px] ${css.lombada}`} style={{ width: muitos ? 9 : 14 + medida(l.id, 8), height: 54 + medida(l.id + "h", 40), background: corDoLivro(l.id), animationDelay: `${Math.min(i, 30) * 70}ms` }} />;
+                    return <span key={`${l.id}-${i}`} className={`block min-w-0 flex-1 rounded-t-[2px] ${css.lombada}`} style={{ maxWidth: 15, height: 40 + medida(l.id + "h", 45), background: corDoLivro(l.id), animationDelay: `${Math.min(i, 30) * 70}ms` }} />;
                   })}
                 </div>
-                <span className="absolute left-1/2 top-full mt-[14px] -translate-x-1/2 text-[10px] font-bold leading-none text-[#f6dfe3]/85">{g.mes < 0 ? "?" : MESES[g.mes]}</span>
+                <span className="mt-1.5 block text-center text-[9px] font-semibold leading-none text-[#f6dfe3]/85 sm:text-[10px]">{g.mes < 0 ? "?" : MESES[g.mes]}</span>
               </div>
             ))}
           </div>
-          <div className="h-6" />
         </div>
       ) : <div className="h-5" />}
     </section>
