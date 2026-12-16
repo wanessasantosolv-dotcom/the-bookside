@@ -136,11 +136,6 @@ export default function EstantesPage() {
     },
     { id: "quero-ler", nome: "quero ler", livros: livrosDaEstante(fixa("quero-ler"), livros), estante: fixa("quero-ler") },
     ...ESTANTES_DO_ACERVO.map((e) => ({ id: e.id, nome: e.nome, livros: livrosDaEstante(e, livros), estante: e, info: e.acervo === "emprestados" ? "com outras pessoas" : "na sua casa" })).filter((b) => b.id === "meus-livros" || b.livros.length),
-    {
-      id: "todos",
-      nome: "todos os livros",
-      livros: [...livros].sort((a, b) => (b.adicionadoEm ?? "").localeCompare(a.adicionadoEm ?? "")),
-    },
   ];
 
   const menuDe = (b: Bloco) => {
