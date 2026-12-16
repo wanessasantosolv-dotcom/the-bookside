@@ -2,7 +2,7 @@
 
 import { Carregamento } from "@/components/ui/EstadoVisual";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CapaLivro } from "@/components/CapaLivro";
 import { LivroNaPrateleira } from "@/components/estantes/Biblioteca";
 import { MapaPaises } from "@/components/numeros/MapaPaises";
@@ -113,6 +113,8 @@ function LivrosDoMes({ livros }: { livros: LivroSalvo[] }) {
  * aconteceram. No celular ela desce de dezembro a janeiro e o mês abre
  * ali mesmo; no computador corre de janeiro a dezembro e o mês abre embaixo.
  */
+const TONS_MES: [string, string][] = [["#ecaabb", "#3b0716"], ["#f1dfa0", "#3b0716"], ["#75132c", "#f4f3ef"], ["#8297d1", "#10203f"], ["#52664e", "#f4f3ef"], ["#a96c47", "#f4f3ef"]];
+
 export function DetalheMeses({ n, inicial }: { n: Numeros; inicial: number }) {
   const [mes, setMes] = useState(inicial);
   const [aberto, setAberto] = useState<number | null>(null);
@@ -148,30 +150,32 @@ export function DetalheMeses({ n, inicial }: { n: Numeros; inicial: number }) {
         ))}
       </div>
 
-      {/* celular */}
-      <ol className="mt-2 lg:hidden">
-        {meses.filter((x) => x.livros.length).reverse().map((x, i, todos) => {
-          const direita = i % 2 === 1;
-          const px = direita ? 288 : 102;
-          return (
-            <li key={x.m}>
-              <button type="button" aria-expanded={aberto === x.m} aria-label={rotulo(x)} onClick={() => setAberto(aberto === x.m ? null : x.m)} className="relative mx-auto block h-[136px] w-full max-w-[390px] text-left">
-                <svg aria-hidden viewBox="0 0 390 136" preserveAspectRatio="none" className="absolute inset-0 size-full overflow-visible" fill="none" stroke="var(--acento)" strokeWidth="11" strokeLinecap="round">
-                  {i ? <path vectorEffect="non-scaling-stroke" d={`M195 0C${direita ? 250 : 140} 18 ${px} 34 ${px} 68`} /> : null}
-                  {i < todos.length - 1 ? <path vectorEffect="non-scaling-stroke" d={`M${px} 68C${px} 102 ${direita ? 250 : 140} 118 195 136`} /> : null}
-                </svg>
-                <span className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2" style={{ left: `${(px / 390) * 100}%` }}>{leque(x)}</span>
-                <span className={`absolute top-1/2 flex w-[43%] -translate-y-1/2 flex-col ${direita ? "left-5 items-end text-right" : "right-5 items-start"}`}>
-                  <span className="text-[22px] leading-tight font-bold tracking-[-.02em]">{x.nome}</span>
-                  <span className="text-[14px] leading-snug">{contar(x.livros.length)}{x.ex.nota ? ` · ${nota(x.ex.nota)} ★` : ""}</span>
-                  {x.cheio ? <span className="mt-1 rounded-[10px] bg-[var(--faixa)] text-[13px] leading-snug font-semibold text-[var(--acento)]">mês mais cheio</span> : null}
-                </span>
-              </button>
-              {aberto === x.m ? <div className={`relative mx-5 my-1 rounded-2xl p-4 text-ameixa ${css.bloco} ${css.surge}`}><LivrosDoMes livros={x.livros} /></div> : null}
-            </li>
-          );
-        })}
-      </ol>
+      {/* celular: a grade do ano, uma mesinha por mês */}
+      <div className="mt-3 px-5 lg:hidden">
+        <ol className="grid grid-cols-3 gap-2.5">
+          {meses.map((x) => {
+            const [fundo, texto] = TONS_MES[x.m % TONS_MES.length];
+            const vazio = !x.livros.length;
+            return (
+              <li key={x.m}>
+                <button type="button" disabled={vazio} aria-expanded={aberto === x.m} aria-label={rotulo(x)} onClick={() => setAberto(aberto === x.m ? null : x.m)}
+                  style={vazio ? undefined : { background: fundo, color: texto }}
+                  className={`relative flex h-[128px] w-full flex-col justify-between overflow-hidden rounded-[18px] p-2.5 text-left ${vazio ? "border-[1.5px] border-dashed border-current/25 opacity-60" : ""} ${aberto === x.m ? "ring-[3px] ring-[var(--acento)]" : ""}`}>
+                  <span className="text-[13px] leading-none font-bold">{x.nome.slice(0, 3)}{x.livros.length ? <span className="ml-1.5 opacity-70">{x.livros.length}</span> : null}</span>
+                  {vazio ? <span className="text-[11px]">nada lido</span> : <span className="origin-bottom-left scale-[.92]">{leque(x, true)}</span>}
+                  {x.cheio && !vazio ? <Estrela className="absolute right-2 top-2 size-3.5" cor="currentColor" /> : null}
+                </button>
+              </li>
+            );
+          })}
+        </ol>
+        {aberto != null ? (
+          <div key={aberto} className={`mt-3 rounded-2xl p-4 text-ameixa ${css.bloco} ${css.surge}`}>
+            <p className="mb-3 text-[17px] font-semibold">{meses[aberto].nome} <span className="text-[13px] font-medium opacity-70">{contar(meses[aberto].livros.length)}</span></p>
+            <LivrosDoMes livros={meses[aberto].livros} />
+          </div>
+        ) : cheio ? <p className="mt-3 rounded-2xl px-4 py-3 text-[14px] leading-snug" style={{ background: "var(--faixa)" }}>a estrela marca o mês mais cheio. toque num mês para ver os livros dele.</p> : null}
+      </div>
 
       {/* computador */}
       <div className="hidden px-10 lg:block">
@@ -321,28 +325,35 @@ export function marcantesDoAno(n: Numeros) {
 export function DetalheMarcantes({ n, alheia }: { n: Numeros; alheia?: boolean }) {
   const lista = marcantesDoAno(n);
   const [i, setI] = useState(0);
-  const d = lista[i] ?? lista[0];
+  const faixa = useRef<HTMLUListElement>(null);
+  // a capa que está no meio da faixa é a escolhida
+  const aoRolar = () => {
+    const el = faixa.current;
+    if (!el) return;
+    const meio = el.scrollLeft + el.clientWidth / 2;
+    let melhor = 0, dist = Infinity;
+    Array.from(el.children).forEach((c, k) => { const h = c as HTMLElement; const d = Math.abs(h.offsetLeft + h.offsetWidth / 2 - meio); if (d < dist) { dist = d; melhor = k; } });
+    setI(melhor);
+  };
+  const ir = (k: number) => { setI(k); const li = faixa.current?.children[k] as HTMLElement | undefined; li?.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" }); };
   return (
     <>
-      <div aria-live="polite" className={`${palco} flex flex-col items-center text-center lg:hidden`}>
-        <h3 className="text-[17px] font-medium">{d.rotulo}</h3>
-        <p className="mb-4 text-[40px] leading-tight font-medium tracking-tight text-[var(--acento)]">{d.valor}</p>
-        {d.livros && d.livros.length > 1 ? (
-          <ul key={d.rotulo} className={`grid w-full max-w-[360px] grid-cols-3 gap-x-3 gap-y-4 ${css.surge}`}>
-            {d.livros.map((l) => (
-              <li key={l.id} className="min-w-0">
-                <Link href={`/livro/${l.id}`} className="block">
-                  <CapaLivro titulo={l.titulo} capa={l.capa} cor={corDoLivro(l.id)} className="w-full" />
-                  <span className="mt-1.5 line-clamp-2 font-sans font-medium text-[13px] leading-tight break-words">{tituloLimpo(l.titulo)}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        ) : <Link key={d.livro.id} href={`/livro/${d.livro.id}`} className={`flex flex-col items-center ${css.surge}`}>
-          <CapaLivro titulo={d.livro.titulo} capa={d.livro.capa} cor={corDoLivro(d.livro.id)} className="w-[168px]" />
-          <span className="mt-3 max-w-[300px] font-sans font-medium text-[20px] leading-tight break-words">{tituloLimpo(d.livro.titulo)}</span>
-          <span className="mt-0.5 text-[14px]">{nomeDePessoa(d.livro.autor)}</span>
-        </Link>}
+      <div className={`${palco} lg:hidden`}>
+        <ul ref={faixa} onScroll={aoRolar} aria-label="Os que marcaram" className="-mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-[calc((100%-232px)/2)] pt-1 pb-3 [scrollbar-width:none]">
+          {lista.map((x, k) => (
+            <li key={x.rotulo} data-k={k} className={`w-[232px] flex-none snap-center transition-[transform,opacity] duration-300 ${k === i ? "" : "scale-[.93] opacity-70"}`}>
+              <Link href={`/livro/${x.livro.id}`} className="block rounded-[26px] bg-[var(--faixa)] p-4 text-center text-[var(--texto)]">
+                <span className="text-[12px] font-extrabold tracking-[.04em] text-[var(--acento)]">{x.rotulo.toUpperCase()}</span>
+                <span className="mt-0.5 block text-[24px] leading-tight font-medium tracking-tight text-[var(--acento)]">{x.valor}</span>
+                <span className={`mt-3 flex justify-center ${k === i ? css.surge : ""}`}><CapaLivro titulo={x.livro.titulo} capa={x.livro.capa} cor={corDoLivro(x.livro.id)} className="w-[132px]" /></span>
+                <span className="mt-3 line-clamp-2 block font-sans text-[17px] leading-tight font-medium break-words">{tituloLimpo(x.livro.titulo)}</span>
+                <span className="mt-0.5 block text-[13px]">{nomeDePessoa(x.livro.autor)}</span>
+                {x.livros && x.livros.length > 1 ? <span className="mt-2 block text-[12px] font-semibold opacity-80">+{x.livros.length - 1} com a mesma nota</span> : null}
+              </Link>
+            </li>
+          ))}
+        </ul>
+        <div aria-hidden className="mt-1 flex justify-center gap-1.5">{lista.map((x, k) => <span key={x.rotulo} className={`h-1.5 rounded-full transition-all ${k === i ? "w-5 bg-[var(--acento)]" : "w-1.5 bg-current opacity-30"}`} />)}</div>
       </div>
       {/* no computador cabem todos: um ao lado do outro, sem precisar escolher */}
       <ul className="hidden gap-7 px-10 pt-2 pb-12 lg:col-span-2 lg:flex">
@@ -366,7 +377,7 @@ export function DetalheMarcantes({ n, alheia }: { n: Numeros; alheia?: boolean }
       <Folha className="lg:col-span-2">
         <div className="grid grid-cols-3 gap-2.5 lg:hidden">
           {lista.map((x, k) => (
-            <button key={x.rotulo} type="button" aria-pressed={k === i} onClick={() => setI(k)} className={`flex min-h-[112px] flex-col justify-between gap-2 rounded-2xl p-3 text-left text-[14px] leading-tight font-semibold ${k === i ? "bg-bordo text-creme-quente" : css.bloco}`}>
+            <button key={x.rotulo} type="button" aria-pressed={k === i} onClick={() => ir(k)} className={`flex min-h-[112px] flex-col justify-between gap-2 rounded-2xl p-3 text-left text-[14px] leading-tight font-semibold ${k === i ? "bg-bordo text-creme-quente" : css.bloco}`}>
               {x.rotulo}
               {/* capa num tamanho em que dá para ver o desenho (32px virava um borrão) */}
               <CapaLivro titulo={x.livro.titulo} capa={x.livro.capa} cor={corDoLivro(x.livro.id)} className="w-12" />
