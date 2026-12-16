@@ -3,14 +3,17 @@
 import { Carregamento } from "@/components/ui/EstadoVisual";
 import { chaveTitulo } from "@/lib/catalogo";
 import { leiturasConcluidas } from "@/lib/leituras";
-import { Lidos } from "@/components/listas/Lidos";
+import { Lidos, MarcaLido } from "@/components/listas/Lidos";
 import { QuemSalvou } from "@/components/listas/QuemSalvou";
 import { Voltar } from "@/components/Voltar";
 import Link from "next/link";
 import { notFound, useParams, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   FilaDaPrateleira,
+  CapaDoLivro,
+  Lombada,
+  medidasDaLombada,
   GradeDeLivros,
   useFaceSalva,
   ListaDeLivros,
@@ -52,7 +55,7 @@ function Miniatura({ modelo }: { modelo: number }) {
  const cores=["#711427","#9A8C41","#C77D7C","#96BFE4","#C17F41","#FBDB91"];
  return <svg aria-hidden viewBox="0 0 90 54" className="w-full h-12">
  {modelo===1&&<><rect x="8" y="3" width="74" height="47" rx="1" fill="#80563C"/><rect x="13" y="8" width="64" height="37" fill="#D5C3AC"/></>}
- {modelo<3?<>{Array.from({length:modelo===2?7:4},(_,i)=><rect key={i} x={15+i*(modelo===2?9:15)} y={13+i%2*4} width={modelo===2?8:13} height={29-i%2*4} rx="1" fill={cores[i%6]}/>)}<rect x="9" y="42" width="72" height="5" rx="1" fill="#80563C"/></>:modelo===3?Array.from({length:6},(_,i)=><rect key={i} x={22+i%3*17} y={3+Math.floor(i/3)*25} width="14" height="22" rx="1" fill={cores[i]}/>):Array.from({length:3},(_,i)=><g key={i}><rect x="15" y={3+i*17} width="10" height="14" rx="1" fill={cores[i]}/><path d={`M32 ${7+i*17}h40 M32 ${12+i*17}h27`} stroke="currentColor" strokeWidth="1.5"/></g>)}
+ {modelo<3?<>{modelo===2?<><rect x="14" y="10" width="7" height="32" rx="1" fill={cores[0]}/><rect x="23" y="7" width="18" height="35" rx="1" fill={cores[2]}/><rect x="43" y="14" width="7" height="28" rx="1" fill={cores[1]}/><rect x="52" y="35" width="26" height="7" rx="1" fill={cores[4]}/><rect x="54" y="28" width="23" height="6" rx="1" fill={cores[3]}/><rect x="53" y="21" width="24" height="6" rx="1" fill={cores[5]}/></>:Array.from({length:4},(_,i)=><rect key={i} x={15+i*15} y={13+i%2*4} width={13} height={29-i%2*4} rx="1" fill={cores[i%6]}/>)}<rect x="9" y="42" width="72" height="5" rx="1" fill="#80563C"/></>:modelo===3?Array.from({length:6},(_,i)=><rect key={i} x={22+i%3*17} y={3+Math.floor(i/3)*25} width="14" height="22" rx="1" fill={cores[i]}/>):Array.from({length:3},(_,i)=><g key={i}><rect x="15" y={3+i*17} width="10" height="14" rx="1" fill={cores[i]}/><path d={`M32 ${7+i*17}h40 M32 ${12+i*17}h27`} stroke="currentColor" strokeWidth="1.5"/></g>)}
  </svg>;
 }
 const MADEIRAS = [["Nogueira","#AC805C","#80563C","#573723"],["Carvalho","#E6C9A5","#C6A17A","#98734E"],["Bordô","#A65560","#711427","#410C17"],["Oliva","#A0A77B","#68704B","#454B32"],["Creme","#FFF2DC","#DCCDB6","#AC9A80"],["Azul","#B6D3EB","#7195B1","#4D708D"],["Rosa","#E5B3BE","#C77D7C","#96545C"],["Ébano","#64605C","#3B3633","#211D1B"]] as const;
@@ -76,6 +79,91 @@ function usePorAndar(face: "capas" | "lombadas") {
   }
   const porLivro = face === "lombadas" ? 36 : celular ? 90 : 118;
   return { porAndar: Math.max(3, Math.floor(util / porLivro)), alturaCapa: celular ? 112 : 150 };
+}
+
+/** A composição da estante mista do protótipo, sem trazer de volta o móvel experimental.
+ * A largura de cada livro/pilha determina a quebra de prateleira; nenhum livro é omitido.
+ */
+type GrupoMisto = { tipo: "lombada" | "capa" | "pilha"; livros: LivroSalvo[]; largura: number };
+const alturaDeitado = (altura: number, i: number) => Math.round(altura * (.72 + (i % 3) * .09));
+const GAP_MISTO = 4;
+
+function gruposMistos(livros: LivroSalvo[], altura: number, limite: number) {
+  const itens: GrupoMisto[] = [];
+  for (let i = 0; i < livros.length;) {
+    const livro = livros[i];
+    if (i % 7 === 3 && livros.length - i >= 2) {
+      const ls = livros.slice(i, i + 3);
+      const largura = Math.max(...ls.map((l, j) => medidasDaLombada(l, alturaDeitado(altura, j)).h));
+      if (largura <= limite) {
+        itens.push({ tipo: "pilha", livros: ls, largura });
+        i += ls.length;
+        continue;
+      }
+    }
+    const capa = i % 7 === 1;
+    itens.push({ tipo: capa ? "capa" : "lombada", livros: [livro], largura: capa ? Math.ceil(altura * .82) : medidasDaLombada(livro, altura).w });
+    i++;
+  }
+
+  const filas: GrupoMisto[][] = [];
+  let fila: GrupoMisto[] = [];
+  let usado = 0;
+  for (const item of itens) {
+    if (fila.length && usado + GAP_MISTO + item.largura > limite) {
+      filas.push(fila);
+      fila = [];
+      usado = 0;
+    }
+    usado += (fila.length ? GAP_MISTO : 0) + item.largura;
+    fila.push(item);
+  }
+  if (fila.length) filas.push(fila);
+  return filas;
+}
+
+function PrateleirasMistas({ livros, altura, acabamento }: { livros: LivroSalvo[]; altura: number; acabamento: readonly [string, string, string] }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [largura, setLargura] = useState(0);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const medir = () => setLargura(el.clientWidth);
+    medir();
+    const observer = new ResizeObserver(medir);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+  const limite = Math.max(1, largura - 24);
+  const filas = largura ? gruposMistos(livros, altura, limite) : [];
+  return <div ref={ref} className="min-w-0 space-y-7 sm:space-y-10">
+    {filas.map((fila, k) => <div key={k} className="min-w-0">
+      <ul aria-label={`Prateleira ${k+1}`} className="flex items-end gap-1 px-3 pt-3" style={{ minHeight: altura + 12 }}>
+        {fila.map((g, i) => {
+          const l = g.livros[0];
+          return g.tipo === "pilha" ? <li key={i} className="flex-none" style={{ width: g.largura }}>
+            <ul className="flex flex-col items-center justify-end gap-px" aria-label="Livros deitados">
+              {g.livros.map((livro, j) => {
+                const a = alturaDeitado(altura, j);
+                const m = medidasDaLombada(livro, a);
+                const escala = Math.min(1, 22 / m.w);
+                return <li key={j}>
+                  <Link href={`/livro/${livro.id}`} title={livro.titulo} aria-label={livro.titulo} className="relative block rounded-sm hover:brightness-110 focus-visible:outline-offset-2" style={{ width: m.h, height: m.w * escala }}>
+                    <span className="absolute left-0 top-0" style={{ transformOrigin: "top left", transform: `translateY(${m.w * escala}px) rotate(-90deg) scaleX(${escala})` }}><Lombada livro={livro} altura={a} /></span>
+                  </Link>
+                </li>;
+              })}
+            </ul>
+          </li> : <li key={i} className="flex-none">
+            <Link href={`/livro/${l.id}`} title={l.titulo} aria-label={`${l.titulo}, de ${l.autor}`} className="relative block origin-bottom rounded-sm transition-transform hover:-translate-y-1 focus-visible:outline-offset-2 motion-reduce:transition-none">
+              {g.tipo === "capa" ? <><MarcaLido titulo={l.titulo} /><CapaDoLivro livro={l} altura={altura} /></> : <Lombada livro={l} altura={altura} />}
+            </Link>
+          </li>;
+        })}
+      </ul>
+      <div aria-hidden><div className="h-[6px]" style={{ background: acabamento[0], clipPath: "polygon(3% 0,97% 0,100% 100%,0 100%)" }} /><div className="h-[12px] rounded-b-sm" style={{ background: `linear-gradient(${acabamento[1]},${acabamento[2]})`, boxShadow: "0 5px 7px -4px #38251b66" }} /></div>
+    </div>)}
+  </div>;
 }
 
 export default function EstanteAbertaPage() {
@@ -347,6 +435,8 @@ export default function EstanteAbertaPage() {
                 </BotaoLink>
               ) : null}
             </div>
+          ) : (vista === "estante" || vista === "leque") && face === "lombadas" ? (
+            <PrateleirasMistas livros={lista} altura={alturaCapa} acabamento={[material[1], material[2], material[3]]} />
           ) : vista === "estante" || vista === "leque" ? (
             <div><div className={interior.movel?"border-[7px] rounded-sm pt-3":interior.compacto?"space-y-3":"space-y-7 sm:space-y-10"} style={interior.movel?{borderColor:material[2],background:material[3],boxShadow:"inset 0 4px 16px #00000035"}:undefined}>
               {Array.from({length:Math.ceil(lista.length/porAndar)},(_,k)=><FilaDaPrateleira key={k} livros={lista.slice(k*porAndar,(k+1)*porAndar)} altura={alturaCapa} face={face} acabamento={[material[1],material[2],material[3]]} integral />)}
