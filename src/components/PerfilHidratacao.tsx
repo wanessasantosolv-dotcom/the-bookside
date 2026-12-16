@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useSyncExternalStore } from "react";
+import { iniciarAnosDePublicacao } from "@/lib/anos-de-publicacao";
 import { iniciarCapas } from "@/lib/catalogo";
 import { iniciarSincronizacaoClubes } from "@/lib/clubes";
 import { preaquecerIndicacoes } from "@/lib/indicacoes";
@@ -25,6 +26,7 @@ export function PerfilHidratacao() {
       if (!ativo) return;
       const pararNuvem = iniciarNuvem();
       const pararCapas = iniciarCapas();
+      const pararAnos = iniciarAnosDePublicacao();
       const pararAtividades = iniciarAtividades();
       const pararClubes = iniciarSincronizacaoClubes();
       // as indicações do "descobrir" ficam prontas antes da pessoa abrir a aba
@@ -34,6 +36,7 @@ export function PerfilHidratacao() {
         pararClubes();
         pararNuvem();
         pararCapas();
+        pararAnos();
         pararAtividades();
       };
     });

@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { useEdicao } from "@/components/journal/useEdicao";
 import { useHidratado } from "@/components/PerfilHidratacao";
+import { useAnosDePublicacao } from "@/lib/anos-de-publicacao";
 import { Historia } from "@/components/retrospectiva/Historia";
 import { telasDoAno, telasDoMes } from "@/components/retrospectiva/telas";
 import { lerChave } from "@/lib/journal";
@@ -57,9 +58,12 @@ function DoAno({ ano }: { ano: number }) {
     }
     return { minutosFoco: sessoes.reduce((t, x) => t + (x.minutos ?? 0), 0), sessoesFoco: sessoes.length, horas, sequencia };
   }, [livros, ano]);
+  const autoriasAnteriores = useMemo(() => livros.filter((l) => l.status === "lido" && l.lidoEm && !l.lidoSoAno && new Date(l.lidoEm).getFullYear() < ano).map((l) => l.autor), [livros, ano]);
+  const lidosTodos = useMemo(() => livros.filter((l) => l.status === "lido"), [livros]);
+  const anosProntos = useAnosDePublicacao(lidosTodos, aberto);
   // a meta guardada é a do ano corrente
-  const telas = useMemo(() => (aberto ? telasDoAno(calcularNumeros(livros, ano === new Date().getFullYear() ? meta : null, ano), { ...foco, selos, desafios }) : []), [aberto, livros, meta, ano, foco, selos, desafios]);
-  return <Historia celestial telas={telas} nome={String(ano)} periodo={`seu ${ano}${ano === atual ? " · até agora" : ""}`} fechar={`/journal?ano=${ano}`} vazio={aberto ? `nenhuma leitura concluída em ${ano}.` : `a retrospectiva de ${ano} ainda não abriu.`} />;
+  const telas = useMemo(() => (aberto && anosProntos ? telasDoAno(calcularNumeros(livros, ano === new Date().getFullYear() ? meta : null, ano), { ...foco, selos, desafios, autoriasAnteriores }) : []), [aberto, anosProntos, livros, meta, ano, foco, selos, desafios, autoriasAnteriores]);
+  return <Historia celestial telas={telas} nome={String(ano)} periodo={`seu ${ano}${ano === atual ? " · até agora" : ""}`} fechar={`/journal?ano=${ano}`} vazio={aberto && !anosProntos ? "preparando o seu ano…" : aberto ? `nenhuma leitura concluída em ${ano}.` : `a retrospectiva de ${ano} ainda não abriu.`} />;
 }
 
 /** /retrospectivas/2026 (o ano) e /retrospectivas/2026-11 (o mês) */

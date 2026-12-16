@@ -103,6 +103,7 @@ export function BuscaLivros({
                     capa: l.capa,
                     genero: l.genero,
                     paginas: l.paginas,
+                    ano: l.ano,
                     status,
                   })
                 }

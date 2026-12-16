@@ -28,6 +28,7 @@ export type Tela = {
     horas?: number[]; sequencia?: number; paises?: { nome: string; qtd: number }[]; dias?: number;
     /** telas de perfil: a ilustração, o que vem antes do título e a frase de baixo */
     perfil?: { arte: string; antes: string; extra?: string };
+    decadas?: { nome: string; qtd: number }[]; novas?: number; autorias?: number;
     pct?: number; mulheres?: number; media?: number; total2?: number; alem?: number;
   };
 };
@@ -83,7 +84,7 @@ export function telasDoMes(ed: Edicao, todos: LivroSalvo[]): Tela[] {
 }
 
 /** o que vem de fora dos números de livros: o tempo no foco */
-export type ExtrasDoAno = { minutosFoco?: number; sessoesFoco?: number; selos?: number; desafios?: number; horas?: number[]; sequencia?: number };
+export type ExtrasDoAno = { autoriasAnteriores?: string[]; minutosFoco?: number; sessoesFoco?: number; selos?: number; desafios?: number; horas?: number[]; sequencia?: number };
 const horas = (min: number) => (min < 60 ? `${min} min` : `${numero(Math.round(min / 60))} ${Math.round(min / 60) === 1 ? "hora" : "horas"}`);
 
 
@@ -185,6 +186,31 @@ export function telasDoAno(n: Numeros, extras: ExtrasDoAno = {}): Tela[] {
       telas.push({ id: "perfilvozes", cor: "rosa", sobre: "as vozes do seu ano", titulo: pct >= 50 ? "Vozes femininas" : "Vozes plurais", texto: `${numero(mulheres)} de ${contar(comGenero.length)} com autoria feminina`, celeste: { perfil: { arte: "fogos", antes: "As vozes que mais te acompanharam revelam…" } } });
       telas.push({ id: "mulheres", cor: "rosa", sobre: "por quê: autoras", titulo: `${numero(mulheres)} ${mulheres === 1 ? "livro escrito" : "livros escritos"} por mulheres.`, texto: `${pct}% das leituras com autoria identificada`, celeste: { pct, mulheres, total2: comGenero.length } });
     }
+  }
+  // novas vozes: autorias que você não tinha lido antes do ano (só vale com histórico)
+  const anteriores = new Set((extras.autoriasAnteriores ?? []).map(a => a.trim().toLowerCase()));
+  if (anteriores.size >= 3) {
+    const doAno = [...new Map(n.lidos.filter(l => l.autor).map(l => [l.autor.trim().toLowerCase(), l])).entries()];
+    const novas = doAno.filter(([a]) => !anteriores.has(a));
+    if (doAno.length >= 3 && novas.length) telas.push(
+      { id: "perfildescobertas", cor: "azul", sobre: "seu jeito de descobrir", titulo: novas.length / doAno.length >= 0.6 ? "Exploração" : "Fidelidade", texto: `${numero(novas.length)} de ${numero(doAno.length)} autorias são novas para você`, celeste: { perfil: { arte: "cometa", antes: "Seu jeito de descobrir autorias revela…" } } },
+      { id: "novasvozes", cor: "amarelo", sobre: "por quê: novas vozes", titulo: `${numero(novas.length)} ${novas.length === 1 ? "nova voz" : "novas vozes"}.`, texto: `${numero(novas.length)} das ${numero(doAno.length)} autorias lidas foram descobertas neste ano`, livros: novas.slice(0, 5).map(([, l]) => l), celeste: { novas: novas.length, autorias: doAno.length } },
+    );
+  }
+  // épocas: o ano de publicação de cada livro, em décadas
+  const comAno = n.lidos.filter(l => l.ano && l.ano > 1000);
+  if (comAno.length >= 4 && comAno.length >= n.lidos.length / 2) {
+    const mapa = new Map<string, number>();
+    const rotulo = (y: number) => y < 2000 ? "antes de 2000" : y < 2010 ? "2000–2009" : y < 2020 ? "2010–2019" : `2020–${Math.max(2026, n.ano)}`;
+    for (const l of comAno) mapa.set(rotulo(l.ano!), (mapa.get(rotulo(l.ano!)) ?? 0) + 1);
+    const ordem = ["antes de 2000", "2000–2009", "2010–2019"];
+    const decadas = [...mapa].map(([nome, qtd]) => ({ nome, qtd })).sort((a, b) => (ordem.indexOf(a.nome) === -1 ? 9 : ordem.indexOf(a.nome)) - (ordem.indexOf(b.nome) === -1 ? 9 : ordem.indexOf(b.nome)));
+    const top = [...decadas].sort((a, b) => b.qtd - a.qtd)[0];
+    const velho = Math.min(...comAno.map(l => l.ano!));
+    telas.push(
+      { id: "perfiltempo", cor: "azul", sobre: "seu perfil no tempo", titulo: top.nome === "antes de 2000" ? "Clássicos" : top.nome.startsWith("20") && top.nome !== "2000–2009" && top.nome !== "2010–2019" ? "Contemporânea" : "Meio do caminho", texto: `o livro mais antigo é de ${velho}`, celeste: { perfil: { arte: "telescopio", antes: "Na máquina do tempo literária, você é…" } } },
+      { id: "decadas", cor: "azul", sobre: "por quê: décadas", titulo: "suas épocas favoritas.", texto: `${numero(top.qtd)} de ${numero(comAno.length)} livros são de ${top.nome}`, celeste: { decadas } },
+    );
   }
   if (n.livroDoAno) {
     const empate = n.lidos.filter(l=>l.nota===n.livroDoAno!.nota);

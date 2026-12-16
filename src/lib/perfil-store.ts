@@ -56,6 +56,8 @@ export type LivroSalvo = {
   /** quando entrou na estante (ISO) */
   adicionadoEm?: string;
   paginas?: number;
+  /** ano da primeira publicação da obra (vem do catálogo) */
+  ano?: number;
   paginaAtual?: number;
   unidadeProgresso?: "pagina" | "capitulo" | "tempo" | "percentual";
   capituloAtual?: number;

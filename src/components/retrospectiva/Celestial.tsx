@@ -31,6 +31,7 @@ const pares: Record<string, [string, string, string]> = {
   meta: ["#e6b9c3", vinho, vinho], mulheres: ["#edcdd4", vinho, vinho],
   perfilgenero: ["#e6b9c3", vinho, vinho], perfilautor: [creme, vinho, vinho], perfilformato: ["#e1e4d3", "#404b37", "#404b37"],
   perfilmundo: ["#dbe1ec", "#35466c", "#35466c"], perfilhora: ["#e8d9bc", "#54202f", vinho], perfilvozes: ["#edcdd4", vinho, vinho],
+  perfildescobertas: ["#dbe1ec", "#35466c", "#35466c"], novasvozes: ["#f1dfa0", vinho, vinho], perfiltempo: ["#dbe1ec", "#35466c", "#35466c"], decadas: ["#e8d9bc", "#54202f", vinho],
 };
 const noites: Record<string, [string, string]> = {
   abertura: ["#232b48", "#f6d17f"], livros: ["#482b40", "#f8d88d"], mosaico: ["#2b2140", "#f6d17f"], meses: ["#26314c", "#f8d98d"], devorado: ["#482b40", "#f8d88d"], paises: ["#293950", "#b9d5f3"], relogio: ["#46313c", "#f7cd82"], sequencia: ["#283f3d", "#d8e3a1"], frase: ["#3d304c", "#f2d08a"],
@@ -42,6 +43,7 @@ const noites: Record<string, [string, string]> = {
   meta: ["#482b40", "#f8d88d"], mulheres: ["#513346", "#f3bfd0"],
   perfilgenero: ["#513346", "#f3bfd0"], perfilautor: ["#3d304c", "#f2d08a"], perfilformato: ["#273d42", "#c5ded0"],
   perfilmundo: ["#293950", "#b9d5f3"], perfilhora: ["#26314c", "#f8d98d"], perfilvozes: ["#4b3049", "#f8cf85"],
+  perfildescobertas: ["#26314c", "#f8d98d"], novasvozes: ["#482b40", "#f8d88d"], perfiltempo: ["#293950", "#b9d5f3"], decadas: ["#46313c", "#f7cd82"],
 };
 export function paletaCelestial(id: string, escuro = false): Paleta {
   if (escuro) { const [fundo, acento] = noites[id] ?? noites.abertura; return { fundo, texto: "#fff1de", acento, escura: true }; }
@@ -52,7 +54,7 @@ function Astro({ size, cor = "currentColor", style }: { size: number; cor?: stri
   return <span aria-hidden style={{ display: "inline-block", width: size, height: size, flex: "none", color: cor, ...style }}><Estrela cor={cor} className="block size-full" /></span>;
 }
 /** o fundo: uma chuva de estrelinhas, num desenho diferente a cada tela */
-const ordemDasTelas = ["abertura", "livros", "meta", "mosaico", "meses", "devorado", "paginas", "mes", "relogio", "sequencia", "perfilgenero", "genero", "perfilmundo", "paises", "perfilautor", "autor", "perfilvozes", "mulheres", "perfilhora", "perfilformato", "favorito", "frase", "foco", "formatos", "conquistas", "resumo"];
+const ordemDasTelas = ["abertura", "livros", "meta", "mosaico", "meses", "devorado", "paginas", "mes", "relogio", "sequencia", "perfilgenero", "genero", "perfilmundo", "paises", "perfilautor", "autor", "perfilvozes", "mulheres", "perfildescobertas", "novasvozes", "perfiltempo", "decadas", "perfilhora", "perfilformato", "favorito", "frase", "foco", "formatos", "conquistas", "resumo"];
 function Fundo({ pal, id }: { pal: Paleta; id: string }) {
   const pos = ordemDasTelas.indexOf(id);
   const hash = [...id].reduce((a, c) => a + c.charCodeAt(0), 0);
@@ -348,9 +350,11 @@ function Conteudo({ t, pal, compacta }: { t: Tela; pal: Paleta; compacta: boolea
     }
     case "mosaico": return <>{kicker(t.sobre)}<Titulo compacta={compacta} size={40}>{t.titulo ?? ""}</Titulo><Mosaico t={t} pal={pal} compacta={compacta}/></>;
     case "meses": return <>{kicker(t.sobre)}<Titulo compacta={compacta} size={36}>{t.titulo ?? ""}</Titulo>{d.mesesCapas ? <MesesCapas meses={d.mesesCapas} pal={pal} compacta={compacta}/> : null}</>;
-    case "perfilgenero": case "perfilautor": case "perfilformato": case "perfilmundo": case "perfilhora": case "perfilvozes": return <Perfil t={t} pal={pal} compacta={compacta}/>;
+    case "perfilgenero": case "perfilautor": case "perfilformato": case "perfilmundo": case "perfilhora": case "perfilvozes": case "perfildescobertas": case "perfiltempo": return <Perfil t={t} pal={pal} compacta={compacta}/>;
     case "meta": return <>{kicker(t.sobre)}<Anel pct={d.pct ?? 0} pal={pal} compacta={compacta}/><Numero valor={t.titulo ?? ""} compacta={compacta} size={84} cor={pal.acento}/>{detalhe}</>;
     case "mulheres": return <>{kicker(t.sobre)}<Numero valor={String(d.mulheres ?? "")} compacta={compacta} size={128} cor={pal.acento}/><Titulo compacta={compacta} size={38}>{d.mulheres === 1 ? "livro escrito por mulheres." : "livros escritos por mulheres."}</Titulo><div aria-hidden style={{ height: 14, borderRadius: 9, background: pal.texto + "22", overflow: "hidden" }}><div data-retro-barra-h style={{ width: `${d.pct ?? 0}%`, height: "100%", background: pal.acento, borderRadius: 9 }}/></div>{detalhe}</>;
+    case "novasvozes": return <>{kicker(t.sobre)}<Numero valor={String(d.novas ?? "")} compacta={compacta} size={128} cor={pal.acento}/><Titulo compacta={compacta} size={40}>{d.novas === 1 ? "nova voz." : "novas vozes."}</Titulo><Capas t={t} max={5} largura={compacta ? 44 : 58}/>{detalhe}</>;
+    case "decadas": return <>{kicker(t.sobre)}<Titulo compacta={compacta} size={44}>{t.titulo ?? ""}</Titulo>{d.decadas ? <Linhas dados={d.decadas} pal={pal} compacta={compacta}/> : null}{detalhe}</>;
     case "relogio": return <>{kicker(t.sobre)}<Titulo compacta={compacta} size={47}>{t.titulo ?? ""}</Titulo>{detalhe}{d.horas ? <Relogio horas={d.horas} pal={pal} compacta={compacta}/> : null}</>;
     case "sequencia": return <>{kicker(t.sobre)}<Numero valor={String(d.sequencia ?? "")} compacta={compacta} size={130} cor={pal.acento}/><Titulo compacta={compacta} size={50}>dias seguidos lendo.</Titulo><Pontos n={d.sequencia ?? 0} pal={pal} compacta={compacta}/>{detalhe}</>;
     case "devorado": return <>{kicker(t.sobre)}<Capas t={t} max={1} largura={compacta ? 84 : 118}/><Numero valor={String(d.dias ?? "")} compacta={compacta} size={96} cor={pal.acento}/><Titulo compacta={compacta} size={50}>{d.dias === 1 ? "dia." : "dias."}</Titulo><Texto size={compacta ? 14 : 17} strength={750}>{`para ler ${t.titulo ?? ""}`}</Texto>{detalhe}</>;
