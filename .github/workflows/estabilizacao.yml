@@ -58,3 +58,18 @@ jobs:
           npx --no-install next start -p 4317 &
           npx --yes wait-on@8 http://127.0.0.1:4317
           node scripts/testar-navegador.cjs
+  dependencias:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Auditoria completa das dependências (inclui desenvolvimento)
+        run: npm audit --audit-level=high
+      - name: Auditoria das dependências de produção
+        if: always()
+        run: npm audit --omit=dev --audit-level=high

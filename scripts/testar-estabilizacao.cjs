@@ -108,9 +108,19 @@ test("a rota mantém evidências e isola o cache por conta e exclusões", async 
   }));
 
   let pesquisas = 0;
+  const limites = [];
   t.mock.method(globalThis, "fetch", async (entrada, opcoes) => {
     const host = new URL(entrada).hostname;
-    if (host === "supabase.example") return Response.json({ id: opcoes.headers.Authorization.split(" ")[1] });
+    if (host === "supabase.example") {
+      const url = new URL(entrada);
+      const conta = opcoes.headers.Authorization.split(" ")[1];
+      if (url.pathname === "/auth/v1/user") return Response.json({ id: conta });
+      assert.equal(url.pathname, "/rest/v1/rpc/consumir_limite_descoberta");
+      assert.equal(opcoes.method, "POST");
+      assert.equal(opcoes.headers.apikey, "ficticia");
+      limites.push(conta);
+      return Response.json(true);
+    }
     if (host === "www.googleapis.com") return Response.json({ items: [{
       id: "piranesi", volumeInfo: {
         title: "Piranesi", authors: ["Susanna Clarke"], language: "pt",
@@ -152,6 +162,41 @@ test("a rota mantém evidências e isola o cache por conta e exclusões", async 
   assert.equal(pesquisas, 2);
   assert.deepEqual((await buscar("conta-a", ["Piranesi"])).resultados, []);
   assert.equal(pesquisas, 3);
+  assert.deepEqual(limites, ["conta-a", "conta-b", "conta-a"]);
+});
+
+test("descoberta limita o corpo e falha de forma segura se o controle de cota estiver indisponível", async (t) => {
+  const variaveis = { NEXT_PUBLIC_SUPABASE_URL: "https://supabase.example", NEXT_PUBLIC_SUPABASE_ANON_KEY: "ficticia" };
+  const anteriores = Object.keys(variaveis).map((nome) => [nome, process.env[nome]]);
+  Object.assign(process.env, variaveis);
+  t.after(() => anteriores.forEach(([nome, valor]) => {
+    if (valor === undefined) delete process.env[nome];
+    else process.env[nome] = valor;
+  }));
+  let chamadas = 0;
+  let cota = Response.json(false);
+  t.mock.method(globalThis, "fetch", async (entrada, opcoes) => {
+    const url = new URL(entrada);
+    assert.equal(url.hostname, "supabase.example", "nenhuma chamada externa antes da cota");
+    if (url.pathname === "/auth/v1/user") return Response.json({ id: "conta-cota-teste" });
+    assert.equal(url.pathname, "/rest/v1/rpc/consumir_limite_descoberta");
+    assert.equal(opcoes.headers.Authorization, "Bearer teste");
+    chamadas++;
+    return cota;
+  });
+  const enviar = (body, headers = {}) => POST(new Request("http://localhost/api/descobrir", {
+    method: "POST", headers: { authorization: "Bearer teste", ...headers }, body,
+  }));
+  assert.equal((await enviar(JSON.stringify({ consulta: "x".repeat(65536) }))).status, 413);
+  assert.equal((await enviar("{}", { "content-length": "65537" })).status, 413);
+  assert.equal((await enviar("[]")).status, 400);
+  assert.equal(chamadas, 0);
+  assert.equal((await enviar('{"consulta":"romance"}')).status, 429);
+  cota = Response.json({ erro: "rpc indisponível" }, { status: 500 });
+  assert.equal((await enviar('{"consulta":"romance"}')).status, 503);
+  cota = Response.json({ resultado: true });
+  assert.equal((await enviar('{"consulta":"romance"}')).status, 503);
+  assert.equal(chamadas, 3);
 });
 
 test("a sincronização isola rascunhos e não grava quando a leitura remota falha", async (t) => {

@@ -5,6 +5,29 @@ const base = `http://127.0.0.1:${process.env.BOOKSIDE_TEST_PORT ?? 4317}`;
 (async () => {
   const browser = await chromium.launch({executablePath: process.env.CHROMIUM_PATH ?? "/usr/bin/chromium",args:["--no-sandbox"]});
   try {
+    // Páginas públicas e indexação: validar a resposta real da build.
+    const publico = await browser.newPage();
+    await publico.goto(`${base}/entrar`);
+    assert.equal(await publico.title(), "Bookside — seu diário literário");
+    assert.equal(await publico.locator('link[rel="canonical"]').getAttribute("href"), "https://the-bookside.vercel.app/entrar");
+    for (const seletor of ['meta[name="description"]', 'meta[property="og:title"]', 'meta[property="og:image"]', 'meta[name="twitter:card"]']) {
+      assert.ok(await publico.locator(seletor).getAttribute("content"));
+    }
+    const robots = await publico.request.get(`${base}/robots.txt`);
+    assert.equal(robots.status(), 200);
+    assert.match(await robots.text(), /Disallow: \/api\//);
+    const sitemap = await publico.request.get(`${base}/sitemap.xml`);
+    assert.equal(sitemap.status(), 200);
+    const xml = await sitemap.text();
+    for (const rota of ["entrar", "privacidade", "termos"]) assert.ok(xml.includes(`https://the-bookside.vercel.app/${rota}</loc>`));
+    assert.equal((xml.match(/<loc>/g) ?? []).length, 3);
+    const desconhecida = await publico.goto(`${base}/pagina-inexistente-teste-bookside`);
+    assert.equal(desconhecida.status(), 404);
+    await publico.getByText("página não encontrada.", { exact: true }).waitFor();
+    await publico.getByRole("link", { name: "voltar ao início" }).waitFor();
+    await publico.close();
+    console.log("OK SEO público, sitemap, robots e página 404");
+
     const page = await browser.newPage({viewport:{width:390,height:844},acceptDownloads:true});
     const erros = [];
     page.on("pageerror", e => erros.push(e.message));
