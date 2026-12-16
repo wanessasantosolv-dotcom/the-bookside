@@ -134,6 +134,16 @@ export const CAPAS: CapaCaderno[] = [
   { id: "azul", nome: "Azul", fundo: "#5F73AD", tinta: "#F6F0E5" },
   { id: "verde", nome: "Verde", fundo: "#59634F", tinta: "#F6F0E5" },
   { id: "ameixa", nome: "Ameixa", fundo: "#38252C", tinta: "#F1DFA0" },
+  { id: "marinho", nome: "Marinho", fundo: "#1F3A5F", tinta: "#F6F0E5" },
+  { id: "musgo", nome: "Musgo", fundo: "#4B5D3E", tinta: "#F6F0E5" },
+  { id: "algodao", nome: "Algodão", fundo: "#F5A5C6", tinta: "#38252C" },
+  { id: "coral", nome: "Coral", fundo: "#F47861", tinta: "#38252C" },
+  { id: "conhaque", nome: "Conhaque", fundo: "#C17F41", tinta: "#38252C" },
+  { id: "kraft", nome: "Kraft", fundo: "#C9A36B", tinta: "#38252C" },
+  { id: "couro", nome: "Couro", fundo: "#5A3A2E", tinta: "#F6F0E5" },
+  { id: "creme", nome: "Creme", fundo: "#EBDDC4", tinta: "#692536" },
+  { id: "chartreuse", nome: "Chartreuse", fundo: "#DFDC51", tinta: "#38252C" },
+  { id: "manteiga", nome: "Manteiga", fundo: "#FBDB91", tinta: "#38252C" },
 ];
 /** as capas estampadas de antes viram a lisa da mesma cor */
 export const capaDe = (id?: string) => CAPAS.find((c) => c.id === id?.split("-")[0]) ?? CAPAS[0];
@@ -141,14 +151,14 @@ export const capaDe = (id?: string) => CAPAS.find((c) => c.id === id?.split("-")
 export type AnotacaoCaderno = { id: string; texto: string; pagina?: number; em: string };
 /** algo colado numa folha; x e y em % da folha, r em graus */
 export const BINGO_JOURNAL = ["Livro de estreia","Autora nacional","Mais de 400 páginas","Indicação de amigo","Livro ilustrado","Releitura","Novo gênero","Livro da estante","Final surpreendente"];
-export type Colado = { id: string; tipo: "estrela" | "fita" | "bilhete" | "simbolo" | "foto" | "texto"; imagem?: string; tamanho?: number; cor: string; x: number; y: number; r: number; texto?: string };
+export type Colado = { id: string; tipo: "estrela" | "fita" | "adesivo" | "bilhete" | "simbolo" | "foto" | "texto"; imagem?: string; tamanho?: number; cor: string; x: number; y: number; r: number; texto?: string };
 
 export type PreferenciasCaderno = {
   paginas?: Record<string, PaginaJournal[]>;
   ordem?: Record<string, string[]>;
   ocultas?: Record<string, string[]>;
   titulos?: Record<string, string>;
-  estampa?: "lisa" | "estrelas" | "quadriculada" | "flores";
+  estampa?: "lisa" | "estrelas" | "quadriculada" | "flores" | "bolinhas" | "listras" | "noite" | "aquarela";
   nome?: string;
   capa?: string;
   /** "2026-03" → id do livro escolhido como favorito do mês */

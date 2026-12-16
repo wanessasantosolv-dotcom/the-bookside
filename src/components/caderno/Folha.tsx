@@ -1,5 +1,6 @@
 "use client";
 
+import { AdesivoJournal, washiFundo } from "@/components/caderno/Adesivos";
 import localFont from "next/font/local";
 import { memo, type CSSProperties, type ReactNode } from "react";
 import { CapaLivro } from "@/components/CapaLivro";
@@ -72,15 +73,16 @@ function Titulo({ texto, largura, max, estilo }: { texto: string; largura: numbe
   return <h2 className={`${css.x} ${css.mao}`} style={{ width: `${largura}cqw`, fontSize: `${Math.max(5, corpo).toFixed(1)}cqw`, lineHeight: 1.08, ...estilo }}>{limpo}</h2>;
 }
 export function ItemColado({ c }: { c: Colado }) {
-  if (c.tipo === "estrela") return <Adesivo cor={c.cor} />;
-  if (c.tipo === "fita") return <Fita cor={c.cor} estilo={{ width: "100%" }} />;
+  if (c.tipo === "estrela") return <AdesivoJournal id="estrela" cor={c.cor} />;
+  if (c.tipo === "adesivo") return <AdesivoJournal id={c.texto ?? "estrela"} cor={c.cor} />;
+  if (c.tipo === "fita") return <Fita cor={c.cor} estilo={{ width: "100%", ...(c.texto ? washiFundo(c.texto, c.cor) : {}) }} />;
   if (c.tipo === "simbolo") return <span style={{display:"block",fontSize:"10cqw",lineHeight:1,textAlign:"center",color:c.cor}}>{c.texto}</span>;
   if (c.tipo === "foto" && c.imagem?.startsWith("/celebracoes/")) return <img src={c.imagem} alt="Mascote Bookside" style={{width:"100%",filter:"drop-shadow(0 1px 1px #38252c44)"}} />;
   if (c.tipo === "foto") return <img src={c.imagem} alt="Foto do journal" style={{width:"100%",border:"3px solid #fffaf0"}} />;
   if (c.tipo === "texto") return <p className={css.mao} style={{color:c.cor,fontSize:"6cqw",whiteSpace:"pre-wrap",overflowWrap:"anywhere"}}>{c.texto}</p>;
   return <p className={`${css.bilhete} ${css.mao}`} style={{ backgroundColor: c.cor }}>{c.texto}</p>;
 }
-export const LARGURA: Record<Colado["tipo"], string> = { estrela: "12cqw", fita: "20cqw", bilhete: "30cqw", simbolo:"12cqw", foto:"34cqw", texto:"38cqw" };
+export const LARGURA: Record<Colado["tipo"], string> = { estrela: "13cqw", adesivo: "14cqw", fita: "20cqw", bilhete: "30cqw", simbolo:"12cqw", foto:"34cqw", texto:"38cqw" };
 
 export type Contexto = {
   ano: string;

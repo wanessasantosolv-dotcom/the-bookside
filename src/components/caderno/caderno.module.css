@@ -23,7 +23,7 @@
 .abas{position:absolute;left:calc(100% + 5px);top:8%;display:grid;gap:7px;z-index:-1}
 .abas button{writing-mode:vertical-rl;width:25px;height:calc(var(--lw)*.25);padding-left:2px;border-radius:0 5px 5px 0;font-size:12px;font-weight:600;color:#4d1526;text-align:center;box-shadow:1px 2px 3px #2a0b1530;transition:translate .2s}
 .abas button[aria-current="true"]{translate:4px 0}
-.barra{display:flex;align-items:center;justify-content:center;gap:10px;min-height:64px;padding:0 10px 8px;color:#75132c}
+.barra{width:100%;max-width:100%;box-sizing:border-box;flex-wrap:wrap;display:flex;align-items:center;justify-content:center;gap:10px;min-height:64px;padding:0 10px 8px;color:#75132c}
 .barra>button,.kit button{display:grid;place-items:center;flex:none;min-width:44px;height:44px}
 .barra .p{padding:0 22px;border-radius:99px;background:#75132c;color:#fbeee0;font-size:15px;font-weight:600}
 .seta{font-size:26px}.seta:disabled{opacity:.25}
