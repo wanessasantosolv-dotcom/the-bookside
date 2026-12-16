@@ -127,56 +127,62 @@ html {
  */
 html[data-modo="escuro"] {
   color-scheme: dark;
-  --color-creme: #1E1A1B;
-  --color-creme-quente: #2A2325;
-  --color-papel: #262022;
-  --color-jornal: #1E1A1B;
-  --color-mesa: #1E1A1B;
-  --color-ameixa: #F5EFE8;
-  --color-tinta: #F5EFE8;
-  --color-tinta-suave: #D3C8C5;
-  --color-cinza: #D3C8C5;
-  --color-grafite: #D3C8C5;
-  --color-linha: #4A3F42;
-  --color-fio: #4A3F42;
-  --color-bege: #B36B79;
-  --color-bordo: #FBDB91;
-  --color-bordo-escuro: #F5EFE8;
-  --color-bordo-suave: #F5EFE8;
-  --color-vinho: #FBDB91;
-  --color-rosa-antigo: #F5A5C6;
-  --color-rosa-claro: #4A3F42;
-  --color-rosa-fundo: #2A2325;
-  --color-oliva: #DFDC51;
+  --color-creme: #241A20;
+  --color-creme-quente: #39212C;
+  --color-papel: #39212C;
+  --color-jornal: #241A20;
+  --color-mesa: #241A20;
+  --color-ameixa: #F0E8DF;
+  --color-tinta: #F0E8DF;
+  --color-tinta-suave: #D3BCC0;
+  --color-cinza: #D3BCC0;
+  --color-grafite: #D3BCC0;
+  --color-linha: #694653;
+  --color-fio: #694653;
+  --color-bege: #AD7788;
+  --color-bordo: #E3A4B3;
+  --color-bordo-escuro: #F0C0CC;
+  --color-bordo-suave: #F0C0CC;
+  --color-vinho: #E3A4B3;
+  --color-rosa-antigo: #E3A4B3;
+  --color-rosa-claro: #694653;
+  --color-rosa-fundo: #462A36;
+  --color-oliva: #BAC79B;
   --color-ouro: #FBDB91;
   --color-azul: #96BFE4;
-  --color-citrico: #DFDC51;
-  --color-manteiga: #FBDB91;
+  --color-citrico: #BAC79B;
+  --color-manteiga: #E3A4B3;
   --color-erro: #FFAA9B;
   --color-alerta: #FBDB91;
-  --color-sucesso: #DFDC51;
-  --color-rosa-editorial: #2A2325;
-  --color-progresso: #FBDB91;
-  --color-progresso-suave: #4A3F42;
-  --color-meta: #DFDC51;
-  --color-meta-suave: #2A2325;
-  --color-meta-tinta: #DFDC51;
-  --color-diario: #F5A5C6;
-  --color-diario-suave: #2A2325;
-  --color-diario-tinta: #F5A5C6;
+  --color-sucesso: #BAC79B;
+  --color-rosa-editorial: #39212C;
+  --color-progresso: #E3A4B3;
+  --color-progresso-suave: #694653;
+  --color-meta: #BAC79B;
+  --color-meta-suave: #39212C;
+  --color-meta-tinta: #BAC79B;
+  --color-diario: #E3A4B3;
+  --color-diario-suave: #39212C;
+  --color-diario-tinta: #E3A4B3;
   --color-descoberta: #96BFE4;
-  --color-descoberta-suave: #2A2325;
+  --color-descoberta-suave: #39212C;
   --color-descoberta-tinta: #96BFE4;
-  --color-citacao: #FBDB91;
-  --color-citacao-suave: #2A2325;
-  --color-citacao-tinta: #FBDB91;
-  --color-grafico-1: #FBDB91;
+  --color-citacao: #E3A4B3;
+  --color-citacao-suave: #39212C;
+  --color-citacao-tinta: #E3A4B3;
+  --color-grafico-1: #E3A4B3;
   --color-grafico-2: #96BFE4;
-  --color-grafico-3: #DFDC51;
+  --color-grafico-3: #BAC79B;
   --color-grafico-4: #F47861;
-  --color-grafico-5: #F5A5C6;
+  --color-grafico-5: #D9A1D3;
   --color-grafico-6: #C17F41;
 }
+
+/* Títulos institucionais em rosé; as estrelas e avaliações mantêm o dourado. */
+html[data-modo="escuro"] :is(h1, h2, h3, h4).text-ameixa:not(.inverso, .inverso *) { color: var(--color-bordo); }
+html[data-modo="escuro"] .text-manteiga { color: var(--color-ouro); }
+html[data-modo="escuro"] .fill-manteiga { fill: var(--color-ouro); }
+html[data-modo="escuro"] .stroke-manteiga { stroke: var(--color-ouro); }
 
 /* no modo escuro, os blocos "de destaque" (vinho/ameixa com texto claro) continuam como no claro */
 html[data-modo="escuro"] .inverso {
@@ -594,11 +600,11 @@ html[data-modo="escuro"] .grao::before { mix-blend-mode: screen; opacity: .08; }
   font-family: var(--font-sans);
 }
 html[data-modo="escuro"] .tokens-app {
-  --color-bordo: #f1dfa0; --color-bordo-escuro: #f7ebc0; --color-bordo-suave: #f7ebc0; --color-vinho: #f1dfa0;
-  --color-creme: #211416; --color-creme-quente: #2d1c1f; --color-papel: #3a2629; --color-jornal: #211416;
-  --color-ameixa: #f5efe8; --color-tinta: #f5efe8; --color-tinta-suave: #dccfc9; --color-cinza: #c4b2ad;
-  --color-linha: #4a3134; --color-fio: #4a3134; --color-bege: #6e5155; --color-rosa-fundo: #43292d;
-  --color-rosa-claro: #4f3f2c; --color-rosa-antigo: #d9c483;
+  --color-bordo: #E3A4B3; --color-bordo-escuro: #F0C0CC; --color-bordo-suave: #F0C0CC; --color-vinho: #E3A4B3;
+  --color-creme: #241A20; --color-creme-quente: #39212C; --color-papel: #39212C; --color-jornal: #241A20;
+  --color-ameixa: #F0E8DF; --color-tinta: #F0E8DF; --color-tinta-suave: #D3BCC0; --color-cinza: #D3BCC0;
+  --color-linha: #694653; --color-fio: #694653; --color-bege: #AD7788; --color-rosa-fundo: #462A36;
+  --color-rosa-claro: #694653; --color-rosa-antigo: #E3A4B3;
 }
 .tokens-app :is(.font-display, .font-revista) { font-family: var(--font-fraunces), Georgia, serif; }
 
