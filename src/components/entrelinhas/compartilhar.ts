@@ -1,6 +1,6 @@
 import { DESENHOS } from "@/components/entrelinhas/desenhos";
 import { CATALOGO, nomeDaCarta, type CartaId, type Forma } from "@/lib/entrelinhas";
-import { curadoriaDaCarta } from "@/lib/entrelinhas-conteudo";
+import { partesDoGrifo } from "@/lib/entrelinhas-conteudo";
 
 export type FormatoPeca = "stories" | "quadrado" | "vertical";
 const TAMANHOS: Record<FormatoPeca, [number, number]> = { stories: [1080, 1920], quadrado: [1080, 1080], vertical: [1080, 1350] };
@@ -113,28 +113,58 @@ function cartaNaPeca(ctx: CanvasRenderingContext2D, arte: CanvasImageSource, car
   ctx.restore();
 }
 
-function capaNaPeca(ctx: CanvasRenderingContext2D, img: HTMLImageElement | null | undefined, titulo: string, x: number, y: number, w: number, h: number, cor: string, sans: string) {
-  ctx.save();
-  ctx.shadowColor = "rgba(43,20,32,.28)"; ctx.shadowBlur = 24; ctx.shadowOffsetY = 12;
-  ctx.fillStyle = cor; ctx.fillRect(x, y, w, h);
-  ctx.restore();
-  if (img) {
-    ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
-    const e = Math.max(w / img.naturalWidth, h / img.naturalHeight);
-    const iw = img.naturalWidth * e, ih = img.naturalHeight * e;
-    ctx.drawImage(img, x + (w - iw) / 2, y + (h - ih) / 2, iw, ih);
-    ctx.restore();
-  } else {
-    // sem rede: a lombada colorida com o título, como no app
-    texto(ctx, titulo, x + 14, y + h - 60, w - 28, w * .12, sans, { cor: CREME, peso: 600, limite: 3, passo: 1.1, alinhar: "left" });
-  }
-  ctx.fillStyle = "rgba(0,0,0,.10)"; ctx.fillRect(x + 5, y, 3, h);
+const MARCA = ["#efc9d1", "#efe1ab", "#dce3bf", "#dce3f5"];
+
+/** o textinho da carta, centralizado, com os trechos grifados de marca-texto como no app */
+function paragrafo(ctx: CanvasRenderingContext2D, carta: CartaId, x: number, y: number, w: number, tamanho: number, fonte: string, maxY: number) {
+  // pontuação logo depois de um grifo gruda na palavra anterior, sem espaço
+  const partes = partesDoGrifo(carta);
+  const palavras = partes.flatMap((p, i) => {
+    const m = p.grifo ? MARCA[Math.floor(i / 2) % 4] : null;
+    const colado = i > 0 && !/\s$/.test(partes[i - 1].texto);
+    return p.texto.split(/(\s+)/).filter(Boolean).map((t, j) => ({ t, m, junto: j === 0 && colado && !/^\s/.test(t) }));
+  }).reduce<{ t: string; m: string | null; junto: boolean }[]>((acc, p) => {
+    if (/^\s+$/.test(p.t)) return acc;
+    acc.push(p);
+    return acc;
+  }, []);
+  const largura = (l: typeof palavras, esp: number) => l.reduce((soma, p, j) => soma + ctx.measureText(p.t).width + (j && !p.junto ? esp : 0), 0);
+  let ll: (typeof palavras)[] = [];
+  let passo = 0;
+  do {
+    passo = tamanho * 1.5;
+    ctx.font = `500 ${tamanho}px ${fonte}`;
+    const esp = ctx.measureText(" ").width;
+    ll = [];
+    let linha: typeof palavras = [];
+    for (const p of palavras) {
+      if (linha.length && !p.junto && largura([...linha, p], esp) > w) { ll.push(linha); linha = [{ ...p, junto: false }]; }
+      else linha.push(linha.length ? p : { ...p, junto: false });
+    }
+    if (linha.length) ll.push(linha);
+    if (y + (ll.length - 1) * passo <= maxY) break;
+    tamanho--;
+  } while (tamanho > 16);
+  const esp = ctx.measureText(" ").width;
+  ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+  ll.forEach((linha, i) => {
+    const by = y + i * passo;
+    const inicio = x + (w - largura(linha, esp)) / 2;
+    let lx = inicio;
+    const pos = linha.map((p, j) => { if (j && !p.junto) lx += esp; const px = lx; lx += ctx.measureText(p.t).width; return px; });
+    linha.forEach((p, j) => {
+      if (!p.m) return;
+      const fim = pos[j] + ctx.measureText(p.t).width + (linha[j + 1]?.m === p.m && !linha[j + 1].junto ? esp : 0);
+      ctx.fillStyle = p.m; ctx.fillRect(pos[j] - 2, by - tamanho * .8, fim - pos[j] + 4, tamanho * 1.05);
+    });
+    ctx.fillStyle = TINTA;
+    linha.forEach((p, j) => ctx.fillText(p.t, pos[j], by));
+  });
+  return y + (ll.length - 1) * passo;
 }
 
-const CAPAS = ["#75132c", "#3f5179", "#5d6b3a"];
-
 /** Desenho puro usado tanto na prévia quanto na imagem compartilhada. */
-export function desenharPeca(ctx: CanvasRenderingContext2D, carta: CartaId, formato: FormatoPeca, forma: Forma | null | undefined, arte: CanvasImageSource, marca: HTMLImageElement, fontes: Fontes, capas: readonly (HTMLImageElement | null)[] = []) {
+export function desenharPeca(ctx: CanvasRenderingContext2D, carta: CartaId, formato: FormatoPeca, forma: Forma | null | undefined, arte: CanvasImageSource, marca: HTMLImageElement, fontes: Fontes) {
   const c = CATALOGO[carta], d = DESENHOS[carta];
   const [W, H] = TAMANHOS[formato];
   const { sans, revista } = fontes;
@@ -164,57 +194,19 @@ export function desenharPeca(ctx: CanvasRenderingContext2D, carta: CartaId, form
   }
 
   const story = formato === "stories";
-  const aw = story ? 560 : 530, x = (W - aw) / 2, y = story ? 236 : 110;
-  const lw = story ? 220 : 170;
-  raios(ctx, W / 2, y + aw * .75, story ? 900 : 700);
-  logo((W - lw) / 2, story ? 104 : 46, lw);
+  const aw = story ? 430 : 320, x = (W - aw) / 2, y = story ? 210 : 104;
+  const lw = story ? 200 : 160;
+  raios(ctx, W / 2, y + aw * .75, story ? 820 : 600);
+  logo((W - lw) / 2, story ? 96 : 40, lw);
   cartaNaPeca(ctx, arte, carta, forma, x, y, aw, sans);
 
-  const lado = story ? 100 : 120, tw = W - 2 * lado;
-  let ty = y + aw * 1.5 + (story ? 106 : 84);
-  texto(ctx, "minha carta literária", lado, ty, tw, story ? 30 : 26, sans, { cor: SUAVE, peso: 600, limite: 1 });
-  ty = texto(ctx, nome, lado, ty + (story ? 92 : 74), tw, story ? 84 : 64, revista, { peso: 600, limite: 1 });
-  texto(ctx, c.assinatura, lado, ty + (story ? 78 : 62), tw, story ? 44 : 34, revista, { italico: true, limite: 2, passo: 1.28 });
-
-  if (story) {
-    const cw = 172, ch = cw * 1.5, gap = 42, cx = (W - (cw * 3 + gap * 2)) / 2, cy = H - 160 - ch;
-    texto(ctx, "pra ler agora", 0, cy - 42, W, 30, sans, { cor: SUAVE, peso: 600, limite: 1 });
-    curadoriaDaCarta(carta).forEach((livro, i) => capaNaPeca(ctx, capas[i], livro.titulo, cx + i * (cw + gap), cy, cw, ch, CAPAS[i], sans));
-  }
+  const lado = story ? 96 : 110, tw = W - 2 * lado;
+  let ty = y + aw * 1.5 + (story ? 100 : 76);
+  texto(ctx, "minha carta literária", lado, ty, tw, story ? 30 : 24, sans, { cor: SUAVE, peso: 600, limite: 1 });
+  ty = texto(ctx, nome, lado, ty + (story ? 88 : 66), tw, story ? 80 : 58, revista, { peso: 600, limite: 1 });
+  ty = texto(ctx, c.assinatura, lado, ty + (story ? 72 : 54), tw, story ? 42 : 32, revista, { italico: true, limite: 2, passo: 1.28 });
+  paragrafo(ctx, carta, lado, ty + (story ? 84 : 62), tw, story ? 33 : 27, sans, H - (story ? 190 : 140));
   texto(ctx, "descubra a sua carta no bookside", 0, H - (story ? 74 : 62), W, story ? 30 : 26, sans, { peso: 600, limite: 1 });
-}
-
-const capasDaPeca = new Map<string, Promise<HTMLImageElement | null>>();
-function capaDaIndicacao(titulo: string, autor: string): Promise<HTMLImageElement | null> {
-  const chave = `${titulo}|${autor}`;
-  const guardada = capasDaPeca.get(chave);
-  if (guardada) return guardada;
-  const norm = (v: string) => v.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
-  const buscar = async () => {
-    const { buscarLivros, opcoesDeCapa } = await import("@/lib/catalogo");
-    const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), 4500);
-    const livros = await buscarLivros(`${titulo} ${autor}`, ctrl.signal).catch(() => []);
-    clearTimeout(timer);
-    const sobrenome = norm(autor).split(" ").pop() ?? "";
-    const urls = livros.filter(l => norm(l.titulo) === norm(titulo) && norm(l.autor).includes(sobrenome)).map(l => l.capa).filter((url): url is string => !!url);
-    const testar = async (lista: string[]) => {
-      for (const url of [...new Set(lista)].slice(0, 2)) {
-        const im = await carregar(`/api/imagem?url=${encodeURIComponent(url)}`).catch(() => null);
-        if (im && im.naturalWidth >= 40 && im.naturalHeight >= 40 && im.naturalHeight / im.naturalWidth >= 1.15 && im.naturalHeight / im.naturalWidth <= 2.05) return im;
-      }
-      return null;
-    };
-    return (await testar(urls)) ?? testar(await opcoesDeCapa(titulo, autor).catch(() => []));
-  };
-  let limite: ReturnType<typeof setTimeout> | undefined;
-  const promessa = Promise.race([buscar().catch(() => null), new Promise<null>(ok => { limite = setTimeout(() => ok(null), 8000); })]).then(im => {
-    if (limite !== undefined) clearTimeout(limite);
-    if (!im) capasDaPeca.delete(chave);
-    return im;
-  });
-  capasDaPeca.set(chave, promessa);
-  return promessa;
 }
 
 /** Resumo sem nome, @, respostas ou estatísticas privadas. */
@@ -229,8 +221,8 @@ export async function gerarPeca(carta: CartaId, formato: FormatoPeca, forma?: Fo
   await document.fonts?.ready;
   // se uma fonte não carregar, a peça sai com a reserva em vez de falhar
   await Promise.all([`500 40px ${sans}`, `600 34px ${sans}`, `600 80px ${revista}`, `italic 400 44px ${revista}`].map((f) => document.fonts.load(f).catch(() => [])));
-  const [arte, marca, capas] = await Promise.all([carregar(cartaEmSvg(carta)), carregar("/brand/wordmark-bordo.png"), Promise.all(curadoriaDaCarta(carta).map(b => capaDaIndicacao(b.titulo, b.autor)))]);
-  desenharPeca(ctx, carta, formato, forma, arte, marca, { sans, revista }, capas);
+  const [arte, marca] = await Promise.all([carregar(cartaEmSvg(carta)), carregar("/brand/wordmark-bordo.png")]);
+  desenharPeca(ctx, carta, formato, forma, arte, marca, { sans, revista });
   return new Promise((ok, erro) => cv.toBlob((b) => (b ? ok(b) : erro(new Error("sem imagem"))), "image/png"));
 }
 
