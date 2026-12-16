@@ -22,6 +22,9 @@ export function destacar(children: ReactNode, destaque?: string, classe = "text-
     inicio = 0;
     fim = limpo.match(/^[^\s,]+/)?.[0].length ?? limpo.length;
   }
+  // título de uma palavra só (ex.: "jornada"): destacar tudo ficaria itálico
+  // inteiro, que não é a intenção — melhor manter a palavra única na fonte base
+  if (!destaque && inicio === 0 && fim === limpo.length) return children;
   return (
     <>
       {limpo.slice(0, inicio)}
@@ -47,7 +50,7 @@ export const Titulo = forwardRef<HTMLHeadingElement, Props>(function Titulo(
   const H = nivel === "tela" ? "h1" : "h2";
   const tamanho = nivel === "tela" ? "text-[25px] leading-[1.15] lg:text-[28px]" : "text-[18px] leading-tight lg:text-[19px]";
   return (
-    <H ref={ref} {...props} className={`font-revista !font-semibold ${tamanho} ${herdarCor ? "" : "text-ameixa"} ${className}`}>
+    <H ref={ref} {...props} className={`font-sans !font-semibold ${tamanho} ${herdarCor ? "" : "text-ameixa"} ${className}`}>
       {destacar(children, destaque, herdarCor ? "" : "text-bordo")}
     </H>
   );
