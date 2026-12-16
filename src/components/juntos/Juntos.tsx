@@ -19,7 +19,7 @@ import { diasRestantes, meusDesafios } from "@/lib/desafios";
 import { usePerfil } from "@/lib/perfil-store";
 import { ComConta, ErroOuFalta } from "@/components/social/Estados";
 import { Titulo } from "@/components/ui/Titulo";
-import { linkDeConvite, meusClubes, type ResumoClube } from "@/lib/clubes";
+import { meusClubes, type ResumoClube } from "@/lib/clubes";
 import { estiloDaIdentidade, lerIdentidade } from "@/lib/identidade";
 import { useModoEscuro } from "@/lib/modo-escuro";
 import { minhasLeiturasJuntas, recadosRecentes, vistoEm } from "@/lib/lerjunto";
@@ -162,59 +162,33 @@ function MinhasLeituras() {
   );
 }
 
-/** Cartão compacto: identidade do clube no cabeçalho e a leitura atual em uma faixa própria. */
+/** Cartão do clube: a cor clara do tema por inteiro, a estrela grande de marca-d'água e o livro da vez inclinado, saltando do canto. */
 function Clube({ c }: { c: ResumoClube }) {
   const escuro = useModoEscuro();
   const n = c.membros.length;
-  const [menu, setMenu] = useState(false);
-  const [copiado, setCopiado] = useState(false);
-  async function copiar() {
-    try { await navigator.clipboard.writeText(linkDeConvite(c.codigo)); setCopiado(true); setTimeout(() => { setCopiado(false); setMenu(false); }, 1200); } catch { setMenu(false); }
-  }
-  const item = "flex min-h-11 w-full items-center px-4 text-left text-[14px] text-ameixa hover:bg-[var(--club-claro)]";
   return (
-    <li className="relative min-w-0" style={estiloDaIdentidade(lerIdentidade(c.identidade), escuro)}>
-      <Link href={`/clubes/${c.id}`} className="group flex h-full min-h-[132px] flex-col overflow-hidden rounded-[17px] border border-[color:color-mix(in_srgb,var(--club-primary)_19%,transparent)] bg-creme-quente text-ameixa transition-shadow hover:shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bordo">
-        <div className="flex items-center gap-2.5 bg-[var(--club-claro)] px-3 py-2.5">
-          <span className="flex-none rounded-full p-0.5 ring-1 ring-[color:color-mix(in_srgb,var(--club-primary)_30%,transparent)]">
-            <IconeDoClube foto={c.foto} nome={c.nome} tamanho={38} />
+    <li className="min-w-0" style={estiloDaIdentidade(lerIdentidade(c.identidade), escuro)}>
+      <Link href={`/clubes/${c.id}`} className="group relative grid h-full min-h-[168px] grid-cols-[minmax(0,1fr)_auto] gap-3 overflow-hidden rounded-[22px] bg-[var(--club-claro)] p-4 text-ameixa transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bordo">
+        <Estrela className="pointer-events-none absolute -right-7 -bottom-9 size-40 text-[var(--club-primary)] opacity-[.13]" />
+        <div className="relative z-10 flex min-w-0 flex-col">
+          <span className="w-fit rounded-full p-0.5 ring-2 ring-[var(--club-primary)]/35">
+            <IconeDoClube foto={c.foto} nome={c.nome} tamanho={44} />
           </span>
-          <div className="min-w-0 flex-1">
-            <p className="nome-do-clube truncate text-[17px] leading-tight">{c.nome}</p>
-            <p className="mt-0.5 flex items-center gap-1 text-[11px] text-ameixa/75">
-              <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" className="size-3.5 flex-none"><path strokeLinecap="round" strokeLinejoin="round" d="M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM3 20v-2a6 6 0 0 1 12 0v2M17 5a3 3 0 0 1 0 6m1 3a5 5 0 0 1 3 4v2" /></svg>
-              {n} {n === 1 ? "pessoa" : "pessoas"}
-            </p>
-          </div>
-          <span aria-hidden className="size-9 flex-none" />
+          <p className="nome-do-clube mt-3 line-clamp-2 text-[22px] leading-[1.08]">{c.nome}</p>
+          <p className="mt-1 text-[12px] text-ameixa/70">{n} {n === 1 ? "pessoa" : "pessoas"}</p>
+          <p className="mt-auto inline-flex w-fit max-w-full items-center gap-1.5 rounded-full bg-creme/85 px-3 py-1.5 pt-1.5 text-[12px] font-semibold">
+            <Estrela className="size-3 flex-none text-[var(--club-primary)]" />
+            <span className="truncate">{c.lendo ? c.lendo.livro.titulo : c.sugestoes ? `${c.sugestoes} ${c.sugestoes === 1 ? "sugestão" : "sugestões"} na mesa` : "sem leitura ainda"}</span>
+          </p>
         </div>
-        <div className="flex min-h-[70px] flex-1 items-center gap-2.5 px-3 py-2">
-          {c.lendo ? <>
-            <CapaAuto livro={c.lendo.livro} className="h-[51px] w-[34px] flex-none rounded-[3px] shadow-sm" />
-            <div className="min-w-0 flex-1">
-              <p className="mb-0.5 flex items-center gap-1.5 text-[10px] font-bold text-bordo"><Estrela className="size-2.5" /> leitura atual</p>
-              <p className="line-clamp-2 text-[13px] font-semibold leading-snug">{c.lendo.livro.titulo}</p>
-            </div>
-          </> : <>
-            <span aria-hidden className="grid h-[45px] w-[34px] flex-none place-items-center rounded-[4px] bg-[var(--club-claro)] text-bordo"><Estrela className="size-4" /></span>
-            <div className="min-w-0 flex-1">
-              <p className="text-[12px] font-semibold leading-snug">{c.sugestoes ? "escolhendo a próxima leitura" : "nenhuma leitura atual"}</p>
-              <p className="mt-0.5 text-[11px] text-cinza">{c.sugestoes ? `${c.sugestoes} ${c.sugestoes === 1 ? "sugestão" : "sugestões"}` : "ver clube"}</p>
-            </div>
-          </>}
+        <div className="relative z-10 flex items-center">
+          {c.lendo ? (
+            <CapaAuto livro={c.lendo.livro} className="h-[104px] w-[70px] rotate-[4deg] rounded-[4px] shadow-[0_10px_20px_-6px_rgba(40,20,20,.5)] transition-transform group-hover:rotate-[1deg]" />
+          ) : (
+            <span aria-hidden className="grid h-[104px] w-[70px] rotate-[4deg] place-items-center rounded-[4px] border-[1.5px] border-dashed border-[var(--club-primary)]/50 text-[var(--club-primary)]"><Estrela className="size-6" /></span>
+          )}
         </div>
       </Link>
-      <button type="button" aria-label={`Opções do clube ${c.nome}`} aria-expanded={menu} onClick={() => setMenu((m) => !m)} className="absolute top-2 right-2 grid size-9 place-items-center rounded-full bg-creme-quente/70 text-[20px] leading-none text-bordo hover:bg-creme-quente">⋯</button>
-      {menu ? (
-        <>
-          <button type="button" aria-label="Fechar opções" tabIndex={-1} onClick={() => setMenu(false)} className="fixed inset-0 z-30 cursor-default" />
-          <div role="menu" className="absolute top-12 right-2 z-40 w-[210px] overflow-hidden rounded-2xl bg-creme py-1 shadow-lg ring-1 ring-linha">
-            <Link role="menuitem" href={`/clubes/${c.id}`} className={item}>abrir o clube</Link>
-            <Link role="menuitem" href={`/clubes/${c.id}/ajustes`} className={item}>visual e ajustes</Link>
-            <button role="menuitem" type="button" onClick={copiar} className={item}>{copiado ? "link copiado ✓" : "copiar link do convite"}</button>
-          </div>
-        </>
-      ) : null}
     </li>
   );
 }
