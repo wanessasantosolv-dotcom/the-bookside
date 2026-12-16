@@ -32,7 +32,7 @@ export function Miolo({ t, pal, w, h }: { t: Tela; pal: Paleta; w: number; h: nu
   const livros = (t.livros ?? []).slice(0, 60);
   const largura = livros.length ? larguraQueCabe(livros.length, w, areaCapas, 10) : 0;
   return (
-    <div style={{ display: "flex", height: h, flexDirection: "column", justifyContent: "space-between", color: pal.texto, textAlign: "left" }}>
+    <div style={{ display: "flex", height: h, flexDirection: "column", justifyContent: "center", gap: 32, color: pal.texto, textAlign: "left" }}>
       <div>
         <p style={{ margin: "0 0 10px", fontSize: 18, lineHeight: 1.35, fontWeight: 600 }}>{t.sobre}</p>
         {t.titulo ? <h2 style={{ margin: 0, color: pal.acento, fontSize: tam, lineHeight: 1, fontWeight: 500, letterSpacing: "-.045em", overflowWrap: "anywhere" }}>{t.titulo}</h2> : null}
@@ -65,7 +65,7 @@ function Resumo({ t, pal, w, h }: { t: Tela; pal: Paleta; w: number; h: number }
   const livros = (t.livros ?? []).slice(0, compacto ? 3 : 5);
   const colunas = r.indicadores.length === 3 ? 3 : 2;
   const largura = Math.min(compacto ? 40 : 65, Math.floor((w - 8 * (livros.length - 1)) / Math.max(1, livros.length)));
-  return <div style={{ height: h, display: "flex", flexDirection: "column", justifyContent: "space-between", gap: compacto ? 6 : 14, textAlign: "left", color: pal.texto }}>
+  return <div style={{ height: h, display: "flex", flexDirection: "column", justifyContent: "center", gap: compacto ? 16 : 28, textAlign: "left", color: pal.texto }}>
     <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
       <div><p style={{ fontSize: compacto ? 12 : 16, fontWeight: 600, margin: "0 0 4px" }}>{t.sobre}</p>
       <h2 style={{ fontFamily: "var(--font-fraunces), Georgia, serif", fontStyle: "italic", fontWeight: 500, fontSize: compacto ? 31 : 48, color: pal.acento, margin: 0, lineHeight: 1, textTransform: "lowercase" }}>{t.titulo}</h2></div>
