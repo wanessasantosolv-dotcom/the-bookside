@@ -491,7 +491,6 @@ export function JornadaEmFaixas({ de, naAba = false }: { de?: { livros: LivroSal
             ) : aba === "ritmo" ? (
               <div className="mx-auto grid w-full max-w-[800px] min-w-0 items-start gap-4">
                 <MinhaEstrela />
-                <Link href={`/numeros/calendario?ano=${atual}`} className={LINHA_JORNADA}><IconeJornada id="calendario" /><span className="min-w-0 flex-1 font-semibold text-[var(--j-texto)]">Calendário de leitura</span><SetaJornada /></Link>
               </div>
             ) : <MemoriasDaJornada ano={visivel} atual={atual} total={n.total} livros={livros} meses={meses} />}
           </div>
