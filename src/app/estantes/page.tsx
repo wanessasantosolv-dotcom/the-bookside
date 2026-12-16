@@ -9,7 +9,7 @@ import { AppShell } from "@/components/AppShell";
 import { SuaEstante } from "@/components/estantes/SuaEstante";
 import { AvisoRemovido } from "@/components/AvisoRemovido";
 import { useHidratado } from "@/components/PerfilHidratacao";
-import { CapaDoLivro, MenuDeAcoes, PrateleiraMadeira, type AcaoDoMenu } from "@/components/estantes/Biblioteca";
+import { CapaDoLivro, MenuDeAcoes, type AcaoDoMenu } from "@/components/estantes/Biblioteca";
 import { livrosDaEstante, todasAsEstantes, type EstanteInfo } from "@/lib/estantes";
 import { livrosDuplicados, unirFichas } from "@/lib/duplicatas-livros";
 import { usePerfil, type LivroSalvo } from "@/lib/perfil-store";
@@ -18,37 +18,60 @@ const plural = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um :
 
 type Bloco = { id: string; nome: string; livros: LivroSalvo[]; info?: string; estante?: EstanteInfo };
 
+const MADEIRAS = [
+  ["Nogueira", "#AC805C", "#80563C", "#573723"],
+  ["Carvalho", "#E6C9A5", "#C6A17A", "#98734E"],
+  ["Bordô", "#A65560", "#711427", "#410C17"],
+  ["Oliva", "#A0A77B", "#68704B", "#454B32"],
+  ["Creme", "#FFF2DC", "#DCCDB6", "#AC9A80"],
+  ["Azul", "#B6D3EB", "#7195B1", "#4D708D"],
+  ["Rosa", "#E5B3BE", "#C77D7C", "#96545C"],
+  ["Ébano", "#64605C", "#3B3633", "#211D1B"],
+] as const;
+const CORES = ["#711427","#F5A5C6","#FEE8D6","#FBDB91","#96BFE4","#DFDC51","#9A8C41","#C17F41","#C77D7C","#F47861"];
+const MARCAS: Record<string,string> = { lendo: "#FBDB91", favoritos: "#C77D7C", lidos: "#9A8C41", "quero-ler": "#96BFE4", todos: "#F47861" };
+type Preferencias = { madeira: number; individuais: Record<string, { madeira?: number; cor?: string }> };
+const PADRAO: Preferencias = { madeira: 0, individuais: {} };
+const CHAVE = "bookside-estantes-indice-v1";
+function Madeira({ indice }: { indice: number }) {
+  const [, topo, frente, sombra] = MADEIRAS[indice] ?? MADEIRAS[0];
+  return <div aria-hidden className="relative">
+    <div className="h-[6px]" style={{ background: topo, clipPath: "polygon(4% 0,96% 0,100% 100%,0 100%)" }} />
+    <div className="h-[11px] rounded-b-[2px]" style={{ background: `repeating-linear-gradient(2deg, transparent 0 3px, ${sombra}55 4px, transparent 5px), linear-gradient(${frente},${sombra})`, borderTop: `1px solid ${topo}`, boxShadow: "0 5px 7px -4px #38251b66" }} />
+  </div>;
+}
+
 /** uma estante no índice: mini prateleira de madeira com as primeiras capas, nome e quantidade (celular e computador) */
-function BlocoDaEstante({ b, menu }: { b: Bloco; menu?: ReactNode }) {
-  const capas = b.livros.slice(0, 6);
+function BlocoDaEstante({ b, menu, madeira, cor }: { b: Bloco; menu?: ReactNode; madeira: number; cor: string }) {
+  const capas = b.livros.slice(0, 4);
   return (
-    <li className="group">
-      <div className="mb-2 flex items-end justify-between gap-3 px-1">
+    <li className="group min-w-0 rounded-lg bg-papel p-2.5 sm:p-4">
+      <div className="mb-1 flex items-center justify-between"><span aria-hidden className="h-[5px] w-6 rounded-full" style={{ background: cor }} />{menu}</div>
+      <div className="mb-2 flex min-h-[64px] items-start justify-between gap-1">
         <Link href={`/estantes/${b.id}`} className="min-w-0 flex-1">
-          <span className="block truncate text-[19px] leading-tight font-medium tracking-[-.025em] text-ameixa decoration-1 underline-offset-4 group-hover:underline sm:text-[20px]">
+          <span className="block font-display text-[17px] leading-tight font-medium tracking-[-.025em] text-ameixa decoration-1 underline-offset-4 group-hover:underline sm:text-[20px]">
             {b.nome}
           </span>
-          <span className="text-[13px] text-cinza">
+          <span className="text-[11px] leading-tight text-cinza sm:text-[13px]">
             {plural(b.livros.length, "livro", "livros")}
             {b.info ? ` · ${b.info}` : ""}
           </span>
         </Link>
-        {menu}
       </div>
       <Link href={`/estantes/${b.id}`} className="block outline-offset-4" aria-label={`${b.nome}, ${plural(b.livros.length, "livro", "livros")}`}>
-        <div className="flex h-[92px] items-end gap-2 overflow-hidden px-3 sm:h-[104px]">
+        <div className="flex h-[84px] items-end gap-1 overflow-hidden px-1 sm:h-[112px] sm:gap-2">
           {capas.length ? (
             capas.map((l, i) => (
               <span
                 key={l.id}
-                className={`flex-none transition-transform duration-300 group-hover:-translate-y-1 motion-reduce:transition-none ${i >= 4 ? "hidden sm:block" : ""}`}
+                className={`flex-none transition-transform duration-300 group-hover:-translate-y-1 motion-reduce:transition-none ${i >= 2 ? "hidden min-[400px]:block" : ""}`}
                 style={{ transitionDelay: `${i * 30}ms` }}
               >
                 <span className="sm:hidden">
-                  <CapaDoLivro livro={l} altura={84} />
+                  <CapaDoLivro livro={l} altura={72} />
                 </span>
                 <span className="hidden sm:block">
-                  <CapaDoLivro livro={l} altura={96} />
+                  <CapaDoLivro livro={l} altura={100} />
                 </span>
               </span>
             ))
@@ -56,7 +79,7 @@ function BlocoDaEstante({ b, menu }: { b: Bloco; menu?: ReactNode }) {
             <span className="mb-3 text-[13px] text-cinza">ainda sem livros</span>
           )}
         </div>
-        <PrateleiraMadeira className="-mt-[5px]" />
+        <Madeira indice={madeira} />
       </Link>
     </li>
   );
@@ -69,6 +92,18 @@ export default function EstantesPage() {
   const livros = usePerfil((s) => s.livros);
   const proprias = usePerfil((s) => s.estantesProprias);
   const idsFavoritos = usePerfil((s) => s.favoritos);
+  const [prefs, setPrefs] = useState<Preferencias>(PADRAO);
+  const [editor, setEditor] = useState<string | null>(null);
+  useEffect(() => {
+    try {
+      const salvo = JSON.parse(localStorage.getItem(CHAVE) ?? "null");
+      if (salvo && Number.isInteger(salvo.madeira) && salvo.individuais && typeof salvo.individuais === "object") setPrefs(salvo);
+    } catch { /* preferências indisponíveis */ }
+  }, []);
+  const salvar = (p: Preferencias) => {
+    setPrefs(p);
+    try { localStorage.setItem(CHAVE, JSON.stringify(p)); } catch { /* mantém a escolha nesta sessão */ }
+  };
   useEffect(() => {
     if (new URLSearchParams(window.location.search).get("aba") === "listas") router.replace("/listas");
   }, [router]);
@@ -114,6 +149,7 @@ export default function EstantesPage() {
       b.id === "favoritos"
         ? [{ tipo: "link", nome: "escolher favoritos", href: "/perfil/favoritos" }]
         : [{ tipo: "link", nome: "adicionar livro", href: b.id === "todos" ? "/buscar" : `/buscar?estante=${b.id}` }];
+    acoes.push({ tipo: "botao", nome: "personalizar", onClick: () => setEditor(b.id) });
     return <MenuDeAcoes semTexto rotulo={`gerenciar ${b.nome}`} acoes={acoes} />;
   };
 
@@ -125,6 +161,7 @@ export default function EstantesPage() {
         <header className="flex flex-wrap items-center justify-between gap-4">
           <Titulo nivel="tela">estantes</Titulo>
           <div className="flex flex-wrap items-center gap-x-4">
+            <button type="button" onClick={() => setEditor("geral")} className="min-h-11 text-[13px] font-semibold text-bordo">personalizar</button>
             <Link href="/caderno" className="inline-flex min-h-11 items-center gap-1.5 text-[13px] font-semibold text-bordo">
               <svg aria-hidden viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><rect x="5" y="3" width="15" height="18" rx="2" /><path d="M9 3v18M3 7h4M3 12h4M3 17h4" /></svg>
               caderninho
@@ -135,6 +172,21 @@ export default function EstantesPage() {
           </div>
         </header>
 
+        {editor !== null && (
+          <section aria-label="Personalizar prateleiras" className="mt-4 rounded-lg border border-linha bg-papel p-4">
+            <div className="flex items-center justify-between gap-2"><h2 className="font-display text-lg">{editor === "geral" ? "minhas prateleiras" : blocos.find(b => b.id === editor)?.nome}</h2><button type="button" onClick={() => setEditor(null)} className="min-h-11 px-2 text-sm text-bordo">concluir</button></div>
+            <p className="mb-2 text-xs text-cinza">acabamento da madeira</p>
+            <div className="grid grid-cols-4 gap-2">
+              {MADEIRAS.map(([nome, topo, frente, sombra], i) => (
+                <button type="button" key={nome} aria-pressed={(editor === "geral" ? prefs.madeira : prefs.individuais[editor]?.madeira ?? prefs.madeira) === i} onClick={() => salvar(editor === "geral" ? { ...prefs, madeira: i } : { ...prefs, individuais: { ...prefs.individuais, [editor]: { ...prefs.individuais[editor], madeira: i } } })} className="rounded-md border border-linha p-1.5 text-xs aria-pressed:ring-2 aria-pressed:ring-bordo">
+                  <span className="mb-1 block h-8 rounded-sm" style={{ background: `repeating-linear-gradient(3deg,${frente} 0 5px,${sombra} 6px,${topo} 7px,${frente} 9px)` }} />{nome}
+                </button>
+              ))}
+            </div>
+            {editor !== "geral" && <div className="mt-4"><p className="mb-2 text-xs text-cinza">cor do marcador</p><div className="flex flex-wrap gap-2">{CORES.map(cor => <button type="button" key={cor} aria-label={`Cor ${cor}`} aria-pressed={(prefs.individuais[editor]?.cor ?? MARCAS[editor]) === cor} onClick={() => salvar({ ...prefs, individuais: { ...prefs.individuais, [editor]: { ...prefs.individuais[editor], cor } } })} className="h-9 w-9 rounded-full border border-linha aria-pressed:ring-2 aria-pressed:ring-bordo" style={{ background: cor }} />)}</div></div>}
+            <button type="button" className="mt-3 min-h-11 text-sm text-bordo underline" onClick={() => { if (editor === "geral") salvar(PADRAO); else { const individuais = { ...prefs.individuais }; delete individuais[editor]; salvar({ ...prefs, individuais }); } }}>restaurar padrão</button>
+          </section>
+        )}
         <RevisarDuplicatas livros={livros} />
           {livros.length === 0 ? (
             <div className="py-14 text-center">
@@ -145,9 +197,9 @@ export default function EstantesPage() {
               </Link>
             </div>
           ) : (
-            <ul className="mt-5 grid gap-y-8 sm:mt-6 sm:grid-cols-2 sm:gap-x-10 xl:grid-cols-3">
+            <ul className="mt-5 grid grid-cols-2 gap-3 sm:mt-6 sm:gap-5">
               {blocos.map((b) => (
-                <BlocoDaEstante key={b.id} b={b} menu={menuDe(b)} />
+                <BlocoDaEstante key={b.id} b={b} menu={menuDe(b)} madeira={prefs.individuais[b.id]?.madeira ?? prefs.madeira} cor={prefs.individuais[b.id]?.cor ?? MARCAS[b.id] ?? "#711427"} />
               ))}
             </ul>
           )}
