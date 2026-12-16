@@ -354,7 +354,7 @@ function CartoesLiterarios({ itens, abrir, todos }: { itens: Serie[]; abrir: (id
         }
       }
       ctx.fillStyle = cor; ctx.font = "32px " + familia("font-sans", "sans-serif");
-      ctx.fillText(marcas.filter(m => m.ganho).length + " de " + marcas.length + " carimbos",65,cv.height-80);
+      ctx.fillText(marcas.filter(m => m.ganho).length + " de " + marcas.length + " selos",65,cv.height-80);
       const blob = await new Promise<Blob>((ok, erro) => cv.toBlob(b => b ? ok(b) : erro(new Error("imagem")), "image/png"));
       const arquivo = new File([blob], "bookside-cartao-" + (indice+1) + ".png", {type:"image/png"});
       if (navigator.canShare?.({files:[arquivo]})) {
@@ -388,34 +388,33 @@ function CartoesLiterarios({ itens, abrir, todos }: { itens: Serie[]; abrir: (id
         const ganhos = marcas.filter(m => m.n.ganho).length;
         const verso = virados.includes(g.categoria);
         const completo = marcas.length > 0 && ganhos === marcas.length;
-        return <article key={g.categoria} style={{background,color,borderColor:color+"55"}} className={`relative min-w-0 overflow-hidden p-4 sm:p-5 ${estilo.moldura} ${completo ? "ring-2 ring-inset ring-[#b18a36] shadow-sm" : ""}`}>
-          <div className="flex items-center justify-between gap-2 border-b border-current/20 pb-2 text-[9px] font-semibold uppercase tracking-[.22em]"><span>The Bookside · {estilo.detalhe}</span><span>{estilo.ornamento} {String(i+1).padStart(2,"0")}</span></div>
-          <div className={`mt-3 flex items-center gap-3 ${estilo.cabeca}`}><div className="min-w-0 flex-1"><h3 className={`${estilo.fonte} text-[clamp(23px,4vw,32px)] font-semibold leading-[1.05] tracking-tight`}>{g.categoria}</h3><p className="mt-2 text-[10px] uppercase tracking-widest opacity-80">{g.titulo}</p></div>
-          {ARTES_CARTOES[g.categoria] && <div className={`flex h-[112px] shrink-0 items-center justify-center sm:h-[128px] ${estilo.cabeca.includes("col")?"w-[60%]":"w-[36%]"}`}><img src={`/conquistas/${ARTES_CARTOES[g.categoria]}.png`} alt="" width={220} height={140} className="h-full w-full object-contain" loading="lazy" /></div>}</div>
-          {verso ? <div className="mt-4 rounded-xl bg-white/25 p-3">
-            <h4 className={`${estilo.fonte} text-center text-lg font-semibold`}>Catálogo de selos</h4>
-            <p className="mb-3 mt-1 text-center text-[10px] uppercase tracking-widest">Sua coleção literária</p>
-            <ul className="divide-y divide-current/15">{marcas.map(({c,n}) => <li key={n.id}>
-              <button type="button" onClick={()=>abrir(c.id)} className="flex w-full items-start gap-3 py-3 text-left">
-                <span className="grid size-12 shrink-0 place-items-center" style={{opacity:n.ganho?1:.55}}>
-                  {c.segredo&&!n.ganho ? <span aria-hidden="true">?</span> : <SeloConquista id={c.desenho} nivel={c.niveis.findIndex(v=>v.id===n.id)+1} tamanho={46}/>}
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block text-[13px] font-semibold leading-tight">{c.segredo&&!n.ganho?"Selo secreto":n.nome}</span>
-                  <span className="mt-1 block text-[11px] leading-snug">{c.segredo&&!n.ganho?"Requisito secreto":n.como}</span>
-                  {n.ganho ? <span className="mt-1 block text-[10px] font-medium">✓ Conquistado{n.registradoEm && !Number.isNaN(new Date(n.registradoEm).getTime()) ? " · "+new Date(n.registradoEm).toLocaleDateString("pt-BR") : ""}</span> : !c.segredo ? <span className="mt-2 block">
-                    <span className="block text-[10px]">{n.contagem || n.falta || "A conquistar"}</span>
-                    <span className="mt-1 block h-1 overflow-hidden rounded-full bg-black/10"><span className="block h-full rounded-full bg-current" style={{width:Math.max(0,Math.min(100,n.alvo>0?n.valor/n.alvo*100:0))+"%"}}/></span>
-                  </span> : <span className="mt-1 block text-[10px]">A descobrir</span>}
-                </span>
-                <span aria-hidden="true" className="pt-1 text-xs opacity-60">›</span>
-              </button>
-            </li>)}</ul>
-          </div> :
-          <div className={`mt-3 grid grid-cols-[repeat(auto-fit,minmax(44px,1fr))] justify-items-center gap-y-1 p-2 ${estilo.selos}`}>{marcas.map(({c,n}) => <button key={n.id} type="button" aria-label={n.nome + (n.ganho ? " — conquistado" : " — pendente")} title={n.nome} onClick={()=>abrir(c.id)} className="grid size-11 place-items-center rounded-full focus-visible:outline focus-visible:outline-2"><span className={`grid size-9 place-items-center ${n.ganho ? "border-transparent" : "border border-dashed border-current/40"} ${n.ganho && novos.includes(n.id) ? "motion-safe:animate-[selo-chega_.6s_cubic-bezier(.2,1.4,.4,1)]" : ""}`} style={{borderRadius:estilo.forma,background:"transparent",color}}>{n.ganho ? <SeloConquista id={c.desenho} nivel={c.niveis.findIndex(v => v.id === n.id)+1} tamanho={36} /> : null}</span></button>)}</div>}
-          <div className="mt-3 flex items-center justify-between gap-2 border-t border-current/20 pt-1 text-[11px]"><span>{ganhos} de {marcas.length} carimbos {completo?"· completo!":""}</span><button type="button" className="min-h-9 rounded-full border border-current/30 px-3" onClick={()=>setVirados(v=>verso?v.filter(x=>x!==g.categoria):[...v,g.categoria])}>{verso?"ver frente":"ver verso"}</button></div>
-        <div aria-hidden="true" className="pointer-events-none absolute h-0 w-0 overflow-hidden">{marcas.map(({c,n}) => n.ganho ? <span key={n.id} data-selo-exportacao={n.id}><SeloConquista id={c.desenho} nivel={c.niveis.findIndex(v=>v.id===n.id)+1} tamanho={76}/></span> : null)}</div>
-          <button type="button" className="min-h-9 text-[11px] opacity-80 underline underline-offset-4" onClick={e=>{const artigo=e.currentTarget.closest("article"); const desenhos=Array.from(artigo?.querySelectorAll<HTMLElement>("[data-selo-exportacao]") ?? []); void compartilhar(g.categoria,background,color,marcas.map(m=>({ganho:m.n.ganho,svg:desenhos.find(d=>d.dataset.seloExportacao===m.n.id)?.querySelector("svg") ?? undefined})),i);}}>compartilhar cartão</button>
+        return <article key={g.categoria} className="relative min-w-0" style={{perspective:1400}}>
+          <div className="grid" style={{transformStyle:"preserve-3d"}}>
+            <div inert={verso} className={`relative col-start-1 row-start-1 flex min-h-[270px] flex-col overflow-hidden p-4 sm:p-5 motion-safe:transition-[transform,opacity] motion-safe:duration-500 ${estilo.moldura} ${completo?"ring-2 ring-inset ring-[#b18a36]":""}`} style={{background,color,borderColor:color+"55",backfaceVisibility:"hidden",transform:verso?"rotateY(180deg)":"rotateY(0deg)",opacity:verso?0:1}}>
+              <div className="flex items-center justify-between gap-2 border-b border-current/20 pb-2 text-[9px] font-semibold uppercase tracking-[.18em]"><span>The Bookside · {estilo.detalhe}</span><span>{estilo.ornamento} {String(i+1).padStart(2,"0")}</span></div>
+              <div className={`flex flex-1 items-center justify-center gap-3 py-4 ${estilo.cabeca}`}>
+                <div className="min-w-0 flex-1"><h3 className={`${estilo.fonte} text-[clamp(26px,5vw,38px)] font-semibold leading-[1.05] tracking-tight`}>{g.categoria}</h3><p className="mt-2 text-[10px] uppercase tracking-widest">{g.titulo}</p></div>
+                {ARTES_CARTOES[g.categoria] && <img src={`/conquistas/${ARTES_CARTOES[g.categoria]}.png`} alt="" className={`h-[150px] shrink-0 object-contain ${estilo.cabeca.includes("col")?"w-[65%]":"w-[45%]"}`} loading="lazy"/>}
+              </div>
+              <button type="button" aria-label={"Virar cartão "+g.categoria} className="absolute inset-0 rounded-[inherit] focus-visible:outline focus-visible:outline-2" onClick={()=>setVirados(v=>[...v,g.categoria])}/>
+              <span aria-hidden="true" className="pointer-events-none absolute bottom-3 right-4 text-lg">↻</span>
+            </div>
+            <div inert={!verso} className={`relative col-start-1 row-start-1 overflow-hidden p-4 sm:p-5 motion-safe:transition-[transform,opacity] motion-safe:duration-500 ${estilo.moldura}`} style={{background,color,borderColor:color+"55",backfaceVisibility:"hidden",transform:verso?"rotateY(0deg)":"rotateY(-180deg)",opacity:verso?1:0}}>
+              <button type="button" aria-label={"Voltar à frente de "+g.categoria} onClick={()=>setVirados(v=>v.filter(k=>k!==g.categoria))} className="absolute right-2 top-2 grid size-10 place-items-center rounded-full text-lg">↻</button>
+              <h4 className={`${estilo.fonte} pr-9 text-lg font-semibold`}>{g.categoria}</h4>
+              <p className="mt-1 text-[10px] uppercase tracking-widest">{ganhos} de {marcas.length} níveis conquistados</p>
+              <div className="mt-4 grid grid-cols-[repeat(auto-fit,minmax(88px,1fr))] gap-2">
+                {g.itens.map(c=><button key={c.id} type="button" onClick={()=>abrir(c.id)} className="flex min-w-0 flex-col items-center gap-1 rounded-xl bg-white/25 p-2 text-center">
+                  <span className={`grid size-16 place-items-center ${c.niveis.some(n=>novos.includes(n.id))?"motion-safe:animate-[selo-chega_.6s_cubic-bezier(.2,1.4,.4,1)]":""}`} style={{opacity:c.ganhos?1:.4}}><SeloConquista id={c.desenho} nivel={Math.max(1,c.ganhos)} tamanho={58}/></span>
+                  <span className="text-[11px] font-semibold leading-tight">{c.titulo}</span>
+                  <span className="mt-auto text-[10px]">{c.ganhos}/{c.niveis.length} níveis</span>
+                  <span className="block h-1 w-full overflow-hidden rounded-full bg-black/10"><span className="block h-full rounded-full bg-current" style={{width:(c.niveis.length?100*c.ganhos/c.niveis.length:0)+"%"}}/></span>
+                </button>)}
+              </div>
+              <div aria-hidden="true" className="pointer-events-none absolute h-0 w-0 overflow-hidden">{g.itens.map(c=>c.ganhos>0?<span key={c.id} data-selo-exportacao={c.id}><SeloConquista id={c.desenho} nivel={c.ganhos} tamanho={76}/></span>:null)}</div>
+              <button type="button" className="mt-2 min-h-9 text-[11px] underline underline-offset-4" onClick={e=>{const artigo=e.currentTarget.closest("article");const desenhos=Array.from(artigo?.querySelectorAll<HTMLElement>("[data-selo-exportacao]")??[]);void compartilhar(g.categoria,background,color,g.itens.map(c=>({ganho:c.ganhos>0,svg:desenhos.find(d=>d.dataset.seloExportacao===c.id)?.querySelector("svg")??undefined})),i);}}>compartilhar cartão</button>
+            </div>
+          </div>
         </article>;
       })}
     </div>
