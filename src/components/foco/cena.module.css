@@ -1,8 +1,8 @@
-.ceu { position: fixed; inset: 0; pointer-events: none; background: #292123; }
-.ceuDia { background: #fbf0e3; }
+.ceu { position: fixed; inset: 0; pointer-events: none; background: #681028; }
+.ceuDia { background: #fcf0e4; }
 .palco { position: relative; flex: none; width: 100%; height: clamp(240px, calc(100dvh - 325px), 460px); display: grid; place-items: center; overflow: hidden; }
 .cena { position: relative; height: 100%; width: min(100%, 430px); overflow: hidden; }
-.cena > img { position: absolute; top: 50%; left: 50%; width: auto; height: 118%; max-width: 100%; object-fit: contain; transform: translate(-50%, -50%); pointer-events: none; user-select: none; mask-image: linear-gradient(to right, transparent, #000 1%, #000 99%, transparent), linear-gradient(to bottom, transparent, #000 6%, #000 94%, transparent); mask-composite: intersect; }
+.cena > img { position: absolute; top: 50%; left: 50%; width: auto; height: 165%; max-width: 100%; object-fit: contain; transform: translate(-50%, -50%); pointer-events: none; user-select: none; mask-image: linear-gradient(to right, transparent, #000 1%, #000 99%, transparent), linear-gradient(to bottom, transparent, #000 6%, #000 94%, transparent); mask-composite: intersect; }
 .cafe { transition: opacity .6s ease; }
 .some { opacity: 0; }
 .pisca { opacity: 0; animation: pisco 6.4s step-end infinite; }

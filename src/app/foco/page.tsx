@@ -20,7 +20,7 @@ import { sincronizarProgressoNosCoreads } from "@/lib/lerjunto";
 import { tituloLimpo } from "@/lib/titulo-limpo";
 
 const CHAVE = "bookside-foco";
-const VARS_NOITE = {"--fc-texto":"#fdf0e8","--fc-acento":"#f1dfa0","--fc-suave":"#cdb3ad","--fc-vel":"rgba(255,255,255,.07)","--fc-lin":"rgba(255,255,255,.1)","--fc-lin2":"rgba(255,255,255,.3)","--fc-card":"#35282b","--fc-bg":"#292123","--fc-button":"#F1DFA0","--fc-on-button":"#3b0716","--fc-chip":"#493239"};
+const VARS_NOITE = {"--fc-texto":"#fdf0e8","--fc-acento":"#f1dfa0","--fc-suave":"#cdb3ad","--fc-vel":"rgba(255,255,255,.07)","--fc-lin":"rgba(255,255,255,.1)","--fc-lin2":"rgba(255,255,255,.3)","--fc-card":"#7a1d38","--fc-bg":"#681028","--fc-button":"#F1DFA0","--fc-on-button":"#3b0716","--fc-chip":"#8b2c48"};
 const VARS_DIA = {"--fc-texto":"#38252c","--fc-acento":"#75132c","--fc-suave":"#7d6a6e","--fc-vel":"rgba(117,19,44,.08)","--fc-lin":"rgba(56,37,44,.14)","--fc-lin2":"rgba(56,37,44,.35)","--fc-card":"#fffaf2","--fc-bg":"#fbf0e3","--fc-button":"#75132C","--fc-on-button":"#F6F0E5","--fc-chip":"#F1DFA0"};
 type Sessao = { livroId:string; desde:number|null; acumulado:number; meta:number; paginaInicial?:number; inicio?:number; som?:SomFoco };
 const ler = ():Sessao|null => { try { const s=JSON.parse(localStorage.getItem(CHAVE)??"null"); return s&&typeof s.livroId==="string"&&Number.isFinite(s.acumulado)&&Number.isFinite(s.meta)?{...s,desde:null}:null; } catch {return null;} };
