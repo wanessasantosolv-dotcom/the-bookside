@@ -1,4 +1,11 @@
 import Link from "next/link";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Política de privacidade | Bookside",
+  alternates: { canonical: "/privacidade" },
+  robots: { index: true, follow: true },
+};
 
 export default function PrivacidadePage() {
   return (

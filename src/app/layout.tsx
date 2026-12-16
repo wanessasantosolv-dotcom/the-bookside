@@ -118,6 +118,8 @@ const spaceMono = localFont({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://the-bookside.vercel.app"),
+  robots: { index: false, follow: false },
   title: "the bookside",
   description:
     "read ✦ track ✦ belong — sua estante, suas leituras e seus clubes.",

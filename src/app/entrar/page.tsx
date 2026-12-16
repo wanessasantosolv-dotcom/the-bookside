@@ -1,4 +1,19 @@
 import Link from "next/link";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Bookside — seu diário literário",
+  description: "Organize sua estante, registre leituras, acompanhe suas metas e encontre pessoas que amam livros.",
+  alternates: { canonical: "/entrar" },
+  robots: { index: true, follow: true },
+  openGraph: {
+    type: "website", locale: "pt_BR", siteName: "Bookside",
+    url: "/entrar", title: "Bookside — seu diário literário",
+    description: "Sua estante, suas leituras e seus clubes, em um só lugar.",
+    images: [{ url: "/brand/cabeceira-gato.webp", alt: "Ilustração literária do Bookside" }],
+  },
+  twitter: { card: "summary_large_image", title: "Bookside — seu diário literário", description: "Sua estante, suas leituras e seus clubes.", images: ["/brand/cabeceira-gato.webp"] },
+};
 import { ArteCabeceira } from "@/components/cadastro/Arte";
 
 /** Primeira tela: boas-vindas, com os caminhos para criar conta ou entrar. */

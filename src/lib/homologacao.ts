@@ -1,4 +1,4 @@
-const branchesDasPropostas = ["homologação", "feat/inicio-direcoes-visuais"];
+const branchesDasPropostas = ["homologação", "feat/inicio-direcoes-visuais", "fix/auditoria-pre-lancamento"];
 const bancoDeHomologacao = "pjvujkqdgomqtbvbxmlc.supabase.co";
 
 export const previewDoInicio =
