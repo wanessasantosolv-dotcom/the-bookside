@@ -6,7 +6,13 @@ import { lerMarca } from "@/lib/conversa";
 import { Cadeado } from "@/components/leituras/ConversaLeitura";
 
 /** a mesma escolha em toda conversa: tem spoiler ou não e, se tiver, a partir de que página aparece */
-export function EscolhaDeSpoiler({ ativo, aoAtivar, pagina, aoMudarPagina }: { ativo: boolean; aoAtivar: (v: boolean) => void; pagina: string; aoMudarPagina: (v: string) => void }) {
+export function EscolhaDeSpoiler({ ativo, aoAtivar, pagina, aoMudarPagina, compacto = false }: { ativo: boolean; aoAtivar: (v: boolean) => void; pagina: string; aoMudarPagina: (v: string) => void; compacto?: boolean }) {
+  if (compacto) return (
+    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] text-cinza">
+      <button type="button" aria-pressed={ativo} onClick={() => aoAtivar(!ativo)} className={`inline-flex min-h-9 items-center gap-1.5 rounded-full px-2.5 font-semibold ${ativo ? "bg-rosa-fundo text-bordo" : "text-cinza hover:bg-papel"}`}><Cadeado className="size-3.5" />{ativo ? "Com spoiler" : "Marcar spoiler"}</button>
+      {ativo ? <label className="flex items-center gap-1.5">Liberar na pág.<input inputMode="numeric" value={pagina} onChange={(e) => aoMudarPagina(e.target.value.replace(/\D/g, "").slice(0, 5))} placeholder="nº" aria-label="a partir de que página o comentário aparece" className="h-9 w-14 rounded-lg border border-linha bg-creme text-center !text-[16px] text-tinta outline-none focus:border-bordo" /></label> : null}
+    </div>
+  );
   return (
     <div className="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-[12px] text-cinza">
       <div role="radiogroup" aria-label="a mensagem tem spoiler?" className="flex rounded-full bg-linha/60 p-0.5">
