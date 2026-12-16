@@ -294,6 +294,7 @@ const ARTES_CARTOES: Record<string, string> = {
   "Vozes que merecem ser ouvidas": "vozes-que-merecem-ser-ouvidas",
   "O mundo em páginas": "o-mundo-em-paginas",
   "Histórias compartilhadas": "historias-compartilhadas",
+  "Entre segredos": "entre-segredos",
 };
 
 function CartoesLiterarios({ itens, abrir, todos }: { itens: Serie[]; abrir: (id: string) => void; todos: Serie[] }) {
