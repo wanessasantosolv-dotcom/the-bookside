@@ -2,7 +2,7 @@ import { tintaSobre } from "@/lib/corDaCapa";
 
 /** as cores das artes: cada uma tem a versão clara e a escura, com contraste garantido */
 export type Paleta = { fundo: string; texto: string; acento: string; escura: boolean };
-export type IdCor = "neutro" | "bordo" | "vinho" | "rosa" | "amarelo" | "azul" | "verde" | "oliva" | "areia" | "capa";
+export type IdCor = "neutro" | "bordo" | "vinho" | "rosa" | "amarelo" | "azul" | "verde" | "oliva" | "areia" | "transparente" | "capa";
 export type Modo = "claro" | "escuro";
 
 const T = "#272725";
@@ -24,6 +24,8 @@ export const CORES: Record<Exclude<IdCor, "capa">, { nome: string } & Record<Mod
   azul: { nome: "azul", ...par("#c9d3ee", "#2b3654") },
   verde: { nome: "verde", ...par("#d5dd76", "#42471c") },
   oliva: { nome: "oliva", ...par("#c9d2b8", "#363f2e") },
+  /** só no adesivo: sem fundo, fica o texto e as capas */
+  transparente: { nome: "sem fundo", claro: { fundo: "transparent", texto: T, acento: B, escura: false }, escuro: { fundo: "transparent", texto: C, acento: M, escura: true } },
   areia: { nome: "areia", ...par("#e8d1ae", "#4c3a27") },
 };
 

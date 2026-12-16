@@ -74,12 +74,13 @@ export function Painel({ nome, versao, corInicial, corDaCapa, impedido, arrastar
   const [formato, setFormato] = useState<Formato>("story");
   const [modo, setModo] = useState<Modo>(modoInicial);
   const [cor, setCor] = useState<IdCor>(COR_PARECIDA[corInicial] ?? corInicial);
-  const usada = cor === "capa" && !corDaCapa ? "neutro" : cor;
-  const pal = paletaDe(usada, modo, corDaCapa);
   const lista: Slide[] = slides ?? [{ id: "unico", nome: "", adesivo, arte: arte! }];
   const idx = Math.max(0, lista.findIndex((s) => s.id === atual));
   const ativo = lista[idx];
   const ehAdesivo = !!ativo.adesivo;
+  // "sem fundo" só faz sentido no adesivo; nos outros modelos volta para o neutro
+  const usada: IdCor = (cor === "capa" && !corDaCapa) || (cor === "transparente" && !ehAdesivo) ? "neutro" : cor;
+  const pal = paletaDe(usada, modo, corDaCapa);
   const varios = lista.length > 1;
   const [pronta, setPronta] = useState<{ chave: string; arquivo: File; url: string } | null>(null);
   const [erro, setErro] = useState("");
@@ -354,9 +355,9 @@ export function Painel({ nome, versao, corInicial, corDaCapa, impedido, arrastar
       </>}
       {children}
       {mostrarCores ? <div role="group" aria-label="Cor" className="mt-2 flex flex-wrap justify-center">
-        {([...(corDaCapa ? ["capa"] : []), ...CORES_DO_TEMA] as IdCor[]).map((c) => (
+        {([...(corDaCapa ? ["capa"] : []), ...CORES_DO_TEMA, ...(ehAdesivo ? ["transparente"] : [])] as IdCor[]).map((c) => (
           <button key={c} type="button" aria-pressed={usada === c} aria-label={c === "capa" ? "cor da capa" : CORES[c].nome} title={c === "capa" ? "cor da capa" : CORES[c].nome} onClick={() => setCor(c)} className="grid size-9 place-items-center">
-            <span style={{ background: paletaDe(c, modo, corDaCapa).fundo }} className={`grid size-7 place-items-center rounded-full border border-black/20 ${usada === c ? "ring-2 ring-bordo ring-offset-2 ring-offset-creme" : ""}`}>
+            <span style={{ background: c === "transparente" ? XADREZ : paletaDe(c, modo, corDaCapa).fundo }} className={`grid size-7 place-items-center rounded-full border border-black/20 ${usada === c ? "ring-2 ring-bordo ring-offset-2 ring-offset-creme" : ""}`}>
               <span style={{ background: paletaDe(c, modo, corDaCapa).acento }} className="block size-3 rounded-full" />
             </span>
           </button>

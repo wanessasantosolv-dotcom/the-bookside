@@ -58,12 +58,12 @@ function Compartilhar() {
   const opcoes = tipo === "lendo" ? livros.filter((l) => l.status === "lendo") : tipo === "terminei" ? lidos : [];
   const livro = opcoes.find((l) => l.id === livroId) ?? opcoes[0];
 
-  // o mês em andamento só entra quando o diário dele abre (penúltimo dia do mês)
+  // o mês em andamento entra sempre, marcado como "até agora" até o diário dele abrir
   const hoje = new Date();
   const review = mesDoReview(hoje);
   const atual = chaveMes(hoje.getFullYear(), hoje.getMonth());
   const aberto = review ? chaveMes(review.ano, review.mes) : null;
-  const meses = [...new Set(concluidas.filter((l) => !l.lidoSoAno).map((l) => l.lidoEm!.slice(0, 7)))].filter((m) => m < atual || m === aberto).sort().reverse();
+  const meses = [...new Set(concluidas.filter((l) => !l.lidoSoAno).map((l) => l.lidoEm!.slice(0, 7)))].filter((m) => m <= atual || m === aberto).sort().reverse();
   const [mesSel, setMesSel] = useState(params.get("mes") ?? "");
   const chave = meses.includes(mesSel) ? mesSel : meses[0];
 
@@ -73,7 +73,7 @@ function Compartilhar() {
     const paginas = doMes.map(paginasDoLivro).filter((x): x is number => !!x);
     const notas = doMes.map((l) => l.nota).filter((x): x is number => !!x);
     return {
-      ano: Number(chave.slice(0, 4)), numero: Number(chave.slice(5, 7)), nome: MESES[Number(chave.slice(5, 7)) - 1].toLowerCase(), livros: doMes,
+      parcial: chave === atual && chave !== aberto, ano: Number(chave.slice(0, 4)), numero: Number(chave.slice(5, 7)), nome: MESES[Number(chave.slice(5, 7)) - 1].toLowerCase(), livros: doMes,
       paginas: paginas.length ? `${paginas.length < doMes.length ? "≥ " : ""}${numero(paginas.reduce((a, b) => a + b, 0))}` : "",
       media: notas.length ? (notas.reduce((a, b) => a + b, 0) / notas.length).toLocaleString("pt-BR", { maximumFractionDigits: 1 }) : "",
     };
@@ -123,7 +123,7 @@ function Compartilhar() {
         {tipo === "mes" ? <select aria-label="Mês" value={chave ?? ""} disabled={!meses.length} onChange={e=>setMesSel(e.target.value)} className={campo}>{meses.length ? meses.map(m=><option key={m} value={m}>{MESES[Number(m.slice(5,7))-1].toLowerCase()} de {m.slice(0,4)}</option>) : <option value="">Sem meses disponíveis</option>}</select> : <select aria-label="Livro" value={livro?.id ?? ""} disabled={!opcoes.length} onChange={e=>setLivroId(e.target.value)} className={campo}>{opcoes.length ? opcoes.map(l=><option key={l.id} value={l.id}>{tituloLimpo(l.titulo)}</option>) : <option value="">Nenhum livro</option>}</select>}
       </div>
       {vazio ? (
-        <p className="py-16 text-center text-[15px] text-cinza">{tipo === "lendo" ? "Você não tem uma leitura em andamento." : tipo === "terminei" ? "Nenhum livro concluído ainda." : "Seu mês aparece aqui quando ele terminar."}</p>
+        <p className="py-16 text-center text-[15px] text-cinza">{tipo === "lendo" ? "Você não tem uma leitura em andamento." : tipo === "terminei" ? "Nenhum livro concluído ainda." : "Seu mês aparece aqui quando você terminar um livro."}</p>
       ) : (
         <>
           <Painel

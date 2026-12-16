@@ -20,7 +20,7 @@ export const MODELOS: Record<Tipo, [IdModelo, string][]> = {
   mes: [["capas", "Capas"], ["revista", "Revista"], ["calendario", "Calendário"], ["foto", "Foto"], ["adesivo", "Adesivo"]],
 };
 
-export type Mes = { ano: number; numero: number; nome: string; livros: LivroSalvo[]; paginas: string; media: string };
+export type Mes = { ano: number; numero: number; nome: string; livros: LivroSalvo[]; paginas: string; media: string; /** o mês ainda não terminou */ parcial?: boolean };
 export type Dados = {
   livro?: LivroSalvo;
   /** 0 a 100, quando há página e total */
@@ -195,7 +195,7 @@ function Revista(p: P) {
   return (
     <Base p={p} marca="esquerda">
       <div style={{ display: "flex", flexDirection: "column", height: "100%" }}>
-        <p style={{ ...rotuloMini, color: pal.acento }}>meu mês</p>
+        <p style={{ ...rotuloMini, color: pal.acento }}>{m.parcial ? "meu mês até agora" : "meu mês"}</p>
         <p style={{ margin: "2px 0 0", fontFamily: serif, fontStyle: "italic", fontWeight: 500, fontSize: story ? 58 : 44, lineHeight: 1.02, letterSpacing: "-.03em", color: pal.acento }}>{m.nome}</p>
         <div style={{ flex: 1, minHeight: 0, display: "flex", alignItems: "center", padding: "8px 0" }}><Capas livros={m.livros} w={300} h={story ? 330 : 170} vao={10} max={story ? 132 : 92} pal={pal} /></div>
         <div style={{ display: "flex", borderTop: `1px solid ${pal.texto}`, paddingTop: 12 }}>
@@ -229,7 +229,7 @@ function Calendario(p: P) {
   return (
     <Base p={p} marca="esquerda">
       <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", height: p.story ? 66 : 46 }}>
-        <span style={{ fontSize: p.story ? 48 : 34, lineHeight: 1, fontWeight: 500, letterSpacing: "-.05em", color: p.pal.acento }}>{m.nome}</span><b style={{ fontSize: 15 }}>{contar(m.livros.length)}</b>
+        <span style={{ fontSize: p.story ? 48 : 34, lineHeight: 1, fontWeight: 500, letterSpacing: "-.05em", color: p.pal.acento }}>{m.nome}</span><b style={{ fontSize: 15 }}>{contar(m.livros.length)}{m.parcial ? " até agora" : ""}</b>
       </div>
       <Grade m={m} alto={p.story ? 408 : 304} cel={(dia, h) => {
         const fins = m.livros.filter((l) => diaDoFim(l) === dia);
@@ -246,7 +246,7 @@ function SoCapas(p: P) {
   return (
     <Base p={p}>
       <div style={{ ...centro, height: "100%", justifyContent: "flex-start" }}>
-        <p style={{ margin: 0, fontSize: 18, fontWeight: 600 }}>{m.nome}</p>
+        <p style={{ margin: 0, fontSize: 18, fontWeight: 600 }}>{m.nome}{m.parcial ? " · até agora" : ""}</p>
         <div style={{ flex: 1, display: "flex", alignItems: "center" }}><Capas livros={m.livros} w={300} h={p.story ? 430 : 310} vao={14} max={150} notas pal={p.pal} /></div>
       </div>
     </Base>
@@ -264,7 +264,7 @@ function Cartao(p: P) {
       <div style={{ boxSizing: "border-box", padding: 18, borderRadius: 22, background: pal.fundo, color: pal.texto }}>
         {m ? (
           <>
-            <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", marginBottom: 14 }}><span style={{ fontSize: 36, lineHeight: 1, fontWeight: 500, letterSpacing: "-.05em", color: pal.acento }}>{m.nome}</span><b style={{ fontSize: 15 }}>{contar(m.livros.length)}</b></div>
+            <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", marginBottom: 14 }}><span style={{ fontSize: 36, lineHeight: 1, fontWeight: 500, letterSpacing: "-.05em", color: pal.acento }}>{m.nome}</span><b style={{ fontSize: 15 }}>{contar(m.livros.length)}{m.parcial ? " até agora" : ""}</b></div>
             <Capas livros={m.livros} w={280} h={story ? 150 : 110} vao={8} max={64} pal={pal} />
           </>
         ) : l ? (

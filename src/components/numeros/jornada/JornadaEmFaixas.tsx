@@ -1,5 +1,6 @@
 "use client";
 
+import { BannerAno } from "@/components/retrospectiva/BannerAno";
 import { diaDaData } from "@/lib/datas";
 import Link from "next/link";
 import { MinhaEstrela } from "@/components/numeros/MinhaEstrela";
@@ -64,15 +65,7 @@ function MemoriasDaJornada({ ano, atual, total, livros, meses }: { ano: number; 
   const revistas = meses.filter((m) => m.startsWith(String(ano))).slice(0, 3);
   return (
     <div className="grid min-w-0 gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-8">
-      <Link href={`/retrospectivas/${ano}`} className="inverso relative flex min-h-[172px] flex-col justify-between overflow-hidden rounded-[18px] bg-[#711427] p-5 text-[#FEE8D6] lg:min-h-[280px] lg:p-7">
-        <Estrela cor="#FBDB91" className="pointer-events-none absolute -right-8 -top-10 size-[170px] opacity-20 lg:size-[220px]" />
-        <span className="relative text-[13px] font-semibold text-[#FBDB91]">Retrospectiva anual{ano === atual ? " · até agora" : ""}</span>
-        <span className="relative">
-          <span className="block font-revista text-[32px] leading-tight italic lg:text-[42px]">Seu {ano} em livros</span>
-          <span className="mt-1 block text-[14px]">{contar(total)}</span>
-        </span>
-        <span className="relative mt-4 flex items-center justify-between text-[14px] font-semibold text-[#FBDB91]">Ver e compartilhar <span aria-hidden>→</span></span>
-      </Link>
+      <BannerAno href={`/retrospectivas/${ano}`} inicio={`seu ${ano}`} rotulo={ano === atual ? "ver retrospectiva · até agora" : "ver retrospectiva"} className="min-h-[72px] self-start lg:min-h-[96px]" />
       <div className="min-w-0">
         <div className="mb-3 flex items-center justify-between gap-2">
           <h2 className="text-[17px] font-semibold text-[var(--j-texto)] lg:text-[20px]">Revistas literárias</h2>
