@@ -46,7 +46,7 @@ export function BotaoMais() {
         aria-expanded={aberto}
         aria-label={aberto ? "fechar" : "adicionar ou registrar leitura"}
         onClick={() => setAberto((v) => !v)}
-        className="flex size-[52px] shadow-lg items-center justify-center rounded-full bg-[#FBDB91] text-[#711427] hover:bg-[#FEE8D6] active:scale-95"
+        className="flex size-[52px] shadow-lg items-center justify-center rounded-full bg-bordo text-creme hover:bg-ameixa active:scale-95"
       >
         <svg aria-hidden width={22} height={22} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className={`transition-transform duration-200 motion-reduce:transition-none ${aberto ? "rotate-45" : ""}`}>
           <path d="M12 5v14M5 12h14" />
