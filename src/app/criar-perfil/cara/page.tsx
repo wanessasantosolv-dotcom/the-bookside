@@ -116,7 +116,7 @@ export default function CaraPage() {
       {entrada(cameraRef, "foto", true)}
       {entrada(capaRef, "capa")}
 
-      <section className="mt-7">
+      <section className="mt-7 pb-10">
         <h2 className="font-revista text-[20px] text-bordo">o <em>tema</em></h2>
         <p className="mt-0.5 text-[13px] text-cinza">muda o app inteiro, não só o cartão</p>
         <div role="radiogroup" aria-label="Tema do perfil" className="mt-3 grid grid-cols-4 gap-x-2.5 gap-y-3.5 p-[3px]">
