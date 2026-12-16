@@ -45,11 +45,11 @@ function Madeira({ indice }: { indice: number }) {
 function BlocoDaEstante({ b, menu, madeira, cor }: { b: Bloco; menu?: ReactNode; madeira: number; cor: string }) {
   const capas = b.livros.slice(0, 4);
   return (
-    <li className="group min-w-0 rounded-lg bg-papel p-2.5 sm:p-4">
+    <li className="group min-w-0 rounded-lg p-2.5 sm:p-4">
       <div className="mb-1 flex items-center justify-between"><span aria-hidden className="h-[5px] w-6 rounded-full" style={{ background: cor }} />{menu}</div>
-      <div className="mb-2 flex min-h-[64px] items-start justify-between gap-1">
+      <div className="mb-2 flex min-h-[48px] items-start justify-between gap-1">
         <Link href={`/estantes/${b.id}`} className="min-w-0 flex-1">
-          <span className="block font-display text-[17px] leading-tight font-medium tracking-[-.025em] text-ameixa decoration-1 underline-offset-4 group-hover:underline sm:text-[20px]">
+          <span className="block text-[19px] leading-tight font-medium tracking-[-.025em] text-ameixa decoration-1 underline-offset-4 group-hover:underline sm:text-[20px]">
             {b.nome}
           </span>
           <span className="text-[11px] leading-tight text-cinza sm:text-[13px]">
