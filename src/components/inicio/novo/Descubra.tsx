@@ -13,7 +13,7 @@ import { useConsulta, useMeuId } from "@/lib/social";
 const CHAVE = "bookside-descubra-fechados";
 const CARTAS = ["viajante-de-mundos", "gata-da-meia-noite", "tecela-de-sonhos"];
 
-type Item = { id: string; href: string; titulo: string; texto: string; cta: string; fundo: string; claro?: boolean; arte: ReactNode };
+type Item = { id: string; href: string; titulo: string; texto: string; cta: string; fundo: string; claro?: boolean; cartaRevelada?: boolean; arte: ReactNode };
 
 const CARTA: Item = {
     id: "carta", href: "/nas-entrelinhas", titulo: "Que leitor você é?", texto: "10 perguntas, 2 minutos e uma carta literária só sua para compartilhar.", cta: "descobrir minha carta",
@@ -227,11 +227,14 @@ export function Descubra({ className = "" }: { className?: string }) {
   }, []);
   if (fechados === null) return null;
   const minhaCarta = resultadoCarta ?? cartaSalva;
-  const carta: Item = fezTeste && minhaCarta ? {
-    ...CARTA, titulo: "Sua carta literária", texto: "Reveja sua carta, compartilhe o resultado e compare com os amigos.", cta: "ver minha carta",
+  const arquetipo = minhaCarta ? CATALOGO[minhaCarta as CartaId] ?? Object.values(CATALOGO).find(c => c.slug === minhaCarta) : undefined;
+  const carta: Item = fezTeste && arquetipo ? {
+    ...CARTA, cartaRevelada: true, titulo: arquetipo.nome, texto: "Reveja e compartilhe sua carta literária.", cta: "ver minha carta",
     arte: (
-      // eslint-disable-next-line @next/next/no-img-element
-      <img src={imagemDaCarta(CATALOGO[minhaCarta as CartaId]?.slug ?? (minhaCarta as string))} alt="" width={86} height={148} className="absolute top-3 left-1/2 w-[86px] -translate-x-1/2 -rotate-3 animate-[pop_.6s_both] rounded-[9px] shadow-[0_14px_22px_-10px_rgba(0,0,0,.6)]" />
+      <div className="flex h-full w-full items-center justify-center py-1">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={imagemDaCarta(arquetipo.slug)} alt={arquetipo.nome} width={116} height={199} className="h-full w-auto max-w-[116px] object-contain drop-shadow-[0_8px_9px_rgba(0,0,0,.35)]" />
+      </div>
     ),
   } : CARTA;
   const poucos = livros.length < 4;
@@ -254,8 +257,8 @@ export function Descubra({ className = "" }: { className?: string }) {
         {lista.map((i) => (
           <li key={i.id} className="relative w-[86%] max-w-[420px] flex-none snap-start lg:w-[330px]">
             <Link href={i.href} data-descubra={i.id} className="relative flex h-[318px] flex-col overflow-hidden rounded-[24px] p-3.5 shadow-[0_14px_26px_-16px_rgba(40,10,40,.6)]" style={{ background: i.fundo, color: i.claro ? "#3b0716" : "#FBF2E6" }}>
-              <div className={`relative h-[158px] flex-none ${["foco", "caderno", "jornada"].includes(i.id) ? "" : "overflow-hidden rounded-[18px]"}`}>{i.arte}</div>
-              <div className="pt-2.5">
+              <div className={`relative ${i.cartaRevelada ? "min-h-0 flex-1" : "h-[158px] flex-none"} ${["foco", "caderno", "jornada"].includes(i.id) || i.cartaRevelada ? "" : "overflow-hidden rounded-[18px]"}`}>{i.arte}</div>
+              <div className="shrink-0 pt-2.5">
                 <p className={`${i.id === "foco" ? "font-sans font-medium" : "font-revista"} text-[21px] leading-[1.1]`}>{i.titulo}</p>
                 <p className="mt-1 text-[12.5px] leading-snug opacity-85">{i.texto}</p>
                 <span className="mt-2.5 inline-flex h-9 items-center rounded-pill px-5 text-[13px] font-bold" style={i.claro ? { background: "#711427", color: "#FBF2E6" } : { background: "#FBDB91", color: "#3b0716" }}>{i.cta} ›</span>
