@@ -11,7 +11,7 @@ import { meusDesafios, prazoDoDesafio } from "@/lib/desafios";
 import { useConsulta, useMeuId } from "@/lib/social";
 
 const CHAVE = "bookside-descubra-fechados";
-const CARTAS = ["viajante-de-mundos", "gata-da-meia-noite", "tecela-de-sonhos"];
+const VERSOS = [0, 1, 2];
 
 type Item = { id: string; href: string; titulo: string; texto: string; cta: string; fundo: string; claro?: boolean; cartaRevelada?: boolean; arte: ReactNode };
 
@@ -20,9 +20,9 @@ const CARTA: Item = {
     fundo: "linear-gradient(160deg,#4A2150,#8B4A94)",
     arte: (
       <div className="relative mx-auto h-full w-full">
-        {CARTAS.map((c, k) => (
+        {VERSOS.map((k) => (
           // eslint-disable-next-line @next/next/no-img-element
-          <img key={c} src={`/nas-entrelinhas/cartas/${c}.webp`} alt="" width={84} height={144} className="absolute top-3 left-1/2 w-[84px] animate-[leque_.9s_ease-out_both] rounded-[9px] shadow-[0_14px_22px_-10px_rgba(0,0,0,.6)]" style={{ ["--giro" as string]: `${(k - 1) * 13}deg`, ["--x" as string]: `${(k - 1) * 58 - 42}px`, zIndex: k === 1 ? 2 : 1, animationDelay: `${k * 0.15}s` }} />
+          <img key={k} src="/nas-entrelinhas/cartas/verso.webp" alt="" width={84} height={144} className="absolute top-3 left-1/2 w-[84px] animate-[leque_.9s_ease-out_both] rounded-[9px] shadow-[0_14px_22px_-10px_rgba(0,0,0,.6)]" style={{ ["--giro" as string]: `${(k - 1) * 13}deg`, ["--x" as string]: `${(k - 1) * 58 - 42}px`, zIndex: k === 1 ? 2 : 1, animationDelay: `${k * 0.15}s` }} />
         ))}
       </div>
     ),
