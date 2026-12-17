@@ -9,6 +9,7 @@ import { usePerfil } from "@/lib/perfil-store";
 import { pontosEstrela } from "@/components/numeros/MinhaEstrela";
 import { meusDesafios, prazoDoDesafio } from "@/lib/desafios";
 import { useConsulta, useMeuId } from "@/lib/social";
+import { EstanteDeCasa } from "@/components/estantes/EstanteDeCasa";
 
 const CHAVE = "bookside-descubra-fechados";
 const VERSOS = [0, 1, 2];
@@ -192,6 +193,11 @@ const ITENS: Item[] = [
     ),
   },
   {
+    id: "exemplar", href: "/estantes/exemplares", titulo: "Sua estante de verdade", texto: "Marque os livros que você tem em casa como meu exemplar e saiba com quem está cada um que você emprestou.", cta: "ver como marcar",
+    fundo: "linear-gradient(160deg,#D6DCF2,#B7C2EA)", claro: true,
+    arte: <div className="h-full w-full bg-[#E7EBF8] pt-2"><EstanteDeCasa compacta /></div>,
+  },
+  {
     id: "livreiro", href: "/descobrir/biblioteca", titulo: "Peça ao livreiro", texto: "Diga o que quer sentir e ele separa a estante certa para você.", cta: "falar com o livreiro",
     fundo: "linear-gradient(160deg,#6E1730,#A4344E)",
     arte: (
@@ -240,7 +246,7 @@ export function Descubra({ className = "" }: { className?: string }) {
   } : CARTA;
   const poucos = livros.length < 4;
   // claros e escuros se alternam, e cores parecidas (o azul da jornada e o índigo do ritmo, os vinhos) ficam longe
-  const ORDEM = ["importar", "carta", "foco", "jornada", "comunidade", "livreiro", "caderno", "ritmo", "desafios", "juntos"];
+  const ORDEM = ["importar", "carta", "foco", "jornada", "comunidade", "livreiro", "caderno", "ritmo", "exemplar", "juntos", "desafios"];
   const lista = [...(poucos ? [IMPORTAR] : []), carta, ...ITENS, RITMO, ...(semDesafioAtivo ? [DESAFIOS] : [])]
     .filter((i) => !fechados.includes(i.id))
     .sort((x, y) => (ORDEM.indexOf(x.id) + 1 || 99) - (ORDEM.indexOf(y.id) + 1 || 99));
