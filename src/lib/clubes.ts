@@ -288,6 +288,8 @@ export type ResumoClube = Clube & {
   membros: string[];
   lendo: LivroDoClube | null;
   sugestoes: number;
+  /** as sugestões abertas, para o card mostrar as capas */
+  sugeridos: LivroDoClube[];
   votaram: number;
 };
 
@@ -327,6 +329,7 @@ export async function meusClubes(): Promise<ResumoClube[]> {
         .map((m) => m.usuario_id),
       lendo: ls.find((l) => l.estado === "lendo") ?? null,
       sugestoes: sug.length,
+      sugeridos: sug,
       votaram: new Set(sug.flatMap((l) => l.votos.map((v) => v.usuario_id)))
         .size,
     };
