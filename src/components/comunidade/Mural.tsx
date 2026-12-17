@@ -12,11 +12,11 @@ import { Enquete } from "@/components/comunidade/Enquete";
 import { Selo } from "@/components/comunidade/Selo";
 import { Estrela } from "@/components/numeros/jornada/Pecas";
 import { Carregando, ErroOuFalta } from "@/components/social/Estados";
-import { Avatar } from "@/components/social/Pessoas";
+import { Avatar, BotaoSeguir } from "@/components/social/Pessoas";
 import { lembrarLivros } from "@/lib/catalogo";
 import { semMarca } from "@/lib/conversa";
 import { EMOJIS, mostrar } from "@/lib/reacoes";
-import { ehSolto, feedDeAmigas, feedDeTodos, nomeDe, pessoasPorId, quandoFoi, reacoesDe, reagir, useConsulta, useMeuId, type Atividade, type Comentario, type PessoaResumo } from "@/lib/social";
+import { ehSolto, feedDeAmigas, feedDeTodos, nomeDe, pessoasPorId, quandoFoi, reacoesDe, reagir, useConsulta, useMeuId, idsQueSigo, type Atividade, type Comentario, type PessoaResumo } from "@/lib/social";
 import { tituloLimpo } from "@/lib/titulo-limpo";
 
 const ICONES_FILTRO: Record<FiltroComunidade, string> = {
@@ -34,7 +34,7 @@ type Retorno = { id: string; quem: "todos" | "amigos"; limite: number; topo: num
 type Reacao = { autor: string; emoji: string };
 
 /** uma publicação: quem, o livro, o texto e uma linha só para responder e reagir */
-function Cartao({ a, pessoa, reacoes: iniciais, respostas: iniciaisRespostas, pessoas: iniciaisPessoas, aoAbrir }: { a: Atividade; pessoa: PessoaResumo | null; reacoes: Reacao[]; respostas: Comentario[]; pessoas: Map<string, PessoaResumo>; aoAbrir: () => void }) {
+function Cartao({ a, pessoa, sigo = true, reacoes: iniciais, respostas: iniciaisRespostas, pessoas: iniciaisPessoas, aoAbrir }: { a: Atividade; pessoa: PessoaResumo | null; reacoes: Reacao[]; respostas: Comentario[]; pessoas: Map<string, PessoaResumo>; sigo?: boolean; aoAbrir: () => void }) {
   const eu = useMeuId();
   const [reacoes, setReacoes] = useState(iniciais);
   const [escolhendo, setEscolhendo] = useState(false);
@@ -88,7 +88,10 @@ function Cartao({ a, pessoa, reacoes: iniciais, respostas: iniciaisRespostas, pe
       <div className="flex items-center gap-2.5">
         <Link href={perfil} aria-hidden tabIndex={-1}><Avatar pessoa={pessoa} tamanho={30} /></Link>
         <p className="min-w-0 flex-1 leading-tight">
-          <Link href={perfil} className="block truncate text-[13px] font-bold">{nome}</Link>
+          <span className="flex items-center gap-2">
+            <Link href={perfil} className="min-w-0 truncate text-[13px] font-bold">{nome}</Link>
+            {a.autor !== eu && !sigo ? <BotaoSeguir id={a.autor} seguindo={false} mini /> : null}
+          </span>
           <Link href={post} onClick={aoAbrir} className="block truncate text-[11px] text-cinza" aria-label="abrir publicação">{quandoFoi(a.criado_em)}{a.clube ? ` · no clube ${a.clube.nome}` : ""}</Link>
         </p>
         <Selo a={a} />
@@ -238,7 +241,8 @@ export function Mural() {
     const unicas = semRepetidas(atividades);
     const conversa = await reacoesDe(atividades.map((a) => a.id));
     const pessoas = await pessoasPorId([...new Set([...atividades.map((a) => a.autor), ...conversa.respostas.map((c) => c.autor)])]).catch(() => new Map<string, PessoaResumo>());
-    return { eu, quem, filtro, atividades: unicas, pessoas, conversa };
+    const sigo = await idsQueSigo().catch(() => null);
+    return { eu, quem, filtro, atividades: unicas, pessoas, conversa, sigo };
   }, [eu, versao, quem, filtro]);
   const dados = feed.dados?.eu === eu && feed.dados.quem === quem && feed.dados.filtro === filtro ? feed.dados : undefined;
 
@@ -296,6 +300,7 @@ export function Mural() {
                   reacoes={dados.conversa.curtidas.filter((c) => c.atividade_id === a.id).map((c) => ({ autor: c.autor, emoji: c.emoji ?? "♥" }))}
                   respostas={dados.conversa.respostas.filter((r) => r.atividade_id === a.id)}
                   pessoas={dados.pessoas}
+                  sigo={dados.sigo ? dados.sigo.has(a.autor) : true}
                 />
               </li>
             ))}

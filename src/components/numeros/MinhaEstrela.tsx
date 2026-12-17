@@ -34,7 +34,7 @@ function Estrela({nivel,dias,classe=""}:{nivel:Nivel;dias:number;classe?:string}
  </svg>
 }
 const anual=(s:ReturnType<typeof ritmoDeLeitura>,ano:string)=>Object.entries(s.meses).filter(([m])=>m.startsWith(ano+"-")).reduce((n,[,ds])=>n+ds.length,0);
-export function EstrelaCalendario(){const s=useEstrela(),n=s.meses[s.mesAtual]?.length??0;return <Link href="/numeros#minha-estrela" className="mt-2 flex min-h-12 items-center gap-2.5 border-t border-linha px-1 pt-2 text-bordo"><Estrela nivel={nivelDe(anual(s,s.mesAtual.slice(0,4)))} dias={s.recentes} classe="size-10 shrink-0"/><span className="min-w-0 flex-1"><span className="block text-sm font-semibold">{n} {n===1?"dia":"dias"} entre páginas</span><span className="block text-xs text-cinza">seu ritmo de leitura neste mês</span></span><span aria-hidden className="text-xl">›</span></Link>}
+export function EstrelaCalendario(){const s=useEstrela(),n=s.meses[s.mesAtual]?.length??0;return <Link href="/numeros?aba=ritmo&visita=1#minha-estrela" className="mt-2 flex min-h-12 items-center gap-2.5 border-t border-linha px-1 pt-2 text-bordo"><Estrela nivel={nivelDe(anual(s,s.mesAtual.slice(0,4)))} dias={s.recentes} classe="size-10 shrink-0"/><span className="min-w-0 flex-1"><span className="block text-sm font-semibold">{n} {n===1?"dia":"dias"} entre páginas</span><span className="block text-xs text-cinza">seu ritmo de leitura neste mês</span></span><span aria-hidden className="text-xl">›</span></Link>}
 function Ceu({dias,mes}:{dias:string[];mes:string}){
  const id=useId(),[selecionado,setSelecionado]=useState<string|null>(null);
  const seed=Number(mes.replace("-",""))||0;
@@ -76,7 +76,7 @@ export function MinhaEstrela(){
  const dias=s.meses[s.mesAtual]??[],anteriores=Object.keys(s.meses).filter(m=>m!==s.mesAtual).sort().reverse();
  const [virada,setVirada]=useState(false),[celebracao,setCelebracao]=useState<Nivel|null>(null),[conta,setConta]=useState<string|null>(null);
  useEffect(()=>{let ativo=true;supabase?.auth.getSession().then(({data})=>{if(ativo)setConta(data.session?.user.id??null)}).catch(()=>{});return()=>{ativo=false}},[]);
- useEffect(()=>{if(!conta||!nivel.dias)return;try{const chave="bookside-estrela:"+conta+":"+ano;const anterior=Number(localStorage.getItem(chave)??0);if(nivel.dias>anterior){localStorage.setItem(chave,String(nivel.dias));setCelebracao(nivel)}}catch{}},[conta,ano,nivel]);
+ useEffect(()=>{if(!conta||!nivel.dias)return;try{const chave="bookside-estrela:"+conta+":"+ano;const anterior=Number(localStorage.getItem(chave)??0);if(nivel.dias>anterior){localStorage.setItem(chave,String(nivel.dias));if(!new URLSearchParams(window.location.search).has("visita"))setCelebracao(nivel)}}catch{}},[conta,ano,nivel]);
  const diasDoAno=useMemo(()=>Object.entries(s.meses).filter(([m])=>m.startsWith(ano+"-")).flatMap(([,d])=>d),[s.meses,ano]);
  const marcados=useMemo(()=>new Set(diasDoAno),[diasDoAno]);
  const porSemana=useMemo(()=>{const c=SEMANA.map(x=>({...x,q:0}));for(const d of diasDoAno){const w=diaDaSemana(d);const item=c.find(x=>x.d===w);if(item)item.q++}return c},[diasDoAno]);

@@ -95,6 +95,7 @@ export function BotaoSeguir({
   onMudar,
   escuro = false,
   largo = false,
+  mini = false,
   compactoPerfil,
 }: {
   id: string;
@@ -103,6 +104,8 @@ export function BotaoSeguir({
   escuro?: boolean;
   /** ocupa a linha toda (quando solicitado) */
   largo?: boolean;
+  /** pequeno, para ficar ao lado do nome numa publicação */
+  mini?: boolean;
   /** variante compacta abaixo do cartão, na paleta do perfil */
   compactoPerfil?: { fundo: string; acento: string };
 }) {
@@ -146,7 +149,7 @@ export function BotaoSeguir({
       onClick={alternar}
       disabled={ocupado}
       aria-pressed={sim}
-      className={`flex flex-none items-center rounded-pill px-4 font-semibold transition-colors ${largo ? "min-h-[46px] w-full justify-center text-[15px]" : "min-h-9 text-xs"} ${
+      className={`flex flex-none items-center rounded-pill ${mini ? "" : "px-4"} font-semibold transition-colors ${largo ? "min-h-[46px] w-full justify-center text-[15px]" : mini ? "h-6 px-2.5 text-[11px]" : "min-h-9 text-xs"} ${
         sim
           ? `border ${escuro ? "border-white/60 text-white" : "border-linha text-cinza"}`
           : `${escuro ? "bg-white text-bordo" : "bg-bordo text-creme"}`
