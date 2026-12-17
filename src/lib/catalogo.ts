@@ -1031,7 +1031,7 @@ const semAcento = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, 
  * O quanto o resultado responde ao que foi digitado: título igual ou começando pelo termo,
  * todas as palavras presentes, autoria citada na busca e, de leve, a popularidade na fonte.
  */
-export function relevanciaDaBusca(l: LivroBusca, termo: string): number {
+export function relevanciaDaBusca(l: LivroBusca, termo: string, obrasDaAutoria?: number): number {
   const t = semAcento(termo).replace(/^(o|a|os|as|um|uma) /, "");
   const titulo = semAcento(l.titulo).replace(/^(o|a|os|as|um|uma) /, "");
   const autor = semAcento(l.autor);
@@ -1043,7 +1043,9 @@ export function relevanciaDaBusca(l: LivroBusca, termo: string): number {
   else if (palavras.length && palavras.every((p) => titulo.includes(p))) pontos += 3;
   const citouAutor = palavras.filter((p) => autor.includes(p)).length;
   if (citouAutor) pontos += Math.min(4, citouAutor * 2);
-  if (l.avaliacao?.total) pontos += Math.min(2, Math.log10(1 + l.avaliacao.total) / 2);
+  if (l.avaliacao?.total) pontos += Math.min(4, Math.log10(1 + l.avaliacao.total) * 2);
+  // autoria que aparece em mais de um resultado costuma ser a mais conhecida
+  pontos += Math.min(3, (obrasDaAutoria ?? 0) * 1.5);
   return pontos;
 }
 
@@ -1051,10 +1053,29 @@ const memoriaDeBuscas = new Map<string, LivroBusca[]>();
 
 function organizar(livros: LivroBusca[], termo: string, originais: LivroBusca[] = []): LivroBusca[] {
   // A edição original não fica escondida atrás de resultados pouco pertinentes.
+  const titulosPorAutoria = new Map<string, Set<string>>();
+  for (const l of livros) {
+    const a = semAcento(l.autor);
+    if (a) titulosPorAutoria.set(a, (titulosPorAutoria.get(a) ?? new Set()).add(chaveTitulo(l.titulo)));
+  }
+  const nota = (l: LivroBusca) =>
+    relevanciaDaBusca(l, termo, Math.max(0, (titulosPorAutoria.get(semAcento(l.autor))?.size ?? 1) - 1)) + qualidadeDaEdicao(l) * 0.6;
   const relevantes = [...livros]
-    .sort((a, b) => relevanciaDaBusca(b, termo) + qualidadeDaEdicao(b) * 0.6 - (relevanciaDaBusca(a, termo) + qualidadeDaEdicao(a) * 0.6))
-    .filter((l) => titulosCompativeis(l.titulo, termo) || chaveTitulo(termo) === chaveTitulo(l.titulo + " " + l.autor));
-  const demais = livros.filter((l) => !relevantes.includes(l));
+    .sort((a, b) => nota(b) - nota(a))
+    .filter((l) => {
+      const sem = (t: string) => semAcento(t).replace(/^(o|a|os|as|um|uma|the) /, "");
+      return titulosCompativeis(l.titulo, termo) || sem(l.titulo) === sem(termo) || chaveTitulo(termo) === chaveTitulo(l.titulo + " " + l.autor);
+    });
+  // do resto, só fica o que tem ao menos uma palavra do que foi digitado no título ou na autoria
+  const palavras = semAcento(termo).split(" ").filter((p) => p.length > 2);
+  const demais = livros
+    .filter((l) => !relevantes.includes(l))
+    .filter((l) => {
+      if (!palavras.length) return true;
+      const texto = ` ${semAcento(l.titulo)} ${semAcento(l.autor)} `;
+      return palavras.some((p) => texto.includes(` ${p} `));
+    })
+    .sort((a, b) => nota(b) - nota(a));
   const vistos = new Set<string>();
   return [...emPortuguesPrimeiro([...relevantes, ...originais]), ...demais].filter((l) => {
     if (vistos.has(l.id)) return false;
