@@ -148,43 +148,134 @@ function LivreiroAnimado() {
   );
 }
 
-/** a propaganda dos clubes: o mesmo clube trocando de cara, nome, cor e livro */
+/** a propaganda dos clubes: primeiro você cria e personaliza um; depois aparecem vários, cada um com a sua cara */
 const CLUBES_DEMO = [
-  { nome: "teteninha", claro: "#DCDDF4", tinta: "#3E4A8C", livro: "Piranesi", cor: "#52664e", sub: "leitura até 18 de dez" },
-  { nome: "dois amores", claro: "#F2D4DC", tinta: "#75132c", livro: "Água fresca para as flores", cor: "#C94F6D", sub: "votação aberta" },
-  { nome: "noites de terror", claro: "#D5E5D3", tinta: "#2F5233", livro: "Rebecca", cor: "#2b2b2b", sub: "meta: 30 páginas por dia" },
-  { nome: "fantasia & chá", claro: "#F6E3A6", tinta: "#7a4a12", livro: "A biblioteca da meia-noite", cor: "#35466c", sub: "encontro sexta, às 20h" },
+  { nome: "noites de terror", claro: "#D5E5D3", tinta: "#2F5233", livro: "Rebecca", cor: "#2b2b2b" },
+  { nome: "fantasia & chá", claro: "#F6E3A6", tinta: "#7a4a12", livro: "Meia-noite", cor: "#35466c" },
+  { nome: "dois amores", claro: "#F2D4DC", tinta: "#75132c", livro: "Água fresca", cor: "#C94F6D" },
 ];
+const CORES_CLUBE = ["#DCDDF4", "#D5E5D3", "#F6E3A6", "#F2D4DC"];
+const TINTAS_CLUBE = ["#3E4A8C", "#2F5233", "#7a4a12", "#75132c"];
+
+function CartaoClube({ c, className = "", style }: { c: (typeof CLUBES_DEMO)[number]; className?: string; style?: React.CSSProperties }) {
+  return (
+    <div className={`w-[78%] overflow-hidden rounded-[20px] border border-linha bg-creme-quente shadow-[0_16px_24px_-14px_rgba(59,7,22,.6)] ${className}`} style={style}>
+      <div className="flex items-center gap-2.5 px-3.5 py-2.5" style={{ background: c.claro, color: c.tinta }}>
+        <span className="font-revista grid size-9 flex-none place-items-center rounded-full bg-creme-quente text-[17px]">{c.nome[0]}</span>
+        <div className="min-w-0"><p className="font-revista truncate text-[17px] leading-tight">{c.nome}</p><p className="text-[10.5px] opacity-75">4 membros</p></div>
+      </div>
+      <div className="flex items-center gap-2.5 px-3.5 py-2.5">
+        <Capa titulo={c.livro} cor={c.cor} w={34} />
+        <div className="min-w-0"><p className="text-[10px] font-bold text-cinza">lendo agora</p><p className="font-revista text-[14px] leading-tight">{c.livro}</p></div>
+      </div>
+    </div>
+  );
+}
+
 function ClubeAnimado() {
   const [t, setT] = useState(0);
   useEffect(() => {
-    const id = setInterval(() => setT((v) => (v + 1) % CLUBES_DEMO.length), 1800);
+    const id = setInterval(() => setT((v) => (v + 1) % 16), 700);
     return () => clearInterval(id);
   }, []);
-  const c = CLUBES_DEMO[t];
+  const varios = t >= 8;
+  const cor = t < 3 ? 0 : t < 5 ? 1 : t < 7 ? 2 : 3;
+  const nome = "dois amores".slice(0, Math.min(11, Math.max(0, t * 2 - 1)));
   return (
-    <div className="flex w-full flex-col gap-3">
-      <div className="overflow-hidden rounded-[22px] border border-linha bg-creme-quente shadow-[0_14px_26px_-18px_rgba(40,10,40,.6)]">
-        <div className="flex items-center gap-3 px-4 py-3 transition-colors duration-700" style={{ background: c.claro, color: c.tinta }}>
-          <span className="font-revista grid size-11 flex-none place-items-center rounded-full bg-creme-quente text-[20px]" key={c.nome}>{c.nome[0]}</span>
-          <div className="min-w-0">
-            <p key={c.nome} className="font-revista animate-[subir_.5s_both] truncate text-[21px] leading-tight">{c.nome}</p>
-            <p className="text-[11px] opacity-75">{t + 3} membros</p>
+    <div className="relative h-[440px] w-full">
+      {/* criando */}
+      <div className={`absolute inset-0 flex flex-col gap-3 transition-all duration-700 ${varios ? "pointer-events-none scale-90 opacity-0" : "opacity-100"}`}>
+        <div className="overflow-hidden rounded-[22px] border border-linha bg-creme-quente shadow-[0_14px_26px_-18px_rgba(40,10,40,.6)]">
+          <div className="flex items-center gap-3 px-4 py-3 transition-colors duration-500" style={{ background: CORES_CLUBE[cor], color: TINTAS_CLUBE[cor] }}>
+            <span className="font-revista grid size-11 flex-none place-items-center rounded-full bg-creme-quente text-[20px]">{nome[0] ?? "·"}</span>
+            <div className="min-w-0"><p className="font-revista truncate text-[22px] leading-tight">{nome || "seu clube"}</p><p className="text-[11px] opacity-75">4 membros · clube de romance</p></div>
+          </div>
+          <div className="flex items-center gap-3 p-4">
+            <Capa titulo="Água fresca para as flores" cor="#C94F6D" w={44} />
+            <div className="min-w-0"><p className="text-[10px] font-bold text-cinza">livro do mês</p><p className="font-revista text-[16px] leading-tight">Água fresca para as flores</p></div>
           </div>
         </div>
-        <div className="flex items-center gap-3 p-4">
-          <Capa titulo={c.livro} cor={c.cor} w={52} />
-          <div className="min-w-0">
-            <p className="text-[11px] font-bold text-cinza">lendo agora</p>
-            <p key={c.livro} className="font-revista animate-[subir_.5s_both] text-[17px] leading-tight">{c.livro}</p>
-            <p className="mt-1 text-[12px] text-cinza">{c.sub}</p>
+        <div className="rounded-[22px] border border-linha bg-creme-quente p-4">
+          <p className="text-[11px] font-bold text-cinza">cor do clube</p>
+          <div className="mt-2 flex gap-2.5">
+            {CORES_CLUBE.map((c, k) => <span key={c} className="size-8 rounded-full border-[3px] transition-all duration-300" style={{ background: c, borderColor: k === cor ? "#75132C" : "#FFFCF8", transform: k === cor ? "scale(1.12)" : "none" }} />)}
+          </div>
+          <p className="mt-4 text-[11px] font-bold text-cinza">nome</p>
+          <div className="font-revista mt-1.5 flex h-10 items-center rounded-full border border-linha px-4 text-[16px] text-bordo">{nome}<span className="ml-0.5 h-4 w-[1.5px] animate-pulse bg-bordo" /></div>
+          <div className="mt-4 flex flex-wrap gap-2">
+            {["votação", "metas", "encontros", "chat sem spoiler"].map((x, k) => <span key={x} className={`rounded-full px-3 py-1.5 text-[11.5px] font-bold transition-colors duration-500 ${t > 3 + k ? "bg-bordo text-[#F6E7BC]" : "bg-[#F1E2E4] text-bordo"}`}>{x}{t > 3 + k ? " ✓" : ""}</span>)}
           </div>
         </div>
       </div>
-      <div className="flex flex-wrap justify-center gap-2">
-        {["nome e cores", "livro do mês", "votação", "metas", "chat sem spoiler", "encontros"].map((x, k) => (
-          <span key={x} className="animate-subir rounded-full border border-linha bg-creme-quente px-3 py-1.5 text-[12px] font-semibold text-bordo" style={atraso(k)}>{x}</span>
+      {/* e tem vários */}
+      <div className={`absolute inset-0 transition-opacity duration-700 ${varios ? "opacity-100" : "pointer-events-none opacity-0"}`}>
+        {CLUBES_DEMO.map((c, k) => (
+          <CartaoClube key={c.nome} c={c} className="absolute transition-all duration-700"
+            style={{ left: `${[4, 20, 8][k]}%`, top: varios ? [10, 112, 222][k] : 150, transform: `rotate(${[-6, 5, -3][k]}deg)`, zIndex: k + 1, transitionDelay: `${k * 140}ms` }} />
         ))}
+        <p className="font-revista absolute inset-x-0 bottom-3 text-center text-[19px] text-bordo">um clube pra cada <i>jeito de ler</i></p>
+      </div>
+    </div>
+  );
+}
+
+/** os jeitos de ler junto: a dois, em clube ou em uma leitura pública */
+function JuntosJeitos() {
+  const itens = [
+    ["a dois", "chame uma amiga e leiam o mesmo livro", "#F2D4DC", "📖"],
+    ["clube", "um grupo fixo, com livro do mês e votação", "#DCDDF4", "✦"],
+    ["pública", "entre em uma leitura aberta e conheça gente", "#D5E5D3", "☼"],
+  ];
+  return (
+    <div className="flex w-full flex-col gap-3">
+      {itens.map(([t, d, cor, ic], k) => (
+        <div key={t} className="animate-subir flex items-center gap-4 rounded-[22px] border border-linha bg-creme-quente p-4 shadow-[0_12px_20px_-14px_rgba(59,7,22,.5)]" style={atraso(k * 2)}>
+          <span className="grid size-14 flex-none place-items-center rounded-[18px] text-[24px]" style={{ background: cor }} aria-hidden>{ic}</span>
+          <div className="min-w-0 flex-1">
+            <p className="font-revista text-[22px] leading-tight text-ameixa">{t}</p>
+            <p className="font-revista mt-0.5 text-[13.5px] leading-snug text-cinza">{d}</p>
+          </div>
+          <span aria-hidden className="text-[22px] text-bordo">›</span>
+        </div>
+      ))}
+      <div className="mt-1 flex items-center justify-center gap-2 text-[12px] font-bold text-[#5a3b73]">
+        <span className="flex">{["#75132C", "#52664e", "#35466c"].map((c, k) => <span key={c} className="grid size-6 place-items-center rounded-full border-2 border-creme-quente text-[10px] text-white" style={{ background: c, marginLeft: k ? -8 : 0 }}>{"abc"[k]}</span>)}</span>
+        sem spoiler, para todo mundo
+      </div>
+    </div>
+  );
+}
+
+/** leitura a dois: cada um no seu ritmo, e a conversa só mostra o que você já leu */
+function JuntosTrilha() {
+  const [t, setT] = useState(0);
+  useEffect(() => {
+    const id = setInterval(() => setT((v) => (v + 1) % 12), 800);
+    return () => clearInterval(id);
+  }, []);
+  const eu = 40 + Math.min(t, 6) * 2, ela = 58 + Math.min(t, 6) * 2;
+  const chegou = t >= 8;
+  return (
+    <div className="flex w-full flex-col gap-3">
+      <div className="flex items-center gap-3">
+        <Capa titulo="Piranesi" cor="#52664e" w={44} />
+        <div><p className="font-revista text-[21px] leading-tight text-[#3b0716]">Piranesi</p><p className="text-[12px] text-cinza">com Lili · até 18 de dez</p></div>
+      </div>
+      <div className="relative h-[116px] rounded-[22px] border border-linha bg-creme-quente">
+        <span className="absolute inset-x-6 top-[56px] border-t-2 border-dashed border-linha" />
+        <span className="absolute top-[55px] left-6 h-[3px] rounded-full bg-bordo transition-[width] duration-700" style={{ width: `calc(${eu}% - 24px)` }} />
+        <span className="absolute top-[28px] grid size-[34px] -translate-x-1/2 place-items-center rounded-full border-2 border-creme-quente bg-bordo text-[10px] font-bold text-white transition-[left] duration-700" style={{ left: `${eu}%` }}>você</span>
+        <span className="absolute top-[62px] grid size-[34px] -translate-x-1/2 place-items-center rounded-full border-2 border-creme-quente bg-oliva text-[12px] font-bold text-white transition-[left] duration-700" style={{ left: `${ela}%` }}>L</span>
+        <span className="absolute top-[44px] right-3 text-[20px] text-bordo" aria-hidden>✸</span>
+        <span className="absolute bottom-2 left-4 text-[11px] text-cinza">você · pág. {300 + Math.min(t, 6) * 8}</span>
+        <span className="absolute right-4 bottom-2 text-[11px] font-bold text-oliva">Lili · pág. {380 + Math.min(t, 6) * 8}</span>
+      </div>
+      <div className="animate-subir mr-14 rounded-[18px_18px_18px_4px] border border-linha bg-creme-quente px-3.5 py-3 text-[13px]" style={atraso(2)}>
+        <p className="mb-0.5 text-[10.5px] text-cinza">Lili · na página 120</p>essa carta me pegou de jeito.
+      </div>
+      <div className={`ml-14 flex items-center gap-2.5 rounded-[18px_18px_4px_18px] px-3.5 py-3 text-[13px] transition-colors duration-700 ${chegou ? "bg-creme-quente text-ameixa" : "bg-bordo text-[#F6E7BC]"}`}>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden className="flex-none">{chegou ? <path d="M6 11h12v9H6zM8 11V8a4 4 0 017.5-2" /> : <path d="M6 11h12v9H6zM8 11V8a4 4 0 018 0v3" />}</svg>
+        {chegou ? "agora você chegou na pág. 390: o spoiler abriu" : "um spoiler da pág. 390 · escondido até você chegar lá"}
       </div>
     </div>
   );
@@ -245,38 +336,18 @@ const TOUR: PassoTour[] = [
     cheio: true, mock: <LivreiroAnimado />,
   },
   {
-    aba: "juntos", titulo: "leia *junto*, sem spoiler.", fundo: "#E8D8EE",
-    texto: "leia a dois, com um grupo ou em uma leitura pública. acompanhe o progresso e converse com proteção contra spoilers.",
-    mock: (
-      <>
-        <div className="grid grid-cols-3 gap-2">
-          {[["a dois", "chame um amigo"], ["clube", "um grupo fixo"], ["pública", "entre em uma"]].map(([t, d], k) => (
-            <div key={t} className="animate-subir rounded-[16px] border border-linha bg-creme-quente p-2.5 text-center" style={atraso(k)}>
-              <div className="font-revista text-[16px] text-bordo">{t}</div>
-              <div className="mt-0.5 text-[10.5px] leading-tight text-cinza">{d}</div>
-            </div>
-          ))}
-        </div>
-        <div className={cartao}>
-          <div className="flex justify-between text-[12px] font-bold"><span>você</span><span className="text-bordo">pág. 350</span></div>
-          <div className="mt-1.5 mb-3 h-2 rounded-full bg-linha"><div className="h-2 w-[73%] origin-left animate-[cresce_1.1s_.2s_ease-out_both] rounded-full bg-bordo" /></div>
-          <div className="flex justify-between text-[12px] font-bold"><span>sua dupla</span><span className="text-oliva">pág. 410</span></div>
-          <div className="mt-1.5 h-2 rounded-full bg-linha"><div className="h-2 w-[85%] origin-left animate-[cresce_1.3s_.4s_ease-out_both] rounded-full bg-oliva" /></div>
-        </div>
-        <div className={`${cartao} animate-subir`} style={atraso(2)}>
-          <div className="text-[11px] text-cinza">na página 120</div>
-          <div className="mt-1 text-[14px]">essa carta me pegou de jeito.</div>
-        </div>
-        <div className={`${cartao} animate-subir flex items-center gap-2.5 text-[13px] text-cinza`} style={atraso(3)}>
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M6 11h12v9H6zM8 11V8a4 4 0 018 0v3" /></svg>
-          um spoiler da página 390 · escondido
-        </div>
-      </>
-    ),
+    aba: "juntos", titulo: "leia *junto*, do seu jeito.", fundo: "#E8D8EE",
+    texto: "a dois, em um clube ou em uma leitura pública: escolha com quem você quer ler.",
+    mock: <JuntosJeitos />,
   },
   {
-    aba: "clubes", titulo: "seu clube, do *seu jeito*.", fundo: "#F4D9E2",
-    texto: "monte um clube com nome, cores e regras suas: escolha o livro do mês, abra votações, combine metas e converse sem spoiler.",
+    aba: "juntos", titulo: "leia junto, *sem spoiler*.", fundo: "#E8D8EE",
+    texto: "cada um no seu ritmo: acompanhe o progresso e converse sem estragar o que ainda não leu.",
+    mock: <JuntosTrilha />,
+  },
+  {
+    aba: "clubes", titulo: "crie o *seu* clube.", fundo: "#F4D9E2",
+    texto: "dê nome e cor, escolha o livro do mês, abra votações e combine metas. e o bookside comporta quantos clubes você quiser.",
     mock: <ClubeAnimado />,
   },
   {
