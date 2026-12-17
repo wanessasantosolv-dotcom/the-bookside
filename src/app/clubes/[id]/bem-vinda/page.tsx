@@ -7,7 +7,7 @@ import { BuscarLivro } from "@/components/clube/BuscarLivro";
 import { nomeCurto, useClube } from "@/components/clube/Contexto";
 import { Avatares } from "@/components/clube/Pecas";
 import { AdicionarLido } from "@/components/clube/Estante";
-import { FotoDoClube, ICONE_DA_ABA } from "@/components/clube/Topo";
+import { FotoDoClube } from "@/components/clube/Topo";
 import { marcarMarca, marcarProgresso, sugerir } from "@/lib/clubes";
 import { tituloLimpo } from "@/lib/titulo-limpo";
 
@@ -15,42 +15,83 @@ const botao = "min-h-12 w-full rounded-pill bg-bordo px-5 text-[15px] font-semib
 const botaoLeve = "min-h-12 w-full rounded-pill px-4 text-[15px] font-semibold text-bordo disabled:opacity-50";
 
 function Passos({ atual, total }: { atual: number; total: number }) {
-  return (
-    <div className="flex items-center gap-2" aria-label={`Passo ${atual} de ${total}`}>
-      {Array.from({ length: total }, (_, i) => (
-        <span key={i} aria-current={i === atual - 1 ? "step" : undefined} className={`h-1 flex-1 rounded-full ${i < atual ? "bg-bordo" : "bg-linha"}`} />
-      ))}
-    </div>
-  );
+  return <div role="progressbar" aria-label="progresso do passeio" aria-valuemin={1} aria-valuemax={total} aria-valuenow={atual} className="h-1 rounded-full bg-linha"><div className="h-1 rounded-full bg-bordo transition-[width]" style={{ width: `${atual / total * 100}%` }} /></div>;
+}
+
+const titulo = "font-revista text-[28px] leading-[1.12] text-ameixa lg:text-[40px]";
+const descricao = "mt-2 text-[14px] leading-relaxed text-cinza lg:text-[16px]";
+const demoCard = "rounded-[18px] border border-[#E6D8CB] bg-[#FFFCF8] p-3 text-[#711427] shadow-sm";
+const exemplo = "text-[11px] font-semibold text-[#76565A]";
+const capas = [
+  { titulo: "Piranesi", arquivo: "piranesi--susanna-clarke" },
+  { titulo: "Hamnet", arquivo: "hamnet--maggie-o-farrell" },
+  { titulo: "Água fresca para as flores", arquivo: "agua-fresca-para-as-flores--valerie-perrin" },
+];
+function CapaExemplo({ indice, largura = 44 }: { indice: number; largura?: number }) {
+  const c = capas[indice];
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img src={`/capas-semana/${c.arquivo}.webp`} alt={c.titulo} width={largura} height={largura * 1.5} className="flex-none rounded-[4px] object-cover shadow-sm" style={{ width: largura, height: largura * 1.5 }} />;
 }
 
 function Ilustracao({ src, cor }: { src: string; cor: string }) {
-  return (
-    <div className="relative grid h-[190px] w-full place-items-center overflow-hidden rounded-[26px] sm:h-[240px] lg:h-full lg:min-h-[300px]" style={{ background: cor }}>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={src} alt="" className="relative h-[88%] max-h-[260px] w-[88%] object-contain" />
-    </div>
-  );
+  return <div className="relative grid h-[180px] w-full place-items-center overflow-hidden rounded-[26px]" style={{ background: cor }}>
+    {/* eslint-disable-next-line @next/next/no-img-element */}
+    <img src={src} alt="" className="h-[90%] max-w-[90%] object-contain" />
+  </div>;
 }
 
-function Recurso({ icone, titulo, children }: { icone: keyof typeof ICONE_DA_ABA; titulo: string; children: ReactNode }) {
-  return (
-    <div className="flex items-start gap-3">
-      <span className="grid size-10 flex-none place-items-center rounded-xl border border-linha bg-creme-quente text-bordo">
-        <svg aria-hidden viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d={ICONE_DA_ABA[icone]} /></svg>
-      </span>
-      <div className="min-w-0">
-        <p className="text-[14px] font-semibold leading-snug text-tinta">{titulo}</p>
-        <p className="mt-0.5 text-[13px] leading-relaxed text-cinza">{children}</p>
+function Lamina({ cor, visual, titulo: cabeca, texto, seguir, rotulo = "próximo", aba }: { cor: string; visual: ReactNode; titulo: ReactNode; texto: ReactNode; seguir: () => void; rotulo?: string; aba: string }) {
+  return <section className="flex flex-1 flex-col lg:grid lg:grid-cols-2 lg:grid-rows-[1fr_auto_1fr] lg:items-center lg:gap-x-10">
+    <div style={{ background: cor }} className="motion-safe:animate-subir mt-3 flex min-h-[330px] min-w-0 flex-col justify-center rounded-[26px] p-4 sm:min-h-[365px] lg:row-span-3 lg:mt-0 lg:min-h-[400px] lg:p-7">{visual}</div>
+    <div className="motion-safe:animate-subir pt-5 pb-3 lg:row-start-2 lg:col-start-2 lg:pt-0">
+      <p className="mb-1.5 text-[12px] font-bold text-bordo">{aba}</p>
+      <h1 className={titulo}>{cabeca}</h1>
+      <p className={descricao}>{texto}</p>
+    </div>
+    <footer className="sticky bottom-0 z-10 mt-auto bg-creme pt-3 pb-[max(16px,env(safe-area-inset-bottom))] lg:static lg:row-start-3 lg:col-start-2 lg:mt-0 lg:self-start">
+      <button type="button" className={botao} onClick={seguir}>{rotulo}</button>
+    </footer>
+  </section>;
+}
+
+function LeituraDemo() {
+  return <div className="flex min-w-0 flex-col gap-3">
+    <div className="flex items-center justify-between text-[#513A63]"><p className="text-[12px] font-bold">leitura do mês</p><span className="text-[10px]">exemplo</span></div>
+    <div className={demoCard}>
+      <div className="flex items-center gap-3"><CapaExemplo indice={0} largura={48} /><div className="min-w-0"><p className="font-revista text-[20px] leading-tight">Piranesi</p><p className={exemplo}>Susanna Clarke</p></div></div>
+      <div className="mt-4 space-y-2.5">
+        {[["você", "42%", "#711427"], ["Lili", "68%", "#527039"], ["Ana", "24%", "#334E83"]].map(([nome, porcentagem, cor], i) => <div key={nome} className="flex items-center gap-2">
+          <span className="grid size-7 flex-none place-items-center rounded-full text-[11px] font-bold text-white" style={{ background: cor }}>{nome[0]}</span>
+          <div className="min-w-0 flex-1"><div className="flex justify-between gap-2 text-[11px]"><span>{nome}</span><b>{porcentagem}</b></div><div className="mt-1 h-1.5 rounded-full bg-[#E6D8CB]"><span className="block h-full origin-left rounded-full motion-safe:animate-[cresce_1s_ease-out_both]" style={{ width: porcentagem, background: cor, animationDelay: `${i * 100}ms` }} /></div></div>
+        </div>)}
       </div>
     </div>
-  );
+    <div className="motion-safe:animate-subir mr-6 rounded-[17px_17px_17px_5px] bg-[#FFFCF8] px-3 py-2.5 text-[13px] text-[#711427]"><p className={exemplo}>Lili · página 34</p>essa história já me pegou!</div>
+    <div className="ml-6 flex items-center gap-2 rounded-[17px_17px_5px_17px] bg-[#711427] px-3 py-2.5 text-[12px] text-[#FEE8D6]"><svg aria-hidden width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="flex-none"><path d="M6 11h12v9H6zM8 11V8a4 4 0 018 0v3" /></svg><span>spoiler da página 200 · protegido</span></div>
+  </div>;
 }
 
-const titulo = "font-revista text-[34px] leading-[1.08] text-ameixa sm:text-[40px]";
-const descricao = "mt-3 text-[15px] leading-relaxed text-cinza";
-const laminas = "mt-5 grid min-w-0 gap-6 lg:grid-cols-2 lg:items-center lg:gap-8";
-type Tela = "entrada" | "funciona" | "abas" | "lidos" | "agora";
+function EscolhaDemo({ jeito }: { jeito: string }) {
+  return <div className="flex min-w-0 flex-col gap-3">
+    <div className="flex justify-between text-[#71344B]"><p className="text-[12px] font-bold">próxima leitura</p><span className="text-[10px]">exemplo</span></div>
+    {jeito === "sorteio" ? <div className={`${demoCard} flex flex-col items-center gap-2`}><div className="relative grid size-[168px] place-items-center rounded-full border-[5px] border-[#E6D8CB]" style={{ background: "conic-gradient(#F5A5C6 0deg 180deg,#D5DF96 180deg 360deg)" }}><span className="absolute -top-1 z-10 text-[22px] text-[#711427]">▼</span><div className="flex w-full justify-around"><CapaExemplo indice={0} largura={35} /><CapaExemplo indice={1} largura={35} /></div><span className="absolute grid size-9 place-items-center rounded-full border-2 border-[#FFFCF8] bg-[#711427] font-revista italic text-[#FFFCF8]">b</span></div><p className="text-[13px] font-semibold">a roleta escolhe o livro</p></div> : <div className={demoCard}>
+      <p className="mb-3 text-[13px] font-semibold">{jeito === "votacao" ? "votação aberta" : jeito === "rodizio" ? "a vez de escolher" : "sugestões para o clube"}</p>
+      {[0,1].map((k) => <div key={k} className="mb-3 flex items-center gap-3 last:mb-0"><CapaExemplo indice={k} /><div className="min-w-0 flex-1"><p className="text-[14px] font-bold">{capas[k].titulo}</p>{jeito === "votacao" ? <><p className={exemplo}>{k ? "1 voto" : "3 votos"}</p><div className="mt-1 h-1.5 rounded-full bg-[#E6D8CB]"><div className="h-full origin-left rounded-full bg-[#711427] motion-safe:animate-[cresce_1s_ease-out_both]" style={{ width: k ? "25%" : "75%" }} /></div></> : <p className={exemplo}>sugestão {k + 1}</p>}</div></div>)}
+    </div>}
+    <div className={demoCard}><p className="font-revista text-[18px]">livro escolhido</p><div className="mt-2 flex items-center gap-3"><CapaExemplo indice={0} largura={36} /><div><p className="text-[13px] font-bold">Piranesi</p><p className={exemplo}>início e término da leitura</p></div></div></div>
+  </div>;
+}
+
+function EstanteDemo({ temEncontro }: { temEncontro: boolean }) {
+  return <div className="flex min-w-0 flex-col gap-3">
+    <div className="flex justify-between text-[#35466C]"><p className="text-[12px] font-bold">a história do clube</p><span className="text-[10px]">exemplo</span></div>
+    <div className={demoCard}><p className="font-revista text-[19px]">nossa estante</p><div className="mt-3 flex items-end justify-around gap-2 border-b-[6px] border-[#711427]/80 pb-1">{[0,1,2].map(i=><CapaExemplo key={i} indice={i} largura={48} />)}</div><p className="mt-2 text-center text-[12px] text-[#76565A]"><span className="text-[#9A6B13]">★</span> avaliações e resenhas</p></div>
+    <div className="grid grid-cols-2 gap-2"><div className={demoCard}><p className="text-[26px] text-[#9A6B13]">✦</p><p className="text-[13px] font-bold">conquistas</p><p className={exemplo}>selos do clube</p></div><div className={demoCard}><p className="font-revista text-[26px]">1º</p><p className="text-[13px] font-bold">ranking</p><p className={exemplo}>corrida de cometas</p></div></div>
+    {temEncontro ? <div className={demoCard}><p className="text-[13px] font-bold">encontros do clube</p><p className={exemplo}>combinem a conversa sobre o livro</p></div> : null}
+  </div>;
+}
+
+type Tela = "entrada" | "funciona" | "escolha" | "abas" | "lidos" | "agora";
 
 /** Quem acabou de entrar: conhece o clube, entende como funciona e já faz a primeira coisa. */
 export default function BemVindaPage() {
@@ -73,9 +114,10 @@ export default function BemVindaPage() {
   // quem acabou de criar também passa pela apresentação e conta o que o clube já leu.
   // fica decidido na entrada, para o caminho não mudar se alguém aceitar o convite no meio
   const [criei] = useState(clube.criado_por === eu && outros.length === 0);
-  const telas: Tela[] = criei ? ["entrada", "funciona", "abas", "lidos", "agora"] : ["entrada", "funciona", "abas", "agora"];
+  const telas: Tela[] = criei ? ["entrada", "funciona", "escolha", "abas", "lidos", "agora"] : ["entrada", "funciona", "escolha", "abas", "agora"];
   const tela = telas[passo - 1];
-  const seguir = () => setPasso((p) => Math.min(p + 1, telas.length));
+  const seguir = () => { setPasso((p) => Math.min(p + 1, telas.length)); window.scrollTo(0, 0); };
+  const passeio = ["entrada", "funciona", "escolha", "abas"].includes(tela);
   const [jaLemos, setJaLemos] = useState<string[]>([]);
 
   async function salvarPagina(comecei: boolean) {
@@ -94,83 +136,36 @@ export default function BemVindaPage() {
   }
 
   return (
-    <div className={`mx-auto w-full min-w-0 px-5 pt-5 pb-10 sm:px-8 lg:pt-12 ${["entrada", "funciona", "abas"].includes(tela) ? "max-w-[850px]" : "max-w-[520px]"}`}>
-      <div className="mb-3 flex min-h-11 items-center justify-between gap-4">
-        {passo > 1 ? (
-          <button type="button" onClick={() => setPasso(passo - 1)} className="min-h-11 text-[14px] font-semibold text-bordo">← voltar</button>
-        ) : <span className="text-[14px] font-semibold text-ameixa">seu clube</span>}
-        <span className="text-[12px] tabular-nums text-cinza">{passo} de {telas.length}</span>
-      </div>
-      <Passos atual={passo} total={telas.length} />
+    <div className={`mx-auto flex min-h-dvh w-full min-w-0 flex-col px-5 pt-[max(12px,env(safe-area-inset-top))] pb-4 ${passeio ? "max-w-[430px] lg:max-w-[1000px] lg:px-12" : "max-w-[520px]"}`}>
+      <header className="sticky top-0 z-20 bg-creme pb-3">
+        <div className="flex min-h-11 items-center justify-between gap-3">
+          <button type="button" onClick={() => { if (passo > 1) { setPasso(passo - 1); window.scrollTo(0,0); } else ir(); }} className="min-h-11 text-[13px] font-semibold text-bordo" disabled={ocupado}>voltar</button>
+          <span className="text-xs tabular-nums text-cinza">{passo} de {telas.length}</span>
+          <button type="button" onClick={ir} disabled={ocupado} className="min-h-11 text-[13px] font-semibold text-cinza">pular passeio</button>
+        </div>
+        <Passos atual={passo} total={telas.length} />
+      </header>
 
       {tela === "entrada" ? (
-        <section className="mt-2">
-          <div className={laminas}>
-            <Ilustracao src="/brand/cabeceira-gato.webp" cor="linear-gradient(145deg, #FADFA1, #F4B8AD)" />
-            <div className="min-w-0">
-              <div className="flex items-center gap-3">
-                <FotoDoClube tamanho={52} />
-                <div className="min-w-0">
-                  <p className="text-[12px] text-cinza">{criei ? "seu novo clube" : "você chegou ao clube"}</p>
-                  <p className="nome-do-clube text-[15px] font-semibold leading-tight text-ameixa [overflow-wrap:anywhere]">{clube.nome}</p>
-                </div>
-              </div>
-              <h1 className={`${titulo} mt-5`}>as histórias ficam melhores <em className="font-normal">em companhia.</em></h1>
-              <p className={descricao}>{criei ? "Um cantinho para escolher livros, ler com amigos e guardar as memórias de cada leitura." : "Aqui vocês podem ler no seu ritmo, dividir impressões e descobrir novas histórias juntos."}</p>
-              {clube.descricao?.trim() ? <p className="mt-3 border-l-2 border-linha pl-3 text-[14px] italic leading-relaxed text-cinza [overflow-wrap:anywhere]">{clube.descricao}</p> : null}
-              {outros.length ? (
-                <div className="mt-4 flex items-center gap-3">
-                  <Avatares pessoas={outros.map((m) => m.pessoa)} max={5} tamanho={30} />
-                  <p className="min-w-0 text-[13px] leading-snug text-cinza [overflow-wrap:anywhere]">{listaNomes} {outros.length === 1 ? "já está aqui" : "já estão aqui"}</p>
-                </div>
-              ) : null}
-              {quemOrganiza.length ? <p className="mt-2 text-[12px] text-cinza">Organização: {quemOrganiza.map((m) => nomeCurto(m.pessoa.nome) || m.pessoa.usuario).join(", ")}</p> : null}
-              {lendo ? (
-                <div className="mt-4 flex items-center gap-3 rounded-2xl border border-linha bg-creme-quente p-3">
-                  <CapaAuto livro={lendo.livro} className="h-[72px] w-12 flex-none rounded-[4px] shadow-sm" />
-                  <div className="min-w-0">
-                    <p className="text-[12px] text-cinza">o livro da vez</p>
-                    <p className="font-revista text-[19px] leading-tight text-ameixa [overflow-wrap:anywhere]">{tituloLimpo(lendo.livro.titulo)}</p>
-                    <p className="text-[12px] text-cinza">{lendo.livro.autor}</p>
-                  </div>
-                </div>
-              ) : null}
+        <Lamina key={tela} cor="#FBDB91" aba="bem-vinda ao clube" titulo={<>as histórias ficam melhores <em>em companhia.</em></>} texto={criei ? "Este é seu cantinho para escolher livros, ler com amigos e guardar as memórias de cada leitura." : "Aqui vocês podem ler no seu ritmo, dividir impressões e descobrir novas histórias juntos."} seguir={seguir} rotulo="vamos nessa" visual={
+          <div className="flex flex-col items-center gap-3">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/brand/cabeceira-gato.webp" alt="" className="h-[190px] max-w-full object-contain sm:h-[215px]" />
+            <div className={`${demoCard} w-full`}>
+              <div className="flex items-center gap-3"><FotoDoClube tamanho={48} /><div className="min-w-0"><p className="font-revista text-[22px] leading-tight [overflow-wrap:anywhere]">{clube.nome}</p><p className={exemplo}>{membros.length} {membros.length === 1 ? "membro" : "membros"}</p></div></div>
+              {clube.descricao?.trim() ? <p className="mt-2 text-[12px] [overflow-wrap:anywhere]">{clube.descricao}</p> : null}
+              {outros.length ? <div className="mt-2 flex items-center gap-2"><Avatares pessoas={outros.map(m=>m.pessoa)} max={5} tamanho={26} /><p className="text-[11px] [overflow-wrap:anywhere]">{listaNomes} {outros.length === 1 ? "já está aqui" : "já estão aqui"}</p></div> : null}
+              {quemOrganiza.length ? <p className="mt-2 text-[11px]">organização: {quemOrganiza.map(m=>nomeCurto(m.pessoa.nome) || m.pessoa.usuario).join(", ")}</p> : null}
+              {lendo ? <div className="mt-3 flex items-center gap-2 border-t border-[#E6D8CB] pt-2"><CapaAuto livro={lendo.livro} className="h-[50px] w-[34px] flex-none rounded-[4px]" /><div className="min-w-0"><p className={exemplo}>o livro da vez</p><p className="text-[13px] font-bold [overflow-wrap:anywhere]">{tituloLimpo(lendo.livro.titulo)}</p></div></div> : null}
             </div>
           </div>
-          <button type="button" onClick={seguir} className={`${botao} mt-7`}>conhecer o clube →</button>
-        </section>
+        } />
       ) : tela === "funciona" ? (
-        <section>
-          <div className={laminas}>
-            <Ilustracao src="/brand/gato-lendo-livro-manteiga.webp" cor="linear-gradient(145deg, #F5D995, #F3B8A4)" />
-            <div className="min-w-0">
-              <h1 className={titulo}>cada um no seu ritmo, <em className="font-normal">mas juntos.</em></h1>
-              <p className={descricao}>Acompanhe a leitura de todo mundo sem precisar estar na mesma página.</p>
-              <div className="mt-5 space-y-4">
-                <Recurso icone="Leitura" titulo="o livro da vez">Marque onde parou e acompanhe o progresso dos membros.</Recurso>
-                <Recurso icone="Conversa" titulo="conversa sem spoilers">Troque recados sobre a leitura. O que vem depois da sua página fica protegido.</Recurso>
-                {modoEncontro !== "nunca" ? <Recurso icone="Conversa" titulo="encontros">Combinem uma data para conversar sobre o livro.</Recurso> : null}
-              </div>
-            </div>
-          </div>
-          <button type="button" onClick={seguir} className={`${botao} mt-7`}>continuar →</button>
-        </section>
+        <Lamina key={tela} cor="#E8D8EE" aba="leitura e conversa" titulo={<>cada um no seu ritmo, <em>mas juntos.</em></>} texto="Marque onde parou, acompanhe a corrida de leitura dos membros e troque recados sem revelar o que ainda não leu." seguir={seguir} visual={<LeituraDemo />} />
+      ) : tela === "escolha" ? (
+        <Lamina key={tela} cor="#F4D9E2" aba="próximo livro" titulo={<>qual será a próxima <em>história?</em></>} texto={jeito === "votacao" ? "Sugiram livros e votem para escolher a próxima leitura." : jeito === "sorteio" ? "Sugiram livros e deixem a roleta decidir a próxima leitura." : jeito === "rodizio" ? "Cada pessoa escolhe um livro na sua vez." : "Sugiram livros para quem organiza o clube escolher."} seguir={seguir} visual={<EscolhaDemo jeito={jeito} />} />
       ) : tela === "abas" ? (
-        <section>
-          <div className={laminas}>
-            <Ilustracao src="/brand/jornada-grafico-granulado.webp" cor="linear-gradient(145deg, #DDE3F4, #BBC8E8)" />
-            <div className="min-w-0">
-              <h1 className={titulo}>uma história <em className="font-normal">de cada vez.</em></h1>
-              <p className={descricao}>{jeito === "votacao" ? "Sugiram livros e votem para escolher a próxima leitura." : jeito === "sorteio" ? "Sugiram livros e deixem a roleta decidir a próxima leitura." : jeito === "rodizio" ? "Cada pessoa escolhe um livro na sua vez." : "Sugiram livros para quem organiza o clube escolher."}</p>
-              <div className="mt-5 space-y-4">
-                <Recurso icone="Estante" titulo="estante">Revisite os livros lidos e deixe sua avaliação.</Recurso>
-                <Recurso icone="Selos" titulo="conquistas">Colecionem os selos que o clube ganha lendo junto.</Recurso>
-                <Recurso icone="Jornada" titulo="ranking">Acompanhe a corrida de cometas e os pontos do clube.</Recurso>
-              </div>
-            </div>
-          </div>
-          <button type="button" onClick={seguir} className={`${botao} mt-7`}>continuar →</button>
-        </section>
+        <Lamina key={tela} cor="#D6E6F2" aba="estante e conquistas" titulo={<>guardem as histórias <em>de vocês.</em></>} texto={`Revisitem os livros lidos, avaliem cada um, colecionem selos e acompanhem o ranking do clube.${modoEncontro !== "nunca" ? " Combinem encontros para conversar sobre as leituras." : ""}`} seguir={seguir} visual={<EstanteDemo temEncontro={modoEncontro !== "nunca"} />} />
       ) : tela === "lidos" ? (
         <section className="mt-6">
           <div className="mb-5"><Ilustracao src="/celebracoes/livro.webp" cor="#F2CCD3" /></div>
