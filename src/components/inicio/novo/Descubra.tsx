@@ -2,9 +2,9 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useEntrelinhas } from "@/lib/entrelinhas-store";
-import { imagemDaCarta } from "@/lib/entrelinhas";
+import { CATALOGO, imagemDaCarta, type CartaId } from "@/lib/entrelinhas";
 import { usePerfil } from "@/lib/perfil-store";
 
 const CHAVE = "bookside-descubra-fechados";
@@ -53,7 +53,7 @@ const ITENS: Item[] = [
     arte: (
       <div className="relative h-full w-full">
         <div className="absolute bottom-0.5 left-1/2 h-[156px] w-[132px] -translate-x-1/2 overflow-hidden rounded-[20px] border-[5px] border-[#2B1A20] bg-[#FDEFE3] shadow-[0_14px_24px_-10px_rgba(60,20,30,.5)]">
-          <div className="relative mx-auto h-[84px] w-full overflow-hidden"><Image src="/foco/sem-janela/dia/lendo.webp" alt="" fill sizes="140px" className="animate-[flutua_4s_ease-in-out_infinite] scale-[1.7] object-contain" /></div>
+          <div className="relative mx-auto h-[84px] w-full overflow-hidden"><Image src="/foco/sem-janela/dia/lendo.webp" alt="" fill sizes="140px" className="scale-[1.7] object-contain" /></div>
           <p className="font-revista -mt-1 text-center text-[20px] leading-none text-bordo tabular-nums">24:56</p>
           <div className="mx-auto mt-1 h-1 w-[70%] rounded-full bg-linha"><div className="h-1 w-[18%] rounded-full bg-bordo" /></div>
           <div className="mt-1.5 flex items-center justify-center gap-2"><span className="size-4 rounded-full border border-linha bg-white/70" /><span className="grid size-6 place-items-center rounded-full bg-bordo text-[9px] text-creme">❚❚</span><span className="size-4 rounded-full border border-linha bg-white/70" /></div>
@@ -122,6 +122,11 @@ export function Descubra({ className = "" }: { className?: string }) {
   const fezTeste = !!resultadoCarta || !!cartaSalva;
   const livros = usePerfil((s) => s.livros);
   const [fechados, setFechados] = useState<string[] | null>(null);
+  const faixa = useRef<HTMLUListElement>(null);
+  const [pode, setPode] = useState({ e: false, d: false });
+  const medir = () => { const el = faixa.current; if (el) setPode({ e: el.scrollLeft > 8, d: el.scrollLeft + el.clientWidth < el.scrollWidth - 8 }); };
+  useEffect(() => { medir(); window.addEventListener("resize", medir); return () => window.removeEventListener("resize", medir); });
+  const rolar = (dir: 1 | -1) => faixa.current?.scrollBy({ left: dir * 346, behavior: "smooth" });
   useEffect(() => {
     try { setFechados(JSON.parse(localStorage.getItem(CHAVE) ?? "[]")); } catch { setFechados([]); }
   }, []);
@@ -131,7 +136,7 @@ export function Descubra({ className = "" }: { className?: string }) {
     ...CARTA, titulo: "Sua carta literária", texto: "Reveja sua carta, compartilhe o resultado e compare com os amigos.", cta: "ver minha carta",
     arte: (
       // eslint-disable-next-line @next/next/no-img-element
-      <img src={imagemDaCarta(minhaCarta as never)} alt="" width={86} height={148} className="absolute top-3 left-1/2 w-[86px] -translate-x-1/2 -rotate-3 animate-[pop_.6s_both] rounded-[9px] shadow-[0_14px_22px_-10px_rgba(0,0,0,.6)]" />
+      <img src={imagemDaCarta(CATALOGO[minhaCarta as CartaId]?.slug ?? (minhaCarta as string))} alt="" width={86} height={148} className="absolute top-3 left-1/2 w-[86px] -translate-x-1/2 -rotate-3 animate-[pop_.6s_both] rounded-[9px] shadow-[0_14px_22px_-10px_rgba(0,0,0,.6)]" />
     ),
   } : CARTA;
   const poucos = livros.length < 4;
@@ -145,7 +150,8 @@ export function Descubra({ className = "" }: { className?: string }) {
   return (
     <section aria-label="descubra o bookside" className={className}>
       <h2 className="font-revista mb-2 px-4 text-[20px] text-ameixa lg:px-0">descubra no <i className="text-bordo">bookside</i></h2>
-      <ul className="flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto overscroll-x-contain px-4 pb-1 [scrollbar-width:none] lg:px-0 [&::-webkit-scrollbar]:hidden">
+      <div className="relative">
+      <ul ref={faixa} onScroll={medir} className="flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto overscroll-x-contain px-4 pb-1 [scrollbar-width:none] lg:px-0 [&::-webkit-scrollbar]:hidden">
         {lista.map((i) => (
           <li key={i.id} className="relative w-[86%] max-w-[420px] flex-none snap-start lg:w-[330px]">
             <Link href={i.href} className="relative flex h-[318px] flex-col overflow-hidden rounded-[24px] p-3.5 shadow-[0_14px_26px_-16px_rgba(40,10,40,.6)]" style={{ background: i.fundo, color: i.claro ? "#3b0716" : "#FBF2E6" }}>
@@ -160,6 +166,9 @@ export function Descubra({ className = "" }: { className?: string }) {
           </li>
         ))}
       </ul>
+      {pode.e ? <button type="button" aria-label="ver anteriores" onClick={() => rolar(-1)} className="absolute top-1/2 left-1 z-10 grid size-10 -translate-y-1/2 place-items-center rounded-full bg-creme/95 text-[22px] text-bordo shadow-[0_4px_14px_rgba(0,0,0,.3)] lg:left-[-14px]">‹</button> : null}
+      {pode.d ? <button type="button" aria-label="ver próximos" onClick={() => rolar(1)} className="absolute top-1/2 right-1 z-10 grid size-10 -translate-y-1/2 place-items-center rounded-full bg-creme/95 text-[22px] text-bordo shadow-[0_4px_14px_rgba(0,0,0,.3)] lg:right-[-14px]">›</button> : null}
+      </div>
     </section>
   );
 }
