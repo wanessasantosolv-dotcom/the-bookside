@@ -258,8 +258,8 @@ export default function AutorPage() {
   const decodificado = decodeURIComponent(nome ?? "").trim();
   return (
     <AppShell aba="descobrir">
-      <div className="flex flex-1 flex-col lg:bg-jornal lg:px-12 lg:py-8">
-        <div className="lg:max-w-[1000px]">
+      <div className="largura-app flex flex-1 flex-col lg:bg-jornal lg:px-12 lg:py-8">
+        <div className="lg:max-w-[1000px] lg:max-w-none lg:mx-0">
           <header className="flex items-center justify-between px-6 pt-2 lg:px-0 lg:pt-0">
             <Voltar
               padrao="/descobrir"

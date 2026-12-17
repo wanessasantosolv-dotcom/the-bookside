@@ -70,7 +70,7 @@ export function Listas() {
   return (
     <AppShell aba="listas">
       <CabecalhoInicial ativa="listas" />
-      <div className="mx-auto w-full max-w-[900px] px-5 pt-2 pb-8 lg:px-8 lg:pt-8">
+      <div className="largura-app mx-auto w-full max-w-[900px] px-5 pt-2 pb-8 lg:px-8 lg:pt-8">
         <Titulo nivel="tela" className="sr-only lg:not-sr-only lg:mb-4">listas</Titulo>
         <div className="mb-4 flex items-center justify-between gap-3">
           <div role="group" aria-label="quais listas" className="flex">

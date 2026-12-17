@@ -15,7 +15,7 @@ const ABAS = [
 /** o topo das quatro telas do início: marca, claro/escuro, busca, sino e o menu, dentro da própria tela */
 export function CabecalhoInicial({ ativa }: { ativa: (typeof ABAS)[number]["id"] }) {
   return (
-    <header data-topo-inicial className="mx-auto w-full max-w-[1120px] pt-[env(safe-area-inset-top)] font-sans lg:px-8 lg:pt-3">
+    <header data-topo-inicial className="largura-app mx-auto w-full max-w-[1120px] pt-[env(safe-area-inset-top)] font-sans lg:px-8 lg:pt-3">
       <div className="flex h-14 items-center justify-between pr-2 pl-5 lg:pr-0 lg:pl-0">
         <Link href="/inicio" aria-label="the bookside · início">
           {/* eslint-disable-next-line @next/next/no-img-element */}

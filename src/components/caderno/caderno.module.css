@@ -106,3 +106,7 @@
 :global(html[data-modo=escuro]) .raiz{background:#14110e;color:#f5f0e6;color-scheme:dark}
 :global(html[data-modo=escuro]) .topo,:global(html[data-modo=escuro]) .barra{color:#fbdb91}
 :global(html[data-modo=escuro]) .barra .p{background:#fbdb91;color:#3b0716}
+
+@media (min-width: 64rem) {
+  .topo { max-width: var(--largura-app, 1120px); margin-inline: auto; padding-inline: var(--margem-app, 32px); box-sizing: border-box; }
+}

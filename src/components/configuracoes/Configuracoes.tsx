@@ -113,7 +113,7 @@ export function Configuracoes({ secao }: { secao?: Secao }) {
 
   return (
     <AppShell aba="perfil">
-      <div className="mx-auto w-full max-w-[1000px] px-4 pt-2 pb-16 sm:px-6 lg:px-10 lg:pt-8">
+      <div className="largura-app mx-auto w-full max-w-[1000px] px-4 pt-2 pb-16 sm:px-6 lg:px-10 lg:pt-8">
         <header className="flex items-center gap-2">
           <Voltar padrao={secao ? "/configuracoes" : "/perfil"} className="-ml-2 grid size-11 place-items-center text-bordo">
             <span className="sr-only">voltar</span>

@@ -321,7 +321,7 @@ function Detalhe() {
     (!d.limite_participantes ||
       (d.numeroParticipantes ?? 0) < d.limite_participantes);
   return (
-    <main className="mx-auto w-full max-w-[1150px] px-5 pb-20 pt-5 lg:px-8 lg:pt-8">
+    <main className="largura-app mx-auto w-full max-w-[1150px] px-5 pb-20 pt-5 lg:px-8 lg:pt-8">
       <header className="mb-4 flex items-center justify-between">
         <Link
           href="/desafios"

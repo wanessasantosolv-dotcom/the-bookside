@@ -141,8 +141,8 @@ export default function MatchPage() {
   const hidratado = useHidratado();
   return (
     <AppShell aba="inicio">
-      <div className="flex flex-1 flex-col lg:bg-jornal lg:px-12 lg:py-8">
-        <div className="lg:max-w-[900px]">
+      <div className="largura-app flex flex-1 flex-col lg:bg-jornal lg:px-12 lg:py-8">
+        <div className="lg:max-w-[900px] lg:max-w-none lg:mx-0">
           <Topo voltar={{ href: "/pessoas", r: "pessoas" }} rotulo="match" />
           <Titulo nivel="tela" className="mt-4 px-6 lg:px-0">
             leitores parecidos com você

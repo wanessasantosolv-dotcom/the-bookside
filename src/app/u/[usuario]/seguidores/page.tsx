@@ -62,8 +62,8 @@ export default function SeguidoresPage() {
   const { usuario } = useParams<{ usuario: string }>();
   return (
     <AppShell aba="inicio">
-      <div className="flex flex-1 flex-col lg:bg-jornal lg:px-12 lg:py-8">
-        <div className="lg:max-w-[720px]">
+      <div className="largura-app flex flex-1 flex-col lg:bg-jornal lg:px-12 lg:py-8">
+        <div className="lg:max-w-[720px] lg:max-w-none lg:mx-0">
           <ComConta>
             <Suspense fallback={<Carregando />}>
               <Lista usuario={decodeURIComponent(usuario)} />

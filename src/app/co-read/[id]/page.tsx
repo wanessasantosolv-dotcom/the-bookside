@@ -655,8 +655,8 @@ function Conversa({
 export default function CoreadLeituraPage() {
   return (
     <AppShell aba="clubes">
-      <div className="flex flex-1 flex-col px-5 pt-2 pb-10 lg:px-12 lg:pt-6">
-        <div className="mx-auto w-full max-w-[680px]">
+      <div className="largura-app flex flex-1 flex-col px-5 pt-2 pb-10 lg:px-12 lg:pt-6">
+        <div className="mx-auto w-full max-w-[680px] lg:mx-0 lg:max-w-none">
           <div className="mb-3 flex items-center justify-between">
             <Voltar padrao="/juntos" rotulo="juntos" className="-ml-2 flex min-h-11 w-fit items-center px-2 text-[13px] font-semibold text-bordo" />
           </div>

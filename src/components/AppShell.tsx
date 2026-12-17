@@ -45,7 +45,7 @@ export function AppShell({
       <VigiaGeneros />
       <main className="topo-seguro relative mx-auto flex min-h-dvh w-full max-w-[720px] flex-col bg-creme text-ameixa sm:border-x sm:border-linha lg:max-w-none lg:border-x-0">
         <FaixaImportacao />
-        {!imersivo && <div data-marca-computador className="mx-auto hidden h-[76px] w-full max-w-[1120px] flex-none items-center px-8 lg:flex lg:justify-between">
+        {!imersivo && <div data-marca-computador className="largura-app mx-auto hidden h-[76px] w-full max-w-[1120px] flex-none items-center px-8 lg:flex lg:justify-between">
           <Link href="/inicio" aria-label="the bookside · início">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/brand/wordmark-bordo.png" alt="" width={128} height={29} className="h-auto w-[128px]" />
@@ -86,8 +86,8 @@ export function BotaoNovidades() {
 export function TelaApp({ aba, children }: { aba: Aba; children: ReactNode }) {
   return (
     <AppShell aba={aba} menuCelular={false}>
-      <div className="flex flex-1 flex-col lg:bg-jornal lg:px-12 lg:py-8">
-        <div className="flex flex-1 flex-col lg:w-full lg:mx-auto lg:max-w-[720px] lg:flex-none">{children}</div>
+      <div className="largura-app flex flex-1 flex-col lg:bg-jornal lg:px-12 lg:py-8">
+        <div className="flex flex-1 flex-col lg:w-full lg:mx-0 lg:max-w-[720px] lg:flex-none">{children}</div>
       </div>
     </AppShell>
   );

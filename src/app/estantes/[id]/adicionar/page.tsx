@@ -82,7 +82,7 @@ export default function AdicionarNaListaPage() {
 
   return (
     <AppShell aba="estantes" menuCelular={false}>
-      <div className="mx-auto w-full max-w-[760px] px-5 pt-2 pb-32 lg:px-10 lg:pt-8">
+      <div className="largura-app mx-auto w-full max-w-[760px] px-5 pt-2 pb-32 lg:px-10 lg:pt-8">
         <header className="flex items-center justify-between gap-3">
           <Voltar padrao={`/estantes/${lista.id}`} rotulo={lista.nome} className="-ml-2 flex min-h-11 max-w-[70%] items-center truncate px-2 text-[13px] font-semibold text-bordo" />
         </header>

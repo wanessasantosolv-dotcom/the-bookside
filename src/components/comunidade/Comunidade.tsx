@@ -21,7 +21,7 @@ export function Comunidade() {
   return (
     <AppShell aba="comunidade">
       <CabecalhoInicial ativa="comunidade" />
-      <div className="mx-auto w-full max-w-[680px] flex-1 px-5 pt-2 pb-8 lg:px-8 lg:pt-8">
+      <div className="largura-app mx-auto w-full max-w-[680px] flex-1 px-5 pt-2 pb-8 lg:px-8 lg:pt-8">
         <ComConta>{pronto ? <Mural /> : null}</ComConta>
       </div>
     </AppShell>

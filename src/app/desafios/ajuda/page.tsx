@@ -61,7 +61,7 @@ const FAQ = [
 export default function AjudaDesafios() {
   return (
     <AppShell aba="inicio" menuCelular={false}>
-      <main className="mx-auto w-full max-w-[760px] px-5 pb-20 pt-6 lg:pt-10">
+      <main className="largura-app mx-auto w-full max-w-[760px] px-5 pb-20 pt-6 lg:pt-10">
         <Link href="/desafios" className="text-sm font-semibold text-bordo">
           ← desafios
         </Link>

@@ -15,7 +15,7 @@ function Publicacao() {
   const classeVoltar = "-ml-2 flex min-h-11 items-center px-2 text-[13px] font-semibold text-bordo";
   return (
     <AppShell aba={daComunidade ? "comunidade" : "inicio"}>
-      <div className="flex flex-1 flex-col lg:bg-jornal lg:px-12 lg:py-8">
+      <div className="largura-app flex flex-1 flex-col lg:bg-jornal lg:px-12 lg:py-8">
         <div className="flex flex-1 flex-col lg:max-w-[720px]">
           <header className="flex items-center justify-between px-6 pt-2 lg:px-0 lg:pt-0">
             {daComunidade ? (

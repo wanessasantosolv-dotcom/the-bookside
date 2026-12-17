@@ -267,7 +267,7 @@ export default function EdicaoPage() {
   return (
     <AppShell aba="jornada">
       <div className="flex flex-1 flex-col lg:bg-jornal">
-        <div className="mx-auto w-full max-w-[1180px] px-6 pb-16 lg:px-12 lg:pt-6">
+        <div className="largura-app mx-auto w-full max-w-[1180px] px-6 pb-16 lg:px-12 lg:pt-6">
           <header className="flex items-center justify-between pt-2 pb-2 lg:pt-0">
             <Voltar
               padrao="/journal"

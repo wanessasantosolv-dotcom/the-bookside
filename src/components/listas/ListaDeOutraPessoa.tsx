@@ -99,7 +99,7 @@ export function ListaDeOutraPessoa() {
   return (
     <AppShell aba="listas">
       <div className="pb-5" style={{ background: lista ? fundoDaLista(lista.livros) : "var(--color-rosa-fundo)" }}>
-        <div data-topo-proprio className="mx-auto box-content flex h-13 w-full max-w-[720px] items-center justify-between px-3 pt-[env(safe-area-inset-top)]">
+        <div data-topo-proprio className="largura-app mx-auto box-content flex h-13 w-full max-w-[720px] items-center justify-between px-3 pt-[env(safe-area-inset-top)]">
           <Voltar padrao="/listas?ver=comunidade" className="flex min-h-11 items-center px-2 text-[14px] font-bold text-bordo" />
           {lista ? <button type="button" onClick={() => void compartilhar()} className="min-h-11 px-3 text-[14px] font-bold text-bordo">compartilhar</button> : null}
         </div>
@@ -122,7 +122,7 @@ export function ListaDeOutraPessoa() {
         )}
       </div>
       {lista && hidratado ? (
-        <div className="mx-auto w-full max-w-[720px] px-5 pt-4 pb-8">
+        <div className="largura-app mx-auto w-full max-w-[720px] px-5 pt-4 pb-8">
           <p className="text-[13px] font-bold">você já leu {quantos} de {lista.livros.length}</p>
           <span aria-hidden className="mt-1.5 block h-1.5 rounded-full bg-linha"><span className="block h-full rounded-full bg-bordo" style={{ width: `${(100 * quantos) / Math.max(1, lista.livros.length)}%` }} /></span>
           <p className="mt-2 text-[12px] text-cinza">Toque em “quero ler” para adicionar o livro à sua estante.</p>

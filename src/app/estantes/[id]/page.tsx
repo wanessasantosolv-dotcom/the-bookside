@@ -340,7 +340,7 @@ export default function EstanteAbertaPage() {
     <AppShell aba={estante.propria ? "listas" : "estantes"}>
       <SuaEstante>
       <AvisoRemovido />
-      <div className="flex flex-1 flex-col lg:bg-jornal lg:px-14 lg:pt-10">
+      <div className="largura-app flex flex-1 flex-col lg:bg-jornal lg:px-14 lg:pt-10">
         <header className="flex items-center gap-2 px-4 pt-1 lg:px-0 lg:pt-0">
           <Voltar padrao={estante.propria ? "/listas?ver=suas" : "/estantes"} className="-ml-2 grid size-11 flex-none place-items-center text-bordo">
             <span className="sr-only">voltar</span>

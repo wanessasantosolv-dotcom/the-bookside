@@ -465,14 +465,14 @@ export function JornadaEmFaixas({ de, naAba = false }: { de?: { livros: LivroSal
   return (
     <>
       <div inert={travada} className={`flex flex-1 flex-col font-sans ${css.resumo}`}>
-        <header className={`flex min-h-[54px] flex-none items-center justify-between gap-2 px-5 py-2 lg:min-h-[68px] lg:px-10 ${organizada ? `mx-auto w-full ${aba === "memorias" ? "max-w-[1280px]" : "max-w-[1080px]"}` : ""}`}>
+        <header className={`flex min-h-[54px] flex-none items-center justify-between gap-2 px-5 py-2 lg:min-h-[68px] lg:px-10 ${organizada ? "largura-app mx-auto w-full" : ""}`}>
           {naAba ? <Titulo herdarCor style={{ color: "var(--j-texto)" }}>{alheia ? "jornada" : "minha jornada"}</Titulo> : <Titulo nivel="tela" herdarCor style={{ color: "var(--j-texto)" }}>jornada</Titulo>}
           {organizada && aba === "ritmo" ? <span className="text-[14px] font-semibold text-[var(--j-sec)]">{atual}</span> : <select aria-label="Ano da jornada" value={visivel} onChange={(e) => trocarAno(Number(e.target.value))} className="h-11 rounded-lg bg-transparent px-1 text-[14px] font-semibold text-[var(--j-acc)] lg:text-[16px]">
             {anos.map((y) => <option key={y} value={y}>{y}</option>)}
           </select>}
         </header>
         {organizada ? (
-          <div className={`mx-auto w-full min-w-0 px-5 pb-8 lg:px-10 ${aba === "memorias" ? "max-w-[1280px]" : "max-w-[1080px]"}`}>
+          <div className="largura-app mx-auto w-full min-w-0 px-5 pb-8 lg:px-10">
             <MenuSecoes rotulo="Seções da jornada" ativa={aba}
               itens={ABAS_JORNADA.map(a => ({ ...a, onClick: () => trocarAba(a.id) }))}
               className="mx-auto mb-5 max-w-[900px] [--menu-secao-texto:var(--j-texto)] [--menu-secao-suave:var(--j-sec)] [--menu-secao-acento:var(--j-acc)] lg:mb-7" />
@@ -512,7 +512,7 @@ export function JornadaEmFaixas({ de, naAba = false }: { de?: { livros: LivroSal
                 </section> : null}
               </div>
             ) : aba === "ritmo" ? (
-              <div className="mx-auto grid w-full max-w-[800px] min-w-0 items-start gap-4">
+              <div className="mx-auto grid w-full max-w-[800px] min-w-0 items-start gap-4 lg:max-w-none">
                 <MinhaEstrela />
               </div>
             ) : <MemoriasDaJornada ano={visivel} atual={atual} total={n.total} livros={livros} meses={meses} />}

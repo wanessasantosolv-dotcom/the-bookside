@@ -81,7 +81,7 @@ function Busca() {
   }
 
   return (
-    <div className="flex flex-1 flex-col px-6 pb-8 lg:max-w-[760px] lg:px-14 lg:pt-8">
+    <div className="largura-app flex flex-1 flex-col px-6 pb-8 lg:max-w-[760px] lg:px-14 lg:pt-8">
       <header className="flex items-center pt-2">
         <Voltar
           padrao={naEstante ? `/estantes/${estante.id}` : "/inicio"}

@@ -17,7 +17,7 @@ export default function AtividadesPage() {
   }, []);
   return (
     <AppShell aba="inicio">
-      <div className="mx-auto flex w-full max-w-[850px] flex-1 flex-col px-4 pb-10 sm:px-6 lg:px-10 lg:py-8">
+      <div className="largura-app mx-auto flex w-full max-w-[850px] flex-1 flex-col px-4 pb-10 sm:px-6 lg:px-10 lg:py-8">
         <header className="flex items-center justify-between pt-2 lg:pt-0">
           <Voltar padrao="/inicio" rotulo="Início" className="-ml-2 flex min-h-11 items-center px-2 text-[13px] font-semibold text-bordo" />
         </header>

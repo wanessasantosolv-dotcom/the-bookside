@@ -71,7 +71,7 @@ export function InicioNovo() {
   if (desktop === null) return <Carregamento painel texto="abrindo seu início…" />;
   if (desktop) return (<>
     <CabecalhoInicial ativa="inicio" />
-    <div className="mx-auto flex w-full max-w-[1120px] flex-col gap-6 px-8 pt-5 pb-10 font-sans">
+    <div className="largura-app mx-auto flex w-full max-w-[1120px] flex-col gap-6 px-8 pt-5 pb-10 font-sans">
       <Saudacao className="lg:text-[30px]" />
       <ConvitesDoInicio />
       <PrimeirosPassos />

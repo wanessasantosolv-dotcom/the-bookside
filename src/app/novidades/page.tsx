@@ -129,7 +129,7 @@ function Lista() {
 
 export default function NovidadesPage() {
   return <AppShell aba="inicio">
-    <div className="mx-auto w-full max-w-[680px] flex-1 px-5 pb-8 pt-2 lg:px-8 lg:pt-6">
+    <div className="largura-app mx-auto w-full max-w-[680px] flex-1 px-5 pb-8 pt-2 lg:px-8 lg:pt-6">
       <Voltar padrao="/inicio" rotulo="início" className="-ml-2 flex min-h-11 w-fit items-center px-2 text-[13px] font-semibold text-bordo"/>
       <Titulo nivel="tela" className="mt-2">novidades</Titulo>
       <ComConta carregando={<Esqueleto/>}><Lista/></ComConta>

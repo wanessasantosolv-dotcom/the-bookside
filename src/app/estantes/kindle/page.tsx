@@ -147,7 +147,7 @@ export default function KindlePage() {
 
   return (
     <AppShell aba="estantes">
-      <div className="flex flex-1 flex-col px-6 pt-2 pb-10 lg:bg-jornal lg:px-12 lg:pt-8">
+      <div className="largura-app flex flex-1 flex-col px-6 pt-2 pb-10 lg:bg-jornal lg:px-12 lg:pt-8">
         <div className="lg:max-w-[760px]">
           <Voltar
             padrao="/estantes"

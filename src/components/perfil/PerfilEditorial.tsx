@@ -382,7 +382,7 @@ export function PerfilEditorial({
 
   return (
     <div className="min-h-dvh bg-[var(--papel)] pb-12 text-[var(--tinta)]">
-      <div className="mx-auto w-full max-w-[1120px] lg:px-10">
+      <div className="largura-app mx-auto w-full max-w-[1120px] lg:px-10">
         <header data-topo-proprio className="box-content flex h-14 items-center justify-between gap-2 pt-[env(safe-area-inset-top)] pr-2 pl-5 lg:box-border lg:h-20 lg:px-0 lg:pt-0">
           <span className="flex min-w-0 flex-1 items-center gap-2.5">
             {!proprio ? <Voltar padrao="/comunidade" className="-ml-2 flex min-h-11 flex-none items-center px-2 text-[15px] font-semibold text-[var(--acc)]" /> : <span className="text-[20px] font-medium tracking-[-.02em] lg:text-[26px]">perfil</span>}
@@ -422,7 +422,7 @@ export function PerfilEditorial({
 
           {aba === "geral" ? (
             <div className="pt-5">
-              <div className="mx-auto grid max-w-[900px] gap-6 lg:grid-cols-2 lg:gap-x-8 [&>*]:min-w-0">
+              <div className="mx-auto grid max-w-[900px] gap-6 lg:max-w-none lg:grid-cols-2 lg:gap-x-8 [&>*]:min-w-0">
                 {!proprio && match ? <div className="lg:col-span-2"><Afinidade match={match} favoritosDela={favoritos} pessoa={p} /></div> : null}
                 {proprio || p.caderno?.publico === true ? <div className="lg:col-span-2"><CardCaderninho p={p} proprio={proprio} base={base} /></div> : null}
                 <div className="lg:col-span-2"><UltimasLeituras lidos={lidos} href={proprio ? "/estantes/lidos" : `${base}/estantes/lidos`} /></div>
@@ -431,7 +431,7 @@ export function PerfilEditorial({
               </div>
             </div>
           ) : aba === "jornada" ? (
-            <div className="mx-auto max-w-[900px] pt-2 lg:pt-3">{proprio && p.livros.some(l => l.amei) ? <div className="mb-6"><Secao id="t-amei" nome="livros que amei" acao={<Link href="/estantes/todos?filtro=amei" className={linkSecao}>ver todos</Link>}><ul className="flex gap-2.5 overflow-x-auto pb-2">{p.livros.filter(l => l.amei).slice(0, 8).map(l => <li key={l.id} className="w-[76px] flex-none"><Link href={`/livro/${l.id}`} aria-label={tituloLimpo(l.titulo)}><CapaAuto livro={l} className="aspect-[2/3] w-full [&>span:last-child]:hidden" /></Link></li>)}</ul></Secao></div> : null}{proprio ? conteudoAba.jornada : <div className="space-y-5">
+            <div className="mx-auto max-w-[900px] pt-2 lg:max-w-none lg:pt-3">{proprio && p.livros.some(l => l.amei) ? <div className="mb-6"><Secao id="t-amei" nome="livros que amei" acao={<Link href="/estantes/todos?filtro=amei" className={linkSecao}>ver todos</Link>}><ul className="flex gap-2.5 overflow-x-auto pb-2">{p.livros.filter(l => l.amei).slice(0, 8).map(l => <li key={l.id} className="w-[76px] flex-none"><Link href={`/livro/${l.id}`} aria-label={tituloLimpo(l.titulo)}><CapaAuto livro={l} className="aspect-[2/3] w-full [&>span:last-child]:hidden" /></Link></li>)}</ul></Secao></div> : null}{proprio ? conteudoAba.jornada : <div className="space-y-5">
               <Secao id="t-resumo-jornada" nome="jornada literária">
                 <dl className="grid grid-cols-3 gap-2 rounded-xl border border-[var(--linha)] p-3 text-center">
                   {[{r:"livros lidos",v:historico.livros},{r:"páginas",v:historico.paginas},{r:"resenhas",v:historico.resenhas}].map(d => <div key={d.r} className="min-w-0"><dt className="text-xs text-[var(--suave)]">{d.r}</dt><dd className="mt-1 font-display text-xl font-semibold tabular-nums">{d.v.toLocaleString("pt-BR")}</dd></div>)}
@@ -443,7 +443,7 @@ export function PerfilEditorial({
               <button type="button" onClick={() => abrir("conquistas")} className="flex min-h-11 w-full items-center justify-between rounded-xl border border-[var(--linha)] px-4 text-sm font-semibold text-[var(--acc)]">Ver conquistas <span aria-hidden>→</span></button>
             </div>}</div>
           ) : (
-            <div className="mx-auto max-w-[900px] pt-5 lg:pt-6">
+            <div className="mx-auto max-w-[900px] pt-5 lg:max-w-none lg:pt-6">
               {aba === "resenhas" ? <button type="button" onClick={() => abrir("geral")} className="mb-3 min-h-10 text-[14px] font-semibold text-[var(--acc)]">← voltar ao perfil</button> : null}
               {conteudoAba[aba]}
             </div>

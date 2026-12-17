@@ -311,8 +311,8 @@ function Conteudo() {
 export default function CoreadPage() {
   return (
     <AppShell aba="clubes">
-      <div className="flex flex-1 flex-col px-5 pt-2 pb-10 lg:bg-jornal lg:px-12 lg:pt-8">
-        <div className="mx-auto w-full max-w-[1200px] lg:mx-0">
+      <div className="largura-app flex flex-1 flex-col px-5 pt-2 pb-10 lg:bg-jornal lg:px-12 lg:pt-8">
+        <div className="mx-auto w-full max-w-[1200px] lg:mx-0 lg:max-w-none lg:mx-0">
           <CabecalhoTogether ativo="coread" />
           {/* cabeçalho da experiência: o seletor acima já diz que é o co-read */}
           <div className="mb-3 flex items-end justify-between gap-4">

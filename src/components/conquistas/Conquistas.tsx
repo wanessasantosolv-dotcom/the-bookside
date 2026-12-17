@@ -576,7 +576,7 @@ export function ColecaoConquistas() {
   const livros = usePerfil((s) => s.livros);
   const meta = usePerfil((s) => s.meta);
   return (
-    <div className="mx-auto w-full max-w-[1000px] px-5 pb-10 text-ameixa">
+    <div className="largura-app mx-auto w-full max-w-[1000px] px-5 pb-10 text-ameixa">
       <AbaConquistas livros={livros} meta={meta} proprio />
     </div>
   );

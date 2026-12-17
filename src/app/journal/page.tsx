@@ -103,7 +103,7 @@ export default function RetrospectivasPage() {
   return (
     <AppShell aba="jornada">
       <div className="flex flex-1 flex-col font-sans lg:bg-jornal">
-        <div className="mx-auto w-full max-w-[1180px] px-5 pt-1 pb-24 lg:px-12 lg:pt-6 lg:pb-16">
+        <div className="largura-app mx-auto w-full max-w-[1180px] px-5 pt-1 pb-24 lg:px-12 lg:pt-6 lg:pb-16">
           <Voltar padrao="/numeros" rotulo="jornada" className="-ml-2 flex min-h-11 w-fit items-center px-2 text-[13px] font-semibold text-bordo" />
           {hidratado ? <Colecao /> : null}
         </div>

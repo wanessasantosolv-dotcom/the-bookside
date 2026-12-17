@@ -291,8 +291,8 @@ function Criador() {
 export default function NovoCoreadPage() {
   return (
     <AppShell aba="clubes">
-      <div className="flex flex-1 flex-col px-5 pt-2 pb-10 lg:bg-jornal lg:px-12 lg:pt-8">
-        <div className="mx-auto w-full max-w-[560px] lg:max-w-[1080px]">
+      <div className="largura-app flex flex-1 flex-col px-5 pt-2 pb-10 lg:bg-jornal lg:px-12 lg:pt-8">
+        <div className="mx-auto w-full max-w-[560px] lg:max-w-[1080px] lg:max-w-none lg:mx-0">
           <Voltar padrao="/co-read" rotulo="ler junto" className="mb-3 -ml-2 flex min-h-11 w-fit items-center px-2 text-[13px] font-semibold text-bordo" />
           <ComConta>
             <Suspense fallback={<Carregamento painel texto="abrindo nova leitura…"/>}>

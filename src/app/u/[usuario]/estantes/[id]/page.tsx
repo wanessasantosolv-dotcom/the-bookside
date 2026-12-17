@@ -110,7 +110,7 @@ export default function EstanteDelaPage() {
   const { usuario, id } = useParams<{ usuario: string; id: string }>();
   return (
     <AppShell aba="inicio">
-      <div className="mx-auto w-full max-w-[1240px] px-5 pt-2 pb-16 sm:px-8 lg:px-14 lg:pt-8">
+      <div className="largura-app mx-auto w-full max-w-[1240px] px-5 pt-2 pb-16 sm:px-8 lg:px-14 lg:pt-8">
         <Voltar padrao={`/u/${usuario}`} rotulo="perfil" className="-ml-2 mb-3 flex min-h-11 items-center px-2 text-[13px] font-semibold text-bordo" />
         <ComConta>
           <EstanteDela usuario={decodeURIComponent(usuario)} id={id} />

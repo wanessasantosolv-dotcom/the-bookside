@@ -151,7 +151,7 @@ export default function EstantesPage() {
     <AppShell aba="estantes">
       <SuaEstante>
       <AvisoRemovido />
-      <div className="mx-auto w-full max-w-[1240px] px-5 pt-4 pb-16 text-ameixa sm:px-8 lg:px-14 lg:pt-10">
+      <div className="largura-app mx-auto w-full max-w-[1240px] px-5 pt-4 pb-16 text-ameixa sm:px-8 lg:px-14 lg:pt-10">
         <header className="flex flex-wrap items-center justify-between gap-4">
           <Titulo nivel="tela">estantes</Titulo>
           <div className="flex items-center gap-1">

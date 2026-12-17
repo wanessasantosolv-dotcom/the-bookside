@@ -87,9 +87,9 @@ export function MinhaEstrela(){
  const progresso=proximo?Math.max(0,Math.min(100,100*(total-nivel.dias)/(proximo.dias-nivel.dias))):100;
  const falta=proximo?proximo.dias-total:0;
  const face="rounded-[28px] bg-[#591020] text-[#FEE8D6]";
- return <div id="minha-estrela" className="grid min-w-0 scroll-mt-20 gap-7">
+ return <div id="minha-estrela" className="grid min-w-0 scroll-mt-20 gap-7 lg:grid-cols-2 lg:items-start">
  <style>{`@keyframes booksidePrisma{0%,100%{filter:hue-rotate(0deg)}50%{filter:hue-rotate(95deg)}}@media(prefers-reduced-motion:no-preference){.bookside-prisma{animation:booksidePrisma 9s ease-in-out infinite}}`}</style>
- <div className={styles.cartao} data-virada={virada}>
+ <div className={`${styles.cartao} lg:row-span-2`} data-virada={virada}>
   <div inert={virada} className={`relative overflow-hidden px-5 pb-6 pt-5 text-center ${face} ${styles.lado} ${styles.frente}`}>
    <button type="button" onClick={()=>setVirada(true)} aria-label="virar o cartão e ver a coleção de estrelas" className="absolute right-3 top-3 z-10 flex h-9 items-center gap-1.5 rounded-full bg-white/15 px-3 text-[13px] font-semibold"><IconeVirar/>virar</button>
    <Estrela nivel={nivel} dias={s.recentes} classe="mx-auto mt-3 size-44"/>
