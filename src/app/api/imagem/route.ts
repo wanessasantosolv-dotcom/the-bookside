@@ -18,6 +18,9 @@ function doStorage(alvo: URL) {
   return !!base && alvo.origin === new URL(base).origin && alvo.pathname.startsWith("/storage/v1/object/public/imagens/");
 }
 
+/* na borda: sem a partida lenta de uma função comum, e a capa fica no cache da rede */
+export const runtime = "edge";
+
 export async function GET(req: NextRequest) {
   const url = req.nextUrl.searchParams.get("url");
   let alvo: URL;
@@ -36,14 +39,14 @@ export async function GET(req: NextRequest) {
     return new NextResponse("site não permitido", { status: 400 });
   alvo.protocol = "https:";
   try {
-    const r = await fetch(alvo, { next: { revalidate: 604800 } });
+    const r = await fetch(alvo);
     const tipo = r.headers.get("content-type") ?? "";
     if (!r.ok || !tipo.startsWith("image/"))
       return new NextResponse("sem imagem", { status: 404 });
     return new NextResponse(await r.arrayBuffer(), {
       headers: {
         "Content-Type": tipo,
-        "Cache-Control": "public, max-age=604800, s-maxage=604800",
+        "Cache-Control": "public, max-age=2592000, s-maxage=2592000, stale-while-revalidate=604800, immutable",
       },
     });
   } catch {

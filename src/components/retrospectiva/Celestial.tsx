@@ -380,12 +380,10 @@ function FichaDoAno({ f, pal, compacta, alturaUtil }: { f: FichaAno; pal: Paleta
       <span style={{ display: "grid", gap: 2 * k, fontSize: 15 * k, fontWeight: 700, lineHeight: 1.1 }}><span style={{ fontSize: 9 * k, letterSpacing: ".24em", textTransform: "uppercase", opacity: .75 }}>retrospectiva</span>meu ano<br />literário</span>
       <span style={{ fontSize: 64 * k, fontWeight: 800, lineHeight: .82, letterSpacing: "-.07em", color: pal.acento }}>{f.ano}</span>
     </div>
-    <div style={{ display: "grid", gridTemplateColumns: `repeat(${f.metricas.length}, 1fr)` }}>
-      {f.metricas.map((m, i) => <div key={m.rotulo} style={{ display: "grid", gridTemplateRows: `${30 * k}px auto`, alignItems: "end", padding: `0 ${6 * k}px`, borderLeft: i ? `1px solid ${pal.texto}38` : undefined, minWidth: 0 }}>
-        <b style={{ display: "block", alignSelf: "end", fontFamily: sans, fontVariantNumeric: "tabular-nums", fontSize: (m.valor.length > 5 ? 22 : 27) * k, fontWeight: 500, lineHeight: 1, letterSpacing: "-.05em", color: pal.acento }}>{m.valor}</b>
-        <span style={{ display: "block", fontSize: 10.5 * k, fontWeight: 650, marginTop: 3, alignSelf: "start" }}>{m.rotulo}</span>
-      </div>)}
-    </div>
+    {(() => { const tam = (f.metricas.some((m) => m.valor.length > 5) ? 22 : 27) * k, col = `repeat(${f.metricas.length}, minmax(0, 1fr))`; return <div style={{ display: "grid" }}>
+      <div style={{ display: "grid", gridTemplateColumns: col, alignItems: "end" }}>{f.metricas.map((m, i) => <b key={m.rotulo} style={{ display: "block", padding: `0 ${6 * k}px`, borderLeft: i ? `1px solid ${pal.texto}38` : undefined, fontFamily: sans, fontVariantNumeric: "tabular-nums", fontSize: tam, fontWeight: 500, lineHeight: 1.1, letterSpacing: "-.05em", color: pal.acento, whiteSpace: "nowrap" }}>{m.valor}</b>)}</div>
+      <div style={{ display: "grid", gridTemplateColumns: col, alignItems: "start" }}>{f.metricas.map((m, i) => <span key={m.rotulo} style={{ display: "block", padding: `0 ${6 * k}px`, borderLeft: i ? `1px solid ${pal.texto}38` : undefined, fontSize: 10.5 * k, fontWeight: 650, marginTop: 3, whiteSpace: "nowrap" }}>{m.rotulo}</span>)}</div>
+    </div>; })()}
     {f.melhores.length ? <div style={{ ...linha, paddingTop: 7 * k, display: "grid", gap: 6 * k }}>
       {rotulo("Melhores leituras")}
       {f.totalMelhores && f.totalMelhores > f.melhores.length ? <p style={{ margin: 0, fontSize: 10 * k, opacity: .85 }}>{f.totalMelhores} livros empatados na maior nota · {f.melhores.length} capas</p> : null}

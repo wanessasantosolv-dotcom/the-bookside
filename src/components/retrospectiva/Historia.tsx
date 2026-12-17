@@ -146,10 +146,30 @@ export function Historia({ telas, periodo, nome, edicao, vazio, fechar = "/journ
   const pal = celestial ? (t?.id === "resumo" ? paletaResumo(fundoResumo) : paletaCelestial(t?.id ?? "abertura", true)) : mensal ? paletaMensal(t) : paletaDe(t?.cor ?? "neutro", escuro ? "escuro" : "claro");
   useEffect(() => {
     if (!celestial) return;
-    const meta = document.querySelector('meta[name="theme-color"]');
-    const anterior = meta?.getAttribute("content");
-    meta?.setAttribute("content", pal.fundo);
-    return () => { if (anterior !== null && anterior !== undefined) meta?.setAttribute("content", anterior); };
+    /* a barra do topo do celular pega a cor do theme-color e o iPhone não relê a tag que já existe:
+       troca a tag por uma nova e pinta também o html/body, para a história ocupar a tela inteira */
+    const raiz = document.documentElement;
+    const antes = { html: raiz.style.backgroundColor, body: document.body.style.backgroundColor };
+    const velhas = Array.from(document.querySelectorAll('meta[name="theme-color"]'));
+    const anterior = velhas[0]?.getAttribute("content") ?? null;
+    velhas.forEach((m) => m.remove());
+    const nova = document.createElement("meta");
+    nova.name = "theme-color";
+    nova.content = pal.fundo;
+    document.head.appendChild(nova);
+    raiz.style.backgroundColor = pal.fundo;
+    document.body.style.backgroundColor = pal.fundo;
+    return () => {
+      nova.remove();
+      if (anterior !== null) {
+        const m = document.createElement("meta");
+        m.name = "theme-color";
+        m.content = anterior;
+        document.head.appendChild(m);
+      }
+      raiz.style.backgroundColor = antes.html;
+      document.body.style.backgroundColor = antes.body;
+    };
   }, [celestial, pal.fundo]);
   const escalaArte = celestial ? area.w / 360 : Math.min(area.w / 360, area.h / 640);
   return (
@@ -200,7 +220,7 @@ export function Historia({ telas, periodo, nome, edicao, vazio, fechar = "/journ
             <button type="button" onClick={() => comecar(false)} className="min-h-12 rounded-full border px-3 text-[14px] font-semibold" style={{ borderColor: pal.texto + "88" }}>sem som</button>
           </footer>
         ) : t ? (
-          <footer className="relative z-10 flex flex-none flex-wrap items-center justify-between gap-1.5">
+          <footer className="relative z-10 flex min-w-0 flex-none flex-wrap items-center justify-between gap-x-1.5 gap-y-1">
             <span className="flex shrink-0 items-center gap-0.5">
               {/* as setas são o caminho de quem usa teclado ou leitor de tela */}
               {telas.length > 1 ? ([-1, 1] as const).map((d) => (

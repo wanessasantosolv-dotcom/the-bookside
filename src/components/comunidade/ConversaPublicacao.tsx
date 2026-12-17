@@ -39,6 +39,7 @@ export function ConversaPublicacao({ id, inline = false, daComunidade = false, r
   const router = useRouter();
   const [texto, setTexto] = useState("");
   const [respostaA, setRespostaA] = useState<string | null>(respostaInicial);
+  const [abertas, setAbertas] = useState<Set<string>>(() => new Set());
   const [curtindo, setCurtindo] = useState<string | null>(null);
   const [spoiler, setSpoiler] = useState(false);
   const [pagina, setPagina] = useState("");
@@ -67,6 +68,16 @@ export function ConversaPublicacao({ id, inline = false, daComunidade = false, r
     if (!inline && !daComunidade && a?.tipo === "clube" && a.clube_id) router.replace(`/clubes/${a.clube_id}${window.location.hash || "#atividade-" + a.id}`);
   }, [consulta.dados, router, inline, daComunidade]);
   const rolou = useRef(false);
+  useEffect(() => {
+    // um link para uma resposta (notificação) abre as respostas de cima para ela aparecer
+    const alvoHash = typeof window !== "undefined" ? window.location.hash.replace(/^#comentario-/, "") : "";
+    const lista = consulta.dados?.comentarios;
+    if (!alvoHash || !lista) return;
+    const mapa = new Map(lista.map(c => [c.id, c]));
+    const pais: string[] = [];
+    for (let c = mapa.get(alvoHash); c?.resposta_a && mapa.has(c.resposta_a) && pais.length < 20; c = mapa.get(c.resposta_a)) pais.push(c.resposta_a);
+    if (pais.length) setAbertas(v => new Set([...v, ...pais]));
+  }, [consulta.dados]);
   useEffect(() => {
     if (inline || rolou.current || !consulta.dados || !(window.location.hash.startsWith("#comentario-") || window.location.hash === "#escrever-resposta")) return;
     requestAnimationFrame(() => { const item = document.getElementById(window.location.hash.slice(1)); if (item) { item.scrollIntoView({ block: "center" }); rolou.current = true; } });
@@ -188,53 +199,43 @@ export function ConversaPublicacao({ id, inline = false, daComunidade = false, r
           linkComentarios={false}
         />
       </div> : null}
-      <h2 className={inline ? "pt-3 text-xs font-semibold text-cinza" : "mt-6 px-6 text-[10px] font-semibold tracking-[.16em] text-cinza uppercase lg:px-0"}>
+      <h2 className={inline ? "pt-3 text-xs font-semibold text-cinza" : "mt-5 px-6 text-[13px] font-semibold text-ameixa lg:px-0"}>
         {n
           ? `${n} ${n === 1 ? "comentário" : "comentários"}`
           : "nenhum comentário ainda"}
       </h2>
       <ul className={inline ? "mt-1" : "mt-1 flex-1 px-6 pb-4 lg:px-0"}>
-        {ordem.map(({ c, nivel }) => {
+        {ordem.filter(({ c }) => { let pai = c.resposta_a ? porId.get(c.resposta_a) : null; while (pai) { if (!abertas.has(pai.id)) return false; pai = pai.resposta_a ? porId.get(pai.resposta_a) : null; } return true; }).map(({ c, nivel }) => {
           const p = pessoas.get(c.autor) ?? null;
           const posso = c.autor === eu || a.autor === eu;
-          const pai = c.resposta_a ? porId.get(c.resposta_a) : null;
           const curtidasDaResposta = curtidas.filter(l => l.comentario_id === c.id);
           const curtiu = curtidasDaResposta.some(l => l.autor === eu);
+          const respostas = filhos.get(c.id) ?? [];
           return (
             <li
               key={c.id} id={comentarioId(c.id)}
-              style={{ marginLeft: Math.min(nivel, 2) * 18 }}
-              className={`flex scroll-mt-24 gap-2.5 ${inline ? "py-2" : "py-3"} ${nivel ? "pl-1" : ""}`}
+              style={{ marginLeft: Math.min(nivel, 2) * 34 }}
+              className={`flex scroll-mt-24 gap-2.5 ${inline ? "py-1.5" : "py-2.5"}`}
             >
-              <Link href={p?.usuario ? `/u/${p.usuario}` : "#"}>
-                <Avatar pessoa={p} tamanho={30} />
+              <Link href={p?.usuario ? `/u/${p.usuario}` : "#"} className="flex-none">
+                <Avatar pessoa={p} tamanho={nivel ? 26 : 32} />
               </Link>
               <div className="min-w-0 flex-1">
-                <p className="flex flex-wrap items-baseline gap-x-2 text-xs font-semibold">{c.autor === eu ? "você" : nomeDe(p)}{p?.usuario ? <Link href={`/u/${p.usuario}`} className="font-normal text-cinza">@{p.usuario}</Link> : null}</p>
-                {pai ? <a className="mt-1 block text-[11px] text-cinza hover:text-bordo" href={`#${comentarioId(pai.id)}`}>respondendo a {pessoas.get(pai.autor)?.usuario ? "@" + pessoas.get(pai.autor)?.usuario : nomeDe(pessoas.get(pai.autor))}</a> : null}
-                <p className="mt-0.5 text-[14px] leading-[1.5] break-words whitespace-pre-line text-ameixa">
+                <p className="text-[14px] leading-[1.45] break-words whitespace-pre-line text-ameixa">
+                  <Link href={p?.usuario ? `/u/${p.usuario}` : "#"} className="mr-1.5 font-semibold">{c.autor === eu ? "você" : nomeDe(p)}</Link>
                   <TextoComSpoiler texto={c.texto} proprio={c.autor === eu} />
                 </p>
-                <p className="mt-1 flex flex-wrap items-center gap-x-3 text-[11px] font-medium text-cinza">
-                  {quandoFoi(c.criado_em)}
-                  <button type="button" aria-label={curtiu ? "descurtir resposta" : "curtir resposta"} aria-pressed={curtiu} disabled={!!curtindo || consulta.carregando} onClick={() => void alternarCurtida(c)} className={`flex min-h-9 items-center gap-1 rounded-full px-1 ${curtiu ? "text-bordo" : "hover:text-bordo"}`}>
-                    <svg aria-hidden width="17" height="17" viewBox="0 0 24 24" fill={curtiu ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.7"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/></svg>{curtidasDaResposta.length || ""}
-                  </button>
-                  <button type="button" onClick={() => { setRespostaA(c.id); requestAnimationFrame(() => document.getElementById(campoId)?.focus()); }} className="flex min-h-9 items-center gap-1 tracking-normal normal-case hover:text-bordo">
-                    <svg aria-hidden width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.2 7.5L3 21l2-5.6A8.4 8.4 0 1 1 21 11.5z"/></svg>
-                    responder{filhos.get(c.id)?.length ? ` · ${filhos.get(c.id)!.length}` : ""}
-                  </button>
-                  {posso ? (
-                    <button
-                      type="button"
-                      onClick={() => apagar(c.id)}
-                      className="min-h-6 tracking-normal normal-case underline underline-offset-2 hover:text-bordo"
-                    >
-                      apagar
-                    </button>
-                  ) : null}
+                <p className="mt-0.5 flex flex-wrap items-center gap-x-3.5 text-[12px] text-cinza">
+                  <span>{quandoFoi(c.criado_em)}</span>
+                  <button type="button" onClick={() => { setRespostaA(c.id); setAbertas(v => new Set(v).add(c.id)); requestAnimationFrame(() => document.getElementById(campoId)?.focus()); }} className="min-h-8 font-semibold hover:text-bordo">responder</button>
+                  {posso ? <button type="button" onClick={() => apagar(c.id)} className="min-h-8 hover:text-bordo">apagar</button> : null}
                 </p>
+                {respostas.length ? <button type="button" onClick={() => setAbertas(v => { const n = new Set(v); if (n.has(c.id)) n.delete(c.id); else n.add(c.id); return n; })} className="mb-0.5 flex min-h-8 items-center gap-2 text-[12px] font-semibold text-cinza hover:text-bordo"><span aria-hidden className="h-px w-6 bg-linha" />{abertas.has(c.id) ? "ocultar respostas" : `ver ${respostas.length === 1 ? "1 resposta" : respostas.length + " respostas"}`}</button> : null}
               </div>
+              <button type="button" aria-label={curtiu ? "descurtir" : "curtir"} aria-pressed={curtiu} disabled={!!curtindo || consulta.carregando} onClick={() => void alternarCurtida(c)} className={`flex min-h-9 w-9 flex-none flex-col items-center justify-start gap-0.5 pt-1 text-[11px] ${curtiu ? "text-bordo" : "text-cinza hover:text-bordo"}`}>
+                <svg aria-hidden width="16" height="16" viewBox="0 0 24 24" fill={curtiu ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.7"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/></svg>
+                {curtidasDaResposta.length || ""}
+              </button>
             </li>
           );
         })}

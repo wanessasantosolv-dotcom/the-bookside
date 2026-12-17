@@ -6,28 +6,11 @@ import { lerMarca } from "@/lib/conversa";
 import { Cadeado } from "@/components/leituras/ConversaLeitura";
 
 /** a mesma escolha em toda conversa: tem spoiler ou não e, se tiver, a partir de que página aparece */
-export function EscolhaDeSpoiler({ ativo, aoAtivar, pagina, aoMudarPagina, compacto = false }: { ativo: boolean; aoAtivar: (v: boolean) => void; pagina: string; aoMudarPagina: (v: string) => void; compacto?: boolean }) {
-  if (compacto) return (
-    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] text-cinza">
-      <button type="button" aria-pressed={ativo} onClick={() => aoAtivar(!ativo)} className={`inline-flex min-h-9 items-center gap-1.5 rounded-full px-2.5 font-semibold ${ativo ? "bg-rosa-fundo text-bordo" : "text-cinza hover:bg-papel"}`}><Cadeado className="size-3.5" />{ativo ? "Com spoiler" : "Marcar spoiler"}</button>
-      {ativo ? <label className="flex items-center gap-1.5">Liberar na pág.<input inputMode="numeric" value={pagina} onChange={(e) => aoMudarPagina(e.target.value.replace(/\D/g, "").slice(0, 5))} placeholder="nº" aria-label="a partir de que página o comentário aparece" className="h-9 w-14 rounded-lg border border-linha bg-creme text-center !text-[16px] text-tinta outline-none focus:border-bordo" /></label> : null}
-    </div>
-  );
+export function EscolhaDeSpoiler({ ativo, aoAtivar, pagina, aoMudarPagina }: { ativo: boolean; aoAtivar: (v: boolean) => void; pagina: string; aoMudarPagina: (v: string) => void; compacto?: boolean }) {
   return (
-    <div className="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-[12px] text-cinza">
-      <div role="radiogroup" aria-label="a mensagem tem spoiler?" className="flex rounded-full bg-linha/60 p-0.5">
-        {([[false, "sem spoiler"], [true, "com spoiler"]] as const).map(([v, nome]) => (
-          <button key={nome} type="button" role="radio" aria-checked={ativo === v} onClick={() => aoAtivar(v)} className={`min-h-8 rounded-full px-3 text-[12px] font-bold ${ativo === v ? "bg-bordo text-creme" : "text-cinza"}`}>{v ? <Cadeado className="mr-1 inline size-3.5" /> : null}{nome}</button>
-        ))}
-      </div>
-      {ativo ? (
-        <label className="flex items-center gap-1.5">
-          Libera na pág.
-          <input inputMode="numeric" value={pagina} onChange={(e) => aoMudarPagina(e.target.value.replace(/\D/g, "").slice(0, 5))} placeholder="?" aria-label="a partir de que página a mensagem aparece" className="h-8 w-14 rounded-full border border-linha bg-transparent text-center !text-[16px] text-ameixa outline-none focus:border-bordo" />
-        </label>
-      ) : (
-        <span>Visível para todos</span>
-      )}
+    <div className="flex items-center gap-2 text-[12px] text-cinza">
+      <button type="button" aria-pressed={ativo} aria-label={ativo ? "tirar a marca de spoiler" : "marcar como spoiler"} onClick={() => aoAtivar(!ativo)} className={`inline-flex min-h-9 items-center gap-1 rounded-full px-2.5 font-semibold ${ativo ? "bg-rosa-fundo text-bordo" : "hover:bg-papel"}`}><Cadeado className="size-3.5" />spoiler</button>
+      {ativo ? <label className="flex items-center gap-1.5">pág.<input inputMode="numeric" value={pagina} onChange={(e) => aoMudarPagina(e.target.value.replace(/\D/g, "").slice(0, 5))} placeholder="nº" aria-label="a partir de que página a mensagem aparece" className="h-8 w-14 rounded-full border border-linha bg-transparent text-center !text-[16px] text-ameixa outline-none focus:border-bordo" /></label> : null}
     </div>
   );
 }

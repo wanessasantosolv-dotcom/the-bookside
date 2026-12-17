@@ -56,6 +56,10 @@ export function CapaLivro({
       {comImagem ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img
+          ref={(el) => {
+            /* imagem que já veio do cache antes de o React ligar o onLoad não avisa: confere aqui */
+            if (el && el.complete && el.naturalWidth >= 20 && carregada !== src) queueMicrotask(() => setCarregada(src));
+          }}
           src={src}
           alt=""
           loading={carregarLogo ? "eager" : "lazy"}
