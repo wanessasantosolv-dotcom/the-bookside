@@ -903,7 +903,7 @@ function Personalizar({ prefs, salvar, fechar, pdf, gerando }: { prefs: Preferen
           <BarraDoItem c={elemento} editar={(alt) => editar(elemento.id, alt)} pedirFoto={() => pedir(elemento.id)} enviando={enviando} fechar={() => setSel(null)} excluir={() => { gravar(lista().filter((c) => c.id !== elemento.id)); setSel(null); }} />
         ) : null}
         {!elemento && aba === "foto" ? (<>
-      <button type="button" disabled={enviando} onClick={() => pedir("capa")} className={`${BOTAO} w-full`}>{enviando ? "Colando a foto…" : prefs.capaImagem ? "Trocar a foto da capa" : "Usar uma foto da galeria como capa"}</button>
+      <button type="button" disabled={enviando} onClick={() => pedir("capa")} className={`${BOTAO} w-full`}>{enviando ? "Colando a foto…" : prefs.capaImagem ? "Trocar a foto da capa" : "Usar uma foto minha como fundo da capa"}</button>
       {prefs.capaImagem ? <button type="button" onClick={() => salvar({ capaImagem: undefined })} className="mt-2 min-h-11 w-full rounded-full border-[1.5px] border-bordo text-[14px] font-semibold text-bordo">Tirar a foto e voltar à cor e estampa</button> : null}
       <p className="mt-5 mb-2 text-[13px] font-semibold text-ameixa">Ou cole uma foto com moldura em cima da capa</p>
       <div className="grid grid-cols-4 gap-3">{MOLDURAS.map((m) => <button key={m.id} type="button" aria-label={`Colar moldura ${m.nome}`} onClick={() => colarNaCapa({ tipo: "foto", cor: "#fffaf0", moldura: m.id })} className="flex flex-col items-center gap-1.5 text-[11px] text-bordo"><span className="block w-[52px]" style={{ containerType: "inline-size" }}><ItemColado c={{ id: "previa", tipo: "foto", cor: "#fffaf0", x: 0, y: 0, r: 0, moldura: m.id }} /></span>{m.nome}</button>)}</div>
@@ -931,6 +931,8 @@ function Personalizar({ prefs, salvar, fechar, pdf, gerando }: { prefs: Preferen
       <div className="mt-3 grid grid-cols-3 gap-2" role="group" aria-label="Posição da etiqueta">{(["cima", "meio", "baixo"] as const).map(l => <button key={l} type="button" aria-pressed={(prefs.etiqueta?.lugar ?? "meio") === l} onClick={() => salvar({ etiqueta: { ...prefs.etiqueta, lugar: l } })} className="min-h-11 rounded-full border border-bordo/30 text-[14px] text-bordo aria-pressed:bg-bordo aria-pressed:text-creme">{l}</button>)}</div>
         </>) : null}
         {aba === "cor" ? (<>
+      <button type="button" disabled={enviando} onClick={() => pedir("capa")} className="mb-4 flex min-h-11 w-full items-center justify-center gap-2 rounded-full border-[1.5px] border-bordo text-[14px] font-semibold text-bordo disabled:opacity-40">{enviando ? "Colando a foto…" : prefs.capaImagem ? "Trocar a foto de fundo" : "Usar uma foto minha como fundo"}</button>
+      {prefs.capaImagem ? <button type="button" onClick={() => salvar({ capaImagem: undefined })} className="mb-4 -mt-2 min-h-11 w-full text-[13px] font-semibold text-bordo underline">Tirar a foto de fundo</button> : null}
       <p className="mb-2 text-[13px] font-semibold text-ameixa">Cor da capa</p>
       <div className="grid grid-cols-5 gap-3">
         {CAPAS.map((c) => (
