@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { FolhaCaderno, FONTE_MAO, type Contexto } from "@/components/caderno/Folha";
-import { ItensCapa, estiloEtiqueta, panoCapa, textoEtiqueta } from "@/components/caderno/Caderno";
+import { ItensCapa, estiloEtiqueta, panoCapa, textoEtiqueta } from "@/components/caderno/CapaCaderno";
 import { anosDoCaderno, leiturasDoAno, montarFolhas, type Folha, type PreferenciasCaderno } from "@/lib/caderno";
 import type { LivroSalvo } from "@/lib/perfil-store";
 

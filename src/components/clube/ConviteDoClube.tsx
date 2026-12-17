@@ -67,10 +67,14 @@ export function ConviteDoClube({ nome, codigo, livros = [], fechar }: Props) {
             const story = formato === "story";
             const w = story ? 252 : 220;
             const capa = story ? 58 : 38;
+            const contorno = `${w / 2}px ${w / 2}px 10px 10px`;
             return (
               <div ref={ref} style={{ width: 360, height: ALTURA[formato], boxSizing: "border-box", overflow: "hidden", background: pal.fundo, color: pal.texto, fontFamily: "var(--font-sans)", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: story ? 22 : 10, padding: story ? "36px 0" : "14px 0" }}>
-                {/* o marcador */}
-                <div style={{ width: w, borderRadius: `${w / 2}px ${w / 2}px 10px 10px`, background: pal.acento, color: pal.fundo, textAlign: "center", padding: story ? "24px 20px 30px" : "14px 14px 16px", boxShadow: "0 22px 34px -20px rgba(0,0,0,.5)" }}>
+                {/* Sombra desenhada como camadas de papel: box-shadow no PNG do Safari pode sair deslocado e cortado. */}
+                <div style={{ position: "relative", width: w, flexShrink: 0 }}>
+                  <div aria-hidden style={{ position: "absolute", inset: "7px -2px -7px 2px", borderRadius: contorno, background: "rgba(0,0,0,.045)" }} />
+                  <div aria-hidden style={{ position: "absolute", inset: "4px -1px -4px 1px", borderRadius: contorno, background: "rgba(0,0,0,.08)" }} />
+                  <div style={{ position: "relative", width: "100%", borderRadius: contorno, background: pal.acento, color: pal.fundo, textAlign: "center", padding: story ? "24px 20px 30px" : "14px 14px 16px" }}>
                   <div style={{ width: story ? 26 : 16, height: story ? 26 : 16, borderRadius: "50%", background: pal.fundo, margin: "0 auto", marginBottom: story ? 36 : 14 }} />
                   <div style={{ fontSize: 14 }}>tem um lugar pra você no</div>
                   <div className="font-revista" style={{ marginTop: 8, fontStyle: "italic", fontSize: nome.length > 28 ? (story ? 26 : 20) : story ? 36 : 25, lineHeight: 1.15, overflowWrap: "break-word" }}>{nome}</div>
@@ -87,6 +91,7 @@ export function ConviteDoClube({ nome, codigo, livros = [], fechar }: Props) {
                   <div style={{ marginTop: story ? 24 : 10, borderTop: `1.5px dashed ${pal.fundo}`, paddingTop: story ? 16 : 8 }}>
                     <div style={{ fontSize: 11 }}>código do clube</div>
                     <div style={{ fontFamily: "monospace", fontWeight: 700, fontSize: story ? 26 : 20, letterSpacing: ".24em", paddingLeft: ".24em" }}>{codigo}</div>
+                  </div>
                   </div>
                 </div>
                 <div style={{ textAlign: "center", color: pal.acento }}>

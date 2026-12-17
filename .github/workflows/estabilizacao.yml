@@ -32,6 +32,8 @@ jobs:
         run: node scripts/testar-estabilizacao.cjs
       - name: Testes de Nas entrelinhas
         run: node scripts/testar-entrelinhas.cjs
+      - name: Testes de isolamento entre contas
+        run: node scripts/testar-isolamento-contas.cjs
       - name: Testes da ficha unificada
         run: node scripts/testar-ficha-unificada.cjs
       - name: Testes da jornada integrada
@@ -48,6 +50,8 @@ jobs:
         run: node scripts/testar-desafios.cjs
       - name: Testes de privacidade e mural dos desafios (PostgreSQL descartável)
         run: node scripts/testar-desafios-rls.mjs
+      - name: Testes de privacidade do caderninho (PostgreSQL descartável)
+        run: node scripts/testar-caderno-publico.mjs
       - name: Lint
         run: npm run lint
       - name: Verificar TypeScript

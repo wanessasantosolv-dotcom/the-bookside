@@ -3,6 +3,9 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { CapaAuto } from "@/components/CapaAuto";
+import { MiniaturaCaderno } from "@/components/caderno/CapaCaderno";
+import { FONTE_MAO } from "@/components/caderno/Folha";
+import { anosDoCaderno } from "@/lib/caderno";
 import { useModoEscuro } from "@/components/Aparencia";
 import { juntar } from "@/components/numeros/jornada/Pecas";
 import { Voltar } from "@/components/Voltar";
@@ -17,6 +20,7 @@ import type { Match } from "@/lib/match";
 import { percentualDoLivro } from "@/lib/progresso-modelo";
 import { usePerfil, type LivroSalvo, type Perfil } from "@/lib/perfil-store";
 import { ehCarta, type CartaId } from "@/lib/entrelinhas";
+import { useEntrelinhas } from "@/lib/entrelinhas-store";
 import { useMeuId } from "@/lib/social";
 import { supabase } from "@/lib/supabase";
 import { tituloLimpo } from "@/lib/titulo-limpo";
@@ -121,13 +125,34 @@ function Favoritos({ favoritos, proprio, base }: { favoritos: LivroSalvo[]; prop
   );
 }
 
+/** O perfil mostra a capa personalizada — só a dona vê o card quando estiver privado. */
+function CardCaderninho({ p, proprio, base }: { p: Perfil; proprio: boolean; base: string }) {
+  const prefs = p.caderno ?? {};
+  if (!proprio && prefs.publico !== true) return null;
+  const primeiroNome = (p.nome || p.usuario || "leitor").trim().split(/\s+/)[0];
+  const anoAtual = String(new Date().getFullYear());
+  const anos = anosDoCaderno(p.livros);
+  const ano = anos.includes(anoAtual) || !anos.length ? anoAtual : anos[0];
+  return (
+    <Link href={proprio ? "/caderno" : `${base}/caderno`} aria-label={proprio ? "Abrir meu caderninho" : `Abrir caderninho de ${primeiroNome}`} className={`${FONTE_MAO} group flex min-h-[136px] items-center gap-5 rounded-[22px] border border-[var(--linha)] bg-[color-mix(in_srgb,var(--papel)_94%,var(--acc))] p-4 transition-colors hover:bg-[color-mix(in_srgb,var(--papel)_89%,var(--acc))] sm:gap-6 sm:px-6`}>
+      <div className="w-[76px] flex-none -rotate-3 transition-transform group-hover:rotate-0 sm:w-[88px]"><MiniaturaCaderno prefs={prefs} ano={ano} /></div>
+      <div className="min-w-0 flex-1">
+        <h2 className="font-revista text-[22px] leading-tight font-semibold text-[var(--tinta)] sm:text-[26px]">{proprio ? "meu caderninho" : <>caderninho de <em>{primeiroNome}</em></>}</h2>
+        {prefs.nome?.trim() ? <p className="mt-1 line-clamp-2 text-[13px] text-[var(--suave)]">{prefs.nome}</p> : null}
+        {proprio ? <p className="mt-1 text-[12px] text-[var(--suave)]">{prefs.publico ? "visível no seu perfil" : "só você pode ver"}</p> : null}
+        <span className="mt-3 inline-flex min-h-9 items-center gap-2 rounded-full bg-[var(--acc)] px-4 text-[13px] font-semibold text-[var(--papel)]">abrir caderninho <span aria-hidden>›</span></span>
+      </div>
+    </Link>
+  );
+}
+
 function UltimasLeituras({ lidos, href }: { lidos: LivroSalvo[]; href: string }) {
   if (!lidos.length) return null;
   return (
     <Secao id="t-ultimas" nome="últimas leituras" acao={<Link href={href} className={linkSecao}>{lidos.length > 1 ? `ver os ${lidos.length}` : "abrir"}</Link>}>
-      <ul className="-mx-5 flex snap-x scroll-px-5 gap-2.5 overflow-x-auto px-5 pb-1 [scrollbar-width:none] lg:mx-0 lg:overflow-visible lg:px-0">
+      <ul className="-mx-5 flex snap-x scroll-px-5 gap-2.5 overflow-x-auto px-5 pb-1 [scrollbar-width:none] lg:mx-0 lg:grid lg:grid-cols-9 lg:overflow-visible lg:px-0">
         {lidos.slice(0, 12).map((l, i) => (
-          <li key={l.id} className={`w-[80px] flex-none snap-start lg:w-[88px] ${i > 5 ? "lg:hidden" : ""}`}>
+          <li key={l.id} className={`w-[80px] flex-none snap-start lg:w-full lg:min-w-0 ${i > 8 ? "lg:hidden" : ""}`}>
             <Link href={`/livro/${l.id}`} aria-label={`${tituloLimpo(l.titulo)}${l.nota ? `, nota ${l.nota}` : ""}`} className="block">
               <CapaAuto livro={l} className="aspect-[2/3] w-full [&>span:last-child]:hidden" />
               {l.nota ? <span aria-hidden className="mt-1.5 block text-[12px] whitespace-nowrap text-[var(--acc)]">{estrelas(l.nota)}</span> : null}
@@ -327,6 +352,7 @@ export function PerfilEditorial({
   // A carta pública continua opcional. No próprio perfil, o resultado privado
   // da conta também pode ser exibido, inclusive em um aparelho novo.
   const eu = useMeuId();
+  const resultadoLocal = useEntrelinhas((s) => s.resultado);
   const [resultadoPrivado, setResultadoPrivado] = useState<{ dono: string; carta: CartaId } | null>(null);
   useEffect(() => {
     if (!proprio || !eu || p.cartaLiteraria || !supabase) return;
@@ -339,8 +365,10 @@ export function PerfilEditorial({
       });
     return () => { vivo = false; };
   }, [proprio, eu, p.cartaLiteraria]);
-  const carta = p.cartaLiteraria ?? (proprio && eu && resultadoPrivado?.dono === eu
-    ? { carta: resultadoPrivado.carta, forma: p.tratamento ?? undefined } : null);
+  const carta = p.cartaLiteraria ?? (proprio && resultadoLocal
+    ? { carta: resultadoLocal.carta, forma: p.tratamento ?? undefined }
+    : proprio && eu && resultadoPrivado?.dono === eu
+      ? { carta: resultadoPrivado.carta, forma: p.tratamento ?? undefined } : null);
   const pessoa = { nome, foto: p.foto, frase: p.frase, tema: p.tema, capaImagem: p.capaImagem, capaPosY: p.capaPosY, favoritos };
   const cartaDoPerfil = ehCarta(carta?.carta) ? {
     id: carta.carta, forma: carta.forma,
@@ -396,6 +424,7 @@ export function PerfilEditorial({
             <div className="pt-5">
               <div className="mx-auto grid max-w-[900px] gap-6 lg:grid-cols-2 lg:gap-x-8 [&>*]:min-w-0">
                 {!proprio && match ? <div className="lg:col-span-2"><Afinidade match={match} favoritosDela={favoritos} pessoa={p} /></div> : null}
+                {proprio || p.caderno?.publico === true ? <div className="lg:col-span-2"><CardCaderninho p={p} proprio={proprio} base={base} /></div> : null}
                 <div className="lg:col-span-2"><UltimasLeituras lidos={lidos} href={proprio ? "/estantes/lidos" : `${base}/estantes/lidos`} /></div>
                 <div className="empty:hidden"><LendoAgora lendo={lendo} proprio={proprio} /></div>
                 <div className="empty:hidden"><Resenhas p={p} onTodas={() => abrir("resenhas")} /></div>
@@ -408,7 +437,6 @@ export function PerfilEditorial({
                   {[{r:"livros lidos",v:historico.livros},{r:"páginas",v:historico.paginas},{r:"resenhas",v:historico.resenhas}].map(d => <div key={d.r} className="min-w-0"><dt className="text-xs text-[var(--suave)]">{d.r}</dt><dd className="mt-1 font-display text-xl font-semibold tabular-nums">{d.v.toLocaleString("pt-BR")}</dd></div>)}
                 </dl>
               </Secao>
-              {!proprio && p.caderno?.publico ? <Link href={`${base}/caderno`} className="group relative mb-6 flex min-h-[92px] items-center justify-between overflow-hidden rounded-[22px] bg-[linear-gradient(150deg,#BFC8EE,#E6EAFA)] px-5 py-4 text-[#4d1526]"><span><span className="block text-[11px] font-bold tracking-[.12em] uppercase opacity-70">anotações</span><span className="block font-revista text-[24px] leading-[1.05] italic">caderninho de {(p.nome || p.usuario).split(" ")[0].toLowerCase()}</span></span><span className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[#75132C] px-4 text-[13px] font-semibold text-[#FBF2E6]">ver <span aria-hidden>›</span></span></Link> : null}
               <Favoritos favoritos={favoritos} proprio={false} base={base} />
               <UltimasLeituras lidos={lidos.slice(0, 5)} href={`${base}/estantes/lidos`} />
               <Resenhas p={p} onTodas={() => abrir("resenhas")} />

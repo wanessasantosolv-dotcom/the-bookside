@@ -12,7 +12,7 @@ import { movimentoReduzido, vibrar } from "@/components/entrelinhas/Baralho";
 import { ResultadoCarta } from "@/components/entrelinhas/Resultado";
 import { useHidratado } from "@/components/PerfilHidratacao";
 import { usePerfil } from "@/lib/perfil-store";
-import { afinidade, DESEMPATE, ehCarta, PERGUNTAS, respondidas, type Alternativa, type CartaId } from "@/lib/entrelinhas";
+import { afinidade, cartaEmExibicao, DESEMPATE, ehCarta, PERGUNTAS, respondidas, resultadoDaCarta, type Alternativa, type CartaId } from "@/lib/entrelinhas";
 import { retomarDaNuvem, useEntrelinhas } from "@/lib/entrelinhas-store";
 
 /** o store só vale depois de ler o aparelho (o HTML do servidor não sabe da execução) */
@@ -35,6 +35,8 @@ export function Oraculo() {
   const router = useRouter();
   const execucao = useEntrelinhas((s) => s.execucao);
   const resultado = useEntrelinhas((s) => s.resultado);
+  const salva = usePerfil((s) => s.cartaLiteraria?.carta);
+  const minhaCarta = cartaEmExibicao(salva, resultado?.carta);
   const iniciar = useEntrelinhas((s) => s.iniciar);
   const concluir = useEntrelinhas((s) => s.concluir);
   const descartar = useEntrelinhas((s) => s.descartar);
@@ -54,20 +56,22 @@ export function Oraculo() {
   if (!pronto || !perfilPronto) return <Carregamento tela marca texto="abrindo nas entrelinhas…"/>;
 
   if (!revelada && ehCarta(deOutra)) {
-    return <ResultadoCarta key="consulta" carta={deOutra} afinidade={null} execucaoId="" consulta formaDaOutra={formaParam === "m" || formaParam === "f" ? formaParam : null} refazer={() => router.push("/nas-entrelinhas")} />;
+    return <ResultadoCarta key={`consulta-${deOutra}`} carta={deOutra} afinidade={null} execucaoId="" consulta formaDaOutra={formaParam === "m" || formaParam === "f" ? formaParam : null} refazer={() => router.push("/nas-entrelinhas")} />;
   }
 
   // o mesmo componente antes e depois de puxar a carta: a execução só se conclui quando ela vira
-  const aRevelar = execucao?.fase === "revelacao" ? (execucao.carta ?? null) : null;
-  const carta = aRevelar ?? revelada ?? (verResultado && !execucao ? resultado?.carta : null);
+  const vendoMinhaCarta = verResultado && naAbertura && !!minhaCarta;
+  const aRevelar = !vendoMinhaCarta && execucao?.fase === "revelacao" ? (execucao.carta ?? null) : null;
+  const carta = vendoMinhaCarta ? minhaCarta : aRevelar ?? revelada;
+  const detalhes = resultadoDaCarta(carta, resultado);
   if (carta)
     return (
       <ResultadoCarta
-        key="minha"
+        key={`minha-${carta}`}
         carta={carta}
-        afinidade={aRevelar ? afinidade(execucao!.respostas, carta) : (resultado?.afinidade ?? null)}
-        execucaoId={aRevelar ? execucao!.id : (resultado?.execucaoId ?? "")}
-        respostas={aRevelar ? execucao!.respostas : resultado?.respostas}
+        afinidade={aRevelar ? afinidade(execucao!.respostas, carta) : (detalhes?.afinidade ?? null)}
+        execucaoId={aRevelar ? execucao!.id : (detalhes?.execucaoId ?? "")}
+        respostas={aRevelar ? execucao!.respostas : detalhes?.respostas}
         revelar={!!aRevelar}
         aoAbrir={() => {
           setRevelada(carta);
@@ -88,7 +92,7 @@ export function Oraculo() {
   return (
     <Abertura
       emAndamento={execucao?.fase === "perguntas" || execucao?.fase === "desempate" ? Object.keys(execucao.respostas).length : null}
-      temResultado={!!resultado}
+      temResultado={!!minhaCarta}
       comecar={() => {
         iniciar();
         setNaAbertura(false);

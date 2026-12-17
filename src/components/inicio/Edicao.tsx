@@ -11,7 +11,7 @@ import { Selo } from "@/components/desafios/Selo";
 import { ArteCarta, VersoCarta } from "@/components/entrelinhas/Carta";
 import { ordemDaPessoa, posicaoDoDia, diaLocal, type Citacao } from "@/lib/citacoes";
 import { calcularProgresso, diasRestantes, prazoDoDesafio, meusDesafios, modelos, progressoTotal, unidade, type Desafio } from "@/lib/desafios";
-import { nomeDaCarta } from "@/lib/entrelinhas";
+import { cartaEmExibicao, nomeDaCarta } from "@/lib/entrelinhas";
 import { useEntrelinhas } from "@/lib/entrelinhas-store";
 import { usePerfil } from "@/lib/perfil-store";
 import { useConsulta, useMeuId } from "@/lib/social";
@@ -334,14 +334,17 @@ export function DesafiosHome({ proposta = false }: { proposta?: boolean } = {}) 
 
 export function EntrelinhasHome({ proposta = false }: { proposta?: boolean } = {}) {
   const resultado = useEntrelinhas((s) => s.resultado);
+  const salva = usePerfil((s) => s.cartaLiteraria);
+  const tratamento = usePerfil((s) => s.tratamento);
+  const carta = cartaEmExibicao(salva?.carta, resultado?.carta);
   const andamento = useEntrelinhas((s) => s.execucao);
-  if (resultado) {
+  if (carta) {
     // depois do teste: só o nome do arquétipo e o caminho para a carta e as indicações
     return (
       <Link href="/nas-entrelinhas?ver=carta" className="group flex items-center gap-3 border-y border-linha py-3">
-        <ArteCarta carta={resultado.carta} largura={34} />
+        <ArteCarta carta={carta} forma={salva?.forma ?? tratamento} largura={34} />
         <span className="min-w-0 flex-1">
-          <span className="block font-revista text-[16px] text-ameixa italic">✧ {nomeDaCarta(resultado.carta, usePerfil.getState().tratamento)}</span>
+          <span className="block font-revista text-[16px] text-ameixa italic">✧ {nomeDaCarta(carta, salva?.forma ?? tratamento)}</span>
           <span className="block text-[12px] text-cinza">sua carta de nas entrelinhas · leituras para ela</span>
         </span>
         <span className="text-[12px] font-semibold text-bordo group-hover:underline">ver →</span>

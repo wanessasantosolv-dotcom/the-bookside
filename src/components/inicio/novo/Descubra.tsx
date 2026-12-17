@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useEntrelinhas } from "@/lib/entrelinhas-store";
-import { CATALOGO, imagemDaCarta, type CartaId } from "@/lib/entrelinhas";
+import { CATALOGO, cartaEmExibicao, imagemDaCarta, nomeDaCarta } from "@/lib/entrelinhas";
 import { usePerfil } from "@/lib/perfil-store";
 import { pontosEstrela } from "@/components/numeros/MinhaEstrela";
 import { meusDesafios, prazoDoDesafio } from "@/lib/desafios";
@@ -207,8 +207,9 @@ const ITENS: Item[] = [
 /** Descobertas para quem ainda não conhece tudo o que o app faz: cartões grandes, de arrastar, que o leitor dispensa. */
 export function Descubra({ className = "" }: { className?: string }) {
   const resultadoCarta = useEntrelinhas((s) => s.resultado?.carta);
-  const cartaSalva = usePerfil((s) => s.cartaLiteraria?.carta);
-  const fezTeste = !!resultadoCarta || !!cartaSalva;
+  const cartaSalva = usePerfil((s) => s.cartaLiteraria);
+  const tratamento = usePerfil((s) => s.tratamento);
+  const fezTeste = !!cartaEmExibicao(cartaSalva?.carta, resultadoCarta);
   const livros = usePerfil((s) => s.livros);
   const eu = useMeuId();
   const { dados: consultaDesafios } = useConsulta(() => (eu ? meusDesafios() : Promise.resolve(null)), [eu]);
@@ -226,10 +227,10 @@ export function Descubra({ className = "" }: { className?: string }) {
     try { setFechados(JSON.parse(localStorage.getItem(CHAVE) ?? "[]")); } catch { setFechados([]); }
   }, []);
   if (fechados === null) return null;
-  const minhaCarta = resultadoCarta ?? cartaSalva;
-  const arquetipo = minhaCarta ? CATALOGO[minhaCarta as CartaId] ?? Object.values(CATALOGO).find(c => c.slug === minhaCarta) : undefined;
-  const carta: Item = fezTeste && arquetipo ? {
-    ...CARTA, cartaRevelada: true, titulo: arquetipo.nome, texto: "Reveja e compartilhe sua carta literária.", cta: "ver minha carta",
+  const minhaCarta = cartaEmExibicao(cartaSalva?.carta, resultadoCarta);
+  const arquetipo = minhaCarta ? CATALOGO[minhaCarta] : undefined;
+  const carta: Item = fezTeste && arquetipo && minhaCarta ? {
+    ...CARTA, href: "/nas-entrelinhas?ver=carta", cartaRevelada: true, titulo: nomeDaCarta(minhaCarta, cartaSalva?.forma ?? tratamento), texto: "Reveja e compartilhe sua carta literária.", cta: "ver minha carta",
     arte: (
       <div className="flex h-full w-full items-center justify-center py-1">
         {/* eslint-disable-next-line @next/next/no-img-element */}

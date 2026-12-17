@@ -21,28 +21,31 @@ async function resumo(buf: ArrayBuffer) {
 const subidas = new Map<string, Promise<string | null>>();
 
 /** sobe uma imagem embutida e devolve o link público (ou null se não deu: o dado fica como estava) */
-export function subirImagem(dataUrl: string): Promise<string | null> {
-  const ja = subidas.get(dataUrl);
+export async function subirImagem(dataUrl: string, donoEsperado?: string): Promise<string | null> {
+  if (!supabase) return null;
+  const cliente = supabase;
+  const { data: sessao } = await cliente.auth.getSession();
+  const uid = sessao.session?.user.id;
+  if (!uid || (donoEsperado && donoEsperado !== uid)) return null;
+  const chave = `${uid}|${dataUrl}`;
+  const ja = subidas.get(chave);
   if (ja) return ja;
   const p = (async () => {
-    if (!supabase) return null;
-    const { data: sessao } = await supabase.auth.getSession();
-    const uid = sessao.session?.user.id;
-    if (!uid) return null;
     try {
       const blob = await (await fetch(dataUrl)).blob();
       const ext = blob.type === "image/png" ? "png" : blob.type === "image/webp" ? "webp" : "jpg";
       const caminho = `${uid}/${await resumo(await blob.arrayBuffer())}.${ext}`;
-      const { error } = await supabase.storage.from(BUCKET).upload(caminho, blob, { upsert: true, contentType: blob.type || "image/jpeg", cacheControl: "31536000" });
-      // já existe (mesmo conteúdo): serve o mesmo link
+      const { data: atual } = await cliente.auth.getSession();
+      if (atual.session?.user.id !== uid) return null;
+      const { error } = await cliente.storage.from(BUCKET).upload(caminho, blob, { upsert: true, contentType: blob.type || "image/jpeg", cacheControl: "31536000" });
       if (error && !/exists|duplicate/i.test(error.message)) return null;
-      return supabase.storage.from(BUCKET).getPublicUrl(caminho).data.publicUrl;
+      return cliente.storage.from(BUCKET).getPublicUrl(caminho).data.publicUrl;
     } catch {
       return null;
     }
   })();
-  subidas.set(dataUrl, p);
-  void p.then((r) => r === null && subidas.delete(dataUrl));
+  subidas.set(chave, p);
+  void p.then((r) => r === null && subidas.delete(chave));
   return p;
 }
 
@@ -56,14 +59,14 @@ export function temEmbutida(v: unknown, fundo = 0): boolean {
 }
 
 /** devolve uma cópia com cada imagem embutida trocada pelo link no Storage (as que não subirem ficam como estão) */
-export async function semEmbutidas<T>(v: T, fundo = 0): Promise<T> {
+export async function semEmbutidas<T>(v: T, fundo = 0, donoEsperado?: string): Promise<T> {
   if (fundo > 8) return v;
-  if (ehEmbutida(v)) return ((await subirImagem(v)) ?? v) as T;
-  if (Array.isArray(v)) return (await Promise.all(v.map((x) => semEmbutidas(x, fundo + 1)))) as T;
+  if (ehEmbutida(v)) return ((await subirImagem(v, donoEsperado)) ?? v) as T;
+  if (Array.isArray(v)) return (await Promise.all(v.map((x) => semEmbutidas(x, fundo + 1, donoEsperado)))) as T;
   if (v && typeof v === "object") {
     if (!temEmbutida(v, fundo)) return v;
     const out: Record<string, unknown> = {};
-    for (const [k, x] of Object.entries(v)) out[k] = await semEmbutidas(x, fundo + 1);
+    for (const [k, x] of Object.entries(v)) out[k] = await semEmbutidas(x, fundo + 1, donoEsperado);
     return out as T;
   }
   return v;

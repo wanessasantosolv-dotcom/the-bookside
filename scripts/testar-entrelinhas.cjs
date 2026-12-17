@@ -19,4 +19,6 @@ t("empate devolve só os empatados",()=>{const r={};for(const p of E.PERGUNTAS)r
 t("respondidas exige as 10",()=>{const r={};assert(!E.respondidas(r));for(const p of E.PERGUNTAS)r[p.id]=p.alternativas[3].id;assert(E.respondidas(r));});
 t("catálogo: 8 cartas em português, numeradas I–VIII, Curadora do Tempo",()=>{assert.equal(Object.keys(E.CATALOGO).length,8);assert.equal(E.CATALOGO.C.nome,"A Curadora do Tempo");assert.deepEqual(E.CARTAS.map(c=>E.CATALOGO[c].numero),["I","II","III","IV","V","VI","VII","VIII"]);for(const c of E.CARTAS)assert(!/The |Dreamer|Collector/.test(E.CATALOGO[c].nome));});
 t("imagens das perguntas existem",()=>{const fs=require("fs");for(const p of E.PERGUNTAS)for(const a of p.alternativas)if(a.imagem)assert(fs.existsSync(path.join(raiz,"public")+E.imagemDaAlternativa(a)));});
+t("a carta guardada tem prioridade sobre o resultado antigo",()=>{assert.equal(E.cartaEmExibicao("D","W"),"D");assert.equal(E.cartaEmExibicao(null,"W"),"W");assert.equal(E.cartaEmExibicao("D",null),"D");assert.equal(E.cartaEmExibicao("invalida",null),null);});
+t("não combina respostas da carta anterior com a carta guardada",()=>{const antigo={carta:"W",execucaoId:"antigo",respostas:{q01:"a"}};assert.equal(E.resultadoDaCarta("D",antigo),null);assert.equal(E.resultadoDaCarta("W",antigo),antigo);});
 console.log(ok+" testes passaram");

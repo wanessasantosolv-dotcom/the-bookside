@@ -32,7 +32,7 @@ export function AppShell({
   style?: CSSProperties;
 }) {
   return (
-    <div
+    <ExigeConta><div
       style={style}
       className={`min-h-dvh lg:bg-creme lg:[--altura-menu:90px] lg:[--topo:76px] ${
         menuCelular ? "[--altura-menu:calc(72px+var(--menu-baixo))]" : ""
@@ -40,7 +40,6 @@ export function AppShell({
     >
       {/* o conteúdo rola por baixo do relógio do celular: uma faixa lisa segura */}
       {aba === "perfil" || aba === "comunidade" ? <div aria-hidden className="pointer-events-none fixed inset-x-0 top-0 z-[15] h-[env(safe-area-inset-top)] bg-[var(--papel,var(--color-creme))] lg:hidden" /> : null}
-      <ExigeConta />
       <TourApp />
       <VigiaNovidades />
       <VigiaGeneros />
@@ -56,11 +55,12 @@ export function AppShell({
         <div className="flex flex-1 flex-col">{children}</div>
         {/* respiro do tamanho do menu, para o fim da página não ficar escondido atrás dele */}
         {!imersivo && <div aria-hidden data-espaco-menu className={`h-[var(--altura-menu)] flex-none ${menuCelular ? "" : "hidden lg:block"}`} />}
-        {!imersivo && <div className={menuCelular ? "" : "hidden lg:block"}>
-          <NavInferior ativa={aba} />
-        </div>}
       </main>
-    </div>
+      {/* Fora do main (overflow-x: clip): o menu não acompanha o recorte nem a rolagem do conteúdo no Safari. */}
+      {!imersivo && <div className={menuCelular ? "" : "hidden lg:block"}>
+        <NavInferior ativa={aba} />
+      </div>}
+    </div></ExigeConta>
   );
 }
 

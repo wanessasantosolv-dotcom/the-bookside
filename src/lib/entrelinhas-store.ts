@@ -49,12 +49,31 @@ type Estado = {
   descartar: () => void;
 };
 
+const CHAVE = "bookside-entrelinhas";
+let contaDoTeste: string | null | undefined;
+let revisaoConta = 0;
+
+/** A chave antiga não identifica quem fez o teste. Nunca a atribuímos a um login.
+ * Cada conta tem seu próprio rascunho/resultado e só retoma as próprias execuções privadas. */
+export function selecionarContaEntrelinhas(id: string | null) {
+  if (contaDoTeste === id && useEntrelinhas.persist.hasHydrated()) return;
+  contaDoTeste = id;
+  const revisao = ++revisaoConta;
+  // Limpa a memória sem modificar a chave que guardava a execução da conta anterior.
+  useEntrelinhas.persist.setOptions({ name: `${CHAVE}:transicao` });
+  useEntrelinhas.setState({ execucao: null, resultado: null });
+  useEntrelinhas.persist.setOptions({ name: supabase ? (id ? `${CHAVE}:conta:${id}` : `${CHAVE}:visitante`) : CHAVE });
+  void Promise.resolve(useEntrelinhas.persist.rehydrate()).then(() => {
+    if (revisao === revisaoConta && id) void retomarDaNuvem();
+  });
+}
+
 const novoId = () => (typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`);
 
 /** grava a execução na tabela privada (sem conta ou sem a tabela, fica só no aparelho) */
 async function sincronizar(e: Execucao, visivel?: boolean) {
   const usuario = useNuvem.getState().usuario?.id;
-  if (!supabase || !usuario) return;
+  if (!supabase || !usuario || contaDoTeste !== usuario) return;
   try {
     await supabase.from("entrelinhas_execucoes").upsert({
       id: e.id,
@@ -77,11 +96,11 @@ async function sincronizar(e: Execucao, visivel?: boolean) {
 
 export async function marcarVisibilidade(execucaoId: string, visivel: boolean) {
   const usuario = useNuvem.getState().usuario?.id;
-  if (!supabase || !usuario) return;
+  if (!supabase || !usuario || contaDoTeste !== usuario) return;
   try {
     // só uma carta exibida por vez
     if (visivel) await supabase.from("entrelinhas_execucoes").update({ visivel: false }).eq("usuario_id", usuario).neq("id", execucaoId);
-    await supabase.from("entrelinhas_execucoes").update({ visivel }).eq("id", execucaoId);
+    await supabase.from("entrelinhas_execucoes").update({ visivel }).eq("id", execucaoId).eq("usuario_id", usuario);
   } catch {
     /* fica só no perfil */
   }
@@ -91,7 +110,8 @@ export async function marcarVisibilidade(execucaoId: string, visivel: boolean) {
 export async function retomarDaNuvem() {
   const s = useEntrelinhas.getState();
   const usuario = useNuvem.getState().usuario?.id;
-  if (!supabase || !usuario || s.execucao || s.resultado) return;
+  if (!supabase || !usuario || contaDoTeste !== usuario || s.execucao || s.resultado) return;
+  const revisao = revisaoConta;
   try {
     const { data } = await supabase
       .from("entrelinhas_execucoes")
@@ -99,6 +119,8 @@ export async function retomarDaNuvem() {
       .eq("usuario_id", usuario)
       .order("criado_em", { ascending: false })
       .limit(5);
+    // Uma resposta que chegou atrasada de outra sessão não pode entrar nesta conta.
+    if (revisao !== revisaoConta || useNuvem.getState().usuario?.id !== usuario || contaDoTeste !== usuario || useEntrelinhas.getState().execucao || useEntrelinhas.getState().resultado) return;
     for (const r of data ?? []) {
       if (r.versao !== VERSAO) continue;
       if (r.estado === "concluida" && r.carta) {

@@ -11,6 +11,7 @@ import { CapaAuto } from "@/components/CapaAuto";
 import { TrocarCapa } from "@/components/TrocarCapa";
 import { BuscarLivro } from "@/components/clube/BuscarLivro";
 import { Roleta, DURACAO_SORTEIO, type SorteioCompartilhado } from "@/components/clube/Roleta";
+import { ResultadoDoSorteio } from "@/components/clube/ResultadoDoSorteio";
 import { metasCom, useClube, nomeCurto } from "@/components/clube/Contexto";
 import { Avatares } from "@/components/clube/Pecas";
 import { Avatar } from "@/components/social/Pessoas";
@@ -273,9 +274,9 @@ export function ProximasDoRodizio() {
 
 // ───────── 1 · escolher ─────────
 
-export function FaseEscolher() {
+export function FaseEscolher({ abrirSugestao = false }: { abrirSugestao?: boolean } = {}) {
   const { clube, sugeridos, membros, jeito, organizo, eu, recarregar, votacao, rodizio } = useClube();
-  const [buscando, setBuscando] = useState<"sugerir" | "escolher" | "meu" | null>(null);
+  const [buscando, setBuscando] = useState<"sugerir" | "escolher" | "meu" | null>(abrirSugestao ? "sugerir" : null);
   const [ate, setAte] = useState(daquiA(3));
   const hojeIso = daquiA(0);
   // na votação: primeiro sugestões, depois votação aberta (com data para acabar, se quiser)
@@ -300,8 +301,21 @@ export function FaseEscolher() {
   const [erro, setErro] = useState<string | null>(null);
   const feitas = useConsulta(() => minhasSugestoesNoMes(clube.id), [clube.id, sugeridos.length]);
   const restam = clube.limite_sugestoes && feitas.dados !== undefined ? Math.max(0, clube.limite_sugestoes - feitas.dados) : null;
+  const verificandoLimite = !!clube.limite_sugestoes && feitas.carregando;
   const nome = (id: string | null) => nomeCurto(membros.find((m) => m.usuario_id === id)?.pessoa.nome) || "alguém";
   const alvo = sugeridos.find((l) => l.id === (jeito === "sorteio" && sorteio ? sorteio.escolhido : escolhido ?? (empatados[0]?.id || sugeridos[0]?.id))) ?? null;
+  const chaveResultado = jeito === "sorteio" && sorteado && sorteio && alvo ? `bookside-sorteio-visto:${eu ?? "visitante"}:${clube.id}:${sorteio.inicio}` : null;
+  const [resultadoAberto, setResultadoAberto] = useState(false);
+  useEffect(() => {
+    if (!chaveResultado) { setResultadoAberto(false); return; }
+    if (buscando || direto) return;
+    try { if (sessionStorage.getItem(chaveResultado)) return; } catch { /* sem armazenamento */ }
+    setResultadoAberto(true);
+  }, [chaveResultado, buscando, direto]);
+  function fecharResultado() {
+    setResultadoAberto(false);
+    if (chaveResultado) { try { sessionStorage.setItem(chaveResultado, "1"); } catch { /* sem armazenamento */ } }
+  }
   // rodízio: o livro da pessoa da vez é o que começa
   const daVez = jeito === "rodizio" && rodizio.vez ? rodizio.escolhas.get(rodizio.vez.usuario_id) ?? null : null;
   const minha = eu ? rodizio.escolhas.get(eu) : undefined;
@@ -461,7 +475,7 @@ export function FaseEscolher() {
   }
 
   return (
-    <Cartao>
+    <Cartao className="!bg-papel !border-bordo/25">
       <p className={rotulo}>Próxima leitura</p>
       <h2 className="mt-1 font-revista text-[24px] leading-tight text-ameixa">
         {etapa === "sugestoes"
@@ -534,27 +548,45 @@ export function FaseEscolher() {
         <p className="mt-4 rounded-xl bg-creme px-4 py-3 text-[13px] text-cinza">Ninguém sugeriu ainda. Que tal sugerir o primeiro?</p>
       )}
 
-      {buscando === "sugerir" ? (
-        <div className="mt-4">
-          <BuscarLivro
-            rotulo="Sugerir um livro"
-            acao="Sugerir"
-            aoFechar={() => setBuscando(null)}
-            aoEscolher={async (livro) => {
-              try {
-                await sugerir(clube.id, livro, "");
-              } catch {
-                throw new Error(clube.limite_sugestoes ? `Cada pessoa pode sugerir ${clube.limite_sugestoes} por mês.` : "Não deu para sugerir agora.");
-              }
-              setBuscando(null);
-              recarregar();
-            }}
-          />
-        </div>
+      {buscando === "sugerir" && etapa !== "aberta" && etapa !== "encerrada" ? (
+        <PainelContextual titulo="Sugerir um livro" aoFechar={() => setBuscando(null)}>
+          {verificandoLimite ? (
+            <p role="status" className="py-6 text-center text-[14px] text-cinza">Verificando seu limite de sugestões…</p>
+          ) : restam === 0 ? (
+            <div className="mt-4 rounded-2xl bg-creme p-4 text-[14px] text-ameixa">
+              <p className="font-semibold">Você atingiu seu limite do mês.</p>
+              <p className="mt-2 text-cinza">Cada pessoa pode sugerir {clube.limite_sugestoes === 1 ? "1 livro" : `${clube.limite_sugestoes} livros`} por mês.</p>
+              {organizo ? <Link href={`/clubes/${clube.id}/ajustes#sugestoes-mensais`} className="mt-3 inline-flex min-h-11 items-center font-semibold text-bordo underline">Alterar limite nas configurações</Link> : null}
+            </div>
+          ) : (
+            <>
+              <p className="mt-2 text-[14px] leading-relaxed text-cinza">Procure um livro e toque em Sugerir para incluí-lo na lista do clube.</p>
+              {restam !== null ? <p className="mt-3 inline-block rounded-full bg-rosa-fundo px-3 py-1.5 text-[12px] font-semibold text-bordo">{restam === 1 ? "1 sugestão restante este mês" : `${restam} sugestões restantes este mês`}</p> : null}
+              <BuscarLivro
+                emPainel
+                rotulo="Buscar por título ou autor"
+                acao="Sugerir"
+                aoFechar={() => setBuscando(null)}
+                aoEscolher={async (livro) => {
+                  try {
+                    await sugerir(clube.id, livro, "");
+                  } catch {
+                    throw new Error(clube.limite_sugestoes ? `Cada pessoa pode sugerir ${clube.limite_sugestoes} por mês.` : "Não deu para sugerir agora.");
+                  }
+                  setBuscando(null);
+                  feitas.recarregar();
+                  recarregar();
+                }}
+              />
+            </>
+          )}
+        </PainelContextual>
       ) : buscando === "escolher" ? (
-        <div className="mt-4">
+        <PainelContextual titulo="Escolher a leitura direto" aoFechar={() => setBuscando(null)}>
+          <p className="mt-2 text-[14px] text-cinza">Escolha o livro para depois definir as datas da leitura.</p>
           <BuscarLivro
-            rotulo="Escolher a leitura direto"
+            emPainel
+            rotulo="Buscar por título ou autor"
             acao="Escolher"
             aoFechar={() => setBuscando(null)}
             aoEscolher={(livro) => {
@@ -562,11 +594,15 @@ export function FaseEscolher() {
               setDireto(livro);
             }}
           />
-        </div>
+        </PainelContextual>
       ) : etapa === "aberta" || etapa === "encerrada" ? null : (
-        <button type="button" disabled={restam === 0} onClick={() => setBuscando("sugerir")} className={`${botaoLeve} mt-4 w-full`}>
-          + Sugerir livro{restam !== null ? (restam === 0 ? " · limite do mês" : ` · ${restam === 1 ? "resta 1" : `restam ${restam}`}`) : ""}
-        </button>
+        <div className="mt-4">
+          <button type="button" disabled={restam === 0 || verificandoLimite} onClick={() => setBuscando("sugerir")} className={botao}>
+            + Sugerir livro
+          </button>
+          {verificandoLimite ? <p role="status" className="mt-2 text-center text-[12px] text-cinza">Verificando limite de sugestões…</p> : restam !== null ? <p className="mt-2 text-center text-[12px] text-cinza">{restam === 0 ? "Você atingiu o limite de sugestões do mês." : restam === 1 ? "1 sugestão restante este mês" : `${restam} sugestões restantes este mês`}</p> : null}
+          {restam === 0 && organizo ? <Link href={`/clubes/${clube.id}/ajustes#sugestoes-mensais`} className="mt-1 flex min-h-10 items-center justify-center text-[12px] font-semibold text-bordo underline">Alterar limite nas configurações</Link> : null}
+        </div>
       )}
 
       {organizo && etapa === "sugestoes" && !buscando ? (
@@ -590,10 +626,19 @@ export function FaseEscolher() {
       {jeito === "sorteio" && sugeridos.length >= 2 && !buscando ? (
         <div className="mt-5 border-t border-linha pt-5">
           <Roleta livros={sorteio ? sorteio.ids.map(id => sugeridos.find(l => l.id === id)!) : sugeridos} sorteio={sorteio} organizo={organizo} aoGirar={() => void girarSorteio()} ocupado={ocupado} />
-          {!organizo && sorteado && alvo ? <div className="mt-4"><LivroEscolhido livro={alvo.livro} legenda="o livro sorteado" /><p className="mt-2 text-center text-[13px] text-cinza">aguardando a confirmação das datas</p></div> : null}
+          {sorteado && alvo ? <div className="mt-4">
+            <LivroEscolhido livro={alvo.livro} legenda="o livro sorteado" />
+            <button type="button" className={`${botao} mt-3`} onClick={() => setResultadoAberto(true)}>Ver resultado do sorteio</button>
+            {!organizo ? <p className="mt-2 text-center text-[13px] text-cinza">aguardando a confirmação das datas</p> : null}
+          </div> : null}
         </div>
       ) : null}
-      {organizo && alvo && !buscando && etapa !== "sugestoes" && (jeito !== "sorteio" || sorteado || sugeridos.length === 1) ? (
+      {resultadoAberto && chaveResultado && alvo && !buscando ? (
+        <ResultadoDoSorteio key={chaveResultado} livro={alvo.livro} clube={clube.nome} organizo={organizo}
+          datas={datas} ocupado={ocupado} datasValidas={datasValidas} erro={erro}
+          confirmar={() => void comecar(alvo)} fechar={fecharResultado} />
+      ) : null}
+      {organizo && alvo && !buscando && etapa !== "sugestoes" && (jeito !== "sorteio" || (!sorteado && sugeridos.length === 1)) ? (
         <div className="mt-5 border-t border-linha pt-4">
           {empatados.length > 1 ? (
             <div className="mb-3">

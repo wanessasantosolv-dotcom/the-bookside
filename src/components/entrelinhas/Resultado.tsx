@@ -18,6 +18,7 @@ import { usePerfil } from "@/lib/perfil-store";
 import { useMeuId } from "@/lib/social";
 
 const MARCA = ["#efc9d1", "#efe1ab", "#dce3bf", "#dce3f5"];
+const MARCA_ESCURA = ["#68304A", "#635021", "#364F2A", "#344E73"];
 const Icone = ({ d }: { d: string }) => (
   <svg aria-hidden viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>
 );
@@ -48,7 +49,7 @@ export function ResultadoCarta({ carta, afinidade, execucaoId, respostas, revela
   const noPerfil = usePerfil((s) => s.cartaLiteraria);
   const atualizar = usePerfil((s) => s.atualizar);
   const tratamento = usePerfil((s) => s.tratamento);
-  const forma = consulta ? formaDaOutra : tratamento;
+  const forma = consulta ? formaDaOutra : noPerfil?.carta === carta ? noPerfil.forma ?? tratamento : tratamento;
   const nome = nomeDaCarta(carta, forma);
   const [confirmar, setConfirmar] = useState(false);
   const [inteira, setInteira] = useState(false);
@@ -59,7 +60,7 @@ export function ResultadoCarta({ carta, afinidade, execucaoId, respostas, revela
   const [meusDaCarta, setMeusDaCarta] = useState<Record<string, string> | null>(null);
   const [erroDesafio, setErroDesafio] = useState(false);
   const aberta = fase === "aberta";
-  const temCarta = useEntrelinhas((s) => !!s.resultado);
+  const temCarta = useEntrelinhas((s) => !!s.resultado) || ehCarta(noPerfil?.carta);
   const jaGuardada = noPerfil?.carta === carta;
   const dupla = useMemo(() => duplaDaCarta(carta, consulta ? undefined : respostas), [carta, consulta, respostas]);
   const d = DESAFIO_DA_CARTA[carta];
@@ -121,7 +122,7 @@ export function ResultadoCarta({ carta, afinidade, execucaoId, respostas, revela
               <p className="mt-2 font-revista text-[20px] leading-[1.35] text-bordo italic text-center text-balance sm:text-left">{c.assinatura}</p>
               <p id="leitura-da-carta" className={`mt-4 text-[15px] leading-[1.75] text-ameixa ${inteira ? "" : "line-clamp-3"}`}>
                 {partesDoGrifo(carta).map((x, i) => x.grifo ? (
-                  <mark key={i} className={css.grifo} style={{ "--m": MARCA[Math.floor(i / 2) % 4], "--d": `${(revelar ? 1.4 : 0.35) + Math.floor(i / 2) * 0.28}s` } as CSSProperties}>{x.texto}</mark>
+                  <mark key={i} className={css.grifo} style={{ "--m": MARCA[Math.floor(i / 2) % 4], "--m-escuro": MARCA_ESCURA[Math.floor(i / 2) % 4], "--d": `${(revelar ? 1.4 : 0.35) + Math.floor(i / 2) * 0.28}s` } as CSSProperties}>{x.texto}</mark>
                 ) : x.texto)}
               </p>
               <button type="button" aria-expanded={inteira} aria-controls="leitura-da-carta" onClick={() => setInteira((v) => !v)} className="mt-1 min-h-10 text-[14px] font-semibold text-bordo">{inteira ? "mostrar menos" : "continuar lendo"}</button>
@@ -176,9 +177,9 @@ export function ResultadoCarta({ carta, afinidade, execucaoId, respostas, revela
               </section>
             </>
           )}
-          <footer className="mt-8 flex items-center justify-center gap-6 text-[14px]">
+          <footer className="mx-auto mt-10 flex w-full max-w-[440px] flex-col items-center gap-2 border-t border-linha pt-5 text-[14px]">
+            <BotaoLink href="/inicio">voltar ao início</BotaoLink>
             {consulta ? null : <button type="button" disabled={revelar} onClick={refazer} className="min-h-11 text-cinza underline underline-offset-4 disabled:opacity-50">refazer o teste</button>}
-            <Link href="/inicio" className="flex min-h-11 items-center font-semibold text-bordo">voltar ao início</Link>
           </footer>
         </div> : null}
       </div>

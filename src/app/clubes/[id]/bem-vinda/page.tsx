@@ -37,7 +37,7 @@ function CapaExemplo({ indice, largura = 44 }: { indice: number; largura?: numbe
 function Ilustracao({ src, cor }: { src: string; cor: string }) {
   return <div className="relative grid h-[180px] w-full place-items-center overflow-hidden rounded-[26px]" style={{ background: cor }}>
     {/* eslint-disable-next-line @next/next/no-img-element */}
-    <img src={src} alt="" className="h-[90%] max-w-[90%] object-contain" />
+    <img src={src} alt="" className="absolute inset-0 m-auto h-[85%] w-[90%] object-contain" />
   </div>;
 }
 
@@ -212,7 +212,7 @@ export default function BemVindaPage() {
         <Lamina key={tela} cor="#E4DCEF" aba="ranking do clube" titulo={<>cada leitura faz seu <em>cometa avançar.</em></>} texto="Pontue lendo e participando do clube: terminar livros, mandar recados, avaliar e sugerir leituras. Suas leituras pessoais e sequências também contam. Acompanhe a corrida por semana, mês ou ano." seguir={seguir} visual={<RankingDemo />} />
       ) : tela === "lidos" ? (
         <section className="mt-6">
-          <div className="mb-5"><Ilustracao src="/celebracoes/livro.webp" cor="#F2CCD3" /></div>
+          <div className="mb-5"><Ilustracao src="/retro/pilha.webp" cor="#F3E5DC" /></div>
           <h1 className={titulo}>vocês já leram <em className="font-normal">juntos antes?</em></h1>
           <p className="mt-1.5 text-[14px] leading-relaxed text-cinza">Adicione os livros que o clube já leu e a estante começa com a história de vocês. Depois, cada pessoa dá a sua nota.</p>
           {jaLemos.length ? (

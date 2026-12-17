@@ -29,6 +29,26 @@ const base = `http://127.0.0.1:${process.env.BOOKSIDE_TEST_PORT ?? 4317}`;
     await page.getByText("Piranesi",{exact:true}).first().waitFor();
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     console.log("OK descoberta direta no celular (catálogo fictício)");
+    // O menu principal é independente da área de conteúdo que rola.
+    const menu = page.getByRole("navigation", { name: "Principal" });
+    await menu.waitFor();
+    assert.equal(await menu.locator("xpath=ancestor::main").count(), 0);
+    await page.evaluate(() => {
+      const espaco = document.createElement("div");
+      espaco.id = "teste-menu-rolagem";
+      espaco.style.cssText = "height:1500px;flex:none";
+      document.querySelector("main").append(espaco);
+    });
+    const antes = await menu.boundingBox();
+    await page.evaluate(() => window.scrollTo(0, 700));
+    await page.waitForFunction(() => window.scrollY > 100);
+    const depois = await menu.boundingBox();
+    assert(antes && depois && Math.abs(antes.y - depois.y) < 1 && Math.abs(antes.x - depois.x) < 1);
+    await page.evaluate(() => {
+      document.querySelector("#teste-menu-rolagem")?.remove();
+      window.scrollTo(0, 0);
+    });
+    console.log("OK menu fixo durante a rolagem no celular");
     // Jornada: ano escolhido, livros sem sobreposição e acesso ao detalhe.
     await page.goto(`${base}/numeros?ano=2025`);
     const resumo = page.locator("[data-jornada-ano]");
@@ -130,6 +150,13 @@ const base = `http://127.0.0.1:${process.env.BOOKSIDE_TEST_PORT ?? 4317}`;
     for (let i=1;i<=etapas;i++) {
       await cadastro.getByText(`${i} de ${etapas}`,{exact:true}).waitFor();
       assert(await cadastro.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      if (i === 2) {
+        const topo = await cadastro.locator("[data-foco-demo-topo]").boundingBox();
+        const arte = await cadastro.locator("[data-foco-demo-arte]").boundingBox();
+        const controles = await cadastro.locator("[data-foco-demo-controles]").boundingBox();
+        assert(topo && arte && controles && topo.y + topo.height <= arte.y + 1 && arte.y + arte.height <= controles.y + 1, "o mascote não pode cobrir o título nem o cronômetro");
+      }
+      if (i === 4) await cadastro.getByAltText("o livreiro na biblioteca de livros coloridos").waitFor();
       if (i<etapas) await cadastro.getByRole("button",{name:"próximo",exact:true}).click();
     }
     await cadastro.getByRole("button",{name:"voltar",exact:true}).click();

@@ -118,7 +118,7 @@ html {
   /* altura do menu inferior fixo (o AppShell define quando ele aparece) */
   --altura-menu: 0px;
   /* o menu de baixo flutua rente ao indicador do iPhone, sem subir a barra inteira */
-  --menu-baixo: max(12px, calc(env(safe-area-inset-bottom, 0px) - 14px));
+  --menu-baixo: max(12px, calc(env(safe-area-max-inset-bottom, env(safe-area-inset-bottom, 0px)) - 14px));
   /* o que ocupa o alto das telas (a marca, no computador; o AppShell define) */
   --topo: 0px;
 }
@@ -217,9 +217,8 @@ html[data-modo="escuro"] .acc-web-tema { --acc-web: color-mix(in srgb, var(--acc
 }
 html[data-modo="escuro"] .jornada-tema { --acc: color-mix(in srgb, var(--acc-base) 45%, #f2efe7); }
 
-/* o logo bordô fica creme no modo escuro (menos nas artes de compartilhar, que escolhem a cor do logo sozinhas) */
-html[data-modo="escuro"] img[src$="wordmark-bordo.png"]:not([data-fixa]),
-html[data-tema-escuro] img[src$="wordmark-bordo.png"]:not([data-fixa]) { content: url("/brand/wordmark-creme.png"); }
+/* Temas escuros de páginas que não usam a aparência global. */
+html[data-tema-escuro]:not([data-modo="escuro"]) img[src$="wordmark-bordo.png"]:not([data-fixa]) { content: url("/brand/wordmark-creme.png"); }
 
 /* os desenhos das capas, com fundo escuro */
 
@@ -680,9 +679,11 @@ div:has(> main [data-topo-inicial]) { --topo: 0px; }
 .lombada-sobe { animation: lombada-sobe .6s ease both; }
 @media (prefers-reduced-motion: reduce) { .lombada-sobe { animation: none; } }
 
-/* Wordmark institucional: preserva o desenho e a transparência da marca. */
+/* Logo amarelo-claro (#FFEAB6) no escuro. Filtros CSS nativos mantêm
+   a transparência da marca no Safari, sem filtros SVG externos.
+   As artes compartilháveis continuam usando a própria paleta. */
 html[data-modo="escuro"] img[src*="/brand/wordmark-"]:not([data-fixa]) {
-  filter: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='butter' color-interpolation-filters='sRGB'%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 1 0 0 0 0 .91372549 0 0 0 0 .70980392 0 0 0 1 0'/%3E%3C/filter%3E%3C/svg%3E#butter");
+  filter: brightness(0) invert(79.67%) sepia(75.73%) saturate(127.06%);
 }
 
 /* Títulos de tela: todos na fonte da jornada (Manrope, peso médio), em qualquer tema.
@@ -699,22 +700,27 @@ html[data-modo="escuro"] img[src*="/brand/wordmark-"]:not([data-fixa]) {
 body:has([data-sem-mais]) [data-botao-mais] { display: none; }
 
 
-/* menu inferior em vidro: translúcido, desfoca o que passa por trás e tem brilho na borda */
-.menu-vidro{
-  background:linear-gradient(180deg,rgba(255,255,255,.62),rgba(255,248,244,.42));
-  -webkit-backdrop-filter:blur(22px) saturate(1.8);
-  backdrop-filter:blur(22px) saturate(1.8);
-  border:1px solid rgba(255,255,255,.65);
-  box-shadow:0 10px 30px -10px rgba(56,30,37,.35),0 1px 0 rgba(255,255,255,.8) inset,0 -1px 0 rgba(255,255,255,.25) inset;
-  transform:translateZ(0);
+/* Menu inferior em vidro: a caixa fixa não recebe transform nem filter.
+   O efeito fica numa superfície interna para evitar saltos durante a rolagem no WebKit. */
+.menu-vidro::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(180deg,rgba(255,255,255,.62),rgba(255,248,244,.42));
+  -webkit-backdrop-filter: blur(22px) saturate(1.8);
+  backdrop-filter: blur(22px) saturate(1.8);
+  border: 1px solid rgba(255,255,255,.65);
+  box-shadow: 0 10px 30px -10px rgba(56,30,37,.35),0 1px 0 rgba(255,255,255,.8) inset,0 -1px 0 rgba(255,255,255,.25) inset;
 }
-html[data-modo="escuro"] .menu-vidro{
-  background:linear-gradient(180deg,rgba(60,56,50,.55),rgba(24,22,20,.5));
-  border-color:rgba(255,255,255,.14);
-  box-shadow:0 12px 32px -10px rgba(0,0,0,.7),0 1px 0 rgba(255,255,255,.18) inset;
+html[data-modo="escuro"] .menu-vidro::before {
+  background: linear-gradient(180deg,rgba(60,56,50,.55),rgba(24,22,20,.5));
+  border-color: rgba(255,255,255,.14);
+  box-shadow: 0 12px 32px -10px rgba(0,0,0,.7),0 1px 0 rgba(255,255,255,.18) inset;
 }
-@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
-  .menu-vidro{background:var(--color-creme-quente,#f6eadf)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
+  .menu-vidro::before { background: var(--color-creme-quente,#f6eadf); }
 }
 
 /* passeio e cadastro: animações dos mocks */

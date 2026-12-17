@@ -5,14 +5,15 @@ import { createPortal, flushSync } from "react-dom";
 import { montarPdf, type PaginaPdf } from "@/lib/pdf-simples";
 import { CapaLivro } from "@/components/CapaLivro";
 import { ADESIVOS, AdesivoJournal, WASHIS, CORES_WASHI, washiFundo } from "@/components/caderno/Adesivos";
-import { Alcas, FolhaCaderno, ItemColado, JournalMiniatura, FONTE_MAO, LARGURA, type Contexto } from "@/components/caderno/Folha";
+import { FolhaCaderno, ItemColado, JournalMiniatura, FONTE_MAO, type Contexto } from "@/components/caderno/Folha";
 import { Voltar } from "@/components/Voltar";
 import { subirImagem } from "@/lib/armazenamento";
-import { CAPAS, CORES_DE_PAPEL, CORES_POSTIT, TIPOS_DE_PAPEL, papelDe, MESES, MOLDURAS, BINGO_JOURNAL, MODELOS_JOURNAL, type MolduraFoto, type ModeloJournal, type PaginaJournal, anosDoCaderno, capaDe, dataAMao, leiturasDoAno, leiturasDoMes, montarFolhas, type CapaCaderno, type Colado, type Folha, type Leitura, type PreferenciasCaderno } from "@/lib/caderno";
+import { CAPAS, CORES_DE_PAPEL, CORES_POSTIT, TIPOS_DE_PAPEL, papelDe, MESES, MOLDURAS, BINGO_JOURNAL, MODELOS_JOURNAL, type MolduraFoto, type ModeloJournal, type PaginaJournal, anosDoCaderno, capaDe, dataAMao, leiturasDoAno, leiturasDoMes, montarFolhas, type Colado, type Folha, type Leitura, type PreferenciasCaderno } from "@/lib/caderno";
 import { corDoLivro } from "@/lib/cores";
 import { reduzirImagem } from "@/lib/imagem";
 import { usePerfil, type LivroSalvo } from "@/lib/perfil-store";
 import css from "./caderno.module.css";
+import { pano, panoCapa, ItensCapa, estiloEtiqueta, textoEtiqueta, ETIQUETA_COR, ETIQUETA_LETRA } from "./CapaCaderno";
 import { tituloLimpo } from "@/lib/titulo-limpo";
 
 /*
@@ -23,43 +24,6 @@ import { tituloLimpo } from "@/lib/titulo-limpo";
 
 const SEGMENTOS = 12;
 const semMovimento = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-const padraoCapa = (e?: PreferenciasCaderno["estampa"]) => {
-  const desenho=e==="estrelas"?'<path d="M16 4l2.8 8.2L27 15l-8.2 2.8L16 26l-2.8-8.2L5 15l8.2-2.8z" fill="#f1dfa0"/><path d="M34 30l1.4 4.6L40 36l-4.6 1.4L34 42l-1.4-4.6L28 36l4.6-1.4z" fill="#f1dfa0"/>':e==="flores"?'<g fill="#ecaabb"><ellipse cx="15" cy="8" rx="4" ry="6"/><ellipse cx="22" cy="15" rx="6" ry="4"/><ellipse cx="15" cy="22" rx="4" ry="6"/><ellipse cx="8" cy="15" rx="6" ry="4"/></g><circle cx="15" cy="15" r="3.5" fill="#f1dfa0"/><path d="M29 34q-8-12-13-3 6 6 13 3m0 0q9-11 13-3-6 7-13 3" fill="#a9b593"/>':e==="bolinhas"?'<circle cx="12" cy="12" r="5" fill="#ffffff" fill-opacity=".55"/><circle cx="35" cy="35" r="5" fill="#ffffff" fill-opacity=".55"/>':e==="noite"?'<circle cx="8" cy="10" r="1.6" fill="#f1dfa0"/><circle cx="30" cy="22" r="1.2" fill="#f1dfa0"/><circle cx="18" cy="38" r="1.4" fill="#f1dfa0"/><circle cx="40" cy="6" r="1" fill="#f1dfa0"/>':"";
-  return desenho?'url("data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="46" height="46" viewBox="0 0 46 46">'+desenho+'</svg>')+'")':null;
-};
-const pano = (c: CapaCaderno, e?: PreferenciasCaderno["estampa"]): CSSProperties => {
-  const desenho=padraoCapa(e);
-  const tecido="url(/caderno/pano.webp)";
-  if(e==="listras")return {backgroundColor:c.fundo,backgroundImage:"repeating-linear-gradient(90deg,#ffffff38 0 9px,transparent 9px 18px),"+tecido,backgroundBlendMode:"normal,soft-light"};
-  if(e==="aquarela")return {backgroundColor:c.fundo,backgroundImage:"linear-gradient(160deg,#f5a5c6cc,#fbdb91aa 55%,#99bfe4cc),"+tecido,backgroundBlendMode:"normal,soft-light"};
-  return {backgroundColor:c.fundo,backgroundImage:desenho?desenho+","+tecido:e==="quadriculada"?"repeating-linear-gradient(90deg,#ffffff30 0 12px,transparent 12px 24px),repeating-linear-gradient(0deg,#ffffff30 0 12px,transparent 12px 24px),"+tecido:tecido,backgroundBlendMode:desenho?"normal,soft-light":e==="quadriculada"?"normal,normal,soft-light":"soft-light",backgroundSize:desenho?"46px 46px,auto":undefined};
-};
-/** a capa: foto da galeria, se houver, senão cor e estampa */
-export const panoCapa = (p: PreferenciasCaderno, c: CapaCaderno = capaDe(p.capa)): CSSProperties =>
-  p.capaImagem ? { backgroundColor: c.fundo, backgroundImage: `url("${p.capaImagem}")`, backgroundSize: "cover", backgroundPosition: "center" } : pano(c, p.estampa);
-const TAMANHO_NA_CAPA: Record<Colado["tipo"], number> = { estrela: 20, adesivo: 22, fita: 44, bilhete: 38, simbolo: 18, foto: 46, texto: 54 };
-/** o que foi colado por cima da capa; `sel` só existe na tela de edição */
-export function ItensCapa({ itens, sel }: { itens?: Colado[]; sel?: string | null }) {
-  return (
-    <>
-      {(itens ?? []).map((c) => (
-        <div key={c.id} data-colado={c.id} data-r={c.r} className={css.colado} style={{ left: `${c.x}%`, top: `${c.y}%`, rotate: `${c.r}deg`, width: `${c.tamanho ?? TAMANHO_NA_CAPA[c.tipo]}cqw`, containerType: c.tipo === "texto" || c.tipo === "bilhete" ? "inline-size" : undefined, zIndex: sel === c.id ? 6 : 4 }}>
-          <ItemColado c={c} editando={sel !== undefined} />
-          {sel === c.id ? <Alcas /> : null}
-        </div>
-      ))}
-    </>
-  );
-}
-const ETIQUETA_COR = { creme: ["#f9f6ee", "#75132c"], rosa: ["#f6d2de", "#5c1330"], manteiga: ["#fbe9b0", "#5a3a12"], azul: ["#d3dcf2", "#25305a"], vinho: ["#75132c", "#fbeedd"] } as const;
-const ETIQUETA_LETRA = { serifa: "var(--font-fraunces), Georgia, serif", manuscrita: "var(--mao), cursive", moderna: "var(--font-manrope), sans-serif" } as const;
-const ETIQUETA_LUGAR = { cima: "14%", meio: "30%", baixo: "52%" } as const;
-export const textoEtiqueta = (prefs: PreferenciasCaderno, ano: string) => ({ nome: prefs.nome?.trim() || "caderno de leitura", sub: prefs.semSubtitulo ? "" : prefs.subtitulo?.trim() || ano });
-export function estiloEtiqueta(prefs: PreferenciasCaderno): CSSProperties {
-  const e = prefs.etiqueta ?? {};
-  const [fundo, cor] = ETIQUETA_COR[e.cor ?? "creme"];
-  return { background: fundo, color: cor, fontFamily: ETIQUETA_LETRA[e.letra ?? "serifa"], top: ETIQUETA_LUGAR[e.lugar ?? "meio"] };
-}
 
 const KIT: { tipo: Colado["tipo"]; cor: string; nome: string }[] = [
   { tipo: "estrela", cor: "#FBDB91", nome: "estrela manteiga" },
@@ -516,7 +480,7 @@ export function Caderno() {
           </button>
           <span className="relative"><button type="button" aria-label="Mais opções do caderno" aria-expanded={menuTopo} onClick={() => setMenuTopo((v) => !v)} className="text-xl leading-none">⋯</button>
             {menuTopo ? <span role="menu" className="absolute right-0 top-full z-30 mt-1 grid min-w-[190px] gap-0.5 rounded-2xl border border-linha bg-creme-quente p-1.5 text-left shadow-[0_10px_24px_#0003]">
-              {([["Ver a capa", () => { setVerCapa(true); setColando(false); }], ["Editar a capa", () => setPainel({ tipo: "personalizar" })], ["Papel das páginas", () => setPainel({ tipo: "papel" })], [prefs.publico ? "Esconder do meu perfil" : "Mostrar no meu perfil", () => salvar({ publico: prefs.publico ? undefined : true })], ["Organizar páginas", () => setPainel({ tipo: "paginas" })]] as const).map(([t, fn]) => <button key={t} type="button" role="menuitem" onClick={() => { setMenuTopo(false); fn(); }} className="min-h-11 rounded-xl px-3 text-left text-[15px] font-medium text-bordo hover:bg-bordo/5">{t}</button>)}
+              {([["Ver a capa", () => { setVerCapa(true); setColando(false); }], ["Editar a capa", () => setPainel({ tipo: "personalizar" })], ["Papel das páginas", () => setPainel({ tipo: "papel" })], [prefs.publico ? "Esconder do meu perfil" : "Mostrar no meu perfil", () => salvar({ publico: !prefs.publico })], ["Organizar páginas", () => setPainel({ tipo: "paginas" })]] as const).map(([t, fn]) => <button key={t} type="button" role="menuitem" onClick={() => { setMenuTopo(false); fn(); }} className="min-h-11 rounded-xl px-3 text-left text-[15px] font-medium text-bordo hover:bg-bordo/5">{t}</button>)}
             </span> : null}</span>
         </span>
       </div>
@@ -951,7 +915,7 @@ function Personalizar({ prefs, salvar, fechar, pdf, gerando }: { prefs: Preferen
           <p className="text-[14px] text-ameixa">Guarde o caderno inteiro em um arquivo, uma folha por página.</p>
           <button type="button" onClick={pdf} disabled={gerando} className={`${BOTAO} mt-4`}>{gerando ? "Gerando o PDF…" : "Salvar em PDF"}</button>
         </>) : null}
-        <p className="mt-6 text-[12px] text-cinza">O caderno é privado e acompanha a sua conta em todos os aparelhos.</p>
+        <p className="mt-6 text-[12px] text-cinza">{prefs.publico ? "Seu caderno aparece no perfil. As anotações particulares de cada livro continuam privadas." : "Seu caderno é privado e acompanha sua conta em todos os aparelhos."}</p>
       </div>
     </div>
   );

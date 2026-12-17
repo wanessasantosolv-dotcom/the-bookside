@@ -182,7 +182,7 @@ function useMinhaVez(): { texto: string; alvo: string } | { feito: string } | nu
   if (fase === "escolher") {
     if (jeito === "rodizio") return rodizio.escolhas.has(eu) ? { feito: "Seu livro está escolhido" } : { texto: "Escolher meu livro", alvo: "minha-acao" };
     if (jeito === "votacao" && votacao.aberta) return sugeridos.some((l) => l.votos.some((v) => v.usuario_id === eu)) ? { feito: "Você votou" } : { texto: "Votar", alvo: "minha-acao" };
-    return sugeridos.some((l) => l.sugerido_por === eu) ? { feito: "Sua sugestão está lá" } : { texto: "Sugerir livro", alvo: "minha-acao" };
+    return sugeridos.some((l) => l.sugerido_por === eu) ? { feito: "Sua sugestão foi enviada" } : { texto: "Sugerir livro", alvo: "minha-acao" };
   }
   if (fase === "lendo") {
     const p = progresso.find((x) => x.usuario_id === eu);
@@ -205,12 +205,14 @@ function irPara(id: string) {
  * é a sua vez. O que ele abre (marcar página, votar, nota…) aparece logo abaixo.
  */
 export function BlocoDaFase({ junto = false, marcos = [], aoMarco }: { junto?: boolean; marcos?: MarcoSpoiler[]; aoMarco?: (m: MarcoSpoiler) => void }) {
-  const { fase, lendo, membros, progresso, eu, organizo, clube, jeito } = useClube();
+  const { fase, lendo, membros, progresso, eu, organizo, clube, jeito, votacao } = useClube();
   const frases = useFrases();
   const medida = useMedida();
   const vez = useMinhaVez();
   const [aberto, setAberto] = useState(false);
+  const [abrirSugestao, setAbrirSugestao] = useState(false);
   const [ajustando, setAjustando] = useState(false);
+  useEffect(() => { if (fase !== "escolher") setAbrirSugestao(false); }, [fase]);
   // links de fora (novidades, bem-vinda) chegam já com o painel aberto
   useEffect(() => {
     if (window.location.hash === "#minha-acao") setAberto(true);
@@ -238,10 +240,16 @@ export function BlocoDaFase({ junto = false, marcos = [], aoMarco }: { junto?: b
       ].filter(Boolean).join(" · ")
     : "";
   const agendado = !!livro?.iniciado_em && livro.iniciado_em.slice(0, 10) > new Date().toLocaleDateString("sv-SE");
-  const texto = vez && !("feito" in vez) ? vez.texto.toLowerCase() : "ver detalhes";
+  const sugerirDireto = fase === "escolher" && vez && !("feito" in vez) && vez.texto === "Sugerir livro";
+  const texto = fase === "escolher" && aberto ? "ocultar detalhes" : vez && !("feito" in vez) ? vez.texto.toLowerCase() : fase === "escolher" && jeito !== "rodizio" ? jeito === "votacao" && votacao.aberta ? "ver votação" : "ver sugestões" : "ver detalhes";
+  function abrirAcao() {
+    if (fase === "encontro") return irPara("encontro");
+    setAbrirSugestao(!aberto && !!sugerirDireto);
+    setAberto(!aberto);
+  }
   const botao = (
-    <button type="button" aria-expanded={fase === "encontro" ? undefined : aberto} onClick={() => (fase === "encontro" ? irPara("encontro") : setAberto((v) => !v))} className="inline-flex min-h-11 items-center gap-2 rounded-pill bg-bordo px-5 text-[14px] font-bold text-creme">
-      <Estrela7 className="size-3.5" />
+    <button type="button" aria-expanded={fase === "encontro" ? undefined : aberto} aria-controls={aberto && fase !== "encontro" ? "minha-acao" : undefined} onClick={abrirAcao} className="inline-flex min-h-11 items-center gap-2 rounded-pill bg-bordo px-5 text-[14px] font-bold text-creme">
+      {fase === "escolher" && (aberto || !sugerirDireto) ? <span aria-hidden className={`text-[16px] leading-none ${aberto ? "rotate-180" : ""}`}>⌄</span> : <Estrela7 className="size-3.5" />}
       {texto}
     </button>
   );
@@ -285,15 +293,17 @@ export function BlocoDaFase({ junto = false, marcos = [], aoMarco }: { junto?: b
           <div className="py-3 text-center">
             <p style={{ fontStyle: "normal" }} className="nome-do-clube text-[22px] leading-tight">{frases.agora}</p>
             <p className="mx-auto mt-1 mb-3 max-w-[36ch] text-[13px] text-cinza">{frases.depois}</p>
-            {feito}
-            {botao}
+            <div className="flex flex-col items-center gap-3">
+              {feito}
+              {botao}
+            </div>
           </div>
         )}
       </section>
       {/* o que o botão abre vem num cartão claro, logo abaixo do livro */}
       {painel ? (
         <div id="minha-acao" className="scroll-mt-24 space-y-3 border-b border-linha p-3.5">
-          {fase === "escolher" ? <FaseEscolher /> : null}
+          {fase === "escolher" ? <FaseEscolher abrirSugestao={abrirSugestao} /> : null}
           {fase === "lendo" && lendo ? <MeuProgresso l={lendo} /> : null}
           {fase === "fechar" ? <FaseFechar /> : null}
         </div>

@@ -224,6 +224,7 @@ function PerfilDela({ usuario, onPapel }: { usuario: string; onPapel: (papel?: s
   const p = {
     ...perfilInicial,
     ...pessoa.dados,
+    caderno: consulta.carregando || pessoa.usuario !== usuario ? {} : pessoa.dados.caderno ?? {},
     nome: pessoa.nome ?? "",
     usuario: pessoa.usuario ?? "",
     // a foto é uma coluna à parte, não vem dentro de `dados`

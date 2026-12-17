@@ -103,15 +103,16 @@ function FocoAnimado() {
   const falta = 25 * 60 - seg;
   const rel = `${String(Math.floor(falta / 60)).padStart(2, "0")}:${String(falta % 60).padStart(2, "0")}`;
   return (
-    <div className="relative min-h-[430px] w-full flex-1 overflow-hidden rounded-[22px] bg-[#FDEFE3] text-ameixa">
-      <div className="flex items-center gap-2 px-4 pt-4">
-        <span className="grid size-8 place-items-center rounded-full border border-linha bg-white/70 text-bordo">‹</span>
-        <span className="font-revista text-[19px] text-bordo">modo foco ✸</span>
+    <div className="relative flex min-h-[430px] w-full flex-1 flex-col overflow-hidden rounded-[22px] bg-[#FDEFE3] text-ameixa">
+      <div data-foco-demo-topo className="relative z-10 flex flex-none items-center gap-2 px-4 pt-4 pb-2">
+        <span className="grid size-8 flex-none place-items-center rounded-full border border-linha bg-white/70 text-bordo">‹</span>
+        <span className="font-revista text-[19px] leading-snug text-bordo">modo foco ✸</span>
       </div>
-      <div className="relative mx-auto mt-10 h-[200px] w-[92%] scale-[1.6]">
-        <Image src="/foco/sem-janela/dia/lendo.webp" alt="mascote lendo no modo foco" fill sizes="340px" className="object-contain" />
+      {/* A imagem ocupa só o espaço do mascote. Seu zoom nunca encobre o título nem os controles. */}
+      <div data-foco-demo-arte className="relative isolate mx-auto min-h-[190px] w-full flex-1 overflow-hidden">
+        <Image src="/foco/sem-janela/dia/lendo.webp" alt="mascote lendo no modo foco" fill sizes="340px" className="scale-[1.6] object-contain" />
       </div>
-      <div className="absolute inset-x-0 bottom-3 text-center">
+      <div data-foco-demo-controles className="relative z-10 flex-none pt-2 pb-3 text-center">
         <div className="font-revista text-[58px] leading-none text-bordo tabular-nums">{rel}</div>
         <div className="mt-1 text-[11px] text-cinza">de 25 minutos</div>
         <div className="mx-auto mt-2.5 h-1 w-[70%] rounded-full bg-linha"><div className="h-1 rounded-full bg-bordo transition-[width] duration-1000 ease-linear" style={{ width: `${2 + ((seg % 90) / 90) * 96}%` }} /></div>
@@ -131,23 +132,31 @@ function LivreiroAnimado() {
   const escolheu = t >= 3, achou = t >= 6;
   const opcoes = ["romance de amor", "fantasia", "leve e divertido", "suspense"];
   return (
-    <div className="relative min-h-[430px] w-full flex-1 overflow-hidden rounded-[22px] bg-[#F7E3D0]">
-      <Image src="/biblioteca/buscando.webp" alt="o livreiro, um gato, escolhendo livros na estante" fill sizes="360px" className="object-cover object-[50%_32%]" priority />
-      <span className={`absolute top-3 right-3 max-w-[64%] rounded-[14px_14px_3px_14px] bg-creme px-3 py-1.5 text-[12px] font-semibold text-ameixa shadow-md transition-all duration-500 ${escolheu ? "translate-y-0 opacity-100" : "translate-y-2 opacity-0"}`}>quero algo leve e divertido</span>
-      <div className={`absolute inset-x-0 bottom-0 rounded-t-[20px] bg-creme p-3.5 shadow-[0_-6px_20px_#2a0b1540] transition-transform duration-700 ${achou ? "translate-y-[58%]" : ""}`}>
-        <p className="font-revista text-[16px] text-ameixa">o que você quer ler?</p>
-        <div className="mt-2.5 flex flex-wrap gap-1.5">
-          {opcoes.map((o) => (
-            <span key={o} className={`rounded-full border px-3 py-1.5 text-[12px] font-semibold transition-colors duration-300 ${escolheu && o === "leve e divertido" ? "border-bordo bg-bordo text-creme" : "border-linha bg-creme-quente text-bordo"}`}>{o}</span>
-          ))}
-        </div>
-        <div className="mt-2.5 h-9 rounded-full border border-linha bg-creme-quente px-3 text-[12px] leading-9 text-cinza">ou peça do seu jeito</div>
+    <div className="relative flex min-h-[430px] w-full flex-1 flex-col overflow-hidden rounded-[22px] bg-[#F7E3D0]">
+      <div className="relative min-h-[238px] flex-1 overflow-hidden bg-[#F9BFCE]">
+        <Image src="/biblioteca/sala-rosa-pensando.webp" alt="o livreiro na biblioteca de livros coloridos" fill sizes="(min-width: 1024px) 480px, 360px" className="object-cover object-[50%_62%]" priority />
+        <Image src="/biblioteca/sala-rosa-buscando.webp" alt="" aria-hidden fill sizes="(min-width: 1024px) 480px, 360px" className={`object-cover object-[50%_62%] transition-opacity duration-500 ${escolheu && !achou ? "opacity-100" : "opacity-0"}`} />
+        <span className={`absolute top-3 right-3 max-w-[64%] rounded-[14px_14px_3px_14px] bg-creme px-3 py-1.5 text-[12px] font-semibold text-ameixa shadow-md transition-all duration-500 ${escolheu ? "translate-y-0 opacity-100" : "translate-y-2 opacity-0"}`}>quero algo leve e divertido</span>
       </div>
-      <div className={`absolute inset-x-3 bottom-3 transition-all duration-700 ${achou ? "translate-y-0 opacity-100" : "translate-y-6 opacity-0"}`}>
-        <p className="mb-2 w-fit rounded-[14px_14px_14px_3px] bg-bordo px-3 py-1.5 text-[12px] font-semibold text-creme shadow-md">separei 3 para você ✦</p>
-        <div className="flex justify-center gap-3 rounded-[16px] bg-creme p-3">
-          {[["Piranesi", "#52664e"], ["O avesso da pele", "#b75a6b"], ["A biblioteca da meia-noite", "#35466c"]].map(([ti, c], k) => <span key={ti} className="animate-subir" style={atraso(k)}><Capa titulo={ti} cor={c} w={64} /></span>)}
-        </div>
+      <div className="relative z-10 flex min-h-[170px] flex-none flex-col justify-center rounded-t-[20px] bg-creme p-3.5 shadow-[0_-6px_20px_#2a0b151a]">
+        {achou ? (
+          <div className="motion-safe:animate-subir">
+            <p className="mb-2 w-fit rounded-[14px_14px_14px_3px] bg-bordo px-3 py-1.5 text-[12px] font-semibold text-creme">separei 3 para você ✦</p>
+            <div className="flex justify-center gap-3">
+              {[["Piranesi", "#52664e"], ["O avesso da pele", "#b75a6b"], ["A biblioteca da meia-noite", "#35466c"]].map(([ti, c], k) => <span key={ti} className="motion-safe:animate-subir" style={atraso(k)}><Capa titulo={ti} cor={c} w={54} /></span>)}
+            </div>
+          </div>
+        ) : (
+          <>
+            <p className="font-revista text-[16px] text-ameixa">o que você quer ler?</p>
+            <div className="mt-2.5 flex flex-wrap gap-1.5">
+              {opcoes.map((o) => (
+                <span key={o} className={`rounded-full border px-3 py-1.5 text-[12px] font-semibold transition-colors duration-300 ${escolheu && o === "leve e divertido" ? "border-bordo bg-bordo text-creme" : "border-linha bg-creme-quente text-bordo"}`}>{o}</span>
+              ))}
+            </div>
+            <div className="mt-2.5 h-9 rounded-full border border-linha bg-creme-quente px-3 text-[12px] leading-9 text-cinza">ou peça do seu jeito</div>
+          </>
+        )}
       </div>
     </div>
   );

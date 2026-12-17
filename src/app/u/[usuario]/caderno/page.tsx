@@ -12,14 +12,14 @@ import type { LivroSalvo } from "@/lib/perfil-store";
 export default function CadernoDelaPage() {
   const usuario = String(useParams<{ usuario: string }>().usuario ?? "");
   const consulta = useConsulta(() => perfilPorUsuario(usuario), [usuario]);
-  const pessoa = consulta.dados;
+  const pessoa = consulta.dados?.usuario === usuario ? consulta.dados : null;
   const caderno = pessoa?.dados?.caderno;
   const nome = (pessoa?.nome || pessoa?.usuario || usuario).split(" ")[0].toLowerCase();
   return (
     <AppShell aba="perfil">
-      <div className="flex-1 bg-[#e4e1d8]">
+      <div className="flex-1 bg-creme">
         <div className="px-4 pt-2"><Voltar padrao={`/u/${usuario}`} rotulo="Perfil" className="inline-flex items-center" /></div>
-        {consulta.carregando && !pessoa ? <Carregamento painel texto="abrindo o caderninho…" /> : !pessoa ? <p className="p-6 text-[14px] text-cinza">Não encontrei essa pessoa.</p> : !caderno?.publico ? <p className="p-6 text-[14px] text-cinza">{nome} não mostra o caderninho no perfil.</p> : <CadernoVisita livros={(pessoa.dados.livros ?? []) as LivroSalvo[]} prefs={caderno} nome={nome} />}
+        {consulta.carregando ? <Carregamento painel texto="abrindo o caderninho…" /> : consulta.erro ? <div className="p-6 text-[14px] text-cinza">Não foi possível abrir o caderninho. <button type="button" className="font-semibold text-bordo underline" onClick={consulta.recarregar}>Tentar de novo</button></div> : !pessoa ? <p className="p-6 text-[14px] text-cinza">Não encontrei essa pessoa.</p> : caderno?.publico !== true ? <p className="p-6 text-[14px] text-cinza">{nome} não mostra o caderninho no perfil.</p> : <CadernoVisita livros={(pessoa.dados.livros ?? []) as LivroSalvo[]} prefs={caderno} nome={nome} />}
       </div>
     </AppShell>
   );

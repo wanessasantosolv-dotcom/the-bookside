@@ -38,8 +38,16 @@ select p.id, p.usuario, p.nome, p.dados ->> 'foto' as foto,
         then p.dados -> 'livros' else '[]'::jsonb end) with ordinality as livros(l, pos)
       where jsonb_typeof(l) = 'object'
     )
-  ) || case when p.dados #>> '{caderno,publico}' = 'true'
-    then jsonb_build_object('caderno', (p.dados -> 'caderno') - 'anotacoes')
+  ) || case when p.dados #> '{caderno,publico}' = 'true'::jsonb
+    then jsonb_build_object('caderno', (
+      select coalesce(jsonb_object_agg(campo, p.dados -> 'caderno' -> campo), '{}'::jsonb)
+      from unnest(array[
+        'publico', 'paginas', 'ordem', 'ocultas', 'titulos', 'estampa', 'nome',
+        'subtitulo', 'semSubtitulo', 'etiqueta', 'capa', 'papel', 'capaImagem',
+        'capaItens', 'favoritos', 'prioridades', 'fotos', 'colados'
+      ]) as campos(campo)
+      where (p.dados -> 'caderno') ? campo
+    ))
     else '{}'::jsonb end as dados, p.atualizado_em
 from public.perfis p;
 

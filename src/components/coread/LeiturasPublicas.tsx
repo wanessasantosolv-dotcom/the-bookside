@@ -58,7 +58,7 @@ export function LeiturasPublicas() {
         <Link href="/co-read/novo?publica=1" className="flex min-h-11 items-center text-[13px] font-bold text-bordo">abrir leitura</Link>
       </div>
       <p className="mb-3 text-[13px] text-tinta-suave">Encontre livros que outras pessoas estão lendo e participe.</p>
-      <input value={busca} onChange={(e) => { setBusca(e.target.value); setExpandida(false); }} placeholder="buscar por livro ou autor" aria-label="buscar leituras públicas" className="mb-3 h-11 w-full rounded-xl border border-linha bg-creme px-4 text-[13px] outline-none focus:border-bordo" />
+      <input value={busca} onChange={(e) => { setBusca(e.target.value); setExpandida(false); }} placeholder="buscar por livro ou autor" aria-label="buscar leituras públicas" className="mb-3 h-11 w-full rounded-xl border border-linha bg-creme px-4 text-[13px] outline-none placeholder:text-cinza focus:border-bordo" />
       {consulta.carregando && !consulta.dados ? <Carregamento texto="buscando leituras…" /> : consulta.erro ? <button type="button" onClick={consulta.recarregar} className="text-sm text-bordo">Não foi possível carregar. Tentar novamente.</button> : lista.length ? (
         <FileiraLeituras label="Leituras públicas disponíveis" quantidade={expandida ? lista.length : Math.min(4, lista.length)}>
           {(expandida ? lista : lista.slice(0, 4)).map((l) => (

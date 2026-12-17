@@ -77,6 +77,7 @@ function Editar() {
     jeito: jeitoAtual,
     encontros: modoEncontroDe(clube),
     limite: clube.limite_sugestoes,
+    limiteConfirmado: (clube.metas as { sugestoesConfiguradas?: boolean } | null)?.sugestoesConfiguradas === true,
     lugares: clube.max_membros,
   });
   const [inicial, setInicial] = useState(montar);
@@ -104,7 +105,7 @@ function Editar() {
         escolha: escolhaDoJeito(v.jeito),
         limite_sugestoes: v.limite,
         max_membros: v.lugares,
-        metas: { ...((clube.metas as Record<string, unknown> | null) ?? {}), encontros: v.encontros },
+        metas: { ...((clube.metas as Record<string, unknown> | null) ?? {}), encontros: v.encontros, sugestoesConfiguradas: v.limiteConfirmado },
         ...(v.foto !== inicial.foto ? { foto: v.foto } : {}),
         ...(JSON.stringify(v.id) !== JSON.stringify(inicial.id) ? { identidade: v.id } : {}),
       });
@@ -179,7 +180,10 @@ function Editar() {
         <div className="divide-y divide-linha rounded-2xl border border-linha bg-creme-quente px-4">
           <Escolha rotulo="próximo livro" opcoes={JEITOS} valor={v.jeito} aoMudar={(jeito) => mudar({ jeito })} />
           <Escolha rotulo="encontros" opcoes={ENCONTROS} valor={v.encontros} aoMudar={(encontros) => mudar({ encontros })} />
-          <Escolha<number | null> rotulo="sugestões por pessoa no mês" opcoes={[[null, "livre"], [1, "1"], [2, "2"], [3, "3"]]} valor={v.limite} aoMudar={(limite) => mudar({ limite })} />
+          <div id="sugestoes-mensais" className="scroll-mt-24">
+            <Escolha<number | null> rotulo="sugestões por pessoa no mês" opcoes={[[null, "livre"], [1, "1"], [2, "2"], [3, "3"]]} valor={v.limite} aoMudar={(limite) => mudar({ limite, limiteConfirmado: true })} />
+            {!v.limiteConfirmado && !livros.some((l) => !l.livro.historico && l.estado === "lido") ? <p className="pb-3 text-[12.5px] text-cinza">Escolha uma opção e salve para concluir este primeiro passo, mesmo que prefira manter a quantidade atual.</p> : null}
+          </div>
         </div>
       </Bloco>
 

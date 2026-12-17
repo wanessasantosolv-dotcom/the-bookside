@@ -1067,35 +1067,38 @@ const chaveDaConsulta = (buscar: () => unknown, deps: unknown[]) => {
 };
 
 export function useConsulta<T>(buscar: () => Promise<T>, deps: unknown[]) {
+  const conta = useMeuId();
   const chave = chaveDaConsulta(buscar, deps);
   const [estado, setEstado] = useState<{
     dados?: T;
     carregando: boolean;
     erro: unknown;
+    conta: string | null;
   }>(() =>
     chave && consultas.has(chave)
-      ? { dados: consultas.get(chave) as T, carregando: true, erro: null }
-      : { carregando: true, erro: null },
+      ? { dados: consultas.get(chave) as T, carregando: true, erro: null, conta }
+      : { carregando: true, erro: null, conta },
   );
   const [versao, setVersao] = useState(0);
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const fn = useCallback(buscar, deps);
+  const fn = useCallback(buscar, [...deps, conta]);
   useEffect(() => {
     let vivo = true;
     // troca de parâmetros: mostra o que já tinha guardado para eles (se tiver)
     setEstado((e) =>
       chave && consultas.has(chave)
-        ? { dados: consultas.get(chave) as T, carregando: true, erro: null }
-        : { ...e, carregando: true, erro: null },
+        ? { dados: consultas.get(chave) as T, carregando: true, erro: null, conta }
+        : { ...(e.conta === conta ? e : {}), carregando: true, erro: null, conta },
     );
     fn()
       .then((dados) => {
+        if (meuId() !== conta) return;
         if (chave) consultas.set(chave, dados);
-        if (vivo) setEstado({ dados, carregando: false, erro: null });
+        if (vivo) setEstado({ dados, carregando: false, erro: null, conta });
       })
       .catch(
         (erro: unknown) =>
-          vivo && setEstado((e) => ({ ...e, carregando: false, erro })),
+          vivo && meuId() === conta && setEstado((e) => ({ ...e, carregando: false, erro, conta })),
       );
     return () => {
       vivo = false;
@@ -1104,12 +1107,13 @@ export function useConsulta<T>(buscar: () => Promise<T>, deps: unknown[]) {
   }, [fn, versao]);
   const recarregar = useCallback(() => setVersao((v) => v + 1), []);
   return {
-    ...estado,
+    ...(estado.conta === conta ? estado : { dados: undefined, carregando: true, erro: null }),
     recarregar,
     /** troca os dados na hora (para respostas otimistas) */
     definir: (d: T) => {
+      if (meuId() !== conta) return;
       if (chave) consultas.set(chave, d);
-      setEstado({ dados: d, carregando: false, erro: null });
+      setEstado({ dados: d, carregando: false, erro: null, conta });
     },
   };
 }

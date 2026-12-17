@@ -229,6 +229,16 @@ export const imagemDaCarta = (slug: string) => `/nas-entrelinhas/cartas/${slug}.
 
 export const ehCarta = (x: unknown): x is CartaId => typeof x === "string" && (CARTAS as string[]).includes(x);
 
+/** A carta guardada no perfil é a escolha da pessoa; um teste mais recente não a substitui automaticamente. */
+export function cartaEmExibicao(salva: unknown, resultado: unknown): CartaId | null {
+  return ehCarta(salva) ? salva : ehCarta(resultado) ? resultado : null;
+}
+
+/** Não reaproveita respostas ou a execução de uma carta diferente da exibida. */
+export function resultadoDaCarta<T extends { carta: CartaId }>(carta: CartaId | null, resultado: T | null): T | null {
+  return resultado?.carta === carta ? resultado : null;
+}
+
 /** embaralha uma cópia (Fisher–Yates) */
 export function embaralhar<T>(lista: T[], aleatorio: () => number = Math.random): T[] {
   const c = [...lista];

@@ -149,7 +149,7 @@ function Dupla({ l, eu, recados }: { l: Coread; eu: string; recados: number }) {
               <span className={`min-w-0 truncate text-[12px] font-extrabold ${escuro ? "" : "text-bordo"}`}>{nomes ? `você e ${nomes}` : "aguardando companhia"}</span>
             </div>
             <p style={SERIFA} className="mt-2.5 line-clamp-3 text-[21px] leading-[1.08] font-semibold [overflow-wrap:anywhere]">{titulo}</p>
-            <p className={`mt-1 truncate text-[12px] ${escuro ? "opacity-80" : "text-cinza"}`}>{[l.livro.autor, l.prazo ? `até ${dataCurta(l.prazo)}` : ""].filter(Boolean).join(" · ")}</p>
+            <p className={`mt-1 truncate text-[12px] ${escuro ? "opacity-95" : "text-cinza"}`}>{[l.livro.autor, l.prazo ? `até ${dataCurta(l.prazo)}` : ""].filter(Boolean).join(" · ")}</p>
             <span className={`mt-auto self-start rounded-full px-2.5 py-1 text-[11.5px] font-bold ${recados > 0 ? "bg-bordo [color:var(--color-creme-quente)]" : escuro ? "bg-white/15" : "bg-white/75 text-bordo"}`}>{recados > 0 ? `${recados} ${recados === 1 ? "recado novo" : "recados novos"}` : "abrir leitura ›"}</span>
           </div>
         </div>
@@ -205,12 +205,12 @@ function Clube({ c, eu, marcas, pessoas }: { c: ResumoClube; eu: string | null |
   const cor = identidade["--club-primary" as keyof typeof identidade] as string | undefined;
   return (
     <li className="min-w-0">
-      <Link href={`/clubes/${c.id}`} style={identidade} className={`relative flex h-full min-h-[236px] flex-col overflow-hidden rounded-[24px] border transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bordo ${atual ? (escuro ? "border-white/10 text-[#fbf3ea]" : "border-linha text-ameixa") : escuro ? "border-white/10 bg-[color-mix(in_srgb,var(--club-primary)_26%,var(--color-creme-quente))] text-[#fbf3ea]" : "border-[color-mix(in_srgb,var(--club-primary)_25%,var(--color-linha))] bg-[color-mix(in_srgb,var(--club-claro)_55%,var(--color-creme-quente))] text-ameixa"}`}>
+      <Link href={`/clubes/${c.id}`} style={escuro ? { ...identidade, color: "#fbf3ea" } : identidade} className={`relative flex h-full min-h-[236px] flex-col overflow-hidden rounded-[24px] border transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bordo ${atual ? (escuro ? "border-white/10 text-[#fbf3ea]" : "border-linha text-ameixa") : escuro ? "border-white/10 bg-[color-mix(in_srgb,var(--club-primary)_18%,#171512)] text-[#fbf3ea]" : "border-[color-mix(in_srgb,var(--club-primary)_25%,var(--color-linha))] bg-[color-mix(in_srgb,var(--club-claro)_55%,var(--color-creme-quente))] text-ameixa"}`}>
         {atual ? <FundoDaCapa livro={atual.livro} escuro={escuro} /> : null}
         <div className="relative flex min-w-0 items-center gap-2 px-4 pt-4">
           <span className="flex-none rounded-full border-2 border-white/80"><IconeDoClube foto={c.foto} nome={c.nome} tamanho={24} /></span>
           <span className="min-w-0 flex-1 truncate text-[12.5px] font-extrabold" style={escuro ? undefined : { color: cor }}>{c.nome}</span>
-          <span className={`flex-none text-[11.5px] ${escuro ? "opacity-75" : "text-cinza"}`}>{n} {n === 1 ? "membro" : "membros"}</span>
+          <span className={`flex-none text-[11.5px] ${escuro ? "opacity-95" : "text-cinza"}`}>{n} {n === 1 ? "membro" : "membros"}</span>
         </div>
         {atual ? (
           <>
@@ -218,7 +218,7 @@ function Clube({ c, eu, marcas, pessoas }: { c: ResumoClube; eu: string | null |
               <CapaAuto livro={atual.livro} className={capaGrande} />
               <div className="flex min-w-0 flex-1 flex-col">
                 <p style={SERIFA} className="line-clamp-3 text-[21px] leading-[1.08] font-semibold [overflow-wrap:anywhere]">{tituloLivro}</p>
-                <p className={`mt-1 truncate text-[12px] ${escuro ? "opacity-80" : "text-cinza"}`}>{atual.livro.autor}</p>
+                <p className={`mt-1 truncate text-[12px] ${escuro ? "opacity-95" : "text-cinza"}`}>{atual.livro.autor}</p>
                 <span className={`mt-auto self-start rounded-full px-2.5 py-1 text-[11.5px] font-bold ${escuro ? "bg-white/15" : "bg-white/75"}`} style={escuro ? undefined : { color: cor }}>{atual.prazo ? `até ${dataCurta(atual.prazo)}` : "lendo agora"}</span>
               </div>
             </div>
@@ -238,17 +238,17 @@ function Clube({ c, eu, marcas, pessoas }: { c: ResumoClube; eu: string | null |
                   ))}
                 </span>
               ) : (
-                <span aria-hidden className="grid size-14 flex-none place-items-center rounded-full bg-[var(--club-claro)]" style={escuro ? undefined : { color: cor }}>
+                <span aria-hidden className={`grid size-14 flex-none place-items-center rounded-full ${escuro ? "bg-white/15" : "bg-[var(--club-claro)]"}`} style={escuro ? undefined : { color: cor }}>
                   <svg viewBox="0 0 24 24" className="size-7" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"><path d="M12 6C9.5 4.3 6.6 4 4 4.6v13.2c2.6-.6 5.5-.3 8 1.4 2.5-1.7 5.4-2 8-1.4V4.6C17.4 4 14.5 4.3 12 6ZM12 6v13.2"/></svg>
                 </span>
               )}
               <div className="min-w-0 flex-1">
                 <span className={`inline-block rounded-full px-2.5 py-1 text-[11.5px] font-bold ${escuro ? "bg-white/15" : "bg-white/80"}`} style={escuro ? undefined : { color: cor }}>{sugestoes ? (c.escolha === "votacao" ? "votação aberta" : "sugestões abertas") : "sem livro ainda"}</span>
                 <p style={SERIFA} className="mt-2 text-[21px] leading-[1.08] font-semibold">{sugestoes ? <>qual vai ser <em className="font-normal" style={escuro ? undefined : { color: cor }}>o próximo?</em></> : <>escolham <em className="font-normal" style={escuro ? undefined : { color: cor }}>o primeiro livro</em></>}</p>
-                {sugestoes ? <p className={`mt-1 text-[12px] ${escuro ? "opacity-80" : "text-cinza"}`}>{sugestoes} {sugestoes === 1 ? "sugestão" : "sugestões"}{c.escolha === "votacao" ? ` · ${c.votaram} de ${n} votaram` : ""}</p> : null}
+                {sugestoes ? <p className={`mt-1 text-[12px] ${escuro ? "opacity-95" : "text-cinza"}`}>{sugestoes} {sugestoes === 1 ? "sugestão" : "sugestões"}{c.escolha === "votacao" ? ` · ${c.votaram} de ${n} votaram` : ""}</p> : null}
               </div>
             </div>
-            <span className={`mt-3 flex h-11 items-center justify-center rounded-full text-[14px] font-extrabold ${escuro ? "bg-[#fbf3ea] text-[var(--club-primary)]" : "text-white"}`} style={escuro ? undefined : { background: cor }}>
+            <span className={`mt-3 flex h-11 items-center justify-center rounded-full text-[14px] font-extrabold ${escuro ? "bg-[#fbf3ea] text-[#2b2527]" : "text-white"}`} style={escuro ? undefined : { background: cor }}>
               {sugestoes ? (c.escolha === "votacao" ? "votar" : "ver sugestões") : "sugerir um livro"}
             </span>
           </div>

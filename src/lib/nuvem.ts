@@ -42,6 +42,8 @@ let aplicandoNuvem = false;
  */
 const PENDENTE = "bookside-perfil-pendente";
 const DONO = "bookside-perfil-dono";
+// O dono do store em memória não muda só porque outra aba alterou o localStorage.
+let donoEmMemoria: string | null | undefined;
 
 function donoLocal() {
   try {
@@ -52,6 +54,7 @@ function donoLocal() {
 }
 
 function vincularPerfil(id: string) {
+  donoEmMemoria = id;
   try {
     localStorage.setItem(DONO, id);
   } catch {
@@ -71,7 +74,8 @@ function pendente(): Pendente | null {
 }
 function marcarPendente(usuarioId: string | null, campos: string[]) {
   try {
-    const antes = pendente();
+    const anterior = pendente();
+    const antes = anterior?.usuario === usuarioId ? anterior : null;
     localStorage.setItem(
       PENDENTE,
       JSON.stringify({
@@ -156,7 +160,7 @@ function aplicar(dados: Partial<Perfil>) {
 /** junta a versão da nuvem com as mudanças daqui (se outro aparelho salvou no meio tempo) */
 function juntarCom(remoto: Partial<Perfil>) {
   const p = pendente();
-  const mudados = new Set(p?.campos ?? []);
+  const mudados = new Set(p?.usuario === donoLocal() ? p?.campos ?? [] : []);
   aplicar(mesclarPerfis(remoto, dadosDoStore(), mudados, CAMPOS));
 }
 
@@ -164,17 +168,18 @@ function juntarCom(remoto: Partial<Perfil>) {
  * Imagens embutidas (foto, capa, capas de livros enviadas, cópias na revista) sobem para o
  * Storage e o perfil passa a guardar só os links. Se o envio falhar, fica como estava.
  */
-async function tirarImagensDoPerfil() {
+async function tirarImagensDoPerfil(id: string, revisao: number) {
   const s = usePerfil.getState() as unknown as Record<string, unknown>;
   const mudou: Record<string, unknown> = {};
   for (const k of CAMPOS) {
     const v = s[k as string];
     if (!temEmbutida(v)) continue;
-    const novo = await semEmbutidas(v);
+    if (!contaAtual(id) || revisao !== revisaoCarga) return;
+    const novo = await semEmbutidas(v, 0, id);
     if (novo !== v) mudou[k as string] = novo;
   }
   // grava no aparelho sem disparar outro salvamento pelo meio (este já está em andamento)
-  if (Object.keys(mudou).length) usePerfil.setState(mudou as Partial<Perfil>);
+  if (contaAtual(id) && revisao === revisaoCarga && donoLocal() === id && Object.keys(mudou).length) usePerfil.setState(mudou as Partial<Perfil>);
 }
 
 /** Copia o perfil local para a nuvem (juntando antes, se outro aparelho mudou algo). */
@@ -183,13 +188,14 @@ export async function salvarPerfil(id: string) {
   if (!supabase) return;
   // um salvamento de cada vez
   while (salvando) await salvando;
-  if (!contaAtual(id) || (donoLocal() && donoLocal() !== id)) return;
+  if (!contaAtual(id) || donoEmMemoria !== id || donoLocal() !== id) return;
   let fim!: () => void;
   salvando = new Promise((ok) => (fim = ok));
   try {
     useNuvem.setState({ estado: "salvando" });
-    await tirarImagensDoPerfil();
-    if (!contaAtual(id)) return;
+    const revisao = revisaoCarga;
+    await tirarImagensDoPerfil(id, revisao);
+    if (!contaAtual(id) || revisao !== revisaoCarga || donoLocal() !== id) return;
     const marcado = pendente()?.em;
     // primeiro só a versão (poucos bytes); os dados inteiros só descem se outro aparelho mudou algo
     const { data: atual, error: erroLeitura } = await supabase
@@ -197,14 +203,14 @@ export async function salvarPerfil(id: string) {
       .select("atualizado_em")
       .eq("id", id)
       .maybeSingle();
-    if (!contaAtual(id)) return;
+    if (!contaAtual(id) || revisao !== revisaoCarga || donoLocal() !== id) return;
     if (erroLeitura) {
       useNuvem.setState({ estado: "erro", erro: "não conseguimos conferir a versão na nuvem." });
       return;
     }
     if (atual && !mesmaVersao(atual.atualizado_em, ultimaVersao)) {
       const { data: outro } = await supabase.from("perfis").select("dados").eq("id", id).maybeSingle();
-      if (!contaAtual(id)) return;
+      if (!contaAtual(id) || revisao !== revisaoCarga || donoLocal() !== id) return;
       if (outro?.dados && Object.keys(outro.dados).length) juntarCom(outro.dados as Partial<Perfil>);
     }
     const s = usePerfil.getState();
@@ -220,7 +226,7 @@ export async function salvarPerfil(id: string) {
     const { data: gravado, error } = atual
       ? await tabela.update(perfil).eq("id", id).eq("atualizado_em", atual.atualizado_em).select("id").maybeSingle()
       : await tabela.insert(perfil).select("id").maybeSingle();
-    if (!contaAtual(id)) return;
+    if (!contaAtual(id) || revisao !== revisaoCarga || donoLocal() !== id) return;
     if (!error && !gravado) {
       useNuvem.setState({ estado: "erro", erro: "o perfil mudou em outro aparelho. vamos tentar sincronizar novamente." });
       return;
@@ -250,18 +256,19 @@ export async function salvarPerfil(id: string) {
 export async function buscarDaNuvem() {
   const usuario = useNuvem.getState().usuario;
   if (!supabase || !carregado || !usuario || salvando) return;
+  const revisao = revisaoCarga;
   // conferir é barato (só a versão); o perfil inteiro, com as imagens, só desce quando mudou
   const { data: versao } = await supabase
     .from("perfis")
     .select("atualizado_em")
     .eq("id", usuario.id)
     .maybeSingle();
-  if (!contaAtual(usuario.id) || salvando) return;
+  if (!contaAtual(usuario.id) || revisao !== revisaoCarga || donoLocal() !== usuario.id || salvando) return;
   const local = pendente();
-  if (local && (local.usuario === usuario.id || local.usuario === null)) return salvarPerfil(usuario.id);
+  if (local && local.usuario === usuario.id) return salvarPerfil(usuario.id);
   if (!versao || mesmaVersao(versao.atualizado_em, ultimaVersao)) return;
   const { data } = await supabase.from("perfis").select("dados,atualizado_em").eq("id", usuario.id).maybeSingle();
-  if (!contaAtual(usuario.id) || salvando || !data?.dados) return;
+  if (!contaAtual(usuario.id) || revisao !== revisaoCarga || donoLocal() !== usuario.id || salvando || !data?.dados) return;
   aplicar(mesclarPerfis(data.dados as Partial<Perfil>, dadosDoStore(), new Set(), CAMPOS));
   ultimaVersao = data.atualizado_em;
   esquecerEmDia();
@@ -269,7 +276,7 @@ export async function buscarDaNuvem() {
 
 /**
  * Depois do login: junta o perfil da nuvem com o que houver aqui ainda não salvo;
- * conta nova: o que já foi preenchido no navegador sobe.
+ * uma conta nova nunca herda informações locais sem proprietário confirmado.
  */
 export async function carregarPerfil(user: User): Promise<Perfil> {
   if (!supabase) return usePerfil.getState();
@@ -277,15 +284,17 @@ export async function carregarPerfil(user: User): Promise<Perfil> {
   carregado = false;
   ultimaVersao = null;
   useNuvem.setState({ estado: "carregando", usuario: user, erro: null });
-  const dono = donoLocal();
-  if (dono && dono !== user.id) {
+  const dono = donoEmMemoria === undefined ? donoLocal() : donoEmMemoria;
+  if (dono !== user.id) {
     try {
       const local = pendente();
-      if (local) localStorage.setItem(`bookside-perfil-anterior-${dono}`, JSON.stringify({
+      if (dono && local && local.usuario === dono) localStorage.setItem(`bookside-perfil-anterior-${dono}`, JSON.stringify({
         dados: dadosDoStore(), pendente: local,
       }));
       localStorage.removeItem(PENDENTE);
     } catch {
+      // Ainda assim esconde os dados anteriores: nunca os entrega à outra conta.
+      try { aplicar({ ...perfilInicial }); } catch { /* store em memória já foi limpo */ }
       useNuvem.setState({ estado: "erro", erro: "não conseguimos preservar o perfil anterior neste navegador." });
       return usePerfil.getState();
     }
@@ -293,10 +302,11 @@ export async function carregarPerfil(user: User): Promise<Perfil> {
   }
   // este aparelho já tem a versão que está na nuvem? então basta perguntar a versão (poucos bytes)
   const anotado = emDia();
-  if (dono === user.id && anotado?.id === user.id && !pendente() && Date.now() - anotado.conferidoEm < 86_400_000 && !localStorage.getItem(`bookside-perfil-anterior-${user.id}`) && anotado.marca === marcaDoPerfil(dadosDoStore())) {
+  if (dono === user.id && donoLocal() === user.id && anotado?.id === user.id && !pendente() && Date.now() - anotado.conferidoEm < 86_400_000 && !localStorage.getItem(`bookside-perfil-anterior-${user.id}`) && anotado.marca === marcaDoPerfil(dadosDoStore())) {
     const { data: versao } = await supabase.from("perfis").select("atualizado_em").eq("id", user.id).maybeSingle();
     if (!contaAtual(user.id) || revisao !== revisaoCarga) return usePerfil.getState();
     if (versao && mesmaVersao(versao.atualizado_em, anotado.versao) && !pendente() && anotado.marca === marcaDoPerfil(dadosDoStore())) {
+      vincularPerfil(user.id);
       aplicar({ email: user.email ?? null });
       ultimaVersao = versao.atualizado_em;
       carregado = true;
@@ -308,9 +318,9 @@ export async function carregarPerfil(user: User): Promise<Perfil> {
   try {
     const chave = `bookside-perfil-anterior-${user.id}`;
     const copia = JSON.parse(localStorage.getItem(chave) ?? "null");
-    if (copia) {
+    if (copia?.pendente?.usuario === user.id) {
       aplicar({ ...perfilInicial, ...copia.dados });
-      if (copia.pendente) localStorage.setItem(PENDENTE, JSON.stringify(copia.pendente));
+      localStorage.setItem(PENDENTE, JSON.stringify(copia.pendente));
       localStorage.removeItem(chave);
     }
   } catch {
@@ -323,7 +333,7 @@ export async function carregarPerfil(user: User): Promise<Perfil> {
     .maybeSingle();
   if (!contaAtual(user.id) || revisao !== revisaoCarga) return usePerfil.getState();
   const local = pendente();
-  const tenhoMudancas = !!local && (local.usuario === user.id || local.usuario === null);
+  const tenhoMudancas = !!local && local.usuario === user.id;
   if (error) {
     useNuvem.setState({ estado: "erro", erro: "não conseguimos abrir seu perfil na nuvem." });
     return usePerfil.getState();
@@ -363,10 +373,11 @@ function limparSessaoLocal() {
   carregado = false;
   ultimaVersao = null;
   revisaoCarga++;
-  const dono = donoLocal();
+  const dono = donoEmMemoria === undefined ? donoLocal() : donoEmMemoria;
+  donoEmMemoria = null;
   const local = pendente();
   try {
-    if (dono && local) {
+    if (dono && local?.usuario === dono) {
       localStorage.setItem(`bookside-perfil-anterior-${dono}`, JSON.stringify({
         dados: dadosDoStore(), pendente: local,
       }));
@@ -375,7 +386,8 @@ function limparSessaoLocal() {
     localStorage.removeItem(DONO);
     aplicar({ ...perfilInicial });
   } catch {
-    // Mantém a cópia local pendente quando não há espaço para arquivá-la.
+    // Mesmo que o armazenamento esteja cheio, não exponha o perfil após sair.
+    try { aplicar({ ...perfilInicial }); } catch { /* memória já limpa */ }
     useNuvem.setState({ estado: "erro", usuario: null, erro: "não conseguimos arquivar as mudanças deste navegador." });
     return;
   }
@@ -396,6 +408,7 @@ export async function sairDaConta() {
 /** Liga a sincronização (chamado uma vez, no layout). Devolve a função de desligar. */
 export function iniciarNuvem() {
   if (!supabase) return () => {};
+  if (donoEmMemoria === undefined) donoEmMemoria = donoLocal();
   let espera: ReturnType<typeof setTimeout> | undefined;
   let novaSessao: ReturnType<typeof setTimeout> | undefined;
   let ativo = true;
@@ -403,7 +416,10 @@ export function iniciarNuvem() {
   supabase.auth.getSession().then(({ data }) => {
     if (!ativo) return;
     if (data.session && !contaAtual(data.session.user.id)) void carregarPerfil(data.session.user);
-    else if (!data.session && !useNuvem.getState().usuario) useNuvem.setState({ estado: "sem-conta" });
+    else if (!data.session && !useNuvem.getState().usuario) {
+      if (donoLocal()) limparSessaoLocal();
+      else useNuvem.setState({ estado: "sem-conta" });
+    }
   });
 
   const { data: assinatura } = supabase.auth.onAuthStateChange((evento, sessao) => {

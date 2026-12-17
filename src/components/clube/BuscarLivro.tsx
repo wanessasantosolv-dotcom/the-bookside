@@ -21,11 +21,13 @@ export function BuscarLivro({
   acao,
   aoEscolher,
   aoFechar,
+  emPainel = false,
 }: {
   rotulo: string;
   acao: string;
   aoEscolher: (l: LivroDoClube["livro"]) => Promise<void> | void;
   aoFechar: () => void;
+  emPainel?: boolean;
 }) {
   const [termo, setTermo] = useState("");
   const [enviando, setEnviando] = useState<string | null>(null);
@@ -44,14 +46,14 @@ export function BuscarLivro({
   }
 
   return (
-    <div className="rounded-2xl border border-linha bg-creme-quente p-4">
-      <div className="flex items-center justify-between gap-3">
+    <div className={emPainel ? "mt-4" : "rounded-2xl border border-linha bg-creme-quente p-4"}>
+      <div className={emPainel ? "sr-only" : "flex items-center justify-between gap-3"}>
         <label htmlFor="buscar-livro" className="text-[13px] font-semibold text-ameixa">
           {rotulo}
         </label>
-        <button type="button" onClick={aoFechar} className="min-h-10 px-2 text-[13px] font-semibold text-cinza">
+        {!emPainel ? <button type="button" onClick={aoFechar} className="min-h-10 px-2 text-[13px] font-semibold text-cinza">
           Cancelar
-        </button>
+        </button> : null}
       </div>
       <input
         id="buscar-livro"
@@ -59,7 +61,7 @@ export function BuscarLivro({
         value={termo}
         onChange={(e) => setTermo(e.target.value)}
         placeholder="Título ou autor"
-        className="mt-2 w-full rounded-xl border border-linha bg-creme px-4 py-3 text-[15px] outline-none placeholder:text-cinza/70 focus:border-bordo"
+        className={`mt-2 min-h-12 w-full rounded-xl border px-4 py-3 text-[16px] outline-none placeholder:text-cinza/70 focus:border-bordo focus:ring-2 focus:ring-bordo/20 ${emPainel ? "border-bordo/45 bg-papel" : "border-linha bg-creme"}`}
       />
       {erro ? <p role="alert" className="mt-2 text-[13px] text-erro">{erro}</p> : null}
       <ul className="mt-3 max-h-[360px] space-y-1 overflow-y-auto">
@@ -70,14 +72,14 @@ export function BuscarLivro({
               type="button"
               disabled={!!enviando}
               onClick={() => escolher(l)}
-              className="flex w-full items-center gap-3 rounded-xl p-2 text-left hover:bg-creme disabled:opacity-60"
+              className={`flex w-full items-center gap-3 rounded-xl p-2 text-left hover:bg-creme disabled:opacity-60 ${emPainel ? "border border-linha bg-papel" : ""}`}
             >
               <CapaAuto livro={l} className="h-14 w-10 flex-none rounded-[3px]" />
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-[14px] font-semibold text-tinta">{tituloLimpo(l.titulo)}</span>
                 <span className="block truncate text-[12px] text-cinza">{l.autor}</span>
               </span>
-              <span className="flex-none text-[12px] font-semibold text-bordo">{enviando === l.id ? "…" : acao}</span>
+              <span className={`flex-none text-[12px] font-semibold ${emPainel ? "rounded-full bg-bordo px-3 py-2 text-creme" : "text-bordo"}`}>{enviando === l.id ? "…" : acao}</span>
             </button>
           </li>
         ))}

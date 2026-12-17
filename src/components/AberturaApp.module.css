@@ -9,6 +9,7 @@
   transition: opacity .24s ease;
   animation: seguranca 7s step-end forwards;
 }
+:global(html[data-modo="escuro"]) .tela { --papel: #FFEAB6; }
 /* Evita até um único quadro do segundo splash antes de o React hidratar. */
 :global(html[data-abertura-nativa="1"]) .tela { display: none; }
 .saindo { opacity: 0; pointer-events: none; }
