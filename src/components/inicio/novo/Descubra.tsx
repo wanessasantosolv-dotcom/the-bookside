@@ -51,9 +51,9 @@ const IMPORTAR: Item = {
 
 const RITMO: Item = {
   id: "ritmo", href: "/numeros#minha-estrela", titulo: "Seu ritmo de leitura", texto: "A cada dia que você lê, uma estrela acende no seu céu — e muda de cor conforme ela brilha mais.", cta: "ver meu ritmo",
-  fundo: "linear-gradient(160deg,#6E1730,#A4344E)",
+  fundo: "linear-gradient(160deg,#35452F,#596B4B)",
   arte: (
-    <div className="relative flex h-full w-full items-center justify-center bg-[#591020]">
+    <div className="relative flex h-full w-full items-center justify-center bg-[#2C3928]">
       <svg aria-hidden viewBox="0 0 120 120" width="92" height="92" className="absolute motion-safe:animate-pulse">
         <circle cx="60" cy="60" r="58" fill="url(#descubra-ritmo-halo)" />
         <defs><radialGradient id="descubra-ritmo-halo"><stop stopColor="#fff4e4" stopOpacity=".7" /><stop offset="1" stopColor="#fff4e4" stopOpacity="0" /></radialGradient></defs>
