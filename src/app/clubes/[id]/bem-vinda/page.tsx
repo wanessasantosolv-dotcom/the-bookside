@@ -10,6 +10,7 @@ import { AdicionarLido } from "@/components/clube/Estante";
 import { FotoDoClube } from "@/components/clube/Topo";
 import { marcarMarca, marcarProgresso, sugerir } from "@/lib/clubes";
 import { tituloLimpo } from "@/lib/titulo-limpo";
+import { REGRAS } from "@/components/clube/pontos";
 
 const botao = "min-h-12 w-full rounded-pill bg-bordo px-5 text-[15px] font-semibold text-creme disabled:opacity-50";
 const botaoLeve = "min-h-12 w-full rounded-pill px-4 text-[15px] font-semibold text-bordo disabled:opacity-50";
@@ -91,7 +92,48 @@ function EstanteDemo({ temEncontro }: { temEncontro: boolean }) {
   </div>;
 }
 
-type Tela = "entrada" | "funciona" | "escolha" | "abas" | "lidos" | "agora";
+function RankingDemo() {
+  const [periodo, setPeriodo] = useState<"semana" | "mês" | "ano">("semana");
+  const placares = { semana: [85, 60, 35], mês: [240, 175, 120], ano: [840, 620, 430] };
+  const pontos = placares[periodo];
+  // Exemplos vindos das mesmas regras do ranking real; valores não são duplicados.
+  const regras = ["terminar o livro do clube", "terminar outro livro", "cada dia lendo", "7 dias seguidos lendo"].flatMap(nome =>
+    REGRAS.flatMap(grupo => grupo.itens.filter(([texto]) => texto === nome))
+  );
+  return <div className="flex min-w-0 flex-col gap-2.5">
+    <div className="flex items-center justify-between gap-2">
+      <div className="flex gap-1" aria-label="período do exemplo">
+        {(["semana", "mês", "ano"] as const).map(p => <button key={p} type="button" aria-pressed={periodo === p} onClick={() => setPeriodo(p)} className={`rounded-pill px-2.5 py-1.5 text-[10px] font-semibold ${p === periodo ? "bg-[#711427] text-[#FFFCF8]" : "bg-[#FFFCF8] text-[#711427]"}`}>{p}</button>)}
+      </div>
+      <span className="text-[10px] text-[#513A63]">exemplo</span>
+    </div>
+    <div className="relative overflow-hidden rounded-[19px] bg-[#28244B] p-3 text-[#FFF0DC]">
+      <div aria-hidden className="pointer-events-none absolute inset-0 text-[#FBDB91] opacity-30">{Array.from({length: 10},(_,i)=><span key={i} className="absolute text-[10px]" style={{ left: `${(i*37)%92+3}%`, top: `${(i*29)%90+3}%` }}>✦</span>)}</div>
+      <p className="relative text-center font-revista text-[20px] italic">corrida de cometas</p>
+      {["Lili", "você", "Ana"].map((nome,i)=>{
+        const cor = ["#D3AC5C", "#E9B8C2", "#8297D1"][i];
+        const pct = pontos[i] / pontos[0];
+        return <div key={nome} className="relative mt-2 flex items-center gap-2">
+          <div className="relative h-[43px] min-w-0 flex-1">
+            <p className="text-[10px]">{i+1}º {nome}</p>
+            <span aria-hidden className="absolute top-[17px] left-1 h-[21px] origin-left transition-[width] duration-500 motion-reduce:transition-none" style={{ width: `calc((100% - 35px) * ${pct} + 12px)`, background: `linear-gradient(90deg,transparent,${cor})`, clipPath: "polygon(0 50%,100% 0,100% 100%)" }} />
+            <span className="absolute top-[9px] grid size-9 -translate-x-1/2 place-items-center transition-[left] duration-500 motion-reduce:transition-none" style={{ left: `calc(18px + (100% - 36px) * ${pct})` }}>
+              <svg aria-hidden viewBox="0 0 40 40" className="absolute inset-0 size-full"><polygon points={Array.from({length:14},(_,j)=>{const a=-Math.PI/2+j*Math.PI/7;const r=j%2?12:20;return `${20+r*Math.cos(a)},${20+r*Math.sin(a)}`;}).join(" ")} fill={cor}/></svg>
+              <span className="relative grid size-[20px] place-items-center rounded-full bg-[#FFF0DC] text-[10px] font-bold text-[#711427]">{nome[0]}</span>
+            </span>
+          </div>
+          <span className="w-9 flex-none text-right font-revista text-[17px] tabular-nums" style={{color:cor}}>{pontos[i]}</span>
+        </div>;
+      })}
+    </div>
+    <div className={demoCard}>
+      <p className="mb-2 font-revista text-[17px]">como ganhar pontos</p>
+      <ul className="space-y-1.5">{regras.map(([nome,valor])=><li key={nome} className="flex items-center justify-between gap-2 text-[11px] leading-snug"><span>{nome}</span><b className="flex-none rounded-pill bg-[#F3D5DA] px-2 py-0.5 text-[#711427]">+{valor}</b></li>)}</ul>
+    </div>
+  </div>;
+}
+
+type Tela = "entrada" | "funciona" | "escolha" | "abas" | "ranking" | "lidos" | "agora";
 
 /** Quem acabou de entrar: conhece o clube, entende como funciona e já faz a primeira coisa. */
 export default function BemVindaPage() {
@@ -114,10 +156,10 @@ export default function BemVindaPage() {
   // quem acabou de criar também passa pela apresentação e conta o que o clube já leu.
   // fica decidido na entrada, para o caminho não mudar se alguém aceitar o convite no meio
   const [criei] = useState(clube.criado_por === eu && outros.length === 0);
-  const telas: Tela[] = criei ? ["entrada", "funciona", "escolha", "abas", "lidos", "agora"] : ["entrada", "funciona", "escolha", "abas", "agora"];
+  const telas: Tela[] = criei ? ["entrada", "funciona", "escolha", "abas", "ranking", "lidos", "agora"] : ["entrada", "funciona", "escolha", "abas", "ranking", "agora"];
   const tela = telas[passo - 1];
   const seguir = () => { setPasso((p) => Math.min(p + 1, telas.length)); window.scrollTo(0, 0); };
-  const passeio = ["entrada", "funciona", "escolha", "abas"].includes(tela);
+  const passeio = ["entrada", "funciona", "escolha", "abas", "ranking"].includes(tela);
   const [jaLemos, setJaLemos] = useState<string[]>([]);
 
   async function salvarPagina(comecei: boolean) {
@@ -165,7 +207,9 @@ export default function BemVindaPage() {
       ) : tela === "escolha" ? (
         <Lamina key={tela} cor="#F4D9E2" aba="próximo livro" titulo={<>qual será a próxima <em>história?</em></>} texto={jeito === "votacao" ? "Sugiram livros e votem para escolher a próxima leitura." : jeito === "sorteio" ? "Sugiram livros e deixem a roleta decidir a próxima leitura." : jeito === "rodizio" ? "Cada pessoa escolhe um livro na sua vez." : "Sugiram livros para quem organiza o clube escolher."} seguir={seguir} visual={<EscolhaDemo jeito={jeito} />} />
       ) : tela === "abas" ? (
-        <Lamina key={tela} cor="#D6E6F2" aba="estante e conquistas" titulo={<>guardem as histórias <em>de vocês.</em></>} texto={`Revisitem os livros lidos, avaliem cada um, colecionem selos e acompanhem o ranking do clube.${modoEncontro !== "nunca" ? " Combinem encontros para conversar sobre as leituras." : ""}`} seguir={seguir} visual={<EstanteDemo temEncontro={modoEncontro !== "nunca"} />} />
+        <Lamina key={tela} cor="#D6E6F2" aba="estante e conquistas" titulo={<>guardem as histórias <em>de vocês.</em></>} texto={`Revisitem os livros lidos, avaliem cada um e colecionem os selos do clube.${modoEncontro !== "nunca" ? " Combinem encontros para conversar sobre as leituras." : ""}`} seguir={seguir} visual={<EstanteDemo temEncontro={modoEncontro !== "nunca"} />} />
+      ) : tela === "ranking" ? (
+        <Lamina key={tela} cor="#E4DCEF" aba="ranking do clube" titulo={<>cada leitura faz seu <em>cometa avançar.</em></>} texto="Pontue lendo e participando do clube: terminar livros, mandar recados, avaliar e sugerir leituras. Suas leituras pessoais e sequências também contam. Acompanhe a corrida por semana, mês ou ano." seguir={seguir} visual={<RankingDemo />} />
       ) : tela === "lidos" ? (
         <section className="mt-6">
           <div className="mb-5"><Ilustracao src="/celebracoes/livro.webp" cor="#F2CCD3" /></div>
