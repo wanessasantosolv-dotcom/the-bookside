@@ -1,7 +1,7 @@
 "use client";
 
 import { CampoComMencoes } from "./Mencoes";
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Janela } from "@/components/feed/Publicar";
 import { Avatar } from "@/components/social/Pessoas";
 import { usePerfil } from "@/lib/perfil-store";
@@ -27,6 +27,16 @@ export function Compor({ onPublicado }: { onPublicado: () => void }) {
   const [aviso, setAviso] = useState("");
   const preenchidas = opcoes.map((o) => o.trim()).filter(Boolean);
   const pode = !!texto.trim() && (formato !== "enquete" || preenchidas.length >= 2) && !enviando;
+  const caixa = useRef<HTMLDivElement>(null);
+  // vindo do card "pergunte à comunidade" (?postar=enquete|indicacao): já abre no formato e rola até aqui
+  useEffect(() => {
+    const pedido = new URLSearchParams(location.search).get("postar");
+    if (pedido === null) return;
+    if (pedido === "enquete" || pedido === "indicacao") void escolher(pedido);
+    caixa.current?.scrollIntoView({ block: "center", behavior: "smooth" });
+    caixa.current?.querySelector("textarea")?.focus({ preventScroll: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   async function escolher(f: Formato) {
     const novo = formato === f ? "texto" : f;
@@ -65,7 +75,7 @@ export function Compor({ onPublicado }: { onPublicado: () => void }) {
   const ficha = (ativa: boolean) => `flex min-h-9 items-center rounded-full border px-3 text-[12px] font-bold ${ativa ? "border-bordo bg-bordo text-creme" : "border-linha text-cinza"}`;
 
   return (
-    <div className="rounded-[18px] bg-creme-quente p-3">
+    <div ref={caixa} className="rounded-[18px] bg-creme-quente p-3">
       <div className="flex gap-2.5">
         <span className="flex-none"><Avatar pessoa={{ id: "", usuario: "", nome, foto: foto ?? null }} tamanho={30} /></span>
         <CampoComMencoes value={texto} onChange={setTexto} maxLength={600} rows={texto.length > 40 ? 3 : 1} placeholder={CONVITE[formato]} className="min-w-0 flex-1 resize-none bg-transparent pt-1 text-[16px] leading-[22px] outline-none placeholder:text-cinza" />

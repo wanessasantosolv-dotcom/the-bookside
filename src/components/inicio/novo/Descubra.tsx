@@ -48,16 +48,34 @@ const IMPORTAR: Item = {
   ),
 };
 
+/** uma semana no céu: cada dia lido acende uma estrela, de cores diferentes; os dias sem leitura ficam apagados */
+const SEMANA: { dia: string; acesa: boolean; cor: string; tamanho: number; y: number }[] = [
+  { dia: "d", acesa: true, cor: "#fff4e4", tamanho: 24, y: 46 },
+  { dia: "s", acesa: true, cor: "#F6D27A", tamanho: 24, y: 58 },
+  { dia: "t", acesa: false, cor: "#fff", tamanho: 18, y: 62 },
+  { dia: "q", acesa: true, cor: "#F2A7B8", tamanho: 24, y: 58 },
+  { dia: "q", acesa: true, cor: "#F6D27A", tamanho: 32, y: 42 },
+  { dia: "s", acesa: true, cor: "#fff", tamanho: 24, y: 56 },
+  { dia: "s", acesa: false, cor: "#fff", tamanho: 18, y: 62 },
+];
+const POEIRA = Array.from({ length: 34 }, (_, i) => ({ x: (i * 53) % 100, y: (i * 37) % 96, o: 0.2 + ((i * 7) % 5) / 10 }));
+
 const RITMO: Item = {
   id: "ritmo", href: "/numeros#minha-estrela", titulo: "Seu ritmo de leitura", texto: "A cada dia que você lê, uma estrela acende no seu céu — e muda de cor conforme ela brilha mais.", cta: "ver meu ritmo",
-  fundo: "linear-gradient(160deg,#35452F,#596B4B)",
+  fundo: "linear-gradient(160deg,#20234A,#454B8C)",
   arte: (
-    <div className="relative flex h-full w-full items-center justify-center bg-[#2C3928]">
-      <svg aria-hidden viewBox="0 0 120 120" width="92" height="92" className="absolute motion-safe:animate-pulse">
-        <circle cx="60" cy="60" r="58" fill="url(#descubra-ritmo-halo)" />
-        <defs><radialGradient id="descubra-ritmo-halo"><stop stopColor="#fff4e4" stopOpacity=".7" /><stop offset="1" stopColor="#fff4e4" stopOpacity="0" /></radialGradient></defs>
-      </svg>
-      <svg aria-hidden viewBox="0 0 120 120" width="88" height="88"><g transform="translate(28 28)"><polygon points={pontosEstrela} fill="#fff4e4" stroke="#fff4e4" strokeWidth="1.2" /></g></svg>
+    <div aria-hidden className="relative h-full w-full overflow-hidden bg-[#181A3A]">
+      {POEIRA.map((p, i) => <i key={i} className="absolute size-[2px] rounded-full bg-white" style={{ left: `${p.x}%`, top: `${p.y}%`, opacity: p.o }} />)}
+      <div className="absolute inset-x-3 top-0 bottom-0 grid grid-cols-7">
+        {SEMANA.map((d, i) => (
+          <div key={i} className="relative flex flex-col items-center">
+            <svg viewBox="2 2 60 60" width={d.tamanho} height={d.tamanho} className={`absolute ${d.acesa ? "motion-safe:animate-pulse" : ""}`} style={{ top: d.y, opacity: d.acesa ? 1 : 0.35, animationDelay: `${i * 0.3}s` }}>
+              <polygon points={pontosEstrela} fill={d.cor} />
+            </svg>
+            <span className="absolute bottom-3 text-[10px] font-bold text-white/70">{d.dia}</span>
+          </div>
+        ))}
+      </div>
     </div>
   ),
 };
@@ -147,6 +165,29 @@ const ITENS: Item[] = [
           <span className="absolute -right-6 top-[31px] -translate-y-1/2 text-[16px]">✸</span>
         </div>
         <div className="flex justify-between text-[11px] font-semibold"><span>você 62%</span><span className="opacity-70">Ana 84% · Marina 36%</span></div>
+      </div>
+    ),
+  },
+  {
+    id: "comunidade", href: "/comunidade?postar=enquete", titulo: "Pergunte à comunidade", texto: "Lance uma enquete ou peça indicações: outros leitores respondem com os livros deles.", cta: "fazer uma pergunta",
+    fundo: "linear-gradient(160deg,#F7D3DC,#EFAEC0)", claro: true,
+    arte: (
+      <div aria-hidden className="relative h-full w-full bg-[#FBE7EC]">
+        <div className="absolute top-4 left-3 w-[146px] -rotate-3 rounded-[14px] bg-white p-2.5 shadow-[0_10px_18px_-10px_rgba(117,19,44,.45)]">
+          <p className="text-[10px] font-bold text-bordo">enquete</p>
+          <p className="mt-0.5 text-[11px] leading-tight font-semibold text-ameixa">qual eu leio primeiro?</p>
+          {[["Piranesi", 64, true], ["Circe", 36, false]].map(([t, p, v]) => (
+            <div key={t as string} className="relative mt-1.5 h-[22px] overflow-hidden rounded-[7px] bg-[#F6E3E8]">
+              <span className="absolute inset-y-0 left-0 origin-left animate-[cresce_1.1s_.3s_ease-out_both] rounded-[7px]" style={{ width: `${p}%`, background: v ? "#75132c" : "#ECAABB" }} />
+              <span className="absolute inset-0 flex items-center justify-between px-2 text-[10px] font-bold text-ameixa"><span className={v ? "text-creme" : ""}>{t as string}</span><span>{p as number}%</span></span>
+            </div>
+          ))}
+        </div>
+        <span className="absolute top-[52px] right-3 max-w-[40%] rotate-2 animate-[pop_.5s_.4s_both] rounded-[14px_14px_3px_14px] bg-bordo px-2.5 py-1.5 text-[11px] leading-snug font-semibold text-creme shadow-md">me indiquem um livro curtinho e leve ✦</span>
+        <div className="absolute right-3 bottom-3 flex animate-[pop_.5s_.8s_both] items-center gap-1.5 rounded-full bg-white px-2 py-1 shadow-md">
+          <span className="flex">{["#6C8FC9", "#C07A4C", "#52664e"].map((c, k) => <i key={c} className="grid size-5 place-items-center rounded-full border-2 border-white text-[8px] font-bold text-white not-italic" style={{ background: c, marginLeft: k ? -6 : 0 }}>{"AMJ"[k]}</i>)}</span>
+          <span className="text-[10px] font-bold text-ameixa">6 indicações</span>
+        </div>
       </div>
     ),
   },
