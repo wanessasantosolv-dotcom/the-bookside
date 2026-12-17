@@ -104,13 +104,13 @@ function FocoAnimado() {
   const rel = `${String(Math.floor(falta / 60)).padStart(2, "0")}:${String(falta % 60).padStart(2, "0")}`;
   return (
     <div className="relative flex min-h-[430px] w-full flex-1 flex-col overflow-hidden rounded-[22px] bg-[#FDEFE3] text-ameixa">
-      <div data-foco-demo-topo className="relative z-10 flex flex-none items-center gap-2 px-4 pt-4 pb-2">
+      <div data-foco-demo-topo className="relative z-20 flex bg-[#FDEFE3] flex-none items-center gap-2 px-4 pt-4 pb-2">
         <span className="grid size-8 flex-none place-items-center rounded-full border border-linha bg-white/70 text-bordo">‹</span>
         <span className="font-revista text-[19px] leading-snug text-bordo">modo foco ✸</span>
       </div>
       {/* A imagem ocupa só o espaço do mascote. Seu zoom nunca encobre o título nem os controles. */}
-      <div data-foco-demo-arte className="relative isolate mx-auto min-h-[190px] w-full flex-1 overflow-hidden">
-        <Image src="/foco/sem-janela/dia/lendo.webp" alt="mascote lendo no modo foco" fill sizes="340px" className="scale-[1.6] object-contain" />
+      <div data-foco-demo-arte className="relative z-0 isolate mx-auto min-h-[190px] w-full flex-1 overflow-hidden [clip-path:inset(0)] [transform:translateZ(0)]">
+        <Image src="/foco/sem-janela/dia/lendo.webp" alt="mascote lendo no modo foco" fill sizes="340px" className="scale-[1.4] object-contain" />
       </div>
       <div data-foco-demo-controles className="relative z-10 flex-none pt-2 pb-3 text-center">
         <div className="font-revista text-[58px] leading-none text-bordo tabular-nums">{rel}</div>
@@ -375,6 +375,60 @@ function RitmoAnimado() {
   );
 }
 
+const VISTAS = ["prateleiras", "pilha de capas", "grade", "lista"] as const;
+const LIVROS_VISTAS = [
+  { t: "Água fresca para as flores", a: "Valérie Perrin", f: "agua-fresca-para-as-flores--valerie-perrin" },
+  { t: "Hamnet", a: "Maggie O'Farrell", f: "hamnet--maggie-o-farrell" },
+  { t: "Torto arado", a: "Itamar Vieira Junior", f: "torto-arado--itamar-vieira-junior" },
+  { t: "Gilead", a: "Marilynne Robinson", f: "gilead--marilynne-robinson" },
+  { t: "Piranesi", a: "Susanna Clarke", f: "piranesi--susanna-clarke" },
+  { t: "A biblioteca da meia-noite", a: "Matt Haig", f: "a-biblioteca-da-meia-noite--matt-haig" },
+];
+/** onde cada livro fica em cada forma de ver a estante (área de 300 x 340) */
+function lugarNaVista(vista: number, i: number): { x: number; y: number; w: number; r: number } {
+  if (vista === 0) return { x: 46 + (i % 3) * 76, y: i < 3 ? 40 : 190, w: 56, r: 0 };
+  if (vista === 1) return { x: 118 + (i - 2.5) * 10, y: 120, w: 68, r: (i - 2.5) * 13 };
+  if (vista === 2) return { x: 24 + (i % 3) * 90, y: i < 3 ? 40 : 178, w: 76, r: 0 };
+  return { x: 18, y: 14 + i * 53, w: 32, r: 0 };
+}
+
+/** a estante mudando de forma sozinha: prateleiras, pilha de capas, grade e lista, com os mesmos livros se mexendo */
+function VistasAnimado() {
+  const [vista, setVista] = useState(0);
+  useEffect(() => {
+    const t = setInterval(() => setVista((v) => (v + 1) % VISTAS.length), 2800);
+    return () => clearInterval(t);
+  }, []);
+  return (
+    <div className="relative flex min-h-[430px] w-full flex-1 flex-col items-center justify-center gap-4 overflow-hidden rounded-[22px] bg-[#C9D0EE] px-4 py-5">
+      <div role="group" aria-label="formas de ver a estante" className="flex flex-wrap items-center justify-center gap-1.5">
+        {VISTAS.map((v, k) => (
+          <button key={v} type="button" onClick={() => setVista(k)} aria-pressed={vista === k} className={`min-h-8 rounded-full px-3 text-[11.5px] font-bold transition-colors duration-500 ${vista === k ? "bg-[#75132C] text-[#FBF2E6]" : "bg-white/55 text-[#26324f]"}`}>{v}</button>
+        ))}
+      </div>
+      <div className="relative h-[340px] w-[300px] max-w-full">
+        {[40 + 84 + 4, 190 + 84 + 4].map((y, k) => (
+          <span key={y} aria-hidden className="absolute left-5 right-5 h-[7px] rounded-full bg-[#c98a5e] shadow-[0_8px_10px_-4px_rgba(60,35,10,.4)] transition-all duration-700" style={{ top: y, opacity: vista === 0 ? 1 : 0, transform: vista === 0 ? "none" : `scaleX(.6) translateY(${k ? 12 : -12}px)` }} />
+        ))}
+        {LIVROS_VISTAS.map((l, i) => {
+          const p = lugarNaVista(vista, i);
+          const h = p.w * 1.5;
+          return (
+            <div key={l.f} className="absolute origin-bottom transition-all duration-[800ms] ease-[cubic-bezier(.3,.9,.3,1)] motion-reduce:transition-none" style={{ left: p.x, top: p.y, width: p.w, height: h, transform: `rotate(${p.r}deg)`, zIndex: vista === 1 ? i : 1 }}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={`/capas-semana/${l.f}.webp`} alt={l.t} className="size-full rounded-[4px] object-cover shadow-[0_6px_12px_-5px_rgba(38,50,79,.55)]" loading="eager" decoding="async" />
+              <span className="absolute top-1/2 left-[calc(100%+12px)] w-[200px] -translate-y-1/2 text-left text-[#26324f] transition-opacity duration-500" style={{ opacity: vista === 3 ? 1 : 0, transitionDelay: vista === 3 ? "450ms" : "0ms" }}>
+                <span className="block truncate text-[12px] font-bold">{l.t}</span>
+                <span className="block truncate text-[10.5px] opacity-70">{l.a}</span>
+              </span>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 const TOUR: PassoTour[] = [
   {
     aba: "início", titulo: "atualize onde *parou*.", fundo: "#F3D5DA",
@@ -423,6 +477,11 @@ const TOUR: PassoTour[] = [
         ))}
       </>
     ),
+  },
+  {
+    cheio: true, aba: "estantes", titulo: "veja seus livros do *seu jeito*.", fundo: "#C9D0EE",
+    texto: "prateleiras, pilha de capas, grade ou lista: toque no ícone no alto da estante e troque quando quiser. os livros são os mesmos, só muda a forma de olhar.",
+    mock: <VistasAnimado />,
   },
   {
     aba: "explorar", titulo: "encontre novas *histórias*.", fundo: "#D8E8D2",
