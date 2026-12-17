@@ -256,7 +256,12 @@ async function buscarNaOpenLibrary(
   signal?: AbortSignal,
 ): Promise<LivroBusca[]> {
   const url = `https://openlibrary.org/search.json?q=${encodeURIComponent(termo)}&limit=20&fields=${CAMPOS}`;
-  const r = await fetch(url, { signal });
+  // pela rota do app (cache na rede, igual para todo mundo); se ela falhar, direto como antes
+  let r = await fetch(`/api/openlibrary?q=${encodeURIComponent(termo)}`, { signal }).catch((e: unknown) => {
+    if ((e as Error).name === "AbortError") throw e;
+    return null;
+  });
+  if (!r || !r.ok) r = await fetch(url, { signal });
   if (!r.ok) throw new Error(`busca falhou (${r.status})`);
   const dados = (await r.json()) as { docs: DocOL[] };
   return dados.docs.filter((d) => d.title).map(paraLivro);
@@ -319,29 +324,35 @@ export function emPortuguesPrimeiro<T extends { titulo: string; idioma?: string 
 export async function buscarLivros(
   termo: string,
   signal?: AbortSignal,
+  /** chamada a cada fonte que responde, com o que já se sabe até ali (resultados aos poucos) */
+  parcial?: (livros: LivroBusca[]) => void,
 ): Promise<LivroBusca[]> {
-  const [emPt, google, openLibrary] = await Promise.allSettled([
+  const chegados: LivroBusca[][] = [];
+  const juntar = () => {
+    const vistos = new Map<string, LivroBusca>();
+    for (const l of emPortuguesPrimeiro(chegados.flat())) {
+      const k = chave(l);
+      const anterior = vistos.get(k);
+      if (!anterior || qualidadeDaEdicao(l) > qualidadeDaEdicao(anterior) + 0.5) vistos.set(k, l);
+    }
+    return [...vistos.values()];
+  };
+  const fonte = (p: Promise<LivroBusca[]>) =>
+    p.then((lista) => {
+      chegados.push(lista);
+      const atual = juntar();
+      lembrar(atual);
+      parcial?.(atual);
+      return lista;
+    });
+  const resultados = await Promise.allSettled([
     // as edições brasileiras/portuguesas primeiro
-    volumesDoGoogle(termo, 20, signal, { lang: "pt" }).then((items) =>
-      items.map(doGoogle).filter((l): l is LivroBusca => !!l),
-    ),
-    buscarNoGoogle(termo, signal),
-    buscarNaOpenLibrary(termo, signal),
+    fonte(volumesDoGoogle(termo, 20, signal, { lang: "pt" }).then((items) => items.map(doGoogle).filter((l): l is LivroBusca => !!l))),
+    fonte(buscarNoGoogle(termo, signal)),
+    fonte(buscarNaOpenLibrary(termo, signal)),
   ]);
-  if (google.status === "rejected" && openLibrary.status === "rejected" && emPt.status === "rejected")
-    throw google.reason;
-  const todos = [
-    ...(emPt.status === "fulfilled" ? emPt.value : []),
-    ...(google.status === "fulfilled" ? google.value : []),
-    ...(openLibrary.status === "fulfilled" ? openLibrary.value : []),
-  ];
-  const vistos = new Map<string, LivroBusca>();
-  for (const l of emPortuguesPrimeiro(todos)) {
-    const k = chave(l);
-    const anterior = vistos.get(k);
-    if (!anterior || qualidadeDaEdicao(l) > qualidadeDaEdicao(anterior) + 0.5) vistos.set(k, l);
-  }
-  const livros = [...vistos.values()];
+  if (resultados.every((r) => r.status === "rejected")) throw (resultados[1] as PromiseRejectedResult).reason;
+  const livros = juntar();
   lembrar(livros);
   return livros;
 }
@@ -1007,34 +1018,49 @@ type Estado = "sugestoes" | "carregando" | "pronto" | "erro";
  * importar): título, autoria ou os dois juntos, no Google Books e no Open Library;
  * com poucos resultados, procura também pelo título original (Wikidata).
  */
-export async function buscaDoApp(
-  termo: string,
-  signal?: AbortSignal,
-): Promise<LivroBusca[]> {
-  const [diretos, traducoes] = await Promise.allSettled([
-    buscarLivros(termo, signal),
-    termo.trim().length >= 4 ? traducoesDoTitulo(termo, signal) : Promise.resolve([]),
-  ]);
-  signal?.throwIfAborted();
-  const livros = diretos.status === "fulfilled" ? diretos.value : [];
-  const alternativas = traducoes.status === "fulfilled" ? traducoes.value : [];
-  const buscas = await Promise.allSettled(alternativas.slice(0, 2).map(async (t) => {
-    const achados = await buscarLivros((t.titulo + " " + (t.autor ?? "")).trim(), signal);
-    return achados.filter((l) => titulosCompativeis(l.titulo, t.titulo) && autoresCompativeis(l.autor, t.autor));
-  }));
-  signal?.throwIfAborted();
-  const originais = buscas.flatMap((b) => b.status === "fulfilled" ? b.value : []);
-  if (diretos.status === "rejected" && !originais.length) throw diretos.reason;
+const memoriaDeBuscas = new Map<string, LivroBusca[]>();
+
+function organizar(livros: LivroBusca[], termo: string, originais: LivroBusca[] = []): LivroBusca[] {
   // A edição original não fica escondida atrás de resultados pouco pertinentes.
-  const relevantes = [...livros].sort((a, b) => qualidadeDaEdicao(b) - qualidadeDaEdicao(a)).filter((l) => titulosCompativeis(l.titulo, termo) || chaveTitulo(termo) === chaveTitulo(l.titulo + " " + l.autor));
+  const relevantes = [...livros]
+    .sort((a, b) => qualidadeDaEdicao(b) - qualidadeDaEdicao(a))
+    .filter((l) => titulosCompativeis(l.titulo, termo) || chaveTitulo(termo) === chaveTitulo(l.titulo + " " + l.autor));
   const demais = livros.filter((l) => !relevantes.includes(l));
   const vistos = new Set<string>();
-  const resultado = [...emPortuguesPrimeiro([...relevantes, ...originais]), ...demais].filter((l) => {
+  return [...emPortuguesPrimeiro([...relevantes, ...originais]), ...demais].filter((l) => {
     if (vistos.has(l.id)) return false;
     vistos.add(l.id);
     return true;
   });
+}
+
+export async function buscaDoApp(
+  termo: string,
+  signal?: AbortSignal,
+  /** resultados aos poucos: chamada a cada fonte que responde */
+  parcial?: (livros: LivroBusca[]) => void,
+): Promise<LivroBusca[]> {
+  const memoria = memoriaDeBuscas.get(termo.trim().toLowerCase());
+  if (memoria) return memoria;
+  const livros = await buscarLivros(termo, signal, parcial ? (l) => parcial(organizar(l, termo)) : undefined);
+  signal?.throwIfAborted();
+  // o título original (Wikidata, 3 chamadas) só vale a pena quando a busca direta achou pouco
+  const bons = livros.filter((l) => titulosCompativeis(l.titulo, termo)).length;
+  let originais: LivroBusca[] = [];
+  if (termo.trim().length >= 4 && bons < 3) {
+    const alternativas = await traducoesDoTitulo(termo, signal).catch(() => []);
+    signal?.throwIfAborted();
+    const buscas = await Promise.allSettled(alternativas.slice(0, 2).map(async (t) => {
+      const achados = await buscarLivros((t.titulo + " " + (t.autor ?? "")).trim(), signal);
+      return achados.filter((l) => titulosCompativeis(l.titulo, t.titulo) && autoresCompativeis(l.autor, t.autor));
+    }));
+    signal?.throwIfAborted();
+    originais = buscas.flatMap((b) => b.status === "fulfilled" ? b.value : []);
+  }
+  const resultado = organizar(livros, termo, originais);
   lembrar(resultado);
+  if (memoriaDeBuscas.size > 40) memoriaDeBuscas.delete(memoriaDeBuscas.keys().next().value as string);
+  memoriaDeBuscas.set(termo.trim().toLowerCase(), resultado);
   return resultado;
 }
 
@@ -1052,7 +1078,11 @@ export function useBuscaLivros(termo: string, opcoes: { sugerir?: boolean } = {}
     const controle = new AbortController();
     setEstado("carregando");
     const espera = setTimeout(() => {
-      buscaDoApp(limpo, controle.signal)
+      buscaDoApp(limpo, controle.signal, (parcial) => {
+        if (controle.signal.aborted || !parcial.length) return;
+        setResultados(parcial);
+        setEstado("pronto");
+      })
         .then((livros) => {
           if (controle.signal.aborted) return;
           setResultados(livros);
@@ -1072,7 +1102,7 @@ export function useBuscaLivros(termo: string, opcoes: { sugerir?: boolean } = {}
           );
           setEstado("erro");
         });
-    }, 350);
+    }, 220);
     return () => {
       clearTimeout(espera);
       controle.abort();
