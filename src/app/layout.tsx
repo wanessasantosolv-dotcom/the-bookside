@@ -126,10 +126,10 @@ export const metadata: Metadata = {
   appleWebApp: { capable: true, title: "bookside", statusBarStyle: "black-translucent" },
   icons: {
     icon: [
-      { url: "/icons/favicon-32.png?v=3", sizes: "32x32", type: "image/png" },
-      { url: "/icons/favicon-96.png?v=3", sizes: "96x96", type: "image/png" },
+      { url: "/icons/favicon-32.png?v=4", sizes: "32x32", type: "image/png" },
+      { url: "/icons/favicon-96.png?v=4", sizes: "96x96", type: "image/png" },
     ],
-    apple: [{ url: "/icons/apple-touch-icon.png?v=3", sizes: "180x180", type: "image/png" }],
+    apple: [{ url: "/icons/apple-touch-icon.png?v=4", sizes: "180x180", type: "image/png" }],
   },
   formatDetection: { telephone: false },
 };
