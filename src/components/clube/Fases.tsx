@@ -40,7 +40,7 @@ import {
   type LivroDoClube,
 } from "@/lib/clubes";
 import { FichaDoClube } from "@/components/clube/FichaDoClube";
-import { usePerfil } from "@/lib/perfil-store";
+import { usePerfil, type StatusLivro } from "@/lib/perfil-store";
 import { publicarAtividade, useConsulta } from "@/lib/social";
 import { tituloLimpo } from "@/lib/titulo-limpo";
 
@@ -1289,11 +1289,14 @@ export function FaseFechar() {
   );
 }
 
+const NOME_DO_STATUS: Record<StatusLivro, string> = { quero: "quero ler", lendo: "lendo", lido: "lidos", pausado: "pausados", abandonado: "abandonados" };
+
 /** O fim da rodada é coletivo; o registro na estante é uma escolha pessoal. */
 export function NotaPendente() {
   const { lidos, eu, souMembro, recarregar } = useClube();
   const livros = usePerfil((s) => s.livros);
   const editarLivro = usePerfil((s) => s.editarLivro);
+  const removerLivro = usePerfil((s) => s.removerLivro);
   const [respondidos, setRespondidos] = useState<string[]>([]);
   const [termino, setTermino] = useState<LivroDoClube | null>(null);
   const [ocupado, setOcupado] = useState(false);
@@ -1338,6 +1341,22 @@ export function NotaPendente() {
     finally { setOcupado(false); setTermino(null); }
   }
 
+  /** como o livro estava antes de o clube colocar em "lendo" (nada = entrou na estante pelo clube) */
+  function antesDoClube(l: LivroDoClube) {
+    const meu = livroPessoalDoClube(livros, l.livro);
+    if (!meu) return null;
+    const virouLendo = [...(meu.historicoStatus ?? [])].reverse().find((h) => h.para === "lendo");
+    return virouLendo?.de && virouLendo.de !== "lendo" ? virouLendo.de : null;
+  }
+
+  function naoComecei(l: LivroDoClube) {
+    const { meu, base } = baseDe(l);
+    const antes = antesDoClube(l);
+    if (meu && antes) editarLivro(base, { status: antes, ...(antes === "quero" ? { paginaAtual: 0, iniciadoEm: undefined } : {}) });
+    else if (meu && meu.status === "lendo") removerLivro(meu.id);
+    guardarResposta(l.id);
+  }
+
   function continuar(l: LivroDoClube) {
     const { meu, base } = baseDe(l);
     if (meu?.status !== "lendo") editarLivro(base, { status: "lendo", paginas: meu?.paginas ?? l.livro.paginas, iniciadoEm: meu?.iniciadoEm ?? new Date().toISOString() });
@@ -1353,6 +1372,7 @@ export function NotaPendente() {
       <div className="mt-4 grid gap-2">
         <button type="button" disabled={ocupado} onClick={() => setTermino(pendente)} className={botao}>Terminei · registrar como lido</button>
         <button type="button" disabled={ocupado} onClick={() => continuar(pendente)} className={botaoLeve}>Ainda estou lendo</button>
+        <button type="button" disabled={ocupado} onClick={() => naoComecei(pendente)} className={botaoLeve}>{(() => { const antes = antesDoClube(pendente); return antes ? `Nem comecei · voltar para ${NOME_DO_STATUS[antes]}` : "Nem comecei · tirar da estante"; })()}</button>
         <button type="button" disabled={ocupado} onClick={() => guardarResposta(pendente.id)} className={link}>Não alterar minha estante</button>
       </div>
       {erro ? <p role="alert" className="mt-2 text-erro">Não deu para salvar. Tente de novo.</p> : null}
