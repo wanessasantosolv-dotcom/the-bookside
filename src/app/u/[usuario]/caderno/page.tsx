@@ -7,8 +7,9 @@ import { CadernoVisita } from "@/components/caderno/CadernoVisita";
 import { Carregamento } from "@/components/ui/EstadoVisual";
 import { perfilPorUsuario, useConsulta } from "@/lib/social";
 import type { LivroSalvo } from "@/lib/perfil-store";
+import { cadernoPublico } from "@/lib/caderno";
 
-/** o caderninho de outra pessoa: só aparece se ela escolheu mostrar no perfil */
+/** o caderninho de outra pessoa: aparece a menos que ela tenha escondido */
 export default function CadernoDelaPage() {
   const usuario = String(useParams<{ usuario: string }>().usuario ?? "");
   const consulta = useConsulta(() => perfilPorUsuario(usuario), [usuario]);
@@ -19,7 +20,7 @@ export default function CadernoDelaPage() {
     <AppShell aba="perfil">
       <div className="flex-1 bg-creme">
         <div className="px-4 pt-2"><Voltar padrao={`/u/${usuario}`} rotulo="Perfil" className="inline-flex items-center" /></div>
-        {consulta.carregando ? <Carregamento painel texto="abrindo o caderninho…" /> : consulta.erro ? <div className="p-6 text-[14px] text-cinza">Não foi possível abrir o caderninho. <button type="button" className="font-semibold text-bordo underline" onClick={consulta.recarregar}>Tentar de novo</button></div> : !pessoa ? <p className="p-6 text-[14px] text-cinza">Não encontrei essa pessoa.</p> : caderno?.publico !== true ? <p className="p-6 text-[14px] text-cinza">{nome} não mostra o caderninho no perfil.</p> : <CadernoVisita livros={(pessoa.dados.livros ?? []) as LivroSalvo[]} prefs={caderno} nome={nome} />}
+        {consulta.carregando ? <Carregamento painel texto="abrindo o caderninho…" /> : consulta.erro ? <div className="p-6 text-[14px] text-cinza">Não foi possível abrir o caderninho. <button type="button" className="font-semibold text-bordo underline" onClick={consulta.recarregar}>Tentar de novo</button></div> : !pessoa ? <p className="p-6 text-[14px] text-cinza">Não encontrei essa pessoa.</p> : !cadernoPublico(caderno) ? <p className="p-6 text-[14px] text-cinza">{nome} não mostra o caderninho no perfil.</p> : <CadernoVisita livros={(pessoa.dados.livros ?? []) as LivroSalvo[]} prefs={caderno} nome={nome} />}
       </div>
     </AppShell>
   );

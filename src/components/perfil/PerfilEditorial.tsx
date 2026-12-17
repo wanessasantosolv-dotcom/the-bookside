@@ -5,7 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { CapaAuto } from "@/components/CapaAuto";
 import { MiniaturaCaderno } from "@/components/caderno/CapaCaderno";
 import { FONTE_MAO } from "@/components/caderno/Folha";
-import { anosDoCaderno } from "@/lib/caderno";
+import { anosDoCaderno, cadernoPublico } from "@/lib/caderno";
 import { useModoEscuro } from "@/components/Aparencia";
 import { juntar } from "@/components/numeros/jornada/Pecas";
 import { Voltar } from "@/components/Voltar";
@@ -128,7 +128,7 @@ function Favoritos({ favoritos, proprio, base }: { favoritos: LivroSalvo[]; prop
 /** O perfil mostra a capa personalizada — só a dona vê o card quando estiver privado. */
 function CardCaderninho({ p, proprio, base }: { p: Perfil; proprio: boolean; base: string }) {
   const prefs = p.caderno ?? {};
-  if (!proprio && prefs.publico !== true) return null;
+  if (!proprio && !cadernoPublico(p.caderno)) return null;
   const primeiroNome = (p.nome || p.usuario || "leitor").trim().split(/\s+/)[0];
   const anoAtual = String(new Date().getFullYear());
   const anos = anosDoCaderno(p.livros);
@@ -139,7 +139,7 @@ function CardCaderninho({ p, proprio, base }: { p: Perfil; proprio: boolean; bas
       <div className="min-w-0 flex-1">
         <h2 className="font-revista text-[22px] leading-tight font-semibold text-[var(--tinta)] sm:text-[26px]">{proprio ? "meu caderninho" : <>caderninho de <em>{primeiroNome}</em></>}</h2>
         {prefs.nome?.trim() ? <p className="mt-1 line-clamp-2 text-[13px] text-[var(--suave)]">{prefs.nome}</p> : null}
-        {proprio ? <p className="mt-1 text-[12px] text-[var(--suave)]">{prefs.publico ? "visível no seu perfil" : "só você pode ver"}</p> : null}
+        {proprio ? <p className="mt-1 text-[12px] text-[var(--suave)]">{cadernoPublico(prefs) ? "visível no seu perfil" : "só você pode ver"}</p> : null}
         <span className="mt-3 inline-flex min-h-9 items-center gap-2 rounded-full bg-[var(--acc)] px-4 text-[13px] font-semibold text-[var(--papel)]">abrir caderninho <span aria-hidden>›</span></span>
       </div>
     </Link>
@@ -424,7 +424,7 @@ export function PerfilEditorial({
             <div className="pt-5">
               <div className="mx-auto grid max-w-[900px] gap-6 lg:max-w-none lg:grid-cols-2 lg:gap-x-8 [&>*]:min-w-0">
                 {!proprio && match ? <div className="lg:col-span-2"><Afinidade match={match} favoritosDela={favoritos} pessoa={p} /></div> : null}
-                {proprio || p.caderno?.publico === true ? <div className="lg:col-span-2"><CardCaderninho p={p} proprio={proprio} base={base} /></div> : null}
+                {proprio || cadernoPublico(p.caderno) ? <div className="lg:col-span-2"><CardCaderninho p={p} proprio={proprio} base={base} /></div> : null}
                 <div className="lg:col-span-2"><UltimasLeituras lidos={lidos} href={proprio ? "/estantes/lidos" : `${base}/estantes/lidos`} /></div>
                 <div className="empty:hidden"><LendoAgora lendo={lendo} proprio={proprio} /></div>
                 <div className="empty:hidden"><Resenhas p={p} onTodas={() => abrir("resenhas")} /></div>

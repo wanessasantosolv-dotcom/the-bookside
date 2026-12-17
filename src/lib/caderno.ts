@@ -191,7 +191,7 @@ export type PreferenciasCaderno = {
   /** cor, letra e posição da etiqueta da capa */
   etiqueta?: { cor?: "creme" | "rosa" | "manteiga" | "azul" | "vinho"; letra?: "serifa" | "manuscrita" | "moderna"; lugar?: "cima" | "meio" | "baixo" };
   capa?: string;
-  /** a pessoa escolheu mostrar o caderninho para quem visita o perfil */
+  /** o caderninho aparece no perfil por padrão; false = a pessoa escondeu */
   publico?: boolean;
   /** o papel de todas as páginas: pautado, quadriculado… e a cor */
   papel?: PapelCaderno;
@@ -237,4 +237,9 @@ export function papelDe(p?: PapelCaderno): import("react").CSSProperties | undef
     backgroundSize: [...camadas.map((c) => c.tam), "auto"].join(","),
     backgroundBlendMode: [...camadas.map(() => "normal"), p.cor ? "multiply" : "normal"].join(","),
   };
+}
+
+/** o caderninho é público por padrão: só fica escondido se a pessoa desativou */
+export function cadernoPublico<T extends { publico?: boolean }>(prefs?: T | null): prefs is T {
+  return !!prefs && prefs.publico !== false;
 }

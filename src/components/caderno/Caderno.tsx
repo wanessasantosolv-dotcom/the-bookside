@@ -8,7 +8,7 @@ import { ADESIVOS, AdesivoJournal, WASHIS, CORES_WASHI, washiFundo } from "@/com
 import { FolhaCaderno, ItemColado, JournalMiniatura, FONTE_MAO, type Contexto } from "@/components/caderno/Folha";
 import { Voltar } from "@/components/Voltar";
 import { subirImagem } from "@/lib/armazenamento";
-import { ESTILOS_ABERTURA, MODELOS_VIVOS, CAPAS, CORES_DE_PAPEL, CORES_POSTIT, TIPOS_DE_PAPEL, papelDe, MESES, MOLDURAS, BINGO_JOURNAL, MODELOS_JOURNAL, type MolduraFoto, type ModeloJournal, type PaginaJournal, anosDoCaderno, capaDe, dataAMao, leiturasDoAno, leiturasDoMes, montarFolhas, type Colado, type Folha, type Leitura, type PreferenciasCaderno } from "@/lib/caderno";
+import { cadernoPublico, ESTILOS_ABERTURA, MODELOS_VIVOS, CAPAS, CORES_DE_PAPEL, CORES_POSTIT, TIPOS_DE_PAPEL, papelDe, MESES, MOLDURAS, BINGO_JOURNAL, MODELOS_JOURNAL, type MolduraFoto, type ModeloJournal, type PaginaJournal, anosDoCaderno, capaDe, dataAMao, leiturasDoAno, leiturasDoMes, montarFolhas, type Colado, type Folha, type Leitura, type PreferenciasCaderno } from "@/lib/caderno";
 import { corDoLivro } from "@/lib/cores";
 import { reduzirImagem } from "@/lib/imagem";
 import { usePerfil, type LivroSalvo } from "@/lib/perfil-store";
@@ -532,7 +532,7 @@ export function Caderno() {
                   ["Ver a capa", "fechar o caderno", () => { setVerCapa(true); setColando(false); }],
                 ]],
                 ["quem vê", [
-                  [prefs.publico ? "Esconder do meu perfil" : "Mostrar no meu perfil", prefs.publico ? "hoje quem visita seu perfil vê o caderno" : "hoje só você vê o caderno", () => salvar({ publico: !prefs.publico })],
+                  [cadernoPublico(prefs) ? "Esconder do meu perfil" : "Mostrar no meu perfil", cadernoPublico(prefs) ? "hoje quem visita seu perfil vê o caderno" : "hoje só você vê o caderno", () => salvar({ publico: !cadernoPublico(prefs) })],
                 ]],
               ] as const).map(([grupo, itens], g) => (
                 <span key={grupo} role="group" aria-label={grupo} className={`grid gap-0.5 ${g ? "mt-1 border-t border-linha pt-1.5" : ""}`}>
@@ -975,7 +975,7 @@ function Personalizar({ prefs, salvar, fechar, pdf, gerando }: { prefs: Preferen
           <p className="text-[14px] text-ameixa">Guarde o caderno inteiro em um arquivo, uma folha por página.</p>
           <button type="button" onClick={pdf} disabled={gerando} className={`${BOTAO} mt-4`}>{gerando ? "Gerando o PDF…" : "Salvar em PDF"}</button>
         </>) : null}
-        <p className="mt-6 text-[12px] text-cinza">{prefs.publico ? "Seu caderno aparece no perfil. As anotações particulares de cada livro continuam privadas." : "Seu caderno é privado e acompanha sua conta em todos os aparelhos."}</p>
+        <p className="mt-6 text-[12px] text-cinza">{cadernoPublico(prefs) ? "Seu caderno aparece no perfil. As anotações particulares de cada livro continuam privadas." : "Seu caderno é privado e acompanha sua conta em todos os aparelhos."}</p>
       </div>
     </div>
   );
