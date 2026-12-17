@@ -38,38 +38,26 @@ const MESES = [34, 52, 78, 46, 60, 88, 40, 70, 96, 64, 82, 58];
 
 /** o modo foco de verdade, em movimento: a tela de preparar, o toque em "começar a ler" e o cronômetro correndo */
 function FocoAnimado() {
-  const [t, setT] = useState(0);
+  const [seg, setSeg] = useState(2);
   useEffect(() => {
-    const id = setInterval(() => setT((v) => (v + 1) % 11), 700);
+    const id = setInterval(() => setSeg((v) => (v + 1) % 600), 1000);
     return () => clearInterval(id);
   }, []);
-  const lendo = t >= 4;
-  const seg = lendo ? Math.min(t - 4, 6) * 1 : 0;
-  const rel = `24:${String(60 - seg - 1).padStart(2, "0")}`;
-  const toque = t === 3;
+  const falta = 25 * 60 - seg;
+  const rel = `${String(Math.floor(falta / 60)).padStart(2, "0")}:${String(falta % 60).padStart(2, "0")}`;
   return (
     <div className="relative min-h-[430px] w-full flex-1 overflow-hidden rounded-[22px] bg-[#FDEFE3] text-ameixa">
       <div className="flex items-center gap-2 px-4 pt-4">
         <span className="grid size-8 place-items-center rounded-full border border-linha bg-white/70 text-bordo">‹</span>
         <span className="font-revista text-[19px] text-bordo">modo foco ✸</span>
       </div>
-      <p className={`font-revista px-4 pt-2 text-[19px] transition-opacity duration-500 ${lendo ? "opacity-0" : "opacity-100"}`}>um tempo <i className="text-bordo">pra ler.</i></p>
       <div className="relative mx-auto mt-10 h-[200px] w-[92%] scale-[1.6]">
-        <Image src="/foco/sem-janela/dia/esperando.webp" alt="" fill sizes="340px" className={`object-contain transition-opacity duration-700 ${lendo ? "opacity-0" : "opacity-100"}`} />
-        <Image src="/foco/sem-janela/dia/lendo.webp" alt="mascote lendo no modo foco" fill sizes="340px" className={`object-contain transition-opacity duration-700 ${lendo ? "opacity-100" : "opacity-0"}`} />
+        <Image src="/foco/sem-janela/dia/lendo.webp" alt="mascote lendo no modo foco" fill sizes="340px" className="object-contain" />
       </div>
-      <div className={`absolute inset-x-3 bottom-3 rounded-[20px] border border-linha bg-creme-quente p-3 transition-all duration-700 ${lendo ? "pointer-events-none translate-y-6 opacity-0" : "opacity-100"}`}>
-        <div className="mb-2 flex items-center gap-2.5"><Capa titulo="Livro de teste" cor="#75132c" w={30} /><div><div className="text-[10px] font-bold text-bordo">lendo agora</div><div className="font-revista text-[14px]">Livro de teste</div></div></div>
-        <div className="grid grid-cols-4 gap-1.5 text-center text-[10px]">
-          {["15", "25", "45", "∞"].map((m) => <span key={m} className={`rounded-[10px] border py-1.5 ${m === "25" ? "border-manteiga bg-manteiga" : "border-linha"}`}><b className="font-revista block text-[15px]">{m}</b>min</span>)}
-        </div>
-        <span className={`mt-2.5 flex h-10 items-center justify-center rounded-pill bg-bordo text-[12px] font-bold text-creme transition-transform ${toque ? "scale-95" : ""}`}>começar a ler</span>
-        {toque ? <span aria-hidden className="absolute right-[26%] bottom-3 size-8 animate-[pop_.3s_both] rounded-full bg-bordo/30 ring-4 ring-bordo/20" /> : null}
-      </div>
-      <div className={`absolute inset-x-0 bottom-3 text-center transition-all duration-700 ${lendo ? "opacity-100" : "translate-y-6 opacity-0"}`}>
+      <div className="absolute inset-x-0 bottom-3 text-center">
         <div className="font-revista text-[58px] leading-none text-bordo tabular-nums">{rel}</div>
         <div className="mt-1 text-[11px] text-cinza">de 25 minutos</div>
-        <div className="mx-auto mt-2.5 h-1 w-[70%] rounded-full bg-linha"><div className="h-1 rounded-full bg-bordo transition-[width] duration-700" style={{ width: `${seg * 3 + 2}%` }} /></div>
+        <div className="mx-auto mt-2.5 h-1 w-[70%] rounded-full bg-linha"><div className="h-1 rounded-full bg-bordo transition-[width] duration-1000 ease-linear" style={{ width: `${2 + ((seg % 90) / 90) * 96}%` }} /></div>
         <div className="mt-3 flex items-center justify-center gap-4"><span className="grid size-11 place-items-center rounded-full border border-linha bg-white/70 text-[14px]">🔇</span><span className="grid size-14 place-items-center rounded-full bg-bordo text-[18px] text-creme">❚❚</span><span className="grid size-11 place-items-center rounded-full border border-linha bg-white/70 text-bordo">✓</span></div>
       </div>
     </div>
