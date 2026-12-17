@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-export type TipoArte = "perfil" | "detalhe" | "foto" | "objetivo" | "gostos" | "gente" | "frase";
+export type TipoArte = "perfil" | "detalhe" | "objetivo" | "gostos" | "gente";
 
 const atraso = (n: number) => ({ animationDelay: `${n * 120}ms` });
 const Brilho = ({ x, y, n = 0, c = "#FBDB91" }: { x: string; y: string; n?: number; c?: string }) => (
@@ -37,18 +37,6 @@ const FAIXAS: Record<TipoArte, { fundo: string; arte: ReactNode }> = {
       </>
     ),
   },
-  foto: {
-    fundo: "#F2B8C6",
-    arte: (
-      <>
-        <Brilho x="14%" y="22%" c="#75132C" /><Brilho x="84%" y="70%" n={1} c="#75132C" />
-        <span className="absolute top-3 h-3.5 w-16 -rotate-3 bg-[#FBDB91]/90" />
-        <span className="animate-[pop_.6s_both] -rotate-3 bg-white p-2 pb-6 shadow-[0_10px_18px_-8px_rgba(80,10,30,.6)]">
-          <i className="grid h-[58px] w-[74px] place-items-center rounded-[3px] bg-[#75132C] text-[22px] text-[#FBDB91]">✦</i>
-        </span>
-      </>
-    ),
-  },
   objetivo: {
     fundo: "#C9D0EE",
     arte: (
@@ -79,18 +67,6 @@ const FAIXAS: Record<TipoArte, { fundo: string; arte: ReactNode }> = {
           {[["a", "#75132C"], ["m", "#6C8FC9"], ["j", "#C07A4C"]].map(([n, c], k) => <span key={n} className="-ml-3 grid size-[58px] animate-[pop_.5s_both] place-items-center rounded-full border-[3px] border-[#F8DCC8] font-revista text-[24px] text-white first:ml-0" style={{ background: c, ...atraso(k) }}>{n}</span>)}
         </span>
         <span className="absolute top-[18px] right-[22%] animate-[pop_.5s_.6s_both] rounded-[12px_12px_12px_3px] bg-white px-2.5 py-1 text-[12px] font-bold text-bordo shadow-md">quero ler!</span>
-      </>
-    ),
-  },
-  frase: {
-    fundo: "#FBE9E4",
-    arte: (
-      <>
-        <Brilho x="10%" y="24%" c="#75132C" /><Brilho x="88%" y="70%" n={1} c="#75132C" />
-        <span className="font-revista absolute top-1 left-[14%] text-[70px] leading-none text-bordo/30">“</span>
-        <span className="w-[72%] rounded-[16px] bg-white px-4 py-3.5 shadow-md">
-          <i className="mb-1.5 block h-[5px] w-full origin-left animate-[cresce_1s_.2s_ease-out_both] rounded-full bg-[#E8B7C4]" /><i className="mb-1.5 block h-[5px] w-[70%] origin-left animate-[cresce_1s_.5s_ease-out_both] rounded-full bg-[#E8B7C4]" /><i className="block h-[5px] w-[40%] origin-left animate-[cresce_1s_.8s_ease-out_both] rounded-full bg-[#75132C]" />
-        </span>
       </>
     ),
   },
