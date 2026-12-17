@@ -104,7 +104,7 @@ export default function ConfirmarEmailPage() {
         disabled={!completo || !email}
         onClick={async () => {
           if (supabase && email) {
-            const { data, error } = await supabase.auth.verifyOtp({ email, token: codigo.join(""), type: "email" });
+            const { data, error } = await supabase.auth.verifyOtp({ email, token: codigo.join(""), type: "signup" });
             if (error || !data.user) return setAviso(mensagemDeErro(error));
             await carregarPerfil(data.user);
           }
