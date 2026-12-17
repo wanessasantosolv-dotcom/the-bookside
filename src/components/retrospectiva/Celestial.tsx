@@ -373,7 +373,7 @@ function FichaDoAno({ f, pal, compacta, alturaUtil }: { f: FichaAno; pal: Paleta
   // o desenho natural pede uns 520px de altura; se a tela for mais baixa, tudo encolhe junto
   const k = Math.max(0.55, Math.min(compacta ? 0.74 : 1, alturaUtil / 520));
   const nota = (v: number) => v.toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-  const rotulo = (txt: string) => <p style={{ margin: 0, fontSize: 12 * k, fontWeight: 750, color: pal.acento === pal.texto ? undefined : "#f5b8cc" }}>{txt}</p>;
+  const rotulo = (txt: string) => <p style={{ margin: 0, fontSize: 12 * k, fontWeight: 750, color: pal.acento }}>{txt}</p>;
   const linha = { borderTop: `1px solid ${pal.texto}38` };
   return <div data-h={Math.round(alturaUtil)} style={{ display: "grid", gap: 9 * k, width: "100%", fontFamily: sans }}>
     <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: 8, paddingBottom: 8 * k, borderBottom: `1px solid ${pal.texto}38` }}>
