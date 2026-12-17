@@ -17,6 +17,7 @@ export default function ConfirmarEmailPage() {
   const [aviso, setAviso] = useState<string | null>(null);
   const [erroCodigo, setErroCodigo] = useState(false);
   const [reenviando, setReenviando] = useState(false);
+  const [comCodigo, setComCodigo] = useState(false);
   const [confirmando, setConfirmando] = useState(false);
   const caixas = useRef<(HTMLInputElement | null)[]>([]);
   const completo = codigo.every((d) => d !== "");
@@ -58,12 +59,20 @@ export default function ConfirmarEmailPage() {
       titulo="confirme seu e-mail"
       descricao={
         <>
-          enviamos um e-mail para <b className="text-ameixa">{email ?? "seu@email.com"}</b>. toque no link de confirmação — ou, se
-          vier um código de 6 dígitos, digite aqui.
+          enviamos um link para <b className="text-ameixa">{email ?? "seu@email.com"}</b>. abra o e-mail e toque no link para
+          confirmar: você volta direto para o bookside.
         </>
       }
     >
-      <fieldset className="mt-[26px] flex justify-between gap-1.5">
+      <div aria-hidden className="mt-6 flex items-center gap-3 rounded-[18px] bg-creme-quente p-4 text-[13.5px] leading-snug text-ameixa">
+        <svg viewBox="0 0 24 24" className="size-8 flex-none text-bordo" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></svg>
+        <span>não achou? olhe também a caixa de spam e a aba promoções.</span>
+      </div>
+      {/* alguns e-mails trazem um código de 6 dígitos em vez de (ou além de) o link */}
+      {!comCodigo ? (
+        <button type="button" onClick={() => { setComCodigo(true); setTimeout(() => caixas.current[0]?.focus(), 50); }} className="mt-4 block w-full py-2 text-center text-[13px] font-semibold text-bordo">recebi um código de 6 dígitos</button>
+      ) : null}
+      <fieldset hidden={!comCodigo} className="mt-[26px] flex justify-between gap-1.5">
         <legend className="sr-only">código de confirmação</legend>
         {codigo.map((d, i) => (
           <input
@@ -108,15 +117,15 @@ export default function ConfirmarEmailPage() {
           }}
           className="py-2 font-bold text-bordo disabled:opacity-60"
         >
-          {reenviando ? "enviando…" : "reenviar código"}
+          {reenviando ? "enviando…" : "reenviar e-mail"}
         </button>
       </p>
       <p role="status" className="min-h-4 text-center text-xs text-bordo">
         {aviso}
-        {erroCodigo ? " toque em \"reenviar código\" pra receber um novo." : ""}
+        {erroCodigo ? " toque em \"reenviar e-mail\" pra receber um novo." : ""}
       </p>
       <Botao
-        className="mt-3"
+        className={comCodigo ? "mt-3" : "hidden"}
         disabled={!completo || !email || confirmando}
         onClick={async () => {
           setAviso(null);

@@ -131,7 +131,7 @@ export default function EntrarPage() {
                   {reenviando ? "enviando…" : "reenviar"}
                 </button>{" "}
                 ou{" "}
-                <Link href="/confirmar-email" className="inline-block py-2 font-bold text-bordo">digite o código</Link>
+                <Link href="/confirmar-email" className="inline-block py-2 font-bold text-bordo">ver como confirmar</Link>
               </>
             )}
           </p>
