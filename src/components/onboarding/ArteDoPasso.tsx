@@ -24,10 +24,15 @@ const FAIXAS: Record<TipoArte, { fundo: string; arte: ReactNode }> = {
     arte: (
       <>
         <Brilho x="10%" y="20%" c="#75132C" /><Brilho x="88%" y="64%" n={1} c="#75132C" />
-        <span className="animate-[pop_.6s_both] w-[110px] overflow-hidden rounded-[14px] bg-creme text-center shadow-[0_8px_16px_-8px_rgba(80,40,0,.5)]">
-          <b className="block bg-bordo py-1 text-[11px] font-bold tracking-wide text-creme">SEU DIA</b>
-          <span className="font-revista block py-2 text-[34px] leading-none text-bordo">18+</span>
-        </span>
+        <svg aria-hidden viewBox="0 0 120 96" className="animate-[pop_.6s_both] h-[92px] w-[118px]">
+          <path d="M60 4c4 6 5 10 0 15-5-5-4-9 0-15z" fill="#F47861" />
+          <rect x="58" y="18" width="4" height="14" rx="1.5" fill="#75132C" />
+          <rect x="26" y="62" width="68" height="16" rx="4" fill="#75132C" />
+          <rect x="34" y="46" width="52" height="16" rx="4" fill="#C77D7C" />
+          <rect x="42" y="32" width="36" height="14" rx="3" fill="#99BFE4" />
+          <path d="M26 70h68M34 54h52M42 39h36" stroke="#FEE8D6" strokeWidth="2" strokeDasharray="3 4" />
+          <rect x="18" y="78" width="84" height="6" rx="3" fill="#4B1623" />
+        </svg>
         {[["#C94F6D", "22%", "70%"], ["#6C8FC9", "74%", "20%"], ["#8A5CB0", "78%", "70%"]].map(([c, x, y], k) => <i key={x} aria-hidden className="absolute size-3 animate-[flutua_2.4s_ease-in-out_infinite] rounded-full" style={{ left: x, top: y, background: c, ...atraso(k) }} />)}
       </>
     ),
