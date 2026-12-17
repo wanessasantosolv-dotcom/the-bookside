@@ -13,7 +13,7 @@ create function public.e_membro(c uuid) returns boolean language sql stable secu
 insert into auth.users values ('${A}'),('${B}'),('${C}'); insert into public.clubes values('${CL}');insert into public.membros values('${CL}','${A}'),('${CL}','${B}');`);
 const old=fs.readFileSync(new URL('../supabase/social.sql',import.meta.url),'utf8');
 await db.exec(old.slice(old.indexOf('create table if not exists public.desafios'),old.indexOf('-- foto (avatar) do clube')));
-await db.exec(`grant select,insert,update,delete on all tables in schema public to authenticated; alter default privileges grant select,insert,update,delete on tables to authenticated;`);
+await db.exec(`grant select on public.clubes,public.membros to authenticated;`);
 const migration=fs.readFileSync(new URL('../supabase/desafios-2026-12-16.sql',import.meta.url),'utf8');
 const antigo = (await db.query("insert into public.desafios(titulo,tipo,meta,inicio,fim,codigo,clube_id,criado_por) values('antigo clube','livros',3,'2026-01-01','2099-12-31','OLD123',$1,$2) returning id",[CL,A])).rows[0].id;
 await db.query("insert into public.desafio_participantes(desafio_id,usuario_id,progresso) values($1,$2,1)",[antigo,A]);

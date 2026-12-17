@@ -204,5 +204,9 @@ begin
 end $$;
 drop trigger if exists proteger_regras_desafio on public.desafios;
 create trigger proteger_regras_desafio before update on public.desafios for each row execute function public.proteger_regras_desafio();
+-- Projetos sem privilégios automáticos exigem grants explícitos; o RLS acima continua obrigatório.
+grant select, insert, update, delete on public.desafios to authenticated;
+grant select, insert, delete on public.desafio_participantes to authenticated;
+revoke update on public.desafio_participantes from authenticated;
+grant update(progresso,detalhe,concluido_em,atualizado_em) on public.desafio_participantes to authenticated;
 commit;
-
