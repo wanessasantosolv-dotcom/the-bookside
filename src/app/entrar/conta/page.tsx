@@ -5,6 +5,7 @@ import { destinoDoPerfil } from "@/lib/onboarding";
 import { ArteLivroAberto } from "@/components/cadastro/Arte";
 import { campoConta, ContaShell, rotuloConta } from "@/components/conta/ContaShell";
 import { LoginSocial } from "@/components/conta/LoginSocial";
+import { registrarEventoAnalytics } from "@/lib/analytics";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { Botao } from "@/components/ui/Botao";
@@ -56,7 +57,7 @@ export default function EntrarPage() {
         setEnviando(false);
         return setErro(mensagemDeErro(error));
       }
-      const perfil = await carregarPerfil(data.user);
+      const perfil = await carregarPerfil(data.user); void registrarEventoAnalytics("login");
       return router.push(destinoDoPerfil(perfil));
     }
     // modo local (sem Supabase configurado)

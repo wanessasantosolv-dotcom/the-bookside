@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { registrarEventoAnalytics } from "@/lib/analytics";
 import { useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { comDestaque } from "@/components/cadastro/titulo";
@@ -153,7 +154,7 @@ export default function ComoUsarPage() {
   const [i, setI] = useState(0);
   const passo = TOUR[i];
   const ultimo = i === TOUR.length - 1;
-  const terminar = () => { atualizar({ tourVisto: true }); router.replace("/inicio"); };
+  const terminar = () => { atualizar({ tourVisto: true }); void registrarEventoAnalytics("tour_complete"); router.replace("/inicio"); };
 
   return (
     <div className="min-h-dvh bg-mesa lg:bg-creme">

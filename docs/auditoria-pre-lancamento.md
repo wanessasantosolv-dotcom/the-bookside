@@ -24,3 +24,11 @@
 - O limite de 40 requisições por hora por conta passa a abranger tanto a etapa rápida quanto a completa da descoberta: ambas consultam catálogos externos. A cache por conta evita cobrança de pesquisas já armazenadas.
 - Proxy de capas: HTTPS, validação de destino a cada redirecionamento, apenas imagens raster, limite 10 MiB e timeout de 8 segundos. SVG não é devolvido pelo proxy por conter conteúdo ativo. Catálogos públicos continuam funcionando sem conta, com parâmetros numéricos inteiros, prazo e tratamento de resposta inválida.
 - Auditoria de dependências do commit anterior: zero vulnerabilidades de produção detectadas; seis moderadas no desenvolvimento. CI completo anterior aprovado; repetir na revisão sincronizada.
+
+
+### Medição opcional (GA4)
+- Desativada por padrão e em previews. Não há tag externa nem configuração de chave no código.
+- Consentimento por navegador, recusável e revogável em Configurações / Estantes visíveis e na política de privacidade.
+- Eventos permitidos: `login` por senha, `sign_up` com sessão ou OTP confirmado e `tour_complete`. Login social e confirmação de cadastro por link ainda não instrumentados.
+- API autenticada, validação de campos/tamanho, limite diário por conta (SQL versionado, não aplicado); falha fechada sem a cota.
+- Antes de ativar: revisar SQL e testar em homologação, criar propriedade GA4, configurar `GA_MEASUREMENT_ID` e `GA_API_SECRET` somente no servidor; manter `NEXT_PUBLIC_ANALYTICS_ENABLED` desligado até conclusão. Verificar eventos na propriedade de teste, retenção, tratamento de exclusão e transferência internacional, contato do controlador e informações de privacidade. Nunca publicar segredos no GitHub.

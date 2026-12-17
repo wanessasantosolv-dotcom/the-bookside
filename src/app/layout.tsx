@@ -1,3 +1,4 @@
+import { BannerConsentimentoAnalytics } from "@/components/ConsentimentoAnalytics";
 import { AberturaApp } from "@/components/AberturaApp";
 import { Aparencia } from "@/components/Aparencia";
 import { PerguntaSeTerminou } from "@/components/PerguntaSeTerminou";
@@ -167,6 +168,7 @@ export default function RootLayout({
         <AvisoOffline />
         <RastroNavegacao />
         {children}
+        <BannerConsentimentoAnalytics />
       </body>
     </html>
   );

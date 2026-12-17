@@ -387,3 +387,82 @@ test("catálogo: aceita capas claras em proporções válidas e rejeita imagens 
   assert(await pareceCapa("https://capas.example/clara.jpg"));
   assert.equal(await pareceCapa("https://capas.example/minima.jpg"), false);
 });
+
+
+test("analytics: opt-in de configuração, corpo fechado, autenticação e cota obrigatórios", async (t) => {
+  const { POST: analytics } = require("../src/app/api/analytics/route.ts");
+  const variaveis = {
+    NEXT_PUBLIC_ANALYTICS_ENABLED: "false", GA_MEASUREMENT_ID: "G-TESTE",
+    GA_API_SECRET: "segredo-ficticio", NEXT_PUBLIC_SUPABASE_URL: "https://supabase.example",
+    NEXT_PUBLIC_SUPABASE_ANON_KEY: "chave-ficticia", VERCEL_ENV: "production",
+    NEXT_PUBLIC_VERCEL_ENV: "production",
+  };
+  const anteriores = Object.keys(variaveis).map(nome => [nome, process.env[nome]]);
+  Object.assign(process.env, variaveis);
+  t.after(() => anteriores.forEach(([nome, valor]) => {
+    if (valor === undefined) delete process.env[nome];
+    else process.env[nome] = valor;
+  }));
+  const chamadas = [];
+  let cota = true, falhaCota = false;
+  t.mock.method(globalThis, "fetch", async (entrada, opts) => {
+    const url = String(entrada);
+    chamadas.push(url);
+    if (url.endsWith("/auth/v1/user")) return Response.json({ id: "conta-privada", email: "privado@example.org" });
+    if (url.endsWith("/rpc/consumir_limite_analytics")) return falhaCota ? new Response(null, {status: 500}) : Response.json(cota);
+    assert.match(url, /^https:\/\/www\.google-analytics\.com\/mp\/collect\?/);
+    assert.equal(opts.headers.Authorization, undefined);
+    assert.deepEqual(JSON.parse(opts.body), {
+      client_id: "12345.98765",
+      consent: { ad_user_data: "DENIED", ad_personalization: "DENIED" },
+      events: [{name: "login"}],
+    });
+    return new Response(null, {status: 204});
+  });
+  const evento = { evento: "login", cliente: "12345.98765" };
+  const req = (corpo = evento, auth = "Bearer ficticio", origin = "https://bookside.example") => new Request("https://bookside.example/api/analytics", {
+    method: "POST", headers: { origin, authorization: auth, "content-type": "application/json" }, body: JSON.stringify(corpo),
+  });
+  assert.equal((await analytics(req())).status, 404);
+  process.env.NEXT_PUBLIC_ANALYTICS_ENABLED = "true";
+  process.env.VERCEL_ENV = "preview";
+  assert.equal((await analytics(req())).status, 404);
+  process.env.VERCEL_ENV = "production";
+  assert.equal((await analytics(req(evento, "", "https://outro.example"))).status, 403);
+  assert.equal((await analytics(req(evento, ""))).status, 401);
+  assert.equal((await analytics(req({...evento, email: "privado@example.org"}))).status, 400);
+  assert.equal((await analytics(req({...evento, cliente: "a".repeat(600)}))).status, 413);
+  assert.equal(chamadas.length, 0);
+  cota = false;
+  assert.equal((await analytics(req())).status, 429);
+  assert.equal(chamadas.length, 2);
+  falhaCota = true;
+  assert.equal((await analytics(req())).status, 503);
+  assert.equal(chamadas.length, 4);
+  falhaCota = false; cota = true;
+  assert.equal((await analytics(req())).status, 204);
+  assert.equal(chamadas.length, 7);
+});
+
+
+test("analytics: consentimento não presumido, recusa remove o identificador", (t) => {
+  const { lerConsentimento, alterarConsentimento, chaveConsentimento, clienteValido, eventoValido } = require("../src/lib/analytics-consent.ts");
+  const dados = new Map([["bookside-analytics-client-v1", "123.456"]]);
+  const anterior = globalThis.window;
+  globalThis.window = {
+    localStorage: { getItem: k => dados.get(k) ?? null, setItem: (k,v) => dados.set(k,v), removeItem: k => dados.delete(k) },
+    dispatchEvent: () => {},
+  };
+  t.after(() => { if (anterior === undefined) delete globalThis.window; else globalThis.window = anterior; });
+  assert.equal(lerConsentimento(), null);
+  alterarConsentimento("aceito");
+  assert.equal(lerConsentimento(), "aceito");
+  assert.equal(dados.get(chaveConsentimento), "aceito");
+  alterarConsentimento("recusado");
+  assert.equal(lerConsentimento(), "recusado");
+  assert.equal(dados.has("bookside-analytics-client-v1"), false);
+  assert.equal(clienteValido("123.456"), true);
+  assert.equal(clienteValido("nome@email.example"), false);
+  assert.equal(eventoValido("sign_up"), true);
+  assert.equal(eventoValido("texto_livre"), false);
+});
