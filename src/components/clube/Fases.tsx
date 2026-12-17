@@ -12,7 +12,7 @@ import { TrocarCapa } from "@/components/TrocarCapa";
 import { BuscarLivro } from "@/components/clube/BuscarLivro";
 import { Roleta, DURACAO_SORTEIO, type SorteioCompartilhado } from "@/components/clube/Roleta";
 import { ResultadoDoSorteio } from "@/components/clube/ResultadoDoSorteio";
-import { FaseVotacao } from "@/components/clube/Votacao";
+import { FaseVotacao, MolduraCor, PassosDe } from "@/components/clube/Votacao";
 import { metasCom, useClube, nomeCurto } from "@/components/clube/Contexto";
 import { Avatares } from "@/components/clube/Pecas";
 import { Avatar } from "@/components/social/Pessoas";
@@ -65,6 +65,16 @@ const faltam = (iso: string) => {
 
 function Cartao({ children, className = "" }: { children: React.ReactNode; className?: string }) {
   return <section className={`rounded-2xl border border-linha bg-creme-quente p-5 ${className}`}>{children}</section>;
+}
+
+const COR_SORTEIO = [
+  { fundo: "linear-gradient(150deg,#FAD3B5,#FFEEDD)", tinta: "#5e2e0f" },
+  { fundo: "linear-gradient(150deg,#B5E3D3,#E3F6EE)", tinta: "#0f4a3a" },
+  { fundo: "linear-gradient(150deg,#D5DD76,#F3F6CC)", tinta: "#3b4210" },
+] as const;
+function CascaDaFase({ sorteio, etapa, children }: { sorteio: boolean; etapa: number; children: React.ReactNode }) {
+  if (!sorteio) return <Cartao className="!bg-papel !border-bordo/25">{children}</Cartao>;
+  return <MolduraCor fundo={COR_SORTEIO[etapa].fundo} tinta={COR_SORTEIO[etapa].tinta}>{children}</MolduraCor>;
 }
 
 function LivroGrande({ l, sobre }: { l: LivroDoClube; sobre?: string }) {
@@ -390,9 +400,24 @@ function FaseEscolherOutros({ abrirSugestao = false }: { abrirSugestao?: boolean
     const quem = !vez ? "" : vez.usuario_id === eu ? "você" : nomeCurto(vez.pessoa.nome) || "alguém";
     const naRoda = !!eu && rodizio.ordem.some((m) => m.usuario_id === eu);
     return (
-      <Cartao>
-        <p className={rotulo}>Próxima leitura</p>
-        <h2 className="mt-1 font-revista text-[24px] leading-tight text-ameixa">{vez?.usuario_id === eu ? "Sua vez de escolher" : `Vez de ${quem}`}</h2>
+      <MolduraCor fundo="linear-gradient(150deg,#BDE8D4,#E8F8F0)" tinta="#124a38">
+        <p className="text-[11px] font-bold tracking-[.12em] uppercase opacity-80">✦ rodízio · próxima leitura</p>
+        <h2 className="mt-2 font-revista text-[26px] leading-tight">{vez?.usuario_id === eu ? "Sua vez de escolher" : `Vez de ${quem}`}</h2>
+        <ol aria-label="fila do rodízio" className="mt-4 flex items-end gap-3 overflow-x-auto pb-2">
+          {rodizio.ordem.map((m, i) => {
+            const naVez = vez?.usuario_id === m.usuario_id;
+            return (
+              <li key={m.usuario_id} className={`flex flex-none flex-col items-center gap-1 ${naVez ? "" : "opacity-70"}`}>
+                <span className={`relative rounded-full ${naVez ? "ring-[3px] ring-[#124a38] ring-offset-2 ring-offset-[#d9f3e6]" : ""}`}>
+                  <Avatar pessoa={m.pessoa} tamanho={naVez ? 56 : 44} />
+                  <span aria-hidden className="absolute -right-1 -bottom-1 grid size-5 place-items-center rounded-full bg-[#124a38] text-[11px] font-bold text-[#E8F8F0]">{i + 1}</span>
+                </span>
+                <span className="max-w-[64px] truncate text-[11px] font-semibold">{m.usuario_id === eu ? "você" : nomeCurto(m.pessoa.nome) || m.pessoa.usuario}</span>
+                {naVez ? <span className="rounded-full bg-[#124a38] px-2 py-0.5 text-[10px] font-bold text-[#E8F8F0]">é a vez</span> : null}
+              </li>
+            );
+          })}
+        </ol>
         <p className="mt-1 text-[13px] leading-relaxed text-cinza">
           {daVez ? `${quem === "você" ? "Você escolheu" : `${quem} escolheu`} ${daVez.livro.titulo}.` : `${quem === "você" ? "Escolha o livro" : `${quem} ainda não escolheu o livro`}.`} Cada um escolhe na sua vez e pode deixar o livro pronto antes.
         </p>
@@ -445,23 +470,22 @@ function FaseEscolherOutros({ abrirSugestao = false }: { abrirSugestao?: boolean
           </div>
         ) : null}
         {erro ? <p role="alert" className="mt-2 text-[13px] text-erro">{erro}</p> : null}
-      </Cartao>
+      </MolduraCor>
     );
   }
 
+  const etapaSorteio = sorteado ? 2 : sugeridos.length >= 2 ? 1 : 0;
   return (
-    <Cartao className="!bg-papel !border-bordo/25">
-      <p className={rotulo}>Próxima leitura</p>
-      <h2 className="mt-1 font-revista text-[24px] leading-tight text-ameixa">
-        {etapa === "sugestoes"
+    <CascaDaFase sorteio={jeito === "sorteio"} etapa={etapaSorteio}>
+      {jeito === "sorteio" ? <PassosDe passos={["sugerir", "sortear", "resultado"]} atual={etapaSorteio} /> : <p className={rotulo}>Próxima leitura</p>}
+      <h2 className={`mt-1 font-revista text-[24px] leading-tight ${jeito === "sorteio" ? "mt-3" : "text-ameixa"}`}>
+        {jeito === "sorteio" ? ["Hora de sugerir", "A roleta vai decidir", "O livro sorteado"][etapaSorteio] : etapa === "sugestoes"
           ? "Hora de sugerir"
           : etapa === "aberta"
             ? `Votação aberta${votacao.ate ? ` até ${dia(votacao.ate)}` : ""}`
             : etapa === "encerrada"
               ? "Votação encerrada"
-              : jeito === "sorteio"
-                ? "Roleta da próxima leitura"
-                : "Sugestões do clube"}
+              : "Sugestões do clube"}
       </h2>
       <p className="mt-1 text-[13px] leading-relaxed text-cinza">
         {etapa === "sugestoes"
@@ -471,11 +495,21 @@ function FaseEscolherOutros({ abrirSugestao = false }: { abrirSugestao?: boolean
             : etapa === "encerrada"
               ? "Quem organiza vai começar a leitura com o mais votado."
               : jeito === "sorteio"
-            ? "Sugira livros. Quem organiza gira a roleta e a sorte decide."
+            ? etapaSorteio === 0 ? "Cada pessoa põe os livros que quer ler. Com 2 ou mais, quem organiza gira a roleta." : etapaSorteio === 1 ? "Todo mundo acompanha o giro ao mesmo tempo. Dá para sugerir mais até a roleta girar." : "A sorte decidiu. Quem organiza marca as datas da leitura."
             : "Sugira livros. Quem organiza escolhe a próxima leitura."}
       </p>
 
-      {sugeridos.length ? (
+      {jeito === "sorteio" && sugeridos.length ? (
+        <ul className="mt-4 grid grid-cols-3 gap-3">
+          {sugeridos.map((l) => (
+            <li key={l.id} className="min-w-0">
+              <CapaAuto livro={l.livro} className="w-full rounded-[4px] shadow-md" />
+              <p className="mt-1.5 truncate text-[12px] font-semibold">{tituloLimpo(l.livro.titulo)}</p>
+              <p className="truncate text-[11px] opacity-70">{l.sugerido_por ? `por ${l.sugerido_por === eu ? "você" : nome(l.sugerido_por)}` : l.livro.autor}</p>
+            </li>
+          ))}
+        </ul>
+      ) : sugeridos.length ? (
         <ul className="mt-4 divide-y divide-linha">
           {sugeridos.map((l) => {
             const votei = l.votos.some((v) => v.usuario_id === eu);
@@ -636,7 +670,7 @@ function FaseEscolherOutros({ abrirSugestao = false }: { abrirSugestao?: boolean
         </div>
       ) : null}
       {erro ? <p role="alert" className="mt-2 text-[13px] text-erro">{erro}</p> : null}
-    </Cartao>
+    </CascaDaFase>
   );
 }
 

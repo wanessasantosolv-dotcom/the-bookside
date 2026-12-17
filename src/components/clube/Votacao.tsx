@@ -55,6 +55,29 @@ function Moldura({ etapa, children }: { etapa: Etapa; children: React.ReactNode 
   );
 }
 
+/** a mesma moldura colorida, para outras formas de escolher (sorteio, rodízio) */
+export function MolduraCor({ fundo, tinta, children }: { fundo: string; tinta: string; children: React.ReactNode }) {
+  return (
+    <section className="relative overflow-hidden rounded-[24px] p-5" style={{ background: fundo, color: tinta }}>
+      <span aria-hidden className="pointer-events-none absolute -top-6 -right-6 size-28 rounded-full bg-white/30" />
+      <span aria-hidden className="pointer-events-none absolute -bottom-10 -left-8 size-32 rounded-full bg-white/20" />
+      <div className="relative">{children}</div>
+    </section>
+  );
+}
+export function PassosDe({ passos, atual }: { passos: string[]; atual: number }) {
+  return (
+    <ol aria-label="etapas da escolha" className="flex items-center gap-1.5 text-[10.5px] font-bold tracking-[.08em] uppercase">
+      {passos.map((nome, n) => (
+        <li key={nome} aria-current={n === atual ? "step" : undefined} className={`flex items-center gap-1.5 ${n === atual ? "opacity-100" : n < atual ? "opacity-70" : "opacity-40"}`}>
+          <span aria-hidden>{n <= atual ? "✦" : "✧"}</span>{nome}
+          {n < passos.length - 1 ? <span aria-hidden className="ml-0.5 h-px w-3 bg-current opacity-50" /> : null}
+        </li>
+      ))}
+    </ol>
+  );
+}
+
 export function FaseVotacao({ abrirSugestao = false }: { abrirSugestao?: boolean }) {
   const { clube, sugeridos, membros, organizo, eu, recarregar, votacao } = useClube();
   const hoje = daquiA(0);
