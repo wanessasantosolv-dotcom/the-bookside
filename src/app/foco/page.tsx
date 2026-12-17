@@ -10,6 +10,7 @@ import { useHidratado } from "@/components/PerfilHidratacao";
 import { corDoLivro } from "@/lib/cores";
 import { useModoEscuro } from "@/components/Aparencia";
 import { usePerfil, type LivroSalvo } from "@/lib/perfil-store";
+import { MascoteCelebracao } from "@/components/MascoteCelebracao";
 import festaCss from "@/components/Celebracao.module.css";
 import { CenaFoco, CeuFoco } from "@/components/foco/CenaFoco";
 import { SelosFoco, historicoFoco, resumoFoco } from "@/components/foco/ExperienciaFoco";
