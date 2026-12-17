@@ -66,8 +66,8 @@ export function Roleta({ livros, sorteio, organizo, aoGirar, ocupado }: { livros
             </span>
           ))}
         </div>
-        <span aria-hidden className="absolute top-1/2 left-1/2 z-10 grid size-14 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-4 border-creme bg-bordo font-revista text-[24px] text-creme italic">
-          b
+        <span aria-hidden className="absolute top-1/2 left-1/2 z-10 grid size-14 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-4 border-creme bg-bordo text-[22px] text-creme">
+          ✦
         </span>
       </div>
       <p aria-live="polite" className="mt-5 min-h-6 text-[14px] text-tinta">

@@ -68,9 +68,9 @@ function Cartao({ children, className = "" }: { children: React.ReactNode; class
 }
 
 const COR_SORTEIO = [
-  { fundo: "linear-gradient(150deg,#FAD3B5,#FFEEDD)", tinta: "#5e2e0f" },
-  { fundo: "linear-gradient(150deg,#B5E3D3,#E3F6EE)", tinta: "#0f4a3a" },
   { fundo: "linear-gradient(150deg,#D5DD76,#F3F6CC)", tinta: "#3b4210" },
+  { fundo: "linear-gradient(150deg,#A9B8E6,#E3E8F8)", tinta: "#26324f" },
+  { fundo: "linear-gradient(150deg,#ECAABB,#FBE3E9)", tinta: "#5a1127" },
 ] as const;
 function CascaDaFase({ sorteio, etapa, children }: { sorteio: boolean; etapa: number; children: React.ReactNode }) {
   if (!sorteio) return <Cartao className="!bg-papel !border-bordo/25">{children}</Cartao>;
@@ -400,7 +400,7 @@ function FaseEscolherOutros({ abrirSugestao = false }: { abrirSugestao?: boolean
     const quem = !vez ? "" : vez.usuario_id === eu ? "você" : nomeCurto(vez.pessoa.nome) || "alguém";
     const naRoda = !!eu && rodizio.ordem.some((m) => m.usuario_id === eu);
     return (
-      <MolduraCor fundo="linear-gradient(150deg,#BDE8D4,#E8F8F0)" tinta="#124a38">
+      <MolduraCor fundo="linear-gradient(150deg,#C6CCB8,#EEF0E6)" tinta="#3a4230">
         <p className="text-[11px] font-bold tracking-[.12em] uppercase opacity-80">✦ rodízio · próxima leitura</p>
         <h2 className="mt-2 font-revista text-[26px] leading-tight">{vez?.usuario_id === eu ? "Sua vez de escolher" : `Vez de ${quem}`}</h2>
         <ol aria-label="fila do rodízio" className="mt-4 flex items-end gap-3 overflow-x-auto pb-2">
@@ -408,12 +408,12 @@ function FaseEscolherOutros({ abrirSugestao = false }: { abrirSugestao?: boolean
             const naVez = vez?.usuario_id === m.usuario_id;
             return (
               <li key={m.usuario_id} className={`flex flex-none flex-col items-center gap-1 ${naVez ? "" : "opacity-70"}`}>
-                <span className={`relative rounded-full ${naVez ? "ring-[3px] ring-[#124a38] ring-offset-2 ring-offset-[#d9f3e6]" : ""}`}>
+                <span className={`relative rounded-full ${naVez ? "ring-[3px] ring-[#3a4230] ring-offset-2 ring-offset-[#e3e6d8]" : ""}`}>
                   <Avatar pessoa={m.pessoa} tamanho={naVez ? 56 : 44} />
-                  <span aria-hidden className="absolute -right-1 -bottom-1 grid size-5 place-items-center rounded-full bg-[#124a38] text-[11px] font-bold text-[#E8F8F0]">{i + 1}</span>
+                  <span aria-hidden className="absolute -right-1 -bottom-1 grid size-5 place-items-center rounded-full bg-[#3a4230] text-[11px] font-bold text-[#EEF0E6]">{i + 1}</span>
                 </span>
                 <span className="max-w-[64px] truncate text-[11px] font-semibold">{m.usuario_id === eu ? "você" : nomeCurto(m.pessoa.nome) || m.pessoa.usuario}</span>
-                {naVez ? <span className="rounded-full bg-[#124a38] px-2 py-0.5 text-[10px] font-bold text-[#E8F8F0]">é a vez</span> : null}
+                {naVez ? <span className="rounded-full bg-[#3a4230] px-2 py-0.5 text-[10px] font-bold text-[#EEF0E6]">é a vez</span> : null}
               </li>
             );
           })}
