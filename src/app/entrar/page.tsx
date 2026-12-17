@@ -7,8 +7,7 @@ export default function BoasVindasPage() {
     <div className="min-h-dvh bg-mesa lg:bg-bordo">
       <main className="relative mx-auto flex min-h-dvh w-full max-w-[430px] flex-col justify-center gap-[clamp(20px,3.4dvh,36px)] bg-bordo px-7 pt-[calc(env(safe-area-inset-top,0px)+24px)] pb-[calc(env(safe-area-inset-bottom,0px)+24px)] text-creme lg:grid lg:max-w-[1180px] lg:grid-cols-2 lg:grid-rows-[auto_1fr] lg:items-center lg:gap-x-16 lg:gap-y-0 lg:px-16 lg:py-12">
         <div className="flex shrink-0 justify-center lg:col-span-2 lg:justify-start">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/brand/wordmark-creme.png" alt="bookside" width={190} height={44} className="h-auto w-[190px]" />
+          <span role="img" aria-label="bookside" className="block aspect-[190/44] w-[190px] bg-manteiga" style={{ mask: "url(/brand/wordmark-creme.png) center / contain no-repeat", WebkitMask: "url(/brand/wordmark-creme.png) center / contain no-repeat" }} />
         </div>
         <div className="flex shrink-0 items-center justify-center lg:col-start-2 lg:row-start-2">
           <ArteCabeceira className="h-auto w-[clamp(155px,34dvh,280px)] max-w-full lg:w-[490px]" />
