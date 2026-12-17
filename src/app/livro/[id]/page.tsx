@@ -28,6 +28,7 @@ import { useHidratado } from "@/components/PerfilHidratacao";
 import { AcoesDoLivro } from "@/components/livro/AcoesDoLivro";
 import { MeuCapitulo } from "@/components/livro/MeuCapitulo";
 import { MeuExemplar } from "@/components/livro/MeuExemplar";
+import { DesafiosDoLivro } from "@/components/desafios/DesafiosDoLivro";
 import { Margens } from "@/components/livro/Margens";
 import {
   EntreLeitores,
@@ -530,7 +531,7 @@ export default function LivroPage() {
                 });
               }}
             />
-            {status !== null ? <MeuExemplar livro={livro} onMudar={(d) => editarLivro(base, d)} /> : null}
+            {status !== null ? <><MeuExemplar livro={livro} onMudar={(d) => editarLivro(base, d)} /><DesafiosDoLivro id={livro.id} /></> : null}
           </div>
 
           {/* ───── linha 2: sobre a obra · nas suas margens ───── */}

@@ -10,7 +10,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Selo } from "@/components/desafios/Selo";
 import { ArteCarta, VersoCarta } from "@/components/entrelinhas/Carta";
 import { ordemDaPessoa, posicaoDoDia, diaLocal, type Citacao } from "@/lib/citacoes";
-import { calcularProgresso, diasRestantes, meusDesafios, modelos, progressoTotal, unidade, type Desafio } from "@/lib/desafios";
+import { calcularProgresso, diasRestantes, prazoDoDesafio, meusDesafios, modelos, progressoTotal, unidade, type Desafio } from "@/lib/desafios";
 import { nomeDaCarta } from "@/lib/entrelinhas";
 import { useEntrelinhas } from "@/lib/entrelinhas-store";
 import { usePerfil } from "@/lib/perfil-store";
@@ -242,9 +242,8 @@ export function DesafiosHome({ proposta = false }: { proposta?: boolean } = {}) 
   const livros = usePerfil((s) => s.livros);
   const consulta = useConsulta(() => meusDesafios().catch(() => null), [eu]);
   const dados = consulta.dados;
-  const hoje = diaLocal();
   const ativos = (dados?.desafios ?? [])
-    .filter((d) => dados?.participo.has(d.id) && d.fim >= hoje && !dados.participantes.find((p) => p.desafio_id === d.id && p.usuario_id === eu)?.concluido_em)
+    .filter((d) => dados?.participo.has(d.id) && prazoDoDesafio(d) === "ativo" && !dados.participantes.find((p) => p.desafio_id === d.id && p.usuario_id === eu)?.concluido_em)
     .slice(0, 3);
   if (consulta.carregando && !dados) return null;
 
@@ -254,7 +253,7 @@ export function DesafiosHome({ proposta = false }: { proposta?: boolean } = {}) 
         <h2 id="t-desafios" className={titulo}>
           {proposta ? "Desafios de leitura" : "desafios literários."}
         </h2>
-        <Link href="/perfil?aba=jornada#desafios" className="text-[12px] font-semibold text-bordo hover:underline">
+        <Link href="/desafios" className="text-[12px] font-semibold text-bordo hover:underline">
           {ativos.length ? "todos" : "ver desafios"}
         </Link>
       </div>
@@ -386,11 +385,10 @@ export function DesafiosNaJornada() {
       <Link href="/desafios" className="inline-flex min-h-11 items-center font-semibold text-bordo underline">Abrir desafios de leitura</Link>
     </section>
   );
-  const hoje = diaLocal();
   const meu = (d: Desafio) => dados.participantes.find((p) => p.desafio_id === d.id && p.usuario_id === eu);
   const meus = dados.desafios.filter((d) => dados.participo.has(d.id));
   const concluidos = meus.filter((d) => meu(d)?.concluido_em);
-  const andamento = meus.filter((d) => !meu(d)?.concluido_em && d.fim >= hoje);
+  const andamento = meus.filter((d) => !meu(d)?.concluido_em && prazoDoDesafio(d) === "ativo");
   const disponiveis = modelos.filter((m) => !andamento.some((d) => d.modelo === m.id)).slice(0, 4);
   return (
     <section id="desafios" aria-labelledby="t-j-desafios" className="scroll-mt-24 border-t border-linha pt-6">

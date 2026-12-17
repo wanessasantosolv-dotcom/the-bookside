@@ -1,7 +1,6 @@
 "use client";
 
 import { Carregamento } from "@/components/ui/EstadoVisual";
-import { diaLocal } from "@/lib/datas";
 import Link from "next/link";
 import { PerguntaTermino, type Termino } from "@/components/PerguntaTermino";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
@@ -18,7 +17,7 @@ import { Avatar } from "@/components/social/Pessoas";
 import { lembrarLivros } from "@/lib/catalogo";
 import { andamento, membrosDe, progressoDe as progressoClube, fichasDe, andamentoDasMembros } from "@/lib/clubes";
 import { corDoLivro } from "@/lib/cores";
-import { diasRestantes, meusDesafios, modelos, unidade } from "@/lib/desafios";
+import { diasRestantes, prazoDoDesafio, meusDesafios, modelos, unidade } from "@/lib/desafios";
 import { useEntrelinhas } from "@/lib/entrelinhas-store";
 import { minhasLeiturasJuntas } from "@/lib/lerjunto";
 import { concluidasNoAno } from "@/lib/leituras";
@@ -309,9 +308,8 @@ function DesafiosSelos({ novo = false, vitrine = false }: { novo?: boolean; vitr
   const livros = usePerfil((s) => s.livros);
   const consulta = useConsulta(meusDesafios, [eu]);
   const dados = consulta.dados;
-  const hoje = diaLocal();
   const ativos = (dados?.desafios ?? []).filter(
-    (d) => dados?.participo.has(d.id) && d.fim >= hoje && !dados.participantes.find((p) => p.desafio_id === d.id && p.usuario_id === eu)?.concluido_em,
+    (d) => dados?.participo.has(d.id) && prazoDoDesafio(d) === "ativo" && !dados.participantes.find((p) => p.desafio_id === d.id && p.usuario_id === eu)?.concluido_em,
   );
   const fundo = "border border-linha border-t-2 border-t-citacao bg-creme-quente text-ameixa";
   if (consulta.carregando && !dados) return novo ? <Carregamento texto="buscando desafios…"/> : <div aria-busy className="h-[132px] animate-pulse rounded-md bg-creme-quente" />;

@@ -44,6 +44,10 @@ jobs:
         run: node scripts/testar-curiosidades.cjs
       - name: Testes de cadastro e recomendações iniciais
         run: node scripts/testar-cadastro.cjs
+      - name: Testes das regras dos desafios
+        run: node scripts/testar-desafios.cjs
+      - name: Testes de privacidade e mural dos desafios (PostgreSQL descartável)
+        run: node scripts/testar-desafios-rls.mjs
       - name: Lint
         run: npm run lint
       - name: Verificar TypeScript
