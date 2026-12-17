@@ -15,6 +15,9 @@ export default function ConfirmarEmailPage() {
   const email = usePerfil((s) => s.email);
   const [codigo, setCodigo] = useState<string[]>(Array(DIGITOS).fill(""));
   const [aviso, setAviso] = useState<string | null>(null);
+  const [erroCodigo, setErroCodigo] = useState(false);
+  const [reenviando, setReenviando] = useState(false);
+  const [confirmando, setConfirmando] = useState(false);
   const caixas = useRef<(HTMLInputElement | null)[]>([]);
   const completo = codigo.every((d) => d !== "");
 
@@ -84,34 +87,54 @@ export default function ConfirmarEmailPage() {
       </fieldset>
       <p className="mt-4 text-center text-[13px] font-medium text-cinza">
         não chegou?{" "}
-        <button type="button" onClick={async () => {
+        <button
+          type="button"
+          disabled={reenviando}
+          onClick={async () => {
+            setAviso(null);
+            setErroCodigo(false);
             if (supabase && email) {
+              setReenviando(true);
               const { error } = await supabase.auth.resend({ type: "signup", email });
+              setReenviando(false);
               if (error) return setAviso(mensagemDeErro(error));
+              // o código antigo deixa de valer; limpa as caixas pra não reenviar por engano
+              setCodigo(Array(DIGITOS).fill(""));
+              caixas.current[0]?.focus();
               setAviso("enviamos um novo e-mail ✦");
             } else {
               setAviso("volte para criar conta e informe seu e-mail.");
             }
-          }} className="py-2 font-bold text-bordo">
-          reenviar código
+          }}
+          className="py-2 font-bold text-bordo disabled:opacity-60"
+        >
+          {reenviando ? "enviando…" : "reenviar código"}
         </button>
       </p>
       <p role="status" className="min-h-4 text-center text-xs text-bordo">
         {aviso}
+        {erroCodigo ? " toque em \"reenviar código\" pra receber um novo." : ""}
       </p>
       <Botao
         className="mt-3"
-        disabled={!completo || !email}
+        disabled={!completo || !email || confirmando}
         onClick={async () => {
+          setAviso(null);
+          setErroCodigo(false);
           if (supabase && email) {
+            setConfirmando(true);
             const { data, error } = await supabase.auth.verifyOtp({ email, token: codigo.join(""), type: "signup" });
-            if (error || !data.user) return setAviso(mensagemDeErro(error));
+            setConfirmando(false);
+            if (error || !data.user) {
+              setErroCodigo(true);
+              return setAviso(mensagemDeErro(error));
+            }
             await carregarPerfil(data.user);
           }
           router.push("/criar-perfil/nome");
         }}
       >
-        confirmar
+        {confirmando ? "confirmando…" : "confirmar"}
       </Botao>
     </ContaShell>
   );

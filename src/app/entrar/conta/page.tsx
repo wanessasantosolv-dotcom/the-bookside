@@ -84,8 +84,15 @@ export default function EntrarPage() {
     >
       <form onSubmit={entrar} noValidate className="mt-6">
         <label className="block">
-          <span className={rotuloConta}>e-mail ou @usuário</span>
-          <input type="text" autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false} placeholder="voce@email.com ou @seu.nome" className={campoConta} value={email} onChange={(e) => setEmail(e.target.value)} />
+          <span className={rotuloConta}>
+            e-mail ou <b className="text-bordo">@usuário</b>
+          </span>
+          <div className="relative">
+            {!/^\S+@\S+\.\S+$/.test(email.trim()) ? (
+              <span aria-hidden className="pointer-events-none absolute top-0 left-4 flex h-[54px] items-center text-[16px] font-extrabold text-bordo">@</span>
+            ) : null}
+            <input type="text" autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false} placeholder="voce@email.com ou seu.usuario" className={`${campoConta} pl-9`} value={email} onChange={(e) => setEmail(e.target.value)} />
+          </div>
         </label>
         <label className="mt-4 block">
           <span className={rotuloConta}>senha</span>
