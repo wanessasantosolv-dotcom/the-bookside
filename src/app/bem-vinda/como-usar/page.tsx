@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { comDestaque } from "@/components/cadastro/titulo";
 import { Estrela } from "@/components/cadastro/Arte";
 import { pontosEstrela } from "@/components/numeros/MinhaEstrela";
@@ -375,7 +375,7 @@ function RitmoAnimado() {
   );
 }
 
-const VISTAS = ["prateleiras", "pilha de capas", "grade", "lista"] as const;
+const VISTAS = ["prateleiras flutuantes", "móvel", "grade", "lista"] as const;
 const LIVROS_VISTAS = [
   { t: "Água fresca para as flores", a: "Valérie Perrin", f: "agua-fresca-para-as-flores--valerie-perrin" },
   { t: "Hamnet", a: "Maggie O'Farrell", f: "hamnet--maggie-o-farrell" },
@@ -385,14 +385,14 @@ const LIVROS_VISTAS = [
   { t: "A biblioteca da meia-noite", a: "Matt Haig", f: "a-biblioteca-da-meia-noite--matt-haig" },
 ];
 /** onde cada livro fica em cada forma de ver a estante (área de 300 x 340) */
-function lugarNaVista(vista: number, i: number): { x: number; y: number; w: number; r: number } {
-  if (vista === 0) return { x: 46 + (i % 3) * 76, y: i < 3 ? 40 : 190, w: 56, r: 0 };
-  if (vista === 1) return { x: 118 + (i - 2.5) * 10, y: 120, w: 68, r: (i - 2.5) * 13 };
-  if (vista === 2) return { x: 24 + (i % 3) * 90, y: i < 3 ? 40 : 178, w: 76, r: 0 };
-  return { x: 18, y: 14 + i * 53, w: 32, r: 0 };
+function lugarNaVista(vista: number, i: number): { x: number; y: number; w: number } {
+  if (vista === 0) return { x: 46 + (i % 3) * 76, y: i < 3 ? 40 : 190, w: 56 };
+  if (vista === 1) return { x: 52 + (i % 3) * 72, y: i < 3 ? 44 : 192, w: 54 };
+  if (vista === 2) return { x: 24 + (i % 3) * 90, y: i < 3 ? 40 : 178, w: 76 };
+  return { x: 18, y: 14 + i * 53, w: 32 };
 }
 
-/** a estante mudando de forma sozinha: prateleiras, pilha de capas, grade e lista, com os mesmos livros se mexendo */
+/** a estante mudando de forma sozinha: prateleiras flutuantes, móvel (com fundo), grade e lista, com os mesmos livros se mexendo */
 function VistasAnimado() {
   const [vista, setVista] = useState(0);
   useEffect(() => {
@@ -407,14 +407,18 @@ function VistasAnimado() {
         ))}
       </div>
       <div className="relative h-[340px] w-[300px] max-w-full">
+        {/* o móvel: moldura de madeira com o fundo claro atrás dos livros */}
+        <span aria-hidden className="absolute top-[14px] bottom-[28px] left-[26px] right-[26px] rounded-[3px] bg-[#80563C] shadow-[0_14px_20px_-12px_rgba(60,35,10,.6)] transition-all duration-700" style={{ opacity: vista === 1 ? 1 : 0, transform: vista === 1 ? "none" : "scale(.92)" }}>
+          <span className="absolute inset-[6px] rounded-[1px] bg-[#573723]" />
+        </span>
         {[40 + 84 + 4, 190 + 84 + 4].map((y, k) => (
-          <span key={y} aria-hidden className="absolute left-5 right-5 h-[7px] rounded-full bg-[#c98a5e] shadow-[0_8px_10px_-4px_rgba(60,35,10,.4)] transition-all duration-700" style={{ top: y, opacity: vista === 0 ? 1 : 0, transform: vista === 0 ? "none" : `scaleX(.6) translateY(${k ? 12 : -12}px)` }} />
+          <span key={y} aria-hidden className={`absolute h-[7px] rounded-full bg-[#c98a5e] transition-all duration-700 ${vista === 0 ? "left-5 right-5 shadow-[0_8px_10px_-4px_rgba(60,40,10,.4)]" : "left-[34px] right-[34px] !rounded-[1px] !bg-[#AC805C]"}`} style={{ top: y, opacity: vista <= 1 ? 1 : 0, transform: vista <= 1 ? "none" : `scaleX(.6) translateY(${k ? 12 : -12}px)` }} />
         ))}
         {LIVROS_VISTAS.map((l, i) => {
           const p = lugarNaVista(vista, i);
           const h = p.w * 1.5;
           return (
-            <div key={l.f} className="absolute origin-bottom transition-all duration-[800ms] ease-[cubic-bezier(.3,.9,.3,1)] motion-reduce:transition-none" style={{ left: p.x, top: p.y, width: p.w, height: h, transform: `rotate(${p.r}deg)`, zIndex: vista === 1 ? i : 1 }}>
+            <div key={l.f} className="absolute transition-all duration-[800ms] ease-[cubic-bezier(.3,.9,.3,1)] motion-reduce:transition-none" style={{ left: p.x, top: p.y, width: p.w, height: h, zIndex: 1 }}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={`/capas-semana/${l.f}.webp`} alt={l.t} className="size-full rounded-[4px] object-cover shadow-[0_6px_12px_-5px_rgba(38,50,79,.55)]" loading="eager" decoding="async" />
               <span className="absolute top-1/2 left-[calc(100%+12px)] w-[200px] -translate-y-1/2 text-left text-[#26324f] transition-opacity duration-500" style={{ opacity: vista === 3 ? 1 : 0, transitionDelay: vista === 3 ? "450ms" : "0ms" }}>
@@ -480,7 +484,7 @@ const TOUR: PassoTour[] = [
   },
   {
     cheio: true, aba: "estantes", titulo: "veja seus livros do *seu jeito*.", fundo: "#C9D0EE",
-    texto: "prateleiras, pilha de capas, grade ou lista: toque no ícone no alto da estante e troque quando quiser. os livros são os mesmos, só muda a forma de olhar.",
+    texto: "prateleiras flutuantes, móvel com fundo, grade ou lista: troque quando quiser. os livros são os mesmos, só muda a forma de olhar.",
     mock: <VistasAnimado />,
   },
   {
@@ -577,10 +581,10 @@ const TOUR: PassoTour[] = [
     texto: "responda ao teste nas entrelinhas e descubra qual carta literária é a sua. dá para compartilhar o resultado e comparar com amigos.",
     mock: (
       <div className="flex flex-col items-center gap-3">
-        <div className="relative h-[210px] w-full">
+        <div className="relative h-[196px] w-full">
           {CARTAS.map((c, k) => (
             // eslint-disable-next-line @next/next/no-img-element
-            <img key={c} src={`/nas-entrelinhas/cartas/${c}.webp`} alt="" width={122} height={209} className="absolute top-2 left-1/2 w-[122px] animate-[leque_.9s_ease-out_both] rounded-[10px] shadow-[0_14px_22px_-10px_rgba(40,10,40,.6)]" style={{ ["--giro" as string]: `${(k - 1) * 13}deg`, ["--x" as string]: `${(k - 1) * 78 - 61}px`, zIndex: k === 1 ? 2 : 1, animationDelay: `${k * 0.15}s` }} />
+            <img key={c} src="/nas-entrelinhas/cartas/verso.webp" alt="" width={100} height={172} className="absolute top-2 left-1/2 w-[100px] animate-[leque_.9s_ease-out_both] rounded-[10px] shadow-[0_14px_22px_-10px_rgba(40,10,40,.6)]" style={{ ["--giro" as string]: `${(k - 1) * 13}deg`, ["--x" as string]: `${(k - 1) * 58 - 47}px`, zIndex: k === 1 ? 2 : 1, animationDelay: `${k * 0.15}s` }} />
           ))}
         </div>
         <div className="flex items-center gap-2 rounded-pill bg-[#4A2150] px-4 py-2 text-[12px] font-bold text-creme"><span className="animate-[brilha_2.4s_ease-in-out_infinite]">✦</span> 10 perguntas · 2 minutos</div>
@@ -631,6 +635,31 @@ function Abertura({ comecar, pular }: { comecar: () => void; pular: () => void }
   );
 }
 
+/** encolhe o desenho do passo para caber no espaço que sobra na tela, para o passeio nunca rolar */
+function CabeNaTela({ children }: { children: ReactNode }) {
+  const fora = useRef<HTMLDivElement>(null);
+  const dentro = useRef<HTMLDivElement>(null);
+  const [escala, setEscala] = useState(1);
+  useLayoutEffect(() => {
+    const medir = () => {
+      const f = fora.current, d = dentro.current;
+      if (!f || !d) return;
+      const natural = d.scrollHeight;
+      setEscala(natural > f.clientHeight && f.clientHeight > 0 ? Math.max(0.45, f.clientHeight / natural) : 1);
+    };
+    medir();
+    const o = new ResizeObserver(medir);
+    if (fora.current) o.observe(fora.current);
+    if (dentro.current) o.observe(dentro.current);
+    return () => o.disconnect();
+  }, [children]);
+  return (
+    <div ref={fora} className="relative min-h-0 w-full flex-1 overflow-hidden lg:overflow-visible">
+      <div ref={dentro} className="flex w-full flex-col justify-center lg:!w-full lg:!transform-none" style={{ width: `${100 / escala}%`, transform: `scale(${escala})`, transformOrigin: "top left", minHeight: `${100 / escala}%` }}>{children}</div>
+    </div>
+  );
+}
+
 /** Passeio opcional pelas ferramentas, sem navegação falsa. */
 export default function ComoUsarPage() {
   const router = useRouter();
@@ -644,8 +673,8 @@ export default function ComoUsarPage() {
   if (abertura) return <Abertura comecar={() => setAbertura(false)} pular={terminar} />;
 
   return (
-    <div className="min-h-dvh bg-mesa lg:bg-creme">
-      <main className="mx-auto flex min-h-dvh w-full max-w-[430px] flex-col bg-creme lg:grid lg:max-w-[1000px] lg:grid-cols-2 lg:grid-rows-[auto_1fr_auto] lg:items-center lg:gap-x-12 lg:px-12">
+    <div className="h-dvh overflow-hidden bg-mesa lg:h-auto lg:min-h-dvh lg:overflow-visible lg:bg-creme">
+      <main className="mx-auto flex h-dvh w-full max-w-[430px] flex-col overflow-hidden bg-creme lg:h-auto lg:min-h-dvh lg:overflow-visible lg:grid lg:max-w-[1000px] lg:grid-cols-2 lg:grid-rows-[auto_1fr_auto] lg:items-center lg:gap-x-12 lg:px-12">
         <header className="sticky top-0 z-20 bg-creme px-5 pt-[max(12px,env(safe-area-inset-top))] pb-3 lg:col-span-2 lg:px-0">
           <div className="flex items-center justify-between gap-3">
             <button type="button" className="min-h-11 text-[13px] font-semibold text-bordo disabled:opacity-40" onClick={() => (i === 0 ? setAbertura(true) : setI(i - 1))}>voltar</button>
@@ -654,7 +683,7 @@ export default function ComoUsarPage() {
           </div>
           <div role="progressbar" aria-label="progresso do passeio" aria-valuemin={1} aria-valuemax={TOUR.length} aria-valuenow={i + 1} className="h-1 rounded-full bg-linha"><div className="h-1 rounded-full bg-bordo transition-[width]" style={{ width: `${(i+1)/TOUR.length*100}%` }}/></div>
         </header>
-        <div key={i} style={{ background: passo.fundo }} className={`animate-subir mx-4 mt-2 flex min-h-[380px] flex-1 flex-col justify-center rounded-[26px] lg:row-span-2 lg:mx-0 lg:min-h-[390px] lg:p-8 ${passo.cheio ? "p-2" : "p-4"}`}>{passo.cheio ? passo.mock : <div className="flex flex-col justify-center gap-3 [zoom:1.22] lg:[zoom:1]">{passo.mock}</div>}</div>
+        <div key={i} style={{ background: passo.fundo }} className={`animate-subir mx-4 mt-2 flex min-h-0 flex-1 flex-col overflow-hidden rounded-[26px] lg:row-span-2 lg:mx-0 lg:min-h-[390px] lg:overflow-visible lg:p-8 ${passo.cheio ? "p-2" : "p-4"}`}><CabeNaTela>{passo.cheio ? passo.mock : <div className="flex flex-col justify-center gap-3 [zoom:1.22] lg:[zoom:1]">{passo.mock}</div>}</CabeNaTela></div>
         <div key={`t${i}`} className="animate-subir px-5 pt-3 pb-2 lg:self-end lg:px-0">
           <p className="mb-1 text-[11px] font-bold text-bordo">{passo.aba}</p>
           <h1 className="font-revista !text-[23px] !leading-[1.15] lg:!text-[40px]">{comDestaque(passo.titulo)}</h1>
