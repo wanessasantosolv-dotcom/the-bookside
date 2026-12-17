@@ -6,7 +6,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { comDestaque } from "@/components/cadastro/titulo";
 import { Estrela } from "@/components/cadastro/Arte";
 import { Botao } from "@/components/ui/Botao";
-import { usePerfil } from "@/lib/perfil-store";
+import { usePerfil, type LivroSalvo } from "@/lib/perfil-store";
 import { useModoEscuro } from "@/components/Aparencia";
 import { Frente } from "@/components/perfil/Carteirinha";
 import { ArteCarta } from "@/components/entrelinhas/Carta";
@@ -44,6 +44,10 @@ function Capa({ titulo, cor, w = 60 }: { titulo: string; cor: string; w?: number
   );
 }
 
+/** quatro favoritos com capas guardadas no app, para a carteirinha do passeio já sair completa */
+const FAVORITOS_DE_EXEMPLO = ["a-amiga-genial--elena-ferrante", "a-sombra-do-vento--carlos-ruiz-zafon", "piranesi--susanna-clarke", "a-vegetariana--han-kang"]
+  .map((slug) => ({ id: slug, titulo: slug.split("--")[0].replace(/-/g, " "), autor: "", capa: `/capas-semana/${slug}.webp` }) as LivroSalvo);
+
 /** a carteirinha de verdade, em miniatura: mostra a frente e vira sozinha para o verso, como no perfil */
 function Carteirinha() {
   const p = usePerfil();
@@ -59,10 +63,10 @@ function Carteirinha() {
   const leitora = p.tratamento === "m" ? "o leitor" : "a leitora";
   const lado = "absolute inset-0 [backface-visibility:hidden]";
   return (
-    <button type="button" aria-label={virada ? "ver a frente da carteirinha" : "ver o verso da carteirinha"} onClick={() => setVirada((v) => !v)} className="relative block h-[262px] w-full text-left [perspective:1200px]">
+    <button type="button" aria-label={virada ? "ver a frente da carteirinha" : "ver o verso da carteirinha"} onClick={() => setVirada((v) => !v)} className="relative block h-[378px] w-full flex-none text-left [perspective:1200px]">
       <span className="relative block size-full transition-transform duration-700 ease-[cubic-bezier(.3,.7,.2,1)] [transform-style:preserve-3d]" style={{ transform: virada ? "rotateY(180deg)" : undefined }}>
         <span className={`${lado} shadow-[0_14px_30px_-18px_rgba(43,20,32,.55)] rounded-[20px]`}>
-          <Frente estatica escuro={escuro} p={{ nome: p.nome, foto: p.foto, frase: p.frase || "lendo devagar, sentindo tudo", tema: p.tema, capaImagem: p.capaImagem, capaPosY: p.capaPosY, favoritos: [] }}
+          <Frente estatica escuro={escuro} p={{ nome: p.nome, foto: p.foto, frase: p.frase || "lendo devagar, sentindo tudo", tema: p.tema, capaImagem: p.capaImagem, capaPosY: p.capaPosY, favoritos: FAVORITOS_DE_EXEMPLO }}
             sub={<span>@{p.usuario || "seu.usuario"}</span>} historico={{ livros: 3, paginas: 842, resenhas: 1 }} />
         </span>
         <span className={`${lado} flex items-center gap-4 overflow-hidden rounded-[20px] px-5 shadow-[0_14px_30px_-18px_rgba(43,20,32,.55)] [transform:rotateY(180deg)]`} style={{ background: verso.fundo, color: verso.texto }}>
@@ -469,10 +473,6 @@ const TOUR: PassoTour[] = [
     mock: (
       <>
         <Carteirinha />
-        <div className={cartao}>
-          <div className="flex justify-between text-[13px] font-bold"><span>sua meta</span><span className="text-bordo">3 de 12</span></div>
-          <div className="mt-2.5 flex gap-[3px]">{Array.from({ length: 12 }, (_, k) => <span key={k} className={`h-[38px] flex-1 origin-bottom animate-[altura_.6s_both] rounded-[3px] ${k < 3 ? "bg-bordo" : "bg-linha"}`} style={{ animationDelay: `${k * 0.05}s` }} />)}</div>
-        </div>
       </>
     ),
   },

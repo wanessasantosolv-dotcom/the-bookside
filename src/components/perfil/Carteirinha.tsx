@@ -77,7 +77,8 @@ export function Frente({ p, escuro, sub, proprio, estatica, toque, historico, ac
   const c = coresDaCarteirinha(p.tema, escuro);
   const cor = c.frente;
   const Nome = estatica ? "p" : "h1";
-  const favoritos = !estatica ? (p.favoritos ?? []).slice(0, 6) : [];
+  // na prévia estática só aparecem favoritos quando vêm de propósito (como no passeio)
+  const favoritos = (p.favoritos ?? []).slice(0, 6);
   const temFavoritos = favoritos.length > 0;
   const temAcao = !proprio && !estatica && !!acao;
   return (
@@ -114,7 +115,7 @@ export function Frente({ p, escuro, sub, proprio, estatica, toque, historico, ac
           ) : null}
         </div>
         {temFavoritos ? (
-          <div className={styles.favoritos} style={{ borderColor: `${cor.texto}1a` }}>
+          <div className={estatica ? "mt-3 w-full max-w-[420px] border-t pt-3" : styles.favoritos} style={{ borderColor: `${cor.texto}1a` }}>
             <p className="mb-2 text-[10px] tracking-[.2em] uppercase opacity-60">favoritos</p>
             <ul className={styles.capas} data-quantidade={favoritos.length}>
               {favoritos.map((l) => (
