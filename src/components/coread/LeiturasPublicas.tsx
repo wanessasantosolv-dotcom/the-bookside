@@ -52,7 +52,7 @@ export function LeiturasPublicas() {
   return (
     <section className="min-w-0" aria-labelledby="leituras-publicas">
       <div className="mb-2 flex min-h-9 items-center justify-between gap-2">
-        <Titulo id="leituras-publicas">leituras públicas</Titulo>
+        <Titulo id="leituras-publicas" nivel="sub">leituras públicas</Titulo>
         <Link href="/co-read/novo?publica=1" className="flex min-h-11 items-center text-[13px] font-bold text-bordo">abrir leitura</Link>
       </div>
       <p className="mb-3 text-[13px] text-tinta-suave">Encontre livros que outras pessoas estão lendo e participe.</p>

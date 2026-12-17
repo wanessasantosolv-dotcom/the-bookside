@@ -35,11 +35,11 @@ function AvataresDoResumo({ pessoas }: { pessoas: (PessoaResumo | null)[] }) {
 
 const acao = "flex min-h-11 items-center text-[13px] font-bold text-bordo";
 
-function Secao({ id, titulo, link, children }: { id: string; titulo: string; link?: { href: string; nome: string }; children: React.ReactNode }) {
+function Secao({ id, titulo, link, sub, children }: { sub?: boolean; id: string; titulo: string; link?: { href: string; nome: string }; children: React.ReactNode }) {
   return (
     <section aria-labelledby={id} className="min-w-0">
       <div className="mb-2 flex min-h-9 items-center justify-between gap-3">
-        <Titulo id={id}>{titulo}</Titulo>
+        <Titulo id={id} nivel={sub ? "sub" : "bloco"}>{titulo}</Titulo>
         {link ? <Link href={link.href} className={acao}>{link.nome}</Link> : null}
       </div>
       {children}
@@ -172,7 +172,7 @@ function MinhasLeituras() {
     return (consulta.dados?.recados ?? []).filter((m) => m.leitura_id === id && m.autor !== eu && (!visto || m.criado_em > visto)).length;
   };
   return (
-    <Secao id="minhas-leituras" titulo="suas leituras" link={consulta.dados?.abertas.length ? { href: "/co-read/novo", nome: "nova leitura" } : undefined}>
+    <section aria-label="suas leituras" className="min-w-0">
       <ConvitesDoInicio className="mb-2" horizontal />
       {consulta.erro ? <ErroOuFalta erro={consulta.erro} onTentar={consulta.recarregar} /> : !consulta.dados || !eu ? (
         <div aria-busy className="h-[76px] animate-pulse rounded-[18px] bg-creme-quente" />
@@ -182,7 +182,7 @@ function MinhasLeituras() {
         <Convite cor="manteiga" chamada="leia" destaque="junto" texto="escolha um livro, convide amigos ou abra a leitura para a comunidade" href="/co-read/novo" botao="nova leitura" />
       )}
       <Link href="/co-read?aba=convites" className="flex min-h-11 items-center text-[12px] text-cinza">entrar numa leitura com código</Link>
-    </Secao>
+    </section>
   );
 }
 
@@ -307,7 +307,7 @@ export function Juntos() {
         <ComConta>
           <div className="space-y-5 lg:grid lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:items-start lg:gap-x-10 lg:space-y-0">
             <div className="min-w-0 space-y-5 lg:space-y-8">
-              <div className="space-y-4"><Titulo>ler com amigos</Titulo><MinhasLeituras /><LeiturasPublicas /></div>
+              <div className="space-y-4"><div className="flex min-h-9 items-center justify-between gap-3"><Titulo nivel="bloco">ler com amigos</Titulo><Link href="/co-read/novo" className={acao}>nova leitura</Link></div><MinhasLeituras /><LeiturasPublicas /></div>
               <Clubes />
             </div>
             <Desafios />
