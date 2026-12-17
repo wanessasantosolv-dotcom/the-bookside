@@ -9,6 +9,7 @@ import { CapaDesafio } from "@/components/desafios/CapaDesafio";
 import { CompartilharSelo } from "@/components/desafios/CompartilharSelo";
 import { MuralDesafio } from "@/components/desafios/MuralDesafio";
 import { SeloIlustrado } from "@/components/desafios/SeloIlustrado";
+import { Segmentos } from "@/components/desafios/Segmentos";
 import { COR_DO_DESAFIO } from "@/components/desafios/Desenho";
 import { paletaDe } from "@/components/compartilhar/paletas";
 import { Carregamento } from "@/components/ui/EstadoVisual";
@@ -61,10 +62,22 @@ const secundario =
 function Secao({
   titulo,
   children,
+  recolhivel,
 }: {
   titulo: string;
   children: React.ReactNode;
+  recolhivel?: boolean;
 }) {
+  if (recolhivel)
+    return (
+      <details className="group rounded-2xl border border-linha bg-creme-quente p-4 lg:p-5">
+        <summary className="flex cursor-pointer list-none items-center justify-between [&::-webkit-details-marker]:hidden">
+          <Titulo>{titulo}</Titulo>
+          <span aria-hidden className="text-bordo transition-transform group-open:rotate-90">›</span>
+        </summary>
+        <div className="mt-3">{children}</div>
+      </details>
+    );
   return (
     <section className="rounded-2xl border border-linha bg-creme-quente p-4 lg:p-5">
       <Titulo className="mb-3">{titulo}</Titulo>
@@ -74,7 +87,7 @@ function Secao({
 }
 function Regras({ d }: { d: Desafio }) {
   return (
-    <Secao titulo="regulamento">
+    <Secao titulo="regulamento" recolhivel>
       <p className="text-sm leading-relaxed text-cinza">{porQueConta(d)}</p>
       <dl className="mt-3 space-y-2 text-sm">
         <div className="flex justify-between gap-3 border-b border-linha pb-2">
@@ -331,7 +344,7 @@ function Detalhe() {
             className="rounded-3xl p-5 lg:p-7"
             style={{ background: pal.fundo, color: pal.texto }}
           >
-            <CapaDesafio config={d.config} className="mb-5 grid min-h-[152px] place-items-center p-4 lg:min-h-[180px]">
+            <CapaDesafio config={d.config} className="mb-5 grid min-h-[128px] place-items-center p-4 lg:min-h-[180px]">
               <SeloIlustrado d={d} progresso={concluido ? undefined : total} marcadas={participo ? meu.bingo : undefined} carimbo={concluido ? new Date(d.meuParticipante!.concluido_em!).toLocaleDateString("pt-BR", { month: "short" }).replace(".", "") : undefined} apagado={!concluido && !aberto} className="w-[98px] rotate-3 lg:w-[122px]" />
             </CapaDesafio>
             <div className="flex items-center gap-2 text-xs font-semibold">
@@ -372,10 +385,10 @@ function Detalhe() {
             </div>
             <div className="mt-5 border-t border-current/20 pt-4">
               <p
-                className="text-[40px] leading-none font-medium tracking-tight"
+                className="text-[56px] leading-none font-medium tracking-tight"
                 style={{ color: pal.acento }}
               >
-                {participo ? `${num(total)} de ${num(d.meta)}` : num(d.meta)}
+                {participo ? <>{num(total)}<span className="ml-2 text-[22px] opacity-70">de {num(d.meta)}</span></> : num(d.meta)}
               </p>
               <p className="mt-1 text-sm">
                 {d.config?.filtro === "autor-novo"
@@ -384,28 +397,7 @@ function Detalhe() {
                 · {d.numeroParticipantes ?? pessoas.length} participante(s)
                 {concluido ? " · concluído" : ""}
               </p>
-              {participo ? (
-                <div
-                  role="progressbar"
-                  aria-label="Progresso"
-                  aria-valuenow={Math.min(
-                    100,
-                    Math.round((total / d.meta) * 100),
-                  )}
-                  className="mt-3 h-2 overflow-hidden rounded-full"
-                  style={{
-                    background: `color-mix(in srgb, ${pal.acento} 18%, transparent)`,
-                  }}
-                >
-                  <div
-                    className="h-full rounded-full"
-                    style={{
-                      background: pal.acento,
-                      width: `${Math.min(100, (100 * total) / d.meta)}%`,
-                    }}
-                  />
-                </div>
-              ) : null}
+              {participo ? <Segmentos valor={total} meta={d.meta} cor={pal.acento} className="mt-4" /> : null}
             </div>
             {concluido && participo ? <button type="button" onClick={() => setPartilharSelo(true)} className="mt-4 min-h-11 w-full rounded-full border border-current/40 px-4 text-sm font-semibold">compartilhar minha conquista</button> : null}
             {partilharSelo && concluido && participo ? <CompartilharSelo d={d} fechar={() => setPartilharSelo(false)} /> : null}
@@ -488,7 +480,7 @@ function Detalhe() {
                           </>
                         ) : (
                           <>
-                            <span className="absolute inset-0 grid place-items-center text-2xl text-bordo/50">
+                            <span className="absolute top-1.5 left-2 text-xl leading-none text-bordo/50">
                               +
                             </span>
                             <span className="relative p-2 text-[12px] font-semibold leading-snug text-ameixa">
