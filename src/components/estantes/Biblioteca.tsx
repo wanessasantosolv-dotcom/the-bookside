@@ -9,7 +9,7 @@ import { tintaSobre, useCorDaCapa } from "@/lib/corDaCapa";
 import { estrelas } from "@/lib/estantes";
 import type { LivroSalvo, StatusLivro } from "@/lib/perfil-store";
 import { tituloLimpo } from "@/lib/titulo-limpo";
-import { useSegurarLivro } from "@/components/estantes/SegurarLivro";
+import { FolhaDoLivro, useSegurarLivro } from "@/components/estantes/SegurarLivro";
 
 // ───────── tipos e utilidades ─────────
 
@@ -571,20 +571,25 @@ export function ListaDeLivros({
   estantesDoLivro: (l: LivroSalvo) => string[];
   compacta?: boolean;
 }) {
+  const [segurado, setSegurado] = useState<LivroSalvo | null>(null);
+  const segurarBase = useSegurarLivro((l) => { if (acoesDoLivro(l).length) setSegurado(l); });
+  const segurar = (l: LivroSalvo) => segurarBase(l);
   return (
+    <>
+    {segurado ? <FolhaDoLivro livro={segurado} acoes={acoesDoLivro(segurado)} onFechar={() => setSegurado(null)} /> : null}
     <ul className="border-t border-linha lg:border-fio">
       {livros.map((l) => {
         const p = progressoDe(l);
         const extras = estantesDoLivro(l);
-        if (compacta) return <li key={l.id} className="grid grid-cols-[30px_minmax(0,1fr)_auto] items-center gap-3 border-b border-linha py-2 lg:border-fio"><Link href={`/livro/${l.id}`} tabIndex={-1} aria-hidden className="relative flex justify-center"><MarcaLido titulo={tituloLimpo(l.titulo)} /><CapaDoLivro livro={l} altura={44} className="!min-w-0" /></Link><Link href={`/livro/${l.id}`} className="min-w-0"><span className="block truncate text-[14px] font-semibold text-ameixa">{tituloLimpo(l.titulo)}</span><span className="block truncate text-[12px] text-cinza">{l.autor}</span></Link>{acoesDoLivro(l).length ? <MenuDeAcoes rotulo={`ações de ${tituloLimpo(l.titulo)}`} acoes={acoesDoLivro(l)} /> : <span />}</li>;
+        if (compacta) return <li key={l.id} className="grid grid-cols-[30px_minmax(0,1fr)_auto] items-center gap-3 border-b border-linha py-2 lg:border-fio"><Link {...segurar(l)} href={`/livro/${l.id}`} tabIndex={-1} aria-hidden className="relative flex justify-center"><MarcaLido titulo={tituloLimpo(l.titulo)} /><CapaDoLivro livro={l} altura={44} className="!min-w-0" /></Link><Link {...segurar(l)} href={`/livro/${l.id}`} className="min-w-0"><span className="block truncate text-[14px] font-semibold text-ameixa">{tituloLimpo(l.titulo)}</span><span className="block truncate text-[12px] text-cinza">{l.autor}</span></Link>{acoesDoLivro(l).length ? <MenuDeAcoes rotulo={`ações de ${tituloLimpo(l.titulo)}`} acoes={acoesDoLivro(l)} /> : <span />}</li>;
         return (
           <li key={l.id} className="grid grid-cols-[44px_minmax(0,1fr)_auto] items-center gap-3 border-b border-linha py-3 sm:grid-cols-[48px_minmax(0,2fr)_110px_100px_120px_auto] sm:gap-4 lg:border-fio">
-            <Link href={`/livro/${l.id}`} className="relative flex justify-center" tabIndex={-1} aria-hidden>
+            <Link {...segurar(l)} href={`/livro/${l.id}`} className="relative flex justify-center" tabIndex={-1} aria-hidden>
               <MarcaLido titulo={tituloLimpo(l.titulo)} />
               <CapaDoLivro livro={l} altura={68} className="!min-w-0" />
             </Link>
             <div className="min-w-0">
-              <Link href={`/livro/${l.id}`} className="block truncate text-[14px] font-semibold text-ameixa hover:text-bordo">
+              <Link {...segurar(l)} href={`/livro/${l.id}`} className="block truncate text-[14px] font-semibold text-ameixa hover:text-bordo">
                 {tituloLimpo(l.titulo)}
               </Link>
               <span className="block truncate text-[12px] text-cinza">{l.autor}</span>
@@ -619,6 +624,7 @@ export function ListaDeLivros({
         );
       })}
     </ul>
+    </>
   );
 }
 

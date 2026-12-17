@@ -139,11 +139,11 @@ function Dupla({ l, eu, recados }: { l: Coread; eu: string; recados: number }) {
 
   return (
     <li className="min-w-0">
-      <Link href={`/co-read/${l.id}`} style={{ backgroundColor: escuro ? "var(--color-creme-quente)" : `color-mix(in srgb, ${cor} 15%, var(--color-creme-quente))`, borderColor: escuro ? "var(--color-linha)" : `color-mix(in srgb, ${cor} 42%, var(--color-linha))` }} className="group flex h-full min-h-[250px] flex-col gap-3 rounded-[22px] border p-3.5 text-ameixa transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bordo">
+      <Link href={`/co-read/${l.id}`} style={{ backgroundColor: escuro ? "var(--color-creme-quente)" : `color-mix(in srgb, ${cor} 15%, var(--color-creme-quente))`, borderColor: escuro ? "var(--color-linha)" : `color-mix(in srgb, ${cor} 42%, var(--color-linha))` }} className="group flex h-full flex-col gap-2 rounded-[20px] border p-3 text-ameixa transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bordo">
         <div className="flex min-w-0 items-center gap-3">
-          <CapaAuto livro={l.livro} className="w-[68px] rounded-[5px] sm:w-[76px]" />
+          <CapaAuto livro={l.livro} className="w-[48px] rounded-[4px] sm:w-[52px]" />
           <div className="min-w-0 flex-1">
-            <p className="line-clamp-2 font-revista text-[19px] leading-[1.15] [overflow-wrap:anywhere] [html[data-modo=escuro]_&]:text-bordo">{titulo}</p>
+            <p className="line-clamp-2 font-revista text-[16px] leading-[1.15] [overflow-wrap:anywhere] [html[data-modo=escuro]_&]:text-bordo">{titulo}</p>
             {l.nome?.trim() && l.nome !== l.livro.titulo ? <p className="mt-1 truncate text-[11px] text-cinza">{l.nome}</p> : null}
             <div className="mt-2 flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1 text-[11px] text-cinza">
               {outras.length ? <AvataresDoResumo pessoas={outras.map(p => p.pessoa)} /> : null}
@@ -208,31 +208,31 @@ function Clube({ c, eu, marcas, pessoas }: { c: ResumoClube; eu: string | null |
   const chamada = atual ? "abrir clube" : sugestoes ? (c.escolha === "votacao" ? "ver votação" : "ver sugestões") : "abrir clube";
   return (
     <li className="min-w-0">
-      <Link href={`/clubes/${c.id}`} style={escuro ? { ...identidade, "--color-bordo": "#FBDB91", "--club-primary": "#FBDB91", "--club-claro": "#262218", "--color-rosa-claro": "#3B362C", "--color-rosa-fundo": "#262218" } as React.CSSProperties : identidade} className="flex h-full min-h-[290px] min-w-0 flex-col overflow-hidden rounded-[22px] border border-[color-mix(in_srgb,var(--club-primary)_30%,var(--color-linha))] bg-creme-quente text-ameixa transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bordo">
-        <div className="flex min-w-0 items-center gap-2.5 bg-[var(--club-claro)] px-3.5 py-3">
-          <span className="shrink-0 rounded-full border-2 border-creme-quente bg-creme-quente shadow-sm"><IconeDoClube foto={c.foto} nome={c.nome} tamanho={40} /></span>
+      <Link href={`/clubes/${c.id}`} style={escuro ? { ...identidade, "--color-bordo": "#FBDB91", "--club-primary": "#FBDB91", "--club-claro": "#262218", "--color-rosa-claro": "#3B362C", "--color-rosa-fundo": "#262218" } as React.CSSProperties : identidade} className="flex h-full min-w-0 flex-col overflow-hidden rounded-[22px] border border-[color-mix(in_srgb,var(--club-primary)_30%,var(--color-linha))] bg-creme-quente text-ameixa transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bordo">
+        <div className="flex min-w-0 items-center gap-2.5 bg-[var(--club-claro)] px-3 py-2">
+          <span className="shrink-0 rounded-full border-2 border-creme-quente bg-creme-quente shadow-sm"><IconeDoClube foto={c.foto} nome={c.nome} tamanho={32} /></span>
           <div className="min-w-0 flex-1">
-            <p className="truncate font-revista text-[19px] leading-tight text-bordo">{c.nome}</p>
+            <p className="truncate font-revista text-[16px] leading-tight text-bordo">{c.nome}</p>
             <p className="text-[11px] text-cinza">{n} {n === 1 ? "membro" : "membros"}</p>
           </div>
           <span aria-hidden className="grid size-7 shrink-0 place-items-center rounded-full bg-creme-quente text-[19px] leading-none text-bordo">›</span>
         </div>
-        <div className="flex flex-1 flex-col gap-2.5 p-3.5">
+        <div className="flex flex-1 flex-col gap-2 p-3">
           {atual ? (
             <div className="flex min-w-0 items-center gap-3">
-              <CapaAuto livro={atual.livro} className="w-[64px] rounded-[5px] sm:w-[70px]" />
+              <CapaAuto livro={atual.livro} className="w-[44px] rounded-[4px] sm:w-[48px]" />
               <div className="min-w-0 flex-1">
-                <p className="line-clamp-2 font-revista text-[18px] leading-[1.15] [overflow-wrap:anywhere] [html[data-modo=escuro]_&]:text-bordo">{tituloLivro}</p>
+                <p className="line-clamp-2 font-revista text-[15px] leading-[1.15] [overflow-wrap:anywhere] [html[data-modo=escuro]_&]:text-bordo">{tituloLivro}</p>
                 <p className="mt-1 text-[11px] text-cinza">{atual.prazo ? `leitura até ${dataCurta(atual.prazo)}` : "leitura em andamento"}</p>
               </div>
             </div>
           ) : (
-            <div className="flex flex-1 items-center gap-3 rounded-[13px] bg-[color-mix(in_srgb,var(--club-claro)_42%,var(--color-creme-quente))] p-3">
-              <span aria-hidden className="grid size-12 shrink-0 place-items-center rounded-full bg-[var(--club-claro)] text-bordo">
-                <svg viewBox="0 0 24 24" className="size-7" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"><path d="M12 6C9.5 4.3 6.6 4 4 4.6v13.2c2.6-.6 5.5-.3 8 1.4 2.5-1.7 5.4-2 8-1.4V4.6C17.4 4 14.5 4.3 12 6ZM12 6v13.2"/></svg>
+            <div className="flex flex-1 items-center gap-3 rounded-[12px] bg-[color-mix(in_srgb,var(--club-claro)_42%,var(--color-creme-quente))] p-2.5">
+              <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-full bg-[var(--club-claro)] text-bordo">
+                <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"><path d="M12 6C9.5 4.3 6.6 4 4 4.6v13.2c2.6-.6 5.5-.3 8 1.4 2.5-1.7 5.4-2 8-1.4V4.6C17.4 4 14.5 4.3 12 6ZM12 6v13.2"/></svg>
               </span>
               <div className="min-w-0">
-                <p className="font-revista text-[18px] leading-tight">{sugestoes ? `${sugestoes} ${sugestoes === 1 ? "sugestão" : "sugestões"} de leitura` : "sem livro escolhido"}</p>
+                <p className="font-revista text-[15px] leading-tight">{sugestoes ? `${sugestoes} ${sugestoes === 1 ? "sugestão" : "sugestões"} de leitura` : "sem livro escolhido"}</p>
                 {sugestoes > 0 && c.escolha === "votacao" ? <p className="mt-1 text-[12px] text-cinza">{c.votaram} de {n} votaram</p> : null}
               </div>
             </div>
