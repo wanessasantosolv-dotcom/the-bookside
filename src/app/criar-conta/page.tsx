@@ -31,12 +31,14 @@ export default function CriarContaPage() {
       const { data, error } = await supabase.auth.signUp({
         email,
         password: senha,
-        options: { emailRedirectTo: `${window.location.origin}/criar-perfil/nome`, data: { novidades } },
+        options: { emailRedirectTo: `${window.location.origin}/entrar/retorno`, data: { novidades } },
       });
       setEnviando(false);
       if (error) return setErro(mensagemDeErro(error));
       atualizar({ email, onboardingConcluido: false });
-      // sem confirmação de e-mail ligada no Supabase, a sessão já vem pronta
+      // sem confirmação de e-mail ligada no Supabase, a sessão já vem pronta;
+      // com confirmação ligada, quem clica no link do e-mail cai em /entrar/retorno,
+      // que carrega a sessão e sincroniza com a nuvem antes de seguir o onboarding
       if (data.session) {
         await carregarPerfil(data.session.user);
         return router.push("/criar-perfil/nome");
