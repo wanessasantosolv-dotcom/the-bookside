@@ -1,5 +1,5 @@
 import { DESENHOS } from "@/components/entrelinhas/desenhos";
-import { CATALOGO, nomeDaCarta, type CartaId, type Forma } from "@/lib/entrelinhas";
+import { CATALOGO, imagemDaCarta, nomeDaCarta, PROPORCAO_CARTA, type CartaId, type Forma } from "@/lib/entrelinhas";
 import { partesDoGrifo } from "@/lib/entrelinhas-conteudo";
 
 export type FormatoPeca = "stories" | "quadrado" | "vertical";
@@ -12,16 +12,6 @@ function carregar(src: string) {
     im.onerror = erro;
     im.src = src;
   });
-}
-
-/** a carta parada, em SVG (o nome entra depois, com a fonte do app) */
-function cartaEmSvg(carta: CartaId) {
-  const d = DESENHOS[carta];
-  const cores = d.forte ? ["#e8a33c", "#f08fa9", "#6f88dc"] : ["#f3d571", "#fff3c4", "#f58fae", "#8fa8f5"];
-  const brilho = `<rect width="300" height="450" fill="url(#b)" mask="url(#f)"/>`;
-  return `data:image/svg+xml,${encodeURIComponent(
-    `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1800" viewBox="0 0 300 450"><defs><linearGradient id="b" x1="0" y1="0" x2="1" y2="1">${cores.map((c, i) => `<stop offset="${i / (cores.length - 1)}" stop-color="${c}"/>`).join("")}</linearGradient><mask id="f" maskUnits="userSpaceOnUse" x="0" y="0" width="300" height="450"><g fill="#fff">${d.f}</g></mask><clipPath id="c"><rect width="300" height="450" rx="25"/></clipPath></defs><g clip-path="url(#c)"><rect width="300" height="450" fill="${d.g}"/>${d.m}${d.atras ? brilho : ""}${d.t}${d.atras ? "" : brilho}</g></svg>`,
-  )}`;
 }
 
 /** a família real das fontes do app (o next/font dá nomes próprios) */
@@ -96,20 +86,20 @@ function raios(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: number)
 
 /** a carta inclinada, com sombra e o nome no pé */
 function cartaNaPeca(ctx: CanvasRenderingContext2D, arte: CanvasImageSource, carta: CartaId, forma: Forma | null | undefined, x: number, y: number, aw: number, sans: string, giro = -2.5) {
-  const d = DESENHOS[carta], ah = aw * 1.5;
+  const ah = aw * PROPORCAO_CARTA;
   ctx.save();
   ctx.translate(x + aw / 2, y + ah / 2); ctx.rotate(giro * Math.PI / 180); ctx.translate(-aw / 2, -ah / 2);
   ctx.shadowColor = "rgba(43,20,32,.32)"; ctx.shadowBlur = aw * .14; ctx.shadowOffsetY = aw * .06;
-  ctx.fillStyle = d.g; ctx.beginPath(); ctx.roundRect(0, 0, aw, ah, aw * .083); ctx.fill();
+  ctx.fillStyle = "#711427"; ctx.beginPath(); ctx.roundRect(0, 0, aw, ah, aw * .046); ctx.fill();
   ctx.shadowColor = "transparent";
   ctx.drawImage(arte, 0, 0, aw, ah);
-  const f = aw * .075;
+  const f = aw * .07;
   ctx.font = `600 ${f}px ${sans}`;
   const nome = linhas(ctx, nomeDaCarta(carta, forma), aw * .71);
-  ctx.fillStyle = d.n ?? d.k; ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
-  nome.forEach((l, i) => ctx.fillText(l, aw * .075, ah - aw * .075 - (nome.length - 1 - i) * f * 1.12));
+  ctx.fillStyle = "#fbeedd"; ctx.textAlign = "left"; ctx.textBaseline = "middle";
+  nome.forEach((l, i) => ctx.fillText(l, aw * .1, ah * .903 + (i - (nome.length - 1) / 2) * f * 1.1));
   ctx.font = `500 ${f * .67}px ${sans}`;
-  ctx.textAlign = "right"; ctx.fillText(CATALOGO[carta].numero, aw * .925, ah - aw * .075); ctx.textAlign = "left";
+  ctx.textAlign = "right"; ctx.fillText(CATALOGO[carta].numero, aw * .9, ah * .903); ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
   ctx.restore();
 }
 
@@ -180,7 +170,7 @@ export function desenharPeca(ctx: CanvasRenderingContext2D, carta: CartaId, form
   const logo = (x: number, y: number, w: number) => ctx.drawImage(marca, x, y, w, w * marca.height / marca.width);
 
   if (formato === "quadrado") {
-    const aw = 390, ah = aw * 1.5, x = 96, y = (H - ah) / 2;
+    const aw = 390, ah = aw * PROPORCAO_CARTA, x = 96, y = (H - ah) / 2;
     raios(ctx, x + aw / 2, y + ah / 2, 640);
     cartaNaPeca(ctx, arte, carta, forma, x, y, aw, sans, -3);
     const tx = 560, tw = W - tx - 76;
@@ -196,12 +186,12 @@ export function desenharPeca(ctx: CanvasRenderingContext2D, carta: CartaId, form
   const story = formato === "stories";
   const aw = story ? 430 : 320, x = (W - aw) / 2, y = story ? 210 : 104;
   const lw = story ? 200 : 160;
-  raios(ctx, W / 2, y + aw * .75, story ? 820 : 600);
+  raios(ctx, W / 2, y + aw * PROPORCAO_CARTA / 2, story ? 820 : 600);
   logo((W - lw) / 2, story ? 96 : 40, lw);
   cartaNaPeca(ctx, arte, carta, forma, x, y, aw, sans);
 
   const lado = story ? 96 : 110, tw = W - 2 * lado;
-  let ty = y + aw * 1.5 + (story ? 100 : 76);
+  let ty = y + aw * PROPORCAO_CARTA + (story ? 100 : 76);
   texto(ctx, "minha carta literária", lado, ty, tw, story ? 30 : 24, sans, { cor: SUAVE, peso: 600, limite: 1 });
   ty = texto(ctx, nome, lado, ty + (story ? 88 : 66), tw, story ? 80 : 58, revista, { peso: 600, limite: 1 });
   ty = texto(ctx, c.assinatura, lado, ty + (story ? 72 : 54), tw, story ? 42 : 32, revista, { italico: true, limite: 2, passo: 1.28 });
@@ -221,7 +211,7 @@ export async function gerarPeca(carta: CartaId, formato: FormatoPeca, forma?: Fo
   await document.fonts?.ready;
   // se uma fonte não carregar, a peça sai com a reserva em vez de falhar
   await Promise.all([`500 40px ${sans}`, `600 34px ${sans}`, `600 80px ${revista}`, `italic 400 44px ${revista}`].map((f) => document.fonts.load(f).catch(() => [])));
-  const [arte, marca] = await Promise.all([carregar(cartaEmSvg(carta)), carregar("/brand/wordmark-bordo.png")]);
+  const [arte, marca] = await Promise.all([carregar(imagemDaCarta(CATALOGO[carta].slug)), carregar("/brand/wordmark-bordo.png")]);
   desenharPeca(ctx, carta, formato, forma, arte, marca, { sans, revista });
   return new Promise((ok, erro) => cv.toBlob((b) => (b ? ok(b) : erro(new Error("sem imagem"))), "image/png"));
 }

@@ -192,11 +192,48 @@ test("descoberta limita o corpo e falha de forma segura se o controle de cota es
   assert.equal((await enviar("[]")).status, 400);
   assert.equal(chamadas, 0);
   assert.equal((await enviar('{"consulta":"romance"}')).status, 429);
+  cota = Response.json(false);
+  assert.equal((await enviar('{"consulta":"romance","rapida":true}')).status, 429);
   cota = Response.json({ erro: "rpc indisponível" }, { status: 500 });
   assert.equal((await enviar('{"consulta":"romance"}')).status, 503);
   cota = Response.json({ resultado: true });
   assert.equal((await enviar('{"consulta":"romance"}')).status, 503);
-  assert.equal(chamadas, 3);
+  assert.equal(chamadas, 4);
+});
+
+test("proxy de capas valida cada destino, rejeita SVG e limita tamanho", async (t) => {
+  const { NextRequest } = require("next/server");
+  const { GET } = require("../src/app/api/imagem/route.ts");
+  const req = (url) => new NextRequest("http://localhost/api/imagem?url=" + encodeURIComponent(url));
+  let chamadas = [];
+  let respostas = [];
+  t.mock.method(globalThis, "fetch", async (url, opts) => {
+    chamadas.push(String(url));
+    assert.equal(opts.redirect, "manual");
+    return respostas.shift();
+  });
+  assert.equal((await GET(req("https://site-nao-permitido.example/capa.png"))).status, 400);
+  assert.equal((await GET(req("https://books.google.com:444/capa.png"))).status, 400);
+  assert.equal((await GET(req("https://usuario@books.google.com/capa.png"))).status, 400);
+  assert.equal(chamadas.length, 0);
+
+  respostas = [new Response(null, { status: 302, headers: { location: "https://site-nao-permitido.example/capa.png" } })];
+  assert.equal((await GET(req("https://books.google.com/capa.png"))).status, 400);
+  assert.equal(chamadas.length, 1);
+
+  respostas = [new Response(null, { status: 302, headers: { location: "https://covers.openlibrary.org/capa.png" } }),
+    new Response(new Uint8Array([137, 80, 78, 71]), { headers: { "content-type": "image/png" } })];
+  const imagem = await GET(req("https://books.google.com/capa.png"));
+  assert.equal(imagem.status, 200);
+  assert.equal(imagem.headers.get("x-content-type-options"), "nosniff");
+  assert.equal(imagem.headers.get("content-type"), "image/png");
+  assert.ok(imagem.headers.get("content-security-policy").includes("sandbox"));
+  assert.deepEqual(chamadas.slice(-2), ["https://books.google.com/capa.png", "https://covers.openlibrary.org/capa.png"]);
+
+  respostas = [new Response("<svg/>", { headers: { "content-type": "image/svg+xml" } })];
+  assert.equal((await GET(req("https://books.google.com/capa.svg"))).status, 404);
+  respostas = [new Response(new Uint8Array([1]), { headers: { "content-type": "image/png", "content-length": String(11 * 1024 * 1024) } })];
+  assert.equal((await GET(req("https://books.google.com/capa.png"))).status, 413);
 });
 
 test("a sincronização isola rascunhos e não grava quando a leitura remota falha", async (t) => {

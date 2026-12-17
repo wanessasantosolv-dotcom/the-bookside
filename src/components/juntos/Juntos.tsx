@@ -63,10 +63,9 @@ function Convite({ cor, chamada, destaque, texto, href, botao }: { cor: "bordo" 
     bordo: { fundo: "inverso bg-bordo text-creme", estrela: "text-manteiga opacity-20", botao: "bg-manteiga text-[#3b0716]" },
     manteiga: { fundo: "bg-manteiga text-[#3b0716]", estrela: "text-bordo opacity-15", botao: "bg-bordo text-creme" },
     rosa: { fundo: "bg-rosa-claro text-[#3b0716]", estrela: "text-bordo opacity-15", botao: "bg-bordo text-creme" },
-    manteigaEscuro: { fundo: "bg-[#33202b] text-[#F6F0E5]", estrela: "text-manteiga opacity-20", botao: "bg-manteiga text-[#3b0716]" },
-    rosaEscuro: { fundo: "bg-[#31222f] text-[#F6F0E5]", estrela: "text-rosa-claro opacity-20", botao: "bg-rosa-claro text-[#3b0716]" },
+    escuro: { fundo: "bg-creme-quente text-tinta", estrela: "text-bordo opacity-20", botao: "bg-bordo text-creme" },
   } as Record<string, { fundo: string; estrela: string; botao: string }>;
-  const tom = tons[escuro && cor !== "bordo" ? (cor === "manteiga" ? "manteigaEscuro" : "rosaEscuro") : cor];
+  const tom = tons[escuro ? "escuro" : cor];
   return (
     <div className={`relative overflow-hidden rounded-[22px] p-4 ${tom.fundo}`}>
       <Estrela className={`absolute -top-5 -right-4 size-28 ${tom.estrela}`} />
@@ -123,6 +122,7 @@ function PistaCompacta({ corredores }: { corredores: CorredorResumo[] }) {
 /** Resumo de leitura: o acompanhamento completo e a conversa ficam dentro. */
 function Dupla({ l, eu, recados }: { l: Coread; eu: string; recados: number }) {
   const cor = acentoDaCapa(useCorDaCapa(l.livro.capa));
+  const escuro = useModoEscuro();
   const total = totalDe(l);
   const minha = l.pessoas.find(p => p.usuario_id === eu);
   const outras = naLeitura(l).filter(p => p.usuario_id !== eu);
@@ -137,11 +137,11 @@ function Dupla({ l, eu, recados }: { l: Coread; eu: string; recados: number }) {
 
   return (
     <li className="min-w-0">
-      <Link href={`/co-read/${l.id}`} style={{ backgroundColor: `color-mix(in srgb, ${cor} 15%, var(--color-creme-quente))`, borderColor: `color-mix(in srgb, ${cor} 42%, var(--color-linha))` }} className="group flex h-full min-h-[250px] flex-col gap-3 rounded-[22px] border p-3.5 text-ameixa transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bordo">
+      <Link href={`/co-read/${l.id}`} style={{ backgroundColor: escuro ? "var(--color-creme-quente)" : `color-mix(in srgb, ${cor} 15%, var(--color-creme-quente))`, borderColor: escuro ? "var(--color-linha)" : `color-mix(in srgb, ${cor} 42%, var(--color-linha))` }} className="group flex h-full min-h-[250px] flex-col gap-3 rounded-[22px] border p-3.5 text-ameixa transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bordo">
         <div className="flex min-w-0 items-center gap-3">
           <CapaAuto livro={l.livro} className="w-[68px] rounded-[5px] sm:w-[76px]" />
           <div className="min-w-0 flex-1">
-            <p className="line-clamp-2 font-revista text-[19px] leading-[1.15] [overflow-wrap:anywhere]">{titulo}</p>
+            <p className="line-clamp-2 font-revista text-[19px] leading-[1.15] [overflow-wrap:anywhere] [html[data-modo=escuro]_&]:text-bordo">{titulo}</p>
             {l.nome?.trim() && l.nome !== l.livro.titulo ? <p className="mt-1 truncate text-[11px] text-cinza">{l.nome}</p> : null}
             <div className="mt-2 flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1 text-[11px] text-cinza">
               {outras.length ? <AvataresDoResumo pessoas={outras.map(p => p.pessoa)} /> : null}
@@ -206,7 +206,7 @@ function Clube({ c, eu, marcas, pessoas }: { c: ResumoClube; eu: string | null |
   const chamada = atual ? "abrir clube" : sugestoes ? (c.escolha === "votacao" ? "ver votação" : "ver sugestões") : "abrir clube";
   return (
     <li className="min-w-0">
-      <Link href={`/clubes/${c.id}`} style={identidade} className="flex h-full min-h-[290px] min-w-0 flex-col overflow-hidden rounded-[22px] border border-[color-mix(in_srgb,var(--club-primary)_30%,var(--color-linha))] bg-creme-quente text-ameixa transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bordo">
+      <Link href={`/clubes/${c.id}`} style={escuro ? { ...identidade, "--color-bordo": "#FBDB91", "--club-primary": "#FBDB91", "--club-claro": "#262218", "--color-rosa-claro": "#3B362C", "--color-rosa-fundo": "#262218" } as React.CSSProperties : identidade} className="flex h-full min-h-[290px] min-w-0 flex-col overflow-hidden rounded-[22px] border border-[color-mix(in_srgb,var(--club-primary)_30%,var(--color-linha))] bg-creme-quente text-ameixa transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bordo">
         <div className="flex min-w-0 items-center gap-2.5 bg-[var(--club-claro)] px-3.5 py-3">
           <span className="shrink-0 rounded-full border-2 border-creme-quente bg-creme-quente shadow-sm"><IconeDoClube foto={c.foto} nome={c.nome} tamanho={40} /></span>
           <div className="min-w-0 flex-1">
@@ -220,7 +220,7 @@ function Clube({ c, eu, marcas, pessoas }: { c: ResumoClube; eu: string | null |
             <div className="flex min-w-0 items-center gap-3">
               <CapaAuto livro={atual.livro} className="w-[64px] rounded-[5px] sm:w-[70px]" />
               <div className="min-w-0 flex-1">
-                <p className="line-clamp-2 font-revista text-[18px] leading-[1.15] [overflow-wrap:anywhere]">{tituloLivro}</p>
+                <p className="line-clamp-2 font-revista text-[18px] leading-[1.15] [overflow-wrap:anywhere] [html[data-modo=escuro]_&]:text-bordo">{tituloLivro}</p>
                 <p className="mt-1 text-[11px] text-cinza">{atual.prazo ? `leitura até ${dataCurta(atual.prazo)}` : "leitura em andamento"}</p>
               </div>
             </div>

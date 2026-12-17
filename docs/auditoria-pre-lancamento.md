@@ -18,3 +18,9 @@
 ## Dependências
 - CI passou a separar análise de dependências e testes funcionais; gravidade alta/crítica causa falha visível.
 - npm audit encontrou cross-spawn crítico (desenvolvimento) e PostCSS antigo transitivo do Next.js (produção). Foram gerados overrides específicos para cross-spawn 7.1.1 e PostCSS 8.5.32, sem trocar a versão principal do framework. A resolução deve passar por npm ci, audit, lint, build e navegador antes de mesclar.
+
+## Atualização 17/12/2026
+- Sincronização com o main sem sobrescrever as mudanças recentes de interface e descoberta.
+- O limite de 40 requisições por hora por conta passa a abranger tanto a etapa rápida quanto a completa da descoberta: ambas consultam catálogos externos. A cache por conta evita cobrança de pesquisas já armazenadas.
+- Proxy de capas: HTTPS, validação de destino a cada redirecionamento, apenas imagens raster, limite 10 MiB e timeout de 8 segundos. SVG não é devolvido pelo proxy por conter conteúdo ativo. Catálogos públicos continuam funcionando sem conta, com parâmetros numéricos inteiros, prazo e tratamento de resposta inválida.
+- Auditoria de dependências do commit anterior: zero vulnerabilidades de produção detectadas; seis moderadas no desenvolvimento. CI completo anterior aprovado; repetir na revisão sincronizada.

@@ -65,39 +65,39 @@ const CORES_REVISTAS: IdCor[] = ["azul", "oliva", "areia", "amarelo"];
 function MemoriasDaJornada({ ano, atual, total, livros, meses }: { ano: number; atual: number; total: number; livros: LivroSalvo[]; meses: string[] }) {
   const edicoes = usePerfil((s) => s.edicoes);
   const escuro = useModoEscuro();
-  const revistas = meses.filter((m) => m.startsWith(String(ano))).slice(0, 3);
+  const revistas = meses.filter((m) => m.startsWith(String(ano)));
   return (
-    <div className="grid min-w-0 gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:grid-rows-[minmax(0,1fr)_auto] lg:gap-x-8 lg:gap-y-4">
+    <div className="grid min-w-0 gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:gap-x-5 lg:gap-y-6">
       <BannerAno href={`/retrospectivas/${ano}`} inicio={`seu ${ano}`} rotulo={ano === atual ? "ver retrospectiva · até agora" : "ver retrospectiva"} className="min-h-[72px] self-start lg:hidden" />
-      <Link href={`/retrospectivas/${ano}`} className="group relative hidden min-h-[228px] min-w-0 flex-col justify-between overflow-hidden rounded-[20px] bg-[#232b48] p-6 text-[#f6f0e5] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f1dfa0] lg:col-start-1 lg:row-start-1 lg:flex">
-        <Estrela cor="#f1dfa0" className="pointer-events-none absolute -right-8 -top-8 size-[178px] opacity-[.12]" />
+      <Link href={`/retrospectivas/${ano}`} className="group relative hidden min-h-[158px] min-w-0 flex-col justify-between overflow-hidden rounded-[20px] bg-[#232b48] p-6 text-[#f6f0e5] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f1dfa0] lg:col-start-1 lg:row-start-1 lg:flex">
+        <Estrela cor="#f1dfa0" className="pointer-events-none absolute -right-8 -top-8 size-[200px] opacity-[.12]" />
         <span aria-hidden className="pointer-events-none absolute inset-0">
           {[[78,48],[91,74],[55,10],[92,29],[67,85],[37,69]].map(([x,y],i) => <span key={i} className="absolute rounded-full bg-[#f1dfa0]" style={{left:`${x}%`,top:`${y}%`,width:i%2?2:4,height:i%2?2:4,opacity:.45}} />)}
         </span>
         <span className="relative flex items-center gap-2 text-[13px] text-[#f1dfa0]"><Estrela className="size-4 shrink-0" /> Retrospectiva {ano === atual ? "· até agora" : ano}</span>
-        <span className="relative my-4 block font-revista text-[clamp(29px,3.6vw,42px)] leading-[1.08] tracking-tight">seu {ano}<br /><i className="text-[#f1dfa0]">em livros.</i></span>
+        <span className="relative my-2 block font-revista text-[clamp(29px,3.6vw,42px)] leading-[1.08] tracking-tight">seu {ano} <i className="text-[#f1dfa0]">em livros.</i></span>
         <span className="relative flex flex-wrap items-center justify-between gap-2">
           <span className="text-[13px] text-[#f6f0e5]/85">{contar(total)}</span>
           <span className="flex items-center gap-2 text-[13px] font-semibold text-[#f1dfa0]">ver retrospectiva <span aria-hidden className="grid size-9 place-items-center rounded-full bg-[#f1dfa0] text-[20px] text-[#232b48] transition-transform group-hover:translate-x-0.5">→</span></span>
         </span>
       </Link>
-      <section aria-label="Revistas literárias" className="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1">
-        <div className="mb-3 flex items-center justify-between gap-2 lg:mb-4">
+      <section aria-label="Revistas literárias" className="min-w-0 lg:col-span-2 lg:row-start-2">
+        <div className="mb-3 flex items-center justify-between gap-2 lg:mb-3">
           <h2 className="text-[17px] font-semibold text-[var(--j-texto)] lg:text-[20px]">Revistas literárias</h2>
           <Link href={`/journal?ano=${ano}`} className="flex min-h-11 shrink-0 items-center gap-1 text-[13px] font-semibold text-[var(--j-acc)]">Ver todas <SetaJornada /></Link>
         </div>
-        {revistas.length ? <ul className="grid grid-cols-3 gap-2 sm:gap-3 lg:gap-4">
-          {revistas.map((chave) => {
+        {revistas.length ? <ul className="grid grid-cols-3 gap-2 sm:gap-3 lg:grid-cols-5 lg:gap-4 xl:grid-cols-6">
+          {revistas.map((chave, i) => {
             const e = lerChave(chave)!;
             const previa = estadoDaEdicao(chave) === "previa";
             const todos = (!previa && edicoes?.[chave]?.livros) || livrosDoMes(livros, chave);
             const lidos = todos.filter((l) => l.concluido);
             const pal = paletaDe(CORES_REVISTAS[e.mes % CORES_REVISTAS.length], escuro ? "escuro" : "claro");
-            return <li key={chave} className="min-w-0">
-              <Link href={`/retrospectivas/${chave}`} className="group flex aspect-[3/4] min-h-[116px] max-h-[220px] flex-col justify-between overflow-hidden rounded-md p-2.5 pb-0 sm:p-3 sm:pb-0 lg:max-h-none lg:rounded-[10px] lg:p-4 lg:shadow-[0_6px_16px_-10px_#2b142066] lg:transition-transform lg:hover:-translate-y-1 lg:focus-visible:-translate-y-1" style={{ background: pal.fundo, color: pal.texto }}>
+            return <li key={chave} className={`min-w-0 ${i >= 3 ? "hidden lg:list-item" : ""}`}>
+              <Link href={`/retrospectivas/${chave}`} className="group flex aspect-[3/4] min-h-[116px] max-h-[220px] flex-col justify-between overflow-hidden rounded-md p-2.5 pb-0 sm:p-3 sm:pb-0 lg:max-h-none lg:rounded-[10px] lg:p-3.5 lg:shadow-[0_6px_16px_-10px_#2b142066] lg:transition-transform lg:hover:-translate-y-1 lg:focus-visible:-translate-y-1" style={{ background: pal.fundo, color: pal.texto }}>
                 <span className="text-[10px] font-semibold">bookside</span>
                 <span className="min-w-0">
-                  <span className="block break-words font-revista text-[clamp(13px,4vw,23px)] leading-tight italic lg:text-[clamp(19px,2.1vw,28px)]">{e.nome}</span>
+                  <span className="block break-words font-revista text-[clamp(13px,4vw,23px)] leading-tight italic lg:text-[22px] xl:text-[25px]">{e.nome}</span>
                   <span className="block text-[11px] opacity-80">{previa ? "Prévia" : contar(lidos.length)}</span>
                 </span>
                 <span aria-hidden className="flex min-h-6 items-end -mb-3 lg:mb-0 lg:justify-start">
@@ -108,10 +108,11 @@ function MemoriasDaJornada({ ano, atual, total, livros, meses }: { ano: number; 
           })}
         </ul> : <p className="py-4 text-sm text-[var(--j-sec)]">Nenhuma edição registrada neste ano.</p>}
       </section>
-      <Link href={`/caderno?ano=${ano}`} className="flex min-h-[76px] items-center gap-3 rounded-xl border border-[var(--j-linha)] px-3 py-3 hover:bg-[var(--j-card)] lg:col-start-1 lg:row-start-2 lg:rounded-[16px] lg:bg-[var(--j-card)] lg:px-4 lg:py-4">
-        <span className="grid size-11 flex-none place-items-center rounded-lg bg-[var(--j-ano)] lg:size-12 lg:rounded-xl"><IconeJornada id="caderno" /></span>
-        <span className="min-w-0 flex-1"><span className="block font-semibold text-[var(--j-texto)]">Meu caderninho</span><span className="block text-[13px] text-[var(--j-sec)]">Anotações e memórias de leitura</span></span>
-        <SetaJornada />
+      <Link href={`/caderno?ano=${ano}`} className="group relative flex min-h-[84px] items-center gap-4 overflow-hidden rounded-2xl border border-[var(--j-linha)] bg-[linear-gradient(120deg,var(--j-card),var(--j-ano))] px-4 py-4 shadow-[0_1px_0_rgba(255,255,255,.5)_inset,0_6px_16px_-10px_rgba(89,23,42,.45)] transition-transform active:scale-[.985] motion-reduce:transition-none lg:col-start-2 lg:row-start-1 lg:min-h-[158px] lg:rounded-[20px] lg:px-5 lg:py-5">
+        <span aria-hidden className="pointer-events-none absolute -right-5 -top-6 size-24 rounded-full bg-[var(--color-bordo,#59172a)] opacity-[.06]" />
+        <span className="relative grid size-12 flex-none place-items-center rounded-xl bg-[var(--color-bordo,#59172a)] [&_svg]:!text-[#f6ecdc] shadow-[0_4px_10px_-4px_rgba(89,23,42,.7)]"><IconeJornada id="caderno" /></span>
+        <span className="relative min-w-0 flex-1"><span className="block font-revista text-[21px] leading-tight italic text-[var(--j-texto)]">Meu caderninho</span><span className="mt-0.5 block text-[13px] text-[var(--j-sec)]">Anotações e memórias de leitura</span></span>
+        <span aria-hidden className="relative grid size-9 flex-none place-items-center rounded-full border border-[var(--j-linha)] bg-white/50 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none"><SetaJornada /></span>
       </Link>
     </div>
   );
@@ -452,14 +453,14 @@ export function JornadaEmFaixas({ de, naAba = false }: { de?: { livros: LivroSal
   return (
     <>
       <div inert={travada} className={`flex flex-1 flex-col font-sans ${css.resumo}`}>
-        <header className={`flex min-h-[54px] flex-none items-center justify-between gap-2 px-5 py-2 lg:min-h-[68px] lg:px-10 ${organizada ? "mx-auto w-full max-w-[1080px]" : ""}`}>
+        <header className={`flex min-h-[54px] flex-none items-center justify-between gap-2 px-5 py-2 lg:min-h-[68px] lg:px-10 ${organizada ? `mx-auto w-full ${aba === "memorias" ? "max-w-[1280px]" : "max-w-[1080px]"}` : ""}`}>
           {naAba ? <Titulo herdarCor style={{ color: "var(--j-texto)" }}>{alheia ? "jornada" : "minha jornada"}</Titulo> : <Titulo nivel="tela" herdarCor style={{ color: "var(--j-texto)" }}>jornada</Titulo>}
           {organizada && aba === "ritmo" ? <span className="text-[14px] font-semibold text-[var(--j-sec)]">{atual}</span> : <select aria-label="Ano da jornada" value={visivel} onChange={(e) => trocarAno(Number(e.target.value))} className="h-11 rounded-lg bg-transparent px-1 text-[14px] font-semibold text-[var(--j-acc)] lg:text-[16px]">
             {anos.map((y) => <option key={y} value={y}>{y}</option>)}
           </select>}
         </header>
         {organizada ? (
-          <div className="mx-auto w-full max-w-[1080px] min-w-0 px-5 pb-8 lg:px-10">
+          <div className={`mx-auto w-full min-w-0 px-5 pb-8 lg:px-10 ${aba === "memorias" ? "max-w-[1280px]" : "max-w-[1080px]"}`}>
             <MenuSecoes rotulo="Seções da jornada" ativa={aba}
               itens={ABAS_JORNADA.map(a => ({ ...a, onClick: () => trocarAba(a.id) }))}
               className="mx-auto mb-5 max-w-[900px] [--menu-secao-texto:var(--j-texto)] [--menu-secao-suave:var(--j-sec)] [--menu-secao-acento:var(--j-acc)] lg:mb-7" />
@@ -555,7 +556,7 @@ export function JornadaEmFaixas({ de, naAba = false }: { de?: { livros: LivroSal
 
       {faixaAberta && aberta ? (
         // vai até o fim da tela; a cor da faixa aparece em volta da barra do celular
-        <div data-rodape-acao data-jornada-aberta className="fixed inset-x-0 top-[var(--topo)] bottom-0 z-20 mx-auto w-full max-w-[720px] font-sans lg:left-0 lg:mx-0 lg:w-auto lg:max-w-none">
+        <div data-rodape-acao data-jornada-aberta className={`fixed inset-x-0 top-[var(--topo)] bottom-0 z-20 mx-auto w-full max-w-[720px] ${faixaAberta.id === "generos" ? "font-revista" : "font-sans"} lg:left-0 lg:mx-0 lg:w-auto lg:max-w-none`}>
           {faixaAnterior ? <div aria-hidden className={`absolute inset-0 ${css.cor} ${css[faixaAnterior.id]}`} /> : null}
           <section
             ref={tela}

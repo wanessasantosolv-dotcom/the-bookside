@@ -62,6 +62,7 @@ export async function POST(req: Request) {
   const pronto = memoria.get(chave);
   if (pronto && agora - pronto.em < SEMANA) return Response.json(pronto.valor);
 
+  // As duas etapas (incluindo a rápida) consultam catálogos externos e usam a cota.
   const permitido = await consumirLimite(token);
   if (permitido === null) return Response.json({ erro: "pesquisa temporariamente indisponível" }, { status: 503 });
   if (!permitido) return Response.json({ erro: "limite" }, { status: 429 });

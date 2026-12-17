@@ -160,6 +160,12 @@ export type PreferenciasCaderno = {
   titulos?: Record<string, string>;
   estampa?: "lisa" | "estrelas" | "quadriculada" | "flores" | "bolinhas" | "listras" | "noite" | "aquarela";
   nome?: string;
+  /** o que aparece embaixo do nome na etiqueta da capa; vazio mostra o ano */
+  subtitulo?: string;
+  /** esconde a linha de baixo da etiqueta (ano ou subtítulo) */
+  semSubtitulo?: boolean;
+  /** cor, letra e posição da etiqueta da capa */
+  etiqueta?: { cor?: "creme" | "rosa" | "manteiga" | "azul" | "vinho"; letra?: "serifa" | "manuscrita" | "moderna"; lugar?: "cima" | "meio" | "baixo" };
   capa?: string;
   /** "2026-03" → id do livro escolhido como favorito do mês */
   favoritos?: Record<string, string>;
