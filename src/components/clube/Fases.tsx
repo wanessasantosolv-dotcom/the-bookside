@@ -317,7 +317,14 @@ function FaseEscolherOutros({ abrirSugestao = false }: { abrirSugestao?: boolean
   const restam = clube.limite_sugestoes && feitas.dados !== undefined ? Math.max(0, clube.limite_sugestoes - feitas.dados) : null;
   const verificandoLimite = !!clube.limite_sugestoes && feitas.carregando;
   const nome = (id: string | null) => nomeCurto(membros.find((m) => m.usuario_id === id)?.pessoa.nome) || "alguém";
-  const alvo = sugeridos.find((l) => l.id === (jeito === "sorteio" && sorteio ? sorteio.escolhido : escolhido ?? (empatados[0]?.id || sugeridos[0]?.id))) ?? null;
+  // Uma sugestão por si só não é uma escolha. Só a seleção explícita ou o sorteio concluído libera a confirmação.
+  const idAlvo = jeito === "sorteio"
+    ? (sorteado && sorteio ? sorteio.escolhido : !sorteio && sugeridos.length === 1 ? escolhido : null)
+    : escolhido;
+  const alvo = sugeridos.find(l => l.id === idAlvo) ?? null;
+  useEffect(() => {
+    if (jeito === "sorteio" && sugeridos.length !== 1) setEscolhido(null);
+  }, [jeito, sugeridos.length]);
   const chaveResultado = jeito === "sorteio" && sorteado && sorteio && alvo ? `bookside-sorteio-visto:${eu ?? "visitante"}:${clube.id}:${sorteio.inicio}` : null;
   const [resultadoAberto, setResultadoAberto] = useState(false);
   useEffect(() => {
@@ -543,7 +550,7 @@ function FaseEscolherOutros({ abrirSugestao = false }: { abrirSugestao?: boolean
                   <button
                     type="button"
                     aria-pressed={marcado}
-                    onClick={() => setEscolhido(l.id)}
+                    onClick={() => setEscolhido(marcado ? null : l.id)}
                     className={`min-h-10 rounded-pill border px-3 text-[13px] font-semibold ${marcado ? "border-bordo bg-bordo text-creme" : "border-bordo/40 text-bordo"}`}
                   >
                     {marcado ? "Escolhido" : "Escolher"}
@@ -633,6 +640,11 @@ function FaseEscolherOutros({ abrirSugestao = false }: { abrirSugestao?: boolean
           datas={datas} ocupado={ocupado} datasValidas={datasValidas} erro={erro}
           confirmar={() => void comecar(alvo)} fechar={fecharResultado} />
       ) : null}
+      {organizo && jeito === "sorteio" && sugeridos.length === 1 && !alvo && !buscando ? (
+        <button type="button" onClick={() => setEscolhido(sugeridos[0].id)} className={`${botaoLeve} mt-4 w-full`}>
+          Escolher este livro sem sortear
+        </button>
+      ) : null}
       {organizo && alvo && !buscando && etapa !== "sugestoes" && (jeito !== "sorteio" || (!sorteado && sugeridos.length === 1)) ? (
         <div className="mt-5 border-t border-linha pt-4">
           {empatados.length > 1 ? (
@@ -653,7 +665,8 @@ function FaseEscolherOutros({ abrirSugestao = false }: { abrirSugestao?: boolean
               </div>
             </div>
           ) : null}
-          <LivroEscolhido livro={alvo.livro} inicio={inicio} prazo={prazo} legenda={jeito === "sorteio" && sorteado ? "o livro sorteado" : "a próxima leitura"} />
+          <LivroEscolhido livro={alvo.livro} legenda="livro selecionado · a confirmar" />
+          {jeito === "sorteio" ? <button type="button" onClick={() => setEscolhido(null)} className={`${link} mt-1 w-full`}>Voltar às sugestões</button> : null}
           <div className="mt-4">{datas}</div>
           <button type="button" disabled={ocupado || !datasValidas} onClick={() => comecar()} className={`${botao} mt-3`}>
             {ocupado ? "salvando…" : jeito === "votacao" ? "fechar votação e confirmar" : "confirmar leitura"}
