@@ -10,8 +10,12 @@ export const dataDoDia = (dia: string) =>
   new Date(`${dia}T12:00:00`).toISOString();
 
 /** data salva → "AAAA-MM-DD" */
-export const diaDaData = (iso?: string) =>
-  iso ? (iso.length === 10 ? iso : diaLocal(new Date(iso))) : undefined;
+export const diaDaData = (iso?: string): string | undefined => {
+  if (typeof iso !== "string" || !iso.trim()) return undefined;
+  const d = new Date(iso);
+  if (!Number.isFinite(d.getTime())) return undefined;
+  return /^\d{4}-\d{2}-\d{2}$/.test(iso) ? iso : diaLocal(d);
+};
 
 /** dias de leitura entre o início e a conclusão, contando os dois dias (a mesma regra da jornada) */
 export function diasEntre(inicio?: string, fim?: string) {

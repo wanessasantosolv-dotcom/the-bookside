@@ -521,7 +521,7 @@ export const usePerfil = create<Perfil & Acoes>()(
         set((s) => (acao(), {
           livros: s.livros.filter((l) => l.id !== id),
           favoritos: s.favoritos.filter((f) => f !== id),
-          removidos: tirarDaLista(s.removidos, id),
+          removidos: (s.livros.find(l => l.id === id)?.idsAlternativos ?? []).reduce((lista, alias) => tirarDaLista(lista, alias), tirarDaLista(s.removidos, id)),
         })),
       criarEstante: (e) => {
         const id = `${sugerirUsuario(e.nome).replace(/\./g, "-") || "estante"}-${Date.now().toString(36)}`;

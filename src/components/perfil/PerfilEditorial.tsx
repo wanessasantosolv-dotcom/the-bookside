@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Component, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { CapaAuto } from "@/components/CapaAuto";
 import { MiniaturaCaderno } from "@/components/caderno/CapaCaderno";
 import { FONTE_MAO } from "@/components/caderno/Folha";
@@ -125,6 +125,15 @@ function Favoritos({ favoritos, proprio, base }: { favoritos: LivroSalvo[]; prop
   );
 }
 
+/** Uma miniatura personalizada antiga não pode derrubar a página inteira do perfil. */
+class ProtegeCardCaderno extends Component<{ children: ReactNode; href: string }, { falhou: boolean }> {
+  state = { falhou: false };
+  static getDerivedStateFromError() { return { falhou: true }; }
+  render() {
+    return this.state.falhou ? <Link href={this.props.href} className="flex min-h-16 items-center rounded-2xl border border-[var(--linha)] px-4 font-semibold text-[var(--acc)]">abrir caderninho →</Link> : this.props.children;
+  }
+}
+
 /** O perfil mostra a capa personalizada — só a dona vê o card quando estiver privado. */
 function CardCaderninho({ p, proprio, base }: { p: Perfil; proprio: boolean; base: string }) {
   const prefs = p.caderno ?? {};
@@ -138,7 +147,7 @@ function CardCaderninho({ p, proprio, base }: { p: Perfil; proprio: boolean; bas
       <div className="w-[76px] flex-none -rotate-3 transition-transform group-hover:rotate-0 sm:w-[88px]"><MiniaturaCaderno prefs={prefs} ano={ano} /></div>
       <div className="min-w-0 flex-1">
         <h2 className="font-revista text-[22px] leading-tight font-semibold text-[var(--tinta)] sm:text-[26px]">{proprio ? "meu caderninho" : <>caderninho de <em>{primeiroNome}</em></>}</h2>
-        {prefs.nome?.trim() ? <p className="mt-1 line-clamp-2 text-[13px] text-[var(--suave)]">{prefs.nome}</p> : null}
+        {typeof prefs.nome === "string" && prefs.nome.trim() ? <p className="mt-1 line-clamp-2 text-[13px] text-[var(--suave)]">{prefs.nome}</p> : null}
         {proprio ? <p className="mt-1 text-[12px] text-[var(--suave)]">{cadernoPublico(prefs) ? "visível no seu perfil" : "só você pode ver"}</p> : null}
         <span className="mt-3 inline-flex min-h-9 items-center gap-2 rounded-full bg-[var(--acc)] px-4 text-[13px] font-semibold text-[var(--papel)]">abrir caderninho <span aria-hidden>›</span></span>
       </div>
@@ -424,7 +433,7 @@ export function PerfilEditorial({
             <div className="pt-5">
               <div className="mx-auto grid max-w-[900px] gap-6 lg:max-w-none lg:grid-cols-2 lg:gap-x-8 [&>*]:min-w-0">
                 {!proprio && match ? <div className="lg:col-span-2"><Afinidade match={match} favoritosDela={favoritos} pessoa={p} /></div> : null}
-                {proprio || cadernoPublico(p.caderno) ? <div className="lg:col-span-2"><CardCaderninho p={p} proprio={proprio} base={base} /></div> : null}
+                {proprio || cadernoPublico(p.caderno) ? <div className="lg:col-span-2"><ProtegeCardCaderno href={proprio ? "/caderno" : `${base}/caderno`}><CardCaderninho p={p} proprio={proprio} base={base} /></ProtegeCardCaderno></div> : null}
                 <div className="lg:col-span-2"><UltimasLeituras lidos={lidos} href={proprio ? "/estantes/lidos" : `${base}/estantes/lidos`} /></div>
                 <div className="empty:hidden"><LendoAgora lendo={lendo} proprio={proprio} /></div>
                 <div className="empty:hidden"><Resenhas p={p} onTodas={() => abrir("resenhas")} /></div>

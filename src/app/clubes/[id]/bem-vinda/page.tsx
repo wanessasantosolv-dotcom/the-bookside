@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { CapaAuto } from "@/components/CapaAuto";
@@ -137,7 +138,7 @@ type Tela = "entrada" | "funciona" | "escolha" | "abas" | "ranking" | "lidos" | 
 
 /** Quem acabou de entrar: conhece o clube, entende como funciona e já faz a primeira coisa. */
 export default function BemVindaPage() {
-  const { clube, membros, lendo, jeito, modoEncontro, fase, encontro, eu, progresso, recarregar } = useClube();
+  const { clube, membros, lendo, jeito, modoEncontro, fase, encontro, eu, progresso, recarregar, organizo } = useClube();
   const router = useRouter();
   const [passo, setPasso] = useState(1);
   const [pagina, setPagina] = useState("");
@@ -188,6 +189,7 @@ export default function BemVindaPage() {
         <Passos atual={passo} total={telas.length} />
       </header>
 
+      {tela === "agora" && organizo ? <aside className="mt-4 rounded-2xl border border-linha bg-creme-quente p-4"><p className="text-xs font-semibold text-bordo">primeiros passos</p><h2 className="mt-1 font-revista text-xl text-ameixa">defina as sugestões do mês</h2><p className="mt-2 text-sm text-cinza">Nos ajustes do clube, em “como funciona”, escolha quantos livros cada pessoa pode sugerir por mês: 1, 2, 3 ou livre. Depois, salve a configuração.</p><Link href={`${base}/ajustes#sugestoes-mensais`} className="mt-3 inline-flex min-h-11 items-center rounded-full bg-bordo px-4 text-sm font-semibold text-creme">abrir configurações →</Link></aside> : null}
       {tela === "entrada" ? (
         <Lamina key={tela} cor="#FBDB91" aba="bem-vinda ao clube" titulo={<>as histórias ficam melhores <em>em companhia.</em></>} texto={criei ? "Este é seu cantinho para escolher livros, ler com amigos e guardar as memórias de cada leitura." : "Aqui vocês podem ler no seu ritmo, dividir impressões e descobrir novas histórias juntos."} seguir={seguir} rotulo="vamos nessa" visual={
           <div className="flex flex-col items-center gap-3">

@@ -3,6 +3,8 @@
   --fundo: #701526;
   --papel: #FDEAD7;
   position: fixed; inset: 0; z-index: 1000;
+  min-height: 100vh; min-height: 100lvh;
+  box-sizing: border-box;
   display: grid; place-items: center;
   padding: max(24px, env(safe-area-inset-top)) 24px max(24px, env(safe-area-inset-bottom));
   background: var(--fundo); color: var(--papel);

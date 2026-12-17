@@ -118,7 +118,7 @@ html {
   /* altura do menu inferior fixo (o AppShell define quando ele aparece) */
   --altura-menu: 0px;
   /* o menu de baixo flutua rente ao indicador do iPhone, sem subir a barra inteira */
-  --menu-baixo: max(12px, calc(env(safe-area-max-inset-bottom, env(safe-area-inset-bottom, 0px)) - 14px));
+  --menu-baixo: max(12px, env(safe-area-inset-bottom, 0px));
   /* o que ocupa o alto das telas (a marca, no computador; o AppShell define) */
   --topo: 0px;
 }
@@ -699,6 +699,21 @@ html[data-modo="escuro"] img[src*="/brand/wordmark-"]:not([data-fixa]) {
 /* telas que precisam do espaço do botão + (ex.: compartilhar) */
 body:has([data-sem-mais]) [data-botao-mais] { display: none; }
 
+
+/* O fundo do documento também deve cobrir a área reservada ao indicador do iPhone. */
+html[data-abertura-ativa="1"],
+html[data-abertura-ativa="1"] body { background: #701526 !important; }
+
+.menu-raiz { --altura-menu: calc(72px + var(--menu-baixo)); }
+@media (min-width:1024px) { .menu-raiz { --altura-menu: 90px; } }
+.menu-posicao {
+  position: fixed; left: 0; right: 0; bottom: var(--menu-baixo);
+  z-index: 30; display: flex; justify-content: center;
+  padding-inline: max(16px, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+  pointer-events: none;
+}
+.menu-posicao > .menu-vidro { width: 100%; max-width: 430px; pointer-events: auto; }
+@media (min-width:1024px) { .menu-posicao { bottom: 20px; } }
 
 /* Menu inferior em vidro: a caixa fixa não recebe transform nem filter.
    O efeito fica numa superfície interna para evitar saltos durante a rolagem no WebKit. */

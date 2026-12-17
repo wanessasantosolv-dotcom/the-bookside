@@ -91,7 +91,10 @@ export function AberturaApp() {
   }, [saindo]);
 
   useEffect(() => {
-    if (terminou) window.dispatchEvent(new Event("bookside:abertura-fim"));
+    if (terminou) {
+      delete document.documentElement.dataset.aberturaAtiva;
+      window.dispatchEvent(new Event("bookside:abertura-fim"));
+    }
   }, [terminou]);
 
   if (terminou) return null;

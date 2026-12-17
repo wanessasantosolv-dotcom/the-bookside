@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { BotaoMais } from "@/components/BotaoMais";
 import { PontoNovidades } from "@/components/social/AvisoNovidades";
 import { Avatar } from "@/components/social/Pessoas";
@@ -68,12 +70,15 @@ function Item({ a, on }: { a: (typeof ITENS_DA_BARRA)[number]; on: boolean }) {
 }
 
 /** Menu do app: cinco ícones em uma pílula flutuante, com seleção individual e o + separado. */
-export function NavInferior({ ativa }: { ativa: Aba }) {
+export function NavInferior({ ativa, menuCelular = true }: { ativa: Aba; menuCelular?: boolean }) {
+  const [montado, setMontado] = useState(false);
+  useEffect(() => setMontado(true), []);
   const atual = NA_BARRA[ativa];
   const [inicio, estantes, jornada, juntos, voce] = ITENS_DA_BARRA;
-  return (
-    <>
-    <div className="menu-vidro fixed inset-x-4 bottom-[var(--menu-baixo)] z-30 mx-auto h-[60px] max-w-[430px] rounded-full select-none lg:inset-x-3 lg:bottom-5 lg:h-[58px] lg:w-[430px]">
+  if (!montado) return null;
+  return createPortal(
+    <div className={`menu-raiz ${menuCelular ? "" : "hidden lg:block"}`}>
+    <div className="menu-posicao"><div className="menu-vidro relative h-[60px] rounded-full select-none lg:h-[58px]">
       <nav aria-label="Principal" className="relative mx-auto flex h-full max-w-[430px] items-center gap-1 px-3 lg:px-3">
         <Item a={inicio} on={atual === inicio.id} />
         <Item a={estantes} on={atual === estantes.id} />
@@ -81,8 +86,8 @@ export function NavInferior({ ativa }: { ativa: Aba }) {
         <Item a={juntos} on={atual === juntos.id} />
         <Item a={voce} on={atual === voce.id} />
       </nav>
-    </div>
+    </div></div>
     <div data-botao-mais className="fixed bottom-[calc(var(--altura-menu)_+_16px)] right-[max(16px,calc((100vw_-_720px)/2_+_16px))] z-40 lg:bottom-24 lg:right-8"><BotaoMais /></div>
-    </>
+    </div>, document.body
   );
 }

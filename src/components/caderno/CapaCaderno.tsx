@@ -24,7 +24,7 @@ const TAMANHO_NA_CAPA: Record<Colado["tipo"], number> = { estrela: 20, adesivo: 
 export function ItensCapa({ itens, sel }: { itens?: Colado[]; sel?: string | null }) {
   return (
     <>
-      {(itens ?? []).map((c) => (
+      {(Array.isArray(itens) ? itens.filter(c => c && typeof c.id === "string") : []).map((c) => (
         <div key={c.id} data-colado={c.id} data-r={c.r} className={css.colado} style={{ left: `${c.x}%`, top: `${c.y}%`, rotate: `${c.r}deg`, width: `${c.tamanho ?? TAMANHO_NA_CAPA[c.tipo]}cqw`, containerType: c.tipo === "texto" || c.tipo === "bilhete" ? "inline-size" : undefined, zIndex: sel === c.id ? 6 : 4 }}>
           <ItemColado c={c} editando={sel !== undefined} />
           {sel === c.id ? <Alcas /> : null}
@@ -36,10 +36,10 @@ export function ItensCapa({ itens, sel }: { itens?: Colado[]; sel?: string | nul
 export const ETIQUETA_COR = { creme: ["#f9f6ee", "#75132c"], rosa: ["#f6d2de", "#5c1330"], manteiga: ["#fbe9b0", "#5a3a12"], azul: ["#d3dcf2", "#25305a"], vinho: ["#75132c", "#fbeedd"] } as const;
 export const ETIQUETA_LETRA = { serifa: "var(--font-fraunces), Georgia, serif", manuscrita: "var(--mao), cursive", moderna: "var(--font-manrope), sans-serif" } as const;
 const ETIQUETA_LUGAR = { cima: "14%", meio: "30%", baixo: "52%" } as const;
-export const textoEtiqueta = (prefs: PreferenciasCaderno, ano: string) => ({ nome: prefs.nome?.trim() || "caderno de leitura", sub: prefs.semSubtitulo ? "" : prefs.subtitulo?.trim() || ano });
+export const textoEtiqueta = (prefs: PreferenciasCaderno, ano: string) => ({ nome: (typeof prefs.nome === "string" && prefs.nome.trim()) || "caderno de leitura", sub: prefs.semSubtitulo ? "" : (typeof prefs.subtitulo === "string" && prefs.subtitulo.trim()) || ano });
 export function estiloEtiqueta(prefs: PreferenciasCaderno): CSSProperties {
   const e = prefs.etiqueta ?? {};
-  const [fundo, cor] = ETIQUETA_COR[e.cor ?? "creme"];
+  const [fundo, cor] = ETIQUETA_COR[e.cor ?? "creme"] ?? ETIQUETA_COR.creme;
   return { background: fundo, color: cor, fontFamily: ETIQUETA_LETRA[e.letra ?? "serifa"], top: ETIQUETA_LUGAR[e.lugar ?? "meio"] };
 }
 

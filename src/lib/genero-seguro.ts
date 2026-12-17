@@ -2,7 +2,7 @@ import {categoriasDoCaminho,nomesDaTaxonomia} from "@/lib/categorias-literarias"
 
 const norm=(s:string)=>s.normalize("NFD").replace(/\p{M}/gu,"").toLowerCase().trim();
 export function categoriaTecnica(s?:string|null):boolean{
- if(!s?.trim())return true;
+ if(typeof s !== "string" || !s.trim())return true;
  const t=norm(s);
  return /^(?:nyt|isbn|issn|oclc|lccn|olid|openlibrary|goodreads|librarything|wikidata|subject|list|award|series|reading[_ -]level)\s*[:=]/i.test(t)|| /(?:https?:\/\/|www\.|=|\b\d{4}-\d{2}-\d{2}\b|\b(?:best[- ]?sellers?|best seller list|new york times)\b)/i.test(t)||/^[\d\s-]+$/.test(t);
 }
@@ -18,13 +18,13 @@ export function generoSeguro(s?:string|null):string|undefined{
 }
 const generico=new Set(["ficção geral","literatura","romance","jovem adulto","infantojuvenil","ficção literária","clássicos"]);
 export function generosSeguros(categorias:readonly string[]=[]):string[]{
- const lista=[...new Set(categorias.map(generoSeguro).filter((g):g is string=>!!g))];
+ const lista=[...new Set((Array.isArray(categorias) ? categorias : []).map(generoSeguro).filter((g):g is string=>!!g))];
  return [...lista.filter(g=>!generico.has(g)),...lista.filter(g=>generico.has(g))];
 }
 type DadosGenero={genero?:string;categorias?:string[];classificacao?:{genero:string;secundarios?:string[]}};
 export function generosValidosDoLivro(l:DadosGenero):string[]{
  const manual=generoSeguro(l.classificacao?.genero);
- const automaticos=generosSeguros([...(l.genero?[l.genero]:[]),...(l.categorias??[])]);
+ const automaticos=generosSeguros([...(l.genero?[l.genero]:[]),...(Array.isArray(l.categorias) ? l.categorias : [])]);
  if(manual)return [...new Set([manual,...(l.classificacao?.secundarios===undefined?automaticos:generosSeguros(l.classificacao.secundarios))])];
  return automaticos;
 }

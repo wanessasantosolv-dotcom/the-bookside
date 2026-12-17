@@ -1055,6 +1055,7 @@ let ultimaSincronizacao = 0;
 export async function sincronizarEstanteComClubes(
   estante: {
     livros: LivroSalvo[];
+    removidos?: { id: string; em: string }[];
     editar: (
       base: { id: string; titulo: string; autor: string; capa?: string },
       dados: Record<string, unknown>,
@@ -1104,7 +1105,7 @@ export async function sincronizarEstanteComClubes(
     };
     {
       const retomar = retomarClube === l.clube_id;
-      if (!meu && feitos.includes(chave) && !retomar) continue;
+      if (!meu && !retomar && (feitos.includes(chave) || estante.removidos?.some(r => r.id === l.livro.id))) continue;
       const marca = (await progressoDe(l.id).catch(() => [])).find((p) => p.usuario_id === eu);
       if (marca?.status === "terminei") {
         if (!meu?.lidoEm && meu?.status !== "lido" && (!meu?.iniciadoEm || (marca.atualizado_em && meu.iniciadoEm <= marca.atualizado_em)))
@@ -1138,6 +1139,7 @@ export function sincronizarMinhaEstante(forcar = false, retomarClube?: string) {
   return sincronizarEstanteComClubes(
     {
       get livros() { return usePerfil.getState().livros; },
+      get removidos() { return usePerfil.getState().removidos; },
       // atualização em segundo plano (o que o clube leu): sem comemoração fora de hora
       editar: (base, dados) => {
         pausarCelebracoes(true);

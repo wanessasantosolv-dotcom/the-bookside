@@ -8,7 +8,7 @@ import { Estrela } from "@/components/numeros/jornada/Pecas";
 import { PainelContextual } from "@/components/PainelContextual";
 import { PerguntaTermino, type Termino } from "@/components/PerguntaTermino";
 import { DestinoDaLeitura } from "@/components/leituras/DestinoDaLeitura";
-import { dadosDeVoltaAoQuero, podeRetirarSemAbandono } from "@/lib/jornada-leitura";
+import { dadosDeVoltaAoQuero } from "@/lib/jornada-leitura";
 import { corDoLivro } from "@/lib/cores";
 import { minhasLeiturasJuntas } from "@/lib/lerjunto";
 import { meusClubes } from "@/lib/clubes";
@@ -25,7 +25,7 @@ const CREME = "#f6f0e5";
 const MANTEIGA = "#f1dfa0";
 const capaLisa = "[&>span:last-child]:hidden";
 
-type Passo = "registrar" | "terminei" | "opcoes" | "pausado" | "abandonado" | null;
+type Passo = "registrar" | "terminei" | "opcoes" | "pausado" | "abandonado" | "retirar" | "confirmar-remocao" | null;
 
 /** "em que página você parou?": número grande, de 10 em 10 ou arrastando; capítulos e áudio em "outro jeito" */
 function Registrar({ l, aoFechar, aoTerminar }: { l: LivroSalvo; aoFechar: () => void; aoTerminar: () => void }) {
@@ -110,10 +110,23 @@ function usePassos(l: LivroSalvo) {
         onCancelar={() => setPasso(null)}
         onConfirmar={terminar}
       />
+    ) : passo === "retirar" ? (
+      <PainelContextual titulo="tirar do lendo agora" aoFechar={() => setPasso("opcoes")}>
+        <p className="mt-2 text-cinza">Como você quer deixar este livro?</p>
+        <div className="mt-4 grid gap-3">
+          <button type="button" className="rounded-xl border border-linha bg-creme-quente p-3 text-left" onClick={() => { const atual = livroNaEstante(usePerfil.getState().livros, l); if (atual) editar(atual, dadosDeVoltaAoQuero(atual) ?? { status: "quero" }); setPasso(null); }}><b className="block text-bordo">voltar para quero ler</b><span className="text-xs text-cinza">Guarde o livro para depois, mantendo registros existentes.</span></button>
+          <button type="button" className="rounded-xl border border-linha bg-creme-quente p-3 text-left" onClick={() => setPasso("confirmar-remocao")}><b className="block text-bordo">remover da biblioteca</b><span className="text-xs text-cinza">Retire o registro pessoal, sem marcar como abandonado.</span></button>
+        </div>
+      </PainelContextual>
+    ) : passo === "confirmar-remocao" ? (
+      <PainelContextual titulo="remover da biblioteca?" aoFechar={() => setPasso("retirar")}>
+        <p className="mt-3 text-cinza">O livro, seu progresso e o histórico pessoal serão removidos da biblioteca. Isso não cancela sua participação em leituras em grupo.</p>
+        <footer><button type="button" onClick={() => setPasso("retirar")}>cancelar</button><button type="button" onClick={() => { const perfil = usePerfil.getState(); const atual = livroNaEstante(perfil.livros, l); if (atual) perfil.removerLivro(atual.id); setPasso(null); }}>remover livro</button></footer>
+      </PainelContextual>
     ) : passo === "opcoes" ? (
       <PainelContextual titulo="sua leitura" aoFechar={() => setPasso(null)}>
         <div className="mt-3 grid gap-2">
-          {podeRetirarSemAbandono(l) ? <button type="button" className="flex min-h-12 items-center gap-3 rounded-lg border border-linha bg-creme-quente px-3 py-2 text-left font-sans text-[14px] font-medium text-ameixa transition-colors hover:border-bordo focus-visible:outline-2 focus-visible:outline-bordo" onClick={() => { const atual = livroNaEstante(usePerfil.getState().livros, l); const dados = dadosDeVoltaAoQuero(atual); if (atual && dados) editar(atual, dados); setPasso(null); }}><span className="grid size-8 shrink-0 place-items-center rounded-full bg-bordo/10 text-bordo"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M9 14l-5-5 5-5M4 9h10a6 6 0 010 12h-2"/></svg></span><span className="min-w-0"><span className="block">tirar do lendo agora</span><span className="block text-[12px] font-normal text-cinza">Ainda não comecei · volta para Quero ler, sem abandonar.</span></span></button> : null}
+          <button type="button" className="flex min-h-12 items-center gap-3 rounded-lg border border-linha bg-creme-quente px-3 py-2 text-left font-sans text-[14px] font-medium text-ameixa transition-colors hover:border-bordo focus-visible:outline-2 focus-visible:outline-bordo" onClick={() => setPasso("retirar")}><span className="grid size-8 shrink-0 place-items-center rounded-full bg-bordo/10 text-bordo"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M9 14l-5-5 5-5M4 9h10a6 6 0 010 12h-2"/></svg></span><span className="min-w-0"><span className="block">tirar do lendo agora</span><span className="block text-[12px] font-normal text-cinza">Escolha o que fazer com o registro.</span></span></button>
           <button type="button" className="flex min-h-12 items-center gap-3 rounded-lg border border-linha bg-creme-quente px-3 py-2 text-left font-sans text-[14px] font-medium text-ameixa transition-colors hover:border-bordo focus-visible:outline-2 focus-visible:outline-bordo" onClick={() => setPasso("pausado")}><span className="grid size-8 shrink-0 place-items-center rounded-full bg-bordo/10 text-bordo"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M9 5v14M15 5v14"/></svg></span><span>pausar leitura</span></button>
           <button type="button" className="flex min-h-12 items-center gap-3 rounded-lg border border-linha bg-creme-quente px-3 py-2 text-left font-sans text-[14px] font-medium text-ameixa transition-colors hover:border-bordo focus-visible:outline-2 focus-visible:outline-bordo" onClick={() => setPasso("abandonado")}><span className="grid size-8 shrink-0 place-items-center rounded-full bg-bordo/10 text-bordo"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg></span><span>abandonar leitura</span></button>
           <button type="button" className="flex min-h-12 items-center gap-3 rounded-lg border border-linha bg-creme-quente px-3 py-2 text-left font-sans text-[14px] font-medium text-ameixa transition-colors hover:border-bordo focus-visible:outline-2 focus-visible:outline-bordo" onClick={() => setPasso("terminei")}><span className="grid size-8 shrink-0 place-items-center rounded-full bg-bordo/10 text-bordo"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12 4 4L19 6"/></svg></span><span>finalizar leitura</span></button>

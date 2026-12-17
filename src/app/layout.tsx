@@ -153,7 +153,7 @@ export default function RootLayout({
     >
       <head>
         {/* No Android instalado, a abertura do sistema já cobre o carregamento. Detecta antes da primeira pintura. */}
-        <script dangerouslySetInnerHTML={{ __html: `(function(){if(/Android/i.test(navigator.userAgent)&&(matchMedia("(display-mode: standalone)").matches||matchMedia("(display-mode: fullscreen)").matches)){document.documentElement.dataset.aberturaNativa="1";}})();` }} />
+        <script dangerouslySetInnerHTML={{ __html: `(function(){if(/Android/i.test(navigator.userAgent)&&(matchMedia("(display-mode: standalone)").matches||matchMedia("(display-mode: fullscreen)").matches)){document.documentElement.dataset.aberturaNativa="1";}else{document.documentElement.dataset.aberturaAtiva="1";}})();` }} />
         <link rel="preload" as="image" href="/brand/wordmark-creme-base.png" />
         <link rel="preload" as="image" href="/brand/wordmark-creme-estrela.png" />
         {/* aplica o modo escuro antes de pintar a página */}

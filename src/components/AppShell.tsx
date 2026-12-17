@@ -57,9 +57,7 @@ export function AppShell({
         {!imersivo && <div aria-hidden data-espaco-menu className={`h-[var(--altura-menu)] flex-none ${menuCelular ? "" : "hidden lg:block"}`} />}
       </main>
       {/* Fora do main (overflow-x: clip): o menu não acompanha o recorte nem a rolagem do conteúdo no Safari. */}
-      {!imersivo && <div className={menuCelular ? "" : "hidden lg:block"}>
-        <NavInferior ativa={aba} />
-      </div>}
+      {!imersivo && <NavInferior ativa={aba} menuCelular={menuCelular} />}
     </div></ExigeConta>
   );
 }
