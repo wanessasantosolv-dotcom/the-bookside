@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { ArteCabeceira } from "@/components/cadastro/Arte";
 import { comDestaque } from "@/components/cadastro/titulo";
 import { Voltar } from "@/components/Voltar";
@@ -14,6 +15,8 @@ export function ContaShell({
   children,
   arte,
   arteDesktop,
+  arteSrc,
+  arteTamanho = 132,
 }: {
   voltar: { href: string; rotulo: string };
   /** mantido por compatibilidade; o novo visual não usa o texto do painel lateral */
@@ -23,6 +26,9 @@ export function ContaShell({
   children: ReactNode;
   arte?: ReactNode;
   arteDesktop?: ReactNode;
+  /** Uma única imagem para celular e desktop, com tamanhos próprios por layout. */
+  arteSrc?: string;
+  arteTamanho?: number;
 }) {
   return (
     <div className="min-h-dvh bg-mesa lg:bg-creme">
@@ -39,10 +45,10 @@ export function ContaShell({
         <div className="hidden lg:flex lg:flex-col lg:items-center lg:gap-10">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/brand/wordmark-bordo.png" alt="bookside" className="h-auto w-52" />
-          {arteDesktop ?? <ArteCabeceira className="h-auto w-full max-w-[340px]" />}
+          {arteSrc ? <Image src={arteSrc} alt="" width={300} height={300} unoptimized className="h-auto w-full max-w-[300px] object-contain" /> : arteDesktop ?? <ArteCabeceira className="h-auto w-full max-w-[340px]" />}
         </div>
         <div>
-        {arte ? <div className="flex justify-center pt-1 lg:hidden">{arte}</div> : null}
+        {arteSrc || arte ? <div className="flex justify-center pt-1 lg:hidden">{arteSrc ? <Image src={arteSrc} alt="" width={arteTamanho} height={arteTamanho} unoptimized className="h-auto object-contain" style={{ width: arteTamanho }} /> : arte}</div> : null}
         <section className="flex-1 pt-5">
           <h1 className="font-revista animate-subir !text-[32px] !leading-[1.15] text-ameixa lg:!text-[42px]">{comDestaque(titulo)}</h1>
           <p className="mt-2.5 animate-subir text-[14.5px] leading-[1.55] text-cinza [animation-delay:.12s]">{descricao}</p>
