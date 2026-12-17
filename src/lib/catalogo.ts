@@ -268,7 +268,27 @@ const chave = (l: LivroBusca) =>
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, " ")
-    .trim();
+    .trim()
+    // "O caderno proibido" e "Caderno proibido" são o mesmo livro
+    .replace(/^(o|a|os|as|um|uma|the) /, "");
+
+/**
+ * Quanto uma edição serve para ser a "principal" do resultado: com capa de verdade,
+ * com sinopse, com número de páginas, com nota dos leitores e, entre as parecidas,
+ * a mais atual. Assim a edição completa não fica atrás de uma sem capa e sem sinopse.
+ */
+export function qualidadeDaEdicao(l: LivroBusca): number {
+  const atual = new Date().getFullYear();
+  const recente = l.ano && l.ano >= 1990 && l.ano <= atual + 1 ? Math.min(2, (l.ano - 1990) / 15) : 0;
+  return (
+    (l.capa ? 5 : 0) +
+    ((l.sinopse?.length ?? 0) > 60 ? 3 : 0) +
+    (l.paginas ? 1 : 0) +
+    (l.avaliacao ? 1 : 0) +
+    (l.idioma?.startsWith("pt") ? 2 : 0) +
+    recente
+  );
+}
 
 /** o título parece inglês? (mais "the/and/of" que "que/de/um") */
 function tituloEmIngles(t: string) {
@@ -319,7 +339,7 @@ export async function buscarLivros(
   for (const l of emPortuguesPrimeiro(todos)) {
     const k = chave(l);
     const anterior = vistos.get(k);
-    if (!anterior || (!anterior.capa && !!l.capa && anterior.idioma === l.idioma)) vistos.set(k, l);
+    if (!anterior || qualidadeDaEdicao(l) > qualidadeDaEdicao(anterior) + 0.5) vistos.set(k, l);
   }
   const livros = [...vistos.values()];
   lembrar(livros);
@@ -1006,7 +1026,7 @@ export async function buscaDoApp(
   const originais = buscas.flatMap((b) => b.status === "fulfilled" ? b.value : []);
   if (diretos.status === "rejected" && !originais.length) throw diretos.reason;
   // A edição original não fica escondida atrás de resultados pouco pertinentes.
-  const relevantes = livros.filter((l) => titulosCompativeis(l.titulo, termo) || chaveTitulo(termo) === chaveTitulo(l.titulo + " " + l.autor));
+  const relevantes = [...livros].sort((a, b) => qualidadeDaEdicao(b) - qualidadeDaEdicao(a)).filter((l) => titulosCompativeis(l.titulo, termo) || chaveTitulo(termo) === chaveTitulo(l.titulo + " " + l.autor));
   const demais = livros.filter((l) => !relevantes.includes(l));
   const vistos = new Set<string>();
   const resultado = [...emPortuguesPrimeiro([...relevantes, ...originais]), ...demais].filter((l) => {
