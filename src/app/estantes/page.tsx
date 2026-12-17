@@ -44,12 +44,12 @@ function BlocoDaEstante({ b, menu, madeira }: { b: Bloco; menu?: ReactNode; made
   const capas = b.livros.slice(0, 4);
   return (
     <li className="group min-w-0 rounded-lg p-2.5 sm:p-4">
-      <div className="mb-2 flex min-h-[64px] items-start justify-between gap-1 sm:min-h-[48px]">
+      <div className="mb-2 flex h-[60px] items-start justify-between gap-1 overflow-hidden sm:h-[52px]">
         <Link href={`/estantes/${b.id}`} className="min-w-0 flex-1">
-          <span className="block text-[19px] leading-tight font-medium tracking-[-.025em] text-ameixa decoration-1 underline-offset-4 group-hover:underline sm:text-[20px]">
+          <span className="block truncate text-[19px] leading-tight font-medium tracking-[-.025em] text-ameixa decoration-1 underline-offset-4 group-hover:underline sm:text-[20px]">
             {b.nome}
           </span>
-          <span className="text-[11px] leading-tight text-cinza sm:text-[13px]">
+          <span className="line-clamp-3 text-[11px] leading-tight text-cinza sm:line-clamp-2 sm:text-[13px]">
             {plural(b.livros.length, "livro", "livros")}
             {b.info ? ` · ${b.info}` : ""}
           </span>

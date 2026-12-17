@@ -79,7 +79,7 @@ type CorredorResumo = { id: string; pessoa: PessoaResumo | null; nome: string; p
 function FundoDaCapa({ livro, escuro }: { livro: { id: string; titulo: string; autor: string; capa?: string }; escuro: boolean }) {
   const capa = useCapaDoLivro(livro);
   return (
-    <span aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
+    <span aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit] [transform:translateZ(0)] [-webkit-mask-image:-webkit-radial-gradient(white,black)]">
       {capa ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={capa} alt="" className={`absolute -inset-10 size-[calc(100%+80px)] max-w-none object-cover blur-[26px] ${escuro ? "brightness-[.5] saturate-[1.2]" : "saturate-[1.1]"}`} />

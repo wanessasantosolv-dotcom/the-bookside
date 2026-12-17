@@ -22,7 +22,7 @@ export function MetaEstante() {
   // em destaque nos dois modos: o fundo é um tom do acento do tema (bordô no claro, manteiga no escuro)
   return (
     <Link href="/numeros" aria-label={alvo ? `Meta de ${ano}: ${n} de ${alvo} livros. Ver jornada` : "Definir meta na jornada"}
-      className="block min-w-0 rounded-[22px] border border-[color-mix(in_srgb,var(--color-bordo)_30%,transparent)] bg-[color-mix(in_srgb,var(--color-bordo)_10%,var(--color-creme-quente))] p-4 text-ameixa transition-opacity hover:opacity-90">
+      className="block min-w-0 py-4 text-ameixa transition-opacity hover:opacity-90">
       <div className="flex items-center justify-between gap-2 text-[12.5px] font-bold text-bordo">
         <span>meu ano em livros</span>
         <span>minha jornada ↗</span>
