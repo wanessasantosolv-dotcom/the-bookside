@@ -35,6 +35,10 @@ export function AberturaApp() {
   const [terminou, setTerminou] = useState(false);
 
   useEffect(() => {
+    if (document.documentElement.dataset.aberturaNativa === "1") {
+      setTerminou(true);
+      return;
+    }
     let ativo = true;
     let iniciou = false;
     let quadro1 = 0;
