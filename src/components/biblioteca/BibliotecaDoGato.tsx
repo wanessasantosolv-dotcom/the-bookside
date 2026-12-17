@@ -50,7 +50,8 @@ const AJUSTES: { rotulo: string; texto: string; escolha: Escolha }[] = [
 /** centro e base de cada vaga da estante, em % da arte */
 const VAGAS = {
   desktop: [33.7, 50.3, 66.7].flatMap((y) => [40.1, 47.5, 55, 62.4, 69.9, 77.4].map((x) => [x, y])),
-  celular: [44.8, 68.3].flatMap((y) => [50.7, 68.4, 86.1].map((x) => [x, y])),
+  // no celular, os vãos da estante da biblioteca rosa (recorte quadrado da arte em pé)
+  celular: [[54.2, 51.6], [76.4, 51.6], [83.6, 51.6], [56.2, 74], [76.4, 74], [83.6, 74]],
 };
 /** lombadas entre as capas: [largura, altura, cor], em % do nicho */
 const CORES_LOMBADA = ["#8e4f78", "#7d7a35", "#c9793f", "#f0d9b0", "#a3324a", "#5b5a2c", "#d9a253", "#6b3a5c"];
@@ -430,7 +431,7 @@ export function BibliotecaDoGato() {
           {(["ouvindo", "buscando", "lendo"] as const).map((p) => (
             <picture key={p}>
               <source media="(min-width: 1024px)" srcSet={`/biblioteca/sala-granulada-${p === "lendo" ? "lendo-v2" : p}.webp`} />
-              <img src={`/biblioteca/sala-mobile-granulada-${p === "lendo" ? "lendo-v2" : p}.webp`} alt="" className={styles.arte} data-ativa={pose === p ? "sim" : "nao"} fetchPriority={p === "ouvindo" ? "high" : "low"} />
+              <img src={`/biblioteca/sala-rosa-${p === "buscando" ? "buscando" : "pensando"}.webp`} alt="" className={styles.arte} data-pose={p} data-ativa={pose === p ? "sim" : "nao"} fetchPriority={p === "ouvindo" ? "high" : "low"} />
             </picture>
           ))}
           {chuva ? <span aria-hidden className={styles.chuva} /> : null}

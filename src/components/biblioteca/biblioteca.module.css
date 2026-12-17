@@ -388,3 +388,21 @@
 :global(html[data-modo="escuro"]) .minhaFala{color:#0F0E0C}
 :global(html[data-modo="escuro"]) .rostinho{box-shadow:0 0 0 2px #3B362C}
 :global(html[data-modo="escuro"]) .mesa .opcoes .opcao, :global(html[data-modo="escuro"]) .mesa .opcoes[data-muitas="sim"] .opcao{background:transparent;border-color:var(--vinho);color:var(--vinho)}
+
+/* Celular: a biblioteca rosa. A arte é em pé (2:3) e entra recortada no quadrado, mostrando o gato e a estante.
+   Com o gato pensando, a estante já está cheia; para buscar e mostrar os achados, entra a arte com os vãos. */
+@media(max-width:1023px){
+  .arte{object-fit:cover;object-position:50% 58.6%}
+  .mundo[data-fase="achados"] .arte{opacity:0}
+  .mundo[data-fase="achados"] .arte[data-pose="buscando"]{opacity:1}
+  .capa,.lombadas{width:6.9%}
+  /* com o gato pensando a estante pintada já está cheia: nada por cima dela até ele ir buscar */
+  .mundo:not([data-fase="achados"]) .palco:not([data-procurando="sim"]) :is(.lombadas,.capa){display:none}
+  .olhos[data-tamanho="celular"]{visibility:hidden}
+  .chuva{display:none}
+  .objeto[data-objeto="gato"]{left:16%;top:39%;width:22%;height:36%}
+  .objeto[data-objeto="luz"]{left:16%;top:24%;width:19%;height:13%}
+  .objeto[data-objeto="janela"],.objeto[data-objeto="globo"],.objeto[data-objeto="xicara"],.objeto[data-objeto="estrela"]{display:none}
+  .penumbra{background:radial-gradient(circle at 26% 31%,#2a0d2a35 0,#12051ad9 40%)}
+  .rostinho{background:#8e1b36 url(/biblioteca/sala-rosa-pensando.webp) -39px -122px/180px auto no-repeat}
+}
