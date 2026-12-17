@@ -40,7 +40,7 @@ import { excluirLista, adicionarNaLista, tirarDaLista } from "@/lib/listas";
 import { usePerfil, type LivroSalvo } from "@/lib/perfil-store";
 import { tituloLimpo } from "@/lib/titulo-limpo";
 import { EscolhaDeCor } from "@/components/listas/EscolhaDeCor";
-import { corDoTom, fundoDoTom } from "@/lib/cores-de-lista";
+import { corDoTom } from "@/lib/cores-de-lista";
 
 /** "todos", um ano ("2025"), "sem-data", "4mais" ou "amei" */
 type Filtro = string;
@@ -343,7 +343,7 @@ export default function EstanteAbertaPage() {
       <SuaEstante>
       <AvisoRemovido />
       <div className="flex flex-1 flex-col lg:bg-jornal lg:px-14 lg:pt-10">
-        <header className="flex items-center gap-2 px-4 pt-1 lg:px-0 lg:pt-0" style={estante.propria ? { background: fundoDoTom(estante.propria.tom) ?? `color-mix(in srgb, ${estante.propria.cor} 26%, var(--color-creme))`, paddingBottom: 12, borderRadius: "0 0 22px 22px" } : undefined}>
+        <header className="flex items-center gap-2 px-4 pt-1 lg:px-0 lg:pt-0">
           <Voltar padrao={estante.propria ? "/listas?ver=suas" : "/estantes"} className="-ml-2 grid size-11 flex-none place-items-center text-bordo">
             <span className="sr-only">voltar</span>
             <svg aria-hidden width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
