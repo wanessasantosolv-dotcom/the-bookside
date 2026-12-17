@@ -157,7 +157,7 @@ function Formulario({ inicial }: { inicial: Rascunho }) {
 
   return (
     <AppShell aba="perfil" menuCelular={false}>
-      <div className="mx-auto w-full max-w-[720px] px-6 pt-4 pb-10 lg:pt-8">
+      <div className="mx-auto w-full max-w-[720px] px-6 pt-4 pb-10 lg:mx-0 lg:px-0 lg:pt-8">
         <Voltar padrao="/perfil" rotulo="perfil" className="-ml-1 inline-flex min-h-11 items-center px-1 text-[14px] font-semibold text-bordo" />
         <Titulo nivel="tela" className="mt-1">editar perfil</Titulo>
 

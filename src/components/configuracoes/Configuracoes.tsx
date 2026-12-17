@@ -126,7 +126,7 @@ export function Configuracoes({ secao }: { secao?: Secao }) {
           </Titulo>
         </header>
 
-        <div className="mt-6 max-w-[640px]">
+        <div className="mt-6 max-w-[640px] lg:max-w-none">
           {secao ? (
             <>
               {secao === "app" ? <AppCelular /> : null}

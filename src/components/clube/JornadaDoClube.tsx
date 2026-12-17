@@ -36,7 +36,7 @@ export function JornadaDoClube() {
   const paginas = doPeriodo.reduce((t, l) => t + (l.livro.paginas ?? 0), 0);
 
   return (
-    <div className="mx-auto w-full max-w-[760px] px-4 pt-4 pb-8 lg:px-0">
+    <div className="mx-auto w-full max-w-[760px] px-4 pt-4 pb-8 lg:max-w-none lg:px-0">
       <header className="flex items-baseline justify-between gap-3 px-1">
         <Titulo nivel="tela">conquistas do clube</Titulo>
         {lista.length ? <p className="flex-none text-[13px] text-cinza">{ganhos.length} de {lista.length}</p> : null}

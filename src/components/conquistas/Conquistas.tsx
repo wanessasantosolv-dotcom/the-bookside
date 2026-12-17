@@ -419,7 +419,7 @@ function TopoColecao({ grupos, itens, abrir }: { grupos: ReturnType<typeof agrup
   const ultimos = recentes.filter((r, k, l) => l.findIndex(o => o.c.id === r.c.id) === k).slice(0, 4);
   const completos = grupos.filter(g => g.itens.length && g.itens.every(c => c.niveis.every(n => n.ganho))).length;
   const quase = itens.filter(c => c.proxima && c.proxima.alvo > 0).sort((x, y) => (y.proxima!.valor / y.proxima!.alvo) - (x.proxima!.valor / x.proxima!.alvo))[0];
-  return <header className="mx-auto w-full max-w-[480px] space-y-3">
+  return <header className="mx-auto w-full max-w-[480px] space-y-3 lg:col-start-1 lg:row-span-3 lg:row-start-1 lg:mx-0 lg:max-w-none">
     <h2 className="px-1 font-revista text-[30px] leading-none text-ameixa" style={{ fontSize: 30 }}>minha <em className="font-normal text-bordo">coleção</em></h2>
     <div className="relative overflow-hidden rounded-[24px] bg-bordo p-5 text-creme">
       <p className="text-[10px] font-semibold uppercase tracking-[.16em] opacity-80">você já guardou</p>
@@ -517,9 +517,9 @@ function CartoesLiterarios({ itens, abrir, todos }: { itens: Serie[]; abrir: (id
     } catch { setAviso("Não foi possível preparar o cartão. Tente novamente."); }
   }
   const estilos = ESTILOS_CARTAO;
-  return <section className="space-y-3">
+  return <section className="space-y-3 lg:grid lg:grid-cols-[minmax(0,1fr)_480px] lg:items-start lg:gap-x-10 lg:gap-y-3 lg:space-y-0">
     <TopoColecao grupos={grupos} itens={itens} abrir={abrir}/>
-    <div ref={trilho} onScroll={()=>{const el=trilho.current;if(el?.clientWidth)setAtivo(Math.round(el.scrollLeft/el.clientWidth));}} className="mx-auto flex w-full max-w-[480px] snap-x snap-mandatory items-start overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-label="Cartões literários">
+    <div ref={trilho} onScroll={()=>{const el=trilho.current;if(el?.clientWidth)setAtivo(Math.round(el.scrollLeft/el.clientWidth));}} className="mx-auto flex w-full max-w-[480px] lg:col-start-2 lg:row-start-1 lg:mx-0 snap-x snap-mandatory items-start overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-label="Cartões literários">
       {grupos.map(g => {
         const i = Math.max(0, Object.keys(CATEGORIAS_SELOS).indexOf(g.categoria));
         const estilo = estilos[i % estilos.length];
@@ -567,8 +567,8 @@ function CartoesLiterarios({ itens, abrir, todos }: { itens: Serie[]; abrir: (id
         </article>;
       })}
     </div>
-    {grupos.length>1 && <div className="mx-auto flex max-w-[480px] items-center justify-between px-2"><button type="button" aria-label="Cartão anterior" disabled={ativo<=0} onClick={()=>ir(ativo-1)} className="grid size-11 place-items-center rounded-full border border-linha text-xl disabled:opacity-30">‹</button><div className="flex flex-col items-center gap-2"><span className="font-mono text-xs tabular-nums">{String(Math.min(ativo+1,grupos.length)).padStart(2,"0")} / {String(grupos.length).padStart(2,"0")}</span><div className="flex gap-1">{grupos.map((g,j)=><button key={g.categoria} type="button" aria-label={g.categoria} aria-current={ativo===j?"true":undefined} onClick={()=>ir(j)} className="grid size-5 place-items-center"><span className={`size-1.5 rounded-full bg-current ${ativo===j?"opacity-100":"opacity-25"}`}/></button>)}</div></div><button type="button" aria-label="Próximo cartão" disabled={ativo>=grupos.length-1} onClick={()=>ir(ativo+1)} className="grid size-11 place-items-center rounded-full border border-linha text-xl disabled:opacity-30">›</button></div>}
-  {aviso && <p role="status" className="text-xs text-bordo">{aviso}</p>}
+    {grupos.length>1 && <div className="mx-auto flex max-w-[480px] items-center justify-between px-2 lg:col-start-2 lg:row-start-2 lg:mx-0 lg:w-full"><button type="button" aria-label="Cartão anterior" disabled={ativo<=0} onClick={()=>ir(ativo-1)} className="grid size-11 place-items-center rounded-full border border-linha text-xl disabled:opacity-30">‹</button><div className="flex flex-col items-center gap-2"><span className="font-mono text-xs tabular-nums">{String(Math.min(ativo+1,grupos.length)).padStart(2,"0")} / {String(grupos.length).padStart(2,"0")}</span><div className="flex gap-1">{grupos.map((g,j)=><button key={g.categoria} type="button" aria-label={g.categoria} aria-current={ativo===j?"true":undefined} onClick={()=>ir(j)} className="grid size-5 place-items-center"><span className={`size-1.5 rounded-full bg-current ${ativo===j?"opacity-100":"opacity-25"}`}/></button>)}</div></div><button type="button" aria-label="Próximo cartão" disabled={ativo>=grupos.length-1} onClick={()=>ir(ativo+1)} className="grid size-11 place-items-center rounded-full border border-linha text-xl disabled:opacity-30">›</button></div>}
+  {aviso && <p role="status" className="text-xs text-bordo lg:col-start-2">{aviso}</p>}
   </section>;
 }
 

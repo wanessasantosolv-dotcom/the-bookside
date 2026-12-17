@@ -30,6 +30,9 @@
   max-width: 900px;
   margin-inline: auto;
 }
+@media (min-width: 64rem) {
+  .perfilContainer { max-width: none; }
+}
 
 /* a faixa da capa tem altura fixa: não cresce nem encolhe conforme os favoritos */
 .capaPerfil {

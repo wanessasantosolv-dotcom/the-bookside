@@ -40,7 +40,7 @@ export function RankingDoClube() {
   const lider = placar?.[0]?.pontos ?? 0;
 
   return (
-    <div className="mx-auto w-full max-w-[760px] px-4 pt-4 pb-8 lg:px-0">
+    <div className="mx-auto w-full max-w-[760px] px-4 pt-4 pb-8 lg:max-w-none lg:px-0">
       <div className="flex items-center gap-1.5">
         {PERIODOS.map(([p, rotulo]) => (
           <button key={p} type="button" aria-pressed={periodo === p} onClick={() => setPeriodo(p)} className={`min-h-9 rounded-pill px-4 text-[13px] ${periodo === p ? "bg-bordo font-semibold text-creme" : "bg-creme-quente text-cinza"}`}>

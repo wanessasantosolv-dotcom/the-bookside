@@ -290,7 +290,7 @@ function Sair() {
 export default function AjustesPage() {
   const { clube, organizo } = useClube();
   return (
-    <div className="mx-auto w-full max-w-[720px] px-6 pt-4 lg:px-0 lg:pt-8">
+    <div className="mx-auto w-full max-w-[720px] px-6 pt-4 lg:mx-0 lg:px-0 lg:pt-8">
       <Link href={`/clubes/${clube.id}`} className="-ml-1 inline-flex min-h-11 items-center px-1 text-[14px] font-semibold text-bordo">
         ← {clube.nome}
       </Link>
