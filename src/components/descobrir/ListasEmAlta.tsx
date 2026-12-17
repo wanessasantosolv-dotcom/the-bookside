@@ -30,7 +30,7 @@ export function ListasEmAlta() {
         <Titulo id="listas-em-alta">listas {duas.some((x) => x.n) ? "em alta" : "de leitores"}</Titulo>
         <Link href="/listas?ver=comunidade" className="flex min-h-11 items-center text-[13px] font-bold text-bordo">ver todas</Link>
       </div>
-      <GradeDeListas itens={duas.map(({ l, n }) => ({ chave: chaveDaLista(l.dono, l.estante.id), href: enderecoDaLista(l.dono, l.estante.id), nome: l.estante.nome, info: `${l.criador}${n ? ` · salva por ${n}` : ` · ${l.livros.length} ${l.livros.length === 1 ? "livro" : "livros"}`}`, livros: l.livros }))} />
+      <GradeDeListas itens={duas.map(({ l, n }) => ({ chave: chaveDaLista(l.dono, l.estante.id), href: enderecoDaLista(l.dono, l.estante.id), nome: l.estante.nome, info: `${l.criador}${n ? ` · salva por ${n}` : ` · ${l.livros.length} ${l.livros.length === 1 ? "livro" : "livros"}`}`, livros: l.livros, tom: l.estante.tom }))} />
     </section>
   );
 }

@@ -1,10 +1,13 @@
 import Link from "next/link";
 import { CapaAuto } from "@/components/CapaAuto";
 import { corDoLivro } from "@/lib/cores";
+import { fundoDoTom } from "@/lib/cores-de-lista";
 import type { LivroSalvo } from "@/lib/perfil-store";
 
-/** o fundo de uma lista vem da cor da primeira capa: cada lista ganha o seu tom, sempre o mesmo */
-export function fundoDaLista(livros: LivroSalvo[]): string {
+/** o fundo de uma lista: a cor que a pessoa escolheu ou, sem ela, a da primeira capa */
+export function fundoDaLista(livros: LivroSalvo[], tom?: string): string {
+  const escolhido = fundoDoTom(tom);
+  if (escolhido) return escolhido;
   const cor = livros[0] ? corDoLivro(livros[0].id) : null;
   return cor ? `color-mix(in srgb, ${cor} 24%, var(--color-creme))` : "var(--color-rosa-fundo)";
 }
@@ -24,9 +27,9 @@ export function Pilha({ livros, largura }: { livros: LivroSalvo[]; largura: numb
 }
 
 /** a lista em destaque, de ponta a ponta */
-export function ListaGrande({ href, nome, info, livros }: { href: string; nome: string; info: string; livros: LivroSalvo[] }) {
+export function ListaGrande({ href, nome, info, livros, tom }: { href: string; nome: string; info: string; livros: LivroSalvo[]; tom?: string }) {
   return (
-    <Link href={href} className="block rounded-[24px] p-4" style={{ background: fundoDaLista(livros) }}>
+    <Link href={href} className="block rounded-[24px] p-4" style={{ background: fundoDaLista(livros, tom) }}>
       <Pilha livros={livros} largura={76} />
       <span className="mt-3 block truncate font-revista text-[21px]">{nome}</span>
       <span className="block truncate text-[12px] text-cinza">{info}</span>
@@ -34,13 +37,13 @@ export function ListaGrande({ href, nome, info, livros }: { href: string; nome: 
   );
 }
 
-export function GradeDeListas({ itens }: { itens: { chave: string; href: string; nome: string; info: string; livros: LivroSalvo[] }[] }) {
+export function GradeDeListas({ itens }: { itens: { chave: string; href: string; nome: string; info: string; livros: LivroSalvo[]; tom?: string }[] }) {
   return (
     <ul className="grid grid-cols-2 gap-x-3 gap-y-4 sm:grid-cols-3 lg:grid-cols-4">
       {itens.map((x) => (
         <li key={x.chave} className="min-w-0">
           <Link href={x.href} className="block">
-            <span className="block overflow-hidden rounded-[18px] border border-linha bg-creme-quente p-3"><Pilha livros={x.livros} largura={52} /></span>
+            <span className="block overflow-hidden rounded-[18px] border border-linha bg-creme-quente p-3" style={fundoDoTom(x.tom) ? { background: fundoDoTom(x.tom), borderColor: "transparent" } : undefined}><Pilha livros={x.livros} largura={52} /></span>
             <span className="mt-1.5 block truncate font-revista text-[16px] leading-tight">{x.nome}</span>
             <span className="block truncate text-[12px] text-cinza">{x.info}</span>
           </Link>

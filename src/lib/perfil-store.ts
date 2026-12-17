@@ -187,6 +187,8 @@ export type EstantePropria = {
   id: string;
   nome: string;
   cor: string;
+  /** a cor que a pessoa escolheu para a lista (ver cores-de-lista); sem ela, vale a cor da primeira capa */
+  tom?: string;
   publica: boolean;
   criadaEm: string;
   /** o que a lista reúne, escrito pela pessoa (ajuda a sugerir livros) */

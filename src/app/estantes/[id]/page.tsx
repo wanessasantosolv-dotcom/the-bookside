@@ -40,6 +40,8 @@ import {
 import { excluirLista, adicionarNaLista, tirarDaLista } from "@/lib/listas";
 import { usePerfil, type LivroSalvo } from "@/lib/perfil-store";
 import { tituloLimpo } from "@/lib/titulo-limpo";
+import { EscolhaDeCor } from "@/components/listas/EscolhaDeCor";
+import { corDoTom } from "@/lib/cores-de-lista";
 
 /** "todos", um ano ("2025"), "sem-data", "4mais" ou "amei" */
 type Filtro = string;
@@ -194,6 +196,7 @@ export default function EstanteAbertaPage() {
   const eu = useMeuId();
   /** o nome sendo editado; null com a janela fechada */
   const [novoNome, setNovoNome] = useState<string | null>(null);
+  const [escolhendoCor, setEscolhendoCor] = useState(false);
   const [vista, setVista] = useVistaSalva();
   const [face] = useFaceSalva();
   const [interior, setInterior] = useState<Interior>(PADRAO);
@@ -367,6 +370,7 @@ export default function EstanteAbertaPage() {
             <div className="relative z-40 -mr-2 flex-none">
               <MenuDeAcoes semTexto rotulo={`gerenciar ${estante.nome}`} acoes={[
                 { tipo: "botao", nome: "renomear", onClick: () => { setNovoNome(estante.nome); } },
+                { tipo: "botao", nome: "mudar cor", onClick: () => setEscolhendoCor(true) },
                 { tipo: "botao", nome: estante.propria.publica ? "deixar privada" : "deixar pública", onClick: () => atualizar({ estantesProprias: (proprias ?? []).map((p) => (p.id === estante.id ? { ...p, publica: !p.publica } : p)) }) },
                 ...(estante.propria.publica && eu ? [{ tipo: "link" as const, nome: "ver como os outros veem", href: `/listas/ver?criador=${eu}&estante=${encodeURIComponent(estante.id)}` }] : []),
                 { tipo: "botao", nome: "excluir lista", perigo: true, onClick: () => setExcluir("confirmar") },
@@ -503,6 +507,11 @@ export default function EstanteAbertaPage() {
       </div>
       {janela}
       {segurado ? <FolhaDoLivro livro={segurado} acoes={acoesDoLivro(segurado)} onFechar={() => setSegurado(null)} /> : null}
+      {escolhendoCor && estante.propria ? (
+        <Janela titulo="cor da lista" onFechar={() => setEscolhendoCor(false)}>
+          <EscolhaDeCor valor={estante.propria.tom} onMudar={(tom) => { atualizar({ estantesProprias: (proprias ?? []).map((p) => (p.id === estante.id ? { ...p, tom, cor: corDoTom(tom) ?? p.cor } : p)) }); setEscolhendoCor(false); }} />
+        </Janela>
+      ) : null}
       {novoNome !== null ? (
         <Janela titulo="renomear lista" onFechar={() => setNovoNome(null)}>
           <form onSubmit={(e) => {
