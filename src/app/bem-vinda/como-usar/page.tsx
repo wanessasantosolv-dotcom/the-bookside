@@ -550,13 +550,13 @@ function Abertura({ comecar, pular }: { comecar: () => void; pular: () => void }
       <main className="relative mx-auto flex h-dvh w-full max-w-[430px] flex-col overflow-hidden text-[#4a1623]" style={{ background: "radial-gradient(120% 70% at 50% 38%, #FFF8E6 0%, #FFF0CB 55%, #FCE4A8 100%)" }}>
         {/* ambiente: brilhos soltos e um círculo rosa atrás do gato */}
         {[["9%", "16%", 0, 18], ["86%", "12%", 1, 14], ["12%", "46%", 2, 12], ["90%", "50%", 3, 16], ["72%", "30%", 4, 11]].map(([x, y, k, t]) => (
-          <span key={String(k)} aria-hidden className="absolute animate-[brilha_2.8s_ease-in-out_infinite] text-bordo/70" style={{ left: String(x), top: String(y), fontSize: Number(t), animationDelay: `${Number(k) * 0.55}s` }}>✦</span>
+          <span key={String(k)} aria-hidden className="absolute text-bordo/70" style={{ left: String(x), top: String(y), fontSize: Number(t)}}>✦</span>
         ))}
         <button type="button" onClick={pular} className="absolute top-[max(12px,env(safe-area-inset-top))] right-4 z-10 flex min-h-11 items-center text-[13px] font-bold text-bordo/80">pular</button>
         <div className="relative min-h-0 flex-1">
-          <span aria-hidden className="absolute top-[54%] left-1/2 size-[300px] -translate-x-1/2 -translate-y-1/2"><span className="block size-full animate-[guia-brilho_3.4s_ease-in-out_infinite] rounded-full bg-[#F5A5C6]/30 blur-2xl" /></span>
-          <div className="absolute inset-0 animate-[guia-entra_.9s_cubic-bezier(.2,1.2,.4,1)_both]">
-            <div className="relative size-full animate-[guia-passo_2.4s_ease-in-out_1s_infinite]">
+          <span aria-hidden className="absolute top-[54%] left-1/2 size-[300px] -translate-x-1/2 -translate-y-1/2"><span className="block size-full rounded-full bg-[#F5A5C6]/30 blur-2xl" /></span>
+          <div className="absolute inset-0">
+            <div className="relative size-full">
               <Image src={ILUSTRACAO_ABERTURA} alt="o gato do bookside, seu guia, carregando uma estrela dourada" fill sizes="430px" priority className="scale-[1.12] object-contain px-3 pt-14 pb-2" />
             </div>
           </div>
