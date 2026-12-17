@@ -1,6 +1,6 @@
 import { capaIlustrada, type Desenho, type Tintas } from "@/lib/artes-clube";
 import type { CSSProperties } from "react";
-import { TEMAS_APP, temaApp, bannerDoTema, type TemaApp } from "@/lib/temas";
+import { TEMAS_APP, temaApp, bannerDoTema, tokensDoTema, type TemaApp } from "@/lib/temas";
 
 /**
  * club studio — a identidade visual de um clube.
@@ -281,7 +281,9 @@ function corParecida(hex: string): CorEscolhida {
 
 export type Identidade = {
   v: 1;
-  /** uma das cinco cores; o resto abaixo é herança dos temas antigos */
+  /** escolha explícita da coleção do perfil; clubes de antes mantêm a cor que já usavam */
+  temaPerfil?: true;
+  /** uma das cinco cores da identidade antiga */
   cor?: CorEscolhida;
   tema: TemaClubeId;
   /** tema: só o tema; simples: principal + complementar + atmosfera; avancado: cada cor */
@@ -390,6 +392,7 @@ const TEMA_DO_ANTIGO: Partial<Record<TemaClubeId, TemaClubeId>> = {
 export function lerIdentidade(x: unknown): Identidade | null {
   const lida = lerTema(x);
   if (!lida) return null;
+  if ((x as { temaPerfil?: unknown }).temaPerfil === true && temaApp(lida.tema)) return { ...lida, temaPerfil: true, modo: "tema", cor: undefined };
   const guardada = CORES_ESCOLHA.find((c) => c.id === (x as { cor?: unknown }).cor)?.id;
   return { ...lida, cor: guardada ?? corParecida(paletaDe(lida, false).primaria) };
 }
@@ -647,6 +650,22 @@ const LETRA_DO_NOME = "var(--font-fraunces), Georgia, serif";
 
 /** Veste as telas do clube com a cor escolhida; fundo, cartões e texto são os do app. */
 export function estiloDaIdentidade(id: Identidade | null, modoEscuro = modoEscuroAtual()): CSSProperties {
+  const tema = id?.temaPerfil ? temaApp(id.tema) : undefined;
+  if (tema) {
+    const v = modoEscuro ? tema.escuro : tema.claro;
+    return {
+      ...tokensDoTema(tema, modoEscuro),
+      "--club-claro": v.superficie,
+      "--club-primary": v.primaria,
+      "--club-progress-fill": v.primaria,
+      "--club-chart-1": v.primaria,
+      "--club-estrela": v.primaria,
+      "--club-heading-font": LETRA_DO_NOME,
+      "--club-heading-weight": "500",
+      "--club-heading-style": "normal",
+      color: v.texto,
+    } as CSSProperties;
+  }
   const c = CORES_ESCOLHA.find((x) => x.id === id?.cor) ?? CORES_ESCOLHA[0];
   const forte = modoEscuro ? c.noite : c.forte;
   const clara = modoEscuro ? c.escura : c.clara;
@@ -668,6 +687,13 @@ export function estiloDaIdentidade(id: Identidade | null, modoEscuro = modoEscur
     "--club-heading-weight": "500",
     "--club-heading-style": "normal",
   } as CSSProperties;
+}
+
+/** Seleciona uma das mesmas identidades do perfil sem apagar dados do clube. */
+export function escolherTemaDoClube(id: Identidade, temaId: string): Identidade {
+  const tema = temaApp(temaId);
+  if (!tema) return id;
+  return { ...id, tema: tema.id as TemaClubeId, temaPerfil: true, modo: "tema", cor: undefined, simples: undefined, cores: undefined };
 }
 
 export function corDaEstante(id: Identidade, p: Paleta) {

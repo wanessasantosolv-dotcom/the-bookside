@@ -7,12 +7,12 @@ import { AjustarFoto } from "@/components/AjustarFoto";
 import { AppShell } from "@/components/AppShell";
 import { ConviteDoClube } from "@/components/clube/ConviteDoClube";
 import { escolhaDoJeito, type Jeito, type ModoEncontro } from "@/components/clube/Contexto";
-import { EscolherCor } from "@/components/clube/EscolherCor";
+import { SeletorDeTema } from "@/components/ui/SeletorDeTema";
 import { EscolherEncontros, EscolherJeito } from "@/components/clube/EscolherJeito";
 import { IconeDoClube } from "@/components/clube/Topo";
 import { ComConta } from "@/components/social/Estados";
 import { clube as buscarClube, criarClube, editarClube } from "@/lib/clubes";
-import { estiloDaIdentidade, type Identidade } from "@/lib/identidade";
+import { escolherTemaDoClube, estiloDaIdentidade, type Identidade } from "@/lib/identidade";
 import { useModoEscuro } from "@/lib/modo-escuro";
 
 const botao = "min-h-12 w-full rounded-pill bg-bordo text-[15px] font-semibold text-creme disabled:opacity-50";
@@ -53,9 +53,10 @@ function Mais({ pequeno = false }: { pequeno?: boolean }) {
 /** Criar um clube: uma decisão por tela, e do tema em diante a página já veste a cara do clube. */
 function Criar() {
   const router = useRouter();
+  const escuro = useModoEscuro();
   const [passo, setPasso] = useState(1);
   const [nome, setNome] = useState("");
-  const [ident, setIdent] = useState<Identidade>({ v: 1, tema: "the-original", modo: "tema", cor: "bordo" });
+  const [ident, setIdent] = useState<Identidade>({ v: 1, tema: "the-original", modo: "tema", temaPerfil: true });
   const [jeito, setJeito] = useState<Jeito>("votacao");
   const [encontros, setEncontros] = useState<ModoEncontro>("as_vezes");
   const [id, setId] = useState<string | null>(null);
@@ -106,7 +107,7 @@ function Criar() {
             if (nome.trim()) setPasso(2);
           }}
         >
-          <Cabeca titulo="primeiro, o nome do clube">Depois vocês escolhem uma cor, combinam como vão ler juntos e chamam o pessoal.</Cabeca>
+          <Cabeca titulo="primeiro, o nome do clube">Depois vocês escolhem um tema, combinam como vão ler juntos e chamam o pessoal.</Cabeca>
           <input
             autoFocus
             aria-label="Nome do clube"
@@ -122,7 +123,7 @@ function Criar() {
         </form>
       ) : passo === 2 ? (
         <section>
-          <Cabeca titulo="agora, a cara do clube">Escolham uma cor e, se quiserem, uma foto. Tudo isso dá para mudar depois.</Cabeca>
+          <Cabeca titulo="agora, a cara do clube">Escolham um tema e, se quiserem, uma foto. Tudo isso dá para mudar depois.</Cabeca>
           <div className="sticky top-0 z-10 -mx-6 mt-5 bg-creme px-6 pt-1 pb-3">
             <CapaPronta id={ident} nome={nome.trim()} foto={foto} aoTocarFoto={() => escolherFoto.current?.click()} />
             {foto ? (
@@ -136,8 +137,8 @@ function Criar() {
               </button>
             ) : null}
           </div>
-          <h2 className="mt-4 mb-3 text-[14px] font-semibold text-ameixa">a cor</h2>
-          <EscolherCor valor={ident.cor ?? "bordo"} aoMudar={(cor) => setIdent({ ...ident, cor })} />
+          <h2 className="mt-4 mb-3 text-[14px] font-semibold text-ameixa">o tema</h2>
+          <SeletorDeTema valor={ident.tema} escuro={escuro} aoMudar={(tema) => setIdent((atual) => escolherTemaDoClube(atual, tema))} rotulo="Tema do clube" />
           <button type="button" onClick={() => setPasso(3)} className={`${botao} mt-7`}>
             Continuar
           </button>

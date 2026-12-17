@@ -6,13 +6,13 @@ import { useRouter } from "next/navigation";
 import { useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { AjustarFoto } from "@/components/AjustarFoto";
 import { escolhaDoJeito, modoEncontroDe, useClube, type Jeito, type ModoEncontro } from "@/components/clube/Contexto";
-import { EscolherCor } from "@/components/clube/EscolherCor";
+import { SeletorDeTema } from "@/components/ui/SeletorDeTema";
 import { IconeDoClube } from "@/components/clube/Topo";
 import { GerirPessoas } from "@/components/clube/GerirPessoas";
 import { Titulo } from "@/components/ui/Titulo";
 import { apagarClube, editarClube, novoCodigo, tirarMembro, conviteVencido } from "@/lib/clubes";
 import { useModoEscuro } from "@/lib/modo-escuro";
-import { estiloDaIdentidade, lerIdentidade, type CorEscolhida, type Identidade } from "@/lib/identidade";
+import { escolherTemaDoClube, estiloDaIdentidade, lerIdentidade, type Identidade } from "@/lib/identidade";
 
 /*
  * Ajustes do clube numa tela só: no topo, o clube como ele vai ficar (o nome e
@@ -93,7 +93,6 @@ function Editar() {
   };
 
   const id = v.id ?? BASE;
-  const cor: CorEscolhida = v.id?.cor ?? "bordo";
   const estilo: CSSProperties = estiloDaIdentidade(v.id, escuro);
 
   async function salvar() {
@@ -171,8 +170,9 @@ function Editar() {
         />
       ) : null}
 
-      <Bloco titulo="a cor">
-        <EscolherCor valor={cor} aoMudar={(c) => mudar({ id: { ...id, cor: c } })} />
+      <Bloco titulo="o tema">
+        <SeletorDeTema valor={id.temaPerfil ? id.tema : undefined} escuro={escuro} aoMudar={(tema) => mudar({ id: escolherTemaDoClube(id, tema) })} rotulo="Tema do clube" />
+        {!id.temaPerfil ? <p className="mt-2 text-[12.5px] text-cinza">a cor atual do clube é mantida até vocês escolherem um novo tema.</p> : null}
       </Bloco>
 
       <Bloco titulo="como funciona">

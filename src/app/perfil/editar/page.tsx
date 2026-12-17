@@ -21,7 +21,8 @@ import { useHidratado } from "@/components/PerfilHidratacao";
 import { metas, pilhasDeGostos, temas } from "@/lib/dados";
 import { reduzirImagem } from "@/lib/imagem";
 import { coresDaCarteirinha } from "@/lib/carteirinha";
-import { TEMAS_APP, ehTemaLegado, temaApp, type EstiloEstante } from "@/lib/temas";
+import { ehTemaLegado, temaApp, type EstiloEstante } from "@/lib/temas";
+import { SeletorDeTema } from "@/components/ui/SeletorDeTema";
 import { usePerfil, type Perfil } from "@/lib/perfil-store";
 import { tituloLimpo } from "@/lib/titulo-limpo";
 
@@ -194,20 +195,7 @@ function Formulario({ inicial }: { inicial: Rascunho }) {
         {erroImagem ? <p role="alert" className="mt-2 text-[13px] text-erro">{erroImagem}</p> : null}
 
         <Bloco id="sec-tema" titulo="o tema">
-          <div role="radiogroup" aria-label="Tema do perfil" className="grid grid-cols-4 gap-2.5">
-            {TEMAS_APP.map((t) => {
-              const v = escuro ? t.escuro : t.claro;
-              const on = atual?.id === t.id;
-              return (
-                <button key={t.id} type="button" role="radio" aria-checked={on} aria-label={`${t.nome} ${t.descricao}`} onClick={() => mudar({ tema: t.id })} className="min-w-0 text-center">
-                  <span aria-hidden className={`grid h-11 grid-cols-3 overflow-hidden rounded-xl ${on ? "outline outline-2 outline-offset-2 outline-bordo" : "border border-linha"}`}>
-                    {[v.fundo, v.acento, v.primaria].map((c, i) => <span key={i} className="block h-full w-full" style={{ background: c }} />)}
-                  </span>
-                  <span className={`mt-1.5 line-clamp-2 block text-[13px] leading-tight ${on ? "font-semibold text-ameixa" : "text-cinza"}`}>{t.nome}</span>
-                </button>
-              );
-            })}
-          </div>
+          <SeletorDeTema valor={atual?.id} escuro={escuro} aoMudar={(tema) => mudar({ tema })} rotulo="Tema do perfil" />
           {legado ? <p className="mt-2 text-[12.5px] text-cinza">você está usando {legado.nome}, de uma coleção anterior. ele vale até você escolher outro.</p> : null}
         </Bloco>
 
