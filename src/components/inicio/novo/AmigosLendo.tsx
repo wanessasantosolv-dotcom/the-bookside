@@ -141,8 +141,17 @@ export function AmigosLendo() {
                       </span>
                     ) : null}
                   </button>
-                  <span className="mt-2 flex justify-center"><Avatar pessoa={x.pessoa} tamanho={22} /></span>
-                  <span className="block truncate text-[12px]">{nome}</span>
+                  {x.pessoa.usuario ? (
+                    <Link href={`/u/${encodeURIComponent(x.pessoa.usuario)}`} aria-label={`ver o perfil de ${nomeDe(x.pessoa)}`} className="mt-1 block min-h-11 rounded-lg pt-1">
+                      <span className="flex justify-center"><Avatar pessoa={x.pessoa} tamanho={22} /></span>
+                      <span className="mt-1 block truncate text-[12px]">{nome}</span>
+                    </Link>
+                  ) : (
+                    <span className="mt-1 block pt-1">
+                      <span className="flex justify-center"><Avatar pessoa={x.pessoa} tamanho={22} /></span>
+                      <span className="mt-1 block truncate text-[12px]">{nome}</span>
+                    </span>
+                  )}
                   {pct !== null ? <span className="block text-[11px] text-cinza tabular-nums">{Math.round(pct)}%</span> : null}
                 </li>
               );
