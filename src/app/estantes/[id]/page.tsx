@@ -16,7 +16,6 @@ import {
   GradeDeLivros,
   useFaceSalva,
   ListaDeLivros,
-  MenuDeAcoes,
   useVistaSalva,
 } from "@/components/estantes/Biblioteca";
 import { Janela, useAcoesDoLivro } from "@/components/estantes/AcoesDoLivro";
@@ -41,7 +40,7 @@ import { excluirLista, adicionarNaLista, tirarDaLista } from "@/lib/listas";
 import { usePerfil, type LivroSalvo } from "@/lib/perfil-store";
 import { tituloLimpo } from "@/lib/titulo-limpo";
 import { EscolhaDeCor } from "@/components/listas/EscolhaDeCor";
-import { corDoTom } from "@/lib/cores-de-lista";
+import { corDoTom, fundoDoTom } from "@/lib/cores-de-lista";
 
 /** "todos", um ano ("2025"), "sem-data", "4mais" ou "amei" */
 type Filtro = string;
@@ -195,8 +194,8 @@ export default function EstanteAbertaPage() {
   const atualizar = usePerfil((s) => s.atualizar);
   const eu = useMeuId();
   /** o nome sendo editado; null com a janela fechada */
-  const [novoNome, setNovoNome] = useState<string | null>(null);
-  const [escolhendoCor, setEscolhendoCor] = useState(false);
+  const [editandoLista, setEditandoLista] = useState(false);
+  const [nomeEd, setNomeEd] = useState("");
   const [vista, setVista] = useVistaSalva();
   const [face] = useFaceSalva();
   const [interior, setInterior] = useState<Interior>(PADRAO);
@@ -344,7 +343,7 @@ export default function EstanteAbertaPage() {
       <SuaEstante>
       <AvisoRemovido />
       <div className="flex flex-1 flex-col lg:bg-jornal lg:px-14 lg:pt-10">
-        <header className="flex items-center gap-2 px-4 pt-1 lg:px-0 lg:pt-0">
+        <header className="flex items-center gap-2 px-4 pt-1 lg:px-0 lg:pt-0" style={estante.propria ? { background: fundoDoTom(estante.propria.tom) ?? `color-mix(in srgb, ${estante.propria.cor} 26%, var(--color-creme))`, paddingBottom: 12, borderRadius: "0 0 22px 22px" } : undefined}>
           <Voltar padrao={estante.propria ? "/listas?ver=suas" : "/estantes"} className="-ml-2 grid size-11 flex-none place-items-center text-bordo">
             <span className="sr-only">voltar</span>
             <svg aria-hidden width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -367,22 +366,16 @@ export default function EstanteAbertaPage() {
             <span className="hidden sm:inline">{estante.id === "favoritos" ? "escolher favoritos" : "adicionar livro"}</span>
           </Link>
           {estante.propria ? (
-            <div className="relative z-40 -mr-2 flex-none">
-              <MenuDeAcoes semTexto rotulo={`gerenciar ${estante.nome}`} acoes={[
-                { tipo: "botao", nome: "renomear", onClick: () => { setNovoNome(estante.nome); } },
-                { tipo: "botao", nome: "mudar cor", onClick: () => setEscolhendoCor(true) },
-                { tipo: "botao", nome: estante.propria.publica ? "deixar privada" : "deixar pública", onClick: () => atualizar({ estantesProprias: (proprias ?? []).map((p) => (p.id === estante.id ? { ...p, publica: !p.publica } : p)) }) },
-                ...(estante.propria.publica && eu ? [{ tipo: "link" as const, nome: "ver como os outros veem", href: `/listas/ver?criador=${eu}&estante=${encodeURIComponent(estante.id)}` }] : []),
-                { tipo: "botao", nome: "excluir lista", perigo: true, onClick: () => setExcluir("confirmar") },
-              ]} />
-            </div>
+            <button type="button" aria-label="editar lista" title="editar lista" onClick={() => { setNomeEd(estante.nome); setEditandoLista(true); }} className="grid size-9 flex-none place-items-center rounded-full border border-bordo/30 text-bordo">
+              <svg aria-hidden width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z" /><path d="m13.5 6.5 4 4" /></svg>
+            </button>
           ) : null}
         </header>
-        <div className="flex justify-end px-4 lg:px-0">
-          {estante.propria && todos.length ? (
-            <button type="button" aria-pressed={editando} onClick={() => { setEditando((v) => !v); setSaiu(null); }} className="min-h-9 flex-none text-[13px] font-bold text-bordo">{editando ? "pronto" : "editar lista"}</button>
-          ) : null}
-        </div>
+        {editando ? (
+          <div className="flex justify-end px-4 lg:px-0">
+            <button type="button" aria-pressed onClick={() => { setEditando(false); setSaiu(null); }} className="min-h-9 flex-none text-[13px] font-bold text-bordo">pronto</button>
+          </div>
+        ) : null}
 
         {estante.propria?.publica && eu ? <div className="px-4 lg:px-0 [&_p]:justify-start"><QuemSalvou dono={eu} estante={estante.id} /></div> : null}
 
@@ -507,21 +500,21 @@ export default function EstanteAbertaPage() {
       </div>
       {janela}
       {segurado ? <FolhaDoLivro livro={segurado} acoes={acoesDoLivro(segurado)} onFechar={() => setSegurado(null)} /> : null}
-      {escolhendoCor && estante.propria ? (
-        <Janela titulo="cor da lista" onFechar={() => setEscolhendoCor(false)}>
-          <EscolhaDeCor valor={estante.propria.tom} onMudar={(tom) => { atualizar({ estantesProprias: (proprias ?? []).map((p) => (p.id === estante.id ? { ...p, tom, cor: corDoTom(tom) ?? p.cor } : p)) }); setEscolhendoCor(false); }} />
-        </Janela>
-      ) : null}
-      {novoNome !== null ? (
-        <Janela titulo="renomear lista" onFechar={() => setNovoNome(null)}>
-          <form onSubmit={(e) => {
-            e.preventDefault();
-            if (novoNome.trim()) atualizar({ estantesProprias: (proprias ?? []).map((p) => (p.id === estante.id ? { ...p, nome: novoNome.trim() } : p)) });
-            setNovoNome(null);
-          }}>
-            <input autoFocus value={novoNome} maxLength={40} onChange={(e) => setNovoNome(e.target.value)} aria-label="novo nome da lista" className="h-11 w-full rounded-[8px] border border-linha bg-transparent px-3 text-[16px] focus:border-bordo focus:outline-none" />
-            <button type="submit" className="mt-4 h-11 w-full rounded-full bg-bordo text-[14px] font-semibold text-creme">salvar</button>
-          </form>
+      {editandoLista && estante.propria ? (
+        <Janela titulo="editar lista" onFechar={() => { if (nomeEd.trim() && nomeEd.trim() !== estante.nome) atualizar({ estantesProprias: (proprias ?? []).map((p) => (p.id === estante.id ? { ...p, nome: nomeEd.trim() } : p)) }); setEditandoLista(false); }}>
+          <label className="block text-[13px] font-semibold text-ameixa">nome
+            <input value={nomeEd} maxLength={40} onChange={(e) => setNomeEd(e.target.value)} onBlur={() => { if (nomeEd.trim() && nomeEd.trim() !== estante.nome) atualizar({ estantesProprias: (proprias ?? []).map((p) => (p.id === estante.id ? { ...p, nome: nomeEd.trim() } : p)) }); }} aria-label="nome da lista" className="mt-1 h-11 w-full rounded-[8px] border border-linha bg-transparent px-3 text-[16px] font-normal focus:border-bordo focus:outline-none" />
+          </label>
+          <p className="mt-4 mb-1 text-[13px] font-semibold text-ameixa">cor da lista</p>
+          <EscolhaDeCor valor={estante.propria.tom} onMudar={(tom) => atualizar({ estantesProprias: (proprias ?? []).map((p) => (p.id === estante.id ? { ...p, tom, cor: corDoTom(tom) ?? p.cor } : p)) })} />
+          <div className="mt-4 divide-y divide-linha border-t border-linha text-[15px] font-medium text-bordo">
+            <button type="button" className="flex min-h-12 w-full items-center justify-between text-left" onClick={() => atualizar({ estantesProprias: (proprias ?? []).map((p) => (p.id === estante.id ? { ...p, publica: !p.publica } : p)) })}>
+              <span>{estante.propria.publica ? "lista pública" : "lista privada"}</span><span className="text-[13px] text-cinza">{estante.propria.publica ? "deixar privada" : "deixar pública"}</span>
+            </button>
+            {estante.propria.publica && eu ? <Link className="flex min-h-12 items-center" href={`/listas/ver?criador=${eu}&estante=${encodeURIComponent(estante.id)}`}>ver como os outros veem</Link> : null}
+            {todos.length ? <button type="button" className="flex min-h-12 w-full items-center text-left" onClick={() => { setEditandoLista(false); setEditando(true); setSaiu(null); }}>organizar e tirar livros</button> : null}
+            <button type="button" className="flex min-h-12 w-full items-center text-left text-erro" onClick={() => { setEditandoLista(false); setExcluir("confirmar"); }}>excluir lista</button>
+          </div>
         </Janela>
       ) : null}
       {excluir === "confirmar" ? (
