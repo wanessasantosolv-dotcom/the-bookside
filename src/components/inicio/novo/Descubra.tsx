@@ -8,29 +8,8 @@ import { imagemDaCarta } from "@/lib/entrelinhas";
 import { usePerfil } from "@/lib/perfil-store";
 
 const CHAVE = "bookside-descubra-fechados";
+const MESES = [34, 52, 78, 46, 60, 88, 40, 70, 96, 64, 82, 58];
 const CARTAS = ["viajante-de-mundos", "gata-da-meia-noite", "tecela-de-sonhos"];
-
-/** um resumo do ano com os números de verdade da pessoa (sem gráfico enfeitado) */
-function JornadaArte() {
-  const livros = usePerfil((s) => s.livros);
-  const ano = new Date().getFullYear();
-  const lidos = livros.filter((l) => l.status === "lido" && l.lidoEm && new Date(l.lidoEm).getFullYear() === ano);
-  const paginas = lidos.reduce((t, l) => t + (l.paginas ?? 0), 0);
-  const porMes = Array.from({ length: 12 }, (_, m) => lidos.filter((l) => new Date(l.lidoEm as string).getMonth() === m).length);
-  const topo = Math.max(1, ...porMes);
-  return (
-    <div className="flex h-full flex-col justify-between bg-creme px-4 py-3.5 text-bordo">
-      <p className="font-accent text-[13px] italic">{ano} em números</p>
-      <div className="flex items-end gap-5">
-        <p><span className="font-revista block text-[40px] leading-none">{lidos.length}</span><span className="text-[12px]">{lidos.length === 1 ? "livro lido" : "livros lidos"}</span></p>
-        <p><span className="font-revista block text-[40px] leading-none">{paginas.toLocaleString("pt-BR")}</span><span className="text-[12px]">páginas</span></p>
-      </div>
-      <div className="flex h-9 items-end gap-[3px]" aria-hidden>
-        {porMes.map((n, k) => <span key={k} className="flex-1 rounded-[2px] bg-bordo" style={{ height: n ? `${Math.max(18, (n / topo) * 100)}%` : "6%", opacity: n ? 1 : 0.18 }} />)}
-      </div>
-    </div>
-  );
-}
 
 type Item = { id: string; href: string; titulo: string; texto: string; cta: string; fundo: string; claro?: boolean; arte: ReactNode };
 
@@ -85,7 +64,11 @@ const ITENS: Item[] = [
   {
     id: "jornada", href: "/numeros", titulo: "Sua jornada em números", texto: "Páginas, gêneros, recordes e a retrospectiva animada do seu ano.", cta: "ver minha jornada",
     fundo: "linear-gradient(160deg,#1B2557,#3A4A94)",
-    arte: <JornadaArte />,
+    arte: (
+      <div className="flex h-full items-end gap-[5px] px-3 pt-4">
+        {MESES.map((h, k) => <span key={k} className="flex-1 origin-bottom animate-[altura_.8s_ease-out_both] rounded-t-[4px]" style={{ height: `${h}%`, background: k === 8 ? "#FBDB91" : "rgba(255,255,255,.82)", animationDelay: `${0.1 + k * 0.06}s` }} />)}
+      </div>
+    ),
   },
   {
     id: "caderno", href: "/caderno", titulo: "Seu caderninho de leitura", texto: "Capa, páginas e etiquetas do seu jeito para guardar memórias de cada livro.", cta: "abrir o caderninho",
