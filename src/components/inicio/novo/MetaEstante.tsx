@@ -5,6 +5,8 @@ import { concluidasNoAno } from "@/lib/leituras";
 import { usePerfil } from "@/lib/perfil-store";
 
 
+const LOMBADAS = ["#75132c", "#3f5179", "#5d6b3a", "#b0526b", "#c0952f", "#6a4c93", "#2f5d62", "#c0773a"];
+
 export function MetaEstante() {
   const livros = usePerfil(s => s.livros);
   const meta = usePerfil(s => s.meta);
@@ -14,33 +16,35 @@ export function MetaEstante() {
   const pct = alvo ? Math.round(n / alvo * 100) : 0;
   const pos = Math.min(100,pct);
   const faltam = alvo ? Math.max(0, alvo - n) : 0;
-  const estrela = Array.from({length:14},(_,i)=>{const a=i*Math.PI/7-Math.PI/2,r=i%2===0?19:7;return `${20+Math.cos(a)*r},${20+Math.sin(a)*r}`}).join(" ");
+  // uma lombada por livro da meta (até 60; acima disso cada lombada vale alguns livros)
+  const vagas = alvo ? Math.min(alvo, 60) : 0;
+  const cheias = alvo ? Math.min(vagas, Math.round((n / alvo) * vagas)) : 0;
   // em destaque nos dois modos: o fundo é um tom do acento do tema (bordô no claro, manteiga no escuro)
   return (
     <Link href="/numeros" aria-label={alvo ? `Meta de ${ano}: ${n} de ${alvo} livros. Ver jornada` : "Definir meta na jornada"}
-      className="relative block min-w-0 overflow-hidden rounded-[22px] border border-[color-mix(in_srgb,var(--color-bordo)_22%,transparent)] bg-[color-mix(in_srgb,var(--color-bordo)_12%,var(--color-creme-quente))] p-4 text-bordo transition-opacity hover:opacity-90">
-      <svg aria-hidden viewBox="0 0 40 40" className="absolute -top-5 -right-5 size-24 opacity-[.12]"><polygon fill="currentColor" points={estrela}/></svg>
-      <div className="relative flex items-center justify-between gap-2 text-[12.5px]">
-        <span className="font-semibold">meu ano em livros · {ano}</span>
-        <span className="font-semibold">minha jornada ↗</span>
+      className="block min-w-0 rounded-[22px] border border-[color-mix(in_srgb,var(--color-bordo)_30%,transparent)] bg-[color-mix(in_srgb,var(--color-bordo)_10%,var(--color-creme-quente))] p-4 text-ameixa transition-opacity hover:opacity-90">
+      <div className="flex items-center justify-between gap-2 text-[12.5px] font-bold text-bordo">
+        <span>meu ano em livros</span>
+        <span>minha jornada ↗</span>
+      </div>
+      <div className="mt-2 flex items-baseline gap-1.5">
+        <b className="text-[40px] leading-none font-semibold tracking-[-.04em] tabular-nums">{n}</b>
+        <span className="text-[14px]">{alvo ? `de ${alvo} livros` : n === 1 ? "livro lido neste ano" : "livros lidos neste ano"}</span>
+        {alvo ? <span className="ml-auto text-[12px] text-cinza">{faltam ? `faltam ${faltam}` : "meta alcançada ✦"}</span> : null}
       </div>
       {alvo ? (
         <>
-          <div className="relative mt-2 flex items-end justify-between gap-3">
-            <p className="leading-none"><b className="text-[42px] font-semibold tracking-[-.04em] tabular-nums">{n}</b><span className="ml-1.5 text-[15px] font-medium">de {alvo} livros</span></p>
-            <span className="mb-1 rounded-full bg-[var(--color-bordo)] px-2.5 py-1 text-[12px] font-bold tabular-nums [color:var(--color-creme-quente)]">{pct}%</span>
+          <div role="progressbar" aria-label="Meta anual" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pos} aria-valuetext={pct + "%"}
+            className="mt-3 flex h-[54px] items-end gap-[2px] border-b-[5px] border-[#8a6a2f] px-1">
+            {Array.from({ length: vagas }, (_, i) => (
+              <i key={i} className="min-w-0 flex-1 rounded-t-[2px]"
+                style={{ height: `${[86, 96, 78, 100, 90, 82, 94][i % 7]}%`, ...(i < cheias ? { background: LOMBADAS[(i * 3) % LOMBADAS.length] } : { border: "1.5px dashed var(--color-linha)", borderBottom: 0 }) }} />
+            ))}
           </div>
-          <div role="progressbar" aria-label="Meta anual" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pos} aria-valuetext={pct+"%"} className="relative mt-4 mr-3 h-2.5 rounded-full bg-[color-mix(in_srgb,var(--color-bordo)_16%,transparent)]">
-            <div className="absolute inset-y-0 left-0 rounded-full bg-current transition-[width] duration-700" style={{width:pos+"%"}}/>
-            <span className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 transition-[left] duration-700" style={{left:pos+"%"}}><svg aria-hidden viewBox="0 0 40 40" className={`size-8 drop-shadow-[0_2px_3px_rgba(0,0,0,.25)] ${faltam ? "" : "motion-safe:animate-pulse"}`}><polygon fill="currentColor" stroke="var(--color-creme-quente)" strokeWidth="2" points={estrela}/></svg></span>
-          </div>
-          <p className="relative mt-3 text-[13px] font-medium">{faltam ? `${faltam} ${faltam === 1 ? "história pela frente" : "histórias pela frente"}.` : "meta alcançada! ✦ cada livro a mais agora é bônus."}</p>
+          <p className="mt-2.5 text-[12.5px] text-cinza">{faltam ? "cada livro lido entra na prateleira" : "prateleira cheia! cada livro a mais agora é bônus"} · <b className="text-bordo">{pct}%</b></p>
         </>
       ) : (
-        <div className="relative mt-2">
-          <p className="leading-none"><b className="text-[42px] font-semibold tracking-[-.04em] tabular-nums">{n}</b><span className="ml-1.5 text-[15px] font-medium">{n === 1 ? "livro lido" : "livros lidos"} neste ano</span></p>
-          <span className="mt-3 inline-flex rounded-full bg-[var(--color-bordo)] px-3 py-1.5 text-[12.5px] font-bold [color:var(--color-creme-quente)]">definir uma meta</span>
-        </div>
+        <span className="mt-3 inline-flex rounded-full bg-bordo px-3 py-1.5 text-[12.5px] font-bold [color:var(--color-creme-quente)]">definir uma meta</span>
       )}
     </Link>
   );
