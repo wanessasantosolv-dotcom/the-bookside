@@ -26,6 +26,26 @@ const CARTA: Item = {
     ),
 };
 
+const IMPORTAR: Item = {
+  id: "importar", href: "/estantes/importar", titulo: "Sua estante já pronta", texto: "Importe do Goodreads, StoryGraph ou planilha: livros, notas e datas chegam prontos.", cta: "importar meus livros",
+  fundo: "#FBDB91", claro: true,
+  arte: (
+    <div className="flex h-full w-full items-center gap-2.5 bg-[#FFF3D0] px-3">
+      <div className="flex-1 rounded-[12px] bg-white/90 px-2.5 py-2">
+        <b className="mb-1.5 block text-[11px] font-bold text-[#7A5230]">Goodreads</b>
+        <i className="mb-1 block h-[5px] rounded-full bg-[#D9D2C3]" /><i className="mb-1 block h-[5px] w-[70%] rounded-full bg-[#D9D2C3]" /><i className="mb-1 block h-[5px] w-[85%] rounded-full bg-[#D9D2C3]" /><i className="block h-[5px] w-[60%] rounded-full bg-[#D9D2C3]" />
+      </div>
+      <span aria-hidden className="animate-[flutua_1.6s_ease-in-out_infinite] text-[24px] text-[#75132C]">→</span>
+      <div className="flex-1 rounded-[12px] bg-[#FBF2E6] px-2.5 py-2">
+        <b className="mb-1.5 block text-[11px] font-bold text-[#75132C]">bookside</b>
+        <div className="flex h-[64px] items-end gap-[3px] border-b-[5px] border-[#C98A5E]">
+          {[["#C94F6D", 46], ["#F2C14E", 62], ["#6C8FC9", 52], ["#8A5CB0", 60], ["#52664e", 50]].map(([c, h], k) => <i key={c as string} className="flex-1 origin-bottom animate-[altura_.6s_ease-out_both] rounded-t-[3px]" style={{ height: h as number, background: c as string, animationDelay: `${0.2 + k * 0.08}s` }} />)}
+        </div>
+      </div>
+    </div>
+  ),
+};
+
 const ITENS: Item[] = [
   {
     id: "foco", href: "/foco", titulo: "Leia em modo foco", texto: "Cronômetro, mascote e silêncio: o tempo da sessão fica registrado.", cta: "começar a ler",
@@ -100,6 +120,7 @@ export function Descubra({ className = "" }: { className?: string }) {
   const resultadoCarta = useEntrelinhas((s) => s.resultado?.carta);
   const cartaSalva = usePerfil((s) => s.cartaLiteraria?.carta);
   const fezTeste = !!resultadoCarta || !!cartaSalva;
+  const livros = usePerfil((s) => s.livros);
   const [fechados, setFechados] = useState<string[] | null>(null);
   useEffect(() => {
     try { setFechados(JSON.parse(localStorage.getItem(CHAVE) ?? "[]")); } catch { setFechados([]); }
@@ -113,7 +134,8 @@ export function Descubra({ className = "" }: { className?: string }) {
       <img src={imagemDaCarta(minhaCarta as never)} alt="" width={86} height={148} className="absolute top-3 left-1/2 w-[86px] -translate-x-1/2 -rotate-3 animate-[pop_.6s_both] rounded-[9px] shadow-[0_14px_22px_-10px_rgba(0,0,0,.6)]" />
     ),
   } : CARTA;
-  const lista = [carta, ...ITENS].filter((i) => !fechados.includes(i.id));
+  const poucos = livros.length < 4;
+  const lista = [...(poucos ? [IMPORTAR] : []), carta, ...ITENS].filter((i) => !fechados.includes(i.id));
   if (!lista.length) return null;
   const fechar = (id: string) => {
     const novo = [...fechados, id];
