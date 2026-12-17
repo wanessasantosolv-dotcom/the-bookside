@@ -394,7 +394,7 @@ export function Caderno() {
           className={css.livro}
           hidden={verCapa}
           data-duplo={duplo ? "sim" : "nao"}
-          style={{ "--n": passo, ...(duplo ? { "--lw": "min(calc((100cqw - 110px)/2),calc((100dvh - var(--topo,0px) - var(--altura-menu,0px) - 158px)/1.62),560px)" } : {}) } as CSSProperties}
+          style={{ "--n": passo, ...(duplo ? { "--lw": "min(calc((100cqw - 110px)/2),calc((100dvh - var(--topo,0px) - var(--altura-menu,0px) - 196px)/1.62),560px)" } : {}) } as CSSProperties}
           onPointerDown={descer}
           onPointerMove={mover}
           onPointerUp={subir}
@@ -428,7 +428,7 @@ export function Caderno() {
       </div>
 
       <input ref={fotoJournalRef} type="file" accept="image/*" hidden onChange={async e=>{const file=e.target.files?.[0];e.target.value="";if(!file||enviandoFoto)return;setEnviandoFoto(true);try{const url=await reduzirImagem(file,900).then(subirImagem);if(url)colar({tipo:"foto",cor:"#fffaf0",imagem:url});else throw new Error("upload");}catch{window.alert("Não foi possível adicionar a foto.");}finally{setEnviandoFoto(false);}}}/>
-      <div data-rodape-acao className={css.barra} style={verCapa?{display:"none"}:undefined} hidden={verCapa}>
+      <div data-rodape-acao className={`${css.barra} ${colando ? "" : css.barraNav}`} style={verCapa?{display:"none"}:undefined} hidden={verCapa}>
         {colando ? (
           <>
             <button type="button" className={css.p} onClick={() => setColando(false)}>pronto</button>
@@ -796,6 +796,22 @@ const DESCRICAO_MODELO: Record<ModeloJournal, string> = {
   sagas: "organize uma saga ou série em ordem",
   bingo: "nove desafios para ir marcando",
 };
+const TOM_MODELO: Record<ModeloJournal, [string, string]> = {
+  livre: ["#E9E1D2", "#8A7B64"], prioridades: ["#F3D5DA", "#A13A55"], favoritos: ["#FBE6A8", "#B8861B"], frases: ["#DDE5F5", "#3B4D8A"],
+  mes: ["#D8E8D2", "#46763C"], meta: ["#F8DCC8", "#B35A22"], sagas: ["#E8D8EE", "#7B3E8C"], bingo: ["#D6E6F2", "#2F6A94"],
+};
+const Linha = ({ w, c }: { w: string; c: string }) => <i className="mb-1.5 block h-[3px] rounded-full" style={{ width: w, background: c, opacity: .55 }} />;
+const MINI_MODELO: Record<ModeloJournal, (c: string) => React.ReactNode> = {
+  livre: (c) => <><Linha w="80%" c={c} /><Linha w="60%" c={c} /><Linha w="70%" c={c} /></>,
+  prioridades: (c) => <span className="flex gap-1">{[c, "#D9839A", "#E9B84A"].map((x) => <i key={x} className="h-[44px] flex-1 rounded-[2px]" style={{ background: x }} />)}</span>,
+  favoritos: (c) => <span className="flex justify-center gap-1 pt-1.5 text-[15px]" style={{ color: c }}>★★★</span>,
+  frases: (c) => <span className="font-serif text-[22px] leading-none" style={{ color: c }}>“<i className="mt-1 block"><Linha w="90%" c={c} /><Linha w="55%" c={c} /></i></span>,
+  mes: (c) => <span className="grid grid-cols-3 gap-1">{[0, 1, 2, 3, 4, 5].map((k) => <i key={k} className="h-[17px] rounded-[2px]" style={{ background: c, opacity: .25 + k * .1 }} />)}</span>,
+  meta: (c) => <><span className="mb-1.5 block text-[10px] font-bold" style={{ color: c }}>3 de 12</span><i className="block h-1.5 rounded-full bg-black/10"><i className="block h-1.5 w-1/4 rounded-full" style={{ background: c }} /></i></>,
+  sagas: (c) => <span className="flex items-end gap-1">{[26, 34, 42].map((h) => <i key={h} className="flex-1 rounded-t-[2px]" style={{ height: h, background: c }} />)}</span>,
+  bingo: (c) => <span className="grid grid-cols-3 gap-1">{[0, 1, 2, 3, 4, 5].map((k) => <i key={k} className="h-[17px] rounded-[3px] border" style={{ borderColor: c, background: k === 1 || k === 4 ? c : "transparent", opacity: .8 }} />)}</span>,
+};
+
 function ModelosPagina({ ano, folhas, atual, prefs, livros, salvar, fechar, saltar, editar }: { ano: string; folhas: Folha[]; atual?: Folha; prefs: PreferenciasCaderno; livros: LivroSalvo[]; salvar: (p: Partial<PreferenciasCaderno>) => void; fechar: () => void; saltar: (id: string) => void; editar: (id: string) => void }) {
   const [papel, setPapel] = useState<NonNullable<PaginaJournal["papel"]>>("liso");
   const paginas = prefs.paginas?.[ano] ?? [];
@@ -825,19 +841,33 @@ function ModelosPagina({ ano, folhas, atual, prefs, livros, salvar, fechar, salt
   };
   return (
     <Gaveta titulo="Páginas e modelos" fechar={fechar}>
-      {atual ? <div className="mb-6 rounded-2xl border border-linha p-4">
-        <p className="text-xs text-cinza">página aberta</p>
-        <p className="mb-3 font-serif text-lg text-bordo">{nomeDe(atual)}</p>
-        <div className="flex flex-wrap gap-2">
-          {atual.tipo === "journal" ? <button type="button" className="rounded-full bg-bordo px-4 py-2 text-sm font-semibold text-creme" onClick={() => editar(atual.id)}>editar conteúdo</button> : null}
-          {atual.tipo === "journal" ? <button type="button" className="rounded-full border border-bordo px-4 py-2 text-sm font-semibold text-bordo" onClick={() => criar(atual.pagina.modelo, atual.pagina)}>duplicar</button> : null}
-          {atual.id !== "rosto" ? <button type="button" className="rounded-full border border-bordo px-4 py-2 text-sm font-semibold text-bordo" onClick={tirar}>{atual.tipo === "journal" ? "excluir página" : "tirar do caderno"}</button> : null}
+      <p className="mb-1 text-[15px] font-semibold text-ameixa">Que página você quer adicionar?</p>
+      <p className="mb-3 text-[12px] text-cinza">ela entra logo depois da página que está aberta.</p>
+      <div className="mb-4 flex items-center gap-2">
+        <span className="text-[12px] text-cinza">papel</span>
+        {(["liso", "pautado", "pontilhado"] as const).map((x) => <button key={x} type="button" aria-pressed={papel === x} onClick={() => setPapel(x)} className={`min-h-9 rounded-full px-3.5 text-[13px] font-semibold ${papel === x ? "bg-bordo text-creme" : "border border-linha text-bordo"}`}>{x}</button>)}
+      </div>
+      <ul className="grid grid-cols-2 gap-3">
+        {(Object.entries(MODELOS_JOURNAL) as [ModeloJournal, string][]).map(([id, t]) => {
+          const [fundo, tinta] = TOM_MODELO[id];
+          return (
+            <li key={id}>
+              <button type="button" onClick={() => criar(id)} className="flex h-full w-full flex-col overflow-hidden rounded-[18px] border border-linha bg-white/60 text-left active:scale-[.98]">
+                <span aria-hidden className="relative block h-[92px] w-full overflow-hidden" style={{ background: fundo }}><span className="absolute inset-x-5 top-4 bottom-0 rounded-t-[8px] bg-[#fffaf0] p-2 shadow-[0_-2px_8px_rgba(60,20,30,.15)]">{MINI_MODELO[id](tinta)}</span></span>
+                <span className="block px-3 pt-2 pb-3"><b className="block text-[14px] leading-tight text-bordo">{t}</b><span className="mt-0.5 block text-[11px] leading-snug text-cinza">{DESCRICAO_MODELO[id]}</span></span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+      {atual ? <div className="mt-6 rounded-2xl border border-linha p-4">
+        <p className="text-[11px] text-cinza">esta página · {nomeDe(atual)}</p>
+        <div className="mt-2 flex flex-wrap gap-2">
+          {atual.tipo === "journal" ? <button type="button" className="rounded-full bg-bordo px-4 py-2 text-[13px] font-semibold text-creme" onClick={() => editar(atual.id)}>editar conteúdo</button> : null}
+          {atual.tipo === "journal" ? <button type="button" className="rounded-full border border-bordo px-4 py-2 text-[13px] font-semibold text-bordo" onClick={() => criar(atual.pagina.modelo, atual.pagina)}>duplicar</button> : null}
+          {atual.id !== "rosto" ? <button type="button" className="rounded-full border border-bordo/40 px-4 py-2 text-[13px] font-semibold text-bordo" onClick={tirar}>{atual.tipo === "journal" ? "excluir página" : "tirar do caderno"}</button> : null}
         </div>
       </div> : null}
-      <p className="mb-3 text-[13px] font-semibold text-ameixa">Adicionar página depois desta</p>
-      <ul className="grid gap-2">{(Object.entries(MODELOS_JOURNAL) as [ModeloJournal, string][]).map(([id, t]) => <li key={id}><button type="button" onClick={() => criar(id)} className="flex min-h-14 w-full items-center gap-3 rounded-xl border border-linha px-4 py-2 text-left"><span className="min-w-0 flex-1"><b className="block text-[15px] text-bordo">{t}</b><span className="block text-xs leading-snug text-cinza">{DESCRICAO_MODELO[id]}</span></span><span aria-hidden className="text-xl text-bordo">+</span></button></li>)}</ul>
-      <p className="mb-2 mt-5 text-[13px] font-semibold text-ameixa">Papel da página nova</p>
-      <div className="flex gap-2">{(["liso", "pautado", "pontilhado"] as const).map((x) => <button key={x} type="button" aria-pressed={papel === x} onClick={() => setPapel(x)} className={`min-h-11 rounded-full px-4 text-sm ${papel === x ? "bg-bordo text-creme" : "border border-linha"}`}>{x}</button>)}</div>
     </Gaveta>
   );
 }

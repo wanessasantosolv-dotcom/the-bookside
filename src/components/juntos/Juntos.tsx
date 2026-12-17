@@ -68,7 +68,6 @@ function Convite({ cor, chamada, destaque, texto, href, botao }: { cor: "bordo" 
   const tom = tons[escuro ? "escuro" : cor];
   return (
     <div className={`relative overflow-hidden rounded-[22px] p-4 ${tom.fundo}`}>
-      <Estrela className={`absolute -top-5 -right-4 size-28 ${tom.estrela}`} />
       <p className="relative font-revista text-[21px] leading-tight">{chamada} <i>{destaque}</i></p>
       <p className="relative mt-1 text-[13px] opacity-80">{texto}</p>
       <Link href={href} className={`relative mt-3 inline-flex min-h-11 items-center rounded-full px-5 text-[13px] font-bold ${tom.botao}`}>{botao}</Link>

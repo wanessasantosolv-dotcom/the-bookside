@@ -723,3 +723,8 @@ html[data-modo="escuro"] .menu-vidro{
 @keyframes anel { to { stroke-dashoffset: 72; } }
 @keyframes leque { from { opacity: 0; transform: translateX(-61px) rotate(0); } to { opacity: 1; transform: translateX(var(--x)) rotate(var(--giro)); } }
 @media (prefers-reduced-motion: reduce) { .animate-subir, [class*="animate-["] { animation: none !important; } }
+
+/* o + flutuante some no caderno: ele cobria os botões de baixo */
+body:has(#caderno-raiz) [data-botao-mais]{display:none}
+
+@keyframes corre { from { left: 0; } }

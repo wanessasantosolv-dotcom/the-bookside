@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
 import { useEntrelinhas } from "@/lib/entrelinhas-store";
+import { imagemDaCarta } from "@/lib/entrelinhas";
 import { usePerfil } from "@/lib/perfil-store";
 
 const CHAVE = "bookside-descubra-fechados";
@@ -12,25 +13,31 @@ const MESES = [34, 52, 78, 46, 60, 88, 40, 70, 96, 64, 82, 58];
 
 type Item = { id: string; href: string; titulo: string; texto: string; cta: string; fundo: string; claro?: boolean; arte: ReactNode };
 
-const ITENS: Item[] = [
-  {
+const CARTA: Item = {
     id: "carta", href: "/nas-entrelinhas", titulo: "Que leitor você é?", texto: "10 perguntas, 2 minutos e uma carta literária só sua para compartilhar.", cta: "descobrir minha carta",
     fundo: "linear-gradient(160deg,#4A2150,#8B4A94)",
     arte: (
       <div className="relative mx-auto h-full w-full">
         {CARTAS.map((c, k) => (
           // eslint-disable-next-line @next/next/no-img-element
-          <img key={c} src={`/nas-entrelinhas/cartas/${c}.webp`} alt="" width={96} height={165} className="absolute top-5 left-1/2 w-[96px] animate-[leque_.9s_ease-out_both] rounded-[9px] shadow-[0_14px_22px_-10px_rgba(0,0,0,.6)]" style={{ ["--giro" as string]: `${(k - 1) * 13}deg`, ["--x" as string]: `${(k - 1) * 66 - 48}px`, zIndex: k === 1 ? 2 : 1, animationDelay: `${k * 0.15}s` }} />
+          <img key={c} src={`/nas-entrelinhas/cartas/${c}.webp`} alt="" width={84} height={144} className="absolute top-3 left-1/2 w-[84px] animate-[leque_.9s_ease-out_both] rounded-[9px] shadow-[0_14px_22px_-10px_rgba(0,0,0,.6)]" style={{ ["--giro" as string]: `${(k - 1) * 13}deg`, ["--x" as string]: `${(k - 1) * 58 - 42}px`, zIndex: k === 1 ? 2 : 1, animationDelay: `${k * 0.15}s` }} />
         ))}
       </div>
     ),
-  },
+};
+
+const ITENS: Item[] = [
   {
-    id: "foco", href: "/foco", titulo: "Leia em modo foco", texto: "Cronômetro, mascote e silêncio: o tempo da sua sessão fica registrado.", cta: "começar a ler",
-    fundo: "linear-gradient(160deg,#2E1A22,#5A2E3C)",
+    id: "foco", href: "/foco", titulo: "Leia em modo foco", texto: "Cronômetro, mascote e silêncio: o tempo da sessão fica registrado.", cta: "começar a ler",
+    fundo: "linear-gradient(160deg,#F8D9A4,#F4B8A0)", claro: true,
     arte: (
-      <div className="relative h-full w-full bg-[#FDEFE3]">
-        <Image src="/foco/sem-janela/dia/lendo.webp" alt="" fill sizes="300px" className="animate-[flutua_4s_ease-in-out_infinite] scale-[1.5] object-contain" />
+      <div className="relative h-full w-full">
+        <div className="absolute bottom-0.5 left-1/2 h-[156px] w-[132px] -translate-x-1/2 overflow-hidden rounded-[20px] border-[5px] border-[#2B1A20] bg-[#FDEFE3] shadow-[0_14px_24px_-10px_rgba(60,20,30,.5)]">
+          <div className="relative mx-auto h-[84px] w-full overflow-hidden"><Image src="/foco/sem-janela/dia/lendo.webp" alt="" fill sizes="140px" className="animate-[flutua_4s_ease-in-out_infinite] scale-[1.7] object-contain" /></div>
+          <p className="font-revista -mt-1 text-center text-[20px] leading-none text-bordo tabular-nums">24:56</p>
+          <div className="mx-auto mt-1 h-1 w-[70%] rounded-full bg-linha"><div className="h-1 w-[18%] rounded-full bg-bordo" /></div>
+          <div className="mt-1.5 flex items-center justify-center gap-2"><span className="size-4 rounded-full border border-linha bg-white/70" /><span className="grid size-6 place-items-center rounded-full bg-bordo text-[9px] text-creme">❚❚</span><span className="size-4 rounded-full border border-linha bg-white/70" /></div>
+        </div>
       </div>
     ),
   },
@@ -47,10 +54,14 @@ const ITENS: Item[] = [
     id: "caderno", href: "/caderno", titulo: "Seu caderninho de leitura", texto: "Capa, páginas e etiquetas do seu jeito para guardar memórias de cada livro.", cta: "abrir o caderninho",
     fundo: "linear-gradient(160deg,#F2C14E,#F6DD94)", claro: true,
     arte: (
-      <div className="mx-auto mt-5 w-[74%] -rotate-3 animate-subir rounded-[8px_24px_24px_8px] border-l-[14px] border-bordo bg-creme p-5 shadow-[0_16px_24px_-14px_rgba(60,20,30,.6)]">
-        <p className="font-accent text-[12px] italic text-bordo">meu caderninho</p>
-        <p className="font-revista mt-4 text-[24px] leading-tight text-bordo">memórias de leitura</p>
-        <span className="mt-4 block h-1 w-12 rounded-full bg-manteiga" />
+      <div className="relative h-full w-full bg-[#E9E4D6]">
+        {[["mês", "#C9D0EE", 18], ["lidos", "#F2DB9A", 58], ["quero ler", "#D4DC8C", 98]].map(([t, c, y], k) => (
+          <span key={t as string} className="absolute left-1/2 ml-[62px] flex h-[38px] w-[20px] items-center justify-center rounded-r-[4px] text-[8px] font-semibold text-[#4d1526] [writing-mode:vertical-rl]" style={{ top: y as number, background: c as string, boxShadow: "1px 2px 3px #2a0b1530", zIndex: 0, animationDelay: `${k * 0.1}s` }}>{t}</span>
+        ))}
+        <div className="absolute top-3 bottom-[-14px] left-1/2 z-[1] w-[124px] -translate-x-1/2 -rotate-2 rounded-[4px_9px_9px_4px] bg-[#75132C] bg-[repeating-linear-gradient(90deg,rgba(255,255,255,.07)_0_2px,transparent_2px_9px)] shadow-[0_14px_22px_-10px_rgba(40,10,25,.7)]">
+          <span aria-hidden className="absolute top-3 bottom-3 -left-[7px] w-[12px] bg-[radial-gradient(circle,#2f2a27_0_2.2px,#C9A24B_2.6px_3.6px,transparent_4px)] bg-[length:12px_15px]" />
+          <span className="font-accent absolute inset-x-3 top-8 bg-[#F6F0E5] px-2 py-3.5 text-center text-[13px] leading-tight text-[#75132C] italic shadow-sm outline outline-1 -outline-offset-4 outline-[#75132C]/40">meu caderninho<b className="font-revista mt-0.5 block text-[24px] leading-none font-light not-italic">2026</b></span>
+        </div>
       </div>
     ),
   },
@@ -58,20 +69,27 @@ const ITENS: Item[] = [
     id: "juntos", href: "/juntos", titulo: "Leia junto, sem spoiler", texto: "Convide amigos, acompanhem o progresso um do outro e conversem com segurança.", cta: "ler com alguém",
     fundo: "linear-gradient(160deg,#6C2A44,#B5557A)",
     arte: (
-      <div className="mx-auto mt-9 w-[84%] rounded-[18px] bg-creme p-4 text-bordo">
-        <div className="flex justify-between text-[12px] font-bold"><span>você</span><span>pág. 350</span></div>
-        <div className="mt-1.5 mb-3 h-2 rounded-full bg-linha"><div className="h-2 w-[73%] origin-left animate-[cresce_1.1s_.2s_ease-out_both] rounded-full bg-bordo" /></div>
-        <div className="flex justify-between text-[12px] font-bold"><span>sua dupla</span><span>pág. 410</span></div>
-        <div className="mt-1.5 h-2 rounded-full bg-linha"><div className="h-2 w-[85%] origin-left animate-[cresce_1.3s_.4s_ease-out_both] rounded-full bg-oliva" /></div>
+      <div className="relative mx-auto mt-4 w-[88%] rounded-[16px] bg-creme px-3 pt-2 pb-2.5 text-bordo">
+        <div className="relative mx-3 mr-7 h-[64px]" aria-hidden>
+          <span className="absolute inset-x-0 top-[31px] border-t-2 border-dashed border-linha" />
+          <span className="absolute left-0 top-[31px] h-0.5 origin-left animate-[cresce_1.6s_.3s_ease-out_both] rounded-full bg-bordo" style={{ width: "62%" }} />
+          {[["v", "62%", 36, "#711427", "#FBF2E6"], ["A", "84%", 0, "#6C8FC9", "#fff"], ["M", "36%", 0, "#C07A4C", "#fff"]].map(([n, x, top, bg, fg], k) => (
+            <span key={n as string} className="absolute grid size-[26px] -translate-x-1/2 animate-[corre_1.8s_ease-out_both] place-items-center rounded-full border-2 border-creme text-[11px] font-bold shadow-md" style={{ left: x as string, top: top as number, background: bg as string, color: fg as string, animationDelay: `${0.2 + k * 0.15}s` }}>{n}</span>
+          ))}
+          <span className="absolute -right-6 top-[31px] -translate-y-1/2 text-[16px]">✸</span>
+        </div>
+        <div className="flex justify-between text-[11px] font-semibold"><span>você 62%</span><span className="opacity-70">Ana 84% · Marina 36%</span></div>
       </div>
     ),
   },
   {
     id: "livreiro", href: "/descobrir/biblioteca", titulo: "Peça ao livreiro", texto: "Diga o que quer sentir e ele separa a estante certa para você.", cta: "falar com o livreiro",
-    fundo: "linear-gradient(160deg,#1F3D36,#3F7A68)",
+    fundo: "linear-gradient(160deg,#6E1730,#A4344E)",
     arte: (
-      <div className="mx-auto mt-10 flex h-[140px] w-[84%] items-end gap-1.5 border-b-[10px] border-[#C98A5E] px-2">
-        {[["#C94F6D", 80], ["#F2C14E", 105], ["#6C8FC9", 92], ["#8A5CB0", 118], ["#E6E0CE", 96], ["#C07A4C", 110]].map(([c, h], k) => <span key={c as string} className="flex-1 animate-[altura_.7s_ease-out_both] rounded-t-[4px]" style={{ height: h as number, background: c as string, transformOrigin: "bottom", animationDelay: `${k * 0.08}s` }} />)}
+      <div className="relative h-full w-full bg-[#F7E3D0]">
+        <Image src="/biblioteca/buscando.webp" alt="" fill sizes="340px" className="object-cover object-[50%_30%]" />
+        <span className="absolute top-2.5 right-2.5 max-w-[62%] animate-[pop_.5s_.2s_both] rounded-[14px_14px_3px_14px] bg-creme px-3 py-1.5 text-[11.5px] font-semibold text-ameixa shadow-md">quero algo acolhedor e curto</span>
+        <span className="absolute bottom-2.5 left-2.5 max-w-[66%] animate-[pop_.5s_.7s_both] rounded-[14px_14px_14px_3px] bg-bordo px-3 py-1.5 text-[11.5px] font-semibold text-creme shadow-md">separei 3 para você ✦</span>
       </div>
     ),
   },
@@ -79,15 +97,23 @@ const ITENS: Item[] = [
 
 /** Descobertas para quem ainda não conhece tudo o que o app faz: cartões grandes, de arrastar, que o leitor dispensa. */
 export function Descubra({ className = "" }: { className?: string }) {
-  const resultado = useEntrelinhas((s) => !!s.resultado);
-  const cartaSalva = usePerfil((s) => !!s.cartaLiteraria);
-  const fezTeste = resultado || cartaSalva;
+  const resultadoCarta = useEntrelinhas((s) => s.resultado?.carta);
+  const cartaSalva = usePerfil((s) => s.cartaLiteraria?.carta);
+  const fezTeste = !!resultadoCarta || !!cartaSalva;
   const [fechados, setFechados] = useState<string[] | null>(null);
   useEffect(() => {
     try { setFechados(JSON.parse(localStorage.getItem(CHAVE) ?? "[]")); } catch { setFechados([]); }
   }, []);
   if (fechados === null) return null;
-  const lista = ITENS.filter((i) => !fechados.includes(i.id) && !(i.id === "carta" && fezTeste));
+  const minhaCarta = resultadoCarta ?? cartaSalva;
+  const carta: Item = fezTeste && minhaCarta ? {
+    ...CARTA, titulo: "Sua carta literária", texto: "Reveja sua carta, compartilhe o resultado e compare com os amigos.", cta: "ver minha carta",
+    arte: (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img src={imagemDaCarta(minhaCarta as never)} alt="" width={86} height={148} className="absolute top-3 left-1/2 w-[86px] -translate-x-1/2 -rotate-3 animate-[pop_.6s_both] rounded-[9px] shadow-[0_14px_22px_-10px_rgba(0,0,0,.6)]" />
+    ),
+  } : CARTA;
+  const lista = [carta, ...ITENS].filter((i) => !fechados.includes(i.id));
   if (!lista.length) return null;
   const fechar = (id: string) => {
     const novo = [...fechados, id];
@@ -100,12 +126,12 @@ export function Descubra({ className = "" }: { className?: string }) {
       <ul className="flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto overscroll-x-contain px-4 pb-1 [scrollbar-width:none] lg:px-0 [&::-webkit-scrollbar]:hidden">
         {lista.map((i) => (
           <li key={i.id} className="relative w-[86%] max-w-[420px] flex-none snap-start lg:w-[330px]">
-            <Link href={i.href} className="relative flex h-[390px] flex-col overflow-hidden rounded-[26px] p-4 shadow-[0_14px_26px_-16px_rgba(40,10,40,.6)]" style={{ background: i.fundo, color: i.claro ? "#3b0716" : "#FBF2E6" }}>
-              <div className="relative h-[215px] flex-none overflow-hidden rounded-[18px]">{i.arte}</div>
-              <div className="pt-3">
-                <p className="font-revista text-[24px] leading-[1.1]">{i.titulo}</p>
+            <Link href={i.href} className="relative flex h-[318px] flex-col overflow-hidden rounded-[24px] p-3.5 shadow-[0_14px_26px_-16px_rgba(40,10,40,.6)]" style={{ background: i.fundo, color: i.claro ? "#3b0716" : "#FBF2E6" }}>
+              <div className="relative h-[158px] flex-none overflow-hidden rounded-[18px]">{i.arte}</div>
+              <div className="pt-2.5">
+                <p className="font-revista text-[21px] leading-[1.1]">{i.titulo}</p>
                 <p className="mt-1 text-[12.5px] leading-snug opacity-85">{i.texto}</p>
-                <span className="mt-3 inline-flex h-10 items-center rounded-pill px-5 text-[13px] font-bold" style={i.claro ? { background: "#711427", color: "#FBF2E6" } : { background: "#FBDB91", color: "#3b0716" }}>{i.cta} ›</span>
+                <span className="mt-2.5 inline-flex h-9 items-center rounded-pill px-5 text-[13px] font-bold" style={i.claro ? { background: "#711427", color: "#FBF2E6" } : { background: "#FBDB91", color: "#3b0716" }}>{i.cta} ›</span>
               </div>
             </Link>
             <button type="button" aria-label={`dispensar ${i.titulo}`} onClick={() => fechar(i.id)} className="absolute top-2.5 right-2.5 grid size-8 place-items-center rounded-full bg-black/25 text-[16px] text-white backdrop-blur-sm">×</button>
