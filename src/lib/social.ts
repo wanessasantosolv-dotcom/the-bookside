@@ -582,11 +582,17 @@ export async function reacoesDe(ids: string[]): Promise<{ curtidas: { atividade_
 export async function comentar(atividadeId: string, texto: string, respostaA?: string | null): Promise<Comentario> {
   const eu = meuId();
   if (!eu) throw new Error("entre na sua conta para comentar");
-  const { data, error } = await db()
+  const inserir = () => db()
     .from("comentarios")
     .insert({ atividade_id: atividadeId, autor: eu, texto: texto.trim(), ...(respostaA ? { resposta_a: respostaA } : {}) })
     .select("id,atividade_id,autor,texto,criado_em,resposta_a")
     .single();
+  let { data, error } = await inserir();
+  // sessão vencida (app aberto há muito tempo): renova o acesso e tenta mais uma vez
+  if (error && /jwt|401|42501|row-level security|permission/i.test(`${error.code} ${error.message}`)) {
+    await db().auth.refreshSession().catch(() => null);
+    ({ data, error } = await inserir());
+  }
   if (error) throw error;
   return data as Comentario;
 }

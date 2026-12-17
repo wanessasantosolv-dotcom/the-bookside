@@ -142,8 +142,10 @@ export function FolhaComentarios({ a, pessoa, aoFechar, aoMudar, respostaInicial
       setSpoiler(false);
       setPagina("");
       carregar().catch(() => {});
-    } catch {
-      setErro("Não deu para enviar. Tente de novo.");
+    } catch (e) {
+      const motivo = e as { code?: string; message?: string };
+      // o motivo curto ajuda a descobrir o que houve quando alguém manda print
+      setErro(`Não deu para enviar. Tente de novo.${motivo?.code || motivo?.message ? ` (${(motivo.code || motivo.message || "").slice(0, 40)})` : ""}`);
     }
     setEnviando(false);
   }
