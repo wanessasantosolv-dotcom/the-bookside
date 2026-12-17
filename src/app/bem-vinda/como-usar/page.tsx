@@ -383,44 +383,51 @@ const LIVROS_VISTAS = [
   { t: "Gilead", a: "Marilynne Robinson", f: "gilead--marilynne-robinson" },
   { t: "Piranesi", a: "Susanna Clarke", f: "piranesi--susanna-clarke" },
   { t: "A biblioteca da meia-noite", a: "Matt Haig", f: "a-biblioteca-da-meia-noite--matt-haig" },
+  { t: "A amiga genial", a: "Elena Ferrante", f: "a-amiga-genial--elena-ferrante" },
+  { t: "A sombra do vento", a: "Carlos Ruiz Zafón", f: "a-sombra-do-vento--carlos-ruiz-zafon" },
 ];
 /** onde cada livro fica em cada forma de ver a estante (área de 300 x 340) */
 function lugarNaVista(vista: number, i: number): { x: number; y: number; w: number } {
-  if (vista === 0) return { x: 46 + (i % 3) * 76, y: i < 3 ? 40 : 190, w: 56 };
-  if (vista === 1) return { x: 52 + (i % 3) * 72, y: i < 3 ? 44 : 192, w: 54 };
-  if (vista === 2) return { x: 24 + (i % 3) * 90, y: i < 3 ? 40 : 178, w: 76 };
-  return { x: 18, y: 14 + i * 53, w: 32 };
+  const col = i % 4, linha = i < 4 ? 0 : 1;
+  if (vista <= 1) return { x: 17 + col * 70, y: linha ? 176 : 40, w: 56 };
+  if (vista === 2) return { x: 12 + col * 72, y: linha ? 172 : 38, w: 60 };
+  return { x: 16, y: 8 + i * 41, w: 26 };
 }
 
-/** a estante mudando de forma sozinha: prateleiras flutuantes, móvel (com fundo), grade e lista, com os mesmos livros se mexendo */
+/**
+ * A estante mudando de forma sozinha, como no app: prateleiras flutuantes, móvel
+ * (madeira com fundo escuro, tábuas com borda), grade e lista, com os mesmos livros se mexendo.
+ */
 function VistasAnimado() {
   const [vista, setVista] = useState(0);
   useEffect(() => {
     const t = setInterval(() => setVista((v) => (v + 1) % VISTAS.length), 2800);
     return () => clearInterval(t);
   }, []);
+  const movel = vista === 1;
   return (
-    <div className="relative flex min-h-[430px] w-full flex-1 flex-col items-center justify-center gap-4 overflow-hidden rounded-[22px] bg-[#C9D0EE] px-4 py-5">
-      <div role="group" aria-label="formas de ver a estante" className="flex flex-wrap items-center justify-center gap-1.5">
-        {VISTAS.map((v, k) => (
-          <button key={v} type="button" onClick={() => setVista(k)} aria-pressed={vista === k} className={`min-h-8 rounded-full px-3 text-[11.5px] font-bold transition-colors duration-500 ${vista === k ? "bg-[#75132C] text-[#FBF2E6]" : "bg-white/55 text-[#26324f]"}`}>{v}</button>
-        ))}
-      </div>
+    <div className="relative flex min-h-[430px] w-full flex-1 flex-col items-center justify-center gap-5 overflow-hidden rounded-[22px] bg-[#C9D0EE] px-4 py-5">
+      <p key={vista} aria-live="polite" className="animate-subir font-revista text-[22px] leading-none text-[#26324f]">{VISTAS[vista]}</p>
       <div className="relative h-[340px] w-[300px] max-w-full">
-        {/* o móvel: moldura de madeira com o fundo claro atrás dos livros */}
-        <span aria-hidden className="absolute top-[14px] bottom-[28px] left-[26px] right-[26px] rounded-[3px] bg-[#80563C] shadow-[0_14px_20px_-12px_rgba(60,35,10,.6)] transition-all duration-700" style={{ opacity: vista === 1 ? 1 : 0, transform: vista === 1 ? "none" : "scale(.92)" }}>
-          <span className="absolute inset-[6px] rounded-[1px] bg-[#573723]" />
-        </span>
-        {[40 + 84 + 4, 190 + 84 + 4].map((y, k) => (
-          <span key={y} aria-hidden className={`absolute h-[7px] rounded-full bg-[#c98a5e] transition-all duration-700 ${vista === 0 ? "left-5 right-5 shadow-[0_8px_10px_-4px_rgba(60,40,10,.4)]" : "left-[34px] right-[34px] !rounded-[1px] !bg-[#AC805C]"}`} style={{ top: y, opacity: vista <= 1 ? 1 : 0, transform: vista <= 1 ? "none" : `scaleX(.6) translateY(${k ? 12 : -12}px)` }} />
+        {/* o móvel: moldura de madeira, fundo escuro e sombra por dentro, como no app */}
+        <span aria-hidden className="absolute top-[14px] bottom-[47px] left-0 right-0 rounded-sm border-[7px] border-[#80563C] bg-[#573723] shadow-[inset_0_4px_16px_#00000035] transition-all duration-700" style={{ opacity: movel ? 1 : 0, transform: movel ? "none" : "scale(.94)" }} />
+        {[40 + 84, 176 + 84].map((y, k) => (
+          <span key={y}>
+            {/* prateleira flutuante: só a tábua */}
+            <span aria-hidden className="absolute left-3 right-3 h-[8px] rounded-[3px] bg-[#AC805C] shadow-[0_8px_10px_-4px_rgba(60,40,10,.45)] transition-all duration-700" style={{ top: y, opacity: vista === 0 ? 1 : 0, transform: vista === 0 ? "none" : `scaleX(.7) translateY(${k ? 10 : -10}px)` }} />
+            {/* tábua do móvel: face clara de cima e borda em degradê */}
+            <span aria-hidden className="absolute left-[7px] right-[7px] transition-opacity duration-700" style={{ top: y, opacity: movel ? 1 : 0 }}>
+              <span className="block h-[6px] bg-[#AC805C]" style={{ clipPath: "polygon(3% 0,97% 0,100% 100%,0 100%)" }} />
+              <span className="block h-[12px] rounded-b-sm shadow-[0_5px_7px_-4px_#38251b66]" style={{ background: "linear-gradient(#80563C,#573723)" }} />
+            </span>
+          </span>
         ))}
         {LIVROS_VISTAS.map((l, i) => {
           const p = lugarNaVista(vista, i);
-          const h = p.w * 1.5;
           return (
-            <div key={l.f} className="absolute transition-all duration-[800ms] ease-[cubic-bezier(.3,.9,.3,1)] motion-reduce:transition-none" style={{ left: p.x, top: p.y, width: p.w, height: h, zIndex: 1 }}>
+            <div key={l.f} className="absolute z-[1] transition-all duration-[800ms] ease-[cubic-bezier(.3,.9,.3,1)] motion-reduce:transition-none" style={{ left: p.x, top: p.y, width: p.w, height: p.w * 1.5 }}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={`/capas-semana/${l.f}.webp`} alt={l.t} className="size-full rounded-[4px] object-cover shadow-[0_6px_12px_-5px_rgba(38,50,79,.55)]" loading="eager" decoding="async" />
+              <img src={`/capas-semana/${l.f}.webp`} alt={l.t} className="size-full rounded-[3px] object-cover shadow-[0_6px_12px_-5px_rgba(38,50,79,.55)]" loading="eager" decoding="async" />
               <span className="absolute top-1/2 left-[calc(100%+12px)] w-[200px] -translate-y-1/2 text-left text-[#26324f] transition-opacity duration-500" style={{ opacity: vista === 3 ? 1 : 0, transitionDelay: vista === 3 ? "450ms" : "0ms" }}>
                 <span className="block truncate text-[12px] font-bold">{l.t}</span>
                 <span className="block truncate text-[10.5px] opacity-70">{l.a}</span>
@@ -634,6 +641,7 @@ function Abertura({ comecar, pular }: { comecar: () => void; pular: () => void }
     </div>
   );
 }
+
 
 /** encolhe o desenho do passo para caber no espaço que sobra na tela, para o passeio nunca rolar */
 function CabeNaTela({ children }: { children: ReactNode }) {
