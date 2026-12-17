@@ -695,3 +695,22 @@ html[data-modo="escuro"] img[src*="/brand/wordmark-"]:not([data-fixa]) {
 
 /* telas que precisam do espaço do botão + (ex.: compartilhar) */
 body:has([data-sem-mais]) [data-botao-mais] { display: none; }
+
+
+/* menu inferior em vidro: translúcido, desfoca o que passa por trás e tem brilho na borda */
+.menu-vidro{
+  background:linear-gradient(180deg,rgba(255,255,255,.62),rgba(255,248,244,.42));
+  -webkit-backdrop-filter:blur(22px) saturate(1.8);
+  backdrop-filter:blur(22px) saturate(1.8);
+  border:1px solid rgba(255,255,255,.65);
+  box-shadow:0 10px 30px -10px rgba(56,30,37,.35),0 1px 0 rgba(255,255,255,.8) inset,0 -1px 0 rgba(255,255,255,.25) inset;
+  transform:translateZ(0);
+}
+html[data-modo="escuro"] .menu-vidro{
+  background:linear-gradient(180deg,rgba(60,56,50,.55),rgba(24,22,20,.5));
+  border-color:rgba(255,255,255,.14);
+  box-shadow:0 12px 32px -10px rgba(0,0,0,.7),0 1px 0 rgba(255,255,255,.18) inset;
+}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .menu-vidro{background:var(--color-creme-quente,#f6eadf)}
+}

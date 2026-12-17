@@ -53,7 +53,7 @@ function Item({ a, on }: { a: (typeof ITENS_DA_BARRA)[number]; on: boolean }) {
       aria-current={on ? "page" : undefined}
       aria-label={a.rotulo}
       title={a.rotulo}
-      className={`relative grid h-11 min-w-0 flex-1 place-items-center rounded-full transition-colors ${on ? "bg-[#F1E2E4] text-[#711427] [html[data-modo=escuro]_&]:bg-[#FBDB91] [html[data-modo=escuro]_&]:text-[#0F0E0C]" : "text-cinza hover:bg-papel hover:text-ameixa [html[data-modo=escuro]_&]:text-[#C9C1AE]"}`}
+      className={`relative grid h-11 min-w-0 flex-1 place-items-center rounded-full transition-colors ${on ? "bg-white/60 text-[#711427] shadow-[0_1px_4px_rgba(56,30,37,.15),inset_0_1px_0_rgba(255,255,255,.9)] [html[data-modo=escuro]_&]:bg-[#FBDB91] [html[data-modo=escuro]_&]:text-[#0F0E0C]" : "text-cinza hover:bg-papel hover:text-ameixa [html[data-modo=escuro]_&]:text-[#C9C1AE]"}`}
     >
       {a.icone ? (
         <svg width="24" height="24" viewBox="0 0 24 24" fill={on ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
@@ -73,7 +73,7 @@ export function NavInferior({ ativa }: { ativa: Aba }) {
   const [inicio, estantes, jornada, juntos, voce] = ITENS_DA_BARRA;
   return (
     <>
-    <div className="fixed inset-x-0 bottom-0 z-30 h-[calc(64px+env(safe-area-inset-bottom,0px))] border-t border-linha bg-creme-quente pb-[env(safe-area-inset-bottom,0px)] select-none [transform:translateZ(0)] lg:inset-x-3 lg:bottom-5 lg:mx-auto lg:h-[58px] lg:w-[430px] lg:max-w-[430px] lg:rounded-full lg:border lg:pb-0 lg:shadow-[0_8px_24px_-12px_rgba(56,30,37,.35)] lg:[transform:none]">
+    <div className="menu-vidro fixed inset-x-4 bottom-[calc(10px+env(safe-area-inset-bottom,0px))] z-30 mx-auto h-[60px] max-w-[430px] rounded-full select-none lg:inset-x-3 lg:bottom-5 lg:h-[58px] lg:w-[430px]">
       <nav aria-label="Principal" className="relative mx-auto flex h-full max-w-[430px] items-center gap-1 px-3 lg:px-3">
         <Item a={inicio} on={atual === inicio.id} />
         <Item a={estantes} on={atual === estantes.id} />
