@@ -28,7 +28,7 @@ export function useSegurarLivro(aoSegurar?: (l: LivroSalvo) => void) {
     onPointerCancel: cancelar,
     onContextMenu: (e: { preventDefault: () => void }) => e.preventDefault(),
     onClick: (e: { preventDefault: () => void }) => { if (segurou.current) { e.preventDefault(); segurou.current = false; } },
-    style: { WebkitTouchCallout: "none", touchAction: "manipulation" } as React.CSSProperties,
+    style: { WebkitTouchCallout: "none", WebkitUserSelect: "none", userSelect: "none", touchAction: "manipulation" } as React.CSSProperties,
   });
 }
 
@@ -41,16 +41,18 @@ export function FolhaDoLivro({ livro, acoes, onFechar }: { livro: LivroSalvo; ac
   }, [onFechar]);
   const marcar = acoes.filter((a): a is Extract<AcaoDoMenu, { tipo: "botao" }> => a.tipo === "botao" && a.nome.startsWith("mover para "));
   const resto = acoes.filter((a) => !marcar.includes(a as never));
-  const item = "flex min-h-12 w-full items-center px-4 text-left text-[15px] font-semibold text-ameixa active:bg-papel";
+  const item = "flex min-h-12 w-full items-center gap-3 px-4 text-left text-[14px] font-medium text-ameixa active:bg-papel";
+  const icone = (nome: string) => nome.includes("exemplar") ? "M4 11l8-7 8 7v9H4z M9 20v-6h6v6" : nome.includes("favorit") ? "M12 20S3 14 3 8a5 5 0 0 1 9-2 5 5 0 0 1 9 2c0 6-9 12-9 12z" : nome.includes("remover") ? "M4 6h16 M9 6V3h6v3 M6 6l1 15h10l1-15 M10 10v7 M14 10v7" : nome.includes("avaliar") ? "M12 3l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z" : "M4 19V4h14v16H6a2 2 0 0 1 0-4h12";
+  const simbolo = (nome: string) => <svg aria-hidden width="19" height="19" className="flex-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d={icone(nome)} /></svg>;
   const rotulo = (n: string) => n.replace("mover para ", "").replace(/^lidos$/, "lido").replace(/^quero ler$/, "quero ler");
   return createPortal(
-    <div role="dialog" aria-modal="true" aria-label={`ações de ${tituloLimpo(livro.titulo)}`} className="fixed inset-0 z-[90] flex items-end justify-center bg-black/40" onClick={(e) => { if (e.target === e.currentTarget) onFechar(); }}>
+    <div role="dialog" aria-modal="true" aria-label={`ações de ${tituloLimpo(livro.titulo)}`} onContextMenu={(e) => e.preventDefault()} style={{ WebkitTouchCallout: "none", WebkitUserSelect: "none", userSelect: "none" }} className="fixed inset-0 z-[90] flex items-end justify-center bg-black/40" onClick={(e) => { if (e.target === e.currentTarget) onFechar(); }}>
       <div className="max-h-[82dvh] w-full max-w-[480px] overflow-y-auto rounded-t-[20px] bg-creme pb-[calc(14px+env(safe-area-inset-bottom,0px))] shadow-[0_-10px_30px_#0004]">
         <div className="mx-auto mt-2 h-1 w-9 rounded-full bg-linha" />
         <div className="flex items-center gap-3 px-4 pt-3 pb-2">
           <div className="w-11 flex-none"><CapaDoLivro livro={livro} altura={64} className="!w-full" /></div>
           <div className="min-w-0">
-            <p className="font-revista truncate text-[18px] leading-tight text-ameixa">{tituloLimpo(livro.titulo)}</p>
+            <p className="font-sans font-semibold truncate text-[18px] leading-tight text-ameixa">{tituloLimpo(livro.titulo)}</p>
             <p className="truncate text-[13px] text-cinza">{livro.autor} · {NOME_STATUS[statusDe(livro)]}</p>
           </div>
         </div>
@@ -65,8 +67,8 @@ export function FolhaDoLivro({ livro, acoes, onFechar }: { livro: LivroSalvo; ac
           {resto.map((a) => (
             <li key={a.nome}>
               {a.tipo === "link"
-                ? <Link href={a.href} onClick={onFechar} className={item}>{a.nome}</Link>
-                : <button type="button" onClick={() => { a.onClick(); onFechar(); }} className={`${item} ${a.perigo ? "!text-[#b3261e]" : ""}`}>{a.nome}</button>}
+                ? <Link href={a.href} onClick={onFechar} className={item}>{simbolo(a.nome)}{a.nome}</Link>
+                : <button type="button" onClick={() => { a.onClick(); onFechar(); }} className={`${item} ${a.perigo ? "!text-[#b3261e]" : ""}`}>{simbolo(a.nome)}{a.nome}</button>}
             </li>
           ))}
         </ul>

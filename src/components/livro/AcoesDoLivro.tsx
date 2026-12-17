@@ -63,7 +63,7 @@ function Menu({
           <div className="pb-[max(16px,env(safe-area-inset-bottom))]">
             <div className="flex items-center justify-between border-b border-linha px-4 py-2">
               <span className="text-sm font-semibold">{rotulo}</span>
-              <button type="button" aria-label="Fechar menu" onClick={fechar} className="size-11 rounded-full text-bordo">✕</button>
+              <button type="button" aria-label="Fechar menu" onClick={fechar} className="grid size-9 place-items-center rounded-full border border-linha bg-papel text-bordo focus-visible:outline-2 focus-visible:outline-bordo">✕</button>
             </div>
             <div role="menu">{children(fechar)}</div>
           </div>
@@ -78,12 +78,13 @@ function Menu({
 }
 
 const itemMenu =
-  "flex min-h-11 w-full items-center gap-2.5 px-4 text-left text-[14px] text-ameixa hover:bg-rosa-fundo";
+  "flex min-h-12 w-full items-center gap-3 px-4 text-left text-[14px] text-ameixa hover:bg-rosa-fundo";
 
 function Icone({ d, cheio }: { d: string; cheio?: boolean }) {
   return (
     <svg
       aria-hidden
+      className="flex-none"
       width="19"
       height="19"
       viewBox="0 0 24 24"
@@ -106,19 +107,23 @@ const ICONE = {
   coracao: "M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z",
   compartilhar: "M18 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M6 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M18 22a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M8.6 13.5l6.8 4 M15.4 6.5l-6.8 4",
   mais: "M5 12h.01 M12 12h.01 M19 12h.01",
+  editar: "M12 20h9 M4 16l11-11 4 4-11 11H4v-4z",
+  ficha: "M5 3h14v18H5z M8 8h8 M8 12h8 M8 16h5",
+  juntos: "M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M2 21v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2z M17 4a4 4 0 0 1 0 7 M18 14a5 5 0 0 1 4 5v2",
+  remover: "M4 6h16 M9 6V3h6v3 M6 6l1 15h10l1-15 M10 10v7 M14 10v7",
   seta: "M6 9l6 6 6-6",
 };
 
 const rotuloStatus: Record<string, string> = {
-  quero: "Quero ler",
-  lendo: "Estou lendo",
-  lido: "Já li",
-  pausado: "Pausado",
-  abandonado: "Abandonado",
+  quero: "quero ler",
+  lendo: "lendo agora",
+  lido: "lido",
+  pausado: "pausado",
+  abandonado: "abandonado",
 };
 
 const redondo =
-  "flex size-11 flex-none items-center justify-center rounded-full text-ameixa hover:text-bordo";
+  "flex size-10 flex-none items-center justify-center rounded-full border border-linha text-ameixa hover:text-bordo";
 
 /**
  * A linha de ações do livro: o status (o único botão cheio), as estantes,
@@ -182,16 +187,16 @@ export function AcoesDoLivro({
   }
 
   return (
-    <div className="space-y-3">
+    <div className="flex flex-wrap items-center justify-between gap-2 rounded-[18px] border border-linha bg-papel p-2">
     <div className="flex flex-wrap items-center gap-2">
       {/* o status: o botão principal */}
       <Menu
         rotulo={status ? `status: ${rotuloStatus[status]}. trocar` : "adicionar à estante"}
-        classeBotao="flex h-11 items-center gap-2 rounded-pill bg-bordo pr-4 pl-4 text-[14px] font-semibold text-creme hover:bg-bordo-suave"
+        classeBotao="flex min-h-10 items-center gap-1.5 rounded-pill bg-bordo px-3 text-[14px] font-semibold text-creme hover:bg-bordo-suave"
         botao={
           <>
             <Icone d={ICONE.livro} />
-            {status ? rotuloStatus[status] : "Adicionar"}
+            {status ? rotuloStatus[status] : "adicionar"}
             <Icone d={ICONE.seta} />
           </>
         }
@@ -220,9 +225,9 @@ export function AcoesDoLivro({
         }
       </Menu>
 
-      {status === "lendo" ? <Link href={`/foco?livro=${encodeURIComponent(id)}`} className="flex h-11 items-center gap-2 rounded-pill bg-manteiga px-4 text-[13px] font-semibold text-[#75132c] hover:underline"><Icone d="M12 9v4l3 2 M9 2h6 M12 2v3 M12 5a8 8 0 1 0 0 16 8 8 0 0 0 0-16z"/> Ler agora</Link> : null}
+      {status === "lendo" ? <Link href={`/foco?livro=${encodeURIComponent(id)}`} className="flex h-11 items-center gap-2 rounded-pill bg-manteiga px-4 text-[13px] font-semibold text-[#75132c] hover:underline"><Icone d="M12 9v4l3 2 M9 2h6 M12 2v3 M12 5a8 8 0 1 0 0 16 8 8 0 0 0 0-16z"/> ler agora</Link> : null}
     </div>
-    <div className="flex items-center justify-end gap-1">
+    <div className="flex flex-wrap items-center gap-1">
       <button
         type="button"
         aria-pressed={amei}
@@ -292,13 +297,13 @@ export function AcoesDoLivro({
       <Menu rotulo="mais ações" classeBotao={redondo} botao={<><Icone d={ICONE.mais} /><span className="sr-only">Mais</span></>} alinhar="direita">
         {(fechar) => (
           <>
-            {salvo ? <button type="button" className={itemMenu} onClick={() => { fechar(); onEditarInfo(); }}>Editar informações e gêneros</button> : null}
+            {salvo ? <button type="button" className={itemMenu} onClick={() => { fechar(); onEditarInfo(); }}><Icone d={ICONE.editar} />editar informações e gêneros</button> : null}
             <Link href={`/livro/${id}/avaliar`} onClick={fechar} className={itemMenu}>
-              escrever ou editar a ficha
+              <Icone d={ICONE.ficha} />escrever ou editar a ficha
             </Link>
             {status === "lendo" || status === "quero" ? (
               <Link href={`/co-read/novo?livro=${id}`} onClick={fechar} className={itemMenu}>
-                começar a ler junto
+                <Icone d={ICONE.juntos} />começar a ler junto
               </Link>
             ) : null}
             {salvo ? (
@@ -309,9 +314,9 @@ export function AcoesDoLivro({
                     fechar();
                     onTirar();
                   }}
-                  className={`${itemMenu} text-bordo`}
+                  className={`${itemMenu} border-t border-linha !text-erro`}
                 >
-                  tirar da estante
+                  <Icone d={ICONE.remover} />tirar da estante
                 </button>
               </>
             ) : null}

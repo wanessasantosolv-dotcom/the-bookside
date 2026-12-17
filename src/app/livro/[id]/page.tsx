@@ -430,9 +430,9 @@ export default function LivroPage() {
           </header>
 
           {/* ───── linha 1: capa · o livro · meu capítulo ───── */}
-          <div className="mt-2 grid min-w-0 grid-cols-[minmax(0,1fr)] animate-subir gap-6 lg:mt-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)_minmax(0,2fr)] lg:gap-10">
+          <div className="mt-2 grid min-w-0 grid-cols-[minmax(0,1fr)] animate-subir gap-4 lg:mt-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)_minmax(0,2fr)] lg:gap-10">
             <div className="flex gap-4 lg:contents">
-              <div className="w-[116px] flex-none sm:w-[140px] lg:w-full">
+              <div className="w-[100px] flex-none sm:w-[140px] lg:w-full">
                 {salvo ? (
                   <button
                     type="button"
@@ -465,7 +465,7 @@ export default function LivroPage() {
                   <button
                     type="button"
                     onClick={() => setTrocandoCapa(true)}
-                    className="mt-2 flex min-h-10 w-full items-center justify-center gap-1.5 rounded-pill border border-bege text-[12px] font-semibold text-bordo hover:border-bordo"
+                    className="mt-2 flex min-h-9 w-full items-center justify-center gap-1 rounded-pill border border-bege text-[11px] font-semibold text-bordo hover:border-bordo"
                   >
                     <svg aria-hidden width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                       <path d="M4 7h3l2-3h6l2 3h3v13H4z" />
@@ -478,7 +478,7 @@ export default function LivroPage() {
               <div className="min-w-0 flex-1 lg:pt-1">
                 <h1
                   className={`mt-1 break-words font-display leading-[1.05] font-semibold text-bordo lg:font-revista lg:font-normal lg:text-tinta ${
-                    livro.titulo.length > 50 ? "text-[22px] lg:text-[34px]" : "text-[28px] lg:text-[44px]"
+                    livro.titulo.length > 50 ? "text-[22px] lg:text-[34px]" : "text-[25px] lg:text-[44px]"
                   }`}
                 >
                   {tituloLimpo(livro.titulo)}

@@ -171,6 +171,13 @@ export function ClubeProvedor({ id, children }: { id: string; children: ReactNod
     };
   }, [id, versao]);
 
+  // Enquanto a escolha por sorteio está aberta, todos os membros recebem a mesma rodada.
+  const acompanhandoSorteio = dados?.clube?.escolha === "sorteio" && !dados.livros.some(l => l.estado === "lendo");
+  useEffect(() => {
+    if (!acompanhandoSorteio || !eu) return;
+    const timer = setInterval(() => { if (document.visibilityState === "visible") recarregar(); }, 2000);
+    return () => clearInterval(timer);
+  }, [acompanhandoSorteio, eu, recarregar]);
   const lendoId = dados?.livros.find((l) => l.estado === "lendo")?.id;
   const membroLocal = !!dados?.membros.some((m) => m.usuario_id === eu);
   useEffect(() => { if (lendoId && membroLocal) void sincronizarMinhaEstante(true); }, [lendoId, membroLocal]);

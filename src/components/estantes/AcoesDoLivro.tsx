@@ -111,6 +111,7 @@ export function useAcoesDoLivro() {
             },
           ]
         : []),
+      ...(!l.soNaLista && !l.emprestado ? [{ tipo: "botao" as const, nome: l.possuido ? "desmarcar como meu exemplar" : "marcar como meu exemplar", onClick: () => editarLivro(base(l), { possuido: !l.possuido }) }] : []),
       { tipo: "botao", nome: "remover da biblioteca", perigo: true, onClick: () => setRemovendo(l) },
     ];
   };

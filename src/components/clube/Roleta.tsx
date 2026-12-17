@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { CapaAuto } from "@/components/CapaAuto";
 import type { LivroDoClube } from "@/lib/clubes";
 import { tituloLimpo } from "@/lib/titulo-limpo";
@@ -11,34 +11,35 @@ const FATIAS = ["#ECAABB", "#D5DD76", "#8297D1", "#F1DFA0", "#692536", "#59634F"
  * A roleta do sorteio: fatias nas cores da marca, capas das sugestões e um
  * marcador de página como ponteiro. Gira uma vez e entrega o livro sorteado.
  */
-export function Roleta({ livros, aoSortear }: { livros: LivroDoClube[]; aoSortear: (l: LivroDoClube) => void }) {
+export type SorteioCompartilhado = { ids: string[]; escolhido: string; inicio: number };
+export const DURACAO_SORTEIO = 6000;
+
+export function Roleta({ livros, sorteio, organizo, aoGirar, ocupado }: { livros: LivroDoClube[]; sorteio: SorteioCompartilhado | null; organizo: boolean; aoGirar: () => void; ocupado: boolean }) {
   const n = livros.length;
   const passo = 360 / Math.max(1, n);
   const [rot, setRot] = useState(0);
   const [girando, setGirando] = useState(false);
+  const [duracao, setDuracao] = useState(0);
   const [saiu, setSaiu] = useState<LivroDoClube | null>(null);
-  const fim = useRef<ReturnType<typeof setTimeout> | null>(null);
-  useEffect(() => () => void (fim.current && clearTimeout(fim.current)), []);
+  const chave = sorteio?.inicio;
+  const escolhido = sorteio?.escolhido;
+  const alvo = livros.findIndex(l => l.id === escolhido);
+  const alvoLivro = livros[alvo];
+  useEffect(() => {
+    if (!chave || alvo < 0) { setRot(0); setSaiu(null); setGirando(false); return; }
+    const ang = 360 - (alvo * passo + passo / 2);
+    const restante = chave + DURACAO_SORTEIO - Date.now();
+    if (restante <= 0) { setDuracao(0); setRot(ang); setSaiu(alvoLivro); setGirando(false); return; }
+    setSaiu(null); setGirando(true);
+    setDuracao(Math.max(0, restante - Math.max(50, chave - Date.now()) - 100));
+    const comecar = setTimeout(() => setRot(r => r + 360 * 5 + ((ang - r % 360 + 360) % 360)), Math.max(50, chave - Date.now()));
+    const terminar = setTimeout(() => { setGirando(false); setSaiu(alvoLivro); }, restante);
+    return () => { clearTimeout(comecar); clearTimeout(terminar); };
+    // A rodada só muda quando o organizador publica outro sorteio.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [chave, escolhido, alvo, passo]);
   const fatias = livros.map((_, i) => `${FATIAS[i % FATIAS.length]} ${i * passo}deg ${(i + 1) * passo}deg`).join(", ");
   const comCapa = n <= 10;
-
-  function girar() {
-    if (girando || !n) return;
-    const reduzido = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    const alvo = Math.floor(Math.random() * n);
-    const ang = 360 - (alvo * passo + passo / 2);
-    setRot((r) => r + 360 * 5 + ((((ang - (r % 360)) % 360) + 360) % 360));
-    setGirando(true);
-    setSaiu(null);
-    fim.current = setTimeout(
-      () => {
-        setGirando(false);
-        setSaiu(livros[alvo]);
-        aoSortear(livros[alvo]);
-      },
-      reduzido ? 50 : 4500,
-    );
-  }
 
   return (
     <div className="text-center">
@@ -50,8 +51,8 @@ export function Roleta({ livros, aoSortear }: { livros: LivroDoClube[]; aoSortea
         <div
           role="img"
           aria-label={`Roleta com ${livros.map((l) => l.livro.titulo).join(", ")}`}
-          className="absolute inset-0 overflow-hidden rounded-full motion-safe:transition-transform motion-safe:duration-[4400ms] motion-safe:ease-[cubic-bezier(.15,.7,.18,1)]"
-          style={{ transform: `rotate(${rot}deg)`, background: `conic-gradient(${fatias})` }}
+          className="absolute inset-0 overflow-hidden rounded-full motion-safe:transition-transform motion-safe:duration-[5500ms] motion-safe:ease-[cubic-bezier(.15,.7,.18,1)]"
+          style={{ transform: `rotate(${rot}deg)`, background: `conic-gradient(${fatias})`, transitionDuration: `${duracao}ms` }}
         >
           {livros.map((l, i) => (
             <span key={l.id} className="absolute top-1/2 left-1/2 block" style={{ transform: `rotate(${i * passo + passo / 2}deg)`, width: 0, height: 0 }}>
@@ -72,20 +73,20 @@ export function Roleta({ livros, aoSortear }: { livros: LivroDoClube[]; aoSortea
       <p aria-live="polite" className="mt-5 min-h-6 text-[14px] text-tinta">
         {saiu ? (
           <>
-            Saiu <span className="font-revista text-[18px] text-ameixa">{tituloLimpo(saiu.livro.titulo)}</span>
+            saiu <span className="font-revista text-[18px] text-ameixa">{tituloLimpo(saiu.livro.titulo)}</span>
           </>
         ) : girando ? (
-          "Girando…"
+          "sorteando…"
         ) : null}
       </p>
-      <button
+      {organizo ? <button
         type="button"
-        onClick={girar}
-        disabled={girando || !n}
+        onClick={aoGirar}
+        disabled={girando || ocupado || !n}
         className={`mt-3 inline-flex min-h-11 items-center justify-center rounded-pill px-6 text-[14px] font-semibold disabled:opacity-60 ${saiu ? "border border-bordo/40 text-bordo" : "bg-bordo text-creme"}`}
       >
-        {girando ? "Girando…" : saiu ? "Girar de novo" : "Girar a roleta"}
-      </button>
+        {girando || ocupado ? "sorteando…" : saiu ? "girar de novo" : "girar a roleta"}
+      </button> : !sorteio ? <p className="text-[13px] text-cinza">aguardando quem organiza iniciar o sorteio</p> : null}
     </div>
   );
 }

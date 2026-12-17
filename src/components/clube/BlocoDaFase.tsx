@@ -205,7 +205,7 @@ function irPara(id: string) {
  * é a sua vez. O que ele abre (marcar página, votar, nota…) aparece logo abaixo.
  */
 export function BlocoDaFase({ junto = false, marcos = [], aoMarco }: { junto?: boolean; marcos?: MarcoSpoiler[]; aoMarco?: (m: MarcoSpoiler) => void }) {
-  const { fase, lendo, membros, progresso, eu, organizo } = useClube();
+  const { fase, lendo, membros, progresso, eu, organizo, clube, jeito } = useClube();
   const frases = useFrases();
   const medida = useMedida();
   const vez = useMinhaVez();
@@ -215,6 +215,8 @@ export function BlocoDaFase({ junto = false, marcos = [], aoMarco }: { junto?: b
   useEffect(() => {
     if (window.location.hash === "#minha-acao") setAberto(true);
   }, []);
+  const sorteioAtual = (clube.metas as { sorteioAtual?: { inicio: number } } | null)?.sorteioAtual?.inicio;
+  useEffect(() => { if (fase === "escolher" && jeito === "sorteio" && sorteioAtual) setAberto(true); }, [fase, jeito, sorteioAtual]);
   const livro = fase === "lendo" || fase === "encontro" ? lendo : null;
   const total = livro?.livro.paginas ?? 0;
   const pessoas = membros
@@ -232,9 +234,10 @@ export function BlocoDaFase({ junto = false, marcos = [], aoMarco }: { junto?: b
     ? [
         total ? `${total} páginas` : null,
         escolheu ? `quem escolheu: ${escolheu.usuario_id === eu ? "você" : (nomeCurto(escolheu.pessoa.nome) || "alguém").toLowerCase()}` : null,
-        livro.prazo ? null : `desde ${dia(livro.iniciado_em ?? livro.criado_em)}`,
+        livro.prazo ? `${dia(livro.iniciado_em ?? livro.criado_em)} — ${dia(livro.prazo)}` : `desde ${dia(livro.iniciado_em ?? livro.criado_em)}`,
       ].filter(Boolean).join(" · ")
     : "";
+  const agendado = !!livro?.iniciado_em && livro.iniciado_em.slice(0, 10) > new Date().toLocaleDateString("sv-SE");
   const texto = vez && !("feito" in vez) ? vez.texto.toLowerCase() : "ver detalhes";
   const botao = (
     <button type="button" aria-expanded={fase === "encontro" ? undefined : aberto} onClick={() => (fase === "encontro" ? irPara("encontro") : setAberto((v) => !v))} className="inline-flex min-h-11 items-center gap-2 rounded-pill bg-bordo px-5 text-[14px] font-bold text-creme">
@@ -256,7 +259,7 @@ export function BlocoDaFase({ junto = false, marcos = [], aoMarco }: { junto?: b
             ) : null}
             <p className="flex items-center gap-1.5 pr-8 text-[12px] font-bold text-bordo">
               <Estrela7 className="size-3" />
-              {["lendo agora", fase === "encontro" ? "encontro marcado" : medida?.legenda].filter(Boolean).join(" · ")}
+              {[agendado ? "próxima leitura" : "lendo agora", agendado && livro.iniciado_em ? `começa ${dia(livro.iniciado_em)}` : fase === "encontro" ? "encontro marcado" : medida?.legenda].filter(Boolean).join(" · ")}
             </p>
             <div className="mt-3 flex gap-4">
               <Link href={`/clubes/${livro.clube_id}/livro/${livro.id}`} aria-label={tituloLimpo(livro.livro.titulo)} className="flex-none">

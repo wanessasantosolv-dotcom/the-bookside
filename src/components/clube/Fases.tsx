@@ -10,7 +10,7 @@ import { PainelContextual } from "@/components/PainelContextual";
 import { CapaAuto } from "@/components/CapaAuto";
 import { TrocarCapa } from "@/components/TrocarCapa";
 import { BuscarLivro } from "@/components/clube/BuscarLivro";
-import { Roleta } from "@/components/clube/Roleta";
+import { Roleta, DURACAO_SORTEIO, type SorteioCompartilhado } from "@/components/clube/Roleta";
 import { metasCom, useClube, nomeCurto } from "@/components/clube/Contexto";
 import { Avatares } from "@/components/clube/Pecas";
 import { Avatar } from "@/components/social/Pessoas";
@@ -77,6 +77,28 @@ function LivroGrande({ l, sobre }: { l: LivroDoClube; sobre?: string }) {
       </div>
     </div>
   );
+}
+
+/** Destaque da escolha, também visível para quem acompanha o sorteio. */
+export function LivroEscolhido({ livro, inicio, prazo, legenda = "a próxima leitura" }: { livro: LivroDoClube["livro"]; inicio?: string; prazo?: string; legenda?: string }) {
+  return <section className="relative overflow-hidden rounded-[22px] border border-linha bg-rosa-fundo p-5 text-center text-ameixa">
+    <p className="text-[13px] font-semibold text-bordo">{legenda}</p>
+    <div className="relative mx-auto mt-4 w-[104px]">
+      <span aria-hidden className="absolute -left-9 top-4 text-[28px] text-bordo opacity-60">✦</span>
+      <CapaAuto livro={livro} className="w-full rounded-[5px] shadow-lg" />
+      <span aria-hidden className="absolute -right-8 bottom-4 text-[22px] text-bordo opacity-60">✧</span>
+    </div>
+    <h2 className="mx-auto mt-4 max-w-[340px] break-words font-sans text-[23px] font-semibold leading-tight">{tituloLimpo(livro.titulo)}</h2>
+    <p className="mt-1 text-[13px] text-cinza">{livro.autor}</p>
+    {inicio && prazo ? <p className="mt-3 inline-flex rounded-full bg-papel px-4 py-2 text-[13px] font-semibold text-bordo">{dia(inicio)} — {dia(prazo)}</p> : null}
+  </section>;
+}
+function DatasDaLeitura({ inicio, prazo, aoInicio, aoPrazo }: { inicio: string; prazo: string; aoInicio: (v: string) => void; aoPrazo: (v: string) => void }) {
+  const classe = "mt-1 h-12 w-full min-w-0 rounded-xl border border-linha bg-papel px-3 text-[14px] text-tinta";
+  return <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+    <label className="min-w-0"><span className={rotulo}>data de início</span><input type="date" required value={inicio} min={daquiA(0)} onChange={e => aoInicio(e.target.value)} className={classe} /></label>
+    <label className="min-w-0"><span className={rotulo}>data de término</span><input type="date" required value={prazo} min={inicio || daquiA(0)} onChange={e => aoPrazo(e.target.value)} className={classe} /></label>
+  </div>;
 }
 
 /** Até quando ler: uma data, ou sem data para terminar (vazio). */
@@ -262,8 +284,16 @@ export function FaseEscolher() {
   const maisVotos = Math.max(0, ...sugeridos.map((l) => l.votos.length));
   const empatados = etapa && maisVotos > 0 ? sugeridos.filter((l) => l.votos.length === maisVotos) : [];
   const [escolhido, setEscolhido] = useState<string | null>(null);
-  const [sorteado, setSorteado] = useState(false);
+  const sorteioSalvo = (clube.metas as { sorteioAtual?: SorteioCompartilhado } | null)?.sorteioAtual ?? null;
   const [prazo, setPrazo] = useState(daquiA(30));
+  const [inicio, setInicio] = useState(daquiA(0));
+  const datasValidas = !!inicio && !!prazo && inicio >= hojeIso && prazo >= inicio;
+  const mudarInicio = (v: string) => { setInicio(v); if (v > prazo) setPrazo(v); };
+  const datas = <DatasDaLeitura inicio={inicio} prazo={prazo} aoInicio={mudarInicio} aoPrazo={setPrazo} />;
+  const [agora, setAgora] = useState(() => Date.now());
+  const sorteio = sorteioSalvo && Array.isArray(sorteioSalvo.ids) && sugeridos.some(l => l.id === sorteioSalvo.escolhido) && sorteioSalvo.ids.every(id => sugeridos.some(l => l.id === id)) ? sorteioSalvo : null;
+  const sorteado = !!sorteio && agora >= sorteio.inicio + DURACAO_SORTEIO;
+  useEffect(() => { setAgora(Date.now()); if (!sorteio) return; const timer = setTimeout(() => setAgora(Date.now()), Math.max(0, sorteio.inicio + DURACAO_SORTEIO - Date.now()) + 50); return () => clearTimeout(timer); }, [sorteio?.inicio]);
   // "escolher outro livro direto": primeiro o livro, depois até quando ler
   const [direto, setDireto] = useState<LivroDoClube["livro"] | null>(null);
   const [ocupado, setOcupado] = useState(false);
@@ -271,7 +301,7 @@ export function FaseEscolher() {
   const feitas = useConsulta(() => minhasSugestoesNoMes(clube.id), [clube.id, sugeridos.length]);
   const restam = clube.limite_sugestoes && feitas.dados !== undefined ? Math.max(0, clube.limite_sugestoes - feitas.dados) : null;
   const nome = (id: string | null) => nomeCurto(membros.find((m) => m.usuario_id === id)?.pessoa.nome) || "alguém";
-  const alvo = sugeridos.find((l) => l.id === (escolhido ?? sugeridos[0]?.id)) ?? null;
+  const alvo = sugeridos.find((l) => l.id === (jeito === "sorteio" && sorteio ? sorteio.escolhido : escolhido ?? (empatados[0]?.id || sugeridos[0]?.id))) ?? null;
   // rodízio: o livro da pessoa da vez é o que começa
   const daVez = jeito === "rodizio" && rodizio.vez ? rodizio.escolhas.get(rodizio.vez.usuario_id) ?? null : null;
   const minha = eu ? rodizio.escolhas.get(eu) : undefined;
@@ -302,21 +332,33 @@ export function FaseEscolher() {
     }
   }
 
+  async function girarSorteio() {
+    if (!organizo || ocupado || sugeridos.length < 2 || (sorteio && !sorteado)) return;
+    setOcupado(true); setErro(null);
+    try {
+      const ids = sugeridos.map(l => l.id);
+      const resultado: SorteioCompartilhado = { ids, escolhido: ids[Math.floor(Math.random() * ids.length)], inicio: Date.now() + 3000 };
+      await editarClube(clube.id, { metas: metasCom(clube, "sorteioAtual", resultado) });
+      recarregar();
+    } catch { setErro("não deu para iniciar o sorteio. tente de novo."); }
+    finally { setOcupado(false); }
+  }
+
   async function comecar(l = alvo) {
-    if (!l) return;
+    if (!l || !datasValidas || ocupado) return;
     setOcupado(true);
     setErro(null);
     try {
-      await comecarLeitura(clube.id, l.id, prazo || null);
+      await comecarLeitura(clube.id, l.id, prazo, inicio);
       // a próxima rodada começa de novo pelas sugestões
-      if ((clube.metas as { votacao?: unknown } | null)?.votacao) await editarClube(clube.id, { metas: metasCom(clube, "votacao", null) }).catch(() => {});
+      if ((clube.metas as { votacao?: unknown } | null)?.votacao || sorteioSalvo) await editarClube(clube.id, { metas: { ...metasCom(clube, "votacao", null), sorteioAtual: null } }).catch(() => {});
       if (jeito === "sorteio" && sorteado)
         await publicarAtividade({
           tipo: "clube",
           livro: l.livro,
           texto: `sorteou a próxima leitura: ${tituloLimpo(l.livro.titulo)}`,
           clube_id: clube.id,
-          sorteio: { ids: sugeridos.map((x) => x.id), escolhido: l.id },
+          sorteio: { ids: sorteio?.ids ?? sugeridos.map((x) => x.id), escolhido: l.id },
         }).catch(() => {});
       recarregar();
     } catch {
@@ -326,12 +368,12 @@ export function FaseEscolher() {
   }
 
   async function comecarDireto() {
-    if (!direto) return;
+    if (!direto || !datasValidas || ocupado) return;
     setOcupado(true);
     setErro(null);
     try {
-      await escolherLivroDaVez(clube.id, direto, prazo || null);
-      if ((clube.metas as { votacao?: unknown } | null)?.votacao) await editarClube(clube.id, { metas: metasCom(clube, "votacao", null) }).catch(() => {});
+      await escolherLivroDaVez(clube.id, direto, prazo, inicio);
+      if ((clube.metas as { votacao?: unknown } | null)?.votacao || sorteioSalvo) await editarClube(clube.id, { metas: { ...metasCom(clube, "votacao", null), sorteioAtual: null } }).catch(() => {});
       recarregar();
     } catch {
       setErro("Não deu para começar a leitura. Tente de novo.");
@@ -342,19 +384,10 @@ export function FaseEscolher() {
   if (direto)
     return (
       <Cartao>
-        <p className={rotulo}>Próxima leitura</p>
-        <div className="mt-3 flex items-center gap-4">
-          <CapaAuto livro={direto} className="h-[108px] w-[72px] flex-none rounded-[4px] shadow-sm" />
-          <div className="min-w-0">
-            <h2 className="font-revista text-[24px] leading-tight text-ameixa">{direto.titulo}</h2>
-            <p className="mt-0.5 text-[13px] text-cinza">{direto.autor}</p>
-          </div>
-        </div>
-        <div className="mt-5">
-          <AteQuando valor={prazo} aoMudar={setPrazo} />
-        </div>
-        <button type="button" disabled={ocupado} onClick={comecarDireto} className={`${botao} mt-4`}>
-          {ocupado ? "Começando…" : "Começar a leitura"}
+        <LivroEscolhido livro={direto} inicio={inicio} prazo={prazo} />
+        <div className="mt-4">{datas}</div>
+        <button type="button" disabled={ocupado || !datasValidas} onClick={comecarDireto} className={`${botao} mt-4`}>
+          {ocupado ? "salvando…" : "confirmar leitura"}
         </button>
         <button type="button" disabled={ocupado} onClick={() => (setDireto(null), setErro(null), setBuscando("escolher"))} className={`${link} mt-1`}>
           Trocar livro
@@ -416,8 +449,8 @@ export function FaseEscolher() {
 
         {organizo && daVez && !buscando ? (
           <div className="mt-5 border-t border-linha pt-4">
-            <AteQuando valor={prazo} aoMudar={setPrazo} />
-            <button type="button" disabled={ocupado} onClick={() => comecar(daVez)} className={`${botao} mt-3`}>
+            {datas}
+            <button type="button" disabled={ocupado || !datasValidas} onClick={() => comecar(daVez)} className={`${botao} mt-3`}>
               {ocupado ? "Começando…" : `Começar ${daVez.livro.titulo}`}
             </button>
           </div>
@@ -554,15 +587,10 @@ export function FaseEscolher() {
           )}
         </div>
       ) : null}
-      {organizo && jeito === "sorteio" && sugeridos.length >= 2 && !buscando ? (
+      {jeito === "sorteio" && sugeridos.length >= 2 && !buscando ? (
         <div className="mt-5 border-t border-linha pt-5">
-          <Roleta
-            livros={sugeridos}
-            aoSortear={(l) => {
-              setEscolhido(l.id);
-              setSorteado(true);
-            }}
-          />
+          <Roleta livros={sorteio ? sorteio.ids.map(id => sugeridos.find(l => l.id === id)!) : sugeridos} sorteio={sorteio} organizo={organizo} aoGirar={() => void girarSorteio()} ocupado={ocupado} />
+          {!organizo && sorteado && alvo ? <div className="mt-4"><LivroEscolhido livro={alvo.livro} legenda="o livro sorteado" /><p className="mt-2 text-center text-[13px] text-cinza">aguardando a confirmação das datas</p></div> : null}
         </div>
       ) : null}
       {organizo && alvo && !buscando && etapa !== "sugestoes" && (jeito !== "sorteio" || sorteado || sugeridos.length === 1) ? (
@@ -585,15 +613,10 @@ export function FaseEscolher() {
               </div>
             </div>
           ) : null}
-          <p className="text-[13px] text-tinta">
-            {jeito === "votacao" ? "Mais votado: " : jeito === "sorteio" ? (sorteado ? "A roleta escolheu: " : "Única sugestão: ") : "Escolhido: "}
-            <b className="font-semibold">{tituloLimpo(alvo.livro.titulo)}</b>
-          </p>
-          <div className="mt-3">
-            <AteQuando valor={prazo} aoMudar={setPrazo} />
-          </div>
-          <button type="button" disabled={ocupado} onClick={() => comecar()} className={`${botao} mt-3`}>
-            {ocupado ? "Começando…" : jeito === "votacao" ? "Fechar votação e começar" : "Começar a leitura"}
+          <LivroEscolhido livro={alvo.livro} inicio={inicio} prazo={prazo} legenda={jeito === "sorteio" && sorteado ? "o livro sorteado" : "a próxima leitura"} />
+          <div className="mt-4">{datas}</div>
+          <button type="button" disabled={ocupado || !datasValidas} onClick={() => comecar()} className={`${botao} mt-3`}>
+            {ocupado ? "salvando…" : jeito === "votacao" ? "fechar votação e confirmar" : "confirmar leitura"}
           </button>
         </div>
       ) : null}
