@@ -355,7 +355,7 @@ export function PerfilEditorial({
   return (
     <div className="min-h-dvh bg-[var(--papel)] pb-12 text-[var(--tinta)]">
       <div className="mx-auto w-full max-w-[1120px] lg:px-10">
-        <header className="box-content flex h-14 items-center justify-between gap-2 pt-[env(safe-area-inset-top)] pr-2 pl-5 lg:box-border lg:h-20 lg:px-0 lg:pt-0">
+        <header data-topo-proprio className="box-content flex h-14 items-center justify-between gap-2 pt-[env(safe-area-inset-top)] pr-2 pl-5 lg:box-border lg:h-20 lg:px-0 lg:pt-0">
           <span className="flex min-w-0 flex-1 items-center gap-2.5">
             {!proprio ? <Voltar padrao="/comunidade" className="-ml-2 flex min-h-11 flex-none items-center px-2 text-[15px] font-semibold text-[var(--acc)]" /> : <span className="text-[20px] font-medium tracking-[-.02em] lg:text-[26px]">perfil</span>}
           </span>

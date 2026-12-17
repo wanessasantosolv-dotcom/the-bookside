@@ -32,7 +32,7 @@ export function AppShell({
     <div
       style={style}
       className={`min-h-dvh lg:bg-creme lg:[--altura-menu:90px] lg:[--topo:76px] ${
-        menuCelular ? "[--altura-menu:calc(72px+env(safe-area-inset-bottom,0px))]" : ""
+        menuCelular ? "[--altura-menu:calc(72px+var(--menu-baixo))]" : ""
       } ${className}`}
     >
       {/* o conteúdo rola por baixo do relógio do celular: uma faixa lisa segura */}
@@ -41,7 +41,7 @@ export function AppShell({
       <TourApp />
       <VigiaNovidades />
       <VigiaGeneros />
-      <main className="relative mx-auto flex min-h-dvh w-full max-w-[720px] flex-col bg-creme text-ameixa sm:border-x sm:border-linha lg:max-w-none lg:border-x-0">
+      <main className="topo-seguro relative mx-auto flex min-h-dvh w-full max-w-[720px] flex-col bg-creme text-ameixa sm:border-x sm:border-linha lg:max-w-none lg:border-x-0">
         <FaixaImportacao />
         <div data-marca-computador className="mx-auto hidden h-[76px] w-full max-w-[1120px] flex-none items-center px-8 lg:flex lg:justify-between">
           <Link href="/inicio" aria-label="the bookside · início">

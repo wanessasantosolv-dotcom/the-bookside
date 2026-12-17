@@ -461,7 +461,7 @@ export default function ImportarPage() {
 
   return (
     <TelaApp aba="estantes">
-      <div className="flex flex-1 flex-col px-5 pt-[calc(env(safe-area-inset-top,0px)+8px)] pb-10 lg:px-0 lg:pt-0">
+      <div data-topo-proprio className="flex flex-1 flex-col px-5 pt-[calc(env(safe-area-inset-top,0px)+8px)] pb-10 lg:px-0 lg:pt-0">
         {doCadastro ? (
           <div className="flex items-center justify-between">
             <Link href="/criar-perfil/estante" className="-ml-2 flex min-h-11 items-center px-2 text-[13px] font-semibold text-bordo">‹ voltar</Link>

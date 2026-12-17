@@ -2,7 +2,7 @@
 
 import { MarcaLido } from "@/components/listas/Lidos";
 import Link from "next/link";
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { corDoLivro } from "@/lib/cores";
 import { useCapaDoLivro } from "@/lib/catalogo";
 import { tintaSobre, useCorDaCapa } from "@/lib/corDaCapa";
@@ -465,6 +465,19 @@ export function MenuDeAcoes({
 }) {
   const [aberto, setAberto] = useState(false);
   const caixa = useRef<HTMLDivElement>(null);
+  const lista = useRef<HTMLUListElement>(null);
+  const [ajuste, setAjuste] = useState({ x: 0, acima: false });
+  // o menu se encaixa na tela: não sai pelas laterais e abre para cima quando falta espaço embaixo
+  useLayoutEffect(() => {
+    if (!aberto) return setAjuste({ x: 0, acima: false });
+    const el = lista.current, ancora = caixa.current;
+    if (!el || !ancora) return;
+    const r = el.getBoundingClientRect(), a = ancora.getBoundingClientRect();
+    const W = window.innerWidth, H = window.innerHeight;
+    const x = r.left < 8 ? 8 - r.left : r.right > W - 8 ? W - 8 - r.right : 0;
+    const menuDeBaixo = 110; // o menu flutuante do app
+    setAjuste({ x, acima: r.bottom > H - menuDeBaixo && a.top - r.height - 8 > 8 });
+  }, [aberto]);
   useEffect(() => {
     if (!aberto) return;
     const fora = (e: MouseEvent) => {
@@ -498,7 +511,7 @@ export function MenuDeAcoes({
         {semTexto ? null : <span className="hidden lg:inline">gerenciar</span>}
       </button>
       {aberto ? (
-        <ul role="menu" className={`absolute top-full right-0 z-30 mt-1 min-w-[200px] rounded-[8px] border border-linha bg-papel py-1.5 shadow-[0_10px_28px_-14px_rgba(43,20,32,.4)] ${semTexto ? "" : "lg:right-auto lg:left-0"}`}>
+        <ul ref={lista} role="menu" style={ajuste.x ? { transform: `translateX(${ajuste.x}px)` } : undefined} className={`absolute ${ajuste.acima ? "bottom-full mb-1" : "top-full mt-1"} right-0 z-30 min-w-[200px] max-w-[calc(100vw-16px)] rounded-[8px] border border-linha bg-papel py-1.5 shadow-[0_10px_28px_-14px_rgba(43,20,32,.4)] ${semTexto ? "" : "lg:right-auto lg:left-0"}`}>
           {acoes.map((a) => (
             <li key={a.nome} role="none">
               {a.tipo === "link" ? (

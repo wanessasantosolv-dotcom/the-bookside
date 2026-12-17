@@ -365,7 +365,7 @@ export function Painel({ nome, versao, corInicial, corDaCapa, impedido, arrastar
       </div>
       : null}
       {/* os botões ficam sempre à mão, acima do menu */}
-      <div className={`sticky z-10 -mx-5 mt-1 flex-none bg-creme px-5 pt-2 pb-2 ${naPagina ? "bottom-[var(--altura-menu,0px)]" : "bottom-0"}`}>
+      <div className={`sticky z-10 -mx-5 mt-1 flex-none bg-creme px-5 pt-2 ${naPagina ? "bottom-[var(--altura-menu,0px)] pb-2" : "bottom-0 pb-[max(8px,env(safe-area-inset-bottom,0px))]"}`}>
       {acoes}
       </div>
     </>

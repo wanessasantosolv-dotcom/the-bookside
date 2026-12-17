@@ -112,7 +112,7 @@ function Compartilhar() {
   }
 
   return (
-    <div data-rodape-acao data-sem-mais className="mx-auto flex h-[calc(100dvh-var(--altura-menu,0px))] min-h-0 w-full max-w-[460px] flex-none flex-col px-4 pt-[max(8px,env(safe-area-inset-top))] pb-2 font-sans text-ameixa lg:h-[calc(100dvh-var(--altura-menu,0px)-76px)] lg:max-w-[760px] lg:pt-2">
+    <div data-topo-proprio data-rodape-acao data-sem-mais className="mx-auto flex h-[calc(100dvh-var(--altura-menu,0px))] min-h-0 w-full max-w-[460px] flex-none flex-col px-4 pt-[max(8px,env(safe-area-inset-top))] pb-2 font-sans text-ameixa lg:h-[calc(100dvh-var(--altura-menu,0px)-76px)] lg:max-w-[760px] lg:pt-2">
       <header className="flex shrink-0 items-center justify-between gap-3">
         <Voltar padrao="/numeros" className="flex min-h-11 items-center text-[15px] font-semibold text-bordo" />
         <h1 className="text-[20px] font-bold tracking-[-.02em]">compartilhar</h1>

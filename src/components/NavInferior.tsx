@@ -73,7 +73,7 @@ export function NavInferior({ ativa }: { ativa: Aba }) {
   const [inicio, estantes, jornada, juntos, voce] = ITENS_DA_BARRA;
   return (
     <>
-    <div className="menu-vidro fixed inset-x-4 bottom-[calc(10px+env(safe-area-inset-bottom,0px))] z-30 mx-auto h-[60px] max-w-[430px] rounded-full select-none lg:inset-x-3 lg:bottom-5 lg:h-[58px] lg:w-[430px]">
+    <div className="menu-vidro fixed inset-x-4 bottom-[var(--menu-baixo)] z-30 mx-auto h-[60px] max-w-[430px] rounded-full select-none lg:inset-x-3 lg:bottom-5 lg:h-[58px] lg:w-[430px]">
       <nav aria-label="Principal" className="relative mx-auto flex h-full max-w-[430px] items-center gap-1 px-3 lg:px-3">
         <Item a={inicio} on={atual === inicio.id} />
         <Item a={estantes} on={atual === estantes.id} />

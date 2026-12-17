@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
+import { FundoDaTela } from "@/components/FundoDaTela";
 import { useHidratado } from "@/components/PerfilHidratacao";
 import { usePerfil } from "@/lib/perfil-store";
 
@@ -29,6 +30,7 @@ export default function AbrindoPage() {
 
   return (
     <div className="min-h-dvh bg-mesa lg:bg-bordo">
+      <FundoDaTela />
       <main className="mx-auto flex min-h-dvh w-full max-w-[430px] flex-col bg-bordo px-6 pt-[env(safe-area-inset-top)] pb-[max(28px,env(safe-area-inset-bottom))] text-creme lg:max-w-[980px] lg:justify-center lg:py-16">
         <div className="flex flex-1 flex-col items-center justify-center gap-9 lg:flex-none lg:gap-14">
           <div aria-hidden className="flex h-[132px] items-end gap-[5px] rounded-[5px] border-b-[10px] border-[#c98a5e] px-[18px]">

@@ -109,7 +109,7 @@ function Abertura({ emAndamento, temResultado, comecar, continuar, recomecar }: 
   const tratamento = usePerfil((s) => s.tratamento);
   return (
     <main className="flex min-h-dvh flex-col bg-creme font-sans text-ameixa">
-      <header className="mx-auto flex h-14 w-full max-w-[600px] flex-none items-center px-3 pt-[env(safe-area-inset-top)]">
+      <header className="mx-auto box-content flex h-14 w-full max-w-[600px] flex-none items-center px-3 pt-[env(safe-area-inset-top)]">
         <Link href="/descobrir" className="flex min-h-11 items-center px-2 text-[14px] font-semibold text-bordo">
           ‹ sair
         </Link>
@@ -237,7 +237,7 @@ function Fluxo() {
 
   return (
     <main className="flex min-h-dvh flex-col bg-creme font-sans text-ameixa">
-      <header className="mx-auto flex h-14 w-full max-w-[600px] flex-none items-center justify-between gap-3 px-3 pt-[env(safe-area-inset-top)]">
+      <header className="mx-auto box-content flex h-14 w-full max-w-[600px] flex-none items-center justify-between gap-3 px-3 pt-[env(safe-area-inset-top)]">
         {desempate || e.indice > 0 ? (
           <button type="button" onClick={() => !ocupado.current && (desempate ? voltarDoDesempate() : irPara(e.indice - 1))} className="min-h-11 flex-none px-2 text-[14px] font-semibold text-bordo">
             ‹ voltar

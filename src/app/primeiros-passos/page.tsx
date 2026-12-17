@@ -16,7 +16,7 @@ export default function PrimeirosPassosPage() {
   const { passos, feitos } = usePassos();
   return (
     <TelaApp aba="inicio">
-      <div className="px-5 pt-[calc(env(safe-area-inset-top,0px)+12px)] pb-10 lg:px-0">
+      <div data-topo-proprio className="px-5 pt-[calc(env(safe-area-inset-top,0px)+12px)] pb-10 lg:px-0">
         <Voltar padrao="/" className="text-[14px] font-semibold text-bordo" />
         <h1 className="font-revista mt-3 text-[32px] leading-tight text-bordo">primeiros <i>passos</i></h1>
         <p className="mt-1.5 text-[14px] text-cinza">{feitos} de {passos.length} feitos. Leva poucos minutos.</p>

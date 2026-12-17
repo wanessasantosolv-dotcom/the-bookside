@@ -115,7 +115,7 @@ function Escolha({ inicial }: { inicial: string[] }) {
   return (
     <TelaApp aba="perfil">
       <div className="mx-auto flex w-full max-w-[640px] flex-1 flex-col lg:mx-0 lg:max-w-[720px]">
-        <header className="flex items-center justify-between px-6 pt-[calc(env(safe-area-inset-top,0px)+8px)] lg:px-0 lg:pt-2">
+        <header data-topo-proprio className="flex items-center justify-between px-6 pt-[calc(env(safe-area-inset-top,0px)+8px)] lg:px-0 lg:pt-2">
           <Voltar
             padrao="/perfil"
             rotulo="perfil"

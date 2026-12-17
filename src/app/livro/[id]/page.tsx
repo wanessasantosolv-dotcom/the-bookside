@@ -419,7 +419,7 @@ export default function LivroPage() {
   return (
     <AppShell aba="estantes">
       <div aria-hidden className="pointer-events-none fixed inset-x-0 top-0 z-[15] h-[env(safe-area-inset-top)] bg-creme lg:hidden" />
-      <div className="flex min-w-0 flex-1 flex-col pt-[env(safe-area-inset-top)] lg:bg-jornal lg:pt-0">
+      <div data-topo-proprio className="flex min-w-0 flex-1 flex-col pt-[env(safe-area-inset-top)] lg:bg-jornal lg:pt-0">
         <div className="mx-auto w-full min-w-0 max-w-[1180px] px-4 pb-12 sm:px-6 lg:px-12 lg:pt-6">
           <header className="flex items-center justify-between pt-2 lg:pt-0">
             {/* volta para a tela de onde a pessoa veio; aberto direto pelo link, vai para a estante */}

@@ -152,7 +152,7 @@ function Foco(){
   const perdido=<button type="button" onClick={()=>{if(window.confirm("descartar a sessão?"))descartar();}} className={cheio}>descartar a sessão</button>;
   return <div style={(dia?VARS_DIA:VARS_NOITE) as React.CSSProperties} className="fixed inset-0 z-50 overflow-x-hidden overflow-y-auto font-sans text-[color:var(--fc-texto)]" onPointerDown={()=>{if(correndo&&!controles)setTimeout(()=>setControles(true),0);}}>
     <CeuFoco dia={dia}/>
-    <div className="relative mx-auto flex min-h-dvh w-full max-w-[480px] flex-col px-5 pt-[max(8px,env(safe-area-inset-top))] pb-[max(16px,env(safe-area-inset-bottom))] lg:grid lg:max-w-[1120px] lg:grid-cols-[minmax(0,1.12fr)_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:gap-x-12 lg:px-10 lg:py-8">
+    <div data-topo-proprio className="relative mx-auto flex min-h-dvh w-full max-w-[480px] flex-col px-5 pt-[max(8px,env(safe-area-inset-top))] pb-[max(16px,env(safe-area-inset-bottom))] lg:grid lg:max-w-[1120px] lg:grid-cols-[minmax(0,1.12fr)_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:gap-x-12 lg:px-10 lg:py-8">
       <header className={`relative z-10 flex h-12 w-full flex-none items-center justify-between gap-2 lg:col-span-2 lg:mb-5 ${visivel}`}>
         <Link href="/inicio" onClick={pausar} aria-label="Sair do foco" className="grid size-10 flex-none place-items-center rounded-full border border-[var(--fc-lin)] bg-[var(--fc-card)]"><Icone d="M15 18l-6-6 6-6"/></Link>
         <h1 className="flex flex-1 items-center gap-2 font-revista text-[23px] italic tracking-tight text-[var(--fc-acento)]">modo foco <svg aria-hidden viewBox="0 0 24 24" className="size-4" fill="currentColor"><polygon points="12,.5 14.73,6.32 20.99,4.83 18.14,10.6 23.21,14.56 16.93,15.93 16.99,22.36 12,18.3 7.01,22.36 7.07,15.93 .79,14.56 5.86,10.6 3.01,4.83 9.27,6.32"/></svg></h1>
@@ -233,7 +233,7 @@ function Foco(){
       </div>
     </div>
     {sessoes?<div role="dialog" aria-label="Suas sessões" className="fixed inset-0 z-20 overflow-y-auto bg-[var(--fc-bg)] text-[var(--fc-texto)]">
-      <div className="mx-auto max-w-[940px] px-5 pt-[max(8px,env(safe-area-inset-top))] pb-[max(32px,env(safe-area-inset-bottom))] lg:px-10 lg:pt-8">
+      <div data-topo-proprio className="mx-auto max-w-[940px] px-5 pt-[max(8px,env(safe-area-inset-top))] pb-[max(32px,env(safe-area-inset-bottom))] lg:px-10 lg:pt-8">
         <header className="mb-4 flex min-h-12 items-center justify-between gap-3">
           <button type="button" autoFocus aria-label="Voltar ao foco" onClick={()=>setSessoes(false)} className="grid size-10 flex-none place-items-center rounded-full border border-[var(--fc-lin)] bg-[var(--fc-card)]"><Icone d="M15 18l-6-6 6-6"/></button>
           <h2 className="flex-1 font-revista text-[26px] italic text-[var(--fc-acento)]">meu tempo de leitura</h2>

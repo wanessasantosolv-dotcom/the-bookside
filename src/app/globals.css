@@ -117,6 +117,8 @@ html {
   overscroll-behavior-y: none;
   /* altura do menu inferior fixo (o AppShell define quando ele aparece) */
   --altura-menu: 0px;
+  /* o menu de baixo flutua rente ao indicador do iPhone, sem subir a barra inteira */
+  --menu-baixo: max(12px, calc(env(safe-area-inset-bottom, 0px) - 14px));
   /* o que ocupa o alto das telas (a marca, no computador; o AppShell define) */
   --topo: 0px;
 }
@@ -746,3 +748,8 @@ html[data-modo=escuro] [data-descubra=foco] > div + div > span { background: #FB
 html[data-modo=escuro] .foco-tela { background: #681027; border-color: #120a0e; }
 html[data-modo=escuro] .foco-hora { color: #FBDB91; }
 body:has([data-sem-mais]) [data-botao-mais] { display: none; }
+
+/* celular: o conteúdo das telas principais não fica sob o relógio do iPhone. Quem já cuida do topo marca data-topo-proprio */
+@media (max-width: 1023.98px) {
+  main.topo-seguro:not(:has([data-topo-proprio], [data-topo-inicial])) { padding-top: env(safe-area-inset-top, 0px); }
+}
