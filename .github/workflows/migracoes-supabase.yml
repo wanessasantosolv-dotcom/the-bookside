@@ -1,0 +1,56 @@
+name: Migrações do Supabase
+
+on:
+  workflow_dispatch:
+    inputs:
+      ambiente:
+        description: Banco Supabase de destino
+        type: choice
+        options:
+          - homologação
+          - produção
+        default: homologação
+        required: true
+      operacao:
+        description: Listar as migrações pendentes ou aplicar o SQL
+        type: choice
+        options:
+          - planejar
+          - aplicar
+        default: planejar
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  validar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validar ambiente e branch
+        env:
+          AMBIENTE: ${{ inputs.ambiente }}
+        run: |
+          if [[ "$AMBIENTE" == "produção" && "$GITHUB_REF" != "refs/heads/main" ]]; then
+            echo "::error::Produção só pode ser executada na main."
+            exit 1
+          fi
+
+  migrar:
+    needs: validar
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: ${{ inputs.ambiente }}
+    concurrency:
+      group: migracoes-supabase-${{ inputs.ambiente }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Executar migrações versionadas
+        env:
+          AMBIENTE: ${{ inputs.ambiente }}
+          OPERACAO: ${{ inputs.operacao }}
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: python3 scripts/migrar-supabase.py "$AMBIENTE" "$OPERACAO"
