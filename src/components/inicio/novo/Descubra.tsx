@@ -123,11 +123,11 @@ const ITENS: Item[] = [
     id: "caderno", href: "/caderno", titulo: "Seu caderninho de leitura", texto: "Capa, páginas e etiquetas do seu jeito para guardar memórias de cada livro.", cta: "abrir o caderninho",
     fundo: "linear-gradient(160deg,#F2C14E,#F6DD94)", claro: true,
     arte: (
-      <div className="relative h-full w-full bg-[#E9E4D6]">
+      <div className="relative h-full w-full">
         {[["mês", "#C9D0EE", 18], ["lidos", "#F2DB9A", 58], ["quero ler", "#D4DC8C", 98]].map(([t, c, y], k) => (
           <span key={t as string} className="absolute left-1/2 ml-[62px] flex h-[38px] w-[20px] items-center justify-center rounded-r-[4px] text-[8px] font-semibold text-[#4d1526] [writing-mode:vertical-rl]" style={{ top: y as number, background: c as string, boxShadow: "1px 2px 3px #2a0b1530", zIndex: 0, animationDelay: `${k * 0.1}s` }}>{t}</span>
         ))}
-        <div className="absolute top-3 bottom-[-14px] left-1/2 z-[1] w-[124px] -translate-x-1/2 -rotate-2 rounded-[4px_9px_9px_4px] bg-[#75132C] bg-[repeating-linear-gradient(90deg,rgba(255,255,255,.07)_0_2px,transparent_2px_9px)] shadow-[0_14px_22px_-10px_rgba(40,10,25,.7)]">
+        <div className="absolute top-3 bottom-1.5 left-1/2 z-[1] w-[124px] -translate-x-1/2 -rotate-2 rounded-[4px_9px_9px_4px] bg-[#75132C] bg-[repeating-linear-gradient(90deg,rgba(255,255,255,.07)_0_2px,transparent_2px_9px)] shadow-[0_14px_22px_-10px_rgba(40,10,25,.7)]">
           <span aria-hidden className="absolute top-3 bottom-3 -left-[7px] w-[12px] bg-[radial-gradient(circle,#2f2a27_0_2.2px,#C9A24B_2.6px_3.6px,transparent_4px)] bg-[length:12px_15px]" />
           <span className="font-accent absolute inset-x-3 top-8 bg-[#F6F0E5] px-2 py-3.5 text-center text-[13px] leading-tight text-[#75132C] italic shadow-sm outline outline-1 -outline-offset-4 outline-[#75132C]/40">meu caderninho<b className="font-revista mt-0.5 block text-[24px] leading-none font-light not-italic">2026</b></span>
         </div>
@@ -210,7 +210,7 @@ export function Descubra({ className = "" }: { className?: string }) {
         {lista.map((i) => (
           <li key={i.id} className="relative w-[86%] max-w-[420px] flex-none snap-start lg:w-[330px]">
             <Link href={i.href} data-descubra={i.id} className="relative flex h-[318px] flex-col overflow-hidden rounded-[24px] p-3.5 shadow-[0_14px_26px_-16px_rgba(40,10,40,.6)]" style={{ background: i.fundo, color: i.claro ? "#3b0716" : "#FBF2E6" }}>
-              <div className={`relative h-[158px] flex-none ${i.id === "foco" ? "" : "overflow-hidden rounded-[18px]"}`}>{i.arte}</div>
+              <div className={`relative h-[158px] flex-none ${["foco", "caderno"].includes(i.id) ? "" : "overflow-hidden rounded-[18px]"}`}>{i.arte}</div>
               <div className="pt-2.5">
                 <p className={`${i.id === "foco" ? "font-sans font-medium" : "font-revista"} text-[21px] leading-[1.1]`}>{i.titulo}</p>
                 <p className="mt-1 text-[12.5px] leading-snug opacity-85">{i.texto}</p>
