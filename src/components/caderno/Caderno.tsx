@@ -23,6 +23,16 @@ import { tituloLimpo } from "@/lib/titulo-limpo";
  */
 
 const SEGMENTOS = 12;
+
+/** o nome de uma página que o caderno monta sozinho, a partir do id dela */
+function nomeDaFolha(id: string) {
+  const [tipo, n] = id.split(":");
+  if (tipo === "rosto") return "Folha de rosto";
+  if (tipo === "mes") return MESES[Number(n) - 1] ?? "Mês";
+  if (tipo === "lidos") return Number(n) > 1 ? `Livros lidos (parte ${n})` : "Livros lidos";
+  if (tipo === "proximas") return Number(n) > 1 ? `Quero ler (parte ${n})` : "Quero ler";
+  return "Página";
+}
 const semMovimento = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 const KIT: { tipo: Colado["tipo"]; cor: string; nome: string }[] = [
@@ -168,9 +178,16 @@ export function Caderno() {
   const [exportando,setExportando]=useState(false);
   const excluirPaginaAtual = () => {
     const atual = folhas[duplo && ladoEdicao === "d" && pag + 1 < total ? pag + 1 : pag];
-    if (!atual || atual.tipo !== "journal") { window.alert("Só as páginas que você criou podem ser excluídas. As outras você pode esconder em Organizar páginas."); return; }
-    if (!window.confirm(`Excluir "${atual.pagina.titulo}"? O que foi colado nela some junto.`)) return;
-    salvar({ paginas: { ...prefs.paginas, [ano]: (prefs.paginas?.[ano] ?? []).filter((x) => x.id !== atual.id) } });
+    if (!atual) return;
+    if (atual.tipo === "journal") {
+      if (!window.confirm(`Excluir "${atual.pagina.titulo}"? O que foi colado nela some junto.`)) return;
+      salvar({ paginas: { ...prefs.paginas, [ano]: (prefs.paginas?.[ano] ?? []).filter((x) => x.id !== atual.id) } });
+    } else {
+      // as páginas que o caderno monta sozinho saem do caderno, e voltam quando a pessoa quiser em "nova página"
+      if (!window.confirm(`Tirar "${nomeDaFolha(atual.id)}" do caderno? Dá para pôr de volta em "nova página".`)) return;
+      const ocultas = prefs.ocultas?.[ano] ?? [];
+      salvar({ ocultas: { ...prefs.ocultas, [ano]: [...ocultas, atual.id] } });
+    }
     setPag((v) => Math.max(0, v - (duplo ? 0 : 1)));
   };
   const exportarPagina=async(i:number)=>{
@@ -493,7 +510,7 @@ export function Caderno() {
           className={css.livro}
           hidden={verCapa}
           data-duplo={duplo ? "sim" : "nao"}
-          style={{ "--n": passo, ...(duplo ? { "--lw": "min(calc((100cqw - 110px)/2),calc((100dvh - var(--topo,0px) - var(--altura-menu,0px) - 196px)/1.62),560px)" } : {}) } as CSSProperties}
+          style={{ "--n": passo } as CSSProperties}
           onPointerDown={descer}
           onPointerMove={mover}
           onPointerUp={subir}
@@ -551,10 +568,10 @@ export function Caderno() {
             {duplo && pag+1<total && <select aria-label="Página para decorar" value={ladoEdicao} onChange={e=>setLadoEdicao(e.target.value as "e"|"d")} className="text-xs bg-transparent"><option value="e">Esquerda</option><option value="d">Direita</option></select>}
             {elemento ? <BarraDoItem c={elemento} editar={(alt, agrupar) => editarColado(elemento.id, alt, agrupar)} pedirFoto={() => pedirFoto(elemento.id)} enviando={enviandoFoto} fechar={() => setSelecionado(null)} excluir={() => { editarColado(elemento.id, "excluir"); setSelecionado(null); }} /> : null}
             <div hidden={!bandeja || !!elemento} className="w-full min-w-0 basis-full order-last rounded-t-2xl bg-creme-quente px-3 pb-3 pt-2 shadow-[0_-6px_16px_#0002]">
-              <div className="mb-2 flex gap-1.5 overflow-x-auto" role="tablist" aria-label="Papelaria">
+              <div className="mb-2 flex gap-1.5 overflow-x-auto lg:mx-auto lg:max-w-[640px]" role="tablist" aria-label="Papelaria">
                 {([["estrelas","estrelas"],["fitas","fitas"],["adesivos","adesivos"],["bilhetes","bilhetes"],["texto","texto"],["fotos","fotos"]] as const).map(([id,t])=><button key={id} type="button" role="tab" aria-selected={aba===id} onClick={()=>setAba(id)} className={`h-8 flex-none rounded-full px-3 text-xs font-semibold ${aba===id?"bg-bordo text-creme":"bg-black/5 text-bordo"}`}>{t}</button>)}
               </div>
-              <div key={aba} className="flex h-[22dvh] min-h-[130px] items-start gap-3 overflow-y-auto pt-1">
+              <div key={aba} className="flex h-[22dvh] min-h-[130px] items-start gap-3 overflow-y-auto pt-1 lg:mx-auto lg:max-w-[640px]">
                 {aba==="estrelas"?<div className="grid w-full grid-cols-5 gap-3">{KIT.filter(k=>k.tipo==="estrela").map(k=><button key={k.nome} type="button" aria-label={`Colar ${k.nome}`} onClick={()=>colar({tipo:"estrela",cor:k.cor})} className="block"><AdesivoJournal id="estrela" cor={k.cor}/></button>)}</div>:null}
                 {aba==="fitas"?<div className="grid w-full grid-cols-3 gap-x-3 gap-y-3">{WASHIS.flatMap(w=>CORES_WASHI.slice(0,w.id==="liso"?6:3).map(c=><button key={w.id+c} type="button" aria-label={`Colar fita ${w.nome}`} onClick={()=>colar({tipo:"fita",cor:c,texto:w.id==="liso"?undefined:w.id})} className="h-6 opacity-90" style={{...washiFundo(w.id,c),clipPath:"polygon(0 0,4% 25%,0 50%,4% 75%,0 100%,100% 100%,96% 75%,100% 50%,96% 25%,100% 0)"}}/>))}</div>:null}
                 {aba==="adesivos"?<div className="grid w-full grid-cols-5 gap-x-3 gap-y-2">{ADESIVOS.map(a=><button key={a.id} type="button" aria-label={`Colar ${a.nome}`} onClick={()=>colar({tipo:"adesivo",cor:a.cor,texto:a.id})} className="block"><AdesivoJournal id={a.id}/></button>)}</div>:null}
@@ -562,7 +579,7 @@ export function Caderno() {
                 {aba==="texto"?<button type="button" className="rounded-lg bg-black/5 px-4 py-3 text-sm font-semibold text-bordo" onClick={()=>colar({tipo:"texto",cor:"#75132c",texto:"Seu texto aqui"})}>+ texto à mão</button>:null}
                 {aba==="fotos"?<div className="w-full"><p className="mb-2 text-[12px] text-cinza">escolha o formato e depois coloque a foto dentro</p><div className="grid grid-cols-4 gap-3">{MOLDURAS.map(m=><button key={m.id} type="button" aria-label={`Colar moldura ${m.nome}`} onClick={()=>colar({tipo:"foto",cor:"#fffaf0",moldura:m.id})} className="flex flex-col items-center gap-1.5 text-[11px] text-bordo"><span className="block w-[52px]" style={{containerType:"inline-size"}}><ItemColado c={{id:"previa",tipo:"foto",cor:"#fffaf0",x:0,y:0,r:0,moldura:m.id}}/></span>{m.nome}</button>)}</div></div>:null}
               </div>
-              <p className="mt-1.5 text-[11px] text-cinza">toque para colar · arraste para mover · dois dedos giram e esticam</p>
+              <p className="mt-1.5 text-[11px] text-cinza lg:mx-auto lg:max-w-[640px]">toque para colar · arraste para mover · dois dedos giram e esticam</p>
             </div>
           </>
         ) : (
@@ -1124,13 +1141,14 @@ function ModelosPagina({ ano, folhas, atual, prefs, livros, salvar, fechar, salt
     saltar(id);
     fechar();
   };
+  const devolver = (id: string) => salvar({ ocultas: { ...prefs.ocultas, [ano]: ocultas.filter((x) => x !== id) } });
   const tirar = () => {
-    if (!atual || atual.id === "rosto") return;
+    if (!atual) return;
     if (atual.tipo === "journal") {
       if (!window.confirm(`Excluir "${atual.pagina.titulo}"? O que foi colado nela some junto.`)) return;
       salvar({ paginas: { ...prefs.paginas, [ano]: paginas.filter((x) => x.id !== atual.id) } });
     } else {
-      if (!window.confirm(`Tirar "${nomeDe(atual)}" do caderno? Você pode mostrar de novo em Editar journal.`)) return;
+      if (!window.confirm(`Tirar "${nomeDe(atual)}" do caderno? Dá para pôr de volta aqui, em "nova página".`)) return;
       salvar({ ocultas: { ...prefs.ocultas, [ano]: [...ocultas, atual.id] } });
     }
     fechar();
@@ -1143,6 +1161,14 @@ function ModelosPagina({ ano, folhas, atual, prefs, livros, salvar, fechar, salt
         <span className="text-[12px] text-cinza">papel</span>
         {(["liso", "pautado", "pontilhado"] as const).map((x) => <button key={x} type="button" aria-pressed={papel === x} onClick={() => setPapel(x)} className={`min-h-9 rounded-full px-3.5 text-[13px] font-semibold ${papel === x ? "bg-bordo text-creme" : "border border-linha text-bordo"}`}>{x}</button>)}
       </div>
+      {ocultas.length ? (
+        <div className="mb-5 rounded-2xl border border-dashed border-bordo/40 p-3">
+          <p className="mb-2 text-[13px] font-semibold text-ameixa">páginas que você tirou</p>
+          <ul className="flex flex-wrap gap-2">
+            {ocultas.map((id) => <li key={id}><button type="button" onClick={() => devolver(id)} className="min-h-9 rounded-full bg-bordo/8 px-3.5 text-[13px] font-semibold text-bordo">+ {nomeDaFolha(id)}</button></li>)}
+          </ul>
+        </div>
+      ) : null}
       <ul className="grid grid-cols-2 gap-3">
         {(Object.entries(MODELOS_JOURNAL) as [ModeloJournal, string][]).map(([id, t]) => {
           const [fundo, tinta] = TOM_MODELO[id];
@@ -1161,7 +1187,7 @@ function ModelosPagina({ ano, folhas, atual, prefs, livros, salvar, fechar, salt
         <div className="mt-2 flex flex-wrap gap-2">
           {atual.tipo === "journal" ? <button type="button" className="rounded-full bg-bordo px-4 py-2 text-[13px] font-semibold text-creme" onClick={() => editar(atual.id)}>editar conteúdo</button> : null}
           {atual.tipo === "journal" ? <button type="button" className="rounded-full border border-bordo px-4 py-2 text-[13px] font-semibold text-bordo" onClick={() => criar(atual.pagina.modelo, atual.pagina)}>duplicar</button> : null}
-          {atual.id !== "rosto" ? <button type="button" className="rounded-full border border-bordo/40 px-4 py-2 text-[13px] font-semibold text-bordo" onClick={tirar}>{atual.tipo === "journal" ? "excluir página" : "tirar do caderno"}</button> : null}
+          <button type="button" className="rounded-full border border-bordo/40 px-4 py-2 text-[13px] font-semibold text-bordo" onClick={tirar}>{atual.tipo === "journal" ? "excluir página" : "tirar do caderno"}</button>
         </div>
       </div> : null}
     </Gaveta>
@@ -1206,7 +1232,7 @@ function GerenciarJournal({abaInicial,ano,folhas,prefs,livros,salvar,fechar,abri
  <p className="text-sm text-cinza">Monte seu caderno do seu jeito. As alterações são salvas automaticamente.</p>
  <div className="flex gap-2 mt-4 mb-4">{(["modelos","paginas"] as const).map(a=><button key={a} className={`flex-1 rounded-full py-2 text-sm ${aba===a?"bg-bordo text-white":"border border-linha"}`} onClick={()=>setAba(a)}>{a==="modelos"?"+ Nova página":"Minhas páginas"}</button>)}</div>
  {aba==="paginas"&&<><h3 className="mt-5 mb-2 font-semibold">Suas páginas</h3>
- {folhas.map((f,i)=><div key={f.id} className="flex flex-wrap items-center gap-2 border-b border-linha py-3 text-sm"><button className="flex-1 text-left font-medium" onClick={()=>f.tipo==="journal"?(setEdit(f.id),setQ(""),setFiltro(f.pagina.modelo==="favoritos"?"5 estrelas":f.pagina.modelo==="prioridades"?"quero":"todos")):abrir(f.id)}>{nome(f)}</button>{f.id!=="rosto"&&<><button aria-label="Subir página" disabled={i<=1} onClick={()=>{const ids=folhas.map(x=>x.id);[ids[i-1],ids[i]]=[ids[i],ids[i-1]];salvar({ordem:{...prefs.ordem,[ano]:ids}})}}>↑</button><button aria-label="Descer página" disabled={i===folhas.length-1} onClick={()=>{const ids=folhas.map(x=>x.id);[ids[i+1],ids[i]]=[ids[i],ids[i+1]];salvar({ordem:{...prefs.ordem,[ano]:ids}})}}>↓</button><button className="text-bordo" onClick={()=>salvar({ocultas:{...prefs.ocultas,[ano]:ocultas.includes(f.id)?ocultas.filter(id=>id!==f.id):[...ocultas,f.id]}})}>{ocultas.includes(f.id)?"Mostrar":"Ocultar"}</button></>}{f.tipo==="journal"&&<><button onClick={()=>gravar([...paginas,{...f.pagina,id:"journal:"+novoId()}])}>Duplicar</button><button className="text-bordo" onClick={()=>{if(window.confirm("Excluir esta página?"))gravar(paginas.filter(x=>x.id!==f.id))}}>Excluir</button></>}</div>)}
+ {folhas.map((f,i)=><div key={f.id} className="flex flex-wrap items-center gap-2 border-b border-linha py-3 text-sm"><button className="flex-1 text-left font-medium" onClick={()=>f.tipo==="journal"?(setEdit(f.id),setQ(""),setFiltro(f.pagina.modelo==="favoritos"?"5 estrelas":f.pagina.modelo==="prioridades"?"quero":"todos")):abrir(f.id)}>{nome(f)}</button><><button aria-label="Subir página" disabled={i===0} onClick={()=>{const ids=folhas.map(x=>x.id);[ids[i-1],ids[i]]=[ids[i],ids[i-1]];salvar({ordem:{...prefs.ordem,[ano]:ids}})}}>↑</button><button aria-label="Descer página" disabled={i===folhas.length-1} onClick={()=>{const ids=folhas.map(x=>x.id);[ids[i+1],ids[i]]=[ids[i],ids[i+1]];salvar({ordem:{...prefs.ordem,[ano]:ids}})}}>↓</button><button className="text-bordo" onClick={()=>salvar({ocultas:{...prefs.ocultas,[ano]:ocultas.includes(f.id)?ocultas.filter(id=>id!==f.id):[...ocultas,f.id]}})}>{ocultas.includes(f.id)?"Pôr de volta":"Tirar"}</button></>{f.tipo==="journal"&&<><button onClick={()=>gravar([...paginas,{...f.pagina,id:"journal:"+novoId()}])}>Duplicar</button><button className="text-bordo" onClick={()=>{if(window.confirm("Excluir esta página?"))gravar(paginas.filter(x=>x.id!==f.id))}}>Excluir</button></>}</div>)}
  </>}
  {aba==="modelos"&&<><h3 className="mt-6 mb-3 font-semibold">Escolha um modelo</h3>
  <div className="grid grid-cols-2 gap-3">{(Object.entries(MODELOS_JOURNAL) as [ModeloJournal,string][]).map(([id,t],i)=><button key={id} onClick={()=>adicionar(id)} className="rounded-lg border border-linha p-3 text-left text-sm" style={{background:["#f1dfa0","#e8d5dc","#dce4ce","#dbe1f0"][i%4],color:"#38252c"}}><JournalMiniatura modelo={id}/>{t}<span className="block mt-2 text-xs">+ adicionar</span></button>)}</div></>}

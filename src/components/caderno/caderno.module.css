@@ -6,7 +6,7 @@
 .topo a,.topo button,.topo select{min-height:44px;padding:0 6px;background:none}
 .meio{flex:1;display:grid;place-items:center;width:100%}
 .livro{position:relative;width:calc(var(--lw)*var(--n));height:calc(var(--lw)*1.62);perspective:3400px;touch-action:pan-y;margin-right:12px}
-.livro[data-duplo="sim"]{margin-right:26px}
+.livro[data-duplo="sim"]{margin-right:26px;--lw:min(calc((100cqw - 110px)/2),calc((100dvh - var(--topo,0px) - var(--altura-menu,0px) - 196px)/1.62),560px)}
 .capaDura{position:absolute;inset:-7px -8px -7px -14px;border-radius:5px 9px 9px 5px;box-shadow:0 2px 3px #2a0b1555,0 18px 40px #2a0b1540}
 .livro[data-duplo="sim"] .capaDura{inset:-8px -9px;border-radius:9px}
 .bloco{position:absolute;inset:0 -4px -3px 0;border-radius:2px 5px 5px 2px;background:repeating-linear-gradient(90deg,#fff9 0 1px,#cfc8b6 1px 2px)}
@@ -110,3 +110,8 @@
 @media (min-width: 64rem) {
   .topo { max-width: var(--largura-app, 1120px); margin-inline: auto; padding-inline: var(--margem-app, 32px); box-sizing: border-box; }
 }
+
+/* Decorando: o caderno se encaixa no espaço que sobra entre o topo e a bandeja de papelaria, em qualquer tela */
+.colando .meio{container-type:size}
+.raiz.colando .meio .livro{--lw:min(calc(100cqw - 64px),calc((100cqh - 28px)/1.62),460px)}
+.raiz.colando .meio .livro[data-duplo="sim"]{--lw:min(calc((100cqw - 110px)/2),calc((100cqh - 28px)/1.62),560px)}
