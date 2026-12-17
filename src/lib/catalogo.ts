@@ -321,6 +321,12 @@ export function emPortuguesPrimeiro<T extends { titulo: string; idioma?: string 
  * em português); da Open Library entram os livros que ainda não apareceram.
  * Se uma fonte falhar, a outra basta.
  */
+/** busca de 2 a 6 palavras, sem operadores nem ISBN: vale tentar como título exato */
+function titularBusca(t: string) {
+  const p = t.trim().split(/\s+/);
+  return p.length >= 2 && p.length <= 6 && !/[:"]/.test(t) && !/^\d+$/.test(p.join(""));
+}
+
 export async function buscarLivros(
   termo: string,
   signal?: AbortSignal,
@@ -357,6 +363,10 @@ export async function buscarLivros(
     fonte(volumesDoGoogle(termo, 20, signal, { lang: "pt" }).then((items) => items.map(doGoogle).filter((l): l is LivroBusca => !!l))),
     fonte(buscarNoGoogle(termo, signal)),
     fonte(buscarNaOpenLibrary(termo, signal)),
+    // título entre aspas: acha quem tem exatamente esse nome, mesmo sem a autoria na busca
+    ...(titularBusca(termo)
+      ? [fonte(volumesDoGoogle(`intitle:"${termo.trim()}"`, 20, signal, { lang: "pt" }).then((items) => items.map(doGoogle).filter((l): l is LivroBusca => !!l)))]
+      : []),
   ]);
   if (resultados.every((r) => r.status === "rejected")) throw (resultados[1] as PromiseRejectedResult).reason;
   const livros = juntar();

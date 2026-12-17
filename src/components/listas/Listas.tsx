@@ -22,13 +22,13 @@ export function Listas() {
   const livros = usePerfil((s) => s.livros);
   const proprias = usePerfil((s) => s.estantesProprias);
   const eu = useMeuId();
-  const [aba, setAba] = useState<"suas" | "comunidade">("suas");
+  const [aba, setAba] = useState<"suas" | "comunidade">("comunidade");
   const [publicas, setPublicas] = useState<ListaDaComunidade[] | null>(null);
   const [curtidas, setCurtidas] = useState<Curtidas | null>(null);
   const [erro, setErro] = useState(false);
 
   useEffect(() => {
-    if (new URLSearchParams(window.location.search).get("ver") === "comunidade") setAba("comunidade");
+    if (new URLSearchParams(window.location.search).get("ver") === "suas") setAba("suas");
   }, []);
   useEffect(() => {
     let ativo = true;
@@ -50,7 +50,7 @@ export function Listas() {
 
   const trocar = (a: "suas" | "comunidade") => {
     setAba(a);
-    window.history.replaceState(window.history.state, "", a === "suas" ? "/listas" : "/listas?ver=comunidade");
+    window.history.replaceState(window.history.state, "", a === "suas" ? "/listas?ver=suas" : "/listas");
   };
 
   const estantes = todasAsEstantes(proprias ?? []);
@@ -74,7 +74,7 @@ export function Listas() {
         <Titulo nivel="tela" className="sr-only lg:not-sr-only lg:mb-4">listas</Titulo>
         <div className="mb-4 flex items-center justify-between gap-3">
           <div role="group" aria-label="quais listas" className="flex">
-            {([["suas", "suas"], ["comunidade", "da comunidade"]] as const).map(([id, nome]) => (
+            {([["comunidade", "da comunidade"], ["suas", "suas"]] as const).map(([id, nome]) => (
               <button key={id} type="button" aria-pressed={aba === id} onClick={() => trocar(id)} className={`h-11 rounded-full px-4 text-[13px] font-bold ${aba === id ? "bg-ameixa text-creme" : "text-cinza"}`}>{nome}</button>
             ))}
           </div>

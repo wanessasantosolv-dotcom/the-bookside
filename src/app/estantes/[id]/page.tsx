@@ -339,7 +339,7 @@ export default function EstanteAbertaPage() {
       <AvisoRemovido />
       <div className="flex flex-1 flex-col lg:bg-jornal lg:px-14 lg:pt-10">
         <header className="flex items-center gap-2 px-4 pt-1 lg:px-0 lg:pt-0">
-          <Voltar padrao={estante.propria ? "/listas" : "/estantes"} className="-ml-2 grid size-11 flex-none place-items-center text-bordo">
+          <Voltar padrao={estante.propria ? "/listas?ver=suas" : "/estantes"} className="-ml-2 grid size-11 flex-none place-items-center text-bordo">
             <span className="sr-only">voltar</span>
             <svg aria-hidden width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M15 5l-7 7 7 7" />
@@ -519,7 +519,7 @@ export default function EstanteAbertaPage() {
           onExcluir={() => {
             setExcluir("feito");
             excluirLista(estante.id);
-            router.replace("/listas");
+            router.replace("/listas?ver=suas");
           }}
         />
       ) : null}

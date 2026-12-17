@@ -103,7 +103,7 @@ export default function EstantesPage() {
     try { localStorage.setItem(CHAVE, JSON.stringify(p)); } catch { /* mantém a escolha nesta sessão */ }
   };
   useEffect(() => {
-    if (new URLSearchParams(window.location.search).get("aba") === "listas") router.replace("/listas");
+    if (new URLSearchParams(window.location.search).get("aba") === "listas") router.replace("/listas?ver=suas");
   }, [router]);
 
   if (!hidratado) return <AppShell aba="estantes"><Carregamento painel texto="abrindo sua biblioteca…"/></AppShell>;
