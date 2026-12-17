@@ -108,23 +108,18 @@ function MemoriasDaJornada({ ano, atual, total, livros, meses }: { ano: number; 
           })}
         </ul> : <p className="py-4 text-sm text-[var(--j-sec)]">Nenhuma edição registrada neste ano.</p>}
       </section>
-      <Link href={`/caderno?ano=${ano}`} className="group relative block min-h-[132px] overflow-hidden rounded-[22px] bg-[linear-gradient(150deg,#F2C14E,#F8E2A0)] px-5 py-4 text-[#4d1526] shadow-[0_10px_22px_-14px_rgba(89,23,42,.55)] transition-transform active:scale-[.985] motion-reduce:transition-none lg:col-start-2 lg:row-start-1 lg:min-h-[158px] lg:rounded-[20px] lg:px-5 lg:py-5">
-        <span aria-hidden className="pointer-events-none absolute -bottom-10 -left-8 size-32 rounded-full bg-white/25" />
-        <span className="relative block max-w-[56%]">
-          <span className="block text-[11px] font-bold tracking-[.12em] uppercase opacity-70">suas anotações</span>
-          <span className="mt-1 block font-revista text-[26px] leading-[1.05] italic">meu caderninho</span>
-          <span className="mt-1.5 block text-[12.5px] leading-snug opacity-80">memórias e notas de cada leitura</span>
-          <span className="mt-3 inline-flex h-9 items-center gap-1.5 rounded-full bg-[#75132C] px-4 text-[13px] font-semibold text-[#FBF2E6] transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none">abrir <SetaJornada /></span>
+      <Link href={`/caderno?ano=${ano}`} className="group relative block min-h-[150px] overflow-hidden rounded-[6px_16px_16px_6px] border border-[#D9C799] bg-[#F3E7C9] bg-[repeating-linear-gradient(transparent_0_25px,#DCCBA0_25px_26px)] px-5 py-4 pl-9 text-[#38252C] shadow-[0_10px_20px_-14px_rgba(70,40,20,.6)] transition-transform active:scale-[.985] motion-reduce:transition-none lg:col-start-2 lg:row-start-1 lg:min-h-[170px] lg:px-6 lg:py-5 lg:pl-10">
+        <span aria-hidden className="absolute inset-y-0 left-6 w-px bg-[#C25B5B]/60 lg:left-7" />
+        <span aria-hidden className="absolute top-3 bottom-3 left-2 w-2 bg-[radial-gradient(circle,#8A5A3C_0_2px,transparent_2.6px)] bg-[length:8px_16px]" />
+        <svg aria-hidden viewBox="0 0 24 48" className="absolute -top-1 right-12 h-11 w-5 text-[#8D8A86]" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M16 14v22a6 6 0 0 1-12 0V10a4 4 0 0 1 8 0v24a2 2 0 0 1-4 0V14" /></svg>
+        <span aria-hidden className="absolute top-4 right-4 rotate-[7deg] border-[1.5px] border-[#75132C]/70 px-2 py-0.5 text-[11px] font-bold tracking-[.14em] text-[#75132C]/80">{ano}</span>
+        <span className="relative block max-w-[78%]">
+          <span className="block text-[10px] font-bold tracking-[.16em] text-[#75132C] uppercase">suas anotações</span>
+          <span className="mt-1.5 block font-revista text-[27px] leading-[1.05] italic">meu caderninho</span>
+          <span className="font-accent mt-2 block text-[15px] leading-[1.3] text-[#5A4A3E] italic">rejeite a modernidade, abrace a tradição</span>
+          <span className="mt-3 inline-flex h-9 items-center gap-1.5 rounded-full bg-[#75132C] px-4 text-[13px] font-semibold text-[#FBF2E6] transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none">abrir <span aria-hidden className="text-[16px] leading-none">›</span></span>
         </span>
-        <span aria-hidden className="absolute top-4 right-5 bottom-[-18px] w-[132px]">
-          {[["mês", "#C9D0EE", 10], ["lidos", "#F4B8C6", 46], ["quero ler", "#D4DC8C", 82]].map(([t, c, y]) => (
-            <span key={t as string} className="absolute -right-[7px] flex h-[34px] w-[20px] items-center justify-center rounded-r-[4px] text-[8px] font-semibold [writing-mode:vertical-rl]" style={{ top: y as number, background: c as string, boxShadow: "1px 2px 3px #2a0b1535" }}>{t}</span>
-          ))}
-          <span className="absolute inset-y-0 right-[6px] left-0 z-[1] rotate-[4deg] rounded-[4px_9px_9px_4px] bg-[#75132C] bg-[repeating-linear-gradient(90deg,rgba(255,255,255,.07)_0_2px,transparent_2px_9px)] shadow-[0_14px_20px_-10px_rgba(40,10,25,.7)] transition-transform duration-300 group-hover:rotate-[2deg] motion-reduce:transition-none">
-            <span className="absolute top-3 bottom-3 -left-[6px] w-[11px] bg-[radial-gradient(circle,#2f2a27_0_2px,#C9A24B_2.4px_3.4px,transparent_3.8px)] bg-[length:11px_14px]" />
-            <span className="font-accent absolute inset-x-3 top-7 bg-[#F6F0E5] px-1.5 py-2.5 text-center text-[11px] leading-tight text-[#75132C] italic shadow-sm outline outline-1 -outline-offset-4 outline-[#75132C]/40">meu caderninho<b className="font-revista mt-0.5 block text-[19px] leading-none font-light not-italic">{ano}</b></span>
-          </span>
-        </span>
+        <span aria-hidden className="absolute -right-3 bottom-5 h-6 w-16 rotate-[-8deg] bg-[#F2B6C4]/85" />
       </Link>
     </div>
   );
