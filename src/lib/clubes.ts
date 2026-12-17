@@ -608,6 +608,17 @@ export async function encerrarLeitura(livroId: string) {
   if (error) throw error;
 }
 
+/** O clube nem começou o livro da vez: ele volta para as sugestões, sem rodada, prazo nem data de início. */
+export async function voltarParaSugestoes(livroId: string) {
+  const { data, error } = await db()
+    .from("clube_livros")
+    .update({ estado: "sugerido", rodada: null, prazo: null, iniciado_em: null, encerrado_em: null })
+    .eq("id", livroId)
+    .select("id");
+  if (error) throw error;
+  if (!data?.length) throw new Error("sem permissão");
+}
+
 /** Dia da leitura: "dia 12 de 20" e quantos faltam. */
 export function andamento(l: LivroDoClube) {
   if (!l.iniciado_em || !l.prazo) return null;
@@ -1026,6 +1037,8 @@ export async function trocarCapaNoClube(l: LivroDoClube, capa: string) {
 }
 
 const SINCRONIZADOS = "bookside-clube-na-estante";
+/** leituras do clube que entraram na estante como "lendo": id do livro no clube → clube e livro */
+const LENDO_PELO_CLUBE = "bookside-clube-lendo";
 const chaveLivro = (t: string) =>
   t
     .normalize("NFD")
@@ -1060,6 +1073,7 @@ export async function sincronizarEstanteComClubes(
       base: { id: string; titulo: string; autor: string; capa?: string },
       dados: Record<string, unknown>,
     ) => void;
+    remover?: (id: string) => void;
   },
   forcar = false,
   retomarClube?: string,
@@ -1091,6 +1105,27 @@ export async function sincronizarEstanteComClubes(
     /* sem localStorage */
   }
   const novos: string[] = [];
+  let lendoPeloClube: Record<string, { clube: string; livro: string }> = {};
+  try {
+    lendoPeloClube = JSON.parse(localStorage.getItem(LENDO_PELO_CLUBE) ?? "{}");
+  } catch {
+    /* sem localStorage */
+  }
+  const doClube = new Map(((livros.data ?? []) as LivroDoClube[]).map((l) => [l.id, l]));
+  // o clube desfez a leitura sem ter começado (voltou para sugestões ou saiu do clube):
+  // quem também não começou tem o livro de volta como estava antes, ou fora da estante
+  for (const [id, info] of Object.entries(lendoPeloClube)) {
+    const agora = doClube.get(id);
+    if (agora?.estado === "lendo" || !clubes.includes(info.clube)) continue;
+    delete lendoPeloClube[id];
+    if (agora) continue; // virou "lido": cada pessoa decide na tela do clube
+    const meu = estante.livros.find((x) => x.id === info.livro || x.idsAlternativos?.includes(info.livro));
+    if (!meu || meu.status !== "lendo" || (meu.paginaAtual ?? 0) > 0 || meu.sessoes?.length || (meu.minutosOuvidos ?? 0) > 0) continue;
+    const virouLendo = [...(meu.historicoStatus ?? [])].reverse().find((h) => h.para === "lendo");
+    const antes = virouLendo?.de && virouLendo.de !== "lendo" ? virouLendo.de : null;
+    if (antes) estante.editar({ id: meu.id, titulo: meu.titulo, autor: meu.autor, capa: meu.capa }, { status: antes, ...(antes === "quero" ? { paginaAtual: 0, iniciadoEm: undefined } : {}) });
+    else estante.remover?.(meu.id);
+  }
 
   for (const l of (livros.data ?? []) as LivroDoClube[]) {
     // Uma ficha não comprova que a pessoa terminou, e a data do clube não é a data pessoal.
@@ -1121,6 +1156,13 @@ export async function sincronizarEstanteComClubes(
       }
     }
     novos.push(chave);
+    const naEstante = livroPessoalDoClube(estante.livros, l.livro);
+    if (naEstante) lendoPeloClube[l.id] = { clube: l.clube_id, livro: naEstante.id };
+  }
+  try {
+    localStorage.setItem(LENDO_PELO_CLUBE, JSON.stringify(lendoPeloClube));
+  } catch {
+    /* sem localStorage */
   }
   if (novos.length)
     try {
@@ -1140,6 +1182,7 @@ export function sincronizarMinhaEstante(forcar = false, retomarClube?: string) {
     {
       get livros() { return usePerfil.getState().livros; },
       get removidos() { return usePerfil.getState().removidos; },
+      remover: (id) => semPublicar(() => usePerfil.getState().removerLivro(id)),
       // atualização em segundo plano (o que o clube leu): sem comemoração fora de hora
       editar: (base, dados) => {
         pausarCelebracoes(true);

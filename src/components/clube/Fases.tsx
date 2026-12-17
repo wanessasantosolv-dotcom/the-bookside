@@ -23,6 +23,8 @@ import {
   desmarcarEncontro,
   editarClube,
   encerrarLeitura,
+  voltarParaSugestoes,
+  sincronizarMinhaEstante,
   fichasDe,
   livroPessoalDoClube,
   marcarEncontro,
@@ -847,7 +849,8 @@ function MarcarEncontro({ aoFechar, editar }: { aoFechar: () => void; editar?: E
 function EncerrarLeitura({ texto = "Encerrar leitura" }: { texto?: string }) {
   const { lendo, recarregar } = useClube();
   const [certeza, setCerteza] = useState(false);
-  const [ocupado, setOcupado] = useState(false);
+  const [ocupado, setOcupado] = useState<null | "lido" | "sugestoes" | "tirar">(null);
+  const [tirando, setTirando] = useState(false);
   const [erro, setErro] = useState(false);
   if (!lendo) return null;
   if (!certeza)
@@ -856,33 +859,54 @@ function EncerrarLeitura({ texto = "Encerrar leitura" }: { texto?: string }) {
         {texto}
       </button>
     );
+  const titulo = tituloLimpo(lendo.livro.titulo);
+  async function fazer(como: "lido" | "sugestoes" | "tirar") {
+    if (!lendo) return;
+    setOcupado(como);
+    setErro(false);
+    try {
+      if (como === "lido") await encerrarLeitura(lendo.id);
+      else if (como === "sugestoes") await voltarParaSugestoes(lendo.id);
+      else await apagarLivroDoClube(lendo.id);
+      // quem encerrou e nem começou já vê a própria estante como estava
+      if (como !== "lido") void sincronizarMinhaEstante(true);
+      recarregar();
+    } catch {
+      setErro(true);
+      setOcupado(null);
+    }
+  }
+  const opcao = "flex min-h-12 w-full flex-col items-start justify-center rounded-[14px] border border-linha bg-papel px-4 py-2.5 text-left disabled:opacity-50";
   return (
-    <div className="mt-2 rounded-xl bg-creme p-3 text-[13px] text-tinta">
-      <p>{tituloLimpo(lendo.livro.titulo)} vai para o histórico do clube. Cada membro decide o que fazer na própria estante.</p>
-      <div className="mt-2 flex gap-2">
-        <button
-          type="button"
-          disabled={ocupado}
-          onClick={async () => {
-            setOcupado(true);
-            setErro(false);
-            try {
-              await encerrarLeitura(lendo.id);
-              recarregar();
-            } catch {
-              setErro(true);
-              setOcupado(false);
-            }
-          }}
-          className="min-h-10 rounded-pill bg-bordo px-4 font-semibold text-creme disabled:opacity-50"
-        >
-          {ocupado ? "Encerrando…" : "Encerrar"}
+    <div className="mt-2 text-[13px] text-tinta">
+      <p className="px-1 font-semibold text-ameixa">O clube chegou a ler {titulo}?</p>
+      <div className="mt-2.5 grid gap-2">
+        <button type="button" disabled={!!ocupado} onClick={() => void fazer("lido")} className={opcao}>
+          <span className="text-[14px] font-semibold text-ameixa">{ocupado === "lido" ? "Encerrando…" : "Sim, terminamos"}</span>
+          <span className="text-[12px] text-cinza">vai para o histórico de lidos do clube; cada membro decide na própria estante</span>
         </button>
-        <button type="button" onClick={() => setCerteza(false)} className="min-h-10 px-3 font-semibold text-cinza">
-          Voltar
+        <button type="button" disabled={!!ocupado} onClick={() => void fazer("sugestoes")} className={opcao}>
+          <span className="text-[14px] font-semibold text-ameixa">{ocupado === "sugestoes" ? "Voltando…" : "Nem começamos · voltar para as sugestões"}</span>
+          <span className="text-[12px] text-cinza">não entra nos lidos e pode ser escolhido de novo depois</span>
         </button>
+        {tirando ? (
+          <div className="rounded-[14px] border border-bordo/40 bg-papel px-4 py-3">
+            <p>{titulo} sai do clube, sem ir para os lidos nem para as sugestões. Os comentários desta leitura também somem.</p>
+            <div className="mt-2 flex gap-2">
+              <button type="button" disabled={!!ocupado} onClick={() => void fazer("tirar")} className="min-h-10 rounded-pill bg-bordo px-4 font-semibold text-creme disabled:opacity-50">{ocupado === "tirar" ? "Tirando…" : "Tirar do clube"}</button>
+              <button type="button" onClick={() => setTirando(false)} className="min-h-10 px-3 font-semibold text-cinza">Voltar</button>
+            </div>
+          </div>
+        ) : (
+          <button type="button" disabled={!!ocupado} onClick={() => setTirando(true)} className={opcao}>
+            <span className="text-[14px] font-semibold text-ameixa">Nem começamos · tirar do clube</span>
+            <span className="text-[12px] text-cinza">some de vez, sem ficar em lugar nenhum</span>
+          </button>
+        )}
       </div>
-      {erro ? <p role="alert" className="mt-2 text-erro">Não deu para encerrar. Tente de novo.</p> : null}
+      <button type="button" onClick={() => { setCerteza(false); setTirando(false); }} className="mt-1 min-h-10 px-1 font-semibold text-cinza">Cancelar</button>
+      <p className="px-1 text-[12px] text-cinza">Quem ainda não tinha começado o livro tem ele de volta na estante como estava antes.</p>
+      {erro ? <p role="alert" className="mt-2 text-erro">Não deu para salvar. Tente de novo.</p> : null}
     </div>
   );
 }
