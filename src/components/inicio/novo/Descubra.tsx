@@ -11,7 +11,6 @@ import { meusDesafios, prazoDoDesafio } from "@/lib/desafios";
 import { useConsulta, useMeuId } from "@/lib/social";
 
 const CHAVE = "bookside-descubra-fechados";
-const MESES = [34, 52, 78, 46, 60, 88, 40, 70, 96, 64, 82, 58];
 const CARTAS = ["viajante-de-mundos", "gata-da-meia-noite", "tecela-de-sonhos"];
 
 type Item = { id: string; href: string; titulo: string; texto: string; cta: string; fundo: string; claro?: boolean; arte: ReactNode };
@@ -114,8 +113,8 @@ const ITENS: Item[] = [
     id: "jornada", href: "/numeros", titulo: "Sua jornada em números", texto: "Páginas, gêneros, recordes e a retrospectiva animada do seu ano.", cta: "ver minha jornada",
     fundo: "linear-gradient(160deg,#1B2557,#3A4A94)",
     arte: (
-      <div className="flex h-full items-end gap-[5px] px-3 pt-4">
-        {MESES.map((h, k) => <span key={k} className="flex-1 origin-bottom animate-[altura_.8s_ease-out_both] rounded-t-[4px]" style={{ height: `${h}%`, background: k === 8 ? "#FBDB91" : "rgba(255,255,255,.82)", animationDelay: `${0.1 + k * 0.06}s` }} />)}
+      <div className="flex h-full w-full items-center justify-center">
+        <Image src="/brand/jornada-grafico-granulado.webp" alt="" width={640} height={427} unoptimized className="h-full w-auto max-w-full object-contain" />
       </div>
     ),
   },
@@ -210,7 +209,7 @@ export function Descubra({ className = "" }: { className?: string }) {
         {lista.map((i) => (
           <li key={i.id} className="relative w-[86%] max-w-[420px] flex-none snap-start lg:w-[330px]">
             <Link href={i.href} data-descubra={i.id} className="relative flex h-[318px] flex-col overflow-hidden rounded-[24px] p-3.5 shadow-[0_14px_26px_-16px_rgba(40,10,40,.6)]" style={{ background: i.fundo, color: i.claro ? "#3b0716" : "#FBF2E6" }}>
-              <div className={`relative h-[158px] flex-none ${["foco", "caderno"].includes(i.id) ? "" : "overflow-hidden rounded-[18px]"}`}>{i.arte}</div>
+              <div className={`relative h-[158px] flex-none ${["foco", "caderno", "jornada"].includes(i.id) ? "" : "overflow-hidden rounded-[18px]"}`}>{i.arte}</div>
               <div className="pt-2.5">
                 <p className={`${i.id === "foco" ? "font-sans font-medium" : "font-revista"} text-[21px] leading-[1.1]`}>{i.titulo}</p>
                 <p className="mt-1 text-[12.5px] leading-snug opacity-85">{i.texto}</p>
