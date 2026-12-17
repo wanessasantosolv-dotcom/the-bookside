@@ -4,7 +4,7 @@ import { AdesivoJournal, washiFundo } from "@/components/caderno/Adesivos";
 import localFont from "next/font/local";
 import { memo, type CSSProperties, type ReactNode } from "react";
 import { CapaLivro } from "@/components/CapaLivro";
-import { MESES, BINGO_JOURNAL, dataAMao, diaDe, diasDoMes, sugestaoDoMes, type Colado, type Folha, type Leitura, type PreferenciasCaderno } from "@/lib/caderno";
+import { MESES, BINGO_JOURNAL, type MolduraFoto, dataAMao, diaDe, diasDoMes, sugestaoDoMes, type Colado, type Folha, type Leitura, type PreferenciasCaderno } from "@/lib/caderno";
 import { corDoLivro } from "@/lib/cores";
 import type { LivroSalvo } from "@/lib/perfil-store";
 import css from "./caderno.module.css";
@@ -72,15 +72,39 @@ function Titulo({ texto, largura, max, estilo }: { texto: string; largura: numbe
   const corpo = Math.min(max, largura / (maior * 0.52), Math.sqrt((largura * (limpo.length > 12 ? 24 : 60)) / (limpo.length * 0.5)));
   return <h2 className={`${css.x} ${css.mao}`} style={{ width: `${largura}cqw`, fontSize: `${Math.max(5, corpo).toFixed(1)}cqw`, lineHeight: 1.08, ...estilo }}>{limpo}</h2>;
 }
-export function ItemColado({ c }: { c: Colado }) {
+const SOMBRA_FOTO = "0 .5cqw 1cqw #3a2a1840,0 1.6cqw 3cqw #3a2a1822";
+/** a foto dentro do template escolhido; sem foto ainda, mostra o molde vazio */
+function FotoMoldurada({ c, editando }: { c: Colado; editando?: boolean }) {
+  const m: MolduraFoto = c.moldura ?? "quadrada";
+  const dentro = c.imagem
+    ? <img src={c.imagem} alt="Foto do journal" draggable={false} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} />
+    : editando ? <span aria-hidden style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center", color: "#a39378", fontSize: "26cqw", fontWeight: 300, lineHeight: 1 }}>+</span> : null;
+  const vazio = "#ebe3d0";
+  if (m === "polaroid") return (
+    <span style={{ display: "block", background: "#fffdf8", padding: "6% 6% 20%", boxShadow: SOMBRA_FOTO }}>
+      <span style={{ display: "block", position: "relative", aspectRatio: "1", overflow: "hidden", background: vazio }}>{dentro}</span>
+    </span>
+  );
+  if (m === "redonda") return (
+    <span style={{ display: "block", position: "relative", aspectRatio: "1", overflow: "hidden", borderRadius: "50%", border: "2.4cqw solid #fffdf8", boxShadow: SOMBRA_FOTO, background: vazio, boxSizing: "border-box" }}>{dentro}</span>
+  );
+  if (m === "arco") return (
+    <span style={{ display: "block", position: "relative", aspectRatio: "3 / 4", overflow: "hidden", borderRadius: "999px 999px 4px 4px", border: "2.4cqw solid #fffdf8", boxShadow: SOMBRA_FOTO, background: vazio, boxSizing: "border-box" }}>{dentro}</span>
+  );
+  return (
+    <span style={{ display: "block", position: "relative", aspectRatio: "1", overflow: "hidden", border: "2.4cqw solid #fffdf8", boxShadow: SOMBRA_FOTO, background: vazio, boxSizing: "border-box" }}>{dentro}</span>
+  );
+}
+export function ItemColado({ c, editando }: { c: Colado; editando?: boolean }) {
   if (c.tipo === "estrela") return <AdesivoJournal id="estrela" cor={c.cor} />;
   if (c.tipo === "adesivo") return <AdesivoJournal id={c.texto ?? "estrela"} cor={c.cor} />;
   if (c.tipo === "fita") return <Fita cor={c.cor} estilo={{ width: "100%", ...(c.texto ? washiFundo(c.texto, c.cor) : {}) }} />;
   if (c.tipo === "simbolo") return <span style={{display:"block",fontSize:"10cqw",lineHeight:1,textAlign:"center",color:c.cor}}>{c.texto}</span>;
   if (c.tipo === "foto" && c.imagem?.startsWith("/celebracoes/")) return <img src={c.imagem} alt="Mascote Bookside" style={{width:"100%",filter:"drop-shadow(0 1px 1px #38252c44)"}} />;
-  if (c.tipo === "foto") return <img src={c.imagem} alt="Foto do journal" style={{width:"100%",border:"3px solid #fffaf0"}} />;
-  if (c.tipo === "texto") return <p className={css.mao} style={{color:c.cor,fontSize:"6cqw",whiteSpace:"pre-wrap",overflowWrap:"anywhere"}}>{c.texto}</p>;
-  return <p className={`${css.bilhete} ${css.mao}`} style={{ backgroundColor: c.cor }}>{c.texto}</p>;
+  if (c.tipo === "foto") return <FotoMoldurada c={c} editando={editando} />;
+  /* texto e bilhete escalam com a largura do próprio item (cqw do item), para esticar com as alças */
+  if (c.tipo === "texto") return <p className={css.mao} style={{color:c.cor,fontSize:"15.8cqw",lineHeight:1.16,whiteSpace:"pre-wrap",overflowWrap:"anywhere",minHeight:"1.2em"}}>{c.texto}</p>;
+  return <p className={`${css.bilhete} ${css.mao}`} style={{ backgroundColor: c.cor, fontSize: "20cqw", padding: "11.3cqw", position: "static" }}>{c.texto}</p>;
 }
 export const LARGURA: Record<Colado["tipo"], string> = { estrela: "13cqw", adesivo: "14cqw", fita: "20cqw", bilhete: "30cqw", simbolo:"12cqw", foto:"34cqw", texto:"38cqw" };
 
@@ -90,6 +114,8 @@ export type Contexto = {
   livros: LivroSalvo[];
   leituras: Leitura[];
   prefs: PreferenciasCaderno;
+  /** o item colado que está com as alças de edição */
+  selecionado?: string;
   /** ausente no PDF */
   acoes?: { livro: (l: LivroSalvo) => void; favorito: (mes: number) => void; proximas: () => void };
 };
@@ -100,8 +126,9 @@ export const FolhaCaderno = memo(function FolhaCaderno({ f, ctx, novo }: { f: Fo
       {conteudo(f, ctx)}
       {f.tipo !== "journal" && ctx.prefs.titulos?.[`${ctx.ano}:${f.id}`] ? <div className={`${css.x} ${css.mao}`} style={{left:"9cqw",right:"9cqw",bottom:"3cqw",fontSize:"5cqw",background:"#f6f0e5"}}>{ctx.prefs.titulos[`${ctx.ano}:${f.id}`]}</div> : null}
       {(ctx.prefs.colados?.[`${ctx.ano}:${f.id}`] ?? []).map((c) => (
-        <div key={c.id} data-colado={c.id} className={css.colado} style={{ left: `${c.x}%`, top: `${c.y}%`, rotate: `${c.r}deg`, width: c.tamanho ? `${c.tamanho}cqw` : LARGURA[c.tipo] }}>
-          <div className={novo === c.id ? css.novo : undefined}><ItemColado c={c} /></div>
+        <div key={c.id} data-colado={c.id} data-r={c.r} className={css.colado} style={{ left: `${c.x}%`, top: `${c.y}%`, rotate: `${c.r}deg`, width: c.tamanho ? `${c.tamanho}cqw` : LARGURA[c.tipo], containerType: c.tipo === "texto" || c.tipo === "bilhete" ? "inline-size" : undefined, zIndex: ctx.selecionado === c.id ? 6 : undefined }}>
+          <div className={novo === c.id ? css.novo : undefined}><ItemColado c={c} editando={!!ctx.acoes} /></div>
+          {ctx.selecionado === c.id ? <Alcas /> : null}
         </div>
       ))}
     </div>
@@ -237,6 +264,19 @@ function conteudo(f: Folha, ctx: Contexto): ReactNode {
         ))}
       </ol>
       {acoes ? <button type="button" className={`${css.x} ${css.link}`} style={{ left: "9cqw", top: f.livros.length ? "150cqw" : "26cqw" }} onClick={acoes.proximas}>{f.livros.length ? "mudar a lista" : "escolher as próximas leituras"}</button> : null}
+    </>
+  );
+}
+
+/** o quadro de edição ao redor do item: cantos esticam, a bolinha de cima gira */
+function Alcas() {
+  const canto = (pos: CSSProperties) => <span data-alca="canto" aria-hidden className={css.alca} style={pos} />;
+  return (
+    <>
+      <span aria-hidden className={css.quadro} />
+      <span aria-hidden className={css.haste} />
+      <span data-alca="girar" aria-hidden className={`${css.alca} ${css.girar}`} />
+      {canto({ left: -9, top: -9 })}{canto({ right: -9, top: -9 })}{canto({ left: -9, bottom: -9 })}{canto({ right: -9, bottom: -9 })}
     </>
   );
 }

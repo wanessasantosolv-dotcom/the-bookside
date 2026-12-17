@@ -5,10 +5,10 @@ import { createPortal, flushSync } from "react-dom";
 import { montarPdf, type PaginaPdf } from "@/lib/pdf-simples";
 import { CapaLivro } from "@/components/CapaLivro";
 import { ADESIVOS, AdesivoJournal, WASHIS, CORES_WASHI, washiFundo } from "@/components/caderno/Adesivos";
-import { FolhaCaderno, JournalMiniatura, FONTE_MAO, type Contexto } from "@/components/caderno/Folha";
+import { FolhaCaderno, ItemColado, JournalMiniatura, FONTE_MAO, type Contexto } from "@/components/caderno/Folha";
 import { Voltar } from "@/components/Voltar";
 import { subirImagem } from "@/lib/armazenamento";
-import { CAPAS, MESES, BINGO_JOURNAL, MODELOS_JOURNAL, type ModeloJournal, type PaginaJournal, anosDoCaderno, capaDe, dataAMao, leiturasDoAno, leiturasDoMes, montarFolhas, type CapaCaderno, type Colado, type Folha, type Leitura, type PreferenciasCaderno } from "@/lib/caderno";
+import { CAPAS, CORES_POSTIT, MESES, MOLDURAS, BINGO_JOURNAL, MODELOS_JOURNAL, type MolduraFoto, type ModeloJournal, type PaginaJournal, anosDoCaderno, capaDe, dataAMao, leiturasDoAno, leiturasDoMes, montarFolhas, type CapaCaderno, type Colado, type Folha, type Leitura, type PreferenciasCaderno } from "@/lib/caderno";
 import { corDoLivro } from "@/lib/cores";
 import { reduzirImagem } from "@/lib/imagem";
 import { usePerfil, type LivroSalvo } from "@/lib/perfil-store";
@@ -56,7 +56,7 @@ const KIT: { tipo: Colado["tipo"]; cor: string; nome: string }[] = [
 const MAX_COLADOS = 30;
 const novoId = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 
-type Painel = null | { tipo: "personalizar" | "proximas" | "bilhete" | "procurar" | "paginas" | "modelos" } | { tipo: "favorito"; mes: number } | { tipo: "livro"; id: string } | { tipo: "elemento" | "pagina-editar"; id: string };
+type Painel = null | { tipo: "personalizar" | "proximas" | "procurar" | "paginas" | "modelos" } | { tipo: "favorito"; mes: number } | { tipo: "livro"; id: string } | { tipo: "pagina-editar"; id: string };
 type Virada = { dir: 1 | -1; p: number; folha: HTMLDivElement; segs: [HTMLElement, HTMLElement, HTMLElement][] };
 
 export function Caderno() {
@@ -67,10 +67,15 @@ export function Caderno() {
   const prefs: PreferenciasCaderno = useMemo(() => prefsBrutas ?? {}, [prefsBrutas]);
   const historico = useRef<{antes:PreferenciasCaderno[];depois:PreferenciasCaderno[]}>({antes:[],depois:[]});
   const [revisao,setRevisao]=useState(0);
-  const salvar = useCallback((p: Partial<PreferenciasCaderno>) => {
+  const grupo=useRef<string|null>(null);
+  const salvar = useCallback((p: Partial<PreferenciasCaderno>, agrupar?: string) => {
     const atual=usePerfil.getState().caderno??{};
-    historico.current.antes=[...historico.current.antes.slice(-39),atual];
-    historico.current.depois=[];
+    /* várias letras seguidas no mesmo texto contam como uma só edição no desfazer */
+    if(!agrupar||grupo.current!==agrupar){
+      historico.current.antes=[...historico.current.antes.slice(-39),atual];
+      historico.current.depois=[];
+    }
+    grupo.current=agrupar??null;
     atualizar({caderno:{...atual,...p}});
     setRevisao(v=>v+1);
   },[atualizar]);
@@ -137,17 +142,27 @@ export function Caderno() {
   const palcoPdf = useRef<HTMLDivElement>(null);
   const gerarPdf = async () => {
     if (gerandoPdf) return;
-    setPainel(null); setGerandoPdf(true); setImprimir(true);
+    setGerandoPdf(true); setImprimir(true);
     try {
       await document.fonts.ready;
       await new Promise((r) => setTimeout(r, 900));
       const { toCanvas } = await import("html-to-image");
+      /* se uma imagem não carregar, entra um pixel transparente em vez de derrubar o PDF todo */
+      const PIXEL = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
+      const base = { backgroundColor: "#f8f2e6", cacheBust: false, imagePlaceholder: PIXEL } as const;
       const paginas: PaginaPdf[] = [];
-      for (const el of Array.from(palcoPdf.current?.children ?? []) as HTMLElement[]) {
-        const canvas = await toCanvas(el, { pixelRatio: 2, backgroundColor: "#f8f2e6", cacheBust: false });
+      const folhasPdf = Array.from(palcoPdf.current?.children ?? []) as HTMLElement[];
+      /* o Safari do iPhone costuma errar a primeira captura (fontes e imagens ainda não prontas): a primeira rodada só aquece */
+      try { await toCanvas(folhasPdf[0], { ...base, pixelRatio: 1 }); } catch { /* aquecimento */ }
+      for (const el of folhasPdf) {
+        let canvas: HTMLCanvasElement;
+        try { canvas = await toCanvas(el, { ...base, pixelRatio: 2 }); }
+        catch { canvas = await toCanvas(el, { ...base, pixelRatio: 1.5, skipFonts: true }); }
         const blob: Blob | null = await new Promise((r) => canvas.toBlob(r, "image/jpeg", 0.88));
-        if (!blob) throw new Error("imagem");
+        if (!blob) throw new Error("imagem vazia");
         paginas.push({ jpeg: new Uint8Array(await blob.arrayBuffer()), largura: canvas.width, altura: canvas.height });
+        /* solta a memória da folha antes da próxima: o iPhone tem pouco espaço para canvas */
+        canvas.width = canvas.height = 0;
       }
       const pdf = montarPdf(paginas);
       const arquivo = new File([pdf], `caderno-${ano}.pdf`, { type: "application/pdf" });
@@ -157,7 +172,7 @@ export function Caderno() {
       const url = URL.createObjectURL(pdf);
       const a = document.createElement("a"); a.href = url; a.download = arquivo.name; document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 2000);
-    } catch { window.alert("Não foi possível gerar o PDF. Tente de novo."); }
+    } catch (err) { window.alert(`Não foi possível gerar o PDF. Tente de novo.${err instanceof Error && err.message ? ` (${err.message.slice(0, 80)})` : ""}`); }
     finally { setImprimir(false); setGerandoPdf(false); }
   };
 
@@ -298,17 +313,22 @@ export function Caderno() {
     if (antes.length >= MAX_COLADOS) return;
     const id = novoId();
     setNovo(id);
+    if (c.tipo === "texto" || c.tipo === "bilhete" || c.tipo === "foto") setSelecionado(id);
     salvar({ colados: { ...prefs.colados, [chave]: [...antes, { ...c, id, x: 40 + Math.random() * 24, y: 52 + Math.random() * 16, r: Math.round((Math.random() * 2 - 1) * (c.tipo === "bilhete" ? 5 : 16)) }] } });
   };
-  const editarColado = (id:string, alteracao:Partial<Colado> | "excluir" | "frente" | "fundo") => {
+  const editarColado = (id:string, alteracao:Partial<Colado> | "excluir" | "frente" | "fundo", agrupar?:string) => {
     const todos={...(usePerfil.getState().caderno?.colados??{})};
     const chave=Object.keys(todos).find(k=>todos[k].some(c=>c.id===id));
     if(!chave)return;
     const lista=todos[chave], item=lista.find(c=>c.id===id)!;
     todos[chave]=alteracao==="excluir"?lista.filter(c=>c.id!==id):alteracao==="frente"?[...lista.filter(c=>c.id!==id),item]:alteracao==="fundo"?[item,...lista.filter(c=>c.id!==id)]:lista.map(c=>c.id===id?{...c,...alteracao}:c);
-    salvar({colados:todos});
+    salvar({colados:todos},agrupar);
   };
-  const elemento=painel?.tipo==="elemento"?Object.values(prefs.colados??{}).flat().find(c=>c.id===painel.id):undefined;
+  const [selecionado, setSelecionado] = useState<string | null>(null);
+  const elemento = selecionado ? Object.values(prefs.colados ?? {}).flat().find((c) => c.id === selecionado) : undefined;
+  useEffect(() => { setSelecionado(null); }, [pag, colando]);
+  const fotoAlvo = useRef<string | null>(null);
+  const pedirFoto = (id: string | null) => { fotoAlvo.current = id; fotoJournalRef.current?.click(); };
   /** largou: grava a posição na folha onde caiu; fora do caderno, sai */
   const largar = (id: string, x: number, y: number) => {
     const todos = { ...(usePerfil.getState().caderno?.colados ?? {}) };
@@ -330,13 +350,66 @@ export function Caderno() {
   /* ───────── dedo ───────── */
   const gesto = useRef<null | { x: number; y: number; dx: number; virando: boolean; item?: HTMLElement }>(null);
   const moveu = useRef(false);
+  const jaEra = useRef(false);
+  const toques = useRef(new Map<number, { x: number; y: number }>());
+  /** esticar, girar ou apertar com dois dedos o item escolhido */
+  const alca = useRef<null | { modo: "canto" | "girar" | "pinca"; id: string; el: HTMLElement; pgW: number; t0: number; r0: number; cx: number; cy: number; d0: number; a0: number; t?: number; r?: number }>(null);
+  const achar = (id: string) => Object.values(usePerfil.getState().caderno?.colados ?? {}).flat().find((c) => c.id === id);
+  const comecarAlca = (modo: "canto" | "girar" | "pinca", ev: ToqueReact) => {
+    const id = selecionado;
+    const el = id ? palco.current?.querySelector<HTMLElement>(`[data-colado="${id}"]`) : null;
+    if (!id || !el) return false;
+    const r = el.getBoundingClientRect();
+    const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    const pts = [...toques.current.values()];
+    const pgW = el.parentElement?.clientWidth || 1;
+    alca.current = {
+      modo, id, el, pgW, cx, cy,
+      t0: (el.offsetWidth / pgW) * 100,
+      r0: Number(el.dataset.r) || 0,
+      d0: modo === "pinca" ? Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y) || 1 : Math.hypot(ev.clientX - cx, ev.clientY - cy) || 1,
+      a0: modo === "pinca" ? Math.atan2(pts[1].y - pts[0].y, pts[1].x - pts[0].x) : Math.atan2(ev.clientY - cy, ev.clientX - cx),
+    };
+    gesto.current = null;
+    moveu.current = true;
+    try { ev.currentTarget.setPointerCapture(ev.pointerId); } catch { /* o toque já acabou */ }
+    return true;
+  };
+  const aplicarAlca = (a: NonNullable<typeof alca.current>, ev: ToqueReact) => {
+    let t = a.t0, r = a.r0;
+    if (a.modo === "pinca") {
+      const pts = [...toques.current.values()];
+      if (pts.length < 2) return;
+      t = (a.t0 * Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y)) / a.d0;
+      r = a.r0 + ((Math.atan2(pts[1].y - pts[0].y, pts[1].x - pts[0].x) - a.a0) * 180) / Math.PI;
+    } else if (a.modo === "canto") {
+      t = (a.t0 * Math.hypot(ev.clientX - a.cx, ev.clientY - a.cy)) / a.d0;
+    } else {
+      r = a.r0 + ((Math.atan2(ev.clientY - a.cy, ev.clientX - a.cx) - a.a0) * 180) / Math.PI;
+      const perto = Math.round(r / 45) * 45;
+      if (Math.abs(r - perto) < 4) r = perto;
+    }
+    t = Math.max(6, Math.min(95, t));
+    r = ((((r + 180) % 360) + 360) % 360) - 180;
+    if (a.modo !== "girar") { a.el.style.width = `${t}cqw`; a.t = t; }
+    if (a.modo !== "canto") { a.el.style.rotate = `${r}deg`; a.r = r; }
+  };
   const descer = (ev: ToqueReact) => {
+    toques.current.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
     moveu.current = false;
+    if (colando && selecionado && !alca.current && toques.current.size === 2) { comecarAlca("pinca", ev); return; }
+    if (alca.current) return;
     if (ocupado.current || (ev.pointerType === "mouse" && ev.button !== 0)) return;
-    const item = colando ? (ev.target as HTMLElement).closest<HTMLElement>("[data-colado]") : null;
+    const alvo = ev.target as HTMLElement;
+    const pega = colando ? alvo.closest<HTMLElement>("[data-alca]") : null;
+    if (pega && selecionado) { comecarAlca(pega.dataset.alca === "girar" ? "girar" : "canto", ev); return; }
+    const item = colando ? alvo.closest<HTMLElement>("[data-colado]") : null;
+    if (item) { jaEra.current = item.dataset.colado === selecionado; setSelecionado(item.dataset.colado ?? null); }
     gesto.current = { x: ev.clientX, y: ev.clientY, dx: 0, virando: false, item: item ?? undefined };
   };
   const mover = (ev: ToqueReact) => {
+    if (toques.current.has(ev.pointerId)) toques.current.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+    if (alca.current) { aplicarAlca(alca.current, ev); return; }
     const g = gesto.current;
     if (!g || ocupado.current) return;
     g.dx = ev.clientX - g.x;
@@ -358,6 +431,15 @@ export function Caderno() {
     dobrar(virada.current!.dir > 0 ? -g.dx / w : 1 - g.dx / w);
   };
   const subir = (ev: ToqueReact) => {
+    toques.current.delete(ev.pointerId);
+    const a = alca.current;
+    if (a) {
+      if (a.modo === "pinca" && toques.current.size >= 2) return;
+      alca.current = null;
+      gesto.current = null;
+      if (ev.type !== "pointercancel" && (a.t !== undefined || a.r !== undefined)) editarColado(a.id, { ...(a.t !== undefined ? { tamanho: Math.round(a.t * 10) / 10 } : {}), ...(a.r !== undefined ? { r: Math.round(a.r) } : {}) });
+      return;
+    }
     const g = gesto.current;
     gesto.current = null;
     if (!g) return;
@@ -383,12 +465,13 @@ export function Caderno() {
   };
   const ctx = useMemo<Contexto>(() => ({
     ano, nome, livros, leituras, prefs,
+    selecionado: colando ? selecionado ?? undefined : undefined,
     acoes: {
       livro: (l) => acoes.current.livro(l),
       favorito: (m) => acoes.current.favorito(m),
       proximas: () => acoes.current.proximas(),
     },
-  }), [ano, nome, livros, leituras, prefs]);
+  }), [ano, nome, livros, leituras, prefs, colando, selecionado]);
 
   const ultimoMes = folhas.findLastIndex((f) => f.tipo === "mes");
   const abas = [
@@ -401,7 +484,7 @@ export function Caderno() {
   const mesChave = painel?.tipo === "favorito" ? `${ano}-${String(painel.mes + 1).padStart(2, "0")}` : "";
 
   return (
-    <div id="caderno-raiz" data-editando={colando ? "sim" : "nao"} ref={raiz} className={`${css.raiz} ${FONTE_MAO} ${colando ? css.colando : ""}`}>
+    <div id="caderno-raiz" data-editando={colando ? "sim" : "nao"} data-selecao={colando && elemento ? (elemento.tipo === "texto" || elemento.tipo === "bilhete" ? "alto" : "baixo") : "nao"} ref={raiz} className={`${css.raiz} ${FONTE_MAO} ${colando ? css.colando : ""}`}>
       <h1 className="sr-only">Caderno de leitura de {ano}</h1>
       <div className={css.topo}>
         <Voltar padrao="/perfil" rotulo="Perfil" className="inline-flex items-center" />
@@ -435,7 +518,20 @@ export function Caderno() {
           onPointerUp={subir}
           onPointerCancel={subir}
           onDragStart={(ev) => ev.preventDefault()}
-          onClickCapture={(ev) => { const item=(ev.target as HTMLElement).closest<HTMLElement>("[data-colado]"); if(moveu.current){ev.preventDefault();ev.stopPropagation();moveu.current=false;return;} if(colando&&item?.dataset.colado){ev.preventDefault();ev.stopPropagation();setPainel({tipo:"elemento",id:item.dataset.colado});} }}
+          onClickCapture={(ev) => {
+            const alvo = ev.target as HTMLElement;
+            if (moveu.current) { ev.preventDefault(); ev.stopPropagation(); moveu.current = false; return; }
+            if (!colando) return;
+            const item = alvo.closest<HTMLElement>("[data-colado]");
+            if (alvo.closest("[data-alca]")) { ev.preventDefault(); ev.stopPropagation(); return; }
+            if (item) {
+              ev.preventDefault(); ev.stopPropagation();
+              const c = achar(item.dataset.colado ?? "");
+              if (c && c.tipo === "foto" && !c.imagem && jaEra.current) pedirFoto(c.id);
+              return;
+            }
+            if (selecionado) { ev.preventDefault(); ev.stopPropagation(); setSelecionado(null); }
+          }}
         >
           <nav aria-label="Partes do caderno" className={css.abas}>
             {abas.map((a) => <button key={a.nome} type="button" style={{ background: a.cor }} aria-current={a.i === pag || (duplo && a.i === pag + 1) ? "true" : undefined} onClick={() => ir(a.i)}>{a.nome}</button>)}
@@ -462,7 +558,7 @@ export function Caderno() {
         </div>
       </div>
 
-      <input ref={fotoJournalRef} type="file" accept="image/*" hidden onChange={async e=>{const file=e.target.files?.[0];e.target.value="";if(!file||enviandoFoto)return;setEnviandoFoto(true);try{const url=await reduzirImagem(file,900).then(subirImagem);if(url)colar({tipo:"foto",cor:"#fffaf0",imagem:url});else throw new Error("upload");}catch{window.alert("Não foi possível adicionar a foto.");}finally{setEnviandoFoto(false);}}}/>
+      <input ref={fotoJournalRef} type="file" accept="image/*" hidden onChange={async e=>{const file=e.target.files?.[0];e.target.value="";if(!file||enviandoFoto)return;const alvo=fotoAlvo.current;fotoAlvo.current=null;setEnviandoFoto(true);try{const url=await reduzirImagem(file,900).then(subirImagem);if(!url)throw new Error("upload");if(alvo)editarColado(alvo,{imagem:url});else colar({tipo:"foto",cor:"#fffaf0",imagem:url,moldura:"polaroid"});}catch{window.alert("Não foi possível adicionar a foto.");}finally{setEnviandoFoto(false);}}}/>
       <div data-rodape-acao className={`${css.barra} ${colando ? "" : css.barraNav}`} style={verCapa?{display:"none"}:undefined} hidden={verCapa}>
         {colando ? (
           <>
@@ -471,7 +567,8 @@ export function Caderno() {
             <button type="button" aria-label="Excluir esta página" title="Excluir esta página" onClick={excluirPaginaAtual} className="grid size-11 place-items-center rounded-full border border-bordo/30"><svg aria-hidden width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button>
             <div className="flex gap-2" data-revisao={revisao}><button type="button" aria-label="Desfazer" title="Desfazer" disabled={!historico.current.antes.length} className="disabled:opacity-30" onClick={()=>voltarEdicao()}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M9 5 4 10l5 5M4 10h10a5 5 0 0 1 0 10"/></svg></button><button type="button" aria-label="Refazer" title="Refazer" disabled={!historico.current.depois.length} className="disabled:opacity-30" onClick={()=>voltarEdicao(true)}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="m15 5 5 5-5 5m5-5H10a5 5 0 0 0 0 10"/></svg></button></div>
             {duplo && pag+1<total && <select aria-label="Página para decorar" value={ladoEdicao} onChange={e=>setLadoEdicao(e.target.value as "e"|"d")} className="text-xs bg-transparent"><option value="e">Esquerda</option><option value="d">Direita</option></select>}
-            <div hidden={!bandeja} className="w-full min-w-0 basis-full order-last rounded-t-2xl bg-creme-quente px-3 pb-3 pt-2 shadow-[0_-6px_16px_#0002]">
+            {elemento ? <BarraDoItem c={elemento} editar={(alt, agrupar) => editarColado(elemento.id, alt, agrupar)} pedirFoto={() => pedirFoto(elemento.id)} enviando={enviandoFoto} fechar={() => setSelecionado(null)} excluir={() => { editarColado(elemento.id, "excluir"); setSelecionado(null); }} /> : null}
+            <div hidden={!bandeja || !!elemento} className="w-full min-w-0 basis-full order-last rounded-t-2xl bg-creme-quente px-3 pb-3 pt-2 shadow-[0_-6px_16px_#0002]">
               <div className="mb-2 flex gap-1.5 overflow-x-auto" role="tablist" aria-label="Papelaria">
                 {([["estrelas","estrelas"],["fitas","fitas"],["adesivos","adesivos"],["bilhetes","bilhetes"],["texto","texto"],["fotos","fotos"]] as const).map(([id,t])=><button key={id} type="button" role="tab" aria-selected={aba===id} onClick={()=>setAba(id)} className={`h-8 flex-none rounded-full px-3 text-xs font-semibold ${aba===id?"bg-bordo text-creme":"bg-black/5 text-bordo"}`}>{t}</button>)}
               </div>
@@ -479,11 +576,11 @@ export function Caderno() {
                 {aba==="estrelas"?<div className="grid w-full grid-cols-5 gap-3">{KIT.filter(k=>k.tipo==="estrela").map(k=><button key={k.nome} type="button" aria-label={`Colar ${k.nome}`} onClick={()=>colar({tipo:"estrela",cor:k.cor})} className="block"><AdesivoJournal id="estrela" cor={k.cor}/></button>)}</div>:null}
                 {aba==="fitas"?<div className="grid w-full grid-cols-3 gap-x-3 gap-y-3">{WASHIS.flatMap(w=>CORES_WASHI.slice(0,w.id==="liso"?6:3).map(c=><button key={w.id+c} type="button" aria-label={`Colar fita ${w.nome}`} onClick={()=>colar({tipo:"fita",cor:c,texto:w.id==="liso"?undefined:w.id})} className="h-6 opacity-90" style={{...washiFundo(w.id,c),clipPath:"polygon(0 0,4% 25%,0 50%,4% 75%,0 100%,100% 100%,96% 75%,100% 50%,96% 25%,100% 0)"}}/>))}</div>:null}
                 {aba==="adesivos"?<div className="grid w-full grid-cols-5 gap-x-3 gap-y-2">{ADESIVOS.map(a=><button key={a.id} type="button" aria-label={`Colar ${a.nome}`} onClick={()=>colar({tipo:"adesivo",cor:a.cor,texto:a.id})} className="block"><AdesivoJournal id={a.id}/></button>)}</div>:null}
-                {aba==="bilhetes"?<button type="button" className="rounded-lg bg-[#f1dfa0] px-4 py-3 text-sm font-semibold text-[#711427]" onClick={()=>setPainel({tipo:"bilhete"})}>escrever um bilhete</button>:null}
+                {aba==="bilhetes"?<div className="w-full"><p className="mb-2 text-[12px] text-cinza">escolha a cor do post-it</p><div className="flex flex-wrap gap-3">{CORES_POSTIT.map(p=><button key={p.cor} type="button" aria-label={`Colar post-it ${p.nome}`} onClick={()=>colar({tipo:"bilhete",cor:p.cor,texto:"escreva aqui"})} className="size-14 rounded-[3px] shadow-[0_2px_5px_#3a2a1840]" style={{background:p.cor,rotate:"-3deg"}}/>)}</div></div>:null}
                 {aba==="texto"?<button type="button" className="rounded-lg bg-black/5 px-4 py-3 text-sm font-semibold text-bordo" onClick={()=>colar({tipo:"texto",cor:"#75132c",texto:"Seu texto aqui"})}>+ texto à mão</button>:null}
-                {aba==="fotos"?<button type="button" disabled={enviandoFoto} className="rounded-lg bg-black/5 px-4 py-3 text-sm font-semibold text-bordo disabled:opacity-40" onClick={()=>fotoJournalRef.current?.click()}>{enviandoFoto?"Enviando…":"colar uma foto"}</button>:null}
+                {aba==="fotos"?<div className="w-full"><p className="mb-2 text-[12px] text-cinza">escolha o formato e depois coloque a foto dentro</p><div className="grid grid-cols-4 gap-3">{MOLDURAS.map(m=><button key={m.id} type="button" aria-label={`Colar moldura ${m.nome}`} onClick={()=>colar({tipo:"foto",cor:"#fffaf0",moldura:m.id})} className="flex flex-col items-center gap-1.5 text-[11px] text-bordo"><span className="block w-[52px]" style={{containerType:"inline-size"}}><ItemColado c={{id:"previa",tipo:"foto",cor:"#fffaf0",x:0,y:0,r:0,moldura:m.id}}/></span>{m.nome}</button>)}</div></div>:null}
               </div>
-              <p className="mt-1.5 text-[11px] text-cinza">toque para colar · arraste na página para mover</p>
+              <p className="mt-1.5 text-[11px] text-cinza">toque para colar · arraste para mover · dois dedos giram e esticam</p>
             </div>
           </>
         ) : (
@@ -498,21 +595,11 @@ export function Caderno() {
       </div>
       
 
-      {elemento && <Gaveta titulo="Editar elemento" fechar={()=>setPainel(null)}>
-      <div className="space-y-5">
-      {(elemento.tipo==="texto"||elemento.tipo==="bilhete")&&<label className="block text-sm">Texto<textarea className={CAMPO+" py-2 mt-1"} rows={4} maxLength={300} value={elemento.texto??""} onChange={e=>editarColado(elemento.id,{texto:e.target.value})}/></label>}
-      <label className="block text-sm">Tamanho <span className="text-cinza">{elemento.tamanho??({estrela:13,adesivo:14,fita:20,bilhete:30,simbolo:12,foto:34,texto:38}[elemento.tipo])}%</span><input type="range" min={8} max={65} value={elemento.tamanho??({estrela:13,adesivo:14,fita:20,bilhete:30,simbolo:12,foto:34,texto:38}[elemento.tipo])} onChange={e=>editarColado(elemento.id,{tamanho:Number(e.target.value)})} className="block w-full accent-bordo"/></label>
-      <label className="block text-sm">Rotação {elemento.r}°<input type="range" min={-180} max={180} value={elemento.r} onChange={e=>editarColado(elemento.id,{r:Number(e.target.value)})} className="block w-full accent-bordo"/></label>
-      {elemento.tipo!=="foto"&&<div><p className="text-sm mb-2">Cor</p><div className="flex gap-3 flex-wrap">{["#75132c","#d898a9","#c9973a","#59634f","#5f73ad","#f1dfa0","#38252c"].map(c=><button key={c} aria-label={"Cor "+c} aria-pressed={elemento.cor===c} className="size-9 rounded-full border border-linha" style={{background:c,outline:elemento.cor===c?"2px solid #75132c":undefined,outlineOffset:2}} onClick={()=>editarColado(elemento.id,{cor:c})}/>)}</div></div>}
-      <div className="flex gap-3"><button className="border border-linha rounded-lg p-3 text-sm" onClick={()=>editarColado(elemento.id,"frente")}>Trazer à frente</button><button className="border border-linha rounded-lg p-3 text-sm" onClick={()=>editarColado(elemento.id,"fundo")}>Enviar para trás</button></div>
-      <button className="min-h-11 w-full rounded-full border-[1.5px] border-bordo text-[15px] font-semibold text-bordo" onClick={()=>{editarColado(elemento.id,"excluir");setPainel(null)}}>Excluir elemento</button>
-      </div></Gaveta>}
       {painel?.tipo === "paginas" || painel?.tipo === "pagina-editar" ? <GerenciarJournal abaInicial="paginas" key={painel.tipo==="pagina-editar"?painel.id:painel.tipo} inicial={painel.tipo==="pagina-editar"?painel.id:undefined} ano={ano} folhas={todasFolhas} prefs={prefs} livros={livros} salvar={salvar} fechar={()=>setPainel(null)} abrir={id=>{const i=folhas.findIndex(f=>f.id===id);if(i>=0){setPag(i);setLadoEdicao(i%2===0?"e":"d");}setVerCapa(false);setPainel(null);}} /> : null}
       {painel?.tipo === "modelos" ? <ModelosPagina ano={ano} folhas={folhas} atual={folhas[duplo&&ladoEdicao==="d"&&pag+1<total?pag+1:pag]} prefs={prefs} livros={livros} salvar={salvar} fechar={()=>setPainel(null)} saltar={setSaltar} editar={id=>setPainel({tipo:"pagina-editar",id})} /> : null}
       {painel?.tipo === "procurar" ? <Procurar leituras={leituras} folhas={folhas} prefs={prefs} ir={(i) => { ir(i); setPainel(null); }} fechar={() => setPainel(null)} /> : null}
       {painel?.tipo === "personalizar" ? <Personalizar prefs={prefs} salvar={salvar} fechar={() => setPainel(null)} pdf={gerarPdf} gerando={gerandoPdf} /> : null}
       {painel?.tipo === "proximas" ? <Prioridades prefs={prefs} salvar={salvar} fechar={() => setPainel(null)} /> : null}
-      {painel?.tipo === "bilhete" ? <Bilhete colar={(texto, cor) => { colar({ tipo: "bilhete", cor, texto }); setPainel(null); }} fechar={() => setPainel(null)} /> : null}
       {doPainel ? <DoLivro key={doPainel.id} l={doPainel} prefs={prefs} salvar={salvar} fechar={() => setPainel(null)} /> : null}
       {painel?.tipo === "favorito" ? (
         <EscolherFavorito
@@ -543,6 +630,37 @@ export function Caderno() {
 }
 
 const Mini = ({ l, w }: { l: LivroSalvo; w: string }) => <CapaLivro titulo={tituloLimpo(l.titulo)} capa={l.capa} cor={corDoLivro(l.id)} className={w} />;
+
+
+const TINTAS = ["#75132c", "#d898a9", "#c9973a", "#59634f", "#5f73ad", "#f1dfa0", "#38252c"];
+const ROTULO_ITEM: Record<Colado["tipo"], string> = { estrela: "estrela", fita: "fita", adesivo: "adesivo", bilhete: "post-it", simbolo: "símbolo", foto: "foto", texto: "texto" };
+/** a barra pequena de edição: fica embaixo e deixa a página à vista */
+function BarraDoItem({ c, editar, pedirFoto, enviando, fechar, excluir }: { c: Colado; editar: (alt: Partial<Colado> | "frente" | "fundo", agrupar?: string) => void; pedirFoto: () => void; enviando: boolean; fechar: () => void; excluir: () => void }) {
+  const mini = "h-8 rounded-full border border-bordo/30 px-3 text-[12px] font-semibold text-bordo";
+  const bolinha = (cor: string, nome: string) => <button key={cor} type="button" aria-label={nome} aria-pressed={c.cor === cor} onClick={() => editar({ cor })} className="size-8 flex-none rounded-full border border-linha" style={{ background: cor, outline: c.cor === cor ? "2px solid #75132c" : undefined, outlineOffset: 2 }} />;
+  return (
+    <div className="order-last w-full min-w-0 basis-full rounded-t-2xl bg-creme-quente px-3 pt-2 pb-[max(12px,env(safe-area-inset-bottom))] shadow-[0_-6px_16px_#0002]">
+      <div className="mb-2 flex items-center gap-1.5">
+        <span className="mr-auto text-[12px] font-semibold tracking-wide text-bordo uppercase">{ROTULO_ITEM[c.tipo]}</span>
+        <button type="button" className={mini} onClick={() => editar("frente")}>à frente</button>
+        <button type="button" className={mini} onClick={() => editar("fundo")}>atrás</button>
+        <button type="button" aria-label="Excluir" onClick={excluir} className="grid size-8 place-items-center rounded-full border border-bordo/30 text-bordo"><svg aria-hidden width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" /></svg></button>
+        <button type="button" onClick={fechar} className="h-8 rounded-full bg-bordo px-3.5 text-[12px] font-semibold text-creme">ok</button>
+      </div>
+      {c.tipo === "texto" || c.tipo === "bilhete" ? <textarea aria-label="Texto" rows={2} maxLength={c.tipo === "bilhete" ? 120 : 300} value={c.texto ?? ""} onChange={(ev) => editar({ texto: ev.target.value }, `texto:${c.id}`)} className={`${CAMPO} mb-2 resize-none py-2 text-[15px]`} /> : null}
+      {c.tipo === "foto" && !c.imagem?.startsWith("/celebracoes/") ? (
+        <div className="flex flex-wrap items-center gap-1.5">
+          <button type="button" disabled={enviando} onClick={pedirFoto} className="h-9 rounded-full bg-bordo px-4 text-[13px] font-semibold text-creme disabled:opacity-40">{enviando ? "Enviando…" : c.imagem ? "trocar foto" : "adicionar foto"}</button>
+          <span className="ml-auto flex items-center gap-1.5" role="group" aria-label="Formato da foto">
+            {MOLDURAS.map((m) => <button key={m.id} type="button" aria-label={`Formato ${m.nome}`} aria-pressed={(c.moldura ?? "quadrada") === m.id} onClick={() => editar({ moldura: m.id as MolduraFoto })} className="grid size-10 place-items-center rounded-full border border-bordo/30 aria-pressed:border-bordo aria-pressed:bg-bordo/10 aria-pressed:ring-2 aria-pressed:ring-bordo"><span className="block w-[22px]" style={{ containerType: "inline-size" }}><ItemColado c={{ id: "previa", tipo: "foto", cor: "#fffaf0", x: 0, y: 0, r: 0, moldura: m.id }} /></span></button>)}
+          </span>
+        </div>
+      ) : null}
+      {c.tipo === "bilhete" ? <div className="flex items-center gap-2.5" role="group" aria-label="Cor do post-it">{CORES_POSTIT.map((p) => <button key={p.cor} type="button" aria-label={`Post-it ${p.nome}`} aria-pressed={c.cor === p.cor} onClick={() => editar({ cor: p.cor })} className="size-8 flex-none rounded-[4px] border border-linha" style={{ background: p.cor, outline: c.cor === p.cor ? "2px solid #75132c" : undefined, outlineOffset: 2 }} />)}</div> : null}
+      {c.tipo !== "foto" && c.tipo !== "bilhete" ? <div className="flex items-center gap-2.5 overflow-x-auto" role="group" aria-label="Cor">{TINTAS.map((t) => bolinha(t, `Cor ${t}`))}</div> : null}
+    </div>
+  );
+}
 
 /* ───────── painéis ───────── */
 
@@ -622,22 +740,6 @@ function DoLivro({ l, prefs, salvar, fechar }: { l: LivroSalvo; prefs: Preferenc
   );
 }
 
-function Bilhete({ colar, fechar }: { colar: (texto: string, cor: string) => void; fechar: () => void }) {
-  const [texto, setTexto] = useState("");
-  const [cor, setCor] = useState("#f1dfa0");
-  return (
-    <Gaveta titulo="Bilhete" fechar={fechar}>
-      <form onSubmit={(ev) => { ev.preventDefault(); if (texto.trim()) colar(texto.trim(), cor); }}>
-        <textarea autoFocus value={texto} onChange={(ev) => setTexto(ev.target.value)} maxLength={70} rows={3} aria-label="Texto do bilhete" placeholder="Emprestar para um amigo" className={`${CAMPO} resize-none py-3`} style={{ background: cor, color: "#26324f" }} />
-        <div className="mt-3 flex items-center justify-between">
-          <span className="flex gap-2">{[["#f1dfa0", "amarelo"], ["#ecc3cc", "rosa"], ["#c9d3ee", "azul"]].map(([c, n]) => <button key={c} type="button" aria-label={n} aria-pressed={cor === c} onClick={() => setCor(c)} className={`size-11 rounded-[6px] ${cor === c ? "ring-2 ring-bordo ring-offset-2 ring-offset-creme" : ""}`} style={{ background: c }} />)}</span>
-          <button type="submit" disabled={!texto.trim()} className={BOTAO}>Colar</button>
-        </div>
-      </form>
-    </Gaveta>
-  );
-}
-
 const COLECAO_CAPAS = [
  {nome:"Noite literária",cor:"azul",estampa:"estrelas"},
  {nome:"Jardim secreto",cor:"verde",estampa:"flores"},
@@ -661,8 +763,7 @@ function Personalizar({ prefs, salvar, fechar, pdf, gerando }: { prefs: Preferen
   const [aba, setAba] = useState<"colecao" | "cor" | "estampa" | "etiqueta" | "nome" | "pdf">("colecao");
   const vivas: PreferenciasCaderno = { ...prefs, nome: nome.trim() || undefined, subtitulo: sub.trim() || undefined };
   const ano = String(new Date().getFullYear());
-  const guardar = () => { (document.activeElement as HTMLElement | null)?.blur(); salvar({ nome: nome.trim() || undefined, subtitulo: sub.trim() || undefined }); fechar(); setTimeout(() => window.scrollTo(0, 0), 50); };
-  useEffect(() => { const antes = document.body.style.overflow; document.body.style.overflow = "hidden"; return () => { document.body.style.overflow = antes; window.scrollTo(0, 0); }; }, []);
+  const guardar = () => { (document.activeElement as HTMLElement | null)?.blur(); salvar({ nome: nome.trim() || undefined, subtitulo: sub.trim() || undefined }); fechar(); };
   return (
     <div role="dialog" aria-modal="true" aria-label="Editar capa" className="fixed inset-0 z-[80] flex flex-col bg-creme">
       <div className="flex flex-none items-center justify-between px-5 pt-[max(12px,env(safe-area-inset-top))] pb-2">

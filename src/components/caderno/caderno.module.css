@@ -1,6 +1,8 @@
 /* O caderno como objeto. Dentro da folha tudo usa cqw (1% da largura dela): a mesma folha serve na tela e no PDF. */
 .raiz{--ink:#26324f;--lw:min(calc(100cqw - 64px),calc((100dvh - var(--topo,0px) - var(--altura-menu,0px) - 196px)/1.62),460px);container-type:inline-size;position:relative;display:flex;flex-direction:column;align-items:center;min-height:calc(100dvh - var(--topo,0px) - var(--altura-menu,0px));overflow:hidden;background:#e4e1d8;color:#272725;color-scheme:light;user-select:none;-webkit-user-select:none}
-.topo{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:calc(env(safe-area-inset-top,0px) + 8px) 14px 0;font-size:14px;font-weight:600;color:#75132c}
+/* o relógio do celular já é descontado pelo AppShell: aqui só a altura que sobra para o caderno */
+@media(max-width:1023.98px){.raiz{--topo:env(safe-area-inset-top,0px)}}
+.topo{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 14px 0;font-size:14px;font-weight:600;color:#75132c}
 .topo a,.topo button,.topo select{min-height:44px;padding:0 6px;background:none}
 .meio{flex:1;display:grid;place-items:center;width:100%}
 .livro{position:relative;width:calc(var(--lw)*var(--n));height:calc(var(--lw)*1.62);perspective:3400px;touch-action:pan-y;margin-right:12px}
@@ -74,6 +76,13 @@
 .colado{position:absolute;z-index:3;translate:-50% -50%}
 .colado svg{display:block;width:100%;filter:drop-shadow(0 .5px .8px #3a2a1866)}.colado .fita,.colado .bilhete{position:static}
 .colando .colado{cursor:grab;touch-action:none}
+.colando .livro{touch-action:none}
+/* o quadro de edição do item escolhido (tamanhos em px: não crescem com a folha) */
+.quadro{position:absolute;inset:-4px;border:1.5px solid #75132c;border-radius:3px;pointer-events:none}
+.haste{position:absolute;left:50%;top:-26px;height:22px;width:1.5px;background:#75132c;pointer-events:none}
+.alca{position:absolute;width:18px;height:18px;background:#fffefa;border:1.5px solid #75132c;border-radius:5px;box-shadow:0 1px 3px #0004;touch-action:none;cursor:nwse-resize}
+.alca::after{content:"";position:absolute;inset:-12px}
+.girar{left:calc(50% - 9px);top:-36px;border-radius:50%;cursor:grab}
 .novo{animation:colar .35s cubic-bezier(.2,1.1,.4,1)}@keyframes colar{from{opacity:0;transform:translateY(-12%) scale(1.15)}}
 .link{color:#75132c;font-size:3.5cqw;font-weight:600;min-height:9cqw}
 .pg button:focus-visible{outline:2px solid #75132c;outline-offset:2px}
@@ -84,6 +93,11 @@
 .colando{--lw:min(calc(100cqw - 64px),calc((100dvh - var(--topo,0px) - var(--altura-menu,0px) - 430px)/1.62),460px);height:calc(100dvh - var(--topo,0px) - var(--altura-menu,0px));min-height:0}
 .colando .livro[data-duplo="sim"]{--lw:min(calc((100cqw - 110px)/2),calc((100dvh - var(--topo,0px) - var(--altura-menu,0px) - 430px)/1.62),560px)}
 .colando .meio{min-height:0}
+/* com um item escolhido a bandeja encolhe e a página fica maior (alto: texto e post-it, com o campo de escrever) */
+.colando[data-selecao="alto"]{--res:410px}
+.colando[data-selecao="baixo"]{--res:350px}
+.colando[data-selecao="alto"],.colando[data-selecao="baixo"]{--lw:min(calc(100cqw - 64px),calc((100dvh - var(--topo,0px) - var(--altura-menu,0px) - var(--res))/1.62),460px)}
+.colando[data-selecao="alto"] .livro[data-duplo="sim"],.colando[data-selecao="baixo"] .livro[data-duplo="sim"]{--lw:min(calc((100cqw - 110px)/2),calc((100dvh - var(--topo,0px) - var(--altura-menu,0px) - var(--res))/1.62),560px)}
 
 /* barra de navegação do caderno: ‹ editar · compartilhar › numa linha só, sem quebrar no celular */
 .barraNav{flex-wrap:nowrap;gap:6px;padding:0 8px 10px}

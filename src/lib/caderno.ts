@@ -151,7 +151,12 @@ export const capaDe = (id?: string) => CAPAS.find((c) => c.id === id?.split("-")
 export type AnotacaoCaderno = { id: string; texto: string; pagina?: number; em: string };
 /** algo colado numa folha; x e y em % da folha, r em graus */
 export const BINGO_JOURNAL = ["Livro de estreia","Autora nacional","Mais de 400 páginas","Indicação de amigo","Livro ilustrado","Releitura","Novo gênero","Livro da estante","Final surpreendente"];
-export type Colado = { id: string; tipo: "estrela" | "fita" | "adesivo" | "bilhete" | "simbolo" | "foto" | "texto"; imagem?: string; tamanho?: number; cor: string; x: number; y: number; r: number; texto?: string };
+/** a moldura de uma foto colada: o template onde a foto entra */
+export type MolduraFoto = "polaroid" | "redonda" | "arco" | "quadrada";
+export const MOLDURAS: { id: MolduraFoto; nome: string }[] = [{ id: "polaroid", nome: "polaroid" }, { id: "redonda", nome: "redonda" }, { id: "arco", nome: "arco" }, { id: "quadrada", nome: "quadrada" }];
+/** cores do post-it */
+export const CORES_POSTIT = [{ cor: "#f1dfa0", nome: "amarelo" }, { cor: "#ecc3cc", nome: "rosa" }, { cor: "#c9d3ee", nome: "azul" }, { cor: "#d5e3bd", nome: "verde" }, { cor: "#f6cfa8", nome: "laranja" }, { cor: "#ddd0ee", nome: "lilás" }];
+export type Colado = { id: string; tipo: "estrela" | "fita" | "adesivo" | "bilhete" | "simbolo" | "foto" | "texto"; imagem?: string; tamanho?: number; cor: string; x: number; y: number; r: number; texto?: string; moldura?: MolduraFoto };
 
 export type PreferenciasCaderno = {
   paginas?: Record<string, PaginaJournal[]>;
