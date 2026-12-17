@@ -546,25 +546,16 @@ const ILUSTRACAO_ABERTURA = "/passeio/boas-vindas.webp";
 /** a primeira tela do passeio: o gato como guia, em tela cheia */
 function Abertura({ comecar, pular }: { comecar: () => void; pular: () => void }) {
   return (
-    <div className="min-h-dvh bg-mesa lg:bg-[#FBDB91]">
-      <main className="relative mx-auto flex h-dvh w-full max-w-[430px] flex-col overflow-hidden text-[#4a1623]" style={{ background: "radial-gradient(120% 70% at 50% 38%, #FFF8E6 0%, #FFF0CB 55%, #FCE4A8 100%)" }}>
-        {/* ambiente: brilhos soltos e um círculo rosa atrás do gato */}
-        {[["9%", "16%", 0, 18], ["86%", "12%", 1, 14], ["12%", "46%", 2, 12], ["90%", "50%", 3, 16], ["72%", "30%", 4, 11]].map(([x, y, k, t]) => (
-          <span key={String(k)} aria-hidden className="absolute text-bordo/70" style={{ left: String(x), top: String(y), fontSize: Number(t)}}>✦</span>
-        ))}
-        <button type="button" onClick={pular} className="absolute top-[max(12px,env(safe-area-inset-top))] right-4 z-10 flex min-h-11 items-center text-[13px] font-bold text-bordo/80">pular</button>
+    <div className="min-h-dvh bg-mesa lg:bg-[#FBF0E2]">
+      <main className="relative mx-auto flex h-dvh w-full max-w-[430px] flex-col overflow-hidden bg-[#FBF0E2] text-[#1B2557]">
         <div className="relative min-h-0 flex-1">
-          <span aria-hidden className="absolute top-[54%] left-1/2 size-[300px] -translate-x-1/2 -translate-y-1/2"><span className="block size-full rounded-full bg-[#F5A5C6]/30 blur-2xl" /></span>
-          <div className="absolute inset-0">
-            <div className="relative size-full">
-              <Image src={ILUSTRACAO_ABERTURA} alt="o gato do bookside, seu guia, carregando uma estrela dourada" fill sizes="430px" priority className="scale-[1.12] object-contain px-3 pt-14 pb-2" />
-            </div>
-          </div>
+          <button type="button" onClick={pular} className="absolute top-[max(12px,env(safe-area-inset-top))] right-3 z-10 flex min-h-11 items-center rounded-full bg-white/60 px-4 text-[13px] font-bold text-bordo">pular</button>
+          <Image src={ILUSTRACAO_ABERTURA} alt="o gato do bookside, seu guia, carregando uma estrela dourada" fill sizes="430px" priority className="scale-[1.12] object-contain px-3 pt-14 pb-6" />
         </div>
-        <div className="relative px-6 pb-[max(20px,env(safe-area-inset-bottom))]">
+        <div className="relative z-10 -mt-7 rounded-t-[30px] bg-[#A9C9E8] px-6 pt-6 pb-[max(20px,env(safe-area-inset-bottom))]">
           <p className="text-[12px] font-extrabold tracking-[.2em] text-bordo">BEM-VINDA</p>
-          <h1 className="font-revista mt-1.5 !text-[31px] !leading-[1.08]">{comDestaque("oi, eu sou o seu guia no *bookside*.")}</h1>
-          <p className="mt-2.5 text-[14px] text-[#5b3a30]">vem comigo: leva 1 minuto e você aproveita o app do melhor jeito.</p>
+          <h1 className="font-revista mt-1.5 !text-[31px] !leading-[1.08] text-[#1B2557]">{comDestaque("oi, eu sou o seu guia no *bookside*.")}</h1>
+          <p className="mt-2.5 text-[14px] text-[#2f3f77]">vem comigo: leva 1 minuto e você aproveita o app do melhor jeito.</p>
           <Botao className="mt-5" onClick={comecar}>vamos nessa</Botao>
         </div>
       </main>
