@@ -52,6 +52,7 @@ export default function CriarContaPage() {
     <ContaShell
       voltar={{ href: "/entrar", rotulo: "início" }}
       arte={<Image src="/celebracoes/granuladas/14.webp" alt="" width={112} height={112} unoptimized className="h-[112px] w-[112px] object-contain" />}
+      arteDesktop={<Image src="/celebracoes/granuladas/14.webp" alt="" width={300} height={300} unoptimized className="h-auto w-full max-w-[300px] object-contain" />}
       titulo="crie a sua *conta*."
       descricao={supabase ? "leva um minuto. depois a gente arruma a sua estante." : "o Supabase está indisponível. neste modo, o perfil fica salvo apenas neste navegador."}
     >

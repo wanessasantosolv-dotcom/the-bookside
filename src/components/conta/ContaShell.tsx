@@ -13,6 +13,7 @@ export function ContaShell({
   descricao,
   children,
   arte,
+  arteDesktop,
 }: {
   voltar: { href: string; rotulo: string };
   /** mantido por compatibilidade; o novo visual não usa o texto do painel lateral */
@@ -21,6 +22,7 @@ export function ContaShell({
   descricao: ReactNode;
   children: ReactNode;
   arte?: ReactNode;
+  arteDesktop?: ReactNode;
 }) {
   return (
     <div className="min-h-dvh bg-mesa lg:bg-creme">
@@ -37,7 +39,7 @@ export function ContaShell({
         <div className="hidden lg:flex lg:flex-col lg:items-center lg:gap-10">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/brand/wordmark-bordo.png" alt="bookside" className="h-auto w-52" />
-          <ArteCabeceira className="h-auto w-full max-w-[340px]" />
+          {arteDesktop ?? <ArteCabeceira className="h-auto w-full max-w-[340px]" />}
         </div>
         <div>
         {arte ? <div className="flex justify-center pt-1 lg:hidden">{arte}</div> : null}
