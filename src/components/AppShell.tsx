@@ -52,7 +52,7 @@ export function AppShell({
         </div>
         <div className="flex flex-1 flex-col">{children}</div>
         {/* respiro do tamanho do menu, para o fim da página não ficar escondido atrás dele */}
-        <div aria-hidden className={`h-[var(--altura-menu)] flex-none ${menuCelular ? "" : "hidden lg:block"}`} />
+        <div aria-hidden data-espaco-menu className={`h-[var(--altura-menu)] flex-none ${menuCelular ? "" : "hidden lg:block"}`} />
         <div className={menuCelular ? "" : "hidden lg:block"}>
           <NavInferior ativa={aba} />
         </div>

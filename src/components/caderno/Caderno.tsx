@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ToqueReact } from "react";
 import { createPortal, flushSync } from "react-dom";
+import { montarPdf, type PaginaPdf } from "@/lib/pdf-simples";
 import { CapaLivro } from "@/components/CapaLivro";
 import { ADESIVOS, AdesivoJournal, WASHIS, CORES_WASHI, washiFundo } from "@/components/caderno/Adesivos";
 import { FolhaCaderno, JournalMiniatura, FONTE_MAO, type Contexto } from "@/components/caderno/Folha";
@@ -132,6 +133,33 @@ export function Caderno() {
   const [ladoEdicao,setLadoEdicao]=useState<"e"|"d">("d");
   const [painel, setPainel] = useState<Painel>(null);
   const [imprimir, setImprimir] = useState(false);
+  const [gerandoPdf, setGerandoPdf] = useState(false);
+  const palcoPdf = useRef<HTMLDivElement>(null);
+  const gerarPdf = async () => {
+    if (gerandoPdf) return;
+    setPainel(null); setGerandoPdf(true); setImprimir(true);
+    try {
+      await document.fonts.ready;
+      await new Promise((r) => setTimeout(r, 900));
+      const { toCanvas } = await import("html-to-image");
+      const paginas: PaginaPdf[] = [];
+      for (const el of Array.from(palcoPdf.current?.children ?? []) as HTMLElement[]) {
+        const canvas = await toCanvas(el, { pixelRatio: 2, backgroundColor: "#f8f2e6", cacheBust: false });
+        const blob: Blob | null = await new Promise((r) => canvas.toBlob(r, "image/jpeg", 0.88));
+        if (!blob) throw new Error("imagem");
+        paginas.push({ jpeg: new Uint8Array(await blob.arrayBuffer()), largura: canvas.width, altura: canvas.height });
+      }
+      const pdf = montarPdf(paginas);
+      const arquivo = new File([pdf], `caderno-${ano}.pdf`, { type: "application/pdf" });
+      if (navigator.canShare?.({ files: [arquivo] })) {
+        try { await navigator.share({ files: [arquivo], title: "Meu caderno Bookside" }); return; } catch (err) { if (err instanceof Error && err.name === "AbortError") return; }
+      }
+      const url = URL.createObjectURL(pdf);
+      const a = document.createElement("a"); a.href = url; a.download = arquivo.name; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+    } catch { window.alert("Não foi possível gerar o PDF. Tente de novo."); }
+    finally { setImprimir(false); setGerandoPdf(false); }
+  };
 
   /* ───────── a folha que vira ───────── */
   const palco = useRef<HTMLDivElement>(null);
@@ -142,6 +170,14 @@ export function Caderno() {
   const fotoJournalRef=useRef<HTMLInputElement>(null);
   const [enviandoFoto,setEnviandoFoto]=useState(false);
   const [exportando,setExportando]=useState(false);
+  const excluirPaginaAtual = () => {
+    const atual = folhas[duplo && ladoEdicao === "d" && pag + 1 < total ? pag + 1 : pag];
+    if (!atual || atual.tipo !== "journal") { window.alert("Só as páginas que você criou podem ser excluídas. As outras você pode esconder em Organizar páginas."); return; }
+    if (!window.confirm(`Excluir "${atual.pagina.titulo}"? O que foi colado nela some junto.`)) return;
+    salvar({ paginas: { ...prefs.paginas, [ano]: (prefs.paginas?.[ano] ?? []).filter((x) => x.id !== atual.id) } });
+    setPag((v) => Math.max(0, v - (duplo ? 0 : 1)));
+  };
+  const [papelaria, setPapelaria] = useState<"estrelas" | "fitas" | "adesivos" | null>(null);
   const exportarPagina=async(i:number)=>{
     const el=lugares.current.get(i)?.firstElementChild as HTMLElement|undefined;
     if(!el||exportando)return;
@@ -366,7 +402,7 @@ export function Caderno() {
   const mesChave = painel?.tipo === "favorito" ? `${ano}-${String(painel.mes + 1).padStart(2, "0")}` : "";
 
   return (
-    <div id="caderno-raiz" ref={raiz} className={`${css.raiz} ${FONTE_MAO} ${colando ? css.colando : ""}`}>
+    <div id="caderno-raiz" data-editando={colando ? "sim" : "nao"} ref={raiz} className={`${css.raiz} ${FONTE_MAO} ${colando ? css.colando : ""}`}>
       <h1 className="sr-only">Caderno de leitura de {ano}</h1>
       <div className={css.topo}>
         <Voltar padrao="/perfil" rotulo="Perfil" className="inline-flex items-center" />
@@ -433,16 +469,15 @@ export function Caderno() {
           <>
             <button type="button" className={css.p} onClick={() => setColando(false)}>pronto</button>
             <button type="button" aria-label="Nova página" title="Nova página" onClick={() => setPainel({ tipo: "modelos" })} className="grid size-11 place-items-center rounded-full border border-bordo/30"><svg aria-hidden width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M12 11v6M9 14h6"/></svg></button>
+            <button type="button" aria-label="Excluir esta página" title="Excluir esta página" onClick={excluirPaginaAtual} className="grid size-11 place-items-center rounded-full border border-bordo/30"><svg aria-hidden width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button>
             <div className="flex gap-2" data-revisao={revisao}><button type="button" aria-label="Desfazer" title="Desfazer" disabled={!historico.current.antes.length} className="disabled:opacity-30" onClick={()=>voltarEdicao()}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M9 5 4 10l5 5M4 10h10a5 5 0 0 1 0 10"/></svg></button><button type="button" aria-label="Refazer" title="Refazer" disabled={!historico.current.depois.length} className="disabled:opacity-30" onClick={()=>voltarEdicao(true)}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="m15 5 5 5-5 5m5-5H10a5 5 0 0 0 0 10"/></svg></button></div>
             {duplo && pag+1<total && <select aria-label="Página para decorar" value={ladoEdicao} onChange={e=>setLadoEdicao(e.target.value as "e"|"d")} className="text-xs bg-transparent"><option value="e">Esquerda</option><option value="d">Direita</option></select>}
             <div hidden={!bandeja} className="w-full min-w-0 basis-full order-last rounded-t-2xl bg-[#fbf7ee] px-3 pb-3 pt-2 shadow-[0_-6px_16px_#0002]">
               <div className="mb-2 flex gap-1.5 overflow-x-auto" role="tablist" aria-label="Papelaria">
-                {([["estrelas","estrelas"],["fitas","fitas"],["adesivos","adesivos"],["bilhetes","bilhetes"],["texto","texto"],["fotos","fotos"]] as const).map(([id,t])=><button key={id} type="button" role="tab" aria-selected={aba===id} onClick={()=>setAba(id)} className={`h-8 flex-none rounded-full px-3 text-xs font-semibold ${aba===id?"bg-bordo text-[#fbeee0]":"bg-black/5 text-bordo"}`}>{t}</button>)}
+                {([["estrelas","estrelas"],["fitas","fitas"],["adesivos","adesivos"],["bilhetes","bilhetes"],["texto","texto"],["fotos","fotos"]] as const).map(([id,t])=><button key={id} type="button" role="tab" aria-selected={aba===id} onClick={()=>{setAba(id);if(id==="estrelas"||id==="fitas"||id==="adesivos")setPapelaria(id);}} className={`h-8 flex-none rounded-full px-3 text-xs font-semibold ${aba===id?"bg-bordo text-[#fbeee0]":"bg-black/5 text-bordo"}`}>{t}</button>)}
               </div>
               <div className="flex min-h-[48px] items-center gap-3 overflow-x-auto">
-                {aba==="estrelas"?KIT.filter(k=>k.tipo==="estrela").map(k=><button key={k.nome} type="button" aria-label={`Colar ${k.nome}`} onClick={()=>colar({tipo:"estrela",cor:k.cor})} className="block w-11 flex-none"><AdesivoJournal id="estrela" cor={k.cor}/></button>):null}
-                {aba==="fitas"?WASHIS.flatMap(w=>CORES_WASHI.slice(0,w.id==="liso"?6:2).map(c=><button key={w.id+c} type="button" aria-label={`Colar fita ${w.nome}`} onClick={()=>colar({tipo:"fita",cor:c,texto:w.id==="liso"?undefined:w.id})} className="h-5 w-16 flex-none opacity-90" style={{...washiFundo(w.id,c),clipPath:"polygon(0 0,4% 25%,0 50%,4% 75%,0 100%,100% 100%,96% 75%,100% 50%,96% 25%,100% 0)"}}/>)):null}
-                {aba==="adesivos"?ADESIVOS.map(a=><button key={a.id} type="button" aria-label={`Colar ${a.nome}`} onClick={()=>colar({tipo:"adesivo",cor:a.cor,texto:a.id})} className="block w-11 flex-none"><AdesivoJournal id={a.id}/></button>):null}
+                {aba==="estrelas"||aba==="fitas"||aba==="adesivos"?<button type="button" className="rounded-lg bg-black/5 px-4 py-3 text-sm font-semibold text-bordo" onClick={()=>setPapelaria(aba)}>ver todos os {aba}</button>:null}
                 {aba==="bilhetes"?<button type="button" className="rounded-lg bg-[#f1dfa0] px-4 py-3 text-sm font-semibold text-bordo" onClick={()=>setPainel({tipo:"bilhete"})}>escrever um bilhete</button>:null}
                 {aba==="texto"?<button type="button" className="rounded-lg bg-black/5 px-4 py-3 text-sm font-semibold text-bordo" onClick={()=>colar({tipo:"texto",cor:"#75132c",texto:"Seu texto aqui"})}>+ texto à mão</button>:null}
                 {aba==="fotos"?<button type="button" disabled={enviandoFoto} className="rounded-lg bg-black/5 px-4 py-3 text-sm font-semibold text-bordo disabled:opacity-40" onClick={()=>fotoJournalRef.current?.click()}>{enviandoFoto?"Enviando…":"colar uma foto"}</button>:null}
@@ -462,6 +497,24 @@ export function Caderno() {
       </div>
       
 
+      {papelaria ? createPortal(
+        <div className="fixed inset-0 z-[90] flex items-end" onClick={(e) => e.target === e.currentTarget && setPapelaria(null)}>
+          <div role="dialog" aria-label={papelaria} className="flex max-h-[68dvh] w-full flex-col rounded-t-[24px] bg-creme shadow-[0_-12px_30px_rgba(0,0,0,.25)]">
+            <div className="mx-auto mt-2 h-1 w-10 flex-none rounded-full bg-linha" />
+            <div className="flex flex-none items-center justify-between px-5 pt-3 pb-2">
+              <div className="flex gap-1.5">{(["estrelas", "fitas", "adesivos"] as const).map((t) => <button key={t} type="button" onClick={() => { setPapelaria(t); setAba(t); }} className={`h-8 rounded-full px-3.5 text-[13px] font-semibold ${papelaria === t ? "bg-bordo text-[#fbeee0]" : "bg-black/5 text-bordo"}`}>{t}</button>)}</div>
+              <button type="button" onClick={() => setPapelaria(null)} className="min-h-11 px-1 text-[14px] font-semibold text-bordo">Fechar</button>
+            </div>
+            <div className="grid grid-cols-4 gap-x-3 gap-y-4 overflow-y-auto px-5 pt-2 pb-[max(24px,env(safe-area-inset-bottom))]">
+              {papelaria === "estrelas" ? KIT.filter((k) => k.tipo === "estrela").map((k) => <button key={k.nome} type="button" aria-label={`Colar ${k.nome}`} onClick={() => { colar({ tipo: "estrela", cor: k.cor }); setPapelaria(null); }} className="block"><AdesivoJournal id="estrela" cor={k.cor} /></button>) : null}
+              {papelaria === "fitas" ? WASHIS.flatMap((w) => CORES_WASHI.slice(0, w.id === "liso" ? 6 : 3).map((c) => <button key={w.id + c} type="button" aria-label={`Colar fita ${w.nome}`} onClick={() => { colar({ tipo: "fita", cor: c, texto: w.id === "liso" ? undefined : w.id }); setPapelaria(null); }} className="col-span-2 h-7 opacity-90" style={{ ...washiFundo(w.id, c), clipPath: "polygon(0 0,4% 25%,0 50%,4% 75%,0 100%,100% 100%,96% 75%,100% 50%,96% 25%,100% 0)" }} />)) : null}
+              {papelaria === "adesivos" ? ADESIVOS.map((a) => <button key={a.id} type="button" aria-label={`Colar ${a.nome}`} onClick={() => { colar({ tipo: "adesivo", cor: a.cor, texto: a.id }); setPapelaria(null); }} className="block"><AdesivoJournal id={a.id} /><span className="mt-1 block text-center text-[11px] text-cinza">{a.nome}</span></button>) : null}
+            </div>
+          </div>
+        </div>,
+        document.body,
+      ) : null}
+
       {elemento && <Gaveta titulo="Editar elemento" fechar={()=>setPainel(null)}>
       <div className="space-y-5">
       {(elemento.tipo==="texto"||elemento.tipo==="bilhete")&&<label className="block text-sm">Texto<textarea className={CAMPO+" py-2 mt-1"} rows={4} maxLength={300} value={elemento.texto??""} onChange={e=>editarColado(elemento.id,{texto:e.target.value})}/></label>}
@@ -474,7 +527,7 @@ export function Caderno() {
       {painel?.tipo === "paginas" || painel?.tipo === "pagina-editar" ? <GerenciarJournal abaInicial="paginas" key={painel.tipo==="pagina-editar"?painel.id:painel.tipo} inicial={painel.tipo==="pagina-editar"?painel.id:undefined} ano={ano} folhas={todasFolhas} prefs={prefs} livros={livros} salvar={salvar} fechar={()=>setPainel(null)} abrir={id=>{const i=folhas.findIndex(f=>f.id===id);if(i>=0){setPag(i);setLadoEdicao(i%2===0?"e":"d");}setVerCapa(false);setPainel(null);}} /> : null}
       {painel?.tipo === "modelos" ? <ModelosPagina ano={ano} folhas={folhas} atual={folhas[duplo&&ladoEdicao==="d"&&pag+1<total?pag+1:pag]} prefs={prefs} livros={livros} salvar={salvar} fechar={()=>setPainel(null)} saltar={setSaltar} editar={id=>setPainel({tipo:"pagina-editar",id})} /> : null}
       {painel?.tipo === "procurar" ? <Procurar leituras={leituras} folhas={folhas} prefs={prefs} ir={(i) => { ir(i); setPainel(null); }} fechar={() => setPainel(null)} /> : null}
-      {painel?.tipo === "personalizar" ? <Personalizar prefs={prefs} salvar={salvar} fechar={() => setPainel(null)} pdf={() => { setPainel(null); setImprimir(true); setTimeout(() => window.print(), 900); }} /> : null}
+      {painel?.tipo === "personalizar" ? <Personalizar prefs={prefs} salvar={salvar} fechar={() => setPainel(null)} pdf={gerarPdf} gerando={gerandoPdf} /> : null}
       {painel?.tipo === "proximas" ? <Prioridades prefs={prefs} salvar={salvar} fechar={() => setPainel(null)} /> : null}
       {painel?.tipo === "bilhete" ? <Bilhete colar={(texto, cor) => { colar({ tipo: "bilhete", cor, texto }); setPainel(null); }} fechar={() => setPainel(null)} /> : null}
       {doPainel ? <DoLivro key={doPainel.id} l={doPainel} prefs={prefs} salvar={salvar} fechar={() => setPainel(null)} /> : null}
@@ -495,10 +548,10 @@ export function Caderno() {
         />
       ) : null}
 
-      {/* PDF: todas as folhas, uma por página A5 */}
+      {/* PDF: as folhas ficam fora da tela só enquanto o arquivo é montado */}
       {imprimir ? createPortal(
-        <div className={`caderno-impressao ${FONTE_MAO}`} aria-hidden>
-          {folhas.map((f) => <div key={f.id} className="caderno-impressao-folha"><div><FolhaCaderno f={f} ctx={{ ...ctx, acoes: undefined }} /></div></div>)}
+        <div ref={palcoPdf} aria-hidden className={FONTE_MAO} style={{ position: "fixed", left: -10000, top: 0, pointerEvents: "none" }}>
+          {folhas.map((f) => <div key={f.id} style={{ width: 488, height: 790, background: "#f8f2e6", position: "relative", overflow: "hidden" }}><div style={{ position: "absolute", inset: 0 }}><FolhaCaderno f={f} ctx={{ ...ctx, acoes: undefined }} /></div></div>)}
         </div>,
         document.body,
       ) : null}
@@ -618,7 +671,7 @@ const COLECAO_CAPAS = [
  {nome:"Mar à noite",cor:"marinho",estampa:"noite"},
  {nome:"Musgo",cor:"musgo",estampa:"flores"},
 ] as const;
-function Personalizar({ prefs, salvar, fechar, pdf }: { prefs: PreferenciasCaderno; salvar: (p: Partial<PreferenciasCaderno>) => void; fechar: () => void; pdf: () => void }) {
+function Personalizar({ prefs, salvar, fechar, pdf, gerando }: { prefs: PreferenciasCaderno; salvar: (p: Partial<PreferenciasCaderno>) => void; fechar: () => void; pdf: () => void; gerando?: boolean }) {
   const [nome, setNome] = useState(prefs.nome ?? "");
   const [sub, setSub] = useState(prefs.subtitulo ?? "");
   const atual = capaDe(prefs.capa).id;
@@ -649,7 +702,7 @@ function Personalizar({ prefs, salvar, fechar, pdf }: { prefs: PreferenciasCader
         ))}
       </div>
       <p className="mt-6 mb-2 text-sm font-semibold">Estampa da capa</p><div className="grid grid-cols-4 gap-2">{(["lisa","estrelas","quadriculada","flores","bolinhas","listras","noite","aquarela"] as const).map(e=><button key={e} aria-pressed={(prefs.estampa??"lisa")===e} onClick={()=>salvar({estampa:e})} className="text-xs"><span className={`block h-20 rounded border border-linha mb-1 ${(prefs.estampa??"lisa")===e?"ring-2 ring-bordo ring-offset-2":""}`} style={pano(capaDe(prefs.capa),e)}/>{e}</button>)}</div>
-      <button type="button" onClick={pdf} className="mt-6 min-h-11 text-[14px] font-semibold text-bordo">Imprimir ou salvar em PDF</button>
+      <button type="button" onClick={pdf} disabled={gerando} className="mt-6 min-h-11 text-[14px] font-semibold text-bordo disabled:opacity-50">{gerando ? "Gerando o PDF…" : "Salvar em PDF"}</button>
       <p className="mt-3 text-[12px] text-cinza">O caderno é privado e acompanha a sua conta em todos os aparelhos.</p>
     </Gaveta>
   );

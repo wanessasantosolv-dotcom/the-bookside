@@ -728,3 +728,8 @@ html[data-modo="escuro"] .menu-vidro{
 body:has(#caderno-raiz) [data-botao-mais]{display:none}
 
 @keyframes corre { from { left: 0; } }
+
+/* editando o caderno: o menu de baixo sai da frente, a bandeja e a página ganham o espaço */
+body:has(#caderno-raiz[data-editando="sim"]) .menu-vidro,
+body:has(#caderno-raiz[data-editando="sim"]) [data-espaco-menu] { display: none; }
+#caderno-raiz[data-editando="sim"] { --altura-menu: 0px; }
