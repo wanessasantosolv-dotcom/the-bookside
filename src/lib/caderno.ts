@@ -29,7 +29,9 @@ export type Leitura = {
 
 /** as páginas gerais do ano; a mesma paginação vale na tela e no PDF */
 export type ModeloJournal = "livre" | "prioridades" | "favoritos" | "frases" | "mes" | "meta" | "sagas" | "bingo";
-export type PaginaJournal = { id: string; modelo: ModeloJournal; titulo: string; texto: string; livros: string[]; meta?: number; mes?: number; marcados?: number[]; desafios?: string[]; quantidade?: number; colunas?: 2 | 3; periodoMeta?: "ano" | "mes"; papel?: "liso" | "pautado" | "pontilhado" };
+export type PaginaJournal = { id: string; modelo: ModeloJournal; titulo: string; texto: string; livros: string[];
+  /** favoritos e quero ler: a página se preenche sozinha com a estante (padrão); false quando a pessoa escolhe os livros */
+  auto?: boolean; meta?: number; mes?: number; marcados?: number[]; desafios?: string[]; quantidade?: number; colunas?: 2 | 3; periodoMeta?: "ano" | "mes"; papel?: "liso" | "pautado" | "pontilhado" };
 export const MODELOS_JOURNAL: Record<ModeloJournal, string> = { livre: "Página livre", prioridades: "Quero muito ler", favoritos: "Meu cantinho 5 estrelas", frases: "Palavras que ficaram", mes: "Meu mês em livros", meta: "Minha meta do ano", sagas: "Minhas sagas", bingo: "Bingo literário" };
 export type Folha =
   | { id: string; tipo: "journal"; pagina: PaginaJournal }
@@ -157,6 +159,9 @@ export const MOLDURAS: { id: MolduraFoto; nome: string }[] = [{ id: "polaroid", 
 /** cores do post-it */
 export const CORES_POSTIT = [{ cor: "#f1dfa0", nome: "amarelo" }, { cor: "#ecc3cc", nome: "rosa" }, { cor: "#c9d3ee", nome: "azul" }, { cor: "#d5e3bd", nome: "verde" }, { cor: "#f6cfa8", nome: "laranja" }, { cor: "#ddd0ee", nome: "lilás" }];
 export type Colado = { id: string; tipo: "estrela" | "fita" | "adesivo" | "bilhete" | "simbolo" | "foto" | "texto"; imagem?: string; tamanho?: number; cor: string; x: number; y: number; r: number; texto?: string; moldura?: MolduraFoto };
+
+/** modelos que se preenchem e se atualizam sozinhos conforme a estante muda */
+export const MODELOS_VIVOS: ModeloJournal[] = ["favoritos", "prioridades", "mes", "meta"];
 
 /** os jeitos de abrir o caderno: a primeira página e, se a pessoa quiser, uma segunda */
 export type EstiloAbertura = "polaroides" | "exlibris" | "sumario" | "carta" | "numeros";
