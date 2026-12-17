@@ -108,11 +108,23 @@ function MemoriasDaJornada({ ano, atual, total, livros, meses }: { ano: number; 
           })}
         </ul> : <p className="py-4 text-sm text-[var(--j-sec)]">Nenhuma edição registrada neste ano.</p>}
       </section>
-      <Link href={`/caderno?ano=${ano}`} className="group relative flex min-h-[84px] items-center gap-4 overflow-hidden rounded-2xl border border-[var(--j-linha)] bg-[linear-gradient(120deg,var(--j-card),var(--j-ano))] px-4 py-4 shadow-[0_1px_0_rgba(255,255,255,.5)_inset,0_6px_16px_-10px_rgba(89,23,42,.45)] transition-transform active:scale-[.985] motion-reduce:transition-none lg:col-start-2 lg:row-start-1 lg:min-h-[158px] lg:rounded-[20px] lg:px-5 lg:py-5">
-        <span aria-hidden className="pointer-events-none absolute -right-5 -top-6 size-24 rounded-full bg-[var(--color-bordo,#59172a)] opacity-[.06]" />
-        <span className="relative grid size-12 flex-none place-items-center rounded-xl bg-[var(--color-bordo,#59172a)] [&_svg]:!text-[#f6ecdc] shadow-[0_4px_10px_-4px_rgba(89,23,42,.7)]"><IconeJornada id="caderno" /></span>
-        <span className="relative min-w-0 flex-1"><span className="block font-revista text-[21px] leading-tight italic text-[var(--j-texto)]">Meu caderninho</span><span className="mt-0.5 block text-[13px] text-[var(--j-sec)]">Anotações e memórias de leitura</span></span>
-        <span aria-hidden className="relative grid size-9 flex-none place-items-center rounded-full border border-[var(--j-linha)] bg-white/50 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none"><SetaJornada /></span>
+      <Link href={`/caderno?ano=${ano}`} className="group relative block min-h-[132px] overflow-hidden rounded-[22px] bg-[linear-gradient(150deg,#F2C14E,#F8E2A0)] px-5 py-4 text-[#4d1526] shadow-[0_10px_22px_-14px_rgba(89,23,42,.55)] transition-transform active:scale-[.985] motion-reduce:transition-none lg:col-start-2 lg:row-start-1 lg:min-h-[158px] lg:rounded-[20px] lg:px-5 lg:py-5">
+        <span aria-hidden className="pointer-events-none absolute -bottom-10 -left-8 size-32 rounded-full bg-white/25" />
+        <span className="relative block max-w-[56%]">
+          <span className="block text-[11px] font-bold tracking-[.12em] uppercase opacity-70">suas anotações</span>
+          <span className="mt-1 block font-revista text-[26px] leading-[1.05] italic">meu caderninho</span>
+          <span className="mt-1.5 block text-[12.5px] leading-snug opacity-80">memórias e notas de cada leitura</span>
+          <span className="mt-3 inline-flex h-9 items-center gap-1.5 rounded-full bg-[#75132C] px-4 text-[13px] font-semibold text-[#FBF2E6] transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none">abrir <SetaJornada /></span>
+        </span>
+        <span aria-hidden className="absolute top-4 right-5 bottom-[-18px] w-[132px]">
+          {[["mês", "#C9D0EE", 10], ["lidos", "#F4B8C6", 46], ["quero ler", "#D4DC8C", 82]].map(([t, c, y]) => (
+            <span key={t as string} className="absolute -right-[7px] flex h-[34px] w-[20px] items-center justify-center rounded-r-[4px] text-[8px] font-semibold [writing-mode:vertical-rl]" style={{ top: y as number, background: c as string, boxShadow: "1px 2px 3px #2a0b1535" }}>{t}</span>
+          ))}
+          <span className="absolute inset-y-0 right-[6px] left-0 z-[1] rotate-[4deg] rounded-[4px_9px_9px_4px] bg-[#75132C] bg-[repeating-linear-gradient(90deg,rgba(255,255,255,.07)_0_2px,transparent_2px_9px)] shadow-[0_14px_20px_-10px_rgba(40,10,25,.7)] transition-transform duration-300 group-hover:rotate-[2deg] motion-reduce:transition-none">
+            <span className="absolute top-3 bottom-3 -left-[6px] w-[11px] bg-[radial-gradient(circle,#2f2a27_0_2px,#C9A24B_2.4px_3.4px,transparent_3.8px)] bg-[length:11px_14px]" />
+            <span className="font-accent absolute inset-x-3 top-7 bg-[#F6F0E5] px-1.5 py-2.5 text-center text-[11px] leading-tight text-[#75132C] italic shadow-sm outline outline-1 -outline-offset-4 outline-[#75132C]/40">meu caderninho<b className="font-revista mt-0.5 block text-[19px] leading-none font-light not-italic">{ano}</b></span>
+          </span>
+        </span>
       </Link>
     </div>
   );

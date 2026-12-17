@@ -22,10 +22,7 @@ async function buscar(): Promise<Item[]> {
   });
 }
 
-/** recolher vale apenas para a curiosidade do dia */
-const RECOLHIDA = "bookside-curiosidade-recolhida";
-
-/** uma por dia, aberta por padrão; a ordem de prioridade está em lib/curiosidade-do-dia */
+/** uma por dia, sempre fechada ao abrir a tela (só abre ao tocar); a ordem de prioridade está em lib/curiosidade-do-dia */
 export function Curiosidade({ className = "" }: { className?: string }) {
   const livros = usePerfil((s) => s.livros);
   const lendo = useMemo(() => livros.filter((l) => l.status === "lendo"), [livros]);
@@ -39,10 +36,9 @@ export function Curiosidade({ className = "" }: { className?: string }) {
   const chaveConta = id ?? conta;
   const chaveLendo = JSON.stringify(lendo.map((l) => [l.titulo, l.autor]).sort());
   const [dia, setDia] = useState(numeroDiaLocal);
-  const recolhida = `${RECOLHIDA}:${conta}`;
   const [resultado, setResultado] = useState<{ conta: string; dia: number; escolha: Escolha } | null>(null);
   const escolha = resultado?.conta === chaveConta && resultado.dia === dia && !aguardando ? resultado.escolha : null;
-  const [aberta, setAberta] = useState(true);
+  const [aberta, setAberta] = useState(false);
   const conteudoId = useId();
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout>;
@@ -64,22 +60,7 @@ export function Curiosidade({ className = "" }: { className?: string }) {
       document.removeEventListener("visibilitychange", atualizarDia);
     };
   }, []);
-  useEffect(() => {
-    try {
-      setAberta(localStorage.getItem(recolhida) !== String(dia));
-    } catch {
-      setAberta(true);
-    }
-  }, [dia, recolhida]);
-  const alternar = () => {
-    setAberta(!aberta);
-    try {
-      if (aberta) localStorage.setItem(recolhida, String(dia));
-      else localStorage.removeItem(recolhida);
-    } catch {
-      /* sem armazenamento */
-    }
-  };
+  const alternar = () => setAberta(!aberta);
 
   useEffect(() => {
     if (aguardando) return;

@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { CapaAuto } from "@/components/CapaAuto";
 import { useHidratado } from "@/components/PerfilHidratacao";
-import { Pilha } from "@/components/listas/Pecas";
+import { fundoDaLista, Pilha } from "@/components/listas/Pecas";
 import { QuemSalvou } from "@/components/listas/QuemSalvou";
 import { Voltar } from "@/components/Voltar";
 import { chaveTitulo, lembrarLivros } from "@/lib/catalogo";
@@ -98,14 +98,14 @@ export function ListaDeOutraPessoa() {
 
   return (
     <AppShell aba="listas">
-      <div className="bg-rosa-fundo pb-5">
+      <div className="pb-5" style={{ background: lista ? fundoDaLista(lista.livros) : "var(--color-rosa-fundo)" }}>
         <div data-topo-proprio className="mx-auto box-content flex h-13 w-full max-w-[720px] items-center justify-between px-3 pt-[env(safe-area-inset-top)]">
           <Voltar padrao="/listas?ver=comunidade" className="flex min-h-11 items-center px-2 text-[14px] font-bold text-bordo" />
           {lista ? <button type="button" onClick={() => void compartilhar()} className="min-h-11 px-3 text-[14px] font-bold text-bordo">compartilhar</button> : null}
         </div>
         {lista ? (
           <div className="px-6 text-center">
-            <span className="flex justify-center"><Pilha livros={lista.livros} largura={92} /></span>
+            <span className="flex justify-center"><Pilha livros={lista.livros} largura={72} /></span>
             <h1 className="mt-3 font-revista text-[26px] leading-tight">{lista.estante.nome}</h1>
             <p className="mt-1 text-[13px] text-cinza">de <b>{lista.criador}</b> · {lista.livros.length} {lista.livros.length === 1 ? "livro" : "livros"}</p>
             {lista.estante.descricao ? <p className="mx-auto mt-2 max-w-[420px] text-[13px]">{lista.estante.descricao}</p> : null}

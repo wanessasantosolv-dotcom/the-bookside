@@ -1,16 +1,20 @@
 import Link from "next/link";
 import { CapaAuto } from "@/components/CapaAuto";
+import { corDoLivro } from "@/lib/cores";
 import type { LivroSalvo } from "@/lib/perfil-store";
 
-/** fundos que se revezam, para as listas não ficarem todas iguais */
-export const FUNDOS = ["bg-rosa-fundo", "bg-manteiga", "bg-creme-quente"];
+/** o fundo de uma lista vem da cor da primeira capa: cada lista ganha o seu tom, sempre o mesmo */
+export function fundoDaLista(livros: LivroSalvo[]): string {
+  const cor = livros[0] ? corDoLivro(livros[0].id) : null;
+  return cor ? `color-mix(in srgb, ${cor} 24%, var(--color-creme))` : "var(--color-rosa-fundo)";
+}
 
 /** as capas de uma lista, umas sobre as outras */
 export function Pilha({ livros, largura }: { livros: LivroSalvo[]; largura: number }) {
   return (
     <span aria-hidden className="flex" style={{ height: largura * 1.5 }}>
       {livros.slice(0, 4).map((l, i) => (
-        <span key={l.id} className="relative block flex-none drop-shadow-md" style={{ width: largura, marginLeft: i ? -largura / 3 : 0, zIndex: 9 - i }}>
+        <span key={l.id} className="relative block flex-none drop-shadow-md" style={{ width: largura, marginLeft: i ? -largura / 4 : 0, zIndex: 9 - i }}>
           <CapaAuto livro={l} className="h-full w-full [&>span:last-child]:hidden" />
         </span>
       ))}
@@ -22,7 +26,7 @@ export function Pilha({ livros, largura }: { livros: LivroSalvo[]; largura: numb
 /** a lista em destaque, de ponta a ponta */
 export function ListaGrande({ href, nome, info, livros }: { href: string; nome: string; info: string; livros: LivroSalvo[] }) {
   return (
-    <Link href={href} className="block rounded-[24px] bg-rosa-fundo p-4">
+    <Link href={href} className="block rounded-[24px] p-4" style={{ background: fundoDaLista(livros) }}>
       <Pilha livros={livros} largura={76} />
       <span className="mt-3 block truncate font-revista text-[21px]">{nome}</span>
       <span className="block truncate text-[12px] text-cinza">{info}</span>
