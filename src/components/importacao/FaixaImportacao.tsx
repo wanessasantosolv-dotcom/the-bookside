@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 import { useHidratado } from "@/components/PerfilHidratacao";
+import { prepararAnoAtual } from "@/lib/anos-de-publicacao";
 import { executarFila, resumo, useImportacao } from "@/lib/importacao";
 import { usePerfil } from "@/lib/perfil-store";
 
@@ -24,6 +25,12 @@ export function FaixaImportacao() {
   useEffect(() => {
     if (hidratado && importando) void executarFila();
   }, [hidratado, importando]);
+
+  // terminou de importar: já deixa o ano pronto em segundo plano, para a retrospectiva abrir completa
+  const concluida = minha && imp!.situacao === "concluida";
+  useEffect(() => {
+    if (hidratado && concluida) prepararAnoAtual();
+  }, [hidratado, concluida]);
 
   if (!hidratado || !minha || caminho?.startsWith("/estantes/importar")) return null;
   const r = resumo(imp);

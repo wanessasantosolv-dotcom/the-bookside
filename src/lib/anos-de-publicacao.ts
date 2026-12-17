@@ -35,6 +35,7 @@ export function iniciarAnosDePublicacao() {
   const t = setTimeout(() => {
     const lidos = usePerfil.getState().livros.filter((l) => l.status === "lido");
     void completarAnosDePublicacao(lidos, 80);
+    prepararAnoAtual();
   }, 6000);
   return () => clearTimeout(t);
 }
@@ -84,24 +85,54 @@ async function prepararLivros(livros: LivroSalvo[], progresso: (feitos: number) 
   }));
 }
 
+type Preparo = { feitos: number; total: number; promessa: Promise<void>; ouvintes: Set<() => void> };
+const preparos = new Map<number, Preparo>();
+const doAno = (ano: number) => usePerfil.getState().livros.filter((l) => l.status === "lido" && l.lidoEm?.startsWith(String(ano)));
+const faltaAlgo = (ano: number) => doAno(ano).some((l) => faltaDado(l) || faltaGenero(l));
+
 /**
- * A retrospectiva do ano só abre depois que cada livro do ano foi completado (ano, páginas e gênero),
- * para não sair pela metade. Livros que o catálogo não conhece contam como feitos: não há mais o que buscar.
+ * Prepara o ano em segundo plano (uma vez só por ano, mesmo que várias telas peçam):
+ * completa ano, páginas e gênero dos livros lidos. Repete enquanto chegarem livros novos (uma importação, por exemplo).
+ */
+export function prepararAno(ano: number): Preparo | null {
+  const ativo = preparos.get(ano);
+  if (ativo) return ativo;
+  if (!faltaAlgo(ano)) return null;
+  const p: Preparo = { feitos: 0, total: 0, promessa: Promise.resolve(), ouvintes: new Set() };
+  const avisar = () => p.ouvintes.forEach((f) => f());
+  p.promessa = (async () => {
+    for (let volta = 0; volta < 6 && faltaAlgo(ano); volta++) {
+      const livros = doAno(ano);
+      p.total += livros.filter(faltaDado).length + livros.filter(faltaGenero).length;
+      const antes = p.feitos;
+      await prepararLivros(livros, (n) => { p.feitos = antes + n; avisar(); });
+    }
+  })().finally(() => { preparos.delete(ano); avisar(); });
+  preparos.set(ano, p);
+  return p;
+}
+
+/** o ano de agora, em segundo plano: no começo do app e quando uma importação termina */
+export function prepararAnoAtual() {
+  void prepararAno(new Date().getFullYear());
+}
+
+/**
+ * A retrospectiva do ano só abre com cada livro do ano completo (ano, páginas e gênero), para não sair pela metade.
+ * Quase sempre o preparo em segundo plano já terminou e abre na hora; se não, mostra o andamento.
+ * Livros que o catálogo não conhece contam como feitos: não há mais o que buscar.
  * `abrirAssimMesmo` existe para quem está sem internet e não ficaria preso na espera.
  */
-export function usePreparoDoAno(livros: LivroSalvo[], ativo: boolean) {
-  const total = livros.filter((l) => faltaDado(l)).length + livros.filter((l) => faltaGenero(l)).length;
-  const [pronto, setPronto] = useState(total === 0);
-  const [feitos, setFeitos] = useState(0);
-  const [totalInicial, setTotalInicial] = useState(total);
+export function usePreparoDoAno(ano: number, ativo: boolean) {
+  const [, tique] = useState(0);
+  const [liberado, setLiberado] = useState(false);
+  const preparo = ativo && !liberado ? prepararAno(ano) : null;
   useEffect(() => {
-    if (!ativo || pronto) return;
-    let vivo = true;
-    setTotalInicial(total);
-    void prepararLivros(livros, (n) => vivo && setFeitos(n)).then(() => vivo && setPronto(true));
-    return () => { vivo = false; };
-    // roda uma vez ao abrir
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ativo]);
-  return { pronto: pronto || !ativo, feitos, total: totalInicial, abrirAssimMesmo: () => setPronto(true) };
+    if (!preparo) return;
+    const f = () => tique((x) => x + 1);
+    preparo.ouvintes.add(f);
+    return () => { preparo.ouvintes.delete(f); };
+  }, [preparo]);
+  const pronto = !ativo || liberado || (!preparo && !faltaAlgo(ano));
+  return { pronto, feitos: preparo?.feitos ?? 0, total: preparo?.total ?? 0, abrirAssimMesmo: () => setLiberado(true) };
 }

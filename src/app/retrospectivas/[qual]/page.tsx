@@ -62,8 +62,7 @@ function DoAno({ ano }: { ano: number }) {
   }, [livros, ano]);
   const autoriasAnteriores = useMemo(() => livros.filter((l) => l.status === "lido" && l.lidoEm && !l.lidoSoAno && new Date(l.lidoEm).getFullYear() < ano).map((l) => l.autor), [livros, ano]);
   const lidosTodos = useMemo(() => livros.filter((l) => l.status === "lido"), [livros]);
-  const lidosDoAno = useMemo(() => lidosTodos.filter((l) => l.lidoEm?.startsWith(String(ano))), [lidosTodos, ano]);
-  const preparo = usePreparoDoAno(lidosDoAno, aberto);
+  const preparo = usePreparoDoAno(ano, aberto);
   const anosProntos = preparo.pronto;
   // país e gênero de quem escreveu: vêm do Wikidata, como nas conquistas e na jornada
   const [autoria, setAutoria] = useState<{ autores: string; paises: Record<string, Pais | null>; generos: Record<string, GeneroAutoria | null> } | null>(null);
