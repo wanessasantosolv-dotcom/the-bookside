@@ -540,23 +540,23 @@ const TOUR: PassoTour[] = [
   },
 ];
 
-/** a ilustração da abertura: troque este arquivo (ver docs/brief-ilustracao-passeio.md) */
-const ILUSTRACAO_ABERTURA = "/passeio/boas-vindas.webp";
+/** a cena da abertura (1000x1500, céu azul no topo que continua no fundo da tela): troque este arquivo para mudar a ilustração */
+const ILUSTRACAO_ABERTURA = "/passeio/boas-vindas-cena.webp";
 
-/** a primeira tela do passeio: o gato como guia, em tela cheia */
+/** a primeira tela do passeio: uma cena só, com o gato guiando pelo caminho até o livro */
 function Abertura({ comecar, pular }: { comecar: () => void; pular: () => void }) {
   return (
-    <div className="min-h-dvh bg-mesa lg:bg-[#FBF0E2]">
-      <main className="relative mx-auto flex h-dvh w-full max-w-[430px] flex-col overflow-hidden bg-[#FBF0E2] text-[#4a1623]">
-        <div className="relative min-h-0 flex-1">
-          <button type="button" onClick={pular} className="absolute top-[max(12px,env(safe-area-inset-top))] right-3 z-10 flex min-h-11 items-center rounded-full bg-white/60 px-4 text-[13px] font-bold text-bordo">pular</button>
-          <Image src={ILUSTRACAO_ABERTURA} alt="o gato do bookside, seu guia, carregando uma estrela dourada" fill sizes="430px" priority className="scale-[1.12] object-contain px-3 pt-14 pb-6" />
-        </div>
-        <div className="relative z-10 -mt-7 rounded-t-[30px] bg-[#FBDB91] px-6 pt-6 pb-[max(20px,env(safe-area-inset-bottom))]">
+    <div className="min-h-dvh bg-mesa lg:bg-[#8AB3E3]">
+      <main className="relative mx-auto flex h-dvh w-full max-w-[430px] flex-col overflow-hidden bg-[#8AB3E3] text-[#4a1623]">
+        <Image src={ILUSTRACAO_ABERTURA} alt="o gato do bookside, seu guia, carregando uma estrela dourada por um caminho que sai de um livro aberto" width={1000} height={1500} priority sizes="430px" className="pointer-events-none absolute bottom-0 -left-[5%] h-auto w-[110%] max-w-none" style={{ WebkitMaskImage: "linear-gradient(to bottom, transparent 0, #000 14%)", maskImage: "linear-gradient(to bottom, transparent 0, #000 14%)" }} />
+        <button type="button" onClick={pular} className="absolute top-[max(8px,env(safe-area-inset-top))] right-3 z-10 flex min-h-11 items-center px-3 text-[13px] font-bold text-bordo">pular</button>
+        <div className="relative z-10 px-6 pt-[max(52px,calc(env(safe-area-inset-top)+40px))]">
           <p className="text-[12px] font-extrabold tracking-[.2em] text-bordo">BEM-VINDA</p>
-          <h1 className="font-revista mt-1.5 !text-[31px] !leading-[1.08]">{comDestaque("oi, eu sou o seu guia no *bookside*.")}</h1>
-          <p className="mt-2.5 text-[14px] text-[#5b3a30]">vem comigo: leva 1 minuto e você aproveita o app do melhor jeito.</p>
-          <Botao className="mt-5" onClick={comecar}>vamos nessa</Botao>
+          <h1 className="font-revista mt-1.5 !text-[30px] !leading-[1.08]">{comDestaque("oi, eu sou o seu guia no *bookside*.")}</h1>
+          <p className="mt-2 text-[14px] text-[#3b2530]">vem comigo: leva 1 minuto.</p>
+        </div>
+        <div className="relative z-10 mt-auto px-6 pb-[max(22px,env(safe-area-inset-bottom))]">
+          <Botao onClick={comecar}>vamos nessa</Botao>
         </div>
       </main>
     </div>
