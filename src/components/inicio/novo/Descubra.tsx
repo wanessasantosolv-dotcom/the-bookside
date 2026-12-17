@@ -106,7 +106,7 @@ const ITENS: Item[] = [
     fundo: "linear-gradient(160deg,#F8D9A4,#F4B8A0)", claro: true,
     arte: (
       <div className="flex h-full w-full items-center justify-center">
-        <Image src="/brand/gato-poltrona-estrela.webp" alt="" width={512} height={512} unoptimized className="h-full w-auto max-w-full object-contain" />
+        <Image src="/brand/gato-lendo-livros-coloridos.webp" alt="" width={512} height={468} unoptimized className="h-full w-auto max-w-full object-contain" />
       </div>
     ),
   },
@@ -156,7 +156,7 @@ const ITENS: Item[] = [
     fundo: "linear-gradient(160deg,#6E1730,#A4344E)",
     arte: (
       <div className="relative h-full w-full bg-[#F7E3D0]">
-        <Image src="/biblioteca/convite-noite.webp" alt="" fill sizes="340px" className="object-cover object-[30%_50%]" />
+        <Image src="/biblioteca/sala-granulada-buscando.webp" alt="" fill sizes="340px" className="object-cover object-[30%_50%]" />
         <span className="absolute top-2.5 right-2.5 max-w-[62%] animate-[pop_.5s_.2s_both] rounded-[14px_14px_3px_14px] bg-creme px-3 py-1.5 text-[11.5px] font-semibold text-ameixa shadow-md">quero algo acolhedor e curto</span>
         <span className="absolute right-2.5 bottom-2.5 max-w-[56%] animate-[pop_.5s_.7s_both] rounded-[14px_14px_14px_3px] bg-bordo px-3 py-1.5 text-[11.5px] font-semibold text-creme shadow-md">separei 3 para você ✦</span>
       </div>
