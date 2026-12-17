@@ -177,7 +177,6 @@ export function Caderno() {
     salvar({ paginas: { ...prefs.paginas, [ano]: (prefs.paginas?.[ano] ?? []).filter((x) => x.id !== atual.id) } });
     setPag((v) => Math.max(0, v - (duplo ? 0 : 1)));
   };
-  const [papelaria, setPapelaria] = useState<"estrelas" | "fitas" | "adesivos" | null>(null);
   const exportarPagina=async(i:number)=>{
     const el=lugares.current.get(i)?.firstElementChild as HTMLElement|undefined;
     if(!el||exportando)return;
@@ -474,10 +473,12 @@ export function Caderno() {
             {duplo && pag+1<total && <select aria-label="Página para decorar" value={ladoEdicao} onChange={e=>setLadoEdicao(e.target.value as "e"|"d")} className="text-xs bg-transparent"><option value="e">Esquerda</option><option value="d">Direita</option></select>}
             <div hidden={!bandeja} className="w-full min-w-0 basis-full order-last rounded-t-2xl bg-[#fbf7ee] px-3 pb-3 pt-2 shadow-[0_-6px_16px_#0002]">
               <div className="mb-2 flex gap-1.5 overflow-x-auto" role="tablist" aria-label="Papelaria">
-                {([["estrelas","estrelas"],["fitas","fitas"],["adesivos","adesivos"],["bilhetes","bilhetes"],["texto","texto"],["fotos","fotos"]] as const).map(([id,t])=><button key={id} type="button" role="tab" aria-selected={aba===id} onClick={()=>{setAba(id);if(id==="estrelas"||id==="fitas"||id==="adesivos")setPapelaria(id);}} className={`h-8 flex-none rounded-full px-3 text-xs font-semibold ${aba===id?"bg-bordo text-[#fbeee0]":"bg-black/5 text-bordo"}`}>{t}</button>)}
+                {([["estrelas","estrelas"],["fitas","fitas"],["adesivos","adesivos"],["bilhetes","bilhetes"],["texto","texto"],["fotos","fotos"]] as const).map(([id,t])=><button key={id} type="button" role="tab" aria-selected={aba===id} onClick={()=>setAba(id)} className={`h-8 flex-none rounded-full px-3 text-xs font-semibold ${aba===id?"bg-bordo text-[#fbeee0]":"bg-black/5 text-bordo"}`}>{t}</button>)}
               </div>
-              <div className="flex min-h-[48px] items-center gap-3 overflow-x-auto">
-                {aba==="estrelas"||aba==="fitas"||aba==="adesivos"?<button type="button" className="rounded-lg bg-black/5 px-4 py-3 text-sm font-semibold text-bordo" onClick={()=>setPapelaria(aba)}>ver todos os {aba}</button>:null}
+              <div key={aba} className="flex h-[22dvh] min-h-[130px] items-start gap-3 overflow-y-auto pt-1">
+                {aba==="estrelas"?<div className="grid w-full grid-cols-5 gap-3">{KIT.filter(k=>k.tipo==="estrela").map(k=><button key={k.nome} type="button" aria-label={`Colar ${k.nome}`} onClick={()=>colar({tipo:"estrela",cor:k.cor})} className="block"><AdesivoJournal id="estrela" cor={k.cor}/></button>)}</div>:null}
+                {aba==="fitas"?<div className="grid w-full grid-cols-3 gap-x-3 gap-y-3">{WASHIS.flatMap(w=>CORES_WASHI.slice(0,w.id==="liso"?6:3).map(c=><button key={w.id+c} type="button" aria-label={`Colar fita ${w.nome}`} onClick={()=>colar({tipo:"fita",cor:c,texto:w.id==="liso"?undefined:w.id})} className="h-6 opacity-90" style={{...washiFundo(w.id,c),clipPath:"polygon(0 0,4% 25%,0 50%,4% 75%,0 100%,100% 100%,96% 75%,100% 50%,96% 25%,100% 0)"}}/>))}</div>:null}
+                {aba==="adesivos"?<div className="grid w-full grid-cols-5 gap-x-3 gap-y-2">{ADESIVOS.map(a=><button key={a.id} type="button" aria-label={`Colar ${a.nome}`} onClick={()=>colar({tipo:"adesivo",cor:a.cor,texto:a.id})} className="block"><AdesivoJournal id={a.id}/></button>)}</div>:null}
                 {aba==="bilhetes"?<button type="button" className="rounded-lg bg-[#f1dfa0] px-4 py-3 text-sm font-semibold text-bordo" onClick={()=>setPainel({tipo:"bilhete"})}>escrever um bilhete</button>:null}
                 {aba==="texto"?<button type="button" className="rounded-lg bg-black/5 px-4 py-3 text-sm font-semibold text-bordo" onClick={()=>colar({tipo:"texto",cor:"#75132c",texto:"Seu texto aqui"})}>+ texto à mão</button>:null}
                 {aba==="fotos"?<button type="button" disabled={enviandoFoto} className="rounded-lg bg-black/5 px-4 py-3 text-sm font-semibold text-bordo disabled:opacity-40" onClick={()=>fotoJournalRef.current?.click()}>{enviandoFoto?"Enviando…":"colar uma foto"}</button>:null}
@@ -496,24 +497,6 @@ export function Caderno() {
         )}
       </div>
       
-
-      {papelaria ? createPortal(
-        <div className="fixed inset-0 z-[90] flex items-end" onClick={(e) => e.target === e.currentTarget && setPapelaria(null)}>
-          <div role="dialog" aria-label={papelaria} className="flex max-h-[68dvh] w-full flex-col rounded-t-[24px] bg-creme shadow-[0_-12px_30px_rgba(0,0,0,.25)]">
-            <div className="mx-auto mt-2 h-1 w-10 flex-none rounded-full bg-linha" />
-            <div className="flex flex-none items-center justify-between px-5 pt-3 pb-2">
-              <div className="flex gap-1.5">{(["estrelas", "fitas", "adesivos"] as const).map((t) => <button key={t} type="button" onClick={() => { setPapelaria(t); setAba(t); }} className={`h-8 rounded-full px-3.5 text-[13px] font-semibold ${papelaria === t ? "bg-bordo text-[#fbeee0]" : "bg-black/5 text-bordo"}`}>{t}</button>)}</div>
-              <button type="button" onClick={() => setPapelaria(null)} className="min-h-11 px-1 text-[14px] font-semibold text-bordo">Fechar</button>
-            </div>
-            <div className="grid grid-cols-4 gap-x-3 gap-y-4 overflow-y-auto px-5 pt-2 pb-[max(24px,env(safe-area-inset-bottom))]">
-              {papelaria === "estrelas" ? KIT.filter((k) => k.tipo === "estrela").map((k) => <button key={k.nome} type="button" aria-label={`Colar ${k.nome}`} onClick={() => { colar({ tipo: "estrela", cor: k.cor }); setPapelaria(null); }} className="block"><AdesivoJournal id="estrela" cor={k.cor} /></button>) : null}
-              {papelaria === "fitas" ? WASHIS.flatMap((w) => CORES_WASHI.slice(0, w.id === "liso" ? 6 : 3).map((c) => <button key={w.id + c} type="button" aria-label={`Colar fita ${w.nome}`} onClick={() => { colar({ tipo: "fita", cor: c, texto: w.id === "liso" ? undefined : w.id }); setPapelaria(null); }} className="col-span-2 h-7 opacity-90" style={{ ...washiFundo(w.id, c), clipPath: "polygon(0 0,4% 25%,0 50%,4% 75%,0 100%,100% 100%,96% 75%,100% 50%,96% 25%,100% 0)" }} />)) : null}
-              {papelaria === "adesivos" ? ADESIVOS.map((a) => <button key={a.id} type="button" aria-label={`Colar ${a.nome}`} onClick={() => { colar({ tipo: "adesivo", cor: a.cor, texto: a.id }); setPapelaria(null); }} className="block"><AdesivoJournal id={a.id} /><span className="mt-1 block text-center text-[11px] text-cinza">{a.nome}</span></button>) : null}
-            </div>
-          </div>
-        </div>,
-        document.body,
-      ) : null}
 
       {elemento && <Gaveta titulo="Editar elemento" fechar={()=>setPainel(null)}>
       <div className="space-y-5">
@@ -675,10 +658,11 @@ function Personalizar({ prefs, salvar, fechar, pdf, gerando }: { prefs: Preferen
   const [nome, setNome] = useState(prefs.nome ?? "");
   const [sub, setSub] = useState(prefs.subtitulo ?? "");
   const atual = capaDe(prefs.capa).id;
-  const [aba, setAba] = useState<"capa" | "etiqueta" | "nome">("capa");
+  const [aba, setAba] = useState<"colecao" | "cor" | "estampa" | "etiqueta" | "nome" | "pdf">("colecao");
   const vivas: PreferenciasCaderno = { ...prefs, nome: nome.trim() || undefined, subtitulo: sub.trim() || undefined };
   const ano = String(new Date().getFullYear());
-  const guardar = () => { salvar({ nome: nome.trim() || undefined, subtitulo: sub.trim() || undefined }); fechar(); };
+  const guardar = () => { (document.activeElement as HTMLElement | null)?.blur(); salvar({ nome: nome.trim() || undefined, subtitulo: sub.trim() || undefined }); fechar(); setTimeout(() => window.scrollTo(0, 0), 50); };
+  useEffect(() => { const antes = document.body.style.overflow; document.body.style.overflow = "hidden"; return () => { document.body.style.overflow = antes; window.scrollTo(0, 0); }; }, []);
   return (
     <div role="dialog" aria-modal="true" aria-label="Editar capa" className="fixed inset-0 z-[80] flex flex-col bg-creme">
       <div className="flex flex-none items-center justify-between px-5 pt-[max(12px,env(safe-area-inset-top))] pb-2">
@@ -691,10 +675,10 @@ function Personalizar({ prefs, salvar, fechar, pdf, gerando }: { prefs: Preferen
           <span className="absolute left-[14%] right-[20%] -rotate-1 px-2 py-3 text-center text-[15px] leading-tight shadow-[0_2px_4px_#0003]" style={estiloEtiqueta(vivas)}>{textoEtiqueta(vivas, ano).nome}{textoEtiqueta(vivas, ano).sub ? <small className="mt-1 block text-[12px] font-light">{textoEtiqueta(vivas, ano).sub}</small> : null}</span>
         </div>
       </div>
-      <div role="tablist" className="flex flex-none gap-1.5 border-b border-linha px-5 py-2.5">
-        {([["capa", "Capa"], ["etiqueta", "Etiqueta"], ["nome", "Nome"]] as const).map(([id, t]) => <button key={id} type="button" role="tab" aria-selected={aba === id} onClick={() => setAba(id)} className={`h-9 rounded-full px-4 text-[14px] font-semibold ${aba === id ? "bg-bordo text-creme" : "bg-black/5 text-bordo"}`}>{t}</button>)}
+      <div role="tablist" className="flex flex-none gap-1.5 overflow-x-auto border-b border-linha px-5 py-2.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        {([["colecao", "Coleção"], ["cor", "Cor"], ["estampa", "Estampa"], ["etiqueta", "Etiqueta"], ["nome", "Nome"], ["pdf", "PDF"]] as const).map(([id, t]) => <button key={id} type="button" role="tab" aria-selected={aba === id} onClick={() => setAba(id)} className={`h-9 flex-none rounded-full px-4 text-[14px] font-semibold ${aba === id ? "bg-bordo text-creme" : "bg-black/5 text-bordo"}`}>{t}</button>)}
       </div>
-      <div className="min-h-0 flex-1 overflow-y-auto px-5 pt-4 pb-[max(24px,env(safe-area-inset-bottom))]">
+      <div key={aba} className="min-h-0 flex-1 overflow-y-auto px-5 pt-4 pb-[max(24px,env(safe-area-inset-bottom))]">
         {aba === "nome" ? (<>
       <label className="block">
         <span className="mb-1.5 block text-[13px] font-semibold text-ameixa">Nome na capa</span>
@@ -711,10 +695,12 @@ function Personalizar({ prefs, salvar, fechar, pdf, gerando }: { prefs: Preferen
       <div className="mt-3 grid grid-cols-3 gap-2" role="group" aria-label="Letra da etiqueta">{(["serifa", "manuscrita", "moderna"] as const).map(l => <button key={l} type="button" aria-pressed={(prefs.etiqueta?.letra ?? "serifa") === l} onClick={() => salvar({ etiqueta: { ...prefs.etiqueta, letra: l } })} className="min-h-11 rounded-full border border-bordo/30 text-[14px] text-bordo aria-pressed:bg-bordo aria-pressed:text-creme" style={{ fontFamily: ETIQUETA_LETRA[l] }}>{l}</button>)}</div>
       <div className="mt-3 grid grid-cols-3 gap-2" role="group" aria-label="Posição da etiqueta">{(["cima", "meio", "baixo"] as const).map(l => <button key={l} type="button" aria-pressed={(prefs.etiqueta?.lugar ?? "meio") === l} onClick={() => salvar({ etiqueta: { ...prefs.etiqueta, lugar: l } })} className="min-h-11 rounded-full border border-bordo/30 text-[14px] text-bordo aria-pressed:bg-bordo aria-pressed:text-creme">{l}</button>)}</div>
         </>) : null}
-        {aba === "capa" ? (<>
+        {aba === "colecao" ? (<>
       <p className="mb-3 text-[13px] font-semibold text-ameixa">Coleção de capas</p>
       <div className="grid grid-cols-3 gap-3">{COLECAO_CAPAS.map(m=><button key={m.nome} type="button" aria-pressed={atual===m.cor&&(prefs.estampa??"lisa")===m.estampa} onClick={()=>salvar({capa:m.cor,estampa:m.estampa})} className="flex flex-col items-center gap-2 text-xs text-ameixa"><span className={`relative w-full max-w-[100px] aspect-[2/3] rounded-r-lg rounded-l-sm shadow-sm flex items-center justify-center ${atual===m.cor&&(prefs.estampa??"lisa")===m.estampa?"ring-2 ring-bordo ring-offset-2":""}`} style={pano(capaDe(m.cor),m.estampa)}><span className="relative bg-[#f9f6ee] text-bordo text-center px-1 py-2 mx-2 rounded-sm font-serif leading-tight">{nome||"caderno de leitura"}</span></span>{m.nome}</button>)}</div>
-      <p className="mt-6 mb-2 text-[13px] font-semibold text-ameixa">Cor da capa</p>
+        </>) : null}
+        {aba === "cor" ? (<>
+      <p className="mb-2 text-[13px] font-semibold text-ameixa">Cor da capa</p>
       <div className="grid grid-cols-5 gap-3">
         {CAPAS.map((c) => (
           <button key={c.id} type="button" aria-pressed={atual === c.id} onClick={() => salvar({ capa: c.id })} className="flex flex-col items-center gap-1.5 text-[12px] text-tinta-suave">
@@ -723,10 +709,15 @@ function Personalizar({ prefs, salvar, fechar, pdf, gerando }: { prefs: Preferen
           </button>
         ))}
       </div>
-      <p className="mt-6 mb-2 text-sm font-semibold">Estampa da capa</p><div className="grid grid-cols-4 gap-2">{(["lisa","estrelas","quadriculada","flores","bolinhas","listras","noite","aquarela"] as const).map(e=><button key={e} aria-pressed={(prefs.estampa??"lisa")===e} onClick={()=>salvar({estampa:e})} className="text-xs"><span className={`block h-20 rounded border border-linha mb-1 ${(prefs.estampa??"lisa")===e?"ring-2 ring-bordo ring-offset-2":""}`} style={pano(capaDe(prefs.capa),e)}/>{e}</button>)}</div>
         </>) : null}
-        <button type="button" onClick={pdf} disabled={gerando} className="mt-6 min-h-11 text-[14px] font-semibold text-bordo disabled:opacity-50">{gerando ? "Gerando o PDF…" : "Salvar o caderno em PDF"}</button>
-        <p className="mt-2 text-[12px] text-cinza">O caderno é privado e acompanha a sua conta em todos os aparelhos.</p>
+        {aba === "estampa" ? (<>
+      <p className="mb-2 text-[13px] font-semibold text-ameixa">Estampa da capa</p><div className="grid grid-cols-4 gap-2">{(["lisa","estrelas","quadriculada","flores","bolinhas","listras","noite","aquarela"] as const).map(e=><button key={e} aria-pressed={(prefs.estampa??"lisa")===e} onClick={()=>salvar({estampa:e})} className="text-xs"><span className={`block h-20 rounded border border-linha mb-1 ${(prefs.estampa??"lisa")===e?"ring-2 ring-bordo ring-offset-2":""}`} style={pano(capaDe(prefs.capa),e)}/>{e}</button>)}</div>
+        </>) : null}
+        {aba === "pdf" ? (<>
+          <p className="text-[14px] text-ameixa">Guarde o caderno inteiro em um arquivo, uma folha por página.</p>
+          <button type="button" onClick={pdf} disabled={gerando} className={`${BOTAO} mt-4`}>{gerando ? "Gerando o PDF…" : "Salvar em PDF"}</button>
+        </>) : null}
+        <p className="mt-6 text-[12px] text-cinza">O caderno é privado e acompanha a sua conta em todos os aparelhos.</p>
       </div>
     </div>
   );

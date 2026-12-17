@@ -52,9 +52,9 @@ const ITENS: Item[] = [
     fundo: "linear-gradient(160deg,#F8D9A4,#F4B8A0)", claro: true,
     arte: (
       <div className="relative h-full w-full">
-        <div className="absolute bottom-0.5 left-1/2 h-[156px] w-[132px] -translate-x-1/2 overflow-hidden rounded-[20px] border-[5px] border-[#2B1A20] bg-[#FDEFE3] shadow-[0_14px_24px_-10px_rgba(60,20,30,.5)]">
-          <div className="relative mx-auto h-[84px] w-full overflow-hidden"><Image src="/foco/sem-janela/dia/lendo.webp" alt="" fill sizes="140px" className="scale-[1.7] object-contain" /></div>
-          <p className="font-revista -mt-1 text-center text-[20px] leading-none text-bordo tabular-nums">24:56</p>
+        <div className="absolute bottom-0.5 left-1/2 h-[156px] w-[132px] -translate-x-1/2 overflow-hidden rounded-[20px] border-[5px] border-[#2B1A20] bg-[#FDEFE3] foco-tela shadow-[0_14px_24px_-10px_rgba(60,20,30,.5)]">
+          <div className="relative mx-auto h-[84px] w-full overflow-hidden"><Image src="/foco/sem-janela/dia/lendo.webp" alt="" fill sizes="140px" className="scale-[1.7] object-contain foco-dia" /><Image src="/foco/sem-janela/noite/lendo.webp" alt="" fill sizes="140px" className="scale-[1.7] object-contain foco-noite" /></div>
+          <p className="font-revista -mt-1 text-center text-[20px] leading-none text-bordo tabular-nums foco-hora">24:56</p>
           <div className="mx-auto mt-1 h-1 w-[70%] rounded-full bg-linha"><div className="h-1 w-[18%] rounded-full bg-bordo" /></div>
           <div className="mt-1.5 flex items-center justify-center gap-2"><span className="size-4 rounded-full border border-linha bg-white/70" /><span className="grid size-6 place-items-center rounded-full bg-bordo text-[9px] text-creme">❚❚</span><span className="size-4 rounded-full border border-linha bg-white/70" /></div>
         </div>
@@ -107,9 +107,9 @@ const ITENS: Item[] = [
     fundo: "linear-gradient(160deg,#6E1730,#A4344E)",
     arte: (
       <div className="relative h-full w-full bg-[#F7E3D0]">
-        <Image src="/biblioteca/buscando.webp" alt="" fill sizes="340px" className="object-cover object-[50%_30%]" />
+        <Image src="/biblioteca/convite-noite.webp" alt="" fill sizes="340px" className="object-cover object-[30%_50%]" />
         <span className="absolute top-2.5 right-2.5 max-w-[62%] animate-[pop_.5s_.2s_both] rounded-[14px_14px_3px_14px] bg-creme px-3 py-1.5 text-[11.5px] font-semibold text-ameixa shadow-md">quero algo acolhedor e curto</span>
-        <span className="absolute bottom-2.5 left-2.5 max-w-[66%] animate-[pop_.5s_.7s_both] rounded-[14px_14px_14px_3px] bg-bordo px-3 py-1.5 text-[11.5px] font-semibold text-creme shadow-md">separei 3 para você ✦</span>
+        <span className="absolute right-2.5 bottom-2.5 max-w-[56%] animate-[pop_.5s_.7s_both] rounded-[14px_14px_14px_3px] bg-bordo px-3 py-1.5 text-[11.5px] font-semibold text-creme shadow-md">separei 3 para você ✦</span>
       </div>
     ),
   },
@@ -124,7 +124,7 @@ export function Descubra({ className = "" }: { className?: string }) {
   const [fechados, setFechados] = useState<string[] | null>(null);
   const faixa = useRef<HTMLUListElement>(null);
   const [pode, setPode] = useState({ e: false, d: false });
-  const medir = () => { const el = faixa.current; if (el) setPode({ e: el.scrollLeft > 8, d: el.scrollLeft + el.clientWidth < el.scrollWidth - 8 }); };
+  const medir = () => { const el = faixa.current; if (!el) return; const e = el.scrollLeft > 8, d = el.scrollLeft + el.clientWidth < el.scrollWidth - 8; setPode((o) => (o.e === e && o.d === d ? o : { e, d })); };
   useEffect(() => { medir(); window.addEventListener("resize", medir); return () => window.removeEventListener("resize", medir); });
   const rolar = (dir: 1 | -1) => faixa.current?.scrollBy({ left: dir * 346, behavior: "smooth" });
   useEffect(() => {
@@ -154,7 +154,7 @@ export function Descubra({ className = "" }: { className?: string }) {
       <ul ref={faixa} onScroll={medir} className="flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto overscroll-x-contain px-4 pb-1 [scrollbar-width:none] lg:px-0 [&::-webkit-scrollbar]:hidden">
         {lista.map((i) => (
           <li key={i.id} className="relative w-[86%] max-w-[420px] flex-none snap-start lg:w-[330px]">
-            <Link href={i.href} className="relative flex h-[318px] flex-col overflow-hidden rounded-[24px] p-3.5 shadow-[0_14px_26px_-16px_rgba(40,10,40,.6)]" style={{ background: i.fundo, color: i.claro ? "#3b0716" : "#FBF2E6" }}>
+            <Link href={i.href} data-descubra={i.id} className="relative flex h-[318px] flex-col overflow-hidden rounded-[24px] p-3.5 shadow-[0_14px_26px_-16px_rgba(40,10,40,.6)]" style={{ background: i.fundo, color: i.claro ? "#3b0716" : "#FBF2E6" }}>
               <div className="relative h-[158px] flex-none overflow-hidden rounded-[18px]">{i.arte}</div>
               <div className="pt-2.5">
                 <p className="font-revista text-[21px] leading-[1.1]">{i.titulo}</p>

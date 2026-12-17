@@ -1,6 +1,6 @@
 /* O caderno como objeto. Dentro da folha tudo usa cqw (1% da largura dela): a mesma folha serve na tela e no PDF. */
 .raiz{--ink:#26324f;--lw:min(calc(100cqw - 64px),calc((100dvh - var(--topo,0px) - var(--altura-menu,0px) - 196px)/1.62),460px);container-type:inline-size;position:relative;display:flex;flex-direction:column;align-items:center;min-height:calc(100dvh - var(--topo,0px) - var(--altura-menu,0px));overflow:hidden;background:#e4e1d8;color:#272725;color-scheme:light;user-select:none;-webkit-user-select:none}
-.topo{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 14px 0;font-size:14px;font-weight:600;color:#75132c}
+.topo{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:calc(env(safe-area-inset-top,0px) + 8px) 14px 0;font-size:14px;font-weight:600;color:#75132c}
 .topo a,.topo button,.topo select{min-height:44px;padding:0 6px;background:none}
 .meio{flex:1;display:grid;place-items:center;width:100%}
 .livro{position:relative;width:calc(var(--lw)*var(--n));height:calc(var(--lw)*1.62);perspective:3400px;touch-action:pan-y;margin-right:12px}
@@ -81,8 +81,8 @@
 @media print{.virando,.sombra{display:none}}
 
 /* editando com a papelaria aberta: o livro diminui para caber entre o topo e a bandeja, sem rolar a tela */
-.colando{--lw:min(calc(100cqw - 64px),calc((100dvh - var(--topo,0px) - var(--altura-menu,0px) - 312px)/1.62),460px);height:calc(100dvh - var(--topo,0px) - var(--altura-menu,0px));min-height:0}
-.colando .livro[data-duplo="sim"]{--lw:min(calc((100cqw - 110px)/2),calc((100dvh - var(--topo,0px) - var(--altura-menu,0px) - 312px)/1.62),560px)}
+.colando{--lw:min(calc(100cqw - 64px),calc((100dvh - var(--topo,0px) - var(--altura-menu,0px) - 430px)/1.62),460px);height:calc(100dvh - var(--topo,0px) - var(--altura-menu,0px));min-height:0}
+.colando .livro[data-duplo="sim"]{--lw:min(calc((100cqw - 110px)/2),calc((100dvh - var(--topo,0px) - var(--altura-menu,0px) - 430px)/1.62),560px)}
 .colando .meio{min-height:0}
 
 /* barra de navegação do caderno: ‹ editar · compartilhar › numa linha só, sem quebrar no celular */

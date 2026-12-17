@@ -733,3 +733,12 @@ body:has(#caderno-raiz) [data-botao-mais]{display:none}
 body:has(#caderno-raiz[data-editando="sim"]) .menu-vidro,
 body:has(#caderno-raiz[data-editando="sim"]) [data-espaco-menu] { display: none; }
 #caderno-raiz[data-editando="sim"] { --altura-menu: 0px; }
+
+/* "descubra": cartão do modo foco no escuro */
+.foco-noite { display: none; }
+html[data-modo=escuro] .foco-dia { display: none; }
+html[data-modo=escuro] .foco-noite { display: block; }
+html[data-modo=escuro] [data-descubra=foco] { background: linear-gradient(160deg, #2b1a22, #4a2431) !important; color: #FBF2E6 !important; }
+html[data-modo=escuro] [data-descubra=foco] > div + div > span { background: #FBDB91 !important; color: #3b0716 !important; }
+html[data-modo=escuro] .foco-tela { background: #681027; border-color: #120a0e; }
+html[data-modo=escuro] .foco-hora { color: #FBDB91; }
