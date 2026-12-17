@@ -14,6 +14,7 @@ import { usePerfil } from "@/lib/perfil-store";
 import { AmigosLendo } from "./AmigosLendo";
 import { Aniversario } from "./Aniversario";
 import { Curiosidade } from "./Curiosidade";
+import { Descubra } from "./Descubra";
 import { DesafioEmUmaLinha } from "./DesafioEmUmaLinha";
 import { Lendo } from "./Lendo";
 import { Saudacao } from "./Saudacao";
@@ -78,6 +79,7 @@ export function InicioNovo() {
         {/* Colunas independentes: a curiosidade recolhida não deixa um buraco abaixo da leitura. */}
         <div className="flex min-w-0 flex-col gap-7">
           <Lendo />
+          <Descubra />
           <ComConta><AmigosLendo /></ComConta>
           <ParaLerDepois />
         </div>
@@ -92,6 +94,6 @@ export function InicioNovo() {
   </>);
   return <div className="flex min-w-0 flex-1 flex-col pb-6 font-sans">
     <CabecalhoInicial ativa="inicio" />
-    <div className="flex min-w-0 flex-col gap-5 pt-2"><Saudacao className="-mb-2 px-5" /><ConvitesDoInicio className="mx-4" /><Aniversario className="mx-4" /><div className="mx-4 empty:hidden"><ProntoPraVoce /></div><Lendo /><Curiosidade className="mx-4" /><ComConta><AmigosLendo /></ComConta><div className="flex min-w-0 flex-col gap-5 px-4"><SeusDias /><MetaEstante /><ComConta><DesafioEmUmaLinha /></ComConta><ParaLerDepois /></div></div>
+    <div className="flex min-w-0 flex-col gap-5 pt-2"><Saudacao className="-mb-2 px-5" /><ConvitesDoInicio className="mx-4" /><Aniversario className="mx-4" /><div className="mx-4 empty:hidden"><ProntoPraVoce /></div><Lendo /><Descubra /><Curiosidade className="mx-4" /><ComConta><AmigosLendo /></ComConta><div className="flex min-w-0 flex-col gap-5 px-4"><SeusDias /><MetaEstante /><ComConta><DesafioEmUmaLinha /></ComConta><ParaLerDepois /></div></div>
   </div>;
 }

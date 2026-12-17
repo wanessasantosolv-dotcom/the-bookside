@@ -813,6 +813,28 @@ export function iniciarCapas() {
   });
 }
 
+/**
+ * Procura as capas de uma lista de livros em paralelo (3 por vez), sem esperar a fila
+ * de uma em uma. Serve às telas em que o livro precisa aparecer logo (cadastro).
+ */
+export async function precarregarCapas(lista: { id: string; titulo: string; autor: string; capa?: string }[]) {
+  const fila = lista.filter((l) => !l.capa && !useCapas.getState().capas[l.id]);
+  const trabalhar = async () => {
+    for (let l = fila.shift(); l; l = fila.shift()) {
+      for (let vez = 0; vez < 2; vez++) {
+        try {
+          const capa = await procurarCapa(l.titulo, l.autor);
+          if (capa) useCapas.getState().definir(l.id, capa);
+          break;
+        } catch {
+          await new Promise((ok) => setTimeout(ok, 1500));
+        }
+      }
+    }
+  };
+  await Promise.all([trabalhar(), trabalhar(), trabalhar()]);
+}
+
 let filaCapas: Promise<unknown> = Promise.resolve();
 const pedidosCapa = new Set<string>();
 

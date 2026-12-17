@@ -714,3 +714,12 @@ html[data-modo="escuro"] .menu-vidro{
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
   .menu-vidro{background:var(--color-creme-quente,#f6eadf)}
 }
+
+/* passeio e cadastro: animações dos mocks */
+@keyframes cresce { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes altura { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes pop { from { opacity: 0; transform: scale(.5); } to { opacity: 1; transform: none; } }
+@keyframes flutua { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+@keyframes anel { to { stroke-dashoffset: 72; } }
+@keyframes leque { from { opacity: 0; transform: translateX(-61px) rotate(0); } to { opacity: 1; transform: translateX(var(--x)) rotate(var(--giro)); } }
+@media (prefers-reduced-motion: reduce) { .animate-subir, [class*="animate-["] { animation: none !important; } }
