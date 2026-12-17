@@ -79,34 +79,34 @@ export default function CaraPage() {
           type="button"
           onClick={() => setFolha("capa")}
           aria-label="mudar a capa"
-          className="relative block h-[110px] w-full bg-cover"
+          className="relative block h-[72px] w-full bg-cover"
           style={capaImagem ? { backgroundImage: `url("${capaImagem}")`, backgroundPosition: `center ${capaPosY ?? 50}%` } : { background: c.capa }}
         >
-          <span className="absolute top-3.5 right-3.5 flex h-8 items-center gap-1.5 rounded-full bg-[#ffffffd9] px-3 text-[13px] font-semibold text-ameixa">
+          <span className="absolute top-2.5 right-2.5 flex h-7 items-center gap-1.5 rounded-full bg-[#ffffffd9] px-3 text-[13px] font-semibold text-ameixa">
             <svg aria-hidden width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="8" /><circle cx="8.5" cy="11" r="1" fill="currentColor" /><circle cx="12" cy="8" r="1" fill="currentColor" /><circle cx="15.5" cy="11" r="1" fill="currentColor" /></svg>
             mudar a capa
           </span>
         </button>
-        <div className="-mt-[38px] px-5">
-          <button type="button" onClick={() => setFolha("foto")} aria-label={foto ? "trocar a foto" : "colocar uma foto"} className="relative size-[84px] rounded-full" style={{ background: cor.fundo, padding: 4 }}>
+        <div className="-mt-[30px] flex items-end gap-3 px-5">
+          <button type="button" onClick={() => setFolha("foto")} aria-label={foto ? "trocar a foto" : "colocar uma foto"} className="relative size-[68px] flex-none rounded-full" style={{ background: cor.fundo, padding: 4 }}>
             <span className="grid size-full place-items-center overflow-hidden rounded-full bg-[#fffefa] text-[#75132c]">
               {foto ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={foto} alt="" className="size-full object-cover object-[50%_30%]" />
               ) : (
-                <span className="font-revista text-[34px] leading-none">{(nome.trim()[0] ?? "b").toLowerCase()}</span>
+                <span className="font-revista text-[28px] leading-none">{(nome.trim()[0] ?? "b").toLowerCase()}</span>
               )}
             </span>
-            <span aria-hidden className="absolute -right-1 -bottom-1 grid size-8 place-items-center rounded-full" style={{ background: cor.acento, color: cor.fundo, border: `3px solid ${cor.fundo}` }}>
+            <span aria-hidden className="absolute -right-1 -bottom-1 grid size-7 place-items-center rounded-full" style={{ background: cor.acento, color: cor.fundo, border: `2px solid ${cor.fundo}` }}>
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4zM12 10a3.500 3.500 0 100 7 3.500 3.500 0 000-7z" /></svg>
             </span>
           </button>
+          <div className="min-w-0 pb-1">
+            <p className="text-[20px] leading-[1.15] font-medium tracking-[-.025em] break-words">{nome || "seu nome"}</p>
+            <p className="text-[13px] opacity-80">@{usuario || "seu.usuario"}</p>
+          </div>
         </div>
-        <div className="px-5 pt-2.5">
-          <p className="text-[22px] leading-[1.15] font-medium tracking-[-.025em] break-words">{nome || "seu nome"}</p>
-          <p className="mt-0.5 text-[13px] opacity-80">@{usuario || "seu.usuario"}</p>
-        </div>
-        <button type="button" onClick={() => setFolha("bio")} aria-label="escrever a bio" className="m-5 mt-4 flex w-[calc(100%-40px)] items-start gap-2.5 rounded-2xl border-[1.5px] border-dashed px-3.5 py-3 text-left" style={{ borderColor: `${cor.texto}66` }}>
+        <button type="button" onClick={() => setFolha("bio")} aria-label="escrever a bio" className="m-5 mt-3 flex w-[calc(100%-40px)] items-start gap-2.5 rounded-2xl border-[1.5px] border-dashed px-3.5 py-2.5 text-left" style={{ borderColor: `${cor.texto}66` }}>
           <span className="font-revista min-w-0 flex-1 text-[17px] leading-[1.3] break-words" style={{ color: frase ? cor.acento : `${cor.texto}aa` }}>{frase ? `“${frase}”` : "escreva sua bio"}</span>
           <svg aria-hidden className="mt-[3px] flex-none opacity-70" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z" /></svg>
         </button>
@@ -116,19 +116,19 @@ export default function CaraPage() {
       {entrada(cameraRef, "foto", true)}
       {entrada(capaRef, "capa")}
 
-      <section className="mt-7 pb-10">
-        <h2 className="font-revista text-[20px] text-bordo">o <em>tema</em></h2>
-        <p className="mt-0.5 text-[13px] text-cinza">muda o app inteiro, não só o cartão</p>
-        <div role="radiogroup" aria-label="Tema do perfil" className="mt-3 grid grid-cols-4 gap-x-2.5 gap-y-3.5 p-[3px]">
+      <section className="mt-4">
+        <h2 className="font-revista text-[18px] text-bordo">o <em>tema</em></h2>
+        <p className="text-[12px] text-cinza">muda o app inteiro, não só o cartão</p>
+        <div role="radiogroup" aria-label="Tema do perfil" className="mt-2 grid grid-cols-4 gap-x-2.5 gap-y-2 p-[3px]">
           {TEMAS_APP.map((t) => {
             const v = t.claro;
             const on = atual.id === t.id;
             return (
               <button key={t.id} type="button" role="radio" aria-checked={on} aria-label={`${t.nome} ${t.descricao}`} onClick={() => atualizar({ tema: t.id })} className="min-w-0 text-center">
-                <span aria-hidden className={`flex h-11 overflow-hidden rounded-xl border border-linha ${on ? "ring-2 ring-bordo ring-offset-2 ring-offset-creme" : ""}`}>
+                <span aria-hidden className={`flex h-8 overflow-hidden rounded-lg border border-linha ${on ? "ring-2 ring-bordo ring-offset-2 ring-offset-creme" : ""}`}>
                   {[v.fundo, v.acento, v.primaria].map((cc, i) => <span key={i} className="flex-1" style={{ background: cc }} />)}
                 </span>
-                <span className={`mt-1.5 block min-h-8 text-[13px] leading-tight font-medium [overflow-wrap:anywhere] ${on ? "text-ameixa" : "text-cinza"}`}>{t.nome}</span>
+                <span className={`mt-1 block text-[11.5px] leading-tight font-medium [overflow-wrap:anywhere] ${on ? "text-ameixa" : "text-cinza"}`}>{t.nome}</span>
               </button>
             );
           })}
