@@ -283,6 +283,25 @@ function JuntosTrilha() {
 
 const TOUR: PassoTour[] = [
   {
+    aba: "bem-vinda", titulo: "vamos aprender a usar o *bookside*?", fundo: "#FBDB91",
+    texto: "um passeio rápido de 1 minuto por tudo que o app faz. dá para pular quando quiser.",
+    mock: (
+      <div className="relative flex min-h-[380px] flex-col items-center justify-center overflow-hidden">
+        {[["8%", "10%", 0], ["88%", "16%", 1], ["14%", "78%", 2], ["84%", "72%", 3], ["50%", "4%", 4]].map(([x, y, k]) => (
+          <span key={String(k)} aria-hidden className="absolute animate-[brilha_2.8s_ease-in-out_infinite] text-[16px] text-bordo" style={{ left: String(x), top: String(y), animationDelay: `${Number(k) * 0.5}s` }}>✦</span>
+        ))}
+        <div className="relative h-[250px] w-[200px] -rotate-2 animate-[pop_.6s_both] overflow-hidden rounded-[22px] border-[6px] border-white bg-[#FDEFE3] shadow-[0_18px_30px_-14px_rgba(80,40,0,.55)]">
+          <Image src="/foco/sem-janela/dia/lendo.webp" alt="mascote do bookside lendo" fill sizes="200px" className="scale-[1.9] object-cover" priority />
+        </div>
+        <div className="mt-5 flex max-w-[340px] flex-wrap justify-center gap-2">
+          {["estante", "foco", "clubes", "retrospectiva", "conquistas", "carta literária"].map((t, k) => (
+            <span key={t} className="animate-[pop_.5s_both] rounded-full bg-white/80 px-3.5 py-1.5 text-[12.5px] font-bold text-bordo shadow-sm" style={{ animationDelay: `${0.4 + k * 0.15}s`, transform: `rotate(${(k % 3 - 1) * 3}deg)` }}>{t}</span>
+          ))}
+        </div>
+      </div>
+    ),
+  },
+  {
     aba: "início", titulo: "atualize onde *parou*.", fundo: "#F3D5DA",
     texto: "acompanhe o livro atual, registre a página, compartilhe seu avanço ou finalize a leitura.",
     mock: (
