@@ -52,6 +52,8 @@ type Estado = {
   mudarItem: (chave: string, dados: Partial<ItemFila>) => void;
   guardarAntes: (id: string, livro: LivroSalvo | null) => void;
   concluir: () => void;
+  /** volta para a fila os itens escolhidos (ex.: os não achados quando o catálogo estava fora) */
+  buscarDeNovo: (chaves: string[]) => void;
   fecharAviso: () => void;
   descartar: () => void;
   desfazer: () => void;
@@ -90,6 +92,8 @@ export const useImportacao = create<Estado>()(
           return { atual: { ...s.atual, antes: [...s.atual.antes, { id, livro }] } };
         }),
       concluir: () => set((s) => (s.atual ? { atual: { ...s.atual, situacao: "concluida" } } : s)),
+      buscarDeNovo: (chaves) =>
+        set((s) => (s.atual ? { atual: { ...s.atual, situacao: "importando", itens: s.atual.itens.map((x) => (chaves.includes(x.chave) ? { ...x, estado: "fila", opcoes: undefined } : x)) } } : s)),
       fecharAviso: () => set((s) => (s.atual ? { atual: { ...s.atual, avisoFechado: true } } : s)),
       descartar: () => set({ atual: null }),
       desfazer: () => {

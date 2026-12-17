@@ -7,7 +7,7 @@ import { TelaApp } from "@/components/AppShell";
 import { CapaLivro } from "@/components/CapaLivro";
 import { useHidratado } from "@/components/PerfilHidratacao";
 import { Voltar } from "@/components/Voltar";
-import { buscaDoApp, type LivroBusca } from "@/lib/catalogo";
+import { buscaDoApp, CATALOGO_INDISPONIVEL, type LivroBusca } from "@/lib/catalogo";
 import { corDoLivro } from "@/lib/cores";
 import { ESTANTES, estanteDe, resolverItem, resumo, useImportacao, type ItemFila } from "@/lib/importacao";
 import { normalizar, type EstanteImport, type ItemImport } from "@/lib/importar";
@@ -278,10 +278,15 @@ function Revisar({ x }: { x: ItemFila }) {
   const [opcoes, setOpcoes] = useState<LivroBusca[]>(x.opcoes ?? []);
   const [buscando, setBuscando] = useState(false);
   const [buscou, setBuscou] = useState(false);
+  const [falhou, setFalhou] = useState(false);
   async function buscar() {
     if (termo.trim().length < 2) return;
     setBuscando(true);
-    setOpcoes((await buscaDoApp(termo.trim()).catch(() => [] as LivroBusca[])).slice(0, 8));
+    setFalhou(false);
+    setOpcoes((await buscaDoApp(termo.trim()).catch((e: unknown) => {
+      if ((e as Error).message === CATALOGO_INDISPONIVEL) setFalhou(true);
+      return [] as LivroBusca[];
+    })).slice(0, 8));
     setBuscando(false);
     setBuscou(true);
   }
@@ -331,7 +336,7 @@ function Revisar({ x }: { x: ItemFila }) {
           {buscando ? "Buscando…" : "Buscar"}
         </button>
       </form>
-      {buscou && !opcoes.length ? <p className="mt-2 text-[13px] text-cinza">Nada encontrado. Tente outro título ou o nome da autoria.</p> : null}
+      {buscou && !opcoes.length ? <p className="mt-2 text-[13px] text-cinza">{falhou ? "O catálogo de livros não respondeu agora (às vezes ele chega no limite de buscas do dia). Tente de novo mais tarde: seu livro não sumiu." : "Nada encontrado. Tente outro título ou o nome da autoria."}</p> : null}
       <div className="mt-2 flex flex-wrap gap-x-4">
         <button type="button" onClick={() => resolverItem(x.chave, "como-esta")} className="min-h-10 text-[13px] font-semibold text-bordo hover:underline">
           Adicionar como está no arquivo
@@ -350,6 +355,8 @@ function Andamento() {
   const desfazer = useImportacao((s) => s.desfazer);
   const r = resumo(imp);
   const pendentes = imp.itens.filter((x) => x.estado === "revisar" || x.estado === "nao-achado");
+  const naoAchados = pendentes.filter((x) => x.estado === "nao-achado");
+  const buscarDeNovo = useImportacao((s) => s.buscarDeNovo);
   const porEstante = useMemo(() => {
     const c: Record<EstanteImport, number> = { lido: 0, quero: 0, lendo: 0, abandonado: 0 };
     for (const x of imp.itens) if (x.estado === "importado") c[estanteDe(x.item)]++;
@@ -430,6 +437,12 @@ function Andamento() {
             {pendentes.length} {pendentes.length === 1 ? "precisa" : "precisam"} de você
           </h2>
           <p className="mt-0.5 text-[13px] text-cinza">Não tivemos certeza da edição ou não encontramos o livro.</p>
+          {naoAchados.length ? (
+            <div className="mt-3 rounded-[14px] bg-descoberta-suave p-3 text-[13px] leading-snug text-ameixa">
+              {naoAchados.length === 1 ? "1 livro não foi achado" : `${naoAchados.length} livros não foram achados`}. Às vezes o catálogo está no limite de buscas: vale procurar de novo mais tarde.
+              <button type="button" onClick={() => buscarDeNovo(naoAchados.map((x) => x.chave))} className="mt-2 block min-h-10 rounded-full bg-bordo px-4 text-[13px] font-semibold text-creme">Procurar de novo os não achados</button>
+            </div>
+          ) : null}
           <ul className="mt-3 space-y-3">
             {pendentes.map((x) => (
               <Revisar key={x.chave} x={x} />

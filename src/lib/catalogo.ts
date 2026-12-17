@@ -327,6 +327,9 @@ function titularBusca(t: string) {
   return p.length >= 2 && p.length <= 6 && !/[:"]/.test(t) && !/^\d+$/.test(p.join(""));
 }
 
+/** erro de quando o catálogo do Google não respondeu (limite de buscas do dia ou fora do ar) */
+export const CATALOGO_INDISPONIVEL = "catalogo-indisponivel";
+
 export async function buscarLivros(
   termo: string,
   signal?: AbortSignal,
@@ -370,6 +373,10 @@ export async function buscarLivros(
   ]);
   if (resultados.every((r) => r.status === "rejected")) throw (resultados[1] as PromiseRejectedResult).reason;
   const livros = juntar();
+  // o Google (onde estão as edições em português) não respondeu e nada foi achado:
+  // não é "livro inexistente", é o catálogo fora do ar ou no limite de buscas do dia
+  const google = resultados.filter((_, i) => i !== 2);
+  if (!livros.length && google.every((r) => r.status === "rejected")) throw new Error(CATALOGO_INDISPONIVEL);
   lembrar(livros);
   return livros;
 }
