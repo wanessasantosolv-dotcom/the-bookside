@@ -478,13 +478,6 @@ export function ListaDeDesafios() {
           {cards(encerrados, "encerrados sem conclusão")}
         </>
       )}
-      <Link
-        href="/desafios/ajuda"
-        className="flex min-h-12 items-center justify-between rounded-xl border border-linha bg-creme-quente px-4 text-sm font-semibold text-bordo"
-      >
-        <span>Como funcionam os desafios?</span>
-        <span aria-hidden>›</span>
-      </Link>
     </div>
   );
 }

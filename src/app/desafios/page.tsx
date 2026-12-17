@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { AppShell } from "@/components/AppShell";
 import { ListaDeDesafios } from "@/components/desafios/Lista";
 import { ComConta } from "@/components/social/Estados";
@@ -16,6 +17,9 @@ export default function DesafiosPage() {
         <ComConta>
           <ListaDeDesafios />
         </ComConta>
+        <Link href="/desafios/ajuda" className="mt-4 flex min-h-12 items-center justify-between rounded-xl border border-linha bg-creme-quente px-4 text-sm font-semibold text-bordo">
+          <span>Como funcionam os desafios?</span><span aria-hidden>›</span>
+        </Link>
       </div>
     </AppShell>
   );

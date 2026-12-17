@@ -40,7 +40,7 @@
 
 - `node scripts/testar-desafios.cjs` (regras de progresso).
 - `npx tsc --noEmit`.
-- `npm install --no-save --package-lock=false @electric-sql/pglite` e `node scripts/testar-desafios-rls.mjs` para testar a migração e RLS em PostgreSQL descartável em memória (não conecta à produção).
+- `npm ci` e `node scripts/testar-desafios-rls.mjs` para testar a migração e RLS em PostgreSQL descartável em memória (não conecta à produção). Os testes de regras e RLS também rodam na validação automática do GitHub.
 
 ## Próximas evoluções
 

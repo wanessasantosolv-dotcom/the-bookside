@@ -35,7 +35,7 @@ const base = `http://127.0.0.1:${process.env.BOOKSIDE_TEST_PORT ?? 4317}`;
     const total = resumo.locator("[data-jornada-total]");
     const detalhesAno = resumo.getByRole("button", { name: "2 livros em 2025. Ver detalhes do ano" });
     await detalhesAno.waitFor();
-    await total.filter({hasText:/^2 livros$/}).waitFor();
+    await total.filter({hasText:/^você leu 2 livros\.$/}).waitFor();
     assert.equal(await page.getByLabel("Ano da jornada").inputValue(),"2025");
     // No layout em abas, as capas ficam na seção Últimas leituras, fora do card.
     const capas = page.getByRole("list", { name: "Livros lidos no ano" }).locator("li");
@@ -57,7 +57,7 @@ const base = `http://127.0.0.1:${process.env.BOOKSIDE_TEST_PORT ?? 4317}`;
     if (atual !== "2025") {
       await page.getByLabel("Ano da jornada").selectOption(atual);
       await resumo.getByRole("button", {name:`0 livros em ${atual}. Ver detalhes do ano`}).waitFor();
-      await total.filter({hasText:/^0 livros$/}).waitFor();
+      await total.filter({hasText:/^nenhuma leitura concluída ainda\.$/}).waitFor();
       assert.equal(await page.getByRole("list", {name:"Livros lidos no ano"}).count(),0);
     }
     console.log("OK jornada: capas sem sobreposição, ano e detalhe mantidos");
@@ -100,6 +100,14 @@ const base = `http://127.0.0.1:${process.env.BOOKSIDE_TEST_PORT ?? 4317}`;
       assert.equal(new URL(page.url()).pathname, destino);
     }
     console.log("OK desafios abrem pelo endereço próprio, pelos antigos e pelo convite");
+    await page.getByRole("link", {name:"Como funcionam os desafios?"}).click();
+    await page.getByRole("heading", {name:"como funcionam os desafios?"}).waitFor();
+    await page.getByText("Como funcionam o ranking e o mural?", {exact:true}).click();
+    await page.getByText(/o mural é exclusivo de participantes/).waitFor();
+    await page.getByText("Posso mudar o selo depois de criar?", {exact:true}).click();
+    await page.getByText(/escolha entre postal, etiqueta e arco/).waitFor();
+    assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    console.log("OK ajuda dos desafios acessível no modo local, com mural e selos");
     const cadastro = await browser.newPage();
     await cadastro.goto(`${base}/confirmar-email`);
     await cadastro.getByRole("heading", { name: "seu perfil local" }).waitFor();
@@ -114,16 +122,20 @@ const base = `http://127.0.0.1:${process.env.BOOKSIDE_TEST_PORT ?? 4317}`;
     assert.equal(await cadastro.getByRole("button",{name:"adicionar",exact:true}).count(),0);
     assert(await cadastro.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     await cadastro.goto(`${base}/bem-vinda/como-usar`);
-    for (let i=1;i<=11;i++) {
-      await cadastro.getByText(`${i} de 11`,{exact:true}).waitFor();
+    const passeio = cadastro.getByRole("progressbar", {name:"progresso do passeio"});
+    await passeio.waitFor();
+    const etapas = Number(await passeio.getAttribute("aria-valuemax"));
+    assert(Number.isInteger(etapas) && etapas >= 11);
+    for (let i=1;i<=etapas;i++) {
+      await cadastro.getByText(`${i} de ${etapas}`,{exact:true}).waitFor();
       assert(await cadastro.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-      if (i<11) await cadastro.getByRole("button",{name:"próximo",exact:true}).click();
+      if (i<etapas) await cadastro.getByRole("button",{name:"próximo",exact:true}).click();
     }
     await cadastro.getByRole("button",{name:"voltar",exact:true}).click();
-    await cadastro.getByText("10 de 11",{exact:true}).waitFor();
+    await cadastro.getByText(`${etapas-1} de ${etapas}`,{exact:true}).waitFor();
     await cadastro.getByRole("button",{name:"pular passeio"}).click();
     await cadastro.waitForURL("**/inicio");
-    console.log("OK busca vazia e onze telas do passeio no celular");
+    console.log("OK busca vazia e todas as telas do passeio no celular");
     assert.deepEqual(erros,[]);
   } finally { await browser.close(); }
 })().catch(e=>{console.error(e);process.exitCode=1});

@@ -27,19 +27,31 @@ const FAQ = [
   ],
   [
     "Como crio e personalizo?",
-    "Use criar desafio, escolha o tipo, datas e meta, escreva o nome e a descrição, ajuste a paleta e defina a visibilidade. Na revisão, confira o regulamento.",
+    "Em Meus desafios, toque em criar desafio. Escolha o tipo e a meta, defina o período e as regras, dê um nome e uma descrição, escolha a paleta e o formato do selo. Depois, configure quem pode participar e confira o regulamento antes de criar.",
   ],
   [
     "Quem pode ver meu desafio?",
     "Privado: só você. Por convite: participantes e quem solicita pelo código. Clube: membros do clube. Público: aparece na comunidade. O criador decide se os participantes veem o progresso uns dos outros.",
   ],
   [
+    "Qual a diferença entre meta individual e coletiva?",
+    "Na individual, cada participante precisa cumprir a própria meta. Na coletiva, as contribuições são somadas para alcançar um objetivo em conjunto. O criador pode escolher essa opção nos tipos compatíveis.",
+  ],
+  [
+    "Como funcionam o ranking e o mural?",
+    "O ranking é opcional: quando ativado, os participantes podem ver o progresso uns dos outros. Nos desafios compartilhados, o mural é exclusivo de participantes e do criador. Publique recados, sugestões de leitura e conquistas, ou apoie com um coração. O autor e o criador podem remover publicações.",
+  ],
+  [
+    "Posso mudar o selo depois de criar?",
+    "Sim. Na edição, escolha entre postal, etiqueta e arco e personalize a paleta. O desenho continua acompanhando o progresso. Você pode mudar a apresentação mesmo depois de o desafio começar, sem alterar as regras.",
+  ],
+  [
     "O que acontece quando o prazo termina?",
-    "O desafio vai para o histórico. As conclusões ficam colecionadas como selos; os encerrados sem conclusão continuam disponíveis para consultar.",
+    "O desafio vai para o histórico. As conclusões ficam colecionadas como selos; os encerrados sem conclusão continuam disponíveis para consultar. O mural fica como lembrança, sem novos recados ou apoios.",
   ],
   [
     "Como editar, sair ou cancelar?",
-    "O criador pode editar a apresentação e permissões. As regras são protegidas quando há progresso ou outras pessoas. Sair remove sua participação; cancelar interrompe o desafio e preserva o histórico. Apagar remove os registros de todos.",
+    "O criador pode editar a apresentação e permissões. As regras são protegidas quando há progresso ou outras pessoas. Sair remove sua participação, o selo associado e o acesso ao mural; seus recados continuam visíveis aos demais participantes. Cancelar interrompe o desafio e preserva o histórico. Apagar remove os registros de todos.",
   ],
 ];
 export default function AjudaDesafios() {
