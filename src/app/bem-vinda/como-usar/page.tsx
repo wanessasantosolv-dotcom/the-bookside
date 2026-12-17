@@ -226,7 +226,7 @@ function ClubeAnimado() {
 /** os jeitos de ler junto: a dois, em clube ou em uma leitura pública */
 function JuntosJeitos() {
   const itens = [
-    ["a dois", "chame uma amiga e leiam o mesmo livro", "#F2D4DC", "📖"],
+    ["com amigos", "chame quem você quiser e leiam o mesmo livro", "#F2D4DC", "📖"],
     ["clube", "um grupo fixo, com livro do mês e votação", "#DCDDF4", "✦"],
     ["pública", "entre em uma leitura aberta e conheça gente", "#D5E5D3", "☼"],
   ];
@@ -360,7 +360,7 @@ const TOUR: PassoTour[] = [
   },
   {
     aba: "juntos", titulo: "leia *junto*, do seu jeito.", fundo: "#E8D8EE",
-    texto: "a dois, em um clube ou em uma leitura pública: escolha com quem você quer ler.",
+    texto: "com amigos, em um clube ou em uma leitura pública: escolha com quem você quer ler.",
     mock: <JuntosJeitos />,
   },
   {
