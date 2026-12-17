@@ -39,8 +39,6 @@ import {
 import { excluirLista, adicionarNaLista, tirarDaLista } from "@/lib/listas";
 import { usePerfil, type LivroSalvo } from "@/lib/perfil-store";
 import { tituloLimpo } from "@/lib/titulo-limpo";
-import { EscolhaDeCor } from "@/components/listas/EscolhaDeCor";
-import { corDoTom } from "@/lib/cores-de-lista";
 
 /** "todos", um ano ("2025"), "sem-data", "4mais" ou "amei" */
 type Filtro = string;
@@ -505,9 +503,7 @@ export default function EstanteAbertaPage() {
           <label className="block text-[13px] font-semibold text-ameixa">nome
             <input value={nomeEd} maxLength={40} onChange={(e) => setNomeEd(e.target.value)} onBlur={() => { if (nomeEd.trim() && nomeEd.trim() !== estante.nome) atualizar({ estantesProprias: (proprias ?? []).map((p) => (p.id === estante.id ? { ...p, nome: nomeEd.trim() } : p)) }); }} aria-label="nome da lista" className="mt-1 h-11 w-full rounded-[8px] border border-linha bg-transparent px-3 text-[16px] font-normal focus:border-bordo focus:outline-none" />
           </label>
-          <p className="mt-4 mb-1 text-[13px] font-semibold text-ameixa">cor da lista</p>
-          <EscolhaDeCor valor={estante.propria.tom} onMudar={(tom) => atualizar({ estantesProprias: (proprias ?? []).map((p) => (p.id === estante.id ? { ...p, tom, cor: corDoTom(tom) ?? p.cor } : p)) })} />
-          <div className="mt-4 divide-y divide-linha border-t border-linha text-[15px] font-medium text-bordo">
+          <div className="mt-3 divide-y divide-linha border-t border-linha text-[15px] font-medium text-bordo">
             <button type="button" className="flex min-h-12 w-full items-center justify-between text-left" onClick={() => atualizar({ estantesProprias: (proprias ?? []).map((p) => (p.id === estante.id ? { ...p, publica: !p.publica } : p)) })}>
               <span>{estante.propria.publica ? "lista pública" : "lista privada"}</span><span className="text-[13px] text-cinza">{estante.propria.publica ? "deixar privada" : "deixar pública"}</span>
             </button>
