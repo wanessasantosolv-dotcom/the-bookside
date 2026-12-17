@@ -223,6 +223,10 @@ const NO_MASCULINO: Record<CartaId, string> = {
 /** o nome da carta como a pessoa escolheu; sem escolha, fica o nome original */
 export const nomeDaCarta = (c: CartaId, forma?: Forma | null) => (forma === "m" ? NO_MASCULINO[c] : CATALOGO[c].nome);
 
+/** a carta nova é mais comprida que a antiga (altura ÷ largura) */
+export const PROPORCAO_CARTA = 1418 / 827;
+export const imagemDaCarta = (slug: string) => `/nas-entrelinhas/cartas/${slug}.webp`;
+
 export const ehCarta = (x: unknown): x is CartaId => typeof x === "string" && (CARTAS as string[]).includes(x);
 
 /** embaralha uma cópia (Fisher–Yates) */

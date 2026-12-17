@@ -31,7 +31,7 @@ export function Baralho({ carta: k, forma, revelar, aoMudar }: { carta: CartaId;
   const [fase, setFaseLocal] = useState<FaseBaralho>(revelar ? (movimentoReduzido() ? "pronta" : "embaralhando") : "aberta");
   const [lado, setLado] = useState<"dir" | "esq">("dir");
   const [faiscas, setFaiscas] = useState(false);
-  const [largura] = useState(() => (typeof window === "undefined" ? 240 : Math.round(Math.max(170, Math.min(270, innerWidth * 0.68, (innerHeight - 250) / 1.5)))));
+  const [largura] = useState(() => (typeof window === "undefined" ? 240 : Math.round(Math.max(170, Math.min(270, innerWidth * 0.68, (innerHeight - 250) / 1.72)))));
   const arraste = useRef<{ x: number; mexeu: boolean } | null>(null);
   const toque = useRef(0);
   const prazos = useRef<ReturnType<typeof setTimeout>[]>([]);
