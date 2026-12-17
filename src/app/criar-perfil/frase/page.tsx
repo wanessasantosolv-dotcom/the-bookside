@@ -15,6 +15,7 @@ export default function FrasePage() {
 
   return (
     <Passo
+      tipoArte="frase"
       voltar={{ href: "/criar-perfil/capa", rotulo: "capa" }}
       passo={4}
       eyebrow="o que vai na sua ficha"

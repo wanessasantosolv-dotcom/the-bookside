@@ -31,6 +31,7 @@ export default function FotoPage() {
 
   return (
     <Passo
+      tipoArte="foto"
       voltar={{ href: "/criar-perfil/nome", rotulo: "nome" }}
       passo={2}
       eyebrow="um rosto para a ficha"

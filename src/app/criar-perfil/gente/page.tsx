@@ -45,6 +45,7 @@ export default function GentePage() {
 
   return (
     <Passo
+      tipoArte="gente"
       voltar={{ href: "/criar-perfil/estante", rotulo: "estante" }}
       passo={6}
       totalPassos={7}

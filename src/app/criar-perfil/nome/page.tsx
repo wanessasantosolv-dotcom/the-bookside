@@ -23,6 +23,7 @@ export default function NomePage() {
   const classeCampo = "mt-1.5 block h-12 w-full rounded-[14px] border border-linha bg-creme-quente px-4 text-[15px] text-ameixa outline-none placeholder:text-cinza/70 focus:border-bordo focus:ring-1 focus:ring-bordo";
   return (
     <Passo
+      tipoArte="perfil"
       voltar={{ href: "/criar-conta", rotulo: "criar conta" }}
       passo={1}
       totalPassos={7}
