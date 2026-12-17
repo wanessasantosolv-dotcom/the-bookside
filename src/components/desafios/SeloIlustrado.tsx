@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, type ReactNode } from "react";
+import { temaApp } from "@/lib/temas";
 import { casasPara, type ConfigDesafio, type TipoDesafio } from "@/lib/desafios";
 
 /*
@@ -171,6 +172,9 @@ export function SeloIlustrado({ d, progresso, marcadas, carimbo, apagado, classN
 }) {
   const id = useId().replace(/\W/g, "");
   const arte = arteDe(d);
+  const formato = d.config?.selo ?? "postal";
+  const papel = temaApp(d.config?.tema)?.claro.superficie ?? "#fffdf8";
+  const moldura = formato === "arco" ? "M0 50A50 50 0 0 1 100 50V112Q100 124 88 124H12Q0 124 0 112Z" : "M12 0H88Q100 0 100 12V112Q100 124 88 124H12Q0 124 0 112V12Q0 0 12 0Z";
   const tinta = arte === "classicos" || arte === "minutos" ? ROSA : VINHO;
   return (
     <svg aria-hidden viewBox="0 0 100 124" className={`block drop-shadow-[0_2px_4px_rgba(42,11,21,.2)] ${apagado ? "opacity-60 grayscale-[.85]" : ""} ${className}`}>
@@ -179,11 +183,17 @@ export function SeloIlustrado({ d, progresso, marcadas, carimbo, apagado, classN
         {Array.from({ length: 11 }, (_, i) => [0, 124].map((y) => <circle key={`${i}${y}`} cx={4 + i * 9.2} cy={y} r="2.7" />))}
         {Array.from({ length: 14 }, (_, i) => [0, 100].map((x) => <circle key={`${i}${x}`} cx={x} cy={4.2 + i * 8.9} r="2.7" />))}
       </mask>
-      <rect width="100" height="124" fill="#fffdf8" mask={`url(#${id})`} />
+      <clipPath id={`${id}forma`}><path d={formato === "postal" ? "M0 0H100V124H0Z" : moldura} /></clipPath>
+      <g clipPath={`url(#${id}forma)`}>
+      <rect width="100" height="124" fill={papel} mask={formato === "postal" ? `url(#${id})` : undefined} />
+      <clipPath id={`${id}arte`}><path d={formato === "arco" ? "M7 50A43 43 0 0 1 93 50V117H7Z" : formato === "etiqueta" ? "M13 7H87Q93 7 93 13V111Q93 117 87 117H13Q7 117 7 111V13Q7 7 13 7Z" : "M7 7H93V117H7Z"} /></clipPath>
+      <g clipPath={`url(#${id}arte)`}>
       <svg x="7" y="7" width="86" height="110" viewBox="4 8 92 108" preserveAspectRatio="xMidYMid slice">
         <rect x="-20" y="-20" width="140" height="170" fill={FUNDO[arte]} />
         <Desenho arte={arte} meta={d.meta} feito={progresso ?? d.meta} marcadas={marcadas} id={id} config={d.config} />
       </svg>
+      </g>
+      {formato === "etiqueta" ? <rect x="3" y="3" width="94" height="118" rx="10" stroke={temaApp(d.config?.tema)?.claro.primaria ?? VINHO} strokeWidth=".7" strokeDasharray="2 2" fill="none" /> : null}
       {carimbo ? (
         <g transform="translate(72 97) rotate(-14)" fill="none" stroke={tinta} opacity=".9">
           <circle r="16" strokeWidth="1.6" fill={FUNDO[arte]} fillOpacity=".72" />
@@ -192,6 +202,7 @@ export function SeloIlustrado({ d, progresso, marcadas, carimbo, apagado, classN
           <text y="2.8" textAnchor="middle" fontSize="8" fontWeight="700" fill={tinta} stroke="none">{carimbo}</text>
         </g>
       ) : null}
+      </g>
     </svg>
   );
 }

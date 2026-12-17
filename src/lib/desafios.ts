@@ -20,7 +20,9 @@ export type FiltroDesafio = "autor-novo" | "classico";
 export type VisibilidadeDesafio = "privado" | "convite" | "clube" | "publico";
 export type EntradaDesafio = "livre" | "aprovacao";
 export type CasaPersonalizada = { id: string; regra?: string; texto?: string };
+export type FormatoSelo = "postal" | "etiqueta" | "arco";
 export type ConfigDesafio = {
+  selo?: FormatoSelo;
   juntos?: boolean;
   filtro?: FiltroDesafio;
   tema?: string;

@@ -181,6 +181,7 @@ export function FormularioDesafio({
   );
   const [nome, setNome] = useState(original?.titulo ?? modelo?.titulo ?? "");
   const [descricao, setDescricao] = useState(original?.descricao ?? "");
+  const [selo, setSelo] = useState(original?.config?.selo ?? "postal");
   const [tema, setTema] = useState(original?.config?.tema ?? "");
   const [genero, setGenero] = useState(original?.config?.genero ?? "");
   const [lista, setLista] = useState(original?.config?.lista?.join("\n") ?? "");
@@ -244,11 +245,12 @@ export function FormularioDesafio({
   const temaEfetivo = tema || temaHerdado;
   const config =
     travado && original
-      ? { ...original.config, tema: temaEfetivo || undefined }
+      ? { ...original.config, tema: temaEfetivo || undefined, selo: selo === "postal" ? undefined : selo }
       : {
           ...(tipo.filtro ? { filtro: tipo.filtro } : {}),
           ...(podeSomar && juntos ? { juntos: true } : {}),
           ...(temaEfetivo ? { tema: temaEfetivo } : {}),
+          ...(selo !== "postal" ? { selo } : {}),
           ...(tipoId === "genero" ? { genero: genero.trim() } : {}),
           ...(tipoId === "lista" ? { lista: titulos } : {}),
           ...(bingo ? { casas, registro, permitirRepetir: repetir } : {}),
@@ -659,6 +661,18 @@ export function FormularioDesafio({
                   );
                 })}
               </div>
+              <h3 className="font-revista text-xl">formato do selo</h3>
+              <div role="radiogroup" aria-label="Formato do selo" className="grid grid-cols-3 gap-2">
+                {([["postal", "Postal"], ["etiqueta", "Etiqueta"], ["arco", "Arco"]] as const).map(([valor, rotulo]) => (
+                  <button key={valor} type="button" role="radio" aria-checked={selo === valor}
+                    onClick={() => setSelo(valor)}
+                    className={`rounded-2xl border p-3 text-xs font-semibold ${selo === valor ? "border-bordo bg-bordo/5 text-bordo" : "border-linha text-cinza"}`}>
+                    <SeloIlustrado d={{ ...preview, config: { ...config, selo: valor } }} progresso={Math.max(1, Math.floor(quantidade / 2) || 1)} className="mx-auto mb-2 w-14 sm:w-20" />
+                    {rotulo}
+                  </button>
+                ))}
+              </div>
+              <p className="text-xs text-cinza">A ilustração se completa conforme a leitura. O formato pode ser alterado depois.</p>
             </>
           ) : null}
           {passo === 3 ? (

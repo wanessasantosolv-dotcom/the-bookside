@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { useModoEscuro } from "@/components/Aparencia";
 import { CapaLivro } from "@/components/CapaLivro";
+import { MuralDesafio } from "@/components/desafios/MuralDesafio";
 import { SeloIlustrado } from "@/components/desafios/SeloIlustrado";
 import { COR_DO_DESAFIO } from "@/components/desafios/Desenho";
 import { paletaDe } from "@/components/compartilhar/paletas";
@@ -714,6 +715,7 @@ function Detalhe() {
             </Secao>
           ) : null}
           <Regras d={d} />
+          {eu && (participo || dono) && visibilidadeDe(d) !== "privado" ? <MuralDesafio key={id + eu} id={id} eu={eu} dono={dono} aberto={aberto} /> : null}
           {participo && d.config?.juntos ? (
             <Secao titulo="sua contribuição">
               <p className="font-revista text-2xl text-bordo">
