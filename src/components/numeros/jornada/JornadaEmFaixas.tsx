@@ -1,6 +1,7 @@
 "use client";
 
 import { BannerAno } from "@/components/retrospectiva/BannerAno";
+import { usePreparoDoAno } from "@/lib/anos-de-publicacao";
 import { diaDaData } from "@/lib/datas";
 import Link from "next/link";
 import { MinhaEstrela } from "@/components/numeros/MinhaEstrela";
@@ -66,10 +67,11 @@ function MemoriasDaJornada({ ano, atual, total, livros, meses }: { ano: number; 
   const edicoes = usePerfil((s) => s.edicoes);
   const escuro = useModoEscuro();
   const revistas = meses.filter((m) => m.startsWith(String(ano)));
+  const { pronto } = usePreparoDoAno(ano, true);
   return (
     <div className="grid min-w-0 gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:gap-x-5 lg:gap-y-6">
-      <BannerAno href={`/retrospectivas/${ano}`} inicio={`seu ${ano}`} rotulo={ano === atual ? "ver retrospectiva · até agora" : "ver retrospectiva"} className="min-h-[72px] self-start lg:hidden" />
-      <Link href={`/retrospectivas/${ano}`} className="group relative hidden min-h-[158px] min-w-0 flex-col justify-between overflow-hidden rounded-[20px] bg-[#232b48] p-6 text-[#f6f0e5] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f1dfa0] lg:col-start-1 lg:row-start-1 lg:flex">
+      {pronto ? <BannerAno href={`/retrospectivas/${ano}`} inicio={`seu ${ano}`} rotulo={ano === atual ? "ver retrospectiva · até agora" : "ver retrospectiva"} className="min-h-[72px] self-start lg:hidden" /> : null}
+      {pronto ? <Link href={`/retrospectivas/${ano}`} className="group relative hidden min-h-[158px] min-w-0 flex-col justify-between overflow-hidden rounded-[20px] bg-[#232b48] p-6 text-[#f6f0e5] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f1dfa0] lg:col-start-1 lg:row-start-1 lg:flex">
         <Estrela cor="#f1dfa0" className="pointer-events-none absolute -right-8 -top-8 size-[200px] opacity-[.12]" />
         <span aria-hidden className="pointer-events-none absolute inset-0">
           {[[78,48],[91,74],[55,10],[92,29],[67,85],[37,69]].map(([x,y],i) => <span key={i} className="absolute rounded-full bg-[#f1dfa0]" style={{left:`${x}%`,top:`${y}%`,width:i%2?2:4,height:i%2?2:4,opacity:.45}} />)}
@@ -80,7 +82,7 @@ function MemoriasDaJornada({ ano, atual, total, livros, meses }: { ano: number; 
           <span className="text-[13px] text-[#f6f0e5]/85">{contar(total)}</span>
           <span className="flex items-center gap-2 text-[13px] font-semibold text-[#f1dfa0]">ver retrospectiva <span aria-hidden className="grid size-9 place-items-center rounded-full bg-[#f1dfa0] text-[20px] text-[#232b48] transition-transform group-hover:translate-x-0.5">→</span></span>
         </span>
-      </Link>
+      </Link> : null}
       <section aria-label="Revistas literárias" className="min-w-0 lg:col-span-2 lg:row-start-2">
         <div className="mb-3 flex items-center justify-between gap-2 lg:mb-3">
           <h2 className="text-[17px] font-semibold text-[var(--j-texto)] lg:text-[20px]">Revistas literárias</h2>
