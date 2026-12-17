@@ -58,11 +58,11 @@ export function Listas() {
   const minhas = estantes.filter((e) => e.propria).map((e) => {
     const dentro = livrosDaEstante(e, livros);
     const n = eu ? curtidas?.total[chaveDaLista(eu, e.id)] ?? 0 : 0;
-    return { chave: e.id, href: `/estantes/${e.id}`, nome: e.nome, info: `${plural(dentro.length)}${e.propria?.publica ? n ? ` · salva por ${n}` : "" : " · privada"}`, livros: dentro, tom: e.propria?.tom };
+    return { chave: e.id, href: `/estantes/${e.id}`, nome: e.nome, info: `${plural(dentro.length)}${e.propria?.publica ? n ? ` · salva por ${n}` : "" : " · privada"}`, livros: dentro };
   });
 
   const total = (l: ListaDaComunidade) => curtidas?.total[chaveDaLista(l.dono, l.estante.id)] ?? 0;
-  const item = (l: ListaDaComunidade) => ({ chave: chaveDaLista(l.dono, l.estante.id), href: enderecoDaLista(l.dono, l.estante.id), nome: l.estante.nome, info: `${l.criador}${total(l) ? ` · salva por ${total(l)}` : ` · ${plural(l.livros.length)}`}`, livros: l.livros, tom: l.estante.tom });
+  const item = (l: ListaDaComunidade) => ({ chave: chaveDaLista(l.dono, l.estante.id), href: enderecoDaLista(l.dono, l.estante.id), nome: l.estante.nome, info: `${l.criador}${total(l) ? ` · salva por ${total(l)}` : ` · ${plural(l.livros.length)}`}`, livros: l.livros });
   const deOutros = (publicas ?? []).filter((l) => l.dono !== eu).sort((a, b) => total(b) - total(a));
   const curti = deOutros.filter((l) => curtidas?.minhas.has(chaveDaLista(l.dono, l.estante.id)));
   const [destaque, ...resto] = deOutros;
@@ -95,7 +95,7 @@ export function Listas() {
           <Carregamento texto="abrindo listas…" />
         ) : destaque ? (
           <div className="space-y-5">
-            <ListaGrande href={item(destaque).href} nome={destaque.estante.nome} info={`de ${destaque.criador} · ${plural(destaque.livros.length)}${total(destaque) ? ` · salva por ${total(destaque)}` : ""}`} livros={destaque.livros} tom={destaque.estante.tom} />
+            <ListaGrande href={item(destaque).href} nome={destaque.estante.nome} info={`de ${destaque.criador} · ${plural(destaque.livros.length)}${total(destaque) ? ` · salva por ${total(destaque)}` : ""}`} livros={destaque.livros} />
             {resto.length ? (
               <section aria-labelledby="curtidas">
                 <Titulo id="curtidas" className="mb-2">{resto.some(total) ? "mais salvas" : "de outros leitores"}</Titulo>

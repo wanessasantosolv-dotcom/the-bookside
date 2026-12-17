@@ -7,9 +7,6 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Botao } from "@/components/ui/Botao";
 import { usePerfil } from "@/lib/perfil-store";
-import { EscolhaDeCor } from "@/components/listas/EscolhaDeCor";
-import { Pilha } from "@/components/listas/Pecas";
-import { corDoTom, fundoDoTom } from "@/lib/cores-de-lista";
 
 const COR_PADRAO = "#692536";
 const rotulo =
@@ -21,7 +18,6 @@ export default function NovaEstantePage() {
   const [nome, setNome] = useState("");
   const [descricao, setDescricao] = useState("");
   const [publica, setPublica] = useState(false);
-  const [tom, setTom] = useState("rosa");
 
   return (
     <TelaApp aba="listas">
@@ -70,15 +66,6 @@ export default function NovaEstantePage() {
             <span className="mt-1 block text-[11px] text-cinza">ajuda a sugerir livros que combinam com a lista.</span>
           </label>
 
-          <div className="mt-[18px]">
-            <span className={rotulo}>cor da lista</span>
-            <div className="-mt-1 mb-2 flex items-center gap-3 rounded-[18px] p-3 transition-colors" style={{ background: fundoDoTom(tom) }}>
-              <Pilha livros={[]} largura={34} />
-              <span className="min-w-0 truncate font-revista text-[18px]">{nome.trim() || "sua lista"}</span>
-            </div>
-            <EscolhaDeCor valor={tom} onMudar={setTom} />
-          </div>
-
           <fieldset className="mt-[18px]">
             <legend className={rotulo}>visibilidade</legend>
             <div className="mt-1 flex gap-2">
@@ -113,7 +100,7 @@ export default function NovaEstantePage() {
         <Botao
           disabled={!nome.trim()}
           onClick={() => {
-            const id = criarEstante({ nome: nome.trim(), cor: corDoTom(tom) ?? COR_PADRAO, tom, publica, ...(descricao.trim() ? { descricao: descricao.trim() } : {}) });
+            const id = criarEstante({ nome: nome.trim(), cor: COR_PADRAO, publica, ...(descricao.trim() ? { descricao: descricao.trim() } : {}) });
             router.push(`/estantes/${id}`);
           }}
         >
