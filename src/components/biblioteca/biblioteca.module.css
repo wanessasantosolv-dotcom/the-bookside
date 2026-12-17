@@ -18,17 +18,11 @@
 @keyframes chover{to{background-position:-34px 60px,0 0}}
 
 /* capas na estante */
-.capa{position:absolute;width:9.4%;translate:-50% -100%;z-index:1;filter:drop-shadow(1px 3px 2px #2a0b1577);transform-origin:50% 100%;transition:transform .15s}
-.capa:hover,.capa:focus-visible{transform:translateY(-6%) rotate(-2deg)}
+.capa{position:absolute;width:9.4%;translate:-50% -100%;z-index:1;filter:drop-shadow(1px 3px 2px #2a0b1577);transform-origin:50% 100%}
+.capa:focus-visible{outline:2px solid #ffe9ad;outline-offset:3px;border-radius:4px}
 .lombadas{position:absolute;width:10%;aspect-ratio:105/140;translate:-50% -100%;z-index:1;display:flex;align-items:flex-end;justify-content:center;gap:1%;pointer-events:none}
 .lombadas i{flex:none;border-radius:2px 2px 0 0;transform-origin:50% 100%;box-shadow:inset 1.5px 0 0 #ffffff30,inset -2px 0 0 #2a0b1533;position:relative}
 .lombadas i::before{content:"";position:absolute;inset:13% 0 auto;height:15%;border-block:1.5px solid #ffe3a880}
-/* o gato procurando: as lombadas saem e voltam em onda, as capas balançam */
-.palco[data-procurando="sim"] .lombadas i{animation:folhear .95s ease-in-out infinite;animation-delay:calc(var(--i) * 70ms + var(--n) * 85ms)}
-.palco[data-procurando="sim"] .capa{animation:balancar .95s ease-in-out infinite;animation-delay:calc(var(--i) * 70ms)}
-@keyframes folhear{0%,60%,100%{transform:none}18%{transform:translateY(-13%) rotate(-5deg)}36%{transform:translateY(-2%) rotate(6deg)}}
-@keyframes balancar{0%,60%,100%{transform:none}20%{transform:rotate(-4deg)}40%{transform:rotate(3deg)}}
-
 /* objetos da sala */
 .objeto{position:absolute;z-index:5;border-radius:24%;cursor:pointer}
 .objeto::after{content:"";position:absolute;top:4%;right:4%;width:16px;height:16px;background:#ffe9ad;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);filter:drop-shadow(0 0 4px #ffc95c);animation:brilhar 3.6s ease-in-out infinite;pointer-events:none}
@@ -163,7 +157,7 @@
 
 /* As indicações agora estão nas prateleiras: a ficha não ocupa os nichos. */
 .mundo[data-fase="achados"] .capa{filter:none;animation:none}
-.mundo[data-fase="achados"] .capa[aria-pressed="true"]{outline:2px solid #ffe9ad;outline-offset:2px;border-radius:4px;z-index:2;transform:translateY(-3%)}
+.mundo[data-fase="achados"] .capa[aria-pressed="true"]{outline:2px solid #ffe9ad;outline-offset:2px;border-radius:4px;z-index:2}
 .mundo[data-fase="achados"] .capaChegando{aspect-ratio:2/3;border-radius:4px;background:#eed7b36b;animation:pulsar 1.1s ease-in-out infinite alternate;pointer-events:none}
 .falaMesa{display:none}
 .cabecaEstante{display:flex;align-items:center;justify-content:space-between;gap:10px}
@@ -406,3 +400,92 @@
   .penumbra{background:radial-gradient(circle at 26% 31%,#2a0d2a35 0,#12051ad9 40%)}
   .rostinho{background:#8e1b36 url(/biblioteca/sala-rosa-pensando.webp) -39px -122px/180px auto no-repeat}
 }
+
+
+/* Livreiro imersivo: o cenário preenche a área disponível sem deformar a arte.
+   O palco usa a proporção da imagem original; as capas permanecem ancoradas nela. */
+.mundo{position:fixed;inset:0;z-index:30;width:100%;height:100dvh;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;overflow:hidden;overscroll-behavior:none;background:#7b2939}
+.cenario{position:relative;display:block;grid-area:1/1;min-width:0;min-height:0;container-type:size;overflow:hidden;background:#7b2939}
+.mundo[data-fechada="sim"] .cenario{grid-row:1/3}
+.palco{position:absolute;--largura-palco:max(100cqw,calc(100cqh / 1.5));width:var(--largura-palco);height:calc(var(--largura-palco) * 1.5);aspect-ratio:auto;left:calc((100cqw - var(--largura-palco)) * .60);top:calc((100cqh - var(--largura-palco) * 1.5) * .586);transform:none;transition:none}
+.arte{width:100%;height:100%;object-fit:fill;object-position:center}
+.capa,.lombadas{width:11.8%;animation:none;transition:none;transform:none}
+.mundo[data-fase="achados"] .capa[aria-pressed="true"]{transform:none;outline-offset:1px}
+.objeto[data-objeto="gato"]{left:16%;top:45.5%;height:24%}
+.objeto[data-objeto="luz"]{left:16%;top:35.5%;height:8.7%}
+.topo{top:calc(env(safe-area-inset-top,0px) + 8px);left:12px;right:12px}
+.reabrir,.mundo[data-fase="achados"] .reabrir{bottom:calc(env(safe-area-inset-bottom,0px) + 18px)}
+
+/* Apenas o histórico da conversa rola. O compositor permanece no rodapé, inclusive no teclado. */
+.mundo .mesa,.mundo[data-fase="pergunta"] .mesa,.mundo[data-fase="achados"] .mesa,.mundo[data-fase="pergunta"] .mesa[data-expandida="sim"]{
+  grid-area:2/1;position:relative;inset:auto;display:flex;flex-direction:column;gap:0;min-height:0;min-width:0;width:100%;max-height:64%;max-height:min(64dvh,calc(var(--altura-visivel,100dvh) - 100px));padding:0;border:0;border-radius:20px 20px 0 0;overflow:hidden;background:var(--chat-papel);box-shadow:0 -6px 26px #42253135
+}
+.mundo .mesa[hidden]{display:none!important}
+.mesa .conteudoMesa{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:10px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:14px 14px 8px;scroll-padding:12px}
+.conteudoMesa>*{flex-shrink:0}
+.mesa .cabecaConversa,.mundo[data-fase="pergunta"] .mesa .cabecaConversa,.mundo[data-fase="achados"] .mesa .cabecaConversa{padding-right:34px;align-items:flex-start}
+.mundo .mesa .fechar,.mundo[data-fase="pergunta"] .mesa .fechar,.mundo[data-fase="achados"] .mesa .fechar{
+  top:5px;right:5px;left:auto;translate:none;width:40px;height:40px;z-index:3;background:var(--chat-papel);border-radius:50%
+}
+.mundo[data-fase="pergunta"] .mesa .fechar span{display:inline}
+.mundo[data-fase="pergunta"] .mesa .fechar::after{display:none}
+.mesa .expandirOpcoes{font-size:11px;min-height:36px}
+.mesa .opcoes,.mesa .opcoes[data-muitas="sim"],.mesa[data-expandida="nao"] .opcoes:has(.opcao:nth-child(3)){padding-left:0;gap:6px}
+.mesa .opcoes .opcao,.mesa .opcoes[data-muitas="sim"] .opcao{min-height:38px;padding:6px 12px;font-size:13px}
+.mesa .escrever,.mundo[data-fase="achados"] .mesa .escrever{
+  flex:none;width:100%;padding:9px 14px calc(12px + env(safe-area-inset-bottom,0px));margin:0;border-top:1px solid var(--chat-linha);background:var(--chat-papel);gap:8px
+}
+.mesa .escrever input{height:44px;min-width:0}
+.mesa .escrever button{width:44px;height:44px}
+.mesa .escrever button:disabled{box-shadow:none}
+.mundo[data-fase="achados"] .mesa .ficha{padding:12px;box-shadow:none;border-radius:14px}
+.mesa .fichaCabeca{gap:11px;margin-bottom:8px}
+.mesa .fichaCapa{width:76px}
+.mesa .ficha h2{font-size:17px}
+.mesa .ficha .acoes{margin-top:9px}
+.mesa .ficha .acoes>*{min-height:42px;font-size:13px}
+.mesa .navegarLivro{margin-top:6px}
+.mesa .navegarLivro button,.mesa .paginasEstante button{min-height:36px;min-width:36px}
+.refinar{display:flex;flex-direction:column;gap:6px}
+.ferramentas{display:flex;gap:10px;align-items:center;justify-content:space-between}
+.mesa .ferramentas .maisIndicacoes,.mesa .refinarBotao{
+  display:flex;align-items:center;justify-content:center;gap:6px;flex:1;min-height:40px;padding:6px 10px;border-radius:9px;border:1px solid var(--chat-linha);color:var(--vinho);background:transparent;font-size:13px;font-weight:600
+}
+.mesa .refinarBotao[aria-expanded="true"]{background:var(--chat-branco);border-color:var(--vinho)}
+.mesa .ajustes{gap:6px;flex-wrap:wrap}
+.mesa .ajustes button{min-height:38px;flex:1 1 auto;white-space:nowrap;padding:6px 9px;font-size:12px;background:transparent;color:var(--chat-tinta)}
+.mesa .ajustes button:disabled{opacity:.5}
+@media(max-width:1023px){
+  .mundo{height:var(--altura-visivel,100dvh);top:var(--topo-visivel,0px);bottom:auto}
+  .mundo[data-teclado="sim"] .mesa[data-expandida]{max-height:calc(var(--altura-visivel,100dvh) - 58px)}
+}
+@media(min-width:1024px){
+  .mundo:not([data-fechada="sim"]),.mundo[data-fase="achados"]:not([data-fechada="sim"]){--painel:clamp(370px,33vw,480px);grid-template-columns:minmax(0,1fr) var(--painel);grid-template-rows:minmax(0,1fr)}
+  .mundo[data-fechada="sim"] .cenario{grid-area:1/1}
+  .mundo .palco,.mundo[data-fase="achados"]:not([data-fechada="sim"]) .palco{
+    --largura-palco:max(100cqw,calc(100cqh * 1672 / 941));width:var(--largura-palco);height:calc(var(--largura-palco) * 941 / 1672);aspect-ratio:auto;left:calc((100cqw - var(--largura-palco)) * .56);top:calc((100cqh - var(--largura-palco) * 941 / 1672) * .6);transform:none
+  }
+  .mundo .capa,.mundo[data-fase="achados"] .capa{width:5.8%}
+  .mundo .lombadas{width:5.8%}
+  .mundo .objeto[data-objeto="gato"]{left:24%;top:45%;width:11%;height:34%}
+  .mundo .objeto[data-objeto="luz"]{left:52%;top:3%;width:12.5%;height:12%}
+  .mundo:not([data-fechada="sim"]) .mesa,.mundo[data-fase="achados"]:not([data-fechada="sim"]) .mesa,.mundo[data-fase="pergunta"]:not([data-fechada="sim"]) .mesa{grid-area:1/2;inset:auto;height:100%;max-height:none;width:100%;border-radius:0;padding:0}
+  .mundo .mesa .conteudoMesa{padding:22px 20px 12px}
+  .mundo .mesa .escrever,.mundo[data-fase="achados"] .mesa .escrever{padding:14px 20px 20px}
+  .mundo .topo{top:16px;left:16px;right:calc(var(--painel,0px) + 16px)}
+  .mundo .mesa .fichaCapa{width:92px}
+  .mundo .mesa .opcoes,.mundo .mesa .opcoes[data-muitas="sim"],.mundo .mesa[data-expandida="nao"] .opcoes:has(.opcao:nth-child(3)){display:flex;flex-wrap:wrap;overflow:visible}
+  .mundo .mesa .opcoes .opcao{min-height:40px}
+}
+@media(max-width:1023px) and (orientation:landscape) and (max-height:550px){
+  .mundo:not([data-fechada="sim"]){--painel:min(49vw,410px);grid-template-columns:minmax(0,1fr) var(--painel);grid-template-rows:minmax(0,1fr)}
+  .mundo:not([data-fechada="sim"]) .mesa,.mundo[data-fase="pergunta"]:not([data-fechada="sim"]) .mesa,.mundo[data-fase="achados"]:not([data-fechada="sim"]) .mesa{grid-area:1/2;max-height:none;height:100%;border-radius:0}
+  .mundo:not([data-fechada="sim"]) .topo{right:calc(var(--painel) + 12px)}
+}
+:global(html[data-modo="escuro"]) .mundo .mesa{--chat-papel:#251b21;--chat-branco:#39212c;--chat-tinta:#f0e8df;--chat-cinza:#d4b8bf;--chat-linha:#62444e;--vinho:#e3a4b3;--campo:#39212c;--suave:#d4b8bf}
+:global(html[data-modo="escuro"]) .mundo .mesa .falaMesa .falaDoGato .fala{background:var(--chat-branco);border-color:var(--chat-linha)}
+:global(html[data-modo="escuro"]) .mundo .mesa .ficha{border-color:var(--chat-linha)}
+:global(html[data-modo="escuro"]) .mundo .mesa .escrever input{border-color:var(--chat-linha)}
+:global(html[data-modo="escuro"]) .mundo .mesa .escrever button,:global(html[data-modo="escuro"]) .mundo .mesa .acoes button{background:var(--vinho);color:#39212c}
+:global(html[data-modo="escuro"]) .mundo .mesa .opcao[data-estourada="sim"]{background:var(--vinho);color:#39212c}
+:global(html[data-modo="escuro"]) .mundo .mesa .minhaFala{color:#39212c}

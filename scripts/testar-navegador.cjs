@@ -122,6 +122,7 @@ const base = `http://127.0.0.1:${process.env.BOOKSIDE_TEST_PORT ?? 4317}`;
     assert.equal(await cadastro.getByRole("button",{name:"adicionar",exact:true}).count(),0);
     assert(await cadastro.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     await cadastro.goto(`${base}/bem-vinda/como-usar`);
+    await cadastro.getByRole("button",{name:"vamos nessa",exact:true}).click();
     const passeio = cadastro.getByRole("progressbar", {name:"progresso do passeio"});
     await passeio.waitFor();
     const etapas = Number(await passeio.getAttribute("aria-valuemax"));
@@ -136,6 +137,34 @@ const base = `http://127.0.0.1:${process.env.BOOKSIDE_TEST_PORT ?? 4317}`;
     await cadastro.getByRole("button",{name:"pular passeio"}).click();
     await cadastro.waitForURL("**/inicio");
     console.log("OK busca vazia e todas as telas do passeio no celular");
+    // Livreiro: cenário cobre a viewport, compositor fixo e controles de refinamento.
+    await page.goto(`${base}/descobrir/biblioteca`);
+    const mundo = page.locator("[data-topo-proprio][data-fase]");
+    await mundo.getByRole("heading",{name:"O livreiro"}).waitFor();
+    await mundo.locator("#livreiro-opcoes button").first().click();
+    await mundo.getByRole("button",{name:"Indicar já"}).click();
+    await mundo.getByRole("button",{name:"Quero ler",exact:true}).waitFor();
+    await mundo.getByRole("button",{name:"Refinar",exact:false}).click();
+    await mundo.getByRole("button",{name:"Mais curto",exact:true}).waitFor({state:"attached"});
+    assert.equal(await page.getByRole("navigation",{name:"Principal"}).count(),0);
+    for (const largura of [320,390,1280]) {
+      await page.setViewportSize({width:largura,height:844});
+      const campo = mundo.getByRole("textbox",{name:"Seu pedido ao livreiro"});
+      const caixa = await campo.boundingBox();
+      assert(caixa && caixa.y + caixa.height <= 845 && caixa.y + caixa.height >= 810);
+      assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    }
+    await mundo.getByRole("button",{name:"Fechar a conversa"}).click();
+    const arte = mundo.locator('img[data-pose="buscando"]');
+    await page.waitForFunction(() => document.querySelector('img[data-pose="buscando"]')?.naturalWidth > 0);
+    for (const largura of [320,390,1280]) {
+      await page.setViewportSize({width:largura,height:844});
+      const box = await arte.boundingBox();
+      assert(box && box.x <= 1 && box.y <= 1 && box.x+box.width >= largura-1 && box.y+box.height >= 843);
+    }
+    await mundo.getByRole("button",{name:"Voltar à conversa"}).click();
+    await mundo.getByRole("textbox",{name:"Seu pedido ao livreiro"}).waitFor();
+    console.log("OK livreiro imersivo: composição, refinamento, capas e cenário sem bordas");
     assert.deepEqual(erros,[]);
   } finally { await browser.close(); }
 })().catch(e=>{console.error(e);process.exitCode=1});

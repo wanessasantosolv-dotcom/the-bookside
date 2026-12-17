@@ -50,8 +50,8 @@ const AJUSTES: { rotulo: string; texto: string; escolha: Escolha }[] = [
 /** centro e base de cada vaga da estante, em % da arte */
 const VAGAS = {
   desktop: [33.7, 50.3, 66.7].flatMap((y) => [40.1, 47.5, 55, 62.4, 69.9, 77.4].map((x) => [x, y])),
-  // no celular, os vãos da estante da biblioteca rosa (recorte quadrado da arte em pé)
-  celular: [[54.2, 51.6], [76.4, 51.6], [83.6, 51.6], [56.2, 74], [76.4, 74], [83.6, 74]],
+  // coordenadas na arte original 2:3, com dois livros grandes por prateleira
+  celular: [[54.2, 53.93], [79, 53.93], [56.2, 68.87], [79, 68.87]],
 };
 /** lombadas entre as capas: [largura, altura, cor], em % do nicho */
 const CORES_LOMBADA = ["#8e4f78", "#7d7a35", "#c9793f", "#f0d9b0", "#a3324a", "#5b5a2c", "#d9a253", "#6b3a5c"];
@@ -90,6 +90,9 @@ export function BibliotecaDoGato() {
   const [escuro, setEscuro] = useState(false);
   const [fechada, setFechada] = useState(false);
   const [opcoesAbertas, setOpcoesAbertas] = useState(false);
+  const [refinando, setRefinando] = useState(false);
+  const mundoRef = useRef<HTMLDivElement>(null);
+  const conteudoRef = useRef<HTMLDivElement>(null);
   const [chuva, setChuva] = useState(false);
   const relogio = useRef<ReturnType<typeof setTimeout> | null>(null);
   const busca = useRef<AbortController | null>(null);
@@ -133,6 +136,26 @@ export function BibliotecaDoGato() {
       busca.current?.abort();
     };
   }, []);
+
+  // No Safari o teclado reduz a viewport visual, mas não necessariamente a viewport de layout.
+  useEffect(() => {
+    const viewport = window.visualViewport;
+    if (!viewport) return;
+    const atualizar = () => {
+      const el = mundoRef.current;
+      if (!el) return;
+      el.style.setProperty("--altura-visivel", `${viewport.height}px`);
+      el.style.setProperty("--topo-visivel", `${viewport.offsetTop}px`);
+      el.dataset.teclado = window.innerHeight - viewport.height > 120 ? "sim" : "nao";
+    };
+    atualizar();
+    viewport.addEventListener("resize", atualizar);
+    viewport.addEventListener("scroll", atualizar);
+    return () => { viewport.removeEventListener("resize", atualizar); viewport.removeEventListener("scroll", atualizar); };
+  }, []);
+
+  // Ao trocar de pergunta ou livro, a ficha começa visível; o campo fica fora da rolagem.
+  useEffect(() => { conteudoRef.current?.scrollTo({ top: 0 }); }, [fase, passo, atual]);
 
   // sem ninguém mexer, ele volta a ler
   useEffect(() => {
@@ -258,6 +281,7 @@ export function BibliotecaDoGato() {
     const ctrl = new AbortController();
     busca.current = ctrl;
     setEstourada(null);
+    setRefinando(false);
     setPedido(p);
     selecionarNovos.current = false;
     setAchados([]);
@@ -283,7 +307,7 @@ export function BibliotecaDoGato() {
     void buscar(pedido, ctrl, true, pedido.escrito ? 0 : doAcervo(pedido));
   }
   function ajustar(a: (typeof AJUSTES)[number]) {
-    if (!pedido) return;
+    if (!pedido || chegando) return;
     atender({ ...pedido, texto: `${pedido.texto}. Agora: ${a.texto}`.slice(-700), escolhas: [...pedido.escolhas, a.escolha] }, `${a.rotulo}. Certo.`);
   }
 
@@ -313,6 +337,7 @@ export function BibliotecaDoGato() {
     if (volta.current) clearTimeout(volta.current);
     setFechada(false);
     setOpcoesAbertas(false);
+    setRefinando(false);
     respostas.current = [];
     setRoteiro(novoRoteiro());
     setPasso(0);
@@ -418,13 +443,13 @@ export function BibliotecaDoGato() {
       </div>
     </div>
   ) : null;
-  const prefixo = desktop ? "/biblioteca/sala-granulada-" : "/biblioteca/sala-mobile-granulada-";
+  const prefixo = desktop ? "/biblioteca/sala-granulada-" : "/biblioteca/sala-rosa-";
   const ponto = (id: "gato" | "luz" | "janela" | "xicara" | "globo" | "estrela" | "estatua", nome: string) => (
     <button type="button" data-objeto={id} className={styles.objeto} aria-label={nome} title={nome} onClick={() => mexer(id)} />
   );
 
   return (
-    <div className={styles.mundo} data-sem-mais data-fase={fase} data-aberto={livro && !fechada ? "sim" : "nao"} data-fechada={fechada ? "sim" : "nao"}>
+    <div ref={mundoRef} className={styles.mundo} data-topo-proprio data-sem-mais data-fase={fase} data-aberto={livro && !fechada ? "sim" : "nao"} data-fechada={fechada ? "sim" : "nao"}>
       <h1 className="sr-only">O livreiro</h1>
       <div className={styles.cenario}>
         <div className={styles.palco} data-escuro={escuro ? "sim" : "nao"} data-procurando={pose === "buscando" ? "sim" : "nao"}>
@@ -436,8 +461,8 @@ export function BibliotecaDoGato() {
           ))}
           {chuva ? <span aria-hidden className={styles.chuva} /> : null}
           {vagas.map(([x, y], i) => {
-            const coluna = i % (desktop ? 6 : 3);
-            const linha = Math.floor(i / (desktop ? 6 : 3));
+            const coluna = i % (desktop ? 6 : 2);
+            const linha = Math.floor(i / (desktop ? 6 : 2));
             const lugar = { left: `${x}%`, top: `${y}%`, "--i": coluna + linha } as CSSProperties;
             // Nas recomendações, cada espaço da estante é uma capa real e selecionável.
             if (fase === "achados") {
@@ -489,6 +514,7 @@ export function BibliotecaDoGato() {
       {fechada ? <button type="button" className={styles.reabrir} onClick={() => setFechada(false)}>Voltar à conversa</button> : null}
       <section className={styles.mesa} aria-label="Sua vez" hidden={fechada} data-expandida={opcoesAbertas ? "sim" : "nao"}>
         <button type="button" className={styles.fechar} onClick={() => setFechada(true)} aria-label="Fechar a conversa" title="Fechar a conversa"><span aria-hidden>×</span></button>
+        <div ref={conteudoRef} className={styles.conteudoMesa}>
         <div className={styles.cabecaConversa}>
           <div className={styles.falaMesa} role="status">{falaDoLivreiro}</div>
           {fase === "pergunta" && pergunta && pergunta.opcoes.length > 2 ? (
@@ -519,7 +545,7 @@ export function BibliotecaDoGato() {
             <div className={styles.cabecaEstante}>
               <div>
                 <p className={styles.rotuloEstante}>a estante do livreiro</p>
-                <p className={styles.contagemEstante} role="status">{chegando ? "procurando mais livros…" : achados.length ? `${achados.length} ${achados.length === 1 ? "indicação" : "indicações"}` : "nenhuma indicação ainda"}</p>
+                <p className={styles.contagemEstante} role="status">{achados.length ? `${achados.length} ${achados.length === 1 ? "indicação" : "indicações"}${chegando ? " · buscando mais" : ""}` : chegando ? "Procurando livros…" : "Nenhuma indicação ainda"}</p>
               </div>
               {achados.length > porPagina ? (
                 <div className={styles.paginasEstante} aria-label="Páginas da estante">
@@ -552,16 +578,20 @@ export function BibliotecaDoGato() {
               </article>
             ) : null}
             {achados.length ? (
-              <button type="button" className={styles.maisIndicacoes} onClick={mais} disabled={chegando}>{chegando ? "procurando…" : "mais indicações"}</button>
-            ) : null}
-            {achados.length ? (
-              <div className={styles.ajustes} role="group" aria-label="Ajustar as indicações">
-                {AJUSTES.map((a) => <button key={a.rotulo} type="button" onClick={() => ajustar(a)}>{a.rotulo}</button>)}
+              <div className={styles.refinar}>
+                <div className={styles.ferramentas}>
+                  <button type="button" className={styles.maisIndicacoes} onClick={mais} disabled={chegando}>{chegando ? "Buscando…" : "+ Mais indicações"}</button>
+                  <button type="button" className={styles.refinarBotao} aria-expanded={refinando} aria-controls="livreiro-refinar" onClick={() => setRefinando(v => !v)}>Refinar <span aria-hidden>{refinando ? "⌃" : "⌄"}</span></button>
+                </div>
+                {refinando && <div id="livreiro-refinar" className={styles.ajustes} role="group" aria-label="Ajustar as indicações">
+                  {AJUSTES.map((a) => <button key={a.rotulo} type="button" disabled={chegando} onClick={() => ajustar(a)}>{a.rotulo}</button>)}
+                </div>}
               </div>
             ) : null}
           </>
         ) : null}
 
+        </div>
         <form className={styles.escrever} onSubmit={(e) => { e.preventDefault(); escrever(); }}>
           <input value={entrada} onChange={(e) => setEntrada(e.target.value)} maxLength={300} placeholder={fase === "achados" ? "Peça outra coisa" : "Ou peça do seu jeito"} aria-label="Seu pedido ao livreiro" />
           <button type="submit" disabled={!entrada.trim()} aria-label="Enviar"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="m4 4 16 8-16 8 3-8-3-8Zm3 8h13" /></svg></button>

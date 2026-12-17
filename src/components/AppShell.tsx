@@ -20,10 +20,13 @@ export function AppShell({
   className = "",
   style,
   menuCelular = true,
+  imersivo = false,
 }: {
   aba: Aba;
   /** false: telas com botão fixo embaixo não mostram o menu inferior no celular */
   menuCelular?: boolean;
+  /** Experiências em tela cheia têm navegação própria. */
+  imersivo?: boolean;
   children: ReactNode;
   className?: string;
   style?: CSSProperties;
@@ -43,19 +46,19 @@ export function AppShell({
       <VigiaGeneros />
       <main className="topo-seguro relative mx-auto flex min-h-dvh w-full max-w-[720px] flex-col bg-creme text-ameixa sm:border-x sm:border-linha lg:max-w-none lg:border-x-0">
         <FaixaImportacao />
-        <div data-marca-computador className="mx-auto hidden h-[76px] w-full max-w-[1120px] flex-none items-center px-8 lg:flex lg:justify-between">
+        {!imersivo && <div data-marca-computador className="mx-auto hidden h-[76px] w-full max-w-[1120px] flex-none items-center px-8 lg:flex lg:justify-between">
           <Link href="/inicio" aria-label="the bookside · início">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/brand/wordmark-bordo.png" alt="" width={128} height={29} className="h-auto w-[128px]" />
           </Link>
           <AlternarAparencia className="grid size-11 place-items-center rounded-full hover:bg-papel" />
-        </div>
+        </div>}
         <div className="flex flex-1 flex-col">{children}</div>
         {/* respiro do tamanho do menu, para o fim da página não ficar escondido atrás dele */}
-        <div aria-hidden data-espaco-menu className={`h-[var(--altura-menu)] flex-none ${menuCelular ? "" : "hidden lg:block"}`} />
-        <div className={menuCelular ? "" : "hidden lg:block"}>
+        {!imersivo && <div aria-hidden data-espaco-menu className={`h-[var(--altura-menu)] flex-none ${menuCelular ? "" : "hidden lg:block"}`} />}
+        {!imersivo && <div className={menuCelular ? "" : "hidden lg:block"}>
           <NavInferior ativa={aba} />
-        </div>
+        </div>}
       </main>
     </div>
   );
