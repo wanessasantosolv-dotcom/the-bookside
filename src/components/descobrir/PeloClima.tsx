@@ -40,9 +40,43 @@ export function TextoDoLivro({ livro, grande = false }: { livro: { id: string; t
 
 /** a frase de cada clima: o título das seções fala do momento, e o nome do clima fica pequeno */
 export 
-/** fundo claro pede letra escura */
+/** fundo claro pede letra escura: mede a cor de verdade (muda no modo escuro) */
 const CLAROS = ["--color-meta", "--color-citacao", "--color-creme", "--color-manteiga", "--color-citrico"];
-const tintaSobre = (cor: string) => (CLAROS.some((c) => cor.includes(c)) ? "#2b1420" : "#fbf8f2");
+const tintaPorNome = (cor: string) => (CLAROS.some((c) => cor.includes(c)) ? "#2b1420" : "#fbf8f2");
+
+function tintaMedida(cor: string): string {
+  if (typeof document === "undefined") return tintaPorNome(cor);
+  const el = document.createElement("span");
+  el.style.cssText = `position:absolute;visibility:hidden;background:${cor}`;
+  document.body.appendChild(el);
+  const rgb = getComputedStyle(el).backgroundColor.match(/[\d.]+/g)?.map(Number);
+  el.remove();
+  if (!rgb || rgb.length < 3) return tintaPorNome(cor);
+  const [r, g, b] = rgb.slice(0, 3).map((v) => { const x = v / 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; });
+  const luz = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  return luz > 0.3 ? "#2b1420" : "#fbf8f2";
+}
+
+/**
+ * As cores dos cartões vêm da paleta da marca, em sequência que alterna claro e escuro e nunca repete
+ * a cor do vizinho. São cores fixas: ficam iguais no modo claro e no escuro.
+ */
+const CORES_CLIMA = ["#C9D58A", "#711427", "#99BFE4", "#F47861", "#2B3A6B", "#FBDB91", "#404B37", "#F5A5C6", "#C17F41", "#4B2A5E"];
+const corDoClima = (i: number) => CORES_CLIMA[i % CORES_CLIMA.length];
+
+/** a letra de cada cartão, remedida quando o app troca entre claro e escuro */
+function useTintas(cores: string[]) {
+  const chave = cores.join("|");
+  const [tintas, setTintas] = useState<Record<string, string>>({});
+  useEffect(() => {
+    const medir = () => setTintas(Object.fromEntries(chave.split("|").map((c) => [c, tintaMedida(c)])));
+    medir();
+    const o = new MutationObserver(medir);
+    o.observe(document.documentElement, { attributes: true, attributeFilter: ["data-modo", "class"] });
+    return () => o.disconnect();
+  }, [chave]);
+  return (cor: string) => tintas[cor] ?? tintaPorNome(cor);
+}
 
 /**
  * Escolher pelo clima: uma vitrine que se arrasta para o lado, um cartão por
@@ -62,6 +96,7 @@ export function PeloClima({ explorar }: { explorar: (q: string) => void }) {
   const guardarLivro = usePerfil((s) => s.guardarLivro);
   const meus = useMemo(() => new Set(livros.map((l) => chaveTitulo(l.titulo))), [livros]);
   const daVez = useMemo(() => climas.map((c) => livrosDaCuradoria(c.sementes, meus)), [climas, meus]);
+  const tintaDe = useTintas(CORES_CLIMA);
   const clima = climas[atual];
   const itens = daVez[atual];
   const livro = itens.find((l) => l.id === aberto) ?? null;
@@ -136,11 +171,12 @@ export function PeloClima({ explorar }: { explorar: (q: string) => void }) {
       </div>
       <ul ref={trilho} aria-label="Climas" className="-mx-5 mt-3 flex snap-x snap-mandatory gap-3 overflow-x-auto px-[7%] pb-1 [scrollbar-width:none] lg:mx-0 lg:px-0 [&::-webkit-scrollbar]:hidden">
         {climas.map((c, i) => {
-          const tinta = tintaSobre(c.cor);
+          const fundoClima = corDoClima(i);
+          const tinta = tintaDe(fundoClima);
           const tres = daVez[i].slice(0, 3);
           return (
             <li key={c.id} className="w-[86%] flex-none snap-center sm:w-[420px] lg:w-[calc((100%_-_24px)/3)] lg:min-w-[280px] lg:snap-start">
-              <div role="group" aria-label={c.nome} onClick={() => { irPara(i); if (window.matchMedia("(min-width: 1024px)").matches && i !== atual) { setAtual(i); setAberto(null); setLista(false); } }} className="relative flex h-[188px] cursor-pointer flex-col overflow-hidden rounded-[22px] p-4 lg:h-[174px] lg:rounded-xl lg:p-3.5" style={{ background: c.cor, color: tinta }}>
+              <div role="group" aria-label={c.nome} onClick={() => { irPara(i); if (window.matchMedia("(min-width: 1024px)").matches && i !== atual) { setAtual(i); setAberto(null); setLista(false); } }} className="relative flex h-[188px] cursor-pointer flex-col overflow-hidden rounded-[22px] p-4 lg:h-[174px] lg:rounded-xl lg:p-3.5" style={{ background: fundoClima, color: tinta }}>
                 <p className="text-[11.5px] opacity-85">{i === 0 ? "clima da semana" : `clima ${i + 1} de ${climas.length}`}</p>
                 <p className="mt-0.5 max-w-[56%] font-revista text-[23px] leading-[1.08] lg:text-[19px]">{c.nome.toLowerCase()}</p>
                 <p className="mt-1.5 line-clamp-3 max-w-[48%] text-[12px] leading-snug opacity-85 lg:line-clamp-2">{c.descricao}</p>
