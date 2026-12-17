@@ -253,16 +253,28 @@ export type ChaveTitulo = keyof typeof TITULOS;
 export type Opcao = 1 | 2 | 3;
 
 /**
- * O que o clube escolhe hoje: uma de cinco cores da identidade do app (e a foto).
+ * Cores da coleção anterior, mantidas para que clubes já criados não mudem.
  * `clara` é o fundo do cartão; `forte`, os botões e links; `noite` e `escura`, no modo escuro.
  */
-export const CORES_ESCOLHA = [
+export const CORES_LEGADAS = [
   { id: "bordo", nome: "bordô", forte: "#75132C", clara: "#F1D9DE", noite: "#E08FA2", escura: "#3D2229" },
   { id: "rosa", nome: "rosa", forte: "#9C3F5C", clara: "#F7D5DE", noite: "#F0B4C3", escura: "#422A31" },
   { id: "azul", nome: "azul", forte: "#344B89", clara: "#D9E0F5", noite: "#A9B9EA", escura: "#252C42" },
   { id: "lima", nome: "limão", forte: "#4F5A22", clara: "#E9EDB8", noite: "#D5DD76", escura: "#30341F" },
   { id: "manteiga", nome: "manteiga", forte: "#7A5A12", clara: "#F8ECBF", noite: "#F1DFA0", escura: "#3A3220" },
 ] as const;
+/** As novas escolhas vêm do mesmo catálogo que o editor de perfil. */
+export const CORES_ESCOLHA = [
+  ...CORES_LEGADAS,
+  ...TEMAS_APP.map((t) => ({
+    id: t.id as TemaClubeId,
+    nome: t.nome,
+    forte: t.claro.primaria,
+    clara: t.claro.superficie,
+    noite: t.escuro.primaria,
+    escura: t.escuro.superficie,
+  })),
+];
 export type CorEscolhida = (typeof CORES_ESCOLHA)[number]["id"];
 
 /** quem tinha um tema antigo cai na cor mais parecida com a principal dele */
@@ -281,7 +293,7 @@ function corParecida(hex: string): CorEscolhida {
 
 export type Identidade = {
   v: 1;
-  /** uma das cinco cores; o resto abaixo é herança dos temas antigos */
+  /** paleta do perfil ou cor antiga; o resto abaixo é herança do studio */
   cor?: CorEscolhida;
   tema: TemaClubeId;
   /** tema: só o tema; simples: principal + complementar + atmosfera; avancado: cada cor */
