@@ -31,9 +31,10 @@
   margin-inline: auto;
 }
 
+/* a faixa da capa tem altura fixa: não cresce nem encolhe conforme os favoritos */
 .capaPerfil {
-  min-height: 48px;
-  flex: 1 0 auto;
+  height: clamp(84px, 27cqi, 112px);
+  flex: 0 0 auto;
 }
 
 .conteudoPerfil {
@@ -112,8 +113,9 @@
   gap: 6px;
 }
 
+/* cada capa tem sempre o tamanho de quando há quatro: com uma, duas ou três, elas só ficam centralizadas */
 .livroFavorito {
-  flex: 1 1 0;
+  flex: 0 0 calc((100% - 18px) / 4);
   max-width: 105px;
   min-width: 0;
 }
@@ -189,7 +191,7 @@
 
 @container (min-width: 620px) {
   .capaPerfil {
-    min-height: clamp(100px, 13cqi, 125px);
+    height: clamp(100px, 13cqi, 125px);
   }
 
   .conteudoPerfil {

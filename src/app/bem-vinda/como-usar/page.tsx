@@ -7,6 +7,11 @@ import { comDestaque } from "@/components/cadastro/titulo";
 import { Estrela } from "@/components/cadastro/Arte";
 import { Botao } from "@/components/ui/Botao";
 import { usePerfil } from "@/lib/perfil-store";
+import { useModoEscuro } from "@/components/Aparencia";
+import { Frente } from "@/components/perfil/Carteirinha";
+import { ArteCarta } from "@/components/entrelinhas/Carta";
+import { coresDaCarteirinha } from "@/lib/carteirinha";
+import type { CartaId } from "@/lib/entrelinhas";
 
 const atraso = (n: number) => ({ animationDelay: `${n * 90}ms` });
 
@@ -39,14 +44,42 @@ function Capa({ titulo, cor, w = 60 }: { titulo: string; cor: string; w?: number
   );
 }
 
+/** a carteirinha de verdade, em miniatura: mostra a frente e vira sozinha para o verso, como no perfil */
 function Carteirinha() {
-  const nome = usePerfil((s) => s.nome);
-  const usuario = usePerfil((s) => s.usuario);
+  const p = usePerfil();
+  const escuro = useModoEscuro();
+  const [virada, setVirada] = useState(false);
+  useEffect(() => {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const id = setInterval(() => setVirada((v) => !v), 2800);
+    return () => clearInterval(id);
+  }, []);
+  const verso = coresDaCarteirinha(p.tema, escuro).verso;
+  const carta = (p.cartaLiteraria?.carta ?? "W") as CartaId;
+  const leitora = p.tratamento === "m" ? "o leitor" : "a leitora";
+  const lado = "absolute inset-0 [backface-visibility:hidden]";
   return (
-    <div className={`${cartao} flex items-center gap-3`}>
-      <span className="font-revista flex size-[52px] items-center justify-center rounded-full bg-bordo text-[24px] text-creme">{(nome.trim()[0] ?? "b").toUpperCase()}</span>
-      <div><div className="font-revista text-[19px]">{nome || "seu nome"}</div><div className="text-[12px] text-cinza">@{usuario || "seu.usuario"}</div></div>
-    </div>
+    <button type="button" aria-label={virada ? "ver a frente da carteirinha" : "ver o verso da carteirinha"} onClick={() => setVirada((v) => !v)} className="relative block h-[262px] w-full text-left [perspective:1200px]">
+      <span className="relative block size-full transition-transform duration-700 ease-[cubic-bezier(.3,.7,.2,1)] [transform-style:preserve-3d]" style={{ transform: virada ? "rotateY(180deg)" : undefined }}>
+        <span className={`${lado} shadow-[0_14px_30px_-18px_rgba(43,20,32,.55)] rounded-[20px]`}>
+          <Frente estatica escuro={escuro} p={{ nome: p.nome, foto: p.foto, frase: p.frase || "lendo devagar, sentindo tudo", tema: p.tema, capaImagem: p.capaImagem, capaPosY: p.capaPosY, favoritos: [] }}
+            sub={<span>@{p.usuario || "seu.usuario"}</span>} historico={{ livros: 3, paginas: 842, resenhas: 1 }} />
+        </span>
+        <span className={`${lado} flex items-center gap-4 overflow-hidden rounded-[20px] px-5 shadow-[0_14px_30px_-18px_rgba(43,20,32,.55)] [transform:rotateY(180deg)]`} style={{ background: verso.fundo, color: verso.texto }}>
+          <span className="min-w-0 flex-1">
+            <span className="text-[10px] tracking-[.3em] uppercase" style={{ color: verso.acento }}>{leitora}</span>
+            <span aria-hidden className="mt-2 block font-revista text-[36px] leading-[.6]" style={{ color: verso.acento }}>“</span>
+            <span className="block font-revista text-[18px] leading-[1.28]">É preciso ter um caos dentro de si para dar à luz uma estrela.</span>
+            <span className="mt-2 block text-[11px]" style={{ color: verso.acento }}>Nietzsche</span>
+          </span>
+          <span className="flex w-[92px] flex-none flex-col items-center gap-1.5 text-center">
+            <span className="text-[9px] tracking-[.18em] uppercase" style={{ color: verso.acento }}>carta literária</span>
+            <ArteCarta carta={carta} forma={p.cartaLiteraria?.forma} largura={84} decorativa />
+          </span>
+        </span>
+      </span>
+      <span aria-hidden className="absolute -top-2 right-3 z-10 flex h-7 items-center rounded-full bg-black/55 px-2.5 text-[12px] font-semibold text-white">toque para virar</span>
+    </button>
   );
 }
 
