@@ -92,10 +92,10 @@ export function Mural({ children }: { children?: ReactNode }) {
     <div className="mx-auto mt-3 w-full min-w-0 space-y-3 lg:mt-5">
       {destaque ? <EncontroEmDestaque e={destaque} /> : null}
       <div className="overflow-hidden rounded-[24px] bg-creme-quente lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-        <div className="min-w-0 lg:border-r lg:border-linha lg:[&>section]:border-b-0">
+        <div className="min-w-0 lg:flex lg:flex-col lg:border-r lg:border-linha lg:[&>section]:flex-1 lg:[&>section]:border-b-0">
           <BlocoDaFase junto marcos={mensagens?.length && marcos && marcos.livro === livroAtual ? marcos.itens : []} aoMarco={escolherMarco} />
         </div>
-        <section id="conversa-leitura" aria-label="recados" className="scroll-mt-24 min-w-0 px-3.5 pt-4 pb-3.5 lg:px-5">
+        <section id="conversa-leitura" aria-label="recados" className="scroll-mt-24 min-w-0 px-3.5 pt-4 pb-3.5 lg:flex lg:flex-col lg:px-5">
           <h2 className="font-revista text-ameixa">{lendo ? "a conversa dessa leitura" : "nossa conversa"}</h2>
           {mensagens?.length ? (
             <ListaDeMensagens corrido mensagens={mensagens} meu={progresso.find((p) => p.usuario_id === eu)} livroAtual={livroAtual} aoMarcos={atualizarMarcos} alvo={alvo} limparAlvo={() => setAlvo(null)} />
@@ -104,7 +104,7 @@ export function Mural({ children }: { children?: ReactNode }) {
           ) : lista.erro ? (
             <p className="py-6 text-center text-[14px] text-cinza">Não deu para carregar os recados.</p>
           ) : null}
-          <div className="mt-3">
+          <div className="mt-3 lg:mt-auto lg:pt-3">
             <Escrever aoPublicar={() => lista.recarregar()} />
           </div>
         </section>

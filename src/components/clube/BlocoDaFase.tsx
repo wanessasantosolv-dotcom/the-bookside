@@ -113,7 +113,7 @@ function useFrases(): { agora: string; depois: string } {
     const n = sugeridos.length;
     return {
       agora: n === 0 ? "Nenhum livro sugerido ainda" : n === 1 ? "1 livro sugerido até agora" : `${n} livros sugeridos até agora`,
-      depois: jeito === "votacao" ? (votacao.aberta ? `Votação aberta${votacao.ate ? ` até ${new Date(`${votacao.ate}T12:00:00`).toLocaleDateString("pt-BR", { day: "numeric", month: "short" }).replace(".", "")}` : ""}: quando fechar, a leitura começa` : "Depois, quem organiza abre a votação") : jeito === "sorteio" ? "Depois, a roleta escolhe a leitura" : "Depois, quem organiza escolhe a leitura",
+      depois: jeito === "votacao" ? (votacao.aberta ? votacao.encerrada ? "Votação fechada: o resultado está logo abaixo" : `Votação aberta${votacao.ate ? ` até ${new Date(`${votacao.ate}T12:00:00`).toLocaleDateString("pt-BR", { day: "numeric", month: "short" }).replace(".", "")}` : ""}: quando fechar, a leitura começa` : "Depois, quem organiza abre a votação") : jeito === "sorteio" ? "Depois, a roleta escolhe a leitura" : "Depois, quem organiza escolhe a leitura",
     };
   }
   if (fase === "lendo") {
@@ -181,7 +181,7 @@ function useMinhaVez(): { texto: string; alvo: string } | { feito: string } | nu
   if (!souMembro || !eu) return null;
   if (fase === "escolher") {
     if (jeito === "rodizio") return rodizio.escolhas.has(eu) ? { feito: "Seu livro está escolhido" } : { texto: "Escolher meu livro", alvo: "minha-acao" };
-    if (jeito === "votacao" && votacao.aberta) return sugeridos.some((l) => l.votos.some((v) => v.usuario_id === eu)) ? { feito: "Você votou" } : { texto: "Votar", alvo: "minha-acao" };
+    if (jeito === "votacao" && votacao.aberta && !votacao.encerrada) return sugeridos.some((l) => l.votos.some((v) => v.usuario_id === eu)) ? { feito: "Você votou" } : { texto: "Votar", alvo: "minha-acao" };
     return sugeridos.some((l) => l.sugerido_por === eu) ? { feito: "Sua sugestão foi enviada" } : { texto: "Sugerir livro", alvo: "minha-acao" };
   }
   if (fase === "lendo") {
@@ -241,7 +241,7 @@ export function BlocoDaFase({ junto = false, marcos = [], aoMarco }: { junto?: b
     : "";
   const agendado = !!livro?.iniciado_em && livro.iniciado_em.slice(0, 10) > new Date().toLocaleDateString("sv-SE");
   const sugerirDireto = fase === "escolher" && vez && !("feito" in vez) && vez.texto === "Sugerir livro";
-  const texto = fase === "escolher" && aberto ? "ocultar detalhes" : vez && !("feito" in vez) ? vez.texto.toLowerCase() : fase === "escolher" && jeito !== "rodizio" ? jeito === "votacao" && votacao.aberta ? "ver votação" : "ver sugestões" : "ver detalhes";
+  const texto = fase === "escolher" && aberto ? "ocultar detalhes" : vez && !("feito" in vez) ? vez.texto.toLowerCase() : fase === "escolher" && jeito !== "rodizio" ? jeito === "votacao" && votacao.aberta ? (votacao.encerrada ? "ver resultado" : "ver votação") : "ver sugestões" : "ver detalhes";
   function abrirAcao() {
     if (fase === "encontro") return irPara("encontro");
     setAbrirSugestao(!aberto && !!sugerirDireto);

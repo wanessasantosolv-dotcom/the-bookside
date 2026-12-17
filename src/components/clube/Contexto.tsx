@@ -72,12 +72,12 @@ export const modoEncontroDe = (c: Pick<Clube, "metas">): ModoEncontro => {
   return v === "sempre" || v === "nunca" ? v : "as_vezes";
 };
 /** a votação tem um momento de abrir: antes disso o clube só sugere */
-export type EstadoVotacao = { aberta: boolean; desde: string | null; ate: string | null };
+export type EstadoVotacao = { aberta: boolean; desde: string | null; ate: string | null; encerrada: boolean };
 export function votacaoDe(c: Pick<Clube, "metas">, sugeridos: LivroDoClube[]): EstadoVotacao {
-  const v = (c.metas as { votacao?: { aberta?: boolean; desde?: string; ate?: string | null } | null } | null | undefined)?.votacao;
-  if (v) return { aberta: !!v.aberta, desde: v.desde ?? null, ate: v.ate ?? null };
+  const v = (c.metas as { votacao?: { aberta?: boolean; desde?: string; ate?: string | null; encerrada?: boolean } | null } | null | undefined)?.votacao;
+  if (v) return { aberta: !!v.aberta, desde: v.desde ?? null, ate: v.ate ?? null, encerrada: !!v.encerrada };
   // clubes de antes: se já há votos, a votação está aberta
-  return { aberta: sugeridos.some((l) => l.votos.length > 0), desde: null, ate: null };
+  return { aberta: sugeridos.some((l) => l.votos.length > 0), desde: null, ate: null, encerrada: false };
 }
 /** muda uma chave das metas do clube sem perder as outras */
 export const metasCom = (c: Pick<Clube, "metas">, chave: string, valor: unknown) => ({ ...((c.metas as Record<string, unknown> | null) ?? {}), [chave]: valor });

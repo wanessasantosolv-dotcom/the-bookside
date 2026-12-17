@@ -12,6 +12,7 @@ import { TrocarCapa } from "@/components/TrocarCapa";
 import { BuscarLivro } from "@/components/clube/BuscarLivro";
 import { Roleta, DURACAO_SORTEIO, type SorteioCompartilhado } from "@/components/clube/Roleta";
 import { ResultadoDoSorteio } from "@/components/clube/ResultadoDoSorteio";
+import { FaseVotacao } from "@/components/clube/Votacao";
 import { metasCom, useClube, nomeCurto } from "@/components/clube/Contexto";
 import { Avatares } from "@/components/clube/Pecas";
 import { Avatar } from "@/components/social/Pessoas";
@@ -22,7 +23,6 @@ import {
   desmarcarEncontro,
   editarClube,
   encerrarLeitura,
-  escolherLivroDaVez,
   fichasDe,
   livroPessoalDoClube,
   marcarEncontro,
@@ -51,10 +51,10 @@ const botaoLeve = "inline-flex min-h-11 items-center justify-center rounded-pill
 const link = "min-h-11 text-[13px] font-semibold text-bordo underline-offset-4 hover:underline disabled:opacity-50";
 const rotulo = "text-[12px] font-semibold text-cinza";
 
-const dia = (iso: string, extra: Intl.DateTimeFormatOptions = {}) =>
+export const dia = (iso: string, extra: Intl.DateTimeFormatOptions = {}) =>
   new Date(iso.length === 10 ? `${iso}T12:00:00` : iso).toLocaleDateString("pt-BR", { day: "numeric", month: "short", ...extra }).replace(".", "");
 const hora = (iso: string) => new Date(iso).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
-const daquiA = (dias: number) => {
+export const daquiA = (dias: number) => {
   const d = new Date(Date.now() + dias * 86400000);
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 };
@@ -94,7 +94,7 @@ export function LivroEscolhido({ livro, inicio, prazo, legenda = "a próxima lei
     {inicio && prazo ? <p className="mt-3 inline-flex rounded-full bg-papel px-4 py-2 text-[13px] font-semibold text-bordo">{dia(inicio)} — {dia(prazo)}</p> : null}
   </section>;
 }
-function DatasDaLeitura({ inicio, prazo, aoInicio, aoPrazo }: { inicio: string; prazo: string; aoInicio: (v: string) => void; aoPrazo: (v: string) => void }) {
+export function DatasDaLeitura({ inicio, prazo, aoInicio, aoPrazo }: { inicio: string; prazo: string; aoInicio: (v: string) => void; aoPrazo: (v: string) => void }) {
   const classe = "mt-1 h-12 w-full min-w-0 rounded-xl border border-linha bg-papel px-3 text-[14px] text-tinta";
   return <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
     <label className="min-w-0"><span className={rotulo}>data de início</span><input type="date" required value={inicio} min={daquiA(0)} onChange={e => aoInicio(e.target.value)} className={classe} /></label>
@@ -274,9 +274,15 @@ export function ProximasDoRodizio() {
 
 // ───────── 1 · escolher ─────────
 
+/** na votação o clube passa por três telas: sugerir, votar e o resultado */
 export function FaseEscolher({ abrirSugestao = false }: { abrirSugestao?: boolean } = {}) {
+  const { jeito } = useClube();
+  return jeito === "votacao" ? <FaseVotacao abrirSugestao={abrirSugestao} /> : <FaseEscolherOutros abrirSugestao={abrirSugestao} />;
+}
+
+function FaseEscolherOutros({ abrirSugestao = false }: { abrirSugestao?: boolean } = {}) {
   const { clube, sugeridos, membros, jeito, organizo, eu, recarregar, votacao, rodizio } = useClube();
-  const [buscando, setBuscando] = useState<"sugerir" | "escolher" | "meu" | null>(abrirSugestao ? "sugerir" : null);
+  const [buscando, setBuscando] = useState<"sugerir" | "meu" | null>(abrirSugestao ? "sugerir" : null);
   const [ate, setAte] = useState(daquiA(3));
   const hojeIso = daquiA(0);
   // na votação: primeiro sugestões, depois votação aberta (com data para acabar, se quiser)
@@ -295,8 +301,6 @@ export function FaseEscolher({ abrirSugestao = false }: { abrirSugestao?: boolea
   const sorteio = sorteioSalvo && Array.isArray(sorteioSalvo.ids) && sugeridos.some(l => l.id === sorteioSalvo.escolhido) && sorteioSalvo.ids.every(id => sugeridos.some(l => l.id === id)) ? sorteioSalvo : null;
   const sorteado = !!sorteio && agora >= sorteio.inicio + DURACAO_SORTEIO;
   useEffect(() => { setAgora(Date.now()); if (!sorteio) return; const timer = setTimeout(() => setAgora(Date.now()), Math.max(0, sorteio.inicio + DURACAO_SORTEIO - Date.now()) + 50); return () => clearTimeout(timer); }, [sorteio?.inicio]);
-  // "escolher outro livro direto": primeiro o livro, depois até quando ler
-  const [direto, setDireto] = useState<LivroDoClube["livro"] | null>(null);
   const [ocupado, setOcupado] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
   const feitas = useConsulta(() => minhasSugestoesNoMes(clube.id), [clube.id, sugeridos.length]);
@@ -308,10 +312,10 @@ export function FaseEscolher({ abrirSugestao = false }: { abrirSugestao?: boolea
   const [resultadoAberto, setResultadoAberto] = useState(false);
   useEffect(() => {
     if (!chaveResultado) { setResultadoAberto(false); return; }
-    if (buscando || direto) return;
+    if (buscando) return;
     try { if (sessionStorage.getItem(chaveResultado)) return; } catch { /* sem armazenamento */ }
     setResultadoAberto(true);
-  }, [chaveResultado, buscando, direto]);
+  }, [chaveResultado, buscando]);
   function fecharResultado() {
     setResultadoAberto(false);
     if (chaveResultado) { try { sessionStorage.setItem(chaveResultado, "1"); } catch { /* sem armazenamento */ } }
@@ -380,35 +384,6 @@ export function FaseEscolher({ abrirSugestao = false }: { abrirSugestao?: boolea
       setOcupado(false);
     }
   }
-
-  async function comecarDireto() {
-    if (!direto || !datasValidas || ocupado) return;
-    setOcupado(true);
-    setErro(null);
-    try {
-      await escolherLivroDaVez(clube.id, direto, prazo, inicio);
-      if ((clube.metas as { votacao?: unknown } | null)?.votacao || sorteioSalvo) await editarClube(clube.id, { metas: { ...metasCom(clube, "votacao", null), sorteioAtual: null } }).catch(() => {});
-      recarregar();
-    } catch {
-      setErro("Não deu para começar a leitura. Tente de novo.");
-      setOcupado(false);
-    }
-  }
-
-  if (direto)
-    return (
-      <Cartao>
-        <LivroEscolhido livro={direto} inicio={inicio} prazo={prazo} />
-        <div className="mt-4">{datas}</div>
-        <button type="button" disabled={ocupado || !datasValidas} onClick={comecarDireto} className={`${botao} mt-4`}>
-          {ocupado ? "salvando…" : "confirmar leitura"}
-        </button>
-        <button type="button" disabled={ocupado} onClick={() => (setDireto(null), setErro(null), setBuscando("escolher"))} className={`${link} mt-1`}>
-          Trocar livro
-        </button>
-        {erro ? <p role="alert" className="mt-2 text-[13px] text-erro">{erro}</p> : null}
-      </Cartao>
-    );
 
   if (jeito === "rodizio") {
     const vez = rodizio.vez;
@@ -581,20 +556,6 @@ export function FaseEscolher({ abrirSugestao = false }: { abrirSugestao?: boolea
             </>
           )}
         </PainelContextual>
-      ) : buscando === "escolher" ? (
-        <PainelContextual titulo="Escolher a leitura direto" aoFechar={() => setBuscando(null)}>
-          <p className="mt-2 text-[14px] text-cinza">Escolha o livro para depois definir as datas da leitura.</p>
-          <BuscarLivro
-            emPainel
-            rotulo="Buscar por título ou autor"
-            acao="Escolher"
-            aoFechar={() => setBuscando(null)}
-            aoEscolher={(livro) => {
-              setBuscando(null);
-              setDireto(livro);
-            }}
-          />
-        </PainelContextual>
       ) : etapa === "aberta" || etapa === "encerrada" ? null : (
         <div className="mt-4">
           <button type="button" disabled={restam === 0 || verificandoLimite} onClick={() => setBuscando("sugerir")} className={botao}>
@@ -672,9 +633,6 @@ export function FaseEscolher({ abrirSugestao = false }: { abrirSugestao?: boolea
               Voltar para as sugestões
             </button>
           ) : null}
-          <button type="button" onClick={() => setBuscando("escolher")} className={link}>
-            Escolher outro livro direto
-          </button>
         </div>
       ) : null}
       {erro ? <p role="alert" className="mt-2 text-[13px] text-erro">{erro}</p> : null}
