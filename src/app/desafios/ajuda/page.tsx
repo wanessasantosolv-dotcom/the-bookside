@@ -27,7 +27,7 @@ const FAQ = [
   ],
   [
     "Como crio e personalizo?",
-    "Em Meus desafios, toque em criar desafio. Escolha o tipo e a meta, defina o período e as regras, dê um nome e uma descrição, escolha a paleta e o formato do selo. Depois, configure quem pode participar e confira o regulamento antes de criar.",
+    "Em Meus desafios, toque em criar desafio. Escolha o tipo e a meta, defina o período e as regras, dê um nome e uma descrição, escolha a paleta, a capa gráfica e o formato do selo. Depois, configure quem pode participar e confira o regulamento antes de criar.",
   ],
   [
     "Quem pode ver meu desafio?",
@@ -43,7 +43,11 @@ const FAQ = [
   ],
   [
     "Posso mudar o selo depois de criar?",
-    "Sim. Na edição, escolha entre postal, etiqueta e arco e personalize a paleta. O desenho continua acompanhando o progresso. Você pode mudar a apresentação mesmo depois de o desafio começar, sem alterar as regras.",
+    "Sim. Na edição, escolha entre postal, etiqueta e arco, personalize a paleta e a capa gráfica. O desenho continua acompanhando o progresso. Você pode mudar a apresentação mesmo depois de o desafio começar, sem alterar as regras.",
+  ],
+  [
+    "Como compartilhar uma conquista?",
+    "Ao concluir o desafio, abra o selo na coleção ou na ficha do desafio e toque em compartilhar. Escolha Story ou Post e salve a imagem. Você pode ocultar o nome do desafio; códigos de convite, mensagens do mural e outros participantes nunca aparecem na arte.",
   ],
   [
     "O que acontece quando o prazo termina?",

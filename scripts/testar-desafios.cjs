@@ -14,15 +14,18 @@ require.extensions[".ts"] = function (mod, filename) {
   const origem = fs.readFileSync(filename, "utf8");
   mod._compile(
     ts.transpileModule(origem, {
+      fileName: filename,
       compilerOptions: {
         module: ts.ModuleKind.CommonJS,
         target: ts.ScriptTarget.ES2022,
         esModuleInterop: true,
+        jsx: ts.JsxEmit.ReactJSX,
       },
     }).outputText,
     filename,
   );
 };
+require.extensions[".tsx"] = require.extensions[".ts"];
 const {
   calcularProgresso,
   casasDoBingo,
@@ -157,3 +160,23 @@ assert.match(porQueConta({ ...base, contar_antes_entrada: false }), /entrada/);
 console.log(
   "OK regras: período, entrada, lista, novos autores, bingo misto, repetição, prazo e páginas preservadas.",
 );
+
+// Renderiza os componentes reais, incluindo compatibilidade com desafios antigos.
+const React = require("react");
+const { renderToStaticMarkup } = require("react-dom/server");
+const { CapaDesafio, CAPAS_DESAFIO } = require("../src/components/desafios/CapaDesafio.tsx");
+const { CompartilharSelo } = require("../src/components/desafios/CompartilharSelo.tsx");
+const render = (componente, props) => renderToStaticMarkup(React.createElement(componente, props));
+assert.equal(CAPAS_DESAFIO.length, 6);
+for (const capa of CAPAS_DESAFIO) {
+  assert.match(render(CapaDesafio, {config:{tema:"the-original",capa:capa.id}}),new RegExp(`data-capa-desafio="${capa.id}"`));
+}
+assert.match(render(CapaDesafio, {config:{capa:"desconhecida"}}),/data-capa-desafio="tema"/);
+const conquista = {...base,titulo:"Segredo do desafio",visibilidade:"privado",codigo:"ABC123",meuParticipante:{...p,concluido_em:hoje}};
+const privada = render(CompartilharSelo,{d:conquista,fechar:()=>{}});
+assert.match(privada,/meu desafio de leitura/);
+assert.doesNotMatch(privada,/Segredo do desafio|ABC123/);
+const publica=render(CompartilharSelo,{d:{...conquista,visibilidade:"publico"},fechar:()=>{}});
+assert.match(publica,/Segredo do desafio/);
+assert.doesNotMatch(publica,/ABC123/);
+console.log("OK visual: seis capas, compatibilidade, título oculto nos privados e nenhum código na arte.");

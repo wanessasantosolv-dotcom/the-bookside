@@ -3,6 +3,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Titulo } from "@/components/ui/Titulo";
+import { CapaDesafio } from "@/components/desafios/CapaDesafio";
+import { CompartilharSelo } from "@/components/desafios/CompartilharSelo";
 import { CartaoDesafio } from "@/components/desafios/CartaoDesafio";
 import { SeloIlustrado } from "@/components/desafios/SeloIlustrado";
 import { ErroOuFalta } from "@/components/social/Estados";
@@ -53,6 +55,17 @@ export function ListaDeDesafios() {
     [erro, setErro] = useState(""),
     [ocupado, setOcupado] = useState(false),
     [busca, setBusca] = useState("");
+  const [onboardingFechado, setOnboardingFechado] = useState(true);
+  const [seloPartilhar, setSeloPartilhar] = useState<Desafio | null>(null);
+  useEffect(() => {
+    if (!eu) return;
+    try { setOnboardingFechado(localStorage.getItem(`bookside-desafios-boas-vindas:${eu}`) === "1"); }
+    catch { setOnboardingFechado(false); }
+  }, [eu]);
+  function fecharOnboarding() {
+    setOnboardingFechado(true);
+    try { if (eu) localStorage.setItem(`bookside-desafios-boas-vindas:${eu}`, "1"); } catch {}
+  }
   const [convite, setConvite] =
     useState<Awaited<ReturnType<typeof verConvite>>>(null);
   useEffect(() => {
@@ -244,12 +257,8 @@ export function ListaDeDesafios() {
           </form>
           {convite ? (
             <div className="mt-4 rounded-xl border border-linha p-3">
+              <CapaDesafio config={convite.config} className="mb-3 grid h-[112px] place-items-center"><SeloIlustrado d={convite} progresso={0} className="w-16" /></CapaDesafio>
               <div className="flex gap-3">
-                <SeloIlustrado
-                  d={convite}
-                  progresso={0}
-                  className="w-16 flex-none"
-                />
                 <div>
                   <p className="font-revista text-xl">{convite.titulo}</p>
                   <p className="text-sm text-cinza">
@@ -343,7 +352,22 @@ export function ListaDeDesafios() {
             ),
             "criados por você",
           )}
-          {!consulta.carregando && !ativos.length && !agendados.length ? (
+          {!consulta.carregando && !consulta.erro && !!dados && !todos.length && !onboardingFechado ? (
+            <section aria-label="Primeiros passos dos desafios" className="overflow-hidden rounded-3xl border border-linha bg-creme-quente">
+              <CapaDesafio className="grid min-h-[128px] place-items-center rounded-none p-4">
+                <div className="flex items-center gap-1"><SeloIlustrado d={{tipo:"bingo",meta:9}} progresso={4} className="w-[62px] -rotate-12"/><SeloIlustrado d={{tipo:"livros",meta:5}} progresso={5} className="z-10 w-[78px]"/><SeloIlustrado d={{tipo:"dias",meta:7}} progresso={3} className="w-[62px] rotate-12"/></div>
+              </CapaDesafio>
+              <div className="p-5 lg:p-6">
+                <div className="flex items-start justify-between gap-3"><h2 className="font-revista text-2xl leading-tight">uma leitura, uma conquista.</h2><button type="button" aria-label="Dispensar primeiros passos" onClick={fecharOnboarding} className="min-h-10 min-w-10 rounded-full border border-linha text-xl text-bordo">×</button></div>
+                <p className="mt-2 text-sm leading-relaxed text-cinza">Escolha algo que queira ler, acompanhe o progresso pela estante e complete seu selo. Vale fazer só para você ou convidar outras pessoas.</p>
+                <div className="mt-4 grid gap-2 sm:grid-cols-2">
+                  <button type="button" onClick={() => { fecharOnboarding(); setAba("explorar"); }} className="rounded-xl bg-bordo px-4 py-3 text-left text-creme"><span className="block font-semibold">explorar modelos →</span><span className="mt-1 block text-xs opacity-90">comece com um desafio pronto</span></button>
+                  <Link href="/desafios/novo" onClick={fecharOnboarding} className="rounded-xl border border-linha px-4 py-3 text-left text-bordo"><span className="block font-semibold">criar meu desafio →</span><span className="mt-1 block text-xs text-cinza">escolha regras e personalização</span></Link>
+                </div>
+                <button type="button" onClick={() => { fecharOnboarding(); setAbrirCodigo(true); window.scrollTo({top:0, behavior:"smooth"}); }} className="mt-4 min-h-10 text-sm font-semibold text-bordo">já tenho um convite</button>
+              </div>
+            </section>
+          ) : !consulta.carregando && !ativos.length && !agendados.length ? (
             <div className="rounded-2xl border border-dashed border-bege p-5 text-center">
               <p className="font-revista text-xl">
                 uma nova história começa aqui.
@@ -466,6 +490,7 @@ export function ListaDeDesafios() {
                           {data(d.meuParticipante!.concluido_em!)}
                         </p>
                       </Link>
+                      <button type="button" onClick={() => setSeloPartilhar(d)} className="mt-1 min-h-10 text-xs font-semibold text-bordo" aria-label={`Compartilhar conquista: ${d.titulo}`}>compartilhar</button>
                     </li>
                   ))}
               </ul>
@@ -478,6 +503,7 @@ export function ListaDeDesafios() {
           {cards(encerrados, "encerrados sem conclusão")}
         </>
       )}
+      {seloPartilhar && concluidos.some(d => d.id === seloPartilhar.id) ? <CompartilharSelo d={seloPartilhar} fechar={() => setSeloPartilhar(null)} /> : null}
     </div>
   );
 }

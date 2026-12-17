@@ -4,6 +4,7 @@ import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useModoEscuro } from "@/components/Aparencia";
+import { CapaDesafio, CAPAS_DESAFIO } from "@/components/desafios/CapaDesafio";
 import { SeloIlustrado } from "@/components/desafios/SeloIlustrado";
 import { TEMAS_APP, temaApp } from "@/lib/temas";
 import { meusClubes } from "@/lib/clubes";
@@ -181,6 +182,7 @@ export function FormularioDesafio({
   );
   const [nome, setNome] = useState(original?.titulo ?? modelo?.titulo ?? "");
   const [descricao, setDescricao] = useState(original?.descricao ?? "");
+  const [capa, setCapa] = useState(original?.config?.capa ?? "tema");
   const [selo, setSelo] = useState(original?.config?.selo ?? "postal");
   const [tema, setTema] = useState(original?.config?.tema ?? "");
   const [genero, setGenero] = useState(original?.config?.genero ?? "");
@@ -245,12 +247,13 @@ export function FormularioDesafio({
   const temaEfetivo = tema || temaHerdado;
   const config =
     travado && original
-      ? { ...original.config, tema: temaEfetivo || undefined, selo: selo === "postal" ? undefined : selo }
+      ? { ...original.config, tema: temaEfetivo || undefined, selo: selo === "postal" ? undefined : selo, capa: capa === "tema" ? undefined : capa }
       : {
           ...(tipo.filtro ? { filtro: tipo.filtro } : {}),
           ...(podeSomar && juntos ? { juntos: true } : {}),
           ...(temaEfetivo ? { tema: temaEfetivo } : {}),
           ...(selo !== "postal" ? { selo } : {}),
+          ...(capa !== "tema" ? { capa } : {}),
           ...(tipoId === "genero" ? { genero: genero.trim() } : {}),
           ...(tipoId === "lista" ? { lista: titulos } : {}),
           ...(bingo ? { casas, registro, permitirRepetir: repetir } : {}),
@@ -661,6 +664,13 @@ export function FormularioDesafio({
                   );
                 })}
               </div>
+              <h3 className="font-revista text-xl">capa do desafio</h3>
+              <div role="radiogroup" aria-label="Capa do desafio" className="grid grid-cols-3 gap-3">
+                {CAPAS_DESAFIO.map(c => <button key={c.id} type="button" role="radio" aria-checked={capa === c.id} onClick={() => setCapa(c.id)} className="min-w-0 text-center text-xs">
+                  <CapaDesafio config={{ ...config, capa: c.id }} className={`mb-1 aspect-[3/2] grid place-items-center ${capa === c.id ? "outline outline-2 outline-offset-2 outline-bordo" : "border border-linha"}`}><SeloIlustrado d={preview} progresso={0} className="w-8" /></CapaDesafio>
+                  {c.nome}
+                </button>)}
+              </div>
               <h3 className="font-revista text-xl">formato do selo</h3>
               <div role="radiogroup" aria-label="Formato do selo" className="grid grid-cols-3 gap-2">
                 {([["postal", "Postal"], ["etiqueta", "Etiqueta"], ["arco", "Arco"]] as const).map(([valor, rotulo]) => (
@@ -862,7 +872,7 @@ export function FormularioDesafio({
                 : undefined
             }
           >
-            <SeloIlustrado d={preview} progresso={0} className="mx-auto w-24" />
+            <CapaDesafio config={config} className="grid min-h-[140px] place-items-center p-4"><SeloIlustrado d={preview} progresso={0} className="w-24" /></CapaDesafio>
             <p className="mt-3 text-center font-revista text-2xl leading-tight">
               {titulo}
             </p>

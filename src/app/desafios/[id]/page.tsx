@@ -5,6 +5,8 @@ import { useEffect, useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { useModoEscuro } from "@/components/Aparencia";
 import { CapaLivro } from "@/components/CapaLivro";
+import { CapaDesafio } from "@/components/desafios/CapaDesafio";
+import { CompartilharSelo } from "@/components/desafios/CompartilharSelo";
 import { MuralDesafio } from "@/components/desafios/MuralDesafio";
 import { SeloIlustrado } from "@/components/desafios/SeloIlustrado";
 import { COR_DO_DESAFIO } from "@/components/desafios/Desenho";
@@ -145,7 +147,8 @@ function Detalhe() {
   const [casa, setCasa] = useState<string | null>(null),
     [feedback, setFeedback] = useState(""),
     [ocupado, setOcupado] = useState(false),
-    [copiado, setCopiado] = useState(false);
+    [copiado, setCopiado] = useState(false),
+    [partilharSelo, setPartilharSelo] = useState(false);
   const consulta = useConsulta(async () => {
     const r = await detalheDesafio(id);
     const novos = await sincronizarMeuProgresso(
@@ -328,6 +331,9 @@ function Detalhe() {
             className="rounded-3xl p-5 lg:p-7"
             style={{ background: pal.fundo, color: pal.texto }}
           >
+            <CapaDesafio config={d.config} className="mb-5 grid min-h-[152px] place-items-center p-4 lg:min-h-[180px]">
+              <SeloIlustrado d={d} progresso={concluido ? undefined : total} marcadas={participo ? meu.bingo : undefined} carimbo={concluido ? new Date(d.meuParticipante!.concluido_em!).toLocaleDateString("pt-BR", { month: "short" }).replace(".", "") : undefined} apagado={!concluido && !aberto} className="w-[98px] rotate-3 lg:w-[122px]" />
+            </CapaDesafio>
             <div className="flex items-center gap-2 text-xs font-semibold">
               <span className="rounded-full border border-current/30 px-3 py-1">
                 {nomesDeVisibilidade[visibilidadeDe(d)]}
@@ -362,20 +368,7 @@ function Detalhe() {
                           : `até ${dia(d.fim)}`}
                 </p>
               </div>
-              <SeloIlustrado
-                d={d}
-                progresso={concluido ? undefined : total}
-                marcadas={participo ? meu.bingo : undefined}
-                carimbo={
-                  concluido
-                    ? new Date(d.meuParticipante!.concluido_em!)
-                        .toLocaleDateString("pt-BR", { month: "short" })
-                        .replace(".", "")
-                    : undefined
-                }
-                apagado={!concluido && !aberto}
-                className="w-[80px] flex-none rotate-3 lg:w-[105px]"
-              />
+
             </div>
             <div className="mt-5 border-t border-current/20 pt-4">
               <p
@@ -414,6 +407,8 @@ function Detalhe() {
                 </div>
               ) : null}
             </div>
+            {concluido && participo ? <button type="button" onClick={() => setPartilharSelo(true)} className="mt-4 min-h-11 w-full rounded-full border border-current/40 px-4 text-sm font-semibold">compartilhar minha conquista</button> : null}
+            {partilharSelo && concluido && participo ? <CompartilharSelo d={d} fechar={() => setPartilharSelo(false)} /> : null}
             {!participo ? (
               <div className="mt-5">
                 {d.solicitacaoPendente ? (

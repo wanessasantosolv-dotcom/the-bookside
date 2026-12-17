@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useModoEscuro } from "@/components/Aparencia";
 import { temaApp } from "@/lib/temas";
 import { Avatar } from "@/components/social/Pessoas";
+import { CapaDesafio } from "@/components/desafios/CapaDesafio";
 import { SeloIlustrado } from "@/components/desafios/SeloIlustrado";
 import {
   calcularProgresso,
@@ -51,13 +52,13 @@ export function CartaoDesafio({
           : undefined
       }
     >
-      <div className="flex items-center gap-3">
-        <SeloIlustrado
+      <CapaDesafio config={d.config} className="mb-3 grid h-[104px] place-items-center"><SeloIlustrado
           d={d}
           progresso={valor}
           marcadas={participo ? meu.bingo : undefined}
-          className="w-[56px] flex-none"
-        />
+          className="w-[60px] rotate-[-4deg]"
+        /></CapaDesafio>
+      <div className="flex items-center gap-3">
         <div className="min-w-0 flex-1">
           <p className="mb-1 text-[11px] opacity-80">
             {nomesDeVisibilidade[visibilidadeDe(d)]}
