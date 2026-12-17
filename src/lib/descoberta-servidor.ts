@@ -1,5 +1,6 @@
 import {generosSeguros} from "@/lib/genero-seguro";
 import { configuracaoSupabase } from "@/lib/homologacao";
+import { fetchGoogleBooks } from "@/lib/chaves-google";
 /**
  * Descoberta literária no servidor. Etapas:
  *  1. recebe a pesquisa já interpretada pelo app (características, "sem", "parecido com");
@@ -112,13 +113,7 @@ async function volumes(q: string, lang: string, prazo: AbortSignal): Promise<Vol
   u.searchParams.set("maxResults", "20");
   u.searchParams.set("printType", "books");
   if (lang) u.searchParams.set("langRestrict", lang);
-  if (process.env.GOOGLE_BOOKS_API_KEY) u.searchParams.set("key", process.env.GOOGLE_BOOKS_API_KEY);
-  let r = await fetch(u, { next: { revalidate: 86400 * 7 }, signal: AbortSignal.any([prazo, AbortSignal.timeout(5000)]) }).catch(() => null);
-  // o Google recusa rajadas: espera um pouco e tenta de novo (duas vezes)
-  for (let t = 0; t < 2 && !prazo.aborted && r && (r.status === 429 || r.status >= 500); t++) {
-    await new Promise((ok) => setTimeout(ok, 600 * (t + 1)));
-    r = await fetch(u, { next: { revalidate: 86400 * 7 }, signal: AbortSignal.any([prazo, AbortSignal.timeout(5000)]) }).catch(() => null);
-  }
+  const r = await fetchGoogleBooks(u, { next: { revalidate: 86400 * 7 }, signal: AbortSignal.any([prazo, AbortSignal.timeout(5000)]) });
   if (!r?.ok) return [];
   return ((await r.json().catch(() => ({}))) as { items?: VolumeGB[] }).items ?? [];
 }

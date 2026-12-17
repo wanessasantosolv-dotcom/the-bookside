@@ -366,11 +366,13 @@ export async function buscarLivros(
     fonte(volumesDoGoogle(termo, 20, signal, { lang: "pt" }).then((items) => items.map(doGoogle).filter((l): l is LivroBusca => !!l))),
     fonte(buscarNoGoogle(termo, signal)),
     fonte(buscarNaOpenLibrary(termo, signal)),
-    // título entre aspas: acha quem tem exatamente esse nome, mesmo sem a autoria na busca
-    ...(titularBusca(termo)
-      ? [fonte(volumesDoGoogle(`intitle:"${termo.trim()}"`, 20, signal, { lang: "pt" }).then((items) => items.map(doGoogle).filter((l): l is LivroBusca => !!l)))]
-      : []),
   ]);
+  // título entre aspas: acha quem tem exatamente esse nome, mesmo sem a autoria na busca.
+  // Só quando as outras acharam pouco, para não gastar o limite diário do Google à toa.
+  if (titularBusca(termo) && juntar().filter((l) => titulosCompativeis(l.titulo, termo)).length < 3)
+    resultados.push(...(await Promise.allSettled([
+      fonte(volumesDoGoogle(`intitle:"${termo.trim()}"`, 20, signal, { lang: "pt" }).then((items) => items.map(doGoogle).filter((l): l is LivroBusca => !!l))),
+    ])));
   if (resultados.every((r) => r.status === "rejected")) throw (resultados[1] as PromiseRejectedResult).reason;
   const livros = juntar();
   // o Google (onde estão as edições em português) não respondeu e nada foi achado:

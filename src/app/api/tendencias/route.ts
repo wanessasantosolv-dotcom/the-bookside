@@ -1,3 +1,4 @@
+import { fetchGoogleBooks } from "@/lib/chaves-google";
 import { NextResponse, type NextRequest } from "next/server";
 
 /**
@@ -43,10 +44,10 @@ async function edicaoEmPortugues(d: DocOL, chave?: string) {
   url.searchParams.set("langRestrict", "pt");
   url.searchParams.set("maxResults", "5");
   url.searchParams.set("printType", "books");
-  if (chave) url.searchParams.set("key", chave);
+  void chave;
   try {
-    const r = await fetch(url, { next: { revalidate: 86400 } });
-    if (!r.ok) return null;
+    const r = await fetchGoogleBooks(url, { next: { revalidate: 86400 } });
+    if (!r?.ok) return null;
     const { items = [] } = (await r.json()) as { items?: VolumeGB[] };
     const v = items.find(
       (x) =>

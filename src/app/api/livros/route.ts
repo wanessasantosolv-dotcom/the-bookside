@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { chavesDoGoogle, fetchGoogleBooks } from "@/lib/chaves-google";
 
 /**
  * Busca no Google Books pelo servidor, com a chave do projeto.
@@ -11,8 +12,7 @@ const CAMPOS =
   "items(id,volumeInfo(title,subtitle,authors,publishedDate,pageCount,categories,description,imageLinks/thumbnail,language,industryIdentifiers,averageRating,ratingsCount))";
 
 export async function GET(req: NextRequest) {
-  const chave = process.env.GOOGLE_BOOKS_API_KEY;
-  if (!chave) return NextResponse.json({ semChave: true });
+  if (!chavesDoGoogle().length) return NextResponse.json({ semChave: true });
 
   const q = req.nextUrl.searchParams.get("q")?.trim().slice(0, 300);
   if (!q) return NextResponse.json({ items: [] });
@@ -34,18 +34,13 @@ export async function GET(req: NextRequest) {
     url.searchParams.set("startIndex", String(inicio));
   if (req.nextUrl.searchParams.get("ordem") === "novos")
     url.searchParams.set("orderBy", "newest");
-  url.searchParams.set("key", chave);
 
-  let r = await fetch(url, { next: { revalidate: 86400 } });
-  // o Google às vezes recusa por excesso de pedidos: tenta mais uma vez
-  if (r.status === 429 || r.status >= 500) {
-    await new Promise((ok) => setTimeout(ok, 700));
-    r = await fetch(url, { next: { revalidate: 86400 } });
-  }
-  if (!r.ok)
+  // passa pelas chaves configuradas: quando uma chega ao limite do dia, a próxima responde
+  const r = await fetchGoogleBooks(url, { next: { revalidate: 86400 } });
+  if (!r?.ok)
     return NextResponse.json(
-      { erro: `google ${r.status}` },
-      { status: r.status === 429 ? 429 : 502 },
+      { erro: `google ${r?.status ?? 0}` },
+      { status: r?.status === 429 ? 429 : 502 },
     );
   const dados = await r.json();
   return NextResponse.json(dados, {

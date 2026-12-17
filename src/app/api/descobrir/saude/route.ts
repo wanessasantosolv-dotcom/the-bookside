@@ -1,3 +1,4 @@
+import { chavesDoGoogle, fetchGoogleBooks } from "@/lib/chaves-google";
 import { modelosDoGroq } from "@/lib/descoberta-servidor";
 
 /**
@@ -37,10 +38,9 @@ export async function GET() {
     const u = new URL("https://www.googleapis.com/books/v1/volumes");
     u.searchParams.set("q", 'intitle:"a vegetariana" inauthor:"kang"');
     u.searchParams.set("langRestrict", "pt");
-    if (process.env.GOOGLE_BOOKS_API_KEY) u.searchParams.set("key", process.env.GOOGLE_BOOKS_API_KEY);
-    const r = await fetch(u, { cache: "no-store" }).catch(() => null);
+    const r = await fetchGoogleBooks(u, { cache: "no-store" });
     const j = r ? await r.json().catch(() => ({})) : {};
-    return { ok: !!r?.ok, status: r?.status ?? 0, chave: !!process.env.GOOGLE_BOOKS_API_KEY, itens: (j as { items?: unknown[] }).items?.length ?? 0, erro: (j as { error?: { message?: string } }).error?.message?.slice(0, 160) };
+    return { ok: !!r?.ok, status: r?.status ?? 0, chave: !!process.env.GOOGLE_BOOKS_API_KEY, chaves: chavesDoGoogle().length, itens: (j as { items?: unknown[] }).items?.length ?? 0, erro: (j as { error?: { message?: string } }).error?.message?.slice(0, 160) };
   })();
   const modelo = process.env.GEMINI_MODEL || "gemini-flash-latest";
   const [comBusca, semBusca] = await Promise.all([gemini(modelo, true), gemini(modelo, false)]);
