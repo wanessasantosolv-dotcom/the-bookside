@@ -5,22 +5,22 @@ import { ArteCabeceira } from "@/components/cadastro/Arte";
 export default function BoasVindasPage() {
   return (
     <div className="min-h-dvh bg-mesa lg:bg-bordo">
-      <main className="relative mx-auto flex min-h-dvh w-full max-w-[430px] flex-col overflow-hidden bg-bordo px-7 pb-[max(28px,env(safe-area-inset-bottom))] text-creme lg:grid lg:max-w-[1180px] lg:grid-cols-2 lg:grid-rows-[auto_1fr] lg:items-center lg:gap-x-16 lg:px-16 lg:py-12">
-        <div className="flex justify-center pt-12 lg:col-span-2 lg:justify-start lg:pt-0">
+      <main className="relative mx-auto flex min-h-dvh w-full max-w-[430px] flex-col justify-center gap-[clamp(20px,3.4dvh,36px)] bg-bordo px-7 pt-[calc(env(safe-area-inset-top,0px)+24px)] pb-[calc(env(safe-area-inset-bottom,0px)+24px)] text-creme lg:grid lg:max-w-[1180px] lg:grid-cols-2 lg:grid-rows-[auto_1fr] lg:items-center lg:gap-x-16 lg:gap-y-0 lg:px-16 lg:py-12">
+        <div className="flex shrink-0 justify-center lg:col-span-2 lg:justify-start">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/brand/wordmark-creme.png" alt="bookside" width={190} height={44} className="h-auto w-[190px]" />
         </div>
-        <div className="flex flex-1 items-center justify-center py-6 lg:col-start-2 lg:row-start-2 lg:py-0">
-          <ArteCabeceira className="h-auto w-[300px] max-w-full lg:w-[490px]" />
+        <div className="flex shrink-0 items-center justify-center lg:col-start-2 lg:row-start-2">
+          <ArteCabeceira className="h-auto w-[clamp(155px,34dvh,280px)] max-w-full lg:w-[490px]" />
         </div>
-        <div className="lg:col-start-1 lg:row-start-2 lg:max-w-[460px]">
+        <div className="w-full self-center lg:col-start-1 lg:row-start-2 lg:max-w-[460px]">
         <h1 className="font-revista text-center !text-[38px] !leading-[1.1] text-creme lg:text-left lg:!text-[clamp(48px,5vw,72px)]">
           a estante
           <br />
           <em className="font-accent font-semibold text-manteiga italic">ao lado</em> da cama
         </h1>
         <p className="mx-auto mt-3.5 max-w-[300px] text-center text-[14.5px] leading-[1.5] text-[#f6dfe3] lg:mx-0 lg:mt-6 lg:max-w-[380px] lg:text-left lg:text-[18px]">guarde o que você lê, leia junto e lembre do que sentiu.</p>
-        <div className="mt-7 flex flex-col gap-3 lg:mt-9 lg:max-w-[360px]">
+        <div className="mt-5 flex flex-col gap-3 lg:mt-9 lg:max-w-[360px]">
           <Link href="/criar-conta" className="inline-flex h-[54px] items-center justify-center rounded-pill bg-manteiga text-[15px] font-bold text-[#3b0716]">
             criar minha conta
           </Link>
