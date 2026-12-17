@@ -127,7 +127,7 @@ const redondo =
 
 /**
  * A linha de ações do livro: o status (o único botão cheio), as estantes,
- * o "amei", compartilhar e um menu com o resto.
+ * favoritar, compartilhar e um menu com o resto.
  */
 export function AcoesDoLivro({
   id,
@@ -237,7 +237,7 @@ export function AcoesDoLivro({
         key={amei ? "amei" : "nao"}
         className={`${redondo} ${amei ? "pulo-coracao !border-bordo bg-bordo !text-creme" : ""}`}
       >
-        <Icone d={ICONE.coracao} cheio={amei} /><span className="sr-only">{amei ? "Amei" : "Favoritar"}</span>
+        <Icone d={ICONE.coracao} cheio={amei} /><span className="sr-only">{amei ? "Favorito" : "Favoritar"}</span>
       </button>
 
       {/* estantes */}

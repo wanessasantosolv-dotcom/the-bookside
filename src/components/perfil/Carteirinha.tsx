@@ -116,7 +116,7 @@ export function Frente({ p, escuro, sub, proprio, estatica, toque, historico, ac
         </div>
         {temFavoritos ? (
           <div className={estatica ? "mt-3 w-full max-w-[420px] border-t pt-3" : styles.favoritos} style={{ borderColor: `${cor.texto}1a` }}>
-            <p className="mb-2 text-[10px] tracking-[.2em] uppercase opacity-60">favoritos</p>
+            <p className="mb-2 text-[10px] tracking-[.2em] uppercase opacity-60">favoritos em destaque</p>
             <ul className={styles.capas} data-quantidade={favoritos.length}>
               {favoritos.map((l) => (
                 <li key={l.id} aria-label={tituloLimpo(l.titulo)} className={styles.livroFavorito}><CapaLivro titulo={tituloLimpo(l.titulo)} capa={l.capa} cor={corDoLivro(l.id)} className="w-full" /></li>
@@ -125,7 +125,7 @@ export function Frente({ p, escuro, sub, proprio, estatica, toque, historico, ac
           </div>
         ) : proprio && !estatica ? (
           <div className="border-t pt-2 text-center" style={{ borderColor: `${cor.texto}1a` }}>
-            <Link href="/perfil/favoritos" className="inline-flex min-h-9 items-center gap-1 text-[12px] font-semibold" style={{ color: cor.acento }}>+ escolher livros favoritos</Link>
+            <Link href="/perfil/favoritos" className="inline-flex min-h-9 items-center gap-1 text-[12px] font-semibold" style={{ color: cor.acento }}>+ escolher destaques</Link>
           </div>
         ) : null}
       </div>

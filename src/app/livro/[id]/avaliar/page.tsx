@@ -99,7 +99,6 @@ function JaLeu({ livro, salvo, aoDizerQueLeu }: { livro: LivroSalvo; salvo?: Liv
 function Ficha({ livro, salvo, vinculos, semClubes, contexto, terminou, voltar }: { livro: LivroSalvo; salvo?: LivroSalvo; vinculos: VinculoFicha[]; semClubes: boolean; contexto?: string; terminou: boolean; voltar: string }) {
   const router = useRouter();
   const editarLivro = usePerfil((s) => s.editarLivro);
-  const atualizar = usePerfil((s) => s.atualizar);
   const favoritos = usePerfil((s) => s.favoritos);
   // pausado, abandonado e releitura em andamento continuam assim; o resto entra como lido
   const viraLido = !salvo || salvo.status === "quero" || ((salvo.status ?? "lendo") === "lendo" && terminou);
@@ -127,11 +126,8 @@ function Ficha({ livro, salvo, vinculos, semClubes, contexto, terminou, voltar }
   const [v, setV] = useState(rascunho ?? partida);
   const [origem, setOrigem] = useState<"rascunho" | null>(rascunho ? "rascunho" : null);
   const [versao, setVersao] = useState(0);
-  const [noPerfil, setNoPerfil] = useState<boolean>();
   const [erro, setErro] = useState<string | null>(null);
   const salvando = useRef(false);
-  const mostraNoPerfil = noPerfil ?? favoritos.includes(livro.id);
-  const cheio = !mostraNoPerfil && favoritos.length >= 6;
   const mexeu = v !== partida;
 
   // o que ainda não foi salvo fica guardado neste aparelho
@@ -182,10 +178,6 @@ function Ficha({ livro, salvo, vinculos, semClubes, contexto, terminou, voltar }
     } finally {
       setTimeout(() => pausarCelebracoes(false), 50);
     }
-    const id = base.id;
-    const atuais = usePerfil.getState().favoritos;
-    if (atuais.includes(id) && (!v.favorito ? daEstante.favorito : noPerfil === false)) atualizar({ favoritos: atuais.filter((x) => x !== id) });
-    else if (v.favorito && noPerfil && atuais.length < 6 && !atuais.includes(id)) atualizar({ favoritos: [...atuais, id] });
 
     // 2. depois o clube recebe a cópia; se falhar, nada do que é seu se perde
     try {
@@ -206,7 +198,7 @@ function Ficha({ livro, salvo, vinculos, semClubes, contexto, terminou, voltar }
     guardarRespostas(livro.id);
     // o formulário já salvo sai do caminho, para o voltar não reabrir a ficha
     tirarDoCaminho(window.location.pathname + window.location.search);
-    router.push(contexto ? voltar : `/livro/${id}`);
+    router.push(contexto ? voltar : `/livro/${base.id}`);
   }
 
   return (
@@ -237,12 +229,6 @@ function Ficha({ livro, salvo, vinculos, semClubes, contexto, terminou, voltar }
         onMudar={setV}
         datas={parou ? "parei" : "terminei"}
         anotacoes={(salvo?.trechos ?? []).filter((t) => !t.naFicha)}
-        aoFavoritar={
-          <label className="mt-1 flex min-h-11 items-center gap-2.5 text-[13px] text-cinza">
-            <input type="checkbox" checked={mostraNoPerfil} disabled={cheio} onChange={(e) => setNoPerfil(e.target.checked)} className="size-5 accent-bordo" />
-            {cheio ? "Seu perfil já mostra 6 favoritos" : "Mostrar entre os favoritos do perfil"}
-          </label>
-        }
       >
         {vinculos.length > 0 ? <p className="mb-2 text-[13px] font-semibold text-cinza">Onde minha ficha aparece</p> : null}
         {vinculos.map(({l, nome, perguntas}) => <ParteDaFicha key={l.id} nome={`Clube · ${nome}`} aberta>

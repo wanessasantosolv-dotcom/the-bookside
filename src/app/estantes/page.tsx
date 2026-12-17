@@ -110,7 +110,7 @@ export default function EstantesPage() {
 
   const estantes = todasAsEstantes(proprias ?? []);
   const fixa = (id: string) => estantes.find((e) => e.id === id)!;
-  const favoritos = (idsFavoritos ?? []).map((id) => livros.find((l) => l.id === id)).filter((l): l is LivroSalvo => !!l);
+  const favoritos = livros.filter(l => !!l.amei || (idsFavoritos ?? []).includes(l.id));
   const ano = new Date().getFullYear();
   const lidos = livrosDaEstante(fixa("lidos"), livros);
 
@@ -126,7 +126,7 @@ export default function EstantesPage() {
       info: emPausa ? `${emPausa} dando um tempo` : undefined,
       estante: fixa("lendo"),
     },
-    { id: "favoritos", nome: "favoritos", livros: favoritos, info: "no seu perfil" },
+    { id: "favoritos", nome: "favoritos", livros: favoritos, info: "livros que você favoritou" },
     {
       id: "lidos",
       nome: "lidos",
@@ -141,7 +141,7 @@ export default function EstantesPage() {
   const menuDe = (b: Bloco) => {
     const acoes: AcaoDoMenu[] =
       b.id === "favoritos"
-        ? [{ tipo: "link", nome: "escolher favoritos", href: "/perfil/favoritos" }]
+        ? [{ tipo: "link", nome: "escolher destaques do perfil", href: "/perfil/favoritos" }]
         : [{ tipo: "link", nome: "adicionar livro", href: b.id === "todos" || b.estante?.acervo ? "/buscar" : `/buscar?estante=${b.id}` }];
     acoes.push({ tipo: "botao", nome: "personalizar", onClick: () => setEditor(b.id) });
     return <MenuDeAcoes semTexto rotulo={`gerenciar ${b.nome}`} acoes={acoes} />;

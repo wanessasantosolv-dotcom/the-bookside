@@ -2,25 +2,16 @@
 
 import { Carregamento } from "@/components/ui/EstadoVisual";
 import { Titulo } from "@/components/ui/Titulo";
-import { livroNaEstante } from "@/lib/identidade-livro";
-import { celebrar } from "@/lib/celebrar";
 
 import { Voltar } from "@/components/Voltar";
 import { TelaApp } from "@/components/AppShell";
 import { useMemo, useState } from "react";
 import { CapaLivro } from "@/components/CapaLivro";
-import { CadastroManual } from "@/components/clube/CadastroManual";
 import { useHidratado } from "@/components/PerfilHidratacao";
-import {
-  dadosDoTermino,
-  PerguntaTermino,
-  type Termino,
-} from "@/components/PerguntaTermino";
-import { useBuscaLivros, type LivroBusca } from "@/lib/catalogo";
 import { corDoLivro } from "@/lib/cores";
 import { useVoltar } from "@/lib/navegacao";
-import { usePerfil, type LivroSalvo } from "@/lib/perfil-store";
-import { semPublicar } from "@/lib/social";
+import { usePerfil, livroFavoritado, type LivroSalvo } from "@/lib/perfil-store";
+import Link from "next/link";
 import { tituloLimpo } from "@/lib/titulo-limpo";
 
 const MAXIMO = 6;
@@ -31,25 +22,22 @@ const semAcento = (t: string) =>
     .replace(/[̀-ͯ]/g, "")
     .toLowerCase();
 
-/** Escolher os até 4 favoritos do perfil — uma tela só deles, separada da edição do perfil. */
+/** Escolher até 6 favoritos para o perfil — uma tela só deles, separada da edição do perfil. */
 function Escolha({ inicial }: { inicial: string[] }) {
   const voltar = useVoltar("/perfil");
   const livros = usePerfil((s) => s.livros);
   const atualizar = usePerfil((s) => s.atualizar);
-  const editarLivro = usePerfil((s) => s.editarLivro);
-  const [escolhidos, setEscolhidos] = useState(inicial);
+  const destaques = usePerfil((s) => s.favoritos);
+  const [escolhidos, setEscolhidos] = useState(() => inicial.filter(id => livros.some(l => l.id === id)).slice(0, MAXIMO));
   const [termo, setTermo] = useState("");
-  const [deFora, setDeFora] = useState<LivroBusca | null>(null);
-  const [cadastrar, setCadastrar] = useState(false);
   const [salvo, setSalvo] = useState(false);
   const cheio = escolhidos.length >= MAXIMO;
-  const busca = useBuscaLivros(termo, { sugerir: false });
   const limpo = semAcento(termo.trim());
 
   // lidos primeiro (os mais recentes antes), depois o resto da estante
   const estante = useMemo(() => {
     const peso = (l: LivroSalvo) => (l.status === "lido" ? 0 : 1);
-    return [...livros]
+    return livros.filter(l => livroFavoritado(l, destaques))
       .sort(
         (a, b) =>
           peso(a) - peso(b) ||
@@ -60,18 +48,10 @@ function Escolha({ inicial }: { inicial: string[] }) {
       .filter(
         (l) => !limpo || semAcento(`${tituloLimpo(l.titulo)} ${l.autor}`).includes(limpo),
       );
-  }, [livros, limpo]);
-
-  const naEstante = new Set(livros.map((l) => l.id));
-  const daInternet =
-    limpo.length >= 2 && busca.estado !== "sugestoes"
-      ? busca.resultados.filter((l) => !naEstante.has(l.id)).slice(0, 8)
-      : [];
+  }, [livros, limpo, destaques]);
 
   function alternar(id: string) {
     setSalvo(false);
-    if (!escolhidos.includes(id) && escolhidos.length < MAXIMO)
-      celebrar({ tipo: "favorito", titulo: "favorito", livroId: id });
     setEscolhidos((e) =>
       e.includes(id)
         ? e.filter((x) => x !== id)
@@ -81,31 +61,8 @@ function Escolha({ inicial }: { inicial: string[] }) {
     );
   }
 
-  /** livro que não estava na estante: entra como lido (sem virar novidade no feed) e já vira favorito */
-  function adicionarLido(l: LivroBusca, termino: Termino) {
-    semPublicar(() =>
-      editarLivro(
-        { id: l.id, titulo: l.titulo, autor: l.autor, capa: l.capa },
-        {
-          status: "lido",
-          ...dadosDoTermino(termino),
-          paginas: l.paginas,
-          paginaAtual: l.paginas,
-          genero: l.genero,
-          sinopse: l.sinopse,
-        },
-      ),
-    );
-    const id = livroNaEstante(usePerfil.getState().livros, l)?.id;
-    if (!cheio && id) setEscolhidos((e) => [...new Set([...e, id])]);
-    setSalvo(false);
-    setDeFora(null);
-    setCadastrar(false);
-    setTermo("");
-  }
-
   function salvar() {
-    atualizar({ favoritos: escolhidos });
+    atualizar({ favoritos: escolhidos.filter(id => livros.some(l => l.id === id && livroFavoritado(l, destaques))).slice(0, MAXIMO) });
     setSalvo(true);
     voltar.ir();
   }
@@ -126,11 +83,10 @@ function Escolha({ inicial }: { inicial: string[] }) {
 
         <div className="animate-subir px-6 pt-4 lg:px-0">
           <Titulo nivel="tela">
-            seus favoritos
+            destaques do perfil
           </Titulo>
           <p className="mt-2 font-accent text-[15px] italic text-cinza">
-            de 4 a 6 livros que contam quem você é. eles ficam em destaque no seu
-            perfil.
+            escolha até 6 dos seus favoritos para mostrar na carteirinha. seus outros favoritos continuam na estante.
           </p>
 
           {/* os 6 lugares */}
@@ -150,7 +106,7 @@ function Escolha({ inicial }: { inicial: string[] }) {
                       <button
                         type="button"
                         onClick={() => alternar(l.id)}
-                        aria-label={`tirar ${tituloLimpo(l.titulo)} dos favoritos`}
+                        aria-label={`tirar ${tituloLimpo(l.titulo)} dos destaques`}
                         className="absolute -top-2 -right-2 flex size-7 items-center justify-center rounded-full border-2 border-creme bg-bordo text-sm leading-none text-creme"
                       >
                         ×
@@ -175,7 +131,7 @@ function Escolha({ inicial }: { inicial: string[] }) {
 
           <label className="mt-6 block">
             <span className="mb-1.5 block text-[11px] font-semibold tracking-[.12em] text-bordo uppercase">
-              procurar um livro
+              procurar nos favoritos
             </span>
             <span className="flex h-12 items-center gap-2 rounded-[12px] border border-bege bg-creme-quente px-4 focus-within:border-bordo focus-within:ring-1 focus-within:ring-bordo lg:rounded-[4px]">
               <svg
@@ -196,7 +152,7 @@ function Escolha({ inicial }: { inicial: string[] }) {
                 type="search"
                 value={termo}
                 onChange={(e) => setTermo(e.target.value)}
-                placeholder="na sua estante ou em qualquer lugar"
+                placeholder="título ou autor"
                 autoComplete="off"
                 className="w-full min-w-0 bg-transparent text-[15px] outline-none focus-visible:outline-none"
               />
@@ -208,7 +164,7 @@ function Escolha({ inicial }: { inicial: string[] }) {
           {estante.length ? (
             <fieldset>
               <legend className="mb-3 text-[11px] font-semibold tracking-[.12em] text-cinza uppercase">
-                {limpo ? "na sua estante" : "da sua estante"}
+                seus favoritos
               </legend>
               <div className="grid grid-cols-3 gap-x-3 gap-y-4 sm:grid-cols-4 sm:gap-x-4">
                 {estante.map((l) => {
@@ -260,84 +216,15 @@ function Escolha({ inicial }: { inicial: string[] }) {
             </fieldset>
           ) : limpo ? (
             <p className="font-accent text-sm italic text-cinza">
-              esse livro não está na sua estante.
+              nenhum favorito encontrado.
             </p>
           ) : (
             <p className="font-accent text-[15px] italic text-cinza">
-              sua estante ainda está vazia — procure acima um livro que você já
-              leu.
+              você ainda não favoritou livros. toque no coração de um livro para adicioná-lo aos favoritos.
             </p>
           )}
 
-          {limpo.length >= 2 ? (
-            <section className="mt-8" aria-live="polite">
-              <h2 className="text-[11px] font-semibold tracking-[.12em] text-cinza uppercase">
-                esqueceu de marcar como lido?
-              </h2>
-              <p className="mt-1 font-accent text-sm italic text-cinza">
-                escolha o livro: ele entra nos seus lidos e já vira favorito.
-              </p>
-              {busca.estado === "carregando" ? (
-                <Carregamento texto="buscando livros…"/>
-              ) : (
-                <ul className="mt-3 divide-y divide-linha/70 rounded-[12px] border border-linha lg:rounded-[4px]">
-                  {daInternet.map((l) => (
-                    <li key={l.id}>
-                      <button
-                        type="button"
-                        onClick={() => setDeFora(l)}
-                        className="flex w-full items-center gap-3 px-3 py-2.5 text-left hover:bg-rosa-fundo/50"
-                      >
-                        <CapaLivro
-                          titulo={tituloLimpo(l.titulo)}
-                          capa={l.capa}
-                          cor={l.cor}
-                          className="w-9 flex-none [&>span:last-child]:hidden"
-                        />
-                        <span className="min-w-0 flex-1">
-                          <span className="block truncate text-sm font-semibold">
-                            {tituloLimpo(l.titulo)}
-                          </span>
-                          <span className="block truncate text-xs text-cinza">
-                            {l.autor}
-                          </span>
-                        </span>
-                        <span className="flex-none text-xs font-semibold text-bordo">
-                          + já li
-                        </span>
-                      </button>
-                    </li>
-                  ))}
-                  {!daInternet.length ? (
-                    <li className="px-4 py-3 font-accent text-sm italic text-cinza">
-                      não achamos esse livro por aí.
-                    </li>
-                  ) : null}
-                  <li>
-                    <button
-                      type="button"
-                      onClick={() => setCadastrar(true)}
-                      className="flex min-h-11 w-full items-center px-4 text-left text-xs font-semibold text-bordo"
-                    >
-                      não achou? cadastrar o livro à mão →
-                    </button>
-                  </li>
-                </ul>
-              )}
-              {cadastrar ? (
-                <div className="mt-4">
-                  <CadastroManual
-                    termoInicial={termo}
-                    onCancelar={() => setCadastrar(false)}
-                    onCadastrar={(l) => {
-                      setCadastrar(false);
-                      setDeFora(l);
-                    }}
-                  />
-                </div>
-              ) : null}
-            </section>
-          ) : null}
+          <Link href="/estantes/favoritos" className="mt-5 inline-flex min-h-11 items-center text-sm font-semibold text-bordo">ver estante de favoritos →</Link>
         </div>
 
         <footer className="sticky bottom-0 bg-gradient-to-t from-creme from-70% to-transparent px-6 pt-4 pb-[max(24px,env(safe-area-inset-bottom))] lg:px-0">
@@ -346,20 +233,11 @@ function Escolha({ inicial }: { inicial: string[] }) {
             onClick={salvar}
             className="h-12 w-full rounded-pill bg-bordo text-sm font-semibold text-creme hover:bg-bordo-suave sm:ml-auto sm:block sm:w-auto sm:min-w-[240px] sm:px-8"
           >
-            {salvo ? "salvo ✓" : "salvar favoritos"}
+            {salvo ? "salvo ✓" : "salvar destaques"}
           </button>
         </footer>
       </div>
 
-      {deFora ? (
-        <PerguntaTermino
-          titulo={deFora.titulo}
-          autor={deFora.autor}
-          capa={deFora.capa}
-          onCancelar={() => setDeFora(null)}
-          onConfirmar={(t) => adicionarLido(deFora, t)}
-        />
-      ) : null}
     </TelaApp>
   );
 }
@@ -367,6 +245,6 @@ function Escolha({ inicial }: { inicial: string[] }) {
 export default function FavoritosPage() {
   const hidratado = useHidratado();
   const favoritos = usePerfil((s) => s.favoritos);
-  if (!hidratado) return <TelaApp aba="perfil"><Carregamento painel texto="abrindo seus favoritos…"/></TelaApp>;
+  if (!hidratado) return <TelaApp aba="perfil"><Carregamento painel texto="abrindo seus destaques…"/></TelaApp>;
   return <Escolha inicial={favoritos ?? []} />;
 }

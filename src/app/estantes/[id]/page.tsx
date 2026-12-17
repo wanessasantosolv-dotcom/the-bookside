@@ -253,7 +253,7 @@ export default function EstanteAbertaPage() {
     estante.id === "todos"
       ? [...livros].sort((a, b) => (b.adicionadoEm ?? "").localeCompare(a.adicionadoEm ?? ""))
       : estante.id === "favoritos"
-        ? (idsFavoritos ?? []).map((f) => livros.find((l) => l.id === f)).filter((l): l is LivroSalvo => !!l)
+        ? livros.filter(l => !!l.amei || (idsFavoritos ?? []).includes(l.id))
         : livrosDaEstante(estante, livros);
   // os anos que aparecem na estante, do mais recente ao mais antigo
   const anos = [
@@ -295,7 +295,7 @@ export default function EstanteAbertaPage() {
       return (dataDoLivro(l) ?? "").startsWith(filtro);
     if (filtro === "sem-data") return !dataDoLivro(l);
     if (filtro === "4mais") return (l.nota ?? 0) >= 4;
-    if (filtro === "amei") return !!l.amei;
+    if (filtro === "amei") return !!l.amei || (idsFavoritos ?? []).includes(l.id);
     return true;
   });
   // o mesmo painel de filtros de todas as estantes: ordem, autor e avaliação
@@ -356,12 +356,12 @@ export default function EstanteAbertaPage() {
           </div>
           <Link
             href={estante.id === "favoritos" ? "/perfil/favoritos" : estante.id === "todos" ? "/buscar" : estante.propria ? `/estantes/${estante.id}/adicionar` : `/buscar?estante=${estante.id}`}
-            aria-label={estante.id === "favoritos" ? "escolher favoritos" : `adicionar livro em ${estante.nome}`}
+            aria-label={estante.id === "favoritos" ? "escolher destaques do perfil" : `adicionar livro em ${estante.nome}`}
             className="flex h-9 flex-none items-center gap-1 rounded-pill bg-bordo px-4 text-[13px] font-semibold text-creme hover:bg-bordo-suave"
           >
             <span aria-hidden className="text-[16px] leading-none">+</span>
-            <span className="sm:hidden">{estante.id === "favoritos" ? "escolher" : "livro"}</span>
-            <span className="hidden sm:inline">{estante.id === "favoritos" ? "escolher favoritos" : "adicionar livro"}</span>
+            <span className="sm:hidden">{estante.id === "favoritos" ? "destaques" : "livro"}</span>
+            <span className="hidden sm:inline">{estante.id === "favoritos" ? "destaques do perfil" : "adicionar livro"}</span>
           </Link>
           {estante.propria ? (
             <button type="button" aria-label="editar lista" title="editar lista" onClick={() => { setNomeEd(estante.nome); setEditandoLista(true); }} className="grid size-9 flex-none place-items-center rounded-full border border-bordo/30 text-bordo">
@@ -384,12 +384,12 @@ export default function EstanteAbertaPage() {
             </p>
           ) : null}
           <div className="flex items-center gap-2">
-            {(ehLidos||todos.some(l=>l.amei))&&<select aria-label="Filtrar livros" value={filtro} onChange={e=>setFiltro(e.target.value)} className="min-h-10 max-w-[55%] bg-transparent text-sm text-bordo">
+            {(ehLidos||estante.id==="favoritos"||todos.some(l=>l.amei||idsFavoritos.includes(l.id)))&&<select aria-label="Filtrar livros" value={filtro} onChange={e=>setFiltro(e.target.value)} className="min-h-10 max-w-[55%] bg-transparent text-sm text-bordo">
               <option value="todos">Todos os anos</option>
               {anos.map(a=><option key={a} value={a}>{a}</option>)}
-              {temSemData&&ehLidos&&<option value="sem-data">Sem data</option>}
+              {temSemData&&(ehLidos||estante.id==="favoritos")&&<option value="sem-data">Sem data</option>}
               {ehLidos&&<option value="4mais">Nota 4 ou mais</option>}
-              {todos.some(l=>l.amei)&&<option value="amei">Amei</option>}
+              {estante.id!=="favoritos"&&todos.some(l=>l.amei||idsFavoritos.includes(l.id))&&<option value="amei">Favoritos</option>}
               {!!largados.length&&<option value="abandonados">Abandonados</option>}
             </select>}
             <div className="flex-1"/>
@@ -441,7 +441,7 @@ export default function EstanteAbertaPage() {
               <h2 className="mt-2 font-display text-[22px] text-ameixa">
                 {todos.length
                   ? "nenhum livro com esse filtro"
-                  : estante.propria ? "essa lista ainda está vazia" : "essa estante ainda está vazia"}
+                   : estante.id === "favoritos" ? "toque no coração de um livro para favoritar" : estante.propria ? "essa lista ainda está vazia" : "essa estante ainda está vazia"}
               </h2>
               {!todos.length ? (
                 <BotaoLink

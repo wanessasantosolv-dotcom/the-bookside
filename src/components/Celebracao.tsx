@@ -57,7 +57,7 @@ export function Celebracao() {
   }, [atual, fechar, pequeno, breve]);
 
   if (!atual || typeof document === "undefined") return null;
-  if (pequeno) return createPortal(<div className={`${css.mini} celebra-cartao`} role="status" key={atual.id}><EstrelaFesta className="size-4 shrink-0" />{atual.tipo === "amei" ? "livro amado!" : "favorito selecionado!"}</div>, document.body);
+  if (pequeno) return createPortal(<div className={`${css.mini} celebra-cartao`} role="status" key={atual.id}><EstrelaFesta className="size-4 shrink-0" />livro favoritado!</div>, document.body);
 
   if (breve) {
     const pct = atual.percentual;

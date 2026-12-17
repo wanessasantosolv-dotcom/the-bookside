@@ -93,7 +93,7 @@ export function paraLivro(v: ValoresDaFicha, atual: LivroSalvo | undefined, inic
   const mudouFim = v.quando !== inicial.quando || v.fim !== inicial.fim;
   return {
     nota: notaFinal(v) || undefined,
-    amei: v.favorito || undefined,
+    amei: v.favorito,
     sensacoes: v.sensacoes.length ? v.sensacoes : undefined,
     resenha: v.texto.trim() || undefined,
     resenhaSpoiler: (v.texto.trim() && v.spoiler) || undefined,

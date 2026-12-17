@@ -87,7 +87,7 @@ export type LivroSalvo = {
   possuido?: boolean;
   /** emprestado a alguém: nome e dia do empréstimo (AAAA-MM-DD) */
   emprestado?: { para: string; em: string };
-  /** o coraçãozinho de "amei" (diferente dos 4 favoritos do perfil) */
+  /** favorito do livro (campo legado amei, preservado para compatibilidade) */
   amei?: boolean;
   notas?: NotasDetalhe;
   resenha?: string;
@@ -215,7 +215,7 @@ export type Perfil = {
   estante: EscolhaEstante;
   gostos: string[];
   livros: LivroSalvo[];
-  /** ids dos até 4 livros em destaque no perfil */
+  /** ids de até 6 favoritos escolhidos para a carteirinha; não é a lista de todos os favoritos */
   favoritos: string[];
   /** estantes criadas pela pessoa (além de lidos, lendo e quero ler) */
   estantesProprias: EstantePropria[];
@@ -275,6 +275,11 @@ export type Perfil = {
   /** livros em que a pessoa tocou "passar" no descobrir (títulos normalizados): não voltam, em nenhum aparelho */
   passados: string[];
 };
+
+/** A seleção antiga do perfil também conta como favorito, sem perder os dados históricos. */
+export function livroFavoritado(livro: Pick<LivroSalvo, "id" | "amei">, destaques: readonly string[] = []) {
+  return !!livro.amei || destaques.includes(livro.id);
+}
 
 type Acoes = {
   atualizar: (dados: Partial<Perfil>) => void;
@@ -404,7 +409,18 @@ export const usePerfil = create<Perfil & Acoes>()(
   persist(
     (set, get) => ({
       ...perfilInicial,
-      atualizar: (dados) => { if ("meta" in dados) acao(); set(dados); },
+      atualizar: (dados) => {
+        if ("meta" in dados) acao();
+        if (!dados.favoritos) return set(dados);
+        set((s) => {
+          // Ao trocar destaques antigos, os livros continuam favoritos.
+          const ids = new Set([...(s.favoritos ?? []), ...dados.favoritos!]);
+          const livros = dados.livros ?? s.livros;
+          const agora = new Date().toISOString();
+          const precisaMigrar = livros.some(l => ids.has(l.id) && !l.amei);
+          return { ...dados, ...(precisaMigrar ? { livros: livros.map(l => ids.has(l.id) && !l.amei ? { ...l, amei: true, atualizadoEm: agora } : l) } : {}) };
+        });
+      },
       alternarGosto: (gosto) =>
         set((s) => ({
           gostos: s.gostos.includes(gosto)
@@ -423,6 +439,7 @@ export const usePerfil = create<Perfil & Acoes>()(
                   atualizadoEm: new Date().toISOString(),
                 },
               ],
+          favoritos: s.livros.some(l => l.id === livro.id) ? s.favoritos.filter(f => f !== livro.id) : s.favoritos,
           removidos: s.livros.some((l) => l.id === livro.id)
             ? tirarDaLista(s.removidos, livro.id)
             : (s.removidos ?? []).filter((r) => r.id !== livro.id),
@@ -488,6 +505,7 @@ export const usePerfil = create<Perfil & Acoes>()(
               ? s.livros.map((l) => (l.id === id ? novo : l))
               : [...s.livros, novo],
             removidos: (s.removidos ?? []).filter((r) => r.id !== id),
+            ...(dados.amei === false ? { favoritos: s.favoritos.filter(f => f !== id) } : {}),
           };
         }),
       unirLivros: (primario, duplicado) => set((s) => {

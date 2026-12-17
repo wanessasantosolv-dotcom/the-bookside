@@ -8,7 +8,6 @@ import { adicionarNaLista, tirarDaLista } from "@/lib/listas";
 import { usePerfil, type LivroSalvo, type StatusLivro } from "@/lib/perfil-store";
 
 const ORDEM_STATUS: StatusLivro[] = ["lendo", "lido", "quero", "pausado", "abandonado"];
-const LIMITE_FAVORITOS = 6;
 const agora = () => new Date().toISOString();
 
 /** janelinha de confirmação no estilo do app */
@@ -58,7 +57,6 @@ export const correcaoDeLido = (l: LivroSalvo): Partial<LivroSalvo> => ({ releitu
 export function useAcoesDoLivro() {
   const proprias = usePerfil((s) => s.estantesProprias);
   const idsFavoritos = usePerfil((s) => s.favoritos);
-  const atualizar = usePerfil((s) => s.atualizar);
   const editarLivro = usePerfil((s) => s.editarLivro);
   const removerLivro = usePerfil((s) => s.removerLivro);
   const [removendo, setRemovendo] = useState<LivroSalvo | null>(null);
@@ -83,7 +81,7 @@ export function useAcoesDoLivro() {
 
   const acoesDoLivro = (l: LivroSalvo): AcaoDoMenu[] => {
     const favs = idsFavoritos ?? [];
-    const fav = favs.includes(l.id);
+    const fav = !!l.amei || favs.includes(l.id);
     return [
       { tipo: "link", nome: "abrir ficha", href: `/livro/${l.id}` },
       ...(statusDe(l) === "lendo" && !l.soNaLista ? [{ tipo: "link" as const, nome: "atualizar progresso", href: `/livro/${l.id}/progresso` }] : []),
@@ -102,15 +100,11 @@ export function useAcoesDoLivro() {
           editarLivro(base(l), { estantes: [...(l.estantes ?? []), e.id] });
         },
       })),
-      ...(fav || favs.length < LIMITE_FAVORITOS
-        ? [
-            {
-              tipo: "botao" as const,
-              nome: fav ? "tirar dos favoritos" : "favoritar",
-              onClick: () => atualizar({ favoritos: fav ? favs.filter((x) => x !== l.id) : [...favs, l.id] }),
-            },
-          ]
-        : []),
+      {
+        tipo: "botao" as const,
+        nome: fav ? "tirar dos favoritos" : "favoritar",
+        onClick: () => editarLivro(base(l), { amei: !fav, ...(l.soNaLista ? { status: l.status ?? "quero" } : {}) }),
+      },
       ...(!l.soNaLista && !l.emprestado ? [{ tipo: "botao" as const, nome: l.possuido ? "desmarcar como meu exemplar" : "marcar como meu exemplar", onClick: () => editarLivro(base(l), { possuido: !l.possuido }) }] : []),
       { tipo: "botao", nome: "remover da biblioteca", perigo: true, onClick: () => setRemovendo(l) },
     ];

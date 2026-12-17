@@ -273,6 +273,7 @@ export default function LivroPage() {
   const daBusca = encontrado as typeof encontrado & { idioma?: string; isbn?: string };
   const livro = {
     ...encontrado,
+    amei: !!encontrado.amei || favoritos.includes(encontrado.id),
     capa: capaEncontrada,
     idioma: daBusca.idioma,
     isbn: daBusca.isbn,
@@ -388,8 +389,8 @@ export default function LivroPage() {
   }
 
   function alternarAmei() {
-    editarLivro(base, { status: livro!.status ?? "lido", amei: !livro!.amei });
-    if (!livro!.amei) celebrar({ tipo: "amei", titulo: livro!.titulo });
+    editarLivro(base, { ...(salvo ? {} : { status: "quero" as const }), amei: !livro!.amei });
+    if (!livro!.amei) celebrar({ tipo: "favorito", titulo: livro!.titulo });
   }
 
   const biblio = [

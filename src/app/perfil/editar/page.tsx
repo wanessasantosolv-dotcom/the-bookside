@@ -385,7 +385,7 @@ function FavoritosAqui() {
   const porId = new Map(livros.map((l) => [l.id, l]));
   const escolhidos = favoritos.filter((id) => porId.has(id));
   const limpo = semAcentoE(termo.trim());
-  const lista = [...livros]
+  const lista = livros.filter(l => l.amei || favoritos.includes(l.id))
     .sort((a, b) => Number(b.status === "lido") - Number(a.status === "lido") || (b.lidoEm ?? b.adicionadoEm ?? "").localeCompare(a.lidoEm ?? a.adicionadoEm ?? ""))
     .filter((l) => !limpo || semAcentoE(`${tituloLimpo(l.titulo)} ${l.autor}`).includes(limpo))
     .slice(0, 40);
@@ -394,7 +394,7 @@ function FavoritosAqui() {
   return (
     <div className="py-3.5">
       <div className="flex items-center justify-between gap-3">
-        <p className="text-[14px] font-semibold text-ameixa">livros favoritos <span className="font-normal text-cinza">· {escolhidos.length} de {MAX}</span></p>
+        <p className="text-[14px] font-semibold text-ameixa">destaques do perfil <span className="font-normal text-cinza">· {escolhidos.length} de {MAX}</span></p>
         <button type="button" aria-expanded={aberto} onClick={() => setAberto((v) => !v)} className="min-h-9 text-[13px] font-semibold text-bordo">{aberto ? "pronto" : "escolher"}</button>
       </div>
       {escolhidos.length ? (
@@ -403,7 +403,7 @@ function FavoritosAqui() {
             const livro = porId.get(id)!;
             return (
               <li key={id} className="w-[64px] min-w-0 sm:w-[76px]">
-                <button type="button" onClick={() => alternar(id)} aria-label={`tirar ${tituloLimpo(livro.titulo)} dos favoritos`} title={tituloLimpo(livro.titulo)} className="block w-full rounded-[5px] text-left focus-visible:outline-2 focus-visible:outline-bordo">
+                <button type="button" onClick={() => alternar(id)} aria-label={`tirar ${tituloLimpo(livro.titulo)} dos destaques`} title={tituloLimpo(livro.titulo)} className="block w-full rounded-[5px] text-left focus-visible:outline-2 focus-visible:outline-bordo">
                   <div className="relative">
                     <CapaLivro titulo={tituloLimpo(livro.titulo)} capa={livro.capa} cor={corDoLivro(id)} className="w-full" />
                     <span aria-hidden className="absolute -top-1 -right-1 grid size-6 place-items-center rounded-full border border-creme bg-bordo text-[16px] leading-none text-creme">×</span>
@@ -417,7 +417,7 @@ function FavoritosAqui() {
       ) : null}
       {aberto ? (
         <div className="mt-3">
-          <input type="search" value={termo} onChange={(e) => setTermo(e.target.value)} placeholder="procurar na sua estante" aria-label="procurar na sua estante" className="h-10 w-full rounded-pill border border-linha bg-creme px-4 text-[16px] outline-none focus:border-bordo" />
+          <input type="search" value={termo} onChange={(e) => setTermo(e.target.value)} placeholder="procurar nos seus favoritos" aria-label="procurar nos seus favoritos" className="h-10 w-full rounded-pill border border-linha bg-creme px-4 text-[16px] outline-none focus:border-bordo" />
           <ul className="mt-2 max-h-64 divide-y divide-linha overflow-y-auto rounded-2xl bg-creme">
             {lista.length ? lista.map((l) => {
               const on = escolhidos.includes(l.id);
@@ -431,7 +431,7 @@ function FavoritosAqui() {
                   </button>
                 </li>
               );
-            }) : <li className="px-3.5 py-4 text-[13px] text-cinza">nenhum livro da sua estante com esse nome.</li>}
+            }) : <li className="px-3.5 py-4 text-[13px] text-cinza">nenhum favorito encontrado.</li>}
           </ul>
         </div>
       ) : null}
