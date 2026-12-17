@@ -397,16 +397,24 @@ export function BibliotecaDoGato() {
   const inicioEstante = paginaEstante * porPagina;
   const livrosDaVez = achados.slice(inicioEstante, inicioEstante + porPagina);
   const escolherLivro = (id: string) => { setAtual(id); setFechada(false); };
+  // a conversa em balões: a sua última resposta à direita, e o gato (com o rostinho dele) à esquerda
+  const ultima = fase === "pergunta" ? escolhas.at(-1)?.rotulo : undefined;
   const falaDoLivreiro = roteiro.length ? (
-    <div key={`${fase}-${passo}-${fala}`} className={styles.fala}>
-      {fase === "pergunta" ? (
-        <>
-          {fala ? <p className={styles.reacao}>{fala}</p> : null}
-          <p className={styles.pergunta}>{pergunta?.texto}</p>
-        </>
-      ) : (
-        <p className={fala.length > 60 ? styles.reacao : styles.pergunta}>{fala}</p>
-      )}
+    <div key={`${fase}-${passo}-${fala}`} className={styles.conversa}>
+      {ultima ? <p className={styles.minhaFala}>{ultima.toLowerCase()}</p> : null}
+      <div className={styles.falaDoGato}>
+        <span aria-hidden className={styles.rostinho} />
+        <div className={styles.fala}>
+          {fase === "pergunta" ? (
+            <>
+              {fala ? <p className={styles.reacao}>{fala}</p> : null}
+              <p className={styles.pergunta}>{pergunta?.texto}</p>
+            </>
+          ) : (
+            <p className={fala.length > 60 ? styles.reacao : styles.pergunta}>{fala}</p>
+          )}
+        </div>
+      </div>
     </div>
   ) : null;
   const prefixo = desktop ? "/biblioteca/sala-granulada-" : "/biblioteca/sala-mobile-granulada-";
