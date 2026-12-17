@@ -198,6 +198,28 @@ const ITENS: Item[] = [
     arte: <div className="h-full w-full bg-[#E7EBF8] pt-2"><EstanteDeCasa compacta /></div>,
   },
   {
+    id: "publica", href: "/juntos#publicas", titulo: "Leituras públicas", texto: "Entre numa leitura aberta de um livro da sua lista ou abra a sua para outros leitores participarem.", cta: "ver leituras abertas",
+    fundo: "linear-gradient(160deg,#1E4A4F,#2F7A74)",
+    arte: (
+      <div aria-hidden className="relative h-full w-full bg-[#E4F0EC]">
+        <div className="absolute top-2.5 left-3 flex w-[66%] -rotate-2 gap-2.5 rounded-[14px] bg-white p-2.5 shadow-[0_10px_18px_-10px_rgba(20,60,60,.5)]">
+          <span className="h-[86px] w-[58px] flex-none rounded-[4px] bg-[linear-gradient(160deg,#C94F6D,#75132C)] shadow-sm"><i className="mx-auto mt-3 block h-[3px] w-8 rounded-full bg-white/70" /><i className="mx-auto mt-1 block h-[3px] w-6 rounded-full bg-white/50" /></span>
+          <div className="min-w-0 pt-0.5">
+            <span className="inline-block rounded-full bg-[#D7ECE5] px-2 py-0.5 text-[9px] font-bold text-[#1E4A4F]">aberta ✦</span>
+            <p className="mt-1 text-[11px] leading-tight font-bold text-[#3b0716]">leitura de dezembro</p>
+            <p className="mt-0.5 text-[9.5px] font-semibold text-[#7a6670]">dia 20 · sem spoiler</p>
+            <div className="mt-1.5 h-1 rounded-full bg-[#E6EEEA]"><div className="h-full w-1/2 origin-left animate-[cresce_1.1s_.3s_ease-out_both] rounded-full bg-[#2F7A74]" /></div>
+            <p className="mt-0.5 text-[9px] font-bold text-[#2F7A74]">4 de 8 vagas</p>
+          </div>
+        </div>
+        <div className="absolute right-2.5 bottom-2 flex animate-[pop_.5s_.6s_both] items-center gap-1.5 rounded-full bg-white py-1 pr-1 pl-2 shadow-md">
+          <span className="flex">{["#6C8FC9", "#C07A4C", "#8A5CB0", "#52664e"].map((c, k) => <i key={c} className="grid size-5 place-items-center rounded-full border-2 border-white text-[8px] font-bold text-white not-italic" style={{ background: c, marginLeft: k ? -6 : 0 }}>{"LBRJ"[k]}</i>)}</span>
+          <span className="rounded-full bg-[#2F7A74] px-2.5 py-1 text-[10px] font-bold text-white">entrar</span>
+        </div>
+      </div>
+    ),
+  },
+  {
     id: "livreiro", href: "/descobrir/biblioteca", titulo: "Peça ao livreiro", texto: "Diga o que quer sentir e ele separa a estante certa para você.", cta: "falar com o livreiro",
     fundo: "linear-gradient(160deg,#6E1730,#A4344E)",
     arte: (
@@ -246,7 +268,7 @@ export function Descubra({ className = "" }: { className?: string }) {
   } : CARTA;
   const poucos = livros.length < 4;
   // claros e escuros se alternam, e cores parecidas (o azul da jornada e o índigo do ritmo, os vinhos) ficam longe
-  const ORDEM = ["importar", "carta", "foco", "jornada", "comunidade", "livreiro", "caderno", "ritmo", "exemplar", "juntos", "desafios"];
+  const ORDEM = ["importar", "carta", "foco", "jornada", "comunidade", "livreiro", "caderno", "ritmo", "exemplar", "publica", "desafios", "juntos"];
   const lista = [...(poucos ? [IMPORTAR] : []), carta, ...ITENS, RITMO, ...(semDesafioAtivo ? [DESAFIOS] : [])]
     .filter((i) => !fechados.includes(i.id))
     .sort((x, y) => (ORDEM.indexOf(x.id) + 1 || 99) - (ORDEM.indexOf(y.id) + 1 || 99));

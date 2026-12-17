@@ -4,7 +4,7 @@ import { Carregamento } from "@/components/ui/EstadoVisual";
 import { FileiraLeituras } from "./FileiraLeituras";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { CapaAuto } from "@/components/CapaAuto";
 import { Titulo } from "@/components/ui/Titulo";
 import { entrarNaLeituraPublica, leiturasPublicas, type LeituraPublica } from "@/lib/lerjunto";
@@ -26,6 +26,10 @@ export function LeiturasPublicas() {
   const [entrando, setEntrando] = useState<string | null>(null);
   const [erro, setErro] = useState("");
   const [expandida, setExpandida] = useState(false);
+  // vindo do card "Leituras públicas" do início: rola até aqui
+  useEffect(() => {
+    if (location.hash === "#publicas") requestAnimationFrame(() => document.getElementById("publicas")?.scrollIntoView({ behavior: "smooth", block: "start" }));
+  }, []);
   const quero = livros.filter((l) => l.status === "quero");
   const desejados = new Set(quero.map(chave));
   const ids = new Set(quero.map((l) => l.id));
@@ -52,7 +56,7 @@ export function LeiturasPublicas() {
   }
 
   return (
-    <section className="min-w-0" aria-labelledby="leituras-publicas">
+    <section id="publicas" className="min-w-0 scroll-mt-24" aria-labelledby="leituras-publicas">
       <div className="mb-2 flex min-h-9 items-center justify-between gap-2">
         <Titulo id="leituras-publicas" nivel="sub">leituras públicas</Titulo>
         <Link href="/co-read/novo?publica=1" className="flex min-h-11 items-center text-[13px] font-bold text-bordo">abrir leitura</Link>
