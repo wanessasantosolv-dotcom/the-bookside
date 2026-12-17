@@ -106,7 +106,7 @@ const ITENS: Item[] = [
     fundo: "linear-gradient(160deg,#F8D9A4,#F4B8A0)", claro: true,
     arte: (
       <div className="flex h-full w-full items-center justify-center">
-        <Image src="/brand/gato-lendo-livros-coloridos.webp" alt="" width={512} height={468} unoptimized className="h-full w-auto max-w-full object-contain" />
+        <Image src="/brand/gato-lendo-livro-manteiga.webp" alt="" width={512} height={468} unoptimized className="h-full w-auto max-w-full object-contain" />
       </div>
     ),
   },
