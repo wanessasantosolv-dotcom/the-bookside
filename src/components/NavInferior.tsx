@@ -56,7 +56,7 @@ function Item({ a, on }: { a: (typeof ITENS_DA_BARRA)[number]; on: boolean }) {
       className={`relative grid h-11 min-w-0 flex-1 place-items-center rounded-full transition-colors ${on ? "bg-white/60 text-[#711427] shadow-[0_1px_4px_rgba(56,30,37,.15),inset_0_1px_0_rgba(255,255,255,.9)] [html[data-modo=escuro]_&]:bg-[#FBDB91] [html[data-modo=escuro]_&]:text-[#0F0E0C]" : "text-cinza hover:bg-papel hover:text-ameixa [html[data-modo=escuro]_&]:text-[#C9C1AE]"}`}
     >
       {a.icone ? (
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={on ? 2 : 1.6} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
           {a.icone}
         </svg>
       ) : (
