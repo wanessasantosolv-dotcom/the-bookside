@@ -408,6 +408,7 @@ export function PerfilEditorial({
                   {[{r:"livros lidos",v:historico.livros},{r:"páginas",v:historico.paginas},{r:"resenhas",v:historico.resenhas}].map(d => <div key={d.r} className="min-w-0"><dt className="text-xs text-[var(--suave)]">{d.r}</dt><dd className="mt-1 font-display text-xl font-semibold tabular-nums">{d.v.toLocaleString("pt-BR")}</dd></div>)}
                 </dl>
               </Secao>
+              {!proprio && p.caderno?.publico ? <Link href={`${base}/caderno`} className="group relative mb-6 flex min-h-[92px] items-center justify-between overflow-hidden rounded-[22px] bg-[linear-gradient(150deg,#BFC8EE,#E6EAFA)] px-5 py-4 text-[#4d1526]"><span><span className="block text-[11px] font-bold tracking-[.12em] uppercase opacity-70">anotações</span><span className="block font-revista text-[24px] leading-[1.05] italic">caderninho de {(p.nome || p.usuario).split(" ")[0].toLowerCase()}</span></span><span className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[#75132C] px-4 text-[13px] font-semibold text-[#FBF2E6]">ver <span aria-hidden>›</span></span></Link> : null}
               <Favoritos favoritos={favoritos} proprio={false} base={base} />
               <UltimasLeituras lidos={lidos.slice(0, 5)} href={`${base}/estantes/lidos`} />
               <Resenhas p={p} onTodas={() => abrir("resenhas")} />

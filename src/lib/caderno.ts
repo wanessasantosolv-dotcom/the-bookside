@@ -172,6 +172,8 @@ export type PreferenciasCaderno = {
   /** cor, letra e posição da etiqueta da capa */
   etiqueta?: { cor?: "creme" | "rosa" | "manteiga" | "azul" | "vinho"; letra?: "serifa" | "manuscrita" | "moderna"; lugar?: "cima" | "meio" | "baixo" };
   capa?: string;
+  /** a pessoa escolheu mostrar o caderninho para quem visita o perfil */
+  publico?: boolean;
   /** o papel de todas as páginas: pautado, quadriculado… e a cor */
   papel?: PapelCaderno;
   /** foto da galeria cobrindo a capa inteira */

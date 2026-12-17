@@ -35,11 +35,11 @@ const pano = (c: CapaCaderno, e?: PreferenciasCaderno["estampa"]): CSSProperties
   return {backgroundColor:c.fundo,backgroundImage:desenho?desenho+","+tecido:e==="quadriculada"?"repeating-linear-gradient(90deg,#ffffff30 0 12px,transparent 12px 24px),repeating-linear-gradient(0deg,#ffffff30 0 12px,transparent 12px 24px),"+tecido:tecido,backgroundBlendMode:desenho?"normal,soft-light":e==="quadriculada"?"normal,normal,soft-light":"soft-light",backgroundSize:desenho?"46px 46px,auto":undefined};
 };
 /** a capa: foto da galeria, se houver, senão cor e estampa */
-const panoCapa = (p: PreferenciasCaderno, c: CapaCaderno = capaDe(p.capa)): CSSProperties =>
+export const panoCapa = (p: PreferenciasCaderno, c: CapaCaderno = capaDe(p.capa)): CSSProperties =>
   p.capaImagem ? { backgroundColor: c.fundo, backgroundImage: `url("${p.capaImagem}")`, backgroundSize: "cover", backgroundPosition: "center" } : pano(c, p.estampa);
 const TAMANHO_NA_CAPA: Record<Colado["tipo"], number> = { estrela: 20, adesivo: 22, fita: 44, bilhete: 38, simbolo: 18, foto: 46, texto: 54 };
 /** o que foi colado por cima da capa; `sel` só existe na tela de edição */
-function ItensCapa({ itens, sel }: { itens?: Colado[]; sel?: string | null }) {
+export function ItensCapa({ itens, sel }: { itens?: Colado[]; sel?: string | null }) {
   return (
     <>
       {(itens ?? []).map((c) => (
@@ -54,8 +54,8 @@ function ItensCapa({ itens, sel }: { itens?: Colado[]; sel?: string | null }) {
 const ETIQUETA_COR = { creme: ["#f9f6ee", "#75132c"], rosa: ["#f6d2de", "#5c1330"], manteiga: ["#fbe9b0", "#5a3a12"], azul: ["#d3dcf2", "#25305a"], vinho: ["#75132c", "#fbeedd"] } as const;
 const ETIQUETA_LETRA = { serifa: "var(--font-fraunces), Georgia, serif", manuscrita: "var(--mao), cursive", moderna: "var(--font-manrope), sans-serif" } as const;
 const ETIQUETA_LUGAR = { cima: "14%", meio: "30%", baixo: "52%" } as const;
-const textoEtiqueta = (prefs: PreferenciasCaderno, ano: string) => ({ nome: prefs.nome?.trim() || "caderno de leitura", sub: prefs.semSubtitulo ? "" : prefs.subtitulo?.trim() || ano });
-function estiloEtiqueta(prefs: PreferenciasCaderno): CSSProperties {
+export const textoEtiqueta = (prefs: PreferenciasCaderno, ano: string) => ({ nome: prefs.nome?.trim() || "caderno de leitura", sub: prefs.semSubtitulo ? "" : prefs.subtitulo?.trim() || ano });
+export function estiloEtiqueta(prefs: PreferenciasCaderno): CSSProperties {
   const e = prefs.etiqueta ?? {};
   const [fundo, cor] = ETIQUETA_COR[e.cor ?? "creme"];
   return { background: fundo, color: cor, fontFamily: ETIQUETA_LETRA[e.letra ?? "serifa"], top: ETIQUETA_LUGAR[e.lugar ?? "meio"] };
@@ -516,7 +516,7 @@ export function Caderno() {
           </button>
           <span className="relative"><button type="button" aria-label="Mais opções do caderno" aria-expanded={menuTopo} onClick={() => setMenuTopo((v) => !v)} className="text-xl leading-none">⋯</button>
             {menuTopo ? <span role="menu" className="absolute right-0 top-full z-30 mt-1 grid min-w-[190px] gap-0.5 rounded-2xl border border-linha bg-creme-quente p-1.5 text-left shadow-[0_10px_24px_#0003]">
-              {([["Ver a capa", () => { setVerCapa(true); setColando(false); }], ["Editar a capa", () => setPainel({ tipo: "personalizar" })], ["Papel das páginas", () => setPainel({ tipo: "papel" })], ["Organizar páginas", () => setPainel({ tipo: "paginas" })]] as const).map(([t, fn]) => <button key={t} type="button" role="menuitem" onClick={() => { setMenuTopo(false); fn(); }} className="min-h-11 rounded-xl px-3 text-left text-[15px] font-medium text-bordo hover:bg-bordo/5">{t}</button>)}
+              {([["Ver a capa", () => { setVerCapa(true); setColando(false); }], ["Editar a capa", () => setPainel({ tipo: "personalizar" })], ["Papel das páginas", () => setPainel({ tipo: "papel" })], [prefs.publico ? "Esconder do meu perfil" : "Mostrar no meu perfil", () => salvar({ publico: prefs.publico ? undefined : true })], ["Organizar páginas", () => setPainel({ tipo: "paginas" })]] as const).map(([t, fn]) => <button key={t} type="button" role="menuitem" onClick={() => { setMenuTopo(false); fn(); }} className="min-h-11 rounded-xl px-3 text-left text-[15px] font-medium text-bordo hover:bg-bordo/5">{t}</button>)}
             </span> : null}</span>
         </span>
       </div>
