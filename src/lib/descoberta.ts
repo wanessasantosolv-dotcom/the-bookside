@@ -100,7 +100,8 @@ function semRepetir(lista: Resultado[], excluir: Set<string>) {
 
 type Pedido = { consulta: string; filtros?: string[]; ignorados?: string[]; contexto?: Contexto; excluir?: string[]; sementes?: { titulo: string; autor: string }[] };
 
-export async function buscarDescoberta({ consulta, filtros = [], ignorados = [], contexto, excluir = [], sementes: pedidas = [] }: Pedido, signal?: AbortSignal): Promise<Resposta> {
+/** `aoParcial` recebe a primeira leva (curadoria fixa) enquanto a pesquisa completa ainda trabalha */
+export async function buscarDescoberta({ consulta, filtros = [], ignorados = [], contexto, excluir = [], sementes: pedidas = [] }: Pedido, signal?: AbortSignal, aoParcial?: (r: Resposta) => void): Promise<Resposta> {
   // abrir uma curadoria pela busca usa a mesma seleção verificada dela
   // pelo nome ("Entre livros e segredos") ou pela consulta da curadoria
   const curadoria = CURADORIAS.find((c) => [c.consulta, c.nome].some((x) => x.toLowerCase() === consulta.trim().toLowerCase()));
@@ -142,38 +143,49 @@ export async function buscarDescoberta({ consulta, filtros = [], ignorados = [],
   let resultados: Resultado[] = [];
   let fonte: Resposta["fonte"] = "descoberta";
   if (tk) {
-    const r = await fetch("/api/descobrir", {
-      method: "POST",
-      signal,
-      headers: { "content-type": "application/json", authorization: `Bearer ${tk}` },
-      body: JSON.stringify({
-        consulta: consultaEfetiva.trim(),
-        criterios: criterios.map((c) => `${c.nome} (${c.id}, ${c.categoria})`),
-        sem: interpretacao.sem.map((c) => c.nome),
-        parecidoCom: interpretacao.parecidoCom,
-        contexto: contexto ? [contexto.nome, contexto.descricao, contexto.titulos?.length ? `já tem: ${contexto.titulos.slice(0, 12).join("; ")}` : ""].filter(Boolean).join(" · ") : "",
-        excluir: [...excluir.slice(0, 50), ...(contexto?.titulos ?? []).slice(0, 20)],
-        ids: CARACTERISTICAS.filter((c) => !c.objetiva).map((c) => c.id),
-        sementes,
-      }),
-    }).catch(() => null);
-    const dados = r?.ok
-      ? ((await r.json().catch(() => null)) as {
-          resultados?: { livro: LivroBusca; porque?: string; caracteristicas: string[]; fontes: { titulo: string; url: string; tipo: TipoFonte }[] }[];
-          avisos?: string[];
-        } | null)
-      : null;
-    if (dados) {
-      for (const a of dados.avisos ?? []) if (!avisos.includes(a)) avisos.push(a);
-    }
-    if (dados?.resultados?.length) {
-      resultados = dados.resultados.map((x, i) => ({
+    const corpo = {
+      consulta: consultaEfetiva.trim(),
+      criterios: criterios.map((c) => `${c.nome} (${c.id}, ${c.categoria})`),
+      sem: interpretacao.sem.map((c) => c.nome),
+      parecidoCom: interpretacao.parecidoCom,
+      contexto: contexto ? [contexto.nome, contexto.descricao, contexto.titulos?.length ? `já tem: ${contexto.titulos.slice(0, 12).join("; ")}` : ""].filter(Boolean).join(" · ") : "",
+      excluir: [...excluir.slice(0, 50), ...(contexto?.titulos ?? []).slice(0, 20)],
+      ids: CARACTERISTICAS.filter((c) => !c.objetiva).map((c) => c.id),
+      sementes,
+    };
+    type Dados = {
+      resultados?: { livro: LivroBusca; porque?: string; caracteristicas: string[]; fontes: { titulo: string; url: string; tipo: TipoFonte }[] }[];
+      avisos?: string[];
+    };
+    const chamar = (extra: Record<string, unknown> = {}) =>
+      fetch("/api/descobrir", { method: "POST", signal, headers: { "content-type": "application/json", authorization: `Bearer ${tk}` }, body: JSON.stringify({ ...corpo, ...extra }) }).catch(() => null);
+    const mapear = (dados: Dados | null): Resultado[] =>
+      (dados?.resultados ?? []).map((x, i) => ({
         livro: { ...x.livro, cor: x.livro.cor ?? ["#692536", "#8297D1", "#667255", "#D8A8B6"][i % 4] },
         porque: x.porque,
         caracteristicas: x.caracteristicas.map((id) => PORID.get(id)).filter((c): c is Caracteristica => !!c),
         fontes: x.fontes,
       }));
+    const filtrar = (lista: Resultado[]) => semRepetir(lista.filter((r) =>
+      ehEdicaoPt(r.livro) && !!r.livro.autor && !/desconhecid/i.test(r.livro.autor) &&
+      !!r.livro.capa && !naoLiterario(r.livro) && confirma(r.livro, criterios)
+    ), fora);
+    // primeira leva: a curadoria fixa das características pedidas aparece em poucos segundos
+    let principalPronto = false;
+    if (aoParcial && criterios.length && !sementes.length) {
+      void chamar({ rapida: true }).then(async (rr) => {
+        const d = rr?.ok ? ((await rr.json().catch(() => null)) as Dados | null) : null;
+        const lista = filtrar(mapear(d));
+        if (!principalPronto && !signal?.aborted && lista.length) aoParcial({ interpretacao, criterios, resultados: lista, fonte: "descoberta", avisos: [], pesquisaExterna: false });
+      });
     }
+    const r = await chamar();
+    principalPronto = true;
+    const dados = r?.ok ? ((await r.json().catch(() => null)) as Dados | null) : null;
+    if (dados) {
+      for (const a of dados.avisos ?? []) if (!avisos.includes(a)) avisos.push(a);
+    }
+    if (dados?.resultados?.length) resultados = mapear(dados);
   }
 
   // Todos os resultados exploratórios passam pelo mesmo filtro final.

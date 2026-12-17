@@ -21,6 +21,8 @@ export async function POST(req: Request) {
   const pronto = memoria.get(chave);
   if (pronto && agora - pronto.em < SEMANA) return Response.json(pronto.valor);
 
+  if (corpo.rapida === true) return Response.json(await executarDescoberta(corpo, req.signal));
+
   const recentes = (pedidos.get(quem) ?? []).filter((t) => agora - t < 36e5);
   if (recentes.length >= 40) return Response.json({ erro: "limite" }, { status: 429 });
   for (const [id, acessos] of pedidos) {

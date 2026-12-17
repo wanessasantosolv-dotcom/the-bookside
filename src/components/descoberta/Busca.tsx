@@ -31,6 +31,17 @@ type Modo =
 const GRUPOS: Categoria[] = ["atmosfera", "ritmo", "genero", "tematica", "ambientacao", "origem", "idioma", "extensao", "periodo"];
 const ABERTOS_PRIMEIRO: Categoria[] = ["atmosfera", "ritmo", "genero"];
 
+/** a espera da busca: depois de alguns segundos, explica o que está acontecendo para ninguém achar que travou */
+function EsperaDaBusca() {
+  const [seg, setSeg] = useState(0);
+  useEffect(() => {
+    const t = setInterval(() => setSeg((x) => x + 1), 1000);
+    return () => clearInterval(t);
+  }, []);
+  const sub = seg >= 14 ? "Pedidos mais específicos levam um pouco mais. Já está quase." : seg >= 5 ? "Estou conferindo em fontes de crítica e livrarias, só indico o que tem edição em português." : undefined;
+  return <Carregamento texto={seg >= 14 ? "quase lá…" : "buscando histórias…"} sub={sub} />;
+}
+
 export type BuscaControle = { pesquisar: (q: string) => void; limpar: () => void };
 
 export function Busca({
@@ -115,7 +126,10 @@ export function Busca({
     setErro(false);
     setResposta(null);
     const meus = usePerfil.getState().livros.filter((l) => l.status === "lido").map((l) => l.titulo);
-    buscarDescoberta({ consulta, filtros, ignorados, contexto, excluir: modo.tipo === "descobrir" ? meus : [] }, ctrl.signal)
+    buscarDescoberta({ consulta, filtros, ignorados, contexto, excluir: modo.tipo === "descobrir" ? meus : [] }, ctrl.signal, (parcial) => {
+      // primeira leva (curadoria): já mostra enquanto a pesquisa completa continua
+      if (!ctrl.signal.aborted) setResposta(parcial);
+    })
       .then((r) => {
         if (ctrl.signal.aborted) return;
         setResposta(r);
@@ -135,7 +149,7 @@ export function Busca({
     const t = setTimeout(() => {
       setIgnorados([]);
       setConsulta(texto);
-    }, 700);
+    }, 450);
     return () => clearTimeout(t);
   }, [texto, consulta]);
 
@@ -343,7 +357,7 @@ function Resultados({
     setAviso(status === "quero" ? "Livro adicionado ao seu quero ler." : "Leitura registrada.");
   }
 
-  if (carregando)
+  if (carregando && !visiveis.length)
     return (
       <ul aria-busy className="mt-5 space-y-4">
         {[0, 1, 2].map((i) => (
@@ -355,7 +369,7 @@ function Resultados({
             </span>
           </li>
         ))}
-        <li><Carregamento texto="buscando histórias…"/></li>
+        <li><EsperaDaBusca /></li>
       </ul>
     );
   if (erro)
@@ -386,6 +400,7 @@ function Resultados({
         <Titulo>{resposta.fonte === "catalogo" ? "resultados" : "histórias que combinam com sua busca"}</Titulo>
         {interpretativa ? <span className="text-[11px] text-cinza">características e justificativas são interpretações</span> : null}
       </div>
+      {carregando ? <p role="status" className="mt-2 text-[12px] font-semibold text-bordo">primeiras indicações · ainda conferindo outras fontes…</p> : null}
       {resposta.avisos.map((a) => (
         <p key={a} className="mt-2 text-[12px] text-tinta-suave">
           {a}
