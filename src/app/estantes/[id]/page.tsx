@@ -20,6 +20,7 @@ import {
   useVistaSalva,
 } from "@/components/estantes/Biblioteca";
 import { Janela, useAcoesDoLivro } from "@/components/estantes/AcoesDoLivro";
+import { FolhaDoLivro, useSegurarLivro } from "@/components/estantes/SegurarLivro";
 import { useMeuId } from "@/lib/social";
 import { ExcluirEstante } from "@/components/estantes/ExcluirEstante";
 import { PainelFiltros } from "@/components/estantes/PainelFiltros";
@@ -130,8 +131,9 @@ function gruposMistos(livros: LivroSalvo[], altura: number, limite: number, comp
   return filas;
 }
 
-function PrateleirasArrumadas({ livros, altura, acabamento, composicao, movel }: { livros: LivroSalvo[]; altura: number; acabamento: readonly [string, string, string]; composicao:Composicao; movel:boolean }) {
+function PrateleirasArrumadas({ livros, altura, acabamento, composicao, movel, aoSegurar }: { aoSegurar: (l: LivroSalvo) => void; livros: LivroSalvo[]; altura: number; acabamento: readonly [string, string, string]; composicao:Composicao; movel:boolean }) {
   const ref = useRef<HTMLDivElement>(null);
+  const segurar = useSegurarLivro(aoSegurar);
   const [largura, setLargura] = useState(0);
   useEffect(() => {
     const el = ref.current;
@@ -160,14 +162,14 @@ function PrateleirasArrumadas({ livros, altura, acabamento, composicao, movel }:
                 const m = medidasDaLombada(livro, a);
                 const escala = Math.min(1, 22 / m.w);
                 return <li key={j}>
-                  <Link href={`/livro/${livro.id}`} title={tituloLimpo(livro.titulo)} aria-label={tituloLimpo(livro.titulo)} className="relative block rounded-sm hover:brightness-110 focus-visible:outline-offset-2" style={{ width: m.h, height: m.w * escala }}>
+                  <Link {...segurar(livro)} href={`/livro/${livro.id}`} title={tituloLimpo(livro.titulo)} aria-label={tituloLimpo(livro.titulo)} className="relative block rounded-sm hover:brightness-110 focus-visible:outline-offset-2" style={{ width: m.h, height: m.w * escala }}>
                     <span className="absolute left-0 top-0" style={{ transformOrigin: "top left", transform: `translateY(${m.w * escala}px) rotate(-90deg) scaleX(${escala})` }}><Lombada livro={livro} altura={a} /></span>
                   </Link>
                 </li>;
               })}
             </ul>
           </li> : <li key={i} className="flex-none">
-            <Link href={`/livro/${l.id}`} title={tituloLimpo(l.titulo)} aria-label={`${tituloLimpo(l.titulo)}, de ${l.autor}`} className="relative block origin-bottom rounded-sm transition-transform hover:-translate-y-1 focus-visible:outline-offset-2 motion-reduce:transition-none">
+            <Link {...segurar(l)} href={`/livro/${l.id}`} title={tituloLimpo(l.titulo)} aria-label={`${tituloLimpo(l.titulo)}, de ${l.autor}`} className="relative block origin-bottom rounded-sm transition-transform hover:-translate-y-1 focus-visible:outline-offset-2 motion-reduce:transition-none">
               {g.tipo === "capa" ? <><MarcaLido titulo={tituloLimpo(l.titulo)} /><CapaDoLivro livro={l} altura={alt} className="mx-auto !max-w-full" /></> : <Lombada livro={l} altura={altura} />}
             </Link>
           </li>;
@@ -217,6 +219,7 @@ export default function EstanteAbertaPage() {
   const [extra, setExtra] = useState<{ ordem: string; autor?: string; notaMin?: number }>({ ordem: "padrao" });
   const [filtrosAbertos, setFiltrosAbertos] = useState(false);
   const { acoesDoLivro, estantesDoLivro, janela } = useAcoesDoLivro();
+  const [segurado, setSegurado] = useState<LivroSalvo | null>(null);
   const medidas = usePorAndar(composicao==="capas"?"capas":"lombadas");
   const alturaCapa=medidas.alturaCapa;
   const [filtro, setFiltro] = useState<Filtro>("todos");
@@ -456,10 +459,10 @@ export default function EstanteAbertaPage() {
             </div>
           ) : vista === "estante" || vista === "leque" ? (
             <div className={interior.movel?"border-[7px] rounded-sm pt-3":""} style={interior.movel?{borderColor:material[2],background:material[3],boxShadow:"inset 0 4px 16px #00000035"}:undefined}>
-              <PrateleirasArrumadas livros={lista} altura={alturaCapa} acabamento={[material[1],material[2],material[3]]} composicao={composicao} movel={interior.movel}/>
+              <PrateleirasArrumadas aoSegurar={setSegurado} livros={lista} altura={alturaCapa} acabamento={[material[1],material[2],material[3]]} composicao={composicao} movel={interior.movel}/>
             </div>
           ) : vista === "grade" ? (
-            <GradeDeLivros livros={lista} tamanho={interior.tamanhoGrade} mostrarTitulo={interior.tituloGrade} />
+            <GradeDeLivros aoSegurar={setSegurado} livros={lista} tamanho={interior.tamanhoGrade} mostrarTitulo={interior.tituloGrade} />
           ) : (
             (ehLidos && interior.agruparMes ? grupos : [{mes:"",livros:lista}]).map((g, gi) => (
               <section key={g.mes} className={gi ? "mt-8" : ""}>
@@ -499,6 +502,7 @@ export default function EstanteAbertaPage() {
         </div>
       </div>
       {janela}
+      {segurado ? <FolhaDoLivro livro={segurado} acoes={acoesDoLivro(segurado)} onFechar={() => setSegurado(null)} /> : null}
       {novoNome !== null ? (
         <Janela titulo="renomear lista" onFechar={() => setNovoNome(null)}>
           <form onSubmit={(e) => {

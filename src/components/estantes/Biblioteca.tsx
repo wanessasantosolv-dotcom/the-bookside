@@ -9,6 +9,7 @@ import { tintaSobre, useCorDaCapa } from "@/lib/corDaCapa";
 import { estrelas } from "@/lib/estantes";
 import type { LivroSalvo, StatusLivro } from "@/lib/perfil-store";
 import { tituloLimpo } from "@/lib/titulo-limpo";
+import { useSegurarLivro } from "@/components/estantes/SegurarLivro";
 
 // ───────── tipos e utilidades ─────────
 
@@ -253,7 +254,9 @@ export function LivroNaPrateleira({
   face = "capas",
   ordem = 0,
   href,
+  aoSegurar,
 }: {
+  aoSegurar?: (l: LivroSalvo) => void;
   livro: LivroSalvo;
   altura: number;
   face?: Face;
@@ -261,6 +264,7 @@ export function LivroNaPrateleira({
   /** para onde o livro leva (padrão: a página do livro) */
   href?: string;
 }) {
+  const segurar = useSegurarLivro(aoSegurar);
   const larguraCapa = Math.round(altura * 0.66);
   const abre = face === "lombadas" ? Math.max(0, larguraCapa - medidasDaLombada(livro, altura).w) : 0;
   return (
@@ -269,6 +273,7 @@ export function LivroNaPrateleira({
       style={{ animationDelay: `${Math.min(ordem, 12) * 45}ms`, ["--abre" as string]: `${abre}px` } as CSSProperties}
     >
       <Link
+        {...segurar(livro)}
         href={href ?? `/livro/${livro.id}`}
         aria-label={`${tituloLimpo(livro.titulo)}, de ${livro.autor} · ${NOME_STATUS[statusDe(livro)]}${livro.nota ? ` · nota ${livro.nota}` : ""}`}
         className={`block origin-bottom rounded-[2px] transition-[transform,filter] duration-300 ease-out group-hover:-translate-y-2 group-hover:drop-shadow-[0_10px_10px_rgba(59,37,27,.25)] focus-visible:-translate-y-2 motion-reduce:transition-none motion-reduce:group-hover:translate-y-0 ${
@@ -523,17 +528,18 @@ export function MenuDeAcoes({
 
 // ───────── grade (BookGrid) ─────────
 
-export function GradeDeLivros({ livros, hrefDe, tamanho = "normal", mostrarTitulo = false }: { livros: LivroSalvo[]; hrefDe?: (l: LivroSalvo) => string; tamanho?: "grande" | "normal" | "compacta"; mostrarTitulo?: boolean }) {
+export function GradeDeLivros({ livros, hrefDe, tamanho = "normal", mostrarTitulo = false, aoSegurar }: { aoSegurar?: (l: LivroSalvo) => void; livros: LivroSalvo[]; hrefDe?: (l: LivroSalvo) => string; tamanho?: "grande" | "normal" | "compacta"; mostrarTitulo?: boolean }) {
   const estilos = tamanho === "grande"
     ? { grade: "grid-cols-2 sm:grid-cols-[repeat(auto-fill,minmax(180px,1fr))]", caixa: "h-[210px] sm:h-[250px]", capa: "!h-[210px] sm:!h-[250px]", altura: 250 }
     : tamanho === "compacta"
       ? { grade: "grid-cols-4 sm:grid-cols-[repeat(auto-fill,minmax(95px,1fr))]", caixa: "h-[112px] sm:h-[145px]", capa: "!h-[112px] sm:!h-[145px]", altura: 145 }
       : { grade: "grid-cols-3 sm:grid-cols-[repeat(auto-fill,minmax(128px,1fr))]", caixa: "h-[150px] sm:h-[200px]", capa: "!h-[150px] sm:!h-[200px]", altura: 200 };
+  const segurar = useSegurarLivro(aoSegurar);
   return (
     <ul className={`grid gap-x-3 gap-y-6 sm:gap-x-4 sm:gap-y-7 ${estilos.grade}`}>
       {livros.map((l) => (
         <li key={l.id}>
-          <Link href={hrefDe?.(l) ?? `/livro/${l.id}`} title={`${tituloLimpo(l.titulo)} · ${l.autor}`} className="group block">
+          <Link {...segurar(l)} href={hrefDe?.(l) ?? `/livro/${l.id}`} title={`${tituloLimpo(l.titulo)} · ${l.autor}`} className="group block">
             <span className={`relative flex items-end justify-center ${estilos.caixa}`}>
               <MarcaLido titulo={tituloLimpo(l.titulo)} />
               <CapaDoLivro livro={l} altura={estilos.altura} className={`${estilos.capa} !max-w-full !min-w-0 transition-transform group-hover:-translate-y-1 motion-reduce:transition-none`} />
