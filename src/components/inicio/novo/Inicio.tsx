@@ -14,6 +14,8 @@ import { usePerfil } from "@/lib/perfil-store";
 import { AmigosLendo } from "./AmigosLendo";
 import { Aniversario } from "./Aniversario";
 import { Curiosidade } from "./Curiosidade";
+import { Descubra } from "./Descubra";
+import { PrimeirosPassos } from "./PrimeirosPassos";
 import { DesafioEmUmaLinha } from "./DesafioEmUmaLinha";
 import { Lendo } from "./Lendo";
 import { Saudacao } from "./Saudacao";
@@ -72,12 +74,14 @@ export function InicioNovo() {
     <div className="mx-auto flex w-full max-w-[1120px] flex-col gap-6 px-8 pt-5 pb-10 font-sans">
       <Saudacao className="lg:text-[30px]" />
       <ConvitesDoInicio />
+      <PrimeirosPassos />
       <Aniversario />
       <ProntoPraVoce />
       <div className="grid min-w-0 grid-cols-[minmax(0,1.85fr)_minmax(280px,1fr)] items-start gap-7 xl:gap-8" data-layout="inicio-desktop">
         {/* Colunas independentes: a curiosidade recolhida não deixa um buraco abaixo da leitura. */}
         <div className="flex min-w-0 flex-col gap-7">
           <Lendo />
+          <Descubra />
           <ComConta><AmigosLendo /></ComConta>
           <ParaLerDepois />
         </div>
@@ -92,6 +96,6 @@ export function InicioNovo() {
   </>);
   return <div className="flex min-w-0 flex-1 flex-col pb-6 font-sans">
     <CabecalhoInicial ativa="inicio" />
-    <div className="flex min-w-0 flex-col gap-5 pt-2"><Saudacao className="-mb-2 px-5" /><ConvitesDoInicio className="mx-4" /><Aniversario className="mx-4" /><div className="mx-4 empty:hidden"><ProntoPraVoce /></div><Lendo /><Curiosidade className="mx-4" /><ComConta><AmigosLendo /></ComConta><div className="flex min-w-0 flex-col gap-5 px-4"><SeusDias /><MetaEstante /><ComConta><DesafioEmUmaLinha /></ComConta><ParaLerDepois /></div></div>
+    <div className="flex min-w-0 flex-col gap-5 pt-2"><Saudacao className="-mb-2 px-5" /><ConvitesDoInicio className="mx-4" /><PrimeirosPassos className="mx-4" /><Aniversario className="mx-4" /><div className="mx-4 empty:hidden"><ProntoPraVoce /></div><Lendo /><Curiosidade className="mx-4" /><Descubra /><ComConta><AmigosLendo /></ComConta><div className="flex min-w-0 flex-col gap-5 px-4"><SeusDias /><MetaEstante /><ComConta><DesafioEmUmaLinha /></ComConta><ParaLerDepois /></div></div>
   </div>;
 }

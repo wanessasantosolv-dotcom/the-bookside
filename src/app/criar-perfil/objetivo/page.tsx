@@ -21,12 +21,17 @@ const OPCOES: { id: Objetivo; titulo: string; sub: string }[] = [
   { id: "ler-mais", titulo: "ler mais", sub: "metas e constância" },
 ];
 
+const TONS_OBJ: Record<string, [string, string]> = {
+  organizar: ["#DDE5F5", "#33478C"], juntos: ["#F8DCC8", "#8A4416"], descobrir: ["#D9E8D2", "#3D6B34"], "ler-mais": ["#FBE6A8", "#8A5B00"],
+};
+
 export default function ObjetivoPage() {
   const router = useRouter();
   const objetivo = usePerfil((s) => s.objetivo);
   const atualizar = usePerfil((s) => s.atualizar);
   return (
     <Passo
+      tipoArte="objetivo"
       voltar={{ href: "/criar-perfil/dados", rotulo: "dados" }}
       passo={3}
       totalPassos={7}
@@ -40,6 +45,7 @@ export default function ObjetivoPage() {
       <div role="radiogroup" aria-label="o que te trouxe aqui" className="flex flex-col gap-3">
         {OPCOES.map((o) => {
           const on = objetivo === o.id;
+          const [fundo, tinta] = TONS_OBJ[o.id] ?? ["#F1E2E4", "#711427"];
           return (
             <button
               key={o.id}
@@ -47,9 +53,10 @@ export default function ObjetivoPage() {
               role="radio"
               aria-checked={on}
               onClick={() => atualizar({ objetivo: o.id })}
-              className={`flex w-full items-center gap-3.5 rounded-[18px] bg-creme-quente p-4 text-left transition-colors ${on ? "border-2 border-bordo" : "border border-linha"}`}
+              style={{ background: fundo, borderColor: on ? tinta : "transparent" }}
+              className="flex w-full items-center gap-3.5 rounded-[18px] border-2 p-4 text-left transition-all active:scale-[.98]"
             >
-              <span className={`flex size-11 flex-none items-center justify-center rounded-full ${on ? "bg-bordo text-creme" : "bg-papel text-bordo"}`}>
+              <span style={{ background: on ? tinta : "rgba(255,255,255,.7)", color: on ? "#FBF2E6" : tinta }} className="flex size-11 flex-none items-center justify-center rounded-full">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                   <path d={ICONES[o.id]} />
                 </svg>

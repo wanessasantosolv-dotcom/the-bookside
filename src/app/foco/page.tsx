@@ -186,7 +186,7 @@ function Foco(){
             <div role="radiogroup" aria-label="Tempo da sessão" className="grid grid-cols-4 gap-1.5">{[15,25,45,0].map(m=><button key={m} type="button" role="radio" aria-checked={meta===m} aria-label={m?m+" minutos":"sem limite"} onClick={()=>setMeta(m)} className={`flex h-[57px] min-w-0 flex-col items-center justify-center rounded-[13px] border transition-colors ${meta===m?"border-transparent bg-[var(--fc-chip)] text-[var(--fc-texto)]":"border-[var(--fc-lin)] text-[var(--fc-suave)]"}`}><span className={`text-[26px] ${numeros}`}>{m||"∞"}</span><span className="mt-0.5 text-[10px] font-semibold">{m?"min":"livre"}</span></button>)}</div>
           </div>
           <label className="relative mt-3 flex min-h-11 w-full items-center gap-2.5 rounded-[13px] bg-[var(--fc-vel)] px-3 text-[12px] has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-[var(--fc-acento)]"><Icone d={SOM_ICONE}/><span className="flex-1 font-semibold">som ambiente</span><span className={suave}>{som==="silencio"?"silêncio":SONS.find(x=>x.id===som)?.nome.toLowerCase()}</span><span aria-hidden>⌄</span><select aria-label="Som ambiente" value={som} onClick={destravar} onChange={e=>escolherSom(e.target.value as SomFoco)} className="absolute inset-0 size-full cursor-pointer text-[16px] text-[#272725] opacity-0">{SONS.map(x=><option key={x.id} value={x.id}>{x.id==="silencio"?"silêncio":x.nome.toLowerCase()}</option>)}</select></label>
-          <button type="button" onClick={iniciar} className={cheio+" mt-3"}><MascoteCelebracao momento="focoInicio" discreto />começar a ler</button>
+          <button type="button" onClick={iniciar} className={cheio+" mt-3"}>começar a ler</button>
         </div>:<div className={`relative z-10 w-full flex-none p-5 text-center ${cartao}`}><p className={`mb-4 text-[14px] ${suave}`}>marque um livro como lendo na estante e volte aqui.</p><Link href="/estantes" className={cheio}>escolher um livro</Link></div>}
 
         </>:fase==="lendo"?<>
@@ -203,7 +203,7 @@ function Foco(){
         </>:fase==="pausa"?<>
         <p className={`relative z-10 flex-none text-[72px] text-[var(--fc-acento)] ${numeros}`}>{alvo&&ms>alvo?"+":""}{relogio(alvo?Math.abs(alvo-ms):ms)}</p>
         {pausaAutomatica?<p className={`mt-2 text-center text-[12px] ${suave}`} role="status">sessão pausada porque você saiu do foco.</p>:null}
-        <div className="relative z-10 mt-5 w-full flex-none text-center">{livro?<><button type="button" onClick={continuar} className={cheio}><MascoteCelebracao momento="focoPausa" discreto />voltar a ler</button><button type="button" onClick={finalizar} className={texto+" mt-2 font-bold"}>terminar por hoje</button></>:perdido}</div>
+        <div className="relative z-10 mt-5 w-full flex-none text-center">{livro?<><button type="button" onClick={continuar} className={cheio}>voltar a ler</button><button type="button" onClick={finalizar} className={texto+" mt-2 font-bold"}>terminar por hoje</button></>:perdido}</div>
         </>:fase==="terminar"?<>
 
         {curta?<p className={`mt-2 flex-none text-[14px] ${suave}`}>sessões tão curtas não são guardadas.</p>:<>

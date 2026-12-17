@@ -23,7 +23,7 @@ export default function NovaEstantePage() {
     <TelaApp aba="listas">
       <header className="flex items-center justify-between px-6 pt-2">
         <Voltar
-          padrao="/listas"
+          padrao="/listas?ver=suas"
           rotulo="listas"
           className="-ml-2 flex min-h-11 items-center px-2 text-[13px] font-semibold text-bordo"
         />

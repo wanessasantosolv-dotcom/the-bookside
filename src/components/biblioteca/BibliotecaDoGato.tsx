@@ -439,9 +439,12 @@ export function BibliotecaDoGato() {
                   aria-label={`${tituloLimpo(l.titulo)}, de ${l.autor}`} title={tituloLimpo(l.titulo)}>
                   <CapaLivro titulo={tituloLimpo(l.titulo)} capa={l.capa} cor={l.cor} className="w-full" carregarLogo />
                 </button>
-              ) : chegando && i < livrosDaVez.length + 3 ? (
-                <span key={i} aria-hidden className={`${styles.capa} ${styles.capaChegando}`} style={lugar} />
-              ) : null;
+              ) : (
+                // nicho sem livro (ainda chegando ou sem mais indicações): lombadas, para a estante nunca ficar vazia
+                <span key={i} aria-hidden className={styles.lombadas} style={lugar}>
+                  {LOMBADAS[i % 3].map(([w, h], n) => <i key={n} style={{ width: `${w}%`, height: `${h}%`, background: CORES_LOMBADA[(i * 3 + n * 5) % 8], "--n": n } as CSSProperties} />)}
+                </span>
+              );
             }
             // Antes de escolher, capas e lombadas se alternam, como xadrez.
             if ((coluna + linha) % 2)

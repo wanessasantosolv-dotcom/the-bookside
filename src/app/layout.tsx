@@ -126,16 +126,16 @@ export const metadata: Metadata = {
   appleWebApp: { capable: true, title: "bookside", statusBarStyle: "black-translucent" },
   icons: {
     icon: [
-      { url: "/icons/favicon-32.png", sizes: "32x32", type: "image/png" },
-      { url: "/icons/favicon-96.png", sizes: "96x96", type: "image/png" },
+      { url: "/icons/favicon-32.png?v=4", sizes: "32x32", type: "image/png" },
+      { url: "/icons/favicon-96.png?v=4", sizes: "96x96", type: "image/png" },
     ],
-    apple: [{ url: "/brand/bookside-mobile/180", sizes: "180x180", type: "image/png" }],
+    apple: [{ url: "/icons/apple-touch-icon.png?v=4", sizes: "180x180", type: "image/png" }],
   },
   formatDetection: { telephone: false },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#F7F4ED",
+  themeColor: "#701526",
   width: "device-width",
   initialScale: 1,
   // usa a tela toda no iPhone (o menu de baixo já respeita a barrinha do home)
@@ -152,6 +152,10 @@ export default function RootLayout({
       className={`${playfair.variable} ${dmSerif.variable} ${inter.variable} ${specialElite.variable} ${fraunces.variable} ${manrope.variable} ${spaceMono.variable}`}
     >
       <head>
+        {/* No Android instalado, a abertura do sistema já cobre o carregamento. Detecta antes da primeira pintura. */}
+        <script dangerouslySetInnerHTML={{ __html: `(function(){if(/Android/i.test(navigator.userAgent)&&(matchMedia("(display-mode: standalone)").matches||matchMedia("(display-mode: fullscreen)").matches)){document.documentElement.dataset.aberturaNativa="1";}})();` }} />
+        <link rel="preload" as="image" href="/brand/wordmark-creme-base.png" />
+        <link rel="preload" as="image" href="/brand/wordmark-creme-estrela.png" />
         {/* aplica o modo escuro antes de pintar a página */}
         <script dangerouslySetInnerHTML={{ __html: scriptAparencia }} />
       </head>

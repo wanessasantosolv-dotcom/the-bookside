@@ -149,7 +149,7 @@ function paraLivro(v: VolumeGB): LivroDescoberto | null {
 }
 
 /** a edição brasileira (ou portuguesa) de uma obra, conferida por título e sobrenome do autor */
-export async function edicaoPt(titulo: string, autor: string, original: string | undefined, prazo: AbortSignal, comCapa = false): Promise<{ livro: LivroDescoberto; motivo?: never } | { livro: null; motivo: "sem-pt" | "nao-literario" }> {
+async function edicaoPtSemCache(titulo: string, autor: string, original: string | undefined, prazo: AbortSignal, comCapa = false): Promise<{ livro: LivroDescoberto; motivo?: never } | { livro: null; motivo: "sem-pt" | "nao-literario" }> {
   const sobrenome = norm(autor).split(" ").pop() ?? "";
   // título: a maioria das palavras do título procurado está no título do registro; autoria: sobrenome
   const confere = (v: VolumeGB, alvo: string) => {
@@ -176,6 +176,20 @@ export async function edicaoPt(titulo: string, autor: string, original: string |
     }
   }
   return { livro: null, motivo: viuNaoLiterario ? "nao-literario" : "sem-pt" };
+}
+
+/** guarda as edições já confirmadas (só os acertos): o mesmo livro pedido de novo volta na hora */
+const edicoesConfirmadas = new Map<string, { em: number; livro: LivroDescoberto }>();
+export async function edicaoPt(titulo: string, autor: string, original: string | undefined, prazo: AbortSignal, comCapa = false): ReturnType<typeof edicaoPtSemCache> {
+  const chave = `${norm(titulo)}|${norm(autor)}|${comCapa ? 1 : 0}`;
+  const guardada = edicoesConfirmadas.get(chave);
+  if (guardada && Date.now() - guardada.em < 6 * 36e5) return { livro: guardada.livro };
+  const r = await edicaoPtSemCache(titulo, autor, original, prazo, comCapa);
+  if (r.livro) {
+    if (edicoesConfirmadas.size > 600) edicoesConfirmadas.delete(edicoesConfirmadas.keys().next().value as string);
+    edicoesConfirmadas.set(chave, { em: Date.now(), livro: r.livro });
+  }
+  return r;
 }
 
 /** Resolve somente obras da curadoria fixa, sem chamar o motor de IA. */
@@ -430,6 +444,8 @@ export async function executarDescoberta(corpo: Record<string, unknown>, cancela
   const ids = new Set(listaDe(corpo.ids, 80, 40));
   const sementes = registros(corpo.sementes).slice(0, 20).map((s) => ({ titulo: texto(s.titulo, 160), autor: texto(s.autor, 120) })).filter((s) => s.titulo && s.autor);
   const outrosIdiomas = corpo.outrosIdiomas === true;
+  /** primeira leva: só a curadoria fixa, sem IA nem pesquisa na internet (volta em poucos segundos) */
+  const rapida = corpo.rapida === true;
   const avisos: string[] = [];
   const medidas: Medidas = { candidatos: 0, semEdicaoPt: 0, naoLiterarios: 0, duplicados: 0, comFontes: 0, semEvidencia: 0, metadadosFracos: 0, ms: 0 };
   let diagnostico: Diagnostico | null = null;
@@ -447,14 +463,14 @@ export async function executarDescoberta(corpo: Record<string, unknown>, cancela
     .join("\n");
 
   // curadoria verificada (sementes) + pesquisa contextual na internet
-  const contextual = consulta || criterios.length || parecido ? await pesquisaContextual(pergunta, ids, prazoPesquisa) : null;
+  const contextual = !rapida && (consulta || criterios.length || parecido) ? await pesquisaContextual(pergunta, ids, prazoPesquisa) : null;
   const externa = !!contextual?.externa;
   diagnostico = contextual?.diagnostico ?? null;
   // plano B sem IA: a curadoria fixa das características pedidas (conferida no catálogo como tudo)
   const idsPedidos = criterios.map((c) => c.match(/\(([a-z0-9-]+),/)?.[1]).filter((x): x is string => !!x);
   const permiteFixas = !sem.length && !parecido && !contexto && idsPedidos.length === criterios.length;
   const fixas = permiteFixas && !contextual?.candidatos.length && !sementes.length ? obrasFixas(idsPedidos) : [];
-  if (fixas.length) avisos.push("A curadoria automática está indisponível agora: mostramos uma seleção editorial fixa para essas características, conferida no catálogo.");
+  if (fixas.length && !rapida) avisos.push("A curadoria automática está indisponível agora: mostramos uma seleção editorial fixa para essas características, conferida no catálogo.");
   // elegibilidade: candidato da pesquisa só entra com pelo menos uma página real que o recomende
   const comEvidencia = (contextual?.candidatos ?? []).filter((c) => c.fontes.length);
   medidas.semEvidencia = (contextual?.candidatos.length ?? 0) - comEvidencia.length;

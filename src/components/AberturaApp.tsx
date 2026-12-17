@@ -5,10 +5,10 @@ import { useHidratado } from "@/components/PerfilHidratacao";
 import { useNuvem } from "@/lib/nuvem";
 import css from "./AberturaApp.module.css";
 
-// A estrela leva 1,30 s incluindo o atraso; deixa uma pequena folga antes da saída.
-const MINIMO = 1450;
+// A estrela termina em 710 ms; evita outra espera longa depois da abertura nativa.
+const MINIMO = 760;
 const MAXIMO = 4200;
-const LIMITE_ARTES = 1800;
+const LIMITE_ARTES = 700;
 const SAIDA = 240;
 const ARTES = ["/brand/wordmark-creme-base.png", "/brand/wordmark-creme-estrela.png"];
 
@@ -35,6 +35,10 @@ export function AberturaApp() {
   const [terminou, setTerminou] = useState(false);
 
   useEffect(() => {
+    if (document.documentElement.dataset.aberturaNativa === "1") {
+      setTerminou(true);
+      return;
+    }
     let ativo = true;
     let iniciou = false;
     let quadro1 = 0;
@@ -85,6 +89,10 @@ export function AberturaApp() {
     const timer = window.setTimeout(() => setTerminou(true), reduzido ? 0 : SAIDA);
     return () => window.clearTimeout(timer);
   }, [saindo]);
+
+  useEffect(() => {
+    if (terminou) window.dispatchEvent(new Event("bookside:abertura-fim"));
+  }, [terminou]);
 
   if (terminou) return null;
   return (

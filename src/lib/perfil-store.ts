@@ -18,7 +18,7 @@ import { createJSONStorage, persist } from "zustand/middleware";
  */
 
 export type PadraoCapa = "linhas" | "bolinhas" | "ondas" | "estrelas" | "tema" | "solida" | `cor-${string}`;
-export type EscolhaEstante = "lendo" | "quero" | "vazia";
+export type EscolhaEstante = "lendo" | "quero" | "vazia" | "importar";
 
 export type StatusLivro = "lendo" | "quero" | "lido" | "pausado" | "abandonado";
 /** a reação da ficha: o "veredito" do livro */

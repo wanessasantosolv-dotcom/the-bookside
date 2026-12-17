@@ -12,11 +12,12 @@ export default function manifest(): MetadataRoute.Manifest {
     display: "standalone",
     // a tela de abertura usa o mesmo bordô do ícone: vira uma tela cheia com a
     // marca, em vez de um quadrado escuro no meio de um fundo claro
-    background_color: "#721426",
-    theme_color: "#692536",
+    background_color: "#701526",
+    theme_color: "#701526",
     icons: [
-      { src: "/brand/bookside-mobile/192", sizes: "192x192", type: "image/png" },
-      { src: "/brand/bookside-mobile/512", sizes: "512x512", type: "image/png" },
+      { src: "/icons/icon-192.png?v=3", sizes: "192x192", type: "image/png", purpose: "any" },
+      { src: "/icons/icon-512.png?v=3", sizes: "512x512", type: "image/png", purpose: "any" },
+      { src: "/icons/icon-maskable-512.png?v=3", sizes: "512x512", type: "image/png", purpose: "maskable" },
     ],
   };
 }

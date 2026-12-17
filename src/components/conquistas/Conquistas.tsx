@@ -7,7 +7,7 @@ import { createPortal } from "react-dom";
 import { create } from "zustand";
 import { FecharFesta, useFocoFesta } from "@/components/Celebracao";
 import festaCss from "@/components/Celebracao.module.css";
-import { MascoteCelebracao, type MomentoMascote } from "@/components/MascoteCelebracao";
+import { type MomentoMascote } from "@/components/MascoteCelebracao";
 import { SeloConquista } from "@/components/conquistas/SeloConquista";
 import { metasComemoradas, useCelebracao } from "@/lib/celebrar";
 import { agruparSeries, classificarSeries, CATEGORIAS_SELOS, atualizarRegistro, calcularSelosLiterarios, montarSeries, SERIES_NO_PERFIL_ALHEIO, type SeloGuardado, type Serie, type TrilhaId } from "@/lib/conquistas";
@@ -316,15 +316,15 @@ const NIVEL_ACABAMENTO = [
   { nome: "rubi", cor: "#B3203F" },
 ];
 const ESTILOS_CARTAO = [
-  { fundo:"#f3e8da", cor:"#781c36", fonte:"font-revista", moldura:"rounded-[8px] border-double border-4", detalhe:"ex libris", recuo:"pl-6", centro:false },
-  { fundo:"#f4c9cd", cor:"#781c36", fonte:"font-revista italic", moldura:"rounded-[26px] outline outline-[3px] -outline-offset-[9px] outline-dotted outline-white/60", detalhe:"diário de leitura", recuo:"", centro:false },
-  { fundo:"#b9c4df", cor:"#283d65", fonte:"font-mono", moldura:"rounded-[6px]", detalhe:"notas de margem", recuo:"pl-8", centro:false },
-  { fundo:"#f2dfaa", cor:"#781c36", fonte:"font-revista", moldura:"rounded-t-[120px] rounded-b-[10px] border border-[#d9b25a]", detalhe:"edição especial", recuo:"", centro:true },
-  { fundo:"#eac3a4", cor:"#713b30", fonte:"font-mono", moldura:"rounded-md", detalhe:"bilhete de leitura", recuo:"", centro:false },
-  { fundo:"#e9c6d8", cor:"#781c36", fonte:"font-revista", moldura:"rounded-lg", detalhe:"ficha da biblioteca", recuo:"", centro:false },
-  { fundo:"#c2d1df", cor:"#29455b", fonte:"font-mono", moldura:"rounded-t-[14px] rounded-b-[4px]", detalhe:"passaporte literário", recuo:"", centro:false },
-  { fundo:"#d0d8b8", cor:"#435332", fonte:"font-sans", moldura:"rounded-[26px] border-2 border-dashed", detalhe:"carteirinha do clube", recuo:"", centro:false },
-  { fundo:"#e2cce2", cor:"#59314f", fonte:"font-revista", moldura:"rounded-t-[100px] rounded-b-[10px] border-double border-4", detalhe:"arquivo reservado", recuo:"", centro:true },
+  { fundo:"#f3e8da", cor:"#781c36", fonte:"font-revista", moldura:"rounded-2xl border", detalhe:"ex libris", recuo:"pl-6", centro:false },
+  { fundo:"#f4c9cd", cor:"#781c36", fonte:"font-revista italic", moldura:"rounded-2xl border", detalhe:"diário de leitura", recuo:"", centro:false },
+  { fundo:"#b9c4df", cor:"#283d65", fonte:"font-mono", moldura:"rounded-2xl border", detalhe:"notas de margem", recuo:"pl-8", centro:false },
+  { fundo:"#f2dfaa", cor:"#781c36", fonte:"font-revista", moldura:"rounded-2xl border", detalhe:"edição especial", recuo:"", centro:true },
+  { fundo:"#eac3a4", cor:"#713b30", fonte:"font-mono", moldura:"rounded-2xl border", detalhe:"bilhete de leitura", recuo:"", centro:false },
+  { fundo:"#e9c6d8", cor:"#781c36", fonte:"font-revista", moldura:"rounded-2xl border", detalhe:"ficha da biblioteca", recuo:"", centro:false },
+  { fundo:"#c2d1df", cor:"#29455b", fonte:"font-mono", moldura:"rounded-2xl border", detalhe:"passaporte literário", recuo:"", centro:false },
+  { fundo:"#d0d8b8", cor:"#435332", fonte:"font-sans", moldura:"rounded-2xl border", detalhe:"carteirinha do clube", recuo:"", centro:false },
+  { fundo:"#e2cce2", cor:"#59314f", fonte:"font-revista", moldura:"rounded-2xl border", detalhe:"arquivo reservado", recuo:"", centro:true },
 ];
 
 function Cadeado() {
@@ -410,12 +410,7 @@ function Enfeites({ i, verso, folha = false }: { i: number; verso: boolean; folh
   }
 }
 
-const ROTULO_CURTO: Record<string, string> = {
-  "Uma vida entre livros": "livros", "Pequenos rituais": "rituais", "Nas margens": "margens", "Histórias de todas as formas": "formas", "Além das páginas": "além",
-  "Vozes que merecem ser ouvidas": "vozes", "O mundo em páginas": "mundo", "Histórias compartilhadas": "juntos", "Entre segredos": "segredos",
-};
-
-function TopoColecao({ grupos, itens, ativo, ir, abrir }: { grupos: ReturnType<typeof agruparSeries>; itens: Serie[]; ativo: number; ir: (i: number) => void; abrir: (id: string) => void }) {
+function TopoColecao({ grupos, itens, abrir }: { grupos: ReturnType<typeof agruparSeries>; itens: Serie[]; abrir: (id: string) => void }) {
   const total = itens.reduce((t, c) => t + c.niveis.length, 0);
   const ganhos = itens.reduce((t, c) => t + c.ganhos, 0);
   const mes = new Date().toISOString().slice(0, 7);
@@ -440,16 +435,7 @@ function TopoColecao({ grupos, itens, ativo, ir, abrir }: { grupos: ReturnType<t
       </button>}
       {ultimos.length > 0 && <div className="py-3.5"><p className="text-[10px] font-bold uppercase tracking-[.14em] text-bordo">últimas conquistas</p><div className="mt-2.5 grid grid-cols-4 gap-2">{ultimos.map(({ c }) => <button key={c.id} type="button" onClick={() => abrir(c.id)} className="flex min-w-0 flex-col items-center gap-1"><SeloConquista id={c.desenho} nivel={c.ganhos} tamanho={54}/><span className="w-full truncate text-center text-[10px] leading-tight text-cinza">{c.titulo}</span></button>)}</div></div>}
     </div>}
-    <div className="pt-1">
-      <div className="flex items-baseline justify-between px-1"><p className="text-[10px] font-bold uppercase tracking-[.14em] text-bordo">seus cartões</p><p className="text-[11px] text-cinza">{completos} de {grupos.length} completos</p></div>
-      <div className="mt-2 grid grid-cols-[repeat(9,minmax(0,1fr))] gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="tablist" aria-label="Cartões" style={{ gridTemplateColumns: `repeat(${grupos.length}, minmax(52px, 1fr))` }}>
-        {grupos.map((g, j) => { const e = ESTILOS_CARTAO[Math.max(0, Object.keys(CATEGORIAS_SELOS).indexOf(g.categoria)) % ESTILOS_CARTAO.length]; const arte = ARTES_CARTOES[g.categoria];
-          return <button key={g.categoria} type="button" role="tab" aria-selected={ativo === j} onClick={() => ir(j)} className="flex min-w-0 flex-col items-center gap-1 text-ameixa">
-            <span className="grid aspect-square w-full place-items-center rounded-[14px] border-2" style={{ background: e.fundo, borderColor: ativo === j ? "#711427" : "transparent" }}>{arte && <img src={`/conquistas/${arte}.png`} alt="" className="size-[72%] object-contain" loading="lazy"/>}</span>
-            <span className={`truncate text-[10px] ${ativo === j ? "font-bold text-bordo" : "text-cinza"}`}>{ROTULO_CURTO[g.categoria] ?? g.categoria}</span>
-          </button>; })}
-      </div>
-    </div>
+
   </header>;
 }
 
@@ -532,7 +518,7 @@ function CartoesLiterarios({ itens, abrir, todos }: { itens: Serie[]; abrir: (id
   }
   const estilos = ESTILOS_CARTAO;
   return <section className="space-y-3">
-    <TopoColecao grupos={grupos} itens={itens} ativo={ativo} ir={ir} abrir={abrir}/>
+    <TopoColecao grupos={grupos} itens={itens} abrir={abrir}/>
     <div ref={trilho} onScroll={()=>{const el=trilho.current;if(el?.clientWidth)setAtivo(Math.round(el.scrollLeft/el.clientWidth));}} className="mx-auto flex w-full max-w-[480px] snap-x snap-mandatory items-start overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-label="Cartões literários">
       {grupos.map(g => {
         const i = Math.max(0, Object.keys(CATEGORIAS_SELOS).indexOf(g.categoria));
@@ -543,14 +529,14 @@ function CartoesLiterarios({ itens, abrir, todos }: { itens: Serie[]; abrir: (id
         const verso = virados.includes(g.categoria);
         const completo = marcas.length > 0 && ganhos === marcas.length;
         return <article key={g.categoria} className="relative w-full min-w-0 shrink-0 snap-start px-1" style={{perspective:1400}}>
-          <div className="grid h-[330px] grid-cols-1 grid-rows-1 sm:h-[360px]" style={{transformStyle:"preserve-3d"}}>
+          <div className="grid aspect-square w-full grid-cols-1 grid-rows-1" style={{transformStyle:"preserve-3d"}}>
             <div inert={verso} className={`relative col-start-1 row-start-1 flex min-h-0 min-w-0 flex-col overflow-hidden p-4 sm:p-5 motion-safe:transition-[transform,opacity] motion-safe:duration-500 ${estilo.moldura} ${completo?"ring-2 ring-inset ring-[#b18a36]":""}`} style={{background,color,borderColor:color+"55",backfaceVisibility:"hidden",transform:verso?"rotateY(180deg)":"rotateY(0deg)",opacity:verso?0:1}}>
               <Enfeites i={i} verso={false}/>
               <div className={`relative min-h-0 flex-1 ${estilo.recuo}`}>
                 <p className={`relative text-[9px] font-semibold uppercase tracking-[.18em] ${estilo.centro?"text-center":""}`}>{estilo.detalhe} · {String(i+1).padStart(2,"0")}</p>
                 <h3 className={`${estilo.fonte} relative mt-3 font-semibold tracking-tight ${estilo.centro?"mx-auto max-w-[85%] text-center":"max-w-[66%]"}`} style={{fontSize:estilo.fonte.includes("revista")?"clamp(32px,8.5vw,40px)":"clamp(26px,6.8vw,34px)",lineHeight:1.02}}>{g.categoria}</h3>
                 <p className={`relative mt-2 text-[10px] uppercase tracking-widest opacity-80 ${estilo.centro?"text-center":"max-w-[50%]"}`}>{g.titulo}</p>
-                {ARTES_CARTOES[g.categoria] && <img src={`/conquistas/${ARTES_CARTOES[g.categoria]}.png`} alt="" className={`absolute bottom-0 size-[168px] object-contain drop-shadow-[0_6px_8px_rgba(0,0,0,.12)] ${estilo.centro?"left-1/2 -translate-x-1/2":"-right-1"}`} loading="lazy"/>}
+                {ARTES_CARTOES[g.categoria] && <img src={`/conquistas/${ARTES_CARTOES[g.categoria]}.png`} alt="" className={`absolute bottom-0 aspect-square w-[52%] max-w-[168px] object-contain drop-shadow-[0_6px_8px_rgba(0,0,0,.12)] ${estilo.centro?"left-1/2 -translate-x-1/2":"-right-1"}`} loading="lazy"/>}
               </div>
               <p className="relative pl-1 text-[10px] opacity-80">toque para virar →</p>
               <button type="button" aria-label={"Virar cartão "+g.categoria} className="absolute inset-0 rounded-[inherit] focus-visible:outline focus-visible:outline-2" onClick={()=>setVirados(v=>[...v,g.categoria])}/>
@@ -560,15 +546,15 @@ function CartoesLiterarios({ itens, abrir, todos }: { itens: Serie[]; abrir: (id
               <Enfeites i={i} verso/>
               <h4 className={`${estilo.fonte} relative shrink-0 pr-9 text-lg font-semibold leading-tight ${estilo.recuo} ${estilo.centro?"pt-8 text-center":""}`}>{g.categoria}</h4>
               <p className={`relative mt-1 shrink-0 text-[10px] uppercase tracking-widest ${estilo.recuo} ${estilo.centro?"text-center":""}`}>{ganhos} de {marcas.length} níveis conquistados</p>
-              <div className="mt-3 min-h-0 flex-1 overflow-y-auto overscroll-y-contain pr-1"><div className="grid grid-cols-[repeat(auto-fit,minmax(88px,1fr))] content-start gap-2">
+              <div className="mt-3 min-h-0 flex-1 overflow-y-auto overscroll-y-contain pr-1"><div className="grid grid-cols-2 content-start gap-2 sm:grid-cols-3">
                 {g.itens.map(c=>{
                   const acab = c.ganhos ? NIVEL_ACABAMENTO[Math.min(c.ganhos,NIVEL_ACABAMENTO.length)-1] : null;
-                  return <button key={c.id} type="button" onClick={()=>abrir(c.id)} className="relative flex min-w-0 flex-col items-center gap-1 rounded-2xl bg-white/30 p-2 pb-2.5 text-center">
-                    <span className={`relative grid size-[68px] place-items-center rounded-full ${c.niveis.some(n=>novos.includes(n.id))?"motion-safe:animate-[selo-chega_.6s_cubic-bezier(.2,1.4,.4,1)]":""}`} style={acab?{boxShadow:`0 0 0 3px ${acab.cor}, 0 0 0 5px ${background}, 0 0 0 6.5px ${acab.cor}66`}:{border:"2px dashed currentColor",opacity:.45}}>
-                      <SeloConquista id={c.desenho} nivel={c.ganhos} tamanho={58}/>
+                  return <button key={c.id} type="button" onClick={()=>abrir(c.id)} className="relative flex aspect-square min-w-0 flex-col items-center justify-center gap-0.5 overflow-hidden rounded-xl bg-white/30 p-1.5 text-center">
+                    <span className={`relative grid size-[46px] shrink-0 place-items-center rounded-full ${c.niveis.some(n=>novos.includes(n.id))?"motion-safe:animate-[selo-chega_.6s_cubic-bezier(.2,1.4,.4,1)]":""}`} style={acab?{boxShadow:`0 0 0 3px ${acab.cor}, 0 0 0 5px ${background}, 0 0 0 6.5px ${acab.cor}66`}:{border:"2px dashed currentColor",opacity:.45}}>
+                      <SeloConquista id={c.desenho} nivel={c.ganhos} tamanho={40}/>
                       {!c.ganhos && <span className="absolute -bottom-1 -right-1 grid size-5 place-items-center rounded-full bg-white/90"><Cadeado/></span>}
                     </span>
-                    <span className="mt-1 text-[11px] font-semibold leading-tight">{c.titulo}</span>
+                    <span className="line-clamp-2 mt-0.5 text-[10px] font-semibold leading-tight">{c.titulo}</span>
                     <span className="text-[9px] uppercase tracking-wider opacity-70">{acab?acab.nome:"bloqueado"}</span>
                     <span aria-label={c.ganhos+" de "+c.niveis.length+" níveis"} className="flex gap-1">{c.niveis.map((n,k)=><span key={k} className="size-1.5 rounded-full" style={{background:n.ganho?(NIVEL_ACABAMENTO[Math.min(k,NIVEL_ACABAMENTO.length-1)].cor):"currentColor",opacity:n.ganho?1:.2}}/>)}</span>
                   </button>;
@@ -696,8 +682,7 @@ function NovaConquista({ c, fechar }: { c: Festa; fechar: () => void }) {
     <div className={`${festaCss.fundo} celebra-fundo`} style={{ zIndex: 95 }} onClick={(e) => e.target === e.currentTarget && fechar()}>
       <div ref={caixa} role="dialog" aria-modal="true" aria-label={`nova conquista: ${c.nome}`} className={`${festaCss.cartao} celebra-cartao`}>
         <FecharFesta fechar={fechar} />
-        <div className="flex items-center justify-center gap-1 py-2">
-          <MascoteCelebracao momento={seloAtual.momento} variante={seloAtual.nivel - 1} compacto />
+        <div className="flex items-center justify-center py-2">
           <div ref={ref} className="shrink-0 motion-safe:animate-[selo-chega_.6s_cubic-bezier(.2,1.4,.4,1)]"><SeloConquista id={seloAtual.id} nivel={seloAtual.nivel} tamanho={110} /></div>
         </div>
         <h2 className={festaCss.titulo}>{c.itens?.length ? c.nome : seloAtual.momento === "sequencia" ? "sequência de leitura!" : "nova conquista!"}</h2>

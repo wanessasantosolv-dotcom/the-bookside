@@ -1,4 +1,5 @@
 import { comDestaque } from "@/components/cadastro/titulo";
+import { ArteDoPasso, type TipoArte } from "./ArteDoPasso";
 import { Voltar } from "@/components/Voltar";
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
@@ -25,10 +26,12 @@ type Props = {
   pular?: string;
   /** arte opcional entre o topo e o título */
   arte?: ReactNode;
+  /** faixa colorida e animada no topo do passo */
+  tipoArte?: TipoArte;
 };
 
 /** Estrutura comum das telas do cadastro: voltar, barra de passos, título, conteúdo e botão fixo embaixo. */
-export function Passo({ voltar, passo, totalPassos = 6, titulo, descricao, children, rodape, fundo, faixa, escuro, pular, arte }: Props) {
+export function Passo({ voltar, passo, totalPassos = 6, titulo, descricao, children, rodape, fundo, faixa, escuro, pular, arte, tipoArte }: Props) {
   const estilo = { "--fundo": fundo ?? "var(--color-creme)" } as CSSProperties;
   const texto = escuro ? "text-[#E8DCCB]" : "text-ameixa";
   const suave = escuro ? "text-[#C9B8A8]" : "text-cinza";
@@ -62,6 +65,7 @@ export function Passo({ voltar, passo, totalPassos = 6, titulo, descricao, child
         </header>
 
         <div className="animate-subir px-5 pt-4 lg:px-6 lg:pt-5">
+          {tipoArte ? <ArteDoPasso tipo={tipoArte} /> : null}
           {arte ? <div className="mb-4 flex justify-center">{arte}</div> : null}
           <h1 className={`font-revista !text-[28px] !leading-[1.15] lg:!text-[36px] ${escuro ? "text-[#F6E7D8]" : "text-ameixa"}`}>{comDestaque(titulo)}</h1>
           {descricao ? <p className={`mt-2 text-[14px] leading-[1.5] ${suave}`}>{descricao}</p> : null}

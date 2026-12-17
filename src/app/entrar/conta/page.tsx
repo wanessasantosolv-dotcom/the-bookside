@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { destinoDoPerfil } from "@/lib/onboarding";
-import { ArteLivroAberto } from "@/components/cadastro/Arte";
+import Image from "next/image";
 import { campoConta, ContaShell, rotuloConta } from "@/components/conta/ContaShell";
 import { LoginSocial } from "@/components/conta/LoginSocial";
 import { useRouter } from "next/navigation";
@@ -68,7 +68,7 @@ export default function EntrarPage() {
   return (
     <ContaShell
       voltar={{ href: "/entrar", rotulo: "início" }}
-      arte={<ArteLivroAberto largura={170} />}
+      arte={<Image src="/celebracoes/granuladas/01.webp" alt="" width={132} height={132} unoptimized className="h-[132px] w-[132px] object-contain" />}
       titulo="que bom te *ver* de novo."
       descricao="entre com o e-mail ou o @usuário."
     >

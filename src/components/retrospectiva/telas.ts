@@ -15,6 +15,7 @@ export type FichaAno = {
   ano: number;
   metricas: { valor: string; rotulo: string }[];
   melhores: { livro: CapaMin; nota: number }[];
+  totalMelhores?: number;
   recordes: { rotulo: string; livro: CapaMin; valor: string }[];
   destaques: { rotulo: string; valor: string; sub?: string }[];
 };
@@ -153,8 +154,11 @@ function resumoAno(n: Numeros, extras: ExtrasDoAno): Tela {
   const metricas = [{ valor: numero(n.total), rotulo: n.total === 1 ? "livro lido" : "livros lidos" }];
   if (n.paginasConhecidas) metricas.push({ valor: numero(n.paginas), rotulo: "páginas" });
   if (n.media !== null) metricas.push({ valor: n1(n.media), rotulo: "nota média" });
-  metricas.push({ valor: numero(n.autores.length), rotulo: n.autores.length === 1 ? "autoria" : "autorias" });
-  const melhores = [...n.lidos].filter(l => l.nota).sort((a, b) => (b.nota ?? 0) - (a.nota ?? 0)).slice(0, 3).map(l => ({ livro: l, nota: l.nota! }));
+  const totalAutorias = new Set(n.lidos.map(l => l.autor.trim().toLocaleLowerCase("pt-BR")).filter(Boolean)).size;
+  metricas.push({ valor: numero(totalAutorias), rotulo: totalAutorias === 1 ? "autoria" : "autorias" });
+  const maiorNota = Math.max(0, ...n.lidos.map(l => l.nota ?? 0));
+  const empatados = maiorNota > 0 ? n.lidos.filter(l => l.nota === maiorNota) : [];
+  const melhores = empatados.slice().sort((a, b) => tituloLimpo(a.titulo).localeCompare(tituloLimpo(b.titulo), "pt-BR")).slice(0, 3).map(l => ({ livro: l, nota: maiorNota }));
   // os mesmos marcantes da Jornada (a maior nota já aparece nas melhores leituras)
   const recordes: FichaAno["recordes"] = marcantesDoAno(n).filter(d => d.rotulo !== "maior nota").map(d => ({ rotulo: d.rotulo.charAt(0).toUpperCase() + d.rotulo.slice(1), livro: d.livro, valor: d.valor }));
   const fd: FichaAno["destaques"] = [];
@@ -168,7 +172,7 @@ function resumoAno(n: Numeros, extras: ExtrasDoAno): Tela {
   const comPais = n.lidos.filter(l => l.autoriaPais?.nome);
   const nPaises = new Set(comPais.map(l => (/Grã-Bretanha|^Reino Unido/i.test(l.autoriaPais!.nome) ? "GB" : (l.autoriaPais!.codigo || l.autoriaPais!.nome).toUpperCase()))).size;
   if (nPaises >= 1) fd.push({ rotulo: "países de origem", valor: `${nPaises} ${nPaises === 1 ? "país" : "países"}`, sub: `${comPais.length} ${comPais.length === 1 ? "livro identificado" : "livros identificados"}` });
-  const ficha: FichaAno = { ano: n.ano, metricas, melhores, recordes, destaques: fd.slice(0, 4) };
+  const ficha: FichaAno = { ano: n.ano, metricas, melhores, totalMelhores: empatados.length, recordes, destaques: fd.slice(0, 4) };
   return { id: "resumo", cor: "vinho", sobre: "meu ano em livros", titulo: String(n.ano), resumo: { indicadores, destaques }, livros: [...n.maisAmados, ...n.lidos.filter(l => !n.maisAmados.includes(l))].slice(0, 5), celeste: { ficha, lombadas: [...n.maisAmados, ...n.lidos.filter(l => !n.maisAmados.includes(l))].slice(0, 24).map(l => ({ id: l.id, titulo: tituloLimpo(l.titulo), paginas: l.paginas })) } };
 }
 

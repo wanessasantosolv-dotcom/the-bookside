@@ -256,7 +256,12 @@ async function buscarNaOpenLibrary(
   signal?: AbortSignal,
 ): Promise<LivroBusca[]> {
   const url = `https://openlibrary.org/search.json?q=${encodeURIComponent(termo)}&limit=20&fields=${CAMPOS}`;
-  const r = await fetch(url, { signal });
+  // pela rota do app (cache na rede, igual para todo mundo); se ela falhar, direto como antes
+  let r = await fetch(`/api/openlibrary?q=${encodeURIComponent(termo)}`, { signal }).catch((e: unknown) => {
+    if ((e as Error).name === "AbortError") throw e;
+    return null;
+  });
+  if (!r || !r.ok) r = await fetch(url, { signal });
   if (!r.ok) throw new Error(`busca falhou (${r.status})`);
   const dados = (await r.json()) as { docs: DocOL[] };
   return dados.docs.filter((d) => d.title).map(paraLivro);
@@ -268,7 +273,27 @@ const chave = (l: LivroBusca) =>
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, " ")
-    .trim();
+    .trim()
+    // "O caderno proibido" e "Caderno proibido" são o mesmo livro
+    .replace(/^(o|a|os|as|um|uma|the) /, "");
+
+/**
+ * Quanto uma edição serve para ser a "principal" do resultado: com capa de verdade,
+ * com sinopse, com número de páginas, com nota dos leitores e, entre as parecidas,
+ * a mais atual. Assim a edição completa não fica atrás de uma sem capa e sem sinopse.
+ */
+export function qualidadeDaEdicao(l: LivroBusca): number {
+  const atual = new Date().getFullYear();
+  const recente = l.ano && l.ano >= 1990 && l.ano <= atual + 1 ? Math.min(2, (l.ano - 1990) / 15) : 0;
+  return (
+    (l.capa ? 5 : 0) +
+    ((l.sinopse?.length ?? 0) > 60 ? 3 : 0) +
+    (l.paginas ? 1 : 0) +
+    (l.avaliacao ? 1 : 0) +
+    (l.idioma?.startsWith("pt") ? 2 : 0) +
+    recente
+  );
+}
 
 /** o título parece inglês? (mais "the/and/of" que "que/de/um") */
 function tituloEmIngles(t: string) {
@@ -296,32 +321,55 @@ export function emPortuguesPrimeiro<T extends { titulo: string; idioma?: string 
  * em português); da Open Library entram os livros que ainda não apareceram.
  * Se uma fonte falhar, a outra basta.
  */
+/** busca de 2 a 6 palavras, sem operadores nem ISBN: vale tentar como título exato */
+function titularBusca(t: string) {
+  const p = t.trim().split(/\s+/);
+  return p.length >= 2 && p.length <= 6 && !/[:"]/.test(t) && !/^\d+$/.test(p.join(""));
+}
+
 export async function buscarLivros(
   termo: string,
   signal?: AbortSignal,
+  /** chamada a cada fonte que responde, com o que já se sabe até ali (resultados aos poucos) */
+  parcial?: (livros: LivroBusca[]) => void,
 ): Promise<LivroBusca[]> {
-  const [emPt, google, openLibrary] = await Promise.allSettled([
+  // ISBN colado (10 ou 13 dígitos): vai direto na edição
+  const digitos = termo.replace(/[\s-]/g, "");
+  if (/^(\d{13}|\d{9}[\dxX])$/.test(digitos)) termo = `isbn:${digitos}`;
+  const chegados: LivroBusca[][] = [];
+  const juntar = () => {
+    const vistos = new Map<string, LivroBusca>();
+    const porIsbn = new Map<string, string>();
+    for (const l0 of emPortuguesPrimeiro(chegados.flat())) {
+      const l = l0;
+      // a mesma edição (mesmo ISBN) ou o mesmo título e autoria contam como um livro só
+      const k = (l.isbn ? porIsbn.get(l.isbn) : undefined) ?? chave(l);
+      if (l.isbn && !porIsbn.has(l.isbn)) porIsbn.set(l.isbn, k);
+      const anterior = vistos.get(k);
+      if (!anterior || qualidadeDaEdicao(l) > qualidadeDaEdicao(anterior) + 0.5) vistos.set(k, l);
+    }
+    return [...vistos.values()];
+  };
+  const fonte = (p: Promise<LivroBusca[]>) =>
+    p.then((lista) => {
+      chegados.push(lista);
+      const atual = juntar();
+      lembrar(atual);
+      parcial?.(atual);
+      return lista;
+    });
+  const resultados = await Promise.allSettled([
     // as edições brasileiras/portuguesas primeiro
-    volumesDoGoogle(termo, 20, signal, { lang: "pt" }).then((items) =>
-      items.map(doGoogle).filter((l): l is LivroBusca => !!l),
-    ),
-    buscarNoGoogle(termo, signal),
-    buscarNaOpenLibrary(termo, signal),
+    fonte(volumesDoGoogle(termo, 20, signal, { lang: "pt" }).then((items) => items.map(doGoogle).filter((l): l is LivroBusca => !!l))),
+    fonte(buscarNoGoogle(termo, signal)),
+    fonte(buscarNaOpenLibrary(termo, signal)),
+    // título entre aspas: acha quem tem exatamente esse nome, mesmo sem a autoria na busca
+    ...(titularBusca(termo)
+      ? [fonte(volumesDoGoogle(`intitle:"${termo.trim()}"`, 20, signal, { lang: "pt" }).then((items) => items.map(doGoogle).filter((l): l is LivroBusca => !!l)))]
+      : []),
   ]);
-  if (google.status === "rejected" && openLibrary.status === "rejected" && emPt.status === "rejected")
-    throw google.reason;
-  const todos = [
-    ...(emPt.status === "fulfilled" ? emPt.value : []),
-    ...(google.status === "fulfilled" ? google.value : []),
-    ...(openLibrary.status === "fulfilled" ? openLibrary.value : []),
-  ];
-  const vistos = new Map<string, LivroBusca>();
-  for (const l of emPortuguesPrimeiro(todos)) {
-    const k = chave(l);
-    const anterior = vistos.get(k);
-    if (!anterior || (!anterior.capa && !!l.capa && anterior.idioma === l.idioma)) vistos.set(k, l);
-  }
-  const livros = [...vistos.values()];
+  if (resultados.every((r) => r.status === "rejected")) throw (resultados[1] as PromiseRejectedResult).reason;
+  const livros = juntar();
   lembrar(livros);
   return livros;
 }
@@ -765,6 +813,28 @@ export function iniciarCapas() {
   });
 }
 
+/**
+ * Procura as capas de uma lista de livros em paralelo (3 por vez), sem esperar a fila
+ * de uma em uma. Serve às telas em que o livro precisa aparecer logo (cadastro).
+ */
+export async function precarregarCapas(lista: { id: string; titulo: string; autor: string; capa?: string }[]) {
+  const fila = lista.filter((l) => !l.capa && !useCapas.getState().capas[l.id]);
+  const trabalhar = async () => {
+    for (let l = fila.shift(); l; l = fila.shift()) {
+      for (let vez = 0; vez < 2; vez++) {
+        try {
+          const capa = await procurarCapa(l.titulo, l.autor);
+          if (capa) useCapas.getState().definir(l.id, capa);
+          break;
+        } catch {
+          await new Promise((ok) => setTimeout(ok, 1500));
+        }
+      }
+    }
+  };
+  await Promise.all([trabalhar(), trabalhar(), trabalhar()]);
+}
+
 let filaCapas: Promise<unknown> = Promise.resolve();
 const pedidosCapa = new Set<string>();
 
@@ -987,34 +1057,92 @@ type Estado = "sugestoes" | "carregando" | "pronto" | "erro";
  * importar): título, autoria ou os dois juntos, no Google Books e no Open Library;
  * com poucos resultados, procura também pelo título original (Wikidata).
  */
-export async function buscaDoApp(
-  termo: string,
-  signal?: AbortSignal,
-): Promise<LivroBusca[]> {
-  const [diretos, traducoes] = await Promise.allSettled([
-    buscarLivros(termo, signal),
-    termo.trim().length >= 4 ? traducoesDoTitulo(termo, signal) : Promise.resolve([]),
-  ]);
-  signal?.throwIfAborted();
-  const livros = diretos.status === "fulfilled" ? diretos.value : [];
-  const alternativas = traducoes.status === "fulfilled" ? traducoes.value : [];
-  const buscas = await Promise.allSettled(alternativas.slice(0, 2).map(async (t) => {
-    const achados = await buscarLivros((t.titulo + " " + (t.autor ?? "")).trim(), signal);
-    return achados.filter((l) => titulosCompativeis(l.titulo, t.titulo) && autoresCompativeis(l.autor, t.autor));
-  }));
-  signal?.throwIfAborted();
-  const originais = buscas.flatMap((b) => b.status === "fulfilled" ? b.value : []);
-  if (diretos.status === "rejected" && !originais.length) throw diretos.reason;
+const semAcento = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+
+/**
+ * O quanto o resultado responde ao que foi digitado: título igual ou começando pelo termo,
+ * todas as palavras presentes, autoria citada na busca e, de leve, a popularidade na fonte.
+ */
+export function relevanciaDaBusca(l: LivroBusca, termo: string, obrasDaAutoria?: number): number {
+  const t = semAcento(termo).replace(/^(o|a|os|as|um|uma) /, "");
+  const titulo = semAcento(l.titulo).replace(/^(o|a|os|as|um|uma) /, "");
+  const autor = semAcento(l.autor);
+  if (!t) return 0;
+  const palavras = t.split(" ").filter((p) => p.length > 1);
+  let pontos = 0;
+  if (titulo === t) pontos += 10;
+  else if (titulo.startsWith(t)) pontos += 6;
+  else if (palavras.length && palavras.every((p) => titulo.includes(p))) pontos += 3;
+  const citouAutor = palavras.filter((p) => autor.includes(p)).length;
+  if (citouAutor) pontos += Math.min(4, citouAutor * 2);
+  if (l.avaliacao?.total) pontos += Math.min(4, Math.log10(1 + l.avaliacao.total) * 2);
+  // autoria que aparece em mais de um resultado costuma ser a mais conhecida
+  pontos += Math.min(3, (obrasDaAutoria ?? 0) * 1.5);
+  return pontos;
+}
+
+const memoriaDeBuscas = new Map<string, LivroBusca[]>();
+
+function organizar(livros: LivroBusca[], termo: string, originais: LivroBusca[] = []): LivroBusca[] {
   // A edição original não fica escondida atrás de resultados pouco pertinentes.
-  const relevantes = livros.filter((l) => titulosCompativeis(l.titulo, termo) || chaveTitulo(termo) === chaveTitulo(l.titulo + " " + l.autor));
-  const demais = livros.filter((l) => !relevantes.includes(l));
+  const titulosPorAutoria = new Map<string, Set<string>>();
+  for (const l of livros) {
+    const a = semAcento(l.autor);
+    if (a) titulosPorAutoria.set(a, (titulosPorAutoria.get(a) ?? new Set()).add(chaveTitulo(l.titulo)));
+  }
+  const nota = (l: LivroBusca) =>
+    relevanciaDaBusca(l, termo, Math.max(0, (titulosPorAutoria.get(semAcento(l.autor))?.size ?? 1) - 1)) + qualidadeDaEdicao(l) * 0.6;
+  const relevantes = [...livros]
+    .sort((a, b) => nota(b) - nota(a))
+    .filter((l) => {
+      const sem = (t: string) => semAcento(t).replace(/^(o|a|os|as|um|uma|the) /, "");
+      return titulosCompativeis(l.titulo, termo) || sem(l.titulo) === sem(termo) || chaveTitulo(termo) === chaveTitulo(l.titulo + " " + l.autor);
+    });
+  // do resto, só fica o que tem ao menos uma palavra do que foi digitado no título ou na autoria
+  const palavras = semAcento(termo).split(" ").filter((p) => p.length > 2);
+  const demais = livros
+    .filter((l) => !relevantes.includes(l))
+    .filter((l) => {
+      if (!palavras.length) return true;
+      const texto = ` ${semAcento(l.titulo)} ${semAcento(l.autor)} `;
+      return palavras.some((p) => texto.includes(` ${p} `));
+    })
+    .sort((a, b) => nota(b) - nota(a));
   const vistos = new Set<string>();
-  const resultado = [...emPortuguesPrimeiro([...relevantes, ...originais]), ...demais].filter((l) => {
+  return [...emPortuguesPrimeiro([...relevantes, ...originais]), ...demais].filter((l) => {
     if (vistos.has(l.id)) return false;
     vistos.add(l.id);
     return true;
   });
+}
+
+export async function buscaDoApp(
+  termo: string,
+  signal?: AbortSignal,
+  /** resultados aos poucos: chamada a cada fonte que responde */
+  parcial?: (livros: LivroBusca[]) => void,
+): Promise<LivroBusca[]> {
+  const memoria = memoriaDeBuscas.get(termo.trim().toLowerCase());
+  if (memoria) return memoria;
+  const livros = await buscarLivros(termo, signal, parcial ? (l) => parcial(organizar(l, termo)) : undefined);
+  signal?.throwIfAborted();
+  // o título original (Wikidata, 3 chamadas) só vale a pena quando a busca direta achou pouco
+  const bons = livros.filter((l) => titulosCompativeis(l.titulo, termo)).length;
+  let originais: LivroBusca[] = [];
+  if (termo.trim().length >= 4 && bons < 3) {
+    const alternativas = await traducoesDoTitulo(termo, signal).catch(() => []);
+    signal?.throwIfAborted();
+    const buscas = await Promise.allSettled(alternativas.slice(0, 2).map(async (t) => {
+      const achados = await buscarLivros((t.titulo + " " + (t.autor ?? "")).trim(), signal);
+      return achados.filter((l) => titulosCompativeis(l.titulo, t.titulo) && autoresCompativeis(l.autor, t.autor));
+    }));
+    signal?.throwIfAborted();
+    originais = buscas.flatMap((b) => b.status === "fulfilled" ? b.value : []);
+  }
+  const resultado = organizar(livros, termo, originais);
   lembrar(resultado);
+  if (memoriaDeBuscas.size > 40) memoriaDeBuscas.delete(memoriaDeBuscas.keys().next().value as string);
+  memoriaDeBuscas.set(termo.trim().toLowerCase(), resultado);
   return resultado;
 }
 
@@ -1032,7 +1160,11 @@ export function useBuscaLivros(termo: string, opcoes: { sugerir?: boolean } = {}
     const controle = new AbortController();
     setEstado("carregando");
     const espera = setTimeout(() => {
-      buscaDoApp(limpo, controle.signal)
+      buscaDoApp(limpo, controle.signal, (parcial) => {
+        if (controle.signal.aborted || !parcial.length) return;
+        setResultados(parcial);
+        setEstado("pronto");
+      })
         .then((livros) => {
           if (controle.signal.aborted) return;
           setResultados(livros);
@@ -1052,7 +1184,7 @@ export function useBuscaLivros(termo: string, opcoes: { sugerir?: boolean } = {}
           );
           setEstado("erro");
         });
-    }, 350);
+    }, 220);
     return () => {
       clearTimeout(espera);
       controle.abort();

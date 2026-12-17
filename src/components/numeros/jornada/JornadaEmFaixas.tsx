@@ -108,10 +108,11 @@ function MemoriasDaJornada({ ano, atual, total, livros, meses }: { ano: number; 
           })}
         </ul> : <p className="py-4 text-sm text-[var(--j-sec)]">Nenhuma edição registrada neste ano.</p>}
       </section>
-      <Link href={`/caderno?ano=${ano}`} className="flex min-h-[76px] items-center gap-3 rounded-xl border border-[var(--j-linha)] px-3 py-3 hover:bg-[var(--j-card)] lg:col-start-2 lg:row-start-1 lg:min-h-[158px] lg:rounded-[20px] lg:bg-[var(--j-card)] lg:px-5 lg:py-5">
-        <span className="grid size-11 flex-none place-items-center rounded-lg bg-[var(--j-ano)] lg:size-14 lg:rounded-xl"><IconeJornada id="caderno" /></span>
-        <span className="min-w-0 flex-1"><span className="block font-semibold text-[var(--j-texto)]">Meu caderninho</span><span className="block text-[13px] text-[var(--j-sec)]">Anotações e memórias de leitura</span></span>
-        <SetaJornada />
+      <Link href={`/caderno?ano=${ano}`} className="group relative flex min-h-[84px] items-center gap-4 overflow-hidden rounded-2xl border border-[var(--j-linha)] bg-[linear-gradient(120deg,var(--j-card),var(--j-ano))] px-4 py-4 shadow-[0_1px_0_rgba(255,255,255,.5)_inset,0_6px_16px_-10px_rgba(89,23,42,.45)] transition-transform active:scale-[.985] motion-reduce:transition-none lg:col-start-2 lg:row-start-1 lg:min-h-[158px] lg:rounded-[20px] lg:px-5 lg:py-5">
+        <span aria-hidden className="pointer-events-none absolute -right-5 -top-6 size-24 rounded-full bg-[var(--color-bordo,#59172a)] opacity-[.06]" />
+        <span className="relative grid size-12 flex-none place-items-center rounded-xl bg-[var(--color-bordo,#59172a)] [&_svg]:!text-[#f6ecdc] shadow-[0_4px_10px_-4px_rgba(89,23,42,.7)]"><IconeJornada id="caderno" /></span>
+        <span className="relative min-w-0 flex-1"><span className="block font-revista text-[21px] leading-tight italic text-[var(--j-texto)]">Meu caderninho</span><span className="mt-0.5 block text-[13px] text-[var(--j-sec)]">Anotações e memórias de leitura</span></span>
+        <span aria-hidden className="relative grid size-9 flex-none place-items-center rounded-full border border-[var(--j-linha)] bg-white/50 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none"><SetaJornada /></span>
       </Link>
     </div>
   );
@@ -555,7 +556,7 @@ export function JornadaEmFaixas({ de, naAba = false }: { de?: { livros: LivroSal
 
       {faixaAberta && aberta ? (
         // vai até o fim da tela; a cor da faixa aparece em volta da barra do celular
-        <div data-rodape-acao data-jornada-aberta className="fixed inset-x-0 top-[var(--topo)] bottom-0 z-20 mx-auto w-full max-w-[720px] font-sans lg:left-0 lg:mx-0 lg:w-auto lg:max-w-none">
+        <div data-rodape-acao data-jornada-aberta className={`fixed inset-x-0 top-[var(--topo)] bottom-0 z-20 mx-auto w-full max-w-[720px] ${faixaAberta.id === "generos" ? "font-revista" : "font-sans"} lg:left-0 lg:mx-0 lg:w-auto lg:max-w-none`}>
           {faixaAnterior ? <div aria-hidden className={`absolute inset-0 ${css.cor} ${css[faixaAnterior.id]}`} /> : null}
           <section
             ref={tela}

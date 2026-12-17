@@ -30,6 +30,17 @@ const opcoes: { id: EscolhaEstante; href: string; rotulo: string; titulo: string
     ),
   },
   {
+    id: "importar",
+    href: "/estantes/importar?de=cadastro",
+    rotulo: "já lia em outro lugar?",
+    titulo: "traga seus livros e dados",
+    icone: (
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--color-bordo)" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+        <path d="M12 4v11M7 10l5 5 5-5M5 20h14" />
+      </svg>
+    ),
+  },
+  {
     id: "vazia",
     href: "/criar-perfil/gente",
     rotulo: "só olhando",
@@ -51,11 +62,34 @@ export default function EstantePage() {
       passo={5}
       totalPassos={7}
       titulo="o que está na *cabeceira*?"
-      descricao="adicione o que você está lendo agora. se preferir, você pode importar sua biblioteca depois."
+      descricao="adicione o que você está lendo agora ou traga sua biblioteca de outro app."
       pular="/criar-perfil/gente"
     >
+      <Link
+        href="/estantes/importar?de=cadastro"
+        onClick={() => atualizar({ estante: "importar" })}
+        className="mb-4 block rounded-[24px] bg-[#FBDB91] p-4 text-[#3B0716] shadow-[0_14px_24px_-18px_rgba(110,60,10,.8)] active:scale-[.99]"
+      >
+        <span className="mb-3.5 flex items-center gap-2.5" aria-hidden>
+          <span className="flex-1 rounded-[12px] bg-white/90 px-2.5 py-2">
+            <b className="mb-1.5 block text-[11px] font-bold text-[#7A5230]">Goodreads</b>
+            <i className="mb-1 block h-[5px] rounded-full bg-[#D9D2C3]" /><i className="mb-1 block h-[5px] w-[70%] rounded-full bg-[#D9D2C3]" /><i className="block h-[5px] w-[85%] rounded-full bg-[#D9D2C3]" />
+          </span>
+          <span className="animate-[flutua_1.6s_ease-in-out_infinite] text-[22px] text-bordo">→</span>
+          <span className="flex-1 rounded-[12px] bg-[#FBF2E6] px-2.5 py-2">
+            <b className="mb-1.5 block text-[11px] font-bold text-bordo">bookside</b>
+            <span className="flex h-[32px] items-end gap-[3px] border-b-4 border-[#C98A5E]">
+              {[["#C94F6D", 22], ["#F2C14E", 32], ["#6C8FC9", 27], ["#8A5CB0", 31]].map(([c, h], k) => <i key={c as string} className="flex-1 origin-bottom animate-[altura_.6s_ease-out_both] rounded-t-[2px]" style={{ height: h as number, background: c as string, animationDelay: `${0.2 + k * 0.1}s` }} />)}
+            </span>
+          </span>
+        </span>
+        <span className="font-revista block text-[25px] leading-[1.1]">sua estante <i>já pronta</i></span>
+        <span className="mt-1.5 block text-[13px] leading-snug text-[#5A2A1A]">importe do Goodreads, do StoryGraph ou de uma planilha e comece com tudo no lugar: livros, notas e datas.</span>
+        <span className="mt-3.5 inline-flex h-10 items-center rounded-full bg-bordo px-5 text-[13px] font-bold text-creme">importar meus livros</span>
+      </Link>
+      <p className="mb-2 text-[12px] font-semibold text-cinza">ou comece do zero</p>
       <ul className="flex flex-col gap-3">
-        {opcoes.map((o) => (
+        {opcoes.filter((o) => o.id !== "importar").map((o) => (
           <li key={o.id}>
             <Link
               href={o.href}

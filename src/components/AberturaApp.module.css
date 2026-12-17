@@ -1,7 +1,7 @@
 /* Abertura do app: assinatura oficial e estrela do i em camadas. */
 .tela {
-  --fundo: #721426;
-  --papel: #FFE9B5;
+  --fundo: #701526;
+  --papel: #FDEAD7;
   position: fixed; inset: 0; z-index: 1000;
   display: grid; place-items: center;
   padding: max(24px, env(safe-area-inset-top)) 24px max(24px, env(safe-area-inset-bottom));
@@ -9,6 +9,8 @@
   transition: opacity .24s ease;
   animation: seguranca 7s step-end forwards;
 }
+/* Evita até um único quadro do segundo splash antes de o React hidratar. */
+:global(html[data-abertura-nativa="1"]) .tela { display: none; }
 .saindo { opacity: 0; pointer-events: none; }
 .conteudo { display: grid; place-items: center; width: 100%; }
 /* As duas imagens originais têm a mesma área de 1200 × 272 px. */
@@ -28,13 +30,13 @@
 .marca::before {
   background: var(--papel);
   mask: url('/brand/wordmark-creme-base.png') center / contain no-repeat;
-  animation: surgir .45s ease-out both;
+  animation: surgir .25s ease-out both;
 }
 .marca::after {
   background: var(--papel);
   mask: url('/brand/wordmark-creme-estrela.png') center / contain no-repeat;
   transform-origin: 70.875% 14.7059%;
-  animation: brilhar 1.18s .12s cubic-bezier(.2,.7,.2,1) both;
+  animation: brilhar .65s .06s cubic-bezier(.2,.7,.2,1) both;
 }
 /* Enquanto a página hidrata e as artes decodificam, não gasta a animação. */
 .aguardando::before { animation: none; }

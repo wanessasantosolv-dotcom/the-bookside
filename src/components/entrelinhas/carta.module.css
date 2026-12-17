@@ -1,5 +1,5 @@
 /* a carta: camadas que se mexem com a luz (--x e --y, de 0 a 100) */
-.carta { --x: 50; --y: 50; --px: calc((var(--x) - 50) / 50); --py: calc((var(--y) - 50) / 50); position: relative; display: block; flex: none; width: var(--w); aspect-ratio: 2 / 3; overflow: hidden; isolation: isolate; border-radius: calc(var(--w) * .085); text-align: left; }
+.carta { --x: 50; --y: 50; --px: calc((var(--x) - 50) / 50); --py: calc((var(--y) - 50) / 50); position: relative; display: block; flex: none; width: var(--w); aspect-ratio: 827 / 1418; overflow: hidden; isolation: isolate; border-radius: calc(var(--w) * .046); text-align: left; }
 .carta > * { position: absolute; inset: 0; width: 100%; height: 100%; }
 .carta svg { overflow: visible; }
 .fundo { transform: translate(calc(var(--px) * var(--w) * -.012), calc(var(--py) * var(--w) * -.012)); }
@@ -10,9 +10,11 @@
 /* a frase escondida: só aparece onde a luz passa */
 .carta > .frase { height: 84%; overflow: hidden; padding: calc(var(--w) * .05); font: 600 calc(var(--w) * .05) / 1.6 var(--font-manrope), sans-serif; opacity: .62; -webkit-mask: radial-gradient(circle calc(var(--w) * .5) at calc(var(--x) * 1%) calc(var(--y) * 1.1%), #000 20%, #0000); mask: radial-gradient(circle calc(var(--w) * .5) at calc(var(--x) * 1%) calc(var(--y) * 1.1%), #000 20%, #0000); }
 .luz { mix-blend-mode: soft-light; background: linear-gradient(115deg, #fff0 34%, #fffc 47%, #fff5 52%, #fff0 64%); background-size: 280% 280%; background-position: calc(100% - var(--x) * 1%) calc(100% - var(--y) * 1%); }
-.carta > .pe { top: auto; bottom: calc(var(--w) * .065); height: auto; display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; padding: 0 calc(var(--w) * .075); font: 500 calc(var(--w) * .079) / 1.08 var(--font-manrope), sans-serif; letter-spacing: -.025em; }
+.arte { object-fit: fill; user-select: none; -webkit-user-drag: none; }
+/* o nome fica na faixa vinho de baixo da ilustração */
+.carta > .pe { top: 83.6%; height: 13.4%; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 calc(var(--w) * .1); color: #fbeedd; font: 600 calc(var(--w) * .07) / 1.05 var(--font-manrope), sans-serif; letter-spacing: -.02em; }
 .pe small { font-size: .62em; line-height: 1.5; letter-spacing: 0; opacity: .85; }
 
 /* a carta inclinada pela luz do palco (o --x e o --y vêm de fora) */
-.inclina { position: relative; display: block; height: 100%; border-radius: calc(var(--w) * .085); box-shadow: 0 18px 38px #27262533; transform: rotateX(calc((50 - var(--y, 50)) * .22deg)) rotateY(calc((var(--x, 50) - 50) * .26deg)); }
+.inclina { position: relative; display: block; height: 100%; border-radius: calc(var(--w) * .046); box-shadow: 0 18px 38px #27262533; transform: rotateX(calc((50 - var(--y, 50)) * .22deg)) rotateY(calc((var(--x, 50) - 50) * .26deg)); }
 .inclina .carta { --x: inherit; --y: inherit; }

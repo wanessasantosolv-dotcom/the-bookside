@@ -10,8 +10,9 @@ export function Aniversario({ className = "" }: { className?: string }) {
   const nome = usePerfil((s) => s.nome);
   if (!fazAniversario(nascimento)) return null;
   return (
-    <p className={`rounded-[20px] bg-[#f1dfa0] px-5 py-4 text-[17px] font-semibold tracking-[-.02em] text-[#4b1623] ${className}`}>
-      feliz aniversário{nome ? `, ${nome}` : ""}
-    </p>
+    <div className={`relative flex items-center gap-3 overflow-hidden rounded-[16px] bg-[#FBE7B0] px-3.5 py-2.5 text-[#3b0716] ${className}`}>
+      <span aria-hidden className="grid size-9 flex-none place-items-center rounded-full bg-[#711427] text-[16px] text-[#FBDB91]">✦</span>
+      <p className="min-w-0 text-[14px] leading-tight"><b className="text-[15px] font-bold">feliz aniversário{nome ? `, ${nome}` : ""}!</b></p>
+    </div>
   );
 }

@@ -68,7 +68,6 @@ function Convite({ cor, chamada, destaque, texto, href, botao }: { cor: "bordo" 
   const tom = tons[escuro ? "escuro" : cor];
   return (
     <div className={`relative overflow-hidden rounded-[22px] p-4 ${tom.fundo}`}>
-      <Estrela className={`absolute -top-5 -right-4 size-28 ${tom.estrela}`} />
       <p className="relative font-revista text-[21px] leading-tight">{chamada} <i>{destaque}</i></p>
       <p className="relative mt-1 text-[13px] opacity-80">{texto}</p>
       <Link href={href} className={`relative mt-3 inline-flex min-h-11 items-center rounded-full px-5 text-[13px] font-bold ${tom.botao}`}>{botao}</Link>
@@ -206,7 +205,7 @@ function Clube({ c, eu, marcas, pessoas }: { c: ResumoClube; eu: string | null |
   const chamada = atual ? "abrir clube" : sugestoes ? (c.escolha === "votacao" ? "ver votação" : "ver sugestões") : "abrir clube";
   return (
     <li className="min-w-0">
-      <Link href={`/clubes/${c.id}`} style={escuro ? { ...identidade, "--color-bordo": "#E3A4B3", "--club-primary": "#E3A4B3", "--club-claro": "#462A36", "--color-rosa-claro": "#694653", "--color-rosa-fundo": "#462A36" } as React.CSSProperties : identidade} className="flex h-full min-h-[290px] min-w-0 flex-col overflow-hidden rounded-[22px] border border-[color-mix(in_srgb,var(--club-primary)_30%,var(--color-linha))] bg-creme-quente text-ameixa transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bordo">
+      <Link href={`/clubes/${c.id}`} style={escuro ? { ...identidade, "--color-bordo": "#FBDB91", "--club-primary": "#FBDB91", "--club-claro": "#262218", "--color-rosa-claro": "#3B362C", "--color-rosa-fundo": "#262218" } as React.CSSProperties : identidade} className="flex h-full min-h-[290px] min-w-0 flex-col overflow-hidden rounded-[22px] border border-[color-mix(in_srgb,var(--club-primary)_30%,var(--color-linha))] bg-creme-quente text-ameixa transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bordo">
         <div className="flex min-w-0 items-center gap-2.5 bg-[var(--club-claro)] px-3.5 py-3">
           <span className="shrink-0 rounded-full border-2 border-creme-quente bg-creme-quente shadow-sm"><IconeDoClube foto={c.foto} nome={c.nome} tamanho={40} /></span>
           <div className="min-w-0 flex-1">

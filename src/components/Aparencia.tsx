@@ -36,11 +36,15 @@ export function Aparencia() {
       void s;
       document
         .querySelector('meta[name="theme-color"]')
-        ?.setAttribute("content", t ? (escuro ? t.escuro.fundo : t.claro.fundo) : escuro ? "#241A20" : "#F7F4ED");
+        ?.setAttribute("content", document.documentElement.dataset.aberturaNativa !== "1" && document.querySelector("[data-abertura-app]") ? "#701526" : t ? (escuro ? t.escuro.fundo : t.claro.fundo) : escuro ? "#0F0E0C" : "#F7F4ED");
     };
     aplicar();
     mq.addEventListener("change", aplicar);
-    return () => mq.removeEventListener("change", aplicar);
+    window.addEventListener("bookside:abertura-fim", aplicar);
+    return () => {
+      mq.removeEventListener("change", aplicar);
+      window.removeEventListener("bookside:abertura-fim", aplicar);
+    };
   }, [aparencia]);
   // o tema do perfil no app todo (se a pessoa ligou em configurações)
   // os temas valem só no perfil (escopo da página): a interface fica com a identidade do the bookside

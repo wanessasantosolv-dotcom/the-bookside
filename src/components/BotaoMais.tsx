@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { CapaLivro } from "@/components/CapaLivro";
-import { corDoLivro } from "@/lib/cores";
+import { createPortal } from "react-dom";
+import { CapaAuto } from "@/components/CapaAuto";
+import { urlCapaCache } from "@/components/CapaLivro";
 import { usePerfil } from "@/lib/perfil-store";
 import { tituloLimpo } from "@/lib/titulo-limpo";
 
@@ -40,6 +41,15 @@ export function BotaoMais() {
   const livros = usePerfil((s) => s.livros);
   const lendo = livros.filter((l) => l.status === "lendo").slice(0, 2);
 
+  // A capa de quem está lendo já fica pronta antes de abrir o menu.
+  const capasAtuais = lendo.map(l => l.capa ?? "").join("\n");
+  useEffect(() => {
+    for (const capa of capasAtuais.split("\n").filter(Boolean)) {
+      const url = urlCapaCache(capa);
+      if (url) { const img = new Image(); img.src = url; }
+    }
+  }, [capasAtuais]);
+
   useEffect(() => {
     if (!aberto) return;
     const esc = (e: KeyboardEvent) => e.key === "Escape" && setAberto(false);
@@ -49,7 +59,6 @@ export function BotaoMais() {
 
   return (
     <div className="flex-none">
-      {aberto ? <div aria-hidden className="fixed inset-0 -z-10 bg-black/35" onClick={() => setAberto(false)} /> : null}
       <button
         type="button"
         aria-expanded={aberto}
@@ -61,55 +70,49 @@ export function BotaoMais() {
           <path d="M12 5v14M5 12h14" />
         </svg>
       </button>
-      {aberto ? (
-        <div
-          role="menu"
-          aria-label="adicionar"
-          className="absolute bottom-[calc(100%+4px)] right-0 max-h-[calc(100dvh-var(--altura-menu)-100px)] w-[min(320px,calc(100vw-40px))] overflow-y-auto overscroll-contain rounded-[28px] bg-creme-quente py-2 text-left shadow-[0_18px_40px_-16px_rgba(0,0,0,.45)]"
-        >
-          <div className="px-4 pt-1.5 pb-2">
+      {aberto && typeof document !== "undefined" ? createPortal(
+        <>
+          <div aria-hidden className="fixed inset-0 z-[60] bg-black/40" onClick={() => setAberto(false)} />
+          <div
+            role="menu"
+            aria-label="adicionar"
+            className="fixed inset-x-3 bottom-[calc(var(--altura-menu,0px)+14px)] z-[61] mx-auto max-h-[calc(100dvh-var(--altura-menu,0px)-60px)] w-auto max-w-[440px] overflow-y-auto overscroll-contain rounded-[28px] bg-creme-quente px-4 pb-4 pt-3 text-left shadow-[0_18px_40px_-16px_rgba(0,0,0,.45)]"
+          >
+            <span aria-hidden className="mx-auto mb-3 block h-1 w-9 rounded-full bg-linha" />
             <Link href={FOCO.href} role="menuitem" onClick={() => setAberto(false)} className="flex min-h-12 items-center justify-center gap-2.5 rounded-full bg-bordo text-[15px] font-semibold text-creme hover:bg-ameixa">
               <Icone d={FOCO.icone} />
               {FOCO.nome}
             </Link>
-          </div>
-          <div className="border-y border-linha px-5 pt-2 pb-1.5">
             {lendo.length ? (
-              <>
-                <p className="text-[13px] font-semibold text-cinza">registrar leitura</p>
-                <ul className="mt-0.5">
-                  {lendo.map((l) => (
-                    <li key={l.id}>
-                      <Link href={`/livro/${l.id}/progresso`} role="menuitem" onClick={() => setAberto(false)} className="flex min-h-[54px] items-center gap-3 hover:text-bordo">
-                        <CapaLivro titulo={tituloLimpo(l.titulo)} capa={l.capa} cor={corDoLivro(l.id)} className="w-8" />
-                        <span className="min-w-0 flex-1">
-                          <span className="block truncate text-[15px] font-semibold">{tituloLimpo(l.titulo)}</span>
-                          <span className="block text-[12px] text-cinza">{l.paginas && l.paginaAtual ? `página ${l.paginaAtual} de ${l.paginas}` : "atualizar onde parou"}</span>
-                        </span>
-                        <span aria-hidden className="text-bordo">›</span>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </>
-            ) : null}
-          </div>
-          {GRUPOS.map((g) => (
-            <div key={g.titulo} className="px-5 pt-2.5 pb-0.5">
-              <p className="text-[13px] font-semibold text-cinza">{g.titulo}</p>
-              <ul>
-                {g.acoes.map((a) => (
-                  <li key={a.href}>
-                    <Link href={a.href} role="menuitem" onClick={() => setAberto(false)} className="flex min-h-[44px] items-center gap-3.5 text-[15px] text-ameixa hover:text-bordo">
-                      <span className="text-bordo"><Icone d={a.icone} /></span>
-                      {a.nome}
+              <ul className="mt-3 grid gap-2">
+                {lendo.map((l) => (
+                  <li key={l.id}>
+                    <Link href={`/livro/${l.id}/progresso`} role="menuitem" onClick={() => setAberto(false)} className="flex min-h-[60px] items-center gap-3 rounded-2xl border border-linha px-3 py-2 hover:border-bordo">
+                      <CapaAuto livro={l} className="w-9" carregarLogo />
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-[12px] text-cinza">registrar leitura</span>
+                        <span className="block truncate text-[15px] font-semibold text-ameixa">{tituloLimpo(l.titulo)}</span>
+                        <span className="block text-[12px] text-cinza">{l.paginas && l.paginaAtual ? `página ${l.paginaAtual} de ${l.paginas}` : "atualizar onde parou"}</span>
+                      </span>
+                      <span aria-hidden className="text-bordo">›</span>
                     </Link>
                   </li>
                 ))}
               </ul>
-            </div>
-          ))}
-        </div>
+            ) : null}
+            <ul className="mt-3 grid grid-cols-3 gap-2">
+              {GRUPOS.flatMap((g) => g.acoes).map((a) => (
+                <li key={a.href}>
+                  <Link href={a.href} role="menuitem" onClick={() => setAberto(false)} className="flex h-full min-h-[84px] flex-col items-center justify-center gap-1.5 rounded-2xl bg-papel/60 px-1.5 py-2 text-center text-[13px] leading-tight text-ameixa hover:text-bordo">
+                    <span className="text-bordo"><Icone d={a.icone} /></span>
+                    {a.nome}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </>,
+        document.body,
       ) : null}
     </div>
   );

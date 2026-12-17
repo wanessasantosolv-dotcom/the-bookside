@@ -2,11 +2,13 @@
 
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { comDestaque } from "@/components/cadastro/titulo";
 import { Estrela } from "@/components/cadastro/Arte";
 import { Botao } from "@/components/ui/Botao";
 import { usePerfil } from "@/lib/perfil-store";
+
+const atraso = (n: number) => ({ animationDelay: `${n * 90}ms` });
 
 const cartao = "rounded-[18px] border border-linha bg-creme-quente p-4";
 
@@ -29,46 +31,94 @@ function Carteirinha() {
   );
 }
 
-const PASSOS: { aba: string; titulo: string; texto: string; mock: ReactNode }[] = [
+type PassoTour = { cheio?: boolean; aba: string; titulo: string; texto: string; fundo: string; mock: ReactNode };
+
+const CARTAS = ["viajante-de-mundos", "gata-da-meia-noite", "tecela-de-sonhos"];
+const MESES = [34, 52, 78, 46, 60, 88, 40, 70, 96, 64, 82, 58];
+
+/** o modo foco de verdade, em movimento: a tela de preparar, o toque em "começar a ler" e o cronômetro correndo */
+function FocoAnimado() {
+  const [t, setT] = useState(0);
+  useEffect(() => {
+    const id = setInterval(() => setT((v) => (v + 1) % 11), 700);
+    return () => clearInterval(id);
+  }, []);
+  const lendo = t >= 4;
+  const seg = lendo ? Math.min(t - 4, 6) * 1 : 0;
+  const rel = `24:${String(60 - seg - 1).padStart(2, "0")}`;
+  const toque = t === 3;
+  return (
+    <div className="relative min-h-[430px] w-full flex-1 overflow-hidden rounded-[22px] bg-[#FDEFE3] text-ameixa">
+      <div className="flex items-center gap-2 px-4 pt-4">
+        <span className="grid size-8 place-items-center rounded-full border border-linha bg-white/70 text-bordo">‹</span>
+        <span className="font-revista text-[19px] text-bordo">modo foco ✸</span>
+      </div>
+      <p className={`font-revista px-4 pt-2 text-[19px] transition-opacity duration-500 ${lendo ? "opacity-0" : "opacity-100"}`}>um tempo <i className="text-bordo">pra ler.</i></p>
+      <div className="relative mx-auto mt-10 h-[200px] w-[92%] scale-[1.6]">
+        <Image src="/foco/sem-janela/dia/esperando.webp" alt="" fill sizes="340px" className={`object-contain transition-opacity duration-700 ${lendo ? "opacity-0" : "opacity-100"}`} />
+        <Image src="/foco/sem-janela/dia/lendo.webp" alt="mascote lendo no modo foco" fill sizes="340px" className={`object-contain transition-opacity duration-700 ${lendo ? "opacity-100" : "opacity-0"}`} />
+      </div>
+      <div className={`absolute inset-x-3 bottom-3 rounded-[20px] border border-linha bg-creme-quente p-3 transition-all duration-700 ${lendo ? "pointer-events-none translate-y-6 opacity-0" : "opacity-100"}`}>
+        <div className="mb-2 flex items-center gap-2.5"><Capa titulo="Livro de teste" cor="#75132c" w={30} /><div><div className="text-[10px] font-bold text-bordo">lendo agora</div><div className="font-revista text-[14px]">Livro de teste</div></div></div>
+        <div className="grid grid-cols-4 gap-1.5 text-center text-[10px]">
+          {["15", "25", "45", "∞"].map((m) => <span key={m} className={`rounded-[10px] border py-1.5 ${m === "25" ? "border-manteiga bg-manteiga" : "border-linha"}`}><b className="font-revista block text-[15px]">{m}</b>min</span>)}
+        </div>
+        <span className={`mt-2.5 flex h-10 items-center justify-center rounded-pill bg-bordo text-[12px] font-bold text-creme transition-transform ${toque ? "scale-95" : ""}`}>começar a ler</span>
+        {toque ? <span aria-hidden className="absolute right-[26%] bottom-3 size-8 animate-[pop_.3s_both] rounded-full bg-bordo/30 ring-4 ring-bordo/20" /> : null}
+      </div>
+      <div className={`absolute inset-x-0 bottom-3 text-center transition-all duration-700 ${lendo ? "opacity-100" : "translate-y-6 opacity-0"}`}>
+        <div className="font-revista text-[58px] leading-none text-bordo tabular-nums">{rel}</div>
+        <div className="mt-1 text-[11px] text-cinza">de 25 minutos</div>
+        <div className="mx-auto mt-2.5 h-1 w-[70%] rounded-full bg-linha"><div className="h-1 rounded-full bg-bordo transition-[width] duration-700" style={{ width: `${seg * 3 + 2}%` }} /></div>
+        <div className="mt-3 flex items-center justify-center gap-4"><span className="grid size-11 place-items-center rounded-full border border-linha bg-white/70 text-[14px]">🔇</span><span className="grid size-14 place-items-center rounded-full bg-bordo text-[18px] text-creme">❚❚</span><span className="grid size-11 place-items-center rounded-full border border-linha bg-white/70 text-bordo">✓</span></div>
+      </div>
+    </div>
+  );
+}
+
+const TOUR: PassoTour[] = [
   {
-    aba: "início",
-    titulo: "atualize onde *parou*.",
+    aba: "início", titulo: "atualize onde *parou*.", fundo: "#F3D5DA",
     texto: "acompanhe o livro atual, registre a página, compartilhe seu avanço ou finalize a leitura.",
     mock: (
       <>
-        <div className={cartao}>
+        <div className={`${cartao} animate-subir !border-0 !bg-bordo text-creme`}>
           <div className="flex gap-3.5">
-            <Capa titulo="Água fresca para as flores" cor="#75132c" w={72} />
+            <Capa titulo="Água fresca para as flores" cor="#C94F6D" w={72} />
             <div className="min-w-0 flex-1">
-              <div className="text-[11px] font-bold text-cinza">lendo agora</div>
+              <div className="text-[11px] font-bold opacity-70">lendo agora</div>
               <div className="font-revista mt-1 text-[17px] leading-[21px]">Água fresca para as flores</div>
-              <div className="mt-3.5 h-1.5 rounded-full bg-linha"><div className="h-1.5 w-[73%] rounded-full bg-bordo" /></div>
-              <div className="mt-1.5 text-[12px] text-cinza">página 350 de 480</div>
+              <div className="mt-3.5 h-1.5 rounded-full bg-white/25"><div className="h-1.5 w-[73%] origin-left animate-[cresce_1.2s_.3s_ease-out_both] rounded-full bg-manteiga" /></div>
+              <div className="mt-1.5 text-[12px] opacity-80">página 350 de 480</div>
             </div>
           </div>
         </div>
         <div className="flex gap-2.5">
-          <span className="flex h-11 flex-1 items-center justify-center rounded-pill bg-bordo text-[13px] font-bold text-creme">anotar página</span>
-          <span className="flex h-11 flex-1 items-center justify-center rounded-pill bg-manteiga text-[13px] font-bold text-[#3b0716]">modo foco</span>
+          <span className="animate-subir flex h-11 flex-1 items-center justify-center rounded-pill bg-bordo text-[13px] font-bold text-creme" style={atraso(2)}>anotar página</span>
+          <span className="animate-subir flex h-11 flex-1 items-center justify-center rounded-pill bg-manteiga text-[13px] font-bold text-[#3b0716]" style={atraso(3)}>terminei ✓</span>
         </div>
       </>
     ),
   },
   {
-    aba: "estantes",
-    titulo: "cada livro no seu *lugar*.",
+    cheio: true, aba: "modo foco", titulo: "um momento só *seu*.", fundo: "#F6E3A6",
+    texto: "toque em começar a ler, escolha o tempo e deixe o cronômetro correr com o mascote. pause quando precisar.",
+    mock: <FocoAnimado />,
+  },
+  {
+    aba: "estantes", titulo: "cada livro no seu *lugar*.", fundo: "#DDE5F5",
     texto: "organize lendo, quero ler e lidos, crie estantes, importe seu histórico do Goodreads e use o + para adicionar livros.",
     mock: (
       <>
         {[
-          ["lendo", [["Água fresca", "#75132c"], ["Hamnet", "#52664e"]]],
-          ["quero ler", [["Torto arado", "#35466c"], ["Gilead", "#a96c47"]]],
-        ].map(([nome, livros]) => (
+          ["lendo", [["Água fresca", "#C94F6D"], ["Hamnet", "#52664e"]]],
+          ["quero ler", [["Torto arado", "#35466c"], ["Gilead", "#C07A4C"]]],
+        ].map(([nome, livros], r) => (
           <div key={nome as string}>
-            <div className="mb-2 text-[12px] font-bold">{nome as string}</div>
+            <div className="mb-2 text-[12px] font-bold text-[#2B3A66]">{nome as string}</div>
             <div className="flex items-end gap-2 rounded-[4px] border-b-8 border-[#c98a5e] px-1.5">
-              {(livros as string[][]).map(([t, c]) => <Capa key={t} titulo={t} cor={c} />)}
-              {nome === "quero ler" ? <span className="flex size-[60px] h-[90px] flex-none items-center justify-center rounded-[5px] border-2 border-dashed border-bege text-[22px] text-bordo">+</span> : null}
+              {(livros as string[][]).map(([t, c], k) => <span key={t} className="animate-subir" style={atraso(r * 2 + k)}><Capa titulo={t} cor={c} /></span>)}
+              {nome === "quero ler" ? <span className="flex h-[90px] w-[60px] flex-none animate-[pop_.5s_.6s_both] items-center justify-center rounded-[5px] border-2 border-dashed border-[#2B3A66]/40 text-[22px] text-[#2B3A66]">+</span> : null}
             </div>
           </div>
         ))}
@@ -76,75 +126,153 @@ const PASSOS: { aba: string; titulo: string; texto: string; mock: ReactNode }[] 
     ),
   },
   {
-    aba: "juntos",
-    titulo: "leia *junto*, sem spoiler.",
+    aba: "explorar", titulo: "encontre novas *histórias*.", fundo: "#D8E8D2",
+    texto: "receba indicações pelos seus gostos, descubra estantes públicas e pergunte ao livreiro o que você quer sentir.",
+    mock: (
+      <>
+        <div className="animate-subir flex items-center gap-3 rounded-[18px] bg-[#2E1A22] p-4 text-creme">
+          <span className="animate-[flutua_3.4s_ease-in-out_infinite] text-[28px]" aria-hidden>🐈‍⬛</span>
+          <div><div className="font-revista text-[17px]">pergunte ao livreiro</div><div className="text-[12px] opacity-75">diga o que quer sentir →</div></div>
+        </div>
+        <div className={cartao} style={atraso(1)}>
+          <p className="mb-2 text-xs font-bold text-cinza">para sua próxima leitura</p>
+          <div className="flex justify-center gap-3">
+            {[["Piranesi", "#52664e"], ["O avesso da pele", "#b75a6b"], ["A biblioteca da meia-noite", "#35466c"]].map(([t, c], k) => <span key={t} className="animate-subir" style={atraso(k + 2)}><Capa titulo={t} cor={c} w={66} /></span>)}
+          </div>
+        </div>
+      </>
+    ),
+  },
+  {
+    aba: "juntos", titulo: "leia *junto*, sem spoiler.", fundo: "#E8D8EE",
     texto: "convide amigos ou encontre uma leitura conjunta pública. acompanhe o progresso e converse com proteção contra spoilers.",
     mock: (
       <>
         <div className={cartao}>
           <div className="flex justify-between text-[12px] font-bold"><span>você</span><span className="text-bordo">pág. 350</span></div>
-          <div className="mt-1.5 mb-3 h-2 rounded-full bg-linha"><div className="h-2 w-[73%] rounded-full bg-bordo" /></div>
+          <div className="mt-1.5 mb-3 h-2 rounded-full bg-linha"><div className="h-2 w-[73%] origin-left animate-[cresce_1.1s_.2s_ease-out_both] rounded-full bg-bordo" /></div>
           <div className="flex justify-between text-[12px] font-bold"><span>sua dupla</span><span className="text-oliva">pág. 410</span></div>
-          <div className="mt-1.5 h-2 rounded-full bg-linha"><div className="h-2 w-[85%] rounded-full bg-oliva" /></div>
+          <div className="mt-1.5 h-2 rounded-full bg-linha"><div className="h-2 w-[85%] origin-left animate-[cresce_1.3s_.4s_ease-out_both] rounded-full bg-oliva" /></div>
         </div>
-        <div className={cartao}>
+        <div className={`${cartao} animate-subir`} style={atraso(2)}>
           <div className="text-[11px] text-cinza">na página 120</div>
           <div className="mt-1 text-[14px]">essa carta me pegou de jeito.</div>
         </div>
-        <div className={`${cartao} flex items-center gap-2.5 text-[13px] text-cinza`}>
+        <div className={`${cartao} animate-subir flex items-center gap-2.5 text-[13px] text-cinza`} style={atraso(3)}>
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M6 11h12v9H6zM8 11V8a4 4 0 018 0v3" /></svg>
-          um spoiler da página 390
+          um spoiler da página 390 · escondido
         </div>
       </>
     ),
   },
   {
-    aba: "você",
-    titulo: "sua identidade *literária*.",
-    texto: "sua jornada, favoritos e conquistas ficam no perfil. descubra sua carta literária no teste nas entrelinhas.",
+    aba: "comunidade", titulo: "a leitura rende *conversa*.", fundo: "#F8DCC8",
+    texto: "compartilhe pensamentos e atualizações, acompanhe amigos, curta, responda e converse sobre livros.",
+    mock: (
+      <>
+        <div className={cartao}>
+          <div className="flex items-center gap-2"><span className="flex size-9 items-center justify-center rounded-full bg-rosa-fundo text-bordo">a</span><span className="text-xs font-bold">@amiga.leitora</span></div>
+          <p className="mt-2 text-[14px] leading-snug">terminei Hamnet chorando no ônibus. alguém lendo também?</p>
+          <div className="mt-3 flex gap-4 text-[12px] font-bold text-bordo"><span className="animate-[pop_.5s_.5s_both]">♥ 24</span><span>💬 6</span></div>
+        </div>
+        <div className={`${cartao} animate-subir text-[13px]`} style={atraso(2)}><b>@leitor.noturno</b> <span className="text-cinza">respondeu: agora mesmo!</span></div>
+      </>
+    ),
+  },
+  {
+    aba: "clubes", titulo: "um clube, muitas *histórias*.", fundo: "#F3D5DA",
+    texto: "escolham o próximo livro, votem, combinem encontros e acompanhem a leitura e as resenhas do grupo.",
+    mock: (
+      <>
+        <div className={cartao}><div className="flex items-center gap-3"><Estrela tamanho={40} cor="#b75a6b" /><div><p className="font-revista text-lg">clube das entrelinhas</p><p className="text-xs text-cinza">leitura do mês · 4 participantes</p></div></div></div>
+        <div className={`${cartao} animate-subir`} style={atraso(2)}>
+          <p className="mb-2 text-xs font-bold text-cinza">votação do próximo livro</p>
+          {[["Piranesi", 70], ["Circe", 45]].map(([t, v], k) => <div key={t as string} className="mb-2 last:mb-0"><div className="flex justify-between text-[12px] font-bold"><span>{t}</span><span>{v}%</span></div><div className="h-2 rounded-full bg-linha"><div className="h-2 origin-left animate-[cresce_1s_.4s_ease-out_both] rounded-full bg-bordo" style={{ width: `${v}%`, animationDelay: `${0.4 + k * 0.2}s` }} /></div></div>)}
+        </div>
+      </>
+    ),
+  },
+  {
+    aba: "resenhas e grifos", titulo: "guarde o que te *marcou*.", fundo: "#FBE6A8",
+    texto: "registre frases e anotações, faça sua ficha de leitura, avalie o livro e guarde tudo no seu caderninho de leitura.",
+    mock: (
+      <>
+        <div className={cartao}><p className="text-xs font-bold text-cinza">grifos · página 42</p><p className="mt-2 font-revista text-lg leading-snug"><span className="bg-manteiga/70 px-0.5">uma frase para voltar depois.</span></p></div>
+        <div className="mx-auto w-full max-w-[280px] -rotate-2 animate-subir rounded-[6px_20px_20px_6px] border-l-8 border-bordo bg-creme-quente p-5 shadow-sm" style={atraso(2)}><p className="font-accent text-xs italic text-bordo">meu caderninho</p><p className="mt-3 font-revista text-xl">memórias de leitura</p><p className="mt-1 text-[12px] text-cinza">capa, páginas e etiquetas do seu jeito</p></div>
+      </>
+    ),
+  },
+  {
+    aba: "jornada", titulo: "veja sua *jornada*.", fundo: "#D6E6F2",
+    texto: "páginas, livros, gêneros, autoria, ritmo e recordes: tudo o que você lê vira números e gráficos no seu perfil, mês a mês.",
+    mock: (
+      <>
+        <div className="grid grid-cols-3 gap-2">
+          {[["30", "livros"], ["8,4 mil", "páginas"], ["março", "melhor mês"]].map(([n, r], k) => <div key={r} className="animate-subir rounded-[16px] bg-white/70 p-3 text-center" style={atraso(k)}><div className="font-revista text-[21px] leading-none text-bordo">{n}</div><div className="mt-1 text-[10px] font-bold text-cinza">{r}</div></div>)}
+        </div>
+        <div className={`${cartao} !bg-white/70`}>
+          <div className="flex h-[110px] items-end gap-[5px]">
+            {MESES.map((h, k) => <span key={k} className="flex-1 origin-bottom animate-[altura_.8s_ease-out_both] rounded-t-[4px]" style={{ height: `${h}%`, background: k === 8 ? "#E9B84A" : "#711427", animationDelay: `${0.15 + k * 0.06}s` }} />)}
+          </div>
+          <div className="mt-2 flex justify-between text-[10px] font-bold text-cinza"><span>jan</span><span>jun</span><span>dez</span></div>
+        </div>
+      </>
+    ),
+  },
+  {
+    aba: "retrospectiva", titulo: "seu ano em *livros*.", fundo: "#C9D0EE",
+    texto: "no fim de cada mês e do ano, o bookside monta uma retrospectiva animada com seus números, citações e o mapa das suas leituras, pronta para compartilhar.",
+    mock: (
+      <div className="relative overflow-hidden rounded-[22px] bg-gradient-to-b from-[#1B2557] to-[#2D3A7C] p-5 text-center text-creme">
+        {[["10%", "12%"], ["86%", "10%"], ["18%", "70%"], ["78%", "76%"], ["50%", "6%"]].map(([x, y], k) => <span key={k} aria-hidden className="absolute animate-[brilha_2.8s_ease-in-out_infinite] text-manteiga" style={{ left: x, top: y, animationDelay: `${k * 0.5}s` }}>✦</span>)}
+        <p className="relative text-[11px] font-bold tracking-widest opacity-70">2026</p>
+        <p className="font-revista relative mt-1 text-[30px] leading-[1.05]">seu ano em <i className="text-manteiga">livros</i></p>
+        <div className="relative mt-4 flex justify-center gap-5">
+          {[["30", "livros"], ["8.420", "páginas"]].map(([n, r], k) => <div key={r} className="animate-subir" style={atraso(k + 1)}><div className="font-revista text-[28px] leading-none text-manteiga">{n}</div><div className="text-[11px] opacity-75">{r}</div></div>)}
+        </div>
+        <span className="relative mt-4 inline-block animate-[pop_.6s_.8s_both] rounded-pill bg-manteiga px-4 py-2 text-[12px] font-bold text-[#1B2557]">compartilhar ›</span>
+      </div>
+    ),
+  },
+  {
+    aba: "teste nas entrelinhas", titulo: "descubra sua *carta*.", fundo: "#EBD3E8",
+    texto: "responda ao teste nas entrelinhas e descubra qual carta literária é a sua. dá para compartilhar o resultado e comparar com amigos.",
+    mock: (
+      <div className="flex flex-col items-center gap-3">
+        <div className="relative h-[210px] w-full">
+          {CARTAS.map((c, k) => (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img key={c} src={`/nas-entrelinhas/cartas/${c}.webp`} alt="" width={122} height={209} className="absolute top-2 left-1/2 w-[122px] animate-[leque_.9s_ease-out_both] rounded-[10px] shadow-[0_14px_22px_-10px_rgba(40,10,40,.6)]" style={{ ["--giro" as string]: `${(k - 1) * 13}deg`, ["--x" as string]: `${(k - 1) * 78 - 61}px`, zIndex: k === 1 ? 2 : 1, animationDelay: `${k * 0.15}s` }} />
+          ))}
+        </div>
+        <div className="flex items-center gap-2 rounded-pill bg-[#4A2150] px-4 py-2 text-[12px] font-bold text-creme"><span className="animate-[brilha_2.4s_ease-in-out_infinite]">✦</span> 10 perguntas · 2 minutos</div>
+      </div>
+    ),
+  },
+  {
+    aba: "desafios", titulo: "cada página é uma *conquista*.", fundo: "#F6E3A6",
+    texto: "participe de desafios, acompanhe seu ritmo, desbloqueie selos e celebre cada livro finalizado.",
+    mock: (
+      <>
+        <div className={cartao}><div className="flex justify-between text-xs font-bold"><span>desafio de leitura</span><span className="text-bordo">3 de 5</span></div><div className="mt-3 h-2 rounded-full bg-linha"><div className="h-2 w-3/5 origin-left animate-[cresce_1.1s_.3s_ease-out_both] rounded-full bg-bordo" /></div></div>
+        <div className="flex justify-center gap-[18px]">{["#e9b84a", "#d9839a", "#6C8FC9"].map((c, k) => <span key={c} className="animate-[pop_.5s_both]" style={{ animationDelay: `${0.3 + k * 0.2}s` }}><Estrela tamanho={44} cor={c} /></span>)}</div>
+      </>
+    ),
+  },
+  {
+    aba: "você", titulo: "sua identidade *literária*.", fundo: "#F3D5DA",
+    texto: "seus favoritos, gostos, conquistas e a carteirinha de leitora ficam no perfil, prontos para compartilhar.",
     mock: (
       <>
         <Carteirinha />
         <div className={cartao}>
           <div className="flex justify-between text-[13px] font-bold"><span>sua meta</span><span className="text-bordo">3 de 12</span></div>
-          <div className="mt-2.5 flex gap-[3px]">{Array.from({ length: 12 }, (_, k) => <span key={k} className={`h-[38px] flex-1 rounded-[3px] ${k < 3 ? "bg-bordo" : "bg-linha"}`} />)}</div>
+          <div className="mt-2.5 flex gap-[3px]">{Array.from({ length: 12 }, (_, k) => <span key={k} className={`h-[38px] flex-1 origin-bottom animate-[altura_.6s_both] rounded-[3px] ${k < 3 ? "bg-bordo" : "bg-linha"}`} style={{ animationDelay: `${k * 0.05}s` }} />)}</div>
         </div>
-        <div className="flex justify-center gap-[18px]"><Estrela tamanho={40} cor="#e9b84a" /><Estrela tamanho={40} cor="#d9839a" /><Estrela tamanho={40} cor="#a8a599" /></div>
       </>
     ),
   },
-  {
-    aba: "modo foco", titulo: "um momento só seu.", texto: "abra o modo foco, leia com o mascote e registre o tempo da sua sessão. pause quando precisar.",
-    mock: <div className="overflow-hidden rounded-[20px] bg-creme-quente"><div className="relative mx-auto h-44 w-full overflow-hidden bg-creme"><Image src="/foco/sem-janela/dia/lendo.webp" alt="mascote lendo no modo foco" fill className="object-contain" sizes="(max-width: 640px) 90vw, 420px" /></div><div className="flex items-center justify-between p-4"><span className="font-revista text-2xl tabular-nums">25:00</span><span className="rounded-pill bg-bordo px-4 py-2 text-xs text-creme">iniciar foco</span></div></div>,
-  },
-  {
-    aba: "explorar", titulo: "encontre novas *histórias*.", texto: "receba indicações pelos seus gostos, descubra estantes públicas e explore as sugestões do livreiro.",
-    mock: <><div className={cartao}><p className="mb-2 text-xs font-bold text-cinza">para sua próxima leitura</p><div className="flex justify-center gap-3"><Capa titulo="Piranesi" cor="#52664e" w={66}/><Capa titulo="O avesso da pele" cor="#b75a6b" w={66}/><Capa titulo="A biblioteca da meia-noite" cor="#35466c" w={66}/></div></div><div className={cartao}><p className="font-revista text-base">estantes da comunidade</p><p className="mt-1 text-xs text-cinza">livros para viajar sem sair de casa</p></div></>,
-  },
-  {
-    aba: "comunidade", titulo: "a leitura rende *conversa*.", texto: "compartilhe pensamentos e atualizações, acompanhe amigos, curta, responda e converse sobre livros.",
-    mock: <><div className={cartao}><div className="flex items-center gap-2"><span className="flex size-9 items-center justify-center rounded-full bg-rosa-fundo text-bordo">a</span><span className="text-xs font-bold">@amiga.leitora</span></div><p className="mt-3 text-sm">terminei esse livro e ainda estou pensando no final!</p><div className="mt-3 flex gap-4 text-xs text-bordo">♡ curtir <span>↳ responder</span></div></div><div className={cartao}><p className="text-xs text-cinza">seu próximo post</p><p className="mt-1 text-sm">o que você está lendo?</p></div></>,
-  },
-  {
-    aba: "clubes", titulo: "um clube, muitas *histórias*.", texto: "escolham o próximo livro, votem, combinem encontros e acompanhem a leitura e as resenhas do grupo.",
-    mock: <><div className={cartao}><div className="flex items-center gap-3"><Estrela tamanho={40} cor="#b75a6b"/><div><p className="font-revista text-lg">clube das entrelinhas</p><p className="text-xs text-cinza">leitura do mês · 4 participantes</p></div></div></div><div className={cartao}><p className="text-sm font-bold">próximo encontro</p><p className="mt-1 text-xs text-cinza">sábado · 16h</p><div className="mt-3 flex gap-2"><span className="rounded-pill bg-manteiga px-3 py-2 text-xs">eu vou</span><span className="rounded-pill border border-linha px-3 py-2 text-xs">votar no próximo livro</span></div></div></>,
-  },
-  {
-    aba: "resenhas e grifos", titulo: "guarde o que te *marcou*.", texto: "registre frases e anotações, faça sua ficha de leitura e avalie o livro. suas resenhas ajudam a formar sua jornada.",
-    mock: <><div className={cartao}><p className="text-xs font-bold text-cinza">grifos · página 42</p><p className="mt-2 font-revista text-lg leading-snug"><span className="bg-manteiga/60">uma frase para voltar depois.</span></p></div><div className={cartao}><p className="font-revista text-base">minha ficha de leitura</p><p className="mt-1 text-xl tracking-widest text-bordo">★★★★☆</p><p className="mt-2 text-xs text-cinza">minhas impressões sobre a história</p></div></>,
-  },
-  {
-    aba: "desafios", titulo: "cada página é uma *conquista*.", texto: "participe de desafios, acompanhe seu ritmo, desbloqueie selos e celebre cada livro finalizado.",
-    mock: <><div className={cartao}><div className="flex justify-between text-xs font-bold"><span>desafio de leitura</span><span className="text-bordo">3 de 5</span></div><div className="mt-3 h-2 rounded-full bg-linha"><div className="h-2 w-3/5 rounded-full bg-oliva"/></div></div><div className="flex justify-center gap-4"><Estrela tamanho={56} cor="#e9b84a"/><Estrela tamanho={56} cor="#d9839a"/><Estrela tamanho={56} cor="#8297d1"/></div></>,
-  },
-  {
-    aba: "journal", titulo: "do seu *jeito*.", texto: "personalize seu caderninho, registre memórias da leitura e compartilhe a sua jornada literária. explore o restante quando quiser.",
-    mock: <div className="mx-auto w-full max-w-[280px] -rotate-2 rounded-[6px_20px_20px_6px] border-l-8 border-bordo bg-creme-quente p-5 shadow-sm"><p className="font-accent text-xs italic text-bordo">meu journal</p><p className="mt-3 font-revista text-xl">memórias de leitura</p><div className="mt-4 flex items-end gap-3"><Capa titulo="Hamnet" cor="#52664e"/><Capa titulo="Torto arado" cor="#35466c"/><Estrela tamanho={32} cor="#e9b84a"/></div><div className="mt-4 space-y-2"><div className="h-px bg-linha"/><div className="h-px bg-linha"/><div className="h-px bg-linha"/></div></div>,
-  },
-
 ];
-
-const TOUR = [0, 4, 1, 5, 6, 2, 7, 8, 9, 3, 10].map((i) => PASSOS[i]);
 
 /** Passeio opcional pelas ferramentas, sem navegação falsa. */
 export default function ComoUsarPage() {
@@ -166,11 +294,11 @@ export default function ComoUsarPage() {
           </div>
           <div role="progressbar" aria-label="progresso do passeio" aria-valuemin={1} aria-valuemax={TOUR.length} aria-valuenow={i + 1} className="h-1 rounded-full bg-linha"><div className="h-1 rounded-full bg-bordo transition-[width]" style={{ width: `${(i+1)/TOUR.length*100}%` }}/></div>
         </header>
-        <div key={i} className="animate-subir mx-5 mt-3 flex min-h-[240px] flex-col justify-center gap-3 rounded-[24px] bg-[#e9e6dd] p-4 lg:row-span-2 lg:mx-0 lg:min-h-[390px] lg:p-8">{passo.mock}</div>
-        <div key={`t${i}`} className="animate-subir px-5 pt-5 pb-5 lg:self-end lg:px-0">
-          <p className="mb-2 text-xs font-bold text-bordo">{passo.aba}</p>
-          <h1 className="font-revista !text-[28px] !leading-[1.15] lg:!text-[40px]">{comDestaque(passo.titulo)}</h1>
-          <p className="mt-2.5 text-[14px] leading-relaxed text-cinza lg:text-[16px]">{passo.texto}</p>
+        <div key={i} style={{ background: passo.fundo }} className={`animate-subir mx-4 mt-2 flex min-h-[380px] flex-1 flex-col justify-center rounded-[26px] lg:row-span-2 lg:mx-0 lg:min-h-[390px] lg:p-8 ${passo.cheio ? "p-2" : "p-4"}`}>{passo.cheio ? passo.mock : <div className="flex flex-col justify-center gap-3 [zoom:1.22] lg:[zoom:1]">{passo.mock}</div>}</div>
+        <div key={`t${i}`} className="animate-subir px-5 pt-3 pb-2 lg:self-end lg:px-0">
+          <p className="mb-1 text-[11px] font-bold text-bordo">{passo.aba}</p>
+          <h1 className="font-revista !text-[23px] !leading-[1.15] lg:!text-[40px]">{comDestaque(passo.titulo)}</h1>
+          <p className="mt-1.5 text-[12.5px] leading-[1.45] text-cinza lg:text-[16px]">{passo.texto}</p>
         </div>
         <footer className="sticky bottom-0 z-10 mt-auto bg-creme px-5 pt-3 pb-[max(16px,env(safe-area-inset-bottom))] lg:static lg:mt-0 lg:self-start lg:px-0">
           <Botao onClick={() => { if (ultimo) terminar(); else { setI(i + 1); window.scrollTo(0, 0); } }}>{ultimo ? "começar a ler" : "próximo"}</Botao>
