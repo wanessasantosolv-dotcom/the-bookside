@@ -355,3 +355,10 @@
 
 /* conversa do livreiro: o + global e o menu não escondem o campo de texto */
 .mesa{padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+
+/* celular: todas as respostas à vista, em linhas que quebram (nada cortado nem rolando para o lado) */
+@media (max-width: 1023px) {
+  .mesa[data-expandida="nao"] .opcoes:has(.opcao:nth-child(3)), .mesa .opcoes, .mesa .opcoes[data-muitas="sim"] { display:flex; flex-wrap:wrap; overflow:visible; scroll-snap-type:none; }
+  .mesa .opcoes .opcao, .mesa .opcoes[data-muitas="sim"] .opcao { min-height:40px; padding:6px 14px; font-size:14.5px; }
+  .mesa { max-height:62%; }
+}
