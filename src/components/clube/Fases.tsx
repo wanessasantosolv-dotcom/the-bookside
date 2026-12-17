@@ -843,6 +843,7 @@ function EncerrarLeitura({ texto = "Encerrar leitura" }: { texto?: string }) {
   const { lendo, recarregar } = useClube();
   const [certeza, setCerteza] = useState(false);
   const [ocupado, setOcupado] = useState(false);
+  const [erro, setErro] = useState(false);
   if (!lendo) return null;
   if (!certeza)
     return (
@@ -852,15 +853,21 @@ function EncerrarLeitura({ texto = "Encerrar leitura" }: { texto?: string }) {
     );
   return (
     <div className="mt-2 rounded-xl bg-creme p-3 text-[13px] text-tinta">
-      <p>{tituloLimpo(lendo.livro.titulo)} vai para os lidos e o clube volta a escolher.</p>
+      <p>{tituloLimpo(lendo.livro.titulo)} vai para o histórico do clube. Cada membro decide o que fazer na própria estante.</p>
       <div className="mt-2 flex gap-2">
         <button
           type="button"
           disabled={ocupado}
           onClick={async () => {
             setOcupado(true);
-            await encerrarLeitura(lendo.id).catch(() => {});
-            recarregar();
+            setErro(false);
+            try {
+              await encerrarLeitura(lendo.id);
+              recarregar();
+            } catch {
+              setErro(true);
+              setOcupado(false);
+            }
           }}
           className="min-h-10 rounded-pill bg-bordo px-4 font-semibold text-creme disabled:opacity-50"
         >
@@ -870,6 +877,7 @@ function EncerrarLeitura({ texto = "Encerrar leitura" }: { texto?: string }) {
           Voltar
         </button>
       </div>
+      {erro ? <p role="alert" className="mt-2 text-erro">Não deu para encerrar. Tente de novo.</p> : null}
     </div>
   );
 }
@@ -1289,28 +1297,84 @@ export function FaseFechar() {
   );
 }
 
-/** Depois de encerrar: quem ainda não deu nota no último livro vê um lembrete leve. */
+/** O fim da rodada é coletivo; o registro na estante é uma escolha pessoal. */
 export function NotaPendente() {
-  const { lidos, eu } = useClube();
-  const ultimo = lidos[0];
-  const recente = ultimo && Date.now() - Date.parse(ultimo.encerrado_em ?? ultimo.criado_em) < 30 * 86400000;
-  const fichas = useConsulta(() => (recente ? fichasDe(ultimo.id) : Promise.resolve([] as Ficha[])), [ultimo?.id, recente]);
-  const [fechado, setFechado] = useState(false);
-  // livro do histórico tem a própria pergunta ("você também leu?")
-  if (!recente || ultimo.livro.historico || fechado || !fichas.dados || fichas.dados.some((f) => f.autor === eu)) return null;
+  const { lidos, eu, souMembro, recarregar } = useClube();
+  const livros = usePerfil((s) => s.livros);
+  const editarLivro = usePerfil((s) => s.editarLivro);
+  const [respondidos, setRespondidos] = useState<string[]>([]);
+  const [termino, setTermino] = useState<LivroDoClube | null>(null);
+  const [ocupado, setOcupado] = useState(false);
+  const [erro, setErro] = useState(false);
+  const [notaFechada, setNotaFechada] = useState<string | null>(null);
+  const chave = eu ? `bookside-encerramentos:${eu}` : null;
+  useEffect(() => {
+    try { setRespondidos(chave ? JSON.parse(localStorage.getItem(chave) ?? "[]") : []); }
+    catch { setRespondidos([]); }
+    setTermino(null);
+    setNotaFechada(null);
+  }, [chave]);
+  const recentes = lidos.filter((l) => !l.livro.historico && Date.now() - Date.parse(l.encerrado_em ?? l.criado_em) < 30 * 86400000);
+  const pendente = recentes.find((l) => !respondidos.includes(l.id) && livroPessoalDoClube(livros, l.livro)?.status !== "lido");
+  const ultimo = recentes[0];
+  const pessoal = ultimo && livroPessoalDoClube(livros, ultimo.livro);
+  const fichas = useConsulta(() => ultimo ? fichasDe(ultimo.id) : Promise.resolve([] as Ficha[]), [ultimo?.id]);
+
+  function guardarResposta(id: string) {
+    setRespondidos(anteriores => {
+      const novos = [...new Set([...anteriores, id])];
+      try { if (chave) localStorage.setItem(chave, JSON.stringify(novos)); } catch { /* sessão atual */ }
+      return novos;
+    });
+  }
+
+  function baseDe(l: LivroDoClube) {
+    const meu = livroPessoalDoClube(usePerfil.getState().livros, l.livro);
+    return { meu, base: { id: meu?.id ?? l.livro.id, titulo: meu?.titulo ?? l.livro.titulo, autor: meu?.autor ?? l.livro.autor, capa: meu?.capa ?? l.livro.capa } };
+  }
+
+  async function registrar(l: LivroDoClube, t: Termino) {
+    setOcupado(true);
+    setErro(false);
+    try {
+      await marcarProgresso(l.id, "terminei");
+      const { meu, base } = baseDe(l);
+      editarLivro(base, { status: "lido", ...dadosDoTermino(t), paginas: meu?.paginas ?? l.livro.paginas, paginaAtual: meu?.paginas ?? l.livro.paginas });
+      guardarResposta(l.id);
+      recarregar();
+    } catch { setErro(true); }
+    finally { setOcupado(false); setTermino(null); }
+  }
+
+  function continuar(l: LivroDoClube) {
+    const { meu, base } = baseDe(l);
+    if (meu?.status !== "lendo") editarLivro(base, { status: "lendo", paginas: meu?.paginas ?? l.livro.paginas, iniciadoEm: meu?.iniciadoEm ?? new Date().toISOString() });
+    guardarResposta(l.id);
+  }
+
+  if (!souMembro || !eu) return null;
+  if (pendente) return (
+    <Cartao className="bg-creme">
+      <LivroGrande l={pendente} sobre="O clube encerrou a leitura" />
+      <p className="mt-4 font-semibold text-ameixa">E na sua estante?</p>
+      <p className="mt-1 text-[13px] text-cinza">O fim da rodada não altera seu progresso pessoal.</p>
+      <div className="mt-4 grid gap-2">
+        <button type="button" disabled={ocupado} onClick={() => setTermino(pendente)} className={botao}>Terminei · registrar como lido</button>
+        <button type="button" disabled={ocupado} onClick={() => continuar(pendente)} className={botaoLeve}>Ainda estou lendo</button>
+        <button type="button" disabled={ocupado} onClick={() => guardarResposta(pendente.id)} className={link}>Não alterar minha estante</button>
+      </div>
+      {erro ? <p role="alert" className="mt-2 text-erro">Não deu para salvar. Tente de novo.</p> : null}
+      {termino ? <PerguntaTermino titulo={tituloLimpo(termino.livro.titulo)} autor={termino.livro.autor} capa={termino.livro.capa} anterior={baseDe(termino).meu} onCancelar={() => setTermino(null)} onConfirmar={(t) => void registrar(termino, t)} /> : null}
+    </Cartao>
+  );
+  if (!ultimo || pessoal?.status !== "lido" || notaFechada === ultimo.id || !fichas.dados || fichas.dados.some((f) => f.autor === eu)) return null;
   return (
     <Cartao className="bg-creme">
       <div className="flex items-start justify-between gap-3">
-        <p className="text-[14px] text-tinta">
-          Como foi <b className="font-semibold">{tituloLimpo(ultimo.livro.titulo)}</b>?
-        </p>
-        <button type="button" onClick={() => setFechado(true)} aria-label="Agora não" className="-mt-1 min-h-9 px-1 text-[13px] font-semibold text-cinza">
-          Agora não
-        </button>
+        <p className="text-[14px] text-tinta">Como foi <b className="font-semibold">{tituloLimpo(ultimo.livro.titulo)}</b>?</p>
+        <button type="button" onClick={() => setNotaFechada(ultimo.id)} className="-mt-1 min-h-9 px-1 text-[13px] font-semibold text-cinza">Agora não</button>
       </div>
-      <div className="mt-3">
-        <FichaDoClube l={ultimo} fichas={fichas.dados} aoSalvar={() => fichas.recarregar()} />
-      </div>
+      <div className="mt-3"><FichaDoClube l={ultimo} fichas={fichas.dados} aoSalvar={() => fichas.recarregar()} /></div>
     </Cartao>
   );
 }

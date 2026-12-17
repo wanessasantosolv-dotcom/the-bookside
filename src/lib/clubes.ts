@@ -1049,8 +1049,7 @@ let ultimaSincronizacao = 0;
 /**
  * O que a pessoa lê no clube aparece na estante e nos números dela:
  * - a leitura da vez entra como "lendo" (se ainda não estiver lá);
- * - um livro que o clube terminou e em que ela escreveu ficha entra como "lido",
- *   com a data em que o clube terminou e a nota da ficha.
+ * - encerrar a rodada não conclui a leitura pessoal: cada membro decide na tela do clube.
  * Cada livro do clube é levado uma vez só: se a pessoa tirar da estante depois, ele não volta.
  */
 export async function sincronizarEstanteComClubes(
@@ -1075,15 +1074,12 @@ export async function sincronizarEstanteComClubes(
     .eq("usuario_id", eu);
   const clubes = (minhas ?? []).map((m) => m.clube_id as string);
   if (!clubes.length) return;
-  const [livros, fichas] = await Promise.all([
-    db()
-      .from("clube_livros")
-      .select(CAMPOS_LIVRO)
-      .in("clube_id", clubes)
-      .in("estado", ["lendo", "lido"]),
-    db().from("fichas").select("clube_livro_id,nota,criado_em").eq("autor", eu),
-  ]);
-  if (livros.error || fichas.error) return;
+  const livros = await db()
+    .from("clube_livros")
+    .select(CAMPOS_LIVRO)
+    .in("clube_id", clubes)
+    .in("estado", ["lendo", "lido"]);
+  if (livros.error) return;
   // livros que o clube leu antes do app: a avaliação da estante preenche a minha ficha
   void import("@/lib/lidos-do-clube").then((m) => m.completarLidos((livros.data ?? []) as LivroDoClube[])).catch(() => {});
 
@@ -1093,17 +1089,12 @@ export async function sincronizarEstanteComClubes(
   } catch {
     /* sem localStorage */
   }
-  const minhaFicha = new Map(
-    (fichas.data ?? []).map((f) => [f.clube_livro_id as string, f]),
-  );
   const novos: string[] = [];
 
   for (const l of (livros.data ?? []) as LivroDoClube[]) {
-    const ficha = minhaFicha.get(l.id);
-    const chave = `${l.id}:${l.estado === "lido" && ficha ? "lido" : "lendo"}`;
-    if (feitos.includes(chave) && l.estado !== "lendo") continue;
-    // só leva o "lido" de quem escreveu ficha (não dá para saber se as outras terminaram)
-    if (l.estado === "lido" && !ficha) continue;
+    // Uma ficha não comprova que a pessoa terminou, e a data do clube não é a data pessoal.
+    if (l.estado !== "lendo") continue;
+    const chave = `${l.id}:lendo`;
     const meu = livroPessoalDoClube(estante.livros, l.livro);
     const base = {
       id: meu?.id ?? l.livro.id,
@@ -1111,7 +1102,7 @@ export async function sincronizarEstanteComClubes(
       autor: l.livro.autor,
       capa: l.livro.capa,
     };
-    if (l.estado === "lendo") {
+    {
       const retomar = retomarClube === l.clube_id;
       if (!meu && feitos.includes(chave) && !retomar) continue;
       const marca = (await progressoDe(l.id).catch(() => [])).find((p) => p.usuario_id === eu);
@@ -1127,14 +1118,6 @@ export async function sincronizarEstanteComClubes(
         const n = paginaNaEdicao(atual.paginaAtual ?? 0, atual.paginas, l.livro.paginas);
         if (!marca || (marca.unidade === "pagina" && (marca.numero ?? 0) < n)) await marcarMarca(l.id, "pagina", n).catch(() => {});
       }
-    } else if (ficha && (!meu || (meu.status !== "lido" && meu.status !== "pausado" && meu.status !== "abandonado" && !meu.lidoEm && !meu.releituras?.length))) {
-      estante.editar(base, {
-        status: "lido",
-        lidoEm: l.encerrado_em ?? (ficha.criado_em as string),
-        nota: meu?.nota ?? (ficha.nota ? Number(ficha.nota) : undefined),
-        paginas: l.livro.paginas,
-        paginaAtual: l.livro.paginas,
-      });
     }
     novos.push(chave);
   }

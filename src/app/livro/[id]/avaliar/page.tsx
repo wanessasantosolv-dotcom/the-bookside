@@ -314,12 +314,13 @@ function Avaliar({ livro }: { livro: LivroSalvo }) {
   const voltar = contexto ? `/clubes/${contexto.l.clube_id}/livro/${contexto.l.id}` : `/livro/${livro.id}`;
   const temFichaClube = vinculos?.some(x => x.ficha);
   const jaTemAlgo = !!(salvo?.nota || salvo?.sensacoes?.length || !semFichaNaEstante(salvo));
-  const perguntar = !leu && !contexto && !temFichaClube && !jaTemAlgo && (!salvo || salvo.status === "quero" || (salvo.status ?? "lendo") === "lendo");
+  const precisaConfirmar = !salvo || salvo.status === "quero" || (salvo.status ?? "lendo") === "lendo";
+  const perguntar = !leu && precisaConfirmar && (!!contexto || !!temFichaClube || !jaTemAlgo);
   return <>
     <Cabecalho livro={livro} voltar={voltar} />
     {vinculos === undefined && !falhou ? <Carregamento texto="abrindo sua ficha…" className="mt-7" />
       : perguntar ? <JaLeu livro={livro} salvo={salvo} aoDizerQueLeu={() => setLeu(true)} />
-      : <Ficha livro={livro} salvo={salvo} vinculos={vinculos ?? []} semClubes={falhou} contexto={contexto?.l.id} terminou={leu || !!temFichaClube || !!contexto} voltar={voltar} />}
+      : <Ficha livro={livro} salvo={salvo} vinculos={vinculos ?? []} semClubes={falhou} contexto={contexto?.l.id} terminou={leu} voltar={voltar} />}
   </>;
 }
 
