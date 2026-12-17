@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { registrarEventoAnalytics } from "@/lib/analytics";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { campoConta, ContaShell, rotuloConta } from "@/components/conta/ContaShell";
@@ -38,7 +39,7 @@ export default function CriarContaPage() {
       atualizar({ email, onboardingConcluido: false });
       // sem confirmação de e-mail ligada no Supabase, a sessão já vem pronta
       if (data.session) {
-        await carregarPerfil(data.session.user);
+        await carregarPerfil(data.session.user); void registrarEventoAnalytics("sign_up");
         return router.push("/criar-perfil/nome");
       }
       return router.push("/confirmar-email");

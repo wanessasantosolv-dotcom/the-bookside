@@ -1,5 +1,6 @@
 "use client";
 
+import { registrarEventoAnalytics } from "@/lib/analytics";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { ContaShell } from "@/components/conta/ContaShell";
@@ -106,7 +107,7 @@ export default function ConfirmarEmailPage() {
           if (supabase && email) {
             const { data, error } = await supabase.auth.verifyOtp({ email, token: codigo.join(""), type: "email" });
             if (error || !data.user) return setAviso(mensagemDeErro(error));
-            await carregarPerfil(data.user);
+            await carregarPerfil(data.user); void registrarEventoAnalytics("sign_up");
           }
           router.push("/criar-perfil/nome");
         }}

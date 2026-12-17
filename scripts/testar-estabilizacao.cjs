@@ -108,9 +108,19 @@ test("a rota mantém evidências e isola o cache por conta e exclusões", async 
   }));
 
   let pesquisas = 0;
+  const limites = [];
   t.mock.method(globalThis, "fetch", async (entrada, opcoes) => {
     const host = new URL(entrada).hostname;
-    if (host === "supabase.example") return Response.json({ id: opcoes.headers.Authorization.split(" ")[1] });
+    if (host === "supabase.example") {
+      const url = new URL(entrada);
+      const conta = opcoes.headers.Authorization.split(" ")[1];
+      if (url.pathname === "/auth/v1/user") return Response.json({ id: conta });
+      assert.equal(url.pathname, "/rest/v1/rpc/consumir_limite_descoberta");
+      assert.equal(opcoes.method, "POST");
+      assert.equal(opcoes.headers.apikey, "ficticia");
+      limites.push(conta);
+      return Response.json(true);
+    }
     if (host === "www.googleapis.com") return Response.json({ items: [{
       id: "piranesi", volumeInfo: {
         title: "Piranesi", authors: ["Susanna Clarke"], language: "pt",
@@ -152,6 +162,78 @@ test("a rota mantém evidências e isola o cache por conta e exclusões", async 
   assert.equal(pesquisas, 2);
   assert.deepEqual((await buscar("conta-a", ["Piranesi"])).resultados, []);
   assert.equal(pesquisas, 3);
+  assert.deepEqual(limites, ["conta-a", "conta-b", "conta-a"]);
+});
+
+test("descoberta limita o corpo e falha de forma segura se o controle de cota estiver indisponível", async (t) => {
+  const variaveis = { NEXT_PUBLIC_SUPABASE_URL: "https://supabase.example", NEXT_PUBLIC_SUPABASE_ANON_KEY: "ficticia" };
+  const anteriores = Object.keys(variaveis).map((nome) => [nome, process.env[nome]]);
+  Object.assign(process.env, variaveis);
+  t.after(() => anteriores.forEach(([nome, valor]) => {
+    if (valor === undefined) delete process.env[nome];
+    else process.env[nome] = valor;
+  }));
+  let chamadas = 0;
+  let cota = Response.json(false);
+  t.mock.method(globalThis, "fetch", async (entrada, opcoes) => {
+    const url = new URL(entrada);
+    assert.equal(url.hostname, "supabase.example", "nenhuma chamada externa antes da cota");
+    if (url.pathname === "/auth/v1/user") return Response.json({ id: "conta-cota-teste" });
+    assert.equal(url.pathname, "/rest/v1/rpc/consumir_limite_descoberta");
+    assert.equal(opcoes.headers.Authorization, "Bearer teste");
+    chamadas++;
+    return cota;
+  });
+  const enviar = (body, headers = {}) => POST(new Request("http://localhost/api/descobrir", {
+    method: "POST", headers: { authorization: "Bearer teste", ...headers }, body,
+  }));
+  assert.equal((await enviar(JSON.stringify({ consulta: "x".repeat(65536) }))).status, 413);
+  assert.equal((await enviar("{}", { "content-length": "65537" })).status, 413);
+  assert.equal((await enviar("[]")).status, 400);
+  assert.equal(chamadas, 0);
+  assert.equal((await enviar('{"consulta":"romance"}')).status, 429);
+  cota = Response.json(false);
+  assert.equal((await enviar('{"consulta":"romance","rapida":true}')).status, 429);
+  cota = Response.json({ erro: "rpc indisponível" }, { status: 500 });
+  assert.equal((await enviar('{"consulta":"romance"}')).status, 503);
+  cota = Response.json({ resultado: true });
+  assert.equal((await enviar('{"consulta":"romance"}')).status, 503);
+  assert.equal(chamadas, 4);
+});
+
+test("proxy de capas valida cada destino, rejeita SVG e limita tamanho", async (t) => {
+  const { NextRequest } = require("next/server");
+  const { GET } = require("../src/app/api/imagem/route.ts");
+  const req = (url) => new NextRequest("http://localhost/api/imagem?url=" + encodeURIComponent(url));
+  let chamadas = [];
+  let respostas = [];
+  t.mock.method(globalThis, "fetch", async (url, opts) => {
+    chamadas.push(String(url));
+    assert.equal(opts.redirect, "manual");
+    return respostas.shift();
+  });
+  assert.equal((await GET(req("https://site-nao-permitido.example/capa.png"))).status, 400);
+  assert.equal((await GET(req("https://books.google.com:444/capa.png"))).status, 400);
+  assert.equal((await GET(req("https://usuario@books.google.com/capa.png"))).status, 400);
+  assert.equal(chamadas.length, 0);
+
+  respostas = [new Response(null, { status: 302, headers: { location: "https://site-nao-permitido.example/capa.png" } })];
+  assert.equal((await GET(req("https://books.google.com/capa.png"))).status, 400);
+  assert.equal(chamadas.length, 1);
+
+  respostas = [new Response(null, { status: 302, headers: { location: "https://covers.openlibrary.org/capa.png" } }),
+    new Response(new Uint8Array([137, 80, 78, 71]), { headers: { "content-type": "image/png" } })];
+  const imagem = await GET(req("https://books.google.com/capa.png"));
+  assert.equal(imagem.status, 200);
+  assert.equal(imagem.headers.get("x-content-type-options"), "nosniff");
+  assert.equal(imagem.headers.get("content-type"), "image/png");
+  assert.ok(imagem.headers.get("content-security-policy").includes("sandbox"));
+  assert.deepEqual(chamadas.slice(-2), ["https://books.google.com/capa.png", "https://covers.openlibrary.org/capa.png"]);
+
+  respostas = [new Response("<svg/>", { headers: { "content-type": "image/svg+xml" } })];
+  assert.equal((await GET(req("https://books.google.com/capa.svg"))).status, 404);
+  respostas = [new Response(new Uint8Array([1]), { headers: { "content-type": "image/png", "content-length": String(11 * 1024 * 1024) } })];
+  assert.equal((await GET(req("https://books.google.com/capa.png"))).status, 413);
 });
 
 test("a sincronização isola rascunhos e não grava quando a leitura remota falha", async (t) => {
@@ -304,4 +386,83 @@ test("catálogo: aceita capas claras em proporções válidas e rejeita imagens 
   };
   assert(await pareceCapa("https://capas.example/clara.jpg"));
   assert.equal(await pareceCapa("https://capas.example/minima.jpg"), false);
+});
+
+
+test("analytics: opt-in de configuração, corpo fechado, autenticação e cota obrigatórios", async (t) => {
+  const { POST: analytics } = require("../src/app/api/analytics/route.ts");
+  const variaveis = {
+    NEXT_PUBLIC_ANALYTICS_ENABLED: "false", GA_MEASUREMENT_ID: "G-TESTE",
+    GA_API_SECRET: "segredo-ficticio", NEXT_PUBLIC_SUPABASE_URL: "https://supabase.example",
+    NEXT_PUBLIC_SUPABASE_ANON_KEY: "chave-ficticia", VERCEL_ENV: "production",
+    NEXT_PUBLIC_VERCEL_ENV: "production",
+  };
+  const anteriores = Object.keys(variaveis).map(nome => [nome, process.env[nome]]);
+  Object.assign(process.env, variaveis);
+  t.after(() => anteriores.forEach(([nome, valor]) => {
+    if (valor === undefined) delete process.env[nome];
+    else process.env[nome] = valor;
+  }));
+  const chamadas = [];
+  let cota = true, falhaCota = false;
+  t.mock.method(globalThis, "fetch", async (entrada, opts) => {
+    const url = String(entrada);
+    chamadas.push(url);
+    if (url.endsWith("/auth/v1/user")) return Response.json({ id: "conta-privada", email: "privado@example.org" });
+    if (url.endsWith("/rpc/consumir_limite_analytics")) return falhaCota ? new Response(null, {status: 500}) : Response.json(cota);
+    assert.match(url, /^https:\/\/www\.google-analytics\.com\/mp\/collect\?/);
+    assert.equal(opts.headers.Authorization, undefined);
+    assert.deepEqual(JSON.parse(opts.body), {
+      client_id: "12345.98765",
+      consent: { ad_user_data: "DENIED", ad_personalization: "DENIED" },
+      events: [{name: "login"}],
+    });
+    return new Response(null, {status: 204});
+  });
+  const evento = { evento: "login", cliente: "12345.98765" };
+  const req = (corpo = evento, auth = "Bearer ficticio", origin = "https://bookside.example") => new Request("https://bookside.example/api/analytics", {
+    method: "POST", headers: { origin, authorization: auth, "content-type": "application/json" }, body: JSON.stringify(corpo),
+  });
+  assert.equal((await analytics(req())).status, 404);
+  process.env.NEXT_PUBLIC_ANALYTICS_ENABLED = "true";
+  process.env.VERCEL_ENV = "preview";
+  assert.equal((await analytics(req())).status, 404);
+  process.env.VERCEL_ENV = "production";
+  assert.equal((await analytics(req(evento, "", "https://outro.example"))).status, 403);
+  assert.equal((await analytics(req(evento, ""))).status, 401);
+  assert.equal((await analytics(req({...evento, email: "privado@example.org"}))).status, 400);
+  assert.equal((await analytics(req({...evento, cliente: "a".repeat(600)}))).status, 413);
+  assert.equal(chamadas.length, 0);
+  cota = false;
+  assert.equal((await analytics(req())).status, 429);
+  assert.equal(chamadas.length, 2);
+  falhaCota = true;
+  assert.equal((await analytics(req())).status, 503);
+  assert.equal(chamadas.length, 4);
+  falhaCota = false; cota = true;
+  assert.equal((await analytics(req())).status, 204);
+  assert.equal(chamadas.length, 7);
+});
+
+
+test("analytics: consentimento não presumido, recusa remove o identificador", (t) => {
+  const { lerConsentimento, alterarConsentimento, chaveConsentimento, clienteValido, eventoValido } = require("../src/lib/analytics-consent.ts");
+  const dados = new Map([["bookside-analytics-client-v1", "123.456"]]);
+  const anterior = globalThis.window;
+  globalThis.window = {
+    localStorage: { getItem: k => dados.get(k) ?? null, setItem: (k,v) => dados.set(k,v), removeItem: k => dados.delete(k) },
+    dispatchEvent: () => {},
+  };
+  t.after(() => { if (anterior === undefined) delete globalThis.window; else globalThis.window = anterior; });
+  assert.equal(lerConsentimento(), null);
+  alterarConsentimento("aceito");
+  assert.equal(lerConsentimento(), "aceito");
+  assert.equal(dados.get(chaveConsentimento), "aceito");
+  alterarConsentimento("recusado");
+  assert.equal(lerConsentimento(), "recusado");
+  assert.equal(dados.has("bookside-analytics-client-v1"), false);
+  assert.equal(clienteValido("123.456"), true);
+  assert.equal(clienteValido("nome@email.example"), false);
+  assert.equal(eventoValido("sign_up"), true);
+  assert.equal(eventoValido("texto_livre"), false);
 });

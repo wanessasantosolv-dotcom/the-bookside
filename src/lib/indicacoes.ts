@@ -219,6 +219,8 @@ const sortear = <T>(l: T[]) =>
 
 async function emAltaNoApp(): Promise<Indicacao[]> {
   if (!supabase) return [];
+  const { data: sessao } = await supabase.auth.getSession();
+  if (!sessao.session) return [];
   const { data, error } = await supabase.rpc("livros_em_alta", { p_dias: 60 });
   if (error || !data) return [];
   return (

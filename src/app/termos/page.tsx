@@ -1,4 +1,11 @@
 import Link from "next/link";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Termos de uso | Bookside",
+  alternates: { canonical: "/termos" },
+  robots: { index: true, follow: true },
+};
 
 export default function TermosPage() {
   return (

@@ -1,3 +1,4 @@
+import { BannerConsentimentoAnalytics } from "@/components/ConsentimentoAnalytics";
 import { AberturaApp } from "@/components/AberturaApp";
 import { Aparencia } from "@/components/Aparencia";
 import { PerguntaSeTerminou } from "@/components/PerguntaSeTerminou";
@@ -118,6 +119,8 @@ const spaceMono = localFont({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://the-bookside.vercel.app"),
+  robots: { index: false, follow: false },
   title: "the bookside",
   description:
     "read ✦ track ✦ belong — sua estante, suas leituras e seus clubes.",
@@ -165,6 +168,7 @@ export default function RootLayout({
         <AvisoOffline />
         <RastroNavegacao />
         {children}
+        <BannerConsentimentoAnalytics />
       </body>
     </html>
   );

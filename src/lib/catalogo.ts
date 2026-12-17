@@ -611,10 +611,9 @@ const noGoogleBooks: Fonte = async (titulo, autor) => {
     .map((u) => u.replace(/^http:/, "https:").replace("&edge=curl", ""));
 };
 
-function carregar(url: string, cors: boolean) {
+function carregar(url: string) {
   return new Promise<HTMLImageElement>((ok, falha) => {
     const i = new Image();
-    if (cors) i.crossOrigin = "anonymous";
     const tempo = setTimeout(() => falha(new Error("demorou")), 8000);
     i.onload = () => (clearTimeout(tempo), ok(i));
     i.onerror = () => (clearTimeout(tempo), falha(new Error("erro")));
@@ -629,13 +628,10 @@ function carregar(url: string, cors: boolean) {
 export async function pareceCapa(url: string): Promise<boolean> {
   let img: HTMLImageElement;
   try {
-    img = await carregar(url, true);
+    // O teste usa apenas dimensões naturais, não pixels nem canvas.
+    img = await carregar(url);
   } catch {
-    try {
-      img = await carregar(url, false);
-    } catch {
-      return false;
-    }
+    return false;
   }
   const { naturalWidth: w, naturalHeight: h } = img;
   if (w < 40 || h < 40) return false;

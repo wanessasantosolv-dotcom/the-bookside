@@ -30,7 +30,12 @@ export function PerfilHidratacao() {
       const pararAtividades = iniciarAtividades();
       const pararClubes = iniciarSincronizacaoClubes();
       // as indicações do "descobrir" ficam prontas antes da pessoa abrir a aba
-      const aquecer = setTimeout(preaquecerIndicacoes, 4000);
+      const aquecer = setTimeout(() => {
+        // Não dispara consultas de catálogo/RPC na tela pública ou durante o cadastro.
+        const caminho = window.location.pathname;
+        if (caminho === "/" || /^\/(entrar|criar-conta|confirmar-email|criar-perfil|bem-vinda|privacidade|termos)(\/|$)/.test(caminho)) return;
+        preaquecerIndicacoes();
+      }, 4000);
       parar = () => {
         clearTimeout(aquecer);
         pararClubes();

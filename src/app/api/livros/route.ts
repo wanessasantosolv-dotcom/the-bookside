@@ -18,7 +18,7 @@ export async function GET(req: NextRequest) {
   if (!q) return NextResponse.json({ items: [] });
   const max = Math.min(
     40,
-    Math.max(1, Number(req.nextUrl.searchParams.get("max")) || 20),
+    Math.max(1, Math.trunc(Number(req.nextUrl.searchParams.get("max"))) || 20),
   );
 
   const url = new URL("https://www.googleapis.com/books/v1/volumes");
@@ -30,24 +30,28 @@ export async function GET(req: NextRequest) {
   if (lang && /^[a-z]{2}$/.test(lang))
     url.searchParams.set("langRestrict", lang);
   const inicio = Number(req.nextUrl.searchParams.get("inicio"));
-  if (inicio > 0 && inicio < 200)
+  if (Number.isInteger(inicio) && inicio > 0 && inicio < 200)
     url.searchParams.set("startIndex", String(inicio));
   if (req.nextUrl.searchParams.get("ordem") === "novos")
     url.searchParams.set("orderBy", "newest");
   url.searchParams.set("key", chave);
 
-  let r = await fetch(url, { next: { revalidate: 86400 } });
+  const signal = AbortSignal.any([req.signal, AbortSignal.timeout(10000)]);
+  const opts = { next: { revalidate: 86400 }, signal };
+  let r = await fetch(url, opts).catch(() => null);
   // o Google às vezes recusa por excesso de pedidos: tenta mais uma vez
-  if (r.status === 429 || r.status >= 500) {
+  if (r && (r.status === 429 || r.status >= 500) && !signal.aborted) {
     await new Promise((ok) => setTimeout(ok, 700));
-    r = await fetch(url, { next: { revalidate: 86400 } });
+    r = await fetch(url, opts).catch(() => null);
   }
+  if (!r) return NextResponse.json({ erro: "catálogo indisponível" }, { status: 502 });
   if (!r.ok)
     return NextResponse.json(
       { erro: `google ${r.status}` },
       { status: r.status === 429 ? 429 : 502 },
     );
-  const dados = await r.json();
+  const dados = await r.json().catch(() => null);
+  if (!dados || typeof dados !== "object" || Array.isArray(dados)) return NextResponse.json({ erro: "resposta inválida do catálogo" }, { status: 502 });
   return NextResponse.json(dados, {
     headers: {
       "Cache-Control": "public, s-maxage=86400, stale-while-revalidate=604800",

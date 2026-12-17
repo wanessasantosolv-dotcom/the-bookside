@@ -1,5 +1,6 @@
 "use client";
 
+import { PreferenciasAnalytics } from "@/components/ConsentimentoAnalytics";
 import { Carregamento } from "@/components/ui/EstadoVisual";
 import { Titulo } from "@/components/ui/Titulo";
 import Link from "next/link";
@@ -317,6 +318,10 @@ function Privacidade() {
         ) : (
           <p className="mt-2 text-[13px] text-cinza">você ainda não criou estantes próprias. lidos, lendo e quero ler aparecem no seu perfil.</p>
         )}
+      </section>
+      <section>
+        <Titulo>medição de uso</Titulo>
+        <PreferenciasAnalytics />
       </section>
       <p className="text-[12px] text-cinza">seu perfil (@{usuario || "…"}) pode ser encontrado pelo nome e pelo @. as estantes privadas não aparecem para ninguém.</p>
     </div>

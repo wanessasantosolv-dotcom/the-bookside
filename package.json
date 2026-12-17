@@ -30,5 +30,11 @@
     "playwright-core": "^1.65.2",
     "tailwindcss": "^4",
     "typescript": "^5"
+  },
+  "overrides": {
+    "cross-spawn": "7.1.1",
+    "next": {
+      "postcss": "8.5.32"
+    }
   }
 }

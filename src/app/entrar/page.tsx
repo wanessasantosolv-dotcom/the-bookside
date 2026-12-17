@@ -1,4 +1,20 @@
 import Link from "next/link";
+import Image from "next/image";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Bookside — seu diário literário",
+  description: "Organize sua estante, registre leituras, acompanhe suas metas e encontre pessoas que amam livros.",
+  alternates: { canonical: "/entrar" },
+  robots: { index: true, follow: true },
+  openGraph: {
+    type: "website", locale: "pt_BR", siteName: "Bookside",
+    url: "/entrar", title: "Bookside — seu diário literário",
+    description: "Sua estante, suas leituras e seus clubes, em um só lugar.",
+    images: [{ url: "/brand/cabeceira-gato.webp", alt: "Ilustração literária do Bookside" }],
+  },
+  twitter: { card: "summary_large_image", title: "Bookside — seu diário literário", description: "Sua estante, suas leituras e seus clubes.", images: ["/brand/cabeceira-gato.webp"] },
+};
 import { ArteCabeceira } from "@/components/cadastro/Arte";
 
 /** Primeira tela: boas-vindas, com os caminhos para criar conta ou entrar. */
@@ -7,8 +23,7 @@ export default function BoasVindasPage() {
     <div className="min-h-dvh bg-mesa lg:bg-bordo">
       <main className="relative mx-auto flex min-h-dvh w-full max-w-[430px] flex-col overflow-hidden bg-bordo px-7 pb-[max(28px,env(safe-area-inset-bottom))] text-creme lg:grid lg:max-w-[1180px] lg:grid-cols-2 lg:grid-rows-[auto_1fr] lg:items-center lg:gap-x-16 lg:px-16 lg:py-12">
         <div className="flex justify-center pt-12 lg:col-span-2 lg:justify-start lg:pt-0">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/brand/wordmark-creme.png" alt="bookside" width={190} height={44} className="h-auto w-[190px]" />
+          <Image src="/brand/wordmark-creme.png" alt="bookside" width={190} height={44} className="h-auto w-[190px]" />
         </div>
         <div className="flex flex-1 items-center justify-center py-6 lg:col-start-2 lg:row-start-2 lg:py-0">
           <ArteCabeceira className="h-auto w-[300px] max-w-full lg:w-[490px]" />
