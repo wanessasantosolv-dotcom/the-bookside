@@ -235,7 +235,11 @@ export function Descubra({ className = "" }: { className?: string }) {
     ),
   } : CARTA;
   const poucos = livros.length < 4;
-  const lista = [...(poucos ? [IMPORTAR] : []), carta, ...ITENS, RITMO, ...(semDesafioAtivo ? [DESAFIOS] : [])].filter((i) => !fechados.includes(i.id));
+  // claros e escuros se alternam, e cores parecidas (o azul da jornada e o índigo do ritmo, os vinhos) ficam longe
+  const ORDEM = ["importar", "carta", "foco", "jornada", "comunidade", "livreiro", "caderno", "ritmo", "desafios", "juntos"];
+  const lista = [...(poucos ? [IMPORTAR] : []), carta, ...ITENS, RITMO, ...(semDesafioAtivo ? [DESAFIOS] : [])]
+    .filter((i) => !fechados.includes(i.id))
+    .sort((x, y) => (ORDEM.indexOf(x.id) + 1 || 99) - (ORDEM.indexOf(y.id) + 1 || 99));
   if (!lista.length) return null;
   const fechar = (id: string) => {
     const novo = [...fechados, id];
