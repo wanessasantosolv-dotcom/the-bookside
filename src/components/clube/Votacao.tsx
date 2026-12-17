@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { PainelContextual } from "@/components/PainelContextual";
+import { RevelacaoDoLivro } from "./RevelacaoDoLivro";
 import { CapaAuto } from "@/components/CapaAuto";
 import { BuscarLivro } from "@/components/clube/BuscarLivro";
 import { DatasDaLeitura, daquiA, dia } from "@/components/clube/Fases";
@@ -285,18 +286,7 @@ export function FaseVotacao({ abrirSugestao = false }: { abrirSugestao?: boolean
     <Moldura etapa="resultado">
       <Passos atual="resultado" />
       {vencedor ? (
-        <div className="mt-4 text-center">
-          <p className="text-[12px] font-bold tracking-[.14em] uppercase opacity-70">o livro do clube é</p>
-          <div className="relative mx-auto mt-4 w-[132px]">
-            <span aria-hidden className="absolute -left-10 top-3 text-[34px] text-[#75132C] opacity-70">✦</span>
-            <span aria-hidden className="absolute -top-4 right-[-26px] text-[20px] text-[#75132C] opacity-60">✧</span>
-            <span aria-hidden className="absolute -right-11 bottom-6 text-[28px] text-[#75132C] opacity-70">✦</span>
-            <CapaAuto livro={vencedor.livro} className="w-full rotate-[-2deg] rounded-[5px] shadow-[0_16px_30px_#75132c55]" />
-          </div>
-          <h2 className="mx-auto mt-5 max-w-[320px] font-revista text-[30px] leading-[1.05] italic">{tituloLimpo(vencedor.livro.titulo)}</h2>
-          <p className="mt-1 text-[13px] opacity-75">{vencedor.livro.autor}</p>
-          <p className="mt-3 inline-flex rounded-full bg-[#75132C] px-4 py-1.5 text-[13px] font-semibold text-[#FBF2E6]">{vencedor.votos.length} {vencedor.votos.length === 1 ? "voto" : "votos"} · {votaram.size} de {total} votaram</p>
-        </div>
+        <div className="mt-4"><RevelacaoDoLivro livro={vencedor.livro} selo={`${vencedor.votos.length} ${vencedor.votos.length === 1 ? "voto" : "votos"} · ${votaram.size} de ${total} votaram`} /></div>
       ) : (
         <div className="mt-4">
           <h2 className="font-revista text-[28px] leading-tight italic">{maisVotos ? "empate!" : "ninguém votou"}</h2>

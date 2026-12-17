@@ -11,6 +11,7 @@ import { CapaAuto } from "@/components/CapaAuto";
 import { TrocarCapa } from "@/components/TrocarCapa";
 import { BuscarLivro } from "@/components/clube/BuscarLivro";
 import { Roleta, DURACAO_SORTEIO, type SorteioCompartilhado } from "@/components/clube/Roleta";
+import { RevelacaoDoLivro } from "./RevelacaoDoLivro";
 import { ResultadoDoSorteio } from "@/components/clube/ResultadoDoSorteio";
 import { FaseVotacao, MolduraCor, PassosDe } from "@/components/clube/Votacao";
 import { metasCom, useClube, nomeCurto } from "@/components/clube/Contexto";
@@ -92,19 +93,9 @@ function LivroGrande({ l, sobre }: { l: LivroDoClube; sobre?: string }) {
   );
 }
 
-/** Destaque da escolha, também visível para quem acompanha o sorteio. */
-export function LivroEscolhido({ livro, inicio, prazo, legenda = "a próxima leitura" }: { livro: LivroDoClube["livro"]; inicio?: string; prazo?: string; legenda?: string }) {
-  return <section className="relative overflow-hidden rounded-[22px] border border-linha bg-rosa-fundo p-5 text-center text-ameixa">
-    <p className="text-[13px] font-semibold text-bordo">{legenda}</p>
-    <div className="relative mx-auto mt-4 w-[104px]">
-      <span aria-hidden className="absolute -left-9 top-4 text-[28px] text-bordo opacity-60">✦</span>
-      <CapaAuto livro={livro} className="w-full rounded-[5px] shadow-lg" />
-      <span aria-hidden className="absolute -right-8 bottom-4 text-[22px] text-bordo opacity-60">✧</span>
-    </div>
-    <h2 className="mx-auto mt-4 max-w-[340px] break-words font-sans text-[23px] font-semibold leading-tight">{tituloLimpo(livro.titulo)}</h2>
-    <p className="mt-1 text-[13px] text-cinza">{livro.autor}</p>
-    {inicio && prazo ? <p className="mt-3 inline-flex rounded-full bg-papel px-4 py-2 text-[13px] font-semibold text-bordo">{dia(inicio)} — {dia(prazo)}</p> : null}
-  </section>;
+/** Destaque da escolha, também visível para quem acompanha o sorteio: o mesmo desenho do resultado da votação. */
+export function LivroEscolhido({ livro, inicio, prazo, legenda = "o livro do clube é", selo }: { livro: LivroDoClube["livro"]; inicio?: string; prazo?: string; legenda?: string; selo?: string }) {
+  return <div className="py-2"><RevelacaoDoLivro livro={livro} legenda={legenda} selo={selo ?? (inicio && prazo ? `${dia(inicio)} — ${dia(prazo)}` : null)} /></div>;
 }
 export function DatasDaLeitura({ inicio, prazo, aoInicio, aoPrazo }: { inicio: string; prazo: string; aoInicio: (v: string) => void; aoPrazo: (v: string) => void }) {
   const classe = "mt-1 h-12 w-full min-w-0 rounded-xl border border-linha bg-papel px-3 text-[14px] text-tinta";
@@ -631,7 +622,7 @@ function FaseEscolherOutros({ abrirSugestao = false }: { abrirSugestao?: boolean
         <div className="mt-5 border-t border-linha pt-5">
           <Roleta livros={sorteio ? sorteio.ids.map(id => sugeridos.find(l => l.id === id)!) : sugeridos} sorteio={sorteio} organizo={organizo} aoGirar={() => void girarSorteio()} ocupado={ocupado} />
           {sorteado && alvo ? <div className="mt-4">
-            <LivroEscolhido livro={alvo.livro} legenda="o livro sorteado" />
+            <LivroEscolhido livro={alvo.livro} selo="sorteado na roleta" />
             <button type="button" className={`${botao} mt-3`} onClick={() => setResultadoAberto(true)}>Ver resultado do sorteio</button>
             {!organizo ? <p className="mt-2 text-center text-[13px] text-cinza">aguardando a confirmação das datas</p> : null}
           </div> : null}
@@ -667,7 +658,7 @@ function FaseEscolherOutros({ abrirSugestao = false }: { abrirSugestao?: boolean
               </div>
             </div>
           ) : null}
-          <LivroEscolhido livro={alvo.livro} legenda="livro selecionado · a confirmar" />
+          <LivroEscolhido livro={alvo.livro} selo="a confirmar" />
           {jeito === "sorteio" ? <button type="button" onClick={() => setEscolhido(null)} className={`${link} mt-1 w-full`}>Voltar às sugestões</button> : null}
           <div className="mt-4">{datas}</div>
           <button type="button" disabled={ocupado || !datasValidas} onClick={() => comecar()} className={`${botao} mt-3`}>
