@@ -675,8 +675,27 @@ function Personalizar({ prefs, salvar, fechar, pdf, gerando }: { prefs: Preferen
   const [nome, setNome] = useState(prefs.nome ?? "");
   const [sub, setSub] = useState(prefs.subtitulo ?? "");
   const atual = capaDe(prefs.capa).id;
+  const [aba, setAba] = useState<"capa" | "etiqueta" | "nome">("capa");
+  const vivas: PreferenciasCaderno = { ...prefs, nome: nome.trim() || undefined, subtitulo: sub.trim() || undefined };
+  const ano = String(new Date().getFullYear());
+  const guardar = () => { salvar({ nome: nome.trim() || undefined, subtitulo: sub.trim() || undefined }); fechar(); };
   return (
-    <Gaveta titulo="Ajustes do caderno" fechar={fechar}>
+    <div role="dialog" aria-modal="true" aria-label="Editar capa" className="fixed inset-0 z-[80] flex flex-col bg-creme">
+      <div className="flex flex-none items-center justify-between px-5 pt-[max(12px,env(safe-area-inset-top))] pb-2">
+        <h2 className="text-[18px] font-medium tracking-[-.02em] text-ameixa">Editar capa</h2>
+        <button type="button" onClick={guardar} className="min-h-11 rounded-full bg-bordo px-5 text-[14px] font-semibold text-creme">Pronto</button>
+      </div>
+      <div className="flex h-[38dvh] flex-none items-center justify-center bg-[#e5e1d8]">
+        <div aria-hidden className="relative aspect-[.68] h-[82%] overflow-hidden rounded-[6px_14px_14px_6px] shadow-[0_14px_24px_#0004,inset_6px_0_0_#0003]" style={pano(capaDe(prefs.capa), prefs.estampa)}>
+          <span className="absolute inset-y-0 right-[9%] w-[3.2%] bg-[#2b1a2b] shadow-[0_0_0_1px_#0003]" />
+          <span className="absolute left-[14%] right-[20%] -rotate-1 px-2 py-3 text-center text-[15px] leading-tight shadow-[0_2px_4px_#0003]" style={estiloEtiqueta(vivas)}>{textoEtiqueta(vivas, ano).nome}{textoEtiqueta(vivas, ano).sub ? <small className="mt-1 block text-[12px] font-light">{textoEtiqueta(vivas, ano).sub}</small> : null}</span>
+        </div>
+      </div>
+      <div role="tablist" className="flex flex-none gap-1.5 border-b border-linha px-5 py-2.5">
+        {([["capa", "Capa"], ["etiqueta", "Etiqueta"], ["nome", "Nome"]] as const).map(([id, t]) => <button key={id} type="button" role="tab" aria-selected={aba === id} onClick={() => setAba(id)} className={`h-9 rounded-full px-4 text-[14px] font-semibold ${aba === id ? "bg-bordo text-creme" : "bg-black/5 text-bordo"}`}>{t}</button>)}
+      </div>
+      <div className="min-h-0 flex-1 overflow-y-auto px-5 pt-4 pb-[max(24px,env(safe-area-inset-bottom))]">
+        {aba === "nome" ? (<>
       <label className="block">
         <span className="mb-1.5 block text-[13px] font-semibold text-ameixa">Nome na capa</span>
         <input value={nome} maxLength={40} onChange={(ev) => setNome(ev.target.value)} onBlur={() => salvar({ nome: nome.trim() || undefined })} placeholder="caderno de leitura" className={`${CAMPO} h-11`} />
@@ -686,11 +705,14 @@ function Personalizar({ prefs, salvar, fechar, pdf, gerando }: { prefs: Preferen
         <input value={sub} maxLength={36} disabled={!!prefs.semSubtitulo} onChange={(ev) => setSub(ev.target.value)} onBlur={() => salvar({ subtitulo: sub.trim() || undefined })} placeholder="deixe vazio para mostrar o ano" className={`${CAMPO} h-11 disabled:opacity-40`} />
       </label>
       <label className="mt-2 flex min-h-11 items-center gap-2 text-[14px] text-ameixa"><input type="checkbox" checked={!!prefs.semSubtitulo} onChange={(ev) => salvar({ semSubtitulo: ev.target.checked || undefined })} className="size-4" />Só o nome, sem a linha de baixo</label>
-      <p className="mt-5 mb-2 text-[13px] font-semibold text-ameixa">Etiqueta da capa</p>
+        </>) : null}
+        {aba === "etiqueta" ? (<>
       <div className="flex flex-wrap gap-2.5" role="group" aria-label="Cor da etiqueta">{(Object.keys(ETIQUETA_COR) as (keyof typeof ETIQUETA_COR)[]).map(c => <button key={c} type="button" aria-label={`Etiqueta ${c}`} aria-pressed={(prefs.etiqueta?.cor ?? "creme") === c} onClick={() => salvar({ etiqueta: { ...prefs.etiqueta, cor: c } })} className={`grid size-11 place-items-center rounded-lg border text-[15px] font-semibold ${(prefs.etiqueta?.cor ?? "creme") === c ? "ring-2 ring-bordo ring-offset-2 ring-offset-creme" : ""}`} style={{ background: ETIQUETA_COR[c][0], color: ETIQUETA_COR[c][1] }}>Aa</button>)}</div>
       <div className="mt-3 grid grid-cols-3 gap-2" role="group" aria-label="Letra da etiqueta">{(["serifa", "manuscrita", "moderna"] as const).map(l => <button key={l} type="button" aria-pressed={(prefs.etiqueta?.letra ?? "serifa") === l} onClick={() => salvar({ etiqueta: { ...prefs.etiqueta, letra: l } })} className="min-h-11 rounded-full border border-bordo/30 text-[14px] text-bordo aria-pressed:bg-bordo aria-pressed:text-creme" style={{ fontFamily: ETIQUETA_LETRA[l] }}>{l}</button>)}</div>
       <div className="mt-3 grid grid-cols-3 gap-2" role="group" aria-label="Posição da etiqueta">{(["cima", "meio", "baixo"] as const).map(l => <button key={l} type="button" aria-pressed={(prefs.etiqueta?.lugar ?? "meio") === l} onClick={() => salvar({ etiqueta: { ...prefs.etiqueta, lugar: l } })} className="min-h-11 rounded-full border border-bordo/30 text-[14px] text-bordo aria-pressed:bg-bordo aria-pressed:text-creme">{l}</button>)}</div>
-      <p className="mt-6 mb-3 text-[13px] font-semibold text-ameixa">Coleção de capas</p>
+        </>) : null}
+        {aba === "capa" ? (<>
+      <p className="mb-3 text-[13px] font-semibold text-ameixa">Coleção de capas</p>
       <div className="grid grid-cols-3 gap-3">{COLECAO_CAPAS.map(m=><button key={m.nome} type="button" aria-pressed={atual===m.cor&&(prefs.estampa??"lisa")===m.estampa} onClick={()=>salvar({capa:m.cor,estampa:m.estampa})} className="flex flex-col items-center gap-2 text-xs text-ameixa"><span className={`relative w-full max-w-[100px] aspect-[2/3] rounded-r-lg rounded-l-sm shadow-sm flex items-center justify-center ${atual===m.cor&&(prefs.estampa??"lisa")===m.estampa?"ring-2 ring-bordo ring-offset-2":""}`} style={pano(capaDe(m.cor),m.estampa)}><span className="relative bg-[#f9f6ee] text-bordo text-center px-1 py-2 mx-2 rounded-sm font-serif leading-tight">{nome||"caderno de leitura"}</span></span>{m.nome}</button>)}</div>
       <p className="mt-6 mb-2 text-[13px] font-semibold text-ameixa">Cor da capa</p>
       <div className="grid grid-cols-5 gap-3">
@@ -702,9 +724,11 @@ function Personalizar({ prefs, salvar, fechar, pdf, gerando }: { prefs: Preferen
         ))}
       </div>
       <p className="mt-6 mb-2 text-sm font-semibold">Estampa da capa</p><div className="grid grid-cols-4 gap-2">{(["lisa","estrelas","quadriculada","flores","bolinhas","listras","noite","aquarela"] as const).map(e=><button key={e} aria-pressed={(prefs.estampa??"lisa")===e} onClick={()=>salvar({estampa:e})} className="text-xs"><span className={`block h-20 rounded border border-linha mb-1 ${(prefs.estampa??"lisa")===e?"ring-2 ring-bordo ring-offset-2":""}`} style={pano(capaDe(prefs.capa),e)}/>{e}</button>)}</div>
-      <button type="button" onClick={pdf} disabled={gerando} className="mt-6 min-h-11 text-[14px] font-semibold text-bordo disabled:opacity-50">{gerando ? "Gerando o PDF…" : "Salvar em PDF"}</button>
-      <p className="mt-3 text-[12px] text-cinza">O caderno é privado e acompanha a sua conta em todos os aparelhos.</p>
-    </Gaveta>
+        </>) : null}
+        <button type="button" onClick={pdf} disabled={gerando} className="mt-6 min-h-11 text-[14px] font-semibold text-bordo disabled:opacity-50">{gerando ? "Gerando o PDF…" : "Salvar o caderno em PDF"}</button>
+        <p className="mt-2 text-[12px] text-cinza">O caderno é privado e acompanha a sua conta em todos os aparelhos.</p>
+      </div>
+    </div>
   );
 }
 
