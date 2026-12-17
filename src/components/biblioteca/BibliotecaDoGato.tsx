@@ -9,7 +9,7 @@ import { corDoLivro } from "@/lib/cores";
 import { livroDaObra } from "@/lib/curadoria-visual";
 import type { LivroCatalogo } from "@/lib/dados";
 import type { LivroDescoberto } from "@/lib/descoberta-servidor";
-import { focoDe, lerPedido, novoRoteiro, ordenar, seguir, semContradicao, somar, tresLivros, type Escolha, type Opcao, type Pergunta } from "@/lib/livreiro";
+import { focoDe, lerPedido, livrosDoPedidoSimples, novoRoteiro, ordenar, seguir, semContradicao, somar, tresLivros, type Escolha, type Opcao, type Pergunta } from "@/lib/livreiro";
 import type { Obra, Tag } from "@/lib/livreiro-acervo";
 import { usePerfil } from "@/lib/perfil-store";
 import { supabase } from "@/lib/supabase";
@@ -60,6 +60,32 @@ const LOMBADAS = [
   [[14, 84], [20, 96], [16, 78], [13, 90], [20, 88]],
   [[19, 76], [15, 94], [14, 86], [20, 100], [15, 82]],
 ];
+// Também funciona nas versões do Safari sem AbortSignal.any/timeout.
+function comPrazo(pai: AbortSignal, ms: number) {
+  const ctrl = new AbortController();
+  const abortar = () => ctrl.abort();
+  const timer = setTimeout(abortar, ms);
+  const limpar = () => { clearTimeout(timer); pai.removeEventListener("abort", abortar); };
+  ctrl.signal.addEventListener("abort", limpar, { once: true });
+  pai.addEventListener("abort", abortar, { once: true });
+  if (pai.aborted) abortar();
+  return { sinal: ctrl.signal, limpar };
+}
+
+const ESPERA = [
+  "Deixa eu olhar nas prateleiras.",
+  "Hmm… tenho uma ideia.",
+  "Tenho um palpite literário.",
+  "Dei uma volta por outra estante.",
+  "Só mais um instante. O café ainda está quente.",
+  "A estante é grande. Minhas patas, nem tanto.",
+];
+const ESPERA_EXTRA = [
+  "Estou confirmando os títulos.",
+  "Conferindo se tem edição em português.",
+  "Vou procurar em outras estantes.",
+  "Mais um instante. Estou de olho em boas histórias.",
+];
 const REACOES_GATO = ["Pois não.", "Isso foi um carinho ou um acidente?", "Atrás da orelha. Isso.", "Prrr. Não conte a ninguém.", "Chega. Eu tenho uma reputação."];
 const REACOES_XICARA = ["Está quente. Eu derrubaria, mas hoje estou de bom humor.", "Não empurre da mesa. Esse é o meu trabalho.", "É leite com uma gota de café. Não espalhe."];
 const REACOES_ESTATUA = ["Minha avó. Também era livreira.", "Ela só se mexe quando você não está olhando."];
@@ -86,6 +112,8 @@ export function BibliotecaDoGato() {
   const [atual, setAtual] = useState<string | null>(null);
   const [pedido, setPedido] = useState<Pedido | null>(null);
   const [chegando, setChegando] = useState(false);
+  const [indiceEspera, setIndiceEspera] = useState(0);
+  const [verificando, setVerificando] = useState(false);
   const [entrada, setEntrada] = useState("");
   const [escuro, setEscuro] = useState(false);
   const [fechada, setFechada] = useState(false);
@@ -136,6 +164,14 @@ export function BibliotecaDoGato() {
       busca.current?.abort();
     };
   }, []);
+
+  // Só roda enquanto há uma busca real, sem acrescentar atrasos à resposta.
+  useEffect(() => {
+    if (!chegando) return;
+    setIndiceEspera(0);
+    const t = window.setInterval(() => setIndiceEspera(i => i + 1), 2800);
+    return () => window.clearInterval(t);
+  }, [chegando, pedido]);
 
   // No Safari o teclado reduz a viewport visual, mas não necessariamente a viewport de layout.
   useEffect(() => {
@@ -198,6 +234,11 @@ export function BibliotecaDoGato() {
     return acrescentar(preparar(tresLivros(somar(p.escolhas), fora, p.autor, aproximado ? undefined : p.foco, aproximado ? undefined : p.escolhas.find((e) => e.titulos)?.titulos)));
   }
 
+  function doAcervoEscrito(p: Pedido) {
+    const fora = new Set([...naEstante, ...mostrados.current, ...(p.citados ?? [])]);
+    return acrescentar(preparar(livrosDoPedidoSimples(p.texto, fora)).filter(l => !!l.capa));
+  }
+
   async function chamar(corpo: Record<string, unknown>, sinal: AbortSignal) {
     const sessao = await supabase?.auth.getSession().catch(() => null);
     const token = sessao?.data.session?.access_token;
@@ -214,19 +255,22 @@ export function BibliotecaDoGato() {
     const excluir = [...(p.citados ?? []), ...[...mostrados.current].slice(-35), ...meus.slice(-40).map((l) => l.titulo)];
     let candidatos: number | null = null;
     let entraram = jaVieram;
+    setVerificando(false);
     const receber = (linha: string) => {
       const d = JSON.parse(linha) as { fala?: string; candidatos?: number; livro?: LivroDescoberto & { pista?: string } };
       if (typeof d.candidatos === "number") {
+        if (d.candidatos > 0) setVerificando(true);
         candidatos = d.candidatos;
-        if (p.escrito && d.fala) setFala(d.fala);
+        if (p.escrito && d.fala && d.candidatos > 0) setFala(d.fala);
       }
       if (d.livro) {
         entraram += acrescentar([{ ...d.livro, cor: corDoLivro(d.livro.id), pista: d.livro.pista ?? "" }]);
         if (entraram) voltar();
       }
     };
+    const prazoRapido = comPrazo(ctrl.signal, 19000);
     try {
-      const r = await chamar({ modo: "rapido", pedido: p.texto, excluir }, AbortSignal.any([ctrl.signal, AbortSignal.timeout(22000)]));
+      const r = await chamar({ modo: "rapido", pedido: p.texto, excluir }, prazoRapido.sinal);
       const leitor = r?.body?.pipeThrough(new TextDecoderStream()).getReader();
       let resto = "";
       while (leitor) {
@@ -234,10 +278,11 @@ export function BibliotecaDoGato() {
         if (ctrl.signal.aborted) return;
         const linhas = (resto + (value ?? "")).split("\n");
         resto = linhas.pop() ?? "";
-        linhas.filter(Boolean).forEach(receber);
-        if (done) break;
+        linhas.filter(Boolean).forEach(linha => { try { receber(linha); } catch { /* uma linha inválida não interrompe as demais */ } });
+        if (done) { if (resto.trim()) try { receber(resto); } catch { /* linha incompleta */ } break; }
+        if (entraram >= 6) { void leitor.cancel().catch(() => {}); break; }
       }
-    } catch { /* segue com o que chegou */ }
+    } catch { /* segue com o que chegou */ } finally { prazoRapido.limpar(); }
     if (ctrl.signal.aborted) return;
     if (!entraram && !p.escrito && !naTela.current) {
       if (relogio.current) clearTimeout(relogio.current);
@@ -254,14 +299,20 @@ export function BibliotecaDoGato() {
         setFala("Isso eu não sei achar numa estante.");
         if (!naTela.current) setFase("pergunta");
       }
-      else if (p.foco && doAcervo(p)) {
+      else if (!p.escrito && p.foco && doAcervo(p)) {
         naTela.current = true;
         setFala("Comecei pelo que eu tinha à mão.");
       }
       else {
-        setFala(continuando ? "Acabou o que eu tinha aqui. Vou procurar na internet; leva até um minuto." : "Esse é difícil. Vou procurar na internet; leva até um minuto.");
-        const r = await chamar({ modo: "fora", pedido: p.texto.slice(0, 200), excluir }, AbortSignal.any([ctrl.signal, AbortSignal.timeout(62000)])).catch(() => null);
-        const d = (await r?.json().catch(() => null)) as { livros?: (LivroDescoberto & { pista?: string; fonte?: Achado["fonte"] })[] } | null;
+        setVerificando(true);
+        setFala("Vou olhar além da minha estante.");
+        const prazoFora = comPrazo(ctrl.signal, 32000);
+        const d = await (async () => {
+          try {
+            const r = await chamar({ modo: "fora", pedido: p.texto.slice(0, 200), excluir }, prazoFora.sinal);
+            return (await r?.json()) as { livros?: (LivroDescoberto & { pista?: string; fonte?: Achado["fonte"] })[] } | null;
+          } catch { return null; } finally { prazoFora.limpar(); }
+        })();
         if (ctrl.signal.aborted) return;
         const n = acrescentar((d?.livros ?? []).map((l) => ({ ...l, cor: corDoLivro(l.id), pista: l.pista ?? "" })));
         setFala(n ? "Achei. Com a fonte de quem recomendou." : continuando ? "Por agora é só isso. Peça de outro jeito que eu volto à estante." : "Não achei nada confirmado. Tente dizer de outro jeito.");
@@ -271,6 +322,7 @@ export function BibliotecaDoGato() {
     }
     selecionarNovos.current = false;
     setChegando(false);
+    setVerificando(false);
     voltar();
   }
 
@@ -292,11 +344,17 @@ export function BibliotecaDoGato() {
     foiBuscar.current = Date.now();
     setPose("buscando");
     setChegando(true);
+    setIndiceEspera(0);
+    setVerificando(false);
     setFechada(false);
     naTela.current = false;
-    // pedido escrito pode ser qualquer coisa: espera a busca, em vez de chutar com o acervo
-    if (!p.escrito) depois(450, () => { if (doAcervo(p)) { naTela.current = true; voltar(); } });
-    void buscar(p, ctrl);
+    // A curadoria já confirmada aparece imediatamente, sem o temporizador da animação.
+    // Pedidos escritos específicos continuam com as verificações da busca.
+    const locais = p.escrito ? doAcervoEscrito(p) : doAcervo(p);
+    if (locais) { naTela.current = true; setFala("Eu começaria por estes."); voltar(); }
+    // Três boas indicações já respondem ao pedido; a pessoa pode pedir mais quando quiser.
+    if (locais >= 3) { setChegando(false); return; }
+    void buscar(p, ctrl, false, locais);
   }
   function mais() {
     if (!pedido || chegando) return;
@@ -304,7 +362,20 @@ export function BibliotecaDoGato() {
     busca.current = ctrl;
     selecionarNovos.current = true;
     setChegando(true);
-    void buscar(pedido, ctrl, true, pedido.escrito ? 0 : doAcervo(pedido));
+    setIndiceEspera(0);
+    setVerificando(false);
+    foiBuscar.current = Date.now();
+    if (volta.current) clearTimeout(volta.current);
+    setPose("buscando");
+    const locais = pedido.escrito ? doAcervoEscrito(pedido) : doAcervo(pedido);
+    if (locais) voltar();
+    if (locais >= 3) {
+      selecionarNovos.current = false;
+      setChegando(false);
+      setFala("Mais uma pilha para você.");
+      return;
+    }
+    void buscar(pedido, ctrl, true, locais);
   }
   function ajustar(a: (typeof AJUSTES)[number]) {
     if (!pedido || chegando) return;
@@ -345,6 +416,7 @@ export function BibliotecaDoGato() {
     setPedido(null);
     selecionarNovos.current = false;
     setChegando(false);
+    setVerificando(false);
     setFala("");
     setEstourada(null);
     setAchados([]);
@@ -407,7 +479,7 @@ export function BibliotecaDoGato() {
     const base = [{ rotulo: `Parecido com ${tituloLimpo(obra.titulo)}`, pesos: lerPedido(`parecido com ${tituloLimpo(obra.titulo)}`)?.pesos ?? {} }];
     atender({ texto: `Parecido com ${tituloLimpo(obra.titulo)}, de ${obra.autor}`, escolhas: base, foco: focoDe(base), citados: [k] }, "Olho bom. E, na mesma linha, tenho estes.");
     mostrados.current.delete(k);
-    acrescentar(preparar([obra]));
+    if (acrescentar(preparar([obra]))) setAtual(livroDaObra(obra).id);
   }
   function guardar(l: Achado) {
     if (!tenho(l)) editar(l, { status: "quero", paginas: l.paginas, sinopse: l.sinopse });
@@ -425,8 +497,10 @@ export function BibliotecaDoGato() {
   const escolherLivro = (id: string) => { setAtual(id); setFechada(false); };
   // a conversa em balões: a sua última resposta à direita, e o gato (com o rostinho dele) à esquerda
   const ultima = fase === "pergunta" ? escolhas.at(-1)?.rotulo : undefined;
+  const mensagens = verificando ? ESPERA_EXTRA : ESPERA;
+  const falaVisivel = chegando ? mensagens[indiceEspera % mensagens.length] : fala;
   const falaDoLivreiro = roteiro.length ? (
-    <div key={`${fase}-${passo}-${fala}`} className={styles.conversa}>
+    <div key={`${fase}-${passo}-${falaVisivel}`} className={styles.conversa}>
       {ultima ? <p className={styles.minhaFala}>{ultima.toLowerCase()}</p> : null}
       <div className={styles.falaDoGato}>
         <span aria-hidden className={styles.rostinho} />
@@ -437,7 +511,7 @@ export function BibliotecaDoGato() {
               <p className={styles.pergunta}>{pergunta?.texto}</p>
             </>
           ) : (
-            <p className={fala.length > 60 ? styles.reacao : styles.pergunta}>{fala}</p>
+            <p className={falaVisivel.length > 60 ? styles.reacao : styles.pergunta}>{falaVisivel}</p>
           )}
         </div>
       </div>
@@ -545,7 +619,7 @@ export function BibliotecaDoGato() {
             <div className={styles.cabecaEstante}>
               <div>
                 <p className={styles.rotuloEstante}>a estante do livreiro</p>
-                <p className={styles.contagemEstante} role="status">{achados.length ? `${achados.length} ${achados.length === 1 ? "indicação" : "indicações"}${chegando ? " · buscando mais" : ""}` : chegando ? "Procurando livros…" : "Nenhuma indicação ainda"}</p>
+                <p className={styles.contagemEstante} role="status">{achados.length ? `${achados.length} ${achados.length === 1 ? "indicação" : "indicações"}${chegando ? " · buscando mais" : ""}` : chegando ? "escolhendo suas próximas histórias…" : "Nenhuma indicação ainda"}</p>
               </div>
               {achados.length > porPagina ? (
                 <div className={styles.paginasEstante} aria-label="Páginas da estante">

@@ -369,6 +369,28 @@ const PALAVRAS: [RegExp, Tag][] = [
 ];
 
 export type Leitura = { pesos: Pesos; mencionados: string[]; autor?: string };
+
+/** Via rápida para pedidos simples, sem supor restrições que o acervo não conhece.
+ * Ex.: "quero um livro acolhedor e curto". Frases específicas, números e referências
+ * continuam na busca contextual. Todas as marcas positivas e negativas são obrigatórias. */
+export function livrosDoPedidoSimples(frase: string, excluir: ReadonlySet<string>): Obra[] {
+  const t = chaveTitulo(frase);
+  const leitura = lerPedido(frase);
+  if (!leitura || leitura.autor || leitura.mencionados.length) return [];
+  const palavras = t.split(/\s+/).filter(Boolean);
+  const neutras = /^(quero|queria|gostaria|de|do|da|dos|das|um|uma|uns|umas|o|a|os|as|algum|alguma|algo|livro|livros|historia|historias|leitura|leituras|para|pra|ler|me|indica|indique|recomenda|recomende|e|com|sem|nada|mais|menos|nao|gosto|que|seja|sejam|bem|muito|por|favor|to|estou|procurando)$/;
+  // Não interpreta "até 200 páginas" nem outros detalhes como se fossem apenas tags.
+  const conhecido = (palavra: string) => PALAVRAS.some(([re]) => new RegExp("^(?:" + re.source + ")").test(palavra));
+  if (palavras.some(p => !neutras.test(p) && !conhecido(p))) return [];
+  const requisitos = Object.entries(leitura.pesos) as [Tag, number][];
+  if (!requisitos.some(([, peso]) => peso > 0)) return [];
+  const autores = new Set<string>();
+  return ordenar(leitura.pesos, excluir).filter(obra =>
+    requisitos.every(([tag, peso]) => peso > 0 ? obra.tags.includes(tag) : !obra.tags.includes(tag)) &&
+    (!obra.tags.includes("pesado") || (leitura.pesos.pesado ?? 0) > 0) &&
+    !autores.has(obra.autor) && !!autores.add(obra.autor)
+  ).slice(0, 3);
+}
 /** lê um pedido escrito: palavras-chave, "sem…" e livros ou autores citados */
 export function lerPedido(frase: string): Leitura | null {
   const t = ` ${chaveTitulo(frase)} `;

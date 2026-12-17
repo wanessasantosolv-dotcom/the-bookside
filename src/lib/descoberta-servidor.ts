@@ -329,7 +329,14 @@ export async function modelosDoGroq(chave: string, prazo = AbortSignal.timeout(8
 export async function iaJson<T = { livros?: Record<string, unknown>[] }>(sistema: string, pergunta: string, prazo: AbortSignal, temperatura = 0.2): Promise<{ json: T; modelo: string } | null> {
   const groq = process.env.GROQ_API_KEY;
   if (groq) {
-    for (const modelo of [process.env.GROQ_MODEL, ...(await modelosDoGroq(groq, AbortSignal.any([prazo, AbortSignal.timeout(5000)])))].filter((m, i, a): m is string => !!m && a.indexOf(m) === i)) {
+    // Se o modelo já foi configurado, não gasta uma chamada listando modelos antes de usá-lo.
+    const modelos = async function* () {
+      const configurado = process.env.GROQ_MODEL;
+      if (configurado) yield configurado;
+      if (!prazo.aborted) for (const m of await modelosDoGroq(groq, AbortSignal.any([prazo, AbortSignal.timeout(5000)]))) if (m !== configurado) yield m;
+    };
+    for await (const modelo of modelos()) {
+      if (prazo.aborted) break;
       const r = await fetch("https://api.groq.com/openai/v1/chat/completions", {
         method: "POST",
         headers: { "content-type": "application/json", authorization: `Bearer ${groq}` },
