@@ -33,7 +33,7 @@ export type PaginaJournal = { id: string; modelo: ModeloJournal; titulo: string;
 export const MODELOS_JOURNAL: Record<ModeloJournal, string> = { livre: "Página livre", prioridades: "Quero muito ler", favoritos: "Meu cantinho 5 estrelas", frases: "Palavras que ficaram", mes: "Meu mês em livros", meta: "Minha meta do ano", sagas: "Minhas sagas", bingo: "Bingo literário" };
 export type Folha =
   | { id: string; tipo: "journal"; pagina: PaginaJournal }
-  | { id: string; tipo: "rosto"; fotos: LivroSalvo[] }
+  | { id: string; tipo: "rosto"; fotos: LivroSalvo[]; estilo?: EstiloAbertura }
   | { id: string; tipo: "mes"; mes: number }
   | { id: string; tipo: "lidos"; leituras: Leitura[]; primeira: boolean; ultima: boolean }
   | { id: string; tipo: "proximas"; livros: LivroSalvo[]; de: number };
@@ -158,7 +158,21 @@ export const MOLDURAS: { id: MolduraFoto; nome: string }[] = [{ id: "polaroid", 
 export const CORES_POSTIT = [{ cor: "#f1dfa0", nome: "amarelo" }, { cor: "#ecc3cc", nome: "rosa" }, { cor: "#c9d3ee", nome: "azul" }, { cor: "#d5e3bd", nome: "verde" }, { cor: "#f6cfa8", nome: "laranja" }, { cor: "#ddd0ee", nome: "lilás" }];
 export type Colado = { id: string; tipo: "estrela" | "fita" | "adesivo" | "bilhete" | "simbolo" | "foto" | "texto"; imagem?: string; tamanho?: number; cor: string; x: number; y: number; r: number; texto?: string; moldura?: MolduraFoto };
 
+/** os jeitos de abrir o caderno: a primeira página e, se a pessoa quiser, uma segunda */
+export type EstiloAbertura = "polaroides" | "exlibris" | "sumario" | "carta" | "numeros";
+export const ESTILOS_ABERTURA: { id: EstiloAbertura; nome: string; descricao: string }[] = [
+  { id: "polaroides", nome: "polaroides", descricao: "o que você está lendo e o último lido, em fotos" },
+  { id: "exlibris", nome: "ex libris", descricao: "o carimbo de dono do livro, com seu nome e o ano" },
+  { id: "sumario", nome: "sumário", descricao: "o índice do caderno, para ir direto a cada página" },
+  { id: "carta", nome: "carta para mim", descricao: "uma carta sua para reler em dezembro" },
+  { id: "numeros", nome: "o ano em números", descricao: "o ano em contorno e a estante que vai colorindo" },
+];
+
 export type PreferenciasCaderno = {
+  /** como o caderno abre: a primeira página e uma segunda opcional */
+  abertura?: { primeira?: EstiloAbertura; segunda?: EstiloAbertura | "nenhuma" };
+  /** ano → a carta que a pessoa escreveu para ela mesma */
+  cartas?: Record<string, string>;
   paginas?: Record<string, PaginaJournal[]>;
   ordem?: Record<string, string[]>;
   ocultas?: Record<string, string[]>;

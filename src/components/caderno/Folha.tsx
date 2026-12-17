@@ -116,8 +116,12 @@ export type Contexto = {
   prefs: PreferenciasCaderno;
   /** o item colado que está com as alças de edição */
   selecionado?: string;
+  /** a meta do ano, para as páginas de abertura */
+  meta?: number | null;
+  /** as páginas do caderno com o número de cada uma, para o sumário */
+  sumario?: { id: string; nome: string; pagina: number }[];
   /** ausente no PDF */
-  acoes?: { livro: (l: LivroSalvo) => void; favorito: (mes: number) => void; proximas: () => void };
+  acoes?: { livro: (l: LivroSalvo) => void; favorito: (mes: number) => void; proximas: () => void; ir?: (id: string) => void };
 };
 
 export const FolhaCaderno = memo(function FolhaCaderno({ f, ctx, novo }: { f: Folha; ctx: Contexto; novo?: string }) {
@@ -163,6 +167,7 @@ function conteudo(f: Folha, ctx: Contexto): ReactNode {
     </>;
   }
 
+  if (f.tipo === "rosto" && f.estilo && f.estilo !== "polaroides") return abertura(f.estilo, ctx);
   if (f.tipo === "rosto")
     return (
       <>
@@ -277,6 +282,96 @@ export function Alcas() {
       <span aria-hidden className={css.haste} />
       <span data-alca="girar" aria-hidden className={`${css.alca} ${css.girar}`} />
       {canto({ left: -9, top: -9 })}{canto({ right: -9, top: -9 })}{canto({ left: -9, bottom: -9 })}{canto({ right: -9, bottom: -9 })}
+    </>
+  );
+}
+
+/* ───────── as páginas de abertura (cada medida em cqw: 100 é a largura da folha, 162 a altura) ───────── */
+
+const ESTRELA_ABERTURA = Array.from({ length: 14 }, (_, i) => { const a = (i * Math.PI) / 7 - Math.PI / 2, r = i % 2 === 0 ? 19 : 7; return `${(20 + Math.cos(a) * r).toFixed(1)},${(20 + Math.sin(a) * r).toFixed(1)}`; }).join(" ");
+const EstrelaAbertura = ({ cor, estilo }: { cor: string; estilo: CSSProperties }) => <svg aria-hidden viewBox="0 0 40 40" className={css.x} style={estilo}><polygon fill={cor} points={ESTRELA_ABERTURA} /></svg>;
+const VINHO = "#75132c", TINTA = "#26324f";
+const LOMBADAS_ABERTURA = ["#75132c", "#3f5179", "#5d6b3a", "#d898a9", "#c9973a", "#6a4c93", "#2f5d62", "#c9793f"];
+
+function abertura(estilo: "exlibris" | "sumario" | "carta" | "numeros", ctx: Contexto): ReactNode {
+  const primeiro = ctx.nome.split(" ")[0] || "quem lê";
+  const lidos = ctx.leituras.length;
+  const paginas = ctx.leituras.reduce((t, l) => t + (l.livro.paginas ?? 0), 0);
+  const comeco = ctx.leituras.map((l) => l.lidoEm).filter(Boolean).sort()[0];
+
+  if (estilo === "exlibris")
+    return (
+      <>
+        <div className={css.x} style={{ left: "13cqw", right: "8cqw", top: "27cqw", height: "88cqw", border: `2px solid ${VINHO}`, outline: `1px solid ${VINHO}`, outlineOffset: "1.5cqw", borderRadius: "1cqw", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", textAlign: "center", color: TINTA }}>
+          {(["left", "right"] as const).flatMap((h) => (["top", "bottom"] as const).map((v) => <EstrelaAbertura key={h + v} cor={VINHO} estilo={{ [h]: "-3cqw", [v]: "-3cqw", width: "5cqw", background: "#f6f0e5" }} />))}
+          <p style={{ fontFamily: "var(--font-fraunces), Georgia, serif", fontStyle: "italic", fontSize: "9cqw", color: VINHO }}>ex libris</p>
+          <svg aria-hidden viewBox="0 0 120 14" style={{ width: "36cqw", margin: "2cqw 0 3cqw" }}><path d="M2 7h46M72 7h46" stroke={VINHO} strokeWidth="1" /><circle cx="60" cy="7" r="3.5" fill={VINHO} /></svg>
+          <p className={css.mao} style={{ fontSize: "13cqw", lineHeight: 1 }}>{primeiro}</p>
+          <p style={{ fontSize: "3.2cqw", fontWeight: 700, letterSpacing: ".22em", color: VINHO, marginTop: "5cqw" }}>CADERNO DE LEITURAS</p>
+          <p style={{ fontFamily: "var(--font-fraunces), Georgia, serif", fontSize: "10cqw", fontWeight: 600, color: VINHO, marginTop: "1cqw" }}>{ctx.ano}</p>
+        </div>
+        <p className={`${css.x} ${css.mao}`} style={{ left: "15cqw", right: "9cqw", top: "126cqw", fontSize: "5.6cqw", lineHeight: 1.5, color: TINTA }}>
+          {comeco ? <>começado em {dataAMao(comeco)}<br /></> : null}{ctx.meta ? `meta: ${ctx.meta} livros` : `${lidos} ${lidos === 1 ? "livro lido" : "livros lidos"}`}
+        </p>
+        <EstrelaAbertura cor="#c9973a" estilo={{ right: "10cqw", bottom: "13cqw", width: "10cqw", rotate: "12deg" }} />
+      </>
+    );
+
+  if (estilo === "sumario") {
+    const itens = (ctx.sumario ?? []).slice(0, 11);
+    return (
+      <>
+        <p className={css.x} style={{ left: "13cqw", top: "10cqw", fontSize: "3.2cqw", fontWeight: 700, letterSpacing: ".18em", color: VINHO }}>CADERNO DE {primeiro.toUpperCase()} · {ctx.ano}</p>
+        <p className={`${css.x} ${css.mao}`} style={{ left: "12cqw", top: "17cqw", fontSize: "13cqw", color: TINTA }}>sumário</p>
+        <EstrelaAbertura cor={VINHO} estilo={{ right: "9cqw", top: "20cqw", width: "7.6cqw" }} />
+        <ol className={css.x} style={{ left: "13.5cqw", right: "9cqw", top: "41cqw", listStyle: "none", color: TINTA }}>
+          {itens.map((x) => (
+            <li key={x.id}>
+              <button type="button" disabled={!ctx.acoes?.ir} onClick={() => ctx.acoes?.ir?.(x.id)} style={{ display: "flex", alignItems: "baseline", gap: "1.8cqw", width: "100%", height: "10.6cqw", textAlign: "left" }}>
+                <span className={css.mao} style={{ fontSize: "5.9cqw", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", maxWidth: "70%" }}>{x.nome.toLowerCase()}</span>
+                <span style={{ flex: 1, borderBottom: `2px dotted ${TINTA}55`, transform: "translateY(-1.2cqw)" }} />
+                <span className={css.mao} style={{ fontSize: "5.9cqw", color: VINHO }}>{x.pagina}</span>
+              </button>
+            </li>
+          ))}
+        </ol>
+      </>
+    );
+  }
+
+  if (estilo === "carta") {
+    const texto = ctx.prefs.cartas?.[ctx.ano]?.trim();
+    return (
+      <>
+        <div aria-hidden className={css.x} style={{ inset: 0, opacity: .45, backgroundImage: "repeating-linear-gradient(180deg,transparent 0 8.5cqw,#9fb0d4 8.5cqw calc(8.5cqw + 1px))", backgroundPosition: "0 2.4cqw" }} />
+        <div aria-hidden className={css.x} style={{ right: "7cqw", top: "7cqw", width: "17cqw", height: "20.5cqw", padding: "1.2cqw", background: "#f2a7b8", rotate: "6deg", boxShadow: "0 1px 3px #0003" }}>
+          <span style={{ display: "grid", placeItems: "center", width: "100%", height: "100%", border: "1.5px solid #fff8" }}><svg viewBox="0 0 40 40" style={{ width: "8cqw" }}><polygon fill="#fff" points={ESTRELA_ABERTURA} /></svg></span>
+        </div>
+        <div className={`${css.x} ${css.mao}`} style={{ left: "13.5cqw", right: "9cqw", top: "28.6cqw", fontSize: "5.9cqw", lineHeight: "8.8cqw", color: TINTA, whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
+          <p>querida {primeiro},</p>
+          <p style={{ marginTop: "8.8cqw" }}>{texto || "escreva aqui o que você quer do seu ano de leituras: em Páginas de abertura, no menu do caderno."}</p>
+          <p style={{ marginTop: "8.8cqw", textAlign: "right" }}>com carinho,<br />{primeiro} de janeiro</p>
+        </div>
+      </>
+    );
+  }
+
+  // o ano em números
+  const vagas = ctx.meta ? Math.min(ctx.meta, 24) : Math.max(19, Math.min(24, lidos));
+  const cheias = ctx.meta ? Math.min(vagas, Math.round((lidos / ctx.meta) * vagas)) : Math.min(vagas, lidos);
+  return (
+    <>
+      <p className={`${css.x} ${css.mao}`} style={{ left: "12cqw", top: "9cqw", fontSize: "6.5cqw", color: TINTA }}>o ano de</p>
+      <p className={`${css.x} ${css.mao}`} style={{ left: "12cqw", top: "17cqw", fontSize: "13.5cqw", color: VINHO }}>{primeiro}</p>
+      <p className={css.x} style={{ left: "10cqw", right: "6cqw", top: "35cqw", fontFamily: "var(--font-fraunces), Georgia, serif", fontSize: "29cqw", fontWeight: 800, lineHeight: 1, color: "transparent", WebkitTextStroke: `2px ${TINTA}`, letterSpacing: "-.04em" }}>{ctx.ano}</p>
+      <EstrelaAbertura cor="#c9973a" estilo={{ right: "7cqw", top: "33cqw", width: "9cqw", rotate: "-10deg" }} />
+      <div aria-hidden className={css.x} style={{ left: "13cqw", right: "9cqw", top: "85cqw", height: "27cqw", display: "flex", alignItems: "flex-end", gap: "1cqw", borderBottom: `3px solid ${TINTA}`, padding: "0 1.2cqw" }}>
+        {Array.from({ length: vagas }, (_, i) => <i key={i} style={{ flex: 1, height: `${[70, 90, 62, 100, 80, 74, 95, 66, 88][i % 9]}%`, border: `1.6px solid ${TINTA}`, borderBottom: 0, borderRadius: "2px 2px 0 0", background: i < cheias ? LOMBADAS_ABERTURA[i % 8] + "cc" : "transparent" }} />)}
+      </div>
+      <p className={`${css.x} ${css.mao}`} style={{ left: "13cqw", right: "9cqw", top: "117cqw", fontSize: "5.6cqw", lineHeight: 1.55, color: TINTA }}>
+        {lidos} {lidos === 1 ? "livro" : "livros"} até aqui{paginas ? ` ✦ ${paginas.toLocaleString("pt-BR")} páginas` : ""}
+        {ctx.meta ? <><br />meta: {ctx.meta} · {lidos >= ctx.meta ? "meta batida!" : `faltam ${ctx.meta - lidos}`}</> : null}
+      </p>
     </>
   );
 }

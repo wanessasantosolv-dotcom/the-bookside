@@ -8,7 +8,7 @@ import { ADESIVOS, AdesivoJournal, WASHIS, CORES_WASHI, washiFundo } from "@/com
 import { FolhaCaderno, ItemColado, JournalMiniatura, FONTE_MAO, type Contexto } from "@/components/caderno/Folha";
 import { Voltar } from "@/components/Voltar";
 import { subirImagem } from "@/lib/armazenamento";
-import { CAPAS, CORES_DE_PAPEL, CORES_POSTIT, TIPOS_DE_PAPEL, papelDe, MESES, MOLDURAS, BINGO_JOURNAL, MODELOS_JOURNAL, type MolduraFoto, type ModeloJournal, type PaginaJournal, anosDoCaderno, capaDe, dataAMao, leiturasDoAno, leiturasDoMes, montarFolhas, type Colado, type Folha, type Leitura, type PreferenciasCaderno } from "@/lib/caderno";
+import { ESTILOS_ABERTURA, CAPAS, CORES_DE_PAPEL, CORES_POSTIT, TIPOS_DE_PAPEL, papelDe, MESES, MOLDURAS, BINGO_JOURNAL, MODELOS_JOURNAL, type MolduraFoto, type ModeloJournal, type PaginaJournal, anosDoCaderno, capaDe, dataAMao, leiturasDoAno, leiturasDoMes, montarFolhas, type Colado, type Folha, type Leitura, type PreferenciasCaderno } from "@/lib/caderno";
 import { corDoLivro } from "@/lib/cores";
 import { reduzirImagem } from "@/lib/imagem";
 import { usePerfil, type LivroSalvo } from "@/lib/perfil-store";
@@ -27,7 +27,7 @@ const SEGMENTOS = 12;
 /** o nome de uma página que o caderno monta sozinho, a partir do id dela */
 function nomeDaFolha(id: string) {
   const [tipo, n] = id.split(":");
-  if (tipo === "rosto") return "Folha de rosto";
+  if (tipo === "rosto") return n ? "Segunda página de abertura" : "Folha de rosto";
   if (tipo === "mes") return MESES[Number(n) - 1] ?? "Mês";
   if (tipo === "lidos") return Number(n) > 1 ? `Livros lidos (parte ${n})` : "Livros lidos";
   if (tipo === "proximas") return Number(n) > 1 ? `Quero ler (parte ${n})` : "Quero ler";
@@ -47,7 +47,7 @@ const KIT: { tipo: Colado["tipo"]; cor: string; nome: string }[] = [
 const MAX_COLADOS = 30;
 const novoId = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 
-type Painel = null | { tipo: "personalizar" | "papel" | "proximas" | "procurar" | "paginas" | "modelos" } | { tipo: "favorito"; mes: number } | { tipo: "livro"; id: string } | { tipo: "pagina-editar"; id: string };
+type Painel = null | { tipo: "personalizar" | "papel" | "proximas" | "procurar" | "paginas" | "modelos" | "abertura" } | { tipo: "favorito"; mes: number } | { tipo: "livro"; id: string } | { tipo: "pagina-editar"; id: string };
 type Virada = { dir: 1 | -1; p: number; folha: HTMLDivElement; segs: [HTMLElement, HTMLElement, HTMLElement][] };
 
 export function Caderno() {
@@ -90,8 +90,14 @@ export function Caderno() {
   const todasFolhas = useMemo(() => {
     const base: Folha[] = [...montarFolhas({ livros, leituras, proximas, ano }), ...(prefs.paginas?.[ano] ?? []).map((pagina): Folha => ({id:pagina.id,tipo:"journal",pagina}))];
     const ordem = prefs.ordem?.[ano] ?? [];
-    return base.sort((a,b) => (ordem.includes(a.id)?ordem.indexOf(a.id):9999)-(ordem.includes(b.id)?ordem.indexOf(b.id):9999));
-  }, [livros, leituras, proximas, ano, prefs.paginas, prefs.ordem]);
+    const ordenadas = base.sort((a,b) => (ordem.includes(a.id)?ordem.indexOf(a.id):9999)-(ordem.includes(b.id)?ordem.indexOf(b.id):9999));
+    // a abertura: a folha de rosto no estilo escolhido e, se a pessoa quiser, uma segunda logo depois
+    const segunda = prefs.abertura?.segunda;
+    return ordenadas.flatMap((f): Folha[] => f.tipo !== "rosto" ? [f] : [
+      { ...f, estilo: prefs.abertura?.primeira ?? "polaroides" },
+      ...(segunda && segunda !== "nenhuma" ? [{ ...f, id: "rosto:2", estilo: segunda }] : []),
+    ]);
+  }, [livros, leituras, proximas, ano, prefs.paginas, prefs.ordem, prefs.abertura]);
   const folhas = todasFolhas.filter(f => f.id === "rosto" || !prefs.ocultas?.[ano]?.includes(f.id));
   const total = folhas.length;
 
@@ -461,15 +467,31 @@ export function Caderno() {
     favorito: (mes) => setPainel({ tipo: "favorito", mes }),
     proximas: () => setPainel({ tipo: "proximas" }),
   };
+  const meta = usePerfil((st) => st.meta);
+  // no sumário, os meses viram uma linha só, e as partes dos lidos e dos quero ler também
+  const sumario = useMemo(() => {
+    const grupo: Record<string, string> = { mes: "os meses", lidos: "livros lidos", proximas: "quero ler" };
+    const vistos = new Set<string>();
+    return folhas.flatMap((f, i) => {
+      if (f.id.startsWith("rosto")) return [];
+      if (f.tipo !== "journal" && grupo[f.tipo]) {
+        if (vistos.has(f.tipo)) return [];
+        vistos.add(f.tipo);
+        return [{ id: f.id, nome: grupo[f.tipo], pagina: i + 1 }];
+      }
+      return [{ id: f.id, nome: f.tipo === "journal" ? f.pagina.titulo : nomeDaFolha(f.id), pagina: i + 1 }];
+    });
+  }, [folhas]);
   const ctx = useMemo<Contexto>(() => ({
-    ano, nome, livros, leituras, prefs,
+    ano, nome, livros, leituras, prefs, meta, sumario,
     selecionado: colando ? selecionado ?? undefined : undefined,
     acoes: {
       livro: (l) => acoes.current.livro(l),
       favorito: (m) => acoes.current.favorito(m),
       proximas: () => acoes.current.proximas(),
+      ir: (id) => setSaltar(id),
     },
-  }), [ano, nome, livros, leituras, prefs, colando, selecionado]);
+  }), [ano, nome, livros, leituras, prefs, colando, selecionado, meta, sumario]);
 
   const ultimoMes = folhas.findLastIndex((f) => f.tipo === "mes");
   const abas = [
@@ -497,7 +519,7 @@ export function Caderno() {
           </button>
           <span className="relative"><button type="button" aria-label="Mais opções do caderno" aria-expanded={menuTopo} onClick={() => setMenuTopo((v) => !v)} className="text-xl leading-none">⋯</button>
             {menuTopo ? <span role="menu" className="absolute right-0 top-full z-30 mt-1 grid min-w-[190px] gap-0.5 rounded-2xl border border-linha bg-creme-quente p-1.5 text-left shadow-[0_10px_24px_#0003]">
-              {([["Ver a capa", () => { setVerCapa(true); setColando(false); }], ["Editar a capa", () => setPainel({ tipo: "personalizar" })], ["Papel das páginas", () => setPainel({ tipo: "papel" })], [prefs.publico ? "Esconder do meu perfil" : "Mostrar no meu perfil", () => salvar({ publico: !prefs.publico })], ["Organizar páginas", () => setPainel({ tipo: "paginas" })]] as const).map(([t, fn]) => <button key={t} type="button" role="menuitem" onClick={() => { setMenuTopo(false); fn(); }} className="min-h-11 rounded-xl px-3 text-left text-[15px] font-medium text-bordo hover:bg-bordo/5">{t}</button>)}
+              {([["Ver a capa", () => { setVerCapa(true); setColando(false); }], ["Editar a capa", () => setPainel({ tipo: "personalizar" })], ["Papel das páginas", () => setPainel({ tipo: "papel" })], ["Páginas de abertura", () => setPainel({ tipo: "abertura" })], [prefs.publico ? "Esconder do meu perfil" : "Mostrar no meu perfil", () => salvar({ publico: !prefs.publico })], ["Organizar páginas", () => setPainel({ tipo: "paginas" })]] as const).map(([t, fn]) => <button key={t} type="button" role="menuitem" onClick={() => { setMenuTopo(false); fn(); }} className="min-h-11 rounded-xl px-3 text-left text-[15px] font-medium text-bordo hover:bg-bordo/5">{t}</button>)}
             </span> : null}</span>
         </span>
       </div>
@@ -595,6 +617,7 @@ export function Caderno() {
       
 
       {painel?.tipo === "paginas" || painel?.tipo === "pagina-editar" ? <GerenciarJournal abaInicial="paginas" key={painel.tipo==="pagina-editar"?painel.id:painel.tipo} inicial={painel.tipo==="pagina-editar"?painel.id:undefined} ano={ano} folhas={todasFolhas} prefs={prefs} livros={livros} salvar={salvar} fechar={()=>setPainel(null)} abrir={id=>{const i=folhas.findIndex(f=>f.id===id);if(i>=0){setPag(i);setLadoEdicao(i%2===0?"e":"d");}setVerCapa(false);setPainel(null);}} /> : null}
+      {painel?.tipo === "abertura" ? <EscolherAbertura ano={ano} prefs={prefs} salvar={salvar} fechar={() => setPainel(null)} ver={(id) => { setVerCapa(false); setSaltar(id); }} /> : null}
       {painel?.tipo === "modelos" ? <ModelosPagina ano={ano} folhas={folhas} atual={folhas[duplo&&ladoEdicao==="d"&&pag+1<total?pag+1:pag]} prefs={prefs} livros={livros} salvar={salvar} fechar={()=>setPainel(null)} saltar={setSaltar} editar={id=>setPainel({tipo:"pagina-editar",id})} /> : null}
       {painel?.tipo === "procurar" ? <Procurar leituras={leituras} folhas={folhas} prefs={prefs} ir={(i) => { ir(i); setPainel(null); }} fechar={() => setPainel(null)} /> : null}
       {painel?.tipo === "papel" ? <EscolhaDePapel prefs={prefs} salvar={salvar} fechar={() => setPainel(null)} /> : null}
@@ -1125,11 +1148,39 @@ const MINI_MODELO: Record<ModeloJournal, (c: string) => React.ReactNode> = {
   bingo: (c) => <span className="grid grid-cols-3 gap-1">{[0, 1, 2, 3, 4, 5].map((k) => <i key={k} className="h-[17px] rounded-[3px] border" style={{ borderColor: c, background: k === 1 || k === 4 ? c : "transparent", opacity: .8 }} />)}</span>,
 };
 
+function EscolherAbertura({ ano, prefs, salvar, fechar, ver }: { ano: string; prefs: PreferenciasCaderno; salvar: (p: Partial<PreferenciasCaderno>) => void; fechar: () => void; ver: (id: string) => void }) {
+  const primeira = prefs.abertura?.primeira ?? "polaroides";
+  const segunda = prefs.abertura?.segunda ?? "nenhuma";
+  const mudar = (p: Partial<NonNullable<PreferenciasCaderno["abertura"]>>) => salvar({ abertura: { ...prefs.abertura, ...p } });
+  const opcao = (ativa: boolean, onClick: () => void, nome: string, descricao?: string) => (
+    <button key={nome} type="button" aria-pressed={ativa} onClick={onClick} className={`rounded-2xl border px-3 py-2.5 text-left ${ativa ? "border-bordo bg-bordo/8" : "border-linha"}`}>
+      <b className="block text-[14px] text-bordo">{nome}</b>{descricao ? <span className="mt-0.5 block text-[11.5px] leading-snug text-cinza">{descricao}</span> : null}
+    </button>
+  );
+  const usaCarta = primeira === "carta" || segunda === "carta";
+  return (
+    <Gaveta titulo="Páginas de abertura" fechar={fechar}>
+      <p className="mb-2 text-[15px] font-semibold text-ameixa">primeira página</p>
+      <div className="grid grid-cols-2 gap-2">{ESTILOS_ABERTURA.map((e) => opcao(primeira === e.id, () => { mudar({ primeira: e.id }); ver("rosto"); }, e.nome, e.descricao))}</div>
+      <p className="mt-5 mb-2 text-[15px] font-semibold text-ameixa">segunda página</p>
+      <div className="grid grid-cols-2 gap-2">
+        {opcao(segunda === "nenhuma", () => mudar({ segunda: "nenhuma" }), "nenhuma", "o caderno segue direto para os meses")}
+        {ESTILOS_ABERTURA.filter((e) => e.id !== primeira).map((e) => opcao(segunda === e.id, () => { mudar({ segunda: e.id }); ver("rosto:2"); }, e.nome, e.descricao))}
+      </div>
+      {usaCarta ? (
+        <label className="mt-5 block text-[14px] font-semibold text-ameixa">sua carta
+          <textarea className={CAMPO + " mt-1 py-3"} rows={6} maxLength={420} placeholder="querida eu de dezembro, neste ano eu quero…" value={prefs.cartas?.[ano] ?? ""} onChange={(e) => salvar({ cartas: { ...prefs.cartas, [ano]: e.target.value } })} />
+        </label>
+      ) : null}
+    </Gaveta>
+  );
+}
+
 function ModelosPagina({ ano, folhas, atual, prefs, livros, salvar, fechar, saltar, editar }: { ano: string; folhas: Folha[]; atual?: Folha; prefs: PreferenciasCaderno; livros: LivroSalvo[]; salvar: (p: Partial<PreferenciasCaderno>) => void; fechar: () => void; saltar: (id: string) => void; editar: (id: string) => void }) {
   const [papel, setPapel] = useState<NonNullable<PaginaJournal["papel"]>>("liso");
   const paginas = prefs.paginas?.[ano] ?? [];
   const ocultas = prefs.ocultas?.[ano] ?? [];
-  const nomeDe = (f: Folha) => f.tipo === "journal" ? f.pagina.titulo : f.tipo === "mes" ? MESES[f.mes] : f.tipo === "rosto" ? "Folha de rosto" : f.tipo === "lidos" ? "Livros lidos" : "Quero ler";
+  const nomeDe = (f: Folha) => f.tipo === "journal" ? f.pagina.titulo : nomeDaFolha(f.id);
   const ids = folhas.map((f) => f.id);
   const criar = (modelo: ModeloJournal, duplicarDe?: PaginaJournal) => {
     const id = "journal:" + novoId();
@@ -1210,7 +1261,7 @@ function GerenciarJournal({abaInicial,ano,folhas,prefs,livros,salvar,fechar,abri
    gravar([...paginas,{id,modelo,titulo:MODELOS_JOURNAL[modelo],texto:"",mes:new Date().getMonth(),livros:selecionados,papel:modelo==="frases"?"pautado":"liso"}]);setEdit(id);
  };
  const p=paginas.find(x=>x.id===edit);
- const nome=(f:Folha)=>f.tipo==="journal"?f.pagina.titulo:f.tipo==="mes"?MESES[f.mes]:f.tipo==="rosto"?"Folha de rosto":f.tipo==="lidos"?"Livros lidos":"Quero ler";
+ const nome=(f:Folha)=>f.tipo==="journal"?f.pagina.titulo:nomeDaFolha(f.id);
  return <Gaveta titulo="Meu journal" fechar={fechar}>
  {p?<div className="space-y-4">
  <button className="text-bordo text-sm" onClick={()=>{setEdit(null);setAba("paginas");setQ("");}}>‹ Todas as páginas</button>
