@@ -1,4 +1,5 @@
 import capas from "@/data/capas-curadorias.json";
+import { CAPAS_LOCAIS } from "@/data/capas-locais";
 import { chaveTitulo } from "@/lib/chave-titulo";
 import { corDoLivro } from "@/lib/cores";
 import { CURADORIAS, type Curadoria } from "@/lib/curadorias";
@@ -13,8 +14,11 @@ const edicoes: Record<string, { id?: string; capa: string }> = capas;
 export function livroDaObra(obra: Obra): LivroCatalogo {
   const chave = `${chaveTitulo(obra.titulo)}|${chaveTitulo(obra.autor)}`;
   const edicao = edicoes[chave];
-  const id = edicao?.id ?? `curadoria-${chave.replaceAll(" ", "-").replace("|", "--")}`;
-  return { ...obra, ...edicao, id, cor: corDoLivro(id) };
+  const slug = chave.replaceAll(" ", "-").replace("|", "--");
+  const id = edicao?.id ?? `curadoria-${slug}`;
+  // capa guardada no app tem prioridade: aparece sem esperar a internet
+  const local = CAPAS_LOCAIS.has(slug) ? { capa: `/capas-semana/${slug}.webp` } : undefined;
+  return { ...obra, ...edicao, ...local, id, cor: corDoLivro(id) };
 }
 
 const tematicos = new Map<string, LivroCatalogo>();

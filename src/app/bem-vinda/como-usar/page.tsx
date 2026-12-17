@@ -12,7 +12,26 @@ const atraso = (n: number) => ({ animationDelay: `${n * 90}ms` });
 
 const cartao = "rounded-[18px] border border-linha bg-creme-quente p-4";
 
+const ARQUIVOS: Record<string, string> = {
+  "Água fresca para as flores": "agua-fresca-para-as-flores--valerie-perrin",
+  "Água fresca": "agua-fresca-para-as-flores--valerie-perrin",
+  "Hamnet": "hamnet--maggie-o-farrell",
+  "Torto arado": "torto-arado--itamar-vieira-junior",
+  "Gilead": "gilead--marilynne-robinson",
+  "Piranesi": "piranesi--susanna-clarke",
+  "O avesso da pele": "o-avesso-da-pele--jeferson-tenorio",
+  "A biblioteca da meia-noite": "a-biblioteca-da-meia-noite--matt-haig",
+};
+
+/** capa já guardada no app (nada de busca na internet no passeio); sem arquivo, cai na cor */
 function Capa({ titulo, cor, w = 60 }: { titulo: string; cor: string; w?: number }) {
+  const arquivo = ARQUIVOS[titulo];
+  if (arquivo) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img src={`/capas-semana/${arquivo}.webp`} alt={titulo} width={w} height={w * 1.5} loading="eager" decoding="async" className="flex-none rounded-[5px] object-cover shadow-sm" style={{ width: w, height: w * 1.5, background: cor }} />
+    );
+  }
   return (
     <div className="flex-none rounded-[5px] p-2 font-accent text-[11px] leading-[13px] text-creme italic" style={{ width: w, height: w * 1.5, background: cor }}>
       {titulo}
