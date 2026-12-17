@@ -73,7 +73,7 @@ export function CampoUsuario({
       <span
         className={
           classeCaixa ??
-          "flex h-12 items-center rounded-[12px] border border-bege bg-creme-quente px-4 text-[15px] font-medium focus-within:border-bordo focus-within:ring-1 focus-within:ring-bordo lg:rounded-[4px]"
+          "flex h-12 items-center rounded-[14px] border border-linha bg-creme-quente px-4 text-[15px] focus-within:border-bordo focus-within:ring-1 focus-within:ring-bordo"
         }
       >
         <span className="text-bordo">@</span>
@@ -82,11 +82,13 @@ export function CampoUsuario({
           autoCapitalize="none"
           autoCorrect="off"
           spellCheck={false}
-          autoComplete="username"
+          autoComplete="off"
+          name="bookside-usuario"
+          enterKeyHint="next"
           placeholder="seu.nome"
           aria-describedby="situacao-usuario"
           onChange={(e) => onChange(limparDigitando(e.target.value))}
-          className="w-full min-w-0 bg-transparent text-ameixa outline-none placeholder:text-cinza"
+          className="w-full min-w-0 bg-transparent text-ameixa outline-none placeholder:text-cinza/70"
         />
       </span>
       <p
