@@ -172,6 +172,10 @@ export type PreferenciasCaderno = {
   /** cor, letra e posição da etiqueta da capa */
   etiqueta?: { cor?: "creme" | "rosa" | "manteiga" | "azul" | "vinho"; letra?: "serifa" | "manuscrita" | "moderna"; lugar?: "cima" | "meio" | "baixo" };
   capa?: string;
+  /** foto da galeria cobrindo a capa inteira */
+  capaImagem?: string;
+  /** adesivos, fitas, textos e fotos colados por cima da capa (x e y em % da capa) */
+  capaItens?: Colado[];
   /** "2026-03" → id do livro escolhido como favorito do mês */
   favoritos?: Record<string, string>;
   /** livros escolhidos para próximas leituras, na ordem de prioridade (ids da estante) */

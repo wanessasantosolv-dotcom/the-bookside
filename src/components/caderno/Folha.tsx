@@ -269,7 +269,7 @@ function conteudo(f: Folha, ctx: Contexto): ReactNode {
 }
 
 /** o quadro de edição ao redor do item: cantos esticam, a bolinha de cima gira */
-function Alcas() {
+export function Alcas() {
   const canto = (pos: CSSProperties) => <span data-alca="canto" aria-hidden className={css.alca} style={pos} />;
   return (
     <>
