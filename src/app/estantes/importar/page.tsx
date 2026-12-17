@@ -2,7 +2,7 @@
 
 import { Titulo } from "@/components/ui/Titulo";
 import Link from "next/link";
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { TelaApp } from "@/components/AppShell";
 import { CapaLivro } from "@/components/CapaLivro";
 import { useHidratado } from "@/components/PerfilHidratacao";
@@ -455,11 +455,19 @@ export default function ImportarPage() {
   const imp = useImportacao((s) => s.atual);
   const [lido, setLido] = useState<{ itens: ItemImport[]; arquivo: string; origem: string } | null>(null);
   const minha = !!imp && imp.dono === email;
+  // vindo do cadastro: a importação segue em segundo plano, então dá para continuar
+  const [doCadastro, setDoCadastro] = useState(false);
+  useEffect(() => { setDoCadastro(new URLSearchParams(window.location.search).get("de") === "cadastro"); }, []);
 
   return (
     <TelaApp aba="estantes">
       <div className="flex flex-1 flex-col px-5 pt-2 pb-10 lg:px-0 lg:pt-0">
-        <Voltar padrao="/estantes" rotulo="estantes" className="-ml-2 flex min-h-11 items-center self-start px-2 text-[13px] font-semibold text-bordo" />
+        {doCadastro ? (
+          <div className="flex items-center justify-between">
+            <Link href="/criar-perfil/estante" className="-ml-2 flex min-h-11 items-center px-2 text-[13px] font-semibold text-bordo">‹ voltar</Link>
+            <Link href="/criar-perfil/gente" className="flex min-h-11 items-center px-2 text-[13px] font-bold text-bordo">continuar o cadastro ›</Link>
+          </div>
+        ) : <Voltar padrao="/estantes" rotulo="estantes" className="-ml-2 flex min-h-11 items-center self-start px-2 text-[13px] font-semibold text-bordo" />}
         <div className="mt-3 max-w-[560px]">
           {!hidratado ? null : minha ? (
             <Andamento />

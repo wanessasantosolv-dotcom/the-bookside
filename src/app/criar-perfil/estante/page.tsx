@@ -30,6 +30,17 @@ const opcoes: { id: EscolhaEstante; href: string; rotulo: string; titulo: string
     ),
   },
   {
+    id: "importar",
+    href: "/estantes/importar?de=cadastro",
+    rotulo: "já lia em outro lugar?",
+    titulo: "traga seus livros e dados",
+    icone: (
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--color-bordo)" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+        <path d="M12 4v11M7 10l5 5 5-5M5 20h14" />
+      </svg>
+    ),
+  },
+  {
     id: "vazia",
     href: "/criar-perfil/gente",
     rotulo: "só olhando",
@@ -51,7 +62,7 @@ export default function EstantePage() {
       passo={5}
       totalPassos={7}
       titulo="o que está na *cabeceira*?"
-      descricao="adicione o que você está lendo agora. se preferir, você pode importar sua biblioteca depois."
+      descricao="adicione o que você está lendo agora ou traga sua biblioteca de outro app."
       pular="/criar-perfil/gente"
     >
       <ul className="flex flex-col gap-3">
