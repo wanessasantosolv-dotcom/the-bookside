@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { useEdicao } from "@/components/journal/useEdicao";
 import { useHidratado } from "@/components/PerfilHidratacao";
-import { useAnosDePublicacao } from "@/lib/anos-de-publicacao";
+import { usePreparoDoAno } from "@/lib/anos-de-publicacao";
 import { Preparando } from "@/components/retrospectiva/Preparando";
 import { paisesDasAutoras, generosDasAutoras, type Pais, type GeneroAutoria } from "@/lib/nacionalidade";
 import { Historia } from "@/components/retrospectiva/Historia";
@@ -62,14 +62,16 @@ function DoAno({ ano }: { ano: number }) {
   }, [livros, ano]);
   const autoriasAnteriores = useMemo(() => livros.filter((l) => l.status === "lido" && l.lidoEm && !l.lidoSoAno && new Date(l.lidoEm).getFullYear() < ano).map((l) => l.autor), [livros, ano]);
   const lidosTodos = useMemo(() => livros.filter((l) => l.status === "lido"), [livros]);
-  const anosProntos = useAnosDePublicacao(lidosTodos, aberto);
+  const lidosDoAno = useMemo(() => lidosTodos.filter((l) => l.lidoEm?.startsWith(String(ano))), [lidosTodos, ano]);
+  const preparo = usePreparoDoAno(lidosDoAno, aberto);
+  const anosProntos = preparo.pronto;
   // país e gênero de quem escreveu: vêm do Wikidata, como nas conquistas e na jornada
   const [autoria, setAutoria] = useState<{ autores: string; paises: Record<string, Pais | null>; generos: Record<string, GeneroAutoria | null> } | null>(null);
   const autoresDoAno = useMemo(() => [...new Set(lidosTodos.filter((l) => l.lidoEm?.startsWith(String(ano))).map((l) => l.autor).filter(Boolean))].sort().join("\n"), [lidosTodos, ano]);
   useEffect(() => {
     if (!aberto || !autoresDoAno) return;
     let vivo = true;
-    const limite = setTimeout(() => vivo && setAutoria((a) => a ?? { autores: autoresDoAno, paises: {}, generos: {} }), 8000);
+    const limite = setTimeout(() => vivo && setAutoria((a) => a ?? { autores: autoresDoAno, paises: {}, generos: {} }), 45000);
     Promise.all([paisesDasAutoras(autoresDoAno.split("\n")), generosDasAutoras(autoresDoAno.split("\n"))])
       .then(([paises, generos]) => vivo && setAutoria({ autores: autoresDoAno, paises, generos }))
       .catch(() => vivo && setAutoria({ autores: autoresDoAno, paises: {}, generos: {} }));
@@ -79,7 +81,7 @@ function DoAno({ ano }: { ano: number }) {
   const livrosComAutoria = useMemo(() => livros.map((l) => ({ ...l, autoriaPais: l.autoriaPais ?? autoria?.paises[l.autor?.toLowerCase()] ?? undefined, autoriaGenero: l.autoriaGenero ?? autoria?.generos[l.autor?.toLowerCase()] ?? undefined })), [livros, autoria]);
   // a meta guardada é a do ano corrente
   const telas = useMemo(() => (aberto && anosProntos && autoriaPronta ? telasDoAno(calcularNumeros(livrosComAutoria, ano === new Date().getFullYear() ? meta : null, ano), { ...foco, selos, desafios, autoriasAnteriores }) : []), [aberto, anosProntos, autoriaPronta, livrosComAutoria, meta, ano, foco, selos, desafios, autoriasAnteriores]);
-  if (aberto && !(anosProntos && autoriaPronta)) return <Preparando fechar={`/journal?ano=${ano}`} />;
+  if (aberto && !(anosProntos && autoriaPronta)) return <Preparando fechar={`/journal?ano=${ano}`} feitos={preparo.feitos} total={preparo.total} abrirAssimMesmo={preparo.abrirAssimMesmo} />;
   return <Historia celestial telas={telas} nome={String(ano)} periodo={`seu ${ano}${ano === atual ? " · até agora" : ""}`} fechar={`/journal?ano=${ano}`} vazio={aberto && !anosProntos ? "preparando o seu ano…" : aberto ? `nenhuma leitura concluída em ${ano}.` : `a retrospectiva de ${ano} ainda não abriu.`} />;
 }
 
