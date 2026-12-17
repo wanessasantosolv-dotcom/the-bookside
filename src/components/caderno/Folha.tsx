@@ -4,7 +4,7 @@ import { AdesivoJournal, washiFundo } from "@/components/caderno/Adesivos";
 import localFont from "next/font/local";
 import { memo, type CSSProperties, type ReactNode } from "react";
 import { CapaLivro } from "@/components/CapaLivro";
-import { MESES, BINGO_JOURNAL, type MolduraFoto, dataAMao, diaDe, diasDoMes, sugestaoDoMes, type Colado, type Folha, type Leitura, type PreferenciasCaderno } from "@/lib/caderno";
+import { MESES, BINGO_JOURNAL, papelDe, type MolduraFoto, dataAMao, diaDe, diasDoMes, sugestaoDoMes, type Colado, type Folha, type Leitura, type PreferenciasCaderno } from "@/lib/caderno";
 import { corDoLivro } from "@/lib/cores";
 import type { LivroSalvo } from "@/lib/perfil-store";
 import css from "./caderno.module.css";
@@ -122,7 +122,7 @@ export type Contexto = {
 
 export const FolhaCaderno = memo(function FolhaCaderno({ f, ctx, novo }: { f: Folha; ctx: Contexto; novo?: string }) {
   return (
-    <div className={css.pg}>
+    <div className={css.pg} style={papelDe(ctx.prefs.papel)}>
       {conteudo(f, ctx)}
       {f.tipo !== "journal" && ctx.prefs.titulos?.[`${ctx.ano}:${f.id}`] ? <div className={`${css.x} ${css.mao}`} style={{left:"9cqw",right:"9cqw",bottom:"3cqw",fontSize:"5cqw",background:"#f6f0e5"}}>{ctx.prefs.titulos[`${ctx.ano}:${f.id}`]}</div> : null}
       {(ctx.prefs.colados?.[`${ctx.ano}:${f.id}`] ?? []).map((c) => (

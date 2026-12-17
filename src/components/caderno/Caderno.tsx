@@ -8,7 +8,7 @@ import { ADESIVOS, AdesivoJournal, WASHIS, CORES_WASHI, washiFundo } from "@/com
 import { Alcas, FolhaCaderno, ItemColado, JournalMiniatura, FONTE_MAO, LARGURA, type Contexto } from "@/components/caderno/Folha";
 import { Voltar } from "@/components/Voltar";
 import { subirImagem } from "@/lib/armazenamento";
-import { CAPAS, CORES_POSTIT, MESES, MOLDURAS, BINGO_JOURNAL, MODELOS_JOURNAL, type MolduraFoto, type ModeloJournal, type PaginaJournal, anosDoCaderno, capaDe, dataAMao, leiturasDoAno, leiturasDoMes, montarFolhas, type CapaCaderno, type Colado, type Folha, type Leitura, type PreferenciasCaderno } from "@/lib/caderno";
+import { CAPAS, CORES_DE_PAPEL, CORES_POSTIT, TIPOS_DE_PAPEL, papelDe, MESES, MOLDURAS, BINGO_JOURNAL, MODELOS_JOURNAL, type MolduraFoto, type ModeloJournal, type PaginaJournal, anosDoCaderno, capaDe, dataAMao, leiturasDoAno, leiturasDoMes, montarFolhas, type CapaCaderno, type Colado, type Folha, type Leitura, type PreferenciasCaderno } from "@/lib/caderno";
 import { corDoLivro } from "@/lib/cores";
 import { reduzirImagem } from "@/lib/imagem";
 import { usePerfil, type LivroSalvo } from "@/lib/perfil-store";
@@ -73,7 +73,7 @@ const KIT: { tipo: Colado["tipo"]; cor: string; nome: string }[] = [
 const MAX_COLADOS = 30;
 const novoId = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 
-type Painel = null | { tipo: "personalizar" | "proximas" | "procurar" | "paginas" | "modelos" } | { tipo: "favorito"; mes: number } | { tipo: "livro"; id: string } | { tipo: "pagina-editar"; id: string };
+type Painel = null | { tipo: "personalizar" | "papel" | "proximas" | "procurar" | "paginas" | "modelos" } | { tipo: "favorito"; mes: number } | { tipo: "livro"; id: string } | { tipo: "pagina-editar"; id: string };
 type Virada = { dir: 1 | -1; p: number; folha: HTMLDivElement; segs: [HTMLElement, HTMLElement, HTMLElement][] };
 
 export function Caderno() {
@@ -516,7 +516,7 @@ export function Caderno() {
           </button>
           <span className="relative"><button type="button" aria-label="Mais opções do caderno" aria-expanded={menuTopo} onClick={() => setMenuTopo((v) => !v)} className="text-xl leading-none">⋯</button>
             {menuTopo ? <span role="menu" className="absolute right-0 top-full z-30 mt-1 grid min-w-[190px] gap-0.5 rounded-2xl border border-linha bg-creme-quente p-1.5 text-left shadow-[0_10px_24px_#0003]">
-              {([["Ver a capa", () => { setVerCapa(true); setColando(false); }], ["Editar a capa", () => setPainel({ tipo: "personalizar" })], ["Organizar páginas", () => setPainel({ tipo: "paginas" })]] as const).map(([t, fn]) => <button key={t} type="button" role="menuitem" onClick={() => { setMenuTopo(false); fn(); }} className="min-h-11 rounded-xl px-3 text-left text-[15px] font-medium text-bordo hover:bg-bordo/5">{t}</button>)}
+              {([["Ver a capa", () => { setVerCapa(true); setColando(false); }], ["Editar a capa", () => setPainel({ tipo: "personalizar" })], ["Papel das páginas", () => setPainel({ tipo: "papel" })], ["Organizar páginas", () => setPainel({ tipo: "paginas" })]] as const).map(([t, fn]) => <button key={t} type="button" role="menuitem" onClick={() => { setMenuTopo(false); fn(); }} className="min-h-11 rounded-xl px-3 text-left text-[15px] font-medium text-bordo hover:bg-bordo/5">{t}</button>)}
             </span> : null}</span>
         </span>
       </div>
@@ -616,6 +616,7 @@ export function Caderno() {
       {painel?.tipo === "paginas" || painel?.tipo === "pagina-editar" ? <GerenciarJournal abaInicial="paginas" key={painel.tipo==="pagina-editar"?painel.id:painel.tipo} inicial={painel.tipo==="pagina-editar"?painel.id:undefined} ano={ano} folhas={todasFolhas} prefs={prefs} livros={livros} salvar={salvar} fechar={()=>setPainel(null)} abrir={id=>{const i=folhas.findIndex(f=>f.id===id);if(i>=0){setPag(i);setLadoEdicao(i%2===0?"e":"d");}setVerCapa(false);setPainel(null);}} /> : null}
       {painel?.tipo === "modelos" ? <ModelosPagina ano={ano} folhas={folhas} atual={folhas[duplo&&ladoEdicao==="d"&&pag+1<total?pag+1:pag]} prefs={prefs} livros={livros} salvar={salvar} fechar={()=>setPainel(null)} saltar={setSaltar} editar={id=>setPainel({tipo:"pagina-editar",id})} /> : null}
       {painel?.tipo === "procurar" ? <Procurar leituras={leituras} folhas={folhas} prefs={prefs} ir={(i) => { ir(i); setPainel(null); }} fechar={() => setPainel(null)} /> : null}
+      {painel?.tipo === "papel" ? <EscolhaDePapel prefs={prefs} salvar={salvar} fechar={() => setPainel(null)} /> : null}
       {painel?.tipo === "personalizar" ? <Personalizar prefs={prefs} salvar={salvar} fechar={() => setPainel(null)} pdf={gerarPdf} gerando={gerandoPdf} /> : null}
       {painel?.tipo === "proximas" ? <Prioridades prefs={prefs} salvar={salvar} fechar={() => setPainel(null)} /> : null}
       {doPainel ? <DoLivro key={doPainel.id} l={doPainel} prefs={prefs} salvar={salvar} fechar={() => setPainel(null)} /> : null}
@@ -951,6 +952,36 @@ function Personalizar({ prefs, salvar, fechar, pdf, gerando }: { prefs: Preferen
           <button type="button" onClick={pdf} disabled={gerando} className={`${BOTAO} mt-4`}>{gerando ? "Gerando o PDF…" : "Salvar em PDF"}</button>
         </>) : null}
         <p className="mt-6 text-[12px] text-cinza">O caderno é privado e acompanha a sua conta em todos os aparelhos.</p>
+      </div>
+    </div>
+  );
+}
+
+/** a folha continua à vista: só uma faixa embaixo para escolher o papel */
+function EscolhaDePapel({ prefs, salvar, fechar }: { prefs: PreferenciasCaderno; salvar: (p: Partial<PreferenciasCaderno>) => void; fechar: () => void }) {
+  const tipo = prefs.papel?.tipo ?? "lisa", cor = prefs.papel?.cor ?? "";
+  const mudar = (alt: Partial<NonNullable<PreferenciasCaderno["papel"]>>) => {
+    const novo = { ...prefs.papel, ...alt };
+    salvar({ papel: (!novo.tipo || novo.tipo === "lisa") && !novo.cor ? undefined : novo });
+  };
+  return (
+    <div role="dialog" aria-label="Papel das páginas" className="fixed inset-x-0 bottom-0 z-[80] rounded-t-2xl bg-creme-quente px-4 pt-3 pb-[max(14px,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_#0003]">
+      <div className="mb-2 flex items-center justify-between">
+        <span className="text-[13px] font-semibold tracking-wide text-bordo uppercase">Papel das páginas</span>
+        <button type="button" onClick={fechar} className="h-8 rounded-full bg-bordo px-4 text-[13px] font-semibold text-creme">ok</button>
+      </div>
+      <div className="flex gap-2.5 overflow-x-auto pb-1" role="group" aria-label="Tipo de papel">
+        {TIPOS_DE_PAPEL.map((t) => (
+          <button key={t.id} type="button" aria-pressed={tipo === t.id} onClick={() => mudar({ tipo: t.id })} className="flex flex-none flex-col items-center gap-1 text-[12px] text-bordo">
+            <span className={`block h-[68px] w-[50px] rounded-[2px_4px_4px_2px] border border-linha ${tipo === t.id ? "ring-2 ring-bordo ring-offset-2 ring-offset-creme-quente" : ""}`} style={{ backgroundColor: "#f6f0e5", ...papelDe({ tipo: t.id, cor: cor || undefined }) }} />
+            {t.nome}
+          </button>
+        ))}
+      </div>
+      <div className="mt-2 flex items-center gap-2.5 overflow-x-auto" role="group" aria-label="Cor do papel">
+        {CORES_DE_PAPEL.map((c) => (
+          <button key={c.nome} type="button" aria-label={`Papel ${c.nome}`} aria-pressed={cor === c.cor} onClick={() => mudar({ cor: c.cor || undefined })} className={`size-9 flex-none rounded-full border border-linha ${cor === c.cor ? "ring-2 ring-bordo ring-offset-2 ring-offset-creme-quente" : ""}`} style={{ background: c.cor || "#f1e8d6" }} />
+        ))}
       </div>
     </div>
   );

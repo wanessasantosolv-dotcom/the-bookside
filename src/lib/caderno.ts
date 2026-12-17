@@ -172,6 +172,8 @@ export type PreferenciasCaderno = {
   /** cor, letra e posição da etiqueta da capa */
   etiqueta?: { cor?: "creme" | "rosa" | "manteiga" | "azul" | "vinho"; letra?: "serifa" | "manuscrita" | "moderna"; lugar?: "cima" | "meio" | "baixo" };
   capa?: string;
+  /** o papel de todas as páginas: pautado, quadriculado… e a cor */
+  papel?: PapelCaderno;
   /** foto da galeria cobrindo a capa inteira */
   capaImagem?: string;
   /** adesivos, fitas, textos e fotos colados por cima da capa (x e y em % da capa) */
@@ -187,3 +189,31 @@ export type PreferenciasCaderno = {
   /** "2026:mes:3" → o que foi colado na folha */
   colados?: Record<string, Colado[]>;
 };
+
+export type PapelCaderno = { tipo?: "lisa" | "pautada" | "quadriculada" | "pontilhada" | "listrada"; cor?: string };
+export const TIPOS_DE_PAPEL = [
+  { id: "lisa", nome: "lisa" }, { id: "pautada", nome: "pautada" }, { id: "quadriculada", nome: "quadriculada" },
+  { id: "pontilhada", nome: "pontilhada" }, { id: "listrada", nome: "listrada" },
+] as const;
+export const CORES_DE_PAPEL = [
+  { cor: "", nome: "creme" }, { cor: "#f6d9e0", nome: "rosa" }, { cor: "#d9e5f6", nome: "azul" }, { cor: "#e0ecd3", nome: "verde" },
+  { cor: "#f8e9b8", nome: "amarelo" }, { cor: "#e6dcf3", nome: "lilás" }, { cor: "#fbfaf6", nome: "branco" },
+] as const;
+/** estilo do fundo da folha; os tamanhos são em % para valer em qualquer largura */
+export function papelDe(p?: PapelCaderno): import("react").CSSProperties | undefined {
+  if (!p || ((!p.tipo || p.tipo === "lisa") && !p.cor)) return undefined;
+  const tinta = "#7a8fb866";
+  const linha = (c: string, tam: string) => ({ img: `linear-gradient(0deg, ${c} 1px, transparent 1px)`, tam });
+  const camadas: { img: string; tam: string }[] = [];
+  if (p.tipo === "pautada") { camadas.push(linha(tinta, "100% 4.4%"), { img: "linear-gradient(90deg, transparent 11.5%, #d9807a88 11.5% calc(11.5% + 1.5px), transparent calc(11.5% + 1.5px))", tam: "100% 100%" }); }
+  if (p.tipo === "quadriculada") camadas.push(linha(tinta, "100% 4.4%"), { img: `linear-gradient(90deg, ${tinta} 1px, transparent 1px)`, tam: "6.5% 100%" });
+  if (p.tipo === "pontilhada") camadas.push({ img: "radial-gradient(circle, #6f7fa699 1.3px, transparent 1.6px)", tam: "6.5% 4.4%" });
+  if (p.tipo === "listrada") camadas.push({ img: "linear-gradient(90deg, #ffffff99 50%, transparent 50%)", tam: "10% 100%" });
+  const base = "url(/caderno/papel.webp)";
+  return {
+    backgroundColor: p.cor || undefined,
+    backgroundImage: [...camadas.map((c) => c.img), base].join(","),
+    backgroundSize: [...camadas.map((c) => c.tam), "auto"].join(","),
+    backgroundBlendMode: [...camadas.map(() => "normal"), p.cor ? "multiply" : "normal"].join(","),
+  };
+}
