@@ -2,6 +2,7 @@
 
 import { Carregamento } from "@/components/ui/EstadoVisual";
 import { Animacao } from "@/components/Animacao";
+import { FolhaComentarios } from "@/components/feed/FolhaComentarios";
 import { EscolhaDeSpoiler, TextoComSpoiler } from "@/components/Spoiler";
 import { comPagina } from "@/lib/conversa";
 import Link from "next/link";
@@ -39,6 +40,7 @@ export function ConversaPublicacao({ id, inline = false, daComunidade = false, r
   const router = useRouter();
   const [texto, setTexto] = useState("");
   const [respostaA, setRespostaA] = useState<string | null>(respostaInicial);
+  const [folhaAberta, setFolhaAberta] = useState(true);
   const [abertas, setAbertas] = useState<Set<string>>(() => new Set());
   const [curtindo, setCurtindo] = useState<string | null>(null);
   const [spoiler, setSpoiler] = useState(false);
@@ -189,6 +191,24 @@ export function ConversaPublicacao({ id, inline = false, daComunidade = false, r
   grupo(comentarios.filter(c => !vistos.has(c.id)), 0);
   const alvo = respostaA ? porId.get(respostaA) : null;
   const n = comentarios.length;
+
+  // na página da publicação os comentários sobem em folha, como nas outras telas
+  if (!inline) {
+    return (
+      <>
+        <div className="px-6 pt-3 lg:px-0">
+          <CartaoAtividade a={a} pessoa={pessoas.get(a.autor) ?? null} linkComentarios={false} />
+        </div>
+        <div className="px-6 pt-4 lg:px-0">
+          <button type="button" onClick={() => setFolhaAberta(true)} className="flex min-h-12 w-full items-center justify-between rounded-2xl border border-linha bg-creme-quente px-4 text-[15px] font-semibold text-ameixa">
+            {n ? `${n} ${n === 1 ? "comentário" : "comentários"}` : "comentar"}
+            <span aria-hidden className="text-bordo">›</span>
+          </button>
+        </div>
+        {folhaAberta ? <FolhaComentarios a={a} pessoa={pessoas.get(a.autor) ?? null} respostaInicial={respostaA} aoFechar={() => { setFolhaAberta(false); void consulta.recarregar?.(); }} /> : null}
+      </>
+    );
+  }
 
   return (
     <>
