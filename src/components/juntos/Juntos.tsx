@@ -47,7 +47,7 @@ const acao = "flex min-h-11 items-center text-[13px] font-bold text-bordo";
 function Secao({ id, titulo, link, children }: { id: string; titulo: string; link?: { href: string; nome: string }; children: React.ReactNode }) {
   return (
     <section aria-labelledby={id} className="min-w-0">
-      <div className="flex items-center justify-between gap-3">
+      <div className="mb-2 flex min-h-9 items-center justify-between gap-3">
         <Titulo id={id}>{titulo}</Titulo>
         {link ? <Link href={link.href} className={acao}>{link.nome}</Link> : null}
       </div>
@@ -67,10 +67,10 @@ function Convite({ cor, chamada, destaque, texto, href, botao, segundo }: { cor:
   } as Record<string, { fundo: string; estrela: string; botao: string }>;
   const tom = tons[escuro ? "escuro" : cor];
   return (
-    <div className={`relative overflow-hidden rounded-[22px] p-4 ${tom.fundo}`}>
-      <p className="relative font-revista text-[21px] leading-tight">{chamada} <i>{destaque}</i></p>
-      <p className="relative mt-1 text-[13px] opacity-80">{texto}</p>
-      <div className="relative mt-3 flex flex-wrap gap-2">
+    <div className={`relative flex flex-col gap-2 overflow-hidden rounded-[22px] p-4 font-sans ${tom.fundo}`}>
+      <p className="relative font-sans text-[20px] font-semibold leading-[1.25]">{chamada} {destaque}</p>
+      <p className="relative text-[13px] leading-[1.45] opacity-80">{texto}</p>
+      <div className="relative flex flex-wrap items-center gap-2 pt-1.5">
         <Link href={href} className={`inline-flex min-h-11 items-center rounded-full px-5 text-[13px] font-bold ${tom.botao}`}>{botao}</Link>
         {segundo ? <Link href={segundo.href} className="inline-flex min-h-11 items-center rounded-full border border-current/40 px-5 text-[13px] font-bold">{segundo.nome}</Link> : null}
       </div>
@@ -143,7 +143,7 @@ function Dupla({ l, eu, recados }: { l: Coread; eu: string; recados: number }) {
         <div className="flex min-w-0 items-center gap-3">
           <CapaAuto livro={l.livro} className="w-[48px] rounded-[4px] sm:w-[52px]" />
           <div className="min-w-0 flex-1">
-            <p className="line-clamp-2 font-revista text-[16px] leading-[1.15] [overflow-wrap:anywhere] [html[data-modo=escuro]_&]:text-bordo">{titulo}</p>
+            <p className="line-clamp-2 font-sans text-[16px] font-semibold leading-[1.15] [overflow-wrap:anywhere] [html[data-modo=escuro]_&]:text-bordo">{titulo}</p>
             {l.nome?.trim() && l.nome !== l.livro.titulo ? <p className="mt-1 truncate text-[11px] text-cinza">{l.nome}</p> : null}
             <div className="mt-2 flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1 text-[11px] text-cinza">
               {outras.length ? <AvataresDoResumo pessoas={outras.map(p => p.pessoa)} /> : null}
@@ -212,7 +212,7 @@ function Clube({ c, eu, marcas, pessoas }: { c: ResumoClube; eu: string | null |
         <div className="flex min-w-0 items-center gap-2.5 bg-[var(--club-claro)] px-3 py-2">
           <span className="shrink-0 rounded-full border-2 border-creme-quente bg-creme-quente shadow-sm"><IconeDoClube foto={c.foto} nome={c.nome} tamanho={32} /></span>
           <div className="min-w-0 flex-1">
-            <p className="truncate font-revista text-[16px] leading-tight text-bordo">{c.nome}</p>
+            <p className="truncate font-sans text-[16px] font-semibold leading-tight text-bordo">{c.nome}</p>
             <p className="text-[11px] text-cinza">{n} {n === 1 ? "membro" : "membros"}</p>
           </div>
           <span aria-hidden className="grid size-7 shrink-0 place-items-center rounded-full bg-creme-quente text-[19px] leading-none text-bordo">›</span>
@@ -222,7 +222,7 @@ function Clube({ c, eu, marcas, pessoas }: { c: ResumoClube; eu: string | null |
             <div className="flex min-w-0 items-center gap-3">
               <CapaAuto livro={atual.livro} className="w-[44px] rounded-[4px] sm:w-[48px]" />
               <div className="min-w-0 flex-1">
-                <p className="line-clamp-2 font-revista text-[15px] leading-[1.15] [overflow-wrap:anywhere] [html[data-modo=escuro]_&]:text-bordo">{tituloLivro}</p>
+                <p className="line-clamp-2 font-sans text-[15px] font-semibold leading-[1.15] [overflow-wrap:anywhere] [html[data-modo=escuro]_&]:text-bordo">{tituloLivro}</p>
                 <p className="mt-1 text-[11px] text-cinza">{atual.prazo ? `leitura até ${dataCurta(atual.prazo)}` : "leitura em andamento"}</p>
               </div>
             </div>
@@ -232,7 +232,7 @@ function Clube({ c, eu, marcas, pessoas }: { c: ResumoClube; eu: string | null |
                 <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"><path d="M12 6C9.5 4.3 6.6 4 4 4.6v13.2c2.6-.6 5.5-.3 8 1.4 2.5-1.7 5.4-2 8-1.4V4.6C17.4 4 14.5 4.3 12 6ZM12 6v13.2"/></svg>
               </span>
               <div className="min-w-0">
-                <p className="font-revista text-[15px] leading-tight">{sugestoes ? `${sugestoes} ${sugestoes === 1 ? "sugestão" : "sugestões"} de leitura` : "sem livro escolhido"}</p>
+                <p className="font-sans text-[15px] font-semibold leading-tight">{sugestoes ? `${sugestoes} ${sugestoes === 1 ? "sugestão" : "sugestões"} de leitura` : "sem livro escolhido"}</p>
                 {sugestoes > 0 && c.escolha === "votacao" ? <p className="mt-1 text-[12px] text-cinza">{c.votaram} de {n} votaram</p> : null}
               </div>
             </div>
@@ -281,7 +281,7 @@ function Desafios() {
   const card = (d: typeof disponiveis[number]) => <li key={d.id}><CartaoDesafio d={d} pessoas={dados?.participantes.filter(p => p.desafio_id === d.id) ?? []} livros={livros} eu={eu} participo={!!dados?.participo.has(d.id)} /></li>;
   return <Secao id="desafios" titulo="desafios" link={{ href: "/desafios/novo", nome: "criar" }}>
     {consulta.erro ? <ErroOuFalta erro={consulta.erro} onTentar={consulta.recarregar} /> : !dados ? <div aria-busy className="h-24 animate-pulse rounded-[20px] bg-creme-quente" /> : <>
-      <p className="mb-2 text-[13px] font-semibold text-cinza">seus desafios</p>{meus.length ? <ul className="grid gap-2">{meus.map(card)}</ul> : <Convite cor="bordo" chamada="participe de" destaque="desafios" texto="escolha um modelo e chame seus amigos" href="/desafios/novo" botao="criar desafio" segundo={{ href: "/desafios", nome: "ver desafios" }} />}
+      <p className="mb-2 text-[13px] font-semibold leading-tight text-cinza">seus desafios</p>{meus.length ? <ul className="grid gap-2">{meus.map(card)}</ul> : <Convite cor="bordo" chamada="participe de" destaque="desafios" texto="escolha um modelo e chame seus amigos" href="/desafios/novo" botao="criar desafio" segundo={{ href: "/desafios", nome: "ver desafios" }} />}
       {clubes.length ? <><p className="mt-4 mb-2 text-[13px] font-semibold text-cinza">dos seus clubes</p><ul className="grid gap-2">{clubes.map(card)}</ul></> : null}
       <Link href="/desafios" className="flex min-h-11 items-center text-[13px] font-semibold text-bordo">ver todos os desafios e entrar com código ›</Link>
     </>}
@@ -290,7 +290,7 @@ function Desafios() {
 export function Juntos() {
   return (
     <AppShell aba="juntos">
-      <div className="mx-auto w-full max-w-[760px] px-5 pt-[calc(16px+env(safe-area-inset-top))] pb-8 lg:max-w-[1120px] lg:px-10 lg:pt-8">
+      <div className="mx-auto w-full max-w-[760px] font-sans px-5 pt-[calc(16px+env(safe-area-inset-top))] pb-8 lg:max-w-[1120px] lg:px-10 lg:pt-8">
         <Titulo nivel="tela" className="mb-3">juntos</Titulo>
         <ComConta>
           <div className="space-y-5 lg:grid lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:items-start lg:gap-x-10 lg:space-y-0">

@@ -105,13 +105,8 @@ const ITENS: Item[] = [
     id: "foco", href: "/foco", titulo: "Leia em modo foco", texto: "Cronômetro, mascote e silêncio: o tempo da sessão fica registrado.", cta: "começar a ler",
     fundo: "linear-gradient(160deg,#F8D9A4,#F4B8A0)", claro: true,
     arte: (
-      <div className="relative h-full w-full">
-        <div className="absolute bottom-0.5 left-1/2 h-[156px] w-[132px] -translate-x-1/2 overflow-hidden rounded-[20px] border-[5px] border-[#2B1A20] bg-[#FDEFE3] foco-tela shadow-[0_14px_24px_-10px_rgba(60,20,30,.5)]">
-          <div className="relative mx-auto h-[84px] w-full overflow-hidden"><Image src="/foco/sem-janela/dia/lendo.webp" alt="" fill sizes="140px" className="scale-[1.45] object-contain foco-dia" /><Image src="/foco/sem-janela/noite/lendo.webp" alt="" fill sizes="140px" className="scale-[1.45] object-contain foco-noite" /></div>
-          <p className="font-revista relative mt-1 text-center text-[20px] leading-none text-bordo tabular-nums foco-hora">24:56</p>
-          <div className="mx-auto mt-1 h-1 w-[70%] rounded-full bg-linha"><div className="h-1 w-[18%] rounded-full bg-bordo" /></div>
-          <div className="mt-1.5 flex items-center justify-center gap-2"><span className="size-4 rounded-full border border-linha bg-white/70" /><span className="grid size-6 place-items-center rounded-full bg-bordo text-[9px] text-creme">❚❚</span><span className="size-4 rounded-full border border-linha bg-white/70" /></div>
-        </div>
+      <div className="flex h-full w-full items-center justify-center">
+        <Image src="/brand/gato-poltrona-estrela.webp" alt="" width={512} height={512} unoptimized className="h-full w-auto max-w-full object-contain" />
       </div>
     ),
   },
@@ -215,9 +210,9 @@ export function Descubra({ className = "" }: { className?: string }) {
         {lista.map((i) => (
           <li key={i.id} className="relative w-[86%] max-w-[420px] flex-none snap-start lg:w-[330px]">
             <Link href={i.href} data-descubra={i.id} className="relative flex h-[318px] flex-col overflow-hidden rounded-[24px] p-3.5 shadow-[0_14px_26px_-16px_rgba(40,10,40,.6)]" style={{ background: i.fundo, color: i.claro ? "#3b0716" : "#FBF2E6" }}>
-              <div className="relative h-[158px] flex-none overflow-hidden rounded-[18px]">{i.arte}</div>
+              <div className={`relative h-[158px] flex-none ${i.id === "foco" ? "" : "overflow-hidden rounded-[18px]"}`}>{i.arte}</div>
               <div className="pt-2.5">
-                <p className="font-revista text-[21px] leading-[1.1]">{i.titulo}</p>
+                <p className={`${i.id === "foco" ? "font-sans font-medium" : "font-revista"} text-[21px] leading-[1.1]`}>{i.titulo}</p>
                 <p className="mt-1 text-[12.5px] leading-snug opacity-85">{i.texto}</p>
                 <span className="mt-2.5 inline-flex h-9 items-center rounded-pill px-5 text-[13px] font-bold" style={i.claro ? { background: "#711427", color: "#FBF2E6" } : { background: "#FBDB91", color: "#3b0716" }}>{i.cta} ›</span>
               </div>

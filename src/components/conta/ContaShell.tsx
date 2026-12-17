@@ -1,5 +1,4 @@
 import Image from "next/image";
-import { ArteCabeceira } from "@/components/cadastro/Arte";
 import { comDestaque } from "@/components/cadastro/titulo";
 import { Voltar } from "@/components/Voltar";
 import type { ReactNode } from "react";
@@ -45,7 +44,7 @@ export function ContaShell({
         <div className="hidden lg:flex lg:flex-col lg:items-center lg:gap-10">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/brand/wordmark-bordo.png" alt="bookside" className="h-auto w-52" />
-          {arteSrc ? <Image src={arteSrc} alt="" width={300} height={300} unoptimized className="h-auto w-full max-w-[300px] object-contain" /> : arteDesktop ?? <ArteCabeceira className="h-auto w-full max-w-[340px]" />}
+          {arteSrc ? <Image src={arteSrc} alt="" width={300} height={300} unoptimized className="h-auto w-full max-w-[300px] object-contain" /> : arteDesktop ?? <Image src="/brand/gato-livros-coloridos.webp" alt="" width={768} height={702} unoptimized className="h-auto w-full max-w-[300px] object-contain" />}
         </div>
         <div>
         {arteSrc || arte ? <div className="flex justify-center pt-1 lg:hidden">{arteSrc ? <Image src={arteSrc} alt="" width={arteTamanho} height={arteTamanho} unoptimized className="h-auto object-contain" style={{ width: arteTamanho }} /> : arte}</div> : null}

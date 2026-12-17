@@ -51,7 +51,7 @@ export function LeiturasPublicas() {
 
   return (
     <section className="min-w-0" aria-labelledby="leituras-publicas">
-      <div className="flex items-center justify-between gap-2">
+      <div className="mb-2 flex min-h-9 items-center justify-between gap-2">
         <Titulo id="leituras-publicas">leituras públicas</Titulo>
         <Link href="/co-read/novo?publica=1" className="flex min-h-11 items-center text-[13px] font-bold text-bordo">abrir leitura</Link>
       </div>
@@ -64,7 +64,7 @@ export function LeiturasPublicas() {
               <CapaAuto livro={l.livro} className="w-[48px] flex-none rounded-[4px] [&>span:last-child]:hidden" />
               <div className="min-w-0 flex-1">
                 {combina(l) ? <p className="text-[11px] font-bold text-bordo">da sua lista quero ler</p> : null}
-                <p className="line-clamp-2 font-revista text-[17px] leading-tight text-ameixa">{l.nome || l.livro.titulo}</p>
+                <p className="line-clamp-2 font-sans text-[16px] font-semibold leading-tight text-ameixa">{l.nome || l.livro.titulo}</p>
                 <p className="truncate text-[12px] text-cinza">{l.nome ? l.livro.titulo + " · " : ""}{l.livro.autor}</p>
                 <p className="mt-1 text-[12px] text-tinta-suave">{l.inicio && l.inicio > hoje ? "começa " + dataCurta(l.inicio) : "já começou"} · {l.prazo ? "até " + dataCurta(l.prazo) : "ritmo livre"}</p>
                 <div className="mt-2 flex flex-wrap items-center justify-between gap-2">

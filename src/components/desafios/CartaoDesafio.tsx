@@ -64,7 +64,7 @@ export function CartaoDesafio({
             {nomesDeVisibilidade[visibilidadeDe(d)]}
             {d.solicitacaoPendente ? " · aguardando aprovação" : ""}
           </p>
-          <p className="line-clamp-2 font-revista text-[18px] leading-tight">
+          <p className="line-clamp-2 font-sans text-[16px] font-semibold leading-tight">
             {d.titulo}
           </p>
           <p className="mt-1 text-[12px] opacity-80">

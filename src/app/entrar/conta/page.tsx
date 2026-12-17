@@ -67,7 +67,8 @@ export default function EntrarPage() {
   return (
     <ContaShell
       voltar={{ href: "/entrar", rotulo: "início" }}
-      arteSrc="/celebracoes/granuladas/01.webp"
+      arteSrc="/brand/gato-cauda-erguida.webp"
+      arteTamanho={150}
       titulo="que bom te *ver* de novo."
       descricao="entre com o e-mail ou o @usuário."
     >
