@@ -83,6 +83,80 @@ function FocoAnimado() {
   );
 }
 
+/** o livreiro por dentro: o gatinho na estante, a pergunta, a escolha e a prateleira que ele separa */
+function LivreiroAnimado() {
+  const [t, setT] = useState(0);
+  useEffect(() => {
+    const id = setInterval(() => setT((v) => (v + 1) % 11), 900);
+    return () => clearInterval(id);
+  }, []);
+  const escolheu = t >= 3, achou = t >= 6;
+  const opcoes = ["romance de amor", "fantasia", "leve e divertido", "suspense"];
+  return (
+    <div className="relative min-h-[430px] w-full flex-1 overflow-hidden rounded-[22px] bg-[#F7E3D0]">
+      <Image src="/biblioteca/buscando.webp" alt="o livreiro, um gato, escolhendo livros na estante" fill sizes="360px" className="object-cover object-[50%_32%]" priority />
+      <span className={`absolute top-3 right-3 max-w-[64%] rounded-[14px_14px_3px_14px] bg-creme px-3 py-1.5 text-[12px] font-semibold text-ameixa shadow-md transition-all duration-500 ${escolheu ? "translate-y-0 opacity-100" : "translate-y-2 opacity-0"}`}>quero algo leve e divertido</span>
+      <div className={`absolute inset-x-0 bottom-0 rounded-t-[20px] bg-creme p-3.5 shadow-[0_-6px_20px_#2a0b1540] transition-transform duration-700 ${achou ? "translate-y-[58%]" : ""}`}>
+        <p className="font-revista text-[16px] text-ameixa">o que você quer ler?</p>
+        <div className="mt-2.5 flex flex-wrap gap-1.5">
+          {opcoes.map((o) => (
+            <span key={o} className={`rounded-full border px-3 py-1.5 text-[12px] font-semibold transition-colors duration-300 ${escolheu && o === "leve e divertido" ? "border-bordo bg-bordo text-creme" : "border-linha bg-creme-quente text-bordo"}`}>{o}</span>
+          ))}
+        </div>
+        <div className="mt-2.5 h-9 rounded-full border border-linha bg-creme-quente px-3 text-[12px] leading-9 text-cinza">ou peça do seu jeito</div>
+      </div>
+      <div className={`absolute inset-x-3 bottom-3 transition-all duration-700 ${achou ? "translate-y-0 opacity-100" : "translate-y-6 opacity-0"}`}>
+        <p className="mb-2 w-fit rounded-[14px_14px_14px_3px] bg-bordo px-3 py-1.5 text-[12px] font-semibold text-creme shadow-md">separei 3 para você ✦</p>
+        <div className="flex justify-center gap-3 rounded-[16px] bg-creme p-3">
+          {[["Piranesi", "#52664e"], ["O avesso da pele", "#b75a6b"], ["A biblioteca da meia-noite", "#35466c"]].map(([ti, c], k) => <span key={ti} className="animate-subir" style={atraso(k)}><Capa titulo={ti} cor={c} w={64} /></span>)}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** a propaganda dos clubes: o mesmo clube trocando de cara, nome, cor e livro */
+const CLUBES_DEMO = [
+  { nome: "teteninha", claro: "#DCDDF4", tinta: "#3E4A8C", livro: "Piranesi", cor: "#52664e", sub: "leitura até 18 de dez" },
+  { nome: "dois amores", claro: "#F2D4DC", tinta: "#75132c", livro: "Água fresca para as flores", cor: "#C94F6D", sub: "votação aberta" },
+  { nome: "noites de terror", claro: "#D5E5D3", tinta: "#2F5233", livro: "Rebecca", cor: "#2b2b2b", sub: "meta: 30 páginas por dia" },
+  { nome: "fantasia & chá", claro: "#F6E3A6", tinta: "#7a4a12", livro: "A biblioteca da meia-noite", cor: "#35466c", sub: "encontro sexta, às 20h" },
+];
+function ClubeAnimado() {
+  const [t, setT] = useState(0);
+  useEffect(() => {
+    const id = setInterval(() => setT((v) => (v + 1) % CLUBES_DEMO.length), 1800);
+    return () => clearInterval(id);
+  }, []);
+  const c = CLUBES_DEMO[t];
+  return (
+    <div className="flex w-full flex-col gap-3">
+      <div className="overflow-hidden rounded-[22px] border border-linha bg-creme-quente shadow-[0_14px_26px_-18px_rgba(40,10,40,.6)]">
+        <div className="flex items-center gap-3 px-4 py-3 transition-colors duration-700" style={{ background: c.claro, color: c.tinta }}>
+          <span className="font-revista grid size-11 flex-none place-items-center rounded-full bg-creme-quente text-[20px]" key={c.nome}>{c.nome[0]}</span>
+          <div className="min-w-0">
+            <p key={c.nome} className="font-revista animate-[subir_.5s_both] truncate text-[21px] leading-tight">{c.nome}</p>
+            <p className="text-[11px] opacity-75">{t + 3} membros</p>
+          </div>
+        </div>
+        <div className="flex items-center gap-3 p-4">
+          <Capa titulo={c.livro} cor={c.cor} w={52} />
+          <div className="min-w-0">
+            <p className="text-[11px] font-bold text-cinza">lendo agora</p>
+            <p key={c.livro} className="font-revista animate-[subir_.5s_both] text-[17px] leading-tight">{c.livro}</p>
+            <p className="mt-1 text-[12px] text-cinza">{c.sub}</p>
+          </div>
+        </div>
+      </div>
+      <div className="flex flex-wrap justify-center gap-2">
+        {["nome e cores", "livro do mês", "votação", "metas", "chat sem spoiler", "encontros"].map((x, k) => (
+          <span key={x} className="animate-subir rounded-full border border-linha bg-creme-quente px-3 py-1.5 text-[12px] font-semibold text-bordo" style={atraso(k)}>{x}</span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 const TOUR: PassoTour[] = [
   {
     aba: "início", titulo: "atualize onde *parou*.", fundo: "#F3D5DA",
@@ -135,26 +209,21 @@ const TOUR: PassoTour[] = [
   {
     aba: "explorar", titulo: "encontre novas *histórias*.", fundo: "#D8E8D2",
     texto: "receba indicações pelos seus gostos, descubra estantes públicas e pergunte ao livreiro o que você quer sentir.",
-    mock: (
-      <>
-        <div className="animate-subir flex items-center gap-3 rounded-[18px] bg-[#2E1A22] p-4 text-creme">
-          <span className="animate-[flutua_3.4s_ease-in-out_infinite] text-[28px]" aria-hidden>🐈‍⬛</span>
-          <div><div className="font-revista text-[17px]">pergunte ao livreiro</div><div className="text-[12px] opacity-75">diga o que quer sentir →</div></div>
-        </div>
-        <div className={cartao} style={atraso(1)}>
-          <p className="mb-2 text-xs font-bold text-cinza">para sua próxima leitura</p>
-          <div className="flex justify-center gap-3">
-            {[["Piranesi", "#52664e"], ["O avesso da pele", "#b75a6b"], ["A biblioteca da meia-noite", "#35466c"]].map(([t, c], k) => <span key={t} className="animate-subir" style={atraso(k + 2)}><Capa titulo={t} cor={c} w={66} /></span>)}
-          </div>
-        </div>
-      </>
-    ),
+    cheio: true, mock: <LivreiroAnimado />,
   },
   {
     aba: "juntos", titulo: "leia *junto*, sem spoiler.", fundo: "#E8D8EE",
-    texto: "convide amigos ou encontre uma leitura conjunta pública. acompanhe o progresso e converse com proteção contra spoilers.",
+    texto: "leia a dois, com um grupo ou em uma leitura pública. acompanhe o progresso e converse com proteção contra spoilers.",
     mock: (
       <>
+        <div className="grid grid-cols-3 gap-2">
+          {[["a dois", "chame um amigo"], ["clube", "um grupo fixo"], ["pública", "entre em uma"]].map(([t, d], k) => (
+            <div key={t} className="animate-subir rounded-[16px] border border-linha bg-creme-quente p-2.5 text-center" style={atraso(k)}>
+              <div className="font-revista text-[16px] text-bordo">{t}</div>
+              <div className="mt-0.5 text-[10.5px] leading-tight text-cinza">{d}</div>
+            </div>
+          ))}
+        </div>
         <div className={cartao}>
           <div className="flex justify-between text-[12px] font-bold"><span>você</span><span className="text-bordo">pág. 350</span></div>
           <div className="mt-1.5 mb-3 h-2 rounded-full bg-linha"><div className="h-2 w-[73%] origin-left animate-[cresce_1.1s_.2s_ease-out_both] rounded-full bg-bordo" /></div>
@@ -171,6 +240,11 @@ const TOUR: PassoTour[] = [
         </div>
       </>
     ),
+  },
+  {
+    aba: "clubes", titulo: "seu clube, do *seu jeito*.", fundo: "#F4D9E2",
+    texto: "monte um clube com nome, cores e regras suas: escolha o livro do mês, abra votações, combine metas e converse sem spoiler.",
+    mock: <ClubeAnimado />,
   },
   {
     aba: "comunidade", titulo: "a leitura rende *conversa*.", fundo: "#F8DCC8",
