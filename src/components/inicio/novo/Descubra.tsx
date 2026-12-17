@@ -53,8 +53,8 @@ const ITENS: Item[] = [
     arte: (
       <div className="relative h-full w-full">
         <div className="absolute bottom-0.5 left-1/2 h-[156px] w-[132px] -translate-x-1/2 overflow-hidden rounded-[20px] border-[5px] border-[#2B1A20] bg-[#FDEFE3] foco-tela shadow-[0_14px_24px_-10px_rgba(60,20,30,.5)]">
-          <div className="relative mx-auto h-[84px] w-full overflow-hidden"><Image src="/foco/sem-janela/dia/lendo.webp" alt="" fill sizes="140px" className="scale-[1.7] object-contain foco-dia" /><Image src="/foco/sem-janela/noite/lendo.webp" alt="" fill sizes="140px" className="scale-[1.7] object-contain foco-noite" /></div>
-          <p className="font-revista -mt-1 text-center text-[20px] leading-none text-bordo tabular-nums foco-hora">24:56</p>
+          <div className="relative mx-auto h-[84px] w-full overflow-hidden"><Image src="/foco/sem-janela/dia/lendo.webp" alt="" fill sizes="140px" className="scale-[1.45] object-contain foco-dia" /><Image src="/foco/sem-janela/noite/lendo.webp" alt="" fill sizes="140px" className="scale-[1.45] object-contain foco-noite" /></div>
+          <p className="font-revista relative mt-1 text-center text-[20px] leading-none text-bordo tabular-nums foco-hora">24:56</p>
           <div className="mx-auto mt-1 h-1 w-[70%] rounded-full bg-linha"><div className="h-1 w-[18%] rounded-full bg-bordo" /></div>
           <div className="mt-1.5 flex items-center justify-center gap-2"><span className="size-4 rounded-full border border-linha bg-white/70" /><span className="grid size-6 place-items-center rounded-full bg-bordo text-[9px] text-creme">❚❚</span><span className="size-4 rounded-full border border-linha bg-white/70" /></div>
         </div>

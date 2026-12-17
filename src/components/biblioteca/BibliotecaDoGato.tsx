@@ -415,7 +415,7 @@ export function BibliotecaDoGato() {
   );
 
   return (
-    <div className={styles.mundo} data-fase={fase} data-aberto={livro && !fechada ? "sim" : "nao"} data-fechada={fechada ? "sim" : "nao"}>
+    <div className={styles.mundo} data-sem-mais data-fase={fase} data-aberto={livro && !fechada ? "sim" : "nao"} data-fechada={fechada ? "sim" : "nao"}>
       <h1 className="sr-only">O livreiro</h1>
       <div className={styles.cenario}>
         <div className={styles.palco} data-escuro={escuro ? "sim" : "nao"} data-procurando={pose === "buscando" ? "sim" : "nao"}>

@@ -336,19 +336,22 @@
 @media (prefers-reduced-motion: reduce) { .mesa .opcoes .opcao { transition: none; } }
 
 /* modo escuro do app: a sala continua à luz de abajur, mas a conversa e os cartões seguem o tema */
-:global(html[data-modo="escuro"]) .mundo{--creme:#39212c;--tinta:#f0e8df;--vinho:#e3a4b3;--mesa:#241a20;--campo:#39212c;--borda:#694653;--suave:#d3bcc0;--sobre:#241a20;--faixa:#694653;color-scheme:dark}
+:global(html[data-modo="escuro"]) .mundo{--creme:#1B1915;--tinta:#F5F0E6;--vinho:#FBDB91;--mesa:#0F0E0C;--campo:#1B1915;--borda:#3B362C;--suave:#C9C1AE;--sobre:#0F0E0C;--faixa:#3B362C;color-scheme:dark}
 :global(html[data-modo="escuro"]) .mundo .capa,:global(html[data-modo="escuro"]) .mundo .lombadas{filter:drop-shadow(1px 3px 2px #0009)}
 
 /* modo escuro: o painel de conversa */
-:global(html[data-modo="escuro"]) .mesa { --chat-papel: #2e1d26; --chat-branco: #39212c; --chat-tinta: #f0e8df; --chat-cinza: #d3bcc0; --chat-linha: #694653; --vinho: #e3a4b3; box-shadow: 0 -12px 36px #0006, 0 -1px 0 #694653; }
+:global(html[data-modo="escuro"]) .mesa { --chat-papel: #1B1915; --chat-branco: #1B1915; --chat-tinta: #F5F0E6; --chat-cinza: #C9C1AE; --chat-linha: #3B362C; --vinho: #FBDB91; box-shadow: 0 -12px 36px #0006, 0 -1px 0 #3B362C; }
 :global(html[data-modo="escuro"]) .mesa .pergunta { color: var(--chat-tinta); }
-:global(html[data-modo="escuro"]) .mesa .opcoes .opcao, :global(html[data-modo="escuro"]) .mesa .opcoes[data-muitas="sim"] .opcao { background: #462a36; border-color: #694653; color: #f0c0cc; }
-@media (hover: hover) { :global(html[data-modo="escuro"]) .mesa .opcoes .opcao:hover:not(:disabled) { background: var(--vinho); border-color: var(--vinho); color: #241a20; } }
-:global(html[data-modo="escuro"]) .mesa .opcoes .opcao[data-estourada="sim"] { background: var(--vinho); border-color: var(--vinho); color: #241a20; }
-:global(html[data-modo="escuro"]) .mesa .passos i { background: #694653; }
+:global(html[data-modo="escuro"]) .mesa .opcoes .opcao, :global(html[data-modo="escuro"]) .mesa .opcoes[data-muitas="sim"] .opcao { background: #262218; border-color: #3B362C; color: #F5F0E6; }
+@media (hover: hover) { :global(html[data-modo="escuro"]) .mesa .opcoes .opcao:hover:not(:disabled) { background: var(--vinho); border-color: var(--vinho); color: #0F0E0C; } }
+:global(html[data-modo="escuro"]) .mesa .opcoes .opcao[data-estourada="sim"] { background: var(--vinho); border-color: var(--vinho); color: #0F0E0C; }
+:global(html[data-modo="escuro"]) .mesa .passos i { background: #3B362C; }
 :global(html[data-modo="escuro"]) .mesa .passos i[data-feito="sim"] { background: var(--vinho); }
-:global(html[data-modo="escuro"]) .mesa .escrever input { background: var(--chat-branco); border-color: #694653; color: var(--chat-tinta); }
-:global(html[data-modo="escuro"]) .mesa .escrever button { background: var(--vinho); color: #241a20; box-shadow: none; }
-:global(html[data-modo="escuro"]) .mundo[data-fase="achados"] .mesa .ficha { background: var(--chat-branco); border-color: #694653; }
+:global(html[data-modo="escuro"]) .mesa .escrever input { background: var(--chat-branco); border-color: #3B362C; color: var(--chat-tinta); }
+:global(html[data-modo="escuro"]) .mesa .escrever button { background: var(--vinho); color: #0F0E0C; box-shadow: none; }
+:global(html[data-modo="escuro"]) .mundo[data-fase="achados"] .mesa .ficha { background: var(--chat-branco); border-color: #3B362C; }
 :global(html[data-modo="escuro"]) .mesa .ficha h2 { color: var(--chat-tinta); }
-:global(html[data-modo="escuro"]) .mesa .acoes button { background: var(--vinho); color: #241a20; }
+:global(html[data-modo="escuro"]) .mesa .acoes button { background: var(--vinho); color: #0F0E0C; }
+
+/* conversa do livreiro: o + global e o menu não escondem o campo de texto */
+.mesa{padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))}

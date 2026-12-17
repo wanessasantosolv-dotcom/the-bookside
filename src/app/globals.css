@@ -742,3 +742,4 @@ html[data-modo=escuro] [data-descubra=foco] { background: linear-gradient(160deg
 html[data-modo=escuro] [data-descubra=foco] > div + div > span { background: #FBDB91 !important; color: #3b0716 !important; }
 html[data-modo=escuro] .foco-tela { background: #681027; border-color: #120a0e; }
 html[data-modo=escuro] .foco-hora { color: #FBDB91; }
+body:has([data-sem-mais]) [data-botao-mais] { display: none; }
