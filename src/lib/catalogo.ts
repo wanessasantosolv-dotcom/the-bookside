@@ -327,11 +327,18 @@ export async function buscarLivros(
   /** chamada a cada fonte que responde, com o que já se sabe até ali (resultados aos poucos) */
   parcial?: (livros: LivroBusca[]) => void,
 ): Promise<LivroBusca[]> {
+  // ISBN colado (10 ou 13 dígitos): vai direto na edição
+  const digitos = termo.replace(/[\s-]/g, "");
+  if (/^(\d{13}|\d{9}[\dxX])$/.test(digitos)) termo = `isbn:${digitos}`;
   const chegados: LivroBusca[][] = [];
   const juntar = () => {
     const vistos = new Map<string, LivroBusca>();
-    for (const l of emPortuguesPrimeiro(chegados.flat())) {
-      const k = chave(l);
+    const porIsbn = new Map<string, string>();
+    for (const l0 of emPortuguesPrimeiro(chegados.flat())) {
+      const l = l0;
+      // a mesma edição (mesmo ISBN) ou o mesmo título e autoria contam como um livro só
+      const k = (l.isbn ? porIsbn.get(l.isbn) : undefined) ?? chave(l);
+      if (l.isbn && !porIsbn.has(l.isbn)) porIsbn.set(l.isbn, k);
       const anterior = vistos.get(k);
       if (!anterior || qualidadeDaEdicao(l) > qualidadeDaEdicao(anterior) + 0.5) vistos.set(k, l);
     }
@@ -1018,12 +1025,34 @@ type Estado = "sugestoes" | "carregando" | "pronto" | "erro";
  * importar): título, autoria ou os dois juntos, no Google Books e no Open Library;
  * com poucos resultados, procura também pelo título original (Wikidata).
  */
+const semAcento = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+
+/**
+ * O quanto o resultado responde ao que foi digitado: título igual ou começando pelo termo,
+ * todas as palavras presentes, autoria citada na busca e, de leve, a popularidade na fonte.
+ */
+export function relevanciaDaBusca(l: LivroBusca, termo: string): number {
+  const t = semAcento(termo).replace(/^(o|a|os|as|um|uma) /, "");
+  const titulo = semAcento(l.titulo).replace(/^(o|a|os|as|um|uma) /, "");
+  const autor = semAcento(l.autor);
+  if (!t) return 0;
+  const palavras = t.split(" ").filter((p) => p.length > 1);
+  let pontos = 0;
+  if (titulo === t) pontos += 10;
+  else if (titulo.startsWith(t)) pontos += 6;
+  else if (palavras.length && palavras.every((p) => titulo.includes(p))) pontos += 3;
+  const citouAutor = palavras.filter((p) => autor.includes(p)).length;
+  if (citouAutor) pontos += Math.min(4, citouAutor * 2);
+  if (l.avaliacao?.total) pontos += Math.min(2, Math.log10(1 + l.avaliacao.total) / 2);
+  return pontos;
+}
+
 const memoriaDeBuscas = new Map<string, LivroBusca[]>();
 
 function organizar(livros: LivroBusca[], termo: string, originais: LivroBusca[] = []): LivroBusca[] {
   // A edição original não fica escondida atrás de resultados pouco pertinentes.
   const relevantes = [...livros]
-    .sort((a, b) => qualidadeDaEdicao(b) - qualidadeDaEdicao(a))
+    .sort((a, b) => relevanciaDaBusca(b, termo) + qualidadeDaEdicao(b) * 0.6 - (relevanciaDaBusca(a, termo) + qualidadeDaEdicao(a) * 0.6))
     .filter((l) => titulosCompativeis(l.titulo, termo) || chaveTitulo(termo) === chaveTitulo(l.titulo + " " + l.autor));
   const demais = livros.filter((l) => !relevantes.includes(l));
   const vistos = new Set<string>();
