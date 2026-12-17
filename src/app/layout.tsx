@@ -129,13 +129,13 @@ export const metadata: Metadata = {
       { url: "/icons/favicon-32.png", sizes: "32x32", type: "image/png" },
       { url: "/icons/favicon-96.png", sizes: "96x96", type: "image/png" },
     ],
-    apple: [{ url: "/brand/bookside-mobile/180", sizes: "180x180", type: "image/png" }],
+    apple: [{ url: "/brand/bookside-mobile/180?v=2", sizes: "180x180", type: "image/png" }],
   },
   formatDetection: { telephone: false },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#F7F4ED",
+  themeColor: "#701526",
   width: "device-width",
   initialScale: 1,
   // usa a tela toda no iPhone (o menu de baixo já respeita a barrinha do home)
@@ -152,6 +152,8 @@ export default function RootLayout({
       className={`${playfair.variable} ${dmSerif.variable} ${inter.variable} ${specialElite.variable} ${fraunces.variable} ${manrope.variable} ${spaceMono.variable}`}
     >
       <head>
+        <link rel="preload" as="image" href="/brand/wordmark-creme-base.png" />
+        <link rel="preload" as="image" href="/brand/wordmark-creme-estrela.png" />
         {/* aplica o modo escuro antes de pintar a página */}
         <script dangerouslySetInnerHTML={{ __html: scriptAparencia }} />
       </head>
