@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { comDestaque } from "@/components/cadastro/titulo";
 import { Estrela } from "@/components/cadastro/Arte";
+import { pontosEstrela } from "@/components/numeros/MinhaEstrela";
 import { Botao } from "@/components/ui/Botao";
 import { usePerfil, type LivroSalvo } from "@/lib/perfil-store";
 import { useModoEscuro } from "@/components/Aparencia";
@@ -285,6 +286,86 @@ function JuntosTrilha() {
   );
 }
 
+/** os desafios por dentro: cartões soltos, com o selo de cada um, em vez de barra + estrelinhas soltas */
+function DesafiosAnimado() {
+  return (
+    <div className="relative flex min-h-[430px] w-full flex-1 items-center justify-center overflow-hidden rounded-[22px] bg-[#F6E3A6]">
+      <div className="relative h-[230px] w-full max-w-[300px]">
+        <div className="animate-subir absolute left-0 top-[30px] w-[150px] -rotate-[7deg] rounded-[16px] bg-[#FFF8E6] p-2.5 shadow-[0_12px_20px_-12px_rgba(120,70,10,.45)]">
+          <div className="mb-2 flex h-[66px] items-center justify-center rounded-[10px] bg-[#f1dfa0]">
+            <svg width="40" height="40" viewBox="0 0 100 100">
+              <circle cx="50" cy="50" r="46" fill="#75132c" />
+              <circle cx="50" cy="50" r="46" fill="none" stroke="#f9f6ee" strokeWidth="1.4" strokeDasharray="2.4 2.8" opacity=".8" />
+              <text x="50" y="40" textAnchor="middle" fontSize="22" fontWeight="700" fill="#f9f6ee">3</text>
+              <text x="50" y="62" textAnchor="middle" fontSize="9" fill="#ecaabb">de 5 livros</text>
+            </svg>
+          </div>
+          <p className="text-[10.5px] font-bold text-bordo">desafio de dezembro</p>
+          <p className="mt-0.5 text-[9.5px] font-bold opacity-75">faltam 2 livros</p>
+          <div className="mt-1.5 h-[5px] rounded-full bg-[#EADFC3]"><div className="h-full w-3/5 rounded-full bg-bordo" /></div>
+        </div>
+        <div className="animate-subir absolute right-1 top-0 w-[150px] rotate-[6deg] rounded-[16px] bg-[#FFF8E6] p-2.5 shadow-[0_12px_20px_-12px_rgba(120,70,10,.45)]" style={atraso(1)}>
+          <div className="mb-2 flex h-[66px] items-center justify-center rounded-[10px] bg-[#d9b98c]">
+            <svg width="42" height="42" viewBox="0 0 100 100">
+              <rect x="6" y="6" width="88" height="88" rx="10" fill="#4d0c1c" />
+              <g fill="#f9f6ee" opacity=".92">
+                <rect x="22" y="22" width="18" height="18" rx="3" /><rect x="44" y="22" width="18" height="18" rx="3" />
+                <rect x="22" y="44" width="18" height="18" rx="3" fillOpacity=".3" /><rect x="44" y="44" width="18" height="18" rx="3" />
+                <rect x="22" y="66" width="18" height="18" rx="3" fillOpacity=".3" /><rect x="44" y="66" width="18" height="18" rx="3" fillOpacity=".3" />
+              </g>
+            </svg>
+          </div>
+          <p className="text-[10.5px] font-bold text-bordo">bingo literário</p>
+          <p className="mt-0.5 text-[9.5px] font-bold opacity-75">com 4 amigas</p>
+          <div className="mt-1.5 flex">{["#C94F6D", "#6C8FC9", "#52664e"].map((c) => <span key={c} className="-mr-1.5 size-4 rounded-full border-2 border-[#FFF8E6]" style={{ background: c }} />)}</div>
+        </div>
+        <div className="animate-subir absolute bottom-0 left-[84px] z-[1] w-[150px] -rotate-[2deg] rounded-[16px] bg-[#FFF8E6] p-2.5 shadow-[0_12px_20px_-12px_rgba(120,70,10,.45)]" style={atraso(2)}>
+          <div className="mb-2 flex h-[66px] items-center justify-center rounded-[10px] bg-[#c9d0ee]">
+            <svg width="38" height="38" viewBox="0 0 100 100">
+              <path d="M8 86Q30 68 50 80T92 72V92H8Z" fill="#2B3A66" />
+              <circle cx="30" cy="34" r="9" fill="#2B3A66" /><circle cx="50" cy="26" r="9" fill="#2B3A66" /><circle cx="70" cy="34" r="9" fill="#2B3A66" />
+            </svg>
+          </div>
+          <p className="text-[10.5px] font-bold text-bordo">clássicos do ano</p>
+          <p className="mt-0.5 text-[9.5px] font-bold opacity-75">meta: 6 livros</p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** a estrela do ritmo acendendo, sem entregar a coleção — só o gostinho e o cartão de verdade do perfil */
+function RitmoAnimado() {
+  return (
+    <div className="relative min-h-[430px] w-full flex-1 overflow-hidden rounded-[22px] bg-[#591020]">
+      <svg aria-hidden className="absolute inset-0" width="100%" height="100%" viewBox="0 0 390 420">
+        {[[70, 60], [320, 90], [260, 40], [110, 340], [340, 300], [40, 250]].map(([x, y], k) => (
+          <circle key={k} cx={x} cy={y} r={k % 2 ? 1 : 1.4} fill="#f7d6b4" opacity={0.3 + (k % 2) * 0.1} />
+        ))}
+      </svg>
+      <div className="relative flex h-full min-h-[430px] flex-col items-center justify-center gap-6 px-6">
+        <div className="relative size-[148px]">
+          <svg aria-hidden viewBox="0 0 120 120" width="148" height="148" className="motion-safe:animate-pulse">
+            <circle cx="60" cy="60" r="58" fill="url(#ritmo-halo)" />
+            <defs><radialGradient id="ritmo-halo"><stop stopColor="#fff4e4" stopOpacity=".7" /><stop offset="1" stopColor="#fff4e4" stopOpacity="0" /></radialGradient></defs>
+          </svg>
+          <svg aria-hidden viewBox="0 0 120 120" width="148" height="148" className="absolute inset-0 animate-[brilha_2.4s_ease-in-out_infinite]">
+            <g transform="translate(28 28)"><polygon points={pontosEstrela} fill="#fff4e4" stroke="#fff4e4" strokeWidth="1.2" /></g>
+          </svg>
+        </div>
+        <div className="flex w-full max-w-[280px] items-center gap-2.5 rounded-[16px] bg-[#f6e9cf] px-3.5 py-2.5 shadow-md">
+          <svg aria-hidden viewBox="0 0 120 120" width="30" height="30" className="flex-none"><g transform="translate(28 28)"><polygon points={pontosEstrela} fill="#fff4e4" stroke="#75132c" strokeWidth="2.6" /></g></svg>
+          <span className="min-w-0 flex-1">
+            <span className="block text-[13px] font-bold text-ameixa">1 dia entre páginas</span>
+            <span className="block text-[11px] text-[#8a6a1f]">seu ritmo de leitura neste mês</span>
+          </span>
+          <span className="text-lg text-bordo">›</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 const TOUR: PassoTour[] = [
   {
     aba: "início", titulo: "atualize onde *parou*.", fundo: "#F3D5DA",
@@ -439,14 +520,14 @@ const TOUR: PassoTour[] = [
     ),
   },
   {
-    aba: "desafios", titulo: "cada página é uma *conquista*.", fundo: "#F6E3A6",
-    texto: "participe de desafios, acompanhe seu ritmo, desbloqueie selos e celebre cada livro finalizado.",
-    mock: (
-      <>
-        <div className={cartao}><div className="flex justify-between text-xs font-bold"><span>desafio de leitura</span><span className="text-bordo">3 de 5</span></div><div className="mt-3 h-2 rounded-full bg-linha"><div className="h-2 w-3/5 origin-left animate-[cresce_1.1s_.3s_ease-out_both] rounded-full bg-bordo" /></div></div>
-        <div className="flex justify-center gap-[18px]">{["#e9b84a", "#d9839a", "#6C8FC9"].map((c, k) => <span key={c} className="animate-[pop_.5s_both]" style={{ animationDelay: `${0.3 + k * 0.2}s` }}><Estrela tamanho={44} cor={c} /></span>)}</div>
-      </>
-    ),
+    cheio: true, aba: "desafios", titulo: "cada página é uma *conquista*.", fundo: "#F6E3A6",
+    texto: "participe de desafios, sozinha ou com amigas, acompanhe seu ritmo e desbloqueie um selo diferente a cada meta cumprida.",
+    mock: <DesafiosAnimado />,
+  },
+  {
+    cheio: true, aba: "seu ritmo", titulo: "acenda sua *estrela*.", fundo: "#591020",
+    texto: "a cada dia que você lê, ela acende um pouco mais. quanto mais constante o seu ritmo, mais ela muda — o resto é surpresa pra você descobrir lendo.",
+    mock: <RitmoAnimado />,
   },
   {
     aba: "você", titulo: "sua identidade *literária*.", fundo: "#F3D5DA",

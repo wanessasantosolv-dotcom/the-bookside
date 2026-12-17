@@ -6,6 +6,9 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useEntrelinhas } from "@/lib/entrelinhas-store";
 import { CATALOGO, imagemDaCarta, type CartaId } from "@/lib/entrelinhas";
 import { usePerfil } from "@/lib/perfil-store";
+import { pontosEstrela } from "@/components/numeros/MinhaEstrela";
+import { meusDesafios, prazoDoDesafio } from "@/lib/desafios";
+import { useConsulta, useMeuId } from "@/lib/social";
 
 const CHAVE = "bookside-descubra-fechados";
 const MESES = [34, 52, 78, 46, 60, 88, 40, 70, 96, 64, 82, 58];
@@ -41,6 +44,57 @@ const IMPORTAR: Item = {
         <div className="flex h-[64px] items-end gap-[3px] border-b-[5px] border-[#C98A5E]">
           {[["#C94F6D", 46], ["#F2C14E", 62], ["#6C8FC9", 52], ["#8A5CB0", 60], ["#52664e", 50]].map(([c, h], k) => <i key={c as string} className="flex-1 origin-bottom animate-[altura_.6s_ease-out_both] rounded-t-[3px]" style={{ height: h as number, background: c as string, animationDelay: `${0.2 + k * 0.08}s` }} />)}
         </div>
+      </div>
+    </div>
+  ),
+};
+
+const RITMO: Item = {
+  id: "ritmo", href: "/numeros#minha-estrela", titulo: "Seu ritmo de leitura", texto: "A cada dia que você lê, uma estrela acende no seu céu — e muda de cor conforme ela brilha mais.", cta: "ver meu ritmo",
+  fundo: "linear-gradient(160deg,#6E1730,#A4344E)",
+  arte: (
+    <div className="relative flex h-full w-full items-center justify-center bg-[#591020]">
+      <svg aria-hidden viewBox="0 0 120 120" width="92" height="92" className="absolute motion-safe:animate-pulse">
+        <circle cx="60" cy="60" r="58" fill="url(#descubra-ritmo-halo)" />
+        <defs><radialGradient id="descubra-ritmo-halo"><stop stopColor="#fff4e4" stopOpacity=".7" /><stop offset="1" stopColor="#fff4e4" stopOpacity="0" /></radialGradient></defs>
+      </svg>
+      <svg aria-hidden viewBox="0 0 120 120" width="88" height="88"><g transform="translate(28 28)"><polygon points={pontosEstrela} fill="#fff4e4" stroke="#fff4e4" strokeWidth="1.2" /></g></svg>
+    </div>
+  ),
+};
+
+const DESAFIOS: Item = {
+  id: "desafios", href: "/desafios", titulo: "Desafios de leitura", texto: "Entre em um desafio sozinha, com amigas ou com o clube, e desbloqueie um selo a cada meta.", cta: "ver desafios",
+  fundo: "linear-gradient(160deg,#F8D9A4,#F4B8A0)", claro: true,
+  arte: (
+    <div className="relative h-full w-full bg-[#FFF3D0]">
+      <div className="absolute -top-0.5 left-[-4px] w-[112px] -rotate-[7deg] rounded-[13px] bg-white p-2 shadow-[0_10px_16px_-10px_rgba(120,70,10,.4)]" style={{ top: 30 }}>
+        <div className="mb-1.5 flex h-12 items-center justify-center rounded-[9px] bg-[#f1dfa0]">
+          <svg width="30" height="30" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#75132c" /><text x="50" y="40" textAnchor="middle" fontSize="24" fontWeight="700" fill="#f9f6ee">3</text><text x="50" y="62" textAnchor="middle" fontSize="10" fill="#ecaabb">de 5</text></svg>
+        </div>
+        <p className="text-[9px] font-bold text-bordo">desafio de dezembro</p>
+        <div className="mt-1 h-1 rounded-full bg-[#EADFC3]"><div className="h-full w-3/5 rounded-full bg-bordo" /></div>
+      </div>
+      <div className="absolute top-1 right-[-2px] w-[112px] rotate-[6deg] rounded-[13px] bg-white p-2 shadow-[0_10px_16px_-10px_rgba(120,70,10,.4)]">
+        <div className="mb-1.5 flex h-12 items-center justify-center rounded-[9px] bg-[#d9b98c]">
+          <svg width="32" height="32" viewBox="0 0 100 100">
+            <rect x="6" y="6" width="88" height="88" rx="10" fill="#4d0c1c" />
+            <g fill="#f9f6ee" opacity=".92">
+              <rect x="22" y="22" width="18" height="18" rx="3" /><rect x="44" y="22" width="18" height="18" rx="3" />
+              <rect x="22" y="44" width="18" height="18" rx="3" fillOpacity=".3" /><rect x="44" y="44" width="18" height="18" rx="3" />
+              <rect x="22" y="66" width="18" height="18" rx="3" fillOpacity=".3" /><rect x="44" y="66" width="18" height="18" rx="3" fillOpacity=".3" />
+            </g>
+          </svg>
+        </div>
+        <p className="text-[9px] font-bold text-bordo">bingo literário</p>
+        <p className="mt-0.5 text-[8px] font-bold opacity-75">com 4 amigas</p>
+      </div>
+      <div className="absolute -bottom-1.5 left-[62px] z-[1] w-[112px] -rotate-[2deg] rounded-[13px] bg-white p-2 shadow-[0_10px_16px_-10px_rgba(120,70,10,.4)]">
+        <div className="mb-1.5 flex h-12 items-center justify-center rounded-[9px] bg-[#c9d0ee]">
+          <svg width="28" height="28" viewBox="0 0 100 100"><path d="M8 86Q30 68 50 80T92 72V92H8Z" fill="#2B3A66" /><circle cx="30" cy="34" r="9" fill="#2B3A66" /><circle cx="50" cy="26" r="9" fill="#2B3A66" /><circle cx="70" cy="34" r="9" fill="#2B3A66" /></svg>
+        </div>
+        <p className="text-[9px] font-bold text-bordo">clássicos do ano</p>
+        <p className="mt-0.5 text-[8px] font-bold opacity-75">meta: 6 livros</p>
       </div>
     </div>
   ),
@@ -121,6 +175,12 @@ export function Descubra({ className = "" }: { className?: string }) {
   const cartaSalva = usePerfil((s) => s.cartaLiteraria?.carta);
   const fezTeste = !!resultadoCarta || !!cartaSalva;
   const livros = usePerfil((s) => s.livros);
+  const eu = useMeuId();
+  const { dados: consultaDesafios } = useConsulta(() => (eu ? meusDesafios() : Promise.resolve(null)), [eu]);
+  const meusAtivos = consultaDesafios?.desafios.filter(
+    (d) => prazoDoDesafio(d) !== "cancelado" && prazoDoDesafio(d) !== "encerrado" && !d.meuParticipante?.concluido_em,
+  );
+  const semDesafioAtivo = meusAtivos !== undefined && meusAtivos.length === 0;
   const [fechados, setFechados] = useState<string[] | null>(null);
   const faixa = useRef<HTMLUListElement>(null);
   const [pode, setPode] = useState({ e: false, d: false });
@@ -140,7 +200,7 @@ export function Descubra({ className = "" }: { className?: string }) {
     ),
   } : CARTA;
   const poucos = livros.length < 4;
-  const lista = [...(poucos ? [IMPORTAR] : []), carta, ...ITENS].filter((i) => !fechados.includes(i.id));
+  const lista = [...(poucos ? [IMPORTAR] : []), carta, ...ITENS, RITMO, ...(semDesafioAtivo ? [DESAFIOS] : [])].filter((i) => !fechados.includes(i.id));
   if (!lista.length) return null;
   const fechar = (id: string) => {
     const novo = [...fechados, id];
