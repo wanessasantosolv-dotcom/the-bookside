@@ -145,12 +145,19 @@ function CardCaderninho({ p, proprio, base }: { p: Perfil; proprio: boolean; bas
   const ano = anos.includes(anoAtual) || !anos.length ? anoAtual : anos[0];
   if (proprio) {
     const publico = cadernoPublico(p.caderno);
-    return <section className="rounded-[22px] border border-[var(--linha)] bg-[color-mix(in_srgb,var(--papel)_88%,var(--acc))] p-4 sm:p-6">
-      <div className="flex items-center gap-4">
-        <Link href="/caderno" aria-label="Abrir meu caderninho" className="w-[76px] flex-none -rotate-3"><MiniaturaCaderno prefs={prefs} ano={ano}/></Link>
-        <div className="min-w-0"><p className="text-xs font-semibold text-[var(--acc)]">{publico ? "visível no perfil" : "só você vê"}</p><h2 className="mt-1 text-[22px] font-semibold text-[var(--tinta)]">{publico ? "meu caderninho" : "mostre seu caderninho"}</h2><p className="mt-1 text-sm text-[var(--tinta)]">{publico ? "Outros leitores podem folhear suas páginas." : "Compartilhe suas páginas e sua história de leitura."}</p></div>
+    const alternar = () => {const {caderno, atualizar} = usePerfil.getState(); atualizar({caderno:{...caderno,publico:!publico}});};
+    return <section className="flex items-center gap-5 px-1 py-2 sm:gap-6">
+      <Link href="/caderno" aria-label="Abrir meu caderninho" className="w-[72px] flex-none -rotate-3 transition-transform hover:rotate-0 sm:w-[84px]"><MiniaturaCaderno prefs={prefs} ano={ano}/></Link>
+      <div className="min-w-0 flex-1">
+        <p className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-[var(--acc)]"><span aria-hidden className={`size-2 rounded-full ${publico ? "bg-[var(--acc)]" : "border border-[var(--acc)]"}`} />{publico ? "visível no perfil" : "só você vê"}</p>
+        <h2 className="font-revista mt-1 text-[22px] leading-tight font-semibold text-[var(--tinta)]">{publico ? "meu caderninho" : "mostre seu caderninho"}</h2>
+        <p className="mt-1 text-[13px] leading-snug text-[var(--suave)]">{publico ? "Outros leitores podem folhear suas páginas." : "Compartilhe suas páginas e sua história de leitura."}</p>
+        <div className="mt-2.5 flex flex-wrap items-center gap-x-3 text-[13px] font-semibold text-[var(--acc)]">
+          <Link href="/caderno" className="inline-flex min-h-9 items-center">abrir</Link>
+          <span aria-hidden className="text-[var(--linha)]">·</span>
+          <button type="button" role="switch" aria-label="Mostrar no meu perfil" aria-checked={publico} onClick={alternar} className="inline-flex min-h-9 items-center">{publico ? "ocultar" : "mostrar no perfil"}</button>
+        </div>
       </div>
-      <div className="mt-3 flex flex-wrap items-center gap-3"><button type="button" role="switch" aria-label="Mostrar no meu perfil" aria-checked={publico} onClick={() => {const {caderno, atualizar} = usePerfil.getState(); atualizar({caderno:{...caderno,publico:!publico}});}} className="min-h-11 rounded-full bg-[var(--acc)] px-4 text-[13px] font-semibold text-[var(--papel)]">{publico ? "✓ Visível · ocultar" : "Mostrar no meu perfil"}</button><Link href="/caderno" className="min-h-11 inline-flex items-center text-[13px] font-semibold text-[var(--acc)]">abrir caderninho ›</Link></div>
     </section>;
   }
   return (
