@@ -126,9 +126,11 @@ export function Capa({
   sombra?: boolean;
 }) {
   // capa que não abre: mostra o título sobre a cor do livro
-  const [falhou, setFalhou] = useState<string>();
+  // 1º pelo próprio app (para a imagem gerada); se não abrir, o endereço original; depois, a cor
+  const [tentativa, setTentativa] = useState<{ capa?: string; passo: number }>({ passo: 0 });
+  const passo = tentativa.capa === l.capa ? tentativa.passo : 0;
   const segura = capaSegura(l.capa);
-  const src = segura !== falhou ? segura : undefined;
+  const src = passo === 0 ? segura : passo === 1 && l.capa && segura !== l.capa ? l.capa : undefined;
   // A sombra não usa box-shadow: no iPhone, ao virar imagem para compartilhar,
   // box-shadow com desfoque sai como um retângulo cinza ao lado da capa.
   // Degradês (que todo navegador desenha igual) fazem a sombra e a lombada.
@@ -170,8 +172,8 @@ export function Capa({
           <img
             src={src}
             alt=""
-            crossOrigin="anonymous"
-            onError={() => setFalhou(src)}
+            crossOrigin={passo === 0 ? "anonymous" : undefined}
+            onError={() => setTentativa({ capa: l.capa, passo: passo + 1 })}
             style={{ display: "block", width: "100%", height: "100%", objectFit: "cover" }}
           />
         ) : (

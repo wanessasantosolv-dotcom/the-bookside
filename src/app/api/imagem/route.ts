@@ -11,7 +11,15 @@ const PERMITIDOS = [
   "books.googleusercontent.com",
   "covers.openlibrary.org",
   "archive.org",
+  "googleusercontent.com",
+  "m.media-amazon.com",
+  "images-na.ssl-images-amazon.com",
+  "gr-assets.com",
+  "skoob.com.br",
+  "s3.amazonaws.com",
 ];
+/* o Google também serve capas por domínios de país (books.google.com.br etc.) */
+const GOOGLE_PAIS = /(^|\.)books\.google\.[a-z]{2,3}(\.[a-z]{2})?$/;
 
 function doStorage(alvo: URL) {
   const base = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -32,6 +40,7 @@ export async function GET(req: NextRequest) {
   if (
     (alvo.protocol !== "https:" && alvo.protocol !== "http:") ||
     (!doStorage(alvo) &&
+      !GOOGLE_PAIS.test(alvo.hostname) &&
       !PERMITIDOS.some(
         (h) => alvo.hostname === h || alvo.hostname.endsWith(`.${h}`),
       ))

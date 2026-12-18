@@ -33,7 +33,7 @@ const opcao = (on: boolean) => `min-h-11 text-[15px] font-semibold decoration-2 
  * A prévia, as cores e os botões de qualquer arte. A imagem é feita antes do
  * toque: o iPhone só abre o compartilhar se a resposta for imediata.
  */
-export function Painel({ nome, versao, corInicial, corDaCapa, impedido, arrastar, escala = 1, mostrarCores = true, modoInicial = "claro", permitirCopiar = false, naPagina, miniaturas = false, compacto = false, adesivo, topo, children, arte, slides, atual, escolher }: {
+export function Painel({ nome, versao, corInicial, corDaCapa, capaDepoisDoBranco = false, impedido, arrastar, escala = 1, mostrarCores = true, modoInicial = "claro", permitirCopiar = false, naPagina, miniaturas = false, compacto = false, adesivo, topo, children, arte, slides, atual, escolher }: {
   /** nome do arquivo */
   nome: string;
   /** muda quando o conteúdo da arte muda */
@@ -41,6 +41,8 @@ export function Painel({ nome, versao, corInicial, corDaCapa, impedido, arrastar
   corInicial: IdCor;
   /** a cor da capa do livro, quando a arte é de um livro só */
   corDaCapa?: string | null;
+  /** a cor da capa (ou do tema) vem logo depois do branco, não em primeiro */
+  capaDepoisDoBranco?: boolean;
   /** por que ainda não dá para gerar (ex.: falta a foto) */
   impedido?: string;
   /** passar o dedo na prévia: 1 = próximo, -1 = anterior */
@@ -81,6 +83,7 @@ export function Painel({ nome, versao, corInicial, corDaCapa, impedido, arrastar
   // "sem fundo" só faz sentido no adesivo; nos outros modelos volta para o neutro
   const usada: IdCor = (cor === "capa" && !corDaCapa) || (cor === "transparente" && !ehAdesivo) ? "neutro" : cor;
   const pal = paletaDe(usada, modo, corDaCapa);
+  const ordemDasCores = (corDaCapa ? (capaDepoisDoBranco ? [CORES_DO_TEMA[0], "capa", ...CORES_DO_TEMA.slice(1)] : ["capa", ...CORES_DO_TEMA]) : [...CORES_DO_TEMA]) as IdCor[];
   const varios = lista.length > 1;
   const [pronta, setPronta] = useState<{ chave: string; arquivo: File; url: string } | null>(null);
   const [erro, setErro] = useState("");
@@ -235,7 +238,7 @@ export function Painel({ nome, versao, corInicial, corDaCapa, impedido, arrastar
         {ferramenta ? <section aria-label={itens.find(i=>i.id===ferramenta)?.nome} className="absolute inset-x-0 bottom-1 z-20 max-h-full overflow-y-auto rounded-2xl border border-linha bg-creme-quente p-3 shadow-xl">
           <header className="mb-2 flex items-center justify-between gap-2"><h2 className="font-semibold text-bordo">{itens.find(i=>i.id===ferramenta)?.nome}</h2><button type="button" onClick={()=>setFerramenta(null)} className="min-h-9 px-2 text-xs font-semibold text-bordo">Concluir</button></header>
           {ferramenta==="modelos" ? <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">{lista.map((s,i)=><button key={s.id} type="button" aria-pressed={i===idx} onClick={()=>{ir(i);setFerramenta(null)}} className={`flex min-h-11 items-center gap-2 rounded-lg border p-2 text-left text-xs font-semibold ${i===idx?"border-bordo bg-bordo/5 text-bordo":"border-linha"}`}><span className="relative block h-[54px] w-[32px] shrink-0 overflow-hidden rounded-sm bg-papel" style={s.adesivo?{background:XADREZ}:{}}>{s.adesivo ? <span inert style={{position:"absolute",left:"50%",top:"50%",width:316,transform:"translate(-50%,-50%) scale(.08)"}}>{s.arte({ref:sobra,pal,formato,modo})}</span> : <span inert style={{position:"absolute",width:360,transform:"scale(.089)",transformOrigin:"top left"}}>{s.arte({ref:sobra,pal,formato,modo})}</span>}</span>{s.nome}</button>)}</div> : null}
-          {ferramenta==="cores" ? <div className="flex flex-wrap justify-center">{([...(corDaCapa?["capa"]:[]),...CORES_DO_TEMA] as IdCor[]).map(c=><button key={c} type="button" aria-pressed={usada===c} aria-label={c==="capa"?"cor da capa":CORES[c].nome} onClick={()=>setCor(c)} className="grid size-10 place-items-center"><span className={`grid size-7 place-items-center rounded-full border border-linha ${usada===c?"ring-2 ring-bordo ring-offset-2":""}`} style={{background:paletaDe(c,modo,corDaCapa).fundo}}><span className="size-3 rounded-full" style={{background:paletaDe(c,modo,corDaCapa).acento}}/></span></button>)}</div> : null}
+          {ferramenta==="cores" ? <div className="flex flex-wrap justify-center">{ordemDasCores.map(c=><button key={c} type="button" aria-pressed={usada===c} aria-label={c==="capa"?"cor da capa":CORES[c].nome} onClick={()=>setCor(c)} className="grid size-10 place-items-center"><span className={`grid size-7 place-items-center rounded-full border border-linha ${usada===c?"ring-2 ring-bordo ring-offset-2":""}`} style={{background:paletaDe(c,modo,corDaCapa).fundo}}><span className="size-3 rounded-full" style={{background:paletaDe(c,modo,corDaCapa).acento}}/></span></button>)}</div> : null}
           {ferramenta==="formato" ? <div className="space-y-2">{!ehAdesivo && <div className="grid grid-cols-2 gap-2">{FORMATOS.map(([f,n])=><button key={f} type="button" aria-pressed={formato===f} onClick={()=>setFormato(f)} className={`min-h-10 rounded-xl border text-sm ${formato===f?"border-bordo text-bordo font-semibold":"border-linha"}`}>{n}</button>)}</div>}<div className="grid grid-cols-2 gap-2">{(["claro","escuro"] as const).map(m=><button key={m} type="button" aria-pressed={modo===m} onClick={()=>setModo(m)} className={`min-h-10 rounded-xl border text-sm ${modo===m?"border-bordo text-bordo font-semibold":"border-linha"}`}>{m==="claro"?"Claro":"Escuro"}</button>)}</div></div> : null}
           {ferramenta==="editar" ? children : null}
         </section> : null}
@@ -355,7 +358,7 @@ export function Painel({ nome, versao, corInicial, corDaCapa, impedido, arrastar
       </>}
       {children}
       {mostrarCores ? <div role="group" aria-label="Cor" className="mt-2 flex flex-wrap justify-center">
-        {([...(corDaCapa ? ["capa"] : []), ...CORES_DO_TEMA, ...(ehAdesivo ? ["transparente"] : [])] as IdCor[]).map((c) => (
+        {[...ordemDasCores, ...(ehAdesivo ? ["transparente" as IdCor] : [])].map((c) => (
           <button key={c} type="button" aria-pressed={usada === c} aria-label={c === "capa" ? "cor da capa" : CORES[c].nome} title={c === "capa" ? "cor da capa" : CORES[c].nome} onClick={() => setCor(c)} className="grid size-9 place-items-center">
             <span style={{ background: c === "transparente" ? XADREZ : paletaDe(c, modo, corDaCapa).fundo }} className={`grid size-7 place-items-center rounded-full border border-black/20 ${usada === c ? "ring-2 ring-bordo ring-offset-2 ring-offset-creme" : ""}`}>
               <span style={{ background: paletaDe(c, modo, corDaCapa).acento }} className="block size-3 rounded-full" />

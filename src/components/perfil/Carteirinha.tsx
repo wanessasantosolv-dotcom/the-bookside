@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { ALTURA, Painel } from "@/components/compartilhar/Painel";
+import { CORES_DO_TEMA } from "@/components/compartilhar/paletas";
 import { coresDaCarteirinha } from "@/lib/carteirinha";
 import { ArteCarta } from "@/components/entrelinhas/Carta";
 import { nomeDaCarta, type CartaId, type Forma } from "@/lib/entrelinhas";
@@ -232,7 +233,8 @@ export function CompartilharCarteirinha({ p, usuario, historico, fechar }: { p: 
         <Painel
           nome="carteirinha"
           versao={[p.nome, p.frase, p.tema, p.capaImagem?.length, historico.livros, historico.paginas, historico.resenhas].join("|")}
-          corInicial="capa"
+          corInicial={CORES_DO_TEMA[0]}
+          capaDepoisDoBranco
           corDaCapa={coresDaCarteirinha(p.tema, false).primaria}
           escala={0.94}
           arte={({ ref, pal, formato }) => {
@@ -247,7 +249,7 @@ export function CompartilharCarteirinha({ p, usuario, historico, fechar }: { p: 
                     <div style={{ marginTop: -34, width: 68, padding: 4, borderRadius: "50%", background: c.fundo, boxSizing: "border-box" }}><Foto foto={p.foto} nome={p.nome} tamanho={60} /></div>
                     <div style={{ marginTop: 6, fontSize: story ? 27 : 23, fontWeight: 500, letterSpacing: "-.025em", lineHeight: 1.15 }}>{p.nome}</div>
                     <div style={{ fontSize: 13 }}>@{usuario}</div>
-                    {p.frase ? <div className="font-revista" style={{ marginTop: 10, fontSize: p.frase.length > 70 ? 17 : story ? 22 : 19, lineHeight: 1.3, color: c.acento }}>{p.frase}</div> : null}
+                    {p.frase ? <div style={{ fontFamily: "var(--font-sans)", marginTop: 10, fontSize: p.frase.length > 70 ? 17 : story ? 22 : 19, lineHeight: 1.3, color: c.acento }}>{p.frase}</div> : null}
                     <div style={{ marginTop: story ? 22 : 14, display: "flex" }}>
                       {indicadores(historico).map((x, i) => (
                         <div key={x.r} style={{ flex: 1, textAlign: "center", borderLeft: i ? `1px solid ${c.texto}26` : undefined }}>
