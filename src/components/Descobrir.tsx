@@ -42,12 +42,7 @@ export function Descobrir({
   const [fila, setFila] = useState<Indicacao[] | null>(null);
   useEffect(() => {
     if (fila === null && !indicacoes.carregando)
-      // começa pelos que têm sinopse (o destaque do design)
-      setFila(
-        [...indicacoes.lista].sort(
-          (a, b) => Number(!!b.sinopse) - Number(!!a.sinopse),
-        ),
-      );
+      setFila([...indicacoes.lista]);
   }, [fila, indicacoes.carregando, indicacoes.lista]);
   const [indice, setIndice] = useState(0);
   const [perguntarTermino, setPerguntarTermino] = useState(false);

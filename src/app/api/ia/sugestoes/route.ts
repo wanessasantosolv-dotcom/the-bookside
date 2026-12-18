@@ -3,7 +3,7 @@ import { groqJson } from "@/lib/ia-groq";
 /**
  * Indicações por IA (Google Gemini, plano grátis) no "descobrir".
  * A chave fica só na Vercel (GEMINI_API_KEY, sem NEXT_PUBLIC). Vão para o Google
- * só títulos e autorias de livros — nada da pessoa (nem nome, nem e-mail).
+ * títulos, autorias e sinais literários (notas, temas e sensações) — sem nome ou e-mail.
  * Só quem tem conta no app pode pedir, com limite por pessoa.
  */
 export const maxDuration = 30;
@@ -25,14 +25,9 @@ async function contaValida(req: Request) {
 const texto = (v: unknown, max: number) =>
   typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, max) : "";
 
-const SISTEMA = `Você é uma livreira brasileira que indica livros.
-Recebe livros que a pessoa amou, livros que ela não curtiu e o tipo de leitor. Use sempre o masculino ao se referir a quem lê.
-Indique 12 livros que ela provavelmente vai amar e que NÃO estejam nas listas recebidas.
-Prefira livros com edição publicada no Brasil, e dê o título como saiu no Brasil.
-Misture: alguns parecidos com os que ela ama, alguns de autoras brasileiras ou latino-americanas, e um ou dois "fora da caixa".
-Responda SÓ com JSON, sem mais nada:
-{"livros":[{"titulo":string,"autor":string,"motivo":string}]}
-"motivo": uma frase curta (até 70 caracteres), em minúsculas, dizendo por que combina com ela. Não invente livros.`;
+const SISTEMA = `Você é uma livreira brasileira especializada em afinidade literária. Recebe obras queridas, notas, temas, sensações, obras rejeitadas e preferências. Compare atmosfera, estilo narrativo, ritmo, temas e experiência emocional, não apenas gênero. Recomende 12 obras reais com edição publicada em português no Brasil, não presentes na estante nem nas listas recebidas. Priorize 8 a 9 obras semelhantes aos favoritos, 2 a 3 por temas e no máximo 1 descoberta fora da zona de conforto. Não confunda edições ou autores. Não invente livros.
+Responda só JSON: {"livros":[{"titulo":string,"autor":string,"motivo":string,"base":string,"categoria":"parecido"|"tema"|"descoberta"}]}.
+"base" é o título exato de um livro querido recebido (sem autor/nota) se a ligação for concreta, senão vazio. "motivo" é uma frase natural e específica em português, até 135 caracteres, explicando a semelhança de tema, atmosfera ou estilo. Quando a base não existir, não afirme que a pessoa leu ou gostou de uma obra. Evite elogios genéricos e spoilers.`;
 
 const modelos = () =>
   [
@@ -65,7 +60,7 @@ export async function POST(req: Request) {
   };
   const listaDe = (v: unknown, n: number) =>
     (Array.isArray(v) ? v : [])
-      .map((x) => texto(x, 120))
+      .map((x) => texto(x, 300))
       .filter(Boolean)
       .slice(0, n);
   const amados = listaDe(corpo.amados, 15);
@@ -119,13 +114,13 @@ export async function POST(req: Request) {
       const json = JSON.parse(
         bruto.slice(bruto.indexOf("{"), bruto.lastIndexOf("}") + 1),
       ) as {
-        livros?: { titulo?: unknown; autor?: unknown; motivo?: unknown }[];
+        livros?: { titulo?: unknown; autor?: unknown; motivo?: unknown; base?: unknown; categoria?: unknown }[];
       };
       const livros = (json.livros ?? [])
         .map((l) => ({
           titulo: texto(l.titulo, 160),
           autor: texto(l.autor, 120),
-          motivo: texto(l.motivo, 90),
+          motivo: texto(l.motivo, 135), base: texto(l.base, 160), categoria: texto(l.categoria, 20),
         }))
         .filter((l) => l.titulo && l.autor)
         .slice(0, 12);
@@ -140,9 +135,9 @@ export async function POST(req: Request) {
   const bruto = await groqJson(SISTEMA, pergunta, 0.9);
   if (bruto) {
     try {
-      const json = JSON.parse(bruto.slice(bruto.indexOf("{"), bruto.lastIndexOf("}") + 1)) as { livros?: { titulo?: unknown; autor?: unknown; motivo?: unknown }[] };
+      const json = JSON.parse(bruto.slice(bruto.indexOf("{"), bruto.lastIndexOf("}") + 1)) as { livros?: { titulo?: unknown; autor?: unknown; motivo?: unknown; base?: unknown; categoria?: unknown }[] };
       const livros = (json.livros ?? [])
-        .map((l) => ({ titulo: texto(l.titulo, 160), autor: texto(l.autor, 120), motivo: texto(l.motivo, 90) }))
+        .map((l) => ({ titulo: texto(l.titulo, 160), autor: texto(l.autor, 120), motivo: texto(l.motivo, 135), base: texto(l.base, 160), categoria: texto(l.categoria, 20) }))
         .filter((l) => l.titulo && l.autor)
         .slice(0, 12);
       if (livros.length) {

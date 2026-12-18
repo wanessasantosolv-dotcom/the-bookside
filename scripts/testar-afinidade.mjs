@@ -1,0 +1,18 @@
+import assert from "node:assert/strict";
+import { perfilAfinidade, ordenarAfinidade, mesmaObra, temas, gosto } from "../src/lib/afinidade-literaria.ts";
+const l=(id,titulo,autor,genero,nota,extra={})=>({id,titulo,autor,genero,nota,...extra});
+const favoritos=[l("1","Livro amado","Autora A","fantasia",5),l("2","Livro ruim","Autor B","terror",1),l("3","Genérico","Autor C","fiction",5)];
+const p=perfilAfinidade(favoritos,[],["fantasia"]);
+assert.equal(p.prioritarios[0],"fantasia");
+assert(!p.prioritarios.includes("fiction"));
+assert((p.pontos.get("terror")??0)<0);
+assert.equal(gosto({...favoritos[0],status:"abandonado"},["1"]),-4);
+assert.deepEqual(temas({categorias:["Fiction / Fantasy / General"]}).includes("fantasia"),true);
+const candidates=[{...l("a","Afinidade","Autora A","fantasia"),grupo:"parecidos",motivo:"afinidade"},{...l("b","Genérico","Outro","fiction"),grupo:"descobertas",motivo:"popular",sinopse:"sinopse"},{...l("c","Outro amado","Autor D","fantasia"),grupo:"temas",motivo:"tema"}];
+assert.equal(ordenarAfinidade(candidates,p)[0].id,"a");
+assert.equal(mesmaObra({titulo:"O livro",autor:"Maria Silva"},{titulo:"Livro",autor:"Maria Silva"}),true);
+assert.equal(mesmaObra({titulo:"O livro",autor:"Maria Silva"},{titulo:"Outro livro",autor:"Maria Silva"}),false);
+assert.equal(mesmaObra({titulo:"O livro",autor:"Maria Silva"},{titulo:"O livro",autor:"João Silva"}),false);
+const p2=perfilAfinidade(favoritos,[],["fantasia"],[l("pass","Pulou","Outro","fantasia")]);
+assert(p2.pontos.get("fantasia")<p.pontos.get("fantasia"));
+console.log("9 verificações de afinidade passaram");

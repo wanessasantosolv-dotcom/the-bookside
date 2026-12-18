@@ -1,13 +1,7 @@
 "use client";
 
-/**
- * Indicações "pra você", em português, a partir de:
- * 1. autoras que a pessoa avaliou bem (outros livros delas);
- * 2. o que está em alta no the bookside (mais gente pôs na estante nos últimos 60 dias);
- * 3. os gêneros que ela lê e marcou no perfil;
- * 4. lançamentos nesses gêneros.
- * Só edições em português, com capa, que ela ainda não tem nem já passou.
- */
+/** Curadoria pessoal: afinidade literária, autores, leitores parecidos e descobertas, com catálogo de reserva. */
+import { perfilAfinidade, ordenarAfinidade, gosto, temas, chaveTema, generico, normal, mesmaObra, type Grupo } from "@/lib/afinidade-literaria";
 import { naoLiterario } from "@/lib/descoberta-qualidade";
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -30,6 +24,8 @@ import { useEntrelinhas } from "@/lib/entrelinhas-store";
 
 export type Indicacao = LivroBusca & {
   motivo: string;
+  grupo?: Grupo;
+  afinidadeSocial?: number;
   /** em alta no the bookside: a média das notas de quem leu e quantas notas */
   notaApp?: number;
   avaliacoesApp?: number;
@@ -37,10 +33,10 @@ export type Indicacao = LivroBusca & {
   resenhaApp?: { texto: string; de: string };
 };
 
-const SESSAO = "bookside-indicacoes-v2";
+const SESSAO = "bookside-indicacoes-v3";
 const PASSADOS = "bookside-passados";
-/** todas as indicações que já vieram (para usar quando a busca falhar) */
-const POOL = "bookside-indicacoes-pool";
+/** Histórico local por conta, usado também para aprender com títulos pulados. */
+const poolDaPessoa = () => `bookside-indicacoes-pool-v3:${usePerfil.getState().usuario || "visitante"}`;
 /** capas/edições achadas para os livros da reserva */
 const RESERVA_ACHADOS = "bookside-reserva-achados";
 
@@ -61,13 +57,13 @@ function gravarJson(chave: string, valor: unknown) {
 
 function guardarNoPool(lista: Indicacao[]) {
   const vistos = new Set<string>();
-  const junto = [...lista, ...lerJson<Indicacao[]>(POOL, [])].filter((x) => {
+  const junto = [...lista, ...lerJson<Indicacao[]>(poolDaPessoa(), [])].filter((x) => {
     const k = chaveTitulo(x.titulo);
     if (vistos.has(k)) return false;
     vistos.add(k);
     return true;
   });
-  gravarJson(POOL, junto.slice(0, 250));
+  gravarJson(poolDaPessoa(), junto.slice(0, 250));
 }
 
 const slug = (t: string) =>
@@ -96,10 +92,10 @@ function montarReserva(
   ].map((r) => {
     const g = r.generos.find((x) => gs.includes(x)) ?? r.generos[0];
     const motivo = comGosto(r)
-      ? `do seu gosto · ${g}`
-      : `querido por muitos leitores · ${g}`;
+      ? `Pelo seu interesse em ${g}`
+      : `Uma descoberta da seleção Bookside`;
     const achado = achados[chaveTitulo(r.titulo)];
-    if (achado) return { ...achado, motivo };
+    if (achado) return { ...achado, motivo, grupo: comGosto(r) ? "temas" : "descobertas" };
     const id = `reserva-${slug(r.titulo)}`;
     return {
       id,
@@ -107,6 +103,7 @@ function montarReserva(
       autor: r.autor,
       cor: corDoLivro(id),
       genero: g,
+      grupo: comGosto(r) ? "temas" : "descobertas",
       motivo,
     };
   });
@@ -119,9 +116,9 @@ async function acharEdicao(l: Indicacao): Promise<Indicacao | null> {
     `intitle:"${l.titulo.split(":")[0]}" inauthor:"${sobrenome}"`,
     "pt",
   ).catch(() => [] as LivroBusca[]);
-  const x = achados.find((a) => a.capa);
+  const x = achados.find((a) => a.capa && emPortugues(a) && mesmaObra(a, l));
   if (!x) return null;
-  const pronto: Indicacao = { ...x, motivo: l.motivo };
+  const pronto: Indicacao = { ...x, motivo: l.motivo, grupo: l.grupo };
   const todos = lerJson<Record<string, Indicacao>>(RESERVA_ACHADOS, {});
   todos[chaveTitulo(l.titulo)] = pronto;
   gravarJson(RESERVA_ACHADOS, todos);
@@ -185,30 +182,13 @@ function assuntoDe(genero: string) {
   );
 }
 
-/** as autoras de quem a pessoa mais gostou (nota alta ou favoritos) */
-function autorasQueAma(livros: LivroSalvo[], favoritos: string[]) {
-  const pontos = new Map<string, number>();
-  for (const l of livros) {
-    if (!l.autor || l.autor.startsWith("autoria")) continue;
-    const p =
-      (favoritos.includes(l.id) ? 3 : 0) +
-      (l.nota && l.nota >= 4 ? l.nota - 2 : 0);
-    if (p > 0) pontos.set(l.autor, (pontos.get(l.autor) ?? 0) + p);
-  }
-  return [...pontos].sort((a, b) => b[1] - a[1]).map(([a]) => a);
-}
-
-/** os gêneros mais lidos + os marcados no perfil */
-function generosQueLe(livros: LivroSalvo[], gostos: string[]) {
-  const conta = new Map<string, number>();
-  for (const l of livros)
-    if (l.genero)
-      conta.set(
-        l.genero,
-        (conta.get(l.genero) ?? 0) + (l.status === "lido" ? 2 : 1),
-      );
-  const daEstante = [...conta].sort((a, b) => b[1] - a[1]).map(([g]) => g);
-  return [...new Set([...daEstante, ...gostos])];
+/** Gêneros preferidos, ponderados por notas e classificações manuais. */
+function generosQueLe(livros: LivroSalvo[], gostos: string[], favoritos: string[] = []) {
+  const perfil = perfilAfinidade(livros, favoritos, gostos);
+  const nomes = [...gostos, ...livros.flatMap(l => [l.classificacao?.genero, ...(l.classificacao?.secundarios ?? []), l.genero])].filter((g): g is string => !!g && !generico(g));
+  const porChave = new Map(nomes.map(g => [chaveTema(g), g.toLowerCase()]));
+  const canonicos: Record<string,string> = { "ficcao cientifica":"ficção científica", "ficcao historica":"ficção histórica", "ficcao literaria":"ficção literária", "misterio":"mistério", "classicos":"clássicos", "historias de familia":"histórias de família", "nao ficcao":"não ficção" };
+  return perfil.prioritarios.filter(g => porChave.has(g)).map(g => canonicos[g] ?? (g !== normal(porChave.get(g)!) ? g : porChave.get(g)!));
 }
 
 const sortear = <T>(l: T[]) =>
@@ -273,26 +253,30 @@ const TERMO_PT: Record<string, string> = {
   terror: "terror",
   thrillers: "thriller",
   mystery: "romance policial",
-  fiction: "romance",
+  "ficção histórica": "ficção histórica",
+  "ficção literária": "romance literário",
 };
 const termoPt = (g: string) => TERMO_PT[g.toLowerCase()] ?? g.toLowerCase();
 
-const buscarPt = (q: string, motivo: string, novos = false) =>
+const buscarPt = (q: string, motivo: string, grupo: Grupo, novos = false) =>
   livrosDoGoogle(q, "pt", undefined, {
     novos,
     inicio: novos ? 0 : Math.floor(Math.random() * 3) * 10,
   })
     .then((l) =>
-      l.filter((x) => x.capa && emPortugues(x)).map((x) => ({ ...x, motivo })),
+      l.filter((x) => x.capa && emPortugues(x)).map((x) => ({ ...x, motivo, grupo })),
     )
     .catch(() => [] as Indicacao[]);
 
-/** um gênero: pelo assunto do Google e pelo termo em português, juntos */
-const porGenero = (g: string, motivo: string, novos = false) =>
+/** Só resultados cuja classificação confirme o gênero solicitado. */
+const porGenero = (g: string, motivo: string, grupo: Grupo, novos = false) =>
   Promise.all([
-    assuntoDe(g) ? buscarPt(`subject:"${assuntoDe(g)}"`, motivo, novos) : [],
-    buscarPt(termoPt(g), motivo, novos),
-  ]).then(([a, b]) => intercalar([b, a]));
+    assuntoDe(g) ? buscarPt(`subject:"${assuntoDe(g)}"`, motivo, grupo, novos) : [],
+    buscarPt(termoPt(g), motivo, grupo, novos),
+  ]).then(([a, b]) => intercalar([b, a]).filter(l =>
+    temas(l).includes(chaveTema(g)) &&
+    (!novos || (!!l.ano && l.ano >= new Date().getFullYear() - 1 && (!l.avaliacao?.total || l.avaliacao.media >= 3.5)))
+  ));
 
 /** os mais lidos/em alta no mundo (Open Library), na edição em português */
 async function tendencias(periodo: "ano" | "mes", motivo: string) {
@@ -301,7 +285,7 @@ async function tendencias(periodo: "ano" | "mes", motivo: string) {
     if (!r.ok) return [] as Indicacao[];
     const { livros = [] } = (await r.json()) as { livros?: LivroBusca[] };
     return livros.map(
-      (l): Indicacao => ({ ...l, cor: corDoLivro(l.id), motivo }),
+      (l): Indicacao => ({ ...l, cor: corDoLivro(l.id), motivo, grupo: "descobertas" }),
     );
   } catch {
     return [] as Indicacao[];
@@ -331,30 +315,15 @@ async function sugestoesDaIA(
   livros: LivroSalvo[],
   gostos: string[],
   tipo: { id: string; nome: string } | null,
+  favoritos: string[],
 ): Promise<Indicacao[]> {
   if (!supabase) return [];
   const { data } = await supabase.auth.getSession();
   const token = data.session?.access_token;
   if (!token) return [];
-  const amados = livros
-    .filter(
-      (l) =>
-        (l.nota ?? 0) >= 4 ||
-        l.amei ||
-        l.reacao === "favoritado" ||
-        l.reacao === "adorei",
-    )
-    .slice(0, 15)
-    .map((l) => `${l.titulo} (${l.autor})`);
-  const naoCurtiu = livros
-    .filter(
-      (l) =>
-        (l.nota && l.nota <= 2) ||
-        l.reacao === "nao" ||
-        l.status === "abandonado",
-    )
-    .slice(0, 8)
-    .map((l) => `${l.titulo} (${l.autor})`);
+  const perfil = perfilAfinidade(livros, favoritos, gostos);
+  const amados = perfil.queridos.slice(0, 15).map(l => `${l.titulo} (${l.autor})${l.nota ? ` · ${l.nota} estrelas` : ""}${l.sensacoes?.length ? ` · sensações: ${l.sensacoes.slice(0,5).join(", ")}` : ""}${temas(l).length ? ` · temas: ${temas(l).slice(0,4).join(", ")}` : ""}`);
+  const naoCurtiu = livros.filter(l => gosto(l,favoritos)<0).slice(0,8).map(l => `${l.titulo} (${l.autor})`);
   const r = await fetch("/api/ia/sugestoes", {
     method: "POST",
     headers: {
@@ -365,28 +334,47 @@ async function sugestoesDaIA(
       amados,
       naoCurtiu,
       tenho: livros.slice(0, 60).map((l) => l.titulo),
-      generos: generosQueLe(livros, gostos).slice(0, 6),
+      generos: generosQueLe(livros, gostos, favoritos).slice(0, 6),
       tipo: tipo?.nome,
     }),
   });
   if (!r.ok) return [];
   const { livros: sugeridos = [] } = (await r.json()) as {
-    livros?: { titulo: string; autor: string; motivo: string }[];
+    livros?: { titulo: string; autor: string; motivo: string; base?: string; categoria?: string }[];
   };
   const achados = await Promise.all(
-    sugeridos.slice(0, 10).map((s) =>
+    sugeridos.slice(0, 12).map((s) =>
       livrosDoGoogle(
         `intitle:"${s.titulo}" inauthor:"${s.autor.split(" ").pop()}"`,
         "pt",
       )
-        .then((ls) => ls.find((x) => x.capa))
+        .then((ls) => ls.find((x) => x.capa && emPortugues(x) && mesmaObra(x, s)))
         .then((x): Indicacao | null =>
-          x ? { ...x, motivo: `✦ ia · ${s.motivo || "pelo seu gosto"}` } : null,
+          x ? { ...x, grupo: s.categoria === "descoberta" ? "descobertas" : perfil.queridos.some(l => normal(l.titulo) === normal(s.base ?? "")) ? "parecidos" : "temas", motivo: perfil.queridos.some(l => normal(l.titulo) === normal(s.base ?? "")) ? `Porque você gostou de ${s.base}: ${s.motivo || "afinidade literária sugerida pela IA"}` : s.motivo || "Sugestão da curadoria por IA" } : null,
         )
         .catch(() => null),
     ),
   );
   return achados.filter((x): x is Indicacao => !!x);
+}
+
+/** Afinidade social: pessoas seguidas com pelo menos uma obra querida em comum. */
+async function leitoresParecidos(livros: LivroSalvo[], favoritos: string[]): Promise<Indicacao[]> {
+  const queridos = livros.filter(l => gosto(l, favoritos) >= 4);
+  if (!queridos.length) return [];
+  const { estantesDasAmigas } = await import("@/lib/social");
+  const estantes = await estantesDasAmigas();
+  const lista: Indicacao[] = [];
+  for (const { livros: outros } of estantes) {
+    const bem = outros.filter(l => (l.nota ?? 0) >= 4);
+    const comuns = queridos.filter(l => bem.some(o => mesmaObra(l,o)));
+    if (!comuns.length) continue;
+    for (const l of bem) {
+      if (!l.capa || pareceIngles(l.titulo) || naoLiterario(l)) continue;
+      lista.push({ id:l.id, titulo:l.titulo, autor:l.autor, capa:l.capa, cor:corDoLivro(l.id), grupo:"leitores", afinidadeSocial: Math.min(1,comuns.length/3), motivo:`Bem avaliado por quem também gostou de ${comuns[0].titulo}` });
+    }
+  }
+  return lista;
 }
 
 async function montar(
@@ -395,39 +383,27 @@ async function montar(
   gostos: string[],
   tipo: { id: string; nome: string } | null,
 ): Promise<Indicacao[]> {
-  const autoras = autorasQueAma(livros, favoritos).slice(0, 3);
-  const generos = generosQueLe(livros, gostos).slice(0, 4);
-  const assuntos = generos.length
-    ? sortear(generos).slice(0, 2)
-    : ["romance", "suspense"];
-
+  const fora = passados();
+  const pulados = lerJson<Indicacao[]>(poolDaPessoa(), []).filter(l => fora.has(chaveTitulo(l.titulo)));
+  const perfil = perfilAfinidade(livros, favoritos, gostos, pulados);
+  const autoras = [...perfil.autores].filter(([,p])=>p>=4).sort((a,b)=>b[1]-a[1]).map(([k])=>livros.find(l=>normal(l.autor)===k)?.autor).filter((a): a is string=>!!a && !a.startsWith("autoria")).slice(0,3);
+  const assuntos = generosQueLe(livros, gostos, favoritos).slice(0,3).filter(g=>(perfil.pontos.get(chaveTema(g))??0)>0);
   const fontes = await Promise.all([
-    sugestoesDaIA(livros, gostos, tipo).catch(() => [] as Indicacao[]),
-    ...autoras.map((a) =>
-      buscarPt(`inauthor:"${a}"`, `porque você gosta de ${a}`),
-    ),
-    emAltaNoApp().catch(() => [] as Indicacao[]),
-    tendencias("mes", "em alta no mundo").then(sortear),
-    ...(tipo ? (ASSUNTOS_DO_TIPO[tipo.id] ?? []) : [])
-      .slice(0, 1)
-      .map((g) => porGenero(g, `pra ${tipo!.nome.replace(/^a /, "")} · ${g}`)),
-    // a curadoria da carta de nas entrelinhas (títulos reais, achados no catálogo)
-    ...cartaDaPessoa().flatMap((c) => CARTAS_ENTRELINHAS[c].curadoria.slice(0, 3).map((x) =>
-        livrosDoGoogle(`intitle:"${x.titulo}" inauthor:"${x.autor}"`, "pt", undefined, { inicio: 0 })
-          .then((l) => l.filter((y) => y.capa && emPortugues(y)).slice(0, 1).map((y) => ({ ...y, motivo: `pela carta ${nomeDaCarta(c, usePerfil.getState().tratamento)}` })))
-          .catch(() => [] as Indicacao[]),
-      ),
-    ),
-    ...assuntos.map((g) => porGenero(g, `do seu gosto · ${g}`)),
-    ...assuntos.slice(0, 1).map((g) => porGenero(g, `lançamento · ${g}`, true)),
-    tendencias(
-      "ano",
-      `entre os mais lidos de ${new Date().getFullYear()}`,
-    ).then(sortear),
+    sugestoesDaIA(livros, gostos, tipo, favoritos).catch(() => [] as Indicacao[]),
+    ...autoras.map(a => buscarPt(`inauthor:"${a}"`, `Mais de ${a}, um autor do seu gosto`, "autores").then(ls=>ls.filter(l=>normal(l.autor)===normal(a)))),
+    leitoresParecidos(livros,favoritos).catch(()=>[] as Indicacao[]),
+    emAltaNoApp().then(ls=>ls.map(l=>({...l,grupo:"descobertas" as const}))).catch(() => [] as Indicacao[]),
+    tendencias("mes", "Em alta no mundo").then(sortear),
+    ...(tipo ? (ASSUNTOS_DO_TIPO[tipo.id] ?? []) : []).slice(0,1).map(g => porGenero(g, `Pelo seu arquétipo · ${g}`, "temas")),
+    ...cartaDaPessoa().flatMap(c => CARTAS_ENTRELINHAS[c].curadoria.slice(0,3).map(x =>
+      livrosDoGoogle(`intitle:"${x.titulo}" inauthor:"${x.autor}"`, "pt", undefined, { inicio:0 })
+        .then(ls=>ls.filter(y=>y.capa && emPortugues(y) && mesmaObra(y,x)).slice(0,1).map(y=>({...y,grupo:"temas" as const,motivo:`Pela carta ${nomeDaCarta(c,usePerfil.getState().tratamento)}`})))
+        .catch(()=>[] as Indicacao[]))),
+    ...assuntos.map(g=>porGenero(g,`Pelo seu interesse em ${g}`,"temas")),
+    ...assuntos.slice(0,2).map(g=>porGenero(g,`Edição recente · ${g}`,"lancamentos",true)),
   ]);
-
-  // intercala as fontes, sem repetidos
-  const lista = intercalar(fontes, 30);
+  const tenho=naEstante(livros);
+  const lista=ordenarAfinidade(fontes.flat().filter(l=>l.capa && !tenho(l) && !fora.has(chaveTitulo(l.titulo)) && !naoLiterario(l)), perfil, 30);
   lembrarLivros(lista);
   return lista;
 }
@@ -437,8 +413,10 @@ let emAndamento: { assinatura: string; promessa: Promise<Indicacao[]> } | null =
 
 /** As indicações da visita (guardadas na sessão para não buscar a cada tela). */
 /** a "chave" das indicações: muda quando mudam os gostos, os favoritos ou o tipo de leitora */
-function assinaturaDasIndicacoes(e: Pick<ReturnType<typeof usePerfil.getState>, "favoritos" | "gostos" | "bookside">, carta: string, rodada = 0) {
+function assinaturaDasIndicacoes(e: Pick<ReturnType<typeof usePerfil.getState>, "favoritos" | "gostos" | "bookside" | "livros" | "usuario">, carta: string, rodada = 0) {
   return [
+    e.usuario,
+    JSON.stringify(e.livros.filter(l=>l.status==="lido" || l.status==="abandonado" || l.nota!=null || l.amei || l.reacao || e.favoritos.includes(l.id)).map(l=>[l.id,l.titulo,l.autor,l.nota,l.amei,l.reacao,l.status,l.genero,l.categorias,l.classificacao,l.sensacoes,l.recomendaria,l.releria]).sort((a,b)=>String(a[0]).localeCompare(String(b[0])))),
     (e.favoritos ?? []).join(","),
     (e.gostos ?? []).join(","),
     e.bookside?.principal ?? "",
@@ -482,6 +460,7 @@ function obterIndicacoes(assinatura: string): Promise<Indicacao[]> {
   if (pronta) return Promise.resolve(pronta);
   if (emAndamento?.assinatura === assinatura) return emAndamento.promessa;
   const e = usePerfil.getState();
+  const dono = e.usuario;
   const promessa = montar(
     e.livros,
     e.favoritos,
@@ -490,6 +469,7 @@ function obterIndicacoes(assinatura: string): Promise<Indicacao[]> {
       ? (arquetipos[e.bookside.principal as ArquetipoId] ?? null)
       : null,
   ).then((lista) => {
+    if (usePerfil.getState().usuario !== dono) return [];
     if (lista.length) guardarNoPool(lista);
     try {
       if (lista.length)
@@ -524,13 +504,16 @@ export function useIndicacoes({ mostrarReserva = false } = {}) {
   const cartaDoTeste = useEntrelinhas((s) => s.resultado?.carta);
   const carta = cartaDoPerfil ?? cartaDoTeste;
   const [rodada, setRodada] = useState(0);
-  const assinatura = assinaturaDasIndicacoes({ favoritos, gostos, bookside }, ehCarta(carta) ? carta : "", rodada);
+  const usuario = usePerfil(s=>s.usuario);
+  const assinatura = assinaturaDasIndicacoes({ favoritos, gostos, bookside, livros, usuario }, ehCarta(carta) ? carta : "", rodada);
+  const pulados = usePerfil(s=>s.passados);
   const [lista, setLista] = useState<Indicacao[] | null>(() =>
     typeof window === "undefined" ? null : guardadas(assinatura),
   );
 
   useEffect(() => {
     let vivo = true;
+    setLista(guardadas(assinatura));
     obterIndicacoes(assinatura)
       .then((l) => vivo && setLista(l))
       .catch(() => vivo && setLista([]));
@@ -551,17 +534,18 @@ export function useIndicacoes({ mostrarReserva = false } = {}) {
       vistos.add(k);
       return true;
     };
-    const daVez = (lista ?? []).filter(serve);
+    const perfil = perfilAfinidade(livros, favoritos, gostos, lerJson<Indicacao[]>(poolDaPessoa(), []).filter(l=>fora.has(chaveTitulo(l.titulo))));
+    const daVez = ordenarAfinidade(lista ?? [], perfil, 30).filter(serve);
     if (daVez.length >= 8) return daVez;
     // a busca veio fraca (sem internet, limite do Google…): completa com o que
     // já veio antes e com a reserva — o descobrir nunca fica vazio
-    const reserva = daReserva(generosQueLe(livros, gostos))
+    const antigas = ordenarAfinidade(lerJson<Indicacao[]>(poolDaPessoa(), []), perfil, 30).filter(serve);
+    const reserva = daReserva(generosQueLe(livros, gostos, favoritos))
       .map((r) => trocas[r.id] ?? r)
       .filter(serve);
-    const antigas = sortear(lerJson<Indicacao[]>(POOL, [])).filter(serve);
     return [...daVez, ...antigas.slice(0, 15), ...reserva].slice(0, 30);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [lista, tenho, trocas, rodada, mostrarReserva]);
+  }, [lista, tenho, trocas, rodada, mostrarReserva, pulados, favoritos, gostos, livros, usuario]);
 
   // os livros da reserva ganham capa e sinopse quando o catálogo responde
   useEffect(() => {

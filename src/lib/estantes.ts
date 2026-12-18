@@ -121,9 +121,11 @@ export function infoDoLivro(
 }
 
 export function estrelas(nota?: number) {
-  if (!nota) return "☆☆☆☆☆";
-  const cheias = Math.floor(nota);
-  const meia = nota - cheias >= 0.5;
+  const valor = Number(nota);
+  if (!Number.isFinite(valor) || valor <= 0) return "☆☆☆☆☆";
+  const segura = Math.min(5, valor);
+  const cheias = Math.floor(segura);
+  const meia = segura - cheias >= 0.5;
   return (
     "★".repeat(cheias) +
     (meia ? "½" : "") +

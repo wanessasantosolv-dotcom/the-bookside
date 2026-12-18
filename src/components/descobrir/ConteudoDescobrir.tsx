@@ -180,10 +180,9 @@ function UmaPorVez({ estantes }: { estantes: Awaited<ReturnType<typeof estantesD
   const [perguntarTermino, setPerguntarTermino] = useState(false);
   useEffect(() => {
     const pedidoDisponivel = pedido && indicacoes.lista.some((livro) => livro.id === pedido);
-    if (fila === null && (!indicacoes.carregando || (indicacoes.lista.length && (!pedido || pedidoDisponivel)))) {
-      // prioriza os que já têm sinopse disponível
-      const peso = (l: Indicacao) => (l.sinopse ? 1 : 0);
-      const ordenada = [...indicacoes.lista].sort((a, b) => peso(b) - peso(a));
+    if (fila === null && (!indicacoes.carregando || (pedidoDisponivel && indicacoes.lista.length))) {
+      // Mantém a ordem calculada pelo motor de afinidade.
+      const ordenada = [...indicacoes.lista];
       const i = pedido ? ordenada.findIndex((l) => l.id === pedido) : -1;
       setFila(
         i > 0
@@ -289,7 +288,7 @@ function UmaPorVez({ estantes }: { estantes: Awaited<ReturnType<typeof estantesD
       ) : livro ? (
         // a indicação vira um cartão grande, pintado com a cor da capa: é o destaque da página
         <div key={livro.id} className="mt-3 animate-subir rounded-3xl p-4 sm:p-6 lg:row-start-2 lg:grid lg:grid-cols-[104px_minmax(0,1fr)] lg:items-start lg:gap-x-4 lg:rounded-2xl lg:p-4 xl:grid-cols-[120px_minmax(0,1fr)] xl:p-5" style={{ background: `color-mix(in srgb, ${livro.cor ?? "var(--color-bordo)"} 17%, var(--color-creme-quente))` }}>
-          <p className="inline-flex max-w-full rounded-pill bg-creme/85 px-3 py-1 text-[12px] font-semibold text-bordo lg:col-span-2 lg:mb-3 lg:justify-self-start"><span className="truncate">{livro.motivo || tipos[0] || "seleção do the bookside"}</span></p>
+          <p className="flex max-w-full items-start gap-2 rounded-xl bg-creme/85 px-3 py-2 text-[12px] font-medium leading-relaxed text-bordo lg:col-span-2 lg:mb-3 lg:justify-self-start"><span aria-hidden>✦</span><span>{livro.motivo || tipos[0] || "Seleção do Bookside"}</span></p>
           <div className="mt-4 grid grid-cols-[120px_minmax(0,1fr)] items-start gap-x-4 sm:grid-cols-[170px_minmax(0,1fr)] lg:contents">
             <Link href={`/livro/${livro.id}`} className="block min-w-0 lg:col-start-1 lg:row-start-2 lg:row-end-8">
               <CapaAuto livro={livro} cor={livro.cor} className="w-full shadow-[0_18px_30px_-14px_rgba(43,20,32,.6)] [&>span:last-child]:hidden" />

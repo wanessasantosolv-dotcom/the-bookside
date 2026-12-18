@@ -82,15 +82,15 @@ function Conteudo({ nome }: { nome: string }) {
 
   const alvo = chaveTitulo(nome);
   const naEstante: LivroSalvo[] = meus.filter((l) => {
-    const a = chaveTitulo(l.autor);
-    return a === alvo || (alvo.length > 4 && (a.includes(alvo) || alvo.includes(a)));
+    const a = chaveTitulo(typeof l.autor === "string" ? l.autor : "");
+    return !!a && (a === alvo || (alvo.length > 4 && (a.includes(alvo) || alvo.includes(a))));
   });
   const titulosMeus = new Set(naEstante.map((l) => chaveTitulo(l.titulo)));
   const outros = (livros ?? []).filter(
     (l) => !titulosMeus.has(chaveTitulo(l.titulo)),
   );
   const lidos = naEstante.filter((l) => l.status === "lido");
-  const notas = lidos.map((l) => l.nota).filter((n): n is number => !!n);
+  const notas = lidos.map((l) => Number(l.nota)).filter(n => Number.isFinite(n) && n > 0 && n <= 5);
   const media = notas.length
     ? notas.reduce((t, n) => t + n, 0) / notas.length
     : null;
@@ -234,7 +234,7 @@ function Conteudo({ nome }: { nome: string }) {
                     {l.ano ?? ""}
                     {l.avaliacao?.media ? (
                       <span className="ml-1 text-bordo">
-                        ★ {l.avaliacao.media.toFixed(1).replace(".", ",")}
+                        ★ {Number(l.avaliacao.media).toFixed(1).replace(".", ",")}
                       </span>
                     ) : null}
                   </p>
@@ -255,7 +255,8 @@ function Conteudo({ nome }: { nome: string }) {
 export default function AutorPage() {
   const { nome } = useParams<{ nome: string }>();
   const hidratado = useHidratado();
-  const decodificado = decodeURIComponent(nome ?? "").trim();
+  // Next já entrega segmentos decodificados. Não decodificar novamente: nomes com "%" podem lançar URIError.
+  const decodificado = typeof nome === "string" ? nome.trim() : "";
   return (
     <AppShell aba="descobrir">
       <div className="largura-app flex flex-1 flex-col lg:bg-jornal lg:px-12 lg:py-8">
@@ -269,7 +270,7 @@ export default function AutorPage() {
               autoria
             </span>
           </header>
-          {hidratado && decodificado ? <Conteudo nome={decodificado} /> : null}
+          {hidratado && decodificado ? <Conteudo key={decodificado} nome={decodificado} /> : hidratado ? <p className="px-6 py-10 text-cinza">Não encontramos o nome do autor. <Link href="/descobrir" className="text-bordo underline">Voltar a explorar</Link></p> : null}
         </div>
       </div>
     </AppShell>
