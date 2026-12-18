@@ -17,7 +17,7 @@ export default function ErroGlobal({ error, reset }: { error: Error & { digest?:
   return (
     <TelaAviso titulo={offline ? "você está sem conexão." : "não conseguimos abrir esta tela."}
       texto={offline ? "confira sua conexão com a internet e tente novamente." : "tente novamente ou volte ao início para continuar navegando."}>
-      <Botao onClick={reset}>tentar de novo</Botao>
+      <Botao onClick={() => { if (/chunk|loading css|dynamically imported module|failed to fetch/i.test(error.message)) window.location.reload(); else reset(); }}>tentar de novo</Botao>
       <BotaoLink href="/inicio" variante="contorno">voltar ao início</BotaoLink>
     </TelaAviso>
   );

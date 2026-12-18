@@ -298,7 +298,7 @@ function PerfilDela({ usuario, onPapel }: { usuario: string; onPapel: (papel?: s
 
 export default function PerfilDeOutraPage() {
   const { usuario } = useParams<{ usuario: string }>();
-  const nomeUsuario = decodeURIComponent(usuario);
+  const nomeUsuario = usuario;
   const [fundo, setFundo] = useState<{ usuario: string; papel?: string } | null>(null);
   const onPapel = useCallback((papel?: string) => setFundo({ usuario: nomeUsuario, papel }), [nomeUsuario]);
   return (

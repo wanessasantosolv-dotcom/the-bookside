@@ -7,6 +7,38 @@ const VAZIA = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAA
 
 type Opcoes = Parameters<typeof toPng>[1];
 
+// O proxy /api/imagem distingue os livros pela query. Nunca use apenas o pathname
+// como chave de cache do html-to-image: ele faria capas diferentes parecerem iguais.
+export const OPCOES_CAPTURA = { includeQueryParams: true, cacheBust: false, imagePlaceholder: VAZIA } as const;
+
+/** Espera as capas reais e a atualização visual do componente, com limite de tempo. */
+export async function aguardarImagensDaCaptura(no: HTMLElement) {
+  const fim = Date.now() + 8000;
+  let anterior = "";
+  // Uma capa pode trocar do proxy para a URL original após o primeiro erro.
+  do {
+    const imagens = Array.from(no.querySelectorAll("img"));
+    const fontes = imagens.map(img => img.src).join("\n");
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    try {
+      await Promise.race([
+        Promise.all(imagens.map(async img => {
+          img.loading = "eager";
+          try { await img.decode(); } catch { /* a capa exibe o título se falhar */ }
+        })),
+        new Promise<void>(resolve => { timer = setTimeout(resolve, Math.max(0, fim - Date.now())); }),
+      ]);
+    } finally { clearTimeout(timer); }
+    // Dá ao React e ao navegador tempo para revelar as imagens já carregadas.
+    await new Promise<void>(resolve => {
+      const t = setTimeout(resolve, 100);
+      requestAnimationFrame(() => requestAnimationFrame(() => { clearTimeout(t); resolve(); }));
+    });
+    if (fontes === anterior && Array.from(no.querySelectorAll("img")).every(img => img.complete)) break;
+    anterior = fontes;
+  } while (Date.now() < fim);
+}
+
 /**
  * Troca cada <img> do bloco por uma cópia embutida (data:) antes de virar
  * imagem. No Safari do iPhone, sem isso as capas saem em branco: a primeira
@@ -51,11 +83,12 @@ async function embutirImagens(no: HTMLElement) {
 
 /** PNG de um bloco da página, com as capas garantidas (inclusive no iPhone) */
 export async function fotografarPng(no: HTMLElement, opcoes: Opcoes = {}) {
+  await aguardarImagensDaCaptura(no);
   const desfazer = await embutirImagens(no);
   try {
     // a primeira passada "aquece" o Safari; a segunda sai completa
-    await toPng(no, opcoes).catch(() => undefined);
-    return await toPng(no, opcoes);
+    await toPng(no, { ...opcoes, ...OPCOES_CAPTURA }).catch(() => undefined);
+    return await toPng(no, { ...opcoes, ...OPCOES_CAPTURA });
   } finally {
     desfazer();
   }
@@ -63,10 +96,11 @@ export async function fotografarPng(no: HTMLElement, opcoes: Opcoes = {}) {
 
 /** JPEG de um bloco (para o PDF), com o mesmo cuidado */
 export async function fotografarJpeg(no: HTMLElement, opcoes: Opcoes = {}) {
+  await aguardarImagensDaCaptura(no);
   const desfazer = await embutirImagens(no);
   try {
-    await toJpeg(no, opcoes).catch(() => undefined);
-    return await toJpeg(no, opcoes);
+    await toJpeg(no, { ...opcoes, ...OPCOES_CAPTURA }).catch(() => undefined);
+    return await toJpeg(no, { ...opcoes, ...OPCOES_CAPTURA });
   } finally {
     desfazer();
   }

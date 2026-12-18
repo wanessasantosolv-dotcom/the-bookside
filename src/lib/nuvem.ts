@@ -288,10 +288,12 @@ export async function carregarPerfil(user: User): Promise<Perfil> {
   if (dono !== user.id) {
     try {
       const local = pendente();
-      if (dono && local && local.usuario === dono) localStorage.setItem(`bookside-perfil-anterior-${dono}`, JSON.stringify({
-        dados: dadosDoStore(), pendente: local,
-      }));
-      localStorage.removeItem(PENDENTE);
+      if (dono && local && local.usuario === dono) {
+        localStorage.setItem(`bookside-perfil-anterior-${dono}`, JSON.stringify({
+          dados: dadosDoStore(), pendente: local,
+        }));
+        localStorage.removeItem(PENDENTE);
+      } else if (local) localStorage.removeItem(PENDENTE);
     } catch {
       // Ainda assim esconde os dados anteriores: nunca os entrega à outra conta.
       try { aplicar({ ...perfilInicial }); } catch { /* store em memória já foi limpo */ }
@@ -413,13 +415,19 @@ export function iniciarNuvem() {
   let novaSessao: ReturnType<typeof setTimeout> | undefined;
   let ativo = true;
 
-  supabase.auth.getSession().then(({ data }) => {
+  supabase.auth.getSession().then(({ data, error }) => {
     if (!ativo) return;
-    if (data.session && !contaAtual(data.session.user.id)) void carregarPerfil(data.session.user);
+    if (error && !useNuvem.getState().usuario) {
+      useNuvem.setState({ estado: "erro", erro: "não conseguimos recuperar sua sessão." });
+      return;
+    }
+    if (data.session && !contaAtual(data.session.user.id)) return carregarPerfil(data.session.user).then(() => undefined);
     else if (!data.session && !useNuvem.getState().usuario) {
       if (donoLocal()) limparSessaoLocal();
       else useNuvem.setState({ estado: "sem-conta" });
     }
+  }).catch(() => {
+    if (ativo && useNuvem.getState().estado === "carregando") useNuvem.setState({ estado: "erro", erro: "não conseguimos recuperar sua sessão." });
   });
 
   const { data: assinatura } = supabase.auth.onAuthStateChange((evento, sessao) => {

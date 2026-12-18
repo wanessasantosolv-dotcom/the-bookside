@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ToqueReact } from "react";
 import { createPortal, flushSync } from "react-dom";
 import { montarPdf, type PaginaPdf } from "@/lib/pdf-simples";
+import { aguardarImagensDaCaptura, OPCOES_CAPTURA } from "@/lib/fotografar";
 import { CapaLivro } from "@/components/CapaLivro";
 import { ADESIVOS, AdesivoJournal, WASHIS, CORES_WASHI, washiFundo } from "@/components/caderno/Adesivos";
 import { FolhaCaderno, ItemColado, JournalMiniatura, FONTE_MAO, type Contexto } from "@/components/caderno/Folha";
@@ -139,16 +140,16 @@ export function Caderno() {
   const palcoPdf = useRef<HTMLDivElement>(null);
   const gerarPdf = async () => {
     if (gerandoPdf) return;
-    setGerandoPdf(true); setImprimir(true);
+    flushSync(() => { setGerandoPdf(true); setImprimir(true); });
     try {
       await document.fonts.ready;
-      await new Promise((r) => setTimeout(r, 900));
       const { toCanvas } = await import("html-to-image");
       /* se uma imagem não carregar, entra um pixel transparente em vez de derrubar o PDF todo */
-      const PIXEL = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
-      const base = { backgroundColor: "#f8f2e6", cacheBust: false, imagePlaceholder: PIXEL } as const;
+      const base = { backgroundColor: "#f8f2e6", ...OPCOES_CAPTURA } as const;
       const paginas: PaginaPdf[] = [];
       const folhasPdf = Array.from(palcoPdf.current?.children ?? []) as HTMLElement[];
+      if (!palcoPdf.current || !folhasPdf.length) throw new Error("Nenhuma página disponível");
+      await aguardarImagensDaCaptura(palcoPdf.current);
       /* o Safari do iPhone costuma errar a primeira captura (fontes e imagens ainda não prontas): a primeira rodada só aquece */
       try { await toCanvas(folhasPdf[0], { ...base, pixelRatio: 1 }); } catch { /* aquecimento */ }
       for (const el of folhasPdf) {
@@ -189,7 +190,10 @@ export function Caderno() {
     try{
       await document.fonts.ready;
       const {toBlob}=await import("html-to-image");
-      const blob=await toBlob(el,{pixelRatio:3,backgroundColor:"#f8f2e6",cacheBust:false});
+      await aguardarImagensDaCaptura(el);
+      const opcoes = { pixelRatio: 3, backgroundColor: "#f8f2e6", ...OPCOES_CAPTURA };
+      await toBlob(el, { ...opcoes, pixelRatio: 1 }).catch(() => undefined);
+      const blob=await toBlob(el,opcoes);
       if(!blob)throw new Error("Imagem indisponível");
       const file=new File([blob],"bookside-journal-"+(i+1)+".png",{type:"image/png"});
       if(navigator.canShare?.({files:[file]})){
@@ -643,7 +647,7 @@ export function Caderno() {
   );
 }
 
-const Mini = ({ l, w }: { l: LivroSalvo; w: string }) => <CapaLivro titulo={tituloLimpo(l.titulo)} capa={l.capa} cor={corDoLivro(l.id)} className={w} />;
+const Mini = ({ l, w }: { l: LivroSalvo; w: string }) => <CapaLivro titulo={tituloLimpo(l.titulo)} capa={l.capa} cor={corDoLivro(l.id)} className={w} carregarLogo />;
 
 
 const TINTAS = ["#75132c", "#d898a9", "#c9973a", "#59634f", "#5f73ad", "#f1dfa0", "#38252c"];
