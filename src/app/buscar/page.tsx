@@ -187,8 +187,14 @@ function Busca() {
                     {ok ? <span className="font-semibold text-bordo"> · na sua estante</span> : null}
                   </small>
                 </span>
-                <svg aria-hidden viewBox="0 0 24 24" className="ml-auto size-5 flex-none text-bordo" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m9 6 6 6-6 6" /></svg>
+                {naEstante ? null : <svg aria-hidden viewBox="0 0 24 24" className="ml-auto size-5 flex-none text-bordo" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m9 6 6 6-6 6" /></svg>}
               </Link>
+              {naEstante ? (
+                <button type="button" disabled={ok} onClick={() => adicionar(l)}
+                  className={`flex h-11 flex-none items-center rounded-pill border px-3 text-[11px] font-semibold whitespace-nowrap ${ok ? "border-linha bg-linha/70 text-cinza" : "border-bordo text-bordo hover:bg-rosa-fundo"}`}>
+                  {ok ? "adicionado" : `+ ${estante.nome}`}
+                </button>
+              ) : null}
             </li>
           );
         })}
