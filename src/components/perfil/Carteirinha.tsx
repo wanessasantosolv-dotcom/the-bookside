@@ -5,7 +5,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { ALTURA, Painel } from "@/components/compartilhar/Painel";
 import { CORES_DO_TEMA } from "@/components/compartilhar/paletas";
-import { coresDaCarteirinha, tamanhoNumeroCompartilhado } from "@/lib/carteirinha";
+import { coresDaCarteirinha } from "@/lib/carteirinha";
 import { ArteCarta } from "@/components/entrelinhas/Carta";
 import { nomeDaCarta, type CartaId, type Forma } from "@/lib/entrelinhas";
 import { CapaLivro } from "@/components/CapaLivro";
@@ -271,11 +271,11 @@ export function CompartilharCarteirinha({ p, usuario, historico, fechar, convite
                     <div style={{ marginTop: 6, fontSize: story ? 27 : 23, fontWeight: 500, letterSpacing: "-.025em", lineHeight: 1.15 }}>{p.nome}</div>
                     <div style={{ fontSize: 13 }}>@{usuario}</div>
                     {p.frase ? <div style={{ fontFamily: "var(--font-sans)", marginTop: 10, fontSize: p.frase.length > 70 ? 17 : story ? 22 : 19, lineHeight: 1.3, color: c.acento }}>{p.frase}</div> : null}
-                    <div style={{ marginTop: story ? 22 : 14, display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))" }}>
+                    <div style={{ marginTop: story ? 22 : 14, display: "flex", flexWrap: "wrap", rowGap: 12, marginInline: -6 }}>
                       {indicadores(historico).map((x, i) => (
-                        <div key={x.r} style={{ minWidth: 0, boxSizing: "border-box", paddingInline: 8, textAlign: "center", borderLeft: i ? `1px solid ${c.texto}26` : undefined }}>
+                        <div key={x.r} style={{ flex: "1 0 max-content", boxSizing: "border-box", paddingInline: 8, textAlign: "center", borderLeft: i ? `1px solid ${c.texto}26` : undefined }}>
                           <div style={{ height: story ? 28 : 24, display: "flex", alignItems: "flex-end", justifyContent: "center" }}>
-                            <div className="font-revista" style={{ fontSize: tamanhoNumeroCompartilhado(x.v, story ? 28 : 24), lineHeight: 1, color: c.acento, whiteSpace: "nowrap" }}>{x.v}</div>
+                            <div className="font-revista" style={{ fontSize: story ? 28 : 24, lineHeight: 1, color: c.acento, whiteSpace: "nowrap" }}>{x.v}</div>
                           </div>
                           <div style={{ marginTop: 4, fontSize: 11, whiteSpace: "nowrap" }}>{x.r}</div>
                         </div>

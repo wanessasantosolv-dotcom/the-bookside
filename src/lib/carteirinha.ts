@@ -33,11 +33,3 @@ export function coresDaCarteirinha(tema: string | null | undefined, escuro: bool
   return { frente, verso, capa: fixo?.capa ?? misturar(frente.fundo, v.primaria, 0.28), primaria: t.claro.primaria };
 }
 
-/** A arte tem 360px; card de 308px, conteúdo de 272px e 3 colunas.
- * Reserva 8px de cada lado e 1px de divisória. Reduz só os números longos,
- * sem arredondar os valores nem depender de medição de fontes durante a exportação. */
-export function tamanhoNumeroCompartilhado(valor: string, maximo: number): number {
-  const larguraDisponivel = 272 / 3 - 16 - 1;
-  const larguraEm = [...valor].reduce((total, caractere) => total + (caractere === "." || caractere === "," ? 0.34 : 0.68), 0);
-  return larguraEm > 0 ? Math.min(maximo, Math.floor(larguraDisponivel / larguraEm)) : maximo;
-}
