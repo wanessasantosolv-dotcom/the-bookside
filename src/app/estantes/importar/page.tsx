@@ -377,9 +377,7 @@ function Andamento() {
   const importando = imp.situacao === "importando";
   return (
     <div>
-      <p className="truncate text-[13px] text-cinza">
-        {imp.origem} · {imp.arquivo}
-      </p>
+      {importando ? <p className="truncate text-[13px] text-cinza">{imp.origem} · {imp.arquivo}</p> : null}
       {importando ? (
         <>
           <Titulo nivel="tela" className="mt-1">importando seus livros</Titulo>
@@ -402,33 +400,9 @@ function Andamento() {
           </Link>
         </>
       ) : (
-        <>
-          <h1 className="mt-1 font-revista text-[32px] leading-none text-ameixa tabular-nums">
-            {r.importado} {r.importado === 1 ? "livro importado" : "livros importados"}
-          </h1>
-          <p className="mt-2 text-[14px] text-cinza">
-            {ESTANTES.filter((e) => porEstante[e.id])
-              .map((e) => `${porEstante[e.id]} ${CONTAGEM[e.id][porEstante[e.id] === 1 ? 0 : 1]}`)
-              .join(" · ")}
-            {r.mantido ? `${porEstante.lido + porEstante.quero + porEstante.lendo + porEstante.abandonado ? " · " : ""}${r.mantido} ${r.mantido === 1 ? "já estava" : "já estavam"} na estante` : ""}
-          </p>
-          <div className="mt-5 flex flex-wrap gap-2">
-            <Link href="/estantes" className={botaoLinha}>
-              Ver estantes
-            </Link>
-            {imp.antes.length ? (
-              <button
-                type="button"
-                onClick={() => {
-                  if (confirm(`Desfazer a importação? ${imp.antes.length} ${imp.antes.length === 1 ? "livro volta" : "livros voltam"} a ser como eram antes.`)) desfazer();
-                }}
-                className="inline-flex h-11 items-center px-3 text-[14px] text-cinza hover:text-bordo"
-              >
-                Desfazer importação
-              </button>
-            ) : null}
-          </div>
-        </>
+        <Concluida imp={imp} r={r} porEstante={porEstante} revisar={pendentes.length - naoAchados.length} naoAchados={naoAchados.length}
+          procurarDeNovo={() => buscarDeNovo(naoAchados.map((x) => x.chave))}
+          desfazer={imp.antes.length ? () => { if (confirm(`Desfazer a importação? ${imp.antes.length} ${imp.antes.length === 1 ? "livro volta" : "livros voltam"} a ser como eram antes.`)) desfazer(); } : undefined} />
       )}
 
       {pendentes.length && !importando ? (
@@ -437,12 +411,6 @@ function Andamento() {
             {pendentes.length} {pendentes.length === 1 ? "precisa" : "precisam"} de você
           </h2>
           <p className="mt-0.5 text-[13px] text-cinza">Não tivemos certeza da edição ou não encontramos o livro.</p>
-          {naoAchados.length ? (
-            <div className="mt-3 rounded-[14px] bg-descoberta-suave p-3 text-[13px] leading-snug text-ameixa">
-              {naoAchados.length === 1 ? "1 livro não foi achado" : `${naoAchados.length} livros não foram achados`}. Às vezes o catálogo está no limite de buscas: vale procurar de novo mais tarde.
-              <button type="button" onClick={() => buscarDeNovo(naoAchados.map((x) => x.chave))} className="mt-2 block min-h-10 rounded-full bg-bordo px-4 text-[13px] font-semibold text-creme">Procurar de novo os não achados</button>
-            </div>
-          ) : null}
           <ul className="mt-3 space-y-3">
             {pendentes.map((x) => (
               <Revisar key={x.chave} x={x} />
@@ -456,6 +424,72 @@ function Andamento() {
           {pendentes.length ? "Terminar depois e importar outro arquivo" : "Importar outro arquivo"}
         </button>
       ) : null}
+    </div>
+  );
+}
+
+
+/** cores de cada estante no anel do fim da importação */
+const COR_ESTANTE: Record<EstanteImport, string> = { lido: "#711427", quero: "#ECAABB", lendo: "#8297D1", abandonado: "#C17F41" };
+
+/** o fim da importação: um anel com o que entrou em cada estante e fitas com o que ainda falta */
+function Concluida({ imp, r, porEstante, revisar, naoAchados, procurarDeNovo, desfazer }: {
+  imp: { origem: string; arquivo?: string };
+  r: ReturnType<typeof resumo>;
+  porEstante: Record<EstanteImport, number>;
+  revisar: number;
+  naoAchados: number;
+  procurarDeNovo: () => void;
+  desfazer?: () => void;
+}) {
+  const fatias = [...ESTANTES.filter((e) => porEstante[e.id]).map((e) => ({ id: e.id as string, nome: CONTAGEM[e.id][porEstante[e.id] === 1 ? 0 : 1], n: porEstante[e.id], cor: COR_ESTANTE[e.id] })),
+    ...(r.mantido ? [{ id: "mantido", nome: r.mantido === 1 ? "já estava" : "já estavam", n: r.mantido, cor: "#C7B8AA" }] : [])];
+  const total = fatias.reduce((t, f) => t + f.n, 0);
+  let acc = 0;
+  const anel = total
+    ? `conic-gradient(${fatias.map((f) => { const de = (acc / total) * 100; acc += f.n; return `${f.cor} ${de}% ${(acc / total) * 100}%`; }).join(",")})`
+    : "conic-gradient(var(--color-linha) 0 100%)";
+  return (
+    <div>
+      <p className="truncate text-[13px] text-cinza">{imp.origem} · {imp.arquivo}</p>
+      <h1 className="mt-1 text-[30px] leading-[1.05] text-ameixa" style={{ fontFamily: "var(--font-fraunces), Georgia, serif" }}>
+        {r.importado ? <>sua estante <i>chegou</i> ✦</> : <>importação <i>concluída</i></>}
+      </h1>
+      <div className="mt-4 flex items-center gap-4 rounded-[24px] border border-linha bg-creme-quente p-4">
+        <div className="relative grid size-[118px] flex-none place-items-center rounded-full animate-[pop_.6s_ease-out_both]" style={{ background: anel }}>
+          <span className="absolute inset-[14px] rounded-full bg-creme-quente" />
+          <span className="relative text-center">
+            <b className="block text-[34px] leading-[.9] font-medium text-ameixa tabular-nums" style={{ fontFamily: "var(--font-fraunces), Georgia, serif" }}>{r.importado + r.mantido}</b>
+            <small className="text-[11px] font-semibold text-cinza">{r.importado + r.mantido === 1 ? "livro" : "livros"}</small>
+          </span>
+        </div>
+        <ul className="min-w-0 flex-1 text-[13px] text-ameixa">
+          {fatias.length ? fatias.map((f) => (
+            <li key={f.id} className={`flex items-center gap-2 border-b border-dotted border-linha py-1.5 last:border-0 ${f.id === "mantido" ? "text-cinza" : ""}`}>
+              <i className="size-[9px] flex-none rounded-full" style={{ background: f.cor }} />
+              <span className="truncate">{f.nome}</span>
+              <b className="ml-auto text-[16px] font-medium tabular-nums" style={{ fontFamily: "var(--font-fraunces), Georgia, serif" }}>{f.n}</b>
+            </li>
+          )) : <li className="py-1.5 text-cinza">nenhum livro novo entrou desta vez.</li>}
+        </ul>
+      </div>
+      {revisar ? (
+        <a href="#t-revisar" className="mt-2.5 flex items-center gap-3 rounded-[18px] bg-manteiga px-4 py-3 text-[13px] leading-snug text-[#711427]">
+          <i className="text-[24px] leading-none not-italic" style={{ fontFamily: "var(--font-fraunces), Georgia, serif" }}>{revisar}</i>
+          <span><b>{revisar === 1 ? "livro para revisar." : "livros para revisar."}</b> não tivemos certeza da edição.</span>
+        </a>
+      ) : null}
+      {naoAchados ? (
+        <div className="mt-2 flex items-center gap-3 rounded-[18px] border border-linha bg-creme-quente px-4 py-3 text-[13px] leading-snug text-ameixa">
+          <i className="text-[24px] leading-none text-cinza not-italic" style={{ fontFamily: "var(--font-fraunces), Georgia, serif" }}>{naoAchados}</i>
+          <span className="flex-1"><b>{naoAchados === 1 ? "não achado." : "não achados."}</b> o catálogo pode ter falhado.</span>
+          <button type="button" onClick={procurarDeNovo} className="min-h-9 flex-none rounded-full border border-bordo px-3 text-[12px] font-bold whitespace-nowrap text-bordo">procurar de novo</button>
+        </div>
+      ) : null}
+      <div className="mt-5 flex flex-wrap items-center gap-2">
+        <Link href="/estantes" className={botao}>ver minha estante →</Link>
+        {desfazer ? <button type="button" onClick={desfazer} className="inline-flex h-11 items-center px-3 text-[14px] text-cinza hover:text-bordo">desfazer importação</button> : null}
+      </div>
     </div>
   );
 }
