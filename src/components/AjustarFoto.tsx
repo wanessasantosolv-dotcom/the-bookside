@@ -74,6 +74,7 @@ export function AjustarFoto({ src, formato = "foto", posY = 50, onCancelar, onPr
   const QH = Math.round((QW * QH0) / QW0);
   const [img, setImg] = useState<HTMLImageElement | null>(null);
   const [erro,setErro]=useState(false);
+  const [falhaAoUsar,setFalhaAoUsar]=useState<string|null>(null);
   const [zoom, setZoom] = useState(1);
   const [fundo, setFundo] = useState<string | null>(null);
   const [pos, setPos] = useState({ x: 0, y: 0 });
@@ -174,7 +175,11 @@ export function AjustarFoto({ src, formato = "foto", posY = 50, onCancelar, onPr
   }
 
   function pronto() {
-    if (!img) return;
+    if (!img) {
+      setFalhaAoUsar("a imagem ainda está abrindo. espere um instante e toque de novo.");
+      return;
+    }
+    setFalhaAoUsar(null);
     const k = largura / img.naturalWidth; // px na tela por px da imagem
     const esquerda = QW / 2 + pos.x - largura / 2;
     const topo = QH / 2 + pos.y - altura / 2;
@@ -189,7 +194,12 @@ export function AjustarFoto({ src, formato = "foto", posY = 50, onCancelar, onPr
       const s = SW / QW;
       ctx.drawImage(img, esquerda * s, topo * s, img.naturalWidth * k * s, img.naturalHeight * k * s);
     } else ctx.drawImage(img, -esquerda / k, -topo / k, QW / k, QH / k, 0, 0, SW, SH);
-    onPronto(canvas.toDataURL("image/jpeg", qualidade), guia ? Math.round(((faixa - guia / 2) / (1 - guia)) * 100) : undefined);
+    try {
+      const dados = canvas.toDataURL("image/jpeg", qualidade);
+      onPronto(dados, guia ? Math.round(((faixa - guia / 2) / (1 - guia)) * 100) : undefined);
+    } catch {
+      setFalhaAoUsar("não deu pra salvar esta imagem. tente outra ou tente de novo.");
+    }
   }
 
   return (
@@ -287,10 +297,11 @@ export function AjustarFoto({ src, formato = "foto", posY = 50, onCancelar, onPr
           <Botao variante="contorno" className="flex-1" onClick={onCancelar}>
             Cancelar
           </Botao>
-          <Botao className="flex-1" onClick={pronto} disabled={!img}>
+          <Botao className="flex-1" onClick={pronto}>
             {formato==="capa"||formato==="clube"?"Usar capa":"Usar foto"}
           </Botao>
         </div>
+        {falhaAoUsar ? <p role="alert" className="mt-2 text-[13px] text-bordo">{falhaAoUsar}</p> : null}
       </div>
     </div>
   );
