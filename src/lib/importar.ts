@@ -1,4 +1,5 @@
 import { buscarLivros, buscarPorAutoria, traducoesDoTitulo, type LivroBusca } from "@/lib/catalogo";
+import { identificadorDeBusca } from "@/lib/catalogo-identificadores";
 import type { FormatoLivro, NotasDetalhe, Reacao } from "@/lib/perfil-store";
 
 /**
@@ -13,6 +14,7 @@ export type ItemImport = {
   autor?: string;
   /** ISBN-13 ou 10, quando o arquivo traz (Goodreads, Skoob pela extensão) */
   isbn?: string;
+  asin?: string;
   /** a estante no app de origem; sem estante = lido */
   estante?: EstanteImport;
   /** AAAA-MM-DD */
@@ -352,7 +354,9 @@ export async function acharLivro(item: ItemImport): Promise<LivroBusca[]> {
   const melhorNota = () => Math.max(0, ...[...achados.values()].map((l) => pontuar(item, l, outros, outraAutoria)));
   const bomBastante = () => melhorNota() >= (item.autor ? 15 : 10);
 
-  juntar(await comNovaTentativa(() => buscarLivros(`${item.titulo} ${item.autor ?? ""}`.trim()), []));
+  const codigo = item.isbn ?? item.asin;
+  if (codigo && identificadorDeBusca(codigo)) juntar(await comNovaTentativa(() => buscarLivros(codigo), []));
+  if (!bomBastante()) juntar(await comNovaTentativa(() => buscarLivros(`${item.titulo} ${item.autor ?? ""}`.trim()), []));
   if (!bomBastante() && item.autor) juntar(await comNovaTentativa(() => buscarPorAutoria(item.autor!), []));
   if (!bomBastante()) juntar(await comNovaTentativa(() => buscarLivros(item.titulo), []));
   if (!bomBastante()) {
@@ -392,3 +396,4 @@ export function melhorResultado(item: ItemImport, resultados: LivroBusca[]): Liv
   };
   return [...resultados].sort((a, b) => pontos(b) - pontos(a))[0];
 }
+

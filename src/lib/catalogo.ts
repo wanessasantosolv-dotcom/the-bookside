@@ -5,6 +5,7 @@ import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import { usePerfil, type LivroSalvo } from "@/lib/perfil-store";
 import { chaveTitulo } from "@/lib/chave-titulo";
+import { identificadorDeBusca, reunirEdicoes } from "@/lib/catalogo-identificadores";
 import {generosSeguros} from "@/lib/genero-seguro";
 import { corDoLivro } from "@/lib/cores";
 import { sugestoesDeLivros, type LivroCatalogo } from "@/lib/dados";
@@ -20,6 +21,7 @@ export type LivroBusca = LivroCatalogo & {
   capaGrande?: string;
   /** ISBN-13 (ou 10) da edição, quando a fonte manda */
   isbn?: string;
+  asin?: string;
   /** idioma da edição (ex.: "pt", "en") */
   idioma?: string;
   /** nota média dos leitores na fonte (Google Books ou Open Library) */
@@ -267,6 +269,15 @@ async function buscarNaOpenLibrary(
   return dados.docs.filter((d) => d.title).map(paraLivro);
 }
 
+/** Fontes complementares consultadas no servidor; falhas não derrubam as outras. */
+async function buscarNoCatalogoExtra(termo: string, signal?: AbortSignal): Promise<LivroBusca[]> {
+  const r = await fetch(`/api/catalogo-extra?q=${encodeURIComponent(termo)}`, { signal });
+  if (!r.ok) throw new Error(`catálogo complementar (${r.status})`);
+  const dados = await r.json() as { livros?: Omit<LivroBusca, "cor">[]; incompleta?: boolean };
+  if (dados.incompleta && !dados.livros?.length) throw new Error("catálogo complementar incompleto");
+  return (dados.livros ?? []).map((l) => ({ ...l, cor: corDoLivro(l.id), genero: generosSeguros(l.categorias ?? [])[0] }));
+}
+
 const chave = (l: LivroBusca) =>
   `${l.titulo} ${l.autor.split(" ").pop()}`
     .normalize("NFD")
@@ -336,23 +347,11 @@ export async function buscarLivros(
   /** chamada a cada fonte que responde, com o que já se sabe até ali (resultados aos poucos) */
   parcial?: (livros: LivroBusca[]) => void,
 ): Promise<LivroBusca[]> {
-  // ISBN colado (10 ou 13 dígitos): vai direto na edição
-  const digitos = termo.replace(/[\s-]/g, "");
-  if (/^(\d{13}|\d{9}[\dxX])$/.test(digitos)) termo = `isbn:${digitos}`;
+  const identificador = identificadorDeBusca(termo);
+  const original = termo;
+  if (identificador) termo = identificador.tipo === "isbn" ? `isbn:${identificador.valor}` : identificador.valor;
   const chegados: LivroBusca[][] = [];
-  const juntar = () => {
-    const vistos = new Map<string, LivroBusca>();
-    const porIsbn = new Map<string, string>();
-    for (const l0 of emPortuguesPrimeiro(chegados.flat())) {
-      const l = l0;
-      // a mesma edição (mesmo ISBN) ou o mesmo título e autoria contam como um livro só
-      const k = (l.isbn ? porIsbn.get(l.isbn) : undefined) ?? chave(l);
-      if (l.isbn && !porIsbn.has(l.isbn)) porIsbn.set(l.isbn, k);
-      const anterior = vistos.get(k);
-      if (!anterior || qualidadeDaEdicao(l) > qualidadeDaEdicao(anterior) + 0.5) vistos.set(k, l);
-    }
-    return [...vistos.values()];
-  };
+  const juntar = () => reunirEdicoes(emPortuguesPrimeiro(chegados.flat()), qualidadeDaEdicao);
   const fonte = (p: Promise<LivroBusca[]>) =>
     p.then((lista) => {
       chegados.push(lista);
@@ -363,21 +362,23 @@ export async function buscarLivros(
     });
   const resultados = await Promise.allSettled([
     // as edições brasileiras/portuguesas primeiro
-    fonte(volumesDoGoogle(termo, 20, signal, { lang: "pt" }).then((items) => items.map(doGoogle).filter((l): l is LivroBusca => !!l))),
-    fonte(buscarNoGoogle(termo, signal)),
-    fonte(buscarNaOpenLibrary(termo, signal)),
+    fonte(identificador?.tipo === "asin" ? Promise.resolve([]) : volumesDoGoogle(termo, 20, signal, { lang: "pt" }).then((items) => items.map(doGoogle).filter((l): l is LivroBusca => !!l))),
+    fonte(identificador?.tipo === "asin" ? Promise.resolve([]) : buscarNoGoogle(termo, signal)),
+    fonte(identificador?.tipo === "asin" ? Promise.resolve([]) : buscarNaOpenLibrary(termo, signal)),
+    fonte(buscarNoCatalogoExtra(original, signal)),
   ]);
   // título entre aspas: acha quem tem exatamente esse nome, mesmo sem a autoria na busca.
   // Só quando as outras acharam pouco, para não gastar o limite diário do Google à toa.
-  if (titularBusca(termo) && juntar().filter((l) => titulosCompativeis(l.titulo, termo)).length < 3)
+  if (!identificador && titularBusca(termo) && juntar().filter((l) => titulosCompativeis(l.titulo, termo)).length < 3)
     resultados.push(...(await Promise.allSettled([
       fonte(volumesDoGoogle(`intitle:"${termo.trim()}"`, 20, signal, { lang: "pt" }).then((items) => items.map(doGoogle).filter((l): l is LivroBusca => !!l))),
     ])));
+  if (identificador?.tipo === "asin" && resultados[3].status === "rejected") throw new Error(CATALOGO_INDISPONIVEL);
   if (resultados.every((r) => r.status === "rejected")) throw (resultados[1] as PromiseRejectedResult).reason;
   const livros = juntar();
   // o Google (onde estão as edições em português) não respondeu e nada foi achado:
   // não é "livro inexistente", é o catálogo fora do ar ou no limite de buscas do dia
-  const google = resultados.filter((_, i) => i !== 2);
+  const google = resultados.filter((_, i) => i < 2 || i >= 4);
   if (!livros.length && google.every((r) => r.status === "rejected")) throw new Error(CATALOGO_INDISPONIVEL);
   lembrar(livros);
   return livros;
@@ -1090,9 +1091,10 @@ export function relevanciaDaBusca(l: LivroBusca, termo: string, obrasDaAutoria?:
   return pontos;
 }
 
-const memoriaDeBuscas = new Map<string, LivroBusca[]>();
+const memoriaDeBuscas = new Map<string, { livros: LivroBusca[]; originais: LivroBusca[]; ate: number }>();
 
 function organizar(livros: LivroBusca[], termo: string, originais: LivroBusca[] = []): LivroBusca[] {
+  if (identificadorDeBusca(termo)) return emPortuguesPrimeiro(livros);
   // A edição original não fica escondida atrás de resultados pouco pertinentes.
   const titulosPorAutoria = new Map<string, Set<string>>();
   for (const l of livros) {
@@ -1131,14 +1133,22 @@ export async function buscaDoApp(
   /** resultados aos poucos: chamada a cada fonte que responde */
   parcial?: (livros: LivroBusca[]) => void,
 ): Promise<LivroBusca[]> {
+  // A estante da própria pessoa também pode conter obras que as fontes desconhecem.
+  // Não enviamos obras privadas nem histórico de leitura para o catálogo público.
+  const t = semAcento(termo.trim());
+  const pessoal: LivroBusca[] = !identificadorDeBusca(termo) && t ? usePerfil.getState().livros
+    .filter(l => semAcento(`${l.titulo} ${l.autor}`).includes(t))
+    .map(({ id, titulo, autor, capa, genero, paginas, ano, sinopse }) => ({ id, titulo, autor, capa, genero, paginas, ano, sinopse, cor: corDoLivro(id) })) : [];
+  const juntarPessoal = (l: LivroBusca[]) => reunirEdicoes([...pessoal, ...l], qualidadeDaEdicao);
   const memoria = memoriaDeBuscas.get(termo.trim().toLowerCase());
-  if (memoria) return memoria;
-  const livros = await buscarLivros(termo, signal, parcial ? (l) => parcial(organizar(l, termo)) : undefined);
+  if (memoria && memoria.ate > Date.now()) { const resultado = organizar(juntarPessoal(memoria.livros), termo, memoria.originais); lembrar(resultado); return resultado; }
+  if (pessoal.length) { lembrar(pessoal); parcial?.(organizar(pessoal, termo)); }
+  const livros = await buscarLivros(termo, signal, parcial ? (l) => parcial(organizar(juntarPessoal(l), termo)) : undefined).catch((e: unknown) => { if (pessoal.length && !signal?.aborted) return []; throw e; });
   signal?.throwIfAborted();
   // o título original (Wikidata, 3 chamadas) só vale a pena quando a busca direta achou pouco
   const bons = livros.filter((l) => titulosCompativeis(l.titulo, termo)).length;
   let originais: LivroBusca[] = [];
-  if (termo.trim().length >= 4 && bons < 3) {
+  if (!identificadorDeBusca(termo) && termo.trim().length >= 4 && bons < 3) {
     const alternativas = await traducoesDoTitulo(termo, signal).catch(() => []);
     signal?.throwIfAborted();
     const buscas = await Promise.allSettled(alternativas.slice(0, 2).map(async (t) => {
@@ -1148,10 +1158,10 @@ export async function buscaDoApp(
     signal?.throwIfAborted();
     originais = buscas.flatMap((b) => b.status === "fulfilled" ? b.value : []);
   }
-  const resultado = organizar(livros, termo, originais);
+  const resultado = organizar(juntarPessoal(livros), termo, reunirEdicoes(originais, qualidadeDaEdicao));
   lembrar(resultado);
   if (memoriaDeBuscas.size > 40) memoriaDeBuscas.delete(memoriaDeBuscas.keys().next().value as string);
-  memoriaDeBuscas.set(termo.trim().toLowerCase(), resultado);
+  if (livros.length || originais.length) memoriaDeBuscas.set(termo.trim().toLowerCase(), { livros, originais, ate: Date.now() + 300000 });
   return resultado;
 }
 
@@ -1205,3 +1215,4 @@ export function useBuscaLivros(termo: string, opcoes: { sugerir?: boolean } = {}
     resultados: estado === "sugestoes" ? (opcoes.sugerir === false ? [] : sugestoes) : resultados,
   };
 }
+

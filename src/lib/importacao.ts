@@ -3,6 +3,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { buscarLivros, type LivroBusca } from "@/lib/catalogo";
+import { identificadorDeBusca, isbnCanonico } from "@/lib/catalogo-identificadores";
 import { pausarCelebracoes } from "@/lib/celebrar";
 import { acharLivro, normalizar, pontuar, type EstanteImport, type ItemImport } from "@/lib/importar";
 import { usePerfil, type LivroSalvo, type StatusLivro } from "@/lib/perfil-store";
@@ -142,9 +143,10 @@ export function resumo(imp: Importacao | null) {
 
 /** o livro pedido foi achado com segurança? (ISBN igual, ou título e autoria batendo) */
 export async function buscarItem(item: ItemImport): Promise<{ certo?: LivroBusca; opcoes: LivroBusca[] }> {
-  if (item.isbn) {
-    const porIsbn = await buscarLivros(`isbn:${item.isbn}`).catch(() => [] as LivroBusca[]);
-    const igual = porIsbn.find((l) => l.isbn === item.isbn);
+  const ident = identificadorDeBusca(item.isbn ?? item.asin ?? "");
+  if (ident) {
+    const porIsbn = await buscarLivros(ident.valor).catch(() => [] as LivroBusca[]);
+    const igual = porIsbn.find((l) => ident.tipo === "asin" ? l.asin?.toUpperCase() === ident.valor : !!l.isbn && isbnCanonico(l.isbn) === isbnCanonico(ident.valor));
     if (igual) return { certo: igual, opcoes: [igual] };
   }
   const opcoes = await acharLivro(item);
@@ -241,7 +243,7 @@ export async function executarFila() {
           const { certo, opcoes } = await buscarItem(x.item).catch(() => ({ certo: undefined, opcoes: [] as LivroBusca[] }));
           const agora = useImportacao.getState();
           if (agora.atual?.id !== imp.id || agora.atual.situacao !== "importando") return;
-          if (!certo || (imp.origem === "Planilha ou lista" && !x.item.autor && !x.item.isbn)) return agora.mudarItem(x.chave, { estado: opcoes.length ? "revisar" : "nao-achado", opcoes: opcoes.slice(0, 6) });
+          if (!certo || (imp.origem === "Planilha ou lista" && !x.item.autor && !x.item.isbn && !x.item.asin)) return agora.mudarItem(x.chave, { estado: opcoes.length ? "revisar" : "nao-achado", opcoes: opcoes.slice(0, 6) });
           const r = gravarItem(x.item, certo, imp.duplicados);
           if (r.mudou) agora.guardarAntes(r.id, r.antes);
           agora.mudarItem(x.chave, { estado: r.mudou ? "importado" : "mantido", livroId: r.id, opcoes: undefined });
@@ -269,3 +271,4 @@ export function resolverItem(chave: string, escolha: LivroBusca | "como-esta" | 
   if (r.mudou) s.guardarAntes(r.id, r.antes);
   s.mudarItem(chave, { estado: r.mudou ? "importado" : "mantido", livroId: r.id, opcoes: undefined });
 }
+

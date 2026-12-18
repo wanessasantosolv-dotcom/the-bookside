@@ -7,6 +7,7 @@
  * com o DecompressionStream do navegador e o XML com o DOMParser.
  */
 import { dataDoExcel, lerData, lerAnoSolto, lerArquivo, lerDataSolta, lerLista, ordemDaColuna, type EstanteImport, type ItemImport, type OrdemData } from "@/lib/importar";
+import { identificadorDeBusca } from "@/lib/catalogo-identificadores";
 import type { FormatoLivro, Reacao } from "@/lib/perfil-store";
 
 // ───────── zip mínimo ─────────
@@ -220,6 +221,7 @@ const colunas: Record<string, string[]> = {
   /** StoryGraph: "2026/03/01-2026/03/14" (o começo vira a data de início) */
   periodo: ["dates read", "datas de leitura", "periodo de leitura"],
   isbn: ["isbn", "isbn10", "isbn 10", "isbn-10"],
+  asin: ["asin", "amazon asin", "kindle asin"],
 };
 
 /** "to-read", "quero ler", "did-not-finish"… → a estante do app */
@@ -237,6 +239,11 @@ export function lerEstante(v: string | undefined): EstanteImport | undefined {
 function limparIsbn(v: string | undefined) {
   const d = (v ?? "").replace(/[^0-9Xx]/g, "").toUpperCase();
   return d.length === 13 || d.length === 10 ? d : undefined;
+}
+
+function limparAsin(v: string | undefined) {
+  const id = identificadorDeBusca((v ?? "").replace(/[="']/g, ""));
+  return id?.tipo === "asin" ? id.valor : undefined;
 }
 
 function acharColunas(cabecalho: string[]) {
@@ -391,6 +398,7 @@ export function planilhaParaItens(linhas: string[][], opcoes: { todasEstantes?: 
       titulo: titulo.replace(/\s*\(([^)]*#\d+[^)]*)\)\s*$/, "").slice(0, 200),
       autor: de(l, "autor")?.slice(0, 200),
       isbn: limparIsbn(de(l, "isbn13")) ?? limparIsbn(de(l, "isbn")),
+      asin: limparAsin(de(l, "asin")) ?? limparAsin(de(l, "isbn")),
       estante,
       lidoEm: lerDataSolta(de(l, "lidoEm"), ordemLido),
       lidoAno: lerDataSolta(de(l, "lidoEm"), ordemLido) ? undefined : lerAnoSolto(de(l, "lidoEm")),
@@ -416,7 +424,7 @@ export function planilhaPessoal(linhas: string[][]): ItemImport[] {
   const coluna = (campo: string) => cab.findIndex(h => colunas[campo].includes(sem(h)));
   const [titulo, inicio, fim, estrelas] = ["titulo","iniciadoEm","lidoEm","nota"].map(coluna);
   if ([titulo,inicio,fim,estrelas].some(i=>i<0)) throw new Error("revisar: use as colunas título, data de início, data de fim e estrelas na primeira linha.");
-  const autor=coluna("autor"), isbn=coluna("isbn"), isbn13=coluna("isbn13");
+  const autor=coluna("autor"), isbn=coluna("isbn"), isbn13=coluna("isbn13"), asin=coluna("asin");
   const erros:string[]=[];
   const itens:ItemImport[]=[];
   const data=(v:string)=>{
@@ -438,7 +446,7 @@ export function planilhaPessoal(linhas: string[][]): ItemImport[] {
     if(iniciadoEm&&lidoEm&&iniciadoEm>lidoEm)problemas.push("início depois do fim");
     if(nota!==undefined&&(!Number.isFinite(nota)||nota<.5||nota>5))problemas.push("estrelas fora de 0,5 a 5");
     if(problemas.length){erros.push(`linha ${i+1}: ${problemas.join(", ")}`);continue;}
-    itens.push({titulo:t.slice(0,200),autor:v(autor)||undefined,isbn:limparIsbn(v(isbn13))??limparIsbn(v(isbn)),iniciadoEm,lidoEm,nota,estante:lidoEm||nota?"lido":iniciadoEm?"lendo":"quero"});
+    itens.push({titulo:t.slice(0,200),autor:v(autor)||undefined,isbn:limparIsbn(v(isbn13))??limparIsbn(v(isbn)),asin:limparAsin(v(asin))??limparAsin(v(isbn)),iniciadoEm,lidoEm,nota,estante:lidoEm||nota?"lido":iniciadoEm?"lendo":"quero"});
   }
   if(erros.length)throw new Error("revisar: "+erros.slice(0,5).join("; ")+(erros.length>5?` e mais ${erros.length-5} linha(s)`:"")+". Corrija os dados e tente novamente.");
   return itens;
@@ -531,6 +539,7 @@ export function lerTextoQualquer(conteudo: string, opcoes: { todasEstantes?: boo
           resenha: n.resenha ?? g.resenha,
           estante: n.estante ?? g.estante,
           isbn: n.isbn ?? g.isbn,
+          asin: n.asin ?? g.asin,
         };
       });
     }
@@ -552,3 +561,4 @@ export async function lerComoTexto(f: Blob): Promise<string> {
     return utf;
   }
 }
+

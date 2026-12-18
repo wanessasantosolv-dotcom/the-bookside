@@ -240,7 +240,7 @@ export async function infoNaInternet(
     }
   };
   const fonteDe = (x: LivroBusca) =>
-    x.id.startsWith("gb-") ? "Google Books" : "Open Library";
+    x.id.startsWith("gb-") ? "Google Books" : x.id.startsWith("ia-") ? "Internet Archive" : x.id.startsWith("hc-") ? "Hardcover" : x.id.startsWith("br-") ? "BrasilAPI" : "Open Library";
   for (const x of candidatos.slice(0, 6))
     await guardar(x.sinopse, fonteDe(x));
 
@@ -351,3 +351,4 @@ export async function infoNaInternet(
     passos,
   };
 }
+
