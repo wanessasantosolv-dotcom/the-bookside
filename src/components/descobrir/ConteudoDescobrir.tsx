@@ -92,10 +92,30 @@ export function ConteudoDescobrir() {
             <EmAlta />
             <ListasEmAlta />
             <ConviteEntrelinhas />
+            <DicaDoApp />
           </div>
         ) : null}
       </div>
     </div>
+  );
+}
+
+/** uma dica por dia sobre uma função do app que a pessoa pode não conhecer */
+const DICAS = [
+  { texto: "aperte e segure a capa de um livro para abrir o menu de ações: favoritar, mover de estante e mais.", rotulo: "ver minha estante", href: "/estantes" },
+  { texto: "suas estantes podem ficar na madeira: escolha o visual Móvel ou as prateleiras flutuantes.", rotulo: "ver minhas estantes", href: "/estantes" },
+  { texto: "você pode entrar em leituras juntas com outras pessoas, com vagas abertas.", rotulo: "ver leituras juntas", href: "/juntos" },
+];
+
+function DicaDoApp() {
+  const hoje = Math.floor(Date.now() / 86400000);
+  const dica = DICAS[hoje % DICAS.length];
+  return (
+    <section aria-label="dica do bookside" className="flex min-w-0 flex-col gap-2 border-y border-linha py-3">
+      <p className="font-revista text-[12px] italic text-cinza">você sabia?</p>
+      <p className="text-[14px] leading-snug text-ameixa">{dica.texto}</p>
+      <Link href={dica.href} className="self-start text-[13px] font-semibold text-bordo">{dica.rotulo} →</Link>
+    </section>
   );
 }
 
