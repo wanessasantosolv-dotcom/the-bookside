@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useSyncExternalStore } from "react";
+import { virarAnoDaMeta } from "@/lib/meta-anual";
 import { iniciarAnosDePublicacao } from "@/lib/anos-de-publicacao";
 import { iniciarCapas } from "@/lib/catalogo";
 import { iniciarSincronizacaoClubes } from "@/lib/clubes";
@@ -39,6 +40,11 @@ export function PerfilHidratacao() {
     // primeiro o que está no navegador; depois a nuvem (se houver conta) por cima
     void Promise.resolve(usePerfil.persist.rehydrate()).then(() => {
       if (!ativo) return;
+      virarAnoDaMeta();
+      // depois que a nuvem chega (e em cada volta ao app), confere a virada do ano de novo
+      const conferirAno = () => { if (document.visibilityState === "visible") virarAnoDaMeta(); };
+      document.addEventListener("visibilitychange", conferirAno);
+      const pararAno = usePerfil.subscribe((s, a) => { if (s.email !== a.email || s.metaAno !== a.metaAno) virarAnoDaMeta(); });
       const pararNuvem = iniciarNuvem();
       const pararCapas = iniciarCapas();
       const pararAnos = iniciarAnosDePublicacao();
@@ -47,6 +53,8 @@ export function PerfilHidratacao() {
       // as indicações do "descobrir" ficam prontas antes da pessoa abrir a aba
       const aquecer = setTimeout(preaquecerIndicacoes, 4000);
       parar = () => {
+        document.removeEventListener("visibilitychange", conferirAno);
+        pararAno();
         clearTimeout(aquecer);
         pararClubes();
         pararNuvem();

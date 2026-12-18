@@ -1,5 +1,6 @@
 "use client";
 
+import { metaDoAno } from "@/lib/meta-anual";
 import { BannerAno } from "@/components/retrospectiva/BannerAno";
 import { usePreparoDoAno } from "@/lib/anos-de-publicacao";
 import { diaDaData } from "@/lib/datas";
@@ -242,12 +243,14 @@ export function JornadaEmFaixas({ de, naAba = false }: { de?: { livros: LivroSal
   const hidratado = useHidratado();
   const meusLivros = usePerfil((s) => s.livros);
   const minhaMeta = usePerfil((s) => s.meta);
+  const minhasMetas = usePerfil((s) => s.metasPorAno);
   const alheia = !!de;
   const organizada = !alheia && !naAba;
   const [aba, setAba] = useState<AbaJornada>("ano");
   const edicoes = usePerfil((s) => s.edicoes);
   const livros = de ? de.livros : meusLivros;
   const meta = de ? de.meta : minhaMeta;
+  const metasPorAno = de ? undefined : minhasMetas;
   const atual = new Date().getFullYear();
   const [ano, setAno] = useState(atual);
   const concluidas = useMemo(() => leiturasConcluidas(livros), [livros]);
@@ -261,7 +264,7 @@ export function JornadaEmFaixas({ de, naAba = false }: { de?: { livros: LivroSal
     [concluidas, atual, meses],
   );
   const visivel = anos.includes(ano) ? ano : atual;
-  const n = useMemo(() => calcularNumeros(livros, visivel === atual ? meta : null, visivel), [livros, meta, visivel, atual]);
+  const n = useMemo(() => calcularNumeros(livros, visivel === atual ? meta : metaDoAno({ meta, metasPorAno }, visivel), visivel), [livros, meta, metasPorAno, visivel, atual]);
   const paises = usePaises(n.lidos);
   const generos = useGeneros(n.lidos);
   const meusCumpridos = useCumpridos(visivel, !alheia);

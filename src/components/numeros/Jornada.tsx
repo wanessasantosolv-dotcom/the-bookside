@@ -1,5 +1,6 @@
 "use client";
 
+import { metaDoAno } from "@/lib/meta-anual";
 import { Titulo } from "@/components/ui/Titulo";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
@@ -159,13 +160,13 @@ function Paises({livros}:{livros:LivroSalvo[]}){
 export function JornadaConteudo({embutida=false,extras}:{embutida?:boolean;extras?:(n:Numeros)=>ReactNode}){
   const hidratado=useHidratado();
   const modoEscuro=useModoEscuro();
-  const livros=usePerfil(s=>s.livros),meta=usePerfil(s=>s.meta),tema=usePerfil(s=>s.tema);
+  const livros=usePerfil(s=>s.livros),meta=usePerfil(s=>s.meta),metasPorAno=usePerfil(s=>s.metasPorAno),tema=usePerfil(s=>s.tema);
   const atual=new Date().getFullYear();
   const [ano,setAno]=useState(atual),[aba,setAba]=useState<Aba>("ano");
   const concluidas=useMemo(()=>leiturasConcluidas(livros),[livros]);
   const anos=useMemo(()=>[...new Set([atual,...concluidas.map(anoDe).filter(a=>Number.isInteger(a)&&a>=1900&&a<=atual)])].sort((a,b)=>b-a),[concluidas,atual]);
   const visivel=anos.includes(ano)?ano:atual;
-  const n=useMemo(()=>calcularNumeros(livros,visivel===atual?meta:null,visivel),[livros,meta,visivel,atual]);
+  const n=useMemo(()=>calcularNumeros(livros,visivel===atual?meta:metaDoAno({meta,metasPorAno},visivel),visivel),[livros,meta,metasPorAno,visivel,atual]);
   useEffect(()=>{const ler=()=>{const q=new URLSearchParams(window.location.search);const secao=q.get(embutida?"secao":"aba");setAba(secao==="destaques"||secao==="leituras"||secao==="perfil"?"destaques":"ano");const y=Number(q.get("ano"));setAno(y>=1900&&y<=atual?y:atual)};ler();window.addEventListener("popstate",ler);return()=>window.removeEventListener("popstate",ler)},[atual,embutida]);
   function trocar(a:Aba,y:number){setAba(a);setAno(y);const u=new URL(window.location.href);const chave=embutida?"secao":"aba";if(a==="ano")u.searchParams.delete(chave);else u.searchParams.set(chave,a);if(y===atual)u.searchParams.delete("ano");else u.searchParams.set("ano",String(y));window.history.replaceState(null,"",u)}
   return hidratado?<div style={estiloDoPerfil(embutida?tema:"the-original",modoEscuro)} className={`min-w-0 bg-creme text-ameixa ${embutida?"pb-6":"flex flex-1 flex-col px-4 pb-10 pt-5 sm:px-6 lg:px-10 lg:pt-8"}`}><div className="mx-auto w-full max-w-[1120px]">

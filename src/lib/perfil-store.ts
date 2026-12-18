@@ -210,7 +210,11 @@ export type Perfil = {
   /** que altura da foto da capa aparece quando a capa é mais baixa (0 topo, 50 meio, 100 base) */
   capaPosY: number;
   frase: string;
-  meta: number | null; // null = sem meta
+  meta: number | null; // null = sem meta (a do ano em curso)
+  /** o ano a que a meta acima se refere; na virada ela é guardada em metasPorAno */
+  metaAno?: number;
+  /** metas de cada ano: as passadas ficam registradas e a do ano seguinte pode ser escolhida antes */
+  metasPorAno?: Record<string, number | null>;
   tema: string;
   estante: EscolhaEstante;
   gostos: string[];

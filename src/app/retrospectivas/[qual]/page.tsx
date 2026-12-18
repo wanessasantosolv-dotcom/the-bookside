@@ -1,5 +1,6 @@
 "use client";
 
+import { metaDoAno } from "@/lib/meta-anual";
 import { useParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { AppShell } from "@/components/AppShell";
@@ -27,6 +28,7 @@ function DoMes({ chave }: { chave: string }) {
 function DoAno({ ano }: { ano: number }) {
   const livros = usePerfil((s) => s.livros);
   const meta = usePerfil((s) => s.meta);
+  const metasPorAno = usePerfil((s) => s.metasPorAno);
   const selosGuardados = usePerfil((s) => s.selosLiterarios);
   const eu = useMeuId();
   const [contagemDesafios, setContagemDesafios] = useState<{ eu: string; ano: number; qtd: number } | null>(null);
@@ -79,7 +81,7 @@ function DoAno({ ano }: { ano: number }) {
   const autoriaPronta = !aberto || !autoresDoAno || autoria?.autores === autoresDoAno;
   const livrosComAutoria = useMemo(() => livros.map((l) => ({ ...l, autoriaPais: l.autoriaPais ?? autoria?.paises[l.autor?.toLowerCase()] ?? undefined, autoriaGenero: l.autoriaGenero ?? autoria?.generos[l.autor?.toLowerCase()] ?? undefined })), [livros, autoria]);
   // a meta guardada é a do ano corrente
-  const telas = useMemo(() => (aberto && anosProntos && autoriaPronta ? telasDoAno(calcularNumeros(livrosComAutoria, ano === new Date().getFullYear() ? meta : null, ano), { ...foco, selos, desafios, autoriasAnteriores }) : []), [aberto, anosProntos, autoriaPronta, livrosComAutoria, meta, ano, foco, selos, desafios, autoriasAnteriores]);
+  const telas = useMemo(() => (aberto && anosProntos && autoriaPronta ? telasDoAno(calcularNumeros(livrosComAutoria, ano === new Date().getFullYear() ? meta : metaDoAno({ meta, metasPorAno }, ano), ano), { ...foco, selos, desafios, autoriasAnteriores }) : []), [aberto, anosProntos, autoriaPronta, livrosComAutoria, meta, metasPorAno, ano, foco, selos, desafios, autoriasAnteriores]);
   if (aberto && !(anosProntos && autoriaPronta)) return <Preparando fechar={`/journal?ano=${ano}`} feitos={preparo.feitos} total={preparo.total} abrirAssimMesmo={preparo.abrirAssimMesmo} />;
   return <Historia celestial telas={telas} nome={String(ano)} periodo={`seu ${ano}${ano === atual ? " · até agora" : ""}`} fechar={`/journal?ano=${ano}`} vazio={aberto && !anosProntos ? "preparando o seu ano…" : aberto ? `nenhuma leitura concluída em ${ano}.` : `a retrospectiva de ${ano} ainda não abriu.`} />;
 }
