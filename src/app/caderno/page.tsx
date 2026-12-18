@@ -1,5 +1,6 @@
 "use client";
 
+import type { CSSProperties } from "react";
 import { Carregamento } from "@/components/ui/EstadoVisual";
 import { AppShell } from "@/components/AppShell";
 import { Caderno } from "@/components/caderno/Caderno";
@@ -11,11 +12,10 @@ export default function CadernoPage() {
   const hidratado = useHidratado();
   const email = usePerfil((s) => s.email);
   return (
-    <AppShell aba="perfil" className="casca-caderno">
+    <AppShell aba="perfil" imersivo menuCelular={false} style={{ "--topo": "0px", "--altura-menu": "0px" } as CSSProperties}>
       <div className="flex-1 bg-[#e4e1d8]">
         {!hidratado ? <Carregamento painel texto="abrindo seu caderno…"/> : !email ? <p className="p-6 text-[14px] text-cinza">Entre na sua conta para abrir seu caderno de leitura.</p> : <Caderno />}
       </div>
     </AppShell>
   );
 }
-

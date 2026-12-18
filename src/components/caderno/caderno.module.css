@@ -1,12 +1,12 @@
 /* O caderno como objeto. Dentro da folha tudo usa cqw (1% da largura dela): a mesma folha serve na tela e no PDF. */
-.raiz{--ink:#26324f;--lw:min(calc(100cqw - 64px),calc((100dvh - var(--topo,0px) - var(--altura-menu,0px) - 276px)/1.62),460px);container-type:inline-size;position:relative;display:flex;flex-direction:column;align-items:center;min-height:calc(100dvh - var(--topo,0px) - var(--altura-menu,0px));overflow:hidden;background:#e4e1d8;color:#272725;color-scheme:light;user-select:none;-webkit-user-select:none}
+.raiz{--ink:#26324f;--lw:min(calc(100cqw - 64px),calc((100dvh - var(--topo,0px) - var(--altura-menu,0px) - 196px)/1.62),460px);container-type:inline-size;position:relative;display:flex;flex-direction:column;align-items:center;min-height:calc(100dvh - var(--topo,0px) - var(--altura-menu,0px));overflow:hidden;background:#e4e1d8;color:#272725;color-scheme:light;user-select:none;-webkit-user-select:none}
 /* o relógio do celular já é descontado pelo AppShell: aqui só a altura que sobra para o caderno */
 @media(max-width:1023.98px){.raiz{--topo:env(safe-area-inset-top,0px)}}
 .topo{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 14px 0;font-size:14px;font-weight:600;color:#75132c}
 .topo a,.topo button,.topo select{min-height:44px;padding:0 6px;background:none}
 .meio{flex:1;display:grid;place-items:center;width:100%}
 .livro{position:relative;width:calc(var(--lw)*var(--n));height:calc(var(--lw)*1.62);perspective:3400px;touch-action:pan-y;margin-right:12px}
-.livro[data-duplo="sim"]{margin-right:26px;--lw:min(calc((100cqw - 110px)/2),calc((100dvh - var(--topo,0px) - var(--altura-menu,0px) - 276px)/1.62),560px)}
+.livro[data-duplo="sim"]{margin-right:26px;--lw:min(calc((100cqw - 110px)/2),calc((100dvh - var(--topo,0px) - var(--altura-menu,0px) - 196px)/1.62),560px)}
 .capaDura{position:absolute;inset:-7px -8px -7px -14px;border-radius:5px 9px 9px 5px;box-shadow:0 2px 3px #2a0b1555,0 18px 40px #2a0b1540}
 .livro[data-duplo="sim"] .capaDura{inset:-8px -9px;border-radius:9px}
 .bloco{position:absolute;inset:0 -4px -3px 0;border-radius:2px 5px 5px 2px;background:repeating-linear-gradient(90deg,#fff9 0 1px,#cfc8b6 1px 2px)}
@@ -116,7 +116,39 @@
 .raiz.colando .meio .livro{--lw:min(calc(100cqw - 64px),calc((100cqh - 28px)/1.62),460px)}
 .raiz.colando .meio .livro[data-duplo="sim"]{--lw:min(calc((100cqw - 110px)/2),calc((100cqh - 28px)/1.62),560px)}
 
-
-.visibilidade{display:flex;align-items:center;justify-content:space-between;gap:12px;width:min(calc(100% - 28px),520px);margin:4px auto 8px;padding:9px 12px;border:1px solid #c7b9a8;border-radius:16px;background:#fffaf0;color:#4d1526;text-align:left;flex:none}
-.visibilidade strong,.visibilidade small{display:block;line-height:1.35}.visibilidade strong{font-size:14px}.visibilidade small{font-size:12px;color:#65524a;margin-top:2px}.estadoVisibilidade{border:1px solid #c7b9a8;padding:7px 10px;border-radius:99px;font-size:12px;font-weight:700;white-space:nowrap}.visibilidade[aria-checked=true] .estadoVisibilidade{background:#75132c;color:#fffaf0;border-color:#75132c}
-.capaFechada{width:min(66vw,320px,max(150px,calc((100dvh - var(--topo,0px) - var(--altura-menu,0px) - 240px)*.68)))}
+/* Modo de leitura do proprietário: uma única barra de ferramentas, sem menus soltos. */
+.raiz[data-interface="caderno"]{--lw:max(120px,min(calc(100cqw - 40px),calc((100dvh - var(--topo,0px) - 184px)/1.62),460px));}
+.raiz[data-interface="caderno"] .livro[data-duplo="sim"]{--lw:max(120px,min(calc((100cqw - 60px)/2),calc((100dvh - var(--topo,0px) - 158px)/1.62),560px))}
+.raiz[data-interface="caderno"] .livro{margin-right:0}
+.raiz[data-interface="caderno"] .meio{padding:12px 0 16px}
+.raiz[data-interface="caderno"] .topo{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding-block:4px 0;min-height:54px}
+.tituloCaderno{display:flex;align-items:baseline;justify-content:center;gap:8px;font-size:16px;font-weight:600;white-space:nowrap}
+.tituloCaderno small{font-size:12px;font-weight:500;opacity:.75}
+.espacoTopo{min-width:40px}
+.painelFerramentas{width:100%;display:flex;justify-content:center;padding:8px 14px max(14px,env(safe-area-inset-bottom));color:#75132c}
+.ferramentas{display:flex;align-items:center;gap:12px;max-width:100%;border:1px solid #d7cfc4;background:#fffaf2;border-radius:22px;padding:6px 9px;box-shadow:0 5px 18px #38252c15}
+.folhear{display:flex;align-items:center;gap:2px;min-width:138px;justify-content:space-between;padding-inline:2px}
+.folhear button{height:44px;width:40px;display:grid;place-items:center;border-radius:14px}
+.folhear button:disabled{opacity:.25}
+.folhear span{font-size:12px;white-space:nowrap;font-weight:600}
+.acoesCaderno{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;border-left:1px solid #d7cfc4;padding-left:10px}
+.acoesCaderno button{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px;min-height:55px;min-width:76px;padding:4px 8px;border-radius:15px;font-size:11px;font-weight:600;white-space:nowrap}
+.acoesCaderno button:hover,.folhear button:hover:not(:disabled){background:#ead8dc}
+.acoesCaderno .acaoPrincipal{background:#75132c;color:#fff4e5}
+.acoesCaderno .acaoPrincipal:hover{background:#5b0c21}
+@media(max-width:640px){
+  .ferramentas{width:min(100%,416px);flex-direction:column;gap:2px;padding:4px 5px 5px;border-radius:20px}
+  .folhear{width:100%;padding:0 12px;min-height:38px}
+  .folhear button{height:36px}
+  .acoesCaderno{width:100%;border-left:0;border-top:1px solid #d7cfc4;padding:5px 0 0;gap:2px}
+  .acoesCaderno button{min-width:0;min-height:52px;font-size:10px;padding:4px 2px}
+  .tituloCaderno{font-size:14px;gap:5px}
+  .raiz[data-interface="caderno"] .meio{padding-block:8px}
+}
+:global(html[data-modo=escuro]) .painelFerramentas{color:#fbdb91}
+:global(html[data-modo=escuro]) .ferramentas{background:#302820;border-color:#594a3c}
+:global(html[data-modo=escuro]) .acoesCaderno{border-color:#594a3c}
+:global(html[data-modo=escuro]) .acoesCaderno button:hover,:global(html[data-modo=escuro]) .folhear button:hover:not(:disabled){background:#493c30}
+:global(html[data-modo=escuro]) .acoesCaderno .acaoPrincipal{background:#fbdb91;color:#3b0716}
+.raiz[data-interface="caderno"].colando .meio{padding:0}
+.raiz[data-interface="caderno"].colando .livro[data-duplo="sim"]{--lw:min(calc((100cqw - 60px)/2),calc((100cqh - 28px)/1.62),560px)}

@@ -118,7 +118,7 @@ export default function CaraPage() {
 
       <section className="mt-4">
         <h2 className="font-revista text-[18px] text-bordo">o <em>tema</em></h2>
-        <p className="text-[12px] text-cinza">muda o app inteiro, não só o cartão</p>
+        <p className="text-[12px] text-cinza">muda só o cartão do seu perfil</p>
         <div role="radiogroup" aria-label="Tema do perfil" className="mt-2 grid grid-cols-4 gap-x-2.5 gap-y-2 p-[3px]">
           {TEMAS_APP.map((t) => {
             const v = t.claro;

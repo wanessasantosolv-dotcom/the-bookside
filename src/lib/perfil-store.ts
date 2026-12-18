@@ -264,7 +264,7 @@ export type Perfil = {
   estiloEstante: "auto" | "clara" | "escura" | "tema" | "minimalista";
   /** intensidade dos elementos decorativos do tema (null: a recomendada pelo tema) */
   decoracao: "minimal" | "editorial" | "expressive" | null;
-  /** as cores do tema do perfil valem para o app inteiro */
+  /** as cores do tema do perfil (só o cartão, por enquanto) */
   temaNoApp: boolean;
   /** o tema do perfil fica só no perfil (padrão: vale no app todo) — antigo; o tema do app agora é temaApp */
   temaSoNoPerfil: boolean;
