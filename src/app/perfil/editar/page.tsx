@@ -263,7 +263,7 @@ function Formulario({ inicial }: { inicial: Rascunho }) {
         <Bloco id="sec-privacidade" titulo="só seu">
           <details className="rounded-2xl border border-linha bg-creme-quente px-4 [&[open]>summary>span:last-child]:rotate-90">
             <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 py-3">
-              <span className="min-w-0 flex-1"><span className="block text-[14px] font-semibold text-ameixa">gênero, nascimento e cidade</span><span className="block text-[12.5px] text-cinza">ficam na sua conta, fora do perfil público</span></span>
+              <span className="min-w-0 flex-1"><span className="block text-[14px] font-semibold text-ameixa">dados pessoais</span><span className="block text-[12.5px] text-cinza">gênero e nascimento · ficam na sua conta, fora do perfil público</span></span>
               <span aria-hidden className="text-bordo/60 transition-transform">›</span>
             </summary>
             <div className="space-y-4 pb-4">
@@ -271,7 +271,7 @@ function Formulario({ inicial }: { inicial: Rascunho }) {
               <CartaVisivel r={r} mudar={mudar} />
             </div>
           </details>
-          {erroPessoa ? <p role="alert" ref={(el) => el?.scrollIntoView({ block: "center" })} className="mt-2 text-[13px] text-erro">não conseguimos salvar gênero, nascimento e cidade. tente salvar de novo.</p> : null}
+          {erroPessoa ? <p role="alert" ref={(el) => el?.scrollIntoView({ block: "center" })} className="mt-2 text-[13px] text-erro">não conseguimos salvar seus dados pessoais. tente salvar de novo.</p> : null}
         </Bloco>
         </div>
         </div>
