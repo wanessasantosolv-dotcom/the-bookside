@@ -121,19 +121,22 @@ function Busca() {
           autoComplete="off"
           value={busca}
           onChange={(e) => setBusca(e.target.value)}
-          className="h-12 w-full rounded-pill border border-bege bg-creme-quente pr-3.5 pl-[42px] text-[15px] outline-none placeholder:text-cinza focus:border-bordo focus:ring-1 focus:ring-bordo"
+          className="h-[52px] w-full rounded-pill border border-linha bg-creme-quente pr-12 pl-[44px] text-[15px] shadow-[0_8px_20px_-14px_#3b071655] outline-none placeholder:text-cinza focus:border-bordo focus:ring-1 focus:ring-bordo [&::-webkit-search-cancel-button]:hidden"
         />
+        {busca ? (
+          <button type="button" aria-label="limpar a busca" onClick={() => setBusca("")} className="absolute top-1/2 right-2.5 grid size-8 -translate-y-1/2 place-items-center rounded-full bg-rosa-fundo text-[13px] text-bordo">✕</button>
+        ) : null}
       </label>
 
       {naEstante ? null : (
-        <div role="group" aria-label="o que buscar" className="mt-3 flex gap-1.5">
+        <div role="group" aria-label="o que buscar" className="mt-3 flex gap-2">
           {FILTROS.map((f) => (
             <button
               key={f}
               type="button"
               aria-pressed={filtro === f}
               onClick={() => setFiltro(f)}
-              className={`flex h-9 items-center rounded-pill border px-4 text-[13px] font-semibold ${filtro === f ? "border-bordo bg-bordo text-creme" : "border-bege text-ameixa"}`}
+              className={`flex h-10 items-center rounded-pill border px-4 text-[13.5px] font-bold transition-colors ${filtro === f ? "border-bordo bg-bordo text-creme" : "border-linha bg-creme-quente text-cinza"}`}
             >
               {f}
             </button>
@@ -151,7 +154,7 @@ function Busca() {
           </Link>
         </p>
       ) : naEstante ? null : (
-        <Titulo className="mt-7 mb-1">os livros</Titulo>
+        <span className="mt-3 block" />
       )}
       <EstadoBusca
         estado={estado}
@@ -159,35 +162,49 @@ function Busca() {
         termo={busca}
         volta="/buscar"
       />
-      <ul>
-        {(estado === "carregando" || estado === "sugestoes" ? [] : ver === "tudo" ? resultados.slice(0, 5) : resultados).map((l) => {
+      <ul className="mt-2 space-y-2.5">
+        {(estado === "carregando" || estado === "sugestoes" ? [] : ver === "tudo" ? resultados.slice(0, 5) : resultados).map((l, i) => {
           const ok = hidratado && estaNaEstante(l);
+          const destaque = i === 0 && !naEstante;
+          const href = `/livro/${livroNaEstante(livros, l)?.id ?? l.id}`;
+          const idioma = l.idioma && l.idioma !== "pt" ? ({ en: "em inglês", es: "em espanhol", fr: "em francês", it: "em italiano", de: "em alemão" } as Record<string, string>)[l.idioma] ?? `em ${l.idioma}` : null;
+          const etiquetas = [ok ? "✓ na sua estante" : null, idioma, l.ano ? String(l.ano) : null, l.paginas ? `${l.paginas} págs` : null].filter((x): x is string => !!x);
+          const seta = <svg aria-hidden viewBox="0 0 24 24" className="size-5 flex-none text-bordo/70" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m9 6 6 6-6 6" /></svg>;
+          if (destaque)
+            return (
+              <li key={l.id}>
+                <Link href={href} className="relative flex items-center gap-4 rounded-[26px] bg-[linear-gradient(150deg,#F6E3B2,#FBF0D3)] p-4 text-[#711427] shadow-[0_16px_30px_-22px_#3b071688] transition-transform active:scale-[.99]">
+                  <CapaAuto livro={l} cor={l.cor} className="w-[88px] flex-none -rotate-2 [&>span:last-child]:hidden" />
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-[10px] font-extrabold tracking-[.14em] uppercase opacity-70">✦ melhor resultado</span>
+                    <span className="font-revista mt-1.5 block text-[21px] leading-[1.08]" style={{ fontFamily: "var(--font-fraunces), Georgia, serif" }}>{tituloLimpo(l.titulo)}</span>
+                    {l.autor ? <span className="mt-1 block truncate text-[12.5px] text-[#6b4a50]">{l.autor}</span> : null}
+                    {etiquetas.length ? (
+                      <span className="mt-2 flex flex-wrap gap-1.5">
+                        {etiquetas.map((t) => <span key={t} className="rounded-full bg-white/60 px-2 py-0.5 text-[11px] font-bold">{t}</span>)}
+                      </span>
+                    ) : null}
+                  </span>
+                  <svg aria-hidden viewBox="0 0 24 24" className="size-5 flex-none text-[#711427]/70" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m9 6 6 6-6 6" /></svg>
+                </Link>
+              </li>
+            );
           return (
-            <li
-              key={l.id}
-              className="flex items-center gap-3.5 border-t border-linha py-[13px]"
-            >
-              <Link
-                href={`/livro/${livroNaEstante(livros, l)?.id ?? l.id}`}
-                className="flex min-w-0 flex-1 items-center gap-3.5"
-              >
-                <CapaAuto
-                  livro={l}
-                  cor={l.cor}
-                  className="w-[52px] [&>span:last-child]:hidden"
-                />
-                <span className="min-w-0">
-                  <h3 className="font-display text-[17px] leading-[1.2] font-semibold italic">
-                    {tituloLimpo(l.titulo)}
-                  </h3>
-                  <small className="mt-1 block text-xs text-cinza">
-                    {l.autor}
-                    {l.ano ? ` · ${l.ano}` : ""}
-                    {l.paginas ? ` · ${l.paginas} págs` : ""}
-                    {ok ? <span className="font-semibold text-bordo"> · na sua estante</span> : null}
-                  </small>
+            <li key={l.id} className="flex items-center gap-3 rounded-[22px] border border-linha/70 bg-creme-quente p-3 shadow-[0_10px_22px_-18px_#3b071666]">
+              <Link href={href} className="flex min-w-0 flex-1 items-center gap-3.5">
+                <CapaAuto livro={l} cor={l.cor} className="w-[54px] flex-none [&>span:last-child]:hidden" />
+                <span className="min-w-0 flex-1">
+                  <span className="line-clamp-2 block text-[15px] leading-[1.2] font-extrabold text-ameixa">{tituloLimpo(l.titulo)}</span>
+                  {l.autor ? <span className="mt-0.5 block truncate text-[12.5px] text-cinza">{l.autor}</span> : null}
+                  {etiquetas.length ? (
+                    <span className="mt-2 flex flex-wrap gap-1.5">
+                      {etiquetas.slice(0, 2).map((t) => (
+                        <span key={t} className={`rounded-full px-2 py-0.5 text-[10.5px] font-extrabold tracking-[.04em] uppercase ${t.startsWith("✓") ? "bg-rosa-fundo text-bordo" : "border border-linha text-cinza"}`}>{t}</span>
+                      ))}
+                    </span>
+                  ) : null}
                 </span>
-                {naEstante ? null : <svg aria-hidden viewBox="0 0 24 24" className="ml-auto size-5 flex-none text-bordo" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m9 6 6 6-6 6" /></svg>}
+                {naEstante ? null : seta}
               </Link>
               {naEstante ? (
                 <button type="button" disabled={ok} onClick={() => adicionar(l)}
