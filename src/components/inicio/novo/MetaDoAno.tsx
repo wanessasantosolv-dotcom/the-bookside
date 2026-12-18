@@ -9,8 +9,8 @@ const SERIF = { fontFamily: "var(--font-fraunces), Georgia, serif" };
 
 /**
  * A meta do ano novo: na segunda quinzena de dezembro, convida a escolher a do ano
- * que vem (vale só na virada); nos primeiros dias de janeiro, se nada foi escolhido,
- * pergunta se a meta continua a mesma.
+ * que vem (vale só na virada; sem escolha, o ano começa sem meta); nos primeiros dias
+ * de janeiro, quem começou sem meta é convidado a definir uma.
  */
 export function MetaDoAno({ hoje = new Date() }: { hoje?: Date }) {
   const email = usePerfil((s) => s.email);
@@ -49,8 +49,8 @@ export function MetaDoAno({ hoje = new Date() }: { hoje?: Date }) {
         </>
       ) : (
         <>
-          <p className="mt-1.5 pr-8 text-[19px] leading-tight font-extrabold">{dezembro ? <>já quer definir sua meta de <i className="font-normal text-[#711427]" style={SERIF}>{alvo}?</i></> : <>sua meta de <i className="font-normal text-[#711427]" style={SERIF}>{alvo}</i> {meta ? `ficou em ${meta} livros` : "está em aberto"}. quer mudar?</>}</p>
-          {dezembro ? <p className="mt-1 text-[13px] opacity-75">ela só passa a valer quando o ano virar.</p> : null}
+          <p className="mt-1.5 pr-8 text-[19px] leading-tight font-extrabold">{dezembro ? <>já quer definir sua meta de <i className="font-normal text-[#711427]" style={SERIF}>{alvo}?</i></> : <>você começou <i className="font-normal text-[#711427]" style={SERIF}>{alvo}</i> sem meta. quer definir uma?</>}</p>
+          {dezembro ? <p className="mt-1 text-[13px] opacity-75">ela só passa a valer quando o ano virar. se não escolher, {alvo} começa sem meta.</p> : null}
           <div className="mt-3 flex flex-wrap gap-2">
             {metas.map((m) => (
               <button key={String(m.valor)} type="button" onClick={() => escolher(m.valor)}
@@ -58,7 +58,6 @@ export function MetaDoAno({ hoje = new Date() }: { hoje?: Date }) {
                 {m.valor ?? "sem meta"}
               </button>
             ))}
-            {!dezembro && meta ? <button type="button" onClick={() => escolher(meta)} className="h-10 rounded-full border border-[#711427]/40 px-3.5 text-[13px] font-bold text-[#711427]">manter {meta}</button> : null}
           </div>
         </>
       )}

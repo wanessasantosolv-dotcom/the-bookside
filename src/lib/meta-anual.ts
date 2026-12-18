@@ -5,7 +5,7 @@ import { usePerfil } from "@/lib/perfil-store";
 /**
  * A meta é de um ano. A do ano em curso fica em `meta`; quando o ano vira, ela é
  * guardada em `metasPorAno` e a do ano novo passa a valer (a escolhida antes, em
- * dezembro, ou a mesma do ano anterior).
+ * dezembro; sem escolha, o ano começa sem meta).
  */
 export function virarAnoDaMeta(hoje = new Date()) {
   const s = usePerfil.getState();
@@ -16,7 +16,8 @@ export function virarAnoDaMeta(hoje = new Date()) {
   if (s.metaAno > ano) return;
   const metas = { ...(s.metasPorAno ?? {}) };
   if (metas[s.metaAno] === undefined) metas[s.metaAno] = s.meta;
-  const nova = metas[ano] !== undefined ? metas[ano] : s.meta;
+  // quem não escolheu a meta do ano novo começa o ano sem meta
+  const nova = metas[ano] !== undefined ? metas[ano] : null;
   s.atualizar({ metasPorAno: metas, meta: nova, metaAno: ano });
 }
 
