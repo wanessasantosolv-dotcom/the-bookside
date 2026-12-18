@@ -577,13 +577,12 @@ export function JornadaEmFaixas({ de, naAba = false }: { de?: { livros: LivroSal
             tabIndex={-1}
             key={`${aberta.id}-${fechando}`}
             aria-label={faixaAberta.tela}
-            data-serifa={["meses", "generos", "marcantes", "formatos"].includes(faixaAberta.id) ? "" : undefined}
             style={{ "--recorte": aberta.recorte, ...(aberta.seguindo ? { "--canto": "0px", "--inicio": "var(--tela)" } : { "--inicio": aberta.id === "ano" ? "color-mix(in srgb, var(--acc, var(--color-bordo)) 12%, var(--papel, var(--color-creme)))" : "color-mix(in srgb, var(--acc, var(--color-bordo)) 6%, var(--papel, var(--color-creme)))", "--canto": "18px" }) } as CSSProperties}
             className={`absolute inset-0 flex flex-col pb-[var(--altura-menu)] outline-none! ${css.cor} ${css[faixaAberta.id]} ${fechando ? css.fecha : css.abre}`}
           >
             <div className={`flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto overscroll-contain ${fechando ? "" : css.surge}`}>
               <header data-topo-proprio className="box-content flex h-16 flex-none items-center pt-[env(safe-area-inset-top)] pr-2 pl-5 lg:box-border lg:h-20 lg:px-10 lg:pt-0">
-                <h2 className="min-w-0 flex-1 font-revista text-[30px] leading-tight font-light tracking-[-.02em] lg:text-[38px]">{faixaAberta.tela}</h2>
+                <h2 className="min-w-0 flex-1 text-[24px] leading-tight font-bold tracking-[-.03em] lg:text-[32px]">{faixaAberta.tela}</h2>
                 {n.total && !alheia ? ([["compartilhar", "M12 15V3m0 0L7.5 7.5M12 3l4.5 4.5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"], ["corrigir", "M4 20h4L19 9l-4-4L4 16v4Zm9-13 4 4"]] as const).filter(([p]) => temImagem || p !== "compartilhar").map(([p, d]) => (
                   // no celular só o ícone; no computador, com o nome
                   <button key={p} type="button" aria-label={p} onClick={() => setPainel(p)} className="flex h-11 min-w-11 flex-none items-center justify-center gap-2 text-[15px] font-semibold lg:px-3">
