@@ -320,15 +320,12 @@ test("acervo não repete o mesmo livro nas prateleiras em casa e emprestados", (
 });
 
 
-test("carteirinha compartilhada preserva espaço nas divisórias para números grandes", () => {
-  const { tamanhoNumeroCompartilhado } = require("../src/lib/carteirinha.ts");
-  for (const maximo of [28, 24]) {
-    assert.equal(tamanhoNumeroCompartilhado("164", maximo), maximo);
-    assert.equal(tamanhoNumeroCompartilhado("32", maximo), maximo);
-    assert.ok(tamanhoNumeroCompartilhado("42.922", maximo) < maximo);
-    for (const numero of ["42.922", "999.999", "1.234.567", "123.456.789"]) {
-      const larguraEm = [...numero].reduce((total, c) => total + (c === "." ? 0.34 : 0.68), 0);
-      assert.ok(tamanhoNumeroCompartilhado(numero, maximo) * larguraEm <= 272 / 3 - 17);
-    }
-  }
+test("carteirinha compartilhada conserva o tamanho dos números e ajusta as colunas", () => {
+  const fonte = require("node:fs").readFileSync(require("node:path").resolve(__dirname, "../src/components/perfil/Carteirinha.tsx"), "utf8");
+  const arte = fonte.slice(fonte.indexOf("export function CompartilharCarteirinha"));
+  assert.match(arte, /flex: "1 0 max-content"/);
+  assert.match(arte, /paddingInline: 8/);
+  assert.match(arte, /flexWrap: "wrap"/);
+  assert.match(arte, /fontSize: story \? 28 : 24, lineHeight: 1, color: c.acento, whiteSpace: "nowrap"/);
+  assert.doesNotMatch(arte, /tamanhoNumeroCompartilhado/);
 });
