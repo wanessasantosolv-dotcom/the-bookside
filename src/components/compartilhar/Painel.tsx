@@ -39,7 +39,7 @@ const opcao = (on: boolean) => `min-h-11 text-[15px] font-semibold decoration-2 
  * A prévia, as cores e os botões de qualquer arte. A imagem é feita antes do
  * toque: o iPhone só abre o compartilhar se a resposta for imediata.
  */
-export function Painel({ nome, versao, corInicial, corDaCapa, capaDepoisDoBranco = false, impedido, arrastar, escala = 1, mostrarCores = true, modoInicial = "claro", permitirCopiar = false, naPagina, miniaturas = false, compacto = false, adesivo, topo, children, arte, slides, atual, escolher }: {
+export function Painel({ nome, versao, corInicial, corDaCapa, capaDepoisDoBranco = false, mensagem, impedido, arrastar, escala = 1, mostrarCores = true, modoInicial = "claro", permitirCopiar = false, naPagina, miniaturas = false, compacto = false, adesivo, topo, children, arte, slides, atual, escolher }: {
   /** nome do arquivo */
   nome: string;
   /** muda quando o conteúdo da arte muda */
@@ -49,6 +49,8 @@ export function Painel({ nome, versao, corInicial, corDaCapa, capaDepoisDoBranco
   corDaCapa?: string | null;
   /** a cor da capa (ou do tema) vem logo depois do branco, não em primeiro */
   capaDepoisDoBranco?: boolean;
+  /** texto (com link) que vai junto com a imagem no compartilhar */
+  mensagem?: string;
   /** por que ainda não dá para gerar (ex.: falta a foto) */
   impedido?: string;
   /** passar o dedo na prévia: 1 = próximo, -1 = anterior */
@@ -133,7 +135,7 @@ export function Painel({ nome, versao, corInicial, corDaCapa, capaDepoisDoBranco
     if (!imagem) return;
     setAviso("");
     try {
-      await navigator.share({ files: [imagem.arquivo] });
+      await navigator.share(mensagem ? { files: [imagem.arquivo], text: mensagem } : { files: [imagem.arquivo] });
     } catch (e) {
       if ((e as Error).name !== "AbortError") setAviso("Não deu para abrir o compartilhar. Salve a imagem e poste por lá.");
     }

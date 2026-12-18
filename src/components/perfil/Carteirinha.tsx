@@ -208,8 +208,20 @@ export function Carteirinha({ p, escuro, proprio, sub, citacao, dados, historico
 }
 
 /** a carteirinha como imagem, para o story ou o post */
-export function CompartilharCarteirinha({ p, usuario, historico, fechar }: { p: Pessoa; usuario: string; historico: Historico; fechar: () => void }) {
+export function CompartilharCarteirinha({ p, usuario, historico, fechar, convite = false }: { p: Pessoa; usuario: string; historico: Historico; fechar: () => void; /** a carteirinha como convite para o app, com texto e link */ convite?: boolean }) {
   const caixa = useRef<HTMLDivElement>(null);
+  const [copiado, setCopiado] = useState(false);
+  const link = typeof window === "undefined" ? "" : `${window.location.origin}/u/${usuario}`;
+  const mensagem = `vem ler comigo no bookside! me segue lá: @${usuario} ${link}`;
+  async function copiarConvite() {
+    try {
+      await navigator.clipboard.writeText(mensagem);
+      setCopiado(true);
+      setTimeout(() => setCopiado(false), 2000);
+    } catch {
+      /* sem permissão para copiar */
+    }
+  }
   useEffect(() => {
     const antes = document.activeElement as HTMLElement | null;
     caixa.current?.focus({ preventScroll: true });
@@ -227,10 +239,18 @@ export function CompartilharCarteirinha({ p, usuario, historico, fechar }: { p: 
       <button type="button" aria-label="Fechar compartilhar" tabIndex={-1} onClick={fechar} className="absolute inset-0 bg-black/40" />
       <div ref={caixa} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Compartilhar a carteirinha" className="relative flex max-h-full w-full animate-subir flex-col overflow-y-auto rounded-t-3xl bg-creme px-5 pb-[env(safe-area-inset-bottom)] text-ameixa outline-none lg:h-full lg:max-w-[440px] lg:rounded-none">
         <header className="flex flex-none items-center justify-between gap-3 pt-2">
-          <h2 className="text-[22px] font-bold tracking-[-.02em]">compartilhar</h2>
+          <h2 className="text-[22px] font-bold tracking-[-.02em]">{convite ? "convidar alguém" : "compartilhar"}</h2>
           <button type="button" onClick={fechar} className="min-h-11 text-[15px] font-semibold text-bordo">fechar</button>
         </header>
+        {convite ? (
+          <div className="mt-2 rounded-2xl border border-linha bg-creme-quente p-3.5">
+            <p className="text-[13px] leading-snug text-cinza">a sua carteirinha vai como imagem, junto com este recado:</p>
+            <p className="mt-1.5 text-[14px] leading-snug">vem ler comigo no bookside! me segue lá: <b className="text-bordo">@{usuario}</b> <span className="break-all text-bordo underline">{link}</span></p>
+            <button type="button" onClick={copiarConvite} className="mt-2.5 min-h-10 w-full rounded-full border border-linha text-[14px] font-semibold text-bordo">{copiado ? "recado copiado ✓" : "copiar só o recado com o link"}</button>
+          </div>
+        ) : null}
         <Painel
+          mensagem={convite ? mensagem : undefined}
           nome="carteirinha"
           versao={[p.nome, p.frase, p.tema, p.capaImagem?.length, historico.livros, historico.paginas, historico.resenhas].join("|")}
           corInicial={CORES_DO_TEMA[0]}
