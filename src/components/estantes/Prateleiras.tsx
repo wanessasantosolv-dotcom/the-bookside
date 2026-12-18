@@ -29,7 +29,7 @@ function gruposMistos(livros: LivroSalvo[], altura: number, limite: number, comp
       }
     }
     const capa = composicao==="capas" || composicao==="mista" && i % 7 === 1;
-    itens.push({ tipo: capa ? "capa" : "lombada", livros: [livro], largura: capa ? Math.ceil(altura * .66) : medidasDaLombada(livro, altura).w });
+    itens.push({ tipo: capa ? "capa" : "lombada", livros: [livro], largura: capa ? Math.ceil(altura * 2 / 3) : medidasDaLombada(livro, altura).w });
     i++;
   }
 
@@ -66,7 +66,7 @@ export function PrateleirasArrumadas({ livros, altura, acabamento, composicao, m
   const gap = composicao==="capas" ? (largura >= 640 ? 16 : 8) : GAP_MISTO;
   // no celular, com capas, a altura se ajusta à largura medida de verdade (móvel incluso): a prateleira fecha com 4 ou 5 capas, sem sobra do lado
   const n = largura >= 400 ? 5 : 4;
-  const alt = largura && largura < 640 && composicao==="capas" ? Math.floor((limite - (n - 1) * gap - 2) / n / 0.665) : altura;
+  const alt = largura && largura < 640 && composicao==="capas" ? Math.floor((limite - (n - 1) * gap - 2) / n / (2 / 3)) : altura;
   const filas = largura ? gruposMistos(livros, alt, limite, composicao, gap) : [];
   return <div ref={ref} className={movel?"min-w-0 space-y-3":"min-w-0 space-y-7 sm:space-y-10"}>
     {filas.map((fila, k) => <div key={k} className="min-w-0">
@@ -86,7 +86,7 @@ export function PrateleirasArrumadas({ livros, altura, acabamento, composicao, m
                 </li>;
               })}
             </ul>
-          </li> : <li key={i} className="flex-none">
+          </li> : <li key={i} className="flex-none" style={{ width: g.largura }}>
             <Link {...segurar(l)} href={`/livro/${l.id}`} title={tituloLimpo(l.titulo)} aria-label={`${tituloLimpo(l.titulo)}, de ${l.autor}`} className="relative block origin-bottom rounded-sm transition-transform hover:-translate-y-1 focus-visible:outline-offset-2 motion-reduce:transition-none">
               {g.tipo === "capa" ? <><MarcaLido titulo={tituloLimpo(l.titulo)} /><CapaDoLivro livro={l} altura={alt} className="mx-auto !max-w-full" /></> : <Lombada livro={l} altura={altura} />}
             </Link>

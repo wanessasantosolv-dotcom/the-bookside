@@ -1,0 +1,10 @@
+import assert from "node:assert/strict";
+import { capaIndisponivel } from "../src/lib/validar-capa.ts";
+assert(capaIndisponivel("https://m.media-amazon.com/images/I/test.jpg",150,100));
+assert(capaIndisponivel("https://images-na.ssl-images-amazon.com/images/I/test.jpg",300,200));
+assert(capaIndisponivel("https://example.com/no-image.png",100,150));
+assert(capaIndisponivel("https://covers.openlibrary.org/b/id/1-M.jpg",1,1));
+assert(!capaIndisponivel("https://m.media-amazon.com/images/I/book.jpg",200,300));
+assert(!capaIndisponivel("https://example.com/cover.jpg",300,200));
+assert(!capaIndisponivel("data:image/png;base64,AA",100,150));
+console.log("7 verificações de capas passaram");

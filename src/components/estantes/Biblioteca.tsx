@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { corDoLivro } from "@/lib/cores";
 import { useCapaDoLivro } from "@/lib/catalogo";
+import { capaIndisponivel } from "@/lib/validar-capa";
 import { tintaSobre, useCorDaCapa } from "@/lib/corDaCapa";
 import { estrelas } from "@/lib/estantes";
 import type { LivroSalvo, StatusLivro } from "@/lib/perfil-store";
@@ -126,7 +127,7 @@ export function PrateleiraMadeira({ className = "" }: { className?: string }) {
 
 // ───────── capa (BookCover) ─────────
 
-/** capa real na proporção original (altura fixa, largura natural); sem capa, um bloco tipográfico neutro */
+/** A caixa tem a mesma proporção usada no cálculo das fileiras, independentemente da imagem. */
 export function CapaDoLivro({
   livro,
   altura,
@@ -137,32 +138,41 @@ export function CapaDoLivro({
   className?: string;
 }) {
   const [falhou, setFalhou] = useState<string[]>([]);
+  const [carregada, setCarregada] = useState<string>();
   const capa = useCapaDoLivro(livro, falhou);
-  if (capa) {
-    return (
-      // eslint-disable-next-line @next/next/no-img-element
-      <img
-        key={capa}
-        src={capa}
-        alt=""
-        loading="lazy"
-        decoding="async"
-        onError={() => setFalhou(v => v.includes(capa) ? v : [...v, capa])}
-        onLoad={e => { if (e.currentTarget.naturalWidth < 20 || e.currentTarget.naturalHeight < 20) setFalhou(v => v.includes(capa) ? v : [...v, capa]); }}
-        style={{ height: altura, maxWidth: altura * 0.82, minWidth: altura * 0.5 }}
-        className={`block w-auto rounded-[2px] object-contain object-bottom shadow-[2px_3px_6px_-2px_rgba(59,37,27,.35)] ${className}`}
-      />
-    );
-  }
+  const marcarFalha = (url: string) => setFalhou(v => v.includes(url) ? v : [...v, url]);
+  const pronta = !!capa && carregada === capa && !falhou.includes(capa);
   return (
     <span
-      style={{ height: altura, width: altura * 0.66, background: corDoLivro(livro.id) }}
-      className={`flex flex-none flex-col justify-between overflow-hidden rounded-[2px] p-2 text-left text-creme shadow-[inset_3px_0_0_rgba(0,0,0,.12),2px_3px_6px_-2px_rgba(59,37,27,.35)] ${className}`}
+      style={{ height: altura, background: pronta ? "transparent" : corDoLivro(livro.id) }}
+      className={`relative inline-flex aspect-[2/3] w-auto min-w-0 max-w-full flex-none flex-col justify-between overflow-hidden rounded-[2px] text-left text-creme shadow-[2px_3px_6px_-2px_rgba(59,37,27,.35)] ${className}`}
     >
-      <span className="line-clamp-5 font-display text-[clamp(10px,1.1vw,14px)] leading-tight font-semibold break-words">
-        {tituloLimpo(livro.titulo)}
+      <span className={`absolute inset-0 flex flex-col justify-between p-2 ${pronta ? "invisible" : ""}`}>
+        <span className="line-clamp-5 font-display text-[clamp(10px,1.1vw,14px)] leading-tight font-semibold break-words">{tituloLimpo(livro.titulo)}</span>
+        <span className="line-clamp-2 text-[9px] leading-tight opacity-80">{livro.autor}</span>
       </span>
-      <span className="line-clamp-2 text-[9px] leading-tight opacity-80">{livro.autor}</span>
+      {capa ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          key={capa}
+          src={capa}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          ref={el => {
+            if (el?.complete) {
+              const invalida = capaIndisponivel(capa, el.naturalWidth, el.naturalHeight);
+              if (invalida || carregada !== capa) queueMicrotask(() => invalida ? marcarFalha(capa) : setCarregada(capa));
+            }
+          }}
+          onError={() => marcarFalha(capa)}
+          onLoad={e => {
+            if (capaIndisponivel(capa, e.currentTarget.naturalWidth, e.currentTarget.naturalHeight)) marcarFalha(capa);
+            else setCarregada(capa);
+          }}
+          className={`absolute inset-0 block size-full object-contain object-bottom ${pronta ? "opacity-100" : "opacity-0"}`}
+        />
+      ) : null}
     </span>
   );
 }

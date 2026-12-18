@@ -1,5 +1,6 @@
 "use client";
 
+import { capaIndisponivel } from "@/lib/validar-capa";
 import { tituloLimpo } from "@/lib/titulo-limpo";
 import { useState } from "react";
 
@@ -58,14 +59,17 @@ export function CapaLivro({
         <img
           ref={(el) => {
             /* imagem que já veio do cache antes de o React ligar o onLoad não avisa: confere aqui */
-            if (el && el.complete && el.naturalWidth >= 20 && carregada !== src) queueMicrotask(() => setCarregada(src));
+            if (el && el.complete && src) {
+              const invalida = capaIndisponivel(capa ?? src, el.naturalWidth, el.naturalHeight);
+              if (invalida || carregada !== src) queueMicrotask(() => invalida ? falha() : setCarregada(src));
+            }
           }}
           src={src}
           alt=""
           loading={carregarLogo ? "eager" : "lazy"}
           decoding="async"
           onLoad={(e) => {
-            if (e.currentTarget.naturalWidth < 20 || e.currentTarget.naturalHeight < 20) falha();
+            if (capaIndisponivel(capa ?? src ?? "", e.currentTarget.naturalWidth, e.currentTarget.naturalHeight)) falha();
             else setCarregada(src);
           }}
           onError={falha}

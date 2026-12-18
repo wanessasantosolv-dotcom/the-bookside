@@ -5,6 +5,7 @@ import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import { usePerfil, type LivroSalvo } from "@/lib/perfil-store";
 import { chaveTitulo } from "@/lib/chave-titulo";
+import { capaIndisponivel } from "@/lib/validar-capa";
 import { identificadorDeBusca, reunirEdicoes } from "@/lib/catalogo-identificadores";
 import {generosSeguros} from "@/lib/genero-seguro";
 import { corDoLivro } from "@/lib/cores";
@@ -648,7 +649,7 @@ export async function pareceCapa(url: string): Promise<boolean> {
     }
   }
   const { naturalWidth: w, naturalHeight: h } = img;
-  if (w < 40 || h < 40) return false;
+  if (w < 40 || h < 40 || capaIndisponivel(url, w, h)) return false;
   const proporcao = h / w;
   if (proporcao < 1.15 || proporcao > 2.05) return false;
   // Capas claras são edições válidas; não confundir a cor da capa com ausência de imagem.
