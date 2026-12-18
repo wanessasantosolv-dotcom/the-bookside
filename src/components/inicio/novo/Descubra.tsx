@@ -118,6 +118,26 @@ const DESAFIOS: Item = {
   ),
 };
 
+/** uma dica por dia sobre uma função do app que a pessoa pode não conhecer */
+const DICAS = [
+  { texto: "aperte e segure a capa de um livro para abrir o menu de ações: favoritar, mover de estante e mais.", cta: "ver minha estante", href: "/estantes" },
+  { texto: "suas estantes podem ser vistas como Móvel ou prateleiras flutuantes.", cta: "ver minhas estantes", href: "/estantes" },
+  { texto: "você pode entrar em leituras juntas com outras pessoas, com vagas abertas.", cta: "ver leituras juntas", href: "/juntos" },
+];
+
+function itemDica(): Item {
+  const d = DICAS[Math.floor(Date.now() / 86400000) % DICAS.length];
+  return {
+    id: "dica", href: d.href, titulo: "você sabia?", texto: d.texto, cta: d.cta,
+    fundo: "linear-gradient(160deg,#ECAABB,#F6D4DC)", claro: true,
+    arte: (
+      <div className="flex h-full w-full items-center justify-center">
+        <span className="font-revista text-[96px] leading-none text-bordo/80 italic">?</span>
+      </div>
+    ),
+  };
+}
+
 const ITENS: Item[] = [
   {
     id: "foco", href: "/foco", titulo: "Leia em modo foco", texto: "Cronômetro, mascote e silêncio: o tempo da sessão fica registrado.", cta: "começar a ler",
@@ -268,8 +288,8 @@ export function Descubra({ className = "" }: { className?: string }) {
   } : CARTA;
   const poucos = livros.length < 4;
   // claros e escuros se alternam, e cores parecidas (o azul da jornada e o índigo do ritmo, os vinhos) ficam longe
-  const ORDEM = ["importar", "carta", "foco", "jornada", "comunidade", "livreiro", "caderno", "ritmo", "exemplar", "publica", "desafios", "juntos"];
-  const lista = [...(poucos ? [IMPORTAR] : []), carta, ...ITENS, RITMO, ...(semDesafioAtivo ? [DESAFIOS] : [])]
+  const ORDEM = ["importar", "carta", "foco", "jornada", "comunidade", "livreiro", "caderno", "dica", "ritmo", "exemplar", "publica", "desafios", "juntos"];
+  const lista = [...(poucos ? [IMPORTAR] : []), carta, ...ITENS, itemDica(), RITMO, ...(semDesafioAtivo ? [DESAFIOS] : [])]
     .filter((i) => !fechados.includes(i.id))
     .sort((x, y) => (ORDEM.indexOf(x.id) + 1 || 99) - (ORDEM.indexOf(y.id) + 1 || 99));
   if (!lista.length) return null;
