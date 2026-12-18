@@ -52,7 +52,7 @@ export function AppShell({
           </Link>
           <AlternarAparencia className="grid size-11 place-items-center rounded-full hover:bg-papel" />
         </div>}
-        <div className="flex flex-1 flex-col">{children}</div>
+        <div data-conteudo-app className="flex flex-1 flex-col">{children}</div>
         {/* respiro do tamanho do menu, para o fim da página não ficar escondido atrás dele */}
         {!imersivo && <div aria-hidden data-espaco-menu className={`h-[var(--altura-menu)] flex-none ${menuCelular ? "" : "hidden lg:block"}`} />}
       </main>
@@ -90,3 +90,4 @@ export function TelaApp({ aba, children }: { aba: Aba; children: ReactNode }) {
     </AppShell>
   );
 }
+

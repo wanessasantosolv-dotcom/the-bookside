@@ -1,5 +1,5 @@
 import { diaDaData } from "@/lib/datas";
-import { concluidasNoAno, leiturasConcluidas, registrosUnicos } from "@/lib/leituras";
+import { concluidasNoAno, fimDaLeitura, leiturasConcluidas, registrosUnicos } from "@/lib/leituras";
 import { diasDeLeitura, generoDoLivro, paginasDoLivro } from "@/lib/numeros";
 import type { LivroSalvo, Perfil } from "@/lib/perfil-store";
 
@@ -20,106 +20,219 @@ type Entrada = {
   paises?: Record<string, { nome: string } | null>;
   /** leituras juntas terminadas (só no próprio perfil) */
   juntas?: number;
+  /** Uma entrada por leitura conjunta concluída, inclusive quando o livro se repete. */
+  livrosJuntos?: LivroSalvo[];
   social?: { clubes: number; criados: number; coreads: number };
-  perfil?: Pick<Perfil, "favoritos" | "estantesProprias" | "bookside" | "gostos" | "caderno">;
+  perfil?: Pick<Perfil, "favoritos" | "estantesProprias" | "bookside" | "gostos" | "caderno"> & Partial<Pick<Perfil, "cartaLiteraria" | "metaAno" | "metasPorAno">>;
 };
+
+const normalizar = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim().replace(/\s+/g, " ");
+const chaveAutor = (l: LivroSalvo) => l.autor?.trim().toLowerCase().replace(/\s+/g, " ") ?? "";
+const genero = (l: LivroSalvo) => normalizar(generoDoLivro(l) ?? "");
+const generoEspecifico = (l: LivroSalvo) => !["","ficcao geral","literatura"].includes(genero(l));
+const gruposGenero: Record<string,string[]> = {
+  fantasia: ["fantasia","fantasia epica","fantasia urbana","fantasia sombria"],
+  romance: ["romance","comedia romantica","romance historico","romance paranormal","romance sombrio","romance contemporaneo","chick lit","romance bissexual","romance gay","romance safico"],
+  "ficcao cientifica": ["ficcao cientifica","space opera","cyberpunk","ficcao distopica"],
+  poesia: ["poesia","poesia brasileira"],
+  biografia: ["biografia","autobiografia"],
+  suspense: ["suspense","suspense psicologico","misterio","policial","crime"],
+};
+const pertenceGenero = (l: LivroSalvo, g: string) => (gruposGenero[g] ?? [g]).includes(genero(l));
+let nomesPaises: Map<string,string> | undefined;
+function codigoPaisPorNome(nome: string) {
+  if (!nomesPaises) {
+    nomesPaises = new Map();
+    const nomes = [new Intl.DisplayNames(["pt-BR"], {type:"region",fallback:"none"}), new Intl.DisplayNames(["en"], {type:"region",fallback:"none"})];
+    for (const a of "ABCDEFGHIJKLMNOPQRSTUVWXYZ") for (const b of "ABCDEFGHIJKLMNOPQRSTUVWXYZ") {
+      const codigo = a+b;
+      if (codigo === "ZZ") continue;
+      for (const idioma of nomes) { const nome = idioma.of(codigo); if (nome) nomesPaises.set(normalizar(nome),codigo); }
+    }
+  }
+  return nomesPaises.get(nome);
+}
+const paginasValidas = (l: LivroSalvo) => {
+  const p = paginasDoLivro(l);
+  return typeof p === "number" && Number.isSafeInteger(p) && p > 0 ? p : 0;
+};
+const minutosValidos = (n?: number) => typeof n === "number" && Number.isFinite(n) && n > 0 ? n : 0;
+const minutosFoco = (l: LivroSalvo) => (l.sessoes ?? []).reduce((t, s) => t + minutosValidos(s.minutos), 0);
+function trechosValidos(l: LivroSalvo) {
+  const trechos = (l.trechos ?? []).filter(t => t.texto?.trim());
+  const citacao = l.citacao?.trim();
+  return trechos.length + Number(!!citacao && !trechos.some(t => normalizar(t.texto) === normalizar(citacao)));
+}
+function diaValido(d?: string): d is string {
+  if (!d || !/^\d{4}-\d{2}-\d{2}$/.test(d)) return false;
+  const t = Date.parse(d);
+  return Number.isFinite(t) && new Date(t).toISOString().slice(0,10) === d;
+}
+function diasDeRegistro(l: LivroSalvo): string[] {
+  const fim = l.status === "lido" ? fimDaLeitura(l) : undefined;
+  return [...(l.diasLeitura ?? []), ...(l.sessoes ?? []).map(s => diaDaData(s.em))]
+    .filter((d): d is string => diaValido(d) && (!fim || d <= fim));
+}
+function diasDeIntervalo(inicio?: string, fim?: string) {
+  const a = diaDaData(inicio), b = diaDaData(fim);
+  return diaValido(a) && diaValido(b) ? (Date.parse(b) - Date.parse(a)) / 864e5 : -1;
+}
+function esperouNaEstante(l: LivroSalvo) {
+  const hs = l.historicoStatus ?? [];
+  return hs.some((h,i) => h.para === "lendo" && h.de === "quero" && hs[i-1]?.para === "quero" &&
+    diasDeIntervalo(hs[i-1].em, h.em) >= 365 && hs.slice(i+1).some(t => t.para === "lido"));
+}
+function reencontrou(l: LivroSalvo) {
+  const ls = [...(l.releituras ?? []), ...(l.status === "lido" ? [l] : [])];
+  return ls.some((r,i) => i > 0 && !ls[i-1].lidoSoAno && !ls[i-1].lidoSoMes &&
+    diasDeIntervalo(ls[i-1].lidoEm, r.iniciadoEm) >= 365);
+}
+
+/** Dias da(s) maior(es) sequência(s); empates incluem os registros de todos os períodos. */
+function recordeDeSequencia(livros: LivroSalvo[]) {
+  const lista = [...new Set(registrosUnicos(livros).flatMap(diasDeRegistro))].sort();
+  let maior = 0, antes = 0, inicio = 0;
+  let recordes: [number, number][] = [];
+  for (let i = 0; i < lista.length; i++) {
+    const [a, m, dd] = lista[i].split("-").map(Number);
+    const t = Date.UTC(a, m - 1, dd);
+    if (t - antes !== 864e5) inicio = i;
+    antes = t;
+    const tamanho = i - inicio + 1;
+    if (tamanho > maior) { maior = tamanho; recordes = [[inicio, i]]; }
+    else if (tamanho === maior) recordes.push([inicio, i]);
+  }
+  return { maior, dias: new Set(recordes.flatMap(([i, f]) => lista.slice(i, f + 1))) };
+}
 
 /** o maior número de dias seguidos com leitura registrada */
 export function maiorSequencia(livros: LivroSalvo[]) {
-  const dias = new Set<string>();
-  for (const l of registrosUnicos(livros)) {
-    for (const d of l.diasLeitura ?? []) dias.add(d);
-    for (const s of l.sessoes ?? []) {
-      const d = diaDaData(s.em);
-      if (d) dias.add(d);
-    }
-  }
-  const lista = [...dias].sort();
-  let maior = 0, atual = 0, antes = 0;
-  for (const d of lista) {
-    const [a, m, dd] = d.split("-").map(Number);
-    const t = Date.UTC(a, m - 1, dd);
-    atual = t - antes === 864e5 ? atual + 1 : 1;
-    antes = t;
-    if (atual > maior) maior = atual;
-  }
-  return maior;
+  return recordeDeSequencia(livros).maior;
 }
 
-export type SeloLiterario = { id: string; nome: string; categoria: string; alvo: number; valor: number; livros: { id: string; titulo: string; autor: string; capa?: string }[] };
-export function calcularSelosLiterarios({ livros, meta, perfil, juntas, social }: Entrada): SeloLiterario[] {
+export type LivroDoSelo = {
+  id: string; titulo: string; autor: string; capa?: string;
+  /** Mesmo número usado no cálculo, com a origem explícita para auditar edições. */
+  paginas?: number; origemPaginas?: "estante" | "catalogo";
+  detalhe?: string;
+};
+export type SeloLiterario = { id: string; nome: string; categoria: string; alvo: number; valor: number; livros: LivroDoSelo[]; referencias?: LivroDoSelo[]; formatos?: Record<"fisico" | "ebook" | "audio", number> };
+
+function livrosConsiderados(fontes: LivroSalvo[], seloId: string): LivroDoSelo[] {
+  const grupos = new Map<string, LivroSalvo[]>();
+  for (const l of fontes) grupos.set(l.id, [...(grupos.get(l.id) ?? []), l]);
+  const serie = serieDe(seloId);
+  return [...grupos.values()].map(registros => {
+    const l = registros[0];
+    const paginas = paginasValidas(l);
+    const n = registros.length;
+    const repeticoes = Math.max(0, (l.releituras?.length ?? 0) + Number(l.status === "lido") - 1);
+    let detalhe: string | undefined;
+    if (serie === "paginas") detalhe = `${registros.reduce((t, x) => t + paginasValidas(x), 0).toLocaleString("pt-BR")} páginas contabilizadas`;
+    else if (serie === "releituras") detalhe = `${repeticoes} ${repeticoes === 1 ? "releitura" : "releituras"}`;
+    else if (serie === "trechos") detalhe = `${trechosValidos(l)} trechos guardados`;
+    else if (serie === "foco") detalhe = `${minutosFoco(l).toLocaleString("pt-BR")} min em foco`;
+    else if (serie === "horas-audio") detalhe = `${minutosValidos(l.minutosOuvidos).toLocaleString("pt-BR")} min ouvidos`;
+    else if (serie === "maratona") { const dias = diasDeLeitura(l); if (dias != null) detalhe = `${dias} ${dias === 1 ? "dia" : "dias"} de leitura`; }
+    else if (serie === "generos") detalhe = generoDoLivro(l) ?? undefined;
+    else if (["paises", "brasileiros", "latinoamericanos", "africa", "asia", "continentes", "lusofonos", "mulheres-mundo"].includes(serie)) detalhe = l.autoriaPais?.nome;
+    else if (serie === "todos-formatos") detalhe = (["fisico","ebook","audio"] as const).filter(f => registros.some(x=>x.formato===f)).map(f=>`${registros.filter(x=>x.formato===f).length} ${f==="fisico"?"em papel":f==="ebook"?"e-book":"audiolivro"}`).join(" · ");
+    else if (n > 1 && serie !== "tijolo") detalhe = `${n} leituras contabilizadas`;
+    return { id: l.id, titulo: l.titulo, autor: l.autor, capa: l.capa,
+      ...(typeof paginas === "number" && Number.isFinite(paginas) && paginas > 0 ? { paginas, origemPaginas: l.paginas != null ? "estante" as const : "catalogo" as const } : {}),
+      ...(detalhe ? { detalhe } : {}) };
+  });
+}
+export function calcularSelosLiterarios({ livros, meta, perfil, juntas, livrosJuntos, social }: Entrada): SeloLiterario[] {
   const unicos = registrosUnicos(livros);
   const lidos = leiturasConcluidas(livros);
+  const obrasLidas = unicos.filter(l => l.status === "lido" || !!l.releituras?.length);
   const selos: SeloLiterario[] = [];
   const adicionar = (id: string, nome: string, categoria: string, alvo: number, fontes: LivroSalvo[], valor = fontes.length) => {
-    selos.push({ id, nome, categoria, alvo, valor, livros: [...new Map(fontes.map(l => [l.id, { id: l.id, titulo: l.titulo, autor: l.autor, capa: l.capa }])).values()] });
+    selos.push({ id, nome, categoria, alvo, valor, livros: livrosConsiderados(fontes, id) });
   };
   const serie = (categoria: string, prefixo: string, nomes: string[], alvos: number[], fontes: LivroSalvo[], valor = fontes.length) => nomes.forEach((nome, i) => adicionar(prefixo + "-" + alvos[i], nome, categoria, alvos[i], fontes, valor));
   serie("Uma vida entre livros", "lidos", ["Era uma vez", "Só mais um capítulo", "Dez vidas", "Entre mundos", "Alma de biblioteca", "Cem histórias", "Uma vida de histórias"], [1,5,10,25,50,100,500], lidos);
   const releituras = unicos.filter(l => (l.releituras?.length ?? 0) + Number(l.status === "lido") >= 2);
   serie("Uma vida entre livros", "releituras", ["De volta para casa", "Velhos amigos"], [1,5], releituras, releituras.reduce((n,l) => n + Math.max(0,(l.releituras?.length ?? 0) + Number(l.status === "lido") - 1),0));
   // livros grandes: o valor é o maior número de páginas terminado
-  const maior = Math.max(0, ...lidos.map(l => paginasDoLivro(l) ?? 0));
-  for (const [id, nome, alvo] of [["tijolo-500","Tijolão",500],["calhamaco","O calhamaço",600],["tijolo-800","Tijolão de 800",800],["tijolo-1000","Tijolão de mil",1000]] as const)
-    adicionar(id, nome, "Uma vida entre livros", alvo, lidos.filter(l => (paginasDoLivro(l) ?? 0) >= alvo), maior);
-  const curtos = lidos.filter(l => (paginasDoLivro(l) ?? 0) >= 100 && (diasDeLeitura(l) ?? 99) <= 3);
+  const maior = Math.max(0, ...lidos.map(l => paginasValidas(l)));
+  const recordistas = maior > 0 ? livrosConsiderados(lidos.filter(l => paginasValidas(l) === maior), "tijolo") : [];
+  for (const [id, nome, alvo] of [["tijolo-500","Tijolão",500],["calhamaco","O calhamaço",600],["tijolo-800","Tijolão de 800",800],["tijolo-1000","Tijolão de mil",1000]] as const) {
+    adicionar(id, nome, "Uma vida entre livros", alvo, lidos.filter(l => paginasValidas(l) >= alvo).sort((a,b) => paginasValidas(b) - paginasValidas(a)), maior);
+    // Os recordistas explicam o progresso, mas não contam para um limiar que ainda não atingiram.
+    selos[selos.length - 1].referencias = recordistas;
+  }
+  const curtos = lidos.filter(l => paginasValidas(l) >= 100 && diaValido(diaDaData(l.iniciadoEm)) && diaValido(diaDaData(l.lidoEm)) && (diasDeLeitura(l) ?? 99) <= 3);
   const numDia = curtos.filter(l => (diasDeLeitura(l) ?? 99) <= 1);
   adicionar("maratona-3", "Maratona", "Pequenos rituais", 1, curtos);
   adicionar("maratona-1", "Num dia só", "Pequenos rituais", 1, numDia);
-  const comFoco = unicos.filter(l => l.sessoes?.length);
-  const horas = Math.floor(comFoco.reduce((n,l) => n + (l.sessoes ?? []).reduce((m,x) => m + (x.minutos || 0), 0), 0) / 60);
+  const comFoco = unicos.filter(l => minutosFoco(l) > 0);
+  const horas = comFoco.reduce((n,l) => n + minutosFoco(l), 0) / 60;
   serie("Pequenos rituais", "foco", ["Hora do café", "50 horas de foco", "100 horas de foco"], [10,50,100], comFoco, horas);
-  const dias = unicos.filter(l => l.diasLeitura?.length || l.sessoes?.length);
+  const dias = unicos.filter(l => diasDeRegistro(l).length > 0);
   adicionar("primeiro-progresso", "Um dia de cada vez", "Pequenos rituais", 1, dias);
-  serie("Pequenos rituais", "sequencia", ["Ritual de leitura", "Semana entre páginas", "Meu pequeno ritual", "Um mês de histórias", "Cem dias de histórias"], [3,7,15,30,100], dias, maiorSequencia(livros));
-  const pag = lidos.filter(l => (paginasDoLivro(l) ?? 0) > 0);
-  serie("Pequenos rituais", "paginas", ["Mil páginas depois", "Mar de palavras", "25 mil páginas", "Oceano de histórias"], [1000,10000,25000,50000], pag, pag.reduce((n,l) => n + (paginasDoLivro(l) ?? 0),0));
+  const sequencia = recordeDeSequencia(livros);
+  serie("Pequenos rituais", "sequencia", ["Ritual de leitura", "Semana entre páginas", "Meu pequeno ritual", "Um mês de histórias", "Cem dias de histórias"], [3,7,15,30,100], dias.filter(l => diasDeRegistro(l).some(d => sequencia.dias.has(d))), sequencia.maior);
+  const pag = lidos.filter(l => paginasValidas(l) > 0);
+  serie("Pequenos rituais", "paginas", ["Mil páginas depois", "Mar de palavras", "25 mil páginas", "Oceano de histórias"], [1000,10000,25000,50000], pag, pag.reduce((n,l) => n + paginasValidas(l),0));
   const ano = new Date().getFullYear();
-  const noAno = concluidasNoAno(livros, ano);
-  if (meta && meta > 0) {
-    adicionar("meta-"+ano, "Promessa cumprida", "Pequenos rituais", meta, noAno);
-    adicionar("meta-extra-"+ano, "Além do esperado", "Pequenos rituais", Math.ceil(meta*1.5), noAno);
+  const metas = { ...perfil?.metasPorAno };
+  metas[String(perfil?.metaAno ?? ano)] = meta;
+  for (const [chave, alvo] of Object.entries(metas)) {
+    const anoMeta = Number(chave);
+    if (!Number.isInteger(anoMeta) || anoMeta > ano || anoMeta < 1900 || typeof alvo !== "number" || !Number.isSafeInteger(alvo) || alvo <= 0) continue;
+    const noAno = concluidasNoAno(livros, anoMeta);
+    adicionar("meta-"+anoMeta, "Promessa cumprida", "Pequenos rituais", alvo, noAno);
+    adicionar("meta-extra-"+anoMeta, "Além do esperado", "Pequenos rituais", Math.ceil(alvo*1.5), noAno);
   }
   adicionar("retomada-30", "No meu próprio ritmo", "Pequenos rituais", 1, unicos.filter(l => (l.historicoStatus ?? []).some((h,i,a) => h.para === "lendo" && h.de === "pausado" && i > 0 && a[i-1].para === "pausado" && Date.parse(h.em)-Date.parse(a[i-1].em)>=30*864e5)));
   serie("Nas margens", "resenhas", ["Primeiras palavras", "Tinta nas mãos", "Crítico literário"], [1,10,50], unicos.filter(l => l.resenha?.trim()));
-  const trechos = unicos.filter(l => l.trechos?.length);
-  serie("Nas margens", "trechos", ["Palavras que ficam", "Colecionador de palavras", "Museu de sentimentos"], [1,25,100], trechos, trechos.reduce((n,l)=>n+(l.trechos?.length ?? 0),0));
+  const trechos = unicos.filter(l => trechosValidos(l) > 0);
+  serie("Nas margens", "trechos", ["Palavras que ficam", "Colecionador de palavras", "Museu de sentimentos"], [1,25,100], trechos, trechos.reduce((n,l)=>n+trechosValidos(l),0));
   serie("Histórias de todas as formas", "fisico", ["Amor em papel", "Cheirinho de livro", "Entre folhas"], [1,10,50], lidos.filter(l=>l.formato==="fisico"));
   serie("Histórias de todas as formas", "ebook", ["Páginas sem papel", "Biblioteca de bolso", "Infinitas páginas"], [1,10,50], lidos.filter(l=>l.formato==="ebook"));
   serie("Histórias de todas as formas", "audio", ["Histórias ao ouvido", "Vozes que encantam", "Ouvidos literários"], [1,10,50], lidos.filter(l=>l.formato==="audio"));
-  adicionar("nova-chance", "Uma nova chance", "Entre segredos", 1, unicos.filter(l=>l.status==="lido" && (l.historicoStatus ?? []).some(h=>h.para==="abandonado")));
-  adicionar("pequenos-gigantes", "Pequenos gigantes", "Entre segredos", 5, unicos.filter(l=>l.status==="lido" && (paginasDoLivro(l) ?? 0)>0 && (paginasDoLivro(l) ?? 0)<=150));
+  adicionar("nova-chance", "Uma nova chance", "Entre segredos", 1, obrasLidas.filter(l=>(l.historicoStatus ?? []).some((h,i,a)=>h.para==="abandonado" && (a.slice(i+1).some(t=>t.para==="lido") || (l.status==="lido" && a.at(-1)?.para==="abandonado")))));
+  adicionar("pequenos-gigantes", "Pequenos gigantes", "Entre segredos", 5, obrasLidas.filter(l=>paginasValidas(l)>0 && paginasValidas(l)<=150));
   adicionar("nota-maxima", "Amor à primeira página", "Entre segredos", 1, lidos.filter(l=>l.nota===5));
 
-  const porGenero = (g: string) => lidos.filter(l => generoDoLivro(l)?.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase() === g);
-  const generos = lidos.filter(l => !!generoDoLivro(l));
-  serie("Além das páginas", "generos", ["Explorador de mundos", "Além do conhecido", "De tudo um mundo"], [5,10,15], generos, new Set(generos.map(l=>generoDoLivro(l)?.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim())).size);
+  const porGenero = (g: string) => lidos.filter(l => pertenceGenero(l,g));
+  const generos = lidos.filter(generoEspecifico);
+  serie("Além das páginas", "generos", ["Explorador de mundos", "Além do conhecido", "De tudo um mundo"], [5,10,15], generos, new Set(generos.map(genero)).size);
   const autores = new Map<string, LivroSalvo[]>();
-  for (const l of unicos.filter(l=>l.status==="lido" && l.autor?.trim())) {
-    const k = l.autor.trim().toLowerCase();
+  for (const l of obrasLidas.filter(l=>chaveAutor(l))) {
+    const k = chaveAutor(l);
     autores.set(k,[...(autores.get(k) ?? []),l]);
   }
-  const maiorAutor = [...autores.values()].sort((a,b)=>b.length-a.length)[0] ?? [];
-  adicionar("autor-coracao","Autor do coração","Além das páginas",3,maiorAutor);
+  const maxAutor = Math.max(0, ...[...autores.values()].map(ls=>ls.length));
+  const maioresAutores = [...autores.values()].filter(ls=>ls.length===maxAutor).flat();
+  adicionar("autor-coracao","Autor do coração","Além das páginas",3,maioresAutores,maxAutor);
   for (const [id,nome,g] of [
     ["fantasia","Entre dragões","fantasia"],["romance","Coração de papel","romance"],["ficcao-cientifica","Além das estrelas","ficcao cientifica"],["classicos","Viagem no tempo","classicos"],["nao-ficcao","Além da ficção","nao ficcao"],["poesia","Versos soltos","poesia"],["terror","Luzes apagadas","terror"],["biografia","Vidas emprestadas","biografia"]
   ]) adicionar(id,nome,"Além das páginas",5,porGenero(g));
-  adicionar("suspense","Elementar","Além das páginas",5,[...porGenero("suspense"),...porGenero("misterio")]);
-  const fichas = unicos.filter(l=>!!l.fichaEm && !!l.resenha?.trim() && typeof l.nota==="number" && l.nota>0);
+  adicionar("suspense","Elementar","Além das páginas",5,porGenero("suspense"));
+  const fichas = unicos.filter(l=>!!l.fichaEm && !!l.resenha?.trim() && typeof l.nota==="number" && l.nota>0 && l.nota<=5);
   serie("Nas margens","fichas",["Marginalia","Memórias de papel"],[1,10],fichas);
-  const audios = unicos.filter(l => l.formato === "audio" && (l.minutosOuvidos ?? 0) > 0);
-  serie("Histórias de todas as formas","horas-audio",["Sintonizado","Imersão sonora"],[10,100],audios,Math.floor(audios.reduce((n,l)=>n+Math.max(0,l.minutosOuvidos ?? 0),0)/60));
+  const audios = unicos.filter(l => l.formato === "audio" && minutosValidos(l.minutosOuvidos) > 0);
+  serie("Histórias de todas as formas","horas-audio",["Sintonizado","Imersão sonora"],[10,100],audios,audios.reduce((n,l)=>n+minutosValidos(l.minutosOuvidos),0)/60);
   const formatos = ["fisico","ebook","audio"] as const;
   const comFormato = lidos.filter(l=>formatos.some(f=>f===l.formato));
-  const minimo = Math.min(...formatos.map(f=>comFormato.filter(l=>l.formato===f).length));
+  const contagemFormatos = { fisico: comFormato.filter(l=>l.formato==="fisico").length, ebook: comFormato.filter(l=>l.formato==="ebook").length, audio: comFormato.filter(l=>l.formato==="audio").length };
+  const minimo = Math.min(...Object.values(contagemFormatos));
   serie("Histórias de todas as formas","todos-formatos",["Leitor camaleão","Leitura sem fronteiras"],[1,10],comFormato,minimo);
+  for (const selo of selos.filter(s=>serieDe(s.id)==="todos-formatos")) selo.formatos = contagemFormatos;
   const mulheres = [...autores.values()].filter(ls=>ls.some(l=>l.autoriaGenero==="feminina"));
   serie("Vozes que merecem ser ouvidas","mulheres",["Escritas por elas","Mulheres de palavras"],[5,25],mulheres.flat(),mulheres.length);
-  const comPais = unicos.filter(l=>(l.status==="lido" || !!l.releituras?.length) && l.autoriaPais?.nome?.trim());
-  const pais = (l: LivroSalvo) => l.autoriaPais?.codigo?.toUpperCase() || l.autoriaPais?.nome.trim().toLowerCase();
-  serie("O mundo em páginas","paises",["Passaporte literário","Cidadão do mundo","25 países","50 países"],[5,15,25,50],comPais,new Set(comPais.map(pais)).size);
+  const comPais = obrasLidas.filter(l=>l.autoriaPais?.nome?.trim() || l.autoriaPais?.codigo?.trim());
+  const pais = (l: LivroSalvo) => {
+    const codigo=l.autoriaPais?.codigo?.trim().toUpperCase();
+    const nome=normalizar(l.autoriaPais?.nome ?? "");
+    return codigo && /^[A-Z]{2}$/.test(codigo) && codigo !== "ZZ" ? codigo : codigoPaisPorNome(nome) ?? nome;
+  };
+  serie("O mundo em páginas","paises",["Passaporte literário","Cidadão do mundo","25 países","50 países"],[5,15,25,50],comPais.filter(l=>!!pais(l)),new Set(comPais.map(pais).filter(Boolean)).size);
   const brasileiras = comPais.filter(l=>["BR","brasil","brazil"].includes(pais(l) ?? ""));
-  adicionar("brasileiros","Raízes brasileiras","O mundo em páginas",5,brasileiras,new Set(brasileiras.map(l=>l.autor.trim().toLowerCase()).filter(Boolean)).size);
+  adicionar("brasileiros","Raízes brasileiras","O mundo em páginas",5,brasileiras,new Set(brasileiras.map(l=>chaveAutor(l)).filter(Boolean)).size);
   const grupos = {
     americaLatina: "AR BO BR CL CO CR CU DO EC SV GT HT HN MX NI PA PY PE UY VE",
     africa: "DZ AO BJ BW BF BI CV CM CF TD KM CG CD DJ EG GQ ER SZ ET GA GM GH GN GW CI KE LS LR LY MG MW ML MR MU MA MZ NA NE NG RW ST SN SC SL SO ZA SS SD TZ TG TN UG ZM ZW",
@@ -130,8 +243,8 @@ export function calcularSelosLiterarios({ livros, meta, perfil, juntas, social }
     oceania: "AU FJ KI MH FM NR NZ PW PG WS SB TO TV VU",
     lusofonos: "AO BR CV GW MZ PT ST TL GQ",
   };
-  const pertence = (l: LivroSalvo, grupo: string) => !!l.autoriaPais?.codigo && grupo.split(" ").includes(l.autoriaPais.codigo.toUpperCase());
-  const autoresDistintos = (ls: LivroSalvo[]) => new Set(ls.map(l=>l.autor.trim().toLowerCase()).filter(Boolean)).size;
+  const pertence = (l: LivroSalvo, grupo: string) => grupo.split(" ").includes(pais(l));
+  const autoresDistintos = (ls: LivroSalvo[]) => new Set(ls.map(l=>chaveAutor(l)).filter(Boolean)).size;
   for (const [id,nome,grupo] of [
     ["latinoamericanos","Do lado de cá",grupos.americaLatina],
     ["africa","Vozes da África",grupos.africa],
@@ -145,7 +258,7 @@ export function calcularSelosLiterarios({ livros, meta, perfil, juntas, social }
   adicionar("continentes","Sem fronteiras","O mundo em páginas",6,fontesContinentes,continentes.filter(g=>fontesContinentes.some(l=>pertence(l,g))).length);
   const lusofonos = comPais.filter(l=>pertence(l,grupos.lusofonos));
   adicionar("lusofonos","Nossa língua, muitas histórias","O mundo em páginas",3,lusofonos,new Set(lusofonos.map(pais)).size);
-  const mulheresPais = mulheres.flat().filter(l=>l.autoriaGenero==="feminina" && !!l.autoriaPais?.nome);
+  const mulheresPais = mulheres.flat().filter(l=>l.autoriaGenero==="feminina" && !!pais(l));
   adicionar("mulheres-mundo","Mulheres do mundo","Vozes que merecem ser ouvidas",5,mulheresPais,new Set(mulheresPais.map(pais)).size);
 
   if (perfil) {
@@ -153,20 +266,19 @@ export function calcularSelosLiterarios({ livros, meta, perfil, juntas, social }
     adicionar("canon","Meu cânone pessoal","Nas margens",4,favoritos);
     serie("Nas margens","estantes",["Curador de histórias","Minha própria biblioteca"],[1,5],[],perfil.estantesProprias.length);
     adicionar("estante-publica","Estante aberta","Histórias compartilhadas",1,[],perfil.estantesProprias.filter(e=>e.publica).length);
-    adicionar("meu-bookside","Meu Bookside","Entre segredos",1,[],perfil.bookside ? 1 : 0);
+    adicionar("meu-bookside","Meu Bookside","Entre segredos",1,[],perfil.bookside || perfil.cartaLiteraria ? 1 : 0);
     adicionar("foi-amor","Foi amor mesmo","Entre segredos",1,releituras.filter(l=>perfil.favoritos.includes(l.id) || l.amei));
-    const normalizar = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
     const gostos = new Set(perfil.gostos.map(normalizar));
-    const fora = gostos.size ? lidos.filter(l=>{const g=generoDoLivro(l);return !!g && !gostos.has(normalizar(g));}) : [];
+    const fora = gostos.size ? lidos.filter(l=>generoEspecifico(l) && ![...gostos].some(g=>pertenceGenero(l,g))) : [];
     adicionar("fora-bolha","Fora da bolha","Além das páginas",1,fora);
     adicionar("favorito-inesperado","Inesperadamente meu favorito","Entre segredos",1,fora.filter(l=>perfil.favoritos.includes(l.id) || l.amei));
   }
   adicionar("primeiro-clube","Encontrei minha gente","Histórias compartilhadas",1,[],social?.clubes ?? 0);
   adicionar("criar-clube","A mesa está posta","Histórias compartilhadas",1,[],social?.criados ?? 0);
   adicionar("iniciar-coread","Lendo lado a lado","Histórias compartilhadas",1,[],social?.coreads ?? 0);
-  if (juntas !== undefined) serie("Histórias compartilhadas","juntas",["Até a última página","Companhia literária","10 leituras junto"],[1,5,10],[],juntas);
-  adicionar("saiu-estante","Finalmente saiu da estante","Entre segredos",1,unicos.filter(l=>l.status==="lido" && (l.historicoStatus ?? []).some((h,i,a)=>h.para==="quero" && a.slice(i+1).some(t=>t.para==="lendo" && Date.parse(t.em)-Date.parse(h.em)>=365*864e5))));
-  adicionar("reencontro","Reencontro marcado","Entre segredos",1,unicos.filter(l=>l.status==="lido" && !!l.iniciadoEm && !!l.lidoEm && (l.releituras ?? []).some(r=>!!r.lidoEm && Date.parse(l.iniciadoEm!) - Date.parse(r.lidoEm!)>=365*864e5)));
+  if (juntas !== undefined) serie("Histórias compartilhadas","juntas",["Até a última página","Companhia literária","10 leituras junto"],[1,5,10],livrosJuntos ?? [],juntas);
+  adicionar("saiu-estante","Finalmente saiu da estante","Entre segredos",1,obrasLidas.filter(esperouNaEstante));
+  adicionar("reencontro","Reencontro marcado","Entre segredos",1,obrasLidas.filter(reencontrou));
   return selos;
 }
 
@@ -220,7 +332,7 @@ export function comoGanhar(id: string, alvo: number): string {
   if (id === "maratona-3") return "terminar um livro de 100 páginas ou mais em até 3 dias";
   if (id === "maratona-1") return "terminar um livro de 100 páginas ou mais num único dia";
   if (id === "calhamaco") return `terminar um livro com ${alvo} páginas ou mais`;
-  const genero: Record<string, string> = { fantasia: "fantasia", romance: "romance", "ficcao-cientifica": "ficção científica", classicos: "clássicos", "nao-ficcao": "não ficção", poesia: "poesia", terror: "terror", biografia: "biografia", suspense: "suspense ou mistério" };
+  const genero: Record<string, string> = { fantasia: "fantasia", romance: "romance", "ficcao-cientifica": "ficção científica", classicos: "clássicos", "nao-ficcao": "não ficção", poesia: "poesia", terror: "terror", biografia: "biografia ou autobiografia", suspense: "suspense, mistério ou policial" };
   const s = serieDe(id);
   if (genero[s]) return `terminar ${alvo} livros de ${genero[s]}`;
   const frases: Record<string, string> = {
@@ -244,14 +356,14 @@ export function comoGanhar(id: string, alvo: number): string {
     "horas-audio": `ouvir ${alvo} horas de audiolivro`,
     "todos-formatos": vezes(alvo, "terminar um livro no papel, um e-book e um audiolivro", "terminar # livros em cada formato: papel, e-book e áudio"),
     "nova-chance": "terminar um livro que você tinha abandonado",
-    "pequenos-gigantes": "terminar 5 livros de até 150 páginas",
-    "nota-maxima": "dar 5 estrelas a um livro",
-    "meu-bookside": "fazer o teste das entrelinhas",
+    "pequenos-gigantes": "terminar 5 livros diferentes de até 150 páginas",
+    "nota-maxima": "dar 5 estrelas a um livro terminado",
+    "meu-bookside": "guardar o resultado do teste das entrelinhas",
     "foi-amor": "reler um livro favorito",
     "fora-bolha": "terminar um livro de um gênero fora dos seus gostos",
     "favorito-inesperado": "amar um livro de um gênero fora dos seus gostos",
-    generos: `ler ${alvo} gêneros diferentes`,
-    "autor-coracao": "ler 3 livros da mesma autoria",
+    generos: `ler ${alvo} gêneros principais diferentes (sem categorias genéricas)`,
+    "autor-coracao": "ler 3 livros diferentes da mesma autoria",
     mulheres: `ler ${alvo} autoras diferentes`,
     "mulheres-mundo": "ler autoras de 5 países diferentes",
     paises: `ler autorias de ${alvo} países diferentes`,
@@ -263,7 +375,7 @@ export function comoGanhar(id: string, alvo: number): string {
     lusofonos: "ler autorias de 3 países de língua portuguesa",
     "primeiro-clube": "entrar num clube do livro",
     "criar-clube": "criar um clube do livro",
-    "iniciar-coread": "começar uma leitura junto com alguém",
+    "iniciar-coread": "participar de uma leitura junto",
     juntas: vezes(alvo, "terminar uma leitura junto", "terminar # leituras junto"),
     "saiu-estante": "terminar um livro que esperou 1 ano ou mais no quero ler",
     reencontro: "reler um livro um ano ou mais depois",
@@ -280,7 +392,7 @@ function quantoFalta(n: number, unidade?: string) {
   return `${n === 1 ? "falta" : "faltam"} ${n.toLocaleString("pt-BR")}${palavra ? " " + palavra : ""}`;
 }
 
-export type Nivel = { id: string; nome: string; alvo: number; valor: number; ganho: boolean; como: string; contagem: string; falta: string; registradoEm?: string };
+export type Nivel = { id: string; nome: string; alvo: number; valor: number; ganho: boolean; como: string; contagem: string; falta: string; registradoEm?: string; livros: LivroDoSelo[]; historico?: boolean };
 export type Serie = {
   id: string;
   /** o assunto ("livros lidos") */
@@ -296,6 +408,8 @@ export type Serie = {
   texto: string;
   proxima?: { id: string; indice: number; nome: string; falta: string; como: string; contagem: string; valor: number; alvo: number };
   livros: SeloLiterario["livros"];
+  /** Livro(s) que explicam o maior número de páginas, mesmo antes de um selo. */
+  recordistas?: LivroDoSelo[];
   segredo: boolean;
 };
 
@@ -306,6 +420,7 @@ export function montarSeries(calculados: SeloLiterario[], guardados?: Guardados)
   const selos = new Map<string, SeloLiterario>();
   for (const g of Object.values(guardados ?? {})) if (!g.retiradoEm) selos.set(g.id, g);
   for (const c of calculados) selos.set(c.id, c);
+  const idsCalculados = new Set(calculados.map(c => c.id));
   const porSerie = new Map<string, SeloLiterario[]>();
   for (const x of selos.values()) {
     const k = serieDe(x.id);
@@ -320,7 +435,30 @@ export function montarSeries(calculados: SeloLiterario[], guardados?: Guardados)
       const registrado = g && !g.retiradoEm ? g.registradoEm : undefined;
       const ganho = !!registrado || x.valor >= x.alvo;
       const valor = ganho ? x.alvo : Math.max(0, Math.min(x.valor, x.alvo));
-      return { id: x.id, nome: x.nome, alvo: x.alvo, valor, ganho, como: comoGanhar(x.id, x.alvo), contagem: x.alvo > 1 ? `${numero(valor)} de ${numero(x.alvo)}${unidade ? " " + unidade : ""}` : "", falta: !ganho && x.alvo > 1 ? quantoFalta(x.alvo - valor, unidade) : "", registradoEm: registrado };
+      const historico = !!registrado && (!idsCalculados.has(x.id) || x.valor < x.alvo || (!!ano && g?.alvo !== x.alvo));
+      const fontes = historico ? g?.livros ?? [] : x.livros;
+      const alvo = historico && ano && g ? g.alvo : x.alvo;
+      const efetivo = ganho ? alvo : valor;
+      let contagem = id === "tijolo" ? (ganho ? `Livro de ${numero(alvo)} páginas ou mais` : `Maior livro concluído: ${numero(valor)} páginas`) : alvo > 1 ? `${numero(efetivo)} de ${numero(alvo)}${unidade ? " " + unidade : ""}` : "";
+      let falta = !ganho && id === "tijolo" ? `Termine um livro de ${numero(alvo)} páginas ou mais` : !ganho && alvo > 1 ? quantoFalta(alvo - efetivo, unidade) : "";
+      if (id === "sequencia") {
+        contagem = `Recorde: ${numero(historico ? g?.valor ?? 0 : x.valor)} dias seguidos`;
+        if (!ganho) falta = `Alcance uma sequência de ${alvo} dias`;
+      }
+      if (id === "autor-coracao" && !ganho) falta = "Leia 3 obras da mesma autoria";
+      if (id === "todos-formatos" && !historico && x.formatos) {
+        const f = x.formatos;
+        contagem = `Papel ${f.fisico}/${alvo} · e-book ${f.ebook}/${alvo} · áudio ${f.audio}/${alvo}`;
+        if (!ganho) falta = "Faltam: " + ([["papel",f.fisico],["e-book",f.ebook],["áudio",f.audio]] as const).filter(([,n])=>n<alvo).map(([nome,n])=>`${alvo-n} em ${nome}`).join(" · ");
+      }
+      if (id === "foco" || id === "horas-audio") {
+        const minutos = Math.floor((historico ? g?.valor ?? 0 : x.valor)*60 + 1e-6);
+        const tempo = (m:number) => [Math.floor(m/60) ? `${Math.floor(m/60)} h` : "", m%60 ? `${m%60} min` : ""].filter(Boolean).join(" ") || "0 min";
+        contagem = `${tempo(minutos)} de ${alvo} h`;
+        if (!ganho) falta = `Falta ${tempo(Math.ceil(alvo*60-minutos))}`;
+      }
+      // Registros antigos podem não ter metadados: não inventar páginas ou fontes.
+      return { id: x.id, nome: x.nome, alvo, valor: efetivo, ganho, livros: fontes ?? [], historico, como: comoGanhar(x.id, alvo), contagem, falta, registradoEm: registrado };
     });
     const ganhos = niveis.filter((n) => n.ganho).length;
     const topo = [...niveis].reverse().find((n) => n.ganho);
@@ -332,7 +470,8 @@ export function montarSeries(calculados: SeloLiterario[], guardados?: Guardados)
       progresso: prox && prox.alvo > 1 && prox.valor > 0 ? prox.valor / prox.alvo : undefined,
       texto: [topo?.nome ?? "", prox ? contagem || (topo ? `próximo: ${prox.nome}` : "ainda não") : ""].filter(Boolean).join(" · "),
       proxima: prox ? { id: prox.id, indice: niveis.indexOf(prox) + 1, nome: prox.nome, como: prox.como, falta: prox.falta, contagem: prox.contagem, valor: prox.valor, alvo: prox.alvo } : undefined,
-      livros: [...new Map(ordem.flatMap((x) => x.livros).map((l) => [l.id, l])).values()],
+      livros: [...new Map(niveis.flatMap(n => n.livros).map(l => [l.id, l])).values()],
+      ...(id === "tijolo" ? { recordistas: [...new Map(ordem.filter(x => idsCalculados.has(x.id)).flatMap(x => x.referencias ?? []).map(l => [l.id, l])).values()] } : {}),
       segredo: ordem.some((x) => x.categoria === "Entre segredos"),
     };
   });
@@ -396,10 +535,11 @@ export function atualizarRegistro(antes: Record<string, SeloGuardado>, calculado
       selos[c.id] = { ...c, registradoEm: agora.toISOString() };
       if (porAcao) novos.push(selos[c.id]);
       mudou = true;
-    } else if (c.valor < c.alvo && ativo && porAcao && agora.getTime() - Date.parse(g.registradoEm) < UM_DIA && !DE_OUTRAS_PESSOAS.test(c.id) && (autoriaPronta || !DE_AUTORIA.test(c.id))) {
+    } else if (c.valor < c.alvo && ativo && !(c.id.startsWith("meta-") && g.alvo !== c.alvo) && porAcao && agora.getTime() - Date.parse(g.registradoEm) < UM_DIA && !DE_OUTRAS_PESSOAS.test(c.id) && (autoriaPronta || !DE_AUTORIA.test(c.id))) {
       selos[c.id] = { ...g, retiradoEm: agora.toISOString() };
       mudou = true;
     }
   }
   return { selos, novos, mudou };
 }
+

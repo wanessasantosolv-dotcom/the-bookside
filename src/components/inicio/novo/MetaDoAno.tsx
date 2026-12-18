@@ -21,34 +21,26 @@ export function MetaDoAno({ hoje = new Date() }: { hoje?: Date }) {
   const janeiro = hoje.getMonth() === 0 && hoje.getDate() <= 20;
   const alvo = dezembro ? ano + 1 : ano;
   const escolhida = metasPorAno?.[alvo];
-  const chave = `bookside-meta-card-${alvo}-${dezembro ? "antes" : "virada"}`;
+  const chave = `bookside-meta-card-${email}-${alvo}-${dezembro ? "antes" : "virada"}`;
   const [fechado, setFechado] = useState(true);
-  const [mudando, setMudando] = useState(false);
+  const [personalizada, setPersonalizada] = useState("");
+  const numero = Number(personalizada);
+  const numeroValido = /^\d+$/.test(personalizada) && Number.isInteger(numero) && numero >= 1 && numero <= 999;
   useEffect(() => {
     try { setFechado(!!localStorage.getItem(chave)); } catch { setFechado(false); }
   }, [chave]);
   if (!email || fechado || (!dezembro && !janeiro)) return null;
-  // em janeiro, quem já escolheu (em dezembro ou agora) não precisa ver
-  if (janeiro && escolhida !== undefined && !mudando) return null;
+  // A confirmação de qualquer meta (inclusive sem meta) encerra o convite.
+  if (escolhida !== undefined) return null;
   const fechar = () => { try { localStorage.setItem(chave, "1"); } catch {} setFechado(true); };
   const escolher = (n: number | null) => {
     if (dezembro) definirMetaDoProximoAno(n, hoje);
-    else { definirMetaDoAno(n, hoje); fechar(); }
-    setMudando(false);
+    else definirMetaDoAno(n, hoje);
   };
-  const pronta = dezembro && escolhida !== undefined && !mudando;
   return (
     <section aria-label={`meta de ${alvo}`} className="relative rounded-[22px] bg-manteiga px-4 py-4 text-[#3b2a2f]">
       <button type="button" aria-label="fechar" onClick={fechar} className="absolute top-2 right-2 grid size-9 place-items-center text-[15px] text-[#711427]/70">✕</button>
       <p className="text-[10.5px] font-bold tracking-[.16em] text-[#711427] uppercase">{dezembro ? "já pensando no ano que vem" : "o ano virou ✦"}</p>
-      {pronta ? (
-        <>
-          <p className="mt-1.5 pr-8 text-[19px] leading-tight font-extrabold">sua meta de {alvo}: <i className="font-normal text-[#711427]" style={SERIF}>{escolhida ? `${escolhida} livros` : "sem meta"}</i></p>
-          <p className="mt-1 text-[13px] opacity-75">começa a valer em 1º de janeiro. até lá, segue a meta de {ano}.</p>
-          <button type="button" onClick={() => setMudando(true)} className="mt-2 min-h-9 text-[13px] font-bold text-[#711427] underline underline-offset-4">mudar</button>
-        </>
-      ) : (
-        <>
           <p className="mt-1.5 pr-8 text-[19px] leading-tight font-extrabold">{dezembro ? <>já quer definir sua meta de <i className="font-normal text-[#711427]" style={SERIF}>{alvo}?</i></> : <>você começou <i className="font-normal text-[#711427]" style={SERIF}>{alvo}</i> sem meta. quer definir uma?</>}</p>
           {dezembro ? <p className="mt-1 text-[13px] opacity-75">ela só passa a valer quando o ano virar. se não escolher, {alvo} começa sem meta.</p> : null}
           <div className="mt-3 flex flex-wrap gap-2">
@@ -59,8 +51,13 @@ export function MetaDoAno({ hoje = new Date() }: { hoje?: Date }) {
               </button>
             ))}
           </div>
-        </>
-      )}
+          <form className="mt-3 flex flex-wrap items-end gap-2" onSubmit={(e) => { e.preventDefault(); if (numeroValido) escolher(numero); }}>
+            <label className="min-w-[120px] flex-1 text-[12px] font-semibold">ou digite sua meta
+              <input type="text" inputMode="numeric" pattern="[0-9]*" maxLength={3} value={personalizada} onChange={(e) => setPersonalizada(e.target.value.replace(/[^0-9]/g, ""))} placeholder="ex.: 27" className="mt-1 h-11 w-full rounded-xl border border-[#711427]/30 bg-white/70 px-3 text-base text-[#3b2a2f]" />
+            </label>
+            <button type="submit" disabled={!numeroValido} className="min-h-11 rounded-full bg-[#711427] px-4 text-[13px] font-bold text-[#FBF2E6] disabled:opacity-45">definir meta</button>
+          </form>
     </section>
   );
 }
+

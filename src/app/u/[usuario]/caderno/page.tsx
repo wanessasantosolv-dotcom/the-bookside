@@ -17,7 +17,7 @@ export default function CadernoDelaPage() {
   const caderno = pessoa?.dados?.caderno;
   const nome = (pessoa?.nome || pessoa?.usuario || usuario).split(" ")[0].toLowerCase();
   return (
-    <AppShell aba="perfil">
+    <AppShell aba="perfil" className="casca-caderno">
       <div className="flex-1 bg-creme">
         <div className="px-4 pt-2"><Voltar padrao={`/u/${usuario}`} rotulo="Perfil" className="inline-flex items-center" /></div>
         {consulta.carregando ? <Carregamento painel texto="abrindo o caderninho…" /> : consulta.erro ? <div className="p-6 text-[14px] text-cinza">Não foi possível abrir o caderninho. <button type="button" className="font-semibold text-bordo underline" onClick={consulta.recarregar}>Tentar de novo</button></div> : !pessoa ? <p className="p-6 text-[14px] text-cinza">Não encontrei essa pessoa.</p> : !cadernoPublico(caderno) ? <p className="p-6 text-[14px] text-cinza">{nome} não mostra o caderninho no perfil.</p> : <CadernoVisita livros={(pessoa.dados.livros ?? []) as LivroSalvo[]} prefs={caderno} nome={nome} />}
@@ -25,3 +25,4 @@ export default function CadernoDelaPage() {
     </AppShell>
   );
 }
+

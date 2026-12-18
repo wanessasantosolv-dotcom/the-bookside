@@ -81,7 +81,7 @@ export function livrosDaEstante(estante: EstanteInfo, livros: LivroSalvo[]) {
   if (estante.acervo) {
     const dia = (l: LivroSalvo) => l.emprestado?.em ?? l.adicionadoEm ?? "";
     return livros
-      .filter((l) => (estante.acervo === "emprestados" ? !!l.emprestado : l.possuido || !!l.emprestado))
+      .filter((l) => (estante.acervo === "emprestados" ? !!l.emprestado : !!l.possuido && !l.emprestado))
       .sort((a, b) => dia(b).localeCompare(dia(a)));
   }
   let lista = estante.status
@@ -217,3 +217,4 @@ export function numerosDoPerfil(p: {
 /** do mais recente ao mais antigo, pela data em que terminou */
 export const porDataDeLeitura = (a: LivroSalvo, b: LivroSalvo) =>
   (b.lidoEm ?? "").localeCompare(a.lidoEm ?? "");
+

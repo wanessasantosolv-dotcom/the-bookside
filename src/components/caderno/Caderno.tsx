@@ -73,8 +73,9 @@ export function Caderno() {
   const voltarEdicao=(refazer=false)=>{
     const h=historico.current, origem=refazer?h.depois:h.antes, destino=refazer?h.antes:h.depois;
     const anterior=origem.pop();if(!anterior)return;
-    destino.push(usePerfil.getState().caderno??{});
-    atualizar({caderno:anterior});setRevisao(v=>v+1);
+    const atual=usePerfil.getState().caderno??{};
+    destino.push(atual);
+    atualizar({caderno:{...anterior,publico:atual.publico}});setRevisao(v=>v+1);
   };
 
   const anos = useMemo(() => anosDoCaderno(livros), [livros]);
@@ -606,7 +607,7 @@ export function Caderno() {
         </div>{exportando ? <p role="status" className="mt-2 text-sm text-cinza">Gerando imagem…</p> : null}</> : null}
         <button type="button" onClick={() => void gerarPdf()} disabled={gerandoPdf} className="mt-4 flex min-h-12 w-full items-center gap-3 rounded-2xl border border-linha p-3 text-left text-bordo disabled:opacity-50"><IconeCaderno nome="pdf"/><span className="font-semibold">{gerandoPdf?"Gerando PDF…":"Salvar caderno em PDF"}</span></button>
         <div className="mt-6 rounded-2xl bg-[#e8d5dc] p-4 text-[#75132c]">
-          <label className="flex items-center justify-between gap-3 text-sm font-semibold"><span>Mostrar no meu perfil</span><input type="checkbox" role="switch" checked={cadernoPublico(prefs)} onChange={e => salvar({publico:e.target.checked})} className="size-5 accent-[#75132c]"/></label>
+          <label className="flex items-center justify-between gap-3 text-sm font-semibold"><span>Mostrar no meu perfil</span><input type="checkbox" role="switch" checked={cadernoPublico(prefs)} onChange={e => atualizar({caderno:{...(usePerfil.getState().caderno??{}),publico:e.target.checked}})} className="size-5 accent-[#75132c]"/></label>
           <p className="mt-2 text-xs leading-relaxed">{cadernoPublico(prefs)?"Quem visita seu perfil pode ver o caderninho.":"Seu caderninho está visível só para você."} As anotações particulares continuam privadas.</p>
         </div>
       </Gaveta> : null}

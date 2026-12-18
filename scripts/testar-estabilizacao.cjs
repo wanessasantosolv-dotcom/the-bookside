@@ -305,3 +305,16 @@ test("catálogo: aceita capas claras em proporções válidas e rejeita imagens 
   assert(await pareceCapa("https://capas.example/clara.jpg"));
   assert.equal(await pareceCapa("https://capas.example/minima.jpg"), false);
 });
+
+
+test("acervo não repete o mesmo livro nas prateleiras em casa e emprestados", () => {
+  const { livrosDaEstante, ESTANTES_DO_ACERVO } = require("../src/lib/estantes.ts");
+  const emCasa = { ...livro, id: "em-casa", possuido: true };
+  const emprestado = { ...livro, id: "emprestado", possuido: true, emprestado: { para: "Pessoa", em: "2026-12-18" } };
+  const meus = ESTANTES_DO_ACERVO.find(e => e.acervo === "meus");
+  const fora = ESTANTES_DO_ACERVO.find(e => e.acervo === "emprestados");
+  const todos = [emCasa, emprestado];
+  assert.deepEqual(livrosDaEstante(meus, todos).map(l => l.id), ["em-casa"]);
+  assert.deepEqual(livrosDaEstante(fora, todos).map(l => l.id), ["emprestado"]);
+  assert.deepEqual(livrosDaEstante(meus, [{ ...emprestado, emprestado: undefined }]).map(l => l.id), ["emprestado"]);
+});

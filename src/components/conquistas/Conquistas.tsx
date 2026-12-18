@@ -2,6 +2,7 @@
 
 import { Titulo } from "@/components/ui/Titulo";
 import Link from "next/link";
+import { CapaAuto } from "@/components/CapaAuto";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { useImportacao } from "@/lib/importacao";
@@ -12,7 +13,7 @@ import festaCss from "@/components/Celebracao.module.css";
 import { type MomentoMascote } from "@/components/MascoteCelebracao";
 import { SeloConquista } from "@/components/conquistas/SeloConquista";
 import { metasComemoradas, useCelebracao } from "@/lib/celebrar";
-import { agruparSeries, classificarSeries, CATEGORIAS_SELOS, atualizarRegistro, calcularSelosLiterarios, montarSeries, SERIES_NO_PERFIL_ALHEIO, type SeloGuardado, type Serie, type TrilhaId } from "@/lib/conquistas";
+import { agruparSeries, classificarSeries, CATEGORIAS_SELOS, atualizarRegistro, calcularSelosLiterarios, montarSeries, SERIES_NO_PERFIL_ALHEIO, type SeloGuardado, type Serie, type TrilhaId, type LivroDoSelo } from "@/lib/conquistas";
 import { paisesDasAutoras, generosDasAutoras, type Pais, type GeneroAutoria } from "@/lib/nacionalidade";
 import { leiturasConcluidas } from "@/lib/leituras";
 import { ultimaAcaoNaEstante, usePerfil, type LivroSalvo } from "@/lib/perfil-store";
@@ -40,7 +41,7 @@ function useLivrosComAutoria(livros: LivroSalvo[], ligado: boolean) {
  * Clubes e leituras juntas: consultados só ao abrir as conquistas ou ao
  * terminar um livro. Entre uma vez e outra, vale o que ficou no aparelho.
  */
-type Social = { email: string; clubes: number; criados: number; coreads: number; juntas: number };
+type Social = { email: string; clubes: number; criados: number; coreads: number; juntas: number; livrosJuntos?: LivroSalvo[] };
 const CHAVE_SOCIAL = "bookside-selos-social-v1:";
 const useSocialGuardado = create<{ dados: Social | null }>(() => ({ dados: null }));
 
@@ -51,12 +52,14 @@ async function consultarSocial(email: string) {
     if (!eu) return;
     const [cs, ls] = await Promise.all([clubes.meusClubes(), coreads.minhasLeiturasJuntas()]);
     if (social.meuId() !== eu) return;
+    const terminadas = [...new Map(ls.filter(l => l.pessoas.some(p => p.usuario_id === eu && p.terminou)).map(l => [l.id, l])).values()];
     const dados: Social = {
       email,
       clubes: cs.length,
       criados: cs.filter(c => c.criado_por === eu).length,
       coreads: ls.filter(l => l.pessoas.some(p => p.usuario_id === eu && p.estado !== "convidada")).length,
-      juntas: new Set(ls.filter(l => l.pessoas.some(p => p.usuario_id === eu && p.terminou)).map(l => l.id)).size,
+      juntas: terminadas.length,
+      livrosJuntos: terminadas.map(l => ({ ...l.livro, status: "lido" as const })),
     };
     useSocialGuardado.setState({ dados });
     try { localStorage.setItem(CHAVE_SOCIAL + email.toLowerCase(), JSON.stringify(dados)); } catch {}
@@ -80,7 +83,7 @@ function useMeusSelos() {
   const perfil = usePerfil();
   const social = useSocial(perfil.email);
   const { livros, pronta } = useLivrosComAutoria(perfil.livros, !!perfil.email);
-  const calculados = useMemo(() => calcularSelosLiterarios({ livros, meta: perfil.meta, perfil, juntas: social?.juntas, social }), [perfil, social, livros]);
+  const calculados = useMemo(() => calcularSelosLiterarios({ livros, meta: perfil.meta, perfil, juntas: social?.juntas, livrosJuntos: social?.livrosJuntos, social }), [perfil, social, livros]);
   return { perfil, calculados, autoriaPronta: pronta };
 }
 
@@ -97,6 +100,51 @@ function useColecao(proprio: boolean, livrosDela: LivroSalvo[], meta: number | n
 }
 
 // ───────── detalhe (toque num selo) ─────────
+
+function LivroContabilizado({ livro, fechar, recorde = false }: { livro: LivroDoSelo; fechar: () => void; recorde?: boolean }) {
+  return (
+    <Link href={`/livro/${encodeURIComponent(livro.id)}`} onClick={fechar} className="flex min-w-0 items-center gap-3 rounded-xl py-2 text-left hover:opacity-85">
+      <span className="w-[44px] flex-none"><CapaAuto livro={livro} className="aspect-[2/3] w-full shadow-sm [&>span:last-child]:hidden" /></span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-[14px] font-semibold leading-tight">{tituloLimpo(livro.titulo)}</span>
+        <span className="mt-0.5 block text-[12px] opacity-75">{livro.autor}</span>
+        {livro.paginas != null ? <span className={`mt-1 block text-[12px] ${recorde ? "font-bold" : "opacity-85"}`}>{livro.paginas.toLocaleString("pt-BR")} páginas {recorde && livro.origemPaginas ? <span className="font-normal opacity-75">· {livro.origemPaginas === "catalogo" ? "do catálogo" : "cadastradas na estante"}</span> : null}</span> : null}
+        {livro.detalhe && <span className="mt-0.5 block text-[12px] opacity-80">{livro.detalhe}</span>}
+      </span>
+      <span aria-hidden className="shrink-0 text-lg">›</span>
+    </Link>
+  );
+}
+
+/** As fontes do nível selecionado: nunca mistura os livros de níveis diferentes. */
+function LivrosDoSelo({ c, proprio, fechar }: { c: Serie; proprio: boolean; fechar: () => void }) {
+  const niveis = c.niveis.filter(n => proprio || n.ganho);
+  const [nivelId, setNivelId] = useState(() => (c.id === "tijolo" ? [...niveis].reverse().find(n => n.ganho)?.id : undefined) ?? (proprio ? c.proxima?.id : undefined) ?? niveis[niveis.length - 1]?.id);
+  const [limite, setLimite] = useState(12);
+  const [busca, setBusca] = useState("");
+  const nivel = niveis.find(n => n.id === nivelId) ?? niveis[niveis.length - 1];
+  if (!nivel) return null;
+  const fontes = nivel.livros ?? [];
+  const normalizar = (v: string) => v.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const filtrados = fontes.filter(l => normalizar(`${l.titulo} ${l.autor} ${l.paginas ?? ""} ${l.detalhe ?? ""}`).includes(normalizar(busca.trim())));
+  const semLivros = ["estantes", "estante-publica", "meu-bookside", "primeiro-clube", "criar-clube", "iniciar-coread"].includes(c.id);
+  return (
+    <section className="mt-5 rounded-2xl border border-current/20 bg-white/35 p-3.5 text-left" aria-label="Livros que contaram">
+      <h3 className="text-[17px] font-bold">{semLivros ? "Como foi contabilizado" : "Livros que contaram"}</h3>
+      {niveis.length > 1 && <div role="group" aria-label="Escolher nível" className="mt-3 flex flex-wrap gap-1.5">
+        {niveis.map((n,i) => <button key={n.id} type="button" aria-pressed={nivel.id === n.id} onClick={() => { setNivelId(n.id); setLimite(12); setBusca(""); }} className={`min-h-10 rounded-full border px-3 text-xs font-semibold ${nivel.id === n.id ? "border-current bg-black/10" : "border-current/20"}`}>{n.ganho ? "✓ " : ""}{c.id === "tijolo" ? `${n.alvo.toLocaleString("pt-BR")} p.` : `nível ${i+1}`}</button>)}
+      </div>}
+      <p className="mt-3 text-sm font-semibold">{nivel.nome}</p>
+      <p className="mt-1 text-xs leading-relaxed opacity-80">{nivel.historico ? "Conquista registrada anteriormente. As fontes são as guardadas na época." : semLivros ? nivel.como : `${fontes.length} ${fontes.length === 1 ? "livro considerado" : "livros considerados"} para este nível. ${nivel.como}.`}</p>
+      {nivel.contagem && <p className="mt-2 text-sm font-semibold">{nivel.contagem}</p>}
+      {c.id === "autor-coracao" && <p className="mt-1 text-xs opacity-80">A contagem considera a autoria com mais obras; empates aparecem juntos.</p>}
+      {["paises","lusofonos","mulheres-mundo","brasileiros","latinoamericanos","africa","asia","mulheres","generos"].includes(c.id) && <p className="mt-1 text-xs opacity-80">Os livros são as fontes da contagem; valores repetidos não aumentam o total.</p>}
+      {fontes.length > 12 && <input type="search" value={busca} onChange={e => {setBusca(e.target.value);setLimite(12);}} placeholder="buscar título, autor ou páginas" aria-label="Buscar livros considerados" className="mt-3 h-11 w-full rounded-xl border border-current/20 bg-white/40 px-3 text-base placeholder:opacity-70" />}
+      {filtrados.length ? <ul className="mt-2 divide-y divide-current/15">{filtrados.slice(0,limite).map(l => <li key={l.id}><LivroContabilizado livro={l} fechar={fechar} /></li>)}</ul> : <p className="mt-3 rounded-xl bg-white/40 p-3 text-[13px] leading-relaxed">{busca ? "Nenhum livro encontrado." : semLivros ? "Este selo é conquistado por ações no app, não por livros específicos." : c.id === "tijolo" ? `Nenhum livro concluído com ${nivel.alvo.toLocaleString("pt-BR")} páginas ou mais neste nível.` : nivel.valor > 0 ? "O progresso está registrado, mas a lista dos livros deste nível ainda não está disponível." : "Nenhum livro atende à regra deste nível ainda."}</p>}
+      {filtrados.length > limite && <button type="button" onClick={() => setLimite(n => n+24)} className="mt-2 min-h-11 w-full rounded-full border border-current/30 text-sm font-semibold">ver mais ({filtrados.length - limite})</button>}
+    </section>
+  );
+}
 
 function Detalhe({ c, fechar, proprio }: { c: Serie; fechar: () => void; proprio: boolean }) {
   const selo = useRef<HTMLDivElement>(null);
@@ -151,6 +199,13 @@ function Detalhe({ c, fechar, proprio }: { c: Serie; fechar: () => void; proprio
             {c.proxima.contagem && <><span aria-hidden className="mt-2 block h-1.5 overflow-hidden rounded-full bg-black/10"><span className="block h-full rounded-full bg-current" style={{ width: `${c.proxima.alvo > 0 ? Math.min(100, Math.round(100 * c.proxima.valor / c.proxima.alvo)) : 0}%` }} /></span><p className="mt-1.5 text-xs opacity-75">{c.proxima.contagem} · {c.proxima.falta}</p></>}
           </div>
         ) : proprio ? <p className="mt-3 text-sm font-semibold">✓ todos os níveis concluídos</p> : null}
+        {c.id === "tijolo" && (proprio || c.ganhos > 0) && (c.recordistas?.length ?? 0) > 0 ? (
+          <section aria-label="Maior livro concluído" className="mt-4 rounded-2xl border border-current/20 bg-white/45 p-3.5 text-left">
+            <h3 className="text-[15px] font-bold">{c.recordistas!.length > 1 ? "Maiores livros concluídos (empate)" : "Maior livro concluído"}</h3>
+            <p className="mt-1 text-xs opacity-80">É esse tamanho que determina o progresso no Tijolão. Toque no livro para conferir a edição e as páginas.</p>
+            <ul className="mt-2 divide-y divide-current/15">{c.recordistas!.map(l => <li key={l.id}><LivroContabilizado livro={l} fechar={fechar} recorde /></li>)}</ul>
+          </section>
+        ) : null}
         <p className="mt-5 text-left text-[10px] font-semibold uppercase tracking-[.14em] opacity-70">carimbos do cartão</p>
         <ul className="divide-y divide-current/15 text-left">
           {c.niveis.map((n, i) => (!proprio && !n.ganho) ? null : (
@@ -161,16 +216,7 @@ function Detalhe({ c, fechar, proprio }: { c: Serie; fechar: () => void; proprio
             </li>
           ))}
         </ul>
-        {c.livros.length ? (
-          <details className="mt-3 text-left">
-            <summary className="flex min-h-11 cursor-pointer items-center text-[14px] font-semibold">livros que contaram ({c.livros.length})</summary>
-            <ul className="divide-y divide-current/15">
-              {c.livros.map((l) => (
-                <li key={l.id} className="py-2"><Link href={`/livro/${l.id}`} className="text-sm font-semibold">{tituloLimpo(l.titulo)}</Link><p className="text-xs opacity-70">{l.autor}</p></li>
-              ))}
-            </ul>
-          </details>
-        ) : null}
+        <LivrosDoSelo key={c.id} c={c} proprio={proprio} fechar={fechar} />
         {proprio && c.ganhos ? <button type="button" disabled={enviando} onClick={compartilhar} className="mt-5 min-h-11 w-full rounded-full text-[15px] font-semibold text-white" style={{ background: est.cor }}>compartilhar</button> : null}
         <button type="button" onClick={fechar} className="mt-2 min-h-11 w-full rounded-full border border-current/30 text-[15px] font-semibold">fechar</button>
       </section>
@@ -195,7 +241,7 @@ function SeloPendente({ c, abrir, categoria = false }: { c: Serie; abrir: () => 
         {categoria && <span className="mb-0.5 block text-[11px] text-cinza">{CATEGORIAS_SELOS[c.categoria] ?? c.categoria}</span>}
         <span className="block text-[14px] font-semibold leading-snug">{c.titulo}</span>
         <span className="mt-0.5 block text-xs leading-snug text-cinza">{c.niveis.length > 1 ? `nível ${p.indice} de ${c.niveis.length} · ${p.nome}` : p.nome}</span>
-        {p.contagem ? <><Barra valor={p.valor} alvo={p.alvo} /><span className="mt-1.5 block text-[12px] leading-snug text-cinza">{p.contagem}</span><span className="mt-0.5 block text-[12px] font-semibold text-bordo">{p.falta}</span></> : <span className="mt-1.5 block text-[12px] leading-snug text-cinza">{p.como}</span>}
+        {p.contagem ? <><Barra valor={p.valor} alvo={p.alvo} /><span className="mt-1.5 block text-[12px] leading-snug text-cinza">{p.contagem}</span><span className="mt-0.5 block text-[12px] font-semibold text-bordo">{p.falta}</span>{c.id === "tijolo" && c.recordistas?.[0] ? <span className="mt-1 block truncate text-xs text-cinza">{tituloLimpo(c.recordistas[0].titulo)} · {c.recordistas[0].paginas?.toLocaleString("pt-BR")} p.</span> : null}</> : <span className="mt-1.5 block text-[12px] leading-snug text-cinza">{p.como}</span>}
       </span>
       <span aria-hidden className="shrink-0 text-lg text-cinza">›</span>
     </button>
@@ -433,7 +479,7 @@ function TopoColecao({ grupos, itens, abrir }: { grupos: ReturnType<typeof agrup
     {(quase || ultimos.length > 0) && <div className="divide-y divide-linha rounded-[20px] bg-creme-quente px-4 text-ameixa">
       {quase && <button type="button" onClick={() => abrir(quase.id)} className="flex w-full items-center gap-3 py-3.5 text-left">
         <span className="grid size-[60px] flex-none place-items-center"><SeloConquista id={quase.desenho} nivel={quase.ganhos} progresso={quase.progresso} tamanho={56}/></span>
-        <span className="min-w-0 flex-1"><span className="block text-[10px] font-bold uppercase tracking-[.14em] text-bordo">quase lá</span><span className="block truncate text-[15px] font-semibold">{quase.proxima!.nome}</span><span className="block text-[12px] text-cinza">{quase.proxima!.falta || quase.proxima!.como}</span><Barra valor={quase.proxima!.valor} alvo={quase.proxima!.alvo}/></span>
+        <span className="min-w-0 flex-1"><span className="block text-[10px] font-bold uppercase tracking-[.14em] text-bordo">quase lá</span><span className="block truncate text-[15px] font-semibold">{quase.proxima!.nome}</span><span className="block text-[12px] text-cinza">{quase.proxima!.falta || quase.proxima!.como}</span><Barra valor={quase.proxima!.valor} alvo={quase.proxima!.alvo}/>{quase.id === "tijolo" && quase.recordistas?.[0] ? <span className="mt-1 block truncate text-xs text-cinza">{tituloLimpo(quase.recordistas[0].titulo)} · {quase.recordistas[0].paginas?.toLocaleString("pt-BR")} p.</span> : null}</span>
       </button>}
       {ultimos.length > 0 && <div className="py-3.5"><p className="text-[10px] font-bold uppercase tracking-[.14em] text-bordo">últimas conquistas</p><div className="mt-2.5 grid grid-cols-4 gap-2">{ultimos.map(({ c }) => <button key={c.id} type="button" onClick={() => abrir(c.id)} className="flex min-w-0 flex-col items-center gap-1"><SeloConquista id={c.desenho} nivel={c.ganhos} tamanho={54}/><span className="w-full truncate text-center text-[10px] leading-tight text-cinza">{c.titulo}</span></button>)}</div></div>}
     </div>}
@@ -818,3 +864,4 @@ export function AvisoConquista() {
   if (!festa || celebrando || typeof document === "undefined") return null;
   return <NovaConquista c={festa} fechar={() => setNovos([])} />;
 }
+
