@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Carregando, ErroOuFalta } from "@/components/social/Estados";
 import { BotaoSeguir, LinhaPessoa } from "@/components/social/Pessoas";
@@ -52,11 +51,6 @@ export function PessoasDaBusca({ termo, resumo, aoVerTodas }: { termo: string; r
         <p className="py-4 text-[14px] text-cinza">{buscando ? "ninguém com esse nome ou @usuário ainda" : "nenhuma sugestão por enquanto"}</p>
       )}
       {pessoas.length > lista.length ? <button type="button" onClick={aoVerTodas} className="min-h-11 text-[13px] font-semibold text-bordo">ver todas as pessoas</button> : null}
-      {!buscando ? (
-        <Link href="/match" className="mt-3 flex min-h-11 items-center justify-between text-[14px] font-semibold text-bordo">
-          leitores parecidos com você <span aria-hidden>→</span>
-        </Link>
-      ) : null}
     </section>
   );
 }

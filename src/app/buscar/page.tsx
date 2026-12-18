@@ -6,11 +6,12 @@ import { livroNaEstante } from "@/lib/identidade-livro";
 import { Voltar } from "@/components/Voltar";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { CapaAuto } from "@/components/CapaAuto";
 import { ConvidarAmigos } from "@/components/busca/ConvidarAmigos";
 import { PessoasDaBusca } from "@/components/busca/Pessoas";
+import { AtalhosDaBusca, lembrarBusca } from "@/components/busca/Atalhos";
 import { ComConta } from "@/components/social/Estados";
 import { useHidratado } from "@/components/PerfilHidratacao";
 import { EstadoBusca, LinkCadastrar } from "@/components/EstadoBusca";
@@ -39,6 +40,12 @@ function Busca() {
       (e) => e.id === params.get("estante"),
     ) ?? todasAsEstantes([])[2];
   const { estado, resultados } = useBuscaLivros(busca);
+  // guarda nas recentes a busca em que a pessoa parou um pouco
+  useEffect(() => {
+    if (estado !== "pronto" || !resultados.length) return;
+    const t = setTimeout(() => lembrarBusca(busca), 1500);
+    return () => clearTimeout(t);
+  }, [estado, resultados.length, busca]);
 
   const [concluir, setConcluir] = useState<LivroBusca | null>(null);
 
@@ -229,6 +236,7 @@ function Busca() {
       ) : null}
       {ver !== "livros" ? (
         <ComConta>
+          {ver === "tudo" && !busca.trim() ? <AtalhosDaBusca buscar={setBusca} /> : null}
           <PessoasDaBusca termo={busca} resumo={ver === "tudo" && busca.trim().length >= 2} aoVerTodas={() => setFiltro("pessoas")} />
           {busca.trim() ? null : <ConvidarAmigos />}
         </ComConta>
