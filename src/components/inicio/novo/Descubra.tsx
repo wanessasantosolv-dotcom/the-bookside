@@ -118,23 +118,75 @@ const DESAFIOS: Item = {
   ),
 };
 
+/** pequenas animações que mostram a ação de cada dica (loop, sem texto) */
+const MOTION_DICA = `
+@keyframes dica-toque { 0%,15% { transform: scale(1) } 35% { transform: scale(.88) } 55%,100% { transform: scale(1) } }
+@keyframes dica-anel { 0%,30% { stroke-dashoffset: 100 } 60%,100% { stroke-dashoffset: 0 } }
+@keyframes dica-menu { 0%,55% { opacity: 0; transform: translateY(-6px) } 70%,100% { opacity: 1; transform: translateY(0) } }
+@keyframes dica-altura { 0%,100% { transform: scaleY(.45) } 50% { transform: scaleY(1) } }
+@keyframes dica-encontro { 0% { transform: translateX(-26px) } 45%,70% { transform: translateX(0) } 100% { transform: translateX(-26px) } }
+@keyframes dica-marca { 0%,55% { opacity: 0; transform: scale(.4) } 75%,100% { opacity: 1; transform: scale(1) } }
+@media (prefers-reduced-motion: reduce) { .dica-anim * { animation: none !important } }
+`;
+
+function MotionSegurar() {
+  return (
+    <div className="dica-anim relative flex h-full w-full items-center justify-center">
+      <style>{MOTION_DICA}</style>
+      <div className="relative h-[92px] w-[60px] rounded-[3px_6px_6px_3px] bg-[#75132C] shadow-[0_8px_14px_-8px_rgba(60,0,20,.6)]">
+        <span className="absolute left-2 right-2 top-3 h-1.5 rounded bg-[#ECAABB]/70" />
+        <span className="absolute left-2 right-5 top-6 h-1 rounded bg-[#ECAABB]/40" />
+        <svg aria-hidden className="absolute -left-2 -top-3 size-[42px]" viewBox="0 0 42 42" style={{ animation: "dica-toque 3s ease-in-out infinite" }}>
+          <circle cx="21" cy="21" r="8" fill="#F9F6EE" />
+          <circle cx="21" cy="21" r="16" fill="none" stroke="#F4C7D2" strokeWidth="3" strokeDasharray="100" pathLength={100} style={{ animation: "dica-anel 3s ease-in-out infinite" }} />
+        </svg>
+      </div>
+      <div className="absolute left-[calc(50%+26px)] top-1/2 w-[96px] -translate-y-1/2 rounded-[10px] bg-white p-1.5 shadow-[0_10px_16px_-10px_rgba(120,70,10,.45)]" style={{ animation: "dica-menu 3s ease-in-out infinite" }}>
+        {["favoritar", "mover", "compartilhar"].map((t) => <p key={t} className="rounded px-1.5 py-1 text-[9px] font-semibold text-bordo">{t}</p>)}
+      </div>
+    </div>
+  );
+}
+
+function MotionEstante() {
+  const cores = ["#AC805C", "#F2DB9A", "#C9D0EE", "#ECAABB"];
+  return (
+    <div className="dica-anim flex h-full w-full items-end justify-center pb-6">
+      <style>{MOTION_DICA}</style>
+      <div className="flex h-[92px] items-end gap-1.5 rounded-t-[6px] border-b-4 border-[#80563C] bg-[#573723]/15 px-3 pb-0">
+        {cores.map((c, i) => (
+          <span key={c} className="block w-[13px] origin-bottom rounded-t-[2px]" style={{ height: 92 - 16, background: c, animation: `dica-altura 2.4s ease-in-out ${i * 0.18}s infinite` }} />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function MotionJunto() {
+  return (
+    <div className="dica-anim relative flex h-full w-full items-center justify-center">
+      <style>{MOTION_DICA}</style>
+      <span className="absolute left-[calc(50%-28px)] size-[44px] rounded-full bg-[#ECAABB] shadow-sm" style={{ animation: "dica-encontro 3s ease-in-out infinite" }} />
+      <span className="absolute left-[calc(50%+6px)] size-[44px] rounded-full bg-[#8297D1] shadow-sm" style={{ animation: "dica-encontro 3s ease-in-out infinite reverse" }} />
+      <span className="absolute font-revista text-[30px] text-bordo" style={{ animation: "dica-marca 3s ease-in-out infinite" }}>♥</span>
+    </div>
+  );
+}
+
 /** uma dica por dia sobre uma função do app que a pessoa pode não conhecer */
 const DICAS = [
-  { texto: "aperte e segure a capa de um livro para abrir o menu de ações: favoritar, mover de estante e mais.", cta: "ver minha estante", href: "/estantes" },
-  { texto: "suas estantes podem ser vistas como Móvel ou prateleiras flutuantes.", cta: "ver minhas estantes", href: "/estantes" },
-  { texto: "você pode entrar em leituras juntas com outras pessoas, com vagas abertas.", cta: "ver leituras juntas", href: "/juntos" },
+  { texto: "aperte e segure a capa de um livro para abrir o menu de ações: favoritar, mover de estante e mais.", cta: "ver minha estante", href: "/estantes", arte: MotionSegurar },
+  { texto: "suas estantes podem ser vistas como Móvel ou prateleiras flutuantes.", cta: "ver minhas estantes", href: "/estantes", arte: MotionEstante },
+  { texto: "você pode entrar em leituras juntas com outras pessoas, com vagas abertas.", cta: "ver leituras juntas", href: "/juntos", arte: MotionJunto },
 ];
 
 function itemDica(): Item {
   const d = DICAS[Math.floor(Date.now() / 86400000) % DICAS.length];
+  const Arte = d.arte;
   return {
     id: "dica", href: d.href, titulo: "você sabia?", texto: d.texto, cta: d.cta,
     fundo: "linear-gradient(160deg,#ECAABB,#F6D4DC)", claro: true,
-    arte: (
-      <div className="flex h-full w-full items-center justify-center">
-        <span className="font-revista text-[96px] leading-none text-bordo/80 italic">?</span>
-      </div>
-    ),
+    arte: <Arte />,
   };
 }
 
