@@ -269,7 +269,74 @@ function Conta() {
           {aviso ? <p className="w-full text-[12px] text-cinza">{aviso}</p> : null}
         </div>
       </section>
+      <ExcluirConta />
     </div>
+  );
+}
+
+/** apaga a conta e tudo que é dela (estantes, leituras, atividades, perfil). é irreversível, por isso pede a palavra "excluir". */
+function ExcluirConta() {
+  const router = useRouter();
+  const email = usePerfil((s) => s.email);
+  const [aberto, setAberto] = useState(false);
+  const [digitado, setDigitado] = useState("");
+  const [enviando, setEnviando] = useState(false);
+  const [erro, setErro] = useState<string | null>(null);
+  const confirmado = digitado.trim().toLowerCase() === "excluir";
+
+  async function excluir() {
+    if (!confirmado || !supabase) return;
+    setEnviando(true);
+    setErro(null);
+    const { error } = await supabase.rpc("excluir_minha_conta");
+    if (error) {
+      setEnviando(false);
+      setErro("não conseguimos excluir sua conta agora. tente de novo em alguns minutos.");
+      return;
+    }
+    await sairDaConta().catch(() => {});
+    useTeste.getState().recomecar();
+    router.push("/entrar");
+  }
+
+  return (
+    <section className="rounded-[6px] border border-bordo/40 p-4">
+      <h2 className="text-[14px] font-semibold text-bordo">Excluir conta</h2>
+      <p className="mt-1 text-[12px] text-tinta-suave">
+        apaga sua conta{email ? ` (${email})` : ""}, suas estantes, leituras, resenhas e perfil. não dá para desfazer.
+      </p>
+      {!aberto ? (
+        <button type="button" onClick={() => setAberto(true)} disabled={!supabase} className="mt-3 h-10 rounded-[6px] border border-bordo px-4 text-[13px] font-semibold text-bordo disabled:opacity-40">
+          excluir minha conta
+        </button>
+      ) : (
+        <div className="mt-3 space-y-3">
+          <label className="block text-[12px] text-tinta-suave">
+            para confirmar, digite <b className="text-bordo">excluir</b> abaixo:
+            <input
+              value={digitado}
+              onChange={(e) => setDigitado(e.target.value)}
+              autoComplete="off"
+              className="mt-1 h-10 w-full rounded-[6px] border border-linha bg-creme-quente px-3 text-[14px] text-ameixa"
+            />
+          </label>
+          {erro ? <p className="text-[12px] text-erro">{erro}</p> : null}
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={excluir}
+              disabled={!confirmado || enviando}
+              className="h-10 rounded-[6px] bg-bordo px-4 text-[13px] font-semibold text-creme disabled:opacity-40"
+            >
+              {enviando ? "excluindo…" : "excluir conta para sempre"}
+            </button>
+            <button type="button" onClick={() => { setAberto(false); setDigitado(""); setErro(null); }} disabled={enviando} className="h-10 px-4 text-[13px] font-semibold text-cinza">
+              cancelar
+            </button>
+          </div>
+        </div>
+      )}
+    </section>
   );
 }
 
