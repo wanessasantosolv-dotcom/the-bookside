@@ -578,14 +578,14 @@ export function JornadaEmFaixas({ de, naAba = false }: { de?: { livros: LivroSal
       {faixaAberta && aberta ? (
         // vai até o fim da tela; a cor da faixa aparece em volta da barra do celular
         <div data-rodape-acao data-jornada-aberta className={`fixed inset-x-0 top-[var(--topo)] bottom-0 z-20 mx-auto w-full max-w-[720px] font-sans lg:left-0 lg:mx-0 lg:w-auto lg:max-w-none`}>
-          {faixaAnterior ? <div aria-hidden className={`absolute inset-0 ${css.cor} ${css[faixaAnterior.id]}`} /> : null}
+          {faixaAnterior ? <div aria-hidden className={`absolute inset-0 ${css.cor} ${css.creme} ${css[faixaAnterior.id]}`} /> : null}
           <section
             ref={tela}
             tabIndex={-1}
             key={`${aberta.id}-${fechando}`}
             aria-label={faixaAberta.tela}
             style={{ "--recorte": aberta.recorte, ...(aberta.seguindo ? { "--canto": "0px", "--inicio": "var(--tela)" } : { "--inicio": aberta.id === "ano" ? "color-mix(in srgb, var(--acc, var(--color-bordo)) 12%, var(--papel, var(--color-creme)))" : "color-mix(in srgb, var(--acc, var(--color-bordo)) 6%, var(--papel, var(--color-creme)))", "--canto": "18px" }) } as CSSProperties}
-            className={`absolute inset-0 flex flex-col pb-[var(--altura-menu)] outline-none! ${css.cor} ${css[faixaAberta.id]} ${fechando ? css.fecha : css.abre}`}
+            className={`absolute inset-0 flex flex-col pb-[var(--altura-menu)] outline-none! ${css.cor} ${css.creme} ${css[faixaAberta.id]} ${fechando ? css.fecha : css.abre}`}
           >
             <div className={`flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto overscroll-contain ${fechando ? "" : css.surge}`}>
               <header data-topo-proprio className="box-content flex h-16 flex-none items-center pt-[env(safe-area-inset-top)] pr-2 pl-5 lg:box-border lg:h-20 lg:px-10 lg:pt-0">

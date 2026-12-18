@@ -5,6 +5,8 @@
  */
 .cor { --tela: var(--suave); background: var(--tela); color: var(--texto); }
 :global(html[data-modo="escuro"]) .cor { --tela: var(--faixa); }
+/* as telas abertas ficam todas no creme do app; a cor de cada parte fica só no bloco da jornada */
+.cor.creme, :global(html[data-modo="escuro"]) .cor.creme { --tela: var(--color-creme); }
 .bloquinho { background: var(--suave); color: var(--texto); }
 .ano { --suave: #f7efd3; --faixa: #f1dfa0; --texto: #272725; --acento: #75132c; --apoio: #404b37; }
 .meses { --suave: #e6ebf7; --faixa: #c9d3ee; --texto: #272725; --acento: #75132c; --apoio: #35466c; }
