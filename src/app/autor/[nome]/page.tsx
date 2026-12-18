@@ -256,7 +256,9 @@ export default function AutorPage() {
   const { nome } = useParams<{ nome: string }>();
   const hidratado = useHidratado();
   // Next já entrega segmentos decodificados. Não decodificar novamente: nomes com "%" podem lançar URIError.
-  const decodificado = typeof nome === "string" ? nome.trim() : "";
+  // o link pode chegar com o nome codificado uma vez a mais ("Isabel%20Allende"): decodifica com segurança, sem lançar erro
+  const seguro = (t: string) => { try { return decodeURIComponent(t); } catch { return t; } };
+  const decodificado = typeof nome === "string" ? seguro(nome).trim() : "";
   return (
     <AppShell aba="descobrir">
       <div className="largura-app flex flex-1 flex-col lg:bg-jornal lg:px-12 lg:py-8">
