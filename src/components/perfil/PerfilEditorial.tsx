@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { CitacaoManual } from "./CitacaoManual";
 import { Component, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { CapaAuto } from "@/components/CapaAuto";
 import { MiniaturaCaderno } from "@/components/caderno/CapaCaderno";
@@ -142,6 +143,16 @@ function CardCaderninho({ p, proprio, base }: { p: Perfil; proprio: boolean; bas
   const anoAtual = String(new Date().getFullYear());
   const anos = anosDoCaderno(p.livros);
   const ano = anos.includes(anoAtual) || !anos.length ? anoAtual : anos[0];
+  if (proprio) {
+    const publico = cadernoPublico(p.caderno);
+    return <section className="rounded-[22px] border border-[var(--linha)] bg-[color-mix(in_srgb,var(--papel)_88%,var(--acc))] p-4 sm:p-6">
+      <div className="flex items-center gap-4">
+        <Link href="/caderno" aria-label="Abrir meu caderninho" className="w-[76px] flex-none -rotate-3"><MiniaturaCaderno prefs={prefs} ano={ano}/></Link>
+        <div className="min-w-0"><p className="text-xs font-semibold text-[var(--acc)]">{publico ? "visível no perfil" : "só você vê"}</p><h2 className="mt-1 text-[22px] font-semibold text-[var(--tinta)]">{publico ? "meu caderninho" : "mostre seu caderninho"}</h2><p className="mt-1 text-sm text-[var(--tinta)]">{publico ? "Outros leitores podem folhear suas páginas." : "Compartilhe suas páginas e sua história de leitura."}</p></div>
+      </div>
+      <div className="mt-3 flex flex-wrap items-center gap-3"><button type="button" role="switch" aria-label="Mostrar no meu perfil" aria-checked={publico} onClick={() => {const {caderno, atualizar} = usePerfil.getState(); atualizar({caderno:{...caderno,publico:!publico}});}} className="min-h-11 rounded-full bg-[var(--acc)] px-4 text-[13px] font-semibold text-[var(--papel)]">{publico ? "✓ Visível · ocultar" : "Mostrar no meu perfil"}</button><Link href="/caderno" className="min-h-11 inline-flex items-center text-[13px] font-semibold text-[var(--acc)]">abrir caderninho ›</Link></div>
+    </section>;
+  }
   return (
     <Link href={proprio ? "/caderno" : `${base}/caderno`} aria-label={proprio ? "Abrir meu caderninho" : `Abrir caderninho de ${primeiroNome}`} className={`${FONTE_MAO} group flex min-h-[136px] items-center gap-5 rounded-[22px] border border-[var(--linha)] bg-[color-mix(in_srgb,var(--papel)_94%,var(--acc))] p-4 transition-colors hover:bg-[color-mix(in_srgb,var(--papel)_89%,var(--acc))] sm:gap-6 sm:px-6`}>
       <div className="w-[76px] flex-none -rotate-3 transition-transform group-hover:rotate-0 sm:w-[88px]"><MiniaturaCaderno prefs={prefs} ano={ano} /></div>
@@ -275,6 +286,7 @@ function EscolherCitacao({ onFechar }: { onFechar: () => void }) {
             fechar
           </button>
         </div>
+        <CitacaoManual atual={usePerfil.getState().citacaoPerfil} onSalvar={(c) => { atualizar({ citacaoPerfil: c }); onFechar(); }} />
         {!opcoes.length ? (
           <p className="mt-4 text-[14px] text-[var(--suave)]">
             você ainda não salvou trechos. marque um trecho na ficha de um livro (ou importe os destaques do Kindle) e ele aparece aqui.
@@ -465,3 +477,4 @@ export function PerfilEditorial({
     </div>
   );
 }
+

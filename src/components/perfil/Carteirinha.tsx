@@ -225,11 +225,12 @@ export function CompartilharCarteirinha({ p, usuario, historico, fechar, convite
   useEffect(() => {
     const antes = document.activeElement as HTMLElement | null;
     caixa.current?.focus({ preventScroll: true });
+    const overflowAntes = document.documentElement.style.overflow;
     document.documentElement.style.overflow = "hidden";
     const esc = (e: KeyboardEvent) => e.key === "Escape" && fechar();
     window.addEventListener("keydown", esc);
     return () => {
-      document.documentElement.style.overflow = "";
+      document.documentElement.style.overflow = overflowAntes;
       window.removeEventListener("keydown", esc);
       antes?.focus({ preventScroll: true });
     };
@@ -237,7 +238,7 @@ export function CompartilharCarteirinha({ p, usuario, historico, fechar, convite
   return createPortal(
     <div className="fixed inset-0 z-50 flex flex-col justify-end font-sans lg:flex-row">
       <button type="button" aria-label="Fechar compartilhar" tabIndex={-1} onClick={fechar} className="absolute inset-0 bg-black/40" />
-      <div ref={caixa} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Compartilhar a carteirinha" className="relative flex max-h-full w-full animate-subir flex-col overflow-y-auto rounded-t-3xl bg-creme px-5 pb-[env(safe-area-inset-bottom)] text-ameixa outline-none lg:h-full lg:max-w-[440px] lg:rounded-none">
+      <div ref={caixa} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Compartilhar a carteirinha" className="relative flex max-h-[calc(100dvh_-_env(safe-area-inset-top,0px)_-_12px)] w-full animate-subir flex-col overflow-y-auto rounded-t-3xl bg-creme px-5 pb-[env(safe-area-inset-bottom)] text-ameixa outline-none lg:h-full lg:max-h-full lg:max-w-[440px] lg:rounded-none">
         <header className="flex flex-none items-center justify-between gap-3 pt-2">
           <h2 className="text-[22px] font-bold tracking-[-.02em]">{convite ? "convidar alguém" : "compartilhar"}</h2>
           <button type="button" onClick={fechar} className="min-h-11 text-[15px] font-semibold text-bordo">fechar</button>
@@ -294,3 +295,4 @@ export function CompartilharCarteirinha({ p, usuario, historico, fechar, convite
     document.body,
   );
 }
+

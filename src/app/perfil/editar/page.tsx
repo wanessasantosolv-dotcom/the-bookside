@@ -1,6 +1,7 @@
 "use client";
 
 import { Carregamento } from "@/components/ui/EstadoVisual";
+import { CitacaoManual } from "@/components/perfil/CitacaoManual";
 import { Titulo } from "@/components/ui/Titulo";
 import { CapaLivro } from "@/components/CapaLivro";
 import { corDoLivro } from "@/lib/cores";
@@ -49,7 +50,7 @@ type Rascunho = Pick<
   | "favoritos"
   | "citacaoPerfil"
   | "gostos"
->;
+> & { metaProximoAno?: number | null; cadernoPublico: boolean };
 /** o modo escuro que vale para uma escolha de aparência (sistema: o do aparelho) */
 function useEscuroDe(aparencia: Aparencia) {
   const [doSistema, setDoSistema] = useState(false);
@@ -68,6 +69,7 @@ function Formulario({ inicial }: { inicial: Rascunho }) {
   const atualizar = usePerfil((s) => s.atualizar);
   const [r, setR] = useState<Rascunho>(inicial);
   const metaSolta = (m: Rascunho["meta"]) => (typeof m === "number" && !metas.some((x) => x.valor === m) ? String(m) : "");
+  const [textoProximo, setTextoProximo] = useState(inicial.metaProximoAno == null ? "" : String(inicial.metaProximoAno));
   const [textoMeta, setTextoMeta] = useState(() => metaSolta(inicial.meta));
   // a conta pode chegar depois da tela abrir: sem nada editado, o formulário acompanha
   const [base, setBase] = useState(inicial);
@@ -76,6 +78,7 @@ function Formulario({ inicial }: { inicial: Rascunho }) {
     if (JSON.stringify(r) === JSON.stringify(base)) {
       setR(inicial);
       setTextoMeta(metaSolta(inicial.meta));
+      setTextoProximo(inicial.metaProximoAno == null ? "" : String(inicial.metaProximoAno));
     }
     setBase(inicial);
   }
@@ -136,8 +139,17 @@ function Formulario({ inicial }: { inicial: Rascunho }) {
   async function salvar() {
     if (!valido || imagemOcupada || fotoParaAjustar || capaParaAjustar) return;
     const forma = pessoaMudou.genero ? formaDoGenero(pessoaMudou.genero) : null;
+    const { metaProximoAno, cadernoPublico, ...campos } = r;
+    const atual = usePerfil.getState();
+    const ano = new Date().getFullYear();
+    const metasPorAno = { ...(atual.metasPorAno ?? {}) };
+    if (campos.meta !== inicial.meta) metasPorAno[ano] = campos.meta;
+    if (metaProximoAno !== inicial.metaProximoAno && metaProximoAno !== undefined) metasPorAno[ano + 1] = metaProximoAno;
     atualizar({
-      ...r,
+      ...campos,
+      ...(campos.meta !== inicial.meta ? { metaAno: ano } : {}),
+      ...(campos.meta !== inicial.meta || metaProximoAno !== inicial.metaProximoAno ? { metasPorAno } : {}),
+      ...(cadernoPublico !== inicial.cadernoPublico ? { caderno: { ...atual.caderno, publico: cadernoPublico } } : {}),
       nome: r.nome.trim(),
       frase: r.frase.trim(),
       ...(forma ? { tratamento: forma, cartaLiteraria: r.cartaLiteraria ? { ...r.cartaLiteraria, forma } : null } : {}),
@@ -244,14 +256,20 @@ function Formulario({ inicial }: { inicial: Rascunho }) {
                     {m.valor ?? "sem meta"}
                   </button>
                 ))}
-                <input type="number" inputMode="numeric" min={1} max={999} placeholder="outra" value={textoMeta} aria-label="meta personalizada: quantos livros"
-                  onChange={(e) => {
-                    const n = Math.min(999, Math.round(Number(e.target.value)));
-                    setTextoMeta(e.target.value === "" ? "" : String(n));
-                    if (n > 0) mudar({ meta: n });
-                  }}
-                  className={`h-10 w-20 rounded-pill text-center text-[13px] font-semibold outline-none ${outra ? "bg-bordo text-creme" : "bg-linha/60 text-ameixa"}`} />
               </div>
+              <label className="mt-3 block text-xs font-semibold text-ameixa">Ou digite outra quantidade
+                <input type="text" inputMode="numeric" pattern="[0-9]*" maxLength={3} placeholder="ex.: 27" value={textoMeta} aria-label="Meta personalizada: quantos livros"
+                  onChange={e => { const v = e.target.value.replace(/[^0-9]/g, ""); setTextoMeta(v); mudar({ meta: Number(v) > 0 ? Number(v) : null }); }}
+                  className="mt-1 h-11 w-full rounded-xl border border-linha bg-creme px-3 text-base text-ameixa" />
+              </label>
+            </fieldset>
+            <fieldset className="py-3.5">
+              <legend className="float-left w-full text-[14px] font-semibold text-ameixa">meta de {new Date().getFullYear() + 1}</legend>
+              <div className="clear-both flex flex-wrap gap-2 pt-2">
+                <label className="flex-1 text-xs text-cinza">Quantidade de livros<input type="text" inputMode="numeric" pattern="[0-9]*" maxLength={3} placeholder="ex.: 27" value={textoProximo} onChange={e => { const v = e.target.value.replace(/[^0-9]/g, ""); setTextoProximo(v); mudar({ metaProximoAno: Number(v) > 0 ? Number(v) : null }); }} className="mt-1 block h-11 w-full rounded-xl border border-linha bg-creme px-3 text-base text-ameixa" /></label>
+                <button type="button" aria-pressed={r.metaProximoAno === null} onClick={() => { setTextoProximo(""); mudar({ metaProximoAno: null }); }} className={`self-end h-11 rounded-full px-4 text-sm font-semibold ${r.metaProximoAno === null ? "bg-bordo text-creme" : "border border-linha text-cinza"}`}>sem meta</button>
+              </div>
+              <p className="mt-2 text-xs text-cinza">Válida a partir de 1º de janeiro do próximo ano.</p>
             </fieldset>
             <button type="button" onClick={() => setFolha("generos")} className="flex min-h-14 w-full items-center gap-3 py-3 text-left">
               <span className="min-w-0 flex-1"><span className="block text-[14px] font-semibold text-ameixa">gêneros favoritos</span><span className="block truncate text-[12.5px] text-cinza">{r.gostos.length ? r.gostos.join(" · ") : "nenhum escolhido"}</span></span>
@@ -260,6 +278,9 @@ function Formulario({ inicial }: { inicial: Rascunho }) {
           </div>
         </Bloco>
 
+        <Bloco id="sec-caderno" titulo="seu caderninho">
+          <button type="button" role="switch" aria-label="Mostrar no meu perfil" aria-checked={r.cadernoPublico} onClick={() => mudar({ cadernoPublico: !r.cadernoPublico })} className="flex min-h-16 w-full items-center justify-between gap-3 rounded-2xl border border-linha bg-creme-quente p-4 text-left"><span><span className="block text-sm font-semibold">Mostrar no meu perfil</span><span className="block text-xs text-cinza">{r.cadernoPublico ? "Outros leitores podem folhear as páginas." : "Só você pode ver."}</span></span><span className={`rounded-full px-3 py-2 text-xs font-semibold ${r.cadernoPublico ? "bg-bordo text-creme" : "bg-linha text-ameixa"}`}>{r.cadernoPublico ? "visível" : "privado"}</span></button>
+        </Bloco>
         <Bloco id="sec-privacidade" titulo="só seu">
           <details className="rounded-2xl border border-linha bg-creme-quente px-4 [&[open]>summary>span:last-child]:rotate-90">
             <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 py-3">
@@ -400,6 +421,8 @@ export default function EditarPerfilPage() {
         usuario: p.usuario,
         frase: p.frase,
         meta: p.meta,
+        metaProximoAno: p.metasPorAno?.[new Date().getFullYear() + 1],
+        cadernoPublico: !!p.caderno && p.caderno.publico !== false,
         tema: p.tema,
         foto: p.foto,
         capa: p.capa,
@@ -493,6 +516,7 @@ function FolhaCitacao({ atual, mudar, fechar }: { atual: Rascunho["citacaoPerfil
   return (
     <Folha titulo="a" destaque="citação" fechar={fechar}>
       <p className="text-[12.5px] text-cinza">aparece no verso da sua carteirinha.</p>
+      <CitacaoManual atual={atual} onSalvar={(c) => { mudar(c); fechar(); }} />
       {opcoes.length ? (
         <ul className="mt-2 divide-y divide-linha">
           {opcoes.slice(0, 80).map((o, i) => {
@@ -527,3 +551,4 @@ function FolhaGeneros({ gostos, mudar, fechar }: { gostos: string[]; mudar: (g: 
     </Folha>
   );
 }
+

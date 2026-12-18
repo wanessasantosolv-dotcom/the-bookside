@@ -147,7 +147,7 @@ export default function EstanteAbertaPage() {
     }
   }, []);
 
-  if (!hidratado || excluir === "feito") return <AppShell aba="estantes"><Carregamento painel texto="abrindo a estante…"/></AppShell>;
+  if (!hidratado || excluir === "feito") return <AppShell aba="estantes" className="casca-estantes"><Carregamento painel texto="abrindo a estante…"/></AppShell>;
   // além das estantes, "todos os livros" e "meus favoritos" também abrem aqui
   const etiqueta = { fundo: "#692536", texto: "#F6F0E5" };
   const estante: EstanteInfo | undefined =
@@ -247,7 +247,7 @@ export default function EstanteAbertaPage() {
     setMenuModelos(false);
   };
   return (
-    <AppShell aba={estante.propria ? "listas" : "estantes"}>
+    <AppShell aba={estante.propria ? "listas" : "estantes"} className="casca-estantes">
       <SuaEstante>
       <AvisoRemovido />
       <div className="largura-app flex flex-1 flex-col lg:bg-jornal lg:px-14 lg:pt-10">
@@ -451,3 +451,4 @@ export default function EstanteAbertaPage() {
     </AppShell>
   );
 }
+

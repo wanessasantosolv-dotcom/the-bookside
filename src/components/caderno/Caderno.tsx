@@ -70,11 +70,14 @@ export function Caderno() {
     atualizar({caderno:{...atual,...p}});
     setRevisao(v=>v+1);
   },[atualizar]);
+  const mudarVisibilidade = () => { const atual=usePerfil.getState().caderno; atualizar({caderno:{...atual,publico:!cadernoPublico(atual)}}); };
+  const publico = cadernoPublico(prefsBrutas);
   const voltarEdicao=(refazer=false)=>{
     const h=historico.current, origem=refazer?h.depois:h.antes, destino=refazer?h.antes:h.depois;
     const anterior=origem.pop();if(!anterior)return;
-    destino.push(usePerfil.getState().caderno??{});
-    atualizar({caderno:anterior});setRevisao(v=>v+1);
+    const atual=usePerfil.getState().caderno??{};
+    destino.push(atual);
+    atualizar({caderno:{...anterior,publico:atual.publico}});setRevisao(v=>v+1);
   };
 
   const anos = useMemo(() => anosDoCaderno(livros), [livros]);
@@ -518,7 +521,7 @@ export function Caderno() {
             <svg aria-hidden width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-4.3-4.3" /></svg>
           </button>
           <span className="relative"><button type="button" aria-label="Mais opções do caderno" aria-expanded={menuTopo} onClick={() => setMenuTopo((v) => !v)} className="text-xl leading-none">⋯</button>
-            {menuTopo ? <span role="menu" className="absolute right-0 top-full z-30 mt-1 grid w-[248px] gap-0.5 rounded-2xl border border-linha bg-creme-quente p-1.5 text-left shadow-[0_10px_24px_#0003]">
+            {menuTopo ? <span role="menu" className="absolute right-0 top-full z-30 mt-1 grid w-[min(248px,calc(100vw_-_28px))] max-h-[65dvh] overflow-y-auto gap-0.5 rounded-2xl border border-linha bg-creme-quente p-1.5 text-left shadow-[0_10px_24px_#0003]">
               {/* agrupado pelo que a pessoa quer fazer: páginas, aparência e quem vê */}
               {([
                 ["páginas", [
@@ -532,7 +535,7 @@ export function Caderno() {
                   ["Ver a capa", "fechar o caderno", () => { setVerCapa(true); setColando(false); }],
                 ]],
                 ["quem vê", [
-                  [cadernoPublico(prefs) ? "Esconder do meu perfil" : "Mostrar no meu perfil", cadernoPublico(prefs) ? "hoje quem visita seu perfil vê o caderno" : "hoje só você vê o caderno", () => salvar({ publico: !cadernoPublico(prefs) })],
+                  [publico ? "Esconder do meu perfil" : "Mostrar no meu perfil", publico ? "hoje quem visita seu perfil vê o caderno" : "hoje só você vê o caderno", mudarVisibilidade],
                 ]],
               ] as const).map(([grupo, itens], g) => (
                 <span key={grupo} role="group" aria-label={grupo} className={`grid gap-0.5 ${g ? "mt-1 border-t border-linha pt-1.5" : ""}`}>
@@ -544,8 +547,9 @@ export function Caderno() {
         </span>
       </div>
 
+      {!colando ? <button type="button" role="switch" aria-label="Mostrar no meu perfil" aria-checked={publico} onClick={mudarVisibilidade} className={css.visibilidade}><span><strong>Mostrar no meu perfil</strong><small>{publico ? "Outros leitores podem folhear as páginas." : "Só você pode ver."}</small></span><span className={css.estadoVisibilidade}>{publico ? "visível ✓" : "privado"}</span></button> : null}
       <div className={css.meio}>
-        {verCapa ? <div className="flex flex-col items-center gap-5 py-4"><button type="button" aria-label="Abrir o caderno" onClick={abrirCaderno} className="relative w-[min(66vw,320px)] aspect-[.68] overflow-hidden rounded-[6px_14px_14px_6px] shadow-[0_18px_30px_#0004,inset_6px_0_0_#0003]" style={{...panoCapa(prefs,capa),containerType:"inline-size"}}><span aria-hidden className="absolute inset-y-0 right-[9%] w-[3.2%] bg-[#2b1a2b] shadow-[0_0_0_1px_#0003]"/><span className="absolute left-[14%] right-[20%] -rotate-1 px-4 py-5 text-center text-xl leading-tight shadow-[0_2px_4px_#0003]" style={estiloEtiqueta(prefs)}>{textoEtiqueta(prefs, ano).nome}{textoEtiqueta(prefs, ano).sub ? <small className="mt-2 block text-base font-light">{textoEtiqueta(prefs, ano).sub}</small> : null}</span><ItensCapa itens={prefs.capaItens} /></button><div className="flex gap-3"><button type="button" className={BOTAO} onClick={abrirCaderno}>abrir o caderno</button><button type="button" className="min-h-11 rounded-full border-[1.5px] border-bordo px-5 text-[15px] font-semibold text-bordo" onClick={()=>setPainel({tipo:"personalizar"})}>editar capa</button></div></div>:null}
+        {verCapa ? <div className="flex flex-col items-center gap-5 py-4"><button type="button" aria-label="Abrir o caderno" onClick={abrirCaderno} className={`relative ${css.capaFechada} aspect-[.68] overflow-hidden rounded-[6px_14px_14px_6px] shadow-[0_18px_30px_#0004,inset_6px_0_0_#0003]`} style={{...panoCapa(prefs,capa),containerType:"inline-size"}}><span aria-hidden className="absolute inset-y-0 right-[9%] w-[3.2%] bg-[#2b1a2b] shadow-[0_0_0_1px_#0003]"/><span className="absolute left-[14%] right-[20%] -rotate-1 px-4 py-5 text-center text-xl leading-tight shadow-[0_2px_4px_#0003]" style={estiloEtiqueta(prefs)}>{textoEtiqueta(prefs, ano).nome}{textoEtiqueta(prefs, ano).sub ? <small className="mt-2 block text-base font-light">{textoEtiqueta(prefs, ano).sub}</small> : null}</span><ItensCapa itens={prefs.capaItens} /></button><div className="flex gap-3"><button type="button" className={BOTAO} onClick={abrirCaderno}>abrir o caderno</button><button type="button" className="min-h-11 rounded-full border-[1.5px] border-bordo px-5 text-[15px] font-semibold text-bordo" onClick={()=>setPainel({tipo:"personalizar"})}>editar capa</button></div></div>:null}
 
         <div
           ref={palco}
@@ -1320,3 +1324,4 @@ function GerenciarJournal({abaInicial,ano,folhas,prefs,livros,salvar,fechar,abri
  </>}
  </Gaveta>;
 }
+

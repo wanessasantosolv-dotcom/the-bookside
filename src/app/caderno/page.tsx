@@ -11,10 +11,11 @@ export default function CadernoPage() {
   const hidratado = useHidratado();
   const email = usePerfil((s) => s.email);
   return (
-    <AppShell aba="perfil">
+    <AppShell aba="perfil" className="casca-caderno">
       <div className="flex-1 bg-[#e4e1d8]">
         {!hidratado ? <Carregamento painel texto="abrindo seu caderno…"/> : !email ? <p className="p-6 text-[14px] text-cinza">Entre na sua conta para abrir seu caderno de leitura.</p> : <Caderno />}
       </div>
     </AppShell>
   );
 }
+

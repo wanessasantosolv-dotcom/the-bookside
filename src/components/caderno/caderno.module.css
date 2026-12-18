@@ -1,12 +1,12 @@
 /* O caderno como objeto. Dentro da folha tudo usa cqw (1% da largura dela): a mesma folha serve na tela e no PDF. */
-.raiz{--ink:#26324f;--lw:min(calc(100cqw - 64px),calc((100dvh - var(--topo,0px) - var(--altura-menu,0px) - 196px)/1.62),460px);container-type:inline-size;position:relative;display:flex;flex-direction:column;align-items:center;min-height:calc(100dvh - var(--topo,0px) - var(--altura-menu,0px));overflow:hidden;background:#e4e1d8;color:#272725;color-scheme:light;user-select:none;-webkit-user-select:none}
+.raiz{--ink:#26324f;--lw:min(calc(100cqw - 64px),calc((100dvh - var(--topo,0px) - var(--altura-menu,0px) - 276px)/1.62),460px);container-type:inline-size;position:relative;display:flex;flex-direction:column;align-items:center;min-height:calc(100dvh - var(--topo,0px) - var(--altura-menu,0px));overflow:hidden;background:#e4e1d8;color:#272725;color-scheme:light;user-select:none;-webkit-user-select:none}
 /* o relógio do celular já é descontado pelo AppShell: aqui só a altura que sobra para o caderno */
 @media(max-width:1023.98px){.raiz{--topo:env(safe-area-inset-top,0px)}}
 .topo{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 14px 0;font-size:14px;font-weight:600;color:#75132c}
 .topo a,.topo button,.topo select{min-height:44px;padding:0 6px;background:none}
 .meio{flex:1;display:grid;place-items:center;width:100%}
 .livro{position:relative;width:calc(var(--lw)*var(--n));height:calc(var(--lw)*1.62);perspective:3400px;touch-action:pan-y;margin-right:12px}
-.livro[data-duplo="sim"]{margin-right:26px;--lw:min(calc((100cqw - 110px)/2),calc((100dvh - var(--topo,0px) - var(--altura-menu,0px) - 196px)/1.62),560px)}
+.livro[data-duplo="sim"]{margin-right:26px;--lw:min(calc((100cqw - 110px)/2),calc((100dvh - var(--topo,0px) - var(--altura-menu,0px) - 276px)/1.62),560px)}
 .capaDura{position:absolute;inset:-7px -8px -7px -14px;border-radius:5px 9px 9px 5px;box-shadow:0 2px 3px #2a0b1555,0 18px 40px #2a0b1540}
 .livro[data-duplo="sim"] .capaDura{inset:-8px -9px;border-radius:9px}
 .bloco{position:absolute;inset:0 -4px -3px 0;border-radius:2px 5px 5px 2px;background:repeating-linear-gradient(90deg,#fff9 0 1px,#cfc8b6 1px 2px)}
@@ -115,3 +115,8 @@
 .colando .meio{container-type:size}
 .raiz.colando .meio .livro{--lw:min(calc(100cqw - 64px),calc((100cqh - 28px)/1.62),460px)}
 .raiz.colando .meio .livro[data-duplo="sim"]{--lw:min(calc((100cqw - 110px)/2),calc((100cqh - 28px)/1.62),560px)}
+
+
+.visibilidade{display:flex;align-items:center;justify-content:space-between;gap:12px;width:min(calc(100% - 28px),520px);margin:4px auto 8px;padding:9px 12px;border:1px solid #c7b9a8;border-radius:16px;background:#fffaf0;color:#4d1526;text-align:left;flex:none}
+.visibilidade strong,.visibilidade small{display:block;line-height:1.35}.visibilidade strong{font-size:14px}.visibilidade small{font-size:12px;color:#65524a;margin-top:2px}.estadoVisibilidade{border:1px solid #c7b9a8;padding:7px 10px;border-radius:99px;font-size:12px;font-weight:700;white-space:nowrap}.visibilidade[aria-checked=true] .estadoVisibilidade{background:#75132c;color:#fffaf0;border-color:#75132c}
+.capaFechada{width:min(66vw,320px,max(150px,calc((100dvh - var(--topo,0px) - var(--altura-menu,0px) - 240px)*.68)))}

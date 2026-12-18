@@ -320,7 +320,7 @@ export function montarSeries(calculados: SeloLiterario[], guardados?: Guardados)
       const registrado = g && !g.retiradoEm ? g.registradoEm : undefined;
       const ganho = !!registrado || x.valor >= x.alvo;
       const valor = ganho ? x.alvo : Math.max(0, Math.min(x.valor, x.alvo));
-      return { id: x.id, nome: x.nome, alvo: x.alvo, valor, ganho, como: comoGanhar(x.id, x.alvo), contagem: x.alvo > 1 ? `${numero(valor)} de ${numero(x.alvo)}${unidade ? " " + unidade : ""}` : "", falta: !ganho && x.alvo > 1 ? quantoFalta(x.alvo - valor, unidade) : "", registradoEm: registrado };
+      return { id: x.id, nome: x.nome, alvo: x.alvo, valor, ganho, como: comoGanhar(x.id, x.alvo), contagem: id === "tijolo" ? (ganho ? `Livro de ${numero(x.alvo)} páginas ou mais` : `Maior livro concluído: ${numero(valor)} páginas`) : x.alvo > 1 ? `${numero(valor)} de ${numero(x.alvo)}${unidade ? " " + unidade : ""}` : "", falta: !ganho && id === "tijolo" ? `Termine um livro de ${numero(x.alvo)} páginas ou mais` : !ganho && x.alvo > 1 ? quantoFalta(x.alvo - valor, unidade) : "", registradoEm: registrado };
     });
     const ganhos = niveis.filter((n) => n.ganho).length;
     const topo = [...niveis].reverse().find((n) => n.ganho);
@@ -403,3 +403,4 @@ export function atualizarRegistro(antes: Record<string, SeloGuardado>, calculado
   }
   return { selos, novos, mudou };
 }
+

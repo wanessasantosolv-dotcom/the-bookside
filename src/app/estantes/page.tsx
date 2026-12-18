@@ -106,7 +106,7 @@ export default function EstantesPage() {
     if (new URLSearchParams(window.location.search).get("aba") === "listas") router.replace("/listas?ver=suas");
   }, [router]);
 
-  if (!hidratado) return <AppShell aba="estantes"><Carregamento painel texto="abrindo sua biblioteca…"/></AppShell>;
+  if (!hidratado) return <AppShell aba="estantes" className="casca-estantes"><Carregamento painel texto="abrindo sua biblioteca…"/></AppShell>;
 
   const estantes = todasAsEstantes(proprias ?? []);
   const fixa = (id: string) => estantes.find((e) => e.id === id)!;
@@ -148,7 +148,7 @@ export default function EstantesPage() {
   };
 
   return (
-    <AppShell aba="estantes">
+    <AppShell aba="estantes" className="casca-estantes">
       <SuaEstante>
       <AvisoRemovido />
       <div className="largura-app mx-auto w-full max-w-[1240px] px-5 pt-4 pb-16 text-ameixa sm:px-8 lg:px-14 lg:pt-10">
@@ -231,3 +231,4 @@ function RevisarDuplicatas({ livros }: { livros: LivroSalvo[] }) {
     </details>
   );
 }
+

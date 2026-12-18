@@ -1,0 +1,19 @@
+"use client";
+
+import { useState } from "react";
+import type { Perfil } from "@/lib/perfil-store";
+
+export function CitacaoManual({ atual, onSalvar }: { atual?: Perfil["citacaoPerfil"]; onSalvar: (c: NonNullable<Perfil["citacaoPerfil"]>) => void }) {
+  const [texto, setTexto] = useState(atual && !atual.livroId ? atual.texto : "");
+  const [autor, setAutor] = useState(atual && !atual.livroId ? atual.autor ?? "" : "");
+  const [livro, setLivro] = useState(atual && !atual.livroId ? atual.livro ?? "" : "");
+  return <details className="mt-3 rounded-2xl border border-linha bg-creme-quente p-3 text-ameixa">
+    <summary className="cursor-pointer text-[14px] font-semibold text-bordo">+ escrever uma citação</summary>
+    <form className="mt-3 grid gap-2" onSubmit={(e) => { e.preventDefault(); if (texto.trim()) onSalvar({ texto: texto.trim(), autor: autor.trim() || undefined, livro: livro.trim() || undefined }); }}>
+      <label className="grid gap-1 text-xs font-semibold">Citação<textarea required maxLength={300} rows={3} value={texto} onChange={e => setTexto(e.target.value)} className="rounded-xl border border-linha bg-creme p-2.5 text-base" placeholder="Escreva seu trecho favorito" /></label>
+      <label className="grid gap-1 text-xs font-semibold">Autor (opcional)<input maxLength={100} value={autor} onChange={e => setAutor(e.target.value)} className="h-11 rounded-xl border border-linha bg-creme px-3 text-base" /></label>
+      <label className="grid gap-1 text-xs font-semibold">Livro (opcional)<input maxLength={150} value={livro} onChange={e => setLivro(e.target.value)} className="h-11 rounded-xl border border-linha bg-creme px-3 text-base" /></label>
+      <button type="submit" disabled={!texto.trim()} className="min-h-11 rounded-full bg-bordo px-4 text-sm font-semibold text-creme disabled:opacity-40">usar esta citação</button>
+    </form>
+  </details>;
+}
