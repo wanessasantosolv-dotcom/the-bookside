@@ -157,6 +157,7 @@ function Formulario({ inicial }: { inicial: Rascunho }) {
 
   return (
     <AppShell aba="perfil" menuCelular={false}>
+      <div className="largura-app">
       <div className="mx-auto w-full max-w-[720px] px-6 pt-4 pb-10 lg:mx-0 lg:px-0 lg:pt-8">
         <Voltar padrao="/perfil" rotulo="perfil" className="-ml-1 inline-flex min-h-11 items-center px-1 text-[14px] font-semibold text-bordo" />
         <Titulo nivel="tela" className="mt-1">editar perfil</Titulo>
@@ -176,7 +177,7 @@ function Formulario({ inicial }: { inicial: Rascunho }) {
               <span className="absolute right-0 bottom-0 grid size-8 place-items-center rounded-full bg-creme shadow" style={{ color: cores.acento }}><IconeImagem tipo="foto" /></span>
             </button>
             <input aria-label="Nome de exibição" value={r.nome} onChange={(e) => mudar({ nome: e.target.value })} placeholder="seu nome" className={`${linhaCampo} mt-3 text-[22px] font-bold`} />
-            <input aria-label="Frase do perfil" value={r.frase} maxLength={LIMITE_FRASE} onChange={(e) => mudar({ frase: e.target.value })} placeholder="uma frase sua" className={`${linhaCampo} font-revista text-[18px] italic`} />
+            <input aria-label="Frase do perfil" value={r.frase} maxLength={LIMITE_FRASE} onChange={(e) => mudar({ frase: e.target.value })} placeholder="uma frase sua" className={`${linhaCampo} font-sans text-[16px]`} />
             {menuImagem ? (
               <div role="menu" className="mt-2 flex flex-wrap justify-center gap-1.5">
                 {[
@@ -226,6 +227,7 @@ function Formulario({ inicial }: { inicial: Rascunho }) {
               </div>
             </fieldset>
             <FavoritosAqui />
+            <CitacaoAqui />
             <GenerosAqui />
           </div>
         </Bloco>
@@ -293,6 +295,7 @@ function Formulario({ inicial }: { inicial: Rascunho }) {
           }}
         />
       ) : null}
+      </div>
     </AppShell>
   );
 }
@@ -385,7 +388,8 @@ function FavoritosAqui() {
   const porId = new Map(livros.map((l) => [l.id, l]));
   const escolhidos = favoritos.filter((id) => porId.has(id));
   const limpo = semAcentoE(termo.trim());
-  const lista = livros.filter(l => l.amei || favoritos.includes(l.id))
+  const daEstante = livros.filter((l) => l.amei);
+  const lista = livros.filter((l) => l.amei || escolhidos.includes(l.id))
     .sort((a, b) => Number(b.status === "lido") - Number(a.status === "lido") || (b.lidoEm ?? b.adicionadoEm ?? "").localeCompare(a.lidoEm ?? a.adicionadoEm ?? ""))
     .filter((l) => !limpo || semAcentoE(`${tituloLimpo(l.titulo)} ${l.autor}`).includes(limpo))
     .slice(0, 40);
@@ -415,8 +419,15 @@ function FavoritosAqui() {
           })}
         </ul>
       ) : null}
-      {aberto ? (
+      {aberto && !daEstante.length && !escolhidos.length ? (
+        <div className="mt-3 rounded-2xl bg-creme p-4 text-[13.5px] leading-snug text-ameixa">
+          <p className="font-semibold">você ainda não tem livros na estante de favoritos.</p>
+          <p className="mt-1.5 text-cinza">para favoritar, abra a página de um livro e toque no coração ♡ (ou marque o coração quando der a nota na ficha). os favoritos aparecem aqui para você escolher até 4.</p>
+          <Link href="/estantes" className="mt-2.5 inline-flex min-h-10 items-center rounded-full border border-bordo/40 px-4 text-[13px] font-semibold text-bordo">ir para as estantes</Link>
+        </div>
+      ) : aberto ? (
         <div className="mt-3">
+          {escolhidos.length >= MAX ? <p className="mb-2 text-[12.5px] text-cinza">já tem 4 escolhidos: toque num deles para tirar e trocar.</p> : <p className="mb-2 text-[12.5px] text-cinza">da sua estante de favoritos ({daEstante.length})</p>}
           <input type="search" value={termo} onChange={(e) => setTermo(e.target.value)} placeholder="procurar nos seus favoritos" aria-label="procurar nos seus favoritos" className="h-10 w-full rounded-pill border border-linha bg-creme px-4 text-[16px] outline-none focus:border-bordo" />
           <ul className="mt-2 max-h-64 divide-y divide-linha overflow-y-auto rounded-2xl bg-creme">
             {lista.length ? lista.map((l) => {
@@ -434,6 +445,52 @@ function FavoritosAqui() {
             }) : <li className="px-3.5 py-4 text-[13px] text-cinza">nenhum favorito encontrado.</li>}
           </ul>
         </div>
+      ) : null}
+    </div>
+  );
+}
+
+/** a citação do verso da carteirinha, escolhida entre os trechos já guardados (salva na hora) */
+function CitacaoAqui() {
+  const livros = usePerfil((x) => x.livros);
+  const citacao = usePerfil((x) => x.citacaoPerfil);
+  const atualizar = usePerfil((x) => x.atualizar);
+  const [aberto, setAberto] = useState(false);
+  const opcoes = livros.flatMap((l) => [
+    ...(l.citacao?.trim() ? [{ texto: l.citacao.trim(), livro: l.titulo, autor: l.autor, livroId: l.id }] : []),
+    ...(l.trechos ?? []).filter((t) => t.texto?.trim()).map((t) => ({ texto: t.texto.trim(), livro: l.titulo, autor: l.autor, livroId: l.id })),
+  ]);
+  return (
+    <div className="py-3.5">
+      <div className="flex items-center justify-between gap-3">
+        <p className="text-[14px] font-semibold text-ameixa">citação do perfil</p>
+        <button type="button" aria-expanded={aberto} onClick={() => setAberto((v) => !v)} className="min-h-9 text-[13px] font-semibold text-bordo">{aberto ? "pronto" : citacao ? "trocar" : "escolher"}</button>
+      </div>
+      {citacao ? (
+        <div className="mt-2 rounded-2xl bg-creme px-4 py-3">
+          <p className="line-clamp-3 text-[14px] leading-snug text-ameixa">“{citacao.texto}”</p>
+          <p className="mt-1 text-[12px] text-cinza">{[citacao.autor, citacao.livro && tituloLimpo(citacao.livro)].filter(Boolean).join(" · ")}</p>
+        </div>
+      ) : <p className="mt-1 text-[12.5px] text-cinza">aparece no verso da sua carteirinha.</p>}
+      {aberto ? (
+        opcoes.length ? (
+          <ul className="mt-2 max-h-64 divide-y divide-linha overflow-y-auto rounded-2xl bg-creme">
+            {opcoes.slice(0, 80).map((o, i) => {
+              const on = citacao?.texto === o.texto;
+              return (
+                <li key={i}>
+                  <button type="button" aria-pressed={on} onClick={() => { atualizar({ citacaoPerfil: o }); setAberto(false); }} className="flex w-full items-start gap-3 px-3.5 py-3 text-left">
+                    <span className="min-w-0 flex-1"><span className="line-clamp-2 block text-[13.5px] text-ameixa">“{o.texto}”</span><span className="mt-0.5 block truncate text-[11.5px] text-cinza">{o.autor} · {tituloLimpo(o.livro)}</span></span>
+                    <span aria-hidden className={`mt-0.5 grid size-6 flex-none place-items-center rounded-full border text-[13px] ${on ? "border-bordo bg-bordo text-creme" : "border-linha text-transparent"}`}>✓</span>
+                  </button>
+                </li>
+              );
+            })}
+            {citacao ? <li><button type="button" onClick={() => { atualizar({ citacaoPerfil: null }); setAberto(false); }} className="min-h-11 w-full px-3.5 text-left text-[13px] text-cinza">tirar a citação do perfil</button></li> : null}
+          </ul>
+        ) : (
+          <p className="mt-2 rounded-2xl bg-creme p-4 text-[13px] leading-snug text-cinza">você ainda não guardou trechos. marque um trecho na ficha de um livro (ou importe os destaques do Kindle) e ele aparece aqui.</p>
+        )
       ) : null}
     </div>
   );

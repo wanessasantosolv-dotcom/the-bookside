@@ -107,7 +107,7 @@ export default function CaraPage() {
           </div>
         </div>
         <button type="button" onClick={() => setFolha("bio")} aria-label="escrever a bio" className="m-5 mt-3 flex w-[calc(100%-40px)] items-start gap-2.5 rounded-2xl border-[1.5px] border-dashed px-3.5 py-2.5 text-left" style={{ borderColor: `${cor.texto}66` }}>
-          <span className="font-revista min-w-0 flex-1 text-[17px] leading-[1.3] break-words" style={{ color: frase ? cor.acento : `${cor.texto}aa` }}>{frase ? `“${frase}”` : "escreva sua bio"}</span>
+          <span className="min-w-0 flex-1 font-sans text-[15px] leading-[1.3] break-words" style={{ color: frase ? cor.acento : `${cor.texto}aa` }}>{frase || "escreva sua bio"}</span>
           <svg aria-hidden className="mt-[3px] flex-none opacity-70" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z" /></svg>
         </button>
       </div>
@@ -156,7 +156,7 @@ export default function CaraPage() {
       {folha === "bio" ? (
         <FolhaInferior titulo="sua bio" sub="uma frase que aparece embaixo do seu nome" fechar={() => setFolha(null)}>
           <div className="mt-4">
-            <input autoFocus maxLength={80} value={frase} onChange={(e) => atualizar({ frase: e.target.value })} placeholder="escreva sua bio" aria-label="sua bio" className="font-revista h-14 w-full rounded-2xl border-[1.5px] border-bordo bg-white px-4 text-[17px] outline-none" />
+            <input autoFocus maxLength={80} value={frase} onChange={(e) => atualizar({ frase: e.target.value })} placeholder="escreva sua bio" aria-label="sua bio" className="h-14 w-full rounded-2xl border-[1.5px] border-bordo bg-white px-4 font-sans text-[16px] outline-none" />
             <p className="mt-2 px-1 text-[13px] text-cinza">até 80 letras</p>
             <button type="button" onClick={() => setFolha(null)} className={`${botaoCheio} mt-4`}>pronto</button>
           </div>
