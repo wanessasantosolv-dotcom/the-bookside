@@ -28,7 +28,7 @@ import { Compartilhar } from "./Compartilhar";
 import { Corrigir } from "./Corrigir";
 import { DetalhePaises, marcantesDoAno, type GeneroLido, type PaisLido } from "./Detalhes";
 import { DetalheAno, DetalheFormatos, DetalheGeneros, DetalheMarcantes, DetalheMeses } from "./Composicoes";
-import { contar, Estrela, juntar, mesDe, tituloLimpo } from "./Pecas";
+import { Capas, contar, Estrela, juntar, mesDe, tituloLimpo } from "./Pecas";
 import { EstanteDoAno } from "./EstanteDoAno";
 import { SemPaginas } from "./SemPaginas";
 import css from "./Jornada.module.css";
@@ -40,13 +40,14 @@ import css from "./Jornada.module.css";
  * próximo. Assunto sem dado não aparece.
  */
 
-type Id = "ano" | "meses" | "generos" | "marcantes" | "paises" | "formatos";
+type Id = "favoritados" | "ano" | "meses" | "generos" | "marcantes" | "paises" | "formatos";
 type AbaJornada = "ano" | "ritmo" | "memorias";
 const ABAS_JORNADA = [{ id: "ano", nome: "Meu ano" }, { id: "ritmo", nome: "Meu ritmo" }, { id: "memorias", nome: "Memórias" }] as const;
-const ROTULOS: Record<Id, string> = { ano: "Livros do ano", meses: "Mês a mês", generos: "Gêneros e autoria", marcantes: "Livros marcantes", paises: "Nacionalidades", formatos: "Formatos de leitura" };
+const ROTULOS: Record<Id, string> = { favoritados: "Favoritados do ano", ano: "Livros do ano", meses: "Mês a mês", generos: "Gêneros e autoria", marcantes: "Livros marcantes", paises: "Nacionalidades", formatos: "Formatos de leitura" };
 const ICONES: Record<Exclude<Id, "ano"> | "desafios" | "caderno" | "calendario", string> = {
   meses: "M4 19v-5m5 5V9m6 10V5m5 14V11",
   generos: "M12 5v15M3 4h4a5 5 0 0 1 5 3 5 5 0 0 1 5-3h4v15h-4a5 5 0 0 0-5 2 5 5 0 0 0-5-2H3z",
+  favoritados: "M20.8 8.5c0 4.5-8.8 10.5-8.8 10.5S3.2 13 3.2 8.5a4.8 4.8 0 0 1 8.8-2.6 4.8 4.8 0 0 1 8.8 2.6Z",
   marcantes: "M20.8 8.5c0 4.5-8.8 10.5-8.8 10.5S3.2 13 3.2 8.5a4.8 4.8 0 0 1 8.8-2.6 4.8 4.8 0 0 1 8.8 2.6Z",
   paises: "M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM3 12h18M12 3c5 5 5 13 0 18-5-5-5-13 0-18Z",
   formatos: "M3 14v-2a9 9 0 0 1 18 0v2m-18 0h4v7H5a2 2 0 0 1-2-2zm18 0h-4v7h2a2 2 0 0 0 2-2z",
@@ -183,11 +184,10 @@ function usePaises(lidos: LivroSalvo[]): PaisLido[] | null {
     return () => { vivo = false; };
   }, [chave]);
   return useMemo(() => {
-    if (!chave) return [];
-    if (r?.chave !== chave) return null;
+    if (r?.chave !== chave && !lidos.some(l=>l.autoriaPais)) return chave ? null : [];
     const por = new Map<string, PaisLido>();
     for (const l of lidos) {
-      const achado = l.autoriaPais ?? r.dados[l.autor?.toLowerCase()];
+      const achado = l.autoriaPais ?? (r?.chave===chave ? r?.dados[l.autor?.toLowerCase()] : null);
       if (!achado) continue;
       const pais = paisDeHoje(achado);
       // pelo código: o mesmo país pode vir escrito de dois jeitos
@@ -243,6 +243,7 @@ export function JornadaEmFaixas({ de, naAba = false }: { de?: { livros: LivroSal
   const hidratado = useHidratado();
   const meusLivros = usePerfil((s) => s.livros);
   const minhaMeta = usePerfil((s) => s.meta);
+  const meusFavoritos = usePerfil(s => s.favoritos);
   const minhasMetas = usePerfil((s) => s.metasPorAno);
   const alheia = !!de;
   const organizada = !alheia && !naAba;
@@ -298,7 +299,7 @@ export function JornadaEmFaixas({ de, naAba = false }: { de?: { livros: LivroSal
     const genero = generos[0];
     if (n.total)
       lista.push({
-        id: "generos", tela: "gêneros e autoria", categoria: genero ? "gênero mais lido" : "autoria", titulo: genero ? genero.nome : alheia ? "quem leu" : "quem você leu",
+        id: "generos", tela: "gêneros e autoria", categoria: genero ? "gênero mais lido" : "autoria", titulo: genero ? juntar(generos.filter(x=>x.livros.length===genero.livros.length).map(x=>x.nome)) : alheia ? "quem leu" : "quem você leu",
         sub: genero ? contar(genero.livros.length) : "",
         visual: genero ? (
           <span aria-hidden className="flex h-2.5 w-full max-w-[200px] overflow-hidden rounded-full bg-[color-mix(in_srgb,var(--j-texto)_14%,transparent)]">
@@ -322,6 +323,12 @@ export function JornadaEmFaixas({ de, naAba = false }: { de?: { livros: LivroSal
         detalhe: <DetalheMarcantes key={visivel} n={n} alheia={alheia} />,
       });
 
+    const favoritos = [...new Map(n.lidos.filter(l => l.amei || (!alheia && meusFavoritos?.includes(l.id))).map(l=>[l.id,l])).values()];
+    if (favoritos.length) lista.push({
+      id:"favoritados", tela:"favoritados do ano", categoria:"favoritos", titulo:contar(favoritos.length), sub:"",
+      visual:<span className="flex gap-1">{favoritos.slice(0,3).map(l=><CapaLivro key={l.id} titulo={tituloLimpo(l.titulo)} capa={l.capa} cor={corDoLivro(l.id)} className="w-10"/>)}</span>,
+      detalhe:<div className="mx-auto w-full max-w-[840px] px-5 pb-8 lg:col-span-2 lg:px-10"><p className="mb-4 text-sm opacity-80">Livros concluídos neste ano que estão nos favoritos.</p><Capas livros={favoritos}/></div>,
+    });
     if (paises?.length)
       lista.push({
         id: "paises", tela: alheia ? "por onde leu" : "por onde você leu", categoria: "nacionalidades", titulo: paises.length === 1 ? paises[0].pais.nome : `${paises.length} países`,
@@ -337,13 +344,13 @@ export function JornadaEmFaixas({ de, naAba = false }: { de?: { livros: LivroSal
     const formato = n.porFormato.filter((f) => f.qtd).sort((a, b) => b.qtd - a.qtd)[0];
     if (formato)
       lista.push({
-        id: "formatos", tela: alheia ? "jeito de ler" : "seu jeito de ler", categoria: "formato mais lido", titulo: formato.onde,
+        id: "formatos", tela: alheia ? "jeito de ler" : "seu jeito de ler", categoria: "formato mais lido", titulo: juntar(n.porFormato.filter(f=>f.qtd===formato.qtd).map(f=>f.onde)),
         sub: contar(formato.qtd),
         visual: <span className="text-[13px] leading-[1.35] opacity-80 lg:text-[14px]">{contar(formato.qtd)}</span>,
         detalhe: <DetalheFormatos key={visivel} n={n} />,
       });
     return lista;
-  }, [n, paises, generos, livros, concluidas, visivel, atual, alheia]);
+  }, [n, paises, generos, livros, concluidas, visivel, atual, alheia, meusFavoritos]);
 
   // ── abrir, seguir para a próxima e fechar ──
   const [aberta, setAberta] = useState<Aberta | null>(null);
@@ -613,7 +620,7 @@ export function JornadaEmFaixas({ de, naAba = false }: { de?: { livros: LivroSal
               </button>
             ) : null}
             {painel === "corrigir" && !fechando ? <Corrigir lidos={n.lidos} paises={paises ?? []} fechar={fecharPainel} /> : null}
-            {painel === "compartilhar" && !fechando ? <Compartilhar id={faixaAberta.id} n={n} generos={generos} paises={paises ?? []} fechar={fecharPainel} /> : null}
+            {painel === "compartilhar" && !fechando ? <Compartilhar id={faixaAberta.id} n={n} generos={generos} paises={paises ?? []} favoritos={[...new Map(n.lidos.filter(l=>l.amei || (!alheia && meusFavoritos?.includes(l.id))).map(l=>[l.id,l])).values()]} fechar={fecharPainel} /> : null}
           </section>
         </div>
       ) : null}

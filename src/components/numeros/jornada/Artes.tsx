@@ -9,6 +9,7 @@ import { MESES } from "@/lib/jornada";
 import { numero, type Numeros } from "@/lib/numeros";
 import type { LivroSalvo } from "@/lib/perfil-store";
 import { DESENHO, marcantesDoAno, type GeneroLido, type PaisLido } from "./Detalhes";
+import { bandeira } from "@/lib/destaques-leitura";
 import { contar, Estrela, juntar, mesDe, nota, tituloLimpo } from "./Pecas";
 
 /*
@@ -17,9 +18,9 @@ import { contar, Estrela, juntar, mesDe, nota, tituloLimpo } from "./Pecas";
  * resenhas, anotações ou citações.
  */
 
-export type IdArte = "ano" | "meses" | "generos" | "marcantes" | "paises" | "formatos";
+export type IdArte = "favoritados" | "ano" | "meses" | "generos" | "marcantes" | "paises" | "formatos";
 
-export type DadosArte = { n: Numeros; generos: GeneroLido[]; paises: PaisLido[] };
+export type DadosArte = { n: Numeros; generos: GeneroLido[]; paises: PaisLido[]; favoritos?: LivroSalvo[] };
 type Props = DadosArte & { id: IdArte; formato: Formato; pal: Paleta };
 type Miolo = DadosArte & { h: number; pal: Paleta };
 
@@ -99,34 +100,13 @@ function Generos({ generos, h, pal }: Miolo) {
   );
 }
 
-function Marcantes({ n, h, pal }: Miolo) {
+function Marcantes({ n, h }: Miolo) {
   const todos = marcantesDoAno(n);
-  const [d, ...outros] = todos;
-  const menores = outros.filter((x) => x.rotulo !== "menor nota").slice(0, 3);
-  const alto = h > 400;
-  const capa = alto ? 150 : 112;
-  const principal = (
-    <div style={{ textAlign: alto ? "center" : "left", minWidth: 0 }}>
-      <p style={{ margin: 0, fontSize: 16, fontWeight: 700 }}>{d.rotulo} · <span style={{ color: pal.acento }}>{d.valor}</span></p>
-      <p className="font-revista" style={{ margin: "4px 0 0", fontSize: 22, lineHeight: 1.12 }}>{tituloLimpo(d.livro.titulo)}</p>
-    </div>
-  );
-  return (
-    <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", height: h }}>
-      <div style={{ display: "flex", flexDirection: alto ? "column" : "row", alignItems: "center", gap: 14 }}>
-        <div style={{ flex: "none" }}><Capa l={d.livro} largura={capa} girar={-2} /></div>
-        {principal}
-      </div>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 12 }}>
-        {menores.map((x) => (
-          <div key={x.rotulo} style={{ fontSize: 11.5, lineHeight: 1.25 }}>
-            <Capa l={x.livro} largura={alto ? 52 : 46} sombra={false} />
-            <b style={{ display: "block", marginTop: 5, whiteSpace: "nowrap" }}>{x.rotulo}</b><span style={{ whiteSpace: "nowrap" }}>{x.valor}</span>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
+  const hGrupo = Math.max(25, h / Math.max(1, todos.length) - 17);
+  return <div style={{display:"grid",gap:4}}>{todos.map(d=><div key={d.rotulo}>
+    <p style={{fontSize:11,fontWeight:700,margin:"0 0 2px"}}>{d.rotulo} · {d.valor}</p>
+    <Parede livros={d.livros} w={308} h={hGrupo} vao={3} max={52}/>
+  </div>)}</div>;
 }
 
 function Paises({ paises, h, pal }: Miolo) {
@@ -136,7 +116,7 @@ function Paises({ paises, h, pal }: Miolo) {
       <div style={{ margin: h > 400 ? "16px -26px 14px" : "10px 0 10px 4px", width: h > 400 ? 360 : 300, ["--color-bege" as string]: pal.texto, ["--color-papel" as string]: pal.fundo }}>
         <MapaPaises lista={paises} semMoldura corDoPais={() => pal.acento} />
       </div>
-      <p style={{ margin: 0, fontSize: h > 400 ? 17 : 13, lineHeight: 1.4, fontWeight: 500 }}>{juntar([...paises.slice(0, h > 400 ? 24 : 12).map((p) => p.pais.nome), ...(paises.length > (h > 400 ? 24 : 12) ? ["outros"] : [])])}</p>
+      <p style={{ margin: 0, fontSize: h > 400 ? 17 : 13, lineHeight: 1.4, fontWeight: 500 }}>{juntar([...paises.slice(0, h > 400 ? 24 : 12).map((p) => `${bandeira(p.pais.codigo)} ${p.pais.nome}`), ...(paises.length > (h > 400 ? 24 : 12) ? ["outros"] : [])])}</p>
     </div>
   );
 }
@@ -164,8 +144,8 @@ function Formatos({ n, h, pal }: Miolo) {
   );
 }
 
-const TITULO: Record<IdArte, string> = { ano: "meu ano em livros", meses: "meu ano, mês a mês", generos: "o que eu mais li", marcantes: "os que marcaram", paises: "por onde eu li", formatos: "meu jeito de ler" };
-const MIOLO: Record<IdArte, (p: Miolo) => ReactNode> = { ano: Ano, meses: Caminho, generos: Generos, marcantes: Marcantes, paises: Paises, formatos: Formatos };
+const TITULO: Record<IdArte, string> = { favoritados: "favoritados do ano", ano: "meu ano em livros", meses: "meu ano, mês a mês", generos: "o que eu mais li", marcantes: "os que marcaram", paises: "por onde eu li", formatos: "meu jeito de ler" };
+const MIOLO: Record<IdArte, (p: Miolo) => ReactNode> = { favoritados: ({favoritos = [], h}) => <><p style={{fontSize:24,marginBottom:8}}>{contar(favoritos.length)}</p><Parede livros={favoritos} w={308} h={h-40}/></>, ano: Ano, meses: Caminho, generos: Generos, marcantes: Marcantes, paises: Paises, formatos: Formatos };
 
 export const Arte = forwardRef<HTMLDivElement, Props>(function Arte({ id, formato, pal, ...dados }, ref) {
   const story = formato === "story";

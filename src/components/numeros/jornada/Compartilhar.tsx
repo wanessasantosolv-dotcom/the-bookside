@@ -5,7 +5,7 @@ import { Painel } from "@/components/compartilhar/Painel";
 import type { IdCor } from "@/components/compartilhar/paletas";
 import { Arte, type DadosArte, type IdArte } from "./Artes";
 
-const COR: Record<IdArte, IdCor> = { ano: "amarelo", meses: "azul", generos: "rosa", marcantes: "areia", paises: "verde", formatos: "oliva" };
+const COR: Record<IdArte, IdCor> = { favoritados: "rosa", ano: "amarelo", meses: "azul", generos: "rosa", marcantes: "areia", paises: "verde", formatos: "oliva" };
 
 /** a tela aberta da jornada como imagem, para o story, o post ou o rolo da câmera */
 export function Compartilhar({ id, fechar, ...dados }: DadosArte & { id: IdArte; fechar: () => void }) {

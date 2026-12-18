@@ -1,7 +1,6 @@
 "use client";
 
 import { useMemo } from "react";
-import type React from "react";
 import {
   ComposableMap,
   Geographies,
@@ -9,6 +8,7 @@ import {
 } from "react-simple-maps";
 import countries from "i18n-iso-countries";
 import pt from "i18n-iso-countries/langs/pt.json";
+import { MapaInterativo } from "./MapaInterativo";
 import type { Pais } from "@/lib/nacionalidade";
 
 countries.registerLocale(pt);
@@ -52,6 +52,7 @@ export function MapaPaises({
     return { porId, max };
   }, [lista]);
 
+  if (onSelecionar) return <MapaInterativo paises={lista.map(x=>({...x.pais,qtd:x.qtd}))} selecionado={selecionado ?? undefined} selecionar={p=>onSelecionar(p)} fundo="var(--faixa, var(--color-creme))" destaque="var(--acento, #711427)" />;
   return (
     <div>
       <div className={semMoldura ? "" : "overflow-hidden rounded-[10px] border border-linha bg-papel"}>
@@ -81,24 +82,6 @@ export function MapaPaises({
                   <Geography
                     key={geo.rsmKey}
                     geography={geo}
-                    tabIndex={achado && onSelecionar ? 0 : -1}
-                    role={achado && onSelecionar ? "button" : undefined}
-                    aria-label={
-                      achado && onSelecionar
-                        ? `${achado.pais.nome}: ${achado.qtd} ${achado.qtd === 1 ? "livro" : "livros"}`
-                        : undefined
-                    }
-                    onClick={achado && onSelecionar ? () => onSelecionar(achado.pais) : undefined}
-                    onKeyDown={
-                      achado && onSelecionar
-                        ? (e: React.KeyboardEvent) => {
-                            if (e.key === "Enter" || e.key === " ") {
-                              e.preventDefault();
-                              onSelecionar(achado.pais);
-                            }
-                          }
-                        : undefined
-                    }
                     fill={
                       achado
                         ? (corDoPais?.(achado.pais) ?? "var(--color-bordo)")
@@ -111,7 +94,7 @@ export function MapaPaises({
                     }
                     stroke="var(--color-papel)"
                     strokeWidth={0.6}
-                    style={{ outline: "none", cursor: achado && onSelecionar ? "pointer" : "default" }}
+                    style={{ outline: "none", cursor: "default" }}
                   />
                 );
               })

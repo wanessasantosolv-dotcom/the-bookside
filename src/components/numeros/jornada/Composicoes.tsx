@@ -9,6 +9,7 @@ import { corDoLivro } from "@/lib/cores";
 import { diaDaData } from "@/lib/datas";
 import { autoresDoLivro, diversidadeDeAutoria, MESES, rankingDeAutores, rotuloAutoria, type CategoriaAutoria } from "@/lib/jornada";
 import { generosDasAutoras, type GeneroAutoria } from "@/lib/nacionalidade";
+import { extremosDeNota } from "@/lib/destaques-leitura";
 import { numero, type Numeros } from "@/lib/numeros";
 import type { LivroSalvo } from "@/lib/perfil-store";
 import { DESENHO, Frases, marcantesDoAno, type GeneroLido } from "./Detalhes";
@@ -122,6 +123,7 @@ export function DetalheMeses({ n }: { n: Numeros }) {
   const semMes = n.lidos.length - comMes;
   const [aberto, setAberto] = useState<number | null>(() => meses.find((x) => cheio && x.livros.length === cheio)?.m ?? null);
   const mes = aberto == null ? null : meses[aberto];
+  const extremos = extremosDeNota(mes?.livros ?? []);
   return (
     <div className="mx-auto w-full max-w-[840px] px-5 pb-8 lg:col-span-2 lg:px-10">
       {doCheio.length ? (
@@ -160,6 +162,13 @@ export function DetalheMeses({ n }: { n: Numeros }) {
         <section aria-live="polite" className="mt-5">
           <p className="text-[10.5px] font-bold tracking-[.16em] uppercase opacity-60">{MESES[mes.m].toLowerCase()} · {contar(mes.livros.length)}</p>
           <div className="mt-2.5"><Capas livros={mes.livros} largura="w-[56px] lg:w-[72px]" /></div>
+          <div className="mt-4 grid min-w-0 gap-4 lg:grid-cols-2">
+            {([{ rotulo: "maior nota", valor: extremos.maior, livros: extremos.melhores }, { rotulo: "menor nota", valor: extremos.menor, livros: extremos.menores }]).filter(x => x.livros.length).map(x => <section key={x.rotulo} aria-label={x.rotulo} className="min-w-0 rounded-2xl border border-current/15 p-4">
+              <div className="mb-3 flex items-center justify-between gap-2"><h3 className="font-semibold">{x.rotulo}</h3><span className="flex items-center gap-1 font-bold text-[var(--acento)]"><Estrela className="size-4"/>{nota(x.valor!)} de 5</span></div>
+              <Capas livros={x.livros} largura="w-[68px] lg:w-[82px]" />
+              <p className="text-xs opacity-75">{x.livros.length > 1 ? `${x.livros.length} livros empatados · ` : ""}{x.livros.map(l => tituloLimpo(l.titulo)).join(" · ")}</p>
+            </section>)}
+          </div>
         </section>
       ) : null}
       <div className="mt-4">
@@ -268,10 +277,6 @@ export function DetalheGeneros({ n, generos, alheia }: { n: Numeros; generos: Ge
 
 // ───────── os que marcaram: a premiação do ano ─────────
 
-function Estrelas({ quantas, cor, tamanho = 14 }: { quantas: number; cor: string; tamanho?: number }) {
-  return <span aria-hidden className="flex gap-0.5">{Array.from({ length: 5 }, (_, k) => <svg key={k} viewBox="0 0 24 24" width={tamanho} height={tamanho}><path fill={k < Math.round(quantas) ? cor : "color-mix(in srgb, currentColor 18%, transparent)"} d="M12 1.5l2.6 7.1 7.4.3-5.8 4.7 2 7.3L12 16.8l-6.2 4.1 2-7.3L2 8.9l7.4-.3z" /></svg>)}</span>;
-}
-
 export function DetalheMarcantes({ n, alheia }: { n: Numeros; alheia?: boolean }) {
   const lista = marcantesDoAno(n);
   const topo = lista.find((x) => x.rotulo === "maior nota") ?? lista[0];
@@ -279,32 +284,13 @@ export function DetalheMarcantes({ n, alheia }: { n: Numeros; alheia?: boolean }
   if (!topo) return <p className="px-5 text-sm opacity-70">Nenhuma leitura concluída.</p>;
   return (
     <div className="mx-auto w-full max-w-[640px] px-5 pb-8 lg:col-span-2 lg:px-10">
-      <div className="pt-2 text-center">
-        <Link href={`/livro/${topo.livro.id}`} className="mx-auto block w-[112px] transition-transform hover:-translate-y-1 lg:w-[132px]">
-          <CapaLivro titulo={tituloLimpo(topo.livro.titulo)} capa={topo.livro.capa} cor={corDoLivro(topo.livro.id)} className="w-full" />
-        </Link>
-        <p className="mt-4 text-[10.5px] font-bold tracking-[.16em] text-[var(--acento)] uppercase">{topo.rotulo === "maior nota" ? "maior nota do ano" : topo.rotulo}</p>
-        <p className="mt-1 text-[22px] leading-tight font-extrabold tracking-[-.01em]">{tituloLimpo(topo.livro.titulo)}</p>
-        <p className="mt-0.5 text-[13px] opacity-70">{nomeDePessoa(topo.livro.autor)}{topo.livros && topo.livros.length > 1 ? ` · +${topo.livros.length - 1} com a mesma nota` : ""}</p>
-        {topo.livro.nota ? <span className="mt-2 flex justify-center text-[var(--acento)]"><Estrelas quantas={topo.livro.nota} cor="var(--acento)" tamanho={13} /></span> : null}
-      </div>
-
-      {resto.length ? (
-        <ul className="mt-6 border-t border-current/12">
-          {resto.map((x) => (
-            <li key={x.rotulo}>
-              <Link href={`/livro/${x.livro.id}`} className="flex items-center gap-3 border-b border-current/12 py-3">
-                <span className="min-w-0 flex-1">
-                  <span className="block text-[10.5px] font-bold tracking-[.16em] uppercase opacity-60">{x.rotulo}</span>
-                  <span className="mt-0.5 block text-[19px] leading-tight font-extrabold tracking-[-.01em]">{x.rotulo === "menor nota" && x.livro.nota ? `${nota(x.livro.nota)} de 5` : x.rotulo === "mais recente" ? `em ${x.valor}` : x.valor}</span>
-                  <span className="mt-0.5 block truncate text-[12.5px] opacity-70">{tituloLimpo(x.livro.titulo)}</span>
-                </span>
-                <span className="w-[36px] flex-none"><CapaLivro titulo={tituloLimpo(x.livro.titulo)} capa={x.livro.capa} cor={corDoLivro(x.livro.id)} className="w-full [&>span:last-child]:hidden" /></span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      ) : null}
+      {[topo, ...resto].map((x, i) => <section key={x.rotulo} aria-label={x.rotulo} className={`border-b border-current/12 py-4 ${i === 0 ? "text-center" : ""}`}>
+        <p className="text-[10.5px] font-bold tracking-[.16em] uppercase text-[var(--acento)]">{x.rotulo}</p>
+        <p className="mt-1 text-[21px] font-extrabold">{x.valor}</p>
+        <div className={`mt-3 ${i === 0 ? "lg:flex lg:justify-center" : ""}`}><Capas livros={x.livros} largura={i === 0 ? "w-[112px] lg:w-[132px]" : "w-[64px] lg:w-[82px]"} /></div>
+        <p className="text-[13px] opacity-80">{x.livros.map(l => tituloLimpo(l.titulo)).join(" · ")}</p>
+        {x.livros.length > 1 ? <p className="mt-1 text-xs opacity-70">{x.livros.length} livros empatados</p> : null}
+      </section>)}
 
       {alheia ? null : <div className="mt-8"><Frases /></div>}
     </div>

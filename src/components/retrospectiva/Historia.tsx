@@ -8,6 +8,7 @@ import { paletaDe } from "@/components/compartilhar/paletas";
 import { ArteTela, Miolo } from "./ArteTela";
 import { ArteCelestial, FUNDOS_RESUMO, paletaCelestial, paletaResumo, type FundoResumo } from "./Celestial";
 import { ArteMensal, paletaMensal } from "./MensalPop";
+import { DetalhesRetro } from "./DetalhesRetro";
 import type { Tela } from "./telas";
 
 /*
@@ -19,14 +20,16 @@ export function Historia({ telas, periodo, nome, edicao, vazio, fechar = "/journ
   const [i, setI] = useState(0);
   const [compartilhando, setCompartilhando] = useState(false);
   const [modelo, setModelo] = useState("");
+  const [detalhe, setDetalhe] = useState<"mapa" | number | null>(null);
+  const abrirDetalhe = (d: "mapa" | number) => { setAutomatico(false); setDetalhe(d); };
   const [area, setArea] = useState({ w: 0, h: 0 });
   const [iniciada, setIniciada] = useState(false);
   const [automatico, setAutomatico] = useState(false);
   const [som, setSom] = useState(false);
-  // o fundo do resumo (vermelho, azul ou preto) fica guardado neste aparelho
+  // o fundo do resumo fica guardado neste aparelho
   const [fundoResumo, setFundoResumo] = useState<FundoResumo>("vinho");
   useEffect(() => {
-    try { const v = localStorage.getItem("bookside-retro-fundo"); if (v === "vinho" || v === "azul" || v === "preto") setFundoResumo(v); } catch { /* sem armazenamento */ }
+    try { const v = localStorage.getItem("bookside-retro-fundo"); const fundo = FUNDOS_RESUMO.find(f => f.id === v); if (fundo) setFundoResumo(fundo.id); } catch { /* sem armazenamento */ }
   }, []);
   function escolherFundo(f: FundoResumo) { setFundoResumo(f); try { localStorage.setItem("bookside-retro-fundo", f); } catch { /* sem armazenamento */ } }
   const [oculta, setOculta] = useState(false);
@@ -42,14 +45,15 @@ export function Historia({ telas, periodo, nome, edicao, vazio, fechar = "/journ
   const mensal = !celestial && !!t?.mensal;
   const previa = periodo.includes("prévia");
   const resumo = telas.findIndex(x => x.id === "resumo");
-  const nomes: Record<string, string> = { resumo: "resumo completo", escrito: "nas margens", livros: "livros lidos", paginas: "páginas", favorito: "maior nota", genero: "gênero", andamento: "em andamento", mes: "melhor mês", autor: "autoria", foco: "tempo de foco", abertura: "abertura", mosaico: "o ano em capas", meses: "mês a mês", devorado: "livro devorado", paises: "países", relogio: "hora do dia", sequencia: "sequência", frase: "frase do ano", formatos: "formatos", conquistas: "conquistas" };
-  const modelos = resumo >= 0 ? [...telas.filter(x => x.id === "resumo"), ...telas.filter(x => x.id !== "resumo" && (mensal || !!nomes[x.id])).slice(0, celestial || mensal ? telas.length : 6)] : [];
+  const nomes: Record<string, string> = { resumo: "resumo completo", escrito: "nas margens", livros: "livros lidos", paginas: "páginas", favorito: "maior nota", menornota:"menor nota", favoritados:"favoritados do ano", genero: "gênero", andamento: "em andamento", mes: "melhor mês", autor: "autoria", foco: "tempo de foco", abertura: "abertura", mosaico: "o ano em capas", meses: "mês a mês", devorado: "livro devorado", paises: "países", relogio: "hora do dia", sequencia: "sequência", frase: "frase do ano", formatos: "formatos", conquistas: "conquistas" };
+  const modelos = resumo >= 0 ? [...telas.filter(x => x.id === "resumo"), ...telas.filter(x => x.id !== "resumo" && (mensal || !!nomes[x.id.replace(/\d+$/, "")] || x.id.startsWith("recorde"))).slice(0, celestial || mensal ? telas.length : 6)] : [];
   if (t && !modelos.some(x => x.id === t.id)) modelos.push(t);
   const escolhido = modelos.find(x => x.id === modelo) ?? modelos[0] ?? t;
-  const slides: Slide[] = modelos.map(x => ({ id: x.id, nome: nomes[x.id] ?? x.sobre, arte: ({ ref, pal, formato, modo }) => celestial ? <ArteCelestial ref={ref} t={x} periodo={periodo} pal={x.id === "resumo" ? paletaResumo(fundoResumo) : paletaCelestial(x.id, modo === "escuro")} formato={formato} /> : x.mensal ? <ArteMensal ref={ref} t={x} formato={formato} previa={previa} /> : <ArteTela ref={ref} t={x} periodo={periodo} pal={pal} formato={formato} editorial={editorial} /> }));
+  const slides: Slide[] = modelos.map(x => ({ id: x.id, nome: (nomes[x.id] ?? x.sobre) + (x.id.match(/\d+$/) && !x.id.startsWith("recorde") ? " · "+x.id.match(/\d+$/)![0] : ""), arte: ({ ref, pal, formato, modo }) => celestial ? <ArteCelestial ref={ref} t={x} periodo={periodo} pal={x.id === "resumo" ? paletaResumo(fundoResumo) : paletaCelestial(x.id, modo === "escuro")} formato={formato} /> : x.mensal ? <ArteMensal ref={ref} t={x} formato={formato} previa={previa} /> : <ArteTela ref={ref} t={x} periodo={periodo} pal={pal} formato={formato} editorial={editorial} /> }));
   const ir = useCallback((n: number) => {
     decorrido.current = 0;
     if (barra.current) barra.current.style.transform = "scaleX(0)";
+    setDetalhe(null);
     setI(Math.max(0, Math.min(telas.length - 1, n)));
     if (celestial) setIniciada(true);
   }, [telas.length, celestial]);
@@ -103,7 +107,7 @@ export function Historia({ telas, periodo, nome, edicao, vazio, fechar = "/journ
     return () => { a?.pause(); };
   }, [celestial]);
   useEffect(() => {
-    if (!celestial || !iniciada || !automatico || oculta || compartilhando || !t) return;
+    if (!celestial || !iniciada || !automatico || oculta || compartilhando || detalhe !== null || !t) return;
     let frame = 0, anterior = 0;
     const tick = (agora: number) => {
       if (anterior) decorrido.current += Math.min(agora - anterior, 200);
@@ -118,7 +122,7 @@ export function Historia({ telas, periodo, nome, edicao, vazio, fechar = "/journ
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [celestial, iniciada, automatico, oculta, compartilhando, t, duracao, ultima, ir, indice]);
+  }, [celestial, iniciada, automatico, oculta, compartilhando, detalhe, t, duracao, ultima, ir, indice]);
 
   useEffect(() => {
     const el = palco.current;
@@ -131,6 +135,7 @@ export function Historia({ telas, periodo, nome, edicao, vazio, fechar = "/journ
   }, []);
   useEffect(() => {
     const tecla = (e: KeyboardEvent) => {
+      if (detalhe !== null) { if(e.key === "Escape")setDetalhe(null); return; }
       if (compartilhando) {
         if (e.key === "Escape") setCompartilhando(false);
         return;
@@ -141,7 +146,7 @@ export function Historia({ telas, periodo, nome, edicao, vazio, fechar = "/journ
     };
     window.addEventListener("keydown", tecla);
     return () => window.removeEventListener("keydown", tecla);
-  }, [compartilhando, passar, aoFechar]);
+  }, [compartilhando, detalhe, passar, aoFechar]);
 
   const pal = celestial ? (t?.id === "resumo" ? paletaResumo(fundoResumo) : paletaCelestial(t?.id ?? "abertura", true)) : mensal ? paletaMensal(t) : paletaDe(t?.cor ?? "neutro", escuro ? "escuro" : "claro");
   useEffect(() => {
@@ -175,7 +180,7 @@ export function Historia({ telas, periodo, nome, edicao, vazio, fechar = "/journ
   return (
     <div className="fixed inset-0 z-50 flex justify-center font-sans transition-colors duration-300 motion-reduce:transition-none" style={{ background: pal.fundo, color: pal.texto }}>
       {celestial ? <audio ref={audio} src="/retrospectiva/trilha-anual.mp3" loop preload="none" aria-hidden /> : null}
-      <div inert={compartilhando} className="relative flex h-full w-full max-w-[520px] flex-col px-6 pt-[max(14px,env(safe-area-inset-top))] pb-[max(20px,env(safe-area-inset-bottom))]">
+      <div inert={compartilhando || detalhe !== null} className="relative flex h-full w-full max-w-[520px] flex-col px-6 pt-[max(14px,env(safe-area-inset-top))] pb-[max(20px,env(safe-area-inset-bottom))]">
         {telas.length > 1 ? (
           <div aria-hidden={!celestial} className="relative z-10 -mx-2 flex flex-none gap-1">
             {telas.map((x, n) => celestial ? <button key={x.id} type="button" aria-label={`Ir para ${nomes[x.id] ?? x.sobre}`} aria-current={n === indice ? "step" : undefined} className="relative h-3 flex-1 rounded-full" onClick={() => ir(n)}><span className="absolute inset-x-0 top-1 h-[3px] overflow-hidden rounded-full" style={{ background: pal.acento + (n === indice ? "70" : "35") }}><span ref={n === indice ? barra : undefined} className="block h-full origin-left rounded-full" style={{ background: pal.acento, transform: n < indice ? "scaleX(1)" : "scaleX(0)" }}/></span></button> : <span key={x.id} className="h-[3px] flex-1 rounded-full" style={{ background: pal.acento, opacity: n <= indice ? 1 : 0.22 }} />)}
@@ -183,6 +188,7 @@ export function Historia({ telas, periodo, nome, edicao, vazio, fechar = "/journ
         ) : null}
         <header className="relative z-10 flex h-14 flex-none items-center justify-between">
           <h1 className="min-w-0 truncate text-[15px] font-semibold">{periodo}</h1>
+          {t?.id === "paises" ? <button type="button" onClick={()=>abrirDetalhe("mapa")} className="ml-auto min-h-11 px-2 text-[13px] font-semibold underline underline-offset-4">explorar mapa</button> : null}
           {resumo >= 0 && t?.id !== "resumo" ? <button type="button" onClick={() => { setAutomatico(false); ir(resumo); }} className="ml-auto min-h-11 px-3 text-[13px] font-semibold underline underline-offset-4">resumo</button> : null}
           {celestial && t && iniciada ? <button type="button" aria-label={som ? "Desligar música" : "Ligar música"} aria-pressed={som} onClick={alternarSom} className="grid size-11 flex-none place-items-center rounded-full" style={{ background: som ? pal.acento + "33" : "transparent" }}><svg aria-hidden width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/>{som ? <><path d="M15 9a4 4 0 0 1 0 6"/><path d="M18 6a8 8 0 0 1 0 12"/></> : <path d="m16 9 5 6m0-6-5 6"/>}</svg></button> : null}
           {aoFechar ? (
@@ -200,10 +206,13 @@ export function Historia({ telas, periodo, nome, edicao, vazio, fechar = "/journ
           ref={palco}
           className={celestial ? "absolute inset-0 touch-pan-y select-none" : "relative my-3 min-h-0 flex-1 touch-pan-y select-none"}
           onPointerDown={(e) => { toque.current = e.clientX; }}
+          onKeyDown={(e)=>{ const item=(e.target as HTMLElement).closest("[data-retro-mes]"); if(item&&(e.key==="Enter"||e.key===" ")){e.preventDefault();abrirDetalhe(Number(item.getAttribute("data-retro-mes")));} }}
+          onClick={(e)=>{ const item=(e.target as HTMLElement).closest("[data-retro-mes]"); if(item)abrirDetalhe(Number(item.getAttribute("data-retro-mes")));}}
           onPointerCancel={() => { toque.current = null; }}
           onPointerUp={(e) => {
             if (toque.current === null) return;
             const d = e.clientX - toque.current;
+            if(Math.abs(d)<40 && (e.target as HTMLElement).closest("[data-retro-mes]")) {toque.current=null;return;}
             toque.current = null;
             if (Math.abs(d) > 40) passar(d < 0 ? 1 : -1);
             else if (telas.length > 1) passar(e.clientX - e.currentTarget.getBoundingClientRect().left < area.w * 0.3 ? -1 : 1);
@@ -236,6 +245,7 @@ export function Historia({ telas, periodo, nome, edicao, vazio, fechar = "/journ
           </footer>
         ) : null}
       </div>
+      {detalhe !== null && t ? <DetalhesRetro t={t} detalhe={detalhe} fechar={()=>setDetalhe(null)} /> : null}
       {compartilhando && escolhido ? (
         <div className="absolute inset-0 z-10 flex flex-col justify-end lg:flex-row">
           <button type="button" aria-label="Fechar compartilhar" tabIndex={-1} onClick={() => setCompartilhando(false)} className="absolute inset-0 bg-black/40" />
@@ -244,7 +254,7 @@ export function Historia({ telas, periodo, nome, edicao, vazio, fechar = "/journ
               <h2 className="text-[22px] font-bold tracking-[-.02em]">compartilhar</h2>
               <button type="button" autoFocus onClick={() => setCompartilhando(false)} className="min-h-11 text-[15px] font-semibold text-bordo">fechar</button>
             </header>
-            <Painel nome={`retrospectiva-${nome}-${escolhido.id}`} versao={JSON.stringify([nome, periodo, escolhido.id, escolhido.titulo, escolhido.texto, escolhido.escrito, escolhido.nota, escolhido.resumo, escolhido.celeste, escolhido.mensal, escolhido.livros?.map(l => [l.id, l.titulo, l.capa])])} corInicial={escolhido.cor} escala={0.94} mostrarCores={!celestial && !mensal} modoInicial={celestial ? "escuro" : "claro"} slides={slides} atual={escolhido.id} escolher={setModelo} permitirCopiar />
+            <Painel nome={`retrospectiva-${nome}-${escolhido.id}`} versao={JSON.stringify([nome, periodo, escolhido.id, celestial ? fundoResumo : null, escolhido.titulo, escolhido.texto, escolhido.escrito, escolhido.nota, escolhido.resumo, escolhido.celeste, escolhido.mensal, escolhido.livros?.map(l => [l.id, l.titulo, l.capa])])} corInicial={escolhido.cor} escala={0.94} mostrarCores={!celestial && !mensal} modoInicial={celestial ? "escuro" : "claro"} slides={slides} atual={escolhido.id} escolher={setModelo} permitirCopiar />
           </div>
         </div>
       ) : null}

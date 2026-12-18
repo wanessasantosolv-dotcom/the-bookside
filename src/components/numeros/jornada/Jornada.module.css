@@ -83,3 +83,6 @@
 /* Detalhe anual: superfície única neutra, com o mês como elemento principal. */
 .anoAberto { --suave: var(--color-creme-quente); --faixa: var(--color-creme-quente); --texto: var(--color-ameixa); --acento: var(--color-bordo); --apoio: var(--color-bordo); }
 :global(html[data-modo="escuro"]) .anoAberto { --suave: var(--color-creme-quente); --faixa: var(--color-creme-quente); --texto: var(--color-ameixa); --acento: var(--color-bordo); }
+
+.favoritados { --suave: #f6d7e1; --faixa: #e6b9c3; --texto: #272725; --acento: #711427; --apoio: #711427; }
+:global(html[data-modo="escuro"]) .favoritados { --suave: rgba(245,165,198,.12); --faixa: rgba(245,165,198,.12); --texto: #f2efe7; --acento: #E3A4B3; --apoio: #E3A4B3; }
