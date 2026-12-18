@@ -3,6 +3,8 @@
 import { Titulo } from "@/components/ui/Titulo";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
+import { useImportacao } from "@/lib/importacao";
 import { createPortal } from "react-dom";
 import { create } from "zustand";
 import { FecharFesta, useFocoFesta } from "@/components/Celebracao";
@@ -749,7 +751,14 @@ function festaDe(novos: SeloGuardado[], series: Serie[]): Festa | null {
  */
 export function AvisoConquista() {
   const { perfil, calculados, autoriaPronta } = useMeusSelos();
-  const porAcao = useGesto();
+  const gesto = useGesto();
+  // na importação, cada livro confirmado mexe na estante: os selos são anotados sem festa
+  // (senão vira uma comemoração atrás da outra). Eles continuam aparecendo em conquistas.
+  const pathname = usePathname();
+  const importando = useImportacao((s) => s.atual?.situacao === "importando");
+  const emImportacao = useRef(false);
+  emImportacao.current = importando || !!pathname?.startsWith("/estantes/importar");
+  const porAcao = () => !emImportacao.current && gesto();
   const celebrando = useCelebracao((s) => !!s.atual);
   const [novos, setNovos] = useState<SeloGuardado[]>([]);
   const [pronto, setPronto] = useState(false);

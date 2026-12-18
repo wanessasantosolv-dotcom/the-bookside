@@ -111,6 +111,26 @@ export function CamposDaFicha({
 
       <div hidden={aba !== "essencial"}>
         <div className="space-y-6">
+          {datas ? (
+            <Secao nome={datas === "parei" ? "quando parou?" : "quando terminou?"}>
+              <div className="flex items-center gap-2">
+                <input type="date" value={v.quando === "dia" ? v.fim : ""} max={hoje}
+                  onChange={(e) => mudar({ quando: e.target.value ? "dia" : "nao", fim: e.target.value })}
+                  aria-label={datas === "parei" ? "Dia em que parou" : "Dia em que terminou"} className={`${campoDaFicha} min-w-0 flex-1`} />
+                {v.quando !== "dia" || v.fim !== hoje ? (
+                  <button type="button" onClick={() => mudar({ quando: "dia", fim: hoje })} className="min-h-11 flex-none rounded-pill border border-bordo/40 px-3 text-[13px] font-semibold text-bordo">hoje</button>
+                ) : null}
+              </div>
+              {v.quando === "mes" || v.quando === "ano" ? (
+                <p className="mt-1.5 text-[12px] text-cinza">
+                  agora: {v.quando === "mes" ? new Date(`${v.fim.slice(0, 7)}-15T12:00:00`).toLocaleDateString("pt-BR", { month: "long", year: "numeric" }) : v.fim.slice(0, 4)}
+                </p>
+              ) : null}
+              <button type="button" onClick={() => { setAba("detalhes"); abasRef.current?.scrollIntoView({ block: "start" }); }} className="min-h-10 text-[12.5px] font-semibold text-bordo">
+                só lembra o mês ou o ano? e quando começou →
+              </button>
+            </Secao>
+          ) : null}
           {naEstante ? (
             <Secao nome="como foi a leitura?">
               <div className="flex flex-wrap gap-2">
