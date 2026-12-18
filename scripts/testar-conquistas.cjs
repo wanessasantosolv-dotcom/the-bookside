@@ -113,3 +113,14 @@ test("zero progresso continua visível e critérios de objetivo único não inve
   assert.equal(clube.proxima.como, "entrar num clube do livro");
   assert.ok(classificarSeries(series).aConquistar.includes(clube));
 });
+
+
+test("Tijolão explica o tamanho do próximo livro, não páginas soltas", () => {
+  const serie = montarSeries(calcular([livro(1, { paginas: 499 })])).find(s => s.id === "tijolo");
+  assert.equal(serie.proxima.alvo, 500);
+  assert.equal(serie.proxima.contagem, "Maior livro concluído: 499 páginas");
+  assert.equal(serie.proxima.falta, "Termine um livro de 500 páginas ou mais");
+  const ganho = montarSeries(calcular([livro(1, { paginas: 500 })])).find(s => s.id === "tijolo");
+  assert.equal(ganho.ganhos, 1);
+  assert.equal(ganho.proxima.alvo, 600);
+});
