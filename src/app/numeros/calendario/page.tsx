@@ -20,7 +20,7 @@ export default function CalendarioPage() {
     <AppShell aba="jornada">
       {hidratado ? (
         <div style={estiloDoPerfil(tema, modoEscuro)} className="largura-app flex flex-1 flex-col bg-creme text-ameixa px-4 pt-2 pb-10 sm:px-6 lg:px-12 lg:pt-8">
-          <div className="mx-auto w-full max-w-[760px] lg:mx-0 lg:max-w-none">
+          <div className="mx-auto w-full max-w-[760px] lg:max-w-[560px]">
             <Voltar padrao="/numeros" rotulo="Jornada" className="-ml-2 flex min-h-11 w-fit items-center px-2 text-[13px] font-semibold text-bordo" />
             <CalendarioDeLeitura key={ano??"atual"} livros={livros} anoSelecionado={ano} />
           </div>
