@@ -50,18 +50,23 @@ export function DetalhePaises({ lista, total, alheia }: { lista: PaisLido[]; tot
         </div>
       </div>
       <div aria-live="polite" className={`${palco} mt-3 lg:row-span-2 lg:mt-0`}>
-        <h3 className="text-[34px] leading-tight font-medium tracking-tight break-words text-[var(--acento)] lg:text-[46px]">{p.pais.nome}</h3>
-        <p className="mt-0.5 mb-3 text-[15px] lg:text-[17px]">{contar(p.qtd)}</p>
+        <p className="text-[10.5px] font-bold tracking-[.16em] uppercase opacity-60">{p === lista[0] ? "o país que você mais leu" : "país"}</p>
+        <h3 className="mt-1 text-[30px] leading-tight font-extrabold tracking-[-.01em] break-words lg:text-[40px]">{p.pais.nome}<i className="text-[var(--acento)]" style={{ fontFamily: "var(--font-fraunces), Georgia, serif" }}>.</i></h3>
+        <p className="mt-0.5 mb-3 text-[13px] opacity-70">{contar(p.qtd)}</p>
         <Capas livros={p.livros} />
       </div>
       <Folha className="lg:pt-4! lg:pb-0!">
-        <div className="flex flex-wrap gap-x-4 lg:gap-x-6">
+        <ul>
           {lista.map((x) => (
-            <button key={x.pais.nome} type="button" aria-pressed={x === p} onClick={() => setNome(x.pais.nome)} className={`min-h-11 text-left font-sans font-medium text-[19px] underline-offset-[5px] ${x === p ? "text-bordo underline" : ""}`}>
-              {x.pais.nome} <span className="font-sans text-[13px] font-semibold">{x.qtd}</span>
-            </button>
+            <li key={x.pais.nome}>
+              <button type="button" aria-pressed={x === p} onClick={() => setNome(x.pais.nome)} className="grid w-full grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1.5 border-b border-current/12 py-2.5 text-left">
+                <b className={`text-[14.5px] font-bold ${x === p ? "text-[var(--acento)]" : ""}`}>{x.pais.nome}</b>
+                <small className="text-[12.5px] opacity-65 tabular-nums">{x.qtd}</small>
+                <span aria-hidden className="col-span-2 h-[3px] overflow-hidden rounded-full bg-current/10"><span className="block h-full rounded-full bg-[var(--acento)]" style={{ width: `${(x.qtd * 100) / lista[0].qtd}%`, opacity: x === p ? 1 : .55 }} /></span>
+              </button>
+            </li>
           ))}
-        </div>
+        </ul>
         <p className="mt-2 text-[12px] text-cinza">{sem > 0 ? `${contar(sem)} sem país identificado. ` : ""}{alheia ? "Pelo Wikidata." : "Pelo Wikidata e pelas suas correções."}</p>
       </Folha>
     </div>

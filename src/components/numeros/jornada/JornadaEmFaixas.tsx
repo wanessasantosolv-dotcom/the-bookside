@@ -131,6 +131,13 @@ function MemoriasDaJornada({ ano, atual, total, livros, meses }: { ano: number; 
     </div>
   );
 }
+/** o título da tela aberta no padrão do app: o fim em itálico com serifa, na cor de destaque */
+const DESTAQUES = ["a mês", "e autoria", "marcaram", "de ler", "ano", "leu"];
+function tituloComDestaque(t: string) {
+  const d = DESTAQUES.find((x) => t.endsWith(x)) ?? t.split(" ").at(-1)!;
+  return <>{t.slice(0, t.length - d.length)}<i className="font-normal text-[var(--acento)]" style={{ fontFamily: "var(--font-fraunces), Georgia, serif" }}>{d}</i></>;
+}
+
 type Faixa = { id: Id; categoria: string; titulo: string; sub: string; tela: string; visual?: ReactNode; detalhe: ReactNode };
 type Aberta = { id: Id; recorte: string; seguindo?: boolean; fechando?: boolean };
 
@@ -570,7 +577,7 @@ export function JornadaEmFaixas({ de, naAba = false }: { de?: { livros: LivroSal
 
       {faixaAberta && aberta ? (
         // vai até o fim da tela; a cor da faixa aparece em volta da barra do celular
-        <div data-rodape-acao data-jornada-aberta className={`fixed inset-x-0 top-[var(--topo)] bottom-0 z-20 mx-auto w-full max-w-[720px] ${faixaAberta.id === "generos" ? "font-revista" : "font-sans"} lg:left-0 lg:mx-0 lg:w-auto lg:max-w-none`}>
+        <div data-rodape-acao data-jornada-aberta className={`fixed inset-x-0 top-[var(--topo)] bottom-0 z-20 mx-auto w-full max-w-[720px] font-sans lg:left-0 lg:mx-0 lg:w-auto lg:max-w-none`}>
           {faixaAnterior ? <div aria-hidden className={`absolute inset-0 ${css.cor} ${css[faixaAnterior.id]}`} /> : null}
           <section
             ref={tela}
@@ -582,7 +589,7 @@ export function JornadaEmFaixas({ de, naAba = false }: { de?: { livros: LivroSal
           >
             <div className={`flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto overscroll-contain ${fechando ? "" : css.surge}`}>
               <header data-topo-proprio className="box-content flex h-16 flex-none items-center pt-[env(safe-area-inset-top)] pr-2 pl-5 lg:box-border lg:h-20 lg:px-10 lg:pt-0">
-                <h2 className="min-w-0 flex-1 text-[24px] leading-tight font-bold tracking-[-.03em] lg:text-[32px]">{faixaAberta.tela}</h2>
+                <h2 className="min-w-0 flex-1 text-[24px] leading-tight font-extrabold tracking-[-.02em] lg:text-[32px]">{tituloComDestaque(faixaAberta.tela)}</h2>
                 {n.total && !alheia ? ([["compartilhar", "M12 15V3m0 0L7.5 7.5M12 3l4.5 4.5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"], ["corrigir", "M4 20h4L19 9l-4-4L4 16v4Zm9-13 4 4"]] as const).filter(([p]) => temImagem || p !== "compartilhar").map(([p, d]) => (
                   // no celular só o ícone; no computador, com o nome
                   <button key={p} type="button" aria-label={p} onClick={() => setPainel(p)} className="flex h-11 min-w-11 flex-none items-center justify-center gap-2 text-[15px] font-semibold lg:px-3">
