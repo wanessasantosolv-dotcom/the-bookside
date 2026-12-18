@@ -38,6 +38,7 @@ export function AmigosLendo() {
   const [escolhas, setEscolhas] = useState<Record<string, { emoji: string | null; ate: number }>>({});
   const [agora, setAgora] = useState(() => Date.now());
   const enviando = useRef(new Set<string>());
+  const trilho = useRef<HTMLUListElement>(null);
   const recarregar = consulta.recarregar;
   useEffect(() => {
     const atualizar = () => { setAgora(Date.now()); recarregar(); };
@@ -120,13 +121,21 @@ export function AmigosLendo() {
     <section aria-labelledby="amigos-lendo">
       <div className="flex min-h-9 items-center justify-between px-5 lg:px-0">
         <Titulo id="amigos-lendo">amigos lendo</Titulo>
-        <Link href="/pessoas" className="flex min-h-9 items-center text-[13px] font-bold text-bordo">ver todos</Link>
+        <div className="flex items-center gap-1">
+          {lista.length > 4 ? (
+            <span className="hidden gap-1 lg:flex">
+              <button type="button" aria-label="Ver leituras anteriores" onClick={() => trilho.current?.scrollBy({ left: -trilho.current.clientWidth * 0.8, behavior: "smooth" })} className="grid size-9 place-items-center rounded-full border border-linha text-bordo hover:bg-linha/40">‹</button>
+              <button type="button" aria-label="Ver mais leituras" onClick={() => trilho.current?.scrollBy({ left: trilho.current.clientWidth * 0.8, behavior: "smooth" })} className="grid size-9 place-items-center rounded-full border border-linha text-bordo hover:bg-linha/40">›</button>
+            </span>
+          ) : null}
+          <Link href="/amigos-lendo" className="flex min-h-9 items-center px-1 text-[13px] font-bold text-bordo">ver todos</Link>
+        </div>
       </div>
       {consulta.carregando && !lista.length ? (
         <Carregamento texto="buscando leituras…" className="h-[132px]" />
       ) : lista.length ? (
         <>
-          <ul className="mt-1 flex gap-3 overflow-x-auto px-5 pt-1 pb-1 [scrollbar-width:none] lg:gap-4 lg:px-0 lg:pt-2 lg:pb-2">
+          <ul ref={trilho} className="mt-1 flex snap-x gap-3 overflow-x-auto overscroll-x-contain scroll-smooth px-5 pt-1 pb-1 [scrollbar-width:none] lg:gap-4 lg:px-0 lg:pt-2 lg:pb-2">
             {lista.map((x) => {
               const e = minha(x);
               const pct = percentualDoLivro(x.livro);

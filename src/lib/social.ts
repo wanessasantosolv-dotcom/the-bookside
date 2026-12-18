@@ -453,7 +453,7 @@ export async function atividade(id: string): Promise<Atividade | null> {
 
 const LENDO: (keyof LivroSalvo)[] = [
   "id", "titulo", "autor", "capa", "status", "formato", "genero", "paginas", "paginaAtual", "unidadeProgresso", "capituloAtual",
-  "totalCapitulos", "minutosOuvidos", "duracaoAudio", "percentualAtual", "iniciadoEm", "adicionadoEm",
+  "totalCapitulos", "minutosOuvidos", "duracaoAudio", "percentualAtual", "iniciadoEm", "adicionadoEm", "atualizadoEm",
 ];
 
 /** os livros de quem eu sigo, já com a pessoa (o banco filtra antes de mandar) */
@@ -481,12 +481,24 @@ export async function lendoOMesmo(meus: { id: string; titulo: string }[]): Promi
 }
 
 /** amigas lendo agora: o livro "lendo" mais recente de cada pessoa que você segue */
+/** quando a leitura mexeu por último: progresso registrado, início ou entrada na estante */
+const mexeuEm = (l: LivroSalvo) => [l.atualizadoEm, l.iniciadoEm, l.adicionadoEm].filter(Boolean).sort().at(-1) ?? "";
+
+/** a leitura mais recente de cada pessoa que eu sigo, de quem mexeu por último para trás */
 export async function lendoEntreAmigas(): Promise<{ pessoa: PessoaResumo; livro: LivroSalvo }[]> {
-  const inicio = (l: LivroSalvo) => l.iniciadoEm ?? l.adicionadoEm ?? "";
-  return (await livrosDeQuemSigo({ campos: LENDO, status: ["lendo"] })).flatMap(({ pessoa, livros }) => {
-    const livro = [...livros].sort((a, b) => inicio(b).localeCompare(inicio(a)))[0];
-    return livro ? [{ pessoa, livro }] : [];
-  });
+  return (await livrosDeQuemSigo({ campos: LENDO, status: ["lendo"] }))
+    .flatMap(({ pessoa, livros }) => {
+      const livro = [...livros].sort((a, b) => mexeuEm(b).localeCompare(mexeuEm(a)))[0];
+      return livro ? [{ pessoa, livro }] : [];
+    })
+    .sort((a, b) => mexeuEm(b.livro).localeCompare(mexeuEm(a.livro)));
+}
+
+/** todos os livros que quem eu sigo está lendo agora (para a lista completa), dos mais recentes */
+export async function todasLeiturasDasAmigas(): Promise<{ pessoa: PessoaResumo; livro: LivroSalvo }[]> {
+  return (await livrosDeQuemSigo({ campos: LENDO, status: ["lendo"] }))
+    .flatMap(({ pessoa, livros }) => livros.map((livro) => ({ pessoa, livro })))
+    .sort((a, b) => mexeuEm(b.livro).localeCompare(mexeuEm(a.livro)));
 }
 
 /** o que quem eu sigo já leu, para marcar "fulana leu" no descobrir (guardado por 6 horas) */
