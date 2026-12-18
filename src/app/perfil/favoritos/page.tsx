@@ -14,7 +14,7 @@ import { usePerfil, livroFavoritado, type LivroSalvo } from "@/lib/perfil-store"
 import Link from "next/link";
 import { tituloLimpo } from "@/lib/titulo-limpo";
 
-const MAXIMO = 6;
+const MAXIMO = 4;
 
 const semAcento = (t: string) =>
   t
@@ -22,7 +22,7 @@ const semAcento = (t: string) =>
     .replace(/[̀-ͯ]/g, "")
     .toLowerCase();
 
-/** Escolher até 6 favoritos para o perfil — uma tela só deles, separada da edição do perfil. */
+/** Escolher até 4 favoritos para o perfil — uma tela só deles, separada da edição do perfil. */
 function Escolha({ inicial }: { inicial: string[] }) {
   const voltar = useVoltar("/perfil");
   const livros = usePerfil((s) => s.livros);
@@ -86,11 +86,11 @@ function Escolha({ inicial }: { inicial: string[] }) {
             destaques do perfil
           </Titulo>
           <p className="mt-2 font-accent text-[15px] italic text-cinza">
-            escolha até 6 dos seus favoritos para mostrar na carteirinha. seus outros favoritos continuam na estante.
+            escolha até 4 dos seus favoritos para mostrar na carteirinha. seus outros favoritos continuam na estante.
           </p>
 
-          {/* os 6 lugares */}
-          <ol className="mt-5 grid grid-cols-3 gap-2.5 sm:grid-cols-6 sm:gap-4">
+          {/* os 4 lugares */}
+          <ol className="mt-5 grid grid-cols-4 gap-2.5 sm:gap-4">
             {Array.from({ length: MAXIMO }, (_, i) => {
               const l = porId.get(escolhidos[i]);
               return (

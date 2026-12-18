@@ -381,7 +381,7 @@ function FavoritosAqui() {
   const atualizar = usePerfil((x) => x.atualizar);
   const [aberto, setAberto] = useState(false);
   const [termo, setTermo] = useState("");
-  const MAX = 6;
+  const MAX = 4;
   const porId = new Map(livros.map((l) => [l.id, l]));
   const escolhidos = favoritos.filter((id) => porId.has(id));
   const limpo = semAcentoE(termo.trim());

@@ -78,7 +78,7 @@ export function Frente({ p, escuro, sub, proprio, estatica, toque, historico, ac
   const cor = c.frente;
   const Nome = estatica ? "p" : "h1";
   // na prévia estática só aparecem favoritos quando vêm de propósito (como no passeio)
-  const favoritos = (p.favoritos ?? []).slice(0, 6);
+  const favoritos = (p.favoritos ?? []).slice(0, 4);
   const temFavoritos = favoritos.length > 0;
   const temAcao = !proprio && !estatica && !!acao;
   return (
@@ -125,7 +125,8 @@ export function Frente({ p, escuro, sub, proprio, estatica, toque, historico, ac
           </div>
         ) : proprio && !estatica ? (
           <div className="border-t pt-2 text-center" style={{ borderColor: `${cor.texto}1a` }}>
-            <Link href="/perfil/favoritos" className="inline-flex min-h-9 items-center gap-1 text-[12px] font-semibold" style={{ color: cor.acento }}>+ escolher destaques</Link>
+            <p className="text-[12px] opacity-70">você ainda não escolheu seus favoritos</p>
+            <Link href="/perfil/favoritos" className="inline-flex min-h-9 items-center gap-1 text-[12px] font-semibold" style={{ color: cor.acento }}>+ escolher até 4 aqui</Link>
           </div>
         ) : null}
       </div>

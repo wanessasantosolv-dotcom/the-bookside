@@ -109,7 +109,7 @@ function LendoAgora({ lendo, proprio }: { lendo: LivroSalvo[]; proprio: boolean 
 }
 
 function Favoritos({ favoritos, proprio, base }: { favoritos: LivroSalvo[]; proprio: boolean; base: string }) {
-  if (!favoritos.length) return proprio ? <Secao id="t-favoritos" nome="favoritos"><Convite href="/perfil/favoritos" texto="escolher seus favoritos" /></Secao> : null;
+  if (!favoritos.length) return proprio ? <Secao id="t-favoritos" nome="favoritos"><Convite href="/perfil/favoritos" texto="você ainda não escolheu seus favoritos · escolher aqui" /></Secao> : null;
   return (
     <Secao id="t-favoritos" nome="favoritos" acao={<Link href={proprio ? "/perfil/favoritos" : `${base}/estantes/favoritos`} className={linkSecao}>{proprio ? "escolher" : "ver"}</Link>}>
       <ul className={`grid gap-2.5 sm:grid-cols-6 lg:gap-3 ${favoritos.length > 4 ? "grid-cols-3" : "grid-cols-4"}`}>
@@ -339,7 +339,7 @@ export function PerfilEditorial({
   const modoEscuro = useModoEscuro();
   const base = `/u/${p.usuario}`;
   const nome = p.nome || p.usuario || "leitor";
-  const favoritos = (p.favoritos ?? []).map((id) => p.livros.find((l) => l.id === id)).filter((l): l is LivroSalvo => !!l).slice(0, 6);
+  const favoritos = (p.favoritos ?? []).map((id) => p.livros.find((l) => l.id === id)).filter((l): l is LivroSalvo => !!l).slice(0, 4);
   const lendo = p.livros.filter((l) => !l.status || l.status === "lendo");
   const lidos = p.livros.filter((l) => l.status === "lido").sort(porDataDeLeitura);
   const menu = useRef<HTMLElement>(null);
@@ -440,7 +440,7 @@ export function PerfilEditorial({
               </div>
             </div>
           ) : aba === "jornada" ? (
-            <div className="mx-auto max-w-[900px] pt-2 lg:max-w-none lg:pt-3">{proprio && p.livros.some(l => l.amei || (p.favoritos ?? []).includes(l.id)) ? <div className="mb-6"><Secao id="t-amei" nome="favoritos" acao={<Link href="/estantes/favoritos" className={linkSecao}>ver todos</Link>}><ul className="flex gap-2.5 overflow-x-auto pb-2">{p.livros.filter(l => l.amei || (p.favoritos ?? []).includes(l.id)).slice(0, 8).map(l => <li key={l.id} className="w-[76px] flex-none"><Link href={`/livro/${l.id}`} aria-label={tituloLimpo(l.titulo)}><CapaAuto livro={l} className="aspect-[2/3] w-full [&>span:last-child]:hidden" /></Link></li>)}</ul></Secao></div> : null}{proprio ? conteudoAba.jornada : <div className="space-y-5">
+            <div className="mx-auto max-w-[900px] pt-2 lg:max-w-none lg:pt-3">{proprio ? conteudoAba.jornada : <div className="space-y-5">
               <Secao id="t-resumo-jornada" nome="jornada literária">
                 <dl className="grid grid-cols-3 gap-2 rounded-xl border border-[var(--linha)] p-3 text-center">
                   {[{r:"livros lidos",v:historico.livros},{r:"páginas",v:historico.paginas},{r:"resenhas",v:historico.resenhas}].map(d => <div key={d.r} className="min-w-0"><dt className="text-xs text-[var(--suave)]">{d.r}</dt><dd className="mt-1 font-display text-xl font-semibold tabular-nums">{d.v.toLocaleString("pt-BR")}</dd></div>)}

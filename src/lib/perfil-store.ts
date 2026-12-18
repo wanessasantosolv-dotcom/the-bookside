@@ -215,7 +215,7 @@ export type Perfil = {
   estante: EscolhaEstante;
   gostos: string[];
   livros: LivroSalvo[];
-  /** ids de até 6 favoritos escolhidos para a carteirinha; não é a lista de todos os favoritos */
+  /** ids de até 4 favoritos escolhidos para a carteirinha; não é a lista de todos os favoritos */
   favoritos: string[];
   /** estantes criadas pela pessoa (além de lidos, lendo e quero ler) */
   estantesProprias: EstantePropria[];
