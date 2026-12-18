@@ -324,6 +324,7 @@ function Revisar({ x }: { x: ItemFila }) {
           ))}
         </ul>
       ) : null}
+      {opcoes.length ? <p className="mt-3 text-[12.5px] font-semibold text-cinza">não é nenhuma dessas? busque pelo título, autor ou ISBN:</p> : null}
       <form
         className="mt-3 flex gap-2"
         onSubmit={(e) => {
@@ -331,7 +332,7 @@ function Revisar({ x }: { x: ItemFila }) {
           void buscar();
         }}
       >
-        <input value={termo} onChange={(e) => setTermo(e.target.value)} aria-label={`Buscar ${x.item.titulo}`} className="h-11 min-w-0 flex-1 rounded-[10px] border border-bege bg-creme px-3 text-[14px] text-ameixa outline-none focus:border-bordo" />
+        <input value={termo} onChange={(e) => setTermo(e.target.value)} placeholder="título, autor ou ISBN" aria-label={`Buscar ${x.item.titulo}`} className="h-11 min-w-0 flex-1 rounded-[10px] border border-bege bg-creme px-3 text-[14px] text-ameixa outline-none focus:border-bordo" />
         <button type="submit" disabled={buscando} className={botaoLinha}>
           {buscando ? "Buscando…" : "Buscar"}
         </button>
