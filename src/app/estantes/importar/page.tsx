@@ -459,7 +459,7 @@ function Concluida({ imp, r, porEstante, revisar, naoAchados, procurarDeNovo, de
         <div className="relative grid size-[118px] flex-none place-items-center rounded-full animate-[pop_.6s_ease-out_both]" style={{ background: anel }}>
           <span className="absolute inset-[14px] rounded-full bg-creme-quente" />
           <span className="relative text-center">
-            <b className="block text-[34px] leading-[.9] font-medium text-ameixa tabular-nums" style={{ fontFamily: "var(--font-fraunces), Georgia, serif" }}>{r.importado + r.mantido}</b>
+            <b className="block text-[32px] leading-none font-extrabold tracking-tight text-ameixa tabular-nums">{r.importado + r.mantido}</b>
             <small className="text-[11px] font-semibold text-cinza">{r.importado + r.mantido === 1 ? "livro" : "livros"}</small>
           </span>
         </div>
@@ -468,20 +468,20 @@ function Concluida({ imp, r, porEstante, revisar, naoAchados, procurarDeNovo, de
             <li key={f.id} className={`flex items-center gap-2 border-b border-dotted border-linha py-1.5 last:border-0 ${f.id === "mantido" ? "text-cinza" : ""}`}>
               <i className="size-[9px] flex-none rounded-full" style={{ background: f.cor }} />
               <span className="truncate">{f.nome}</span>
-              <b className="ml-auto text-[16px] font-medium tabular-nums" style={{ fontFamily: "var(--font-fraunces), Georgia, serif" }}>{f.n}</b>
+              <b className="ml-auto text-[15px] font-extrabold tabular-nums">{f.n}</b>
             </li>
           )) : <li className="py-1.5 text-cinza">nenhum livro novo entrou desta vez.</li>}
         </ul>
       </div>
       {revisar ? (
         <a href="#t-revisar" className="mt-2.5 flex items-center gap-3 rounded-[18px] bg-manteiga px-4 py-3 text-[13px] leading-snug text-[#711427]">
-          <i className="text-[24px] leading-none not-italic" style={{ fontFamily: "var(--font-fraunces), Georgia, serif" }}>{revisar}</i>
+          <i className="text-[22px] leading-none font-extrabold not-italic tabular-nums">{revisar}</i>
           <span><b>{revisar === 1 ? "livro para revisar." : "livros para revisar."}</b> não tivemos certeza da edição.</span>
         </a>
       ) : null}
       {naoAchados ? (
         <div className="mt-2 flex items-center gap-3 rounded-[18px] border border-linha bg-creme-quente px-4 py-3 text-[13px] leading-snug text-ameixa">
-          <i className="text-[24px] leading-none text-cinza not-italic" style={{ fontFamily: "var(--font-fraunces), Georgia, serif" }}>{naoAchados}</i>
+          <i className="text-[22px] leading-none font-extrabold text-cinza not-italic tabular-nums">{naoAchados}</i>
           <span className="flex-1"><b>{naoAchados === 1 ? "não achado." : "não achados."}</b> o catálogo pode ter falhado.</span>
           <button type="button" onClick={procurarDeNovo} className="min-h-9 flex-none rounded-full border border-bordo px-3 text-[12px] font-bold whitespace-nowrap text-bordo">procurar de novo</button>
         </div>
