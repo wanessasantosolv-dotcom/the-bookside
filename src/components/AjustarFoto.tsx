@@ -209,7 +209,7 @@ export function AjustarFoto({ src, formato = "foto", posY = 50, onCancelar, onPr
       aria-modal="true"
       aria-labelledby="titulo-ajustar"
     >
-      <div className={`max-h-[94dvh] w-full overflow-y-auto animate-subir rounded-t-[20px] bg-creme px-5 pt-5 pb-[max(20px,env(safe-area-inset-bottom))] sm:rounded-[20px] ${QW0 > 400 ? "max-w-[560px]" : "max-w-[430px]"}`}>
+      <div className={`max-h-[94dvh] w-full overflow-y-auto animate-subir rounded-t-[20px] bg-creme px-5 pt-5 pb-[max(32px,calc(env(safe-area-inset-bottom)+16px))] sm:rounded-[20px] ${QW0 > 400 ? "max-w-[560px]" : "max-w-[430px]"}`}>
         <h2
           id="titulo-ajustar"
           ref={titulo}
