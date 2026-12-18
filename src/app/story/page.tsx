@@ -17,7 +17,7 @@ import { diasDeLeitura, mesDoReview, numero, paginasDoLivro } from "@/lib/numero
 import { usePerfil } from "@/lib/perfil-store";
 import { tituloLimpo } from "@/lib/titulo-limpo";
 
-const TIPOS: [Tipo, string][] = [["lendo", "Lendo"], ["terminei", "Lido"], ["mes", "Meu mês"]];
+const TIPOS: [Tipo, string][] = [["lendo", "lendo"], ["terminei", "lido"], ["mes", "meu mês"]];
 const campo = "h-10 min-w-0 w-full rounded-xl border border-linha bg-creme-quente px-2.5 text-[13px] font-medium text-ameixa";
 const chaveMes = (a: number, m: number) => `${a}-${String(m + 1).padStart(2, "0")}`;
 
@@ -118,8 +118,10 @@ function Compartilhar() {
         <h1 className="text-[20px] font-bold tracking-[-.02em]">compartilhar</h1>
         <span aria-hidden className="w-14" />
       </header>
-      <div className="mt-1 grid shrink-0 grid-cols-[minmax(0,105px)_minmax(0,1fr)] gap-2">
-        <select aria-label="O que compartilhar" value={tipo} onChange={e=>setTipo(e.target.value as Tipo)} className={campo}>{TIPOS.map(([t,n])=><option key={t} value={t}>{n}</option>)}</select>
+      <div role="tablist" aria-label="O que compartilhar" className="mt-1 flex shrink-0 rounded-full bg-[#ebe4d9] p-[3px]">
+        {TIPOS.map(([t, n]) => <button key={t} type="button" role="tab" aria-selected={tipo === t} onClick={() => setTipo(t)} className={`min-h-9 flex-1 rounded-full text-[13.5px] font-bold ${tipo === t ? "bg-white text-bordo shadow-[0_2px_6px_-3px_rgba(0,0,0,.3)]" : "text-cinza"}`}>{n}</button>)}
+      </div>
+      <div className="mt-2 shrink-0">
         {tipo === "mes" ? <select aria-label="Mês" value={chave ?? ""} disabled={!meses.length} onChange={e=>setMesSel(e.target.value)} className={campo}>{meses.length ? meses.map(m=><option key={m} value={m}>{MESES[Number(m.slice(5,7))-1].toLowerCase()} de {m.slice(0,4)}</option>) : <option value="">Sem meses disponíveis</option>}</select> : <select aria-label="Livro" value={livro?.id ?? ""} disabled={!opcoes.length} onChange={e=>setLivroId(e.target.value)} className={campo}>{opcoes.length ? opcoes.map(l=><option key={l.id} value={l.id}>{tituloLimpo(l.titulo)}</option>) : <option value="">Nenhum livro</option>}</select>}
       </div>
       {vazio ? (
@@ -136,7 +138,7 @@ function Compartilhar() {
             corDaCapa={tipo === "mes" ? undefined : corCapa}
             impedido={impedido}
             // todos os modelos já preenchidos: é só passar para o lado e parar no que quiser
-            slides={modelos.map(([m, n]) => ({ id: m, nome: n, adesivo: m === "adesivo", arte: ({ ref, pal, formato }) => <ArteLeitura ref={ref} modelo={m} d={dados} pal={pal} formato={formato} /> }))}
+            slides={modelos.map(([m, n]) => ({ id: m, nome: n, adesivo: m === "adesivo" || m === "semfundo", semFundo: m === "semfundo", arte: ({ ref, pal, formato }) => <ArteLeitura ref={ref} modelo={m} d={dados} pal={pal} formato={formato} /> }))}
             atual={modelo}
             escolher={(id) => escolher(id as IdModelo)}
           >
@@ -148,7 +150,7 @@ function Compartilhar() {
                 {avisoFoto ? <p role="alert" className="text-center text-[13px]">{avisoFoto}</p> : null}
               </div>
             ) : null}
-            {modelo === "adesivo" ? <p className="mx-auto max-w-[330px] text-center text-[13px] leading-snug text-cinza">Copie, abra um story no Instagram com a sua foto, toque em Aa e cole. Lá você muda o tamanho e o lugar.</p> : null}
+            {modelo === "adesivo" || modelo === "semfundo" ? <p className="mx-auto max-w-[330px] text-center text-[13px] leading-snug text-cinza">Copie, abra um story no Instagram com a sua foto, toque em Aa e cole. Lá você muda o tamanho e o lugar.</p> : null}
             {modelo === "resenha" ? (
               <label className="mt-1 block text-[14px] font-semibold">
                 Texto da arte

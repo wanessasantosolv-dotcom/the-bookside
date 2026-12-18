@@ -8,6 +8,7 @@ export type Formato = "story" | "post";
 export const ALTURA: Record<Formato, number> = { story: 640, post: 450 };
 const FORMATOS: [Formato, string][] = [["story", "Story"], ["post", "Post"]];
 const XADREZ = "repeating-conic-gradient(#d4d4cc 0 25%, #ecece6 0 50%) 0 0 / 20px 20px";
+const XADREZ_ESCURO = "repeating-conic-gradient(#2c2427 0 25%, #3a3135 0 50%) 0 0 / 20px 20px";
 const VAO = 12;
 
 /** um modelo da arte: com vários, a prévia vira um carrossel e cada um já aparece preenchido */
@@ -16,6 +17,8 @@ export type Slide = {
   nome: string;
   /** PNG só do cartão, com fundo transparente */
   adesivo?: boolean;
+  /** sem cor de fundo nenhuma: só claro (letra escura) ou escuro (letra clara) */
+  semFundo?: boolean;
   arte: (p: { ref: RefObject<HTMLDivElement | null>; pal: Paleta; formato: Formato; modo?: Modo }) => ReactNode;
 };
 /** a setinha que mostra que tem mais modelos para o lado */
@@ -27,6 +30,9 @@ function Seta({ lado, aoClicar }: { lado: "esquerda" | "direita"; aoClicar: () =
   );
 }
 
+const rotulo = "mb-1 text-[10.5px] font-extrabold tracking-[.12em] text-[#a08d90] uppercase";
+const seg = "flex flex-1 rounded-full bg-[#ebe4d9] p-[3px]";
+const segItem = (on: boolean) => `min-h-9 flex-1 rounded-full text-[12.5px] font-bold ${on ? "bg-white text-bordo shadow-[0_2px_6px_-3px_rgba(0,0,0,.3)]" : "text-cinza"}`;
 const opcao = (on: boolean) => `min-h-11 text-[15px] font-semibold decoration-2 underline-offset-[6px] ${on ? "text-bordo underline" : "text-cinza"}`;
 
 /**
@@ -81,7 +87,7 @@ export function Painel({ nome, versao, corInicial, corDaCapa, capaDepoisDoBranco
   const ativo = lista[idx];
   const ehAdesivo = !!ativo.adesivo;
   // "sem fundo" só faz sentido no adesivo; nos outros modelos volta para o neutro
-  const usada: IdCor = (cor === "capa" && !corDaCapa) || (cor === "transparente" && !ehAdesivo) ? "neutro" : cor;
+  const usada: IdCor = ativo.semFundo ? "transparente" : (cor === "capa" && !corDaCapa) || (cor === "transparente" && !ehAdesivo) ? "neutro" : cor;
   const pal = paletaDe(usada, modo, corDaCapa);
   const ordemDasCores = (corDaCapa ? (capaDepoisDoBranco ? [CORES_DO_TEMA[0], "capa", ...CORES_DO_TEMA.slice(1)] : ["capa", ...CORES_DO_TEMA]) : [...CORES_DO_TEMA]) as IdCor[];
   const varios = lista.length > 1;
@@ -221,30 +227,36 @@ export function Painel({ nome, versao, corInicial, corDaCapa, capaDepoisDoBranco
 
   </>;
   if (compacto) {
-    const itens = [
-      {id:"modelos" as const,nome:"Modelos",d:"M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"},
-      ...(mostrarCores ? [{id:"cores" as const,nome:"Cores",d:"M12 3a9 9 0 1 0 0 18h1a2 2 0 0 0 1-3.7 1.5 1.5 0 0 1 .8-2.8h2.7A3.5 3.5 0 0 0 21 11a9 9 0 0 0-9-8zM8 8h.01M12 6h.01M16 8h.01M6 12h.01"}] : []),
-      {id:"formato" as const,nome:"Formato",d:"M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM10 18h4"},
-      ...(Children.toArray(children).length ? [{id:"editar" as const,nome:"Ajustes",d:"M4 7h16M4 17h16M9 4v6M15 14v6"}] : []),
-    ];
     return <div className="flex min-h-0 flex-1 flex-col">
       {topo}
       <div ref={palco} className="relative flex min-h-0 flex-1 items-center justify-center">
         <div className="flex touch-pan-y justify-center" onPointerDown={ev=>{inicio.current=ev.clientX}} onPointerUp={ev=>{const d=inicio.current===null?0:ev.clientX-inicio.current;inicio.current=null;if(Math.abs(d)>40){const j=idx+(d<0?1:-1);if(j>=0&&j<lista.length)ir(j)}}}>
-          <div className="relative flex-none overflow-hidden rounded-md shadow-lg" style={{width:larg,height:alt,...(ehAdesivo?{background:XADREZ}:{})}}>
+          <div className="relative flex-none overflow-hidden rounded-md shadow-lg" style={{width:larg,height:alt,...(ehAdesivo?{background:modo==="escuro"?XADREZ_ESCURO:XADREZ}:{})}}>
             {ehAdesivo ? <div inert style={{position:"absolute",left:"50%",top:"50%",width:316,transform:`translate(-50%,-50%) scale(${Math.min(.92,Math.max(.1,(larg-12)/316))})`}}>{ativo.arte({ref,pal,formato,modo})}</div> : <div inert style={{width:360,transform:`scale(${e})`,transformOrigin:"top left"}}>{ativo.arte({ref,pal,formato,modo})}</div>}
           </div>
         </div>
-        {ferramenta ? <section aria-label={itens.find(i=>i.id===ferramenta)?.nome} className="absolute inset-x-0 bottom-1 z-20 max-h-full overflow-y-auto rounded-2xl border border-linha bg-creme-quente p-3 shadow-xl">
-          <header className="mb-2 flex items-center justify-between gap-2"><h2 className="font-semibold text-bordo">{itens.find(i=>i.id===ferramenta)?.nome}</h2><button type="button" onClick={()=>setFerramenta(null)} className="min-h-9 px-2 text-xs font-semibold text-bordo">Concluir</button></header>
-          {ferramenta==="modelos" ? <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">{lista.map((s,i)=><button key={s.id} type="button" aria-pressed={i===idx} onClick={()=>{ir(i);setFerramenta(null)}} className={`flex min-h-11 items-center gap-2 rounded-lg border p-2 text-left text-xs font-semibold ${i===idx?"border-bordo bg-bordo/5 text-bordo":"border-linha"}`}><span className="relative block h-[54px] w-[32px] shrink-0 overflow-hidden rounded-sm bg-papel" style={s.adesivo?{background:XADREZ}:{}}>{s.adesivo ? <span inert style={{position:"absolute",left:"50%",top:"50%",width:316,transform:"translate(-50%,-50%) scale(.08)"}}>{s.arte({ref:sobra,pal,formato,modo})}</span> : <span inert style={{position:"absolute",width:360,transform:"scale(.089)",transformOrigin:"top left"}}>{s.arte({ref:sobra,pal,formato,modo})}</span>}</span>{s.nome}</button>)}</div> : null}
-          {ferramenta==="cores" ? <div className="flex flex-wrap justify-center">{ordemDasCores.map(c=><button key={c} type="button" aria-pressed={usada===c} aria-label={c==="capa"?"cor da capa":CORES[c].nome} onClick={()=>setCor(c)} className="grid size-10 place-items-center"><span className={`grid size-7 place-items-center rounded-full border border-linha ${usada===c?"ring-2 ring-bordo ring-offset-2":""}`} style={{background:paletaDe(c,modo,corDaCapa).fundo}}><span className="size-3 rounded-full" style={{background:paletaDe(c,modo,corDaCapa).acento}}/></span></button>)}</div> : null}
-          {ferramenta==="formato" ? <div className="space-y-2">{!ehAdesivo && <div className="grid grid-cols-2 gap-2">{FORMATOS.map(([f,n])=><button key={f} type="button" aria-pressed={formato===f} onClick={()=>setFormato(f)} className={`min-h-10 rounded-xl border text-sm ${formato===f?"border-bordo text-bordo font-semibold":"border-linha"}`}>{n}</button>)}</div>}<div className="grid grid-cols-2 gap-2">{(["claro","escuro"] as const).map(m=><button key={m} type="button" aria-pressed={modo===m} onClick={()=>setModo(m)} className={`min-h-10 rounded-xl border text-sm ${modo===m?"border-bordo text-bordo font-semibold":"border-linha"}`}>{m==="claro"?"Claro":"Escuro"}</button>)}</div></div> : null}
-          {ferramenta==="editar" ? children : null}
+        {ferramenta === "editar" ? <section aria-label="Ajustes" className="absolute inset-x-0 bottom-1 z-20 max-h-full overflow-y-auto rounded-2xl border border-linha bg-creme-quente p-3 shadow-xl">
+          <header className="mb-2 flex items-center justify-between gap-2"><h2 className="font-semibold text-bordo">Ajustes</h2><button type="button" onClick={()=>setFerramenta(null)} className="min-h-9 px-2 text-xs font-semibold text-bordo">Concluir</button></header>
+          {children}
         </section> : null}
       </div>
-      <div className="shrink-0 py-1 text-center text-xs font-semibold text-cinza">{ativo.nome}{!ehAdesivo?` · ${formato==="story"?"Story":"Post"}`:""}</div>
-      <div className="flex shrink-0 justify-center gap-2 border-t border-linha py-1" aria-label="Ferramentas do estúdio">{itens.map(i=><button key={i.id} type="button" aria-pressed={ferramenta===i.id} onClick={()=>setFerramenta(ferramenta===i.id?null:i.id)} className={`flex min-h-11 min-w-[66px] flex-col items-center justify-center gap-0.5 rounded-xl px-2 text-[10px] font-semibold ${ferramenta===i.id?"bg-bordo/10 text-bordo":"text-cinza"}`}><svg aria-hidden viewBox="0 0 24 24" className="size-5 text-bordo" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d={i.d}/></svg>{i.nome}</button>)}</div>
+      <div className="shrink-0 space-y-2 border-t border-linha pt-2" aria-label="Ferramentas do estúdio">
+        {varios ? <div>
+          <p className={rotulo}>modelo</p>
+          <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-0.5 [scrollbar-width:none]">{lista.map((s,i)=><button key={s.id} type="button" aria-pressed={i===idx} onClick={()=>ir(i)} className={`w-[46px] flex-none text-center text-[10.5px] leading-tight font-bold ${i===idx?"text-bordo":"text-cinza"}`}>
+            <span className={`relative mb-1 block h-[82px] w-[46px] overflow-hidden rounded-lg border-[1.5px] ${i===idx?"border-bordo":"border-transparent"}`} style={s.adesivo?{background:XADREZ}:{background:"#efe9df"}}>{s.adesivo ? <span inert style={{position:"absolute",left:"50%",top:"50%",width:316,transform:"translate(-50%,-50%) scale(.13)"}}>{s.arte({ref:sobra,pal:s.semFundo?paletaDe("transparente",modo,corDaCapa):pal,formato:"story",modo})}</span> : <span inert style={{position:"absolute",left:0,top:0,width:360,transform:`scale(${46/360})`,transformOrigin:"top left"}}>{s.arte({ref:sobra,pal,formato:"story",modo})}</span>}</span>
+            {s.nome}</button>)}</div>
+        </div> : null}
+        {mostrarCores && !ativo.semFundo ? <div>
+          <p className={rotulo}>cor</p>
+          <div className="-mx-1 flex flex-wrap">{[...ordemDasCores, ...(ehAdesivo ? ["transparente" as IdCor] : [])].map(c=><button key={c} type="button" aria-pressed={usada===c} aria-label={c==="capa"?"cor da capa":CORES[c].nome} title={c==="capa"?"cor da capa":CORES[c].nome} onClick={()=>setCor(c)} className="grid size-10 place-items-center"><span className={`grid size-[30px] place-items-center rounded-full border border-black/15 ${usada===c?"ring-2 ring-bordo ring-offset-2 ring-offset-creme":""}`} style={{background:c==="transparente"?XADREZ:paletaDe(c,modo,corDaCapa).fundo}}>{c==="transparente"?null:<span className="size-3 rounded-full" style={{background:paletaDe(c,modo,corDaCapa).acento}}/>}</span></button>)}</div>
+        </div> : null}
+        <div className="flex gap-2">
+          <div role="group" aria-label={ativo.semFundo?"Cor da letra":"Versão"} className={seg}>{(["claro","escuro"] as const).map(m=><button key={m} type="button" aria-pressed={modo===m} onClick={()=>setModo(m)} className={segItem(modo===m)}>{ativo.semFundo ? (m==="claro"?"letra escura":"letra clara") : m==="claro"?"☀ claro":"☾ escuro"}</button>)}</div>
+          {!ehAdesivo ? <div role="group" aria-label="Formato" className={seg}>{FORMATOS.map(([f,n])=><button key={f} type="button" aria-pressed={formato===f} onClick={()=>setFormato(f)} className={segItem(formato===f)}>{n.toLowerCase()}</button>)}</div> : null}
+        </div>
+        {Children.toArray(children).length ? <button type="button" onClick={()=>setFerramenta(ferramenta==="editar"?null:"editar")} className="flex min-h-10 w-full items-center justify-center gap-1.5 rounded-full border border-linha text-[13px] font-semibold text-bordo"><svg aria-hidden viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M4 7h16M4 17h16M9 4v6M15 14v6"/></svg>ajustes deste modelo</button> : null}
+      </div>
       <div className="shrink-0 pt-1">{acoes}</div>
     </div>;
   }

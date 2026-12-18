@@ -13,11 +13,11 @@ import type { Paleta } from "./paletas";
  */
 
 export type Tipo = "lendo" | "terminei" | "mes";
-export type IdModelo = "minima" | "destaque" | "resenha" | "calendario" | "capas" | "revista" | "foto" | "adesivo";
+export type IdModelo = "minima" | "destaque" | "resenha" | "calendario" | "capas" | "revista" | "foto" | "adesivo" | "semfundo";
 export const MODELOS: Record<Tipo, [IdModelo, string][]> = {
-  lendo: [["minima", "Mínima"], ["destaque", "Destaque"], ["foto", "Foto"], ["adesivo", "Adesivo"]],
-  terminei: [["minima", "Mínima"], ["destaque", "Destaque"], ["resenha", "Resenha"], ["foto", "Foto"], ["adesivo", "Adesivo"]],
-  mes: [["capas", "Capas"], ["revista", "Revista"], ["calendario", "Calendário"], ["foto", "Foto"], ["adesivo", "Adesivo"]],
+  lendo: [["minima", "Mínima"], ["destaque", "Destaque"], ["foto", "Foto"], ["adesivo", "Adesivo"], ["semfundo", "Sem fundo"]],
+  terminei: [["minima", "Mínima"], ["destaque", "Destaque"], ["resenha", "Resenha"], ["foto", "Foto"], ["adesivo", "Adesivo"], ["semfundo", "Sem fundo"]],
+  mes: [["capas", "Capas"], ["revista", "Revista"], ["calendario", "Calendário"], ["foto", "Foto"], ["adesivo", "Adesivo"], ["semfundo", "Sem fundo"]],
 };
 
 export type Mes = { ano: number; numero: number; nome: string; livros: LivroSalvo[]; paginas: string; media: string; /** o mês ainda não terminou */ parcial?: boolean };
@@ -295,12 +295,38 @@ function Foto(p: P) {
   );
 }
 
-const ARTES: Record<IdModelo, (p: P) => ReactNode> = { minima: Minima, destaque: Destaque, resenha: Resenha, calendario: Calendario, capas: SoCapas, revista: Revista, foto: Foto, adesivo: Cartao };
+/** sem cartão nenhum: só a capa e o texto, para colar em cima da própria foto */
+function SemFundo(p: P) {
+  const { d, pal } = p;
+  const m = d.mes;
+  const l = d.livro;
+  const lido = l?.status === "lido";
+  return (
+    <div style={{ ...centro, padding: "6px 10px", color: pal.texto }}>
+      {m ? (
+        <>
+          <span style={{ fontSize: 40, lineHeight: 1, fontWeight: 500, letterSpacing: "-.05em", color: pal.acento }}>{m.nome}</span>
+          <div style={{ marginTop: 14, width: 296 }}><Capas livros={m.livros} w={296} h={170} vao={8} max={70} pal={pal} /></div>
+          <b style={{ marginTop: 12, fontSize: 15 }}>{contar(m.livros.length)}{m.parcial ? " até agora" : ""}</b>
+        </>
+      ) : l ? (
+        <>
+          <Capa l={l} largura={150} />
+          <Titulo3Linhas texto={tituloLimpo(l.titulo)} tam={20} style={{ margin: "18px 0 8px", fontWeight: 700, letterSpacing: "-.02em", textAlign: "center", maxWidth: 280 }} />
+          {lido ? <Nota n={l.nota} cor={pal.acento} t={22} /> : d.progresso !== undefined ? <span style={{ fontSize: 30, lineHeight: 1, fontWeight: 600, letterSpacing: "-.04em", color: pal.acento }}>{d.progresso}%</span> : <b style={{ fontSize: 15 }}>lendo</b>}
+        </>
+      ) : null}
+      <div style={{ marginTop: 14 }}><Marca pal={pal} alto={16} /></div>
+    </div>
+  );
+}
+
+const ARTES: Record<IdModelo, (p: P) => ReactNode> = { minima: Minima, destaque: Destaque, resenha: Resenha, calendario: Calendario, capas: SoCapas, revista: Revista, foto: Foto, adesivo: Cartao, semfundo: SemFundo };
 
 export const ArteLeitura = forwardRef<HTMLDivElement, { modelo: IdModelo; d: Dados; pal: Paleta; formato: Formato }>(function ArteLeitura({ modelo, ...p }, ref) {
   const Conteudo = ARTES[modelo];
   // o adesivo é só o cartão, com fundo transparente
-  if (modelo === "adesivo") return <div ref={ref} style={{ width: 316, fontFamily: "var(--font-sans)", textAlign: "left" }}><Conteudo {...p} alto={ALTURA.story} story /></div>;
+  if (modelo === "adesivo" || modelo === "semfundo") return <div ref={ref} style={{ width: 316, fontFamily: "var(--font-sans)", textAlign: "left" }}><Conteudo {...p} alto={ALTURA.story} story /></div>;
   return (
     <div ref={ref} style={{ position: "relative", width: 360, height: ALTURA[p.formato], overflow: "hidden", background: p.pal.fundo, color: p.pal.texto, fontFamily: "var(--font-sans)", textAlign: "left" }}>
       <Conteudo {...p} alto={ALTURA[p.formato]} story={p.formato === "story"} />
