@@ -46,6 +46,9 @@ type Rascunho = Pick<
   | "estiloEstante"
   | "decoracao"
   | "cartaLiteraria"
+  | "favoritos"
+  | "citacaoPerfil"
+  | "gostos"
 >;
 /** o modo escuro que vale para uma escolha de aparência (sistema: o do aparelho) */
 function useEscuroDe(aparencia: Aparencia) {
@@ -92,6 +95,8 @@ function Formulario({ inicial }: { inicial: Rascunho }) {
   const [capaParaAjustar, setCapaParaAjustar] = useState<string | null>(null);
   const [imagemOcupada,setImagemOcupada]=useState(false);
   const [menuImagem, setMenuImagem] = useState(false);
+  const [folha, setFolha] = useState<null | "favoritos" | "citacao" | "generos">(null);
+  const livrosDaEstante = usePerfil((x) => x.livros);
   const [erroImagem,setErroImagem]=useState<string|null>(null);
   async function selecionarImagem(f:File, tipo:"foto"|"capa"="foto"){
     setErroImagem(null);setImagemOcupada(true);
@@ -145,6 +150,7 @@ function Formulario({ inicial }: { inicial: Rascunho }) {
   }
 
   const cores = coresDaCarteirinha(r.tema, escuro).frente;
+  const favoritosEscolhidos = r.favoritos.map((id) => livrosDaEstante.find((l) => l.id === id)).filter((l): l is NonNullable<typeof l> => !!l).slice(0, 4);
   const atual = temaApp(r.tema);
   const legado = ehTemaLegado(r.tema) ? temas.find((t) => t.id === r.tema) : undefined;
   const meta = typeof r.meta === "number" ? r.meta : null;
@@ -158,43 +164,64 @@ function Formulario({ inicial }: { inicial: Rascunho }) {
   return (
     <AppShell aba="perfil" menuCelular={false}>
       <div className="largura-app">
-      <div className="mx-auto w-full max-w-[720px] px-6 pt-4 pb-10 lg:mx-0 lg:px-0 lg:pt-8">
+      <div className="mx-auto w-full max-w-[720px] px-6 pt-4 pb-10 lg:mx-0 lg:max-w-[1000px] lg:px-0 lg:pt-8">
         <Voltar padrao="/perfil" rotulo="perfil" className="-ml-1 inline-flex min-h-11 items-center px-1 text-[14px] font-semibold text-bordo" />
         <Titulo nivel="tela" className="mt-1">editar perfil</Titulo>
 
-        {/* a carteirinha como vai ficar: o nome e a frase mudam aqui mesmo */}
-        <div className="relative mt-4 overflow-hidden rounded-[20px]" style={{ background: cores.fundo, color: cores.texto }}>
-          <button type="button" aria-label="editar capa e foto" aria-expanded={menuImagem} onClick={() => setMenuImagem((v) => !v)} className="absolute top-3 right-3 z-10 grid size-9 place-items-center rounded-full bg-black/40 text-white">
-            <svg aria-hidden width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M4 20l4.5-1 10-10a2.1 2.1 0 0 0-3-3l-10 10zM14 7l3 3" /></svg>
+        <div className="mt-4 lg:grid lg:grid-cols-[minmax(0,380px)_minmax(0,1fr)] lg:items-start lg:gap-10">
+        {/* a carteirinha como vai ficar: cada parte se toca para mudar */}
+        <div className="lg:sticky lg:top-24">
+        <div className="relative overflow-hidden rounded-[20px]" style={{ background: cores.fundo, color: cores.texto }}>
+          {/* capa: tocar abre as opções dela */}
+          <button type="button" onClick={() => setMenuImagem((v) => !v)} aria-expanded={menuImagem} aria-label="capa e foto do perfil"
+            className={`block w-full ${r.capaImagem ? "h-24 bg-cover" : "h-10"}`} style={r.capaImagem ? { backgroundImage: `url("${r.capaImagem}")`, backgroundPosition: `center ${r.capaPosY ?? 50}%` } : undefined}>
+            <span className="absolute top-2.5 right-2.5 z-10 grid size-8 place-items-center rounded-full bg-black/40 text-white">
+              <svg aria-hidden width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M4 20l4.5-1 10-10a2.1 2.1 0 0 0-3-3l-10 10zM14 7l3 3" /></svg>
+            </span>
           </button>
-          {r.capaImagem ? <div className="h-24 bg-cover" style={{ backgroundImage: `url("${r.capaImagem}")`, backgroundPosition: `center ${r.capaPosY ?? 50}%` }} /> : null}
-          <div className="flex flex-col items-center px-5 pb-4">
-            <button type="button" onClick={abrirFoto} disabled={imagemOcupada} aria-label={r.foto ? "Trocar foto de perfil" : "Adicionar foto de perfil"} className={`relative size-[96px] rounded-full disabled:opacity-60 ${r.capaImagem ? "-mt-12" : "mt-5"}`}>
+          <div className="flex flex-col items-center px-5 pb-3">
+            <button type="button" onClick={abrirFoto} disabled={imagemOcupada} aria-label={r.foto ? "Trocar foto de perfil" : "Adicionar foto de perfil"} className={`relative size-[92px] rounded-full disabled:opacity-60 ${r.capaImagem ? "-mt-11" : "-mt-3"}`}>
               <span className="grid size-full place-items-center overflow-hidden rounded-full border-4 border-creme bg-papel text-ameixa">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 {r.foto ? <img src={r.foto} alt="" className="size-full object-cover object-[50%_30%]" /> : <IconeImagem tipo="pessoa" />}
               </span>
               <span className="absolute right-0 bottom-0 grid size-8 place-items-center rounded-full bg-creme shadow" style={{ color: cores.acento }}><IconeImagem tipo="foto" /></span>
             </button>
-            <input aria-label="Nome de exibição" value={r.nome} onChange={(e) => mudar({ nome: e.target.value })} placeholder="seu nome" className={`${linhaCampo} mt-3 text-[22px] font-bold`} />
-            <input aria-label="Frase do perfil" value={r.frase} maxLength={LIMITE_FRASE} onChange={(e) => mudar({ frase: e.target.value })} placeholder="uma frase sua" className={`${linhaCampo} font-sans text-[16px]`} />
             {menuImagem ? (
               <div role="menu" className="mt-2 flex flex-wrap justify-center gap-1.5">
                 {[
+                  [r.foto ? "trocar foto" : "pôr foto", abrirFoto, true],
+                  ["ajustar foto", () => setFotoParaAjustar(r.foto), !!r.foto],
+                  ["tirar foto", () => mudar({ foto: null }), !!r.foto],
                   [r.capaImagem ? "trocar capa" : "pôr uma capa", abrirCapa, true],
                   ["ajustar capa", () => setCapaParaAjustar(r.capaImagem), !!r.capaImagem],
                   ["tirar capa", () => mudar({ capaImagem: null, capaPosY: 50 }), !!r.capaImagem],
-                  ["ajustar foto", () => setFotoParaAjustar(r.foto), !!r.foto],
-                  ["tirar foto", () => mudar({ foto: null }), !!r.foto],
                 ].filter((x) => x[2]).map(([nome, fn]) => (
-                  <button key={String(nome)} type="button" role="menuitem" disabled={imagemOcupada} onClick={() => { setMenuImagem(false); (fn as () => void)(); }} className="min-h-9 rounded-pill bg-white/55 px-3.5 text-[12.5px] font-semibold disabled:opacity-50">{String(nome)}</button>
+                  <button key={String(nome)} type="button" role="menuitem" disabled={imagemOcupada} onClick={() => { setMenuImagem(false); (fn as () => void)(); }} className="min-h-9 rounded-pill bg-white/60 px-3.5 text-[12.5px] font-semibold text-[#3b2a2f] disabled:opacity-50">{String(nome)}</button>
                 ))}
               </div>
             ) : null}
+            <input aria-label="Nome de exibição" value={r.nome} onChange={(e) => mudar({ nome: e.target.value })} placeholder="seu nome" className={`${linhaCampo} mt-2 text-[20px] font-bold`} />
+            <input aria-label="Frase do perfil" value={r.frase} maxLength={LIMITE_FRASE} onChange={(e) => mudar({ frase: e.target.value })} placeholder="escreva sua bio" className={`${linhaCampo} font-sans text-[15px]`} />
+            {/* favoritos: tocar abre a escolha */}
+            <button type="button" onClick={() => setFolha("favoritos")} aria-label="escolher os favoritos do perfil" className="mt-3 flex w-full justify-center gap-2 border-t pt-3" style={{ borderColor: `${cores.texto}1f` }}>
+              {Array.from({ length: 4 }, (_, k) => {
+                const l = favoritosEscolhidos[k];
+                return l
+                  ? <span key={l.id} className="w-[46px]"><CapaLivro titulo={tituloLimpo(l.titulo)} capa={l.capa} cor={corDoLivro(l.id)} className="w-full [&>span:last-child]:hidden" /></span>
+                  : <span key={`vazio-${k}`} className="grid h-[69px] w-[46px] place-items-center rounded-[3px] border-[1.5px] border-dashed text-[18px]" style={{ borderColor: `${cores.texto}55`, color: `${cores.texto}88` }}>+</span>;
+              })}
+            </button>
+            <button type="button" onClick={() => setFolha("citacao")} className="mt-2.5 flex min-h-9 items-center gap-1.5 self-end rounded-pill px-3 text-[12px] font-semibold" style={{ background: `${cores.texto}14` }}>
+              <span aria-hidden>↻</span> {r.citacaoPerfil ? "citação do verso" : "pôr uma citação"}
+            </button>
           </div>
         </div>
+        <p className="mt-2 text-center text-[12px] text-cinza">toque na foto, na capa, no nome, na bio ou nos favoritos para mudar.</p>
         {erroImagem ? <p role="alert" className="mt-2 text-[13px] text-erro">{erroImagem}</p> : null}
+        </div>
 
+        <div>
         <Bloco id="sec-tema" titulo="o tema">
           <SeletorDeTema valor={atual?.id} escuro={escuro} aoMudar={(tema) => mudar({ tema })} rotulo="Tema do perfil" />
           {legado ? <p className="mt-2 text-[12.5px] text-cinza">você está usando {legado.nome}, de uma coleção anterior. ele vale até você escolher outro.</p> : null}
@@ -226,20 +253,32 @@ function Formulario({ inicial }: { inicial: Rascunho }) {
                   className={`h-10 w-20 rounded-pill text-center text-[13px] font-semibold outline-none ${outra ? "bg-bordo text-creme" : "bg-linha/60 text-ameixa"}`} />
               </div>
             </fieldset>
-            <FavoritosAqui />
-            <CitacaoAqui />
-            <GenerosAqui />
+            <button type="button" onClick={() => setFolha("generos")} className="flex min-h-14 w-full items-center gap-3 py-3 text-left">
+              <span className="min-w-0 flex-1"><span className="block text-[14px] font-semibold text-ameixa">gêneros favoritos</span><span className="block truncate text-[12.5px] text-cinza">{r.gostos.length ? r.gostos.join(" · ") : "nenhum escolhido"}</span></span>
+              <span aria-hidden className="text-bordo/60">›</span>
+            </button>
           </div>
         </Bloco>
 
         <Bloco id="sec-privacidade" titulo="só seu">
-          <p className="mb-3 text-[13px] text-cinza">ficam na sua conta, fora do perfil público.</p>
-          <div className="space-y-4">
-            <CamposPessoais valor={pessoa} mudar={(d) => setPessoaMudou((x) => ({ ...x, ...d }))} classeRotulo={rotulo} classeCampo={`${caixa} block`} />
-            {erroPessoa ? <p role="alert" ref={(el) => el?.scrollIntoView({ block: "center" })} className="text-[13px] text-erro">não conseguimos salvar gênero, nascimento e cidade. tente salvar de novo.</p> : null}
-            <CartaVisivel r={r} mudar={mudar} />
-          </div>
+          <details className="rounded-2xl border border-linha bg-creme-quente px-4 [&[open]>summary>span:last-child]:rotate-90">
+            <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 py-3">
+              <span className="min-w-0 flex-1"><span className="block text-[14px] font-semibold text-ameixa">gênero, nascimento e cidade</span><span className="block text-[12.5px] text-cinza">ficam na sua conta, fora do perfil público</span></span>
+              <span aria-hidden className="text-bordo/60 transition-transform">›</span>
+            </summary>
+            <div className="space-y-4 pb-4">
+              <CamposPessoais valor={pessoa} mudar={(d) => setPessoaMudou((x) => ({ ...x, ...d }))} classeRotulo={rotulo} classeCampo={`${caixa} block`} />
+              <CartaVisivel r={r} mudar={mudar} />
+            </div>
+          </details>
+          {erroPessoa ? <p role="alert" ref={(el) => el?.scrollIntoView({ block: "center" })} className="mt-2 text-[13px] text-erro">não conseguimos salvar gênero, nascimento e cidade. tente salvar de novo.</p> : null}
         </Bloco>
+        </div>
+        </div>
+
+        {folha === "favoritos" ? <FolhaFavoritos escolhidos={r.favoritos} mudar={(favoritos) => mudar({ favoritos })} fechar={() => setFolha(null)} /> : null}
+        {folha === "citacao" ? <FolhaCitacao atual={r.citacaoPerfil ?? null} mudar={(citacaoPerfil) => mudar({ citacaoPerfil })} fechar={() => setFolha(null)} /> : null}
+        {folha === "generos" ? <FolhaGeneros gostos={r.gostos} mudar={(gostos) => mudar({ gostos })} fechar={() => setFolha(null)} /> : null}
 
         {/* um salvar para tudo, só quando há o que salvar */}
         {mudou ? (
@@ -369,6 +408,9 @@ export default function EditarPerfilPage() {
         estiloEstante: p.estiloEstante ?? "auto",
         decoracao: p.decoracao ?? null,
         cartaLiteraria: p.cartaLiteraria ?? null,
+        favoritos: p.favoritos ?? [],
+        citacaoPerfil: p.citacaoPerfil ?? null,
+        gostos: p.gostos ?? [],
       }}
     />
   );
@@ -377,146 +419,111 @@ export default function EditarPerfilPage() {
 
 const semAcentoE = (t: string) => t.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
-/** os favoritos do perfil, escolhidos aqui mesmo (salvam na hora) */
-function FavoritosAqui() {
-  const livros = usePerfil((x) => x.livros);
-  const favoritos = usePerfil((x) => x.favoritos);
-  const atualizar = usePerfil((x) => x.atualizar);
-  const [aberto, setAberto] = useState(false);
-  const [termo, setTermo] = useState("");
-  const MAX = 4;
-  const porId = new Map(livros.map((l) => [l.id, l]));
-  const escolhidos = favoritos.filter((id) => porId.has(id));
-  const limpo = semAcentoE(termo.trim());
-  const daEstante = livros.filter((l) => l.amei);
-  const lista = livros.filter((l) => l.amei || escolhidos.includes(l.id))
-    .sort((a, b) => Number(b.status === "lido") - Number(a.status === "lido") || (b.lidoEm ?? b.adicionadoEm ?? "").localeCompare(a.lidoEm ?? a.adicionadoEm ?? ""))
-    .filter((l) => !limpo || semAcentoE(`${tituloLimpo(l.titulo)} ${l.autor}`).includes(limpo))
-    .slice(0, 40);
-  const alternar = (id: string) =>
-    atualizar({ favoritos: escolhidos.includes(id) ? escolhidos.filter((x) => x !== id) : escolhidos.length < MAX ? [...escolhidos, id] : escolhidos });
+/** a folha que sobe de baixo (no computador, no meio da tela) */
+function Folha({ titulo, destaque, fechar, children }: { titulo: string; destaque: string; fechar: () => void; children: React.ReactNode }) {
+  useEffect(() => {
+    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") fechar(); };
+    document.addEventListener("keydown", esc);
+    return () => document.removeEventListener("keydown", esc);
+  }, [fechar]);
   return (
-    <div className="py-3.5">
-      <div className="flex items-center justify-between gap-3">
-        <p className="text-[14px] font-semibold text-ameixa">destaques do perfil <span className="font-normal text-cinza">· {escolhidos.length} de {MAX}</span></p>
-        <button type="button" aria-expanded={aberto} onClick={() => setAberto((v) => !v)} className="min-h-9 text-[13px] font-semibold text-bordo">{aberto ? "pronto" : "escolher"}</button>
+    <div role="dialog" aria-modal="true" aria-label={`${titulo} ${destaque}`} className="fixed inset-0 z-50 flex items-end justify-center bg-[#38252c]/45 sm:items-center" onClick={(e) => { if (e.target === e.currentTarget) fechar(); }}>
+      <div className="flex max-h-[85dvh] w-full max-w-[560px] flex-col rounded-t-[24px] bg-creme-quente px-5 pt-2.5 pb-[max(20px,env(safe-area-inset-bottom))] sm:rounded-[20px]">
+        <span aria-hidden className="mx-auto mb-3 block h-1 w-10 rounded-full bg-linha sm:hidden" />
+        <p className="text-[18px] font-extrabold text-bordo">{titulo} <i className="font-normal" style={{ fontFamily: "var(--font-fraunces), Georgia, serif" }}>{destaque}</i></p>
+        <div className="mt-1 min-h-0 flex-1 overflow-y-auto">{children}</div>
+        <button type="button" onClick={fechar} className="mt-4 min-h-12 w-full rounded-pill bg-bordo text-[15px] font-semibold text-creme">pronto</button>
       </div>
-      {escolhidos.length ? (
-        <ul className="mt-2.5 flex flex-wrap gap-x-3 gap-y-2">
-          {escolhidos.map((id) => {
-            const livro = porId.get(id)!;
-            return (
-              <li key={id} className="w-[64px] min-w-0 sm:w-[76px]">
-                <button type="button" onClick={() => alternar(id)} aria-label={`tirar ${tituloLimpo(livro.titulo)} dos destaques`} title={tituloLimpo(livro.titulo)} className="block w-full rounded-[5px] text-left focus-visible:outline-2 focus-visible:outline-bordo">
-                  <div className="relative">
-                    <CapaLivro titulo={tituloLimpo(livro.titulo)} capa={livro.capa} cor={corDoLivro(id)} className="w-full" />
-                    <span aria-hidden className="absolute -top-1 -right-1 grid size-6 place-items-center rounded-full border border-creme bg-bordo text-[16px] leading-none text-creme">×</span>
-                  </div>
-                  <span className="mt-1 block truncate text-[11px] leading-snug text-ameixa">{tituloLimpo(livro.titulo)}</span>
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-      ) : null}
-      {aberto && !daEstante.length && !escolhidos.length ? (
-        <div className="mt-3 rounded-2xl bg-creme p-4 text-[13.5px] leading-snug text-ameixa">
-          <p className="font-semibold">você ainda não tem livros na estante de favoritos.</p>
-          <p className="mt-1.5 text-cinza">para favoritar, abra a página de um livro e toque no coração ♡ (ou marque o coração quando der a nota na ficha). os favoritos aparecem aqui para você escolher até 4.</p>
-          <Link href="/estantes" className="mt-2.5 inline-flex min-h-10 items-center rounded-full border border-bordo/40 px-4 text-[13px] font-semibold text-bordo">ir para as estantes</Link>
-        </div>
-      ) : aberto ? (
-        <div className="mt-3">
-          {escolhidos.length >= MAX ? <p className="mb-2 text-[12.5px] text-cinza">já tem 4 escolhidos: toque num deles para tirar e trocar.</p> : <p className="mb-2 text-[12.5px] text-cinza">da sua estante de favoritos ({daEstante.length})</p>}
-          <input type="search" value={termo} onChange={(e) => setTermo(e.target.value)} placeholder="procurar nos seus favoritos" aria-label="procurar nos seus favoritos" className="h-10 w-full rounded-pill border border-linha bg-creme px-4 text-[16px] outline-none focus:border-bordo" />
-          <ul className="mt-2 max-h-64 divide-y divide-linha overflow-y-auto rounded-2xl bg-creme">
-            {lista.length ? lista.map((l) => {
-              const on = escolhidos.includes(l.id);
-              const cheio = !on && escolhidos.length >= MAX;
-              return (
-                <li key={l.id}>
-                  <button type="button" disabled={cheio} aria-pressed={on} onClick={() => alternar(l.id)} className="flex min-h-16 w-full items-center gap-3 px-3.5 py-2 text-left disabled:opacity-40">
-                    <CapaLivro titulo={tituloLimpo(l.titulo)} capa={l.capa} cor={corDoLivro(l.id)} className="w-9" />
-                    <span className="min-w-0 flex-1"><span className="block truncate text-[14px] font-semibold text-ameixa">{tituloLimpo(l.titulo)}</span><span className="block truncate text-[12px] text-cinza">{l.autor}</span></span>
-                    <span aria-hidden className={`grid size-6 flex-none place-items-center rounded-full border text-[13px] ${on ? "border-bordo bg-bordo text-creme" : "border-linha text-transparent"}`}>✓</span>
-                  </button>
-                </li>
-              );
-            }) : <li className="px-3.5 py-4 text-[13px] text-cinza">nenhum favorito encontrado.</li>}
-          </ul>
-        </div>
-      ) : null}
     </div>
   );
 }
 
-/** a citação do verso da carteirinha, escolhida entre os trechos já guardados (salva na hora) */
-function CitacaoAqui() {
+/** até 4 favoritos, escolhidos da estante de favoritos (livros com coração) */
+function FolhaFavoritos({ escolhidos, mudar, fechar }: { escolhidos: string[]; mudar: (ids: string[]) => void; fechar: () => void }) {
   const livros = usePerfil((x) => x.livros);
-  const citacao = usePerfil((x) => x.citacaoPerfil);
-  const atualizar = usePerfil((x) => x.atualizar);
-  const [aberto, setAberto] = useState(false);
+  const [termo, setTermo] = useState("");
+  const MAX = 4;
+  const ids = escolhidos.filter((id) => livros.some((l) => l.id === id)).slice(0, MAX);
+  const daEstante = livros.filter((l) => l.amei);
+  const limpo = semAcentoE(termo.trim());
+  const lista = livros.filter((l) => l.amei || ids.includes(l.id))
+    .sort((a, b) => Number(ids.includes(b.id)) - Number(ids.includes(a.id)) || (b.lidoEm ?? b.adicionadoEm ?? "").localeCompare(a.lidoEm ?? a.adicionadoEm ?? ""))
+    .filter((l) => !limpo || semAcentoE(`${tituloLimpo(l.titulo)} ${l.autor}`).includes(limpo));
+  const alternar = (id: string) => mudar(ids.includes(id) ? ids.filter((x) => x !== id) : ids.length < MAX ? [...ids, id] : ids);
+  return (
+    <Folha titulo="seus" destaque="favoritos" fechar={fechar}>
+      {!daEstante.length && !ids.length ? (
+        <div className="py-2 text-[13.5px] leading-snug text-ameixa">
+          <p className="font-semibold">você ainda não tem livros na estante de favoritos.</p>
+          <p className="mt-1.5 text-cinza">para favoritar, abra a página de um livro e toque no coração ♡ (ou marque o coração quando der a nota na ficha). os favoritos aparecem aqui para você escolher até 4.</p>
+          <Link href="/estantes" className="mt-3 inline-flex min-h-10 items-center rounded-full border border-bordo/40 px-4 text-[13px] font-semibold text-bordo">ir para as estantes</Link>
+        </div>
+      ) : (
+        <>
+          <p className="text-[12.5px] text-cinza">{ids.length >= MAX ? "já tem 4: toque num escolhido para tirar e trocar." : `escolha até 4 da sua estante de favoritos · ${ids.length} de 4`}</p>
+          {daEstante.length > 8 ? <input type="search" value={termo} onChange={(e) => setTermo(e.target.value)} placeholder="procurar nos seus favoritos" aria-label="procurar nos seus favoritos" className="mt-3 h-10 w-full rounded-pill border border-linha bg-creme px-4 text-[16px] outline-none focus:border-bordo" /> : null}
+          <ul className="mt-3 grid grid-cols-4 gap-x-3 gap-y-4 sm:grid-cols-5">
+            {lista.map((l) => {
+              const on = ids.includes(l.id);
+              const cheio = !on && ids.length >= MAX;
+              return (
+                <li key={l.id}>
+                  <button type="button" disabled={cheio} aria-pressed={on} onClick={() => alternar(l.id)} className="relative block w-full text-left disabled:opacity-40">
+                    <span className={`block rounded-[4px] ${on ? "outline-2 outline-offset-2 outline-bordo" : ""}`}><CapaLivro titulo={tituloLimpo(l.titulo)} capa={l.capa} cor={corDoLivro(l.id)} className="w-full [&>span:last-child]:hidden" /></span>
+                    {on ? <span aria-hidden className="absolute -top-1.5 -right-1.5 grid size-6 place-items-center rounded-full border-2 border-creme-quente bg-bordo text-[12px] text-creme">✓</span> : null}
+                    <span className="mt-1 block truncate text-[11px] text-ameixa">{tituloLimpo(l.titulo)}</span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </>
+      )}
+    </Folha>
+  );
+}
+
+/** a citação do verso da carteirinha, entre os trechos já guardados */
+function FolhaCitacao({ atual, mudar, fechar }: { atual: Rascunho["citacaoPerfil"]; mudar: (c: Rascunho["citacaoPerfil"]) => void; fechar: () => void }) {
+  const livros = usePerfil((x) => x.livros);
   const opcoes = livros.flatMap((l) => [
     ...(l.citacao?.trim() ? [{ texto: l.citacao.trim(), livro: l.titulo, autor: l.autor, livroId: l.id }] : []),
     ...(l.trechos ?? []).filter((t) => t.texto?.trim()).map((t) => ({ texto: t.texto.trim(), livro: l.titulo, autor: l.autor, livroId: l.id })),
   ]);
   return (
-    <div className="py-3.5">
-      <div className="flex items-center justify-between gap-3">
-        <p className="text-[14px] font-semibold text-ameixa">citação do perfil</p>
-        <button type="button" aria-expanded={aberto} onClick={() => setAberto((v) => !v)} className="min-h-9 text-[13px] font-semibold text-bordo">{aberto ? "pronto" : citacao ? "trocar" : "escolher"}</button>
-      </div>
-      {citacao ? (
-        <div className="mt-2 rounded-2xl bg-creme px-4 py-3">
-          <p className="line-clamp-3 text-[14px] leading-snug text-ameixa">“{citacao.texto}”</p>
-          <p className="mt-1 text-[12px] text-cinza">{[citacao.autor, citacao.livro && tituloLimpo(citacao.livro)].filter(Boolean).join(" · ")}</p>
-        </div>
-      ) : <p className="mt-1 text-[12.5px] text-cinza">aparece no verso da sua carteirinha.</p>}
-      {aberto ? (
-        opcoes.length ? (
-          <ul className="mt-2 max-h-64 divide-y divide-linha overflow-y-auto rounded-2xl bg-creme">
-            {opcoes.slice(0, 80).map((o, i) => {
-              const on = citacao?.texto === o.texto;
-              return (
-                <li key={i}>
-                  <button type="button" aria-pressed={on} onClick={() => { atualizar({ citacaoPerfil: o }); setAberto(false); }} className="flex w-full items-start gap-3 px-3.5 py-3 text-left">
-                    <span className="min-w-0 flex-1"><span className="line-clamp-2 block text-[13.5px] text-ameixa">“{o.texto}”</span><span className="mt-0.5 block truncate text-[11.5px] text-cinza">{o.autor} · {tituloLimpo(o.livro)}</span></span>
-                    <span aria-hidden className={`mt-0.5 grid size-6 flex-none place-items-center rounded-full border text-[13px] ${on ? "border-bordo bg-bordo text-creme" : "border-linha text-transparent"}`}>✓</span>
-                  </button>
-                </li>
-              );
-            })}
-            {citacao ? <li><button type="button" onClick={() => { atualizar({ citacaoPerfil: null }); setAberto(false); }} className="min-h-11 w-full px-3.5 text-left text-[13px] text-cinza">tirar a citação do perfil</button></li> : null}
-          </ul>
-        ) : (
-          <p className="mt-2 rounded-2xl bg-creme p-4 text-[13px] leading-snug text-cinza">você ainda não guardou trechos. marque um trecho na ficha de um livro (ou importe os destaques do Kindle) e ele aparece aqui.</p>
-        )
-      ) : null}
-    </div>
+    <Folha titulo="a" destaque="citação" fechar={fechar}>
+      <p className="text-[12.5px] text-cinza">aparece no verso da sua carteirinha.</p>
+      {opcoes.length ? (
+        <ul className="mt-2 divide-y divide-linha">
+          {opcoes.slice(0, 80).map((o, i) => {
+            const on = atual?.texto === o.texto;
+            return (
+              <li key={i}>
+                <button type="button" aria-pressed={on} onClick={() => mudar(on ? null : o)} className="flex w-full items-start gap-3 py-3 text-left">
+                  <span className="min-w-0 flex-1"><span className="line-clamp-3 block text-[14px] text-ameixa">“{o.texto}”</span><span className="mt-0.5 block truncate text-[12px] text-cinza">{o.autor} · {tituloLimpo(o.livro)}</span></span>
+                  <span aria-hidden className={`mt-0.5 grid size-6 flex-none place-items-center rounded-full border text-[13px] ${on ? "border-bordo bg-bordo text-creme" : "border-linha text-transparent"}`}>✓</span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      ) : (
+        <p className="mt-3 text-[13.5px] leading-snug text-cinza">você ainda não guardou trechos. marque um trecho na ficha de um livro (ou importe os destaques do Kindle) e ele aparece aqui.</p>
+      )}
+    </Folha>
   );
 }
 
-/** os gêneros favoritos, escolhidos aqui mesmo (salvam na hora) */
-function GenerosAqui() {
-  const gostos = usePerfil((x) => x.gostos);
-  const alternarGosto = usePerfil((x) => x.alternarGosto);
-  const [aberto, setAberto] = useState(false);
+/** os gêneros favoritos */
+function FolhaGeneros({ gostos, mudar, fechar }: { gostos: string[]; mudar: (g: string[]) => void; fechar: () => void }) {
   return (
-    <div className="py-3.5">
-      <div className="flex items-center justify-between gap-3">
-        <p className="text-[14px] font-semibold text-ameixa">gêneros favoritos <span className="font-normal text-cinza">· {gostos.length}</span></p>
-        <button type="button" aria-expanded={aberto} onClick={() => setAberto((v) => !v)} className="min-h-9 text-[13px] font-semibold text-bordo">{aberto ? "pronto" : "escolher"}</button>
+    <Folha titulo="gêneros" destaque="favoritos" fechar={fechar}>
+      <div className="mt-2 flex flex-wrap gap-1.5">
+        {pilhasDeGostos.flat().map((g) => {
+          const on = gostos.includes(g.nome);
+          return <button key={g.nome} type="button" aria-pressed={on} onClick={() => mudar(on ? gostos.filter((x) => x !== g.nome) : [...gostos, g.nome])} className={`min-h-9 rounded-pill px-3.5 text-[13px] font-semibold ${on ? "bg-bordo text-creme" : "bg-creme text-ameixa"}`}>{g.nome}</button>;
+        })}
       </div>
-      {aberto ? (
-        <div className="mt-2.5 flex flex-wrap gap-1.5">
-          {pilhasDeGostos.flat().map((g) => {
-            const on = gostos.includes(g.nome);
-            return <button key={g.nome} type="button" aria-pressed={on} onClick={() => alternarGosto(g.nome)} className={`min-h-9 rounded-pill px-3.5 text-[13px] font-semibold ${on ? "bg-bordo text-creme" : "bg-creme text-ameixa"}`}>{g.nome}</button>;
-          })}
-        </div>
-      ) : gostos.length ? (
-        <p className="mt-1.5 text-[13px] text-cinza">{gostos.join(" · ")}</p>
-      ) : null}
-    </div>
+    </Folha>
   );
 }
