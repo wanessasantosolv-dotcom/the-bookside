@@ -2,7 +2,7 @@
 
 import { capaIndisponivel } from "@/lib/validar-capa";
 import { tituloLimpo } from "@/lib/titulo-limpo";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 /** As fontes de catálogo usam o cache de imagens do próprio Bookside. */
 export function urlCapaCache(capa?: string) {
@@ -28,6 +28,7 @@ export function CapaLivro({
   className = "",
   onFalha,
   carregarLogo = false,
+  tentarDiretaEmParalelo = false,
 }: {
   titulo: string;
   cor: string;
@@ -36,12 +37,28 @@ export function CapaLivro({
   /** a imagem da capa não carregou */
   onFalha?: (capa: string) => void;
   carregarLogo?: boolean;
+  /** Testa também a URL original, sem esperar o proxy falhar. */
+  tentarDiretaEmParalelo?: boolean;
 }) {
   // guarda qual endereço falhou: quando a capa muda, tenta de novo
   const [falhou, setFalhou] = useState<string>();
   const [usarDireta, setUsarDireta] = useState<string>();
   const [carregada, setCarregada] = useState<string>();
-  const src = usarDireta === capa ? capa : urlCapaCache(capa);
+  const proxy = urlCapaCache(capa);
+  const src = usarDireta === capa || (tentarDiretaEmParalelo && carregada === capa) ? capa : proxy;
+  // Se a origem estiver mais rápida (ou já em cache no navegador), não espera o proxy.
+  // A edição continua sendo exatamente a mesma URL escolhida/salva pelo leitor.
+  useEffect(() => {
+    if (!tentarDiretaEmParalelo || !capa || !proxy || proxy === capa) return;
+    const imagem = new Image();
+    imagem.onload = () => {
+      if (!capaIndisponivel(capa, imagem.naturalWidth, imagem.naturalHeight)) {
+        setCarregada(atual => atual === proxy ? atual : capa);
+      }
+    };
+    imagem.src = capa;
+    return () => { imagem.onload = null; };
+  }, [tentarDiretaEmParalelo, capa, proxy]);
   const comImagem = !!src && falhou !== capa;
   function falha() {
     if (src !== capa && capa) { setUsarDireta(capa); return; }
@@ -67,6 +84,7 @@ export function CapaLivro({
           src={src}
           alt=""
           loading={carregarLogo ? "eager" : "lazy"}
+          fetchPriority={carregarLogo && tentarDiretaEmParalelo ? "high" : undefined}
           decoding="async"
           onLoad={(e) => {
             if (capaIndisponivel(capa ?? src ?? "", e.currentTarget.naturalWidth, e.currentTarget.naturalHeight)) falha();

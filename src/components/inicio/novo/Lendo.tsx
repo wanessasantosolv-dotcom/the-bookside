@@ -18,6 +18,7 @@ import { usePerfil, type LivroSalvo } from "@/lib/perfil-store";
 import { atualizarValor, percentualDoLivro, registroDoLivro, rotuloDoProgresso, salvarRegistro } from "@/lib/progresso-pessoal";
 import { nomeDe, useConsulta, useMeuId } from "@/lib/social";
 import { tituloLimpo } from "@/lib/titulo-limpo";
+import { chaveTitulo } from "@/lib/chave-titulo";
 
 /* O que a pessoa está lendo: um cartão de cor forte por livro, com foco e registro à mão. */
 
@@ -25,6 +26,7 @@ const CORES = ["#75132c", "#35466c", "#404b37"];
 const CREME = "#f6f0e5";
 const MANTEIGA = "#f1dfa0";
 const capaLisa = "[&>span:last-child]:hidden";
+const capaLenta = (l: LivroSalvo) => chaveTitulo(l.titulo) === "torto arado" && chaveTitulo(l.autor) === "itamar vieira junior";
 
 type Passo = "registrar" | "terminei" | "opcoes" | "pausado" | "abandonado" | "retirar" | "confirmar-remocao" | null;
 
@@ -39,7 +41,7 @@ function Registrar({ l, aoFechar, aoTerminar }: { l: LivroSalvo; aoFechar: () =>
   return (
     <PainelContextual titulo={simples ? "em que página você parou?" : "registrar leitura"} aoFechar={aoFechar}>
       <div className="mt-3 flex items-center gap-3">
-        <CapaLivro titulo={tituloLimpo(l.titulo)} capa={l.capa} cor={corDoLivro(l.id)} className={`w-12 ${capaLisa}`} />
+        <CapaLivro titulo={tituloLimpo(l.titulo)} capa={l.capa} cor={corDoLivro(l.id)} tentarDiretaEmParalelo={capaLenta(l)} className={`w-12 ${capaLenta(l) ? "" : capaLisa}`} />
         <p className="min-w-0 font-revista text-[21px] leading-tight">{tituloLimpo(l.titulo)}</p>
       </div>
       {simples ? (
@@ -150,7 +152,7 @@ function Cartao({ l, cor, junto }: { l: LivroSalvo; cor: string; junto?: Context
   return (
     <article className="flex w-full gap-3.5 rounded-[20px] p-4 max-[380px]:gap-2.5 max-[380px]:p-3 lg:gap-[26px] lg:rounded-[24px] lg:p-[26px]" style={{ background: cor, color: CREME }}>
       <Link href={`/livro/${l.id}`} aria-label={`abrir ${tituloLimpo(l.titulo)}`} className="w-[72px] flex-none self-start max-[380px]:w-14 lg:w-[138px]">
-        <CapaLivro titulo={tituloLimpo(l.titulo)} capa={l.capa} cor={corDoLivro(l.id)} carregarLogo className={`w-full ${capaLisa}`} />
+        <CapaLivro titulo={tituloLimpo(l.titulo)} capa={l.capa} cor={corDoLivro(l.id)} carregarLogo tentarDiretaEmParalelo={capaLenta(l)} className={`w-full ${capaLenta(l) ? "" : capaLisa}`} />
       </Link>
       <div className="flex min-w-0 flex-1 flex-col">
         <div className="flex items-start gap-1"><Link href={`/livro/${l.id}`} className={`min-w-0 flex-1 line-clamp-2 font-revista leading-[1.15] ${l.titulo.length > 24 ? "text-[16px] lg:text-[26px]" : "text-[18px] lg:text-[32px]"}`}>{tituloLimpo(l.titulo)}</Link><button type="button" onClick={opcoes} aria-label={`opções de leitura de ${tituloLimpo(l.titulo)}`} className="grid size-10 -mt-2 -mr-2 shrink-0 place-items-center rounded-full hover:bg-white/15"><svg aria-hidden width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button></div>
