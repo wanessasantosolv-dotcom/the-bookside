@@ -1,3 +1,4 @@
+import { PreferenciaAnalytics } from "@/components/configuracoes/PreferenciaAnalytics";
 import Link from "next/link";
 
 export default function PrivacidadePage() {
@@ -7,6 +8,9 @@ export default function PrivacidadePage() {
       <p>O e-mail é usado para acesso à conta e recuperação de senha. O Bookside salva os dados de perfil, estante e leitura que você preenche. Gênero e data de nascimento, informados no cadastro, ficam nos dados privados da sua conta e não aparecem no perfil. O gênero define se o nome da sua carta, no teste, aparece no feminino ou no masculino, e você pode preferir não dizer. A data de nascimento confere a idade mínima e mostra uma mensagem no seu aniversário. Não pedimos a sua cidade. Também guardamos o que você escolhe no cadastro (o que veio fazer, gêneros e formatos de leitura) para sugerir livros e arrumar o seu início, e, se você marcar, o aceite de receber novidades por e-mail. Com uma conta conectada, esses registros são sincronizados entre aparelhos.</p>
       <p>Nome, usuário e informações que você escolhe exibir podem aparecer no perfil. Confira as estantes visíveis nas configurações. O controle de publicações no feed é separado da visibilidade de uma resenha no perfil e na ficha do livro.</p>
       <p>Ao usar busca, recomendações ou recursos de inteligência artificial, a consulta e o contexto necessário para responder podem ser processados por serviços externos. Os catálogos também podem fornecer imagens e informações sobre os livros.</p>
+      <h2 className="font-revista text-xl text-bordo">Métricas de utilização</h2>
+      <p>Para melhorar o Bookside, registramos categorias de telas, ações de navegação, duração aproximada de uso ativo, início e conclusão do cadastro, categoria de dispositivo e ocorrências de erro. Esses registros são associados ao identificador interno da conta e ficam restritos à administração, sem conteúdo de leitura, mensagens, termos de busca, e-mails ou localização. Os registros de métricas são mantidos por até 90 dias e removidos ao excluir a conta. Você pode desativar essa coleta abaixo.</p>
+      <PreferenciaAnalytics />
       <p>Em <Link href="/configuracoes/dados" className="font-semibold text-bordo underline">Seus dados</Link>, você pode baixar uma cópia dos registros disponíveis no app.</p>
     </main>
   );
