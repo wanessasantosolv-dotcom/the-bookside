@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { dadosBibliograficos } from "@/lib/dados-bibliograficos";
 import { useEffect, useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { CapaAuto } from "@/components/CapaAuto";
@@ -139,7 +140,7 @@ export function ListaDeOutraPessoa() {
                   {lido || guardados.has(k) ? (
                     <span className="mt-1.5 flex min-h-10 items-center justify-center gap-1 text-center text-[11px] font-medium text-cinza">✓ {lido ? "lido" : "na sua estante"}</span>
                   ) : (
-                    <button type="button" aria-label={`adicionar ${b.titulo} à estante quero ler`} onClick={() => guardar({ ...b, status: "quero" })} className="mt-1.5 flex min-h-11 w-full items-center justify-center gap-1 rounded-full border border-bordo/30 bg-creme-quente px-1.5 text-center text-[12px] font-bold text-bordo">
+                    <button type="button" aria-label={`adicionar ${b.titulo} à estante quero ler`} onClick={() => guardar({ ...dadosBibliograficos(b), status: "quero" })} className="mt-1.5 flex min-h-11 w-full items-center justify-center gap-1 rounded-full border border-bordo/30 bg-creme-quente px-1.5 text-center text-[12px] font-bold text-bordo">
                       <span aria-hidden className="text-[16px] leading-none">+</span> quero ler
                     </button>
                   )}

@@ -9,6 +9,7 @@ import { capaIndisponivel } from "@/lib/validar-capa";
 import { identificadorDeBusca, reunirEdicoes } from "@/lib/catalogo-identificadores";
 import {generosSeguros} from "@/lib/genero-seguro";
 import { corDoLivro } from "@/lib/cores";
+import { dadosBibliograficos } from "@/lib/dados-bibliograficos";
 import { sugestoesDeLivros, type LivroCatalogo } from "@/lib/dados";
 
 /**
@@ -89,7 +90,7 @@ function lembrar(livros: LivroBusca[]) {
       string,
       LivroBusca
     >;
-    for (const l of livros) atual[l.id] = l;
+    for (const l of livros) atual[l.id] = dadosBibliograficos(l);
     try {
       sessionStorage.setItem(CACHE, JSON.stringify(atual));
     } catch {
@@ -112,17 +113,13 @@ export function lembrarLivros(
     paginas?: number;
   }[],
 ) {
-  lembrar(livros.map((l) => ({ ...l, cor: corDoLivro(l.id) })));
+  lembrar(livros.map(dadosBibliograficos));
 }
 
 export function livroLembrado(id: string): LivroBusca | undefined {
   try {
-    return (
-      JSON.parse(sessionStorage.getItem(CACHE) ?? "{}") as Record<
-        string,
-        LivroBusca
-      >
-    )[id];
+    const l = (JSON.parse(sessionStorage.getItem(CACHE) ?? "{}") as Record<string, LivroBusca>)[id];
+    return l ? dadosBibliograficos(l) : undefined;
   } catch {
     return undefined;
   }
@@ -133,6 +130,7 @@ export { chaveTitulo };
 type VolumeGB = {
   id: string;
   volumeInfo?: {
+    publisher?: string;
     title?: string;
     subtitle?: string;
     authors?: string[];
@@ -182,6 +180,7 @@ function doGoogle(v: VolumeGB, i: number): LivroBusca | null {
       info.industryIdentifiers?.find((x) => x.type === "ISBN_10")
     )?.identifier,
     idioma: info.language,
+    editora: info.publisher,
     categorias: info.categories,
     subtitulo: info.subtitle,
     avaliacao:
@@ -238,7 +237,7 @@ async function volumesDoGoogle(
     }
   }
   const r = await fetch(
-    `https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(q)}&maxResults=${max}${maisGoogle}&printType=books&fields=items(id,volumeInfo(title,subtitle,authors,publishedDate,pageCount,categories,description,imageLinks/thumbnail,language,industryIdentifiers,averageRating,ratingsCount))`,
+    `https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(q)}&maxResults=${max}${maisGoogle}&printType=books&fields=items(id,volumeInfo(title,subtitle,publisher,authors,publishedDate,pageCount,categories,description,imageLinks/thumbnail,language,industryIdentifiers,averageRating,ratingsCount))`,
     { signal },
   );
   if (!r.ok) throw new Error(`busca falhou (${r.status})`);
@@ -390,13 +389,24 @@ export async function buscarPorAutoria(
   autor: string,
   signal?: AbortSignal,
 ): Promise<LivroBusca[]> {
+  const q = `inauthor:"${autor}"`;
+  const paginasGoogle = async (lang?: string) => {
+    const itens: VolumeGB[] = [];
+    for (let inicio = 0; inicio < 120; inicio += 40) {
+      const parte = await volumesDoGoogle(q, 40, signal, { lang, inicio }).catch(e => {
+        if (!itens.length || signal?.aborted) throw e;
+        return [];
+      });
+      itens.push(...parte);
+      if (parte.length < 40) break;
+    }
+    return itens.map(doGoogle).filter((l): l is LivroBusca => !!l);
+  };
   const [emPt, google, openLibrary] = await Promise.allSettled([
-    volumesDoGoogle(`inauthor:"${autor}"`, 40, signal, { lang: "pt" }).then((items) =>
-      items.map(doGoogle).filter((l): l is LivroBusca => !!l),
-    ),
-    buscarNoGoogle(`inauthor:"${autor}"`, signal),
+    paginasGoogle("pt"),
+    paginasGoogle(),
     fetch(
-      `https://openlibrary.org/search.json?author=${encodeURIComponent(autor)}&limit=40&fields=${CAMPOS}`,
+      `https://openlibrary.org/search.json?author=${encodeURIComponent(autor)}&limit=100&fields=${CAMPOS}`,
       {
         signal,
       },
@@ -408,7 +418,7 @@ export async function buscarPorAutoria(
         d.docs.filter((x) => x.title).map(paraLivro),
       ),
   ]);
-  if (google.status === "rejected" && openLibrary.status === "rejected")
+  if (emPt.status === "rejected" && google.status === "rejected" && openLibrary.status === "rejected")
     throw google.reason;
   const livros = emPortuguesPrimeiro([
     ...(emPt.status === "fulfilled" ? emPt.value : []),
@@ -1139,7 +1149,7 @@ export async function buscaDoApp(
   const t = semAcento(termo.trim());
   const pessoal: LivroBusca[] = !identificadorDeBusca(termo) && t ? usePerfil.getState().livros
     .filter(l => semAcento(`${l.titulo} ${l.autor}`).includes(t))
-    .map(({ id, titulo, autor, capa, genero, paginas, ano, sinopse }) => ({ id, titulo, autor, capa, genero, paginas, ano, sinopse, cor: corDoLivro(id) })) : [];
+    .map(dadosBibliograficos) : [];
   const juntarPessoal = (l: LivroBusca[]) => reunirEdicoes([...pessoal, ...l], qualidadeDaEdicao);
   const memoria = memoriaDeBuscas.get(termo.trim().toLowerCase());
   if (memoria && memoria.ate > Date.now()) { const resultado = organizar(juntarPessoal(memoria.livros), termo, memoria.originais); lembrar(resultado); return resultado; }

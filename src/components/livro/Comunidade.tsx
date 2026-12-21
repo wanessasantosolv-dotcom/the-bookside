@@ -64,11 +64,18 @@ const estrelas = (n: number) => {
 };
 
 /** as notas do the bookside (sem repetir quem você segue) */
-export function notasDoApp(c: Comunidade) {
-  const porPessoa = new Map<string, number>();
-  for (const o of c.opinioes ?? []) if (o.nota) porPessoa.set(o.id, Number(o.nota));
-  for (const a of c.amigas ?? []) if (a.livro.nota) porPessoa.set(a.pessoa.id, a.livro.nota);
+export function pessoasQueAvaliaram(c: Comunidade) {
+  const porPessoa = new Map<string, { pessoa: PessoaResumo; nota: number }>();
+  const guardar = (pessoa: PessoaResumo, valor: unknown) => {
+    const nota = Number(valor);
+    if (nota >= 0.5 && nota <= 5) porPessoa.set(pessoa.id, { pessoa, nota });
+  };
+  for (const o of c.opinioes ?? []) guardar({ id: o.id, usuario: o.usuario, nome: o.nome, foto: o.foto }, o.nota);
+  for (const a of c.amigas ?? []) guardar(a.pessoa, a.livro.nota);
   return [...porPessoa.values()];
+}
+export function notasDoApp(c: Comunidade) {
+  return pessoasQueAvaliaram(c).map(x => x.nota);
 }
 
 
@@ -123,6 +130,14 @@ export function EntreLeitores({ c }: { c: Comunidade }) {
           ninguém do the bookside avaliou este livro ainda. seja o primeiro.
         </p>
       )}
+      {!carregando && notas.length > 0 && <details className="mt-4 rounded-xl border border-linha px-3">
+        <summary className="cursor-pointer py-3 text-[14px] font-semibold text-bordo">ver quem avaliou ({notas.length})</summary>
+        <ul className="divide-y divide-linha">{pessoasQueAvaliaram(c).map(({pessoa, nota}) => <li key={pessoa.id} className="flex items-center gap-3 py-2.5">
+          <Avatar pessoa={pessoa} tamanho={32} />
+          {pessoa.usuario ? <Link href={`/u/${pessoa.usuario}`} className="min-w-0 flex-1 break-words text-sm font-semibold text-ameixa">{nomeDe(pessoa)}</Link> : <span className="min-w-0 flex-1 break-words text-sm">{nomeDe(pessoa)}</span>}
+          <span className="flex-none text-sm font-semibold text-ouro" aria-label={`${nota1(nota)} de 5`}>★ {nota1(nota)}</span>
+        </li>)}</ul>
+      </details>}
       {externa ? (
         <p className="mt-4 text-[12px] text-cinza">
           fora daqui: {nota1(externa.media)} ★ no {externa.fonte} ({numero(externa.total)}{" "}

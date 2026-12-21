@@ -208,7 +208,7 @@ function Conteudo({ nome }: { nome: string }) {
 
       <section className="mt-9 px-6 pb-10 lg:px-0">
         <Titulo>
-          {naEstante.length ? "outros livros" : "principais livros"}
+          {naEstante.length ? "outros livros" : "livros da autoria"}
         </Titulo>
         {livros === null ? (
           <ul aria-hidden className="mt-3 grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-6">
@@ -244,7 +244,7 @@ function Conteudo({ nome }: { nome: string }) {
           </ul>
         ) : (
           <p className="mt-2 font-accent text-sm italic text-cinza">
-            não achamos edições em português de outros livros dessa autoria.
+            não encontramos outros livros dessa autoria nas fontes consultadas.
           </p>
         )}
       </section>

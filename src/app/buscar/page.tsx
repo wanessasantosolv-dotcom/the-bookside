@@ -2,6 +2,8 @@
 
 import { Titulo } from "@/components/ui/Titulo";
 import { dadosDoTermino, PerguntaTermino, type Termino } from "@/components/PerguntaTermino";
+import { dadosBibliograficos } from "@/lib/dados-bibliograficos";
+import { isbnCanonico } from "@/lib/catalogo-identificadores";
 import { livroNaEstante } from "@/lib/identidade-livro";
 import { Voltar } from "@/components/Voltar";
 import Link from "next/link";
@@ -65,7 +67,7 @@ function Busca() {
       titulo: l.titulo,
       autor: l.autor,
       capa: l.capa,
-      genero: l.genero,
+      genero: l.genero, isbn: l.isbn, asin: l.asin, idioma: l.idioma, editora: l.editora,
     };
     const atual = livroNaEstante(livros, l);
     if (estante.status) {
@@ -173,9 +175,19 @@ function Busca() {
         {(estado === "carregando" || estado === "sugestoes" ? [] : ver === "tudo" ? resultados.slice(0, 5) : resultados).map((l, i) => {
           const ok = hidratado && estaNaEstante(l);
           const destaque = i === 0 && !naEstante;
-          const href = `/livro/${livroNaEstante(livros, l)?.id ?? l.id}`;
+          const salvo = livroNaEstante(livros, l);
+          const href = `/livro/${salvo?.id ?? l.id}`;
+          // Um registro antigo pode não ter ISBN. A leitora decide se o resultado é outra edição.
+          const outraEdicao = hidratado && salvo && salvo.id !== l.id && (l.isbn || l.asin) &&
+            !(isbnCanonico(l.isbn) && isbnCanonico(l.isbn) === isbnCanonico(salvo.isbn)) &&
+            !(l.asin && l.asin.toUpperCase() === salvo.asin?.toUpperCase()) &&
+            !livros.some(x => x.id === l.id || (isbnCanonico(l.isbn) && isbnCanonico(l.isbn) === isbnCanonico(x.isbn)));
+          const guardarOutra = outraEdicao ? <button type="button" onClick={() => {
+            if (!window.confirm("Guardar esta edição separadamente em Quero ler? O histórico do outro exemplar será mantido.")) return;
+            editarLivro(dadosBibliograficos(l), { status: "quero", edicaoSeparada: true, paginas: l.paginas, ano: l.ano });
+          }} className="min-h-11 px-3 text-left text-[13px] font-semibold text-bordo">guardar outra edição em quero ler</button> : null;
           const idioma = l.idioma && l.idioma !== "pt" ? ({ en: "em inglês", es: "em espanhol", fr: "em francês", it: "em italiano", de: "em alemão" } as Record<string, string>)[l.idioma] ?? `em ${l.idioma}` : null;
-          const etiquetas = [ok ? "✓ na sua estante" : null, idioma, l.ano ? String(l.ano) : null, l.paginas ? `${l.paginas} págs` : null].filter((x): x is string => !!x);
+          const etiquetas = [ok ? "✓ na sua estante" : null, idioma, l.ano ? String(l.ano) : null, l.paginas ? `${l.paginas} págs` : null, l.isbn ? `ISBN ${l.isbn}` : null].filter((x): x is string => !!x);
           const seta = <svg aria-hidden viewBox="0 0 24 24" className="size-5 flex-none text-bordo/70" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m9 6 6 6-6 6" /></svg>;
           if (destaque)
             return (
@@ -194,10 +206,11 @@ function Busca() {
                   </span>
                   <svg aria-hidden viewBox="0 0 24 24" className="size-5 flex-none text-[#711427]/70" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m9 6 6 6-6 6" /></svg>
                 </Link>
+                {guardarOutra}
               </li>
             );
           return (
-            <li key={l.id} className="flex items-center gap-3 rounded-[22px] border border-linha/70 bg-creme-quente p-3 shadow-[0_10px_22px_-18px_#3b071666]">
+            <li key={l.id} className="flex flex-wrap items-center gap-3 rounded-[22px] border border-linha/70 bg-creme-quente p-3 shadow-[0_10px_22px_-18px_#3b071666]">
               <Link href={href} className="flex min-w-0 flex-1 items-center gap-3.5">
                 <CapaAuto livro={l} cor={l.cor} className="w-[54px] flex-none [&>span:last-child]:hidden" />
                 <span className="min-w-0 flex-1">
@@ -205,7 +218,7 @@ function Busca() {
                   {l.autor ? <span className="mt-0.5 block truncate text-[12.5px] text-cinza">{l.autor}</span> : null}
                   {etiquetas.length ? (
                     <span className="mt-2 flex flex-wrap gap-1.5">
-                      {etiquetas.slice(0, 2).map((t) => (
+                      {etiquetas.map((t) => (
                         <span key={t} className={`rounded-full px-2 py-0.5 text-[10.5px] font-extrabold tracking-[.04em] uppercase ${t.startsWith("✓") ? "bg-rosa-fundo text-bordo" : "border border-linha text-cinza"}`}>{t}</span>
                       ))}
                     </span>
@@ -219,6 +232,7 @@ function Busca() {
                   {ok ? "adicionado" : `+ ${estante.nome}`}
                 </button>
               ) : null}
+              {guardarOutra && <div className="basis-full border-t border-linha">{guardarOutra}</div>}
             </li>
           );
         })}

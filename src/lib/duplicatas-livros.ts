@@ -1,4 +1,5 @@
 import { chaveTitulo } from "@/lib/chave-titulo";
+import { edicoesDiferentes } from "@/lib/identidade-livro";
 import type { LivroSalvo } from "@/lib/perfil-store";
 
 function chave(livro: LivroSalvo) {
@@ -16,7 +17,7 @@ export function livrosDuplicados(livros: LivroSalvo[]) {
     if (grupo) grupo.push(livro);
     else grupos.set(id, [livro]);
   }
-  return [...grupos.values()].filter((grupo) => grupo.length > 1);
+  return [...grupos.values()].map(grupo => grupo.filter(l => grupo.some(outro => l.id !== outro.id && !edicoesDiferentes(l, outro)))).filter(grupo => grupo.length > 1);
 }
 
 function unir<T>(...listas: (T[] | undefined)[]) {
@@ -32,7 +33,7 @@ const camposPessoais = [
 
 /** Se as fichas discordam, preserva ambas para revisão da leitora. */
 export function unirFichas(primeiro: LivroSalvo, segundo: LivroSalvo): LivroSalvo | undefined {
-  if (!chave(primeiro) || chave(primeiro) !== chave(segundo) || primeiro.id === segundo.id) return;
+  if (edicoesDiferentes(primeiro, segundo) || !chave(primeiro) || chave(primeiro) !== chave(segundo) || primeiro.id === segundo.id) return;
   const preenchido = (valor: unknown) => valor !== undefined && valor !== null && valor !== "";
   if (camposPessoais.some((campo) => preenchido(primeiro[campo]) && preenchido(segundo[campo])
     && JSON.stringify(primeiro[campo]) !== JSON.stringify(segundo[campo]))) return;

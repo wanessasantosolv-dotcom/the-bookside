@@ -170,7 +170,7 @@ export function CapaDoLivro({
             if (capaIndisponivel(capa, e.currentTarget.naturalWidth, e.currentTarget.naturalHeight)) marcarFalha(capa);
             else setCarregada(capa);
           }}
-          className={`absolute inset-0 block size-full object-contain object-bottom ${pronta ? "opacity-100" : "opacity-0"}`}
+          className={`absolute inset-0 block size-full object-cover object-center ${pronta ? "opacity-100" : "opacity-0"}`}
         />
       ) : null}
     </span>

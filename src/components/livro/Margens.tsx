@@ -93,25 +93,27 @@ export function Margens({
 }) {
   const [painel, setPainel] = useState<Painel>(null);
   const [todos, setTodos] = useState(false);
+  const [editandoTrecho, setEditandoTrecho] = useState<number | null>(null);
   const [texto, setTexto] = useState("");
   const [pagina, setPagina] = useState("");
   const [anotacao, setAnotacao] = useState(livro.anotacao ?? "");
   const trechos = livro.trechos ?? [];
   const ultimo = [...trechos].sort((a, b) => (b.em ?? "").localeCompare(a.em ?? ""))[0];
   const temResenha = !!livro.resenha;
-  const alternar = (p: Painel) => setPainel((atual) => (atual === p ? null : p));
+  const limparTrecho = () => { setEditandoTrecho(null); setTexto(""); setPagina(""); };
+  const alternar = (p: Painel) => { limparTrecho(); setPainel((atual) => (atual === p ? null : p)); };
 
   function salvarTrecho(e: FormEvent) {
     e.preventDefault();
     const t = texto.trim();
     if (!t) return;
     const n = Number(pagina);
-    onTrechos([
-      ...trechos,
-      { texto: t, em: new Date().toISOString(), origem: "app", ...(n > 0 ? { pagina: n } : {}) },
-    ]);
-    setTexto("");
-    setPagina("");
+    if (editandoTrecho !== null) {
+      onTrechos(trechos.map((trecho, i) => i === editandoTrecho ? { ...trecho, texto: t, pagina: n > 0 ? n : undefined } : trecho));
+    } else {
+      onTrechos([...trechos, { texto: t, em: new Date().toISOString(), origem: "app", ...(n > 0 ? { pagina: n } : {}) }]);
+    }
+    limparTrecho();
     setPainel("trechos");
   }
 
@@ -173,7 +175,7 @@ export function Margens({
             <div className="mt-4 border-t border-linha pt-4 lg:border-fio">
               <form onSubmit={salvarTrecho}>
                 <label className="block text-[12px] font-semibold text-ameixa">
-                  um trecho que ficou
+                  {editandoTrecho === null ? "um trecho que ficou" : "editar trecho"}
                   <textarea
                     value={texto}
                     onChange={(e) => setTexto(e.target.value)}
@@ -198,8 +200,9 @@ export function Margens({
                     disabled={!texto.trim()}
                     className="h-11 rounded-pill bg-bordo px-5 text-[13px] font-semibold text-creme disabled:opacity-50"
                   >
-                    guardar trecho
+                    {editandoTrecho === null ? "guardar trecho" : "salvar alterações"}
                   </button>
+                  {editandoTrecho !== null && <button type="button" onClick={() => { limparTrecho(); setPainel("trechos"); }} className="min-h-11 px-3 text-[13px] text-bordo">cancelar</button>}
                 </div>
               </form>
               <p className="mt-3 text-[12px] text-cinza">
@@ -233,6 +236,7 @@ export function Margens({
                             ]
                               .filter(Boolean)
                               .join(" · ")}
+                            <button type="button" onClick={() => { setEditandoTrecho(i); setTexto(t.texto); setPagina(t.pagina == null ? "" : String(t.pagina)); setPainel("novo-trecho"); }} className="font-semibold text-bordo">editar</button>
                             <button
                               type="button"
                               onClick={() => {

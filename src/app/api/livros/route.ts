@@ -9,7 +9,7 @@ import { chavesDoGoogle, fetchGoogleBooks } from "@/lib/chaves-google";
  * Sem chave, responde { semChave: true } e o app busca direto do navegador, como antes.
  */
 const CAMPOS =
-  "items(id,volumeInfo(title,subtitle,authors,publishedDate,pageCount,categories,description,imageLinks/thumbnail,language,industryIdentifiers,averageRating,ratingsCount))";
+  "items(id,volumeInfo(title,subtitle,publisher,authors,publishedDate,pageCount,categories,description,imageLinks/thumbnail,language,industryIdentifiers,averageRating,ratingsCount))";
 
 export async function GET(req: NextRequest) {
   if (!chavesDoGoogle().length) return NextResponse.json({ semChave: true });

@@ -6,6 +6,7 @@ import { leiturasConcluidas, livrosComConclusao } from "@/lib/leituras";
 import { Lidos } from "@/components/listas/Lidos";
 import { QuemSalvou } from "@/components/listas/QuemSalvou";
 import { Voltar } from "@/components/Voltar";
+import { registrarTela } from "@/lib/navegacao";
 import Link from "next/link";
 import { notFound, useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -133,7 +134,17 @@ export default function EstanteAbertaPage() {
   const medidas = usePorAndar(composicao==="capas"?"capas":"lombadas");
   const alturaCapa=medidas.alturaCapa;
   const [filtro, setFiltro] = useState<Filtro>("todos");
-  useEffect(() => { if (new URLSearchParams(window.location.search).get("filtro") === "amei") setFiltro("amei"); }, [id]);
+  useEffect(() => {
+    const valor = new URLSearchParams(window.location.search).get("filtro") ?? "todos";
+    setFiltro(/^(?:\d{4}|todos|amei|4mais|sem-data|abandonados)$/.test(valor) ? valor : "todos");
+  }, [id]);
+  const mudarFiltro = (valor: Filtro) => {
+    setFiltro(valor);
+    const url = new URL(window.location.href);
+    if (valor === "todos") url.searchParams.delete("filtro"); else url.searchParams.set("filtro", valor);
+    window.history.replaceState(null, "", url.pathname + url.search);
+    registrarTela(url.pathname + url.search);
+  };
   const [busca, setBusca] = useState("");
   const [adicionados, setAdicionados] = useState(0);
   /** tirando livros da lista; "saiu" guarda o último, para desfazer */
@@ -143,7 +154,8 @@ export default function EstanteAbertaPage() {
     const n = Number(new URLSearchParams(window.location.search).get("adicionados"));
     if (n > 0) {
       setAdicionados(n);
-      window.history.replaceState(null, "", window.location.pathname);
+      const url = new URL(window.location.href); url.searchParams.delete("adicionados");
+      window.history.replaceState(null, "", url.pathname + url.search);
     }
   }, []);
 
@@ -296,7 +308,7 @@ export default function EstanteAbertaPage() {
             </p>
           ) : null}
           <div className="flex items-center gap-2">
-            {(ehLidos||estante.id==="favoritos"||todos.some(l=>l.amei||idsFavoritos.includes(l.id)))&&<select aria-label="Filtrar livros" value={filtro} onChange={e=>setFiltro(e.target.value)} className="min-h-10 max-w-[55%] bg-transparent text-sm text-bordo">
+            {(ehLidos||estante.id==="favoritos"||todos.some(l=>l.amei||idsFavoritos.includes(l.id)))&&<select aria-label="Filtrar livros" value={filtro} onChange={e=>mudarFiltro(e.target.value)} className="min-h-10 max-w-[55%] bg-transparent text-sm text-bordo">
               <option value="todos">Todos os anos</option>
               {anos.map(a=><option key={a} value={a}>{a}</option>)}
               {temSemData&&(ehLidos||estante.id==="favoritos")&&<option value="sem-data">Sem data</option>}

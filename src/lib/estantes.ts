@@ -1,3 +1,4 @@
+import { dadosBibliograficos } from "@/lib/dados-bibliograficos";
 import { naOrdem } from "@/lib/ordem-da-lista";
 import { livroDeCuradoria } from "@/lib/curadoria-visual";
 import { livroNaEstante } from "@/lib/identidade-livro";
@@ -112,8 +113,9 @@ export function infoDoLivro(
   /** livro visto na busca (Open Library), quando não está no catálogo local */
   daBusca?: LivroCatalogo,
 ): (Partial<LivroCatalogo> & LivroSalvo) | null {
-  const catalogo = sugestoesDeLivros.find((l) => l.id === id) ?? daBusca ?? livroDeCuradoria(id);
-  const salvo = livros.find((l) => l.id === id || l.idsAlternativos?.includes(id)) ?? (catalogo ? livroNaEstante(livros, catalogo) : undefined);
+  const fonte = sugestoesDeLivros.find((l) => l.id === id) ?? daBusca ?? livroDeCuradoria(id);
+  const catalogo = fonte ? dadosBibliograficos(fonte) : undefined;
+  const salvo = livros.find((l) => l.id === id) ?? (catalogo ? livroNaEstante(livros, catalogo) : livros.find(l => l.idsAlternativos?.includes(id)));
   if (!salvo && !catalogo) return null;
   return {
     ...catalogo,

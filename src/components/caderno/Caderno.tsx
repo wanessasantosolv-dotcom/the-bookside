@@ -51,16 +51,20 @@ const novoId = () => `${Date.now().toString(36)}${Math.random().toString(36).sli
 type Painel = null | { tipo: "personalizar" | "papel" | "proximas" | "indice" | "aparencia" | "compartilhar" | "paginas" | "modelos" | "abertura" } | { tipo: "favorito"; mes: number } | { tipo: "livro"; id: string } | { tipo: "pagina-editar"; id: string };
 type Virada = { dir: 1 | -1; p: number; folha: HTMLDivElement; segs: [HTMLElement, HTMLElement, HTMLElement][] };
 
-export function Caderno() {
-  const livros = usePerfil((s) => s.livros);
-  const nome = usePerfil((s) => s.nome || s.usuario || "");
-  const prefsBrutas = usePerfil((s) => s.caderno);
+export function Caderno({ visita }: { visita?: { livros: LivroSalvo[]; prefs: PreferenciasCaderno; nome: string; usuario: string; meta?: number } } = {}) {
+  const livrosProprios = usePerfil((s) => s.livros);
+  const nomeProprio = usePerfil((s) => s.nome || s.usuario || "");
+  const prefsProprias = usePerfil((s) => s.caderno);
+  const livros = visita?.livros ?? livrosProprios;
+  const nome = visita?.nome ?? nomeProprio;
+  const prefsBrutas = visita?.prefs ?? prefsProprias;
   const atualizar = usePerfil((s) => s.atualizar);
   const prefs: PreferenciasCaderno = useMemo(() => prefsBrutas ?? {}, [prefsBrutas]);
   const historico = useRef<{antes:PreferenciasCaderno[];depois:PreferenciasCaderno[]}>({antes:[],depois:[]});
   const [revisao,setRevisao]=useState(0);
   const grupo=useRef<string|null>(null);
   const salvar = useCallback((p: Partial<PreferenciasCaderno>, agrupar?: string) => {
+    if (visita) return;
     const atual=usePerfil.getState().caderno??{};
     /* várias letras seguidas no mesmo texto contam como uma só edição no desfazer */
     if(!agrupar||grupo.current!==agrupar){
@@ -70,8 +74,9 @@ export function Caderno() {
     grupo.current=agrupar??null;
     atualizar({caderno:{...atual,...p}});
     setRevisao(v=>v+1);
-  },[atualizar]);
+  },[atualizar, visita]);
   const voltarEdicao=(refazer=false)=>{
+    if (visita) return;
     const h=historico.current, origem=refazer?h.depois:h.antes, destino=refazer?h.antes:h.depois;
     const anterior=origem.pop();if(!anterior)return;
     const atual=usePerfil.getState().caderno??{};
@@ -82,7 +87,8 @@ export function Caderno() {
   const anos = useMemo(() => anosDoCaderno(livros), [livros]);
   const [ano, setAno] = useState(() => {
     const pedido = typeof window === "undefined" ? null : new URL(window.location.href).searchParams.get("ano");
-    return pedido && anos.includes(pedido) ? pedido : String(new Date().getFullYear());
+    const hoje = String(new Date().getFullYear());
+    return pedido && anos.includes(pedido) ? pedido : visita && anos.length && !anos.includes(hoje) ? anos[0] : hoje;
   });
   const leituras = useMemo(() => leiturasDoAno(livros, ano), [livros, ano]);
   const proximas = useMemo(() => {
@@ -130,7 +136,7 @@ export function Caderno() {
   const [saltar,setSaltar]=useState<string|null>(null);
   useEffect(()=>{if(!saltar)return;const i=folhas.findIndex(f=>f.id===saltar);if(i>=0){setPag(i);setLadoEdicao(i%2===0?"e":"d");setSaltar(null);}},[saltar,folhas]);
   const [bandeja] = useState(true);
-  const abrirCaderno=()=>{setAbrindo(!semMovimento());setVerCapa(false);};
+  const abrirCaderno=()=>{setAbrindo(false);setVerCapa(false);};
   const [colando, setColando] = useState(false);
   const [novo, setNovo] = useState<string>();
   const [ladoEdicao,setLadoEdicao]=useState<"e"|"d">("d");
@@ -457,7 +463,8 @@ export function Caderno() {
     favorito: (mes) => setPainel({ tipo: "favorito", mes }),
     proximas: () => setPainel({ tipo: "proximas" }),
   };
-  const meta = usePerfil((st) => st.meta);
+  const metaPropria = usePerfil((st) => st.meta);
+  const meta = visita ? visita.meta : metaPropria;
   // no sumário, os meses viram uma linha só, e as partes dos lidos e dos quero ler também
   const sumario = useMemo(() => {
     const grupo: Record<string, string> = { mes: "os meses", lidos: "livros lidos", proximas: "quero ler" };
@@ -475,13 +482,13 @@ export function Caderno() {
   const ctx = useMemo<Contexto>(() => ({
     ano, nome, livros, leituras, prefs, meta, sumario,
     selecionado: colando ? selecionado ?? undefined : undefined,
-    acoes: {
+    acoes: visita ? undefined : {
       livro: (l) => acoes.current.livro(l),
       favorito: (m) => acoes.current.favorito(m),
       proximas: () => acoes.current.proximas(),
       ir: (id) => setSaltar(id),
     },
-  }), [ano, nome, livros, leituras, prefs, colando, selecionado, meta, sumario]);
+  }), [ano, nome, livros, leituras, prefs, colando, selecionado, meta, sumario, visita]);
 
   const capa = capaDe(prefs.capa);
   const doPainel = painel?.tipo === "livro" ? livros.find((l) => l.id === painel.id) : undefined;
@@ -491,8 +498,8 @@ export function Caderno() {
     <div id="caderno-raiz" data-interface="caderno" data-editando={colando ? "sim" : "nao"} data-selecao={colando && elemento ? (elemento.tipo === "texto" || elemento.tipo === "bilhete" ? "alto" : "baixo") : "nao"} ref={raiz} className={`${css.raiz} ${FONTE_MAO} ${colando ? css.colando : ""}`}>
       <h1 className="sr-only">Caderno de leitura de {ano}</h1>
       <header className={css.topo}>
-        <Voltar padrao="/perfil" rotulo="Perfil" className="inline-flex items-center" />
-        <div className={css.tituloCaderno}><span>meu caderninho</span><small>{ano}</small></div>
+        <Voltar padrao={visita ? `/u/${visita.usuario}` : "/perfil"} rotulo="Perfil" className="inline-flex items-center" />
+        <div className={css.tituloCaderno}><span>{visita ? `caderninho de ${nome.split(" ")[0]}` : "meu caderninho"}</span><small>{ano}</small></div>
         <span className={css.espacoTopo} aria-hidden />
       </header>
 
@@ -532,7 +539,7 @@ export function Caderno() {
             if (!perto) return null;
             const lado = i === d ? "d" : i === e ? "e" : undefined;
             return (
-              <div key={f.id} ref={(el) => { if (el) lugares.current.set(i, el); else lugares.current.delete(i); }} className={css.lugar} data-lado={lado} inert={!lado} onDoubleClick={()=>{if(f.tipo==="journal"){setPainel({tipo:"pagina-editar",id:f.id});setLadoEdicao(lado==="e"?"e":"d");}}}>
+              <div key={f.id} ref={(el) => { if (el) lugares.current.set(i, el); else lugares.current.delete(i); }} className={css.lugar} data-lado={lado} inert={!lado} onDoubleClick={()=>{if(!visita&&f.tipo==="journal"){setPainel({tipo:"pagina-editar",id:f.id});setLadoEdicao(lado==="e"?"e":"d");}}}>
                 <FolhaCaderno f={f} ctx={ctx} novo={novo} />
               </div>
             );
@@ -580,12 +587,14 @@ export function Caderno() {
                 <span aria-live="polite">{verCapa ? "Capa" : duplo && pag+1<total ? `${pag+1}–${pag+2} de ${total}` : `${pag+1} de ${total}`}</span>
                 <button type="button" aria-label={verCapa ? "Abrir o caderno" : "Próxima folha"} disabled={!verCapa && pag + passo > limite} onClick={() => verCapa ? abrirCaderno() : ir(pag + passo)}><IconeCaderno nome="direita"/></button>
               </div>
-              <div className={css.acoesCaderno}>
+              {visita ? <div className="flex items-center justify-center gap-3 py-2">
+                <label className="text-sm font-semibold text-bordo">ano <select className="ml-2 rounded-full border border-linha bg-creme px-3 py-1" value={ano} onChange={ev => { setAno(ev.target.value); setPag(0); setVerCapa(true); }}>{anos.map(a => <option key={a} value={a}>{a}</option>)}</select></label>
+              </div> : <div className={css.acoesCaderno}>
                 <button type="button" onClick={() => setPainel({tipo:"indice"})}><IconeCaderno nome="paginas"/><span>Páginas</span></button>
                 <button type="button" className={css.acaoPrincipal} onClick={() => verCapa ? abrirCaderno() : setColando(true)}><IconeCaderno nome={verCapa?"livro":"decorar"}/><span>{verCapa?"Abrir":"Decorar"}</span></button>
                 <button type="button" onClick={() => setPainel({tipo:"aparencia"})}><IconeCaderno nome="aparencia"/><span>Aparência</span></button>
                 <button type="button" onClick={() => setPainel({tipo:"compartilhar"})}><IconeCaderno nome="compartilhar"/><span>Compartilhar</span></button>
-              </div>
+              </div>}
             </nav>
           </>
         )}

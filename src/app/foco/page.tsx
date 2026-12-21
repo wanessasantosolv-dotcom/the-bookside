@@ -23,12 +23,12 @@ const CHAVE = "bookside-foco";
 const VARS_NOITE = {"--fc-texto":"#fdf0e8","--fc-acento":"#f1dfa0","--fc-suave":"#cdb3ad","--fc-vel":"rgba(255,255,255,.07)","--fc-lin":"rgba(255,255,255,.1)","--fc-lin2":"rgba(255,255,255,.3)","--fc-card":"#7a1d38","--fc-bg":"#681028","--fc-button":"#F1DFA0","--fc-on-button":"#3b0716","--fc-chip":"#8b2c48"};
 const VARS_DIA = {"--fc-texto":"#38252c","--fc-acento":"#75132c","--fc-suave":"#7d6a6e","--fc-vel":"rgba(117,19,44,.08)","--fc-lin":"rgba(56,37,44,.14)","--fc-lin2":"rgba(56,37,44,.35)","--fc-card":"#fffaf2","--fc-bg":"#fbf0e3","--fc-button":"#75132C","--fc-on-button":"#F6F0E5","--fc-chip":"#F1DFA0"};
 type Sessao = { livroId:string; desde:number|null; acumulado:number; meta:number; paginaInicial?:number; inicio?:number; som?:SomFoco };
-const ler = ():Sessao|null => { try { const s=JSON.parse(localStorage.getItem(CHAVE)??"null"); return s&&typeof s.livroId==="string"&&Number.isFinite(s.acumulado)&&Number.isFinite(s.meta)?{...s,desde:null}:null; } catch {return null;} };
+const ler = (chave:string):Sessao|null => { try { const s=JSON.parse(localStorage.getItem(chave)??"null"); return s&&typeof s.livroId==="string"&&Number.isFinite(s.acumulado)&&Number.isFinite(s.meta)?{...s,desde:Number.isFinite(s.desde)&&s.desde>0?s.desde:null}:null; } catch {return null;} };
 const decorrido=(s:Sessao)=>Math.max(0,s.acumulado+(s.desde?Date.now()-s.desde:0));
-// No armazenamento, uma sessão é sempre um checkpoint pausado, nunca um relógio
-// correndo. Se o sistema encerrar a página sem aviso, não conta o tempo fora dela.
+// Guarda o instante de início: não depende de intervalos ativos quando o iOS/Android
+// suspende a página. Só a pausa manual congela o cronômetro.
 const congelar=(s:Sessao):Sessao=>({...s,acumulado:decorrido(s),desde:null});
-const gravar=(s:Sessao|null)=>{try{if(s)localStorage.setItem(CHAVE,JSON.stringify(congelar(s)));else localStorage.removeItem(CHAVE);}catch{/* sem armazenamento */}};
+const gravar=(chave:string,s:Sessao|null)=>{try{if(s)localStorage.setItem(chave,JSON.stringify(s));else localStorage.removeItem(chave);}catch{/* sem armazenamento */}};
 const relogio=(ms:number)=>{const t=Math.max(0,Math.floor(ms/1000));const h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60;return (h?h+":"+String(m).padStart(2,"0"):String(m).padStart(2,"0"))+":"+String(s).padStart(2,"0");};
 const fmt=(min:number)=>min>=60?Math.floor(min/60)+"h "+(min%60?min%60+"min":""):min+" min";
 // dias seguidos até hoje, contando a sessão de agora
@@ -42,13 +42,13 @@ function progressoDe(l?:LivroSalvo):Progresso{
   if(l?.unidadeProgresso==="percentual")return {nome:"Percentual lido",atual:l.percentualAtual??0,max:100,unidade:"percentual"};
   return {nome:"Página atual",atual:l?.paginaAtual??0,max:l?.paginas,unidade:"pagina"};
 }
-function Foco(){
+function Foco({conta}:{conta:string}){
+  const chave = CHAVE + ":" + encodeURIComponent(conta);
   const params=useSearchParams(), livros=usePerfil(s=>s.livros), editarLivro=usePerfil(s=>s.editarLivro);
   const escuro=useModoEscuro(), dia=!escuro, atualizarPerfil=usePerfil(s=>s.atualizar);
   const lendo=livros.filter(l=>l.status==="lendo");
-  const [sessao,setSessao]=useState<Sessao|null>(ler);
+  const [sessao,setSessao]=useState<Sessao|null>(()=>ler(chave));
   const sessaoAtual=useRef(sessao);
-  const [pausaAutomatica,setPausaAutomatica]=useState(false);
   const [livroId,setLivroId]=useState(()=>sessao?.livroId??params.get("livro")??lendo[0]?.id??"");
   const [meta,setMeta]=useState(sessao?.meta??25);
   const [som,setSom]=useState<SomFoco>(sessao?.som??"silencio");
@@ -68,44 +68,24 @@ function Foco(){
   const {tocar: tocarSom,destravar,bloqueado: somBloqueado}=useSomFoco(sessao?.desde||(!sessao&&!resultado&&!sessoes)?som:"silencio");
   useEffect(()=>{
     if(!sessao?.desde)return;
-    const t=setInterval(()=>{
-      const atual=sessaoAtual.current;
-      if(atual?.desde&&document.visibilityState==="visible"){
-        gravar(atual);setTique(x=>x+1);
-      }
-    },1000);
+    const t=setInterval(()=>setTique(x=>x+1),1000);
     return()=>clearInterval(t);
   },[sessao?.desde]);
   useEffect(()=>{
-    const pausarAoSair=()=>{
-      const atual=sessaoAtual.current;
-      if(!atual?.desde)return;
-      const pausada=congelar(atual);
-      sessaoAtual.current=pausada;
-      gravar(pausada);
-      tocarSom("silencio");
-      setPausaAutomatica(true);
-      setSessao(pausada);
-    };
-    const visibilidade=()=>{if(document.visibilityState!=="visible")pausarAoSair();};
+    // A volta da tela e mudanças em outra aba atualizam a sessão do mesmo dispositivo.
+    const retomar=()=>{const atual=ler(chave);sessaoAtual.current=atual;setSessao(atual);setTique(x=>x+1);};
+    const visibilidade=()=>{if(document.visibilityState==="visible")retomar();};
+    const outraAba=(e:StorageEvent)=>{if(e.key===chave)retomar();};
     document.addEventListener("visibilitychange",visibilidade);
-    window.addEventListener("pagehide",pausarAoSair);
-    window.addEventListener("blur",pausarAoSair);
-    return()=>{
-      document.removeEventListener("visibilitychange",visibilidade);
-      window.removeEventListener("pagehide",pausarAoSair);
-      window.removeEventListener("blur",pausarAoSair);
-      // Também cobre navegação interna do Next, que não dispara pagehide.
-      const atual=sessaoAtual.current;
-      if(atual?.desde){sessaoAtual.current=congelar(atual);gravar(sessaoAtual.current);}
-    };
-  },[tocarSom]);
-  useEffect(()=>{if(!sessao?.desde||!("wakeLock" in navigator))return;let trava:WakeLockSentinel|null=null,ativo=true;const pedir=()=>{if(document.visibilityState==="visible")navigator.wakeLock.request("screen").then(w=>{if(ativo)trava=w;else void w.release();}).catch(()=>{});};pedir();document.addEventListener("visibilitychange",pedir);return()=>{ativo=false;document.removeEventListener("visibilitychange",pedir);void trava?.release();};},[sessao?.desde]);
+    window.addEventListener("focus",retomar);
+    window.addEventListener("storage",outraAba);
+    return()=>{document.removeEventListener("visibilitychange",visibilidade);window.removeEventListener("focus",retomar);window.removeEventListener("storage",outraAba);};
+  },[chave]);
   useEffect(()=>{if(chegou&&!avisou.current){avisou.current=true;navigator.vibrate?.([120,80,120]);}},[chegou]);
-  function mudar(s:Sessao|null){sessaoAtual.current=s;gravar(s);setSessao(s);}
-  function iniciar(){if(!livro)return;setPausaAutomatica(false);tocarSom(som);const agora=Date.now();salvando.current=false;avisou.current=false;setControles(true);setResultado(null);mudar({livroId:livro.id,desde:agora,inicio:agora,acumulado:0,meta,paginaInicial:livro.paginaAtual,som});}
+  function mudar(s:Sessao|null){sessaoAtual.current=s;gravar(chave,s);setSessao(s);}
+  function iniciar(){if(!livro)return;tocarSom(som);const agora=Date.now();salvando.current=false;avisou.current=false;setControles(true);setResultado(null);mudar({livroId:livro.id,desde:agora,inicio:agora,acumulado:0,meta,paginaInicial:livro.paginaAtual,som});}
   function pausar(){const atual=sessaoAtual.current;if(atual?.desde){mudar(congelar(atual));tocarSom("silencio");}}
-  function continuar(){const atual=sessaoAtual.current;if(atual&&!atual.desde){setPausaAutomatica(false);tocarSom(som);mudar({...atual,desde:Date.now()});}}
+  function continuar(){const atual=sessaoAtual.current;if(atual&&!atual.desde){tocarSom(som);mudar({...atual,desde:Date.now()});}}
   function maisTempo(){if(sessao&&sessao.meta>0){avisou.current=false;mudar({...sessao,meta:Math.max(sessao.meta,Math.ceil(ms/60000))+5});}}
   function escolherSom(v:SomFoco){if(!sessao||sessao.desde)tocarSom(v);setSom(v);if(sessao)mudar({...sessao,som:v});}
   function finalizar(){pausar();setControles(true);setTerminando(true);}
@@ -202,7 +182,6 @@ function Foco(){
         </div>:<div className="relative z-10 w-full">{perdido}</div>}
         </>:fase==="pausa"?<>
         <p className={`relative z-10 flex-none text-[72px] text-[var(--fc-acento)] ${numeros}`}>{alvo&&ms>alvo?"+":""}{relogio(alvo?Math.abs(alvo-ms):ms)}</p>
-        {pausaAutomatica?<p className={`mt-2 text-center text-[12px] ${suave}`} role="status">sessão pausada porque você saiu do foco.</p>:null}
         <div className="relative z-10 mt-5 w-full flex-none text-center">{livro?<><button type="button" onClick={continuar} className={cheio}>voltar a ler</button><button type="button" onClick={finalizar} className={texto+" mt-2 font-bold"}>terminar por hoje</button></>:perdido}</div>
         </>:fase==="terminar"?<>
 
@@ -265,4 +244,4 @@ function Foco(){
     </div>:null}
   </div>;
 }
-export default function FocoPage(){const hidratado=useHidratado();return <AppShell aba="foco" menuCelular={false}>{hidratado?<Suspense fallback={<Carregamento painel texto="abrindo o foco…"/>}><Foco/></Suspense>:<Carregamento painel texto="abrindo o foco…"/>}</AppShell>;}
+export default function FocoPage(){const hidratado=useHidratado(), conta=usePerfil(s=>s.email)||"visitante";return <AppShell aba="foco" menuCelular={false}>{hidratado?<Suspense fallback={<Carregamento painel texto="abrindo o foco…"/>}><Foco key={conta} conta={conta}/></Suspense>:<Carregamento painel texto="abrindo o foco…"/>}</AppShell>;}

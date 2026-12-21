@@ -36,6 +36,12 @@ export type LivroSalvo = {
   id: string;
   titulo: string;
   autor: string;
+  /** Identificadores bibliográficos da edição, independentes do histórico pessoal. */
+  isbn?: string;
+  asin?: string;
+  idioma?: string;
+  editora?: string;
+  edicaoSeparada?: boolean;
   /** sinopse (escrita pela IA ou pela pessoa, nos livros cadastrados à mão) */
   sinopse?: string;
   status?: StatusLivro;
@@ -248,6 +254,7 @@ export type Perfil = {
   formatos: string[];
   /** já viu o passo a passo mostrando onde fica cada coisa no app */
   tourVisto: boolean;
+  primeirosPassosDispensados?: boolean;
   /** última vez que abriu as novidades (para marcar o que é novo) */
   novidadesVistasEm: string | null;
   /** as edições fechadas do The Bookside Journal ("2026-11" → edição) */
@@ -294,7 +301,7 @@ type Acoes = {
   guardarLivro: (livro: LivroSalvo) => void;
   /** junta dados num livro da estante (cria se não existir) */
   editarLivro: (
-    base: Pick<LivroSalvo, "id" | "titulo" | "autor" | "capa" | "genero">,
+    base: Pick<LivroSalvo, "id" | "titulo" | "autor" | "capa" | "genero" | "isbn" | "asin" | "idioma" | "editora">,
     dados: Partial<LivroSalvo>,
     opcoes?: OpcoesEdicao,
   ) => void;
@@ -393,6 +400,7 @@ export const perfilInicial: Perfil = {
   objetivo: null,
   formatos: [],
   tourVisto: false,
+  primeirosPassosDispensados: false,
   novidadesVistasEm: null,
   edicoes: {},
   resenhaFixada: null,
@@ -482,7 +490,7 @@ export const usePerfil = create<Perfil & Acoes>()(
       editarLivro: (base, dados, opcoes) =>
         set((s) => {
           acao();
-          const antigo = livroNaEstante(s.livros, base);
+          const antigo = livroNaEstante(s.livros, { ...base, ...dados });
           const id = antigo?.id ?? base.id;
           const novo: LivroSalvo = {
             adicionadoEm: new Date().toISOString(),

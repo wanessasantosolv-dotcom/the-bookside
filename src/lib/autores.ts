@@ -152,8 +152,12 @@ export async function autoriaPorNome(nome: string): Promise<Autoria | null> {
   return a;
 }
 
-/** sobrenome (a última palavra), para conferir se o livro é mesmo dela */
-const sobrenome = (n: string) => chaveTitulo(n).split(" ").pop() ?? "";
+/** Não confunde autores que apenas compartilham um sobrenome. */
+function mesmaAutoria(a: string, b: string) {
+  const alvo = chaveTitulo(a).split(" ").filter(Boolean);
+  const nome = chaveTitulo(b).split(" ").filter(Boolean);
+  return !!alvo.length && alvo.every(t => nome.includes(t) || (t.length === 1 && nome.some(n => n.startsWith(t))));
+}
 
 /**
  * Os principais livros da autoria: sem repetidos (o mesmo título em várias
@@ -162,7 +166,6 @@ const sobrenome = (n: string) => chaveTitulo(n).split(" ").pop() ?? "";
  */
 export async function livrosDaAutoria(nome: string): Promise<LivroBusca[]> {
   const todos = await buscarPorAutoria(nome);
-  const alvo = sobrenome(nome);
   const porTitulo = new Map<string, LivroBusca>();
   const pontos = (l: LivroBusca) =>
     (l.capa ? 4 : 0) +
@@ -170,10 +173,9 @@ export async function livrosDaAutoria(nome: string): Promise<LivroBusca[]> {
     (l.sinopse ? 1 : 0) +
     Math.log10((l.avaliacao?.total ?? 0) + 1);
   for (const l of todos) {
-    if (alvo && !chaveTitulo(l.autor).includes(alvo)) continue;
-    const k = chaveTitulo(l.titulo)
-      .replace(/\b(vol|volume|livro|book)\s*\d+\b/g, "")
-      .trim();
+    if (!mesmaAutoria(nome, l.autor)) continue;
+    // Volumes diferentes são obras diferentes; não apaga o número do título.
+    const k = chaveTitulo(l.titulo).trim();
     if (!k) continue;
     const atual = porTitulo.get(k);
     if (!atual || pontos(l) > pontos(atual)) {
@@ -189,15 +191,12 @@ export async function livrosDaAutoria(nome: string): Promise<LivroBusca[]> {
       });
     }
   }
-  // só edições que o catálogo marca como português
-  return [...porTitulo.values()]
-    .filter(edicaoEmPortugues)
-    .sort(
-      (a, b) =>
-        (b.avaliacao?.total ?? 0) - (a.avaliacao?.total ?? 0) ||
-        Number(!!b.capa) - Number(!!a.capa),
-    )
-    .slice(0, 18);
+  // Português primeiro, mas sem esconder traduções, originais e obras de idioma desconhecido.
+  return [...porTitulo.values()].sort((a, b) =>
+    Number(edicaoEmPortugues(b)) - Number(edicaoEmPortugues(a)) ||
+    (b.avaliacao?.total ?? 0) - (a.avaliacao?.total ?? 0) ||
+    Number(!!b.capa) - Number(!!a.capa),
+  );
 }
 
 /** a edição é em português? só quando o catálogo informa o idioma (sem adivinhar pelo título) */

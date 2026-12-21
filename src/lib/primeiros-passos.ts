@@ -13,7 +13,9 @@ export function usePassos(): { passos: Passo[]; feitos: number; pronto: boolean 
   const favoritos = usePerfil((s) => (s.favoritos ?? []).length > 0);
   const livros = usePerfil((s) => s.livros.length > 0);
   const eu = useMeuId();
-  const sigo = useConsulta(idsQueSigo, [eu]).dados;
+  const consulta = useConsulta(idsQueSigo, [eu]);
+  const sigo = consulta.dados;
+  const dispensados = usePerfil((s) => !!s.primeirosPassosDispensados);
   const passos: Passo[] = [
     { id: "perfil", titulo: "Deixe o perfil com a sua cara", texto: "Foto, capa, tema e uma citação de livro.", href: "/perfil/editar", feito: foto, icone: "perfil" },
     { id: "favoritos", titulo: "Escolha seus favoritos", texto: "Os livros que dizem quem você é.", href: "/perfil/favoritos", feito: favoritos, icone: "favoritos" },
@@ -22,5 +24,5 @@ export function usePassos(): { passos: Passo[]; feitos: number; pronto: boolean 
   ];
   const feitos = passos.filter((p) => p.feito).length;
   // enquanto o perfil carrega, não mostra nada (evita piscar)
-  return { passos, feitos, pronto: hidratado && feitos < passos.length };
+  return { passos, feitos, pronto: hidratado && !dispensados && !consulta.carregando && !!sigo && feitos < passos.length };
 }

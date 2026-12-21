@@ -166,7 +166,7 @@ export function ResultadoCarta({ carta, afinidade, execucaoId, respostas, revela
                 <ul className="mt-4 grid grid-cols-2 gap-3">
                   {([["sua dupla", dupla], ["seu oposto", OPOSTA[carta]]] as const).map(([rotulo, k]) => (
                     <li key={rotulo}>
-                      <Link href={`/nas-entrelinhas?carta=${k}${forma ? `&forma=${forma}` : ""}`} className="flex flex-col items-center gap-2 rounded-[14px] border border-linha p-3 text-center">
+                      <Link href={`/nas-entrelinhas?carta=${k}${forma ? `&forma=${forma}` : ""}`} className="relative z-10 flex touch-manipulation flex-col items-center gap-2 rounded-[14px] border border-linha p-3 text-center">
                         <ArteCarta carta={k} forma={forma} largura={96} decorativa />
                         <span className="text-[12px] text-cinza">{rotulo}</span>
                         <span className="-mt-1.5 text-[14px] leading-tight font-semibold">{nomeDaCarta(k, forma)}</span>

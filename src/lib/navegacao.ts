@@ -54,6 +54,10 @@ export function registrarTela(url: string) {
   if (redirecionadas.has(url)) return;
   const c = ler();
   if (c[c.length - 1] === url) return;
+  const ultima = c.at(-1);
+  if (ultima && /^\/estantes\/[^/?]+$/.test(soCaminho(url)) && soCaminho(ultima) === soCaminho(url)) {
+    gravar([...c.slice(0, -1), url]); return;
+  }
   const ja = c.lastIndexOf(url);
   gravar(ja >= 0 ? c.slice(0, ja + 1) : [...c, url]);
 }

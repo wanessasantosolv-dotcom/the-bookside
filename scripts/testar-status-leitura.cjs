@@ -169,3 +169,48 @@ test("um lido sem data pode ser planejado e restaurado sem inventar datas", () =
   assert.equal(livro().lidoEm,undefined);
   assert.equal(livro().nota,5);
 });
+
+test("metadados bibliográficos não copiam dados do leitor, nem de caches antigos", () => {
+  const { dadosBibliograficos } = require("../src/lib/dados-bibliograficos.ts");
+  const { infoDoLivro } = require("../src/lib/estantes.ts");
+  const { lembrarLivros, livroLembrado } = require("../src/lib/catalogo.ts");
+  global.sessionStorage = global.localStorage;
+  const alheio = { id: "alheio", titulo: "Obra alheia", autor: "Autora", cor: "#711427", isbn:"9781234567897", status: "lido", nota: 5, paginaAtual: 100, lidoEm:"2025-05-02", releituras:[{nota: 5}], trechos:[{texto:"privado"}], resenha:"alheia", amei:true, estantes:["privada"] };
+  const seguro = dadosBibliograficos(alheio);
+  assert.equal(seguro.isbn, alheio.isbn);
+  for (const k of ["status","nota","paginaAtual","lidoEm","releituras","trechos","resenha","amei","estantes"]) assert(!(k in seguro), k);
+  lembrarLivros([alheio]);
+  assert.equal(livroLembrado("alheio").nota, undefined);
+  sessionStorage.setItem("bookside-catalogo", JSON.stringify({alheio}));
+  assert.equal(livroLembrado("alheio").lidoEm, undefined);
+  const info = infoDoLivro("alheio", [], alheio);
+  assert.equal(info.status, undefined);
+  assert.equal(info.releituras, undefined);
+  const proprio = {...seguro,status:"lido",nota:3,lidoEm:"2024-02-01"};
+  assert.equal(infoDoLivro("alheio",[proprio],alheio).nota,3);
+});
+
+test("edições de ISBNs diferentes guardam históricos independentes", () => {
+  const { livroNaEstante } = require("../src/lib/identidade-livro.ts");
+  const { unirFichas } = require("../src/lib/duplicatas-livros.ts");
+  const a = { id:"ed-a",titulo:"Edição",autor:"Autoria",isbn:"9781234567897",status:"lido",nota:5,lidoEm:"2025-03-01" };
+  const b = { id:"ed-b",titulo:a.titulo,autor:a.autor,isbn:"9781234567804" };
+  usePerfil.setState({livros:[a]});
+  assert.equal(livroNaEstante([a],b),undefined);
+  usePerfil.getState().editarLivro(b,{status:"quero"});
+  const livros = usePerfil.getState().livros;
+  assert.equal(livros.length,2);
+  assert.equal(livros.find(l=>l.id===a.id).nota,5);
+  assert.equal(livros.find(l=>l.id===b.id).nota,undefined);
+  assert.equal(unirFichas(a,b),undefined);
+});
+
+test("guardar explicitamente edição de um exemplar legado sem ISBN não altera a ficha antiga", () => {
+  const a = {id:"antigo",titulo:"História",autor:"Autoria",status:"lido",nota:4};
+  const b = {id:"nova-edicao",titulo:a.titulo,autor:a.autor,isbn:"9781234567897"};
+  usePerfil.setState({livros:[a]});
+  usePerfil.getState().editarLivro(b,{status:"quero",edicaoSeparada:true});
+  assert.equal(usePerfil.getState().livros.length,2);
+  assert.equal(usePerfil.getState().livros.find(l=>l.id===a.id).nota,4);
+  assert.equal(usePerfil.getState().livros.find(l=>l.id===b.id).edicaoSeparada,true);
+});
