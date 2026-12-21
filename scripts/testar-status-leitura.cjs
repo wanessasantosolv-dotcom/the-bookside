@@ -104,3 +104,68 @@ test("releitura de um lido e livro sem data não perguntam", () => {
   assert.equal(terminoEmDuvida({ ...paradoComData, status: "lido" }, { status: "lendo" }), null);
   assert.equal(terminoEmDuvida({ ...base, status: "pausado" }, { status: "lendo" }), null);
 });
+
+const { livrosComConclusao } = require("../src/lib/leituras.ts");
+const { livrosDaEstante, ESTANTES_FIXAS, infoDoLivro, numerosDoPerfil } = require("../src/lib/estantes.ts");
+const lidos = ESTANTES_FIXAS.find(e => e.status === "lido");
+
+test("obra salva por outra edição abre o registro real, sem duplicar", () => {
+  lidoEm2025();
+  const outra = { ...base, id:"google-outra-edicao", titulo:"A", cor:"#711427" };
+  assert.equal(infoDoLivro(outra.id, [livro()], outra).id, base.id);
+  usePerfil.getState().editarLivro(outra, {status:"quero"});
+  assert.equal(usePerfil.getState().livros.length, 1);
+  assert(livro().idsAlternativos.includes(outra.id));
+  assert.equal(infoDoLivro(outra.id, [livro()]).status, "quero");
+});
+
+test("planejar, iniciar e cancelar releitura mantém conclusão, capa, ficha e estante", () => {
+  lidoEm2025();
+  editar({capa:"capa", resenha:"Minha ficha", amei:true, formato:"fisico"});
+  editar({status:"quero"});
+  assert.equal(livro().releituras.length, 1);
+  assert.equal(livro().iniciadoEm, undefined);
+  assert.equal(livrosDaEstante(lidos,[livro()]).length, 1);
+  assert.equal(livrosDaEstante(lidos,[livro()])[0].nota, 4);
+  assert.equal(numerosDoPerfil({livros:[livro()],meta:null}).lidos,1);
+  editar({status:"lendo"});
+  assert(livro().iniciadoEm);
+  assert.equal(livro().paginaAtual,0);
+  assert.equal(livro().releituras.length,1);
+  editar({paginaAtual:23, formato:"ebook"});
+  assert.equal(livrosDaEstante(lidos,[livro()])[0].lidoEm,"2025-03-20T15:00:00Z");
+  usePerfil.getState().cancelarReleitura(base.id);
+  assert.equal(livro().status,"lido");
+  assert.equal(livro().nota,4);
+  assert.equal(livro().paginaAtual,200);
+  assert.equal(livro().formato,"fisico");
+  assert.equal(livro().resenha,"Minha ficha");
+  assert.equal(livro().amei,true);
+  assert.equal(livro().capa,"capa");
+  assert.equal(livro().releituras.length,0);
+  assert.equal(leiturasConcluidas([livro()]).length,1);
+});
+
+test("histórico de releituras sem datas e com anos distintos permanece pesquisável, sem duplicar capas", () => {
+  const anterior = {...base, status:"lendo", releituras:[{nota:3},{lidoEm:"2024-02-03",nota:4},{lidoEm:"2025-03-04",nota:5}]};
+  assert.equal(livrosComConclusao([anterior]).length,1);
+  assert.equal(livrosComConclusao([anterior],"2024")[0].nota,4);
+  assert.equal(livrosComConclusao([anterior],"2025")[0].nota,5);
+  assert.equal(livrosComConclusao([anterior],"sem-data")[0].nota,3);
+  usePerfil.setState({livros:[anterior]});
+  usePerfil.getState().cancelarReleitura(base.id);
+  assert.equal(livro().status,"lido");
+  assert.equal(livro().lidoEm,"2025-03-04");
+  assert.equal(livro().releituras.length,2);
+  assert.equal(leiturasConcluidas([livro()]).length,3);
+});
+
+test("um lido sem data pode ser planejado e restaurado sem inventar datas", () => {
+  usePerfil.setState({livros:[{...base,status:"lido",nota:5}]});
+  editar({status:"quero"});
+  assert.equal(livro().releituras.length,1);
+  usePerfil.getState().cancelarReleitura(base.id);
+  assert.equal(livro().status,"lido");
+  assert.equal(livro().lidoEm,undefined);
+  assert.equal(livro().nota,5);
+});

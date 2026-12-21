@@ -5,6 +5,7 @@ import { CapaLivro } from "@/components/CapaLivro";
 import { EstrelasEscolha } from "@/components/marginalia/Estrelas";
 import { corDoLivro } from "@/lib/cores";
 import { dataDoDia, diaDaData, diaLocal, ontem } from "@/lib/datas";
+import { retratoDaConclusao } from "@/lib/leituras";
 import { formatos } from "@/lib/formatos";
 import type { FormatoLivro, LivroSalvo } from "@/lib/perfil-store";
 
@@ -126,7 +127,7 @@ export function PerguntaTermino({
       // releitura: a leitura anterior vai para o histórico, sem apagar nota nem datas
       releituras:
         jaLido && releitura
-          ? [...(anterior!.releituras ?? []), { iniciadoEm: anterior!.iniciadoEm, lidoEm: anterior!.lidoEm, lidoSoAno: anterior!.lidoSoAno, lidoSoMes: anterior!.lidoSoMes, nota: anterior!.nota, formato: anterior!.formato }]
+          ? [...(anterior!.releituras ?? []), retratoDaConclusao(anterior!)]
           : undefined,
     });
   }

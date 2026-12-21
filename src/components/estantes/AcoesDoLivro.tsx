@@ -3,6 +3,7 @@
 import { dadosDoTermino, PerguntaTermino, type Termino } from "@/components/PerguntaTermino";
 import { useState, type ReactNode } from "react";
 import { NOME_STATUS, statusDe, type AcaoDoMenu } from "@/components/estantes/Biblioteca";
+import { temReleituraAberta } from "@/lib/leituras";
 import { todasAsEstantes } from "@/lib/estantes";
 import { adicionarNaLista, tirarDaLista } from "@/lib/listas";
 import { usePerfil, type LivroSalvo, type StatusLivro } from "@/lib/perfil-store";
@@ -34,13 +35,13 @@ export function Janela({ titulo, children, onFechar }: { titulo: string; childre
 }
 
 /** voltar a ler um livro lido: releitura (a anterior fica guardada) ou correção de um "lido" marcado sem querer */
-export function PerguntaReleitura({ onReler, onCorrigir, onFechar }: { onReler: () => void; onCorrigir: () => void; onFechar: () => void }) {
+export function PerguntaReleitura({ onReler, onCorrigir, onFechar, planejada = false }: { planejada?: boolean; onReler: () => void; onCorrigir: () => void; onFechar: () => void }) {
   return (
-    <Janela titulo="é uma releitura?" onFechar={onFechar}>
+    <Janela titulo={planejada ? "quer reler depois?" : "é uma releitura?"} onFechar={onFechar}>
       <p className="text-[14px] text-tinta-suave">na releitura, a leitura anterior fica guardada, com data e nota.</p>
       <div className="mt-5 flex flex-col gap-2">
         <button type="button" autoFocus onClick={onReler} className="min-h-11 rounded-full bg-bordo px-5 text-[14px] font-semibold text-creme">
-          sim, estou relendo
+          {planejada ? "sim, quero reler" : "sim, estou relendo"}
         </button>
         <button type="button" onClick={onCorrigir} className="min-h-11 rounded-full px-4 text-[13px] font-semibold text-bordo">
           não, marquei como lido sem querer
@@ -61,14 +62,15 @@ export function useAcoesDoLivro() {
   const removerLivro = usePerfil((s) => s.removerLivro);
   const [removendo, setRemovendo] = useState<LivroSalvo | null>(null);
   const [concluindo, setConcluindo] = useState<LivroSalvo | null>(null);
-  const [voltando, setVoltando] = useState<LivroSalvo | null>(null);
+  const [voltando, setVoltando] = useState<{ livro: LivroSalvo; status: "lendo" | "quero" } | null>(null);
+  const [cancelando, setCancelando] = useState<LivroSalvo | null>(null);
   const minhas = todasAsEstantes(proprias ?? []).filter((e) => e.propria);
 
   const noLista = (l: LivroSalvo, e: { id: string; propria?: { livros?: { id: string }[] } }) => !!l.estantes?.includes(e.id) || !!e.propria?.livros?.some((x) => x.id === l.id);
   const base = (l: LivroSalvo) => ({ id: l.id, titulo: l.titulo, autor: l.autor, capa: l.capa, genero: l.genero });
   const mudarStatus = (l: LivroSalvo, s: StatusLivro, termino?: Termino, correcao?: Partial<LivroSalvo>) => {
     if (s === "lido" && !termino) return setConcluindo(l);
-    if (s === "lendo" && l.status === "lido" && !correcao) return setVoltando(l);
+    if ((s === "lendo" || s === "quero") && l.status === "lido" && !correcao) return setVoltando({ livro: l, status: s });
     editarLivro(base(l), {
       status: s,
       ...(s === "lendo" && !l.iniciadoEm ? { iniciadoEm: agora() } : {}),
@@ -79,13 +81,15 @@ export function useAcoesDoLivro() {
 
   };
 
-  const acoesDoLivro = (l: LivroSalvo): AcaoDoMenu[] => {
+  const acoesDoLivro = (registro: LivroSalvo): AcaoDoMenu[] => {
+    const l = usePerfil.getState().livros.find(x => x.id === registro.id) ?? registro;
     const favs = idsFavoritos ?? [];
     const fav = !!l.amei || favs.includes(l.id);
     return [
       { tipo: "link", nome: "abrir ficha", href: `/livro/${l.id}` },
       ...(statusDe(l) === "lendo" && !l.soNaLista ? [{ tipo: "link" as const, nome: "atualizar progresso", href: `/livro/${l.id}/progresso` }] : []),
       ...(statusDe(l) === "lido" ? [{ tipo: "link" as const, nome: "avaliar", href: `/livro/${l.id}/avaliar` }] : []),
+      ...(temReleituraAberta(l) ? [{ tipo: "botao" as const, nome: "cancelar releitura", onClick: () => setCancelando(l) }] : []),
       ...ORDEM_STATUS.filter((s) => l.soNaLista || s !== statusDe(l)).map((s) => ({
         tipo: "botao" as const,
         nome: `mover para ${s === "lido" ? "lidos" : NOME_STATUS[s]}`,
@@ -115,9 +119,18 @@ export function useAcoesDoLivro() {
   const janela = voltando ? (
     <PerguntaReleitura
       onFechar={() => setVoltando(null)}
-      onReler={() => { editarLivro(base(voltando), { status: "lendo" }); setVoltando(null); }}
-      onCorrigir={() => { mudarStatus(voltando, "lendo", undefined, correcaoDeLido(voltando)); setVoltando(null); }}
+      planejada={voltando.status === "quero"}
+      onReler={() => { editarLivro(base(voltando.livro), { status: voltando.status }); setVoltando(null); }}
+      onCorrigir={() => { mudarStatus(voltando.livro, voltando.status, undefined, correcaoDeLido(voltando.livro)); setVoltando(null); }}
     />
+  ) : cancelando ? (
+    <Janela titulo="cancelar releitura?" onFechar={() => setCancelando(null)}>
+      <p className="text-sm text-tinta-suave">O livro volta para os lidos com a conclusão anterior. O histórico e suas anotações ficam guardados.</p>
+      <div className="mt-5 flex flex-col gap-2">
+        <button type="button" className="min-h-11 rounded-full bg-bordo px-4 font-semibold text-creme" onClick={() => { usePerfil.getState().cancelarReleitura(cancelando.id); setCancelando(null); }}>cancelar releitura</button>
+        <button type="button" className="min-h-11 text-bordo" onClick={() => setCancelando(null)}>manter releitura</button>
+      </div>
+    </Janela>
   ) : removendo ? (
     <Janela titulo={`remover “${removendo.titulo}”?`} onFechar={() => setRemovendo(null)}>
       <p className="text-[14px] text-tinta-suave">o livro sai da sua biblioteca, junto com a nota e a ficha dele.</p>

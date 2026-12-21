@@ -101,6 +101,7 @@ export function MeuCapitulo({
   onPausar,
   onAbandonar,
   onReler,
+  onCancelarReleitura,
   onCorrigirDuplicata,
 }: {
   livro: LivroSalvo & { paginas?: number };
@@ -110,12 +111,14 @@ export function MeuCapitulo({
   onPausar: () => void;
   onAbandonar: () => void;
   onReler: () => void;
+  onCancelarReleitura: () => void;
   onCorrigirDuplicata: (indice: number, manterAnterior: boolean) => void;
 }) {
   const [historico, setHistorico] = useState(false);
   const progresso = percentualDoLivro(livro);
   const formato = formatos.find((f) => f.id === livro.formato)?.nome;
   const releituras = livro.releituras ?? [];
+  const relendo = status !== null && status !== "lido" && releituras.length > 0;
 
   const titulo: Record<string, string> = {
     nenhum: "Esta história ainda não começou.",
@@ -135,7 +138,7 @@ export function MeuCapitulo({
         Meu capítulo
       </p>
       <h2 className="mt-1 font-display text-[22px] leading-tight font-semibold italic lg:font-revista lg:text-[30px] lg:font-normal">
-        {titulo[status ?? "nenhum"]}
+        {relendo ? status === "quero" ? "Uma releitura à sua espera." : status === "lendo" ? "De volta a esta história." : titulo[status] : titulo[status ?? "nenhum"]}
       </h2>
 
       {/* lendo, pausado e abandonado: o progresso */}
@@ -241,7 +244,7 @@ export function MeuCapitulo({
           </div>
         ) : status === "quero" ? (
           <button type="button" onClick={() => onMarcar("lendo")} className={botaoClaro}>
-            começar a leitura
+            {relendo ? "começar a releitura" : "começar a leitura"}
           </button>
         ) : status === "lendo" ? (
           <>
@@ -295,8 +298,9 @@ export function MeuCapitulo({
             retomar a leitura
           </button>
         )}
-        {status === "lendo" && releituras.length ? (
-          <p className="text-center">
+        {relendo ? (
+          <p className="flex flex-wrap justify-center gap-3">
+            <button type="button" onClick={onCancelarReleitura} className={linkPequeno}>cancelar releitura</button>
             <button
               type="button"
               aria-expanded={historico}

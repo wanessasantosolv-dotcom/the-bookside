@@ -1,3 +1,4 @@
+import { retratoDaConclusao } from "@/lib/leituras";
 import { create } from "zustand";
 import type { LivroSalvo, StatusLivro } from "@/lib/perfil-store";
 
@@ -15,7 +16,7 @@ export type Duvida = {
   lidoSoMes?: boolean;
 };
 
-const SAIDAS: (StatusLivro | undefined)[] = ["pausado", "abandonado", "quero"];
+const SAIDAS: (StatusLivro | undefined)[] = ["pausado", "abandonado"];
 
 export function terminoEmDuvida(antigo: LivroSalvo | undefined, dados: Partial<LivroSalvo>): Duvida | null {
   if (!antigo?.lidoEm || !dados.status || dados.status === antigo.status || "releituras" in dados) return null;
@@ -30,12 +31,11 @@ export function respostaDoTermino(livro: LivroSalvo, d: Duvida, terminou: boolea
   const semData = { lidoEm: undefined, lidoSoAno: undefined, lidoSoMes: undefined };
   const releituras = livro.releituras ?? [];
   if (d.onde === "anterior")
-    return terminou ? null : { releituras: releituras.filter((r) => r.lidoEm !== d.lidoEm) };
+    return terminou ? null : { releituras: releituras.filter((r, i) => i !== releituras.map((item) => item.lidoEm).lastIndexOf(d.lidoEm)) };
   if (livro.lidoEm !== d.lidoEm) return null;
   if (!terminou) return { releituras, ...semData };
   // terminou: a conclusão vai para o histórico e não é perguntada de novo
-  const { iniciadoEm, lidoEm, lidoSoAno, lidoSoMes, nota, formato } = livro;
-  return { releituras: [...releituras, { iniciadoEm, lidoEm, lidoSoAno, lidoSoMes, nota, formato }], ...semData };
+  return { releituras: [...releituras, retratoDaConclusao(livro)], ...semData };
 }
 
 export const useDuvidaDeTermino = create<{ duvida: Duvida | null }>(() => ({ duvida: null }));

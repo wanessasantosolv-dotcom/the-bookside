@@ -16,6 +16,7 @@ import { AppShell } from "@/components/AppShell";
 import { CapaLivro } from "@/components/CapaLivro";
 import { TrocarCapa } from "@/components/TrocarCapa";
 import { PainelContextual } from "@/components/PainelContextual";
+import { temReleituraAberta } from "@/lib/leituras";
 import { correcaoDeLido, PerguntaReleitura } from "@/components/estantes/AcoesDoLivro";
 import { lembrarRemovido } from "@/components/AvisoRemovido";
 import {
@@ -244,7 +245,7 @@ export default function LivroPage() {
   const [saindo, setSaindo] = useState(false);
   const [perguntarTermino, setPerguntarTermino] = useState(false);
   const [destinoPessoal, setDestinoPessoal] = useState<"pausado" | "abandonado" | null>(null);
-  const [perguntarReleitura, setPerguntarReleitura] = useState(false);
+  const [perguntarReleitura, setPerguntarReleitura] = useState<"lendo" | "quero" | null>(null);
 
   // livro que está só numa lista (fora da estante) também tem a sua página
   const daLista = proprias?.flatMap((e) => e.livros ?? []).find((l) => l.id === id);
@@ -331,7 +332,7 @@ export default function LivroPage() {
   function marcar(s: StatusLivro, termino?: Termino, correcao?: Partial<LivroSalvo>) {
     // "já li" sempre pergunta quando a pessoa terminou
     if (s === "lido" && !termino) return setPerguntarTermino(true);
-    if (s === "lendo" && livro!.status === "lido" && !correcao) return setPerguntarReleitura(true);
+    if ((s === "lendo" || s === "quero") && livro!.status === "lido" && !correcao) return setPerguntarReleitura(s);
     if (s === "abandonado" || s === "pausado") return setDestinoPessoal(s);
     const agora = new Date().toISOString();
     editarLivro(base, {
@@ -353,31 +354,13 @@ export default function LivroPage() {
   /** começa de novo: a leitura anterior vai para o histórico */
   function reler() {
     if (!confirm("começar uma releitura? a leitura anterior fica guardada no histórico.")) return;
-    editarLivro(base, {
-      releituras: [
-        ...(livro!.releituras ?? []),
-        {
-          iniciadoEm: livro!.iniciadoEm,
-          lidoEm: livro!.lidoEm,
-          lidoSoAno: livro!.lidoSoAno,
-          lidoSoMes: livro!.lidoSoMes,
-          nota: livro!.nota,
-          formato: livro!.formato,
-        },
-      ],
-      status: "lendo",
-      iniciadoEm: new Date().toISOString(),
-      lidoEm: undefined,
-      lidoSoAno: undefined,
-      lidoSoMes: undefined,
-      nota: undefined,
-      paginaAtual: 0,
-      capituloAtual: 0,
-      minutosOuvidos: 0,
-      percentualAtual: undefined,
-      unidadeProgresso: livro!.unidadeProgresso==="percentual"?undefined:livro!.unidadeProgresso,
-      paginas: livro!.paginas,
-    });
+    editarLivro(base, { status: "lendo", paginas: livro!.paginas });
+  }
+
+  function cancelarReleitura() {
+    if (confirm("Cancelar esta releitura? O livro volta para os lidos com a conclusão anterior. Suas anotações ficam guardadas.")) {
+      usePerfil.getState().cancelarReleitura(livro.id);
+    }
   }
 
   function alternarEstante(eid: string) {
@@ -414,6 +397,8 @@ export default function LivroPage() {
       onTrocarCapa={() => setTrocandoCapa(true)}
       onEditarInfo={() => { setTituloEditado(livro.titulo); setAutorEditado(livro.autor ?? ""); setPaginasEditadas(String(livro.paginas ?? "")); setClassificacaoEditada(livro.classificacao); setCapaEditada(livro.capa); setEditandoInfo(true); }}
       onTirar={tirarDaEstante}
+      releitura={temReleituraAberta(livro)}
+      onCancelarReleitura={cancelarReleitura}
     />
   );
 
@@ -519,6 +504,7 @@ export default function LivroPage() {
               onPausar={() => marcar("pausado")}
               onAbandonar={() => marcar("abandonado")}
               onReler={reler}
+              onCancelarReleitura={cancelarReleitura}
               onCorrigirDuplicata={(indice, manterAnterior) => {
                 const salvo = usePerfil.getState().livros.find((item) => item.id === livro.id);
                 const anteriores = salvo?.releituras;
@@ -628,9 +614,10 @@ export default function LivroPage() {
       ) : null}
       {perguntarReleitura ? (
         <PerguntaReleitura
-          onFechar={() => setPerguntarReleitura(false)}
-          onReler={() => { setPerguntarReleitura(false); editarLivro(base, { status: "lendo" }); }}
-          onCorrigir={() => { setPerguntarReleitura(false); marcar("lendo", undefined, correcaoDeLido(livro)); }}
+          planejada={perguntarReleitura === "quero"}
+          onFechar={() => setPerguntarReleitura(null)}
+          onReler={() => { editarLivro(base, { status: perguntarReleitura }); setPerguntarReleitura(null); }}
+          onCorrigir={() => { marcar(perguntarReleitura, undefined, correcaoDeLido(livro)); setPerguntarReleitura(null); }}
         />
       ) : null}
       {destinoPessoal ? <DestinoDaLeitura livro={livro} acao={destinoPessoal === "pausado" ? "pausar leitura?" : "abandonar leitura?"} executar={async () => {}} aoFechar={() => setDestinoPessoal(null)} aoConcluir={() => setDestinoPessoal(null)} /> : null}

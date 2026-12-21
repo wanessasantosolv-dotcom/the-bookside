@@ -8,6 +8,7 @@ import { Estrela } from "@/components/numeros/jornada/Pecas";
 import { PainelContextual } from "@/components/PainelContextual";
 import { PerguntaTermino, type Termino } from "@/components/PerguntaTermino";
 import { DestinoDaLeitura } from "@/components/leituras/DestinoDaLeitura";
+import { temReleituraAberta } from "@/lib/leituras";
 import { dadosDeVoltaAoQuero } from "@/lib/jornada-leitura";
 import { corDoLivro } from "@/lib/cores";
 import { minhasLeiturasJuntas } from "@/lib/lerjunto";
@@ -114,6 +115,7 @@ function usePassos(l: LivroSalvo) {
       <PainelContextual titulo="tirar do lendo agora" aoFechar={() => setPasso("opcoes")}>
         <p className="mt-2 text-cinza">Como você quer deixar este livro?</p>
         <div className="mt-4 grid gap-3">
+          {temReleituraAberta(l) ? <button type="button" className="rounded-xl border border-linha bg-creme-quente p-3 text-left" onClick={() => { if (confirm("Cancelar a releitura e restaurar a conclusão anterior?")) { usePerfil.getState().cancelarReleitura(l.id); setPasso(null); } }}><b className="block text-bordo">cancelar releitura</b><span className="text-xs text-cinza">Volte aos lidos sem apagar o histórico.</span></button> : null}
           <button type="button" className="rounded-xl border border-linha bg-creme-quente p-3 text-left" onClick={() => { const atual = livroNaEstante(usePerfil.getState().livros, l); if (atual) editar(atual, dadosDeVoltaAoQuero(atual) ?? { status: "quero" }); setPasso(null); }}><b className="block text-bordo">voltar para quero ler</b><span className="text-xs text-cinza">Guarde o livro para depois, mantendo registros existentes.</span></button>
           <button type="button" className="rounded-xl border border-linha bg-creme-quente p-3 text-left" onClick={() => setPasso("confirmar-remocao")}><b className="block text-bordo">remover da biblioteca</b><span className="text-xs text-cinza">Retire o registro pessoal, sem marcar como abandonado.</span></button>
         </div>

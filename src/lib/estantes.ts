@@ -1,6 +1,7 @@
 import { naOrdem } from "@/lib/ordem-da-lista";
 import { livroDeCuradoria } from "@/lib/curadoria-visual";
-import { concluidasNoAno } from "@/lib/leituras";
+import { livroNaEstante } from "@/lib/identidade-livro";
+import { concluidasNoAno, livrosComConclusao } from "@/lib/leituras";
 import { sugestoesDeLivros, type LivroCatalogo } from "@/lib/dados";
 import type {
   EstantePropria,
@@ -84,7 +85,9 @@ export function livrosDaEstante(estante: EstanteInfo, livros: LivroSalvo[]) {
       .filter((l) => (estante.acervo === "emprestados" ? !!l.emprestado : !!l.possuido && !l.emprestado))
       .sort((a, b) => dia(b).localeCompare(dia(a)));
   }
-  let lista = estante.status
+  let lista = estante.status === "lido"
+    ? livrosComConclusao(livros)
+    : estante.status
     ? livros.filter((l) => statusDoLivro(l) === estante.status)
     : livros.filter((l) => l.estantes?.includes(estante.id));
   // livros que estão só na lista (sem entrar na estante pessoal)
@@ -109,8 +112,8 @@ export function infoDoLivro(
   /** livro visto na busca (Open Library), quando não está no catálogo local */
   daBusca?: LivroCatalogo,
 ): (Partial<LivroCatalogo> & LivroSalvo) | null {
-  const salvo = livros.find((l) => l.id === id || l.idsAlternativos?.includes(id));
   const catalogo = sugestoesDeLivros.find((l) => l.id === id) ?? daBusca ?? livroDeCuradoria(id);
+  const salvo = livros.find((l) => l.id === id || l.idsAlternativos?.includes(id)) ?? (catalogo ? livroNaEstante(livros, catalogo) : undefined);
   if (!salvo && !catalogo) return null;
   return {
     ...catalogo,
@@ -204,7 +207,7 @@ export function numerosDoPerfil(p: {
 }) {
   const ano = new Date().getFullYear();
   const noAno = lidosNoAno(p.livros, ano);
-  const lidos = p.livros.filter((l) => l.status === "lido").length;
+  const lidos = livrosComConclusao(p.livros).length;
   return {
     ano,
     noAno,

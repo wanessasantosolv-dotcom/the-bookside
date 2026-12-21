@@ -2,7 +2,7 @@
 
 import { Carregamento } from "@/components/ui/EstadoVisual";
 import { chaveTitulo } from "@/lib/catalogo";
-import { leiturasConcluidas } from "@/lib/leituras";
+import { leiturasConcluidas, livrosComConclusao } from "@/lib/leituras";
 import { Lidos } from "@/components/listas/Lidos";
 import { QuemSalvou } from "@/components/listas/QuemSalvou";
 import { Voltar } from "@/components/Voltar";
@@ -166,15 +166,16 @@ export default function EstanteAbertaPage() {
         ? livros.filter(l => !!l.amei || (idsFavoritos ?? []).includes(l.id))
         : livrosDaEstante(estante, livros);
   // os anos que aparecem na estante, do mais recente ao mais antigo
+  const conclusoes = ehLidos ? leiturasConcluidas(livros) : todos;
   const anos = [
     ...new Set(
-      todos
+      conclusoes
         .map((l) => dataDoLivro(l)?.slice(0, 4))
         .filter((a): a is string => !!a && /^\d{4}$/.test(a)),
     ),
   ].sort((a, b) => b.localeCompare(a));
   if (!ehLidos && !anos.length) anos.push(String(new Date().getFullYear()));
-  const temSemData = todos.some((l) => !dataDoLivro(l));
+  const temSemData = conclusoes.some((l) => !dataDoLivro(l));
   const termo = busca
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
@@ -191,7 +192,8 @@ export default function EstanteAbertaPage() {
     atualizar({ estantesProprias: (proprias ?? []).map((p) => (p.id === estante.id ? { ...p, ordem } : p)) });
   };
   const emPausa = estante.status === "lendo" ? livros.filter((l) => l.status === "pausado") : [];
-  const filtrada = (verLargados ? largados : todos).filter((l) => {
+  const livrosDoFiltro = ehLidos && (/^\d{4}$/.test(filtro) || filtro === "sem-data") ? livrosComConclusao(livros, filtro) : todos;
+  const filtrada = (verLargados ? largados : livrosDoFiltro).filter((l) => {
     if (
       termo &&
       !`${tituloLimpo(l.titulo)} ${l.autor}`
@@ -407,7 +409,7 @@ export default function EstanteAbertaPage() {
         </div>
       </div>
       {janela}
-      {segurado ? <FolhaDoLivro livro={segurado} acoes={acoesDoLivro(segurado)} onFechar={() => setSegurado(null)} /> : null}
+      {segurado ? <FolhaDoLivro livro={livros.find(l => l.id === segurado.id) ?? segurado} acoes={acoesDoLivro(segurado)} onFechar={() => setSegurado(null)} /> : null}
       {editandoLista && estante.propria ? (
         <Janela titulo="editar lista" onFechar={() => { if (nomeEd.trim() && nomeEd.trim() !== estante.nome) atualizar({ estantesProprias: (proprias ?? []).map((p) => (p.id === estante.id ? { ...p, nome: nomeEd.trim() } : p)) }); setEditandoLista(false); }}>
           <label className="block text-[13px] font-semibold text-ameixa">nome

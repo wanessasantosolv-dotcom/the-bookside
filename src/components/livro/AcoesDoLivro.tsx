@@ -141,6 +141,8 @@ export function AcoesDoLivro({
   onAmei,
   onEstante,
   onTirar,
+  releitura,
+  onCancelarReleitura,
   onEditarInfo,
 }: {
   id: string;
@@ -158,6 +160,8 @@ export function AcoesDoLivro({
   onTrocarCapa: () => void;
   onEditarInfo: () => void;
   onTirar: () => void;
+  releitura: boolean;
+  onCancelarReleitura: () => void;
 }) {
   const [copiado, setCopiado] = useState(false);
 
@@ -196,7 +200,7 @@ export function AcoesDoLivro({
         botao={
           <>
             <Icone d={ICONE.livro} />
-            {status ? rotuloStatus[status] : "adicionar"}
+            {releitura && status === "lendo" ? "relendo" : status ? rotuloStatus[status] : "adicionar"}
             <Icone d={ICONE.seta} />
           </>
         }
@@ -219,7 +223,7 @@ export function AcoesDoLivro({
                 <span aria-hidden className="w-4 text-bordo">
                   {status === s ? "✓" : ""}
                 </span>
-                {rotuloStatus[s]}
+                {status === "lido" && s === "lendo" ? "começar releitura" : status === "lido" && s === "quero" ? "quero reler" : rotuloStatus[s]}
               </button>
             ))
         }
@@ -306,6 +310,7 @@ export function AcoesDoLivro({
                 <Icone d={ICONE.juntos} />começar a ler junto
               </Link>
             ) : null}
+            {releitura ? <button type="button" className={itemMenu} onClick={() => { fechar(); onCancelarReleitura(); }}><Icone d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5" />cancelar releitura</button> : null}
             {salvo ? (
               <>
                 <button

@@ -1,7 +1,7 @@
 "use client";
 
 import { diaLocal } from "@/lib/datas";
-import { ajusteDeStatus, fimDaLeitura } from "@/lib/leituras";
+import { ajusteDeStatus, dadosDeCancelarReleitura, fimDaLeitura } from "@/lib/leituras";
 import { mudancaDeProgresso } from "@/lib/jornada-leitura";
 import { registroDoLivro, percentualDoLivro } from "@/lib/progresso-modelo";
 import { terminoEmDuvida, useDuvidaDeTermino } from "@/lib/termino-duvida";
@@ -135,7 +135,7 @@ export type LivroSalvo = {
     naFicha?: boolean;
   }[];
   /** leituras anteriores (quando a pessoa começa uma releitura) */
-  releituras?: { iniciadoEm?: string; lidoEm?: string; lidoSoAno?: boolean; lidoSoMes?: boolean; nota?: number; formato?: FormatoLivro }[];
+  releituras?: { iniciadoEm?: string; lidoEm?: string; lidoSoAno?: boolean; lidoSoMes?: boolean; nota?: number; formato?: FormatoLivro; progresso?: Pick<LivroSalvo, "paginaAtual" | "capituloAtual" | "minutosOuvidos" | "percentualAtual" | "unidadeProgresso"> }[];
   /** ids das estantes criadas pela pessoa onde o livro está */
   estantes?: string[];
   /** só na lista: aparece numa estante própria sem estar na estante pessoal (nunca é salvo em livros) */
@@ -285,6 +285,8 @@ export function livroFavoritado(livro: Pick<LivroSalvo, "id" | "amei">, destaque
   return !!livro.amei || destaques.includes(livro.id);
 }
 
+type OpcoesEdicao = { coletivo?: boolean; silenciarProgresso?: boolean; restaurandoConclusao?: boolean };
+
 type Acoes = {
   atualizar: (dados: Partial<Perfil>) => void;
   alternarGosto: (gosto: string) => void;
@@ -294,8 +296,9 @@ type Acoes = {
   editarLivro: (
     base: Pick<LivroSalvo, "id" | "titulo" | "autor" | "capa" | "genero">,
     dados: Partial<LivroSalvo>,
-    opcoes?: { coletivo?: boolean; silenciarProgresso?: boolean },
+    opcoes?: OpcoesEdicao,
   ) => void;
+  cancelarReleitura: (id: string) => void;
   removerLivro: (id: string) => void;
   unirLivros: (primario: string, duplicado: string) => void;
   /** tira todos os livros da estante (e dos favoritos); o resto do perfil fica */
@@ -317,7 +320,7 @@ function perguntarSeTerminou(antigo: LivroSalvo | undefined, dados: Partial<Livr
  */
 const filasDeProgresso = new Map<string, Promise<unknown>>();
 let atualizarDesafios: ReturnType<typeof setTimeout> | undefined;
-function avisarTermino(antigo: LivroSalvo | undefined, novo: LivroSalvo, get: () => Perfil & Acoes, opcoes: { coletivo?: boolean; silenciarProgresso?: boolean } = {}) {
+function avisarTermino(antigo: LivroSalvo | undefined, novo: LivroSalvo, get: () => Perfil & Acoes, opcoes: OpcoesEdicao = {}) {
   if (mudancaDeProgresso(antigo, novo) || antigo?.status !== novo.status || antigo?.sessoes !== novo.sessoes) {
     const conta = get().email;
     if (atualizarDesafios) clearTimeout(atualizarDesafios);
@@ -325,6 +328,7 @@ function avisarTermino(antigo: LivroSalvo | undefined, novo: LivroSalvo, get: ()
       void import("@/lib/desafios").then((d) => { if (get().email === conta) return d.sincronizarDesafiosDaEstante(get().livros); }).catch(() => {});
     }, 400);
   }
+  if (opcoes.restaurandoConclusao) return; // não é nova conclusão nem alteração do progresso coletivo
   if (mudancaDeProgresso(antigo, novo)) {
     const conta = get().email;
     queueMicrotask(() => {
@@ -486,6 +490,7 @@ export const usePerfil = create<Perfil & Acoes>()(
             ...antigo,
             ...dados,
             id,
+            ...(antigo && id !== base.id ? { idsAlternativos: [...new Set([...(antigo.idsAlternativos ?? []), ...(dados.idsAlternativos ?? []), base.id])].filter(a => a !== id) } : {}),
             atualizadoEm: new Date().toISOString(),
           };
           const ajuste = ajusteDeStatus(antigo, dados, novo.atualizadoEm!);
@@ -497,7 +502,7 @@ export const usePerfil = create<Perfil & Acoes>()(
             novo.historicoStatus = [...(antigo?.historicoStatus ?? []), { de: antigo?.status, para: novo.status, em: novo.atualizadoEm! }];
             if (novo.status === "pausado" || novo.status === "abandonado") novo.paradoEm = novo.atualizadoEm;
           }
-          if (((typeof dados.paginaAtual === "number" && Number.isFinite(dados.paginaAtual) && dados.paginaAtual > (base0?.paginaAtual ?? 0)) || (typeof dados.capituloAtual==="number" && dados.capituloAtual>(base0?.capituloAtual??0)) || (typeof dados.minutosOuvidos==="number" && dados.minutosOuvidos>(base0?.minutosOuvidos??0)) || (typeof dados.percentualAtual==="number" && dados.percentualAtual>(base0?.percentualAtual??0))) && (novo.status === "lendo" || (novo.status === "lido" && (fimDaLeitura(novo) ?? "") >= diaLocal()))) {
+          if (!opcoes?.restaurandoConclusao && ((typeof dados.paginaAtual === "number" && Number.isFinite(dados.paginaAtual) && dados.paginaAtual > (base0?.paginaAtual ?? 0)) || (typeof dados.capituloAtual==="number" && dados.capituloAtual>(base0?.capituloAtual??0)) || (typeof dados.minutosOuvidos==="number" && dados.minutosOuvidos>(base0?.minutosOuvidos??0)) || (typeof dados.percentualAtual==="number" && dados.percentualAtual>(base0?.percentualAtual??0))) && (novo.status === "lendo" || (novo.status === "lido" && (fimDaLeitura(novo) ?? "") >= diaLocal()))) {
             const d = new Date();
             const dia = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
             novo.diasLeitura = [...new Set([...(antigo?.diasLeitura ?? []), ...(novo.diasLeitura ?? []), dia])].sort();
@@ -512,6 +517,11 @@ export const usePerfil = create<Perfil & Acoes>()(
             ...(dados.amei === false ? { favoritos: s.favoritos.filter(f => f !== id) } : {}),
           };
         }),
+      cancelarReleitura: (id) => {
+        const livro = get().livros.find(l => l.id === id);
+        const dados = livro && dadosDeCancelarReleitura(livro);
+        if (livro && dados) get().editarLivro(livro, dados, { restaurandoConclusao: true });
+      },
       unirLivros: (primario, duplicado) => set((s) => {
         const a = s.livros.find((livro) => livro.id === primario);
         const b = s.livros.find((livro) => livro.id === duplicado);

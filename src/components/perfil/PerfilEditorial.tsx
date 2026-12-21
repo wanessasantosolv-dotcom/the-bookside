@@ -14,6 +14,7 @@ import { Carteirinha, CompartilharCarteirinha } from "./Carteirinha";
 import { paginasDoLivro } from "@/lib/numeros";
 import { leiturasConcluidas } from "@/lib/leituras";
 import { MenuSecoes } from "@/components/ui/MenuSecoes";
+import { livrosComConclusao } from "@/lib/leituras";
 import { estrelas, porDataDeLeitura } from "@/lib/estantes";
 import { generoGenerico, generosDoCatalogo } from "@/lib/generos";
 import {generosSeguros,generosValidosDoLivro} from "@/lib/genero-seguro";
@@ -220,7 +221,7 @@ function Resenhas({ p, onTodas }: { p: Perfil; onTodas: () => void }) {
 function gostosDe(p: Perfil) {
   const declaradas = generosSeguros(p.gostos ?? []);
   const conta = new Map<string, number>();
-  for (const l of p.livros.filter(x=>x.status==="lido")) {
+  for (const l of livrosComConclusao(p.livros)) {
     const lista= l.classificacao?.genero ? generosValidosDoLivro(l) : generosDoCatalogo(l);
     for(const g of new Set(generosSeguros(lista).filter(g=>!generoGenerico(g))))conta.set(g,(conta.get(g)??0)+1);
   }
@@ -360,7 +361,7 @@ export function PerfilEditorial({
   const nome = p.nome || p.usuario || "leitor";
   const favoritos = (p.favoritos ?? []).map((id) => p.livros.find((l) => l.id === id)).filter((l): l is LivroSalvo => !!l).slice(0, 4);
   const lendo = p.livros.filter((l) => !l.status || l.status === "lendo");
-  const lidos = p.livros.filter((l) => l.status === "lido").sort(porDataDeLeitura);
+  const lidos = livrosComConclusao(p.livros).sort(porDataDeLeitura);
   const menu = useRef<HTMLElement>(null);
   const abrir = (a: AbaDoPerfil) => {
     if (a === aba) return;

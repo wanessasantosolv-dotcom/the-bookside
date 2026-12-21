@@ -59,6 +59,48 @@ export function conclusaoNoPeriodo(livro: LivroSalvo, inicio: string, fim: strin
   return inicio <= dia && dia <= fim;
 }
 
+/** Uma conclusão pertence ao histórico mesmo enquanto existe outra leitura em andamento. */
+export function retratoDaConclusao(livro: LivroSalvo): NonNullable<LivroSalvo["releituras"]>[number] {
+  const { iniciadoEm, lidoEm, lidoSoAno, lidoSoMes, nota, formato, paginaAtual, capituloAtual, minutosOuvidos, percentualAtual, unidadeProgresso } = livro;
+  return { iniciadoEm, lidoEm, lidoSoAno, lidoSoMes, nota, formato, progresso: { paginaAtual, capituloAtual, minutosOuvidos, percentualAtual, unidadeProgresso } };
+}
+
+export function temReleituraAberta(livro: LivroSalvo) {
+  return livro.status !== "lido" && !!livro.releituras?.length;
+}
+
+/** Cancela só a tentativa atual; devolve a última conclusão à ficha sem duplicá-la. */
+export function dadosDeCancelarReleitura(livro: LivroSalvo): Partial<LivroSalvo> | null {
+  if (!temReleituraAberta(livro)) return null;
+  const anteriores = livro.releituras!;
+  const { progresso, ...conclusao } = anteriores[anteriores.length - 1];
+  return {
+    ...conclusao,
+    // registros importados antes deste ajuste podem não ter um retrato do progresso
+    iniciadoEm: conclusao.iniciadoEm, lidoEm: conclusao.lidoEm, lidoSoAno: conclusao.lidoSoAno, lidoSoMes: conclusao.lidoSoMes,
+    nota: conclusao.nota, formato: conclusao.formato ?? livro.formato,
+    paginaAtual: progresso ? progresso.paginaAtual : livro.paginas,
+    capituloAtual: progresso ? progresso.capituloAtual : livro.totalCapitulos,
+    minutosOuvidos: progresso ? progresso.minutosOuvidos : livro.duracaoAudio,
+    percentualAtual: progresso?.percentualAtual,
+    unidadeProgresso: progresso?.unidadeProgresso,
+    status: "lido", paradoEm: undefined,
+    releituras: anteriores.slice(0, -1),
+  };
+}
+
+/** Uma capa por obra nos Lidos, escolhendo a conclusão mais recente do filtro. */
+export function livrosComConclusao(livros: LivroSalvo[], filtro?: string) {
+  const porLivro = new Map<string, LivroSalvo>();
+  for (const l of leiturasConcluidas(livros)) {
+    if (filtro === "sem-data" && l.lidoEm) continue;
+    if (filtro && /^\d{4}$/.test(filtro) && !l.lidoEm?.startsWith(filtro)) continue;
+    const anterior = porLivro.get(l.id);
+    if (!anterior || (l.lidoEm ?? "") >= (anterior.lidoEm ?? "")) porLivro.set(l.id, l);
+  }
+  return [...porLivro.values()];
+}
+
 /**
  * O que uma mudança de status precisa acertar, em qualquer tela:
  * - uma conclusão nunca é sobrescrita: voltar a ler um livro já lido é releitura, e a anterior vai para o histórico
@@ -68,17 +110,17 @@ export function conclusaoNoPeriodo(livro: LivroSalvo, inicio: string, fim: strin
 export function ajusteDeStatus(antigo: LivroSalvo | undefined, dados: Partial<LivroSalvo>, agora: string): Partial<LivroSalvo> {
   if (!antigo || !dados.status || dados.status === antigo.status) return {};
   const ajuste: Partial<LivroSalvo> = {};
-  if (dados.status !== "lendo" && dados.status !== "lido") return ajuste;
+  if (dados.status !== "lendo" && dados.status !== "lido" && !(dados.status === "quero" && antigo.status === "lido")) return ajuste;
   ajuste.paradoEm = undefined;
   if (antigo.reacao === "abandonei" && !dados.reacao) ajuste.reacao = undefined;
   if ("releituras" in dados) return ajuste;
-  const { iniciadoEm, lidoEm, lidoSoAno, lidoSoMes, nota, formato } = antigo;
-  const releituras = [...(antigo.releituras ?? []), { iniciadoEm, lidoEm, lidoSoAno, lidoSoMes, nota, formato }];
-  if (dados.status === "lendo" && (antigo.status === "lido" || lidoEm))
+  const { iniciadoEm, lidoEm } = antigo;
+  const releituras = [...(antigo.releituras ?? []), retratoDaConclusao(antigo)];
+  if ((dados.status === "quero" && antigo.status === "lido") || (dados.status === "lendo" && (antigo.status === "lido" || lidoEm)))
     return {
       ...ajuste,
       releituras,
-      iniciadoEm: dados.iniciadoEm && dados.iniciadoEm !== iniciadoEm ? dados.iniciadoEm : agora,
+      iniciadoEm: dados.status === "quero" ? undefined : dados.iniciadoEm && dados.iniciadoEm !== iniciadoEm ? dados.iniciadoEm : agora,
       lidoEm: undefined,
       lidoSoAno: undefined,
       lidoSoMes: undefined,
@@ -87,7 +129,16 @@ export function ajusteDeStatus(antigo: LivroSalvo | undefined, dados: Partial<Li
       capituloAtual: dados.capituloAtual ?? 0,
       minutosOuvidos: dados.minutosOuvidos ?? 0,
       percentualAtual: dados.percentualAtual,
+      unidadeProgresso: dados.unidadeProgresso ?? (antigo.unidadeProgresso === "percentual" ? undefined : antigo.unidadeProgresso),
     };
+  if (dados.status === "lendo" && antigo.status === "quero" && temReleituraAberta(antigo)) {
+    const ultima = antigo.releituras!.at(-1)!;
+    // versões antigas arquivavam a conclusão ao responder "sim", mas deixavam
+    // os dados da leitura terminada no registro de Quero ler.
+    const legado = antigo.historicoStatus?.at(-1)?.de === "lido" && !!antigo.iniciadoEm && antigo.iniciadoEm === ultima.iniciadoEm;
+    if (legado) return { ...ajuste, iniciadoEm: agora, nota: undefined, paginaAtual: 0, capituloAtual: 0, minutosOuvidos: 0, percentualAtual: undefined };
+    if (!antigo.iniciadoEm && !dados.iniciadoEm) return { ...ajuste, iniciadoEm: agora };
+  }
   // quem já tinha voltado para "lendo" antes desta regra ainda guarda a conclusão antiga
   if (dados.status === "lido" && antigo.status === "lendo" && lidoEm && "lidoEm" in dados && diaDaData(dados.lidoEm) !== diaDaData(lidoEm))
     return { ...ajuste, releituras };
