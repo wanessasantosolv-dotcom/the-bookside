@@ -51,7 +51,7 @@ const base = `http://127.0.0.1:${process.env.BOOKSIDE_TEST_PORT ?? 4317}`;
       await page.getByRole("button",{name:"editar",exact:true}).click();
       await page.getByRole("textbox",{name:"editar trecho"}).fill("Trecho revisado");
       await page.getByRole("button",{name:"salvar alterações"}).click();
-      await page.getByText("“Trecho revisado”",{exact:true}).waitFor();
+      await page.getByRole("listitem").getByText("“Trecho revisado”",{exact:true}).waitFor();
       const trecho = await page.evaluate(() => JSON.parse(localStorage.getItem("bookside-perfil")).state.livros.find(l=>l.id==="backlog-a").trechos[0]);
       assert.equal(trecho.origem,"kindle"); assert.equal(trecho.nota,"Manter"); assert.equal(trecho.pagina,12);
       console.log(`OK ${width}px — editar citação sem apagar metadados`);
