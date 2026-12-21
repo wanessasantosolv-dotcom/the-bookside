@@ -8,6 +8,7 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { AvisoOffline } from "@/components/AvisoOffline";
 import { PerfilHidratacao } from "@/components/PerfilHidratacao";
+import { AnalyticsBookside } from "@/components/AnalyticsBookside";
 import { RastroNavegacao } from "@/components/Voltar";
 import "./globals.css";
 
@@ -162,6 +163,7 @@ export default function RootLayout({
       <body>
         <AberturaApp />
         <PerfilHidratacao />
+        <AnalyticsBookside />
         <Aparencia />
         <Celebracao />
         <PerguntaSeTerminou />

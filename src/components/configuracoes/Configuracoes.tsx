@@ -1,5 +1,6 @@
 "use client";
 
+import { PreferenciaAnalytics } from "@/components/configuracoes/PreferenciaAnalytics";
 import { Carregamento } from "@/components/ui/EstadoVisual";
 import { Titulo } from "@/components/ui/Titulo";
 import Link from "next/link";
@@ -28,7 +29,7 @@ const GRUPOS: { nome: string; itens: { id: Secao; nome: string; sub: string; ico
     nome: "Conta",
     itens: [
       { id: "conta", nome: "Dados da conta e segurança", sub: "e-mail, usuário e senha", icone: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M4 21c.8-4 4-6 8-6s7.2 2 8 6" },
-      { id: "privacidade", nome: "Estantes visíveis", sub: "quais estantes aparecem no seu perfil", icone: "M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z" },
+      { id: "privacidade", nome: "Privacidade", sub: "estantes visíveis e métricas de utilização", icone: "M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z" },
       { id: "dados", nome: "Seus dados", sub: "baixar uma cópia ou esvaziar a estante", icone: "M12 4v11 M7 10l5 5 5-5 M5 20h14" },
     ],
   },
@@ -384,6 +385,11 @@ function Privacidade() {
         ) : (
           <p className="mt-2 text-[13px] text-cinza">você ainda não criou estantes próprias. lidos, lendo e quero ler aparecem no seu perfil.</p>
         )}
+      </section>
+      <section>
+        <Titulo>métricas de utilização</Titulo>
+        <PreferenciaAnalytics />
+        <Link href="/privacidade" className="text-sm underline">Política de privacidade</Link>
       </section>
       <p className="text-[12px] text-cinza">seu perfil (@{usuario || "…"}) pode ser encontrado pelo nome e pelo @. as estantes privadas não aparecem para ninguém.</p>
     </div>
