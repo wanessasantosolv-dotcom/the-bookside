@@ -10,6 +10,7 @@ export default async function EnderecoAntigo({ params }: { params: Promise<{ id:
   if (primeiro === "ranking" || resto[1] === "ranking") redirect(`/clubes/${id}/jornada`);
   if (primeiro === "selos") redirect(`/clubes/${id}/jornada`);
   if (/^(membros|membro|convidar)$/.test(primeiro)) redirect(`/clubes/${id}#membros`);
+  if (/^(escolher|sugestoes|votacao|sorteio)$/.test(primeiro)) redirect(`/clubes/${id}/escolhas`);
   const destino = /^(configurar|editar|studio)$/.test(primeiro)
       ? "ajustes"
       : primeiro === "feed"

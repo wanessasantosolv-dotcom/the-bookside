@@ -1,0 +1,74 @@
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const Module = require("node:module");
+const ts = require("typescript");
+const React = require("react");
+const { renderToStaticMarkup } = require("react-dom/server");
+const { test } = require("node:test");
+const raiz = path.join(__dirname, "../src");
+const resolver = Module._resolveFilename;
+Module._resolveFilename = function (id, ...args) {
+  return resolver.call(this, id.startsWith("@/") ? path.join(raiz, id.slice(2)) : id, ...args);
+};
+for (const ext of [".ts", ".tsx"]) require.extensions[ext] = (modulo, arquivo) => {
+  const { outputText } = ts.transpileModule(fs.readFileSync(arquivo, "utf8"), {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true },
+  });
+  modulo._compile(outputText, arquivo);
+};
+let estado, rota;
+const e = React.createElement;
+const original = Module._load;
+Module._load = function (id, ...args) {
+  if (id === "next/link") return { __esModule: true, default: ({ children, href, ...props }) => e("a", { href, ...props }, children) };
+  if (id === "next/navigation") return { usePathname: () => rota };
+  if (id === "@/components/clube/Contexto") return { useClube: () => estado, nomeCurto: n => (n || "").split(" ")[0] };
+  if (id === "@/components/clube/Fases") return { FaseEscolher: () => e("p", null, "CONTROLES DA ESCOLHA"), OrdemDoRodizio: () => e("p", null, "ORDEM DO RODIZIO") };
+  if (id === "@/components/clube/Sugestoes") return { SugerirLivro: () => e("p", null, "SUGERIR"), SugestoesPorPessoa: () => e("p", null, "PREFERENCIAS") };
+  if (id === "@/components/CapaAuto") return { CapaAuto: ({ livro }) => e("span", { "data-capa": livro.id }) };
+  if (id === "@/components/ui/Titulo") return { Titulo: ({ children, ...props }) => e("h2", props, children) };
+  if (id === "@/components/social/Pessoas") return { Avatar: () => e("span") };
+  if (id === "@/components/clube/MembrosDoClube") return { ABRIR_MEMBROS: "membros", emOrdem: l => l, MembrosDoClube: () => null };
+  return original.call(this, id, ...args);
+};
+const { AtalhoEscolhas, EstanteEstamosLendo, EstanteQueremos } = require("../src/components/clube/Escolhas.tsx");
+const EscolhasPage = require("../src/app/clubes/[id]/escolhas/page.tsx").default;
+const { TopoDoClube } = require("../src/components/clube/Topo.tsx");
+const ler = (id, titulo, estado) => ({ id, clube_id: "clube", estado, criado_em: "2026-12-01T12:00:00Z", sugerido_por: "eu", livro: { id, titulo, autor: "Autora" }, votos: [] });
+const a = ler("a","Primeiro livro","sugerido"), b = ler("b","Segundo livro","sugerido");
+const render = C => renderToStaticMarkup(e(C));
+function base() {
+  estado = { clube: {id:"clube", nome:"Clube", criado_em:"2026-01-01", metas:{}}, membros: [], livros:[a,b], eu:"eu", souMembro:true, fase:"escolher", jeito:"rodizio", rodizio:{vez:null}, sugeridos:[a,b], votacao:{aberta:false}, lendo:null };
+}
+test("estante lista todas as sugestões, e o livro escolhido só muda de seção", () => {
+  base();
+  assert.match(render(EstanteQueremos), /Primeiro livro/); assert.match(render(EstanteQueremos), /Segundo livro/);
+  estado.lendo = {...a, estado:"lendo"}; estado.sugeridos = [b]; estado.fase = "lendo";
+  assert.doesNotMatch(render(EstanteQueremos), /Primeiro livro/);
+  assert.match(render(EstanteQueremos), /Segundo livro/);
+  assert.match(render(EstanteEstamosLendo), /Primeiro livro/);
+});
+test("cada método tem controles de escolha só depois de terminar a leitura anterior", () => {
+  for (const jeito of ["rodizio","votacao","sorteio","moderacao"]) {
+    base(); estado.jeito = jeito;
+    assert.match(render(EscolhasPage), /CONTROLES DA ESCOLHA/);
+    assert.match(render(AtalhoEscolhas), /\/clubes\/clube\/escolhas/);
+    estado.fase = "lendo"; estado.lendo = {...a,estado:"lendo"};
+    assert.doesNotMatch(render(EscolhasPage), /CONTROLES DA ESCOLHA/);
+    if (jeito === "rodizio") assert.match(render(EscolhasPage), /ORDEM DO RODIZIO/);
+  }
+});
+test("votação aberta não permite nova sugestão a partir da estante", () => {
+  base(); estado.jeito = "votacao"; estado.votacao.aberta = true;
+  assert.doesNotMatch(render(EstanteQueremos), /\+ sugerir livro/);
+});
+test("quatro abas, escolhas selecionada e ranking/conquistas preservados", () => {
+  base(); rota="/clubes/clube/escolhas";
+  let html = render(TopoDoClube);
+  assert.match(html,/href="\/clubes\/clube\/escolhas" aria-current="page"/);
+  for (const nome of ["leitura","estante","escolhas","clube"]) assert.match(html,new RegExp(">"+nome+"<"));
+  rota="/clubes/clube/ranking"; html = render(TopoDoClube);
+  assert.match(html,/href="\/clubes\/clube\/ranking" aria-current="page"/);
+  assert.match(html,/conquistas/);
+});

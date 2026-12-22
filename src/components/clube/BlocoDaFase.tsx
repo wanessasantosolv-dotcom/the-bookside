@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
+import { AtalhoEscolhas } from "@/components/clube/Escolhas";
 import { CapaAuto } from "@/components/CapaAuto";
-import { AjustesDaLeitura, FaseEscolher, FaseFechar, MeuProgresso } from "@/components/clube/Fases";
+import { AjustesDaLeitura, FaseFechar, MeuProgresso } from "@/components/clube/Fases";
 import { ateOnde } from "@/components/clube/Mensagem";
 import { ResumoSpoiler } from "@/components/leituras/SpoilersNaPista";
 import type { MarcoSpoiler } from "@/lib/conversa";
@@ -205,20 +206,17 @@ function irPara(id: string) {
  * é a sua vez. O que ele abre (marcar página, votar, nota…) aparece logo abaixo.
  */
 export function BlocoDaFase({ junto = false, marcos = [], aoMarco }: { junto?: boolean; marcos?: MarcoSpoiler[]; aoMarco?: (m: MarcoSpoiler) => void }) {
-  const { fase, lendo, membros, progresso, eu, organizo, clube, jeito, votacao } = useClube();
+  const { fase, lendo, membros, progresso, eu, organizo } = useClube();
   const frases = useFrases();
   const medida = useMedida();
   const vez = useMinhaVez();
   const [aberto, setAberto] = useState(false);
-  const [abrirSugestao, setAbrirSugestao] = useState(false);
   const [ajustando, setAjustando] = useState(false);
-  useEffect(() => { if (fase !== "escolher") setAbrirSugestao(false); }, [fase]);
   // links de fora (novidades, bem-vinda) chegam já com o painel aberto
   useEffect(() => {
     if (window.location.hash === "#minha-acao") setAberto(true);
   }, []);
-  const sorteioAtual = (clube.metas as { sorteioAtual?: { inicio: number } } | null)?.sorteioAtual?.inicio;
-  useEffect(() => { if (fase === "escolher" && jeito === "sorteio" && sorteioAtual) setAberto(true); }, [fase, jeito, sorteioAtual]);
+  if (fase === "escolher") return <AtalhoEscolhas />;
   const livro = fase === "lendo" || fase === "encontro" ? lendo : null;
   const total = livro?.livro.paginas ?? 0;
   const pessoas = membros
@@ -240,17 +238,14 @@ export function BlocoDaFase({ junto = false, marcos = [], aoMarco }: { junto?: b
       ].filter(Boolean).join(" · ")
     : "";
   const agendado = !!livro?.iniciado_em && livro.iniciado_em.slice(0, 10) > new Date().toLocaleDateString("sv-SE");
-  const sugerirDireto = fase === "escolher" && vez && !("feito" in vez) && vez.texto === "Sugerir livro";
-  const texto = fase === "escolher" && aberto ? "ocultar detalhes" : vez && !("feito" in vez) ? vez.texto.toLowerCase() : fase === "escolher" && jeito !== "rodizio" ? jeito === "votacao" && votacao.aberta ? (votacao.encerrada ? "ver resultado" : "ver votação") : "ver sugestões" : "ver detalhes";
+  const texto = vez && !("feito" in vez) ? vez.texto.toLowerCase() : "ver detalhes";
   function abrirAcao() {
     if (fase === "encontro") return irPara("encontro");
-    setAbrirSugestao(!aberto && !!sugerirDireto);
     setAberto(!aberto);
   }
   const botao = (
     <button type="button" aria-expanded={fase === "encontro" ? undefined : aberto} aria-controls={aberto && fase !== "encontro" ? "minha-acao" : undefined} onClick={abrirAcao} className="inline-flex min-h-11 items-center gap-2 rounded-pill bg-bordo px-5 text-[14px] font-bold text-creme">
-      {fase === "escolher" && (aberto || !sugerirDireto) ? <span aria-hidden className={`text-[16px] leading-none ${aberto ? "rotate-180" : ""}`}>⌄</span> : <Estrela7 className="size-3.5" />}
-      {texto}
+      <Estrela7 className="size-3.5" />{texto}
     </button>
   );
   const feito = vez && "feito" in vez ? <p className="text-[12px] font-semibold text-bordo">{vez.feito} ✓</p> : null;
@@ -303,7 +298,6 @@ export function BlocoDaFase({ junto = false, marcos = [], aoMarco }: { junto?: b
       {/* o que o botão abre vem num cartão claro, logo abaixo do livro */}
       {painel ? (
         <div id="minha-acao" className="scroll-mt-24 space-y-3 border-b border-linha p-3.5">
-          {fase === "escolher" ? <FaseEscolher abrirSugestao={abrirSugestao} /> : null}
           {fase === "lendo" && lendo ? <MeuProgresso l={lendo} /> : null}
           {fase === "fechar" ? <FaseFechar /> : null}
         </div>

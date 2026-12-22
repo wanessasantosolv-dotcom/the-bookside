@@ -251,7 +251,7 @@ export function FaseEscolher({ abrirSugestao = false }: { abrirSugestao?: boolea
 
 function FaseEscolherOutros({ abrirSugestao = false }: { abrirSugestao?: boolean } = {}) {
   const { clube, sugeridos, membros, jeito, organizo, eu, recarregar, votacao, rodizio } = useClube();
-  const [buscando, setBuscando] = useState<"sugerir" | "meu" | null>(abrirSugestao ? "sugerir" : null);
+  const [buscando, setBuscando] = useState<"sugerir" | null>(abrirSugestao ? "sugerir" : null);
   const [ate, setAte] = useState(daquiA(3));
   const hojeIso = daquiA(0);
   // na votação: primeiro sugestões, depois votação aberta (com data para acabar, se quiser)
@@ -298,7 +298,6 @@ function FaseEscolherOutros({ abrirSugestao = false }: { abrirSugestao?: boolean
   }
   // rodízio: o livro da pessoa da vez é o que começa
   const daVez = jeito === "rodizio" && rodizio.vez ? rodizio.escolhas.get(rodizio.vez.usuario_id) ?? null : null;
-  const minha = eu ? rodizio.escolhas.get(eu) : undefined;
 
   async function alternarVoto(l: LivroDoClube) {
     const votei = l.votos.some((v) => v.usuario_id === eu);
@@ -385,7 +384,7 @@ function FaseEscolherOutros({ abrirSugestao = false }: { abrirSugestao?: boolean
           })}
         </ol>
         <p className="mt-1 text-[13px] leading-relaxed text-cinza">
-          {daVez ? `${quem === "você" ? "Você escolheu" : `${quem} escolheu`} ${daVez.livro.titulo}.` : `${quem === "você" ? "Escolha o livro" : `${quem} ainda não escolheu o livro`}.`} Cada um escolhe na sua vez e pode deixar o livro pronto antes.
+          {daVez ? `${quem === "você" ? "Sua primeira sugestão é" : `A primeira sugestão de ${quem} é`} ${daVez.livro.titulo}.` : `${quem === "você" ? "Escolha o livro" : `${quem} ainda não escolheu o livro`}.`} Cada um escolhe na sua vez e pode deixar o livro pronto antes.
         </p>
         {daVez ? (
           <div className="mt-4 flex items-center gap-4">
@@ -401,30 +400,10 @@ function FaseEscolherOutros({ abrirSugestao = false }: { abrirSugestao?: boolean
           <OrdemDoRodizio titulo="A ordem" />
         </div>
 
-        {buscando === "meu" ? (
-          <div className="mt-4">
-            <BuscarLivro
-              rotulo={minha ? "Trocar o meu livro" : "Escolher o meu livro"}
-              acao="Escolher"
-              aoFechar={() => setBuscando(null)}
-              aoEscolher={async (livro) => {
-                try {
-                  await sugerir(clube.id, livro, "");
-                } catch {
-                  throw new Error(clube.limite_sugestoes ? `O limite do clube é ${clube.limite_sugestoes} por mês.` : "Não deu para escolher agora.");
-                }
-                // fica só o livro novo
-                const antigos = sugeridos.filter((l) => l.sugerido_por === eu);
-                await Promise.all(antigos.map((l) => apagarLivroDoClube(l.id).catch(() => {})));
-                setBuscando(null);
-                recarregar();
-              }}
-            />
-          </div>
-        ) : naRoda ? (
-          <button type="button" onClick={() => setBuscando("meu")} className={`${botaoLeve} mt-4 w-full`}>
-            {minha ? `Trocar o meu livro · ${tituloLimpo(minha.livro.titulo)}` : "Escolher o meu livro"}
-          </button>
+        {naRoda ? (
+          <a href="#minhas-sugestoes" className={`${botaoLeve} mt-4 flex w-full items-center justify-center`}>
+            Organizar minhas sugestões
+          </a>
         ) : null}
 
         {organizo && daVez && !buscando ? (

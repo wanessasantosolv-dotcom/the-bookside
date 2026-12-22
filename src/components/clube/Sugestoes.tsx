@@ -172,7 +172,7 @@ export function ProximaLeituraDoRodizio() {
 }
 
 /** as sugestões separadas por quem sugeriu; cada pessoa ordena só as suas */
-function SugestoesPorPessoa() {
+export function SugestoesPorPessoa() {
   const { clube, sugeridos, membros, eu, recarregar } = useClube();
   const [ordem, setOrdem] = useState<string[] | null>(null);
   const [salvando, setSalvando] = useState(false);
@@ -199,7 +199,10 @@ function SugestoesPorPessoa() {
     .map((m) => {
       let livros = sugeridos.filter((l) => l.sugerido_por === m.usuario_id).sort(porPreferencia);
       // a ordem recém-tocada vale na tela enquanto o banco responde
-      if (m.usuario_id === eu && ordem) livros = [...livros].sort((a, b) => ordem.indexOf(a.id) - ordem.indexOf(b.id));
+      if (m.usuario_id === eu && ordem) {
+        const posicao = (id: string) => { const i = ordem.indexOf(id); return i < 0 ? Number.MAX_SAFE_INTEGER : i; };
+        livros = [...livros].sort((a, b) => posicao(a.id) - posicao(b.id) || porPreferencia(a, b));
+      }
       return { m, livros };
     })
     .filter((g) => g.livros.length);

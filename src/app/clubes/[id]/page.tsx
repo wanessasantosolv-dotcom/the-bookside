@@ -15,7 +15,7 @@ function PrimeirosPassos() {
   const passos: { feito: boolean; nome: string; href?: string; abrir?: () => void }[] = [
     { feito: (clube.metas as { sugestoesConfiguradas?: boolean } | null)?.sugestoesConfiguradas === true, nome: "Definir quantas sugestões cada pessoa pode fazer por mês", href: `/clubes/${clube.id}/ajustes#sugestoes-mensais` },
     { feito: membros.length > 1, nome: "Convidar pessoas", abrir: () => window.dispatchEvent(new Event(ABRIR_MEMBROS)) },
-    { feito: daqui.length > 0, nome: "Sugerir ou escolher o primeiro livro" },
+    { feito: daqui.length > 0, nome: "Sugerir ou escolher o primeiro livro", href: `/clubes/${clube.id}/escolhas` },
     ...(modoEncontro === "sempre" ? [{ feito: encontros.length > 0, nome: "Marcar o primeiro encontro" }] : []),
   ];
   if (passos.every((p) => p.feito) || daqui.some((l) => l.estado === "lido")) return null;
