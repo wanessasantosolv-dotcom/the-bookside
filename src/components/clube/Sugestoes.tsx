@@ -5,7 +5,7 @@ import { CapaAuto } from "@/components/CapaAuto";
 import { BuscarLivro } from "@/components/clube/BuscarLivro";
 import { nomeCurto, useClube } from "@/components/clube/Contexto";
 import { OrdemDoRodizio } from "@/components/clube/Fases";
-import { Estrela as Estrela7 } from "@/components/numeros/jornada/Pecas";
+import { Avatar } from "@/components/social/Pessoas";
 import { apagarLivroDoClube, ordenarMinhasSugestoes, porPreferencia, sugerir, trocarMinhaSugestao, type LivroDoClube } from "@/lib/clubes";
 import { tituloLimpo } from "@/lib/titulo-limpo";
 
@@ -80,6 +80,9 @@ export function ProximaLeituraDoRodizio() {
   const [aberto, setAberto] = useState(false);
   const [aba, setAba] = useState<"ordem" | "sugestoes">("ordem");
   const vez = rodizio.vez;
+  // a fila começa por quem está na vez
+  const inicio = Math.max(0, rodizio.ordem.findIndex((m) => m.usuario_id === vez?.usuario_id));
+  const fila = [...rodizio.ordem.slice(inicio), ...rodizio.ordem.slice(0, inicio)];
   const quem = !vez ? "" : nomeCurto(vez.pessoa.nome) || vez.pessoa.usuario || "alguém";
   const frase = !vez
     ? "veja a ordem de quem escolhe"
@@ -87,14 +90,22 @@ export function ProximaLeituraDoRodizio() {
       ? vez.usuario_id === eu ? "você escolhe depois" : `${quem} escolhe depois`
       : vez.usuario_id === eu ? "é a sua vez de escolher" : `é a vez de ${quem}`;
   return (
-    <div className="overflow-hidden rounded-[18px] border border-linha bg-creme-quente text-ameixa">
-      <button type="button" aria-expanded={aberto} onClick={() => setAberto((v) => !v)} className="flex min-h-[64px] w-full items-center gap-3.5 px-4 py-3 text-left">
-        <span aria-hidden className="grid size-10 flex-none place-items-center rounded-full bg-bordo text-creme"><Estrela7 className="size-4" /></span>
-        <span className="min-w-0 flex-1">
-          <span className="block text-[14px] font-semibold">próxima leitura</span>
-          <span className="mt-0.5 block truncate text-[12px] text-cinza">{frase}</span>
+    <div className={`overflow-hidden border border-linha bg-creme-quente text-ameixa ${aberto ? "rounded-[26px]" : "rounded-pill"}`}>
+      <button type="button" aria-expanded={aberto} onClick={() => setAberto((v) => !v)} className="flex min-h-[64px] w-full items-center gap-3 py-2.5 pr-3 pl-3 text-left">
+        <span aria-hidden className="flex flex-none -space-x-3">
+          {fila.slice(0, 4).map((m, i) => (
+            <span key={m.usuario_id} style={{ zIndex: 4 - i }} className={`relative rounded-full ring-2 ${i === 0 ? "ring-bordo" : "ring-creme-quente"}`}>
+              <Avatar pessoa={m.pessoa} tamanho={36} />
+            </span>
+          ))}
         </span>
-        <svg aria-hidden width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={`flex-none transition-transform motion-reduce:transition-none ${aberto ? "rotate-180" : ""}`}><path d="m6 9 6 6 6-6" /></svg>
+        <span className="min-w-0 flex-1">
+          <span className="font-revista block truncate text-[17px] leading-tight font-semibold">próxima leitura</span>
+          <span className="mt-0.5 block truncate text-[12px] font-semibold text-bordo">{frase}</span>
+        </span>
+        <span aria-hidden className="grid size-9 flex-none place-items-center rounded-full bg-rosa-fundo text-bordo">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className={`transition-transform motion-reduce:transition-none ${aberto ? "rotate-180" : ""}`}><path d="m6 9 6 6 6-6" /></svg>
+        </span>
       </button>
       {aberto ? (
         <div className="space-y-3 border-t border-linha px-4 pt-3 pb-4">
