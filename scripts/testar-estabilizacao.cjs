@@ -159,7 +159,7 @@ test("a sincronização isola rascunhos e não grava quando a leitura remota fal
   const { usePerfil } = require("../src/lib/perfil-store.ts");
   const chaves = new Map([
     ["bookside-perfil-dono", "conta-a"],
-    ["bookside-perfil-pendente", JSON.stringify({ usuario: "conta-a", em: "2025-01-01", campos: ["nome"] })],
+    ["bookside-perfil-pendente", JSON.stringify({ usuario: "conta-a", em: "2025-01-01", campos: ["nome", "descubraFechados"] })],
   ]);
   const storage = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
   Object.defineProperty(globalThis, "localStorage", { configurable: true, value: {
@@ -181,7 +181,7 @@ test("a sincronização isola rascunhos e não grava quando a leitura remota fal
       select: () => ({
         eq: (_campo, id) => ({
           maybeSingle: async () => falhar ? { error: { code: "offline" } } : {
-            data: { dados: { nome: id }, atualizado_em: "2025-02-01T00:00:00Z" },
+            data: { dados: { nome: id, descubraFechados: ["jornada"] }, atualizado_em: "2025-02-01T00:00:00Z" },
           },
         }),
       }),
@@ -189,9 +189,11 @@ test("a sincronização isola rascunhos e não grava quando a leitura remota fal
     }),
   };
   const { carregarPerfil, salvarPerfil, useNuvem } = require("../src/lib/nuvem.ts");
-  usePerfil.setState({ nome: "rascunho da conta A" });
+  usePerfil.setState({ nome: "rascunho da conta A", descubraFechados: ["foco"] });
   await carregarPerfil({ id: "conta-b" });
   assert.equal(usePerfil.getState().nome, "conta-b");
+  assert.deepEqual(usePerfil.getState().descubraFechados, ["jornada"]);
+  assert.deepEqual(JSON.parse(chaves.get("bookside-perfil-anterior-conta-a")).dados.descubraFechados, ["foco"]);
   assert.equal(JSON.parse(chaves.get("bookside-perfil-anterior-conta-a")).dados.nome, "rascunho da conta A");
   assert.equal(chaves.get("bookside-perfil-dono"), "conta-b");
   falhar = true;

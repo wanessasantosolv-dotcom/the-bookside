@@ -256,6 +256,8 @@ export type Perfil = {
   /** já viu o passo a passo mostrando onde fica cada coisa no app */
   tourVisto: boolean;
   primeirosPassosDispensados?: boolean;
+  /** cards da vitrine de novidades dispensados nesta conta, em todos os aparelhos */
+  descubraFechados?: string[];
   /** última vez que abriu as novidades (para marcar o que é novo) */
   novidadesVistasEm: string | null;
   /** as edições fechadas do The Bookside Journal ("2026-11" → edição) */
@@ -402,6 +404,7 @@ export const perfilInicial: Perfil = {
   formatos: [],
   tourVisto: false,
   primeirosPassosDispensados: false,
+  descubraFechados: [],
   novidadesVistasEm: null,
   edicoes: {},
   resenhaFixada: null,

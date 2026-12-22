@@ -287,3 +287,17 @@ test("todas as categorias produzem valores finitos, fontes válidas e critérios
     assert.ok(n.valor>=0&&n.valor<=n.alvo,n.id);
   }
 });
+
+test("cards dispensados da mesma conta não ressurgem ao juntar dois aparelhos", () => {
+  const campos = ["descubraFechados", "nome"];
+  const remoto = { descubraFechados: ["foco", "jornada"], nome: "na nuvem" };
+  const local = { descubraFechados: ["caderno", "foco"], nome: "neste aparelho" };
+  for (const mudados of [[], ["descubraFechados"]]) {
+    const resultado = mesclarPerfis(remoto, local, new Set(mudados), campos);
+    assert.deepEqual(resultado.descubraFechados, ["caderno", "foco", "jornada"]);
+    assert.equal(resultado.nome, "na nuvem");
+  }
+  assert.deepEqual(mesclarPerfis({}, local, new Set(), campos).descubraFechados, ["caderno", "foco"]);
+  assert.deepEqual(mesclarPerfis(remoto, {}, new Set(), campos).descubraFechados, ["foco", "jornada"]);
+  assert.deepEqual(mesclarPerfis({descubraFechados: "inválido"}, {descubraFechados: [null, "foco", 8]}, new Set(), campos).descubraFechados, ["foco"]);
+});

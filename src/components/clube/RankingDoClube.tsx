@@ -6,7 +6,8 @@ import { useState } from "react";
 import { useDadosDoClube } from "@/components/clube/Conquistas";
 import { nomeCurto, useClube } from "@/components/clube/Contexto";
 import { useFontesDoRanking } from "@/components/clube/dadosDoRanking";
-import { calcularPlacar, REGRAS, type Periodo } from "@/components/clube/pontos";
+import { calcularPlacar, type Periodo } from "@/components/clube/pontos";
+import { RegrasDoRanking } from "@/components/clube/RegrasDoRanking";
 import { Avatar } from "@/components/social/Pessoas";
 
 /** Ranking do clube: a corrida de cometas, por semana, mês ou ano. */
@@ -127,28 +128,7 @@ export function RankingDoClube() {
         </section>
       ) : null}
 
-      {/* como ganhar pontos */}
-      <section aria-label="como ganhar pontos" className="mt-4">
-        <h2 className="px-1 font-revista text-[18px] text-ameixa">como ganhar pontos</h2>
-        <div className="mt-3 grid gap-3 sm:grid-cols-2">
-          {REGRAS.map((grupo) => (
-            <div key={grupo.titulo} className="rounded-[20px] border border-linha bg-creme-quente p-4">
-              <p className="text-[11px] font-bold tracking-[.14em] text-bordo uppercase">{grupo.titulo}</p>
-              <ul className="mt-2.5 space-y-2">
-                {grupo.itens.map(([texto, pontos, limite]) => (
-                  <li key={texto} className="flex items-start justify-between gap-3 text-[13.5px] leading-snug text-tinta">
-                    <span className="min-w-0">
-                      {texto}
-                      {limite ? <span className="block text-[11.5px] text-cinza">{limite}</span> : null}
-                    </span>
-                    <span className="flex-none rounded-pill bg-bordo px-2.5 py-0.5 font-revista text-[13px] text-creme tabular-nums">+{pontos}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
-      </section>
+      <RegrasDoRanking />
     </section>
   );
 }

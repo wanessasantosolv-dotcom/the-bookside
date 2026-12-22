@@ -11,7 +11,9 @@ import { meusDesafios, prazoDoDesafio } from "@/lib/desafios";
 import { useConsulta, useMeuId } from "@/lib/social";
 import { EstanteDeCasa } from "@/components/estantes/EstanteDeCasa";
 
-const CHAVE = "bookside-descubra-fechados";
+import { useHidratado } from "@/components/PerfilHidratacao";
+import { useNuvem } from "@/lib/nuvem";
+import { unirDescubraFechados } from "@/lib/descubra-fechados";
 const VERSOS = [0, 1, 2];
 
 type Item = { id: string; href: string; titulo: string; texto: string; cta: string; fundo: string; claro?: boolean; cartaRevelada?: boolean; arte: ReactNode };
@@ -317,16 +319,16 @@ export function Descubra({ className = "" }: { className?: string }) {
     (d) => prazoDoDesafio(d) !== "cancelado" && prazoDoDesafio(d) !== "encerrado" && !d.meuParticipante?.concluido_em,
   );
   const semDesafioAtivo = meusAtivos !== undefined && meusAtivos.length === 0;
-  const [fechados, setFechados] = useState<string[] | null>(null);
+  const hidratado = useHidratado();
+  const carregandoConta = useNuvem(s => s.estado === "carregando");
+  const fechados = usePerfil(s => s.descubraFechados);
   const faixa = useRef<HTMLUListElement>(null);
   const [pode, setPode] = useState({ e: false, d: false });
   const medir = () => { const el = faixa.current; if (!el) return; const e = el.scrollLeft > 8, d = el.scrollLeft + el.clientWidth < el.scrollWidth - 8; setPode((o) => (o.e === e && o.d === d ? o : { e, d })); };
   useEffect(() => { medir(); window.addEventListener("resize", medir); return () => window.removeEventListener("resize", medir); });
   const rolar = (dir: 1 | -1) => faixa.current?.scrollBy({ left: dir * 346, behavior: "smooth" });
-  useEffect(() => {
-    try { setFechados(JSON.parse(localStorage.getItem(CHAVE) ?? "[]")); } catch { setFechados([]); }
-  }, []);
-  if (fechados === null) return null;
+  // Não mostra cards antes de saber quais esta conta dispensou.
+  if (!hidratado || carregandoConta) return null;
   const minhaCarta = cartaEmExibicao(cartaSalva?.carta, resultadoCarta);
   const arquetipo = minhaCarta ? CATALOGO[minhaCarta] : undefined;
   const carta: Item = fezTeste && arquetipo && minhaCarta ? {
@@ -341,14 +343,14 @@ export function Descubra({ className = "" }: { className?: string }) {
   const poucos = livros.length < 4;
   // claros e escuros se alternam, e cores parecidas (o azul da jornada e o índigo do ritmo, os vinhos) ficam longe
   const ORDEM = ["importar", "carta", "foco", "jornada", "comunidade", "livreiro", "caderno", "dica", "ritmo", "exemplar", "publica", "desafios", "juntos"];
+  const dispensados = new Set(unirDescubraFechados(fechados));
   const lista = [...(poucos ? [IMPORTAR] : []), carta, ...ITENS, itemDica(), RITMO, ...(semDesafioAtivo ? [DESAFIOS] : [])]
-    .filter((i) => !fechados.includes(i.id))
+    .filter((i) => !dispensados.has(i.id))
     .sort((x, y) => (ORDEM.indexOf(x.id) + 1 || 99) - (ORDEM.indexOf(y.id) + 1 || 99));
   if (!lista.length) return null;
   const fechar = (id: string) => {
-    const novo = [...fechados, id];
-    setFechados(novo);
-    try { localStorage.setItem(CHAVE, JSON.stringify(novo)); } catch { /* sem armazenamento */ }
+    const perfil = usePerfil.getState();
+    perfil.atualizar({ descubraFechados: unirDescubraFechados(perfil.descubraFechados, [id]) });
   };
   return (
     <section aria-label="descubra o bookside" className={className}>

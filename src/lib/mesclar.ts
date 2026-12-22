@@ -1,3 +1,4 @@
+import { unirDescubraFechados } from "@/lib/descubra-fechados";
 import type { LivroSalvo, Perfil } from "@/lib/perfil-store";
 
 /**
@@ -17,10 +18,13 @@ export function mesclarPerfis(
 ): Partial<Perfil> {
   const saida: Partial<Perfil> = {};
   for (const k of campos) {
-    if (k === "livros" || k === "removidos" || k === "selosLiterarios") continue;
+    if (k === "livros" || k === "removidos" || k === "selosLiterarios" || k === "descubraFechados") continue;
     const v = mudadosAqui.has(k) || !(k in remoto) ? local[k] : remoto[k];
     (saida as Record<string, unknown>)[k] = v;
   }
+
+  // Dois aparelhos podem dispensar cards diferentes antes de sincronizar.
+  if (campos.includes("descubraFechados")) saida.descubraFechados = unirDescubraFechados(remoto.descubraFechados, local.descubraFechados);
 
   const selos = { ...remoto.selosLiterarios };
   for (const [id, selo] of Object.entries(local.selosLiterarios ?? {})) {

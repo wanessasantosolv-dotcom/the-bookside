@@ -123,3 +123,20 @@ test("conquistas e ranking aparecem juntos na aba clube, com links antigos prese
   assert.match(html, /id="ranking"/);
   await assert.rejects(() => RankingPage({params: Promise.resolve({id:"clube"})}), /redirect:\/clubes\/clube\/jornada#ranking/);
 });
+
+test("regras de pontos ficam recolhidas e mantêm todos os valores e limites", () => {
+  const { RegrasDoRanking } = require("../src/components/clube/RegrasDoRanking.tsx");
+  const { REGRAS } = require("../src/components/clube/pontos.ts");
+  const html = render(RegrasDoRanking);
+  assert.match(html, /^<details[^>]*>/);
+  assert.doesNotMatch(html, /^<details[^>]*\bopen\b/);
+  assert.match(html, /<summary[^>]*>como ganhar pontos/);
+  for (const grupo of REGRAS) {
+    assert.ok(html.includes(grupo.titulo));
+    for (const [texto, pontos, limite] of grupo.itens) {
+      assert.ok(html.includes(texto));
+      assert.ok(html.includes("+" + pontos));
+      if (limite) assert.ok(html.includes(limite));
+    }
+  }
+});
