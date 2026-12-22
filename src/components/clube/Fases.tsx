@@ -241,40 +241,6 @@ export function OrdemDoRodizio({ titulo, compacto }: { titulo?: string; compacto
   );
 }
 
-/**
- * Quem escolhe depois, num cartão de descoberta (como o dos desafios): os
- * próximos livros ficam virados até a pessoa tocar.
- */
-export function ProximasDoRodizio() {
-  const { jeito, rodizio, eu } = useClube();
-  const [aberto, setAberto] = useState(false);
-  if (jeito !== "rodizio" || rodizio.ordem.length < 2) return null;
-  const vez = rodizio.vez;
-  const quem = !vez ? "" : nomeCurto(vez.pessoa.nome) || vez.pessoa.usuario || "alguém";
-  const frase = !vez
-    ? "veja a ordem de quem escolhe"
-    : rodizio.lendo
-      ? vez.usuario_id === eu ? "você escolhe depois" : `${quem} escolhe depois`
-      : vez.usuario_id === eu ? "é a sua vez de escolher" : `é a vez de ${quem}`;
-  return (
-    <section aria-label="próximas leituras" className="overflow-hidden rounded-[18px] border border-linha bg-creme-quente text-ameixa">
-      <button type="button" aria-expanded={aberto} onClick={() => setAberto((v) => !v)} className="flex min-h-[60px] w-full items-center gap-3.5 px-4 py-3 text-left">
-        <span aria-hidden className="grid size-10 flex-none place-items-center rounded-full bg-bordo text-[15px] font-bold text-creme">?</span>
-        <span className="min-w-0 flex-1">
-          <span className="block text-[14px] font-semibold text-ameixa">descubra a próxima leitura</span>
-          <span className="mt-0.5 block truncate text-[12px] text-cinza">{frase}</span>
-        </span>
-        <svg aria-hidden width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={`flex-none ${aberto ? "rotate-180" : ""}`}><path d="m6 9 6 6 6-6" /></svg>
-      </button>
-      {aberto ? (
-        <div className="mx-3 mb-3 rounded-[14px] bg-creme px-3 pb-1 text-ameixa">
-          <OrdemDoRodizio />
-        </div>
-      ) : null}
-    </section>
-  );
-}
-
 // ───────── 1 · escolher ─────────
 
 /** na votação o clube passa por três telas: sugerir, votar e o resultado */

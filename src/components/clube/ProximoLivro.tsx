@@ -4,7 +4,8 @@ import { useState } from "react";
 import { CapaAuto } from "@/components/CapaAuto";
 import { BuscarLivro } from "@/components/clube/BuscarLivro";
 import { nomeCurto, useClube } from "@/components/clube/Contexto";
-import { ProximasDoRodizio } from "@/components/clube/Fases";
+import { OrdemDoRodizio } from "@/components/clube/Fases";
+import { SugerirLivro, SugestoesPorPessoa } from "@/components/clube/Sugestoes";
 import { Titulo } from "@/components/ui/Titulo";
 import { sugerir, votar, type LivroDoClube } from "@/lib/clubes";
 import { tituloLimpo } from "@/lib/titulo-limpo";
@@ -16,8 +17,12 @@ export function ProximoLivro() {
   const [erro, setErro] = useState(false);
   if (jeito === "rodizio")
     return (
-      <section id="proximo" className="mt-3 scroll-mt-24">
-        <ProximasDoRodizio />
+      <section id="proximo" aria-label="o próximo livro" className="mt-3 scroll-mt-24 space-y-3">
+        <div className="rounded-[18px] border border-linha bg-creme-quente px-4 py-3">
+          <OrdemDoRodizio titulo="Ordem do clube" />
+        </div>
+        <SugestoesPorPessoa />
+        <SugerirLivro />
       </section>
     );
   // com a data da votação vencida, quem organiza começa o mais votado e ninguém mais vota

@@ -152,6 +152,8 @@ export type LivroDoClube = {
   iniciado_em: string | null;
   encerrado_em: string | null;
   criado_em: string;
+  /** ordem de preferência entre as sugestões da própria pessoa (só existe depois do SQL de 2026-12-22) */
+  preferencia?: number | null;
   votos: { usuario_id: string }[];
   /** fichas de antes do app (da revista do clube), de quem ainda não escreveu a ficha aqui */
   fichas_antigas?: FichaAntiga[] | null;
@@ -514,6 +516,15 @@ export async function sugerir(
       sugerido_por: eu,
       estado: "sugerido",
     });
+  if (error) throw error;
+}
+
+/** as sugestões de uma pessoa na ordem que ela prefere; as ainda sem ordem vêm depois, da mais antiga à mais nova */
+export const porPreferencia = (a: LivroDoClube, b: LivroDoClube) =>
+  (a.preferencia ?? Number.MAX_SAFE_INTEGER) - (b.preferencia ?? Number.MAX_SAFE_INTEGER) || a.criado_em.localeCompare(b.criado_em);
+
+export async function ordenarMinhasSugestoes(clubeId: string, ids: string[]) {
+  const { error } = await db().rpc("ordenar_minhas_sugestoes", { p_clube: clubeId, p_ids: ids });
   if (error) throw error;
 }
 

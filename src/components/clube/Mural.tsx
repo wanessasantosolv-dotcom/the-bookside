@@ -3,6 +3,7 @@
 import { CampoComMencoes } from "@/components/comunidade/Mencoes";
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { BlocoDaFase } from "@/components/clube/BlocoDaFase";
+import { SugerirNaLeitura } from "@/components/clube/Sugestoes";
 import { useClube } from "@/components/clube/Contexto";
 import { EncontroEmDestaque } from "@/components/clube/Fases";
 import { ListaDeMensagens } from "@/components/clube/Mensagem";
@@ -94,6 +95,7 @@ export function Mural({ children }: { children?: ReactNode }) {
       <div className="overflow-hidden rounded-[24px] border border-linha bg-creme-quente lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <div className="min-w-0 lg:flex lg:flex-col lg:border-r lg:border-linha lg:[&>section]:flex-1 lg:[&>section]:border-b-0">
           <BlocoDaFase junto marcos={mensagens?.length && marcos && marcos.livro === livroAtual ? marcos.itens : []} aoMarco={escolherMarco} />
+          <SugerirNaLeitura />
         </div>
         <section id="conversa-leitura" aria-label="recados" className="scroll-mt-24 min-w-0 px-3.5 pt-4 pb-3.5 lg:flex lg:flex-col lg:px-5">
           <h2 className="font-revista text-ameixa">{lendo ? "a conversa dessa leitura" : "nossa conversa"}</h2>

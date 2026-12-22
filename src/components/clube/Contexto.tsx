@@ -9,6 +9,7 @@ import {
   livrosDoClube,
   membrosDe,
   organiza,
+  porPreferencia,
   progressoDe,
   sincronizarMinhaEstante,
   tirarImagensDoClube,
@@ -44,7 +45,7 @@ export const jeitoDe = (c: Pick<Clube, "escolha">): Jeito => (c.escolha === "vot
 /**
  * Rodízio: uma pessoa por vez escolhe o livro, numa ordem que o clube combina
  * (metas.rodizio, os ids na ordem; quem entrou depois vai para o fim). A escolha
- * de cada pessoa é a sugestão mais antiga dela, então dá para saber os próximos.
+ * de cada pessoa é a primeira sugestão na ordem de preferência dela, então dá para saber os próximos.
  */
 export type Rodizio = { ordem: Membro[]; vez: Membro | null; lendo: Membro | null; escolhas: Map<string, LivroDoClube> };
 export function rodizioDe(c: Pick<Clube, "metas">, membros: Membro[], livros: LivroDoClube[]): Rodizio {
@@ -56,7 +57,7 @@ export function rodizioDe(c: Pick<Clube, "metas">, membros: Membro[], livros: Li
     .sort((a, b) => (b.iniciado_em ?? b.criado_em).localeCompare(a.iniciado_em ?? a.criado_em))[0];
   const i = ultima ? ordem.findIndex((m) => m.usuario_id === ultima.sugerido_por) : -1;
   const escolhas = new Map<string, LivroDoClube>();
-  for (const l of [...livros].filter((x) => x.estado === "sugerido").sort((a, b) => a.criado_em.localeCompare(b.criado_em)))
+  for (const l of livros.filter((x) => x.estado === "sugerido").sort(porPreferencia))
     if (l.sugerido_por && !escolhas.has(l.sugerido_por)) escolhas.set(l.sugerido_por, l);
   return {
     ordem,
