@@ -655,11 +655,11 @@ html[data-modo="escuro"] .tokens-app {
   to { transform: none; opacity: 1; }
 }
 
-/* o nome do clube sai na letra do tema (sem tema, a serifada do app) */
+/* O nome do clube usa a fonte de interface do Bookside; a letra dos selos é independente. */
 .nome-do-clube {
-  font-family: var(--club-heading-font, var(--font-fraunces), Georgia, serif);
-  font-weight: var(--club-heading-weight, 500);
-  font-style: var(--club-heading-style, normal);
+  font-family: var(--font-texto);
+  font-weight: 600;
+  font-style: normal;
   letter-spacing: -.01em;
 }
 
@@ -694,6 +694,19 @@ html[data-modo="escuro"] img[src*="/brand/wordmark-"]:not([data-fixa]) {
   font-weight: 500;
   font-style: normal;
   letter-spacing: -.025em;
+}
+
+/* Interface dos clubes: a mesma família da jornada. Fraunces apenas nos
+   destaques editoriais explícitos; SVGs, selos e artes exportadas não mudam. */
+.clube-interface :is(h1,h2,h3,h4,p,span,dd,dt,button,a,input).font-revista:not([data-arte] *),
+.clube-interface :is(h1,h2,h3,h4,p,span,dd,dt,button,a,input).font-display:not([data-arte] *) {
+  font-family: var(--font-texto);
+  font-style: normal;
+}
+.clube-interface :is(h1,h2,h3,h4,p):not([data-arte] *) > em {
+  font-family: var(--font-accent);
+  font-style: italic;
+  font-weight: 400;
 }
 
 /* telas que precisam do espaço do botão + (ex.: compartilhar) */

@@ -5,7 +5,6 @@ import { CapaAuto } from "@/components/CapaAuto";
 import { BuscarLivro } from "@/components/clube/BuscarLivro";
 import { nomeCurto, useClube } from "@/components/clube/Contexto";
 import { OrdemDoRodizio } from "@/components/clube/Fases";
-import { Avatar } from "@/components/social/Pessoas";
 import { apagarLivroDoClube, ordenarMinhasSugestoes, porPreferencia, sugerir, trocarMinhaSugestao, type LivroDoClube } from "@/lib/clubes";
 import { tituloLimpo } from "@/lib/titulo-limpo";
 
@@ -80,31 +79,24 @@ export function ProximaLeituraDoRodizio() {
   const [aberto, setAberto] = useState(false);
   const [aba, setAba] = useState<"ordem" | "sugestoes">("ordem");
   const vez = rodizio.vez;
-  // a fila começa por quem está na vez
-  const inicio = Math.max(0, rodizio.ordem.findIndex((m) => m.usuario_id === vez?.usuario_id));
-  const fila = [...rodizio.ordem.slice(inicio), ...rodizio.ordem.slice(0, inicio)];
   const quem = !vez ? "" : nomeCurto(vez.pessoa.nome) || vez.pessoa.usuario || "alguém";
   const frase = !vez
     ? "veja a ordem de quem escolhe"
     : rodizio.lendo
-      ? vez.usuario_id === eu ? "você escolhe depois" : `${quem} escolhe depois`
-      : vez.usuario_id === eu ? "é a sua vez de escolher" : `é a vez de ${quem}`;
+      ? vez.usuario_id === eu ? "você escolhe a próxima" : `${quem} escolhe a próxima`
+      : vez.usuario_id === eu ? "é a sua vez de escolher" : `é a vez de ${quem} escolher`;
   return (
-    <div className={`overflow-hidden border border-linha bg-creme-quente text-ameixa ${aberto ? "rounded-[26px]" : "rounded-pill"}`}>
-      <button type="button" aria-expanded={aberto} onClick={() => setAberto((v) => !v)} className="flex min-h-[64px] w-full items-center gap-3 py-2.5 pr-3 pl-3 text-left">
-        <span aria-hidden className="flex flex-none -space-x-3">
-          {fila.slice(0, 4).map((m, i) => (
-            <span key={m.usuario_id} style={{ zIndex: 4 - i }} className={`relative rounded-full ring-2 ${i === 0 ? "ring-bordo" : "ring-creme-quente"}`}>
-              <Avatar pessoa={m.pessoa} tamanho={36} />
-            </span>
-          ))}
+    <div className="overflow-hidden rounded-[18px] border border-linha bg-creme-quente text-ameixa">
+      <button type="button" aria-expanded={aberto} onClick={() => setAberto((v) => !v)} className="flex min-h-[76px] w-full items-center gap-3 px-3.5 py-3 text-left transition-colors hover:bg-rosa-fundo focus-visible:outline-offset-[-3px] sm:px-4">
+        <span aria-hidden className="grid size-12 flex-none place-items-center rounded-[12px] bg-bordo text-creme">
+          <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.55" strokeLinecap="round" strokeLinejoin="round"><path d="M12 6C9 4.1 6 4.2 3.5 5v13.5c2.7-.8 5.8-.7 8.5 1.2 2.7-1.9 5.8-2 8.5-1.2V5C18 4.2 15 4.1 12 6Zm0 0v13.7"/><path d="M7 8.5h1.5m7 0H17"/></svg>
         </span>
         <span className="min-w-0 flex-1">
-          <span className="font-revista block truncate text-[17px] leading-tight font-semibold">próxima leitura</span>
-          <span className="mt-0.5 block truncate text-[12px] font-semibold text-bordo">{frase}</span>
+          <span className="block font-sans text-[16px] font-semibold leading-tight text-bordo">próxima leitura</span>
+          <span className="mt-1 block text-[13px] leading-snug text-cinza [overflow-wrap:anywhere]">{frase}</span>
         </span>
-        <span aria-hidden className="grid size-9 flex-none place-items-center rounded-full bg-rosa-fundo text-bordo">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className={`transition-transform motion-reduce:transition-none ${aberto ? "rotate-180" : ""}`}><path d="m6 9 6 6 6-6" /></svg>
+        <span aria-hidden className="grid size-9 flex-none place-items-center rounded-full text-bordo">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className={`transition-transform motion-reduce:transition-none ${aberto ? "rotate-180" : ""}`}><path d="m6 9 6 6 6-6" /></svg>
         </span>
       </button>
       {aberto ? (

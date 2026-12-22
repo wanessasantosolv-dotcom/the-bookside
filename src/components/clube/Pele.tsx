@@ -18,7 +18,7 @@ export function PeleDoClube({ children }: { children: ReactNode }) {
   const estilo = useMemo(() => estiloDaIdentidade(ident, escuro), [ident, escuro]);
   useEffect(() => guardarIdentidadeEmCache(clube.id, ident), [clube.id, ident]);
   return (
-    <div style={estilo} className="flex min-w-0 flex-1 flex-col bg-transparent text-ameixa">
+    <div style={estilo} className="clube-interface flex min-w-0 flex-1 flex-col bg-transparent text-ameixa">
       {children}
     </div>
   );
