@@ -91,7 +91,7 @@ export function Mural({ children }: { children?: ReactNode }) {
     // um cartão só: no computador o livro fica de um lado e a conversa do outro; no celular, um embaixo do outro
     <div className="mx-auto mt-3 w-full min-w-0 space-y-3 lg:mt-5">
       {destaque ? <EncontroEmDestaque e={destaque} /> : null}
-      <div className="overflow-hidden rounded-[24px] bg-creme-quente lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+      <div className="overflow-hidden rounded-[24px] border border-linha bg-creme-quente lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <div className="min-w-0 lg:flex lg:flex-col lg:border-r lg:border-linha lg:[&>section]:flex-1 lg:[&>section]:border-b-0">
           <BlocoDaFase junto marcos={mensagens?.length && marcos && marcos.livro === livroAtual ? marcos.itens : []} aoMarco={escolherMarco} />
         </div>

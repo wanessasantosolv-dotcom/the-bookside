@@ -627,24 +627,31 @@ export function verificarContraste(p: Paleta): Alerta[] {
 /* ───────── tokens ───────── */
 /** fundo, cartões e texto de dentro do clube: os mesmos do resto do app (globals.css), em qualquer tema */
 export const NEUTROS_DO_CLUBE = {
-  "--color-creme": "#f4f3ef",
-  "--color-jornal": "#f4f3ef",
-  "--color-mesa": "#e9e9e3",
-  "--color-papel": "#ebeae3",
-  "--color-creme-quente": "#fffefa",
+  // Herdar o papel da página evita uma segunda faixa de fundo no desktop.
+  "--color-creme": "inherit",
+  "--color-jornal": "inherit",
+  "--color-mesa": "inherit",
+  "--color-papel": "inherit",
+  "--color-creme-quente": "inherit",
+  "--color-linha": "inherit",
+  "--color-fio": "inherit",
+  "--color-bege": "inherit",
   "--color-ameixa": "#272725",
   "--color-tinta": "#272725",
   "--color-tinta-suave": "#51534d",
   "--color-cinza": "#64665f",
   "--color-grafite": "#64665f",
-  "--color-linha": "#deded6",
-  "--color-fio": "#deded6",
-  "--color-bege": "#c6c7bd",
-  "--club-estrela": "#ECAABB",
-  color: "#272725",
+  color: "var(--color-ameixa)",
 } as CSSProperties;
 
-
+const NEUTROS_NOTURNOS_DO_CLUBE = {
+  ...NEUTROS_DO_CLUBE,
+  "--color-ameixa": "inherit",
+  "--color-tinta": "inherit",
+  "--color-tinta-suave": "inherit",
+  "--color-cinza": "inherit",
+  "--color-grafite": "inherit",
+} as CSSProperties;
 
 const LETRA_DO_NOME = "var(--font-fraunces), Georgia, serif";
 
@@ -655,7 +662,11 @@ export function estiloDaIdentidade(id: Identidade | null, modoEscuro = modoEscur
     const v = modoEscuro ? tema.escuro : tema.claro;
     return {
       ...tokensDoTema(tema, modoEscuro),
-      "--club-claro": v.superficie,
+      ...(modoEscuro ? NEUTROS_NOTURNOS_DO_CLUBE : NEUTROS_DO_CLUBE),
+      // A identidade aparece nos detalhes, não no papel ou nos cartões de conteúdo.
+      "--color-rosa-fundo": `color-mix(in srgb, ${v.primaria} 7%, var(--color-creme))`,
+      "--color-rosa-claro": `color-mix(in srgb, ${v.acento} 24%, var(--color-creme))`,
+      "--club-claro": `color-mix(in srgb, ${modoEscuro ? v.primaria : v.acento} ${modoEscuro ? 14 : 28}%, var(--color-creme))`,
       "--club-primary": v.primaria,
       "--club-progress-fill": v.primaria,
       "--club-chart-1": v.primaria,
@@ -663,21 +674,21 @@ export function estiloDaIdentidade(id: Identidade | null, modoEscuro = modoEscur
       "--club-heading-font": LETRA_DO_NOME,
       "--club-heading-weight": "500",
       "--club-heading-style": "normal",
-      color: v.texto,
+      color: "var(--color-ameixa)",
     } as CSSProperties;
   }
   const c = CORES_ESCOLHA.find((x) => x.id === id?.cor) ?? CORES_ESCOLHA[0];
   const forte = modoEscuro ? c.noite : c.forte;
   const clara = modoEscuro ? c.escura : c.clara;
   return {
-    ...(modoEscuro ? {} : NEUTROS_DO_CLUBE),
+    ...(modoEscuro ? NEUTROS_NOTURNOS_DO_CLUBE : NEUTROS_DO_CLUBE),
     "--color-bordo": forte,
     "--color-bordo-suave": forte,
     "--color-bordo-escuro": forte,
     "--color-vinho": forte,
     "--color-rosa-antigo": forte,
-    "--color-rosa-fundo": clara,
-    "--color-rosa-claro": clara,
+    "--color-rosa-fundo": `color-mix(in srgb, ${forte} 7%, var(--color-creme))`,
+    "--color-rosa-claro": `color-mix(in srgb, ${clara} 55%, var(--color-creme))`,
     "--club-claro": clara,
     "--club-primary": forte,
     "--club-progress-fill": forte,
