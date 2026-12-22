@@ -557,6 +557,11 @@ export async function apagarLivroDoClube(id: string) {
   if (error) throw error;
 }
 
+export async function trocarMinhaSugestao(id: string, livro: LivroDoClube["livro"]) {
+  const { data, error } = await db().rpc("trocar_minha_sugestao", { p_id: id, p_livro: livro });
+  if (error || !data) throw error ?? new Error("sugestão não encontrada");
+}
+
 export async function votar(livroId: string, sim: boolean) {
   const eu = meuId();
   if (!eu) return;

@@ -26,3 +26,28 @@ $$;
 
 revoke all on function public.ordenar_minhas_sugestoes(uuid, uuid[]) from public, anon;
 grant execute on function public.ordenar_minhas_sugestoes(uuid, uuid[]) to authenticated;
+
+-- trocar o livro de uma indicação própria (mantém o lugar dela na ordem).
+-- excluir já é permitido pela regra "apagar sugestão".
+create or replace function public.trocar_minha_sugestao(p_id uuid, p_livro jsonb)
+returns boolean
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if auth.uid() is null or coalesce(p_livro->>'titulo', '') = '' then
+    return false;
+  end if;
+  update public.clube_livros
+     set livro = p_livro
+   where id = p_id
+     and sugerido_por = auth.uid()
+     and estado = 'sugerido'
+     and public.e_membro(clube_id);
+  return found;
+end;
+$$;
+
+revoke all on function public.trocar_minha_sugestao(uuid, jsonb) from public, anon;
+grant execute on function public.trocar_minha_sugestao(uuid, jsonb) to authenticated;
