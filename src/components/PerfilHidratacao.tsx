@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useSyncExternalStore } from "react";
+import { falhaLeituraPerfil } from "@/lib/perfil-storage";
 import { virarAnoDaMeta } from "@/lib/meta-anual";
 import { iniciarAnosDePublicacao } from "@/lib/anos-de-publicacao";
 import { iniciarCapas } from "@/lib/catalogo";
@@ -40,6 +41,10 @@ export function PerfilHidratacao() {
     // primeiro o que está no navegador; depois a nuvem (se houver conta) por cima
     void Promise.resolve(usePerfil.persist.rehydrate()).then(() => {
       if (!ativo) return;
+      if (falhaLeituraPerfil()) {
+        useNuvem.setState({ estado: "erro", erro: "não conseguimos abrir os dados salvos neste aparelho. recarregue a página." });
+        return;
+      }
       virarAnoDaMeta();
       // depois que a nuvem chega (e em cada volta ao app), confere a virada do ano de novo
       const conferirAno = () => { if (document.visibilityState === "visible") virarAnoDaMeta(); };

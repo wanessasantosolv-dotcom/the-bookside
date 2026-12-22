@@ -10,6 +10,7 @@ import { livroNaEstante } from "@/lib/identidade-livro";
 import { celebrar, celebrarAndamento, celebrarTermino } from "@/lib/celebrar";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
+import { armazenamentoPerfil } from "@/lib/perfil-storage";
 
 /**
  * Estado do perfil criado no onboarding.
@@ -583,7 +584,7 @@ export const usePerfil = create<Perfil & Acoes>()(
     }),
     {
       name: "bookside-perfil",
-      storage: createJSONStorage(() => localStorage),
+      storage: createJSONStorage(() => armazenamentoPerfil),
       skipHydration: true, // carregado por <PerfilHidratacao /> depois de montar
     },
   ),

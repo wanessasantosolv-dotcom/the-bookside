@@ -7,6 +7,7 @@ import { create } from "zustand";
 import { perfilInicial, usePerfil, type Perfil } from "@/lib/perfil-store";
 import { mesclarPerfis } from "@/lib/mesclar";
 import { supabase } from "@/lib/supabase";
+import { PERFIL_LOCAL_GRAVADO } from "@/lib/perfil-storage";
 
 /**
  * Sincronização do perfil com o Supabase.
@@ -64,34 +65,42 @@ function vincularPerfil(id: string) {
 
 const contaAtual = (id: string) => useNuvem.getState().usuario?.id === id;
 type Pendente = { usuario: string | null; em: string; campos: string[] };
+let pendenteSemEspaco: Pendente | null = null;
 function pendente(): Pendente | null {
   try {
     const p = JSON.parse(localStorage.getItem(PENDENTE) ?? "null");
+    if (pendenteSemEspaco && (!p || p.em <= pendenteSemEspaco.em)) return pendenteSemEspaco;
     return p ? { campos: [], ...p } : null;
   } catch {
-    return null;
+    return pendenteSemEspaco;
   }
+}
+function persistirPendente() {
+  if (!pendenteSemEspaco) return;
+  try {
+    localStorage.setItem(PENDENTE, JSON.stringify(pendenteSemEspaco));
+    pendenteSemEspaco = null;
+  } catch { /* tenta novamente quando o perfil liberar espaço */ }
 }
 function marcarPendente(usuarioId: string | null, campos: string[]) {
-  try {
-    const anterior = pendente();
-    const antes = anterior?.usuario === usuarioId ? anterior : null;
-    localStorage.setItem(
-      PENDENTE,
-      JSON.stringify({
-        usuario: usuarioId,
-        em: new Date().toISOString(),
-        campos: [...new Set([...(antes?.campos ?? []), ...campos])],
-      }),
-    );
-  } catch {
-    /* sem armazenamento: segue sem a proteção */
-  }
+  const anterior = pendente();
+  const antes = anterior?.usuario === usuarioId ? anterior : null;
+  pendenteSemEspaco = {
+    usuario: usuarioId,
+    em: new Date().toISOString(),
+    campos: [...new Set([...(antes?.campos ?? []), ...campos])],
+  };
+  persistirPendente();
 }
+function removerPendente() {
+  pendenteSemEspaco = null;
+  localStorage.removeItem(PENDENTE);
+}
+
 function limparPendente(desde: string) {
   try {
     // só limpa se nada mudou enquanto salvava
-    if (pendente()?.em === desde) localStorage.removeItem(PENDENTE);
+    if (pendente()?.em === desde) removerPendente();
   } catch {
     /* nada */
   }
@@ -292,8 +301,8 @@ export async function carregarPerfil(user: User): Promise<Perfil> {
         localStorage.setItem(`bookside-perfil-anterior-${dono}`, JSON.stringify({
           dados: dadosDoStore(), pendente: local,
         }));
-        localStorage.removeItem(PENDENTE);
-      } else if (local) localStorage.removeItem(PENDENTE);
+        removerPendente();
+      } else if (local) removerPendente();
     } catch {
       // Ainda assim esconde os dados anteriores: nunca os entrega à outra conta.
       try { aplicar({ ...perfilInicial }); } catch { /* store em memória já foi limpo */ }
@@ -384,7 +393,7 @@ function limparSessaoLocal() {
         dados: dadosDoStore(), pendente: local,
       }));
     }
-    localStorage.removeItem(PENDENTE);
+    removerPendente();
     localStorage.removeItem(DONO);
     aplicar({ ...perfilInicial });
   } catch {
@@ -465,6 +474,7 @@ export function iniciarNuvem() {
     if (carregado && usuario) void salvarPerfil(usuario.id);
   };
   window.addEventListener("online", voltou);
+  window.addEventListener(PERFIL_LOCAL_GRAVADO, persistirPendente);
 
   // voltou para o app / para a aba: traz o que mudou no outro aparelho
   // (voltar dispara dois avisos seguidos: uma conferida basta)
@@ -488,5 +498,6 @@ export function iniciarNuvem() {
     assinatura.subscription.unsubscribe();
     pararStore();
     window.removeEventListener("online", voltou);
+    window.removeEventListener(PERFIL_LOCAL_GRAVADO, persistirPendente);
   };
 }
