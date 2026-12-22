@@ -133,7 +133,7 @@ export function CapaDoLivro({
   altura,
   className = "",
 }: {
-  livro: LivroSalvo;
+  livro: Pick<LivroSalvo, "id" | "titulo" | "autor" | "capa">;
   altura: number;
   className?: string;
 }) {

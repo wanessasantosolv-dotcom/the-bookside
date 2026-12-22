@@ -1,9 +1,8 @@
 "use client";
 
 import { Titulo } from "@/components/ui/Titulo";
-import Link from "next/link";
 import { useState } from "react";
-import { CapaAuto } from "@/components/CapaAuto";
+import { PrateleirasDoClube } from "@/components/clube/PrateleirasDoClube";
 import { BuscarLivro } from "@/components/clube/BuscarLivro";
 import { useClube } from "@/components/clube/Contexto";
 import { PeriodoDoClube, useAnosDoClube } from "@/components/clube/Periodo";
@@ -92,19 +91,19 @@ export function Lidos() {
   const recados = useConsulta(() => atividadesDoClube(clube.id), [clube.id]);
   if (!lidos.length)
     return organizo ? (
-      <section aria-label="Livros já lidos" className="mt-8">
+      <section aria-label="Livros já lidos" className="mt-2">
         <Titulo>já lemos</Titulo>
         <p className="mt-1 text-[13px] text-cinza">O clube já existia antes do app? Adicione os livros que vocês leram.</p>
         <AdicionarLido />
       </section>
-    ) : null;
+    ) : <section><Titulo>já lemos</Titulo><p className="mt-3 text-sm text-cinza">Quando o clube terminar a primeira leitura, ela aparece aqui.</p></section>;
   const nRecados = (livroId: string) => (recados.dados ?? []).filter((a) => !ehAviso(a) && a.livro.id === livroId).length;
   const mediaDe = (id: string) => {
     const ns = (fichas.dados ?? []).filter((f: Ficha) => f.clube_livro_id === id && f.nota).map((f) => f.nota as number);
     return ns.length ? ns.reduce((a, b) => a + b, 0) / ns.length : null;
   };
   return (
-    <section aria-labelledby="lidos" className="mt-8">
+    <section aria-labelledby="lidos" className="mt-2">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4">
         <Titulo id="lidos">
           já lemos <span className="text-[15px] text-cinza">· {doPeriodo.length}</span>
@@ -114,25 +113,18 @@ export function Lidos() {
       {organizo ? <AdicionarLido /> : null}
       <p className="mt-1 text-[12px] text-cinza">toque no livro para ver a conversa dele</p>
       {!doPeriodo.length ? <p className="mt-3 text-[13px] text-cinza">Nenhum livro terminado em {ano}.</p> : null}
-      <ul className="mt-3 grid grid-cols-3 gap-x-3 gap-y-5 sm:grid-cols-5 lg:grid-cols-6">
-        {doPeriodo.map((l) => {
+      <PrateleirasDoClube livros={doPeriodo} legenda={l => {
           const m = mediaDe(l.id);
           const n = nRecados(l.livro.id);
-          return (
-            <li key={l.id}>
-              <Link href={`/clubes/${l.clube_id}/livro/${l.id}`} className="block">
-              <CapaAuto livro={l.livro} className="aspect-[2/3] w-full rounded-[4px] shadow-sm" />
-              <p className="mt-1.5 line-clamp-2 text-[12px] font-semibold leading-snug text-tinta">{tituloLimpo(l.livro.titulo)}</p>
+          return <>
+              <p className="line-clamp-2 text-[12px] font-semibold leading-snug text-tinta">{tituloLimpo(l.livro.titulo)}</p>
               <p className="text-[11px] text-cinza">
                 {m !== null ? `★ ${m.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}` : "sem notas"}
                 {l.encerrado_em ? ` · ${new Date(l.encerrado_em).toLocaleDateString("pt-BR", { month: "short", year: "2-digit" }).replace(".", "")}` : ""}
               </p>
               {n ? <p className="text-[11px] text-bordo">{n} {n === 1 ? "recado" : "recados"}</p> : null}
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
+          </>;
+      }} />
     </section>
   );
 }

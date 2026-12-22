@@ -35,7 +35,7 @@ export default function EscolhasPage() {
         </section>
       ) : null}
       {fase !== "escolher" ? <EstanteQueremos naAbaEscolhas /> : null}
-      <Link href={`/clubes/${clube.id}/estante#queremos-ler`} className="flex min-h-11 items-center justify-center rounded-pill border border-bordo/40 text-[13px] font-semibold text-bordo">abrir estante queremos ler ›</Link>
+      <Link href={`/clubes/${clube.id}/estante/queremos-ler`} className="flex min-h-11 items-center justify-center rounded-pill border border-bordo/40 text-[13px] font-semibold text-bordo">abrir estante queremos ler ›</Link>
     </div>
   );
 }

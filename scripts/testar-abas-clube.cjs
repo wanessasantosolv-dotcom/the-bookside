@@ -13,19 +13,21 @@ Module._resolveFilename = function (id, ...args) {
 };
 for (const ext of [".ts", ".tsx"]) require.extensions[ext] = (modulo, arquivo) => {
   const { outputText } = ts.transpileModule(fs.readFileSync(arquivo, "utf8"), {
-    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true },
+    fileName: arquivo, compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true },
   });
   modulo._compile(outputText, arquivo);
 };
-let estado, rota;
+let estado, rota, secao;
 const e = React.createElement;
 const original = Module._load;
 Module._load = function (id, ...args) {
   if (id === "next/link") return { __esModule: true, default: ({ children, href, ...props }) => e("a", { href, ...props }, children) };
-  if (id === "next/navigation") return { usePathname: () => rota };
+  if (id === "next/navigation") return { usePathname: () => rota, useParams: () => ({ secao }), notFound: () => { throw Error("404"); } };
   if (id === "@/components/clube/Contexto") return { useClube: () => estado, nomeCurto: n => (n || "").split(" ")[0] };
   if (id === "@/components/clube/Fases") return { FaseEscolher: () => e("p", null, "CONTROLES DA ESCOLHA"), OrdemDoRodizio: () => e("p", null, "ORDEM DO RODIZIO") };
   if (id === "@/components/clube/Sugestoes") return { SugerirLivro: () => e("p", null, "SUGERIR"), SugestoesPorPessoa: () => e("p", null, "PREFERENCIAS") };
+  if (id === "@/components/estantes/Biblioteca") return { CapaDoLivro: ({ livro, altura }) => e("span", { "data-capa": livro.id, "data-altura": altura }) };
+  if (id === "@/components/clube/LidosSemMim") return { LidosSemMim: () => null };
   if (id === "@/components/CapaAuto") return { CapaAuto: ({ livro }) => e("span", { "data-capa": livro.id }) };
   if (id === "@/components/ui/Titulo") return { Titulo: ({ children, ...props }) => e("h2", props, children) };
   if (id === "@/components/social/Pessoas") return { Avatar: () => e("span") };
@@ -33,13 +35,16 @@ Module._load = function (id, ...args) {
   return original.call(this, id, ...args);
 };
 const { AtalhoEscolhas, EstanteEstamosLendo, EstanteQueremos } = require("../src/components/clube/Escolhas.tsx");
+const EstantePage = require("../src/app/clubes/[id]/estante/page.tsx").default;
+const SecaoPage = require("../src/app/clubes/[id]/estante/[secao]/page.tsx").default;
+const { PrateleirasDoClube } = require("../src/components/clube/PrateleirasDoClube.tsx");
 const EscolhasPage = require("../src/app/clubes/[id]/escolhas/page.tsx").default;
 const { TopoDoClube } = require("../src/components/clube/Topo.tsx");
 const ler = (id, titulo, estado) => ({ id, clube_id: "clube", estado, criado_em: "2026-12-01T12:00:00Z", sugerido_por: "eu", livro: { id, titulo, autor: "Autora" }, votos: [] });
 const a = ler("a","Primeiro livro","sugerido"), b = ler("b","Segundo livro","sugerido");
 const render = C => renderToStaticMarkup(e(C));
 function base() {
-  estado = { clube: {id:"clube", nome:"Clube", criado_em:"2026-01-01", metas:{}}, membros: [], livros:[a,b], eu:"eu", souMembro:true, fase:"escolher", jeito:"rodizio", rodizio:{vez:null}, sugeridos:[a,b], votacao:{aberta:false}, lendo:null };
+  estado = { clube: {id:"clube", nome:"Clube", criado_em:"2026-01-01", metas:{}}, membros: [], livros:[a,b], eu:"eu", souMembro:true, fase:"escolher", jeito:"rodizio", rodizio:{vez:null}, sugeridos:[a,b], lidos:[], votacao:{aberta:false}, lendo:null };
 }
 test("estante lista todas as sugestões, e o livro escolhido só muda de seção", () => {
   base();
@@ -71,4 +76,36 @@ test("quatro abas, escolhas selecionada e ranking/conquistas preservados", () =>
   rota="/clubes/clube/ranking"; html = render(TopoDoClube);
   assert.match(html,/href="\/clubes\/clube\/ranking" aria-current="page"/);
   assert.match(html,/conquistas/);
+});
+
+test("índice usa mini-prateleiras iguais à biblioteca, sem misturar seções", () => {
+  base();
+  estado.lendo = {...a, estado:"lendo"};
+  estado.sugeridos = [b];
+  estado.lidos = [ler("c", "Livro concluído", "lido")];
+  estado.livros = [estado.lendo, b, ...estado.lidos];
+  const html = render(EstantePage);
+  for (const id of ["lendo","amados","lidos","queremos-ler"]) assert.match(html, new RegExp(`/clubes/clube/estante/${id}`));
+  assert.match(html, /grid-cols-2/);
+  assert.match(html, /data-capa="a"/);
+  assert.match(html, /data-capa="b"/);
+  assert.match(html, /data-capa="c"/);
+  assert.doesNotMatch(html, /href="\/livro\//);
+});
+test("prateleiras internas exibem todos os livros e abrem apenas a ficha do clube", () => {
+  base();
+  const livros = Array.from({length:9}, (_,i) => ler(String(i), "Livro "+i,"lido"));
+  const html = renderToStaticMarkup(e(PrateleirasDoClube, {livros}));
+  for (const l of livros) assert.match(html, new RegExp(`href="/clubes/clube/livro/${l.id}"`));
+  assert.match(html, /Prateleira 3/);
+  const semLink = renderToStaticMarkup(e(PrateleirasDoClube, {livros, semLink:true}));
+  assert.doesNotMatch(semLink, /href=/);
+});
+test("subseções mantêm a aba estante selecionada e voltam ao índice", () => {
+  base(); secao="queremos-ler"; rota="/clubes/clube/estante/queremos-ler";
+  const html = render(SecaoPage);
+  assert.match(html, /href="\/clubes\/clube\/estante"/);
+  assert.match(html, /Primeiro livro/);
+  assert.match(render(TopoDoClube), /href="\/clubes\/clube\/estante" aria-current="page"/);
+  assert.match(render(EscolhasPage), /\/clubes\/clube\/estante\/queremos-ler/);
 });

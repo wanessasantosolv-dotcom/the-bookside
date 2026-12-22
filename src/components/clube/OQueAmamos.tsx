@@ -1,7 +1,7 @@
 "use client";
 
-import Link from "next/link";
-import { CapaAuto } from "@/components/CapaAuto";
+import { PrateleirasDoClube } from "@/components/clube/PrateleirasDoClube";
+import { Titulo } from "@/components/ui/Titulo";
 import { useClube } from "@/components/clube/Contexto";
 import { fichasComAntigas, fichasDoClube, type Ficha } from "@/lib/clubes";
 import { useConsulta } from "@/lib/social";
@@ -23,21 +23,12 @@ export function useAmados() {
 }
 
 export function OQueAmamos() {
-  const { clube } = useClube();
   const amados = useAmados();
-  if (!amados.length) return null;
   return (
     <section aria-label="o que a gente amou">
-      <p className="mb-2 flex items-center gap-1.5 font-revista text-[18px] text-ameixa italic">o que a gente amou</p>
-      <ul className="grid max-w-[360px] grid-cols-3 gap-3">
-        {amados.map((l) => (
-          <li key={l.id}>
-            <Link href={`/clubes/${clube.id}/livro/${l.id}`} aria-label={tituloLimpo(l.livro.titulo)} className="block">
-              <CapaAuto livro={l.livro} className="aspect-[2/3] w-full rounded-[5px] shadow-sm" />
-            </Link>
-          </li>
-        ))}
-      </ul>
+      <Titulo>o que a gente amou</Titulo>
+      <p className="mt-1 text-[13px] text-cinza">as maiores médias de avaliação do clube</p>
+      {amados.length ? <PrateleirasDoClube livros={amados} legenda={l => <p className="line-clamp-2 text-[12px] font-semibold text-tinta">{tituloLimpo(l.livro.titulo)}</p>} /> : <p className="mt-4 text-sm text-cinza">As leituras mais bem avaliadas aparecem aqui.</p>}
     </section>
   );
 }
