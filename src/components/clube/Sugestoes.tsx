@@ -1,21 +1,22 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import { CapaAuto } from "@/components/CapaAuto";
 import { BuscarLivro } from "@/components/clube/BuscarLivro";
 import { nomeCurto, useClube } from "@/components/clube/Contexto";
 import { OrdemDoRodizio } from "@/components/clube/Fases";
+import { Avatar } from "@/components/social/Pessoas";
 import { apagarLivroDoClube, ordenarMinhasSugestoes, porPreferencia, sugerir, trocarMinhaSugestao, type LivroDoClube } from "@/lib/clubes";
 import { tituloLimpo } from "@/lib/titulo-limpo";
 
 /** botão discreto de sugerir: abre a busca no mesmo lugar */
-export function SugerirLivro() {
+export function SugerirLivro({ cheio = false }: { cheio?: boolean }) {
   const { clube, souMembro, recarregar } = useClube();
   const [buscando, setBuscando] = useState(false);
   if (!souMembro) return null;
   if (!buscando)
     return (
-      <button type="button" onClick={() => setBuscando(true)} className="min-h-11 w-full rounded-pill border border-bordo/40 text-[14px] font-semibold text-bordo">
+      <button type="button" onClick={() => setBuscando(true)} className={`min-h-11 w-full rounded-pill border text-[14px] font-semibold ${cheio ? "border-bordo bg-bordo text-creme" : "border-bordo/40 text-bordo"}`}>
         + sugerir livro
       </button>
     );
@@ -73,43 +74,99 @@ export function SugerirNaLeitura() {
   );
 }
 
+/** o selo postal do cartão, no mesmo traço dos selos dos desafios, nas cores do tema do clube */
+function SeloASeguir() {
+  const mascara = useId();
+  const furos = [
+    ...[6, 17, 28, 39, 50, 61, 72, 83, 94].flatMap((x) => [[x, 4], [x, 116]]),
+    ...[15, 26, 37, 48, 59, 70, 81, 92, 103].flatMap((y) => [[6, y], [94, y]]),
+  ];
+  return (
+    <svg aria-hidden viewBox="0 0 100 120" className="h-[110px] w-[92px] flex-none rotate-[4deg] text-bordo drop-shadow-md">
+      <mask id={mascara}>
+        <rect x="6" y="4" width="88" height="112" fill="#fff" />
+        {furos.map(([x, y]) => <circle key={`${x}-${y}`} cx={x} cy={y} r="3.6" fill="#000" />)}
+      </mask>
+      <rect x="6" y="4" width="88" height="112" fill="var(--color-creme-quente)" mask={`url(#${mascara})`} />
+      <rect x="15" y="13" width="70" height="94" fill="none" stroke="currentColor" />
+      <g fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M27 35c9-4 16-3 23 2v37c-7-5-14-6-23-2Z" />
+        <path d="M73 35c-9-4-16-3-23 2v37c7-5 14-6 23-2Z" />
+        <path d="M32 46h12M32 53h12M32 60h9" strokeWidth="1.1" />
+        <path d="M28 84h44" strokeWidth="1" />
+      </g>
+      <text x="61.5" y="61" textAnchor="middle" fontFamily="var(--font-fraunces), Georgia, serif" fontStyle="italic" fontSize="21" fill="currentColor">?</text>
+      <text x="50" y="97" textAnchor="middle" fontFamily="var(--font-manrope), system-ui, sans-serif" fontSize="7.5" fontWeight="700" letterSpacing="1.8" fill="currentColor">A SEGUIR</text>
+    </svg>
+  );
+}
+
 /** na estante: um cartão fechado, para os livros já lidos ficarem à vista; aberto, mostra a ordem ou as sugestões */
 export function ProximaLeituraDoRodizio() {
   const { rodizio, sugeridos, eu } = useClube();
   const [aberto, setAberto] = useState(false);
   const [aba, setAba] = useState<"ordem" | "sugestoes">("ordem");
   const vez = rodizio.vez;
+  // a fila começa por quem está na vez
+  const inicio = Math.max(0, rodizio.ordem.findIndex((m) => m.usuario_id === vez?.usuario_id));
+  const fila = [...rodizio.ordem.slice(inicio), ...rodizio.ordem.slice(0, inicio)];
   const quem = !vez ? "" : nomeCurto(vez.pessoa.nome) || vez.pessoa.usuario || "alguém";
-  const frase = !vez
-    ? "veja a ordem de quem escolhe"
+  const etiqueta = !vez
+    ? "rodízio do clube"
     : rodizio.lendo
-      ? vez.usuario_id === eu ? "você escolhe a próxima" : `${quem} escolhe a próxima`
-      : vez.usuario_id === eu ? "é a sua vez de escolher" : `é a vez de ${quem} escolher`;
+      ? vez.usuario_id === eu ? "você escolhe depois" : `${quem} escolhe depois`
+      : vez.usuario_id === eu ? "é a sua vez" : `é a vez de ${quem}`;
   return (
-    <div className="overflow-hidden rounded-[18px] border border-linha bg-creme-quente text-ameixa">
-      <button type="button" aria-expanded={aberto} onClick={() => setAberto((v) => !v)} className="flex min-h-[76px] w-full items-center gap-3 px-3.5 py-3 text-left transition-colors hover:bg-rosa-fundo focus-visible:outline-offset-[-3px] sm:px-4">
-        <span aria-hidden className="grid size-12 flex-none place-items-center rounded-[12px] bg-bordo text-creme">
-          <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.55" strokeLinecap="round" strokeLinejoin="round"><path d="M12 6C9 4.1 6 4.2 3.5 5v13.5c2.7-.8 5.8-.7 8.5 1.2 2.7-1.9 5.8-2 8.5-1.2V5C18 4.2 15 4.1 12 6Zm0 0v13.7"/><path d="M7 8.5h1.5m7 0H17"/></svg>
+    <div className="rounded-[22px] bg-[var(--club-claro,var(--color-rosa-claro))] p-4 text-ameixa">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0 flex-1">
+          <span className="inline-block max-w-full truncate rounded-full border border-current/30 px-2.5 py-0.5 align-top text-[11px] font-semibold">{etiqueta}</span>
+          <p className="font-revista mt-2 text-[22px] leading-tight">próxima leitura</p>
+          <p className="mt-1.5 leading-none font-medium tracking-tight text-bordo">
+            <span className="text-[44px]">{sugeridos.length}</span>
+            <span className="ml-1.5 text-[18px] opacity-70">{sugeridos.length === 1 ? "sugestão" : "sugestões"}</span>
+          </p>
+          <p className="mt-0.5 text-[12px] opacity-80">na fila do clube</p>
+        </div>
+        <SeloASeguir />
+      </div>
+      {fila.length ? (
+        <>
+          {/* uma barrinha por pessoa da fila; a primeira é quem está na vez */}
+          <div aria-hidden className="mt-3.5 flex gap-1">
+            {fila.map((m, i) => (
+              <span key={m.usuario_id} className={`h-1.5 flex-1 rounded-full ${i === 0 ? "bg-bordo" : "bg-current opacity-15"}`} />
+            ))}
+          </div>
+        </>
+      ) : null}
+      <button type="button" aria-expanded={aberto} onClick={() => setAberto((v) => !v)} className="mt-2 flex min-h-11 w-full items-center justify-between gap-2 text-left text-[12px]">
+        <span className="flex min-w-0 items-center gap-2">
+          <span aria-hidden className="flex flex-none -space-x-1.5">
+            {fila.slice(0, 4).map((m, i) => (
+              <span key={m.usuario_id} style={{ zIndex: 4 - i }} className="relative rounded-full bg-creme ring-2 ring-creme-quente">
+                <Avatar pessoa={m.pessoa} tamanho={26} />
+              </span>
+            ))}
+          </span>
+          <span className="min-w-0 truncate opacity-90">
+            {fila.slice(0, 3).map((m) => (m.usuario_id === eu ? "você" : nomeCurto(m.pessoa.nome) || m.pessoa.usuario)).join(", ")}
+            {fila.length > 3 ? ` + ${fila.length - 3}` : ""}
+          </span>
         </span>
-        <span className="min-w-0 flex-1">
-          <span className="block font-sans text-[16px] font-semibold leading-tight text-bordo">próxima leitura</span>
-          <span className="mt-1 block text-[13px] leading-snug text-cinza [overflow-wrap:anywhere]">{frase}</span>
-        </span>
-        <span aria-hidden className="grid size-9 flex-none place-items-center rounded-full text-bordo">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className={`transition-transform motion-reduce:transition-none ${aberto ? "rotate-180" : ""}`}><path d="m6 9 6 6 6-6" /></svg>
-        </span>
+        <span className="flex-none font-bold text-bordo">{aberto ? "fechar" : "ver ordem ›"}</span>
       </button>
       {aberto ? (
-        <div className="space-y-3 border-t border-linha px-4 pt-3 pb-4">
+        <div className="mt-1 space-y-3 rounded-[18px] bg-creme-quente p-3">
           <div role="group" aria-label="O que ver" className="grid grid-cols-2 gap-1 rounded-pill bg-creme p-1">
             {([["ordem", "ordem do clube"], ["sugestoes", `sugestões · ${sugeridos.length}`]] as const).map(([id, nome]) => (
               <button key={id} type="button" aria-pressed={aba === id} onClick={() => setAba(id)} className={`min-h-10 rounded-pill text-[13px] font-semibold ${aba === id ? "bg-bordo text-creme" : "text-cinza"}`}>{nome}</button>
             ))}
           </div>
           {aba === "ordem" ? <OrdemDoRodizio /> : <SugestoesPorPessoa />}
-          <SugerirLivro />
         </div>
       ) : null}
+      <div className="mt-2"><SugerirLivro cheio /></div>
     </div>
   );
 }
