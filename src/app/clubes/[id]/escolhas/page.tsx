@@ -11,7 +11,7 @@ export default function EscolhasPage() {
   const votando = jeito === "votacao" && votacao.aberta;
   const metodo = { rodizio: "rodízio", votacao: "votação", sorteio: "sorteio", moderacao: "curadoria" }[jeito];
   return (
-    <div className="mx-auto w-full min-w-0 max-w-[720px] space-y-4 px-4 pt-4 pb-6 lg:px-0">
+    <div className="mx-auto w-full min-w-0 max-w-[720px] space-y-4 px-4 pt-4 pb-6 lg:max-w-none lg:px-0">
       <header>
         <p className="text-[12px] font-semibold text-bordo">{metodo}</p>
         <h2 className="mt-1 text-[25px] font-medium tracking-tight text-ameixa">qual vai ser o próximo?</h2>

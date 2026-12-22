@@ -140,3 +140,9 @@ test("regras de pontos ficam recolhidas e mantêm todos os valores e limites", (
     }
   }
 });
+
+test("escolhas usa a mesma largura do clube no desktop e mantém margens no celular", () => {
+  base();
+  const html = render(EscolhasPage);
+  assert.match(html, /^<div class="[^"]*w-full[^"]*max-w-\[720px\][^"]*px-4[^"]*lg:max-w-none lg:px-0"/);
+});
