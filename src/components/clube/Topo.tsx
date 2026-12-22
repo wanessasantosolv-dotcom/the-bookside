@@ -124,13 +124,6 @@ export function TopoDoClube() {
           ))}
         </div>
       </nav>
-      {abas[3].ativa ? (
-        <nav aria-label="Sobre o clube" className="flex flex-wrap gap-2 px-4 pt-3 lg:px-0">
-          {[{ href: `${base}/jornada`, nome: "conquistas", ativa: /\/(jornada|conquistas)(\/|$)/.test(resto) }, { href: `${base}/ranking`, nome: "ranking", ativa: /\/ranking(\/|$)/.test(resto) }].map(a => (
-            <Link key={a.href} href={a.href} aria-current={a.ativa ? "page" : undefined} className={`inline-flex min-h-10 items-center rounded-pill px-4 text-[13px] font-semibold ${a.ativa ? "bg-bordo text-creme" : "border border-linha text-bordo"}`}>{a.nome}</Link>
-          ))}
-        </nav>
-      ) : null}
       {vendoMembros ? <MembrosDoClube fechar={fecharMembros} /> : null}
     </header>
   );
