@@ -396,9 +396,10 @@ function limparSessaoLocal() {
   useNuvem.setState({ estado: supabase ? "sem-conta" : "desligada", usuario: null, erro: null });
 }
 
-export async function sairDaConta() {
+/** Sair normalmente encerra só a sessão deste aparelho. A exclusão da conta pede todas. */
+export async function sairDaConta(escopo: "local" | "global" = "local") {
   if (supabase) {
-    const { error } = await supabase.auth.signOut();
+    const { error } = await supabase.auth.signOut({ scope: escopo });
     if (error) {
       useNuvem.setState({ estado: "erro", erro: "não conseguimos encerrar sua sessão agora." });
       return;

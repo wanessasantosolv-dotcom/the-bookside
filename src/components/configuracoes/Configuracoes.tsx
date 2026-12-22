@@ -295,7 +295,7 @@ function ExcluirConta() {
       setErro("não conseguimos excluir sua conta agora. tente de novo em alguns minutos.");
       return;
     }
-    await sairDaConta().catch(() => {});
+    await sairDaConta("global").catch(() => {});
     useTeste.getState().recomecar();
     router.push("/entrar");
   }
