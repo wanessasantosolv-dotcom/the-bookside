@@ -25,6 +25,7 @@ Module._load = function (id, ...args) {
   if (id === "next/navigation") return { usePathname: () => rota, useParams: () => ({ secao }), notFound: () => { throw Error("404"); }, redirect: href => { throw Error("redirect:" + href); } };
   if (id === "@/components/clube/Contexto") return { useClube: () => estado, nomeCurto: n => (n || "").split(" ")[0] };
   if (id === "@/components/clube/Fases") return { FaseEscolher: () => e("p", null, "CONTROLES DA ESCOLHA"), OrdemDoRodizio: () => e("p", null, "ORDEM DO RODIZIO") };
+  if (id === "@/components/clube/BuscarLivro") return { BuscarLivro: () => null };
   if (id === "@/components/clube/Sugestoes") return { SugerirLivro: () => e("p", null, "SUGERIR"), SugestoesPorPessoa: () => e("p", null, "PREFERENCIAS") };
   if (id === "@/components/estantes/Biblioteca") return { CapaDoLivro: ({ livro, altura }) => e("span", { "data-capa": livro.id, "data-altura": altura }) };
   if (id === "@/components/clube/LidosSemMim") return { LidosSemMim: () => null };
@@ -145,4 +146,33 @@ test("escolhas usa a mesma largura do clube no desktop e mantém margens no celu
   base();
   const html = render(EscolhasPage);
   assert.match(html, /^<div class="[^"]*w-full[^"]*max-w-\[720px\][^"]*px-4[^"]*lg:max-w-none lg:px-0"/);
+});
+
+test("preferências de todos os membros aparecem numeradas na ordem salva, só o dono pode editar", () => {
+  base();
+  const { SugestoesPorPessoa } = require("../src/components/clube/Sugestoes.tsx");
+  estado.membros = [
+    {usuario_id: "outro", pessoa: {nome: "Irla"}},
+    {usuario_id: "eu", pessoa: {nome: "Eu"}},
+    {usuario_id: "terceiro", pessoa: {nome: "Ravena"}},
+  ];
+  estado.sugeridos = [
+    {...a, sugerido_por:"outro", preferencia:2},
+    {...b, sugerido_por:"outro", preferencia:1},
+    {...ler("c","Minha primeira","sugerido"), preferencia:1},
+    {...ler("d","Minha segunda","sugerido"), preferencia:2},
+    {...ler("e","Sugestão única","sugerido"), sugerido_por:"terceiro", preferencia:null},
+    {...ler("f","Ainda sem ordem","sugerido"), sugerido_por:"outro", preferencia:null},
+  ];
+  const html = render(SugestoesPorPessoa);
+  const meu = html.match(/<section[^>]*aria-label="sugestões de você"[^>]*>.*?<\/section>/)?.[0];
+  const irla = html.match(/<section[^>]*aria-label="sugestões de Irla"[^>]*>.*?<\/section>/)?.[0];
+  const ravena = html.match(/<section[^>]*aria-label="sugestões de Ravena"[^>]*>.*?<\/section>/)?.[0];
+  assert.ok(meu && irla && ravena);
+  assert.match(meu, /1º.*Minha primeira.*2º.*Minha segunda/);
+  assert.match(meu, /aria-label="Subir Minha primeira"/);
+  assert.match(irla, /ordem de preferência.*1º.*Segundo livro.*2º.*Primeiro livro.*3º.*Ainda sem ordem/);
+  assert.doesNotMatch(irla, /aria-label="(?:Subir|Descer|Opções de)/);
+  assert.match(ravena, /1º.*Sugestão única/);
+  assert.doesNotMatch(ravena, /aria-label="(?:Subir|Descer|Opções de)/);
 });

@@ -236,13 +236,13 @@ export function SugestoesPorPessoa() {
           <section key={m.usuario_id} aria-label={`sugestões de ${nome}`} className="border-t border-linha py-2 first-of-type:border-t-0 first-of-type:pt-0">
             <p className="text-[13px] font-semibold text-tinta">
               {nome}
-              {podeOrdenar ? <span className="ml-1.5 text-[11px] font-semibold text-bordo">sua ordem de preferência</span> : null}
+              <span className="ml-1.5 text-[11px] font-semibold text-bordo">{minhas ? "sua ordem de preferência" : "ordem de preferência"}</span>
             </p>
             <ol>
               {livros.map((l, i) => (
                 <li key={l.id} className="py-1.5">
                   <div className="flex items-center gap-2.5">
-                  {minhas ? <span aria-hidden className="w-4 text-center text-[12px] font-semibold text-cinza">{i + 1}</span> : null}
+                  <span aria-hidden className="w-6 flex-none text-center text-[12px] font-semibold text-cinza">{i + 1}º</span>
                   <CapaAuto livro={l.livro} className="h-12 w-8 flex-none rounded-[3px]" />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-[13px] font-semibold text-tinta">{tituloLimpo(l.livro.titulo)}</span>
