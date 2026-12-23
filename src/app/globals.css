@@ -810,3 +810,43 @@ body:has([data-sem-mais]) [data-botao-mais] { display: none; }
   body:has(.casca-caderno,.casca-estantes) .menu-posicao{top:calc(100dvh - var(--menu-baixo) - 60px);bottom:auto}
   body:has(.casca-caderno,.casca-estantes) .menu-vidro::before{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--color-creme-quente)}
 }
+
+/* ───── microanimações do app inteiro ───── */
+@layer base {
+  /* toque: o botão afunda de leve e volta (scale não briga com transform) */
+  button:not(:disabled), a[href], [role="button"] {
+    transition-property: color, background-color, border-color, box-shadow, opacity, scale;
+    transition-duration: .16s;
+    transition-timing-function: cubic-bezier(.2,.8,.2,1);
+  }
+  button:not(:disabled):active, [role="button"]:active { scale: .96; }
+  a[href]:active { scale: .985; }
+}
+/* ligou (curtir, amei, votar…): o ícone dá um pulinho */
+@keyframes estalo {
+  0% { scale: 1; }
+  30% { scale: 1.32; }
+  60% { scale: .9; }
+  100% { scale: 1; }
+}
+.estalo { animation: estalo .45s cubic-bezier(.3,1.4,.5,1); }
+/* e solta pontinhos em volta */
+.estalo-pontos { position: fixed; z-index: 90; width: 0; height: 0; pointer-events: none; }
+.estalo-pontos i {
+  position: absolute; left: -2.5px; top: -2.5px; width: 5px; height: 5px; border-radius: 50%;
+  background: currentColor; animation: estalo-ponto .55s cubic-bezier(.2,.8,.3,1) forwards;
+}
+.estalo-pontos i:nth-child(even) { width: 4px; height: 4px; opacity: .7; }
+@keyframes estalo-ponto {
+  0% { transform: translate(0, 0) scale(.4); opacity: 0; }
+  20% { opacity: 1; }
+  100% { transform: translate(var(--dx), var(--dy)) scale(1); opacity: 0; }
+}
+/* troca de tela: o conteúdo chega com um fade curto */
+@keyframes entra-tela { from { opacity: .35; } to { opacity: 1; } }
+[data-conteudo-app] { animation: entra-tela .24s ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  button, a[href], [role="button"] { transition: none !important; scale: none !important; }
+  .estalo, [data-conteudo-app] { animation: none !important; }
+  .estalo-pontos { display: none; }
+}
