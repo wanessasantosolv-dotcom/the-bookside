@@ -1,5 +1,6 @@
 "use client";
 
+import { avisar } from "@/lib/aviso";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { CapaAuto } from "@/components/CapaAuto";
@@ -43,6 +44,7 @@ export function ConviteDoClube({ nome, codigo, livros = [], fechar }: Props) {
       else {
         await navigator.clipboard.writeText(`${texto} ${url}`);
         setCopiado(true);
+        avisar("link copiado");
         setTimeout(() => setCopiado(false), 2500);
       }
     } catch {

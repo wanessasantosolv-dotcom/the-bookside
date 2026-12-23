@@ -155,7 +155,7 @@ export function BotaoSeguir({
           : `${escuro ? "bg-white text-bordo" : "bg-bordo text-creme"}`
       }`}
     >
-      {sim ? "seguindo" : largo ? "seguir" : "+ seguir"}
+      {sim ? <span className="inline-flex items-center gap-1"><svg aria-hidden width={mini ? 9 : 11} height={mini ? 9 : 11} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="m3 8 3 3 7-7" /></svg>seguindo</span> : largo ? "seguir" : "+ seguir"}
     </button>
   );
 }

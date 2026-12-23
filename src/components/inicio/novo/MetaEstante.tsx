@@ -1,5 +1,6 @@
 "use client";
 
+import { Conta } from "@/components/Conta";
 import Link from "next/link";
 import { concluidasNoAno } from "@/lib/leituras";
 import { usePerfil } from "@/lib/perfil-store";
@@ -28,7 +29,7 @@ export function MetaEstante() {
         <span>minha jornada ↗</span>
       </div>
       <div className="mt-2 flex items-baseline gap-1.5">
-        <b className="text-[40px] leading-none font-semibold tracking-[-.04em] tabular-nums">{n}</b>
+        <b className="text-[40px] leading-none font-semibold tracking-[-.04em] tabular-nums"><Conta valor={n} /></b>
         <span className="text-[14px]">{alvo ? `de ${alvo} livros` : n === 1 ? "livro lido neste ano" : "livros lidos neste ano"}</span>
         {alvo ? <span className="ml-auto text-[12px] text-cinza">{faltam ? `faltam ${faltam}` : "meta alcançada ✦"}</span> : null}
       </div>

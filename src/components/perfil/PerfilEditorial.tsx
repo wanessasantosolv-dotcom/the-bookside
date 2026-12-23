@@ -1,5 +1,6 @@
 "use client";
 
+import { Conta } from "@/components/Conta";
 import Link from "next/link";
 import { CitacaoManual } from "./CitacaoManual";
 import { Component, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
@@ -463,7 +464,7 @@ export function PerfilEditorial({
             <div className="mx-auto max-w-[900px] pt-2 lg:max-w-none lg:pt-3">{proprio ? conteudoAba.jornada : <div className="space-y-5">
               <Secao id="t-resumo-jornada" nome="jornada literária">
                 <dl className="grid grid-cols-3 gap-2 rounded-xl border border-[var(--linha)] p-3 text-center">
-                  {[{r:"livros lidos",v:historico.livros},{r:"páginas",v:historico.paginas},{r:"resenhas",v:historico.resenhas}].map(d => <div key={d.r} className="min-w-0"><dt className="text-xs text-[var(--suave)]">{d.r}</dt><dd className="mt-1 font-display text-xl font-semibold tabular-nums">{d.v.toLocaleString("pt-BR")}</dd></div>)}
+                  {[{r:"livros lidos",v:historico.livros},{r:"páginas",v:historico.paginas},{r:"resenhas",v:historico.resenhas}].map(d => <div key={d.r} className="min-w-0"><dt className="text-xs text-[var(--suave)]">{d.r}</dt><dd className="mt-1 font-display text-xl font-semibold tabular-nums"><Conta valor={d.v} /></dd></div>)}
                 </dl>
               </Secao>
               <Favoritos favoritos={favoritos} proprio={false} base={base} />

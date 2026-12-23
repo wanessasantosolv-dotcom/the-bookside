@@ -1,5 +1,6 @@
 "use client";
 
+import { avisar } from "@/lib/aviso";
 import { Carregamento } from "@/components/ui/EstadoVisual";
 import { CitacaoManual } from "@/components/perfil/CitacaoManual";
 import { Titulo } from "@/components/ui/Titulo";
@@ -158,6 +159,7 @@ function Formulario({ inicial }: { inicial: Rascunho }) {
       setErroPessoa(false);
       if (!(await guardarDadosPessoais(pessoaMudou))) return setErroPessoa(true);
     }
+    avisar("perfil salvo");
     router.push("/perfil");
   }
 

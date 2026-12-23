@@ -1,5 +1,6 @@
 "use client";
 
+import { avisar } from "@/lib/aviso";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -163,8 +164,6 @@ export function AcoesDoLivro({
   releitura: boolean;
   onCancelarReleitura: () => void;
 }) {
-  const [copiado, setCopiado] = useState(false);
-
   const router = useRouter();
   async function compartilhar() {
     // lendo ou lido: compartilhar é criar o story deste livro (lendo agora / terminei)
@@ -183,8 +182,7 @@ export function AcoesDoLivro({
         }
       }
       await navigator.clipboard.writeText(url);
-      setCopiado(true);
-      setTimeout(() => setCopiado(false), 2000);
+      avisar("link copiado");
     } catch {
       window.prompt("Copie o link do livro:", url);
     }
@@ -217,6 +215,7 @@ export function AcoesDoLivro({
                 onClick={() => {
                   fechar();
                   onMarcar(s);
+                  if (s !== status && (s === "quero" || s === "lendo")) avisar(`na estante: ${rotuloStatus[s].toLowerCase()}`);
                 }}
                 className={itemMenu}
               >
@@ -264,7 +263,7 @@ export function AcoesDoLivro({
                     type="button"
                     role="menuitemcheckbox"
                     aria-checked={on}
-                    onClick={() => onEstante(e.id)}
+                    onClick={() => { onEstante(e.id); avisar(on ? `saiu de ${e.nome}` : `entrou em ${e.nome}`); }}
                     className={itemMenu}
                   >
                     <span
@@ -291,7 +290,7 @@ export function AcoesDoLivro({
       <button
         type="button"
         onClick={compartilhar}
-        aria-label={copiado ? "link copiado" : status === "lido" || status === "lendo" ? "compartilhar como story" : "compartilhar o livro"}
+        aria-label={status === "lido" || status === "lendo" ? "compartilhar como story" : "compartilhar o livro"}
         className={redondo}
       >
         <Icone d={ICONE.compartilhar} /><span className="sr-only">Compartilhar</span>
@@ -328,11 +327,6 @@ export function AcoesDoLivro({
           </>
         )}
       </Menu>
-      {copiado ? (
-        <span role="status" className="col-span-4 text-center text-[12px] text-cinza">
-          link copiado ✓
-        </span>
-      ) : null}
     </div>
     </div>
   );

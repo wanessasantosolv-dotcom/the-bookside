@@ -21,7 +21,9 @@ export function Microanimacoes() {
       alvo.classList.add("estalo");
       setTimeout(() => alvo.classList.remove("estalo"), 600);
       const rotulo = botao.getAttribute("aria-label") ?? botao.textContent ?? "";
-      if (!CARINHO.test(rotulo) || alvo === botao) return;
+      if (!CARINHO.test(rotulo)) return;
+      navigator.vibrate?.(12); // toque leve (Android; o iPhone não deixa sites vibrarem)
+      if (alvo === botao) return;
       const r = alvo.getBoundingClientRect();
       const cor = getComputedStyle(alvo).color;
       const chuva = document.createElement("span");

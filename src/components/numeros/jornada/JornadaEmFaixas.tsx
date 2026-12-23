@@ -1,5 +1,6 @@
 "use client";
 
+import { Conta } from "@/components/Conta";
 import { metaDoAno } from "@/lib/meta-anual";
 import { BannerAno } from "@/components/retrospectiva/BannerAno";
 import { usePreparoDoAno } from "@/lib/anos-de-publicacao";
@@ -504,7 +505,7 @@ export function JornadaEmFaixas({ de, naAba = false }: { de?: { livros: LivroSal
                       { valor: numero(n.total), nome: "livros" },
                       { valor: n.paginasConhecidas ? numero(n.paginas) : "—", nome: n.paginasConhecidas < n.total ? "páginas registradas" : "páginas" },
                       { valor: numero(new Set(n.lidos.flatMap((l) => autoresDoLivro(l.autor ?? "").map((a) => a.toLocaleLowerCase("pt-BR")))).size), nome: "autores" },
-                    ].map((d) => <div key={d.nome} className="min-w-0 px-1"><span className="block text-[21px] font-semibold tracking-[-.035em] text-[var(--j-acc)] tabular-nums lg:text-[25px]">{d.valor}</span><span className="block text-[11px] leading-tight text-[var(--j-sec)] lg:text-[12px]">{d.nome}</span></div>)}
+                    ].map((d) => <div key={d.nome} className="min-w-0 px-1"><span className="block text-[21px] font-semibold tracking-[-.035em] text-[var(--j-acc)] tabular-nums lg:text-[25px]"><Conta valor={d.valor} /></span><span className="block text-[11px] leading-tight text-[var(--j-sec)] lg:text-[12px]">{d.nome}</span></div>)}
                   </div>
                   {!alheia ? <SemPaginas lidos={n.lidos} /> : null}
                   {n.total ? <section aria-label="Últimas leituras" className="mt-4 min-w-0">

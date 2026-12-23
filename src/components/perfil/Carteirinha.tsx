@@ -1,5 +1,6 @@
 "use client";
 
+import { avisar } from "@/lib/aviso";
 import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
@@ -216,6 +217,7 @@ export function CompartilharCarteirinha({ p, usuario, historico, fechar, convite
   async function copiarConvite() {
     try {
       await navigator.clipboard.writeText(mensagem);
+      avisar("recado copiado");
       setCopiado(true);
       setTimeout(() => setCopiado(false), 2000);
     } catch {

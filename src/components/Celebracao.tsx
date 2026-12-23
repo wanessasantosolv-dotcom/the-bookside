@@ -48,6 +48,11 @@ export function Celebracao() {
   const caixa = useRef<HTMLDivElement>(null);
   const pequeno = atual?.tipo === "amei" || atual?.tipo === "favorito";
   const breve = atual?.tipo === "inicio" || atual?.tipo === "progresso";
+  // terminou livro, bateu meta ou desafio: um toque no celular (Android)
+  const chave = atual && !pequeno && !breve ? `${atual.tipo}-${atual.livroId ?? atual.titulo}` : "";
+  useEffect(() => {
+    if (chave) navigator.vibrate?.([14, 60, 22]);
+  }, [chave]);
   const grande = !!atual && !pequeno && !breve;
   useFocoFesta(grande ? atual!.id : false, fechar, caixa);
   useEffect(() => {

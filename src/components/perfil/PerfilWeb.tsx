@@ -1,5 +1,6 @@
 "use client";
 
+import { avisar } from "@/lib/aviso";
 import { Voltar } from "@/components/Voltar";
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
@@ -139,6 +140,7 @@ export function PerfilWeb({
       else {
         await navigator.clipboard.writeText(url);
         setCopiado(true);
+        avisar("link copiado");
         setTimeout(() => setCopiado(false), 2000);
       }
     } catch {
