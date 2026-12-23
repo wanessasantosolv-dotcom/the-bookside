@@ -21,9 +21,9 @@ import { tituloLimpo } from "@/lib/titulo-limpo";
  * números de todo o histórico. Tocar vira: a citação e os gostos.
  */
 
-function Foto({ foto, nome, tamanho }: { foto: string | null; nome: string; tamanho: number }) {
+function Foto({ foto, nome, tamanho, cor = "#75132c" }: { foto: string | null; nome: string; tamanho: number; cor?: string }) {
   return (
-    <span className="block flex-none overflow-hidden rounded-full bg-[#fffefa] text-[#75132c]" style={{ width: tamanho, height: tamanho }}>
+    <span className="block flex-none overflow-hidden rounded-full bg-[#fffefa]" style={{ width: tamanho, height: tamanho, color: cor }}>
       {foto ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={foto} alt="" className="size-full object-cover object-[50%_30%]" />
@@ -85,7 +85,7 @@ export function Frente({ p, escuro, sub, proprio, estatica, toque, historico, ac
   const temFavoritos = favoritos.length > 0;
   const temAcao = !proprio && !estatica && !!acao;
   return (
-    <div className="relative flex h-full flex-col overflow-hidden rounded-[20px]" style={{ background: cor.fundo, color: cor.texto }}>
+    <div className="relative flex h-full flex-col overflow-hidden rounded-[20px]" style={{ background: p.capaImagem ? cor.fundo : `linear-gradient(${c.capa} 40px, ${cor.fundo} 40px)`, color: cor.texto }}>
       <FaixaDaCapa p={p} cor={c.capa} className={estatica ? "h-[64px] flex-none" : p.capaImagem ? styles.capaPerfil : styles.capaLisa} />
       {toque}
       {toque ? (
@@ -95,7 +95,7 @@ export function Frente({ p, escuro, sub, proprio, estatica, toque, historico, ac
         <div className={estatica ? "flex w-full flex-col items-center" : styles.identidadeHistorico}>
           <div className={estatica ? "flex flex-col items-center" : styles.identidade}>
             <span className={estatica ? "-mt-10 block w-fit flex-none rounded-full p-1" : styles.molduraFoto} style={{ background: cor.fundo }}>
-              <Foto foto={p.foto} nome={p.nome} tamanho={estatica ? 64 : 84} />
+              <Foto foto={p.foto} nome={p.nome} tamanho={estatica ? 64 : 84} cor={c.primaria} />
             </span>
             <div className={estatica ? "text-center" : `${styles.textosPerfil} ${temAcao ? styles.textosComAcao : ""}`}>
               <Nome className="mt-1.5 text-[22px] leading-[1.15] font-medium tracking-[-.025em] break-words">{p.nome || "seu nome"}</Nome>
