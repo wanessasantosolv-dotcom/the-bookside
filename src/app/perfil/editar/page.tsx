@@ -1,5 +1,6 @@
 "use client";
 
+import { confirmar } from "@/components/ui/Confirmacao";
 import { avisar } from "@/lib/aviso";
 import { Carregamento } from "@/components/ui/EstadoVisual";
 import { CitacaoManual } from "@/components/perfil/CitacaoManual";
@@ -126,12 +127,18 @@ function Formulario({ inicial }: { inicial: Rascunho }) {
   // com mudança pendente, qualquer link do app (voltar, menu, favoritos) pede confirmação antes de sair
   useEffect(() => {
     if (!mudou) return;
+    let liberado = false;
     const aoClicar = (e: MouseEvent) => {
       const link = (e.target as Element).closest?.("a[href]");
       if (!link || link.getAttribute("href")?.startsWith("#") || link.getAttribute("target") === "_blank" || e.metaKey || e.ctrlKey) return;
-      if (window.confirm("Sair sem salvar? Suas alterações serão perdidas.")) return;
+      if (liberado) return;
       e.preventDefault();
       e.stopPropagation();
+      void confirmar("sair sem salvar? suas alterações serão perdidas.", { sim: "sair sem salvar", nao: "continuar editando", perigo: true }).then((ok) => {
+        if (!ok) return;
+        liberado = true;
+        (link as HTMLElement).click();
+      });
     };
     document.addEventListener("click", aoClicar, true);
     return () => document.removeEventListener("click", aoClicar, true);

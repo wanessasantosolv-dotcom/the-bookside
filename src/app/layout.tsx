@@ -1,3 +1,4 @@
+import { Confirmacao } from "@/components/ui/Confirmacao";
 import { AberturaApp } from "@/components/AberturaApp";
 import { Aparencia } from "@/components/Aparencia";
 import { PerguntaSeTerminou } from "@/components/PerguntaSeTerminou";
@@ -174,6 +175,7 @@ export default function RootLayout({
         <AvisoConquista />
         <AvisoOffline />
         <RastroNavegacao />
+        <Confirmacao />
         {children}
       </body>
     </html>

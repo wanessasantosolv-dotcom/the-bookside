@@ -1,5 +1,6 @@
 "use client";
 
+import { confirmar } from "@/components/ui/Confirmacao";
 import Link from "next/link";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { createPortal } from "react-dom";
@@ -151,7 +152,7 @@ export function FolhaComentarios({ a, pessoa, aoFechar, aoMudar, respostaInicial
   }
 
   async function apagar(c: Comentario) {
-    if (!window.confirm("Apagar este comentário? Essa ação não pode ser desfeita.")) return;
+    if (!(await confirmar("apagar este comentário? não dá para desfazer.", { sim: "apagar", perigo: true }))) return;
     const antes = comentarios;
     setComentarios((atual) => (atual ?? []).filter((x) => x.id !== c.id));
     try {

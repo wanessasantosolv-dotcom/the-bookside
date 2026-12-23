@@ -1,5 +1,6 @@
 "use client";
 
+import { confirmar } from "@/components/ui/Confirmacao";
 import { Carregamento } from "@/components/ui/EstadoVisual";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -151,7 +152,7 @@ function Foco({conta}:{conta:string}){
   const cartao="rounded-[24px] border border-[var(--fc-lin)] bg-[var(--fc-card)]";
   const placar=(min:number,dias:number)=><div className={`flex w-full divide-x divide-[var(--fc-lin)] ${cartao} py-4`}>{[[min,min===1?"minuto":"minutos"],[paginasAgora??"–",paginasAgora===1?"página":"páginas"],[dias,dias===1?"dia seguido":"dias seguidos"]].map(([n,r])=><div key={r} className="flex-1 text-center"><div className={`text-[28px] text-[color:var(--fc-acento)] ${numeros}`}>{n}</div><div className={`mt-1 text-[11px] ${suave}`}>{r}</div></div>)}</div>;
   const visivel=`transition-opacity duration-700 ${visiveis?"":"pointer-events-none opacity-0 focus-within:opacity-100"}`;
-  const perdido=<button type="button" onClick={()=>{if(window.confirm("descartar a sessão?"))descartar();}} className={cheio}>descartar a sessão</button>;
+  const perdido=<button type="button" onClick={async()=>{if(await confirmar("descartar a sessão?", { sim: "descartar", perigo: true }))descartar();}} className={cheio}>descartar a sessão</button>;
   return <div style={(dia?VARS_DIA:VARS_NOITE) as React.CSSProperties} className="fixed inset-0 z-50 overflow-x-hidden overflow-y-auto font-sans text-[color:var(--fc-texto)]" onPointerDown={()=>{if(correndo&&!controles)setTimeout(()=>setControles(true),0);}}>
     <CeuFoco dia={dia}/>
     <div data-topo-proprio className="relative mx-auto flex min-h-dvh w-full max-w-[480px] flex-col px-5 pt-[max(8px,env(safe-area-inset-top))] pb-[max(16px,env(safe-area-inset-bottom))] lg:grid lg:max-w-[1120px] lg:grid-cols-[minmax(0,1.12fr)_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:gap-x-12 lg:px-10 lg:py-8">
@@ -213,7 +214,7 @@ function Foco({conta}:{conta:string}){
           {invalido?<p role="alert" className="mt-1 flex-none text-[13px]">use um número inteiro a partir de {progresso.atual}{progresso.max?" e até "+progresso.max:""}.</p>:null}
           <button type="button" onClick={salvar} disabled={invalido||!livro} className={cheio+" mt-3"}>guardar</button>
         </>}
-        <div className="flex w-full flex-none justify-between"><button type="button" onClick={()=>{setTerminando(false);continuar();}} className={texto}>continuar lendo</button><button type="button" onClick={()=>{if(curta||window.confirm("descartar esta sessão?"))descartar();}} className={texto}>descartar</button></div>
+        <div className="flex w-full flex-none justify-between"><button type="button" onClick={()=>{setTerminando(false);continuar();}} className={texto}>continuar lendo</button><button type="button" onClick={async()=>{if(curta||await confirmar("descartar esta sessão?", { sim: "descartar", perigo: true }))descartar();}} className={texto}>descartar</button></div>
         </>:<>
 
         <section className={`${festaCss.focoResultado} celebra-cartao`}>

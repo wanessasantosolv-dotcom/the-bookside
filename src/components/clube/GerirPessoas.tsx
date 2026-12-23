@@ -1,5 +1,6 @@
 "use client";
 
+import { confirmar } from "@/components/ui/Confirmacao";
 import { useState } from "react";
 import { nomeCurto, useClube } from "@/components/clube/Contexto";
 import { emOrdem } from "@/components/clube/MembrosDoClube";
@@ -70,7 +71,7 @@ export function GerirPessoas() {
                     <button
                       type="button"
                       disabled={ocupado}
-                      onClick={() => window.confirm(`Tirar ${nomeCurto(m.pessoa.nome) || "esta pessoa"} do clube?`) && fazer(() => tirarMembro(clube.id, m.usuario_id), "não deu para tirar. tente de novo.")}
+                      onClick={async () => (await confirmar(`tirar ${nomeCurto(m.pessoa.nome) || "esta pessoa"} do clube?`, { sim: "tirar do clube", perigo: true })) && fazer(() => tirarMembro(clube.id, m.usuario_id), "não deu para tirar. tente de novo.")}
                       className="min-h-10 text-[13px] font-semibold text-erro"
                     >
                       tirar do clube

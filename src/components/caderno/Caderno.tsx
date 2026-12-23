@@ -1,5 +1,6 @@
 "use client";
 
+import { avisar, confirmar } from "@/components/ui/Confirmacao";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ToqueReact } from "react";
 import { createPortal, flushSync } from "react-dom";
 import { montarPdf, type PaginaPdf } from "@/lib/pdf-simples";
@@ -184,7 +185,7 @@ export function Caderno({ visita }: { visita?: { livros: LivroSalvo[]; prefs: Pr
       const url = URL.createObjectURL(pdf);
       const a = document.createElement("a"); a.href = url; a.download = arquivo.name; document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 2000);
-    } catch (err) { window.alert(`Não foi possível gerar o PDF. Tente de novo.${err instanceof Error && err.message ? ` (${err.message.slice(0, 80)})` : ""}`); }
+    } catch (err) { console.error(err); void avisar("não foi possível gerar o PDF. tente de novo."); }
     finally { setImprimir(false); setGerandoPdf(false); }
   };
 
@@ -215,7 +216,7 @@ export function Caderno({ visita }: { visita?: { livros: LivroSalvo[]; prefs: Pr
       }
       const url=URL.createObjectURL(blob);
       const link=document.createElement("a");link.href=url;link.download=file.name;document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
-    }catch{window.alert("Não foi possível gerar a imagem desta página. Tente novamente ou use a opção PDF.");}finally{setExportando(false);}
+    }catch{void avisar("não foi possível gerar a imagem desta página. tente de novo ou use a opção PDF.");}finally{setExportando(false);}
   };
   useEffect(() => () => virada.current?.folha.remove(), []);
 
@@ -571,7 +572,7 @@ export function Caderno({ visita }: { visita?: { livros: LivroSalvo[]; prefs: Pr
         </div>
       </div>
 
-      <input ref={fotoJournalRef} type="file" accept="image/*" hidden onChange={async e=>{const file=e.target.files?.[0];e.target.value="";if(!file||enviandoFoto)return;const alvo=fotoAlvo.current;fotoAlvo.current=null;setEnviandoFoto(true);try{const url=await reduzirImagem(file,900).then(subirImagem);if(!url)throw new Error("upload");if(alvo)editarColado(alvo,{imagem:url});else colar({tipo:"foto",cor:"#fffaf0",imagem:url,moldura:"polaroid"});}catch{window.alert("Não foi possível adicionar a foto.");}finally{setEnviandoFoto(false);}}}/>
+      <input ref={fotoJournalRef} type="file" accept="image/*" hidden onChange={async e=>{const file=e.target.files?.[0];e.target.value="";if(!file||enviandoFoto)return;const alvo=fotoAlvo.current;fotoAlvo.current=null;setEnviandoFoto(true);try{const url=await reduzirImagem(file,900).then(subirImagem);if(!url)throw new Error("upload");if(alvo)editarColado(alvo,{imagem:url});else colar({tipo:"foto",cor:"#fffaf0",imagem:url,moldura:"polaroid"});}catch{void avisar("não foi possível adicionar a foto.");}finally{setEnviandoFoto(false);}}}/>
       {oferecerPaginas && !colando ? (
         <div className="mx-3.5 flex max-w-[416px] flex-wrap items-center justify-center gap-2 rounded-2xl bg-[#f1dfa0] px-4 py-2.5 text-center text-[13px] font-semibold text-[#4d2031]">
           <span>ano novo, caderno novo. trazer suas páginas de {Number(anoAtual) - 1}?</span>
@@ -833,7 +834,7 @@ function Personalizar({ prefs, salvar, fechar }: { prefs: PreferenciasCaderno; s
       if (!url) throw new Error("upload");
       if (alvo === "capa") salvar({ capaImagem: url });
       else if (alvo) editar(alvo, { imagem: url });
-    } catch { window.alert("Não foi possível adicionar a foto."); }
+    } catch { void avisar("não foi possível adicionar a foto."); }
     finally { setEnviando(false); }
   }
   const comecar = (modo: "canto" | "girar" | "pinca", ev: ToqueReact) => {
@@ -1230,13 +1231,13 @@ function ModelosPagina({ ano, folhas, atual, prefs, salvar, fechar, saltar, edit
     fechar();
   };
   const devolver = (id: string) => salvar({ ocultas: { ...prefs.ocultas, [ano]: ocultas.filter((x) => x !== id) } });
-  const tirar = () => {
+  const tirar = async () => {
     if (!atual) return;
     if (atual.tipo === "journal") {
-      if (!window.confirm(`Excluir "${atual.pagina.titulo}"? O que foi colado nela some junto.`)) return;
+      if (!(await confirmar(`excluir "${atual.pagina.titulo}"? o que foi colado nela some junto.`, { sim: "excluir", perigo: true }))) return;
       salvar({ paginas: { ...prefs.paginas, [ano]: paginas.filter((x) => x.id !== atual.id) } });
     } else {
-      if (!window.confirm(`Tirar "${nomeDe(atual)}" do caderno? Dá para pôr de volta aqui, em "nova página".`)) return;
+      if (!(await confirmar(`tirar "${nomeDe(atual)}" do caderno? dá para pôr de volta aqui, em "nova página".`, { sim: "tirar" }))) return;
       salvar({ ocultas: { ...prefs.ocultas, [ano]: [...ocultas, atual.id] } });
     }
     fechar();
@@ -1310,7 +1311,7 @@ function GerenciarJournal({abaInicial,ano,folhas,prefs,livros,salvar,fechar,abri
  {p?<div className="space-y-4">
  <button className="text-bordo text-sm" onClick={()=>{setEdit(null);setAba("paginas");setQ("");}}>‹ Todas as páginas</button>
  <label className="block text-sm">Título<input className={CAMPO+" h-11 mt-1"} value={p.titulo} maxLength={60} onChange={e=>alterar(p.id,{titulo:e.target.value})}/></label>
- {p.modelo==="frases"&&<div className="rounded-xl border border-linha p-3 space-y-3"><h3 className="font-semibold text-sm">Importar da sua estante</h3><input className={CAMPO+" h-10"} placeholder="Buscar livro ou autor" value={q} onChange={e=>setQ(e.target.value)}/><div className="max-h-64 overflow-y-auto space-y-3">{livros.filter(l=>(l.titulo+" "+l.autor).toLowerCase().includes(q.toLowerCase())).flatMap(l=>[...new Set([l.citacao,...(l.trechos??[]).filter(t=>!t.spoiler).map(t=>t.texto)].filter((t):t is string=>!!t?.trim()))].map((t,i)=><button key={l.id+":"+i} className="block w-full text-left rounded-lg bg-[#f9f6ee] p-3 text-sm" onClick={()=>{const novo=[p.texto,t.replace(/\s+/g," ").trim()+" — "+l.titulo].filter(Boolean).join("\n");if(novo.length>500){window.alert("Esta página está cheia. Crie outra página de frases.");return;}alterar(p.id,{texto:novo})}}><span className="flex gap-2 items-center mb-2"><Mini l={l} w="w-7"/><span className="font-semibold text-xs">{tituloLimpo(l.titulo)}</span></span><span className="block italic">{t}</span><span className="block text-bordo text-xs mt-2">+ Colar frase</span></button>))}</div><p className="text-xs text-cinza">Você também pode escrever suas próprias frases abaixo, uma por linha.</p></div>}
+ {p.modelo==="frases"&&<div className="rounded-xl border border-linha p-3 space-y-3"><h3 className="font-semibold text-sm">Importar da sua estante</h3><input className={CAMPO+" h-10"} placeholder="Buscar livro ou autor" value={q} onChange={e=>setQ(e.target.value)}/><div className="max-h-64 overflow-y-auto space-y-3">{livros.filter(l=>(l.titulo+" "+l.autor).toLowerCase().includes(q.toLowerCase())).flatMap(l=>[...new Set([l.citacao,...(l.trechos??[]).filter(t=>!t.spoiler).map(t=>t.texto)].filter((t):t is string=>!!t?.trim()))].map((t,i)=><button key={l.id+":"+i} className="block w-full text-left rounded-lg bg-[#f9f6ee] p-3 text-sm" onClick={()=>{const novo=[p.texto,t.replace(/\s+/g," ").trim()+" — "+l.titulo].filter(Boolean).join("\n");if(novo.length>500){void avisar("esta página está cheia. crie outra página de frases.");return;}alterar(p.id,{texto:novo})}}><span className="flex gap-2 items-center mb-2"><Mini l={l} w="w-7"/><span className="font-semibold text-xs">{tituloLimpo(l.titulo)}</span></span><span className="block italic">{t}</span><span className="block text-bordo text-xs mt-2">+ Colar frase</span></button>))}</div><p className="text-xs text-cinza">Você também pode escrever suas próprias frases abaixo, uma por linha.</p></div>}
  <label className="block text-sm">{p.modelo==="frases"?"Frases da página":"Seu texto"}<textarea className={CAMPO+" py-3 mt-1"} rows={5} maxLength={500} value={p.texto} onChange={e=>alterar(p.id,{texto:e.target.value})}/></label>
  <label className="block text-sm">Papel<select className={CAMPO+" h-11 mt-1"} value={p.papel??"liso"} onChange={e=>alterar(p.id,{papel:e.target.value as PaginaJournal["papel"]})}><option value="liso">Liso</option><option value="pautado">Pautado</option><option value="pontilhado">Pontilhado</option></select></label>
  {p.modelo==="meta"&&<div className="space-y-2"><label className="block text-sm">Período<select className={CAMPO+" h-10"} value={p.periodoMeta??"ano"} onChange={e=>alterar(p.id,{periodoMeta:e.target.value as "ano"|"mes",mes:p.mes??new Date().getMonth()})}><option value="ano">Anual</option><option value="mes">Mensal</option></select></label>{p.periodoMeta==="mes"&&<select aria-label="Mês da meta" className={CAMPO+" h-10"} value={p.mes??0} onChange={e=>alterar(p.id,{mes:Number(e.target.value)})}>{MESES.map((m,i)=><option key={m} value={i}>{m}</option>)}</select>}</div>}
@@ -1328,7 +1329,7 @@ function GerenciarJournal({abaInicial,ano,folhas,prefs,livros,salvar,fechar,abri
  </div>:<>
  <p className="text-sm text-cinza">Use as setas para mudar a ordem. Toque no título para abrir ou editar uma página.</p>
  {aba==="paginas"&&<><h3 className="mt-5 mb-2 font-semibold">Suas páginas</h3>
- {folhas.map((f,i)=><div key={f.id} className="flex flex-wrap items-center gap-2 rounded-xl border border-linha bg-creme-quente p-3 mb-2 text-sm"><button className="min-w-0 basis-full text-left font-medium" onClick={()=>f.tipo==="journal"?(setEdit(f.id),setQ(""),setFiltro(f.pagina.modelo==="favoritos"?"5 estrelas":f.pagina.modelo==="prioridades"?"quero":"todos")):abrir(f.id)}>{nome(f)}</button><><button aria-label="Subir página" disabled={i===0} onClick={()=>{const ids=folhas.map(x=>x.id);[ids[i-1],ids[i]]=[ids[i],ids[i-1]];salvar({ordem:{...prefs.ordem,[ano]:ids}})}}>↑</button><button aria-label="Descer página" disabled={i===folhas.length-1} onClick={()=>{const ids=folhas.map(x=>x.id);[ids[i+1],ids[i]]=[ids[i],ids[i+1]];salvar({ordem:{...prefs.ordem,[ano]:ids}})}}>↓</button><button className="text-bordo" onClick={()=>salvar({ocultas:{...prefs.ocultas,[ano]:ocultas.includes(f.id)?ocultas.filter(id=>id!==f.id):[...ocultas,f.id]}})}>{ocultas.includes(f.id)?"Pôr de volta":"Tirar"}</button></>{f.tipo==="journal"&&<><button onClick={()=>gravar([...paginas,{...f.pagina,id:"journal:"+novoId()}])}>Duplicar</button><button className="text-bordo" onClick={()=>{if(window.confirm("Excluir esta página?"))gravar(paginas.filter(x=>x.id!==f.id))}}>Excluir</button></>}</div>)}
+ {folhas.map((f,i)=><div key={f.id} className="flex flex-wrap items-center gap-2 rounded-xl border border-linha bg-creme-quente p-3 mb-2 text-sm"><button className="min-w-0 basis-full text-left font-medium" onClick={()=>f.tipo==="journal"?(setEdit(f.id),setQ(""),setFiltro(f.pagina.modelo==="favoritos"?"5 estrelas":f.pagina.modelo==="prioridades"?"quero":"todos")):abrir(f.id)}>{nome(f)}</button><><button aria-label="Subir página" disabled={i===0} onClick={()=>{const ids=folhas.map(x=>x.id);[ids[i-1],ids[i]]=[ids[i],ids[i-1]];salvar({ordem:{...prefs.ordem,[ano]:ids}})}}>↑</button><button aria-label="Descer página" disabled={i===folhas.length-1} onClick={()=>{const ids=folhas.map(x=>x.id);[ids[i+1],ids[i]]=[ids[i],ids[i+1]];salvar({ordem:{...prefs.ordem,[ano]:ids}})}}>↓</button><button className="text-bordo" onClick={()=>salvar({ocultas:{...prefs.ocultas,[ano]:ocultas.includes(f.id)?ocultas.filter(id=>id!==f.id):[...ocultas,f.id]}})}>{ocultas.includes(f.id)?"Pôr de volta":"Tirar"}</button></>{f.tipo==="journal"&&<><button onClick={()=>gravar([...paginas,{...f.pagina,id:"journal:"+novoId()}])}>Duplicar</button><button className="text-bordo" onClick={async()=>{if(await confirmar("excluir esta página?", { sim: "excluir", perigo: true }))gravar(paginas.filter(x=>x.id!==f.id))}}>Excluir</button></>}</div>)}
  </>}
  {aba==="modelos"&&<><h3 className="mt-6 mb-3 font-semibold">Escolha um modelo</h3>
  <div className="grid grid-cols-2 gap-3">{(Object.entries(MODELOS_JOURNAL) as [ModeloJournal,string][]).map(([id,t],i)=><button key={id} onClick={()=>adicionar(id)} className="rounded-lg border border-linha p-3 text-left text-sm" style={{background:["#f1dfa0","#e8d5dc","#dce4ce","#dbe1f0"][i%4],color:"#38252c"}}><JournalMiniatura modelo={id}/>{t}<span className="block mt-2 text-xs">+ adicionar</span></button>)}</div></>}

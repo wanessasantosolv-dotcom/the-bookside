@@ -1,5 +1,6 @@
 "use client";
 
+import { confirmar } from "@/components/ui/Confirmacao";
 import { Titulo } from "@/components/ui/Titulo";
 import { dadosDoTermino, PerguntaTermino, type Termino } from "@/components/PerguntaTermino";
 import { dadosBibliograficos } from "@/lib/dados-bibliograficos";
@@ -185,8 +186,8 @@ function Busca() {
             !(isbnCanonico(l.isbn) && isbnCanonico(l.isbn) === isbnCanonico(salvo.isbn)) &&
             !(l.asin && l.asin.toUpperCase() === salvo.asin?.toUpperCase()) &&
             !livros.some(x => x.id === l.id || (isbnCanonico(l.isbn) && isbnCanonico(l.isbn) === isbnCanonico(x.isbn)));
-          const guardarOutra = outraEdicao ? <button type="button" onClick={() => {
-            if (!window.confirm("Guardar esta edição separadamente em Quero ler? O histórico do outro exemplar será mantido.")) return;
+          const guardarOutra = outraEdicao ? <button type="button" onClick={async () => {
+            if (!(await confirmar("guardar esta edição separadamente em quero ler? o histórico do outro exemplar será mantido.", { sim: "guardar" }))) return;
             editarLivro(dadosBibliograficos(l), { status: "quero", edicaoSeparada: true, paginas: l.paginas, ano: l.ano });
           }} className="min-h-11 px-3 text-left text-[13px] font-semibold text-bordo">guardar outra edição em quero ler</button> : null;
           const idioma = l.idioma && l.idioma !== "pt" ? ({ en: "em inglês", es: "em espanhol", fr: "em francês", it: "em italiano", de: "em alemão" } as Record<string, string>)[l.idioma] ?? `em ${l.idioma}` : null;

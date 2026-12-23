@@ -1,5 +1,6 @@
 "use client";
 
+import { confirmar } from "@/components/ui/Confirmacao";
 import { CitacaoPorFoto } from "@/components/livro/CitacaoPorFoto";
 import { Titulo } from "@/components/ui/Titulo";
 import Link from "next/link";
@@ -241,8 +242,8 @@ export function Margens({
                             <button type="button" onClick={() => { setEditandoTrecho(i); setTexto(t.texto); setPagina(t.pagina == null ? "" : String(t.pagina)); setPainel("novo-trecho"); }} className="font-semibold text-bordo">editar</button>
                             <button
                               type="button"
-                              onClick={() => {
-                                if (confirm("apagar este trecho?"))
+                              onClick={async () => {
+                                if (await confirmar("apagar este trecho?", { sim: "apagar", perigo: true }))
                                   onTrechos(trechos.filter((_, k) => k !== i));
                               }}
                               className="font-semibold hover:text-bordo"
@@ -302,8 +303,8 @@ export function Margens({
                 {livro.anotacao ? (
                   <button
                     type="button"
-                    onClick={() => {
-                      if (!confirm("apagar a anotação?")) return;
+                    onClick={async () => {
+                      if (!(await confirmar("apagar a anotação?", { sim: "apagar", perigo: true }))) return;
                       setAnotacao("");
                       onAnotacao(undefined);
                     }}

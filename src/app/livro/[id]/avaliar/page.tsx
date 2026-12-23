@@ -1,5 +1,6 @@
 "use client";
 
+import { confirmar } from "@/components/ui/Confirmacao";
 import { Carregamento } from "@/components/ui/EstadoVisual";
 import Link from "next/link";
 import { notFound, useParams, useRouter } from "next/navigation";
@@ -148,9 +149,9 @@ function Ficha({ livro, salvo, vinculos, semClubes, contexto, terminou, voltar }
     const problema = erroDeDatas(v);
     setErro(problema);
     if (problema || ocupado) return;
-    if (conflitos.length && !confirmou && !window.confirm("Existem avaliações anteriores diferentes. Deseja salvar a ficha atual na estante e nos clubes, conforme suas opções de compartilhamento?")) return;
+    if (conflitos.length && !confirmou && !(await confirmar("existem avaliações anteriores diferentes. salvar esta ficha na estante e nos clubes, conforme o que você escolheu compartilhar?", { sim: "salvar ficha" }))) return;
     const saem = vinculos.filter(({ l, ficha }) => ficha && !noClube[l.id]);
-    if (saem.length && !window.confirm(`Tirar sua ficha de ${saem.map((x) => x.nome).join(", ")}? As respostas às perguntas do clube serão apagadas. A ficha continua na sua estante.`)) return;
+    if (saem.length && !(await confirmar(`tirar sua ficha de ${saem.map((x) => x.nome).join(", ")}? as respostas às perguntas do clube serão apagadas. a ficha continua na sua estante.`, { sim: "tirar do clube", perigo: true }))) return;
     if (useNuvem.getState().usuario?.id !== eu && (eu || useNuvem.getState().usuario)) { setErro("Sua conta mudou. Abra a ficha novamente."); return; }
     setOcupado(true);
     setNaoChegou(false);

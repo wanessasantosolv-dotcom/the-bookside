@@ -1,5 +1,6 @@
 "use client";
 
+import { avisar, confirmar } from "@/components/ui/Confirmacao";
 import { Carregamento } from "@/components/ui/EstadoVisual";
 import { CampoComMencoes, TextoComMencoes } from "@/components/comunidade/Mencoes";
 
@@ -308,7 +309,7 @@ function Cabecalho({ l, eu, recarregar, marcos, aoMarco }: { l: Coread; eu: stri
                       onClick={async () => {
                         setMenu(false);
                         if (minha.estado !== "pausou") { setDestino("pausar"); return; }
-                        await pausar(l.id, false).catch(() => alert("Não foi possível retomar. Tente novamente."));
+                        await pausar(l.id, false).catch(() => avisar("não foi possível retomar. tente de novo."));
                         recarregar();
                       }}
                     >
@@ -322,8 +323,8 @@ function Cabecalho({ l, eu, recarregar, marcos, aoMarco }: { l: Coread; eu: stri
                       className={item}
                       onClick={async () => {
                         setMenu(false);
-                        if (!l.encerrada_em && !confirm("encerrar esta leitura compartilhada? o histórico continua guardado em nossas leituras.")) return;
-                        await encerrarLeitura(l.id, !l.encerrada_em).catch(() => alert("o banco ainda não tem essa opção: rode o arquivo supabase/atualizacao-2026-11-coread.sql."));
+                        if (!l.encerrada_em && !(await confirmar("encerrar esta leitura compartilhada? o histórico continua guardado em nossas leituras.", { sim: "encerrar leitura" }))) return;
+                        await encerrarLeitura(l.id, !l.encerrada_em).catch(() => avisar("não foi possível salvar. tente de novo."));
                         recarregar();
                       }}
                     >
@@ -348,7 +349,7 @@ function Cabecalho({ l, eu, recarregar, marcos, aoMarco }: { l: Coread; eu: stri
                       className={`${item} text-bordo`}
                       onClick={async () => {
                         setMenu(false);
-                        if (!confirm("excluir esta leitura compartilhada para todo mundo? a conversa, o progresso e as reações somem e não dá para desfazer.")) return;
+                        if (!(await confirmar("excluir esta leitura compartilhada para todo mundo? a conversa, o progresso e as reações somem e não dá para desfazer.", { sim: "excluir para todos", perigo: true }))) return;
                         setDestino("excluir");
                       }}
                     >
@@ -616,7 +617,7 @@ function Conversa({
                         <svg aria-hidden width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><circle cx="12" cy="12" r="9" /><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0M9 9.5h.01M15 9.5h.01" /></svg>
                       </button>
                     ) : null}
-                    {meu ? <button type="button" onClick={async () => { if (!confirm("apagar esta mensagem?")) return; await apagarRecado(r.id); recarregar(); }} className="min-h-8" aria-label="Apagar mensagem">apagar</button> : null}
+                    {meu ? <button type="button" onClick={async () => { if (!(await confirmar("apagar esta mensagem?", { sim: "apagar", perigo: true }))) return; await apagarRecado(r.id); recarregar(); }} className="min-h-8" aria-label="Apagar mensagem">apagar</button> : null}
                   </div>
                   {reagindoEm === r.id ? <div className="absolute left-0 top-full z-20"><SeletorReacao fechar={() => setReagindoEm(null)} onEscolher={(t) => alternarReacao(r, t)} /></div> : null}
                 </div>

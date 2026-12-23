@@ -1,4 +1,5 @@
 "use client";
+import { confirmar } from "@/components/ui/Confirmacao";
 import { useState } from "react";
 import { Avatar } from "@/components/social/Pessoas";
 import { Titulo } from "@/components/ui/Titulo";
@@ -57,7 +58,7 @@ export function MuralDesafio({ id, eu, dono, aberto }: { id: string; eu: string;
           <p className="my-3 whitespace-pre-wrap break-words text-sm leading-relaxed">{p.texto}</p>
           <div className="flex items-center justify-between">
             <button type="button" aria-pressed={p.apoiei} aria-label={p.apoiei ? "Retirar apoio" : "Apoiar publicação"} disabled={bloqueado || (!aberto && !p.apoiei)} onClick={() => void executar(() => apoiarNoMural(p.id, p.apoiei))} className="flex items-center gap-1 rounded-full border border-linha px-3 py-2 text-xs text-bordo disabled:opacity-50"><Icone tipo="coracao" tamanho={15} cheio={p.apoiei} />{p.apoios} {p.apoios === 1 ? "apoio" : "apoios"}</button>
-            {dono || p.usuario_id === eu ? <button type="button" aria-label="Remover publicação" disabled={bloqueado} onClick={() => { if (window.confirm("Remover esta publicação do mural?")) void executar(() => removerDoMural(p.id)); }} className="p-2 text-cinza hover:text-bordo"><Icone tipo="remover" /></button> : null}
+            {dono || p.usuario_id === eu ? <button type="button" aria-label="Remover publicação" disabled={bloqueado} onClick={async () => { if (await confirmar("remover esta publicação do mural?", { sim: "remover", perigo: true })) void executar(() => removerDoMural(p.id)); }} className="p-2 text-cinza hover:text-bordo"><Icone tipo="remover" /></button> : null}
           </div>
         </article>;
       })}

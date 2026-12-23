@@ -1,4 +1,5 @@
 "use client";
+import { avisar, confirmar } from "@/components/ui/Confirmacao";
 import { Carregamento } from "@/components/ui/EstadoVisual";
 import { Titulo } from "@/components/ui/Titulo";
 import { apagarFichaUnificada } from "@/lib/ficha-unificada";
@@ -315,13 +316,13 @@ export default function LivroPage() {
   const notas = notasDoApp(comunidade);
   const mediaApp = notas.length ? notas.reduce((t, n) => t + n, 0) / notas.length : null;
 
-  function tirarDaEstante() {
+  async function tirarDaEstante() {
     const salvoAgora = livros.find((l) => l.id === id);
     if (!salvoAgora) return;
     if (
-      !confirm(
-        `tirar "${livro!.titulo}" da sua estante? a nota, a resenha e o progresso saem junto.`,
-      )
+      !(await confirmar(
+        `tirar "${livro!.titulo}" da sua estante? a nota, a resenha e o progresso saem junto.`, { sim: "tirar da estante", perigo: true },
+      ))
     )
       return;
     lembrarRemovido(salvoAgora, favoritos.includes(id));
@@ -353,13 +354,13 @@ export default function LivroPage() {
   }
 
   /** começa de novo: a leitura anterior vai para o histórico */
-  function reler() {
-    if (!confirm("começar uma releitura? a leitura anterior fica guardada no histórico.")) return;
+  async function reler() {
+    if (!(await confirmar("começar uma releitura? a leitura anterior fica guardada no histórico.", { sim: "começar releitura" }))) return;
     editarLivro(base, { status: "lendo", paginas: livro!.paginas });
   }
 
-  function cancelarReleitura() {
-    if (confirm("Cancelar esta releitura? O livro volta para os lidos com a conclusão anterior. Suas anotações ficam guardadas.")) {
+  async function cancelarReleitura() {
+    if (await confirmar("cancelar esta releitura? o livro volta para os lidos com a conclusão anterior. suas anotações ficam guardadas.", { sim: "cancelar releitura", nao: "manter releitura" })) {
       usePerfil.getState().cancelarReleitura(livro.id);
     }
   }
@@ -506,12 +507,12 @@ export default function LivroPage() {
               onAbandonar={() => marcar("abandonado")}
               onReler={reler}
               onCancelarReleitura={cancelarReleitura}
-              onCorrigirDuplicata={(indice, manterAnterior) => {
+              onCorrigirDuplicata={async (indice, manterAnterior) => {
                 const salvo = usePerfil.getState().livros.find((item) => item.id === livro.id);
                 const anteriores = salvo?.releituras;
                 const anterior = anteriores?.[indice];
                 if (!anterior || anterior !== livro.releituras?.[indice] || salvo?.status !== "lido") return;
-                if (!confirm("Unir estes dois registros em uma leitura? A data e a nota da conclusão escolhida serão mantidas.")) return;
+                if (!(await confirmar("unir estes dois registros em uma leitura? a data e a nota da conclusão escolhida serão mantidas.", { sim: "unir" }))) return;
                 editarLivro(base, {
                   ...(manterAnterior ? { lidoEm: anterior.lidoEm, lidoSoAno: anterior.lidoSoAno, lidoSoMes: anterior.lidoSoMes, nota: anterior.nota, formato: anterior.formato ?? salvo.formato } : {}),
                   iniciadoEm: (manterAnterior ? anterior.iniciadoEm : salvo.iniciadoEm) ?? (manterAnterior ? salvo.iniciadoEm : anterior.iniciadoEm),
@@ -545,16 +546,16 @@ export default function LivroPage() {
                       livro={livro}
                       onExcluir={async () => {
                         if (
-                          !confirm(
-                            "excluir a sua ficha da estante e dos clubes vinculados? as avaliações e as respostas do clube serão removidas. o livro continua na estante.",
-                          )
+                          !(await confirmar(
+                            "excluir a sua ficha da estante e dos clubes vinculados? as avaliações e as respostas do clube serão removidas. o livro continua na estante.", { sim: "excluir ficha", perigo: true },
+                          ))
                         )
                           return;
                         try {
                           await apagarFichaUnificada(livro);
                           editarLivro(base, { ...fichaApagada, fichaUnificadaEm: undefined, fichaClubes: undefined, fichaClubesDetalhes: undefined, fichaNoClube: undefined, fichaClubesPendente: undefined, resenhaApagadaEm: undefined, trechos: livro.trechos?.map(t => ({ ...t, naFicha: undefined })) });
                         } catch {
-                          alert("Não foi possível excluir a ficha dos clubes. Tente novamente.");
+                          void avisar("não foi possível excluir a ficha dos clubes. tente de novo.");
                         }
                       }}
                     />

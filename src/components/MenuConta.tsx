@@ -1,5 +1,6 @@
 "use client";
 
+import { confirmar } from "@/components/ui/Confirmacao";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
@@ -59,7 +60,7 @@ export function MenuConta({ tamanho = 36, abre = "baixo", rotulo }: { tamanho?: 
   }, [aberto]);
 
   async function sair() {
-    if (!confirm("Sair da conta neste aparelho?")) return;
+    if (!(await confirmar("sair da conta neste aparelho?", { sim: "sair" }))) return;
     setAberto(false);
     await sairDaConta();
     useTeste.getState().recomecar();

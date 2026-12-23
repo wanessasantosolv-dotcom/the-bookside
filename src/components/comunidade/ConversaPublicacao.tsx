@@ -1,5 +1,6 @@
 "use client";
 
+import { confirmar } from "@/components/ui/Confirmacao";
 import { Carregamento } from "@/components/ui/EstadoVisual";
 import { Animacao } from "@/components/Animacao";
 import { FolhaComentarios } from "@/components/feed/FolhaComentarios";
@@ -132,7 +133,7 @@ export function ConversaPublicacao({ id, inline = false, daComunidade = false, r
   }
 
   async function apagar(cid: string) {
-    if (!window.confirm("Apagar este comentário? Essa ação não pode ser desfeita.")) return;
+    if (!(await confirmar("apagar este comentário? não dá para desfazer.", { sim: "apagar", perigo: true }))) return;
     if (!consulta.dados) return;
     const antes = consulta.dados;
     consulta.definir({

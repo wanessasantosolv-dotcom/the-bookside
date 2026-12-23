@@ -1,5 +1,6 @@
 "use client";
 
+import { confirmar } from "@/components/ui/Confirmacao";
 import { Titulo } from "@/components/ui/Titulo";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -403,7 +404,7 @@ function Andamento() {
       ) : (
         <Concluida imp={imp} r={r} porEstante={porEstante} revisar={pendentes.length - naoAchados.length} naoAchados={naoAchados.length}
           procurarDeNovo={() => buscarDeNovo(naoAchados.map((x) => x.chave))}
-          desfazer={imp.antes.length ? () => { if (confirm(`Desfazer a importação? ${imp.antes.length} ${imp.antes.length === 1 ? "livro volta" : "livros voltam"} a ser como eram antes.`)) desfazer(); } : undefined} />
+          desfazer={imp.antes.length ? async () => { if (await confirmar(`desfazer a importação? ${imp.antes.length} ${imp.antes.length === 1 ? "livro volta" : "livros voltam"} a ser como eram antes.`, { sim: "desfazer importação", perigo: true })) desfazer(); } : undefined} />
       )}
 
       {pendentes.length && !importando ? (

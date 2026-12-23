@@ -1,5 +1,6 @@
 "use client";
 
+import { confirmar } from "@/components/ui/Confirmacao";
 import { Avisos } from "@/components/configuracoes/Avisos";
 import { PreferenciaAnalytics } from "@/components/configuracoes/PreferenciaAnalytics";
 import { Carregamento } from "@/components/ui/EstadoVisual";
@@ -58,7 +59,7 @@ export function Configuracoes({ secao }: { secao?: Secao }) {
   if (!hidratado) return <AppShell aba="perfil"><Carregamento painel texto="abrindo configurações…"/></AppShell>;
 
   async function sair() {
-    if (!confirm("sair da conta neste aparelho?")) return;
+    if (!(await confirmar("sair da conta neste aparelho?", { sim: "sair" }))) return;
     await sairDaConta();
     useTeste.getState().recomecar();
     router.push("/entrar");
@@ -238,7 +239,7 @@ function Conta() {
   const [aviso, setAviso] = useState<string | null>(null);
   async function trocarSenha() {
     if (!email || !supabase) return;
-    if (!confirm(`mandar um link de troca de senha para ${email}?`)) return;
+    if (!(await confirmar(`mandar um link de troca de senha para ${email}?`, { sim: "mandar link" }))) return;
     setAviso("enviando…");
     const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/nova-senha` });
     setAviso(error ? "não deu para mandar agora. tente de novo em alguns minutos." : `mandamos um link para ${email}. abra o e-mail para criar a senha nova.`);
@@ -477,7 +478,7 @@ function Dados() {
   }
   async function esvaziar() {
     if (!quantos) return;
-    if (!confirm(`tirar ${quantos === 1 ? "o livro" : `os ${quantos} livros`} da sua estante? as notas, resenhas e o progresso de leitura deles somem junto. as fichas dos clubes continuam. não dá para desfazer.`)) return;
+    if (!(await confirmar(`tirar ${quantos === 1 ? "o livro" : `os ${quantos} livros`} da sua estante? as notas, resenhas e o progresso de leitura deles somem junto. as fichas dos clubes continuam. não dá para desfazer.`, { sim: "tirar da estante", perigo: true }))) return;
     esvaziarEstante();
     await apagarMinhasAtividades().catch(() => {});
     router.push("/estantes");

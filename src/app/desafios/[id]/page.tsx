@@ -1,4 +1,5 @@
 "use client";
+import { confirmar } from "@/components/ui/Confirmacao";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -822,10 +823,10 @@ function Detalhe() {
                   <button
                     type="button"
                     disabled={ocupado}
-                    onClick={() => {
+                    onClick={async () => {
                       if (
-                        confirm(
-                          "Sair do desafio? Sua participação e selo serão removidos.",
+                        await confirmar(
+                          "sair do desafio? sua participação e selo serão removidos.", { sim: "sair do desafio", perigo: true },
                         )
                       )
                         void acao(async () => {
@@ -842,10 +843,10 @@ function Detalhe() {
                   <button
                     type="button"
                     disabled={ocupado}
-                    onClick={() => {
+                    onClick={async () => {
                       if (
-                        confirm(
-                          "Cancelar o desafio para todos? O histórico será preservado.",
+                        await confirmar(
+                          "cancelar o desafio para todos? o histórico será preservado.", { sim: "cancelar desafio", nao: "manter desafio", perigo: true },
                         )
                       )
                         void acao(async () => cancelarDesafio(id));
@@ -859,10 +860,10 @@ function Detalhe() {
                   <button
                     type="button"
                     disabled={ocupado}
-                    onClick={() => {
+                    onClick={async () => {
                       if (
-                        confirm(
-                          "Apagar este desafio e todo o histórico de todos os participantes? Esta ação não pode ser desfeita.",
+                        await confirmar(
+                          "apagar este desafio e todo o histórico de todos os participantes? esta ação não pode ser desfeita.", { sim: "apagar definitivamente", perigo: true },
                         )
                       )
                         void acao(async () => {

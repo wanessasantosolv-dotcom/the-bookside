@@ -1,5 +1,6 @@
 "use client";
 
+import { confirmar } from "@/components/ui/Confirmacao";
 import { EstrelasEscolha } from "@/components/marginalia/Estrelas";
 import { diaLocal } from "@/lib/datas";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -50,16 +51,16 @@ function Cadastro() {
   const [erro, setErro] = useState<string | null>(null);
   const voltar = params.get("volta") || "/buscar";
 
-  function salvar(e: FormEvent) {
+  async function salvar(e: FormEvent) {
     e.preventDefault();
     const t = dados.titulo.trim();
     if (!t) return setErro("escreva o título do livro.");
     const repetido = livros.find((l) => normalizar(l.titulo) === normalizar(t));
     if (
       repetido &&
-      !confirm(
-        `"${tituloLimpo(repetido.titulo)}" já está na sua estante. cadastrar mesmo assim?`,
-      )
+      !(await confirmar(
+        `"${tituloLimpo(repetido.titulo)}" já está na sua estante. cadastrar mesmo assim?`, { sim: "cadastrar mesmo assim" },
+      ))
     )
       return;
     const l = comoLivroBusca(dados);
