@@ -428,8 +428,12 @@ export function iniciarNuvem() {
   let novaSessao: ReturnType<typeof setTimeout> | undefined;
   let ativo = true;
 
+  // pede ao navegador para não apagar os dados do app quando o disco aperta (isso desloga a pessoa sem aviso)
+  const guardarParaSempre = () => { try { void navigator.storage?.persist?.(); } catch { /* sem suporte: segue */ } };
+
   supabase.auth.getSession().then(({ data, error }) => {
     if (!ativo) return;
+    if (data.session) guardarParaSempre();
     if (error && !useNuvem.getState().usuario) {
       useNuvem.setState({ estado: "erro", erro: "não conseguimos recuperar sua sessão." });
       return;
