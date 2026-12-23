@@ -249,19 +249,19 @@ const ITENS: Item[] = [
     arte: (
       <div aria-hidden className="relative h-full w-full bg-[#FBE7EC]">
         <div className="absolute top-4 left-3 w-[146px] -rotate-3 rounded-[14px] bg-white p-2.5 shadow-[0_10px_18px_-10px_rgba(117,19,44,.45)]">
-          <p className="text-[10px] font-bold text-bordo">enquete</p>
-          <p className="mt-0.5 text-[11px] leading-tight font-semibold text-ameixa">qual eu leio primeiro?</p>
+          <p className="text-[10px] font-bold text-[#75132c]">enquete</p>
+          <p className="mt-0.5 text-[11px] leading-tight font-semibold text-[#3C1420]">qual eu leio primeiro?</p>
           {[["Piranesi", 64, true], ["Circe", 36, false]].map(([t, p, v]) => (
             <div key={t as string} className="relative mt-1.5 h-[22px] overflow-hidden rounded-[7px] bg-[#F6E3E8]">
               <span className="absolute inset-y-0 left-0 origin-left animate-[cresce_1.1s_.3s_ease-out_both] rounded-[7px]" style={{ width: `${p}%`, background: v ? "#75132c" : "#ECAABB" }} />
-              <span className="absolute inset-0 flex items-center justify-between px-2 text-[10px] font-bold text-ameixa"><span className={v ? "text-creme" : ""}>{t as string}</span><span>{p as number}%</span></span>
+              <span className="absolute inset-0 flex items-center justify-between px-2 text-[10px] font-bold text-[#3C1420]"><span className={v ? "text-[#FFF8EC]" : ""}>{t as string}</span><span>{p as number}%</span></span>
             </div>
           ))}
         </div>
-        <span className="absolute top-[52px] right-3 max-w-[40%] rotate-2 animate-[pop_.5s_.4s_both] rounded-[14px_14px_3px_14px] bg-bordo px-2.5 py-1.5 text-[11px] leading-snug font-semibold text-creme shadow-md">me indiquem um livro curtinho e leve ✦</span>
+        <span className="absolute top-[52px] right-3 max-w-[40%] rotate-2 animate-[pop_.5s_.4s_both] rounded-[14px_14px_3px_14px] bg-[#75132c] px-2.5 py-1.5 text-[11px] leading-snug font-semibold text-[#FFF8EC] shadow-md">me indiquem um livro curtinho e leve ✦</span>
         <div className="absolute right-3 bottom-3 flex animate-[pop_.5s_.8s_both] items-center gap-1.5 rounded-full bg-white px-2 py-1 shadow-md">
           <span className="flex">{["#6C8FC9", "#C07A4C", "#52664e"].map((c, k) => <i key={c} className="grid size-5 place-items-center rounded-full border-2 border-white text-[8px] font-bold text-white not-italic" style={{ background: c, marginLeft: k ? -6 : 0 }}>{"AMJ"[k]}</i>)}</span>
-          <span className="text-[10px] font-bold text-ameixa">6 indicações</span>
+          <span className="text-[10px] font-bold text-[#3C1420]">6 indicações</span>
         </div>
       </div>
     ),
