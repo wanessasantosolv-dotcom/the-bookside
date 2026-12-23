@@ -58,7 +58,7 @@ export function FaixaImportacao() {
       <div role="status" className="sticky top-[var(--topo)] z-30 bg-meta-suave px-5 py-2.5 text-ameixa lg:px-10">
         <div className="mx-auto flex max-w-[1180px] items-center gap-3 text-[13px]">
           <span className="min-w-0 flex-1">
-            <b className="font-semibold">Importação concluída:</b> {r.importado} {r.importado === 1 ? "livro" : "livros"}
+            <b className="font-semibold">{imp!.interrompida ? "Importação interrompida:" : "Importação concluída:"}</b> {r.importado} {r.importado === 1 ? "livro" : "livros"}
             {r.revisar + r.naoAchado ? ` · ${r.revisar + r.naoAchado} para revisar` : ""}
           </span>
           <Link href="/estantes/importar" className="font-semibold text-bordo hover:underline">

@@ -5,6 +5,8 @@ import { persist } from "zustand/middleware";
 import { buscarLivros, type LivroBusca } from "@/lib/catalogo";
 import { identificadorDeBusca, isbnCanonico } from "@/lib/catalogo-identificadores";
 import { pausarCelebracoes } from "@/lib/celebrar";
+import { capaIndisponivel } from "@/lib/validar-capa";
+import { urlCapaCache } from "@/components/CapaLivro";
 import { acharLivro, normalizar, pontuar, type EstanteImport, type ItemImport } from "@/lib/importar";
 import { usePerfil, type LivroSalvo, type StatusLivro } from "@/lib/perfil-store";
 import { semPublicar } from "@/lib/social";
@@ -27,6 +29,8 @@ export type ItemFila = {
   estado: EstadoItem;
   /** opções para a revisão (só nos itens em dúvida ou não encontrados) */
   opcoes?: LivroBusca[];
+  /** o livro foi achado com segurança (é a primeira opção), mas não tem capa que abra */
+  semCapa?: boolean;
   /** o livro na estante depois de importado */
   livroId?: string;
 };
@@ -43,6 +47,8 @@ export type Importacao = {
   /** como cada livro estava antes (null = não existia), para desfazer */
   antes: { id: string; livro: LivroSalvo | null }[];
   situacao: "importando" | "concluida" | "desfeita";
+  /** a pessoa parou no meio: o que não foi buscado continua em "fila", para retomar */
+  interrompida?: boolean;
   /** o aviso de conclusão já foi fechado */
   avisoFechado?: boolean;
 };
@@ -53,6 +59,8 @@ type Estado = {
   mudarItem: (chave: string, dados: Partial<ItemFila>) => void;
   guardarAntes: (id: string, livro: LivroSalvo | null) => void;
   concluir: () => void;
+  interromper: () => void;
+  retomar: () => void;
   /** volta para a fila os itens escolhidos (ex.: os não achados quando o catálogo estava fora) */
   buscarDeNovo: (chaves: string[]) => void;
   fecharAviso: () => void;
@@ -93,8 +101,10 @@ export const useImportacao = create<Estado>()(
           return { atual: { ...s.atual, antes: [...s.atual.antes, { id, livro }] } };
         }),
       concluir: () => set((s) => (s.atual ? { atual: { ...s.atual, situacao: "concluida" } } : s)),
+      interromper: () => set((s) => (s.atual?.situacao === "importando" ? { atual: { ...s.atual, situacao: "concluida", interrompida: true } } : s)),
+      retomar: () => set((s) => (s.atual?.interrompida ? { atual: { ...s.atual, situacao: "importando", interrompida: false, avisoFechado: false } } : s)),
       buscarDeNovo: (chaves) =>
-        set((s) => (s.atual ? { atual: { ...s.atual, situacao: "importando", itens: s.atual.itens.map((x) => (chaves.includes(x.chave) ? { ...x, estado: "fila", opcoes: undefined } : x)) } } : s)),
+        set((s) => (s.atual ? { atual: { ...s.atual, situacao: "importando", interrompida: false, itens: s.atual.itens.map((x) => (chaves.includes(x.chave) ? { ...x, estado: "fila", opcoes: undefined, semCapa: undefined } : x)) } } : s)),
       fecharAviso: () => set((s) => (s.atual ? { atual: { ...s.atual, avisoFechado: true } } : s)),
       descartar: () => set({ atual: null }),
       desfazer: () => {
@@ -159,6 +169,19 @@ export async function buscarItem(item: ItemImport): Promise<{ certo?: LivroBusca
   return seguro ? { certo: melhor, opcoes } : { opcoes };
 }
 
+/** a capa abre de verdade? (há endereços que devolvem vazio ou "imagem indisponível"; na demora, damos como boa) */
+function capaAbre(capa?: string): Promise<boolean> {
+  if (!capa) return Promise.resolve(false);
+  return new Promise((ok) => {
+    const img = new Image();
+    const prazo = setTimeout(() => ok(true), 6000);
+    const fim = (abre: boolean) => { clearTimeout(prazo); ok(abre); };
+    img.onload = () => fim(!capaIndisponivel(capa, img.naturalWidth, img.naturalHeight));
+    img.onerror = () => fim(false);
+    img.src = urlCapaCache(capa)!;
+  });
+}
+
 // ───────── gravar na estante ─────────
 
 const status: Record<EstanteImport, StatusLivro> = { lido: "lido", quero: "quero", lendo: "lendo", abandonado: "abandonado" };
@@ -168,7 +191,7 @@ const iso = (d?: string) => (d ? new Date(`${d}T12:00:00`).toISOString() : undef
  * Grava um item na estante. Livro que já está lá: com "manter", não muda nada;
  * com "atualizar", completa com os dados do arquivo (sem apagar o que a pessoa já tinha).
  */
-export function gravarItem(item: ItemImport, achado: LivroBusca | undefined, duplicados: Importacao["duplicados"]): { id: string; mudou: boolean; antes: LivroSalvo | null } {
+export function gravarItem(item: ItemImport, achado: LivroBusca | undefined, duplicados: Importacao["duplicados"], capa?: string): { id: string; mudou: boolean; antes: LivroSalvo | null } {
   const perfil = usePerfil.getState();
   const titulo = achado?.titulo ?? item.titulo;
   const existente = perfil.livros.find(
@@ -194,7 +217,9 @@ export function gravarItem(item: ItemImport, achado: LivroBusca | undefined, dup
   const paginas = item.paginas ?? achado?.paginas ?? existente?.paginas;
   const terminado = estante === "lido" || estante === "abandonado";
   semPublicar(() => {
-    perfil.editarLivro(base, {
+    // capa escolhida ou enviada na revisão: vale por cima da do catálogo e o app não troca sozinho
+    perfil.editarLivro(capa ? { ...base, capa } : base, {
+      ...(capa ? { capaEscolhida: true } : {}),
       status: status[estante],
       ...(estante === "lido"
         ? {
@@ -250,6 +275,13 @@ export async function executarFila() {
           const agora = useImportacao.getState();
           if (agora.atual?.id !== imp.id || agora.atual.situacao !== "importando") return;
           if (!certo || (imp.origem === "Planilha ou lista" && !x.item.autor && !x.item.isbn && !x.item.asin)) return agora.mudarItem(x.chave, { estado: opcoes.length ? "revisar" : "nao-achado", opcoes: opcoes.slice(0, 6) });
+          // achado, mas sem capa (e sem uma que a pessoa já tenha): também vai para a revisão
+          const naEstante = usePerfil.getState().livros.find((l) => l.id === certo.id || normalizar(l.titulo) === normalizar(certo.titulo));
+          if (!naEstante?.capa && !(await capaAbre(certo.capa))) {
+            if (useImportacao.getState().atual?.id !== imp.id || useImportacao.getState().atual?.situacao !== "importando") return;
+            const semImagem = { ...certo, capa: undefined };
+            return useImportacao.getState().mudarItem(x.chave, { estado: "revisar", semCapa: true, opcoes: [semImagem, ...opcoes.filter((o) => o.id !== certo.id)].slice(0, 6) });
+          }
           const r = gravarItem(x.item, certo, imp.duplicados);
           if (r.mudou) agora.guardarAntes(r.id, r.antes);
           agora.mudarItem(x.chave, { estado: r.mudou ? "importado" : "mantido", livroId: r.id, opcoes: undefined });
@@ -265,14 +297,14 @@ export async function executarFila() {
 }
 
 /** a pessoa escolheu uma opção (ou o próprio texto do arquivo) para um item em revisão */
-export function resolverItem(chave: string, escolha: LivroBusca | "como-esta" | "ignorar") {
+export function resolverItem(chave: string, escolha: LivroBusca | "como-esta" | "ignorar", capa?: string) {
   const s = useImportacao.getState();
   const imp = s.atual;
   const x = imp?.itens.find((i) => i.chave === chave);
   if (!imp || !x) return;
   if (escolha === "ignorar") return s.mudarItem(chave, { estado: "ignorado", opcoes: undefined });
   pausarCelebracoes(true);
-  const r = gravarItem(x.item, escolha === "como-esta" ? undefined : escolha, imp.duplicados);
+  const r = gravarItem(x.item, escolha === "como-esta" ? undefined : escolha, imp.duplicados, capa);
   setTimeout(() => pausarCelebracoes(false), 50);
   if (r.mudou) s.guardarAntes(r.id, r.antes);
   s.mudarItem(chave, { estado: r.mudou ? "importado" : "mantido", livroId: r.id, opcoes: undefined });

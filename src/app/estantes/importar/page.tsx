@@ -7,6 +7,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { TelaApp } from "@/components/AppShell";
 import { CapaLivro } from "@/components/CapaLivro";
+import { TrocarCapa } from "@/components/TrocarCapa";
 import { useHidratado } from "@/components/PerfilHidratacao";
 import { Voltar } from "@/components/Voltar";
 import { buscaDoApp, CATALOGO_INDISPONIVEL, type LivroBusca } from "@/lib/catalogo";
@@ -302,6 +303,15 @@ function Revisar({ x }: { x: ItemFila }) {
   const [buscando, setBuscando] = useState(false);
   const [buscou, setBuscou] = useState(false);
   const [falhou, setFalhou] = useState(false);
+  const [trocando, setTrocando] = useState(false);
+  const [capa, setCapa] = useState<string>();
+  // achado com certeza, só sem capa: escolher a capa já resolve
+  const certo = x.semCapa ? x.opcoes?.[0] : undefined;
+  const visiveis = certo && !buscou ? opcoes.filter((o) => o.capa) : opcoes;
+  function usarCapa(nova: string) {
+    if (certo) resolverItem(x.chave, certo, nova);
+    else setCapa(nova);
+  }
   async function buscar() {
     if (termo.trim().length < 2) return;
     setBuscando(true);
@@ -319,24 +329,36 @@ function Revisar({ x }: { x: ItemFila }) {
       <div className="flex gap-3">
         {/* a capa da sugestão mais provável; sem nenhuma, uma capa com o título do arquivo */}
         <span className="w-[52px] flex-none">
-          <CapaLivro titulo={x.item.titulo} capa={opcoes[0]?.capa} cor={corDoLivro(normalizar(x.item.titulo))} className="w-full" />
+          <CapaLivro titulo={x.item.titulo} capa={capa ?? opcoes[0]?.capa} cor={corDoLivro(normalizar(x.item.titulo))} className="w-full" />
         </span>
         <span className="min-w-0">
           <span className="block text-[15px] font-semibold text-ameixa">{x.item.titulo}</span>
           <span className="block text-[13px] text-cinza">{[x.item.autor, estante].filter(Boolean).join(" · ")}</span>
           <span className="mt-1 block text-[12px] text-tinta-suave">
-            {x.estado === "nao-achado" && !buscou ? "Não encontrado no catálogo" : opcoes.length > 1 ? "Escolha a edição abaixo" : opcoes.length ? "Confirme se é este" : ""}
+            {certo && !buscou ? "Achamos o livro, mas sem capa" : x.estado === "nao-achado" && !buscou ? "Não encontrado no catálogo" : opcoes.length > 1 ? "Escolha a edição abaixo" : opcoes.length ? "Confirme se é este" : ""}
             {x.item.nota ? ` · nota ${String(x.item.nota).replace(".", ",")}` : ""}
             {x.item.iniciadoEm ? ` · começou em ${x.item.iniciadoEm.split("-").reverse().join("/")}` : ""}
             {x.item.lidoEm ? ` · lido em ${x.item.lidoEm.split("-").reverse().join("/")}` : ""}
           </span>
         </span>
       </div>
-      {opcoes.length ? (
+      <div className="mt-3 flex flex-wrap gap-2">
+        <button type="button" onClick={() => setTrocando(true)} className={botaoLinha}>
+          {capa ? "Trocar a capa" : "Enviar ou escolher capa"}
+        </button>
+        {capa ? (
+          <button type="button" onClick={() => resolverItem(x.chave, "como-esta", capa)} className={botaoLinha}>
+            Adicionar com esta capa
+          </button>
+        ) : null}
+      </div>
+      {capa && visiveis.length ? <p className="mt-2 text-[13px] text-cinza">Toque na edição para adicionar com a sua capa.</p> : null}
+      {trocando ? <TrocarCapa titulo={x.item.titulo} autor={x.item.autor ?? certo?.autor ?? ""} atual={capa} onFechar={() => setTrocando(false)} onEscolher={usarCapa} /> : null}
+      {visiveis.length ? (
         <ul className="-mx-4 mt-3 flex gap-3 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          {opcoes.map((o) => (
+          {visiveis.map((o) => (
             <li key={o.id} className="w-[84px] flex-none">
-              <button type="button" onClick={() => resolverItem(x.chave, o)} className="group block w-full text-left">
+              <button type="button" onClick={() => resolverItem(x.chave, o, capa)} className="group block w-full text-left">
                 <span className="block overflow-hidden rounded-[2px_5px_5px_2px] ring-bordo group-hover:ring-2 group-focus-visible:ring-2">
                   <CapaLivro titulo={o.titulo} capa={o.capa} cor={corDoLivro(o.id)} className="w-full [&>span:last-child]:hidden" />
                 </span>
@@ -347,7 +369,7 @@ function Revisar({ x }: { x: ItemFila }) {
           ))}
         </ul>
       ) : null}
-      {opcoes.length ? <p className="mt-3 text-[12.5px] font-semibold text-cinza">não é nenhuma dessas? busque pelo título, autor ou ISBN:</p> : null}
+      {visiveis.length ? <p className="mt-3 text-[12.5px] font-semibold text-cinza">não é nenhuma dessas? busque pelo título, autor ou ISBN:</p> : null}
       <form
         className="mt-3 flex gap-2"
         onSubmit={(e) => {
@@ -362,8 +384,8 @@ function Revisar({ x }: { x: ItemFila }) {
       </form>
       {buscou && !opcoes.length ? <p className="mt-2 text-[13px] text-cinza">{falhou ? "O catálogo de livros não respondeu agora (às vezes ele chega no limite de buscas do dia). Tente de novo mais tarde: seu livro não sumiu." : "Nada encontrado. Tente outro título ou o nome da autoria."}</p> : null}
       <div className="mt-2 flex flex-wrap gap-x-4">
-        <button type="button" onClick={() => resolverItem(x.chave, "como-esta")} className="min-h-10 text-[13px] font-semibold text-bordo hover:underline">
-          Adicionar como está no arquivo
+        <button type="button" onClick={() => resolverItem(x.chave, certo ?? "como-esta", capa)} className="min-h-10 text-[13px] font-semibold text-bordo hover:underline">
+          {certo ? (capa ? "Adicionar o livro" : "Adicionar sem capa") : "Adicionar como está no arquivo"}
         </button>
         <button type="button" onClick={() => resolverItem(x.chave, "ignorar")} className="min-h-10 text-[13px] text-cinza hover:text-ameixa">
           Não importar
@@ -381,6 +403,8 @@ function Andamento() {
   const pendentes = imp.itens.filter((x) => x.estado === "revisar" || x.estado === "nao-achado");
   const naoAchados = pendentes.filter((x) => x.estado === "nao-achado");
   const buscarDeNovo = useImportacao((s) => s.buscarDeNovo);
+  const interromper = useImportacao((s) => s.interromper);
+  const retomar = useImportacao((s) => s.retomar);
   const porEstante = useMemo(() => {
     const c: Record<EstanteImport, number> = { lido: 0, quero: 0, lendo: 0, abandonado: 0 };
     for (const x of imp.itens) if (x.estado === "importado") c[estanteDe(x.item)]++;
@@ -419,12 +443,19 @@ function Andamento() {
             {pendentes.length ? ` · ${pendentes.length} para revisar no fim` : ""}
           </p>
           <div className="mt-5 rounded-[16px] bg-descoberta-suave p-4 text-[14px] leading-snug text-ameixa">Pode sair desta tela. A importação continua enquanto o app estiver aberto, e uma faixa no topo mostra o andamento.</div>
-          <Link href="/estantes" className={`mt-5 ${botaoLinha}`}>
-            Ir para as estantes
-          </Link>
+          <div className="mt-5 flex flex-wrap items-center gap-2">
+            <Link href="/estantes" className={botaoLinha}>
+              Ir para as estantes
+            </Link>
+            <button type="button" onClick={async () => { if (await confirmar("interromper a importação? o que já entrou fica na estante e você pode continuar depois.", { sim: "interromper" })) interromper(); }} className="min-h-11 px-3 text-[14px] font-semibold text-bordo hover:underline">
+              Interromper importação
+            </button>
+          </div>
         </>
       ) : (
         <Concluida imp={imp} r={r} porEstante={porEstante} revisar={pendentes.length - naoAchados.length} naoAchados={naoAchados.length}
+          faltam={imp.interrompida ? r.fila : 0}
+          retomar={retomar}
           procurarDeNovo={() => buscarDeNovo(naoAchados.map((x) => x.chave))}
           desfazer={imp.antes.length ? async () => { if (await confirmar(`desfazer a importação? ${imp.antes.length} ${imp.antes.length === 1 ? "livro volta" : "livros voltam"} a ser como eram antes.`, { sim: "desfazer importação", perigo: true })) desfazer(); } : undefined} />
       )}
@@ -434,7 +465,7 @@ function Andamento() {
           <h2 id="t-revisar" className="text-[17px] font-semibold text-ameixa">
             {pendentes.length} {pendentes.length === 1 ? "precisa" : "precisam"} de você
           </h2>
-          <p className="mt-0.5 text-[13px] text-cinza">Não tivemos certeza da edição ou não encontramos o livro.</p>
+          <p className="mt-0.5 text-[13px] text-cinza">Faltou confirmar a edição, achar o livro ou a capa.</p>
           <ul className="mt-3 space-y-3">
             {pendentes.map((x) => (
               <Revisar key={x.chave} x={x} />
@@ -457,12 +488,14 @@ function Andamento() {
 const COR_ESTANTE: Record<EstanteImport, string> = { lido: "#711427", quero: "#ECAABB", lendo: "#8297D1", abandonado: "#C17F41" };
 
 /** o fim da importação: um anel com o que entrou em cada estante e fitas com o que ainda falta */
-function Concluida({ imp, r, porEstante, revisar, naoAchados, procurarDeNovo, desfazer }: {
+function Concluida({ imp, r, porEstante, revisar, naoAchados, faltam, retomar, procurarDeNovo, desfazer }: {
   imp: { origem: string; arquivo?: string };
   r: ReturnType<typeof resumo>;
   porEstante: Record<EstanteImport, number>;
   revisar: number;
   naoAchados: number;
+  faltam: number;
+  retomar: () => void;
   procurarDeNovo: () => void;
   desfazer?: () => void;
 }) {
@@ -477,7 +510,7 @@ function Concluida({ imp, r, porEstante, revisar, naoAchados, procurarDeNovo, de
     <div>
       <p className="truncate text-[13px] text-cinza">{imp.origem} · {imp.arquivo}</p>
       <h1 className="mt-1 text-[30px] leading-[1.05] text-ameixa" style={{ fontFamily: "var(--font-fraunces), Georgia, serif" }}>
-        {r.importado ? <>sua estante <i>chegou</i> ✦</> : <>importação <i>concluída</i></>}
+        {faltam ? <>importação <i>interrompida</i></> : r.importado ? <>sua estante <i>chegou</i> ✦</> : <>importação <i>concluída</i></>}
       </h1>
       <div className="mt-4 flex items-center gap-4 rounded-[24px] border border-linha bg-creme-quente p-4">
         <div className="relative grid size-[118px] flex-none place-items-center rounded-full animate-[pop_.6s_ease-out_both]" style={{ background: anel }}>
@@ -497,10 +530,17 @@ function Concluida({ imp, r, porEstante, revisar, naoAchados, procurarDeNovo, de
           )) : <li className="py-1.5 text-cinza">nenhum livro novo entrou desta vez.</li>}
         </ul>
       </div>
+      {faltam ? (
+        <div className="mt-2.5 flex items-center gap-3 rounded-[18px] border border-linha bg-creme-quente px-4 py-3 text-[13px] leading-snug text-ameixa">
+          <i className="text-[22px] leading-none font-extrabold text-cinza not-italic tabular-nums">{faltam}</i>
+          <span className="flex-1"><b>{faltam === 1 ? "livro ficou de fora." : "livros ficaram de fora."}</b></span>
+          <button type="button" onClick={retomar} className="min-h-9 flex-none rounded-full border border-bordo px-3 text-[12px] font-bold whitespace-nowrap text-bordo">continuar importando</button>
+        </div>
+      ) : null}
       {revisar ? (
         <a href="#t-revisar" className="mt-2.5 flex items-center gap-3 rounded-[18px] bg-manteiga px-4 py-3 text-[13px] leading-snug text-[#711427]">
           <i className="text-[22px] leading-none font-extrabold not-italic tabular-nums">{revisar}</i>
-          <span><b>{revisar === 1 ? "livro para revisar." : "livros para revisar."}</b> não tivemos certeza da edição.</span>
+          <span><b>{revisar === 1 ? "livro para revisar." : "livros para revisar."}</b> falta confirmar a edição ou a capa.</span>
         </a>
       ) : null}
       {naoAchados ? (
