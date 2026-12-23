@@ -13,10 +13,11 @@ export function misturar(a: string, b: string, parte: number) {
   return `#${[0, 1, 2].map((i) => Math.round(n(a, i) * (1 - parte) + n(b, i) * parte).toString(16).padStart(2, "0")).join("")}`;
 }
 
-const FRENTES_FIXAS: Record<string, { frente: Lado; capa: string }> = {
+/** `estrela`: o desenho discreto no canto; `avatar`: o fundo do círculo de quem não tem foto */
+const FRENTES_FIXAS: Record<string, { frente: Lado; capa: string; estrela?: string; avatar?: string }> = {
   "the-original": { frente: { fundo: "#75132C", texto: "#F4F3EF", acento: "#F1DFA0" }, capa: "#5E0F23" },
   "red-prose": { frente: { fundo: "#EEB4C5", texto: "#492D36", acento: "#A52A55" }, capa: "#E39AB2" },
-  "fine-print": { frente: { fundo: "#121316", texto: "#F1F2F4", acento: "#FBDB91" }, capa: "#A4AAB4" },
+  "fine-print": { frente: { fundo: "#121316", texto: "#F1F2F4", acento: "#FBDB91" }, capa: "#121316", estrela: "#1E2025", avatar: "#FBDB91" },
 };
 
 export function coresDaCarteirinha(tema: string | null | undefined, escuro: boolean) {
@@ -30,6 +31,6 @@ export function coresDaCarteirinha(tema: string | null | undefined, escuro: bool
       ? { fundo: v.superficie, texto: v.texto, acento: v.primaria }
       : { fundo: misturar(v.fundo, v.acento, 0.6), texto: v.texto, acento: v.primaria };
   const verso: Lado = { fundo: v.bloco, texto: v.sobreBloco, acento: escuro ? v.primaria : v.acento };
-  return { frente, verso, capa: fixo?.capa ?? misturar(frente.fundo, v.primaria, 0.28), primaria: t.claro.primaria };
+  return { frente, verso, capa: fixo?.capa ?? misturar(frente.fundo, v.primaria, 0.28), primaria: t.claro.primaria, estrela: fixo?.estrela, avatar: fixo?.avatar };
 }
 

@@ -21,9 +21,9 @@ import { tituloLimpo } from "@/lib/titulo-limpo";
  * números de todo o histórico. Tocar vira: a citação e os gostos.
  */
 
-function Foto({ foto, nome, tamanho, cor = "#75132c" }: { foto: string | null; nome: string; tamanho: number; cor?: string }) {
+function Foto({ foto, nome, tamanho, cor = "#75132c", fundo = "#fffefa" }: { foto: string | null; nome: string; tamanho: number; cor?: string; fundo?: string }) {
   return (
-    <span className="block flex-none overflow-hidden rounded-full bg-[#fffefa]" style={{ width: tamanho, height: tamanho, color: cor }}>
+    <span className="block flex-none overflow-hidden rounded-full" style={{ width: tamanho, height: tamanho, color: cor, background: fundo }}>
       {foto ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={foto} alt="" className="size-full object-cover object-[50%_30%]" />
@@ -87,15 +87,20 @@ export function Frente({ p, escuro, sub, proprio, estatica, toque, historico, ac
   return (
     <div className="relative flex h-full flex-col overflow-hidden rounded-[20px]" style={{ background: p.capaImagem ? cor.fundo : `linear-gradient(${c.capa} 40px, ${cor.fundo} 40px)`, color: cor.texto }}>
       <FaixaDaCapa p={p} cor={c.capa} className={estatica ? "h-[64px] flex-none" : p.capaImagem ? styles.capaPerfil : styles.capaLisa} />
+      {c.estrela ? (
+        <svg aria-hidden viewBox="0 0 40 40" className="pointer-events-none absolute -right-[46px] -bottom-[62px] size-[240px]" style={{ fill: c.estrela }}>
+          <polygon points="20,1 24,12 35,8 30,19 39,25 26,27 28,39 20,31 12,39 14,27 1,25 10,19 5,8 16,12" />
+        </svg>
+      ) : null}
       {toque}
       {toque ? (
-        <span aria-hidden className="pointer-events-none absolute top-3 right-3 flex h-8 items-center gap-1.5 rounded-full bg-black/45 px-3 text-[13px] font-semibold text-white"><IconeVirar tamanho={14} className="flex-none" />virar</span>
+        <span aria-hidden className={`pointer-events-none absolute top-3 right-3 flex h-8 items-center gap-1.5 rounded-full ${c.estrela && !p.capaImagem ? "bg-white/15" : "bg-black/45"} px-3 text-[13px] font-semibold text-white`}><IconeVirar tamanho={14} className="flex-none" />virar</span>
       ) : null}
       <div className={estatica ? "pointer-events-none relative flex flex-none flex-col items-center px-5 pb-4 text-center [&_a]:pointer-events-auto" : `pointer-events-none relative flex-none ${styles.conteudoPerfil} ${temFavoritos ? styles.comFavoritos : ""} [&_a]:pointer-events-auto`}>
         <div className={estatica ? "flex w-full flex-col items-center" : styles.identidadeHistorico}>
           <div className={estatica ? "flex flex-col items-center" : styles.identidade}>
             <span className={estatica ? "-mt-10 block w-fit flex-none rounded-full p-1" : styles.molduraFoto} style={{ background: cor.fundo }}>
-              <Foto foto={p.foto} nome={p.nome} tamanho={estatica ? 64 : 84} cor={c.primaria} />
+              <Foto foto={p.foto} nome={p.nome} tamanho={estatica ? 64 : 84} cor={c.primaria} fundo={c.avatar} />
             </span>
             <div className={estatica ? "text-center" : `${styles.textosPerfil} ${temAcao ? styles.textosComAcao : ""}`}>
               <Nome className="mt-1.5 text-[22px] leading-[1.15] font-medium tracking-[-.025em] break-words">{p.nome || "seu nome"}</Nome>
