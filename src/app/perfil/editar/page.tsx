@@ -53,6 +53,22 @@ type Rascunho = Pick<
   | "citacaoPerfil"
   | "gostos"
 > & { metaProximoAno?: number | null; cadernoPublico: boolean };
+/** o que foi editado e ainda não salvo fica no aparelho: recarregar ou fechar o app não perde nada */
+type Guardado = { r?: Partial<Rascunho>; pessoa?: Partial<DadosPessoais>; textoMeta?: string; textoProximo?: string };
+const chaveDoRascunho = () => `bookside-rascunho-perfil:${useNuvem.getState().usuario?.id ?? "aparelho"}`;
+function lerRascunho(): Guardado | null {
+  try { return JSON.parse(localStorage.getItem(chaveDoRascunho()) ?? "null"); } catch { return null; }
+}
+function guardarRascunho(g: Guardado | null) {
+  try {
+    if (g) localStorage.setItem(chaveDoRascunho(), JSON.stringify(g));
+    else localStorage.removeItem(chaveDoRascunho());
+  } catch {} // sem espaço (imagem grande): segue sem rascunho
+}
+/** só os campos que mudaram em relação à base */
+const mudancas = (r: Rascunho, base: Rascunho) =>
+  Object.fromEntries(Object.entries(r).filter(([k, v]) => JSON.stringify(v) !== JSON.stringify(base[k as keyof Rascunho]))) as Partial<Rascunho>;
+
 /** o modo escuro que vale para uma escolha de aparência (sistema: o do aparelho) */
 function useEscuroDe(aparencia: Aparencia) {
   const [doSistema, setDoSistema] = useState(false);
@@ -69,15 +85,19 @@ function useEscuroDe(aparencia: Aparencia) {
 function Formulario({ inicial }: { inicial: Rascunho }) {
   const router = useRouter();
   const atualizar = usePerfil((s) => s.atualizar);
-  const [r, setR] = useState<Rascunho>(inicial);
+  const [guardado] = useState(lerRascunho);
+  const [recuperado, setRecuperado] = useState(!!guardado);
+  const [r, setR] = useState<Rascunho>({ ...inicial, ...guardado?.r });
   const metaSolta = (m: Rascunho["meta"]) => (typeof m === "number" && !metas.some((x) => x.valor === m) ? String(m) : "");
-  const [textoProximo, setTextoProximo] = useState(inicial.metaProximoAno == null ? "" : String(inicial.metaProximoAno));
-  const [textoMeta, setTextoMeta] = useState(() => metaSolta(inicial.meta));
+  const [textoProximo, setTextoProximo] = useState(guardado?.textoProximo ?? (inicial.metaProximoAno == null ? "" : String(inicial.metaProximoAno)));
+  const [textoMeta, setTextoMeta] = useState(() => guardado?.textoMeta ?? metaSolta(inicial.meta));
   // a conta pode chegar depois da tela abrir: sem nada editado, o formulário acompanha
   const [base, setBase] = useState(inicial);
   const assinatura = JSON.stringify(inicial);
   if (assinatura !== JSON.stringify(base)) {
-    if (JSON.stringify(r) === JSON.stringify(base)) {
+    const meus = mudancas(r, base);
+    if (Object.keys(meus).length) setR({ ...inicial, ...meus });
+    else {
       setR(inicial);
       setTextoMeta(metaSolta(inicial.meta));
       setTextoProximo(inicial.metaProximoAno == null ? "" : String(inicial.metaProximoAno));
@@ -85,7 +105,7 @@ function Formulario({ inicial }: { inicial: Rascunho }) {
     setBase(inicial);
   }
   // privado: fica na conta, fora do rascunho do perfil
-  const [pessoaMudou, setPessoaMudou] = useState<Partial<DadosPessoais>>({});
+  const [pessoaMudou, setPessoaMudou] = useState<Partial<DadosPessoais>>(guardado?.pessoa ?? {});
   const pessoa = { ...dadosDaConta(useNuvem((s) => s.usuario)), ...pessoaMudou };
   const [erroPessoa, setErroPessoa] = useState(false);
   // links antigos (?aba=…) descem direto para a parte certa
@@ -117,12 +137,16 @@ function Formulario({ inicial }: { inicial: Rascunho }) {
   const escuro = useEscuroDe(usePerfil.getState().aparencia ?? "claro");
   const mudou = JSON.stringify(r) !== JSON.stringify(inicial) || Object.keys(pessoaMudou).length > 0;
   useEffect(() => {
-    const aviso = (e: BeforeUnloadEvent) => {
-      if (mudou) e.preventDefault();
-    };
-    window.addEventListener("beforeunload", aviso);
-    return () => window.removeEventListener("beforeunload", aviso);
-  }, [mudou]);
+    guardarRascunho(mudou ? { r: mudancas(r, inicial), pessoa: pessoaMudou, textoMeta, textoProximo } : null);
+  });
+  const descartar = () => {
+    guardarRascunho(null);
+    setRecuperado(false);
+    setR(inicial);
+    setPessoaMudou({});
+    setTextoMeta(metaSolta(inicial.meta));
+    setTextoProximo(inicial.metaProximoAno == null ? "" : String(inicial.metaProximoAno));
+  };
 
   // com mudança pendente, qualquer link do app (voltar, menu, favoritos) pede confirmação antes de sair
   useEffect(() => {
@@ -137,6 +161,7 @@ function Formulario({ inicial }: { inicial: Rascunho }) {
       void confirmar("sair sem salvar? suas alterações serão perdidas.", { sim: "sair sem salvar", nao: "continuar editando", perigo: true }).then((ok) => {
         if (!ok) return;
         liberado = true;
+        guardarRascunho(null);
         (link as HTMLElement).click();
       });
     };
@@ -166,6 +191,7 @@ function Formulario({ inicial }: { inicial: Rascunho }) {
       setErroPessoa(false);
       if (!(await guardarDadosPessoais(pessoaMudou))) return setErroPessoa(true);
     }
+    guardarRascunho(null);
     avisar("perfil salvo");
     router.push("/perfil");
   }
@@ -188,6 +214,12 @@ function Formulario({ inicial }: { inicial: Rascunho }) {
       <div className="mx-auto w-full max-w-[720px] px-6 pt-4 pb-10 lg:mx-0 lg:max-w-[1000px] lg:px-0 lg:pt-8">
         <Voltar padrao="/perfil" rotulo="perfil" className="-ml-1 inline-flex min-h-11 items-center px-1 text-[14px] font-semibold text-bordo" />
         <Titulo nivel="tela" className="mt-1">editar perfil</Titulo>
+        {recuperado && mudou ? (
+          <p role="status" className="mt-3 flex flex-wrap items-center justify-between gap-x-3 rounded-2xl border border-linha bg-creme-quente px-4 pt-3 pb-1 text-[13px] text-ameixa">
+            recuperamos o que você não tinha salvado.
+            <button type="button" onClick={descartar} className="min-h-10 font-semibold text-bordo underline underline-offset-4">descartar</button>
+          </p>
+        ) : null}
 
         <div className="mt-4 lg:grid lg:grid-cols-[minmax(0,380px)_minmax(0,1fr)] lg:items-start lg:gap-10">
         {/* a carteirinha como vai ficar: cada parte se toca para mudar */}

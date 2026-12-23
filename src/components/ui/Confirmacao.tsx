@@ -3,8 +3,9 @@
 import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import { create } from "zustand";
+import { avisar as avisarRapido } from "@/lib/aviso";
 
-type Pedido = { texto: string; sim: string; nao: string | null; perigo: boolean; responder: (ok: boolean) => void };
+type Pedido = { texto: string; sim: string; nao: string | null; perigo: boolean; link?: string; responder: (ok: boolean) => void };
 const usePedido = create<{ pedido: Pedido | null }>(() => ({ pedido: null }));
 
 function abrir(p: Omit<Pedido, "responder">) {
@@ -29,11 +30,17 @@ export function avisar(texto: string) {
   return abrir({ texto, sim: "entendi", nao: null, perigo: false });
 }
 
+/** quando a cópia automática falha: mostra o link para copiar (no lugar do prompt do navegador) */
+export function mostrarLink(link: string) {
+  return abrir({ texto: "copie o link do livro", sim: "copiar link", nao: "fechar", perigo: false, link });
+}
+
 /** fica no layout: é quem desenha a janela */
 export function Confirmacao() {
   const pedido = usePedido((s) => s.pedido);
   const caminho = usePathname();
   const caixa = useRef<HTMLDivElement>(null);
+  const campo = useRef<HTMLInputElement>(null);
 
   // mudou de tela com a janela aberta: fecha sem fazer nada
   useEffect(() => () => usePedido.getState().pedido?.responder(false), [caminho]);
@@ -64,6 +71,17 @@ export function Confirmacao() {
   }, [pedido]);
 
   if (!pedido) return null;
+  const aceitar = async () => {
+    if (!pedido.link) return pedido.responder(true);
+    try {
+      await navigator.clipboard.writeText(pedido.link);
+      pedido.responder(true);
+      avisarRapido("link copiado");
+    } catch {
+      campo.current?.select();
+      avisarRapido("segure sobre o link para copiar");
+    }
+  };
   return (
     <div
       role="alertdialog"
@@ -79,11 +97,14 @@ export function Confirmacao() {
     >
       <div ref={caixa} className="max-h-[80dvh] w-full max-w-[340px] overflow-y-auto rounded-[24px] border border-linha bg-creme p-5 shadow-[0_24px_60px_-24px_#00000080]">
         <p className="text-center text-[16px] leading-relaxed text-ameixa">{pedido.texto}</p>
+        {pedido.link ? (
+          <input ref={campo} readOnly value={pedido.link} aria-label="link do livro" onFocus={(e) => e.currentTarget.select()} className="mt-3 h-11 w-full rounded-[10px] border border-bege bg-creme-quente px-3 text-[13px] text-ameixa" />
+        ) : null}
         <div className="mt-5 flex flex-col gap-2">
           {pedido.nao && pedido.perigo ? (
             <button type="button" onClick={() => pedido.responder(false)} className="min-h-11 rounded-full border border-bordo/40 px-5 text-[14px] font-semibold text-bordo">{pedido.nao}</button>
           ) : null}
-          <button type="button" onClick={() => pedido.responder(true)} className="min-h-11 rounded-full bg-bordo px-5 text-[14px] font-semibold text-creme">{pedido.sim}</button>
+          <button type="button" onClick={aceitar} className="min-h-11 rounded-full bg-bordo px-5 text-[14px] font-semibold text-creme">{pedido.sim}</button>
           {pedido.nao && !pedido.perigo ? (
             <button type="button" onClick={() => pedido.responder(false)} className="min-h-11 rounded-full px-5 text-[14px] font-semibold text-bordo">{pedido.nao}</button>
           ) : null}

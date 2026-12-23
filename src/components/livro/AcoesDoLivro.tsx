@@ -1,5 +1,6 @@
 "use client";
 
+import { mostrarLink } from "@/components/ui/Confirmacao";
 import { avisar } from "@/lib/aviso";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -184,7 +185,7 @@ export function AcoesDoLivro({
       await navigator.clipboard.writeText(url);
       avisar("link copiado");
     } catch {
-      window.prompt("Copie o link do livro:", url);
+      void mostrarLink(url);
     }
   }
 
