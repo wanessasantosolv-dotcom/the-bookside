@@ -191,7 +191,7 @@ export default function BemVindaPage() {
 
       {tela === "agora" && organizo ? <aside className="mt-4 rounded-2xl border border-linha bg-creme-quente p-4"><p className="text-xs font-semibold text-bordo">primeiros passos</p><h2 className="mt-1 font-revista text-xl text-ameixa">defina as sugestões do mês</h2><p className="mt-2 text-sm text-cinza">Nos ajustes do clube, em “como funciona”, escolha quantos livros cada pessoa pode sugerir por mês: 1, 2, 3 ou livre. Depois, salve a configuração.</p><Link href={`${base}/ajustes#sugestoes-mensais`} className="mt-3 inline-flex min-h-11 items-center rounded-full bg-bordo px-4 text-sm font-semibold text-creme">abrir configurações →</Link></aside> : null}
       {tela === "entrada" ? (
-        <Lamina key={tela} cor="#FBDB91" aba="bem-vinda ao clube" titulo={<>as histórias ficam melhores <em>em companhia.</em></>} texto={criei ? "Este é seu cantinho para escolher livros, ler com amigos e guardar as memórias de cada leitura." : "Aqui vocês podem ler no seu ritmo, dividir impressões e descobrir novas histórias juntos."} seguir={seguir} rotulo="vamos nessa" visual={
+        <Lamina key={tela} cor="#FBDB91" aba="boas-vindas ao clube" titulo={<>as histórias ficam melhores <em>em companhia.</em></>} texto={criei ? "Este é seu cantinho para escolher livros, ler com amigos e guardar as memórias de cada leitura." : "Aqui vocês podem ler no seu ritmo, dividir impressões e descobrir novas histórias juntos."} seguir={seguir} rotulo="vamos nessa" visual={
           <div className="flex flex-col items-center gap-3">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/brand/cabeceira-gato.webp" alt="" className="h-[190px] max-w-full object-contain sm:h-[215px]" />

@@ -36,7 +36,8 @@ export function MarcadoresSpoiler({ marcos, total, aoEscolher }: { marcos: Marco
       const n = itens.reduce((s, i) => s + i.quantas, 0);
       return <div key={chave} className="absolute top-0 flex -translate-x-1/2 flex-col items-center" style={{left: `clamp(34px, ${x}%, calc(100% - 34px))`}}>
         <button type="button" title={itens.map(i => `pág. ${i.pagina}: ${mensagens(i.quantas)} ${i.bloqueado ? "bloqueadas" : "liberadas"}`).join("; ")} aria-expanded={varios ? aberto === chave : undefined} aria-label={varios ? `Ver ${n} mensagens em ${itens.length} marcos` : `Pág. ${m.pagina}, ${mensagens(n)} ${m.bloqueado ? "bloqueadas" : "liberadas"}`} onClick={() => varios ? setAberto(v => v === chave ? null : chave) : aoEscolher(m)} className={`flex min-h-9 items-center gap-1 whitespace-nowrap rounded-lg border px-1.5 text-[10px] font-bold tabular-nums ${cor(temBloqueado)}`}>
-          <Icone bloqueado={temBloqueado} /> {m.pagina}{varios ? "+" : ""} · {n}
+          <Icone bloqueado={temBloqueado} />
+          <span className="text-left leading-[1.15]"><span className="block">{n} {n === 1 ? "recado" : "recados"}</span><span className="block font-semibold opacity-80">{varios ? "desde a " : ""}pág. {m.pagina}</span></span>
         </button>
         <span aria-hidden className="h-5 w-px bg-cinza/50" />
         {varios && aberto === chave ? <div className="absolute top-10 z-40 w-36 space-y-1 rounded-xl border border-linha bg-creme-quente p-1.5 shadow-lg" style={{left: x < 25 ? 0 : undefined, right: x > 75 ? 0 : undefined}}>

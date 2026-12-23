@@ -34,10 +34,10 @@ export function Pista({ corredores, marcas = [], total = 0, aoMarco }: { corredo
         {grupos.map((grupo) => {
           const eu = grupo.find((c) => c.souEu);
           const primeiro = eu ?? grupo[grupo.length - 1];
-          const de = grupo[0].pct, ate = grupo[grupo.length - 1].pct;
-          const meio = de; // os grupos começam a pelo menos FOLGA um do outro
+          const meio = grupo[0].pct; // os grupos começam a pelo menos FOLGA um do outro
           const marcaDe = (c: Corredor) => (c.pct >= 100 ? "★ terminou" : c.pct ? `${c.pct}%` : c.pagina ? `pág. ${c.pagina}` : "0%");
-          const marca = de === ate ? marcaDe(primeiro) : `${de}–${ate}%`;
+          // a marca é a de quem dá nome ao grupo (antes era uma faixa "0–11%", que ninguém entendia)
+          const marca = marcaDe(primeiro);
           // nas pontas o grupo se apoia na borda, para não sair do cartão
           const apoio = meio < 15 ? "-translate-x-[15px] items-start" : meio > 85 ? "-translate-x-[calc(100%-15px)] items-end" : "-translate-x-1/2 items-center";
           return (

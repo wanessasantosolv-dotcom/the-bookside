@@ -1119,7 +1119,7 @@ export function EncontroEmDestaque({ e }: { e: Encontro }) {
       </div>
     );
   return (
-    <section id="encontro" aria-label="Próximo encontro" className="mt-3 scroll-mt-24 rounded-[22px] bg-[var(--club-faixa,#f7efd5)] px-4 py-3.5 text-ameixa">
+    <section id="encontro" aria-label="Próximo encontro" className="faixa-encontro mt-3 scroll-mt-24 rounded-[22px] bg-[var(--club-faixa,#f7efd5)] px-4 py-3.5 text-ameixa">
       <div className="flex items-center gap-3">
         <button type="button" aria-expanded={false} onClick={() => setDetalhes(true)} className="min-w-0 flex-1 text-left">
           <span className="block text-[12px] font-bold text-bordo">próximo encontro ›</span>

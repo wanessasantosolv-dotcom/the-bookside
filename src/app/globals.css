@@ -890,3 +890,7 @@ body:has([data-sem-mais]) [data-botao-mais] { display: none; }
 @media (prefers-reduced-motion: reduce) {
   [data-conteudo-app] :is(.bg-progresso, [role="progressbar"] > span, span.h-full.rounded-full, div.h-full.rounded-full), [data-conteudo-app] :is(ul, ol) > li, .aviso-app { animation: none !important; transition: none !important; }
 }
+
+/* no escuro, o "bordo" do clube vira um tom claro: estes dois precisam de fundo próprio para o texto aparecer */
+html[data-modo="escuro"] .faixa-encontro { background: var(--color-creme-quente); }
+html[data-modo="escuro"] .corrida-cometas { background: color-mix(in srgb, var(--color-bordo) 26%, #000); }

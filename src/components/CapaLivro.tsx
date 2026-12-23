@@ -100,7 +100,7 @@ export function CapaLivro({
         <span className="absolute inset-x-1.5 top-2 h-px bg-ouro/70" />
       )}
       <span
-        className={`line-clamp-3 font-display text-[8px] leading-[1.15] font-semibold italic text-creme ${comImagem && carregada === src ? "sr-only" : ""}`}
+        className={`line-clamp-3 font-display text-[8px] leading-[1.15] font-semibold italic text-[#fffefa] ${comImagem && carregada === src ? "sr-only" : ""}`}
       >
         {tituloLimpo(titulo)}
       </span>

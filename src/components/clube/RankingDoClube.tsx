@@ -56,7 +56,7 @@ export function RankingDoClube() {
         <span className="ml-auto text-[12px] text-cinza">{quandoZera(periodo)}</span>
       </div>
 
-      <section aria-label="corrida de cometas" className="relative mt-2.5 overflow-hidden rounded-[22px] bg-[color-mix(in_srgb,var(--color-bordo)_65%,#000)] pt-4 pb-3 text-creme">
+      <section aria-label="corrida de cometas" className="corrida-cometas relative mt-2.5 overflow-hidden rounded-[22px] bg-[color-mix(in_srgb,var(--color-bordo)_65%,#000)] pt-4 pb-3 text-[#fffefa]">
         <svg aria-hidden className="absolute inset-0 size-full" viewBox="0 0 360 330" preserveAspectRatio="xMidYMid slice">
           {Array.from({ length: 28 }, (_, i) => <path key={i} d={estrela((i * 89) % 350 + 5, (i * 53) % 270 + 58, 2 + (i % 3))} fill="#fffefa" opacity={0.15 + (i % 4) * 0.08} />)}
         </svg>

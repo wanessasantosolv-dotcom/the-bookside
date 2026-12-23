@@ -13,7 +13,7 @@ type Passo = { alvo?: string; titulo: string; texto: string };
 
 const PASSOS: Passo[] = [
   {
-    titulo: "bem-vindo ao the bookside ✦",
+    titulo: "boas-vindas ao the bookside ✦",
     texto:
       "um passeio de 1 minuto pelo app. eu acendo cada lugar e conto pra que serve.",
   },

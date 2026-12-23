@@ -145,7 +145,7 @@ export function CapaDoLivro({
   return (
     <span
       style={{ height: altura, width: altura * 2 / 3, background: pronta ? "transparent" : corDoLivro(livro.id) }}
-      className={`relative inline-flex aspect-[2/3] w-auto min-w-0 max-w-full flex-none flex-col justify-between overflow-hidden rounded-[2px] text-left text-creme shadow-[2px_3px_6px_-2px_rgba(59,37,27,.35)] ${className}`}
+      className={`relative inline-flex aspect-[2/3] w-auto min-w-0 max-w-full flex-none flex-col justify-between overflow-hidden rounded-[2px] text-left text-[#fffefa] shadow-[2px_3px_6px_-2px_rgba(59,37,27,.35)] ${className}`}
     >
       <span className={`absolute inset-0 flex flex-col justify-between p-2 ${pronta ? "invisible" : ""}`}>
         <span className="line-clamp-5 font-display text-[clamp(10px,1.1vw,14px)] leading-tight font-semibold break-words">{tituloLimpo(livro.titulo)}</span>
