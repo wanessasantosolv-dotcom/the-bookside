@@ -99,7 +99,7 @@ export function Frente({ p, escuro, sub, proprio, estatica, toque, historico, ac
             </span>
             <div className={estatica ? "text-center" : `${styles.textosPerfil} ${temAcao ? styles.textosComAcao : ""}`}>
               <Nome className="mt-1.5 text-[22px] leading-[1.15] font-medium tracking-[-.025em] break-words">{p.nome || "seu nome"}</Nome>
-              {temAcao ? <span data-acao-seguir-na-frente className="pointer-events-auto flex flex-none self-start">{acao}</span> : null}
+              {temAcao ? <span data-acao-seguir-na-frente className="pointer-events-auto flex flex-none self-start" style={{ ["--acc" as string]: cor.acento, ["--papel" as string]: cor.fundo }}>{acao}</span> : null}
               <div className="text-[13px] opacity-80">{sub}</div>
               <div className="mt-1.5" style={{ color: cor.acento }}>
                 {p.frase ? <p className="font-revista text-[15px] leading-[1.3] break-words">{p.frase}</p> : proprio && !estatica && temFavoritos ? <Link href="/perfil/editar" className="inline-flex min-h-11 items-center text-[14px] font-semibold">escreva uma frase sua</Link> : null}
