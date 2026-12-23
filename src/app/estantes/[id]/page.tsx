@@ -5,6 +5,8 @@ import { chaveTitulo } from "@/lib/catalogo";
 import { leiturasConcluidas, livrosComConclusao } from "@/lib/leituras";
 import { Lidos } from "@/components/listas/Lidos";
 import { QuemSalvou } from "@/components/listas/QuemSalvou";
+import { CabecaDaLista, LivrosDaLista, TitulosDaLista, useModoDaLista } from "@/components/listas/VistaDaLista";
+import { dadosBibliograficos } from "@/lib/dados-bibliograficos";
 import { Voltar } from "@/components/Voltar";
 import { registrarTela } from "@/lib/navegacao";
 import Link from "next/link";
@@ -106,6 +108,9 @@ export default function EstanteAbertaPage() {
   const [editandoLista, setEditandoLista] = useState(false);
   const [nomeEd, setNomeEd] = useState("");
   const [vista, setVista] = useVistaSalva();
+  const [modoLista, escolherModoLista] = useModoDaLista();
+  const meuNome = usePerfil((s) => s.nome);
+  const guardarLivro = usePerfil((s) => s.guardarLivro);
   const [face] = useFaceSalva();
   const [interior, setInterior] = useState<Interior>(PADRAO);
   const [herdada,setHerdada] = useState(0);
@@ -264,7 +269,24 @@ export default function EstanteAbertaPage() {
     <AppShell aba={estante.propria ? "listas" : "estantes"} className="casca-estantes">
       <SuaEstante>
       <AvisoRemovido />
-      <div className="largura-app flex flex-1 flex-col lg:bg-jornal lg:px-14 lg:pt-10">
+      <div className={`flex flex-1 flex-col ${estante.propria ? "" : "largura-app lg:bg-jornal lg:px-14 lg:pt-10"}`}>
+        {estante.propria ? (
+          <CabecaDaLista
+            livros={todos.length ? todos : null}
+            esquerda={<Voltar padrao="/listas?ver=suas" className="flex min-h-11 items-center px-2 text-[14px] font-bold text-bordo" />}
+            direita={<button type="button" onClick={() => { setNomeEd(estante.nome); setEditandoLista(true); }} className="min-h-11 px-3 text-[14px] font-bold text-bordo">editar</button>}
+          >
+            {todos.length ? <TitulosDaLista nome={estante.nome} criador={meuNome || "você"} total={todos.length} /> : <div className="px-6 text-center"><h1 className="font-revista text-[29px] leading-[1.08]">{estante.nome}</h1></div>}
+            {adicionados ? <p role="status" className="mt-3 text-[13px] text-oliva">{adicionados === 1 ? "Livro adicionado à sua lista." : "Livros adicionados à sua lista."}</p> : null}
+            {editando ? (
+              <button type="button" aria-pressed onClick={() => { setEditando(false); setSaiu(null); }} className="mt-4 min-h-11 rounded-full border border-bordo bg-bordo px-7 text-[14px] font-bold text-creme">pronto</button>
+            ) : (
+              <Link href={`/estantes/${estante.id}/adicionar`} className="mt-4 inline-flex min-h-11 items-center gap-1 rounded-full border border-bordo bg-bordo px-7 text-[14px] font-bold text-creme"><span aria-hidden className="text-[16px] leading-none">+</span> adicionar livro</Link>
+            )}
+            {estante.propria.publica && eu ? <div className="[&_p]:justify-center"><QuemSalvou dono={eu} estante={estante.id} /></div> : null}
+          </CabecaDaLista>
+        ) : null}
+        {estante.propria ? null : (<>
         <header className="flex items-center gap-2 px-4 pt-3 lg:px-0 lg:pt-0">
           <Voltar padrao={estante.propria ? "/listas?ver=suas" : "/estantes"} className="-ml-2 grid size-11 flex-none place-items-center text-bordo">
             <span className="sr-only">voltar</span>
@@ -299,7 +321,6 @@ export default function EstanteAbertaPage() {
           </div>
         ) : null}
 
-        {estante.propria?.publica && eu ? <div className="px-4 lg:px-0 [&_p]:justify-start"><QuemSalvou dono={eu} estante={estante.id} /></div> : null}
 
         <div className={`relative z-30 mt-3 px-4 lg:px-0 ${editando ? "hidden" : ""}`}>
           {adicionados ? (
@@ -330,7 +351,11 @@ export default function EstanteAbertaPage() {
           </div>}
 
         </div>
-        <div className="flex-1 px-6 pt-4 pb-8 lg:px-0 lg:pt-8">
+        </>)}
+        {estante.propria && !editando && lista.length > 0 ? (
+          <LivrosDaLista livros={lista} lidos={lidos ?? new Set()} guardados={new Set(livros.map((l) => chaveTitulo(l.titulo)))} aoGuardar={(b) => guardarLivro({ ...dadosBibliograficos(b), status: "quero" })} modo={modoLista} aoMudarModo={escolherModoLista} />
+        ) : (
+        <div className="flex-1 px-6 pt-4 pb-8 lg:px-0 lg:pt-8 mx-auto w-full" style={estante.propria ? { maxWidth: 680 } : undefined}>
           {verLargados ? <p className="mb-4 text-[13px] text-cinza">começou e não terminou. não contam nos lidos nem na meta.</p> : null}
           <Lidos.Provider value={lidos}>
           {editando && estante.propria ? (
@@ -419,6 +444,7 @@ export default function EstanteAbertaPage() {
             </section>
           ) : null}
         </div>
+        )}
       </div>
       {janela}
       {segurado ? <FolhaDoLivro livro={livros.find(l => l.id === segurado.id) ?? segurado} acoes={acoesDoLivro(segurado)} onFechar={() => setSegurado(null)} /> : null}
