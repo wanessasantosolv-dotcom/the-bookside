@@ -39,17 +39,7 @@ export function ComoInstalar() {
   return <p className="text-[14px] leading-relaxed">no iPhone, elas chegam com o bookside na tela de início: no Safari, toque em <b>compartilhar</b>, depois em <b>Adicionar à Tela de Início</b> e abra por lá.</p>;
 }
 
-/** o pedido não abre por cima da primeira visita: espera a pessoa voltar em outro dia */
-function primeiroDiaNoInicio() {
-  const hoje = new Date().toDateString();
-  try {
-    const primeira = localStorage.getItem(`${CHAVE}-desde`);
-    if (!primeira) localStorage.setItem(`${CHAVE}-desde`, hoje);
-    return !primeira || primeira === hoje;
-  } catch { return true; }
-}
-
-/** para quem já tem conta: aparece uma vez, ao abrir o início a partir do segundo dia */
+/** para quem já tem conta: aparece uma vez, ao abrir o início */
 export function ConviteAvisos() {
   const eu = useMeuId();
   const pronto = usePerfil((s) => s.onboardingConcluido && s.tourVisto);
@@ -58,7 +48,7 @@ export function ConviteAvisos() {
   const { ligar, ocupado, erro } = useLigarAvisos(fechar);
 
   useEffect(() => {
-    if (!eu || !pronto || conviteVisto() || primeiroDiaNoInicio()) return;
+    if (!eu || !pronto || conviteVisto()) return;
     const t = setTimeout(() => {
       void situacaoDosAvisos().then(({ situacao }) => {
         if (situacao === "desligado" || situacao === "instalar") setSituacao(situacao);
