@@ -80,7 +80,7 @@ export function CalendarioDeLeitura({ livros, anoSelecionado, compacto = false }
     <section aria-label="Calendário de leitura" className={compacto ? "rounded-[22px] border border-linha bg-creme-quente p-3 sm:p-5" : undefined}>
     <div className="mt-1 flex flex-wrap items-end justify-between gap-3">
       <div>
-        <p className="text-[10px] font-semibold tracking-[.2em] text-bordo uppercase lg:text-grafite">
+        <p className="text-[11px] font-semibold tracking-[.2em] text-bordo uppercase lg:text-grafite">
           calendário de leitura
         </p>
         <Titulo className="mt-1 font-texto text-xl leading-tight font-semibold capitalize text-ameixa">
@@ -127,7 +127,7 @@ export function CalendarioDeLeitura({ livros, anoSelecionado, compacto = false }
       {SEMANA.map((s) => (
         <span
           key={s}
-          className="pb-1 text-center text-[10px] font-semibold tracking-[.12em] text-cinza uppercase"
+          className="pb-1 text-center text-[11px] font-semibold tracking-[.12em] text-cinza uppercase"
         >
           {s}
         </span>
@@ -151,8 +151,8 @@ export function CalendarioDeLeitura({ livros, anoSelecionado, compacto = false }
                 ))}
               </div>
             ) : null}
-            <span className={`pointer-events-none absolute left-0.5 top-0.5 rounded px-1 text-[10px] font-medium tabular-nums ${exibidos.length ? "bg-creme/90 text-ameixa" : "text-cinza"}`}>{d}</span>
-            {terminou.length ? <span aria-label="Leitura concluída" className="pointer-events-none absolute bottom-0.5 right-0.5 grid size-4 place-items-center rounded-full bg-bordo text-[9px] text-creme">✓</span> : null}
+            <span className={`pointer-events-none absolute left-0.5 top-0.5 rounded px-1 text-[11px] font-medium tabular-nums ${exibidos.length ? "bg-creme/90 text-ameixa" : "text-cinza"}`}>{d}</span>
+            {terminou.length ? <span aria-label="Leitura concluída" className="pointer-events-none absolute bottom-0.5 right-0.5 grid size-4 place-items-center rounded-full bg-bordo text-[11px] text-creme">✓</span> : null}
 
           </div>
         );
@@ -161,7 +161,7 @@ export function CalendarioDeLeitura({ livros, anoSelecionado, compacto = false }
 
     <p className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-[11px] text-cinza">
       <span className="flex items-center gap-1.5">
-        <span className="flex size-4 items-center justify-center rounded-full bg-bordo text-[9px] font-bold text-creme">
+        <span className="flex size-4 items-center justify-center rounded-full bg-bordo text-[11px] font-bold text-creme">
           ✓
         </span>
         dia em que terminou

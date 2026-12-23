@@ -60,7 +60,7 @@ export function LendoJunto() {
                   </Link>
                 ))}
                 {pessoas.length > 3 ? (
-                  <span className="flex size-5 items-center justify-center rounded-full bg-rosa-fundo text-[8px] font-bold text-bordo">
+                  <span className="flex size-5 items-center justify-center rounded-full bg-rosa-fundo text-[11px] font-bold text-bordo">
                     +{pessoas.length - 3}
                   </span>
                 ) : null}

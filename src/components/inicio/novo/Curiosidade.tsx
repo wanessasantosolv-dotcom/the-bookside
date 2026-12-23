@@ -138,7 +138,7 @@ export function Curiosidade({ className = "" }: { className?: string }) {
     <span className="flex items-center gap-2.5 text-left">
       {meu ? <CapaAuto livro={meu} className="w-8 flex-none -rotate-3 shadow-md [&>span:last-child]:hidden" /> : <span aria-hidden className="grid size-8 flex-none place-items-center rounded-full bg-manteiga text-[17px] text-[#3b0716]">✸</span>}
       <span className="min-w-0 flex-1">
-        <span className="block text-[10px] font-bold tracking-[.08em] text-bordo uppercase">curiosidade do dia</span>
+        <span className="block text-[11px] font-bold tracking-[.08em] text-bordo uppercase">curiosidade do dia</span>
         <span className="line-clamp-2 font-revista text-[17px] leading-tight text-bordo italic">{obra ? tituloLimpo(obra) : "do mundo dos livros"}</span>
       </span>
     </span>

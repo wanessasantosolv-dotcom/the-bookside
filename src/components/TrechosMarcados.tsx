@@ -12,7 +12,7 @@ export function TrechosMarcados({
   const lista = todos ? trechos : trechos.slice(0, 3);
   return (
     <section className="mx-6 mt-6 lg:mx-0">
-      <p className="text-[10px] font-semibold tracking-[.16em] text-bordo uppercase lg:text-grafite">
+      <p className="text-[11px] font-semibold tracking-[.16em] text-bordo uppercase lg:text-grafite">
         seus trechos marcados · {trechos.length}
         {trechos.some((t) => t.origem === "kindle") ? " · do kindle" : ""}
       </p>
@@ -26,7 +26,7 @@ export function TrechosMarcados({
               “{t.texto}”
             </p>
             {t.em ? (
-              <p className="mt-1.5 text-[10px] font-semibold tracking-[.1em] text-cinza uppercase">
+              <p className="mt-1.5 text-[11px] font-semibold tracking-[.1em] text-cinza uppercase">
                 marcado em{" "}
                 {new Date(t.em).toLocaleDateString("pt-BR", {
                   day: "numeric",

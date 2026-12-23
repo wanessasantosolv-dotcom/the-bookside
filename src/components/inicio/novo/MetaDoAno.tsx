@@ -40,7 +40,7 @@ export function MetaDoAno({ hoje = new Date(), aoFechar }: { hoje?: Date; aoFech
   return (
     <section aria-label={`meta de ${alvo}`} className="relative rounded-[22px] bg-manteiga px-4 py-4 text-[#3b2a2f]">
       <button type="button" aria-label="fechar" onClick={fechar} className="absolute top-2 right-2 grid size-9 place-items-center text-[15px] text-[#711427]/70">✕</button>
-      <p className="text-[10.5px] font-bold tracking-[.16em] text-[#711427] uppercase">{dezembro ? "já pensando no ano que vem" : "o ano virou ✦"}</p>
+      <p className="text-[11px] font-bold tracking-[.16em] text-[#711427] uppercase">{dezembro ? "já pensando no ano que vem" : "o ano virou ✦"}</p>
           <p className="mt-1.5 pr-8 text-[19px] leading-tight font-extrabold">{dezembro ? <>já quer definir sua meta de <i className="font-normal text-[#711427]" style={SERIF}>{alvo}?</i></> : <>você começou <i className="font-normal text-[#711427]" style={SERIF}>{alvo}</i> sem meta. quer definir uma?</>}</p>
           {dezembro ? <p className="mt-1 text-[13px] opacity-75">ela só passa a valer quando o ano virar. se não escolher, {alvo} começa sem meta.</p> : null}
           <div className="mt-3 flex flex-wrap gap-2">

@@ -143,7 +143,7 @@ function Estante({ usuario }: { usuario: string }) {
               type="button"
               aria-pressed={grade === m.v}
               onClick={() => setGrade(m.v)}
-              className={`min-h-9 px-3.5 text-[10px] font-semibold tracking-[.1em] uppercase ${grade === m.v ? "rounded-pill bg-bordo text-creme" : "text-cinza"}`}
+              className={`min-h-9 px-3.5 text-[11px] font-semibold tracking-[.1em] uppercase ${grade === m.v ? "rounded-pill bg-bordo text-creme" : "text-cinza"}`}
             >
               {m.r}
             </button>
@@ -161,8 +161,8 @@ function Estante({ usuario }: { usuario: string }) {
                 <Link href={`/livro/${l.id}`}>
                   <CapaLivro titulo={tituloLimpo(l.titulo)} capa={l.capa} cor={corDoLivro(l.id)} className="w-full" />
                   <p className="mt-2 line-clamp-2 font-display text-sm leading-tight font-semibold italic lg:font-revista lg:font-normal">{tituloLimpo(l.titulo)}</p>
-                  {l.nota ? <p className="mt-1 text-[10px] text-bordo">{estrelas(l.nota)}</p> : null}
-                  <p className="mt-0.5 text-[9px] font-semibold tracking-[.06em] text-cinza uppercase">
+                  {l.nota ? <p className="mt-1 text-[11px] text-bordo">{estrelas(l.nota)}</p> : null}
+                  <p className="mt-0.5 text-[11px] font-semibold tracking-[.06em] text-cinza uppercase">
                     {quandoNaEstante(l, estante)}
                   </p>
                 </Link>
@@ -176,7 +176,7 @@ function Estante({ usuario }: { usuario: string }) {
                 <Link href={`/livro/${l.id}`} className="flex gap-3.5 py-3">
                   <CapaLivro titulo={tituloLimpo(l.titulo)} capa={l.capa} cor={corDoLivro(l.id)} className="w-[54px] [&>span:last-child]:hidden" />
                   <span className="min-w-0 flex-1">
-                    <span className="block text-[9px] font-semibold tracking-[.12em] text-cinza uppercase">
+                    <span className="block text-[11px] font-semibold tracking-[.12em] text-cinza uppercase">
                       {l.autor}
                       {meusLidos.has(l.id) ? " · você também leu" : ""}
                     </span>

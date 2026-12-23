@@ -158,7 +158,7 @@ function Criador() {
                 return (
                   <li key={l.id}>
                     <button type="button" aria-pressed={on} onClick={() => escolher({ id: l.id, titulo: l.titulo, autor: l.autor, capa, paginas: l.paginas })} className="block w-full text-left">
-                      <CapaLivro titulo={tituloLimpo(l.titulo)} capa={capa} cor={corDoLivro(l.id)} className={`w-full [&>span:last-child]:text-[9px] ${on ? "ring-2 ring-bordo ring-offset-2 ring-offset-creme" : ""}`} />
+                      <CapaLivro titulo={tituloLimpo(l.titulo)} capa={capa} cor={corDoLivro(l.id)} className={`w-full [&>span:last-child]:text-[11px] ${on ? "ring-2 ring-bordo ring-offset-2 ring-offset-creme" : ""}`} />
                       <span className={`mt-1.5 line-clamp-2 block text-[12px] leading-tight ${on ? "font-bold text-bordo" : "font-semibold text-ameixa"}`}>{tituloLimpo(l.titulo)}</span>
                     </button>
                   </li>

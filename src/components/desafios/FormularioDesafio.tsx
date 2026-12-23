@@ -356,7 +356,7 @@ export function FormularioDesafio({
           }
           className="min-h-10 text-sm font-semibold text-bordo"
         >
-          ← voltar
+          ‹ voltar
         </Link>
         <span className="text-xs text-cinza">
           {passo + 1} de {etapas.length}

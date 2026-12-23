@@ -89,7 +89,7 @@ export function TopoDoClube() {
       {compacto ? (
         <div className="px-4 pt-2 lg:hidden">
           <div className="flex min-h-[60px] items-center gap-2.5 rounded-[20px] bg-[var(--club-claro,var(--color-rosa-claro))] px-2 py-2 text-ameixa">
-            <Link href="/juntos" aria-label="Voltar para seus clubes" className={canto}>←</Link>
+            <Link href="/juntos" aria-label="Voltar para seus clubes" className={canto}><svg aria-hidden width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="m15 5-7 7 7 7" /></svg></Link>
             <FotoDoClube tamanho={40} />
             <div className="min-w-0 flex-1">
               <h1 className="nome-do-clube truncate text-[16px] leading-tight">{clube.nome}</h1>
@@ -104,7 +104,7 @@ export function TopoDoClube() {
       <div className={`px-4 pt-2 lg:block lg:px-0 lg:pt-0 ${compacto ? "hidden" : ""}`}>
         <div className="relative rounded-[24px] bg-[var(--club-claro,var(--color-rosa-claro))] px-4 pt-2 pb-4 text-ameixa lg:flex lg:items-center lg:gap-5 lg:px-6 lg:py-5">
           <div className="flex items-center justify-between lg:hidden">
-            <Link href="/juntos" aria-label="Voltar para seus clubes" className={`${canto} -ml-2`}>←</Link>
+            <Link href="/juntos" aria-label="Voltar para seus clubes" className={`${canto} -ml-2`}><svg aria-hidden width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="m15 5-7 7 7 7" /></svg></Link>
             <Link href={`${base}/ajustes`} aria-label="Ajustes do clube" className={`${canto} -mr-2`}>⋯</Link>
           </div>
           <div className="-mt-4 flex flex-col items-center text-center lg:mt-0 lg:min-w-0 lg:flex-1 lg:flex-row lg:gap-4 lg:text-left">

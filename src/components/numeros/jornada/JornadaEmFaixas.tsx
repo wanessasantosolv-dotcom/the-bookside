@@ -100,7 +100,7 @@ function MemoriasDaJornada({ ano, atual, total, livros, meses }: { ano: number; 
             const pal = paletaDe(CORES_REVISTAS[e.mes % CORES_REVISTAS.length], escuro ? "escuro" : "claro");
             return <li key={chave} className={`min-w-0 ${i >= 3 ? "hidden lg:list-item" : ""}`}>
               <Link href={`/retrospectivas/${chave}`} className="group flex aspect-[3/4] min-h-[116px] max-h-[220px] flex-col justify-between overflow-hidden rounded-md p-2.5 pb-0 sm:p-3 sm:pb-0 lg:max-h-none lg:rounded-[10px] lg:p-3.5 lg:shadow-[0_6px_16px_-10px_#2b142066] lg:transition-transform lg:hover:-translate-y-1 lg:focus-visible:-translate-y-1" style={{ background: pal.fundo, color: pal.texto }}>
-                <span className="text-[10px] font-semibold">bookside</span>
+                <span className="text-[11px] font-semibold">bookside</span>
                 <span className="min-w-0">
                   <span className="block break-words font-revista text-[clamp(13px,4vw,23px)] leading-tight italic lg:text-[22px] xl:text-[25px]">{e.nome}</span>
                   <span className="block text-[11px] opacity-80">{previa ? "Prévia" : contar(lidos.length)}</span>
@@ -123,7 +123,7 @@ function MemoriasDaJornada({ ano, atual, total, livros, meses }: { ano: number; 
         </span>
         <span aria-hidden className="absolute top-4 right-5 bottom-[-18px] w-[132px]">
           {[["mês", "#C9D0EE", 10], ["lidos", "#F4B8C6", 46], ["quero ler", "#D4DC8C", 82]].map(([t, c, y]) => (
-            <span key={t as string} className="absolute -right-[7px] flex h-[34px] w-[20px] items-center justify-center rounded-r-[4px] text-[8px] font-semibold [writing-mode:vertical-rl]" style={{ top: y as number, background: c as string, boxShadow: "1px 2px 3px #2a0b1535" }}>{t}</span>
+            <span key={t as string} className="absolute -right-[7px] flex h-[34px] w-[20px] items-center justify-center rounded-r-[4px] text-[11px] font-semibold [writing-mode:vertical-rl]" style={{ top: y as number, background: c as string, boxShadow: "1px 2px 3px #2a0b1535" }}>{t}</span>
           ))}
           <span className="absolute inset-y-0 right-[6px] left-0 z-[1] rotate-[4deg] rounded-[4px_9px_9px_4px] bg-[#75132C] bg-[repeating-linear-gradient(90deg,rgba(255,255,255,.07)_0_2px,transparent_2px_9px)] shadow-[0_14px_20px_-10px_rgba(40,10,25,.7)] transition-transform duration-300 group-hover:rotate-[2deg] motion-reduce:transition-none">
             <span className="absolute top-3 bottom-3 -left-[6px] w-[11px] bg-[radial-gradient(circle,#2f2a27_0_2px,#C9A24B_2.4px_3.4px,transparent_3.8px)] bg-[length:11px_14px]" />

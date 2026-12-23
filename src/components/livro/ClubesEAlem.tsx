@@ -101,7 +101,7 @@ export function ClubesDoLivro({ lista }: { lista: ClubeDoLivro[] }) {
               <Avatar key={m.usuario_id} pessoa={m.pessoa} tamanho={26} className="ring-2 ring-creme" />
             ))}
             {membros.length > 5 ? (
-              <span className="flex size-[26px] items-center justify-center rounded-full bg-rosa-fundo text-[10px] font-semibold text-bordo ring-2 ring-creme">
+              <span className="flex size-[26px] items-center justify-center rounded-full bg-rosa-fundo text-[11px] font-semibold text-bordo ring-2 ring-creme">
                 +{membros.length - 5}
               </span>
             ) : null}
@@ -166,7 +166,7 @@ function Estante({
                   titulo={tituloLimpo(l.titulo)}
                   capa={l.capa}
                   cor={l.cor ?? corDoLivro(l.id)}
-                  className="w-full !rounded-[4px] shadow-[0_12px_20px_-14px_rgba(43,20,32,.5)] transition-transform group-hover:-translate-y-1 [&>span:last-child]:text-[10px]"
+                  className="w-full !rounded-[4px] shadow-[0_12px_20px_-14px_rgba(43,20,32,.5)] transition-transform group-hover:-translate-y-1 [&>span:last-child]:text-[11px]"
                 />
                 <p className="mt-2 line-clamp-2 font-display text-[14px] leading-tight font-semibold text-ameixa lg:font-revista lg:font-normal">
                   {tituloLimpo(l.titulo)}

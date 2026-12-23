@@ -224,7 +224,7 @@ export function TourApp() {
         key={i}
       >
         <div className="flex items-center justify-between">
-          <span className="text-[10px] font-semibold tracking-[.16em] text-bordo uppercase">
+          <span className="text-[11px] font-semibold tracking-[.16em] text-bordo uppercase">
             {i + 1} de {passos.length}
           </span>
           <button

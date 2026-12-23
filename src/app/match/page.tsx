@@ -31,7 +31,7 @@ function Cartao({ c, seguindo }: { c: Candidata; seguindo: boolean }) {
             <span className="block truncate text-[15px] font-semibold text-ameixa">
               {nomeDe(c)}
             </span>
-            <span className="block text-[10px] font-semibold tracking-[.12em] text-bordo uppercase">
+            <span className="block text-[11px] font-semibold tracking-[.12em] text-bordo uppercase">
               {rotuloDoMatch(m.pontos)}
             </span>
           </span>

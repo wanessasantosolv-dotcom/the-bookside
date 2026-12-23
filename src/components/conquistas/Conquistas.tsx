@@ -184,16 +184,16 @@ function Detalhe({ c, fechar, proprio }: { c: Serie; fechar: () => void; proprio
       <button type="button" aria-label="Fechar" onClick={fechar} className="absolute inset-0 size-full bg-[#27272566]" />
       <section role="dialog" aria-modal aria-label={c.titulo} className={`absolute inset-x-0 bottom-0 mx-auto max-h-[88dvh] max-w-[480px] overflow-y-auto rounded-t-[28px] px-5 pb-[max(28px,env(safe-area-inset-bottom))] pt-14 text-center ${molduraFolha}`} style={{ background: est.fundo, color: est.cor, borderColor: est.cor + "55" }}>
         <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-[130px] overflow-hidden"><Enfeites i={idx} verso folha /></div>
-        <p className="absolute inset-x-0 top-3.5 text-[9px] font-semibold uppercase tracking-[.16em]">{est.detalhe} · {c.categoria}</p>
+        <p className="absolute inset-x-0 top-3.5 text-[11px] font-semibold uppercase tracking-[.16em]">{est.detalhe} · {c.categoria}</p>
         <div ref={selo} className="relative mx-auto grid size-[132px] place-items-center rounded-full" style={acab ? { boxShadow: `0 0 0 4px ${acab.cor}, 0 0 0 8px ${est.fundo}, 0 0 0 9.5px ${acab.cor}66` } : { border: "2px dashed currentColor", opacity: .6 }}>
           <SeloConquista id={c.desenho} nivel={c.ganhos} progresso={proprio ? c.progresso : undefined} tamanho={120} />
         </div>
-        <p className="mt-4"><span className="inline-block rounded-full px-3 py-0.5 text-[10px] font-semibold uppercase tracking-[.12em] text-white" style={{ background: acab ? acab.cor : "#00000055" }}>{acab ? `${acab.nome} · nível ${c.ganhos}` : "ainda bloqueado"}</span></p>
+        <p className="mt-4"><span className="inline-block rounded-full px-3 py-0.5 text-[11px] font-semibold uppercase tracking-[.12em] text-white" style={{ background: acab ? acab.cor : "#00000055" }}>{acab ? `${acab.nome} · nível ${c.ganhos}` : "ainda bloqueado"}</span></p>
         <p className={`${est.fonte} mt-2 text-[26px] leading-tight`} style={{ fontSize: 26 }}>{c.titulo}</p>
         <p className="mt-1 text-[13px] opacity-70">{proprio ? `${c.ganhos} de ${c.niveis.length} níveis conquistados` : `${c.ganhos} ${c.ganhos === 1 ? "nível conquistado" : "níveis conquistados"}`}</p>
         {proprio && c.proxima ? (
           <div className="mt-4 rounded-2xl bg-white/40 p-4 text-left">
-            <p className="text-[10px] font-bold uppercase tracking-[.12em]">próximo nível · {c.proxima.indice} de {c.niveis.length}</p>
+            <p className="text-[11px] font-bold uppercase tracking-[.12em]">próximo nível · {c.proxima.indice} de {c.niveis.length}</p>
             <p className="mt-1 text-[16px] font-semibold">{c.proxima.nome}</p>
             <p className="mt-1 text-sm opacity-75">{c.proxima.como}</p>
             {c.proxima.contagem && <><span aria-hidden className="mt-2 block h-1.5 overflow-hidden rounded-full bg-black/10"><span className="block h-full rounded-full bg-current" style={{ width: `${c.proxima.alvo > 0 ? Math.min(100, Math.round(100 * c.proxima.valor / c.proxima.alvo)) : 0}%` }} /></span><p className="mt-1.5 text-xs opacity-75">{c.proxima.contagem} · {c.proxima.falta}</p></>}
@@ -206,7 +206,7 @@ function Detalhe({ c, fechar, proprio }: { c: Serie; fechar: () => void; proprio
             <ul className="mt-2 divide-y divide-current/15">{c.recordistas!.map(l => <li key={l.id}><LivroContabilizado livro={l} fechar={fechar} recorde /></li>)}</ul>
           </section>
         ) : null}
-        <p className="mt-5 text-left text-[10px] font-semibold uppercase tracking-[.14em] opacity-70">carimbos do cartão</p>
+        <p className="mt-5 text-left text-[11px] font-semibold uppercase tracking-[.14em] opacity-70">carimbos do cartão</p>
         <ul className="divide-y divide-current/15 text-left">
           {c.niveis.map((n, i) => (!proprio && !n.ganho) ? null : (
             <li key={n.id} className="flex items-start gap-3 py-3">
@@ -311,7 +311,7 @@ export function AbaConquistas({ livros, meta, proprio, nome }: { livros: LivroSa
       </div>
       {agruparSeries(filtradas).map(grupo => <section key={grupo.categoria} className="rounded-xl border border-linha p-3 sm:p-4">
         <div className="flex items-center justify-between gap-2"><h3 className="text-sm font-semibold">{grupo.titulo}</h3><span className="text-xs text-cinza">{grupo.itens.length}</span></div>
-        <div className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-5 lg:grid-cols-6">{grupo.itens.map(selo => <button key={selo.id} type="button" onClick={() => setAberta(selo.id)} className="flex min-w-0 flex-col items-center rounded-lg bg-creme-quente px-1 py-3 text-center hover:bg-bege/30"><SeloConquista id={selo.desenho} nivel={selo.ganhos} tamanho={58} /><span className="mt-1 break-words text-xs font-semibold leading-tight">{selo.nome}</span>{selo.niveis.length > 1 && <span className="mt-1 text-[10px] text-cinza">Nível {selo.ganhos}/{selo.niveis.length}</span>}</button>)}</div>
+        <div className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-5 lg:grid-cols-6">{grupo.itens.map(selo => <button key={selo.id} type="button" onClick={() => setAberta(selo.id)} className="flex min-w-0 flex-col items-center rounded-lg bg-creme-quente px-1 py-3 text-center hover:bg-bege/30"><SeloConquista id={selo.desenho} nivel={selo.ganhos} tamanho={58} /><span className="mt-1 break-words text-xs font-semibold leading-tight">{selo.nome}</span>{selo.niveis.length > 1 && <span className="mt-1 text-[11px] text-cinza">Nível {selo.ganhos}/{selo.niveis.length}</span>}</button>)}</div>
       </section>)}
       {c ? <Detalhe c={c} proprio={false} fechar={() => setAberta(null)} /> : null}
     </div>
@@ -413,14 +413,14 @@ function Enfeites({ i, verso, folha = false }: { i: number; verso: boolean; folh
     </>;
     case 3: return <>
       {!verso && A("left-1/2 top-[170px] size-[400px] -translate-x-1/2 rounded-full", { background: "repeating-conic-gradient(rgba(255,255,255,.4) 0 8deg,transparent 8deg 16deg)" })}
-      {!verso && A("left-4 bottom-16 size-14 rounded-full bg-[#DDAE3C] text-[8px] text-white grid place-items-center text-center leading-tight tracking-wider", { boxShadow: "0 0 0 3px #f2dfaa,0 0 0 4px #DDAE3C" }, <>EDIÇÃO<br/>ÚNICA</>)}
+      {!verso && A("left-4 bottom-16 size-14 rounded-full bg-[#DDAE3C] text-[11px] text-white grid place-items-center text-center leading-tight tracking-wider", { boxShadow: "0 0 0 3px #f2dfaa,0 0 0 4px #DDAE3C" }, <>EDIÇÃO<br/>ÚNICA</>)}
     </>;
     case 4: return <>
       {A(`-left-3.5 top-1/2 -mt-3.5 size-7 rounded-full ${pag}`)}
       {A(`-right-3.5 top-1/2 -mt-3.5 size-7 rounded-full ${pag}`)}
       {!verso && <>
         {A("left-4 right-4 top-10 border-t-2 border-dashed border-current/30")}
-        {A("right-4 top-4 font-mono text-[9px] font-bold", undefined, "ADMIT ONE")}
+        {A("right-4 top-4 font-mono text-[11px] font-bold", undefined, "ADMIT ONE")}
         {A("bottom-4 left-4 h-[26px] w-[90px]", { background: "repeating-linear-gradient(90deg,currentColor 0 2px,transparent 2px 4px,currentColor 4px 7px,transparent 7px 9px)" })}
       </>}
     </>;
@@ -429,7 +429,7 @@ function Enfeites({ i, verso, folha = false }: { i: number; verso: boolean; folh
       {A("inset-x-0 top-10 border-t-2 border-[#b4457a]/50")}
       {!verso && <>
         {A("inset-x-0 bottom-0 top-10", { backgroundImage: "repeating-linear-gradient(transparent 0 27px,rgba(255,255,255,.55) 27px 28px)" })}
-        {A("left-4 bottom-12 font-mono text-[9px] leading-[2.2]", undefined, <>DEVOLVER ATÉ<br/>__ / __ / __</>)}
+        {A("left-4 bottom-12 font-mono text-[11px] leading-[2.2]", undefined, <>DEVOLVER ATÉ<br/>__ / __ / __</>)}
         {A("left-4 bottom-4 text-lg text-[#b4457a]", undefined, "✿ ❀ ✿")}
       </>}
     </>;
@@ -437,15 +437,15 @@ function Enfeites({ i, verso, folha = false }: { i: number; verso: boolean; folh
       {A("inset-x-0 top-10 border-t-[1.5px] border-dashed border-current/50")}
       {!verso && A("left-4 bottom-[52px] grid size-11 -rotate-[14deg] place-items-center rounded-full border-2 border-current/50 text-center font-mono text-[7px]", undefined, <>LISBOA<br/>ENTRADA</>)}
       {!verso && A("left-[68px] bottom-16 grid h-[34px] w-[50px] rotate-[8deg] place-items-center border-2 border-[#b4457a]/60 font-mono text-[7px] text-[#b4457a]", undefined, "TÓQUIO")}
-      {A("inset-x-3 bottom-2.5 overflow-hidden whitespace-nowrap font-mono text-[8px] tracking-[.12em] opacity-55", undefined, "P<BRA<LEITORA<<<<<<<<<<<<<<<<<<<<<<")}
+      {A("inset-x-3 bottom-2.5 overflow-hidden whitespace-nowrap font-mono text-[11px] tracking-[.12em] opacity-55", undefined, "P<BRA<LEITORA<<<<<<<<<<<<<<<<<<<<<<")}
     </>;
     case 7: return <>
       {!verso && A("right-[18px] top-[18px] grid size-9 rotate-[10deg] place-items-center rounded-full bg-[#F5A5C6] text-base text-white", undefined, "♡")}
       {!verso && <>
         {A("left-4 bottom-[88px] w-[110px] border-t-[1.5px] border-current/50")}
-        {A("left-4 bottom-[76px] font-mono text-[8px] tracking-[.14em]", undefined, "NOME DO LEITOR")}
+        {A("left-4 bottom-[76px] font-mono text-[11px] tracking-[.14em]", undefined, "NOME DO LEITOR")}
         {A("left-4 bottom-[56px] w-[110px] border-t-[1.5px] border-current/50")}
-        {A("left-4 bottom-[44px] font-mono text-[8px] tracking-[.14em]", undefined, "MEMBRO DESDE")}
+        {A("left-4 bottom-[44px] font-mono text-[11px] tracking-[.14em]", undefined, "MEMBRO DESDE")}
         {A("left-4 bottom-3 text-sm tracking-[6px] opacity-70", undefined, "✦ ✦ ✦")}
       </>}
     </>;
@@ -470,7 +470,7 @@ function TopoColecao({ grupos, itens, abrir }: { grupos: ReturnType<typeof agrup
   return <header className="mx-auto w-full max-w-[480px] space-y-3 lg:col-start-1 lg:row-span-3 lg:row-start-1 lg:mx-0 lg:max-w-none">
     <h2 className="px-1 font-revista text-[30px] leading-none text-ameixa" style={{ fontSize: 30 }}>minha <em className="font-normal text-bordo">coleção</em></h2>
     <div className="relative overflow-hidden rounded-[24px] bg-bordo p-5 text-creme">
-      <p className="text-[10px] font-semibold uppercase tracking-[.16em] opacity-80">você já guardou</p>
+      <p className="text-[11px] font-semibold uppercase tracking-[.16em] opacity-80">você já guardou</p>
       <p className="mt-1 font-revista leading-none" style={{ fontSize: 54 }}>{ganhos}<span className="ml-1.5 text-[18px] opacity-70">/ {total} selos</span></p>
       <span aria-hidden className="mt-2 block h-1.5 w-[52%] overflow-hidden rounded-full bg-white/20"><span className="block h-full rounded-full bg-[#FBDB91]" style={{ width: `${total ? Math.max(ganhos ? 4 : 0, Math.round(100 * ganhos / total)) : 0}%` }}/></span>
       <p className="mt-3 text-[11px] opacity-85">{noMes ? `${noMes} ${noMes === 1 ? "novo" : "novos"} este mês · ` : ""}{grupos.length} cartões · {completos} {completos === 1 ? "completo" : "completos"}</p>
@@ -479,9 +479,9 @@ function TopoColecao({ grupos, itens, abrir }: { grupos: ReturnType<typeof agrup
     {(quase || ultimos.length > 0) && <div className="divide-y divide-linha rounded-[20px] bg-creme-quente px-4 text-ameixa">
       {quase && <button type="button" onClick={() => abrir(quase.id)} className="flex w-full items-center gap-3 py-3.5 text-left">
         <span className="grid size-[60px] flex-none place-items-center"><SeloConquista id={quase.desenho} nivel={quase.ganhos} progresso={quase.progresso} tamanho={56}/></span>
-        <span className="min-w-0 flex-1"><span className="block text-[10px] font-bold uppercase tracking-[.14em] text-bordo">quase lá</span><span className="block truncate text-[15px] font-semibold">{quase.proxima!.nome}</span><span className="block text-[12px] text-cinza">{quase.proxima!.falta || quase.proxima!.como}</span><Barra valor={quase.proxima!.valor} alvo={quase.proxima!.alvo}/>{quase.id === "tijolo" && quase.recordistas?.[0] ? <span className="mt-1 block truncate text-xs text-cinza">{tituloLimpo(quase.recordistas[0].titulo)} · {quase.recordistas[0].paginas?.toLocaleString("pt-BR")} p.</span> : null}</span>
+        <span className="min-w-0 flex-1"><span className="block text-[11px] font-bold uppercase tracking-[.14em] text-bordo">quase lá</span><span className="block truncate text-[15px] font-semibold">{quase.proxima!.nome}</span><span className="block text-[12px] text-cinza">{quase.proxima!.falta || quase.proxima!.como}</span><Barra valor={quase.proxima!.valor} alvo={quase.proxima!.alvo}/>{quase.id === "tijolo" && quase.recordistas?.[0] ? <span className="mt-1 block truncate text-xs text-cinza">{tituloLimpo(quase.recordistas[0].titulo)} · {quase.recordistas[0].paginas?.toLocaleString("pt-BR")} p.</span> : null}</span>
       </button>}
-      {ultimos.length > 0 && <div className="py-3.5"><p className="text-[10px] font-bold uppercase tracking-[.14em] text-bordo">últimas conquistas</p><div className="mt-2.5 grid grid-cols-4 gap-2">{ultimos.map(({ c }) => <button key={c.id} type="button" onClick={() => abrir(c.id)} className="flex min-w-0 flex-col items-center gap-1"><SeloConquista id={c.desenho} nivel={c.ganhos} tamanho={54}/><span className="line-clamp-2 w-full text-center text-[10px] leading-tight text-cinza">{c.titulo}</span></button>)}</div></div>}
+      {ultimos.length > 0 && <div className="py-3.5"><p className="text-[11px] font-bold uppercase tracking-[.14em] text-bordo">últimas conquistas</p><div className="mt-2.5 grid grid-cols-4 gap-2">{ultimos.map(({ c }) => <button key={c.id} type="button" onClick={() => abrir(c.id)} className="flex min-w-0 flex-col items-center gap-1"><SeloConquista id={c.desenho} nivel={c.ganhos} tamanho={54}/><span className="line-clamp-2 w-full text-center text-[11px] leading-tight text-cinza">{c.titulo}</span></button>)}</div></div>}
     </div>}
 
   </header>;
@@ -581,19 +581,19 @@ function CartoesLiterarios({ itens, abrir, todos }: { itens: Serie[]; abrir: (id
             <div inert={verso} className={`relative col-start-1 row-start-1 flex min-h-0 min-w-0 flex-col overflow-hidden p-4 sm:p-5 motion-safe:transition-[transform,opacity] motion-safe:duration-500 ${estilo.moldura} ${completo?"ring-2 ring-inset ring-[#b18a36]":""}`} style={{background,color,borderColor:color+"55",backfaceVisibility:"hidden",transform:verso?"rotateY(180deg)":"rotateY(0deg)",opacity:verso?0:1}}>
               <Enfeites i={i} verso={false}/>
               <div className={`relative min-h-0 flex-1 ${estilo.recuo}`}>
-                <p className={`relative text-[9px] font-semibold uppercase tracking-[.18em] ${estilo.centro?"text-center":""}`}>{estilo.detalhe} · {String(i+1).padStart(2,"0")}</p>
+                <p className={`relative text-[11px] font-semibold uppercase tracking-[.18em] ${estilo.centro?"text-center":""}`}>{estilo.detalhe} · {String(i+1).padStart(2,"0")}</p>
                 <h3 className={`${estilo.fonte} relative mt-3 font-semibold tracking-tight ${estilo.centro?"mx-auto max-w-[85%] text-center":"max-w-[66%]"}`} style={{fontSize:estilo.fonte.includes("revista")?"clamp(32px,8.5vw,40px)":"clamp(26px,6.8vw,34px)",lineHeight:1.02}}>{g.categoria}</h3>
-                <p className={`relative mt-2 text-[10px] uppercase tracking-widest opacity-80 ${estilo.centro?"text-center":"max-w-[50%]"}`}>{g.titulo}</p>
+                <p className={`relative mt-2 text-[11px] uppercase tracking-widest opacity-80 ${estilo.centro?"text-center":"max-w-[50%]"}`}>{g.titulo}</p>
                 {ARTES_CARTOES[g.categoria] && <img src={`/conquistas/${ARTES_CARTOES[g.categoria]}.png`} alt="" className={`absolute bottom-0 aspect-square w-[52%] max-w-[168px] object-contain drop-shadow-[0_6px_8px_rgba(0,0,0,.12)] ${estilo.centro?"left-1/2 -translate-x-1/2":"-right-1"}`} loading="lazy"/>}
               </div>
-              <p className="relative pl-1 text-[10px] opacity-80">toque para virar →</p>
+              <p className="relative pl-1 text-[11px] opacity-80">toque para virar →</p>
               <button type="button" aria-label={"Virar cartão "+g.categoria} className="absolute inset-0 rounded-[inherit] focus-visible:outline focus-visible:outline-2" onClick={()=>setVirados(v=>[...v,g.categoria])}/>
             </div>
             <div inert={!verso} className={`relative col-start-1 row-start-1 flex min-h-0 min-w-0 flex-col overflow-hidden p-4 sm:p-5 motion-safe:transition-[transform,opacity] motion-safe:duration-500 ${estilo.moldura}`} style={{background,color,borderColor:color+"55",backfaceVisibility:"hidden",transform:verso?"rotateY(0deg)":"rotateY(-180deg)",opacity:verso?1:0}}>
               <button type="button" aria-label={"Voltar à frente de "+g.categoria} onClick={()=>setVirados(v=>v.filter(k=>k!==g.categoria))} className="absolute right-2 top-2 z-10 grid size-10 place-items-center rounded-full text-lg">↻</button>
               <Enfeites i={i} verso/>
               <h4 className={`${estilo.fonte} relative shrink-0 pr-9 text-lg font-semibold leading-tight ${estilo.recuo} ${estilo.centro?"pt-8 text-center":""}`}>{g.categoria}</h4>
-              <p className={`relative mt-1 shrink-0 text-[10px] uppercase tracking-widest ${estilo.recuo} ${estilo.centro?"text-center":""}`}>{ganhos} de {marcas.length} níveis conquistados</p>
+              <p className={`relative mt-1 shrink-0 text-[11px] uppercase tracking-widest ${estilo.recuo} ${estilo.centro?"text-center":""}`}>{ganhos} de {marcas.length} níveis conquistados</p>
               <div className="mt-3 min-h-0 flex-1 overflow-y-auto overscroll-y-contain pr-1"><div className="grid grid-cols-2 content-start gap-2 sm:grid-cols-3">
                 {g.itens.map(c=>{
                   const acab = c.ganhos ? NIVEL_ACABAMENTO[Math.min(c.ganhos,NIVEL_ACABAMENTO.length)-1] : null;
@@ -602,8 +602,8 @@ function CartoesLiterarios({ itens, abrir, todos }: { itens: Serie[]; abrir: (id
                       <SeloConquista id={c.desenho} nivel={c.ganhos} tamanho={40}/>
                       {!c.ganhos && <span className="absolute -bottom-1 -right-1 grid size-5 place-items-center rounded-full bg-white/90"><Cadeado/></span>}
                     </span>
-                    <span className="line-clamp-2 mt-0.5 text-[10px] font-semibold leading-tight">{c.titulo}</span>
-                    <span className="text-[9px] uppercase tracking-wider opacity-70">{acab?acab.nome:"bloqueado"}</span>
+                    <span className="line-clamp-2 mt-0.5 text-[11px] font-semibold leading-tight">{c.titulo}</span>
+                    <span className="text-[11px] uppercase tracking-wider opacity-70">{acab?acab.nome:"bloqueado"}</span>
                     <span aria-label={c.ganhos+" de "+c.niveis.length+" níveis"} className="flex gap-1">{c.niveis.map((n,k)=><span key={k} className="size-1.5 rounded-full" style={{background:n.ganho?(NIVEL_ACABAMENTO[Math.min(k,NIVEL_ACABAMENTO.length-1)].cor):"currentColor",opacity:n.ganho?1:.2}}/>)}</span>
                   </button>;
                 })}

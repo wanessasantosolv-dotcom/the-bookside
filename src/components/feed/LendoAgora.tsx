@@ -52,8 +52,8 @@ export function LendoAgora({
         <h2
           className={
             escura
-              ? "text-[10px] font-semibold tracking-[.18em] text-rosa-claro uppercase"
-              : "relative pb-2 text-[10px] font-semibold tracking-[.18em] text-bordo uppercase after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-[22px] after:rounded-full after:bg-ouro after:content-[''] lg:pb-0 lg:text-grafite lg:after:hidden"
+              ? "text-[11px] font-semibold tracking-[.18em] text-rosa-claro uppercase"
+              : "relative pb-2 text-[11px] font-semibold tracking-[.18em] text-bordo uppercase after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-[22px] after:rounded-full after:bg-ouro after:content-[''] lg:pb-0 lg:text-grafite lg:after:hidden"
           }
         >
           {lendo.length === 1
@@ -62,7 +62,7 @@ export function LendoAgora({
         </h2>
         <Link
           href="/story?tipo=lendo"
-          className={`mr-3 ml-auto text-[10px] font-bold tracking-[.1em] uppercase ${escura ? "text-rosa-claro" : "text-bordo"}`}
+          className={`mr-3 ml-auto text-[11px] font-bold tracking-[.1em] uppercase ${escura ? "text-rosa-claro" : "text-bordo"}`}
         >
           story ✦
         </Link>
@@ -70,8 +70,8 @@ export function LendoAgora({
           href="/estantes"
           className={
             escura
-              ? "text-[10px] font-bold tracking-[.1em] text-rosa-claro uppercase"
-              : "inline-flex items-center gap-1 rounded-pill bg-rosa-fundo px-2.5 py-1.5 text-[10px] font-bold tracking-[.1em] text-bordo uppercase lg:bg-transparent lg:px-0 lg:py-0"
+              ? "text-[11px] font-bold tracking-[.1em] text-rosa-claro uppercase"
+              : "inline-flex items-center gap-1 rounded-pill bg-rosa-fundo px-2.5 py-1.5 text-[11px] font-bold tracking-[.1em] text-bordo uppercase lg:bg-transparent lg:px-0 lg:py-0"
           }
         >
           estante <span aria-hidden>→</span>
@@ -162,7 +162,7 @@ function Linha({
         </p>
         {lendoJuntoCom ? (
           <span
-            className={`mt-1 inline-flex min-h-6 items-center gap-1 rounded-pill px-2 text-[10px] font-semibold ${
+            className={`mt-1 inline-flex min-h-6 items-center gap-1 rounded-pill px-2 text-[11px] font-semibold ${
               escura
                 ? "bg-creme/15 text-rosa-claro"
                 : "bg-rosa-fundo text-bordo"
@@ -244,8 +244,8 @@ function Linha({
                 <span
                   className={
                     escura
-                      ? "rounded-pill bg-creme/90 px-2 py-0.5 text-[10px] font-bold text-bordo"
-                      : "rounded-pill bg-rosa-fundo px-2 py-0.5 text-[10px] font-bold text-bordo"
+                      ? "rounded-pill bg-creme/90 px-2 py-0.5 text-[11px] font-bold text-bordo"
+                      : "rounded-pill bg-rosa-fundo px-2 py-0.5 text-[11px] font-bold text-bordo"
                   }
                 >
                   {pct}%
@@ -278,8 +278,8 @@ function Linha({
                 onClick={() => setPerguntarTermino(true)}
                 className={
                   escura
-                    ? "ml-auto flex min-h-8 items-center gap-1 rounded-pill bg-creme px-2.5 py-1 text-[10px] font-bold text-bordo"
-                    : "ml-auto flex min-h-8 items-center gap-1 rounded-pill bg-bordo px-2.5 py-1 text-[10px] font-bold text-creme"
+                    ? "ml-auto flex min-h-8 items-center gap-1 rounded-pill bg-creme px-2.5 py-1 text-[11px] font-bold text-bordo"
+                    : "ml-auto flex min-h-8 items-center gap-1 rounded-pill bg-bordo px-2.5 py-1 text-[11px] font-bold text-creme"
                 }
               >
                 terminei ✓

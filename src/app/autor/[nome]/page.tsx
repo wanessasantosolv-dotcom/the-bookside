@@ -105,7 +105,7 @@ function Conteudo({ nome }: { nome: string }) {
       <section className="flex flex-col items-center gap-5 px-6 pt-4 text-center lg:flex-row lg:items-start lg:gap-10 lg:px-0 lg:pt-2 lg:text-left">
         <Foto a={autoria} nome={nome} />
         <div className="min-w-0 flex-1">
-          <p className="text-[10px] font-semibold tracking-[.16em] text-cinza uppercase">
+          <p className="text-[11px] font-semibold tracking-[.16em] text-cinza uppercase">
             autoria
             {datas ? ` · ${datas}` : ""}
           </p>
@@ -186,12 +186,12 @@ function Conteudo({ nome }: { nome: string }) {
                     titulo={tituloLimpo(l.titulo)}
                     capa={l.capa}
                     cor={corDoLivro(l.id)}
-                    className="w-full [&>span:last-child]:text-[10px]"
+                    className="w-full [&>span:last-child]:text-[11px]"
                   />
                   <p className="mt-2 line-clamp-2 font-display text-sm leading-tight font-semibold italic">
                     {tituloLimpo(l.titulo)}
                   </p>
-                  <p className="mt-0.5 text-[10px] font-semibold tracking-[.06em] text-cinza uppercase">
+                  <p className="mt-0.5 text-[11px] font-semibold tracking-[.06em] text-cinza uppercase">
                     {rotuloStatus[l.status ?? "lendo"] ?? ""}
                     {l.nota ? (
                       <span className="ml-1 tracking-normal text-bordo normal-case">
@@ -225,12 +225,12 @@ function Conteudo({ nome }: { nome: string }) {
                     titulo={tituloLimpo(l.titulo)}
                     capa={l.capa}
                     cor={l.cor ?? corDoLivro(l.id)}
-                    className="w-full [&>span:last-child]:text-[10px]"
+                    className="w-full [&>span:last-child]:text-[11px]"
                   />
                   <p className="mt-2 line-clamp-2 font-display text-sm leading-tight font-semibold italic">
                     {tituloLimpo(l.titulo)}
                   </p>
-                  <p className="mt-0.5 text-[10px] text-cinza">
+                  <p className="mt-0.5 text-[11px] text-cinza">
                     {l.ano ?? ""}
                     {l.avaliacao?.media ? (
                       <span className="ml-1 text-bordo">

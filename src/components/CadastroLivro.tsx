@@ -150,7 +150,7 @@ export function CamposDoLivro({
             cor={corDoLivro(dados.titulo || "novo")}
             className="w-full"
           />
-          <span className="absolute inset-x-1 bottom-1 rounded-pill bg-creme/90 py-1 text-[10px] font-semibold text-bordo">
+          <span className="absolute inset-x-1 bottom-1 rounded-pill bg-creme/90 py-1 text-[11px] font-semibold text-bordo">
             {dados.capa ? "trocar ✎" : "+ capa"}
           </span>
         </button>

@@ -69,7 +69,7 @@ export function Descobrir({
   }
 
   const botao =
-    "flex flex-col items-center gap-[9px] text-[9px] font-semibold tracking-[.14em] text-cinza uppercase";
+    "flex flex-col items-center gap-[9px] text-[11px] font-semibold tracking-[.14em] text-cinza uppercase";
   const selo =
     "flex size-[62px] items-center justify-center rounded-full border border-linha bg-creme-quente transition-transform active:scale-95";
 
@@ -110,7 +110,7 @@ export function Descobrir({
           rotulo={voltar.r}
           className="-ml-2 flex min-h-11 items-center px-2 text-[13px] font-semibold text-bordo"
         />
-        <span className="eyebrow !text-[10px] text-cinza">pra você ✦</span>
+        <span className="eyebrow !text-[11px] text-cinza">pra você ✦</span>
       </header>
 
       {fila === null ? (
@@ -149,13 +149,13 @@ export function Descobrir({
 
           <div className="flex flex-1 flex-col lg:order-2 lg:flex-none">
             <div className="mt-6 animate-subir text-center lg:mt-0 lg:text-left">
-              <p className="eyebrow !text-[10px] !tracking-[.14em] text-bordo">
+              <p className="eyebrow !text-[11px] !tracking-[.14em] text-bordo">
                 {livro.motivo}
               </p>
               <p className="mt-2 font-display text-[23px] leading-[1.15] font-semibold italic text-ameixa lg:font-revista lg:text-[40px] lg:font-normal lg:text-tinta">
                 {tituloLimpo(livro.titulo)}
               </p>
-              <p className="eyebrow mt-1.5 !text-[10px] text-cinza">
+              <p className="eyebrow mt-1.5 !text-[11px] text-cinza">
                 {livro.autor}
                 {livro.ano ? ` · ${livro.ano}` : ""}
                 {livro.paginas ? ` · ${livro.paginas} páginas` : ""}

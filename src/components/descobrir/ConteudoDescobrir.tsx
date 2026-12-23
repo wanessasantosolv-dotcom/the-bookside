@@ -80,7 +80,7 @@ export function ConteudoDescobrir() {
     <div className="largura-app flex min-w-0 flex-1 flex-col px-5 pt-2 pb-8 lg:px-10 lg:py-8">
       <div className="mx-auto w-full min-w-0 lg:max-w-none">
         <h1 className="sr-only lg:not-sr-only lg:mb-4 lg:text-[26px] lg:font-revista">explorar</h1>
-        {buscando ? <button type="button" onClick={() => controle.current?.limpar()} className="mb-2 flex min-h-10 items-center text-[13px] font-semibold text-bordo">← voltar a explorar</button> : null}
+        {buscando ? <button type="button" onClick={() => controle.current?.limpar()} className="mb-2 flex min-h-10 items-center text-[13px] font-semibold text-bordo">‹ voltar a explorar</button> : null}
         <div className={buscando ? "mx-auto w-full max-w-[960px] lg:max-w-none" : "w-full"}>
           <Busca modo={{ tipo: "descobrir" }} chaveSessao="bookside-busca-descobrir" placeholder="Livro, autor ou o que você quer sentir" sugestoes={[]} onAtiva={setBuscando} controle={definirControle} />
         </div>

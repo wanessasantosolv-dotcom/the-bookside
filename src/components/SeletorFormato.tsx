@@ -17,7 +17,7 @@ export function SeletorFormato({
 }) {
   return (
     <fieldset className={className}>
-      <legend className="text-[10px] font-semibold tracking-[.16em] text-bordo uppercase lg:text-grafite">
+      <legend className="text-[11px] font-semibold tracking-[.16em] text-bordo uppercase lg:text-grafite">
         {rotulo}
       </legend>
       <div className="mt-2 flex overflow-hidden rounded-pill border-[1.5px] border-bordo">

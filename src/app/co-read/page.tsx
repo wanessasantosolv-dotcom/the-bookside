@@ -239,7 +239,7 @@ function Conteudo() {
               className={`-mb-px flex min-h-10 flex-none items-center gap-1.5 border-b-2 font-texto text-[13px] ${aba === a.id ? "border-bordo font-semibold text-ameixa" : "border-transparent font-medium text-cinza hover:text-ameixa"}`}
             >
               {a.nome}
-              {n ? <span className="grid size-5 place-items-center rounded-full bg-bordo text-[10px] text-creme">{n}</span> : null}
+              {n ? <span className="grid size-5 place-items-center rounded-full bg-bordo text-[11px] text-creme">{n}</span> : null}
             </button>
           );
         })}

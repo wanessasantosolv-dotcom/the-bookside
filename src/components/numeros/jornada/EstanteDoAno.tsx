@@ -47,7 +47,7 @@ export function EstanteDoAno({ lidos, total, meta, ano, alheia, rotulo, botao, a
                     return <span key={`${l.id}-${i}`} className={`block min-w-0 flex-1 rounded-t-[2px] ${css.lombada}`} style={{ maxWidth: 15, height: 40 + medida(l.id + "h", 45), background: corDoLivro(l.id), animationDelay: `${Math.min(i, 30) * 70}ms` }} />;
                   })}
                 </div>
-                <span className="mt-1.5 block text-center text-[9px] font-semibold leading-none text-[#f6dfe3]/85 sm:text-[10px]">{g.mes < 0 ? "?" : MESES[g.mes]}</span>
+                <span className="mt-1.5 block text-center text-[11px] font-semibold leading-none text-[#f6dfe3]/85 sm:text-[11px]">{g.mes < 0 ? "?" : MESES[g.mes]}</span>
               </div>
             ))}
           </div>

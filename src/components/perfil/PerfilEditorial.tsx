@@ -475,7 +475,7 @@ export function PerfilEditorial({
             </div>}</div>
           ) : (
             <div className="mx-auto max-w-[900px] pt-5 lg:max-w-none lg:pt-6">
-              {aba === "resenhas" ? <button type="button" onClick={() => abrir("geral")} className="mb-3 min-h-10 text-[14px] font-semibold text-[var(--acc)]">← voltar ao perfil</button> : null}
+              {aba === "resenhas" ? <button type="button" onClick={() => abrir("geral")} className="mb-3 min-h-10 text-[14px] font-semibold text-[var(--acc)]">‹ voltar ao perfil</button> : null}
               {conteudoAba[aba]}
             </div>
           )}

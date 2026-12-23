@@ -292,7 +292,7 @@ export default function AjustesPage() {
   return (
     <div className="mx-auto w-full max-w-[720px] px-6 pt-4 lg:mx-0 lg:px-0 lg:pt-8">
       <Link href={`/clubes/${clube.id}`} className="-ml-1 inline-flex min-h-11 items-center px-1 text-[14px] font-semibold text-bordo">
-        ← {clube.nome}
+        ‹ {clube.nome}
       </Link>
       <Titulo nivel="tela" className="mt-1">ajustes do clube</Titulo>
       {organizo ? <Editar /> : <p className="mt-4 text-[14px] text-cinza">Quem organiza o clube cuida do nome, do visual e de como escolhem os livros.</p>}

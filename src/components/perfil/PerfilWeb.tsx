@@ -15,7 +15,7 @@ import type { Arquetipo } from "@/lib/teste";
 import { tituloLimpo } from "@/lib/titulo-limpo";
 
 const rotulo =
-  "text-[9px] leading-[1.2] font-semibold tracking-[.14em] uppercase text-grafite";
+  "text-[11px] leading-[1.2] font-semibold tracking-[.14em] uppercase text-grafite";
 
 function Coluna({
   titulo,
@@ -42,7 +42,7 @@ function Coluna({
         {href ? (
           <Link
             href={href}
-            className="text-[9px] font-bold tracking-[.1em] text-[var(--acc-web)] uppercase"
+            className="text-[11px] font-bold tracking-[.1em] text-[var(--acc-web)] uppercase"
           >
             {rotuloAcao}
           </Link>
@@ -60,7 +60,7 @@ function Coluna({
                   className="w-full"
                 />
                 {comData ? (
-                  <span className="mt-1 block text-center text-[9px] font-semibold tracking-[.06em] text-grafite uppercase">
+                  <span className="mt-1 block text-center text-[11px] font-semibold tracking-[.06em] text-grafite uppercase">
                     {l.lidoEm ? dataCurta(l.lidoEm) : "sem data"}
                   </span>
                 ) : null}
@@ -236,7 +236,7 @@ export function PerfilWeb({
             type="button"
             onClick={abrirResultado}
             disabled={!abrirResultado}
-            className="min-h-8 rounded-pill border border-[var(--acc-web)] px-4 text-[10px] font-bold tracking-[.12em] text-[var(--acc-web)] uppercase hover:bg-[var(--acc-web)]/5"
+            className="min-h-8 rounded-pill border border-[var(--acc-web)] px-4 text-[11px] font-bold tracking-[.12em] text-[var(--acc-web)] uppercase hover:bg-[var(--acc-web)]/5"
           >
             {arquetipo
               ? arquetipo.nome.replace(/^[ao] /, "")
@@ -346,7 +346,7 @@ export function PerfilWeb({
                             titulo={tituloLimpo(l.titulo)}
                             capa={l.capa}
                             cor={corDoLivro(l.id)}
-                            className="w-[72px] flex-none transition-transform group-hover:-translate-y-1 [&>span:last-child]:text-[9px]"
+                            className="w-[72px] flex-none transition-transform group-hover:-translate-y-1 [&>span:last-child]:text-[11px]"
                           />
                           <div className="min-w-0 flex-1 pt-1">
                             <h3 className="line-clamp-2 font-revista text-[17px] leading-[1.15] italic">
@@ -363,12 +363,12 @@ export function PerfilWeb({
                                     style={{ width: `${pct}%` }}
                                   />
                                 </span>
-                                <p className="mt-1.5 text-[10px] font-semibold tracking-[.08em] text-grafite uppercase">
+                                <p className="mt-1.5 text-[11px] font-semibold tracking-[.08em] text-grafite uppercase">
                                   pág. {l.paginaAtual} de {total} · {pct}%
                                 </p>
                               </>
                             ) : (
-                              <p className="mt-3 text-[10px] font-semibold tracking-[.08em] text-grafite uppercase">
+                              <p className="mt-3 text-[11px] font-semibold tracking-[.08em] text-grafite uppercase">
                                 {l.iniciadoEm
                                   ? `desde ${new Date(l.iniciadoEm).toLocaleDateString("pt-BR", { day: "numeric", month: "short" })}`
                                   : "começou a ler"}

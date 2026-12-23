@@ -232,7 +232,7 @@ export function Busca({
             <circle cx="10" cy="12" r="2" />
             <circle cx="18" cy="18" r="2" />
           </svg>
-          {filtros.length ? <span className="absolute -top-1.5 -right-1.5 grid size-5 place-items-center rounded-full bg-bordo text-[10px] font-semibold text-creme">{filtros.length}</span> : null}
+          {filtros.length ? <span className="absolute -top-1.5 -right-1.5 grid size-5 place-items-center rounded-full bg-bordo text-[11px] font-semibold text-creme">{filtros.length}</span> : null}
         </button>
       </form>
 

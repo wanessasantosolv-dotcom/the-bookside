@@ -1179,7 +1179,7 @@ const MINI_MODELO: Record<ModeloJournal, (c: string) => React.ReactNode> = {
   favoritos: (c) => <span className="flex justify-center gap-1 pt-1.5 text-[15px]" style={{ color: c }}>★★★</span>,
   frases: (c) => <span className="font-serif text-[22px] leading-none" style={{ color: c }}>“<i className="mt-1 block"><Linha w="90%" c={c} /><Linha w="55%" c={c} /></i></span>,
   mes: (c) => <span className="grid grid-cols-3 gap-1">{[0, 1, 2, 3, 4, 5].map((k) => <i key={k} className="h-[17px] rounded-[2px]" style={{ background: c, opacity: .25 + k * .1 }} />)}</span>,
-  meta: (c) => <><span className="mb-1.5 block text-[10px] font-bold" style={{ color: c }}>3 de 12</span><i className="block h-1.5 rounded-full bg-black/10"><i className="block h-1.5 w-1/4 rounded-full" style={{ background: c }} /></i></>,
+  meta: (c) => <><span className="mb-1.5 block text-[11px] font-bold" style={{ color: c }}>3 de 12</span><i className="block h-1.5 rounded-full bg-black/10"><i className="block h-1.5 w-1/4 rounded-full" style={{ background: c }} /></i></>,
   sagas: (c) => <span className="flex items-end gap-1">{[26, 34, 42].map((h) => <i key={h} className="flex-1 rounded-t-[2px]" style={{ height: h, background: c }} />)}</span>,
   bingo: (c) => <span className="grid grid-cols-3 gap-1">{[0, 1, 2, 3, 4, 5].map((k) => <i key={k} className="h-[17px] rounded-[3px] border" style={{ borderColor: c, background: k === 1 || k === 4 ? c : "transparent", opacity: .8 }} />)}</span>,
 };
@@ -1272,7 +1272,7 @@ function ModelosPagina({ ano, folhas, atual, prefs, salvar, fechar, saltar, edit
             <li key={id}>
               <button type="button" onClick={() => criar(id)} className="flex h-full w-full flex-col overflow-hidden rounded-[18px] border border-linha bg-white/60 text-left active:scale-[.98]">
                 <span aria-hidden className="relative block h-[92px] w-full overflow-hidden" style={{ background: fundo }}><span className="absolute inset-x-5 top-4 bottom-0 rounded-t-[8px] bg-[#fffaf0] p-2 shadow-[0_-2px_8px_rgba(60,20,30,.15)]">{MINI_MODELO[id](tinta)}</span></span>
-                <span className="block px-3 pt-2 pb-3">{MODELOS_VIVOS.includes(id) ? <span className="mb-1 inline-block rounded-full bg-[#dfe7cf] px-2 py-0.5 text-[10px] font-bold text-[#3f4d2c]">atualiza sozinha</span> : null}<b className="block text-[14px] leading-tight text-bordo">{t}</b><span className="mt-0.5 block text-[11px] leading-snug text-cinza">{DESCRICAO_MODELO[id]}</span></span>
+                <span className="block px-3 pt-2 pb-3">{MODELOS_VIVOS.includes(id) ? <span className="mb-1 inline-block rounded-full bg-[#dfe7cf] px-2 py-0.5 text-[11px] font-bold text-[#3f4d2c]">atualiza sozinha</span> : null}<b className="block text-[14px] leading-tight text-bordo">{t}</b><span className="mt-0.5 block text-[11px] leading-snug text-cinza">{DESCRICAO_MODELO[id]}</span></span>
               </button>
             </li>
           );

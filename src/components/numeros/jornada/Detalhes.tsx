@@ -56,7 +56,7 @@ export function DetalhePaises({ lista, total, alheia }: { lista: PaisLido[]; tot
         </div>
       </div>
       <div aria-live="polite" className={`${palco} mt-3 lg:row-span-2 lg:mt-0`}>
-        <p className="text-[10.5px] font-bold tracking-[.16em] uppercase opacity-60">{p === lista[0] ? "o país que você mais leu" : "país"}</p>
+        <p className="text-[11px] font-bold tracking-[.16em] uppercase opacity-60">{p === lista[0] ? "o país que você mais leu" : "país"}</p>
         <h3 className="mt-1 text-[30px] leading-tight font-extrabold tracking-[-.01em] break-words lg:text-[40px]">{bandeira(p.pais.codigo)} {p.pais.nome}<i className="text-[var(--acento)]" style={{ fontFamily: "var(--font-fraunces), Georgia, serif" }}>.</i></h3>
         <p className="mt-0.5 mb-3 text-[13px] opacity-70">{contar(p.qtd)}</p>
         <Capas livros={p.livros} />

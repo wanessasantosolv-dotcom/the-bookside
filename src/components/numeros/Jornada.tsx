@@ -69,7 +69,7 @@ function Ritmo({n}:{n:Numeros}){
           return <div key={m.mes} className="flex min-w-0 flex-col items-center justify-end" title={`${m.mes}: ${m.futuro&&!m.total?"mês futuro":contar(m.total)}`}>
             <span className="sr-only">{m.mes}: {m.futuro&&!m.total?"mês futuro":contar(m.total)}{forte?", mês mais ativo":""}</span>
             <div aria-hidden="true" className="flex w-full flex-col items-center justify-end border-b border-linha pb-1" style={{minHeight:altura}}>
-              {excesso>0?<span className="mb-1 text-[10px] font-semibold tabular-nums text-bordo">+{excesso}</span>:null}
+              {excesso>0?<span className="mb-1 text-[11px] font-semibold tabular-nums text-bordo">+{excesso}</span>:null}
               {m.total?<div className="flex w-full max-w-[45px] flex-col-reverse items-center gap-[2px]">
                 {Array.from({length:Math.min(m.total,limite)},(_,i)=><span key={i} className="relative block h-[10px] shrink-0 rounded-[2px] border border-black/15 shadow-[0_1px_1px_#00000020]" style={{width:`${[96,82,91,76,88][i%5]}%`,background:CORES_LIVRINHOS[(mes+i)%CORES_LIVRINHOS.length],transform:`translateX(${[0,1,-1,0,1][i%5]}px)`}}>
                   <span className="absolute inset-y-[1px] right-[1px] w-[42%] rounded-r-[1px] bg-[#F6F0E5] opacity-90"/>
@@ -78,7 +78,7 @@ function Ritmo({n}:{n:Numeros}){
                 </span>)}
               </div>:<span className={`mb-0.5 block h-px w-4 rounded-full ${m.futuro?"bg-linha/40":"bg-linha"}`}/>}
             </div>
-            <span aria-hidden="true" className={`mt-2 text-[11px] ${forte?"font-semibold text-bordo":"text-cinza"}`}>{m.mes.slice(0,3)}{forte?<span className="ml-0.5 text-[9px]">✦</span>:null}</span>
+            <span aria-hidden="true" className={`mt-2 text-[11px] ${forte?"font-semibold text-bordo":"text-cinza"}`}>{m.mes.slice(0,3)}{forte?<span className="ml-0.5 text-[11px]">✦</span>:null}</span>
           </div>;
         })}
       </div>
@@ -155,7 +155,7 @@ function Paises({livros}:{livros:LivroSalvo[]}){
   const contagem=new Map<string,{pais:Pais;qtd:number}>();
   for(const l of livros){const p=dados?.[l.autor?.toLowerCase()];if(p){const anterior=contagem.get(p.nome);contagem.set(p.nome,{pais:p,qtd:(anterior?.qtd??0)+1})}}
   const lista=[...contagem.values()].sort((a,b)=>b.qtd-a.qtd);
-  return <section className="min-w-0"><Titulo className="mb-3">nacionalidades</Titulo>{!chave?<p className="mt-3 text-xs text-cinza">Sem autoria registrada.</p>:!dados?<p role="status" className="mt-3 text-xs text-cinza">Consultando nacionalidades…</p>:lista.length?<><div className="mt-3"><MapaPaises lista={lista} semMoldura/></div><div className="mt-2 flex flex-wrap gap-x-3 gap-y-2">{lista.slice(0,10).map(p=><span key={p.pais.nome} className="text-xs text-cinza">{bandeira(p.pais.codigo)} {p.pais.nome} · {p.qtd}</span>)}</div><p className="mt-3 text-[10px] text-cinza">Nacionalidades identificadas via Wikidata.</p></>:<p className="mt-3 text-xs text-cinza">Nenhuma nacionalidade identificada.</p>}</section>;
+  return <section className="min-w-0"><Titulo className="mb-3">nacionalidades</Titulo>{!chave?<p className="mt-3 text-xs text-cinza">Sem autoria registrada.</p>:!dados?<p role="status" className="mt-3 text-xs text-cinza">Consultando nacionalidades…</p>:lista.length?<><div className="mt-3"><MapaPaises lista={lista} semMoldura/></div><div className="mt-2 flex flex-wrap gap-x-3 gap-y-2">{lista.slice(0,10).map(p=><span key={p.pais.nome} className="text-xs text-cinza">{bandeira(p.pais.codigo)} {p.pais.nome} · {p.qtd}</span>)}</div><p className="mt-3 text-[11px] text-cinza">Nacionalidades identificadas via Wikidata.</p></>:<p className="mt-3 text-xs text-cinza">Nenhuma nacionalidade identificada.</p>}</section>;
 }
 export function JornadaConteudo({embutida=false,extras}:{embutida?:boolean;extras?:(n:Numeros)=>ReactNode}){
   const hidratado=useHidratado();

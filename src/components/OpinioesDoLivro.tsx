@@ -22,7 +22,7 @@ const virgula = (n: number) =>
     maximumFractionDigits: 1,
   });
 const rotuloSecao =
-  "font-maquina text-[9px] tracking-[.12em] text-rosa-antigo uppercase";
+  "font-maquina text-[11px] tracking-[.12em] text-rosa-antigo uppercase";
 
 /** "o que os leitores acham": notas médias, opiniões do app, a crítica e onde ler mais resenhas. */
 export function OpinioesDoLivro({
@@ -65,7 +65,7 @@ export function OpinioesDoLivro({
 
   return (
     <div className="rounded-[2px] border border-dashed border-linha bg-creme-quente p-4 lg:p-5">
-      <p className="font-maquina text-[9px] tracking-[.12em] text-rosa-antigo uppercase">
+      <p className="font-maquina text-[11px] tracking-[.12em] text-rosa-antigo uppercase">
         o que os leitores acham
       </p>
 

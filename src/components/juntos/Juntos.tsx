@@ -30,7 +30,7 @@ import { useCapaDoLivro } from "@/lib/catalogo";
 function AvataresDoResumo({ pessoas }: { pessoas: (PessoaResumo | null)[] }) {
   return <span aria-hidden className="flex shrink-0 items-center -space-x-1.5">
     {pessoas.slice(0, 3).map((p, i) => <span key={i} className="rounded-full border-2 border-creme-quente bg-creme-quente"><Avatar pessoa={p} tamanho={20} /></span>)}
-    {pessoas.length > 3 ? <span className="grid h-6 min-w-6 place-items-center rounded-full border-2 border-creme-quente bg-creme-quente px-1 text-[10px] font-bold text-bordo">+{pessoas.length - 3}</span> : null}
+    {pessoas.length > 3 ? <span className="grid h-6 min-w-6 place-items-center rounded-full border-2 border-creme-quente bg-creme-quente px-1 text-[11px] font-bold text-bordo">+{pessoas.length - 3}</span> : null}
   </span>;
 }
 

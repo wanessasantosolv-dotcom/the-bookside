@@ -255,7 +255,7 @@ export function CartaoAtividade({
             </span>
           ) : null}
         </p>
-        <span className="ml-auto flex-none text-[10px] font-semibold tracking-[.12em] text-cinza uppercase">
+        <span className="ml-auto flex-none text-[11px] font-semibold tracking-[.12em] text-cinza uppercase">
           {quandoFoi(a.criado_em)}
         </span>
       </div>
@@ -445,7 +445,7 @@ function PreviaComentarios({
                 {nomeDe(pessoa)}
               </Link>{" "}
               <span className="text-tinta-suave">{c.texto}</span>
-              <span className="ml-1.5 text-[10px] font-semibold tracking-[.08em] whitespace-nowrap text-cinza uppercase">
+              <span className="ml-1.5 text-[11px] font-semibold tracking-[.08em] whitespace-nowrap text-cinza uppercase">
                 {quandoFoi(c.criado_em)}
               </span>
             </p>

@@ -379,7 +379,7 @@ function FaseEscolherOutros({ abrirSugestao = false }: { abrirSugestao?: boolean
                   <span aria-hidden className="absolute -right-1 -bottom-1 grid size-5 place-items-center rounded-full bg-[#75132C] text-[11px] font-bold text-[#FBF2E6]">{i + 1}</span>
                 </span>
                 <span className="max-w-[64px] truncate text-[11px] font-semibold">{m.usuario_id === eu ? "você" : nomeCurto(m.pessoa.nome) || m.pessoa.usuario}</span>
-                {naVez ? <span className="rounded-full bg-[#75132C] px-2 py-0.5 text-[10px] font-bold text-[#FBF2E6]">é a vez</span> : null}
+                {naVez ? <span className="rounded-full bg-[#75132C] px-2 py-0.5 text-[11px] font-bold text-[#FBF2E6]">é a vez</span> : null}
               </li>
             );
           })}

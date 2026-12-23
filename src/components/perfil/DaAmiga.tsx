@@ -73,7 +73,7 @@ export function JornadaResumida({ p, nome }: { p: Perfil; nome: string }) {
                     opacity: q ? 1 : 0.7,
                   }}
                 />
-                <span className="text-[9px] opacity-60">{MESES[m]}</span>
+                <span className="text-[11px] opacity-60">{MESES[m]}</span>
               </div>
             ))}
           </div>

@@ -57,7 +57,7 @@ function SecaoMatch({
   const lista = (titulo: string, livros: LivroSalvo[]) =>
     livros.length ? (
       <div className="mt-4">
-        <p className="text-[10px] font-semibold tracking-[.14em] text-[var(--suave)] uppercase">
+        <p className="text-[11px] font-semibold tracking-[.14em] text-[var(--suave)] uppercase">
           {titulo}
         </p>
         <ul className="mt-2 flex gap-2 overflow-x-auto [scrollbar-width:none]">
@@ -84,7 +84,7 @@ function SecaoMatch({
       <div className="flex items-center gap-3.5">
         <AnelMatch pontos={m.pontos} tamanho={70} />
         <div className="min-w-0">
-          <p className="text-[10px] font-semibold tracking-[.14em] text-[var(--suave)] uppercase">
+          <p className="text-[11px] font-semibold tracking-[.14em] text-[var(--suave)] uppercase">
             match de leitura
           </p>
           <h2 className="font-display text-[21px] leading-tight font-semibold italic text-[var(--acc)]">
@@ -108,7 +108,7 @@ function SecaoMatch({
               <b className="block font-display text-xl leading-none font-semibold text-[var(--acc)]">
                 {x.n}
               </b>
-              <span className="mt-1 block text-[9px] [overflow-wrap:anywhere] font-semibold tracking-[.1em] text-[var(--suave)] uppercase">
+              <span className="mt-1 block text-[11px] [overflow-wrap:anywhere] font-semibold tracking-[.1em] text-[var(--suave)] uppercase">
                 {x.r}
               </span>
             </dd>

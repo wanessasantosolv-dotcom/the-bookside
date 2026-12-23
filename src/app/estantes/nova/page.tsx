@@ -10,7 +10,7 @@ import { usePerfil } from "@/lib/perfil-store";
 
 const COR_PADRAO = "#692536";
 const rotulo =
-  "mb-1.5 block text-[10px] leading-[14px] font-semibold tracking-[.12em] text-bordo uppercase";
+  "mb-1.5 block text-[11px] leading-[14px] font-semibold tracking-[.12em] text-bordo uppercase";
 
 export default function NovaEstantePage() {
   const router = useRouter();
@@ -27,7 +27,7 @@ export default function NovaEstantePage() {
           rotulo="listas"
           className="-ml-2 flex min-h-11 items-center px-2 text-[13px] font-semibold text-bordo"
         />
-        <span className="eyebrow !text-[10px] text-cinza">nova lista</span>
+        <span className="eyebrow !text-[11px] text-cinza">nova lista</span>
       </header>
       <div className="animate-subir px-6 pt-4">
         <Titulo nivel="tela">

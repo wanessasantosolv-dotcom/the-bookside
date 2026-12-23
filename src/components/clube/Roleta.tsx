@@ -60,7 +60,7 @@ export function Roleta({ livros, sorteio, organizo, aoGirar, ocupado }: { livros
                 {comCapa ? (
                   <CapaAuto livro={l.livro} className="w-full shadow-[0_3px_8px_-3px_rgba(56,37,44,.55)] [&>span:last-child]:hidden" />
                 ) : (
-                  <span className="block truncate text-center font-revista text-[10px] text-ameixa">{tituloLimpo(l.livro.titulo)}</span>
+                  <span className="block truncate text-center font-revista text-[11px] text-ameixa">{tituloLimpo(l.livro.titulo)}</span>
                 )}
               </span>
             </span>

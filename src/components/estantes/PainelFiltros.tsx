@@ -24,7 +24,7 @@ export function BotaoFiltros({ ativos, onAbrir }: { ativos: number; onAbrir: () 
         <path d="M16 5v4" />
         <path d="M10 15v4" />
       </svg>
-      {ativos ? <span className="absolute -top-1 -right-1 grid size-4 place-items-center rounded-full bg-bordo text-[9px] font-bold text-creme">{ativos}</span> : null}
+      {ativos ? <span className="absolute -top-1 -right-1 grid size-4 place-items-center rounded-full bg-bordo text-[11px] font-bold text-creme">{ativos}</span> : null}
     </button>
   );
 }

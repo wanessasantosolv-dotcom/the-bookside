@@ -92,7 +92,7 @@ function Destaques({
   const cartao =
     "flex min-w-0 items-center gap-3 rounded-2xl bg-diario-suave p-3.5 text-ameixa hover:underline";
   const rotulo =
-    "block text-[10px] font-semibold tracking-[.16em] text-bordo uppercase";
+    "block text-[11px] font-semibold tracking-[.16em] text-bordo uppercase";
 
   const itens = [];
   if (mostrarLembranca && lembranca) {
@@ -208,7 +208,7 @@ export function FeedCompleto({ versao = 0, compacto = false }: { versao?: number
               <Avatar pessoa={pessoa} tamanho={20}/>
               <span className="min-w-0 truncate text-[11px] font-medium text-ameixa">{nomeDe(pessoa)}</span>
             </Link>
-            {percentual !== null ? <span className="mt-1 block pl-[26px] text-[10px] tabular-nums text-cinza">{percentual}% lido</span> : <span className="mt-1 block pl-[26px] text-[10px] text-cinza">Lendo</span>}
+            {percentual !== null ? <span className="mt-1 block pl-[26px] text-[11px] tabular-nums text-cinza">{percentual}% lido</span> : <span className="mt-1 block pl-[26px] text-[11px] text-cinza">Lendo</span>}
           </li>;
         })}
       </ul>

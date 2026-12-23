@@ -29,7 +29,7 @@ export function Avatares({
       ))}
       {resto > 0 ? (
         <span
-          className="-ml-2 flex items-center justify-center rounded-full border-2 border-creme bg-linha text-[10px] font-semibold text-cinza"
+          className="-ml-2 flex items-center justify-center rounded-full border-2 border-creme bg-linha text-[11px] font-semibold text-cinza"
           style={{ width: tamanho, height: tamanho }}
         >
           +{resto}

@@ -277,7 +277,7 @@ export function Mural() {
       <div role="group" aria-label="Tipo de publicação" className="grid grid-cols-5 gap-1">
         {FILTROS_COMUNIDADE.map(f => (
           <button key={f.id} type="button" aria-pressed={filtro === f.id} onClick={() => { setFiltro(f.id); setLimite(PORCAO); }}
-            className={`flex min-h-12 min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-0.5 py-1.5 text-[10px] min-[375px]:text-[11px] sm:text-[13px] leading-tight transition-colors focus-visible:outline-2 ${filtro === f.id ? "bg-rosa-fundo font-semibold text-bordo" : "font-medium text-cinza hover:text-bordo"}`}>
+            className={`flex min-h-12 min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-0.5 py-1.5 text-[11px] min-[375px]:text-[11px] sm:text-[13px] leading-tight transition-colors focus-visible:outline-2 ${filtro === f.id ? "bg-rosa-fundo font-semibold text-bordo" : "font-medium text-cinza hover:text-bordo"}`}>
             <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round"><path d={ICONES_FILTRO[f.id]} /></svg>
             {f.nome}
           </button>

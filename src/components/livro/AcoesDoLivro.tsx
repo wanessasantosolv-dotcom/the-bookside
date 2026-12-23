@@ -252,7 +252,7 @@ export function AcoesDoLivro({
       >
         {(fechar) => (
           <>
-            <p className="px-4 pt-1.5 pb-1 text-[10px] font-semibold tracking-[.14em] text-cinza uppercase">
+            <p className="px-4 pt-1.5 pb-1 text-[11px] font-semibold tracking-[.14em] text-cinza uppercase">
               suas listas
             </p>
             {estantes.length ? (

@@ -103,7 +103,7 @@ export function MinhaEstrela(){
   <div inert={!virada} className={`relative overflow-hidden px-4 pb-5 pt-5 ${face} ${styles.lado} ${styles.verso}`}>
    <div className="flex items-center justify-between gap-3 pl-1"><div><p className="text-[13px] font-semibold text-[#f1dfa0]">coleção de estrelas</p><p className="text-[13px] opacity-85">{niveis.filter(n=>n.dias>0&&n.dias<=total).length} de {niveis.length-1} brilhos</p></div>
    <button type="button" onClick={()=>setVirada(false)} aria-label="virar o cartão de volta" className="flex h-9 items-center gap-1.5 rounded-full bg-white/15 px-3 text-[13px] font-semibold"><IconeVirar/>virar</button></div>
-   <div className="mt-4 grid grid-cols-4 gap-x-1 gap-y-3">{niveis.filter(n=>n.dias>0).map(n=>{const ok=n.dias<=total;return <div key={n.dias} className="text-center"><Estrela nivel={ok?n:niveis[0]} dias={ok?20:0} classe="mx-auto size-12"/><p className="mt-1 text-[11px] leading-tight" style={{color:ok?n.cor:"#d6b7bc"}}>{n.nome}</p><p className="text-[10px] opacity-75">{n.dias===1?"1 dia":n.dias+" dias"}</p></div>})}</div>
+   <div className="mt-4 grid grid-cols-4 gap-x-1 gap-y-3">{niveis.filter(n=>n.dias>0).map(n=>{const ok=n.dias<=total;return <div key={n.dias} className="text-center"><Estrela nivel={ok?n:niveis[0]} dias={ok?20:0} classe="mx-auto size-12"/><p className="mt-1 text-[11px] leading-tight" style={{color:ok?n.cor:"#d6b7bc"}}>{n.nome}</p><p className="text-[11px] opacity-75">{n.dias===1?"1 dia":n.dias+" dias"}</p></div>})}</div>
   </div>
  </div>
  <section aria-label="números do ano" className="-mt-2 flex border-b border-[var(--j-linha)] pb-4 text-center">

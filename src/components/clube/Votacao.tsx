@@ -68,7 +68,7 @@ export function MolduraCor({ fundo, tinta, children }: { fundo: string; tinta: s
 }
 export function PassosDe({ passos, atual }: { passos: string[]; atual: number }) {
   return (
-    <ol aria-label="etapas da escolha" className="flex items-center gap-1.5 text-[10.5px] font-bold tracking-[.08em] uppercase">
+    <ol aria-label="etapas da escolha" className="flex items-center gap-1.5 text-[11px] font-bold tracking-[.08em] uppercase">
       {passos.map((nome, n) => (
         <li key={nome} aria-current={n === atual ? "step" : undefined} className={`flex items-center gap-1.5 ${n === atual ? "opacity-100" : n < atual ? "opacity-70" : "opacity-40"}`}>
           <span aria-hidden>{n <= atual ? "✦" : "✧"}</span>{nome}
@@ -232,7 +232,7 @@ export function FaseVotacao({ abrirSugestao = false }: { abrirSugestao?: boolean
                 <li key={m.usuario_id} className={`flex items-center gap-1.5 text-[12px] ${votou ? "font-semibold" : "opacity-60"}`}>
                   <span className="relative">
                     <Avatar pessoa={m.pessoa} tamanho={26} className={votou ? "" : "grayscale"} />
-                    {votou ? <span aria-hidden className="absolute -right-1 -bottom-1 grid size-3.5 place-items-center rounded-full bg-[#75132C] text-[8px] text-[#FBF2E6]">✓</span> : null}
+                    {votou ? <span aria-hidden className="absolute -right-1 -bottom-1 grid size-3.5 place-items-center rounded-full bg-[#75132C] text-[11px] text-[#FBF2E6]">✓</span> : null}
                   </span>
                   {m.usuario_id === eu ? "você" : nomeCurto(m.pessoa.nome) || "alguém"}{votou ? "" : " · falta"}
                 </li>

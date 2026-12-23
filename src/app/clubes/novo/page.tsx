@@ -91,7 +91,7 @@ function Criar() {
     <div className="mx-auto w-full max-w-[520px] px-6 pt-4 pb-10 lg:pt-10">
       {passo < TOTAL ? (
         <button type="button" disabled={ocupado} onClick={() => (passo === 1 ? router.back() : setPasso(passo - 1))} className="-ml-1 min-h-11 px-1 text-[14px] font-semibold text-bordo">
-          ← voltar
+          ‹ voltar
         </button>
       ) : null}
       <div role="img" className="mt-2 flex items-center gap-2" aria-label={`Passo ${passo} de ${TOTAL}`}>

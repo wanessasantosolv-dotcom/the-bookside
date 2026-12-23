@@ -17,7 +17,7 @@ export function PainelLateral({ eyebrow, frase, passo, totalPassos = PASSOS_PERF
 
       {passo ? (
         <div className="relative">
-          <p className="text-[10px] font-semibold tracking-[.2em] text-[#D9A9B4] uppercase">
+          <p className="text-[11px] font-semibold tracking-[.2em] text-[#D9A9B4] uppercase">
             passo {passo} de {totalPassos}
           </p>
           <div className="mt-3 flex gap-1.5">
@@ -31,7 +31,7 @@ export function PainelLateral({ eyebrow, frase, passo, totalPassos = PASSOS_PERF
       )}
 
       <div className="relative">
-        <p className="text-[10px] font-semibold tracking-[.2em] text-[#D9A9B4] uppercase">{eyebrow}</p>
+        <p className="text-[11px] font-semibold tracking-[.2em] text-[#D9A9B4] uppercase">{eyebrow}</p>
         <p className="mt-4 max-w-[14em] font-revista text-[34px] leading-[1.2] italic">“{frase}”</p>
       </div>
     </aside>

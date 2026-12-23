@@ -586,8 +586,8 @@ function JournalCartao({ chave, vitrine = false }: { chave: string; vitrine?: bo
         <CapaJournal ed={edicao} textos={textos} paleta={paleta} tamanho="mini" previa={estado === "previa"} />
       </span>
       <span className="min-w-0">
-        <span className="block text-[10px] font-semibold tracking-[.18em] text-bordo uppercase">retrospectiva</span>
-        <span className="mt-0.5 block font-maquina text-[10px] tracking-[.1em] text-cinza">
+        <span className="block text-[11px] font-semibold tracking-[.18em] text-bordo uppercase">retrospectiva</span>
+        <span className="mt-0.5 block font-maquina text-[11px] tracking-[.1em] text-cinza">
           vol. {String(edicao.vol).padStart(2, "0")} · {edicao.nome} {edicao.ano}
           {estado === "previa" ? " · prévia" : ""}
         </span>

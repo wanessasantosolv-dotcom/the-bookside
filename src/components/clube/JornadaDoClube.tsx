@@ -82,7 +82,7 @@ export function JornadaDoClube() {
               <li key={s.id} title={s.como} className="flex flex-col items-center text-center">
                 <Carimbo selo={s} clube={clube.nome} tamanho={60} />
                 <span className={`mt-1 line-clamp-2 text-[11px] leading-tight ${s.ganhou ? "font-semibold text-ameixa" : "text-cinza"}`}>{s.nome}</span>
-                <span className={`text-[10px] leading-snug ${s.ganhou ? "text-bordo" : "text-cinza"}`}>{s.ganhou ? (s.quando ? mes(s.quando) : "conquistado") : falta(s)}</span>
+                <span className={`text-[11px] leading-snug ${s.ganhou ? "text-bordo" : "text-cinza"}`}>{s.ganhou ? (s.quando ? mes(s.quando) : "conquistado") : falta(s)}</span>
               </li>
             ))}
           </ul>

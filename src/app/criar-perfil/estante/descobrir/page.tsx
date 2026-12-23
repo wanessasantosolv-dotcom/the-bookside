@@ -58,7 +58,7 @@ export default function DescobrirPage() {
             <div className="rounded-[6px] shadow-[0_10px_18px_-8px_rgba(0,0,0,.45)]"><CapaAuto livro={{ id, titulo: l.titulo, autor: l.autor, capa: local ?? edicao?.capa }} className="w-[72px]" /></div>
             <h2 className="!font-revista mt-3 text-[15px] leading-tight" style={{ color: tinta }}>{tituloLimpo(l.titulo)}</h2>
             <p className="mt-1 text-[11px] text-ameixa/80">{l.autor}</p>
-            <p className="mt-1.5 mb-3 rounded-full px-2 py-0.5 text-[10px] font-bold" style={{ background: tinta, color: fundoCard }}>{livro.genero}</p>
+            <p className="mt-1.5 mb-3 rounded-full px-2 py-0.5 text-[11px] font-bold" style={{ background: tinta, color: fundoCard }}>{livro.genero}</p>
             <button type="button" disabled={salvo} className="mt-auto min-h-10 w-full rounded-pill px-2 text-[12px] font-bold text-creme disabled:opacity-60" style={{ background: tinta }} onClick={() => guardar({ ...livro, status: "quero" })}>{salvo ? "✓ na estante" : "+ quero ler"}</button>
           </article>;
         })}

@@ -160,7 +160,7 @@ export function DetalheMeses({ n }: { n: Numeros }) {
       </ol>
       {mes?.livros.length ? (
         <section aria-live="polite" className="mt-5">
-          <p className="text-[10.5px] font-bold tracking-[.16em] uppercase opacity-60">{MESES[mes.m].toLowerCase()} · {contar(mes.livros.length)}</p>
+          <p className="text-[11px] font-bold tracking-[.16em] uppercase opacity-60">{MESES[mes.m].toLowerCase()} · {contar(mes.livros.length)}</p>
           <div className="mt-2.5"><Capas livros={mes.livros} largura="w-[56px] lg:w-[72px]" /></div>
           <div className="mt-4 grid min-w-0 gap-4 lg:grid-cols-2">
             {([{ rotulo: "maior nota", valor: extremos.maior, livros: extremos.melhores }, { rotulo: "menor nota", valor: extremos.menor, livros: extremos.menores }]).filter(x => x.livros.length).map(x => <section key={x.rotulo} aria-label={x.rotulo} className="min-w-0 rounded-2xl border border-current/15 p-4">
@@ -215,7 +215,7 @@ export function DetalheGeneros({ n, generos, alheia }: { n: Numeros; generos: Ge
               {topo.livros.slice(0, 3).map((l, k) => <span key={`${l.id}-${k}`} className="w-[46px] flex-none lg:w-[58px]" style={{ marginLeft: k ? -14 : 0 }}><CapaLivro titulo={tituloLimpo(l.titulo)} capa={l.capa} cor={corDoLivro(l.id)} className="w-full [&>span:last-child]:hidden" /></span>)}
             </span>
             <span className="min-w-0">
-              <span className="block text-[10.5px] font-bold tracking-[.16em] uppercase opacity-60">gênero do ano</span>
+              <span className="block text-[11px] font-bold tracking-[.16em] uppercase opacity-60">gênero do ano</span>
               <span className="block text-[26px] leading-none font-extrabold tracking-[-.01em] break-words">{topo.nome}<i className="text-[var(--acento)]" style={{ fontFamily: "var(--font-fraunces), Georgia, serif" }}>.</i></span>
               <span className="mt-1 block text-[13px] opacity-70">{contar(topo.livros.length)}{n.total ? ` · ${Math.round((topo.livros.length * 100) / n.total)}%` : ""}</span>
             </span>
@@ -236,7 +236,7 @@ export function DetalheGeneros({ n, generos, alheia }: { n: Numeros; generos: Ge
           </ul>
           {atual ? (
             <section aria-live="polite" className="mt-4">
-              <p className="mb-2 text-[10.5px] font-bold tracking-[.16em] uppercase opacity-60">{atual.nome} · {contar(atual.livros.length)}</p>
+              <p className="mb-2 text-[11px] font-bold tracking-[.16em] uppercase opacity-60">{atual.nome} · {contar(atual.livros.length)}</p>
               <Capas livros={atual.livros} largura="w-[56px] lg:w-[72px]" />
             </section>
           ) : null}
@@ -244,7 +244,7 @@ export function DetalheGeneros({ n, generos, alheia }: { n: Numeros; generos: Ge
       ) : <p className="text-sm opacity-70">Nenhum gênero registrado.</p>}
 
       <section className="mt-7">
-        <p className="text-[10.5px] font-bold tracking-[.16em] uppercase opacity-60">quem escreveu</p>
+        <p className="text-[11px] font-bold tracking-[.16em] uppercase opacity-60">quem escreveu</p>
         {!autorias ? <Carregamento texto="consultando autorias…" /> : (
           <>
             <div aria-hidden className="mt-3 flex h-2 overflow-hidden rounded-full bg-current/10">{partes.map((p) => <span key={p.categoria} style={{ width: `${(100 * p.qtd) / Math.max(1, n.total)}%`, background: COR_AUTORIA[p.categoria] }} />)}</div>
@@ -258,7 +258,7 @@ export function DetalheGeneros({ n, generos, alheia }: { n: Numeros; generos: Ge
 
       {ranking.length ? (
         <section className="mt-7">
-          <p className="text-[10.5px] font-bold tracking-[.16em] uppercase opacity-60">{alheia ? "quem mais leu" : "quem você mais leu"}</p>
+          <p className="text-[11px] font-bold tracking-[.16em] uppercase opacity-60">{alheia ? "quem mais leu" : "quem você mais leu"}</p>
           <ol className="mt-1">
             {ranking.map((a, k) => (
               <li key={a.nome} className="flex items-center gap-3 border-b border-current/12 py-2.5 last:border-0">
@@ -285,7 +285,7 @@ export function DetalheMarcantes({ n, alheia }: { n: Numeros; alheia?: boolean }
   return (
     <div className="mx-auto w-full max-w-[640px] px-5 pb-8 lg:col-span-2 lg:px-10">
       {[topo, ...resto].map((x, i) => <section key={x.rotulo} aria-label={x.rotulo} className={`border-b border-current/12 py-4 ${i === 0 ? "text-center" : ""}`}>
-        <p className="text-[10.5px] font-bold tracking-[.16em] uppercase text-[var(--acento)]">{x.rotulo}</p>
+        <p className="text-[11px] font-bold tracking-[.16em] uppercase text-[var(--acento)]">{x.rotulo}</p>
         <p className="mt-1 text-[21px] font-extrabold">{x.valor}</p>
         <div className={`mt-3 ${i === 0 ? "lg:flex lg:justify-center" : ""}`}><Capas livros={x.livros} largura={i === 0 ? "w-[112px] lg:w-[132px]" : "w-[64px] lg:w-[82px]"} /></div>
         <p className="text-[13px] opacity-80">{x.livros.map(l => tituloLimpo(l.titulo)).join(" · ")}</p>
@@ -348,7 +348,7 @@ export function DetalheFormatos({ n }: { n: Numeros }) {
       {sem.length ? <p className="mt-2 text-[12px] opacity-65">{contar(sem.length)} sem formato registrado.</p> : null}
       {atual?.livros.length ? (
         <section aria-live="polite" className="mt-5">
-          <p className="mb-2 text-[10.5px] font-bold tracking-[.16em] uppercase opacity-60">{atual.nome.toLowerCase()}, {contar(atual.livros.length)}</p>
+          <p className="mb-2 text-[11px] font-bold tracking-[.16em] uppercase opacity-60">{atual.nome.toLowerCase()}, {contar(atual.livros.length)}</p>
           <Capas livros={[...atual.livros].sort(porData).reverse()} largura="w-[56px] lg:w-[72px]" />
         </section>
       ) : null}

@@ -199,7 +199,7 @@ function Busca() {
                 <Link href={href} className="relative flex items-center gap-4 rounded-[26px] bg-[linear-gradient(150deg,#F6E3B2,#FBF0D3)] p-4 text-[#711427] shadow-[0_16px_30px_-22px_#3b071688] transition-transform active:scale-[.99]">
                   <CapaAuto livro={l} cor={l.cor} className="w-[88px] flex-none -rotate-2 [&>span:last-child]:hidden" />
                   <span className="min-w-0 flex-1">
-                    <span className="block text-[10px] font-extrabold tracking-[.14em] uppercase opacity-70">✦ melhor resultado</span>
+                    <span className="block text-[11px] font-extrabold tracking-[.14em] uppercase opacity-70">✦ melhor resultado</span>
                     <span className="font-revista mt-1.5 block text-[21px] leading-[1.08]" style={{ fontFamily: "var(--font-fraunces), Georgia, serif" }}>{tituloLimpo(l.titulo)}</span>
                     {l.autor ? <span className="mt-1 block truncate text-[12.5px] text-[#6b4a50]">{l.autor}</span> : null}
                     {etiquetas.length ? (
@@ -223,7 +223,7 @@ function Busca() {
                   {etiquetas.length ? (
                     <span className="mt-2 flex flex-wrap gap-1.5">
                       {etiquetas.map((t) => (
-                        <span key={t} className={`rounded-full px-2 py-0.5 text-[10.5px] font-extrabold tracking-[.04em] uppercase ${t.startsWith("✓") ? "bg-rosa-fundo text-bordo" : "border border-linha text-cinza"}`}>{t}</span>
+                        <span key={t} className={`rounded-full px-2 py-0.5 text-[11px] font-extrabold tracking-[.04em] uppercase ${t.startsWith("✓") ? "bg-rosa-fundo text-bordo" : "border border-linha text-cinza"}`}>{t}</span>
                       ))}
                     </span>
                   ) : null}

@@ -78,7 +78,7 @@ function Escolha({ inicial }: { inicial: string[] }) {
             rotulo="perfil"
             className="-ml-2 flex min-h-11 items-center px-2 text-[13px] font-semibold text-bordo"
           />
-          <span className="eyebrow !text-[10px] text-cinza">favoritos</span>
+          <span className="eyebrow !text-[11px] text-cinza">favoritos</span>
         </header>
 
         <div className="animate-subir px-6 pt-4 lg:px-0">
