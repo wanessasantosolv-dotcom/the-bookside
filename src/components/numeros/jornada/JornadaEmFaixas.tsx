@@ -485,7 +485,7 @@ export function JornadaEmFaixas({ de, naAba = false }: { de?: { livros: LivroSal
   return (
     <>
       <div inert={travada} className={`flex flex-1 flex-col font-sans ${css.resumo}`}>
-        <header className={`flex min-h-[54px] flex-none items-center justify-between gap-2 px-5 py-2 lg:min-h-[68px] lg:px-10 ${organizada ? "largura-app mx-auto w-full" : ""}`}>
+        <header className={`flex min-h-[54px] flex-none items-center justify-between gap-2 px-5 py-2 lg:min-h-[96px] lg:px-10 ${organizada ? "largura-app mx-auto w-full" : ""}`}>
           {naAba ? <Titulo herdarCor style={{ color: "var(--j-texto)" }}>{alheia ? "jornada" : "minha jornada"}</Titulo> : <Titulo nivel="tela" herdarCor style={{ color: "var(--j-texto)" }}>jornada</Titulo>}
           {organizada && aba === "ritmo" ? <span className="text-[14px] font-semibold text-[var(--j-sec)]">{atual}</span> : <select aria-label="Ano da jornada" value={visivel} onChange={(e) => trocarAno(Number(e.target.value))} className="h-11 rounded-lg bg-transparent px-1 text-[14px] font-semibold text-[var(--j-acc)] lg:text-[16px]">
             {anos.map((y) => <option key={y} value={y}>{y}</option>)}

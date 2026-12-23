@@ -73,6 +73,23 @@ function Item({ a, on }: { a: (typeof ITENS_DA_BARRA)[number]; on: boolean }) {
 export function NavInferior({ ativa, menuCelular = true }: { ativa: Aba; menuCelular?: boolean }) {
   const [montado, setMontado] = useState(false);
   useEffect(() => setMontado(true), []);
+  // o + flutua por cima do conteúdo: sai do caminho quando a pessoa desce e volta quando sobe
+  const [escondido, setEscondido] = useState(false);
+  useEffect(() => {
+    setEscondido(false);
+    const antes = new WeakMap<EventTarget, number>();
+    const rolou = (e: Event) => {
+      const alvo = e.target === document ? document.documentElement : e.target;
+      if (!(alvo instanceof HTMLElement)) return;
+      const y = alvo.scrollTop, passo = y - (antes.get(alvo) ?? 0);
+      // rolagem de lado (carrosséis) não muda o topo e não conta
+      if (Math.abs(passo) < 6) return;
+      antes.set(alvo, y);
+      setEscondido(passo > 0 && y > 24);
+    };
+    document.addEventListener("scroll", rolou, { capture: true, passive: true });
+    return () => document.removeEventListener("scroll", rolou, { capture: true });
+  }, [ativa]);
   const atual = NA_BARRA[ativa];
   const [inicio, estantes, jornada, juntos, voce] = ITENS_DA_BARRA;
   if (!montado) return null;
@@ -87,7 +104,7 @@ export function NavInferior({ ativa, menuCelular = true }: { ativa: Aba; menuCel
         <Item a={voce} on={atual === voce.id} />
       </nav>
     </div></div>
-    <div data-botao-mais className="fixed bottom-[calc(var(--altura-menu)_+_16px)] right-[max(16px,calc((100vw_-_720px)/2_+_16px))] z-40 lg:bottom-24 lg:right-8"><BotaoMais /></div>
+    <div data-botao-mais inert={escondido} className={`transition-[opacity,translate] duration-200 motion-reduce:transition-none ${escondido ? "pointer-events-none translate-y-3 opacity-0" : ""} fixed bottom-[calc(var(--altura-menu)_+_16px)] right-[max(16px,calc((100vw_-_720px)/2_+_16px))] z-40 lg:bottom-24 lg:right-8`}><BotaoMais /></div>
     </div>, document.body
   );
 }
