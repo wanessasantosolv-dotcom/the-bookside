@@ -251,7 +251,7 @@ export function FaseEscolher({ abrirSugestao = false }: { abrirSugestao?: boolea
 }
 
 function FaseEscolherOutros({ abrirSugestao = false }: { abrirSugestao?: boolean } = {}) {
-  const { clube, sugeridos, membros, jeito, organizo, eu, recarregar, votacao, rodizio } = useClube();
+  const { clube, sugeridos, lidos, membros, jeito, organizo, eu, recarregar, votacao, rodizio } = useClube();
   const [buscando, setBuscando] = useState<"sugerir" | null>(abrirSugestao ? "sugerir" : null);
   const [ate, setAte] = useState(daquiA(3));
   const hojeIso = daquiA(0);
@@ -297,6 +297,11 @@ function FaseEscolherOutros({ abrirSugestao = false }: { abrirSugestao?: boolean
     setResultadoAberto(false);
     if (chaveResultado) { try { sessionStorage.setItem(chaveResultado, "1"); } catch { /* sem armazenamento */ } }
   }
+  // sorteio: quem sugeriu a leitura anterior não concorre de novo nesta rodada, a não ser que seja a única opção
+  const ultimoSugeriu = lidos[0]?.sugerido_por ?? null;
+  const semORepetido = ultimoSugeriu ? sugeridos.filter((l) => l.sugerido_por !== ultimoSugeriu) : sugeridos;
+  const elegiveisSorteio = semORepetido.length ? semORepetido : sugeridos;
+  const excluiuDoSorteio = jeito === "sorteio" && elegiveisSorteio.length < sugeridos.length;
   // rodízio: o livro da pessoa da vez é o que começa
   const daVez = jeito === "rodizio" && rodizio.vez ? rodizio.escolhas.get(rodizio.vez.usuario_id) ?? null : null;
 
@@ -330,7 +335,7 @@ function FaseEscolherOutros({ abrirSugestao = false }: { abrirSugestao?: boolean
     if (!organizo || ocupado || sugeridos.length < 2 || (sorteio && !sorteado)) return;
     setOcupado(true); setErro(null);
     try {
-      const ids = sugeridos.map(l => l.id);
+      const ids = elegiveisSorteio.map(l => l.id);
       const resultado: SorteioCompartilhado = { ids, escolhido: ids[Math.floor(Math.random() * ids.length)], inicio: Date.now() + 3000 };
       await editarClube(clube.id, { metas: metasCom(clube, "sorteioAtual", resultado) });
       recarregar();
@@ -566,7 +571,10 @@ function FaseEscolherOutros({ abrirSugestao = false }: { abrirSugestao?: boolean
       ) : null}
       {jeito === "sorteio" && sugeridos.length >= 2 && !buscando ? (
         <div className="mt-5 border-t border-linha pt-5">
-          <Roleta livros={sorteio ? sorteio.ids.map(id => sugeridos.find(l => l.id === id)!) : sugeridos} sorteio={sorteio} organizo={organizo} aoGirar={() => void girarSorteio()} ocupado={ocupado} />
+          <Roleta livros={sorteio ? sorteio.ids.map(id => sugeridos.find(l => l.id === id)!) : elegiveisSorteio} sorteio={sorteio} organizo={organizo} aoGirar={() => void girarSorteio()} ocupado={ocupado} />
+          {excluiuDoSorteio && !sorteio ? (
+            <p className="mt-2 text-center text-[12px] text-cinza">{nome(ultimoSugeriu)} sugeriu a leitura anterior, então essa rodada fica de fora do sorteio.</p>
+          ) : null}
           {sorteado && alvo ? <div className="mt-4">
             <LivroEscolhido livro={alvo.livro} selo="sorteado na roleta" />
             <button type="button" className={`${botao} mt-3`} onClick={() => setResultadoAberto(true)}>Ver resultado do sorteio</button>

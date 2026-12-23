@@ -65,21 +65,36 @@ export const modosDeEscolha: { id: ModoEscolha; nome: string; descricao: string 
   { id: "sorteio", nome: "sorteio", descricao: "o app sorteia a próxima leitura entre as sugestões" },
 ];
 
-/** "sugerido por irla" / "escolhido por wane" (nada para livros do histórico) */
-export function quemTrouxe(l: LivroDoClube, membros: Membro[], eu: string | null): string | null {
-  if (!l.sugerido_por || l.livro.historico) return null;
-  const nome =
-    l.sugerido_por === eu
+/**
+ * "sugestão de irla" / "escolhido por wane" / "escolha da moderação · ideia de wane" — adapta a
+ * frase ao jeito do clube de escolher o próximo livro (nada para livros do histórico):
+ * - rodízio: é sempre a vez de alguém, nunca uma "sugestão" → "escolhido por X"
+ * - quem modera escolhe: se veio de uma sugestão que ficou esperando, credita quem sugeriu;
+ *   se a moderação escolheu direto (sem sugestão parada), só "escolhido pela moderação"
+ * - sorteio: quem sugeriu continua sendo quem sugeriu, mas marca quando passou pela roleta de fato
+ * - votação: soma quantos votos a sugestão teve, se teve
+ * - fila de sugestões: só "sugestão de X"
+ */
+export function quemTrouxe(l: LivroDoClube, membros: Membro[], eu: string | null, modo: ModoEscolha): string | null {
+  if (l.livro.historico) return null;
+  const nome = (id: string | null) =>
+    id === eu
       ? "você"
-      : (membros.find((m) => m.usuario_id === l.sugerido_por)?.pessoa?.nome ??
-        membros.find((m) => m.usuario_id === l.sugerido_por)?.pessoa?.usuario ??
+      : (membros.find((m) => m.usuario_id === id)?.pessoa?.nome ??
+        membros.find((m) => m.usuario_id === id)?.pessoa?.usuario ??
         "alguém");
-  // escolhido direto como leitura da vez (entrou e começou na mesma hora) ou sugerido antes
+  // virou leitura quase assim que foi criado, sem ficar esperando como sugestão (indica escolha/sorteio direto)
   const direto =
+    !!l.sugerido_por &&
     l.estado !== "sugerido" &&
     !!l.iniciado_em &&
     Math.abs(new Date(l.iniciado_em).getTime() - new Date(l.criado_em).getTime()) < 15 * 60e3;
-  return `${direto ? "escolhido" : "sugerido"} por ${nome}`;
+  if (modo === "rodizio") return l.sugerido_por ? `escolhido por ${nome(l.sugerido_por)}` : null;
+  if (modo === "moderadora") return direto || !l.sugerido_por ? "escolhido pela moderação" : `escolha da moderação · ideia de ${nome(l.sugerido_por)}`;
+  if (!l.sugerido_por) return null;
+  if (modo === "sorteio") return `sugestão de ${nome(l.sugerido_por)}${direto ? "" : " · sorteado"}`;
+  if (modo === "votacao" && l.votos.length > 0) return `sugestão de ${nome(l.sugerido_por)} · ${l.votos.length} ${l.votos.length === 1 ? "voto" : "votos"}`;
+  return `sugestão de ${nome(l.sugerido_por)}`;
 }
 
 export const modoDe = (c: Pick<Clube, "escolha">): ModoEscolha => c.escolha ?? "fila";
