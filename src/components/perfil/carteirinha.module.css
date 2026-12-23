@@ -40,6 +40,12 @@
   flex: 0 0 auto;
 }
 
+/* sem imagem de capa, a faixa só dá lugar ao botão de virar */
+.capaLisa {
+  height: 56px;
+  flex: 0 0 auto;
+}
+
 .conteudoPerfil {
   display: grid;
   gap: 12px;

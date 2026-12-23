@@ -62,7 +62,7 @@ const indicadores = (h: Historico) => [
   { v: h.livros.toLocaleString("pt-BR"), r: h.livros === 1 ? "livro lido" : "livros lidos" },
   { v: h.paginas.toLocaleString("pt-BR"), r: "páginas" },
   { v: h.resenhas.toLocaleString("pt-BR"), r: h.resenhas === 1 ? "resenha" : "resenhas" },
-];
+].filter((x) => x.v !== "0");
 
 /** o conteúdo da frente; serve também de prévia ao escolher a cor */
 export function Frente({ p, escuro, sub, proprio, estatica, toque, historico, acao }: {
@@ -85,7 +85,7 @@ export function Frente({ p, escuro, sub, proprio, estatica, toque, historico, ac
   const temAcao = !proprio && !estatica && !!acao;
   return (
     <div className="relative flex h-full flex-col overflow-hidden rounded-[20px]" style={{ background: cor.fundo, color: cor.texto }}>
-      <FaixaDaCapa p={p} cor={c.capa} className={estatica ? "h-[64px] flex-none" : styles.capaPerfil} />
+      <FaixaDaCapa p={p} cor={c.capa} className={estatica ? "h-[64px] flex-none" : p.capaImagem ? styles.capaPerfil : styles.capaLisa} />
       {toque}
       {toque ? (
         <span aria-hidden className="pointer-events-none absolute top-3 right-3 flex h-8 items-center gap-1.5 rounded-full bg-black/45 px-3 text-[13px] font-semibold text-white"><IconeVirar tamanho={14} className="flex-none" />virar</span>
@@ -101,12 +101,12 @@ export function Frente({ p, escuro, sub, proprio, estatica, toque, historico, ac
               {temAcao ? <span data-acao-seguir-na-frente className="pointer-events-auto flex flex-none self-start">{acao}</span> : null}
               <div className="text-[13px] opacity-80">{sub}</div>
               <div className="mt-1.5" style={{ color: cor.acento }}>
-                {p.frase ? <p className="font-revista text-[15px] leading-[1.3] break-words">{p.frase}</p> : proprio && !estatica ? <Link href="/perfil/editar" className="inline-flex min-h-11 items-center text-[14px] font-semibold">escreva uma frase sua</Link> : null}
+                {p.frase ? <p className="font-revista text-[15px] leading-[1.3] break-words">{p.frase}</p> : proprio && !estatica && temFavoritos ? <Link href="/perfil/editar" className="inline-flex min-h-11 items-center text-[14px] font-semibold">escreva uma frase sua</Link> : null}
               </div>
             </div>
           </div>
-          {historico ? (
-            <dl className={`grid w-full grid-cols-3 border-t ${estatica ? "mt-3 max-w-[420px] pt-3" : styles.historico}`} style={{ borderColor: `${cor.texto}1a` }}>
+          {historico && indicadores(historico).length ? (
+            <dl className={`grid w-full auto-cols-fr grid-flow-col border-t ${estatica ? "mt-3 max-w-[420px] pt-3" : styles.historico}`} style={{ borderColor: `${cor.texto}1a` }}>
               {indicadores(historico).map((x, i) => (
                 <div key={x.r} className="flex min-w-0 flex-col-reverse items-center px-1 text-center" style={i ? { borderLeft: `1px solid ${cor.texto}14` } : undefined}>
                   <dt className="text-[11px] tracking-wide opacity-60">{x.r}</dt>
@@ -127,8 +127,7 @@ export function Frente({ p, escuro, sub, proprio, estatica, toque, historico, ac
           </div>
         ) : proprio && !estatica ? (
           <div className="border-t pt-2 text-center" style={{ borderColor: `${cor.texto}1a` }}>
-            <p className="text-[12px] opacity-70">você ainda não escolheu seus favoritos</p>
-            <Link href="/perfil/favoritos" className="inline-flex min-h-9 items-center gap-1 text-[12px] font-semibold" style={{ color: cor.acento }}>+ escolher até 4 aqui</Link>
+            <Link href="/perfil/favoritos" className="inline-flex min-h-9 items-center gap-1 text-[12px] font-semibold" style={{ color: cor.acento }}>+ escolher seus 4 favoritos</Link>
           </div>
         ) : null}
       </div>

@@ -14,7 +14,7 @@ import { juntar } from "@/components/numeros/jornada/Pecas";
 import { Voltar } from "@/components/Voltar";
 import { Carteirinha, CompartilharCarteirinha } from "./Carteirinha";
 import { paginasDoLivro } from "@/lib/numeros";
-import { leiturasConcluidas } from "@/lib/leituras";
+import { concluidasNoAno, leiturasConcluidas } from "@/lib/leituras";
 import { MenuSecoes } from "@/components/ui/MenuSecoes";
 import { livrosComConclusao } from "@/lib/leituras";
 import { estrelas, porDataDeLeitura } from "@/lib/estantes";
@@ -96,7 +96,7 @@ function LendoAgora({ lendo, proprio }: { lendo: LivroSalvo[]; proprio: boolean 
           return (
             <li key={l.id}>
               <Link href={proprio ? `/livro/${l.id}/progresso` : `/livro/${l.id}`} aria-label={proprio ? `registrar leitura de ${tituloLimpo(l.titulo)}` : undefined} className="flex items-center gap-3.5">
-                <span className="w-[48px] flex-none"><CapaAuto livro={l} className="w-full [&>span:last-child]:hidden" /></span>
+                <span className="w-[48px] flex-none"><CapaAuto livro={l} className="w-full" /></span>
                 <span className="min-w-0 flex-1">
                   <span className="line-clamp-2 text-[16px] leading-tight font-medium">{tituloLimpo(l.titulo)}</span>
                   <span className="mt-0.5 block truncate text-[13px] text-[var(--suave)]">{l.autor}</span>
@@ -147,21 +147,17 @@ function CardCaderninho({ p, proprio, base }: { p: Perfil; proprio: boolean; bas
   const anos = anosDoCaderno(p.livros);
   const ano = anos.includes(anoAtual) || !anos.length ? anoAtual : anos[0];
   if (proprio) {
-    const publico = cadernoPublico(p.caderno);
-    const alternar = () => {const {caderno, atualizar} = usePerfil.getState(); atualizar({caderno:{...caderno,publico:!publico}});};
-    return <section className="flex items-center gap-5 px-1 py-2 sm:gap-6">
-      <Link href="/caderno" aria-label="Abrir meu caderninho" className="w-[72px] flex-none -rotate-3 transition-transform hover:rotate-0 sm:w-[84px]"><MiniaturaCaderno prefs={prefs} ano={ano}/></Link>
-      <div className="min-w-0 flex-1">
-        <p className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-[var(--acc)]"><span aria-hidden className={`size-2 rounded-full ${publico ? "bg-[var(--acc)]" : "border border-[var(--acc)]"}`} />{publico ? "visível no perfil" : "só você vê"}</p>
-        <h2 className="font-revista mt-1 text-[22px] leading-tight font-semibold text-[var(--tinta)]">{publico ? "meu caderninho" : "mostre seu caderninho"}</h2>
-        <p className="mt-1 text-[13px] leading-snug text-[var(--suave)]">{publico ? "Outros leitores podem folhear suas páginas." : "Compartilhe suas páginas e sua história de leitura."}</p>
-        <div className="mt-2.5 flex flex-wrap items-center gap-x-3 text-[13px] font-semibold text-[var(--acc)]">
-          <Link href="/caderno" className="inline-flex min-h-9 items-center">abrir</Link>
-          <span aria-hidden className="text-[var(--linha)]">·</span>
-          <button type="button" role="switch" aria-label="Mostrar no meu perfil" aria-checked={publico} onClick={alternar} className="inline-flex min-h-9 items-center">{publico ? "ocultar" : "mostrar no perfil"}</button>
-        </div>
-      </div>
-    </section>;
+    // uma linha só; mostrar ou ocultar fica dentro do caderninho
+    return (
+      <Link href="/caderno" aria-label="Abrir meu caderninho" className="flex items-center gap-3.5 rounded-2xl border border-[var(--linha)] px-3.5 py-3 hover:border-[var(--acc)]">
+        <span className="w-[40px] flex-none -rotate-3"><MiniaturaCaderno prefs={prefs} ano={ano} /></span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-[15px] font-semibold text-[var(--tinta)]">meu caderninho</span>
+          <span className="block text-[12px] text-[var(--suave)]">{cadernoPublico(p.caderno) ? "visível no seu perfil" : "só você pode ver"}</span>
+        </span>
+        <span aria-hidden className="text-[var(--acc)]">›</span>
+      </Link>
+    );
   }
   return (
     <Link href={proprio ? "/caderno" : `${base}/caderno`} aria-label={proprio ? "Abrir meu caderninho" : `Abrir caderninho de ${primeiroNome}`} className={`${FONTE_MAO} group flex min-h-[136px] items-center gap-5 rounded-[22px] border border-[var(--linha)] bg-[color-mix(in_srgb,var(--papel)_94%,var(--acc))] p-4 transition-colors hover:bg-[color-mix(in_srgb,var(--papel)_89%,var(--acc))] sm:gap-6 sm:px-6`}>
@@ -184,13 +180,29 @@ function UltimasLeituras({ lidos, href }: { lidos: LivroSalvo[]; href: string })
         {lidos.slice(0, 12).map((l, i) => (
           <li key={l.id} className={`w-[80px] flex-none snap-start lg:w-full lg:min-w-0 ${i > 8 ? "lg:hidden" : ""}`}>
             <Link href={`/livro/${l.id}`} aria-label={`${tituloLimpo(l.titulo)}${l.nota ? `, nota ${l.nota}` : ""}`} className="block">
-              <CapaAuto livro={l} className="aspect-[2/3] w-full [&>span:last-child]:hidden" />
+              <CapaAuto livro={l} className="aspect-[2/3] w-full [&>span:last-child]:text-[10px]" />
               {l.nota ? <span aria-hidden className="mt-1.5 block text-[12px] whitespace-nowrap text-[var(--acc)]">{estrelas(l.nota)}</span> : null}
             </Link>
           </li>
         ))}
       </ul>
     </Secao>
+  );
+}
+
+/** quantos livros no ano e quanto falta para a meta */
+function MetaDoAno({ livros, meta }: { livros: LivroSalvo[]; meta: number | null }) {
+  const ano = new Date().getFullYear();
+  const n = concluidasNoAno(livros, ano).length;
+  if (!n && !meta) return null;
+  return (
+    <Link href={meta ? "/numeros" : "/perfil/editar"} className="block rounded-2xl border border-[var(--linha)] px-4 py-3 hover:border-[var(--acc)]">
+      <span className="flex items-baseline justify-between gap-3">
+        <span className="text-[15px] font-semibold text-[var(--tinta)]">{n} {n === 1 ? "livro" : "livros"} em {ano}</span>
+        <span className="text-[12px] font-semibold text-[var(--acc)]">{!meta ? "definir meta ›" : n >= meta ? "meta batida ✦" : `meta: ${meta}`}</span>
+      </span>
+      {meta ? <span aria-hidden className="mt-2 block h-1.5 overflow-hidden rounded-full bg-[var(--linha)]"><span className="block h-full rounded-full bg-[var(--acc)]" style={{ width: `${Math.min(100, (n / meta) * 100)}%` }} /></span> : null}
+    </Link>
   );
 }
 
@@ -421,9 +433,6 @@ export function PerfilEditorial({
           {proprio ? (
             <span className="flex flex-none items-center">
               <Link href="/perfil/editar" className="flex min-h-11 items-center px-2 text-[14px] font-semibold text-[var(--acc)]">editar</Link>
-              <button type="button" aria-label="compartilhar a carteirinha" title="compartilhar" onClick={() => setCompartilhando(true)} className={icone}>
-                <svg aria-hidden width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M12 15V4M8 8l4-4 4 4M5 12v8h14v-8" /></svg>
-              </button>
               <Link href="/configuracoes" aria-label="configurações" title="configurações" className={icone}>
                 <svg aria-hidden width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4" /></svg>
               </Link>
@@ -447,6 +456,13 @@ export function PerfilEditorial({
             />
           </div>
 
+          {proprio ? (
+            <button type="button" onClick={() => setCompartilhando(true)} className="mx-auto mt-3 flex min-h-11 w-full max-w-[900px] items-center justify-center gap-2 rounded-full border border-[var(--acc)] text-[14px] font-semibold text-[var(--acc)]">
+              <svg aria-hidden width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 15V4M8 8l4-4 4 4M5 12v8h14v-8" /></svg>
+              compartilhar meu cartão
+            </button>
+          ) : null}
+
           <MenuSecoes navRef={menu} rotulo="Seções do perfil" ativa={marcada}
             itens={ABAS.filter(a => a.id !== "jornada" && (!proprio || a.id !== "estantes")).map(a => ({ ...a, onClick: () => abrir(a.id) }))}
             className="mx-auto mt-4 max-w-[900px] lg:max-w-none [--menu-secao-texto:var(--tinta)] [--menu-secao-suave:var(--suave)] [--menu-secao-acento:var(--acc)]" />
@@ -455,9 +471,10 @@ export function PerfilEditorial({
             <div className="pt-5">
               <div className="mx-auto grid max-w-[900px] gap-6 lg:max-w-none lg:grid-cols-2 lg:gap-x-8 [&>*]:min-w-0">
                 {!proprio && match ? <div className="lg:col-span-2"><Afinidade match={match} favoritosDela={favoritos} pessoa={p} /></div> : null}
-                {proprio || cadernoPublico(p.caderno) ? <div className="lg:col-span-2"><ProtegeCardCaderno href={proprio ? "/caderno" : `${base}/caderno`}><CardCaderninho p={p} proprio={proprio} base={base} /></ProtegeCardCaderno></div> : null}
-                <div className="lg:col-span-2"><UltimasLeituras lidos={lidos} href={proprio ? "/estantes/lidos" : `${base}/estantes/lidos`} /></div>
+                {proprio ? <div className="empty:hidden lg:col-span-2"><MetaDoAno livros={p.livros} meta={p.meta} /></div> : null}
                 <div className="empty:hidden"><LendoAgora lendo={lendo} proprio={proprio} /></div>
+                <div className="lg:col-span-2"><UltimasLeituras lidos={lidos} href={proprio ? "/estantes/lidos" : `${base}/estantes/lidos`} /></div>
+                {proprio || cadernoPublico(p.caderno) ? <div className="lg:col-span-2"><ProtegeCardCaderno href={proprio ? "/caderno" : `${base}/caderno`}><CardCaderninho p={p} proprio={proprio} base={base} /></ProtegeCardCaderno></div> : null}
                 <div className="empty:hidden"><Resenhas p={p} onTodas={() => abrir("resenhas")} /></div>
               </div>
             </div>
