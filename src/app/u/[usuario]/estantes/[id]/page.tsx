@@ -15,7 +15,7 @@ import { perfilPorUsuario, useConsulta } from "@/lib/social";
 
 /** a estante de outra leitora, só para ver: estante (capas ou lombadas) ou grade */
 function EstanteDela({ usuario, id }: { usuario: string; id: string }) {
-  const [extra, setExtra] = useState<{ ordem: string; autor?: string; notaMin?: number }>({ ordem: "padrao" });
+  const [extra, setExtra] = useState<{ ordem: string; autor?: string; notaMin?: number; ano?: string }>({ ordem: "padrao" });
   const [filtrosAbertos, setFiltrosAbertos] = useState(false);
   const consulta = useConsulta(async () => {
     const pessoa = await perfilPorUsuario(usuario);
@@ -34,12 +34,14 @@ function EstanteDela({ usuario, id }: { usuario: string; id: string }) {
   if (!estante) return <Vazio titulo="essa estante não está disponível" texto="ela pode estar vazia ou privada." />;
 
   const autores = [...new Set(estante.livros.map((l) => l.autor).filter(Boolean))].sort((a, b) => a.localeCompare(b, "pt-BR"));
+  const anoDe = (l: { lidoEm?: string }) => (l.lidoEm ? String(new Date(l.lidoEm).getFullYear()) : "");
+  const anos = [...new Set(estante.livros.map(anoDe).filter(Boolean))].sort((a, b) => Number(b) - Number(a));
   const livros = estante.livros
-    .filter((l) => (!extra.autor || l.autor === extra.autor) && (!extra.notaMin || (l.nota ?? 0) >= extra.notaMin))
+    .filter((l) => (!extra.ano || anoDe(l) === extra.ano) && (!extra.autor || l.autor === extra.autor) && (!extra.notaMin || (l.nota ?? 0) >= extra.notaMin))
     .sort((a, b) =>
       extra.ordem === "titulo" ? a.titulo.localeCompare(b.titulo, "pt-BR") : extra.ordem === "autor" ? (a.autor ?? "").localeCompare(b.autor ?? "", "pt-BR") : extra.ordem === "avaliacao" ? (b.nota ?? 0) - (a.nota ?? 0) : 0,
     );
-  const ativos = [extra.autor, extra.notaMin, extra.ordem !== "padrao" ? extra.ordem : null].filter(Boolean).length;
+  const ativos = [extra.ano, extra.autor, extra.notaMin, extra.ordem !== "padrao" ? extra.ordem : null].filter(Boolean).length;
   return (
     <div>
       <p className="text-[12px] text-cinza">estante de {nome}</p>
@@ -62,6 +64,7 @@ function EstanteDela({ usuario, id }: { usuario: string; id: string }) {
           onFechar={() => setFiltrosAbertos(false)}
           campos={[
             { rotulo: "Ordenar por", valor: extra.ordem, opcoes: [["padrao", "Ordem da estante"], ["titulo", "Título"], ["autor", "Autor"], ["avaliacao", "Avaliação"]], onMudar: (v) => setExtra((e) => ({ ...e, ordem: v })) },
+            ...(anos.length > 0 ? [{ rotulo: "Ano de leitura", valor: extra.ano ?? "", opcoes: [["", "todos"], ...anos.map((a) => [a, a] as [string, string])] as [string, string][], onMudar: (v: string) => setExtra((e) => ({ ...e, ano: v || undefined })) }] : []),
             ...(autores.length > 1 ? [{ rotulo: "Autor", valor: extra.autor ?? "", opcoes: [["", "todos"], ...autores.map((a) => [a, a] as [string, string])] as [string, string][], onMudar: (v: string) => setExtra((e) => ({ ...e, autor: v || undefined })) }] : []),
             ...(estante.livros.some((l) => l.nota) ? [{ rotulo: `Avaliação de ${nome}`, valor: String(extra.notaMin ?? ""), opcoes: [["", "qualquer"], ["3", "3 ou mais"], ["4", "4 ou mais"], ["4.5", "4,5 ou mais"]] as [string, string][], onMudar: (v: string) => setExtra((e) => ({ ...e, notaMin: v ? Number(v) : undefined })) }] : []),
           ]}
