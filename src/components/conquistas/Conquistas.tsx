@@ -11,7 +11,7 @@ import { create } from "zustand";
 import { FecharFesta, useFocoFesta } from "@/components/Celebracao";
 import festaCss from "@/components/Celebracao.module.css";
 import { type MomentoMascote } from "@/components/MascoteCelebracao";
-import { arteDoCartao, CapaCarimbos, CartaoCarimbos, corEscura, FilaCarimbos } from "@/components/conquistas/CartaoCarimbos";
+import { arteDoCartao, CapaCarimbos, CapaConquista, CarimboSolto, CartaoCarimbos, corEscura, FilaCarimbos } from "@/components/conquistas/CartaoCarimbos";
 import { SeloConquista } from "@/components/conquistas/SeloConquista";
 import { metasComemoradas, useCelebracao } from "@/lib/celebrar";
 import { agruparSeries, classificarSeries, CATEGORIAS_SELOS, atualizarRegistro, calcularSelosLiterarios, montarSeries, SERIES_NO_PERFIL_ALHEIO, type SeloGuardado, type Serie, type TrilhaId, type LivroDoSelo } from "@/lib/conquistas";
@@ -130,8 +130,9 @@ function LivrosDoSelo({ c, proprio, fechar }: { c: Serie; proprio: boolean; fech
   const filtrados = fontes.filter(l => normalizar(`${l.titulo} ${l.autor} ${l.paginas ?? ""} ${l.detalhe ?? ""}`).includes(normalizar(busca.trim())));
   const semLivros = ["estantes", "estante-publica", "meu-bookside", "primeiro-clube", "criar-clube", "iniciar-coread"].includes(c.id);
   return (
-    <section className="mt-5 rounded-2xl border border-current/20 bg-white/35 p-3.5 text-left" aria-label="Livros que contaram">
-      <h3 className="text-[17px] font-bold">{semLivros ? "Como foi contabilizado" : "Livros que contaram"}</h3>
+    <details className="group mt-4 rounded-2xl border border-current/20 px-3.5 text-left">
+      <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between text-[14px] font-semibold [&::-webkit-details-marker]:hidden">{semLivros ? "como foi contabilizado" : "livros que contaram"}<span aria-hidden className="transition-transform group-open:rotate-90">›</span></summary>
+      <div className="pb-3.5">
       {niveis.length > 1 && <div role="group" aria-label="Escolher nível" className="mt-3 flex flex-wrap gap-1.5">
         {niveis.map((n,i) => <button key={n.id} type="button" aria-pressed={nivel.id === n.id} onClick={() => { setNivelId(n.id); setLimite(12); setBusca(""); }} className={`min-h-10 rounded-full border px-3 text-xs font-semibold ${nivel.id === n.id ? "border-current bg-black/10" : "border-current/20"}`}>{n.ganho ? "✓ " : ""}{c.id === "tijolo" ? `${n.alvo.toLocaleString("pt-BR")} p.` : `nível ${i+1}`}</button>)}
       </div>}
@@ -143,9 +144,12 @@ function LivrosDoSelo({ c, proprio, fechar }: { c: Serie; proprio: boolean; fech
       {fontes.length > 12 && <input type="search" value={busca} onChange={e => {setBusca(e.target.value);setLimite(12);}} placeholder="buscar título, autor ou páginas" aria-label="Buscar livros considerados" className="mt-3 h-11 w-full rounded-xl border border-current/20 bg-white/40 px-3 text-base placeholder:opacity-70" />}
       {filtrados.length ? <ul className="mt-2 divide-y divide-current/15">{filtrados.slice(0,limite).map(l => <li key={l.id}><LivroContabilizado livro={l} fechar={fechar} /></li>)}</ul> : <p className="mt-3 rounded-xl bg-white/40 p-3 text-[13px] leading-relaxed">{busca ? "Nenhum livro encontrado." : semLivros ? "Este selo é conquistado por ações no app, não por livros específicos." : c.id === "tijolo" ? `Nenhum livro concluído com ${nivel.alvo.toLocaleString("pt-BR")} páginas ou mais neste nível.` : nivel.valor > 0 ? "O progresso está registrado, mas a lista dos livros deste nível ainda não está disponível." : "Nenhum livro atende à regra deste nível ainda."}</p>}
       {filtrados.length > limite && <button type="button" onClick={() => setLimite(n => n+24)} className="mt-2 min-h-11 w-full rounded-full border border-current/30 text-sm font-semibold">ver mais ({filtrados.length - limite})</button>}
-    </section>
+      </div>
+    </details>
   );
 }
+
+const dataCurta = (d: string) => new Date(d).toLocaleDateString("pt-BR", { day: "numeric", month: "short", year: "numeric" }).replace(/ de /g, " ").replace(".", "");
 
 function Detalhe({ c, fechar, proprio }: { c: Serie; fechar: () => void; proprio: boolean }) {
   const selo = useRef<HTMLDivElement>(null);
@@ -155,7 +159,7 @@ function Detalhe({ c, fechar, proprio }: { c: Serie; fechar: () => void; proprio
     if (!svg || enviando) return;
     setEnviando(true);
     try {
-      const png = await imagemDoSelo(svg, { id: c.desenho, momento: "conquista", nivel: c.ganhos, nome: c.nome, frase: c.texto }, "CONQUISTA");
+      const png = await imagemDoCartao(svg);
       const arquivo = new File([png], "bookside-conquista.png", { type: "image/png" });
       if (navigator.canShare?.({ files: [arquivo] })) await navigator.share({ files: [arquivo] });
       else {
@@ -179,26 +183,27 @@ function Detalhe({ c, fechar, proprio }: { c: Serie; fechar: () => void; proprio
   const arte = arteDoCartao(c.categoria);
   // a folha é sempre clara: usa a cor mais escura do cartão para o texto
   const est = { fundo: "#FFFCF8", cor: corEscura(arte) };
-  const acab = c.ganhos ? NIVEL_ACABAMENTO[Math.min(c.ganhos, NIVEL_ACABAMENTO.length) - 1] : null;
+  const prox = proprio ? c.proxima : undefined;
   return createPortal(
     <div className="fixed inset-0 z-[80]">
       <button type="button" aria-label="Fechar" onClick={fechar} className="absolute inset-0 size-full bg-[#27272566]" />
-      <section role="dialog" aria-modal aria-label={c.titulo} className={`absolute inset-x-0 bottom-0 mx-auto max-h-[88dvh] max-w-[480px] overflow-y-auto rounded-t-[28px] px-5 pb-[max(28px,env(safe-area-inset-bottom))] pt-[72px] text-center`} style={{ background: est.fundo, color: est.cor, borderColor: est.cor + "55" }}>
-        <p className="absolute inset-x-0 top-0 px-5 py-3 text-[12px] font-semibold" style={{ background: arte.fundo, color: arte.tinta }}>{c.categoria}</p>
-        <div ref={selo} className="relative mx-auto grid size-[132px] place-items-center rounded-full" style={acab ? { boxShadow: `0 0 0 4px ${acab.cor}, 0 0 0 8px ${est.fundo}, 0 0 0 9.5px ${acab.cor}66` } : { border: "2px dashed currentColor", opacity: .6 }}>
-          <SeloConquista id={c.desenho} nivel={c.ganhos} progresso={proprio ? c.progresso : undefined} tamanho={120} />
+      <section role="dialog" aria-modal aria-label={c.titulo} className="absolute inset-x-0 bottom-0 mx-auto max-h-[90dvh] max-w-[480px] overflow-y-auto rounded-t-[28px] px-4 pt-4 pb-[max(20px,env(safe-area-inset-bottom))] text-left" style={{ background: est.fundo, color: est.cor }}>
+        <div className="flex items-center justify-between pb-2 pl-1">
+          <p className="text-[12px] font-semibold opacity-75">{c.categoria}</p>
+          <button type="button" aria-label="fechar" onClick={fechar} className="-my-1 -mr-1 grid size-11 place-items-center text-[22px] leading-none">×</button>
         </div>
-        <p className="mt-4"><span className="inline-block rounded-full px-3 py-0.5 text-[11px] font-semibold uppercase tracking-[.12em] text-white" style={{ background: acab ? acab.cor : "#00000055" }}>{acab ? `${acab.nome} · nível ${c.ganhos}` : "ainda bloqueado"}</span></p>
-        <p className={`font-revista mt-2 text-[26px] leading-tight`} style={{ fontSize: 26 }}>{c.titulo}</p>
-        <p className="mt-1 text-[13px] opacity-70">{proprio ? `${c.ganhos} de ${c.niveis.length} níveis conquistados` : `${c.ganhos} ${c.ganhos === 1 ? "nível conquistado" : "níveis conquistados"}`}</p>
-        {proprio && c.proxima ? (
-          <div className="mt-4 rounded-2xl bg-black/[.04] p-4 text-left">
-            <p className="text-[11px] font-bold uppercase tracking-[.12em]">próximo nível · {c.proxima.indice} de {c.niveis.length}</p>
-            <p className="mt-1 text-[16px] font-semibold">{c.proxima.nome}</p>
-            <p className="mt-1 text-sm opacity-75">{c.proxima.como}</p>
-            {c.proxima.contagem && <><span aria-hidden className="mt-2 block h-1.5 overflow-hidden rounded-full bg-black/10"><span className="block h-full rounded-full bg-current" style={{ width: `${c.proxima.alvo > 0 ? Math.min(100, Math.round(100 * c.proxima.valor / c.proxima.alvo)) : 0}%` }} /></span><p className="mt-1.5 text-xs opacity-75">{c.proxima.contagem} · {c.proxima.falta}</p></>}
+        <h2 className="sr-only">{c.titulo}: {c.ganhos} {proprio ? `de ${c.niveis.length} selos` : "selos"}</h2>
+        <div ref={selo}><CapaConquista categoria={c.categoria} titulo={c.titulo} ganhos={c.ganhos} total={proprio ? c.niveis.length : c.ganhos} comConta={proprio} className="block w-full rounded-2xl" /></div>
+        {prox ? (
+          <div className="mt-4 px-1">
+            <p className="font-revista leading-tight" style={{ fontSize: 24 }}>{prox.falta || prox.como}</p>
+            <p className="mt-1 text-[13px] opacity-80">para ganhar <b>{prox.nome}</b></p>
+            {prox.contagem && prox.alvo > 1 ? <>
+              <span aria-hidden className="mt-3 block h-2 overflow-hidden rounded-full bg-black/10"><span className="block h-full rounded-full bg-current" style={{ width: `${Math.min(100, Math.round(100 * prox.valor / prox.alvo))}%` }} /></span>
+              <p className="mt-1.5 text-[12px] opacity-80">{prox.contagem}</p>
+            </> : null}
           </div>
-        ) : proprio ? <p className="mt-3 text-sm font-semibold">✓ todos os níveis concluídos</p> : null}
+        ) : proprio ? <p className="mt-4 px-1 font-revista" style={{ fontSize: 24 }}>cartela completa ✦</p> : null}
         {c.id === "tijolo" && (proprio || c.ganhos > 0) && (c.recordistas?.length ?? 0) > 0 ? (
           <section aria-label="Maior livro concluído" className="mt-4 rounded-2xl border border-current/20 bg-black/[.03] p-3.5 text-left">
             <h3 className="text-[15px] font-bold">{c.recordistas!.length > 1 ? "Maiores livros concluídos (empate)" : "Maior livro concluído"}</h3>
@@ -206,19 +211,21 @@ function Detalhe({ c, fechar, proprio }: { c: Serie; fechar: () => void; proprio
             <ul className="mt-2 divide-y divide-current/15">{c.recordistas!.map(l => <li key={l.id}><LivroContabilizado livro={l} fechar={fechar} recorde /></li>)}</ul>
           </section>
         ) : null}
-        <p className="mt-5 text-left text-[11px] font-semibold uppercase tracking-[.14em] opacity-70">carimbos do cartão</p>
-        <ul className="divide-y divide-current/15 text-left">
+        <ul className="mt-4 divide-y divide-dashed divide-current/25 px-1">
           {c.niveis.map((n, i) => (!proprio && !n.ganho) ? null : (
-            <li key={n.id} className="flex items-start gap-3 py-3">
-              <span aria-hidden className="mt-0.5 grid size-7 flex-none place-items-center rounded-full text-[12px]" style={n.ganho ? { background: NIVEL_ACABAMENTO[Math.min(i, NIVEL_ACABAMENTO.length - 1)].cor, color: "#fff" } : n.id === c.proxima?.id ? { border: "1.5px solid currentColor" } : { background: "#00000012", opacity: .7 }}>{n.ganho ? "✓" : i + 1}</span>
-              <span className="min-w-0 flex-1"><span className="block text-[14px] font-semibold">{n.nome}</span><span className="block text-[12px] leading-snug opacity-70">{n.como}</span><span className="mt-1 block text-[11px] font-semibold">{n.ganho ? `nível ${i+1} · conquistado` : n.id === c.proxima?.id ? `nível ${i+1} · próximo` : `nível ${i+1} · pendente`}</span></span>
-              {n.registradoEm && <span className="shrink-0 text-[11px] opacity-70">{new Date(n.registradoEm).toLocaleDateString("pt-BR")}</span>}
+            <li key={n.id} className="flex min-h-14 items-center gap-3 py-2.5">
+              <CarimboSolto categoria={c.categoria} i={i} cheio={n.ganho} cor={est.cor} papel={est.fundo} />
+              <span className="min-w-0 flex-1">
+                <span className="block text-[14px] leading-tight font-semibold">{n.nome}</span>
+                <span className="mt-0.5 block text-[12px] leading-snug opacity-75">{n.como}</span>
+              </span>
+              {n.ganho ? (n.registradoEm ? <span className="flex-none text-[12px] opacity-75">{dataCurta(n.registradoEm)}</span> : null)
+                : n.id === prox?.id ? <span className="flex-none rounded-full px-2.5 py-1 text-[11px] font-semibold" style={{ background: arte.fundo === est.cor ? arte.tinta : arte.fundo, color: est.cor }}>próximo</span> : null}
             </li>
           ))}
         </ul>
         <LivrosDoSelo key={c.id} c={c} proprio={proprio} fechar={fechar} />
-        {proprio && c.ganhos ? <button type="button" disabled={enviando} onClick={compartilhar} className="mt-5 min-h-11 w-full rounded-full text-[15px] font-semibold text-white" style={{ background: est.cor }}>compartilhar</button> : null}
-        <button type="button" onClick={fechar} className="mt-2 min-h-11 w-full rounded-full border border-current/30 text-[15px] font-semibold">fechar</button>
+        {proprio && c.ganhos ? <button type="button" disabled={enviando} onClick={compartilhar} className="mt-4 min-h-12 w-full rounded-full text-[14px] font-semibold text-white disabled:opacity-60" style={{ background: est.cor }}>compartilhar conquista</button> : null}
       </section>
     </div>,
     document.body,
@@ -325,12 +332,6 @@ export function AbaConquistas({ livros, meta, proprio, nome }: { livros: LivroSa
 }
 
 
-const NIVEL_ACABAMENTO = [
-  { nome: "bronze", cor: "#C17F41" },
-  { nome: "prata", cor: "#A7ADBA" },
-  { nome: "ouro", cor: "#DDAE3C" },
-  { nome: "rubi", cor: "#B3203F" },
-];
 // recordes de um livro só, de um dia ou de uma sequência não avançam a cada leitura
 const NAO_ACUMULA = new Set(["tijolo", "maratona", "sequencia", "retomada", "fora-da-bolha"]);
 
@@ -343,14 +344,16 @@ function maisPerto(itens: Serie[]) {
 
 /** o cartão desenhado na tela, como imagem */
 async function imagemDoCartao(svg: SVGSVGElement): Promise<Blob> {
+  const { width, height } = svg.viewBox.baseVal;
+  const largura = 1080, altura = Math.round(1080 * height / width);
   const copia = svg.cloneNode(true) as SVGSVGElement;
   copia.removeAttribute("class");
-  copia.setAttribute("width", "1020");
-  copia.setAttribute("height", "1440");
+  copia.setAttribute("width", String(largura));
+  copia.setAttribute("height", String(altura));
   const im = await carregar("data:image/svg+xml," + encodeURIComponent(new XMLSerializer().serializeToString(copia)));
   const cv = document.createElement("canvas");
-  cv.width = 1020;
-  cv.height = 1440;
+  cv.width = largura;
+  cv.height = altura;
   const ctx = cv.getContext("2d");
   if (!ctx) throw new Error("canvas");
   ctx.drawImage(im, 0, 0, cv.width, cv.height);
@@ -419,19 +422,30 @@ function ColecaoCarimbos({ itens, abrir }: { itens: Serie[]; abrir: (id: string)
   const total = itens.reduce((n, c) => n + c.niveis.length, 0);
   const ganhos = itens.reduce((n, c) => n + c.ganhos, 0);
   const perto = maisPerto(itens);
+  const mes = new Date().toISOString().slice(0, 7);
+  const noMes = itens.reduce((n, c) => n + c.niveis.filter((v) => v.ganho && v.registradoEm?.startsWith(mes)).length, 0);
   return (
     <section>
       <h2 className="font-revista leading-none text-ameixa" style={{ fontSize: 30 }}>minha <em className="font-normal text-bordo">coleção</em></h2>
-      <p className="mt-2 text-[13px] text-cinza tabular-nums">{ganhos} de {total} selos</p>
-      {perto ? (
-        <button type="button" onClick={() => abrir(perto.id)} className="mt-3 flex min-h-14 w-full items-center gap-3 rounded-2xl border border-linha bg-creme-quente px-4 py-2.5 text-left">
-          <span className="min-w-0 flex-1">
-            <span className="block text-[12px] font-semibold text-bordo">quase lá · {perto.titulo}</span>
-            <span className="block text-[14px] leading-snug text-ameixa">{perto.proxima!.falta}</span>
-          </span>
-          <span aria-hidden className="text-bordo">›</span>
-        </button>
-      ) : null}
+      <div className="mt-3 overflow-hidden rounded-[22px] border border-linha bg-creme-quente">
+        <div className="relative overflow-hidden bg-[#711427] px-5 py-4 text-[#F8F4EE]">
+          <p className="text-[12px] font-semibold opacity-85">você já guardou</p>
+          <p className="mt-1 font-revista leading-none tabular-nums" style={{ fontSize: 46 }}>{ganhos}<span className="ml-1.5 text-[16px] opacity-75">de {total} selos</span></p>
+          <span aria-hidden className="mt-3 block h-1.5 w-[56%] overflow-hidden rounded-full bg-white/20"><span className="block h-full rounded-full bg-[#FBDB91]" style={{ width: `${total ? (100 * ganhos) / total : 0}%` }} /></span>
+          {noMes ? <p className="mt-2 text-[12px] opacity-85">{noMes} {noMes === 1 ? "novo" : "novos"} este mês</p> : null}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/conquistas/catalogo-de-selos.webp" alt="" width={720} height={480} className="pointer-events-none absolute -right-3 -bottom-2 h-auto w-[40%] max-w-[170px]" decoding="async" />
+        </div>
+        {perto ? (
+          <button type="button" onClick={() => abrir(perto.id)} className="flex min-h-14 w-full items-center gap-3 px-5 py-2.5 text-left">
+            <span className="min-w-0 flex-1">
+              <span className="block text-[12px] font-semibold text-bordo">quase lá · {perto.titulo}</span>
+              <span className="block text-[14px] leading-snug text-ameixa">{perto.proxima!.falta}</span>
+            </span>
+            <span aria-hidden className="text-bordo">›</span>
+          </button>
+        ) : null}
+      </div>
       <ul className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4 lg:gap-4">
         {grupos.map((x) => {
           const n = contar(x);

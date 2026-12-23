@@ -1,6 +1,6 @@
 "use client";
 
-import { ARTE_CARTOES, CARIMBOS, NUMEROS, type ArteCartao } from "@/lib/arte-cartoes";
+import { ARTE_CARTOES, CARIMBOS, LETRAS, NUMEROS, type ArteCartao } from "@/lib/arte-cartoes";
 
 /*
  * O cartão fidelidade de uma coleção: um carimbo por selo, cheio quando já foi
@@ -100,4 +100,53 @@ export function FilaCarimbos({ categoria, ganhos, total }: { categoria: string; 
       {Array.from({ length: total }, (_, k) => <Marca key={k} arte={cores} i={k} x={15 + k * 30} y={15} escala={1.15} cheio={k < ganhos} />)}
     </svg>
   );
+}
+
+const larguraDe = (t: string) => [...t].reduce((n, c) => n + (LETRAS[c]?.[1] ?? 70) + 8, 0);
+
+/** o título quebrado em até duas linhas parecidas, para a letra ficar grande */
+function linhasDoTitulo(titulo: string) {
+  const t = titulo.toLocaleUpperCase("pt-BR");
+  const palavras = t.split(" ");
+  if (palavras.length < 2 || larguraDe(t) < 1300) return [t];
+  return palavras.slice(1).map((_, k) => [palavras.slice(0, k + 1).join(" "), palavras.slice(k + 1).join(" ")])
+    .sort((a, b) => Math.max(...a.map(larguraDe)) - Math.max(...b.map(larguraDe)))[0];
+}
+
+/** o topo da tela de uma conquista: o nome desenhado e um carimbo por nível */
+export function CapaConquista({ categoria, titulo, ganhos, total, comConta, className }: { categoria: string; titulo: string; ganhos: number; total: number; comConta: boolean; className?: string }) {
+  const arte = arteDoCartao(categoria);
+  const linhas = linhasDoTitulo(titulo);
+  const corpo = Math.min(linhas.length > 1 ? 0.13 : 0.19, 275 / Math.max(...linhas.map(larguraDe)));
+  const alto = 300 * corpo * 0.86;
+  const meio = 70;
+  const passo = Math.min(42, 290 / total);
+  const escala = Math.min(1.7, passo / 24);
+  return (
+    <svg viewBox="0 0 340 196" xmlns="http://www.w3.org/2000/svg" aria-hidden className={className}>
+      <rect width="340" height="196" fill={arte.fundo} />
+      <rect x="9" y="9" width="322" height="178" rx="8" fill="none" stroke={arte.tinta} strokeWidth="2" strokeLinecap="round" strokeDasharray=".5 7" />
+      {linhas.map((l, k) => {
+        let x = 0;
+        const base = meio + alto * 0.42 + (k - (linhas.length - 1) / 2) * alto;
+        return (
+          <g key={l} transform={`translate(170 ${base.toFixed(1)}) rotate(-1.5) scale(${corpo.toFixed(4)}) translate(${(-larguraDe(l) / 2).toFixed(0)} 0)`} fill={arte.tinta}>
+            {[...l].map((c, i) => {
+              const aqui = x;
+              x += (LETRAS[c]?.[1] ?? 70) + 8;
+              return LETRAS[c] ? <path key={i} transform={`translate(${aqui} 0)`} d={LETRAS[c][0]} /> : null;
+            })}
+          </g>
+        );
+      })}
+      {Array.from({ length: total }, (_, k) => <Marca key={k} arte={arte} i={k} x={170 + (k - (total - 1) / 2) * passo} y={130} escala={escala} cheio={k < ganhos} />)}
+      {comConta ? <Conta ganhos={ganhos} total={total} x={170} y={173} cor={arte.tinta} escala={1.15} /> : null}
+    </svg>
+  );
+}
+
+/** um carimbo sozinho, para as listas de níveis */
+export function CarimboSolto({ categoria, i, cheio, cor, papel, tamanho = 34 }: { categoria: string; i: number; cheio: boolean; cor: string; papel: string; tamanho?: number }) {
+  const arte = { ...arteDoCartao(categoria), tinta: cor, fundo: papel };
+  return <svg viewBox="0 0 30 30" width={tamanho} height={tamanho} aria-hidden className="flex-none"><Marca arte={arte} i={i} x={15} y={15} escala={1.15} cheio={cheio} /></svg>;
 }
