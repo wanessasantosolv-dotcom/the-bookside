@@ -174,7 +174,12 @@ export function gravarItem(item: ItemImport, achado: LivroBusca | undefined, dup
   const existente = perfil.livros.find(
     (x) => (achado && x.id === achado.id) || normalizar(x.titulo) === normalizar(titulo) || normalizar(x.titulo) === normalizar(item.titulo),
   );
-  if (existente && duplicados === "manter") return { id: existente.id, mudou: false, antes: existente };
+  if (existente && duplicados === "manter") {
+    // nada muda no que a pessoa já tinha; só a marca de que o livro está em casa
+    if (!item.tenho || existente.possuido) return { id: existente.id, mudou: false, antes: existente };
+    semPublicar(() => perfil.editarLivro({ id: existente.id, titulo: existente.titulo, autor: existente.autor, capa: existente.capa, genero: existente.genero }, { possuido: true }));
+    return { id: existente.id, mudou: true, antes: existente };
+  }
 
   const estante = estanteDe(item);
   const base: Pick<LivroSalvo, "id" | "titulo" | "autor" | "capa" | "genero"> = existente
@@ -204,6 +209,7 @@ export function gravarItem(item: ItemImport, achado: LivroBusca | undefined, dup
       ...(item.reacao ? { reacao: item.reacao } : {}),
       ...(item.reacao === "favoritado" ? { amei: true } : {}),
       ...(item.formato ? { formato: item.formato } : {}),
+      ...(item.tenho ? { possuido: true } : {}),
       ...(item.notas ? { notas: { personagens: 0, plot: 0, escrita: 0, final: 0, ...item.notas } } : {}),
       ...(item.personagem ? { personagem: item.personagem } : {}),
       ...(item.citacao ? { citacao: item.citacao } : {}),

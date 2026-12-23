@@ -32,6 +32,8 @@ export type ItemImport = {
   /** o veredito: favoritado, adorei, gostei… */
   reacao?: Reacao;
   formato?: FormatoLivro;
+  /** o exemplar está em casa: entra também em "meus livros" */
+  tenho?: boolean;
   /** clube: número da leitura */
   rodada?: number;
   /** clube: as fichas de cada pessoa (da revista do clube) */

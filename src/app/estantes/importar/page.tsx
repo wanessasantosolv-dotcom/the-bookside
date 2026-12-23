@@ -1,6 +1,7 @@
 "use client";
 
 import { confirmar } from "@/components/ui/Confirmacao";
+import { FotoDaEstante } from "@/components/estantes/FotoDaEstante";
 import { Titulo } from "@/components/ui/Titulo";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -59,6 +60,7 @@ function Escolher({ aoLer }: { aoLer: (itens: ItemImport[], arquivo: string, ori
   const [erro, setErro] = useState<string | null>(null);
   const [lendo, setLendo] = useState(false);
   const entrada = useRef<HTMLInputElement>(null);
+  const [foto, setFoto] = useState(false);
   const nomeOrigem = ORIGENS.find((o) => o.id === origem)?.nome ?? "Arquivo";
 
   async function abrir(f: File | undefined) {
@@ -97,9 +99,26 @@ function Escolher({ aoLer }: { aoLer: (itens: ItemImport[], arquivo: string, ori
   return (
     <div>
       <Titulo nivel="tela">importar livros</Titulo>
-      <p className="mt-1 text-[14px] text-cinza">Traga sua estante de outro app, sem começar do zero.</p>
+      <p className="mt-1 text-[14px] text-cinza">Traga sua estante, por foto ou de outro app.</p>
 
-      <ul className="mt-5 space-y-2">
+      <div className={`mt-5 ${cartao} ${foto ? "shadow-[0_0_0_2px_var(--color-bordo)]" : ""}`}>
+        <button type="button" aria-expanded={foto} onClick={() => { setFoto(!foto); setOrigem(null); setErro(null); }} className="flex w-full items-center gap-3 p-3 text-left text-cinza hover:text-bordo">
+          <span className="grid size-11 flex-none place-items-center rounded-[12px] bg-bordo text-creme">
+            <Ic d="M4 8h3l1.5-2h7L17 8h3v11H4zM12 16.5a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4z" />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-[15px] font-semibold text-ameixa">Foto da estante</span>
+            <span className="block text-[13px] text-cinza">Seus livros físicos, lidos pela câmera</span>
+          </span>
+          <Ic d={foto ? "M6 15l6-6 6 6" : "M9 6l6 6-6 6"} tamanho={18} />
+        </button>
+        {/* escondido em vez de removido: fechar o cartão não perde a lista já lida */}
+        <div hidden={!foto} className="border-t border-linha p-4">
+          <FotoDaEstante aoLer={aoLer} />
+        </div>
+      </div>
+
+      <ul className="mt-2 space-y-2">
         {ORIGENS.map((o) => {
           const ativa = origem === o.id;
           const conteudo = (
@@ -124,6 +143,7 @@ function Escolher({ aoLer }: { aoLer: (itens: ItemImport[], arquivo: string, ori
                 <button
                   type="button"
                   onClick={() => {
+                    setFoto(false);
                     setOrigem(ativa ? null : (o.id as Origem));
                     setErro(null);
                   }}
@@ -213,7 +233,7 @@ function Resumo({ itens, arquivo, origem, voltar }: { itens: ItemImport[]; arqui
   return (
     <div>
       <button type="button" onClick={voltar} className="-ml-2 flex min-h-11 items-center px-2 text-[13px] font-semibold text-bordo">
-        ‹ Escolher outro arquivo
+        {origem === "Foto da estante" ? "‹ Tirar a foto de novo" : "‹ Escolher outro arquivo"}
       </button>
       <p className="mt-2 truncate text-[13px] text-cinza">
         {origem} · {arquivo}
