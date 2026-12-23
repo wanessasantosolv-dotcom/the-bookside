@@ -1,13 +1,28 @@
-/* a figurinha chega de cima e gruda no lugar */
-.cola { animation: cola 460ms cubic-bezier(.2, 1.35, .4, 1) backwards; }
-.espera { opacity: 0; }
-.apagado { filter: grayscale(1); opacity: .35; }
+.vaga { filter: grayscale(1); opacity: .17; }
+:global(html[data-modo="escuro"]) .vaga { filter: grayscale(1) brightness(2.4); opacity: .22; }
+
+/* o azulejo novo chega de cima e gruda no lugar */
+.cola { animation: cola 480ms cubic-bezier(.2, 1.3, .4, 1) backwards; }
 @keyframes cola {
-  0% { opacity: 0; transform: translateY(-14px) scale(1.35) rotate(5deg); }
-  60% { opacity: 1; transform: scale(.95); }
+  0% { opacity: 0; transform: scale(1.5) rotate(6deg); }
+  65% { opacity: 1; transform: scale(.94); }
   100% { opacity: 1; transform: none; }
 }
+
+/* selo novo: um clarão manteiga e as figurinhas em leque */
+.festa { animation: surge 260ms ease-out; }
+.clarao { background: radial-gradient(circle, color-mix(in srgb, #FBDB91 85%, transparent) 0, transparent 66%); animation: clarao 900ms ease-out backwards; }
+.leque { animation: leque 620ms cubic-bezier(.2, 1.35, .4, 1) backwards; }
+.texto { animation: sobe 420ms 260ms ease-out backwards; }
+@keyframes surge { from { opacity: 0; } }
+@keyframes clarao { from { opacity: 0; transform: scale(.5); } }
+@keyframes leque { from { opacity: 0; transform: translateY(50px) scale(.6); } }
+@keyframes sobe { from { opacity: 0; transform: translateY(14px); } }
+:global(html[data-modo="escuro"]) .clarao { opacity: .28; }
+
+.carta { animation: carta 300ms cubic-bezier(.2, 1.2, .4, 1); }
+@keyframes carta { from { opacity: 0; transform: translateY(24px) scale(.96); } }
+
 @media (prefers-reduced-motion: reduce) {
-  .cola { animation: none; }
-  .espera { opacity: 1; }
+  .cola, .festa, .clarao, .leque, .texto, .carta { animation: none; }
 }

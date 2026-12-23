@@ -1,35 +1,35 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Figurinha } from "@/components/conquistas/Figurinha";
 import type { agruparSeries, Serie } from "@/lib/conquistas";
 import css from "./mural.module.css";
 
 /*
- * O mural de figurinhas, arrumado como um álbum: uma página por coleção e um
- * lugar fixo para cada conquista. Vazio, é só o contorno; quando a pessoa ganha
- * o selo, a figurinha se cola ali sozinha.
+ * O mural: uma parede de azulejos, um por conquista. Os já ganhos ficam
+ * coloridos e juntos no começo; os outros esperam apagados. A parede se
+ * preenche sozinha conforme a pessoa lê.
  */
 
 export type GrupoMural = ReturnType<typeof agruparSeries>[number];
 
-const DESENHOS: Record<string, string> = {
-  "Uma vida entre livros": "uma-vida-entre-livros",
-  "Pequenos rituais": "pequenos-rituais",
-  "Nas margens": "nas-margens",
-  "Histórias de todas as formas": "historias-de-todas-as-formas",
-  "Além das páginas": "alem-das-paginas",
-  "Vozes que merecem ser ouvidas": "vozes-que-merecem-ser-ouvidas",
-  "O mundo em páginas": "o-mundo-em-paginas",
-  "Histórias compartilhadas": "historias-compartilhadas",
-  "Entre segredos": "entre-segredos",
+const FILTROS: Record<string, string> = {
+  "Uma vida entre livros": "livros",
+  "Pequenos rituais": "hábitos",
+  "Além das páginas": "gêneros",
+  "Histórias de todas as formas": "formatos",
+  "Nas margens": "registros",
+  "O mundo em páginas": "mundo",
+  "Vozes que merecem ser ouvidas": "autoras",
+  "Histórias compartilhadas": "comunidade",
+  "Entre segredos": "segredos",
 };
-const desenhoDe = (categoria: string) => `/conquistas/figurinhas/${DESENHOS[categoria] ?? "entre-segredos"}.webp`;
+const ORDEM = Object.keys(FILTROS);
 
 const CHAVE = "bookside-mural-visto";
 const nivelDe = (c: Serie) => `${c.id}:${c.ganhos}`;
 
-/** as figurinhas que chegaram (ou subiram de nível) desde a última vez que a pessoa viu o mural */
+/** o que chegou (ou subiu de nível) desde a última vez que a pessoa viu o mural */
 function useNovas(itens: Serie[], dono: string | null) {
   const [novas, setNovas] = useState<Set<string>>(new Set());
   const agora = itens.filter((c) => c.ganhos).map(nivelDe).sort().join("|");
@@ -50,65 +50,46 @@ function useNovas(itens: Serie[], dono: string | null) {
   return novas;
 }
 
-function Pagina({ g, abrir, novas, proprio }: { g: GrupoMural; abrir: (id: string) => void; novas: Set<string>; proprio: boolean }) {
-  const caixa = useRef<HTMLElement>(null);
-  const [colando, setColando] = useState(false);
-  // as figurinhas se colam quando esta página aparece na tela
-  useEffect(() => {
-    const el = caixa.current;
-    if (!el || typeof IntersectionObserver === "undefined") { queueMicrotask(() => setColando(true)); return; }
-    const o = new IntersectionObserver((v) => { if (v.some((x) => x.isIntersecting)) { setColando(true); o.disconnect(); } }, { threshold: 0.15 });
-    o.observe(el);
-    return () => o.disconnect();
-  }, []);
-  const ganhos = g.itens.reduce((n, c) => n + c.ganhos, 0);
-  const total = g.itens.reduce((n, c) => n + c.niveis.length, 0);
-  const chegada = colando ? css.cola : css.espera;
-  let k = 0;
+export function Mural({ grupos, abrir, proprio, dono }: { grupos: GrupoMural[]; abrir: (id: string) => void; proprio: boolean; dono: string | null }) {
+  const [filtro, setFiltro] = useState("");
+  const novas = useNovas(grupos.flatMap((g) => g.itens), proprio ? dono : null);
+  const ordenados = [...grupos].sort((a, b) => ORDEM.indexOf(a.categoria) - ORDEM.indexOf(b.categoria));
+  const itens = ordenados.filter((g) => !filtro || g.categoria === filtro).flatMap((g) => g.itens);
+  const parede = [...itens.filter((c) => c.ganhos), ...itens.filter((c) => !c.ganhos)];
+  const chip = (id: string, nome: string) => (
+    <button key={id} type="button" aria-pressed={filtro === id} onClick={() => setFiltro(id)} className={`min-h-10 flex-none rounded-full px-4 text-[13px] font-semibold ${filtro === id ? "bg-bordo text-creme" : "bg-papel text-ameixa"}`}>{nome}</button>
+  );
   return (
-    <section ref={caixa} aria-label={`${g.categoria}: ${ganhos}${proprio ? ` de ${total}` : ""} selos`} className="rounded-[22px] border border-linha bg-creme-quente p-4">
-      <header className="flex items-center gap-3">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={desenhoDe(g.categoria)} alt="" width={376} height={376} loading="lazy" decoding="async" className={`-my-1 size-[60px] flex-none ${ganhos ? "" : css.apagado}`} />
-        <div className="min-w-0 flex-1">
-          <div className="flex items-baseline justify-between gap-2">
-            <h3 className="font-revista leading-tight text-ameixa" style={{ fontSize: 18 }}>{g.categoria}</h3>
-            <span className="flex-none text-[12px] text-cinza tabular-nums">{proprio ? `${ganhos}/${total}` : ganhos}</span>
-          </div>
-          {proprio ? <span aria-hidden className="mt-2 block h-1 overflow-hidden rounded-full bg-linha"><span className="block h-full rounded-full bg-bordo" style={{ width: `${total ? (100 * ganhos) / total : 0}%` }} /></span> : null}
+    <div>
+      {ordenados.length > 1 ? (
+        <div role="group" aria-label="Filtrar o mural" className="-mx-5 mb-4 flex gap-2 overflow-x-auto px-5 [scrollbar-width:none] lg:mx-0 lg:flex-wrap lg:px-0 [&::-webkit-scrollbar]:hidden">
+          {chip("", "tudo")}
+          {ordenados.map((g) => chip(g.categoria, FILTROS[g.categoria] ?? g.categoria))}
         </div>
-      </header>
-      <ul className="mt-4 grid grid-cols-3 gap-x-3 gap-y-4 sm:grid-cols-4">
-        {g.itens.map((c) => {
+      ) : null}
+      <ul
+        key={filtro}
+        className={`grid overflow-hidden rounded-[26px] bg-papel ${parede.length < 4 ? "" : "grid-cols-4 sm:grid-cols-6 lg:grid-cols-8"}`}
+        // com menos de uma fileira, a parede tem só a largura dos azulejos
+        style={parede.length < 4 ? { gridTemplateColumns: `repeat(${parede.length}, minmax(0, 1fr))`, maxWidth: parede.length * 112 } : undefined}
+      >
+        {parede.map((c, i) => {
           const nova = novas.has(nivelDe(c));
           return (
-            <li key={c.id}>
-              <button type="button" onClick={() => abrir(c.id)} aria-label={`${c.titulo}: ${c.ganhos ? `${c.ganhos}${proprio ? ` de ${c.niveis.length}` : ""} ${c.ganhos === 1 ? "selo" : "selos"}${nova ? ", nova" : ""}` : "ainda falta"}`} className="block w-full text-center transition-transform active:scale-95 motion-reduce:transition-none">
-                <span className="relative block text-cinza">
-                  {c.ganhos ? <span className={`block ${chegada}`} style={{ animationDelay: `${k++ * 70}ms` }}><Figurinha id={c.id} className="w-full rounded-[18%] shadow-[0_2px_5px_rgba(60,20,30,.2)]" /></span> : <Figurinha id={c.id} vaga className="w-full" />}
-                  {nova ? <span aria-hidden className="absolute -top-1.5 -right-1.5 rounded-full bg-[#75132C] px-1.5 py-0.5 text-[11px] leading-none font-semibold text-white">nova</span> : null}
-                </span>
-                <span className={`mt-1.5 block text-[12px] leading-[1.15] ${c.ganhos ? "font-semibold text-ameixa" : "text-cinza"}`}>{c.titulo}</span>
-                {proprio && c.niveis.length > 1 ? <span aria-hidden className="mt-1 flex justify-center gap-[3px]">{c.niveis.map((n) => <span key={n.id} className={`size-[5px] rounded-full ${n.ganho ? "bg-bordo" : "bg-linha"}`} />)}</span> : null}
+            <li key={c.id} className="relative">
+              <button type="button" onClick={() => abrir(c.id)} aria-label={`${c.titulo}: ${c.ganhos ? `${c.ganhos}${proprio ? ` de ${c.niveis.length}` : ""} ${c.ganhos === 1 ? "selo" : "selos"}${nova ? ", nova" : ""}` : "ainda falta"}`} className="block w-full overflow-hidden focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-bordo">
+                <span className={`block ${c.ganhos ? css.cola : ""}`} style={c.ganhos ? { animationDelay: `${Math.min(i, 28) * 28}ms` } : undefined}><Figurinha id={c.id} vaga={!c.ganhos} className="w-full" /></span>
               </button>
+              {nova ? <span aria-hidden className="pointer-events-none absolute top-1.5 right-1.5 rounded-full bg-[#75132C] px-1.5 py-0.5 text-[11px] leading-none font-semibold text-white">nova</span> : null}
             </li>
           );
         })}
       </ul>
-    </section>
-  );
-}
-
-export function Mural({ grupos, abrir, proprio, dono }: { grupos: GrupoMural[]; abrir: (id: string) => void; proprio: boolean; dono: string | null }) {
-  const novas = useNovas(grupos.flatMap((g) => g.itens), proprio ? dono : null);
-  return (
-    <div className="grid gap-3 lg:grid-cols-2 lg:items-start">
-      {grupos.map((g) => <Pagina key={g.categoria} g={g} abrir={abrir} novas={novas} proprio={proprio} />)}
     </div>
   );
 }
 
-// ───────── o mural como imagem ─────────
+// ───────── imagens para compartilhar (story, 1080 × 1920) ─────────
 
 const carregar = (src: string) => new Promise<HTMLImageElement>((ok, erro) => {
   const im = new Image();
@@ -117,47 +98,106 @@ const carregar = (src: string) => new Promise<HTMLImageElement>((ok, erro) => {
   im.src = src;
 });
 
-/** só as figurinhas já coladas, em fileiras, no tamanho de um story (1080 × 1920) */
-export async function imagemDoMural(figurinhas: SVGSVGElement[], selos: number, fonte: string): Promise<Blob> {
-  const W = 1080, H = 1920, TOPO = 420, ALTO = 1240, LARGO = 920;
+const desenhar = (svg: SVGSVGElement) => {
+  const copia = svg.cloneNode(true) as SVGSVGElement;
+  copia.removeAttribute("class");
+  copia.setAttribute("width", "640");
+  copia.setAttribute("height", "640");
+  return carregar("data:image/svg+xml," + encodeURIComponent(new XMLSerializer().serializeToString(copia)));
+};
+
+const W = 1080, H = 1920;
+
+async function tela() {
   const cv = document.createElement("canvas");
   cv.width = W;
   cv.height = H;
   const ctx = cv.getContext("2d");
   if (!ctx) throw new Error("canvas");
   await document.fonts?.ready;
-  ctx.fillStyle = "#F4EEE6";
+  ctx.fillStyle = "#F4F3EF";
   ctx.fillRect(0, 0, W, H);
-  // o menor número de colunas em que todas cabem
-  let col = 2;
-  while (Math.ceil(figurinhas.length / col) * (LARGO / col) > ALTO) col++;
-  const cel = LARGO / col, lado = cel * 0.88;
-  const linhas = Math.ceil(figurinhas.length / col);
-  const imagens = await Promise.all(figurinhas.map((svg) => {
-    const copia = svg.cloneNode(true) as SVGSVGElement;
-    copia.removeAttribute("class");
-    copia.setAttribute("width", "400");
-    copia.setAttribute("height", "400");
-    return carregar("data:image/svg+xml," + encodeURIComponent(new XMLSerializer().serializeToString(copia)));
-  }));
-  ctx.shadowColor = "rgba(60,20,30,.2)";
-  ctx.shadowBlur = 16;
-  ctx.shadowOffsetY = 6;
-  imagens.forEach((im, i) => {
-    const l = Math.floor(i / col);
-    const nesta = l === linhas - 1 ? figurinhas.length - l * col : col;
-    const x = W / 2 + (i % col - (nesta - 1) / 2) * cel;
-    const y = TOPO + (ALTO - linhas * cel) / 2 + (l + 0.5) * cel;
-    ctx.drawImage(im, x - lado / 2, y - lado / 2, lado, lado);
-  });
-  ctx.shadowColor = "transparent";
   ctx.textAlign = "center";
-  ctx.fillStyle = "#75132C";
-  ctx.font = `400 100px ${fonte}`;
-  ctx.fillText("meu mural", W / 2, 260);
-  ctx.font = `400 44px ${fonte}`;
-  ctx.fillText(`${selos} ${selos === 1 ? "selo" : "selos"} de leitura`, W / 2, 335);
+  return { cv, ctx };
+}
+
+async function assinar(cv: HTMLCanvasElement, ctx: CanvasRenderingContext2D): Promise<Blob> {
   const marca = await carregar("/brand/wordmark-bordo.png").catch(() => null);
   if (marca) ctx.drawImage(marca, (W - 220) / 2, H - 180, 220, (220 * marca.height) / marca.width);
   return new Promise((ok, erro) => cv.toBlob((b) => (b ? ok(b) : erro(new Error("imagem"))), "image/png"));
+}
+
+/** a parede com tudo o que já foi ganho */
+export async function imagemDoMural(figurinhas: SVGSVGElement[], selos: number, fonte: string): Promise<Blob> {
+  const { cv, ctx } = await tela();
+  const LARGO = 940, TOPO = 430, ALTO = 1240;
+  // o menor número de colunas em que todas cabem
+  let col = Math.min(3, Math.max(1, figurinhas.length));
+  while (Math.ceil(figurinhas.length / col) * (LARGO / col) > ALTO) col++;
+  const cel = Math.min(LARGO / col, 420);
+  const linhas = Math.ceil(figurinhas.length / col);
+  const x0 = (W - cel * col) / 2, y0 = TOPO + (ALTO - linhas * cel) / 2;
+  const imagens = await Promise.all(figurinhas.map(desenhar));
+  ctx.save();
+  ctx.beginPath();
+  ctx.roundRect(x0, y0, cel * col, cel * linhas, 64);
+  ctx.clip();
+  ctx.fillStyle = "#EBE5DC";
+  ctx.fillRect(x0, y0, cel * col, cel * linhas);
+  // meio pixel a mais, para não sobrar risco entre os azulejos
+  imagens.forEach((im, i) => ctx.drawImage(im, x0 + (i % col) * cel, y0 + Math.floor(i / col) * cel, cel + 0.5, cel + 0.5));
+  ctx.restore();
+  ctx.fillStyle = "#75132C";
+  ctx.font = `400 104px ${fonte}`;
+  ctx.fillText("meu mural", W / 2, 260);
+  ctx.fillStyle = "#38252C";
+  ctx.font = `400 44px ${fonte}`;
+  ctx.fillText(`${selos} ${selos === 1 ? "selo" : "selos"} de leitura`, W / 2, 340);
+  return assinar(cv, ctx);
+}
+
+/** uma conquista (ou até três, em leque), com o nome embaixo */
+export async function imagemDosSelos(figurinhas: SVGSVGElement[], titulo: string, detalhe: string, fonte: string, fonteTexto: string): Promise<Blob> {
+  const { cv, ctx } = await tela();
+  const luz = ctx.createRadialGradient(W / 2, 760, 0, W / 2, 760, 760);
+  luz.addColorStop(0, "rgba(251,219,145,.95)");
+  luz.addColorStop(1, "rgba(251,219,145,0)");
+  ctx.fillStyle = luz;
+  ctx.fillRect(0, 0, W, H);
+  const imagens = await Promise.all(figurinhas.slice(0, 3).map(desenhar));
+  const n = imagens.length;
+  const lado = n === 1 ? 620 : n === 2 ? 480 : 420;
+  // a primeira fica por cima
+  for (let i = n - 1; i >= 0; i--) {
+    const p = i - (n - 1) / 2;
+    ctx.save();
+    ctx.translate(W / 2 + p * lado * 0.72, 760 + Math.abs(p) * 24);
+    ctx.rotate(((n === 1 ? -4 : p * 14) * Math.PI) / 180);
+    ctx.shadowColor = "rgba(60,20,30,.25)";
+    ctx.shadowBlur = 50;
+    ctx.shadowOffsetY = 22;
+    ctx.fillStyle = "#fff";
+    ctx.beginPath();
+    ctx.roundRect(-lado / 2 - 20, -lado / 2 - 20, lado + 40, lado + 40, lado * 0.2 + 16);
+    ctx.fill();
+    ctx.shadowColor = "transparent";
+    ctx.beginPath();
+    ctx.roundRect(-lado / 2, -lado / 2, lado, lado, lado * 0.2);
+    ctx.clip();
+    ctx.drawImage(imagens[i], -lado / 2, -lado / 2, lado, lado);
+    ctx.restore();
+  }
+  ctx.fillStyle = "#75132C";
+  ctx.font = `400 100px ${fonte}`;
+  ctx.fillText(titulo, W / 2, 1330, W - 120);
+  ctx.fillStyle = "#38252C";
+  ctx.font = `400 42px ${fonteTexto}`;
+  const linhas: string[] = [""];
+  for (const p of detalhe.split(" ")) {
+    const t = `${linhas.at(-1)} ${p}`.trim();
+    if (ctx.measureText(t).width > W - 200 && linhas.at(-1)) linhas.push(p);
+    else linhas[linhas.length - 1] = t;
+  }
+  linhas.slice(0, 3).forEach((l, i) => ctx.fillText(l, W / 2, 1420 + i * 58));
+  return assinar(cv, ctx);
 }

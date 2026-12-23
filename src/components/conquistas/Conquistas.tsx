@@ -7,11 +7,10 @@ import { usePathname } from "next/navigation";
 import { useImportacao } from "@/lib/importacao";
 import { createPortal } from "react-dom";
 import { create } from "zustand";
-import { FecharFesta, useFocoFesta } from "@/components/Celebracao";
-import festaCss from "@/components/Celebracao.module.css";
-import { type MomentoMascote } from "@/components/MascoteCelebracao";
+import { useFocoFesta } from "@/components/Celebracao";
 import { Figurinha } from "@/components/conquistas/Figurinha";
-import { imagemDoMural, Mural } from "@/components/conquistas/Mural";
+import { imagemDoMural, imagemDosSelos, Mural } from "@/components/conquistas/Mural";
+import css from "@/components/conquistas/mural.module.css";
 import { metasComemoradas, useCelebracao } from "@/lib/celebrar";
 import { agruparSeries, atualizarRegistro, calcularSelosLiterarios, montarSeries, SERIES_NO_PERFIL_ALHEIO, type SeloGuardado, type Serie, type LivroDoSelo } from "@/lib/conquistas";
 import { paisesDasAutoras, generosDasAutoras, type Pais, type GeneroAutoria } from "@/lib/nacionalidade";
@@ -116,6 +115,9 @@ function LivroContabilizado({ livro, fechar, recorde = false }: { livro: LivroDo
   );
 }
 
+/** conquistas por ações no app, não por livros */
+const SEM_LIVROS = new Set(["estantes", "estante-publica", "meu-bookside", "primeiro-clube", "criar-clube", "iniciar-coread"]);
+
 /** As fontes do nível selecionado: nunca mistura os livros de níveis diferentes. */
 function LivrosDoSelo({ c, proprio, fechar }: { c: Serie; proprio: boolean; fechar: () => void }) {
   const niveis = c.niveis.filter(n => proprio || n.ganho);
@@ -127,11 +129,9 @@ function LivrosDoSelo({ c, proprio, fechar }: { c: Serie; proprio: boolean; fech
   const fontes = nivel.livros ?? [];
   const normalizar = (v: string) => v.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
   const filtrados = fontes.filter(l => normalizar(`${l.titulo} ${l.autor} ${l.paginas ?? ""} ${l.detalhe ?? ""}`).includes(normalizar(busca.trim())));
-  const semLivros = ["estantes", "estante-publica", "meu-bookside", "primeiro-clube", "criar-clube", "iniciar-coread"].includes(c.id);
+  const semLivros = SEM_LIVROS.has(c.id);
   return (
-    <details className="group mt-4 rounded-2xl border border-current/20 px-3.5 text-left">
-      <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between text-[14px] font-semibold [&::-webkit-details-marker]:hidden">{semLivros ? "como foi contabilizado" : "livros que contaram"}<span aria-hidden className="transition-transform group-open:rotate-90">›</span></summary>
-      <div className="pb-3.5">
+    <section aria-label={semLivros ? "Como foi contabilizado" : "Livros que contaram"} className="text-left">
       {niveis.length > 1 && <div role="group" aria-label="Escolher nível" className="mt-3 flex flex-wrap gap-1.5">
         {niveis.map((n,i) => <button key={n.id} type="button" aria-pressed={nivel.id === n.id} onClick={() => { setNivelId(n.id); setLimite(12); setBusca(""); }} className={`min-h-10 rounded-full border px-3 text-xs font-semibold ${nivel.id === n.id ? "border-current bg-black/10" : "border-current/20"}`}>{n.ganho ? "✓ " : ""}{c.id === "tijolo" ? `${n.alvo.toLocaleString("pt-BR")} p.` : `nível ${i+1}`}</button>)}
       </div>}
@@ -143,88 +143,63 @@ function LivrosDoSelo({ c, proprio, fechar }: { c: Serie; proprio: boolean; fech
       {fontes.length > 12 && <input type="search" value={busca} onChange={e => {setBusca(e.target.value);setLimite(12);}} placeholder="buscar título, autor ou páginas" aria-label="Buscar livros considerados" className="mt-3 h-11 w-full rounded-xl border border-current/20 bg-papel px-3 text-base placeholder:opacity-70" />}
       {filtrados.length ? <ul className="mt-2 divide-y divide-current/15">{filtrados.slice(0,limite).map(l => <li key={l.id}><LivroContabilizado livro={l} fechar={fechar} /></li>)}</ul> : <p className="mt-3 rounded-xl bg-papel p-3 text-[13px] leading-relaxed">{busca ? "Nenhum livro encontrado." : semLivros ? "Este selo é conquistado por ações no app, não por livros específicos." : c.id === "tijolo" ? `Nenhum livro concluído com ${nivel.alvo.toLocaleString("pt-BR")} páginas ou mais neste nível.` : nivel.valor > 0 ? "O progresso está registrado, mas a lista dos livros deste nível ainda não está disponível." : "Nenhum livro atende à regra deste nível ainda."}</p>}
       {filtrados.length > limite && <button type="button" onClick={() => setLimite(n => n+24)} className="mt-2 min-h-11 w-full rounded-full border border-current/30 text-sm font-semibold">ver mais ({filtrados.length - limite})</button>}
-      </div>
-    </details>
+    </section>
   );
 }
 
-const dataCurta = (d: string) => new Date(d).toLocaleDateString("pt-BR", { day: "numeric", month: "short", year: "numeric" }).replace(/ de /g, " ").replace(".", "");
-
+/** a cartinha de uma conquista: o desenho, onde a pessoa está e o que falta */
 function Detalhe({ c, fechar, proprio }: { c: Serie; fechar: () => void; proprio: boolean }) {
-  const selo = useRef<HTMLDivElement>(null);
+  const caixa = useRef<HTMLDivElement>(null);
   const [enviando, setEnviando] = useState(false);
+  const [livros, setLivros] = useState(false);
+  useFocoFesta(true, fechar, caixa);
   async function compartilhar() {
-    const svg = selo.current?.querySelector("svg");
+    const svg = caixa.current?.querySelector<SVGSVGElement>("svg[viewBox='0 0 100 100']");
     if (!svg || enviando) return;
     setEnviando(true);
     try {
-      const png = await imagemDoSelo(svg, { id: c.id, momento: "conquista", nivel: c.ganhos, nome: c.nome, frase: c.texto }, "CONQUISTA");
-      const arquivo = new File([png], "bookside-conquista.png", { type: "image/png" });
-      if (navigator.canShare?.({ files: [arquivo] })) await navigator.share({ files: [arquivo] });
-      else {
-        const a = document.createElement("a");
-        a.href = URL.createObjectURL(png);
-        a.download = arquivo.name;
-        a.click();
-        setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-      }
+      await enviarImagem(await imagemDosSelos([svg], c.nome, c.niveis[c.ganhos - 1] ? `por ${c.niveis[c.ganhos - 1].como}` : c.titulo, familia("font-revista", "Georgia, serif"), familia("font-sans", "system-ui, sans-serif")), "bookside-conquista.png");
     } catch {
-      /* a pessoa desistiu de compartilhar */
-    } finally {
-      setEnviando(false);
+      /* não deu para montar a imagem: a cartinha continua aberta */
     }
+    setEnviando(false);
   }
-  useEffect(() => {
-    const t = (e: KeyboardEvent) => e.key === "Escape" && fechar();
-    document.addEventListener("keydown", t);
-    return () => document.removeEventListener("keydown", t);
-  }, [fechar]);
   const prox = proprio ? c.proxima : undefined;
+  const total = c.niveis.length;
   return createPortal(
-    <div className="fixed inset-0 z-[80]">
-      <button type="button" aria-label="Fechar" onClick={fechar} className="absolute inset-0 size-full bg-[#27272566]" />
-      <section role="dialog" aria-modal aria-label={c.titulo} className="absolute inset-x-0 bottom-0 mx-auto max-h-[90dvh] max-w-[480px] overflow-y-auto rounded-t-[28px] px-4 pt-4 pb-[max(20px,env(safe-area-inset-bottom))] bg-creme-quente text-left text-ameixa">
-        <div className="flex items-center justify-between pb-2 pl-1">
-          <p className="text-[12px] font-semibold opacity-75">{c.categoria}</p>
-          <button type="button" aria-label="fechar" onClick={fechar} className="-my-1 -mr-1 grid size-11 place-items-center text-[22px] leading-none">×</button>
-        </div>
-        <div className="flex flex-col items-center rounded-[22px] px-4 pt-2 pb-1 text-center">
-          <div ref={selo} className="text-cinza">{c.ganhos ? <Figurinha id={c.id} className="w-[136px] rounded-[18%] shadow-[0_3px_8px_rgba(60,20,30,.22)]" /> : <Figurinha id={c.id} vaga className="w-[136px]" />}</div>
-          <h2 className="mt-3 font-revista leading-tight text-ameixa" style={{ fontSize: 26 }}>{c.titulo}</h2>
-          <p className="mt-0.5 text-[13px] text-cinza">{proprio ? `${c.ganhos} de ${c.niveis.length} ${c.niveis.length === 1 ? "selo" : "selos"}` : `${c.ganhos} ${c.ganhos === 1 ? "selo" : "selos"}`}</p>
-        </div>
-        {prox ? (
-          <div className="mt-4 px-1">
-            <p className="font-revista leading-tight" style={{ fontSize: 24 }}>{prox.falta || prox.como}</p>
-            <p className="mt-1 text-[13px] opacity-80">para ganhar <b>{prox.nome}</b></p>
-            {prox.contagem && prox.alvo > 1 ? <>
-              <span aria-hidden className="mt-3 block h-2 overflow-hidden rounded-full bg-linha"><span className="block h-full rounded-full bg-bordo" style={{ width: `${Math.min(100, Math.round(100 * prox.valor / prox.alvo))}%` }} /></span>
-              <p className="mt-1.5 text-[12px] opacity-80">{prox.contagem}</p>
-            </> : null}
+    <div className="fixed inset-0 z-[80] grid place-items-center bg-[#2B1420]/55 px-6 py-[max(24px,env(safe-area-inset-top))]" onClick={(e) => e.target === e.currentTarget && fechar()}>
+      <section ref={caixa} role="dialog" aria-modal="true" aria-label={c.titulo} className={`${css.carta} relative max-h-full w-full max-w-[340px] overflow-y-auto overscroll-contain rounded-[30px] bg-creme-quente p-3 text-ameixa shadow-[0_24px_50px_-14px_rgba(0,0,0,.5)]`}>
+        <button type="button" aria-label="fechar" onClick={fechar} className="absolute top-4 right-4 z-10 grid size-10 place-items-center rounded-full bg-white/70 text-[20px] leading-none text-[#38252C]">×</button>
+        {livros ? null : <Figurinha id={c.id} vaga={!c.ganhos} className="w-full rounded-[22px]" />}
+        <div className="px-2 pt-4 pb-2">
+          <div className={`flex items-baseline justify-between gap-3 ${livros ? "pr-12" : ""}`}>
+            <h2 className="min-w-0"><span className="font-revista block text-[26px] leading-[1.1]">{c.titulo}</span></h2>
+            <span className="flex-none text-[13px] text-cinza tabular-nums">{proprio ? `${c.ganhos} de ${total}` : `${c.ganhos} ${c.ganhos === 1 ? "selo" : "selos"}`}</span>
           </div>
-        ) : proprio ? <p className="mt-4 px-1 font-revista" style={{ fontSize: 24 }}>coleção completa ✦</p> : null}
-        {c.id === "tijolo" && (proprio || c.ganhos > 0) && (c.recordistas?.length ?? 0) > 0 ? (
-          <section aria-label="Maior livro concluído" className="mt-4 rounded-2xl border border-linha bg-transparent p-3.5 text-left">
-            <h3 className="text-[15px] font-bold">{c.recordistas!.length > 1 ? "Maiores livros concluídos (empate)" : "Maior livro concluído"}</h3>
-            <p className="mt-1 text-xs opacity-80">É esse tamanho que determina o progresso no Tijolão. Toque no livro para conferir a edição e as páginas.</p>
-            <ul className="mt-2 divide-y divide-current/15">{c.recordistas!.map(l => <li key={l.id}><LivroContabilizado livro={l} fechar={fechar} recorde /></li>)}</ul>
-          </section>
-        ) : null}
-        <ul className="mt-4 divide-y divide-dashed divide-current/25 px-1">
-          {c.niveis.map((n, i) => (!proprio && !n.ganho) ? null : (
-            <li key={n.id} className="flex min-h-14 items-center gap-3 py-2.5">
-              <span aria-hidden className={`grid size-8 flex-none place-items-center rounded-full text-[13px] font-semibold tabular-nums ${n.ganho ? "bg-bordo text-creme" : "border border-dashed border-cinza/60 text-cinza"}`}>{n.ganho ? "✓" : i + 1}</span>
-              <span className="min-w-0 flex-1">
-                <span className="block text-[14px] leading-tight font-semibold">{n.nome}</span>
-                <span className="mt-0.5 block text-[12px] leading-snug opacity-75">{n.como}</span>
-              </span>
-              {n.ganho ? (n.registradoEm ? <span className="flex-none text-[12px] opacity-75">{dataCurta(n.registradoEm)}</span> : null)
-                : n.id === prox?.id ? <span className="flex-none rounded-full bg-bordo px-2.5 py-1 text-[11px] font-semibold text-creme">próximo</span> : null}
-            </li>
-          ))}
-        </ul>
-        <LivrosDoSelo key={c.id} c={c} proprio={proprio} fechar={fechar} />
-        {proprio && c.ganhos ? <button type="button" disabled={enviando} onClick={compartilhar} className="mt-4 min-h-12 w-full rounded-full bg-bordo text-[14px] font-semibold text-creme disabled:opacity-60">compartilhar conquista</button> : null}
+          {livros ? (
+            <div className="mt-2">
+              {c.id === "tijolo" && (c.recordistas?.length ?? 0) > 0 ? (
+                <section aria-label="Maior livro concluído" className="mt-3">
+                  <h3 className="text-[14px] font-semibold">{c.recordistas!.length > 1 ? "seus maiores livros (empate)" : "seu maior livro"}</h3>
+                  <ul>{c.recordistas!.map((l) => <li key={l.id}><LivroContabilizado livro={l} fechar={fechar} recorde /></li>)}</ul>
+                </section>
+              ) : null}
+              <LivrosDoSelo key={c.id} c={c} proprio={proprio} fechar={fechar} />
+            </div>
+          ) : (
+            <>
+              {proprio && total > 1 ? <span aria-hidden className="mt-3.5 flex gap-1">{c.niveis.map((n) => <i key={n.id} className={`h-[7px] flex-1 rounded-full ${n.ganho ? "bg-bordo" : "bg-linha"}`} />)}</span> : null}
+              <p className="mt-3 text-[15px] leading-snug">
+                {prox ? (prox.falta ? <><b className="text-bordo">{prox.falta}</b> para ganhar <b>{prox.nome}</b></> : <>{prox.como} para ganhar <b>{prox.nome}</b></>)
+                  : proprio ? <>você ganhou todos ✦ o último foi <b>{c.nome}</b></> : <b>{c.nome}</b>}
+              </p>
+            </>
+          )}
+          <div className="mt-4 flex gap-2">
+            <button type="button" onClick={() => setLivros((v) => !v)} className="min-h-12 flex-1 rounded-full bg-papel text-[14px] font-semibold text-ameixa">{livros ? "‹ voltar" : SEM_LIVROS.has(c.id) ? "como ganhar" : "ver livros"}</button>
+            {proprio && c.ganhos ? <button type="button" data-foco disabled={enviando} onClick={() => void compartilhar()} className="min-h-12 flex-1 rounded-full bg-bordo text-[14px] font-semibold text-creme disabled:opacity-60">{enviando ? "preparando…" : "compartilhar"}</button> : null}
+          </div>
+        </div>
       </section>
     </div>,
     document.body,
@@ -305,26 +280,22 @@ function ColecaoMural({ itens, abrir }: { itens: Serie[]; abrir: (id: string) =>
   }
   return (
     <section>
-      <h2 className="font-revista leading-none text-ameixa" style={{ fontSize: 30 }}>meu <em className="font-normal text-bordo">mural</em></h2>
-      <div className="mt-3 overflow-hidden rounded-[22px] border border-linha bg-creme-quente">
-        <div className="bg-[#711427] px-5 py-4 text-[#F8F4EE]">
-          <p className="font-revista leading-none tabular-nums" style={{ fontSize: 46 }}>{ganhos}<span className="ml-1.5 text-[16px] opacity-75">de {total} selos</span></p>
-          <span aria-hidden className="mt-3 block h-1.5 overflow-hidden rounded-full bg-white/20"><span className="block h-full rounded-full bg-[#FBDB91]" style={{ width: `${total ? (100 * ganhos) / total : 0}%` }} /></span>
-          {noMes ? <p className="mt-2 text-[12px] opacity-85">{noMes} {noMes === 1 ? "novo" : "novos"} este mês</p> : null}
-        </div>
-        {perto ? (
-          <button type="button" onClick={() => abrir(perto.id)} className="flex min-h-16 w-full items-center gap-3 px-4 py-2.5 text-left">
-            <span className="w-[48px] flex-none text-cinza"><Figurinha id={perto.id} vaga={!perto.ganhos} className="w-full rounded-[18%]" /></span>
-            <span className="min-w-0 flex-1">
-              <span className="block text-[12px] font-semibold text-bordo">próximo selo · {perto.titulo}</span>
-              <span className="block text-[14px] leading-snug text-ameixa">{perto.proxima!.falta}</span>
-            </span>
-            <span aria-hidden className="text-bordo">›</span>
-          </button>
-        ) : null}
-      </div>
-      <p className="mt-4 mb-2 text-[13px] text-cinza">as figurinhas se colam sozinhas conforme você lê.</p>
+      <h2><span className="font-revista text-[30px] leading-none text-ameixa">meu <em className="text-bordo">mural</em></span></h2>
+      <p className="mt-3 mb-4 flex items-end gap-2.5">
+        <span className="font-revista text-[64px] leading-[.85] text-bordo tabular-nums">{ganhos}</span>
+        <span className="text-[13px] leading-[1.35] text-cinza">{ganhos === 1 ? "selo ganho" : "selos ganhos"}{noMes ? `, ${noMes} este mês` : ""}<br />{total - ganhos ? `${total - ganhos} esperando você` : "mural completo ✦"}</span>
+      </p>
       <Mural grupos={grupos} abrir={abrir} proprio dono={dono} />
+      {perto ? (
+        <button type="button" onClick={() => abrir(perto.id)} className="mt-4 flex min-h-[72px] w-full items-center gap-3 rounded-[22px] bg-papel p-2 pr-4 text-left">
+          <Figurinha id={perto.id} className="w-14 flex-none rounded-[16px]" />
+          <span className="min-w-0 flex-1">
+            <span className="block text-[12px] font-semibold text-bordo">falta pouco · {perto.titulo}</span>
+            <span className="block text-[14px] leading-snug text-ameixa">{perto.proxima!.falta}</span>
+          </span>
+          <span aria-hidden className="text-bordo">›</span>
+        </button>
+      ) : null}
       {ganhos ? <button type="button" disabled={preparando} onClick={() => void compartilhar()} className="mt-4 min-h-12 w-full rounded-full border border-bordo text-[14px] font-semibold text-bordo disabled:opacity-60">{preparando ? "preparando…" : "compartilhar meu mural"}</button> : null}
       {aviso ? <p role="status" className="mt-2 text-xs text-bordo">{aviso}</p> : null}
       {/* os selos ganhos, fora da vista, só para virar imagem */}
@@ -355,108 +326,55 @@ function familia(classe: string, reserva: string) {
   el.remove();
   return f;
 }
-const carregar = (src: string) =>
-  new Promise<HTMLImageElement>((ok, erro) => {
-    const im = new Image();
-    im.onload = () => ok(im);
-    im.onerror = erro;
-    im.src = src;
-  });
-
 /** a imagem para os stories: fundo bordô, o selo, o nome e a marca */
-async function imagemDoSelo(svg: SVGSVGElement, c: Festa, rotulo = "NOVA CONQUISTA"): Promise<Blob> {
-  const W = 1080, H = 1920;
-  const cv = document.createElement("canvas");
-  cv.width = W;
-  cv.height = H;
-  const ctx = cv.getContext("2d")!;
-  await document.fonts?.ready;
-  const revista = familia("font-revista", "Georgia, serif");
-  const sans = familia("font-sans", "system-ui, sans-serif");
-  const copia = svg.cloneNode(true) as SVGSVGElement;
-  copia.setAttribute("xmlns", "http://www.w3.org/2000/svg");
-  copia.setAttribute("width", "640");
-  copia.setAttribute("height", "640");
-  const [selo, marca] = await Promise.all([
-    carregar(`data:image/svg+xml,${encodeURIComponent(new XMLSerializer().serializeToString(copia))}`),
-    carregar("/brand/wordmark-creme.png"),
-  ]);
-  ctx.fillStyle = "#75132c";
-  ctx.fillRect(0, 0, W, H);
-  ctx.textAlign = "center";
-  ctx.fillStyle = "#f1dfa0";
-  ctx.font = `600 34px ${sans}`;
-  ctx.letterSpacing = "6px";
-  ctx.fillText(rotulo, W / 2, 420);
-  ctx.letterSpacing = "0px";
-  ctx.shadowColor = "rgba(0,0,0,.35)";
-  ctx.shadowBlur = 60;
-  ctx.shadowOffsetY = 30;
-  ctx.drawImage(selo, (W - 640) / 2, 500, 640, 640);
-  ctx.shadowColor = "transparent";
-  ctx.fillStyle = "#f6f0e5";
-  ctx.font = `400 96px ${revista}`;
-  ctx.fillText(c.nome, W / 2, 1290, W - 120);
-  ctx.font = `400 40px ${sans}`;
-  // a frase em até duas linhas
-  const palavras = c.frase.split(" ");
-  const linhas: string[] = [""];
-  for (const p of palavras) {
-    const t = `${linhas.at(-1)} ${p}`.trim();
-    if (ctx.measureText(t).width > W - 200 && linhas.at(-1)) linhas.push(p);
-    else linhas[linhas.length - 1] = t;
-  }
-  linhas.slice(0, 3).forEach((l, i) => ctx.fillText(l, W / 2, 1380 + i * 56));
-  const lm = 230;
-  ctx.drawImage(marca, (W - lm) / 2, H - 150 - (lm * marca.height) / marca.width, lm, (lm * marca.height) / marca.width);
-  return new Promise((ok, erro) => cv.toBlob((b) => (b ? ok(b) : erro(new Error("sem imagem"))), "image/png"));
-}
+const POR_EXTENSO = ["", "um selo", "dois selos", "três selos", "quatro selos", "cinco selos"];
 
 function NovaConquista({ c, fechar }: { c: Festa; fechar: () => void }) {
-  const [selecionada, setSelecionada] = useState(0);
-  const seloAtual = c.itens?.[selecionada] ?? c;
-  const ref = useRef<HTMLDivElement>(null);
-  const [enviando, setEnviando] = useState(false);
   const caixa = useRef<HTMLDivElement>(null);
+  const [enviando, setEnviando] = useState(false);
   useFocoFesta(true, fechar, caixa);
+  const varios = c.selos.length > 1;
+  const leque = c.selos.slice(0, 3);
+  const nomes = c.selos.map((x) => x.nome);
+  const lista = nomes.length > 3 ? `${nomes.slice(0, 2).join(", ")} e mais ${nomes.length - 2}` : nomes.length > 1 ? `${nomes.slice(0, -1).join(", ")} e ${nomes.at(-1)}` : nomes[0];
+  const titulo = varios ? POR_EXTENSO[c.selos.length] ?? `${c.selos.length} selos` : lista;
+  const detalhe = varios ? lista : `por ${c.selos[0].como}`;
   async function compartilhar() {
-    const svg = ref.current?.querySelector("svg");
-    if (!svg) return;
+    const figurinhas = [...(caixa.current?.querySelectorAll<SVGSVGElement>("svg[viewBox='0 0 100 100']") ?? [])];
+    if (!figurinhas.length) return;
     setEnviando(true);
     try {
-      const blob = await imagemDoSelo(svg, seloAtual);
-      const arquivo = new File([blob], `conquista-${seloAtual.id}.png`, { type: "image/png" });
-      if (navigator.canShare?.({ files: [arquivo] })) {
-        try { await navigator.share({ files: [arquivo], title: seloAtual.nome }); return; } catch (e) { if ((e as Error).name === "AbortError") return; }
-      }
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = arquivo.name;
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(url), 2000);
-    } finally {
-      setEnviando(false);
+      await enviarImagem(await imagemDosSelos(figurinhas, varios ? `ganhei ${titulo}` : titulo, detalhe, familia("font-revista", "Georgia, serif"), familia("font-sans", "system-ui, sans-serif")), "bookside-conquista.png");
+    } catch {
+      /* não deu para montar a imagem: a tela continua aberta */
     }
+    setEnviando(false);
   }
+  const lado = leque.length === 1 ? 210 : leque.length === 2 ? 168 : 142;
   return createPortal(
-    <div className={`${festaCss.fundo} celebra-fundo`} style={{ zIndex: 95 }} onClick={(e) => e.target === e.currentTarget && fechar()}>
-      <div ref={caixa} role="dialog" aria-modal="true" aria-label={`nova conquista: ${c.nome}`} className={`${festaCss.cartao} celebra-cartao`}>
-        <FecharFesta fechar={fechar} />
-        <div className="flex items-center justify-center py-2">
-          <div ref={ref} className="shrink-0 motion-safe:animate-[selo-chega_.6s_cubic-bezier(.2,1.4,.4,1)]"><Figurinha id={seloAtual.id} className="w-[120px]" /></div>
+    <div ref={caixa} role="dialog" aria-modal="true" aria-label={`você ganhou ${titulo}`} className={`${css.festa} fixed inset-0 z-[95] flex flex-col overflow-y-auto overflow-x-hidden bg-creme text-center text-ameixa`}>
+      <span aria-hidden className={`${css.clarao} pointer-events-none absolute top-[4%] left-1/2 -ml-[280px] size-[560px] rounded-full`} />
+      <div className="relative m-auto w-full max-w-[420px] px-6 py-10">
+        <div className="flex items-center justify-center" style={{ height: lado + 40 }}>
+          {leque.map((x, i) => {
+            const p = i - (leque.length - 1) / 2;
+            return (
+              <span key={x.id + i} className="relative" style={{ marginLeft: i ? -lado * 0.3 : 0, zIndex: leque.length - i, transform: `translateY(${Math.abs(p) * 10}px) rotate(${leque.length === 1 ? -4 : p * 14}deg)` }}>
+                <span className={`${css.leque} block rounded-[24%] bg-white p-[6px] shadow-[0_12px_26px_rgba(60,20,30,.25)]`} style={{ animationDelay: `${120 + i * 130}ms` }}>
+                  <span className="block overflow-hidden rounded-[22%]" style={{ width: lado, height: lado }}><Figurinha id={x.id} className="size-full" /></span>
+                </span>
+              </span>
+            );
+          })}
         </div>
-        <h2 className={festaCss.titulo}>{c.itens?.length ? c.nome : seloAtual.momento === "sequencia" ? "sequência de leitura!" : "nova conquista!"}</h2>
-        <div className={festaCss.painel}><p className="text-base font-bold">{seloAtual.nome}</p><p className={festaCss.detalhe}>{seloAtual.frase}</p></div>
-        {c.itens?.length ? <div className={festaCss.seloscards} aria-label="Selos conquistados">
-          {c.itens.map((item,i) => <button type="button" key={i} aria-pressed={selecionada === i} onClick={() => setSelecionada(i)}><Figurinha id={item.id} className="w-[46px]" /><span>{item.nome}</span></button>)}
-        </div> : null}
-        {c.proxima ? <p className={festaCss.detalhe}>Próximo nível: {c.proxima}</p> : null}
-        <div className={festaCss.acoes}>
-          <button type="button" data-foco onClick={compartilhar} disabled={enviando} className={festaCss.primario}>{enviando ? "Preparando a imagem" : "compartilhar selo"}</button>
-          <Link href="/perfil?aba=conquistas" onClick={fechar} className={festaCss.secundario}>ver minhas conquistas</Link>
-          <button type="button" onClick={fechar} className={festaCss.terciario}>continuar</button>
+        <div className={css.texto}>
+          <h2 className="mt-9"><span className="font-revista block text-[40px] leading-[1.06] text-ameixa">você ganhou<em className="block text-bordo">{titulo}</em></span></h2>
+          <p className="mx-auto mt-3.5 max-w-[320px] text-[15px] leading-snug text-cinza">{detalhe}</p>
         </div>
+      </div>
+      <div className="relative mx-auto w-full max-w-[420px] px-6 pb-[max(18px,env(safe-area-inset-bottom))]">
+        <button type="button" data-foco onClick={fechar} className="min-h-[52px] w-full rounded-full bg-bordo text-[15px] font-semibold text-creme">continuar</button>
+        <button type="button" onClick={() => void compartilhar()} disabled={enviando} className="mt-1 min-h-12 w-full text-[15px] font-semibold text-bordo disabled:opacity-60">{enviando ? "preparando…" : "compartilhar"}</button>
       </div>
     </div>, document.body,
   );
@@ -489,18 +407,16 @@ async function concluirDesafios() {
   } catch {}
 }
 
-type Festa = { /** a série do selo, que escolhe a figurinha */ id: string; momento: MomentoMascote; nivel: number; nome: string; frase: string; proxima?: string; itens?: Omit<Festa, "itens">[] };
+/** os selos que acabaram de chegar: a série escolhe a figurinha */
+type Festa = { selos: { id: string; nome: string; como: string }[] };
 
 /** um selo vira uma comemoração; vários de uma vez, uma só */
 function festaDe(novos: SeloGuardado[], series: Serie[]): Festa | null {
-  const achar = (s: SeloGuardado) => series.find((c) => c.niveis.some((n) => n.id === s.id));
-  const c = novos[0] && achar(novos[0]);
-  if (!c) return null;
-  // o mascote segue o assunto do selo, não o desenho da medalha
-  const momento: MomentoMascote = c.id === "sequencia" ? "sequencia" : c.id.startsWith("meta-") ? "meta" : "conquista";
-  if (novos.length > 1)
-    return { id: c.id, momento, nivel: c.ganhos, nome: `${novos.length} selos novos`, frase: "", itens: novos.flatMap((s) => { const serie = achar(s); return serie ? [{ id: serie.id, momento: serie.id === "sequencia" ? "sequencia" : serie.id.startsWith("meta-") ? "meta" : "conquista", nivel: Math.max(1, serie.niveis.findIndex((n) => n.id === s.id) + 1), nome: s.nome, frase: `Um selo novo em ${serie.titulo}.` }] : []; }) };
-  return { id: c.id, momento, nivel: c.ganhos, nome: novos[0].nome, frase: `Um selo novo em ${c.titulo}.`, proxima: c.proxima?.nome };
+  const selos = novos.flatMap((s) => {
+    const serie = series.find((c) => c.niveis.some((n) => n.id === s.id));
+    return serie ? [{ id: serie.id, nome: s.nome, como: serie.niveis.find((n) => n.id === s.id)!.como }] : [];
+  });
+  return selos.length ? { selos } : null;
 }
 
 /**
