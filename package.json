@@ -17,6 +17,7 @@
     "react": "19.1.10",
     "react-dom": "19.1.10",
     "react-simple-maps": "^5.0.5",
+    "web-push": "^3.6.7",
     "zustand": "^5.0.8"
   },
   "devDependencies": {
@@ -26,6 +27,7 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@types/web-push": "^3.6.4",
     "eslint": "^9",
     "eslint-config-next": "15.5.29",
     "playwright-core": "^1.65.2",

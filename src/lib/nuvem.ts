@@ -1,5 +1,6 @@
 "use client";
 
+import { desligarAvisos } from "@/lib/avisos";
 import { esquecerGuardados } from "@/lib/estantes-publicas";
 import { semEmbutidas, temEmbutida } from "@/lib/armazenamento";
 import type { User } from "@supabase/supabase-js";
@@ -408,6 +409,8 @@ function limparSessaoLocal() {
 /** Sair normalmente encerra só a sessão deste aparelho. A exclusão da conta pede todas. */
 export async function sairDaConta(escopo: "local" | "global" = "local") {
   if (supabase) {
+    // quem saiu deste aparelho não deve continuar recebendo os avisos dele
+    await Promise.race([desligarAvisos().catch(() => {}), new Promise((r) => setTimeout(r, 1500))]);
     const { error } = await supabase.auth.signOut({ scope: escopo });
     if (error) {
       useNuvem.setState({ estado: "erro", erro: "não conseguimos encerrar sua sessão agora." });

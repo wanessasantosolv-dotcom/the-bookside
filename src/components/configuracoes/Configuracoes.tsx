@@ -1,5 +1,6 @@
 "use client";
 
+import { Avisos } from "@/components/configuracoes/Avisos";
 import { PreferenciaAnalytics } from "@/components/configuracoes/PreferenciaAnalytics";
 import { Carregamento } from "@/components/ui/EstadoVisual";
 import { Titulo } from "@/components/ui/Titulo";
@@ -206,6 +207,12 @@ function AppCelular() {
         <Titulo>app no celular</Titulo>
         <div className="mt-3">
           <InstalarApp />
+        </div>
+      </section>
+      <section>
+        <Titulo>notificações</Titulo>
+        <div className="mt-3">
+          <Avisos />
         </div>
       </section>
       <button
