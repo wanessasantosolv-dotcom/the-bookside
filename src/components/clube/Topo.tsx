@@ -80,11 +80,28 @@ export function TopoDoClube() {
     { href: `${base}/escolhas`, nome: "escolhas", ativa: /^\/escolhas(\/|$)/.test(resto) },
     { href: `${base}/jornada`, nome: "clube", ativa: /\/(jornada|conquistas|pessoas|ranking|ano)(\/|$)/.test(resto) },
   ];
+  // o topo grande é só da leitura; nas outras abas ele encolhe para o conteúdo aparecer logo
+  const compacto = !abas[0].ativa;
   const canto = "grid size-9 flex-none place-items-center rounded-full text-[20px] leading-none text-bordo";
   const atalho = "inline-flex min-h-9 items-center gap-1.5 text-[13px] font-semibold text-ameixa";
   return (
     <header>
-      <div className="px-4 pt-2 lg:px-0 lg:pt-0">
+      {compacto ? (
+        <div className="px-4 pt-2 lg:hidden">
+          <div className="flex min-h-[60px] items-center gap-2.5 rounded-[20px] bg-[var(--club-claro,var(--color-rosa-claro))] px-2 py-2 text-ameixa">
+            <Link href="/juntos" aria-label="Voltar para seus clubes" className={canto}>←</Link>
+            <FotoDoClube tamanho={40} />
+            <div className="min-w-0 flex-1">
+              <h1 className="nome-do-clube truncate text-[16px] leading-tight">{clube.nome}</h1>
+              <button type="button" aria-haspopup="dialog" onClick={() => setVendoMembros(true)} className="flex min-h-6 items-center text-[12px] opacity-80">
+                {membros.length} {membros.length === 1 ? "membro" : "membros"}
+              </button>
+            </div>
+            <Link href={`${base}/ajustes`} aria-label="Ajustes do clube" className={canto}>⋯</Link>
+          </div>
+        </div>
+      ) : null}
+      <div className={`px-4 pt-2 lg:block lg:px-0 lg:pt-0 ${compacto ? "hidden" : ""}`}>
         <div className="relative rounded-[24px] bg-[var(--club-claro,var(--color-rosa-claro))] px-4 pt-2 pb-4 text-ameixa lg:flex lg:items-center lg:gap-5 lg:px-6 lg:py-5">
           <div className="flex items-center justify-between lg:hidden">
             <Link href="/juntos" aria-label="Voltar para seus clubes" className={`${canto} -ml-2`}>←</Link>
