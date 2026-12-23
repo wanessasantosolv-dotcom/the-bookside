@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { useHidratado } from "@/components/PerfilHidratacao";
 import { prepararAnoAtual } from "@/lib/anos-de-publicacao";
@@ -19,12 +19,18 @@ export function FaixaImportacao() {
   const fecharAviso = useImportacao((s) => s.fecharAviso);
   const email = usePerfil((s) => s.email);
   const caminho = usePathname();
+  const roteador = useRouter();
   const minha = !!imp && !!imp.dono && imp.dono === email;
   const importando = minha && imp!.situacao === "importando";
 
   useEffect(() => {
     if (hidratado && importando) void executarFila();
   }, [hidratado, importando]);
+
+  // deixa a tela de andamento já carregada: o toque na faixa abre na hora, sem esperar a rede ocupada pela busca
+  useEffect(() => {
+    if (hidratado && importando) roteador.prefetch("/estantes/importar");
+  }, [hidratado, importando, roteador]);
 
   // terminou de importar: já deixa o ano pronto em segundo plano, para a retrospectiva abrir completa
   const concluida = minha && imp!.situacao === "concluida";
