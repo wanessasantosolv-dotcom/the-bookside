@@ -1,5 +1,6 @@
 "use client";
 
+import { maisParecido, sugestaoDaWikipedia } from "@/lib/digitacao";
 import { useEffect, useState } from "react";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
@@ -1198,6 +1199,22 @@ export async function buscaDoApp(
     }));
     signal?.throwIfAborted();
     originais = buscas.flatMap((b) => b.status === "fulfilled" ? b.value : []);
+  }
+  // nada com esse título: pode ser erro de digitação
+  if (!identificadorDeBusca(termo) && termo.trim().length >= 4 && !bons && !originais.length) {
+    const conhecidos = [
+      ...TITULOS_CONHECIDOS.map((t) => t.pt),
+      ...sugestoesDeLivros.map((l) => l.titulo),
+      ...usePerfil.getState().livros.map((l) => l.titulo),
+      ...livros.map((l) => l.titulo),
+    ];
+    const certo = maisParecido(termo, conhecidos) || (await sugestaoDaWikipedia(termo, signal).catch(() => ""));
+    signal?.throwIfAborted();
+    if (certo) {
+      const achados = await buscarLivros(certo, signal).catch(() => []);
+      signal?.throwIfAborted();
+      originais = achados.filter((l) => semAcento(l.titulo).includes(semAcento(certo).replace(/^(o|a|os|as) /, "")));
+    }
   }
   const resultado = organizar(juntarPessoal(livros), termo, reunirEdicoes(originais, qualidadeDaEdicao));
   lembrar(resultado);
