@@ -18,10 +18,11 @@ import { SelosFoco, historicoFoco, resumoFoco } from "@/components/foco/Experien
 import { useSomFoco, SONS, type SomFoco } from "@/components/foco/useSomFoco";
 import { sincronizarProgressoNosClubes } from "@/lib/clubes";
 import { sincronizarProgressoNosCoreads } from "@/lib/lerjunto";
-import { conferirSino, desligarSino, ligarSino } from "@/components/foco/sinoFim";
+import { conferirSino, desligarSino, ligarSino, prepararSinoLeve, tocarSinoLeve } from "@/components/foco/sinoFim";
 import { tituloLimpo } from "@/lib/titulo-limpo";
 
 const CHAVE = "bookside-foco";
+const CHAVE_AVISO = "bookside-foco-aviso";
 const VARS_NOITE = {"--fc-texto":"#fdf0e8","--fc-acento":"#f1dfa0","--fc-suave":"#cdb3ad","--fc-vel":"rgba(255,255,255,.07)","--fc-lin":"rgba(255,255,255,.1)","--fc-lin2":"rgba(255,255,255,.3)","--fc-card":"#7a1d38","--fc-bg":"#681028","--fc-button":"#F1DFA0","--fc-on-button":"#3b0716","--fc-chip":"#8b2c48"};
 const VARS_DIA = {"--fc-texto":"#38252c","--fc-acento":"#75132c","--fc-suave":"#7d6a6e","--fc-vel":"rgba(117,19,44,.08)","--fc-lin":"rgba(56,37,44,.14)","--fc-lin2":"rgba(56,37,44,.35)","--fc-card":"#fffaf2","--fc-bg":"#fbf0e3","--fc-button":"#75132C","--fc-on-button":"#F6F0E5","--fc-chip":"#F1DFA0"};
 type Sessao = { livroId:string; desde:number|null; acumulado:number; meta:number; paginaInicial?:number; inicio?:number; som?:SomFoco };
@@ -60,6 +61,9 @@ function Foco({conta}:{conta:string}){
   const [resultado,setResultado]=useState<{minutos:number;titulo:string;paginas?:number;id:string;selos:string[];dias:number;estrela:boolean}|null>(null);
   const [controles,setControles]=useState(true),[,setTique]=useState(0);
   const salvando=useRef(false),avisou=useRef(false);
+  const [avisar,setAvisar]=useState(()=>{try{return localStorage.getItem(CHAVE_AVISO)!=="nao";}catch{return true;}});
+  const trocarAviso=()=>{setAvisar(!avisar);try{localStorage.setItem(CHAVE_AVISO,avisar?"nao":"sim");}catch{}};
+  const marcarSino=(segundos:number)=>{if(avisar)ligarSino(segundos);else{desligarSino();prepararSinoLeve();}};
   const livro=livros.find(l=>l.id===sessao?.livroId)??(!sessao?(lendo.find(l=>l.id===livroId)??lendo[0]):undefined);
   const ms=sessao?decorrido(sessao):0, alvo=(sessao?.meta??meta)*60000, chegou=!!sessao&&alvo>0&&ms>=alvo;
   const registros=historicoFoco(livros), resumo=resumoFoco(registros);
@@ -83,15 +87,15 @@ function Foco({conta}:{conta:string}){
     window.addEventListener("storage",outraAba);
     return()=>{document.removeEventListener("visibilitychange",visibilidade);window.removeEventListener("focus",retomar);window.removeEventListener("storage",outraAba);};
   },[chave]);
-  useEffect(()=>{if(chegou&&sessao?.desde&&!avisou.current){avisou.current=true;navigator.vibrate?.([120,80,120]);}},[chegou,sessao?.desde]);
+  useEffect(()=>{if(chegou&&sessao?.desde&&!avisou.current){avisou.current=true;navigator.vibrate?.([120,80,120]);if(!avisar)tocarSinoLeve();}},[chegou,sessao?.desde,avisar]);
   // o sino já vai marcado desde o "começar"; aqui só se confere se ele continua de pé
   useEffect(()=>{
-    if(!sessao?.desde||alvo<=0)return;
+    if(!sessao?.desde||alvo<=0||!avisar)return;
     const conferir=()=>{const resta=alvo-decorrido(sessao);if(document.visibilityState==="visible"&&resta>0)conferirSino(resta/1000);};
     document.addEventListener("visibilitychange",conferir);
     document.addEventListener("click",conferir);
     return()=>{document.removeEventListener("visibilitychange",conferir);document.removeEventListener("click",conferir);};
-  },[sessao,alvo]);
+  },[sessao,alvo,avisar]);
   // enquanto o relógio corre, a tela não apaga sozinha
   useEffect(()=>{
     if(!sessao?.desde)return;
@@ -106,10 +110,10 @@ function Foco({conta}:{conta:string}){
     return()=>{fim=true;document.removeEventListener("visibilitychange",manter);void trava?.release().catch(()=>{});};
   },[sessao?.desde]);
   function mudar(s:Sessao|null){sessaoAtual.current=s;gravar(chave,s);setSessao(s);}
-  function iniciar(){if(!livro)return;if(meta>0)ligarSino(meta*60);else desligarSino();tocarSom(som);const agora=Date.now();salvando.current=false;avisou.current=false;setControles(true);setResultado(null);mudar({livroId:livro.id,desde:agora,inicio:agora,acumulado:0,meta,paginaInicial:livro.paginaAtual,som});}
+  function iniciar(){if(!livro)return;if(meta>0)marcarSino(meta*60);else desligarSino();tocarSom(som);const agora=Date.now();salvando.current=false;avisou.current=false;setControles(true);setResultado(null);mudar({livroId:livro.id,desde:agora,inicio:agora,acumulado:0,meta,paginaInicial:livro.paginaAtual,som});}
   function pausar(){const atual=sessaoAtual.current;if(atual?.desde){desligarSino();mudar(congelar(atual));tocarSom("silencio");}}
-  function continuar(){const atual=sessaoAtual.current;if(atual&&!atual.desde){const resta=atual.meta*60-atual.acumulado/1000;if(resta>0)ligarSino(resta);tocarSom(som);mudar({...atual,desde:Date.now()});}}
-  function maisTempo(){if(sessao&&sessao.meta>0){avisou.current=false;const nova=Math.max(sessao.meta,Math.ceil(ms/60000))+5;if(sessao.desde)ligarSino(nova*60-ms/1000);mudar({...sessao,meta:nova});}}
+  function continuar(){const atual=sessaoAtual.current;if(atual&&!atual.desde){const resta=atual.meta*60-atual.acumulado/1000;if(resta>0)marcarSino(resta);tocarSom(som);mudar({...atual,desde:Date.now()});}}
+  function maisTempo(){if(sessao&&sessao.meta>0){avisou.current=false;const nova=Math.max(sessao.meta,Math.ceil(ms/60000))+5;if(sessao.desde)marcarSino(nova*60-ms/1000);mudar({...sessao,meta:nova});}}
   function escolherSom(v:SomFoco){if(!sessao||sessao.desde)tocarSom(v);setSom(v);if(sessao)mudar({...sessao,som:v});}
   function finalizar(){pausar();setControles(true);setTerminando(true);}
   function descartar(){desligarSino();mudar(null);setTerminando(false);setValor("");}
@@ -170,7 +174,7 @@ function Foco({conta}:{conta:string}){
           :fase==="terminar"?<h2 className={titulo}>{curta?"menos de um minuto":<>mais um capítulo <em className="text-[var(--fc-acento)]">do dia.</em></>}</h2>
           :<h2 className={titulo}>tempo bem <em className="text-[var(--fc-acento)]">guardado.</em></h2>}
         </div>
-        <div className={`relative -mx-2 flex flex-1 items-center justify-center overflow-hidden lg:mx-0 lg:[&>div]:!h-[min(66dvh,620px)] ${fase==="lendo"||fase==="pausa"?"[&>div]:!h-[clamp(280px,calc(100dvh-340px),540px)]":"[&>div]:!h-[clamp(200px,calc(100dvh-510px),380px)]"}`}>
+        <div className={`relative -mx-2 flex flex-1 items-center justify-center overflow-hidden lg:mx-0 lg:[&>div]:!h-[min(66dvh,620px)] ${fase==="lendo"||fase==="pausa"?"[&>div]:!h-[clamp(280px,calc(100dvh-340px),540px)]":"[&>div]:!h-[clamp(200px,calc(100dvh-562px),380px)]"}`}>
           <CenaFoco dia={dia} pose={fase==="fim"?"apagado":fase==="pausa"?"cafe":fase==="lendo"||fase==="terminar"?"lendo":"inicio"}/>
         </div>
       </div>
@@ -189,6 +193,10 @@ function Foco({conta}:{conta:string}){
             <div role="radiogroup" aria-label="Tempo da sessão" className="grid grid-cols-4 gap-1.5">{[15,25,45,0].map(m=><button key={m} type="button" role="radio" aria-checked={meta===m} aria-label={m?m+" minutos":"sem limite"} onClick={()=>setMeta(m)} className={`flex h-[57px] min-w-0 flex-col items-center justify-center rounded-[13px] border transition-colors ${meta===m?"border-transparent bg-[var(--fc-chip)] text-[var(--fc-texto)]":"border-[var(--fc-lin)] text-[var(--fc-suave)]"}`}><span className={`text-[26px] ${numeros}`}>{m||"∞"}</span><span className="mt-0.5 text-[10px] font-semibold">{m?"min":"livre"}</span></button>)}</div>
           </div>
           <label className="relative mt-3 flex min-h-11 w-full items-center gap-2.5 rounded-[13px] bg-[var(--fc-vel)] px-3 text-[12px] has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-[var(--fc-acento)]"><Icone d={SOM_ICONE}/><span className="flex-1 font-semibold">som ambiente</span><span className={suave}>{som==="silencio"?"silêncio":SONS.find(x=>x.id===som)?.nome.toLowerCase()}</span><span aria-hidden>⌄</span><select aria-label="Som ambiente" value={som} onClick={destravar} onChange={e=>escolherSom(e.target.value as SomFoco)} className="absolute inset-0 size-full cursor-pointer text-[16px] text-[#272725] opacity-0">{SONS.map(x=><option key={x.id} value={x.id}>{x.id==="silencio"?"silêncio":x.nome.toLowerCase()}</option>)}</select></label>
+          {meta>0?<button type="button" role="switch" aria-checked={avisar} onClick={trocarAviso} className="mt-2 flex min-h-11 w-full items-center gap-2.5 rounded-[13px] bg-[var(--fc-vel)] px-3 text-left text-[12px]">
+            <span className="flex-1 py-1"><span className="block font-semibold">avisar com som no fim</span><span className={`block text-[11px] leading-tight ${suave}`}>{avisar?"pausa a música de outros apps":"só é certo com o foco aberto"}</span></span>
+            <span aria-hidden className={`flex h-6 w-10 flex-none items-center rounded-full p-0.5 transition-colors ${avisar?"justify-end bg-[var(--fc-button)]":"justify-start bg-[var(--fc-lin2)]"}`}><span className="size-5 rounded-full bg-[var(--fc-card)]"/></span>
+          </button>:null}
           <button type="button" onClick={iniciar} className={cheio+" mt-3"}>começar a ler</button>
         </div>:<div className={`relative z-10 w-full flex-none p-5 text-center ${cartao}`}><p className={`mb-4 text-[14px] ${suave}`}>marque um livro como lendo na estante e volte aqui.</p><Link href="/estantes" className={cheio}>escolher um livro</Link></div>}
 

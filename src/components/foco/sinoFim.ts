@@ -53,3 +53,28 @@ export function desligarSino() {
   if (url) URL.revokeObjectURL(url);
   url = "";
 }
+
+// Com o "avisar com som" desligado: um sino simples, que não interrompe a música de
+// outro app, mas que só é certo com o foco aberto na tela.
+let leve: AudioContext | null = null;
+
+/** Também dentro de um toque. */
+export function prepararSinoLeve() {
+  try {
+    leve ??= new AudioContext();
+    void leve.resume().catch(() => {});
+  } catch {}
+}
+
+export function tocarSinoLeve() {
+  const c = leve;
+  if (!c) return;
+  try {
+    for (let vez = 0; vez < 3; vez++) [659.25, 830.61, 987.77].forEach((hz, n) => {
+      const quando = c.currentTime + vez * 1.6 + n * .28, o = c.createOscillator(), g = c.createGain();
+      o.frequency.value = hz; g.gain.setValueAtTime(0, quando);
+      g.gain.linearRampToValueAtTime(.3, quando + .02); g.gain.exponentialRampToValueAtTime(.001, quando + 1);
+      o.connect(g); g.connect(c.destination); o.start(quando); o.stop(quando + 1.1);
+    });
+  } catch {}
+}
