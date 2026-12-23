@@ -106,6 +106,8 @@ export function estantesDela(p: Perfil, incluirPrivadas = false): EstanteDela[] 
     { id: "lendo", nome: "lendo agora", livros: de("lendo") },
     { id: "lidos", nome: "lidos", livros: de("lido").sort(porDataDeLeitura) },
     { id: "quero-ler", nome: "quero ler", livros: de("quero") },
+    // os que ela marcou como "meu exemplar" e estão em casa (o emprestado fica de fora, como em "meus livros")
+    { id: "exemplares", nome: "exemplares", livros: p.livros.filter((l) => l.possuido && !l.emprestado).sort((a, b) => (b.adicionadoEm ?? "").localeCompare(a.adicionadoEm ?? "")) },
     // só as estantes que ela deixou públicas
     ...(p.estantesProprias ?? [])
       .filter((e) => incluirPrivadas || e.publica)
