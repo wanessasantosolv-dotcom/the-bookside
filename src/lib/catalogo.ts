@@ -581,9 +581,12 @@ function tituloCurto(titulo: string) {
   return titulo.split(/[:(\[]/)[0].trim();
 }
 
+/** O artigo do começo não muda o livro: "A Ciência Médica de House" é "Ciencia Medica de House". */
+const semArtigo = (chave: string) => chave.replace(/^(o|a|os|as) (?=.)/, "");
+
 function titulosCompativeis(a: string, b: string) {
-  const x = chaveTitulo(tituloCurto(a));
-  const y = chaveTitulo(tituloCurto(b));
+  const x = semArtigo(chaveTitulo(tituloCurto(a)));
+  const y = semArtigo(chaveTitulo(tituloCurto(b)));
   return !!x && x === y;
 }
 function autoresCompativeis(a: string | undefined, b: string | undefined) {
