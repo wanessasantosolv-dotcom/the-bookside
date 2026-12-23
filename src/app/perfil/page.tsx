@@ -51,7 +51,7 @@ export default function PerfilPage() {
   }, []);
   const numeros = useConsulta(async () => (eu ? contagemSeguidores(eu) : null), [eu]);
 
-  if (!hidratado) return <AppShell aba="perfil"><Carregamento painel texto="abrindo seu perfil…" /></AppShell>;
+  if (!hidratado) return <AppShell aba="perfil"><Carregamento painel texto="abrindo seu perfil…" forma="perfil" /></AppShell>;
 
   function mudarAba(a: AbaDoPerfil) {
     if (a === "jornada" || a === "estantes") { window.location.assign(a === "jornada" ? "/numeros" : "/estantes"); return; }

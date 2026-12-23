@@ -244,4 +244,4 @@ function Foco({conta}:{conta:string}){
     </div>:null}
   </div>;
 }
-export default function FocoPage(){const hidratado=useHidratado(), conta=usePerfil(s=>s.email)||"visitante";return <AppShell aba="foco" menuCelular={false}>{hidratado?<Suspense fallback={<Carregamento painel texto="abrindo o foco…"/>}><Foco key={conta} conta={conta}/></Suspense>:<Carregamento painel texto="abrindo o foco…"/>}</AppShell>;}
+export default function FocoPage(){const hidratado=useHidratado(), conta=usePerfil(s=>s.email)||"visitante";return <AppShell aba="foco" menuCelular={false}>{hidratado?<Suspense fallback={<Carregamento className="min-h-[60vh]" texto="abrindo o foco…"/>}><Foco key={conta} conta={conta}/></Suspense>:<Carregamento className="min-h-[60vh]" texto="abrindo o foco…"/>}</AppShell>;}

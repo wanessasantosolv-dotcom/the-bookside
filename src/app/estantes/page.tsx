@@ -45,7 +45,7 @@ export default function EstantesPage() {
     if (new URLSearchParams(window.location.search).get("aba") === "listas") router.replace("/listas?ver=suas");
   }, [router]);
 
-  if (!hidratado) return <AppShell aba="estantes" className="casca-estantes"><Carregamento painel texto="abrindo sua biblioteca…"/></AppShell>;
+  if (!hidratado) return <AppShell aba="estantes" className="casca-estantes"><Carregamento painel texto="abrindo sua biblioteca…" forma="estante"/></AppShell>;
 
   const estantes = todasAsEstantes(proprias ?? []);
   const fixa = (id: string) => estantes.find((e) => e.id === id)!;

@@ -170,7 +170,7 @@ export default function StoryPage() {
   return (
     <AppShell aba="perfil">
       {hidratado ? (
-        <Suspense fallback={<Carregamento painel texto="preparando seu story…"/>}>
+        <Suspense fallback={<Carregamento className="min-h-[60vh]" texto="preparando seu story…"/>}>
           <Compartilhar />
         </Suspense>
       ) : null}

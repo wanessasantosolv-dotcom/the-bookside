@@ -66,7 +66,7 @@ export default function AdicionarNaListaPage() {
     return () => clearTimeout(t);
   }, [hidratado, proposta, id]);
 
-  if (!hidratado) return <AppShell aba="estantes"><Carregamento painel texto="abrindo sua biblioteca…"/></AppShell>;
+  if (!hidratado) return <AppShell aba="estantes"><Carregamento painel texto="abrindo sua biblioteca…" forma="estante"/></AppShell>;
   if (!lista) notFound();
 
   const alternar = (l: LivroBusca) =>

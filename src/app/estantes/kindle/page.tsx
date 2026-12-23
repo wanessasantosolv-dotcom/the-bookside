@@ -134,7 +134,7 @@ export default function KindlePage() {
     router.push("/perfil/resenhas");
   }
 
-  if (!hidratado) return <AppShell aba="estantes"><Carregamento painel texto="abrindo suas anotações…"/></AppShell>;
+  if (!hidratado) return <AppShell aba="estantes"><Carregamento painel texto="abrindo suas anotações…" forma="conversa"/></AppShell>;
   const mudar = (i: number, destino: Destino) =>
     setLinhas(
       (ls) => ls && ls.map((l, k) => (k === i ? { ...l, destino } : l)),

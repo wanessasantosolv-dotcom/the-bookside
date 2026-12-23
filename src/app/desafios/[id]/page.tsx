@@ -205,7 +205,7 @@ function Detalhe() {
         <ErroOuFalta erro={consulta.erro} onTentar={consulta.recarregar} />
       </div>
     );
-  if (!consulta.dados) return <Carregamento painel texto="abrindo desafio…" />;
+  if (!consulta.dados) return <Carregamento painel texto="abrindo desafio…" forma="livro" />;
   if (!d)
     return (
       <div className="mx-auto max-w-lg p-6">

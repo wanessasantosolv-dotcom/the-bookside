@@ -3,10 +3,10 @@
 import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
 import { useNuvem } from "@/lib/nuvem";
-import { CartaoEstado, PontosEstado } from "@/components/ui/EstadoVisual";
+import { CartaoEstado } from "@/components/ui/EstadoVisual";
 import { useDepoisDe } from "@/components/Animacao";
 
-/** Carregando: o esqueleto do feed com a frase e os três pontinhos. */
+/** Carregando: o contorno do feed; a frase fica só para o leitor de tela. */
 export function Carregando({
   texto = "trazendo as novidades…",
   linhas = 3,
@@ -35,7 +35,6 @@ export function Carregando({
           </div>
         ))}
       </div>
-      <div aria-hidden className="flex min-h-14 items-center justify-center gap-3 py-3 text-[13px] text-cinza"><span>{texto}</span><PontosEstado/></div>
     </div>
   );
 }

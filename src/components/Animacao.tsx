@@ -14,10 +14,10 @@ export function useDepoisDe(ms: number, ativo = true) {
   return passou;
 }
 
-/** Mantém as variantes de chamada antigas, com uma única linguagem de carregamento. */
+/** Cada tipo cai num dos três carregamentos: estantezinha (entradas), contorno (telas) ou estrela (buscas). */
 export type TipoAnimacao = "livro" | "pilha" | "carimbo" | "marcador" | "fita" | "escrevendo" | "estrelas";
 
-export function Animacao({ titulo, sub, tela = false }: {
+export function Animacao({ tipo, titulo, sub, tela = false }: {
   tipo: TipoAnimacao;
   titulo: string;
   sub?: string;
@@ -27,7 +27,7 @@ export function Animacao({ titulo, sub, tela = false }: {
 }) {
   const visivel = useDepoisDe(350, !tela);
   if (!visivel) return <div aria-hidden className="min-h-[40dvh]" />;
-  return <div className={`flex flex-col items-center justify-center bg-creme px-5 ${tela ? "fixed inset-0 z-50 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]" : "min-h-[40dvh]"}`}>
-    <Carregamento painel texto={titulo} sub={sub} className="!min-h-0 !py-0" />
-  </div>;
+  if (tipo === "livro") return <Carregamento tela texto={titulo} sub={sub} className={tela ? "fixed inset-0 z-50" : ""} />;
+  if (tipo === "escrevendo") return <Carregamento painel forma="conversa" texto={titulo} />;
+  return <Carregamento texto={titulo} sub={sub} className="min-h-[40dvh]" />;
 }

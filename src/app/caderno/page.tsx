@@ -14,7 +14,7 @@ export default function CadernoPage() {
   return (
     <AppShell aba="perfil" imersivo menuCelular={false} style={{ "--topo": "0px", "--altura-menu": "0px" } as CSSProperties}>
       <div className="flex-1 bg-[#e4e1d8]">
-        {!hidratado ? <Carregamento painel texto="abrindo seu caderno…"/> : !email ? <p className="p-6 text-[14px] text-cinza">Entre na sua conta para abrir seu caderno de leitura.</p> : <Caderno />}
+        {!hidratado ? <Carregamento painel texto="abrindo seu caderno…" forma="conversa"/> : !email ? <p className="p-6 text-[14px] text-cinza">Entre na sua conta para abrir seu caderno de leitura.</p> : <Caderno />}
       </div>
     </AppShell>
   );

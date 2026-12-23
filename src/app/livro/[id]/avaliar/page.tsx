@@ -314,7 +314,7 @@ export default function AvaliarPage() {
   const { id } = useParams<{ id: string }>();
   const hidratado = useHidratado();
   const livros = usePerfil((s) => s.livros);
-  if (!hidratado) return <AppShell aba="estantes"><Carregamento painel texto="abrindo sua ficha…"/></AppShell>;
+  if (!hidratado) return <AppShell aba="estantes"><Carregamento painel texto="abrindo sua ficha…" forma="ficha"/></AppShell>;
   const livro = infoDoLivro(id, livros, livroLembrado(id));
   if (!livro) notFound();
   return (

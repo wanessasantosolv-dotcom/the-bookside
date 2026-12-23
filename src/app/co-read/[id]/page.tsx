@@ -175,7 +175,7 @@ function Leitura() {
   }, [id, eu, estadoMinha]);
 
   if (consulta.erro) return <ErroOuFalta erro={consulta.erro} onTentar={consulta.recarregar} />;
-  if (!consulta.dados) return <Carregamento painel texto="abrindo a leitura…"/>;
+  if (!consulta.dados) return <Carregamento painel texto="abrindo a leitura…" forma="livro"/>;
   if (!l || !minha)
     return (
       <div className="flex flex-col items-center py-16 text-center">

@@ -33,5 +33,5 @@ function Publicacao() {
 }
 
 export default function AtividadePage() {
-  return <Suspense fallback={<Carregamento painel texto="abrindo a publicação…"/>}><Publicacao /></Suspense>;
+  return <Suspense fallback={<Carregamento painel texto="abrindo a publicação…" forma="conversa"/>}><Publicacao /></Suspense>;
 }

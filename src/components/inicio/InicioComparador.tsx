@@ -23,7 +23,7 @@ export function InicioComparador({ direcao, comparar }: { direcao: DirecaoInicio
         </nav>
       ) : null}
       {hidratado ? direcao === "vivo" ? <InicioNovo /> : <InicioColecao direcao={direcao} /> : (
-        <Carregamento painel texto="abrindo seu início…"/>
+        <Carregamento painel texto="abrindo seu início…" forma="inicio"/>
       )}
     </AppShell>
   );

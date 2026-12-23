@@ -295,7 +295,7 @@ export default function NovoCoreadPage() {
         <div className="mx-auto w-full max-w-[560px] lg:max-w-[1080px] lg:max-w-none lg:mx-0">
           <Voltar padrao="/co-read" rotulo="ler junto" className="mb-3 -ml-2 flex min-h-11 w-fit items-center px-2 text-[13px] font-semibold text-bordo" />
           <ComConta>
-            <Suspense fallback={<Carregamento painel texto="abrindo nova leitura…"/>}>
+            <Suspense fallback={<Carregamento painel texto="abrindo nova leitura…" forma="ficha"/>}>
               <Criador />
             </Suspense>
           </ComConta>

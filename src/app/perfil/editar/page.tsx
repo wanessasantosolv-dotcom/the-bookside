@@ -415,7 +415,7 @@ function CartaVisivel({ r, mudar }: { r: Rascunho; mudar: (d: Partial<Rascunho>)
 export default function EditarPerfilPage() {
   const hidratado = useHidratado();
   const p = usePerfil();
-  if (!hidratado) return <AppShell aba="perfil"><Carregamento painel texto="abrindo seus dados…"/></AppShell>;
+  if (!hidratado) return <AppShell aba="perfil"><Carregamento painel texto="abrindo seus dados…" forma="ficha"/></AppShell>;
   return (
     <Formulario
       inicial={{

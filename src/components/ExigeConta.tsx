@@ -31,6 +31,6 @@ export function ExigeConta({ children }: { children: ReactNode }) {
   }, [estado, id, onboardingConcluido, pathname, router]);
   if (estado === "erro" && (!id || !nuvemPronta())) return <TelaAviso titulo="não conseguimos abrir sua sessão." texto="confira a conexão e tente novamente. se precisar, entre na sua conta."><Botao onClick={() => window.location.reload()}>tentar de novo</Botao><BotaoLink href="/entrar" variante="contorno">ir para o login</BotaoLink></TelaAviso>;
   // Não monta componentes com os dados antigos enquanto autentica outra conta.
-  if (estado !== "desligada" && (!id || estado === "carregando")) return <Carregamento tela marca texto="abrindo seu perfil…" />;
+  if (estado !== "desligada" && (!id || estado === "carregando")) return <Carregamento tela texto="abrindo seu perfil…" />;
   return <Fragment key={id ?? "local"}>{children}</Fragment>;
 }

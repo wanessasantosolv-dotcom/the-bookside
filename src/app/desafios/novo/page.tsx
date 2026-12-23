@@ -19,7 +19,7 @@ export default function NovoDesafioPage() {
     <AppShell aba="clubes" menuCelular={false}>
       <ComConta>
         <Suspense
-          fallback={<Carregamento painel texto="abrindo novo desafio…" />}
+          fallback={<Carregamento painel texto="abrindo novo desafio…" forma="ficha" />}
         >
           <Novo />
         </Suspense>

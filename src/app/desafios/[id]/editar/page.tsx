@@ -11,7 +11,7 @@ function Editar() {
   const eu = useMeuId();
   const c = useConsulta(() => detalheDesafio(id), [id, eu]);
   if (c.erro) return <ErroOuFalta erro={c.erro} onTentar={c.recarregar} />;
-  if (!c.dados) return <Carregamento painel texto="abrindo edição…" />;
+  if (!c.dados) return <Carregamento painel texto="abrindo edição…" forma="ficha" />;
   const d = c.dados.desafios[0];
   if (!d || d.criado_por !== eu || d.cancelado_em)
     return <p className="p-6">Você não pode editar este desafio.</p>;

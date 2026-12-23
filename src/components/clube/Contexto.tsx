@@ -247,7 +247,7 @@ export function ClubeProvedor({ id, children }: { id: string; children: ReactNod
         </button>
       </div>
     );
-  if (!dados) return <Carregamento painel texto="abrindo o clube…" className="min-h-[60vh]"/>;
+  if (!dados) return <Carregamento painel texto="abrindo o clube…" forma="inicio" className="min-h-[60vh]"/>;
   if (!valor)
     return (
       <div className="px-6 py-16 text-center">

@@ -159,7 +159,7 @@ export default function EstanteAbertaPage() {
     }
   }, []);
 
-  if (!hidratado || excluir === "feito") return <AppShell aba="estantes" className="casca-estantes"><Carregamento painel texto="abrindo a estante…"/></AppShell>;
+  if (!hidratado || excluir === "feito") return <AppShell aba="estantes" className="casca-estantes"><Carregamento painel texto="abrindo a estante…" forma="estante"/></AppShell>;
   // além das estantes, "todos os livros" e "meus favoritos" também abrem aqui
   const etiqueta = { fundo: "#692536", texto: "#F6F0E5" };
   const estante: EstanteInfo | undefined =

@@ -245,6 +245,6 @@ function Escolha({ inicial }: { inicial: string[] }) {
 export default function FavoritosPage() {
   const hidratado = useHidratado();
   const favoritos = usePerfil((s) => s.favoritos);
-  if (!hidratado) return <TelaApp aba="perfil"><Carregamento painel texto="abrindo seus destaques…"/></TelaApp>;
+  if (!hidratado) return <TelaApp aba="perfil"><Carregamento painel texto="abrindo seus destaques…" forma="estante"/></TelaApp>;
   return <Escolha inicial={favoritos ?? []} />;
 }

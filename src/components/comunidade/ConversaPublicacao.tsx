@@ -169,7 +169,7 @@ export function ConversaPublicacao({ id, inline = false, daComunidade = false, r
       />
     );
   const { a, comentarios, pessoas, curtidas } = consulta.dados;
-  if (!inline && !daComunidade && a.tipo === "clube" && a.clube_id) return <Carregamento painel texto="abrindo a conversa do clube…"/>;
+  if (!inline && !daComunidade && a.tipo === "clube" && a.clube_id) return <Carregamento painel texto="abrindo a conversa do clube…" forma="conversa"/>;
   const porId = new Map(comentarios.map(c => [c.id, c]));
   const filhos = new Map<string | null, Comentario[]>();
   for (const c of comentarios) {
