@@ -11,6 +11,7 @@ import { create } from "zustand";
 import { FecharFesta, useFocoFesta } from "@/components/Celebracao";
 import festaCss from "@/components/Celebracao.module.css";
 import { type MomentoMascote } from "@/components/MascoteCelebracao";
+import { arteDoCartao, CapaCarimbos, CartaoCarimbos, corEscura, FilaCarimbos } from "@/components/conquistas/CartaoCarimbos";
 import { SeloConquista } from "@/components/conquistas/SeloConquista";
 import { metasComemoradas, useCelebracao } from "@/lib/celebrar";
 import { agruparSeries, classificarSeries, CATEGORIAS_SELOS, atualizarRegistro, calcularSelosLiterarios, montarSeries, SERIES_NO_PERFIL_ALHEIO, type SeloGuardado, type Serie, type TrilhaId, type LivroDoSelo } from "@/lib/conquistas";
@@ -175,24 +176,23 @@ function Detalhe({ c, fechar, proprio }: { c: Serie; fechar: () => void; proprio
     document.addEventListener("keydown", t);
     return () => document.removeEventListener("keydown", t);
   }, [fechar]);
-  const idx = Math.max(0, Object.keys(CATEGORIAS_SELOS).indexOf(c.categoria));
-  const est = ESTILOS_CARTAO[idx % ESTILOS_CARTAO.length];
+  const arte = arteDoCartao(c.categoria);
+  // a folha é sempre clara: usa a cor mais escura do cartão para o texto
+  const est = { fundo: "#FFFCF8", cor: corEscura(arte) };
   const acab = c.ganhos ? NIVEL_ACABAMENTO[Math.min(c.ganhos, NIVEL_ACABAMENTO.length) - 1] : null;
-  const molduraFolha = idx % 9 === 0 || idx % 9 === 8 ? "border-4 border-double border-b-0" : idx % 9 === 7 ? "border-2 border-dashed border-b-0" : "border border-b-0";
   return createPortal(
     <div className="fixed inset-0 z-[80]">
       <button type="button" aria-label="Fechar" onClick={fechar} className="absolute inset-0 size-full bg-[#27272566]" />
-      <section role="dialog" aria-modal aria-label={c.titulo} className={`absolute inset-x-0 bottom-0 mx-auto max-h-[88dvh] max-w-[480px] overflow-y-auto rounded-t-[28px] px-5 pb-[max(28px,env(safe-area-inset-bottom))] pt-14 text-center ${molduraFolha}`} style={{ background: est.fundo, color: est.cor, borderColor: est.cor + "55" }}>
-        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-[130px] overflow-hidden"><Enfeites i={idx} verso folha /></div>
-        <p className="absolute inset-x-0 top-3.5 text-[11px] font-semibold uppercase tracking-[.16em]">{est.detalhe} · {c.categoria}</p>
+      <section role="dialog" aria-modal aria-label={c.titulo} className={`absolute inset-x-0 bottom-0 mx-auto max-h-[88dvh] max-w-[480px] overflow-y-auto rounded-t-[28px] px-5 pb-[max(28px,env(safe-area-inset-bottom))] pt-[72px] text-center`} style={{ background: est.fundo, color: est.cor, borderColor: est.cor + "55" }}>
+        <p className="absolute inset-x-0 top-0 px-5 py-3 text-[12px] font-semibold" style={{ background: arte.fundo, color: arte.tinta }}>{c.categoria}</p>
         <div ref={selo} className="relative mx-auto grid size-[132px] place-items-center rounded-full" style={acab ? { boxShadow: `0 0 0 4px ${acab.cor}, 0 0 0 8px ${est.fundo}, 0 0 0 9.5px ${acab.cor}66` } : { border: "2px dashed currentColor", opacity: .6 }}>
           <SeloConquista id={c.desenho} nivel={c.ganhos} progresso={proprio ? c.progresso : undefined} tamanho={120} />
         </div>
         <p className="mt-4"><span className="inline-block rounded-full px-3 py-0.5 text-[11px] font-semibold uppercase tracking-[.12em] text-white" style={{ background: acab ? acab.cor : "#00000055" }}>{acab ? `${acab.nome} · nível ${c.ganhos}` : "ainda bloqueado"}</span></p>
-        <p className={`${est.fonte} mt-2 text-[26px] leading-tight`} style={{ fontSize: 26 }}>{c.titulo}</p>
+        <p className={`font-revista mt-2 text-[26px] leading-tight`} style={{ fontSize: 26 }}>{c.titulo}</p>
         <p className="mt-1 text-[13px] opacity-70">{proprio ? `${c.ganhos} de ${c.niveis.length} níveis conquistados` : `${c.ganhos} ${c.ganhos === 1 ? "nível conquistado" : "níveis conquistados"}`}</p>
         {proprio && c.proxima ? (
-          <div className="mt-4 rounded-2xl bg-white/40 p-4 text-left">
+          <div className="mt-4 rounded-2xl bg-black/[.04] p-4 text-left">
             <p className="text-[11px] font-bold uppercase tracking-[.12em]">próximo nível · {c.proxima.indice} de {c.niveis.length}</p>
             <p className="mt-1 text-[16px] font-semibold">{c.proxima.nome}</p>
             <p className="mt-1 text-sm opacity-75">{c.proxima.como}</p>
@@ -200,7 +200,7 @@ function Detalhe({ c, fechar, proprio }: { c: Serie; fechar: () => void; proprio
           </div>
         ) : proprio ? <p className="mt-3 text-sm font-semibold">✓ todos os níveis concluídos</p> : null}
         {c.id === "tijolo" && (proprio || c.ganhos > 0) && (c.recordistas?.length ?? 0) > 0 ? (
-          <section aria-label="Maior livro concluído" className="mt-4 rounded-2xl border border-current/20 bg-white/45 p-3.5 text-left">
+          <section aria-label="Maior livro concluído" className="mt-4 rounded-2xl border border-current/20 bg-black/[.03] p-3.5 text-left">
             <h3 className="text-[15px] font-bold">{c.recordistas!.length > 1 ? "Maiores livros concluídos (empate)" : "Maior livro concluído"}</h3>
             <p className="mt-1 text-xs opacity-80">É esse tamanho que determina o progresso no Tijolão. Toque no livro para conferir a edição e as páginas.</p>
             <ul className="mt-2 divide-y divide-current/15">{c.recordistas!.map(l => <li key={l.id}><LivroContabilizado livro={l} fechar={fechar} recorde /></li>)}</ul>
@@ -318,306 +318,134 @@ export function AbaConquistas({ livros, meta, proprio, nome }: { livros: LivroSa
   );
   return (
     <div className="space-y-4 text-ameixa">
-      <CartoesLiterarios itens={visiveis} abrir={setAberta} todos={visiveis} />
+      <ColecaoCarimbos itens={visiveis} abrir={setAberta} />
       {c ? <Detalhe c={c} proprio={proprio} fechar={() => setAberta(null)} /> : null}
     </div>
   );
 }
 
 
-// Cartões: cada carimbo corresponde a um nível real, sem alterar o registro.
-const ARTES_CARTOES: Record<string, string> = {
-  "Uma vida entre livros": "uma-vida-entre-livros",
-  "Pequenos rituais": "pequenos-rituais",
-  "Nas margens": "nas-margens",
-  "Histórias de todas as formas": "historias-de-todas-as-formas",
-  "Além das páginas": "alem-das-paginas",
-  "Vozes que merecem ser ouvidas": "vozes-que-merecem-ser-ouvidas",
-  "O mundo em páginas": "o-mundo-em-paginas",
-  "Histórias compartilhadas": "historias-compartilhadas",
-  "Entre segredos": "entre-segredos",
-};
-
-// Identidade visual de cada cartão: uma textura desenhada só para ele.
-function texturaDoCartao(i: number, cor: string) {
-  const c = encodeURIComponent(cor);
-  const f: Record<number, [number, string]> = {
-    0: [36, `<rect x='4' y='14' width='5' height='22' fill='${cor}'/><rect x='11' y='10' width='5' height='26' fill='${cor}'/><rect x='18' y='16' width='5' height='20' fill='${cor}'/><rect x='25' y='12' width='5' height='24' fill='${cor}'/>`],
-    1: [34, `<path d='M10 22c0 6 10 6 10 0v-7H10z' fill='${cor}'/><path d='M14 11c0-3 3-3 3-6' stroke='${cor}' fill='none' stroke-width='1.4' stroke-linecap='round'/><circle cx='27' cy='27' r='1.6' fill='${cor}'/>`],
-    2: [28, `<path d='M0 20h28' stroke='${cor}' stroke-width='1'/><path d='M0 6h28' stroke='${cor}' stroke-width='1' opacity='.5'/><path d='M6 0v28' stroke='#c44' stroke-width='.8' opacity='.5'/>`],
-    3: [40, `<circle cx='8' cy='9' r='4' fill='${cor}'/><rect x='24' y='6' width='8' height='8' fill='${cor}' transform='rotate(18 28 10)'/><path d='M10 30l5-9 5 9z' fill='${cor}'/><circle cx='31' cy='31' r='2' fill='${cor}'/>`],
-    4: [44, `<path d='M4 22q9-12 18 0t18 0' stroke='${cor}' fill='none' stroke-width='1.5' stroke-linecap='round'/><circle cx='22' cy='38' r='1.4' fill='${cor}'/>`],
-    5: [38, `<g fill='${cor}'><circle cx='12' cy='10' r='3'/><circle cx='18' cy='13' r='3'/><circle cx='17' cy='19' r='3'/><circle cx='11' cy='19' r='3'/><circle cx='8' cy='14' r='3'/></g><circle cx='13' cy='15' r='2' fill='white'/><circle cx='31' cy='31' r='1.8' fill='${cor}'/>`],
-    6: [44, `<ellipse cx='22' cy='22' rx='18' ry='7' fill='none' stroke='${cor}' stroke-width='1'/><ellipse cx='22' cy='22' rx='7' ry='18' fill='none' stroke='${cor}' stroke-width='1'/><circle cx='22' cy='22' r='1.6' fill='${cor}'/>`],
-    7: [36, `<path d='M12 24c-7-5-8-10-4-12 2-1 4 0 4 2 0-2 2-3 4-2 4 2 3 7-4 12z' fill='${cor}'/><circle cx='30' cy='8' r='1.6' fill='${cor}'/>`],
-    8: [42, `<path d='M21 8l2 5 5 .4-4 3.4 1.3 5L21 19l-4.3 2.8L18 16.8l-4-3.4 5-.4z' fill='${cor}'/><circle cx='6' cy='34' r='1.6' fill='${cor}'/><circle cx='37' cy='36' r='1.2' fill='${cor}'/>`],
-  };
-  const [t, corpo] = f[i % 9];
-  void c;
-  const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='${t}' height='${t}'>${corpo}</svg>`;
-  return { backgroundImage: `url("data:image/svg+xml,${encodeURIComponent(svg)}")`, backgroundSize: `${t}px ${t}px` };
-}
 const NIVEL_ACABAMENTO = [
   { nome: "bronze", cor: "#C17F41" },
   { nome: "prata", cor: "#A7ADBA" },
   { nome: "ouro", cor: "#DDAE3C" },
   { nome: "rubi", cor: "#B3203F" },
 ];
-const ESTILOS_CARTAO = [
-  { fundo:"#f3e8da", cor:"#781c36", fonte:"font-revista", moldura:"rounded-2xl border", detalhe:"ex libris", recuo:"pl-6", centro:false },
-  { fundo:"#f4c9cd", cor:"#781c36", fonte:"font-revista italic", moldura:"rounded-2xl border", detalhe:"diário de leitura", recuo:"", centro:false },
-  { fundo:"#b9c4df", cor:"#283d65", fonte:"font-mono", moldura:"rounded-2xl border", detalhe:"notas de margem", recuo:"pl-8", centro:false },
-  { fundo:"#f2dfaa", cor:"#781c36", fonte:"font-revista", moldura:"rounded-2xl border", detalhe:"edição especial", recuo:"", centro:true },
-  { fundo:"#eac3a4", cor:"#713b30", fonte:"font-mono", moldura:"rounded-2xl border", detalhe:"bilhete de leitura", recuo:"", centro:false },
-  { fundo:"#e9c6d8", cor:"#781c36", fonte:"font-revista", moldura:"rounded-2xl border", detalhe:"ficha da biblioteca", recuo:"", centro:false },
-  { fundo:"#c2d1df", cor:"#29455b", fonte:"font-mono", moldura:"rounded-2xl border", detalhe:"passaporte literário", recuo:"", centro:false },
-  { fundo:"#d0d8b8", cor:"#435332", fonte:"font-sans", moldura:"rounded-2xl border", detalhe:"carteirinha do clube", recuo:"", centro:false },
-  { fundo:"#e2cce2", cor:"#59314f", fonte:"font-revista", moldura:"rounded-2xl border", detalhe:"arquivo reservado", recuo:"", centro:true },
-];
+// recordes de um livro só, de um dia ou de uma sequência não avançam a cada leitura
+const NAO_ACUMULA = new Set(["tijolo", "maratona", "sequencia", "retomada", "fora-da-bolha"]);
 
-function Cadeado() {
-  return <svg aria-hidden viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><rect x="5" y="11" width="14" height="9" rx="2" fill="currentColor" fillOpacity=".15"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>;
+/** o próximo selo que dá para alcançar lendo e registrando aos poucos */
+function maisPerto(itens: Serie[]) {
+  return itens
+    .filter((c) => c.proxima && c.proxima.alvo > 1 && c.proxima.valor > 0 && c.proxima.falta && !NAO_ACUMULA.has(c.id))
+    .sort((x, y) => y.proxima!.valor / y.proxima!.alvo - x.proxima!.valor / x.proxima!.alvo)[0];
 }
 
-// Enfeites de papel: cada cartão é um objeto diferente. "borda" aparece nas duas faces; "miolo" só na frente.
-function Enfeites({ i, verso, folha = false }: { i: number; verso: boolean; folha?: boolean }) {
-  const A = (cls: string, style?: React.CSSProperties, children?: React.ReactNode) => <span aria-hidden className={`pointer-events-none absolute ${cls}`} style={style}>{children}</span>;
-  const pag = "bg-[#f4f2ee]";
-  switch (i % 9) {
-    case 0: return <>
-      {!folha && A("inset-[7px] border border-[#c9a0a0]")}
-      {A("right-6 -top-1 h-[60px] w-5 bg-[#F5A5C6]", { clipPath: "polygon(0 0,100% 0,100% 100%,50% 80%,0 100%)" })}
-      {A("left-4 top-4 text-lg text-[#c9a0a0]", undefined, "❦")}
-      {!folha && A("bottom-4 right-4 rotate-180 text-lg text-[#c9a0a0]", undefined, "❦")}
-      {!verso && A("left-8 bottom-9 text-xs italic opacity-80 font-revista", undefined, "pertence a quem lê")}
-    </>;
-    case 1: return <>
-      {A("-top-1.5 left-7 h-[22px] w-[70px] -rotate-[4deg] bg-[#FBDB91] opacity-85")}
-      {A("-top-1.5 right-8 h-[22px] w-[60px] rotate-[5deg] bg-[#99BFE4] opacity-80")}
-      {!verso && <>
-        {A("right-6 top-12 text-xl text-white", undefined, "♡")}
-        {A("left-5 bottom-14 text-base text-white", undefined, "✦")}
-        {A("left-16 bottom-8 text-xs text-white", undefined, "♡")}
-        {A("left-5 top-[140px] -rotate-3 text-xs italic opacity-80 font-revista", undefined, <>querido diário,<br/>hoje li um pouquinho...</>)}
-      </>}
-    </>;
-    case 2: return <>
-      {A("inset-0", { backgroundImage: "repeating-linear-gradient(transparent 0 23px,rgba(255,255,255,.45) 23px 24px)" })}
-      {A("bottom-0 left-[38px] top-0 border-l-[1.5px] border-[#d66]")}
-      {[36, 150, 264].map(t => A(`left-2.5 size-3 rounded-full ${pag}`, { top: t }))}
-      {A("-top-2 right-8 h-[50px] w-4 rounded-lg border-[2.5px] border-[#8a8f9c]")}
-      {!verso && <>
-        {A("left-[120px] top-[170px] size-[46px] rounded-full border-[3px] border-[#8b5a3c]/20")}
-        {A("left-12 top-[158px] -rotate-[4deg] text-xs italic text-[#d66] font-revista", undefined, "← anotar aqui!")}
-      </>}
-    </>;
-    case 3: return <>
-      {!verso && A("left-1/2 top-[170px] size-[400px] -translate-x-1/2 rounded-full", { background: "repeating-conic-gradient(rgba(255,255,255,.4) 0 8deg,transparent 8deg 16deg)" })}
-      {!verso && A("left-4 bottom-16 size-14 rounded-full bg-[#DDAE3C] text-[11px] text-white grid place-items-center text-center leading-tight tracking-wider", { boxShadow: "0 0 0 3px #f2dfaa,0 0 0 4px #DDAE3C" }, <>EDIÇÃO<br/>ÚNICA</>)}
-    </>;
-    case 4: return <>
-      {A(`-left-3.5 top-1/2 -mt-3.5 size-7 rounded-full ${pag}`)}
-      {A(`-right-3.5 top-1/2 -mt-3.5 size-7 rounded-full ${pag}`)}
-      {!verso && <>
-        {A("left-4 right-4 top-10 border-t-2 border-dashed border-current/30")}
-        {A("right-4 top-4 font-mono text-[11px] font-bold", undefined, "ADMIT ONE")}
-        {A("bottom-4 left-4 h-[26px] w-[90px]", { background: "repeating-linear-gradient(90deg,currentColor 0 2px,transparent 2px 4px,currentColor 4px 7px,transparent 7px 9px)" })}
-      </>}
-    </>;
-    case 5: return <>
-      {A("left-1/2 top-2 -ml-[7px] size-3.5 rounded-full bg-[#f4f2ee]")}
-      {A("inset-x-0 top-10 border-t-2 border-[#b4457a]/50")}
-      {!verso && <>
-        {A("inset-x-0 bottom-0 top-10", { backgroundImage: "repeating-linear-gradient(transparent 0 27px,rgba(255,255,255,.55) 27px 28px)" })}
-        {A("left-4 bottom-12 font-mono text-[11px] leading-[2.2]", undefined, <>DEVOLVER ATÉ<br/>__ / __ / __</>)}
-        {A("left-4 bottom-4 text-lg text-[#b4457a]", undefined, "✿ ❀ ✿")}
-      </>}
-    </>;
-    case 6: return <>
-      {A("inset-x-0 top-10 border-t-[1.5px] border-dashed border-current/50")}
-      {!verso && A("left-4 bottom-[52px] grid size-11 -rotate-[14deg] place-items-center rounded-full border-2 border-current/50 text-center font-mono text-[7px]", undefined, <>LISBOA<br/>ENTRADA</>)}
-      {!verso && A("left-[68px] bottom-16 grid h-[34px] w-[50px] rotate-[8deg] place-items-center border-2 border-[#b4457a]/60 font-mono text-[7px] text-[#b4457a]", undefined, "TÓQUIO")}
-      {A("inset-x-3 bottom-2.5 overflow-hidden whitespace-nowrap font-mono text-[11px] tracking-[.12em] opacity-55", undefined, "P<BRA<LEITORA<<<<<<<<<<<<<<<<<<<<<<")}
-    </>;
-    case 7: return <>
-      {!verso && A("right-[18px] top-[18px] grid size-9 rotate-[10deg] place-items-center rounded-full bg-[#F5A5C6] text-base text-white", undefined, "♡")}
-      {!verso && <>
-        {A("left-4 bottom-[88px] w-[110px] border-t-[1.5px] border-current/50")}
-        {A("left-4 bottom-[76px] font-mono text-[11px] tracking-[.14em]", undefined, "NOME DO LEITOR")}
-        {A("left-4 bottom-[56px] w-[110px] border-t-[1.5px] border-current/50")}
-        {A("left-4 bottom-[44px] font-mono text-[11px] tracking-[.14em]", undefined, "MEMBRO DESDE")}
-        {A("left-4 bottom-3 text-sm tracking-[6px] opacity-70", undefined, "✦ ✦ ✦")}
-      </>}
-    </>;
-    default: return <>
-      {A("-left-2.5 top-10 h-[18px] w-[70px] -rotate-[35deg] bg-[#FBDB91] opacity-80")}
-      {A("-right-2.5 top-10 h-[18px] w-[70px] rotate-[35deg] bg-[#FBDB91] opacity-80")}
-      {A("bottom-5 right-6 grid size-10 place-items-center rounded-full bg-[#b3204f] text-white", { boxShadow: "inset 0 0 0 3px #d9667f" }, "✦")}
-      {!verso && A("left-3 top-[176px] -rotate-[14deg] border-2 border-[#b3204f] px-1.5 py-0.5 font-mono text-[11px] font-bold tracking-[.14em] text-[#b3204f]", undefined, "CONFIDENCIAL")}
-    </>;
-  }
+/** o cartão desenhado na tela, como imagem */
+async function imagemDoCartao(svg: SVGSVGElement): Promise<Blob> {
+  const copia = svg.cloneNode(true) as SVGSVGElement;
+  copia.removeAttribute("class");
+  copia.setAttribute("width", "1020");
+  copia.setAttribute("height", "1440");
+  const im = await carregar("data:image/svg+xml," + encodeURIComponent(new XMLSerializer().serializeToString(copia)));
+  const cv = document.createElement("canvas");
+  cv.width = 1020;
+  cv.height = 1440;
+  const ctx = cv.getContext("2d");
+  if (!ctx) throw new Error("canvas");
+  ctx.drawImage(im, 0, 0, cv.width, cv.height);
+  return new Promise((ok, erro) => cv.toBlob((b) => (b ? ok(b) : erro(new Error("imagem"))), "image/png"));
 }
 
-function TopoColecao({ grupos, itens, abrir }: { grupos: ReturnType<typeof agruparSeries>; itens: Serie[]; abrir: (id: string) => void }) {
-  const total = itens.reduce((t, c) => t + c.niveis.length, 0);
-  const ganhos = itens.reduce((t, c) => t + c.ganhos, 0);
-  const mes = new Date().toISOString().slice(0, 7);
-  const recentes = itens.flatMap(c => c.niveis.filter(n => n.ganho && n.registradoEm).map(n => ({ c, n, t: n.registradoEm as string }))).sort((x, y) => y.t.localeCompare(x.t));
-  const noMes = recentes.filter(r => r.t.startsWith(mes)).length;
-  const ultimos = recentes.filter((r, k, l) => l.findIndex(o => o.c.id === r.c.id) === k).slice(0, 4);
-  const completos = grupos.filter(g => g.itens.length && g.itens.every(c => c.niveis.every(n => n.ganho))).length;
-  const quase = itens.filter(c => c.proxima && c.proxima.alvo > 0).sort((x, y) => (y.proxima!.valor / y.proxima!.alvo) - (x.proxima!.valor / x.proxima!.alvo))[0];
-  return <header className="mx-auto w-full max-w-[480px] space-y-3 lg:col-start-1 lg:row-span-3 lg:row-start-1 lg:mx-0 lg:max-w-none">
-    <h2 className="px-1 font-revista text-[30px] leading-none text-ameixa" style={{ fontSize: 30 }}>minha <em className="font-normal text-bordo">coleção</em></h2>
-    <div className="relative overflow-hidden rounded-[24px] bg-bordo p-5 text-creme">
-      <p className="text-[11px] font-semibold uppercase tracking-[.16em] opacity-80">você já guardou</p>
-      <p className="mt-1 font-revista leading-none" style={{ fontSize: 54 }}>{ganhos}<span className="ml-1.5 text-[18px] opacity-70">/ {total} selos</span></p>
-      <span aria-hidden className="mt-2 block h-1.5 w-[52%] overflow-hidden rounded-full bg-white/20"><span className="block h-full rounded-full bg-[#FBDB91]" style={{ width: `${total ? Math.max(ganhos ? 4 : 0, Math.round(100 * ganhos / total)) : 0}%` }}/></span>
-      <p className="mt-3 text-[11px] opacity-85">{noMes ? `${noMes} ${noMes === 1 ? "novo" : "novos"} este mês · ` : ""}{grupos.length} cartões · {completos} {completos === 1 ? "completo" : "completos"}</p>
-      <img src="/conquistas/catalogo-de-selos.webp" alt="" width={720} height={480} className="pointer-events-none absolute -bottom-2 -right-3 h-auto w-[44%] max-w-[190px]" decoding="async"/>
-    </div>
-    {(quase || ultimos.length > 0) && <div className="divide-y divide-linha rounded-[20px] bg-creme-quente px-4 text-ameixa">
-      {quase && <button type="button" onClick={() => abrir(quase.id)} className="flex w-full items-center gap-3 py-3.5 text-left">
-        <span className="grid size-[60px] flex-none place-items-center"><SeloConquista id={quase.desenho} nivel={quase.ganhos} progresso={quase.progresso} tamanho={56}/></span>
-        <span className="min-w-0 flex-1"><span className="block text-[11px] font-bold uppercase tracking-[.14em] text-bordo">quase lá</span><span className="block truncate text-[15px] font-semibold">{quase.proxima!.nome}</span><span className="block text-[12px] text-cinza">{quase.proxima!.falta || quase.proxima!.como}</span><Barra valor={quase.proxima!.valor} alvo={quase.proxima!.alvo}/>{quase.id === "tijolo" && quase.recordistas?.[0] ? <span className="mt-1 block truncate text-xs text-cinza">{tituloLimpo(quase.recordistas[0].titulo)} · {quase.recordistas[0].paginas?.toLocaleString("pt-BR")} p.</span> : null}</span>
-      </button>}
-      {ultimos.length > 0 && <div className="py-3.5"><p className="text-[11px] font-bold uppercase tracking-[.14em] text-bordo">últimas conquistas</p><div className="mt-2.5 grid grid-cols-4 gap-2">{ultimos.map(({ c }) => <button key={c.id} type="button" onClick={() => abrir(c.id)} className="flex min-w-0 flex-col items-center gap-1"><SeloConquista id={c.desenho} nivel={c.ganhos} tamanho={54}/><span className="line-clamp-2 w-full text-center text-[11px] leading-tight text-cinza">{c.titulo}</span></button>)}</div></div>}
-    </div>}
+type Grupo = ReturnType<typeof agruparSeries>[number];
+const contar = (g: Grupo) => ({ ganhos: g.itens.reduce((n, c) => n + c.ganhos, 0), total: g.itens.reduce((n, c) => n + c.niveis.length, 0) });
 
-  </header>;
-}
-
-function CartoesLiterarios({ itens, abrir, todos }: { itens: Serie[]; abrir: (id: string) => void; todos: Serie[] }) {
-  const [virados, setVirados] = useState<string[]>([]);
-  const [ativo, setAtivo] = useState(0);
-  const trilho = useRef<HTMLDivElement>(null);
-  const grupos = agruparSeries(itens);
-  function ir(indice: number) {
-    const el = trilho.current;
-    if (!el) return;
-    const destino = Math.max(0, Math.min(grupos.length-1, indice));
-    el.scrollTo({left:destino*el.clientWidth,behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
-  }
-  const [novos, setNovos] = useState<string[]>([]);
+function CartaoAberto({ g, abrir, voltar }: { g: Grupo; abrir: (id: string) => void; voltar: () => void }) {
+  const inteiro = useRef<HTMLDivElement>(null);
+  const topo = useRef<HTMLDivElement>(null);
   const [aviso, setAviso] = useState("");
-  const email = usePerfil(s => s.email);
-  const anteriores = useRef<{ email: string | null; ids: Set<string> } | null>(null);
-  const ids = todos.flatMap(c => c.niveis.filter(n => n.ganho).map(n => n.id)).sort().join("|");
-  useEffect(() => {
-    const atuais = new Set(ids.split("|").filter(Boolean));
-    const antes = anteriores.current;
-    anteriores.current = { email, ids: atuais };
-    if (!antes || antes.email !== email) return;
-    const chegaram = [...atuais].filter(id => !antes.ids.has(id));
-    if (chegaram.length) setNovos(chegaram);
-  }, [ids, email]);
-  useEffect(() => {
-    if (!novos.length) return;
-    const t = setTimeout(() => setNovos([]), 1100);
-    return () => clearTimeout(t);
-  }, [novos]);
-  async function compartilhar(titulo: string, fundo: string, cor: string, marcas: { ganho: boolean; svg?: SVGSVGElement }[], indice: number) {
+  const { ganhos, total } = contar(g);
+  useEffect(() => { topo.current?.scrollIntoView({ block: "start" }); }, []);
+  async function compartilhar() {
+    setAviso("");
     try {
-      await document.fonts?.ready;
-      const cv = document.createElement("canvas");
-      cv.width = 1080;
-      cv.height = Math.max(740, 700 + Math.ceil(marcas.length / 10) * 84);
-      const ctx = cv.getContext("2d");
-      if (!ctx) throw new Error("canvas");
-      ctx.fillStyle = fundo; ctx.fillRect(0, 0, cv.width, cv.height);
-      ctx.fillStyle = cor;
-      ctx.font = "600 28px " + familia("font-sans", "sans-serif");
-      ctx.fillText("THE BOOKSIDE", 65, 80);
-      ctx.font = "54px " + familia("font-revista", "Georgia");
-      ctx.fillText(titulo, 65, 175, 950);
-      const arte = ARTES_CARTOES[titulo];
-      if (arte) {
-        const im = await carregar(`/conquistas/${arte}.png`);
-        const escala = Math.min(360/im.width, 230/im.height);
-        ctx.drawImage(im, (1080-im.width*escala)/2, 205, im.width*escala, im.height*escala);
-      }
-      for (const [j, marca] of marcas.entries()) {
-        const ganho = marca.ganho;
-        const x = 100 + j % 10 * 96, y = 490 + Math.floor(j / 10) * 84;
-        ctx.beginPath();
-        if (indice % 3 === 2) ctx.rect(x-29,y-29,58,58);
-        else ctx.arc(x,y,29,0,Math.PI*2);
-        ctx.strokeStyle = cor; ctx.lineWidth = 3; ctx.stroke();
-        if (ganho && marca.svg) {
-          const copia = marca.svg.cloneNode(true) as SVGSVGElement;
-          copia.setAttribute("xmlns", "http://www.w3.org/2000/svg");
-          copia.setAttribute("width", "76"); copia.setAttribute("height", "76");
-          const imagem = await carregar("data:image/svg+xml," + encodeURIComponent(new XMLSerializer().serializeToString(copia)));
-          ctx.fillStyle = fundo; ctx.fillRect(x-39,y-39,78,78);
-          ctx.drawImage(imagem,x-38,y-38,76,76);
-        }
-      }
-      ctx.fillStyle = cor; ctx.font = "32px " + familia("font-sans", "sans-serif");
-      ctx.fillText(marcas.filter(m => m.ganho).length + " de " + marcas.length + " selos",65,cv.height-80);
-      const blob = await new Promise<Blob>((ok, erro) => cv.toBlob(b => b ? ok(b) : erro(new Error("imagem")), "image/png"));
-      const arquivo = new File([blob], "bookside-cartao-" + (indice+1) + ".png", {type:"image/png"});
-      if (navigator.canShare?.({files:[arquivo]})) {
-        try { await navigator.share({files:[arquivo],title:titulo}); return; } catch(e) { if ((e as Error).name === "AbortError") return; }
+      const svg = inteiro.current?.querySelector("svg");
+      if (!svg) throw new Error("cartão");
+      const blob = await imagemDoCartao(svg);
+      const arquivo = new File([blob], "bookside-cartao.png", { type: "image/png" });
+      if (navigator.canShare?.({ files: [arquivo] })) {
+        try { await navigator.share({ files: [arquivo], title: g.categoria }); return; } catch (e) { if ((e as Error).name === "AbortError") return; }
       }
       const url = URL.createObjectURL(blob);
-      const link = document.createElement("a"); link.href=url; link.download=arquivo.name; link.click();
-      setTimeout(()=>URL.revokeObjectURL(url),2000);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = arquivo.name;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
     } catch { setAviso("Não foi possível preparar o cartão. Tente novamente."); }
   }
-  const estilos = ESTILOS_CARTAO;
-  return <section className="space-y-3 lg:grid lg:grid-cols-[minmax(0,1fr)_480px] lg:items-start lg:gap-x-10 lg:gap-y-3 lg:space-y-0">
-    <TopoColecao grupos={grupos} itens={itens} abrir={abrir}/>
-    <div ref={trilho} onScroll={()=>{const el=trilho.current;if(el?.clientWidth)setAtivo(Math.round(el.scrollLeft/el.clientWidth));}} className="mx-auto flex w-full max-w-[480px] lg:col-start-2 lg:row-start-1 lg:mx-0 snap-x snap-mandatory items-start overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-label="Cartões literários">
-      {grupos.map(g => {
-        const i = Math.max(0, Object.keys(CATEGORIAS_SELOS).indexOf(g.categoria));
-        const estilo = estilos[i % estilos.length];
-        const { fundo: background, cor: color } = estilo;
-        const marcas = g.itens.flatMap(c => c.niveis.map(n => ({ c, n })));
-        const ganhos = marcas.filter(m => m.n.ganho).length;
-        const verso = virados.includes(g.categoria);
-        const completo = marcas.length > 0 && ganhos === marcas.length;
-        return <article key={g.categoria} className="relative w-full min-w-0 shrink-0 snap-start px-1" style={{perspective:1400}}>
-          <div className="grid aspect-square w-full grid-cols-1 grid-rows-1" style={{transformStyle:"preserve-3d"}}>
-            <div inert={verso} className={`relative col-start-1 row-start-1 flex min-h-0 min-w-0 flex-col overflow-hidden p-4 sm:p-5 motion-safe:transition-[transform,opacity] motion-safe:duration-500 ${estilo.moldura} ${completo?"ring-2 ring-inset ring-[#b18a36]":""}`} style={{background,color,borderColor:color+"55",backfaceVisibility:"hidden",transform:verso?"rotateY(180deg)":"rotateY(0deg)",opacity:verso?0:1}}>
-              <Enfeites i={i} verso={false}/>
-              <div className={`relative min-h-0 flex-1 ${estilo.recuo}`}>
-                <p className={`relative text-[11px] font-semibold uppercase tracking-[.18em] ${estilo.centro?"text-center":""}`}>{estilo.detalhe} · {String(i+1).padStart(2,"0")}</p>
-                <h3 className={`${estilo.fonte} relative mt-3 font-semibold tracking-tight ${estilo.centro?"mx-auto max-w-[85%] text-center":"max-w-[66%]"}`} style={{fontSize:estilo.fonte.includes("revista")?"clamp(32px,8.5vw,40px)":"clamp(26px,6.8vw,34px)",lineHeight:1.02}}>{g.categoria}</h3>
-                <p className={`relative mt-2 text-[11px] uppercase tracking-widest opacity-80 ${estilo.centro?"text-center":"max-w-[50%]"}`}>{g.titulo}</p>
-                {ARTES_CARTOES[g.categoria] && <img src={`/conquistas/${ARTES_CARTOES[g.categoria]}.png`} alt="" className={`absolute bottom-0 aspect-square w-[52%] max-w-[168px] object-contain drop-shadow-[0_6px_8px_rgba(0,0,0,.12)] ${estilo.centro?"left-1/2 -translate-x-1/2":"-right-1"}`} loading="lazy"/>}
-              </div>
-              <p className="relative pl-1 text-[11px] opacity-80">toque para virar →</p>
-              <button type="button" aria-label={"Virar cartão "+g.categoria} className="absolute inset-0 rounded-[inherit] focus-visible:outline focus-visible:outline-2" onClick={()=>setVirados(v=>[...v,g.categoria])}/>
-            </div>
-            <div inert={!verso} className={`relative col-start-1 row-start-1 flex min-h-0 min-w-0 flex-col overflow-hidden p-4 sm:p-5 motion-safe:transition-[transform,opacity] motion-safe:duration-500 ${estilo.moldura}`} style={{background,color,borderColor:color+"55",backfaceVisibility:"hidden",transform:verso?"rotateY(0deg)":"rotateY(-180deg)",opacity:verso?1:0}}>
-              <button type="button" aria-label={"Voltar à frente de "+g.categoria} onClick={()=>setVirados(v=>v.filter(k=>k!==g.categoria))} className="absolute right-2 top-2 z-10 grid size-10 place-items-center rounded-full text-lg">↻</button>
-              <Enfeites i={i} verso/>
-              <h4 className={`${estilo.fonte} relative shrink-0 pr-9 text-lg font-semibold leading-tight ${estilo.recuo} ${estilo.centro?"pt-8 text-center":""}`}>{g.categoria}</h4>
-              <p className={`relative mt-1 shrink-0 text-[11px] uppercase tracking-widest ${estilo.recuo} ${estilo.centro?"text-center":""}`}>{ganhos} de {marcas.length} níveis conquistados</p>
-              <div className="mt-3 min-h-0 flex-1 overflow-y-auto overscroll-y-contain pr-1"><div className="grid grid-cols-2 content-start gap-2 sm:grid-cols-3">
-                {g.itens.map(c=>{
-                  const acab = c.ganhos ? NIVEL_ACABAMENTO[Math.min(c.ganhos,NIVEL_ACABAMENTO.length)-1] : null;
-                  return <button key={c.id} type="button" onClick={()=>abrir(c.id)} className="relative flex aspect-square min-w-0 flex-col items-center justify-center gap-0.5 overflow-hidden rounded-xl bg-white/30 p-1.5 text-center">
-                    <span className={`relative grid size-[46px] shrink-0 place-items-center rounded-full ${c.niveis.some(n=>novos.includes(n.id))?"motion-safe:animate-[selo-chega_.6s_cubic-bezier(.2,1.4,.4,1)]":""}`} style={acab?{boxShadow:`0 0 0 3px ${acab.cor}, 0 0 0 5px ${background}, 0 0 0 6.5px ${acab.cor}66`}:{border:"2px dashed currentColor",opacity:.45}}>
-                      <SeloConquista id={c.desenho} nivel={c.ganhos} tamanho={40}/>
-                      {!c.ganhos && <span className="absolute -bottom-1 -right-1 grid size-5 place-items-center rounded-full bg-white/90"><Cadeado/></span>}
-                    </span>
-                    <span className="line-clamp-2 mt-0.5 text-[11px] font-semibold leading-tight">{c.titulo}</span>
-                    <span className="text-[11px] uppercase tracking-wider opacity-70">{acab?acab.nome:"bloqueado"}</span>
-                    <span aria-label={c.ganhos+" de "+c.niveis.length+" níveis"} className="flex gap-1">{c.niveis.map((n,k)=><span key={k} className="size-1.5 rounded-full" style={{background:n.ganho?(NIVEL_ACABAMENTO[Math.min(k,NIVEL_ACABAMENTO.length-1)].cor):"currentColor",opacity:n.ganho?1:.2}}/>)}</span>
-                  </button>;
-                })}
-              </div></div>
-              <div aria-hidden="true" className="pointer-events-none absolute h-0 w-0 overflow-hidden">{g.itens.map(c=>c.ganhos>0?<span key={c.id} data-selo-exportacao={c.id}><SeloConquista id={c.desenho} nivel={c.ganhos} tamanho={76}/></span>:null)}</div>
-              <button type="button" className="mt-2 min-h-9 shrink-0 self-start text-[11px] underline underline-offset-4" onClick={e=>{const artigo=e.currentTarget.closest("article");const desenhos=Array.from(artigo?.querySelectorAll<HTMLElement>("[data-selo-exportacao]")??[]);void compartilhar(g.categoria,background,color,g.itens.map(c=>({ganho:c.ganhos>0,svg:desenhos.find(d=>d.dataset.seloExportacao===c.id)?.querySelector("svg")??undefined})),i);}}>compartilhar cartão</button>
-            </div>
-          </div>
-        </article>;
-      })}
-    </div>
-    {grupos.length>1 && <div className="mx-auto flex max-w-[480px] items-center justify-between px-2 lg:col-start-2 lg:row-start-2 lg:mx-0 lg:w-full"><button type="button" aria-label="Cartão anterior" disabled={ativo<=0} onClick={()=>ir(ativo-1)} className="grid size-11 place-items-center rounded-full border border-linha text-xl disabled:opacity-30">‹</button><div className="flex flex-col items-center gap-2"><span className="font-mono text-xs tabular-nums">{String(Math.min(ativo+1,grupos.length)).padStart(2,"0")} / {String(grupos.length).padStart(2,"0")}</span><div className="flex gap-1">{grupos.map((g,j)=><button key={g.categoria} type="button" aria-label={g.categoria} aria-current={ativo===j?"true":undefined} onClick={()=>ir(j)} className="grid size-5 place-items-center"><span className={`size-1.5 rounded-full bg-current ${ativo===j?"opacity-100":"opacity-25"}`}/></button>)}</div></div><button type="button" aria-label="Próximo cartão" disabled={ativo>=grupos.length-1} onClick={()=>ir(ativo+1)} className="grid size-11 place-items-center rounded-full border border-linha text-xl disabled:opacity-30">›</button></div>}
-  {aviso && <p role="status" className="text-xs text-bordo lg:col-start-2">{aviso}</p>}
-  </section>;
+  return (
+    <section ref={topo} data-sem-mais aria-label={g.categoria} className="mx-auto w-full max-w-[480px] scroll-mt-20">
+      <button type="button" onClick={voltar} className="-ml-2 flex min-h-11 items-center px-2 text-[13px] font-semibold text-bordo">‹ coleção</button>
+      <h2 className="sr-only">{g.categoria}: {ganhos} de {total} selos</h2>
+      <CapaCarimbos categoria={g.categoria} ganhos={ganhos} total={total} className="block w-full rounded-2xl" />
+      <ul className="mt-3 divide-y divide-dashed divide-linha rounded-2xl bg-creme-quente px-4">
+        {g.itens.map((c) => (
+          <li key={c.id}>
+            <button type="button" onClick={() => abrir(c.id)} aria-label={`${c.titulo}: ${c.ganhos} de ${c.niveis.length} selos. Ver detalhes`} className="block w-full py-3.5 text-left">
+              <span className="flex items-baseline justify-between gap-3">
+                <span className="text-[15px] font-semibold text-ameixa">{c.titulo}</span>
+                <span className="flex-none text-[12px] text-cinza">{c.proxima ? `${c.ganhos} de ${c.niveis.length}` : "completo ✦"}</span>
+              </span>
+              <span className="mt-2 block"><FilaCarimbos categoria={g.categoria} ganhos={c.ganhos} total={c.niveis.length} /></span>
+              {c.proxima ? <span className="mt-1.5 block text-[12px] leading-snug text-cinza">{c.proxima.falta || c.proxima.como}</span> : null}
+            </button>
+          </li>
+        ))}
+      </ul>
+      <button type="button" onClick={() => void compartilhar()} className="mt-4 min-h-12 w-full rounded-full bg-bordo text-[14px] font-semibold text-creme">compartilhar meu cartão</button>
+      {aviso ? <p role="status" className="mt-2 text-xs text-bordo">{aviso}</p> : null}
+      {/* o cartão inteiro, fora da vista, só para virar imagem */}
+      <div ref={inteiro} hidden><CartaoCarimbos categoria={g.categoria} ganhos={ganhos} total={total} /></div>
+    </section>
+  );
+}
+
+function ColecaoCarimbos({ itens, abrir }: { itens: Serie[]; abrir: (id: string) => void }) {
+  const [aberto, setAberto] = useState<string | null>(null);
+  const grupos = agruparSeries(itens);
+  const g = grupos.find((x) => x.categoria === aberto);
+  if (g) return <CartaoAberto g={g} abrir={abrir} voltar={() => setAberto(null)} />;
+  const total = itens.reduce((n, c) => n + c.niveis.length, 0);
+  const ganhos = itens.reduce((n, c) => n + c.ganhos, 0);
+  const perto = maisPerto(itens);
+  return (
+    <section>
+      <h2 className="font-revista leading-none text-ameixa" style={{ fontSize: 30 }}>minha <em className="font-normal text-bordo">coleção</em></h2>
+      <p className="mt-2 text-[13px] text-cinza tabular-nums">{ganhos} de {total} selos</p>
+      {perto ? (
+        <button type="button" onClick={() => abrir(perto.id)} className="mt-3 flex min-h-14 w-full items-center gap-3 rounded-2xl border border-linha bg-creme-quente px-4 py-2.5 text-left">
+          <span className="min-w-0 flex-1">
+            <span className="block text-[12px] font-semibold text-bordo">quase lá · {perto.titulo}</span>
+            <span className="block text-[14px] leading-snug text-ameixa">{perto.proxima!.falta}</span>
+          </span>
+          <span aria-hidden className="text-bordo">›</span>
+        </button>
+      ) : null}
+      <ul className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4 lg:gap-4">
+        {grupos.map((x) => {
+          const n = contar(x);
+          return (
+            <li key={x.categoria}>
+              <button type="button" onClick={() => setAberto(x.categoria)} aria-label={`${x.categoria}: ${n.ganhos} de ${n.total} selos. Abrir cartão`} className="block w-full overflow-hidden rounded-[14px] transition-transform active:scale-[.98] motion-reduce:transition-none">
+                <CartaoCarimbos categoria={x.categoria} ganhos={n.ganhos} total={n.total} className="block w-full" />
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
 }
 
 export function ColecaoConquistas() {
