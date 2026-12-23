@@ -65,7 +65,7 @@ function Foco({conta}:{conta:string}){
   const invalido=!!valor.trim()&&(!Number.isInteger(p)||p<progresso.atual||p<0||(!!progresso.max&&p>progresso.max));
   const curta=!!sessao&&ms<60000;
   // toca lendo e também antes de começar, para dar pra escutar na hora de escolher
-  const {tocar: tocarSom,destravar,bloqueado: somBloqueado}=useSomFoco(sessao?.desde||(!sessao&&!resultado&&!sessoes)?som:"silencio");
+  const {tocar: tocarSom,destravar,bloqueado: somBloqueado,agendarSino,tocarSino,zerarSino}=useSomFoco(sessao?.desde||(!sessao&&!resultado&&!sessoes)?som:"silencio");
   useEffect(()=>{
     if(!sessao?.desde)return;
     const t=setInterval(()=>setTique(x=>x+1),1000);
@@ -81,12 +81,38 @@ function Foco({conta}:{conta:string}){
     window.addEventListener("storage",outraAba);
     return()=>{document.removeEventListener("visibilitychange",visibilidade);window.removeEventListener("focus",retomar);window.removeEventListener("storage",outraAba);};
   },[chave]);
-  useEffect(()=>{if(chegou&&!avisou.current){avisou.current=true;navigator.vibrate?.([120,80,120]);}},[chegou]);
+  useEffect(()=>{if(chegou&&sessao?.desde&&!avisou.current){avisou.current=true;navigator.vibrate?.([120,80,120]);tocarSino();}},[chegou,sessao?.desde,tocarSino]);
+  useEffect(()=>{
+    const falta=sessao?.desde&&alvo>0?alvo-decorrido(sessao):0;
+    if(falta<=0)return;
+    // com o app em segundo plano os intervalos param: o sino fica marcado no áudio
+    const sair=()=>{
+      const resta=alvo-decorrido(sessao!);
+      if(document.visibilityState==="hidden")agendarSino(Math.max(0,resta)/1000);
+      // voltou antes da hora: desmarca, porque o relógio do áudio pode ter ficado parado
+      else if(resta>0)zerarSino();
+    };
+    document.addEventListener("visibilitychange",sair);
+    return()=>document.removeEventListener("visibilitychange",sair);
+  },[sessao,alvo,agendarSino,zerarSino]);
+  // enquanto o relógio corre, a tela não apaga sozinha
+  useEffect(()=>{
+    if(!sessao?.desde)return;
+    let trava:{release():Promise<void>}|null=null,fim=false;
+    const manter=()=>{
+      if(document.visibilityState!=="visible")return;
+      const wl=(navigator as unknown as {wakeLock?:{request(t:"screen"):Promise<{release():Promise<void>}>}}).wakeLock;
+      void wl?.request("screen").then(t=>{if(fim)void t.release().catch(()=>{});else trava=t;}).catch(()=>{});
+    };
+    manter();
+    document.addEventListener("visibilitychange",manter);
+    return()=>{fim=true;document.removeEventListener("visibilitychange",manter);void trava?.release().catch(()=>{});};
+  },[sessao?.desde]);
   function mudar(s:Sessao|null){sessaoAtual.current=s;gravar(chave,s);setSessao(s);}
-  function iniciar(){if(!livro)return;tocarSom(som);const agora=Date.now();salvando.current=false;avisou.current=false;setControles(true);setResultado(null);mudar({livroId:livro.id,desde:agora,inicio:agora,acumulado:0,meta,paginaInicial:livro.paginaAtual,som});}
-  function pausar(){const atual=sessaoAtual.current;if(atual?.desde){mudar(congelar(atual));tocarSom("silencio");}}
-  function continuar(){const atual=sessaoAtual.current;if(atual&&!atual.desde){tocarSom(som);mudar({...atual,desde:Date.now()});}}
-  function maisTempo(){if(sessao&&sessao.meta>0){avisou.current=false;mudar({...sessao,meta:Math.max(sessao.meta,Math.ceil(ms/60000))+5});}}
+  function iniciar(){if(!livro)return;destravar(som==="silencio");zerarSino();tocarSom(som);const agora=Date.now();salvando.current=false;avisou.current=false;setControles(true);setResultado(null);mudar({livroId:livro.id,desde:agora,inicio:agora,acumulado:0,meta,paginaInicial:livro.paginaAtual,som});}
+  function pausar(){const atual=sessaoAtual.current;if(atual?.desde){zerarSino();mudar(congelar(atual));tocarSom("silencio");}}
+  function continuar(){const atual=sessaoAtual.current;if(atual&&!atual.desde){destravar(som==="silencio");tocarSom(som);mudar({...atual,desde:Date.now()});}}
+  function maisTempo(){if(sessao&&sessao.meta>0){avisou.current=false;zerarSino();mudar({...sessao,meta:Math.max(sessao.meta,Math.ceil(ms/60000))+5});}}
   function escolherSom(v:SomFoco){if(!sessao||sessao.desde)tocarSom(v);setSom(v);if(sessao)mudar({...sessao,som:v});}
   function finalizar(){pausar();setControles(true);setTerminando(true);}
   function descartar(){mudar(null);setTerminando(false);setValor("");}
