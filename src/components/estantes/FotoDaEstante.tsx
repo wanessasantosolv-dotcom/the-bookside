@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { create } from "zustand";
 import { CapaLivro } from "@/components/CapaLivro";
 import { TrocarCapa } from "@/components/TrocarCapa";
-import { buscaDoApp, type LivroBusca } from "@/lib/catalogo";
+import { buscaDoApp, procurarCapaAFundo, type LivroBusca } from "@/lib/catalogo";
 import { Titulo } from "@/components/ui/Titulo";
 import { corDoLivro } from "@/lib/cores";
 import { reduzirImagem } from "@/lib/imagem";
@@ -73,9 +73,12 @@ async function procurarCapas() {
       if (!a) return;
       jaTentados.add(a.chave);
       const r = await buscarItem({ titulo: a.titulo, autor: a.autor || undefined }).catch(() => undefined);
+      // o livro achado pode vir sem capa: usa a de outra edição igual ou procura em todas as fontes
+      const igual = (t: string) => normalizar(t) === normalizar(a.titulo);
+      const capa = r?.certo?.capa ?? r?.opcoes.find((o) => o.capa && igual(o.titulo))?.capa ?? (await procurarCapaAFundo([{ titulo: a.titulo, autor: a.autor || undefined }]).catch(() => undefined))?.capa;
       // enquanto procurava, a pessoa pode ter trocado o livro
       const agora = useFoto.getState().achados.find((x) => x.chave === a.chave);
-      if (agora && agora.titulo === a.titulo && !agora.escolhido) mudar(a.chave, { capa: r?.certo?.capa ?? "" });
+      if (agora && agora.titulo === a.titulo && !agora.escolhido) mudar(a.chave, { capa: capa ?? "" });
     }
   };
   await Promise.all([um(), um()]);
