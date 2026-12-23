@@ -221,8 +221,26 @@ const colunas: Record<string, string[]> = {
   /** StoryGraph: "2026/03/01-2026/03/14" (o começo vira a data de início) */
   periodo: ["dates read", "datas de leitura", "periodo de leitura"],
   isbn: ["isbn", "isbn10", "isbn 10", "isbn-10"],
+  /** o exemplar está com a pessoa: Goodreads "Owned Copies" (0, 1, 2…), StoryGraph "Owned?" e colunas em português */
+  tenho: ["owned copies", "owned", "owned copy", "own", "tenho", "tenho o livro", "tenho este livro", "possuo", "possuido", "meu exemplar", "exemplar", "meus livros", "tenho exemplar", "tenho fisico"],
+  /** Goodreads: "Bookshelves" lista as prateleiras criadas pela pessoa (owned, owned-books, meus-livros…) */
+  prateleiras: ["bookshelves", "prateleiras", "bookshelves with positions"],
   asin: ["asin", "amazon asin", "kindle asin"],
 };
+
+/** "1", "2" (cópias), "sim", "yes", "x", "tenho"… → o exemplar está com a pessoa; "0", "não", vazio → não */
+export function lerTenho(v: string | undefined, prateleiras?: string): boolean | undefined {
+  const t = sem(v ?? "");
+  if (t) {
+    if (/^\d+$/.test(t)) return Number(t) > 0 || undefined;
+    if (/^(sim|s|yes|y|true|x|tenho|possuo|em casa|ok|verdadeiro)$/.test(t)) return true;
+    if (/^(nao|n|no|false|0|nunca)$/.test(t)) return undefined;
+  }
+  // Goodreads: a prateleira "owned" (ou "meus livros", "tenho") conta como "tenho este livro"
+  const pr = sem(prateleiras ?? "");
+  if (pr && /\b(owned|own|meus livros|tenho|minha estante|em casa)\b/.test(pr)) return true;
+  return undefined;
+}
 
 /** "to-read", "quero ler", "did-not-finish"… → a estante do app */
 export function lerEstante(v: string | undefined): EstanteImport | undefined {
@@ -410,6 +428,7 @@ export function planilhaParaItens(linhas: string[][], opcoes: { todasEstantes?: 
       citacao: de(l, "citacao")?.slice(0, 1000),
       reacao: lerReacao(de(l, "reacao")),
       formato: lerFormato(de(l, "formato")),
+      ...(lerTenho(de(l, "tenho"), de(l, "prateleiras")) ? { tenho: true } : {}),
     });
   }
   return itens;
@@ -424,7 +443,7 @@ export function planilhaPessoal(linhas: string[][]): ItemImport[] {
   const coluna = (campo: string) => cab.findIndex(h => colunas[campo].includes(sem(h)));
   const [titulo, inicio, fim, estrelas] = ["titulo","iniciadoEm","lidoEm","nota"].map(coluna);
   if ([titulo,inicio,fim,estrelas].some(i=>i<0)) throw new Error("revisar: use as colunas título, data de início, data de fim e estrelas na primeira linha.");
-  const autor=coluna("autor"), isbn=coluna("isbn"), isbn13=coluna("isbn13"), asin=coluna("asin");
+  const autor=coluna("autor"), isbn=coluna("isbn"), isbn13=coluna("isbn13"), asin=coluna("asin"), colunaTenho=coluna("tenho");
   const erros:string[]=[];
   const itens:ItemImport[]=[];
   const data=(v:string)=>{
@@ -446,7 +465,7 @@ export function planilhaPessoal(linhas: string[][]): ItemImport[] {
     if(iniciadoEm&&lidoEm&&iniciadoEm>lidoEm)problemas.push("início depois do fim");
     if(nota!==undefined&&(!Number.isFinite(nota)||nota<.5||nota>5))problemas.push("estrelas fora de 0,5 a 5");
     if(problemas.length){erros.push(`linha ${i+1}: ${problemas.join(", ")}`);continue;}
-    itens.push({titulo:t.slice(0,200),autor:v(autor)||undefined,isbn:limparIsbn(v(isbn13))??limparIsbn(v(isbn)),asin:limparAsin(v(asin))??limparAsin(v(isbn)),iniciadoEm,lidoEm,nota,estante:lidoEm||nota?"lido":iniciadoEm?"lendo":"quero"});
+    itens.push({titulo:t.slice(0,200),autor:v(autor)||undefined,isbn:limparIsbn(v(isbn13))??limparIsbn(v(isbn)),asin:limparAsin(v(asin))??limparAsin(v(isbn)),iniciadoEm,lidoEm,nota,estante:lidoEm||nota?"lido":iniciadoEm?"lendo":"quero",...(lerTenho(colunaTenho>=0?v(colunaTenho):undefined)?{tenho:true}:{})});
   }
   if(erros.length)throw new Error("revisar: "+erros.slice(0,5).join("; ")+(erros.length>5?` e mais ${erros.length-5} linha(s)`:"")+". Corrija os dados e tente novamente.");
   return itens;
