@@ -13,12 +13,13 @@ async function ler(arquivo: File, token: string) {
   // grande o bastante para as letras da lombada continuarem legíveis
   const imagem = await reduzirImagem(arquivo, 2000, 0.8);
   const r = await fetch("/api/ia/estante", { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${token}` }, body: JSON.stringify({ imagem }) });
-  if (!r.ok) throw new Error(r.status === 429 ? "cota" : r.status === 503 ? "semIA" : "falha");
+  if (!r.ok) throw new Error(r.status === 429 ? (r.headers.get("x-motivo") === "google" ? "cotaIA" : "cota") : r.status === 503 ? "semIA" : "falha");
   return ((await r.json()) as { livros: { titulo: string; autor: string }[] }).livros;
 }
 
 const MENSAGEM: Record<string, string> = {
-  cota: "Muitas fotos em pouco tempo. Espere um pouco e tente de novo.",
+  cota: "Você já enviou 20 fotos na última hora. Tente de novo daqui a pouco.",
+  cotaIA: "A leitura por foto está muito usada agora. Tente de novo em alguns minutos.",
   semIA: "A leitura por foto ainda não está ligada neste app.",
   falha: "Não conseguimos ler a foto agora. Tente de novo.",
 };

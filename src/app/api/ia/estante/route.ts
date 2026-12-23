@@ -35,13 +35,18 @@ export async function POST(req: Request) {
   const agora = Date.now();
   const lista = (pedidos.get(quem) ?? []).filter((t) => agora - t < 36e5);
   if (lista.length >= 20) return Response.json({ erro: "muitos pedidos" }, { status: 429 });
+  const devolver = () => pedidos.set(quem, (pedidos.get(quem) ?? []).filter((t) => t !== agora));
   pedidos.set(quem, [...lista, agora]);
 
   const corpo = (await req.json().catch(() => ({}))) as { imagem?: unknown };
   const foto = typeof corpo.imagem === "string" && corpo.imagem.length < 4_000_000 ? /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/.exec(corpo.imagem) : null;
-  if (!foto) return Response.json({ erro: "foto inválida" }, { status: 400 });
+  if (!foto) {
+    devolver();
+    return Response.json({ erro: "foto inválida" }, { status: 400 });
+  }
 
   const modelos = [process.env.GEMINI_MODEL, "gemini-flash-latest", "gemini-flash-lite-latest"].filter((m, i, a): m is string => !!m && a.indexOf(m) === i);
+  let semCota = false;
   for (const modelo of modelos) {
     const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelo}:generateContent`, {
       method: "POST",
@@ -53,7 +58,11 @@ export async function POST(req: Request) {
       }),
     }).catch(() => null);
     if (!r) continue;
-    if (r.status === 429) return Response.json({ erro: "sem cota" }, { status: 429 });
+    // cota do Google nesse modelo: tenta o próximo, que tem cota própria
+    if (r.status === 429) {
+      semCota = true;
+      continue;
+    }
     if (!r.ok) continue;
     const resposta = (await r.json().catch(() => ({}))) as { candidates?: { content?: { parts?: { text?: string }[] } }[] };
     const bruto = (resposta.candidates?.[0]?.content?.parts ?? []).map((p) => p.text ?? "").join("");
@@ -66,5 +75,8 @@ export async function POST(req: Request) {
       continue;
     }
   }
+  // a falha não foi da pessoa: não gasta as 20 fotos da hora
+  devolver();
+  if (semCota) return Response.json({ erro: "sem cota" }, { status: 429, headers: { "x-motivo": "google" } });
   return Response.json({ erro: "a IA não respondeu" }, { status: 502 });
 }
