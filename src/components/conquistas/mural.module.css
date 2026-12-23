@@ -1,0 +1,25 @@
+/* o mural: papel pontilhado, sombras das figurinhas que faltam e as já coladas */
+.papel {
+  --ponto: #d5c7b8;
+  background-color: #ece3d8;
+  background-image: radial-gradient(var(--ponto) 1px, transparent 1.3px);
+  background-size: 14px 14px;
+}
+.vaga { opacity: .5; }
+.sombra { opacity: .1; }
+:global(html[data-modo="escuro"]) .papel { --ponto: #322d25; background-color: #1b1915; }
+:global(html[data-modo="escuro"]) .vaga { opacity: .3; }
+:global(html[data-modo="escuro"]) .sombra { filter: invert(1); opacity: .12; }
+
+/* a figurinha chega de cima e gruda */
+.cola { animation: cola 460ms cubic-bezier(.2, 1.35, .4, 1) backwards; }
+.espera { opacity: 0; }
+@keyframes cola {
+  0% { opacity: 0; transform: translateY(-16px) scale(1.55) rotate(9deg); }
+  60% { opacity: 1; transform: scale(.94) rotate(-1deg); }
+  100% { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cola { animation: none; }
+  .espera { opacity: 1; }
+}
