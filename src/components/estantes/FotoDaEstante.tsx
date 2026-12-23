@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { create } from "zustand";
 import { CapaLivro } from "@/components/CapaLivro";
+import { TrocarCapa } from "@/components/TrocarCapa";
+import { buscaDoApp, type LivroBusca } from "@/lib/catalogo";
 import { Titulo } from "@/components/ui/Titulo";
 import { corDoLivro } from "@/lib/cores";
 import { reduzirImagem } from "@/lib/imagem";
@@ -20,6 +22,10 @@ type Achado = {
   estante: EstanteImport;
   /** undefined = ainda procurando; "" = sem capa */
   capa?: string;
+  /** o livro que a pessoa escolheu em "trocar livro" */
+  escolhido?: LivroBusca;
+  /** a capa que a pessoa escolheu ou enviou */
+  capaMinha?: string;
 };
 
 /** a lista lida fica guardada enquanto a pessoa vai e volta entre as telas */
@@ -67,7 +73,9 @@ async function procurarCapas() {
       if (!a) return;
       jaTentados.add(a.chave);
       const r = await buscarItem({ titulo: a.titulo, autor: a.autor || undefined }).catch(() => undefined);
-      mudar(a.chave, { capa: r?.certo?.capa ?? "" });
+      // enquanto procurava, a pessoa pode ter trocado o livro
+      const agora = useFoto.getState().achados.find((x) => x.chave === a.chave);
+      if (agora && agora.titulo === a.titulo && !agora.escolhido) mudar(a.chave, { capa: r?.certo?.capa ?? "" });
     }
   };
   await Promise.all([um(), um()]);
@@ -134,51 +142,106 @@ function Lendo({ foto, cancelar }: { foto: string; cancelar: () => void }) {
 const ESTANTE: [EstanteImport, string][] = [["quero", "quero ler"], ["lido", "lido"], ["lendo", "lendo"]];
 
 function Cartao({ a, repetido }: { a: Achado; repetido: boolean }) {
-  const [editando, setEditando] = useState(false);
+  const [trocando, setTrocando] = useState(false);
+  const [naCapa, setNaCapa] = useState(false);
   const [titulo, setTitulo] = useState(a.titulo);
   const [autor, setAutor] = useState(a.autor);
-  function salvar() {
+  const [opcoes, setOpcoes] = useState<LivroBusca[] | null>(null);
+  const [buscando, setBuscando] = useState(false);
+  const capa = a.capaMinha ?? a.capa;
+
+  async function buscar() {
+    const termo = `${titulo} ${autor}`.trim();
+    if (termo.length < 2) return;
+    setBuscando(true);
+    const achados = await buscaDoApp(termo).catch(() => null);
+    // título e autor juntos às vezes não acham nada: tenta só o título
+    const lista = achados?.length ? achados : await buscaDoApp(titulo.trim() || termo).catch(() => []);
+    setOpcoes(lista.slice(0, 10));
+    setBuscando(false);
+  }
+  function abrirTroca() {
+    setTrocando(!trocando);
+    setTitulo(a.titulo);
+    setAutor(a.autor);
+    if (!trocando && !opcoes) void buscar();
+  }
+  function escolher(l: LivroBusca) {
+    jaTentados.add(a.chave);
+    mudar(a.chave, { titulo: l.titulo, autor: l.autor, capa: l.capa ?? "", escolhido: l, capaMinha: undefined, marcado: true });
+    setTrocando(false);
+    setOpcoes(null);
+  }
+  function usarDigitado() {
     if (!titulo.trim()) return;
     jaTentados.delete(a.chave);
-    mudar(a.chave, { titulo: titulo.trim(), autor: autor.trim(), capa: undefined });
-    setEditando(false);
+    mudar(a.chave, { titulo: titulo.trim(), autor: autor.trim(), capa: undefined, escolhido: undefined });
+    setTrocando(false);
+    setOpcoes(null);
     void procurarCapas();
   }
   const campo = "w-full rounded-[10px] border border-bege bg-creme px-3 py-2 text-[14px] text-ameixa outline-none focus:border-bordo";
+  const acao = "inline-flex min-h-10 flex-1 items-center justify-center rounded-full border border-bege px-3 text-[13px] font-semibold text-bordo hover:border-bordo";
   return (
     <li className={`p-3 ${cartao} ${a.marcado ? "" : "opacity-55"}`}>
       <div className="flex gap-3">
-        <span className="w-[56px] flex-none">
-          {a.capa === undefined ? (
-            <span aria-label="procurando a capa" className="block aspect-[2/3] w-full animate-pulse rounded-[2px_5px_5px_2px] bg-papel" />
+        <button type="button" onClick={() => setNaCapa(true)} aria-label={`ajeitar a capa de ${a.titulo}`} className="w-[64px] flex-none self-start">
+          {capa === undefined ? (
+            <span className="block aspect-[2/3] w-full animate-pulse rounded-[2px_5px_5px_2px] bg-papel" />
           ) : (
-            <CapaLivro key={a.capa} titulo={a.titulo} capa={a.capa || undefined} cor={corDoLivro(normalizar(a.titulo))} className="w-full" />
+            <CapaLivro key={capa} titulo={a.titulo} capa={capa || undefined} cor={corDoLivro(normalizar(a.titulo))} className="w-full" />
           )}
-        </span>
+        </button>
         <span className="min-w-0 flex-1">
           <span className="block text-[15px] leading-tight font-semibold text-ameixa">{a.titulo}</span>
           <span className="mt-0.5 block text-[13px] text-cinza">{a.autor || "autor não lido"}</span>
           {repetido ? <span className="mt-1 inline-block rounded-full bg-citacao-suave px-2 py-0.5 text-[11px] font-semibold text-citacao-tinta">já está na sua estante</span> : null}
-          <button type="button" aria-expanded={editando} onClick={() => setEditando(!editando)} className="block min-h-9 text-[12px] font-semibold text-bordo">corrigir nome</button>
         </span>
         <input type="checkbox" aria-label={`incluir ${a.titulo}`} checked={a.marcado} onChange={(e) => mudar(a.chave, { marcado: e.target.checked })} className="mt-1 size-6 flex-none accent-[var(--color-bordo)]" />
       </div>
-      {editando ? (
-        <form className="mt-2 space-y-2" onSubmit={(e) => { e.preventDefault(); salvar(); }}>
-          <input aria-label="título" value={titulo} onChange={(e) => setTitulo(e.target.value)} className={campo} />
-          <input aria-label="autor" placeholder="autor" value={autor} onChange={(e) => setAutor(e.target.value)} className={campo} />
-          <button type="submit" className="inline-flex h-11 items-center rounded-full border border-bordo px-5 text-[14px] font-semibold text-bordo">salvar</button>
-        </form>
-      ) : null}
       {a.marcado ? (
-        <div role="radiogroup" aria-label="estante" className="mt-2 grid grid-cols-3 gap-1 rounded-[12px] bg-papel p-1">
-          {ESTANTE.map(([id, nome]) => (
-            <button key={id} type="button" role="radio" aria-checked={a.estante === id} onClick={() => mudar(a.chave, { estante: id })} className={`min-h-10 rounded-[9px] text-[13px] ${a.estante === id ? "bg-bordo font-semibold text-creme" : "text-cinza"}`}>
-              {nome}
-            </button>
-          ))}
-        </div>
+        <>
+          <div className="mt-2 flex gap-2">
+            <button type="button" aria-expanded={trocando} onClick={abrirTroca} className={acao}>{trocando ? "fechar" : "trocar livro"}</button>
+            <button type="button" onClick={() => setNaCapa(true)} className={acao}>ajeitar capa</button>
+          </div>
+          {trocando ? (
+            <div className="mt-2 rounded-[12px] bg-papel p-3">
+              <form className="space-y-2" onSubmit={(e) => { e.preventDefault(); void buscar(); }}>
+                <input aria-label="título" placeholder="título" value={titulo} onChange={(e) => setTitulo(e.target.value)} className={campo} />
+                <input aria-label="autor" placeholder="autor" value={autor} onChange={(e) => setAutor(e.target.value)} className={campo} />
+                <button type="submit" disabled={buscando} className="inline-flex h-11 w-full items-center justify-center rounded-full bg-bordo text-[14px] font-semibold text-creme disabled:opacity-40">{buscando ? "buscando…" : "buscar de novo"}</button>
+              </form>
+              {!buscando && opcoes?.length ? (
+                <>
+                  <p className="mt-3 text-[12px] font-semibold text-cinza">toque no livro certo:</p>
+                  <ul className="mt-2 flex gap-3 overflow-x-auto pb-1">
+                    {opcoes.map((o) => (
+                      <li key={o.id} className="w-[84px] flex-none">
+                        <button type="button" onClick={() => escolher(o)} className="block w-full text-left">
+                          <CapaLivro titulo={o.titulo} capa={o.capa} cor={corDoLivro(o.id)} className="w-full [&>span:last-child]:hidden" />
+                          <span className="mt-1 line-clamp-2 block text-[12px] leading-tight text-ameixa">{o.titulo}</span>
+                          <span className="line-clamp-1 block text-[11px] text-cinza">{o.autor}</span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              ) : null}
+              {!buscando && opcoes && !opcoes.length ? <p role="status" className="mt-3 text-[13px] text-cinza">Não achamos. Mude o nome e busque de novo, ou use só o que você digitou.</p> : null}
+              <button type="button" onClick={usarDigitado} className="mt-1 min-h-10 text-[13px] font-semibold text-bordo">usar o nome que digitei</button>
+            </div>
+          ) : null}
+          <div role="radiogroup" aria-label="estante" className="mt-2 grid grid-cols-3 gap-1 rounded-[12px] bg-papel p-1">
+            {ESTANTE.map(([id, nome]) => (
+              <button key={id} type="button" role="radio" aria-checked={a.estante === id} onClick={() => mudar(a.chave, { estante: id })} className={`min-h-10 rounded-[9px] text-[13px] ${a.estante === id ? "bg-bordo font-semibold text-creme" : "text-cinza"}`}>
+                {nome}
+              </button>
+            ))}
+          </div>
+        </>
       ) : null}
+      {naCapa ? <TrocarCapa titulo={a.titulo} autor={a.autor} atual={capa || undefined} onFechar={() => setNaCapa(false)} onEscolher={(nova) => mudar(a.chave, { capaMinha: nova })} /> : null}
     </li>
   );
 }
@@ -271,7 +334,7 @@ export function FotoDaEstante({ aoLer, voltar }: { aoLer: (itens: ItemImport[], 
           {privacidade}
         </>
       ) : (
-        <>
+        <div className="group/revisao">
           <div className="mt-2 flex items-center gap-2">
             {fotos.map((f, i) => (
               // eslint-disable-next-line @next/next/no-img-element
@@ -296,17 +359,17 @@ export function FotoDaEstante({ aoLer, voltar }: { aoLer: (itens: ItemImport[], 
           </button>
           <button type="button" onClick={() => galeria.current?.click()} className="mx-auto flex min-h-11 items-center text-[13px] font-semibold text-bordo">escolher da galeria</button>
           {privacidade}
-          <div className="sticky bottom-[calc(env(safe-area-inset-bottom,0px)+84px)] z-10 mt-3 lg:bottom-4">
+          <div className="sticky bottom-[calc(env(safe-area-inset-bottom,0px)+84px)] z-10 mt-3 group-has-[[aria-expanded=true]]/revisao:static lg:bottom-4">
             <button
               type="button"
               disabled={!marcados.length}
-              onClick={() => aoLer(marcados.map((a) => ({ titulo: a.titulo, autor: a.autor || undefined, estante: a.estante, formato: "fisico", tenho: true })), "livros físicos", "Foto da estante")}
+              onClick={() => aoLer(marcados.map((a) => ({ titulo: a.titulo, autor: a.autor || undefined, estante: a.estante, formato: "fisico", tenho: true, escolhido: a.escolhido, capaEscolhida: a.capaMinha })), "livros físicos", "Foto da estante")}
               className={`${botao} shadow-[0_10px_24px_-10px_rgba(43,20,32,.6)]`}
             >
               Continuar com {marcados.length} {marcados.length === 1 ? "livro" : "livros"}
             </button>
           </div>
-        </>
+        </div>
       )}
     </div>
   );

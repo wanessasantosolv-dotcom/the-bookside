@@ -295,6 +295,17 @@ export async function executarFila() {
             const ja = usePerfil.getState().livros.find((l) => normalizar(l.titulo) === normalizar(x.item.titulo));
             if (ja) return useImportacao.getState().mudarItem(x.chave, { estado: "mantido", livroId: ja.id });
           }
+          // a pessoa já escolheu o livro ou a capa na revisão: entra como ela deixou
+          if (x.item.escolhido || x.item.capaEscolhida) {
+            const base = x.item.escolhido ?? (await buscarItem(x.item).catch(() => undefined))?.certo;
+            const agora = useImportacao.getState();
+            if (agora.atual?.id !== imp.id || agora.atual.situacao !== "importando") return;
+            const minha = x.item.capaEscolhida;
+            const r = gravarItem(x.item, base && { ...base, capa: minha ?? base.capa }, imp.duplicados, minha);
+            if (r.mudou) agora.guardarAntes(r.id, r.antes);
+            // a imagem já está no livro: não fica repetida na fila guardada no aparelho
+            return agora.mudarItem(x.chave, { estado: r.mudou ? "importado" : "mantido", livroId: r.id, item: { ...x.item, capaEscolhida: undefined, escolhido: undefined } });
+          }
           const { certo, opcoes } = await buscarItem(x.item).catch(() => ({ certo: undefined, opcoes: [] as LivroBusca[] }));
           const agora = useImportacao.getState();
           if (agora.atual?.id !== imp.id || agora.atual.situacao !== "importando") return;

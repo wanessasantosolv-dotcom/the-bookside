@@ -34,6 +34,9 @@ export type ItemImport = {
   formato?: FormatoLivro;
   /** o exemplar está em casa: entra também em "meus livros" */
   tenho?: boolean;
+  /** escolhidos pela pessoa na revisão da foto: a importação usa estes, sem procurar outro */
+  escolhido?: import("@/lib/catalogo").LivroBusca;
+  capaEscolhida?: string;
   /** clube: número da leitura */
   rodada?: number;
   /** clube: as fichas de cada pessoa (da revista do clube) */
