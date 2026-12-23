@@ -11,13 +11,18 @@ export function MenuSecoes({ itens, ativa, rotulo = "Seções", className = "", 
   className?: string;
   navRef?: Ref<HTMLElement>;
 }) {
+  // cada item tem a largura da sua palavra: o que fica igual é o vão entre elas
   return (
-    <nav ref={navRef} aria-label={rotulo} data-menu-secoes className={`flex px-3 font-sans lg:justify-center lg:gap-11 ${className}`}>
+    <nav ref={navRef} aria-label={rotulo} data-menu-secoes className={`flex font-sans lg:justify-center lg:gap-11 ${itens.length > 3 ? "px-5" : "justify-evenly px-3"} ${itens.length > 3 ? "max-lg:justify-between" : ""} ${className}`}>
       {itens.map((a) => {
         const on = a.id === ativa;
-        const classe = `flex min-h-11 min-w-0 flex-col items-center justify-center gap-0.5 whitespace-nowrap text-[12px] min-[360px]:text-[14px] max-lg:flex-1 focus-visible:outline-offset-2 ${on ? "font-bold text-[var(--menu-secao-texto,var(--color-ameixa))]" : "text-[var(--menu-secao-suave,var(--color-cinza))]"}`;
+        const classe = `flex min-h-11 min-w-0 flex-col items-center justify-center gap-0.5 whitespace-nowrap text-[12px] min-[360px]:text-[14px] focus-visible:outline-offset-2 ${on ? "font-bold text-[var(--menu-secao-texto,var(--color-ameixa))]" : "text-[var(--menu-secao-suave,var(--color-cinza))]"}`;
         const conteudo = <>
-          {a.nome}
+          {/* a cópia em negrito guarda a largura, para as abas não andarem quando a marcada muda */}
+          <span className="grid justify-items-center [&>*]:col-start-1 [&>*]:row-start-1">
+            <span aria-hidden className="invisible font-bold">{a.nome}</span>
+            <span>{a.nome}</span>
+          </span>
           <span aria-hidden className={`h-[3px] w-4 rounded-full ${on ? "bg-[var(--menu-secao-acento,var(--color-bordo))]" : "invisible"}`} />
         </>;
         const semantica = { "aria-current": on ? "page" as const : undefined, "data-tour": a.tour, className: classe };
