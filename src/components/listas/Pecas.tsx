@@ -55,13 +55,24 @@ export function Leque({ livros }: { livros: LivroSalvo[] }) {
 }
 
 /** a lista em destaque, de ponta a ponta */
-export function ListaGrande({ href, nome, info, livros }: { href: string; nome: string; info: string; livros: LivroSalvo[] }) {
+export type DetalhesDaLista = { descricao?: string; autores?: string; paginas?: number; emComum?: number; nota?: string };
+
+export function ListaGrande({ href, nome, info, livros, detalhes }: { href: string; nome: string; info: string; livros: LivroSalvo[]; detalhes?: DetalhesDaLista }) {
+  const chips = [
+    detalhes?.emComum ? `${detalhes.emComum} na sua biblioteca` : null,
+    detalhes?.paginas ? `${detalhes.paginas.toLocaleString("pt-BR")} páginas` : null,
+  ].filter(Boolean) as string[];
   return (
-    <Link href={href} className="relative isolate block overflow-hidden rounded-[24px] p-4">
+    <Link href={href} className="relative isolate block overflow-hidden rounded-[24px] p-4 lg:flex lg:items-end lg:gap-7 lg:p-6">
       <FundoDesfocado livros={livros} />
-      <span className="relative block"><Pilha livros={livros} largura={76} /></span>
-      <span className="relative mt-3 block truncate font-revista text-[21px]">{nome}</span>
-      <span className="relative block truncate text-[12px] text-ameixa/80">{info}</span>
+      <span className="relative block flex-none"><Pilha livros={livros} largura={76} /></span>
+      <span className="relative mt-3 block min-w-0 lg:mt-0 lg:flex-1">
+        <span className="block font-revista text-[21px] leading-tight lg:text-[26px]">{nome}</span>
+        <span className="block text-[12px] text-ameixa/80 lg:text-[13px]">{info}</span>
+        {detalhes?.descricao ? <span className="mt-2 line-clamp-2 block max-w-[62ch] text-[13.5px] leading-snug text-ameixa/90">{detalhes.descricao}</span> : null}
+        {detalhes?.autores ? <span className="mt-1.5 block truncate text-[12.5px] text-ameixa/80">{detalhes.autores}</span> : null}
+        {chips.length ? <span className="mt-2.5 flex flex-wrap gap-1.5">{chips.map((c) => <span key={c} className="rounded-full bg-creme/70 px-2.5 py-1 text-[11.5px] font-bold text-bordo">{c}</span>)}</span> : null}
+      </span>
     </Link>
   );
 }

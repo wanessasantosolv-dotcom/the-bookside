@@ -17,6 +17,15 @@ const plural = (n: number) => `${n} ${n === 1 ? "livro" : "livros"}`;
 export const enderecoDaLista = (dono: string, estante: string) => `/listas/ver?criador=${encodeURIComponent(dono)}&estante=${encodeURIComponent(estante)}`;
 
 /** a aba listas: as suas e as da comunidade */
+/** o que a lista em destaque mostra além do título: descrição, autores, tamanho e o que já é seu */
+function detalhesDaLista(l: ListaDaComunidade, meus: { id: string; titulo?: string }[]) {
+  const meusIds = new Set(meus.map((m) => m.id));
+  const nomes = [...new Set(l.livros.map((x) => (x.autor ?? "").trim()).filter(Boolean))];
+  const autores = nomes.length ? `${nomes.slice(0, 3).join(", ")}${nomes.length > 3 ? ` e mais ${nomes.length - 3}` : ""}` : undefined;
+  const paginas = l.livros.reduce((a, x) => a + (x.paginas ?? 0), 0);
+  return { descricao: l.estante.descricao?.trim() || undefined, autores, paginas: paginas || undefined, emComum: l.livros.filter((x) => meusIds.has(x.id)).length || undefined };
+}
+
 export function Listas() {
   const hidratado = useHidratado();
   const livros = usePerfil((s) => s.livros);
@@ -95,7 +104,7 @@ export function Listas() {
           <Carregamento texto="abrindo listas…" />
         ) : destaque ? (
           <div className="space-y-5">
-            <ListaGrande href={item(destaque).href} nome={destaque.estante.nome} info={`de ${destaque.criador} · ${plural(destaque.livros.length)}${total(destaque) ? ` · salva por ${total(destaque)}` : ""}`} livros={destaque.livros} />
+            <ListaGrande detalhes={detalhesDaLista(destaque, livros)} href={item(destaque).href} nome={destaque.estante.nome} info={`de ${destaque.criador} · ${plural(destaque.livros.length)}${total(destaque) ? ` · salva por ${total(destaque)}` : ""}`} livros={destaque.livros} />
             {resto.length ? (
               <section aria-labelledby="curtidas">
                 <Titulo id="curtidas" className="mb-2">{resto.some(total) ? "mais salvas" : "de outros leitores"}</Titulo>
