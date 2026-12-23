@@ -1,5 +1,6 @@
 "use client";
 
+import { CitacaoPorFoto } from "@/components/livro/CitacaoPorFoto";
 import { Titulo } from "@/components/ui/Titulo";
 import Link from "next/link";
 import { useState, type FormEvent, type ReactNode } from "react";
@@ -185,6 +186,7 @@ export function Margens({
                     className={`${campo} resize-y font-accent italic`}
                   />
                 </label>
+                <CitacaoPorFoto aoEscolher={setTexto} />
                 <div className="mt-2 flex flex-wrap items-end gap-2">
                   <label className="text-[12px] font-semibold text-ameixa">
                     página (opcional)
