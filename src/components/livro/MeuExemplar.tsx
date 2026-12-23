@@ -25,7 +25,7 @@ export function MeuExemplar({
   const tenho = !!livro.possuido || !!livro.emprestado;
   const emp = livro.emprestado;
 
-  const botao = "min-h-11 rounded-full px-4 text-[13px] font-semibold";
+  const botao = "min-h-9 rounded-full px-3.5 text-[12px] font-semibold";
   return (
     <section aria-label="meu exemplar" className="mt-4 rounded-[20px] border border-linha bg-papel p-4 text-ameixa">
       <div className="flex items-center justify-between gap-3">
@@ -42,9 +42,9 @@ export function MeuExemplar({
           aria-label="tenho este livro"
           disabled={!!emp}
           onClick={() => onMudar({ possuido: !livro.possuido })}
-          className={`relative h-8 w-14 flex-none rounded-full transition-colors disabled:opacity-60 ${tenho ? "bg-bordo" : "bg-linha"}`}
+          className={`relative h-6 w-10 flex-none rounded-full transition-colors disabled:opacity-60 ${tenho ? "bg-bordo" : "bg-linha"}`}
         >
-          <span className={`absolute top-1 size-6 rounded-full bg-creme transition-all ${tenho ? "left-7" : "left-1"}`} />
+          <span className={`absolute top-[3px] size-[18px] rounded-full bg-creme transition-all ${tenho ? "left-[19px]" : "left-[3px]"}`} />
         </button>
       </div>
 
