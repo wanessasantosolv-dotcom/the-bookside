@@ -2,7 +2,7 @@
  * Chaves do Google Books no servidor. Cada chave (de um projeto do Google Cloud) tem o próprio limite
  * diário de buscas, de graça. Dá para pôr várias na Vercel:
  *   GOOGLE_BOOKS_API_KEY = chave1,chave2   (separadas por vírgula)
- *   ou GOOGLE_BOOKS_API_KEY_2, GOOGLE_BOOKS_API_KEY_3 … até _5
+ *   ou GOOGLE_BOOKS_API_KEY_2, GOOGLE_BOOKS_API_KEY_3, e assim por diante, sem limite
  * Quando uma chega ao limite (429/403 de cota), as buscas passam para a próxima até o dia virar.
  */
 const esgotadas = new Map<string, number>();
@@ -10,8 +10,12 @@ const UMA_HORA = 3_600_000;
 
 export function chavesDoGoogle(): string[] {
   const env = process.env;
-  const todas = [env.GOOGLE_BOOKS_API_KEY, env.GOOGLE_BOOKS_API_KEY_2, env.GOOGLE_BOOKS_API_KEY_3, env.GOOGLE_BOOKS_API_KEY_4, env.GOOGLE_BOOKS_API_KEY_5]
-    .flatMap((v) => (v ?? "").split(","))
+  // qualquer numeração (_2, _6, _12…): nenhuma chave posta na Vercel fica de fora
+  const numero = (nome: string) => Number(nome.match(/\d+$/)?.[0] ?? 1);
+  const todas = Object.keys(env)
+    .filter((nome) => /^GOOGLE_BOOKS_API_KEY(_?\d+)?$/.test(nome))
+    .sort((a, b) => numero(a) - numero(b))
+    .flatMap((nome) => (env[nome] ?? "").split(/[,;\s]+/))
     .map((v) => v.trim())
     .filter(Boolean);
   return [...new Set(todas)];
