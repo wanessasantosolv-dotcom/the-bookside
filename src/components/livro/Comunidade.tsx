@@ -11,7 +11,7 @@ import {
   type NotaMedia,
   type OpiniaoNoApp,
 } from "@/lib/opinioes";
-import type { LivroSalvo } from "@/lib/perfil-store";
+import { usePerfil, type LivroSalvo } from "@/lib/perfil-store";
 import { amigasComLivro, nomeDe, useMeuId, type PessoaResumo } from "@/lib/social";
 
 export type Amiga = { pessoa: PessoaResumo; livro: LivroSalvo };
@@ -23,11 +23,21 @@ export type Comunidade = {
   opinioes: OpiniaoNoApp[] | null;
   /** notas médias de fora (Google Books, Open Library) */
   externas: NotaMedia[] | null;
+  /** a minha nota e a minha resenha deste livro (para aparecerem junto com as das outras pessoas) */
+  minha: Amiga | null;
 };
 
 /** carrega uma vez tudo o que a página do livro mostra sobre outras pessoas */
 export function useComunidade(livro: { id: string; titulo: string; autor: string }): Comunidade {
   const eu = useMeuId();
+  const meuLivro = usePerfil((s) => s.livros.find((x) => x.id === livro.id));
+  const meuNome = usePerfil((s) => s.nome);
+  const meuUsuario = usePerfil((s) => s.usuario);
+  const minhaFoto = usePerfil((s) => s.foto);
+  const minha: Amiga | null =
+    eu && meuLivro && (meuLivro.nota || meuLivro.resenha?.trim())
+      ? { pessoa: { id: eu, usuario: meuUsuario || null, nome: meuNome || null, foto: minhaFoto ?? null }, livro: meuLivro }
+      : null;
   const [amigas, setAmigas] = useState<Amiga[] | null>(null);
   const [opinioes, setOpinioes] = useState<OpiniaoNoApp[] | null>(null);
   const [externas, setExternas] = useState<NotaMedia[] | null>(null);
@@ -51,7 +61,7 @@ export function useComunidade(livro: { id: string; titulo: string; autor: string
       vivo = false;
     };
   }, [eu, livro.id, livro.titulo, livro.autor]);
-  return { amigas, opinioes, externas };
+  return { amigas, opinioes, externas, minha };
 }
 
 const nota1 = (n: number) =>
@@ -72,6 +82,7 @@ export function pessoasQueAvaliaram(c: Comunidade) {
   };
   for (const o of c.opinioes ?? []) guardar({ id: o.id, usuario: o.usuario, nome: o.nome, foto: o.foto }, o.nota);
   for (const a of c.amigas ?? []) guardar(a.pessoa, a.livro.nota);
+  if (c.minha) guardar(c.minha.pessoa, c.minha.livro.nota);
   return [...porPessoa.values()];
 }
 export function notasDoApp(c: Comunidade) {
@@ -134,7 +145,7 @@ export function EntreLeitores({ c }: { c: Comunidade }) {
         <summary className="cursor-pointer py-3 text-[14px] font-semibold text-bordo">ver quem avaliou ({notas.length})</summary>
         <ul className="divide-y divide-linha">{pessoasQueAvaliaram(c).map(({pessoa, nota}) => <li key={pessoa.id} className="flex items-center gap-3 py-2.5">
           <Avatar pessoa={pessoa} tamanho={32} />
-          {pessoa.usuario ? <Link href={`/u/${pessoa.usuario}`} className="min-w-0 flex-1 break-words text-sm font-semibold text-ameixa">{nomeDe(pessoa)}</Link> : <span className="min-w-0 flex-1 break-words text-sm">{nomeDe(pessoa)}</span>}
+          {pessoa.id === c.minha?.pessoa.id ? <span className="min-w-0 flex-1 break-words text-sm font-semibold text-bordo">você</span> : pessoa.usuario ? <Link href={`/u/${pessoa.usuario}`} className="min-w-0 flex-1 break-words text-sm font-semibold text-ameixa">{nomeDe(pessoa)}</Link> : <span className="min-w-0 flex-1 break-words text-sm">{nomeDe(pessoa)}</span>}
           <span className="flex-none text-sm font-semibold text-ouro" aria-label={`${nota1(nota)} de 5`}>★ {nota1(nota)}</span>
         </li>)}</ul>
       </details>}
@@ -234,6 +245,7 @@ type Resenha = {
   texto: string;
   quando?: string;
   segue: boolean;
+  eu?: boolean;
 };
 
 export function OQueDisseram({
@@ -255,7 +267,10 @@ export function OQueDisseram({
       quando: a.livro.lidoEm,
       segue: true,
     }));
-  const ids = new Set(daRede.map((r) => r.id));
+  const minhaResenha: Resenha[] = c.minha?.livro.resenha?.trim()
+    ? [{ id: c.minha.pessoa.id, pessoa: c.minha.pessoa, nota: c.minha.livro.nota ?? null, texto: c.minha.livro.resenha.trim(), quando: c.minha.livro.lidoEm, segue: false, eu: true }]
+    : [];
+  const ids = new Set([...daRede.map((r) => r.id), ...minhaResenha.map((r) => r.id)]);
   const outras: Resenha[] = (c.opinioes ?? [])
     .filter((o) => o.resenha && !ids.has(o.id))
     .map((o) => ({
@@ -266,7 +281,7 @@ export function OQueDisseram({
       segue: false,
     }));
   // primeiro quem você segue
-  const lista = [...daRede, ...outras];
+  const lista = [...minhaResenha, ...daRede.filter((r) => !minhaResenha.some((m) => m.id === r.id)), ...outras];
   const visiveis = todas ? lista : lista.slice(0, 2);
   const carregando = c.amigas === null || c.opinioes === null;
   return (
@@ -291,7 +306,7 @@ export function OQueDisseram({
                           href={r.pessoa.usuario ? `/u/${r.pessoa.usuario}` : "#"}
                           className="text-[14px] font-semibold text-ameixa hover:text-bordo"
                         >
-                          {nomeDe(r.pessoa)}
+                          {r.eu ? "você" : nomeDe(r.pessoa)}
                         </Link>
                         {r.nota ? (
                           <span className="text-[14px] tracking-[1px] text-ouro" aria-label={`nota ${r.nota} de 5`}>

@@ -70,7 +70,7 @@ export function PrateleirasArrumadas({ livros, altura, acabamento, composicao, m
   const filas = largura ? gruposMistos(livros, alt, limite, composicao, gap) : [];
   return <div ref={ref} className={movel?"min-w-0 space-y-3":"min-w-0 space-y-7 sm:space-y-10"}>
     {filas.map((fila, k) => <div key={k} className="min-w-0">
-      <ul aria-label={`Prateleira ${k+1}`} className="flex items-end px-3 pt-3" style={{ minHeight: alt + 12, gap }}>
+      <ul aria-label={`Prateleira ${k+1}`} className="relative z-[1] flex items-end px-3 pt-3" style={{ minHeight: alt + 12, gap }}>
         {fila.map((g, i) => {
           const l = g.livros[0];
           return g.tipo === "pilha" ? <li key={i} className="flex-none" style={{ width: g.largura }}>
@@ -93,7 +93,7 @@ export function PrateleirasArrumadas({ livros, altura, acabamento, composicao, m
           </li>;
         })}
       </ul>
-      <div aria-hidden><div className="h-[6px]" style={{ background: acabamento[0], clipPath: "polygon(3% 0,97% 0,100% 100%,0 100%)" }} /><div className="h-[12px] rounded-b-sm" style={{ background: `linear-gradient(${acabamento[1]},${acabamento[2]})`, boxShadow: "0 5px 7px -4px #38251b66" }} /></div>
+      <div aria-hidden className="-mt-[5px]"><div className="h-[6px]" style={{ background: acabamento[0], clipPath: "polygon(3% 0,97% 0,100% 100%,0 100%)" }} /><div className="h-[12px] rounded-b-sm" style={{ background: `linear-gradient(${acabamento[1]},${acabamento[2]})`, boxShadow: "0 5px 7px -4px #38251b66" }} /></div>
     </div>)}
   </div>;
 }
