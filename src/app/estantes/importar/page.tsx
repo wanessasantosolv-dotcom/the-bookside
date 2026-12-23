@@ -1,7 +1,7 @@
 "use client";
 
 import { confirmar } from "@/components/ui/Confirmacao";
-import { FotoDaEstante } from "@/components/estantes/FotoDaEstante";
+import { FotoDaEstante, limparFoto } from "@/components/estantes/FotoDaEstante";
 import { Titulo } from "@/components/ui/Titulo";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -55,13 +55,13 @@ const botaoLinha = "inline-flex h-11 items-center justify-center rounded-full bo
 
 // ───────── 1. origem e arquivo ─────────
 
-function Escolher({ aoLer }: { aoLer: (itens: ItemImport[], arquivo: string, origem: string) => void }) {
+function Escolher({ aoLer, naFoto }: { aoLer: (itens: ItemImport[], arquivo: string, origem: string) => void; naFoto?: boolean }) {
   const [origem, setOrigem] = useState<Origem | null>(null);
   const [texto, setTexto] = useState("");
   const [erro, setErro] = useState<string | null>(null);
   const [lendo, setLendo] = useState(false);
   const entrada = useRef<HTMLInputElement>(null);
-  const [foto, setFoto] = useState(false);
+  const [foto, setFoto] = useState(!!naFoto);
   // veio de "escanear estante": o cartão da foto já abre
   useEffect(() => { if (new URLSearchParams(window.location.search).get("foto")) setFoto(true); }, []);
   const nomeOrigem = ORIGENS.find((o) => o.id === origem)?.nome ?? "Arquivo";
@@ -99,27 +99,23 @@ function Escolher({ aoLer }: { aoLer: (itens: ItemImport[], arquivo: string, ori
     }
   }
 
+  if (foto) return <FotoDaEstante aoLer={aoLer} voltar={() => setFoto(false)} />;
+
   return (
     <div>
       <Titulo nivel="tela">importar livros</Titulo>
       <p className="mt-1 text-[14px] text-cinza">Traga sua estante, por foto ou de outro app.</p>
 
-      <div className={`mt-5 ${cartao} ${foto ? "shadow-[0_0_0_2px_var(--color-bordo)]" : ""}`}>
-        <button type="button" aria-expanded={foto} onClick={() => { setFoto(!foto); setOrigem(null); setErro(null); }} className="flex w-full items-center gap-3 p-3 text-left text-cinza hover:text-bordo">
-          <span className="grid size-11 flex-none place-items-center rounded-[12px] bg-bordo text-creme">
-            <Ic d="M4 8h3l1.5-2h7L17 8h3v11H4zM12 16.5a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4z" />
-          </span>
-          <span className="min-w-0 flex-1">
-            <span className="block text-[15px] font-semibold text-ameixa">Foto da estante</span>
-            <span className="block text-[13px] text-cinza">Seus livros físicos, lidos pela câmera</span>
-          </span>
-          <Ic d={foto ? "M6 15l6-6 6 6" : "M9 6l6 6-6 6"} tamanho={18} />
-        </button>
-        {/* escondido em vez de removido: fechar o cartão não perde a lista já lida */}
-        <div hidden={!foto} className="border-t border-linha p-4">
-          <FotoDaEstante aoLer={aoLer} />
-        </div>
-      </div>
+      <button type="button" onClick={() => { setFoto(true); setOrigem(null); setErro(null); window.scrollTo(0, 0); }} className="mt-5 flex w-full items-center gap-3 rounded-[16px] bg-bordo p-4 text-left text-creme hover:bg-bordo-suave">
+        <span className="grid size-11 flex-none place-items-center rounded-[12px] bg-creme text-bordo">
+          <Ic d="M4 8h3l1.5-2h7L17 8h3v11H4zM12 16.5a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4z" />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-[15px] font-semibold">Escanear estante</span>
+          <span className="block text-[13px] opacity-85">Seus livros físicos, lidos pela câmera</span>
+        </span>
+        <Ic d="M9 6l6 6-6 6" tamanho={18} />
+      </button>
 
       <ul className="mt-2 space-y-2">
         {ORIGENS.map((o) => {
@@ -146,7 +142,6 @@ function Escolher({ aoLer }: { aoLer: (itens: ItemImport[], arquivo: string, ori
                 <button
                   type="button"
                   onClick={() => {
-                    setFoto(false);
                     setOrigem(ativa ? null : (o.id as Origem));
                     setErro(null);
                   }}
@@ -236,7 +231,7 @@ function Resumo({ itens, arquivo, origem, voltar }: { itens: ItemImport[]; arqui
   return (
     <div>
       <button type="button" onClick={voltar} className="-ml-2 flex min-h-11 items-center px-2 text-[13px] font-semibold text-bordo">
-        {origem === "Foto da estante" ? "‹ Tirar a foto de novo" : "‹ Escolher outro arquivo"}
+        {origem === "Foto da estante" ? "‹ Voltar aos livros da foto" : "‹ Escolher outro arquivo"}
       </button>
       <p className="mt-2 truncate text-[13px] text-cinza">
         {origem} · {arquivo}
@@ -287,7 +282,7 @@ function Resumo({ itens, arquivo, origem, voltar }: { itens: ItemImport[]; arqui
       ) : null}
 
       {origem === "Planilha ou lista" ? <details className="mt-5 rounded-xl border border-linha p-3" open><summary className="cursor-pointer text-[14px] font-semibold text-bordo">conferir dados da planilha ({escolhidos.length})</summary><p className="mt-2 text-[12px] text-cinza">Confira título, datas e estrelas. Se houver algo errado, volte para corrigir o arquivo ou a lista.</p><div className="mt-2 max-h-64 overflow-y-auto divide-y divide-linha">{escolhidos.map((i,k)=><div key={k} className="py-2"><p className="text-[13px] font-semibold">{i.titulo}</p><p className="text-[11px] text-cinza">início: {i.iniciadoEm?.split("-").reverse().join("/")??"—"} · fim: {i.lidoEm?.split("-").reverse().join("/")??"—"} · estrelas: {i.nota??"—"}</p></div>)}</div></details> : null}
-      <button type="button" disabled={!escolhidos.length} onClick={() => iniciar({ itens: escolhidos, arquivo, origem, duplicados })} className={`mt-7 ${botao}`}>
+      <button type="button" disabled={!escolhidos.length} onClick={() => { iniciar({ itens: escolhidos, arquivo, origem, duplicados }); if (origem === "Foto da estante") limparFoto(); }} className={`mt-7 ${botao}`}>
         Importar {escolhidos.length} {escolhidos.length === 1 ? "livro" : "livros"}
       </button>
       <p className="mt-2 text-[12px] text-cinza">A importação continua enquanto você usa o app. Se fechar, ela continua de onde parou quando você voltar.</p>
@@ -570,6 +565,7 @@ export default function ImportarPage() {
   const email = usePerfil((s) => s.email);
   const imp = useImportacao((s) => s.atual);
   const [lido, setLido] = useState<{ itens: ItemImport[]; arquivo: string; origem: string } | null>(null);
+  const [daFoto, setDaFoto] = useState(false);
   const minha = !!imp && !!imp.dono && imp.dono === email;
   // vindo do cadastro: a importação segue em segundo plano, então dá para continuar
   const [doCadastro, setDoCadastro] = useState(false);
@@ -598,7 +594,7 @@ export default function ImportarPage() {
           ) : lido ? (
             <Resumo {...lido} voltar={() => setLido(null)} />
           ) : (
-            <Escolher aoLer={(itens, arquivo, origem) => setLido({ itens, arquivo, origem })} />
+            <Escolher naFoto={daFoto} aoLer={(itens, arquivo, origem) => { setDaFoto(origem === "Foto da estante"); setLido({ itens, arquivo, origem }); }} />
           )}
         </div>
       </div>
