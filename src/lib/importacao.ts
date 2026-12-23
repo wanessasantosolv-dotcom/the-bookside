@@ -184,14 +184,19 @@ async function capaAbre(capa?: string): Promise<boolean> {
   if (!capa) return false;
   const tentar = (src: string) => new Promise<boolean>((ok) => {
     const img = new Image();
-    const prazo = setTimeout(() => ok(true), 6000); // na demora, damos como boa
+    const prazo = setTimeout(() => ok(true), 2500); // na demora, damos como boa
     const fim = (abre: boolean) => { clearTimeout(prazo); ok(abre); };
     img.onload = () => fim(!capaIndisponivel(capa, img.naturalWidth, img.naturalHeight));
     img.onerror = () => fim(false);
     img.src = src;
   });
   const cache = urlCapaCache(capa)!;
-  return (await tentar(cache)) || (cache !== capa && (await tentar(capa)));
+  // cache do app e origem ao mesmo tempo: basta uma abrir (antes uma esperava a outra falhar)
+  if (cache === capa) return tentar(cache);
+  return new Promise<boolean>((ok) => {
+    let falhas = 0;
+    for (const src of [cache, capa]) void tentar(src).then((abre) => { if (abre) ok(true); else if (++falhas === 2) ok(false); });
+  });
 }
 
 /** a capa do livro achado: a dele, a de outra edição igual ou a que der para encontrar nas outras fontes */
@@ -268,7 +273,7 @@ export function gravarItem(item: ItemImport, achado: LivroBusca | undefined, dup
 let rodando = false;
 const pausa = (ms: number) => new Promise((ok) => setTimeout(ok, ms));
 /** quantas buscas ao mesmo tempo: poucas, para não esbarrar no limite do catálogo */
-const PARALELAS = 2;
+const PARALELAS = 3;
 
 export async function executarFila() {
   if (rodando) return;
@@ -308,7 +313,7 @@ export async function executarFila() {
           agora.mudarItem(x.chave, { estado: r.mudou ? "importado" : "mantido", livroId: r.id, opcoes: undefined });
         }),
       );
-      await pausa(250);
+      await pausa(80);
     }
   } finally {
     rodando = false;
