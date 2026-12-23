@@ -5,6 +5,7 @@ import { persist } from "zustand/middleware";
 import { buscarLivros, procurarCapaAFundo, type LivroBusca } from "@/lib/catalogo";
 import { identificadorDeBusca, isbnCanonico } from "@/lib/catalogo-identificadores";
 import { pausarCelebracoes } from "@/lib/celebrar";
+import { isbnConfere } from "@/lib/isbn-confere";
 import { capaIndisponivel } from "@/lib/validar-capa";
 import { urlCapaCache } from "@/components/CapaLivro";
 import { acharLivro, normalizar, pontuar, type EstanteImport, type ItemImport } from "@/lib/importar";
@@ -165,7 +166,8 @@ export async function buscarItem(item: ItemImport): Promise<{ certo?: LivroBusca
   if (ident) {
     const porIsbn = await buscarLivros(ident.valor).catch(() => [] as LivroBusca[]);
     const igual = porIsbn.find((l) => ident.tipo === "asin" ? l.asin?.toUpperCase() === ident.valor : !!l.isbn && isbnCanonico(l.isbn) === isbnCanonico(ident.valor));
-    if (igual) return { certo: igual, opcoes: [igual] };
+    // o ISBN do arquivo pode estar errado: só vale se o título conferir
+    if (igual && isbnConfere(item, igual)) return { certo: igual, opcoes: [igual] };
   }
   const opcoes = await acharLivro(item);
   const melhor = opcoes[0];
