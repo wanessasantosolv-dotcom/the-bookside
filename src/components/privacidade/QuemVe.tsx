@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { usePerfil } from "@/lib/perfil-store";
 
@@ -116,10 +117,10 @@ export function ControlesFinos() {
       <p className="mb-1 text-[11px] font-extrabold tracking-[.06em] text-cinza">NO MODO ABERTO, VOCÊ AINDA ESCOLHE</p>
       <Chave ligado={cadernoPublico} onChange={(v) => atualizar({ caderno: { ...caderno, publico: v } })} titulo="caderninho" texto={cadernoPublico ? "público no seu perfil" : "só você vê"} />
       <Chave ligado={ligaPessoal} onChange={(v) => atualizar({ ligaPessoal: v })} titulo="liga dos clubes" texto={ligaPessoal ? "suas leituras contam na classificação" : "só contam as atividades feitas no clube"} />
-      <a href="/configuracoes/privacidade" className="flex items-center justify-between border-b border-linha py-3.5 text-[14.5px] font-bold">
+      <Link href="/configuracoes/privacidade" className="flex items-center justify-between border-b border-linha py-3.5 text-[14.5px] font-bold">
         <span>estantes públicas<span className="mt-0.5 block text-[12px] font-normal text-cinza">{proprias.length ? `${publicas} de ${proprias.length} aparecem no perfil` : "lidos, lendo e quero ler aparecem"}</span></span>
         <span aria-hidden className="text-bordo">›</span>
-      </a>
+      </Link>
     </div>
   );
 }
