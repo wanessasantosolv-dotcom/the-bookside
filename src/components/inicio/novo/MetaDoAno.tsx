@@ -12,7 +12,7 @@ const SERIF = { fontFamily: "var(--font-fraunces), Georgia, serif" };
  * que vem (vale só na virada; sem escolha, o ano começa sem meta); nos primeiros dias
  * de janeiro, quem começou sem meta é convidado a definir uma.
  */
-export function MetaDoAno({ hoje = new Date() }: { hoje?: Date }) {
+export function MetaDoAno({ hoje = new Date(), aoFechar }: { hoje?: Date; aoFechar?: () => void }) {
   const email = usePerfil((s) => s.email);
   const meta = usePerfil((s) => s.meta);
   const metasPorAno = usePerfil((s) => s.metasPorAno);
@@ -32,7 +32,7 @@ export function MetaDoAno({ hoje = new Date() }: { hoje?: Date }) {
   if (!email || fechado || (!dezembro && !janeiro)) return null;
   // A confirmação de qualquer meta (inclusive sem meta) encerra o convite.
   if (escolhida !== undefined) return null;
-  const fechar = () => { try { localStorage.setItem(chave, "1"); } catch {} setFechado(true); };
+  const fechar = () => { try { localStorage.setItem(chave, "1"); } catch {} setFechado(true); aoFechar?.(); };
   const escolher = (n: number | null) => {
     if (dezembro) definirMetaDoProximoAno(n, hoje);
     else definirMetaDoAno(n, hoje);
