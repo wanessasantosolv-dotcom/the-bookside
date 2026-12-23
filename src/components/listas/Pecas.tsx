@@ -55,11 +55,11 @@ export function Leque({ livros }: { livros: LivroSalvo[] }) {
 }
 
 /** a lista em destaque, de ponta a ponta */
-export type DetalhesDaLista = { descricao?: string; autores?: string; paginas?: number; emComum?: number; nota?: string };
+export type DetalhesDaLista = { descricao?: string; autores?: string; paginas?: number; lidos?: number; total?: number; queroLer?: number };
 
 export function ListaGrande({ href, nome, info, livros, detalhes }: { href: string; nome: string; info: string; livros: LivroSalvo[]; detalhes?: DetalhesDaLista }) {
   const chips = [
-    detalhes?.emComum ? `${detalhes.emComum} na sua biblioteca` : null,
+    detalhes?.queroLer ? `${detalhes.queroLer} no seu quero ler` : null,
     detalhes?.paginas ? `${detalhes.paginas.toLocaleString("pt-BR")} páginas` : null,
   ].filter(Boolean) as string[];
   return (
@@ -71,6 +71,12 @@ export function ListaGrande({ href, nome, info, livros, detalhes }: { href: stri
         <span className="block text-[12px] text-ameixa/80 lg:text-[13px]">{info}</span>
         {detalhes?.descricao ? <span className="mt-2 line-clamp-2 block max-w-[62ch] text-[13.5px] leading-snug text-ameixa/90">{detalhes.descricao}</span> : null}
         {detalhes?.autores ? <span className="mt-1.5 block truncate text-[12.5px] text-ameixa/80">{detalhes.autores}</span> : null}
+        {detalhes?.total ? (
+          <span className="mt-2.5 block max-w-[420px]">
+            <span className="block text-[12px] font-bold text-bordo">{detalhes.lidos ? `${detalhes.lidos} de ${detalhes.total} lidos por você` : `você ainda não leu nenhum dos ${detalhes.total}`}</span>
+            <span aria-hidden className="mt-1 block h-2 overflow-hidden rounded-full bg-creme/70"><span className="block h-full rounded-full bg-bordo" style={{ width: `${Math.max(detalhes.lidos ? 4 : 0, Math.round(((detalhes.lidos ?? 0) / detalhes.total) * 100))}%` }} /></span>
+          </span>
+        ) : null}
         {chips.length ? <span className="mt-2.5 flex flex-wrap gap-1.5">{chips.map((c) => <span key={c} className="rounded-full bg-creme/70 px-2.5 py-1 text-[11.5px] font-bold text-bordo">{c}</span>)}</span> : null}
       </span>
     </Link>

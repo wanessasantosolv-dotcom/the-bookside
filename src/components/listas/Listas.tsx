@@ -10,20 +10,25 @@ import { GradeDeListas, ListaGrande } from "@/components/listas/Pecas";
 import { Titulo } from "@/components/ui/Titulo";
 import { livrosDaEstante, todasAsEstantes } from "@/lib/estantes";
 import { carregarListasPublicas, chaveDaLista, curtidasDasListas, type Curtidas, type ListaDaComunidade } from "@/lib/listas-comunidade";
-import { usePerfil } from "@/lib/perfil-store";
+import { usePerfil, type LivroSalvo } from "@/lib/perfil-store";
 import { useMeuId } from "@/lib/social";
 
 const plural = (n: number) => `${n} ${n === 1 ? "livro" : "livros"}`;
 export const enderecoDaLista = (dono: string, estante: string) => `/listas/ver?criador=${encodeURIComponent(dono)}&estante=${encodeURIComponent(estante)}`;
 
 /** a aba listas: as suas e as da comunidade */
-/** o que a lista em destaque mostra além do título: descrição, autores, tamanho e o que já é seu */
-function detalhesDaLista(l: ListaDaComunidade, meus: { id: string; titulo?: string }[]) {
-  const meusIds = new Set(meus.map((m) => m.id));
+/** o que a lista em destaque mostra além do título: descrição, autores, tamanho e o seu andamento nela */
+function detalhesDaLista(l: ListaDaComunidade, meus: LivroSalvo[]) {
+  const chave = (x: { id: string; titulo?: string }) => x.id;
+  const porId = new Map(meus.map((m) => [chave(m), m]));
+  const porTitulo = new Map(meus.map((m) => [(m.titulo ?? "").trim().toLowerCase(), m]));
+  const meu = (x: LivroSalvo) => porId.get(x.id) ?? porTitulo.get((x.titulo ?? "").trim().toLowerCase());
   const nomes = [...new Set(l.livros.map((x) => (x.autor ?? "").trim()).filter(Boolean))];
   const autores = nomes.length ? `${nomes.slice(0, 3).join(", ")}${nomes.length > 3 ? ` e mais ${nomes.length - 3}` : ""}` : undefined;
   const paginas = l.livros.reduce((a, x) => a + (x.paginas ?? 0), 0);
-  return { descricao: l.estante.descricao?.trim() || undefined, autores, paginas: paginas || undefined, emComum: l.livros.filter((x) => meusIds.has(x.id)).length || undefined };
+  const lidos = l.livros.filter((x) => meu(x)?.status === "lido").length;
+  const queroLer = l.livros.filter((x) => meu(x)?.status === "quero").length;
+  return { descricao: l.estante.descricao?.trim() || undefined, autores, paginas: paginas || undefined, lidos, total: l.livros.length, queroLer: queroLer || undefined };
 }
 
 export function Listas() {
