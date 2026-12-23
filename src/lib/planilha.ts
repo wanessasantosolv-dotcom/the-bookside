@@ -427,7 +427,7 @@ export function planilhaParaItens(linhas: string[][], opcoes: { todasEstantes?: 
       personagem: de(l, "personagem")?.slice(0, 120),
       citacao: de(l, "citacao")?.slice(0, 1000),
       reacao: lerReacao(de(l, "reacao")),
-      formato: lerFormato(de(l, "formato")),
+      formato: lerFormato(de(l, "formato")) ?? lerFormato(de(l, "prateleiras")?.split(/[,;]/).map((x) => x.trim()).find((x) => /^(fisicos?|ebooks?|e-books?|audiobooks?|audiolivros?)$/i.test(x))),
       ...(lerTenho(de(l, "tenho"), de(l, "prateleiras")) ? { tenho: true } : {}),
     });
   }
