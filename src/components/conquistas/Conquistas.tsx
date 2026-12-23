@@ -10,11 +10,10 @@ import { create } from "zustand";
 import { FecharFesta, useFocoFesta } from "@/components/Celebracao";
 import festaCss from "@/components/Celebracao.module.css";
 import { type MomentoMascote } from "@/components/MascoteCelebracao";
-import { Figurinha, imagemDoMural, Mural } from "@/components/conquistas/Mural";
-import muralCss from "@/components/conquistas/mural.module.css";
-import { SeloConquista } from "@/components/conquistas/SeloConquista";
+import { Figurinha } from "@/components/conquistas/Figurinha";
+import { imagemDoMural, Mural } from "@/components/conquistas/Mural";
 import { metasComemoradas, useCelebracao } from "@/lib/celebrar";
-import { agruparSeries, atualizarRegistro, calcularSelosLiterarios, montarSeries, SERIES_NO_PERFIL_ALHEIO, type SeloGuardado, type Serie, type TrilhaId, type LivroDoSelo } from "@/lib/conquistas";
+import { agruparSeries, atualizarRegistro, calcularSelosLiterarios, montarSeries, SERIES_NO_PERFIL_ALHEIO, type SeloGuardado, type Serie, type LivroDoSelo } from "@/lib/conquistas";
 import { paisesDasAutoras, generosDasAutoras, type Pais, type GeneroAutoria } from "@/lib/nacionalidade";
 import { leiturasConcluidas } from "@/lib/leituras";
 import { ultimaAcaoNaEstante, usePerfil, type LivroSalvo } from "@/lib/perfil-store";
@@ -155,11 +154,11 @@ function Detalhe({ c, fechar, proprio }: { c: Serie; fechar: () => void; proprio
   const selo = useRef<HTMLDivElement>(null);
   const [enviando, setEnviando] = useState(false);
   async function compartilhar() {
-    const svg = selo.current?.querySelector<SVGSVGElement>("svg:last-of-type");
+    const svg = selo.current?.querySelector("svg");
     if (!svg || enviando) return;
     setEnviando(true);
     try {
-      const png = await imagemDoSelo(svg, { id: c.desenho, momento: "conquista", nivel: c.ganhos, nome: c.nome, frase: c.texto }, "CONQUISTA");
+      const png = await imagemDoSelo(svg, { id: c.id, momento: "conquista", nivel: c.ganhos, nome: c.nome, frase: c.texto }, "CONQUISTA");
       const arquivo = new File([png], "bookside-conquista.png", { type: "image/png" });
       if (navigator.canShare?.({ files: [arquivo] })) await navigator.share({ files: [arquivo] });
       else {
@@ -189,8 +188,8 @@ function Detalhe({ c, fechar, proprio }: { c: Serie; fechar: () => void; proprio
           <p className="text-[12px] font-semibold opacity-75">{c.categoria}</p>
           <button type="button" aria-label="fechar" onClick={fechar} className="-my-1 -mr-1 grid size-11 place-items-center text-[22px] leading-none">×</button>
         </div>
-        <div className={`${muralCss.papel} flex flex-col items-center rounded-[22px] px-4 pt-5 pb-4 text-center`}>
-          <div ref={selo} className="-rotate-[5deg]">{c.ganhos ? <Figurinha c={c} tamanho={128} /> : <SeloConquista id={c.desenho} nivel={0} progresso={proprio ? c.progresso : undefined} tamanho={118} />}</div>
+        <div className="flex flex-col items-center rounded-[22px] px-4 pt-2 pb-1 text-center">
+          <div ref={selo} className="text-cinza">{c.ganhos ? <Figurinha id={c.id} className="w-[136px] rounded-[18%] shadow-[0_3px_8px_rgba(60,20,30,.22)]" /> : <Figurinha id={c.id} vaga className="w-[136px]" />}</div>
           <h2 className="mt-3 font-revista leading-tight text-ameixa" style={{ fontSize: 26 }}>{c.titulo}</h2>
           <p className="mt-0.5 text-[13px] text-cinza">{proprio ? `${c.ganhos} de ${c.niveis.length} ${c.niveis.length === 1 ? "selo" : "selos"}` : `${c.ganhos} ${c.ganhos === 1 ? "selo" : "selos"}`}</p>
         </div>
@@ -214,7 +213,7 @@ function Detalhe({ c, fechar, proprio }: { c: Serie; fechar: () => void; proprio
         <ul className="mt-4 divide-y divide-dashed divide-current/25 px-1">
           {c.niveis.map((n, i) => (!proprio && !n.ganho) ? null : (
             <li key={n.id} className="flex min-h-14 items-center gap-3 py-2.5">
-              {n.ganho ? <Figurinha c={c} nivel={i + 1} tamanho={42} className="flex-none" /> : <SeloConquista id={c.desenho} nivel={0} tamanho={42} />}
+              <span aria-hidden className={`grid size-8 flex-none place-items-center rounded-full text-[13px] font-semibold tabular-nums ${n.ganho ? "bg-bordo text-creme" : "border border-dashed border-cinza/60 text-cinza"}`}>{n.ganho ? "✓" : i + 1}</span>
               <span className="min-w-0 flex-1">
                 <span className="block text-[14px] leading-tight font-semibold">{n.nome}</span>
                 <span className="mt-0.5 block text-[12px] leading-snug opacity-75">{n.como}</span>
@@ -299,11 +298,8 @@ function ColecaoMural({ itens, abrir }: { itens: Serie[]; abrir: (id: string) =>
     setAviso("");
     setPreparando(true);
     try {
-      const desenhos = new Map([...(guardados.current?.querySelectorAll<HTMLElement>("[data-selo]") ?? [])].flatMap((e) => {
-        const svg = e.querySelector("svg");
-        return svg ? [[e.dataset.selo!, svg] as const] : [];
-      }));
-      await enviarImagem(await imagemDoMural(grupos, desenhos, familia("font-revista", "Georgia, serif")), "bookside-mural.png");
+      const figurinhas = [...(guardados.current?.querySelectorAll<SVGSVGElement>("svg") ?? [])];
+      await enviarImagem(await imagemDoMural(figurinhas, ganhos, familia("font-revista", "Georgia, serif")), "bookside-mural.png");
     } catch { setAviso("Não foi possível preparar o mural. Tente novamente."); }
     setPreparando(false);
   }
@@ -318,7 +314,7 @@ function ColecaoMural({ itens, abrir }: { itens: Serie[]; abrir: (id: string) =>
         </div>
         {perto ? (
           <button type="button" onClick={() => abrir(perto.id)} className="flex min-h-16 w-full items-center gap-3 px-4 py-2.5 text-left">
-            <SeloConquista id={perto.desenho} nivel={0} progresso={perto.proxima!.valor / perto.proxima!.alvo} tamanho={46} />
+            <span className="w-[48px] flex-none text-cinza"><Figurinha id={perto.id} vaga={!perto.ganhos} className="w-full rounded-[18%]" /></span>
             <span className="min-w-0 flex-1">
               <span className="block text-[12px] font-semibold text-bordo">próximo selo · {perto.titulo}</span>
               <span className="block text-[14px] leading-snug text-ameixa">{perto.proxima!.falta}</span>
@@ -327,12 +323,12 @@ function ColecaoMural({ itens, abrir }: { itens: Serie[]; abrir: (id: string) =>
           </button>
         ) : null}
       </div>
-      <p className="mt-4 mb-2 text-[13px] text-cinza">as figurinhas se colam sozinhas conforme você lê. toque numa para ver.</p>
+      <p className="mt-4 mb-2 text-[13px] text-cinza">as figurinhas se colam sozinhas conforme você lê.</p>
       <Mural grupos={grupos} abrir={abrir} proprio dono={dono} />
       {ganhos ? <button type="button" disabled={preparando} onClick={() => void compartilhar()} className="mt-4 min-h-12 w-full rounded-full border border-bordo text-[14px] font-semibold text-bordo disabled:opacity-60">{preparando ? "preparando…" : "compartilhar meu mural"}</button> : null}
       {aviso ? <p role="status" className="mt-2 text-xs text-bordo">{aviso}</p> : null}
       {/* os selos ganhos, fora da vista, só para virar imagem */}
-      <div ref={guardados} hidden>{itens.filter((c) => c.ganhos).map((c) => <span key={c.id} data-selo={c.id}><SeloConquista id={c.desenho} nivel={c.ganhos} /></span>)}</div>
+      <div ref={guardados} hidden>{itens.filter((c) => c.ganhos).map((c) => <span key={c.id}><Figurinha id={c.id} /></span>)}</div>
     </section>
   );
 }
@@ -448,12 +444,12 @@ function NovaConquista({ c, fechar }: { c: Festa; fechar: () => void }) {
       <div ref={caixa} role="dialog" aria-modal="true" aria-label={`nova conquista: ${c.nome}`} className={`${festaCss.cartao} celebra-cartao`}>
         <FecharFesta fechar={fechar} />
         <div className="flex items-center justify-center py-2">
-          <div ref={ref} className="shrink-0 motion-safe:animate-[selo-chega_.6s_cubic-bezier(.2,1.4,.4,1)]"><SeloConquista id={seloAtual.id} nivel={seloAtual.nivel} tamanho={110} /></div>
+          <div ref={ref} className="shrink-0 motion-safe:animate-[selo-chega_.6s_cubic-bezier(.2,1.4,.4,1)]"><Figurinha id={seloAtual.id} className="w-[120px]" /></div>
         </div>
         <h2 className={festaCss.titulo}>{c.itens?.length ? c.nome : seloAtual.momento === "sequencia" ? "sequência de leitura!" : "nova conquista!"}</h2>
         <div className={festaCss.painel}><p className="text-base font-bold">{seloAtual.nome}</p><p className={festaCss.detalhe}>{seloAtual.frase}</p></div>
         {c.itens?.length ? <div className={festaCss.seloscards} aria-label="Selos conquistados">
-          {c.itens.map((item,i) => <button type="button" key={i} aria-pressed={selecionada === i} onClick={() => setSelecionada(i)}><SeloConquista id={item.id} nivel={item.nivel} tamanho={42} /><span>{item.nome}</span></button>)}
+          {c.itens.map((item,i) => <button type="button" key={i} aria-pressed={selecionada === i} onClick={() => setSelecionada(i)}><Figurinha id={item.id} className="w-[46px]" /><span>{item.nome}</span></button>)}
         </div> : null}
         {c.proxima ? <p className={festaCss.detalhe}>Próximo nível: {c.proxima}</p> : null}
         <div className={festaCss.acoes}>
@@ -493,7 +489,7 @@ async function concluirDesafios() {
   } catch {}
 }
 
-type Festa = { id: TrilhaId; momento: MomentoMascote; nivel: number; nome: string; frase: string; proxima?: string; itens?: Omit<Festa, "itens">[] };
+type Festa = { /** a série do selo, que escolhe a figurinha */ id: string; momento: MomentoMascote; nivel: number; nome: string; frase: string; proxima?: string; itens?: Omit<Festa, "itens">[] };
 
 /** um selo vira uma comemoração; vários de uma vez, uma só */
 function festaDe(novos: SeloGuardado[], series: Serie[]): Festa | null {
@@ -503,8 +499,8 @@ function festaDe(novos: SeloGuardado[], series: Serie[]): Festa | null {
   // o mascote segue o assunto do selo, não o desenho da medalha
   const momento: MomentoMascote = c.id === "sequencia" ? "sequencia" : c.id.startsWith("meta-") ? "meta" : "conquista";
   if (novos.length > 1)
-    return { id: c.desenho, momento, nivel: c.ganhos, nome: `${novos.length} selos novos`, frase: "", itens: novos.flatMap((s) => { const serie = achar(s); return serie ? [{ id: serie.desenho, momento: serie.id === "sequencia" ? "sequencia" : serie.id.startsWith("meta-") ? "meta" : "conquista", nivel: Math.max(1, serie.niveis.findIndex((n) => n.id === s.id) + 1), nome: s.nome, frase: `Um selo novo em ${serie.titulo}.` }] : []; }) };
-  return { id: c.desenho, momento, nivel: c.ganhos, nome: novos[0].nome, frase: `Um selo novo em ${c.titulo}.`, proxima: c.proxima?.nome };
+    return { id: c.id, momento, nivel: c.ganhos, nome: `${novos.length} selos novos`, frase: "", itens: novos.flatMap((s) => { const serie = achar(s); return serie ? [{ id: serie.id, momento: serie.id === "sequencia" ? "sequencia" : serie.id.startsWith("meta-") ? "meta" : "conquista", nivel: Math.max(1, serie.niveis.findIndex((n) => n.id === s.id) + 1), nome: s.nome, frase: `Um selo novo em ${serie.titulo}.` }] : []; }) };
+  return { id: c.id, momento, nivel: c.ganhos, nome: novos[0].nome, frase: `Um selo novo em ${c.titulo}.`, proxima: c.proxima?.nome };
 }
 
 /**

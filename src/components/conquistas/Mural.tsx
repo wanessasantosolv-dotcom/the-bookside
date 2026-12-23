@@ -1,14 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { SeloConquista } from "@/components/conquistas/SeloConquista";
+import { Figurinha } from "@/components/conquistas/Figurinha";
 import type { agruparSeries, Serie } from "@/lib/conquistas";
 import css from "./mural.module.css";
 
 /*
- * O mural de figurinhas: cada conquista tem um lugar fixo. Vazio, é só uma
- * sombra; quando a pessoa ganha o selo, a figurinha se cola ali sozinha.
- * O desenho grande de cada coleção chega junto com o primeiro selo dela.
+ * O mural de figurinhas, arrumado como um álbum: uma página por coleção e um
+ * lugar fixo para cada conquista. Vazio, é só o contorno; quando a pessoa ganha
+ * o selo, a figurinha se cola ali sozinha.
  */
 
 export type GrupoMural = ReturnType<typeof agruparSeries>[number];
@@ -24,28 +24,7 @@ const DESENHOS: Record<string, string> = {
   "Histórias compartilhadas": "historias-compartilhadas",
   "Entre segredos": "entre-segredos",
 };
-const desenhoDe = (categoria: string) => DESENHOS[categoria] ?? "entre-segredos";
-export const figurinhaDe = (categoria: string) => `/conquistas/figurinhas/${desenhoDe(categoria)}.webp`;
-
-const ETIQUETAS = [["#75132C", "#F8F4EE"], ["#D5DD76", "#3B0716"], ["#8FA3D8", "#2B1420"], ["#FBDB91", "#3B0716"], ["#ECAABB", "#3B0716"], ["#35466C", "#F8F4EE"]];
-const GIROS = [-8, 6, -3, 9, -6, 4, -10, 7, -4, 5, -7, 3];
-const DESVIOS: [number, number][] = [[-3, 2], [4, -5], [-1, 6], [3, 1], [-5, -3], [2, 5], [5, -2], [-3, 4]];
-
-// a borda recortada, um pouco maior que o selo, em branco: o papel do adesivo
-const RECORTE = Array.from({ length: 28 }, (_, i) => {
-  const r = i % 2 ? 46 : 50;
-  return `${(50 + r * Math.sin((i * Math.PI) / 14)).toFixed(1)},${(50 - r * Math.cos((i * Math.PI) / 14)).toFixed(1)}`;
-}).join(" ");
-
-/** um selo redondo como adesivo */
-export function Figurinha({ c, tamanho, nivel = c.ganhos, className = "" }: { c: Serie; tamanho: number; nivel?: number; className?: string }) {
-  return (
-    <span className={`relative block drop-shadow-[0_2px_2px_rgba(60,20,30,.28)] ${className}`} style={{ width: tamanho, height: tamanho }}>
-      <svg aria-hidden viewBox="0 0 100 100" className="absolute inset-0 size-full"><polygon points={RECORTE} fill="#fff" stroke="#fff" strokeWidth="3" strokeLinejoin="round" /></svg>
-      <SeloConquista id={c.desenho} nivel={nivel} tamanho={Math.round(tamanho * 0.94)} className="absolute top-[3%] left-[3%]" />
-    </span>
-  );
-}
+const desenhoDe = (categoria: string) => `/conquistas/figurinhas/${DESENHOS[categoria] ?? "entre-segredos"}.webp`;
 
 const CHAVE = "bookside-mural-visto";
 const nivelDe = (c: Serie) => `${c.id}:${c.ganhos}`;
@@ -71,10 +50,10 @@ function useNovas(itens: Serie[], dono: string | null) {
   return novas;
 }
 
-function Quadro({ g, ordem, abrir, novas, proprio }: { g: GrupoMural; ordem: number; abrir: (id: string) => void; novas: Set<string>; proprio: boolean }) {
+function Pagina({ g, abrir, novas, proprio }: { g: GrupoMural; abrir: (id: string) => void; novas: Set<string>; proprio: boolean }) {
   const caixa = useRef<HTMLElement>(null);
   const [colando, setColando] = useState(false);
-  // as figurinhas se colam quando esta parte do mural aparece na tela
+  // as figurinhas se colam quando esta página aparece na tela
   useEffect(() => {
     const el = caixa.current;
     if (!el || typeof IntersectionObserver === "undefined") { queueMicrotask(() => setColando(true)); return; }
@@ -84,45 +63,38 @@ function Quadro({ g, ordem, abrir, novas, proprio }: { g: GrupoMural; ordem: num
   }, []);
   const ganhos = g.itens.reduce((n, c) => n + c.ganhos, 0);
   const total = g.itens.reduce((n, c) => n + c.niveis.length, 0);
-  const direita = ordem % 2 === 1;
-  const [fundo, tinta] = ETIQUETAS[ordem % ETIQUETAS.length];
   const chegada = colando ? css.cola : css.espera;
-  const cola = (k: number) => ({ animationDelay: `${k * 70}ms` });
   let k = 0;
   return (
-    <section ref={caixa} aria-label={`${g.categoria}: ${ganhos}${proprio ? ` de ${total}` : ""} selos`} className="grid grid-flow-row-dense grid-cols-4 gap-y-1">
-      <div className={`relative col-span-2 row-span-2 aspect-square ${direita ? "col-start-3" : "col-start-1"}`}>
-        {ganhos ? (
-          <span style={cola(k++)} className={`absolute inset-0 block ${chegada}`}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={figurinhaDe(g.categoria)} alt="" width={376} height={376} loading="lazy" decoding="async" className="absolute inset-0 size-full" style={{ rotate: `${direita ? 5 : -5}deg`, translate: "0 -9%" }} />
-          </span>
-        ) : (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={`/conquistas/figurinhas/${desenhoDe(g.categoria)}-sombra.webp`} alt="" width={188} height={188} loading="lazy" decoding="async" className={`absolute inset-0 size-full ${css.sombra}`} style={{ rotate: `${direita ? 5 : -5}deg`, translate: "0 -9%" }} />
-        )}
-        <h3 className="absolute inset-x-0 -bottom-2 flex justify-center" style={{ rotate: `${direita ? 3 : -3}deg` }}>
-          <span className="rounded-[18px] border-[3px] border-white px-3 py-1 text-center text-[13px] leading-tight font-semibold shadow-[0_2px_4px_rgba(60,20,30,.25)]" style={{ background: fundo, color: tinta }}>
-            {g.categoria} <span className="font-normal whitespace-nowrap opacity-85 tabular-nums">{proprio ? `${ganhos}/${total}` : ganhos}</span>
-          </span>
-        </h3>
-      </div>
-      {g.itens.map((c, i) => {
-        const [x, y] = DESVIOS[(i + ordem) % DESVIOS.length];
-        const nova = novas.has(nivelDe(c));
-        return (
-          <button key={c.id} type="button" onClick={() => abrir(c.id)} aria-label={`${c.titulo}: ${c.ganhos ? `${c.ganhos} ${c.ganhos === 1 ? "selo" : "selos"}${nova ? ", nova" : ""}` : "ainda falta"}`} className="grid aspect-square place-items-center active:scale-95">
-            <span style={{ transform: `translate(${x}px, ${y}px) rotate(${GIROS[(i + ordem * 3) % GIROS.length]}deg)` }}>
-              {c.ganhos ? (
-                <span style={cola(k++)} className={`relative block ${chegada}`}>
-                  <Figurinha c={c} tamanho={74} />
-                  {nova ? <span aria-hidden className="absolute -top-1 -right-2 rounded-full bg-[#75132C] px-1.5 py-0.5 text-[11px] leading-none font-semibold text-white">nova</span> : null}
+    <section ref={caixa} aria-label={`${g.categoria}: ${ganhos}${proprio ? ` de ${total}` : ""} selos`} className="rounded-[22px] border border-linha bg-creme-quente p-4">
+      <header className="flex items-center gap-3">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={desenhoDe(g.categoria)} alt="" width={376} height={376} loading="lazy" decoding="async" className={`-my-1 size-[60px] flex-none ${ganhos ? "" : css.apagado}`} />
+        <div className="min-w-0 flex-1">
+          <div className="flex items-baseline justify-between gap-2">
+            <h3 className="font-revista leading-tight text-ameixa" style={{ fontSize: 18 }}>{g.categoria}</h3>
+            <span className="flex-none text-[12px] text-cinza tabular-nums">{proprio ? `${ganhos}/${total}` : ganhos}</span>
+          </div>
+          {proprio ? <span aria-hidden className="mt-2 block h-1 overflow-hidden rounded-full bg-linha"><span className="block h-full rounded-full bg-bordo" style={{ width: `${total ? (100 * ganhos) / total : 0}%` }} /></span> : null}
+        </div>
+      </header>
+      <ul className="mt-4 grid grid-cols-3 gap-x-3 gap-y-4 sm:grid-cols-4">
+        {g.itens.map((c) => {
+          const nova = novas.has(nivelDe(c));
+          return (
+            <li key={c.id}>
+              <button type="button" onClick={() => abrir(c.id)} aria-label={`${c.titulo}: ${c.ganhos ? `${c.ganhos}${proprio ? ` de ${c.niveis.length}` : ""} ${c.ganhos === 1 ? "selo" : "selos"}${nova ? ", nova" : ""}` : "ainda falta"}`} className="block w-full text-center transition-transform active:scale-95 motion-reduce:transition-none">
+                <span className="relative block text-cinza">
+                  {c.ganhos ? <span className={`block ${chegada}`} style={{ animationDelay: `${k++ * 70}ms` }}><Figurinha id={c.id} className="w-full rounded-[18%] shadow-[0_2px_5px_rgba(60,20,30,.2)]" /></span> : <Figurinha id={c.id} vaga className="w-full" />}
+                  {nova ? <span aria-hidden className="absolute -top-1.5 -right-1.5 rounded-full bg-[#75132C] px-1.5 py-0.5 text-[11px] leading-none font-semibold text-white">nova</span> : null}
                 </span>
-              ) : <SeloConquista id={c.desenho} nivel={0} progresso={c.progresso} tamanho={62} className={css.vaga} />}
-            </span>
-          </button>
-        );
-      })}
+                <span className={`mt-1.5 block text-[12px] leading-[1.15] ${c.ganhos ? "font-semibold text-ameixa" : "text-cinza"}`}>{c.titulo}</span>
+                {proprio && c.niveis.length > 1 ? <span aria-hidden className="mt-1 flex justify-center gap-[3px]">{c.niveis.map((n) => <span key={n.id} className={`size-[5px] rounded-full ${n.ganho ? "bg-bordo" : "bg-linha"}`} />)}</span> : null}
+              </button>
+            </li>
+          );
+        })}
+      </ul>
     </section>
   );
 }
@@ -130,8 +102,8 @@ function Quadro({ g, ordem, abrir, novas, proprio }: { g: GrupoMural; ordem: num
 export function Mural({ grupos, abrir, proprio, dono }: { grupos: GrupoMural[]; abrir: (id: string) => void; proprio: boolean; dono: string | null }) {
   const novas = useNovas(grupos.flatMap((g) => g.itens), proprio ? dono : null);
   return (
-    <div className={`${css.papel} grid gap-x-10 gap-y-9 overflow-hidden rounded-[24px] px-2 pt-7 pb-6 lg:grid-cols-2 lg:px-8 lg:py-8`}>
-      {grupos.map((g, i) => <Quadro key={g.categoria} g={g} ordem={i} abrir={abrir} novas={novas} proprio={proprio} />)}
+    <div className="grid gap-3 lg:grid-cols-2 lg:items-start">
+      {grupos.map((g) => <Pagina key={g.categoria} g={g} abrir={abrir} novas={novas} proprio={proprio} />)}
     </div>
   );
 }
@@ -145,84 +117,47 @@ const carregar = (src: string) => new Promise<HTMLImageElement>((ok, erro) => {
   im.src = src;
 });
 
-/** só o que já foi colado, arrumado para preencher um story (1080 × 1920) */
-export async function imagemDoMural(grupos: GrupoMural[], desenhos: Map<string, SVGSVGElement>, fonte: string): Promise<Blob> {
-  const W = 1080, H = 1920, TOPO = 330, ALTO = 1330;
+/** só as figurinhas já coladas, em fileiras, no tamanho de um story (1080 × 1920) */
+export async function imagemDoMural(figurinhas: SVGSVGElement[], selos: number, fonte: string): Promise<Blob> {
+  const W = 1080, H = 1920, TOPO = 420, ALTO = 1240, LARGO = 920;
   const cv = document.createElement("canvas");
   cv.width = W;
   cv.height = H;
   const ctx = cv.getContext("2d");
   if (!ctx) throw new Error("canvas");
   await document.fonts?.ready;
-  ctx.fillStyle = "#ece3d8";
+  ctx.fillStyle = "#F4EEE6";
   ctx.fillRect(0, 0, W, H);
-  ctx.fillStyle = "#d5c7b8";
-  for (let y = 20; y < H; y += 40) for (let x = 20; x < W; x += 40) { ctx.beginPath(); ctx.arc(x, y, 3, 0, 7); ctx.fill(); }
-  const cheios = grupos.filter((g) => g.itens.some((c) => c.ganhos));
-  const pecas: { src: string; lado: 1 | 2 }[] = [
-    ...cheios.map((g) => ({ src: figurinhaDe(g.categoria), lado: 2 as const })),
-    ...cheios.flatMap((g) => g.itens).filter((c) => c.ganhos && desenhos.has(c.id)).map((c) => {
-      const copia = desenhos.get(c.id)!.cloneNode(true) as SVGSVGElement;
-      copia.setAttribute("xmlns", "http://www.w3.org/2000/svg");
-      copia.setAttribute("width", "300");
-      copia.setAttribute("height", "300");
-      return { src: "data:image/svg+xml," + encodeURIComponent(new XMLSerializer().serializeToString(copia)), lado: 1 as const };
-    }),
-  ];
-  // a maior célula em que tudo cabe; os desenhos grandes ocupam 2 × 2
-  const caber = (col: number) => {
-    const lin = Math.floor(ALTO / ((W - 80) / col));
-    const usado = Array.from({ length: lin }, () => Array<boolean>(col).fill(false));
-    const lugares: { x: number; y: number }[] = [];
-    for (const [i, p] of pecas.entries()) {
-      let achou = false;
-      const inverte = p.lado === 2 && i % 2 === 1;
-      for (let y = 0; y + p.lado <= lin && !achou; y++) for (let q = 0; q + p.lado <= col && !achou; q++) {
-        const x = inverte ? col - p.lado - q : q;
-        const livre = [0, p.lado - 1].every((a) => [0, p.lado - 1].every((b) => !usado[y + a][x + b]));
-        if (!livre) continue;
-        for (let a = 0; a < p.lado; a++) for (let b = 0; b < p.lado; b++) usado[y + a][x + b] = true;
-        lugares.push({ x, y });
-        achou = true;
-      }
-      if (!achou) return null;
-    }
-    return lugares;
-  };
-  let col = 3, lugares = caber(col);
-  while (!lugares && col < 14) lugares = caber(++col);
-  if (!lugares) throw new Error("espaço");
-  const cel = (W - 80) / col;
-  const altura = Math.max(...lugares.map((l, i) => l.y + pecas[i].lado)) * cel;
-  const imagens = await Promise.all(pecas.map((p) => carregar(p.src)));
+  // o menor número de colunas em que todas cabem
+  let col = 2;
+  while (Math.ceil(figurinhas.length / col) * (LARGO / col) > ALTO) col++;
+  const cel = LARGO / col, lado = cel * 0.88;
+  const linhas = Math.ceil(figurinhas.length / col);
+  const imagens = await Promise.all(figurinhas.map((svg) => {
+    const copia = svg.cloneNode(true) as SVGSVGElement;
+    copia.removeAttribute("class");
+    copia.setAttribute("width", "400");
+    copia.setAttribute("height", "400");
+    return carregar("data:image/svg+xml," + encodeURIComponent(new XMLSerializer().serializeToString(copia)));
+  }));
+  ctx.shadowColor = "rgba(60,20,30,.2)";
+  ctx.shadowBlur = 16;
+  ctx.shadowOffsetY = 6;
   imagens.forEach((im, i) => {
-    const lado = pecas[i].lado * cel;
-    const [dx, dy] = DESVIOS[i % DESVIOS.length];
-    ctx.save();
-    ctx.translate(40 + lugares![i].x * cel + lado / 2 + dx * 2, TOPO + (ALTO - altura) / 2 + lugares![i].y * cel + lado / 2 + dy * 2);
-    ctx.rotate((GIROS[i % GIROS.length] * Math.PI) / 180);
-    if (pecas[i].lado === 1) {
-      const r = lado * 0.47;
-      ctx.shadowColor = "rgba(60,20,30,.28)";
-      ctx.shadowBlur = 12;
-      ctx.shadowOffsetY = 5;
-      ctx.fillStyle = "#fff";
-      ctx.beginPath();
-      for (let k = 0; k < 28; k++) ctx.lineTo((k % 2 ? 0.93 : 1.03) * r * Math.sin((k * Math.PI) / 14), -(k % 2 ? 0.93 : 1.03) * r * Math.cos((k * Math.PI) / 14));
-      ctx.fill();
-      ctx.shadowColor = "transparent";
-      ctx.drawImage(im, -r, -r, r * 2, r * 2);
-    } else ctx.drawImage(im, -lado / 2, -lado / 2, lado, lado);
-    ctx.restore();
+    const l = Math.floor(i / col);
+    const nesta = l === linhas - 1 ? figurinhas.length - l * col : col;
+    const x = W / 2 + (i % col - (nesta - 1) / 2) * cel;
+    const y = TOPO + (ALTO - linhas * cel) / 2 + (l + 0.5) * cel;
+    ctx.drawImage(im, x - lado / 2, y - lado / 2, lado, lado);
   });
+  ctx.shadowColor = "transparent";
   ctx.textAlign = "center";
   ctx.fillStyle = "#75132C";
-  ctx.font = `400 92px ${fonte}`;
-  ctx.fillText("meu mural", W / 2, 210);
-  const n = grupos.flatMap((g) => g.itens).reduce((s, c) => s + c.ganhos, 0);
-  ctx.font = `400 42px ${fonte}`;
-  ctx.fillText(`${n} ${n === 1 ? "selo" : "selos"} de leitura`, W / 2, 280);
+  ctx.font = `400 100px ${fonte}`;
+  ctx.fillText("meu mural", W / 2, 260);
+  ctx.font = `400 44px ${fonte}`;
+  ctx.fillText(`${selos} ${selos === 1 ? "selo" : "selos"} de leitura`, W / 2, 335);
   const marca = await carregar("/brand/wordmark-bordo.png").catch(() => null);
-  if (marca) ctx.drawImage(marca, (W - 220) / 2, H - 170, 220, (220 * marca.height) / marca.width);
+  if (marca) ctx.drawImage(marca, (W - 220) / 2, H - 180, 220, (220 * marca.height) / marca.width);
   return new Promise((ok, erro) => cv.toBlob((b) => (b ? ok(b) : erro(new Error("imagem"))), "image/png"));
 }
