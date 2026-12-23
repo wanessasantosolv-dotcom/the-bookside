@@ -12,14 +12,13 @@ export function useSomFoco(som:SomFoco){
  const desejado=useRef(som);desejado.current=som;
  const [bloqueado,setBloqueado]=useState(false);
  // o celular só libera áudio num toque: este é chamado já no toque que abre a lista de sons
- const destravar=useCallback((soSino?:unknown)=>{
+ const destravar=useCallback(()=>{
   const AC=window.AudioContext??(window as unknown as {webkitAudioContext?:typeof AudioContext}).webkitAudioContext;
   if(!AC)return;
   try{
    // no iPhone, toca mesmo com a chavinha do silencioso ligada
    const sessaoDeAudio=(navigator as unknown as {audioSession?:{type:string}}).audioSession;
-   // só para o sino, não muda o tipo: senão o iPhone pararia a música que a pessoa está ouvindo
-   if(sessaoDeAudio&&soSino!==true)sessaoDeAudio.type="playback";
+   if(sessaoDeAudio)sessaoDeAudio.type="playback";
    if(!ctx.current||ctx.current.state==="closed"){ctx.current=new AC();atual.current="silencio";}
    void ctx.current.resume().catch(()=>{});
   }catch{}
@@ -54,32 +53,7 @@ export function useSomFoco(som:SomFoco){
    setBloqueado(c.state!=="running");
   }catch{setBloqueado(true);}
  },[destravar]);
- // o sino do fim: três notas curtas, por cima do som ambiente
- const sino=useRef<{em:number;notas:OscillatorNode[]}|null>(null);
- const criarSino=(c:AudioContext,em:number)=>({em,notas:[659.25,830.61,987.77,659.25,830.61,987.77].map((hz,i)=>{
-  const quando=em+i*.28+(i>2?.5:0),o=c.createOscillator(),g=c.createGain();
-  o.frequency.value=hz;g.gain.setValueAtTime(0,quando);g.gain.linearRampToValueAtTime(.35,quando+.02);g.gain.exponentialRampToValueAtTime(.001,quando+1.1);
-  o.connect(g);g.connect(c.destination);o.start(quando);o.stop(quando+1.2);return o;
- })});
- const cancelarSino=useCallback(()=>{
-  const s=sino.current,c=ctx.current;
-  // o que ainda não tocou é desmarcado; o que já tocou fica anotado para não repetir
-  if(!s||!c||c.currentTime>=s.em)return;
-  s.notas.forEach(o=>{try{o.stop();o.disconnect();}catch{}});sino.current=null;
- },[]);
- // marcado no próprio áudio, para tocar na hora mesmo com o app em segundo plano (quando o aparelho deixa)
- const agendarSino=useCallback((segundos:number)=>{
-  const c=ctx.current;if(!c||c.state==="closed")return;
-  cancelarSino();try{sino.current=criarSino(c,c.currentTime+segundos);}catch{}
- },[cancelarSino]);
- const tocarSino=useCallback(()=>{
-  const c=ctx.current;if(!c||c.state==="closed")return;
-  if(sino.current&&c.currentTime>=sino.current.em)return;
-  cancelarSino();
-  void c.resume().then(()=>{sino.current=criarSino(c,c.currentTime);}).catch(()=>{});
- },[cancelarSino]);
- const zerarSino=useCallback(()=>{cancelarSino();sino.current=null;},[cancelarSino]);
  useEffect(()=>{tocar(som);},[som,tocar]);
  useEffect(()=>{const retomar=()=>{if(desejado.current!=="silencio"&&ctx.current?.state!=="running")tocar(desejado.current);};document.addEventListener("click",retomar);return()=>{document.removeEventListener("click",retomar);try{fonte.current?.stop();}catch{}fonte.current=null;atual.current="silencio";const c=ctx.current;ctx.current=null;if(c&&c.state!=="closed")void c.close().catch(()=>{});};},[tocar]);
- return {tocar,destravar,bloqueado,agendarSino,tocarSino,zerarSino};
+ return {tocar,destravar,bloqueado};
 }
