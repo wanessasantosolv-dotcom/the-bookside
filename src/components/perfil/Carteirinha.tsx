@@ -121,7 +121,13 @@ export function Frente({ p, escuro, sub, proprio, estatica, toque, historico, ac
             <p className="mb-2 text-[10px] tracking-[.2em] uppercase opacity-60">favoritos em destaque</p>
             <ul className={styles.capas} data-quantidade={favoritos.length}>
               {favoritos.map((l) => (
-                <li key={l.id} aria-label={tituloLimpo(l.titulo)} className={styles.livroFavorito}><CapaLivro titulo={tituloLimpo(l.titulo)} capa={l.capa} cor={corDoLivro(l.id)} className="w-full" /></li>
+                <li key={l.id} aria-label={estatica ? tituloLimpo(l.titulo) : undefined} className={styles.livroFavorito}>
+                  {estatica ? <CapaLivro titulo={tituloLimpo(l.titulo)} capa={l.capa} cor={corDoLivro(l.id)} className="w-full" /> : (
+                    <Link href={`/livro/${l.id}`} aria-label={tituloLimpo(l.titulo)} className="pointer-events-auto block w-full">
+                      <CapaLivro titulo={tituloLimpo(l.titulo)} capa={l.capa} cor={corDoLivro(l.id)} className="w-full" />
+                    </Link>
+                  )}
+                </li>
               ))}
             </ul>
           </div>

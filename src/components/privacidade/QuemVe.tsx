@@ -67,8 +67,8 @@ export function SelinhoQuemVe({ onClick }: { onClick: () => void }) {
   const soEu = usePerfil((s) => s.soEu === true);
   return (
     <button type="button" onClick={onClick} aria-label={soEu ? "só você vê seu perfil. mudar" : "seu perfil é aberto. mudar"}
-      className={`mt-2 inline-flex h-8 items-center gap-1.5 rounded-full pr-3 pl-2.5 text-[13px] font-extrabold ${soEu ? "bg-bordo text-creme" : "bg-[#f4bfcb] text-[#3b0716]"}`}>
-      {soEu ? <Cadeado className="size-4" /> : <Globo className="size-4 text-bordo" />}
+      className="mt-2 inline-flex h-7 items-center gap-1 rounded-full bg-[color-mix(in_srgb,currentColor_8%,transparent)] pr-2.5 pl-2 text-[12px] font-semibold">
+      {soEu ? <Cadeado className="size-3.5" /> : <Globo className="size-3.5" />}
       {soEu ? "só você vê" : "perfil aberto"}<span aria-hidden className="text-[15px] leading-none opacity-70">›</span>
     </button>
   );
