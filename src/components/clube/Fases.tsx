@@ -5,6 +5,7 @@ import { PerguntaTermino, dadosDoTermino, type Termino } from "@/components/Perg
 import { paginaNaEdicao } from "@/lib/jornada-leitura";
 import { Pista } from "./Pista";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { PainelContextual } from "@/components/PainelContextual";
 import { CapaAuto } from "@/components/CapaAuto";
@@ -784,6 +785,7 @@ function MarcarEncontro({ aoFechar, editar }: { aoFechar: () => void; editar?: E
 
 function EncerrarLeitura({ texto = "Encerrar leitura" }: { texto?: string }) {
   const { lendo, recarregar } = useClube();
+  const router = useRouter();
   const [certeza, setCerteza] = useState(false);
   const [ocupado, setOcupado] = useState<null | "lido" | "sugestoes" | "tirar">(null);
   const [tirando, setTirando] = useState(false);
@@ -807,6 +809,7 @@ function EncerrarLeitura({ texto = "Encerrar leitura" }: { texto?: string }) {
       // quem encerrou e nem começou já vê a própria estante como estava
       if (como !== "lido") void sincronizarMinhaEstante(true);
       recarregar();
+      if (como === "lido") router.push(`/clubes/${lendo.clube_id}/livro/${lendo.id}?recap=1`);
     } catch {
       setErro(true);
       setOcupado(null);
@@ -935,7 +938,7 @@ export function AjustesDaLeitura({ aoFechar }: { aoFechar: () => void }) {
 }
 // ───────── 3 · encontro ─────────
 
-function linkAgenda(e: Encontro) {
+function linkAgenda(e: Encontro, livro?: string) {
   const f = (iso: string) => new Date(iso).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
   const fim = new Date(Date.parse(e.quando) + 2 * 3600000).toISOString();
   const ics = [
@@ -948,6 +951,12 @@ function linkAgenda(e: Encontro) {
     `DTEND:${f(fim)}`,
     `SUMMARY:${e.titulo.replace(/[,;]/g, " ")}`,
     e.local ? `LOCATION:${e.local.replace(/[,;]/g, " ")}` : "",
+    livro ? `DESCRIPTION:Conversa do clube sobre ${tituloLimpo(livro).replace(/[,;]/g, " ")}` : "",
+    "BEGIN:VALARM",
+    "TRIGGER:-P1D",
+    "ACTION:DISPLAY",
+    "DESCRIPTION:O encontro do clube é amanhã",
+    "END:VALARM",
     "END:VEVENT",
     "END:VCALENDAR",
   ]
@@ -1083,7 +1092,7 @@ function SemEncontro({ lateral }: { lateral?: boolean }) {
 
 /** o próximo encontro em uma faixa só, com o "eu vou" à mão; o resto abre em detalhes */
 export function EncontroEmDestaque({ e }: { e: Encontro }) {
-  const { eu } = useClube();
+  const { eu, lendo } = useClube();
   const lista = useConsulta(() => presencasDe(e.id), [e.id]);
   const [enviando, setEnviando] = useState(false);
   const [erro, setErro] = useState(false);
@@ -1123,13 +1132,14 @@ export function EncontroEmDestaque({ e }: { e: Encontro }) {
           </button>
         )}
       </div>
+      <a href={linkAgenda(e, lendo?.livro.titulo)} download="encontro-do-clube.ics" className="mt-1 inline-flex min-h-9 items-center text-[13px] font-semibold text-bordo">+ adicionar ao calendário</a>
       {erro ? <p role="alert" className="mt-1 text-[13px] text-erro">Não deu para responder. Tente de novo.</p> : null}
     </section>
   );
 }
 
 export function CartaoEncontro({ lateral }: { lateral?: boolean }) {
-  const { encontro, organizo, recarregar } = useClube();
+  const { encontro, organizo, recarregar, lendo } = useClube();
   const [mudando, setMudando] = useState(false);
   if (!encontro) return <SemEncontro lateral={lateral} />;
   const web = encontro.local && ehLink(encontro.local);
@@ -1160,7 +1170,7 @@ export function CartaoEncontro({ lateral }: { lateral?: boolean }) {
         <Presencas e={encontro} compacto />
         {organizo && mudando ? <MarcarEncontro editar={encontro} aoFechar={() => setMudando(false)} /> : null}
         <div className="mt-1 flex flex-wrap gap-x-4">
-          <a href={linkAgenda(encontro)} download="encontro-do-clube.ics" className={`${pequeno} inline-flex items-center`}>+ agenda</a>
+          <a href={linkAgenda(encontro, lendo?.livro.titulo)} download="encontro-do-clube.ics" className={`${pequeno} inline-flex items-center`}>+ calendário</a>
           {organizo && !mudando ? (
             <>
               <button type="button" onClick={() => setMudando(true)} className={pequeno}>mudar</button>
@@ -1190,8 +1200,8 @@ export function CartaoEncontro({ lateral }: { lateral?: boolean }) {
             )
           ) : null}
         </div>
-        <a href={linkAgenda(encontro)} download="encontro-do-clube.ics" aria-label="Adicionar à minha agenda" className="min-h-10 flex-none px-1 text-[12px] font-semibold text-bordo">
-          + agenda
+        <a href={linkAgenda(encontro, lendo?.livro.titulo)} download="encontro-do-clube.ics" aria-label="Adicionar ao calendário" className="min-h-10 flex-none px-1 text-[12px] font-semibold text-bordo">
+          + calendário
         </a>
       </div>
       <Presencas e={encontro} />

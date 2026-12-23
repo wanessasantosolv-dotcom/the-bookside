@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { RecapDaLeitura } from "@/components/clube/RecapDaLeitura";
 import { CapaDoClube } from "@/components/clube/CapaDoClube";
 import { nomeCurto, useClube } from "@/components/clube/Contexto";
 import { FichaDoClube, caminhoFichaUnificada } from "@/components/clube/FichaDoClube";
@@ -120,6 +121,10 @@ export default function LivroDoClubePage() {
   const { clube, livros, membros, eu, souMembro, organizo } = useClube();
   const router = useRouter();
   const l = livros.find((x) => x.id === id);
+  const [recap, setRecap] = useState(false);
+  const dadosDoClube = useDadosDoClube();
+  // quem acabou de encerrar a leitura chega com ?recap=1
+  useEffect(() => { if (new URLSearchParams(window.location.search).has("recap")) setRecap(true); }, []);
   const fichas = useConsulta(() => (l ? fichasDe(l.id) : Promise.resolve([] as Ficha[])), [l?.id]);
   if (!l)
     return (
@@ -136,6 +141,19 @@ export default function LivroDoClubePage() {
   const media = notas.length ? notas.reduce((a, b) => a + b, 0) / notas.length : null;
   const tenhoFicha = todas.some((f) => f.autor === eu);
   const escrever = souMembro && l.estado !== "sugerido" && !!fichas.dados && !tenhoFicha;
+  const terminaram = new Set([
+    ...todas.map((f) => f.autor),
+    ...(dadosDoClube?.progresso ?? []).filter((p) => p.clube_livro_id === l.id && p.status === "terminei").map((p) => p.usuario_id),
+  ]);
+  const pessoas = [...terminaram].flatMap((autor) => {
+    const p = pessoaDaFicha(autor, membros);
+    return p ? [{ nome: nomeCurto(p.nome) || p.usuario || "alguém", foto: p.foto }] : [];
+  });
+  // as frases de quem deu as notas mais altas vêm primeiro; spoiler fica de fora
+  const frases = todas
+    .filter((f) => f.citacao?.trim() && !f.spoiler && f.citacao.length <= 220)
+    .sort((a, b) => Number(b.nota ?? 0) - Number(a.nota ?? 0))
+    .map((f) => ({ texto: f.citacao!.trim(), quem: nomeCurto(pessoaDaFicha(f.autor, membros)?.nome) || "alguém" }));
   return (
     <div className="px-6 pt-5 lg:px-0">
       <Link href={`/clubes/${clube.id}`} className="-ml-1 inline-flex min-h-11 items-center px-1 text-[13px] font-semibold text-bordo">
@@ -157,6 +175,18 @@ export default function LivroDoClubePage() {
           ) : null}
         </div>
       </div>
+
+      {l.estado === "lido" && fichas.dados ? (
+        <button type="button" onClick={() => setRecap(true)} className="mt-4 min-h-12 w-full rounded-full border border-bordo text-[14px] font-semibold text-bordo">
+          compartilhar o recap da leitura
+        </button>
+      ) : null}
+      {recap && l.estado === "lido" && fichas.dados && dadosDoClube ? (
+        <RecapDaLeitura
+          fechar={() => setRecap(false)}
+          dados={{ clube: clube.nome, livro: l.livro, media, notas: notas.length, pessoas, frases, mes: new Date(l.encerrado_em ?? l.criado_em).toLocaleDateString("pt-BR", { month: "long", year: "numeric" }) }}
+        />
+      ) : null}
 
       {escrever && fichas.dados ? (
         <div id="ficha" className="mt-5 scroll-mt-20">
