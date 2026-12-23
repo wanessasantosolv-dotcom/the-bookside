@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { CapaAuto } from "@/components/CapaAuto";
 import { useHidratado } from "@/components/PerfilHidratacao";
-import { fundoDaLista, Pilha } from "@/components/listas/Pecas";
+import { fundoDaLista, Leque } from "@/components/listas/Pecas";
 import { QuemSalvou } from "@/components/listas/QuemSalvou";
 import { Voltar } from "@/components/Voltar";
 import { chaveTitulo, lembrarLivros } from "@/lib/catalogo";
@@ -30,6 +30,22 @@ export function ListaDeOutraPessoa() {
   const [ocupado, setOcupado] = useState(false);
   const [versao, setVersao] = useState(0);
   const [aviso, setAviso] = useState("");
+  const [modo, setModo] = useState<"grade" | "lista">("lista");
+  useEffect(() => {
+    try {
+      if (localStorage.getItem("bookside-lista-modo") === "grade") setModo("grade");
+    } catch {
+      /* sem armazenamento */
+    }
+  }, []);
+  function escolherModo(v: "grade" | "lista") {
+    setModo(v);
+    try {
+      localStorage.setItem("bookside-lista-modo", v);
+    } catch {
+      /* sem armazenamento */
+    }
+  }
 
   useEffect(() => {
     let ativo = true;
@@ -99,19 +115,22 @@ export function ListaDeOutraPessoa() {
 
   return (
     <AppShell aba="listas">
-      <div className="pb-5" style={{ background: lista ? fundoDaLista(lista.livros) : "var(--color-rosa-fundo)" }}>
+      <div className="pb-6" style={{ background: lista ? `linear-gradient(color-mix(in srgb, ${fundoDaLista(lista.livros)} 100%, var(--color-bordo) 6%), ${fundoDaLista(lista.livros)} 68%, var(--color-creme))` : "var(--color-rosa-fundo)" }}>
         <div data-topo-proprio className="largura-app mx-auto box-content flex h-13 w-full max-w-[720px] items-center justify-between px-3 pt-[env(safe-area-inset-top)]">
           <Voltar padrao="/listas?ver=comunidade" className="flex min-h-11 items-center px-2 text-[14px] font-bold text-bordo" />
           {lista ? <button type="button" onClick={() => void compartilhar()} className="min-h-11 px-3 text-[14px] font-bold text-bordo">compartilhar</button> : null}
         </div>
         {lista ? (
           <div className="px-6 text-center">
-            <span className="flex justify-center"><Pilha livros={lista.livros} largura={72} /></span>
-            <h1 className="mt-3 font-revista text-[26px] leading-tight">{lista.estante.nome}</h1>
-            <p className="mt-1 text-[13px] text-cinza">de <b>{lista.criador}</b> · {lista.livros.length} {lista.livros.length === 1 ? "livro" : "livros"}</p>
+            <Leque livros={lista.livros} />
+            <h1 className="mt-2 font-revista text-[29px] leading-[1.08]">{lista.estante.nome}</h1>
+            <p className="mt-2.5 flex items-center justify-center gap-2 text-[12.5px] text-cinza">
+              <span aria-hidden className="grid size-[22px] place-items-center rounded-full bg-bordo text-[11px] font-bold text-creme">{lista.criador.slice(0, 1).toLowerCase()}</span>
+              <span>de <b className="text-ameixa">{lista.criador}</b> · {lista.livros.length} {lista.livros.length === 1 ? "livro" : "livros"}</span>
+            </p>
             {lista.estante.descricao ? <p className="mx-auto mt-2 max-w-[420px] text-[13px]">{lista.estante.descricao}</p> : null}
             {eu && lista.dono !== eu ? (
-              <button type="button" aria-pressed={curti} disabled={!curtidas || ocupado} onClick={() => void curtir()} className={`${botao} mt-3 border-bordo ${curti ? "bg-creme-quente text-bordo" : "bg-bordo text-creme"}`}>
+              <button type="button" aria-pressed={curti} disabled={!curtidas || ocupado} onClick={() => void curtir()} className={`${botao} mt-4 min-h-11 px-7 border-bordo ${curti ? "bg-creme-quente text-bordo" : "bg-bordo text-creme"}`}>
                 {curti ? "✓ salva" : "salvar lista"}
               </button>
             ) : null}
@@ -124,26 +143,49 @@ export function ListaDeOutraPessoa() {
       </div>
       {lista && hidratado ? (
         <div className="largura-app mx-auto w-full max-w-[720px] px-5 pt-4 pb-8">
-          <p className="text-[13px] font-bold">você já leu {quantos} de {lista.livros.length}</p>
-          <span aria-hidden className="mt-1.5 block h-1.5 rounded-full bg-linha"><span className="block h-full rounded-full bg-bordo" style={{ width: `${(100 * quantos) / Math.max(1, lista.livros.length)}%` }} /></span>
-          <p className="mt-2 text-[12px] text-cinza">Toque em “quero ler” para adicionar o livro à sua estante.</p>
-          <ul className="mt-4 grid grid-cols-3 gap-x-2.5 gap-y-4 sm:grid-cols-4 lg:grid-cols-5">
-            {lista.livros.map((b) => {
+          <div className="flex items-center justify-between gap-3">
+            <p className="text-[13px] font-bold">você já leu {quantos} de {lista.livros.length}</p>
+            <span role="group" aria-label="jeito de ver" className="flex rounded-full bg-creme-quente p-0.5">
+              {([["grade", "ver em grade"], ["lista", "ver em lista"]] as const).map(([v, nome]) => (
+                <button key={v} type="button" aria-label={nome} aria-pressed={modo === v} onClick={() => escolherModo(v)} className={`grid h-8 w-10 place-items-center rounded-full ${modo === v ? "bg-bordo text-creme" : "text-bordo"}`}>
+                  <svg aria-hidden width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                    {v === "grade" ? (<><rect x="1" y="1" width="6" height="6" rx="1.5" /><rect x="9" y="1" width="6" height="6" rx="1.5" /><rect x="1" y="9" width="6" height="6" rx="1.5" /><rect x="9" y="9" width="6" height="6" rx="1.5" /></>) : (<><rect x="1" y="2" width="14" height="2.4" rx="1.2" /><rect x="1" y="6.8" width="14" height="2.4" rx="1.2" /><rect x="1" y="11.6" width="14" height="2.4" rx="1.2" /></>)}
+                  </svg>
+                </button>
+              ))}
+            </span>
+          </div>
+          <span aria-hidden className="mt-2 block h-1.5 rounded-full bg-linha"><span className="block h-full rounded-full bg-bordo" style={{ width: `${(100 * quantos) / Math.max(1, lista.livros.length)}%` }} /></span>
+          <ul className={modo === "grade" ? "mt-5 grid grid-cols-3 gap-x-2.5 gap-y-5 sm:grid-cols-4 lg:grid-cols-5" : "mt-2"}>
+            {lista.livros.map((b, i) => {
               const k = chaveTitulo(b.titulo);
               const lido = lidos.has(k);
-              return (
+              const ja = lido || guardados.has(k);
+              const acao = ja ? (
+                <span className="flex min-h-10 items-center justify-center gap-1 text-center text-[11px] font-medium text-cinza">✓ {lido ? "lido" : "na sua estante"}</span>
+              ) : (
+                <button type="button" aria-label={`adicionar ${b.titulo} à estante quero ler`} onClick={() => guardar({ ...dadosBibliograficos(b), status: "quero" })} className="flex min-h-10 w-full items-center justify-center gap-1 rounded-full border border-bordo/40 px-3 text-center text-[12px] font-bold text-bordo">
+                  <span aria-hidden className="text-[15px] leading-none">+</span> quero ler
+                </button>
+              );
+              const selo = lido ? <span role="img" aria-label="você já leu" className="absolute top-1.5 right-1.5 grid size-6 place-items-center rounded-full bg-bordo text-[13px] font-bold text-creme">✓</span> : null;
+              return modo === "grade" ? (
                 <li key={b.id} className="relative">
                   <Link href={`/livro/${b.id}`} aria-label={b.titulo} className="block"><CapaAuto livro={b} className="w-full" /></Link>
-                  {lido ? (
-                    <span role="img" aria-label="você já leu" className="absolute top-1.5 right-1.5 grid size-6 place-items-center rounded-full bg-bordo text-[13px] font-bold text-creme">✓</span>
-                  ) : null}
-                  {lido || guardados.has(k) ? (
-                    <span className="mt-1.5 flex min-h-10 items-center justify-center gap-1 text-center text-[11px] font-medium text-cinza">✓ {lido ? "lido" : "na sua estante"}</span>
-                  ) : (
-                    <button type="button" aria-label={`adicionar ${b.titulo} à estante quero ler`} onClick={() => guardar({ ...dadosBibliograficos(b), status: "quero" })} className="mt-1.5 flex min-h-11 w-full items-center justify-center gap-1 rounded-full border border-bordo/30 bg-creme-quente px-1.5 text-center text-[12px] font-bold text-bordo">
-                      <span aria-hidden className="text-[16px] leading-none">+</span> quero ler
-                    </button>
-                  )}
+                  {selo}
+                  <p className="mt-2 line-clamp-2 font-revista text-[14px] leading-tight">{b.titulo}</p>
+                  <p className="mt-0.5 truncate text-[11px] text-cinza">{b.autor}</p>
+                  <div className="mt-1.5">{acao}</div>
+                </li>
+              ) : (
+                <li key={b.id} className="flex items-center gap-3.5 border-b border-linha py-3">
+                  <span aria-hidden className="w-5 flex-none text-center font-revista text-[17px] text-cinza/70">{i + 1}</span>
+                  <Link href={`/livro/${b.id}`} aria-label={b.titulo} className="relative block w-11 flex-none"><CapaAuto livro={b} className="w-full" />{selo ? <span aria-hidden className="absolute -top-1 -right-1 grid size-4 place-items-center rounded-full bg-bordo text-[9px] font-bold text-creme">✓</span> : null}</Link>
+                  <Link href={`/livro/${b.id}`} className="min-w-0 flex-1">
+                    <span className="line-clamp-2 block font-revista text-[17px] leading-tight">{b.titulo}</span>
+                    <span className="mt-0.5 block truncate text-[12px] text-cinza">{b.autor}</span>
+                  </Link>
+                  <div className="w-[104px] flex-none">{acao}</div>
                 </li>
               );
             })}

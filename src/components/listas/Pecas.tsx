@@ -38,6 +38,22 @@ export function Pilha({ livros, largura }: { livros: LivroSalvo[]; largura: numb
   );
 }
 
+/** as capas abertas em leque, no alto de uma lista */
+export function Leque({ livros }: { livros: LivroSalvo[] }) {
+  const giro = [-9, -3, 4, 11];
+  const lado = [-118, -72, -20, 36];
+  const larg = [86, 92, 98, 86];
+  return (
+    <span aria-hidden className="relative mx-auto mt-1 block h-[172px] w-[260px]">
+      {livros.slice(0, 4).map((l, i) => (
+        <span key={l.id} className="absolute block drop-shadow-lg" style={{ left: `calc(50% + ${lado[i]}px)`, top: i === 2 ? 0 : 8 + (i % 2) * 4, width: larg[i], transform: `rotate(${giro[i]}deg)`, zIndex: 5 - Math.abs(i - 2) }}>
+          <CapaAuto livro={l} className="w-full [&>span:last-child]:hidden" />
+        </span>
+      ))}
+    </span>
+  );
+}
+
 /** a lista em destaque, de ponta a ponta */
 export function ListaGrande({ href, nome, info, livros }: { href: string; nome: string; info: string; livros: LivroSalvo[] }) {
   return (
