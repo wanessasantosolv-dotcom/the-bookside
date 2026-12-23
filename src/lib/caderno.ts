@@ -38,7 +38,7 @@ export type Folha =
   | { id: string; tipo: "rosto"; fotos: LivroSalvo[]; estilo?: EstiloAbertura }
   | { id: string; tipo: "mes"; mes: number }
   | { id: string; tipo: "lidos"; leituras: Leitura[]; primeira: boolean; ultima: boolean }
-  | { id: string; tipo: "proximas"; livros: LivroSalvo[]; de: number };
+  | { id: string; tipo: "proximas"; livros: LivroSalvo[]; de: number; auto?: boolean };
 
 function dataLeitura(lidoEm: string | undefined) {
   return diaDaData(lidoEm) ?? "";
@@ -92,7 +92,7 @@ export function diasDoMes(livros: LivroSalvo[], leituras: Leitura[], ano: string
 }
 
 /** todas as folhas do ano: o rosto, os meses com leitura, os lidos e os próximos */
-export function montarFolhas(d: { livros: LivroSalvo[]; leituras: Leitura[]; proximas: LivroSalvo[]; ano: string }): Folha[] {
+export function montarFolhas(d: { livros: LivroSalvo[]; leituras: Leitura[]; proximas: LivroSalvo[]; proximasAuto?: boolean; ano: string }): Folha[] {
   const hoje = new Date();
   const atual = d.ano === String(hoje.getFullYear());
   const lendo = atual ? d.livros.filter((l) => l.status === "lendo") : [];
@@ -104,8 +104,60 @@ export function montarFolhas(d: { livros: LivroSalvo[]; leituras: Leitura[]; pro
   const grupos = d.leituras.length ? fatiar(d.leituras, 16) : [[]];
   if (grupos.at(-1)!.length === 16) grupos.push([]);
   grupos.forEach((leituras, i) => f.push({ id: `lidos:${i + 1}`, tipo: "lidos", leituras, primeira: i === 0, ultima: i === grupos.length - 1 }));
-  (d.proximas.length ? fatiar(d.proximas, 7) : [[]]).forEach((livros, i) => f.push({ id: `proximas:${i + 1}`, tipo: "proximas", livros, de: i * 7 + 1 }));
+  (d.proximas.length ? fatiar(d.proximas, 7) : [[]]).forEach((livros, i) => f.push({ id: `proximas:${i + 1}`, tipo: "proximas", livros, de: i * 7 + 1, auto: d.proximasAuto }));
   return f;
+}
+
+/**
+ * Aplica a ordem que a pessoa escolheu. Uma folha automática que nasceu depois (um mês novo,
+ * a segunda parte dos lidos) entra ao lado da sua vizinha natural, e não no fim do caderno.
+ */
+export function ordenarFolhas(base: Folha[], ordem: string[]): Folha[] {
+  if (!ordem.length) return base;
+  const porId = new Map(base.map((f) => [f.id, f]));
+  const saida = ordem.map((id) => porId.get(id)).filter((f): f is Folha => !!f);
+  base.forEach((f, i) => {
+    if (saida.includes(f)) return;
+    if (f.tipo === "journal") return void saida.push(f);
+    for (let j = i - 1; j >= 0; j--) {
+      const k = saida.indexOf(base[j]);
+      if (k >= 0) return void saida.splice(k + 1, 0, f);
+    }
+    saida.unshift(f);
+  });
+  return saida;
+}
+
+/** o quero ler do caderno: as prioridades escolhidas ou, sem nenhuma, o começo da estante "quero ler" */
+export function proximasDoCaderno(livros: LivroSalvo[], prioridades: string[] | undefined): { livros: LivroSalvo[]; auto: boolean } {
+  const porId = new Map(livros.map((l) => [l.id, l]));
+  const escolhidas = (prioridades ?? []).map((id) => porId.get(id)).filter((l): l is LivroSalvo => !!l);
+  if (escolhidas.length) return { livros: escolhidas, auto: false };
+  return { livros: livros.filter((l) => l.status === "quero").slice(0, 7), auto: true };
+}
+
+const CAMPOS_DA_CAPA = ["capa", "estampa", "capaImagem", "capaItens", "nome", "subtitulo", "semSubtitulo", "etiqueta"] as const;
+export type CapaGuardada = Pick<PreferenciasCaderno, (typeof CAMPOS_DA_CAPA)[number]>;
+
+/** a capa de um ano: a que ficou guardada dele (ou do primeiro ano guardado depois), senão a atual */
+export function capaDoAno(prefs: PreferenciasCaderno, ano: string): PreferenciasCaderno {
+  const guardado = Object.keys(prefs.capas ?? {}).sort().find((a) => a >= ano);
+  if (!guardado) return prefs;
+  const limpa = { ...prefs };
+  for (const c of CAMPOS_DA_CAPA) delete limpa[c];
+  return { ...limpa, ...prefs.capas![guardado] };
+}
+
+/** antes de mudar a capa num ano novo, guarda a do ano anterior como estava */
+export function guardarCapaAnterior(atual: PreferenciasCaderno, mudanca: Partial<PreferenciasCaderno>, anoAtual: number): PreferenciasCaderno["capas"] {
+  const anterior = String(anoAtual - 1);
+  if (atual.capas?.[anterior] || !CAMPOS_DA_CAPA.some((c) => c in mudanca)) return atual.capas;
+  return { ...atual.capas, [anterior]: Object.fromEntries(CAMPOS_DA_CAPA.filter((c) => atual[c] !== undefined).map((c) => [c, atual[c]])) as CapaGuardada };
+}
+
+/** as páginas do ano anterior, para recomeçar: mesma estrutura, sem o que era daquele ano */
+export function paginasParaOAnoNovo(paginas: PaginaJournal[], novoId: () => string): PaginaJournal[] {
+  return paginas.map((p) => ({ ...p, id: `journal:${novoId()}`, texto: "", marcados: [], meta: undefined, livros: p.modelo === "sagas" ? p.livros : [] }));
 }
 
 /** sugestão de favorito do mês: a leitura mais bem avaliada (só sugestão, nunca escolha) */
@@ -207,6 +259,8 @@ export type PreferenciasCaderno = {
   anotacoes?: Record<string, AnotacaoCaderno[]>;
   /** id do livro → foto tirada pela pessoa */
   fotos?: Record<string, string>;
+  /** ano → a capa daquele ano, guardada quando a capa muda num ano seguinte */
+  capas?: Record<string, CapaGuardada>;
   /** "2026:mes:3" → o que foi colado na folha */
   colados?: Record<string, Colado[]>;
 };

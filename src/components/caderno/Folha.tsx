@@ -4,7 +4,7 @@ import { AdesivoJournal, washiFundo } from "@/components/caderno/Adesivos";
 import localFont from "next/font/local";
 import { memo, type CSSProperties, type ReactNode } from "react";
 import { CapaLivro } from "@/components/CapaLivro";
-import { MESES, BINGO_JOURNAL, papelDe, type MolduraFoto, dataAMao, diaDe, diasDoMes, sugestaoDoMes, type Colado, type Folha, type Leitura, type PreferenciasCaderno } from "@/lib/caderno";
+import { MESES, BINGO_JOURNAL, papelDe, type MolduraFoto, dataAMao, diaDe, diasDoMes, type Colado, type Folha, type Leitura, type PreferenciasCaderno } from "@/lib/caderno";
 import { corDoLivro } from "@/lib/cores";
 import type { LivroSalvo } from "@/lib/perfil-store";
 import css from "./caderno.module.css";
@@ -121,7 +121,7 @@ export type Contexto = {
   /** as páginas do caderno com o número de cada uma, para o sumário */
   sumario?: { id: string; nome: string; pagina: number }[];
   /** ausente no PDF */
-  acoes?: { livro: (l: LivroSalvo) => void; favorito: (mes: number) => void; proximas: () => void; ir?: (id: string) => void };
+  acoes?: { livro: (l: LivroSalvo) => void; favorito: (mes: number) => void; proximas: () => void; editar: (id: string) => void; ir?: (id: string) => void };
 };
 
 export const FolhaCaderno = memo(function FolhaCaderno({ f, ctx, novo }: { f: Folha; ctx: Contexto; novo?: string }) {
@@ -173,7 +173,8 @@ function conteudo(f: Folha, ctx: Contexto): ReactNode {
 {["prioridades","favoritos","sagas","mes"].includes(p.modelo)&&vagas>0&&<div style={{display:"grid",gridTemplateColumns:"repeat("+(vivo?3:(p.colunas??3))+",minmax(0,1fr))",gap:"3cqw",marginBottom:"4cqw"}}>{Array.from({length:vagas},(_,i)=>{const l=livros[i];return <div key={i} style={{textAlign:"center",minWidth:0}}>{l?<button type="button" disabled={!acoes} onClick={()=>acoes?.livro(l)} aria-label={tituloLimpo(l.titulo)} style={{width:"19cqw"}}><Capa l={l}/></button>:<div style={{width:"19cqw",height:"28cqw",margin:"auto",border:"1px dashed #b9ad98",display:"grid",placeItems:"center",color:"#9b8876",fontSize:"7cqw"}}>+</div>}<div style={{fontSize:"3.3cqw",color:"#75132c"}}>{p.modelo==="prioridades"?String(i+1).padStart(2,"0"):p.modelo==="favoritos"?"★★★★★":p.modelo==="sagas"?l?.status==="lido"?"✓ Lido":"□ A ler":l?.titulo??""}</div></div>})}</div>}
 {vivo&&livros.length>9&&<p className={css.mao} style={{fontSize:"5cqw",color:"#75132c",textAlign:"right"}}>e mais {livros.length-9} ✦</p>}
 {p.modelo==="livre"&&livros.length>0&&<div style={{display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:"3cqw"}}>{livros.slice(0,6).map(l=><Capa key={l.id} l={l}/>)}</div>}
-{p.modelo==="frases"&&<div>{(p.texto.trim()?p.texto.split("\n").filter(Boolean):["Sua primeira frase favorita…","Outra passagem que ficou…","Uma frase para guardar…"]).map((t,i)=><div key={i} style={{borderLeft:"2px solid "+["#ecaabb","#a9b593","#8fa3d8"][i%3],padding:"1.5cqw 2.5cqw",marginBottom:"2.5cqw",background:"#fffaf077",color:"#75132c"}}><p className={css.mao} style={{fontSize:`${Math.max(3.2,Math.min(5.5,5.5 - p.texto.length/230))}cqw`,lineHeight:1.25,whiteSpace:"pre-wrap",overflowWrap:"anywhere",opacity:p.texto.trim()?1:.55}}>“{t}”</p></div>)}</div>}
+{p.modelo==="frases"&&<div>{p.texto.split("\n").filter((t)=>t.trim()).map((t,i)=><div key={i} style={{borderLeft:"2px solid "+["#ecaabb","#a9b593","#8fa3d8"][i%3],padding:"1.5cqw 2.5cqw",marginBottom:"2.5cqw",background:"#fffaf077",color:"#75132c"}}><p className={css.mao} style={{fontSize:`${Math.max(3.2,Math.min(5.5,5.5 - p.texto.length/230))}cqw`,lineHeight:1.25,whiteSpace:"pre-wrap",overflowWrap:"anywhere"}}>“{t}”</p></div>)}</div>}
+        {p.modelo === "frases" && !p.texto.trim() && acoes && <button type="button" className={css.link} onClick={() => acoes.editar(p.id)}>trazer frases da sua estante</button>}
         <p className={css.mao} style={{fontSize:"6cqw",lineHeight:1.3,whiteSpace:"pre-wrap",overflowWrap:"anywhere"}}>{p.modelo!=="frases"?p.texto:""}</p>
       </div>
     </>;
@@ -213,7 +214,6 @@ function conteudo(f: Folha, ctx: Contexto): ReactNode {
     const lidos = ctx.leituras.filter((l) => !l.soAno && diaDe(l.lidoEm).startsWith(prefixo)).length;
     const escolhido = prefs.favoritos?.[prefixo];
     const favorito = ctx.livros.find((l) => l.id === escolhido);
-    const sugestao = favorito ? undefined : sugestaoDoMes(ctx.leituras, f.mes)?.livro;
     return (
       <>
         <Titulo texto={MESES[f.mes].toLowerCase()} largura={84} max={15} estilo={{ left: "9cqw", top: "6cqw" }} />
@@ -245,7 +245,7 @@ function conteudo(f: Folha, ctx: Contexto): ReactNode {
             <Foto l={favorito} foto={foto(favorito)} legenda="favorito" abrir={acoes && (() => acoes.favorito(f.mes))} estilo={{ width: "26cqw", left: "67cqw", top: "118cqw", rotate: "4deg" }} />
             <Fita estilo={{ left: "73cqw", top: "115cqw", width: "15cqw", rotate: "-5deg" }} />
           </>
-        ) : sugestao && acoes ? (
+        ) : lidos && acoes ? (
           <button type="button" className={`${css.x} ${css.link}`} style={{ left: "9cqw", top: "146cqw" }} onClick={() => acoes.favorito(f.mes)}>escolher o favorito do mês</button>
         ) : null}
       </>
@@ -280,7 +280,7 @@ function conteudo(f: Folha, ctx: Contexto): ReactNode {
           </li>
         ))}
       </ol>
-      {acoes ? <button type="button" className={`${css.x} ${css.link}`} style={{ left: "9cqw", top: f.livros.length ? "150cqw" : "26cqw" }} onClick={acoes.proximas}>{f.livros.length ? "mudar a lista" : "escolher as próximas leituras"}</button> : null}
+      {acoes ? <button type="button" className={`${css.x} ${css.link}`} style={{ left: "9cqw", top: f.livros.length ? "150cqw" : "26cqw" }} onClick={acoes.proximas}>{f.livros.length && !f.auto ? "mudar a lista" : "escolher as próximas leituras"}</button> : null}
     </>
   );
 }
@@ -360,7 +360,7 @@ function abertura(estilo: "exlibris" | "sumario" | "carta" | "numeros", ctx: Con
           <span style={{ display: "grid", placeItems: "center", width: "100%", height: "100%", border: "1.5px solid #fff8" }}><svg viewBox="0 0 40 40" style={{ width: "8cqw" }}><polygon fill="#fff" points={ESTRELA_ABERTURA} /></svg></span>
         </div>
         <div className={`${css.x} ${css.mao}`} style={{ left: "13.5cqw", right: "9cqw", top: "28.6cqw", fontSize: "5.9cqw", lineHeight: "8.8cqw", color: TINTA, whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
-          <p>querida {primeiro},</p>
+          <p>querido {primeiro},</p>
           <p style={{ marginTop: "8.8cqw" }}>{texto || "escreva aqui o que você quer do seu ano de leituras: em Páginas de abertura, no menu do caderno."}</p>
           <p style={{ marginTop: "8.8cqw", textAlign: "right" }}>com carinho,<br />{primeiro} de janeiro</p>
         </div>
