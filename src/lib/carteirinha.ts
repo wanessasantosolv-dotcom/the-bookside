@@ -14,17 +14,24 @@ export function misturar(a: string, b: string, parte: number) {
 }
 
 /** `estrela`: o desenho discreto no canto; `avatar`: o fundo do círculo de quem não tem foto */
-const FRENTES_FIXAS: Record<string, { frente: Lado; capa: string; estrela?: string; avatar?: string }> = {
+type FrenteFixa = { frente: Lado; capa: string; estrela?: string; avatar?: string };
+
+const FRENTES_FIXAS: Record<string, FrenteFixa> = {
   "the-original": { frente: { fundo: "#75132C", texto: "#F4F3EF", acento: "#F1DFA0" }, capa: "#5E0F23" },
   "red-prose": { frente: { fundo: "#EEB4C5", texto: "#492D36", acento: "#A52A55" }, capa: "#E39AB2" },
   "fine-print": { frente: { fundo: "#121316", texto: "#F1F2F4", acento: "#FBDB91" }, capa: "#121316", estrela: "#1E2025", avatar: "#FBDB91" },
 };
 
+/** no modo escuro só o tema preto tem cartão próprio: um degrau acima do fundo, para não sumir nele */
+const FRENTES_FIXAS_ESCURAS: Record<string, FrenteFixa> = {
+  "fine-print": { frente: { fundo: "#1B1C20", texto: "#F1F2F4", acento: "#FBDB91" }, capa: "#1B1C20", estrela: "#282A30", avatar: "#FBDB91" },
+};
+
 export function coresDaCarteirinha(tema: string | null | undefined, escuro: boolean) {
   const t = temaApp(tema) ?? TEMAS_APP[0];
   const v = escuro ? t.escuro : t.claro;
-  // na essência o cartão é vinho; em letras miúdas, preto (no claro; no escuro vale a superfície do tema)
-  const fixo = !escuro ? FRENTES_FIXAS[t.id] : undefined;
+  // na essência o cartão é vinho; em letras miúdas, preto (nos dois modos)
+  const fixo = (escuro ? FRENTES_FIXAS_ESCURAS : FRENTES_FIXAS)[t.id] as FrenteFixa | undefined;
   const frente: Lado = fixo
     ? fixo.frente
     : escuro
