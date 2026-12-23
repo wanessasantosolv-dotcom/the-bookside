@@ -8,6 +8,7 @@ import { useImportacao } from "@/lib/importacao";
 import { createPortal } from "react-dom";
 import { create } from "zustand";
 import { useFocoFesta } from "@/components/Celebracao";
+import { acaoPrincipal, acaoTexto, TelaFesta } from "@/components/TelaFesta";
 import { Figurinha } from "@/components/conquistas/Figurinha";
 import { imagemDoMural, imagemDosSelos, Mural } from "@/components/conquistas/Mural";
 import css from "@/components/conquistas/mural.module.css";
@@ -352,9 +353,12 @@ function NovaConquista({ c, fechar }: { c: Festa; fechar: () => void }) {
   }
   const lado = leque.length === 1 ? 210 : leque.length === 2 ? 168 : 142;
   return createPortal(
-    <div ref={caixa} role="dialog" aria-modal="true" aria-label={`você ganhou ${titulo}`} className={`${css.festa} fixed inset-0 z-[95] flex flex-col overflow-y-auto overflow-x-hidden bg-creme text-center text-ameixa`}>
-      <span aria-hidden className={`${css.clarao} pointer-events-none absolute top-[4%] left-1/2 -ml-[280px] size-[560px] rounded-full`} />
-      <div className="relative m-auto w-full max-w-[420px] px-6 py-10">
+    <TelaFesta
+      caixa={caixa}
+      rotulo={`você ganhou ${titulo}`}
+      antes="você ganhou"
+      destaque={titulo}
+      cena={
         <div className="flex items-center justify-center" style={{ height: lado + 40 }}>
           {leque.map((x, i) => {
             const p = i - (leque.length - 1) / 2;
@@ -367,16 +371,16 @@ function NovaConquista({ c, fechar }: { c: Festa; fechar: () => void }) {
             );
           })}
         </div>
-        <div className={css.texto}>
-          <h2 className="mt-9"><span className="font-revista block text-[40px] leading-[1.06] text-ameixa">você ganhou<em className="block text-bordo">{titulo}</em></span></h2>
-          <p className="mx-auto mt-3.5 max-w-[320px] text-[15px] leading-snug text-cinza">{detalhe}</p>
-        </div>
-      </div>
-      <div className="relative mx-auto w-full max-w-[420px] px-6 pb-[max(18px,env(safe-area-inset-bottom))]">
-        <button type="button" data-foco onClick={fechar} className="min-h-[52px] w-full rounded-full bg-bordo text-[15px] font-semibold text-creme">continuar</button>
-        <button type="button" onClick={() => void compartilhar()} disabled={enviando} className="mt-1 min-h-12 w-full text-[15px] font-semibold text-bordo disabled:opacity-60">{enviando ? "preparando…" : "compartilhar"}</button>
-      </div>
-    </div>, document.body,
+      }
+      acoes={
+        <>
+          <button type="button" data-foco onClick={fechar} className={acaoPrincipal}>continuar</button>
+          <button type="button" onClick={() => void compartilhar()} disabled={enviando} className={`${acaoTexto} mt-1`}>{enviando ? "preparando…" : "compartilhar"}</button>
+        </>
+      }
+    >
+      <p className="mx-auto mt-3.5 max-w-[320px] text-[15px] leading-snug text-cinza">{detalhe}</p>
+    </TelaFesta>, document.body,
   );
 }
 
