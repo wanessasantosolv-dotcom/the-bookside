@@ -12,6 +12,7 @@ import { Suspense, useEffect, useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { CapaAuto } from "@/components/CapaAuto";
 import { ConvidarAmigos } from "@/components/busca/ConvidarAmigos";
+import { LeitorDeCodigo } from "@/components/busca/LeitorDeCodigo";
 import { PessoasDaBusca } from "@/components/busca/Pessoas";
 import { AtalhosDaBusca, lembrarBusca } from "@/components/busca/Atalhos";
 import { ComConta } from "@/components/social/Estados";
@@ -136,6 +137,8 @@ function Busca() {
           <button type="button" aria-label="limpar a busca" onClick={() => setBusca("")} className="absolute top-1/2 right-2.5 grid size-8 -translate-y-1/2 place-items-center rounded-full bg-rosa-fundo text-[13px] text-bordo">✕</button>
         ) : null}
       </label>
+
+      {ver !== "pessoas" && !busca ? <LeitorDeCodigo aoLer={setBusca} /> : null}
 
       {naEstante ? null : (
         <div role="group" aria-label="o que buscar" className="mt-3 flex gap-2">

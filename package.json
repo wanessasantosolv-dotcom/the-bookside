@@ -10,6 +10,8 @@
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.118.0",
+    "@zxing/browser": "^0.2.1",
+    "@zxing/library": "^0.23.0",
     "franc-min": "^6.2.0",
     "html-to-image": "^1.11.11",
     "i18n-iso-countries": "^7.14.0",
@@ -17,6 +19,7 @@
     "react": "19.1.10",
     "react-dom": "19.1.10",
     "react-simple-maps": "^5.0.5",
+    "tesseract.js": "^7.0.0",
     "web-push": "^3.6.7",
     "zustand": "^5.0.8"
   },
