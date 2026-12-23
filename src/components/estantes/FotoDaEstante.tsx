@@ -13,13 +13,14 @@ async function ler(arquivo: File, token: string) {
   // grande o bastante para as letras da lombada continuarem legíveis
   const imagem = await reduzirImagem(arquivo, 2000, 0.8);
   const r = await fetch("/api/ia/estante", { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${token}` }, body: JSON.stringify({ imagem }) });
-  if (!r.ok) throw new Error(r.status === 429 ? (r.headers.get("x-motivo") === "google" ? "cotaIA" : "cota") : r.status === 503 ? "semIA" : "falha");
+  if (!r.ok) throw new Error(r.status === 429 ? ({ ia: "cotaIA", "ia-dia": "cotaDia" }[r.headers.get("x-motivo") ?? ""] ?? "cota") : r.status === 503 ? "semIA" : "falha");
   return ((await r.json()) as { livros: { titulo: string; autor: string }[] }).livros;
 }
 
 const MENSAGEM: Record<string, string> = {
   cota: "Você já enviou 20 fotos na última hora. Tente de novo daqui a pouco.",
   cotaIA: "A leitura por foto está muito usada agora. Tente de novo em alguns minutos.",
+  cotaDia: "A leitura por foto chegou ao limite de hoje. Tente de novo amanhã, ou cole a lista em “Planilha ou lista”.",
   semIA: "A leitura por foto ainda não está ligada neste app.",
   falha: "Não conseguimos ler a foto agora. Tente de novo.",
 };
@@ -105,7 +106,7 @@ export function FotoDaEstante({ aoLer }: { aoLer: (itens: ItemImport[], arquivo:
       </button>
       <p aria-live="polite" className="sr-only">{lendo ? "Lendo a foto" : ""}</p>
       {aviso ? <p role="alert" className="mt-3 text-[13px] font-semibold text-erro">{aviso}</p> : null}
-      <p className="mt-3 text-[12px] leading-snug text-cinza">A foto é enviada à IA do Google para ler os títulos, e o Google pode usá-la para melhorar os serviços dele. Enquadre só os livros. O Bookside não guarda a foto.</p>
+      <p className="mt-3 text-[12px] leading-snug text-cinza">A foto é enviada à IA do Google ou da Groq para ler os títulos, e o Google pode usá-la para melhorar os serviços dele. Enquadre só os livros. O Bookside não guarda a foto.</p>
     </div>
   );
 }
