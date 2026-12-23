@@ -835,6 +835,33 @@ export function iniciarCapas() {
 }
 
 /**
+ * Procura a capa em tudo o que o app tem, antes de alguém dizer que o livro não tem:
+ * a busca em ordem (com uma segunda tentativa se alguma fonte falhar) e, por último,
+ * todas as edições juntas. Testa cada par de título e autoria (o do catálogo e o do arquivo).
+ */
+export async function procurarCapaAFundo(livros: { titulo: string; autor?: string }[]): Promise<{ capa?: string; incompleta?: boolean }> {
+  let incompleta = false;
+  const unicos = livros.filter((l, i) => livros.findIndex((x) => x.titulo === l.titulo && x.autor === l.autor) === i);
+  for (const l of unicos) {
+    for (let vez = 0; vez < 2; vez++) {
+      try {
+        const capa = await procurarCapa(l.titulo, l.autor ?? "");
+        if (capa) return { capa };
+        break;
+      } catch {
+        if (vez === 1) incompleta = true; // fonte fora do ar ou no limite: não dá para afirmar que não há capa
+        await new Promise((ok) => setTimeout(ok, 1500));
+      }
+    }
+  }
+  for (const l of unicos) {
+    const [capa] = await opcoesDeCapa(l.titulo, l.autor ?? "").catch(() => [] as string[]);
+    if (capa) return { capa };
+  }
+  return { incompleta };
+}
+
+/**
  * Procura as capas de uma lista de livros em paralelo (3 por vez), sem esperar a fila
  * de uma em uma. Serve às telas em que o livro precisa aparecer logo (cadastro).
  */

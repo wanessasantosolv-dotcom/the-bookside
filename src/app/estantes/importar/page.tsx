@@ -335,7 +335,7 @@ function Revisar({ x }: { x: ItemFila }) {
           <span className="block text-[15px] font-semibold text-ameixa">{x.item.titulo}</span>
           <span className="block text-[13px] text-cinza">{[x.item.autor, estante].filter(Boolean).join(" · ")}</span>
           <span className="mt-1 block text-[12px] text-tinta-suave">
-            {certo && !buscou ? "Achamos o livro, mas sem capa" : x.estado === "nao-achado" && !buscou ? "Não encontrado no catálogo" : opcoes.length > 1 ? "Escolha a edição abaixo" : opcoes.length ? "Confirme se é este" : ""}
+            {certo && !buscou ? (x.buscaIncompleta ? "Achamos o livro. A busca de capas não respondeu agora" : "Achamos o livro, mas não a capa") : x.estado === "nao-achado" && !buscou ? "Não encontrado no catálogo" : opcoes.length > 1 ? "Escolha a edição abaixo" : opcoes.length ? "Confirme se é este" : ""}
             {x.item.nota ? ` · nota ${String(x.item.nota).replace(".", ",")}` : ""}
             {x.item.iniciadoEm ? ` · começou em ${x.item.iniciadoEm.split("-").reverse().join("/")}` : ""}
             {x.item.lidoEm ? ` · lido em ${x.item.lidoEm.split("-").reverse().join("/")}` : ""}
@@ -346,6 +346,11 @@ function Revisar({ x }: { x: ItemFila }) {
         <button type="button" onClick={() => setTrocando(true)} className={botaoLinha}>
           {capa ? "Trocar a capa" : "Enviar ou escolher capa"}
         </button>
+        {certo && !capa ? (
+          <button type="button" onClick={() => useImportacao.getState().buscarDeNovo([x.chave])} className={botaoLinha}>
+            Procurar de novo
+          </button>
+        ) : null}
         {capa ? (
           <button type="button" onClick={() => resolverItem(x.chave, "como-esta", capa)} className={botaoLinha}>
             Adicionar com esta capa

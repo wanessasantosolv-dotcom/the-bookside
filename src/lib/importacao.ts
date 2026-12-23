@@ -2,7 +2,7 @@
 
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import { buscarLivros, type LivroBusca } from "@/lib/catalogo";
+import { buscarLivros, procurarCapaAFundo, type LivroBusca } from "@/lib/catalogo";
 import { identificadorDeBusca, isbnCanonico } from "@/lib/catalogo-identificadores";
 import { pausarCelebracoes } from "@/lib/celebrar";
 import { capaIndisponivel } from "@/lib/validar-capa";
@@ -31,6 +31,8 @@ export type ItemFila = {
   opcoes?: LivroBusca[];
   /** o livro foi achado com segurança (é a primeira opção), mas não tem capa que abra */
   semCapa?: boolean;
+  /** a busca de capa falhou em alguma fonte: vale procurar de novo depois */
+  buscaIncompleta?: boolean;
   /** o livro na estante depois de importado */
   livroId?: string;
 };
@@ -122,7 +124,13 @@ export const useImportacao = create<Estado>()(
     }),
     {
       name: "bookside-importacao",
-      version: 1,
+      version: 2,
+      migrate: (salvo) => {
+        const s = salvo as { atual: Importacao | null };
+        const imp = s.atual;
+        if (!imp || imp.situacao !== "concluida" || imp.interrompida || !imp.itens.some((x) => x.semCapa && x.estado === "revisar")) return s;
+        return { ...s, atual: { ...imp, situacao: "importando" as const, itens: imp.itens.map((x) => (x.semCapa && x.estado === "revisar" ? { ...x, estado: "fila" as const, semCapa: undefined, opcoes: undefined } : x)) } };
+      },
       // as opções de busca são grandes: só ficam guardadas nos itens que esperam revisão
       partialize: (s) => ({
         atual: s.atual && {
@@ -169,17 +177,26 @@ export async function buscarItem(item: ItemImport): Promise<{ certo?: LivroBusca
   return seguro ? { certo: melhor, opcoes } : { opcoes };
 }
 
-/** a capa abre de verdade? (há endereços que devolvem vazio ou "imagem indisponível"; na demora, damos como boa) */
-function capaAbre(capa?: string): Promise<boolean> {
-  if (!capa) return Promise.resolve(false);
-  return new Promise((ok) => {
+/** a capa abre de verdade? Tenta pelo cache do app e, se falhar, direto na origem (como a CapaLivro faz) */
+async function capaAbre(capa?: string): Promise<boolean> {
+  if (!capa) return false;
+  const tentar = (src: string) => new Promise<boolean>((ok) => {
     const img = new Image();
-    const prazo = setTimeout(() => ok(true), 6000);
+    const prazo = setTimeout(() => ok(true), 6000); // na demora, damos como boa
     const fim = (abre: boolean) => { clearTimeout(prazo); ok(abre); };
     img.onload = () => fim(!capaIndisponivel(capa, img.naturalWidth, img.naturalHeight));
     img.onerror = () => fim(false);
-    img.src = urlCapaCache(capa)!;
+    img.src = src;
   });
+  const cache = urlCapaCache(capa)!;
+  return (await tentar(cache)) || (cache !== capa && (await tentar(capa)));
+}
+
+/** a capa do livro achado: a dele, a de outra edição igual ou a que der para encontrar nas outras fontes */
+async function capaPara(item: ItemImport, certo: LivroBusca, opcoes: LivroBusca[]): Promise<{ capa?: string; incompleta?: boolean }> {
+  const iguais = opcoes.filter((o) => o.id !== certo.id && normalizar(o.titulo) === normalizar(certo.titulo) && normalizar(o.autor) === normalizar(certo.autor));
+  for (const l of [certo, ...iguais]) if (await capaAbre(l.capa)) return { capa: l.capa };
+  return procurarCapaAFundo([{ titulo: certo.titulo, autor: certo.autor }, { titulo: item.titulo, autor: item.autor ?? certo.autor }]);
 }
 
 // ───────── gravar na estante ─────────
@@ -275,14 +292,16 @@ export async function executarFila() {
           const agora = useImportacao.getState();
           if (agora.atual?.id !== imp.id || agora.atual.situacao !== "importando") return;
           if (!certo || (imp.origem === "Planilha ou lista" && !x.item.autor && !x.item.isbn && !x.item.asin)) return agora.mudarItem(x.chave, { estado: opcoes.length ? "revisar" : "nao-achado", opcoes: opcoes.slice(0, 6) });
-          // achado, mas sem capa (e sem uma que a pessoa já tenha): também vai para a revisão
+          // achado sem capa (e sem uma que a pessoa já tenha): procura em tudo antes de pedir revisão
+          let achado = certo;
           const naEstante = usePerfil.getState().livros.find((l) => l.id === certo.id || normalizar(l.titulo) === normalizar(certo.titulo));
-          if (!naEstante?.capa && !(await capaAbre(certo.capa))) {
+          if (!naEstante?.capa) {
+            const { capa, incompleta } = await capaPara(x.item, certo, opcoes).catch(() => ({ capa: undefined, incompleta: true }));
             if (useImportacao.getState().atual?.id !== imp.id || useImportacao.getState().atual?.situacao !== "importando") return;
-            const semImagem = { ...certo, capa: undefined };
-            return useImportacao.getState().mudarItem(x.chave, { estado: "revisar", semCapa: true, opcoes: [semImagem, ...opcoes.filter((o) => o.id !== certo.id)].slice(0, 6) });
+            achado = { ...certo, capa };
+            if (!capa) return useImportacao.getState().mudarItem(x.chave, { estado: "revisar", semCapa: true, buscaIncompleta: incompleta, opcoes: [achado, ...opcoes.filter((o) => o.id !== certo.id)].slice(0, 6) });
           }
-          const r = gravarItem(x.item, certo, imp.duplicados);
+          const r = gravarItem(x.item, achado, imp.duplicados);
           if (r.mudou) agora.guardarAntes(r.id, r.antes);
           agora.mudarItem(x.chave, { estado: r.mudou ? "importado" : "mantido", livroId: r.id, opcoes: undefined });
         }),
