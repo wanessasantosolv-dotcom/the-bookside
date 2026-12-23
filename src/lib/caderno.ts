@@ -38,7 +38,78 @@ export type Folha =
   | { id: string; tipo: "rosto"; fotos: LivroSalvo[]; estilo?: EstiloAbertura }
   | { id: string; tipo: "mes"; mes: number }
   | { id: string; tipo: "lidos"; leituras: Leitura[]; primeira: boolean; ultima: boolean }
-  | { id: string; tipo: "proximas"; livros: LivroSalvo[]; de: number; auto?: boolean };
+  | { id: string; tipo: "proximas"; livros: LivroSalvo[]; de: number; auto?: boolean }
+  | { id: string; tipo: "livro"; livro: LivroSalvo; leitura?: Leitura; parte: number; itens: ItemDoLivro[] };
+
+/** o que vai escrito na página de um livro: uma anotação ou uma frase guardada */
+export type ItemDoLivro = { tipo: "nota" | "frase"; texto: string; pagina?: number };
+
+/** quantas letras cabem numa linha à mão, e quantas linhas na primeira folha e nas seguintes */
+export const LETRAS_POR_LINHA = 39;
+export const LINHAS_DA_PAGINA = { primeira: 9, seguinte: 16 };
+
+/** linhas que um texto ocupa, quebrando por palavras como a folha quebra */
+export function linhasDe(texto: string): string[] {
+  const linhas: string[] = [];
+  for (const paragrafo of texto.split("\n")) {
+    let linha = "";
+    for (let palavra of paragrafo.split(/\s+/).filter(Boolean)) {
+      while (palavra.length > LETRAS_POR_LINHA) {
+        if (linha) { linhas.push(linha); linha = ""; }
+        linhas.push(palavra.slice(0, LETRAS_POR_LINHA));
+        palavra = palavra.slice(LETRAS_POR_LINHA);
+      }
+      if (linha && linha.length + 1 + palavra.length > LETRAS_POR_LINHA) { linhas.push(linha); linha = palavra; }
+      else linha = linha ? `${linha} ${palavra}` : palavra;
+    }
+    if (linha) linhas.push(linha);
+  }
+  return linhas;
+}
+
+/** reparte o que foi escrito em folhas; um texto maior que o espaço continua na próxima */
+export function repartirItens(itens: ItemDoLivro[]): ItemDoLivro[][] {
+  const folhas: ItemDoLivro[][] = [[]];
+  let livres = LINHAS_DA_PAGINA.primeira;
+  for (const item of itens) {
+    let linhas = linhasDe(item.texto);
+    while (linhas.length) {
+      // uma linha em branco separa um item do anterior
+      if (folhas.at(-1)!.length) livres -= 1;
+      if (livres < 1) { folhas.push([]); livres = LINHAS_DA_PAGINA.seguinte; }
+      const cabem = linhas.slice(0, livres);
+      linhas = linhas.slice(livres);
+      // o "p. 210" do fim pode descer para uma linha só dele
+      livres -= cabem.length + (!linhas.length && item.pagina && cabem.at(-1)!.length > LETRAS_POR_LINHA - 8 ? 1 : 0);
+      folhas.at(-1)!.push({ ...item, texto: cabem.join(" "), pagina: linhas.length ? undefined : item.pagina });
+      if (linhas.length) livres = 0;
+    }
+  }
+  return folhas;
+}
+
+/**
+ * A página de cada livro do ano que tem algo seu: anotação, frase guardada ou foto.
+ * Primeiro os terminados, na ordem em que foram lidos, depois os que estão em leitura.
+ * É particular: quem visita não recebe estas folhas.
+ */
+export function paginasDosLivros(d: { livros: LivroSalvo[]; leituras: Leitura[]; prefs: PreferenciasCaderno; ano: string }): Folha[] {
+  const atual = d.ano === String(new Date().getFullYear());
+  const doAno = [...d.leituras.map((l) => l.livro), ...(atual ? d.livros.filter((l) => l.status === "lendo") : [])];
+  const vistos = new Set<string>();
+  return doAno.flatMap((livro): Folha[] => {
+    if (vistos.has(livro.id)) return [];
+    vistos.add(livro.id);
+    const itens: ItemDoLivro[] = [
+      ...(d.prefs.anotacoes?.[livro.id] ?? []).map((n): ItemDoLivro => ({ tipo: "nota", texto: n.texto, pagina: n.pagina })),
+      ...(livro.trechos ?? []).map((t): ItemDoLivro => ({ tipo: "frase", texto: t.texto, pagina: t.pagina })),
+    ].filter((x) => x.texto.trim()).sort((a, b) => (a.pagina ?? Infinity) - (b.pagina ?? Infinity));
+    if (!itens.length && !d.prefs.fotos?.[livro.id]) return [];
+    // numa releitura, a folha mostra a mais recente do ano
+    const leitura = d.leituras.filter((l) => l.livro.id === livro.id).at(-1);
+    return repartirItens(itens).map((parte, i) => ({ id: i ? `livro:${livro.id}:${i + 1}` : `livro:${livro.id}`, tipo: "livro", livro, leitura, parte: i + 1, itens: parte }));
+  });
+}
 
 function dataLeitura(lidoEm: string | undefined) {
   return diaDaData(lidoEm) ?? "";
@@ -92,7 +163,7 @@ export function diasDoMes(livros: LivroSalvo[], leituras: Leitura[], ano: string
 }
 
 /** todas as folhas do ano: o rosto, os meses com leitura, os lidos e os próximos */
-export function montarFolhas(d: { livros: LivroSalvo[]; leituras: Leitura[]; proximas: LivroSalvo[]; proximasAuto?: boolean; ano: string }): Folha[] {
+export function montarFolhas(d: { livros: LivroSalvo[]; leituras: Leitura[]; proximas: LivroSalvo[]; proximasAuto?: boolean; ano: string; paginas?: Folha[] }): Folha[] {
   const hoje = new Date();
   const atual = d.ano === String(hoje.getFullYear());
   const lendo = atual ? d.livros.filter((l) => l.status === "lendo") : [];
@@ -104,6 +175,7 @@ export function montarFolhas(d: { livros: LivroSalvo[]; leituras: Leitura[]; pro
   const grupos = d.leituras.length ? fatiar(d.leituras, 16) : [[]];
   if (grupos.at(-1)!.length === 16) grupos.push([]);
   grupos.forEach((leituras, i) => f.push({ id: `lidos:${i + 1}`, tipo: "lidos", leituras, primeira: i === 0, ultima: i === grupos.length - 1 }));
+  f.push(...(d.paginas ?? []));
   (d.proximas.length ? fatiar(d.proximas, 7) : [[]]).forEach((livros, i) => f.push({ id: `proximas:${i + 1}`, tipo: "proximas", livros, de: i * 7 + 1, auto: d.proximasAuto }));
   return f;
 }

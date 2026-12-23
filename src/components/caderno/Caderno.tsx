@@ -9,7 +9,7 @@ import { ADESIVOS, AdesivoJournal, WASHIS, CORES_WASHI, washiFundo } from "@/com
 import { FolhaCaderno, ItemColado, JournalMiniatura, FONTE_MAO, type Contexto } from "@/components/caderno/Folha";
 import { Voltar } from "@/components/Voltar";
 import { subirImagem } from "@/lib/armazenamento";
-import { cadernoPublico, ESTILOS_ABERTURA, MODELOS_VIVOS, CAPAS, CORES_DE_PAPEL, CORES_POSTIT, TIPOS_DE_PAPEL, papelDe, MESES, MOLDURAS, BINGO_JOURNAL, MODELOS_JOURNAL, type MolduraFoto, type ModeloJournal, type PaginaJournal, anosDoCaderno, capaDe, dataAMao, leiturasDoAno, leiturasDoMes, montarFolhas, ordenarFolhas, proximasDoCaderno, capaDoAno, guardarCapaAnterior, paginasParaOAnoNovo, type Colado, type Folha, type Leitura, type PreferenciasCaderno } from "@/lib/caderno";
+import { cadernoPublico, ESTILOS_ABERTURA, MODELOS_VIVOS, CAPAS, CORES_DE_PAPEL, CORES_POSTIT, TIPOS_DE_PAPEL, papelDe, MESES, MOLDURAS, BINGO_JOURNAL, MODELOS_JOURNAL, type MolduraFoto, type ModeloJournal, type PaginaJournal, anosDoCaderno, capaDe, dataAMao, leiturasDoAno, leiturasDoMes, montarFolhas, ordenarFolhas, proximasDoCaderno, capaDoAno, guardarCapaAnterior, paginasParaOAnoNovo, paginasDosLivros, type Colado, type Folha, type Leitura, type PreferenciasCaderno } from "@/lib/caderno";
 import { corDoLivro } from "@/lib/cores";
 import { reduzirImagem } from "@/lib/imagem";
 import { usePerfil, type LivroSalvo } from "@/lib/perfil-store";
@@ -27,7 +27,11 @@ const SEGMENTOS = 12;
 
 /** o nome de uma página que o caderno monta sozinho, a partir do id dela */
 function nomeDaFolha(id: string) {
-  const [tipo, n] = id.split(":");
+  const [tipo, n, parte] = id.split(":");
+  if (tipo === "livro") {
+    const l = usePerfil.getState().livros.find((x) => x.id === n);
+    return `${l ? tituloLimpo(l.titulo) : "Página do livro"}${parte ? ` (parte ${parte})` : ""}`;
+  }
   if (tipo === "rosto") return n ? "Segunda página de abertura" : "Folha de rosto";
   if (tipo === "mes") return MESES[Number(n) - 1] ?? "Mês";
   if (tipo === "lidos") return Number(n) > 1 ? `Livros lidos (parte ${n})` : "Livros lidos";
@@ -100,7 +104,7 @@ export function Caderno({ visita }: { visita?: { livros: LivroSalvo[]; prefs: Pr
   const leituras = useMemo(() => leiturasDoAno(livros, ano), [livros, ano]);
   const proximas = useMemo(() => proximasDoCaderno(livros, prefs.prioridades), [livros, prefs.prioridades]);
   const todasFolhas = useMemo(() => {
-    const base: Folha[] = [...montarFolhas({ livros, leituras, proximas: proximas.livros, proximasAuto: proximas.auto, ano }), ...(prefs.paginas?.[ano] ?? []).map((pagina): Folha => ({id:pagina.id,tipo:"journal",pagina}))];
+    const base: Folha[] = [...montarFolhas({ livros, leituras, proximas: proximas.livros, proximasAuto: proximas.auto, ano, paginas: visita ? [] : paginasDosLivros({ livros, leituras, prefs, ano }) }), ...(prefs.paginas?.[ano] ?? []).map((pagina): Folha => ({id:pagina.id,tipo:"journal",pagina}))];
     const ordem = prefs.ordem?.[ano] ?? [];
     const ordenadas = ordenarFolhas(base, ordem);
     // a abertura: a folha de rosto no estilo escolhido e, se a pessoa quiser, uma segunda logo depois
@@ -109,7 +113,7 @@ export function Caderno({ visita }: { visita?: { livros: LivroSalvo[]; prefs: Pr
       { ...f, estilo: prefs.abertura?.primeira ?? "polaroides" },
       ...(segunda && segunda !== "nenhuma" ? [{ ...f, id: "rosto:2", estilo: segunda }] : []),
     ]);
-  }, [livros, leituras, proximas, ano, prefs.paginas, prefs.ordem, prefs.abertura]);
+  }, [livros, leituras, proximas, ano, prefs, visita]);
   const folhas = todasFolhas.filter(f => f.id === "rosto" || !prefs.ocultas?.[ano]?.includes(f.id));
   const total = folhas.length;
 
@@ -472,7 +476,7 @@ export function Caderno({ visita }: { visita?: { livros: LivroSalvo[]; prefs: Pr
   const meta = visita ? visita.meta : metaPropria;
   // no sumário, os meses viram uma linha só, e as partes dos lidos e dos quero ler também
   const sumario = useMemo(() => {
-    const grupo: Record<string, string> = { mes: "os meses", lidos: "livros lidos", proximas: "quero ler" };
+    const grupo: Record<string, string> = { livro: "páginas dos livros", mes: "os meses", lidos: "livros lidos", proximas: "quero ler" };
     const vistos = new Set<string>();
     return folhas.flatMap((f, i) => {
       if (f.id.startsWith("rosto")) return [];
@@ -646,7 +650,7 @@ export function Caderno({ visita }: { visita?: { livros: LivroSalvo[]; prefs: Pr
       {painel?.tipo === "papel" ? <EscolhaDePapel prefs={prefs} salvar={salvar} fechar={() => setPainel(null)} /> : null}
       {painel?.tipo === "personalizar" ? <Personalizar prefs={prefs} salvar={salvar} fechar={() => setPainel(null)} /> : null}
       {painel?.tipo === "proximas" ? <Prioridades prefs={prefs} salvar={salvar} fechar={() => setPainel(null)} /> : null}
-      {doPainel ? <DoLivro key={doPainel.id} l={doPainel} prefs={prefs} salvar={salvar} fechar={() => setPainel(null)} /> : null}
+      {doPainel ? <DoLivro key={doPainel.id} l={doPainel} prefs={prefs} salvar={salvar} fechar={() => setPainel(null)} verPagina={folhas.some(f => f.id === `livro:${doPainel.id}`) ? () => { setPainel(null); setVerCapa(false); setSaltar(`livro:${doPainel.id}`); } : undefined} /> : null}
       {painel?.tipo === "favorito" ? (
         <EscolherFavorito
           mes={painel.mes}
@@ -735,7 +739,7 @@ const CAMPO = "w-full rounded-[10px] border border-linha bg-creme-quente px-3 te
 const BOTAO = "min-h-11 rounded-full bg-bordo px-6 text-[15px] font-semibold text-creme disabled:opacity-40";
 
 /** escrever sobre o livro e trocar a foto */
-function DoLivro({ l, prefs, salvar, fechar }: { l: LivroSalvo; prefs: PreferenciasCaderno; salvar: (p: Partial<PreferenciasCaderno>) => void; fechar: () => void }) {
+function DoLivro({ l, prefs, salvar, fechar, verPagina }: { verPagina?: () => void; l: LivroSalvo; prefs: PreferenciasCaderno; salvar: (p: Partial<PreferenciasCaderno>) => void; fechar: () => void }) {
   const [texto, setTexto] = useState("");
   const [pagina, setPagina] = useState("");
   const [foto, setFoto] = useState<"" | "subindo" | "falhou">("");
@@ -768,6 +772,7 @@ function DoLivro({ l, prefs, salvar, fechar }: { l: LivroSalvo; prefs: Preferenc
           {foto === "subindo" ? "Colando a foto" : prefs.fotos?.[l.id] ? "Trocar a foto" : "Colar uma foto sua"}
           <input type="file" accept="image/*" disabled={foto === "subindo"} className="sr-only" onChange={(ev) => void trocar(ev.target.files?.[0])} />
         </label>
+        {verPagina ? <button type="button" className="min-h-11" onClick={verPagina}>Ver a página deste livro</button> : null}
         {prefs.fotos?.[l.id] ? <button type="button" className="min-h-11" onClick={() => { const resto = { ...atuais().fotos }; delete resto[l.id]; salvar({ fotos: resto }); }}>Voltar para a capa</button> : null}
       </div>
       {foto === "falhou" ? <p role="alert" className="text-[13px] text-erro">Não consegui guardar a foto. Confira a conexão e tente de novo.</p> : null}
@@ -1095,6 +1100,7 @@ function buscar(q: string, leituras: Leitura[], folhas: Folha[], prefs: Preferen
   if (!termo) return [];
   const indicePorLivro = new Map<string, number>();
   folhas.forEach((f, i) => {
+    if (f.tipo === "livro" && f.parte === 1) indicePorLivro.set(f.livro.id, i);
     if (f.tipo === "lidos") for (const l of f.leituras) if (!indicePorLivro.has(l.livro.id)) indicePorLivro.set(l.livro.id, i);
     if (f.tipo === "proximas") for (const l of f.livros) if (!indicePorLivro.has(l.id)) indicePorLivro.set(l.id, i);
   });
@@ -1145,7 +1151,7 @@ function IndiceCaderno({ano,anos,mudarAno,folhas,leituras,livros,abrirLivro,pref
       {lista.map(({f,i,nome})=><button type="button" key={f.id} aria-current={i===pag||duplo&&i===pag+1?"page":undefined} onClick={()=>abrir(i)} className="flex min-h-12 w-full items-center gap-3 rounded-xl px-2 py-1.5 text-left text-ameixa aria-[current=page]:bg-bordo/10">
         <span className="grid h-10 w-8 flex-none place-items-center rounded-md bg-[#f1e6cf] text-[#75132c] shadow-sm"><IconeCaderno nome="papel"/></span><span className="min-w-0 flex-1 text-[14px] font-medium">{nome}</span><span className="text-xs text-cinza">{i+1}</span><IconeCaderno nome="direita"/>
       </button>)}
-      {resultados.map(r=><button type="button" key={r.livro.id} onClick={()=>r.trecho&&abrirLivro?abrirLivro(r.livro.id):r.indice!==undefined&&abrir(r.indice)} className="flex w-full items-center gap-3 rounded-xl border-b border-linha px-2 py-2.5 text-left"><Mini l={r.livro} w="w-8"/><span className="min-w-0 flex-1 text-sm font-semibold text-ameixa">{tituloLimpo(r.livro.titulo)}<small className="block font-normal text-cinza">{r.livro.autor}</small>{r.trecho?<small className="mt-0.5 line-clamp-2 font-normal text-bordo">“{r.trecho}”</small>:null}</span><span className="text-xs text-cinza">{r.indice!==undefined?r.indice+1:""}</span></button>)}
+      {resultados.map(r=><button type="button" key={r.livro.id} onClick={()=>r.trecho&&abrirLivro&&!folhas.some(f=>f.tipo==="livro"&&f.livro.id===r.livro.id)?abrirLivro(r.livro.id):r.indice!==undefined&&abrir(r.indice)} className="flex w-full items-center gap-3 rounded-xl border-b border-linha px-2 py-2.5 text-left"><Mini l={r.livro} w="w-8"/><span className="min-w-0 flex-1 text-sm font-semibold text-ameixa">{tituloLimpo(r.livro.titulo)}<small className="block font-normal text-cinza">{r.livro.autor}</small>{r.trecho?<small className="mt-0.5 line-clamp-2 font-normal text-bordo">“{r.trecho}”</small>:null}</span><span className="text-xs text-cinza">{r.indice!==undefined?r.indice+1:""}</span></button>)}
       {termo&&!lista.length&&!resultados.length?<p className="py-4 text-sm text-cinza">Nada encontrado neste ano.</p>:null}
     </div>
   </Gaveta>;

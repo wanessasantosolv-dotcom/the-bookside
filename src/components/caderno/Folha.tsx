@@ -4,7 +4,7 @@ import { AdesivoJournal, washiFundo } from "@/components/caderno/Adesivos";
 import localFont from "next/font/local";
 import { memo, type CSSProperties, type ReactNode } from "react";
 import { CapaLivro } from "@/components/CapaLivro";
-import { MESES, BINGO_JOURNAL, papelDe, type MolduraFoto, dataAMao, diaDe, diasDoMes, type Colado, type Folha, type Leitura, type PreferenciasCaderno } from "@/lib/caderno";
+import { MESES, BINGO_JOURNAL, papelDe, type MolduraFoto, dataAMao, diaDe, diasDoMes, LINHAS_DA_PAGINA, type Colado, type Folha, type Leitura, type PreferenciasCaderno } from "@/lib/caderno";
 import { corDoLivro } from "@/lib/cores";
 import type { LivroSalvo } from "@/lib/perfil-store";
 import css from "./caderno.module.css";
@@ -252,6 +252,7 @@ function conteudo(f: Folha, ctx: Contexto): ReactNode {
     );
   }
 
+  if (f.tipo === "livro") return paginaDoLivro(f, ctx);
   if (f.tipo === "lidos")
     return (
       <>
@@ -281,6 +282,61 @@ function conteudo(f: Folha, ctx: Contexto): ReactNode {
         ))}
       </ol>
       {acoes ? <button type="button" className={`${css.x} ${css.link}`} style={{ left: "9cqw", top: f.livros.length ? "150cqw" : "26cqw" }} onClick={acoes.proximas}>{f.livros.length && !f.auto ? "mudar a lista" : "escolher as próximas leituras"}</button> : null}
+    </>
+  );
+}
+
+/** a página de um livro: polaroid e dados no alto, o que foi escrito na pauta */
+function paginaDoLivro(f: Extract<Folha, { tipo: "livro" }>, ctx: Contexto): ReactNode {
+  const { livro: l, leitura } = f;
+  const { acoes } = ctx;
+  const primeira = f.parte === 1;
+  const foto = ctx.prefs.fotos?.[l.id];
+  const nota = leitura ? leitura.nota : undefined;
+  const comecei = leitura ? leitura.iniciadoEm : l.iniciadoEm;
+  const datas = [
+    comecei ? ["comecei", dataAMao(comecei)] : null,
+    leitura?.lidoEm ? ["terminei", dataAMao(leitura.lidoEm, leitura.soAno, leitura.soMes)] : null,
+  ].filter((x): x is string[] => !!x);
+  const topo = primeira ? 82 : 24;
+  const linhas = primeira ? LINHAS_DA_PAGINA.primeira : LINHAS_DA_PAGINA.seguinte;
+  const passo = (154 - topo) / linhas;
+  return (
+    <>
+      {primeira ? (
+        <>
+          <button type="button" disabled={!acoes} aria-label={`Abrir ${tituloLimpo(l.titulo)}`} onClick={() => acoes?.livro(l)} className={css.x} style={{ left: "7cqw", top: "8cqw", width: "36cqw", background: "#fffdf8", padding: "2.5cqw 2.5cqw 1.5cqw", rotate: "-3deg", boxShadow: SOMBRA_FOTO }}>
+            <span style={{ display: "block", aspectRatio: "2 / 3", overflow: "hidden" }}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              {foto ? <img src={foto} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : <Capa l={l} />}
+            </span>
+            <span className={css.mao} style={{ display: "block", textAlign: "center", fontSize: "4.4cqw", marginTop: ".5cqw" }}>{leitura ? "terminei!" : "lendo agora"}</span>
+          </button>
+          <Fita cor="#f5a5c6" estilo={{ left: "15cqw", top: "5cqw", width: "20cqw", rotate: "-7deg" }} />
+          <div className={css.x} style={{ left: "49cqw", right: "5cqw", top: "8cqw", height: "68cqw", overflow: "hidden" }}>
+            <h2 className={css.mao} style={{ fontSize: `${tituloLimpo(l.titulo).length > 22 ? 6.4 : 8.6}cqw`, lineHeight: 1.15, display: "-webkit-box", WebkitLineClamp: 3, WebkitBoxOrient: "vertical", overflow: "hidden", overflowWrap: "anywhere" }}>{tituloLimpo(l.titulo)}</h2>
+            <p style={{ fontSize: "3.2cqw", fontWeight: 600, color: "#8a7a70", marginTop: "1cqw" }}>{l.autor}</p>
+            {nota ? <div style={{ marginTop: "3cqw" }}><Estrelas nota={nota} tamanho="5cqw" /></div> : null}
+            {datas.map(([rotulo, data]) => (
+              <p key={rotulo} style={{ marginTop: "3cqw" }}>
+                <span style={{ display: "block", fontSize: "3cqw", fontWeight: 600, color: "#8a7a70" }}>{rotulo}</span>
+                <span className={css.mao} style={{ fontSize: "5cqw" }}>{data}</span>
+              </p>
+            ))}
+          </div>
+        </>
+      ) : (
+        <Titulo texto={tituloLimpo(l.titulo)} largura={82} max={9} estilo={{ left: "9cqw", top: "7cqw", whiteSpace: "nowrap", overflow: "hidden" }} />
+      )}
+      <div className={css.x} style={{ left: "8cqw", right: "6cqw", top: `${topo}cqw`, height: `${passo * linhas}cqw`, overflow: "hidden", backgroundImage: `repeating-linear-gradient(transparent 0 calc(${passo}cqw - 1px), #c9d3e6 calc(${passo}cqw - 1px) ${passo}cqw)` }}>
+        {f.itens.map((x, i) => (
+          <p key={i} className={css.mao} style={{ fontSize: "4.8cqw", lineHeight: `${passo}cqw`, marginTop: i ? `${passo}cqw` : 0, overflowWrap: "anywhere", ...(x.tipo === "frase" ? { borderLeft: "1cqw solid #f5a5c6", paddingLeft: "2.5cqw" } : {}) }}>
+            {x.tipo === "frase" ? `“${x.texto}”` : x.texto}
+            {x.pagina ? <span style={{ fontSize: "3.4cqw", color: "#8a7a70" }}> p. {x.pagina}</span> : null}
+          </p>
+        ))}
+      </div>
+      {acoes && !f.itens.length ? <button type="button" className={`${css.x} ${css.link}`} style={{ left: "9cqw", top: `${topo + 1}cqw` }} onClick={() => acoes.livro(l)}>escrever sobre este livro</button> : null}
     </>
   );
 }
