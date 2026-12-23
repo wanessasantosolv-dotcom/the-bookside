@@ -1,5 +1,6 @@
 "use client";
 
+import { PerfilPrivado, ehSoEu } from "@/components/privacidade/PerfilPrivado";
 import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
@@ -23,6 +24,7 @@ function Lista({ usuario }: { usuario: string }) {
   if (consulta.erro) return <ErroOuFalta erro={consulta.erro} onTentar={consulta.recarregar} />;
   if (!consulta.dados) return <Vazio className="mx-6 mt-6 lg:mx-0" titulo={`não achamos @${usuario}`} />;
   const { pessoa, lista, numeros, sigo } = consulta.dados;
+  if (ehSoEu(pessoa.dados)) return <PerfilPrivado usuario={pessoa.usuario ?? usuario} />;
   const base = `/u/${pessoa.usuario}/seguidores`;
   const normalizar = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
   const visiveis = lista.filter(p => normalizar(`${p.nome ?? ""} ${p.usuario ?? ""}`).includes(normalizar(busca.trim().replace(/^@/, ""))));

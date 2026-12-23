@@ -28,6 +28,7 @@ import { useEntrelinhas } from "@/lib/entrelinhas-store";
 import { useMeuId } from "@/lib/social";
 import { supabase } from "@/lib/supabase";
 import { tituloLimpo } from "@/lib/titulo-limpo";
+import { ControlesFinos, FolhaQuemVe, SelinhoQuemVe } from "@/components/privacidade/QuemVe";
 
 /*
  * Carteirinha persistente e quatro abas: perfil, estantes, jornada e conquistas.
@@ -67,7 +68,7 @@ function Convite({ href, texto }: { href: string; texto: string }) {
 // ───────── cabeçalho ─────────
 
 /** "@usuario" e, embaixo, "12 seguidores · 8 seguindo" */
-function Identificacao({ usuario, numeros, base }: { usuario?: string; numeros: { seguidores: number; seguindo: number } | null; base: string }) {
+function Identificacao({ usuario, numeros, base, selo }: { usuario?: string; numeros: { seguidores: number; seguindo: number } | null; base: string; selo?: React.ReactNode }) {
   return (
     <p className="mt-0.5 text-[13px] leading-snug">
       <span className="break-all">@{usuario}</span>
@@ -79,6 +80,7 @@ function Identificacao({ usuario, numeros, base }: { usuario?: string; numeros: 
           <Link href={`${base}/seguidores?aba=seguindo`} className="whitespace-nowrap hover:underline">{numeros.seguindo} seguindo</Link>
         </>
       ) : null}
+      {selo ? <><br />{selo}</> : null}
     </p>
   );
 }
@@ -371,6 +373,7 @@ export function PerfilEditorial({
   const [compartilhando, setCompartilhando] = useState(false);
   const fecharCompartilhar = useCallback(() => setCompartilhando(false), []);
   const modoEscuro = useModoEscuro();
+  const [folhaPrivacidade, setFolhaPrivacidade] = useState(false);
   const base = `/u/${p.usuario}`;
   const nome = p.nome || p.usuario || "leitor";
   const favoritos = (p.favoritos ?? []).map((id) => p.livros.find((l) => l.id === id)).filter((l): l is LivroSalvo => !!l).slice(0, 4);
@@ -446,7 +449,7 @@ export function PerfilEditorial({
               p={pessoa}
               escuro={modoEscuro}
               proprio={proprio}
-              sub={<Identificacao usuario={p.usuario} numeros={numeros} base={base} />}
+              sub={<Identificacao usuario={p.usuario} numeros={numeros} base={base} selo={proprio ? <SelinhoQuemVe onClick={() => setFolhaPrivacidade(true)} /> : undefined} />}
               acao={!proprio ? acoesDela : undefined}
               citacao={p.citacaoPerfil}
               dados={dados}
@@ -499,6 +502,7 @@ export function PerfilEditorial({
         </div>
       </div>
 
+      {proprio ? <FolhaQuemVe aberta={folhaPrivacidade} onFechar={() => setFolhaPrivacidade(false)} finos={<ControlesFinos />} /> : null}
       {escolhendo ? <EscolherCitacao onFechar={() => setEscolhendo(false)} /> : null}
       {compartilhando ? <CompartilharCarteirinha p={pessoa} usuario={p.usuario} historico={historico} fechar={fecharCompartilhar} /> : null}
     </div>

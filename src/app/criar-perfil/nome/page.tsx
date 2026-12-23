@@ -26,7 +26,7 @@ export default function NomePage() {
       tipoArte="perfil"
       voltar={{ href: "/criar-conta", rotulo: "criar conta" }}
       passo={1}
-      totalPassos={8}
+      totalPassos={9}
       titulo="vamos criar seu *perfil*."
       descricao="escolha o nome e o @ que aparecem para outros leitores."
       rodape={

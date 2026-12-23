@@ -42,7 +42,7 @@ const opcoes: { id: EscolhaEstante; href: string; rotulo: string; titulo: string
   },
   {
     id: "vazia",
-    href: "/criar-perfil/gente",
+    href: "/criar-perfil/privacidade",
     rotulo: "só olhando",
     titulo: "a estante fica vazia por enquanto",
     icone: (
@@ -60,10 +60,10 @@ export default function EstantePage() {
     <Passo
       voltar={{ href: "/criar-perfil/gostos", rotulo: "gostos" }}
       passo={5}
-      totalPassos={8}
+      totalPassos={9}
       titulo="o que está na *cabeceira*?"
       descricao="adicione o que você está lendo agora ou traga sua biblioteca de outro app."
-      pular="/criar-perfil/gente"
+      pular="/criar-perfil/privacidade"
     >
       <Link
         href="/estantes/importar?de=cadastro"

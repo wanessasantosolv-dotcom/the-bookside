@@ -1,5 +1,6 @@
 "use client";
 
+import { PerfilPrivado, ehSoEu } from "@/components/privacidade/PerfilPrivado";
 import { Voltar } from "@/components/Voltar";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
@@ -221,6 +222,7 @@ function PerfilDela({ usuario, onPapel }: { usuario: string; onPapel: (papel?: s
     );
 
   const { pessoa, numeros, seguindo, atividades } = consulta.dados;
+  if (ehSoEu(pessoa.dados)) return <PerfilPrivado usuario={pessoa.usuario ?? usuario} />;
   const p = {
     ...perfilInicial,
     ...pessoa.dados,

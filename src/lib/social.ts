@@ -149,12 +149,13 @@ export async function buscarPessoas(termo: string): Promise<PessoaResumo[]> {
   if (t.length < 2) return [];
   const { data, error } = await db()
     .from("perfis_publicos")
-    .select("id,usuario,nome,foto")
+    .select("id,usuario,nome,foto,so:dados->soEu")
     .or(`usuario.ilike.%${t}%,nome.ilike.%${t}%`)
     .neq("id", meuId() ?? "")
-    .limit(20);
+    .limit(30);
   if (error) throw error;
-  return data ?? [];
+  // quem escolheu "só eu" não aparece na busca
+  return (data ?? []).filter((p) => (p as { so?: unknown }).so !== true).slice(0, 20).map(({ id, usuario, nome, foto }) => ({ id, usuario, nome, foto }));
 }
 
 /** Sugestões: quem segue você e você ainda não segue, depois perfis recentes. */
@@ -168,11 +169,11 @@ export async function sugestoesDePessoas(): Promise<
     db().from("seguidores").select("seguidor").eq("seguido", eu).limit(30),
     db()
       .from("perfis_publicos")
-      .select("id,usuario,nome,foto")
+      .select("id,usuario,nome,foto,so:dados->soEu")
       .neq("id", eu)
       .not("usuario", "is", null)
       .order("atualizado_em", { ascending: false })
-      .limit(20),
+      .limit(30),
   ]);
   const deVolta = (meSeguem.data ?? [])
     .map((s) => s.seguidor)
@@ -182,7 +183,7 @@ export async function sugestoesDePessoas(): Promise<
     ...pessoas.get(id)!,
     motivo: "segue você",
   }));
-  for (const p of recentes.data ?? []) {
+  for (const p of (recentes.data ?? []).filter((x) => (x as { so?: unknown }).so !== true)) {
     if (!sigo.has(p.id) && !lista.some((x) => x.id === p.id))
       lista.push({ ...p, motivo: "chegou há pouco" });
   }

@@ -1,5 +1,6 @@
 "use client";
 
+import { PerfilPrivado, ehSoEu } from "@/components/privacidade/PerfilPrivado";
 import { BotaoFiltros, PainelFiltros } from "@/components/estantes/PainelFiltros";
 import { useParams } from "next/navigation";
 import { useState } from "react";
@@ -26,6 +27,7 @@ function EstanteDela({ usuario, id }: { usuario: string; id: string }) {
   if (consulta.erro) return <ErroOuFalta erro={consulta.erro} onTentar={consulta.recarregar} />;
   const pessoa = consulta.dados;
   if (!pessoa) return <Vazio titulo={`não achamos @${usuario}`} acao={{ href: "/pessoas", rotulo: "buscar pessoas" }} />;
+  if (ehSoEu(pessoa.dados)) return <PerfilPrivado usuario={pessoa.usuario ?? usuario} />;
   const p = { ...perfilInicial, ...pessoa.dados } as Perfil;
   const estante = estantesDela(p).find((e) => e.id === id);
   const nome = (pessoa.nome || pessoa.usuario || "").split(" ")[0].toLowerCase();

@@ -248,6 +248,8 @@ export type Perfil = {
   caderno: import("@/lib/caderno").PreferenciasCaderno;
   /** compartilha as métricas pessoais de leitura com a liga dos leitores dos clubes */
   ligaPessoal: boolean;
+  /** perfil só da própria pessoa: não aparece em buscas nem para quem visita (o nome segue aparecendo onde ela participa) */
+  soEu: boolean;
   onboardingConcluido: boolean;
   /** o que a pessoa quer do app, escolhido no cadastro */
   objetivo: "organizar" | "juntos" | "descobrir" | "ler-mais" | null;
@@ -397,6 +399,7 @@ export const perfilInicial: Perfil = {
   cartaLiteraria: null,
   tratamento: null,
   ligaPessoal: true,
+  soEu: false,
   caderno: {},
   palavrasGuardadas: [],
   onboardingConcluido: false,

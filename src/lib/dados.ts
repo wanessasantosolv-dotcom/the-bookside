@@ -108,4 +108,4 @@ export const sugestoesDeLivros: LivroCatalogo[] = [
   },
 ];
 
-export const PASSOS_PERFIL = 8;
+export const PASSOS_PERFIL = 9;

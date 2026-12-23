@@ -37,7 +37,7 @@ export default function MetaPage() {
     <Passo
       voltar={concluido ? { href: "/perfil/editar", rotulo: "editar perfil" } : { href: "/criar-perfil/objetivo", rotulo: "objetivo" }}
       passo={concluido ? undefined : 3}
-      totalPassos={8}
+      totalPassos={9}
       titulo={`quantos livros em *${ano}*?`}
       descricao="sem cobrança: dá pra mudar quando quiser."
       rodape={<><BotaoLink href={concluido ? "/perfil/editar" : "/criar-perfil/gostos"} onClick={() => atualizar({ meta: n })}>definir meta</BotaoLink><BotaoLink className="mt-2" variante="contorno" href={concluido ? "/perfil/editar" : "/criar-perfil/gostos"} onClick={() => atualizar({ meta: null })}>sem meta por agora</BotaoLink></>}

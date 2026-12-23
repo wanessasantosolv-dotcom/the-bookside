@@ -1,5 +1,6 @@
 "use client";
 
+import { PerfilPrivado, ehSoEu } from "@/components/privacidade/PerfilPrivado";
 import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
@@ -64,6 +65,7 @@ function Estante({ usuario }: { usuario: string }) {
   if (!consulta.dados) return <Vazio className="mx-6 mt-6 lg:mx-0" titulo={`não achamos @${usuario}`} acao={{ href: "/pessoas", rotulo: "buscar pessoas" }} />;
 
   const { pessoa, seguindo } = consulta.dados;
+  if (ehSoEu(pessoa.dados)) return <PerfilPrivado usuario={pessoa.usuario ?? usuario} />;
   const todos: LivroSalvo[] = pessoa.dados.livros ?? [];
   const daEstante = todos.filter((l) => (estante === "lendo" ? !l.status || l.status === "lendo" : l.status === estante));
   const anos = [

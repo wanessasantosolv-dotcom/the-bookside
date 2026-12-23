@@ -34,7 +34,7 @@ export default function ObjetivoPage() {
       tipoArte="objetivo"
       voltar={{ href: "/criar-perfil/dados", rotulo: "dados" }}
       passo={3}
-      totalPassos={8}
+      totalPassos={9}
       titulo="o que te *trouxe* aqui?"
       descricao="escolha o que mais importa agora. você pode mudar suas preferências depois."
       pular="/criar-perfil/meta"

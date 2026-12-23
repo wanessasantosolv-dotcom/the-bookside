@@ -62,8 +62,8 @@ export default function CaraPage() {
   return (
     <Passo
       voltar={{ href: "/criar-perfil/gente", rotulo: "gente" }}
-      passo={7}
-      totalPassos={8}
+      passo={8}
+      totalPassos={9}
       titulo="este é o seu *perfil*."
       descricao="toque no que quiser mudar. tudo é opcional e dá pra mudar depois."
       rodape={

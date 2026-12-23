@@ -1,5 +1,6 @@
 "use client";
 
+import { PerfilPrivado, ehSoEu } from "@/components/privacidade/PerfilPrivado";
 import { useParams } from "next/navigation";
 import { AppShell } from "@/components/AppShell";
 import { Voltar } from "@/components/Voltar";
@@ -15,6 +16,7 @@ export default function CadernoDelaPage() {
   const consulta = useConsulta(() => perfilPorUsuario(usuario), [usuario]);
   const pessoa = consulta.dados?.usuario === usuario ? consulta.dados : null;
   const caderno = pessoa?.dados?.caderno;
+  if (pessoa && ehSoEu(pessoa.dados)) return <AppShell aba="perfil" className="casca-caderno"><PerfilPrivado usuario={pessoa.usuario ?? usuario} /></AppShell>;
   const nome = (pessoa?.nome || pessoa?.usuario || usuario).split(" ")[0].toLowerCase();
   return (
     <AppShell aba="perfil" className="casca-caderno">

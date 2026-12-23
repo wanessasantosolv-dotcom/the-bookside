@@ -42,9 +42,9 @@ export default function DescobrirPage() {
   }, [selecao, pagina]);
 
   return (
-    <Passo voltar={{ href: "/criar-perfil/estante", rotulo: "estante" }} passo={5} totalPassos={8}
+    <Passo voltar={{ href: "/criar-perfil/estante", rotulo: "estante" }} passo={5} totalPassos={9}
       titulo="encontre sua próxima *leitura*." descricao={gostos.length ? "uma seleção que começa pelos gêneros que você escolheu. guarde os que despertarem sua curiosidade." : "uma seleção variada para explorar. depois você pode refinar as indicações pelos seus gostos."}
-      pular="/criar-perfil/gente" rodape={<BotaoLink href="/criar-perfil/gente">continuar</BotaoLink>}>
+      pular="/criar-perfil/privacidade" rodape={<BotaoLink href="/criar-perfil/privacidade">continuar</BotaoLink>}>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         {lista.map((l) => {
           const edicao = catalogo.find((x) => chaveTitulo(x.titulo) === chaveTitulo(l.titulo) && !!x.capa);

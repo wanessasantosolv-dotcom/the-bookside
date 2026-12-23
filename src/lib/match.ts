@@ -164,13 +164,13 @@ export async function melhoresMatches(
   const candidatas = await guardado(`match|${eu}`, 12 * 3_600_000, async () => {
     const { data, error } = await db
       .from("perfis_publicos")
-      .select("id,usuario,nome,foto,gostos:dados->gostos")
+      .select("id,usuario,nome,foto,gostos:dados->gostos,so:dados->soEu")
       .neq("id", eu)
       .not("usuario", "is", null)
       .order("atualizado_em", { ascending: false })
       .limit(60);
     if (error) throw error;
-    const pessoas = (data ?? []) as unknown as (PessoaResumo & { gostos: string[] | null })[];
+    const pessoas = ((data ?? []) as unknown as (PessoaResumo & { gostos: string[] | null; so?: unknown })[]).filter((p) => p.so !== true);
     const estantes = await livrosDe(pessoas.map((p) => p.id), { campos: ["id", "titulo", "autor", "capa", "status", "nota", "genero", "classificacao"], status: ["lido", "quero"] });
     return pessoas.map((p) => ({ ...p, livros: estantes.get(p.id) ?? [] }));
   });

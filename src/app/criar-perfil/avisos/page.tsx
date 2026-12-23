@@ -31,8 +31,8 @@ export default function AvisosPage() {
   return (
     <Passo
       voltar={{ href: "/criar-perfil/cara", rotulo: "perfil" }}
-      passo={8}
-      totalPassos={8}
+      passo={9}
+      totalPassos={9}
       titulo="quer receber *avisos*?"
       descricao="só o que importa, direto no seu celular."
       rodape={

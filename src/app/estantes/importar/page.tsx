@@ -544,7 +544,7 @@ export default function ImportarPage() {
         {doCadastro ? (
           <div className="flex items-center justify-between">
             <Link href="/criar-perfil/estante" className="-ml-2 flex min-h-11 items-center px-2 text-[13px] font-semibold text-bordo">‹ voltar</Link>
-            <Link href="/criar-perfil/gente" className="flex min-h-11 items-center px-2 text-[13px] font-bold text-bordo">continuar o cadastro ›</Link>
+            <Link href="/criar-perfil/privacidade" className="flex min-h-11 items-center px-2 text-[13px] font-bold text-bordo">continuar o cadastro ›</Link>
           </div>
         ) : <Voltar padrao="/estantes" rotulo="estantes" className="-ml-2 flex min-h-11 items-center self-start px-2 text-[13px] font-semibold text-bordo" />}
         <div className="mt-3 max-w-[560px]">

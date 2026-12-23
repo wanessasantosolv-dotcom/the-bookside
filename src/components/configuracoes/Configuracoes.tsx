@@ -4,6 +4,7 @@ import { confirmar } from "@/components/ui/Confirmacao";
 import { Avisos } from "@/components/configuracoes/Avisos";
 import { PreferenciaAnalytics } from "@/components/configuracoes/PreferenciaAnalytics";
 import { Carregamento } from "@/components/ui/EstadoVisual";
+import { SeletorQuemVe } from "@/components/privacidade/QuemVe";
 import { Titulo } from "@/components/ui/Titulo";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -364,8 +365,13 @@ function Privacidade() {
   const usuario = usePerfil((s) => s.usuario);
   const atualizar = usePerfil((s) => s.atualizar);
   const ligaPessoal = usePerfil((s) => s.ligaPessoal !== false);
+  const soEu = usePerfil((s) => s.soEu === true);
   return (
     <div className="space-y-8">
+      <section>
+        <Titulo>quem vê seu perfil</Titulo>
+        <div className="mt-3"><SeletorQuemVe /></div>
+      </section>
       <section>
         <Titulo>clubes</Titulo>
         <Interruptor
@@ -399,7 +405,7 @@ function Privacidade() {
         <PreferenciaAnalytics />
         <Link href="/privacidade" className="text-sm underline">Política de privacidade</Link>
       </section>
-      <p className="text-[12px] text-cinza">seu perfil (@{usuario || "…"}) pode ser encontrado pelo nome e pelo @. as estantes privadas não aparecem para ninguém.</p>
+      <p className="text-[12px] text-cinza">{soEu ? "seu perfil está em modo só eu: ninguém te encontra nem vê seu perfil." : `seu perfil (@${usuario || "…"}) pode ser encontrado pelo nome e pelo @. as estantes privadas não aparecem para ninguém.`}</p>
     </div>
   );
 }
