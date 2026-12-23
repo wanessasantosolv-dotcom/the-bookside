@@ -7,7 +7,7 @@ export default function BuscarLivroPage() {
     <Passo
       voltar={{ href: "/criar-perfil/estante", rotulo: "estante" }}
       passo={5}
-      totalPassos={7}
+      totalPassos={8}
       eyebrow="estou lendo um"
       frase="o livro na cabeceira"
       titulo="qual livro você está *lendo*?"

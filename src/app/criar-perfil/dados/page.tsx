@@ -34,7 +34,7 @@ export default function DadosPage() {
   }
 
   return (
-    <Passo tipoArte="detalhe" voltar={{ href: "/criar-perfil/nome", rotulo: "perfil" }} passo={2} totalPassos={7}
+    <Passo tipoArte="detalhe" voltar={{ href: "/criar-perfil/nome", rotulo: "perfil" }} passo={2} totalPassos={8}
       titulo="só mais um *detalhe*." descricao="o bookside é para maiores de 18 anos."
       rodape={<Botao onClick={continuar} disabled={salvando || !pessoa.nascimento || !!erroData}>{salvando ? "salvando…" : "continuar"}</Botao>}>
       <div className="space-y-6">

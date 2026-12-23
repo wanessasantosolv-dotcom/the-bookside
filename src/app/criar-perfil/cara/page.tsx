@@ -63,13 +63,13 @@ export default function CaraPage() {
     <Passo
       voltar={{ href: "/criar-perfil/gente", rotulo: "gente" }}
       passo={7}
-      totalPassos={7}
+      totalPassos={8}
       titulo="este é o seu *perfil*."
       descricao="toque no que quiser mudar. tudo é opcional e dá pra mudar depois."
       rodape={
         <div className="flex flex-col gap-0.5">
-          <BotaoLink href="/bem-vinda/abrindo">continuar</BotaoLink>
-          <Link href="/bem-vinda/abrindo" className="flex min-h-11 items-center justify-center text-[15px] font-semibold text-cinza">escolher depois</Link>
+          <BotaoLink href="/criar-perfil/avisos">continuar</BotaoLink>
+          <Link href="/criar-perfil/avisos" className="flex min-h-11 items-center justify-center text-[15px] font-semibold text-cinza">escolher depois</Link>
         </div>
       }
     >

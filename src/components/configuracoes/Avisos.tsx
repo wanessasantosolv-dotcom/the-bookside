@@ -4,13 +4,7 @@ import { useEffect, useState } from "react";
 import { avisar } from "@/lib/aviso";
 import { desligarAvisos, ligarAvisos, PREFERENCIAS_PADRAO, situacaoDosAvisos, type Preferencias, type Situacao } from "@/lib/avisos";
 
-const TIPOS: [keyof Preferencias, string][] = [
-  ["comentario", "comentários nas minhas publicações"],
-  ["seguidor", "alguém começou a me seguir"],
-  ["clube", "novidades dos meus clubes"],
-];
-
-/** notificações no celular: ligar, escolher quais e desligar */
+/** notificações no celular: ligar e desligar */
 export function Avisos() {
   const [situacao, setSituacao] = useState<Situacao | null>(null);
   const [prefs, setPrefs] = useState(PREFERENCIAS_PADRAO);
@@ -57,16 +51,7 @@ export function Avisos() {
         </>
       ) : (
         <>
-          <ul className="space-y-1">
-            {TIPOS.map(([id, nome]) => (
-              <li key={id}>
-                <button type="button" aria-pressed={prefs[id]} disabled={ocupado} onClick={() => void gravar({ ...prefs, [id]: !prefs[id] }, true)} className="flex min-h-11 w-full items-center justify-between gap-3 text-left text-[14px]">
-                  <span>{nome}</span>
-                  <span aria-hidden className={`grid size-6 flex-none place-items-center rounded-full border text-[13px] ${prefs[id] ? "border-bordo bg-bordo text-creme" : "border-linha"}`}>{prefs[id] ? "✓" : ""}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
+          <p className="text-[14px]">ligadas neste celular ✓</p>
           <button type="button" disabled={ocupado} onClick={() => void gravar(prefs, false)} className="mt-2 min-h-10 text-[13px] font-semibold text-bordo">desligar neste celular</button>
         </>
       )}

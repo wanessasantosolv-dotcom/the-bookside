@@ -60,7 +60,7 @@ export default function EstantePage() {
     <Passo
       voltar={{ href: "/criar-perfil/gostos", rotulo: "gostos" }}
       passo={5}
-      totalPassos={7}
+      totalPassos={8}
       titulo="o que está na *cabeceira*?"
       descricao="adicione o que você está lendo agora ou traga sua biblioteca de outro app."
       pular="/criar-perfil/gente"

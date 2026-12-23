@@ -11,6 +11,7 @@ import { ConvitesDoInicio } from "@/components/coread/LerJunto";
 import { ComConta } from "@/components/social/Estados";
 import { corDoLivro } from "@/lib/cores";
 import { usePerfil } from "@/lib/perfil-store";
+import { ConviteAvisos } from "@/components/ConviteAvisos";
 import { AmigosLendo } from "./AmigosLendo";
 import { Aniversario } from "./Aniversario";
 import { Curiosidade } from "./Curiosidade";
@@ -72,6 +73,7 @@ export function InicioNovo() {
   },[]);
   if (desktop === null) return <Carregamento painel texto="abrindo seu início…" />;
   if (desktop) return (<>
+    <ConviteAvisos />
     <CabecalhoInicial ativa="inicio" />
     <div className="largura-app mx-auto flex w-full max-w-[1120px] flex-col gap-6 px-8 pt-5 pb-10 font-sans">
       <Saudacao className="lg:text-[30px]" />
@@ -98,6 +100,7 @@ export function InicioNovo() {
     </div>
   </>);
   return <div className="flex min-w-0 flex-1 flex-col pb-6 font-sans">
+    <ConviteAvisos />
     <CabecalhoInicial ativa="inicio" />
     <div className="flex min-w-0 flex-col gap-5 pt-2"><Saudacao className="-mb-2 px-5" /><ConvitesDoInicio className="mx-4" /><PrimeirosPassos className="mx-4" /><Aniversario className="mx-4" /><div className="mx-4 empty:hidden"><ProntoPraVoce /></div><Lendo /><Curiosidade className="mx-4" /><Descubra /><ComConta><AmigosLendo /></ComConta><div className="flex min-w-0 flex-col gap-5 px-4"><SeusDias /><LembreteEmprestado /><MetaDoAno /><MetaEstante /><ComConta><DesafioEmUmaLinha /></ComConta><ParaLerDepois /></div></div>
   </div>;
