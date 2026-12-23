@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
 import { CapaAuto } from "@/components/CapaAuto";
-import { fundoDaLista, Leque } from "@/components/listas/Pecas";
+import { Leque } from "@/components/listas/Pecas";
 import { chaveTitulo } from "@/lib/catalogo";
 import type { LivroSalvo } from "@/lib/perfil-store";
 
@@ -32,9 +32,20 @@ export function useModoDaLista(): [ModoDaLista, (v: ModoDaLista) => void] {
 
 /** o topo de uma lista: cor das capas, leque, e o que vier em `children` embaixo do leque */
 export function CabecaDaLista({ livros, esquerda, direita, children }: { livros: LivroSalvo[] | null; esquerda: ReactNode; direita?: ReactNode; children: ReactNode }) {
-  const fundo = livros ? fundoDaLista(livros) : "var(--color-rosa-fundo)";
   return (
-    <div className="pb-6" style={{ background: livros ? `linear-gradient(color-mix(in srgb, ${fundo} 100%, var(--color-bordo) 6%), ${fundo} 68%, var(--color-creme))` : fundo }}>
+    <div className="relative isolate overflow-hidden pb-6" style={livros ? undefined : { background: "var(--color-rosa-fundo)" }}>
+      {livros ? (
+        <span aria-hidden className="pointer-events-none absolute inset-0 -z-10 overflow-hidden [transform:translateZ(0)]">
+          <span className="absolute inset-0 bg-creme-quente" />
+          {livros.slice(0, 3).map((l, i) => (
+            <span key={l.id} className="absolute block h-[120%] w-[62%] opacity-70 blur-3xl" style={{ left: `${i * 34 - 10}%`, top: i % 2 ? "-6%" : "-20%" }}>
+              <CapaAuto livro={l} className="h-full w-full [&>span:last-child]:hidden" />
+            </span>
+          ))}
+          <span className="absolute inset-0 bg-creme/40" />
+          <span className="absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-b from-transparent to-creme" />
+        </span>
+      ) : null}
       <div data-topo-proprio className="largura-app mx-auto box-content flex h-13 items-center justify-between px-3 pt-[env(safe-area-inset-top)]" style={{ maxWidth: 680 }}>
         {esquerda}
         {direita ?? null}
