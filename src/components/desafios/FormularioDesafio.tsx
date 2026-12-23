@@ -344,7 +344,7 @@ export function FormularioDesafio({
     }
   }
   return (
-    <main className="mx-auto w-full max-w-[1050px] px-5 pb-20 pt-5 lg:px-9 lg:pt-8">
+    <main data-sem-mais className="mx-auto w-full max-w-[1050px] px-5 pb-20 pt-5 lg:px-9 lg:pt-8">
       <header className="mb-5 flex items-center justify-between">
         <Link
           href={

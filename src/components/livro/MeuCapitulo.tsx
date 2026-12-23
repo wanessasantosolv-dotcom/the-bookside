@@ -86,7 +86,7 @@ function TrocaFormato({
 const botaoClaro =
   "flex h-12 w-full items-center justify-center rounded-[12px] bg-[#F4E5B5] px-5 text-[14px] font-semibold text-[#75132c] hover:brightness-95";
 const linkPequeno =
-  "text-[12px] font-semibold text-manteiga underline-offset-4 hover:text-creme hover:underline";
+  "min-h-11 text-[12px] font-semibold text-manteiga underline-offset-4 hover:text-creme hover:underline";
 
 /**
  * "Meu capítulo": tudo o que é pessoal sobre a leitura, num bloco só, que

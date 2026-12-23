@@ -238,7 +238,7 @@ function Formulario({ inicial }: { inicial: Rascunho }) {
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 {r.foto ? <img src={r.foto} alt="" className="size-full object-cover object-[50%_30%]" /> : <IconeImagem tipo="pessoa" />}
               </span>
-              <span className="absolute right-0 bottom-0 grid size-8 place-items-center rounded-full bg-creme shadow" style={{ color: cores.acento }}><IconeImagem tipo="foto" /></span>
+              <span className="absolute right-0 bottom-0 grid size-8 place-items-center rounded-full bg-[#FFFCF6] text-[#3C1420] shadow"><IconeImagem tipo="foto" /></span>
             </button>
             {menuImagem ? (
               <div role="menu" className="mt-2 flex flex-wrap justify-center gap-1.5">

@@ -89,7 +89,7 @@ export default function EscolherLivroParaAvaliar() {
 
   return (
     <AppShell aba="estantes">
-      <div className="mx-auto w-full max-w-lg px-6 pt-2 pb-28 lg:pt-8">
+      <div data-sem-mais className="mx-auto w-full max-w-lg px-6 pt-2 pb-28 lg:pt-8">
         <Voltar padrao="/perfil/resenhas" rotulo="voltar" className="-ml-2 inline-flex min-h-11 items-center px-2 text-[13px] font-semibold text-bordo" />
         <Titulo nivel="tela" className="mt-2">escrever uma review</Titulo>
         <input

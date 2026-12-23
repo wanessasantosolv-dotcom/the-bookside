@@ -133,7 +133,7 @@ export function Margens({
             type="button"
             onClick={() => alternar("novo-trecho")}
             aria-expanded={painel === "novo-trecho"}
-            className="flex-none text-[13px] font-semibold text-bordo hover:underline"
+            className="min-h-11 flex-none text-[13px] font-semibold text-bordo hover:underline"
           >
             + adicionar registro
           </button>

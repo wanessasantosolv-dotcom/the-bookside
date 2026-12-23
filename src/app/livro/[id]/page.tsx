@@ -187,7 +187,7 @@ function SobreAObra({
           type="button"
           aria-expanded={mais}
           onClick={() => setMais((v) => !v)}
-          className="text-[12px] font-semibold text-cinza hover:text-bordo"
+          className="min-h-11 text-[12px] font-semibold text-cinza hover:text-bordo"
         >
           {mais ? "menos detalhes" : "detalhes da edição e da crítica"} {mais ? "⌃" : "⌄"}
         </button>
@@ -473,7 +473,7 @@ export default function LivroPage() {
                 </h1>
                 <p className="mt-1.5 text-[14px] text-tinta-suave lg:text-[15px]">
                   {autoriaConhecida(livro.autor) ? (
-                    <Link href={linkDaAutoria(livro.autor)} className="hover:text-bordo hover:underline">
+                    <Link href={linkDaAutoria(livro.autor)} className="-my-3 inline-block py-3 hover:text-bordo hover:underline">
                       {livro.autor} →
                     </Link>
                   ) : (

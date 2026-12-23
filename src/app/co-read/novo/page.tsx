@@ -130,7 +130,7 @@ function Criador() {
   );
 
   return (
-    <div className="grid min-w-0 gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(300px,360px)] lg:items-start lg:gap-12">
+    <div data-sem-mais className="grid min-w-0 gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(300px,360px)] lg:items-start lg:gap-12">
       <div className="min-w-0">
         <div role="img" aria-label={`Passo ${passo} de ${TOTAL}`} className="mb-6 flex gap-1.5">
           {Array.from({ length: TOTAL }, (_, i) => (
@@ -141,7 +141,7 @@ function Criador() {
         {passo === 1 ? (
           <section aria-labelledby="t-livro">
             <Cabeca titulo="qual livro vocês vão ler?">Escolha da sua estante ou busque pelo título.</Cabeca>
-            <div className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]">
+            <div className="flex flex-wrap gap-2 pb-1">
               {([["lendo", "lendo agora"], ["quero", "quero ler"], ["todos", "minha biblioteca"], ["buscar", "buscar"]] as const).map(([id, n]) => (
                 <button key={id} type="button" aria-pressed={fonte === id} onClick={() => setFonte(id)} className={chip(fonte === id)}>
                   {n}

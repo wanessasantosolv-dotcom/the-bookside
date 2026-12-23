@@ -320,7 +320,7 @@ export default function AvaliarPage() {
   if (!livro) notFound();
   return (
     <AppShell aba="estantes">
-      <main data-rodape-acao className="mx-auto w-full max-w-lg px-6 pt-3 pb-28 lg:py-10">
+      <main data-rodape-acao data-sem-mais className="mx-auto w-full max-w-lg px-6 pt-3 pb-28 lg:py-10">
         <Avaliar key={id} livro={livro} />
       </main>
     </AppShell>
