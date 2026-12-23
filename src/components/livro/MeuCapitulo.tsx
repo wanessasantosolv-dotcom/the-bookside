@@ -135,7 +135,7 @@ export function MeuCapitulo({
       className="inverso rounded-[18px] bg-bordo px-4 py-5 text-creme sm:px-6 lg:rounded-[14px] lg:px-7 lg:py-7"
     >
       <p className="font-display text-[17px] font-semibold lg:font-revista lg:text-[19px] lg:font-normal">
-        Meu capítulo
+        meu capítulo
       </p>
       <h2 className="mt-1 font-display text-[22px] leading-tight font-semibold italic lg:font-revista lg:text-[30px] lg:font-normal">
         {relendo ? status === "quero" ? "Uma releitura à sua espera." : status === "lendo" ? "De volta a esta história." : titulo[status] : titulo[status ?? "nenhum"]}

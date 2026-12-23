@@ -29,7 +29,7 @@ export function BlocoDaEstante<T extends { id: string }>({ b, href, menu, madeir
     <li id={b.id} className="group min-w-0 rounded-lg p-2.5 sm:p-4">
       <div className={`mb-2 flex items-start justify-between gap-1 overflow-hidden ${tituloEmDuasLinhas ? "h-[90px] sm:h-[60px]" : "h-[60px] sm:h-[52px]"}`}>
         <Link href={href} className="min-w-0 flex-1">
-          <span className={`block text-[19px] leading-tight font-medium tracking-[-.025em] text-ameixa decoration-1 underline-offset-4 group-hover:underline sm:text-[20px] ${tituloEmDuasLinhas ? "line-clamp-2" : "truncate"}`}>
+          <span className={`block text-[17px] leading-tight font-medium min-[400px]:text-[19px] tracking-[-.025em] text-ameixa decoration-1 underline-offset-4 group-hover:underline sm:text-[20px] ${tituloEmDuasLinhas ? "line-clamp-2" : "truncate"}`}>
             {b.nome}
           </span>
           <span className="line-clamp-3 text-[11px] leading-tight text-cinza sm:line-clamp-2 sm:text-[13px]">
@@ -37,7 +37,7 @@ export function BlocoDaEstante<T extends { id: string }>({ b, href, menu, madeir
             {b.info ? ` · ${b.info}` : ""}
           </span>
         </Link>
-        <div className="-mt-1 shrink-0">{menu}</div>
+        <div className="-mt-1 -mr-2 shrink-0">{menu}</div>
       </div>
       <Link href={href} className="block outline-offset-4" aria-label={`${b.nome}, ${plural(b.livros.length, "livro", "livros")}`}>
         <div className="flex h-[84px] items-end gap-1 overflow-hidden px-1 sm:h-[112px] sm:gap-2">

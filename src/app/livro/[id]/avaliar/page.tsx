@@ -48,7 +48,7 @@ function Cabecalho({ livro, voltar }: { livro: LivroSalvo; voltar: string }) {
   return (
     <>
       <Link href={voltar} className="-ml-1 inline-flex min-h-11 items-center px-1 text-[13px] font-semibold text-bordo">
-        ← Voltar
+        ‹ voltar
       </Link>
       <h1 className="mt-1 mb-5 text-[26px] font-semibold tracking-tight text-ameixa">ficha de <em className="font-revista font-medium text-bordo">leitura</em></h1>
       <div className="flex items-center gap-4">

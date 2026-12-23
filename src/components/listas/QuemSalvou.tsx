@@ -25,7 +25,7 @@ export function QuemSalvou({ dono, estante, versao = 0 }: { dono: string; estant
   const quem = nomes.slice(0, 2).join(resto > 0 ? ", " : " e ") + (resto > 0 ? ` e mais ${resto}` : "");
   return (
     <div className="mt-1.5 text-[12px] text-cinza">
-      <p>{d.total ? `${d.total} ${d.total === 1 ? "pessoa salvou" : "pessoas salvaram"}` : "ninguém salvou ainda"}</p>
+      {d.total ? <p>{`${d.total} ${d.total === 1 ? "pessoa salvou" : "pessoas salvaram"}`}</p> : null}
       {d.pessoas.length ? (
         <p className="mt-1 flex items-center justify-center gap-1.5">
           <span className="flex -space-x-1.5">

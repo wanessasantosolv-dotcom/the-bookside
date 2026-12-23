@@ -157,7 +157,7 @@ export default function LivroDoClubePage() {
   return (
     <div className="px-6 pt-5 lg:px-0">
       <Link href={`/clubes/${clube.id}`} className="-ml-1 inline-flex min-h-11 items-center px-1 text-[13px] font-semibold text-bordo">
-        ← Voltar
+        ‹ voltar
       </Link>
       <div className="mt-1 flex items-center gap-4">
         <CapaDoClube l={l} className="h-[120px] w-[80px] flex-none rounded-[4px] shadow-sm" />

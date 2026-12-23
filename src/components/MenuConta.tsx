@@ -98,7 +98,7 @@ export function MenuConta({ tamanho = 36, abre = "baixo", rotulo }: { tamanho?: 
           </Link>
           <Link href="/buscar?ver=pessoas" onClick={() => setAberto(false)} className={item}>
             <Ic d="M9 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21c1-4 3.8-6 7-6s6 2 7 6M19 8v6M16 11h6" />
-            Encontrar pessoas
+            encontrar pessoas
           </Link>
           <div className="px-3 py-2">
             <p id={`${id}-aparencia`} className="flex items-center gap-3 text-[14px] text-ameixa">

@@ -1,4 +1,5 @@
 "use client";
+import { diaLocal } from "@/lib/datas";
 
 import Link from "next/link";
 import { LeiturasPublicas } from "@/components/coread/LeiturasPublicas";
@@ -219,7 +220,7 @@ function Clube({ c, eu, marcas, pessoas }: { c: ResumoClube; eu: string | null |
               <div className="flex min-w-0 flex-1 flex-col">
                 <p style={SERIFA} className="line-clamp-3 text-[21px] leading-[1.08] font-semibold [overflow-wrap:anywhere]">{tituloLivro}</p>
                 <p className={`mt-1 truncate text-[12px] ${escuro ? "opacity-95" : "text-cinza"}`}>{atual.livro.autor}</p>
-                <span className={`mt-auto self-start rounded-full px-2.5 py-1 text-[11.5px] font-bold ${escuro ? "bg-white/15" : "bg-white/75"}`} style={escuro ? undefined : { color: cor }}>{atual.prazo ? `até ${dataCurta(atual.prazo)}` : "lendo agora"}</span>
+                <span className={`mt-auto self-start rounded-full px-2.5 py-1 text-[11.5px] font-bold ${escuro ? "bg-white/15" : "bg-white/75"}`} style={escuro ? undefined : { color: cor }}>{atual.prazo ? (atual.prazo.slice(0, 10) < diaLocal() ? "o prazo passou" : `até ${dataCurta(atual.prazo)}`) : "lendo agora"}</span>
               </div>
             </div>
             <div className="relative px-3 pb-3">

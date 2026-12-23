@@ -183,7 +183,7 @@ export function AmigosLendo() {
         </>
       ) : (
         <p className="mt-1 px-5 text-[15px] text-cinza lg:px-0">
-          Ninguém que você segue está lendo agora. <Link href="/pessoas" className="font-semibold text-bordo">Encontrar pessoas</Link>
+          Ninguém que você segue está lendo agora. <Link href="/pessoas" className="font-semibold text-bordo">encontrar pessoas</Link>
         </p>
       )}
     </section>

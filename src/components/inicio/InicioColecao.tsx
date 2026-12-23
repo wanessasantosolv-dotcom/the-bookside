@@ -132,7 +132,7 @@ function Progresso({ l, contextual }: { l: LivroSalvo; contextual: boolean }) {
       <button ref={opcoes} type="button" aria-label={`Concluir leitura de ${tituloLimpo(l.titulo)}`} onClick={() => {
         setRegistro(registroDoLivro(l));
         setConcluir(true);
-      }}>Concluir livro</button>
+      }}>concluir livro</button>
       <span role="status" className={estilos.aviso}>{aviso}</span>
       {fichaTermino}
       {aberto ? (
@@ -141,7 +141,7 @@ function Progresso({ l, contextual }: { l: LivroSalvo; contextual: boolean }) {
           <CamposProgresso livro={l} registro={registro} onChange={setRegistro}/>
           <footer>
             <button type="button" onClick={fechar}>Cancelar</button>
-            <button type="button" disabled={registro.total > 0 && registro.valor > registro.total} onClick={() => salvar()}>Salvar progresso</button>
+            <button type="button" disabled={registro.total > 0 && registro.valor > registro.total} onClick={() => salvar()}>salvar progresso</button>
           </footer>
         </PainelContextual>
       ) : null}
@@ -511,7 +511,7 @@ function Amigos({ vitrine = false }: { vitrine?: boolean }) {
           <p className="py-3 text-[13px] text-tinta-suave">
             Siga outras pessoas para ver o que elas estão lendo.{" "}
             <Link href="/pessoas" className="font-semibold text-bordo hover:underline">
-              Encontrar pessoas
+              encontrar pessoas
             </Link>
           </p>
         ) : (

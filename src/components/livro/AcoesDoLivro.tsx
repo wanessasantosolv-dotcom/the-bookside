@@ -198,7 +198,7 @@ export function AcoesDoLivro({
         botao={
           <>
             <Icone d={ICONE.livro} />
-            {releitura && status === "lendo" ? "relendo" : status ? rotuloStatus[status] : "adicionar"}
+            {releitura && status === "lendo" ? "relendo" : status === "lendo" ? "lendo" : status ? rotuloStatus[status] : "adicionar"}
             <Icone d={ICONE.seta} />
           </>
         }
@@ -228,7 +228,7 @@ export function AcoesDoLivro({
         }
       </Menu>
 
-      {status === "lendo" ? <Link href={`/foco?livro=${encodeURIComponent(id)}`} className="flex h-11 items-center gap-2 rounded-pill bg-manteiga px-4 text-[13px] font-semibold text-[#75132c] hover:underline"><Icone d="M12 9v4l3 2 M9 2h6 M12 2v3 M12 5a8 8 0 1 0 0 16 8 8 0 0 0 0-16z"/> ler agora</Link> : null}
+      {status === "lendo" ? <Link href={`/foco?livro=${encodeURIComponent(id)}`} aria-label="ler agora" title="ler agora" className="flex size-10 flex-none items-center justify-center rounded-full bg-manteiga text-[#75132c]"><Icone d="M12 9v4l3 2 M9 2h6 M12 2v3 M12 5a8 8 0 1 0 0 16 8 8 0 0 0 0-16Z" /></Link> : null}
     </div>
     <div className="flex flex-wrap items-center gap-1">
       <button
