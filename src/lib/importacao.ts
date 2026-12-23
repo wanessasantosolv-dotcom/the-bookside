@@ -233,7 +233,7 @@ export async function executarFila() {
   try {
     for (;;) {
       const imp = useImportacao.getState().atual;
-      if (!imp || imp.situacao !== "importando" || imp.dono !== usePerfil.getState().email) break;
+      if (!imp || imp.situacao !== "importando" || !imp.dono || imp.dono !== usePerfil.getState().email) break;
       const proximos = imp.itens.filter((x) => x.estado === "fila").slice(0, PARALELAS);
       if (!proximos.length) {
         useImportacao.getState().concluir();

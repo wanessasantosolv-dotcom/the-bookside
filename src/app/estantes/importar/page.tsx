@@ -525,7 +525,7 @@ export default function ImportarPage() {
   const email = usePerfil((s) => s.email);
   const imp = useImportacao((s) => s.atual);
   const [lido, setLido] = useState<{ itens: ItemImport[]; arquivo: string; origem: string } | null>(null);
-  const minha = !!imp && imp.dono === email;
+  const minha = !!imp && !!imp.dono && imp.dono === email;
   // vindo do cadastro: a importação segue em segundo plano, então dá para continuar
   const [doCadastro, setDoCadastro] = useState(false);
   useEffect(() => { setDoCadastro(new URLSearchParams(window.location.search).get("de") === "cadastro"); }, []);

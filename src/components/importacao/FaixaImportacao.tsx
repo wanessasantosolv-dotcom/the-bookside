@@ -19,7 +19,7 @@ export function FaixaImportacao() {
   const fecharAviso = useImportacao((s) => s.fecharAviso);
   const email = usePerfil((s) => s.email);
   const caminho = usePathname();
-  const minha = !!imp && imp.dono === email;
+  const minha = !!imp && !!imp.dono && imp.dono === email;
   const importando = minha && imp!.situacao === "importando";
 
   useEffect(() => {
