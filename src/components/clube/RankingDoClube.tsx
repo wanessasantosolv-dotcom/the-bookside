@@ -30,6 +30,9 @@ function quandoZera(p: Periodo) {
   return dias === 1 ? "zera à meia-noite" : `zera em ${dias} dias`;
 }
 
+/** como cada origem de ponto se escreve quando é uma só */
+const UM: Record<string, string> = { "dias lendo": "dia lendo", recados: "recado", "reações": "reação", "livros terminados": "livro terminado", notas: "nota", resenhas: "resenha", "sugestões": "sugestão", encontros: "encontro", votos: "voto", "calhamaços": "calhamaço" };
+
 export function RankingDoClube() {
   const { membros, livros, eu } = useClube();
   const d = useDadosDoClube();
@@ -114,7 +117,7 @@ export function RankingDoClube() {
                     {origens.some(([, n]) => n > 0) ? (
                       <div className="mt-1.5 flex flex-wrap gap-1.5">
                         {origens.filter(([, n]) => n > 0).map(([rotulo, n]) => (
-                          <span key={rotulo} className="rounded-pill bg-creme px-2.5 py-0.5 text-[11.5px] text-cinza">{n} {rotulo}</span>
+                          <span key={rotulo} className="rounded-pill bg-creme px-2.5 py-0.5 text-[11.5px] text-cinza">{n} {n === 1 ? UM[rotulo] ?? rotulo : rotulo}</span>
                         ))}
                       </div>
                     ) : (

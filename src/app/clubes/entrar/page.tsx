@@ -61,7 +61,7 @@ function Codigo() {
 export default function EntrarNoClubePage() {
   return (
     <AppShell aba="clubes">
-      <span data-rodape-acao hidden />
+      <span data-rodape-acao data-sem-mais hidden />
       <ComConta>
         <Suspense>
           <Codigo />

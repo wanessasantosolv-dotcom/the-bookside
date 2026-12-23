@@ -163,7 +163,7 @@ function useMedida(): { pct: number; legenda: string } | null {
     const total = Math.max(1, Math.round((fim - ini) / DIA));
     const passou = Math.min(total, Math.max(0, Math.round((Date.now() - ini) / DIA)));
     const faltam = total - passou;
-    return { pct: (passou / total) * 100, legenda: faltam <= 0 ? "último dia" : faltam === 1 ? "falta 1 dia" : `faltam ${faltam} dias` };
+    return { pct: (passou / total) * 100, legenda: Date.now() > fim ? "o prazo passou" : faltam <= 0 ? "último dia" : faltam === 1 ? "falta 1 dia" : `faltam ${faltam} dias` };
   }
   if (fase === "encontro" && encontro) {
     const dias = Math.ceil((Date.parse(encontro.quando) - Date.now()) / DIA);
@@ -242,6 +242,8 @@ export function BlocoDaFase({ junto = false, marcos = [], aoMarco }: { junto?: b
   function abrirAcao() {
     if (fase === "encontro") return irPara("encontro");
     setAberto(!aberto);
+    // o que abre fica embaixo da corridinha, fora da tela do celular: leva a pessoa até lá
+    if (!aberto) setTimeout(() => irPara("minha-acao"), 60);
   }
   const botao = (
     <button type="button" aria-expanded={fase === "encontro" ? undefined : aberto} aria-controls={aberto && fase !== "encontro" ? "minha-acao" : undefined} onClick={abrirAcao} className="inline-flex min-h-11 items-center gap-2 rounded-pill bg-bordo px-5 text-[14px] font-bold text-creme">

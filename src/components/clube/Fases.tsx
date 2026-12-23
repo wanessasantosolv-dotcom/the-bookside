@@ -699,7 +699,7 @@ export function MeuProgresso({ l }: { l: LivroDoClube }) {
         </div>
       ) : null}
       <div className="mt-3 flex items-center gap-2">
-        <label className="flex flex-1 items-center gap-2 rounded-xl border border-linha bg-creme px-3">
+        <label className="flex flex-1 items-center gap-2 rounded-xl border border-linha focus-within:border-bordo bg-creme px-3">
           <span className="text-[13px] text-cinza">Página</span>
           <input
             inputMode="numeric"
@@ -707,7 +707,7 @@ export function MeuProgresso({ l }: { l: LivroDoClube }) {
             onChange={(e) => setPagina(e.target.value.replace(/\D/g, ""))}
             placeholder="0"
             aria-label="Em que página você está"
-            className="min-h-11 w-full bg-transparent text-[15px] font-semibold outline-none"
+            className="min-h-11 w-full bg-transparent text-[15px] font-semibold !outline-none"
           />
           {total ? <span className="flex-none text-[13px] text-cinza">de {total}</span> : null}
         </label>
@@ -1123,7 +1123,7 @@ export function EncontroEmDestaque({ e }: { e: Encontro }) {
       <div className="flex items-center gap-3">
         <button type="button" aria-expanded={false} onClick={() => setDetalhes(true)} className="min-w-0 flex-1 text-left">
           <span className="block text-[12px] font-bold text-bordo">próximo encontro ›</span>
-          <span className="block font-revista text-[18px] leading-snug">{dia(e.quando, { weekday: "long", day: "numeric", month: "long" }).toLowerCase()} · {hora(e.quando)}</span>
+          <span className="block font-revista text-[18px] leading-snug">{dia(e.quando, { weekday: "short", day: "numeric", month: "short" }).toLowerCase()} · {hora(e.quando)}</span>
           {quantos ? <span className="block text-[12px] opacity-70">{quantos === 1 ? "1 pessoa vai" : `${quantos} pessoas vão`}</span> : null}
         </button>
         {lista.dados === null ? null : (

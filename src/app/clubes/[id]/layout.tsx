@@ -19,7 +19,7 @@ export default function ClubeLayout({ children }: { children: ReactNode }) {
     <AppShell aba="clubes" imersivo={imersivo}>
       <div className={`mx-auto flex w-full min-w-0 flex-1 flex-col ${imersivo ? "max-w-none" : "largura-app max-w-[720px] pb-10 lg:max-w-[1120px] lg:px-10"}`}>
         {/* o clube tem as próprias ações: sem o + flutuante por cima */}
-        <span data-rodape-acao hidden />
+        <span data-rodape-acao data-sem-mais hidden />
         <ComConta>
           <ClubeProvedor id={id}>
             <PeleDoClube>

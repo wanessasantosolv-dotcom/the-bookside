@@ -225,7 +225,7 @@ function Criar() {
 export default function NovoClubePage() {
   return (
     <AppShell aba="clubes">
-      <span data-rodape-acao hidden />
+      <span data-rodape-acao data-sem-mais hidden />
       <ComConta>
         <Criar />
       </ComConta>

@@ -57,7 +57,7 @@ export function RecapDaLeitura({ dados, fechar }: { dados: DadosDoRecap; fechar:
   }
 
   return createPortal(
-    <div className="fixed inset-0 z-[70] flex flex-col overflow-y-auto bg-[#1d1216]/90 px-5 pt-[max(12px,env(safe-area-inset-top))] pb-[max(20px,env(safe-area-inset-bottom))] font-sans">
+    <div className="fixed inset-0 z-[70] flex flex-col overflow-y-auto bg-[#1d1216] px-5 pt-[max(12px,env(safe-area-inset-top))] pb-[max(20px,env(safe-area-inset-bottom))] font-sans">
       <button type="button" onClick={fechar} className="ml-auto min-h-11 flex-none px-2 text-[15px] font-semibold text-[#f6f0e5]">fechar</button>
       <div className="mx-auto my-auto flex-none">
         <div ref={card} className="flex w-[320px] flex-col items-center bg-[#75132c] px-6 py-7 text-center text-[#f6f0e5]">
