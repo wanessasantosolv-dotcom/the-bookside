@@ -61,6 +61,8 @@ function Escolher({ aoLer }: { aoLer: (itens: ItemImport[], arquivo: string, ori
   const [lendo, setLendo] = useState(false);
   const entrada = useRef<HTMLInputElement>(null);
   const [foto, setFoto] = useState(false);
+  // veio de "escanear estante": o cartão da foto já abre
+  useEffect(() => { if (new URLSearchParams(window.location.search).get("foto")) setFoto(true); }, []);
   const nomeOrigem = ORIGENS.find((o) => o.id === origem)?.nome ?? "Arquivo";
 
   async function abrir(f: File | undefined) {
@@ -527,6 +529,14 @@ export default function ImportarPage() {
   // vindo do cadastro: a importação segue em segundo plano, então dá para continuar
   const [doCadastro, setDoCadastro] = useState(false);
   useEffect(() => { setDoCadastro(new URLSearchParams(window.location.search).get("de") === "cadastro"); }, []);
+  // quem pede para escanear não deve cair no resumo de uma importação já resolvida
+  useEffect(() => {
+    if (!hidratado || !minha || !new URLSearchParams(window.location.search).get("foto")) return;
+    const { atual, descartar } = useImportacao.getState();
+    if (atual?.situacao !== "importando" && !atual?.itens.some((x) => x.estado === "revisar" || x.estado === "nao-achado")) descartar();
+  // só na chegada: não apaga o resumo da importação feita agora
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hidratado]);
 
   return (
     <TelaApp aba="estantes">

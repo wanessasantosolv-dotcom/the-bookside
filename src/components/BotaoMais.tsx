@@ -15,6 +15,7 @@ const GRUPOS: { titulo: string; acoes: Acao[] }[] = [
   { titulo: "seus livros", acoes: [
     { href: "/buscar", nome: "buscar e adicionar", icone: "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14z M20 20l-3.5-3.5" },
     { href: "/livro/novo", nome: "cadastrar à mão", icone: "M4 20h4L19 9l-4-4L4 16v4z M14 6l4 4" },
+    { href: "/estantes/importar?foto=1", nome: "escanear estante", icone: "M4 8h3l1.5-2h7L17 8h3v11H4z M12 16.5a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4z" },
     { href: "/estantes/importar", nome: "importar leituras", icone: "M12 4v11 M7 10l5 5 5-5 M5 20h14" },
   ] },
   { titulo: "sobre o que você leu", acoes: [

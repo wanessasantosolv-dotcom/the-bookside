@@ -87,6 +87,20 @@ export default function EstantePage() {
         <span className="mt-1.5 block text-[13px] leading-snug text-[#5A2A1A]">importe do Goodreads, do StoryGraph ou de uma planilha e comece com tudo no lugar: livros, notas e datas.</span>
         <span className="mt-3.5 inline-flex h-10 items-center rounded-full bg-bordo px-5 text-[13px] font-bold text-creme">importar meus livros</span>
       </Link>
+      <Link
+        href="/estantes/importar?de=cadastro&foto=1"
+        onClick={() => atualizar({ estante: "importar" })}
+        className="mb-4 flex min-h-[72px] items-center gap-3.5 rounded-[20px] bg-bordo px-4 text-creme active:scale-[.99]"
+      >
+        <svg aria-hidden width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className="flex-none">
+          <path d="M4 8h3l1.5-2h7L17 8h3v11H4z M12 16.5a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4z" />
+        </svg>
+        <span className="min-w-0 flex-1">
+          <span className="block text-[15px] font-bold">fotografar minha estante</span>
+          <span className="block text-[13px] opacity-85">tem livros físicos? a gente lê os títulos</span>
+        </span>
+        <span aria-hidden>›</span>
+      </Link>
       <p className="mb-2 text-[12px] font-semibold text-cinza">ou comece do zero</p>
       <ul className="flex flex-col gap-3">
         {opcoes.filter((o) => o.id !== "importar").map((o) => (
