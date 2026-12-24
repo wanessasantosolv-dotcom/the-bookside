@@ -6,7 +6,7 @@ import { createPortal, flushSync } from "react-dom";
 import { montarPdf, type PaginaPdf } from "@/lib/pdf-simples";
 import { aguardarImagensDaCaptura, OPCOES_CAPTURA } from "@/lib/fotografar";
 import { CapaLivro } from "@/components/CapaLivro";
-import { ADESIVOS, AdesivoJournal, WASHIS, CORES_WASHI, washiFundo } from "@/components/caderno/Adesivos";
+import { adesivoIlustrado, CartelaAdesivos, WASHIS, CORES_WASHI, washiFundo } from "@/components/caderno/Adesivos";
 import { FolhaCaderno, ItemColado, JournalMiniatura, FONTE_MAO, type Contexto } from "@/components/caderno/Folha";
 import { Voltar } from "@/components/Voltar";
 import { subirImagem } from "@/lib/armazenamento";
@@ -41,15 +41,6 @@ function nomeDaFolha(id: string) {
 }
 const semMovimento = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-const KIT: { tipo: Colado["tipo"]; cor: string; nome: string }[] = [
-  { tipo: "estrela", cor: "#FBDB91", nome: "estrela manteiga" },
-  { tipo: "estrela", cor: "#F5A5C6", nome: "estrela rosa" },
-  { tipo: "estrela", cor: "#99BFE4", nome: "estrela azul" },
-  { tipo: "estrela", cor: "#c9973a", nome: "estrela dourada" },
-  { tipo: "estrela", cor: "#75132c", nome: "estrela vinho" },
-  { tipo: "fita", cor: "#d8a8b6", nome: "fita rosa" },
-  { tipo: "fita", cor: "#b4bfdc", nome: "fita azul" },
-];
 const MAX_COLADOS = 30;
 const novoId = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 
@@ -593,7 +584,7 @@ export function Caderno({ visita }: { visita?: { livros: LivroSalvo[]; prefs: Pr
                 {([["adesivos","Adesivos"],["papelaria","Papelaria"],["texto","Texto"],["fotos","Fotos"]] as const).map(([id,t])=><button key={id} type="button" role="tab" aria-selected={aba===id} onClick={()=>setAba(id)} className={`h-8 flex-none rounded-full px-3 text-xs font-semibold ${aba===id?"bg-bordo text-creme":"bg-black/5 text-bordo"}`}>{t}</button>)}
               </div>
               <div key={aba} className="flex h-[22dvh] min-h-[130px] items-start gap-3 overflow-y-auto pt-1 lg:mx-auto lg:max-w-[640px]">
-                {aba==="adesivos"?<div className="grid w-full grid-cols-5 gap-3">{KIT.filter(k=>k.tipo==="estrela").map(k=><button key={k.nome} type="button" aria-label={`Colar ${k.nome}`} onClick={()=>colar({tipo:"estrela",cor:k.cor})} className="block"><AdesivoJournal id="estrela" cor={k.cor}/></button>)}{ADESIVOS.map(a=><button key={a.id} type="button" aria-label={`Colar ${a.nome}`} onClick={()=>colar({tipo:"adesivo",cor:a.cor,texto:a.id})} className="block"><AdesivoJournal id={a.id}/></button>)}</div>:null}
+                {aba==="adesivos"?<CartelaAdesivos colar={colar}/>:null}
                 {aba==="papelaria"?<div className="w-full space-y-4"><div className="w-full"><p className="mb-2 text-[12px] text-cinza">escolha a cor do post-it</p><div className="flex flex-wrap gap-3">{CORES_POSTIT.map(p=><button key={p.cor} type="button" aria-label={`Colar post-it ${p.nome}`} onClick={()=>colar({tipo:"bilhete",cor:p.cor,texto:"escreva aqui"})} className="size-14 rounded-[3px] shadow-[0_2px_5px_#3a2a1840]" style={{background:p.cor,rotate:"-3deg"}}/>)}</div></div><p className="text-[12px] text-cinza">fitas</p><div className="grid w-full grid-cols-3 gap-x-3 gap-y-3">{WASHIS.flatMap(w=>CORES_WASHI.slice(0,w.id==="liso"?6:3).map(c=><button key={w.id+c} type="button" aria-label={`Colar fita ${w.nome}`} onClick={()=>colar({tipo:"fita",cor:c,texto:w.id==="liso"?undefined:w.id})} className="h-6 opacity-90" style={{...washiFundo(w.id,c),clipPath:"polygon(0 0,4% 25%,0 50%,4% 75%,0 100%,100% 100%,96% 75%,100% 50%,96% 25%,100% 0)"}}/>))}</div></div>:null}
 
 
@@ -708,7 +699,7 @@ function BarraDoItem({ c, editar, pedirFoto, enviando, fechar, excluir }: { c: C
         </div>
       ) : null}
       {c.tipo === "bilhete" ? <div className="flex items-center gap-2.5" role="group" aria-label="Cor do post-it">{CORES_POSTIT.map((p) => <button key={p.cor} type="button" aria-label={`Post-it ${p.nome}`} aria-pressed={c.cor === p.cor} onClick={() => editar({ cor: p.cor })} className="size-8 flex-none rounded-[4px] border border-linha" style={{ background: p.cor, outline: c.cor === p.cor ? "2px solid #75132c" : undefined, outlineOffset: 2 }} />)}</div> : null}
-      {c.tipo !== "foto" && c.tipo !== "bilhete" ? <div className="flex items-center gap-2.5 overflow-x-auto" role="group" aria-label="Cor">{TINTAS.map((t) => bolinha(t, `Cor ${t}`))}</div> : null}
+      {c.tipo !== "foto" && c.tipo !== "bilhete" && !(c.tipo === "adesivo" && adesivoIlustrado(c.texto)) ? <div className="flex items-center gap-2.5 overflow-x-auto" role="group" aria-label="Cor">{TINTAS.map((t) => bolinha(t, `Cor ${t}`))}</div> : null}
     </div>
   );
 }
@@ -944,7 +935,7 @@ function Personalizar({ prefs, salvar, fechar }: { prefs: PreferenciasCaderno; s
         </>) : null}
         {!elemento && aba === "adesivos" ? (<>
       <p className="mb-2 text-[13px] font-semibold text-ameixa">Toque para colar na capa · depois arraste, estique e gire</p>
-      <div className="grid grid-cols-5 gap-x-3 gap-y-3">{KIT.filter((k) => k.tipo === "estrela").map((k) => <button key={k.nome} type="button" aria-label={`Colar ${k.nome}`} onClick={() => colarNaCapa({ tipo: "estrela", cor: k.cor })} className="block"><AdesivoJournal id="estrela" cor={k.cor} /></button>)}{ADESIVOS.map((a) => <button key={a.id} type="button" aria-label={`Colar ${a.nome}`} onClick={() => colarNaCapa({ tipo: "adesivo", cor: a.cor, texto: a.id })} className="block"><AdesivoJournal id={a.id} /></button>)}</div>
+      <CartelaAdesivos colar={colarNaCapa} />
       <div className="mt-4 grid grid-cols-3 gap-x-3 gap-y-3">{WASHIS.flatMap((w) => CORES_WASHI.slice(0, w.id === "liso" ? 6 : 3).map((c) => <button key={w.id + c} type="button" aria-label={`Colar fita ${w.nome}`} onClick={() => colarNaCapa({ tipo: "fita", cor: c, texto: w.id === "liso" ? undefined : w.id })} className="h-6 opacity-90" style={{ ...washiFundo(w.id, c), clipPath: "polygon(0 0,4% 25%,0 50%,4% 75%,0 100%,100% 100%,96% 75%,100% 50%,96% 25%,100% 0)" }} />))}</div>
       <button type="button" className="mt-4 rounded-lg bg-black/5 px-4 py-3 text-sm font-semibold text-bordo" onClick={() => colarNaCapa({ tipo: "texto", cor: "#fbe9b0", texto: "Seu texto aqui" })}>+ texto à mão</button>
         </>) : null}

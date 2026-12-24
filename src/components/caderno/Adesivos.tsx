@@ -15,6 +15,36 @@ export const ADESIVOS = [
 ] as const;
 export type IdAdesivo = (typeof ADESIVOS)[number]["id"];
 
+/** adesivos ilustrados: já vêm prontos, com o recorte branco, e não mudam de cor */
+export const ADESIVOS_ILUSTRADOS: readonly { id: string; nome: string; arquivo: string }[] = [
+  { id: "i-estrela-manteiga", nome: "estrela manteiga", arquivo: "/caderno/adesivos/estrela-manteiga.webp" },
+  { id: "i-estrela-rosa", nome: "estrela rosa", arquivo: "/caderno/adesivos/estrela-rosa.webp" },
+  { id: "i-estrela-azul", nome: "estrela azul", arquivo: "/caderno/adesivos/estrela-azul.webp" },
+  { id: "i-estrela-cognac", nome: "estrela conhaque", arquivo: "/caderno/adesivos/estrela-cognac.webp" },
+  { id: "i-estrela-vinho", nome: "estrela vinho", arquivo: "/caderno/adesivos/estrela-vinho.webp" },
+  { id: "i-estrela-cadente", nome: "estrela cadente", arquivo: "/caderno/adesivos/estrela-cadente.webp" },
+  { id: "i-brilho", nome: "brilho", arquivo: "/caderno/adesivos/brilho.webp" },
+  { id: "i-coracao", nome: "coração", arquivo: "/caderno/adesivos/coracao.webp" },
+  { id: "i-lua", nome: "lua", arquivo: "/caderno/adesivos/lua.webp" },
+  { id: "i-margarida", nome: "margarida", arquivo: "/caderno/adesivos/margarida.webp" },
+  { id: "i-folha", nome: "folha", arquivo: "/caderno/adesivos/folha.webp" },
+  { id: "i-xicara", nome: "xícara", arquivo: "/caderno/adesivos/xicara.webp" },
+  { id: "i-livro-aberto", nome: "livro aberto", arquivo: "/caderno/adesivos/livro-aberto.webp" },
+  { id: "i-marcador", nome: "marcador", arquivo: "/caderno/adesivos/marcador.webp" },
+  { id: "i-clipe", nome: "clipe", arquivo: "/caderno/adesivos/clipe.webp" },
+  { id: "i-gato-curioso", nome: "gato curioso", arquivo: "/caderno/adesivos/gato-curioso.webp" },
+  { id: "i-gato-feliz", nome: "gato feliz", arquivo: "/caderno/adesivos/gato-feliz.webp" },
+  { id: "i-patinha", nome: "patinha", arquivo: "/caderno/adesivos/patinha.webp" },
+  { id: "i-saturno", nome: "saturno", arquivo: "/caderno/adesivos/saturno.webp" },
+  { id: "i-carta", nome: "carta", arquivo: "/caderno/adesivos/carta.webp" },
+  { id: "i-lupa", nome: "lupa", arquivo: "/caderno/adesivos/lupa.webp" },
+  { id: "i-chave", nome: "chave", arquivo: "/caderno/adesivos/chave.webp" },
+  { id: "i-estrela-de-oito-pontas", nome: "estrela de oito pontas", arquivo: "/caderno/adesivos/estrela-de-oito-pontas.webp" },
+  { id: "i-livros", nome: "livros", arquivo: "/caderno/adesivos/livros.webp" },
+  { id: "i-presente", nome: "presente", arquivo: "/caderno/adesivos/presente.webp" },
+];
+export const adesivoIlustrado = (id?: string) => ADESIVOS_ILUSTRADOS.find((a) => a.id === id);
+
 const TRACO = "#4a1020";
 const BORDA = "#fffdf8";
 const Brilho = ({ x, y, r = 2 }: { x: number; y: number; r?: number }) => <path d={`M${x} ${y - r * 2}l${r * 0.6} ${r * 1.4} ${r * 1.4} ${r * 0.6}-${r * 1.4} ${r * 0.6}-${r * 0.6} ${r * 1.4}-${r * 0.6}-${r * 1.4}-${r * 1.4}-${r * 0.6} ${r * 1.4}-${r * 0.6}z`} fill="#fffdf8" />;
@@ -65,8 +95,30 @@ function Corpo({ id, cor }: { id: IdAdesivo; cor: string }) {
 }
 
 export function AdesivoJournal({ id, cor }: { id: string; cor?: string }) {
+  const ilustrado = adesivoIlustrado(id);
+  // eslint-disable-next-line @next/next/no-img-element
+  if (ilustrado) return <img src={ilustrado.arquivo} alt="" width={512} height={512} draggable={false} className="pointer-events-none block h-auto w-full select-none" style={{ WebkitTouchCallout: "none", filter: "drop-shadow(0 .5px .8px #3a2a1866)" }} />;
   const item = ADESIVOS.find((a) => a.id === id) ?? ADESIVOS[0];
   return <svg viewBox="0 0 48 48" aria-hidden><Corpo id={item.id} cor={cor ?? item.cor} /></svg>;
+}
+
+const ESTRELAS = [["#FBDB91", "manteiga"], ["#F5A5C6", "rosa"], ["#99BFE4", "azul"], ["#c9973a", "dourada"], ["#75132c", "vinho"]] as const;
+
+/** a cartela de adesivos, igual nas páginas e na capa */
+export function CartelaAdesivos({ colar }: { colar: (c: { tipo: "estrela" | "adesivo"; cor: string; texto?: string }) => void }) {
+  const grade = "grid w-full grid-cols-5 gap-3 lg:grid-cols-7";
+  return (
+    <div className="w-full">
+      <div className={grade}>
+        {ADESIVOS_ILUSTRADOS.map((a) => <button key={a.id} type="button" aria-label={`Colar ${a.nome}`} onClick={() => colar({ tipo: "adesivo", cor: "#75132c", texto: a.id })} className="block"><AdesivoJournal id={a.id} /></button>)}
+      </div>
+      <p className="mt-4 mb-2 text-[12px] text-cinza">de traço · dá para mudar a cor</p>
+      <div className={grade}>
+        {ESTRELAS.map(([cor, nome]) => <button key={cor} type="button" aria-label={`Colar estrela ${nome} de traço`} onClick={() => colar({ tipo: "estrela", cor })} className="block"><AdesivoJournal id="estrela" cor={cor} /></button>)}
+        {ADESIVOS.map((a) => <button key={a.id} type="button" aria-label={`Colar ${a.nome} de traço`} onClick={() => colar({ tipo: "adesivo", cor: a.cor, texto: a.id })} className="block"><AdesivoJournal id={a.id} /></button>)}
+      </div>
+    </div>
+  );
 }
 
 /** washi tape: papel colorido com trama e pontas recortadas */

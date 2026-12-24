@@ -207,7 +207,7 @@ const ITENS: Item[] = [
     fundo: "linear-gradient(160deg,#1B2557,#3A4A94)",
     arte: (
       <div className="flex h-full w-full items-center justify-center">
-        <Image src="/brand/jornada-grafico-granulado.webp" alt="" width={640} height={427} unoptimized className="h-full w-auto max-w-full object-contain" />
+        <Image src="/brand/jornada-grafico-estrela.webp" alt="" width={840} height={608} unoptimized className="h-full w-auto max-w-full object-contain" />
       </div>
     ),
   },
