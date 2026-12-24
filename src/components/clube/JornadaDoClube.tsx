@@ -47,7 +47,7 @@ export function JornadaDoClube() {
         <div className="mt-3 grid grid-cols-2 gap-2">
           {novo ? (
             <section aria-label="a conquista mais nova" className="flex min-w-0 items-center gap-2.5 rounded-[16px] bg-rosa-fundo p-2.5">
-              <span className="flex-none"><Carimbo selo={novo} clube={clube.nome} tamanho={48} /></span>
+              <span className="flex-none"><Carimbo selo={novo} tamanho={48} /></span>
               <div className="min-w-0">
                 <p className="text-[11px] text-cinza">o mais novo</p>
                 <p className="line-clamp-2 text-[13px] leading-tight font-semibold text-ameixa">{novo.nome}</p>
@@ -56,7 +56,7 @@ export function JornadaDoClube() {
           ) : null}
           {proximo ? (
             <section aria-label="o próximo selo" className="flex min-w-0 items-center gap-2.5 rounded-[16px] bg-creme-quente p-2.5">
-              <span className="flex-none"><Carimbo selo={proximo} clube={clube.nome} tamanho={48} /></span>
+              <span className="flex-none"><Carimbo selo={proximo} tamanho={48} /></span>
               <div className="min-w-0 flex-1">
                 <p className="text-[11px] text-cinza">o próximo</p>
                 <p className="line-clamp-2 text-[13px] leading-tight font-semibold text-ameixa">{proximo.nome}</p>
@@ -80,7 +80,7 @@ export function JornadaDoClube() {
           <ul className="mt-3 grid grid-cols-4 gap-x-1.5 gap-y-3 sm:grid-cols-6">
             {lista.filter((s) => s.grupo === grupo).map((s) => (
               <li key={s.id} title={s.como} className="flex flex-col items-center text-center">
-                <Carimbo selo={s} clube={clube.nome} tamanho={60} />
+                <Carimbo selo={s} tamanho={60} />
                 <span className={`mt-1 line-clamp-2 text-[11px] leading-tight ${s.ganhou ? "font-semibold text-ameixa" : "text-cinza"}`}>{s.nome}</span>
                 <span className={`text-[11px] leading-snug ${s.ganhou ? "text-bordo" : "text-cinza"}`}>{s.ganhou ? (s.quando ? mes(s.quando) : "conquistado") : falta(s)}</span>
               </li>

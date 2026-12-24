@@ -155,11 +155,10 @@ function Detalhe({ c, fechar, proprio }: { c: Serie; fechar: () => void; proprio
   const [livros, setLivros] = useState(false);
   useFocoFesta(true, fechar, caixa);
   async function compartilhar() {
-    const svg = caixa.current?.querySelector<SVGSVGElement>("svg[viewBox='0 0 100 100']");
-    if (!svg || enviando) return;
+    if (enviando) return;
     setEnviando(true);
     try {
-      await enviarImagem(await imagemDosSelos([svg], c.nome, c.niveis[c.ganhos - 1] ? `por ${c.niveis[c.ganhos - 1].como}` : c.titulo, familia("font-revista", "Georgia, serif"), familia("font-sans", "system-ui, sans-serif")), "bookside-conquista.png");
+      await enviarImagem(await imagemDosSelos([c.id], c.nome, c.niveis[c.ganhos - 1] ? `por ${c.niveis[c.ganhos - 1].como}` : c.titulo, familia("font-revista", "Georgia, serif"), familia("font-sans", "system-ui, sans-serif")), "bookside-conquista.png");
     } catch {
       /* não deu para montar a imagem: a cartinha continua aberta */
     }
@@ -171,7 +170,7 @@ function Detalhe({ c, fechar, proprio }: { c: Serie; fechar: () => void; proprio
     <div className="fixed inset-0 z-[80] grid place-items-center bg-[#2B1420]/55 px-6 py-[max(24px,env(safe-area-inset-top))]" onClick={(e) => e.target === e.currentTarget && fechar()}>
       <section ref={caixa} role="dialog" aria-modal="true" aria-label={c.titulo} className={`${css.carta} relative max-h-full w-full max-w-[340px] overflow-y-auto overscroll-contain rounded-[30px] bg-creme-quente p-3 text-ameixa shadow-[0_24px_50px_-14px_rgba(0,0,0,.5)]`}>
         <button type="button" aria-label="fechar" onClick={fechar} className="absolute top-4 right-4 z-10 grid size-10 place-items-center rounded-full bg-white/70 text-[20px] leading-none text-[#38252C]">×</button>
-        {livros ? null : <Figurinha id={c.id} vaga={!c.ganhos} className="w-full rounded-[22px]" />}
+        {livros ? null : <Figurinha id={c.id} vaga={!c.ganhos} grande className="mx-auto w-[86%] pt-3" />}
         <div className="px-2 pt-4 pb-2">
           <div className={`flex items-baseline justify-between gap-3 ${livros ? "pr-12" : ""}`}>
             <h2 className="min-w-0"><span className="font-revista block text-[26px] leading-[1.1]">{c.titulo}</span></h2>
@@ -261,7 +260,6 @@ async function enviarImagem(blob: Blob, nome: string) {
 
 function ColecaoMural({ itens, abrir }: { itens: Serie[]; abrir: (id: string) => void }) {
   const dono = usePerfil((s) => s.email);
-  const guardados = useRef<HTMLDivElement>(null);
   const [preparando, setPreparando] = useState(false);
   const [aviso, setAviso] = useState("");
   const grupos = agruparSeries(itens);
@@ -274,8 +272,7 @@ function ColecaoMural({ itens, abrir }: { itens: Serie[]; abrir: (id: string) =>
     setAviso("");
     setPreparando(true);
     try {
-      const figurinhas = [...(guardados.current?.querySelectorAll<SVGSVGElement>("svg") ?? [])];
-      await enviarImagem(await imagemDoMural(figurinhas, ganhos, familia("font-revista", "Georgia, serif")), "bookside-mural.png");
+      await enviarImagem(await imagemDoMural(itens.filter((c) => c.ganhos).map((c) => c.id), ganhos, familia("font-revista", "Georgia, serif")), "bookside-mural.png");
     } catch { setAviso("Não foi possível preparar o mural. Tente novamente."); }
     setPreparando(false);
   }
@@ -289,7 +286,7 @@ function ColecaoMural({ itens, abrir }: { itens: Serie[]; abrir: (id: string) =>
       <Mural grupos={grupos} abrir={abrir} proprio dono={dono} />
       {perto ? (
         <button type="button" onClick={() => abrir(perto.id)} className="mt-4 flex min-h-[72px] w-full items-center gap-3 rounded-[22px] bg-papel p-2 pr-4 text-left">
-          <Figurinha id={perto.id} className="w-14 flex-none rounded-[16px]" />
+          <Figurinha id={perto.id} className="w-14 flex-none" />
           <span className="min-w-0 flex-1">
             <span className="block text-[12px] font-semibold text-bordo">falta pouco · {perto.titulo}</span>
             <span className="block text-[14px] leading-snug text-ameixa">{perto.proxima!.falta}</span>
@@ -299,8 +296,6 @@ function ColecaoMural({ itens, abrir }: { itens: Serie[]; abrir: (id: string) =>
       ) : null}
       {ganhos ? <button type="button" disabled={preparando} onClick={() => void compartilhar()} className="mt-4 min-h-12 w-full rounded-full border border-bordo text-[14px] font-semibold text-bordo disabled:opacity-60">{preparando ? "preparando…" : "compartilhar meu mural"}</button> : null}
       {aviso ? <p role="status" className="mt-2 text-xs text-bordo">{aviso}</p> : null}
-      {/* os selos ganhos, fora da vista, só para virar imagem */}
-      <div ref={guardados} hidden>{itens.filter((c) => c.ganhos).map((c) => <span key={c.id}><Figurinha id={c.id} /></span>)}</div>
     </section>
   );
 }
@@ -341,11 +336,9 @@ function NovaConquista({ c, fechar }: { c: Festa; fechar: () => void }) {
   const titulo = varios ? POR_EXTENSO[c.selos.length] ?? `${c.selos.length} selos` : lista;
   const detalhe = varios ? lista : `por ${c.selos[0].como}`;
   async function compartilhar() {
-    const figurinhas = [...(caixa.current?.querySelectorAll<SVGSVGElement>("svg[viewBox='0 0 100 100']") ?? [])];
-    if (!figurinhas.length) return;
     setEnviando(true);
     try {
-      await enviarImagem(await imagemDosSelos(figurinhas, varios ? `ganhei ${titulo}` : titulo, detalhe, familia("font-revista", "Georgia, serif"), familia("font-sans", "system-ui, sans-serif")), "bookside-conquista.png");
+      await enviarImagem(await imagemDosSelos(leque.map((x) => x.id), varios ? `ganhei ${titulo}` : titulo, detalhe, familia("font-revista", "Georgia, serif"), familia("font-sans", "system-ui, sans-serif")), "bookside-conquista.png");
     } catch {
       /* não deu para montar a imagem: a tela continua aberta */
     }
@@ -364,8 +357,8 @@ function NovaConquista({ c, fechar }: { c: Festa; fechar: () => void }) {
             const p = i - (leque.length - 1) / 2;
             return (
               <span key={x.id + i} className="relative" style={{ marginLeft: i ? -lado * 0.3 : 0, zIndex: leque.length - i, transform: `translateY(${Math.abs(p) * 10}px) rotate(${leque.length === 1 ? -4 : p * 14}deg)` }}>
-                <span className={`${css.leque} block rounded-[24%] bg-white p-[6px] shadow-[0_12px_26px_rgba(60,20,30,.25)]`} style={{ animationDelay: `${120 + i * 130}ms` }}>
-                  <span className="block overflow-hidden rounded-[22%]" style={{ width: lado, height: lado }}><Figurinha id={x.id} className="size-full" /></span>
+                <span className={`${css.leque} block drop-shadow-[0_10px_14px_rgba(60,20,30,.25)]`} style={{ width: lado, animationDelay: `${120 + i * 130}ms` }}>
+                  <Figurinha id={x.id} grande className="size-full" />
                 </span>
               </span>
             );

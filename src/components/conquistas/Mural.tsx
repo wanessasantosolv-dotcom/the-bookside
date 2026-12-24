@@ -3,11 +3,12 @@
 import { useEffect, useState } from "react";
 import { Figurinha } from "@/components/conquistas/Figurinha";
 import type { agruparSeries, Serie } from "@/lib/conquistas";
+import { arteDoSelo } from "@/lib/arte-selos";
 import css from "./mural.module.css";
 
 /*
- * O mural: uma parede de azulejos, um por conquista. Os já ganhos ficam
- * coloridos e juntos no começo; os outros esperam apagados. A parede se
+ * O mural: um selo por conquista. Os já ganhos ficam
+ * coloridos e juntos no começo; os outros esperam trancados. A parede se
  * preenche sozinha conforme a pessoa lê.
  */
 
@@ -69,7 +70,7 @@ export function Mural({ grupos, abrir, proprio, dono }: { grupos: GrupoMural[]; 
       ) : null}
       <ul
         key={filtro}
-        className={`grid overflow-hidden rounded-[26px] bg-papel ${parede.length < 4 ? "" : "grid-cols-4 sm:grid-cols-6 lg:grid-cols-8"}`}
+        className={`grid gap-2.5 ${parede.length < 4 ? "" : "grid-cols-4 sm:grid-cols-6 lg:grid-cols-8"}`}
         // com menos de uma fileira, a parede tem só a largura dos azulejos
         style={parede.length < 4 ? { gridTemplateColumns: `repeat(${parede.length}, minmax(0, 1fr))`, maxWidth: parede.length * 112 } : undefined}
       >
@@ -77,7 +78,7 @@ export function Mural({ grupos, abrir, proprio, dono }: { grupos: GrupoMural[]; 
           const nova = novas.has(nivelDe(c));
           return (
             <li key={c.id} className="relative">
-              <button type="button" onClick={() => abrir(c.id)} aria-label={`${c.titulo}: ${c.ganhos ? `${c.ganhos}${proprio ? ` de ${c.niveis.length}` : ""} ${c.ganhos === 1 ? "selo" : "selos"}${nova ? ", nova" : ""}` : "ainda falta"}`} className="block w-full overflow-hidden focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-bordo">
+              <button type="button" onClick={() => abrir(c.id)} aria-label={`${c.titulo}: ${c.ganhos ? `${c.ganhos}${proprio ? ` de ${c.niveis.length}` : ""} ${c.ganhos === 1 ? "selo" : "selos"}${nova ? ", nova" : ""}` : "ainda falta"}`} className="block w-full rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bordo">
                 <span className={`block ${c.ganhos ? css.cola : ""}`} style={c.ganhos ? { animationDelay: `${Math.min(i, 28) * 28}ms` } : undefined}><Figurinha id={c.id} vaga={!c.ganhos} className="w-full" /></span>
               </button>
               {nova ? <span aria-hidden className="pointer-events-none absolute top-1.5 right-1.5 rounded-full bg-[#75132C] px-1.5 py-0.5 text-[11px] leading-none font-semibold text-white">nova</span> : null}
@@ -97,14 +98,6 @@ const carregar = (src: string) => new Promise<HTMLImageElement>((ok, erro) => {
   im.onerror = erro;
   im.src = src;
 });
-
-const desenhar = (svg: SVGSVGElement) => {
-  const copia = svg.cloneNode(true) as SVGSVGElement;
-  copia.removeAttribute("class");
-  copia.setAttribute("width", "640");
-  copia.setAttribute("height", "640");
-  return carregar("data:image/svg+xml," + encodeURIComponent(new XMLSerializer().serializeToString(copia)));
-};
 
 const W = 1080, H = 1920;
 
@@ -128,25 +121,18 @@ async function assinar(cv: HTMLCanvasElement, ctx: CanvasRenderingContext2D): Pr
 }
 
 /** a parede com tudo o que já foi ganho */
-export async function imagemDoMural(figurinhas: SVGSVGElement[], selos: number, fonte: string): Promise<Blob> {
+export async function imagemDoMural(ids: string[], selos: number, fonte: string): Promise<Blob> {
   const { cv, ctx } = await tela();
   const LARGO = 940, TOPO = 430, ALTO = 1240;
-  // o menor número de colunas em que todas cabem
-  let col = Math.min(3, Math.max(1, figurinhas.length));
-  while (Math.ceil(figurinhas.length / col) * (LARGO / col) > ALTO) col++;
+  // o menor número de colunas em que todos cabem, com um respiro entre os selos
+  let col = Math.min(3, Math.max(1, ids.length));
+  while (Math.ceil(ids.length / col) * (LARGO / col) > ALTO) col++;
   const cel = Math.min(LARGO / col, 420);
-  const linhas = Math.ceil(figurinhas.length / col);
+  const linhas = Math.ceil(ids.length / col);
   const x0 = (W - cel * col) / 2, y0 = TOPO + (ALTO - linhas * cel) / 2;
-  const imagens = await Promise.all(figurinhas.map(desenhar));
-  ctx.save();
-  ctx.beginPath();
-  ctx.roundRect(x0, y0, cel * col, cel * linhas, 64);
-  ctx.clip();
-  ctx.fillStyle = "#EBE5DC";
-  ctx.fillRect(x0, y0, cel * col, cel * linhas);
-  // meio pixel a mais, para não sobrar risco entre os azulejos
-  imagens.forEach((im, i) => ctx.drawImage(im, x0 + (i % col) * cel, y0 + Math.floor(i / col) * cel, cel + 0.5, cel + 0.5));
-  ctx.restore();
+  const imagens = await Promise.all(ids.map((id) => carregar(arteDoSelo(id, "conquistas", col < 4))));
+  const folga = cel * 0.05;
+  imagens.forEach((im, i) => ctx.drawImage(im, x0 + (i % col) * cel + folga, y0 + Math.floor(i / col) * cel + folga, cel - folga * 2, cel - folga * 2));
   ctx.fillStyle = "#75132C";
   ctx.font = `400 104px ${fonte}`;
   ctx.fillText("meu mural", W / 2, 260);
@@ -157,14 +143,14 @@ export async function imagemDoMural(figurinhas: SVGSVGElement[], selos: number, 
 }
 
 /** uma conquista (ou até três, em leque), com o nome embaixo */
-export async function imagemDosSelos(figurinhas: SVGSVGElement[], titulo: string, detalhe: string, fonte: string, fonteTexto: string): Promise<Blob> {
+export async function imagemDosSelos(ids: string[], titulo: string, detalhe: string, fonte: string, fonteTexto: string): Promise<Blob> {
   const { cv, ctx } = await tela();
   const luz = ctx.createRadialGradient(W / 2, 760, 0, W / 2, 760, 760);
   luz.addColorStop(0, "rgba(251,219,145,.95)");
   luz.addColorStop(1, "rgba(251,219,145,0)");
   ctx.fillStyle = luz;
   ctx.fillRect(0, 0, W, H);
-  const imagens = await Promise.all(figurinhas.slice(0, 3).map(desenhar));
+  const imagens = await Promise.all(ids.slice(0, 3).map((id) => carregar(arteDoSelo(id, "conquistas", true))));
   const n = imagens.length;
   const lado = n === 1 ? 620 : n === 2 ? 480 : 420;
   // a primeira fica por cima
@@ -176,14 +162,6 @@ export async function imagemDosSelos(figurinhas: SVGSVGElement[], titulo: string
     ctx.shadowColor = "rgba(60,20,30,.25)";
     ctx.shadowBlur = 50;
     ctx.shadowOffsetY = 22;
-    ctx.fillStyle = "#fff";
-    ctx.beginPath();
-    ctx.roundRect(-lado / 2 - 20, -lado / 2 - 20, lado + 40, lado + 40, lado * 0.2 + 16);
-    ctx.fill();
-    ctx.shadowColor = "transparent";
-    ctx.beginPath();
-    ctx.roundRect(-lado / 2, -lado / 2, lado, lado, lado * 0.2);
-    ctx.clip();
     ctx.drawImage(imagens[i], -lado / 2, -lado / 2, lado, lado);
     ctx.restore();
   }
