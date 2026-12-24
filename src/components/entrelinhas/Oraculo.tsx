@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import css from "@/components/entrelinhas/jogo.module.css";
-import { CABECALHOS, CENAS, CENAS_ENVELOPE } from "@/components/entrelinhas/cenas";
+import { arteDaCena, CABECALHOS, CENAS_ENVELOPE } from "@/components/entrelinhas/cenas";
 import { ArteCarta } from "@/components/entrelinhas/Carta";
 import { DESENHOS, estrela } from "@/components/entrelinhas/desenhos";
 import { movimentoReduzido, vibrar } from "@/components/entrelinhas/Baralho";
@@ -237,7 +237,7 @@ function Fluxo() {
   const pintar = (id: string, cor: CartaId | null): CSSProperties | undefined => (tocada === id && cor ? { background: DESENHOS[cor].g, color: DESENHOS[cor].k } : undefined);
   const [fundo, tinta] = desempate ? (["#f4dde2", "#54102a"] as const) : TONS[e.indice % TONS.length];
   const comCena = !desempate && (p.formato === "ilustrada" || p.id === "q04");
-  const cabecalho = !desempate && CABECALHOS.has(p.id) ? CENAS[p.id] : null;
+  const cabecalho = !desempate && CABECALHOS.has(p.id) ? arteDaCena(p.id) : null;
 
   return (
     <main className="flex min-h-dvh flex-col bg-creme font-sans text-ameixa">
@@ -263,7 +263,8 @@ function Fluxo() {
       <div key={desempate ? "desempate" : p.id} className={`mx-auto w-full max-w-[560px] flex-1 px-5 pb-10 ${css.entra}`}>
         <div className={css.bloco} style={{ background: fundo, color: tinta }}>
           {cabecalho ? (
-            <svg aria-hidden viewBox="0 0 100 120" className={css.cab} dangerouslySetInnerHTML={{ __html: cabecalho }} />
+            /* eslint-disable-next-line @next/next/no-img-element -- já vem no tamanho certo */
+            <img src={cabecalho} alt="" width={288} height={288} className={css.cab} />
           ) : (
             <svg aria-hidden viewBox="0 0 24 24" className={css.estrelaFundo} dangerouslySetInnerHTML={{ __html: `<g fill="${tinta}">${estrela(12, 12, 12)}</g>` }} />
           )}
@@ -283,7 +284,7 @@ function Fluxo() {
             : alternativas.map((a) => {
                 const cor = corDaResposta(e.indice, a.id);
                 const marcada = e.respostas[p.id] === a.id && !tocada;
-                const cena = comCena ? CENAS[p.id === "q04" ? CENAS_ENVELOPE[p.alternativas.indexOf(a)] : (nomeDaImagem(a) ?? "")] : null;
+                const cena = comCena ? arteDaCena(p.id === "q04" ? CENAS_ENVELOPE[p.alternativas.indexOf(a)] : (nomeDaImagem(a) ?? "")) : null;
                 return (
                   <button
                     key={a.id}
@@ -296,7 +297,8 @@ function Fluxo() {
                     {comCena ? (
                       <>
                         <span className={css.cena}>
-                          <svg aria-hidden viewBox="0 0 200 150" preserveAspectRatio="xMidYMid slice" dangerouslySetInnerHTML={{ __html: cena ?? "" }} />
+                          {/* eslint-disable-next-line @next/next/no-img-element -- já vem no tamanho certo */}
+                          <img src={cena ?? undefined} alt="" width={640} height={480} />
                         </span>
                         <span className={css.legenda}>{a.texto}</span>
                       </>
