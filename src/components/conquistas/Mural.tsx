@@ -70,9 +70,8 @@ export function Mural({ grupos, abrir, proprio, dono }: { grupos: GrupoMural[]; 
       ) : null}
       <ul
         key={filtro}
-        className={`grid gap-2.5 ${parede.length < 4 ? "" : "grid-cols-4 sm:grid-cols-6 lg:grid-cols-8"}`}
-        // com menos de uma fileira, a parede tem só a largura dos azulejos
-        style={parede.length < 4 ? { gridTemplateColumns: `repeat(${parede.length}, minmax(0, 1fr))`, maxWidth: parede.length * 112 } : undefined}
+        // 60px, o mesmo tamanho dos selos do clube
+        className="grid grid-cols-[repeat(auto-fill,60px)] justify-between gap-x-2.5 gap-y-3"
       >
         {parede.map((c, i) => {
           const nova = novas.has(nivelDe(c));
@@ -81,7 +80,7 @@ export function Mural({ grupos, abrir, proprio, dono }: { grupos: GrupoMural[]; 
               <button type="button" onClick={() => abrir(c.id)} aria-label={`${c.titulo}: ${c.ganhos ? `${c.ganhos}${proprio ? ` de ${c.niveis.length}` : ""} ${c.ganhos === 1 ? "selo" : "selos"}${nova ? ", nova" : ""}` : "ainda falta"}`} className="block w-full rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bordo">
                 <span className={`block ${c.ganhos ? css.cola : ""}`} style={c.ganhos ? { animationDelay: `${Math.min(i, 28) * 28}ms` } : undefined}><Figurinha id={c.id} vaga={!c.ganhos} className="w-full" /></span>
               </button>
-              {nova ? <span aria-hidden className="pointer-events-none absolute top-1.5 right-1.5 rounded-full bg-[#75132C] px-1.5 py-0.5 text-[11px] leading-none font-semibold text-white">nova</span> : null}
+              {nova ? <span aria-hidden className="pointer-events-none absolute -top-1.5 -right-1.5 rounded-full bg-[#75132C] px-1.5 py-0.5 text-[11px] leading-none font-semibold text-white">nova</span> : null}
             </li>
           );
         })}
