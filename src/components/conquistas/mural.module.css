@@ -1,13 +1,29 @@
 .trancado { background: url("/selos/v2/trancado.webp") center / contain no-repeat; }
-:global(html[data-modo="escuro"]) .trancado { background-image: url("/selos/v2/trancado-cinza.webp"); opacity: .22; }
+:global(html[data-modo="escuro"]) .trancado { background-image: url("/selos/v2/trancado-cinza.webp"); opacity: .4; }
 
-/* o azulejo novo chega de cima e gruda no lugar */
-.cola { animation: cola 480ms cubic-bezier(.2, 1.3, .4, 1) backwards; }
-@keyframes cola {
-  0% { opacity: 0; transform: scale(1.5) rotate(6deg); }
-  65% { opacity: 1; transform: scale(.94); }
-  100% { opacity: 1; transform: none; }
+.trancado.grande { background-image: url("/selos/v2/trancado@g.webp"); }
+:global(html[data-modo="escuro"]) .trancado.grande { background-image: url("/selos/v2/trancado-cinza@g.webp"); }
+
+/* a vitrine: um selo grande no meio, os vizinhos espiando dos lados */
+.luz { background: radial-gradient(closest-side, rgba(251, 219, 145, .6), rgba(251, 219, 145, 0)) center / min(100%, 480px) 100% no-repeat; }
+:global(html[data-modo="escuro"]) .luz { background-image: radial-gradient(closest-side, rgba(251, 219, 145, .13), rgba(251, 219, 145, 0)); }
+.trilho {
+  position: relative; display: flex; gap: 6px; padding: 16px calc(50% - 103px) 36px; margin-bottom: -12px;
+  overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none;
 }
+.trilho::-webkit-scrollbar, .fileira::-webkit-scrollbar { display: none; }
+.destaque { width: 206px; flex: none; scroll-snap-align: center; opacity: .5; transform: scale(.74); transition: transform 320ms cubic-bezier(.2, 1.1, .4, 1), opacity 240ms, filter 240ms; }
+.destaque[data-centro] { opacity: 1; transform: none; filter: drop-shadow(0 12px 14px rgba(60, 20, 30, .24)); }
+.destaque:focus-visible { outline: 2px solid var(--color-bordo); outline-offset: 4px; border-radius: 8px; }
+
+/* no perfil o tema troca o creme-quente por um cinza; aqui o cartão é claro como no início */
+.cartao { background: #FFFDF9; }
+:global(html[data-modo="escuro"]) .cartao { background: var(--color-creme-quente); }
+.fileira { display: flex; gap: 6px; padding: 13px 12px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+.selinho:focus-visible { outline: 2px solid var(--color-bordo); outline-offset: 2px; border-radius: 6px; }
+.selinho > :first-child { border-radius: 4px; outline: 2.5px solid transparent; outline-offset: 3px; transition: outline-color 160ms; }
+.selinho[aria-pressed="true"] > :first-child { outline-color: var(--color-bordo); }
+.selinho[aria-pressed="true"] > [data-nome] { color: var(--color-bordo); font-weight: 600; }
 
 /* selo novo: um clarão manteiga e as figurinhas em leque */
 .festa { animation: surge 260ms ease-out; }
@@ -24,5 +40,6 @@
 @keyframes carta { from { opacity: 0; transform: translateY(24px) scale(.96); } }
 
 @media (prefers-reduced-motion: reduce) {
-  .cola, .festa, .clarao, .leque, .texto, .carta { animation: none; }
+  .festa, .clarao, .leque, .texto, .carta { animation: none; }
+  .destaque { transition: none; }
 }

@@ -148,6 +148,15 @@ function LivrosDoSelo({ c, proprio, fechar }: { c: Serie; proprio: boolean; fech
   );
 }
 
+/** a imagem de um selo para os stories */
+async function compartilharSelo(c: Serie) {
+  try {
+    await enviarImagem(await imagemDosSelos([c.id], c.nome, c.niveis[c.ganhos - 1] ? `por ${c.niveis[c.ganhos - 1].como}` : c.titulo, familia("font-revista", "Georgia, serif"), familia("font-sans", "system-ui, sans-serif")), "bookside-conquista.png");
+  } catch {
+    /* não deu para montar a imagem: a tela continua como está */
+  }
+}
+
 /** a cartinha de uma conquista: o desenho, onde a pessoa está e o que falta */
 function Detalhe({ c, fechar, proprio }: { c: Serie; fechar: () => void; proprio: boolean }) {
   const caixa = useRef<HTMLDivElement>(null);
@@ -157,11 +166,7 @@ function Detalhe({ c, fechar, proprio }: { c: Serie; fechar: () => void; proprio
   async function compartilhar() {
     if (enviando) return;
     setEnviando(true);
-    try {
-      await enviarImagem(await imagemDosSelos([c.id], c.nome, c.niveis[c.ganhos - 1] ? `por ${c.niveis[c.ganhos - 1].como}` : c.titulo, familia("font-revista", "Georgia, serif"), familia("font-sans", "system-ui, sans-serif")), "bookside-conquista.png");
-    } catch {
-      /* não deu para montar a imagem: a cartinha continua aberta */
-    }
+    await compartilharSelo(c);
     setEnviando(false);
   }
   const prox = proprio ? c.proxima : undefined;
@@ -235,16 +240,6 @@ export function AbaConquistas({ livros, meta, proprio, nome }: { livros: LivroSa
 }
 
 
-// recordes de um livro só, de um dia ou de uma sequência não avançam a cada leitura
-const NAO_ACUMULA = new Set(["tijolo", "maratona", "sequencia", "retomada", "fora-da-bolha"]);
-
-/** o próximo selo que dá para alcançar lendo e registrando aos poucos */
-function maisPerto(itens: Serie[]) {
-  return itens
-    .filter((c) => c.proxima && c.proxima.alvo > 1 && c.proxima.valor > 0 && c.proxima.falta && !NAO_ACUMULA.has(c.id))
-    .sort((x, y) => y.proxima!.valor / y.proxima!.alvo - x.proxima!.valor / x.proxima!.alvo)[0];
-}
-
 async function enviarImagem(blob: Blob, nome: string) {
   const arquivo = new File([blob], nome, { type: "image/png" });
   if (navigator.canShare?.({ files: [arquivo] })) {
@@ -265,9 +260,6 @@ function ColecaoMural({ itens, abrir }: { itens: Serie[]; abrir: (id: string) =>
   const grupos = agruparSeries(itens);
   const total = itens.reduce((n, c) => n + c.niveis.length, 0);
   const ganhos = itens.reduce((n, c) => n + c.ganhos, 0);
-  const perto = maisPerto(itens);
-  const mes = new Date().toISOString().slice(0, 7);
-  const noMes = itens.reduce((n, c) => n + c.niveis.filter((v) => v.ganho && v.registradoEm?.startsWith(mes)).length, 0);
   async function compartilhar() {
     setAviso("");
     setPreparando(true);
@@ -278,22 +270,11 @@ function ColecaoMural({ itens, abrir }: { itens: Serie[]; abrir: (id: string) =>
   }
   return (
     <section>
-      <h2><span className="font-revista text-[30px] leading-none text-ameixa">meu <em className="text-bordo">mural</em></span></h2>
-      <p className="mt-3 mb-4 flex items-end gap-2.5">
-        <span className="font-revista text-[64px] leading-[.85] text-bordo tabular-nums">{ganhos}</span>
-        <span className="text-[13px] leading-[1.35] text-cinza">{ganhos === 1 ? "selo ganho" : "selos ganhos"}{noMes ? `, ${noMes} este mês` : ""}<br />{total - ganhos ? `${total - ganhos} esperando você` : "mural completo ✦"}</span>
-      </p>
-      <Mural grupos={grupos} abrir={abrir} proprio dono={dono} />
-      {perto ? (
-        <button type="button" onClick={() => abrir(perto.id)} className="mt-4 flex min-h-[72px] w-full items-center gap-3 rounded-[22px] bg-papel p-2 pr-4 text-left">
-          <Figurinha id={perto.id} className="w-14 flex-none" />
-          <span className="min-w-0 flex-1">
-            <span className="block text-[12px] font-semibold text-bordo">falta pouco · {perto.titulo}</span>
-            <span className="block text-[14px] leading-snug text-ameixa">{perto.proxima!.falta}</span>
-          </span>
-          <span aria-hidden className="text-bordo">›</span>
-        </button>
-      ) : null}
+      <div className="mb-3 flex items-baseline justify-between gap-3">
+        <h2 className="text-[27px] leading-none tracking-[-.02em] text-bordo">meu <em className="font-accent">mural</em></h2>
+        <p className="text-[13px] text-cinza"><b className="font-semibold text-bordo tabular-nums">{ganhos}</b> {ganhos === 1 ? "ganho" : "ganhos"}{total - ganhos ? ` · ${total - ganhos} esperando` : " · completo ✦"}</p>
+      </div>
+      <Mural grupos={grupos} abrir={abrir} compartilhar={compartilharSelo} proprio dono={dono} />
       {ganhos ? <button type="button" disabled={preparando} onClick={() => void compartilhar()} className="mt-4 min-h-12 w-full rounded-full border border-bordo text-[14px] font-semibold text-bordo disabled:opacity-60">{preparando ? "preparando…" : "compartilhar meu mural"}</button> : null}
       {aviso ? <p role="status" className="mt-2 text-xs text-bordo">{aviso}</p> : null}
     </section>
