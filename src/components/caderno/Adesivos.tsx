@@ -102,21 +102,11 @@ export function AdesivoJournal({ id, cor }: { id: string; cor?: string }) {
   return <svg viewBox="0 0 48 48" aria-hidden><Corpo id={item.id} cor={cor ?? item.cor} /></svg>;
 }
 
-const ESTRELAS = [["#FBDB91", "manteiga"], ["#F5A5C6", "rosa"], ["#99BFE4", "azul"], ["#c9973a", "dourada"], ["#75132c", "vinho"]] as const;
-
-/** a cartela de adesivos, igual nas páginas e na capa */
-export function CartelaAdesivos({ colar }: { colar: (c: { tipo: "estrela" | "adesivo"; cor: string; texto?: string }) => void }) {
-  const grade = "grid w-full grid-cols-5 gap-3 lg:grid-cols-7";
+/** a cartela de adesivos, igual nas páginas e na capa. os de traço saíram daqui, mas os já colados continuam aparecendo */
+export function CartelaAdesivos({ colar }: { colar: (c: { tipo: "adesivo"; cor: string; texto: string }) => void }) {
   return (
-    <div className="w-full">
-      <div className={grade}>
-        {ADESIVOS_ILUSTRADOS.map((a) => <button key={a.id} type="button" aria-label={`Colar ${a.nome}`} onClick={() => colar({ tipo: "adesivo", cor: "#75132c", texto: a.id })} className="block"><AdesivoJournal id={a.id} /></button>)}
-      </div>
-      <p className="mt-4 mb-2 text-[12px] text-cinza">de traço · dá para mudar a cor</p>
-      <div className={grade}>
-        {ESTRELAS.map(([cor, nome]) => <button key={cor} type="button" aria-label={`Colar estrela ${nome} de traço`} onClick={() => colar({ tipo: "estrela", cor })} className="block"><AdesivoJournal id="estrela" cor={cor} /></button>)}
-        {ADESIVOS.map((a) => <button key={a.id} type="button" aria-label={`Colar ${a.nome} de traço`} onClick={() => colar({ tipo: "adesivo", cor: a.cor, texto: a.id })} className="block"><AdesivoJournal id={a.id} /></button>)}
-      </div>
+    <div className="grid w-full grid-cols-5 gap-3 lg:grid-cols-7">
+      {ADESIVOS_ILUSTRADOS.map((a) => <button key={a.id} type="button" aria-label={`Colar ${a.nome}`} onClick={() => colar({ tipo: "adesivo", cor: "#75132c", texto: a.id })} className="block"><AdesivoJournal id={a.id} /></button>)}
     </div>
   );
 }
