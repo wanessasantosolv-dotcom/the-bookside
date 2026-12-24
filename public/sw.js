@@ -30,7 +30,7 @@ self.addEventListener("notificationclick", (e) => {
    Telas: internet primeiro (para nunca mostrar versão velha); sem sinal, a cópia guardada.
    Arquivos com nome único (/_next/static, fontes, ícones): a cópia guardada primeiro. */
 const CAIXA = "bookside-v1";
-const FIXOS = /^\/(_next\/static|icons|brand|capas-semana|selos|nas-entrelinhas\/v3)\//;
+const FIXOS = /^\/(_next\/static|icons|brand|capas-semana|selos|nas-entrelinhas\/v3|biblioteca\/v2)\//;
 
 async function guardar(pedido, resposta) {
   if (!resposta.ok || resposta.redirected) return;

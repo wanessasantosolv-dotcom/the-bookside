@@ -2,22 +2,19 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { CapaLivro } from "@/components/CapaLivro";
-import { useHidratado } from "@/components/PerfilHidratacao";
 import { lembrarLivros } from "@/lib/catalogo";
 import { chaveTitulo } from "@/lib/chave-titulo";
 import { corDoLivro } from "@/lib/cores";
 import { livroDaObra } from "@/lib/curadoria-visual";
 import type { LivroCatalogo } from "@/lib/dados";
 import type { LivroDescoberto } from "@/lib/descoberta-servidor";
-import { focoDe, lerPedido, livrosDoPedidoSimples, novoRoteiro, ordenar, seguir, semContradicao, somar, tresLivros, type Escolha, type Opcao, type Pergunta } from "@/lib/livreiro";
+import { focoDe, lerPedido, livrosDoPedidoSimples, novoRoteiro, seguir, semContradicao, somar, tresLivros, type Escolha, type Opcao, type Pergunta } from "@/lib/livreiro";
 import type { Obra, Tag } from "@/lib/livreiro-acervo";
 import { usePerfil } from "@/lib/perfil-store";
 import { supabase } from "@/lib/supabase";
-import { Olhos } from "./Olhos";
 import styles from "./biblioteca.module.css";
 import { tituloLimpo } from "@/lib/titulo-limpo";
 
-type Pose = "ouvindo" | "buscando" | "lendo";
 type Fase = "pergunta" | "achados";
 type Achado = LivroCatalogo & { pista: string; fonte?: { titulo: string; url: string } };
 /** o que o gato está atendendo agora */
@@ -47,19 +44,13 @@ const AJUSTES: { rotulo: string; texto: string; escolha: Escolha }[] = [
   { rotulo: "Menos óbvio", texto: "menos conhecido, fora das listas de mais vendidos", escolha: { rotulo: "Menos óbvio", pesos: { estranho: 4 } } },
 ];
 
-/** centro e base de cada vaga da estante, em % da arte */
+/** centro e base de cada espaço vazio da estante, em % da arte (o gato puxando os livros) */
 const VAGAS = {
-  desktop: [33.7, 50.3, 66.7].flatMap((y) => [40.1, 47.5, 55, 62.4, 69.9, 77.4].map((x) => [x, y])),
-  // coordenadas na arte original 2:3, com dois livros grandes por prateleira
-  celular: [[54.2, 53.93], [79, 53.93], [56.2, 68.87], [79, 68.87]],
+  // computador: três fileiras de três, na arte 1200×788
+  desktop: [[37.1, 33.4], [54.75, 33.4], [72.3, 33.4], [45.9, 50.1], [63.4, 50.1], [81.1, 50.1], [37.2, 66.6], [54.75, 66.6], [72.3, 66.6]],
+  // celular: duas fileiras de dois, na arte 2:3
+  celular: [[54.1, 54], [80.5, 54], [56.2, 68.7], [80.4, 68.7]],
 };
-/** lombadas entre as capas: [largura, altura, cor], em % do nicho */
-const CORES_LOMBADA = ["#8e4f78", "#7d7a35", "#c9793f", "#f0d9b0", "#a3324a", "#5b5a2c", "#d9a253", "#6b3a5c"];
-const LOMBADAS = [
-  [[17, 92], [13, 80], [20, 98], [15, 86], [18, 74]],
-  [[14, 84], [20, 96], [16, 78], [13, 90], [20, 88]],
-  [[19, 76], [15, 94], [14, 86], [20, 100], [15, 82]],
-];
 // Também funciona nas versões do Safari sem AbortSignal.any/timeout.
 function comPrazo(pai: AbortSignal, ms: number) {
   const ctrl = new AbortController();
@@ -87,21 +78,10 @@ const ESPERA_EXTRA = [
   "Mais um instante. Estou de olho em boas histórias.",
 ];
 const REACOES_GATO = ["Pois não.", "Isso foi um carinho ou um acidente?", "Atrás da orelha. Isso.", "Prrr. Não conte a ninguém.", "Chega. Eu tenho uma reputação."];
-const REACOES_XICARA = ["Está quente. Eu derrubaria, mas hoje estou de bom humor.", "Não empurre da mesa. Esse é o meu trabalho.", "É leite com uma gota de café. Não espalhe."];
-const REACOES_ESTATUA = ["Minha avó. Também era livreira.", "Ela só se mexe quando você não está olhando."];
-const VIAGENS: { tag: Tag; lugar: string; fala: string }[] = [
-  { tag: "asia", lugar: "literatura japonesa, coreana ou chinesa", fala: "Parou na Ásia. Estes vieram de lá." },
-  { tag: "latina", lugar: "literatura latino-americana", fala: "Parou na América Latina. Cuidado com os fantasmas." },
-  { tag: "brasil", lugar: "literatura brasileira", fala: "Deu a volta e parou no Brasil." },
-  { tag: "africa", lugar: "literatura africana", fala: "Parou na África. Bela escolha, globo." },
-];
-
 export function BibliotecaDoGato() {
-  const hidratado = useHidratado();
   const meus = usePerfil((s) => s.livros);
   const editar = usePerfil((s) => s.editarLivro);
   const [desktop, setDesktop] = useState(false);
-  const [pose, setPose] = useState<Pose>("ouvindo");
   const [fase, setFase] = useState<Fase>("pergunta");
   const [roteiro, setRoteiro] = useState<Pergunta[]>([]);
   const [passo, setPasso] = useState(0);
@@ -121,7 +101,6 @@ export function BibliotecaDoGato() {
   const [refinando, setRefinando] = useState(false);
   const mundoRef = useRef<HTMLDivElement>(null);
   const conteudoRef = useRef<HTMLDivElement>(null);
-  const [chuva, setChuva] = useState(false);
   const relogio = useRef<ReturnType<typeof setTimeout> | null>(null);
   const busca = useRef<AbortController | null>(null);
   const mostrados = useRef<Set<string>>(new Set());
@@ -130,20 +109,9 @@ export function BibliotecaDoGato() {
   const respostas = useRef<string[]>([]);
   const toques = useRef<Record<string, number>>({});
 
-  /** os livros aparecem na hora; o gato só volta para a poltrona depois de mexer um pouco na estante */
-  const foiBuscar = useRef(0);
-  const volta = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const voltar = useCallback(() => {
-    if (volta.current) clearTimeout(volta.current);
-    volta.current = setTimeout(() => setPose("ouvindo"), Math.max(0, 1700 - (Date.now() - foiBuscar.current)));
-  }, []);
-
   const pergunta = useMemo(() => (roteiro[passo] ? semContradicao(roteiro[passo], somar(escolhas)) : undefined), [roteiro, passo, escolhas]);
-  /** a luz apagada e a chuva também contam na escolha */
-  const clima = useMemo<Escolha[]>(() => [
-    ...(escuro ? [{ rotulo: "luz apagada", pesos: { medo: 4, pesado: 1 } }] : []),
-    ...(chuva ? [{ rotulo: "chuva na janela", pesos: { triste: 2, lento: 2 } }] : []),
-  ], [escuro, chuva]);
+  /** a luz apagada também conta na escolha */
+  const clima = useMemo<Escolha[]>(() => (escuro ? [{ rotulo: "luz apagada", pesos: { medo: 4, pesado: 1 } }] : []), [escuro]);
 
   const depois = useCallback((ms: number, fazer: () => void) => {
     if (relogio.current) clearTimeout(relogio.current);
@@ -160,7 +128,6 @@ export function BibliotecaDoGato() {
     return () => {
       media.removeEventListener("change", mudar);
       if (relogio.current) clearTimeout(relogio.current);
-      if (volta.current) clearTimeout(volta.current);
       busca.current?.abort();
     };
   }, []);
@@ -193,21 +160,8 @@ export function BibliotecaDoGato() {
   // Ao trocar de pergunta ou livro, a ficha começa visível; o campo fica fora da rolagem.
   useEffect(() => { conteudoRef.current?.scrollTo({ top: 0 }); }, [fase, passo, atual]);
 
-  // sem ninguém mexer, ele volta a ler
-  useEffect(() => {
-    if (pose !== "ouvindo") return;
-    const t = setTimeout(() => setPose("lendo"), 25000);
-    return () => clearTimeout(t);
-  }, [pose, fala, passo, fase, atual]);
-
   const naEstante = useMemo(() => new Set(meus.map((l) => chaveTitulo(l.titulo))), [meus]);
   const tenho = (l: { titulo: string }) => naEstante.has(chaveTitulo(l.titulo));
-
-  // a estante do fundo é arrumada uma vez por visita e fica quieta
-  const [estante, setEstante] = useState<LivroCatalogo[]>([]);
-  useEffect(() => {
-    if (hidratado) setEstante((atual) => (atual.length ? atual : ordenar({}, naEstante).map(livroDaObra).filter((l) => l.capa).slice(0, 9)));
-  }, [hidratado, naEstante]);
 
   const preparar = (obras: Obra[]): Achado[] => obras.map((o) => ({ ...livroDaObra(o), pista: o.pista }));
 
@@ -265,7 +219,6 @@ export function BibliotecaDoGato() {
       }
       if (d.livro) {
         entraram += acrescentar([{ ...d.livro, cor: corDoLivro(d.livro.id), pista: d.livro.pista ?? "" }]);
-        if (entraram) voltar();
       }
     };
     const prazoRapido = comPrazo(ctrl.signal, 19000);
@@ -323,7 +276,6 @@ export function BibliotecaDoGato() {
     selecionarNovos.current = false;
     setChegando(false);
     setVerificando(false);
-    voltar();
   }
 
   /** atende um pedido do começo: o acervo responde na hora e a busca completa a fileira */
@@ -340,9 +292,6 @@ export function BibliotecaDoGato() {
     setAtual(null);
     setFala(texto);
     setFase("achados");
-    if (volta.current) clearTimeout(volta.current);
-    foiBuscar.current = Date.now();
-    setPose("buscando");
     setChegando(true);
     setIndiceEspera(0);
     setVerificando(false);
@@ -351,7 +300,7 @@ export function BibliotecaDoGato() {
     // A curadoria já confirmada aparece imediatamente, sem o temporizador da animação.
     // Pedidos escritos específicos continuam com as verificações da busca.
     const locais = p.escrito ? doAcervoEscrito(p) : doAcervo(p);
-    if (locais) { naTela.current = true; setFala("Eu começaria por estes."); voltar(); }
+    if (locais) { naTela.current = true; setFala("Eu começaria por estes."); }
     // Três boas indicações já respondem ao pedido; a pessoa pode pedir mais quando quiser.
     if (locais >= 3) { setChegando(false); return; }
     void buscar(p, ctrl, false, locais);
@@ -364,11 +313,7 @@ export function BibliotecaDoGato() {
     setChegando(true);
     setIndiceEspera(0);
     setVerificando(false);
-    foiBuscar.current = Date.now();
-    if (volta.current) clearTimeout(volta.current);
-    setPose("buscando");
     const locais = pedido.escrito ? doAcervoEscrito(pedido) : doAcervo(pedido);
-    if (locais) voltar();
     if (locais >= 3) {
       selecionarNovos.current = false;
       setChegando(false);
@@ -388,7 +333,6 @@ export function BibliotecaDoGato() {
     respostas.current = [...respostas.current, `${pergunta.texto} ${o.texto}`];
     if (passo) lembrarVisita({ perguntas: [pergunta.id] });
     setEstourada(i);
-    setPose("ouvindo");
     depois(230, () => {
       setEstourada(null);
       setOpcoesAbertas(false);
@@ -405,7 +349,6 @@ export function BibliotecaDoGato() {
   function recomecar() {
     busca.current?.abort();
     if (relogio.current) clearTimeout(relogio.current);
-    if (volta.current) clearTimeout(volta.current);
     setFechada(false);
     setOpcoesAbertas(false);
     setRefinando(false);
@@ -422,7 +365,6 @@ export function BibliotecaDoGato() {
     setAchados([]);
     setAtual(null);
     setFase("pergunta");
-    setPose("ouvindo");
   }
 
   /** pedido escrito: novo, ou complemento do que já está na tela */
@@ -443,44 +385,19 @@ export function BibliotecaDoGato() {
     );
   }
 
-  function mexer(objeto: "gato" | "luz" | "janela" | "xicara" | "globo" | "estrela" | "estatua") {
+  function mexer(objeto: "gato" | "luz") {
     if (estourada !== null) return;
     const n = toques.current[objeto] ?? 0;
     toques.current[objeto] = n + 1;
-    if (!chegando) setPose("ouvindo");
-    if (objeto === "gato" && fechada) {
-      setFechada(false);
+    if (objeto === "gato") {
+      if (fechada) setFechada(false);
+      else setFala(REACOES_GATO[n % REACOES_GATO.length]);
       return;
     }
-    if (objeto === "gato") setFala(REACOES_GATO[n % REACOES_GATO.length]);
-    if (objeto === "xicara") setFala(REACOES_XICARA[n % REACOES_XICARA.length]);
-    if (objeto === "estatua") setFala(REACOES_ESTATUA[n % REACOES_ESTATUA.length]);
-    if (objeto === "luz") {
-      setEscuro(!escuro);
-      setFala(escuro ? "Melhor. Eu enxergava, mas você estava piscando muito." : "No escuro eu puxo os de terror. Regra da casa.");
-    }
-    if (objeto === "janela") {
-      setChuva(!chuva);
-      setFala(chuva ? "Parou. Podemos voltar aos alegres." : "Chuva. Agora eu puxo os melancólicos.");
-    }
-    if (objeto === "globo") {
-      const v = VIAGENS[n % VIAGENS.length];
-      atender({ texto: `Ficção de ${v.lugar}, variada`, escolhas: [{ rotulo: "o que o globo sorteou", pesos: { [v.tag]: 9 } }], foco: v.tag }, v.fala);
-    }
-    if (objeto === "estrela") atender({ texto: "Me surpreenda com livros excelentes de gêneros bem diferentes entre si", escolhas: [] }, "A estrela escolheu. Eu não me responsabilizo.");
+    setEscuro(!escuro);
+    setFala(escuro ? "Melhor. Eu enxergava, mas você estava piscando muito." : "No escuro eu puxo os de terror. Regra da casa.");
   }
 
-  /** capa da estante: abre aquele livro e traz outros na mesma linha */
-  function pegar(l: LivroCatalogo) {
-    if (estourada !== null) return;
-    const obra = ordenar({}).find((o) => livroDaObra(o).id === l.id);
-    if (!obra) return;
-    const k = chaveTitulo(obra.titulo);
-    const base = [{ rotulo: `Parecido com ${tituloLimpo(obra.titulo)}`, pesos: lerPedido(`parecido com ${tituloLimpo(obra.titulo)}`)?.pesos ?? {} }];
-    atender({ texto: `Parecido com ${tituloLimpo(obra.titulo)}, de ${obra.autor}`, escolhas: base, foco: focoDe(base), citados: [k] }, "Olho bom. E, na mesma linha, tenho estes.");
-    mostrados.current.delete(k);
-    if (acrescentar(preparar([obra]))) setAtual(livroDaObra(obra).id);
-  }
   function guardar(l: Achado) {
     if (!tenho(l)) editar(l, { status: "quero", paginas: l.paginas, sinopse: l.sinopse });
     setFala("Guardado em Quero ler. Vou cobrar.");
@@ -517,8 +434,7 @@ export function BibliotecaDoGato() {
       </div>
     </div>
   ) : null;
-  const prefixo = desktop ? "/biblioteca/sala-granulada-" : "/biblioteca/sala-rosa-";
-  const ponto = (id: "gato" | "luz" | "janela" | "xicara" | "globo" | "estrela" | "estatua", nome: string) => (
+  const ponto = (id: "gato" | "luz", nome: string) => (
     <button type="button" data-objeto={id} className={styles.objeto} aria-label={nome} title={nome} onClick={() => mexer(id)} />
   );
 
@@ -526,56 +442,30 @@ export function BibliotecaDoGato() {
     <div ref={mundoRef} className={styles.mundo} data-topo-proprio data-sem-mais data-fase={fase} data-aberto={livro && !fechada ? "sim" : "nao"} data-fechada={fechada ? "sim" : "nao"}>
       <h1 className="sr-only">O livreiro</h1>
       <div className={styles.cenario}>
-        <div className={styles.palco} data-escuro={escuro ? "sim" : "nao"} data-procurando={pose === "buscando" ? "sim" : "nao"}>
-          {(["ouvindo", "buscando", "lendo"] as const).map((p) => (
-            <picture key={p}>
-              <source media="(min-width: 1024px)" srcSet={`/biblioteca/sala-granulada-${p === "lendo" ? "lendo-v2" : p}.webp`} />
-              <img src={`/biblioteca/sala-rosa-${p === "buscando" ? "buscando" : "pensando"}.webp`} alt="" className={styles.arte} data-pose={p} data-ativa={pose === p ? "sim" : "nao"} fetchPriority={p === "ouvindo" ? "high" : "low"} />
+        <div className={styles.palco} data-escuro={escuro ? "sim" : "nao"}>
+          {/* sentado enquanto conversa; puxando livros quando traz as indicações */}
+          {(["", "-capas"] as const).map((cena) => (
+            <picture key={cena}>
+              <source media="(min-width: 1024px)" srcSet={`/biblioteca/v2/computador${cena}.webp`} />
+              <img src={`/biblioteca/v2/celular${cena}.webp`} alt="" className={styles.arte} data-ativa={(fase === "achados") === !!cena ? "sim" : "nao"} fetchPriority={cena ? "low" : "high"} />
             </picture>
           ))}
-          {chuva ? <span aria-hidden className={styles.chuva} /> : null}
-          {vagas.map(([x, y], i) => {
-            const coluna = i % (desktop ? 6 : 2);
-            const linha = Math.floor(i / (desktop ? 6 : 2));
-            const lugar = { left: `${x}%`, top: `${y}%`, "--i": coluna + linha } as CSSProperties;
-            // Nas recomendações, cada espaço da estante é uma capa real e selecionável.
-            if (fase === "achados") {
-              const l = livrosDaVez[i];
-              return l ? (
+          {fase === "achados" ? vagas.map(([x, y], i) => {
+            const lugar = { left: `${x}%`, top: `${y}%` } as CSSProperties;
+            const l = livrosDaVez[i];
+            if (l)
+              return (
                 <button key={l.id} type="button" className={styles.capa} style={lugar}
                   aria-pressed={atual === l.id} onClick={() => escolherLivro(l.id)}
                   aria-label={`${tituloLimpo(l.titulo)}, de ${l.autor}`} title={tituloLimpo(l.titulo)}>
                   <CapaLivro titulo={tituloLimpo(l.titulo)} capa={l.capa} cor={l.cor} className="w-full" carregarLogo />
                 </button>
-              ) : (
-                // nicho sem livro (ainda chegando ou sem mais indicações): lombadas, para a estante nunca ficar vazia
-                <span key={i} aria-hidden className={styles.lombadas} style={lugar}>
-                  {LOMBADAS[i % 3].map(([w, h], n) => <i key={n} style={{ width: `${w}%`, height: `${h}%`, background: CORES_LOMBADA[(i * 3 + n * 5) % 8], "--n": n } as CSSProperties} />)}
-                </span>
               );
-            }
-            // Antes de escolher, capas e lombadas se alternam, como xadrez.
-            if ((coluna + linha) % 2)
-              return (
-                <span key={i} aria-hidden className={styles.lombadas} style={lugar}>
-                  {LOMBADAS[i % 3].map(([w, h], n) => <i key={n} style={{ width: `${w}%`, height: `${h}%`, background: CORES_LOMBADA[(i * 3 + n * 5) % 8], "--n": n } as CSSProperties} />)}
-                </span>
-              );
-            const l = estante[Math.floor(i / 2) % 9];
-            return l ? (
-              <button key={i} type="button" className={styles.capa} style={lugar} onClick={() => pegar(l)} aria-label={`Ver ${tituloLimpo(l.titulo)}`} title={tituloLimpo(l.titulo)}>
-                <CapaLivro titulo={tituloLimpo(l.titulo)} capa={l.capa} cor={l.cor} className="w-full" />
-              </button>
-            ) : null;
-          })}
+            // o espaço fica vazio; enquanto a busca corre, marca onde o próximo vai entrar
+            return chegando ? <span key={i} aria-hidden className={`${styles.capa} ${styles.capaChegando}`} style={lugar} /> : null;
+          }) : null}
           <span aria-hidden className={styles.penumbra} />
-          {pose === "ouvindo" ? <Olhos desktop={desktop} /> : null}
-          {ponto("janela", chuva ? "Parar a chuva" : "Fazer chover")}
           {ponto("luz", escuro ? "Acender a luz" : "Apagar a luz")}
-          {ponto("globo", "Girar o globo")}
-          {ponto("estatua", "Estátua")}
-          {ponto("xicara", "Xícara")}
-          {ponto("estrela", "Deixar a estrela escolher")}
           {ponto("gato", "Fazer carinho no livreiro")}
         </div>
       </div>
@@ -671,8 +561,6 @@ export function BibliotecaDoGato() {
           <button type="submit" disabled={!entrada.trim()} aria-label="Enviar"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="m4 4 16 8-16 8 3-8-3-8Zm3 8h13" /></svg></button>
         </form>
       </section>
-      {/* a outra pose já fica em cache para a troca ser imediata */}
-      <link rel="prefetch" as="image" href={`${prefixo}buscando.webp`} />
     </div>
   );
 }

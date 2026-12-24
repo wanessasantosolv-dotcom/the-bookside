@@ -4,43 +4,20 @@
 .palco{position:absolute;transition:transform .35s ease}
 .arte{position:absolute;inset:0;width:100%;height:100%;opacity:0;pointer-events:none}
 .arte[data-ativa="sim"]{opacity:1}
-.olhos{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}
-@media(min-width:1024px){.olhos[data-tamanho="celular"]{visibility:hidden}}
-@media(max-width: 1023.98px){.olhos[data-tamanho="desktop"]{visibility:hidden}}
-.pupila{transform:translate(var(--ox,0),var(--oy,0));transition:transform .12s ease-out}
-.palpebra{opacity:0;animation:piscar 5.2s infinite}
-@keyframes piscar{0%,94.9%,98%,100%{opacity:0}95%,97.9%{opacity:1}}
 
 /* luz e chuva */
-.penumbra{position:absolute;inset:0;z-index:3;pointer-events:none;opacity:0;transition:opacity .35s;background:radial-gradient(circle at 61.5% 9%,#2a0d2a4d 0,#12051aeb 24%)}
+.penumbra{position:absolute;inset:0;z-index:3;pointer-events:none;opacity:0;transition:opacity .35s;background:radial-gradient(circle at 26% 43%,#2a0d2a26 0,#12051ad9 40%)}
 .palco[data-escuro="sim"] .penumbra{opacity:1}
-.chuva{position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(100deg,#dfe6ff00 0 9px,#dfe6ff8c 9px 10px,#dfe6ff00 10px 17px),#26305c80;background-size:200% 60px,auto;clip-path:polygon(0 26%,3% 26%,12.9% 27.5%,12.9% 47.5%,6% 48.5%,4.5% 52%,0 52%);animation:chover .5s linear infinite}
-@keyframes chover{to{background-position:-34px 60px,0 0}}
 
 /* capas na estante */
 .capa{position:absolute;width:9.4%;translate:-50% -100%;z-index:1;filter:drop-shadow(1px 3px 2px #2a0b1577);transform-origin:50% 100%}
 .capa:focus-visible{outline:2px solid #ffe9ad;outline-offset:3px;border-radius:4px}
-.lombadas{position:absolute;width:10%;aspect-ratio:105/140;translate:-50% -100%;z-index:1;display:flex;align-items:flex-end;justify-content:center;gap:1%;pointer-events:none}
-.lombadas i{flex:none;border-radius:2px 2px 0 0;transform-origin:50% 100%;box-shadow:inset 1.5px 0 0 #ffffff30,inset -2px 0 0 #2a0b1533;position:relative}
-.lombadas i::before{content:"";position:absolute;inset:13% 0 auto;height:15%;border-block:1.5px solid #ffe3a880}
 /* objetos da sala */
 .objeto{position:absolute;z-index:5;border-radius:24%;cursor:pointer}
 .objeto::after{content:"";position:absolute;top:4%;right:4%;width:16px;height:16px;background:#ffe9ad;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);filter:drop-shadow(0 0 4px #ffc95c);animation:brilhar 3.6s ease-in-out infinite;pointer-events:none}
 .objeto:focus-visible{outline:3px solid #ffe9ad;outline-offset:2px}
 .objeto:hover::after{animation:none;scale:1.5}
 @keyframes brilhar{0%,60%,100%{opacity:.25;scale:.7}30%{opacity:1;scale:1.15}}
-.objeto[data-objeto="gato"]::after{display:none}
-.objeto[data-objeto="estrela"]::after{animation-delay:.6s}
-.objeto[data-objeto="globo"]::after{animation-delay:1.2s}
-.objeto[data-objeto="xicara"]::after{animation-delay:1.8s}
-.objeto[data-objeto="luz"]::after{animation-delay:2.4s}
-.objeto[data-objeto="gato"]{left:17%;top:52%;width:27%;height:24%}
-.objeto[data-objeto="luz"]{left:5%;top:9%;width:21%;height:15%}
-.objeto[data-objeto="janela"]{left:0;top:25%;width:14%;height:21%}
-.objeto[data-objeto="globo"]{left:66%;top:8%;width:16%;height:13%}
-.objeto[data-objeto="estatua"]{display:none}
-.objeto[data-objeto="xicara"]{display:none}
-.objeto[data-objeto="estrela"]{left:56.5%;top:5.5%;width:9.5%;height:7%}
 
 /* o balão do gato */
 .balao{position:absolute;z-index:6;left:27%;bottom:51%;width:46%;pointer-events:none}
@@ -110,22 +87,12 @@
 
 @media(min-width:1024px){
  .mundo{position:relative;inset:auto;height:calc(100dvh - var(--topo));width:100%;container-type:inline-size;background:#5a0f22}
- .palco{--w:max(100cqw,calc((100dvh - var(--topo)) * 1.777));width:var(--w);height:calc(var(--w) * .5628);top:calc((100dvh - var(--topo) - var(--w) * .5628) * .75);left:calc((100cqw - var(--w)) * .35);transform:none}
- .capa{width:4.9%}
- .lombadas{width:5.4%;aspect-ratio:90/116}
+ .palco{--w:max(100cqw,calc((100dvh - var(--topo)) * 1.5228));width:var(--w);height:calc(var(--w) * .6567);top:calc((100dvh - var(--topo) - var(--w) * .6567) * .6);left:calc((100cqw - var(--w)) * .2);transform:none}
+ .capa{width:5.9%}
  .fechar{top:-40px;right:6px;width:36px;height:36px;border-radius:50%;background:var(--creme);box-shadow:0 2px 10px #2a0b1533}
  .mundo[data-fase="achados"] .fechar{top:-14px;right:-14px}
  .reabrir{left:auto;right:3%;translate:none;bottom:26px}
  .mesa[hidden]{display:none}
- .penumbra{background:radial-gradient(circle at 59.2% 76%,#2a0d2a4d 0,#12051aeb 26%)}
- .chuva{clip-path:polygon(14.3% 1.5%,19% 3%,23% 10%,25% 19%,25% 46%,24.2% 47%,24.6% 54%,22% 54.5%,14.3% 54.5%)}
- .objeto[data-objeto="gato"]{left:24%;top:45%;width:11%;height:34%}
- .objeto[data-objeto="luz"]{left:52%;top:3%;width:12.5%;height:12%}
- .objeto[data-objeto="janela"]{left:14%;top:6%;width:11%;height:38%}
- .objeto[data-objeto="globo"]{left:38.5%;top:2%;width:7.5%;height:16%}
- .objeto[data-objeto="estatua"]{display:block;left:72.5%;top:5%;width:6.5%;height:13%}
- .objeto[data-objeto="xicara"]{display:block;left:48%;top:67%;width:5%;height:11%}
- .objeto[data-objeto="estrela"]{left:56.5%;top:70%;width:5.5%;height:12%}
  .balao{left:36.5%;bottom:44%;width:clamp(260px,23%,390px)}
  .fala{padding:18px 22px 20px}
  .fala::after{left:-12px;top:auto;bottom:26px;width:13px;height:15px;clip-path:polygon(100% 0,100% 100%,0 88%)}
@@ -150,7 +117,7 @@
  .ficha h2{font-size:26px}
 }
 @media(min-width:1024px) and (max-width:1300px){.opcoes{grid-template-columns:1fr 1fr}.opcao{min-height:54px}}
-@media(prefers-reduced-motion:reduce){.mundo *,.mundo *::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition:none!important}.palpebra{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.mundo *,.mundo *::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition:none!important}}
 @media(min-width:1024px){.opcoes[data-muitas="sim"]{grid-template-columns:repeat(9,auto)}.opcoes[data-muitas="sim"] .opcao{min-height:58px;font-size:15px;padding:8px 10px}}
 @media(min-width:1024px) and (max-width:1699px){.opcoes[data-muitas="sim"]{grid-template-columns:repeat(5,1fr)}.opcoes[data-muitas="sim"] .opcao{min-height:48px}}
 @media(max-width: 1023.98px) and (max-height:700px){.opcoes[data-muitas="sim"]{gap:6px}.opcoes[data-muitas="sim"] .opcao{min-height:42px;padding:3px 6px;font-size:13.5px}.passos{min-height:12px}.mesa{padding-top:28px;gap:8px}}
@@ -176,10 +143,10 @@
 /* No celular, o cenário quadrado cabe inteiro na área restante; o chat tem sua própria linha. */
 @media(max-width: 1023.98px){
   .mundo{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
-  .cenario{display:grid;grid-area:1/1;min-width:0;min-height:0;container-type:size;place-items:center;overflow:hidden;background:var(--mesa)}
-  .palco{position:relative;left:auto;top:auto;width:min(100cqw,100cqh);height:min(100cqw,100cqh);aspect-ratio:1;transition:none}
+  .cenario{display:block;position:relative;grid-area:1/1;min-width:0;min-height:0;container-type:size;overflow:hidden;background:#fdb796}
+  .palco{position:absolute;left:0;top:min(0px,calc(100cqh - 114cqw));width:100cqw;height:150cqw;transition:none}
   .mundo[data-fechada="sim"] .cenario{grid-row:1/3}
-  .capa,.lombadas{width:12%}
+  .capa{width:12%}
   .balao{display:none}
   .falaMesa{display:block;padding-right:24px}
   .falaMesa .fala{background:none;box-shadow:none;padding:0 0 4px;animation:none}
@@ -189,20 +156,11 @@
   .mundo[data-fase="achados"] .fechar{top:3px}
   .mundo[data-fase="achados"] .falaMesa{padding-right:30px}
   .mundo[data-fase="achados"] .reabrir{bottom:max(18px,env(safe-area-inset-bottom))}
-  .objeto[data-objeto="gato"]{left:20%;top:37%;width:18%;height:34%}
-  .objeto[data-objeto="luz"]{left:1%;top:29%;width:15%;height:19%}
-  .objeto[data-objeto="janela"]{left:6%;top:8%;width:20%;height:20%}
-  .objeto[data-objeto="globo"]{left:66%;top:5%;width:14%;height:16%}
-  .objeto[data-objeto="xicara"]{display:block;left:2%;top:77%;width:10%;height:9%}
-  .objeto[data-objeto="estrela"]{left:12%;top:77%;width:9%;height:10%}
-  .penumbra{background:radial-gradient(circle at 15% 82%,#2a0d2a35 0,#12051ad9 38%)}
-  .palco[data-escuro="sim"] .olhos{z-index:2}
-  .chuva{clip-path:polygon(5% 9%,12% 6%,22% 10%,26.8% 23%,26.8% 37.5%,20% 37.5%,17% 30%,5% 29%)}
 }
 @media(min-width:1024px){
   .mundo[data-fase="achados"]:not([data-fechada="sim"]){--painel:clamp(340px,32cqw,470px)}
-  .mundo[data-fase="achados"]:not([data-fechada="sim"]) .palco{width:calc(100% - var(--painel));height:auto;aspect-ratio:1672/941;top:50%;left:0;transform:translateY(-50%);transition:none}
-  .mundo[data-fase="achados"] .capa{width:5.8%}
+  .mundo[data-fase="achados"]:not([data-fechada="sim"]) .palco{width:calc(100% - var(--painel));height:auto;aspect-ratio:1200/788;top:50%;left:0;transform:translateY(-50%);transition:none}
+  .mundo[data-fase="achados"] .capa{width:5.9%}
   .mundo[data-fase="achados"] .mesa{top:0;bottom:0;right:0;left:auto;width:var(--painel,370px);max-height:none;overflow-y:auto;border-radius:0;padding:72px 20px 20px;align-content:start;box-shadow:none}
   .mundo[data-fase="achados"] .fechar{top:16px;right:20px}
   .mundo[data-fase="achados"] .topo{right:calc(var(--painel,0px) + 20px)}
@@ -331,7 +289,7 @@
 
 /* modo escuro do app: a sala continua à luz de abajur, mas a conversa e os cartões seguem o tema */
 :global(html[data-modo="escuro"]) .mundo{--creme:#1B1915;--tinta:#F5F0E6;--vinho:#FBDB91;--mesa:#0F0E0C;--campo:#1B1915;--borda:#3B362C;--suave:#C9C1AE;--sobre:#0F0E0C;--faixa:#3B362C;color-scheme:dark}
-:global(html[data-modo="escuro"]) .mundo .capa,:global(html[data-modo="escuro"]) .mundo .lombadas{filter:drop-shadow(1px 3px 2px #0009)}
+:global(html[data-modo="escuro"]) .mundo .capa{filter:drop-shadow(1px 3px 2px #0009)}
 
 /* modo escuro: o painel de conversa */
 :global(html[data-modo="escuro"]) .mesa { --chat-papel: #1B1915; --chat-branco: #1B1915; --chat-tinta: #F5F0E6; --chat-cinza: #C9C1AE; --chat-linha: #3B362C; --vinho: #FBDB91; box-shadow: 0 -12px 36px #0006, 0 -1px 0 #3B362C; }
@@ -362,7 +320,6 @@
 .conversa{display:grid;gap:6px;min-width:0}
 .minhaFala{justify-self:end;max-width:75%;padding:6px 12px;border-radius:16px 16px 4px 16px;background:var(--vinho);color:#fffefa;font:600 13px/1.35 var(--font-sans)}
 .falaDoGato{display:flex;align-items:flex-end;gap:7px;min-width:0}
-.rostinho{flex:none;width:28px;height:28px;border-radius:50%;background:#8e1b36 url(/biblioteca/sala-mobile-granulada-ouvindo.webp) -83px -133px/330px no-repeat;box-shadow:0 0 0 2px #fffefa}
 .mesa .falaMesa .falaDoGato .fala{flex:1;min-width:0;background:#fffefa;border:1px solid #e6e1d6;border-radius:16px 16px 16px 4px;padding:8px 12px}
 .mesa .falaMesa .falaDoGato .fala .pergunta{font:600 15px/1.3 var(--font-sans);letter-spacing:-.01em}
 .mesa .falaMesa .falaDoGato .fala .reacao{font-size:12.5px;line-height:1.35}
@@ -383,25 +340,6 @@
 :global(html[data-modo="escuro"]) .rostinho{box-shadow:0 0 0 2px #3B362C}
 :global(html[data-modo="escuro"]) .mesa .opcoes .opcao, :global(html[data-modo="escuro"]) .mesa .opcoes[data-muitas="sim"] .opcao{background:transparent;border-color:var(--vinho);color:var(--vinho)}
 
-/* Celular: a biblioteca rosa. A arte é em pé (2:3) e entra recortada no quadrado, mostrando o gato e a estante.
-   Com o gato pensando, a estante já está cheia; para buscar e mostrar os achados, entra a arte com os vãos. */
-@media(max-width: 1023.98px){
-  .arte{object-fit:cover;object-position:50% 58.6%}
-  .mundo[data-fase="achados"] .arte{opacity:0}
-  .mundo[data-fase="achados"] .arte[data-pose="buscando"]{opacity:1}
-  .capa,.lombadas{width:6.9%}
-  /* com o gato pensando a estante pintada já está cheia: nada por cima dela até ele ir buscar */
-  .mundo:not([data-fase="achados"]) .palco:not([data-procurando="sim"]) :is(.lombadas,.capa){display:none}
-  .olhos[data-tamanho="celular"]{visibility:hidden}
-  .chuva{display:none}
-  .objeto[data-objeto="gato"]{left:16%;top:39%;width:22%;height:36%}
-  .objeto[data-objeto="luz"]{left:16%;top:24%;width:19%;height:13%}
-  .objeto[data-objeto="janela"],.objeto[data-objeto="globo"],.objeto[data-objeto="xicara"],.objeto[data-objeto="estrela"]{display:none}
-  .penumbra{background:radial-gradient(circle at 26% 31%,#2a0d2a35 0,#12051ad9 40%)}
-  .rostinho{background:#8e1b36 url(/biblioteca/sala-rosa-pensando.webp) -39px -122px/180px auto no-repeat}
-}
-
-
 /* Livreiro imersivo: o cenário preenche a área disponível sem deformar a arte.
    O palco usa a proporção da imagem original; as capas permanecem ancoradas nela. */
 .mundo{position:fixed;inset:0;z-index:30;width:100%;height:100dvh;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;overflow:hidden;overscroll-behavior:none;background:#7b2939}
@@ -411,8 +349,6 @@
 .arte{width:100%;height:100%;object-fit:fill;object-position:center}
 .capa,.lombadas{width:11.8%;animation:none;transition:none;transform:none}
 .mundo[data-fase="achados"] .capa[aria-pressed="true"]{transform:none;outline-offset:1px}
-.objeto[data-objeto="gato"]{left:16%;top:45.5%;height:24%}
-.objeto[data-objeto="luz"]{left:16%;top:35.5%;height:8.7%}
 .topo{top:calc(env(safe-area-inset-top,0px) + 8px);left:12px;right:12px}
 .reabrir,.mundo[data-fase="achados"] .reabrir{bottom:calc(env(safe-area-inset-bottom,0px) + 18px)}
 
@@ -462,13 +398,13 @@
 @media(min-width:1024px){
   .mundo:not([data-fechada="sim"]),.mundo[data-fase="achados"]:not([data-fechada="sim"]){--painel:clamp(370px,33vw,480px);grid-template-columns:minmax(0,1fr) var(--painel);grid-template-rows:minmax(0,1fr)}
   .mundo[data-fechada="sim"] .cenario{grid-area:1/1}
+  /* a arte nunca perde o gato nem os vãos: cresce até cortar no máximo 14% da largura; se sobrar altura, o céu continua */
+  .mundo .cenario{background:#f0618f}
   .mundo .palco,.mundo[data-fase="achados"]:not([data-fechada="sim"]) .palco{
-    --largura-palco:max(100cqw,calc(100cqh * 1672 / 941));width:var(--largura-palco);height:calc(var(--largura-palco) * 941 / 1672);aspect-ratio:auto;left:calc((100cqw - var(--largura-palco)) * .56);top:calc((100cqh - var(--largura-palco) * 941 / 1672) * .6);transform:none
+    --l:min(max(100cqw,calc(100cqh * 1200 / 788)),calc(100cqw / .86));--a:calc(var(--l) * 788 / 1200);width:var(--l);height:var(--a);aspect-ratio:auto;left:max(calc(var(--l) * -.02),calc((100cqw - var(--l)) / 2));top:max(calc(100cqh - var(--a)),calc((100cqh - var(--a)) * .6));transform:none
   }
-  .mundo .capa,.mundo[data-fase="achados"] .capa{width:5.8%}
-  .mundo .lombadas{width:5.8%}
-  .mundo .objeto[data-objeto="gato"]{left:24%;top:45%;width:11%;height:34%}
-  .mundo .objeto[data-objeto="luz"]{left:52%;top:3%;width:12.5%;height:12%}
+  .mundo .arte{-webkit-mask-image:linear-gradient(#0000,#000 9%);mask-image:linear-gradient(#0000,#000 9%)}
+  .mundo .capa,.mundo[data-fase="achados"] .capa{width:5.9%}
   .mundo:not([data-fechada="sim"]) .mesa,.mundo[data-fase="achados"]:not([data-fechada="sim"]) .mesa,.mundo[data-fase="pergunta"]:not([data-fechada="sim"]) .mesa{grid-area:1/2;inset:auto;height:100%;max-height:none;width:100%;border-radius:0;padding:0}
   .mundo .mesa .conteudoMesa{padding:22px 20px 12px}
   .mundo .mesa .escrever,.mundo[data-fase="achados"] .mesa .escrever{padding:14px 20px 20px}
@@ -489,3 +425,16 @@
 :global(html[data-modo="escuro"]) .mundo .mesa .escrever button,:global(html[data-modo="escuro"]) .mundo .mesa .acoes button{background:var(--vinho);color:#39212c}
 :global(html[data-modo="escuro"]) .mundo .mesa .opcao[data-estourada="sim"]{background:var(--vinho);color:#39212c}
 :global(html[data-modo="escuro"]) .mundo .mesa .minhaFala{color:#39212c}
+
+/* a sala: o que dá para tocar (o gato e o abajur) e o rostinho na conversa */
+.objeto[data-objeto="gato"]{left:9%;top:46%;width:28%;height:27%}
+.objeto[data-objeto="luz"]{left:17%;top:36%;width:18%;height:9%}
+.rostinho{background:#f27ba0 url(/biblioteca/v2/rostinho.webp) center/cover no-repeat}
+@media(min-width:1024px){
+  .objeto[data-objeto="gato"]{left:8%;top:47%;width:19%;height:30%}
+  .objeto[data-objeto="luz"]{left:12%;top:32%;width:11%;height:12%}
+  .penumbra{background:radial-gradient(circle at 18% 41%,#2a0d2a26 0,#12051ad9 34%)}
+}
+@media(max-width: 1023.98px) and (orientation:landscape) and (max-height:550px){
+  .mundo .palco{top:0;height:133cqh;width:88.7cqh;left:calc((100cqw - 88.7cqh) / 2)}
+}
