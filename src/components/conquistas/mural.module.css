@@ -1,5 +1,5 @@
-.trancado { background: url("/selos/v1/trancado.webp") center / contain no-repeat; }
-:global(html[data-modo="escuro"]) .trancado { background-image: url("/selos/v1/trancado-cinza.webp"); opacity: .22; }
+.trancado { background: url("/selos/v2/trancado.webp") center / contain no-repeat; }
+:global(html[data-modo="escuro"]) .trancado { background-image: url("/selos/v2/trancado-cinza.webp"); opacity: .22; }
 
 /* o azulejo novo chega de cima e gruda no lugar */
 .cola { animation: cola 480ms cubic-bezier(.2, 1.3, .4, 1) backwards; }

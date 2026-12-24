@@ -1,6 +1,6 @@
 import Link from "next/link";
-import Image from "next/image";
 import { FundoDaTela } from "@/components/FundoDaTela";
+import { GatoOlhar } from "@/components/GatoOlhar";
 
 /** Primeira tela: boas-vindas, com os caminhos para criar conta ou entrar. */
 export default function BoasVindasPage() {
@@ -12,7 +12,7 @@ export default function BoasVindasPage() {
           <span role="img" aria-label="bookside" className="block aspect-[190/44] w-[190px] bg-manteiga" style={{ mask: "url(/brand/wordmark-creme.png) center / contain no-repeat", WebkitMask: "url(/brand/wordmark-creme.png) center / contain no-repeat" }} />
         </div>
         <div className="flex shrink-0 items-center justify-center lg:col-start-2 lg:row-start-2">
-          <Image src="/brand/gato-livros-coloridos.webp" alt="Gatinho sobre uma pilha de livros coloridos" width={768} height={702} unoptimized className="h-auto w-[clamp(155px,34dvh,280px)] max-w-full lg:w-[420px]" />
+          <GatoOlhar alt="Gatinho sobre uma pilha de livros coloridos" className="w-[clamp(155px,34dvh,280px)] max-w-full lg:w-[420px]" />
         </div>
         <div className="w-full self-center lg:col-start-1 lg:row-start-2 lg:max-w-[460px]">
         <h1 className="font-revista text-center !text-[38px] !leading-[1.1] text-creme lg:text-left lg:!text-[clamp(48px,5vw,72px)]">

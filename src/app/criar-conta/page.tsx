@@ -1,5 +1,6 @@
 "use client";
 
+import { GatoOlhar } from "@/components/GatoOlhar";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
@@ -52,8 +53,7 @@ export default function CriarContaPage() {
   return (
     <ContaShell
       voltar={{ href: "/entrar", rotulo: "início" }}
-      arteSrc="/brand/gato-livros-coloridos.webp"
-      arteTamanho={112}
+      arte={<GatoOlhar largura={112} />}
       titulo="crie a sua *conta*."
       descricao={supabase ? "leva um minuto. depois a gente arruma a sua estante." : "o Supabase está indisponível. neste modo, o perfil fica salvo apenas neste navegador."}
     >
