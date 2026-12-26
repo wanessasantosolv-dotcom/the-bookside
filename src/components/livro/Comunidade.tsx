@@ -167,6 +167,7 @@ const verbo: Record<string, string> = {
   quero: "quer ler",
   pausado: "pausou",
   abandonado: "abandonou",
+  tenho: "tem em casa",
 };
 
 export function NaSuaRede({ c }: { c: Comunidade }) {

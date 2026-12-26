@@ -16,7 +16,7 @@ import { minhasReviewsDoClube, reviewDoLivro, reviewsParaTrazer, semFichaNaEstan
 import { tituloLimpo } from "@/lib/titulo-limpo";
 
 type Item = { id: string; titulo: string; autor: string; capa?: string; paginas?: number; genero?: string };
-const NOMES: Record<NonNullable<LivroSalvo["status"]>, string> = { lido: "lido", lendo: "lendo", quero: "quero ler", pausado: "pausado", abandonado: "abandonado" };
+const NOMES: Record<NonNullable<LivroSalvo["status"]>, string> = { lido: "lido", lendo: "lendo", quero: "quero ler", pausado: "pausado", abandonado: "abandonado", tenho: "em meus livros" };
 
 /** Escrever uma review: escolhe o livro e o app já diz se está na estante ou se foi avaliado no clube. */
 export default function EscolherLivroParaAvaliar() {

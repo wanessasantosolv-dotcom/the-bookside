@@ -51,6 +51,9 @@ export function PerguntaReleitura({ onReler, onCorrigir, onFechar, planejada = f
   );
 }
 
+/** dá para ficar só com o exemplar: está em quero ler e nunca foi lido */
+export const podeSoTer = (l: LivroSalvo) => l.status === "quero" && !l.soNaLista && !l.lidoEm && !l.releituras?.length;
+
 /** o que desfaz um "lido" marcado por engano, sem criar releitura */
 export const correcaoDeLido = (l: LivroSalvo): Partial<LivroSalvo> => ({ releituras: l.releituras ?? [], lidoEm: undefined, lidoSoAno: undefined, lidoSoMes: undefined });
 
@@ -109,7 +112,13 @@ export function useAcoesDoLivro() {
         nome: fav ? "tirar dos favoritos" : "favoritar",
         onClick: () => editarLivro(base(l), { amei: !fav, ...(l.soNaLista ? { status: l.status ?? "quero" } : {}) }),
       },
-      ...(!l.soNaLista && !l.emprestado ? [{ tipo: "botao" as const, nome: l.possuido ? "desmarcar como meu exemplar" : "marcar como meu exemplar", onClick: () => editarLivro(base(l), { possuido: !l.possuido }) }] : []),
+      ...(!l.emprestado ? [{
+        tipo: "botao" as const,
+        nome: l.possuido ? "desmarcar como meu exemplar" : "marcar como meu exemplar",
+        // sem o exemplar, um livro que está só em "meus livros" não teria onde ficar: sai da biblioteca, com confirmação
+        onClick: () => (statusDe(l) === "tenho" ? setRemovendo(l) : editarLivro(base(l), l.soNaLista ? { status: "tenho", paginas: l.paginas } : { possuido: !l.possuido })),
+      }] : []),
+      ...(podeSoTer(l) ? [{ tipo: "botao" as const, nome: "deixar só como meu exemplar", onClick: () => editarLivro(base(l), { status: "tenho" }) }] : []),
       { tipo: "botao", nome: "remover da biblioteca", perigo: true, onClick: () => setRemovendo(l) },
     ];
   };

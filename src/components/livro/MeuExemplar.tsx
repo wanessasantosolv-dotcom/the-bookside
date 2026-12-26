@@ -15,9 +15,12 @@ const bonita = (iso: string) => {
 /** "tenho este livro" e "emprestei para…": alimentam as estantes "meus livros" e "emprestados". */
 export function MeuExemplar({
   livro,
+  fora = false,
   onMudar,
 }: {
   livro: LivroSalvo;
+  /** o livro não está em nenhuma lista de leitura */
+  fora?: boolean;
   onMudar: (d: Partial<LivroSalvo>) => void;
 }) {
   const [emprestando, setEmprestando] = useState(false);
@@ -32,7 +35,7 @@ export function MeuExemplar({
         <div>
           <h2 className="font-display text-[18px] leading-tight">meu exemplar</h2>
           <p className="mt-0.5 text-[12px] text-tinta-suave">
-            {emp ? `emprestado para ${emp.para} desde ${bonita(emp.em)}` : tenho ? "está na sua casa" : "você tem este livro?"}
+            {emp ? `emprestado para ${emp.para} desde ${bonita(emp.em)}` : tenho ? (fora ? "está em meus livros, sem lista de leitura" : "está na sua casa") : fora ? "tem este livro? dá para guardar sem pôr em quero ler" : "você tem este livro?"}
           </p>
         </div>
         <button

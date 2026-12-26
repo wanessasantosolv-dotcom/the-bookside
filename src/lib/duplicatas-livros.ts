@@ -31,6 +31,8 @@ const camposPessoais = [
   "personagem", "recomendaria", "releria", "citacao", "classificacao",
 ] as const satisfies readonly (keyof LivroSalvo)[];
 
+const semLeitura = (l: LivroSalvo) => l.status === "quero" || l.status === "tenho";
+
 /** Se as fichas discordam, preserva ambas para revisão da leitora. */
 export function unirFichas(primeiro: LivroSalvo, segundo: LivroSalvo): LivroSalvo | undefined {
   if (edicoesDiferentes(primeiro, segundo) || !chave(primeiro) || chave(primeiro) !== chave(segundo) || primeiro.id === segundo.id) return;
@@ -39,13 +41,13 @@ export function unirFichas(primeiro: LivroSalvo, segundo: LivroSalvo): LivroSalv
     && JSON.stringify(primeiro[campo]) !== JSON.stringify(segundo[campo]))) return;
   if (primeiro.lidoEm && segundo.lidoEm && (!!primeiro.lidoSoAno !== !!segundo.lidoSoAno || !!primeiro.lidoSoMes !== !!segundo.lidoSoMes)) return;
   if (primeiro.status && segundo.status && primeiro.status !== segundo.status
-    && primeiro.status !== "quero" && segundo.status !== "quero") return;
+    && !semLeitura(primeiro) && !semLeitura(segundo)) return;
   if (primeiro.capaEscolhida && segundo.capaEscolhida && primeiro.capa !== segundo.capa) return;
   const principal = Object.fromEntries(Object.entries(primeiro).filter(([, valor]) => preenchido(valor))) as LivroSalvo;
   return {
     ...segundo,
     ...principal,
-    status: primeiro.status === "quero" ? segundo.status ?? primeiro.status : primeiro.status ?? segundo.status,
+    status: primeiro.status === "tenho" || (primeiro.status === "quero" && segundo.status !== "tenho") ? segundo.status ?? primeiro.status : primeiro.status ?? segundo.status,
     capa: segundo.capaEscolhida ? segundo.capa : primeiro.capa || segundo.capa,
     capaEscolhida: primeiro.capaEscolhida || segundo.capaEscolhida,
     amei: primeiro.amei || segundo.amei,

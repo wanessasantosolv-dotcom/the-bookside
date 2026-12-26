@@ -7,7 +7,7 @@ import type { FormatoLivro, NotasDetalhe, Reacao } from "@/lib/perfil-store";
  * "título - 14/04 ★★★½") ou de um arquivo .json com fichas completas.
  */
 /** a estante de origem (Goodreads: read, to-read, currently-reading, did-not-finish) */
-export type EstanteImport = "lido" | "quero" | "lendo" | "abandonado";
+export type EstanteImport = "lido" | "quero" | "lendo" | "abandonado" | "tenho";
 
 export type ItemImport = {
   titulo: string;

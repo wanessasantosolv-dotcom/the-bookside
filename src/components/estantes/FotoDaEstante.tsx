@@ -142,7 +142,7 @@ function Lendo({ foto, cancelar }: { foto: string; cancelar: () => void }) {
   );
 }
 
-const ESTANTE: [EstanteImport, string][] = [["quero", "quero ler"], ["lido", "lido"], ["lendo", "lendo"]];
+const ESTANTE: [EstanteImport, string][] = [["quero", "quero ler"], ["lido", "lido"], ["lendo", "lendo"], ["tenho", "só tenho"]];
 
 function Cartao({ a, repetido }: { a: Achado; repetido: boolean }) {
   const [trocando, setTrocando] = useState(false);
@@ -235,7 +235,7 @@ function Cartao({ a, repetido }: { a: Achado; repetido: boolean }) {
               <button type="button" onClick={usarDigitado} className="mt-1 min-h-10 text-[13px] font-semibold text-bordo">usar o nome que digitei</button>
             </div>
           ) : null}
-          <div role="radiogroup" aria-label="estante" className="mt-2 grid grid-cols-3 gap-1 rounded-[12px] bg-papel p-1">
+          <div role="radiogroup" aria-label="estante" className="mt-2 grid grid-cols-4 gap-1 rounded-[12px] bg-papel p-1">
             {ESTANTE.map(([id, nome]) => (
               <button key={id} type="button" role="radio" aria-checked={a.estante === id} onClick={() => mudar(a.chave, { estante: id })} className={`min-h-10 rounded-[9px] text-[13px] ${a.estante === id ? "bg-bordo font-semibold text-creme" : "text-cinza"}`}>
                 {nome}
@@ -298,7 +298,9 @@ export function FotoDaEstante({ aoLer, voltar }: { aoLer: (itens: ItemImport[], 
   }
 
   const marcados = achados.filter((a) => a.marcado);
-  const todosLidos = marcados.length > 0 && marcados.every((a) => a.estante === "lido");
+  // o atalho passa por: lidos, só tenho, quero ler
+  const todosEm = (e: EstanteImport) => marcados.length > 0 && marcados.every((a) => a.estante === e);
+  const [seguinte, rotuloSeguinte]: [EstanteImport, string] = todosEm("lido") ? ["tenho", "marcar todos como só tenho"] : todosEm("tenho") ? ["quero", "marcar todos como quero ler"] : ["lido", "marcar todos como lidos"];
   const privacidade = <p className="mt-4 text-[12px] leading-snug text-cinza">A foto é enviada à IA do Google ou da Groq para ler os títulos, e o Google pode usá-la para melhorar os serviços dele. Enquadre só os livros. O Bookside não guarda a foto.</p>;
   const alerta = aviso ? <p role="alert" className="mt-3 rounded-[12px] bg-creme-quente p-3 text-[13px] font-semibold text-erro shadow-[0_0_0_1px_var(--color-linha)]">{aviso}</p> : null;
 
@@ -347,7 +349,7 @@ export function FotoDaEstante({ aoLer, voltar }: { aoLer: (itens: ItemImport[], 
           <h1 className="mt-3 font-revista text-[32px] leading-none text-ameixa tabular-nums">{achados.length} {achados.length === 1 ? "livro" : "livros"}</h1>
           <p className="mt-1.5 text-[14px] text-cinza">Confira o que foi lido: desmarque o que veio errado, corrija o nome e escolha a estante.</p>
           <div className="mt-2 flex flex-wrap items-center justify-between gap-x-3">
-            <button type="button" onClick={() => marcados.forEach((a) => mudar(a.chave, { estante: todosLidos ? "quero" : "lido" }))} className="min-h-11 text-[13px] font-semibold text-bordo">{todosLidos ? "marcar todos como quero ler" : "marcar todos como lidos"}</button>
+            <button type="button" onClick={() => marcados.forEach((a) => mudar(a.chave, { estante: seguinte }))} className="min-h-11 text-[13px] font-semibold text-bordo">{rotuloSeguinte}</button>
             <button type="button" onClick={limparFoto} className="min-h-11 text-[13px] text-cinza">começar de novo</button>
           </div>
           <ul className="space-y-2">

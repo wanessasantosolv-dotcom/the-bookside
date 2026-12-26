@@ -47,7 +47,7 @@ function Ic({ d, tamanho = 20 }: { d: string; tamanho?: number }) {
   );
 }
 
-const CONTAGEM: Record<EstanteImport, [string, string]> = { lido: ["lido", "lidos"], quero: ["quero ler", "quero ler"], lendo: ["lendo", "lendo"], abandonado: ["abandonado", "abandonados"] };
+const CONTAGEM: Record<EstanteImport, [string, string]> = { lido: ["lido", "lidos"], quero: ["quero ler", "quero ler"], lendo: ["lendo", "lendo"], abandonado: ["abandonado", "abandonados"], tenho: ["só tenho", "só tenho"] };
 
 const cartao = "rounded-[16px] bg-creme-quente shadow-[0_0_0_1px_var(--color-linha)]";
 const botao = "inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-bordo px-6 text-[15px] font-semibold text-creme hover:bg-bordo-suave disabled:opacity-40 sm:w-auto";
@@ -209,7 +209,7 @@ function Escolher({ aoLer, naFoto }: { aoLer: (itens: ItemImport[], arquivo: str
 function Resumo({ itens, arquivo, origem, voltar }: { itens: ItemImport[]; arquivo: string; origem: string; voltar: () => void }) {
   const livros = usePerfil((s) => s.livros);
   const iniciar = useImportacao((s) => s.iniciar);
-  const [incluir, setIncluir] = useState<Record<EstanteImport, boolean>>({ lido: true, quero: true, lendo: true, abandonado: true });
+  const [incluir, setIncluir] = useState<Record<EstanteImport, boolean>>({ lido: true, quero: true, lendo: true, abandonado: true, tenho: true });
   const [duplicados, setDuplicados] = useState<"manter" | "atualizar">("manter");
 
   // o mesmo livro duas vezes no arquivo vira um só
@@ -219,7 +219,7 @@ function Resumo({ itens, arquivo, origem, voltar }: { itens: ItemImport[]; arqui
     return [...m.values()];
   }, [itens]);
   const porEstante = useMemo(() => {
-    const c: Record<EstanteImport, number> = { lido: 0, quero: 0, lendo: 0, abandonado: 0 };
+    const c: Record<EstanteImport, number> = { lido: 0, quero: 0, lendo: 0, abandonado: 0, tenho: 0 };
     for (const i of unicos) c[estanteDe(i)]++;
     return c;
   }, [unicos]);
@@ -318,7 +318,7 @@ function Revisar({ x }: { x: ItemFila }) {
     setBuscando(false);
     setBuscou(true);
   }
-  const estante = { lido: "Lido", quero: "Quero ler", lendo: "Lendo", abandonado: "Abandonado" }[estanteDe(x.item)];
+  const estante = { lido: "Lido", quero: "Quero ler", lendo: "Lendo", abandonado: "Abandonado", tenho: "Só tenho" }[estanteDe(x.item)];
   return (
     <li className={`p-4 ${cartao}`}>
       <div className="flex gap-3">
@@ -406,7 +406,7 @@ function Andamento() {
   const interromper = useImportacao((s) => s.interromper);
   const retomar = useImportacao((s) => s.retomar);
   const porEstante = useMemo(() => {
-    const c: Record<EstanteImport, number> = { lido: 0, quero: 0, lendo: 0, abandonado: 0 };
+    const c: Record<EstanteImport, number> = { lido: 0, quero: 0, lendo: 0, abandonado: 0, tenho: 0 };
     for (const x of imp.itens) if (x.estado === "importado") c[estanteDe(x.item)]++;
     return c;
   }, [imp.itens]);
@@ -485,7 +485,7 @@ function Andamento() {
 
 
 /** cores de cada estante no anel do fim da importação */
-const COR_ESTANTE: Record<EstanteImport, string> = { lido: "#711427", quero: "#ECAABB", lendo: "#8297D1", abandonado: "#C17F41" };
+const COR_ESTANTE: Record<EstanteImport, string> = { lido: "#711427", quero: "#ECAABB", lendo: "#8297D1", abandonado: "#C17F41", tenho: "#8A5A3C" };
 
 /** o fim da importação: um anel com o que entrou em cada estante e fitas com o que ainda falta */
 function Concluida({ imp, r, porEstante, revisar, naoAchados, faltam, retomar, procurarDeNovo, desfazer }: {

@@ -122,6 +122,7 @@ const rotuloStatus: Record<string, string> = {
   lido: "lido",
   pausado: "pausado",
   abandonado: "abandonado",
+  tenho: "só tenho",
 };
 
 const redondo =
@@ -205,8 +206,9 @@ export function AcoesDoLivro({
         }
       >
         {(fechar) =>
-          (["quero", "lendo", "lido", "pausado", "abandonado"] as StatusLivro[])
-            .filter((s) => salvo || s === "quero" || s === "lendo" || s === "lido")
+          (["quero", "lendo", "lido", "pausado", "abandonado", "tenho"] as StatusLivro[])
+            // "só tenho" vale para quem ainda não começou o livro
+            .filter((s) => (s === "tenho" ? status === null || status === "tenho" || (status === "quero" && !releitura) : (salvo && status !== "tenho") || s === "quero" || s === "lendo" || s === "lido"))
             .map((s) => (
               <button
                 key={s}
@@ -217,6 +219,7 @@ export function AcoesDoLivro({
                   fechar();
                   onMarcar(s);
                   if (s !== status && (s === "quero" || s === "lendo")) avisar(`na estante: ${rotuloStatus[s].toLowerCase()}`);
+                  if (s !== status && s === "tenho") avisar("guardado em meus livros");
                 }}
                 className={itemMenu}
               >

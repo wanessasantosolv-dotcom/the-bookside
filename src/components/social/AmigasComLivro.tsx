@@ -7,7 +7,7 @@ import { estrelas } from "@/lib/estantes";
 import type { LivroSalvo } from "@/lib/perfil-store";
 import { amigasComLivro, nomeDe, useMeuId, type PessoaResumo } from "@/lib/social";
 
-const rotulo: Record<string, string> = { lido: "leu", lendo: "está lendo", quero: "quer ler" };
+const rotulo: Record<string, string> = { lido: "leu", lendo: "está lendo", quero: "quer ler", tenho: "tem em casa" };
 
 /** "entre seus amigos" na página do livro: quem você segue e tem este livro. */
 export function AmigasComLivro({ livroId }: { livroId: string }) {

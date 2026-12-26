@@ -102,7 +102,7 @@ function Ficha({ livro, salvo, vinculos, semClubes, contexto, terminou, voltar }
   const editarLivro = usePerfil((s) => s.editarLivro);
   const favoritos = usePerfil((s) => s.favoritos);
   // pausado, abandonado e releitura em andamento continuam assim; o resto entra como lido
-  const viraLido = !salvo || salvo.status === "quero" || ((salvo.status ?? "lendo") === "lendo" && terminou);
+  const viraLido = !salvo || salvo.status === "quero" || salvo.status === "tenho" || ((salvo.status ?? "lendo") === "lendo" && terminou);
   const parou = salvo?.status === "abandonado" || salvo?.status === "pausado";
   const [daEstante] = useState<ValoresDaFicha>(() => ({ ...doLivro(salvo ?? livro), favorito: !!livro.amei || favoritos.includes(livro.id) }));
   // sem a review do clube: a estante, com a data de hoje para quem acabou de terminar
@@ -301,7 +301,7 @@ function Avaliar({ livro }: { livro: LivroSalvo }) {
   const voltar = contexto ? `/clubes/${contexto.l.clube_id}/livro/${contexto.l.id}` : `/livro/${livro.id}`;
   const temFichaClube = vinculos?.some(x => x.ficha);
   const jaTemAlgo = !!(salvo?.nota || salvo?.sensacoes?.length || !semFichaNaEstante(salvo));
-  const precisaConfirmar = !salvo || salvo.status === "quero" || (salvo.status ?? "lendo") === "lendo";
+  const precisaConfirmar = !salvo || salvo.status === "quero" || salvo.status === "tenho" || (salvo.status ?? "lendo") === "lendo";
   const perguntar = !leu && precisaConfirmar && (!!contexto || !!temFichaClube || !jaTemAlgo);
   return <>
     <Cabecalho livro={livro} voltar={voltar} />

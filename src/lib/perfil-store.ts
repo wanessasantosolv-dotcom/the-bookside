@@ -21,7 +21,8 @@ import { armazenamentoPerfil } from "@/lib/perfil-storage";
 export type PadraoCapa = "linhas" | "bolinhas" | "ondas" | "estrelas" | "tema" | "solida" | `cor-${string}`;
 export type EscolhaEstante = "lendo" | "quero" | "vazia" | "importar";
 
-export type StatusLivro = "lendo" | "quero" | "lido" | "pausado" | "abandonado";
+/** "tenho": a pessoa tem o exemplar e não pôs em nenhuma lista de leitura; só aparece em "meus livros" */
+export type StatusLivro = "lendo" | "quero" | "lido" | "pausado" | "abandonado" | "tenho";
 /** a reação da ficha: o "veredito" do livro */
 export type Reacao = "favoritado" | "adorei" | "gostei" | "neutro" | "nao" | "abandonei";
 export type FormatoLivro = "fisico" | "ebook" | "audio";
@@ -508,6 +509,7 @@ export const usePerfil = create<Perfil & Acoes>()(
             ...(antigo && id !== base.id ? { idsAlternativos: [...new Set([...(antigo.idsAlternativos ?? []), ...(dados.idsAlternativos ?? []), base.id])].filter(a => a !== id) } : {}),
             atualizadoEm: new Date().toISOString(),
           };
+          if (dados.status === "tenho") novo.possuido = true;
           const ajuste = ajusteDeStatus(antigo, dados, novo.atualizadoEm!);
           perguntarSeTerminou(antigo, dados);
           Object.assign(novo, ajuste);

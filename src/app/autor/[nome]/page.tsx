@@ -25,6 +25,7 @@ const rotuloStatus: Record<string, string> = {
   quero: "quero ler",
   pausado: "pausado",
   abandonado: "abandonado",
+  tenho: "em meus livros",
 };
 
 /** "Maria José Silva" a partir de "maria josé silva" (para o título) */

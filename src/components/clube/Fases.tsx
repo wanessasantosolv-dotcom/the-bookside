@@ -1280,7 +1280,7 @@ export function FaseFechar() {
   );
 }
 
-const NOME_DO_STATUS: Record<StatusLivro, string> = { quero: "quero ler", lendo: "lendo", lido: "lidos", pausado: "pausados", abandonado: "abandonados" };
+const NOME_DO_STATUS: Record<StatusLivro, string> = { quero: "quero ler", lendo: "lendo", lido: "lidos", pausado: "pausados", abandonado: "abandonados", tenho: "meus livros" };
 
 /** O fim da rodada é coletivo; o registro na estante é uma escolha pessoal. */
 export function NotaPendente() {

@@ -310,7 +310,9 @@ export default function LivroPage() {
         ? { href: "/estantes/quero-ler", r: "quero ler" }
         : status === "lendo"
           ? { href: "/estantes/lendo", r: "lendo" }
-          : { href: "/estantes", r: "estantes" };
+          : status === "tenho"
+            ? { href: "/estantes/meus-livros", r: "meus livros" }
+            : { href: "/estantes", r: "estantes" };
 
   // a nota da comunidade (the bookside) para a linha de cima
   const notas = notasDoApp(comunidade);
@@ -321,7 +323,9 @@ export default function LivroPage() {
     if (!salvoAgora) return;
     if (
       !(await confirmar(
-        `tirar "${livro!.titulo}" da sua estante? a nota, a resenha e o progresso saem junto.`, { sim: "tirar da estante", perigo: true },
+        status === "tenho"
+          ? `tirar "${livro!.titulo}" de meus livros? ele não está em nenhuma outra lista, então sai da sua estante.`
+          : `tirar "${livro!.titulo}" da sua estante? a nota, a resenha e o progresso saem junto.`, { sim: "tirar da estante", perigo: true },
       ))
     )
       return;
@@ -500,7 +504,7 @@ export default function LivroPage() {
             <div className="lg:hidden">{acoes}</div>
             <MeuCapitulo
               livro={livro}
-              status={status}
+              status={status === "tenho" ? null : status}
               onMarcar={(s) => marcar(s)}
               onFormato={(formato) => editarLivro(base, { formato })}
               onPausar={() => marcar("pausado")}
@@ -520,7 +524,17 @@ export default function LivroPage() {
                 });
               }}
             />
-            {status !== null ? <><MeuExemplar livro={livro} onMudar={(d) => editarLivro(base, d)} /><DesafiosDoLivro id={livro.id} /></> : null}
+            <MeuExemplar
+              livro={livro}
+              fora={status === null || status === "tenho"}
+              onMudar={(d) => {
+                // fora das listas, ter o exemplar guarda o livro só em "meus livros"; deixar de ter tira da biblioteca
+                if (status === null) return editarLivro(base, { ...d, status: "tenho", paginas: livro.paginas });
+                if (status === "tenho" && d.possuido === false) return void tirarDaEstante();
+                editarLivro(base, d);
+              }}
+            />
+            {status !== null && status !== "tenho" ? <DesafiosDoLivro id={livro.id} /> : null}
           </div>
 
           {/* ───── linha 2: sobre a obra · nas suas margens ───── */}

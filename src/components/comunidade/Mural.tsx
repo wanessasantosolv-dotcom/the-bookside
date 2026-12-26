@@ -111,7 +111,15 @@ function Cartao({ a, pessoa, sigo = true, reacoes: iniciais, respostas: iniciais
             <span className="block truncate text-[11px] text-cinza">{a.livro.autor}</span>
             {nota ? (
               <span role="img" aria-label={`nota ${String(nota).replace(".", ",")} de 5`} className="mt-1 flex items-center gap-0.5 text-bordo">
-                {Array.from({ length: 5 }, (_, i) => <Estrela key={i} className={`size-3.5 ${i < Math.round(nota) ? "" : "opacity-20"}`} />)}
+                {Array.from({ length: 5 }, (_, i) => {
+                  const cheia = Math.max(0, Math.min(1, nota - i));
+                  return (
+                    <span key={i} className="relative block size-3.5 flex-none">
+                      <Estrela className="absolute inset-0 size-3.5 opacity-20" />
+                      {cheia ? <span className="absolute inset-0" style={{ clipPath: `inset(0 ${(1 - cheia) * 100}% 0 0)` }}><Estrela className="block size-3.5" /></span> : null}
+                    </span>
+                  );
+                })}
                 <span className="ml-1 text-[11px] font-bold">{String(nota).replace(".", ",")}</span>
               </span>
             ) : null}

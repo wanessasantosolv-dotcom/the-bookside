@@ -117,6 +117,7 @@ function Cadastro() {
                 ["quero", "quero ler ♡"],
                 ["lendo", "lendo"],
                 ["lido", "já li ✓"],
+                ...(voltaCadastro ? [] : [["tenho", "só tenho"]]),
               ] as [StatusLivro, string][]
             ).map(([s, r]) => (
               <button
@@ -132,7 +133,7 @@ function Cadastro() {
           </div>
         </fieldset>
 
-        {status !== "quero" ? (
+        {status !== "quero" && status !== "tenho" ? (
           <SeletorFormato valor={formato} onChange={setFormato} />
         ) : null}
 

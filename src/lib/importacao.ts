@@ -76,6 +76,7 @@ export const ESTANTES: { id: EstanteImport; nome: string }[] = [
   { id: "quero", nome: "Quero ler" },
   { id: "lendo", nome: "Lendo" },
   { id: "abandonado", nome: "Abandonados" },
+  { id: "tenho", nome: "Só tenho" },
 ];
 
 export const estanteDe = (i: ItemImport): EstanteImport => (i.reacao === "abandonei" ? "abandonado" : (i.estante ?? "lido"));
@@ -208,7 +209,7 @@ async function capaPara(item: ItemImport, certo: LivroBusca, opcoes: LivroBusca[
 
 // ───────── gravar na estante ─────────
 
-const status: Record<EstanteImport, StatusLivro> = { lido: "lido", quero: "quero", lendo: "lendo", abandonado: "abandonado" };
+const status: Record<EstanteImport, StatusLivro> = { lido: "lido", quero: "quero", lendo: "lendo", abandonado: "abandonado", tenho: "tenho" };
 const iso = (d?: string) => (d ? new Date(`${d}T12:00:00`).toISOString() : undefined);
 
 /**
@@ -244,7 +245,8 @@ export function gravarItem(item: ItemImport, achado: LivroBusca | undefined, dup
     // capa escolhida ou enviada na revisão: vale por cima da do catálogo e o app não troca sozinho
     perfil.editarLivro(capa ? { ...base, capa } : base, {
       ...(capa ? { capaEscolhida: true } : {}),
-      status: status[estante],
+      // "só tenho" não tira um livro da lista em que ele já está
+      ...(estante === "tenho" && existente ? { possuido: true } : { status: status[estante] }),
       ...(estante === "lido"
         ? {
             lidoEm: iso(item.lidoEm) ?? (item.lidoAno ? new Date(`${item.lidoAno}-01-01T12:00:00`).toISOString() : existente?.lidoEm),

@@ -34,6 +34,7 @@ export const NOME_STATUS: Record<StatusLivro, string> = {
   quero: "quero ler",
   pausado: "pausado",
   abandonado: "abandonado",
+  tenho: "só tenho",
 };
 
 /** cada estado de leitura com a sua cor (um pontinho ao lado do nome, nunca a cor sozinha) */
@@ -43,6 +44,7 @@ export const COR_STATUS: Record<StatusLivro, string> = {
   quero: "var(--color-descoberta)",
   pausado: "var(--color-citacao-tinta)",
   abandonado: "var(--color-cinza)",
+  tenho: "#8A5A3C",
 };
 export function PontoStatus({ l }: { l: LivroSalvo }) {
   return <span aria-hidden className="mr-1.5 inline-block size-[7px] rounded-full align-middle" style={{ background: l.soNaLista ? "var(--color-bege)" : COR_STATUS[statusDe(l)] }} />;

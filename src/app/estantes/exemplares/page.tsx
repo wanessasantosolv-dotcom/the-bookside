@@ -18,7 +18,7 @@ const Volta = <svg viewBox="0 0 24 24" className={ICONE} {...tra} aria-hidden><p
 type Passo = { icone: ReactNode; titulo: string; texto: ReactNode };
 
 const MARCAR: Passo[] = [
-  { icone: Casa, titulo: "na página do livro", texto: <>abra o livro e desça até <b className="text-ameixa">meu exemplar</b>. ligue a chavinha de “você tem este livro?”: pronto, ele está na sua casa.</> },
+  { icone: Casa, titulo: "na página do livro", texto: <>abra o livro e desça até <b className="text-ameixa">meu exemplar</b>. ligue a chavinha de “você tem este livro?”: pronto, ele está na sua casa. não precisa pôr em quero ler nem em outra lista.</> },
   { icone: Dedo, titulo: "direto na estante", texto: <>nas suas estantes, <b className="text-ameixa">aperte e segure a capa</b> e escolha “marcar como meu exemplar”. dá para marcar vários em sequência.</> },
 ];
 
