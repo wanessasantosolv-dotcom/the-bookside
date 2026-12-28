@@ -10,17 +10,17 @@ test("a abertura pertence ao layout raiz, não às páginas internas",()=>{
 });
 test("a saída depende da disponibilidade inicial e tem limite de espera",()=>{
  const s=ler("src/components/AberturaApp.tsx");
- assert.match(s,/const MAXIMO = 2800/);
+ assert.match(s,/const MAXIMO = 4200/);
  assert.match(s,/limite \|\| \(esperaMinima && hidratado && estado !== "carregando"\)/);
  assert.match(s,/if \(terminou\) return null/);
  assert.match(s,/prefers-reduced-motion/);
 });
 test("a animação usa a marca do app e respeita a acessibilidade",()=>{
  const css=ler("src/components/AberturaApp.module.css");
- assert.match(css,/wordmark-creme\.png/);
- assert.match(css,/simbolo-bordo\.png/);
+ assert.match(css,/wordmark-creme-base\.png/);
+ assert.match(css,/wordmark-creme-estrela\.png/);
  assert.match(css,/@media \(prefers-reduced-motion: reduce\)/);
- assert.match(css,/@keyframes virar/);
+ assert.match(css,/@keyframes brilhar/);
  assert.match(css,/visibility: hidden; pointer-events: none/);
  assert.match(ler("src/components/AberturaApp.tsx"),/role="status" aria-live="polite"/);
 });

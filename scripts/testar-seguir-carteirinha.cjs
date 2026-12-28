@@ -10,6 +10,12 @@ const root = path.resolve(__dirname, "..");
 const h = React.createElement;
 const vazio = () => null;
 const stubs = {
+  "@/lib/entrelinhas-store": { useEntrelinhas: f => f({ resultado: null }) },
+  "@/lib/titulo-limpo": { tituloLimpo: t => t },
+  "@/lib/perfil-store": { usePerfil: f => f({ atualizar: () => {} }) },
+  "@/components/marginalia/ResenhaProtegida": { ResenhaProtegida: vazio, ResumoProtegido: vazio },
+  "@/components/privacidade/QuemVe": { ControlesFinos: vazio, FolhaQuemVe: vazio, SelinhoQuemVe: vazio },
+  "@/lib/caderno": { anosDoCaderno: () => [], cadernoPublico: () => false },
   "@/lib/social": { useMeuId: () => "eu" },
   "@/components/Voltar": { Voltar: vazio },
   "@/components/Aparencia": { useModoEscuro: () => false },
@@ -20,7 +26,7 @@ const stubs = {
   "@/components/CapaAuto": { CapaAuto: vazio },
   "@/lib/cores": { corDoLivro: () => "#75132c" },
   "@/lib/numeros": { paginasDoLivro: l => l.paginas },
-  "@/lib/leituras": { leiturasConcluidas: ls => ls.filter(l => l.status === "lido") },
+  "@/lib/leituras": { leiturasConcluidas: ls => ls.filter(l => l.status === "lido"), livrosComConclusao: ls => ls.filter(l => l.status === "lido") },
   "@/lib/genero-seguro": { generosSeguros: xs => xs, generosValidosDoLivro: () => [] },
   "@/lib/generos": { generosDoCatalogo: () => [], generoGenerico: () => false },
   "@/lib/entrelinhas": { ehCarta: () => false },
@@ -38,11 +44,12 @@ function carregar(rel) {
   const localRequire = id => {
     if (id in stubs) return stubs[id];
     if (id.endsWith(".module.css")) return new Proxy({}, { get: (_, k) => k === "__esModule" ? false : String(k) });
+    if (id === "./CitacaoManual") return { CitacaoManual: vazio };
     if (id === "./Carteirinha") return carregar("src/components/perfil/Carteirinha.tsx");
     if (id === "@/lib/temas") return carregar("src/lib/temas.ts");
     if (id === "@/lib/carteirinha") return carregar("src/lib/carteirinha.ts");
     if (id === "@/components/ui/MenuSecoes") return carregar("src/components/ui/MenuSecoes.tsx");
-    if (id.startsWith("@/")) return {};
+    if (id.startsWith("@/")) return new Proxy({}, { get: (_, k) => k === "__esModule" ? false : vazio });
     return require(id);
   };
   new Function("require", "module", "exports", js)(localRequire, mod, mod.exports);

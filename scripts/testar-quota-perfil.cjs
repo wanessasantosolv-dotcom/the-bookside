@@ -15,7 +15,7 @@ const js = ts.transpileModule(fs.readFileSync("src/lib/perfil-storage.ts", "utf8
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || "/usr/bin/chromium", args: ["--no-sandbox"] });
   try {
     const page = await browser.newPage();
-    await page.addInitScript({ content: "var exports = {};\n" + js + "\nwindow.adapter = exports.armazenamentoPerfil;" });
+    await page.addInitScript({ content: "var exports = {};\n" + js + "\nwindow.adapter = exports.armazenamentoPerfil; window.modulo = exports;" });
     const url = "http://127.0.0.1:" + server.address().port;
     await page.goto(url);
     await page.evaluate(() => {
@@ -46,7 +46,7 @@ const js = ts.transpileModule(fs.readFileSync("src/lib/perfil-storage.ts", "utf8
       Object.defineProperty(window, "indexedDB", {get(){throw Error("bloqueado")}});
       window.adapter.setItem("bookside-perfil", JSON.stringify({state:{nome:"x".repeat(6*1024*1024)}}));
     });
-    await page.waitForFunction(() => exports.falhaArmazenamentoPerfil());
+    await page.waitForFunction(() => window.modulo.falhaArmazenamentoPerfil());
     assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem("bookside-perfil")).state.nome), "outra");
     console.log("OK: quota real, persistência após recarregar, isolamento de contas, preservação de dados e fallback bloqueado.");
   } finally { await browser.close(); server.close(); }
