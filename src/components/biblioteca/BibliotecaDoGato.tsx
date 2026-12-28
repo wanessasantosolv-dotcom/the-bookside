@@ -368,8 +368,8 @@ export function BibliotecaDoGato() {
   }
 
   /** pedido escrito: novo, ou complemento do que já está na tela */
-  function escrever() {
-    const frase = entrada.trim().slice(0, 300);
+  function escrever(texto = entrada) {
+    const frase = texto.trim().slice(0, 300);
     if (!frase) return;
     const local = lerPedido(frase);
     const complemento = /^(mais|menos|sem|mas|com|e|nada de|outro|outros)\s/i.test(frase) && pedido;
@@ -384,6 +384,18 @@ export function BibliotecaDoGato() {
       "Um momento. Deixa eu olhar.",
     );
   }
+
+  // pedido feito no explorar: já chega atendendo (e sai do endereço, para o voltar não repetir)
+  useEffect(() => {
+    const t = setTimeout(() => {
+      const frase = new URLSearchParams(window.location.search).get("pedido");
+      if (!frase) return;
+      window.history.replaceState(null, "", window.location.pathname);
+      escrever(frase);
+    }, 0);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- só na chegada
+  }, []);
 
   function mexer(objeto: "gato" | "luz") {
     if (estourada !== null) return;

@@ -1,7 +1,6 @@
 "use client";
 
 import { Carregamento } from "@/components/ui/EstadoVisual";
-import { Titulo } from "@/components/ui/Titulo";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { CapaLivro } from "@/components/CapaLivro";
@@ -38,180 +37,51 @@ export function TextoDoLivro({ livro, grande = false }: { livro: { id: string; t
 }
 
 
-/** a frase de cada clima: o título das seções fala do momento, e o nome do clima fica pequeno */
-export 
-/** fundo claro pede letra escura: mede a cor de verdade (muda no modo escuro) */
-const CLAROS = ["--color-meta", "--color-citacao", "--color-creme", "--color-manteiga", "--color-citrico"];
-const tintaPorNome = (cor: string) => (CLAROS.some((c) => cor.includes(c)) ? "#2b1420" : "#fbf8f2");
-
-function tintaMedida(cor: string): string {
-  if (typeof document === "undefined") return tintaPorNome(cor);
-  const el = document.createElement("span");
-  el.style.cssText = `position:absolute;visibility:hidden;background:${cor}`;
-  document.body.appendChild(el);
-  const rgb = getComputedStyle(el).backgroundColor.match(/[\d.]+/g)?.map(Number);
-  el.remove();
-  if (!rgb || rgb.length < 3) return tintaPorNome(cor);
-  const [r, g, b] = rgb.slice(0, 3).map((v) => { const x = v / 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; });
-  const luz = 0.2126 * r + 0.7152 * g + 0.0722 * b;
-  return luz > 0.3 ? "#2b1420" : "#fbf8f2";
-}
-
 /**
- * As cores dos cartões vêm da paleta da marca, em sequência que alterna claro e escuro e nunca repete
- * a cor do vizinho. São cores fixas: ficam iguais no modo claro e no escuro.
- */
-const CORES_CLIMA = ["#C9D58A", "#711427", "#99BFE4", "#F47861", "#2B3A6B", "#FBDB91", "#404B37", "#F5A5C6", "#C17F41", "#4B2A5E"];
-const corDoClima = (i: number) => CORES_CLIMA[i % CORES_CLIMA.length];
-
-/** a letra de cada cartão, remedida quando o app troca entre claro e escuro */
-function useTintas(cores: string[]) {
-  const chave = cores.join("|");
-  const [tintas, setTintas] = useState<Record<string, string>>({});
-  useEffect(() => {
-    const medir = () => setTintas(Object.fromEntries(chave.split("|").map((c) => [c, tintaMedida(c)])));
-    medir();
-    const o = new MutationObserver(medir);
-    o.observe(document.documentElement, { attributes: true, attributeFilter: ["data-modo", "class"] });
-    return () => o.disconnect();
-  }, [chave]);
-  return (cor: string) => tintas[cor] ?? tintaPorNome(cor);
-}
-
-/**
- * Escolher pelo clima: uma vitrine que se arrasta para o lado, um cartão por
- * clima, na cor dele e com três capas em leque. "ver os 10 livros" abre a lista
- * do clima ali embaixo; tocar numa capa abre o livro.
+ * Escolher pelo clima: os climas em etiquetas e, embaixo, as capas do escolhido
+ * numa fileira que se arrasta. "ver todos" abre a grade com os detalhes.
  */
 export function PeloClima({ explorar }: { explorar: (q: string) => void }) {
   const [semana] = useState(daSemana);
   const climas = useMemo(() => [semana, ...CURADORIAS.filter((c) => c.id !== semana.id)], [semana]);
   const [atual, setAtual] = useState(0);
-  const [limites, setLimites] = useState({ anterior: false, proxima: false });
   const [lista, setLista] = useState(false);
   const [aberto, setAberto] = useState<string | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
-  const trilho = useRef<HTMLUListElement>(null);
   const livros = usePerfil((s) => s.livros);
   const guardarLivro = usePerfil((s) => s.guardarLivro);
   const meus = useMemo(() => new Set(livros.map((l) => chaveTitulo(l.titulo))), [livros]);
   const daVez = useMemo(() => climas.map((c) => livrosDaCuradoria(c.sementes, meus)), [climas, meus]);
-  const tintaDe = useTintas(CORES_CLIMA);
   const clima = climas[atual];
   const itens = daVez[atual];
   const livro = itens.find((l) => l.id === aberto) ?? null;
 
-  // qual cartão está no meio da vitrine
-  useEffect(() => {
-    const el = trilho.current;
-    if (!el) return;
-    let t: ReturnType<typeof setTimeout>;
-    const medir = () => {
-      clearTimeout(t);
-      setLimites({ anterior: el.scrollLeft > 2, proxima: el.scrollLeft + el.clientWidth < el.scrollWidth - 2 });
-      if (window.matchMedia("(min-width: 1024px)").matches) return;
-      t = setTimeout(() => {
-        const meio = el.getBoundingClientRect().left + el.clientWidth / 2;
-        let melhor = 0;
-        let distancia = Infinity;
-        Array.from(el.children).forEach((filho, i) => {
-          const r = filho.getBoundingClientRect();
-          const d = Math.abs(r.left + r.width / 2 - meio);
-          if (d < distancia) {
-            distancia = d;
-            melhor = i;
-          }
-        });
-        setAtual((a) => {
-          if (a !== melhor) {
-            setAberto(null);
-            setLista(false);
-          }
-          return melhor;
-        });
-      }, 120);
-    };
-    medir();
-    el.addEventListener("scroll", medir, { passive: true });
-    const observer = new ResizeObserver(medir);
-    observer.observe(el);
-    return () => {
-      observer.disconnect();
-      clearTimeout(t);
-      el.removeEventListener("scroll", medir);
-    };
-  }, []);
-  const irPara = (i: number) => {
-    const el = trilho.current;
-    const alvo = el?.children[i] as HTMLElement | undefined;
-    if (!el || !alvo) return;
-    const suave = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
-    const r = alvo.getBoundingClientRect();
-    const desktop = window.matchMedia("(min-width: 1024px)").matches;
-    el.scrollTo({ left: el.scrollLeft + (r.left - el.getBoundingClientRect().left) - (desktop ? 0 : (el.clientWidth - r.width) / 2), behavior: suave });
-  };
-
-  const mover = (direcao: number) => {
-    const el = trilho.current;
-    if (!el) return;
-    const passo = (el.firstElementChild?.getBoundingClientRect().width ?? 320) + 12;
-    el.scrollBy({ left: direcao * passo, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-  };
-
   return (
     <section aria-labelledby="d-clima" className="min-w-0">
       <div className="flex items-center justify-between gap-3">
-        <Titulo id="d-clima">
-          escolha pelo <span className="font-revista font-normal text-bordo italic">clima</span>
-        </Titulo>
-        <div className="hidden gap-1 lg:flex">
-          <button type="button" aria-label="Climas anteriores" disabled={!limites.anterior} onClick={() => mover(-1)} className="grid size-8 place-items-center rounded-full border border-linha text-cinza disabled:opacity-30">‹</button>
-          <button type="button" aria-label="Próximos climas" disabled={!limites.proxima} onClick={() => mover(1)} className="grid size-8 place-items-center rounded-full border border-linha text-cinza disabled:opacity-30">›</button>
-        </div>
+        <h2 id="d-clima" className="text-[19px] font-bold text-ameixa">pelo clima</h2>
+        <button type="button" aria-expanded={lista} onClick={() => { setLista((v) => !v); setAberto(null); }} className="min-h-10 text-[13px] font-semibold text-bordo">
+          {lista ? "fechar" : "ver todos"}
+        </button>
       </div>
-      <ul ref={trilho} aria-label="Climas" className="-mx-5 mt-3 flex snap-x snap-mandatory gap-3 overflow-x-auto px-[7%] pb-1 [scrollbar-width:none] lg:mx-0 lg:px-0 [&::-webkit-scrollbar]:hidden">
-        {climas.map((c, i) => {
-          const fundoClima = corDoClima(i);
-          const tinta = tintaDe(fundoClima);
-          const tres = daVez[i].slice(0, 3);
-          return (
-            <li key={c.id} className="w-[86%] flex-none snap-center sm:w-[420px] lg:w-[calc((100%_-_24px)/3)] lg:min-w-[280px] lg:snap-start">
-              <div role="group" aria-label={c.nome} onClick={() => { irPara(i); if (window.matchMedia("(min-width: 1024px)").matches && i !== atual) { setAtual(i); setAberto(null); setLista(false); } }} className="relative flex h-[188px] cursor-pointer flex-col overflow-hidden rounded-[24px] p-4 lg:h-[174px] lg:rounded-xl lg:p-4" style={{ background: fundoClima, color: tinta }}>
-                <p className="text-[12px] opacity-85">{i === 0 ? "clima da semana" : `clima ${i + 1} de ${climas.length}`}</p>
-                <p className="mt-1 max-w-[56%] font-revista text-[23px] leading-[1.08] lg:text-[20px]">{c.nome.toLowerCase()}</p>
-                <p className="mt-2 line-clamp-3 max-w-[48%] text-[12px] leading-snug opacity-85 lg:line-clamp-2">{c.descricao}</p>
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    if (i !== atual) irPara(i);
-                    setAtual(i);
-                    setAberto(null);
-                    setLista((v) => (i === atual ? !v : true));
-                  }}
-                  aria-expanded={i === atual && lista}
-                  className="mt-auto w-fit shrink-0 rounded-pill px-4 py-2 text-[13px] font-semibold"
-                  style={{ background: tinta, color: tinta === "#2b1420" ? "#fbf8f2" : "#2b1420" }}
-                >
-                  {i === atual && lista ? "fechar a lista" : `ver os ${daVez[i].length} livros`}
-                </button>
-                <span aria-hidden className="pointer-events-none absolute right-3 bottom-4 flex items-end">
-                  {tres.map((l, k) => (
-                    <span key={l.id} className="block w-[56px] sm:w-[62px] lg:w-[49px]" style={{ marginLeft: k ? -20 : 0, transform: k === 1 ? "translateY(-9px)" : `rotate(${k ? 8 : -8}deg)`, zIndex: k === 1 ? 2 : 1 }}>
-                      <CapaLivro titulo={tituloLimpo(l.titulo)} capa={l.capa} cor={l.cor} carregarLogo={i < 2} className="!w-full" />
-                    </span>
-                  ))}
-                </span>
-              </div>
-            </li>
-          );
-        })}
-      </ul>
-      <div aria-hidden className="mt-3 flex justify-center gap-2 lg:hidden">
+      <div role="group" aria-label="Climas" className="-mx-5 flex gap-2 overflow-x-auto px-5 py-1 [scrollbar-width:none] lg:mx-0 lg:px-0 [&::-webkit-scrollbar]:hidden">
         {climas.map((c, i) => (
-          <span key={c.id} className={`h-1.5 rounded-full transition-all ${i === atual ? "w-4 bg-bordo" : "w-1.5 bg-linha"}`} />
+          <button key={c.id} type="button" aria-pressed={i === atual} onClick={() => { setAtual(i); setAberto(null); setAviso(null); }} className={`min-h-9 flex-none rounded-full border px-3.5 text-[13px] font-semibold ${i === atual ? "border-ameixa bg-ameixa text-creme" : "border-linha text-ameixa"}`}>
+            {c.nome.toLowerCase()}
+          </button>
         ))}
       </div>
+      {!lista ? (
+        <ul key={clima.id} aria-label={`Os livros de ${clima.nome.toLowerCase()}`} className="-mx-5 mt-2 flex gap-3 overflow-x-auto px-5 pb-1 [scrollbar-width:none] lg:mx-0 lg:px-0 [&::-webkit-scrollbar]:hidden">
+          {itens.map((l) => (
+            <li key={l.id} className="w-[96px] flex-none">
+              <Link href={`/livro/${l.id}`} prefetch={false} aria-label={tituloLimpo(l.titulo)} className="block aspect-[2/3] overflow-hidden rounded-[8px]">
+                <CapaLivro titulo={tituloLimpo(l.titulo)} capa={l.capa} cor={l.cor} className="!h-full !w-full" />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      ) : null}
       {lista ? (
         <div className="mt-4 animate-subir">
           <ul aria-label={`Os livros de ${clima.nome.toLowerCase()}`} className="grid grid-cols-4 gap-3 sm:grid-cols-5">

@@ -3,6 +3,7 @@
 import { ResenhaProtegida } from "@/components/marginalia/ResenhaProtegida";
 import { visiveis } from "@/lib/ocultos";
 import { Titulo } from "@/components/ui/Titulo";
+import { Estrela } from "@/components/cadastro/Arte";
 import { Conta } from "@/components/Conta";
 import Link from "next/link";
 import { CitacaoManual } from "./CitacaoManual";
@@ -216,14 +217,18 @@ function MetaDoAno({ livros, meta }: { livros: LivroSalvo[]; meta: number | null
   const pct = meta ? Math.min(100, (n / meta) * 100) : 0;
   const faltam = meta ? meta - n : 0;
   return (
-    <Link href={meta ? "/numeros" : "/perfil/editar"} className="inverso flex h-full items-center gap-4 rounded-2xl bg-bordo px-4 py-4 text-creme">
-      <span aria-hidden className="grid size-16 flex-none place-items-center rounded-full" style={{ background: `conic-gradient(#FBDB91 ${pct}%, rgba(255,255,255,0.18) 0)` }}>
-        <span className="grid size-12 place-items-center rounded-full bg-bordo font-display text-[22px] tabular-nums text-[#FBDB91]">{n}</span>
+    <Link href={meta ? "/numeros" : "/perfil/editar"} className="block min-w-0 py-2 text-[var(--acc)]">
+      <span className="flex items-baseline justify-between gap-3">
+        <span className="min-w-0 text-[16px]"><b className="text-[34px] leading-none font-bold tracking-[-.04em] tabular-nums">{n}</b> {n === 1 ? "livro" : "livros"} em {ano}</span>
+        <span className="flex-none text-[13px] text-[var(--suave)]">{!meta ? "definir meta ›" : faltam <= 0 ? "meta batida ✦" : `${faltam === 1 ? "falta 1" : `faltam ${faltam}`} de ${meta}`}</span>
       </span>
-      <span className="min-w-0">
-        <span className="block font-display text-[17px] leading-tight"><span className="sr-only">{n} </span>{meta ? `de ${meta} livros em ${ano}` : `${n === 1 ? "livro" : "livros"} em ${ano}`}</span>
-        <span className="mt-1 block text-[13px] opacity-80">{!meta ? "definir meta ›" : faltam <= 0 ? "meta batida ✦" : `${faltam === 1 ? "falta 1" : `faltam ${faltam}`} para a meta`}</span>
-      </span>
+      {meta ? (
+        // a estrela anda pela linha e chega à ponta quando a meta é batida
+        <span aria-hidden className="relative mt-3 mr-2 block h-[3px] rounded-full bg-[var(--linha)]">
+          <span className="block h-full rounded-full bg-[var(--acc)]" style={{ width: `${pct}%` }} />
+          <Estrela tamanho={18} cor="#e2b84a" style={{ position: "absolute", left: `${pct}%`, top: "50%", transform: "translate(-50%,-50%)" }} />
+        </span>
+      ) : null}
     </Link>
   );
 }

@@ -1,17 +1,35 @@
-import Link from "next/link";
+"use client";
 
-/** O convite no explorar: a ilustração do livreiro, com o chamado por cima. */
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+
+const ATALHOS = [
+  { nome: "chorar", pedido: "um livro para chorar", classe: "bg-[#F5A5C6] text-[#711427]" },
+  { nome: "rir", pedido: "um livro para rir", classe: "bg-[#FBDB91] text-[#711427]" },
+  { nome: "suspense", pedido: "um suspense", classe: "bg-[#711427] text-[#fbf8f2]" },
+];
+
+/** O livreiro no explorar: escrever o pedido, ou tocar num atalho. */
 export function ConviteLivreiro() {
+  const router = useRouter();
+  const [texto, setTexto] = useState("");
+  const pedir = (p: string) => router.push(p ? `/descobrir/biblioteca?pedido=${encodeURIComponent(p)}` : "/descobrir/biblioteca");
   return (
-    <Link href="/descobrir/biblioteca" className="group relative block aspect-[1468/720] overflow-hidden rounded-[16px] bg-[#c4573f] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#752638] sm:aspect-[1200/216]">
-      <picture>
-        <source media="(min-width: 640px)" srcSet="/biblioteca/v2/convite-computador.webp" />
-        <img src="/biblioteca/v2/convite-celular.webp" alt="" className="absolute inset-0 h-full w-full object-cover" />
-      </picture>
-      <span className="absolute right-2.5 bottom-2.5 rounded-2xl bg-[#fff6e6] px-4 py-2 text-[#4d1526] shadow-[0_4px_14px_#2a0b1540]">
-        <span className="block text-[16px] leading-tight font-semibold">Pergunte ao livreiro</span>
-        <span className="block text-[12px] text-[#7a4a4e]">diga o que quer sentir →</span>
-      </span>
-    </Link>
+    <section aria-label="Pergunte ao livreiro" className="min-w-0 rounded-[22px] bg-papel p-3.5 lg:max-w-[520px]">
+      <div className="flex items-center gap-2.5">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/biblioteca/v2/rostinho.webp" alt="" className="size-9 flex-none rounded-full" />
+        <h2 className="text-[16px] font-bold text-ameixa">o que vai ser hoje?</h2>
+      </div>
+      <form onSubmit={(e) => { e.preventDefault(); pedir(texto.trim()); }} className="mt-3 flex items-center gap-2 rounded-full bg-creme p-1.5 pl-4">
+        <input value={texto} onChange={(e) => setTexto(e.target.value)} maxLength={300} placeholder="escreva aqui…" aria-label="Seu pedido ao livreiro" className="min-w-0 flex-1 bg-transparent text-[16px] text-ameixa outline-none placeholder:text-cinza" />
+        <button type="submit" aria-label="Perguntar ao livreiro" className="grid size-10 flex-none place-items-center rounded-full bg-[#711427] text-[18px] font-bold text-[#fbf8f2]">→</button>
+      </form>
+      <div className="mt-2.5 flex flex-wrap gap-2">
+        {ATALHOS.map((a) => (
+          <button key={a.nome} type="button" onClick={() => pedir(a.pedido)} className={`min-h-9 rounded-full px-3.5 text-[13px] font-semibold ${a.classe}`}>{a.nome}</button>
+        ))}
+      </div>
+    </section>
   );
 }
