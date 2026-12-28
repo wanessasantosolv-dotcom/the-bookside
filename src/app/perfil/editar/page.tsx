@@ -556,23 +556,37 @@ function FolhaCitacao({ atual, mudar, fechar }: { atual: Rascunho["citacaoPerfil
   return (
     <Folha titulo="a" destaque="citação" fechar={fechar}>
       <p className="text-[13px] text-cinza">aparece no verso da sua carteirinha.</p>
+      {atual?.texto ? (
+        <figure className="mt-3 rounded-[20px] bg-bordo px-5 py-5 text-creme">
+          <span aria-hidden className="block font-revista text-[40px] leading-[.6] text-manteiga">“</span>
+          <blockquote className="mt-1 font-revista text-[19px] leading-[1.35] italic">{atual.texto}</blockquote>
+          {atual.autor || atual.livro ? <figcaption className="mt-3 text-[12px] opacity-80">{[atual.autor, atual.livro && tituloLimpo(atual.livro)].filter(Boolean).join(" · ")}</figcaption> : null}
+          <button type="button" onClick={() => mudar(null)} className="mt-3 min-h-9 text-[13px] font-semibold text-manteiga">tirar da carteirinha</button>
+        </figure>
+      ) : null}
       <CitacaoManual key={`${atual?.texto ?? ""}|${atual?.autor ?? ""}`} atual={atual} onSalvar={(c) => { mudar(c); fechar(); }} />
       {opcoes.length ? (
-        <ul className="mt-2 divide-y divide-linha">
-          {opcoes.slice(0, 80).map((o, i) => {
-            const on = atual?.texto === o.texto;
-            return (
-              <li key={i}>
-                <button type="button" aria-pressed={on} onClick={() => mudar(on ? null : o)} className="flex w-full items-start gap-3 py-3 text-left">
-                  <span className="min-w-0 flex-1"><span className="line-clamp-3 block text-[15px] text-ameixa">“{o.texto}”</span><span className="mt-1 block truncate text-[12px] text-cinza">{o.autor} · {tituloLimpo(o.livro)}</span></span>
-                  <span aria-hidden className={`mt-1 grid size-6 flex-none place-items-center rounded-full border text-[13px] ${on ? "border-bordo bg-bordo text-creme" : "border-linha text-transparent"}`}>✓</span>
-                </button>
-              </li>
-            );
-          })}
-        </ul>
+        <>
+          <p className="mt-5 mb-2 text-[12px] font-bold tracking-wide text-cinza uppercase">dos seus trechos</p>
+          <ul className="grid gap-2 pb-1">
+            {opcoes.slice(0, 80).map((o, i) => {
+              const on = atual?.texto === o.texto;
+              return (
+                <li key={i}>
+                  <button type="button" aria-pressed={on} onClick={() => mudar(on ? null : o)} className={`flex w-full items-start gap-3 rounded-[16px] border p-4 text-left transition-colors ${on ? "border-bordo bg-rosa-fundo" : "border-linha bg-creme"}`}>
+                    <span className="min-w-0 flex-1">
+                      <span className="line-clamp-4 block font-revista text-[16px] leading-[1.4] text-ameixa italic">“{o.texto}”</span>
+                      <span className="mt-2 block truncate text-[12px] text-cinza">{o.autor} · {tituloLimpo(o.livro)}</span>
+                    </span>
+                    <span aria-hidden className={`mt-0.5 grid size-6 flex-none place-items-center rounded-full border text-[13px] ${on ? "border-bordo bg-bordo text-creme" : "border-bege text-transparent"}`}>✓</span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </>
       ) : (
-        <p className="mt-3 text-[13.5px] leading-snug text-cinza">você ainda não guardou trechos. marque um trecho na ficha de um livro (ou importe os destaques do Kindle) e ele aparece aqui.</p>
+        <p className="mt-4 text-[13.5px] leading-snug text-cinza">você ainda não guardou trechos. marque um trecho na ficha de um livro (ou importe os destaques do Kindle) e ele aparece aqui.</p>
       )}
     </Folha>
   );
