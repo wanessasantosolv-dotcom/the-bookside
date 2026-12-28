@@ -66,7 +66,7 @@ const indicadores = (h: Historico) => [
 ].filter((x) => x.v !== "0");
 
 /** o conteúdo da frente; serve também de prévia ao escolher a cor */
-export function Frente({ p, escuro, sub, proprio, estatica, toque, historico, acao }: {
+export function Frente({ p, escuro, sub, proprio, estatica, toque, historico, acao, onCompartilhar }: {
   p: Pessoa;
   escuro: boolean;
   sub?: ReactNode;
@@ -76,6 +76,7 @@ export function Frente({ p, escuro, sub, proprio, estatica, toque, historico, ac
   historico?: Historico;
   /** ação da frente interativa, nunca da prévia estática */
   acao?: ReactNode;
+  onCompartilhar?: () => void;
 }) {
   const c = coresDaCarteirinha(p.tema, escuro);
   const cor = c.frente;
@@ -96,6 +97,11 @@ export function Frente({ p, escuro, sub, proprio, estatica, toque, historico, ac
       {toque ? (
         <span aria-hidden className={`pointer-events-none absolute top-3 right-3 flex h-8 items-center gap-2 rounded-full ${c.estrela && !p.capaImagem ? "bg-white/15" : "bg-black/45"} px-3 text-[13px] font-semibold text-white`}><IconeVirar tamanho={14} className="flex-none" />virar</span>
       ) : null}
+      {onCompartilhar && !estatica ? (
+        <button type="button" aria-label="compartilhar meu cartão" onClick={onCompartilhar} className={`absolute top-3 right-[92px] z-10 grid size-8 place-items-center rounded-full ${c.estrela && !p.capaImagem ? "bg-white/15" : "bg-black/45"} text-white after:absolute after:-inset-1.5`}>
+          <svg aria-hidden width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M12 15V4M8 8l4-4 4 4M5 12v8h14v-8" /></svg>
+        </button>
+      ) : null}
       <div className={estatica ? "pointer-events-none relative flex flex-none flex-col items-center px-5 pb-4 text-center [&_a]:pointer-events-auto" : `pointer-events-none relative flex-none ${styles.conteudoPerfil} ${temFavoritos ? styles.comFavoritos : ""} [&_a]:pointer-events-auto`}>
         <div className={estatica ? "flex w-full flex-col items-center" : styles.identidadeHistorico}>
           <div className={estatica ? "flex flex-col items-center" : styles.identidade}>
@@ -107,7 +113,7 @@ export function Frente({ p, escuro, sub, proprio, estatica, toque, historico, ac
               {temAcao ? <span data-acao-seguir-na-frente className="pointer-events-auto flex flex-none self-start" style={{ ["--acc" as string]: cor.acento, ["--papel" as string]: cor.fundo }}>{acao}</span> : null}
               <div className="text-[13px] opacity-80">{sub}</div>
               <div className="mt-2" style={{ color: cor.acento }}>
-                {p.frase ? <p className="font-revista text-[15px] leading-[1.3] break-words">{p.frase}</p> : proprio && !estatica && temFavoritos ? <Link href="/perfil/editar" className="inline-flex min-h-11 items-center text-[15px] font-semibold">escreva uma frase sua</Link> : null}
+                {p.frase ? <p className="font-revista text-[15px] leading-[1.3] break-words">{p.frase}</p> : proprio && !estatica && temFavoritos ? <Link href="/perfil/editar" className="inline-flex min-h-11 items-center gap-2 text-[15px] font-semibold"><svg aria-hidden width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" className="flex-none"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4" /></svg>escreva uma frase sua</Link> : null}
               </div>
             </div>
           </div>
@@ -147,7 +153,7 @@ export function Frente({ p, escuro, sub, proprio, estatica, toque, historico, ac
   );
 }
 
-export function Carteirinha({ p, escuro, proprio, sub, citacao, dados, historico, onCitacao, carta, acao }: {
+export function Carteirinha({ p, escuro, proprio, sub, citacao, dados, historico, onCitacao, carta, acao, onCompartilhar }: {
   p: Pessoa;
   escuro: boolean;
   proprio: boolean;
@@ -160,6 +166,8 @@ export function Carteirinha({ p, escuro, proprio, sub, citacao, dados, historico
   dados: { rotulo: string; valor: ReactNode }[];
   /** no seu perfil: escolher ou trocar a citação */
   onCitacao?: () => void;
+  /** no seu perfil: o ícone de compartilhar, ao lado do "virar" */
+  onCompartilhar?: () => void;
 }) {
   const [virada, setVirada] = useState(false);
   const verso = coresDaCarteirinha(p.tema, escuro).verso;
@@ -168,7 +176,7 @@ export function Carteirinha({ p, escuro, proprio, sub, citacao, dados, historico
     <section aria-label={`carteirinha de ${p.nome}`} className={styles.perfilContainer}>
       <div className={styles.cartao} data-virada={virada}>
         <div inert={virada} className={`grid ${styles.lado} ${styles.frente}`}>
-          <Frente p={p} escuro={escuro} sub={sub} proprio={proprio} historico={historico} acao={acao} toque={toque("ver o verso da carteirinha")} />
+          <Frente p={p} escuro={escuro} sub={sub} proprio={proprio} historico={historico} acao={acao} toque={toque("ver o verso da carteirinha")} onCompartilhar={onCompartilhar} />
         </div>
         <div inert={!virada} className={`relative overflow-hidden ${face} ${styles.lado} ${styles.verso}`} style={{ background: verso.fundo, color: verso.texto }}>
           {toque("ver a frente da carteirinha")}
