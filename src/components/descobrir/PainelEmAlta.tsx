@@ -95,8 +95,8 @@ export function PainelEmAlta() {
                 <div className="min-w-0 flex-1">
                   <h2 id="destaque-em-alta" className="font-revista text-[26px] leading-[1.08] [overflow-wrap:anywhere] sm:text-[32px]"><Link href={`/livro/${destaque.livro.id}`} onClick={() => lembrarLivros([destaque.livro])}>{tituloLimpo(destaque.livro.titulo)}</Link></h2>
                   <p className="mt-1 text-[13px] opacity-80">{destaque.livro.autor}</p>
-                  <div className="mt-3 flex -space-x-2">
-                    {destaque.gente.slice(0, 4).map((id) => <span key={id} className="rounded-full ring-2 ring-bordo"><Avatar pessoa={pessoa(id)} tamanho={28} /></span>)}
+                  <div className="mt-3 flex -space-x-4">
+                    {destaque.gente.slice(0, 4).map((id) => { const p = pessoa(id); const av = <span className="block rounded-full ring-2 ring-bordo"><Avatar pessoa={p} tamanho={28} /></span>; return p.usuario ? <Link key={id} href={`/u/${p.usuario}`} aria-label={`perfil de ${nomeDe(p)}`} className="relative flex size-11 -m-[7px] items-center justify-center rounded-full">{av}</Link> : <span key={id}>{av}</span>; })}
                   </div>
                   <p className="mt-2 text-[13px]">{destaque.gente.length} {destaque.gente.length === 1 ? "pessoa" : "pessoas"}{destaque.nota ? ` · ★ ${destaque.nota.toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}` : ""}</p>
                 </div>
