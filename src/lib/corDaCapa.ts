@@ -10,7 +10,7 @@ import { capaSegura } from "@/components/story/Stories";
  * Guardada no aparelho para não refazer a conta.
  */
 
-const CHAVE = "bookside-cores-capa-v3";
+const CHAVE = "bookside-cores-capa-v4";
 const memoria = new Map<string, string | null>();
 const pendentes = new Map<string, Promise<string | null>>();
 
@@ -88,20 +88,28 @@ function coresDaImagem(img: HTMLImageElement): string | null {
 function calcular(capa: string): Promise<string | null> {
   const ja = pendentes.get(capa);
   if (ja) return ja;
-  const p = new Promise<string | null>((resolve) => {
-    const img = new Image();
-    img.decoding = "async";
-    img.onload = () => {
-      try {
-        resolve(coresDaImagem(img));
-      } catch {
-        resolve(null);
-      }
-    };
-    img.onerror = () => resolve(null);
-    img.src = capaSegura(capa) ?? capa;
-  }).then((cor) => {
-    guardar(capa, cor);
+  const ler = (src: string) =>
+    new Promise<string | null | undefined>((resolve) => {
+      const img = new Image();
+      img.decoding = "async";
+      img.crossOrigin = "anonymous";
+      img.onload = () => {
+        try {
+          resolve(coresDaImagem(img));
+        } catch {
+          resolve(undefined);
+        }
+      };
+      img.onerror = () => resolve(undefined);
+      img.src = src;
+    });
+  const rota = capaSegura(capa) ?? capa;
+  // pela rota do app; se ela não trouxer a imagem, direto da origem
+  const p = ler(rota).then(async (pela) => (pela === undefined && rota !== capa ? ler(capa) : pela)).then((lida) => {
+    const cor = lida ?? null;
+    // uma falha de rede não fica guardada: tenta de novo na próxima visita
+    if (lida === undefined) memoria.set(capa, cor);
+    else guardar(capa, cor);
     pendentes.delete(capa);
     return cor;
   });

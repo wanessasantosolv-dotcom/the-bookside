@@ -24,7 +24,7 @@ import { chaveTitulo } from "@/lib/chave-titulo";
 
 /* O que a pessoa está lendo: um cartão de cor forte por livro, com foco e registro à mão. */
 
-const CORES = ["#75132c", "#35466c", "#404b37"];
+const CORES = ["#75132c", "#35466c", "#4a5a32"];
 const CREME = "#f6f0e5";
 const MANTEIGA = "#f1dfa0";
 const capaLisa = "[&>span:last-child]:hidden";
@@ -87,7 +87,8 @@ type ContextoLeitura = { href: string; nome: string };
 function Cartao({ l, cor: reserva, junto }: { l: LivroSalvo; /** quando a capa não tem uma cor viva, ou ainda não carregou */ cor: string; junto?: ContextoLeitura[] }) {
   const { registrar, opcoes, folha } = usePassos(l);
   const daCapa = useCores(l.capa);
-  const vivas = useMemo(() => (daCapa ? coresVivas(daCapa) : null), [daCapa]);
+  // sem cor da capa, o fundo desfocado sai da cor de reserva: nenhum cartão fica liso
+  const vivas = useMemo(() => (daCapa ? coresVivas(daCapa) : null) ?? coresVivas(reserva), [daCapa, reserva]);
   const cor = vivas?.base ?? reserva;
   const bruto = percentualDoLivro(l);
   const p = bruto !== null && Number.isFinite(bruto) ? Math.max(0, Math.min(100, Math.round(bruto))) : null;
