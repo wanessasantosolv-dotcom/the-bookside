@@ -1,5 +1,7 @@
 "use client";
 
+import { avisar as avisarRapido } from "@/lib/aviso";
+
 import { PainelEmAlta } from "@/components/descobrir/PainelEmAlta";
 import { enderecoDaLista } from "@/components/listas/Listas";
 import { ConviteLivreiro } from "@/components/biblioteca/ConviteLivreiro";
@@ -12,7 +14,8 @@ import { CapaLivro } from "@/components/CapaLivro";
 import { AdicionarALista } from "@/components/descoberta/AdicionarALista";
 import { PeloClima } from "@/components/descobrir/PeloClima";
 import { useCapaDoLivro } from "@/lib/catalogo";
-import { useFundoVivo } from "@/lib/cor-viva";
+import { coresVivas, useCores } from "@/lib/corDaCapa";
+import { useModoEscuro } from "@/lib/modo-escuro";
 import { Busca, type BuscaControle } from "@/components/descoberta/Busca";
 import { useHidratado } from "@/components/PerfilHidratacao";
 import {
@@ -220,6 +223,8 @@ function UmaPorVez({ estantes }: { estantes: Awaited<ReturnType<typeof estantesD
         status,
         ...(termino ? dadosDoTermino(termino) : {}),
       });
+    // o cartão troca na hora: o aviso conta o que aconteceu com o livro que saiu
+    avisarRapido(!status ? "passou: não indico mais esse" : status === "lido" ? "marcado como lido na sua estante" : "guardado em quero ler, na sua estante");
     setIndice((i) => i + 1);
   }
 
@@ -304,10 +309,21 @@ const icone = (d: string) => (
   </svg>
 );
 
+const RESERVAS = ["#75132c", "#35466c", "#4a5a32"];
+
+/** o mesmo desfoque claro do início e do juntos; capa sem cor usa uma reserva */
+function useDesfoque(capa: string | undefined, id: string) {
+  const daCapa = useCores(capa);
+  const suave = !useModoEscuro();
+  const reserva = RESERVAS[[...id].reduce((n, c) => n + c.charCodeAt(0), 0) % RESERVAS.length];
+  return (daCapa ? coresVivas(daCapa, suave) : null) ?? coresVivas(reserva, suave)!;
+}
+
 /** a indicação da vez: um cartão nas cores da capa, com o próximo aparecendo atrás; arrastar passa */
 function Carta({ livro, proximo, leram, responder }: { livro: Indicacao; proximo?: Indicacao; leram: string; responder: (status: StatusLivro | null) => void }) {
   const capa = useCapaDoLivro(livro);
-  const { fundo, sombra } = useFundoVivo(capa, livro.id);
+  const { fundo, claro, tinta } = useDesfoque(capa, livro.id);
+  const pilula = claro ? "bg-white/60" : "bg-white/20";
   const [dx, setDx] = useState(0);
   const inicio = useRef<number | null>(null);
   const arrastou = useRef(false);
@@ -317,13 +333,13 @@ function Carta({ livro, proximo, leram, responder }: { livro: Indicacao; proximo
     if (Math.abs(dx) > 90) responder(null);
     setDx(0);
   };
-  const redondo = "grid size-11 shrink-0 place-items-center rounded-full bg-white/20 text-white";
+  const redondo = `grid size-11 shrink-0 place-items-center rounded-full ${pilula}`;
   return (
     <div className="relative mt-2 mr-3 animate-subir lg:row-start-2 lg:max-w-[520px]">
       {proximo ? <Atras livro={proximo} /> : null}
       <div
-        className="relative flex touch-pan-y gap-3.5 rounded-3xl p-3.5 text-white select-none"
-        style={{ background: fundo, boxShadow: sombra, transform: dx ? `translateX(${dx}px) rotate(${dx / 28}deg)` : undefined, transition: dx ? "none" : "transform .2s" }}
+        className="relative flex touch-pan-y gap-3.5 rounded-3xl p-3.5 shadow-[0_14px_26px_-18px_rgba(56,37,44,.5)] select-none"
+        style={{ background: fundo, color: tinta, transform: dx ? `translateX(${dx}px) rotate(${dx / 28}deg)` : undefined, transition: dx ? "none" : "transform .2s" }}
         onPointerDown={(e) => { inicio.current = e.clientX; arrastou.current = false; }}
         onPointerMove={(e) => {
           if (inicio.current === null) return;
@@ -342,13 +358,20 @@ function Carta({ livro, proximo, leram, responder }: { livro: Indicacao; proximo
         </Link>
         <div className="flex min-w-0 flex-1 flex-col">
           <Link href={`/livro/${livro.id}`} draggable={false} className="line-clamp-3 text-[21px] leading-[1.15] font-extrabold tracking-[-.02em] break-words">{tituloLimpo(livro.titulo)}</Link>
-          <Link href={`/autor/${encodeURIComponent(livro.autor)}`} draggable={false} className="mt-1 line-clamp-2 text-[13px] text-white/80">{livro.autor}</Link>
+          <Link href={`/autor/${encodeURIComponent(livro.autor)}`} draggable={false} className="mt-1 line-clamp-2 text-[13px] opacity-80">{livro.autor}</Link>
           <p className="mt-2.5 line-clamp-3 text-[13px] leading-snug">{livro.motivo || "seleção do bookside"}</p>
-          {leram ? <p className="mt-1.5 text-[12px] text-white/80">{leram}</p> : null}
+          {leram ? <p className="mt-1.5 text-[12px] opacity-80">{leram}</p> : null}
           <div className="mt-auto flex gap-2 pt-3">
-            <button type="button" aria-label="Passar para a próxima indicação" title="Passar" className={redondo} onClick={() => responder(null)}>{icone("M6 6l12 12M18 6 6 18")}</button>
-            <button type="button" aria-label="Já li" title="Já li" className={redondo} onClick={() => responder("lido")}>{icone("M5 12.5l4.5 4.5L19 7.5")}</button>
-            <button type="button" aria-label="Quero ler" title="Quero ler" className="grid size-11 shrink-0 place-items-center rounded-full bg-white text-[#711427]" onClick={() => responder("quero")}>{icone("M7 4h10v16l-5-4-5 4Z")}</button>
+            {([
+              ["passar", "Passar para a próxima indicação", "M6 6l12 12M18 6 6 18", null, redondo],
+              ["já li", "Já li", "M5 12.5l4.5 4.5L19 7.5", "lido", redondo],
+              ["quero ler", "Quero ler", "M7 4h10v16l-5-4-5 4Z", "quero", "grid size-11 shrink-0 place-items-center rounded-full bg-[#711427] text-[#fffaf0]"],
+            ] as const).map(([nome, rotulo, desenho, status, classe]) => (
+              <button key={nome} type="button" aria-label={rotulo} className="flex w-[52px] flex-col items-center gap-1 transition-transform active:scale-90" onClick={() => responder(status)}>
+                <span className={classe}>{icone(desenho)}</span>
+                <span className="text-[11px] font-semibold whitespace-nowrap">{nome}</span>
+              </button>
+            ))}
           </div>
         </div>
       </div>
@@ -358,6 +381,6 @@ function Carta({ livro, proximo, leram, responder }: { livro: Indicacao; proximo
 
 /** a pontinha do próximo cartão, já na cor dele */
 function Atras({ livro }: { livro: Indicacao }) {
-  const { fundo } = useFundoVivo(useCapaDoLivro(livro), livro.id);
+  const { fundo } = useDesfoque(useCapaDoLivro(livro), livro.id);
   return <span aria-hidden className="absolute top-3.5 -right-3 bottom-3.5 left-6 rounded-[22px]" style={{ background: fundo }} />;
 }
