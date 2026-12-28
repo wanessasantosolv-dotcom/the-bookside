@@ -287,7 +287,7 @@ function UmaPorVez({ estantes }: { estantes: Awaited<ReturnType<typeof estantesD
         </div>
       ) : livro ? (
         // a indicação vira um cartão grande, pintado com a cor da capa: é o destaque da página
-        <div key={livro.id} className="mt-3 animate-subir rounded-3xl p-4 sm:p-6 lg:row-start-2 lg:grid lg:grid-cols-[104px_minmax(0,1fr)] lg:items-start lg:gap-x-4 lg:rounded-2xl lg:p-4 xl:grid-cols-[120px_minmax(0,1fr)] xl:p-5" style={{ background: `color-mix(in srgb, ${livro.cor ?? "var(--color-bordo)"} 17%, var(--color-creme-quente))` }}>
+        <div key={livro.id} className="mt-3 animate-subir rounded-3xl p-4 sm:p-6 lg:row-start-2 lg:grid lg:grid-cols-[104px_minmax(0,1fr)] lg:items-start lg:gap-x-4 lg:rounded-2xl lg:p-4" style={{ background: `color-mix(in srgb, ${livro.cor ?? "var(--color-bordo)"} 17%, var(--color-creme-quente))` }}>
           <p className="flex max-w-full items-start gap-2 rounded-xl bg-creme/85 px-3 py-2 text-[12px] font-medium leading-relaxed text-bordo lg:col-span-2 lg:mb-3 lg:justify-self-start"><span aria-hidden>✦</span><span>{livro.motivo || tipos[0] || "Seleção do Bookside"}</span></p>
           <div className="mt-4 grid grid-cols-[120px_minmax(0,1fr)] items-start gap-x-4 sm:grid-cols-[170px_minmax(0,1fr)] lg:contents">
             <Link href={`/livro/${livro.id}`} className="block min-w-0 lg:col-start-1 lg:row-start-2 lg:row-end-8">

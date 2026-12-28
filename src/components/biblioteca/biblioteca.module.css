@@ -6,7 +6,7 @@
 .arte[data-ativa="sim"]{opacity:1}
 .olhos{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}
 @media(min-width:1024px){.olhos[data-tamanho="celular"]{visibility:hidden}}
-@media(max-width:1023px){.olhos[data-tamanho="desktop"]{visibility:hidden}}
+@media(max-width: 1023.98px){.olhos[data-tamanho="desktop"]{visibility:hidden}}
 .pupila{transform:translate(var(--ox,0),var(--oy,0));transition:transform .12s ease-out}
 .palpebra{opacity:0;animation:piscar 5.2s infinite}
 @keyframes piscar{0%,94.9%,98%,100%{opacity:0}95%,97.9%{opacity:1}}
@@ -153,7 +153,7 @@
 @media(prefers-reduced-motion:reduce){.mundo *,.mundo *::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition:none!important}.palpebra{animation:none!important}}
 @media(min-width:1024px){.opcoes[data-muitas="sim"]{grid-template-columns:repeat(9,auto)}.opcoes[data-muitas="sim"] .opcao{min-height:58px;font-size:15px;padding:8px 10px}}
 @media(min-width:1024px) and (max-width:1699px){.opcoes[data-muitas="sim"]{grid-template-columns:repeat(5,1fr)}.opcoes[data-muitas="sim"] .opcao{min-height:48px}}
-@media(max-width:1023px) and (max-height:700px){.opcoes[data-muitas="sim"]{gap:6px}.opcoes[data-muitas="sim"] .opcao{min-height:42px;padding:3px 6px;font-size:13.5px}.passos{min-height:12px}.mesa{padding-top:28px;gap:8px}}
+@media(max-width: 1023.98px) and (max-height:700px){.opcoes[data-muitas="sim"]{gap:6px}.opcoes[data-muitas="sim"] .opcao{min-height:42px;padding:3px 6px;font-size:13.5px}.passos{min-height:12px}.mesa{padding-top:28px;gap:8px}}
 
 /* As indicações agora estão nas prateleiras: a ficha não ocupa os nichos. */
 .mundo[data-fase="achados"] .capa{filter:none;animation:none}
@@ -174,7 +174,7 @@
 .maisIndicacoes{min-height:44px;border:1px solid var(--borda);border-radius:99px;font-size:14px;font-weight:600;color:var(--vinho)}
 .maisIndicacoes:disabled{opacity:.5}
 /* No celular, o cenário quadrado cabe inteiro na área restante; o chat tem sua própria linha. */
-@media(max-width:1023px){
+@media(max-width: 1023.98px){
   .mundo{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
   .cenario{display:grid;grid-area:1/1;min-width:0;min-height:0;container-type:size;place-items:center;overflow:hidden;background:var(--mesa)}
   .palco{position:relative;left:auto;top:auto;width:min(100cqw,100cqh);height:min(100cqw,100cqh);aspect-ratio:1;transition:none}
@@ -217,7 +217,7 @@
 }
 
 /* Em celulares deitados, conversa e cena ficam lado a lado, também sem sobreposição. */
-@media(max-width:1023px) and (orientation:landscape) and (max-height:550px){
+@media(max-width: 1023.98px) and (orientation:landscape) and (max-height:550px){
   .mundo:not([data-fechada="sim"]){--painel:min(48vw,380px);grid-template-columns:minmax(0,1fr) var(--painel);grid-template-rows:minmax(0,1fr)}
   .mundo:not([data-fechada="sim"]) .mesa{grid-area:1/2;max-height:none;height:100%;border-radius:0}
   .mundo:not([data-fechada="sim"]) .topo{right:calc(var(--painel,0px) + 12px)}
@@ -286,7 +286,7 @@
 .mesa .autor,.mesa .contagemEstante { color:var(--chat-cinza); }
 .mesa .ajustes { flex-wrap:wrap; }
 .mesa .ajustes button,.mesa .maisIndicacoes,.mesa .paginasEstante button,.mesa .navegarLivro button { border-color:var(--chat-linha); background:var(--chat-branco); color:var(--chat-tinta); }
-@media(max-width:1023px){
+@media(max-width: 1023.98px){
   .mundo[data-fase="pergunta"] .mesa { max-height:calc((100dvh - var(--altura-menu,62px)) * .54); border-radius:24px 24px 0 0; }
   .mundo[data-fase="pergunta"] .mesa[data-expandida="sim"] { max-height:calc((100dvh - var(--altura-menu,62px)) * .60); }
   .mundo[data-fase="pergunta"] .mesa .fechar { top:0; left:50%; right:auto; translate:-50% 0; width:52px; height:24px; }
@@ -300,7 +300,7 @@
   .mundo[data-fase="pergunta"] .mesa .fechar { top:10px; right:8px; }
   .mundo[data-fase="achados"] .mesa { background:var(--chat-papel); }
 }
-@media(max-width:1023px) and (orientation:landscape) and (max-height:550px){
+@media(max-width: 1023.98px) and (orientation:landscape) and (max-height:550px){
   .mundo[data-fase="pergunta"] .mesa, .mundo[data-fase="pergunta"] .mesa[data-expandida="sim"] { max-height:none; border-radius:0; }
 }
 
@@ -351,7 +351,7 @@
 .mesa{padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))}
 
 /* celular: todas as respostas à vista, em linhas que quebram (nada cortado nem rolando para o lado) */
-@media (max-width: 1023px) {
+@media (max-width: 1023.98px) {
   .mesa[data-expandida="nao"] .opcoes:has(.opcao:nth-child(3)), .mesa .opcoes, .mesa .opcoes[data-muitas="sim"] { display:flex; flex-wrap:wrap; overflow:visible; scroll-snap-type:none; }
   .mesa .opcoes .opcao, .mesa .opcoes[data-muitas="sim"] .opcao { min-height:40px; padding:6px 14px; font-size:14.5px; }
   .mesa { max-height:62%; }
@@ -373,7 +373,7 @@
 .mesa .passos{min-height:8px}
 .mesa .escrever input{height:40px}
 .mesa .escrever button{width:40px;height:40px}
-@media (max-width:1023px){
+@media (max-width: 1023.98px){
   .mesa .opcoes .opcao, .mesa .opcoes[data-muitas="sim"] .opcao{min-height:34px;padding:4px 12px;font-size:13.5px}
   .mesa .opcoes, .mesa .opcoes[data-muitas="sim"]{gap:6px}
   .mundo[data-fase="pergunta"] .mesa{max-height:calc((100dvh - var(--altura-menu,62px)) * .46)}
@@ -385,7 +385,7 @@
 
 /* Celular: a biblioteca rosa. A arte é em pé (2:3) e entra recortada no quadrado, mostrando o gato e a estante.
    Com o gato pensando, a estante já está cheia; para buscar e mostrar os achados, entra a arte com os vãos. */
-@media(max-width:1023px){
+@media(max-width: 1023.98px){
   .arte{object-fit:cover;object-position:50% 58.6%}
   .mundo[data-fase="achados"] .arte{opacity:0}
   .mundo[data-fase="achados"] .arte[data-pose="buscando"]{opacity:1}
@@ -455,7 +455,7 @@
 .mesa .ajustes{gap:6px;flex-wrap:wrap}
 .mesa .ajustes button{min-height:38px;flex:1 1 auto;white-space:nowrap;padding:6px 9px;font-size:12px;background:transparent;color:var(--chat-tinta)}
 .mesa .ajustes button:disabled{opacity:.5}
-@media(max-width:1023px){
+@media(max-width: 1023.98px){
   .mundo{height:var(--altura-visivel,100dvh);top:var(--topo-visivel,0px);bottom:auto}
   .mundo[data-teclado="sim"] .mesa[data-expandida]{max-height:calc(var(--altura-visivel,100dvh) - 58px)}
 }
@@ -477,7 +477,7 @@
   .mundo .mesa .opcoes,.mundo .mesa .opcoes[data-muitas="sim"],.mundo .mesa[data-expandida="nao"] .opcoes:has(.opcao:nth-child(3)){display:flex;flex-wrap:wrap;overflow:visible}
   .mundo .mesa .opcoes .opcao{min-height:40px}
 }
-@media(max-width:1023px) and (orientation:landscape) and (max-height:550px){
+@media(max-width: 1023.98px) and (orientation:landscape) and (max-height:550px){
   .mundo:not([data-fechada="sim"]){--painel:min(49vw,410px);grid-template-columns:minmax(0,1fr) var(--painel);grid-template-rows:minmax(0,1fr)}
   .mundo:not([data-fechada="sim"]) .mesa,.mundo[data-fase="pergunta"]:not([data-fechada="sim"]) .mesa,.mundo[data-fase="achados"]:not([data-fechada="sim"]) .mesa{grid-area:1/2;max-height:none;height:100%;border-radius:0}
   .mundo:not([data-fechada="sim"]) .topo{right:calc(var(--painel) + 12px)}

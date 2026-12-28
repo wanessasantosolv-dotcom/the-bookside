@@ -27,7 +27,7 @@ function Menu({
   const caixa = useRef<HTMLDivElement>(null);
   const dialogo = useRef<HTMLDialogElement>(null);
   useEffect(() => {
-    const media = window.matchMedia("(max-width: 1023px)");
+    const media = window.matchMedia("(max-width: 1023.98px)");
     const atualizar = () => { setMobile(media.matches); setAberto(false); };
     atualizar();
     media.addEventListener("change", atualizar);

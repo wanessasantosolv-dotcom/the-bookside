@@ -141,7 +141,7 @@ export function AmigosLendo() {
               const pct = percentualDoLivro(x.livro);
               const nome = nomeDe(x.pessoa).split(" ")[0];
               return (
-                <li key={chave(x)} className="w-[68px] flex-none text-center lg:w-[94px] xl:w-[100px]">
+                <li key={chave(x)} className="w-[68px] flex-none text-center lg:w-[94px]">
                   <button type="button" aria-expanded={aberta === chave(x)} aria-label={`${nomeDe(x.pessoa)} está lendo ${tituloLimpo(x.livro.titulo)}${e ? `. sua reação: ${mostrar(e)}` : ""}`} {...segurar.alvo(chave(x))} className="relative block w-full lg:mx-auto select-none [-webkit-touch-callout:none] transition-transform active:scale-95 [&_img]:pointer-events-none">
                     <CapaAuto livro={x.livro} className={`w-full [&>span:last-child]:hidden`} />
                     {e ? (

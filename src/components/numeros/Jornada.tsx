@@ -62,7 +62,7 @@ function Ritmo({n}:{n:Numeros}){
   return <section className={painel}>
     <div className="mb-5 flex flex-wrap items-center justify-between gap-2"><Titulo className="mb-3">ritmo de leitura</Titulo><Link href={`/numeros/calendario?ano=${n.ano}`} className="text-xs font-semibold text-bordo">Calendário ↗</Link></div>
     <figure aria-label="Leituras concluídas por mês">
-      <div className="grid grid-cols-6 gap-x-2 gap-y-5 md:grid-cols-12 md:gap-x-2">
+      <div className="grid grid-cols-6 gap-x-2 gap-y-5 lg:grid-cols-12">
         {meses.map((m,mes)=>{
           const forte=m.total>0&&m.total===max;
           const excesso=Math.max(0,m.total-limite);
@@ -143,7 +143,7 @@ function Destaques({n,extras}:{n:Numeros;extras?:ReactNode}){
       <Paises livros={n.lidos}/>
     </div>
     {extras}
-    {melhores.length?<section className="border-t border-linha pt-6"><Titulo className="mb-3">favoritos de cada mês</Titulo><div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">{melhores.map(m=><article key={m.mes} className="min-w-0 border-b border-linha pb-3"><p className="text-xs font-semibold text-bordo">{m.mes}</p><p className="mt-1 text-[11px] text-cinza">{contar(m.total)}</p><Link href={`/livro/${m.melhor.id}`} className="group mt-2 block"><Capa livro={m.melhor} classe="w-[58px] sm:w-[68px]"/><p className="mt-2 line-clamp-2 break-words text-xs font-medium text-ameixa group-hover:underline">{m.melhor.titulo}</p><p className="mt-1 text-xs text-bordo">{nota(m.melhor.nota)} ★</p></Link>{m.pior?<Link href={`/livro/${m.pior.id}`} className="mt-2 block break-words text-[11px] text-cinza hover:underline">Menor nota: {m.pior.titulo}</Link>:null}</article>)}</div></section>:null}
+    {melhores.length?<section className="border-t border-linha pt-6"><Titulo className="mb-3">favoritos de cada mês</Titulo><div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">{melhores.map(m=><article key={m.mes} className="min-w-0 border-b border-linha pb-3"><p className="text-xs font-semibold text-bordo">{m.mes}</p><p className="mt-1 text-[11px] text-cinza">{contar(m.total)}</p><Link href={`/livro/${m.melhor.id}`} className="group mt-2 block"><Capa livro={m.melhor} classe="w-[58px] sm:w-[68px]"/><p className="mt-2 line-clamp-2 break-words text-xs font-medium text-ameixa group-hover:underline">{m.melhor.titulo}</p><p className="mt-1 text-xs text-bordo">{nota(m.melhor.nota)} ★</p></Link>{m.pior?<Link href={`/livro/${m.pior.id}`} className="mt-2 block break-words text-[11px] text-cinza hover:underline">Menor nota: {m.pior.titulo}</Link>:null}</article>)}</div></section>:null}
     {n.maisAmados.length>1||n.menosAmados.length>1?<details className="border-t border-linha pt-4"><summary className="cursor-pointer text-sm font-semibold text-bordo">Mais avaliações do ano</summary><div className="mt-3 grid gap-5 sm:grid-cols-2">{([{titulo:"Notas mais altas",lista:n.maisAmados},{titulo:"Notas mais baixas",lista:n.menosAmados}]).filter(x=>x.lista.length).map(x=><section key={x.titulo}><h3 className="mb-2 text-sm font-medium text-ameixa">{x.titulo}</h3>{x.lista.map((l,i)=><Link key={`${l.id}-${i}`} href={`/livro/${l.id}`} className="flex justify-between gap-2 border-b border-linha py-2 text-xs"><span>{tituloLimpo(l.titulo)}</span><span className="shrink-0 text-bordo">{nota(l.nota)} ★</span></Link>)}</section>)}</div></details>:null}
   </div>;
 }

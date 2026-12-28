@@ -322,7 +322,7 @@ export function PerfilWeb({
                 lendo agora
               </h2>
               {lendo.length ? (
-                <ul className="grid grid-cols-2 gap-x-8 gap-y-6 xl:grid-cols-3">
+                <ul className="grid grid-cols-2 gap-x-8 gap-y-6">
                   {lendo.map((l) => {
                     const total = l.paginas;
                     const pct =

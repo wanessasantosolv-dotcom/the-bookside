@@ -608,7 +608,7 @@ export function InicioColecao({ direcao = "atual" }: { direcao?: DirecaoInicio }
           Cada bloco aparece uma vez só. No celular, as duas colunas do computador
           viram "contents" e os blocos seguem a ordem de prioridade (order-*).
         */}
-        <div className="mt-5 grid grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] gap-x-2 gap-y-5 lg:mt-6 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] lg:items-start lg:gap-x-6 xl:gap-x-8">
+        <div className="mt-5 grid grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] gap-x-2 gap-y-5 lg:mt-6 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] lg:items-start lg:gap-x-6">
           <div className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-6">
             <div className="order-1 col-span-2 lg:order-none">
               <LeituraAtual />

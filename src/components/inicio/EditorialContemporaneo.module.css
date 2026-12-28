@@ -128,7 +128,7 @@
   .seletor { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 12px; overflow: visible; }
   .grade { display: flex; flex-direction: column; align-items: stretch; }
 }
-@media (min-width: 760px) {
+@media (min-width: 640px) {
   .topo { grid-template-columns: minmax(0, 1fr) auto auto; }
   .topo > nav { order: 3; }
   .topo > a { grid-column: auto; width: min(30vw, 330px); order: 2; }
@@ -192,7 +192,7 @@
 .vivoRevista h2 { font-size:16px; font-weight:650; margin-bottom:12px; }
 .vivoCarta { border-radius:12px; padding:12px; background:var(--color-papel); }
 .vivoCarta a { box-shadow:none; border:0; background:transparent; }
-@media(min-width:760px) {
+@media(min-width: 640px) {
  .vivoPainel { grid-template-columns:minmax(0,1.6fr) minmax(0,1fr); gap:26px; align-items:start; }
  .vivoHero { padding:26px; }
  .vivoSecundario { gap:18px; }
@@ -336,7 +336,7 @@
 .feedPublicacao:nth-child(3n+2) .feedLivro > span:last-child { color:#35466c; }
 :global(html[data-modo="escuro"]) .feedPublicacao:nth-child(3n+2) .feedLivro { background:#353e50; color:#f2efe7; }
 :global(html[data-modo="escuro"]) .feedPublicacao:nth-child(3n+2) .feedLivro > span:last-child { color:#f2efe7; }
-@media(min-width:760px) {
+@media(min-width: 640px) {
  .cascaVivo .vivoPrincipal,.cascaVivo .vivoSecundario { gap:18px; align-content:start; }
  .cascaVivo .vivoPainel[data-painel="feed"] { grid-template-columns:minmax(0,1.7fr) minmax(0,1fr); }
 }
@@ -363,7 +363,7 @@
 .feedDiario .feedPublicacao:nth-child(3n+2) .feedLivro { background:transparent; color:var(--color-ameixa); }
 .feedDiario .feedLivro > span:first-child { width:48px; }
 .feedDiario .feedLivro > span:last-child { color:var(--color-bordo); }
-@media(min-width:900px) {
+@media(min-width: 1024px) {
  .inicioDiario { grid-template-columns:minmax(0,1.5fr) minmax(0,1fr); grid-template-areas:"leitura atalhos" "feed clubes"; align-items:start; gap:22px; }
  .inicioDiario > .vivoHero { grid-area:leitura; }
  .atalhosDiarios { grid-area:atalhos; align-self:center; }
@@ -423,7 +423,7 @@
 .inicioDiario .atalhosDiarios { order:2; }
 .inicioDiario .clubesDiarios { order:3; }
 .inicioDiario .feedDiario { order:4; }
-@media(min-width:900px) {
+@media(min-width: 1024px) {
  .cascaVivo .experimento { width:min(100%,1060px); margin-inline:auto; padding:26px clamp(24px,3vw,40px) 40px; }
  .cascaVivo .topo { gap:16px; }
  .cascaVivo .topo > a { width:clamp(220px,25vw,310px); height:42px; }
@@ -450,7 +450,7 @@
  .cascaVivo .clubesDiarios ul { margin:0; padding:0; display:grid; gap:8px; overflow:visible; }
  .cascaVivo .clubesDiarios li { width:100%; max-width:none; }
 }
-@media(min-width:900px) and (max-width:1100px) {
+@media(min-width: 1024px) and (max-width: 1100px) {
  .inicioDiario { column-gap:16px; grid-template-columns:minmax(0,1.5fr) minmax(0,1fr); }
  .cascaVivo .vivoHero .cartaoLeitura { grid-template-columns:minmax(0,1fr) 80px; gap:12px; padding:14px; }
 }
@@ -490,7 +490,7 @@
 .calendarioInicio h3 + p { font:400 12px/1.4 var(--font-texto); }
 .calendarioInicio button { min-width:36px; }
 .painelFeed { width:min(100%,760px); margin-inline:auto; min-width:0; }
-@media(min-width:900px) {
+@media(min-width: 1024px) {
  .inicioDiario .citacaoInicio,.inicioDiario .calendarioInicio,.inicioDiario .clubesDiarios { order:initial; }
  .diarioPrincipal,.diarioLateral { gap:20px; }
 }
@@ -564,7 +564,7 @@
 .cascaVivo .atalhosDiarios > a.atalhoJornada { background:#edd0d9; color:#75132c; }
 .cascaVivo .arteAtalho { height:76px; }
 .painelFeed { max-width:760px; margin-inline:auto; display:grid; gap:18px; }
-@media(min-width:900px) {
+@media(min-width: 1024px) {
  .cascaVivo .inicioDiario { grid-template-columns:minmax(0,1.5fr) minmax(0,1fr); grid-template-areas:"quote quote" "hero meta" "clubs calendar" "lista calendar" "lista atalhos"; align-items:start; gap:22px; }
  .cascaVivo .inicioDiario > .vivoHero { grid-area:hero; }
  .cascaVivo .inicioDiario > .citacaoInicio { grid-area:quote; }
@@ -606,7 +606,7 @@
 @media(max-width:899px) {
  .cascaVivo .inicioDiario > .colunaInicioSocial { display:contents; }
 }
-@media(min-width:900px) {
+@media(min-width: 1024px) {
  .cascaVivo .experimento { width:100%; max-width:1600px; padding-inline:clamp(22px,2.5vw,40px); }
  .cascaVivo .inicioDiario { grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); grid-template-areas:"quote quote" "principal acompanhamento" "social social"; gap:24px; align-items:start; }
  .cascaVivo .inicioDiario > .citacaoInicio { grid-area:quote; }
@@ -661,7 +661,7 @@
 }
 
 /* Revista pessoal: área de leitura ampla, acompanhamento integrado à página. */
-@media(max-width:1023px) {
+@media(max-width: 1023.98px) {
  .cascaVivo .inicioDiario { grid-template-columns:minmax(0,1fr); grid-template-areas:none; }
  .cascaVivo .inicioDiario > .citacaoInicio { grid-area:auto; }
  .cascaVivo .inicioDiario > .colunaInicioLeitura,.cascaVivo .inicioDiario > .colunaInicioAcompanha { display:contents; }
@@ -817,12 +817,12 @@
 .painel footer { margin-top: 12px; border-top: 1px solid var(--color-linha); padding-top: 14px; }
 .painel footer button:first-child { color: var(--color-cinza); }
 .painel footer button:last-child { background: var(--color-bordo); color: var(--color-creme); border-radius: 999px; min-height: 46px; padding-inline: 20px; }
-@media(min-width:760px) { .painel { inset: 0; margin: auto; width: min(480px, calc(100vw - 48px)); height: auto; max-height: 90dvh; border-radius: 20px; padding: 24px; } }
+@media(min-width: 640px) { .painel { inset: 0; margin: auto; width: min(480px, calc(100vw - 48px)); height: auto; max-height: 90dvh; border-radius: 20px; padding: 24px; } }
 
 /* Formulário de registro: dimensões compactas em telas grandes e pequenas. */
 .painel footer { margin-top:8px; padding-top:12px; }
 .painel footer button:last-child { min-height:44px; font-size:13px; }
-@media(min-width:760px) { .painel { width:min(416px,calc(100vw - 32px)); padding:20px; } }
+@media(min-width: 640px) { .painel { width:min(416px,calc(100vw - 32px)); padding:20px; } }
 
 @media (max-width: 759px) {
   .painel { bottom: var(--painel-base, 0px); max-height: var(--painel-altura, 92dvh); }

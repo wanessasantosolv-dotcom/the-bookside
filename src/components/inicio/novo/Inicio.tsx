@@ -56,7 +56,7 @@ function ParaLerDepois() {
       {/* arrasta para o lado; a próxima capa aparece pela metade para avisar */}
       <ul className="-mx-4 mt-1 flex snap-x scroll-px-4 gap-3 overflow-x-auto overscroll-x-contain px-4 pb-1 [scrollbar-width:none] lg:mx-0 lg:scroll-px-0 lg:gap-4 lg:px-0 [&::-webkit-scrollbar]:hidden">
         {lista.map((l) => (
-          <li key={l.id} className="w-[21.5%] max-w-[104px] flex-none snap-start lg:w-[94px] xl:w-[100px]"><Link href={`/livro/${l.id}`} aria-label={tituloLimpo(l.titulo)}><CapaLivro titulo={tituloLimpo(l.titulo)} capa={l.capa} cor={corDoLivro(l.id)} className="w-full [&>span:last-child]:hidden" /></Link></li>
+          <li key={l.id} className="w-[21.5%] max-w-[104px] flex-none snap-start lg:w-[94px]"><Link href={`/livro/${l.id}`} aria-label={tituloLimpo(l.titulo)}><CapaLivro titulo={tituloLimpo(l.titulo)} capa={l.capa} cor={corDoLivro(l.id)} className="w-full [&>span:last-child]:hidden" /></Link></li>
         ))}
       </ul>
     </section>
@@ -75,7 +75,7 @@ export function InicioNovo() {
     <CabecalhoInicial ativa="inicio" />
     <div className="largura-app mx-auto flex w-full max-w-[1120px] flex-col gap-6 px-8 pt-5 pb-10 font-sans">
       <Saudacao className="lg:text-[28px]" />
-      <div className="grid min-w-0 grid-cols-[minmax(0,1.85fr)_minmax(280px,1fr)] items-start gap-8 xl:gap-8" data-layout="inicio-desktop">
+      <div className="grid min-w-0 grid-cols-[minmax(0,1.85fr)_minmax(280px,1fr)] items-start gap-8" data-layout="inicio-desktop">
         {/* Colunas independentes: a curiosidade recolhida não deixa um buraco abaixo da leitura. */}
         <div className="flex min-w-0 flex-col gap-8">
           <Lendo />

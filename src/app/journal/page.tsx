@@ -65,7 +65,7 @@ function Colecao() {
         <section aria-labelledby="t-meses">
           <Titulo id="t-meses" className="mb-3">mês a mês</Titulo>
           {doAno.length ? (
-            <ul className="grid grid-cols-2 gap-3 xl:grid-cols-3">
+            <ul className="grid grid-cols-2 gap-3">
               {doAno.map((chave) => {
                 const { mes } = lerChave(chave)!;
                 const previa = estadoDaEdicao(chave) === "previa";
