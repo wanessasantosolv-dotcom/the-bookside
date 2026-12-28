@@ -664,6 +664,15 @@ html[data-modo="escuro"] img[src*="/brand/wordmark-"]:not([data-fixa]) {
   letter-spacing: -.025em;
 }
 
+/* Títulos de livro dentro de links: a mesma letra reta dos títulos de tela.
+   Itálicos, capas desenhadas, lombadas e artes de compartilhar ficam como são. */
+a:is(.font-revista, .font-display):not(.italic, .clube-tokens *, [data-arte] *),
+a span:is(.font-revista, .font-display):not(.italic, .clube-tokens *, [data-arte] *, [data-capa] *, [data-lombada] *) {
+  font-family: var(--font-texto);
+  font-weight: 600;
+  letter-spacing: -.02em;
+}
+
 /* Interface dos clubes: a mesma família da jornada. Fraunces apenas nos
    destaques editoriais explícitos; SVGs, selos e artes exportadas não mudam. */
 .clube-interface :is(h1,h2,h3,h4,p,span,dd,dt,button,a,input).font-revista:not([data-arte] *),

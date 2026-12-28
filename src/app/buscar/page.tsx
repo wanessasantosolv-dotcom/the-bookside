@@ -190,7 +190,7 @@ function Busca() {
                   <CapaAuto livro={l} cor={l.cor} className="w-[88px] flex-none -rotate-2 [&>span:last-child]:hidden" />
                   <span className="min-w-0 flex-1">
                     <span className="block text-[11px] font-extrabold tracking-[.14em] uppercase opacity-70">✦ melhor resultado</span>
-                    <span className="font-revista mt-2 block text-[22px] leading-[1.08]" style={{ fontFamily: "var(--font-fraunces), Georgia, serif" }}>{tituloLimpo(l.titulo)}</span>
+                    <span className="font-revista mt-2 block text-[22px] leading-[1.08]">{tituloLimpo(l.titulo)}</span>
                     {l.autor ? <span className="mt-1 block truncate text-[13px] text-[#6b4a50]">{l.autor}</span> : null}
                     {etiquetas.length ? (
                       <span className="mt-2 flex flex-wrap gap-2">

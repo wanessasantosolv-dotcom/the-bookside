@@ -152,7 +152,7 @@ function Foco({conta}:{conta:string}){
   const redondo="grid size-12 flex-none place-items-center rounded-full border border-[var(--fc-lin)] bg-[var(--fc-card)] text-[color:var(--fc-texto)]";
   const titulo="font-revista !text-[clamp(27px,7vw,40px)] !leading-[1.04] !font-normal !tracking-[-.04em]";
   const suave="text-[color:var(--fc-suave)]";
-  const numeros="font-revista font-normal leading-none tracking-[-.045em] tabular-nums";
+  const numeros="font-sans font-medium leading-none tracking-[-.045em] tabular-nums";
   const cartao="rounded-[24px] border border-[var(--fc-lin)] bg-[var(--fc-card)]";
   const placar=(min:number,dias:number)=><div className={`flex w-full divide-x divide-[var(--fc-lin)] ${cartao} py-4`}>{[[min,min===1?"minuto":"minutos"],[paginasAgora??"–",paginasAgora===1?"página":"páginas"],[dias,dias===1?"dia seguido":"dias seguidos"]].map(([n,r])=><div key={r} className="flex-1 text-center"><div className={`text-[28px] text-[color:var(--fc-acento)] ${numeros}`}>{n}</div><div className={`mt-1 text-[11px] ${suave}`}>{r}</div></div>)}</div>;
   const visivel=`transition-opacity duration-700 ${visiveis?"":"pointer-events-none opacity-0 focus-within:opacity-100"}`;
@@ -184,7 +184,7 @@ function Foco({conta}:{conta:string}){
           <div className="flex w-full items-center gap-3">
             {trocando?<div role="radiogroup" aria-label="Livro da sessão" className="flex min-w-0 flex-1 gap-3 overflow-x-auto p-1">{lendo.map(l=><button key={l.id} type="button" role="radio" aria-checked={l.id===livro.id} aria-label={tituloLimpo(l.titulo)} onClick={()=>{setLivroId(l.id);setTrocando(false);}} className={`flex-none rounded-[4px] p-1 ${l.id===livro.id?"ring-2 ring-[#f1dfa0]":"opacity-60"}`}><CapaLivro titulo={tituloLimpo(l.titulo)} capa={l.capa} cor={corDoLivro(l.id)} className="w-10"/></button>)}</div>:<>
               <CapaLivro key={livro.id} titulo={tituloLimpo(livro.titulo)} capa={livro.capa} cor={corDoLivro(livro.id)} carregarLogo className="w-11 [&>span:last-child]:!text-[6px]"/>
-              <div className="min-w-0 flex-1"><div className="mb-1 text-[11px] font-bold lowercase tracking-wide text-[var(--fc-acento)]">lendo agora</div><div className="truncate font-revista text-[17px] leading-tight">{tituloLimpo(livro.titulo)}</div><div className={`truncate text-[12px] ${suave}`}>{progresso.unidade==="pagina"&&progresso.atual?"você parou na página "+progresso.atual:livro.autor}</div></div>
+              <div className="min-w-0 flex-1"><div className="mb-1 text-[11px] font-bold lowercase tracking-wide text-[var(--fc-acento)]">lendo agora</div><div className="truncate text-[17px] leading-tight font-semibold">{tituloLimpo(livro.titulo)}</div><div className={`truncate text-[12px] ${suave}`}>{progresso.unidade==="pagina"&&progresso.atual?"você parou na página "+progresso.atual:livro.autor}</div></div>
               {lendo.length>1?<button type="button" onClick={()=>setTrocando(true)} className="min-h-10 flex-none rounded-full bg-[var(--fc-vel)] px-3 text-[12px] font-semibold text-[var(--fc-acento)]">trocar</button>:null}
             </>}
           </div>
