@@ -108,7 +108,7 @@ function MemoriasDaJornada({ ano, atual, total, livros, meses }: { ano: number; 
                   <span className="block text-[11px] opacity-80">{previa ? "prévia" : contar(lidos.length)}</span>
                 </span>
                 <span aria-hidden className="flex min-h-6 items-end -mb-3 lg:mb-0 lg:justify-start">
-                  {(lidos.length ? lidos : todos).slice(0, 3).map((l, i) => <CapaLivro key={`${l.id}-${i}`} titulo={tituloLimpo(l.titulo)} capa={l.capa} cor={corDoLivro(l.id)} className={`w-[38%] shrink-0 lg:w-[35%] ${i ? "-ml-2 lg:-ml-2" : ""}`} />)}
+                  {(lidos.length ? lidos : todos).filter((l) => !livros.some((x) => x.id === l.id && x.oculto)).slice(0, 3).map((l, i) => <CapaLivro key={`${l.id}-${i}`} titulo={tituloLimpo(l.titulo)} capa={l.capa} cor={corDoLivro(l.id)} className={`w-[38%] shrink-0 lg:w-[35%] ${i ? "-ml-2 lg:-ml-2" : ""}`} />)}
                 </span>
               </Link>
             </li>;
@@ -153,7 +153,7 @@ function CapasDoAno({ livros }: { livros: LivroSalvo[] }) {
       {livros.map((l, i) => (
         <li key={`${l.id}-${i}`} className="w-[clamp(52px,15vw,72px)] flex-none lg:w-[84px]">
           <Link href={`/livro/${l.id}`} title={tituloLimpo(l.titulo)} aria-label={tituloLimpo(l.titulo)} className="block w-full rounded-sm focus-visible:outline-offset-2">
-            <CapaLivro titulo={tituloLimpo(l.titulo)} capa={l.capa} cor={corDoLivro(l.id)} className="w-full" />
+            <CapaLivro titulo={tituloLimpo(l.titulo)} capa={l.capa} oculto={l.oculto} cor={corDoLivro(l.id)} className="w-full" />
           </Link>
         </li>
       ))}
@@ -332,16 +332,16 @@ export function JornadaEmFaixas({ de, naAba = false }: { de?: { livros: LivroSal
         sub: marcante.valor,
         visual: (marcante.livros?.length ?? 0) > 1 ? (
           <span aria-hidden className="mt-3 flex flex-wrap gap-2">
-            {marcante.livros!.map((l) => <span key={l.id} className="block w-12 lg:w-16"><CapaLivro titulo={tituloLimpo(l.titulo)} capa={l.capa} cor={corDoLivro(l.id)} className="w-full [&>span:last-child]:hidden" /></span>)}
+            {marcante.livros!.map((l) => <span key={l.id} className="block w-12 lg:w-16"><CapaLivro titulo={tituloLimpo(l.titulo)} capa={l.capa} oculto={l.oculto} cor={corDoLivro(l.id)} className="w-full [&>span:last-child]:hidden" /></span>)}
           </span>
-        ) : <span aria-hidden className="absolute right-4 top-1/2 -translate-y-1/2 lg:right-5"><CapaLivro titulo={tituloLimpo(marcante.livro.titulo)} capa={marcante.livro.capa} cor={corDoLivro(marcante.livro.id)} className="w-[56px] lg:w-[72px]" /></span>,
+        ) : <span aria-hidden className="absolute right-4 top-1/2 -translate-y-1/2 lg:right-5"><CapaLivro titulo={tituloLimpo(marcante.livro.titulo)} capa={marcante.livro.capa} oculto={marcante.livro.oculto} cor={corDoLivro(marcante.livro.id)} className="w-[56px] lg:w-[72px]" /></span>,
         detalhe: <DetalheMarcantes key={visivel} n={n} alheia={alheia} />,
       });
 
     const favoritos = [...new Map(n.lidos.filter(l => l.amei || (!alheia && meusFavoritos?.includes(l.id))).map(l=>[l.id,l])).values()];
     if (favoritos.length) lista.push({
       id:"favoritados", tela:"favoritados do ano", categoria:"favoritos", titulo:contar(favoritos.length), sub:"",
-      visual:<span className="flex gap-1">{favoritos.slice(0,3).map(l=><CapaLivro key={l.id} titulo={tituloLimpo(l.titulo)} capa={l.capa} cor={corDoLivro(l.id)} className="w-10"/>)}</span>,
+      visual:<span className="flex gap-1">{favoritos.slice(0,3).map(l=><CapaLivro key={l.id} titulo={tituloLimpo(l.titulo)} capa={l.capa} oculto={l.oculto} cor={corDoLivro(l.id)} className="w-10"/>)}</span>,
       detalhe:<div className="mx-auto w-full max-w-[840px] px-5 pb-8 lg:col-span-2 lg:px-10"><p className="mb-4 text-sm opacity-80">Livros concluídos neste ano que estão nos favoritos.</p><Capas livros={favoritos}/></div>,
     });
     if (paises?.length)

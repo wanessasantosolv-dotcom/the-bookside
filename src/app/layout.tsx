@@ -2,6 +2,7 @@ import { Confirmacao } from "@/components/ui/Confirmacao";
 import { AberturaApp } from "@/components/AberturaApp";
 import { Aparencia } from "@/components/Aparencia";
 import { PerguntaSeTerminou } from "@/components/PerguntaSeTerminou";
+import { PerguntaQuemVe } from "@/components/livro/PerguntaQuemVe";
 import { Celebracao } from "@/components/Celebracao";
 import { AvisoConquista } from "@/components/conquistas/Conquistas";
 import { scriptAparencia } from "@/lib/aparencia";
@@ -177,6 +178,7 @@ export default function RootLayout({
         <Aparencia />
         <Celebracao />
         <PerguntaSeTerminou />
+        <PerguntaQuemVe />
         <AvisoConquista />
         <AvisoOffline />
         <RastroNavegacao />

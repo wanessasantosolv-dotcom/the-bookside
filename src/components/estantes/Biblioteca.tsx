@@ -1,5 +1,6 @@
 "use client";
 
+import { SeloOculto } from "@/components/CapaLivro";
 import { MarcaLido } from "@/components/listas/Lidos";
 import Link from "next/link";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
@@ -135,7 +136,7 @@ export function CapaDoLivro({
   altura,
   className = "",
 }: {
-  livro: Pick<LivroSalvo, "id" | "titulo" | "autor" | "capa">;
+  livro: Pick<LivroSalvo, "id" | "titulo" | "autor" | "capa" | "oculto">;
   altura: number;
   className?: string;
 }) {
@@ -177,6 +178,7 @@ export function CapaDoLivro({
           className={`absolute inset-0 block size-full object-cover object-center ${pronta ? "opacity-100" : "opacity-0"}`}
         />
       ) : null}
+      {livro.oculto ? <SeloOculto /> : null}
     </span>
   );
 }
@@ -257,6 +259,7 @@ export function Lombada({ livro, altura }: { livro: LivroSalvo; altura: number }
           {tituloLimpo(livro.titulo)}
         </span>
       </span>
+      {livro.oculto ? <SeloOculto /> : null}
     </span>
   );
 }

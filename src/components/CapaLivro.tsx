@@ -2,6 +2,7 @@
 
 import { capaIndisponivel } from "@/lib/validar-capa";
 import { tituloLimpo } from "@/lib/titulo-limpo";
+import { SEM_NOME } from "@/lib/ocultos";
 import { useEffect, useState } from "react";
 
 /** As fontes de catálogo usam o cache de imagens do próprio Bookside. */
@@ -17,6 +18,15 @@ export function urlCapaCache(capa?: string) {
   } catch { return capa; }
 }
 
+/** o cadeado no canto da capa de um livro "só eu vejo" */
+export function SeloOculto() {
+  return (
+    <span data-cadeado className="absolute right-[6%] top-[4%] grid aspect-square w-[34%] min-w-3 max-w-6 place-items-center rounded-full bg-[#fee8d6] text-[#711427]">
+      <svg viewBox="0 0 24 24" className="size-[65%]" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>
+    </span>
+  );
+}
+
 /**
  * Capa do livro. Com `capa` (URL da Open Library) mostra a capa real;
  * sem capa, ou se a imagem falhar, mostra a lombada colorida com o título.
@@ -29,6 +39,7 @@ export function CapaLivro({
   onFalha,
   carregarLogo = false,
   tentarDiretaEmParalelo = false,
+  oculto = false,
 }: {
   titulo: string;
   cor: string;
@@ -39,6 +50,8 @@ export function CapaLivro({
   carregarLogo?: boolean;
   /** Testa também a URL original, sem esperar o proxy falhar. */
   tentarDiretaEmParalelo?: boolean;
+  /** marcado como "só eu vejo": ganha um cadeado (só aparece para quem é dono) */
+  oculto?: boolean;
 }) {
   // guarda qual endereço falhou: quando a capa muda, tenta de novo
   const [falhou, setFalhou] = useState<string>();
@@ -64,6 +77,16 @@ export function CapaLivro({
     if (src !== capa && capa) { setUsarDireta(capa); return; }
     setFalhou(capa);
     if (capa) onFalha?.(capa);
+  }
+  // livro oculto de outra pessoa: embrulhado, sem capa nem título
+  if (titulo === SEM_NOME) {
+    return (
+      <div aria-hidden data-capa data-embrulho className={`relative flex aspect-[2/3] flex-none items-center justify-center overflow-hidden rounded-[2px_4px_4px_2px] bg-[#d9b98f] shadow-[2px_4px_8px_-3px_rgba(43,20,32,.3)] ${className}`}>
+        <span className="absolute inset-y-0 left-1/2 w-[13%] -translate-x-1/2 bg-[#711427]" />
+        <span className="absolute inset-x-0 top-1/2 h-[9%] -translate-y-1/2 bg-[#711427]" />
+        <span className="relative text-[15px] leading-none text-[#fbdb91]">✦</span>
+      </div>
+    );
   }
   return (
     <div
@@ -105,6 +128,7 @@ export function CapaLivro({
       >
         {tituloLimpo(titulo)}
       </span>
+      {oculto ? <SeloOculto /> : null}
     </div>
   );
 }

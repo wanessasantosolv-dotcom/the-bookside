@@ -1,5 +1,8 @@
 import type { LivroSalvo } from "@/lib/perfil-store";
 
+/** o "título" que sobra de um livro oculto para quem visita: a capa vira um embrulho */
+export const SEM_NOME = "livro oculto";
+
 /** Livro oculto: conta nos números, mas os outros não veem qual é. */
 export const visiveis = <T extends { oculto?: boolean }>(livros: T[]): T[] => livros.filter((l) => !l.oculto);
 
@@ -9,7 +12,7 @@ export function anonimizar(livros: LivroSalvo[]): LivroSalvo[] {
     l.oculto
       ? {
           id: `oculto-${i}`,
-          titulo: "livro oculto",
+          titulo: SEM_NOME,
           autor: "",
           oculto: true,
           status: l.status,

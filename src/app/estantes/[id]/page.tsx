@@ -154,7 +154,7 @@ export default function EstanteAbertaPage() {
   const [filtro, setFiltro] = useState<Filtro>("todos");
   useEffect(() => {
     const valor = new URLSearchParams(window.location.search).get("filtro") ?? "todos";
-    setFiltro(/^(?:\d{4}|todos|amei|4mais|sem-data|abandonados)$/.test(valor) ? valor : "todos");
+    setFiltro(/^(?:\d{4}|todos|amei|4mais|sem-data|abandonados|ocultos)$/.test(valor) ? valor : "todos");
   }, [id]);
   const mudarFiltro = (valor: Filtro) => {
     setFiltro(valor);
@@ -236,6 +236,7 @@ export default function EstanteAbertaPage() {
     if (/^\d{4}$/.test(filtro))
       return (dataDoLivro(l) ?? "").startsWith(filtro);
     if (filtro === "sem-data") return !dataDoLivro(l);
+    if (filtro === "ocultos") return !!l.oculto;
     if (filtro === "4mais") return (l.nota ?? 0) >= 4;
     if (filtro === "amei") return !!l.amei || (idsFavoritos ?? []).includes(l.id);
     return true;
@@ -339,12 +340,13 @@ export default function EstanteAbertaPage() {
             </p>
           ) : null}
           <div className="flex items-center gap-2">
-            {(ehLidos||estante.id==="favoritos"||todos.some(l=>l.amei||idsFavoritos.includes(l.id)))&&<select aria-label="Filtrar livros" value={filtro} onChange={e=>mudarFiltro(e.target.value)} className="min-h-10 max-w-[55%] bg-transparent text-sm text-bordo">
+            {(ehLidos||estante.id==="favoritos"||todos.some(l=>l.amei||l.oculto||idsFavoritos.includes(l.id)))&&<select aria-label="Filtrar livros" value={filtro} onChange={e=>mudarFiltro(e.target.value)} className="min-h-10 max-w-[55%] bg-transparent text-sm text-bordo">
               <option value="todos">Todos os anos</option>
               {anos.map(a=><option key={a} value={a}>{a}</option>)}
               {temSemData&&(ehLidos||estante.id==="favoritos")&&<option value="sem-data">Sem data</option>}
               {ehLidos&&<option value="4mais">Nota 4 ou mais</option>}
               {estante.id!=="favoritos"&&todos.some(l=>l.amei||idsFavoritos.includes(l.id))&&<option value="amei">Favoritos</option>}
+              {estante.id!=="ocultos"&&todos.some(l=>l.oculto)&&<option value="ocultos">Só eu vejo</option>}
               {!!largados.length&&<option value="abandonados">Abandonados</option>}
             </select>}
             <div className="flex-1"/>
