@@ -1,5 +1,6 @@
 "use client";
 
+import { PerguntaOcultos, EscolhaOcultos, useContarOcultos } from "@/components/livro/ContarOcultos";
 import { Conta } from "@/components/Conta";
 import { metaDoAno } from "@/lib/meta-anual";
 import { BannerAno } from "@/components/retrospectiva/BannerAno";
@@ -261,7 +262,9 @@ export function JornadaEmFaixas({ de, naAba = false }: { de?: { livros: LivroSal
   const organizada = !alheia && !naAba;
   const [aba, setAba] = useState<AbaJornada>("ano");
   const edicoes = usePerfil((s) => s.edicoes);
-  const livros = de ? de.livros : meusLivros;
+  const { livros: contados, temOcultos, contar: contarOcultos, perguntar } = useContarOcultos(de ? de.livros : meusLivros, !de);
+  // o oculto que conta entra nos números, sem capa nem título na tela
+  const livros = useMemo(() => contados.map((l) => (l.oculto ? { ...l, titulo: "livro oculto", capa: undefined } : l)), [contados]);
   const meta = de ? de.meta : minhaMeta;
   const metasPorAno = de ? undefined : minhasMetas;
   const atual = new Date().getFullYear();
@@ -507,6 +510,7 @@ export function JornadaEmFaixas({ de, naAba = false }: { de?: { livros: LivroSal
             <MenuSecoes rotulo="Seções da jornada" ativa={aba}
               itens={ABAS_JORNADA.map(a => ({ ...a, onClick: () => trocarAba(a.id) }))}
               className="mx-auto mb-5 max-w-[900px] [--menu-secao-texto:var(--j-texto)] [--menu-secao-suave:var(--j-sec)] [--menu-secao-acento:var(--j-acc)] lg:mb-8" />
+            {aba === "memorias" ? null : perguntar ? <PerguntaOcultos className="mb-5" /> : temOcultos && contarOcultos !== null ? <EscolhaOcultos contar={contarOcultos} className="mb-3" /> : null}
             {aba === "ano" ? (
               <div className="grid min-w-0 items-start gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-8">
                 <div className="min-w-0">
@@ -549,6 +553,7 @@ export function JornadaEmFaixas({ de, naAba = false }: { de?: { livros: LivroSal
             ) : <MemoriasDaJornada ano={visivel} atual={atual} total={n.total} livros={livros} meses={meses} />}
           </div>
         ) : <>
+        {perguntar ? <PerguntaOcultos className="mx-5 mb-5 lg:mx-10" /> : temOcultos && contarOcultos !== null ? <EscolhaOcultos contar={contarOcultos} className="mx-5 mb-3 lg:mx-10" /> : null}
         {!alheia ? <section aria-label="retrospectivas" className="mx-5 mb-5 lg:mx-10">
           <div className="inverso relative overflow-hidden rounded-[16px] bg-[#75132c] px-4 py-4 text-[#f6f0e5] lg:px-6 lg:py-5">
             <Estrela cor="#f1dfa0" className="pointer-events-none absolute -right-5 -top-7 size-[128px] opacity-[.13] lg:size-[176px]" />

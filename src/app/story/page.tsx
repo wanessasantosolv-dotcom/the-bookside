@@ -1,5 +1,6 @@
 "use client";
 
+import { PerguntaOcultos, EscolhaOcultos, useContarOcultos } from "@/components/livro/ContarOcultos";
 import { visiveis } from "@/lib/ocultos";
 import { Carregamento } from "@/components/ui/EstadoVisual";
 import { useSearchParams } from "next/navigation";
@@ -45,6 +46,8 @@ function Compartilhar() {
   const todos = usePerfil((s) => s.livros);
   // o que é oculto não vira cartão para compartilhar
   const livros = useMemo(() => visiveis(todos), [todos]);
+  // nos números do mês, a pessoa escolhe se os ocultos contam
+  const { livros: paraContar, temOcultos, contar: contarOcultos, perguntar } = useContarOcultos(todos);
   const pedido = params.get("tipo") as Tipo | null;
   const [tipo, setTipo] = useState<Tipo>(TIPOS.some(([t]) => t === pedido) ? pedido! : "mes");
   const [livroId, setLivroId] = useState(params.get("livro") ?? "");
@@ -73,14 +76,15 @@ function Compartilhar() {
   const mes = useMemo<Mes | undefined>(() => {
     if (tipo !== "mes" || !chave) return undefined;
     const doMes = concluidas.filter((l) => !l.lidoSoAno && l.lidoEm!.startsWith(chave)).sort((a, b) => a.lidoEm!.localeCompare(b.lidoEm!));
-    const paginas = doMes.map(paginasDoLivro).filter((x): x is number => !!x);
-    const notas = doMes.map((l) => l.nota).filter((x): x is number => !!x);
+    const contados = leiturasConcluidas(paraContar).filter((l) => !l.lidoSoAno && l.lidoEm?.startsWith(chave));
+    const paginas = contados.map(paginasDoLivro).filter((x): x is number => !!x);
+    const notas = contados.map((l) => l.nota).filter((x): x is number => !!x);
     return {
-      parcial: chave === atual && chave !== aberto, ano: Number(chave.slice(0, 4)), numero: Number(chave.slice(5, 7)), nome: MESES[Number(chave.slice(5, 7)) - 1].toLowerCase(), livros: doMes,
-      paginas: paginas.length ? `${paginas.length < doMes.length ? "≥ " : ""}${numero(paginas.reduce((a, b) => a + b, 0))}` : "",
+      parcial: chave === atual && chave !== aberto, ano: Number(chave.slice(0, 4)), numero: Number(chave.slice(5, 7)), nome: MESES[Number(chave.slice(5, 7)) - 1].toLowerCase(), livros: doMes, total: contados.length,
+      paginas: paginas.length ? `${paginas.length < contados.length ? "≥ " : ""}${numero(paginas.reduce((a, b) => a + b, 0))}` : "",
       media: notas.length ? (notas.reduce((a, b) => a + b, 0) / notas.length).toLocaleString("pt-BR", { maximumFractionDigits: 1 }) : "",
     };
-  }, [tipo, chave, concluidas]);
+  }, [tipo, chave, concluidas, paraContar]);
 
   const corCapa = useCorDaCapa(livro?.capa);
   const dias = livro ? diasDeLeitura(livro) : null;
@@ -127,7 +131,10 @@ function Compartilhar() {
       <div className="mt-2 shrink-0">
         {tipo === "mes" ? <select aria-label="Mês" value={chave ?? ""} disabled={!meses.length} onChange={e=>setMesSel(e.target.value)} className={campo}>{meses.length ? meses.map(m=><option key={m} value={m}>{MESES[Number(m.slice(5,7))-1].toLowerCase()} de {m.slice(0,4)}</option>) : <option value="">Sem meses disponíveis</option>}</select> : <select aria-label="Livro" value={livro?.id ?? ""} disabled={!opcoes.length} onChange={e=>setLivroId(e.target.value)} className={campo}>{opcoes.length ? opcoes.map(l=><option key={l.id} value={l.id}>{tituloLimpo(l.titulo)}</option>) : <option value="">Nenhum livro</option>}</select>}
       </div>
-      {vazio ? (
+      {tipo === "mes" && temOcultos && contarOcultos !== null ? <EscolhaOcultos contar={contarOcultos} className="mt-1 shrink-0 text-center" /> : null}
+      {tipo === "mes" && perguntar ? (
+        <PerguntaOcultos className="mt-4" />
+      ) : vazio ? (
         <p className="py-16 text-center text-[15px] text-cinza">{tipo === "lendo" ? "Você não tem uma leitura em andamento." : tipo === "terminei" ? "Nenhum livro concluído ainda." : "Seu mês aparece aqui quando você terminar um livro."}</p>
       ) : (
         <>

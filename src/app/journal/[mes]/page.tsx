@@ -1,5 +1,6 @@
 "use client";
 
+import { PerguntaOcultos, EscolhaOcultos, useContarOcultos } from "@/components/livro/ContarOcultos";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
@@ -24,16 +25,34 @@ import { ExportarPdf, Folhear, type Folha } from "@/components/journal/Folhear";
 import { useEdicao } from "@/components/journal/useEdicao";
 import {
   chaveDoMes,
+  montarEdicao,
+  textosPorRegras,
   lerChave,
   margensDoMes,
   mesesComLeitura,
   paletaDoMes,
 } from "@/lib/journal";
+import { visiveis } from "@/lib/ocultos";
 import { usePerfil } from "@/lib/perfil-store";
 
 function Leitura({ chave }: { chave: string }) {
-  const livros = usePerfil((s) => s.livros);
-  const { edicao, estado, textos, desatualizada, gerando, vazia, finalizadaEm, atualizar } = useEdicao(chave);
+  const todos = usePerfil((s) => s.livros);
+  const { temOcultos, contar, perguntar } = useContarOcultos(todos);
+  const { edicao: completa, estado, textos: textosDaEdicao, desatualizada, gerando, vazia, finalizadaEm, atualizar } = useEdicao(chave);
+  // capas e nomes sempre sem os ocultos; os números, conforme a escolha
+  const livros = useMemo(() => visiveis(todos), [todos]);
+  const temNaEdicao = useMemo(() => {
+    const ids = new Set(todos.filter((l) => l.oculto).map((l) => l.id));
+    return [...completa.concluidos, ...completa.andamento].some((l) => ids.has(l.id));
+  }, [todos, completa]);
+  const edicao = useMemo(() => {
+    if (!temNaEdicao) return completa;
+    const ids = new Set(livros.map((l) => l.id));
+    return montarEdicao(chave, [...completa.concluidos, ...completa.andamento].filter((l) => ids.has(l.id)), { todos: livros });
+  }, [chave, completa, livros, temNaEdicao]);
+  const numeros = temNaEdicao && contar ? completa : edicao;
+  // o texto guardado pode citar um livro oculto: nesse caso ele é refeito na hora
+  const textos = temNaEdicao ? textosPorRegras({ ...numeros, favoritos: edicao.favoritos }) : textosDaEdicao;
   const [compartilhando, setCompartilhando] = useState(false);
   const [modo, setModo] = useState<"rolar" | "folhear">("rolar");
   const [pdf, setPdf] = useState<"parado" | "gerando">("parado");
@@ -57,7 +76,7 @@ function Leitura({ chave }: { chave: string }) {
   const cor = paleta.fundo;
   const margens = useMemo(() => margensDoMes(livros, edicao), [livros, edicao]);
   // edições vizinhas (para passar de uma a outra)
-  const meses = useMemo(() => mesesComLeitura(livros), [livros]);
+  const meses = useMemo(() => mesesComLeitura(todos), [todos]);
   const i = meses.indexOf(chave);
   const anterior = i >= 0 ? meses[i + 1] : meses.find((m) => m < chave);
   const proxima = i > 0 ? meses[i - 1] : undefined;
@@ -77,6 +96,8 @@ function Leitura({ chave }: { chave: string }) {
       </div>
     );
 
+  if (perguntar && temNaEdicao) return <PerguntaOcultos className="mx-auto mt-10 max-w-[420px]" />;
+
   const rotulo = `${edicao.nome} ${edicao.ano}`;
   const folhas: Folha[] = [
     {
@@ -89,14 +110,14 @@ function Leitura({ chave }: { chave: string }) {
       el: (
         <div className="space-y-8">
           <Editorial textos={textos} cor={cor} />
-          <MesEmNumeros ed={edicao} cor={cor} />
+          <MesEmNumeros ed={numeros} cor={cor} />
         </div>
       ),
     },
     { id: "historias", el: <AsHistorias ed={edicao} cor={cor} /> },
     { id: "historia-do-mes", el: <HistoriaDoMes ed={edicao} cor={cor} todos={livros} /> },
     { id: "extremos", el: <EntreExtremos ed={edicao} cor={cor} /> },
-    { id: "ritmo", el: <SeuRitmo ed={edicao} textos={textos} cor={cor} /> },
+    { id: "ritmo", el: <SeuRitmo ed={numeros} textos={textos} cor={cor} /> },
     { id: "leu", el: <OQueVoceLeu ed={edicao} textos={textos} cor={cor} /> },
     { id: "autorias", el: <QuemEscreveu ed={edicao} cor={cor} /> },
     ...(margens.trechos.length || margens.resenhas.length || margens.anotacoes.length ? [{ id: "margens", el: <NasMargens margens={margens} cor={cor} /> }] : []),
@@ -126,6 +147,7 @@ function Leitura({ chave }: { chave: string }) {
         )}
       </nav>
 
+      {temOcultos && temNaEdicao && contar !== null ? <EscolhaOcultos contar={contar} className="mt-3" /> : null}
       {estado === "previa" ? (
         <p className="mt-4 rounded-[8px] bg-rosa-fundo px-4 py-3 text-[13px] text-ameixa">
           <b className="font-semibold">prévia</b> — o mês ainda não acabou e novas leituras podem entrar. a edição fecha no dia 1º.
@@ -233,7 +255,7 @@ function Leitura({ chave }: { chave: string }) {
             </div>
             <div className="space-y-10">
               <Editorial textos={textos} cor={cor} />
-              <MesEmNumeros ed={edicao} cor={cor} />
+              <MesEmNumeros ed={numeros} cor={cor} />
             </div>
           </div>
 
@@ -241,7 +263,7 @@ function Leitura({ chave }: { chave: string }) {
           <HistoriaDoMes ed={edicao} cor={cor} todos={livros} />
           <div className="grid gap-10 lg:grid-cols-2 lg:gap-16">
             <EntreExtremos ed={edicao} cor={cor} />
-            <SeuRitmo ed={edicao} textos={textos} cor={cor} />
+            <SeuRitmo ed={numeros} textos={textos} cor={cor} />
           </div>
           <div className="grid gap-10 lg:grid-cols-2 lg:gap-16">
             <OQueVoceLeu ed={edicao} textos={textos} cor={cor} />
