@@ -1,10 +1,11 @@
 /** Classificação pelo destino real da novidade, sem depender do nome livre do clube. */
 export type CategoriaNovidade = "todas" | "interacoes" | "juntos" | "pessoas";
-export type TipoNovidade = "convite" | "curtida" | "comentario" | "resposta" | "mencao" | "seguidor" | "encontro";
+export type TipoNovidade = "convite" | "curtida" | "comentario" | "resposta" | "mencao" | "seguidor" | "encontro" | "spoiler";
 type Item = { id: string; href: string; etiqueta: string; texto: string; quando: string; contexto?: "juntos" };
 
 export function tipoDaNovidade(n: Item): TipoNovidade {
   if (n.id.startsWith("j-") || n.etiqueta === "convite") return "convite";
+  if (n.id.startsWith("p-")) return "spoiler";
   if (n.id.startsWith("e-")) return "encontro";
   if (n.etiqueta === "pessoas" || n.id.startsWith("s-")) return "seguidor";
   if (n.etiqueta === "resposta" || n.texto.startsWith("respondeu")) return "resposta";

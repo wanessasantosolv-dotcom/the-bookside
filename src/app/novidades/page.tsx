@@ -20,7 +20,7 @@ const filtros: { id: CategoriaNovidade; nome: string }[] = [
   { id: "pessoas", nome: "pessoas" },
 ];
 
-const rotulos: Record<TipoNovidade, string> = { convite: "convite", curtida: "reação", comentario: "comentário", resposta: "resposta", mencao: "menção", seguidor: "novo seguidor", encontro: "encontro" };
+const rotulos: Record<TipoNovidade, string> = { convite: "convite", curtida: "reação", comentario: "comentário", resposta: "resposta", mencao: "menção", seguidor: "novo seguidor", encontro: "encontro", spoiler: "aviso" };
 
 function Icone({ tipo, className = "size-4" }: { tipo: TipoNovidade | "sino" | "atualizar" | "seta"; className?: string }) {
   const caminhos = {
@@ -31,6 +31,7 @@ function Icone({ tipo, className = "size-4" }: { tipo: TipoNovidade | "sino" | "
     mencao: <><circle cx="11.5" cy="12" r="4"/><path d="M15.5 8v6a2.5 2.5 0 0 0 5 0v-2a8.5 8.5 0 1 0-3.5 6.9"/></>,
     seguidor: <><circle cx="9" cy="7" r="3"/><path d="M2 20v-2a7 7 0 0 1 14 0v2M19 7v6M16 10h6"/></>,
     encontro: <><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18M8 15h2M14 15h2"/></>,
+    spoiler: <><rect x="5" y="10" width="14" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></>,
     sino: <><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M10 21h4"/></>,
     atualizar: <path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7"/>,
     seta: <path d="m9 5 7 7-7 7"/>,
@@ -67,6 +68,23 @@ function Item({ n, nova }: { n: Novidade; nova: boolean }) {
   const classe = `flex min-w-0 items-start gap-3 px-4 py-4 sm:px-5 ${nova ? "bg-rosa-fundo/40" : ""}`;
   return <li className="border-b border-linha last:border-b-0">
     {n.href ? <Link href={n.href} className={classe + " transition-colors hover:bg-rosa-fundo/60"}>{conteudo}</Link> : <div className={classe}>{conteudo}</div>}
+  </li>;
+}
+
+/** alguém avisou de spoiler na minha resenha: marca aqui mesmo, sem abrir a ficha */
+function AvisoDeSpoiler({ n, nova }: { n: Novidade; nova: boolean }) {
+  const livro = usePerfil((s) => s.livros.find((l) => l.id === n.spoilerEm));
+  const editarLivro = usePerfil((s) => s.editarLivro);
+  if (!livro) return null;
+  return <li className={`flex min-w-0 items-start gap-3 border-b border-linha px-4 py-4 last:border-b-0 sm:px-5 ${nova ? "bg-rosa-fundo/40" : ""}`}>
+    <span className="mt-1 grid size-[46px] flex-none place-items-center rounded-full bg-rosa-fundo text-bordo"><Icone tipo="spoiler" className="size-5"/></span>
+    <div className="min-w-0 flex-1">
+      <Link href={n.href} className="block text-[15px] leading-snug break-words text-tinta">{n.texto}</Link>
+      <p className="mt-1 text-[13px] text-cinza">{quandoFoi(n.quando)} · ela já aparece coberta para quem não leu</p>
+      <div role="status">{livro.resenhaSpoiler ? <p className="mt-3 text-[13px] font-semibold text-bordo">marcada como spoiler ✓</p> : null}</div>
+      {livro.resenhaSpoiler ? null : <button type="button" onClick={() => editarLivro(livro, { resenhaSpoiler: true })} className="mt-3 min-h-11 rounded-full bg-bordo px-4 text-[13px] font-semibold text-creme">marcar como spoiler</button>}
+    </div>
+    {nova ? <span className="mt-2 size-2 flex-none rounded-full bg-bordo" aria-label="nova"/> : null}
   </li>;
 }
 
@@ -117,7 +135,7 @@ function Lista() {
     </div>
     {lista.erro ? <p role="alert" className="mt-3 text-sm text-bordo">Não deu para atualizar. Os últimos avisos continuam aqui.</p> : null}
     {convites.length ? <section className="mt-6"><Titulo>convites pendentes</Titulo><ul className="mt-2 space-y-2">{convites.map(n => <Convite key={n.id} n={n}/>)}</ul></section> : null}
-    {grupos.map(({g,itens}) => <section key={g} className="mt-6"><h2 className="mb-2 font-revista text-[17px] font-semibold text-bordo">{g}</h2><ul className="overflow-hidden rounded-2xl border border-linha bg-creme-quente">{itens.map(n => <Item key={n.id} n={n} nova={ehNova(n)}/>)}</ul></section>)}
+    {grupos.map(({g,itens}) => <section key={g} className="mt-6"><h2 className="mb-2 font-revista text-[17px] font-semibold text-bordo">{g}</h2><ul className="overflow-hidden rounded-2xl border border-linha bg-creme-quente">{itens.map(n => n.spoilerEm ? <AvisoDeSpoiler key={n.id} n={n} nova={ehNova(n)}/> : <Item key={n.id} n={n} nova={ehNova(n)}/>)}</ul></section>)}
     {!visiveis.length ? <div className="mt-6 flex flex-col items-center rounded-3xl border border-linha bg-creme-quente px-5 py-10 text-center">
       <GatoParado gato="dormindo" largura={160} />
       <h2 className="mt-4 font-revista text-xl italic text-bordo">{itens.length ? "nenhuma novidade aqui" : "tudo quietinho por aqui"}</h2>

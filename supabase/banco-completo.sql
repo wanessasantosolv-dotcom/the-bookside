@@ -497,6 +497,18 @@ revoke all on function public.avisar_spoiler(uuid, text, boolean) from anon, pub
 grant execute on function public.resenhas_com_aviso() to authenticated;
 grant execute on function public.avisar_spoiler(uuid, text, boolean) to authenticated;
 
+-- o sininho de quem escreveu: a resenha que recebeu aviso, nunca quem avisou
+create or replace function public.avisos_nas_minhas_resenhas()
+returns table (livro_id text, quando timestamptz)
+language sql stable security definer set search_path = public as $$
+  select a.livro_id, min(a.criado_em)
+  from public.avisos_spoiler a
+  where a.autor = auth.uid() and a.quem <> auth.uid()
+  group by a.livro_id
+$$;
+revoke all on function public.avisos_nas_minhas_resenhas() from anon, public;
+grant execute on function public.avisos_nas_minhas_resenhas() to authenticated;
+
 -- resenhas que a própria pessoa marcou: o feed cobre também o que foi publicado antes desta mudança
 create or replace function public.resenhas_marcadas()
 returns table (autor uuid, livro_id text)

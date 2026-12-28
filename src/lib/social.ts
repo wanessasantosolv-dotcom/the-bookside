@@ -871,7 +871,21 @@ export type Novidade = {
   etiqueta: string;
   href: string;
   contexto?: "juntos";
+  /** aviso de spoiler na minha resenha: o livro dela na estante */
+  spoilerEm?: string;
 };
+
+/** minhas resenhas que um leitor avisou ter spoiler e que ainda não marquei (o banco nunca diz quem avisou) */
+async function avisosNasMinhasResenhas() {
+  const { data, error } = await db().rpc("avisos_nas_minhas_resenhas");
+  // banco sem a função, ou sem rede: nada a avisar
+  if (error) return [];
+  const { livros } = usePerfil.getState();
+  return ((data ?? []) as { livro_id: string; quando: string }[]).flatMap((a) => {
+    const livro = livros.find((l) => l.id === a.livro_id);
+    return livro?.resenha?.trim() && !livro.resenhaSpoiler ? [{ livro, quando: a.quando }] : [];
+  });
+}
 
 /** convites do ler junto esperando a minha resposta (os de clube chegam por código) */
 export async function convitesPendentes(): Promise<{ leitura_id: string; convidada_por: string | null; entrou_em: string }[]> {
@@ -1006,6 +1020,16 @@ export async function novidades(): Promise<Novidade[]> {
       href: `/clubes/${e.clube_id}`,
     });
   }
+  for (const { livro, quando } of await avisosNasMinhasResenhas())
+    lista.push({
+      id: `p-${livro.id}`,
+      quando,
+      autor: null,
+      texto: `um leitor avisou que sua resenha de ${tituloLimpo(livro.titulo)} tem spoiler`,
+      etiqueta: "spoiler",
+      href: `/livro/${encodeURIComponent(livro.id)}`,
+      spoilerEm: livro.id,
+    });
   const desde = new Date(Date.now() - 30 * 86_400_000).toISOString();
   const [conversa, coread] = await Promise.all([db().rpc("novidades_conversa", { desde, limite: 60 }), db().rpc("novidades_coread", { desde, limite: 60 })]);
   const idsConversa: string[] = (conversa.data ?? []).map((c: { atividade_id: string }) => c.atividade_id);
@@ -1076,7 +1100,8 @@ export async function contarNovidades(desde: string | null): Promise<number> {
   // convite sem resposta continua contando, mesmo depois de visto
   const convites = (await convitesPendentes()).length;
   const [conversa, coread] = await Promise.all([db().rpc("novidades_conversa", { desde: corte, limite: 1000 }), db().rpc("novidades_coread", { desde: corte, limite: 1000 })]);
-  return [curt, coment, seg, enc, leituras].reduce((t, r) => t + (r.count ?? 0), convites + (conversa.data?.length ?? 0) + (coread.data?.length ?? 0));
+  const avisos = (await avisosNasMinhasResenhas()).filter((a) => Date.parse(a.quando) > Date.parse(corte)).length;
+  return [curt, coment, seg, enc, leituras].reduce((t, r) => t + (r.count ?? 0), avisos + convites + (conversa.data?.length ?? 0) + (coread.data?.length ?? 0));
 }
 
 // ───────── utilidades de tela ─────────
