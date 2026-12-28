@@ -481,7 +481,7 @@ function Bloqueios() {
   return (
     <section>
       <Titulo>contas bloqueadas</Titulo>
-      <p className="mt-2 text-[13px] text-cinza">quem você bloqueia deixa de aparecer no seu feed, nos comentários e na busca, e vocês deixam de se seguir. a pessoa não é avisada. para bloquear, abra o perfil dela e use o botão no fim da página.</p>
+      <p className="mt-2 text-[13px] text-cinza">quem você bloqueia deixa de aparecer no seu feed, nos comentários e na busca, e vocês deixam de se seguir. a pessoa não é avisada. para bloquear, abra o perfil dela e toque no ⋯ no topo.</p>
       {pessoas === null ? null : lista.length ? (
         <ul className="mt-3 divide-y divide-linha rounded-xl border border-linha bg-creme-quente">
           {lista.map((p) => (

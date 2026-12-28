@@ -355,6 +355,7 @@ export function PerfilEditorial({
   dono,
   numeros,
   acoesDela,
+  menuDela,
   match,
   aba,
   onAba,
@@ -367,6 +368,8 @@ export function PerfilEditorial({
   numeros: { seguidores: number; seguindo: number } | null;
   /** no perfil de outra pessoa: seguir */
   acoesDela?: ReactNode;
+  /** o "⋯" do topo, só no perfil de outra pessoa */
+  menuDela?: ReactNode;
   match?: Match | null;
   aba: AbaDoPerfil;
   onAba: (a: AbaDoPerfil) => void;
@@ -437,6 +440,7 @@ export function PerfilEditorial({
           <span className="flex min-w-0 flex-1 items-center gap-3">
             {!proprio ? <Voltar padrao="/comunidade" className="text-[var(--acc)]" /> : <Titulo nivel="tela" herdarCor>perfil</Titulo>}
           </span>
+          {!proprio && menuDela ? <span className="flex flex-none items-center">{menuDela}</span> : null}
           {proprio ? (
             <span className="flex flex-none items-center">
               <Link href="/perfil/editar" className="flex min-h-11 items-center px-2 text-[15px] font-semibold text-[var(--acc)]">editar</Link>

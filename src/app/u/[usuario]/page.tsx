@@ -18,7 +18,7 @@ import {
   Vazio,
 } from "@/components/social/Estados";
 import { BotaoSeguir, CartaoAtividade } from "@/components/social/Pessoas";
-import { BotaoBloquear } from "@/components/social/BotaoBloquear";
+import { MenuDoPerfil } from "@/components/social/MenuDoPerfil";
 import { lembrarLivros } from "@/lib/catalogo";
 import { corDoLivro } from "@/lib/cores";
 import { estiloDoPerfil } from "@/lib/tema";
@@ -284,6 +284,7 @@ function PerfilDela({ usuario, onPapel }: { usuario: string; onPapel: (papel?: s
         dono={pessoa.id}
         numeros={numeros}
         acoesDela={<BotaoSeguir key={pessoa.id} id={pessoa.id} seguindo={seguindo} compactoPerfil={{ fundo: "var(--papel)", acento: "var(--acc)" }} onMudar={consulta.recarregar} />}
+        menuDela={<MenuDoPerfil id={pessoa.id} nome={nomeCurto} />}
         match={match}
         aba={aba}
         onAba={mudarAba}
@@ -295,7 +296,6 @@ function PerfilDela({ usuario, onPapel }: { usuario: string; onPapel: (papel?: s
           estantes: <EstantesDela p={p} base={base} nome={nomeCurto} />,
         }}
       />
-      <BotaoBloquear id={pessoa.id} nome={(p.nome || p.usuario).split(" ")[0].toLowerCase()} />
     </div>
   );
 }
