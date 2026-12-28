@@ -14,7 +14,7 @@ import { ConviteAvisos } from "@/components/ConviteAvisos";
 import { AmigosLendo } from "./AmigosLendo";
 import { Aniversario } from "./Aniversario";
 import { AvisoDoInicio } from "./AvisoDoInicio";
-import { Curiosidade } from "./Curiosidade";
+// curiosidade do dia desligada por enquanto (28/12): para voltar, importe ./Curiosidade e ponha <Curiosidade /> de volta
 import { LembreteEmprestado } from "./Emprestados";
 import { Descubra } from "./Descubra";
 import { DesafioEmUmaLinha } from "./DesafioEmUmaLinha";
@@ -87,7 +87,6 @@ export function InicioNovo() {
           <ParaLerDepois />
         </div>
         <aside aria-label="seu dia de leitura" className="flex min-w-0 flex-col gap-5">
-          <Curiosidade className="w-full" />
           <SeusDias sempreMes />
           <LembreteEmprestado />
           <MetaEstante />
@@ -99,6 +98,6 @@ export function InicioNovo() {
   return <div className="flex min-w-0 flex-1 flex-col pb-6 font-sans">
     <ConviteAvisos />
     <CabecalhoInicial ativa="inicio" />
-    <div className="flex min-w-0 flex-col gap-5 pt-2"><Saudacao className="-mb-2 px-5" /><Lendo /><AvisoDoInicio className="mx-4" /><ConvitesDoInicio className="mx-4" /><Aniversario className="mx-4" /><Curiosidade className="mx-4" /><Descubra /><ComConta><AmigosLendo /></ComConta><div className="flex min-w-0 flex-col gap-5 px-4"><SeusDias /><LembreteEmprestado /><MetaEstante /><ComConta><DesafioEmUmaLinha /></ComConta><ParaLerDepois /></div></div>
+    <div className="flex min-w-0 flex-col gap-5 pt-2"><Saudacao className="-mb-2 px-5" /><Lendo /><AvisoDoInicio className="mx-4" /><ConvitesDoInicio className="mx-4" /><Aniversario className="mx-4" /><Descubra /><ComConta><AmigosLendo /></ComConta><div className="flex min-w-0 flex-col gap-5 px-4"><SeusDias /><LembreteEmprestado /><MetaEstante /><ComConta><DesafioEmUmaLinha /></ComConta><ParaLerDepois /></div></div>
   </div>;
 }
