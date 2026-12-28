@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { PainelContextual } from "@/components/PainelContextual";
 import { Compor } from "@/components/comunidade/Compor";
+import { ehMovimento, Fileira } from "@/components/comunidade/Fileira";
 import { Publicacao } from "@/components/comunidade/Publicacao";
 import { EtiquetaDe, nomeDaTag } from "@/components/comunidade/Selo";
 import { Estrela } from "@/components/numeros/jornada/Pecas";
@@ -36,6 +37,26 @@ function semRepetidas(lista: Atividade[]) {
     vistas.add(chave);
     return true;
   });
+}
+
+type Dados = { atividades: Atividade[]; conversa: { respostas: { atividade_id: string }[] } };
+/** os movimentos pequenos sobem para a fileira de capas; o resto é a lista de publicações */
+function separar(dados: Dados | undefined, filtro: FiltroComunidade) {
+  const todas = dados?.atividades ?? [];
+  const comResposta = new Set(dados?.conversa.respostas.map((r) => r.atividade_id));
+  // com um filtro escolhido, cada publicação aparece inteira
+  if (filtro !== "todas") return { movimentos: [], publicacoes: todas };
+  const publicacoes = todas.filter((a) => !ehMovimento(a, comResposta.has(a.id) ? 1 : 0));
+  if (!publicacoes.length) return { movimentos: [], publicacoes: todas };
+  // por pessoa e livro, só o mais recente
+  const vistos = new Set<string>();
+  const movimentos = todas.filter((a) => {
+    const chave = `${a.autor}|${a.livro.id}`;
+    if (publicacoes.includes(a) || vistos.has(chave)) return false;
+    vistos.add(chave);
+    return true;
+  });
+  return { movimentos: movimentos.slice(0, 20), publicacoes };
 }
 
 export function Mural() {
@@ -108,10 +129,11 @@ export function Mural() {
     return { eu, quem, filtro, atividades: unicas, pessoas, conversa, sigo };
   }, [eu, versao, quem, filtro]);
   const dados = feed.dados?.eu === eu && feed.dados.quem === quem && feed.dados.filtro === filtro ? feed.dados : undefined;
+  const { movimentos, publicacoes } = useMemo(() => separar(dados, filtro), [dados, filtro]);
 
   useEffect(() => {
     if (!retorno || restaurado.current || !dados || feed.carregando || retorno.quem !== quem || (retorno.filtro ?? "todas") !== filtro) return;
-    const indice = dados.atividades.findIndex((a) => a.id === retorno.id);
+    const indice = publicacoes.findIndex((a) => a.id === retorno.id);
     if (indice >= limite) {
       setLimite(Math.ceil((indice + 1) / PORCAO) * PORCAO);
       return;
@@ -123,7 +145,7 @@ export function Mural() {
       try { sessionStorage.removeItem(CHAVE_RETORNO); } catch { /* sem armazenamento */ }
     });
     return () => cancelAnimationFrame(frame);
-  }, [retorno, dados, feed.carregando, quem, limite, filtro]);
+  }, [retorno, dados, publicacoes, feed.carregando, quem, limite, filtro]);
 
   return (
     <div className="space-y-4">
@@ -174,8 +196,9 @@ export function Mural() {
         )
       ) : (
         <>
+          <Fileira lista={movimentos} pessoas={dados.pessoas} eu={eu} aoAbrir={guardarRetorno} />
           <ul className="space-y-4">
-            {dados.atividades.slice(0, limite).map((a) => (
+            {publicacoes.slice(0, limite).map((a) => (
               <li key={a.id} id={`publicacao-${a.id}`} className="scroll-mt-24">
                 <Publicacao
                   a={a}
@@ -189,7 +212,7 @@ export function Mural() {
               </li>
             ))}
           </ul>
-          {dados.atividades.length > limite ? <button type="button" onClick={() => setLimite((n) => n + PORCAO)} className="flex h-12 w-full items-center justify-center gap-2 text-[15px] font-bold text-bordo"><Estrela className="size-3" />ver mais</button> : null}
+          {publicacoes.length > limite ? <button type="button" onClick={() => setLimite((n) => n + PORCAO)} className="flex h-12 w-full items-center justify-center gap-2 text-[15px] font-bold text-bordo"><Estrela className="size-3" />ver mais</button> : null}
         </>
       )}
     </div>
