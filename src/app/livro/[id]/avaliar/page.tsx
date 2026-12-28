@@ -271,7 +271,7 @@ function Ficha({ livro, salvo, vinculos, semClubes, contexto, terminou, voltar }
       </button>
       <p className="mt-2 text-center text-[12px] text-cinza">
         Aparece no seu perfil e na página do livro.{" "}
-        <Link href="/configuracoes#publicacoes" className="underline">
+        <Link href="/configuracoes/privacidade#publicacoes" className="underline">
           Privacidade
         </Link>
       </p>

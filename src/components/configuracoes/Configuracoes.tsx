@@ -11,6 +11,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { AppShell } from "@/components/AppShell";
 import { InstalarApp } from "@/components/InstalarApp";
+import { situacaoDosAvisos } from "@/lib/avisos";
 import { useHidratado } from "@/components/PerfilHidratacao";
 import { sairDaConta, useNuvem } from "@/lib/nuvem";
 import { usePerfil } from "@/lib/perfil-store";
@@ -19,41 +20,77 @@ import { supabase } from "@/lib/supabase";
 import { useTeste } from "@/lib/teste-store";
 import { Topo } from "@/components/ui/Topo";
 
-export type Secao = "app" | "conta" | "privacidade" | "dados";
+export type Secao = "conta" | "privacidade" | "notificacoes" | "aparencia" | "app" | "dados";
 
-const GRUPOS: { nome: string; itens: { id: Secao; nome: string; sub: string; icone: string }[] }[] = [
-  {
-    nome: "Preferências",
-    itens: [
-      { id: "app", nome: "App no celular", sub: "instalar o app e rever o passeio", icone: "M8 2h8a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z M11 18h2" },
-    ],
-  },
-  {
-    nome: "Conta",
-    itens: [
-      { id: "conta", nome: "Dados da conta e segurança", sub: "e-mail, usuário e senha", icone: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M4 21c.8-4 4-6 8-6s7.2 2 8 6" },
-      { id: "privacidade", nome: "Privacidade", sub: "estantes visíveis e métricas de utilização", icone: "M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z" },
-      { id: "dados", nome: "Seus dados", sub: "baixar uma cópia ou esvaziar a estante", icone: "M12 4v11 M7 10l5 5 5-5 M5 20h14" },
-    ],
-  },
-];
+const ICONES = {
+  usuario: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M4 21c.8-4 4-6 8-6s7.2 2 8 6",
+  escudo: "M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z",
+  sino: "M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9 M13.7 21a2 2 0 0 1-3.4 0",
+  sol: "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z M12 2v2 M12 20v2 M2 12h2 M20 12h2 M5 5l1.5 1.5 M17.5 17.5L19 19 M5 19l1.5-1.5 M17.5 6.5L19 5",
+  celular: "M8 2h8a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z M11 18h2",
+  importar: "M12 16V4 M7 9l5-5 5 5 M5 20h14",
+  baixar: "M12 4v11 M7 10l5 5 5-5 M5 20h14",
+  bussola: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z M15.5 8.5l-2 5-5 2 2-5z",
+  arquivo: "M7 3h7l4 4v14H7z M14 3v4h4 M9.5 13h5 M9.5 16.5h5",
+  sair: "M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3 M10 8l-4 4 4 4 M6 12h10",
+};
+
+const NOMES: Record<Secao, string> = {
+  conta: "E-mail, usuário e senha",
+  privacidade: "Privacidade",
+  notificacoes: "Notificações",
+  aparencia: "Aparência",
+  app: "Instalar o app",
+  dados: "Baixar uma cópia",
+};
 
 const Ic = ({ d }: { d: string }) => (
-  <svg aria-hidden width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+  <svg aria-hidden width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
     {d.split(" M").map((p, i) => (
       <path key={i} d={i ? `M${p}` : p} />
     ))}
   </svg>
 );
 const linha = "flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-linha py-4";
+const MODOS: Record<string, string> = { claro: "Claro", escuro: "Escuro", sistema: "Sistema" };
+
+type Item = { id?: Secao; href?: string; acao?: "passeio"; nome: string; sub?: string; valor?: string; icone: string };
+
+/** uma linha da lista: leva a outra tela, ou faz uma ação direta */
+function Linha44({ item, ativo, aoClicar }: { item: Item; ativo: boolean; aoClicar?: () => void }) {
+  const dentro = (
+    <>
+      <span className={ativo ? "text-bordo" : "text-tinta-suave"}><Ic d={item.icone} /></span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-[15px] font-semibold">{item.nome}</span>
+        {item.sub ? <span className="block text-[13px] text-cinza">{item.sub}</span> : null}
+      </span>
+      {item.valor ? <span className="flex-none text-[13px] text-cinza">{item.valor}</span> : null}
+      <span aria-hidden className="text-cinza">›</span>
+    </>
+  );
+  const cls = `flex min-h-14 w-full items-center gap-3 px-4 py-2 text-left ${ativo ? "bg-papel text-bordo" : "text-ameixa hover:bg-papel"}`;
+  if (item.acao) return <button type="button" onClick={aoClicar} className={cls}>{dentro}</button>;
+  return <Link href={item.href ?? `/configuracoes/${item.id}`} aria-current={ativo ? "page" : undefined} className={cls}>{dentro}</Link>;
+}
 
 /** Configurações: como você usa o app (separado da identidade pública do perfil). */
 export function Configuracoes({ secao }: { secao?: Secao }) {
   const hidratado = useHidratado();
   const router = useRouter();
   const nuvem = useNuvem((s) => s.estado);
+  const nome = usePerfil((s) => s.nome);
+  const usuario = usePerfil((s) => s.usuario);
+  const foto = usePerfil((s) => s.foto);
+  const soEu = usePerfil((s) => s.soEu === true);
+  const aparencia = usePerfil((s) => s.aparencia ?? "claro");
+  const atualizar = usePerfil((s) => s.atualizar);
+  const [avisosLigados, setAvisosLigados] = useState<string>("");
   useEffect(() => {
-    if (hidratado && !secao && window.location.hash === "#publicacoes") {
+    void situacaoDosAvisos().then((r) => setAvisosLigados(r.situacao === "ligado" ? "ligadas" : r.situacao === "desligado" ? "desligadas" : "")).catch(() => {});
+  }, []);
+  useEffect(() => {
+    if (hidratado && secao === "privacidade" && window.location.hash === "#publicacoes") {
       document.getElementById("publicacoes")?.scrollIntoView();
     }
   }, [hidratado, secao]);
@@ -65,114 +102,144 @@ export function Configuracoes({ secao }: { secao?: Secao }) {
     useTeste.getState().recomecar();
     router.push("/entrar");
   }
+  function passeio() {
+    atualizar({ tourVisto: false });
+    router.push("/bem-vinda/como-usar");
+  }
 
-  const sairBotao = (
-    <div className="mt-8">
-      <button type="button" onClick={sair} className="flex min-h-11 items-center gap-3 text-[15px] font-semibold text-tinta-suave hover:text-bordo">
-        <Ic d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3 M10 8l-4 4 4 4 M6 12h10" />
-        Sair da conta
-      </button>
-      <p className="text-[11px] text-cinza">{nuvem === "desligada" ? "sem conta na nuvem, sair apaga o perfil salvo neste navegador." : "seus dados continuam guardados na sua conta."}</p>
-    </div>
-  );
+  const grupos: { nome: string; itens: Item[] }[] = [
+    {
+      nome: "Conta",
+      itens: [
+        { id: "conta", nome: NOMES.conta, sub: "e-mail, senha e excluir conta", icone: ICONES.usuario },
+        { id: "privacidade", nome: NOMES.privacidade, valor: soEu ? "só eu" : "aberto", icone: ICONES.escudo },
+      ],
+    },
+    {
+      nome: "No app",
+      itens: [
+        { id: "notificacoes", nome: NOMES.notificacoes, valor: avisosLigados, icone: ICONES.sino },
+        { id: "aparencia", nome: NOMES.aparencia, valor: MODOS[aparencia], icone: ICONES.sol },
+        { id: "app", nome: NOMES.app, sub: "abrir direto da tela de início", icone: ICONES.celular },
+      ],
+    },
+    {
+      nome: "Seus livros e dados",
+      itens: [
+        { href: "/estantes/importar", nome: "Importar de outro app", sub: "Goodreads, StoryGraph ou planilha", icone: ICONES.importar },
+        { id: "dados", nome: NOMES.dados, sub: "planilha, cópia completa ou esvaziar a estante", icone: ICONES.baixar },
+      ],
+    },
+    {
+      nome: "Ajuda",
+      itens: [
+        { acao: "passeio", nome: "Rever o passeio pelo app", icone: ICONES.bussola },
+        { href: "/privacidade", nome: "Política de privacidade", icone: ICONES.arquivo },
+      ],
+    },
+  ];
 
   const lista = (
-    <nav aria-label="configurações" className="space-y-6">
-      {GRUPOS.map((g) => (
+    <nav aria-label="configurações" className="space-y-5">
+      <Link href="/perfil/editar" className="flex min-h-16 items-center gap-3 rounded-xl border border-linha bg-creme-quente px-4 py-3 hover:bg-papel">
+        {foto ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={foto} alt="" className="size-12 flex-none rounded-full object-cover" />
+        ) : (
+          <span aria-hidden className="flex size-12 flex-none items-center justify-center rounded-full bg-papel text-[17px] font-semibold text-bordo">{(nome || usuario || "?").slice(0, 1).toUpperCase()}</span>
+        )}
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-[17px] font-semibold text-ameixa">{nome || "seu perfil"}</span>
+          <span className="block truncate text-[13px] text-cinza">{usuario ? `@${usuario} · ` : ""}editar perfil</span>
+        </span>
+        <span aria-hidden className="text-cinza">›</span>
+      </Link>
+      {grupos.map((g) => (
         <div key={g.nome}>
-          <p className="mb-1 text-[11px] font-semibold tracking-[.14em] text-cinza uppercase">{g.nome}</p>
-          {/* controles simples ficam aqui mesmo, sem abrir outra página */}
-          {g.nome === "Preferências" ? (
-            <>
-              <ModoDireto />
-            </>
-          ) : null}
-          {g.nome === "Conta" ? <div id="publicacoes" className="scroll-mt-20"><FeedDireto /></div> : null}
-          <ul className="border-t border-linha">
+          <h2 className="mb-2 px-1 text-[13px] font-semibold text-cinza">{g.nome}</h2>
+          <ul className="divide-y divide-linha overflow-hidden rounded-xl border border-linha bg-creme-quente">
             {g.itens.map((i) => (
-              <li key={i.id}>
-                <Link
-                  href={`/configuracoes/${i.id}`}
-                  aria-current={secao === i.id ? "page" : undefined}
-                  className={`flex min-h-14 items-center gap-3 border-b border-linha py-3 ${secao === i.id ? "text-bordo" : "text-ameixa hover:text-bordo"}`}
-                >
-                  <span className={secao === i.id ? "text-bordo" : "text-tinta-suave"}>
-                    <Ic d={i.icone} />
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-[15px] font-semibold">{i.nome}</span>
-                    <span className="block truncate text-[12px] text-cinza">{i.sub}</span>
-                  </span>
-                  <span aria-hidden className="text-cinza">
-                    ›
-                  </span>
-                </Link>
+              <li key={i.nome}>
+                <Linha44 item={i} ativo={!!i.id && i.id === secao} aoClicar={i.acao === "passeio" ? passeio : undefined} />
               </li>
             ))}
           </ul>
         </div>
       ))}
+      <div>
+        <button type="button" onClick={sair} className="flex min-h-14 w-full items-center justify-center gap-2 rounded-xl border border-linha bg-creme-quente text-[15px] font-semibold text-erro hover:bg-papel">
+          <Ic d={ICONES.sair} />
+          Sair da conta
+        </button>
+        <p className="mt-2 px-1 text-[13px] text-cinza">{nuvem === "desligada" ? "sem conta na nuvem, sair apaga o perfil salvo neste navegador." : "seus dados continuam guardados na sua conta."}</p>
+      </div>
     </nav>
   );
 
+  // no computador a lista fica ao lado e abre "conta" por padrão; no celular cada tela é uma página
+  const aberta: Secao = secao ?? "conta";
   return (
     <AppShell aba="perfil">
       <div className="largura-app mx-auto w-full max-w-[1000px] px-4 pt-2 pb-16 sm:px-6 lg:px-10 lg:pt-8">
         <header className="flex items-center gap-2">
-          <Topo padrao={secao ? "/configuracoes" : "/perfil"}>{secao ? GRUPOS.flatMap((g) => g.itens).find((i) => i.id === secao)?.nome : "configurações"}</Topo>
+          <Topo padrao={secao ? "/configuracoes" : "/perfil"}>{secao ? NOMES[secao] : "configurações"}</Topo>
         </header>
 
-        <div className="mt-6 max-w-[640px] lg:max-w-none">
-          {secao ? (
-            <>
-              {secao === "app" ? <AppCelular /> : null}
-              {secao === "conta" ? <Conta /> : null}
-              {secao === "privacidade" ? <Privacidade /> : null}
-              {secao === "dados" ? <Dados /> : null}
-            </>
-          ) : (
-            <>
-              {lista}
-              {sairBotao}
-            </>
-          )}
+        <div className="mt-6 lg:grid lg:grid-cols-[320px_minmax(0,1fr)] lg:gap-10">
+          <div className={`max-w-[640px] ${secao ? "hidden lg:block" : ""}`}>{lista}</div>
+          <div className={`max-w-[640px] ${secao ? "" : "hidden lg:block"}`}>
+            {aberta === "conta" ? <Conta /> : null}
+            {aberta === "privacidade" ? <Privacidade /> : null}
+            {aberta === "notificacoes" ? <Notificacoes /> : null}
+            {aberta === "aparencia" ? <Aparencia /> : null}
+            {aberta === "app" ? <AppCelular /> : null}
+            {aberta === "dados" ? <Dados /> : null}
+          </div>
         </div>
       </div>
     </AppShell>
   );
 }
 
-/* ───────── aparência: direto na lista ───────── */
-function ModoDireto() {
+/* ───────── aparência ───────── */
+function Aparencia() {
   const aparencia = usePerfil((s) => s.aparencia ?? "claro");
   const atualizar = usePerfil((s) => s.atualizar);
   const segmento = (on: boolean) =>
-    `flex min-h-9 flex-1 items-center justify-center rounded-[4px] text-[13px] font-semibold ${on ? "bg-creme text-ameixa shadow-[0_1px_3px_rgba(0,0,0,.12)]" : "text-tinta-suave hover:text-ameixa"}`;
+    `flex min-h-11 flex-1 items-center justify-center rounded-lg text-[15px] font-semibold ${on ? "bg-creme text-ameixa shadow-[0_1px_3px_rgba(0,0,0,.12)]" : "text-tinta-suave hover:text-ameixa"}`;
   return (
-    <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-linha py-3">
-      <span>
-        <span id="c-modo" className="block text-[15px] font-semibold text-ameixa">Aparência</span>
-        <span className="block text-[12px] text-cinza">
-          o tema do seu perfil fica em{" "}
-          <Link href="/perfil/editar?aba=identidade" className="text-bordo hover:underline">
-            editar perfil
-          </Link>
-        </span>
-      </span>
-      <div role="radiogroup" aria-labelledby="c-modo" className="flex w-full max-w-[280px] gap-1 rounded-[8px] bg-papel p-1">
-        {(
-          [
-            ["claro", "Claro"],
-            ["escuro", "Escuro"],
-            ["sistema", "Sistema"],
-          ] as const
-        ).map(([id, nome]) => (
-          <button key={id} type="button" role="radio" aria-checked={aparencia === id} onClick={() => atualizar({ aparencia: id })} className={segmento(aparencia === id)}>
-            {nome}
-          </button>
-        ))}
-      </div>
+    <div className="space-y-6">
+      <section>
+        <Titulo>modo do app</Titulo>
+        <div role="radiogroup" aria-label="modo do app" className="mt-3 flex gap-1 rounded-xl bg-papel p-1">
+          {(
+            [
+              ["claro", "Claro"],
+              ["escuro", "Escuro"],
+              ["sistema", "Sistema"],
+            ] as const
+          ).map(([id, nome]) => (
+            <button key={id} type="button" role="radio" aria-checked={aparencia === id} onClick={() => atualizar({ aparencia: id })} className={segmento(aparencia === id)}>
+              {nome}
+            </button>
+          ))}
+        </div>
+        <p className="mt-2 text-[13px] text-cinza">a opção sistema segue o modo claro ou escuro do seu aparelho.</p>
+      </section>
+      <section>
+        <Titulo>tema do perfil</Titulo>
+        <p className="mt-2 text-[13px] text-cinza">as cores e o estilo do seu perfil público ficam em <Link href="/perfil/editar?aba=identidade" className="font-semibold text-bordo hover:underline">editar perfil</Link>.</p>
+      </section>
     </div>
+  );
+}
+
+function Notificacoes() {
+  return (
+    <section>
+      <Titulo>notificações</Titulo>
+      <div className="mt-3"><Avisos /></div>
+    </section>
   );
 }
 
@@ -180,46 +247,24 @@ function FeedDireto() {
   const publicarNoFeed = usePerfil((s) => s.publicarNoFeed ?? true);
   const atualizar = usePerfil((s) => s.atualizar);
   return (
-    <div className="border-t border-linha">
-      <Interruptor
-        ligado={publicarNoFeed}
-        onChange={(v) => atualizar({ publicarNoFeed: v })}
-        titulo="Mostrar minhas leituras no feed"
-        texto="quem te segue vê quando você começa, termina ou avalia um livro."
-      />
-    </div>
+    <Interruptor
+      ligado={publicarNoFeed}
+      onChange={(v) => atualizar({ publicarNoFeed: v })}
+      titulo="Mostrar minhas leituras no feed"
+      texto="quem te segue vê quando você começa, termina ou avalia um livro."
+    />
   );
 }
 
 /* ───────── app no celular ───────── */
 function AppCelular() {
-  const atualizar = usePerfil((s) => s.atualizar);
-  const router = useRouter();
   return (
-    <div className="space-y-6">
-      <section>
-        <Titulo>app no celular</Titulo>
-        <div className="mt-3">
-          <InstalarApp />
-        </div>
-      </section>
-      <section>
-        <Titulo>notificações</Titulo>
-        <div className="mt-3">
-          <Avisos />
-        </div>
-      </section>
-      <button
-        type="button"
-        onClick={() => {
-          atualizar({ tourVisto: false });
-          router.push("/bem-vinda/como-usar");
-        }}
-        className="min-h-10 text-[13px] font-semibold text-bordo"
-      >
-        Rever o passeio pelo app
-      </button>
-    </div>
+    <section>
+      <Titulo>instalar o app</Titulo>
+      <div className="mt-3">
+        <InstalarApp />
+      </div>
+    </section>
   );
 }
 
@@ -363,6 +408,10 @@ function Privacidade() {
       <section>
         <Titulo>quem vê seu perfil</Titulo>
         <div className="mt-3"><SeletorQuemVe /></div>
+      </section>
+      <section id="publicacoes" className="scroll-mt-20">
+        <Titulo>feed</Titulo>
+        <FeedDireto />
       </section>
       <section>
         <Titulo>clubes</Titulo>
