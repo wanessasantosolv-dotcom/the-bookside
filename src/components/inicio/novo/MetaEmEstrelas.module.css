@@ -1,0 +1,3 @@
+.acesa { color: #e8a21f; }
+.apagada { color: var(--color-linha); }
+:global(html[data-modo="escuro"]) .acesa { color: #fbdb91; }

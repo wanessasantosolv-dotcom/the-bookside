@@ -89,12 +89,14 @@ function Cartao({ l, cor: reserva, junto }: { l: LivroSalvo; /** quando a capa n
   const daCapa = useCores(l.capa);
   // sem cor da capa, o fundo desfocado sai da cor de reserva: nenhum cartão fica liso
   const vivas = useMemo(() => (daCapa ? coresVivas(daCapa) : null) ?? coresVivas(reserva), [daCapa, reserva]);
-  const cor = vivas?.base ?? reserva;
+  const claro = !!vivas?.claro;
+  const realce = vivas?.tinta ?? MANTEIGA;
+  const pilula = claro ? "bg-white/40 group-hover:bg-white/60 group-active:bg-white/70" : "bg-white/15 group-hover:bg-white/25 group-active:bg-white/30";
   const bruto = percentualDoLivro(l);
   const p = bruto !== null && Number.isFinite(bruto) ? Math.max(0, Math.min(100, Math.round(bruto))) : null;
   const rotulo = rotuloDoProgresso(l).replace(/^./, (c) => c.toLowerCase());
   return (
-    <article className="flex w-full gap-4 rounded-3xl p-4 max-[380px]:gap-3 max-[380px]:p-3 lg:gap-[26px] lg:p-[26px]" style={{ background: vivas?.fundo ?? cor, color: CREME }}>
+    <article className="flex w-full gap-4 rounded-3xl p-4 max-[380px]:gap-3 max-[380px]:p-3 lg:gap-[26px] lg:p-[26px]" style={{ background: vivas?.fundo ?? reserva, color: claro ? realce : CREME }}>
       <Link href={`/livro/${l.id}`} aria-label={`abrir ${tituloLimpo(l.titulo)}`} className="w-[72px] flex-none self-start max-[380px]:w-14 lg:w-[138px]">
         <CapaLivro titulo={tituloLimpo(l.titulo)} capa={l.capa} cor={corDoLivro(l.id)} carregarLogo tentarDiretaEmParalelo={capaLenta(l)} className={`w-full ${capaLenta(l) ? "" : capaLisa}`} />
       </Link>
@@ -104,34 +106,34 @@ function Cartao({ l, cor: reserva, junto }: { l: LivroSalvo; /** quando a capa n
         {junto?.length ? <div className="mt-2 flex flex-wrap gap-2">{junto.map((c) => <Link key={c.href} href={c.href} className="max-w-full truncate rounded-full border border-current px-2 py-1 text-[11px] opacity-90">{c.nome}</Link>)}</div> : null}
         <div className="mt-auto pt-5 lg:pt-6">
           {p !== null ? (
-            <span role="progressbar" aria-label="progresso da leitura" aria-valuenow={p} aria-valuemin={0} aria-valuemax={100} className="relative mx-[7px] block h-[3px] rounded-full bg-white/20">
-              <span className="block h-full rounded-full transition-[width] duration-500 motion-reduce:transition-none" style={{ width: `${p}%`, background: MANTEIGA }} />
+            <span role="progressbar" aria-label="progresso da leitura" aria-valuenow={p} aria-valuemin={0} aria-valuemax={100} className="relative mx-[7px] block h-[3px] rounded-full" style={{ background: "color-mix(in srgb, currentColor 22%, transparent)" }}>
+              <span className="block h-full rounded-full transition-[width] duration-500 motion-reduce:transition-none" style={{ width: `${p}%`, background: realce }} />
               {/* a estrela marca onde a leitura está */}
-              <span aria-hidden className="absolute top-1/2 -translate-1/2 transition-[left] duration-500 motion-reduce:transition-none" style={{ left: `${p}%`, color: MANTEIGA }}><Estrela className="size-4" /></span>
+              <span aria-hidden className="absolute top-1/2 -translate-1/2 transition-[left] duration-500 motion-reduce:transition-none" style={{ left: `${p}%`, color: realce }}><Estrela className="size-4" /></span>
             </span>
           ) : null}
           <div className="-mb-2 mt-2 flex min-h-11 flex-wrap lg:mt-3 items-center gap-x-1 text-[12px] font-semibold max-lg:gap-y-0">
-            <p className="shrink-0 whitespace-nowrap font-normal tabular-nums lg:flex-1" title={rotulo}>{rotulo === "ainda não iniciado" ? rotulo : p !== null ? <span className="text-[15px]" style={{ color: MANTEIGA }}>{p}%</span> : rotulo.startsWith("sem ") ? null : rotulo}</p>
+            <p className="shrink-0 whitespace-nowrap font-normal tabular-nums lg:flex-1" title={rotulo}>{rotulo === "ainda não iniciado" ? rotulo : p !== null ? <span className="text-[15px]" style={{ color: realce }}>{p}%</span> : rotulo.startsWith("sem ") ? null : rotulo}</p>
             <div className="ml-auto flex max-w-full flex-wrap items-center justify-end gap-2 whitespace-nowrap lg:gap-3">
               <Link
                 href={`/story?tipo=lendo&livro=${encodeURIComponent(l.id)}`}
                 aria-label={`compartilhar progresso de ${tituloLimpo(l.titulo)}`}
                 title="compartilhar progresso"
                 className="group grid size-9 flex-none place-items-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2"
-                style={{ color: MANTEIGA }}
+                style={{ color: realce }}
               >
-                <span className="grid size-[30px] place-items-center rounded-full bg-white/15 transition-colors group-hover:bg-white/25 group-active:bg-white/30">
+                <span className={`grid size-[30px] place-items-center rounded-full transition-colors ${pilula}`}>
                   <svg aria-hidden width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M13 5h6v6M19 5l-9 9M10 5H7a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3" /></svg>
                 </span>
               </Link>
               <Link href={`/foco?livro=${encodeURIComponent(l.id)}`} aria-label={`iniciar foco com ${tituloLimpo(l.titulo)}`} className="group flex h-11 items-center">
-                <span className="flex h-[30px] items-center gap-1 rounded-full bg-white/15 pr-3 pl-2 max-lg:gap-1 max-lg:px-2 max-lg:text-xs transition-colors group-hover:bg-white/25 group-active:bg-white/30">
+                <span className={`flex h-[30px] items-center gap-1 rounded-full pr-3 pl-2 max-lg:gap-1 max-lg:px-2 max-lg:text-xs transition-colors ${pilula}`}>
                   <svg aria-hidden width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.2c0-.8.9-1.3 1.6-.9l12 7.8c.6.4.6 1.4 0 1.8l-12 7.8c-.7.4-1.6 0-1.6-.9z" /></svg>
                   foco
                 </span>
               </Link>
               <button type="button" onClick={registrar} aria-label={`registrar leitura de ${tituloLimpo(l.titulo)}, ${rotulo}`} className="group flex h-11 items-center">
-                <span className="flex h-[30px] items-center gap-1 rounded-full pr-3 pl-3 max-[380px]:gap-1 max-[380px]:px-2 max-[380px]:text-xs" style={{ background: MANTEIGA, color: cor }}>
+                <span className="flex h-[30px] items-center gap-1 rounded-full pr-3 pl-3 max-[380px]:gap-1 max-[380px]:px-2 max-[380px]:text-xs" style={{ background: realce, color: vivas?.sobreTinta ?? reserva }}>
                   <Estrela className="size-3.5 transition-transform duration-500 group-hover:rotate-[103deg] group-active:rotate-[103deg] motion-reduce:transition-none" />
                   registrar
                 </span>

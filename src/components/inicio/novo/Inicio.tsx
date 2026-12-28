@@ -20,7 +20,7 @@ import { Descubra } from "./Descubra";
 import { DesafioEmUmaLinha } from "./DesafioEmUmaLinha";
 import { Lendo } from "./Lendo";
 import { Saudacao } from "./Saudacao";
-import { MetaNaPrateleira } from "./MetaNaPrateleira";
+import { MetaEmEstrelas } from "./MetaEmEstrelas";
 import { SeusDias } from "./SeusDias";
 import { tituloLimpo } from "@/lib/titulo-limpo";
 
@@ -79,7 +79,6 @@ export function InicioNovo() {
         {/* Colunas independentes: a curiosidade recolhida não deixa um buraco abaixo da leitura. */}
         <div className="flex min-w-0 flex-col gap-8">
           <Lendo />
-          <MetaNaPrateleira />
           <AvisoDoInicio />
           <ConvitesDoInicio />
           <Aniversario />
@@ -89,6 +88,7 @@ export function InicioNovo() {
         </div>
         <aside aria-label="seu dia de leitura" className="flex min-w-0 flex-col gap-5">
           <SeusDias sempreMes />
+          <MetaEmEstrelas />
           <LembreteEmprestado />
           <ComConta carregando={<></>}><DesafioEmUmaLinha /></ComConta>
         </aside>
@@ -98,6 +98,6 @@ export function InicioNovo() {
   return <div className="flex min-w-0 flex-1 flex-col pb-6 font-sans">
     <ConviteAvisos />
     <CabecalhoInicial ativa="inicio" />
-    <div className="flex min-w-0 flex-col gap-5 pt-2"><Saudacao className="-mb-2 px-5" /><Lendo /><MetaNaPrateleira className="mx-4" /><AvisoDoInicio className="mx-4" /><ConvitesDoInicio className="mx-4" /><Aniversario className="mx-4" /><Descubra /><ComConta><AmigosLendo /></ComConta><div className="flex min-w-0 flex-col gap-5 px-4"><SeusDias /><LembreteEmprestado /><ComConta><DesafioEmUmaLinha /></ComConta><ParaLerDepois /></div></div>
+    <div className="flex min-w-0 flex-col gap-5 pt-2"><Saudacao className="-mb-2 px-5" /><Lendo /><AvisoDoInicio className="mx-4" /><ConvitesDoInicio className="mx-4" /><Aniversario className="mx-4" /><Descubra /><ComConta><AmigosLendo /></ComConta><div className="flex min-w-0 flex-col gap-5 px-4"><SeusDias /><MetaEmEstrelas /><LembreteEmprestado /><ComConta><DesafioEmUmaLinha /></ComConta><ParaLerDepois /></div></div>
   </div>;
 }

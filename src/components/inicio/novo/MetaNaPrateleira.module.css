@@ -1,3 +1,0 @@
-.cartao { --estrela: #e8a21f; }
-.tabua { background: linear-gradient(#b98a63, #80563c); box-shadow: 0 6px 8px -5px #38251b66; }
-:global(html[data-modo="escuro"]) .cartao { --estrela: var(--color-bordo); }
