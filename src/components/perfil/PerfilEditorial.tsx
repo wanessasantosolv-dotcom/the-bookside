@@ -38,9 +38,9 @@ import { ControlesFinos, FolhaQuemVe, SelinhoQuemVe } from "@/components/privaci
  * O mesmo componente serve o seu perfil e o de outra pessoa.
  */
 
-export type AbaDoPerfil = "geral" | "estantes" | "jornada" | "conquistas" | "resenhas";
+export type AbaDoPerfil = "geral" | "estantes" | "publicacoes" | "jornada" | "conquistas" | "resenhas";
 
-const ABAS: { id: AbaDoPerfil; nome: string }[] = [{ id: "geral", nome: "perfil" }, { id: "estantes", nome: "estantes" }, { id: "jornada", nome: "jornada" }, { id: "resenhas", nome: "resenhas" }, { id: "conquistas", nome: "conquistas" }];
+const ABAS: { id: AbaDoPerfil; nome: string }[] = [{ id: "geral", nome: "perfil" }, { id: "estantes", nome: "estantes" }, { id: "jornada", nome: "jornada" }, { id: "publicacoes", nome: "publicações" }, { id: "resenhas", nome: "resenhas" }, { id: "conquistas", nome: "conquistas" }];
 
 const titulo = "text-[15px] leading-tight font-semibold text-[var(--tinta)] ";
 const linhaSecao = "mb-2 flex min-h-9 items-center justify-between gap-3";

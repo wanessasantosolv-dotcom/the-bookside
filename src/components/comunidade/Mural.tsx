@@ -40,19 +40,18 @@ function semRepetidas(lista: Atividade[]) {
 }
 
 type Dados = { atividades: Atividade[]; conversa: { respostas: { atividade_id: string }[] } };
-/** os movimentos pequenos sobem para a fileira de capas; o resto é a lista de publicações */
+/** os movimentos pequenos sobem para a fileira de capas; o resto é a lista. "quer ler" só aparece pelo filtro */
 function separar(dados: Dados | undefined, filtro: FiltroComunidade) {
   const todas = dados?.atividades ?? [];
   const comResposta = new Set(dados?.conversa.respostas.map((r) => r.atividade_id));
   // com um filtro escolhido, cada publicação aparece inteira
   if (filtro !== "todas") return { movimentos: [], publicacoes: todas };
   const publicacoes = todas.filter((a) => !ehMovimento(a, comResposta.has(a.id) ? 1 : 0));
-  if (!publicacoes.length) return { movimentos: [], publicacoes: todas };
   // por pessoa e livro, só o mais recente
   const vistos = new Set<string>();
   const movimentos = todas.filter((a) => {
     const chave = `${a.autor}|${a.livro.id}`;
-    if (publicacoes.includes(a) || vistos.has(chave)) return false;
+    if (a.tipo === "quer" || publicacoes.includes(a) || vistos.has(chave)) return false;
     vistos.add(chave);
     return true;
   });
@@ -182,7 +181,7 @@ export function Mural() {
           <Compor onPublicado={() => { fecharCompor(); setVersao((v) => v + 1); }} />
         </PainelContextual>
       ) : null}
-      {feed.erro ? <ErroOuFalta erro={feed.erro} onTentar={feed.recarregar} /> : !dados ? <Carregando /> : !dados.atividades.length ? (
+      {feed.erro ? <ErroOuFalta erro={feed.erro} onTentar={feed.recarregar} /> : !dados ? <Carregando /> : !movimentos.length && !publicacoes.length ? (
         filtro !== "todas" ? (
           <Vazio gato="passeio" titulo={<>nada desse tipo por <em className="font-accent">aqui</em></>} texto="ninguém publicou isso ainda.">
             <button type="button" onClick={() => filtrar("todas")} className="min-h-11 px-3 text-[15px] font-semibold text-bordo">ver todas</button>

@@ -269,6 +269,8 @@ export type Perfil = {
   edicoes?: Record<string, EdicaoSalva>;
   /** id do livro cuja resenha a pessoa fixou no topo da aba resenhas */
   resenhaFixada?: string | null;
+  /** id da publicação fixada no topo da aba publicações */
+  publicacaoFixada?: string | null;
   /** a citação favorita do perfil (escolhida entre os trechos salvos) */
   citacaoPerfil?: { texto: string; livro?: string; autor?: string; livroId?: string } | null;
   /** qual ficha abrir ao avaliar um livro: rápida (nota, sensações, resenha) ou completa (Marginalia) */
@@ -414,6 +416,7 @@ export const perfilInicial: Perfil = {
   novidadesVistasEm: null,
   edicoes: {},
   resenhaFixada: null,
+  publicacaoFixada: null,
   citacaoPerfil: null,
   passados: [],
   removidos: [],

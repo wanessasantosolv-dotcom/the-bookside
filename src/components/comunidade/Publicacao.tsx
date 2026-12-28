@@ -40,15 +40,37 @@ function Estrelas({ nota }: { nota: number }) {
 type Reacao = { autor: string; emoji: string };
 
 /** o tempo curto que cabe ao lado do nome: 20 min, 3 h, ontem, 12 de dez */
-function tempoCurto(iso: string) {
+export function tempoCurto(iso: string) {
   return quandoFoi(iso).replace(/^há /, "").replace(/ horas?$/, " h");
+}
+
+/** o livro da publicação numa faixa baixa, na cor da capa, com a nota ou o progresso */
+export function FaixaDoLivro({ a }: { a: Atividade }) {
+  const pintura = usePintura(a.livro);
+  const [pagina, total] = a.tipo === "progresso" ? (a.texto ?? "").split("/").map(Number) : [0, 0];
+  const pct = total ? Math.min(100, Math.round((pagina / total) * 100)) : 0;
+  const nota = a.tipo === "avaliou" || a.tipo === "terminou" ? Number(a.nota) || 0 : 0;
+  return (
+    <Link href={`/livro/${a.livro.id}`} onClick={() => lembrarLivros([a.livro])} style={pintura} className={`${css.vivo} mt-2 flex items-center gap-3 rounded-2xl p-2 pr-3`}>
+      <CapaAuto livro={a.livro} className="w-9 flex-none [&>span:last-child]:hidden" />
+      <span className="min-w-0 flex-1">
+        <span className="line-clamp-2 text-[15px] leading-tight font-semibold">{tituloLimpo(a.livro.titulo)}</span>
+        {nota ? <Estrelas nota={nota} /> : pagina ? (
+          <span className="mt-1 flex items-center gap-2 text-[12px] font-semibold tabular-nums">
+            {total ? <><span aria-hidden className="block h-1 flex-1 overflow-hidden rounded-full bg-current/20"><span className="block h-full rounded-full bg-current" style={{ width: `${pct}%` }} /></span>{pct}%</> : `página ${pagina}`}
+          </span>
+        ) : a.livro.autor ? <span className="mt-1 block truncate text-[12px] opacity-75">{a.livro.autor}</span> : null}
+      </span>
+      <svg aria-hidden className="size-4 flex-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m9 5 7 7-7 7" /></svg>
+    </Link>
+  );
 }
 
 /**
  * Uma publicação: a foto e uma linha fina na lateral, o texto e, se tem livro,
  * uma faixa baixa na cor da capa com o título e a nota ou o progresso.
  */
-export function Publicacao({ a, pessoa, sigo = true, reacoes: iniciais, respostas: iniciaisRespostas, pessoas: iniciaisPessoas, aoAbrir }: { a: Atividade; pessoa: PessoaResumo | null; reacoes: Reacao[]; respostas: Comentario[]; pessoas: Map<string, PessoaResumo>; sigo?: boolean; aoAbrir: () => void }) {
+export function Publicacao({ a, pessoa, sigo = true, reacoes: iniciais, respostas: iniciaisRespostas, pessoas: iniciaisPessoas, aoAbrir, fora = false, fixada = false, menu }: { a: Atividade; pessoa: PessoaResumo | null; reacoes: Reacao[]; respostas: Comentario[]; pessoas: Map<string, PessoaResumo>; sigo?: boolean; aoAbrir: () => void; /** fora da comunidade (perfil): voltar leva de volta para lá */ fora?: boolean; fixada?: boolean; menu?: ReactNode }) {
   const eu = useMeuId();
   const [reacoes, setReacoes] = useState(iniciais);
   const [lerTudo, setLerTudo] = useState(false);
@@ -67,7 +89,6 @@ export function Publicacao({ a, pessoa, sigo = true, reacoes: iniciais, resposta
   const curtiu = reacoes.some((r) => r.autor === eu);
   const nome = a.autor === eu ? "você" : nomeDe(pessoa);
   const encontro = a.livro.id.startsWith("encontro-");
-  const [pagina, total] = a.tipo === "progresso" ? (a.texto ?? "").split("/").map(Number) : [0, 0];
   const texto = a.tipo === "progresso" ? null : a.tipo === "clube" ? (a.texto ? semMarca(a.texto) : null) : a.texto;
 
   /** só o coração: toca para curtir, toca de novo para tirar */
@@ -89,10 +110,8 @@ export function Publicacao({ a, pessoa, sigo = true, reacoes: iniciais, resposta
   }
 
   const perfil = pessoa?.usuario ? `/u/${pessoa.usuario}` : "/pessoas";
-  const pct = total ? Math.min(100, Math.round((pagina / total) * 100)) : 0;
-  const nota = a.tipo === "avaliou" || a.tipo === "terminou" ? Number(a.nota) || 0 : 0;
   const n = respostas.length;
-  const post = `/atividade/${a.id}?de=comunidade`;
+  const post = `/atividade/${a.id}${fora ? "" : "?de=comunidade"}`;
   const router = useRouter();
   const pintura = usePintura(a.livro);
   const longo = (texto?.length ?? 0) > 170 || (texto?.split("\n").length ?? 0) > 4;
@@ -110,23 +129,11 @@ export function Publicacao({ a, pessoa, sigo = true, reacoes: iniciais, resposta
   const verMais = longo ? <button type="button" onClick={() => setLerTudo(!lerTudo)} aria-expanded={lerTudo} className="min-h-9 text-[13px] font-semibold text-cinza">{lerTudo ? "ver menos" : "ver mais"}</button> : null;
   const corpo = texto ? <><p className={`max-w-[68ch] break-words whitespace-pre-line ${solta && !longo ? "text-[17px] leading-snug font-semibold" : "text-[15px] leading-normal"} ${lerTudo ? "" : "line-clamp-4"}`}>{texto}</p>{verMais}</> : null;
   const botao = "flex h-11 min-w-11 items-center gap-2 text-[13px] font-semibold";
-  const faixa = (
-    <Link href={`/livro/${a.livro.id}`} onClick={() => lembrarLivros([a.livro])} style={pintura} className={`${css.vivo} mt-2 flex items-center gap-3 rounded-2xl p-2 pr-3`}>
-      <CapaAuto livro={a.livro} className="w-9 flex-none [&>span:last-child]:hidden" />
-      <span className="min-w-0 flex-1">
-        <span className="line-clamp-2 text-[15px] leading-tight font-semibold">{tituloLimpo(a.livro.titulo)}</span>
-        {nota ? <Estrelas nota={nota} /> : pagina ? (
-          <span className="mt-1 flex items-center gap-2 text-[12px] font-semibold tabular-nums">
-            {total ? <><span aria-hidden className="block h-1 flex-1 overflow-hidden rounded-full bg-current/20"><span className="block h-full rounded-full bg-current" style={{ width: `${pct}%` }} /></span>{pct}%</> : `página ${pagina}`}
-          </span>
-        ) : a.livro.autor ? <span className="mt-1 block truncate text-[12px] opacity-75">{a.livro.autor}</span> : null}
-      </span>
-      <svg aria-hidden className="size-4 flex-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m9 5 7 7-7 7" /></svg>
-    </Link>
-  );
+  const faixa = <FaixaDoLivro a={a} />;
 
   // a folha de comentários fica fora da publicação: não herda o toque que abre a página dela
   return (<>
+    {fixada ? <p className="mb-1 flex items-center gap-1 pl-8 text-[12px] font-semibold text-cinza"><svg aria-hidden className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M9 4h6l-1 6 3 3H7l3-3-1-6zM12 13v7" /></svg>fixada</p> : null}
     <article onClick={abrir} className="flex cursor-pointer gap-3">
       <div className="flex flex-none flex-col items-center">
         <Link href={perfil} aria-hidden tabIndex={-1}><Avatar pessoa={pessoa} tamanho={40} /></Link>
@@ -169,6 +176,7 @@ export function Publicacao({ a, pessoa, sigo = true, reacoes: iniciais, resposta
             {n || null}
           </button>
           {a.livro.pedido === "indicacao" ? <button type="button" onClick={() => abrirConversa()} className="ml-auto min-h-9 rounded-full bg-rosa-fundo px-4 text-[13px] font-semibold text-bordo">indicar um livro</button> : null}
+          {menu ? <span className="ml-auto">{menu}</span> : null}
         </div>
         {erro ? <p role="alert" className="pb-2 text-[13px] text-erro">não deu para reagir agora.</p> : null}
       </div>

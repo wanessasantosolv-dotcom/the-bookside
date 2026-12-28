@@ -9,6 +9,7 @@ import { AppShell } from "@/components/AppShell";
 import { CapaLivro } from "@/components/CapaLivro";
 import { PerfilEditorial, type AbaDoPerfil } from "@/components/perfil/PerfilEditorial";
 import { EstantesDela } from "@/components/perfil/DaAmiga";
+import { PublicacoesDoPerfil } from "@/components/perfil/PublicacoesDoPerfil";
 import { AbaConquistas } from "@/components/conquistas/Conquistas";
 import { JornadaEmFaixas } from "@/components/numeros/jornada/JornadaEmFaixas";
 import { ResenhasDela } from "@/components/perfil/ResenhasDela";
@@ -145,7 +146,7 @@ function SecaoMatch({
   );
 }
 
-const ABAS_DELA: AbaDoPerfil[] = ["geral", "estantes", "jornada", "conquistas", "resenhas"];
+const ABAS_DELA: AbaDoPerfil[] = ["geral", "estantes", "publicacoes", "jornada", "conquistas", "resenhas"];
 const abaDaUrl = (): AbaDoPerfil => {
   const q = new URLSearchParams(window.location.search);
   const a = q.get("aba") as AbaDoPerfil | null;
@@ -294,6 +295,7 @@ function PerfilDela({ usuario, onPapel }: { usuario: string; onPapel: (papel?: s
           // a jornada já traz as próprias margens
           jornada: <div className="-mx-5 lg:-mx-10"><JornadaEmFaixas naAba de={{ livros: p.livros, meta: p.meta || null }} /></div>,
           conquistas: <AbaConquistas livros={p.livros} meta={p.meta} proprio={false} nome={nomeCurto} />,
+          publicacoes: <PublicacoesDoPerfil dono={pessoa.id} proprio={false} fixada={p.publicacaoFixada} />,
           resenhas: <ResenhasDela dono={pessoa.id} livros={aMostra} fixada={p.resenhaFixada} />,
           estantes: <EstantesDela p={p} base={base} nome={nomeCurto} />,
         }}

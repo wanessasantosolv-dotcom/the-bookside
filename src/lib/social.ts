@@ -386,6 +386,9 @@ function semLivrosTirados(lista: Atividade[]): Atividade[] {
       a.autor === eu &&
       !a.clube_id &&
       !ehSolto(a.livro) &&
+      // comentário e trecho podem ser de um livro que nunca esteve na estante: esses ficam
+      a.tipo !== "post" &&
+      a.tipo !== "trecho" &&
       !livros.some((l) => l.id === a.livro?.id),
   );
   if (tirados.length)
@@ -440,6 +443,63 @@ export async function atividadesDe(
     .limit(limite);
   if (error) throw error;
   return semLivrosTirados((data ?? []) as unknown as Atividade[]);
+}
+
+/** o que a pessoa escreveu na comunidade: sem progresso, "quer ler" e livros abertos ou terminados sem uma palavra */
+export async function postsDe(autor: string, limite = 100): Promise<Atividade[]> {
+  const { data, error } = await db()
+    .from("atividades").select(CAMPOS_ATIVIDADE)
+    .eq("autor", autor).is("clube_id", null)
+    .in("tipo", ["post", "avaliou", "ficha", "trecho", "terminou"])
+    .order("criado_em", { ascending: false }).limit(limite);
+  if (error) throw error;
+  return ((data ?? []) as unknown as Atividade[]).filter((a) => a.tipo !== "terminou" || a.nota || a.texto?.trim());
+}
+
+/** publicações pelo id; as que a pessoa não pode ver não voltam do banco */
+async function atividadesPorId(ids: string[]): Promise<Map<string, Atividade>> {
+  if (!ids.length) return new Map();
+  const { data, error } = await db().from("atividades").select(CAMPOS_ATIVIDADE).in("id", ids);
+  if (error) throw error;
+  const bl = await bloqueados();
+  return new Map(((data ?? []) as unknown as Atividade[]).filter((a) => !bl.has(a.autor)).map((a) => [a.id, a]));
+}
+
+/** as respostas da pessoa, cada uma com a publicação e o comentário a que responde (nada de dentro dos clubes) */
+export async function respostasDe(autor: string, limite = 80): Promise<{ resposta: Comentario; em: Atividade; pai: Comentario | null }[]> {
+  const campos = "id,atividade_id,autor,texto,criado_em,resposta_a";
+  const { data, error } = await db().from("comentarios").select(campos).eq("autor", autor).order("criado_em", { ascending: false }).limit(limite);
+  if (error) throw error;
+  const minhas = (data ?? []) as Comentario[];
+  const paisIds = [...new Set(minhas.map((c) => c.resposta_a).filter((id): id is string => !!id))];
+  const [onde, pais] = await Promise.all([
+    atividadesPorId([...new Set(minhas.map((c) => c.atividade_id))]),
+    paisIds.length ? db().from("comentarios").select(campos).in("id", paisIds) : Promise.resolve({ data: [], error: null }),
+  ]);
+  if (pais.error) throw pais.error;
+  const porId = new Map(((pais.data ?? []) as Comentario[]).map((c) => [c.id, c]));
+  return minhas.flatMap((c) => {
+    const em = onde.get(c.atividade_id);
+    return em && !em.clube_id ? [{ resposta: c, em, pai: c.resposta_a ? porId.get(c.resposta_a) ?? null : null }] : [];
+  });
+}
+
+/** o que eu curti, da curtida mais nova à mais antiga; só para a própria pessoa */
+export async function minhasCurtidas(limite = 80): Promise<Atividade[]> {
+  const eu = meuId();
+  if (!eu) return [];
+  const { data, error } = await db().from("curtidas").select("atividade_id").eq("autor", eu).order("criado_em", { ascending: false }).limit(limite);
+  if (error) throw error;
+  const ids = (data ?? []).map((c) => c.atividade_id as string);
+  const achadas = await atividadesPorId(ids);
+  return ids.flatMap((id) => achadas.get(id) ?? []);
+}
+
+export async function apagarPublicacao(id: string) {
+  const eu = meuId();
+  if (!eu) throw new Error("entre na sua conta");
+  const { error } = await db().from("atividades").delete().eq("id", id).eq("autor", eu);
+  if (error) throw error;
 }
 
 let semColunasDaConversa = false;

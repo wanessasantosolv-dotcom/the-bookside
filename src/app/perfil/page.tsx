@@ -7,13 +7,14 @@ import { useModoEscuro } from "@/components/Aparencia";
 import { useHidratado } from "@/components/PerfilHidratacao";
 import { AbaConquistas } from "@/components/conquistas/Conquistas";
 import { PerfilEditorial, type AbaDoPerfil } from "@/components/perfil/PerfilEditorial";
+import { PublicacoesDoPerfil } from "@/components/perfil/PublicacoesDoPerfil";
 import { ResenhasLista } from "@/components/perfil/ResenhasLista";
 import { usePerfil } from "@/lib/perfil-store";
 import { contagemSeguidores, useConsulta, useMeuId } from "@/lib/social";
 import { estanteDoPerfil } from "@/lib/temas";
 import { estiloDoPerfil } from "@/lib/tema";
 
-const ABAS: AbaDoPerfil[] = ["geral", "conquistas", "resenhas"];
+const ABAS: AbaDoPerfil[] = ["geral", "publicacoes", "conquistas", "resenhas"];
 const daUrl = (): AbaDoPerfil => {
   const q = new URLSearchParams(window.location.search);
   const a = q.get("aba") as AbaDoPerfil | null;
@@ -79,6 +80,7 @@ export default function PerfilPage() {
         aba={aba}
         onAba={mudarAba}
         conteudoAba={{
+          publicacoes: eu ? <PublicacoesDoPerfil dono={eu} proprio fixada={p.publicacaoFixada} /> : null,
           resenhas: <ResenhasLista />,
           conquistas: <AbaConquistas livros={p.livros} meta={p.meta} proprio resumo />,
         }}
