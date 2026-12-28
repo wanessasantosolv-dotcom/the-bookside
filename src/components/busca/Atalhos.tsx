@@ -72,7 +72,7 @@ export function AtalhosDaBusca({ buscar }: { buscar: (t: string) => void }) {
           </span>
           <span aria-hidden className="text-[20px] text-[#FBDB91]">→</span>
         </Link>
-        <Link data-atalho="mel" href="/descobrir#em-alta" className="flex min-h-[132px] flex-col justify-between rounded-[16px] bg-[#F6E3B2] p-4 text-[#3b2a2f]">
+        <Link data-atalho="mel" href="/descobrir?aba=em-alta" className="flex min-h-[132px] flex-col justify-between rounded-[16px] bg-[#F6E3B2] p-4 text-[#3b2a2f]">
           <b className="text-[15px] leading-tight font-extrabold">em alta<br /><i className="font-normal text-[#711427]" style={fraunces}>no bookside</i></b>
           {capas.length ? (
             <span className="flex">

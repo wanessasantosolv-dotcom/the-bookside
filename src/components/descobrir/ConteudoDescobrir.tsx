@@ -1,8 +1,7 @@
 "use client";
 
 import { Titulo } from "@/components/ui/Titulo";
-import { EmAlta } from "@/components/descobrir/EmAlta";
-import { ListasEmAlta } from "@/components/descobrir/ListasEmAlta";
+import { PainelEmAlta } from "@/components/descobrir/PainelEmAlta";
 import { enderecoDaLista } from "@/components/listas/Listas";
 import { ConviteLivreiro } from "@/components/biblioteca/ConviteLivreiro";
 import { VersoCarta } from "@/components/entrelinhas/Carta";
@@ -59,6 +58,8 @@ export function ConteudoDescobrir() {
     return () => clearInterval(t);
   }, []);
 
+  const emAlta = useSearchParams().get("aba") === "em-alta";
+
   const controle = useRef<BuscaControle | null>(null);
   const [buscando, setBuscando] = useState(false);
   const [estantes, setEstantes] = useState<Awaited<ReturnType<typeof estantesDasAmigas>>>([]);
@@ -81,6 +82,8 @@ export function ConteudoDescobrir() {
       <div className="mx-auto w-full min-w-0 lg:max-w-none">
         <h1 className="sr-only lg:not-sr-only lg:mb-4 lg:text-[28px] lg:font-revista">explorar</h1>
         {buscando ? <button type="button" onClick={() => controle.current?.limpar()} className="mb-2 flex min-h-10 items-center text-[13px] font-semibold text-bordo">‹ voltar a explorar</button> : null}
+        {!buscando ? <AbasDoExplorar emAlta={emAlta} /> : null}
+        {emAlta ? <PainelEmAlta /> : <>
         <div className={buscando ? "mx-auto w-full max-w-[960px] lg:max-w-none" : "w-full"}>
           <Busca modo={{ tipo: "descobrir" }} chaveSessao="bookside-busca-descobrir" placeholder="Livro, autor ou o que você quer sentir" sugestoes={[]} onAtiva={setBuscando} controle={definirControle} />
         </div>
@@ -89,13 +92,25 @@ export function ConteudoDescobrir() {
             <ConviteLivreiro />
             <UmaPorVez estantes={estantes} />
             <PeloClima explorar={explorar} />
-            <EmAlta />
-            <ListasEmAlta />
             <ConviteEntrelinhas />
           </div>
         ) : null}
+        </>}
       </div>
     </div>
+  );
+}
+
+/** as duas partes do explorar; a escolha fica no endereço, para o voltar respeitar */
+function AbasDoExplorar({ emAlta }: { emAlta: boolean }) {
+  const aba = (href: string, nome: string, on: boolean) => (
+    <Link href={href} replace scroll={false} aria-current={on ? "page" : undefined} className={`flex min-h-10 flex-1 items-center justify-center rounded-pill text-[13px] font-bold ${on ? "bg-bordo text-creme" : "text-cinza"}`}>{nome}</Link>
+  );
+  return (
+    <nav aria-label="partes do explorar" className="mb-3 flex rounded-pill bg-papel p-[3px] lg:max-w-[360px]">
+      {aba("/descobrir", "para você", !emAlta)}
+      {aba("/descobrir?aba=em-alta", "em alta ✦", emAlta)}
+    </nav>
   );
 }
 
