@@ -457,6 +457,12 @@ function Bloqueios() {
   useEffect(() => {
     let vivo = true;
     void bloqueados().then(async (b) => {
+      // o perfil de quem eu bloqueei fica escondido; o banco devolve só o nome para esta lista
+      const r = await supabase?.rpc("meus_bloqueados");
+      if (!r?.error && r?.data) {
+        if (vivo) setPessoas((r.data as { id: string; usuario: string | null; nome: string | null }[]).map((x) => ({ ...x, foto: null })));
+        return;
+      }
       const mapa = await pessoasPorId([...b]).catch(() => new Map<string, PessoaResumo>());
       if (vivo) setPessoas([...b].map((id) => mapa.get(id)!).filter(Boolean));
     });

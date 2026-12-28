@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { confirmar } from "@/components/ui/Confirmacao";
 import { avisar } from "@/lib/aviso";
@@ -9,6 +10,7 @@ import { useMeuId } from "@/lib/social";
 /** discreto, no fim do perfil de outra pessoa */
 export function BotaoBloquear({ id, nome }: { id: string; nome: string }) {
   const eu = useMeuId();
+  const router = useRouter();
   const ids = useBloqueios((s) => s.ids);
   const [ocupado, setOcupado] = useState(false);
   useEffect(() => { void bloqueados(); }, []);
@@ -22,6 +24,8 @@ export function BotaoBloquear({ id, nome }: { id: string; nome: string }) {
       if (bloqueada) await desbloquearPessoa(id);
       else await bloquearPessoa(id);
       avisar(bloqueada ? "desbloqueada" : "bloqueada");
+      // o perfil dela some para você: volta para onde estava
+      if (!bloqueada) router.back();
     } catch {
       avisar("não deu para salvar agora. tente de novo.");
     } finally {
