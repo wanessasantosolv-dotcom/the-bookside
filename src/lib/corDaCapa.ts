@@ -5,12 +5,12 @@ import { capaSegura } from "@/components/story/Stories";
 
 /*
  * A cor principal de uma capa: a imagem passa pela rota do app (mesma origem),
- * é desenhada num canvas pequeno e as cores são agrupadas; ganha a mais
- * presente, com peso para as mais vivas (o branco do fundo não vence sozinho).
+ * é desenhada num canvas pequeno e vale a cor que mais se enxerga nela, não a
+ * de mais pontos: uma capa verde com fundo preto é verde.
  * Guardada no aparelho para não refazer a conta.
  */
 
-const CHAVE = "bookside-cores-capa-v1";
+const CHAVE = "bookside-cores-capa-v3";
 const memoria = new Map<string, string | null>();
 const pendentes = new Map<string, Promise<string | null>>();
 
@@ -39,7 +39,8 @@ function guardar(capa: string, cor: string | null) {
 const hex = (r: number, g: number, b: number) =>
   `#${[r, g, b].map((v) => Math.round(v).toString(16).padStart(2, "0")).join("")}`;
 
-function corPrincipal(img: HTMLImageElement): string | null {
+/** até três cores, da mais forte para a mais fraca, separadas por vírgula */
+function coresDaImagem(img: HTMLImageElement): string | null {
   const w = 24;
   const h = 36;
   const canvas = document.createElement("canvas");
@@ -49,28 +50,39 @@ function corPrincipal(img: HTMLImageElement): string | null {
   if (!ctx) return null;
   ctx.drawImage(img, 0, 0, w, h);
   const { data } = ctx.getImageData(0, 0, w, h);
-  const grupos = new Map<number, { n: number; peso: number; r: number; g: number; b: number }>();
+  const total = data.length / 4;
+  // a cor que a gente enxerga na capa: os pontos coloridos se juntam por matiz e ganha o grupo mais forte
+  const matizes = new Map<number, { n: number; peso: number; q: number; r: number; g: number; b: number }>();
+  // sem cor de verdade (preto, branco, cinza), vale o tom mais presente
+  const tons = new Map<number, { n: number; r: number; g: number; b: number }>();
   for (let i = 0; i < data.length; i += 4) {
     const [r, g, b, a] = [data[i], data[i + 1], data[i + 2], data[i + 3]];
     if (a < 200) continue;
+    const t = Math.floor((r + g + b) / 3) >> 5;
+    const y = tons.get(t) ?? { n: 0, r: 0, g: 0, b: 0 };
+    y.n++; y.r += r; y.g += g; y.b += b;
+    tons.set(t, y);
     const max = Math.max(r, g, b);
-    const min = Math.min(r, g, b);
-    const sat = max ? (max - min) / max : 0;
-    const luz = (max + min) / 510;
-    // quase branco e quase preto valem pouco (fundos e letras)
-    const peso = 0.25 + sat * 1.5 - (luz > 0.92 || luz < 0.06 ? 0.2 : 0);
-    const k = ((r >> 5) << 6) | ((g >> 5) << 3) | (b >> 5);
-    const x = grupos.get(k) ?? { n: 0, peso: 0, r: 0, g: 0, b: 0 };
-    x.n++;
-    x.peso += Math.max(0.05, peso);
-    x.r += r;
-    x.g += g;
-    x.b += b;
-    grupos.set(k, x);
+    const d = max - Math.min(r, g, b);
+    const croma = d / 255;
+    if (croma < 0.14) continue;
+    const h = max === r ? ((g - b) / d + 6) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+    const k = Math.round(h * 2) % 12;
+    const x = matizes.get(k) ?? { n: 0, peso: 0, q: 0, r: 0, g: 0, b: 0 };
+    const q = croma * croma;
+    x.n++; x.peso += croma ** 1.5; x.q += q; x.r += r * q; x.g += g * q; x.b += b * q;
+    matizes.set(k, x);
   }
-  let melhor: { n: number; peso: number; r: number; g: number; b: number } | null = null;
-  for (const x of grupos.values()) if (!melhor || x.peso > melhor.peso) melhor = x;
-  return melhor ? hex(melhor.r / melhor.n, melhor.g / melhor.n, melhor.b / melhor.n) : null;
+  const vivas = [...matizes.entries()]
+    .filter(([, x]) => x.n / total >= 0.07 && x.peso / total >= 0.012)
+    .sort((a, b) => b[1].peso - a[1].peso);
+  // vizinhas demais contam como a mesma cor
+  const escolhidas: typeof vivas = [];
+  for (const v of vivas) if (escolhidas.length < 3 && escolhidas.every(([k]) => Math.min((k - v[0] + 12) % 12, (v[0] - k + 12) % 12) > 1)) escolhidas.push(v);
+  if (escolhidas.length) return escolhidas.map(([, x]) => hex(x.r / x.q, x.g / x.q, x.b / x.q)).join(",");
+  let tomMaior: { n: number; r: number; g: number; b: number } | null = null;
+  for (const y of tons.values()) if (!tomMaior || y.n > tomMaior.n) tomMaior = y;
+  return tomMaior ? hex(tomMaior.r / tomMaior.n, tomMaior.g / tomMaior.n, tomMaior.b / tomMaior.n) : null;
 }
 
 function calcular(capa: string): Promise<string | null> {
@@ -81,7 +93,7 @@ function calcular(capa: string): Promise<string | null> {
     img.decoding = "async";
     img.onload = () => {
       try {
-        resolve(corPrincipal(img));
+        resolve(coresDaImagem(img));
       } catch {
         resolve(null);
       }
@@ -99,6 +111,11 @@ function calcular(capa: string): Promise<string | null> {
 
 /** a cor principal da capa (null enquanto calcula ou se não der) */
 export function useCorDaCapa(capa?: string): string | null {
+  return useCores(capa)?.split(",")[0] ?? null;
+}
+
+/** as cores da capa separadas por vírgula, a principal primeiro (null enquanto calcula ou se não der) */
+export function useCores(capa?: string): string | null {
   const [cor, setCor] = useState<string | null>(() => (capa ? memoria.get(capa) ?? null : null));
   useEffect(() => {
     if (!capa) return;
@@ -153,16 +170,31 @@ const luminancia = (r: number, g: number, b: number) => {
   return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
 };
 
+/** quanto uma cor é viva: 0 é cinza, branco ou preto */
+export function croma(cor: string) {
+  const n = parseInt(cor.slice(1), 16);
+  const v = [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  return (Math.max(...v) - Math.min(...v)) / 255;
+}
+
+function matizDe(cor: string) {
+  const n = parseInt(cor.slice(1), 16);
+  const [r, g, b] = [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  const max = Math.max(r, g, b), d = max - Math.min(r, g, b);
+  return d ? (max === r ? ((g - b) / d + 6) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4) * 60 : 0;
+}
+
 /**
- * As cores vivas de um cartão a partir da capa: a cor dela e duas vizinhas, sempre escuras o bastante
- * para o texto creme (contraste de 4,5 ou mais). Capa cinza, branca ou preta não tem cor viva: null.
+ * O fundo vivo de um cartão com as cores da própria capa, sempre escuras o bastante para o texto creme
+ * (contraste de 4,5 ou mais). Capa cinza, branca ou preta não tem cor viva: null.
  */
-export function coresVivas(cor: string): { base: string; fundo: string } | null {
-  const v = parseInt(cor.slice(1), 16);
-  const [r, g, b] = [(v >> 16) & 255, (v >> 8) & 255, v & 255].map((x) => x / 255);
-  const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min;
-  if (max < 0.12 || d / max < 0.18) return null;
-  const h = (max === r ? ((g - b) / d + 6) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4) * 60;
+export function coresVivas(cores: string): { base: string; fundo: string } | null {
+  const matizes = cores.split(",").filter((c) => croma(c) >= 0.12).map(matizDe);
+  if (!matizes.length) return null;
+  // amarelo e laranja escurecidos viram marrom: se a capa tem outra cor, ela é que manda no fundo
+  const barro = (h: number) => h >= 25 && h <= 85;
+  matizes.sort((a, b) => Number(barro(a)) - Number(barro(b)));
+  const [h, dois = barro(h) ? h - 32 : h + 34, tres = barro(h) ? h - 52 : h - 30] = matizes;
   const viva = (matiz: number, luz: number) => {
     const s = 0.72;
     for (let l = luz; ; l -= 0.02) {
@@ -173,5 +205,5 @@ export function coresVivas(cor: string): { base: string; fundo: string } | null 
     }
   };
   const base = viva(h, 0.24);
-  return { base, fundo: `radial-gradient(70% 95% at 6% 8%, ${viva(h, 0.46)}, transparent 78%), radial-gradient(65% 95% at 98% 4%, ${viva(h + 38, 0.42)}, transparent 76%), radial-gradient(75% 85% at 80% 108%, ${viva(h - 34, 0.42)}, transparent 76%), ${base}` };
+  return { base, fundo: `radial-gradient(70% 95% at 6% 8%, ${viva(h, 0.46)}, transparent 78%), radial-gradient(65% 95% at 98% 4%, ${viva(dois, 0.42)}, transparent 76%), radial-gradient(75% 85% at 80% 108%, ${viva(tres, 0.42)}, transparent 76%), ${base}` };
 }

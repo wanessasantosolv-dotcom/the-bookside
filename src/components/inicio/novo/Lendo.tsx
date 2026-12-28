@@ -12,7 +12,7 @@ import { DestinoDaLeitura } from "@/components/leituras/DestinoDaLeitura";
 import { temReleituraAberta } from "@/lib/leituras";
 import { dadosDeVoltaAoQuero } from "@/lib/jornada-leitura";
 import { corDoLivro } from "@/lib/cores";
-import { coresVivas, useCorDaCapa } from "@/lib/corDaCapa";
+import { coresVivas, useCores } from "@/lib/corDaCapa";
 import { minhasLeiturasJuntas } from "@/lib/lerjunto";
 import { meusClubes } from "@/lib/clubes";
 import { livroNaEstante } from "@/lib/identidade-livro";
@@ -86,7 +86,7 @@ function usePassos(l: LivroSalvo) {
 type ContextoLeitura = { href: string; nome: string };
 function Cartao({ l, cor: reserva, junto }: { l: LivroSalvo; /** quando a capa não tem uma cor viva, ou ainda não carregou */ cor: string; junto?: ContextoLeitura[] }) {
   const { registrar, opcoes, folha } = usePassos(l);
-  const daCapa = useCorDaCapa(l.capa);
+  const daCapa = useCores(l.capa);
   const vivas = useMemo(() => (daCapa ? coresVivas(daCapa) : null), [daCapa]);
   const cor = vivas?.base ?? reserva;
   const bruto = percentualDoLivro(l);

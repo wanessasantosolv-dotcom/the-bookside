@@ -4,7 +4,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { CapaDoLivro } from "@/components/estantes/Biblioteca";
 import { corDoLivro } from "@/lib/cores";
-import { useCorDaCapa } from "@/lib/corDaCapa";
+import { croma, useCorDaCapa } from "@/lib/corDaCapa";
 import type { LivroSalvo } from "@/lib/perfil-store";
 
 const LARGURA = 64;
@@ -24,9 +24,10 @@ function Aura({ livros }: { livros: LivroSalvo[] }) {
   const [a, b, c] = livros;
   const corA = useCorDaCapa(a?.capa), corB = useCorDaCapa(b?.capa), corC = useCorDaCapa(c?.capa);
   if (!a) return <span aria-hidden className="absolute inset-0 rounded-3xl bg-papel" />;
-  const um = corA ?? corDoLivro(a.id);
-  const dois = b ? (corB ?? corDoLivro(b.id)) : um;
-  const tres = c ? (corC ?? corDoLivro(c.id)) : um;
+  // a capa mais colorida pinta o fundo: uma capa branca na frente deixaria o cartão sumir na página
+  const cores = [corA ?? corDoLivro(a.id), b ? (corB ?? corDoLivro(b.id)) : null, c ? (corC ?? corDoLivro(c.id)) : null].filter((x): x is string => !!x).sort((x, y) => croma(y) - croma(x));
+  if (croma(cores[0]) < 0.1) return <span aria-hidden className="absolute inset-0 rounded-3xl bg-linha" />;
+  const [um, dois = um, tres = um] = cores.filter((x) => croma(x) >= 0.1);
   return (
     <span aria-hidden className="absolute inset-0 overflow-hidden rounded-3xl">
       <span
