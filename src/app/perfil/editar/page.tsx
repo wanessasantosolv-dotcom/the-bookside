@@ -556,7 +556,7 @@ function FolhaCitacao({ atual, mudar, fechar }: { atual: Rascunho["citacaoPerfil
   return (
     <Folha titulo="a" destaque="citação" fechar={fechar}>
       <p className="text-[13px] text-cinza">aparece no verso da sua carteirinha.</p>
-      <CitacaoManual atual={atual} onSalvar={(c) => { mudar(c); fechar(); }} />
+      <CitacaoManual key={`${atual?.texto ?? ""}|${atual?.autor ?? ""}`} atual={atual} onSalvar={(c) => { mudar(c); fechar(); }} />
       {opcoes.length ? (
         <ul className="mt-2 divide-y divide-linha">
           {opcoes.slice(0, 80).map((o, i) => {

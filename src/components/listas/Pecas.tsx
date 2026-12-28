@@ -9,20 +9,8 @@ export function fundoDaLista(livros: LivroSalvo[]): string {
   return cor ? `color-mix(in srgb, ${cor} 24%, var(--color-creme))` : "var(--color-rosa-fundo)";
 }
 
-/** as capas da lista bem desfocadas por trás do card: o card ganha as cores dos livros */
-export function FundoDesfocado({ livros }: { livros: LivroSalvo[] }) {
-  return (
-    <span aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit] [transform:translateZ(0)] [-webkit-mask-image:-webkit-radial-gradient(white,black)]">
-      <span className="absolute inset-0 bg-creme-quente" />
-      {livros.slice(0, 3).map((l, i) => (
-        <span key={l.id} className="absolute block h-[130%] w-[60%] opacity-60 blur-3xl" style={{ left: `${i * 32 - 8}%`, top: i % 2 ? "-10%" : "-25%" }}>
-          <CapaAuto livro={l} className="h-full w-full [&>span:last-child]:hidden" />
-        </span>
-      ))}
-      <span className="absolute inset-0 bg-creme/45" />
-    </span>
-  );
-}
+export { FundoDesfocado } from "./FundoDesfocado";
+import { FundoDesfocado } from "./FundoDesfocado";
 
 /** as capas de uma lista, umas sobre as outras */
 export function Pilha({ livros, largura }: { livros: LivroSalvo[]; largura: number }) {

@@ -81,7 +81,7 @@ export function PrateleirasArrumadas({ livros, altura, acabamento, composicao, m
                 const escala = Math.min(1, 22 / m.w);
                 return <li key={j}>
                   <Link {...segurar(livro)} href={`/livro/${livro.id}`} title={tituloLimpo(livro.titulo)} aria-label={tituloLimpo(livro.titulo)} className="relative block rounded-sm hover:brightness-110 focus-visible:outline-offset-2" style={{ width: m.h, height: m.w * escala }}>
-                    <span className="absolute left-0 top-0" style={{ transformOrigin: "top left", transform: `translateY(${m.w * escala}px) rotate(-90deg) scaleX(${escala})` }}><Lombada livro={livro} altura={a} /></span>
+                    <span className="absolute left-0 top-0" style={{ transformOrigin: "top left", transform: `translateX(${m.h}px) rotate(90deg) scaleX(${escala})` }}><Lombada livro={livro} altura={a} /></span>
                   </Link>
                 </li>;
               })}

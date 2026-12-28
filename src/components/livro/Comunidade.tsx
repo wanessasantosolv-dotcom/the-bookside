@@ -339,7 +339,7 @@ export function OQueDisseram({
                       >
                         {r.texto}
                       </p>
-                      {r.texto.length > 260 ? (
+                      {r.texto.length > 110 || r.texto.includes("\n") ? (
                         <button
                           type="button"
                           onClick={() =>
@@ -350,7 +350,7 @@ export function OQueDisseram({
                               return n;
                             })
                           }
-                          className="mt-1 text-[12px] font-semibold text-bordo hover:underline"
+                          className="mt-1 min-h-9 text-[13px] font-semibold text-bordo hover:underline"
                         >
                           {aberta ? "mostrar menos" : "ler tudo"}
                         </button>

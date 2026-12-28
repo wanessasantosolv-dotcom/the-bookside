@@ -16,7 +16,7 @@ import { Carregando, ErroOuFalta } from "@/components/social/Estados";
 import { Avatar, BotaoSeguir } from "@/components/social/Pessoas";
 import { lembrarLivros } from "@/lib/catalogo";
 import { semMarca } from "@/lib/conversa";
-import { EMOJIS, mostrar } from "@/lib/reacoes";
+import { EMOJIS } from "@/lib/reacoes";
 import { ehSolto, feedDeAmigas, feedDeTodos, nomeDe, pessoasPorId, quandoFoi, reacoesDe, reagir, useConsulta, useMeuId, idsQueSigo, type Atividade, type Comentario, type PessoaResumo } from "@/lib/social";
 import { tituloLimpo } from "@/lib/titulo-limpo";
 import { Vazio } from "@/components/ui/Vazio";
@@ -39,7 +39,7 @@ type Reacao = { autor: string; emoji: string };
 function Cartao({ a, pessoa, sigo = true, reacoes: iniciais, respostas: iniciaisRespostas, pessoas: iniciaisPessoas, aoAbrir }: { a: Atividade; pessoa: PessoaResumo | null; reacoes: Reacao[]; respostas: Comentario[]; pessoas: Map<string, PessoaResumo>; sigo?: boolean; aoAbrir: () => void }) {
   const eu = useMeuId();
   const [reacoes, setReacoes] = useState(iniciais);
-  const [escolhendo, setEscolhendo] = useState(false);
+  const [lerTudo, setLerTudo] = useState(false);
   const [ocupado, setOcupado] = useState(false);
   const [erro, setErro] = useState(false);
   const [aberta, setAberta] = useState(false);
@@ -52,20 +52,19 @@ function Cartao({ a, pessoa, sigo = true, reacoes: iniciais, respostas: iniciais
     setAberta(true);
   }
   useEffect(() => setReacoes(iniciais), [iniciais]);
-  const minha = reacoes.find((r) => r.autor === eu)?.emoji;
-  const usados = [...new Set(reacoes.map((r) => r.emoji))].slice(0, 3);
+  const curtiu = reacoes.some((r) => r.autor === eu);
   const nome = a.autor === eu ? "você" : nomeDe(pessoa);
   const encontro = a.livro.id.startsWith("encontro-");
   const [pagina, total] = a.tipo === "progresso" ? (a.texto ?? "").split("/").map(Number) : [0, 0];
   const texto = a.tipo === "progresso" ? null : a.tipo === "clube" ? (a.texto ? semMarca(a.texto) : null) : a.texto;
 
-  async function escolher(e: string) {
+  /** só o coração: toca para curtir, toca de novo para tirar */
+  async function curtir() {
     if (ocupado || !eu) return;
     const antes = reacoes;
-    const nova = minha === e ? null : e;
+    const nova = curtiu ? null : EMOJIS[0];
     setOcupado(true);
     setErro(false);
-    setEscolhendo(false);
     setReacoes([...antes.filter((r) => r.autor !== eu), ...(nova ? [{ autor: eu, emoji: nova }] : [])]);
     try {
       await reagir(a.id, nova);
@@ -82,6 +81,7 @@ function Cartao({ a, pessoa, sigo = true, reacoes: iniciais, respostas: iniciais
   const nota = a.tipo === "avaliou" || a.tipo === "terminou" ? Number(a.nota) || 0 : 0;
   const n = respostas.length;
   const post = `/atividade/${a.id}?de=comunidade`;
+  const longo = (texto?.length ?? 0) > 170 || (texto?.split("\n").length ?? 0) > 4;
   const resposta = n ? `${n} ${n === 1 ? "comentário" : "comentários"}` : "comentar";
 
   // o cartão é o mesmo para tudo; o que muda é o selo e o que vai dentro da caixinha do livro
@@ -100,12 +100,16 @@ function Cartao({ a, pessoa, sigo = true, reacoes: iniciais, respostas: iniciais
       </div>
       {texto ? (
         a.tipo === "trecho" || a.tipo === "clube" || ehSolto(a.livro) ? (
-        <Link href={post} onClick={aoAbrir} className={`mt-2 line-clamp-4 text-[13px] leading-5 break-words whitespace-pre-line ${a.tipo === "trecho" ? "font-revista italic" : ""}`}>
-          {a.tipo === "trecho" ? `“${texto}”` : texto}
-        </Link>
+        <>
+          <Link href={post} onClick={aoAbrir} className={`mt-2 block text-[13px] leading-5 break-words whitespace-pre-line ${lerTudo ? "" : "line-clamp-4"} ${a.tipo === "trecho" ? "font-revista italic" : ""}`}>
+            {a.tipo === "trecho" ? `“${texto}”` : texto}
+          </Link>
+          {longo ? <button type="button" onClick={() => setLerTudo(!lerTudo)} aria-expanded={lerTudo} className="min-h-9 text-[13px] font-semibold text-cinza hover:text-bordo">{lerTudo ? "ver menos" : "ver mais"}</button> : null}
+        </>
         ) : (
           <ResenhaProtegida autor={a.autor} livro={a.livro} marcada={a.livro.spoiler} texto={texto}>
-            <Link href={post} onClick={aoAbrir} className="mt-2 line-clamp-4 text-[13px] leading-5 break-words whitespace-pre-line">{texto}</Link>
+            <Link href={post} onClick={aoAbrir} className={`mt-2 block text-[13px] leading-5 break-words whitespace-pre-line ${lerTudo ? "" : "line-clamp-4"}`}>{texto}</Link>
+            {longo ? <button type="button" onClick={() => setLerTudo(!lerTudo)} aria-expanded={lerTudo} className="min-h-9 text-[13px] font-semibold text-cinza hover:text-bordo">{lerTudo ? "ver menos" : "ver mais"}</button> : null}
           </ResenhaProtegida>
         )
       ) : null}
@@ -142,29 +146,17 @@ function Cartao({ a, pessoa, sigo = true, reacoes: iniciais, respostas: iniciais
           </span>
         </Link>
       )}
-      <div className="flex items-center justify-end gap-1">
-        <Link href={post} onClick={aoAbrir} className="mr-auto flex min-h-11 items-center text-[12px] font-semibold text-bordo">ver publicação</Link>
-        {/* uma só reação à mostra: a sua (ou a mais usada) com o total ao lado */}
-        <button type="button" aria-label={minha ? `sua reação: ${mostrar(minha)}. trocar` : "reagir"} aria-expanded={escolhendo} onClick={() => setEscolhendo(!escolhendo)} className="flex h-10 min-w-10 items-center justify-center gap-1 rounded-full px-2 text-cinza">
-          {minha || usados[0] ? (
-            <>
-              <span className="text-[16px]">{mostrar(minha ?? usados[0])}</span>
-              {reacoes.length ? <span className="text-[12px] font-bold tabular-nums">{reacoes.length}</span> : null}
-            </>
-          ) : (
-            <svg aria-hidden width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"><circle cx="12" cy="12" r="9" /><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0M9 9.5h.01M15 9.5h.01" /></svg>
-          )}
+      <div className="flex items-center gap-1">
+        <button type="button" onClick={() => void curtir()} aria-pressed={curtiu} aria-label={curtiu ? "tirar curtida" : "curtir"} className={`-ml-2 flex h-11 min-w-11 items-center justify-center gap-1 rounded-full px-2 text-[12px] font-bold ${curtiu ? "text-bordo" : "text-cinza"}`}>
+          <svg aria-hidden width="22" height="22" viewBox="0 0 24 24" fill={curtiu ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20.5s-7.5-4.6-9.2-9.4C1.7 7.9 3.6 4.5 7 4.5c2 0 3.5 1.1 5 3 1.5-1.9 3-3 5-3 3.4 0 5.3 3.4 4.2 6.6-1.7 4.8-9.2 9.4-9.2 9.4z" /></svg>
+          {reacoes.length || null}
         </button>
-        <button type="button" onClick={() => aberta ? setAberta(false) : abrirConversa()} aria-expanded={aberta} aria-label={aberta ? "fechar comentários" : resposta} className="-mr-2 flex h-11 min-w-11 items-center justify-center gap-1 rounded-full px-2 text-[12px] font-bold text-cinza">
+        <button type="button" onClick={() => aberta ? setAberta(false) : abrirConversa()} aria-expanded={aberta} aria-label={aberta ? "fechar comentários" : resposta} className="flex h-11 min-w-11 items-center justify-center gap-1 rounded-full px-2 text-[12px] font-bold text-cinza">
+          <svg aria-hidden width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.2 7.5L3 21l2-5.6A8.4 8.4 0 1 1 21 11.5z" /></svg>
           {n || null}
-          <svg aria-hidden width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.2 7.5L3 21l2-5.6A8.4 8.4 0 1 1 21 11.5z" /></svg>
         </button>
+        <Link href={post} onClick={aoAbrir} className="ml-auto flex min-h-11 items-center text-[12px] font-semibold text-bordo">ver publicação</Link>
       </div>
-      {escolhendo ? (
-        <div role="group" aria-label="escolher reação" className="surgir mb-2 ml-auto grid w-fit grid-cols-6 gap-1 rounded-[24px] bg-creme p-1 shadow-md">
-          {EMOJIS.map((e) => <button key={e} type="button" aria-pressed={minha === e} onClick={() => void escolher(e)} className={`size-11 rounded-full text-[20px] ${minha === e ? "bg-rosa-fundo" : ""}`}>{mostrar(e)}</button>)}
-        </div>
-      ) : null}
       {!aberta && n > 0 ? (
         <div className="space-y-2 border-t border-linha pt-2 pb-2">
           {respostas.slice(-2).map((c) => (
