@@ -12,7 +12,7 @@ import { ComConta, ErroOuFalta } from "@/components/social/Estados";
 import { Avatar } from "@/components/social/Pessoas";
 import { MenuSecoes } from "@/components/ui/MenuSecoes";
 import { Titulo } from "@/components/ui/Titulo";
-import { Vazio } from "@/components/ui/Vazio";
+import { GatoParado, Vazio } from "@/components/ui/Vazio";
 import { meusClubes, progressoDoClube, type ResumoClube } from "@/lib/clubes";
 import { calcularProgresso, diasRestantes, meusDesafios, prazoDoDesafio, progressoTotal, unidade, type Desafio } from "@/lib/desafios";
 import { minhasLeiturasJuntas, recadosRecentes, vistoEm } from "@/lib/lerjunto";
@@ -134,6 +134,26 @@ function LinhaDeDesafio({ x }: { x: NoDesafio }) {
 function Secao({ id, titulo, children }: { id: string; titulo: string; children: ReactNode }) {
   return <section aria-labelledby={id} className="mt-8"><Titulo id={id} className="mb-3">{titulo}</Titulo>{children}</section>;
 }
+/** o convite do que a pessoa ainda não tem: some sozinho quando ela começa um */
+const CONVITES = {
+  leitura: { href: "/co-read/novo", titulo: "leia com", destaque: "um amigo", texto: "o mesmo livro, cada um no seu ritmo", gato: "lendo", cor: 0 },
+  clube: { href: "/clubes/novo", titulo: "comece um", destaque: "clube", texto: "junte a turma em volta de um livro", gato: "espiando", cor: 1 },
+  desafio: { href: "/desafios/novo", titulo: "crie um", destaque: "desafio", texto: "uma meta para cumprir em grupo ou só", gato: "passeio", cor: 2 },
+} as const;
+function Banner({ qual, escuro }: { qual: keyof typeof CONVITES; escuro: boolean }) {
+  const b = CONVITES[qual], c = CORES[b.cor];
+  return (
+    <li className="min-w-0">
+      <Link href={b.href} className="flex min-h-[120px] items-center gap-3 overflow-hidden rounded-2xl py-4 pr-3 pl-5" style={{ background: c[escuro ? 2 : 0], color: c[escuro ? 3 : 1] }}>
+        <span className="min-w-0 flex-1">
+          <span className="block text-[20px] leading-tight font-semibold tracking-[-.02em]">{b.titulo} <em className="font-accent font-normal">{b.destaque}</em></span>
+          <span className="mt-1 block text-[13px] leading-snug text-balance opacity-85">{b.texto}</span>
+        </span>
+        <span className="w-[104px] flex-none"><GatoParado gato={b.gato} largura={104} /></span>
+      </Link>
+    </li>
+  );
+}
 const botao = "inline-flex min-h-12 min-w-[220px] items-center justify-center rounded-full bg-bordo px-6 text-[15px] font-semibold text-creme";
 const discreto = "inline-flex min-h-11 items-center px-3 text-[15px] font-semibold text-bordo";
 
@@ -225,6 +245,12 @@ function Conteudo({ filtro, comecar }: { filtro: Filtro; comecar: () => void }) 
   }
 
   const nada = !vivos.length && !blocos.length && !participando.length;
+  // lista que falhou ao carregar não é lista vazia: sem convite nesse caso
+  const faltam = ([
+    ["leitura", !leituras.erro && !vivos.some((v) => v.tipo === "leitura")],
+    ["clube", !clubes.erro && !blocos.length],
+    ["desafio", !desafios.erro && !participando.length],
+  ] as const).filter(([, falta]) => falta).map(([q]) => q);
   // o que tem alguém esperando por você sobe
   const secoes = [
     { chave: "clubes", peso: semLivro.some((b) => b.chama) ? 2 : 0, no: semLivro.length ? <Secao key="clubes" id="t-clubes" titulo={vivos.some((v) => v.tipo === "clube") ? "outros clubes" : "clubes"}>{grade(semLivro)}</Secao> : null },
@@ -237,13 +263,14 @@ function Conteudo({ filtro, comecar }: { filtro: Filtro; comecar: () => void }) 
       <ul aria-label="lendo agora" className="-mx-5 mt-4 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-5 px-5 [scrollbar-width:none] lg:mx-0 lg:flex-wrap lg:overflow-visible lg:px-0 [&::-webkit-scrollbar]:hidden">
         {vivos.map((v) => <Destaque key={`${v.tipo}-${v.id}`} v={v} cor={cor(v.id)} sozinho={vivos.length === 1} />)}
       </ul>
-    ) : nada && !leituras.erro && !clubes.erro && !desafios.erro ? (
-      <Vazio gato="lendo" largura={210} className="!pt-10" titulo={<>ler é melhor <em className="font-accent">junto</em></>} texto="chame um amigo, monte um clube ou entre em um desafio.">
-        <button type="button" onClick={comecar} className={botao}>começar</button>
-        <button type="button" onClick={comecar} className={discreto}>tenho um código</button>
-      </Vazio>
     ) : null}
     {secoes.map((s) => s.no)}
+    {faltam.length ? (
+      <ul aria-label="para começar" className={`grid gap-3 lg:grid-cols-3 ${nada ? "mt-4" : "mt-8"}`}>
+        {faltam.map((q) => <Banner key={q} qual={q} escuro={escuro} />)}
+      </ul>
+    ) : null}
+    {nada ? <p className="mt-3 text-center"><button type="button" onClick={comecar} className={discreto}>tenho um código</button></p> : null}
   </>;
 }
 
