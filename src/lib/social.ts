@@ -1,6 +1,6 @@
 "use client";
 
-import { bloqueados } from "@/lib/bloqueios";
+import { ocultos as bloqueados } from "@/lib/bloqueios";
 import { tituloLimpo } from "./titulo-limpo";
 import { atendeFiltro, TIPOS_DO_FILTRO, type FiltroComunidade } from "@/lib/filtros-comunidade";
 

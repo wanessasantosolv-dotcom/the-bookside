@@ -12,7 +12,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { AppShell } from "@/components/AppShell";
 import { InstalarApp } from "@/components/InstalarApp";
 import { situacaoDosAvisos } from "@/lib/avisos";
-import { bloqueados, desbloquearPessoa, useBloqueios } from "@/lib/bloqueios";
+import { bloqueados, desbloquearPessoa, reativarPessoa, silenciados, useBloqueios } from "@/lib/bloqueios";
 import { pessoasPorId, nomeDe, type PessoaResumo } from "@/lib/social";
 import { useHidratado } from "@/components/PerfilHidratacao";
 import { sairDaConta, useNuvem } from "@/lib/nuvem";
@@ -42,7 +42,7 @@ const ICONES = {
 const NOMES: Record<Secao, string> = {
   conta: "E-mail, usuário e senha",
   privacidade: "Privacidade",
-  bloqueios: "Contas bloqueadas",
+  bloqueios: "Bloqueadas e silenciadas",
   ajuda: "Fale com a gente",
   notificacoes: "Notificações",
   aparencia: "Aparência",
@@ -478,7 +478,19 @@ function Bloqueios() {
     }
   }
   const lista = (pessoas ?? []).filter((p) => ids.has(p.id));
+  const mudos = useBloqueios((s) => s.mudos);
+  const [silenciadas, setSilenciadas] = useState<PessoaResumo[] | null>(null);
+  useEffect(() => {
+    let vivo = true;
+    void silenciados().then(async (m) => {
+      const mapa = await pessoasPorId([...m]).catch(() => new Map<string, PessoaResumo>());
+      if (vivo) setSilenciadas([...m].map((id) => mapa.get(id)!).filter(Boolean));
+    });
+    return () => { vivo = false; };
+  }, []);
+  const listaMudas = (silenciadas ?? []).filter((p) => mudos.has(p.id));
   return (
+    <div className="space-y-8">
     <section>
       <Titulo>contas bloqueadas</Titulo>
       <p className="mt-2 text-[13px] text-cinza">quem você bloqueia deixa de aparecer no seu feed, nos comentários e na busca, e vocês deixam de se seguir. a pessoa não é avisada. para bloquear, abra o perfil dela e toque no ⋯ no topo.</p>
@@ -499,6 +511,26 @@ function Bloqueios() {
       )}
       {erro ? <p role="alert" className="mt-2 text-[13px] text-erro">{erro}</p> : null}
     </section>
+    <section>
+      <Titulo>contas silenciadas</Titulo>
+      <p className="mt-2 text-[13px] text-cinza">quem você silencia some do seu feed e dos comentários, mas vocês continuam se seguindo e a pessoa não sabe. para silenciar, toque no ⋯ no topo do perfil.</p>
+      {silenciadas === null ? null : listaMudas.length ? (
+        <ul className="mt-3 divide-y divide-linha rounded-xl border border-linha bg-creme-quente">
+          {listaMudas.map((p) => (
+            <li key={p.id} className="flex min-h-14 items-center justify-between gap-3 px-4 py-2">
+              <span className="min-w-0">
+                <span className="block truncate text-[15px] font-semibold">{nomeDe(p)}</span>
+                {p.usuario ? <span className="block truncate text-[13px] text-cinza">@{p.usuario}</span> : null}
+              </span>
+              <button type="button" onClick={() => void reativarPessoa(p.id)} className="min-h-11 flex-none text-[13px] font-semibold text-bordo">reativar</button>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="mt-4 text-[15px] text-cinza">você não silenciou ninguém.</p>
+      )}
+    </section>
+    </div>
   );
 }
 
