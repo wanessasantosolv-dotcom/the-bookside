@@ -15,7 +15,7 @@ const FAIXAS: Record<TipoArte, { fundo: string; arte: ReactNode }> = {
         <Brilho x="12%" y="18%" /><Brilho x="86%" y="22%" n={1} /><Brilho x="70%" y="74%" n={2} />
         <span className="animate-[pop_.6s_both] grid size-[72px] place-items-center rounded-full bg-creme font-revista text-[34px] text-bordo shadow-[0_8px_16px_-6px_rgba(0,0,0,.5)]">a</span>
         <span className="absolute top-[22px] right-[16%] -rotate-6 animate-[pop_.5s_.3s_both] rounded-full bg-manteiga px-3 py-1 text-[12px] font-bold text-[#3B0716]">@seu.nome</span>
-        <span className="absolute bottom-[20px] left-[14%] rotate-3 animate-[pop_.5s_.5s_both] rounded-full bg-[#F2B8C6] px-3 py-1 text-[12px] font-bold text-[#75132C]">leitora</span>
+        <span className="absolute bottom-[20px] left-[14%] rotate-3 animate-[pop_.5s_.5s_both] rounded-full bg-[#F2B8C6] px-3 py-1 text-[12px] font-bold text-[#75132C]">leitor</span>
       </>
     ),
   },

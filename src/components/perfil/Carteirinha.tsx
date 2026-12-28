@@ -44,7 +44,7 @@ function IconeVirar({ tamanho = 18, className = "flex-none self-start" }: { tama
 
 const face = "flex min-w-0 flex-col rounded-[16px] p-5";
 
-type Pessoa = { nome: string; foto: string | null; frase: string; tema: string; capaImagem?: string | null; capaPosY?: number; favoritos: LivroSalvo[] };
+type Pessoa = { nome: string; foto: string | null; frase: string; tema: string; capaImagem?: string | null; capaPosY?: number; favoritos: LivroSalvo[]; tratamento?: string | null };
 
 /** a capa do perfil no topo da carteirinha: a imagem da pessoa ou, sem ela, um tom mais fundo da cor */
 function FaixaDaCapa({ p, cor, className }: { p: Pessoa; cor: string; className: string }) {
@@ -177,7 +177,7 @@ export function Carteirinha({ p, escuro, proprio, sub, citacao, dados, historico
             <div className={`${styles.versoConteudo} ${carta ? styles.versoComCarta : ""}`}>
               <div className={styles.textosVerso}>
               <div className={styles.citacao}>
-                <span className="text-[11px] tracking-[.34em] uppercase" style={{ color: verso.acento }}>a leitora</span>
+                <span className="text-[11px] tracking-[.34em] uppercase" style={{ color: verso.acento }}>{p.tratamento === "f" ? "a leitora" : "o leitor"}</span>
                 <div className="mt-3">
                   {citacao ? (
                     <blockquote>

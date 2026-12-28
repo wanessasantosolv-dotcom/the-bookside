@@ -143,12 +143,12 @@ export default function MatchPage() {
     <AppShell aba="inicio">
       <div className="largura-app flex flex-1 flex-col lg:bg-jornal lg:px-12 lg:py-8">
         <div className="lg:max-w-[900px] lg:max-w-none lg:mx-0">
-          <Topo voltar={{ href: "/pessoas", r: "pessoas" }} rotulo="match" />
+          <Topo voltar={{ href: "/pessoas", r: "pessoas" }} />
           <Titulo nivel="tela" className="mt-4 px-6 lg:px-0">
             leitores parecidos com você
           </Titulo>
           <p className="mt-2 px-6 font-accent text-sm italic text-cinza lg:px-0">
-            pelos livros em comum, pelas notas que batem, pelas autorias e gêneros ✦
+            pelos livros, notas, autorias e gêneros em comum
           </p>
           <ComConta>{hidratado ? <Lista /> : null}</ComConta>
         </div>

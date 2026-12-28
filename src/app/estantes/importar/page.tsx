@@ -104,7 +104,6 @@ function Escolher({ aoLer, naFoto }: { aoLer: (itens: ItemImport[], arquivo: str
   return (
     <div>
       <Titulo nivel="tela">importar livros</Titulo>
-      <p className="mt-1 text-[15px] text-cinza">Traga sua estante, por foto ou de outro app.</p>
 
       <button type="button" onClick={() => { setFoto(true); setOrigem(null); setErro(null); window.scrollTo(0, 0); }} className="mt-5 flex w-full items-center gap-3 rounded-[16px] bg-bordo p-4 text-left text-creme hover:bg-bordo-suave">
         <span className="grid size-11 flex-none place-items-center rounded-[12px] bg-creme text-bordo">

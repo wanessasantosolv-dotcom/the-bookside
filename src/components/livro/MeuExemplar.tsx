@@ -45,7 +45,7 @@ export function MeuExemplar({
           aria-label="tenho este livro"
           disabled={!!emp}
           onClick={() => onMudar({ possuido: !livro.possuido })}
-          className={`relative h-6 w-10 flex-none rounded-full transition-colors disabled:opacity-60 ${tenho ? "bg-bordo" : "bg-linha"}`}
+          className={`relative after:absolute after:-inset-2.5 h-6 w-10 flex-none rounded-full transition-colors disabled:opacity-60 ${tenho ? "bg-bordo" : "bg-linha"}`}
         >
           <span className={`absolute top-[3px] size-[18px] rounded-full bg-creme transition-all ${tenho ? "left-[19px]" : "left-[3px]"}`} />
         </button>

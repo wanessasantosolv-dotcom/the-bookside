@@ -47,7 +47,7 @@ export function TopoForm({
   frase,
 }: {
   voltar: { href: string; r: string };
-  rotulo: string;
+  rotulo?: string;
   titulo: string;
   frase?: string;
 }) {

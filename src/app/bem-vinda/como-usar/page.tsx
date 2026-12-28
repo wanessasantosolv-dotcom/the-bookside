@@ -610,7 +610,7 @@ const TOUR: PassoTour[] = [
   },
   {
     aba: "você", titulo: "sua identidade *literária*.", fundo: "#F3D5DA",
-    texto: "seus favoritos, gostos, conquistas e a carteirinha de leitora ficam no perfil, prontos para compartilhar.",
+    texto: "seus favoritos, gostos, conquistas e a carteirinha de leitor ficam no perfil, prontos para compartilhar.",
     mock: (
       <>
         <Carteirinha />
@@ -632,7 +632,6 @@ function Abertura({ comecar, pular }: { comecar: () => void; pular: () => void }
           <button type="button" onClick={pular} className="absolute top-[max(12px,env(safe-area-inset-top))] right-3 z-10 flex min-h-11 items-center rounded-full bg-white/80 px-4 text-[13px] font-bold text-bordo">pular</button>
         </div>
         <div className="relative z-10 -mt-7 rounded-t-[30px] bg-[#FBDB91] px-6 pt-6 pb-[max(20px,env(safe-area-inset-bottom))]">
-          <p className="text-[12px] font-extrabold tracking-[.2em] text-bordo">BEM-VINDA</p>
           <h1 className="font-revista mt-1.5 !text-[31px] !leading-[1.08]">{comDestaque("oi, eu sou o seu guia no *bookside*.")}</h1>
           <p className="mt-2.5 text-[14px] text-[#5b3a30]">vem comigo: leva 1 minuto e você aproveita o app do melhor jeito.</p>
           <Botao className="mt-5" onClick={comecar}>vamos nessa</Botao>

@@ -27,17 +27,11 @@ export default function NovaEstantePage() {
           rotulo="listas"
           className="-ml-2 flex min-h-11 items-center px-2 text-[13px] font-semibold text-bordo"
         />
-        <span className="eyebrow !text-[11px] text-cinza">nova lista</span>
       </header>
       <div className="animate-subir px-6 pt-4">
         <Titulo nivel="tela">
           crie uma lista
         </Titulo>
-        <p className="mt-2 text-[15px] text-cinza">
-          pra organizar do seu jeito — &quot;favoritos de{" "}
-          {new Date().getFullYear()}&quot;, &quot;pra chorar&quot;, o que
-          quiser.
-        </p>
       </div>
 
       <div className="flex-1 px-6 pt-8">

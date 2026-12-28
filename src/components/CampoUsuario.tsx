@@ -85,6 +85,7 @@ export function CampoUsuario({
           autoComplete="off"
           name="bookside-usuario"
           enterKeyHint="next"
+          aria-label="usuário"
           placeholder="seu.nome"
           aria-describedby="situacao-usuario"
           onChange={(e) => onChange(limparDigitando(e.target.value))}

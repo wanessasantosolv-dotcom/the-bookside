@@ -129,10 +129,10 @@ export function ComConta({
   const usuario = useNuvem((s) => s.usuario);
   if (estado === "desligada")
     return (
-      <div className="px-6 pt-4 lg:px-0">
+      <div className="mx-auto w-full max-w-[1120px] px-6 pt-4 lg:px-8">
         <Vazio
           titulo="isso precisa de uma conta"
-          texto="amigos, clubes e comentários ficam na nuvem. o app está no modo local, só neste navegador."
+          texto="amigos, clubes e comentários só funcionam com a conta conectada."
           acao={{ href: "/configuracoes", rotulo: "ver configurações" }}
         />
       </div>

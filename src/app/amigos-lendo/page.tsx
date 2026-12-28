@@ -37,7 +37,6 @@ export default function AmigosLendoPage() {
         <div className="mx-auto max-w-[640px] px-5 pt-2 pb-16 text-ameixa">
           <Voltar padrao="/inicio" rotulo="início" className="inline-flex items-center" />
           <Titulo nivel="tela" className="mt-3">amigos lendo</Titulo>
-          <p className="mt-1 text-[13.5px] text-cinza">tudo o que quem você segue está lendo agora, das leituras que mexeram por último.</p>
 
           {consulta.carregando && !lista.length ? (
             <Carregamento texto="buscando leituras…" className="mt-8 h-[160px]" />

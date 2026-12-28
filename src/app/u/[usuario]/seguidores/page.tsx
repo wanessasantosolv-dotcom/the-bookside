@@ -31,7 +31,7 @@ function Lista({ usuario }: { usuario: string }) {
 
   return (
     <>
-      <Topo voltar={{ href: `/u/${pessoa.usuario}`, r: pessoa.nome || pessoa.usuario || "perfil" }} rotulo="pessoas" />
+      <Topo voltar={{ href: `/u/${pessoa.usuario}`, r: pessoa.nome || pessoa.usuario || "perfil" }} />
       <nav aria-label="seguidores e seguindo" className="mx-6 mt-4 flex overflow-hidden rounded-pill border border-bege lg:mx-0 lg:max-w-[420px]">
         {[
           { id: "seguidores", r: `seguidores · ${numeros.seguidores}`, href: base },

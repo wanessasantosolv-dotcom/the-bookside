@@ -19,7 +19,7 @@ const GRUPOS: { titulo: string; acoes: Acao[] }[] = [
     { href: "/estantes/importar", nome: "importar leituras", icone: "M12 4v11 M7 10l5 5 5-5 M5 20h14" },
   ] },
   { titulo: "sobre o que você leu", acoes: [
-    { href: "/avaliar", nome: "escrever uma review", icone: "M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8l-5.4 2.9 1.1-6.1L3.2 9.4l6.1-.8z" },
+    { href: "/avaliar", nome: "escrever uma resenha", icone: "M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8l-5.4 2.9 1.1-6.1L3.2 9.4l6.1-.8z" },
   ] },
   { titulo: "com outras pessoas", acoes: [
     { href: "/co-read/novo", nome: "ler junto", icone: "M8 7a3 3 0 1 0 0 6 3 3 0 0 0 0-6z M16 7a3 3 0 1 0 0 6 3 3 0 0 0 0-6z M3 20c.6-3 2.6-5 5-5s4.4 2 5 5 M11 20c.6-3 2.6-5 5-5s4.4 2 5 5" },

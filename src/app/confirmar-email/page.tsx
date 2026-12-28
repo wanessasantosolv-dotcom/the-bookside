@@ -44,7 +44,7 @@ export default function ConfirmarEmailPage() {
       <ContaShell
         voltar={{ href: "/criar-conta", rotulo: "criar conta" }}
         titulo="seu perfil local"
-        descricao="a conexão com o Supabase está indisponível. você pode continuar com um perfil salvo neste navegador."
+        descricao="não foi possível conectar. você pode continuar com um perfil salvo só neste aparelho."
       >
         <Botao className="mt-6" onClick={() => router.replace("/criar-perfil/nome")}>
           continuar

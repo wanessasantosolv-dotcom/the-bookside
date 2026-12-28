@@ -78,16 +78,13 @@ function Escolha({ inicial }: { inicial: string[] }) {
             rotulo="perfil"
             className="-ml-2 flex min-h-11 items-center px-2 text-[13px] font-semibold text-bordo"
           />
-          <span className="eyebrow !text-[11px] text-cinza">favoritos</span>
         </header>
 
         <div className="animate-subir px-6 pt-4 lg:px-0">
           <Titulo nivel="tela">
             destaques do perfil
           </Titulo>
-          <p className="mt-2 font-accent text-[15px] italic text-cinza">
-            escolha até 4 dos seus favoritos para mostrar na carteirinha. seus outros favoritos continuam na estante.
-          </p>
+          <p className="mt-2 text-[14px] text-cinza">escolha até 4 para a carteirinha.</p>
 
           {/* os 4 lugares */}
           <ol className="mt-5 grid grid-cols-4 gap-3 sm:gap-4">
@@ -107,7 +104,7 @@ function Escolha({ inicial }: { inicial: string[] }) {
                         type="button"
                         onClick={() => alternar(l.id)}
                         aria-label={`tirar ${tituloLimpo(l.titulo)} dos destaques`}
-                        className="absolute -top-2 -right-2 flex size-7 items-center justify-center rounded-full border-2 border-creme bg-bordo text-sm leading-none text-creme"
+                        className="absolute after:absolute after:-inset-2 -top-2 -right-2 flex size-7 items-center justify-center rounded-full border-2 border-creme bg-bordo text-sm leading-none text-creme"
                       >
                         ×
                       </button>

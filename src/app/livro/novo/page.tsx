@@ -102,9 +102,7 @@ function Cadastro() {
     <form onSubmit={salvar} className="flex flex-1 flex-col">
       <TopoForm
         voltar={{ href: voltar, r: "voltar" }}
-        rotulo="novo livro"
         titulo="cadastrar um livro"
-        frase="não achou na busca? coloque ele na estante do seu jeito ✦"
       />
       <div className="mt-6 flex-1 space-y-5 px-6 pb-6 lg:px-0">
         <CamposDoLivro dados={dados} onMudar={setDados} />

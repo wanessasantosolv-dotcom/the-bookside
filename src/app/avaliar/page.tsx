@@ -56,7 +56,7 @@ export default function EscolherLivroParaAvaliar() {
     const r = semFichaNaEstante(meu) ? reviewDoLivro(reviews, l) : undefined;
     if (r) return { texto: `você já avaliou no ${r.clube}${r.nota ? ` · ${r.nota.toLocaleString("pt-BR")} ★` : ""}`, destaque: true };
     if (!meu) return { texto: "fora da sua estante", destaque: false };
-    return { texto: meu.resenha?.trim() ? "review escrita · editar" : `na sua estante · ${NOMES[meu.status ?? "lendo"]}`, destaque: false };
+    return { texto: meu.resenha?.trim() ? "resenha escrita · editar" : `na sua estante · ${NOMES[meu.status ?? "lendo"]}`, destaque: false };
   }
   function abrir(l: Item) {
     const id = livros.find((x) => mesmaObra(x, l))?.id ?? l.id;
@@ -91,12 +91,12 @@ export default function EscolherLivroParaAvaliar() {
     <AppShell aba="estantes">
       <div data-sem-mais className="mx-auto w-full max-w-lg px-6 pt-2 pb-28 lg:pt-8">
         <Voltar padrao="/perfil/resenhas" rotulo="voltar" className="-ml-2 inline-flex min-h-11 items-center px-2 text-[13px] font-semibold text-bordo" />
-        <Titulo nivel="tela" className="mt-2">escrever uma review</Titulo>
+        <Titulo nivel="tela" className="mt-2">escrever uma resenha</Titulo>
         <input
           type="search"
           value={busca}
           onChange={(e) => setBusca(e.target.value)}
-          placeholder="De qual livro? Título ou autoria"
+          placeholder="título ou autoria"
           aria-label="Buscar o livro"
           className="mt-4 h-12 w-full rounded-pill border border-campo bg-creme-quente px-5 text-[16px] outline-none placeholder:text-cinza focus:border-bordo"
         />
@@ -110,8 +110,6 @@ export default function EscolherLivroParaAvaliar() {
                 {lista("outros livros", catalogo)}
                 {estado === "pronto" && resultados.length ? <LinkCadastrar termo={busca} volta="/avaliar" /> : null}
               </>
-            ) : !doClube.length && !estante.length ? (
-              <p className="mt-6 text-[15px] text-cinza">Busque o livro que você quer avaliar.</p>
             ) : null}
           </>
         ) : null}

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect } from "react";
-import { COR, Marcadores } from "@/components/coread/Marca";
+import { COR } from "@/components/coread/Marca";
 import { minhasLeiturasJuntas } from "@/lib/lerjunto";
 import { useConsulta, useMeuId } from "@/lib/social";
 
@@ -75,8 +75,7 @@ export function CabecalhoTogether({ ativo }: { ativo: Experiencia | null }) {
       <Link href="/juntos" className="-ml-2 inline-flex min-h-11 items-center px-2 text-[13px] font-semibold text-bordo">
         ← juntos
       </Link>
-      <h1 className="mt-1 font-revista text-[28px] leading-none text-ameixa">{ativo === "coread" ? "Leituras compartilhadas" : "Comunidade"}</h1>
-      {ativo === "coread" ? <p className="mt-1 text-[13px] text-cinza">Marcadores diferentes, a mesma história.</p> : null}
+      <h1 className="mt-1 font-revista text-[28px] leading-none text-ameixa">{ativo === "coread" ? "ler junto" : "comunidade"}</h1>
     </header>
   );
 }

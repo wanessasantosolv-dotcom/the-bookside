@@ -55,7 +55,7 @@ export default function CriarContaPage() {
       voltar={{ href: "/entrar", rotulo: "início" }}
       arte={<GatoOlhar largura={112} />}
       titulo="crie a sua *conta*."
-      descricao={supabase ? "leva um minuto. depois a gente arruma a sua estante." : "o Supabase está indisponível. neste modo, o perfil fica salvo apenas neste navegador."}
+      descricao={supabase ? "leva um minuto. depois a gente arruma a sua estante." : "não foi possível conectar. o perfil fica salvo só neste aparelho."}
     >
       <form onSubmit={criar} noValidate className="mt-2">
         <label className="mt-4 block">

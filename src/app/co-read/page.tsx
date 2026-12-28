@@ -314,11 +314,7 @@ export default function CoreadPage() {
       <div className="largura-app flex flex-1 flex-col px-5 pt-2 pb-10 lg:bg-jornal lg:px-12 lg:pt-8">
         <div className="mx-auto w-full max-w-[1200px] lg:mx-0 lg:max-w-none lg:mx-0">
           <CabecalhoTogether ativo="coread" />
-          {/* cabeçalho da experiência: o seletor acima já diz que é o co-read */}
-          <div className="mb-3 flex items-end justify-between gap-4">
-            <div>
-              <Titulo>ler junto</Titulo>
-            </div>
+          <div className="-mt-2 mb-3 flex justify-end">
             <Link href="/co-read/novo" className={botaoPrincipal}>
               + nova leitura
             </Link>
