@@ -40,19 +40,19 @@ export function Faixas() {
       </Faixa>
 
       <Faixa invertida fundo="#ECAABB" tinta="#3B0716" destaque="#711427" titulo={["leia junto,", "sem spoiler"]} texto="escolha um livro com os amigos ou entre em um clube. cada pessoa lê no seu ritmo, e o que tem spoiler só abre quando você chega na página.">
-        <div aria-hidden className="rounded-[26px] bg-[#FFFDF8] p-6 text-[#2B1420] shadow-[0_18px_40px_#7114272b]">
+        <div aria-hidden className="rounded-3xl bg-[#FFFDF8] p-6 text-[#2B1420] shadow-[0_18px_40px_#7114272b]">
           <p className="text-[17px] font-semibold tracking-[-.02em]">leitura em grupo</p>
           <div className="mt-5 grid gap-4">
             {LEITORES.map(([letra, fundo, tinta, pct]) => (
               <div key={letra} className="flex items-center gap-3">
-                <span className="grid size-9 flex-none place-items-center rounded-full font-accent text-[17px] italic" style={{ background: fundo, color: tinta }}>{letra}</span>
+                <span className="grid size-11 flex-none place-items-center rounded-full font-accent text-[17px] italic" style={{ background: fundo, color: tinta }}>{letra}</span>
                 <span className="h-2 flex-1 overflow-hidden rounded-full bg-[#F1E4E2]"><span className="block h-full rounded-full" style={{ width: `${pct}%`, background: fundo }} /></span>
-                <span className="w-9 text-right text-[13px] font-semibold tabular-nums">{pct}%</span>
+                <span className="w-10 text-right text-[13px] font-semibold tabular-nums">{pct}%</span>
               </div>
             ))}
           </div>
-          <div className="mt-6 flex items-center gap-3 rounded-[16px] bg-[#FBE9ED] px-4 py-3.5 text-[13.5px] text-[#711427]">
-            <span className="grid size-8 flex-none place-items-center rounded-full bg-[#711427] text-[14px] text-[#FBDB91]">★</span>
+          <div className="mt-6 flex items-center gap-3 rounded-2xl bg-[#FBE9ED] px-4 py-4 text-[13px] text-[#711427]">
+            <span className="grid size-11 flex-none place-items-center rounded-full bg-[#711427] text-[15px] text-[#FBDB91]">★</span>
             <span><b className="block font-semibold">spoiler da pág. 212</b>abre quando você chegar lá</span>
           </div>
         </div>
@@ -65,12 +65,12 @@ export function Faixas() {
         </div>
       </Faixa>
 
-      <footer className={`${c.rodape} bg-[#711427] px-7 pt-16 text-center text-[#F6F0E5] lg:pt-24`}>
+      <footer className={`${c.rodape} bg-[#711427] px-8 pt-16 text-center text-[#F6F0E5] lg:pt-20`}>
         <GatoParado gato="dormindo" largura={230} />
         <h2 className={`${c.titulo} mt-8`} style={{ color: "#F6F0E5" }}>o próximo livro <em className="font-accent text-[#FBDB91] italic">começa aqui</em></h2>
-        <Link href="/criar-conta" className="mx-auto mt-7 flex h-[54px] w-full max-w-[334px] items-center justify-center rounded-pill bg-[#FBDB91] text-[15px] font-bold text-[#3B0716]">criar minha conta</Link>
-        <nav aria-label="Rodapé" className="mt-10 flex flex-wrap justify-center gap-x-1 text-[14px] text-[#F6DFE3]">
-          {[["/entrar/conta", "já tenho conta"], ["/instalar", "instalar"], ["/termos", "termos"], ["/privacidade", "privacidade"]].map(([href, nome]) => <Link key={href} href={href} className="inline-flex min-h-11 items-center px-1.5">{nome}</Link>)}
+        <Link href="/criar-conta" className="mx-auto mt-8 flex h-[54px] w-full max-w-[334px] items-center justify-center rounded-pill bg-[#FBDB91] text-[15px] font-bold text-[#3B0716]">criar minha conta</Link>
+        <nav aria-label="Rodapé" className="mt-10 flex flex-wrap justify-center gap-x-1 text-[15px] text-[#F6DFE3]">
+          {[["/entrar/conta", "já tenho conta"], ["/instalar", "instalar"], ["/termos", "termos"], ["/privacidade", "privacidade"]].map(([href, nome]) => <Link key={href} href={href} className="inline-flex min-h-11 items-center px-2">{nome}</Link>)}
         </nav>
         <div aria-hidden className="mx-auto mt-6 max-w-[1052px] pb-[calc(env(safe-area-inset-bottom,0px)+20px)]"><span className={`${c.assinatura} bg-[#FBDB91]`} /></div>
       </footer>

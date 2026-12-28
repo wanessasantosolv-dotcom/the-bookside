@@ -58,7 +58,7 @@ function Bloco({
           <path key={i} d={i ? `M${p}` : p} />
         ))}
       </svg>
-      <b className="mt-2 font-display text-[26px] leading-none font-semibold text-ameixa tabular-nums lg:font-revista lg:font-normal">
+      <b className="mt-2 font-display text-[28px] leading-none font-semibold text-ameixa tabular-nums lg:font-revista lg:font-normal">
         {numero || <span className="opacity-60">+</span>}
       </b>
       <span className="mt-1 text-[13px] text-tinta-suave">{rotulo}</span>

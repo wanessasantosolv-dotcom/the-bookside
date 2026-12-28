@@ -122,8 +122,8 @@ export default function EstantesPage() {
         <RevisarDuplicatas livros={livros} />
           {livros.length === 0 ? (
             <Vazio gato="poltrona" largura={220} className="!py-10" titulo={<>sua estante começa <em className="font-accent">aqui</em></>} texto="adicione o livro que você está lendo, ou traga de uma vez os que já tem em casa.">
-              <Link href="/buscar" className="inline-flex h-11 min-w-[220px] items-center justify-center rounded-full bg-bordo px-6 text-[14px] font-semibold text-creme">buscar um livro</Link>
-              <Link href="/estantes/importar?foto=1" className="inline-flex min-h-11 items-center px-3 text-[14px] font-semibold text-bordo">ou fotografe a sua estante</Link>
+              <Link href="/buscar" className="inline-flex h-11 min-w-[220px] items-center justify-center rounded-full bg-bordo px-6 text-[15px] font-semibold text-creme">buscar um livro</Link>
+              <Link href="/estantes/importar?foto=1" className="inline-flex min-h-11 items-center px-3 text-[15px] font-semibold text-bordo">ou fotografe a sua estante</Link>
             </Vazio>
           ) : (
             <ul className="mt-5 grid grid-cols-2 gap-3 sm:mt-6 sm:gap-5">

@@ -29,7 +29,7 @@ export function EstadoBusca({
     return (
       <div role="status" className="py-6 text-center">
         <GatoParado gato="passeio" largura={130} />
-        <p className="mt-3 text-[14px] text-cinza">
+        <p className="mt-3 text-[15px] text-cinza">
           nenhum livro encontrado. tente o título ou o nome do autor.
         </p>
         {termo !== undefined ? <LinkCadastrar termo={termo} volta={volta} destaque /> : null}

@@ -296,13 +296,13 @@ export function Mural() {
       {feed.erro ? <ErroOuFalta erro={feed.erro} onTentar={feed.recarregar} /> : !dados ? <Carregando /> : !dados.atividades.length ? (
         filtro !== "todas" ? (
           <Vazio gato="passeio" titulo={<>nada desse tipo por <em className="font-accent">aqui</em></>} texto="ninguém publicou isso ainda.">
-            <button type="button" onClick={() => {setFiltro("todas"); setLimite(PORCAO);}} className="min-h-11 px-3 text-[14px] font-semibold text-bordo">ver todas</button>
+            <button type="button" onClick={() => {setFiltro("todas"); setLimite(PORCAO);}} className="min-h-11 px-3 text-[15px] font-semibold text-bordo">ver todas</button>
           </Vazio>
         ) : quem === "todos" ? (
           <Vazio gato="espiando" titulo={<>que tal <em className="font-accent">começar?</em></>} texto="ninguém publicou nada ainda." />
         ) : (
           <Vazio gato="passeio" titulo={<>seus amigos estão <em className="font-accent">quietinhos</em></>} texto="quando eles publicarem, aparece aqui.">
-            <Link href="/pessoas" className="inline-flex min-h-11 items-center rounded-full bg-bordo px-5 text-[14px] font-semibold text-creme">encontrar pessoas</Link>
+            <Link href="/pessoas" className="inline-flex min-h-11 items-center rounded-full bg-bordo px-5 text-[15px] font-semibold text-creme">encontrar pessoas</Link>
           </Vazio>
         )
       ) : (

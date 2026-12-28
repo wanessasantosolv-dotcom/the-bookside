@@ -33,8 +33,8 @@ export function MeuExemplar({
     <section aria-label="meu exemplar" className="mt-4 rounded-[16px] border border-linha bg-papel p-4 text-ameixa">
       <div className="flex items-center justify-between gap-3">
         <div>
-          <h2 className="font-display text-[18px] leading-tight">meu exemplar</h2>
-          <p className="mt-0.5 text-[12px] text-tinta-suave">
+          <h2 className="font-display text-[17px] leading-tight">meu exemplar</h2>
+          <p className="mt-1 text-[12px] text-tinta-suave">
             {emp ? `emprestado para ${emp.para} desde ${bonita(emp.em)}` : tenho ? (fora ? "guardado só em meus livros" : "está na sua casa") : fora ? "tem em casa? guarde só em meus livros" : "você tem este livro?"}
           </p>
         </div>

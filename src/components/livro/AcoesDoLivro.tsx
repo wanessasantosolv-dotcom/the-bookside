@@ -193,12 +193,12 @@ export function AcoesDoLivro({
   }
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2 rounded-[18px] border border-linha bg-papel p-2">
+    <div className="flex flex-wrap items-center justify-between gap-2 rounded-[16px] border border-linha bg-papel p-2">
     {fora ? (
       // ainda sem lista de leitura: as três escolhas à mostra, um toque cada
-      <div role="group" aria-label="adicionar à estante" className="grid w-full grid-cols-3 gap-1.5">
+      <div role="group" aria-label="adicionar à estante" className="grid w-full grid-cols-3 gap-2">
         {([["quero", "quero ler"], ["lendo", "lendo"], ["lido", "já li"]] as const).map(([s, nome], i) => (
-          <button key={s} type="button" onClick={() => { onMarcar(s); if (s !== "lido") avisar(`na estante: ${rotuloStatus[s].toLowerCase()}`); }} className={`min-h-12 rounded-[13px] px-2 text-[14px] font-semibold ${i ? "border border-bordo/30 text-bordo hover:border-bordo" : "bg-bordo text-creme hover:bg-bordo-suave"}`}>{nome}</button>
+          <button key={s} type="button" onClick={() => { onMarcar(s); if (s !== "lido") avisar(`na estante: ${rotuloStatus[s].toLowerCase()}`); }} className={`min-h-12 rounded-[12px] px-2 text-[15px] font-semibold ${i ? "border border-bordo/30 text-bordo hover:border-bordo" : "bg-bordo text-creme hover:bg-bordo-suave"}`}>{nome}</button>
         ))}
       </div>
     ) : (

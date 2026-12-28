@@ -21,8 +21,8 @@ export function Vazio({ gato, titulo, texto, children, largura, className = "" }
   return (
     <div className={`px-5 py-8 text-center ${className}`}>
       <GatoParado gato={gato} largura={largura} />
-      <h2 className="mt-4 text-[21px] leading-tight tracking-[-.02em] text-bordo">{titulo}</h2>
-      {texto ? <p className="mx-auto mt-1.5 max-w-[34ch] text-balance text-[14px] leading-relaxed text-cinza">{texto}</p> : null}
+      <h2 className="mt-4 text-[22px] leading-tight tracking-[-.02em] text-bordo">{titulo}</h2>
+      {texto ? <p className="mx-auto mt-2 max-w-[34ch] text-balance text-[15px] leading-relaxed text-cinza">{texto}</p> : null}
       {children ? <div className="mt-5 flex flex-col items-center gap-1">{children}</div> : null}
     </div>
   );

@@ -307,7 +307,7 @@ export default function EstanteAbertaPage() {
             </svg>
           </Voltar>
           <div className="min-w-0 flex-1">
-            <h1 className="truncate font-medium text-[25px] -my-1 py-1 leading-tight text-ameixa lg:text-[30px]">{estante.nome}</h1>
+            <h1 className="truncate font-medium text-[28px] -my-1 py-1 leading-tight text-ameixa lg:text-[28px]">{estante.nome}</h1>
             <span className="block text-[13px] text-cinza">
               {todos.length} {todos.length === 1 ? "livro" : "livros"}
             </span>
@@ -405,7 +405,7 @@ export default function EstanteAbertaPage() {
                 >
                   buscar um livro
                 </BotaoLink>
-                {estante.id === "quero-ler" || estante.id === "meus-livros" ? <Link href="/estantes/importar?foto=1" className="inline-flex min-h-11 items-center px-3 text-[14px] font-semibold text-bordo">ou fotografe a sua estante</Link> : null}
+                {estante.id === "quero-ler" || estante.id === "meus-livros" ? <Link href="/estantes/importar?foto=1" className="inline-flex min-h-11 items-center px-3 text-[15px] font-semibold text-bordo">ou fotografe a sua estante</Link> : null}
               </Vazio>
             )
           ) : vista === "estante" || vista === "leque" ? (

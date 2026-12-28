@@ -121,7 +121,7 @@ export function EntreLeitores({ c }: { c: Comunidade }) {
             </p>
           </div>
           {/* com uma ou duas notas, a distribuição não diz nada */}
-          {notas.length > 2 ? <ul className="space-y-1.5" aria-label="distribuição das notas">
+          {notas.length > 2 ? <ul className="space-y-2" aria-label="distribuição das notas">
             {faixas.map((x) => (
               <li key={x.f} className="flex items-center gap-3 text-[12px]">
                 <span className="w-7 flex-none text-tinta-suave tabular-nums">
@@ -178,7 +178,7 @@ export function NaSuaRede({ c }: { c: Comunidade }) {
   const lendo = (lista ?? []).filter((a) => !a.livro.status || a.livro.status === "lendo").length;
   return (
     <div>
-      <h3 className="font-display text-[20px] leading-tight font-semibold text-bordo lg:font-revista lg:text-[24px] lg:font-normal lg:text-tinta">
+      <h3 className="font-display text-[20px] leading-tight font-semibold text-bordo lg:font-revista lg:text-[22px] lg:font-normal lg:text-tinta">
         na sua rede
       </h3>
       {lista === null ? (
